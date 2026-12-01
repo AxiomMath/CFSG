@@ -93,8 +93,8 @@ theorem exists_mem_elementaryGroup_normal_form (hQ : (polarBilin Q).Nondegenerat
     (by rw [hwQ, P₁.Q_e])
   have hg₂e : g₂ P₀.e = P₀.e := hg₂fix P₀.e fun v hv => (HypPair.mem_perp.mp hv).1
   refine ⟨g₂ * g₁, Subgroup.mul_mem _ hg₂ hg₁, ?_, a, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg₁x, hg₂e]
-  · rw [LinearEquiv.mul_apply, ← hy₁def, hy₁eq, map_add, map_smul, hg₂e, hg₂w]
+  · rw [mul_apply_eq_comp, hg₁x, hg₂e]
+  · rw [mul_apply_eq_comp, ← hy₁def, hy₁eq, map_add, map_smul, hg₂e, hg₂w]
 
 theorem OmegaFrame.exists_normal_form (F : OmegaFrame Q b c)
     (hQ : (polarBilin Q).Nondegenerate) {x y : V} (hx : Q x = 0) (hy : Q y = 0)

@@ -16,7 +16,7 @@ section J3Assembly
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem D1SocleConfig.toD1J3Config [Fact (Nat.Prime 3)] {T : Type} [Group T] {P : Sylow 3 G}
+theorem D1SocleConfig.toD1J3Config {T : Type} [Group T] {P : Sylow 3 G}
     {M H R U : Subgroup G} (h : D1SocleConfig T 3 P M H R U)
     (e : Nonempty (T ≃* (TauCeti.CFSGIndex.sporadic .J3).Group)) : D1J3Config P M H R := by
   obtain ⟨K, hKn, ⟨eK⟩, hC, -⟩ := h.socle
@@ -25,7 +25,7 @@ theorem D1SocleConfig.toD1J3Config [Fact (Nat.Prime 3)] {T : Type} [Group T] {P 
 
 theorem false_of_j3_of_competitors (hD : StmtJ3Data) (hM : StmtJ3MSide)
     (hOR : KFactJ3OuterRank) (hT : StmtJ3Target) (h84 : Asc81bEightFour)
-    (hCGT : AschbacherLocalCGTBlock) (hD2 : D1NoXBlock) [Fact (Nat.Prime 3)] {P : Sylow 3 G}
+    (hCGT : AschbacherLocalCGTBlock) (hD2 : D1NoXBlock) {P : Sylow 3 G}
     {M H R : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hglob : CFSG.AGLEmbeddingD2.AGLGlobal G) (hext : D1Extremal 3 P M H R)
     (hrbar : (Rbar : Subgroup _) = (R.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore 3)))

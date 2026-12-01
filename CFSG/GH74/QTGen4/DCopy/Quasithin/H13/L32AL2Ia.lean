@@ -29,7 +29,7 @@ theorem W0_ne_bot_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6
   obtain ⟨hVe, hV8⟩ := D.V_spec_F4 h1222 h1332 h1334
   refine E3.wClos_ne_bot hVe D.hVTY ?_
   have : rk ↥V = 3 := by
-    rw [rk, hV8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [rk, hV8, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem pCoreOf_iI_ne_bot_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) :

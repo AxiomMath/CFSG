@@ -53,7 +53,7 @@ private theorem hdRo7CCoefAux_reflNF_invol
     rw [hNF.hform, hNF.hφu, two_smul]
     abel
   ext v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change r (r v) = v
   conv_lhs => rw [hNF.hform v]
   rw [map_sub, map_smul, hNF.hform v, hru]
@@ -83,7 +83,7 @@ private theorem hdRo7CCoefAux_KL
     exact A.mul_mem (A.mul_mem hrA (hPle g hgP)) hrA
   have hρ0 : ρ (b 0) = b 0 := by
     show (r * g * r) (b 0) = b 0
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr0, map_sub, hg0, hgu, map_sub, hr0, hru]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hr0, map_sub, hg0, hgu, map_sub, hr0, hru]
     module
   have hρrefl : GGLinRefl ρ := by
     have hr_inv : r⁻¹ = r := inv_eq_of_mul_eq_one_right hrr
@@ -95,9 +95,9 @@ private theorem hdRo7CCoefAux_KL
   have hρrw : ρ (r w) = -(r w) := by
     have hrrw : r (r w) = w := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 3] V => e w) hrr
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     show (r * g * r) (r w) = -(r w)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hrrw, hgw, map_neg]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hrrw, hgw, map_neg]
   have hrw : r w ≠ 0 := fun h => hw (r.injective (by rw [h, map_zero]))
   have hcoord_rw : b.coord 0 (r w) = 0 :=
     (hS 3 rfl n hn V b ρ hρP hρrefl (r w) hrw hρrw).1
@@ -209,7 +209,7 @@ private theorem hdRo7CCoefAux_swap_refl
   refine ⟨?_, ?_⟩
   · apply b.ext'
     intro k
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change g (g (b k)) = b k
     by_cases hki : k = i
     · rw [hki, hdRo7CCoefAux_swap_apply_i, map_smul, hdRo7CCoefAux_swap_apply_j, ← mul_smul,

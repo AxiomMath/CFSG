@@ -75,7 +75,7 @@ theorem fixSub_range_eq_bot (ρ : G →* LGL 2 V) (hirr : IsChiefFactor ρ ⊤ �
     intro g w hw t ht
     obtain ⟨k, rfl⟩ := ht
     have hkg : ρ k (ρ g w) = ρ (k * g) w := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
     rw [hkg, hw (ρ (k * g)) (MonoidHom.mem_range.mpr ⟨k * g, rfl⟩),
       hw (ρ g) (MonoidHom.mem_range.mpr ⟨g, rfl⟩)]
   rcases hirr.2.2.2 (fixSub ρ.range) bot_le le_top hinv with h | h
@@ -109,10 +109,10 @@ theorem pCore_eq_bot_of_irreducible [Finite G] (ρ : G →* LGL 2 V) (hρ : Func
     have hfix : ρ (g⁻¹ * p * g) w = w :=
       hw _ (Subgroup.mem_map.mpr ⟨g⁻¹ * p * g, hconj, rfl⟩)
     have h1 : ρ p (ρ g w) = ρ (p * g) w := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
     have h2 : ρ (p * g) w = ρ g (ρ (g⁻¹ * p * g) w) := by
       have : p * g = g * (g⁻¹ * p * g) := by group
-      rw [this, map_mul, LinearEquiv.mul_apply]
+      rw [this, map_mul, mul_apply_eq_comp]
     rw [h1, h2, hfix]
   have htop : fixSub (P.map ρ) = ⊤ := by
     rcases hirr.2.2.2 (fixSub (P.map ρ)) bot_le le_top hinv with h | h

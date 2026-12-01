@@ -68,7 +68,7 @@ theorem exists_of_mem_closure (hTD : ∀ h ∈ T, ∃ d ∈ transvSet G₀, ∀ 
     obtain ⟨g₁, hg₁, e₁⟩ := ih₁
     obtain ⟨g₂, hg₂, e₂⟩ := ih₂
     refine ⟨g₁ * g₂, mul_mem hg₁ hg₂, fun x => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e₁, e₂]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e₁, e₂]
   | inv h _ ih =>
     obtain ⟨g, hg, e⟩ := ih
     refine ⟨g⁻¹, inv_mem hg, fun x => ?_⟩

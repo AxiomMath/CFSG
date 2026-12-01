@@ -111,7 +111,7 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
       obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrel
       have hmq : mQuot V U = j := by
         unfold mQuot
-        rw [hj, padicValNat.prime_pow]
+        rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       rw [hmq]
       by_contra hlt
       push Not at hlt
@@ -180,7 +180,7 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrel
     have hmq : mQuot W (U ⊓ W) = j := by
       unfold mQuot
-      rw [hj, padicValNat.prime_pow]
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hmq]
     have h1 := card_mul_relIndex_of_le (inf_le_right : U ⊓ W ≤ W)
     have h2 := hinter W hWV

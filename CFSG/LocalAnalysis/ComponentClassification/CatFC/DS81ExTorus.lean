@@ -25,7 +25,7 @@ theorem rootDiagUnit_ne_one_of_rootChar_ne_one (a : Fin τ.rank → Kˣ) {β : F
   intro h1
   have h2 := rootDiag_single_inr (K := K) a ⟨β, hβ⟩
   have h3 : rootDiag a = (1 : Module.End K (RootModule τ K)) := congrArg Units.val h1
-  rw [h3, Module.End.one_apply] at h2
+  rw [h3, one_apply_eq_self] at h2
   have h4 : (((∏ i, a i ^ β i : Kˣ)) : K) = 1 := by
     have := congrArg (fun v => v (Sum.inr ⟨β, hβ⟩)) h2
     simpa using this.symm

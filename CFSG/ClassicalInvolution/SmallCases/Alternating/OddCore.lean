@@ -25,7 +25,7 @@ theorem normal_pGroup_le_center_of_isQuasisimple {K : Type*} [Group K] [Finite K
     intro k
     have hc : ⁅m, k⁆ ∈ M := by
       rw [commutatorElement_def]
-      have := Subgroup.Normal.conj_mem inferInstance m⁻¹ (M.inv_mem hm) k
+      have := Subgroup.Normal.conj_mem m⁻¹ (M.inv_mem hm) k
       simpa [mul_assoc] using M.mul_mem hm this
     have hπc : π ⁅m, k⁆ = 1 := by
       have hcentral := Subgroup.mem_center_iff.mp (h (Subgroup.mem_map_of_mem π hm)) (π k)

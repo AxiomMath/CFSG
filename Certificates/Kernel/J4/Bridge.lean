@@ -104,8 +104,8 @@ theorem j4_hN : ∀ (H : Type) [Group H] (a b : H),
     _ ≤ 244823040 := hcard
     _ = CFSG.KJ4.RUN.kd.BN := (Nat.beq_eq.mp (by quickRfl)).symm
 
-theorem j4_gens : TauCeti.Sporadic.j4Presentation.generatorCount = 3 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.j4Presentation_generatorNames]
+theorem j4_gens : TauCeti.Sporadic.j4Presentation.generatorCount = 3 :=
+  TauCeti.Sporadic.j4Presentation_generatorCount
 
 theorem j4 : Finite TauCeti.SporadicName.J4.Group ∧
     Nat.card TauCeti.SporadicName.J4.Group ≤ 86775571046077562880 := by

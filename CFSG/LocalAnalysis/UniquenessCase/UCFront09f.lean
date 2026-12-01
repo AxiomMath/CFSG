@@ -18,6 +18,7 @@ theorem le_pCoreOf_of_isAlt_bar2 {L X B : Subgroup G} (hXL : X ≤ L)
     (hB3 : ¬ 3 ∣ Nat.card ↥B) (hXB : X ≤ normalizer (B : Set G)) : B ≤ pCoreOf 2 L := by
   have h60 := card_bar2_of_isAlt hA5
   obtain ⟨e⟩ := hA5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
   have hφ := surjective_bar2 hXL hcov
   have hJ : ((B.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal := by

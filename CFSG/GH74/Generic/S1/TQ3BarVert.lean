@@ -23,14 +23,14 @@ theorem isSolvable_of_forall_perfect {X : Type*} [Group X] [Finite X]
     (h : ∀ Q : Subgroup X, ⁅Q, Q⁆ = Q → Q = ⊥) : Group.IsSolvable X := by
   classical
   obtain ⟨_, ⟨m, rfl⟩, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup X))
-    (Set.range (derivedSeries X)) ⟨derivedSeries X 0, 0, rfl⟩
-  have hperf : ⁅derivedSeries X m, derivedSeries X m⁆ = derivedSeries X m := by
-    have hle : derivedSeries X (m + 1) ≤ derivedSeries X m := by
-      rw [derivedSeries_succ]
+    (Set.range (Subgroup.derivedSeries X)) ⟨Subgroup.derivedSeries X 0, 0, rfl⟩
+  have hperf : ⁅Subgroup.derivedSeries X m, Subgroup.derivedSeries X m⁆ = Subgroup.derivedSeries X m := by
+    have hle : Subgroup.derivedSeries X (m + 1) ≤ Subgroup.derivedSeries X m := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_le_self _
     rcases lt_or_eq_of_le hle with hlt | heq
     · exact absurd hlt (hmin _ ⟨m + 1, rfl⟩)
-    · rw [← derivedSeries_succ]
+    · rw [← Subgroup.derivedSeries_succ]
       exact heq
   exact (Group.isSolvable_def X).2 ⟨m, h _ hperf⟩
 

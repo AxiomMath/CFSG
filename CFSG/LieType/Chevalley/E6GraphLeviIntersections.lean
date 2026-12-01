@@ -152,7 +152,7 @@ theorem mem_thetaTorus_id {g : ModGL TwistTag.E6.tag K} :
     g ∈ thetaTorus (RingHom.id K) ↔ ∃ c : Kˣ, thetaTorusHom K c = g :=
   Iff.rfl
 
-variable [Finite k] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] {f : ℕ} {σ : K →+* K}
+variable [Finite k] [Finite K] [CharP K 2] {f : ℕ} {σ : K →+* K}
 
 theorem subsystemGroup_inf_eq_map_realize
     (hK : Nat.card K = (2 ^ f) ^ 2)
@@ -251,7 +251,7 @@ theorem sup_eq_of_factorization {G : Type*} [Group G] {Q M P : Subgroup G} (hQ :
   exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hm)
 
 theorem ker_realize_comp_subtype
-    {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)]
+    {K : Type} [Field K] [Finite K]
     [CharP K 2] {f : ℕ}
     {σ : K →+* K} (hK : Nat.card K = (2 ^ f) ^ 2) (hσ : ∀ c, σ c = c ^ 2 ^ f)
     (h2 : (2 : K) = 0) :

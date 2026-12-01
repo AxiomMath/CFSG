@@ -22,7 +22,7 @@ theorem card_filter_bar_le (hn : 1 ≤ n) [Fintype K] [DecidableEq K] :
   by_contra hlt
   push Not at hlt
   have hq1 : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hq1
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) hq1
   have h0 := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero'
     (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial K) (Finset.univ.filter (fun x : K =>
       bar n x = x)) (fun x hx => by
@@ -330,7 +330,7 @@ theorem exists_unitary_frame (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       rw [herm_sub_right, herm_smul_right, ht0, mul_one, sub_self]
     have hc1ne' : (⟨c1, hc1ker⟩ : LinearMap.ker φ) ≠ 0 := fun h =>
       hc1ne (congrArg Subtype.val h)
-    obtain ⟨t, ht⟩ := (finrank_eq_one_iff_of_nonzero' (K := K) (V := ↥(LinearMap.ker φ)) _
+    obtain ⟨t, ht⟩ := (finrank_eq_one_iff_of_ne_zero' (K := K) (V := ↥(LinearMap.ker φ)) _
       hc1ne').mp hφker ⟨_, hxk⟩
     refine ⟨herm n b0 x, t, ?_⟩
     have := congrArg (fun z : LinearMap.ker φ => ((z : W) : Fin 3 → K)) ht

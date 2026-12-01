@@ -235,7 +235,7 @@ abbrev Cyc (x : G) : Subgroup G := Subgroup.zpowers x
 
 @[simp]
 lemma cyc_isCyclic (x : G) : IsCyclic (Cyc x) := by
-  simp only [Subgroup.isCyclic_iff_exists_zpowers_eq_top]
+  simp only [Subgroup.isCyclic_iff_exists_zpowers_eq]
   use x
 
 lemma commute_of_mem_Z_of_mem_Cyc {x z c : G} (hz : z ∈ Z x)

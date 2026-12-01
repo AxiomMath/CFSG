@@ -63,6 +63,7 @@ open Finset
 
 @[expose] def orderTits : ℕ := 2 ^ 11 * 3 ^ 3 * 5 ^ 2 * 13
 
+set_option maxHeartbeats 800000 in
 @[expose] def sporadicOrders : Finset ℕ :=
   { 2 ^ 4 * 3 ^ 2 * 5 * 11,
     2 ^ 6 * 3 ^ 3 * 5 * 11,

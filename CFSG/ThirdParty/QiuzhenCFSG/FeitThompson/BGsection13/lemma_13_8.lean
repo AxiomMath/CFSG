@@ -2354,7 +2354,7 @@ private theorem CFSG.section13_lemma_13_8_commutator_malpha_inf_le_mstar_malpha
   let Dbar : Subgroup (Mstar ⧸ α) := D.map qMstar
   have hDbar_norm : Dbar.Normal := by
     dsimp [Dbar]
-    exact Subgroup.Normal.map (H := D) inferInstance qMstar
+    exact Subgroup.Normal.map (H := D) (Subgroup.derivedSeries_normal Mstar 1) qMstar
       (QuotientGroup.mk'_surjective α)
   let _ : Dbar.Normal := hDbar_norm
   have hDbar_nil : Group.IsNilpotent Dbar := by

@@ -105,7 +105,7 @@ theorem fi23_card_component_inf {e e' : CFSG.Sporadic.Fi23.J} (he : e ∈ CFSG.S
       have h := hρk u u.2
       rw [SubmonoidClass.coe_pow, show (2 : ℕ) ^ 2 = 2 * 2 from rfl, pow_mul, sq, sq]
       exact h)⟩
-    exact @IsNilpotent.to_isSolvable _ _ h2.isNilpotent
+    exact h2.isNilpotent.to_isSolvable
   rw [@card_quotient_center_of_component_simple
     ↥(Subgroup.centralizer ({CFSG.Sporadic.Fi23.d} : Set CFSG.Sporadic.Fi23.J) ⊓
       Subgroup.centralizer {CFSG.Sporadic.Fi23.d1}) CFSG.Fischer.T46

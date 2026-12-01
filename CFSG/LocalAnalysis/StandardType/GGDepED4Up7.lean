@@ -366,7 +366,7 @@ theorem ggDepED4Up7Cfg_false {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
       have e1 := hrA a₁ v
       have e2 := hrA a₂ (rA a₁ v)
       have e3 := hrA a₁ (rA a₂ (rA a₁ v))
-      simp only [ra2', LinearEquiv.mul_apply] at e1 e2 e3 ⊢
+      simp only [ra2', mul_apply_eq_comp] at e1 e2 e3 ⊢
       rw [e3, e2, e1]
       simp only [map_sub, map_smul, smul_eq_mul, h12', h21', hαdiag a₁, LinearMap.add_apply, αa2', ha2']
       module

@@ -11,7 +11,7 @@ theorem inv_mul_aut_mem_centralizer {M : Type*} [Group M] (F : Subgroup M) [F.No
     g⁻¹ * β g ∈ Subgroup.centralizer (F : Set M) := by
   rw [Subgroup.mem_centralizer_iff]
   intro f hf
-  have h1 : β (g * f * g⁻¹) = g * f * g⁻¹ := hβF _ (Subgroup.Normal.conj_mem ‹F.Normal› f hf g)
+  have h1 : β (g * f * g⁻¹) = g * f * g⁻¹ := hβF _ (‹F.Normal›.conj_mem f hf g)
   rw [map_mul, map_mul, map_inv, hβF f hf] at h1
   have h2 : β g * f = g * f * g⁻¹ * β g := by
     calc β g * f = (β g * f * (β g)⁻¹) * β g := by group

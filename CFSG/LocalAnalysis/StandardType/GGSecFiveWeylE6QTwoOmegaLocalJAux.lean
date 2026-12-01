@@ -232,6 +232,8 @@ theorem map_subgroupOf_inf_centralizer_eq_centralizer_qMap {Bs L : Subgroup G} {
     have hlinf : (l : G) ∈ L ⊓ Subgroup.centralizer (D : Set G) := Subgroup.mem_subgroupOf.mp hl
     have hlC : (l : G) ∈ Subgroup.centralizer (D : Set G) := hlinf.2
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show (qMap (K := K) θ) l * (qMap (K := K) θ) ⟨e, heL⟩ =
+      (qMap (K := K) θ) ⟨e, heL⟩ * (qMap (K := K) θ) l
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext

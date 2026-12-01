@@ -93,7 +93,7 @@ theorem card_inf_normalizer_mul_le_of_alt6 {X : Type*} [Group X] [Finite X] {C :
   have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := card_alt_six'
   have h360 : (360 : ℕ).factorization 5 = 1 := by
     rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
-    decide +kernel
+    exact multiplicity_eq_of_dvd_of_not_dvd (k := 1) (by norm_num) (by norm_num)
   let f : Sylow 5 (alternatingGroup (Fin 6)) → Sylow 5 C := fun Q =>
     Sylow.ofCard ((Q : Subgroup (alternatingGroup (Fin 6))).map ι') (by
       rw [Subgroup.card_map_of_injective hι', Sylow.card_eq_multiplicity, hA6, hfac, h360])

@@ -39,7 +39,7 @@ theorem position_of_commutator_eq {t t' : V ≃ₗ[F] V} (ht : t * t = 1) (ht' :
     intro y
     have h1 : ∀ x, t (t' (t (t' x))) = -x := fun x => by
       have := congrArg (fun T : V ≃ₗ[F] V => T x) h
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have h2 : ∀ x, t (t x) = x := fun x => by
       have := congrArg (fun T : V ≃ₗ[F] V => T x) ht
       exact this

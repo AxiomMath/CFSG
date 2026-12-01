@@ -56,6 +56,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizePSL
 public import CFSG.Quasithin.Background.C2Inputs
 public import CFSG.Quasithin.EmptyFaithful.ModGSolv
 public import CFSG.Sporadic.McL
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -90,7 +91,9 @@ private lemma centralizer_conj_eq_fixAut {G : Type} [Group G]
       exact mul_right_cancel h2
     exact CFSG.Fischer.mulAutConj_injective hZ h1
   · intro h
-    rw [mulAut_conj_mul_conj, h]
+    rw [Commute, SemiconjBy]
+    ext x
+    simp [MulAut.conj_apply, h]
 
 private abbrev SL4 (F : Type) [Field F] := SpecialLinearGroup (Fin 4) F
 private abbrev PSL4 (F : Type) [Field F] := projectiveSL 4 F
@@ -1229,7 +1232,7 @@ theorem ggPComponentRoot_not_mulEquiv_of_dvd_card
   exact hellQ (hellJ.trans hdvd)
 
 theorem ggPComponentRoot_inclusion_injective_sl4
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)]
+    {G : Type} [Group G] [Finite G]
     {A J : Subgroup G} (hJA : J ≤ A)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
     (eJ : J ≃* Matrix.SpecialLinearGroup (Fin 4) F) :
@@ -1261,7 +1264,7 @@ theorem ggPComponentRoot_inclusion_injective_sl4
   exact ggPComponentRoot_inclusion_injective_of_simple (p := 5) hJA hpJ hZJ
 
 theorem ggPComponentRoot_not_psl216_of_sl4
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)]
+    {G : Type} [Group G] [Finite G]
     {A J : Subgroup G} (hJA : J ≤ A)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
     (eJ : J ≃* Matrix.SpecialLinearGroup (Fin 4) F) :
@@ -1431,7 +1434,7 @@ theorem exists_pComponentRootQuotientEquiv_of_sup_of_dvd
   exact congrArg eJ (MulEquiv.symm_apply_apply φe j)
 
 theorem exists_pComponentRootQuotientEquiv_of_sup_five
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)]
+    {G : Type} [Group G] [Finite G]
     {X A J : Subgroup G}
     (hA : LargeEvenPComponent 5 X A) (hJA : J ≤ A)
     (hAeq : A = J ⊔ LargeEvenPPrimeCoreOf 5 A)
@@ -1494,7 +1497,7 @@ theorem ggPComponentRootImage_map_eq_rootR
       (fun x => by simpa [Subgroup.inclusion] using he (eJ.symm x)))
 
 theorem exists_badLineQuotientChart
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)]
+    {G : Type} [Group G] [Finite G]
     {X A J : Subgroup G}
     (hA : LargeEvenPComponent 5 X A) (hJA : J ≤ A)
     (hAeq : A = J ⊔ LargeEvenPPrimeCoreOf 5 A)

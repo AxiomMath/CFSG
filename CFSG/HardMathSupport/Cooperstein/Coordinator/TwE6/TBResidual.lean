@@ -173,7 +173,7 @@ theorem twF1Residual_holds : TwF1Residual hf K hK σ hσ := by
     intro i j
     have hz := twChi27_pt_eq_zero_iff hf hK σ hσ hσ2 hω hmem (List.get_mem ptsW i)
       (List.get_mem ptsW j)
-    rw [← Module.End.mul_apply, ← map_mul,
+    rw [← mul_apply_eq_comp, ← map_mul,
       form_eq_ite_twChi27 hf hK σ hσ hρ ht hχ hfm hfy]
     by_cases hE : entry (ptsW.get i).2 (ptsW.get j).2 = true
     · have hne : ¬ twChi27 σ (nWord hf hK σ hσ w0word * (ptG hf hK σ hσ ω hmem (ptsW.get i))⁻¹ *

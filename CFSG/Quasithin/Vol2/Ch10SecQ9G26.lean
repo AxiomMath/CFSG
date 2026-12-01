@@ -93,7 +93,7 @@ theorem Conf.Tw_eq_T1_of_flag {T L I J : Subgroup G} {t w : G} (c : Conf T L I t
     intro p hp
     rw [hP, SecA.mem_conjugate_iff] at hp
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hT1 hp)
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h2 : x * (p * w) * x⁻¹ = x * (w * p) * x⁻¹ := by
       calc x * (p * w) * x⁻¹ = x * p * x⁻¹ * (x * w * x⁻¹) := by group
         _ = x * w * x⁻¹ * (x * p * x⁻¹) := h1

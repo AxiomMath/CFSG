@@ -38,7 +38,7 @@ theorem reflect_mul_comm_iff {u w : V} (hu : Q u = 1) (hw : Q w = 1) :
     · exact h0
     exfalso
     have key := DFunLike.congr_fun h u
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_apply_of_map_eq_one hw,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply_of_map_eq_one hw,
       reflect_apply_of_map_eq_one hu, reflect_apply_of_map_eq_one hu,
       reflect_apply_of_map_eq_one hw] at key
     rw [polar_self_zmod_two, zero_smul, add_zero, h1, one_smul, polar_add_left,
@@ -49,7 +49,7 @@ theorem reflect_mul_comm_iff {u w : V} (hu : Q u = 1) (hw : Q w = 1) :
   · intro h0
     refine LinearEquiv.ext fun x => ?_
     have h0' : polar Q w u = 0 := by rw [polar_comm]; exact h0
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_apply_of_map_eq_one hw,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply_of_map_eq_one hw,
       reflect_apply_of_map_eq_one hu, reflect_apply_of_map_eq_one hu,
       reflect_apply_of_map_eq_one hw, polar_add_left, polar_add_left, polar_smul_left,
       polar_smul_left, h0, h0']

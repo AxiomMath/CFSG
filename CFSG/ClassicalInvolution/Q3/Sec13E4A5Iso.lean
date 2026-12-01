@@ -139,7 +139,7 @@ private theorem iso_exists_hom_of_isComplement {X M : Type*} [Group X] [Group M]
   · intro x
     ext q
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [hc x q (Subgroup.Normal.conj_mem inferInstance (q : X) q.2 (x : X))]
+    rw [hc x q (Subgroup.Normal.conj_mem (q : X) q.2 (x : X))]
     congr 1
   · intro q
     have h1 : e.symm (q : X) = SemidirectProduct.inl q := by

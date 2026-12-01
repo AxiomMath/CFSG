@@ -136,8 +136,8 @@ theorem false_of_le_Hj
   have hT := isSylowTwoOf_top_map_of_surjective hP0H f hfs
   have hTY : (P0.subgroupOf Hj).map f ≤ (Y.subgroupOf Hj).map f :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono _ hPY)
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
-      (X := ↥CFSG.Blueprint.NativeSporadic.M24) ⟨MulEquiv.refl _⟩ hT hTY with
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups (X := ↥CFSG.Blueprint.NativeSporadic.M24)
+      CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ⟨MulEquiv.refl _⟩ hT hTY with
     htop | ⟨r, hr, hr1, -⟩
   · rw [htop, Subgroup.card_top, CFSG.Sporadic.Mathieu.card_M24] at hYc
     norm_num at hYc
@@ -269,6 +269,7 @@ theorem false_of_le_M3
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, ← hn, h20,
       card_alt5] at h1
     omega
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact index_ne_three_of_isSimpleGroup (by rw [card_alt5]; norm_num) _ hidx
 
 theorem false_of_P0_le

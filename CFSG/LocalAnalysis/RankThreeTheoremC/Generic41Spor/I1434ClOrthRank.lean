@@ -309,7 +309,7 @@ theorem false_of_elemAbelian_five_pow_four [Nontrivial V]
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hc, map_smul, ih, smul_smul, pow_succ]
+        rw [pow_succ, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ]
         ring_nf
     have hv0 : v₀ ≠ 0 := by
       rintro rfl

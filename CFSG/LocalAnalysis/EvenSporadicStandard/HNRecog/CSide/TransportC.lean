@@ -17,14 +17,14 @@ private lemma transportC_apply {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V
   intro v
   calc a ((σ l * Swap.transport a.symm b' * σ g) v)
       = a (σ l ((Swap.transport a.symm b') (σ g v))) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = σ' (ψ l) (a ((Swap.transport a.symm b') (σ g v))) := hψ l _
     _ = σ' (ψ l) (a (a.symm (b' (a (σ g v))))) := by
         rw [Swap.transport_apply, LinearEquiv.symm_symm]
     _ = σ' (ψ l) (b' (a (σ g v))) := by rw [LinearEquiv.apply_symm_apply]
     _ = σ' (ψ l) (b' (σ' (ψ g) (a v))) := by rw [hψ g v]
     _ = (σ' (ψ l) * b' * σ' (ψ g)) (a v) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
 
 private lemma transportC_apply_snd {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup V'] [Module (ZMod 2) V'] {σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)}
@@ -35,13 +35,13 @@ private lemma transportC_apply_snd {V V' : Type} [AddCommGroup V] [Module (ZMod 
   intro v
   calc a ((σ p * (σ q * Swap.transport a.symm b')) v)
       = a (σ p (σ q ((Swap.transport a.symm b') v))) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = σ' (ψ p) (a (σ q ((Swap.transport a.symm b') v))) := hψ p _
     _ = σ' (ψ p) (σ' (ψ q) (a ((Swap.transport a.symm b') v))) := by rw [hψ q]
     _ = σ' (ψ p) (σ' (ψ q) (b' (a v))) := by
         rw [Swap.transport_apply, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply]
     _ = (σ' (ψ p) * (σ' (ψ q) * b')) (a v) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
 
 private lemma transportC_conj_iff {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup V'] [Module (ZMod 2) V'] {σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)}

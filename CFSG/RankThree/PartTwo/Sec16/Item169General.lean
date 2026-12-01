@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item16TailMore
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec16.Item163Proof
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -20,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem card_projSL_three_four : Nat.card (projSL 3 (GaloisField 2 2)) = 20160 :=
   CFSG.PGLModel.card_projSL_three_four
 
-theorem card_projSU_three_five [Fact (Nat.Prime 5)] : Nat.card (projSU 3 5 1) = 126000 :=
+theorem card_projSU_three_five : Nat.card (projSU 3 5 1) = 126000 :=
   CFSG.PGLModel.card_projSU_three_five
 
 theorem l34_not_a7_not_u35 {X : Type} [Group X]

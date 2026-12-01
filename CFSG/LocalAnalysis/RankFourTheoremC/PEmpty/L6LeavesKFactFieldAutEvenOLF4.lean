@@ -20,9 +20,8 @@ open CFSG.Timmesfeld.ExceptionalOrders (card_torusGroup_F4)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
   (f4Coat parabolicSum_F4_coat_eq goodFactors_of_bound GoodFactors cntFactors)
 
-set_option linter.unusedVariables false in
 theorem twoLocalWhen_F4
-    (hLie : LieOrderFormulasInput) : TwoLocalWhen .F4 (fun _ _ => True) := by
+    (_hLie : LieOrderFormulasInput) : TwoLocalWhen .F4 (fun _ _ => True) := by
   intro K _ _ _ _ n f f₀ p _ hadm hmodel _ hp hp5 _ _ hf
   have hn : n = 0 := hadm.2.2
   subst hn
@@ -56,7 +55,6 @@ theorem twoLocalWhen_F4
   obtain ⟨r, hr, hr2, hdivk, hord⟩ := exists_zsigPrime hf₀ (by norm_num : 2 ≤ 12)
     (fun h => by omega) hp hp12
   refine ⟨r, hr, fun R hR2 hR1 => ?_⟩
-  have : Fintype (WeylGroup Tag.F4) := Fintype.ofFinite _
   have hrF : ¬ r ∣ Nat.card F := by
     rw [hFcard]
     exact fun h => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))

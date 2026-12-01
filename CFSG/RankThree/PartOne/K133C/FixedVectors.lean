@@ -63,7 +63,7 @@ theorem exists_fixed_in_of_plane {V : Type*} [AddCommGroup V] [Module K V]
   have key := hP.sum_lines_sumOp ρ
   obtain ⟨v, hvU, hv⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU
   have h1 := congrArg (fun f : Module.End K V => f v) key
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self] at h1
   rw [hsum v hvU, htop v hvU, add_zero] at h1
   exact hv ((smul_eq_zero.1 h1.symm).resolve_left hpK)
 

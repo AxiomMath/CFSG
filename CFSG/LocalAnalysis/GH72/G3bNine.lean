@@ -1006,7 +1006,7 @@ private theorem exists_extremal_conj (𝔖 : Sec3Setting G) {a : G}
     rw [← pow_two, ← ha2]
     exact pow_orderOf_eq_one a
   let C : Subgroup G := Subgroup.centralizer ({a} : Set G)
-  have haC : a ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (by rw [ha2'])
+  have haC : a ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ha2'])
   have hzaC : Subgroup.zpowers a ≤ C := Subgroup.zpowers_le.mpr haC
   have hza : IsPGroup 2 (Subgroup.zpowers a) := by
     rw [IsPGroup.iff_card, Nat.card_zpowers, ha2]
@@ -1496,7 +1496,7 @@ private theorem le_centralizer_of_mem_commutator_of_map_conj {S R D₁ D₂ : Su
     rw [← hRmap]
     exact Subgroup.mem_map.mpr ⟨y, hy, by simp [MulAut.conj_apply]⟩
   have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (hcentS hyS)
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h := congrArg (fun z => u⁻¹ * z * u) hcomm
   simpa [mul_assoc] using h
 

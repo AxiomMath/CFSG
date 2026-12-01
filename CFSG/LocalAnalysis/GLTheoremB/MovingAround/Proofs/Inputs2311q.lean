@@ -217,8 +217,51 @@ theorem wOrbitRoots_facts : ∀ r ∈ wOrbitRoots,
     2 * r ⟨2, by decide⟩ ∈ ({2, -2, 0} : Finset ℤ) ∧
     2 * wRotA2 r ⟨2, by decide⟩ ∈ ({2, -2, 0} : Finset ℤ) ∧
     2 * wRotA2 (wRotA2 r) ⟨2, by decide⟩ ∈ ({2, -2, 0} : Finset ℤ) := by
-  simp only [isRoot_iff_mem_artifactRoots]
-  decide +kernel
+  have hr1 : ∀ r ∈ wOrbitRoots, IsRoot Tag.D4 r := by
+    simp only [isRoot_iff_mem_artifactRoots]
+    decide +kernel
+  have hr2 : ∀ r ∈ wOrbitRoots, IsRoot Tag.D4 (wRotA2 r) := by
+    simp only [isRoot_iff_mem_artifactRoots]
+    decide +kernel
+  have hr3 : ∀ r ∈ wOrbitRoots, IsRoot Tag.D4 (wRotA2 (wRotA2 r)) := by
+    simp only [isRoot_iff_mem_artifactRoots]
+    decide +kernel
+  have hr4 : ∀ r ∈ wOrbitRoots, wRotA2 (wRotA2 (wRotA2 r)) = r := by
+    decide +kernel
+  have hr5 : ∀ r ∈ wOrbitRoots, r ≠ wRotA2 r := by
+    decide +kernel
+  have hr6 : ∀ r ∈ wOrbitRoots, r ≠ -wRotA2 r := by
+    decide +kernel
+  have hr7 : ∀ r ∈ wOrbitRoots, ¬IsRoot Tag.D4 (r + wRotA2 r) := by
+    simp only [isRoot_iff_mem_artifactRoots]
+    decide +kernel
+  have hr8 : ∀ r ∈ wOrbitRoots, r ≠ wRotA2 (wRotA2 r) := by
+    decide +kernel
+  have hr9 : ∀ r ∈ wOrbitRoots, r ≠ -wRotA2 (wRotA2 r) := by
+    decide +kernel
+  have hr10 : ∀ r ∈ wOrbitRoots, ¬IsRoot Tag.D4 (r + wRotA2 (wRotA2 r)) := by
+    simp only [isRoot_iff_mem_artifactRoots]
+    decide +kernel
+  have hr11 : ∀ r ∈ wOrbitRoots, wRotA2 r ≠ wRotA2 (wRotA2 r) := by
+    decide +kernel
+  have hr12 : ∀ r ∈ wOrbitRoots, wRotA2 r ≠ -wRotA2 (wRotA2 r) := by
+    decide +kernel
+  have hr13 : ∀ r ∈ wOrbitRoots, ¬IsRoot Tag.D4 (wRotA2 r + wRotA2 (wRotA2 r)) := by
+    simp only [isRoot_iff_mem_artifactRoots]
+    decide +kernel
+  have hr14 : ∀ r ∈ wOrbitRoots, r ⟨2, by decide⟩ ≠ wRotA2 r ⟨2, by decide⟩ := by
+    decide +kernel
+  have hr15 : ∀ r ∈ wOrbitRoots, r ⟨2, by decide⟩ ≠ wRotA2 (wRotA2 r) ⟨2, by decide⟩ := by
+    decide +kernel
+  have hr16 : ∀ r ∈ wOrbitRoots, wRotA2 r ⟨2, by decide⟩ ≠ wRotA2 (wRotA2 r) ⟨2, by decide⟩ := by
+    decide +kernel
+  have hr17 : ∀ r ∈ wOrbitRoots, 2 * r ⟨2, by decide⟩ ∈ ({2, -2, 0} : Finset ℤ) := by
+    decide +kernel
+  have hr18 : ∀ r ∈ wOrbitRoots, 2 * wRotA2 r ⟨2, by decide⟩ ∈ ({2, -2, 0} : Finset ℤ) := by
+    decide +kernel
+  have hr19 : ∀ r ∈ wOrbitRoots, 2 * wRotA2 (wRotA2 r) ⟨2, by decide⟩ ∈ ({2, -2, 0} : Finset ℤ) := by
+    decide +kernel
+  exact fun r hr => ⟨hr1 r hr, hr2 r hr, hr3 r hr, hr4 r hr, hr5 r hr, hr6 r hr, hr7 r hr, hr8 r hr, hr9 r hr, hr10 r hr, hr11 r hr, hr12 r hr, hr13 r hr, hr14 r hr, hr15 r hr, hr16 r hr, hr17 r hr, hr18 r hr, hr19 r hr⟩
 
 end RootAction
 

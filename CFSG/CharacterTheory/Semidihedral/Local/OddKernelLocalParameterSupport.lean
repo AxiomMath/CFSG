@@ -322,18 +322,18 @@ theorem excess_eq_of_odd_kernel [Finite G] (n : ℕ) (hn : 4 ≤ n)
   have hpos : ∀ H : Subgroup G, Nat.card H ≠ 0 := fun H => Nat.card_pos.ne'
   have hposQ : ∀ H : Subgroup (G ⧸ K), Nat.card H ≠ 0 := fun H => Nat.card_pos.ne'
   have hQ : Nat.card (G ⧸ K) ≠ 0 := Nat.card_pos.ne'
-  have v1 : padicValNat p (Nat.card G) = padicValNat p (Nat.card K) +
-      padicValNat p (Nat.card (G ⧸ K)) := by
-    rw [hcardG, padicValNat.mul (hpos K) hQ]
-  have v2 := congrArg (padicValNat p) hcardC
-  rw [padicValNat.mul (hpos _) (hposQ _)] at v2
-  have v3 := congrArg (padicValNat p) hcardD
-  rw [padicValNat.mul (hpos _) (hposQ _)] at v3
-  have v4 := congrArg (padicValNat p) hBW
-  rw [padicValNat.mul (hpos K) (pow_ne_zero 2 (hpos _)), padicValNat.pow _ 2,
-    padicValNat.mul (mul_ne_zero (hpos _) (hpos _)) (hpos _),
-    padicValNat.mul (hpos _) (hpos _)] at v4
-  simp only [π]
+  have v1 : multiplicity p (Nat.card G) = multiplicity p (Nat.card K) +
+      multiplicity p (Nat.card (G ⧸ K)) := by
+    rw [hcardG, Nat.multiplicity_mul (hpos K) hQ]
+  have v2 := congrArg (multiplicity p) hcardC
+  rw [Nat.multiplicity_mul (hpos _) (hposQ _)] at v2
+  have v3 := congrArg (multiplicity p) hcardD
+  rw [Nat.multiplicity_mul (hpos _) (hposQ _)] at v3
+  have v4 := congrArg (multiplicity p) hBW
+  rw [Nat.multiplicity_mul (hpos K) (pow_ne_zero 2 (hpos _)), Nat.multiplicity_pow _ 2,
+    Nat.multiplicity_mul (mul_ne_zero (hpos _) (hpos _)) (hpos _),
+    Nat.multiplicity_mul (hpos _) (hpos _)] at v4
+  simp only [π, Nat.padicValNat_def]
   omega
 
 section Regular

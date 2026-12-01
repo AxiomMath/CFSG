@@ -17,11 +17,11 @@ private theorem m5p_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
 
 private theorem m5p_rho_mul_apply (g h : GL (Fin 6) K) (ξ : Cube K) :
     rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, Module.End.mul_apply]
+  rw [rho, map_mul, mul_apply_eq_comp]
 
 private theorem m5p_rho_inv_cancel (c : GL (Fin 6) K) (η : Cube K) :
     rho K c⁻¹ (rho K c η) = η := by
-  rw [← m5p_rho_mul_apply, inv_mul_cancel, m5p_rho_one, Module.End.one_apply]
+  rw [← m5p_rho_mul_apply, inv_mul_cancel, m5p_rho_one, one_apply_eq_self]
 
 private theorem m5p_rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
     rho K (c * x * c⁻¹) (rho K c η) = rho K c (rho K x η) := by
@@ -29,7 +29,7 @@ private theorem m5p_rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
 
 private theorem m5p_rho_sub_one_conj (c x : GL (Fin 6) K) (η : Cube K) :
     rho K c ((rho K x - 1) η) = (rho K (c * x * c⁻¹) - 1) (rho K c η) := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, m5p_rho_conj_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, m5p_rho_conj_apply]
 
 private theorem m5p_cfm_zero_of_range [CharP K 2] (i j : Fin 6) (hij : i ≠ j) (c : K)
     {η : Cube K} (hη : η ∈ LinearMap.range (rho K (transvGL K i j hij c) - 1))
@@ -37,7 +37,7 @@ private theorem m5p_cfm_zero_of_range [CharP K 2] (i j : Fin 6) (hij : i ≠ j) 
     (hsupp : ¬(m.testBit i.val = true ∧ m.testBit j.val = false)) :
     cfm K η m = 0 := by
   obtain ⟨ξ, rfl⟩ := LinearMap.mem_range.mp hη
-  rw [LinearMap.sub_apply, Module.End.one_apply, cfm_sub,
+  rw [LinearMap.sub_apply, one_apply_eq_self, cfm_sub,
     cfm_rho_transv i j hij c ξ m hm, ite_eq_right hsupp]
   simp
 

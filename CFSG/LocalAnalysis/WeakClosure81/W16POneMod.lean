@@ -405,7 +405,7 @@ theorem inf_pCoreOf_img (h152 : Thm152 G) (c : Cfg161 M V₀ V U g)
     have hval : y (D.ρ ⟨j, hj⟩ (D.ι b)) =
         D.ρ ⟨j, hj⟩ (((D.ρ ⟨j, hj⟩)⁻¹ * y * D.ρ ⟨j, hj⟩) (D.ι b)) := by
       have hc := congrArg (fun f : LGL 2 D.W => f (D.ι b)) hycom
-      simpa only [LinearEquiv.mul_apply] using hc
+      simpa only [mul_apply_eq_comp] using hc
     have hdiff : y (D.ρ ⟨j, hj⟩ (D.ι b)) - D.ρ ⟨j, hj⟩ (D.ι b) =
         D.ρ ⟨j, hj⟩ (((D.ρ ⟨j, hj⟩)⁻¹ * y * D.ρ ⟨j, hj⟩) (D.ι b) - D.ι b) := by
       rw [map_sub, hval]

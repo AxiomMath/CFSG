@@ -87,8 +87,9 @@ private theorem oi_not_comm {G : Type} [Group G] [Finite G] {L1 L2 S X Y : Subgr
   norm_num at hXn
 
 private theorem oi_half {G : Type} [Group G] [Finite4 G]
-    [DSLeaf LeafDSANoField] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM3]
-    [DSLeaf LeafM4] [DSLeaf LeafRankBounds] {L1 L2 S : Subgroup G} (h : DSAHyp L1 L2 S)
+    (hDSANoField : DSLeaf LeafDSANoField) (hZiStructure : DSLeaf LeafZiStructure)
+    (hZiChief : DSLeaf LeafZiChief) (hM3 : DSLeaf LeafM3) (hM4 : DSLeaf LeafM4)
+    (hRankBounds : DSLeaf LeafRankBounds) {L1 L2 S : Subgroup G} (h : DSAHyp L1 L2 S)
     (c1 : ⁅dsZi L1 S, L1⁆ ≠ ⊥) (c2 : ⁅dsZi L2 S, L2⁆ ≠ ⊥)
     (hab : (dsZi L1 S ⊓ dsQ L2 L1 S).relIndex (dsZi L1 S) ≤
       (dsZi L2 S ⊓ dsQ L1 L2 S).relIndex (dsZi L2 S)) :
@@ -96,17 +97,17 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
       NatSec L2 ⊥ (dsZi L2 S) ∧ dsZi L1 S ⊓ dsZi L2 S = dsZi L2 S ⊓ dsQ L1 L2 S ∧
       dsZi L1 S ⊓ dsZi L2 S = dsZi L1 S ⊓ dsQ L2 L1 S ∧
       Nat.card (dsZi L1 S ⊓ dsZi L2 S : Subgroup G) = 4 := by
-  have hS := dsa_no_field h
+  have hS := dsa_no_field hDSANoField h
   have hZS1 : ZSetting L1 L2 S := ⟨h.hyp, hS.2.2⟩
   have hZS2 : ZSetting L2 L1 S := hZS1.symm
   have hq1 : IsL2Quot 2 (oTwoQuot ↥L1) :=
     CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 Finite4.gen4 h.hyp.hyp.h1 h.ns1
   have hq2 : IsL2Quot 2 (oTwoQuot ↥L2) :=
     CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 Finite4.gen4 h.hyp.hyp.h2 h.ns2
-  obtain ⟨-, -, -, eW1, -, hN1, -⟩ := zi_structure hZS1
-  obtain ⟨-, -, -, eW2, -, hN2, -⟩ := zi_structure hZS2
-  obtain ⟨A1, hW1, -, hf1⟩ := zi_chief hZS1 hq1 c1
-  obtain ⟨A2, hW2, -, hf2⟩ := zi_chief hZS2 hq2 c2
+  obtain ⟨-, -, -, eW1, -, hN1, -⟩ := zi_structure hZiStructure hZS1
+  obtain ⟨-, -, -, eW2, -, hN2, -⟩ := zi_structure hZiStructure hZS2
+  obtain ⟨A1, hW1, -, hf1⟩ := zi_chief hZiChief hZS1 hq1 c1
+  obtain ⟨A2, hW2, -, hf2⟩ := zi_chief hZiChief hZS2 hq2 c2
   have hE1 : IsElemAbelian 2 (dsZi L1 S) := by rw [hW1]; exact eW1
   have hE2 : IsElemAbelian 2 (dsZi L2 S) := by rw [hW2]; exact eW2
   have hn1 : Nat.card (dsZi L1 S : Subgroup G) = 16 := by
@@ -141,7 +142,7 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
   have hZ2N1 : dsZi L2 S ≤ Subgroup.normalizer (dsZi L1 S : Set G) := hZ2S.trans hSN1
   have hQ1N2 : dsQ L1 L2 S ≤ Subgroup.normalizer (dsZi L2 S : Set G) := hQ1S.trans hSN2
   have hnc : ¬ ∀ x ∈ dsZi L1 S, ∀ y ∈ dsZi L2 S, x * y = y * x := fun hc =>
-    oi_not_comm h.hyp.hyp (fun E hE => (rank_bounds (G := G)).2 E hE) hE1 hE2 hn1 hn2 hZ1S
+    oi_not_comm h.hyp.hyp (fun E hE => (rank_bounds hRankBounds (G := G)).2 E hE) hE1 hE2 hn1 hn2 hZ1S
       (le_sup_left.trans hN1) hSN1 hZ2N1 (le_sup_left.trans hN2) hc
   have hI1 : ¬ dsZi L1 S ≤ dsQ L2 L1 S := fun hle => hnc fun x hx y hy =>
     (hcZ2Q2 y hy x (hle hx)).symm
@@ -181,7 +182,7 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
       (commutatorElement_eq_one_iff_mul_comm.mpr ((hcZ2Q2 x hx y (Subgroup.mem_inf.mp hy).2).symm))
   have hX1 : dsZi L2 S ≤ (S ⊓ L1) ⊔ dsQ L1 L2 S := hZ2S.trans hS.1.le
   obtain ⟨hNat1, hS12', hrel1⟩ :=
-    m4 (X := dsZi L2 S) (Y := dsZi L1 S ⊓ dsQ L2 L1 S) A1 h.hyp.hyp.h1.sylow hX1 hq1' hnt1 hf1'
+    m4 hM4 (X := dsZi L2 S) (Y := dsZi L1 S ⊓ dsQ L2 L1 S) A1 h.hyp.hyp.h1.sylow hX1 hq1' hnt1 hf1'
       bot_le inf_le_left hYc1 hab
   have hS12 : dsZi L2 S ⊔ dsQ L1 L2 S = S := hS12'.trans hS.1.symm
   have hmemS : ∀ t ∈ S, ∃ z ∈ dsZi L2 S, ∃ q ∈ dsQ L1 L2 S, t = z * q := by
@@ -211,7 +212,7 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
     Subgroup.commutator_le.mpr fun e he t ht => Subgroup.mem_inf.mpr
       ⟨hcomm_Z1 e he t (Subgroup.mem_inf.mp ht).1, hcomm_key e he t (Subgroup.mem_inf.mp ht).1⟩
   have h4 : Nat.card (⁅dsZi L1 S, S ⊓ L1⁆ : Subgroup G) = 4 := by
-    have := ((m3 A1 h.hyp.hyp.h1.sylow).1 hNat1).2.1
+    have := ((m3 hM3 A1 h.hyp.hyp.h1.sylow).1 hNat1).2.1
     rwa [sup_bot_eq, Subgroup.relIndex_bot_left] at this
   have hcardI : 4 ≤ Nat.card (dsZi L1 S ⊓ dsZi L2 S : Subgroup G) := by
     have := Subgroup.card_le_of_le hcomm_br
@@ -267,16 +268,20 @@ private theorem oi_half {G : Type} [Group G] [Finite4 G]
       (dsZi L1 S ⊓ dsQ L2 L1 S).relIndex (dsZi L1 S) :=
     le_of_eq (hrel2.trans hrel1.symm)
   obtain ⟨hNat2, -, -⟩ :=
-    m4 (X := dsZi L1 S) (Y := dsZi L2 S ⊓ dsQ L1 L2 S) A2 h.hyp.hyp.h2.sylow hX2 hq2' hnt2 hf2'
+    m4 hM4 (X := dsZi L1 S) (Y := dsZi L2 S ⊓ dsQ L1 L2 S) A2 h.hyp.hyp.h2.sylow hX2 hq2' hnt2 hf2'
       bot_le inf_le_left hYc2 hcard2
   exact ⟨hI1, hI2, hNat1, hNat2, hI_eq_Q1, hI_eq_Q2, hcardI_eq⟩
 
-theorem leafDSACaseIOffender [DSLeaf LeafDSANoField] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM3] [DSLeaf LeafM4] [DSLeaf LeafRankBounds] [DSLeaf LeafSylowS] : LeafDSACaseIOffender := by
+theorem leafDSACaseIOffender (hDSANoField : DSLeaf LeafDSANoField)
+    (hZiStructure : DSLeaf LeafZiStructure) (hZiChief : DSLeaf LeafZiChief) (hM3 : DSLeaf LeafM3)
+    (hM4 : DSLeaf LeafM4) (hRankBounds : DSLeaf LeafRankBounds) (_hSylowS : DSLeaf LeafSylowS) :
+    LeafDSACaseIOffender := by
   intro G _ _ L1 L2 S h c1 c2
   rcases le_total ((dsZi L1 S ⊓ dsQ L2 L1 S).relIndex (dsZi L1 S))
       ((dsZi L2 S ⊓ dsQ L1 L2 S).relIndex (dsZi L2 S)) with hab | hab
-  · exact oi_half h c1 c2 hab
-  · obtain ⟨j1, j2, j3, j4, j5, j6, j7⟩ := oi_half h.symm c2 c1 hab
+  · exact oi_half hDSANoField hZiStructure hZiChief hM3 hM4 hRankBounds h c1 c2 hab
+  · obtain ⟨j1, j2, j3, j4, j5, j6, j7⟩ :=
+      oi_half hDSANoField hZiStructure hZiChief hM3 hM4 hRankBounds h.symm c2 c1 hab
     exact ⟨j2, j1, j4, j3, (inf_comm _ _).trans j6, (inf_comm _ _).trans j5,
       by rw [inf_comm]; exact j7⟩
 

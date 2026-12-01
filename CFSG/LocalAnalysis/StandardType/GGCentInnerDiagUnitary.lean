@@ -95,7 +95,8 @@ theorem eq_statedSU_of_isComponentOf_unitaryFull {m Q : ℕ} {E : Type} [Field E
     have : IsMulCommutative (MonoidHom.range ((Matrix.GeneralLinearGroup.det :
         GL (Fin m) E →* Eˣ).comp C.subtype)) := inferInstance
     have : Subsingleton (MonoidHom.range ((Matrix.GeneralLinearGroup.det :
-        GL (Fin m) E →* Eˣ).comp C.subtype)) := inferInstance
+        GL (Fin m) E →* Eˣ).comp C.subtype)) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     have htriv : (⟨_, hdet⟩ : MonoidHom.range ((Matrix.GeneralLinearGroup.det :
         GL (Fin m) E →* Eˣ).comp C.subtype)) = 1 := Subsingleton.elim _ _
     exact Subtype.ext_iff.mp htriv

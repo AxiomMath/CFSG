@@ -1084,7 +1084,7 @@ theorem psl2_of_small
     rw [hTbmap, hTC, Subgroup.map_le_iff_le_comap, hCdef, Subgroup.closure_le]
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
+    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul,
       ← map_mul]
     rcases hg with rfl | rfl
     · exact congrArg mk htz

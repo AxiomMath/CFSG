@@ -27,6 +27,7 @@ theorem not_perfRes_le_of_chief [Finite Γ] {D A X₁ X₂ B : Subgroup Γ}
   rw [hq, ← isSolvableSection_iff hBn]
   obtain ⟨n, hn, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥B)
   refine ⟨n, ?_⟩
+  show Subgroup.derivedSeries (↥B) n ≤ X₂.subgroupOf B
   rw [← hn]
   exact Subgroup.map_le_iff_le_comap.mp hle
 

@@ -79,7 +79,7 @@ theorem ordRee_mod_sixteen {q : ℕ} (hq : q % 8 = 3) : Open.ordRee q % 16 = 8 :
   have h4 : (q ^ 3 + 1) % 16 = (q ^ 3 % 16 + 1) % 16 := by omega
   show q ^ 3 * (q ^ 3 + 1) * (q - 1) % 16 = 8
   rw [Nat.mul_mod, Nat.mul_mod (q ^ 3), h4, h3, h1]
-  rcases hr with h | h <;> (rw [h]; try norm_num)
+  rcases hr with h | h <;> (rw [h]; norm_num)
 
 theorem KConf.not_ree
     [Finite G] (h : KConf G N)

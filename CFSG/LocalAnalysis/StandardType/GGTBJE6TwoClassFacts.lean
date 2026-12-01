@@ -19,10 +19,10 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 private theorem e6c_top_eq_bot {K : Type*} [Group K] (hsol : Group.IsSolvable K)
     (htop : commutator K = ⊤) : (⊤ : Subgroup K) = ⊥ := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def K).mp hsol
-  have hall : ∀ m, derivedSeries K m = ⊤ := fun m => by
+  have hall : ∀ m, Subgroup.derivedSeries K m = ⊤ := fun m => by
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
   rw [← hall n, hn]
 
 theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)
@@ -168,7 +168,7 @@ theorem e6Two_classFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.c
         have hb : b ∈ (⊥ : Subgroup ↥Y) := htop ▸ Subgroup.mem_top b
         rw [Subgroup.mem_bot] at ha hb
         rw [ha, hb]
-      have : Subsingleton (↥Y ⧸ Subgroup.center ↥Y) := inferInstance
+      have : Subsingleton (↥Y ⧸ Subgroup.center ↥Y) := Quotient.instSubsingletonQuotient _
       exact hsimp.toNontrivial.exists_pair_ne.elim fun a ⟨b, hab⟩ => hab (Subsingleton.elim a b)
     have ht0 : t ≠ 0 := by
       intro h

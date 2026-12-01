@@ -270,7 +270,8 @@ theorem q2RToral_tagA {N n p : ℕ} (hN : 2 ≤ N) (hn : 1 ≤ n) (hp : p.Prime)
   have hHle : H ≤ Cc := by
     intro h hh
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using mul_comm' (⟨h, hh⟩ : H) (⟨g_u, hguH⟩ : H)
+    show h * g_u = g_u * h
+    exact congrArg Subtype.val (mul_comm' (⟨h, hh⟩ : H) (⟨g_u, hguH⟩ : H))
   let f : ↥H →* GL (Fin m) D := π.comp (Subgroup.inclusion hHle)
   let G : Subgroup (GL (Fin m) D) := f.range
   have hGcomm : IsMulCommutative G := inferInstance

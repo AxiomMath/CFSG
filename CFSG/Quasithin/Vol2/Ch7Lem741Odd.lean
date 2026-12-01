@@ -23,7 +23,7 @@ theorem alphaE_le_of_isFOneOffender (hW : ∀ w : W, w ^ 2 = 1) {M A : Subgroup 
   · have hmem : rkIdx (fixV A) ∈ alphaSet M := by
       refine ⟨hk, fixV A, fun htop => ?_, rfl, by omega⟩
       rw [htop] at hk
-      simp [rkIdx] at hk
+      simp [rkIdx, Nat.padicValNat_def] at hk
     unfold alphaE
     exact iInf₂_le _ hmem
   · exfalso
@@ -35,7 +35,7 @@ theorem alphaE_le_of_isFOneOffender (hW : ∀ w : W, w ^ 2 = 1) {M A : Subgroup 
       (hcardW ▸ (fixV A).index_dvd_card)
     have hjk : rkIdx (fixV A) = j := by
       unfold rkIdx
-      rw [hj, padicValNat.prime_pow]
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hA2le : 2 ≤ Nat.card A := by
       have : Nontrivial A := (Subgroup.nontrivial_iff_ne_bot A).mpr hA1
       exact Finite.one_lt_card

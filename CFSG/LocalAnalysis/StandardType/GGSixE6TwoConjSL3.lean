@@ -97,11 +97,11 @@ theorem exists_conj_sl3four (J₀ : Subgroup (Matrix.SpecialLinearGroup (Fin 6) 
   have hcomp1 : ΦF.toLinearMap * ΦF.symm.toLinearMap = 1 := by
     apply LinearMap.ext
     intro v
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
   have hcomp2 : ΦF.symm.toLinearMap * ΦF.toLinearMap = 1 := by
     apply LinearMap.ext
     intro v
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
   have hcunit : IsUnit c₀ := by
     refine ⟨⟨c₀, LinearMap.toMatrix' ΦF.symm.toLinearMap, ?_, ?_⟩, rfl⟩
     · change LinearMap.toMatrix' ΦF.toLinearMap *

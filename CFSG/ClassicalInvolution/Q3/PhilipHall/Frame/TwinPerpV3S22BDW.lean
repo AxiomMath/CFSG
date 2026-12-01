@@ -39,7 +39,7 @@ theorem exists_sylow_ge_lift {G : Type} [Group G] [Finite G] {C : Subgroup G} {H
     intro w hw v hv
     obtain ⟨x, hx, rfl⟩ := hv
     let g : ↥C := ⟨w, hWC hw⟩
-    let y : ↥H := ⟨g * (x : ↥C) * g⁻¹, Subgroup.Normal.conj_mem inferInstance _ x.2 g⟩
+    let y : ↥H := ⟨g * (x : ↥C) * g⁻¹, Subgroup.Normal.conj_mem (G := ↥C) (H := H) x x.2 g⟩
     have hy : (y : ↥C) = g * (x : ↥C) * g⁻¹ := rfl
     refine ⟨y, hinv g x y hy hx, ?_⟩
     show ((y : ↥C) : G) = w * ((x : ↥C) : G) * w⁻¹

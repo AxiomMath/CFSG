@@ -250,7 +250,7 @@ theorem sylSq_of_pass (hLS' : ∀ x ∈ S, ∃ y ∈ LS, ev y = x)
     rw [closure_le]
     intro σ hσ
     obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hσ
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, ev_sq, ev_comm_iff]
+    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq, ev_sq, ev_comm_iff]
     exact (h1 g hg).symm
   intro q hq
   have := hcl (hgen hq)

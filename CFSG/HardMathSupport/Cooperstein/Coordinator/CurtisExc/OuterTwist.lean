@@ -84,7 +84,7 @@ theorem chi_eq_of_twist (ρ : Representation k (adjointGroup τ K) (Fin m → k)
     have hu2 : ψ u = u' := congrArg Subtype.val hu
     rw [← hu2]
     have := congrArg (fun f : Module.End k (Fin m → k) => f y) (hB'ρ u)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, ht.1 u u.2]
   have hy10 : B' y ≠ 0 := by
     intro h0
@@ -98,7 +98,7 @@ theorem chi_eq_of_twist (ρ : Representation k (adjointGroup τ K) (Fin m → k)
     exact entrywise_torusElt' σ i t
   have e1 : ρ (ψ (dC τ K i t)) (B' y) = χ (dC τ K i t) • B' y := by
     have := congrArg (fun f : Module.End k (Fin m → k) => f y) (hB'ρ (dC τ K i t))
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, ht.2.2.1 _ hH, map_smul]
   have e2 : ρ (ψ (dC τ K i t)) (B' y) =
       χ (dC τ K i (Units.map σ.toRingHom.toMonoidHom t)) • B' y := by

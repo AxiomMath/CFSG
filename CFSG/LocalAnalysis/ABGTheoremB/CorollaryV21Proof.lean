@@ -540,7 +540,7 @@ private theorem dichotomy_bar_of_dichotomy (hσ : σ.IsValid) {R : Subgroup G}
   rcases hRx₂ with hcen | hinv
   · left
     rintro _ ⟨n, hn, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hcen hn))
   · right

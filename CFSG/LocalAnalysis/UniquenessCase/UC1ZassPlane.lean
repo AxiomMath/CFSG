@@ -12,7 +12,7 @@ section Plane
 variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K M] {G : Type*} [Group G]
 
 theorem rep_inv_apply (ρ : Representation K G M) (g : G) (x : M) : ρ g⁻¹ (ρ g x) = x := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem span_pair_invariant (ρ : Representation K G M) (g : G) {v w : M}
     (hv : ρ g v ∈ Submodule.span K {v, w}) (hw : ρ g w ∈ Submodule.span K {v, w}) :
@@ -69,10 +69,10 @@ theorem exists_plane (ρ : Representation K G M) [Nontrivial M] (hk : (2 : K) �
     calc ρ c⁻¹ v = ρ c⁻¹ (l⁻¹ • ρ c v) := by rw [← h1]
       _ = l⁻¹ • v := by rw [map_smul, rep_inv_apply]
   have hcw : ρ c w = l⁻¹ • w := by
-    rw [hw, ← Module.End.mul_apply, ← map_mul, mul_eq_of_conj_eq_inv hy, map_mul,
-      Module.End.mul_apply, hcinv, map_smul]
+    rw [hw, ← mul_apply_eq_comp, ← map_mul, mul_eq_of_conj_eq_inv hy, map_mul,
+      mul_apply_eq_comp, hcinv, map_smul]
   have hyw : ρ y w = -v := by
-    rw [hw, ← Module.End.mul_apply, ← map_mul, ← pow_two, hy2, hz]
+    rw [hw, ← mul_apply_eq_comp, ← map_mul, ← pow_two, hy2, hz]
   have hw0 : w ≠ 0 := by
     intro h
     apply hv0
@@ -146,7 +146,7 @@ theorem exists_plane (ρ : Representation K G M) [Nontrivial M] (hk : (2 : K) �
     · right; rw [pow_succ, pow_mul, hz2, one_pow, one_mul]
   · rintro i ⟨μ, hμ⟩
     have h1 := hμ v hvW
-    rw [map_mul, Module.End.mul_apply, ← hw, hcw'] at h1
+    rw [map_mul, mul_apply_eq_comp, ← hw, hcw'] at h1
     have := (LinearIndependent.pair_iff.mp hli) μ (-(l⁻¹ ^ i))
       (by rw [neg_smul, h1, add_neg_cancel])
     exact pow_ne_zero i (inv_ne_zero hl0) (neg_eq_zero.mp this.2)

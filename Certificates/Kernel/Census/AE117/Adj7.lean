@@ -36,7 +36,7 @@ theorem adjCheckLW_seven : Certificates.Kernel.AE117Adj.adjCheckLW 7 = true := b
   rw [adj7_d, adj7_all_split (quads 7) 12 (fun q => (quads 7).all fun q' => adjPairW q q'), adj7_p0,
     adj7_all_split ((quads 7).drop 12) 12 (fun q => (quads 7).all fun q' => adjPairW q q'), adj7_p1,
     adj7_p2]
-  all_goals rfl
+  rfl
 
 theorem adjCheckL_seven : Certificates.Kernel.AE117Adj.adjCheckL 7 = true :=
   Certificates.Kernel.AE117Adj.adjCheckL_of_W adjCheckLW_seven

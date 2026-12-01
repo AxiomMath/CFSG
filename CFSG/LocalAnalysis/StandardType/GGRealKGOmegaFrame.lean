@@ -36,7 +36,7 @@ theorem mul_self_eq_one_of_finrank_commSpace_le_one (hQ : (polarBilin Q).Nondege
       rw [hbot, Submodule.mem_bot, sub_eq_zero] at h
       exact h
     refine LinearEquiv.ext fun y => ?_
-    rw [LinearEquiv.mul_apply, hx1, hx1]
+    rw [mul_apply_eq_comp, hx1, hx1]
     rfl
   · have hone : finrank F (commSpace x) = 1 := by omega
     obtain ⟨w, hw0, hw⟩ := finrank_eq_one_iff'.mp hone
@@ -66,7 +66,7 @@ theorem mul_self_eq_one_of_finrank_commSpace_le_one (hQ : (polarBilin Q).Nondege
     rw [hc0, zero_smul, add_zero] at hc
     refine LinearEquiv.ext fun z => ?_
     obtain ⟨d', hd'⟩ := hd z
-    rw [LinearEquiv.mul_apply, hd', map_add, map_smul, hc, hd', add_assoc, ← add_smul,
+    rw [mul_apply_eq_comp, hd', map_add, map_smul, hc, hd', add_assoc, ← add_smul,
       CharTwo.add_self_eq_zero, zero_smul, add_zero]
     rfl
 
@@ -92,7 +92,7 @@ theorem not_eigen (hF : IsPlaneFrame Q p U e E) (hp : p.Prime) (hpq : ¬ p ∣ N
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hμ, smul_smul, pow_succ]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hμ, smul_smul, pow_succ]
   have hp1 : μ ^ p = 1 := by
     have h := hpow p
     rw [frame_coe_pow_eq_one hF j] at h
@@ -224,7 +224,7 @@ theorem reflection_mul_comm (hF : IsPlaneFrame Q p U e E) {a b : Fin k} (hab : b
   refine LinearEquiv.ext fun x => ?_
   have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hO v x
   rw [hev] at h1
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, TauCeti.QuadraticMap.reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, TauCeti.QuadraticMap.reflection_apply,
     TauCeti.QuadraticMap.reflection_apply, map_sub, map_smul, hev, h1]
 
 omit [Finite F] in
@@ -246,7 +246,7 @@ theorem reflection_conj_self (hQ : (polarBilin Q).Nondegenerate) (hF : IsPlaneFr
       exact neg_mem (Submodule.smul_mem _ _ hv)
     have h2 : ea y - y ∈ U a := frame_apply_sub_mem hF a y
     have h3 : (ρ * ea) y - y = (ρ (ea y) - ea y) + (ea y - y) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [h3]
     exact add_mem h1 h2

@@ -154,7 +154,7 @@ theorem finrank_fixC_eq_two : finrank K (fixC t) = 2 := by
     apply ht
     ext x
     have hx : x ∈ fixC t := htop ▸ Submodule.mem_top
-    rw [(mem_fixC_iff).1 hx, Module.End.one_apply]
+    rw [(mem_fixC_iff).1 hx, one_apply_eq_self]
   omega
 
 theorem finrank_spU₁_eq_three : finrank K (spU₁ t) = 3 := by

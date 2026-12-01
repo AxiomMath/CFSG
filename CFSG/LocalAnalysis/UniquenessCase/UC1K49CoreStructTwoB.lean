@@ -121,12 +121,12 @@ omit [Finite V] in
 theorem Wt49.A0_eq_A1_of_fixed_b (hW : Wt49 A0 A1 A2 X Xi S Si) {v : V}
     (hv : (A0 * A1 ^ 2) v = v) : A0 v = A1 v := by
   have hv' : A0 (A1 (A1 v)) = v := by
-    simpa [Module.End.mul_apply, pow_two] using hv
+    simpa [mul_apply_eq_comp, pow_two] using hv
   have hcube : A1 (A1 (A1 v)) = v := by
     have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hW.cube1
-    simpa [pow_succ, pow_two, Module.End.mul_apply] using h
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
   have hcomm : A1 (A0 (A1 (A1 v))) = A0 (A1 (A1 (A1 v))) := by
-    rw [← Module.End.mul_apply A1 A0, ← hW.comm01, Module.End.mul_apply A0 A1]
+    rw [← mul_apply_eq_comp A1 A0, ← hW.comm01, mul_apply_eq_comp A0 A1]
   have h := congrArg A1 hv'
   rw [hcomm, hcube] at h
   exact h
@@ -136,11 +136,11 @@ theorem Wt49.z_eq_A0_of_fixed (hW : Wt49 A0 A1 A2 X Xi S Si) {v : V}
     (hb : (A0 * A1 ^ 2) v = v) (h02 : (A0 * A2) v = v) :
     (A0 * A1 * A2) v = A0 v := by
   have hA01 : A0 v = A1 v := hW.A0_eq_A1_of_fixed_b hb
-  have hA0A2v : A0 (A2 v) = v := by simpa [Module.End.mul_apply] using h02
+  have hA0A2v : A0 (A2 v) = v := by simpa [mul_apply_eq_comp] using h02
   have hA0A1A2 : A0 * A1 * A2 = A1 * (A0 * A2) := by rw [hW.comm01, mul_assoc]
   calc (A0 * A1 * A2) v = (A1 * (A0 * A2)) v := by rw [hA0A1A2]
-    _ = A1 ((A0 * A2) v) := by rw [Module.End.mul_apply]
-    _ = A1 v := by rw [Module.End.mul_apply, hA0A2v]
+    _ = A1 ((A0 * A2) v) := by rw [mul_apply_eq_comp]
+    _ = A1 v := by rw [mul_apply_eq_comp, hA0A2v]
     _ = A0 v := hA01.symm
 
 omit [Finite V] in
@@ -158,9 +158,9 @@ theorem Wt49.range_e2_A0_le_join (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 
   have hmem0 : ∀ (T : Module.End (ZMod 2) V), A0 * T = T * A0 → ∀ x : V,
       A0 x = x → A0 (e2 T x) = e2 T x := by
     intro T hT x hx
-    calc A0 (e2 T x) = (A0 * e2 T) x := by rw [Module.End.mul_apply]
+    calc A0 (e2 T x) = (A0 * e2 T) x := by rw [mul_apply_eq_comp]
       _ = (e2 T * A0) x := by rw [mul_e2_comm_of_comm A0 T hT]
-      _ = e2 T (A0 x) := by rw [Module.End.mul_apply]
+      _ = e2 T (A0 x) := by rw [mul_apply_eq_comp]
       _ = e2 T x := by rw [hx]
   have h1 : e2 A1 v = 0 := by
     have hmem : e2 A1 v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) :=
@@ -229,33 +229,33 @@ theorem Wt49.fpf_A0_A1A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2)
     (mem_range_e2_iff (A1 * A2 ^ 2) hW.cube_mul_A1_A2sq v).mp hv.2
   have hz_eq : (A0 * A1 * A2) v = A1 (A2 v) := by
     calc (A0 * A1 * A2) v = (A0 * (A1 * A2)) v := by rw [mul_assoc]
-      _ = A0 ((A1 * A2) v) := by rw [Module.End.mul_apply]
-      _ = ((A1 * A2) * A0) v := by rw [← Module.End.mul_apply, hA0_A1A2]
-      _ = (A1 * A2) (A0 v) := by rw [Module.End.mul_apply]
+      _ = A0 ((A1 * A2) v) := by rw [mul_apply_eq_comp]
+      _ = ((A1 * A2) * A0) v := by rw [← mul_apply_eq_comp, hA0_A1A2]
+      _ = (A1 * A2) (A0 v) := by rw [mul_apply_eq_comp]
       _ = (A1 * A2) v := by rw [hA0v]
-      _ = A1 (A2 v) := by rw [Module.End.mul_apply]
+      _ = A1 (A2 v) := by rw [mul_apply_eq_comp]
   have h1 : A1 (A2 v) = v := by rw [hz_eq] at hzv; exact hzv
   have h2 : A1 (A2 (A2 v)) = v := by
     have h := hA1A2sq
-    rw [Module.End.mul_apply, pow_two, Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp] at h
     exact h
   have hA2eq : A2 v = A2 (A2 v) := by
     have h : (A1 ^ 2) (A1 (A2 v)) = (A1 ^ 2) (A1 (A2 (A2 v))) := by rw [h1, h2]
     calc A2 v = (A1 ^ 2) (A1 (A2 v)) := by
-          rw [← Module.End.mul_apply, hA1c, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, hA1c, one_apply_eq_self]
       _ = (A1 ^ 2) (A1 (A2 (A2 v))) := h
-      _ = A2 (A2 v) := by rw [← Module.End.mul_apply, hA1c, Module.End.one_apply]
+      _ = A2 (A2 v) := by rw [← mul_apply_eq_comp, hA1c, one_apply_eq_self]
   have hA2sq2 : (A2 ^ 2) v = v := by
     have h : A2 (A2 v) = A2 (A2 (A2 v)) := congrArg A2 hA2eq
-    calc (A2 ^ 2) v = A2 (A2 v) := by rw [pow_two, Module.End.mul_apply]
+    calc (A2 ^ 2) v = A2 (A2 v) := by rw [pow_two, mul_apply_eq_comp]
       _ = A2 (A2 (A2 v)) := h
-      _ = ((A2 * A2) * A2) v := by rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+      _ = ((A2 * A2) * A2) v := by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
       _ = (1 : Module.End (ZMod 2) V) v := by rw [← pow_two A2, hA2c]
-      _ = v := Module.End.one_apply v
+      _ = v := one_apply_eq_self v
   have hA2v : A2 v = v := by rw [hA2eq]; exact hA2sq2
   have hA1v : A1 v = v := by
     calc A1 v = A1 ((A2 ^ 2) v) := by rw [hA2sq2]
-      _ = (A1 * A2 ^ 2) v := by rw [Module.End.mul_apply]
+      _ = (A1 * A2 ^ 2) v := by rw [mul_apply_eq_comp]
       _ = v := hA1A2sq
   have hmem : v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) :=
     ⟨(mem_range_e2_iff A0 hW.cube0 v).mpr hA0v,
@@ -320,7 +320,7 @@ theorem Wt49.finrank_V_le_two_mul (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatIIb A0
       LinearMap.range (e2 (A0 * A1)) ⊔ LinearMap.range (e2 (A0 * A1 ^ 2)) := by
     intro v _
     have hv := congrArg (fun f : Module.End (ZMod 2) V => f v) hsum
-    simp only [LinearMap.add_apply, Module.End.one_apply] at hv
+    simp only [LinearMap.add_apply, one_apply_eq_self] at hv
     rw [← hv]
     exact Submodule.add_mem_sup ⟨v, rfl⟩ ⟨v, rfl⟩
   have hle : Module.finrank (ZMod 2) V ≤
@@ -364,7 +364,7 @@ theorem Wt49.range_e2_b_le_E1_join_E2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatII
   have hbase : ∀ v : V, v = e2 (A0 * A2) v + e2 (A0 * A2 ^ 2) v := by
     intro v
     have hv := congrArg (fun f : Module.End (ZMod 2) V => f v) hsum2
-    simp only [LinearMap.add_apply, Module.End.one_apply] at hv
+    simp only [LinearMap.add_apply, one_apply_eq_self] at hv
     exact hv.symm
   have c01 : Commute A0 A1 := hW.comm01
   have c02 : Commute A0 A2 := hW.comm02
@@ -384,7 +384,7 @@ theorem Wt49.range_e2_b_le_E1_join_E2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatII
     calc (A0 * A1 ^ 2) (e2 (A0 * A2) v)
         = ((A0 * A1 ^ 2) * e2 (A0 * A2)) v := rfl
       _ = (e2 (A0 * A2) * (A0 * A1 ^ 2)) v := by rw [mul_e2_comm_of_comm _ _ hcomm1]
-      _ = e2 (A0 * A2) ((A0 * A1 ^ 2) v) := by rw [Module.End.mul_apply]
+      _ = e2 (A0 * A2) ((A0 * A1 ^ 2) v) := by rw [mul_apply_eq_comp]
       _ = e2 (A0 * A2) v := by rw [hbv]
   have ht2 : e2 (A0 * A2 ^ 2) v ∈
       LinearMap.range (e2 (A0 * A1 ^ 2)) ⊓ LinearMap.range (e2 (A0 * A2 ^ 2)) := by
@@ -393,7 +393,7 @@ theorem Wt49.range_e2_b_le_E1_join_E2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatII
     calc (A0 * A1 ^ 2) (e2 (A0 * A2 ^ 2) v)
         = ((A0 * A1 ^ 2) * e2 (A0 * A2 ^ 2)) v := rfl
       _ = (e2 (A0 * A2 ^ 2) * (A0 * A1 ^ 2)) v := by rw [mul_e2_comm_of_comm _ _ hcomm2]
-      _ = e2 (A0 * A2 ^ 2) ((A0 * A1 ^ 2) v) := by rw [Module.End.mul_apply]
+      _ = e2 (A0 * A2 ^ 2) ((A0 * A1 ^ 2) v) := by rw [mul_apply_eq_comp]
       _ = e2 (A0 * A2 ^ 2) v := by rw [hbv]
   rw [hbase v]
   exact Submodule.add_mem_sup ht1 ht2
@@ -473,23 +473,23 @@ theorem Wt49.Si_fixed_b (hW : Wt49 A0 A1 A2 X Xi S Si) {v : V}
     (A0 * A1) (Si v) = Si v ∧ (A0 * A2) (Si v) = Si v := by
   have hg2 : ((A0 * A1) ^ 2) (Si v) = Si v := by
     have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hW.Si_mul_b
-    rw [Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     rw [hbv] at h
     exact h.symm
   have hg : (A0 * A1) (Si v) = Si v := by
     have h : (A0 * A1) (((A0 * A1) ^ 2) (Si v)) = (A0 * A1) (Si v) := congrArg (A0 * A1) hg2
-    rw [← Module.End.mul_apply, show (A0 * A1) * (A0 * A1) ^ 2 = (A0 * A1) ^ 3 by
-          rw [← pow_succ'], hW.cube_A0A1, Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, show (A0 * A1) * (A0 * A1) ^ 2 = (A0 * A1) ^ 3 by
+          rw [← pow_succ'], hW.cube_A0A1, one_apply_eq_self] at h
     exact h.symm
   have hg2' : ((A0 * A2) ^ 2) (Si v) = Si v := by
     have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hW.Si_mul_b2
-    rw [Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     rw [hb2v] at h
     exact h.symm
   have hg' : (A0 * A2) (Si v) = Si v := by
     have h : (A0 * A2) (((A0 * A2) ^ 2) (Si v)) = (A0 * A2) (Si v) := congrArg (A0 * A2) hg2'
-    rw [← Module.End.mul_apply, show (A0 * A2) * (A0 * A2) ^ 2 = (A0 * A2) ^ 3 by
-          rw [← pow_succ'], hW.cube_A0A2, Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, show (A0 * A2) * (A0 * A2) ^ 2 = (A0 * A2) ^ 3 by
+          rw [← pow_succ'], hW.cube_A0A2, one_apply_eq_self] at h
     exact h.symm
   exact ⟨hg, hg'⟩
 
@@ -501,11 +501,11 @@ theorem Wt49.Si_A1_A2_eq_A0sq (hW : Wt49 A0 A1 A2 X Xi S Si) {v : V}
   have key : ∀ T : Module.End (ZMod 2) V, (A0 * T) (Si v) = Si v →
       T (Si v) = (A0 ^ 2) (Si v) := by
     intro T hT
-    rw [Module.End.mul_apply] at hT
+    rw [mul_apply_eq_comp] at hT
     have h := congrArg (fun x => (A0 ^ 2) x) hT
     rw [show (A0 ^ 2) (A0 (T (Si v))) = T (Si v) by
-          rw [← Module.End.mul_apply, show A0 ^ 2 * A0 = A0 ^ 3 by rw [← pow_succ],
-            hW.cube0, Module.End.one_apply]] at h
+          rw [← mul_apply_eq_comp, show A0 ^ 2 * A0 = A0 ^ 3 by rw [← pow_succ],
+            hW.cube0, one_apply_eq_self]] at h
     exact h
   exact ⟨key A1 h1, key A2 h2⟩
 
@@ -520,23 +520,23 @@ theorem Wt49.Si_z_eq_A0 (hW : Wt49 A0 A1 A2 X Xi S Si) {v : V}
   have hconjA1A0 : A1 * A0 ^ 2 = A0 ^ 2 * A1 := (c01.symm.pow_right 2).eq
   have hA1A2w : (A1 * A2) (Si v) = A0 (Si v) := by
     have hconj : A1 ((A0 ^ 2) (Si v)) = (A0 ^ 2) (A1 (Si v)) := by
-      calc A1 ((A0 ^ 2) (Si v)) = (A1 * A0 ^ 2) (Si v) := by rw [Module.End.mul_apply]
+      calc A1 ((A0 ^ 2) (Si v)) = (A1 * A0 ^ 2) (Si v) := by rw [mul_apply_eq_comp]
         _ = (A0 ^ 2 * A1) (Si v) := by rw [hconjA1A0]
-        _ = (A0 ^ 2) (A1 (Si v)) := by rw [Module.End.mul_apply]
-    rw [Module.End.mul_apply, hA2w, hconj, hA1w, ← Module.End.mul_apply, hA0sqsq]
+        _ = (A0 ^ 2) (A1 (Si v)) := by rw [mul_apply_eq_comp]
+    rw [mul_apply_eq_comp, hA2w, hconj, hA1w, ← mul_apply_eq_comp, hA0sqsq]
   have hzw : (A0 * A1 * A2) (Si v) = (A0 ^ 2) (Si v) := by
-    rw [mul_assoc, Module.End.mul_apply, hA1A2w, ← Module.End.mul_apply, ← pow_two]
+    rw [mul_assoc, mul_apply_eq_comp, hA1A2w, ← mul_apply_eq_comp, ← pow_two]
   have hzA0 : Commute (A0 * A1 * A2) A0 :=
     Commute.mul_left (Commute.mul_left (Commute.refl A0) c01.symm) c02.symm
   have hz2w : ((A0 * A1 * A2) ^ 2) (Si v) = A0 (Si v) := by
-    rw [pow_two, Module.End.mul_apply, hzw]
+    rw [pow_two, mul_apply_eq_comp, hzw]
     have hconj : (A0 * A1 * A2) ((A0 ^ 2) (Si v)) = (A0 ^ 2) ((A0 * A1 * A2) (Si v)) := by
       calc (A0 * A1 * A2) ((A0 ^ 2) (Si v)) = ((A0 * A1 * A2) * A0 ^ 2) (Si v) := rfl
         _ = (A0 ^ 2 * (A0 * A1 * A2)) (Si v) := by rw [(hzA0.pow_right 2).eq]
-        _ = (A0 ^ 2) ((A0 * A1 * A2) (Si v)) := by rw [Module.End.mul_apply]
-    rw [hconj, hzw, ← Module.End.mul_apply, hA0sqsq]
+        _ = (A0 ^ 2) ((A0 * A1 * A2) (Si v)) := by rw [mul_apply_eq_comp]
+    rw [hconj, hzw, ← mul_apply_eq_comp, hA0sqsq]
   rw [e2_eq (A0 * A1 * A2) hW.rels.2.1, e2_eq A0 hW.cube0]
-  simp only [LinearMap.add_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self]
   rw [hzw, hz2w]
   abel
 
@@ -552,16 +552,16 @@ theorem Wt49.Si_bz2_fixed (hW : Wt49 A0 A1 A2 X Xi S Si) {v : V}
   have h2w : A2 (A2 (Si v)) = A0 (Si v) := by
     rw [hA2w]
     have hconj : A2 ((A0 ^ 2) (Si v)) = (A0 ^ 2) (A2 (Si v)) := by
-      calc A2 ((A0 ^ 2) (Si v)) = (A2 * A0 ^ 2) (Si v) := by rw [Module.End.mul_apply]
+      calc A2 ((A0 ^ 2) (Si v)) = (A2 * A0 ^ 2) (Si v) := by rw [mul_apply_eq_comp]
         _ = (A0 ^ 2 * A2) (Si v) := by rw [(c02.symm.pow_right 2).eq]
-        _ = (A0 ^ 2) (A2 (Si v)) := by rw [Module.End.mul_apply]
-    rw [hconj, hA2w, ← Module.End.mul_apply, hA0sqsq]
-  rw [Module.End.mul_apply, pow_two, Module.End.mul_apply, h2w]
+        _ = (A0 ^ 2) (A2 (Si v)) := by rw [mul_apply_eq_comp]
+    rw [hconj, hA2w, ← mul_apply_eq_comp, hA0sqsq]
+  rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp, h2w]
   have hconj : A1 (A0 (Si v)) = A0 (A1 (Si v)) := by
-    calc A1 (A0 (Si v)) = (A1 * A0) (Si v) := by rw [Module.End.mul_apply]
+    calc A1 (A0 (Si v)) = (A1 * A0) (Si v) := by rw [mul_apply_eq_comp]
       _ = (A0 * A1) (Si v) := by rw [hW.comm01]
-      _ = A0 (A1 (Si v)) := by rw [Module.End.mul_apply]
-  rw [hconj, hA1w, ← Module.End.mul_apply, hA0c3, Module.End.one_apply]
+      _ = A0 (A1 (Si v)) := by rw [mul_apply_eq_comp]
+  rw [hconj, hA1w, ← mul_apply_eq_comp, hA0c3, one_apply_eq_self]
 
 theorem Wt49.map_Si_E2_le_Wbz2 (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatIIb A0 A1 A2)
     (hD : Disj49 A0 A1 A2) :
@@ -601,7 +601,7 @@ theorem Wt49.finrank_Cb_le_four (hW : Wt49 A0 A1 A2 X Xi S Si) (hP : PatIIb A0 A
       Module.finrank (ZMod 2) ↥E2 := by
     refine finrank_eq_of_mutual hW.SiS hW.SSi (P := Submodule.map Si E2) (Q := E2) ?_ ?_
     · rintro v ⟨u, hu, rfl⟩
-      rw [← Module.End.mul_apply, hW.SSi, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hW.SSi, one_apply_eq_self]
       exact hu
     · intro v hv
       exact ⟨v, hv, rfl⟩

@@ -73,14 +73,14 @@ theorem rho2_mul {g g' : hypSU h 2 0} (hg' : g' ∈ parP2 h) :
   obtain ⟨c1, c2, c3, c4⟩ := (mem_parP2_iff h g').mp hg'
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [rho2, coe_mul_hypSU, mul_apply, sum_ix, Fin.sum_univ_two, Matrix.of_apply,
+    simp only [rho2, coe_mul_hypSU, Matrix.mul_apply, sum_ix, Fin.sum_univ_two, Matrix.of_apply,
       Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
       Matrix.cons_val_fin_one, c1, c2, c3, c4, mul_zero, add_zero, Fin.zero_eta, Fin.isValue,
       Fin.mk_one]
 
 theorem rho2_one : rho2 h 1 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [rho2, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [rho2]
 
 @[expose] def IsQ2Mat (M : Matrix Ix Ix K) : Prop :=
   M ie1 ie1 = 1 ∧ M ie1 ie2 = 0 ∧ M ie2 ie1 = 0 ∧ M ie2 ie2 = 1 ∧
@@ -91,7 +91,7 @@ theorem IsQ2Mat.mul {M M' : Matrix Ix Ix K} (hM : IsQ2Mat M) (hM' : IsQ2Mat M') 
     IsQ2Mat (M * M') := by
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12⟩ := hM
   obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12⟩ := hM'
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [mul_apply, sum_ix] <;>
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [Matrix.mul_apply, sum_ix] <;>
     simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, b1, b2, b3, b4, b5, b6, b7, b8, b9,
       b10, b11, b12]
 
@@ -100,13 +100,13 @@ theorem IsQ2Mat.comm {M M' : Matrix Ix Ix K} (hM : IsQ2Mat M) (hM' : IsQ2Mat M')
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12⟩ := hM
   obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12⟩ := hM'
   ext i j
-  rw [mul_apply, sum_ix, mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, b1, b2, b3, b4, b5, b6, b7, b8, b9,
       b10, b11, b12] <;> ring
 
 theorem isQ2Mat_one : IsQ2Mat (1 : Matrix Ix Ix K) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [one_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp
 
 @[expose] noncomputable def radQ2 : Subgroup (hypSU h 2 0) where
   carrier := {g | IsQ2Mat ((g : GL Ix K) : Matrix Ix Ix K)}
@@ -148,7 +148,7 @@ theorem mem_radQ2_of_rho2 {g : hypSU h 2 0} (hg : g ∈ parP2 h) (hrho : rho2 h 
       ((g : GL Ix K) : Matrix Ix Ix K) k j = hypGram 2 0 K i j := by
     intro i j
     have := congrFun (congrFun hgram i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [mul_hypGram_apply, transpose_apply, map_apply] using this
   have e11 := entry ie1 if1
   have e12 := entry ie1 if2
@@ -215,7 +215,7 @@ theorem exists_sl2_ne_comm : ∃ A B : Matrix.SpecialLinearGroup (Fin 2) F, A * 
     (A : Matrix (Fin 2) (Fin 2) F)) hc
   simp only [Matrix.SpecialLinearGroup.coe_mul] at hm
   have := congrFun (congrFun hm 0) 0
-  simp [sl2U, sl2L, mul_apply, Fin.sum_univ_two] at this
+  simp [sl2U, sl2L, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem isSimpleGroup_sl2_of_charTwo (h4 : 4 ≤ Nat.card F) :
     IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
@@ -271,14 +271,14 @@ theorem lev2Mat_apply (A : Matrix (Fin 2) (Fin 2) K) (i j : Ix) :
 theorem lev2Mat_mul (A B : Matrix (Fin 2) (Fin 2) K) :
     lev2Mat h A * lev2Mat h B = lev2Mat h (A * B) := by
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [lev2Mat_apply, Matrix.mul_apply, Fin.sum_univ_two, map_add, map_mul] <;> ring
 
 theorem lev2Mat_one : lev2Mat h (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [lev2Mat_apply, one_apply]
+    simp [lev2Mat_apply]
 
 @[expose] def ixEF : Ix ≃ Fin 2 ⊕ Fin 2 where
   toFun a := if a = ie1 then .inl 0 else if a = ie2 then .inl 1 else if a = if1 then .inr 0
@@ -310,7 +310,7 @@ theorem lev2Mat_gram {A : Matrix (Fin 2) (Fin 2) K} (hA : A.det = 1) :
   have hb := congrArg h.bar hA
   simp only [map_sub, map_mul, map_one] at hb
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [lev2Mat_apply, hypGram_apply, h.bar_bar] <;> grind

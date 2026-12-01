@@ -17,7 +17,7 @@ theorem solvable_conjugate_pair_mem_primeCore {G : Type u} [Group G] [Finite G]
     (hpairs : PrimeConjugatePairs prime member) : member ∈ pCore prime G := by
   classical
   induction hsize : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h size ih =>
+  | ind size ih =>
     by_cases htrivial : Subsingleton G
     · have : Subsingleton G := htrivial
       have heq : member = 1 := Subsingleton.elim _ _

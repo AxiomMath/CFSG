@@ -26,7 +26,7 @@ theorem e22ps4_perm3_normal_pGroup_eq_bot (N : Subgroup (Equiv.Perm (Fin 3))) [N
   rw [Subgroup.mem_bot]
   by_contra hg1
   obtain ⟨c, h3, h1⟩ := e22ps4_perm3_prod_conj g hg1
-  have hy : g * (c * g * c⁻¹) ∈ N := N.mul_mem hg (Subgroup.Normal.conj_mem ‹N.Normal› g hg c)
+  have hy : g * (c * g * c⁻¹) ∈ N := N.mul_mem hg ((Subgroup.Normal.conj_mem (H := N) g hg c))
   obtain ⟨k, hk⟩ := hN ⟨_, hy⟩
   have hk' : (g * (c * g * c⁻¹)) ^ (2 ^ k) = 1 := congrArg Subtype.val hk
   apply h1

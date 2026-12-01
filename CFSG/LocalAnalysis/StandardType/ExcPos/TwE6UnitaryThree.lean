@@ -136,7 +136,7 @@ theorem exists_elemAbelian_three_pow_five_of_cube_eq_one
   have hg3 : g ^ 3 = 1 := by
     refine LinearMap.ext fun v => ?_
     have h1 : (g ^ 3) v = (Bm ^ 3) *ᵥ v := by
-      simp [g, pow_succ, Module.End.mul_apply, Matrix.mulVec_mulVec, Matrix.toLin'_apply,
+      simp [g, pow_succ, Matrix.mulVec_mulVec, Matrix.toLin'_apply,
         Matrix.mul_assoc]
     rw [h1, hBm3, Matrix.one_mulVec]
     rfl
@@ -180,7 +180,7 @@ theorem exists_elemAbelian_three_pow_five_of_cube_eq_one
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         have hg1 : g (b' j) = μ' j • b' j := by simpa [g, Matrix.toLin'_apply] using heig j
         rw [hg1, map_smul, ih, smul_smul, pow_succ, mul_comm]
     have h1 := hpow 3

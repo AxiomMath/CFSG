@@ -201,12 +201,10 @@ theorem reeF4_centralizer_isQuasisimple {a : ℕ} (ha : 1 ≤ a) {K : Type} [Fie
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨g, hg, rfl⟩
-      rw [← map_mul, ← map_mul, hg]
+      exact hg.map e.toMonoidHom
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
+      simpa using hy.map e.symm.toMonoidHom
   let E₀ : ↥(Subgroup.centralizer ({x} : Set S)) ≃*
       ↥(Subgroup.centralizer ({e x} : Set (ReeTag.F4.reeGamma K a))) :=
     (e.subgroupMap _).trans (MulEquiv.subgroupCongr hmap)

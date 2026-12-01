@@ -67,7 +67,7 @@ theorem pgroup_invariant_family_normalizer_extension [Finite GroupType]
     exact general_result (Nat.card parent) parent rfl pgroup family subfamily contained invariant proper
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro parent parent_card parent_pgroup family subfamily contained invariant proper
     let generated := subgroupFamilyJoin subfamily
     have generated_le : generated ≤ parent := subgroup_family_join_le subfamily parent

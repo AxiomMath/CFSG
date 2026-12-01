@@ -156,7 +156,7 @@ theorem false_of_le_E9_of_trivial {A : Subgroup G} {c : G} {L : Subgroup G}
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hBC b₂ hb₂B f hf
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa using congrArg Subtype.val (hAe.1.is_comm.comm ⟨b₁, hBA hb₁B⟩ ⟨b₂, hBA hb₂B⟩)
+        exact congrArg Subtype.val (hAe.1.is_comm.comm ⟨b₁, hBA hb₁B⟩ ⟨b₂, hBA hb₂B⟩)
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
     have h1 := hle hd

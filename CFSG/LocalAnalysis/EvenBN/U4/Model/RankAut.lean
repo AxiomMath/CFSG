@@ -84,7 +84,7 @@ theorem ncard_eq_mul_map_le (σ : K →+* K) (hσ : ∃ k, σ k ≠ k) (w : K) :
       rw [map_div₀]
       field_simp
       linear_combination (σ c) * e₀ - (σ c₀) * hc
-    · simpa [div_left_inj' hc₀] using e
+    · simpa [div_left_inj₀ hc₀] using e
   · push Not at hex
     calc {c : K | c = w * σ c}.ncard ≤ ({0} : Set K).ncard :=
           Set.ncard_le_ncard (fun c hc => by

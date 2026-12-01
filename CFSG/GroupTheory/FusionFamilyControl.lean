@@ -40,7 +40,7 @@ theorem inf_commutator_le_of_familyControlsFusion [Finite G] {p : ℕ} [Fact p.P
     (hstep : ∀ x y : G, FusionStep F (P : Subgroup G) x y → x⁻¹ * y ∈ Q) :
     (P : Subgroup G) ⊓ commutator G ≤ Q := by
   have hfocal := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p P
-  rw [CFSG.derivedSubgroup, derivedSeries_one] at hfocal
+  rw [show CFSG.derivedSubgroup G = commutator G from Subgroup.derivedSeries_one G] at hfocal
   rw [hfocal, Subgroup.closure_le]
   rintro z ⟨x, hxP, y, hyP, hxy, rfl⟩
   exact hctrl.mul_inv_mem (Q := Q) hstep hxP hyP hxy

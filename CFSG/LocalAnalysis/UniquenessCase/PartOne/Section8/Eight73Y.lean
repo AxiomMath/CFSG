@@ -78,7 +78,7 @@ theorem false_of_maximal_of_eight73Y (hK35w : UCK.K35w) (hKZ : StronglyEmbeddedC
       hPQ hcyc hQM hΓ hYP hYN hmax
   have hYQ : Y ⊓ Q = ⊥ :=
     inf_eq_bot_of_isCyclic_of_rankThreeGamma_le hp hYp hYcyc hΓ hYN
-  obtain ⟨y, hYgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hYcyc
+  obtain ⟨y, hYgen⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hYcyc
   have hyP : y ∈ P := hYP (hYgen ▸ Subgroup.mem_zpowers y)
   let C : Subgroup G := centralizerBar P L
   have hcommQC : ∀ q ∈ Q, ∀ c ∈ C, q * c = c * q :=

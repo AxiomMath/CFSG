@@ -56,7 +56,7 @@ theorem ggQ2s08_big_W_equiv {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} 
     have hcomp : (⇑Φ) ∘ (CoxeterMatrix.A lab.rank).toCoxeterSystem.simple = s :=
       funext hsimple
     rw [M.automizer_L, MonoidHom.range_eq_map,
-      ← (CoxeterMatrix.A lab.rank).toCoxeterSystem.subgroup_closure_range_simple,
+      ← (CoxeterMatrix.A lab.rank).toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp, hcomp, hs_range]
   obtain ⟨ε, hε⟩ := ggCoxeterA_mulEquivPerm lab.rank
   let ψ : Equiv.Perm (Fin (lab.rank + 1)) →* MulAut ↥Bs := Φ.comp ε.symm.toMonoidHom

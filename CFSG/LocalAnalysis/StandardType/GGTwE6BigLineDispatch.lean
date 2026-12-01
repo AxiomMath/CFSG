@@ -27,7 +27,8 @@ private theorem ggTwE6BigD_of_mark_omega {lab : LargeEvenLabel}
     · rw [ite_eq_right h3] at hr
       subst hr hd
       exact Or.inl rfl
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  all_goals (try split_ifs at ht)
+  all_goals exact absurd ht (by decide)
 
 private theorem ggTwE6BigD_of_mark_triD4 {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (ht : markTag lab = .trialityD4) (hd : markDeg lab = 1) : GGTwE6BigLabel lab := by
@@ -37,7 +38,8 @@ private theorem ggTwE6BigD_of_mark_triD4 {lab : LargeEvenLabel} (hlab : LargeEve
     have hr : r = 0 := hlab.2
     subst hr hd
     exact Or.inr (Or.inl rfl)
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  all_goals (try split_ifs at ht)
+  all_goals exact absurd ht (by decide)
 
 private theorem ggTwE6BigD_of_mark_PSU6 {lab : LargeEvenLabel}
     (ht : markTag lab = .PSU) (hc : markChar lab = 2) (hr : markRank lab = 6)
@@ -51,7 +53,8 @@ private theorem ggTwE6BigD_of_mark_PSU6 {lab : LargeEvenLabel}
   case twD =>
     split_ifs at ht hr; omega
   case G2der => exact absurd hc (by decide)
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  all_goals (try split_ifs at ht)
+  all_goals exact absurd ht (by decide)
 
 private theorem ggTwE6BigD_marking_omega
     {X : Type} [Group X] (hX : commutator X = ⊤)

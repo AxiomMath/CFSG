@@ -236,7 +236,7 @@ theorem eq_one_of_stable_cyclic {z : G} (hF2 : IsPGroup 2 ↥(Fz z)) {u : G} (hu
       calc (u : G)⁻¹ * y * u = u⁻¹ * (y * u) := by rw [mul_assoc]
         _ = u⁻¹ * (u * y) := by rw [this]
         _ = y := by group
-    have hy2 := hfixZ (x * y * x⁻¹) (Subgroup.Normal.conj_mem inferInstance y hy x)
+    have hy2 := hfixZ (x * y * x⁻¹) (Subgroup.Normal.conj_mem y hy x)
     have hy2' : u * ((x : G) * y * (x : G)⁻¹) * u⁻¹ = (x : G) * y * (x : G)⁻¹ := hy2
     change (y : G) * ((x : G)⁻¹ * (u * (x : G) * u⁻¹)) = ((x : G)⁻¹ * (u * (x : G) * u⁻¹)) * y
     have h3 : ((x : G)⁻¹ * (u * (x : G) * u⁻¹)) * y * ((x : G)⁻¹ * (u * (x : G) * u⁻¹))⁻¹ = y := by

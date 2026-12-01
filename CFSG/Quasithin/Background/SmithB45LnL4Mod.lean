@@ -228,10 +228,10 @@ theorem rep_wordG {n : ℕ} {ρ : Representation (ZMod 2) G4 (Fin n → ZMod 2)}
   induction w with
   | nil =>
     change ρ 1 v = v
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   | cons i w ih =>
     change ρ (gen4 i * wordG w) v = act i (w.foldr act v)
-    rw [map_mul, Module.End.mul_apply, ih, hact]
+    rw [map_mul, mul_apply_eq_comp, ih, hact]
 
 theorem simple_type_of_data {n : ℕ} (ρ : Representation (ZMod 2) G4 (Fin n → ZMod 2))
     (act : Fin 6 → (Fin n → ZMod 2) → Fin n → ZMod 2) (hact : ∀ i v, ρ (gen4 i) v = act i v)
@@ -251,14 +251,14 @@ theorem simple_type_of_data {n : ℕ} (ρ : Representation (ZMod 2) G4 (Fin n �
       { carrier := {g | ρ g y = y}
         one_mem' := by
           change ρ 1 y = y
-          rw [map_one, Module.End.one_apply]
+          rw [map_one, one_apply_eq_self]
         mul_mem' := fun {a b} ha hb => by
           change ρ (a * b) y = y
-          rw [map_mul, Module.End.mul_apply, hb, ha]
+          rw [map_mul, mul_apply_eq_comp, hb, ha]
         inv_mem' := fun {a} ha => by
           change ρ a⁻¹ y = y
           conv_lhs => rw [← ha]
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
     intro u hu
     have hK : ∀ s, x4 s ∈ K := fun s => by
       change ρ (x4 s) y = y
@@ -281,7 +281,7 @@ theorem simple_type_of_data {n : ℕ} (ρ : Representation (ZMod 2) G4 (Fin n �
   · rw [datum4_H, Subgroup.mem_bot] at hh
     rw [hh, map_one, one_smul]
     rfl
-  · rw [heckeT4, map_mul, Module.End.mul_apply, ← gen4_nIdx, ← gen4_xIdx, hact, hact]
+  · rw [heckeT4, map_mul, mul_apply_eq_comp, ← gen4_nIdx, ← gen4_xIdx, hact, hact]
     exact hμ s
 
 @[expose] def act20 (i : Fin 6) (v : Fin 20 → ZMod 2) : Fin 20 → ZMod 2 :=

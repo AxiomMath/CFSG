@@ -927,7 +927,7 @@ private theorem rk_eq_three_of_card {Q : Type*} [CommGroup Q] {S : Subgroup Q}
     (h : Nat.card ↥S = 8) :
     rk ↥S = 3 := by
   unfold rk
-  rw [h, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+  rw [h, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 structure IIbSit (M Mp T L : Subgroup (MulAut W)) (V : Subgroup W) (t : MulAut W)
     (A : Subgroup (MulAut W)) (r : ℚ) (s : MulAut W) : Prop where

@@ -68,11 +68,11 @@ theorem exists_conj_HSL_of_orderOf_eq_three [Finite k] [Finite K] [CharP K 2]
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   have hc' :
       ((Matrix.SpecialLinearGroup.map ι A : SL2 K) : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0 := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (_root_.map_ne_zero _).2 hc
   have htr' : Matrix.trace ((Matrix.SpecialLinearGroup.map ι A : SL2 K) :
       Matrix (Fin 2) (Fin 2) K) = 1 := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.trace_fin_two,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.trace_fin_two,
       Matrix.map_apply, Matrix.map_apply, ← map_add, ← Matrix.trace_fin_two, htr, map_one]
   obtain ⟨P, hP⟩ := F4Pilot.exists_inv_mul_mul_eq_HSL _ hc' l (by rw [htr']; exact hq) hll
   exact ⟨P, l, hl, hP⟩

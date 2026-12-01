@@ -12,6 +12,8 @@ open CFSG.GMS78Ru CFSG.LieType.Multipliers.Sz8
 
 local notation "GF" => GaloisField 2 (2 * 1 + 1)
 
+noncomputable instance GMS78Sec5RuCode_fintypeGF : Fintype GF := Fintype.ofFinite GF
+
 @[expose] def decode (a : Fin 8) : F8 :=
   ⟨((a.val % 2 : ℕ) : ZMod 2), ((a.val / 2 % 2 : ℕ) : ZMod 2), ((a.val / 4 % 2 : ℕ) : ZMod 2)⟩
 
@@ -414,7 +416,7 @@ theorem mem_lineList {p q : Fin 8} {z : V3} (hz : z ∈ lineList p q) :
   · simp [lamList]
   · exact hs
 
-theorem special_of_c2 (h2 : c2Check = true) [Fintype GF] {Λ : AddSubgroup GF}
+theorem special_of_c2 (h2 : c2Check = true) {Λ : AddSubgroup GF}
     (hΛ : Nat.card Λ = 4) {c e : GF} {E : AddSubgroup (GF × GF × GF)} (h : VLike.Hyp 1 c e Λ E) :
     ∃ c' e' p q : Fin 8, toGF c' = c ∧ toGF e' = e ∧ canon p q = true ∧
       (∀ t, toGF t ∈ Λ ↔ t ∈ lamList p q) ∧ (c', e', p, q) ∈ specialList := by

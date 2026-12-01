@@ -31,6 +31,7 @@ variable [PrintedQuotOdd] [PrintedQuotCent]
 @[expose] def Lemma17_3Q8 : Prop :=
   TwinThmE.Lemma17_3Q8
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem lemma17_3Q8 : Lemma17_3Q8 := by
   intro G _ _ Ω hΩ _ hq8 h2 hA _ hO hsolv hgen K hK htrans
   exact lemma17_3_twoGroup hΩ hq8 hA hO hsolv hgen h2 hK htrans

@@ -24,7 +24,7 @@ theorem sl2_coe_eq_one_or_eq_neg_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
   have e01 := congrFun (congrFun hAA 0) 1
   have e10 := congrFun (congrFun hAA 1) 0
   have e11 := congrFun (congrFun hAA 1) 1
-  simp only [mul_apply, Fin.sum_univ_two, one_apply_eq, one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, one_apply_eq, one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
     one_apply_ne (by decide : (1 : Fin 2) ≠ 0)] at e00 e01 e10 e11
   set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
   set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
@@ -188,7 +188,7 @@ theorem radL4_injective : Function.Injective (radL4 K) := by
 
 theorem radL4_mul (v w : Fin 4 → K) : radL4 K v * radL4 K w = 0 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [radL4, mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [radL4, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem le_pRank_projSL_four [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] {k : ℕ}
     (hk : Nat.card K = p ^ k) : 4 * k ≤ CFSG.pRank p (projSL 4 K) := by

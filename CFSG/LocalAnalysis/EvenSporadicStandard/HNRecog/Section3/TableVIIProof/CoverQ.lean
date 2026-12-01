@@ -79,8 +79,8 @@ theorem tableVII_exists_compl {Γ : Type*} [Group Γ] [Finite Γ] (hΓ : Nat.car
     · exact absurd (h ▸ hy.1) hxx₂N
   have hfact : (120 : ℕ).factorization 2 = 3 := by
     rw [Nat.factorization_def 120 Nat.prime_two]
-    rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
+    rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
   have hcard : Nat.card N * Nat.card Q = 2 ^ (Nat.card Γ).factorization 2 := by
     rw [hN2, hQcard, hΓ, hfact]
     norm_num

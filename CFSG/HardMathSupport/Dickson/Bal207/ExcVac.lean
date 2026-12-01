@@ -55,7 +55,7 @@ theorem excVac_mulAut_eq_one {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
         calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by rw [map_mul]; group
           _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hx]
           _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group }
-  have hle : commutator Y ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hle : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [hperf] at hle
   ext x
   have h1 : c x = 1 := hle (Subgroup.mem_top x)

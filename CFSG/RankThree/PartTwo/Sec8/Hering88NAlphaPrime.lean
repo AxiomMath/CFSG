@@ -114,8 +114,8 @@ theorem sp4two_residual {Q : Type} [Group Q] [Finite Q] {C : Subgroup Q}
   obtain ⟨hq, hodd⟩ := CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour φ
   have heq : perfectResidual C = commutator C := by
     refine le_antisymm ?_ ((CFSG.perfect_residual_transport (MonoidHom.id C)).2.2 _ hq.1)
-    have h := iInf_le (fun i => derivedSeries C i) 1
-    rwa [derivedSeries_one] at h
+    have h := iInf_le (fun i => Subgroup.derivedSeries C i) 1
+    rwa [Subgroup.derivedSeries_one] at h
   have e' : commutator C ≃* commutator CFSG.ComponentClassification.PresentationLocal.sympFour :=
     ((commutator C).equivMapOfInjective φ.toMonoidHom φ.injective).trans
       (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))

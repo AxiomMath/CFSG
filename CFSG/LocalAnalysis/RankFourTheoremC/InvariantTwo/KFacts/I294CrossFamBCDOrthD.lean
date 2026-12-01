@@ -27,7 +27,7 @@ section LeviD
 
 variable (r : ℕ) (K : Type) [Field K]
 
-theorem leviGL_injective : Function.Injective (leviGL r K) := fun _a _b h =>
+theorem leviGL_injective : Function.Injective (leviGL r K) := fun _ _ h =>
   leviSp_injective r K (Subtype.ext h)
 
 theorem quadPlus_leviGL (g : GL (Fin r) K) (v : Fin r ⊕ Fin r → K) :
@@ -43,8 +43,7 @@ theorem quadPlus_leviGL (g : GL (Fin r) K) (v : Fin r ⊕ Fin r → K) :
 
 theorem quadPlus_smul (c : K) (w : Fin r ⊕ Fin r → K) :
     StatedQuadPlus r K (c • w) = c ^ 2 * StatedQuadPlus r K w := by
-  simp only [StatedQuadPlus, Pi.smul_apply, smul_eq_mul,
-    Finset.mul_sum]
+  simp only [StatedQuadPlus, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
 theorem quadPlus_exists_one (hr : 1 ≤ r) : ∃ w : Fin r ⊕ Fin r → K, StatedQuadPlus r K w = 1 :=
@@ -60,7 +59,7 @@ variable {K : Type} [Field K] [Finite K] {p : ℕ} [hp : Fact p.Prime]
 theorem crossAt_statedProj_D_odd (hp5 : 5 ≤ p) {r : ℕ} (hr : 1 ≤ r) (hpK : ¬ p ∣ Nat.card K)
     {e : ℕ} (he : 0 < e) (heo : Odd e) (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j)
     (hab : CFSG.IsElementaryAbelian 2
-      (Abelianization (TauCeti.QuadraticMap.orthogonalGroup (quadPlus r K))))
+      (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup (quadPlus r K))))
     (hord : Nat.card (StatedProj (StatedOmega (StatedQuadPlus r K))) = ordD r (Nat.card K)) :
     (CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedOmega (StatedQuadPlus r K)))) = 2 →
       ∀ R : Sylow p (StatedProj (StatedOmega (StatedQuadPlus r K))),

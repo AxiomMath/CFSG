@@ -52,7 +52,7 @@ theorem isOmegaTwisted_zero_of_odd [Finite K] [CharP K 2] (hirr : ∀ s : K, s ^
       rw [h3, one_mul, mul_one] at h1
       exact (add_eq_left.mp h1.symm)
     have h4 := congrArg (fun f : Module.End K (Fin 2 → K) => f (Pi.single 0 1) 0) h2
-    simp only [LinearMap.smul_apply, Module.End.one_apply, Pi.smul_apply, Pi.single_eq_same,
+    simp only [LinearMap.smul_apply, one_apply_eq_self, Pi.smul_apply, Pi.single_eq_same,
       smul_eq_mul, mul_one, LinearMap.zero_apply, Pi.zero_apply] at h4
     exact hb (hl ▸ h4)
 

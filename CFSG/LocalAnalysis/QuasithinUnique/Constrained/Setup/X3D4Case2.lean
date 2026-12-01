@@ -204,7 +204,7 @@ theorem six_point_case_two (hL : CFSG.IsQuasisimple ↥L)
     intro l hl x
     have := Subgroup.mem_center_iff.1 hcZ ⟨l, hl⟩
     have h2 : l * c = c * l := congrArg Subtype.val this
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← h2, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h2, map_mul, mul_apply_eq_comp]
   have hfix : ∀ u ∈ U₁, σ c u = u → u = 0 := by
     intro u hu hfu
     let K : Submodule (ZMod 2) (W ⧸ fixSub ρ L) := U₁ ⊓ LinearMap.ker
@@ -232,7 +232,7 @@ theorem six_point_case_two (hL : CFSG.IsQuasisimple ↥L)
       exact hne' (sub_eq_zero.1 h0)
   have hσc3 : ∀ x, σ c (σ c (σ c x)) = x := by
     intro x
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     have : c * c * c = 1 := by
       calc c * c * c = c ^ 3 := by rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two]
         _ = 1 := hc3

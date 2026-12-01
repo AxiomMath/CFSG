@@ -71,7 +71,7 @@ theorem fieldAut_conjAut_frame {σ : K ≃+* K}
   rw [← MulAut.mul_apply, fieldAut_mul_conjAut, MulAut.mul_apply, map_inv, hP, fieldAut_proj]
   congr 2
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   exact hτ
 
 theorem dualAut_conjAut_frame

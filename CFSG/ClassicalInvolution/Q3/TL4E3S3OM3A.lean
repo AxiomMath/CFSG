@@ -84,25 +84,25 @@ theorem commute_La_neg_one_of_fix [Finite K] [FiniteDimensional K V] (hK : Nat.c
   rcases hcases with rfl | rfl
   · refine LinearEquiv.ext fun v => ?_
     have h1 := hcv (g v)
-    rw [one_smul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, linv_apply_apply] at h1
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [one_smul, mul_apply_eq_comp, mul_apply_eq_comp, linv_apply_apply] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact h1.symm
   · exfalso
     have hgv₀ : F.La (-1) (g v₀) = -(g v₀) := by
       have h1 := hcv (g v₀)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, linv_apply_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, linv_apply_apply,
         La_apply_of_mem_perp F (-1) hv₀, neg_one_smul] at h1
       exact h1
     obtain ⟨c', hc', hc'v⟩ := exists_smul_conj hQ hker hx
       (frameQ8_le F (La_mem_frameQ8 F (sl2I_mem_commutator hK)))
       (hfix _ (La_mem_frameMember θ F (sl2I_mem_commutator hK)))
     have hLi : F.La sl2I (g v₀) = c' • g v₀ := by
-      rw [hc'v (g v₀), LinearEquiv.mul_apply, LinearEquiv.mul_apply, linv_apply_apply,
+      rw [hc'v (g v₀), mul_apply_eq_comp, mul_apply_eq_comp, linv_apply_apply,
         La_apply_of_mem_perp F _ hv₀]
     have hsq : F.La sl2I (F.La sl2I (g v₀)) = -(g v₀) := by
       have h1 : F.La (-1) = F.La sl2I * F.La sl2I := by
         rw [← map_mul, ← pow_two, sl2I_sq]
-      rw [← hgv₀, h1, LinearEquiv.mul_apply]
+      rw [← hgv₀, h1, mul_apply_eq_comp]
     have hsq' : F.La sl2I (F.La sl2I (g v₀)) = g v₀ := by
       rw [hLi, map_smul, hLi, smul_smul, hc', one_smul]
     have h3 : g v₀ = -(g v₀) := hsq'.symm.trans hsq
@@ -128,7 +128,7 @@ theorem commute_La_of_fix [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 
     refine eq_of_theta_eq_of_apply hQ hker (hx.mem _ hLa) hLa ?_ hv₀0 ?_
     · exact (hx.act ⟨F.La a, hLa⟩).symm.trans (hfix _ (La_mem_frameMember θ F ha))
     · have hperp : g⁻¹ v₀ ∈ F.perp := Frame.map_mem_perp h2 (Frame.inv_commute_La hg₁) hv₀
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_apply_of_mem_perp F a hperp,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, La_apply_of_mem_perp F a hperp,
         lapply_inv_apply, La_apply_of_mem_perp F a hv₀]
   calc g * F.La a = g * F.La a * g⁻¹ * g := by group
     _ = F.La a * g := by rw [hconj]
@@ -179,7 +179,7 @@ theorem exists_w₀_of_member [Finite K] [FiniteDimensional K V] (hK : Nat.card 
           show F₁.La w₀ * F₁.La b * (F₁.La w₀)⁻¹ = F₁.La (w₀ * b * w₀⁻¹)
           rw [map_mul, map_mul, map_inv]
   · have hperp : g⁻¹ v₀ ∈ F₁.perp := Frame.map_mem_perp h2 (Frame.inv_commute_La hg₁) hv₀
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_apply_of_mem_perp F₁ b hperp,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, La_apply_of_mem_perp F₁ b hperp,
       lapply_inv_apply, La_apply_of_mem_perp F₁ _ hv₀]
 
 end CFSG.ClassicalInvolution.Q3.TL4.E3S3O.OM3

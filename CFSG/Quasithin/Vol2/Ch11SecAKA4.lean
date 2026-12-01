@@ -58,7 +58,7 @@ theorem cocycle_mem_of_mem [Finite W] (hHZ : ∀ h ∈ H, ∀ z ∈ Z, h z ∈ Z
       change ((d (⟨a, hΓH _ a.2⟩ * ⟨b, hΓH _ b.2⟩) : W) : W ⧸ Z) = _
       rw [hcoc, qAct_mk, mk_eq_mk_iff.mpr (hpt _ a.2 _ (h1 b)), mul_comm]
   have h2 : φ ⟨x, hx⟩ = 1 := by
-    have := Abelianization.commutator_subset_ker φ
+    have := Group.Abelianization.commutator_le_ker φ
     rw [hperf] at this
     exact this (Subgroup.mem_top _)
   exact (QuotientGroup.eq_one_iff _).mp h2

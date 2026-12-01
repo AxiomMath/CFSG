@@ -82,7 +82,7 @@ theorem exists_omega_lines {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
       rw [polar_quadPlus_single_inr, ha]
       simp [hj]
   have hrr : ∀ v, reflect (quadPlus n F) a (reflect (quadPlus n F) a v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, reflect_mul_self]
+    rw [← mul_apply_eq_comp, reflect_mul_self]
     rfl
   set r : TauCeti.QuadraticMap.orthogonalGroup (quadPlus n F) :=
     ⟨reflect (quadPlus n F) a, reflect_mem_orthogonalGroup (quadPlus n F) a⟩
@@ -100,7 +100,7 @@ theorem exists_omega_lines {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
           reflect (quadPlus n F) a := by
     rw [mul_inv_rev, reflect_inv]
     simp only [mul_assoc]
-  rw [e1, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hk', hc, map_smul, ← hk', hrr]
+  rw [e1, mul_apply_eq_comp, mul_apply_eq_comp, hk', hc, map_smul, ← hk', hrr]
 
 theorem exists_conj_le_ggTorus {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hn : 3 ≤ n)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.card F - 1)

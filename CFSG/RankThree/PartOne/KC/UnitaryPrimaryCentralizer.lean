@@ -136,7 +136,7 @@ omit H in
     ∀ v ∈ primaryComponent (x : Module.End K V) b, (g : Module.End K V) v = v}
   mul_mem' {g g'} hg hg' := by
     refine ⟨(unitaryCentralizer B x).mul_mem hg.1 hg'.1, fun b hb hbS v hv => ?_⟩
-    rw [Units.val_mul, Module.End.mul_apply, hg'.2 b hb hbS v hv, hg.2 b hb hbS v hv]
+    rw [Units.val_mul, mul_apply_eq_comp, hg'.2 b hb hbS v hv, hg.2 b hb hbS v hv]
   one_mem' := ⟨(unitaryCentralizer B x).one_mem, fun _ _ _ _ _ => rfl⟩
   inv_mem' {g} hg := by
     refine ⟨(unitaryCentralizer B x).inv_mem hg.1, fun b hb hbS v hv => ?_⟩
@@ -145,7 +145,7 @@ omit H in
         = ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((g : Module.End K V) v) := by rw [h1]
       _ = v := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]; rfl
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]; rfl
 
 omit [FiniteDimensional K V] H in
 theorem supportedUnitary_le_unitaryCentralizer (S : Set K[X]) :
@@ -373,14 +373,14 @@ omit H in
   carrier := {g | ∀ b ∈ primaryFactors (x : Module.End K V), b ∈ O →
     ∀ v ∈ primaryComponent (x : Module.End K V) b, (g : Module.End K V) v = v}
   mul_mem' {g g'} hg hg' b hb hbO v hv := by
-    rw [Units.val_mul, Module.End.mul_apply, hg' b hb hbO v hv, hg b hb hbO v hv]
+    rw [Units.val_mul, mul_apply_eq_comp, hg' b hb hbO v hv, hg b hb hbO v hv]
   one_mem' _ _ _ _ _ := rfl
   inv_mem' {g} hg b hb hbO v hv := by
     have h1 := hg b hb hbO v hv
     calc ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v
         = ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((g : Module.End K V) v) := by rw [h1]
-      _ = v := by rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]; rfl
+      _ = v := by rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]; rfl
 
 omit H in
 theorem eq_one_of_forall_apply_eq (hsq : Squarefree (minpoly K (x : Module.End K V)))
@@ -495,14 +495,14 @@ theorem unitaryCentralizer_le_iSup {orbits : Set (Set K[X])}
           apply_mem_primaryComponent (mem_unitaryCentralizer.mp hg).2 hv
         have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
             ((gO : Module.End K V) u) = u := fun u => by
-          rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]; rfl
+          rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]; rfl
         by_cases hcO : c ∈ O
-        · rw [Units.val_mul, Module.End.mul_apply, ← hgOeq c hc hcO v hv, hinv]
+        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
         · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
           have hcb : c ∉ insert b F := by
             simp only [Finset.mem_insert, not_or]
             exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, Module.End.mul_apply, h c hc hcb v hv]
+          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv]
           rw [← hgo, hinv, hgo]
       have := ih _ hg' h'
       have hg_eq : g = gO * (gO⁻¹ * g) := by simp

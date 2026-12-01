@@ -88,29 +88,29 @@ theorem upper_mem_unipotent (C : Matrix (Fin 3) (Fin 3) F4) (hC : Cᵀ = C) :
 theorem conj01_00 (C : Matrix (Fin 3) (Fin 3) F4) :
     (dE 0 1 * C * (dE 0 1)ᵀ) 0 0 =
       C 0 0 + C 1 0 + C 0 1 + C 1 1 := by
-  simp [dE, Matrix.mul_apply, Fin.sum_univ_three, single_apply, one_apply, add_mul]
+  simp [dE, Matrix.mul_apply, Fin.sum_univ_three, single_apply, add_mul]
   ring
 
 theorem conj01_02 (C : Matrix (Fin 3) (Fin 3) F4) :
     (dE 0 1 * C * (dE 0 1)ᵀ) 0 2 =
       C 0 2 + C 1 2 := by
-  simp [dE, Matrix.mul_apply, single_apply, one_apply, add_mul]
+  simp [dE, Matrix.mul_apply, single_apply, Matrix.one_apply, add_mul]
 
 theorem conj02_00 (C : Matrix (Fin 3) (Fin 3) F4) :
     (dE 0 2 * C * (dE 0 2)ᵀ) 0 0 =
       C 0 0 + C 2 0 + C 0 2 + C 2 2 := by
-  simp [dE, Matrix.mul_apply, Fin.sum_univ_three, single_apply, one_apply, add_mul]
+  simp [dE, Matrix.mul_apply, Fin.sum_univ_three, single_apply, add_mul]
   ring
 
 theorem conj02_01 (C : Matrix (Fin 3) (Fin 3) F4) :
     (dE 0 2 * C * (dE 0 2)ᵀ) 0 1 =
       C 0 1 + C 2 1 := by
-  simp [dE, Matrix.mul_apply, single_apply, one_apply, add_mul]
+  simp [dE, Matrix.mul_apply, single_apply, Matrix.one_apply, add_mul]
 
 theorem conj12_10 (C : Matrix (Fin 3) (Fin 3) F4) :
     (dE 1 2 * C * (dE 1 2)ᵀ) 1 0 =
       C 1 0 + C 2 0 := by
-  simp [dE, Matrix.mul_apply, single_apply, one_apply, add_mul]
+  simp [dE, Matrix.mul_apply, single_apply, Matrix.one_apply, add_mul]
 
 theorem eq_zMat_of_mem_center {z : Sp} (hz : z ∈ unipotent 3 F4)
     (hc : ∀ v ∈ unipotent 3 F4, z * v = v * z) : ∃ a b : F4, mat z = zMat a b := by
@@ -180,7 +180,7 @@ theorem eq_zMat_of_mem_center {z : Sp} (hz : z ∈ unipotent 3 F4)
 @[expose] def lev : Fin 3 ⊕ Fin 3 → ℕ := Sum.elim ![0, 0, 1] ![2, 2, 1]
 
 theorem zMat_sub_one (a b : F4) : zMat a b - 1 = fromBlocks 0 (cMat a b) 0 0 := by
-  ext (x | x) (y | y) <;> simp [zMat, one_apply]
+  ext (x | x) (y | y) <;> simp [zMat, Matrix.one_apply]
 
 theorem blockTriangular_of_commute {a b : F4} (hb : b ≠ 0) {g : Mat6}
     (hg : g * zMat a b = zMat a b * g) : g.BlockTriangular lev := by
@@ -240,7 +240,7 @@ theorem blk_mul {g h : Mat6} (hg : g.BlockTriangular lev) (hh : h.BlockTriangula
 
 theorem blk_one (k : Fin 3) : blk k 1 = 1 := by
   ext i j
-  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [blk, blkIdx, one_apply]
+  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [blk, blkIdx, Matrix.one_apply]
 
 theorem blk_pow {g : Mat6} (hg : g.BlockTriangular lev) (k : Fin 3) (n : ℕ) :
     blk k (g ^ n) = blk k g ^ n := by
@@ -359,7 +359,7 @@ theorem orderOf_ne_seventeen {a b : F4} (hb : b ≠ 0) {g : Sp}
 
 
 theorem isSupp_zMat_zero (a : F4) : IsSupp {Sum.inl 0, Sum.inr 0} (zMat a 0) := by
-  rintro (x | x) (y | y) h <;> fin_cases x <;> fin_cases y <;> simp_all [zMat, cMat, one_apply]
+  rintro (x | x) (y | y) h <;> fin_cases x <;> fin_cases y <;> simp_all [zMat, cMat]
 
 theorem zMat_mul_self (a b : F4) : zMat a b * zMat a b = 1 := by
   rw [zMat, fromBlocks_multiply]

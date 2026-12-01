@@ -179,8 +179,8 @@ variable (K) in
 
 theorem Lsub_le_centralizer : Lsub K ≤ centralizer {u2 K} := by
   rintro _ ⟨_, ⟨g, rfl⟩, rfl⟩
-  rw [mem_centralizer_singleton_iff, u2, ← map_mul, ← map_mul,
-    mem_centralizer_singleton_iff.mp (diagSL_mem_centralizer g)]
+  exact mem_centralizer_singleton_iff.mpr
+    ((mem_centralizer_singleton_iff.mp (diagSL_mem_centralizer g)).map (proj 2 K))
 
 theorem perfect_le_L (h2 : (2 : K) ≠ 0) {M : Subgroup (StatedProj (StatedSp 2 K))}
     (hM : M ≤ centralizer {u2 K}) (hperf : ⁅M, M⁆ = M) : M ≤ Lsub K := by

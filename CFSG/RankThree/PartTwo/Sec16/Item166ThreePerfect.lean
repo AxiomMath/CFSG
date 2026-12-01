@@ -144,7 +144,7 @@ private theorem commutator_le_componentNormalizers {K : Type*} [Group K] [Finite
     Equiv.Perm.isMulCommutative_iff_card_le_two.mpr hcard
   have hker : commutator (ConjAct K) ≤
       (MulAction.toPermHom (ConjAct K) (CFSG.LocalCores.ComponentIndex K)).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   intro x hx
   rw [Subgroup.mem_iInf]
   intro J
@@ -277,13 +277,13 @@ private theorem le_layer_of_isPerfect {K : Type*} [Group K] [Finite K]
     exact heE
   have hK'' : ⁅(commutator K : Subgroup K), (commutator K : Subgroup K)⁆ ≤ CFSG.layer K :=
     (Subgroup.commutator_mono hK' hK').trans hK0comm
-  have hder : derivedSeries K 2 ≤ CFSG.layer K := by
-    rw [derivedSeries_succ, derivedSeries_one]
+  have hder : Subgroup.derivedSeries K 2 ≤ CFSG.layer K := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
     exact hK''
   have hchar : (CFSG.layer K).Characteristic := CFSG.LocalCores.layer_characteristic
   have hnorm : (CFSG.layer K).Normal := inferInstance
   have hQ : Group.IsSolvable (K ⧸ CFSG.layer K) := by
-    have hmap := map_derivedSeries_eq (f := QuotientGroup.mk' (CFSG.layer K))
+    have hmap := Subgroup.map_derivedSeries_eq (f := QuotientGroup.mk' (CFSG.layer K))
       (QuotientGroup.mk'_surjective _) 2
     refine ⟨⟨2, ?_⟩⟩
     rw [← hmap, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']

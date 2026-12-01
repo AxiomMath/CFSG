@@ -126,7 +126,8 @@ private theorem ggTwE6BigA4A1_eq_twA_of_dict {lab : LargeEvenLabel} {r f : ℕ}
     split_ifs at ht hr;
       exact absurd (by omega) h3
   case G2der => exact absurd hc (by decide)
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  case D => split_ifs at ht
+  all_goals exact absurd ht (by decide)
 
 theorem ggTwE6BigA4A1_holds :
     GGTwE6BigA4A1 := by

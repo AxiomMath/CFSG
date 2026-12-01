@@ -73,7 +73,7 @@ theorem frob_ne_one : FiniteField.Extension.frob K p 3 ≠ 1 := by
 theorem frobL_ne_scalar (c : K) : frobL K p ≠ c • (1 : Module.End K (L3 K p)) := by
   intro h
   have h1 := LinearMap.congr_fun h 1
-  simp only [frobL_apply, one_pow, LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [frobL_apply, one_pow, LinearMap.smul_apply, one_apply_eq_self] at h1
   have hc : c = 1 := by
     have h2 : algebraMap K (L3 K p) c = algebraMap K (L3 K p) 1 := by
       rw [map_one]

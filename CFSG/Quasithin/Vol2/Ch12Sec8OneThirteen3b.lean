@@ -71,7 +71,7 @@ theorem exists_three_elt_lOne {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T
       intro x hx
       rw [show l ^ (m + 1) * x * (l ^ (m + 1))⁻¹ = l * (l ^ m * x * (l ^ m)⁻¹) * l⁻¹ by group,
         ih x hx, hconj _ (Additive.toMul ((ρ ^ m) (Additive.ofMul ⟨x, hx⟩))).2, pow_succ',
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       rfl
   have hlV₁ : l ∈ Subgroup.normalizer (V₁ : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
@@ -82,7 +82,7 @@ theorem exists_three_elt_lOne {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T
         _ = x * l := by rw [h1]
     exact h2.symm
   have hρ3' : ρ ^ 3 = 1 := LinearEquiv.ext fun x => by
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hρ3 x
   obtain ⟨k, m, hm3, hlo⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos l).ne' 3 (by norm_num)
   have hy3 : (l ^ m) ^ 3 ^ k = 1 := by
@@ -99,7 +99,7 @@ theorem exists_three_elt_lOne {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T
       show ((Additive.toMul (ρ a) : ↥V) : G) * u⁻¹ ∉ V₁
       rw [hρa, toMul_ofMul]
       exact huu'
-    · rw [hred, h2, sq, LinearEquiv.mul_apply]
+    · rw [hred, h2, sq, mul_apply_eq_comp]
       show ((Additive.toMul (ρ (ρ a)) : ↥V) : G) * u⁻¹ ∉ V₁
       rw [hρa, hρb, toMul_sub, toMul_neg, toMul_ofMul, toMul_ofMul]
       intro hmem'

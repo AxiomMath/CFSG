@@ -61,8 +61,10 @@ theorem not_mem_inf_of_sq {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω) {K K' :
   have hcard : 4 ∣ Nat.card ↥(K ⊓ K') := by
     rw [← hdiv]; exact Subgroup.orderOf_dvd_natCard _ hr
   have hne : Nat.card ↥(K ⊓ K') ≠ 0 := Nat.card_pos.ne'
-  have hv : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) :=
-    (padicValNat_dvd_iff_le (p := 2) hne).mp (by simpa using hcard)
+  have hcard2 : 2 ^ 2 ∣ Nat.card ↥(K ⊓ K') := by simpa using hcard
+  have hv : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) hne).mp hcard2
   have := (hΩ.omega4 K hK K' hK' hKK').1
   omega
 

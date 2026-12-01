@@ -21,7 +21,7 @@ theorem apply_eq_of_eigen {p : ℕ} {s : V ≃ₗ[K] V} (hsp : s ^ p = 1)
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, hc, map_smul, ih, smul_smul, pow_succ']
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ']
   have h1 := hpow p
   rw [hsp] at h1
   change v = c ^ p • v at h1
@@ -150,10 +150,10 @@ theorem plane_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK1 : ∀ c : K, c
       | zero => intro v _; simp
       | succ j ih =>
         intro v hv
-        rw [show 2 * (j + 1) = 2 * j + 2 by ring, pow_add, LinearEquiv.mul_apply, sq,
-          LinearEquiv.mul_apply, hs2 v hv, ih v hv]
+        rw [show 2 * (j + 1) = 2 * j + 2 by ring, pow_add, mul_apply_eq_comp, sq,
+          mul_apply_eq_comp, hs2 v hv, ih v hv]
     have h1 : (s ^ p) w = s w := by
-      rw [hk, pow_succ, LinearEquiv.mul_apply, hpow k (s w) (hsW w hwW)]
+      rw [hk, pow_succ, mul_apply_eq_comp, hpow k (s w) (hsW w hwW)]
     rw [hsp] at h1
     exact hfpf w hwW hw0 h1.symm
   refine ⟨τ, hτ, hsq, fun v hv hv0 hQv => ?_⟩

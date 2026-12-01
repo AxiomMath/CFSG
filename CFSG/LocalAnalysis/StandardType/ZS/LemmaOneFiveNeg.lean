@@ -16,15 +16,15 @@ private theorem movedSpace_eq_ker_add_one_of_mul_self {K : Type*} [Field K] {E :
   ext x
   constructor
   · rintro ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_sub]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, LinearMap.sub_apply,
+      one_apply_eq_self, map_sub]
     have htt : (t : E →ₗ[K] E) ((t : E →ₗ[K] E) v) = v := by
       have h := congrArg (fun e : E ≃ₗ[K] E => e v) ht
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [htt]
     abel
   · intro hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hx
     refine ⟨-((2 : K)⁻¹) • x, ?_⟩
     change (t : E →ₗ[K] E) (-((2 : K)⁻¹) • x) - (-((2 : K)⁻¹) • x) = x
@@ -45,7 +45,7 @@ private theorem closure_sub_mem {K : Type*} [Field K] {E : Type*} [AddCommGroup 
   | one => intro v; simp
   | mul a b _ _ iha ihb =>
       intro v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       rw [show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
       exact X.add_mem (iha (b v)) (ihb v)
   | inv a _ iha =>
@@ -148,7 +148,7 @@ private theorem negCongruence (D : NegSetup F l m) (f g : F) :
       (D.hVmap (f * g⁻¹) (f * g⁻¹).2)).mp hk
     have hgv : (g : U ≃ₗ[ZMod p] U) v ∈ negV F := D.hVinv g g.2 v hv
     have := hmem ((g : U ≃ₗ[ZMod p] U) v) hgv
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   · intro h
     have hk : subquotHom F (negW F) (negV F) D.hWmap D.hVmap (f * g⁻¹) = 1 := by
       change subquotEquiv (negW F) (negV F) (f * g⁻¹) (D.hWmap (f * g⁻¹) (f * g⁻¹).2)
@@ -161,7 +161,7 @@ private theorem negCongruence (D : NegSetup F l m) (f g : F) :
         have : (g : U ≃ₗ[ZMod p] U)⁻¹ w = u := by rw [← hgu]; simp
         rw [this]; exact hu
       have := h ((g : U ≃ₗ[ZMod p] U)⁻¹ w) hgw
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [map_mul, map_inv] at hk
     exact mul_inv_eq_one.mp hk
 
@@ -178,7 +178,7 @@ omit [Module.Finite (ZMod p) U] in
 private theorem negPowSq (D : NegSetup F l m) : (D.z ^ p) * (D.z ^ p) = 1 := by
   have h2fix := negSq_fix D
   have hz2w : ∀ w ∈ negV F, ((D.z : U ≃ₗ[ZMod p] U) ^ 2) w = w := by
-    intro w hw; rw [pow_two, LinearEquiv.mul_apply]; exact h2fix w hw
+    intro w hw; rw [pow_two, mul_apply_eq_comp]; exact h2fix w hw
   have hker : negPhi D ⟨(D.z : U ≃ₗ[ZMod p] U) ^ 2, F.pow_mem D.hzF 2⟩ = 1 := by
     have h := (negCongruence D ⟨(D.z : U ≃ₗ[ZMod p] U) ^ 2, F.pow_mem D.hzF 2⟩
       (1 : F)).mpr (fun w hw => by
@@ -198,14 +198,14 @@ omit [Module.Finite (ZMod p) U] in
 private theorem negPowApply (D : NegSetup F l m) : ∀ v ∈ negV F, (D.z ^ p) v = D.z v := by
   have h2fix := negSq_fix D
   have hz2w : ∀ w ∈ negV F, ((D.z : U ≃ₗ[ZMod p] U) ^ 2) w = w := by
-    intro w hw; rw [pow_two, LinearEquiv.mul_apply]; exact h2fix w hw
+    intro w hw; rw [pow_two, mul_apply_eq_comp]; exact h2fix w hw
   have hpow_fix : ∀ k, ∀ v ∈ negV F, (((D.z : U ≃ₗ[ZMod p] U) ^ 2) ^ k) v = v := by
     intro k
     induction k with
     | zero => intro v _; simp
     | succ k ih =>
         intro v hv
-        rw [pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         rw [ih (((D.z : U ≃ₗ[ZMod p] U) ^ 2) v) (by rw [hz2w v hv]; exact hv)]
         exact hz2w v hv
   intro v hv
@@ -215,7 +215,7 @@ private theorem negPowApply (D : NegSetup F l m) : ∀ v ∈ negV F, (D.z ^ p) v
     rw [hpz, pow_add, pow_one, ← pow_mul]
   calc (D.z ^ p) v = ((D.z : U ≃ₗ[ZMod p] U) ^ p) v := rfl
     _ = ((((D.z : U ≃ₗ[ZMod p] U) ^ 2) ^ m * D.z)) v := by rw [hpow]
-    _ = (((D.z : U ≃ₗ[ZMod p] U) ^ 2) ^ m) (D.z v) := by rw [LinearEquiv.mul_apply]
+    _ = (((D.z : U ≃ₗ[ZMod p] U) ^ 2) ^ m) (D.z v) := by rw [mul_apply_eq_comp]
     _ = D.z v := hpow_fix m (D.z v) (D.hVinv D.z D.hzF v hv)
 
 omit [Module.Finite (ZMod p) U] in
@@ -239,7 +239,7 @@ private theorem negE_inf_W (D : NegSetup F l m) (hz1_inv : (D.z ^ p) * (D.z ^ p)
   obtain ⟨hxE, hxW⟩ := Submodule.mem_inf.mp hx
   have hneg : (D.z ^ p) x = -x := by
     have hx' := hxE
-    rw [hE_eq, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hx'
+    rw [hE_eq, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hx'
     simpa using add_eq_zero_iff_eq_neg.mp hx'
   have hfix : (D.z ^ p) x = x := D.hCfix (D.z ^ p) (F.pow_mem D.hzF p) x hxW.2
   have h2x : (2 : ZMod p) • x = 0 := by
@@ -254,7 +254,7 @@ private theorem neg_ker_sub_le_W (D : NegSetup F l m) :
   obtain ⟨hxV, hxker⟩ := Submodule.mem_inf.mp hx
   have hxfix : (D.z ^ p) x = x := by
     have hx' := hxker
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx'
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx'
     simpa using hx'
   have h2x : (2 : ZMod p) • x ∈ negW F := by
     have h := negPowAddMem D x hxV
@@ -331,14 +331,14 @@ private theorem negRefl_rel (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (hσF
   have heq : ((D.z ^ p) (σ ((D.z ^ p) v)) + σ ((D.z ^ p) v)) -
       (σ ((D.z ^ p) v) + σ v) = (D.z ^ p) (σ ((D.z ^ p) v)) - σ v := by abel
   rw [heq] at hsub
-  simpa [LinearEquiv.mul_apply] using hsub
+  simpa [mul_apply_eq_comp] using hsub
 
 omit [Module.Finite (ZMod p) U] in
 private theorem negRefl_z1σ (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (hσF : σ ∈ F) :
     negPhi D (negZ1 D) * negPhi D ⟨σ, hσF⟩ * negPhi D (negZ1 D) = negPhi D ⟨σ, hσF⟩ := by
   rw [← map_mul, ← map_mul]
   exact (negCongruence D _ _).mpr (fun v hv => by
-    simpa [negZ1, LinearEquiv.mul_apply] using negRefl_rel D hσF v hv)
+    simpa [negZ1, mul_apply_eq_comp] using negRefl_rel D hσF v hv)
 
 omit [Module.Finite (ZMod p) U] in
 private theorem negRefl_comm (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (hσF : σ ∈ F) :
@@ -485,8 +485,8 @@ private theorem negRefl_L_inv (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (h�
   have hz1τ : (D.z ^ p) (((negTau D ⟨σ, hσF⟩ : F) : U ≃ₗ[ZMod p] U) v) =
       ((negTau D ⟨σ, hσF⟩ : F) : U ≃ₗ[ZMod p] U) ((D.z ^ p) v) := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hcomm_ambient
-    simpa [LinearEquiv.mul_apply] using this
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simpa [mul_apply_eq_comp] using this
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   change (D.z ^ p) (((negTau D ⟨σ, hσF⟩ : F) : U ≃ₗ[ZMod p] U) v) - (D.z ^ p) v ∈
     HardMathSupport.Kantor79.movedSpace ((negTau D ⟨σ, hσF⟩ : F) : U ≃ₗ[ZMod p] U)
   rw [hz1τ]
@@ -522,7 +522,7 @@ private theorem negRefl_scalar (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (h
     have h2c : (D.z ^ p) ((D.z ^ p) a) = (c * c) • a := by rw [hc', map_smul, hc', smul_smul]
     have h1c : (D.z ^ p) ((D.z ^ p) a) = a := by
       have := congrArg (fun e : U ≃ₗ[ZMod p] U => e a) (negPowSq D)
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [h1c] at h2c
     have h3c : (c * c - 1) • a = 0 := by
       rw [sub_smul, one_smul]; nth_rewrite 2 [h2c]; rw [sub_self]
@@ -542,7 +542,7 @@ private theorem negRefl_L_le_E (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (h
   rcases sq_eq_one_iff.mp (show c ^ 2 = 1 by rw [pow_two]; exact hcc) with hc1 | hcneg
   · exfalso
     have ha_ker : a ∈ LinearMap.ker (((D.z ^ p : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       change (D.z ^ p) a = a
       rw [hc', hc1, one_smul]
     have haW : a ∈ negW F := neg_ker_sub_le_W D
@@ -559,7 +559,7 @@ private theorem negRefl_L_le_E (D : NegSetup F l m) {σ : U ≃ₗ[ZMod p] U} (h
     exact hσmod (fun v hv => (negCongruence D ⟨σ, hσF⟩ (1 : F)).mp
       (by rw [map_one]; exact hφτ1) v hv)
   · have ha_ker : a ∈ LinearMap.ker (((D.z ^ p : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) + 1) := by
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
       change (D.z ^ p) a = -a
       rw [hc', hcneg]; simp
     rw [negE_eq D (negPowSq D), hspan]

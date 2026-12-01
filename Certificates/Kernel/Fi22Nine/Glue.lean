@@ -903,8 +903,8 @@ private theorem fi22NineHNCR :
       (Subgroup.mem_subgroupOf.mp hrN)
   rw [fi22NineCR, Subgroup.mem_centralizer_singleton_iff]
   apply Subtype.ext
-  simpa [fi22NineZR] using Subgroup.mem_centralizer_singleton_iff.mp
-    (fi22NineHNCperm hr')
+  simpa [fi22NineZR] using (Subgroup.mem_centralizer_singleton_iff.mp
+    (fi22NineHNCperm hr')).eq
 
 private theorem fi22NineHuniqR9 :
     ∀ c ∈ (⊤ : Subgroup ↥fi22R) ⊓ fi22NineCR,
@@ -919,6 +919,7 @@ private theorem fi22NineHuniqR9 :
     have h := Subgroup.mem_centralizer_singleton_iff.mp
       (by simpa [fi22NineCR] using hcR)
     exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+      rw [commute_iff_eq]
       simpa [fi22NineZR] using congrArg Subtype.val h)
   refine fi22NineHuniq9 (c : Equiv.Perm (Fin 3510)) hc' ?_
   intro t ht
@@ -942,6 +943,7 @@ private theorem fi22NineHuniqR3 :
     have h := Subgroup.mem_centralizer_singleton_iff.mp
       (by simpa [fi22NineCR] using hcR)
     exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+      rw [commute_iff_eq]
       simpa [fi22NineZR] using congrArg Subtype.val h)
   refine fi22NineHuniq3 (c : Equiv.Perm (Fin 3510)) hc' ?_
   intro t ht
@@ -1004,7 +1006,7 @@ private theorem fi22NineHcardSub9R :
         rw [fi22NineP_inf_centralizer]
         exact hC
       have hcz := Subgroup.mem_centralizer_singleton_iff.mp hmem.2
-      simpa [fi22NineZR] using hcz
+      simpa [fi22NineZR] using hcz.eq
     · rw [MulAction.mem_stabilizer_iff]
       simpa [Subgroup.smul_def] using hstab
 
@@ -1060,7 +1062,7 @@ private theorem fi22NineHcardSub3R :
         rw [fi22NineP_inf_centralizer]
         exact hC
       have hcz := Subgroup.mem_centralizer_singleton_iff.mp hmem.2
-      simpa [fi22NineZR] using hcz
+      simpa [fi22NineZR] using hcz.eq
     · rw [MulAction.mem_stabilizer_iff]
       simpa [Subgroup.smul_def] using hstab
 

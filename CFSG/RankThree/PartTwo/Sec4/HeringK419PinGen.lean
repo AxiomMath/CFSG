@@ -40,16 +40,22 @@ theorem size_contra {M P B L d dmax : ℕ} (hdm : 0 < dmax) (h1 : M ^ 2 < P ^ 5)
 
 theorem padicValNat_eq_of_exact {p k M : ℕ} (hp : p.Prime) (h1 : p ^ k ∣ M)
     (h2 : ¬ p ^ (k + 1) ∣ M) : padicValNat p M = k := by
-  have := Fact.mk hp
+
   have hM0 : M ≠ 0 := by rintro rfl; exact h2 (dvd_zero _)
-  have a := (padicValNat_dvd_iff_le hM0).mp h1
-  have b : ¬ k + 1 ≤ padicValNat p M := fun h => h2 ((padicValNat_dvd_iff_le hM0).mpr h)
-  omega
+  have a : k ≤ multiplicity p M :=
+    (Nat.pow_dvd_iff_le_multiplicity hp.ne_one hM0).mp h1
+  have b : ¬ k + 1 ≤ multiplicity p M := fun h =>
+    h2 ((Nat.pow_dvd_iff_le_multiplicity hp.ne_one hM0).mpr h)
+  have : multiplicity p M = k := by omega
+  rw [Nat.padicValNat_def, this]
 
 theorem two_adic_contra {M Q f N : ℕ} (hQ : Q = 2 ^ f) (hM0 : M ≠ 0)
     (h : 2 ^ (8 * padicValNat 2 M) ≤ M ^ 3) (hd : 2 ^ (f * N) ∣ M)
     (hM : M ^ 3 < Q ^ (8 * N)) : False := by
-  have h1 : f * N ≤ padicValNat 2 M := (padicValNat_dvd_iff_le hM0).mp hd
+  have h1 : f * N ≤ padicValNat 2 M := by
+    rw [Nat.padicValNat_def]
+    exact (Nat.pow_dvd_iff_le_multiplicity (p := 2) (k := f * N) (n := M)
+      (by norm_num) hM0).mp hd
   have h2 : 2 ^ (8 * (f * N)) ≤ 2 ^ (8 * padicValNat 2 M) :=
     Nat.pow_le_pow_right (by norm_num) (by omega)
   have h3 : Q ^ (8 * N) = 2 ^ (8 * (f * N)) := by rw [hQ, ← pow_mul]; ring_nf

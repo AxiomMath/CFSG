@@ -19,11 +19,11 @@ theorem not_isSolvable_sl2 (hK4 : ∃ s : Finset K, s.card = 4) :
   intro hs
   have hperf := CFSG.LinearGroups.special_linear_dimension_two_perfect (K := K) hK4
   obtain ⟨n, hn⟩ := hs.solvable
-  have htop : ∀ m, derivedSeries (SpecialLinearGroup (Fin 2) K) m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries (SpecialLinearGroup (Fin 2) K) m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hperf.commutator_eq_top
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf.commutator_eq_top
   rw [htop] at hn
   have hall : ∀ x : SpecialLinearGroup (Fin 2) K, x = 1 :=
     fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)

@@ -48,7 +48,7 @@ theorem card_eq_two_of_le_of_rk_le_one {D A : Subgroup G} (hD : IsPGroup 2 D)
   have hkle : k ≤ 1 := by
     have hrk : rk ↥D = k := by
       unfold rk
-      rw [hk, padicValNat.prime_pow]
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     calc k = rk ↥D := hrk.symm
       _ ≤ rk ↥A := rk_mono hDA
       _ ≤ 1 := hA
@@ -149,7 +149,8 @@ theorem rk_conjSubgroup_V₀_inf_le_one {M V₀ V X : Subgroup G}
       _ = 1 := by
           unfold E3.mQuot
           rw [hrel, hX2]
-          exact padicValNat_self
+          rw [Nat.padicValNat_def]
+          exact Nat.Prime.multiplicity_self
   exact (mQuot_centralizer_ge_rk_conjSubgroup_inf hV hV₀ hM hN₀ hTI hgen hg hxTil hxV).trans
     hbound
 
@@ -351,7 +352,7 @@ theorem fourteen_eleven {M V₀ V X R : Subgroup G} {g : G}
     rk_conjSubgroup_V₀_inf_le_one hV hV₀ hM hN₀ hTI hgen hg hXM hX2 hXV₀
   have hrkR : rk ↥R = 2 := by
     unfold rk
-    rw [hR, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [hR, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hRnotV₀g : ¬ R ≤ conjSubgroup V₀ g := by
     intro hle
     have hle' : R ≤ conjSubgroup V₀ g ⊓ V := le_inf hle hRV_V

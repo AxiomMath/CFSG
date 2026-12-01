@@ -333,7 +333,7 @@ theorem three_le_pRank_of_fixesPair {X C : Type} [Group X] [Finite X] [Group C] 
       have hcen : zpowers (MulAut.conj z) ⊔ zpowers γ ≤
           centralizer ({MulAut.conj (y : X)} : Set (MulAut X)) := by
         refine sup_le ((zpowers_le).2 ?_) ((zpowers_le).2 ?_) <;>
-          rw [mem_centralizer_singleton_iff]
+          rw [mem_centralizer_singleton_iff, commute_iff_eq]
         · rw [← map_mul, ← map_mul, show (y : X) * z = z * y from
             (congrArg Subtype.val hyz.eq).symm]
         · have := conj_apply_mul γ (y : X)

@@ -91,7 +91,7 @@ theorem omMinus_two_outer_four_le (hK : Nat.card K = 2) {V : Type} [AddCommGroup
     have hjh : j (ρ h y) = ρ (o8mOuterAut hirrQ h) y := by
       have := hj h (j y)
       rwa [LinearEquiv.symm_apply_apply, hjy] at this
-    simp only [T, LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [T, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, repLinEquiv_apply, hsymm, map_sub]
     rw [hj', hjh, hρmul, ρ.inv_self_apply]
   have hcoef : ∀ a h, f (ρ a (T (ρ h y))) =

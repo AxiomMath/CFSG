@@ -69,6 +69,8 @@ private theorem rot_apply_add_self (hF : OmNsRootGen.IsCoherentFrame Q p U e E u
     (e a : V ≃ₗ[F] V) * (e a : V ≃ₗ[F] V) + t • (e a : V ≃ₗ[F] V) + 1
   have hAu : A (u a) = 0 := by
     dsimp [A]
+    change (e a : V ≃ₗ[F] V) ((e a : V ≃ₗ[F] V) (u a)) +
+      t • (e a : V ≃ₗ[F] V) (u a) + u a = 0
     rw [hF.rot a]
     calc t • (e a : V ≃ₗ[F] V) (u a) + u a + t • (e a : V ≃ₗ[F] V) (u a) + u a
         = (t • (e a : V ≃ₗ[F] V) (u a) + t • (e a : V ≃ₗ[F] V) (u a)) +
@@ -114,7 +116,7 @@ private theorem fixedSpace_conj {g f : V ≃ₗ[F] V} :
   · intro hx
     refine ⟨g.symm x, ?_, by simp⟩
     have hx' : g (f (g.symm x)) = x := by
-      simpa [LinearEquiv.mul_apply] using hx
+      simpa [mul_apply_eq_comp] using hx
     have := congrArg (fun z => g.symm z) hx'
     simpa using this
   · rintro ⟨y, hy, rfl⟩
@@ -249,7 +251,7 @@ private theorem exists_unique_plane_of_fixedSpace
     | zero => intro x hx; simpa using hx
     | succ m ih =>
         intro x hx
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hF.toIsPlaneFrame.maps_to j _ (ih x hx)
   have hd_maps : ∀ j, ∀ x ∈ U j, (d : V ≃ₗ[F] V) x ∈ U j := by
     intro j x hx
@@ -442,10 +444,10 @@ theorem conj_e_of_mem_normalizer {F : Type} [Field F] [Finite F] [CharP F 2] {V 
     have h1 : u⁻¹ * v = 1 := by
       refine hF.toIsPlaneFrame.toIsPlaneSystem.eq_one_of_apply_eq ?_ ?_
       · intro j x hx
-        rw [LinearEquiv.mul_apply, ← hU j x hx]
+        rw [mul_apply_eq_comp, ← hU j x hx]
         exact u.symm_apply_apply x
       · intro x hx
-        rw [LinearEquiv.mul_apply, ← hW x hx]
+        rw [mul_apply_eq_comp, ← hW x hx]
         exact u.symm_apply_apply x
     exact inv_mul_eq_one.mp h1
   have hsingle : ∀ a, ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ d a = e (b a) ^ ε := by
@@ -464,7 +466,7 @@ theorem conj_e_of_mem_normalizer {F : Type} [Field F] [Finite F] [CharP F 2] {V 
       | zero => intro y; simp
       | succ m ih =>
           intro y
-          rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp]
           show (e bb : V ≃ₗ[F] V) (((cEnd ^ m) y : ↥(U bb)) : V) =
             (e bb : V ≃ₗ[F] V) (((e bb : V ≃ₗ[F] V) ^ m) (y : V))
           rw [ih y]
@@ -476,8 +478,8 @@ theorem conj_e_of_mem_normalizer {F : Type} [Field F] [Finite F] [CharP F 2] {V 
         _ = (d a : V ≃ₗ[F] V) (y : V) := (hn (y : V) y.2).symm
     have hc_rot : cEnd * cEnd + t • cEnd + 1 = 0 := by
       ext y
-      simpa [cEnd, Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-        Module.End.one_apply] using rot_apply_add_self hF bb y.2
+      simpa [cEnd, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+        one_apply_eq_self] using rot_apply_add_self hF bb y.2
     have hnegEnd : -(1 : Module.End F ↥(U bb)) = 1 := by
       have h2 : (2 : F) • (1 : Module.End F ↥(U bb)) = 0 := by
         rw [CharTwo.two_eq_zero, zero_smul]
@@ -496,7 +498,7 @@ theorem conj_e_of_mem_normalizer {F : Type} [Field F] [Finite F] [CharP F 2] {V 
         _ = 1 := hrel
     have hc_cInv_apply : ∀ y, cEnd (cInv y) = y := by
       intro y
-      rw [← Module.End.mul_apply, hc_mul_cInv, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hc_mul_cInv, one_apply_eq_self]
     have hc_add_cInv : cEnd + cInv = t • 1 := by
       dsimp [cInv]
       rw [← add_assoc, ← two_smul F cEnd, CharTwo.two_eq_zero, zero_smul, zero_add]
@@ -508,7 +510,7 @@ theorem conj_e_of_mem_normalizer {F : Type} [Field F] [Finite F] [CharP F 2] {V 
     have hc_dE_apply : ∀ y, cEnd (dE y) = dE (cEnd y) := by
       intro y
       dsimp [dE]
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
       have hcomm : cEnd * cEnd ^ n = cEnd ^ n * cEnd := by
         rw [← pow_succ', ← pow_succ, Nat.add_comm]
       rw [hcomm]

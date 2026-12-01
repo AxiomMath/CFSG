@@ -172,7 +172,7 @@ theorem BenderType.lemma_3_6_d_unitary
   ·
     intro x hx hx1
     ext z
-    rw [Subgroup.mem_centralizer_singleton_iff, eq_comm, hcentral x hx hx1 z]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm, hcentral x hx hx1 z]
   ·
     have h1 : IsCyclic (diagHom J hJ).range :=
       isCyclic_of_surjective (diagHom J hJ).rangeRestrict (MonoidHom.rangeRestrict_surjective _)

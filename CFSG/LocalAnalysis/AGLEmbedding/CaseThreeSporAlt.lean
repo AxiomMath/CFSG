@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKill
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicAlphaData
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -114,7 +115,7 @@ theorem d1CaseThreeAlt_of_kFacts' (hOutA : ∀ n : ℕ, 5 ≤ n → ∀ p : ℕ,
       7 ≤ p → 3 ∈ GLBBetaFour G ∧ 3 ≤ Open.pRank 3 (H ⊓ M)
 
 theorem d1CaseThreeA3p_of_guest (hlift : A3pGuestLift)
-    (h15 : ∀ (G : Type) [Group G] [Finite G] [Fact (Nat.Prime 5)] (P : Sylow 5 G)
+    (h15 : ∀ (G : Type) [Group G] [Finite G] (P : Sylow 5 G)
       (M H R : Subgroup G) (Rbar : Sylow 5 (H ⧸ primeComplementCore (G := H) 5)),
       D1ComponentConfig 5 P M H R Rbar →
       ∀ K : Subgroup (H ⧸ primeComplementCore (G := H) 5), IsComponentOf K ⊤ →

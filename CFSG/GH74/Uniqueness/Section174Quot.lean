@@ -166,7 +166,7 @@ theorem BenderSub.false_of_pair
       calc x * s₁ = (x * s₁ * x⁻¹ * s₁⁻¹) * s₁ * x := by group
         _ = s₁ * x := by rw [← hwdef, hw0, one_mul]
     · intro h
-      rw [← map_mul, ← map_mul, h]
+      exact h.map φ
   have hcent : centralizer ({s₁} : Set ↥F) = (centralizer ({s} : Set X)).subgroupOf F := by
     ext x
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,

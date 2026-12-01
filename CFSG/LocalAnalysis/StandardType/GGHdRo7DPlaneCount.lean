@@ -37,7 +37,7 @@ private theorem hdRo7DPCAux_pow_maps_to
   | zero => intro z hz; simpa using hz
   | succ m ih =>
     intro z hz
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih (hframe.maps_to j z hz)
 
 private theorem hdRo7DPCAux_maps_to_of_mem
@@ -124,7 +124,7 @@ private theorem hdRo7DPCAux_range_preserved
       (t : V ≃ₗ[F] V) ((e i : V ≃ₗ[F] V) y) := by
     intro y
     have h := congrFun (congrArg (fun z : V ≃ₗ[F] V => (z : V → V)) hEt) y
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rintro r ⟨u, hu⟩
   refine ⟨(e i : V ≃ₗ[F] V) u, ?_⟩
   have hL : (((t : V ≃ₗ[F] V) : V →ₗ[F] V) - 1) ((e i : V ≃ₗ[F] V) u) =
@@ -145,7 +145,7 @@ private theorem hdRo7DPCAux_cfix_range
       ((c : ↥(orthDerived Q)) : V ≃ₗ[F] V) r = r := by
   rintro r ⟨u, hu⟩
   have hu' : (t : V ≃ₗ[F] V) u - u = r := by
-    simpa [LinearMap.sub_apply, Module.End.one_apply] using hu
+    simpa [LinearMap.sub_apply, one_apply_eq_self] using hu
   rw [← hu']
   exact htriv c hc u
 
@@ -167,7 +167,7 @@ private theorem hdRo7DPCAux_cfix_ker
       ((c : ↥(orthDerived Q)) : V ≃ₗ[F] V) ((t : V ≃ₗ[F] V) y) := by
     intro y
     have h := congrFun (congrArg (fun z : V ≃ₗ[F] V => (z : V → V)) hCt) y
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   intro w hw
   rw [hCt_apply w, hw]
 
@@ -221,7 +221,7 @@ private theorem hdRo7DPCAux_rot_centralizes
     hdRo7DPCAux_cfix_range htriv hc _ hErr
   calc ((c * e i : ↥(orthDerived Q)) : V ≃ₗ[F] V) (kk + rr)
       = (c : V ≃ₗ[F] V) ((e i : V ≃ₗ[F] V) (kk + rr)) := by
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp]
     _ = (c : V ≃ₗ[F] V) ((e i : V ≃ₗ[F] V) kk + (e i : V ≃ₗ[F] V) rr) := by
         simp only [map_add]
     _ = (c : V ≃ₗ[F] V) (kk + (e i : V ≃ₗ[F] V) rr) := by
@@ -239,7 +239,7 @@ private theorem hdRo7DPCAux_rot_centralizes
     _ = (e i : V ≃ₗ[F] V) ((c : V ≃ₗ[F] V) (kk + rr)) := by
         simp only [map_add]
     _ = ((e i * c : ↥(orthDerived Q)) : V ≃ₗ[F] V) (kk + rr) := by
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp]
 
 private theorem hdRo7DPCAux_pow_apply_eq_of_perp
     {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
@@ -259,7 +259,7 @@ private theorem hdRo7DPCAux_pow_apply_eq_of_perp
   | zero => intro z hz; rfl
   | succ m ih =>
     intro z hz
-    rw [pow_succ, LinearEquiv.mul_apply, hfix z hz]
+    rw [pow_succ, mul_apply_eq_comp, hfix z hz]
     exact ih hz
 
 private theorem hdRo7DPCAux_pow_inj
@@ -293,14 +293,14 @@ private theorem hdRo7DPCAux_pow_inj
   · have hdx : ((e i : V ≃ₗ[F] V) ^ (b - a)) x = x := by
       have h2 : ((e i : V ≃ₗ[F] V) ^ a) x =
           ((e i : V ≃ₗ[F] V) ^ a) (((e i : V ≃ₗ[F] V) ^ (b - a)) x) := by
-        rw [← LinearEquiv.mul_apply, ← pow_add, show a + (b - a) = b by omega]
+        rw [← mul_apply_eq_comp, ← pow_add, show a + (b - a) = b by omega]
         exact h
       exact (((e i : V ≃ₗ[F] V) ^ a).injective h2).symm
     exact key (b - a) (by omega) (by omega) hdx
   · have hdx : ((e i : V ≃ₗ[F] V) ^ (a - b)) x = x := by
       have h2 : ((e i : V ≃ₗ[F] V) ^ b) x =
           ((e i : V ≃ₗ[F] V) ^ b) (((e i : V ≃ₗ[F] V) ^ (a - b)) x) := by
-        rw [← LinearEquiv.mul_apply, ← pow_add, show b + (a - b) = a by omega]
+        rw [← mul_apply_eq_comp, ← pow_add, show b + (a - b) = a by omega]
         exact h.symm
       exact (((e i : V ≃ₗ[F] V) ^ b).injective h2).symm
     exact key (a - b) (by omega) (by omega) hdx
@@ -407,7 +407,7 @@ theorem d_planeCount_holds : DPlaneCountLeaf := by
       have h := congrArg (fun z : ↥(orthDerived Q) => ((z : V ≃ₗ[F] V)) x) hw
       have hxj : ∀ m : ℕ, ((e j : V ≃ₗ[F] V) ^ m) x = x :=
         fun m => hdRo7DPCAux_pow_apply_eq_of_perp hframe (Ne.symm hij) m hxU
-      simpa [LinearEquiv.mul_apply, hxj b, hxj b'] using h
+      simpa [mul_apply_eq_comp, hxj b, hxj b'] using h
     have haeq : a = a' := Fin.ext (hdRo7DPCAux_pow_inj hframe hxU hx0 a.isLt a'.isLt hact)
     obtain ⟨y, hyU, hy0⟩ := exists_ne_zero_mem_of_finrank_eq_two (U j) (hframe.finrank_eq j)
     have hactj : ((e j : V ≃ₗ[F] V) ^ (b : ℕ)) y = ((e j : V ≃ₗ[F] V) ^ (b' : ℕ)) y := by
@@ -422,7 +422,7 @@ theorem d_planeCount_holds : DPlaneCountLeaf := by
       have h2 : ((e i : V ≃ₗ[F] V) ^ (a' : ℕ)) (((e j : V ≃ₗ[F] V) ^ (b' : ℕ)) y) =
           ((e j : V ≃ₗ[F] V) ^ (b' : ℕ)) y :=
         hdRo7DPCAux_pow_apply_eq_of_perp hframe hij a' hyb'
-      simpa [LinearEquiv.mul_apply, h1, h2] using h
+      simpa [mul_apply_eq_comp, h1, h2] using h
     have hbeq : b = b' := Fin.ext (hdRo7DPCAux_pow_inj hframe hyU hy0 b.isLt b'.isLt hactj)
     exact Prod.ext haeq hbeq
   have h9 : Nat.card (Fin 3 × Fin 3) = 9 := by

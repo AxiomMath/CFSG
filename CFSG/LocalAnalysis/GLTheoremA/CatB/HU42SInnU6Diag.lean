@@ -52,8 +52,8 @@ theorem eig_of_factor {f : Module.End K V} (hf : f ^ 3 = 1) (lam c' : K) (q : K[
   simp only [map_mul, map_sub, aeval_X, aeval_C, map_pow, map_one, hf, sub_self, mul_zero,
     Algebra.algebraMap_eq_smul_one] at h
   have h1 := congrArg (fun φ : Module.End K V => φ v) h
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, LinearMap.zero_apply] at h1
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
+    one_apply_eq_self, LinearMap.zero_apply] at h1
   exact sub_eq_zero.1 h1
 
 theorem mem_iSup_eigenspace_of_pow_three {c : K} (h2 : (2 : K) = 0) (hc : c ^ 2 + c + 1 = 0)
@@ -67,7 +67,7 @@ theorem mem_iSup_eigenspace_of_pow_three {c : K} (h2 : (2 : K) = 0) (hc : c ^ 2 
   have hv : aeval f (X ^ 2 + X + 1 : K[X]) v + aeval f (C c * X ^ 2 + C (c ^ 2) * X + 1 : K[X]) v
       + aeval f (C (c ^ 2) * X ^ 2 + C c * X + 1 : K[X]) v = v := by
     have := congrArg (fun φ : Module.End K V => φ v) hsum
-    simpa only [LinearMap.add_apply, Module.End.one_apply] using this
+    simpa only [LinearMap.add_apply, one_apply_eq_self] using this
   have e1 : aeval f (X ^ 2 + X + 1 : K[X]) v ∈ f.eigenspace 1 := by
     rw [Module.End.mem_eigenspace_iff]
     exact eig_of_factor hf 1 1 _ poly_root_one v

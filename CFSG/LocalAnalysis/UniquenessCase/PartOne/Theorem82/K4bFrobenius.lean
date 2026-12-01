@@ -42,7 +42,7 @@ theorem exists_trace_ne_zero : ∃ t : F27, frobF27 (frobF27 t) - 2 * frobF27 t 
   let f : Polynomial F27 := Polynomial.X ^ 9 + Polynomial.X ^ 3 + Polynomial.X
   have hf : f ≠ 0 := by
     intro h
-    have := congrArg (Polynomial.coeff · 9) h
+    have := congrArg (fun p => p.coeff 9) h
     simp [f, Polynomial.coeff_X, Polynomial.coeff_X_pow] at this
   have hdeg : (f.natDegree : Cardinal) < Cardinal.mk F27 := by
     have h9 : f.natDegree ≤ 9 := by

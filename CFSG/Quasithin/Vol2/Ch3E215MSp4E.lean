@@ -76,7 +76,7 @@ theorem exists_conj_mul_of {P Z X : Subgroup G} [(Z.subgroupOf P).Normal] (hZP :
     have hw' := Z.inv_mem hw
     have hpX : y * p * y⁻¹ * p⁻¹ = p * ((y * p * y⁻¹)⁻¹ * p)⁻¹ * p⁻¹ := by group
     rw [hpX]
-    exact (Subgroup.Normal.conj_mem inferInstance ⟨_, hZP hw'⟩
+    exact (Subgroup.Normal.conj_mem ⟨_, hZP hw'⟩
       (Subgroup.mem_subgroupOf.2 hw') ⟨p, hp⟩ : _)
   have hne : ∀ (p : G) (hp : p ∈ P), p ∉ Z →
       ((⟨p, hp⟩ : ↥P) : ↥P ⧸ Z.subgroupOf P) ≠ 1 := by

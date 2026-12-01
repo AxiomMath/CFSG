@@ -85,8 +85,8 @@ theorem apply_inv_apply (g : V12 ≃ₗ[ZMod 2] V12) (y : V12) : g (g⁻¹ y) = 
   carrier := {g | (∀ x, q0 (g x) = q0 x) ∧ NormTheta g}
   one_mem' := ⟨fun _ => rfl, Or.inl fun _ => rfl⟩
   mul_mem' {g h} hg hh := by
-    refine ⟨fun x => by simp only [LinearEquiv.mul_apply, hg.1, hh.1], ?_⟩
-    simp only [NormTheta, LinearEquiv.mul_apply]
+    refine ⟨fun x => by simp only [mul_apply_eq_comp, hg.1, hh.1], ?_⟩
+    simp only [NormTheta, mul_apply_eq_comp]
     rcases hg.2 with hg2 | hg2 <;> rcases hh.2 with hh2 | hh2
     · exact Or.inl fun x => by rw [hh2, hg2]
     · exact Or.inr fun x => by rw [hh2, hg2, hg2]

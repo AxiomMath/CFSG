@@ -19,7 +19,7 @@ theorem mem_C_comap (Ψ : Γ ≃* Γ') (F : L3Frame Γ' p k) {x : Γ} :
     x ∈ F.P.comap Ψ.toMonoidHom ⊓ centralizer ({(Ψ.symm F.e) ^ 2} : Set Γ) ↔
       Ψ x ∈ F.P ⊓ centralizer ({F.e ^ 2} : Set Γ') := by
   simp only [mem_inf, mem_comap, MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
-  rw [comm_iff Ψ, map_pow, MulEquiv.apply_symm_apply]
+  rw [← commute_map_iff Ψ.injective, map_pow, MulEquiv.apply_symm_apply]
 
 @[expose] noncomputable def comapC (Ψ : Γ ≃* Γ') (F : L3Frame Γ' p k) :
     ↥(F.P.comap Ψ.toMonoidHom ⊓ centralizer ({(Ψ.symm F.e) ^ 2} : Set Γ)) →*

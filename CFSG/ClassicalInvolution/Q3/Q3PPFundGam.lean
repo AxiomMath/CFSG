@@ -102,7 +102,7 @@ theorem gam'_blockSL (A : SL(2, F)) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals simp [Matrix.adjugate_fin_three, Matrix.mul_apply, Fin.sum_univ_three,
-      Matrix.transpose_apply, -Matrix.cons_mul, -Matrix.vecMul_cons, -Matrix.cons_vecMul]
+      -Matrix.cons_mul, -Matrix.vecMul_cons, -Matrix.cons_vecMul]
   linear_combination hdet
 
 abbrev rootSL2₃ (F : Type) [Field F] : Subgroup SL(3, F) :=

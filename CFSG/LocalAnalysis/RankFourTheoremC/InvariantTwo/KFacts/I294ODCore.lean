@@ -591,7 +591,7 @@ theorem od_core [Fact p.Prime] (hF : ODFamily p n Φ det Z) (hp5 : 5 ≤ p) (hpn
       hga hgδ hab hb1' hB₁ hBx hBxp
   ·
     have hvD : g * u * g⁻¹ ∈ D := (mem_normalizer_iff.1 hgN u).1 huD
-    have hvL : g * u * g⁻¹ ∈ L := Subgroup.Normal.conj_mem inferInstance u huL g
+    have hvL : g * u * g⁻¹ ∈ L := Subgroup.Normal.conj_mem u huL g
     have hvu : g * u * g⁻¹ ∈ Subgroup.zpowers u := by
       by_contra hvu
       apply hxL

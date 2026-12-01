@@ -80,7 +80,10 @@ omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_ambientDerivedSubgroup_le_of_le
     {H K : Subgroup G} (hHK : H ≤ K) :
     ambientDerivedSubgroup H ≤ ambientDerivedSubgroup K := by
-  simp only [ambientDerivedSubgroup, derivedSubgroup, derivedSeries_one]
+  change (Subgroup.derivedSeries ↥H 1).map H.subtype ≤
+    (Subgroup.derivedSeries ↥K 1).map K.subtype
+  rw [Subgroup.derivedSeries_one]
+  rw [Subgroup.derivedSeries_one]
   rw [Subgroup.map_subtype_commutator H, Subgroup.map_subtype_commutator K]
   exact Subgroup.commutator_mono hHK hHK
 
@@ -199,11 +202,12 @@ private theorem CFSG.section10_sigma_of_global_sylow_le_nilpotent_ambientDerived
       _ = (PM : Subgroup M) ⊓ D := by
             exact Subgroup.subgroupOf_map_subtype (PM : Subgroup M) D
       _ = (PM : Subgroup M) := inf_eq_left.mpr hPM_le_D
+  have hDnormal : D.Normal := Subgroup.derivedSeries_normal ↥M 1
   have hPM_le_core : (PM : Subgroup M) ≤ pCore p.val M := by
     have hPD_le_core :
         (PD : Subgroup D).map D.subtype ≤ pCore p.val M :=
       section10_sylow_map_le_pCore_of_nilpotent_normal
-        (H := M) (N := D) (by infer_instance) hDnil_local p.val PD
+        (H := M) (N := D) hDnormal hDnil_local p.val PD
     simpa [hPDmap] using hPD_le_core
   have hcore_eq : pCore p.val M = (PM : Subgroup M) :=
     PM.maximal_isPGroup.eq_of_ge (pCore_isPGroup (G := M) (p := p.val)) hPM_le_core

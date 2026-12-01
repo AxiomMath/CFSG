@@ -52,7 +52,7 @@ private theorem w183fin_normE_true_of (a b g : P10) (hya : ∃ e ∈ [a, b, a * 
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr (code_mul _ _))
     · rw [← code_mul, ← code_mul, beq_iff_eq]
-      exact congrArg code hge
+      exact congrArg (code : P10 → List Nat) hge
   unfold w183fin_normE
   rw [List.all_eq_true]
   intro y hy

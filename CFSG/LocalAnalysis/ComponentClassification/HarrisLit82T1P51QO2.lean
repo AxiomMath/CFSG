@@ -22,11 +22,11 @@ theorem det_sq_eq_one_of_isometry {ι : Type*} [Fintype ι] [DecidableEq ι] {w 
 
 theorem binary_gram_apply (w : Fin 2 → K) (Y : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
     (Yᵀ * diagonal w * Y) i j = Y 0 i * w 0 * Y 0 j + Y 1 i * w 1 * Y 1 j := by
-  rw [mul_apply, Fin.sum_univ_two, mul_diagonal, mul_diagonal, transpose_apply, transpose_apply]
+  rw [Matrix.mul_apply, Fin.sum_univ_two, mul_diagonal, mul_diagonal, transpose_apply, transpose_apply]
 
 theorem binary_mul_apply (A B : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
     (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
-  rw [mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
 
 omit [Field K] in
 theorem binary_ext {A B : Matrix (Fin 2) (Fin 2) K} (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1)

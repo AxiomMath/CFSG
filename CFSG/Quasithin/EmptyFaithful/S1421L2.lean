@@ -117,7 +117,7 @@ theorem perm3_no_normal_two (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal] (hp :
     obtain ⟨k, hk⟩ := hp ⟨x, hx⟩
     exact perm3_two (k := k) (by simpa using congrArg Subtype.val hk)
   have hxc : (Equiv.swap 0 1 * Equiv.swap 1 2) * x * (Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem inferInstance x hx _
+    Subgroup.Normal.conj_mem (H := N) x hx _
   have hprod := N.mul_mem hx hxc
   have h2 : (x * ((Equiv.swap 0 1 * Equiv.swap 1 2) * x *
       (Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹)) ^ 2 = 1 := by

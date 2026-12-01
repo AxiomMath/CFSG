@@ -30,18 +30,18 @@ section Action
 
 variable {H U : Type*} [Group H] [Group U]
 
-theorem abelianization_monoidHom_ext {A : Type*} [Monoid A] {f g : Abelianization H →* A}
-    (h : ∀ x : H, f (Abelianization.of x) = g (Abelianization.of x)) : f = g :=
-  Abelianization.hom_ext f g (MonoidHom.ext h)
+theorem abelianization_monoidHom_ext {A : Type*} [Monoid A] {f g : Group.Abelianization H →* A}
+    (h : ∀ x : H, f (Group.Abelianization.of x) = g (Group.Abelianization.of x)) : f = g :=
+  Group.Abelianization.hom_ext f g (MonoidHom.ext h)
 
-def abelianizationAut (ρ : U →* MulAut H) : U →* MulAut (Abelianization H) where
+def abelianizationAut (ρ : U →* MulAut H) : U →* MulAut (Group.Abelianization H) where
   toFun u := MulEquiv.abelianizationCongr (ρ u)
   map_one' := MulEquiv.toMonoidHom_injective (abelianization_monoidHom_ext (by simp))
   map_mul' u v := MulEquiv.toMonoidHom_injective (abelianization_monoidHom_ext (by simp))
 
 @[simp]
 theorem abelianizationAut_of (ρ : U →* MulAut H) (u : U) (x : H) :
-    abelianizationAut ρ u (Abelianization.of x) = Abelianization.of (ρ u x) := by
+    abelianizationAut ρ u (Group.Abelianization.of x) = Group.Abelianization.of (ρ u x) := by
   simp [abelianizationAut, MulEquiv.abelianizationCongr]
 
 def zmodLinearAutOfMulAut (n : ℕ) {A : Type*} [CommGroup A] [Module (ZMod n) (Additive A)] :
@@ -51,22 +51,22 @@ def zmodLinearAutOfMulAut (n : ℕ) {A : Type*} [CommGroup A] [Module (ZMod n) (
   map_one' := by ext; rfl
   map_mul' e f := by ext; rfl
 
-def abelianizationLinearAut (p : ℕ) [Module (ZMod p) (Additive (Abelianization H))]
+def abelianizationLinearAut (p : ℕ) [Module (ZMod p) (Additive (Group.Abelianization H))]
     (ρ : U →* MulAut H) :
-    U →* (Additive (Abelianization H) ≃ₗ[ZMod p] Additive (Abelianization H)) :=
+    U →* (Additive (Group.Abelianization H) ≃ₗ[ZMod p] Additive (Group.Abelianization H)) :=
   (zmodLinearAutOfMulAut p).comp (abelianizationAut ρ)
 
 theorem abelianizationLinearAut_apply (p : ℕ)
-    [Module (ZMod p) (Additive (Abelianization H))] (ρ : U →* MulAut H) (u : U)
-    (v : Additive (Abelianization H)) :
+    [Module (ZMod p) (Additive (Group.Abelianization H))] (ρ : U →* MulAut H) (u : U)
+    (v : Additive (Group.Abelianization H)) :
     abelianizationLinearAut p ρ u v =
       Additive.ofMul (abelianizationAut ρ u (Additive.toMul v)) := (rfl)
 
 @[simp]
 theorem abelianizationLinearAut_ofMul_of (p : ℕ)
-    [Module (ZMod p) (Additive (Abelianization H))] (ρ : U →* MulAut H) (u : U) (x : H) :
-    abelianizationLinearAut p ρ u (Additive.ofMul (Abelianization.of x))
-      = Additive.ofMul (Abelianization.of (ρ u x)) := by
+    [Module (ZMod p) (Additive (Group.Abelianization H))] (ρ : U →* MulAut H) (u : U) (x : H) :
+    abelianizationLinearAut p ρ u (Additive.ofMul (Group.Abelianization.of x))
+      = Additive.ofMul (Group.Abelianization.of (ρ u x)) := by
   rw [abelianizationLinearAut_apply]
   simp
 
@@ -76,33 +76,33 @@ section Descend
 
 variable {p : ℕ} {H : Type*} [Group H]
 
-theorem exists_ofMul_abelianizationOf (v : Additive (Abelianization H)) :
-    ∃ x : H, Additive.ofMul (Abelianization.of x) = v := by
+theorem exists_ofMul_abelianizationOf (v : Additive (Group.Abelianization H)) :
+    ∃ x : H, Additive.ofMul (Group.Abelianization.of x) = v := by
   obtain ⟨y, rfl⟩ := Additive.ofMul.surjective v
   obtain ⟨x, rfl⟩ := Quotient.mk_surjective y
   exact ⟨x, rfl⟩
 
-variable [Module (ZMod p) (Additive (Abelianization H))]
+variable [Module (ZMod p) (Additive (Group.Abelianization H))]
 
 noncomputable def commFormInnerHom (c : H → H → ZMod p)
     (h2 : ∀ x y z : H, c x (y * z) = c x y + c x z) (x : H) :
-    Additive (Abelianization H) →ₗ[ZMod p] ZMod p :=
+    Additive (Group.Abelianization H) →ₗ[ZMod p] ZMod p :=
   (MonoidHom.toAdditiveLeft
-    (Abelianization.lift (MonoidHom.mk' (fun y => Multiplicative.ofAdd (c x y))
+    (Group.Abelianization.lift (MonoidHom.mk' (fun y => Multiplicative.ofAdd (c x y))
       (fun y z => by simp [h2 x y z])))).toZModLinearMap p
 
 @[simp]
 theorem commFormInnerHom_apply (c : H → H → ZMod p)
     (h2 : ∀ x y z : H, c x (y * z) = c x y + c x z) (x y : H) :
-    commFormInnerHom c h2 x (Additive.ofMul (Abelianization.of y)) = c x y := (rfl)
+    commFormInnerHom c h2 x (Additive.ofMul (Group.Abelianization.of y)) = c x y := (rfl)
 
 noncomputable def commFormBilin (c : H → H → ZMod p)
     (h1 : ∀ x y z : H, c (x * y) z = c x z + c y z)
     (h2 : ∀ x y z : H, c x (y * z) = c x y + c x z) :
-    Additive (Abelianization H) →ₗ[ZMod p]
-      Additive (Abelianization H) →ₗ[ZMod p] ZMod p :=
+    Additive (Group.Abelianization H) →ₗ[ZMod p]
+      Additive (Group.Abelianization H) →ₗ[ZMod p] ZMod p :=
   (MonoidHom.toAdditiveLeft
-    (Abelianization.lift (MonoidHom.mk'
+    (Group.Abelianization.lift (MonoidHom.mk'
       (fun x => Multiplicative.ofAdd (commFormInnerHom c h2 x))
       (fun x y => by
         refine congrArg Multiplicative.ofAdd ?_
@@ -114,8 +114,8 @@ noncomputable def commFormBilin (c : H → H → ZMod p)
 theorem commFormBilin_apply (c : H → H → ZMod p)
     (h1 : ∀ x y z : H, c (x * y) z = c x z + c y z)
     (h2 : ∀ x y z : H, c x (y * z) = c x y + c x z) (x y : H) :
-    commFormBilin c h1 h2 (Additive.ofMul (Abelianization.of x))
-      (Additive.ofMul (Abelianization.of y)) = c x y := (rfl)
+    commFormBilin c h1 h2 (Additive.ofMul (Group.Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of y)) = c x y := (rfl)
 
 end Descend
 
@@ -230,14 +230,14 @@ section Main
 variable {p a : ℕ} {H U : Type*} [Group H] [Group U]
 
 theorem exists_ne_zero_isAlt_invariant_bilinForm_of_commutator_ne_bot
-    [Module (ZMod p) (Additive (Abelianization H))]
+    [Module (ZMod p) (Additive (Group.Abelianization H))]
     (hp : p.Prime) (_ha : 1 ≤ a) (hcard : Nat.card H = p ^ a)
     (hH' : commutator H ≠ ⊥) (ρ : U →* MulAut H)
     (hfix : ∀ u : U, ∀ t ∈ commutator H, ρ u t = t) :
-    ∃ β : Additive (Abelianization H) →ₗ[ZMod p]
-        Additive (Abelianization H) →ₗ[ZMod p] ZMod p,
+    ∃ β : Additive (Group.Abelianization H) →ₗ[ZMod p]
+        Additive (Group.Abelianization H) →ₗ[ZMod p] ZMod p,
       β ≠ 0 ∧ β.IsAlt ∧
-        ∀ u : U, ∀ v w : Additive (Abelianization H),
+        ∀ u : U, ∀ v w : Additive (Group.Abelianization H),
           β (abelianizationLinearAut p ρ u v) (abelianizationLinearAut p ρ u w) = β v w := by
   have : Fact p.Prime := ⟨hp⟩
   have hfin : Finite H :=

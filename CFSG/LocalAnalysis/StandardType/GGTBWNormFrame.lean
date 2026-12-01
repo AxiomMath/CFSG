@@ -98,7 +98,7 @@ theorem ggAutomizer_eq_range_of_weyl_frame {τ : Tag} {R : Type} [Group R]
     apply Subtype.ext
     rw [← ofAdd_toAdd v, hact, ggConjAut_apply, hκ, hns]
   have hle : ρ.range ≤ ggAutomizer (⊤ : Subgroup R) E := by
-    rw [MonoidHom.range_eq_map, ← (CFSG.LieType.Chevalley.coxeterSystem τ).subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← (CFSG.LieType.Chevalley.coxeterSystem τ).subgroupClosure_range_simple,
       MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     rw [hsimple]

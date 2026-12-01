@@ -35,8 +35,7 @@ theorem card_centralizer_HN_of_eleven_dvd
   · rw [← card_centralizer_of_isConj h, hn_card_centralizer_t4] at h11
     exact absurd h11 (by decide)
 
-theorem not_isCharTwoType_HN
-    [Finite NativeSporadic.HN] :
+theorem not_isCharTwoType_HN :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.HN :=
   not_isCharTwoType_of_nc2Facts' hnNC2_check fun u hu hq => by
     rw [card_centralizer_HN_of_eleven_dvd hu hq,

@@ -20,8 +20,7 @@ theorem map_tvSL (σ : K ≃+* K) {n : ℕ} {a f : Fin n → K} (hf : f ⬝ᵥ a
         SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       1 + vecMulVec (fun i => σ (a i)) (fun i => σ (f i)) := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    CFSG.CGT.Timmesfeld75.coe_tvSL]
+  rw [SpecialLinearGroup.map_apply_coe, CFSG.CGT.Timmesfeld75.coe_tvSL]
   by_cases hij : i = j
   · subst hij
     simp [Matrix.vecMulVec_apply]

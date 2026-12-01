@@ -492,8 +492,10 @@ private theorem Vk_zero_inf_Q_two (C : X.Comm48 s r d)
     Subgroup.centralizer_le_normalizer _ <| Subgroup.mem_centralizer_iff.mpr fun a ha =>
       hV0ab.comm (hZ0leV0 ha) (hZm2leV0 hb)
   have hZm1infQ2 : X.Z (-1) ⊓ X.Q 2 = X.Z 0 := by
-    rw [hZm1eq, inf_comm, ← Subgroup.inf_sup_assoc_of_le hZm2N hZ0leQ2, inf_comm (X.Q 2),
-      hZm2infQ2, bot_sup_eq]
+    rw [hZm1eq, inf_comm,
+      ← Subgroup.inf_sup_assoc_of_le
+        (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hZm2N) hZ0leQ2,
+      inf_comm (X.Q 2), hZm2infQ2, bot_sup_eq]
   have hZ1leV0 : X.Z 1 ≤ X.Vk 0 := by
     rw [hV0eq]
     exact le_sup_of_le_left le_rfl
@@ -503,7 +505,9 @@ private theorem Vk_zero_inf_Q_two (C : X.Comm48 s r d)
   have hZm1N : X.Z (-1) ≤ Subgroup.normalizer (X.Z 1 : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer _ <| Subgroup.mem_centralizer_iff.mpr fun a ha =>
       hV0ab.comm (hZ1leV0 ha) (hZm1leV0 hb)
-  rw [hV0eq, sup_comm, inf_comm, ← Subgroup.inf_sup_assoc_of_le hZm1N hZ1leQ2,
+  rw [hV0eq, sup_comm, inf_comm,
+    ← Subgroup.inf_sup_assoc_of_le
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hZm1N) hZ1leQ2,
     inf_comm (X.Q 2), hZm1infQ2, sup_eq_right.mpr hZ0le]
 
 private theorem Vk_zero_inf_WQ (C : X.Comm48 s r d)
@@ -975,7 +979,7 @@ private theorem commutator_WQ_Ki_one_le_Z_one (C : X.Comm48 s r d)
       ⁅Y, X.Ki 1⁆ ≤ X.Z 1 := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro Y hZY hYW hNY hcardY
       by_contra hnot
       have hYne : Y ≠ X.Z 1 := by

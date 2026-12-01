@@ -127,7 +127,7 @@ private theorem hinf_eq_bot_of_isSolvable {G : Type} [Group G] {H : Subgroup G}
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥H)
   unfold Hinf CFSG.inSubgroup
   rw [Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective, ← le_bot_iff]
-  exact (iInf_le (fun k => derivedSeries ↥H k) n).trans hn.le
+  exact (iInf_le (fun k => Subgroup.derivedSeries ↥H k) n).trans hn.le
 
 theorem hinf_eq_self {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hL : CFSG.Open.IsQuasisimple ↥L) : Hinf L = L :=

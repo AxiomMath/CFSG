@@ -381,7 +381,7 @@ theorem le_iSup_sup_pCoreOf_of_a10 (h : Sec17Std G A c L Y₀)
       calc σ * z * σ⁻¹ * (σ * ψc * σ⁻¹) = σ * (z * ψc) * σ⁻¹ := by group
         _ = σ * (ψc * z) * σ⁻¹ := by rw [hzc]
         _ = σ * ψc * σ⁻¹ * (σ * z * σ⁻¹) := by group
-    · exact Subgroup.Normal.conj_mem inferInstance z hz'.2 σ
+    · exact Subgroup.Normal.conj_mem z hz'.2 σ
   have hΔ : Y₀ = delta A (lB A) Y₀ := h.mem_y0Star.prop.1.2.2.1
   refine hΔ.le.trans (sSup_le fun Q hQ => ?_)
   obtain ⟨hQQ, hQY⟩ := hQ

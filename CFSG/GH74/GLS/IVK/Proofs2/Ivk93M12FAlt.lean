@@ -16,9 +16,9 @@ theorem false_of_card {J : Type} [Group J] [Finite J] {y : J} (hD : Ivk93M12Data
   obtain ⟨S⟩ : Nonempty (Sylow 2 J) := inferInstance
   have hS := Sylow.card_eq_multiplicity S
   have hfac : (Nat.card J).factorization 2 = a := by
-    rw [h, Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by positivity) hm.pos.ne',
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hm; omega),
-      add_zero]
+    rw [h, Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by positivity) hm.pos.ne',
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hm; omega), add_zero]
   rw [hfac] at hS
   rcases hD.sylow_card S with h8 | h32 | h64
   · rw [hS] at h8
@@ -110,9 +110,9 @@ theorem pow_two_eq_one_of_sylow {J : Type} [Group J] [Finite J] {a m : ℕ} (hm 
     (hE2 : ∀ x ∈ E, x ^ 2 = 1) {x : J} (hx : x ^ 4 = 1) : x ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card J).factorization 2 = a := by
-    rw [h, Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by positivity) hm.pos.ne',
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hm; omega),
-      add_zero]
+    rw [h, Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by positivity) hm.pos.ne',
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hm; omega), add_zero]
   obtain ⟨S', hS'⟩ := (IsPGroup.of_card hE).exists_le_sylow
   have hS'card : Nat.card (S' : Subgroup J) = 2 ^ a := by
     rw [Sylow.card_eq_multiplicity, hfac]

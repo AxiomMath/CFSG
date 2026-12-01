@@ -30,7 +30,7 @@ private theorem mem_Wbar_iff (S : Setting z E F) (W : Subgroup G)
     Subgroup.mem_map, Subgroup.mem_subgroupOf, Additive.toMul]
 
 private theorem mem_orth_iff (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (W : Subgroup G) (hWQ : W ≤ Q z)
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (W : Subgroup G) (hWQ : W ≤ Q z)
     (x : ↥(Q z)) :
     Additive.ofMul (mkQ S x) ∈ LinearMap.BilinForm.orthogonal ((q S).polarBilin) (Wbar S W) ↔
       (x : G) ∈ Subgroup.centralizer (W : Set G) := by
@@ -56,7 +56,7 @@ private theorem mem_orth_iff (S : Setting z E F)
     exact (polar_q_eq_zero_iff S y x).mpr (hx y hy)
 
 private theorem map_centralizer_eq_orthogonal (S : Setting z E F)
-    [Module (ZMod 2) (Additive (Abelianization F))] (W : Subgroup G) (hWQ : W ≤ Q z) :
+    [Module (ZMod 2) (Additive (Group.Abelianization F))] (W : Subgroup G) (hWQ : W ≤ Q z) :
     (Subgroup.map (mkQ S)
         ((Subgroup.centralizer (W : Set G) ⊓ Q z).subgroupOf (Q z))).toAddSubgroup =
       (LinearMap.BilinForm.orthogonal ((q S).polarBilin) (Wbar S W)).toAddSubgroup := by
@@ -84,7 +84,7 @@ private theorem map_centralizer_eq_orthogonal (S : Setting z E F)
 
 theorem commutatorOrthogonality (S : Setting z E F) : CommutatorOrthogonality S := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   intro W hZW hWQ
   set C : Subgroup G := Subgroup.centralizer (W : Set G) ⊓ Q z with hCdef
   have hCQ : C ≤ Q z := by rw [hCdef]; exact inf_le_right

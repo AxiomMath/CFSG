@@ -744,8 +744,8 @@ theorem linAct_of_centralizes_long (hK : (-1 : Kˣ) ≠ 1) (h2 : (2 : fixedField
     rw [← map_rankOne_long, ModelFacts.rankOne_long_eq_range hσ]
   have hga : twistedIncl σ x ∈
       Subgroup.centralizer ({rootDiagUnit d4 (aLongTD4 K)} : Set (ModGL d4 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← twistedIncl_slLong_neg_one hσ, ← map_mul,
-      ← map_mul, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← twistedIncl_slLong_neg_one hσ,
+      ← map_mul, ← map_mul, hx]
   have key : twistedIncl σ x ∈ S := by
     refine mem_of_centralizes_aux' hσ (aLongTD4 K) (isRoot_single d4 (nd 2)) S ?_ ?_
       (psi_long_closed hK) (psi_long_rho hK) (psi_long_node hK) ?_ ?_ hC₀ (hgF x) hga
@@ -780,8 +780,8 @@ theorem linAct_of_centralizes_short (hK : (-1 : Kˣ) ≠ 1) (h2 : (2 : K) ≠ 0)
     rw [← map_rankOne_short, ModelFacts.rankOne_short_eq_range hσ]
   have hga : twistedIncl σ x ∈
       Subgroup.centralizer ({rootDiagUnit d4 (aShortTD4 K)} : Set (ModGL d4 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← twistedIncl_slShort_neg_one hσ, ← map_mul,
-      ← map_mul, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← twistedIncl_slShort_neg_one hσ,
+      ← map_mul, ← map_mul, hx]
   have key : twistedIncl σ x ∈ S := by
     refine mem_of_centralizes_aux' hσ (aShortTD4 K) (isRoot_single d4 (nd 0)) S ?_ ?_
       (psi_short_closed hK) (psi_short_rho hK) (psi_short_node hK) ?_ ?_ hC₀ (hgF x) hga

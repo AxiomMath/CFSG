@@ -27,7 +27,7 @@ private theorem tbnu_mem_closure_adjacent {N n : ℕ} {s : Fin (n + 1) ↪o Fin 
       F (Equiv.swap (s p) (s q)) ∈ H := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro p q hpq hd
       rcases lt_or_eq_of_le hpq with hlt | heq
       · by_cases hadj : (q : ℕ) = (p : ℕ) + 1

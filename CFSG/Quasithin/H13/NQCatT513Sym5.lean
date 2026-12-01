@@ -76,12 +76,16 @@ theorem alt5_le_of_sixty_dvd {R : Subgroup (Equiv.Perm (Fin 5))} (h60 : 60 ∣ N
     have : ((R.subgroupOf A).index).factorial ≤ Nat.factorial 2 := Nat.factorial_le hidx
     have h2' : Nat.factorial 2 = 2 := rfl
     omega
+  have : IsSimpleGroup ↥A := by
+    rw [hA]; exact alternatingGroup.isSimpleGroup (by simp)
   have hone := index_eq_one_of_simple (R.subgroupOf A) hfact
   exact Subgroup.relIndex_eq_one.mp hone
 
 theorem false_of_sym5 {R : Subgroup (Equiv.Perm (Fin 5))} (h60 : 60 ∣ Nat.card ↥R)
     (U : Subgroup ↥R) (hidx : U.index ≤ 3) (hU : Group.IsSolvable ↥U) : False := by
   set A := alternatingGroup (Fin 5) with hA
+  have : IsSimpleGroup ↥A := by
+    rw [hA]; exact alternatingGroup.isSimpleGroup (by simp)
   have hAR := alt5_le_of_sixty_dvd h60
   set A' : Subgroup ↥R := A.subgroupOf R with hA'
   let e : ↥A' ≃* ↥A := Subgroup.subgroupOfEquivOfLe hAR

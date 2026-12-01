@@ -13,7 +13,7 @@ open scoped _root_.Classical
 
 theorem nonempty_centerQuot_a5 {K : Type} [Group K] (e : K ≃* alternatingGroup (Fin 5)) :
     Nonempty ((K ⧸ Subgroup.center K) ≃* alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup K := e.isSimpleGroup
   have hnc : ¬ ∀ a b : K, a * b = b * a := by
     intro h

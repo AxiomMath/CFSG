@@ -91,6 +91,7 @@ theorem card_centralizer_dFi23 :
     rw [← hd]; exact map_mul fi23EquivJ x dFi23
   have h2 : fi23EquivJ.toEquiv (dFi23 * x) = d * fi23EquivJ.toEquiv x := by
     rw [← hd]; exact map_mul fi23EquivJ dFi23 x
+  show x * dFi23 = dFi23 * x ↔ fi23EquivJ.toEquiv x * d = d * fi23EquivJ.toEquiv x
   rw [← h1, ← h2]
   exact fi23EquivJ.toEquiv.injective.eq_iff.symm
 

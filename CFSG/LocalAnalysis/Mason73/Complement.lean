@@ -197,8 +197,8 @@ theorem card_V2 : Nat.card V2 = 4 := by
 theorem centralizer_x1T (hn : 3 ≤ n) :
     centralizer {x1T (n := n) (by omega)} = V2.comap piT := by
   ext s
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap, x1T_eq_omegaEl hn,
-    comm_omegaEl_iff hn]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subgroup.mem_comap,
+    x1T_eq_omegaEl hn, comm_omegaEl_iff hn]
   rfl
 
 theorem card_centralizer_x1T (hn : 3 ≤ n) :
@@ -231,8 +231,8 @@ theorem mem_V23_iff {π : Fin81.R0} : π ∈ V23 ↔ π = 1 ∨ π = s23 := by
 
 theorem centralizer_w1T (hn : 3 ≤ n) : centralizer {w1T (n := n) hn} = V23.comap piT := by
   ext s
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap, w1T_eq_omegaEl hn,
-    comm_omegaEl_iff hn]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subgroup.mem_comap,
+    w1T_eq_omegaEl hn, comm_omegaEl_iff hn]
   rfl
 
 theorem card_centralizer_w1T (hn : 3 ≤ n) :

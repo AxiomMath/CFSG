@@ -94,7 +94,7 @@ theorem aut_statedSp2 [Finite F] (hF : Odd (Nat.card F)) (α : MulAut ↥(Stated
               simp only [mul_assoc]
           _ = ((α g)⁻¹ * τ g) * (α h)⁻¹ * τ h := by rw [hc']
           _ = (α g)⁻¹ * τ g * ((α h)⁻¹ * τ h) := by simp only [mul_assoc] }
-  have hker : _root_.commutator ↥(StatedSp 2 F) ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hker : _root_.commutator ↥(StatedSp 2 F) ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have htop : _root_.commutator ↥(StatedSp 2 F) = ⊤ := Group.IsPerfect.commutator_eq_top
   refine MulEquiv.ext fun g => ?_
   have hg : g ∈ χ.ker := hker (htop ▸ Subgroup.mem_top g)

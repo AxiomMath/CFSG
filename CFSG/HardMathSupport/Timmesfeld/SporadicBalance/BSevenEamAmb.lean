@@ -26,8 +26,12 @@ private lemma image_mem_centralizer_iff (ψ : ↥(Subgroup.centralizer ({v} : Se
     ψ g ∈ Subgroup.centralizer ({ψ ⟨x, hxv⟩} : Set Y) ↔
       g.1 ∈ Subgroup.centralizer ({x} : Set G) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← map_mul, ← map_mul, ψ.injective.eq_iff, Subtype.ext_iff]
-  rfl
+    commute_map_iff ψ.injective, commute_iff_eq, commute_iff_eq]
+  constructor
+  · intro h
+    simpa using congrArg Subtype.val h
+  · intro h
+    exact Subtype.ext (by simpa using h)
 
 private lemma transport_core (ψ : ↥(Subgroup.centralizer ({v} : Set G)) ≃* Y) {x : G}
     (hxv : x ∈ Subgroup.centralizer ({v} : Set G)) {K : Subgroup G} {K' : Subgroup Y}

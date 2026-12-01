@@ -217,7 +217,7 @@ private lemma sq_add_self_add_one_eq_zero {K : Type} [Field K] [CharP K 2] {r : 
     intro v
     have h : (spEnd b - (1 : Module.End K (Fin r ⊕ Fin r → K)))
         ((spEnd b ^ 2 + spEnd b + (1 : Module.End K (Fin r ⊕ Fin r → K))) v) = 0 := by
-      rw [← Module.End.mul_apply, hrel]
+      rw [← mul_apply_eq_comp, hrel]
       simp
     exact hinj (by simpa using h)
   have hsp : (Matrix.toLinAlgEquiv' ((b : GL (Fin r ⊕ Fin r) K) :

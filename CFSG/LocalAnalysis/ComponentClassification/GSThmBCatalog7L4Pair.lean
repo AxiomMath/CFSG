@@ -79,11 +79,12 @@ theorem isPComponent_factor [Finite k] (htwo : (2 : k) ≠ 0) (hk4 : 4 ≤ Nat.c
   set N := N₀.map (proj 4 k) with hN
   have hAC : A ≤ C := by
     rintro _ ⟨U, rfl⟩
-    rw [hC, mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul, hιg]
+    rw [hC, mem_centralizer_singleton_iff, MonoidHom.comp_apply]
+    exact (show Commute (ι U) g from hιg U).map (proj 4 k)
   have hNC : N ≤ C := by
     rintro _ ⟨Z, hZ, rfl⟩
-    rw [hC, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (mem_centralizer_singleton_iff.mp hZ)]
+    rw [hC, mem_centralizer_singleton_iff]
+    exact (show Commute Z g from mem_centralizer_singleton_iff.mp hZ).map (proj 4 k)
   have hAN : A ≤ N := by
     rintro _ ⟨U, rfl⟩
     exact ⟨ι U, mem_centralizer_singleton_iff.mpr (hιg U), rfl⟩

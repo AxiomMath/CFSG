@@ -306,7 +306,7 @@ theorem prime_plane_radical_preimages_of_two_valuation_one_have_cyclic_four_Sylo
     intro h
     obtain ⟨w, hw⟩ := exists_ne (0 : W)
     have h' := LinearEquiv.congr_fun h w
-    simp only [LinearEquiv.coe_one, id_eq, LinearEquiv.coe_neg, Pi.neg_apply] at h'
+    simp only [FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_neg, Pi.neg_apply] at h'
     have h2w : (2 : ZMod p) • w = 0 := by rw [two_smul]; nth_rewrite 1 [h']; exact neg_add_cancel w
     rcases smul_eq_zero.1 h2w with h0 | h0
     · exact CFSG.SectionRank.Ccomm.two_ne_zero_zmod hp2 h0
@@ -455,7 +455,7 @@ theorem nq_noncyclic_coprime_projective_irreducibility
         change f (α ((h : L) * h') u₀) = f (α h u₀) * f (α h' u₀)
         have e := hlam h' h'.2
         calc f (α ((h : L) * h') u₀) = f (α h (α h' u₀)) := by
-              rw [map_mul, LinearEquiv.mul_apply]
+              rw [map_mul, mul_apply_eq_comp]
           _ = f (α h (f (α h' u₀) • (u₀ : V))) := by rw [← e]
           _ = f (α h u₀) * f (α h' u₀) := by rw [map_smul, map_smul, smul_eq_mul, mul_comm] }
   have hlamH : ∀ h : H, α h u₀ = lamH h • (u₀ : V) := fun h => hlam h h.2

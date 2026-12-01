@@ -29,17 +29,17 @@ theorem ChainCtx.psi_comm (C : ChainCtx S e' ψ) (JF : V8 F → V8 F)
     { carrier := {h | ∀ v, JF (spinAction (quadPlus 4 F) (ψ h) v) =
         spinAction (quadPlus 4 F) (ψ h) (JF v)}
       mul_mem' := fun {a b} ha hb v => by
-        simp only [map_mul, LinearEquiv.mul_apply]
+        simp only [map_mul, mul_apply_eq_comp]
         rw [ha, hb]
       one_mem' := fun v => by simp
       inv_mem' := fun {a} ha v => by
         have h1 := ha (spinAction (quadPlus 4 F) (ψ a⁻¹) v)
         have e1 : spinAction (quadPlus 4 F) (ψ a) (spinAction (quadPlus 4 F) (ψ a⁻¹) v) = v := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, ← map_mul, mul_inv_cancel]
+          rw [← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel]
           simp
         rw [e1] at h1
         have h2 := congrArg (spinAction (quadPlus 4 F) (ψ a⁻¹)) h1
-        rw [← LinearEquiv.mul_apply (spinAction (quadPlus 4 F) (ψ a⁻¹))
+        rw [← mul_apply_eq_comp (spinAction (quadPlus 4 F) (ψ a⁻¹))
           (spinAction (quadPlus 4 F) (ψ a)), ← map_mul, ← map_mul, inv_mul_cancel] at h2
         simpa using h2.symm }
   have hblocks : ∀ j : Fin 3, (blockEmb2 K p f 3 j).range ≤ H := by

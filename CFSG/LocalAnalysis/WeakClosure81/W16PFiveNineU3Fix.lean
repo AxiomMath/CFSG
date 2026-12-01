@@ -302,7 +302,7 @@ theorem Cex16.rk_barSub_UAOf_img (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
       unfold rk
       rw [hcard_bar]]
   unfold rk
-  rw [hcard, padicValNat.prime_pow]
+  rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.WeakClosure81
 

@@ -123,8 +123,8 @@ theorem psl3_quasi (hF : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F) :
     exact CFSG.GH74.GLS.LU.Local.L3InvLin.comm_mem_range₃ h2 hx hy
   have hR_le_C : R ≤ C := by
     rintro _ ⟨A, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← projSL_t₃, MonoidHom.comp_apply,
-      ← map_mul, ← map_mul, β₃_commute]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← projSL_t₃]
+    exact ((commute_iff_eq _ _).mpr (β₃_commute A)).map (projSL F)
   have hperfect : ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)),
       (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F))⁆ = ⊤ :=
     Group.isPerfect_def.mp (CFSG.GH74.GLS.IVK.Lifted.isQuasisimple_sl2' h4).1

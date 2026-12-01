@@ -63,7 +63,7 @@ theorem exists_richFrame (hA : GenMax B Γ p A) :
     | succ k ih =>
       intro u hu
       have hyk : glin (y j ^ k) u ∈ U j := hUA j _ (A.pow_mem (hyA j) k) u hu
-      rw [pow_succ', glin_mul, Module.End.mul_apply, ih u hu, hbon j _ hyk, ← Module.End.mul_apply,
+      rw [pow_succ', glin_mul, mul_apply_eq_comp, ih u hu, hbon j _ hyk, ← mul_apply_eq_comp,
         ← glin_mul, ← pow_succ']
   let : CommGroup A :=
     { (inferInstance : Group A) with
@@ -89,7 +89,7 @@ theorem exists_richFrame (hA : GenMax B Γ p A) :
     have hrest' : glin ((∏ i ∈ Finset.univ.erase j, bA i ^ (toAdd s i).val : A) :
         GL (Fin d) K) u = u := hrest u hu
     rw [hι₁_apply, ← Finset.mul_prod_erase _ _ (Finset.mem_univ j), Subgroup.coe_mul, glin_mul,
-      Module.End.mul_apply, hrest', SubgroupClass.coe_pow, hbpow j _ u hu]
+      mul_apply_eq_comp, hrest', SubgroupClass.coe_pow, hbpow j _ u hu]
   have hnd : ∀ (s : Multiplicative (Fin r → ZMod p)) j, toAdd s j ≠ 0 →
       ¬ p ∣ (toAdd s j).val := by
     intro s j hj hdvd
@@ -112,7 +112,7 @@ theorem exists_richFrame (hA : GenMax B Γ p A) :
         rw [injective_iff_map_eq_zero]
         rintro ⟨x, hx⟩ hx0
         have h1 : (glin (y j ^ k) - 1) x = 0 := congrArg Subtype.val hx0
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
         exact Subtype.ext (eq_zero_of_pow_fix' hA (hyA j) hkp hx h1)
       have hφsurj : Function.Surjective φ := LinearMap.injective_iff_surjective.mp hφinj
       refine Submodule.mem_orthogonalBilin.mpr fun m hm => ?_
@@ -121,7 +121,7 @@ theorem exists_richFrame (hA : GenMax B Γ p A) :
         have h1 : (glin (y j ^ k) - 1) x = m := by
           have h2 := congrArg Subtype.val hxm
           simpa only [hφ, LinearMap.restrict_apply] using h2
-        rw [← h1, LinearMap.sub_apply, Module.End.one_apply, hg, hact s j x hx]
+        rw [← h1, LinearMap.sub_apply, one_apply_eq_self, hg, hact s j x hx]
       change B m v = 0
       rw [hm', map_sub, LinearMap.sub_apply, ← hA.iso g (ι₁ s).2 x v, hv, sub_self]
     · intro hv
@@ -168,10 +168,10 @@ theorem exists_richFrame (hA : GenMax B Γ p A) :
       obtain ⟨j, rfl⟩ := hyS' z hz
       intro u hu
       have h1 : glin g⁻¹ (glin g u) = u := by
-        rw [← Module.End.mul_apply, ← glin_mul, inv_mul_cancel, glin_one]
+        rw [← mul_apply_eq_comp, ← glin_mul, inv_mul_cancel, glin_one]
         rfl
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, glin_mul, Module.End.mul_apply, ← hag j u hu, h1,
-        Module.End.one_apply, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, glin_mul, mul_apply_eq_comp, ← hag j u hu, h1,
+        one_apply_eq_self, sub_self]
     have hc1 : g⁻¹ * c = 1 := hterm _ (A.mul_mem (A.inv_mem hgA) hc) fun v hv =>
       sub_eq_zero.mp (hle hv)
     exact (inv_mul_eq_one.mp hc1)

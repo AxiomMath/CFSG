@@ -27,6 +27,7 @@ theorem ff6p_detSpinor_signChange_some (hQ : Q.Nondegenerate)
   have hunit : unitOfInvertible (Q (fr.b (some i))) = 1 :=
     Units.ext (by rw [val_unitOfInvertible, fr.norm (some i)]; rfl)
   rw [hunit, map_one]
+  rfl
 
 theorem ff6p_detSpinor_signChange_none (hQ : Q.Nondegenerate)
     (fr : PFrame Q (Option (Fin 5)) ffC) :
@@ -37,7 +38,8 @@ theorem ff6p_detSpinor_signChange_none (hQ : Q.Nondegenerate)
   rw [ffOutFF6POmega_signChange_single_eq_reflection fr none, detSpinorNorm_reflectionOrthogonal]
   have hunit : unitOfInvertible (Q (fr.b none)) = (-1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, fr.norm none]; rfl)
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, squareClass_def]
+  rfl
 
 theorem ff6p_detSpinor_signChange (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5)) ffC)
     (K : Finset (Option (Fin 5))) :
@@ -88,7 +90,8 @@ theorem ff6p_detSpinor_swap (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5
   rw [ffOutFF6POmega_swap_eq_reflection fr hij, detSpinorNorm_reflectionOrthogonal]
   have hunit : unitOfInvertible (Q (fr.b (some i) - fr.b (some j))) = (-1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, ffOutFF6POmega_Q_sub fr hij]; rfl)
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, squareClass_def]
+  rfl
 
 theorem ff6p_detSpinor_pOrth (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5)) ffC)
     (σ : Equiv.Perm (Fin 5)) :

@@ -65,10 +65,10 @@ theorem commSpace_inf_fixSpace_of_pow_odd {V : Type*} [AddCommGroup V] [Module (
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hvf, succ_nsmul]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hvf, succ_nsmul]
       abel
   have h1 := hj m
-  rw [hσ, LinearEquiv.coe_one, id, left_eq_add] at h1
+  rw [hσ, FunLike.coe_one_eq_id, id, left_eq_add] at h1
   obtain ⟨r, rfl⟩ := hm
   have e : (2 * r + 1) • (σ w - w) = σ w - w := by
     rw [succ_nsmul, mul_nsmul, two_nsmul, ZModModule.add_self]
@@ -120,7 +120,7 @@ theorem eq_one_of_odd_of_commute_pbar (hS : S.SixHyp) {g : G} (ht : g * S.z * g�
     rw [hxM, map_pow, SubgroupClass.coe_pow]
     induction 2 ^ a with
     | zero => rfl
-    | succ j ih => rw [pow_succ, LinearEquiv.mul_apply, hfix v hv, ih]
+    | succ j ih => rw [pow_succ, mul_apply_eq_comp, hfix v hv, ih]
   have hxQt : ∀ y ∈ S.Qa g, x * y * x⁻¹ ∈ S.Qa g := fun y hy =>
     S.conj_mem_Qa_of_commute_asc hxt hy
   have hxw : ∀ w ∈ S.QG ⊓ S.Qa g, x * w * x⁻¹ = w :=

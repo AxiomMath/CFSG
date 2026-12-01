@@ -42,7 +42,7 @@ theorem orderOf_tri [CharP F 2] : orderOf (triSL2 F) = 3 := by
   · apply Subtype.ext
     rw [coe_SL_pow, triSL2, coe_mkSL, coe_SL_one, pow_succ, pow_succ, pow_one]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
   · intro h
     have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
     simp only [triSL2, coe_mkSL, coe_SL_one] at this
@@ -60,7 +60,7 @@ theorem SL2_nonabelian : ∃ a b : SL(2, F), a * b ≠ b * a := by
   refine ⟨upperSL2 F, lowerSL2 F, fun h => ?_⟩
   have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 1 1) h
   simp only [coe_SL_mul, upperSL2, lowerSL2, coe_mkSL] at this
-  simp [mul_apply, Fin.sum_univ_two] at this
+  simp [Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem center_SL2_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -91,7 +91,7 @@ theorem isSimpleGroup_SL2 [CharP F 2] (h4 : 4 ≤ Nat.card F) : IsSimpleGroup SL
     apply Subtype.ext
     rw [coe_SL_mul, coe_mkSL, coe_mkSL, coe_mkSL]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, mul_comm]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
 theorem card_units_dvd_card_SL2 [Finite F] : Nat.card Fˣ ∣ Nat.card SL(2, F) := by
   refine Subgroup.card_dvd_of_injective (diagSL2 F) fun s t hst => ?_
@@ -105,7 +105,7 @@ theorem card_units_dvd_card_SL2 [Finite F] : Nat.card Fˣ ∣ Nat.card SL(2, F) 
     rintro A B ⟨hA1, hA2⟩ ⟨hB1, hB2⟩
     refine ⟨?_, ?_⟩ <;>
     · rw [coe_SL_mul]
-      simp only [mul_apply, Fin.sum_univ_three, hA1, hA2, hB1, hB2]
+      simp only [Matrix.mul_apply, Fin.sum_univ_three, hA1, hA2, hB1, hB2]
       ring
   one_mem' := by
     refine ⟨?_, ?_⟩ <;> · rw [coe_SL_one]; simp
@@ -123,7 +123,7 @@ theorem mem_parA {A : SL(3, F)} :
   map_mul' A B := by
     obtain ⟨hA1, hA2⟩ := (mem_parA F).1 A.2
     rw [Subgroup.coe_mul, coe_SL_mul]
-    simp [mul_apply, Fin.sum_univ_three, hA1, hA2]
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hA1, hA2]
 
 theorem cornerA_apply (A : parA F) :
     cornerA F A = ((A : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) 0 0 := rfl
@@ -141,7 +141,7 @@ theorem cornerA_apply (A : parA F) :
     obtain ⟨hB1, hB2⟩ := (mem_parA F).1 B.2
     rw [Subgroup.coe_mul, coe_SL_mul]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, hB1, hB2]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, hB1, hB2]
 
 theorem blockA_apply (A : parA F) :
     blockA F A = !![((A : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) 1 1,
@@ -177,7 +177,7 @@ theorem sq_eq_one_of_mem_ker_leviA [CharP F 2] {A : parA F} (hA : leviA F A = 1)
   rw [Subgroup.coe_mul, Subgroup.coe_one, coe_SL_mul, coe_SL_one]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_three, h1, h2, hc, e11, e12, e21, e22, CharTwo.add_self_eq_zero]
+    simp [Matrix.mul_apply, Fin.sum_univ_three, h1, h2, hc, e11, e12, e21, e22, CharTwo.add_self_eq_zero]
 
 @[expose] def embedA (M : SL(2, F)) : parA F :=
   ⟨mkSL F !![1, 0, 0; 0, (M : Matrix (Fin 2) (Fin 2) F) 0 0, (M : Matrix (Fin 2) (Fin 2) F) 0 1;
@@ -205,7 +205,7 @@ theorem blockA_embedA (M : SL(2, F)) : blockA F (embedA F M) = M := by
     rintro A B ⟨hA1, hA2⟩ ⟨hB1, hB2⟩
     refine ⟨?_, ?_⟩ <;>
     · rw [coe_SL_mul]
-      simp only [mul_apply, Fin.sum_univ_three, hA1, hA2, hB1, hB2]
+      simp only [Matrix.mul_apply, Fin.sum_univ_three, hA1, hA2, hB1, hB2]
       ring
   one_mem' := by
     refine ⟨?_, ?_⟩ <;> · rw [coe_SL_one]; simp
@@ -223,7 +223,7 @@ theorem mem_parB {A : SL(3, F)} :
   map_mul' A B := by
     obtain ⟨hB1, hB2⟩ := (mem_parB F).1 B.2
     rw [Subgroup.coe_mul, coe_SL_mul]
-    simp [mul_apply, Fin.sum_univ_three, hB1, hB2]
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hB1, hB2]
 
 theorem cornerB_apply (A : parB F) :
     cornerB F A = ((A : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) 2 2 := rfl
@@ -241,7 +241,7 @@ theorem cornerB_apply (A : parB F) :
     obtain ⟨hA1, hA2⟩ := (mem_parB F).1 A.2
     rw [Subgroup.coe_mul, coe_SL_mul]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, hA1, hA2]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two, hA1, hA2]
 
 theorem blockB_apply (A : parB F) :
     blockB F A = !![((A : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) 0 0,
@@ -277,7 +277,7 @@ theorem sq_eq_one_of_mem_ker_leviB [CharP F 2] {A : parB F} (hA : leviB F A = 1)
   rw [Subgroup.coe_mul, Subgroup.coe_one, coe_SL_mul, coe_SL_one]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_three, h1, h2, hc, e11, e12, e21, e22, CharTwo.add_self_eq_zero]
+    simp [Matrix.mul_apply, Fin.sum_univ_three, h1, h2, hc, e11, e12, e21, e22, CharTwo.add_self_eq_zero]
 
 @[expose] def embedB (M : SL(2, F)) : parB F :=
   ⟨mkSL F !![(M : Matrix (Fin 2) (Fin 2) F) 0 0, (M : Matrix (Fin 2) (Fin 2) F) 0 1, 0;

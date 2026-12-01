@@ -127,7 +127,7 @@ theorem d1R_spec {NA NN2 LT PT W Wi : Nat} {hd w : List Nat}
   · rw [ha0, hUP.apply_code, Nat.eq_of_beq_eq_true hfix]
   · rintro ⟨r', hr', hr'v⟩
     have hV : RowsSet Lc (U * (L * U⁻¹)) := ⟨r', hr', fun x => by
-      rw [← hr'v, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hLr]⟩
+      rw [← hr'v, mul_apply_eq_comp, mul_apply_eq_comp, hLr]⟩
     obtain ⟨m, hm, he⟩ := eq_of_frT hF (hUP.mul (hL.mul hUi)) hV
     rw [outL_of_eq (hLT m hm) he] at hout
     exact absurd hout (by decide)
@@ -442,7 +442,7 @@ theorem cvAt_spec {NA : Nat} {w : List Nat} {x R G T : Nat} (h : cvAt NA w x R G
       rcases mem_d0 hd' with rfl | rfl | rfl | rfl | rfl | rfl <;> simp [imG]
     have e := orth_spec hor _ hy _ hz
     rw [hMv, ← hR.apply_code, vecOf_ap12, vecOf_ap12] at e
-    rw [LinearEquiv.mul_apply, hA]
+    rw [mul_apply_eq_comp, hA]
     exact e
   rw [CFSG.KC.GUO.map_mul_eq]
   symm

@@ -101,7 +101,7 @@ lemma subgroup_mul_character_sum_eq_card_mul_character
     intro h
     refine ⟨(h : G) * g * h⁻¹ * g⁻¹, ?_⟩
     have hgmem : g * ((h : G)⁻¹) * g⁻¹ ∈ H := by
-      exact Subgroup.Normal.conj_mem ‹H.Normal› ((h : G)⁻¹) (H.inv_mem h.2) g
+      exact (inferInstance : H.Normal).conj_mem ((h : G)⁻¹) (H.inv_mem h.2) g
     simpa [mul_assoc] using H.mul_mem h.2 hgmem
   have hδ_inj : Function.Injective δ := by
     intro a b hab

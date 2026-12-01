@@ -744,7 +744,7 @@ theorem uniqueMax_sup_wi_one (D : Data G) {V : Subgroup G} (hp : Hyp125 D ⊥ V)
   have hVpow : Nat.card V = 2 ^ rk ↥V := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hV2
     have hrk' : rk ↥V = n := by
-      rw [CFSG.Quasithin.rk, hn, padicValNat.prime_pow]
+      rw [CFSG.Quasithin.rk, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hn, hrk']
   have hrk : 1 < rk ↥V := by
     have h4 : 4 ≤ 2 ^ rk ↥V := by rw [← hVpow]; omega

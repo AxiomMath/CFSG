@@ -393,10 +393,10 @@ theorem coe_repEquiv (ρ : Representation k (P ⋊[α] H) V) (a : H) :
 
 theorem repEquiv_symm_apply (ρ : Representation k (P ⋊[α] H) V) (a : H) (v : V) :
     (repEquiv ρ a).symm v = ρ (SemidirectProduct.inr a⁻¹) v := by
-  rw [LinearEquiv.symm_apply_eq, repEquiv_apply, ← Module.End.mul_apply, ← map_mul,
+  rw [LinearEquiv.symm_apply_eq, repEquiv_apply, ← mul_apply_eq_comp, ← map_mul,
     show (SemidirectProduct.inr a : P ⋊[α] H) * SemidirectProduct.inr a⁻¹ = 1 from by
       rw [← map_mul, mul_inv_cancel, map_one],
-    map_one, Module.End.one_apply]
+    map_one, one_apply_eq_self]
 
 theorem repEquiv_pow_eq_one (ρ : Representation k (P ⋊[α] H) V) {a : H} {m : ℕ}
     (ha : a ^ m = 1) : repEquiv ρ a ^ m = 1 := by
@@ -411,7 +411,7 @@ theorem conj_repEquiv_resInl (ρ : Representation k (P ⋊[α] H) V) (a : H) (x 
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
   rw [repEquiv_symm_apply, resInl_apply, repEquiv_apply, resInl_apply,
     SemidirectProduct.inl_aut a x, map_mul, map_mul]
-  simp [Module.End.mul_apply]
+  simp
 
 end Semidirect
 

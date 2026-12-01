@@ -57,7 +57,7 @@ theorem congrHom_pairE_rho (ε : K ≃+* ZMod 2) (g : Matrix.SpecialLinearGroup 
     rw [rho_apply_snd', rho_apply_snd', ← map_inv]
     simp only [Matrix.mulVec, dotProduct, map_sum, map_mul, toAdd_stdE_symm,
       Matrix.SpecialLinearGroup.map_apply_coe, Matrix.transpose_apply, RingEquiv.apply_symm_apply,
-      RingHom.mapMatrix_apply, Matrix.map_apply]
+      Matrix.map_apply]
     rfl
 
 theorem map_surjective (ε : K ≃+* ZMod 2) :

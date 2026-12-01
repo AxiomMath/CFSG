@@ -75,11 +75,13 @@ theorem padicValNat_lt_three {n : ℕ} (h0 : n ≠ 0) (h4 : n ≤ 4) : padicValN
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   interval_cases n
   · exact absurd rfl h0
-  · simp
-  · simp
-  · rw [padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  · rw [Nat.padicValNat_def, multiplicity_one_right]
     norm_num
-  · rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  · rw [Nat.padicValNat_def, Nat.Prime.multiplicity_self]
+    norm_num
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd (by norm_num)]
+    norm_num
+  · rw [Nat.padicValNat_def, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.multiplicity_prime_pow]
     norm_num
 
 omit [Finite G] in
@@ -189,7 +191,8 @@ theorem gammaCheck_eq_top (F : Frame125 T L V) (hV : IsElemAbelian 2 V) {K : Sub
     have hm : E3.mQuot (autI hV K) (Subgroup.zpowers (psiI F hV (S125L7m.Ub b))) ≤ 3 := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       unfold E3.mQuot
-      rw [hrel, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+      rw [hrel, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
     unfold E3.gammaCheck
     exact le_iSup_of_le (Subgroup.zpowers (psiI F hV (S125L7m.Ub b)))
       (le_iSup_of_le hle (le_iSup_of_le hm le_rfl))
@@ -479,7 +482,7 @@ theorem lemma12_5_7_of
     exact lt_of_lt_of_le zero_lt_one h1
   refine ⟨hW, hw, ?_⟩
   have hrk : 0 < rk ↥V := by
-    rw [rk, hf.card, padicValNat.prime_pow]
+    rw [rk, hf.card, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
   exact (E3.e3_34_two hV hE.hyp322 hE.isUniqueM_normalizer_Q hrk (by exact_mod_cast hw)).1
 

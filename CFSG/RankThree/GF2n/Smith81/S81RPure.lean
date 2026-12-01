@@ -39,7 +39,7 @@ private theorem m3_formula {g : GL (Fin 6) K} {a f : Fin 6 → K}
     (rho K g - 1) (ιMulti K 3 ![x0, x1, x2]) =
       (f ⬝ᵥ x0) • ιMulti K 3 ![a, x1, x2] + (f ⬝ᵥ x1) • ιMulti K 3 ![x0, a, x2] +
         (f ⬝ᵥ x2) • ιMulti K 3 ![x0, x1, a] := by
-  rw [LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self]
   exact rho_sub_one_ιMulti hN x0 x1 x2
 
 private theorem m3_core0 {g : GL (Fin 6) K} {a f : Fin 6 → K}

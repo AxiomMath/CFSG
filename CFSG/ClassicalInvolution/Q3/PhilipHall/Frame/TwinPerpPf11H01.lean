@@ -409,7 +409,7 @@ theorem B_eq_jzja : H.B = Subgroup.closure ({H.C.D.F.j, z, H.C.D.F.j * H.a} : Se
   le_antisymm (H.B_le mem_closure₃ mem_closure₁ mem_closure₂)
     (H.closure_le_B H.j_mem_B H.z_mem_B H.ja_mem_B)
 
-theorem hyp51At_z [h51v : Fact P24.Hyp51VertexP] [CoreLike G] : Hyp51At H.B z := by
+theorem hyp51At_z (h51v : Fact P24.Hyp51VertexP) [CoreLike G] : Hyp51At H.B z := by
   have hxy : H.C.D.x₁⁻¹ * H.C.D.x₂ = H.C.D.F.j := H.C.j_eq.symm
   refine h51v.out H.C.hs.stand H.C.hyp.std.1.quot2 H.C.hs.stand.mem H.C.hs.hK'.1 H.C.hzK
     H.C.hzK' H.B_isElemAbelian H.z_mem_B (K.inv_mem H.C.x₁_mem_K) H.C.x₂_mem_K'
@@ -417,7 +417,7 @@ theorem hyp51At_z [h51v : Fact P24.Hyp51VertexP] [CoreLike G] : Hyp51At H.B z :=
     (by rw [hxy]; exact H.C.z_ne_j.symm) H.a_mem_B H.ha1 H.a_ne_z
     (H.K_tq H.a H.ha2 H.haR).2 H.a_mem_B H.ha1 H.a_ne_z (H.K'_tq H.a H.ha2 H.haR').2
 
-theorem hyp51At_j [h51v : Fact P24.Hyp51VertexP] [CoreLike G] : Hyp51At H.B H.C.D.F.j
+theorem hyp51At_j (h51v : Fact P24.Hyp51VertexP) [CoreLike G] : Hyp51At H.B H.C.D.F.j
     := by
   refine h51v.out H.C.hs.stand H.C.hyp.std.1.quot2 H.C.D.F.ρ₃.hK H.Js_mem H.C.hjJ H.hjJs
     H.B_isElemAbelian H.j_mem_B H.C.x₃_mem_J (H.Ts_syl.1 H.zx₃_mem_Ts)
@@ -458,14 +458,14 @@ theorem hyp51At_ja [h51i : Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] : Hyp51A
 theorem r_mem_normalizer_B : H.C.D.F.ρ.r ∈ Subgroup.normalizer (H.B : Set G) := by
   exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.HFrame.r_mem_normalizer_B (toHFrame H)
 
-theorem hyp51 [Fact P24.Hyp51VertexP] [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G]
+theorem hyp51 (h51v : Fact P24.Hyp51VertexP) [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G]
     : Hyp51 H.B := by
   refine hyp51_of_orbitReps H.B_isElemAbelian H.B_card
     (R := {z, H.C.D.F.j, H.a, z * H.a, H.C.D.F.j * H.a}) ?_ ?_
   · intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with h | h | h | h | h <;> rw [h]
-    exacts [H.hyp51At_z, H.hyp51At_j, H.hyp51At_a, H.hyp51At_za, H.hyp51At_ja]
+    exacts [H.hyp51At_z h51v, H.hyp51At_j h51v, H.hyp51At_a, H.hyp51At_za, H.hyp51At_ja]
   · intro c hc hc1
     have hrN := H.r_mem_normalizer_B
     have hrj := H.C.r_conj_j

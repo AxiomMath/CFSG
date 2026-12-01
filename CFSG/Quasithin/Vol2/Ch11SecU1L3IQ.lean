@@ -82,7 +82,7 @@ theorem inf_centralizer_eq_map_leviC (hp2 : p ≠ 2) {G : Type} [Group G] {L : S
     exact ⟨e' ⟨x, hxL⟩, mem_leviC_of_commute_z hp2 h2, hfe x hxL⟩
   · rintro ⟨c, hc, rfl⟩
     refine ⟨(e'.symm c).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← hfz, ← map_mul, ← map_mul, zc_comm_levi hc]
+    rw [← hfz, commute_iff_eq, ← map_mul, ← map_mul, zc_comm_levi hc]
 
 theorem exists_levi_data_L3 (hp5 : 5 ≤ p) (hp4 : p % 4 = 3) {G : Type} [Group G]
     {L : Subgroup G} [L.Normal] (e : ↥L ≃* PSL3 p) {y : G} (hyL : y ∈ L)

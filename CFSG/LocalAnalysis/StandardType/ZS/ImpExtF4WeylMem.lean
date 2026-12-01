@@ -126,7 +126,7 @@ private theorem weylRefl_e1 (_hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U
     WeylRefl f (Pi.single 1 1) (Pi.single 1 2) := by
   refine weylRefl_conj ?_ (weylRefl_b f) (weylRefl_a f) ?_ ?_
   · simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
-    try ring
+    ring
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
 
@@ -134,7 +134,7 @@ private theorem weylRefl_e2 (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U)
     WeylRefl f (Pi.single 2 1) (Pi.single 2 2) := by
   refine weylRefl_conj ?_ (weylRefl_c f) (weylRefl_e1 hp f) ?_ ?_
   · simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
-    try ring
+    ring
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
 
@@ -143,15 +143,15 @@ private theorem weylRefl_s23 (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U
   refine weylRefl_conj ?_ (weylRefl_e2 hp f) (weylRefl_e23 hp f) ?_ ?_
   · simp [Pi.single_apply]
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    try ring
+    ring
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
-    try ring
+    ring
 
 private theorem weylRefl_e3 (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U) :
     WeylRefl f (Pi.single 3 1) (Pi.single 3 2) := by
   refine weylRefl_conj ?_ (weylRefl_s23 hp f) (weylRefl_e2 hp f) ?_ ?_
   · simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
-    try ring
+    ring
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
   · funext j; fin_cases j <;> simp [Pi.single_apply, Pi.sub_apply]
 
@@ -159,7 +159,7 @@ private theorem weylRefl_s13 (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U
     WeylRefl f (Pi.single 3 1 - Pi.single 1 1) (Pi.single 3 1 - Pi.single 1 1) := by
   refine weylRefl_conj ?_ (weylRefl_c f) (weylRefl_s23 hp f) ?_ ?_
   · simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
-    try ring
+    ring
   · funext j; fin_cases j <;>
       simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
   · funext j; fin_cases j <;>
@@ -169,7 +169,7 @@ private theorem weylRefl_s03 (hp : p ≠ 2) (f : Module.Basis (Fin 4) (ZMod p) U
     WeylRefl f (Pi.single 3 1 - Pi.single 0 1) (Pi.single 3 1 - Pi.single 0 1) := by
   refine weylRefl_conj ?_ (weylRefl_b f) (weylRefl_s13 hp f) ?_ ?_
   · simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
-    try ring
+    ring
   · funext j; fin_cases j <;>
       simp [Fin.sum_univ_four, Pi.single_apply, Pi.sub_apply]
   · funext j; fin_cases j <;>

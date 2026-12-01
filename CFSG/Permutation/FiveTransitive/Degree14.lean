@@ -189,7 +189,7 @@ private theorem stabilizer_factor_cases_after_sylow_thirteen
     k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 8 := by
   classical
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals try norm_num
+  all_goals norm_num
   all_goals
     let : Fact (Nat.Prime 13) := ⟨by norm_num⟩
     let S : Sylow 13 P := Sylow.nonempty.some
@@ -301,8 +301,8 @@ private theorem stabilizer_factor_cases_after_sylow_thirteen
     change
       (Subgroup.normalizer (S : Set P)).index % 13 = 1 at hsmod
     interval_cases C.relIndex (Subgroup.normalizer (S : Set P))
-    all_goals try norm_num at hrDvd
-    all_goals try norm_num at hCindex
+    all_goals norm_num at hrDvd
+    all_goals norm_num at hCindex
     all_goals omega
 
 private theorem stabilizer_factor_eight_impossible_by_sylow_eleven
@@ -383,8 +383,8 @@ private theorem stabilizer_factor_eight_impossible_by_sylow_eleven
       Nat.card C = 11 ∨ Nat.card C = 22 ∨
         Nat.card C = 33 ∨ Nat.card C = 66 := by
     interval_cases hCcard : Nat.card C
-    all_goals try norm_num at hCdiv66
-    all_goals try norm_num at h11divC
+    all_goals norm_num at hCdiv66
+    all_goals norm_num at h11divC
     all_goals norm_num [hCcard]
   have hAutCard : Nat.card (MulAut S) = 10 := by
     rw [IsCyclic.card_mulAut S, hScard,
@@ -433,8 +433,8 @@ private theorem stabilizer_factor_eight_impossible_by_sylow_eleven
   all_goals rw [hCcard] at hCindex
   all_goals
     interval_cases C.relIndex (Subgroup.normalizer (S : Set P))
-  all_goals try norm_num at hrDvd
-  all_goals try norm_num at hCindex
+  all_goals norm_num at hrDvd
+  all_goals norm_num at hCindex
   all_goals omega
 
 private theorem sylow_eleven_centralizer_card_eq_eleven_of_not_alternating
@@ -509,8 +509,8 @@ private theorem sylow_eleven_centralizer_card_eq_eleven_of_not_alternating
       Nat.card C = 11 ∨ Nat.card C = 22 ∨
         Nat.card C = 33 ∨ Nat.card C = 66 := by
     interval_cases hCcard : Nat.card C
-    all_goals try norm_num at hCdiv66
-    all_goals try norm_num at h11divC
+    all_goals norm_num at hCdiv66
+    all_goals norm_num at h11divC
     all_goals norm_num [hCcard]
   have himpossible {q : ℕ} (hq : q.Prime) (hqcop : Nat.Coprime q 11)
       (hqdvd : q ∣ Nat.card C) : False := by
@@ -634,8 +634,8 @@ private theorem stabilizer_factor_eq_two_after_sylow_eleven
     change
       (Subgroup.normalizer (S : Set P)).index % 11 = 1 at hsmod
     interval_cases C.relIndex (Subgroup.normalizer (S : Set P))
-    all_goals try norm_num at hrDvd
-    all_goals try norm_num at hCindex
+    all_goals norm_num at hrDvd
+    all_goals norm_num at hCindex
     all_goals omega
 
 private theorem five_point_stabilizer_card_eq_two_of_not_alternating
@@ -816,8 +816,8 @@ private theorem sylow_thirteen_normalizer_le_centralizer_of_factor_two
   have hrone :
       C.relIndex (Subgroup.normalizer (S : Set P)) = 1 := by
     interval_cases C.relIndex (Subgroup.normalizer (S : Set P))
-    all_goals try norm_num at hrDvd
-    all_goals try norm_num at hCindex
+    all_goals norm_num at hrDvd
+    all_goals norm_num at hCindex
     all_goals omega
   exact Subgroup.relIndex_eq_one.mp hrone
 

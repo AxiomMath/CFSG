@@ -55,7 +55,7 @@ theorem m27ResMin_injective : Function.Injective (m27ResMin τ K) := by
   have hgfix : ∀ v, ((g : ModGL τ K) : Module.End K (RootModule τ K)) (m27Emb τ K v) =
       m27Emb τ K v := by
     intro v
-    rw [m27Res_apply e6Set_lt' g v, hg1, Units.val_one, Module.End.one_apply]
+    rw [m27Res_apply e6Set_lt' g v, hg1, Units.val_one, one_apply_eq_self]
   obtain ⟨⟨v, h, u, u'⟩, ⟨hv, hh, hu, hu', hgeq⟩, -⟩ := existsUnique_supportedCell_factors g.2
   simp only at hv hh hu hu' hgeq
   have hhQ : h ∈ subsystemGroup τ K (e6Set τ) := supportedTorus_le_subsystemGroup _ hh
@@ -92,8 +92,8 @@ theorem m27ResMin_injective : Function.Injective (m27ResMin τ K) := by
         (((u'⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K (m27Root τ a))) =
         ((u'⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K (m27Root τ a)) := by
       rw [e1, hgfix]
-    rw [hn, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, e2,
-      Units.val_mul, Module.End.mul_apply]
+    rw [hn, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, e2,
+      Units.val_mul, mul_apply_eq_comp]
   choose p hp using fun a => exists_smul_m27Root (τ := τ) hv a
   have hpinj : Function.Injective p := fun a b hab => by
     have h1 : v • m27Root τ a = v • m27Root τ b := by rw [hp a, hp b, hab]

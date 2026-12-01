@@ -83,8 +83,8 @@ theorem finite_shortClass : shortClass.Finite := by
 theorem tAxis_apply (a v : SpaceB) :
     tAxis a v = v - (16 / 217 : ℚ) •
       gmul a (gmul a (gmul a v) - (4 : ℚ) • gmul a v - (16 : ℚ) • (gmul a v - (4 : ℚ) • v)) := by
-  simp only [tAxis, LinearMap.sub_apply, Module.End.one_apply, LinearMap.smul_apply,
-    Module.End.mul_apply, map_sub, map_smul]
+  simp only [tAxis, LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply,
+    mul_apply_eq_comp, map_sub, map_smul]
 
 theorem concrete_axis_involution_orbit_data :
     rStar = SpinLattice.DQ (deltaPair 0 1) ∧

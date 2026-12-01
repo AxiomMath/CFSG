@@ -54,7 +54,7 @@ theorem coe_leviGL (A : GL (Fin r) K) :
   rw [leviGL_mulVec]
   funext c
   rcases c with i | k | i <;>
-    simp [leviFun, mulVec, dotProduct, Fintype.sum_sum_type, one_apply]
+    simp [leviFun, mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
 
 theorem det_leviGL (A : GL (Fin r) K) :
     ((leviGL h ε A : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K).det =
@@ -196,7 +196,7 @@ theorem blk3_diag_mulVec (A : Matrix (Fin r) (Fin r) K) (P : Matrix (Fin ε) (Fi
 theorem blk3_one_one : blk3 (1 : Matrix (Fin r) (Fin r) K) 0 0 (1 : Matrix (Fin ε) (Fin ε) K) 0 1 =
     1 := by
   ext a b
-  rcases a with i | k | i <;> rcases b with j | l | j <;> simp [one_apply]
+  rcases a with i | k | i <;> rcases b with j | l | j <;> simp [Matrix.one_apply]
 
 end Blocks
 
@@ -293,7 +293,7 @@ variable (h : UnitaryFieldData p f K)
     Matrix (HypIndex r ε) (HypIndex r ε) K)
   map_one' := by
     ext i j
-    simp [xBlock, one_apply]
+    simp [xBlock, Matrix.one_apply]
   map_mul' g g' := by
     refine ext_iff_mulVec.mpr fun a => hypXEmb_injective (ε := ε) ?_
     rw [← mulVec_mulVec, ← xyStab_mulVec_hypXEmb (g * g'), ← xyStab_mulVec_hypXEmb g,
@@ -549,7 +549,7 @@ theorem commute_of_forall_le_hypX (hε : ε ≤ 1) {c : Equiv.Perm (hypIsotropic
   have hAμ : A = μ • (1 : Matrix (Fin r) (Fin r) K) := ext_iff_mulVec.mpr fun v => by
     have := LinearMap.congr_fun hμ v
     rw [mulVecLin_apply] at this
-    rw [this, LinearMap.smul_apply, Module.End.one_apply, smul_mulVec, one_mulVec]
+    rw [this, LinearMap.smul_apply, one_apply_eq_self, smul_mulVec, one_mulVec]
   have hcomm : k * g = g * k := xBlockUnits_injective h hε (by
     rw [map_mul, map_mul]
     refine Units.ext ?_

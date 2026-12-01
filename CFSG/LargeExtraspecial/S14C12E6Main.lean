@@ -22,7 +22,8 @@ theorem card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* 
     Nat.card (centralizer ({e x} : Set H)) = Nat.card (centralizer ({x} : Set G)) := by
   refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv, ← map_mul, ← map_mul, e.injective.eq_iff]
+    MulEquiv.coe_toEquiv]
+  exact ⟨fun h => h.map e, fun h => h.of_map e.injective⟩
 
 theorem mem_sylow_centralizer {G : Type*} [Group G] [Finite G] {x : G} (hx : orderOf x = 2)
     (T : Sylow 2 (centralizer ({x} : Set G))) :

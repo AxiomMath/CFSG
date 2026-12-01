@@ -270,7 +270,7 @@ private theorem s16b_le_rkIdx_of_card_le {k m : ℕ} (hW : Nat.card W = 2 ^ k) (
         _ = Nat.card S * 2 ^ j := mul_comm _ _
     exact Nat.le_of_mul_le_mul_left this hpos
   unfold rkIdx
-  rw [hj, padicValNat.prime_pow]
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
 
 theorem two_le_mParam_of_orthogonal (hsq : ∀ x : W, x * x = 1) (h2 : 2 ≤ rk W) {Q : W → ZMod 2}

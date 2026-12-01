@@ -20,7 +20,8 @@ theorem pow32_eq_one_of_commute_sq
   have hE : Enumerates (Subgroup.centralizer {r₄} ⊓ R) KuAct.centR₄.toList := by
     have := enumerates_R.filter (fun t => comp 42 t r₄T == comp 42 r₄T t)
       (K := Subgroup.centralizer {r₄}) fun t g ht => by
-        rw [(ht.comp tabRep_r₄).beq_iff (tabRep_r₄.comp ht), Subgroup.mem_centralizer_singleton_iff]
+        rw [(ht.comp tabRep_r₄).beq_iff (tabRep_r₄.comp ht), Subgroup.mem_centralizer_singleton_iff,
+          commute_iff_eq]
     simpa only [KuAct.centR₄, centTabs, Array.toList_filter] using this
   obtain ⟨t, ht, hrep⟩ := hE.complete ρ
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hρr, hρR⟩

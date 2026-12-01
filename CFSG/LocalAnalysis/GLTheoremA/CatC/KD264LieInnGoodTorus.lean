@@ -22,7 +22,7 @@ theorem exists_perfect_le_centralizer_of_conj {G : Type*} [Group G] {p : ℕ} {g
   refine ⟨P.map (MulAut.conj g).toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hcomm := Subgroup.mem_centralizer_singleton_iff.1 (hPC hy)
+    have hcomm := (Subgroup.mem_centralizer_singleton_iff.1 (hPC hy)).eq
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
       _ = g * (x * y) * g⁻¹ := by rw [hcomm]
@@ -97,7 +97,7 @@ theorem PerfectCentralizerPlanes.of_conj_le {G : Type} [Group G] {p : ℕ} {Γ E
     have hzR : (z : G) ∈ R := by
       rw [hRc] at hz
       exact Subgroup.mem_subgroupOf.1 hz
-    have hcomm := Subgroup.mem_centralizer_singleton_iff.1 (hRcent hzR)
+    have hcomm := (Subgroup.mem_centralizer_singleton_iff.1 (hRcent hzR)).eq
     simpa [δ] using hcomm
   have hRc_perf : ⁅Rc, Rc⁆ = Rc :=
     CFSG.SeitzReduction.OmegaPilot.commutator_subgroupOf_eq_of_le_perfect hRΓ hRperf

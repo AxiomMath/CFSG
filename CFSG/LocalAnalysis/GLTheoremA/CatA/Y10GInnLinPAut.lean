@@ -70,7 +70,7 @@ theorem linAutDecomp3_of_eq (h2 : (2 : K) = 0) (hd : 3 ≤ d) (H : Subgroup (GL 
     congr 2
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.map_apply_coe, hcoe' h, hcoe' h', hh]
-    try rfl
+    rfl
   have hβ' : (MulAut.congr ψ β) ^ 3 = 1 := by
     rw [← map_pow, hβ, map_one]
   obtain ⟨i, hi, c, hc, hic⟩ :=

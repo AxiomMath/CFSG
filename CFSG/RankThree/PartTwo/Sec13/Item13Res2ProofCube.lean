@@ -90,7 +90,7 @@ theorem exists_diagUnits_of_commute (hK : PiField π p f K) (hq : ModThree π (p
       mul_inv_cancel₀ l.ne_zero]
   have hD₁L : D₁ ∈ slPi π 3 (p ^ f) K := (mem_slPi_iff hπ).mpr ⟨hD₁H, hD₁det⟩
   have hD₁C : D₁ ∈ Subgroup.centralizer {diagTau hτ} := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [hD₁, mul_assoc, diagUnits_commute_diagTau hτ, ← mul_assoc, hc, mul_assoc]
   have hmem : D₁ ∈ slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagTau hτ} := ⟨hD₁L, hD₁C⟩
   rw [centralizer_diagTau_eq hK hq hτ hτ1] at hmem

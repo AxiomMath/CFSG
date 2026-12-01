@@ -50,7 +50,7 @@ theorem spEnd_sq_add_eq_zero {g : StatedSp 4 (ZMod 2)} (hg3 : g ^ 3 = 1)
     simpa [spEnd_mul_apply] using h
   refine LinearMap.ext fun v => ?_
   apply hfpf
-  simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply, map_add,
+  simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, map_add,
     h3]
   abel
 

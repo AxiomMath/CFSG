@@ -222,13 +222,15 @@ theorem Std139.beta_split (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) 
   have hrkM : rk ↥M = n := by
     have hpadic : 2 * rk ↥M = rk W := by
       unfold rk
-      rw [← hcard, padicValNat.mul hposM hposM]
+      simp only [Nat.padicValNat_def]
+      rw [← hcard, Nat.multiplicity_mul hposM hposM]
       ring
     have hrkW : rk W = 2 * n := by
       unfold rk
       rw [S.card]
       have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-      rw [h4, ← pow_mul, padicValNat.prime_pow]
+      simp only [Nat.padicValNat_def]
+      rw [h4, ← pow_mul, Nat.multiplicity_prime_pow]
     omega
   exact ⟨M, x, hxX, hx1, hMirr, hdisj, hsup_eq_top, hrkM⟩
 
@@ -253,13 +255,15 @@ theorem Std139.beta_cost (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (
   have hrkM : rk ↥M = n := by
     have hpadic : 2 * rk ↥M = rk W := by
       unfold rk
-      rw [← hcard, padicValNat.mul hposM hposM]
+      simp only [Nat.padicValNat_def]
+      rw [← hcard, Nat.multiplicity_mul hposM hposM]
       ring
     have hrkW : rk W = 2 * n := by
       unfold rk
       rw [S.card]
       have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-      rw [h4, ← pow_mul, padicValNat.prime_pow]
+      simp only [Nat.padicValNat_def]
+      rw [h4, ← pow_mul, Nat.multiplicity_prime_pow]
     omega
   have hKnorm : K.map (MulAut.conj e).toMonoidHom = K := hK.normal e (S.DG he)
   have hKeM : StableUnder K (M.map e.toMonoidHom) :=

@@ -219,8 +219,8 @@ theorem singerUF_reflection_of_monomial (h : UnitaryFieldData 2 f K) {p : ℕ} [
   have hcolY : ∀ i, y i a * y⁻¹ a 0 = if i = 0 then 1 else 0 := by
     intro i
     have e := congrFun (congrFun hy i) 0
-    rw [mul_apply, Finset.sum_eq_single a] at e
-    · rw [one_apply] at e
+    rw [Matrix.mul_apply, Finset.sum_eq_single a] at e
+    · rw [Matrix.one_apply] at e
       exact e
     · intro k _ hk
       rw [ha k hk, mul_zero]
@@ -247,7 +247,7 @@ theorem singerUF_reflection_of_monomial (h : UnitaryFieldData 2 f K) {p : ℕ} [
   have hsa : ∀ i, s i * b i a = (y⁻¹ a 0)⁻¹ * (b.map h.bar)ᵀ i 0 := by
     intro i
     have e := congrFun (congrFun hM i) a
-    rw [mul_apply, diagonal_mul] at e
+    rw [Matrix.mul_apply, diagonal_mul] at e
     simp only [hya, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at e
     rw [← e, mul_comm]
   have hNs : ∀ j, h.norm (s j) = 1 := fun j => by
@@ -261,7 +261,7 @@ theorem singerUF_reflection_of_monomial (h : UnitaryFieldData 2 f K) {p : ℕ} [
     exact e
   have hsum1 : ∑ i, h.norm (b i a) = 1 := by
     have e1 := congrFun (congrFun hbu a) a
-    rw [mul_apply, one_apply_eq] at e1
+    rw [Matrix.mul_apply, one_apply_eq] at e1
     rw [← e1]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [UnitaryFieldData.norm, transpose_apply, map_apply, mul_comm]
@@ -270,7 +270,7 @@ theorem singerUF_reflection_of_monomial (h : UnitaryFieldData 2 f K) {p : ℕ} [
     exact Matrix.mul_nonsing_inv b hbdet
   have hsum2 : ∑ i, h.norm (b 0 i) = 1 := by
     have e2 := congrFun (congrFun hbb 0) 0
-    rw [mul_apply, one_apply_eq] at e2
+    rw [Matrix.mul_apply, one_apply_eq] at e2
     rw [← e2]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [UnitaryFieldData.norm, transpose_apply, map_apply]

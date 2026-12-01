@@ -155,7 +155,7 @@ private theorem factor_dichotomy {R C S : Subgroup G} {φ : Coord n}
       fun r hr => trivAct_apply (htriv hr)
     have hN : (C.subgroupOf S).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hCS).mpr hSC
-    have hsolv : Group.IsSolvable ↥C := @IsNilpotent.to_isSolvable ↥C _ h2C.isNilpotent
+    have hsolv : Group.IsSolvable ↥C := @Group.IsNilpotent.to_isSolvable ↥C _ h2C.isNilpotent
     obtain ⟨m, hm⟩ := h2C.exists_card_eq
     have hcop : Nat.Coprime (Nat.card C) (Nat.card R) := by
       rw [hm]

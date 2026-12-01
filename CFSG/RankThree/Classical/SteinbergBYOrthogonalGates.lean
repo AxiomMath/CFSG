@@ -125,7 +125,7 @@ theorem orthogonalGates_of [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     (hS3 : ∃ S : Submodule K (Fin d → K), Module.finrank K S = 3 ∧ ∀ v ∈ S, Q v = 0)
     (hAP : CFSG.ComponentClassification.CatalogueBOrthogonalPointAction.ActionProperties Q
       (projectivePointAction Q))
-    (hab : ∃ a : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ a)
+    (hab : ∃ a : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ a)
     (hEA : projectivePointFamilyAut Q = matrixProjectiveImage Q)
     (hX : (MulAction.orbit (MulAut (matrixProjectiveDerived Q))
       (projectivePointFamily Q)).ncard ≤ 3) :
@@ -329,13 +329,13 @@ theorem orbit_ncard_le_three_of_top
 
 theorem exists_card_abelianization_eq_two_pow [Finite K] {ι : Type} [Fintype ι] [DecidableEq ι]
     (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K))
-    (h : CFSG.IsElementaryAbelian 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀))) :
-    ∃ a : ℕ, Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) = 2 ^ a := by
+    (h : CFSG.IsElementaryAbelian 2 (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀))) :
+    ∃ a : ℕ, Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) = 2 ^ a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite ((ι → K) ≃ₗ[K] (ι → K)) := Finite.of_injective
     (fun g : (ι → K) ≃ₗ[K] (ι → K) => (g : (ι → K) → (ι → K)))
     fun g g' hg => LinearEquiv.ext (congrFun hg)
-  have : Finite (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
+  have : Finite (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
   rw [card_abelianization_matrixIsometries_reindex]
   exact (CFSG.IsElementaryAbelian.isPGroup 2 _).exists_card_eq

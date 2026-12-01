@@ -27,7 +27,8 @@ theorem one_le_padicValNat_three_pow_orderOf_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q)
     (by exact_mod_cast h3) (by rw [Nat.abs_cast]; exact_mod_cast hq)
   rw [Int.cast_natCast] at h
   have h1 : 1 ≤ q ^ orderOf (q : ZMod 3) := Nat.one_le_pow _ _ (by omega)
-  rwa [← padicValInt.of_nat, Nat.cast_sub h1, Nat.cast_pow, Nat.cast_one]
+  rw [Nat.padicValNat_def, ← padicValInt.of_nat, Nat.cast_sub h1, Nat.cast_pow, Nat.cast_one]
+  exact h
 
 theorem orderOf_natCast_zmod_three_of_mod_eq_one {q : ℕ} (h : q % 3 = 1) :
     orderOf (q : ZMod 3) = 1 := by

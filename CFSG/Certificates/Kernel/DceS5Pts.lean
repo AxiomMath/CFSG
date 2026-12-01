@@ -156,8 +156,7 @@ theorem perm3 (Pq : ℕ → Finset (Submodule F5 Vec7)) {a b c : ℕ} (ha : a < 
   interval_cases a <;> interval_cases b <;> interval_cases c <;> try omega
   all_goals
     ext x
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    try tauto
+    simp only [Finset.mem_insert, Finset.mem_singleton, or_comm, or_left_comm]
 
 theorem actOK_sound {P M Q h : ℕ} (hok : actOK P M Q h = true) (hP : canonP P = true)
     (hQ : canonP Q = true) (hM : C7 M) {y : Mat7ˣ} (hy : (y : Mat7) = m7 M) :

@@ -159,13 +159,13 @@ theorem code22SixNoPerm2_m22f_proved :
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hSp
   have hrkS : rk ↥S = n := by
     unfold rk
-    rw [hn]
-    exact padicValNat.prime_pow n
+    rw [hn, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow n
   have hrkX : rk ↥X = 8 := by
     unfold rk
-    rw [hXc, show (887040 : ℕ) = 2 ^ 8 * 3465 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [hXc, show (887040 : ℕ) = 2 ^ 8 * 3465 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hSc : Nat.card ↥S = 256 := by
     have : n = 8 := by rw [← hrkS, hrk, hrkX]
     rw [hn, this]

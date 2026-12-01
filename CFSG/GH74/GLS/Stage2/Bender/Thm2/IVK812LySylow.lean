@@ -8,6 +8,7 @@ public section
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
+open Certificates.certificate3085 (lySeed)
 
 private theorem exists_central_involution_of_mulEquiv {X Y : Type*} [Group X] [Group Y]
     (e : X ≃* Y) {A : Subgroup X} {S : Subgroup Y} {τ : Y} (hA : ∀ x, x ∈ A ↔ e x ∈ S)
@@ -95,9 +96,9 @@ theorem exists_central_involution_sylow_ly
     ∃ τ : X, τ ∈ A ∧ orderOf τ = 2 ∧ (∀ a ∈ A, a * τ = τ * a) ∧
       (∀ s ∈ A, (∀ a ∈ A, a * s = s * a) → s = 1 ∨ s = τ) ∧ τ ∈ ⁅A, A⁆ := by
   obtain ⟨e₀⟩ := hX
-  obtain ⟨h1, h2, h3, h4, h5⟩ := central_involution_of_center (G := J) (S := lyS) (z := zS)
+  obtain ⟨h1, h2, h3, h4, h5⟩ := central_involution_of_center (G := J lySeed) (S := lyS lySeed) (z := zS)
     orderOf_zS (fun g => by rw [center_lyS, mem_zpowers_zS]) zS_mem_commutator
-  exact exists_central_involution_of_sylow_model (G := J) (by exact e₀.trans lyEquivJ)
+  exact exists_central_involution_of_sylow_model (G := J lySeed) (by exact e₀.trans (lyEquivJ lySeed))
     (by rw [card_lyS, card_J_factorization]; norm_num) h1 h2 h3 h4 h5
     (by rw [hA, card_J_factorization])
 

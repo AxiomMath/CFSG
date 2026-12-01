@@ -47,7 +47,7 @@ theorem rk_eq_two_and_four_lt_rkIdx_of_isQuadratic [Finite V] [Finite (MulAut V)
   have hcardV : Nat.card V = 2 ^ 10 := card_V_of_nativeCoords c
   have hrkV : rk V = 10 := by
     unfold rk
-    rw [hcardV, padicValNat.prime_pow]
+    rw [hcardV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hsum : rk ↥(fixV A) + rkIdx (fixV A) = 10 := by
     rw [rk_add_rkIdx (fixV A), hrkV]
   have hidx_le : rkIdx (fixV A) ≤ 6 := by omega

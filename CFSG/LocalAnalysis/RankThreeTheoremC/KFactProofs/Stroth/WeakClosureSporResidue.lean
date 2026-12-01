@@ -13,10 +13,21 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.Blueprint.NativeSporadic CFSG.Open CFSG.SectionRank CFSG.SectionRank.Native
 
+instance wcSporResidue_finiteCarrierTh : Finite (Carrier .Th) := by
+  dsimp [Carrier]
+  infer_instance
+
+instance wcSporResidue_finiteCarrierSuz : Finite (Carrier .Suz) := by
+  dsimp [Carrier]
+  infer_instance
+
+instance wcSporResidue_finiteCarrierB : Finite (Carrier .B) := by
+  dsimp [Carrier]
+  infer_instance
+
 set_option maxRecDepth 4000
 
 theorem wcOn_Th_seven_of_check_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Th]
     (h : (ops2 248).squareCheck thSevenRot = true) : WCOn 7 CFSG.Blueprint.NativeSporadic.Th := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨x, y, g, hx, hy, hxy, hQ, hgx, hgy⟩ := (spec2 248).square_of_check thSevenRot h
@@ -26,12 +37,10 @@ theorem wcOn_Th_seven_of_check_aux
     (by rw [hcard]; decide) hgx hgy (by decide +revert)
 
 theorem wcOn_Th_seven_of_check
-    [Finite (Carrier .Th)]
     (h : (ops2 248).squareCheck thSevenRot = true) : WCOn 7 (Carrier .Th) :=
   wcOn_Th_seven_of_check_aux h
 
 theorem wcOn_Suz_five_of_check_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Suz]
     (h : (ops3 64).squareCheck suzFiveRot = true) : WCOn 5 CFSG.Blueprint.NativeSporadic.Suz := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨x, y, g, hx, hy, hxy, hQ, hgx, hgy⟩ := (spec3 64).square_of_check suzFiveRot h
@@ -40,12 +49,11 @@ theorem wcOn_Suz_five_of_check_aux
   exact WCOn.of_square_witness (p := 5) (K := CFSG.Blueprint.NativeSporadic.Suz) hx hy hxy hQ
     (by rw [hcard]; decide) hgx hgy (by decide +revert)
 
-theorem wcOn_Suz_five_of_check [Finite (Carrier .Suz)]
+theorem wcOn_Suz_five_of_check
     (h : (ops3 64).squareCheck suzFiveRot = true) : WCOn 5 (Carrier .Suz) :=
   wcOn_Suz_five_of_check_aux h
 
 theorem wcOn_B_seven_of_check_aux
-    [Finite CFSG.Blueprint.NativeSporadic.B]
     (h : ∃ x y h k : CFSG.Blueprint.NativeSporadic.B,
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.RotSevenData x y h k) :
     WCOn 7 CFSG.Blueprint.NativeSporadic.B := by
@@ -60,7 +68,6 @@ theorem wcOn_B_seven_of_check_aux
     (by rw [pow_one]; exact D.kx) (by rw [pow_one]; exact D.ky) (by decide +revert)
 
 theorem wcOn_B_seven_of_check
-    [Finite (Carrier .B)]
     (h : ∃ x y h k : CFSG.Blueprint.NativeSporadic.B,
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.RotSevenData x y h k) :
     WCOn 7 (Carrier .B) :=

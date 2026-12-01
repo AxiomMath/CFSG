@@ -462,19 +462,19 @@ theorem Cfg813.inf_centralizer_eq_bot (h : Cfg813 T A B R L₀) {J : Subgroup Q}
       intro y
       constructor
       · rintro ⟨y', hy', rfl⟩
-        have hy'b : y' * b = b * y' :=
+        have hy'b : Commute y' b :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hy').2
-        have hjb : j * b = b * j := Subgroup.mem_centralizer_iff.mp hbC j hj
+        have hjb : Commute j b := Subgroup.mem_centralizer_iff.mp hbC j hj
         refine ⟨j * y', Subgroup.mem_inf.mpr ⟨Subgroup.mem_top _, ?_⟩, by group⟩
         rw [Subgroup.mem_centralizer_singleton_iff]
-        rw [mul_assoc, hy'b, ← mul_assoc, hjb, mul_assoc]
+        exact hjb.mul_left hy'b
       · rintro ⟨y', hy', hyeq⟩
-        have hy'b : y' * b = b * y' :=
+        have hy'b : Commute y' b :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hy').2
-        have hjb : j⁻¹ * b = b * j⁻¹ := Subgroup.mem_centralizer_iff.mp hbC j⁻¹ (J.inv_mem hj)
+        have hjb : Commute j⁻¹ b := Subgroup.mem_centralizer_iff.mp hbC j⁻¹ (J.inv_mem hj)
         refine ⟨j⁻¹ * y', Subgroup.mem_inf.mpr ⟨Subgroup.mem_top _, ?_⟩, ?_⟩
         · rw [Subgroup.mem_centralizer_singleton_iff]
-          rw [mul_assoc, hy'b, ← mul_assoc, hjb, mul_assoc]
+          exact hjb.mul_left hy'b
         · calc y = j⁻¹ * (j * y * j⁻¹) * j := by group
             _ = j⁻¹ * (y' * a * y'⁻¹) * j := by rw [hyeq]
             _ = (j⁻¹ * y') * a * (j⁻¹ * y')⁻¹ := by group
@@ -1000,11 +1000,11 @@ theorem Cfg813.astar_k1 (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionCentrali
     intro x hx
     refine ⟨x, Subgroup.mem_inf.mpr ⟨Subgroup.mem_top x, ?_⟩, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hxβ : x * β = β * x :=
+    have hxβ : Commute x β :=
       Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hx).2
-    have hxcβ : x * cβ = cβ * x :=
+    have hxcβ : Commute x cβ :=
       Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hcβ).2 x (Subgroup.mem_inf.mp hx).1
-    rw [← mul_assoc, hxβ, mul_assoc, hxcβ, ← mul_assoc]
+    exact hxβ.mul_right hxcβ
   have hcα_w : ∀ x ∈ J ⊓ centralizer ({β} : Set Q),
       cα * (x * (α * cα) * x⁻¹) = (x * (α * cα) * x⁻¹) * cα := by
     intro x hx

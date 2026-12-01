@@ -145,7 +145,8 @@ theorem exists_theta0 (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     refine ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
     · rw [← map_JB hCF1 hCF2 hA8 hP hA hΦ]
       exact mem_map_of_mem _ (h.D_le_JB hm)
-    · rw [ht, rhoHat_eq_psi, ← map_mul, ← map_mul]
+    · refine (commute_iff_eq _ _).mpr ?_
+      rw [ht, rhoHat_eq_psi, ← map_mul, ← map_mul]
       exact congrArg (psi M) (Subtype.ext (d.D_comm_tau F hm).symm)
   have hEhD : Eh ≤ D'.map (rhoHat H₁ M) := by
     have hX : IsPGroup 2 ↥(D'.map (rhoHat H₁ M) ⊔ Eh) :=

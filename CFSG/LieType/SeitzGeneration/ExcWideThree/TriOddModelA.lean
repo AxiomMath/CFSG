@@ -97,7 +97,7 @@ theorem triOdd_asub_chart {ℓ f : ℕ} (_hℓ : ℓ.Prime) (_hℓ2 : ℓ ≠ 2)
           (Matrix.SpecialLinearGroup.map (orbitField TwistTag.D4 X σ.toRingHom a₁).subtype N) = N := by
         refine Subtype.ext ?_
         ext i j
-        simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+        simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
         rfl
       rw [this]
       exact hN

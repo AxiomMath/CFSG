@@ -27,7 +27,7 @@ private theorem eq_one_or_eq_spTransvection {V : Type*} [AddCommGroup V] [Module
     exact ha (hnd.1 a h)
   have hb1 : β a b = 1 := OrthoF2.zmod2_eq_one_of_ne_zero hb
   have hba : β b a = 1 := by rw [OrthoF2.isAlt_symm hβ, hb1]
-  have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.mp he.1
+  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp he.1
   set w := e b - b with hw
   have h1 : ∀ x, β x a = 0 → β x w = 0 := by
     intro x hx

@@ -43,7 +43,7 @@ theorem s16k_false_of_sp6 (h : S16gRowCtx D V₀ V L hV)
   have hQrk : rk ↥(⊤ : Subgroup Q) = 8 := by
     unfold rk
     rw [Subgroup.card_top, hcardQ8]
-    exact padicValNat.prime_pow 8
+    exact Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow 8)
   have : Nontrivial Q :=
     Finite.one_lt_card_iff_nontrivial.1 (by rw [hcardQ8]; norm_num)
   have hQirr : IsIrrOn L' ⊤ ⊥ := by
@@ -86,7 +86,7 @@ theorem s16k_false_of_sp6 (h : S16gRowCtx D V₀ V L hV)
   have hρ_rk : rk ↥(⊤ : Subgroup Q₂) = 8 := by
     unfold rk
     rw [Subgroup.card_top, hcard2_8]
-    exact padicValNat.prime_pow 8
+    exact Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow 8)
   have hQ2nt : Nontrivial Q₂ :=
     Finite.one_lt_card_iff_nontrivial.1 (by rw [hcard2_8]; norm_num)
   have hρ_irr : IsIrrOn ρ.range ⊤ ⊥ := by

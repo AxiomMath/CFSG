@@ -681,7 +681,7 @@ theorem pl7_center_centralizer_Q_wPL7
   have hS_exp : ∀ x ∈ S, x ^ 3 = 1 := fun x hx => pl7_exp_Q_wPL7 c hON hP x hx.1
   have hZ_card : Nat.card Z = 3 := c.card_inf_centralizer_of_onan hON hP
   have heS : e ∈ S :=
-    ⟨he, Subgroup.mem_centralizer_singleton_iff.mpr (by group)⟩
+    ⟨he, Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl e)⟩
   have hZleQ : Z ≤ Q := inf_le_left
   have hZleC : Z ≤ Subgroup.centralizer ({e} : Set G) := by
     intro z hz
@@ -1316,7 +1316,7 @@ theorem threeCoreFrame_of_onan''
     refine ⟨C0, ?_, ?_⟩
     · intro x hxTC
       have hxT : x ∈ T := hxTC.1
-      have heT : e ∈ T := ⟨he.1, Subgroup.mem_centralizer_singleton_iff.mpr (by group)⟩
+      have heT : e ∈ T := ⟨he.1, Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl e)⟩
       have hxC : x ∈ Subgroup.centralizer ({e} : Set G) :=
         Subgroup.mem_centralizer_singleton_iff.mpr
           (Subgroup.mem_centralizer_iff.mp hxTC.2 e heT).symm

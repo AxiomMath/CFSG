@@ -112,7 +112,7 @@ theorem exists_dihData {H C A : Subgroup G} (hCH : C ≤ H)
     imBar H A ⊓ (Subgroup.centralizer ({q (bar H x)} : Set _)).comap q
   have hA₀ : ∀ z, z ∈ A₀ ↔ z ∈ imBar H A ∧ q z * q (bar H x) = q (bar H x) * q z := fun z => by
     show z ∈ imBar H A ∧ z ∈ (Subgroup.centralizer ({q (bar H x)} : Set _)).comap q ↔ _
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hA₀fix : ∀ z ∈ A₀, z * bar H x * z⁻¹ * (bar H x)⁻¹ ∈ imBar H C := by
     intro z hz
     have := ((hA₀ z).mp hz).2

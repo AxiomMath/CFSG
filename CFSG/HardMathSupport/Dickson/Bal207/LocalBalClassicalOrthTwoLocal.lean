@@ -222,7 +222,7 @@ theorem exists_wFactor_small (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x)
     refine conj_mem_closure_braidSet hfO (fun w hw => ?_) hn
     rw [mem_fixedSpace] at hw ⊢
     have := congrArg (fun e : V ≃ₗ[K] V => e w) hfx'
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hw]
   · intro G _ k hk hGk hcomm
     exact fixes_of_commute_braidSet hK hs (fun ρ hρ => hcomm ρ (Subgroup.subset_closure hρ)) hk hGk

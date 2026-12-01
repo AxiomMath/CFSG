@@ -161,7 +161,8 @@ theorem cover_two [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) (h3 : 
     intro L a b ha hb y hy
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (ha hy)
     have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hb hy)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, h1, mul_assoc, h2, mul_assoc]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (h1.mul_right h2 : Commute y (a * b))
   have hKx : C.K ∈ centMembers Ω (z * w) :=
     ⟨C.hK, hcent (le_centralizer_of_isClassicalMember hKcl) fun k hk =>
       Subgroup.mem_centralizer_singleton_iff.mpr (hKM k hk w hwM)⟩

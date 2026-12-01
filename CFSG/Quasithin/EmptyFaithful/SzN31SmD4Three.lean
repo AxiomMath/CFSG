@@ -190,7 +190,7 @@ theorem three_false {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
   have hav : a v = v := (CntLin.mem_fixSp.1 hvS).2
   have hw3v : w (w (w v)) = v := by
     have := DFunLike.congr_fun hw3 v
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hs : v + w v + w (w v) = 0 := by
     have hmem : v + w v + w (w v) ∈ fixedSpace P := by
       rw [hPz]
@@ -226,7 +226,7 @@ theorem three_false {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     have hwinv : w⁻¹ = w * w := inv_eq_of_mul_eq_one_right ((pow_three w).symm.trans hw3)
     have hconj : a * w = w⁻¹ * a := mul_inv_eq_iff_eq_mul.1 (hinvP w hwP)
     have := DFunLike.congr_fun hconj v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hav, hwinv, LinearEquiv.mul_apply] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hav, hwinv, mul_apply_eq_comp] at this
     rw [this, hw2]
     exact U.add_mem hvU hwvU
   have hPU : ∀ x ∈ P, ∀ u ∈ U, x u ∈ U := by
@@ -241,7 +241,7 @@ theorem three_false {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     intro γ hγ u hu
     rcases hcases γ hγ with h | ⟨p, hp, rfl⟩
     · exact hPU γ h u hu
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       exact haU _ (hPU p hp u hu)
   rcases hyp.irreducible.eq_bot_or_eq hΓU le_top with h | h
   · have : v ∈ (⊥ : Submodule (ZMod 2) V) := h ▸ hvU

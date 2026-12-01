@@ -19,7 +19,8 @@ theorem normalizer_zpowers_eq_centralizer_of_sq_eq_one {g : G} (hg : g ^ 2 = 1) 
   refine le_antisymm (fun x hx => ?_) ?_
   · rw [mem_centralizer_singleton_iff]
     by_cases hg1 : g = 1
-    · rw [hg1, mul_one, one_mul]
+    · rw [hg1]
+      exact Commute.one_right x
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp ((mem_normalizer_iff.mp hx g).mp (mem_zpowers g))
     have hk2 : g ^ k = 1 ∨ g ^ k = g := by
       rcases Int.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩

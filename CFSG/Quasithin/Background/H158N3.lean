@@ -12,20 +12,21 @@ theorem not_le_of_rk {V : Type*} [CommGroup V] {A B : Subgroup V} (hA : rk ↥A 
     (hB : rk ↥B = 3) : ¬ A ≤ B := by
   intro hAB
   unfold rk at hA hB
+  rw [Nat.padicValNat_def] at hA hB
   have hA0 : Nat.card ↥A ≠ 0 := by
     intro h0
-    rw [h0, padicValNat_zero_right] at hA
+    rw [h0, multiplicity_zero_right] at hA
     exact absurd hA (by norm_num)
   have hB0 : Nat.card ↥B ≠ 0 := by
     intro h0
-    rw [h0, padicValNat_zero_right] at hB
+    rw [h0, multiplicity_zero_right] at hB
     exact absurd hB (by norm_num)
   have h7 : 2 ^ 7 ∣ Nat.card ↥A := by
-    have h := pow_padicValNat_dvd (p := 2) (n := Nat.card ↥A)
+    have h := pow_multiplicity_dvd 2 (Nat.card ↥A)
     rw [hA] at h
     exact h
   have h7B : 2 ^ 7 ∣ Nat.card ↥B := h7.trans (Subgroup.card_dvd_of_le hAB)
-  have h7le := (padicValNat_dvd_iff_le hB0).1 h7B
+  have h7le := (multiplicity_dvd_iff_le hB0).1 h7B
   omega
 
 theorem eq_of_fixV_normalized {V : Type*} [CommGroup V] {K P : Subgroup (MulAut V)} {z : V}

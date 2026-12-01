@@ -39,7 +39,7 @@ theorem exists_reflect_pair_of_coeff [CharP K 2] {x y : V} (hxy : polar Q x y = 
   intro v hv hfv
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.1 hv
   have hrr : ∀ w z, reflect Q w (reflect Q w z) = z := fun w z => by
-    rw [← LinearEquiv.mul_apply, reflect_mul_self]
+    rw [← mul_apply_eq_comp, reflect_mul_self]
     rfl
   set v := α • x + β • y with hv'
   have hba : reflect Q (x + c₂ • y) v = reflect Q (x + c₁ • y) v := by
@@ -174,7 +174,7 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
     have hsau : polar Q (s a) u = 0 := by rw [← hsu, polar_map_of_mem hs]; exact hau
     have hsbu : polar Q (s b) u = 0 := by rw [← hsu, polar_map_of_mem hs]; exact hbu
     have h0u : h₀ u = u := by
-      rw [hh₀, hg, hg', LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [hh₀, hg, hg', mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
         reflect_apply_of_polar_eq_zero hsbu, reflect_apply_of_polar_eq_zero hsau,
         reflect_apply_of_polar_eq_zero hbu, reflect_apply_of_polar_eq_zero hau]
     exact omegaPlane_pow_apply_of_apply_eq h0u _
@@ -185,16 +185,16 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
     · rw [reflect_apply hQw]
       exact P.sub_mem hv (P.smul_mem _ hw)
   have hgP : ∀ v ∈ P, g v ∈ P := fun v hv => by
-    rw [hg, LinearEquiv.mul_apply]
+    rw [hg, mul_apply_eq_comp]
     exact hrP a haP _ (hrP b hbP v hv)
   have hg'P : ∀ v ∈ P, g' v = v := fun v hv => by
-    rw [hg', LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero (hsPP b hbP v hv),
+    rw [hg', mul_apply_eq_comp, reflect_apply_of_polar_eq_zero (hsPP b hbP v hv),
       reflect_apply_of_polar_eq_zero (hsPP a haP v hv)]
   have hNh₀ : ∀ v, omegaInvNil s (h₀ v) = h₀ (omegaInvNil s v) := fun v => by
-    rw [omegaInvNil_apply, omegaInvNil_apply, map_sub, ← LinearEquiv.mul_apply, hh₀s,
-      LinearEquiv.mul_apply]
+    rw [omegaInvNil_apply, omegaInvNil_apply, map_sub, ← mul_apply_eq_comp, hh₀s,
+      mul_apply_eq_comp]
   have hh₀N : ∀ v ∈ P, h₀ (omegaInvNil s v) = omegaInvNil s (g v) := fun v hv => by
-    rw [← hNh₀, hh₀, LinearEquiv.mul_apply, hg'P v hv]
+    rw [← hNh₀, hh₀, mul_apply_eq_comp, hg'P v hv]
   have hkerP : ∀ v ∈ P, omegaInvNil s v = 0 → v = 0 := by
     intro v hv hNv
     obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.1 hv
@@ -215,7 +215,7 @@ theorem eichler_mem_omegaO2Cent_of_doubled_two [Finite K] [CharP K 2] [FiniteDim
     rw [hh₀N v hv] at hfw
     have e : omegaInvNil s (g v - v) = 0 := by rw [map_sub, hfw, sub_self]
     have hgv := hkerP _ (P.sub_mem (hgP v hv) hv) e
-    have hv0 := hfix v hv (by rw [← LinearEquiv.mul_apply, ← hg]; exact sub_eq_zero.1 hgv)
+    have hv0 := hfix v hv (by rw [← mul_apply_eq_comp, ← hg]; exact sub_eq_zero.1 hgv)
     rw [hv0, map_zero]
   have hhNP : ∀ w ∈ NP, h w ∈ NP := omegaPlane_pow_apply_mem_of_mapsTo hh₀NP _
   have hfixh : ∀ w ∈ NP, h w = w → w = 0 := omegaPlane_fpf_pow_two_pow hh₀NP hfixNP k

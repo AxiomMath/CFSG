@@ -28,7 +28,7 @@ theorem setup [Finite G] {A C : Subgroup G} {t : G} (hC : C = A ⊓ centralizer 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCmem : ∀ g : G, g ∈ C ↔ g ∈ A ∧ g * t = t * g := by
     intro g
-    rw [hC, mem_inf, mem_centralizer_singleton_iff]
+    rw [hC, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   obtain ⟨g₀, hg₀⟩ := hRcyc.exists_generator
   set x : G := ((g₀ : C) : G) with hx
   have hxo : orderOf x = 4 := by

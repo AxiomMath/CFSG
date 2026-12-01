@@ -233,7 +233,7 @@ theorem s16g_exists_fixing_space {ι : Type} [Fintype ι] [DecidableEq ι] {K : 
     have hρUe : ρU e = 1 := by
       have h := congrArg (fun x : (↥U →ₗ[K] ↥U)ˣ => (x : ↥U →ₗ[K] ↥U)) he_mem
       simpa using h
-    have hfix : ρU e ⟨u, hu⟩ = ⟨u, hu⟩ := by rw [hρUe, Module.End.one_apply]
+    have hfix : ρU e ⟨u, hu⟩ = ⟨u, hu⟩ := by rw [hρUe, one_apply_eq_self]
     exact hne' (Subtype.ext_iff.mp hfix)
   have hrange : Nat.card ρU.toHomUnits.range = p :=
     ((Nat.dvd_prime hp).mp hrange_dvd).resolve_left hrange_ne_one
@@ -268,7 +268,7 @@ theorem s16g_exists_fixing_space {ι : Type} [Fintype ι] [DecidableEq ι] {K : 
     have hρUx : ρU x = 1 := by
       have h := congrArg (fun y : (↥U →ₗ[K] ↥U)ˣ => (y : ↥U →ₗ[K] ↥U)) hxker
       simpa using h
-    have hfix : ρU x ⟨u, hu⟩ = ⟨u, hu⟩ := by rw [hρUx, Module.End.one_apply]
+    have hfix : ρU x ⟨u, hu⟩ = ⟨u, hu⟩ := by rw [hρUx, one_apply_eq_self]
     have hρu : ρ (x : ↥E) u = u := Subtype.ext_iff.mp hfix
     change (((x : ↥E) : Matrix.GeneralLinearGroup ι K) : Matrix ι ι K) *ᵥ u = u
     rw [← hρ]
@@ -295,13 +295,13 @@ theorem s16g_exists_fixing_space {ι : Type} [Fintype ι] [DecidableEq ι] {K : 
       refine ⟨?_, hUinv e u hu.2⟩
       have hgu : ρ g u = u := by
         have h := LinearMap.mem_ker.mp hu.1
-        rw [LinearMap.sub_apply, Module.End.one_apply] at h
+        rw [LinearMap.sub_apply, one_apply_eq_self] at h
         exact sub_eq_zero.mp h
       have hge : ρ g * ρ e = ρ e * ρ g := by
         rw [← map_mul, ← map_mul]
         exact congrArg ρ (Subtype.ext (hc g g.2 e e.2))
       refine LinearMap.mem_ker.mpr ?_
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       calc ρ g (ρ e u) = (ρ g * ρ e) u := rfl
         _ = (ρ e * ρ g) u := by rw [hge]
         _ = ρ e (ρ g u) := rfl
@@ -321,13 +321,13 @@ theorem s16g_exists_fixing_space {ι : Type} [Fintype ι] [DecidableEq ι] {K : 
           exact w.2
         have hwfix : ρ g (w : ι → K) = (w : ι → K) := by
           have h' := LinearMap.mem_ker.mp hwC.1
-          rw [LinearMap.sub_apply, Module.End.one_apply] at h'
+          rw [LinearMap.sub_apply, one_apply_eq_self] at h'
           exact sub_eq_zero.mp h'
         exact Subtype.ext (show ((ρU g) w : ι → K) = (w : ι → K) from hwfix)
     have huC : u ∈ C := by
       refine ⟨?_, hu⟩
       refine LinearMap.mem_ker.mpr ?_
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hgfix
     rw [hCbot, Submodule.mem_bot] at huC
     exact huC

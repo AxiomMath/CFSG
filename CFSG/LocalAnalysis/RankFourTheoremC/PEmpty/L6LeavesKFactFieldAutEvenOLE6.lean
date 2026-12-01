@@ -16,9 +16,8 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.ComponentClassification.CatLeaf
   (lieOrderNumerator lieOrderDivisor LieOrderFormulasInput)
 
-set_option linter.unusedVariables false in
 theorem twoLocalWhen_E6
-    (hLie : LieOrderFormulasInput) : TwoLocalWhen .E6 (fun _ _ => True) := by
+    (_hLie : LieOrderFormulasInput) : TwoLocalWhen .E6 (fun _ _ => True) := by
   intro K _ _ _ _ n f f₀ p _ hadm hmodel _ hp hp5 hpK _ hf
   have hf1 : 1 ≤ f := hadm.2.1
   have hf₀ : 1 ≤ f₀ := by
@@ -45,7 +44,6 @@ theorem twoLocalWhen_E6
     let θ : K ≃* adjointGroup Tag.E6 F := e.trans
       ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
         QuotientGroup.quotientBot)
-    have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
     obtain ⟨r, hr, hrdvd, hrq, hrN⟩ :=
       OLExc.exists_ppd_prime_not_dvd_normalizer .E6 hf hf₀ hFcard θ hp
       (by norm_num) (fun h => by omega) hpe

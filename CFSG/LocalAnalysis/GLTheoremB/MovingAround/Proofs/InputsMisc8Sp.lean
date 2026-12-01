@@ -1487,7 +1487,7 @@ theorem thetaA0_injective : Function.Injective thetaA0 := theta_injective _ _ _
 
 theorem mem_CA0 {g : GL V₄ (ZMod 3)} :
     g ∈ CA0 ↔ g ∈ StatedSp 2 (ZMod 3) ∧ g * A0G = A0G * g := by
-  rw [CA0, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [CA0, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem range_thetaA0 : thetaA0.range = CA0 := by
   ext g

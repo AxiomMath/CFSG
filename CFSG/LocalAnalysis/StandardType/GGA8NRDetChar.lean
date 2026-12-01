@@ -45,7 +45,7 @@ private noncomputable def a8nr_toLin :
   map_mul' σ τ := by
     apply LinearEquiv.ext
     intro v
-    simp only [LinearEquiv.mul_apply, a8nrToLinEquiv_apply, MulAut.mul_apply, ofAdd_toAdd]
+    simp only [mul_apply_eq_comp, a8nrToLinEquiv_apply, MulAut.mul_apply, ofAdd_toAdd]
 
 private def a8nrPsiFun (u : (ZMod 7)ˣ) : Multiplicative (ZMod 3) :=
   ofAdd <| match (u : ZMod 7).val with

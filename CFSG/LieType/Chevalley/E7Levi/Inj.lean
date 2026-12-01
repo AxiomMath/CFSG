@@ -200,7 +200,7 @@ theorem nuE7_injective [CharP K 2] : Function.Injective (nuE7 τ K) := by
   have hgfix : ∀ v, ((g : ModGL τ K) : Module.End K (RootModule τ K)) (e7Emb τ K v) =
       e7Emb τ K v := by
     intro v
-    rw [nuE7_apply g v, hg, Units.val_one, Module.End.one_apply]
+    rw [nuE7_apply g v, hg, Units.val_one, one_apply_eq_self]
   obtain ⟨⟨v, h, u, u'⟩, ⟨hv, hh, hu, hu', hgeq⟩, -⟩ := existsUnique_supportedCell_factors g.2
   simp only at hv hh hu hu' hgeq
   have hhQ : h ∈ subsystemGroup τ K (e7Set τ) := supportedTorus_le_subsystemGroup _ hh
@@ -235,8 +235,8 @@ theorem nuE7_injective [CharP K 2] : Function.Injective (nuE7 τ K) := by
         (((u'⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K (e7Lat τ γ'))) =
         ((u'⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K (e7Lat τ γ')) := by
       rw [e1, hgfix]
-    rw [hn, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, e2,
-      Units.val_mul, Module.End.mul_apply]
+    rw [hn, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, e2,
+      Units.val_mul, mul_apply_eq_comp]
   have hvγ : ∀ γ ∈ parabolicRoots τ (e7Set τ), v • γ = γ := by
     intro γ hγ
     have hmaps := mapsRootLines_canonicalRep (R := K) v

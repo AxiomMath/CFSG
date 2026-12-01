@@ -222,7 +222,7 @@ theorem flag_of_mem_D {k j : ℕ} (hk : k < 1024) (hj : j < 128) {x : J}
     exact Bool.false_ne_true hl
   unfold c24671flag c24671flagF
   rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, allFix_of hsq, anyMv_of hmv, hcube]
-  try rfl
+  rfl
 
 theorem card_D_slvl_le : Nat.card {x : J // x ∈ D ∧ x ∈ slvl 0} ≤ 22 := by
   have key : ∀ x : {x : J // x ∈ D ∧ x ∈ slvl 0}, ∃ k j : ℕ, k < 1024 ∧ j < 128 ∧

@@ -216,7 +216,7 @@ theorem map_centralizer_singleton {G : Type*} [Group G] (ψ : MulAut G) (z : G) 
   apply le_antisymm
   · rintro _ ⟨c, hc, rfl⟩
     have hc' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hc']
   · intro c hc

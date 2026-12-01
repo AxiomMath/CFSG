@@ -26,24 +26,24 @@ variable {X : Type} [Group X] [Finite X] {E : Set X}
 omit [Finite X] in
 theorem isTriangle_of_mk_ne (hS : Setup X E) {y y' c : X} (hy : y ∈ E) (hy' : y' ∈ E)
     (hc : c ∈ E) (hyy' : Commute y y') (hne : y ≠ y')
-    (hfib : QuotientGroup.mk' (derivedSeries X 2) c ≠ QuotientGroup.mk' (derivedSeries X 2) y) :
+    (hfib : QuotientGroup.mk' (Subgroup.derivedSeries X 2) c ≠ QuotientGroup.mk' (Subgroup.derivedSeries X 2) y) :
     IsTriangle E y c y' := by
-  have hyy'mk : QuotientGroup.mk' (derivedSeries X 2) y =
-      QuotientGroup.mk' (derivedSeries X 2) y' := mk_eq_mk_of_commute hS hy hy' hyy'
+  have hyy'mk : QuotientGroup.mk' (Subgroup.derivedSeries X 2) y =
+      QuotientGroup.mk' (Subgroup.derivedSeries X 2) y' := mk_eq_mk_of_commute hS hy hy' hyy'
   refine ⟨hy, hy', hc, hne, hyy', ?_, ?_⟩
   · intro hyc
     exact hfib (mk_eq_mk_of_commute hS hy hc hyc).symm
   · intro hy'c
-    have h : QuotientGroup.mk' (derivedSeries X 2) c =
-        QuotientGroup.mk' (derivedSeries X 2) y :=
+    have h : QuotientGroup.mk' (Subgroup.derivedSeries X 2) c =
+        QuotientGroup.mk' (Subgroup.derivedSeries X 2) y :=
       (mk_eq_mk_of_commute hS hy' hc hy'c).symm.trans hyy'mk.symm
     exact hfib h
 
 theorem orderOf_mul_mul_eq_four_of_mk_ne (hS : Setup X E) {y y' c : X} (hy : y ∈ E)
     (hy' : y' ∈ E) (hc : c ∈ E) (hyy' : Commute y y') (hne : y ≠ y')
-    (hfib : QuotientGroup.mk' (derivedSeries X 2) c ≠ QuotientGroup.mk' (derivedSeries X 2) y) :
+    (hfib : QuotientGroup.mk' (Subgroup.derivedSeries X 2) c ≠ QuotientGroup.mk' (Subgroup.derivedSeries X 2) y) :
     orderOf (y * y' * c) = 4 := by
-  let φ : X →* X ⧸ derivedSeries X 2 := QuotientGroup.mk' (derivedSeries X 2)
+  let φ : X →* X ⧸ Subgroup.derivedSeries X 2 := QuotientGroup.mk' (Subgroup.derivedSeries X 2)
   change φ c ≠ φ y at hfib
   have htri : IsTriangle E y c y' :=
     isTriangle_of_mk_ne hS hy hy' hc hyy' hne hfib
@@ -66,7 +66,7 @@ theorem orderOf_mul_mul_eq_four_of_mk_ne (hS : Setup X E) {y y' c : X} (hy : y �
 
 theorem commute_conj_of_mk_ne (hS : Setup X E) {y y' c : X} (hy : y ∈ E) (hy' : y' ∈ E)
     (hc : c ∈ E) (hyy' : Commute y y')
-    (hfib : QuotientGroup.mk' (derivedSeries X 2) c ≠ QuotientGroup.mk' (derivedSeries X 2) y) :
+    (hfib : QuotientGroup.mk' (Subgroup.derivedSeries X 2) c ≠ QuotientGroup.mk' (Subgroup.derivedSeries X 2) y) :
     Commute ((y * y') * c * (y * y')⁻¹) c := by
   by_cases h_eq : y = y'
   · subst h_eq
@@ -96,9 +96,9 @@ theorem commute_conj_of_mk_ne (hS : Setup X E) {y y' c : X} (hy : y ∈ E) (hy' 
 
 theorem exists_conj_eq_of_mk_ne (h86 : Lemma8_6) (hS : Setup X E) {y y' c : X} (hy : y ∈ E)
     (hy' : y' ∈ E) (hc : c ∈ E) (hyy' : Commute y y') (hne : y ≠ y')
-    (hfib : QuotientGroup.mk' (derivedSeries X 2) c ≠ QuotientGroup.mk' (derivedSeries X 2) y) :
+    (hfib : QuotientGroup.mk' (Subgroup.derivedSeries X 2) c ≠ QuotientGroup.mk' (Subgroup.derivedSeries X 2) y) :
     ∃ c' ∈ E, Commute c c' ∧ c' ≠ c ∧ (c' * c) * y' * (c' * c)⁻¹ = y := by
-  let φ : X →* X ⧸ derivedSeries X 2 := QuotientGroup.mk' (derivedSeries X 2)
+  let φ : X →* X ⧸ Subgroup.derivedSeries X 2 := QuotientGroup.mk' (Subgroup.derivedSeries X 2)
   change φ c ≠ φ y at hfib
   have hyy'mk : φ y = φ y' := mk_eq_mk_of_commute hS hy hy' hyy'
   have hfib' : φ c ≠ φ y' := fun h => hfib (h.trans hyy'mk.symm)

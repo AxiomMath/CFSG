@@ -23,7 +23,7 @@ theorem index_fixV_zpowers_eq {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [F
   have hcard : Nat.card (CFSG.Quasithin.fixV (zpowers a)) = Nat.card (LinearMap.ker (f - 1)) := by
     refine Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun v => ?_)
     rw [CFSG.Quasithin.mem_fixV_zpowers_iff_apply, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
     constructor
     · intro hv
       exact congrArg Multiplicative.toAdd ((h (Multiplicative.toAdd v)).symm.trans hv)
@@ -218,7 +218,7 @@ theorem two_mul_le_of_gsIrreducible {X : Type} [Group X] (hq : CFSG.Open.IsQuasi
       rintro v ⟨hvU, hvk⟩
       have hsv : s v = v := by
         have hvk' : v ∈ LinearMap.ker (s.toLinearMap - 1) := hvk
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hvk'
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hvk'
         exact hvk'
       have hv : v ∈ U ⊓ S := ⟨hvU, hsv ▸ hsU v hvU⟩
       rw [hinf] at hv

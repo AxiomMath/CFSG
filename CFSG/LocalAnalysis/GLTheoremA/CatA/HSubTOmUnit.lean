@@ -36,7 +36,7 @@ theorem spSupported_q2_le_om8 {t : StatedSp 4 (ZMod 2)} (ht3 : t ^ 3 = 1)
     intro v
     have h := congrArg
       (fun e : Module.End (ZMod 2) (Fin 4 ⊕ Fin 4 → ZMod 2) => e v) hcommE.eq
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   let f : (Fin 4 ⊕ Fin 4 → ZMod 2) →+ ZMod 2 :=
     { toFun := fun v => Q8 (spEnd g v) + Q8 v
       map_zero' := by simp
@@ -91,14 +91,14 @@ theorem spSupported_q2_le_om8 {t : StatedSp 4 (ZMod 2)} (ht3 : t ^ 3 = 1)
     have hga : spEnd g a = a := hfix a ha
     have hgb : spEnd g b ∈ movV t := apply_mem_movV_of_commute hcomm hb
     have hcalc : (spEnd g - 1) (a + b) = spEnd g b - b := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_add, hga]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_add, hga]
       abel
     rw [hcalc]
     exact Submodule.sub_mem (movV t) hgb hb
   have hinv : ∀ w ∈ LinearMap.range (spEnd g - 1), spEnd t w ∈ LinearMap.range (spEnd g - 1) := by
     rintro w ⟨v, rfl⟩
     refine ⟨spEnd t v, ?_⟩
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub, hgT v]
   have heven : Even (Module.finrank (ZMod 2) (LinearMap.range (spEnd g - 1))) :=
     even_finrank_of_le_movV hWle hinv

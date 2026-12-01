@@ -21,12 +21,12 @@ theorem isSolvable_pi {ι : Type*} [Fintype ι] {G : ι → Type*} [∀ i, Group
   intro x hx
   rw [Subgroup.mem_bot]
   funext i
-  have h1 : (derivedSeries (∀ i, G i) (∑ i, n i)).map (Pi.evalMonoidHom G i) ≤
-      derivedSeries (G i) (∑ i, n i) := map_derivedSeries_le_derivedSeries _ _
-  have h2 : derivedSeries (G i) (∑ i, n i) ≤ derivedSeries (G i) (n i) :=
-    derivedSeries_antitone (G i)
+  have h1 : (Subgroup.derivedSeries (∀ i, G i) (∑ i, n i)).map (Pi.evalMonoidHom G i) ≤
+      Subgroup.derivedSeries (G i) (∑ i, n i) := Subgroup.map_derivedSeries_le_derivedSeries _ _
+  have h2 : Subgroup.derivedSeries (G i) (∑ i, n i) ≤ Subgroup.derivedSeries (G i) (n i) :=
+    Subgroup.derivedSeries_antitone (G := G i)
       (Finset.single_le_sum (fun j _ => Nat.zero_le (n j)) (Finset.mem_univ i))
-  have h3 : x i ∈ derivedSeries (G i) (n i) := h2 (h1 (Subgroup.mem_map_of_mem _ hx))
+  have h3 : x i ∈ Subgroup.derivedSeries (G i) (n i) := h2 (h1 (Subgroup.mem_map_of_mem _ hx))
   rw [hn i, Subgroup.mem_bot] at h3
   exact h3
 

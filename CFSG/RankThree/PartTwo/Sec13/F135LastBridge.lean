@@ -32,12 +32,12 @@ theorem br_lin_apply [Module (ZMod 3) (Additive V)] (σ : MulAut V) (w : Additiv
 
 theorem br_lin_one [Module (ZMod 3) (Additive V)] : br_lin (1 : MulAut V) = 1 := by
   refine LinearMap.ext fun w => ?_
-  rw [br_lin_apply, MulAut.one_apply, Module.End.one_apply, ofMul_toMul]
+  rw [br_lin_apply, MulAut.one_apply, one_apply_eq_self, ofMul_toMul]
 
 theorem br_lin_mul [Module (ZMod 3) (Additive V)] (σ τ : MulAut V) :
     br_lin (σ * τ) = br_lin σ * br_lin τ := by
   refine LinearMap.ext fun w => ?_
-  simp only [Module.End.mul_apply, br_lin_apply, MulAut.mul_apply, toMul_ofMul]
+  simp only [mul_apply_eq_comp, br_lin_apply, MulAut.mul_apply, toMul_ofMul]
 
 @[expose] def br_rep [Module (ZMod 3) (Additive V)] {B : Type*} [Group B] (ρ : B →* MulAut V) :
     Representation (ZMod 3) B (Additive V) where
@@ -55,13 +55,13 @@ theorem br_iff [Module (ZMod 3) (Additive V)] (σ : MulAut V) : σ = 1 ↔ br_li
     exact br_lin_one
   · refine MulEquiv.ext fun v => ?_
     have hv := congrArg (fun T : Additive V →ₗ[ZMod 3] Additive V => T (Additive.ofMul v)) h
-    simp only [br_lin_apply, toMul_ofMul, Module.End.one_apply] at hv
+    simp only [br_lin_apply, toMul_ofMul, one_apply_eq_self] at hv
     rw [MulAut.one_apply]
     exact Equiv.injective Additive.ofMul hv
 
 theorem br_lin_sub_one_apply [Module (ZMod 3) (Additive V)] (σ : MulAut V) (v : V) :
     (br_lin σ - 1) (Additive.ofMul v) = Additive.ofMul (σ v) - Additive.ofMul v := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, br_lin_apply, toMul_ofMul]
+  rw [LinearMap.sub_apply, one_apply_eq_self, br_lin_apply, toMul_ofMul]
 
 theorem br_fixed_card_eq [Module (ZMod 3) (Additive V)] (σ : MulAut V) :
     Nat.card (fixedSubgroup σ) = Nat.card (LinearMap.ker (br_lin σ - 1)) := by

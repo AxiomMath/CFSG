@@ -25,11 +25,11 @@ public theorem isPGroup_quotient_of_pPrime_order_elements_mem
   rw [IsPGroup.iff_orderOf]
   intro z
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective N z
-  let v : ℕ := padicValNat p (orderOf x)
+  let v : ℕ := multiplicity p (orderOf x)
   let a : ℕ := p ^ v
   have hord_ne : orderOf x ≠ 0 := ne_of_gt (orderOf_pos x)
   have ha_dvd : a ∣ orderOf x := by
-    simpa [a, v] using (pow_padicValNat_dvd (p := p) (n := orderOf x))
+    simp [a, v]
   have horder_pow : orderOf (x ^ a) = orderOf x / a := by
     rw [orderOf_pow, Nat.gcd_eq_right_iff_dvd.mpr ha_dvd]
   have hp_not_dvd : ¬ p ∣ orderOf (x ^ a) := by
@@ -43,8 +43,8 @@ public theorem isPGroup_quotient_of_pPrime_order_elements_mem
         orderOf x = a * (orderOf x / a) := hfactor.symm
         _ = p ^ v * (p * k) := by rw [hk]
         _ = p ^ (v + 1) * k := by rw [pow_succ, mul_assoc]
-    have hv_succ : v + 1 ≤ padicValNat p (orderOf x) :=
-      (padicValNat_dvd_iff_le hord_ne).mp hsucc_dvd
+    have hv_succ : v + 1 ≤ multiplicity p (orderOf x) :=
+      (multiplicity_dvd_iff_le hord_ne).mp hsucc_dvd
     simp [v] at hv_succ
   have hxpow_N : x ^ a ∈ N := hN (x ^ a) hp_not_dvd
   have hqpow : (QuotientGroup.mk' N x) ^ a = 1 := by

@@ -23,7 +23,7 @@ theorem card_F7 : Nat.card F7 = 20160 := by
   decide
 
 theorem factorization_card_F7 : (Nat.card F7).factorization 2 = 6 := by
-  rw [card_F7, Nat.factorization_def _ Nat.prime_two]
+  rw [card_F7]
   decide +kernel
 
 theorem exists_sylow_conj (P : Subgroup F7) (hP : Nat.card P = 64) (S0 : Sylow 2 F7) :

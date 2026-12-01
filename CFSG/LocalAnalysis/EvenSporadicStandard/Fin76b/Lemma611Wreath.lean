@@ -107,8 +107,8 @@ theorem exists_noncentral_small_commutator {z α t : K} {C : Subgroup K}
       _ = q t := by rw [hzt]
   have htM : q t ∈ N₁ ⊔ N₂ := by
     apply commutator_le_of_index_two hidx
-    have := map_derivedSeries_le_derivedSeries q 1
-    rw [derivedSeries_one, derivedSeries_one] at this
+    have := Subgroup.map_derivedSeries_le_derivedSeries q 1
+    rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
     exact this ⟨t, htcomm, rfl⟩
   have haM : q α ∈ N₁ ⊔ N₂ := by
     by_contra hnot

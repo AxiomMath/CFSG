@@ -64,7 +64,7 @@ theorem exactShape_quotient_oddCore {t : H} {B : Subgroup H} {m : ℕ} (ht : ord
     rintro _ ⟨b, hb, rfl⟩
     rw [mem_centralizer_singleton_iff]
     have := mem_centralizer_singleton_iff.1 (hBt hb)
-    simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+    exact this.map (QuotientGroup.mk' P)
   ·
     intro x hx
     obtain ⟨c, hc, rfl⟩ := exists_centralizer_preimage hPodd ht1 hx
@@ -101,7 +101,7 @@ theorem exactShape_quotient_oddCore {t : H} {B : Subgroup H} {m : ℕ} (ht : ord
       · rw [zpowers_le, mem_centralizer_iff]
         rintro _ ⟨b, hb, rfl⟩
         have := mem_centralizer_singleton_iff.1 (hBt hb)
-        simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+        exact this.map (QuotientGroup.mk' P)
       · rw [zpowers_le, mem_centralizer_singleton_iff]
 
 end Quot

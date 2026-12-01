@@ -18,7 +18,7 @@ theorem cSideFacts_centQ_inv :
   have hW : WeakHyp C Q := WeakHyp.of_aschbacherHyp hC
   have : Finite Q := hW.finite_Q
   have : Finite C := hW.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hW.isExtraspecialPGroup
   obtain ⟨S⟩ := hW.nonempty_setup
   by_cases htL : t ∈ commutator C

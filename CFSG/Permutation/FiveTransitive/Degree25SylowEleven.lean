@@ -183,9 +183,7 @@ theorem eleven_not_dvd_five_point_stabilizer_of_not_alternating
   have hOdvd : Fintype.card O ∣ 121 :=
     ⟨Fintype.card R, horbit'.symm⟩
   have hOcard : Fintype.card O = 11 := by
-    interval_cases Fintype.card O
-    all_goals try norm_num at hOdvd
-    all_goals omega
+    interval_cases Fintype.card O <;> omega
   have hRcard : Nat.card R = 11 := by
     rw [Nat.card_eq_fintype_card]
     rw [hOcard] at horbit'

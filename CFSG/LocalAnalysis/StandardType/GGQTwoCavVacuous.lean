@@ -181,7 +181,7 @@ theorem not_full_tits_of_marking
     have hv := hlab'
     simp only [LargeEvenInLambda2, htag] at hv
     exact hv.2.2
-  try rw [LargeEvenRawDatumLegacy] at hraw
+  rw [LargeEvenRawDatumLegacy] at hraw
   rw [htag, hn] at hraw
   dsimp at hraw
   obtain ⟨K, hField, hFinite, hcard, hs, hna, θ, hP⟩ := hraw

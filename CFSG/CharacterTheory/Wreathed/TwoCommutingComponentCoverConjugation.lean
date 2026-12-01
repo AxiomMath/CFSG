@@ -36,7 +36,7 @@ theorem centralizer_map_equiv {H : Type v} [Group H] (phi : G ≃* H) (x : G) :
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     apply phi.injective
     simpa only [map_mul, phi.apply_symm_apply] using
-      Subgroup.mem_centralizer_singleton_iff.mp hh
+      (Subgroup.mem_centralizer_singleton_iff.mp hh).eq
 
 @[expose] def centralizerEquiv {H : Type v} [Group H] (phi : G ≃* H) (x : G) :
     Subgroup.centralizer ({x} : Set G) ≃* Subgroup.centralizer ({phi x} : Set H) :=

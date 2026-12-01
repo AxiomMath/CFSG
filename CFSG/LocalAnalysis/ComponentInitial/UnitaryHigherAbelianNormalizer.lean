@@ -23,7 +23,7 @@ variable {p : ℕ} [Fact p.Prime] {Q : Type*} [AddCommGroup Q] [Module (ZMod p) 
 
 theorem gl_inv_apply_apply (g : LinearMap.GeneralLinearGroup (ZMod p) Q) (q : Q) :
     (↑g⁻¹ : Module.End (ZMod p) Q) ((g : Module.End (ZMod p) Q) q) = q := by
-  rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem conj_mem_of_subgroupOf_normal {U : Subgroup (LinearMap.GeneralLinearGroup (ZMod p) Q)}
     (hTU : T ≤ U) (hTn : (T.subgroupOf U).Normal) : ∀ u ∈ U, ∀ t ∈ T, u * t * u⁻¹ ∈ T :=
@@ -104,7 +104,7 @@ theorem operatorConjHom_apply_apply {U : Subgroup (LinearMap.GeneralLinearGroup 
         ((a : Module.End (ZMod p) Q) q) =
       ((operatorConjHom hTn u a : operatorAlgebra T) : Module.End (ZMod p) Q)
         (((u : LinearMap.GeneralLinearGroup (ZMod p) Q) : Module.End (ZMod p) Q) q) := by
-  rw [coe_operatorConjHom_apply, Module.End.mul_apply, Module.End.mul_apply, gl_inv_apply_apply]
+  rw [coe_operatorConjHom_apply, mul_apply_eq_comp, mul_apply_eq_comp, gl_inv_apply_apply]
 
 theorem operatorConjHom_eq_one_iff {U : Subgroup (LinearMap.GeneralLinearGroup (ZMod p) Q)}
     (hTn : ∀ u ∈ U, ∀ t ∈ T, u * t * u⁻¹ ∈ T) (hcomm : ∀ g ∈ T, ∀ h ∈ T, g * h = h * g)
@@ -139,8 +139,8 @@ theorem operatorConjHom_eq_one_iff {U : Subgroup (LinearMap.GeneralLinearGroup (
           ((a : Module.End (ZMod p) Q) s)
       change (b : Module.End (ZMod p) Q) s =
         ((u : LinearMap.GeneralLinearGroup (ZMod p) Q) : Module.End (ZMod p) Q) s at hb
-      rw [← Module.End.mul_apply, hc a, Module.End.mul_apply, ← hb, ← Module.End.mul_apply,
-        ← Module.End.mul_apply, mul_comm_of_mem_operatorAlgebra hcomm a.2 b.2]
+      rw [← mul_apply_eq_comp, hc a, mul_apply_eq_comp, ← hb, ← mul_apply_eq_comp,
+        ← mul_apply_eq_comp, mul_comm_of_mem_operatorAlgebra hcomm a.2 b.2]
     rw [hub]
     exact b.2
   · intro hu

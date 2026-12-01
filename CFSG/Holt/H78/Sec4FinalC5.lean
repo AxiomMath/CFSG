@@ -53,18 +53,18 @@ theorem dIter_eq_of_commutator_eq {N : Subgroup G} (hN : ⁅N, N⁆ = N) (k : �
   | zero => rfl
   | succ k ih => rw [dIter_succ, ih, hN]
 
-theorem dIter_top (k : ℕ) : dIter k (⊤ : Subgroup G) = derivedSeries G k := by
+theorem dIter_top (k : ℕ) : dIter k (⊤ : Subgroup G) = Subgroup.derivedSeries G k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [dIter_succ, ih, derivedSeries_succ]
+  | succ k ih => rw [dIter_succ, ih, Subgroup.derivedSeries_succ]
 
 theorem dIter_le_map_ker {H : Subgroup G} {S : Type*} [Group S] (f : H →* S) {k : ℕ}
-    (hk : derivedSeries S k = ⊥) : dIter k H ≤ f.ker.map H.subtype := by
-  have h1 : dIter k H = (derivedSeries H k).map H.subtype := by
+    (hk : Subgroup.derivedSeries S k = ⊥) : dIter k H ≤ f.ker.map H.subtype := by
+  have h1 : dIter k H = (Subgroup.derivedSeries H k).map H.subtype := by
     rw [← dIter_top, map_dIter, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [h1]
   refine Subgroup.map_mono fun x hx => ?_
-  have h2 := map_derivedSeries_le_derivedSeries f k ⟨x, hx, rfl⟩
+  have h2 := Subgroup.map_derivedSeries_le_derivedSeries f k ⟨x, hx, rfl⟩
   rw [hk] at h2
   exact Subgroup.mem_bot.mp h2
 

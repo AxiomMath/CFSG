@@ -23,7 +23,7 @@ private lemma fk_fr_aux_smul_eq_zero_or_eq (hQ : Q.Nondegenerate) {u v : V} (hu 
       (((reflOf Q u hu : OGroup Q) : V ≃ₗ[ZMod 3] V) v) = v := by
     have h := congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V) v)
       (reflOf_mul_self u hu)
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, Subgroup.coe_one] at h
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, Subgroup.coe_one] at h
     simpa using h
   have hc2 : c * c = 1 := by
     have h := congrArg (fun x => ((reflOf Q u hu : OGroup Q) : V ≃ₗ[ZMod 3] V) x) hcv
@@ -111,7 +111,7 @@ theorem fk_fr_polar_eq_zero (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 
         ((reflOf Q v hv : OGroup Q) : V ≃ₗ[ZMod 3] V)
         (((reflOf Q u hu : OGroup Q) : V ≃ₗ[ZMod 3] V) v) := by
       have h := congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V) v) hcomm'
-      simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using h
+      simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using h
     have hav_mem : ((reflOf Q u hu : OGroup Q) : V ≃ₗ[ZMod 3] V) v ∈
         Submodule.span (ZMod 3) {v} := by
       rw [← ff_commSp_reflOf hQ hv, mem_commSp_iff (reflOf_mul_self v hv)]

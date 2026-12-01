@@ -40,7 +40,7 @@ theorem a6c_nontriv {Z U₁ K : Subgroup G} (hgen : ⁅U₁, K⁆ ⊔ Z = U₁) 
   apply hlt
   unfold mIdx
   rw [h3]
-  simp
+  simp [padicValNat]
 
 theorem a6c_not_irr (hNo : A6NoIrr5) {Z U₁ K : Subgroup G} (hKA : KbarIsA6 K)
     (hab : IsElemAbelian 2 U₁) (hZU : Z ≤ U₁) (hKZ : K ≤ Subgroup.normalizer (Z : Set G))

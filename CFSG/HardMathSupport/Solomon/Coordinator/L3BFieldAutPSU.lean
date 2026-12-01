@@ -101,7 +101,7 @@ theorem l3bf_fixed_of_zeta {K : Type} [Field K] [Finite K] (F₀ : Subfield K) {
         Nat.pow_le_pow_right (by omega) h2'
       rw [← hd] at this
       nlinarith
-  have hone := (finrank_eq_one_iff_of_nonzero' (K := E) (V := F₀) (1 : F₀) one_ne_zero).1 hfr
+  have hone := (finrank_eq_one_iff_of_ne_zero' (K := E) (V := F₀) (1 : F₀) one_ne_zero).1 hfr
   intro x
   obtain ⟨c, hc⟩ := hone x
   have hcx : x = (c : F₀) := by

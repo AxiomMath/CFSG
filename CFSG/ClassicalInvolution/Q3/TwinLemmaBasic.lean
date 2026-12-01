@@ -108,10 +108,10 @@ theorem mem_normalizer_commutator {U : Subgroup Y} [U.Normal] {s : Y} (g : Y)
       ext x
       constructor
       · rintro ⟨y, hy, rfl⟩
-        exact Subgroup.Normal.conj_mem ‹U.Normal› y hy g
+        exact Subgroup.Normal.conj_mem y hy g
       · intro hx
         refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-        · simpa using Subgroup.Normal.conj_mem ‹U.Normal› x hx g⁻¹
+        · simpa using Subgroup.Normal.conj_mem x hx g⁻¹
         · simp [MulAut.conj_apply, mul_assoc]
     have hs : (MulAut.conj g).toMonoidHom s = s := by
       simp [MulAut.conj_apply, hgs]

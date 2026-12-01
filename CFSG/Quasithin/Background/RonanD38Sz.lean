@@ -107,7 +107,9 @@ theorem three_add_rk_le_of_binaryNaturalSz {W : Type*} [CommGroup W] [Finite W]
   have hc := card_eq_of_binaryNaturalSz hZU h
   have : rk ↥U = rk ↥Z + 4 * f := by
     unfold rk
-    rw [hc, padicValNat.mul Nat.card_pos.ne' (by positivity), padicValNat.prime_pow]
+    rw [hc]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul Nat.card_pos.ne' (by positivity), Nat.multiplicity_prime_pow]
   omega
 
 end Degree

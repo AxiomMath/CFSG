@@ -80,7 +80,7 @@ private theorem k328xl_blockDiag3_seven_mul {F : Type} [Field F] [Fintype F] [De
       blockDiag3 F 7 (A₀ * B₀) (A₁ * B₁) (A₂ * B₂) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [blockDiag3, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply]
+    simp [blockDiag3, Matrix.mul_apply, Fin.sum_univ_seven, Matrix.one_apply]
 
 private theorem k328xl_blockDiag3_six_one {F : Type} [Field F] [Fintype F] [DecidableEq F] :
     blockDiag3 F 6 1 1 1 = 1 := by

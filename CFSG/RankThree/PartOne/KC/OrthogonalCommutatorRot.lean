@@ -54,7 +54,7 @@ theorem mem_rotGroup_iff {hQ : Q.polarBilin.Nondegenerate} (h2 : finrank K W = 2
       ext v
       have hv : y v - v ∈ commSpace y := sub_mem_commSpace y v
       rw [hbot, Submodule.mem_bot, sub_eq_zero] at hv
-      rw [hv, LinearEquiv.coe_one, id]
+      rw [hv, FunLike.coe_one_eq_id, id]
     · right
       have hfix0 : finrank K (fixSpace y) = 0 := by omega
       have hbot : fixSpace y = ⊥ := Submodule.finrank_eq_zero.mp hfix0

@@ -46,7 +46,7 @@ theorem planeThreeLin_single_inl {F : Type} [Field F] [CharP F 2] {s : ℕ} (i :
 theorem planeThreeLin_sq_single_inl {F : Type} [Field F] [CharP F 2] {s : ℕ} (i : Fin s) :
     (planeThreeLin (F := F) s i ^ 2) (Pi.single (Sum.inl i) 1) =
       Pi.single (Sum.inl i) 1 + Pi.single (Sum.inr i) 1 := by
-  rw [pow_two, LinearEquiv.mul_apply, planeThreeLin_eq_matVec, planeThreeLin_eq_matVec,
+  rw [pow_two, mul_apply_eq_comp, planeThreeLin_eq_matVec, planeThreeLin_eq_matVec,
     Matrix.mulVec_mulVec, ← pow_two]
   exact planeThree_sq_single_inl i
 

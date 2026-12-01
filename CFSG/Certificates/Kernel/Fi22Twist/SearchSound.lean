@@ -376,7 +376,7 @@ theorem pass_of_map {M Dj BF : Nat → Nat} {H3 H4 : Nat} {a g : Nat → Nat} {k
   unfold passK
   rw [h3, h4, m3, m4, relK_intro hR3 c3 (hDb 3 (by omega)), relK_intro hR4 c4 (hDb 4 (by omega)),
     g4_of_map hadj hD hDlt]
-  all_goals rfl
+  rfl
 
 theorem pack_facts {a g : Nat → Nat} (ha : ∀ m < 3, a (bp m) = g (bp m))
     (hg : ∀ x < 3510, g x < 3510) :

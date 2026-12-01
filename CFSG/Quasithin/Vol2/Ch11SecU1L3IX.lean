@@ -148,6 +148,7 @@ theorem eq_one_of_commute_commutator_soForm (hp : 5 ≤ p) {R : Matrix (Fin 3) (
   have : IsMulCommutative c.range :=
     ⟨⟨fun a b => Subtype.ext ((Subgroup.mem_center_iff.mp (hrc b b.2)) a)⟩⟩
   have : Group.IsPerfect c.range := Group.IsPerfect.range c
+  have : Subsingleton c.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   have hc1 : ∀ ω : ↥W, X * ω = ω * X := by
     intro ω
     have h1 := congrArg Subtype.val (Subsingleton.elim (⟨c ω, ω, rfl⟩ : c.range) 1)

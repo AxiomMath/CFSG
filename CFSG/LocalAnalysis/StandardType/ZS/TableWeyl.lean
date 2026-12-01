@@ -48,10 +48,10 @@ private theorem cartanModel_isLiftable (hp : p ≠ 2) {ι : Type} [Fintype ι] [
     have hMapp : (CFSG.LieType.RootSystem.coxeterMatrix hK) i j =
         TauCeti.coxeterOrder (K i j * K j i) := by
       simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-        TauCeti.coxeterMatrixOfCartanMatrix_apply]
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
     rcases hconn.1 i j hij with h2 | h3
     · have hprod : K i j * K j i = 0 :=
-        (TauCeti.coxeterOrder_eq_two_iff hmem).mp (by rw [← hMapp, h2])
+        (TauCeti.coxeterOrder_eq_two_iff).mp (by rw [← hMapp, h2])
       have hKij : K i j = 0 := by
         rcases mul_eq_zero.mp hprod with h | h
         · exact h
@@ -269,10 +269,9 @@ private theorem f4Coord_comp_reflections {u : Fin 4 → U}
         CFSG.LieType.RootSystem.reflection CartanMatrix.F₄ 3) v) =
     (Module.reflection (hφ 0) * Module.reflection (hφ 1) * Module.reflection (hφ 2) *
       Module.reflection (hφ 3)) (f4Coord p u v)
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [f4Coord_reflection u hφ hdata 0, f4Coord_reflection u hφ hdata 1,
     f4Coord_reflection u hφ hdata 2, f4Coord_reflection u hφ hdata 3]
-  rfl
 
 private theorem f4Coord_pow_reflections {u : Fin 4 → U}
     {φ : Fin 4 → Module.Dual (ZMod p) U} (hφ : ∀ i, φ i (u i) = 2)
@@ -283,7 +282,7 @@ private theorem f4Coord_pow_reflections {u : Fin 4 → U}
   | succ n ih =>
       calc f4Coord p u ((f4ReflEnd ^ (n + 1)) v)
           = f4Coord p u (f4ReflEnd ((f4ReflEnd ^ n) v)) := by
-              rw [pow_succ', Module.End.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp]
         _ = f4ReflGroup hφ (f4Coord p u ((f4ReflEnd ^ n) v)) :=
               f4Coord_comp_reflections hφ hdata ((f4ReflEnd ^ n) v)
         _ = f4ReflGroup hφ ((f4ReflGroup hφ ^ n) (f4Coord p u v)) := by rw [ih]
@@ -541,8 +540,8 @@ private theorem chain3_fix {u : Fin 4 → U} {φ : Fin 4 → Module.Dual (ZMod p
           rw [Module.reflection_apply, hwj, zero_smul, sub_zero]
     | one => exact ⟨fun w _ => rfl, fun w _ => rfl⟩
     | mul y z hy hz ihy ihz =>
-        exact ⟨fun w hw => by rw [LinearEquiv.mul_apply, ihz.1 w hw, ihy.1 w hw],
-          fun w hw => by rw [mul_inv_rev, LinearEquiv.mul_apply, ihy.2 w hw, ihz.2 w hw]⟩
+        exact ⟨fun w hw => by rw [mul_apply_eq_comp, ihz.1 w hw, ihy.1 w hw],
+          fun w hw => by rw [mul_inv_rev, mul_apply_eq_comp, ihy.2 w hw, ihz.2 w hw]⟩
     | inv y hy ihy => exact ⟨fun w hw => ihy.2 w hw, fun w hw => by
         rw [inv_inv]; exact ihy.1 w hw⟩
   exact hpair.1 w hw
@@ -563,10 +562,10 @@ private theorem chain3_inv {u : Fin 4 → U} {φ : Fin 4 → Module.Dual (ZMod p
     | one => exact ⟨fun w hw => by simpa using hw, fun w hw => by simpa using hw⟩
     | mul y z hy hz ihy ihz =>
         exact ⟨fun w hw => by
-            rw [LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp]
             exact ihy.1 (z w) (ihz.1 w hw),
           fun w hw => by
-            rw [mul_inv_rev, LinearEquiv.mul_apply]
+            rw [mul_inv_rev, mul_apply_eq_comp]
             exact ihz.2 (y⁻¹ w) (ihy.2 w hw)⟩
     | inv y hy ihy => exact ⟨fun w hw => ihy.2 w hw, fun w hw => by
         rw [inv_inv]; exact ihy.1 w hw⟩

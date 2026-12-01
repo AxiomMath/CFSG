@@ -14,28 +14,28 @@ theorem exists_simple_subnormal_of_section (hM : OddMultiplier186Triv) {Y : Type
     (hφs : Function.Surjective φ) (hφk : ∀ k : ↥Lc, φ k = 1 ↔ (k : Y) ∈ Kk) :
     ∃ Λ : Subgroup Y, Λ.IsSubnormal ∧ Λ ≤ Lc ∧ Λ ⊓ Kk = ⊥ ∧ Nonempty (↥Λ ≃* S) := by
   obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition
-    (derivedSeries_antitone (G := ↥Lc))
-  let Λ₀ : Subgroup ↥Lc := derivedSeries ↥Lc n
+    (Subgroup.derivedSeries_antitone (G := ↥Lc))
+  let Λ₀ : Subgroup ↥Lc := Subgroup.derivedSeries ↥Lc n
   let Λ : Subgroup Y := Λ₀.map Lc.subtype
-  have hstab : derivedSeries ↥Lc (n + 1) = derivedSeries ↥Lc n :=
+  have hstab : Subgroup.derivedSeries ↥Lc (n + 1) = Subgroup.derivedSeries ↥Lc n :=
     (hn (n + 1) (Nat.le_succ n)).symm
-  have hΛ₀comm : ⁅Λ₀, Λ₀⁆ = Λ₀ := (derivedSeries_succ ↥Lc n).symm.trans hstab
+  have hΛ₀comm : ⁅Λ₀, Λ₀⁆ = Λ₀ := (Subgroup.derivedSeries_succ ↥Lc n).symm.trans hstab
   have hΛL : Λ ≤ Lc := Subgroup.map_subtype_le Λ₀
   have hΛsub : Λ.subgroupOf Lc = Λ₀ :=
     Subgroup.comap_map_eq_self_of_injective Lc.subtype_injective Λ₀
   have hΛsubn : Λ.IsSubnormal :=
     Subgroup.IsSubnormal.trans hΛL
-      (by rw [hΛsub]; exact (derivedSeries_normal ↥Lc n).isSubnormal) hLsub
+      (by rw [hΛsub]; exact (Subgroup.derivedSeries_normal ↥Lc n).isSubnormal) hLsub
   have hSperf : Group.IsPerfect S :=
     TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative fun h => by
       obtain ⟨u, v, huv⟩ := hSnc
       exact huv (h.is_comm.comm u v)
-  have hmapderiv : ∀ k, (derivedSeries ↥Lc k).map φ = ⊤ := by
+  have hmapderiv : ∀ k, (Subgroup.derivedSeries ↥Lc k).map φ = ⊤ := by
     intro k
     induction k with
-    | zero => rw [derivedSeries_zero, Subgroup.map_top_of_surjective φ hφs]
+    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.map_top_of_surjective φ hφs]
     | succ k ih =>
-        rw [derivedSeries_succ, Subgroup.map_commutator, ih]
+        rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih]
         rw [← _root_.commutator_def]
         exact hSperf.commutator_eq_top
   have hmap : Λ₀.map φ = ⊤ := hmapderiv n

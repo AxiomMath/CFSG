@@ -244,7 +244,7 @@ theorem caseZ_dual_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W
     obtain ⟨w, hw, μ, hμ, rfl⟩ := Submodule.mem_sup.mp hv
     rw [hcapp, map_add, hWfix w hw, hMfix μ hμ, sub_self]
   have hinvapp : ∀ w, ρ x⁻¹ (ρ x w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinvW : ∀ w ∈ X m, ρ x⁻¹ w = w := by
     intro w hw
     have := congrArg (ρ x⁻¹) (hWfix w hw)

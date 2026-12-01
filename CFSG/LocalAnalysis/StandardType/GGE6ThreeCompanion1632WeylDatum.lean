@@ -1090,7 +1090,7 @@ private theorem ltrb1c4_list_prod_simple_smul (l : List (Fin Tag.E6.rank))
     (v : Fin Tag.E6.rank → ℤ) :
     (l.map (simple Tag.E6)).prod • v = l.foldr (reflect Tag.E6) v := by
   induction l with
-  | nil => rfl
+  | nil => simp
   | cons i l ih => simp [List.map_cons, List.prod_cons, mul_smul, simple_smul, ih]
 
 private theorem ltrb1c4_wordAct_eq_smul (ω : List (Fin Tag.E6.rank))

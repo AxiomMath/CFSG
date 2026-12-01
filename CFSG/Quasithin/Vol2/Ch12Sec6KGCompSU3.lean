@@ -30,7 +30,7 @@ theorem eq_one_of_inv_mul_mem_center {M : Type} [Group M] (hperf : Group.IsPerfe
         calc x * y * ((ν y)⁻¹ * (ν x)⁻¹) = x * (y * (ν y)⁻¹ * (ν x)⁻¹) := by group
           _ = x * ((ν x)⁻¹ * (y * (ν y)⁻¹)) := by rw [hy]
           _ = x * (ν x)⁻¹ * (y * (ν y)⁻¹) := by group) }
-  have hker : commutator M ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator M ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hperf.commutator_eq_top] at hker
   refine MulEquiv.ext fun x => ?_
   have h1 : φ x = 1 := hker (Subgroup.mem_top x)

@@ -103,7 +103,7 @@ theorem J4Shape_Hj : J4Shape ↥Hj := by
     (Subgroup.subgroupOfEquivOfLe Eg_le_Hj).symm
   exact IsE2.of_mulEquiv (X := ↥(Eg uJ 11)) (Y := ↥((Eg uJ 11).subgroupOf Hj)) e hE'
 
-theorem hj_case [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] : J4Case Hj := by
+theorem hj_case (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) : J4Case Hj := by
   intro B hB hBH
   have hM := j4Facts.mat
   have hBle : B ≤ Hj := le_sup_left.trans hBH
@@ -146,7 +146,7 @@ theorem hj_case [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] : J4Case Hj := by
     rw [hBeq]
     exact J4Shape_Hj
   ·
-    have h14 := a312C14_of_lFamily isQuasisimple_G24 hTf hBb htop
+    have h14 := a312C14_of_lFamily hM24Lat isQuasisimple_G24 hTf hBb htop
     let g : ↥B →* G24 := fHj.comp (Subgroup.inclusion hBle)
     have hrange : g.range = (B.subgroupOf Hj).map fHj := by
       show (fHj.comp (Subgroup.inclusion hBle)).range = _

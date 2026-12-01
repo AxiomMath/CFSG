@@ -26,7 +26,8 @@ theorem frobAut_ne_one {k : Type} [Field k] [Finite k] [CharP k 2] {n m : ℕ}
     rw [← frobAut_apply]
     exact DFunLike.congr_fun h x
   have h1m : 1 < 2 ^ m := Nat.one_lt_two_pow hm.ne'
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq k h1m
+  have hdeg : (X ^ 2 ^ m - X : k[X]).natDegree = 2 ^ m :=
+    Polynomial.natDegree_X_pow_sub_X h1m
   have hne : (X ^ 2 ^ m - X : k[X]) ≠ 0 :=
     Polynomial.ne_zero_of_natDegree_gt (n := 0) (by rw [hdeg]; omega)
   have hsub : (Finset.univ : Finset k).val ⊆ (X ^ 2 ^ m - X : k[X]).roots := by

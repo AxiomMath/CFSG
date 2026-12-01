@@ -61,7 +61,7 @@ theorem hyp_of_diag [Finite K] (hodd : Odd (Nat.card K)) {a b c e : K} (ha : a �
   have hEE : Eᵀ * D * E = 0 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [E, D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply, Matrix.transpose_apply]
+      simp [E, D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
     · linear_combination hzt
     · rw [hm1, hm2]; ring
     · rw [hm1, hm2]; ring
@@ -69,8 +69,7 @@ theorem hyp_of_diag [Finite K] (hodd : Odd (Nat.card K)) {a b c e : K} (ha : a �
   have hEF : Eᵀ * D * Fm = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [E, D, Fm, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply,
-        Matrix.transpose_apply]
+      simp [E, D, Fm, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
     · field_simp
       linear_combination (-1 : K) * hzt
     · rw [hm1, hm2]; field_simp; ring
@@ -85,8 +84,7 @@ theorem hyp_of_diag [Finite K] (hodd : Odd (Nat.card K)) {a b c e : K} (ha : a �
   have hFF : Fmᵀ * D * Fm = 0 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Fm, D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply,
-        Matrix.transpose_apply]
+      simp [Fm, D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
     · field_simp
       linear_combination hzt
     · rw [hm1, hm2]; field_simp; ring

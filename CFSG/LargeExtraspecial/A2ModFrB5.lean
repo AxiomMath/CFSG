@@ -69,7 +69,7 @@ theorem spinAction_wSwap_vec (h2 : (2 : K) = 0) {n : ℕ} {i j : Fin (n - 1)} (h
   have e' := (minusFrame n b c).spinAction_longWeyl_vec hij true true (Equiv.swap i j m)
     (longWeylBool i j true false m r)
   simp only [minusFrame_vec, longWeylSign_eq_one h2, one_smul, Equiv.swap_apply_self] at e e'
-  rw [wSwap, map_mul, LinearEquiv.mul_apply, e, e']
+  rw [wSwap, map_mul, mul_apply_eq_comp, e, e']
   congr 1
   by_cases hmi : m = i
   · subst hmi
@@ -86,7 +86,7 @@ noncomputable def jFive : spinGroup (quadMinus 5 K b c) :=
 theorem spinAction_jFive_vec (h2 : (2 : K) = 0) (m : Fin (5 - 1)) (r : Bool) :
     spinAction (quadMinus 5 K b c) (jFive (b := b) (c := c)) (minusVec 5 m r) =
       minusVec 5 m (!r) := by
-  rw [jFive, map_mul, LinearEquiv.mul_apply, spinAction_wSwap_vec h2, spinAction_wSwap_vec h2]
+  rw [jFive, map_mul, mul_apply_eq_comp, spinAction_wSwap_vec h2, spinAction_wSwap_vec h2]
   fin_cases m <;> simp
 
 theorem jFive_conj_lr (h2 : (2 : K) = 0) {i j : Fin (5 - 1)} (hij : i ≠ j) (s t : Bool) :

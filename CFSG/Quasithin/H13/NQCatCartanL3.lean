@@ -35,7 +35,7 @@ theorem map_dg3 (σ : F ≃+* F) (s : Fˣ × Fˣ) :
       dg3 (Units.map σ.toRingHom.toMonoidHom s.1, Units.map σ.toRingHom.toMonoidHom s.2) := by
   ext i j
   rw [SpecialLinearGroup.map_apply_coe, coe_dg3, coe_dg3]
-  fin_cases i <;> fin_cases j <;> simp [RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem eq_one_of_fieldAut_fix {σ : F ≃+* F}
     (h : ∀ x : Fˣ, LinearFlag.fieldAut 3 F σ (proj 3 F (dg3 (x, 1))) = proj 3 F (dg3 (x, 1))) :

@@ -284,7 +284,7 @@ private lemma eigen_isCompl {F W : Type} [Field F] [AddCommGroup W] [Module F W]
     let vp : W := (2⁻¹ : F) • (v + w v)
     let vm : W := (2⁻¹ : F) • (v - w v)
     have hww : w (w v) = v := by
-      simpa [LinearEquiv.mul_apply] using congrArg (fun e : W ≃ₗ[F] W => e v) hw
+      simpa [mul_apply_eq_comp] using congrArg (fun e : W ≃ₗ[F] W => e v) hw
     have hvp : vp ∈ eigenPlus w := by
       rw [eigenPlus, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply]
       have hwvp : w vp = vp := by
@@ -363,7 +363,7 @@ private lemma eigen_beta_maps_plus {F W : Type} [Field F] [AddCommGroup W] [Modu
   rw [eigenPlus, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply] at hv ⊢
   have hv' : w v = v := sub_eq_zero.mp hv
   have hcomm : w (β v) = β (w v) := by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : W ≃ₗ[F] W => e v) hc
+    simpa [mul_apply_eq_comp] using congrArg (fun e : W ≃ₗ[F] W => e v) hc
   simp [hcomm, hv']
 
 private lemma eigen_beta_maps_minus {F W : Type} [Field F] [AddCommGroup W] [Module F W]
@@ -374,7 +374,7 @@ private lemma eigen_beta_maps_minus {F W : Type} [Field F] [AddCommGroup W] [Mod
   have hv' : w v = -v := by
     rwa [add_eq_zero_iff_eq_neg] at hv
   have hcomm : w (β v) = β (w v) := by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : W ≃ₗ[F] W => e v) hc
+    simpa [mul_apply_eq_comp] using congrArg (fun e : W ≃ₗ[F] W => e v) hc
   simp [hcomm, hv', map_neg]
 
 private lemma eigen_card_linearEquiv_eq_card_GL {F U : Type} [Field F] [AddCommGroup U]
@@ -623,7 +623,7 @@ private theorem omegaFour_neg_mem_center_orthogonalGroup {K W : Type} [Field K]
   rw [hg]
   apply LinearEquiv.ext
   intro x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.neg_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.neg_apply,
     LinearEquiv.neg_apply]
   exact LinearMap.map_neg (↑h : W →ₗ[K] W) x
 
@@ -847,7 +847,7 @@ theorem eq_bot_of_stabSub_orthogonal_nonsplit_four
         stabOrth_stabSub_of_mem_orthogonalGroup hQ hc horth hcO hW
       let ρ : O₀ := ⟨resHom W ⟨c, hW⟩, resHom_mem_orthogonalGroup hcO hW⟩
       have hρΩ : ρ * ω * ρ⁻¹ ∈ Ω₀ :=
-        Subgroup.Normal.conj_mem (inferInstance : Ω₀.Normal) ω hω ρ
+        Subgroup.Normal.conj_mem ω hω ρ
       have hconj : c * ι ω * c⁻¹ = ι (ρ * ω * ρ⁻¹) := by
         change c * orthExtend hc (ω : W ≃ₗ[F] W) * c⁻¹ =
           orthExtend hc ((ρ * ω * ρ⁻¹ : O₀) : W ≃ₗ[F] W)

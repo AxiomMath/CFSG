@@ -81,14 +81,14 @@ theorem map_slUpper (c : k) :
   apply Subtype.ext
   ext x y
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  fin_cases x <;> fin_cases y <;> simp [slUpper, RingHom.mapMatrix_apply]
+  fin_cases x <;> fin_cases y <;> simp [slUpper]
 
 theorem map_slLower (c : k) :
     Matrix.SpecialLinearGroup.map θ (slLower k c) = slLower k (θ c) := by
   apply Subtype.ext
   ext x y
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  fin_cases x <;> fin_cases y <;> simp [slLower, RingHom.mapMatrix_apply]
+  fin_cases x <;> fin_cases y <;> simp [slLower]
 
 theorem toSL_zero_one (c : k) (h : (0 : Fin 2) ≠ 1) :
     (Matrix.TransvectionStruct.mk (0 : Fin 2) 1 h c).toSpecialLinearGroup = slUpper k c := by
@@ -136,7 +136,7 @@ theorem map_subtype_fixed (M : Matrix.SpecialLinearGroup (Fin 2) (fixedFieldE6 �
       Matrix.SpecialLinearGroup.map (fixedFieldE6 θ).subtype M := by
   apply Subtype.ext
   ext x y
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact (M x y).2
 
 @[expose] noncomputable def slFixedHom {a : Fin (Tag.rank .E6)} (ha : rhoPerm a = a) :
@@ -163,7 +163,7 @@ theorem slFixedHom_injective {a : Fin (Tag.rank .E6)} (ha : rhoPerm a = a) :
   apply Subtype.ext
   ext x y
   have h3 := congrFun (congrFun (congrArg Subtype.val h2) x) y
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     at h3
   exact h3
 
@@ -255,9 +255,9 @@ theorem slOrbitHom_injective (hθ : ∀ c, θ (θ c) = c) {a b : Fin (Tag.rank .
         e6Data_valid.blockOp k a (M : Matrix (Fin 2) (Fin 2) k) (Finsupp.single w₀ 1) := by
       change e6Data_valid.endo k ((slRankOne k a M : e6Data_valid.minGroup k) *
         sigma k θ (slRankOne k a M : e6Data_valid.minGroup k)) (Finsupp.single w₀ 1) = _
-      rw [e6Data_valid.endo_mul, Module.End.mul_apply, hσ]
+      rw [e6Data_valid.endo_mul, mul_apply_eq_comp, hσ]
       rfl
-    simp only [OneMemClass.coe_one, e6Data_valid.endo_one, Module.End.one_apply] at h1
+    simp only [OneMemClass.coe_one, e6Data_valid.endo_one, one_apply_eq_self] at h1
     rw [← h2]
     exact h1
   have e1 := key w hwb

@@ -83,7 +83,7 @@ theorem ker_rhoFi22_le_center :
   · simp [h1]
   · obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : rhoFi22.ker)).1 card_ker_rhoFi22
     have hk' : (⟨k, hk⟩ : rhoFi22.ker) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
-    have hc : (⟨g * k * g⁻¹, Subgroup.Normal.conj_mem inferInstance k hk g⟩ : rhoFi22.ker) ≠ 1 :=
+    have hc : (⟨g * k * g⁻¹, Subgroup.Normal.conj_mem k hk g⟩ : rhoFi22.ker) ≠ 1 :=
       fun h => h1 (by simpa using congrArg Subtype.val h)
     have h2 := congrArg Subtype.val ((huniq _ hk').trans (huniq _ hc).symm)
     exact (eq_mul_inv_iff_mul_eq.1 h2).symm

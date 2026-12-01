@@ -35,7 +35,7 @@ theorem suRep_eq_one_of_forall_eq_empty {K : Type} [Field K] [Finite K] [CharP K
   refine LinearMap.ext fun x => ?_
   induction x using Submodule.Quotient.induction_on with
   | H w =>
-    rw [suRep, MonoidHom.comp_apply, bRep_mk, Module.End.one_apply]
+    rw [suRep, MonoidHom.comp_apply, bRep_mk, one_apply_eq_self]
     refine congrArg _ (Subtype.ext ?_)
     dsimp only
     rw [bMat_eq_one_of_forall_eq_empty hε, Matrix.one_mulVec]

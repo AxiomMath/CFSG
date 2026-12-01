@@ -130,7 +130,7 @@ theorem exists_conj_into_splitTorus
   have hPcard : Nat.card (P : Subgroup (adjointGroup .E6 K)) =
       p ^ (6 * padicValNat p (Nat.card K - 1) + padicValNat p 51840) := by
     have h1 := Sylow.card_eq_multiplicity P
-    rw [Nat.factorization_def (Nat.card (adjointGroup .E6 K)) hp,
+    rw [Nat.factorization_def (Nat.card (adjointGroup .E6 K)) hp, ← Nat.padicValNat_def,
       padicValNat_card_adjointGroup_split (K := K) (p := p) hp hp5 hpq] at h1
     exact h1
   obtain ⟨Q', hEQ'⟩ := IsPGroup.exists_le_sylow hE.isPGroup
@@ -179,9 +179,10 @@ theorem exists_conj_into_splitTorus
     have hpad5 : padicValNat 5 51840 = 1 := by
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       have h : 51840 = 5 * 10368 := by norm_num
-      rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat_self]
-      have hz : padicValNat 5 10368 = 0 := by
-        apply padicValNat.eq_zero_of_not_dvd
+      rw [h, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+        Nat.Prime.multiplicity_self]
+      have hz : multiplicity 5 10368 = 0 := by
+        apply multiplicity_eq_zero_of_not_dvd
         norm_num
       rw [hz, add_zero]
     have hPcard5 : Nat.card (P : Subgroup (adjointGroup .E6 K)) =
@@ -379,7 +380,8 @@ theorem exists_conj_into_splitTorus
       · exact hp5ne h5
       · rw [h6] at hp; norm_num at hp
     have hv : padicValNat p 51840 = 0 := by
-      apply padicValNat.eq_zero_of_not_dvd
+      rw [Nat.padicValNat_def]
+      apply multiplicity_eq_zero_of_not_dvd
       intro hd
       have hfac : 51840 = 2 ^ 7 * 3 ^ 4 * 5 := by norm_num
       rw [hfac] at hd

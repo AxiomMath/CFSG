@@ -175,7 +175,7 @@ theorem exists_perfect_centralizer_proj
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_commute]
     exact Subgroup.mem_center_iff.1 (hcen hg') g
   · rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 : SpecialLinearGroup.toGL g * a = a * SpecialLinearGroup.toGL g :=
       Subgroup.mem_centralizer_singleton_iff.1 (hPc hg)
     have h2 : g * t = t * g := hinj (by simpa [ha] using h1)

@@ -139,7 +139,8 @@ theorem t1428_chevTransfer_gLBConj {G : Type} [Group G] (p : ℕ) {K J : Subgrou
     change chevAut p K ⟨b, hb⟩ (chevQuotHom p K ⟨b⁻¹ * k * b, hkK'⟩) = _
     rw [chevAut_chevQuotHom]
     congr 1
-    all_goals (apply Subtype.ext; simp [mul_assoc])
+    apply Subtype.ext
+    simp [mul_assoc]
   · rintro ⟨_, ⟨⟨j, hjK⟩, hj, rfl⟩, rfl⟩
     have hj' : (j : G) ∈ J := Subgroup.mem_subgroupOf.1 hj
     have hbj : b * j * b⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 hb j).1 hjK

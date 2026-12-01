@@ -472,8 +472,8 @@ theorem cfSp4Outer : GSThmB.CFSp4Outer := by
     intro x hx
     apply mem_normalizer_of_map ψ hL
     apply mem_normalizer_Lsub hodd h5
-    rw [← h, mem_centralizer_singleton_iff]
-    rw [mem_centralizer_singleton_iff] at hx
+    rw [← h, mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq] at hx
     rw [← map_mul, ← map_mul, hx]
   have hs₁N := hNC s₁ hs₁C
   have hs₁ : GSThmB.IsOuterDiagonalPSL2 (M.normalizerMonoidHom ⟨s₁, hs₁N⟩) :=

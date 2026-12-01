@@ -84,8 +84,8 @@ theorem exists_ne_one_six_le_finrank_Csub [Finite E] (hE3 : ∀ e : E, e ^ 3 = 1
         (hfpf _ (Subgroup.mul_mem _ hyK hz) hyz) hu
     have h4 : y * z⁻¹ = 1 := hfaith _ (Subgroup.mul_mem _ hyK (Subgroup.inv_mem _ hz))
       fun u hu => by
-        rw [map_mul, Module.End.mul_apply, h3 _ (hDinv _ u hu), ← Module.End.mul_apply,
-          ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, h3 _ (hDinv _ u hu), ← mul_apply_eq_comp,
+          ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     exact (mul_inv_eq_one.1 h4).symm
   have h3 : Nat.card (fixSub ρ (Csub ρ a ⊤)) ≤ 3 := by
     rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
@@ -174,7 +174,7 @@ theorem exists_commute_isometry_orderOf_seven [Finite E] (hE3 : ∀ e : E, e ^ 3
     (hb : b.Nondegenerate) (hbalt : b.IsAlt) (ρ : E →* Module.End (ZMod 2) V)
     (hρ : ∀ e : E, (∀ v, ρ e v = v) → e = 1) (hiso : ∀ e u v, b (ρ e u) (ρ e v) = b u v)
     (hE : Nat.card E = 3 ^ 4) :
-    ∃ a : E, a ≠ 1 ∧ ∃ T : V ≃ₗ[ZMod 2] V, T ∈ TauCeti.BilinForm.isometryGroup b ∧
+    ∃ a : E, a ≠ 1 ∧ ∃ T : V ≃ₗ[ZMod 2] V, T ∈ LinearMap.BilinForm.isometryGroup b ∧
       orderOf T = 7 ∧ ∀ x, T (ρ a x) = ρ a (T x) := by
   obtain ⟨a, ha, h6⟩ := exists_ne_one_six_le_finrank_Csub hE3 ρ hρ hE
   obtain ⟨e, f, hea, hfa, hee, hff, hef⟩ :=

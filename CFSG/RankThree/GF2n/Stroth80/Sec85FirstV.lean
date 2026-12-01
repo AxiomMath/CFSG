@@ -82,7 +82,7 @@ theorem sec8_comm_V1_mem_Z (h310chi : Stroth310ChiStatement) (h53 : Stroth53Stat
       rw [this, map_one]
     refine LinearMap.ext fun e => ?_
     have h2 := LinearEquiv.congr_fun h1 e
-    simpa [LinearEquiv.coe_pow, Module.End.pow_apply] using h2
+    simpa [FunLike.coe_pow_eq_iterate, pow_apply_eq_iterate] using h2
   have hνnil : ν ^ (2 ^ k) = 0 := linearMap_sub_one_pow_two_pow _ hTpow
   have hAT : ∀ a ∈ A, T a ∈ A := by
     intro a ha
@@ -140,7 +140,7 @@ theorem sec8_comm_V1_mem_Z (h310chi : Stroth310ChiStatement) (h53 : Stroth53Stat
     have hTρ : φ ρH (T a) = T (φ ρH a) := by
       have h1 : φ (ρH * xH) a = φ (cH * xH * ρH) a := by rw [hrel]
       rw [map_mul, map_mul, map_mul] at h1
-      simp only [LinearEquiv.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       rw [hfixA _ (hAT _ (hρA ρ hρ a ha))] at h1
       exact h1
     rw [hνapp, hνapp, map_sub, hTρ]

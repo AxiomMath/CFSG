@@ -27,8 +27,9 @@ private def entryHom : PS →* K where
   toFun g := ((g : SL(3, K)) : M₃) 0 0
   map_one' := by simp
   map_mul' g h := by
-    simp only [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_three]
-    rw [apply_zero_eq_zero_of_mem_stabilizer_one h.2 (k := 1) (by decide),
+    simp only [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+    rw [Matrix.mul_apply, Fin.sum_univ_three,
+      apply_zero_eq_zero_of_mem_stabilizer_one h.2 (k := 1) (by decide),
       apply_zero_eq_zero_of_mem_stabilizer_one h.2 (k := 2) (by decide)]
     ring
 

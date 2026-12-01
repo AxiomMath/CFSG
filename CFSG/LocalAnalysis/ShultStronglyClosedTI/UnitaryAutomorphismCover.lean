@@ -158,7 +158,7 @@ theorem eq_of_coverToPSU_comp_eq [Group.IsPerfect (J.specialSubgroup ⧸ C)]
             rw [mul_assoc (β₁ y * (β₂ y)⁻¹), ← hx] }
   have hker : c.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker c
+    exact Group.Abelianization.commutator_le_ker c
   ext x
   have hx : c x = 1 := by
     rw [← MonoidHom.mem_ker, hker]

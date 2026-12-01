@@ -16,7 +16,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 @[expose] noncomputable def ggB2der_bridge {K V : Type*} [CommSemiring K] [AddCommMonoid V]
     [Module K V] (B : LinearMap.BilinForm K V) :
     ↥(CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B) ≃*
-      ↥(TauCeti.BilinForm.isometryGroup B) := by
+      ↥(LinearMap.BilinForm.isometryGroup B) := by
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv K V
   have hcoe : ∀ (g : V ≃ₗ[K] V) (x : V), ((↑(e.symm g) : V → V) x) = g x := by
     intro g x
@@ -24,10 +24,10 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
     rw [MulEquiv.apply_symm_apply] at h
     exact (congrFun h x).symm
   have he : (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B).map e.toMonoidHom =
-      TauCeti.BilinForm.isometryGroup B := by
+      LinearMap.BilinForm.isometryGroup B := by
     ext g
     rw [Subgroup.mem_map_equiv, CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup,
-      TauCeti.BilinForm.mem_isometryGroup_iff]
+      LinearMap.BilinForm.mem_isometryGroup_iff]
     constructor
     · intro h x y
       have := h x y

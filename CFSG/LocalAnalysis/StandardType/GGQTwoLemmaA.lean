@@ -27,7 +27,7 @@ private theorem ggQ2la_parab_fixes {p : ℕ} [Fact p.Prime] {D : GGQ2Lin p} {v :
         exact ggQ2la_refl_fixes hv k hk
     | one => rfl
     | mul x y hx hy ihx ihy =>
-        rw [LinearEquiv.mul_apply, ihy, ihx]
+        rw [mul_apply_eq_comp, ihy, ihx]
     | inv x hx ih =>
         simpa only [LinearEquiv.coe_inv] using
           (LinearEquiv.symm_apply_eq (e := x)).mpr ih.symm

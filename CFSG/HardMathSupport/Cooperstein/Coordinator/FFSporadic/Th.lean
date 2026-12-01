@@ -80,16 +80,19 @@ theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {z w : G} (hz : z * z 
 
 @[expose] noncomputable def thPermHom :
     ↥M →* Equiv.Perm (Fin 9) :=
-  (alternatingGroup (Fin 9)).subtype.comp (kappa.toMonoidHom.comp AltQuot.proj)
+  (alternatingGroup (Fin 9)).subtype.comp
+    (kappa.toMonoidHom.comp (AltQuot.proj instNormalQSubgroupOfM))
 
 theorem thPermHom_apply
     (m : ↥M) :
-    thPermHom m = ((kappa (AltQuot.proj m) : alternatingGroup (Fin 9)) : Equiv.Perm (Fin 9)) :=
+    thPermHom m = ((kappa (AltQuot.proj instNormalQSubgroupOfM m) :
+      alternatingGroup (Fin 9)) : Equiv.Perm (Fin 9)) :=
   rfl
 
 theorem thPermHom_eq_one_iff
     {m : ↥M} : thPermHom m = 1 ↔ (m : J) ∈ Q := by
-  rw [thPermHom_apply, ← AltQuot.proj_eq_one_iff, ← map_eq_one_iff _ kappa.injective]
+  rw [thPermHom_apply, ← AltQuot.proj_eq_one_iff instNormalQSubgroupOfM,
+    ← map_eq_one_iff _ kappa.injective]
   exact ⟨fun h => Subtype.ext h, fun h => by rw [h]; rfl⟩
 
 theorem card_support_aPerm : aPerm.support.card = 8 := by decide

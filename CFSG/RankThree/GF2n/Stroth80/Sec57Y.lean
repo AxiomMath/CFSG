@@ -43,7 +43,7 @@ private theorem inSubgroup_pCore_normal (p : ℕ) (H : Subgroup G) :
   intro h hh r hr
   obtain ⟨r', hr', rfl⟩ := Subgroup.mem_map.mp hr
   refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : H) * r' * (⟨h, hh⟩ : H)⁻¹, ?_, ?_⟩
-  · exact Subgroup.Normal.conj_mem CFSG.pCore_normal r' hr' ⟨h, hh⟩
+  · exact Subgroup.Normal.conj_mem r' hr' ⟨h, hh⟩
   · simp
 
 omit [Finite G] in
@@ -103,12 +103,12 @@ theorem generalizedFitting_le_pCore_two_of_centralizer {K : Type} [Group K] [Fin
             simp only [commutatorElement_def]; group
           rw [e]
           exact (CFSG.pCore p.1.1 K).mul_mem hx
-            (Subgroup.Normal.conj_mem CFSG.pCore_normal x⁻¹
+            (Subgroup.Normal.conj_mem x⁻¹
               ((CFSG.pCore p.1.1 K).inv_mem hx) r)
         have hc2 : ⁅x, r⁆ ∈ R := by
           have e : ⁅x, r⁆ = (x * r * x⁻¹) * r⁻¹ := by rw [commutatorElement_def]
           rw [e]
-          exact R.mul_mem (Subgroup.Normal.conj_mem ‹R.Normal› r hr x) (R.inv_mem hr)
+          exact R.mul_mem (Subgroup.Normal.conj_mem r hr x) (R.inv_mem hr)
         have h1 := Subgroup.disjoint_def.mp hdisj hc1 hc2
         exact (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
       exact (hpC.trans hC).trans hRpc

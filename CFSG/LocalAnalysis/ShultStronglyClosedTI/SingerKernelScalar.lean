@@ -167,17 +167,17 @@ theorem exists_eq_smul_of_forall_smul_eq [Finite F] [CharP F 2] {Δ : Set (ℙ k
     rintro rfl
     simp only [Set.mem_empty_iff_false, iSup_false, iSup_bot] at hspan
     exact bot_ne_top hspan
-  have hp₀' : Projectivization.mk k p₀.rep p₀.rep_nonzero ∈ Δ := by rwa [mk_rep]
-  obtain ⟨c, hc⟩ := heig p₀.rep_nonzero hp₀'
+  have hp₀' : Projectivization.mk k p₀.rep p₀.rep_ne_zero ∈ Δ := by rwa [mk_rep]
+  obtain ⟨c, hc⟩ := heig p₀.rep_ne_zero hp₀'
   refine ⟨c, fun x => ?_⟩
   have hW : x ∈ ⨆ p ∈ Δ, p.submodule := hspan ▸ Submodule.mem_top
   have hle : (⨆ p ∈ Δ, p.submodule) ≤ LinearMap.ker ((d : F →ₗ[k] F) - c • LinearMap.id) := by
     refine iSup₂_le fun p hp => ?_
     rw [submodule_eq, Submodule.span_singleton_le_iff_mem, LinearMap.mem_ker,
       LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, sub_eq_zero]
-    have hp' : Projectivization.mk k p.rep p.rep_nonzero ∈ Δ := by rwa [mk_rep]
-    obtain ⟨α, hα⟩ := heig p.rep_nonzero hp'
-    rw [LinearEquiv.coe_coe, hα, hsame p.rep_nonzero p₀.rep_nonzero hp' hp₀' hα hc]
+    have hp' : Projectivization.mk k p.rep p.rep_ne_zero ∈ Δ := by rwa [mk_rep]
+    obtain ⟨α, hα⟩ := heig p.rep_ne_zero hp'
+    rw [LinearEquiv.coe_coe, hα, hsame p.rep_ne_zero p₀.rep_ne_zero hp' hp₀' hα hc]
   have := hle hW
   rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply,
     sub_eq_zero] at this

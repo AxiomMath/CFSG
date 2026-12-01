@@ -98,7 +98,7 @@ theorem exists_eq_conjE_add (H : IsSpCocycle ω ρ δ) (hω : ω.IsAlt) (hnd : �
       rw [h3, h1, ZModModule.add_self]
     obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
     have h4 := LinearMap.congr_fun h2 v₀
-    rw [LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply] at h4
+    rw [LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply] at h4
     rcases smul_eq_zero.mp h4 with h | h
     · exact h
     · exact absurd h hv₀

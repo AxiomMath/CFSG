@@ -13,10 +13,10 @@ open Matrix
   carrier := {h | ∀ x, Q (h x) = Q x}
   one_mem' _ := rfl
   mul_mem' {h k} hh hk x := by
-    rw [LinearEquiv.mul_apply, hh, hk]
+    rw [mul_apply_eq_comp, hh, hk]
   inv_mem' {h} hh x := by
     have := hh (h⁻¹ x)
-    rw [← this, ← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← this, ← mul_apply_eq_comp, mul_inv_cancel]
     rfl
 
 theorem mem_isometryGroup {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V]

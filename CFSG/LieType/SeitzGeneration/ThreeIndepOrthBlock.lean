@@ -85,19 +85,19 @@ theorem blkEquiv_pow_ι (n : ℕ) (x : M) : (B.blkEquiv T hT ^ n) (B.ι x) = B.�
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', pow_succ', LinearEquiv.mul_apply, ih, blkEquiv_apply, blk_ι,
-      Module.End.mul_apply]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, ih, blkEquiv_apply, blk_ι,
+      mul_apply_eq_comp]
 
 theorem blkEquiv_pow_of_m_eq_zero (n : ℕ) {v : V} (hv : B.m v = 0) :
     (B.blkEquiv T hT ^ n) v = v := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, blkEquiv_apply, blk_of_m_eq_zero _ _ hv]
+    rw [pow_succ', mul_apply_eq_comp, ih, blkEquiv_apply, blk_of_m_eq_zero _ _ hv]
 
 theorem blkEquiv_pow_three : B.blkEquiv T hT ^ 3 = 1 := by
   ext v
-  rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp]
   change B.blk T (B.blk T (B.blk T v)) = v
   rw [← blk_comp, ← blk_comp, LinearMap.comp_assoc, hT, blk_id]
 
@@ -143,7 +143,7 @@ theorem independent_of_blocks (B₁ : QBlock Q M₁) (B₂ : QBlock Q M₂)
   have key1 : S ^ (i % 3).toNat * S' ^ (j % 3).toNat = 1 := by
     refine LinearMap.ext fun x => ?_
     have h1 := congrArg (fun f : V ≃ₗ[K] V => f (B₁.ι x)) h
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [B₂.blkEquiv_pow_of_m_eq_zero T hT3 _ (h21 x), B₁.blkEquiv_pow_ι S' hS'3,
       B₁.blkEquiv_pow_ι S hS3] at h1
     have h2 := congrArg B₁.m (show B₁.ι ((S ^ (i % 3).toNat) ((S' ^ (j % 3).toNat) x)) =
@@ -153,7 +153,7 @@ theorem independent_of_blocks (B₁ : QBlock Q M₁) (B₂ : QBlock Q M₂)
   have key2 : T ^ (k % 3).toNat = 1 := by
     refine LinearMap.ext fun y => ?_
     have h1 := congrArg (fun f : V ≃ₗ[K] V => f (B₂.ι y)) h
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [B₂.blkEquiv_pow_ι T hT3, B₁.blkEquiv_pow_of_m_eq_zero S' hS'3 _ (h12 _),
       B₁.blkEquiv_pow_of_m_eq_zero S hS3 _ (h12 _)] at h1
     have h2 := congrArg B₂.m (show B₂.ι ((T ^ (k % 3).toNat) y) = B₂.ι y from h1)

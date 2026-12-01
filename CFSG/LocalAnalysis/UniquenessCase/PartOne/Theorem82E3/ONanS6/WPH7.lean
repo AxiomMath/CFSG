@@ -334,7 +334,7 @@ theorem propositionH_step2'_wPH7
   have hxH : x ∈ H := by
     change x ∈ pH x
     rw [pH]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl x)
   have hKleH : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hxH
   have hKcard : Nat.card ↥K = 3 := by
     change Nat.card ↥(pK x) = 3
@@ -511,7 +511,7 @@ theorem propositionH_F4'_wPH7
   constructor
   · have hle : Subgroup.zpowers x ≤ P ⊓ Subgroup.centralizer ({x} : Set G) := by
       refine Subgroup.zpowers_le.mpr ⟨hx.1, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl x)
     refine lt_of_le_of_ne hle ?_
     intro heq
     have hZle' : zSub P c.L ≤ Subgroup.zpowers x := heq ▸ hZle

@@ -16,7 +16,7 @@ theorem ggTwistedPPDInput_holds : GGTwistedPPDInput := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact r.Prime := ⟨hr.prime⟩
   set P : K[X] := X ^ p - C (c : K) with hP
-  have hPirr : Irreducible P := X_pow_sub_C_irreducible_of_prime hp fun b hb => by
+  have hPirr : Irreducible P := irreducible_X_pow_sub_C_of_prime hp fun b hb => by
     have hb0 : b ≠ 0 := by
       rintro rfl
       rw [zero_pow hp.ne_zero] at hb

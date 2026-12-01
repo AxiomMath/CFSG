@@ -55,18 +55,18 @@ theorem apply_eq_neg_of_mul_self {Q k V : Type*} [Group Q] [CommRing k] [AddComm
     (hc : ∀ g : Q, ρ (t * g) = ρ (g * t)) (hsq : ρ (t * t) = 1) (hne : ρ t ≠ 1) (v : V) :
     ρ t v = -v := by
   have hmem : ∀ w : V, w ∈ LinearMap.ker (ρ t - 1) ↔ ρ t w = w := fun w => by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hinv : ∀ g : Q, ∀ w ∈ LinearMap.ker (ρ t - 1), ρ g w ∈ LinearMap.ker (ρ t - 1) := by
     intro g w hw
     rw [hmem] at hw ⊢
-    rw [← Module.End.mul_apply, ← map_mul, hc, map_mul, Module.End.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← map_mul, hc, map_mul, mul_apply_eq_comp, hw]
   have hbot : LinearMap.ker (ρ t - 1) = ⊥ := by
     refine (hirr _ hinv).resolve_right fun htop => hne (LinearMap.ext fun w => ?_)
     have hw : w ∈ LinearMap.ker (ρ t - 1) := htop ▸ Submodule.mem_top
     rw [hmem] at hw
-    rw [hw, Module.End.one_apply]
+    rw [hw, one_apply_eq_self]
   have h1 : ρ t v + v ∈ LinearMap.ker (ρ t - 1) := by
-    rw [hmem, map_add, ← Module.End.mul_apply, ← map_mul, hsq, Module.End.one_apply, add_comm]
+    rw [hmem, map_add, ← mul_apply_eq_comp, ← map_mul, hsq, one_apply_eq_self, add_comm]
   rw [hbot, Submodule.mem_bot] at h1
   exact eq_neg_of_add_eq_zero_left h1
 

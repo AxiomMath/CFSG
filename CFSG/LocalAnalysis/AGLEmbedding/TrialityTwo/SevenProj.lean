@@ -127,13 +127,13 @@ theorem aeval_mul_comm (p q : K[X]) : aeval t p * aeval t q = aeval t q * aeval 
   rw [← map_mul, mul_comm, map_mul]
 
 theorem pow_two_apply (x : V) : (t ^ 2) x = t (t x) := by
-  rw [pow_two, Module.End.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
 
 theorem pow_three_apply (x : V) : (t ^ 3) x = t (t (t x)) := by
-  rw [pow_succ, Module.End.mul_apply, pow_two_apply]
+  rw [pow_succ, mul_apply_eq_comp, pow_two_apply]
 
 theorem mem_fixC_iff {x : V} : x ∈ fixC t ↔ t x = x := by
-  rw [fixC, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [fixC, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem apply_mem_spU₁ {x : V} (hx : x ∈ spU₁ t) : t x ∈ spU₁ t := by
   obtain ⟨y, rfl⟩ := hx
@@ -175,7 +175,7 @@ theorem projU₂_mul_self : projU₂ t * projU₂ t = projU₂ t := by
 theorem projC_add_projU₁_add_projU₂_apply (x : V) :
     projC t x + projU₁ t x + projU₂ t x = x := by
   have h := LinearMap.congr_fun (projC_add_projU₁_add_projU₂ h7 h2) x
-  rwa [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply] at h
+  rwa [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self] at h
 
 theorem mem_spU₁_iff {x : V} : x ∈ spU₁ t ↔ projU₁ t x = x :=
   ⟨by rintro ⟨y, rfl⟩; exact LinearMap.congr_fun (projU₁_mul_self h7 h2) y, fun h => ⟨x, h⟩⟩
@@ -188,8 +188,8 @@ theorem projC_apply_mem_fixC (x : V) : projC t x ∈ fixC t :=
 
 theorem projC_apply_of_mem_fixC {x : V} (hx : x ∈ fixC t) : projC t x = x := by
   have h := LinearMap.congr_fun (projC_sub_one h7 h2) x
-  rw [LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply, LinearMap.sub_apply,
-    Module.End.one_apply, (mem_fixC_iff).1 hx, sub_self, map_zero, sub_eq_zero] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp, LinearMap.sub_apply,
+    one_apply_eq_self, (mem_fixC_iff).1 hx, sub_self, map_zero, sub_eq_zero] at h
   exact h
 
 theorem projC_apply_of_mem_spU₁ {x : V} (hx : x ∈ spU₁ t) : projC t x = 0 := by
@@ -221,21 +221,21 @@ theorem eq_zero_of_mem_spU₂_of_mem_fixC {x : V} (h₂ : x ∈ spU₂ t) (hC : 
 theorem apply_apply_apply_of_mem_spU₁ {x : V} (hx : x ∈ spU₁ t) : t (t (t x)) = t x + x := by
   obtain ⟨y, rfl⟩ := hx
   have h := LinearMap.congr_fun (pow_three_mul_projU₁ h7 h2) y
-  rwa [Module.End.mul_apply, Module.End.mul_apply, pow_three_apply, LinearMap.add_apply,
-    Module.End.one_apply] at h
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp, pow_three_apply, LinearMap.add_apply,
+    one_apply_eq_self] at h
 
 theorem eq_apply_add_of_mem_spU₁ {x : V} (hx : x ∈ spU₁ t) :
     t (t (t x) + t x) + (t (t x) + t x) = x := by
   obtain ⟨y, rfl⟩ := hx
   have h := LinearMap.congr_fun (inv_mul_projU₁ h7 h2) y
-  rwa [Module.End.mul_apply, Module.End.mul_apply, LinearMap.add_apply, LinearMap.add_apply,
-    pow_two_apply, Module.End.one_apply] at h
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.add_apply,
+    pow_two_apply, one_apply_eq_self] at h
 
 theorem eq_apply_add_of_mem_spU₂ {x : V} (hx : x ∈ spU₂ t) : t (t (t x)) + t (t x) = x := by
   obtain ⟨y, rfl⟩ := hx
   have h := LinearMap.congr_fun (inv_mul_projU₂ h7 h2) y
-  rwa [Module.End.mul_apply, Module.End.mul_apply, LinearMap.add_apply, pow_two_apply,
-    Module.End.one_apply] at h
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.add_apply, pow_two_apply,
+    one_apply_eq_self] at h
 
 end Vectors
 

@@ -337,7 +337,7 @@ theorem exists_chief_sec {H K W₀ X₀ : Subgroup G} (hKH : K ≤ H) (hperf : �
     have hperfK : commutator ↥K = ⊤ := (Subgroup.isPerfect_iff.mpr hperf).commutator_eq_top
     have hδ : δ ⟨k₀, hk₀⟩ = 1 := by
       have hm : (⟨k₀, hk₀⟩ : ↥K) ∈ commutator ↥K := hperfK ▸ Subgroup.mem_top _
-      exact Abelianization.commutator_subset_ker δ hm
+      exact Group.Abelianization.commutator_le_ker δ hm
     have h1 : (QuotientGroup.mk ⟨_, hmem ⟨k₀, hk₀⟩⟩ : ↥W₁ ⧸ W₀.subgroupOf W₁) = 1 := hδ
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
     exact h1

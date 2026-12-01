@@ -443,7 +443,7 @@ theorem ggLieCentOrbit_perfect_le_rootSpan
     simpa only [Q] using this
   have hsolv : Group.IsSolvable Q := by
     have : Group.IsNilpotent Q := IsPGroup.isNilpotent hPGroup
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hQbot : Q = ⊥ := by
     have : Subsingleton Q := by
       by_contra h

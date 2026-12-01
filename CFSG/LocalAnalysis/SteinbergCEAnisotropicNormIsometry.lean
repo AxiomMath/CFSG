@@ -73,7 +73,7 @@ theorem pow_card_eq_self_iff (hE : finrank K E = 2) (z : E) :
     have hq1 : 1 < Fintype.card K := Fintype.one_lt_card
     set S := Finset.univ.filter fun w : E => w ^ Fintype.card K = w
     have hS : S.card ≤ Fintype.card K := by
-      have hne := FiniteField.X_pow_card_sub_X_ne_zero E hq1
+      have hne := Polynomial.X_pow_sub_X_ne_zero (R := E) hq1
       calc S.card ≤ (X ^ Fintype.card K - X : E[X]).roots.toFinset.card := by
             refine Finset.card_le_card fun w hw => ?_
             rw [Multiset.mem_toFinset, mem_roots hne, IsRoot, eval_sub, eval_pow, eval_X,
@@ -81,7 +81,7 @@ theorem pow_card_eq_self_iff (hE : finrank K E = 2) (z : E) :
             exact (Finset.mem_filter.mp hw).2
         _ ≤ (X ^ Fintype.card K - X : E[X]).roots.card := Multiset.toFinset_card_le _
         _ ≤ (X ^ Fintype.card K - X : E[X]).natDegree := card_roots' _
-        _ = Fintype.card K := FiniteField.X_pow_card_sub_X_natDegree_eq E hq1
+        _ = Fintype.card K := Polynomial.natDegree_X_pow_sub_X hq1
     have himg : Finset.univ.image (algebraMap K E) = S := by
       apply Finset.eq_of_subset_of_card_le
       · intro w hw
@@ -283,7 +283,7 @@ theorem exists_root_quadratic (hE : finrank K E = 2) {ε : K}
     nlinarith
   have hne : (X ^ (Fintype.card K ^ 2) - X : K[X]).map (algebraMap K E) ≠ 0 := by
     rw [Polynomial.map_sub, Polynomial.map_pow, map_X]
-    exact FiniteField.X_pow_card_sub_X_ne_zero E hq1
+    exact Polynomial.X_pow_sub_X_ne_zero hq1
   have hfsplit := hsplit.of_dvd hne (Polynomial.map_dvd _ hdvd)
   obtain ⟨ζ, hζ⟩ := hfsplit.exists_eval_eq_zero (by
     rw [degree_map, Polynomial.degree_eq_natDegree hf_monic.ne_zero, hf_deg]

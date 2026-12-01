@@ -241,9 +241,8 @@ theorem card_inf_centralizer_of_equiv {M : Subgroup G} {k : Type*} [Field k] [Fi
       invFun := fun g => ⟨ψ.symm g, (ψ.symm g).2, ?_⟩
       left_inv := fun x => ?_
       right_inv := fun g => ?_ }
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp x.2.2)
+  · rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp x.2.2).eq) ψ
   · have hg := Subgroup.mem_centralizer_singleton_iff.mp g.2
     show ((ψ.symm g : M) : G) ∈ Subgroup.centralizer ({t} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]

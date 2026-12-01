@@ -58,12 +58,12 @@ theorem exists_quadratic_of_modelPair {R : Type*} [CommRing R]
       (((((φ g : Γ) : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) - 1) v :
         Fin r ⊕ Fin r → K) := by
     intro g v
-    rw [LinearMap.sub_apply, Module.End.one_apply, hact, LinearMap.sub_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, one_apply_eq_self, hact, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_sub]
   refine ⟨uA, u'A, Subgroup.commutator_mem_commutator dA.2 τA.2,
     Subgroup.commutator_mem_commutator dA.2 τ'A.2, by rw [hφu]; exact hsq, ?_, ?_⟩
   · intro v hv
-    rw [sq, Module.End.mul_apply, hsub uA ⟨v, hv⟩, hsub uA, ← Module.End.mul_apply, ← sq, hφu, hsq,
+    rw [sq, mul_apply_eq_comp, hsub uA ⟨v, hv⟩, hsub uA, ← mul_apply_eq_comp, ← sq, hφu, hsq,
       LinearMap.zero_apply, Submodule.coe_zero]
   · intro hcomm
     rw [← map_mul, ← map_mul] at hcomm
@@ -89,14 +89,14 @@ theorem exists_quadratic_of_modelPair {R : Type*} [CommRing R]
       rw [map_mul, Units.val_mul]
     have h1 : spEnd ((u'A : StatedSp r K) * (uA : StatedSp r K)) (m : Fin r ⊕ Fin r → K) =
         (c : K) • spEnd ((uA : StatedSp r K) * (u'A : StatedSp r K)) (m : Fin r ⊕ Fin r → K) := by
-      rw [hprod, hmul, Module.End.mul_apply, hXv, map_smul]
+      rw [hprod, hmul, mul_apply_eq_comp, hXv, map_smul]
     have hcomp : ∀ g g' : A,
         spEnd ((g : StatedSp r K) * (g' : StatedSp r K)) (m : Fin r ⊕ Fin r → K) =
         (((((φ g : Γ) : LinearMap.GeneralLinearGroup R W) * ((φ g' : Γ) :
           LinearMap.GeneralLinearGroup R W) : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) m :
             Fin r ⊕ Fin r → K) := by
       intro g g'
-      rw [hmul, Module.End.mul_apply, hact g' m, hact g ⟨_, _⟩, Units.val_mul, Module.End.mul_apply]
+      rw [hmul, mul_apply_eq_comp, hact g' m, hact g ⟨_, _⟩, Units.val_mul, mul_apply_eq_comp]
     rw [hcomp u'A uA, hcomp uA u'A, hφu, hφu'] at h1
     have hc' : (c : K) = 1 ∨ (c : K) = -1 := by
       have : (c : K) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, hc2, Units.val_one]
@@ -151,8 +151,8 @@ theorem sq_apply_eq_zero_of_not_mem {x g : StatedSp r K} {O : Set K[X]}
     ((spEnd g - 1) ^ 2 : Module.End K (Fin r ⊕ Fin r → K)) v = 0 := by
   have h1 : spEnd g v = v := (mem_spSupported.1 hg).2 k hk hkO v hv
   have h0 : (spEnd g - 1) v = 0 := by
-    rw [LinearMap.sub_apply, h1, Module.End.one_apply, sub_self]
-  rw [sq, Module.End.mul_apply, h0, map_zero]
+    rw [LinearMap.sub_apply, h1, one_apply_eq_self, sub_self]
+  rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 private theorem matrix_mul_comm_of_le_one {E : Type*} [CommRing E] {m : ℕ} (hm : m ≤ 1)
     (M N : Matrix (Fin m) (Fin m) E) : M * N = N * M := by
@@ -298,8 +298,8 @@ theorem spBlockQuad_paired [FiniteDimensional K (Fin r ⊕ Fin r → K)]
     intro y hy v'
     have h1 := hφ2 uA (blockApply (φ uA)⁻¹ v' v'.2) y (blockApply_mem _ _ _) hy
     rw [blockApply_blockApply, mul_inv_cancel, blockApply_one] at h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, LinearMap.sub_apply,
-      Module.End.one_apply, Submodule.coe_sub, map_sub, LinearMap.sub_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, LinearMap.sub_apply,
+      one_apply_eq_self, Submodule.coe_sub, map_sub, LinearMap.sub_apply]
     rfl
   apply eq_zero_of_forall_primaryComponent blocks.isInternal
   intro k hk w hw
@@ -313,9 +313,9 @@ theorem spBlockQuad_paired [FiniteDimensional K (Fin r ⊕ Fin r → K)]
           primaryComponent (spEnd x) (reciprocalPolynomial (h : K[X])) := by
       intro y hy
       exact Submodule.sub_mem _ (apply_mem_primaryComponent hcommx hy) hy
-    apply P.perfect_right _ (by rw [sq, Module.End.mul_apply]; exact hpres _ (hpres w hw))
+    apply P.perfect_right _ (by rw [sq, mul_apply_eq_comp]; exact hpres _ (hpres w hw))
     intro v hv
-    rw [sq, Module.End.mul_apply, key _ (hpres w hw) ⟨v, hv⟩, key w hw, ← Module.End.mul_apply,
+    rw [sq, mul_apply_eq_comp, key _ (hpres w hw) ⟨v, hv⟩, key w hw, ← mul_apply_eq_comp,
       ← sq, hGi, LinearMap.zero_apply, Submodule.coe_zero, map_zero, LinearMap.zero_apply]
   · exact sq_apply_eq_zero_of_not_mem uA.2 hk (by simp [hkh, hks]) hw
 
@@ -561,11 +561,12 @@ theorem s2019FixCentralizes_one_of_isSimpleGroup {G : Type} [Group G] [Finite G]
     have hG2 : IsPGroup 2 G := hT.of_equiv Subgroup.topEquiv
     have : Group.IsNilpotent G := hG2.isNilpotent
     obtain ⟨n, hn⟩ := (Group.isSolvable_def G).1 inferInstance
-    have htop : ∀ m, derivedSeries G m = ⊤ := by
+    have htop : ∀ m, Subgroup.derivedSeries G m = ⊤ := by
       intro m
       induction m with
-      | zero => rfl
-      | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf.commutator_eq_top]
+      | zero => exact Subgroup.derivedSeries_zero G
+      | succ m ih =>
+        rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hperf.commutator_eq_top]
     rw [htop n] at hn
     have := hs.toNontrivial
     obtain ⟨a, b, hab⟩ := exists_pair_ne G

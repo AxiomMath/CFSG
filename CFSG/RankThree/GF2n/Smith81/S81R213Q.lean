@@ -47,7 +47,7 @@ theorem concl_Q_left (Dt : E3LDat M Q Z B K γ M₀ ψ φ z) {x y : G} (hxc : Is
     rw [hy.phi hyL] at hev
     simp only [map_add, rhoEquiv_apply] at hev ⊢
     rw [show ψ (M₀.π (y * x * y⁻¹)) = rho K gy (ψ (M₀.π x)) from hev]
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [sub_eq_add_neg, add_comm, cube_neg_eq_self]
   have hp : IsPure K (ψ (M₀.π x)) := by
     by_cases hxZ : x ∈ Z

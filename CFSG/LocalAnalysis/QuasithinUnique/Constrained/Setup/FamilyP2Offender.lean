@@ -28,20 +28,20 @@ theorem range_disp_conj (ρ : G →* (E ≃ₗ[ZMod 2] E)) (a g : G) :
     LinearMap.range (disp ρ (g * a * g⁻¹)) =
       (LinearMap.range (disp ρ a)).map (ρ g : E →ₗ[ZMod 2] E) := by
   have hg : ∀ v : E, ρ g (ρ g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hg' : ∀ v : E, ρ g⁻¹ (ρ g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   ext x
   simp only [Submodule.mem_map, LinearMap.mem_range]
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨disp ρ a (ρ g⁻¹ v), ⟨_, rfl⟩, ?_⟩
-    simp only [disp_apply, LinearEquiv.coe_coe, map_sub, hg, map_mul, LinearEquiv.mul_apply]
+    simp only [disp_apply, LinearEquiv.coe_coe, map_sub, hg, map_mul, mul_apply_eq_comp]
   · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
     refine ⟨ρ g w, ?_⟩
-    simp only [disp_apply, LinearEquiv.coe_coe, map_sub, hg', map_mul, LinearEquiv.mul_apply]
+    simp only [disp_apply, LinearEquiv.coe_coe, map_sub, hg', map_mul, mul_apply_eq_comp]
 
 theorem finrank_range_disp_conj (ρ : G →* (E ≃ₗ[ZMod 2] E)) (a g : G) :
     Module.finrank (ZMod 2) (LinearMap.range (disp ρ (g * a * g⁻¹))) =
@@ -54,7 +54,7 @@ theorem range_disp_mul_le (ρ : G →* (E ≃ₗ[ZMod 2] E)) (g h : G) :
       LinearMap.range (disp ρ g) ⊔ LinearMap.range (disp ρ h) := by
   rintro _ ⟨v, rfl⟩
   have : disp ρ (g * h) v = disp ρ g (ρ h v) + disp ρ h v := by
-    rw [disp_apply, disp_apply, disp_apply, map_mul, LinearEquiv.mul_apply, sub_add_sub_cancel]
+    rw [disp_apply, disp_apply, disp_apply, map_mul, mul_apply_eq_comp, sub_add_sub_cancel]
   rw [this]
   exact Submodule.add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩
 
@@ -88,13 +88,13 @@ theorem commSub_le_of_closure (ρ : G →* (E ≃ₗ[ZMod 2] E)) (D : Submodule 
       one_mem' := fun v => by simp
       mul_mem' := fun {s t} hs ht v => by
         have : ρ (s * t) v - v = (ρ s (ρ t v) - ρ t v) + (ρ t v - v) := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
           abel
         rw [this]
         exact D.add_mem (hs _) (ht v)
       inv_mem' := fun {s} hs v => by
         have h1 : ρ s (ρ s⁻¹ v) = v := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rfl
         have := D.neg_mem (hs (ρ s⁻¹ v))
         rwa [h1, neg_sub] at this }

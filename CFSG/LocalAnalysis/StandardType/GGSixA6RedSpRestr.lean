@@ -13,7 +13,7 @@ open LinearMap (BilinForm)
 theorem ggA6_sp_restr_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     [Finite F] [CharP F 2] [FiniteDimensional F V] (B : BilinForm F V) (hB : B.IsAlt)
     (hnd : B.Nondegenerate) (U : Submodule F V) (hU : (B.restrict U).Nondegenerate) :
-    ∃ e : ggA6SpFixer B (B.orthogonal U) ≃* TauCeti.BilinForm.isometryGroup (B.restrict U),
+    ∃ e : ggA6SpFixer B (B.orthogonal U) ≃* LinearMap.BilinForm.isometryGroup (B.restrict U),
       ∀ (g : ggA6SpFixer B (B.orthogonal U)) (u : U),
         ((e g : U ≃ₗ[F] U) u : V) = (g : V ≃ₗ[F] V) u := by
   classical
@@ -24,7 +24,7 @@ theorem ggA6_sp_restr_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
     intro x hx
     have hx' : (g : V ≃ₗ[F] V).symm x = x :=
       ((ggA6SpFixer B (B.orthogonal U)).inv_mem hg).2 x hx
-    have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.mp hg.1 ((g : V ≃ₗ[F] V).symm x) u
+    have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg.1 ((g : V ≃ₗ[F] V).symm x) u
     rw [LinearEquiv.apply_symm_apply, hx'] at hiso
     rw [hiso]
     exact hB.eq_iff.mpr ((LinearMap.BilinForm.mem_orthogonal_iff.mp hx) u hu)
@@ -42,14 +42,14 @@ theorem ggA6_sp_restr_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
   have restr_coe : ∀ (g : ggA6SpFixer B (B.orthogonal U)) (u : U),
       ((restr g : U ≃ₗ[F] U) u : V) = (g : V ≃ₗ[F] V) u := fun _ _ => rfl
   have restr_mem : ∀ g : ggA6SpFixer B (B.orthogonal U),
-      restr g ∈ TauCeti.BilinForm.isometryGroup (B.restrict U) := by
+      restr g ∈ LinearMap.BilinForm.isometryGroup (B.restrict U) := by
     intro g
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro u v
     show B ((restr g) u : V) ((restr g) v : V) = B (u : V) (v : V)
     rw [restr_coe, restr_coe]
-    exact TauCeti.BilinForm.mem_isometryGroup_iff.mp g.2.1 u v
-  let φ : ggA6SpFixer B (B.orthogonal U) →* TauCeti.BilinForm.isometryGroup (B.restrict U) :=
+    exact LinearMap.BilinForm.mem_isometryGroup_iff.mp g.2.1 u v
+  let φ : ggA6SpFixer B (B.orthogonal U) →* LinearMap.BilinForm.isometryGroup (B.restrict U) :=
     restr.codRestrict _ restr_mem
   have φ_coe_apply : ∀ (g : ggA6SpFixer B (B.orthogonal U)) (u : U),
       ((φ g : U ≃ₗ[F] U) u : V) = (g : V ≃ₗ[F] V) u := fun g u => restr_coe g u
@@ -64,7 +64,7 @@ theorem ggA6_sp_restr_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
       rw [← Submodule.coe_prodEquivOfIsCompl' U (B.orthogonal U) hc y, hy,
         LinearEquiv.apply_symm_apply]
     have hgu : (g : V ≃ₗ[F] V) (y.1 : V) = (h : V ≃ₗ[F] V) (y.1 : V) := by
-      have h1 := congrArg (fun k : ↥(TauCeti.BilinForm.isometryGroup (B.restrict U)) =>
+      have h1 := congrArg (fun k : ↥(LinearMap.BilinForm.isometryGroup (B.restrict U)) =>
         (((k : U ≃ₗ[F] U) y.1 : U) : V)) hgh
       simpa only [φ_coe_apply] using h1
     have hgw : (g : V ≃ₗ[F] V) (y.2 : V) = (h : V ≃ₗ[F] V) (y.2 : V) := by
@@ -96,8 +96,8 @@ theorem ggA6_sp_restr_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
       rw [Submodule.prodEquivOfIsCompl_symm_apply_right, LinearEquiv.prodCongr_apply,
         LinearEquiv.refl_apply, Submodule.coe_prodEquivOfIsCompl', map_zero, Submodule.coe_zero,
         zero_add]
-    have ext_mem : G ∈ TauCeti.BilinForm.isometryGroup B := by
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    have ext_mem : G ∈ LinearMap.BilinForm.isometryGroup B := by
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
       intro x y
       set x' : U × (B.orthogonal U) :=
         (Submodule.prodEquivOfIsCompl U (B.orthogonal U) hc).symm x with hx'
@@ -120,7 +120,7 @@ theorem ggA6_sp_restr_equiv {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
           ((g' : U ≃ₗ[F] U) y'.1).2)
       have hB3 : B (((g' : U ≃ₗ[F] U) x'.1 : U) : V) (((g' : U ≃ₗ[F] U) y'.1 : U) : V)
           = B (x'.1 : V) (y'.1 : V) :=
-        TauCeti.BilinForm.mem_isometryGroup_iff.mp g'.2 x'.1 y'.1
+        LinearMap.BilinForm.mem_isometryGroup_iff.mp g'.2 x'.1 y'.1
       have hB4 : B (x'.1 : V) (y'.2 : V) = 0 :=
         (LinearMap.BilinForm.mem_orthogonal_iff.mp y'.2.2) _ x'.1.2
       have hB5 : B (x'.2 : V) (y'.1 : V) = 0 :=

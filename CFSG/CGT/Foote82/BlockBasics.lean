@@ -46,7 +46,7 @@ private theorem isPGroup_quotient_of_forall_mul {X : Type*} [Group X] (N : Subgr
   have hk' : (n⁻¹ * g) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have e : (QuotientGroup.mk g : X ⧸ N) = QuotientGroup.mk (n⁻¹ * g) := by
     rw [QuotientGroup.eq]
-    have := Subgroup.Normal.conj_mem ‹N.Normal› n⁻¹ (N.inv_mem hn) g⁻¹
+    have := Subgroup.Normal.conj_mem' ‹N.Normal› n⁻¹ (N.inv_mem hn) g
     simpa [mul_assoc] using this
   rw [e, ← QuotientGroup.mk_pow, hk', QuotientGroup.mk_one]
 

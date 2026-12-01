@@ -162,7 +162,7 @@ theorem false_of_frattiniLinN_eq_one (hDp : IsPGroup p D) (hp2 : p ≠ 2)
     intro x
     have h1 := congrArg (fun φ : Module.End (ZMod p) (Additive (D ⧸ frattini D)) =>
       φ (Additive.ofMul (x : D ⧸ frattini D))) hy
-    simp only [frattiniLinN_apply, Module.End.one_apply] at h1
+    simp only [frattiniLinN_apply, one_apply_eq_self] at h1
     exact Additive.ofMul.injective h1
   have hσ2 : σ ^ 2 = 1 := by rw [hσ, ← map_pow, ← hy2, pow_orderOf_eq_one, map_one]
   have hσ1 : σ = 1 := by

@@ -432,7 +432,7 @@ theorem le_pLayer_centralizer {J : Subgroup W} (hJ : ⁅J, J⁆ = J) (hJE : J �
     have hCn : C ≤ normalizer ((layer W ⊓ C : Subgroup W) : Set W) := by
       refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
       obtain ⟨hxE, hxC⟩ := mem_inf.mp hx
-      exact mem_inf.mpr ⟨Normal.conj_mem inferInstance x hxE c,
+      exact mem_inf.mpr ⟨Subgroup.Normal.conj_mem (H := layer W) x hxE c,
         mul_mem (mul_mem hc hxC) (inv_mem hc)⟩
     have hT := le_pLayer_of_isQuasisimple hδC hq
       (isSubnormal_subgroupOf_of_le_normalizer (le_inf hδE hδC) inf_le_right hDn hCn)

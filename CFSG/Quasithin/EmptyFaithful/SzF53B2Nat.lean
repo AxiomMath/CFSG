@@ -103,7 +103,7 @@ theorem relIndex_inf_centralizer_S (h : B2Setup H M S) :
         rw [← h2]
         refine sup_le (fun q hq => ?_) (fun w hw => ?_)
         · rw [Subgroup.mem_centralizer_singleton_iff]
-          exact (Subgroup.mem_centralizer_iff.mp (hVc hvV) q hq).symm ▸ rfl
+          exact (Subgroup.mem_centralizer_iff.mp (hVc hvV) q hq)
         · rw [Subgroup.mem_centralizer_singleton_iff]
           exact (Subgroup.mem_centralizer_iff.mp hvC w hw)
       have := Subgroup.mem_centralizer_singleton_iff.mp (hS hu)

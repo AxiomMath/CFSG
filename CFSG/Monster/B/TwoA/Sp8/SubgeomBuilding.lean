@@ -65,7 +65,7 @@ theorem short_symplectic_subgeometry_building :
         ((subgeomEquiv x : Submodule (ZMod 2) V8) ≤ (subgeomEquiv y : Submodule (ZMod 2) V8) ∨
           (subgeomEquiv y : Submodule (ZMod 2) V8) ≤ (subgeomEquiv x : Submodule (ZMod 2) V8)))) ∧
     b0.IsAlt ∧ b0.Nondegenerate ∧ finrank (ZMod 2) V8 = 8 ∧
-    Nonempty (TauCeti.BilinForm.isometryGroup b0 ≃* CFSG.Assembly.LowTwoRank.StatedSp 4 (ZMod 2)) ∧
+    Nonempty (LinearMap.BilinForm.isometryGroup b0 ≃* CFSG.Assembly.LowTwoRank.StatedSp 4 (ZMod 2)) ∧
     (∃ (Φ : subgeom ≃ StdIsoSpaces) (σ : Xgrp →* CFSG.Assembly.LowTwoRank.StatedSp 4 (ZMod 2)),
       Function.Surjective σ ∧ σ.ker = Lgrp.subgroupOf Xgrp ∧
       (∀ x : subgeom, parType x.1 = finrank (ZMod 2) (Φ x).1) ∧
@@ -76,7 +76,7 @@ theorem short_symplectic_subgeometry_building :
     (∀ (x : Xgrp) (c : subgeom), ((x • c : subgeom) : ParGeom) = xToS x • c.1 ∧
       (subgeomEquiv (x • c) : Submodule (ZMod 2) V8) =
         (subgeomEquiv c : Submodule (ZMod 2) V8).map
-          (((rhoXSp x : TauCeti.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) :
+          (((rhoXSp x : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) :
             V8 →ₗ[ZMod 2] V8)) ∧
     Function.Surjective rhoXSp ∧
     (∀ F F' : Set ParGeom, F ⊆ subgeom → F' ⊆ subgeom → IsParFlag F → IsParFlag F' →

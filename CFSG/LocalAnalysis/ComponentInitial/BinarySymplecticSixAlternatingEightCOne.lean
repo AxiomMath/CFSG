@@ -44,8 +44,8 @@ theorem exists_C :
   set eb := Module.finBasisOfFinrankEq (ZMod 2) 𝔼 (finrank_pairOrth_eq he hb hnd) with heb
   obtain ⟨y, -, hyτ, -, hyω⟩ := exists_split_lifts hzC hsup hinf hz hb hnd hV φ he halt eb
   have hcomm := commutator_eq_subA hzC hsup hinf hz hb hnd hV φ he halt
-  have hof : ∀ x : 𝒟₁, Abelianization.of x = 1 ↔ x ∈ OddQuadraticFive.subA θD := fun x => by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of, hcomm]
+  have hof : ∀ x : 𝒟₁, Group.Abelianization.of x = 1 ↔ x ∈ OddQuadraticFive.subA θD := fun x => by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of, hcomm]
   set Y : Multiplicative 𝔼 → 𝒟₁ := fun w =>
     y 0 ^ (eb.repr (Multiplicative.toAdd w) 0).val *
       y 1 ^ (eb.repr (Multiplicative.toAdd w) 1).val *
@@ -58,18 +58,18 @@ theorem exists_C :
     simp only [hYdef, map_mul, map_pow, toAdd_mul, toAdd_pow, hyτ,
       OddQuadraticFive.val_nsmul_eq_smul]
     conv_rhs => rw [← eb.sum_repr (Multiplicative.toAdd w), Fin.sum_univ_four]
-  have hsq : ∀ g : 𝒟₁, Abelianization.of g ^ 2 = 1 := fun g => by
+  have hsq : ∀ g : 𝒟₁, Group.Abelianization.of g ^ 2 = 1 := fun g => by
     rw [← map_pow, hof]
     exact Lb.sq_mem_subA hb' hfaith g
-  set Ybar : Multiplicative 𝔼 →* Abelianization 𝒟₁ :=
-    { toFun := fun w => Abelianization.of (Y w)
+  set Ybar : Multiplicative 𝔼 →* Group.Abelianization 𝒟₁ :=
+    { toFun := fun w => Group.Abelianization.of (Y w)
       map_one' := by rw [hY1, map_one]
       map_mul' := by
         intro w₁ w₂
         simp only [hYdef, map_mul, map_pow, toAdd_mul, map_add, Finsupp.add_apply,
           OddQuadraticFive.pow_val_add_of_sq (hsq _)]
         ac_rfl } with hYbar
-  set C : Subgroup 𝒟₁ := MonoidHom.eqLocus Abelianization.of (Ybar.comp τ₁) with hC
+  set C : Subgroup 𝒟₁ := MonoidHom.eqLocus Group.Abelianization.of (Ybar.comp τ₁) with hC
   have hmemC : ∀ d, d ∈ C ↔ (Y (τ₁ d))⁻¹ * d ∈ OddQuadraticFive.subA θD := fun d => by
     rw [← hof, map_mul, map_inv, inv_mul_eq_one, eq_comm]
     exact Iff.rfl

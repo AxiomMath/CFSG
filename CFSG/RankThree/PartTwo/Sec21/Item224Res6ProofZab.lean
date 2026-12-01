@@ -9,7 +9,7 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof
 open Matrix CFSG.LieType.BorelTits CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K) {n : ℕ}
 
 variable (f) in

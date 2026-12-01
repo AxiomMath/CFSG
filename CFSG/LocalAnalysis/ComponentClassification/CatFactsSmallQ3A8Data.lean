@@ -103,7 +103,7 @@ theorem QQ8_le : QQ8.originalSubgroup ≤ QS8.originalSubgroup ⊓ centralizer (
   simp only [q0gens, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
     or_false, Set.mem_ofPred_eq] at hg
   refine ⟨by rw [QS8_eq]; exact mem_top g, mem_centralizer_singleton_iff.2 ?_⟩
-  rcases hg with rfl | rfl | rfl | rfl | rfl <;> rw [tab_eq] <;> decide
+  rcases hg with rfl | rfl | rfl | rfl | rfl <;> rw [tab_eq, Commute, SemiconjBy] <;> decide
 
 theorem g08_mem : g08 ∈ QA8.originalSubgroup :=
   QA8_eq ▸ Equiv.Perm.mem_alternatingGroup.2 (by decide)

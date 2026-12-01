@@ -193,7 +193,7 @@ theorem isOddTranspositionSet_iff [Finite G] (hD2 : ∀ x ∈ D, orderOf x = 2)
       rw [hb.2.2]
       exact hcab
     · rintro ⟨⟨hc, hca⟩, -, hcb⟩
-      exact ⟨hc, by rw [← mul_assoc, hca, mul_assoc, hcb, ← mul_assoc]⟩
+      exact ⟨hc, hca.mul_right hcb⟩
   · intro h a ha d hd
     have ha2 := mul_self_of_orderOf (hD2 a ha)
     have hd2 := mul_self_of_orderOf (hD2 d hd)

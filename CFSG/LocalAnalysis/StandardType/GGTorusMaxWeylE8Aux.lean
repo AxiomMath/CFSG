@@ -337,7 +337,7 @@ theorem tmW8_cartan_eq (i j : Fin Tag.E8.rank) :
 
 theorem tmW8_coxM_eq (i j : Fin Tag.E8.rank) :
     (coxeterMatrix (isFiniteType_cartan Tag.E8)) i j = tmW8_coxM i j := by
-  rw [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  rw [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   change TauCeti.coxeterOrder (Tag.cartanE 8 i j * Tag.cartanE 8 j i) = tmW8_coxM i j
   rw [tmW8_cartan_eq i j, tmW8_cartan_eq j i]
   fin_cases i <;> fin_cases j <;>

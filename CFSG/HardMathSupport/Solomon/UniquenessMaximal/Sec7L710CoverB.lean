@@ -58,7 +58,7 @@ theorem frattini_odd_normal [Finite H] {N U : Subgroup H} [N.Normal] (hN : ¬ 2 
         _ = w * (u' * z) * w⁻¹ := by rw [this]
         _ = (w * u' * w⁻¹) * (w * z * w⁻¹) := by group
     rw [hu_eq]
-    exact Subgroup.mul_mem_sup ((hmemV _).2 ⟨u', hu', rfl⟩) (Subgroup.Normal.conj_mem inferInstance z hz w)
+    exact Subgroup.mul_mem_sup ((hmemV _).2 ⟨u', hu', rfl⟩) (Subgroup.Normal.conj_mem z hz w)
   have hU₂ : IsPGroup 2 (U.subgroupOf M) := hU.comap_subtype
   have hV₂ : IsPGroup 2 (V.subgroupOf M) := (hU.map (MulAut.conj w).toMonoidHom).comap_subtype
   let P₁ : Sylow 2 M := hU₂.toSylow (not_two_dvd_relIndex_of_sup hN rfl)
@@ -94,7 +94,7 @@ theorem frattini_odd_normal [Finite H] {N U : Subgroup H} [N.Normal] (hN : ¬ 2 
         exact h3
       exact this ▸ hu
   obtain ⟨u, hu, z0, hz0, hgz⟩ := (Set.ext_iff.1 hMset (g : H)).1 g.2
-  refine ⟨u * z0 * u⁻¹, Subgroup.Normal.conj_mem inferInstance z0 hz0 u, u * ((g : H)⁻¹ * w),
+  refine ⟨u * z0 * u⁻¹, Subgroup.Normal.conj_mem z0 hz0 u, u * ((g : H)⁻¹ * w),
     mul_mem (Subgroup.le_normalizer hu) hgn, ?_⟩
   have hgeq : (g : H) = u * z0 := hgz.symm
   calc w = (g : H) * ((g : H)⁻¹ * w) := by group

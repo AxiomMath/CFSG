@@ -36,8 +36,8 @@ variable {K : Type} [Field K]
 
 @[expose] def rootU (r : K) : GL (Fin 3) K :=
   ⟨!![1, r, 0; 0, 1, 0; 0, 0, 1], !![1, -r, 0; 0, 1, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_rootU (r : K) :
     ((rootU r : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, r, 0; 0, 1, 0; 0, 0, 1] :=
@@ -47,13 +47,13 @@ theorem rootU_mul (r s : K) : rootU r * rootU s = rootU (r + s) := by
   apply Units.ext
   rw [Units.val_mul, coe_rootU, coe_rootU, coe_rootU]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, add_comm]
+  fin_cases i <;> fin_cases j <;> simp [add_comm]
 
 theorem rootU_zero : rootU (0 : K) = 1 := by
   apply Units.ext
   rw [coe_rootU, Units.val_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 @[expose] def rootUHom : Multiplicative K →* GL (Fin 3) K where
   toFun r := rootU (Multiplicative.toAdd r)
@@ -76,7 +76,7 @@ theorem diagUnits_conj_rootU (a b c : Kˣ) (r : K) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagUnits, coe_diagUnits, coe_rootU, coe_rootU]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal, mul_comm, mul_left_comm]
+  fin_cases i <;> fin_cases j <;> simp [mul_comm, mul_assoc]
 
 end Root
 

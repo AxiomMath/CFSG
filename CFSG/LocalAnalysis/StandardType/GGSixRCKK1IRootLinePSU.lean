@@ -70,7 +70,7 @@ private theorem rckRLpsu_longTorus_mul_longRootHom {F : Type} [Field F] {σ : F 
   field_simp
 
 private theorem rckRLpsu_scalars_maxHeight {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-    [Fact (Nat.Prime 2)] (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f)
+    (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f)
     {γ₀ : Fin (n / 2) → ℤ} (hγ₀ : γ₀ ∈ (rootDatum hF n).roots)
     (hmax : ∀ δ ∈ (rootDatum hF n).roots, ht δ ≤ ht γ₀) :
     ∃ (Fq : Type) (_ : Field Fq) (_ : Finite Fq)

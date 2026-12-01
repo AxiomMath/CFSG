@@ -72,7 +72,7 @@ theorem gap_compat_mul {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
       permActCore 3 (e c) x ⊗ₜ permActCore 5 (σ d) a := by
   have h1 : (d : GLV V) (ψ.symm (x ⊗ₜ a)) = ψ.symm (x ⊗ₜ permActCore 5 (σ d) a) := by
     rw [← hD d x a, LinearEquiv.symm_apply_apply]
-  rw [LinearEquiv.mul_apply, h1, hC c x (permActCore 5 (σ d) a)]
+  rw [mul_apply_eq_comp, h1, hC c x (permActCore 5 (σ d) a)]
 
 end Assembly
 

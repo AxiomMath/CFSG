@@ -33,7 +33,7 @@ theorem relIndex_inner_matrixProjectiveImage_le_two {T : Type} [Group T]
     (.inr (.inl rfl)) 4 2 1 h K hK (quadPlus 4 K) (coe_quadPlus 4 K) e
   have hQ := exists_nonzero_value _ (coordinate_model_intrinsic_plus h K hK e).1
   have ha := relIndex_inner_dvd (coordinateQuadPlus 4 K)
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hb := relIndex_isometryRange_dvd (coordinateQuadPlus 4 K) hQ
@@ -61,7 +61,7 @@ theorem relIndex_inner_matrixProjectiveImage_le_two {T : Type} [Group T]
     exact (mem_matrixProjectiveImage_iff (coordinateQuadPlus 4 K) _).mpr ⟨g.val, rfl⟩
   rw [← Subgroup.relIndex_mul_relIndex _ _ _ (h1.trans h2) h3,
     ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2, hb, hc', mul_one, mul_one]
-  have hA0 := Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadPlus 4 K)))
+  have hA0 := Nat.card_pos (α := Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K)))
   exact ⟨Nat.pos_of_dvd_of_pos ha hA0, (Nat.le_of_dvd hA0 ha).trans hA⟩
 
 theorem mem_of_pow_mem_of_pow_three_eq_one {G : Type*} [Group G] {H : Subgroup G} {a : G}

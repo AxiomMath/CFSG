@@ -146,7 +146,7 @@ theorem exists_SU_transvection [CharP F 2] {n : ℕ} {x : Fin n → F}
   set N : Module.End F (Fin n → F) := (suDual (σ := σ) (hσ := hσ) x).smulRight x with hN
   have hNv : ∀ v, N v = B.β x v • x := fun v => rfl
   have hnil : IsNilpotent N := ⟨2, LinearMap.ext fun v => by
-    rw [pow_two, Module.End.mul_apply, hNv, hNv, B.smul_right, hx, mul_zero, zero_smul,
+    rw [pow_two, mul_apply_eq_comp, hNv, hNv, B.smul_right, hx, mul_zero, zero_smul,
       LinearMap.zero_apply]⟩
   obtain ⟨g, hg⟩ := exists_SU_of_isometry σ hσ (LinearMap.id + N) (fun u v => by
     simp only [LinearMap.add_apply, LinearMap.id_apply, hNv]
@@ -177,7 +177,7 @@ theorem exists_SU_eichler [CharP F 2] {n : ℕ} {x y : Fin n → F}
         B.add_right, B.smul_right, hyx]
       congr 1
       ring
-    rw [pow_succ, pow_two, Module.End.mul_apply, Module.End.mul_apply, h2, map_smul, hNx,
+    rw [pow_succ, pow_two, mul_apply_eq_comp, mul_apply_eq_comp, h2, map_smul, hNx,
       smul_zero, LinearMap.zero_apply]⟩
   have hE : ∀ w, (LinearMap.id + N : Module.End F (Fin n → F)) w =
       w + B.β x w • y + (c * B.β x w + B.β y w) • x :=

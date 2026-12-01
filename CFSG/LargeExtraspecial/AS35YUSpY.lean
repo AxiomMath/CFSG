@@ -54,12 +54,12 @@ theorem add_mem_Y_YU (hPU : ∀ p ∈ P, ∀ u ∈ U, p u ∈ U) (haU : F.a ∈ 
   obtain ⟨ha, hb, hc, hc'⟩ := refl1_fix hvX hv
   obtain ⟨ha', hb', hc'', hc'''⟩ := refl1_fix hrX hr
   have hg := mul_mem (refl1_mem hv) (refl1_mem hr)
-  have hgy := h.apply_mem_Y hg (by rw [LinearEquiv.mul_apply, ha', ha])
-    (by rw [LinearEquiv.mul_apply, hb', hb]) (by rw [LinearEquiv.mul_apply, hc'', hc])
-    (by rw [LinearEquiv.mul_apply, hc''', hc']) (hnorm v hvU hvX hv) hy
+  have hgy := h.apply_mem_Y hg (by rw [mul_apply_eq_comp, ha', ha])
+    (by rw [mul_apply_eq_comp, hb', hb]) (by rw [mul_apply_eq_comp, hc'', hc])
+    (by rw [mul_apply_eq_comp, hc''', hc']) (hnorm v hvU hvX hv) hy
   have hyU := h.mem_of_mem_Y_YU hPU haU hbU hcU hy
   have e : (refl1 q v hv * refl1 q r hr) y = y + polar q y v • v := by
-    rw [LinearEquiv.mul_apply, refl1_apply hr, hrU y hyU, zero_smul, add_zero, refl1_apply]
+    rw [mul_apply_eq_comp, refl1_apply hr, hrU y hyU, zero_smul, add_zero, refl1_apply]
   rwa [e] at hgy
 
 theorem exists_polar_eq_one_YU {y : V} (hy : y ∈ F.Y P h.inU) (hy0 : y ≠ 0) :

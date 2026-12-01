@@ -17,7 +17,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 
 theorem cs6_chart_of_witness
-    {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hcard : Nat.card Bs = 3 ^ 6)
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] {S : Finset Λ}
     {Λa : Type} [Fintype Λa] [DecidableEq Λa]
@@ -202,7 +202,7 @@ theorem cs6_chart_of_witness
     hcardK6, hx, hy, hcell⟩
 
 theorem ggResE6Dep_cardSix_rank5
-    {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hOrbK : GGResCentBoundNbrInput)
     (hcard : Nat.card Bs = 3 ^ 6)
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] {S : Finset Λ}

@@ -95,7 +95,7 @@ private theorem hdRo7SUAJPerm_aux_equiv_mul {p : ℕ} [Fact p.Prime] {V : Type*}
   have h : ((b.equiv b σ * b.equiv b τ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) =
       ((b.equiv b (σ * τ) : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) := by
     refine b.ext (fun i => ?_)
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, Module.Basis.equiv_apply,
       Equiv.Perm.mul_apply]
   exact LinearEquiv.toLinearMap_injective h
 

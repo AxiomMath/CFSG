@@ -166,7 +166,7 @@ theorem isCand_of_extremal [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFac
     obtain ⟨c, hc, rfl⟩ := (mem_rhoImg hPN).1 hy
     refine ⟨(mem_rhoImg hTN).2 ⟨c, hc.1, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
     have hcu : c * u = u * c := mem_centralizer_singleton_iff.1 hc.2
-    rw [← rhoG_mul (hPN hc) huN, ← rhoG_mul huN (hPN hc), hcu]
+    rw [commute_iff_eq, ← rhoG_mul (hPN hc) huN, ← rhoG_mul huN (hPN hc), hcu]
   have hPW : P ⊓ centralizer (W : Set G) ≤ W ⊓ centralizer ({u} : Set G) :=
     fun x hx => ⟨inf_centralizer_le_W hT2 h.sylow_W ⟨hx.1.1, hx.2⟩, hx.1.2⟩
   refine ⟨hu2, ?_, hfix, ?_, ?_⟩

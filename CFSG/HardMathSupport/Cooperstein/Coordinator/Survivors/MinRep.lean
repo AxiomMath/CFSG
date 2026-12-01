@@ -87,7 +87,7 @@ theorem minRep_prod_nm_single (l : List (Fin τ.rank)) (b : Fin D.d) :
   | nil => exact ⟨1, isSign_one, by simp⟩
   | cons i l ih =>
     obtain ⟨ε, hε, h⟩ := ih
-    simp only [List.map_cons, List.prod_cons, map_mul, Module.End.mul_apply, List.foldr_cons]
+    simp only [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp, List.foldr_cons]
     rw [h, map_smul, minRep_nm_single]
     split_ifs
     · exact ⟨ε * -1, hε.mul isSign_neg_one, by rw [smul_neg, mul_neg_one, neg_smul]⟩
@@ -238,7 +238,7 @@ theorem minRep_xm_nm_apply (s : Fin τ.rank) (c : K) (v : Fin D.d →₀ K) :
     minRep hV K (hV.xm K (Pi.single s 1) c * hV.nm K s) v =
       minRep hV K (hV.nm K s) v +
         c • D.rootOp K (Pi.single s 1) (minRep hV K (hV.nm K s) v) := by
-  rw [map_mul, Module.End.mul_apply, minRep_xm]
+  rw [map_mul, mul_apply_eq_comp, minRep_xm]
   simp
 
 include hV in

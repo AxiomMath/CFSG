@@ -23,7 +23,7 @@ theorem caseASylow_Mult_mul {φg φh : E ≃ₗ[K] E} {β : E →ₗ[K] E} {c d 
     (hg : caseASylow_Mult φg β c) (hh : caseASylow_Mult φh β d) :
     caseASylow_Mult (φg * φh) β (d * c) := by
   intro e
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hh e, map_smul, hg (φh e), smul_smul]
 
 theorem caseASylow_Mult_one (β : E →ₗ[K] E) :
@@ -56,7 +56,7 @@ theorem caseASylow_mult_one_of_comm {φw φt : E ≃ₗ[K] E} {β : E →ₗ[K] 
     caseASylow_Mult φw β 1 := by
   intro e
   have h1 := congrArg (fun f : E ≃ₗ[K] E => f e) hcomm
-  simp only [LinearEquiv.mul_apply, ht, map_add, map_smul] at h1
+  simp only [mul_apply_eq_comp, ht, map_add, map_smul] at h1
   have h2 : c • φw (β e) = c • β (φw e) := add_left_cancel h1
   have h3 : φw (β e) = β (φw e) := by
     have h4 := congrArg (fun v => c⁻¹ • v) h2
@@ -72,7 +72,7 @@ theorem caseASylow_comm_of_mult_one {φw φx : E ≃ₗ[K] E} {β : E →ₗ[K] 
     rwa [one_smul] at h
   apply LinearEquiv.ext
   intro e
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx e, hx (φw e), map_add, map_smul, hw' e]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hx e, hx (φw e), map_add, map_smul, hw' e]
 
 end Mult
 
@@ -154,7 +154,7 @@ theorem caseASylow_mult_exists (AM : ActionModel M Q Z) {β : AM.M₀.E →ₗ[A
     simp only [Subgroup.coe_mul]
     group
   have h1 := congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f e) hcomp
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [hc, hx₁, map_add, map_smul, one_smul] at h1
   exact (add_left_cancel h1).symm
 

@@ -120,7 +120,7 @@ theorem e5RootPoint_of_inputs
     have e1 : (((MulAut.conj a).toMonoidHom.comp Θ) ⟨t, htH⟩ : Module.End K (V K))
         ((ψ.trans (vAut K a)) (M₀.π c)) = (ψ.trans (vAut K a)) (M₀.π (t * c * t⁻¹)) :=
       hact'.equivariant ⟨t, htH⟩ c hcQ
-    rw [LinearMap.sub_apply, Module.End.one_apply, e1, M₀.π_mul _ htcQ _ (Q.inv_mem hcQ),
+    rw [LinearMap.sub_apply, one_apply_eq_self, e1, M₀.π_mul _ htcQ _ (Q.inv_mem hcQ),
       Tim79.QuadModel.pi_inv M₀ hcQ, map_add, map_neg, sub_eq_add_neg]
   obtain ⟨g, hgE, c₀, hc₀, hwg⟩ := hwH
   have hh : vAut K (a⁻¹ * g) ∈ EAut K :=
@@ -139,7 +139,7 @@ theorem e5RootPoint_of_inputs
     have hre' : ψ (M₀.π r) = ((a⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) w := hre
     rw [hre']
     have h1 := LinearMap.congr_fun (Units.mul_inv a) w
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h1
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using h1
   have hr1 : r ≠ 1 := by
     intro h1
     apply hw0

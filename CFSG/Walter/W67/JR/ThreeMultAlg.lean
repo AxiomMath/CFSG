@@ -25,7 +25,7 @@ theorem sum_pow_eq_zero_of_le_one {d : ℕ} (hd : d ≤ 1) : ∑ x : ZMod 3, x ^
 
 theorem sum_diag_eq_zero {E M : Type*} [AddCommGroup E] [Module (ZMod 3) E] [Fintype E]
     [AddCommGroup M] [Module (ZMod 3) M] {k : ℕ}
-    (Ψ : MultilinearMap (ZMod 3) (fun _ : Fin k => E) M)
+    (Ψ : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin k => E) M)
     (hk : k < 2 * Module.finrank (ZMod 3) E) : ∑ s : E, Ψ (fun _ => s) = 0 := by
   classical
   set n := Module.finrank (ZMod 3) E
@@ -85,7 +85,7 @@ theorem eq_zero_of_free_invariant {V M : Type*} [AddCommGroup V] [Module (ZMod 3
     [AddCommGroup M] [Module (ZMod 3) M] {n : ℕ} (hV : Fintype.card V = 3 ^ n)
     (T : V →ₗ[ZMod 3] V) (hT : T ^ (3 ^ n - 1) = 1)
     (hfree : ∀ j, 0 < j → j < 3 ^ n - 1 → ∀ v, (T ^ j) v = v → v = 0)
-    {k : ℕ} (hk1 : 1 ≤ k) (hk : k < 2 * n) (Φ : MultilinearMap (ZMod 3) (fun _ : Fin k => V) M)
+    {k : ℕ} (hk1 : 1 ≤ k) (hk : k < 2 * n) (Φ : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin k => V) M)
     (hΦ : ∀ x : Fin k → V, Φ (fun i => T (x i)) = Φ x) (x : Fin k → V) : Φ x = 0 := by
   classical
   have hn : 1 ≤ n := by omega
@@ -96,12 +96,12 @@ theorem eq_zero_of_free_invariant {V M : Type*} [AddCommGroup V] [Module (ZMod 3
   have hTinj : Function.Injective T := by
     intro v w hvw
     have h1 : (T ^ (q - 1)) v = (T ^ (q - 1)) w := by
-      rw [show q - 1 = (q - 2) + 1 by omega, pow_succ, Module.End.mul_apply,
-        Module.End.mul_apply, hvw]
-    rwa [hT, Module.End.one_apply, Module.End.one_apply] at h1
+      rw [show q - 1 = (q - 2) + 1 by omega, pow_succ, mul_apply_eq_comp,
+        mul_apply_eq_comp, hvw]
+    rwa [hT, one_apply_eq_self, one_apply_eq_self] at h1
   have hTjinj : ∀ j : ℕ, Function.Injective (T ^ j) := by
     intro j
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact hTinj.iterate j
   obtain ⟨v₀, hv₀⟩ : ∃ v₀ : V, v₀ ≠ 0 := by
     by_contra hcon
@@ -119,11 +119,11 @@ theorem eq_zero_of_free_invariant {V M : Type*} [AddCommGroup V] [Module (ZMod 3
       by_contra hne
       rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with hlt | hlt
       · have : (T ^ (i : ℕ)) ((T ^ ((j : ℕ) - i)) v₀) = (T ^ (i : ℕ)) v₀ := by
-          rw [← Module.End.mul_apply, ← pow_add, show (i : ℕ) + ((j : ℕ) - i) = j by omega,
+          rw [← mul_apply_eq_comp, ← pow_add, show (i : ℕ) + ((j : ℕ) - i) = j by omega,
             hij']
         exact hv₀ (hfree _ (by omega) (by omega) v₀ (hTjinj i this))
       · have : (T ^ (j : ℕ)) ((T ^ ((i : ℕ) - j)) v₀) = (T ^ (j : ℕ)) v₀ := by
-          rw [← Module.End.mul_apply, ← pow_add, show (j : ℕ) + ((i : ℕ) - j) = i by omega,
+          rw [← mul_apply_eq_comp, ← pow_add, show (j : ℕ) + ((i : ℕ) - j) = i by omega,
             hij'.symm]
         exact hv₀ (hfree _ (by omega) (by omega) v₀ (hTjinj j this))
     have hcard : Fintype.card (Fin (q - 1)) = Fintype.card {v : V // v ≠ 0} := by
@@ -149,7 +149,7 @@ theorem eq_zero_of_free_invariant {V M : Type*} [AddCommGroup V] [Module (ZMod 3
     by_cases hv : v = 0
     · rw [hv, map_zero, LinearMap.zero_apply]
     · obtain ⟨j, -, rfl⟩ := horbit v hv
-      rw [LinearMap.zero_apply, ← Module.End.mul_apply, hAcomm s hs j, Module.End.mul_apply,
+      rw [LinearMap.zero_apply, ← mul_apply_eq_comp, hAcomm s hs j, mul_apply_eq_comp,
         hsv, map_zero]
   have hApow : ∀ s ∈ A, s ≠ 0 → ∃ j : ℕ, s = T ^ j := by
     intro s hs hs0
@@ -180,7 +180,7 @@ theorem eq_zero_of_free_invariant {V M : Type*} [AddCommGroup V] [Module (ZMod 3
     have h1 := Module.card_eq_pow_finrank (K := ZMod 3) (V := A)
     rw [hAcard, ZMod.card] at h1
     exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) h1).symm
-  let Ψ : MultilinearMap (ZMod 3) (fun _ : Fin k => A) M :=
+  let Ψ : MultilinearMap (RingHom.id (ZMod 3)) (fun _ : Fin k => A) M :=
     Φ.compLinearMap (fun i => (LinearMap.applyₗ (x i)).comp A.subtype)
   have hΨ : ∀ s : A, Ψ (fun _ => s) = Φ (fun i => (s : Module.End (ZMod 3) V) (x i)) :=
     fun s => rfl
@@ -195,7 +195,7 @@ theorem eq_zero_of_free_invariant {V M : Type*} [AddCommGroup V] [Module (ZMod 3
       rw [← this]
       congr 1
       ext i
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
   have hval : ∀ s ∈ (Finset.univ : Finset A).erase 0, Ψ (fun _ => s) = Φ x := by
     intro s hs
     have hs0 : s ≠ 0 := Finset.ne_of_mem_erase hs

@@ -190,10 +190,10 @@ theorem exists_orth_conj_weights_le [Finite K] [CharP K 2] [FiniteDimensional K 
   have hge : ∀ i : N, g (bas (Sum.inl (i : Fin n))) = e (σ' i) := fun i => hgu (Sum.inl i)
   have hgf : ∀ i : N, g (bas (Sum.inr (i : Fin n))) = f (σ' i) := fun i => hgu (Sum.inr i)
   have hginv : ∀ v, g⁻¹ (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hgginv : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have hrest : ∀ x v, (∀ i : N, QuadraticMap.polar QF (e (σ' i)) v = 0) →
       (∀ i : N, QuadraticMap.polar QF (f (σ' i)) v = 0) → (g * ρ x * g⁻¹) v = v := by
@@ -219,7 +219,7 @@ theorem exists_orth_conj_weights_le [Finite K] [CharP K 2] [FiniteDimensional K 
       have h1 : QuadraticMap.polar QF (bas y) (ρ x w) =
           ((s y x⁻¹ : Kˣ) : K) * QuadraticMap.polar QF (bas y) w := by
         have h2 := hpolρ x (ρ x⁻¹ (bas y)) w
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one,
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id,
           id, hρbas, QuadraticMap.polar_smul_left, smul_eq_mul] at h2
         exact h2
       rw [h1]
@@ -233,7 +233,7 @@ theorem exists_orth_conj_weights_le [Finite K] [CharP K 2] [FiniteDimensional K 
       have := LinearMap.congr_fun h1 a
       rwa [LinearMap.flip_apply, LinearMap.zero_apply] at this
     have h0 : ρ x w - w = 0 := hnd.2 _ hall
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hw, sub_eq_zero.mp h0, hgw]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hw, sub_eq_zero.mp h0, hgw]
   have hchar : ∀ k : Fin r, ∃ χk : G →* Kˣ,
       (∀ x, (g * ρ x * g⁻¹) (e k) = ((χk x : Kˣ) : K) • e k) ∧
         (∀ x, (g * ρ x * g⁻¹) (f k) = (((χk x)⁻¹ : Kˣ) : K) • f k) := by
@@ -241,8 +241,8 @@ theorem exists_orth_conj_weights_le [Finite K] [CharP K 2] [FiniteDimensional K 
     by_cases hk : ∃ i : N, σ' i = k
     · obtain ⟨i, rfl⟩ := hk
       refine ⟨s (Sum.inl (i : Fin n)), fun x => ?_, fun x => ?_⟩
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hge, hginv, hρbas, map_smul]
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hgf, hginv, hρbas, map_smul, hpair,
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hge, hginv, hρbas, map_smul]
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hgf, hginv, hρbas, map_smul, hpair,
           MonoidHom.inv_apply]
     · push Not at hk
       refine ⟨1, fun x => ?_, fun x => ?_⟩

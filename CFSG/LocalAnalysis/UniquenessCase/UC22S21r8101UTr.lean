@@ -61,16 +61,16 @@ theorem u81_inner_of_transfer {F₀ F₁ : Subgroup Q} [IsMulCommutative (Outer 
     · refine Subgroup.mem_normalizer_fintype fun f hf => ?_
       rw [show x⁻¹ * e * x * f * (x⁻¹ * e * x)⁻¹ = x⁻¹ * (e * (x * f * x⁻¹) * e⁻¹) * x by group]
       exact hsw' x hx _ ((Subgroup.mem_normalizer_iff.1 heN₁ _).1 ((hsw x hx).1 f hf))
-  let φ : ↥N →* Abelianization (Outer ↥F₀) := Abelianization.of.comp
+  let φ : ↥N →* Group.Abelianization (Outer ↥F₀) := Group.Abelianization.of.comp
     ((QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥F₀)).comp
       F₀.normalizerMonoidHom)
   have hφ : ∀ (g : Q) (hgN : g ∈ N), φ ⟨g, hgN⟩ = 1 →
       ∃ y ∈ F₀, ∀ f ∈ F₀, g * f * g⁻¹ = y * f * y⁻¹ := by
     intro g hgN h1
-    have h3 : _ ∈ (Abelianization.of : Outer ↥F₀ →* _).ker := h1
-    rw [Abelianization.ker_of] at h3
+    have h3 : _ ∈ (Group.Abelianization.of : Outer ↥F₀ →* _).ker := h1
+    rw [Group.Abelianization.ker_of] at h3
     obtain ⟨y, hy⟩ := (QuotientGroup.eq_one_iff _).1
-      (Abelianization.commutator_subset_ker (MonoidHom.id _) h3)
+      (Group.Abelianization.commutator_le_ker (MonoidHom.id _) h3)
     refine ⟨y, y.2, fun f hf => ?_⟩
     have h4 := congrArg (fun α : MulAut ↥F₀ => ((α ⟨f, hf⟩ : ↥F₀) : Q)) hy
     simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h4
@@ -82,10 +82,10 @@ theorem u81_inner_of_transfer {F₀ F₁ : Subgroup Q} [IsMulCommutative (Outer 
       rfl
     have h6 : MulAut.conj (⟨x₀, hx₀⟩ : ↥F₀) ∈
         CFSG.ComponentClassification.OuterAutomorphisms.inner ↥F₀ := MonoidHom.mem_range.2 ⟨_, rfl⟩
-    change Abelianization.of (QuotientGroup.mk' _ (F₀.normalizerMonoidHom ⟨e, heN⟩)) = 1
+    change Group.Abelianization.of (QuotientGroup.mk' _ (F₀.normalizerMonoidHom ⟨e, heN⟩)) = 1
     rw [h5, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff _).2 h6, map_one]
   have : Fintype (Q ⧸ N) := Fintype.ofFinite _
-  have hV : φ.transfer e = 1 := Abelianization.commutator_subset_ker φ.transfer he
+  have hV : φ.transfer e = 1 := Group.Abelianization.commutator_le_ker φ.transfer he
   rw [CFSG.LocalAnalysis.GLTheoremB.MovingAround.GlaubermanB.transfer_eq_prod_of_conj_mem φ e hg,
     Fintype.prod_eq_single (t : Q ⧸ N) ?_] at hV
   · have hst : (Quotient.out (t : Q ⧸ N))⁻¹ * t ∈ N :=

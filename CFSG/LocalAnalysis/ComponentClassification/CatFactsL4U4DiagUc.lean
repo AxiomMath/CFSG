@@ -50,7 +50,7 @@ theorem toSesq_conj {A : GL (Fin 4) K} (hA : A ∈ uMat h 4) (g g' : unitarySU p
         Matrix.one_mulVec]
     rw [e]
     rfl
-  rw [unitaryOp_mul' h, unitaryOp_mul' h, Module.End.mul_apply, Module.End.mul_apply, hinv]
+  rw [unitaryOp_mul' h, unitaryOp_mul' h, mul_apply_eq_comp, mul_apply_eq_comp, hinv]
   change _ = (A : Matrix (Fin 4) (Fin 4) K) *ᵥ (((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *ᵥ
     (((A⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *ᵥ v))
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hg, Units.val_mul, Units.val_mul]
@@ -69,7 +69,7 @@ theorem orderOf_mk_toSesqU (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     have hAA : IsCU h (A * A) 1 := by rw [← hα2, sq]; exact hα.mul h hα
     obtain ⟨c, hc⟩ := eq_smul_one_of_isCU_one h hp2 hAA
     refine mem_normOne_of_eq_smul h (c := c) (fun v => ?_) ?_
-    · rw [sq, unitaryOp_mul' h, Module.End.mul_apply, toSesqU_apply,
+    · rw [sq, unitaryOp_mul' h, mul_apply_eq_comp, toSesqU_apply,
         toSesqU_apply, Matrix.mulVec_mulVec, ← Units.val_mul, hc, Matrix.smul_mulVec,
         Matrix.one_mulVec]
     · have hU : A * A ∈ uMat h 4 := mul_mem hα.1 hα.1
@@ -90,7 +90,7 @@ theorem orderOf_mk_toSesqU (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     apply Subtype.ext
     have hAd : ∀ v, (A : Matrix (Fin 4) (Fin 4) K) *ᵥ v = d • v := fun v => by
       have := congrArg (fun T : Module.End K (Fin 4 → K) => T v) hd
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at this
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at this
       exact this
     have hd0 : d ≠ 0 := by
       intro h0

@@ -91,7 +91,7 @@ theorem exists_mem_blockImage_one_add {x : Module.End K (Fin n → K)}
   have hfix : ∀ k : primaryFactors x, k ≠ h → ∀ v ∈ primaryComponent x (k : K[X]),
       Matrix.toLin' ((oneAddGL β hββ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) v = v := by
     intro k hk v hv
-    rw [hg, LinearMap.add_apply, Module.End.one_apply,
+    rw [hg, LinearMap.add_apply, one_apply_eq_self,
       hkill k k.2 (fun hh => hk (Subtype.ext hh)) v hv, add_zero]
   have hdet' : ∀ r : commutant x, (r : Module.End K (Fin n → K)) =
       Matrix.toLin' ((oneAddGL β hββ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) →
@@ -105,7 +105,7 @@ theorem exists_mem_blockImage_one_add {x : Module.End K (Fin n → K)}
     rw [this]
     exact hdet
   exact ⟨oneAddGL β hββ, mem_blockImage_of_restrict hx h hax hcomm hfix hdet', fun v => by
-    rw [hg, LinearMap.add_apply, Module.End.one_apply]⟩
+    rw [hg, LinearMap.add_apply, one_apply_eq_self]⟩
 
 end OneAdd
 
@@ -143,7 +143,7 @@ theorem primaryComponent_X_sub_one {L : Subgroup ↥E0} (hL : L ∈ lines p E0) 
   constructor
   · intro hv
     have hv' : act ρ₀ b v = v := by
-      simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply] at hv
+      simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self] at hv
       exact sub_eq_zero.mp hv
     exact fixedSpace_of_apply_eq ρ₀ hP (mem_lines.mp hL) hbL hb1 hv'
   · intro hv

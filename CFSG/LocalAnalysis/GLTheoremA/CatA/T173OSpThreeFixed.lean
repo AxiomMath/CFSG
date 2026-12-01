@@ -83,17 +83,17 @@ private theorem mul_pow_mem_fixedFactor [CharP F 2] (hF : Nat.card F = 2)
   have hWd_pow : ∀ n : ℕ, ∀ w ∈ W, spEnd (d ^ n) w ∈ W := by
     intro n
     induction n with
-    | zero => intro w hw; rwa [pow_zero, spEnd_one, Module.End.one_apply]
+    | zero => intro w hw; rwa [pow_zero, spEnd_one, one_apply_eq_self]
     | succ n ih =>
       intro w hw
-      rw [pow_succ, spEnd_mul, Module.End.mul_apply]
+      rw [pow_succ, spEnd_mul, mul_apply_eq_comp]
       exact ih _ (hWA d hd.1 w hw)
   have hfix : ∀ w ∈ W, spEnd (x * d ^ (3 - j)) w = w := by
     intro w hw
     have h1 : spEnd (d ^ (3 - j)) w ∈ W := hWd_pow _ w hw
-    rw [spEnd_mul, Module.End.mul_apply, hj _ h1]
-    rw [← Module.End.mul_apply, ← spEnd_mul, ← pow_add,
-      show j + (3 - j) = 3 by omega, hd3, spEnd_one, Module.End.one_apply]
+    rw [spEnd_mul, mul_apply_eq_comp, hj _ h1]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, ← pow_add,
+      show j + (3 - j) = 3 by omega, hd3, spEnd_one, one_apply_eq_self]
   have hb3 : (x * d ^ (3 - j)) ^ 3 = 1 :=
     cube_one_of_mul_pow hA hd hx hxd hj3
   exact mem_fixedFactor_of_fixes hF hd3 blocks hs h2s hcommd hfix hperp hb3
@@ -191,7 +191,7 @@ private theorem rotation_moves [CharP F 2] {d : ↥(StatedSp ℓ F)}
     rw [spForm_isAlt w, zero_smul, zero_add, hQw, one_smul, add_zero]
   refine ⟨hyw, ?_⟩
   intro h
-  rw [h, spEnd_one, Module.End.one_apply] at hyw
+  rw [h, spEnd_one, one_apply_eq_self] at hyw
   have hdw0 : spEnd d w ≠ 0 := by
     intro h0
     rw [h0] at hQw
@@ -265,13 +265,13 @@ private theorem rotation_not_mem [CharP F 2] {A : Subgroup ↥(StatedSp ℓ F)}
   · rw [pow_one] at hfixu
     exact hdu3 hfixu
   · rw [CFSG.LieType.SeitzGeneration.spEnd_pow d 2, pow_two,
-      Module.End.mul_apply] at hfixu
+      mul_apply_eq_comp] at hfixu
     rw [spEnd_sq_apply_of_mem_primary hu3] at hfixu
     have hdu0 : spEnd d u = 0 := add_left_cancel (show u + spEnd d u = u + 0 by
       simpa using hfixu)
     have h2 := congrArg (spEnd (d ^ 2)) hdu0
-    rw [← Module.End.mul_apply, ← spEnd_mul, show d ^ 2 * d = d ^ 3 by group, hd3,
-      spEnd_one, Module.End.one_apply, map_zero] at h2
+    rw [← mul_apply_eq_comp, ← spEnd_mul, show d ^ 2 * d = d ^ 3 by group, hd3,
+      spEnd_one, one_apply_eq_self, map_zero] at h2
     exact hu0 h2
 
 omit [Finite F] in
@@ -443,7 +443,7 @@ private theorem exists_involution_fixedFactor [CharP F 2] (hF : Nat.card F = 2)
     · exact absurd h1' (h v)
   obtain ⟨v, hv⟩ := hb
   have hτ : spEnd t v = v := by
-    rw [h1, spEnd_one, Module.End.one_apply]
+    rw [h1, spEnd_one, one_apply_eq_self]
   rw [ht, spEnd_spTransvection, hv, one_mul, one_smul] at hτ
   have h0 : u = 0 := add_left_cancel (show v + u = v + 0 by simpa using hτ)
   exact hu0 h0

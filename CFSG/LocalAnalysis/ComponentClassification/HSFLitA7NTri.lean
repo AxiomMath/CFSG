@@ -174,6 +174,8 @@ theorem not_conjTo_of_comm {A : Subgroup X} (hA : ∀ a ∈ A, ∀ b ∈ A, a * 
     obtain ⟨q', hq', hq'e⟩ := htA
     rw [mem_centralizer_singleton_iff, ← hq'e]
     simp only [MulEquiv.coe_toMonoidHom]
+    show (MulAut.conj g⁻¹) a * (MulAut.conj g⁻¹) q' =
+      (MulAut.conj g⁻¹) q' * (MulAut.conj g⁻¹) a
     rw [← map_mul, ← map_mul, hA a ha q' hq']
   have hcard' : Nat.card A' = 64 := by
     rw [hA', card_map_of_injective (MulAut.conj _).injective, hcard]

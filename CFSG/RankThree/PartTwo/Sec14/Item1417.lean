@@ -156,8 +156,8 @@ theorem residual_inf_centralizer_quasisimple_of_quot (h415 : Sec4.Item4_15)
         exact Subgroup.mem_map_of_mem π hdS, by
         rw [Sylow.coe_mapSurjective]
         rintro _ ⟨y, hy, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)]⟩
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact (Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)).map π⟩
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((perfectResidual ↥Cbar).equivMapOfInjective Cbar.subtype Cbar.subtype_injective) h
   let ρ : ↥J' →* ↥Q := (π.comp J'.subtype).codRestrict Q fun x =>

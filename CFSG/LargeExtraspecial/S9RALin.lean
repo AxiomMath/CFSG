@@ -123,11 +123,11 @@ theorem finrank_commSpace_mul_ne_four {b : LinearMap.BilinForm (ZMod 2) Y}
     (hg₂ : ∀ γ y, u₂ (ρ γ y) = ρ γ (u₂ y)) (h₁ : finrank (ZMod 2) (commSpace u₁) = 4)
     (h₂ : finrank (ZMod 2) (commSpace u₂) = 4) (hc' : ∀ y, u₁ (u₂ y) = u₂ (u₁ y))
     (h₃ : ∀ y, u₃ y = u₁ (u₂ y)) : finrank (ZMod 2) (commSpace u₃) ≠ 4 := by
-  have e₃ : u₃ = u₁ * u₂ := LinearEquiv.ext fun y => by rw [h₃, LinearEquiv.mul_apply]
+  have e₃ : u₃ = u₁ * u₂ := LinearEquiv.ext fun y => by rw [h₃, mul_apply_eq_comp]
   have hc : u₁ * u₂ = u₂ * u₁ := LinearEquiv.ext fun y => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hc']
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hc']
   have hu₁' : u₁ * u₁ = 1 := LinearEquiv.ext fun y => by
-    rw [LinearEquiv.mul_apply, hu₁]
+    rw [mul_apply_eq_comp, hu₁]
     rfl
   rw [e₃]
   intro h
@@ -162,13 +162,13 @@ theorem finrank_commSpace_mul_ne_four {b : LinearMap.BilinForm (ZMod 2) Y}
       refine ⟨sub_mem_commSpace u₁ _, ?_⟩
       have e : u₁ (u₂ y - y) - (u₂ y - y) = u₂ (u₁ y - y) - (u₁ y - y) := by
         have := congrArg (fun f : Y ≃ₗ[ZMod 2] Y => f y) hc
-        simp only [LinearEquiv.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [map_sub, map_sub, this]
         abel
       rw [e]
       exact sub_mem_commSpace u₂ _
     rw [h0, Submodule.mem_bot, map_sub] at hm
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     calc u₁ (u₂ y) - y = (u₁ (u₂ y) - u₁ y - (u₂ y - y)) + (u₁ y - y) + (u₂ y - y) := by abel
       _ = (u₁ y - y) + (u₂ y - y) := by rw [hm, zero_add]
   have hfix : fixSpace (u₁ * u₂) = b.orthogonal (commSpace u₁ ⊔ commSpace u₂) := by
@@ -188,7 +188,7 @@ theorem finrank_commSpace_mul_ne_four {b : LinearMap.BilinForm (ZMod 2) Y}
       rw [hm, sub_self, eq_comm, neg_eq_zero, sub_eq_zero] at e
       exact e
     · rintro ⟨h1, h2⟩
-      rw [LinearEquiv.mul_apply, h2, h1]
+      rw [mul_apply_eq_comp, h2, h1]
   have hdimsup : finrank (ZMod 2) ↥(commSpace u₁ ⊔ commSpace u₂) = 8 := by
     have := Submodule.finrank_sup_add_finrank_inf_eq (commSpace u₁) (commSpace u₂)
     rw [h0, finrank_bot, h₁, h₂] at this

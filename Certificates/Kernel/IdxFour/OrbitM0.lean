@@ -64,7 +64,7 @@ theorem M0_inv_378 {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ M0) {v : V12} (hv : 
         refine ⟨⟨E2 * E3⁻¹ * U * E1, mul_mem (mul_mem (mul_mem (E0_le_M0 hE2)
           (inv_mem (E0_le_M0 hE3))) hU) (E0_le_M0 hE1)⟩, ?_⟩
         change (E2 * E3⁻¹ * U * E1) (vecOf 3) = x
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hE1w, ← h3,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hE1w, ← h3,
           inv_apply_apply, h2]
   have hdvd := Subgroup.index_dvd_card (MulAction.stabilizer M0 (vecOf 3))
   rw [MulAction.index_stabilizer, horb, ncard_sing, Certificates.certificate17600] at hdvd

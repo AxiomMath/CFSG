@@ -100,7 +100,7 @@ theorem cover_of_lines_conj [Finite A] {p : ℕ} (hp : p.Prime) (r : MulAut A) {
         CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers
           (g₂ * xs i * g₂⁻¹), hzp]
     ext u
-    simp only [mem_centralizer_singleton_iff]
+    simp only [mem_centralizer_singleton_iff, commute_iff_eq]
     have e1 : u * y = y * u ↔ (g₁⁻¹ * u * g₁) * (g₁⁻¹ * y * g₁) =
         (g₁⁻¹ * y * g₁) * (g₁⁻¹ * u * g₁) := by
       constructor
@@ -134,7 +134,7 @@ theorem cover_of_lines_conj [Finite A] {p : ℕ} (hp : p.Prime) (r : MulAut A) {
         (g₁⁻¹ * u * g₁) * (g₂ * xs i * g₂⁻¹) = (g₂ * xs i * g₂⁻¹) * (g₁⁻¹ * u * g₁) := by
       have hu : (g₁⁻¹ * u * g₁) ∈ centralizer ({g₁⁻¹ * y * g₁} : Set A) ↔
           (g₁⁻¹ * u * g₁) ∈ centralizer ({g₂ * xs i * g₂⁻¹} : Set A) := by rw [h1]
-      simpa only [mem_centralizer_singleton_iff, eq_comm] using hu
+      simpa only [mem_centralizer_singleton_iff, commute_iff_eq] using hu
     rw [e1, e3, ← e2]
 
 end CFSG.RankThree.PartOne.SPOR

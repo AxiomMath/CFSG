@@ -20,7 +20,6 @@ section NoSylow
 theorem rk2_noSylow_E6_seven {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2) :
     NoSylowNormalizesTwo 7 (adjointGroup Tag.E6 K) := by
   classical
-  have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
   have hp : Nat.Prime 7 := by norm_num
   have hpK : ¬ 7 ∣ Nat.card K := by rw [hK]; norm_num
   have he : orderOf ((Nat.card K : ℕ) : ZMod 7) = 3 := by

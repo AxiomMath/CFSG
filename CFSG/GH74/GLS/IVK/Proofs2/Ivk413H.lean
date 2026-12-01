@@ -42,7 +42,7 @@ theorem pPrimeCoreOf_centralizer_eq_bot_G2 (hG2 : OddOutG2) {H : Type} [Group H]
       (Odd.of_dvd_nat (odd_card_pPrimeCoreOf _) (Subgroup.card_dvd_of_le inf_le_left))
     intro x hx n hn
     exact ⟨pPrimeCoreOf_conj (Subgroup.mem_inf.1 hx).1 hn.1,
-      Subgroup.Normal.conj_mem inferInstance n hn.2 x⟩
+      Subgroup.Normal.conj_mem n hn.2 x⟩
   rw [hbot] at hYK
   rw [eq_bot_iff]
   intro y hy
@@ -61,7 +61,7 @@ theorem pPrimeCoreOf_centralizer_eq_bot_G2 (hG2 : OddOutG2) {H : Type} [Group H]
         have e : y * (x : H) * y⁻¹ * (x : H)⁻¹ = y * ((x : H) * y⁻¹ * (x : H)⁻¹) := by group
         rw [e]
         exact (pPrimeCoreOf 2 _).mul_mem hy h1
-      · exact K.mul_mem (Subgroup.Normal.conj_mem inferInstance (x : H) x.2 y) (K.inv_mem x.2)
+      · exact K.mul_mem (Subgroup.Normal.conj_mem (x : H) x.2 y) (K.inv_mem x.2)
     have h0 := hYK hmem
     rw [Subgroup.mem_bot] at h0
     have := congrArg (· * ((x : H) * y)) h0

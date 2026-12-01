@@ -40,7 +40,7 @@ theorem conj_sl2_injective :
   rw [Subgroup.mem_bot]
   ext i j
   rw [hcM, h1]
-  simp [scalar_apply, one_apply]
+  simp [scalar_apply]
 
 theorem conj_apply_aut {G : Type*} [Group G] (φ : MulAut G) (M : G) :
     MulAut.conj (φ M) = φ * MulAut.conj M * φ⁻¹ := by

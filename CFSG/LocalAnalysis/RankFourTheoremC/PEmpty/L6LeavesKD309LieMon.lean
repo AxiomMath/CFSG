@@ -142,7 +142,7 @@ theorem commutator_T5_Pm : ⁅T5, Pm⁆ = T0 := by
         simp only [commutatorElement_def]
         group
       rw [this]
-      exact T5.mul_mem ⟨s, rfl⟩ (Subgroup.Normal.conj_mem inferInstance _ (T5.inv_mem ⟨s, rfl⟩) x)
+      exact T5.mul_mem ⟨s, rfl⟩ ((inferInstance : T5.Normal).conj_mem _ (T5.inv_mem ⟨s, rfl⟩) x)
     · have h1 : (monDet : M5 →* C5) ⁅(SemidirectProduct.inl s : M5), x⁆ = 1 := by
         rw [map_commutatorElement]
         simp [commutatorElement_def, mul_comm]

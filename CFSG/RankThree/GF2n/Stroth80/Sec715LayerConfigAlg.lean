@@ -68,7 +68,7 @@ theorem exists_equivariant_of_pairing [FiniteDimensional K Y]
     simp only [QuadraticMap.polar, ← map_add, hq]
   have hinv : ∀ (h : H) (y : Y), ρY h (ρY h⁻¹ y) = y := by
     intro h y
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have key : ∀ a b : Y, (∀ y, QuadraticMap.polar q a y = QuadraticMap.polar q b y) → a = b := by
     intro a b hab

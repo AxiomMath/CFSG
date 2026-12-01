@@ -144,7 +144,7 @@ theorem solomonLocalQ_of_pinned {s : TauCeti.SporadicName} {H : Type} [Group H] 
     · intro c hc
       refine P.normalized (q ↥L c) ?_
       rw [mem_centralizer_singleton_iff] at hc ⊢
-      rw [← map_mul, ← map_mul, hc]
+      exact hc.map (q ↥L)
   autCentralizer_two := by
     have hLperf : Group.IsPerfect ↥L := hcov.1.1
     exact (twoAdic_autCentralizer_le_of_quotient hLperf).trans P.autTwo

@@ -107,10 +107,8 @@ theorem zetaOmegaData_of_frameHom (hF : ZetaFrameHom) (hM : ZetaMatrixFacts) :
     | nil =>
         intro _
         refine Prod.ext rfl ?_
-        have h : TauCeti.squareClass (1 : (ZMod 3)ˣ) = 0 := by
-          rw [TauCeti.squareClass_eq_zero_iff]
-          exact ⟨1, by simp⟩
-        simp [h]
+        simp only [List.map_nil, List.prod_nil, map_one]
+        rfl
     | cons a tl ih =>
         intro hl
         have ha : a ⬝ᵥ a ≠ 0 := hl a (by simp)
@@ -208,7 +206,8 @@ theorem zetaOmegaData_of_frameHom (hF : ZetaFrameHom) (hM : ZetaMatrixFacts) :
             ite_false, Function.comp_apply, Bool.cond_false]
           rw [ih, zetaBData_iota_inv ι horth (f i)]
           simp only [zWordEval]
-        · simp only [List.map_cons, List.prod_cons, zWordEval, ite_true, Function.comp_apply, Bool.cond_true]
+        · simp only [List.map_cons, List.prod_cons, zWordEval, ite_true,
+            Function.comp_apply, Bool.cond_true]
           rw [ih]
           simp only [zWordEval]
   have hcoe : ∀ w : List (Fin 2 × Bool),

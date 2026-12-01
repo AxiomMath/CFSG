@@ -47,7 +47,7 @@ theorem pair_of_residual {S : Setting G} {g : G} {t : S.O} (hR : S.S12GammaLResi
     refine ⟨((σ₀⁻¹ * x * σ₀⁻¹⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u,
       Setting.apply_mem_spanOrbitX12 hx' hu, ?_⟩
     change ((σ₀ * (σ₀⁻¹ * x * σ₀⁻¹⁻¹) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u = _
-    rw [show σ₀ * (σ₀⁻¹ * x * σ₀⁻¹⁻¹) = x * σ₀ by group, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [show σ₀ * (σ₀⁻¹ * x * σ₀⁻¹⁻¹) = x * σ₀ by group, Subgroup.coe_mul, mul_apply_eq_comp]
     rfl
   · rw [Nat.card_congr φ.toEquiv, card_SL_eq_card_GL]
 

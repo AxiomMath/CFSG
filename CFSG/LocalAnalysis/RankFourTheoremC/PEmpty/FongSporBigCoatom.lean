@@ -35,7 +35,7 @@ theorem CoatomW.of_mulEquiv {X Y : Type} [Group X] [Group Y] (f : X ≃* Y) {p :
     intro x hx
     have hfx : f x ∈ centralizer ({f t} : Set Y) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map f
     have := hle hfx
     rw [hN] at this
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp this
@@ -92,7 +92,7 @@ theorem false_of_coatomW {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
     intro x hx
     have hfx : φ x ∈ centralizer ({φ t'} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map φ
     have := hle hfx
     rw [hNE] at this
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp this

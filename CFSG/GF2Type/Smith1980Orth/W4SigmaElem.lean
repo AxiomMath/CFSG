@@ -75,7 +75,7 @@ theorem coe_conjMulEquiv (g : normalizer (e.E : Set G)) (a : e.E) :
     exact congrArg vec (Subtype.ext (by simp [coe_conjMulEquiv]))
   map_mul' g h := LinearEquiv.ext fun a => by
     obtain ⟨b, rfl⟩ : ∃ b : e.E, vec b = a := ⟨Additive.toMul a, rfl⟩
-    rw [LinearEquiv.mul_apply, conjLin_vec, conjLin_vec, conjLin_vec]
+    rw [mul_apply_eq_comp, conjLin_vec, conjLin_vec, conjLin_vec]
     exact congrArg vec (Subtype.ext (by simp [coe_conjMulEquiv, mul_assoc]))
 
 theorem conjHom_vec (g : normalizer (e.E : Set G)) (a : e.E) :

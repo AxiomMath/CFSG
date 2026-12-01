@@ -82,7 +82,7 @@ theorem mem_invSet_iff (β : MulAut X0) :
     refine ⟨code_mem_autL a.2, ?_⟩
     have e1 : (Core.cmul (code (a : P10)) (code (a : P10)) == Core.cid) = true := by
       rw [beq_iff_eq, ← code_mul, ← code_one]
-      exact congrArg code (congrArg Subtype.val ha2)
+      exact congrArg A6Facts.code (congrArg Subtype.val ha2)
     have e2 : (code (a : P10) != Core.cid) = true := by
       rw [bne_iff_ne, ne_eq, ← code_one]
       intro h
@@ -100,7 +100,7 @@ theorem mem_invSet_iff (β : MulAut X0) :
     have hp := hmem.2
     simp only [Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, List.all_eq_true] at hp
     obtain ⟨⟨hsq, hne⟩, hall⟩ := hp
-    have ha1 : a ≠ 1 := fun h => hne (by rw [← code_one]; exact congrArg code (by rw [h]; rfl))
+    have ha1 : a ≠ 1 := fun h => hne (by rw [← code_one]; exact congrArg A6Facts.code (by rw [h]; rfl))
     have ha2 : a * a = 1 := by
       apply Subtype.ext
       apply code_injective

@@ -20,20 +20,20 @@ private theorem dec_enc {z a b : ℕ} (ha : a < 5) (hb : b < 5) :
   have h3 : (25 * z + 5 * a + b) % 5 = b := by omega
   simp only [dec, h1, h2, h3]
 
-private theorem code_lt (u : M) : code u < 125 := by
+private theorem code_lt (u : M) : CFSG.UnitaryThreeRecognition.AbelianQFive.code u < 125 := by
   have := ZMod.val_lt u.1
   have := ZMod.val_lt u.2.1
   have := ZMod.val_lt u.2.2
-  unfold code
+  unfold CFSG.UnitaryThreeRecognition.AbelianQFive.code
   omega
 
-private theorem code_dec {c : ℕ} (hc : c < 125) : code (dec c) = c := by
-  simp only [code, dec, ZMod.val_natCast]
+private theorem code_dec {c : ℕ} (hc : c < 125) : CFSG.UnitaryThreeRecognition.AbelianQFive.code (dec c) = c := by
+  simp only [CFSG.UnitaryThreeRecognition.AbelianQFive.code, dec, ZMod.val_natCast]
   omega
 
-private theorem dec_code (u : M) : dec (code u) = u := by
+private theorem dec_code (u : M) : dec (CFSG.UnitaryThreeRecognition.AbelianQFive.code u) = u := by
   obtain ⟨z, a, b⟩ := u
-  simp only [code]
+  simp only [CFSG.UnitaryThreeRecognition.AbelianQFive.code]
   rw [dec_enc (ZMod.val_lt a) (ZMod.val_lt b)]
   simp only [ZMod.natCast_zmod_val]
 
@@ -212,7 +212,7 @@ private def Cd.gpAt (cd : Cd) (j x : ℕ) : ℕ := rd cd.gp (125 * j + x)
 
 private structure CdOK (P : Params) (D : Tables) (cd : Cd) : Prop where
   size : D.reps.size = 16
-  rep : ∀ i < 16, (D.reps[i]?).map code = some (cd.repAt i)
+  rep : ∀ i < 16, (D.reps[i]?).map CFSG.UnitaryThreeRecognition.AbelianQFive.code = some (cd.repAt i)
   orb : ∀ c < 125, c ≠ 0 →
     cd.orbAt c / 8 < 16 ∧ (D.lookup[c]?).join = some (cd.orbAt c / 8, cd.orbAt c % 8)
   gp : ∀ j < 8, ∀ x < 125, cd.gpAt j x = (gC cd.nu cd.al cd.be)^[j] x
@@ -226,7 +226,7 @@ private theorem rep_spec {cd : Cd} (hc : CdOK P D cd) {i : ℕ} (hi : i < 16) :
   have h := hc.rep i hi
   have hi' : i < D.reps.size := hc.size ▸ hi
   rw [Array.getElem?_eq_getElem hi', Option.map_some] at h
-  have h' : code D.reps[i] = cd.repAt i := Option.some.inj h
+  have h' : CFSG.UnitaryThreeRecognition.AbelianQFive.code D.reps[i] = cd.repAt i := Option.some.inj h
   exact ⟨h' ▸ code_lt _, hi', by rw [← h', dec_code]⟩
 
 private theorem look_spec {cd : Cd} (hc : CdOK P D cd) {c : ℕ} (hc' : c < 125) (h0 : c ≠ 0) :
@@ -553,11 +553,11 @@ private theorem run_spec (hT : TablesOK P D) (h8 : ∀ u, P.g^[8] u = u) {cd : C
         obtain ⟨b, hb⟩ := hB.full j (hB.size ▸ hj')
         obtain ⟨hne, -, -⟩ := good_p1 hT hB hj' hb
         have hcb := code_lt b
-        have hcb0 : code b ≠ 0 := fun h' => hne (by rw [← dec_code b, h', dec_zero])
-        have hv : code b - 1 + 1 = code b := by omega
-        refine ih _ _ h (asg cd A j (code b - 1 + 1), K)
+        have hcb0 : CFSG.UnitaryThreeRecognition.AbelianQFive.code b ≠ 0 := fun h' => hne (by rw [← dec_code b, h', dec_zero])
+        have hv : CFSG.UnitaryThreeRecognition.AbelianQFive.code b - 1 + 1 = CFSG.UnitaryThreeRecognition.AbelianQFive.code b := by omega
+        refine ih _ _ h (asg cd A j (CFSG.UnitaryThreeRecognition.AbelianQFive.code b - 1 + 1), K)
           (List.mem_append_left _
-            (List.mem_map.mpr ⟨code b - 1, List.mem_range.mpr (by omega), rfl⟩)) B hB ?_
+            (List.mem_map.mpr ⟨CFSG.UnitaryThreeRecognition.AbelianQFive.code b - 1, List.mem_range.mpr (by omega), rfl⟩)) B hB ?_
         rw [hv]
         exact asg_spec hT h8 hc hB hV hj hcb (by rw [dec_code]; exact hb)
       · exact ih _ _ h s (List.mem_append_right _ hs') B hB hV

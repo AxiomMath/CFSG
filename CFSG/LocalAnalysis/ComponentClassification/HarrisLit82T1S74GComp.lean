@@ -255,7 +255,7 @@ theorem mem_normalizer_D_of_swap {n : G} (h1 : n * S.t * n⁻¹ = S.z)
     (h2 : n * S.z * n⁻¹ = S.t) : n ∈ normalizer (S.D : Set G) := by
   rw [mem_normalizer_iff]
   intro x
-  simp only [mem_inf, mem_centralizer_singleton_iff]
+  simp only [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have key : ∀ a b : G, n * a * n⁻¹ = b → (x * a = a * x ↔
       n * x * n⁻¹ * b = b * (n * x * n⁻¹)) := by
     intro a b hab

@@ -20,10 +20,10 @@ private theorem conjSubgroup_eq_self_of_le_center (hZ : Z ≤ Subgroup.center Y)
     rw [mem_conjSubgroup] at hx
     have hx' : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
     rw [hx']
-    exact Subgroup.Normal.conj_mem inferInstance (g⁻¹ * x * g) hx g
+    exact Subgroup.Normal.conj_mem (g⁻¹ * x * g) hx g
   · intro x hx
     rw [mem_conjSubgroup]
-    simpa using Subgroup.Normal.conj_mem inferInstance x hx g⁻¹
+    simpa using Subgroup.Normal.conj_mem x hx g⁻¹
 
 omit [Z.Normal] in
 theorem sup_le_normalizer (hZ : Z ≤ Subgroup.center Y) :

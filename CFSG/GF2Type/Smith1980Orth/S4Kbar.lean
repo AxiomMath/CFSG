@@ -54,7 +54,7 @@ theorem eq_one_of_sub_mem {P : Submodule (ZMod 2) (Vt S D.g D.t)} {s : S.O}
   have hkk : ∀ x y : Vt S D.g D.t,
       ((D.k * D.k : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (D.coord (x, y)) = D.coord (x + y, x) := by
     intro x y
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, D.k_apply_coord, D.k_apply_coord]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, D.k_apply_coord, D.k_apply_coord]
     congr 1
     refine Prod.ext rfl ?_
     show y + (x + y) = x
@@ -81,11 +81,11 @@ theorem eq_one_of_sub_mem {P : Submodule (ZMod 2) (Vt S D.g D.t)} {s : S.O}
     obtain ⟨h1, h2⟩ := Prod.mk.inj (D.coord.injective e2)
     exact ha₀ (sub_mem_of_add (by rw [h2]; exact hq') (by rw [h1]; exact hp'))
   · exfalso
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, D.t_apply_coord, add_zero, D.k_apply_coord,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, D.t_apply_coord, add_zero, D.k_apply_coord,
       add_zero] at e1
     exact hcaseA e1
   · exfalso
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, D.t_apply_coord, add_zero, hkk, add_zero] at e1
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, D.t_apply_coord, add_zero, hkk, add_zero] at e1
     exact hcaseB e1
 
 theorem sub_mem_of_mem_Lbar {k : G} (hxM : k * S.z * k⁻¹ ∈ S.M)
@@ -127,7 +127,7 @@ theorem lbar_mem_Cbar {k : G} (hxM : k * S.z * k⁻¹ ∈ S.M)
   obtain ⟨s, hs, c', hc', e⟩ := D.exists_mul_Cbar hℓM
   have hρ : ∀ v, (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
       (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((c' : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := fun v => by
-    rw [e, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [e, Subgroup.coe_mul, mul_apply_eq_comp]
   have hc'c : ∀ u w : Vt S D.g D.t, (c' : S.Qt ≃ₗ[ZMod 2] S.Qt) (D.coord (u, w)) =
       D.coord (ρV ⟨c', hc'⟩ u, ρV ⟨c', hc'⟩ w) := fun u w => D.Cbar_apply_coord ⟨c', hc'⟩ u w
   have hs1 : s = 1 := by

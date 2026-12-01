@@ -167,7 +167,7 @@ theorem rootGroup_ne_bot (h : IsHypCoord Q a b) {c : ι} (hca : c ≠ a) (hcb : 
   refine Subgroup.ne_bot_iff_exists_ne_one.2 ⟨⟨_, eichler_mem_rootGroup hw⟩, fun h1 => ?_⟩
   have h2 := congrArg (fun g : rootGroup Q (Pi.single a 1) =>
     (g : (ι → K) ≃ₗ[K] (ι → K)) (Pi.single b 1)) h1
-  simp only [OneMemClass.coe_one, LinearEquiv.coe_one, id_eq] at h2
+  simp only [OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq] at h2
   rw [eichler_apply h.map_left hw, h.polar_right, h.polar_right] at h2
   have h3 := congrFun h2 c
   simp [hca, hcb] at h3

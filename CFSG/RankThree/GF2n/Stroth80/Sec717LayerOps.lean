@@ -39,17 +39,17 @@ theorem IsLayerLowering.apply_corner (hf : IsLayerLowering T P f) (hg : IsLayerC
 
 theorem opm_mul_apply_layer (a b : E ≃ₗ[K] E) (w : E) :
     opm (a * b) w = opm a w + opm b w + opm a (opm b w) := by
-  simp only [opm_apply, LinearEquiv.mul_apply, map_sub]
+  simp only [opm_apply, mul_apply_eq_comp, map_sub]
   abel
 
 theorem linearEquiv_apply_inv_apply (a : E ≃ₗ[K] E) (x : E) : a (a⁻¹ x) = x := by
   have h := DFunLike.congr_fun (mul_inv_cancel a) x
-  rw [LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp] at h
   exact h
 
 theorem linearEquiv_inv_apply_apply (a : E ≃ₗ[K] E) (x : E) : a⁻¹ (a x) = x := by
   have h := DFunLike.congr_fun (inv_mul_cancel a) x
-  rw [LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp] at h
   exact h
 
 theorem opm_inv_apply_of_lowering {a : E ≃ₗ[K] E} (ha : IsLayerLowering T P (opm a)) (x : E) :
@@ -104,7 +104,7 @@ theorem opm_commutator_of_lowering {a b : E ≃ₗ[K] E} (ha : IsLayerLowering T
 
 theorem opm_conj_apply (r a : E ≃ₗ[K] E) (x : E) :
     opm (r * a * r⁻¹) x = r (opm a (r⁻¹ x)) := by
-  rw [opm_apply, opm_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub,
+  rw [opm_apply, opm_apply, mul_apply_eq_comp, mul_apply_eq_comp, map_sub,
     linearEquiv_apply_inv_apply]
 
 theorem IsLayerLowering.conj {r a : E ≃ₗ[K] E} (hrT : ∀ w ∈ T, r w ∈ T) (hrP : ∀ w ∈ P, r w ∈ P)

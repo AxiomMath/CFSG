@@ -64,7 +64,7 @@ theorem lastIncidence_tmul_tmul (b : Module.Basis I k V) (r : ℕ)
 theorem zero_mem_flagCone (b : Module.Basis I k V) (r : ℕ) :
     (0 : FlagTensor k V r) ∈ flagCone b r := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     cases r with
     | zero => trivial
     | succ r =>
@@ -77,7 +77,7 @@ theorem zero_mem_flagCone (b : Module.Basis I k V) (r : ℕ) :
 theorem isCone_flagCone (b : Module.Basis I k V) (r : ℕ) :
     IsCone k (flagCone b r) := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     cases r with
     | zero => intro c w hw; trivial
     | succ r =>
@@ -98,7 +98,7 @@ theorem isZariskiClosed_flagCone [FiniteDimensional k V] (b : Module.Basis I k V
   have h0 : IsZariskiClosed k (Set.univ : Set k) := by
     simpa using isZariskiClosed_submodule (⊤ : Submodule k k)
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     cases r with
     | zero => exact h0
     | succ r =>
@@ -174,7 +174,7 @@ theorem basisFlagTensor_ne_zero {d : ℕ} (b : Module.Basis (Fin d) k V) (r : �
 theorem basisFlagTensor_mem_flagCone {d : ℕ} (b : Module.Basis (Fin d) k V) (r : ℕ) (hr : r ≤ d) :
     basisFlagTensor b r hr ∈ flagCone b r := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     cases r with
     | zero => trivial
     | succ r =>
@@ -240,7 +240,7 @@ theorem flagMap_mem_flagCone [LinearOrder I] (b : Module.Basis I k V) (e : V ≃
     {z : FlagTensor k V r} (hz : z ∈ flagCone b r) :
     flagMap e.toLinearMap r z ∈ flagCone b r := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     cases r with
     | zero => trivial
     | succ r =>

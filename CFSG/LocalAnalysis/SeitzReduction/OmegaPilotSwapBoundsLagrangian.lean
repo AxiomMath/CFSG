@@ -25,12 +25,12 @@ variable {K : Type} [Field K] {d : ℕ}
     refine ⟨fun x _ => by rw [map_one]; rfl, ?_, ?_, ?_, ?_⟩ <;>
     · intro x
       try intro _
-      rw [map_one, LinearEquiv.coe_one, id_eq, sub_self]
+      rw [map_one, FunLike.coe_one_eq_id, id_eq, sub_self]
       exact zero_mem _
   mul_mem' := by
     rintro g h ⟨g1, g2, g3, g4, g5⟩ ⟨k1, k2, k3, k4, k5⟩
     have hmul : ∀ x, matrixLinearIso (g * h) x = matrixLinearIso g (matrixLinearIso h x) :=
-      fun x => by rw [map_mul, LinearEquiv.mul_apply]
+      fun x => by rw [map_mul, mul_apply_eq_comp]
     have hsplit : ∀ x, matrixLinearIso (g * h) x - x =
         (matrixLinearIso g (matrixLinearIso h x) - matrixLinearIso h x) +
           (matrixLinearIso h x - x) := fun x => by rw [hmul]; abel
@@ -51,7 +51,7 @@ variable {K : Type} [Field K] {d : ℕ}
   inv_mem' := by
     rintro g ⟨g1, g2, g3, g4, g5⟩
     have hinv : ∀ x, matrixLinearIso g (matrixLinearIso g⁻¹ x) = x := fun x => by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
     have hsub : ∀ x, matrixLinearIso g⁻¹ x - x =
         -(matrixLinearIso g (matrixLinearIso g⁻¹ x) - matrixLinearIso g⁻¹ x) :=
       fun x => by rw [hinv]; abel

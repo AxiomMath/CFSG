@@ -539,7 +539,7 @@ theorem inf_complSp_le_centralizer :
     complSp K (0 : Fin (k + 2)) ⊓ complSp K 1 ≤
       Subgroup.centralizer {nsElt (K := K) (n := k + 2) 0 * nsElt 1} := by
   intro y hy
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h0 : nsElt 0 * y = y * nsElt 0 :=
     Subgroup.mem_centralizer_iff.mp (complSp_le_centralizer_nsTorusSp 0 hy.1) _
       (nsElt_mem_nsTorusSp 0)

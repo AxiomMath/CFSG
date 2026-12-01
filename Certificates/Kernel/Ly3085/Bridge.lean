@@ -98,22 +98,22 @@ theorem vld_mem {X : ℕ} (hX : X ∈ [CFSG.KD.LyOm.T, CFSG.KD.LyOm.TI, CFSG.KD.
 
 macro "memL" : tactic => `(tactic| simp only [List.mem_cons, List.not_mem_nil, true_or, or_true])
 
-theorem aStar_zero [LySeed] : aStar 0 = a := by
+theorem aStar_zero (hseed : LySeed) : aStar hseed 0 = a hseed := by
   unfold aStar aStarList
   rw [extendByWords_getD_of_lt _ _ (by simp)]
   rfl
 
-theorem aStar_one [LySeed] : aStar 1 = b := by
+theorem aStar_one (hseed : LySeed) : aStar hseed 1 = b hseed := by
   unfold aStar aStarList
   rw [extendByWords_getD_of_lt _ _ (by simp)]
   rfl
 
-theorem af_facts [LySeed] {j : ℕ}
+theorem af_facts (hseed : LySeed) {j : ℕ}
     (hj : j < 7) :
-    LCanon 12 111 111 (LySv.AF j) ∧ bigM (LySv.AF j) = mat (aStar j) ∧
-      LCanon 12 111 111 (LySv.AI j) ∧ bigM (LySv.AI j) = mat (aStar j)⁻¹ := by
+    LCanon 12 111 111 (LySv.AF j) ∧ bigM (LySv.AF j) = mat hseed (aStar hseed j) ∧
+      LCanon 12 111 111 (LySv.AI j) ∧ bigM (LySv.AI j) = mat hseed (aStar hseed j)⁻¹ := by
   obtain ⟨v1, v2⟩ := LySvF.vAFi hj
-  have r := repM_asArr j
+  have r := repM_asArr hseed j
   have hp := LySvF.pairAt_rep7 LySvF.as_rep j
   unfold asArr at r
   rw [LyBSF.b4_eq, hp] at r
@@ -136,22 +136,22 @@ theorem t_facts : Tm * TIm = 1 ∧ TIm * Tm = 1 := by
   · rw [Tm, TIm, ← (fmul cT cTI).2, beq_eq CFSG.KD.LyOm.tti, one_facts.2]
   · rw [Tm, TIm, ← (fmul cTI cT).2, beq_eq CFSG.KD.LyOm.tit, one_facts.2]
 
-theorem mat_transpose_inv [LySeed] (g : J) :
-    (mat g)ᵀ * (mat g⁻¹)ᵀ = 1 := by
-  rw [← Matrix.transpose_mul, mat_inv_mul, Matrix.transpose_one]
+theorem mat_transpose_inv (hseed : LySeed) (g : J hseed) :
+    (mat hseed g)ᵀ * (mat hseed g⁻¹)ᵀ = 1 := by
+  rw [← Matrix.transpose_mul, mat_inv_mul hseed, Matrix.transpose_one]
 
-theorem p_of [LySeed] {g : J} {P PI Gt : ℕ} (cP : LCanon 12 111 111 P)
-    (cPI : LCanon 12 111 111 PI) (cGt : LCanon 12 111 111 Gt) (hGt : bigM Gt = (mat g)ᵀ)
+theorem p_of (hseed : LySeed) {g : J hseed} {P PI Gt : ℕ} (cP : LCanon 12 111 111 P)
+    (cPI : LCanon 12 111 111 PI) (cGt : LCanon 12 111 111 Gt) (hGt : bigM Gt = (mat hseed g)ᵀ)
     (hp : Nat.beq (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC CFSG.KD.LyOm.T P)
       (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC Gt CFSG.KD.LyOm.T) = true)
     (hpi : Nat.beq (CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC P PI) CFSG.KD.LyOm.BC.ONEF = true) :
-    Tm * bigM P * TIm = (mat g)ᵀ ∧ Tm * bigM PI * TIm = (mat g⁻¹)ᵀ := by
+    Tm * bigM P * TIm = (mat hseed g)ᵀ ∧ Tm * bigM PI * TIm = (mat hseed g⁻¹)ᵀ := by
   have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
-  have e1 : Tm * bigM P = (mat g)ᵀ * Tm := by
+  have e1 : Tm * bigM P = (mat hseed g)ᵀ * Tm := by
     rw [Tm, ← (fmul cT cP).2, beq_eq hp, (fmul cGt cT).2, hGt]
   have e2 : bigM P * bigM PI = 1 := by
     rw [← (fmul cP cPI).2, beq_eq hpi, one_facts.2]
-  have h1 : Tm * bigM P * TIm = (mat g)ᵀ := by
+  have h1 : Tm * bigM P * TIm = (mat hseed g)ᵀ := by
     rw [e1, Matrix.mul_assoc, t_facts.1, Matrix.mul_one]
   refine ⟨h1, ?_⟩
   have h2 : (Tm * bigM P * TIm) * (Tm * bigM PI * TIm) = 1 := by
@@ -160,43 +160,44 @@ theorem p_of [LySeed] {g : J} {P PI Gt : ℕ} (cP : LCanon 12 111 111 P)
       _ = 1 := by
         rw [t_facts.2, Matrix.mul_one, Matrix.mul_assoc Tm, e2, Matrix.mul_one, t_facts.1]
   rw [h1] at h2
-  calc Tm * bigM PI * TIm = (mat g⁻¹)ᵀ * ((mat g)ᵀ * (Tm * bigM PI * TIm)) := by
-        rw [← Matrix.mul_assoc, ← Matrix.transpose_mul, mat_mul_inv, Matrix.transpose_one,
+  calc Tm * bigM PI * TIm = (mat hseed g⁻¹)ᵀ * ((mat hseed g)ᵀ * (Tm * bigM PI * TIm)) := by
+        rw [← Matrix.mul_assoc, ← Matrix.transpose_mul, mat_mul_inv hseed, Matrix.transpose_one,
           Matrix.one_mul]
-    _ = (mat g⁻¹)ᵀ := by rw [h2, Matrix.mul_one]
+    _ = (mat hseed g⁻¹)ᵀ := by rw [h2, Matrix.mul_one]
 
-theorem p_facts [LySeed] :
+theorem p_facts (hseed : LySeed) :
     LCanon 12 111 111 CFSG.KD.LyOm.P0 ∧ LCanon 12 111 111 CFSG.KD.LyOm.P1 ∧
     LCanon 12 111 111 CFSG.KD.LyOm.PI0 ∧ LCanon 12 111 111 CFSG.KD.LyOm.PI1 ∧
-    Tm * bigM CFSG.KD.LyOm.P0 * TIm = (mat (aStar 2))ᵀ ∧
-    Tm * bigM CFSG.KD.LyOm.PI0 * TIm = (mat (aStar 2)⁻¹)ᵀ ∧
-    Tm * bigM CFSG.KD.LyOm.P1 * TIm = (mat (aStar 3))ᵀ ∧
-    Tm * bigM CFSG.KD.LyOm.PI1 * TIm = (mat (aStar 3)⁻¹)ᵀ := by
+    Tm * bigM CFSG.KD.LyOm.P0 * TIm = (mat hseed (aStar hseed 2))ᵀ ∧
+    Tm * bigM CFSG.KD.LyOm.PI0 * TIm = (mat hseed (aStar hseed 2)⁻¹)ᵀ ∧
+    Tm * bigM CFSG.KD.LyOm.P1 * TIm = (mat hseed (aStar hseed 3))ᵀ ∧
+    Tm * bigM CFSG.KD.LyOm.PI1 * TIm = (mat hseed (aStar hseed 3)⁻¹)ᵀ := by
   have cP0 := vld_mem (X := CFSG.KD.LyOm.P0) (by memL)
   have cP1 := vld_mem (X := CFSG.KD.LyOm.P1) (by memL)
   have cPI0 := vld_mem (X := CFSG.KD.LyOm.PI0) (by memL)
   have cPI1 := vld_mem (X := CFSG.KD.LyOm.PI1) (by memL)
   have cG0 := vld_mem (X := CFSG.KD.LyOm.Gt0) (by memL)
   have cG1 := vld_mem (X := CFSG.KD.LyOm.Gt1) (by memL)
-  have hG0 : bigM CFSG.KD.LyOm.Gt0 = (mat (aStar 2))ᵀ := by
-    rw [← beq_eq CFSG.KD.LyOm.gt0, (SB2.fTr_sound (af_facts (j := 2) (by norm_num)).1).2,
-      (af_facts (j := 2) (by norm_num)).2.1]
-  have hG1 : bigM CFSG.KD.LyOm.Gt1 = (mat (aStar 3))ᵀ := by
-    rw [← beq_eq CFSG.KD.LyOm.gt1, (SB2.fTr_sound (af_facts (j := 3) (by norm_num)).1).2,
-      (af_facts (j := 3) (by norm_num)).2.1]
-  obtain ⟨a0, b0⟩ := p_of cP0 cPI0 cG0 hG0 CFSG.KD.LyOm.p0 CFSG.KD.LyOm.pi0
-  obtain ⟨a1, b1⟩ := p_of cP1 cPI1 cG1 hG1 CFSG.KD.LyOm.p1 CFSG.KD.LyOm.pi1
+  have hG0 : bigM CFSG.KD.LyOm.Gt0 = (mat hseed (aStar hseed 2))ᵀ := by
+    rw [← beq_eq CFSG.KD.LyOm.gt0, (SB2.fTr_sound (af_facts hseed (j := 2) (by norm_num)).1).2,
+      (af_facts hseed (j := 2) (by norm_num)).2.1]
+  have hG1 : bigM CFSG.KD.LyOm.Gt1 = (mat hseed (aStar hseed 3))ᵀ := by
+    rw [← beq_eq CFSG.KD.LyOm.gt1, (SB2.fTr_sound (af_facts hseed (j := 3) (by norm_num)).1).2,
+      (af_facts hseed (j := 3) (by norm_num)).2.1]
+  obtain ⟨a0, b0⟩ := p_of hseed cP0 cPI0 cG0 hG0 CFSG.KD.LyOm.p0 CFSG.KD.LyOm.pi0
+  obtain ⟨a1, b1⟩ := p_of hseed cP1 cPI1 cG1 hG1 CFSG.KD.LyOm.p1 CFSG.KD.LyOm.pi1
   exact ⟨cP0, cP1, cPI0, cPI1, a0, b0, a1, b1⟩
 
-theorem lyLet_eq [LySeed] {l : ℕ} (hl : l < 4) :
-    lyLet l = [aStar 2, aStar 3, (aStar 2)⁻¹, (aStar 3)⁻¹][l]'(by simpa using hl) := by
+theorem lyLet_eq (hseed : LySeed) {l : ℕ} (hl : l < 4) :
+    lyLet hseed l =
+      [aStar hseed 2, aStar hseed 3, (aStar hseed 2)⁻¹, (aStar hseed 3)⁻¹][l]'(by simpa using hl) := by
   unfold lyLet
   rw [List.getD_eq_getElem]
 
-theorem gp_facts [LySeed] {l : ℕ}
+theorem gp_facts (hseed : LySeed) {l : ℕ}
     (hl : l < 4) : LCanon 12 111 111 (CFSG.KD.LyOm.GP2 l) ∧
-      Tm * bigM (CFSG.KD.LyOm.GP2 l) * TIm = (mat (lyLet l))ᵀ := by
-  obtain ⟨c0, c1, c2, c3, e0, e2, e1, e3⟩ := p_facts
+      Tm * bigM (CFSG.KD.LyOm.GP2 l) * TIm = (mat hseed (lyLet hseed l))ᵀ := by
+  obtain ⟨c0, c1, c2, c3, e0, e2, e1, e3⟩ := p_facts hseed
   interval_cases l
   · exact ⟨c0, e0⟩
   · exact ⟨c1, e1⟩
@@ -217,17 +218,18 @@ theorem fWord_append (G : ℕ → ℕ) : ∀ (u v : List ℕ) (X : ℕ),
 
 theorem fWord_nil (G : ℕ → ℕ) (X : ℕ) : CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC G X [] = X := rfl
 
-theorem pw_facts [LySeed] :
+theorem pw_facts (hseed : LySeed) :
     ∀ w : List ℕ, (∀ l ∈ w, l < 4) → LCanon 12 111 111 (CFSG.KD.LyOm.PW w) ∧
-      Tm * bigM (CFSG.KD.LyOm.PW w) * TIm = (mat (wordJ w))ᵀ
+      Tm * bigM (CFSG.KD.LyOm.PW w) * TIm = (mat hseed (wordJ hseed w))ᵀ
   | [], _ => by
     refine ⟨one_facts.1, ?_⟩
-    change Tm * bigM CFSG.KD.LyOm.BC.ONEF * TIm = (mat (([] : List ℕ).map lyLet).prod)ᵀ
-    rw [one_facts.2, Matrix.mul_one, t_facts.1, List.map_nil, List.prod_nil, mat_one,
+    change Tm * bigM CFSG.KD.LyOm.BC.ONEF * TIm =
+      (mat hseed (([] : List ℕ).map (lyLet hseed)).prod)ᵀ
+    rw [one_facts.2, Matrix.mul_one, t_facts.1, List.map_nil, List.prod_nil, mat_one hseed,
       Matrix.transpose_one]
   | l :: w, hw => by
-    obtain ⟨c, e⟩ := pw_facts w (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
-    obtain ⟨cl, el⟩ := gp_facts (hw l List.mem_cons_self)
+    obtain ⟨c, e⟩ := pw_facts hseed w (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
+    obtain ⟨cl, el⟩ := gp_facts hseed (hw l List.mem_cons_self)
     have hrev : CFSG.KD.LyOm.PW (l :: w) = CFSG.KC.LyOm.fMul CFSG.KD.LyOm.BC
         (CFSG.KD.LyOm.PW w) (CFSG.KD.LyOm.GP2 l) := by
       unfold CFSG.KD.LyOm.PW
@@ -241,43 +243,46 @@ theorem pw_facts [LySeed] :
               = Tm * bigM (CFSG.KD.LyOm.PW w) * (TIm * Tm) * bigM (CFSG.KD.LyOm.GP2 l) * TIm by
                 simp only [Matrix.mul_assoc], t_facts.2, Matrix.mul_one]
           simp only [Matrix.mul_assoc]
-      _ = (mat (wordJ (l :: w)))ᵀ := by
+      _ = (mat hseed (wordJ hseed (l :: w)))ᵀ := by
           rw [e, el]
-          change (mat (wordJ w))ᵀ * (mat (lyLet l))ᵀ = (mat (((l :: w).map lyLet).prod))ᵀ
-          rw [List.map_cons, List.prod_cons, mat_mul, Matrix.transpose_mul]
+          change (mat hseed (wordJ hseed w))ᵀ * (mat hseed (lyLet hseed l))ᵀ =
+            (mat hseed (((l :: w).map (lyLet hseed)).prod))ᵀ
+          rw [List.map_cons, List.prod_cons, mat_mul hseed, Matrix.transpose_mul]
           rfl
 
-@[expose] def abLet [LySeed] (l : ℕ) : J := [a, b, a⁻¹, b⁻¹].getD l 1
+@[expose] def abLet (hseed : LySeed) (l : ℕ) : J hseed :=
+  [a hseed, b hseed, (a hseed)⁻¹, (b hseed)⁻¹].getD l 1
 
-@[expose] def abWord [LySeed] (w : List ℕ) : J := (w.map abLet).prod
+@[expose] def abWord (hseed : LySeed) (w : List ℕ) : J hseed := (w.map (abLet hseed)).prod
 
-theorem gab_facts [LySeed] {l : ℕ}
+theorem gab_facts (hseed : LySeed) {l : ℕ}
     (hl : l < 4) : LCanon 12 111 111 (CFSG.KD.LyOm.GAB l) ∧
-      bigM (CFSG.KD.LyOm.GAB l) = mat (abLet l) := by
-  obtain ⟨c0, e0, c0', e0'⟩ := af_facts (j := 0) (by norm_num)
-  obtain ⟨c1, e1, c1', e1'⟩ := af_facts (j := 1) (by norm_num)
-  rw [aStar_zero] at e0 e0'
-  rw [aStar_one] at e1 e1'
+      bigM (CFSG.KD.LyOm.GAB l) = mat hseed (abLet hseed l) := by
+  obtain ⟨c0, e0, c0', e0'⟩ := af_facts hseed (j := 0) (by norm_num)
+  obtain ⟨c1, e1, c1', e1'⟩ := af_facts hseed (j := 1) (by norm_num)
+  rw [aStar_zero hseed] at e0 e0'
+  rw [aStar_one hseed] at e1 e1'
   interval_cases l
   · exact ⟨c0, e0⟩
   · exact ⟨c1, e1⟩
   · exact ⟨c0', e0'⟩
   · exact ⟨c1', e1'⟩
 
-theorem gab_word [LySeed] :
+theorem gab_word (hseed : LySeed) :
     ∀ (w : List ℕ) (X : ℕ), (∀ l ∈ w, l < 4) → LCanon 12 111 111 X →
       LCanon 12 111 111 (CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC CFSG.KD.LyOm.GAB X w) ∧
-      bigM (CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC CFSG.KD.LyOm.GAB X w) = bigM X * mat (abWord w)
+      bigM (CFSG.KC.LyOm.fWord CFSG.KD.LyOm.BC CFSG.KD.LyOm.GAB X w) =
+        bigM X * mat hseed (abWord hseed w)
   | [], X, _, hX => ⟨hX, by
-      change bigM X = bigM X * mat (([] : List ℕ).map abLet).prod
-      rw [List.map_nil, List.prod_nil, mat_one, Matrix.mul_one]⟩
+      change bigM X = bigM X * mat hseed (([] : List ℕ).map (abLet hseed)).prod
+      rw [List.map_nil, List.prod_nil, mat_one hseed, Matrix.mul_one]⟩
   | l :: w, X, hw, hX => by
-    obtain ⟨cl, el⟩ := gab_facts (hw l List.mem_cons_self)
+    obtain ⟨cl, el⟩ := gab_facts hseed (hw l List.mem_cons_self)
     rw [fWord_cons]
-    obtain ⟨c, e⟩ := gab_word w _ (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
+    obtain ⟨c, e⟩ := gab_word hseed w _ (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl'))
       (fmul hX cl).1
     refine ⟨c, ?_⟩
-    rw [e, (fmul hX cl).2, el, Matrix.mul_assoc, ← mat_mul]
+    rw [e, (fmul hX cl).2, el, Matrix.mul_assoc, ← mat_mul hseed]
     rfl
 
 @[expose] def E7 : Matrix (Fin 7) (Fin 111) (ZMod 5) := fun a j => if j.val = a.val then 1 else 0
@@ -392,14 +397,14 @@ theorem ss_facts : LCanon 11 7 7 CFSG.KD.LyOm.SS ∧ smM CFSG.KD.LyOm.SS = lySma
   rfl
 
 theorem ut_of
-    [LySeed] {UT : ℕ} {w : List ℕ} (hw : ∀ l ∈ w, l < 4)
+    (hseed : LySeed) {UT : ℕ} {w : List ℕ} (hw : ∀ l ∈ w, l < 4)
     (h : CFSG.KD.LyOm.utOK UT w = true) :
-    LCanon 12 7 111 UT ∧ blkM UT = (mat (abWord w) * lyU)ᵀ := by
+    LCanon 12 7 111 UT ∧ blkM UT = (mat hseed (abWord hseed w) * lyU)ᵀ := by
   unfold CFSG.KD.LyOm.utOK at h
   obtain ⟨h1, h2⟩ := bAnd_true h
   refine ⟨bVld_sound hBC h1, ?_⟩
   have htr := SB1.trOK_sound h2
-  obtain ⟨cw, ew⟩ := gab_word w _ hw one_facts.1
+  obtain ⟨cw, ew⟩ := gab_word hseed w _ hw one_facts.1
   have cU : LCanon 12 111 111 LySv.UP := canon_vld LySv.vUP
   have eZ := (fmul cw cU).2
   rw [ew, one_facts.2, Matrix.one_mul, up_eq] at eZ
@@ -412,10 +417,10 @@ theorem ut_of
   rw [e2, ← Matrix.mul_assoc]
   exact mul_E7_apply _ j i
 
-theorem pp_of [LySeed] {UT PP : ℕ} {g : J}
-    (cUT : LCanon 12 7 111 UT) (eUT : blkM UT = (mat g * lyU)ᵀ)
+theorem pp_of (hseed : LySeed) {UT PP : ℕ} {g : J hseed}
+    (cUT : LCanon 12 7 111 UT) (eUT : blkM UT = (mat hseed g * lyU)ᵀ)
     (h : CFSG.KD.LyOm.ppOK UT PP = true) :
-    LCanon 11 7 7 PP ∧ smM PP = (mat g * lyU)ᵀ * lyF * lyU := by
+    LCanon 11 7 7 PP ∧ smM PP = (mat hseed g * lyU)ᵀ * lyF * lyU := by
   unfold CFSG.KD.LyOm.ppOK at h
   obtain ⟨h1, h2⟩ := bAnd_true h
   refine ⟨sVld_sound hSC h1, ?_⟩
@@ -444,24 +449,27 @@ theorem be_of {PP BE : ℕ} (cPP : LCanon 11 7 7 PP) (h : CFSG.KD.LyOm.beOK PP B
   refine ⟨m2.1, ?_⟩
   rw [m2.2, m1.2, eT, eS, Matrix.mul_assoc]
 
-theorem beta_smul_opE [LySeed] (g : J) :
-    (beta (g • opE)).M = ((mat g * lyU)ᵀ * lyF * lyU)ᵀ * lySmallᵀ * ((mat g * lyU)ᵀ * lyF * lyU) := by
-  change lyUᵀ * (mat g * lyE * mat g⁻¹)ᵀ * lyF * lyU = _
-  have hF : (mat g)ᵀ * lyFᵀ * mat g = lyFᵀ := by
-    have := congrArg Matrix.transpose (lyF_form g)
+theorem beta_smul_opE (hseed : LySeed) (g : J hseed) :
+    (beta (g • opE)).M =
+      ((mat hseed g * lyU)ᵀ * lyF * lyU)ᵀ * lySmallᵀ * ((mat hseed g * lyU)ᵀ * lyF * lyU) := by
+  change lyUᵀ * (mat hseed g * lyE * mat hseed g⁻¹)ᵀ * lyF * lyU = _
+  have hF : (mat hseed g)ᵀ * lyFᵀ * mat hseed g = lyFᵀ := by
+    have := congrArg Matrix.transpose (lyF_form hseed g)
     rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose] at this
     rw [← Matrix.mul_assoc] at this
     exact this
-  have hF' : (mat g⁻¹)ᵀ * lyFᵀ = lyFᵀ * mat g := by
-    calc (mat g⁻¹)ᵀ * lyFᵀ = (mat g⁻¹)ᵀ * ((mat g)ᵀ * lyFᵀ * mat g) := by rw [hF]
-      _ = (mat g * mat g⁻¹)ᵀ * lyFᵀ * mat g := by
+  have hF' : (mat hseed g⁻¹)ᵀ * lyFᵀ = lyFᵀ * mat hseed g := by
+    calc (mat hseed g⁻¹)ᵀ * lyFᵀ = (mat hseed g⁻¹)ᵀ * ((mat hseed g)ᵀ * lyFᵀ * mat hseed g) := by
+          rw [hF]
+      _ = (mat hseed g * mat hseed g⁻¹)ᵀ * lyFᵀ * mat hseed g := by
           rw [Matrix.transpose_mul]
           simp only [Matrix.mul_assoc]
-      _ = lyFᵀ * mat g := by rw [mat_mul_inv, Matrix.transpose_one, Matrix.one_mul]
+      _ = lyFᵀ * mat hseed g := by rw [mat_mul_inv hseed, Matrix.transpose_one, Matrix.one_mul]
   unfold lyE
   simp only [Matrix.transpose_mul, Matrix.transpose_transpose]
-  calc lyUᵀ * ((mat g⁻¹)ᵀ * (lyFᵀ * (lyU * (lySmallᵀ * lyUᵀ)) * (mat g)ᵀ)) * lyF * lyU
-      = lyUᵀ * ((mat g⁻¹)ᵀ * lyFᵀ) * lyU * lySmallᵀ * (lyUᵀ * (mat g)ᵀ * lyF * lyU) := by
+  calc lyUᵀ * ((mat hseed g⁻¹)ᵀ * (lyFᵀ * (lyU * (lySmallᵀ * lyUᵀ)) * (mat hseed g)ᵀ)) * lyF * lyU
+      = lyUᵀ * ((mat hseed g⁻¹)ᵀ * lyFᵀ) * lyU * lySmallᵀ *
+          (lyUᵀ * (mat hseed g)ᵀ * lyF * lyU) := by
         simp only [Matrix.mul_assoc]
     _ = _ := by
         rw [hF']
@@ -481,53 +489,58 @@ theorem lyF_symm : lyFᵀ = lyF := by
   rw [← fl_eq, ← (SB2.fTr_sound cFL).2, beq_eq h1]
 
 theorem rep_facts
-    [LySeed] {UT PP BE : ℕ} {w : List ℕ} (hw : ∀ l ∈ w, l < 4)
+    (hseed : LySeed) {UT PP BE : ℕ} {w : List ℕ} (hw : ∀ l ∈ w, l < 4)
     (hut : CFSG.KD.LyOm.utOK UT w = true) (hpp : CFSG.KD.LyOm.ppOK UT PP = true)
     (hbe : CFSG.KD.LyOm.beOK PP BE = true) :
-    LCanon 12 7 111 UT ∧ blkM UT = (mat (abWord w) * lyU)ᵀ ∧
-      smM PP = (mat (abWord w) * lyU)ᵀ * lyF * lyU ∧ LCanon 11 7 7 BE ∧
-      smM BE = (beta (abWord w • opE)).M := by
-  obtain ⟨cUT, eUT⟩ := ut_of hw hut
-  obtain ⟨cPP, ePP⟩ := pp_of cUT eUT hpp
+    LCanon 12 7 111 UT ∧ blkM UT = (mat hseed (abWord hseed w) * lyU)ᵀ ∧
+      smM PP = (mat hseed (abWord hseed w) * lyU)ᵀ * lyF * lyU ∧ LCanon 11 7 7 BE ∧
+      smM BE = (beta (abWord hseed w • opE)).M := by
+  obtain ⟨cUT, eUT⟩ := ut_of hseed hw hut
+  obtain ⟨cPP, ePP⟩ := pp_of hseed cUT eUT hpp
   obtain ⟨cBE, eBE⟩ := be_of cPP hbe
   refine ⟨cUT, eUT, ePP, cBE, ?_⟩
-  rw [eBE, ePP, ss_facts.2, beta_smul_opE, Matrix.mul_assoc]
+  rw [eBE, ePP, ss_facts.2, beta_smul_opE hseed, Matrix.mul_assoc]
 
 theorem wg1_lt : ∀ l ∈ CFSG.KD.LyOm.WG1, l < 4 := by decide +kernel
 theorem wg2_lt : ∀ l ∈ CFSG.KD.LyOm.WG2, l < 4 := by decide +kernel
 theorem wg3_lt : ∀ l ∈ CFSG.KD.LyOm.WG3, l < 4 := by decide +kernel
 theorem wg4_lt : ∀ l ∈ CFSG.KD.LyOm.WG4, l < 4 := by decide +kernel
 
-@[expose] def gRep [LySeed] (c : ℕ) : J :=
-  abWord ([CFSG.KD.LyOm.WG1, CFSG.KD.LyOm.WG2, CFSG.KD.LyOm.WG3, CFSG.KD.LyOm.WG4].getD (c - 1) [])
+@[expose] def gRep (hseed : LySeed) (c : ℕ) : J hseed :=
+  abWord hseed
+    ([CFSG.KD.LyOm.WG1, CFSG.KD.LyOm.WG2, CFSG.KD.LyOm.WG3, CFSG.KD.LyOm.WG4].getD (c - 1) [])
 
 theorem rep1
-    [LySeed] :
-    LCanon 12 7 111 CFSG.KD.LyOm.UT1 ∧ blkM CFSG.KD.LyOm.UT1 = (mat (gRep 1) * lyU)ᵀ ∧
-      smM CFSG.KD.LyOm.PP1 = (mat (gRep 1) * lyU)ᵀ * lyF * lyU ∧ LCanon 11 7 7 CFSG.KD.LyOm.BE1 ∧
-      smM CFSG.KD.LyOm.BE1 = (beta (gRep 1 • opE)).M :=
-  rep_facts wg1_lt CFSG.KD.LyOm.ut1 CFSG.KD.LyOm.pp1 CFSG.KD.LyOm.be1
+    (hseed : LySeed) :
+    LCanon 12 7 111 CFSG.KD.LyOm.UT1 ∧ blkM CFSG.KD.LyOm.UT1 = (mat hseed (gRep hseed 1) * lyU)ᵀ ∧
+      smM CFSG.KD.LyOm.PP1 = (mat hseed (gRep hseed 1) * lyU)ᵀ * lyF * lyU ∧
+      LCanon 11 7 7 CFSG.KD.LyOm.BE1 ∧
+      smM CFSG.KD.LyOm.BE1 = (beta (gRep hseed 1 • opE)).M :=
+  rep_facts hseed wg1_lt CFSG.KD.LyOm.ut1 CFSG.KD.LyOm.pp1 CFSG.KD.LyOm.be1
 
 theorem rep2
-    [LySeed] :
-    LCanon 12 7 111 CFSG.KD.LyOm.UT2 ∧ blkM CFSG.KD.LyOm.UT2 = (mat (gRep 2) * lyU)ᵀ ∧
-      smM CFSG.KD.LyOm.PP2 = (mat (gRep 2) * lyU)ᵀ * lyF * lyU ∧ LCanon 11 7 7 CFSG.KD.LyOm.BE2 ∧
-      smM CFSG.KD.LyOm.BE2 = (beta (gRep 2 • opE)).M :=
-  rep_facts wg2_lt CFSG.KD.LyOm.ut2 CFSG.KD.LyOm.pp2 CFSG.KD.LyOm.be2
+    (hseed : LySeed) :
+    LCanon 12 7 111 CFSG.KD.LyOm.UT2 ∧ blkM CFSG.KD.LyOm.UT2 = (mat hseed (gRep hseed 2) * lyU)ᵀ ∧
+      smM CFSG.KD.LyOm.PP2 = (mat hseed (gRep hseed 2) * lyU)ᵀ * lyF * lyU ∧
+      LCanon 11 7 7 CFSG.KD.LyOm.BE2 ∧
+      smM CFSG.KD.LyOm.BE2 = (beta (gRep hseed 2 • opE)).M :=
+  rep_facts hseed wg2_lt CFSG.KD.LyOm.ut2 CFSG.KD.LyOm.pp2 CFSG.KD.LyOm.be2
 
 theorem rep3
-    [LySeed] :
-    LCanon 12 7 111 CFSG.KD.LyOm.UT3 ∧ blkM CFSG.KD.LyOm.UT3 = (mat (gRep 3) * lyU)ᵀ ∧
-      smM CFSG.KD.LyOm.PP3 = (mat (gRep 3) * lyU)ᵀ * lyF * lyU ∧ LCanon 11 7 7 CFSG.KD.LyOm.BE3 ∧
-      smM CFSG.KD.LyOm.BE3 = (beta (gRep 3 • opE)).M :=
-  rep_facts wg3_lt CFSG.KD.LyOm.ut3 CFSG.KD.LyOm.pp3 CFSG.KD.LyOm.be3
+    (hseed : LySeed) :
+    LCanon 12 7 111 CFSG.KD.LyOm.UT3 ∧ blkM CFSG.KD.LyOm.UT3 = (mat hseed (gRep hseed 3) * lyU)ᵀ ∧
+      smM CFSG.KD.LyOm.PP3 = (mat hseed (gRep hseed 3) * lyU)ᵀ * lyF * lyU ∧
+      LCanon 11 7 7 CFSG.KD.LyOm.BE3 ∧
+      smM CFSG.KD.LyOm.BE3 = (beta (gRep hseed 3 • opE)).M :=
+  rep_facts hseed wg3_lt CFSG.KD.LyOm.ut3 CFSG.KD.LyOm.pp3 CFSG.KD.LyOm.be3
 
 theorem rep4
-    [LySeed] :
-    LCanon 12 7 111 CFSG.KD.LyOm.UT4 ∧ blkM CFSG.KD.LyOm.UT4 = (mat (gRep 4) * lyU)ᵀ ∧
-      smM CFSG.KD.LyOm.PP4 = (mat (gRep 4) * lyU)ᵀ * lyF * lyU ∧ LCanon 11 7 7 CFSG.KD.LyOm.BE4 ∧
-      smM CFSG.KD.LyOm.BE4 = (beta (gRep 4 • opE)).M :=
-  rep_facts wg4_lt CFSG.KD.LyOm.ut4 CFSG.KD.LyOm.pp4 CFSG.KD.LyOm.be4
+    (hseed : LySeed) :
+    LCanon 12 7 111 CFSG.KD.LyOm.UT4 ∧ blkM CFSG.KD.LyOm.UT4 = (mat hseed (gRep hseed 4) * lyU)ᵀ ∧
+      smM CFSG.KD.LyOm.PP4 = (mat hseed (gRep hseed 4) * lyU)ᵀ * lyF * lyU ∧
+      LCanon 11 7 7 CFSG.KD.LyOm.BE4 ∧
+      smM CFSG.KD.LyOm.BE4 = (beta (gRep hseed 4 • opE)).M :=
+  rep_facts hseed wg4_lt CFSG.KD.LyOm.ut4 CFSG.KD.LyOm.pp4 CFSG.KD.LyOm.be4
 
 theorem beta_parts : CFSG.KD.LyOm.BE1 = 0 ∧ CFSG.KD.LyOm.BE2 ≠ CFSG.KD.LyOm.BE4 ∧
     LCanon 11 7 7 CFSG.KD.LyOm.BI2 ∧
@@ -568,19 +581,19 @@ theorem beta_parts : CFSG.KD.LyOm.BE1 = 0 ∧ CFSG.KD.LyOm.BE2 ≠ CFSG.KD.LyOm.
   · rw [beq_eq a6, smM_one]
 
 theorem imOp_opE
-    [LySeed] :
+    (hseed : LySeed) :
     imOp opE = ⟨LinearMap.range (Matrix.mulVecLin lyU)⟩ := by
-  obtain ⟨-, -, ePP, cBE, eBE⟩ := rep2
+  obtain ⟨-, -, ePP, cBE, eBE⟩ := rep2 hseed
   obtain ⟨-, -, cBI, eBI, -⟩ := beta_parts
   have hB : IsUnit (smM CFSG.KD.LyOm.BE2).det := by
     rw [(smul7 cBE cBI).2] at eBI
     exact Matrix.isUnit_det_of_right_inverse eBI
-  have eB : smM CFSG.KD.LyOm.BE2 = ((mat (gRep 2) * lyU)ᵀ * lyF * lyU)ᵀ * lySmallᵀ *
-      ((mat (gRep 2) * lyU)ᵀ * lyF * lyU) := by
-    rw [eBE, beta_smul_opE]
+  have eB : smM CFSG.KD.LyOm.BE2 = ((mat hseed (gRep hseed 2) * lyU)ᵀ * lyF * lyU)ᵀ * lySmallᵀ *
+      ((mat hseed (gRep hseed 2) * lyU)ᵀ * lyF * lyU) := by
+    rw [eBE, beta_smul_opE hseed]
   obtain ⟨hP, hS⟩ := isUnit_det_of_beta eB hB
-  set P := (mat (gRep 2) * lyU)ᵀ * lyF * lyU
-  have hPT : lyUᵀ * lyF * (mat (gRep 2) * lyU) = Pᵀ := by
+  set P := (mat hseed (gRep hseed 2) * lyU)ᵀ * lyF * lyU
+  have hPT : lyUᵀ * lyF * (mat hseed (gRep hseed 2) * lyU) = Pᵀ := by
     simp only [P, Matrix.transpose_mul, Matrix.transpose_transpose, lyF_symm, Matrix.mul_assoc]
   have hPTu : IsUnit Pᵀ.det := by rw [Matrix.det_transpose]; exact hP
   ext1
@@ -588,10 +601,11 @@ theorem imOp_opE
   · change LinearMap.range (Matrix.mulVecLin (lyU * lySmall * lyUᵀ * lyF)) ≤ _
     rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mulVecLin_mul]
     exact LinearMap.range_comp_le_range _ _
-  · have hZ : lyE * ((mat (gRep 2) * lyU) * (Pᵀ)⁻¹ * lySmall⁻¹) = lyU := by
+  · have hZ : lyE * ((mat hseed (gRep hseed 2) * lyU) * (Pᵀ)⁻¹ * lySmall⁻¹) = lyU := by
       unfold lyE
-      calc lyU * lySmall * lyUᵀ * lyF * ((mat (gRep 2) * lyU) * (Pᵀ)⁻¹ * lySmall⁻¹)
-          = lyU * lySmall * (lyUᵀ * lyF * (mat (gRep 2) * lyU)) * (Pᵀ)⁻¹ * lySmall⁻¹ := by
+      calc lyU * lySmall * lyUᵀ * lyF * ((mat hseed (gRep hseed 2) * lyU) * (Pᵀ)⁻¹ * lySmall⁻¹)
+          = lyU * lySmall * (lyUᵀ * lyF * (mat hseed (gRep hseed 2) * lyU)) * (Pᵀ)⁻¹ *
+              lySmall⁻¹ := by
             simp only [Matrix.mul_assoc]
         _ = lyU := by
             rw [hPT, Matrix.mul_assoc (lyU * lySmall) Pᵀ, Matrix.mul_nonsing_inv _ hPTu,
@@ -601,17 +615,17 @@ theorem imOp_opE
     exact LinearMap.range_comp_le_range _ _
 
 theorem imOp_smul_opE
-    [LySeed] (g : J) :
-    imOp (g • opE) = ⟨rs (mat g * lyU)ᵀ⟩ := by
-  rw [imOp_smul, imOp_opE]
+    (hseed : LySeed) (g : J hseed) :
+    imOp (g • opE) = ⟨rs (mat hseed g * lyU)ᵀ⟩ := by
+  rw [imOp_smul hseed, imOp_opE hseed]
   ext1
-  change (LinearMap.range (Matrix.mulVecLin lyU)).map (Matrix.mulVecLin (mat g)) = _
+  change (LinearMap.range (Matrix.mulVecLin lyU)).map (Matrix.mulVecLin (mat hseed g)) = _
   rw [← LinearMap.range_comp, ← Matrix.mulVecLin_mul, range_eq_rs]
 
-theorem rowU_rinv [LySeed] (g : J) :
-    (mat g * lyU)ᵀ * ((mat g⁻¹)ᵀ * E7ᵀ) = 1 := by
-  rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (mat g)ᵀ,
-    ← Matrix.transpose_mul, mat_inv_mul, Matrix.transpose_one, Matrix.one_mul,
+theorem rowU_rinv (hseed : LySeed) (g : J hseed) :
+    (mat hseed g * lyU)ᵀ * ((mat hseed g⁻¹)ᵀ * E7ᵀ) = 1 := by
+  rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (mat hseed g)ᵀ,
+    ← Matrix.transpose_mul, mat_inv_mul hseed, Matrix.transpose_one, Matrix.one_mul,
     ← Matrix.transpose_mul, E7_U, Matrix.transpose_one]
 
 theorem vecMulLinear_transpose (M : Matrix (Fin 111) (Fin 111) (ZMod 5)) :

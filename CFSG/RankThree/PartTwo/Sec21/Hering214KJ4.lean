@@ -31,10 +31,10 @@ theorem eInvNine_J4mat
       Nat.prime_three hOut α hα
     exact ⟨b, hb.symm⟩
   have hJ3 : (Nat.card ↥J).factorization 3 = 3 := by
-    rw [card_J hF, Nat.factorization_def _ Nat.prime_three]
+    rw [card_J hF, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
     decide +kernel
   have hHj3 : (Nat.card ↥Hj).factorization 3 = 3 := by
-    rw [card_Hj hF, Nat.factorization_def _ Nat.prime_three]
+    rw [card_Hj hF, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def]
     decide +kernel
   obtain ⟨P'⟩ : Nonempty (Sylow 3 ↥Hj) := inferInstance
   set P'' : Subgroup ↥J := (P' : Subgroup ↥Hj).map Hj.subtype with hP''

@@ -27,7 +27,7 @@ omit [Fintype κ] in
 theorem kl3clIncl_transpose_mul {ν : κ → ι} (hν : Function.Injective ν) :
     (kl3clIncl K ν).transpose * kl3clIncl K ν = 1 := by
   ext i j
-  simp [Matrix.mul_apply, kl3clIncl, Matrix.one_apply, hν.eq_iff]
+  simp [Matrix.mul_apply, kl3clIncl, Matrix.one_apply, Function.swap_def, hν.eq_iff]
 
 theorem kl3clBlk_mul {ν : κ → ι} (hν : Function.Injective ν) (X Y : Matrix κ κ K) :
     kl3clBlk K ν (X * Y) = kl3clBlk K ν X * kl3clBlk K ν Y := by

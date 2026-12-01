@@ -216,7 +216,7 @@ theorem false_of_bad (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h98 : Sec9.Item98
   have hmemCD : ∀ m : M, m ∈ CD ↔ (m : G) ∈ Subgroup.centralizer (D : Set G) := fun m =>
     Subgroup.mem_subgroupOf
   have hmemMc : ∀ m : M, m ∈ Mc ↔ (m : G) * c = c * m := fun m => by
-    rw [hMc, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hMc, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hCDc : ∀ m : M, m ∈ CD → (m : G) * c = c * m := fun m hm =>
     ((Subgroup.mem_centralizer_iff.mp ((hmemCD m).mp hm)) c h.c_mem_D).symm
   have hCDE : ∀ m : M, m ∈ CD → ∀ e ∈ E, (m : G) * e * (m : G)⁻¹ = e := fun m hm e he => by

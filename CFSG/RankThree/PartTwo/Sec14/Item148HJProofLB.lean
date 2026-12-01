@@ -125,8 +125,8 @@ theorem exists_sylow_quot {L : Subgroup G} {d : G} (hdL : d ∈ L)
     exact Subgroup.mem_map_of_mem _ hdS
   · rw [Sylow.coe_mapSurjective]
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)).map _
 
 
 theorem resProj_range {L : Subgroup G}

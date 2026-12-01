@@ -189,7 +189,7 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
       rw [show (α - 1) (tau σ (1, y) v) = α (tau σ (1, y) v) - tau σ (1, y) v from rfl]
       have hcomm : tau σ (1, y) (α v) = α (tau σ (1, y) v) := by
         have := LinearMap.congr_fun (hα_comm y) v
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hcomm]
     exact key.symm
   have hVA_ker_inv : ∀ x : A5, ∀ u ∈ LinearMap.ker (β - 1),
@@ -199,7 +199,7 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
     exact (mem_ker_sub_one β (tau σ (x, 1) u)).mpr (by
       have hcomm : tau σ (x, 1) (β u) = β (tau σ (x, 1) u) := by
         have := LinearMap.congr_fun (hβ_comm x) u
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [← hcomm, hu'])
   have hVA_inv : ∀ g : A5 × A5, ∀ u ∈ LinearMap.range (α - 1),
       σ g u ∈ LinearMap.range (α - 1) := by
@@ -207,7 +207,7 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
     obtain ⟨x, y⟩ := g
     have htau : tau σ (x, y) u ∈ LinearMap.range (α - 1) := by
       rw [show ((x, y) : A5 × A5) = (x, 1) * (1, y) from by ext <;> simp,
-        map_mul, Module.End.mul_apply]
+        map_mul, mul_apply_eq_comp]
       rw [hVAker]
       exact hVA_ker_inv x _ (by rw [← hVAker]; exact hVA_range_inv y u hu)
     simpa [tau_apply_fun] using htau
@@ -221,7 +221,7 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
       rw [show (β - 1) (tau σ (x, 1) v) = β (tau σ (x, 1) v) - tau σ (x, 1) v from rfl]
       have hcomm : tau σ (x, 1) (β v) = β (tau σ (x, 1) v) := by
         have := LinearMap.congr_fun (hβ_comm x) v
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [hcomm]
     exact key.symm
   have hW_ker_inv : ∀ y : A5, ∀ u ∈ LinearMap.ker (α - 1),
@@ -231,7 +231,7 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
     exact (mem_ker_sub_one α (tau σ (1, y) u)).mpr (by
       have hcomm : tau σ (1, y) (α u) = α (tau σ (1, y) u) := by
         have := LinearMap.congr_fun (hα_comm y) u
-        simpa only [Module.End.mul_apply] using this
+        simpa only [mul_apply_eq_comp] using this
       rw [← hcomm, hu'])
   have hW_inv : ∀ g : A5 × A5, ∀ u ∈ LinearMap.range (β - 1),
       σ g u ∈ LinearMap.range (β - 1) := by
@@ -239,7 +239,7 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
     obtain ⟨x, y⟩ := g
     have htau : tau σ (x, y) u ∈ LinearMap.range (β - 1) := by
       rw [show ((x, y) : A5 × A5) = (x, 1) * (1, y) from by ext <;> simp,
-        map_mul, Module.End.mul_apply]
+        map_mul, mul_apply_eq_comp]
       exact hW_range_inv x _ (by rw [hWker]; exact hW_ker_inv y u (by rw [← hWker]; exact hu))
     simpa [tau_apply_fun] using htau
   let N : Subgroup A5 :=
@@ -252,14 +252,14 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
         intro y z hy hz u hu
         have h1 : tau σ (1, y * z) = tau σ (1, y) * tau σ (1, z) := by
           rw [show ((1, y * z) : A5 × A5) = (1, y) * (1, z) from by ext <;> simp, map_mul]
-        rw [h1, Module.End.mul_apply, hz u hu, hy u hu]
+        rw [h1, mul_apply_eq_comp, hz u hu, hy u hu]
       inv_mem' := by
         intro y hy u hu
         have hcomp : tau σ (1, y⁻¹) * tau σ (1, y) = 1 := by
           rw [← map_mul]
           rw [show ((1, y⁻¹) : A5 × A5) * (1, y) = 1 from by ext <;> simp, map_one]
         have h' := LinearMap.congr_fun hcomp u
-        rw [Module.End.mul_apply, Module.End.one_apply, hy u hu] at h'
+        rw [mul_apply_eq_comp, one_apply_eq_self, hy u hu] at h'
         exact h' }
   have hNnormal : N.Normal :=
     { conj_mem := by
@@ -269,12 +269,12 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
         have h1 : tau σ (1, z * y * z⁻¹) = tau σ (1, z) * tau σ (1, y) * tau σ (1, z⁻¹) := by
           rw [show ((1, z * y * z⁻¹) : A5 × A5) = (1, z) * (1, y) * (1, z⁻¹) from by
             ext <;> simp, map_mul, map_mul]
-        rw [h1, Module.End.mul_apply, Module.End.mul_apply, hy']
-        rw [← Module.End.mul_apply]
+        rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hy']
+        rw [← mul_apply_eq_comp]
         have hzz : tau σ (1, z) * tau σ (1, z⁻¹) = 1 := by
           rw [← map_mul]
           rw [show ((1, z) : A5 × A5) * (1, z⁻¹) = 1 from by ext <;> simp, map_one]
-        rw [hzz, Module.End.one_apply] }
+        rw [hzz, one_apply_eq_self] }
   have ha0_mem_N : a₀ ∈ N := by
     intro u hu
     have hu' : u ∈ LinearMap.ker (β - 1) := by rw [← hVAker]; exact hu
@@ -304,14 +304,14 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
         intro x z hx hz u hu
         have h1 : tau σ (x * z, 1) = tau σ (x, 1) * tau σ (z, 1) := by
           rw [show ((x * z, 1) : A5 × A5) = (x, 1) * (z, 1) from by ext <;> simp, map_mul]
-        rw [h1, Module.End.mul_apply, hz u hu, hx u hu]
+        rw [h1, mul_apply_eq_comp, hz u hu, hx u hu]
       inv_mem' := by
         intro x hx u hu
         have hcomp : tau σ (x⁻¹, 1) * tau σ (x, 1) = 1 := by
           rw [← map_mul]
           rw [show ((x⁻¹, 1) : A5 × A5) * (x, 1) = 1 from by ext <;> simp, map_one]
         have h' := LinearMap.congr_fun hcomp u
-        rw [Module.End.mul_apply, Module.End.one_apply, hx u hu] at h'
+        rw [mul_apply_eq_comp, one_apply_eq_self, hx u hu] at h'
         exact h' }
   have hMnormal : M.Normal :=
     { conj_mem := by
@@ -321,12 +321,12 @@ theorem exists_decomposition (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hσ : Fu
         have h1 : tau σ (z * x * z⁻¹, 1) = tau σ (z, 1) * tau σ (x, 1) * tau σ (z⁻¹, 1) := by
           rw [show ((z * x * z⁻¹, 1) : A5 × A5) = (z, 1) * (x, 1) * (z⁻¹, 1) from by
             ext <;> simp, map_mul, map_mul]
-        rw [h1, Module.End.mul_apply, Module.End.mul_apply, hx']
-        rw [← Module.End.mul_apply]
+        rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hx']
+        rw [← mul_apply_eq_comp]
         have hzz : tau σ (z, 1) * tau σ (z⁻¹, 1) = 1 := by
           rw [← map_mul]
           rw [show ((z, 1) : A5 × A5) * (z⁻¹, 1) = 1 from by ext <;> simp, map_one]
-        rw [hzz, Module.End.one_apply] }
+        rw [hzz, one_apply_eq_self] }
   have ha0_mem_M : a₀ ∈ M := by
     intro u hu
     have hu' : u ∈ LinearMap.ker (α - 1) := by rw [← hWker]; exact hu

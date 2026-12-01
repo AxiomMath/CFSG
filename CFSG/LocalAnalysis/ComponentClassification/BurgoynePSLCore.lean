@@ -37,7 +37,7 @@ theorem ringEquiv_eq_one_of_prime_card [Finite K] (hp : (Nat.card K).Prime) (σ 
 theorem mem_slCentralizer {D₀ : GL (Fin n) K} {g : Matrix.SpecialLinearGroup (Fin n) K} :
     g ∈ slCentralizer D₀ ↔
       (g : Matrix (Fin n) (Fin n) K) * (D₀ : Matrix (Fin n) (Fin n) K) = D₀ * g := by
-  rw [slCentralizer, mem_comap, mem_centralizer_singleton_iff, Units.ext_iff]
+  rw [slCentralizer, mem_comap, mem_centralizer_singleton_iff, Commute, SemiconjBy, Units.ext_iff]
   rfl
 
 theorem exists_scalar_of_commute_conjAut [Finite K] (hn : 3 ≤ n) (D₀ : GL (Fin n) K)

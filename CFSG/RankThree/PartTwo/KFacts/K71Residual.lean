@@ -32,9 +32,9 @@ theorem inSubgroup_perfectResidual_le {B : Type*} [Group B] {X P : Subgroup A} (
     inSubgroup perfectResidual X ≤ P := by
   rintro _ ⟨x, hx, rfl⟩
   apply hker
-  have h1 : perfectResidual X ≤ derivedSeries X 1 := iInf_le _ 1
-  have h2 : derivedSeries X 1 ≤ ψ.ker := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  have h1 : perfectResidual X ≤ Subgroup.derivedSeries X 1 := iInf_le _ 1
+  have h2 : Subgroup.derivedSeries X 1 ≤ ψ.ker := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro g₁ _ g₂ _
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact hψ g₁ g₂

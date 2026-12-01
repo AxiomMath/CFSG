@@ -70,7 +70,7 @@ theorem three_le_index_lineStab [Finite E] (hE : Module.finrank F E = 2)
           ext
           simp [Matrix.mul_apply, Fin.sum_univ_two, hcol h] }
     have : Group.IsPerfect cHom.range := Group.IsPerfect.range cHom
-    have : Subsingleton cHom.range := inferInstance
+    have : Subsingleton cHom.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     have hc1 : ∀ g : Λ, matHom b (g : E ≃ₗ[F] E) 0 0 = 1 := by
       intro g
       have h := congrArg Subtype.val
@@ -153,7 +153,7 @@ theorem line_bound [Finite E] (hE : Module.finrank F E = 2)
     intro y hy
     obtain ⟨hyO, hyℓ⟩ := hy
     have hline : ∀ w : ℓ, ∃ c : F, c • (⟨y0, hy0ℓ⟩ : ℓ) = w :=
-      (finrank_eq_one_iff_of_nonzero' (⟨y0, hy0ℓ⟩ : ℓ)
+      (finrank_eq_one_iff_of_ne_zero' (⟨y0, hy0ℓ⟩ : ℓ)
         (fun h => hy0_ne (congrArg Subtype.val h))).mp hℓ
     obtain ⟨c, hc⟩ := hline ⟨y, hyℓ⟩
     have hcy : c • y0 = y := congrArg Subtype.val hc
@@ -176,7 +176,7 @@ theorem line_bound [Finite E] (hE : Module.finrank F E = 2)
     have hs' : (s' : E ≃ₗ[F] E) x = x := MulAction.mem_stabilizer_iff.mp s'.2
     have hyy : y = y' := by
       have e1 := congrArg (fun u : Λ => (u : E ≃ₗ[F] E) x) h2
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at e1
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp] at e1
       have hy1 : ((sec y : Λ) : E ≃ₗ[F] E) x = y := hsec y hy.1
       have hy2 : ((sec y' : Λ) : E ≃ₗ[F] E) x = y' := hsec y' hy'.1
       rw [hs, hs', hy1, hy2] at e1

@@ -84,7 +84,7 @@ theorem reach_of_treeOK {G D : Nat} (hT : treeOK G D = true)
   obtain ⟨U, hU, hUe⟩ := ih _ (hd ▸ hdp) (parT D n) rfl hplt hp
   obtain ⟨A, hA, hAP⟩ := hG _ hg
   refine ⟨A * U, mul_mem hA hU, ?_⟩
-  rw [LinearEquiv.mul_apply, ← hroot, hUe, hAP.apply_code, he]
+  rw [mul_apply_eq_comp, ← hroot, hUe, hAP.apply_code, he]
 
 theorem exists_E0_of_inO378b {G D : Nat} (hT : treeOK G D = true)
     (hG : ∀ g < 3, ∃ U ∈ E0, IsP U (look G g)) (v : V12) (hv : Orb.inO378b (codeOf v) = true) :

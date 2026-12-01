@@ -34,7 +34,7 @@ private theorem aeval_comm_of_linear {A B : Type*} [AddCommGroup A] [Module (ZMo
         Polynomial.C a * Polynomial.X ^ n * Polynomial.X := by
       rw [pow_succ, mul_assoc]
     rw [hsplit, map_mul (Polynomial.aeval f), map_mul (Polynomial.aeval g), Polynomial.aeval_X,
-      Polynomial.aeval_X, Module.End.mul_apply, Module.End.mul_apply, ih (f x), hι x]
+      Polynomial.aeval_X, mul_apply_eq_comp, mul_apply_eq_comp, ih (f x), hι x]
 
 theorem polyAct_map {A B : Type} [CommGroup A] [CommGroup B] [IsF2Space A] [IsF2Space B]
     (f : A →* B) {θA : MulAut A} {θB : MulAut B} (hf : ∀ x, f (θA x) = θB (f x))

@@ -442,7 +442,7 @@ theorem sum_outer_vOct (d : OctadWord) :
           have hb := Octad.polarBilin_quadForm_cls h4 hsub heven hq1 hq2
           rw [hq3, Finset.inter_comm, card_inter_pair _ hjk] at hb
           rw [hb]
-          split_ifs <;> (norm_num [sgn]; try rfl)
+          split_ifs <;> first | (norm_num [sgn]; rfl) | norm_num [sgn]
         rw [Finset.sum_congr rfl fun q _ => e q, ← Finset.mul_sum]
         have hne : ∃ e₀, QuadraticMap.polarBilin (Octad.quadForm (octSupp d)) w e₀ ≠ 0 := by
           by_contra hall

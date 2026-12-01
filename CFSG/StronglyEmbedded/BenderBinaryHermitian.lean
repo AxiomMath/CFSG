@@ -53,8 +53,8 @@ theorem quadraticBinaryFrobenius_fixed_card
   have hZcard : Z.card = Nat.card Fix := by
     rw [Finset.card_image_of_injective _ Subtype.coe_injective, Finset.card_univ,
       ← Nat.card_eq_fintype_card]
-  have hpne : p ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K
-    (Finite.one_lt_card (α := k))
+  have hpne : p ≠ 0 :=
+    Polynomial.X_pow_sub_X_ne_zero (R := K) (Finite.one_lt_card (α := k))
   have hroot : Z.val ⊆ p.roots := by
     intro x hx
     obtain ⟨y, _hy, rfl⟩ := Finset.mem_image.mp hx

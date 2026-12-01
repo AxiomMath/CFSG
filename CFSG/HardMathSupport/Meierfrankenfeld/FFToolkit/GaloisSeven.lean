@@ -43,10 +43,10 @@ theorem phi_end {Z : Module.End (ZMod 2) V} (hZ : Z ^ 7 = 1) : (Z + 1) * (F1 Z *
   simpa [F1, F2] using h
 
 theorem F1_apply (Z : Module.End (ZMod 2) V) (a : V) : F1 Z a = Z (Z (Z a)) + Z a + a := by
-  simp [F1, pow_succ, Module.End.mul_apply]
+  simp [F1, pow_succ]
 
 theorem F2_apply (Z : Module.End (ZMod 2) V) (a : V) : F2 Z a = Z (Z (Z a)) + Z (Z a) + a := by
-  simp [F2, pow_succ, Module.End.mul_apply]
+  simp [F2, pow_succ]
 
 theorem add_self_eq_zero_of_zmod2 (u : V) : u + u = 0 := by
   rw [← two_smul (ZMod 2) u, show (2 : ZMod 2) = 0 from rfl, zero_smul]
@@ -60,20 +60,20 @@ theorem exists_decomp {Z : Module.End (ZMod 2) V} (hZ : Z ^ 7 = 1) (S : AddSubgr
     rw [F2_apply]; exact add_mem (add_mem (hS _ (hS _ (hS _ hx))) (hS _ (hS _ hx))) hx
   have hphi : ∀ x, (Z + 1) (F1 Z (F2 Z x)) = 0 := fun x => by
     have := congrArg (fun E => E x) (phi_end hZ)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hbez : ∀ x, Z (F1 Z x) + (Z + 1) (F2 Z x) = x := fun x => by
     have := congrArg (fun E => E x) (bezout_end Z)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hu0 : F1 Z (F2 Z a) = 0 := by
     refine hfp _ (hF1 _ (hF2 _ ha)) ?_
     have h := hphi a
-    rw [LinearMap.add_apply, Module.End.one_apply] at h
+    rw [LinearMap.add_apply, one_apply_eq_self] at h
     exact add_right_cancel (h.trans (add_self_eq_zero_of_zmod2 _).symm)
   have e' : F1 Z ((Z + 1) (F2 Z a)) = (Z + 1) (F1 Z (F2 Z a)) := by
-    simp only [F1_apply, F2_apply, LinearMap.add_apply, Module.End.one_apply, map_add]
+    simp only [F1_apply, F2_apply, LinearMap.add_apply, one_apply_eq_self, map_add]
     abel
   refine ⟨Z (F1 Z a), (Z + 1) (F2 Z a), hS _ (hF1 _ ha), ?_, ?_, e'.trans (hphi a), (hbez a).symm⟩
-  · rw [LinearMap.add_apply, Module.End.one_apply]
+  · rw [LinearMap.add_apply, one_apply_eq_self]
     exact add_mem (hS _ (hF2 _ ha)) (hF2 _ ha)
   · have e : F2 Z (Z (F1 Z a)) = Z (F1 Z (F2 Z a)) := by
       simp only [F1_apply, F2_apply, map_add]
@@ -112,13 +112,13 @@ theorem swap_ker {Z G : Module.End (ZMod 2) V} (hZ : Z ^ 7 = 1) (hG : G * Z = Z 
     rw [this, hid]
   have hinv : ∀ w : V, (Z ^ 3) ((Z ^ 4) w) = w := fun w => by
     have : (Z ^ 3 * Z ^ 4) w = (Z ^ 7) w := by rw [← pow_add]
-    rw [← Module.End.mul_apply, this, hZ, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, this, hZ, one_apply_eq_self]
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
   · have h := congrArg (fun E => E v) e1
-    simp only [Module.End.mul_apply, hv, map_zero] at h
+    simp only [mul_apply_eq_comp, hv, map_zero] at h
     exact (hinv _).symm.trans (by rw [← h, map_zero])
   · have h := congrArg (fun E => E v) e2
-    simp only [Module.End.mul_apply, hv, map_zero] at h
+    simp only [mul_apply_eq_comp, hv, map_zero] at h
     exact (hinv _).symm.trans (by rw [← h, map_zero])
 
 end Lin
@@ -164,14 +164,14 @@ theorem F1_comm {Z E : Module.End (ZMod 2) (Additive W)} (hE : E * Z = Z * E) (a
     F1 Z (E a) = E (F1 Z a) := by
   have hc : ∀ b, Z (E b) = E (Z b) := fun b => by
     have := congrArg (fun M => M b) hE
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   simp only [F1_apply, hc, map_add]
 
 theorem F2_comm {Z E : Module.End (ZMod 2) (Additive W)} (hE : E * Z = Z * E) (a : Additive W) :
     F2 Z (E a) = E (F2 Z a) := by
   have hc : ∀ b, Z (E b) = E (Z b) := fun b => by
     have := congrArg (fun M => M b) hE
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   simp only [F2_apply, hc, map_add]
 
 theorem binRep_comm {z E : MulAut W} (hE : E * z = z * E) :
@@ -240,7 +240,7 @@ theorem two_pow_le_card_imgT_of_heisCfg_of_inv_seven
     intro t ht
     have h0 : Additive.ofMul t = 0 := by
       have := congrArg (fun E => E (Additive.ofMul t)) (bezout_end Z)
-      simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply] at this
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self] at this
       rw [← this, ht.1.2, ht.2.2]
       simp
     exact Subgroup.mem_bot.2 (ofMul_eq_zero.mp h0)

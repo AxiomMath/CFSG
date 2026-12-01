@@ -26,9 +26,9 @@ theorem exists_four_group_of_scalar_square (h : UnitaryFieldData p f K) (hp : p 
   have hAlinc : (Alin : (HypIndex r ε → K) →ₗ[K] (HypIndex r ε → K)) * Alin =
       (c : K) • (1 : Module.End K (HypIndex r ε → K)) := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, hAlin, Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply,
+    rw [mul_apply_eq_comp, hAlin, Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply,
       Matrix.mulVecLin_apply, mulVec_mulVec, ← Units.val_mul, hAc, GeneralLinearGroup.coe_scalar,
-      LinearMap.smul_apply, Module.End.one_apply]
+      LinearMap.smul_apply, one_apply_eq_self]
     funext a
     simp [scalar_apply, mulVec_diagonal]
   have hfinV : Module.finrank K (HypIndex r ε → K) = 2 * r + ε := by

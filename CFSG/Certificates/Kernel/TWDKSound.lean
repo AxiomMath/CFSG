@@ -206,7 +206,7 @@ theorem twT_comp (ψ ψ' : GGDepAE p N) (h : ψ + (1 + ggDepAdot ψ (ggDepAx p N
     twT ψ * twT ψ' = 1 := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.one_apply, twT_apply ψ, twT_apply ψ', twDot_add_right,
+  rw [mul_apply_eq_comp, one_apply_eq_self, twT_apply ψ, twT_apply ψ', twDot_add_right,
     twDot_smul_right]
   have h2 : ggDepAdot (ψ + (1 + ggDepAdot ψ (ggDepAx p N)) • ψ') v = 0 := by
     rw [h]; simp [ggDepAdot]
@@ -220,20 +220,20 @@ theorem twT_comm (ψ c f : GGDepAE p N) (hψc : ggDepAdot ψ c = 0)
     twT ψ * ggDepARefl c f = ggDepARefl c f * twT ψ := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, l05nPT_refl_apply, twT_apply, twDot_sub_right, twDot_add_right,
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, twT_apply, twDot_sub_right, twDot_add_right,
     twDot_smul_right, hψc, hfx, mul_zero, sub_zero, add_zero]
   abel
 
 theorem twApply_of_mul {e d : Module.End (ZMod p) (GGDepAE p N)} (h : d * e = 1)
     (w : GGDepAE p N) : d (e w) = w := by
-  rw [← Module.End.mul_apply, h, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h, one_apply_eq_self]
 
 theorem twRefl_back {e d : Module.End (ZMod p) (GGDepAE p N)} (hde : d * e = 1)
     (c f f' : GGDepAE p N) (hf : ∀ v, ggDepAdot f' v = ggDepAdot f (d v)) :
     d * ggDepARefl (e c) f' * e = ggDepARefl c f := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, l05nPT_refl_apply, map_sub, map_smul, hf, twApply_of_mul hde]
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, map_sub, map_smul, hf, twApply_of_mul hde]
 
 theorem twIsTv_conj {e d : Module.End (ZMod p) (GGDepAE p N)} (hed : e * d = 1)
     (hde : d * e = 1) {g : Module.End (ZMod p) (GGDepAE p N)} (hg : GGDepAIsTv g) :
@@ -245,14 +245,14 @@ theorem twIsTv_conj {e d : Module.End (ZMod p) (GGDepAE p N)} (hed : e * d = 1)
   have hcomp : d * g * e - LinearMap.id = d.comp ((g - LinearMap.id).comp e) := by
     apply LinearMap.ext
     intro w
-    simp only [LinearMap.sub_apply, Module.End.mul_apply, LinearMap.comp_apply, LinearMap.id_apply,
+    simp only [LinearMap.sub_apply, mul_apply_eq_comp, LinearMap.comp_apply, LinearMap.id_apply,
       map_sub, hv]
   refine ⟨?_, ?_⟩
   · rw [hcomp, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ hsurj]
     rw [← hg.1]
     exact (Submodule.equivMapOfInjective d hinj _).finrank_eq.symm
   · intro w
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     have h1 : d (g (e w)) - w = d (g (e w) - e w) := by rw [map_sub, hv]
     rw [h1, hv', hg.2]
 
@@ -630,7 +630,6 @@ theorem twdk_res2 [Fact p.Prime] (hp2 : p ≠ 2) (hpN : p ∣ N) (hN : 5 ≤ N)
   have hmemO : (lh1, la1) ∈ kOuter p N (ggTWPosNat pos) c.val :=
     mem_kOuter (ZMod.val_lt _) (ZMod.val_lt _) (ZMod.val_lt _) (ZMod.val_lt _) (ZMod.val_lt _) d11
   obtain ⟨en, hen⟩ := kAll2_mem _ _ ent hchk _ hmemO
-  try dsimp only at hen
   have hback : ∀ news : List GGDepANPair, (∀ q ∈ news, q = (lh1, la1) ∨ q = (lh2, la2)) →
       (∃ g ∈ Submonoid.closure (ggTWDGens p N news), GGDepAIsTv g) →
       ∃ g ∈ Submonoid.closure (Set.range (fun i : Fin (N - 1) =>

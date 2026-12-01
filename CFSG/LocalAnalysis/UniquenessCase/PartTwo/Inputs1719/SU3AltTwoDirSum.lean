@@ -115,7 +115,8 @@ theorem dMinDeg_le_rk_of_hom_ne_one {K A : Type} [Group K] [Group A] [Finite A]
       hcomm h2
   have hrk : rk A = k := by
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    simp only [Nat.padicValNat_def]
+    rw [hk, Nat.multiplicity_prime_pow]
   rw [hrk]
   refine Nat.sInf_le ⟨κ.comp φ, fun h => hφ ?_⟩
   ext x a
@@ -168,7 +169,8 @@ theorem commSub_le_of_rk_lt_dMinDeg (hW : ∀ w : W, w ^ 2 = 1)
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUS).toEquiv
   have hrkS : rk ↥S = rk ↥U + rk A := by
     unfold rk
-    rw [hcard, hcardU, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', add_comm]
+    simp only [Nat.padicValNat_def]
+    rw [hcard, hcardU, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', add_comm]
   omega
 
 omit [Finite W] in

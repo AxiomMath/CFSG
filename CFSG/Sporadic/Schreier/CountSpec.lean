@@ -107,7 +107,7 @@ theorem ordW_iff (hf : ∀ g : G, (∀ i : Fin n, g • i = i) → g = 1) {w : L
   rw [ordW, Bool.and_eq_true, powFixW_iff hf h, List.all_eq_true]
   constructor
   · rintro ⟨h1, h2⟩
-    refine orderOf_eq_of_pow_and_pow_div_prime hm h1 fun p hp hpm hc => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h1 fun p hp hpm hc => ?_
     have hmem : m / p ∈ divParts m :=
       mem_divParts.2 ⟨p, Nat.le_of_dvd hm hpm, hp.one_lt, hpm, rfl⟩
     have := h2 (m / p) hmem

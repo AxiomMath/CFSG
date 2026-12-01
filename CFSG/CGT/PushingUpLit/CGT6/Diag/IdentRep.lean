@@ -126,8 +126,7 @@ theorem exists_natSection {F : Type} [Field F] [Finite F] (ι : E ≃+* F)
     apply Subtype.ext
     have := congrArg (fun s : Matrix.SpecialLinearGroup (Fin 2) F => (s : Matrix (Fin 2) (Fin 2) F))
       hgh
-    simp only [θ', MonoidHom.comp_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply] at this
+    simp only [θ', MonoidHom.comp_apply, Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact Matrix.map_injective ι.injective this
   have hbij : Function.Bijective θ' := (Nat.bijective_iff_injective_and_card θ').2 ⟨hθ', hcard⟩
   refine ⟨MulEquiv.ofBijective θ' hbij,

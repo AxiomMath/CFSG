@@ -51,7 +51,7 @@ theorem HaradaFacts2.toHData2 {G : Type} [Group G] {t : G}
     have hcomm : r * z = z * r :=
       Subgroup.mem_centralizer_singleton_iff.mp (hF.R0_le_centralizer hr)
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [f, map_mul] using congrArg f hcomm)
+      (by simpa [f, map_mul, commute_iff_eq] using congrArg f hcomm)
   · rintro x ⟨r, hr, rfl⟩
     rw [hι'range]
     exact map_mem_normalizer f (hF.R0_le_normalizer hr)
@@ -87,7 +87,7 @@ theorem HaradaFacts2.toHData2 {G : Type} [Group G] {t : G}
       have hcz : f c ∈ centralizer ({↑z} : Set G) := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         have hcomm : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-        simpa [f, map_mul] using congrArg f hcomm
+        simpa [f, map_mul, commute_iff_eq] using congrArg f hcomm
       have hcP : f c ∈ centralizer ({t} : Set G) ⊓ centralizer ({↑z} : Set G) :=
         ⟨c.2, hcz⟩
       have hxP : f x ∈ P := Subgroup.mem_comap.mp hx
@@ -136,7 +136,7 @@ theorem HaradaFacts2.toHData2 {G : Type} [Group G] {t : G}
     have hcomm : y * z₁ = z₁ * y :=
       Subgroup.mem_centralizer_singleton_iff.mp (hF.F_le_centralizer hy)
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [f, map_mul] using congrArg f hcomm)
+      (by simpa [f, map_mul, commute_iff_eq] using congrArg f hcomm)
   · rintro x ⟨y, hy, rfl⟩
     rw [hι'range]
     exact map_mem_normalizer f (hF.F_le_normalizer hy)

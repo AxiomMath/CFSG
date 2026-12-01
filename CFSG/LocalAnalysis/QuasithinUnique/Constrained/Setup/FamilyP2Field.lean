@@ -19,8 +19,7 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 theorem Uop_add (U : Multiplicative K →* (E ≃ₗ[ZMod 2] E)) (a b : K) :
     Uop U (a + b) = Uop U a * Uop U b := by
   ext x
-  simp only [Uop, ofAdd_add, map_mul, Module.End.mul_apply, LinearEquiv.coe_coe,
-    LinearEquiv.mul_apply]
+  simp only [Uop, ofAdd_add, map_mul, mul_apply_eq_comp, LinearEquiv.coe_coe]
 
 theorem Uop_zero (U : Multiplicative K →* (E ≃ₗ[ZMod 2] E)) : Uop U 0 = 1 := by
   ext x
@@ -579,7 +578,7 @@ theorem prime_dvd_card_aut_of_action (U : Multiplicative K →* (E ≃ₗ[ZMod 2
     · intro m hm
       refine ⟨U x⁻¹ m, hMx _ m hm, ?_⟩
       show U x (U x⁻¹ m) = m
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
   let Φ : Multiplicative K →* (M ≃ₗ[ZMod 2] M) :=
     { toFun := fun x => LinearEquiv.ofSubmodules (U x) M M (hmap x)

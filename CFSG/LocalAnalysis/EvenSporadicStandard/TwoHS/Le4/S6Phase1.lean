@@ -57,7 +57,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.solomon_lemma_two_one_sylow
   have hfz : f ∈ centralizer ({s ^ 2} : Set G) ⊓ centralizer ({f ^ 2} : Set G) := by
     refine ⟨mem_centralizer_singleton_iff.2 ?_, mem_centralizer_singleton_iff.2 ?_⟩
     · rw [← hu]; exact (mem_centralizer_iff.1 hfC u u.2).symm
-    · group
+    · exact (Commute.refl f).pow_right 2
   exact exists_sylow_fusion hsc hodd hfz (isPGroup_zpowers_of_orderOf_eq_four H.order)
 
 end CFSG.EvenSporadicStandard.TwoHS

@@ -198,14 +198,14 @@ theorem anti_witness (hp : p ≠ 2) {A : GL (Fin 4) K}
   have hm1F : m1 ∈ fixedSubgroup (antiConjA h hAu) := by
     refine (mem_fixed_unitaryConj h _ _ _ m1).mpr fun v => ?_
     rw [hm1]
-    simp only [LinearMap.neg_apply, Module.End.one_apply, map_neg]
+    simp only [LinearMap.neg_apply, one_apply_eq_self, map_neg]
   have hT2 : ιF t₂ * ιF t₂ = m1 := by
     have h1 : t₂ * t₂ = Φ' ⟨m1, hm1F⟩ := by
       apply Subtype.ext
       apply LinearEquiv.ext
       intro w
       apply Subtype.ext
-      rw [hΦ', Subgroup.coe_mul, LinearEquiv.mul_apply, ht₂t, hm1]
+      rw [hΦ', Subgroup.coe_mul, mul_apply_eq_comp, ht₂t, hm1]
       rfl
     rw [← map_mul, h1, hιFdef]
     simp

@@ -26,10 +26,11 @@ theorem suo_hom_eq_one_of_mem_hinf {G A : Type} [Group G] [Group A] {Q : Subgrou
   refine ⟨w.2, ?_⟩
   unfold CFSG.perfectResidual at hw
   obtain ⟨n, hn⟩ := hφ.solvable
-  have hmap : (derivedSeries ↥Q n).map φ.rangeRestrict = ⊥ := by
-    rw [map_derivedSeries_eq φ.rangeRestrict_surjective n, hn]
+  have hmap : (Subgroup.derivedSeries ↥Q n).map φ.rangeRestrict = ⊥ := by
+    rw [Subgroup.map_derivedSeries_eq φ.rangeRestrict_surjective n, hn]
   have hmem : w ∈ φ.rangeRestrict.ker :=
-    (Subgroup.map_eq_bot_iff (H := derivedSeries ↥Q n)).mp hmap ((Subgroup.mem_iInf.mp hw) n)
+    (Subgroup.map_eq_bot_iff (H := Subgroup.derivedSeries ↥Q n)).mp hmap
+      ((Subgroup.mem_iInf.mp hw) n)
   have h1 : φ.rangeRestrict w = 1 := MonoidHom.mem_ker.mp hmem
   change (φ.rangeRestrict w : A) = 1
   rw [h1, Subgroup.coe_one]

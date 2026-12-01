@@ -32,8 +32,8 @@ theorem spIncl_apply (a : Fin n ⊕ Fin n) (b : Fin m ⊕ Fin m) :
 theorem inclMat_transpose_mul (hσ : Function.Injective σ) :
     (inclMat (K := K) σ)ᵀ * inclMat (K := K) σ = 1 := by
   ext b b'
-  simp only [inclMat, mul_apply, transpose_apply, of_apply, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq' Finset.univ (σ b'), ite_eq_left (Finset.mem_univ _), one_apply]
+  simp only [inclMat, Matrix.mul_apply, transpose_apply, of_apply, mul_ite, mul_one, mul_zero]
+  rw [Finset.sum_ite_eq' Finset.univ (σ b'), ite_eq_left (Finset.mem_univ _), Matrix.one_apply]
   by_cases h : b = b'
   · subst h
     simp

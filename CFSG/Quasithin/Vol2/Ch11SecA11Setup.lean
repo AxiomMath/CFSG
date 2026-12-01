@@ -121,10 +121,16 @@ theorem lOf_mem_lFamily (hN : NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I 
   have hne : LOf L Vi ≠ ⊥ := by
     intro hbot
     obtain ⟨-, -, a, b, hab⟩ := hQ
-    have : Subsingleton ↥(LOf L Vi) := by
+    have h1 : Subsingleton ↥(LOf L Vi) := by
       rw [hbot]
       infer_instance
-    exact hab (Subsingleton.elim _ _)
+    have h2 : Subsingleton (LOf L Vi ⧸ pCore 2 ↥(LOf L Vi)) :=
+      @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel (pCore 2 ↥(LOf L Vi))) h1
+    have h3 : Subsingleton ((LOf L Vi ⧸ pCore 2 ↥(LOf L Vi)) ⧸
+        Subgroup.center (LOf L Vi ⧸ pCore 2 ↥(LOf L Vi))) :=
+      @Quotient.instSubsingletonQuotient _
+        (QuotientGroup.leftRel (Subgroup.center (LOf L Vi ⧸ pCore 2 ↥(LOf L Vi)))) h2
+    exact hab (@Subsingleton.elim _ h3 (a * b) (b * a))
   have hnormal : ((LOf L Vi).subgroupOf (LOf L Vi ⊔ S)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hSB)

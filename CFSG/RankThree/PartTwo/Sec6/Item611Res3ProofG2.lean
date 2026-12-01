@@ -285,7 +285,7 @@ theorem fix_of_finrank_le_two (h3 : (3 : K) = 0) (h2 : (2 : K) ≠ 0)
     rw [hU, LinearMap.coe_restrict_apply, hTapp]
   have hU3 : U ^ 3 = 0 := by
     refine LinearMap.ext fun w => Subtype.ext ?_
-    rw [pow_three, Module.End.mul_apply, Module.End.mul_apply, hUapp, hUapp, hUapp,
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hUapp, hUapp, hUapp,
       LinearMap.zero_apply, Submodule.coe_zero]
     simp only [Matrix.mulVec_sub, Matrix.mulVec_mulVec, hN3, Matrix.one_mulVec]
     funext i

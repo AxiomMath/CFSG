@@ -105,7 +105,7 @@ theorem coeff_eq_zero_of_pow_eq_one [CharP F p] (hV : Module.finrank F V = 2) {N
       simp only [zero_smul] at hcd
       by_contra hd
       have := congrArg (fun f : Module.End F V => f (Classical.choose (exists_ne (0 : V)))) hcd
-      simp only [LinearMap.zero_apply, LinearMap.smul_apply, Module.End.one_apply] at this
+      simp only [LinearMap.zero_apply, LinearMap.smul_apply, one_apply_eq_self] at this
       have hne := Classical.choose_spec (exists_ne (0 : V))
       exact hne ((smul_eq_zero.1 this.symm).resolve_left hd)
     · exfalso
@@ -117,7 +117,7 @@ theorem coeff_eq_zero_of_pow_eq_one [CharP F p] (hV : Module.finrank F V = 2) {N
       have hdc : (d / c) ^ 2 = 0 := by
         by_contra hne
         have := congrArg (fun f : Module.End F V => f (Classical.choose (exists_ne (0 : V)))) h2
-        simp only [LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply] at this
+        simp only [LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply] at this
         exact Classical.choose_spec (exists_ne (0 : V)) ((smul_eq_zero.1 this).resolve_left hne)
       have : d / c = 0 := pow_eq_zero_iff (by norm_num) |>.1 hdc
       apply hN0

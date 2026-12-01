@@ -389,7 +389,7 @@ omit hOut hTw in
 theorem Φo_θ_comm {A : V12 ≃ₗ[ZMod 2] V12} (hA : A ∈ Two.ebGrp) :
     D.Φo D.θ * A = A * D.Φo D.θ := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Φo_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Φo_apply]
   rcases D.Φ_θ with hθ | hθ
   · rw [hθ, hθ, Two.ebGrp_theta0 hA]
   · rw [hθ, hθ, Two.ebGrp_theta0 hA, Two.ebGrp_theta0 hA]

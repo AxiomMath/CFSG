@@ -90,8 +90,8 @@ theorem exists_conj_of_linear_form {V : Type} [AddCommGroup V] [Module k V] [Mod
       | zero => intro g v; simp
       | succ j ih =>
           intro g v
-          rw [pow_succ', pow_succ', MulAut.mul_apply, LinearEquiv.mul_apply,
-            LinearEquiv.mul_apply, hα' ((α ^ j) g) ((T' ^ j) v), ih g v]
+          rw [pow_succ', pow_succ', MulAut.mul_apply, mul_apply_eq_comp,
+            mul_apply_eq_comp, hα' ((α ^ j) g) ((T' ^ j) v), ih g v]
     let S : V →+ V := (T' ^ (2 ^ m)).toAddEquiv.toAddMonoidHom
     have hS_apply : ∀ v : V, S v = (T' ^ (2 ^ m)) v := fun v => rfl
     have hS_comm : ∀ (g : SpecialLinearGroup k V) (v : V), S (g v) = g (S v) := by
@@ -155,7 +155,7 @@ theorem exists_conj_of_linear_form {V : Type} [AddCommGroup V] [Module k V] [Mod
             rw [LinearEquiv.apply_symm_apply T' w]
         _ = T' ((h : V ≃ₗ[k] V) (T'.symm w)) := hα' h (T'.symm w)
         _ = (T' * (h : V ≃ₗ[k] V) * T'⁻¹) w := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv]
     have hconj : ∀ h : SpecialLinearGroup k V,
         (MulAut.conj g h : V ≃ₗ[k] V) = T' * (h : V ≃ₗ[k] V) * T'⁻¹ := by
       intro h

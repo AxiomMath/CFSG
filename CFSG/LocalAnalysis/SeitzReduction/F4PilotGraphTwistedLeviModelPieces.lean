@@ -256,7 +256,8 @@ theorem range_twLeviRestrict_three_le_pieceCore (hf : 2 ≤ f) {e₁ : L ≃* ad
   have hT : leviTorusG e₁ {3} ⊓ neighbourLeviG e₁ .X ≤ centralizer ({g} : Set G) := by
     rw [← map_levi6Hom_sp6Torus3 e₁ ε]
     rintro _ ⟨s, hs, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← hn s, hg, twLeviRestrict_apply, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hn s, hg, twLeviRestrict_apply,
+      ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (commute_twLevi_three_twParam h x.2 hs).eq.symm
@@ -308,8 +309,8 @@ theorem range_twLeviRestrict_le_pieceCore_of_commute {e₂ : L ≃* adjointGroup
       rw [hnY]
       congr 1
       group
-    rw [mem_centralizer_singleton_iff, e1, hg, twLeviRestrict_apply, ← map_mul, ← map_mul,
-      (hcomm x s hs).eq]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, e1, hg, twLeviRestrict_apply,
+      ← map_mul, ← map_mul, (hcomm x s hs).eq]
   have hC : centralizer (neighbourCore e₂ .X : Set G) ≤ centralizer ({g} : Set G) := by
     intro z hz
     rw [mem_centralizer_singleton_iff]

@@ -5,7 +5,7 @@ public import TauCeti.Algebra.AlgebraicGroup.SplitTorus.Weight
 public import TauCeti.Algebra.Coalgebra.Comodule.MonoidAlgebra.Basic
 public import Mathlib.Tactic.Continuity.Init
 public import Mathlib.Topology.Sheaves.Init
-public import TauCeti.Algebra.AlgebraicGroup.Representation.PointsAction
+public import TauCeti.Algebra.AlgebraicGroup.Representation.PointsAction.Basic
 
 public noncomputable section
 

@@ -24,12 +24,12 @@ theorem repGL_apply (ρ : Representation (ZMod 2) G W) (g : G) (w : W) : repGL �
 
 theorem rep_inv_apply (ρ : Representation (ZMod 2) G W) (g : G) (w : W) :
     ρ g⁻¹ (ρ g w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem rep_apply_inv (ρ : Representation (ZMod 2) G W) (g : G) (w : W) :
     ρ g (ρ g⁻¹ w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem isElementaryAbelian_two_of_le {A B : Subgroup G} [hB : CFSG.IsElementaryAbelian 2 ↥B]
@@ -142,7 +142,7 @@ theorem ffClassificationSL3_of_card {F : Type} [Field F] [Fintype F] {n : ℕ} (
       hB2 _ hxyB
     have hρ1 : ρ ((x : SL(3, F)) * (y : SL(3, F))⁻¹) = 1 := by
       refine LinearMap.ext fun u => ?_
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       have := congrArg (fun e : W ≃ₗ[ZMod 2] W => e (ρ (y : SL(3, F))⁻¹ u)) hxy'
       simp only [repGL_apply] at this
       rw [this, rep_apply_inv]
@@ -169,7 +169,7 @@ theorem ffClassificationSL3_of_card {F : Type} [Field F] [Fintype F] {n : ℕ} (
       ∃ y, CFSG.QuasithinUnique.Setup.X7a.Intertwines ρ a x y := by
     rintro _ ⟨g, hg, rfl⟩ x
     refine ⟨g * x * g⁻¹, fun u => ?_⟩
-    simp only [repGL_apply, map_mul, Module.End.mul_apply, rep_inv_apply]
+    simp only [repGL_apply, map_mul, mul_apply_eq_comp, rep_inv_apply]
   have hquad : ∀ a ∈ Ā, ∀ b ∈ Ā, ∀ w, b (a w - w) = a w - w := by
     rintro _ ⟨g, hg, rfl⟩ _ ⟨h, hh, rfl⟩ w
     have hmem : ρ g w - w ∈ commOn ρ A' ⊤ := Replacement.mem_commOn_of hg Submodule.mem_top

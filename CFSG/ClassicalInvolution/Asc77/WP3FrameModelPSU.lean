@@ -85,7 +85,7 @@ theorem commutator_blockEmb_eq (hn : 2 ≤ n) {e : Su K p f n}
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply, hab]
-    all_goals linear_combination (-1 : K) * hab
+    linear_combination (-1 : K) * hab
   have h2r : blockEmb K p f n 2 0 (by omega) (wSU K p f) *
       blockEmb K p f n 2 0 (by omega) (wSU K p f) =
       zEltU K p f (⟨{⟨0, by omega⟩, ⟨1, by omega⟩}, Finset.card_pair (by

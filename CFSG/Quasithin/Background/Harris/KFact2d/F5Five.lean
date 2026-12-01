@@ -63,8 +63,8 @@ theorem card_sylow_five {K S : Subgroup X} (hK : IsPSU 3 5 1 ↥K) (hS : IsSylow
   have hv : (126000 : ℕ).factorization 2 = 4 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have : (126000 : ℕ) = 2 ^ 4 * 7875 := by norm_num
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [hv] at h1
   have h2 : Nat.card ↥(S.subgroupOf K) = Nat.card ↥S :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv

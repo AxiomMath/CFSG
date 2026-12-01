@@ -16,11 +16,11 @@ theorem eq_bot_of_perfect_of_solvable {Γ : Type*} [Group Γ] {R : Subgroup Γ} 
   have htop : commutator R = ⊤ := by
     apply Subgroup.map_injective R.subtype_injective
     rw [Subgroup.map_subtype_commutator, hR, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, derivedSeries R n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries R n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := R)
   have h1 : (⊤ : Subgroup R) = ⊥ := by rw [← hder n]; exact hn
   rw [eq_bot_iff]

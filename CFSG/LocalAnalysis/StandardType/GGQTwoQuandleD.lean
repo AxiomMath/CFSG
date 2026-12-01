@@ -230,7 +230,7 @@ private lemma ggQ2xQD_refl_comm_iff_wt {n : ℕ} {c c' : GGBCV n}
     by_contra hm
     have h0 : ggBCRefl c hc (ggBCRefl c' hc' c) - ggBCRefl c' hc' (ggBCRefl c hc c) = 0 := by
       have hcc := congrArg (fun r : GGBCV n ≃ₗ[ZMod 3] GGBCV n => r c) hcomm
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hcc
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at hcc
       rw [hcc, sub_self]
     have hkey := ggQ2xQD_refl_comm_commutator c c' c hc hc'
     rw [h0] at hkey
@@ -259,7 +259,7 @@ private lemma ggQ2xQD_refl_comm_iff_wt {n : ℕ} {c c' : GGBCV n}
     intro v
     have hkey := ggQ2xQD_refl_comm_commutator c c' v hc hc'
     simp only [hm, zero_mul, zero_smul] at hkey
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact sub_eq_zero.mp hkey
 
 private lemma ggQ2xQD_vec_dot_disjoint {n : ℕ} {i j k l : Fin n} {e f : ZMod 3}
@@ -506,7 +506,7 @@ private lemma ggQ2xQD_conj_reflection {K V : Type*} [CommRing K] [AddCommGroup V
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h) := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -525,7 +525,7 @@ private lemma ggQ2xQD_conj_refl {n : ℕ} (g : GGBCV n ≃ₗ[ZMod 3] GGBCV n)
     (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) (hgc : (g c) ⬝ᵥ (g c) ≠ 0) :
     g * ggBCRefl c hc * g⁻¹ = ggBCRefl (g c) hgc := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
   simp only [map_add, map_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   have hsym : g (g⁻¹ v) = v := LinearEquiv.apply_symm_apply g v
@@ -1649,7 +1649,7 @@ private lemma ggQ2xQD_diag_mem_W_aux {n : ℕ} (k : ℕ) :
       have hb' : ∀ j, (ggQ2xQD_short i * b) (Pi.single j (1 : ZMod 3)) =
           (if j ∈ S.erase i then (-1 : ZMod 3) else 1) • Pi.single j (1 : ZMod 3) := by
         intro j
-        rw [LinearEquiv.mul_apply, hb j, map_smul]
+        rw [mul_apply_eq_comp, hb j, map_smul]
         by_cases hji : j = i
         · subst hji
           rw [ite_eq_left hi, ggQ2xQD_short_apply_self, ite_eq_right (by simp)]
@@ -1737,7 +1737,7 @@ private lemma ggQ2xQD_perm_one {n : ℕ} : ggQ2xQD_perm (1 : Equiv.Perm (Fin n))
 private lemma ggQ2xQD_perm_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
     ggQ2xQD_perm (σ * τ) = ggQ2xQD_perm σ * ggQ2xQD_perm τ := by
   ext v j
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change v ((σ * τ).symm j) = v (τ.symm (σ.symm j))
   rw [show (σ * τ).symm = τ.symm * σ.symm from mul_inv_rev σ τ]
   rfl
@@ -1754,7 +1754,7 @@ private lemma ggQ2xQD_perm_diag_vec {n : ℕ} (σ : Equiv.Perm (Fin n)) (θ : Fi
     (hθ : ∀ i, θ i ≠ 0) (i j : Fin n) (e : ZMod 3) :
     (ggQ2xQD_perm σ * ggQ2xQD_diag θ hθ) (ggQ2xQD_vec i j e)
       = θ i • ggQ2xQD_vec (σ i) (σ j) (e * θ i * θ j) := by
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [ggQ2xQD_vec, map_add, map_smul, ggQ2xQD_diag_single, ggQ2xQD_perm_single,
     smul_add, smul_smul]
   congr 1
@@ -1773,7 +1773,7 @@ private lemma ggQ2xQD_conj_diag_perm {n : ℕ} (σ : Equiv.Perm (Fin n)) (θ : F
       ((ggQ2xQD_perm σ * ggQ2xQD_diag θ hθ) x) ⬝ᵥ
         ((ggQ2xQD_perm σ * ggQ2xQD_diag θ hθ) y) = x ⬝ᵥ y := by
     intro x y
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       ggQ2xQD_perm_isometry σ, ggQ2xQD_diag_isometry θ hθ]
   have hcs : ggQ2xQD_ref i j e hij he
       = ggBCRefl (ggQ2xQD_vec i j e) (ggQ2xQD_vec_norm_ne hij he) := rfl

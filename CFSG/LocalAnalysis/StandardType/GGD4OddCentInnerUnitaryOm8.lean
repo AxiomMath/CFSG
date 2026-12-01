@@ -34,7 +34,7 @@ theorem omLift_mem_omCent {s y : Om8 K} (hy : y ∈ Subgroup.centralizer ({s} : 
   rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
   have := congrArg (fun z => ((omLift z : orthDerived (coordinateQuadPlus 4 K)) :
     (Fin (2 * 4) → K) ≃ₗ[K] (Fin (2 * 4) → K))) hy
-  simpa only [map_mul, Subgroup.coe_mul] using this
+  simpa only [map_mul, Subgroup.coe_mul, Commute, SemiconjBy] using this
 
 @[expose] noncomputable def centHom (s : Om8 K) :
     ↥(Subgroup.centralizer ({s} : Set (Om8 K))) →*

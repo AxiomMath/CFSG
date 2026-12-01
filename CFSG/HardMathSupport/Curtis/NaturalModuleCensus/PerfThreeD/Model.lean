@@ -18,9 +18,8 @@ theorem PerfThreeCent.of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* 
   refine ⟨P.map e.symm.toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨p, hp, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hPc hp)
-    simpa using this
+    have hc := Subgroup.mem_centralizer_singleton_iff.mp (hPc hp)
+    simpa [commute_iff_eq] using congrArg e.symm (Commute.eq hc)
   · rw [← Subgroup.map_commutator, hP]
   · rw [← Nat.card_congr
       (Subgroup.equivMapOfInjective P e.symm.toMonoidHom e.symm.injective).toEquiv]

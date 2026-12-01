@@ -339,7 +339,7 @@ theorem orbit_sum_cases (b₁ b₂ b₃ b₄ b₅ : Bool)
 theorem inter_eq_cond {α : Type*} {P Ω : Set α} [Decidable (P ⊆ Ω)]
     (h : P ⊆ Ω ∨ Disjoint P Ω) : P ∩ Ω = cond (decide (P ⊆ Ω)) P ∅ := by
   by_cases hP : P ⊆ Ω
-  · simp [Set.inter_eq_left.2 hP, hP]
+  · simp [hP]
   · simp [(h.resolve_left hP).inter_eq, hP]
 
 theorem ncard_cond {α : Type*} (c : Bool) (P : Set α) :

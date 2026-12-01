@@ -93,7 +93,7 @@ theorem exists_blockBasis_sl (hV : Module.finrank K V = 4) (h3 : (3 : K) ≠ 0)
       ρ a (ρ b w) = ρ b w ∧ ρ b u = u ∧ ρ b (ρ a u) = ρ a u ∧ w + ρ b w + ρ b (ρ b w) = 0 ∧
       LinearIndependent K ![u, ρ a u, w, ρ b w] := by
   have hcomp : ∀ g h v, ρ (g * h) v = ρ g (ρ h v) := fun g h v => by
-    rw [hmul, Module.End.mul_apply]
+    rw [hmul, mul_apply_eq_comp]
   have hcube : ∀ g : G, g ^ 3 = 1 → ∀ v, ρ g (ρ g (ρ g v)) = v := fun g hg v => by
     have h : g * g * g = 1 := by rw [← pow_three']; exact hg
     rw [← hcomp, ← hcomp, h, hone]
@@ -314,7 +314,7 @@ theorem exists_weyl_sl4 [Finite K] (h3 : (3 : K) ≠ 0) (hK : ∀ c : K, c ^ 2 +
           change slRep x w = w at hx
           change slRep y w = w at hy
           change slRep (x * y) w = w
-          rw [slRep_mul, Module.End.mul_apply, hy, hx]
+          rw [slRep_mul, mul_apply_eq_comp, hy, hx]
         one_mem' := by
           change slRep 1 w = w
           rw [slRep_one]
@@ -323,7 +323,7 @@ theorem exists_weyl_sl4 [Finite K] (h3 : (3 : K) ≠ 0) (hK : ∀ c : K, c ^ 2 +
           change slRep x w = w at hx
           change slRep x⁻¹ w = w
           conv_lhs => rw [← hx]
-          rw [← Module.End.mul_apply, ← slRep_mul, inv_mul_cancel, slRep_one]
+          rw [← mul_apply_eq_comp, ← slRep_mul, inv_mul_cancel, slRep_one]
           rfl }
     have hle : Subgroup.zpowers a ≤ S := (Subgroup.zpowers_le).mpr hAw
     have hbw : slRep b w = w := hle hbz

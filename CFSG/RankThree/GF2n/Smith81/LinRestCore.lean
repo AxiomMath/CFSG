@@ -75,7 +75,7 @@ theorem φ_sq (m : ↥(H0 M Z)) (hm : (m : G) * (m : G) = 1) (e : R.M₀.E) :
   have h : R.φ (m * m) = 1 :=
     (R.φker _).mpr (by rw [Subgroup.coe_mul, hm]; exact Q.one_mem)
   have := LinearEquiv.congr_fun h e
-  rwa [map_mul, LinearEquiv.mul_apply] at this
+  rwa [map_mul, mul_apply_eq_comp] at this
 
 @[expose] def xact (x : G) (hx : x ∈ H0 M Z) : XAct R.M₀ x where
   T := R.φ ⟨x, hx⟩

@@ -35,6 +35,7 @@ theorem zpowers_eq_and_card_of_central {Y : Type*} [Group Y] (Z : Subgroup Y) [Z
 
 theorem perm_five_normal_two_group_eq_bot (N : Subgroup (Equiv.Perm (Fin 5))) [N.Normal]
     (hN : IsPGroup 2 N) : N = ⊥ := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hA : ∀ x ∈ N, x ∈ alternatingGroup (Fin 5) → x = 1 := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (alternatingGroup (Fin 5)))
       with h | h
@@ -57,7 +58,7 @@ theorem perm_five_normal_two_group_eq_bot (N : Subgroup (Equiv.Perm (Fin 5))) [N
   refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
   have hc : ∀ g : Equiv.Perm (Fin 5), g * x * g⁻¹ = x := by
     intro g
-    have hy : g * x * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance x hx g
+    have hy : g * x * g⁻¹ ∈ N := Subgroup.Normal.conj_mem x hx g
     have := hA (x * (g * x * g⁻¹)⁻¹) (N.mul_mem hx (N.inv_mem hy)) (by
       rw [Equiv.Perm.mem_alternatingGroup]
       simp only [map_mul, map_inv]

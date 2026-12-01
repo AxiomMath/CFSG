@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.CoverMonster
 
 public section
 
-set_option linter.unusedSectionVars false
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -17,7 +16,7 @@ open Subgroup CFSG.Monster.Existence CFSG.Monster.GMS CFSG.Blueprint.NativeSpora
   CFSG.EvenSporadicStandard.TwoFi22
 
 
-theorem localDatum_tGriess_xGriess [Finite MGriess] : LocalDatum MGriess tGriess xGriess := by
+theorem localDatum_tGriess_xGriess : LocalDatum MGriess tGriess xGriess := by
   have I : GMSInterfaces (phiB uBar) MGriess := CFSG.YGroups.Y443.gmsInterfaces_MGriess
   have hG : GMSF1Type (phiB uBar) tGriess xGriess := gmsF1Type_MGriess_uncond
   obtain ⟨b, zz, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
@@ -66,7 +65,6 @@ theorem localDatum_tGriess_xGriess [Finite MGriess] : LocalDatum MGriess tGriess
   · exact L.mem_commutator_centralizer_inf_one hF htL
 
 theorem monsterLocal : MonsterLocal := by
-  have hfin : Finite MGriess := inferInstance
   have hD := localDatum_tGriess_xGriess
   exact ⟨⟨xGriess, hD.mem_centZ⟩, hD.localAt_localR0⟩
 

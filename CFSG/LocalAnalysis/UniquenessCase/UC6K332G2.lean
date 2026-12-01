@@ -364,9 +364,9 @@ theorem K332_factorization_three_card_psu_three_three : (6048 : ℕ).factorizati
   rw [Nat.factorization_def _ Nat.prime_three]
   have h1 : 3 ^ 3 ∣ 6048 := by norm_num
   have h2 : ¬ 3 ^ (3 + 1) ∣ 6048 := by norm_num
-  have h3 := (padicValNat_dvd_iff_le (p := 3) (by norm_num : (6048 : ℕ) ≠ 0)).1 h1
-  have h4 : ¬ 3 + 1 ≤ padicValNat 3 6048 := fun h =>
-    h2 ((padicValNat_dvd_iff_le (p := 3) (by norm_num : (6048 : ℕ) ≠ 0)).2 h)
+  have h3 := (multiplicity_dvd_iff_le (p := 3) (by norm_num : (6048 : ℕ) ≠ 0)).1 h1
+  have h4 : ¬ 3 + 1 ≤ multiplicity 3 6048 := fun h =>
+    h2 ((multiplicity_dvd_iff_le (p := 3) (by norm_num : (6048 : ℕ) ≠ 0)).2 h)
   omega
 
 theorem sylowCenterLeCommutator_projSU_three_three (X : Type) [Group X] [Finite X]
@@ -402,28 +402,29 @@ theorem K332_factorization_three_g2_sq {q : ℕ} (hq : 2 ≤ q) (h1 : 3 ∣ q + 
   have hx1 : 3 ∣ x - 1 := by
     rw [← hx, show q ^ 2 - 1 = (q + 1) * (q - 1) by rw [← Nat.sq_sub_sq, one_pow]]
     exact h1.mul_right _
-  have lte : ∀ m : ℕ, m ≠ 0 → padicValNat 3 (x ^ m - 1) =
-      padicValNat 3 (x - 1) + padicValNat 3 m := fun m hm => by
-    have := padicValNat.pow_sub_pow (p := 3) (by decide) (by omega : 1 < x) hx1 hnx hm
+  have lte : ∀ m : ℕ, m ≠ 0 → multiplicity 3 (x ^ m - 1) =
+      multiplicity 3 (x - 1) + multiplicity 3 m := fun m hm => by
+    have := Nat.multiplicity_pow_sub_pow (p := 3) (by decide) (by omega : 1 < x) hx1 hnx hm
     rwa [one_pow] at this
   have key : ∀ k : ℕ, k ≠ 0 → ∀ y : ℕ, y ≠ 0 →
-      (x ^ k * (x ^ k - 1) * y).factorization 3 = padicValNat 3 (x ^ k - 1) + padicValNat 3 y := by
+      (x ^ k * (x ^ k - 1) * y).factorization 3 = multiplicity 3 (x ^ k - 1) + multiplicity 3 y := by
     intro k hk y hy
     have hpos : x ^ k - 1 ≠ 0 := by
       have : 1 < x ^ k := Nat.one_lt_pow hk (by omega)
       omega
     have hxk : x ^ k ≠ 0 := pow_ne_zero _ (by omega)
-    rw [Nat.factorization_def _ Nat.prime_three, padicValNat.mul (mul_ne_zero hxk hpos) hy,
-      padicValNat.mul hxk hpos, padicValNat.eq_zero_of_not_dvd
+    rw [Nat.factorization_def _ Nat.prime_three, Nat.multiplicity_mul (mul_ne_zero hxk hpos) hy,
+      Nat.multiplicity_mul hxk hpos, multiplicity_eq_zero_of_not_dvd
         (fun h => hnx (Nat.prime_three.dvd_of_dvd_pow h)), zero_add]
   have hx2 : x ^ 2 - 1 ≠ 0 := by
     have : 1 < x ^ 2 := Nat.one_lt_pow two_ne_zero (by omega)
     omega
   have hx0 : x - 1 ≠ 0 := by omega
-  have v2 : padicValNat 3 2 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  have v3 : padicValNat 3 3 = 1 := padicValNat_self
-  have v6 : padicValNat 3 6 = 1 := by
-    rw [show (6 : ℕ) = 3 * 2 by norm_num, padicValNat.mul (by norm_num) (by norm_num), v3, v2]
+  have v2 : multiplicity 3 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  have v3 : multiplicity 3 3 = 1 := Nat.Prime.multiplicity_self
+  have v6 : multiplicity 3 6 = 1 := by
+    rw [show (6 : ℕ) = 3 * 2 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      v3, v2]
   rw [key 6 (by norm_num) _ hx2, key 3 (by norm_num) _ hx0, lte 6 (by norm_num),
     lte 3 (by norm_num), lte 2 (by norm_num), v6, v3, v2]
   omega

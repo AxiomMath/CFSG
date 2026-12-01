@@ -328,7 +328,9 @@ theorem triality_classicalModelAction
     exact (not_label_component_threeA hn hK σ hσ hA hez3 hez1 hCm hlabel).elim
   · have hex : e x ∈ Subgroup.centralizer
         ({e z} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hzx]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show e x * e z = e z * e x
+      rw [← map_mul, ← map_mul, hzx]
     have hQi := quotientInner_component_threeB hn hK σ hσ hB hez3 hez1 hCm hex
     apply QuotientInner.of_map e C (MulAut.conj x) (MulAut.conj (e x)) ?_ hQi
     intro c

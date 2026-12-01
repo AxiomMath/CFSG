@@ -60,7 +60,7 @@ theorem approxTo_of_config_five
     decide
   have hT32 : Nat.card T = 32 := by
     have := h.sylowT.card_eq
-    rw [hC480, Nat.factorization_def _ Nat.prime_two] at this
+    rw [hC480] at this
     rw [this]
     decide +kernel
   obtain ⟨ψ, hψ⟩ := exists_psi5 h hT32 hfus

@@ -404,7 +404,7 @@ theorem natOp_lmul (h2 : (2 : K) = 0) {S : List (List ℕ)} (hS : ∀ r ∈ S, �
       exact hS r (List.mem_of_getElem? hSi) j hj
   refine ext_posVec fun c hc => ?_
   have hc' : c < 28 := hc
-  rw [Module.End.mul_apply, natOp_posVec _ hc', natOp_posVec _ hc', map_sum]
+  rw [mul_apply_eq_comp, natOp_posVec _ hc', natOp_posVec _ hc', map_sum]
   simp only [apply_ite (natOp K (lmul S idN)), map_zero]
   have e1 : ∀ j ∈ Finset.range 28, (if M.testBit (28 * j + c) then
       natOp K (lmul S idN) (posVec Tag.D4 K j) else 0) =

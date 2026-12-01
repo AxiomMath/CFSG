@@ -27,7 +27,8 @@ theorem s16fh_rk_of_realizes_nat [Finite W] {K : Type} [Field K] [Finite K] {d a
   calc rk ↥I = padicValNat 2 (Nat.card ↥I) := rfl
     _ = padicValNat 2 (2 ^ (d * a) * Nat.card ↥Z) := by rw [hcard]
     _ = d * a + padicValNat 2 (Nat.card ↥Z) := by
-        rw [padicValNat.mul hpow hZ, padicValNat.prime_pow]
+        rw [Nat.padicValNat_def, Nat.multiplicity_mul hpow hZ, Nat.multiplicity_prime_pow,
+          Nat.padicValNat_def]
     _ = rk ↥Z + d * a := by unfold rk; omega
 
 theorem s16fh_rk_sumOfNat_ge [Finite W]

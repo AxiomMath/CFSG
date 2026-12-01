@@ -16,7 +16,7 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (flag projUnipotent)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (projStabilizer isotropic_subspace_index
   finrank_flag unitriangular_invariant_isotropic_subspaces)
 
-private theorem card_normalizer_siegel [Fact (Nat.Prime 3)] :
+private theorem card_normalizer_siegel :
     Nat.card (normalizer ((xS 3).U : Set (CFSG.AGLEmbedding.KlingenSpFour.PSp4 3))) = 648 := by
   rw [normalizer_xS (p := 3) (by norm_num)]
   have hW := (((unitriangular_invariant_isotropic_subspaces (r := 2) (K := ZMod 3)).2.1

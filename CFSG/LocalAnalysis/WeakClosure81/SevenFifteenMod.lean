@@ -44,7 +44,7 @@ private lemma conjEnd_sub_one_toMul (I : Subgroup G) [IsElementaryAbelian 2 ↥I
     {v : G} (hvI : v ∈ Subgroup.normalizer (I : Set G)) (b : Additive ↥I) :
     (((conjEnd I ⟨v, hvI⟩ - 1) b).toMul : G) = ⁅(b.toMul : G), v⁆⁻¹ := by
   rw [commutatorElement_inv, commutatorElement_def]
-  rw [LinearMap.sub_apply, Module.End.one_apply, toMul_sub, Subgroup.coe_div, div_eq_mul_inv,
+  rw [LinearMap.sub_apply, one_apply_eq_self, toMul_sub, Subgroup.coe_div, div_eq_mul_inv,
     conjEnd_apply]
 
 private noncomputable def fixedSubgroupEquiv (I : Subgroup G) [IsElementaryAbelian 2 ↥I]
@@ -52,7 +52,7 @@ private noncomputable def fixedSubgroupEquiv (I : Subgroup G) [IsElementaryAbeli
     ↥(I ⊓ Subgroup.centralizer ({v} : Set G)) ≃
       ↥(LinearMap.ker (conjEnd I ⟨v, hvI⟩ - 1)) where
   toFun a := ⟨Additive.ofMul ⟨a.1, a.2.1⟩, by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     apply (Additive.toMul (α := ↥I)).injective
     apply Subtype.ext
     rw [conjEnd_apply]
@@ -62,7 +62,7 @@ private noncomputable def fixedSubgroupEquiv (I : Subgroup G) [IsElementaryAbeli
     group⟩
   invFun b := ⟨(b.1.toMul : G), mem_inf_centralizer_of_conjEnd_eq I hvI (by
     have hb := LinearMap.mem_ker.mp b.2
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hb)⟩
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hb)⟩
   left_inv a := by
     apply Subtype.ext
     rfl
@@ -89,7 +89,7 @@ theorem le_iSup_inf_centralizer {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {N : Sub
   have hστ : Commute σ τ := by
     rw [Commute, hσdef, hτdef]
     refine LinearMap.ext fun a => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     apply (Additive.toMul (α := ↥N)).injective
     apply Subtype.ext
     rw [conjEnd_apply, conjEnd_apply, conjEnd_apply, conjEnd_apply]
@@ -211,11 +211,11 @@ theorem exists_card_eq_pow_of_inverting_involution {p : ℕ} [Fact p.Prime] (hp 
       (Subgroup.normalizer (I : Set G)).inv_mem hgI
     have hleft : Function.LeftInverse (conjEnd I ⟨g⁻¹, hgI'⟩) γ := by
       intro a
-      rw [hγdef, ← Module.End.mul_apply, ← map_mul]
+      rw [hγdef, ← mul_apply_eq_comp, ← map_mul]
       have h1 : (⟨g⁻¹, hgI'⟩ : ↥(Subgroup.normalizer (I : Set G))) * ⟨g, hgI⟩ = 1 := by
         apply Subtype.ext
         simp
-      rw [h1, map_one, Module.End.one_apply]
+      rw [h1, map_one, one_apply_eq_self]
     exact hleft.injective
   have hgx' : (⟨g, hgI⟩ : ↥(Subgroup.normalizer (I : Set G))) * ⟨x, hxI⟩ =
       ⟨x, hxI⟩ * ⟨z, hzI⟩ * ⟨g, hgI⟩ := by

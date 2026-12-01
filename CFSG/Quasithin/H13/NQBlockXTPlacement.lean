@@ -277,7 +277,7 @@ theorem terminal_supports_subgroupOf {L X P P₁ P₂ A₁ A₂ : Subgroup G} {p
     change (inSubgroup (CFSG.pCore 2) (X.subgroupOf L)).map L.subtype = _
     rw [h1]
     show (CFSG.Open.pCore 2 X).map X.subtype = _
-    try with_reducible rfl
+    with_reducible rfl
   have hm : ∀ {Z : Subgroup G}, Z ≤ L → (Z.subgroupOf L).map L.subtype = Z := fun hZ =>
     map_subgroupOf_eq_of_le hZ
   have hcomm : ∀ {Y Z : Subgroup G}, Y ≤ L → Z ≤ L →

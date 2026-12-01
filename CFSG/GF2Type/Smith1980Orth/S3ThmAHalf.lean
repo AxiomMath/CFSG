@@ -53,7 +53,7 @@ theorem q_eq_zero_of_mem_commSpace_Cbar {c : D.Cbar} (hcc : (c : S.O) * c = 1) {
     (hv : v ∈ commSpace ((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) : S.q v = 0 := by
   obtain ⟨a, b, ha, hb, rfl⟩ := (D.mem_commSpace_iff_coord_of_mem_Cbar c.2).mp hv
   have htt : ρV c * ρV c = 1 := LinearEquiv.ext fun w => by
-    rw [LinearEquiv.mul_apply, D.resC_resC_apply hcc]
+    rw [mul_apply_eq_comp, D.resC_resC_apply hcc]
     rfl
   rw [D.q_coord, ← D.polar_QV]
   exact polar_commSpace_eq_zero (D.resC_mem_orthogonalGroup c) htt ha hb
@@ -69,7 +69,7 @@ theorem half_of_commute {k : G} (hxM : k * S.z * k⁻¹ ∈ S.M) (hxQ : k * S.z 
     rho_conj_mul_self S hxM
   have hx2 : (k * S.z * k⁻¹) ^ 2 = 1 := by rw [conj_pow, S.z_sq, mul_one, mul_inv_cancel]
   have htt : ρV ⟨_, hxC⟩ * ρV ⟨_, hxC⟩ = 1 := LinearEquiv.ext fun w => by
-    rw [LinearEquiv.mul_apply, D.resC_resC_apply hcc]
+    rw [mul_apply_eq_comp, D.resC_resC_apply hcc]
     rfl
   have hCw : finrank (ZMod 2) (S.clSub (S.QG ⊓ centralizer ({k * S.z * k⁻¹} : Set G))) ≤
       S.width := by

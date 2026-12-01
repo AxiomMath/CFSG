@@ -67,8 +67,8 @@ theorem card_cent_ty_le (ht2 : t * t = 1) (ht1 : t ≠ 1) (θ : OuterSection t �
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv] at h1
   have hrange : f.range ≤ centralizer ({π yN} : Set ↥hs100R) := by
     rintro _ ⟨c, rfl⟩
-    rw [mem_centralizer_singleton_iff, hf, MonoidHom.comp_apply, ← map_mul, ← map_mul]
-    exact congrArg π (mem_centralizer_singleton_iff.1 c.2)
+    rw [mem_centralizer_singleton_iff, hf, MonoidHom.comp_apply]
+    exact Commute.map (mem_centralizer_singleton_iff.1 c.2) π
   have h2 : Nat.card f.range ≤ 720 := by
     rw [← card_centralizer_hs100R_three hπy]
     exact Subgroup.card_le_of_le hrange

@@ -77,6 +77,8 @@ theorem perfect_normal_contained {G : Type*} [Group G] [Finite G]
     isMulCommutative_iff.mpr fun left right => Subtype.ext
       (Subgroup.mem_centralizer_iff.mp (hcentralizes (himageLe left.property))
         right.val right.property).symm
+  let : Subsingleton (normalSubgroup.map projection) :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative
   have hbot : normalSubgroup.map projection = ⊥ :=
     (normalSubgroup.map projection).eq_bot_of_subsingleton
   have hle : normalSubgroup ≤ intrinsicLayer := by

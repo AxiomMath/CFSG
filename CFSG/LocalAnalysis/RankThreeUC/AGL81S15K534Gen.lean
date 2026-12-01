@@ -29,7 +29,7 @@ theorem finrank_le_of_generation {m : ℕ} (t : Fin m → (Module.End (ZMod 2) S
       ((u⁻¹ : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S)
         ((u : Module.End (ZMod 2) S) x) = x := by
     intro u x
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one]
     rfl
   have hF : (⨅ i, F i) = ⊥ := by
     rw [eq_bot_iff]
@@ -41,7 +41,7 @@ theorem finrank_le_of_generation {m : ℕ} (t : Fin m → (Module.End (ZMod 2) S
         { carrier := {u | (u : Module.End (ZMod 2) S) v = v}
           mul_mem' := fun {a b} ha hb => by
             show ((a * b : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S) v = v
-            rw [Units.val_mul, Module.End.mul_apply]
+            rw [Units.val_mul, mul_apply_eq_comp]
             have ha' : (a : Module.End (ZMod 2) S) v = v := ha
             have hb' : (b : Module.End (ZMod 2) S) v = v := hb
             rw [hb', ha']
@@ -70,7 +70,7 @@ theorem finrank_le_of_generation {m : ℕ} (t : Fin m → (Module.End (ZMod 2) S
         show (((MulAut.conj (t i)).toMonoidHom a : (Module.End (ZMod 2) S)ˣ) :
           Module.End (ZMod 2) S) v = v
         have e : (MulAut.conj (t i)).toMonoidHom a = t i * a * (t i)⁻¹ := rfl
-        rw [e, ← hwv', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+        rw [e, ← hwv', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           hcancel, hwA]
       exact hle (hgen y hy)
     exact (Submodule.mem_bot _).2 (hCY v hvCY)
@@ -109,8 +109,8 @@ theorem eq_one_of_normal_two_group {D P : Subgroup (Module.End (ZMod 2) S)ˣ}
     have h2 : (d : Module.End (ZMod 2) S) (((d⁻¹ : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S)
         ((c : Module.End (ZMod 2) S) ((d : Module.End (ZMod 2) S) v))) =
         (d : Module.End (ZMod 2) S) v := congrArg _ h1
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self] at h2
     exact h2
   have hFtop : F = ⊤ := by
     rcases hirr F hFinv with h | h
@@ -435,7 +435,7 @@ theorem q3a6_short_gen
       have e : (y : Module.End (ZMod 2) S) ((d : Module.End (ZMod 2) S) v) =
           (d : Module.End (ZMod 2) S) (((d⁻¹ * y * d⁻¹⁻¹ : (Module.End (ZMod 2) S)ˣ) :
             Module.End (ZMod 2) S) v) := by
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, ← Units.val_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, ← Units.val_mul]
         congr 2
         group
       rw [e, h2]

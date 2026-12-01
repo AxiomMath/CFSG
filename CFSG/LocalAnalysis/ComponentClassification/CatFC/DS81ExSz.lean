@@ -15,7 +15,8 @@ theorem card_centralizer_mulEquiv_ex {X Y : Type} [Group X] [Group Y] (φ : X �
     Nat.card ↥(centralizer ({τ} : Set X)) = Nat.card ↥(centralizer ({φ τ} : Set Y)) := by
   refine Nat.card_congr (Equiv.subtypeEquiv φ.toEquiv fun x => ?_)
   simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv, ← map_mul, φ.injective.eq_iff]
+    MulEquiv.coe_toEquiv]
+  exact (commute_map_iff (f := φ.toMonoidHom) φ.injective).symm
 
 
 theorem lie23To89At_twistedB2 : Lie23To89At .twistedB2 := by

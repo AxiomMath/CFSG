@@ -31,10 +31,10 @@ theorem exists_eq_smul_one_add_smul_of_commute (hV : finrank k V = 2) {f g : End
   refine ⟨α, β, b.ext fun i => ?_⟩
   fin_cases i
   · show g (b 0) = (α • 1 + β • f) (b 0)
-    rw [hb0, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, one_apply, hgv]
+    rw [hb0, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, one_apply_eq_self, hgv]
   · show g (b 1) = (α • 1 + β • f) (b 1)
-    rw [hb1, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, one_apply,
-      ← mul_apply, hfg.eq, mul_apply, hgv, map_add, map_smul, map_smul]
+    rw [hb1, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, one_apply_eq_self,
+      ← mul_apply_eq_comp, hfg.eq, mul_apply_eq_comp, hgv, map_add, map_smul, map_smul]
 
 theorem commute_of_commute_of_finrank_eq_two (hV : finrank k V = 2) {f g h : End k V}
     (hf : ∀ c : k, f ≠ c • 1) (hg : Commute g f) (hh : Commute h f) : Commute g h := by
@@ -318,8 +318,8 @@ theorem rep_commute_of_finrank_eq_two (h2 : (2 : k) ≠ 0) (hV : finrank k V = 2
   set T := (Subgroup.centralizer {π z}).comap π with hT
   have hmemT : ∀ g, g ∈ T ↔ π (g * z * g⁻¹) = π z := by
     intro g
-    rw [hT, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, map_mul, map_mul,
-      map_inv, mul_inv_eq_iff_eq_mul]
+    rw [hT, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      map_mul, map_mul, map_inv, mul_inv_eq_iff_eq_mul]
   have huT : u ∈ T := by
     have hd' : u ^ d ∈ T := by
       rw [hmemT]
@@ -444,17 +444,17 @@ theorem rep_commute_of_finrank_le_two [FiniteDimensional k V] (h2 : (2 : k) ≠ 
 
 theorem isCompl_ker_sub_one_ker_add_one_of_mul_self (h2 : (2 : k) ≠ 0) {x : End k V}
     (hx : x * x = 1) : IsCompl (LinearMap.ker (x - 1)) (LinearMap.ker (x + 1)) := by
-  have hxx : ∀ v, x (x v) = v := fun v => by rw [← mul_apply, hx, one_apply]
+  have hxx : ∀ v, x (x v) = v := fun v => by rw [← mul_apply_eq_comp, hx, one_apply_eq_self]
   refine ⟨Submodule.disjoint_def.mpr fun v hv hv' => ?_,
     Submodule.codisjoint_iff_exists_add_eq.mpr fun v => ?_⟩
-  · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply, sub_eq_zero] at hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply, hv] at hv'
+  · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, hv] at hv'
     have h3 : (2 : k) • v = 0 := by rw [two_smul]; exact hv'
     exact (smul_eq_zero.mp h3).resolve_left h2
   · refine ⟨(2 : k)⁻¹ • (v + x v), (2 : k)⁻¹ • (v - x v), ?_, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply, map_smul, map_add, hxx,
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hxx,
         add_comm (x v), sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply, map_smul, map_sub, hxx,
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hxx,
         ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
     · rw [← smul_add, add_add_sub_cancel, ← two_smul k v, smul_smul, inv_mul_cancel₀ h2,
         one_smul]
@@ -472,11 +472,11 @@ theorem det_eq_neg_one_pow_of_mul_self [FiniteDimensional k V] (h2 : (2 : k) ≠
     obtain ⟨⟨a, b⟩, rfl⟩ := e.surjective v
     have ha : x a = a := by
       have h3 : (a : V) ∈ LinearMap.ker (x - 1) := a.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply, sub_eq_zero] at h3
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h3
       exact h3
     have hb : x b = -b := by
       have h3 : (b : V) ∈ LinearMap.ker (x + 1) := b.2
-      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply] at h3
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h3
       exact eq_neg_of_add_eq_zero_left h3
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
       LinearMap.prodMap_apply, LinearMap.id_apply, LinearMap.neg_apply]
@@ -513,8 +513,8 @@ theorem finrank_ker_of_mul_self_of_det (h2 : (2 : k) ≠ 0) (hV : finrank k V = 
       rwa [hbot, sup_bot_eq] at h3
     refine LinearMap.ext fun v => ?_
     have h3 : v ∈ LinearMap.ker (x - 1) := htop ▸ Submodule.mem_top
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply, sub_eq_zero] at h3
-    rw [h3, one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h3
+    rw [h3, one_apply_eq_self]
   obtain ⟨t, ht⟩ := heven
   omega
 
@@ -529,21 +529,21 @@ theorem eq_mul_of_commute_of_mul_self_of_det (h2 : (2 : k) ≠ 0) (hV : finrank 
   have hLW := isCompl_ker_sub_one_ker_add_one_of_mul_self h2 ha
   have hdimL := (finrank_ker_of_mul_self_of_det h2 hV ha hda ha1).1
   have hmemL : ∀ v, v ∈ L ↔ a v = v := fun v => by
-    rw [hL, LinearMap.mem_ker, LinearMap.sub_apply, one_apply, sub_eq_zero]
+    rw [hL, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hmemW : ∀ v, v ∈ W ↔ a v = -v := fun v => by
-    rw [hW, LinearMap.mem_ker, LinearMap.add_apply, one_apply, add_eq_zero_iff_eq_neg]
+    rw [hW, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
   have hmemfix : ∀ (x : End k V) v, v ∈ LinearMap.ker (x - 1) ↔ x v = v := fun x v => by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hpresL : ∀ x : End k V, Commute a x → ∀ v ∈ L, x v ∈ L := by
     intro x hx v hv
     rw [hmemL] at hv ⊢
-    rw [← mul_apply, hx.eq, mul_apply, hv]
+    rw [← mul_apply_eq_comp, hx.eq, mul_apply_eq_comp, hv]
   have hpresW : ∀ x : End k V, Commute a x → ∀ v ∈ W, x v ∈ W := by
     intro x hx v hv
     rw [hmemW] at hv ⊢
-    rw [← mul_apply, hx.eq, mul_apply, hv, map_neg]
+    rw [← mul_apply_eq_comp, hx.eq, mul_apply_eq_comp, hv, map_neg]
   have hxx : ∀ x : End k V, x * x = 1 → ∀ v, x (x v) = v := fun x hx v => by
-    rw [← mul_apply, hx, one_apply]
+    rw [← mul_apply_eq_comp, hx, one_apply_eq_self]
   have hS1 : ∀ x : End k V, x * x = 1 → LinearMap.det x = 1 → x ≠ 1 → Commute a x →
       (∀ v ∈ L, x v = v) → x = a := by
     intro x hx hdx hx1 hax hxL
@@ -598,7 +598,7 @@ theorem eq_mul_of_commute_of_mul_self_of_det (h2 : (2 : k) ≠ 0) (hV : finrank 
   have habc : Commute a (b * c) := hab.mul_right hac
   have hbcL : ∀ v ∈ L, (b * c) v = v := by
     intro v hv
-    rw [mul_apply, hcL v hv, map_neg, hbL v hv, neg_neg]
+    rw [mul_apply_eq_comp, hcL v hv, map_neg, hbL v hv, neg_neg]
   have h := hS1 (b * c) hbcbc hdbc hbc1 habc hbcL
   calc c = b * (b * c) := by rw [← mul_assoc, hb, one_mul]
     _ = b * a := by rw [h]
@@ -703,8 +703,8 @@ theorem rep_commute_of_finrank_eq_three_of_det (h2 : (2 : k) ≠ 0) (hV : finran
   set T := (Subgroup.centralizer {π z}).comap π with hT
   have hmemT : ∀ g, g ∈ T ↔ π (g * z * g⁻¹) = π z := by
     intro g
-    rw [hT, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, map_mul, map_mul,
-      map_inv, mul_inv_eq_iff_eq_mul]
+    rw [hT, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      map_mul, map_mul, map_inv, mul_inv_eq_iff_eq_mul]
   have huT : u ∈ T := by
     have hd' : u ^ d ∈ T := by
       rw [hmemT]
@@ -729,8 +729,9 @@ theorem rep_commute_of_finrank_eq_three_of_det (h2 : (2 : k) ≠ 0) (hV : finran
   set H := (Subgroup.centralizer {ρ.toHomUnits z}).comap ρ.toHomUnits with hH
   have hmemH : ∀ g, g ∈ H ↔ Commute (ρ g) (ρ z) := by
     intro g
-    rw [hH, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Units.ext_iff,
-      Units.val_mul, Units.val_mul, MonoidHom.coe_toHomUnits, MonoidHom.coe_toHomUnits]
+    rw [hH, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      Units.ext_iff, Units.val_mul, Units.val_mul, MonoidHom.coe_toHomUnits,
+      MonoidHom.coe_toHomUnits]
     rfl
   have hQz : ∀ q ∈ Q, Commute (ρ q) (ρ z) := by
     intro q hq
@@ -769,13 +770,13 @@ theorem rep_commute_of_finrank_eq_three_of_det (h2 : (2 : k) ≠ 0) (hV : finran
     intro g hg v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have h1 : Commute g (ρ z - 1) := hg.sub_right (Commute.one_right g)
-    rw [← mul_apply, ← h1.eq, mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, ← h1.eq, mul_apply_eq_comp, hv, map_zero]
   have hminus : ∀ g : End k V, Commute g (ρ z) → ∀ v ∈ LinearMap.ker (ρ z + 1),
       g v ∈ LinearMap.ker (ρ z + 1) := by
     intro g hg v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have h1 : Commute g (ρ z + 1) := hg.add_right (Commute.one_right g)
-    rw [← mul_apply, ← h1.eq, mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, ← h1.eq, mul_apply_eq_comp, hv, map_zero]
   intro q hq
   refine commute_of_sup_eq_top (codisjoint_iff.mp hcompl.codisjoint) (fun v hv => ?_)
     (fun v hv => ?_)

@@ -255,8 +255,8 @@ theorem qUFamCF4_holds : S265C.QUFamCF4 := by
         calc b * Λ t = b * Λ t * b⁻¹ * b := by group
           _ = Λ t * b := by rw [← h]
     · rintro _ ⟨e, he, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      exact congrArg Λ (Subgroup.mem_centralizer_singleton_iff.1 (hE₃t he))
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 (hE₃t he)).map Λ
   have hE₅card : Nat.card ↥(Dgrp b x ⊔ E₃.map Λ) = 3 ^ 5 := by
     rw [hE₅c, hE₃c]; norm_num
   have hk5 := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.le_glaTwoLocalRank_of_elemAb

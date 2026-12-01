@@ -16,7 +16,7 @@ local notation "actΓ" => CFSG.RankThree.PartOne.U5K.Hyp.act
 theorem U_col_e₁ {u : hypSU h 2 1} (hu : u ∈ hypUnitriangular h 2 1) (x : HypIndex 2 1) :
     mat u x ιe₁ = (1 : Matrix (HypIndex 2 1) (HypIndex 2 1) K) x ιe₁ := by
   obtain ⟨⟨d1, -, -, -, -⟩, ⟨l1, l2, l3, l4, -, -, -, -, -, -⟩⟩ := U_entries hu
-  rcases x with i | k | i <;> (try fin_cases i) <;> (try fin_cases k) <;> simp_all [one_apply]
+  rcases x with i | k | i <;> (try fin_cases i) <;> (try fin_cases k) <;> simp_all [Matrix.one_apply]
 
 theorem mul_col_e₁ {g : hypSU h 2 1}
     (hg : ∀ x, mat g x ιe₁ = (1 : Matrix (HypIndex 2 1) (HypIndex 2 1) K) x ιe₁)
@@ -41,7 +41,7 @@ theorem row_f₁_of_col_e₁ {g : hypSU h 2 1}
   rw [inv_inv] at e
   have k2 : (hypPartner b = ιe₁) ↔ (ιf₁ = b) := by
     rw [hypPartner_eq_iff, eq_comm]; rfl
-  rw [e, hypPartner_inr_inr, inv_col_e₁ hg, one_apply, one_apply]
+  rw [e, hypPartner_inr_inr, inv_col_e₁ hg, Matrix.one_apply, Matrix.one_apply]
   by_cases hb : ιf₁ = b
   · rw [ite_eq_left (k2.2 hb), ite_eq_left hb, map_one]
   · rw [ite_eq_right (fun e => hb (k2.1 e)), ite_eq_right hb, map_zero]

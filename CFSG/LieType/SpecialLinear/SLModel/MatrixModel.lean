@@ -54,7 +54,7 @@ theorem finrank_range_sub_one_eq_rank (σ : Representation k G V)
     apply LinearMap.ext
     intro v
     funext i
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       Matrix.mulVecLin_apply, Matrix.one_mulVec, map_sub]
     change (A *ᵥ v - v) i = (β ((σ g) (β.symm v)) - β (β.symm v)) i
     rw [hβ g (β.symm v), β.apply_symm_apply]
@@ -91,7 +91,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_model (σ : Representation k G V)
     apply LinearMap.ext
     intro v
     funext i
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       Matrix.mulVecLin_apply, Matrix.one_mulVec, map_sub]
     change (A g *ᵥ v - v) i = (β ((σ g) (β.symm v)) - β (β.symm v)) i
     rw [hβ g (β.symm v), β.apply_symm_apply]
@@ -100,7 +100,7 @@ theorem sub_one_mul_sub_one_eq_zero_of_model (σ : Representation k G V)
     ext v
     simp only [LinearMap.comp_apply, LinearMap.zero_apply,
       LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-    rw [← Module.End.mul_apply, h, LinearMap.zero_apply, map_zero]
+    rw [← mul_apply_eq_comp, h, LinearMap.zero_apply, map_zero]
   have hzero : (A a - 1) * (A b - 1) = 0 := by
     apply Matrix.toLin'.injective
     simpa [Matrix.toLin'_apply', Matrix.mulVecLin_zero] using hlin

@@ -28,6 +28,7 @@ theorem dvd_card_of_alt5 (hB₁ : ⁅B₁, B₁⁆ = B₁) (hc : ⁅B₁, B₂�
   have hk : IsPGroup 2 φ.toMonoidHom.ker := by
     rw [(MonoidHom.ker_eq_bot_iff _).mpr φ.injective]
     exact IsPGroup.of_bot
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h1 := card_mul_dvd_of_hom hB₁ hc e φ.toMonoidHom φ.surjective hk
   rw [card_alt5 ⟨φ⟩, card_alt5 ⟨MulEquiv.refl _⟩] at h1
   exact h1

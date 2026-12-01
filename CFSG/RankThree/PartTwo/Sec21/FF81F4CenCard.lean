@@ -24,7 +24,8 @@ theorem card_cen_aut (α : MulAut G) (x : G) :
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact this
   · have := Subgroup.mem_centralizer_singleton_iff.1 z.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map this α
   · exact Subtype.ext (by simp)
   · exact Subtype.ext (by simp)
 

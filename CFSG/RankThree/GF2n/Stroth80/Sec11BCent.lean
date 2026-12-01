@@ -79,7 +79,7 @@ theorem centDvd_of_core (hc : Ctx M Q Z B) {n : ℕ} (_hw : Width Q Z n) (hn : 2
       exact y.2.2 s s.2
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
     have := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f e) h1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   let P : ↥Cc → ((Fin n → F) × (Fin n → F) →+ (Fin n → F) × (Fin n → F)) := fun y =>
     AddMonoidHom.mk' (fun p => C.Ψ (T y (C.Ψ.symm p))) (fun p q => by
       rw [map_add, map_add, map_add])

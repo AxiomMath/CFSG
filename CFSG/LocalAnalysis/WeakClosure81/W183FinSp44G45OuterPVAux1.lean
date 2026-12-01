@@ -9,6 +9,8 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Sp44
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
+open scoped Pointwise
+
 theorem w183finSp44pv_nodupE_sound : ∀ {l : List El}, nodupE l = true → l.Nodup
   | [], _ => List.nodup_nil
   | x :: l, h => by
@@ -179,7 +181,7 @@ theorem w183finSp44pv_checkTree_valid {gensX T : List El} {par : List (Nat × Na
   have key : ∀ i, i < T.length → validB (T.getD i oneE) = true := by
     intro i
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       intro hiT
       rcases Nat.eq_zero_or_pos i with rfl | hipos
       · rw [h0]; exact validB_oneE
@@ -212,7 +214,7 @@ theorem w183finSp44pv_checkTree_mem {gensX T : List El} {par : List (Nat × Nat)
       autOf (T.getD i oneE) ∈ Subgroup.closure (autOf '' {y | y ∈ gensX}) := by
     intro i
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       intro hiT
       rcases Nat.eq_zero_or_pos i with rfl | hipos
       · rw [h0, autOf_oneE]; exact one_mem _
@@ -245,7 +247,7 @@ theorem w183finSp44pv_checkTree_mul {gensX T : List El} {par : List (Nat × Nat)
   have key : ∀ i, i < T.length → ∀ x ∈ T, gmulE x (T.getD i oneE) ∈ T := by
     intro i
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       intro hiT x hx
       rcases Nat.eq_zero_or_pos i with rfl | hipos
       · rw [h0, w183finSp44pv_gmulE_oneE (hvalid x hx)]; exact hx

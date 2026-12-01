@@ -20,7 +20,7 @@ theorem isTypeA_of_conj {h ℓ : Vm ≃ₗ[ZMod 2] Vm} (hh : ∀ v, q0 (h v) = q
   obtain ⟨hiso, hne, hsq, hdim, hsing⟩ := H
   refine ⟨fun v => ?_, fun h1 => hne (by rw [h1]; group), ?_, ?_, fun x hx => ?_⟩
   · have e1 : (h * ℓ * h⁻¹) (h v) = h (ℓ v) := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     have := hiso (h v)
     rw [e1, hh, hh] at this
     exact this
@@ -74,14 +74,14 @@ theorem polar_comp {h : Vm ≃ₗ[ZMod 2] Vm} (hh : ∀ v, q0 (h v) = q0 v) (x y
   rw [← map_add, hh, hh, hh]
 
 theorem apply_inv_apply' (h : Vm ≃ₗ[ZMod 2] Vm) (v : Vm) : h (h⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+  rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
 
 theorem inv_apply_apply' (h : Vm ≃ₗ[ZMod 2] Vm) (v : Vm) : h⁻¹ (h v) = v := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+  rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem mul_apply_conj (h x : Vm ≃ₗ[ZMod 2] Vm) (v : Vm) :
     h ((h⁻¹ * x * h) v) = x (h v) := by
-  simp only [LinearEquiv.mul_apply, apply_inv_apply']
+  simp only [mul_apply_eq_comp, apply_inv_apply']
 
 theorem Hyp.conj {b : Vm} {L : Subgroup (Vm ≃ₗ[ZMod 2] Vm)} {D : Submodule (ZMod 2) Vm}
     (H : Hyp b L D) {h : Vm ≃ₗ[ZMod 2] Vm} (hh : h ∈ Hm) :
@@ -118,7 +118,7 @@ theorem Hyp.conj {b : Vm} {L : Subgroup (Vm ≃ₗ[ZMod 2] Vm)} {D : Submodule (
     rw [mem_conjSub]
     have hm0 : h⁻¹ * m * h ∈ Hm := Hm.mul_mem (Hm.mul_mem (Hm.inv_mem hh) hm) hh
     have hm0b : (h⁻¹ * m * h) b = b := by
-      have : (h⁻¹ * m * h) b = h⁻¹ (m (h b)) := by simp [LinearEquiv.mul_apply]
+      have : (h⁻¹ * m * h) b = h⁻¹ (m (h b)) := by simp [mul_apply_eq_comp]
       rw [this, hmb]; simp
     have := H.Ln _ hm0 hm0b _ (mem_conjSub.mp hx)
     convert this using 1

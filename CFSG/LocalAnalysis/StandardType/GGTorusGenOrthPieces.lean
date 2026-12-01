@@ -162,11 +162,11 @@ theorem extendId_commute_of_stable {S : Submodule K V} (hS : PolarNondegOn Q S)
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨u, hu, r, hr, rfl⟩ :=
     Submodule.mem_sup.mp ((isCompl_perp hS).sup_eq_top ▸ Submodule.mem_top (x := v))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add c u r,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add c u r,
     extendId_apply hS h1 h2 hu hr,
     extendId_apply hS h1 h2 (hS1 c hc u hu) (hS2 c hc r hr), map_add,
     add_right_cancel_iff]
-  simpa [LinearEquiv.mul_apply] using congrArg (fun f : V ≃ₗ[K] V => f u) (haE c hc)
+  simpa [mul_apply_eq_comp] using congrArg (fun f : V ≃ₗ[K] V => f u) (haE c hc)
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem map_commSpace_of_commute {a t : V ≃ₗ[K] V} (h : a * t = t * a) {x : V}
@@ -174,7 +174,7 @@ theorem map_commSpace_of_commute {a t : V ≃ₗ[K] V} (h : a * t = t * a) {x : 
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
   have h1 : a (t v) = t (a v) := by
     have h2 := congrArg (fun f : V ≃ₗ[K] V => f v) h
-    simpa [LinearEquiv.mul_apply] using h2
+    simpa [mul_apply_eq_comp] using h2
   rw [map_sub, h1]
   exact sub_mem_commSpace t (a v)
 
@@ -185,7 +185,7 @@ theorem restrictEquiv_commute {U : Submodule K V} {g t : V ≃ₗ[K] V}
     restrictEquiv U g hg1 hg2 * restrictEquiv U t ht1 ht2 =
       restrictEquiv U t ht1 ht2 * restrictEquiv U g hg1 hg2 := by
   refine LinearEquiv.ext fun u => Subtype.ext ?_
-  simp only [LinearEquiv.mul_apply, coe_restrictEquiv]
+  simp only [mul_apply_eq_comp, coe_restrictEquiv]
   exact congrArg (fun f : V ≃ₗ[K] V => f (u : V)) h
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -198,7 +198,7 @@ theorem restrictEquiv_not_scalar {U : Submodule K V} (hU : PolarNondegOn Q U)
   have hcu : ∀ u ∈ U, t u = c • u := by
     intro u hu
     have h := congrArg (fun f : Module.End K U => (f ⟨u, hu⟩ : V)) hc
-    simpa [LinearEquiv.coe_toLinearMap, Module.End.one_apply, coe_restrictEquiv] using h
+    simpa [LinearEquiv.coe_toLinearMap, one_apply_eq_self, coe_restrictEquiv] using h
   have hex : ∃ u ∈ U, ∃ v ∈ U, polar Q u v ≠ 0 := by
     by_contra h
     push Not at h

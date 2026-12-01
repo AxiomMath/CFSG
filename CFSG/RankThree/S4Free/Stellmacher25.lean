@@ -126,14 +126,16 @@ theorem rk_commSub_add_rk_inf_fixV [Finite V] {g : MulAut V} {W : Subgroup V}
     rk ↥(commSub W (Subgroup.zpowers g)) + rk ↥(W ⊓ fixV (Subgroup.zpowers g)) = rk W := by
   rw [commSub_zpowers_eq_map_commMulHom hg]
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_map_commMulHom_mul]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_map_commMulHom_mul]
 
 theorem mRel_add_rk_of_le [Finite V] {C W : Subgroup V} (h : C ≤ W) :
     mRel C W + rk C = rk W := by
   unfold mRel rk
+  simp only [Nat.padicValNat_def]
   have h1 := Subgroup.relIndex_mul_card C W
   rw [inf_eq_left.mpr h] at h1
-  rw [← padicValNat.mul (relIndex_ne_zero_of_finite C W) Nat.card_pos.ne', h1]
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite C W) Nat.card_pos.ne', h1]
 
 structure Setting25 (A L : Subgroup (MulAut V)) (Z₀ W : Subgroup V) : Prop where
   le_L : A ≤ L

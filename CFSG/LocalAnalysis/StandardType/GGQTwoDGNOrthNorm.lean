@@ -189,9 +189,9 @@ theorem OrthNormData.tauV_conj_tau (i : Fin Φ.r) (f : Fin Φ.r → Multiplicati
   intro x
   funext j
   by_cases hj : j = i
-  · simp only [LinearEquiv.mul_apply, diagHom_apply, tauAt_apply, hj, Function.update_self,
+  · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply, hj, Function.update_self,
       ite_true, map_mul, N.E.isUnitary.invol, qtg_sigma_eq_inv]
-  · simp only [LinearEquiv.mul_apply, diagHom_apply, tauAt_apply, Function.update_of_ne hj,
+  · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply, Function.update_of_ne hj,
       ite_eq_right hj]
 
 end Twist

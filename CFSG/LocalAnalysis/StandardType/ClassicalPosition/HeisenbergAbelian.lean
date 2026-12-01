@@ -14,7 +14,7 @@ private lemma heisAb_pow_apply_of_forall {F V : Type} [Semiring F] [AddCommMonoi
   | zero => intro v _; simp
   | succ n ih =>
       intro v hv
-      rw [pow_succ', LinearEquiv.mul_apply, ih v hv, map_smul, h v hv, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih v hv, map_smul, h v hv, smul_smul, pow_succ]
 
 private lemma heisAb_eq_of_le_iSup {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     {ι : Type} {W : ι → Submodule F V} (htop : ⨆ i, W i = ⊤)
@@ -54,7 +54,7 @@ theorem index_le_of_commute {F V G : Type} [Field F] [IsAlgClosed F] [AddCommGro
     intro t g h
     obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (hne t)
     have h2 : φ (g * h) w = (χ t g * χ t h) • w := by
-      rw [map_mul, LinearEquiv.mul_apply, hact t h w hw, map_smul, hact t g w hw, smul_smul,
+      rw [map_mul, mul_apply_eq_comp, hact t h w hw, map_smul, hact t g w hw, smul_smul,
         mul_comm]
     rw [hact t (g * h) w hw] at h2
     exact (smul_left_injective F hw0) h2

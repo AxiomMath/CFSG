@@ -127,11 +127,11 @@ theorem ffE8Dim_fix (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
     have hw' : (t : V ≃ₗ[ZMod 3] V) w = w := mem_fixSp_iff.mp hw
     calc (t : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) w)
         = ((t : V ≃ₗ[ZMod 3] V) * (e : V ≃ₗ[ZMod 3] V)) w :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = (↑(t * e) : V ≃ₗ[ZMod 3] V) w := by rw [Subgroup.coe_mul]
       _ = (↑(e * t) : V ≃ₗ[ZMod 3] V) w := by rw [← het]
       _ = ((e : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) w := by rw [Subgroup.coe_mul]
-      _ = (e : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := LinearEquiv.mul_apply _ _ _
+      _ = (e : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := mul_apply_eq_comp _ _ _
       _ = (e : V ≃ₗ[ZMod 3] V) w := by rw [hw']
   have hνt : ν * t = t * ν := ffE8Dim_nu_comm_t hQ h
   have hνP : ∀ w ∈ fixSp t, (ν : V ≃ₗ[ZMod 3] V) w ∈ fixSp t := by
@@ -140,11 +140,11 @@ theorem ffE8Dim_fix (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
     have hw' : (t : V ≃ₗ[ZMod 3] V) w = w := mem_fixSp_iff.mp hw
     calc (t : V ≃ₗ[ZMod 3] V) ((ν : V ≃ₗ[ZMod 3] V) w)
         = ((t : V ≃ₗ[ZMod 3] V) * (ν : V ≃ₗ[ZMod 3] V)) w :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = (↑(t * ν) : V ≃ₗ[ZMod 3] V) w := by rw [Subgroup.coe_mul]
       _ = (↑(ν * t) : V ≃ₗ[ZMod 3] V) w := by rw [← hνt]
       _ = ((ν : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) w := by rw [Subgroup.coe_mul]
-      _ = (ν : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := LinearEquiv.mul_apply _ _ _
+      _ = (ν : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := mul_apply_eq_comp _ _ _
       _ = (ν : V ≃ₗ[ZMod 3] V) w := by rw [hw']
   have hνinv_t : ν⁻¹ * t = t * ν⁻¹ := by
     calc ν⁻¹ * t = ν⁻¹ * (t * ν) * ν⁻¹ := by group
@@ -159,9 +159,9 @@ theorem ffE8Dim_fix (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
       simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using congrArg Subtype.val hνinv_t
     calc (t : V ≃ₗ[ZMod 3] V) ((ν⁻¹ : V ≃ₗ[ZMod 3] V) w)
         = ((t : V ≃ₗ[ZMod 3] V) * (ν⁻¹ : V ≃ₗ[ZMod 3] V)) w :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = ((ν⁻¹ : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) w := by rw [← hcoe]
-      _ = (ν⁻¹ : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := LinearEquiv.mul_apply _ _ _
+      _ = (ν⁻¹ : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) w) := mul_apply_eq_comp _ _ _
       _ = (ν⁻¹ : V ≃ₗ[ZMod 3] V) w := by rw [hw']
   set e₁ : OGroup Q := ν * e * ν⁻¹ with he₁
   set e₂ : OGroup Q := ν * e₁ * ν⁻¹ with he₂
@@ -175,8 +175,8 @@ theorem ffE8Dim_fix (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
     rw [he₁]
     calc ((ν * e * ν⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) w
         = (ν : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) ((ν⁻¹ : V ≃ₗ[ZMod 3] V) w)) := by
-          rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-            LinearEquiv.mul_apply]
+          rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+            mul_apply_eq_comp]
       _ = (e : V ≃ₗ[ZMod 3] V) ((ν : V ≃ₗ[ZMod 3] V) ((ν⁻¹ : V ≃ₗ[ZMod 3] V) w)) := hcomm
       _ = (e : V ≃ₗ[ZMod 3] V) w := by simp
   have he₂P : ∀ w ∈ fixSp t, (e₂ : V ≃ₗ[ZMod 3] V) w = (e₁ : V ≃ₗ[ZMod 3] V) w := by
@@ -191,8 +191,8 @@ theorem ffE8Dim_fix (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
     rw [he₂]
     calc ((ν * e₁ * ν⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) w
         = (ν : V ≃ₗ[ZMod 3] V) ((e₁ : V ≃ₗ[ZMod 3] V) ((ν⁻¹ : V ≃ₗ[ZMod 3] V) w)) := by
-          rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-            LinearEquiv.mul_apply]
+          rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+            mul_apply_eq_comp]
       _ = (e₁ : V ≃ₗ[ZMod 3] V) ((ν : V ≃ₗ[ZMod 3] V) ((ν⁻¹ : V ≃ₗ[ZMod 3] V) w)) := hcomm
       _ = (e₁ : V ≃ₗ[ZMod 3] V) w := by simp
   set N : OGroup Q := e * e₁ * e₂ with hN
@@ -219,13 +219,13 @@ theorem ffE8Dim_fix (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6
     · rw [hNt, hvv]
   have hee : ∀ w : V, (e : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) w) = w := by
     intro w
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, he2]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, he2]
     simp
   have hNcoe : (N : V ≃ₗ[ZMod 3] V) =
       (e : V ≃ₗ[ZMod 3] V) * (e₁ : V ≃ₗ[ZMod 3] V) * (e₂ : V ≃ₗ[ZMod 3] V) := by
     rw [hN, Subgroup.coe_mul, Subgroup.coe_mul]
   have hN_eq_e : (N : V ≃ₗ[ZMod 3] V) v = (e : V ≃ₗ[ZMod 3] V) v := by
-    rw [hNcoe, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hNcoe, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [he₂P v hv, he₁P v hv, he₁P ((e : V ≃ₗ[ZMod 3] V) v) (heP v hv)]
     exact hee ((e : V ≃ₗ[ZMod 3] V) v)
   rw [← hN_eq_e]
@@ -247,11 +247,11 @@ theorem ffE8Dim_commSp_le (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
     have hu₂' : (t : V ≃ₗ[ZMod 3] V) u₂ = -u₂ := (mem_commSp_iff h.t_sq).mp hu₂
     calc (t : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) u₂)
         = ((t : V ≃ₗ[ZMod 3] V) * (e : V ≃ₗ[ZMod 3] V)) u₂ :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = (↑(t * e) : V ≃ₗ[ZMod 3] V) u₂ := by rw [Subgroup.coe_mul]
       _ = (↑(e * t) : V ≃ₗ[ZMod 3] V) u₂ := by rw [← het]
       _ = ((e : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) u₂ := by rw [Subgroup.coe_mul]
-      _ = (e : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) u₂) := LinearEquiv.mul_apply _ _ _
+      _ = (e : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) u₂) := mul_apply_eq_comp _ _ _
       _ = (e : V ≃ₗ[ZMod 3] V) (-u₂) := by rw [hu₂']
       _ = -(e : V ≃ₗ[ZMod 3] V) u₂ := by simp
   rw [← hu, map_add, heu₁]

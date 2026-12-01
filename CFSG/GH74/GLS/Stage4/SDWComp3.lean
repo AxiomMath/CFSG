@@ -110,7 +110,7 @@ theorem sdw_three_le {X : Type} [Group X] [Finite X] {E : Subgroup X} [E.Normal]
     · have h1 : (s * w * s⁻¹) * w⁻¹ = q * w := by
         rw [hqeq]; group
       have h2 : (s * w * s⁻¹) * w⁻¹ ∈ E := by
-        have h3 : w * s⁻¹ * w⁻¹ ∈ E := Subgroup.Normal.conj_mem inferInstance _ (E.inv_mem hsE) w
+        have h3 : w * s⁻¹ * w⁻¹ ∈ E := Subgroup.Normal.conj_mem (H := E) _ (E.inv_mem hsE) w
         have : (s * w * s⁻¹) * w⁻¹ = s * (w * s⁻¹ * w⁻¹) := by group
         rw [this]
         exact E.mul_mem hsE h3

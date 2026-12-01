@@ -175,8 +175,9 @@ theorem NQ_conj (x : NQ F Fr) (b : Fin 4 → μ3 F L) :
 include h3 in
 theorem exists_orderOf_three_μ3 : ∃ ω : μ3 F L, orderOf ω = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hv : 1 ≤ padicValNat 3 (Nat.card F + 1) :=
-    one_le_padicValNat_of_dvd (Nat.succ_ne_zero _) h3
+  have hv : 1 ≤ padicValNat 3 (Nat.card F + 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (Nat.succ_ne_zero _) h3
   have hcard : Nat.card (μ3 F L) = 3 ^ padicValNat 3 (Nat.card F + 1) := natCard_μ3 h3
   have : Finite (μ3 F L) := Nat.finite_of_card_ne_zero (by rw [hcard]; positivity)
   exact exists_prime_orderOf_dvd_card' 3 (by rw [hcard]; exact dvd_pow_self 3 (by omega))
@@ -417,13 +418,14 @@ theorem bd6_torus (s : NQ F Fr) (hs : πQ F Fr s = 1) :
   obtain ⟨t, rfl⟩ := πQ_ker hFr h3 s hs
   have hle : (ιQ hFr).range ≤ Subgroup.centralizer ({ιQ hFr t} : Set (NQ F Fr)) := by
     rintro _ ⟨u, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mul_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, mul_comm]
   have hcard : Nat.card (ιQ hFr).range = (3 ^ padicValNat 3 (Nat.card F + 1)) ^ 4 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective (ιQ_injective hFr h3)).toEquiv, Nat.card_pi]
     simp [natCard_μ3 h3]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hv : 1 ≤ padicValNat 3 (Nat.card F + 1) :=
-    one_le_padicValNat_of_dvd (Nat.succ_ne_zero _) h3
+  have hv : 1 ≤ padicValNat 3 (Nat.card F + 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (Nat.succ_ne_zero _) h3
   have h81 : 81 ∣ (3 ^ padicValNat 3 (Nat.card F + 1)) ^ 4 := by
     have : (3 : ℕ) ^ 4 ∣ (3 ^ padicValNat 3 (Nat.card F + 1)) ^ 4 :=
       pow_dvd_pow_of_dvd (dvd_pow_self 3 (by omega)) 4

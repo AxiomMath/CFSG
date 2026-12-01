@@ -34,8 +34,8 @@ theorem quotient_linear_equiv_apply_mk {field : Type u} {space : Type v}
     apply LinearEquiv.ext
     intro member
     apply Subtype.ext
-    rw [LinearEquiv.mul_apply, LinearEquiv.ofSubmodules_apply, LinearEquiv.ofSubmodules_apply,
-      LinearEquiv.ofSubmodules_apply, map_mul, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, LinearEquiv.ofSubmodules_apply, LinearEquiv.ofSubmodules_apply,
+      LinearEquiv.ofSubmodules_apply, map_mul, mul_apply_eq_comp]
 
 theorem linearSubspaceAction_apply {actor : Type w} {field : Type u} {space : Type v}
     [Group actor] [Field field] [AddCommGroup space] [Module field space]
@@ -62,8 +62,8 @@ theorem linearSubspaceAction_apply {actor : Type w} {field : Type u} {space : Ty
     apply LinearEquiv.ext
     intro member
     obtain ⟨member, rfl⟩ := subspace.mkQ_surjective member
-    rw [LinearEquiv.mul_apply, quotient_linear_equiv_apply_mk,
-      quotient_linear_equiv_apply_mk, quotient_linear_equiv_apply_mk, map_mul, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, quotient_linear_equiv_apply_mk,
+      quotient_linear_equiv_apply_mk, quotient_linear_equiv_apply_mk, map_mul, mul_apply_eq_comp]
 
 theorem linearQuotientAction_apply {actor : Type w} {field : Type u} {space : Type v}
     [Group actor] [Field field] [AddCommGroup space] [Module field space]

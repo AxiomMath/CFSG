@@ -71,7 +71,7 @@ theorem eq_bot_of_central_odd_kernel_psl {J Q : Type} [Group J] [Finite J] [Grou
     rw [mul_assoc, ← hzk g₀, inv_mul_cancel_left]
   have htr := MonoidHom.transfer_eq_pow ϕ (z : J) hkey
   have hone : MonoidHom.transfer ϕ (z : J) = 1 := by
-    have hle := Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ)
+    have hle := Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ)
     rw [hperf] at hle
     exact (MonoidHom.mem_ker.mp (hle (Subgroup.mem_top _)))
   rw [hone] at htr

@@ -42,7 +42,7 @@ theorem ConfigOf.conj {i : ℕ} {M : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {h : V12
   rw [← vecOf_codeOf (h (vecOf n))] at H'
   refine ⟨_, hn', _, H', ⟨h * l * h⁻¹, mem_map_conj.2 ⟨l, hl, rfl⟩, fun y => ?_⟩,
     ⟨vecOf a0, ha, hh.fix⟩, Subgroup.map_mono hle, ?_⟩
-  · rw [hrr, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hlr]
+  · rw [hrr, mul_apply_eq_comp, mul_apply_eq_comp, hlr]
   · rw [candGrp, ← closure_conj hh Le, Subgroup.card_map_of_injective (MulAut.conj h).injective]
     exact hcard
 
@@ -63,7 +63,7 @@ theorem exists_rows_conj_unitary
   have hc0 := canon_of_mem_compOf Certificates.certificate16964 hi32 hr0
   have hcr := canon_of_mem_compOf Certificates.certificate16964 hi32 hrc
   have hrel : ∀ y, linOfRows r0 y = h (linOfRows r (h⁻¹ y)) := fun y => by
-    rw [← hr0l, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hl]
+    rw [← hr0l, mul_apply_eq_comp, mul_apply_eq_comp, hl]
   refine ⟨r0, mem_unitaryElts hr0 hc0 ?_ ?_, hrel⟩
   · rintro rfl
     obtain ⟨x, hx⟩ := linOfRows_ne_idR hcr hne
@@ -251,7 +251,7 @@ theorem step5
   obtain ⟨n, hn, g, hgM, hg, rfl⟩ := decomp hi hM hD' hL HL hkM hkU
   refine ⟨?_, ?_⟩
   · rw [← map_conj_map_conj, normalizes_n2 hi hM hrep hD'' hgM hg, map_conj_eq_of_mem hn]
-  · rw [LinearEquiv.mul_apply, hg.fix]
+  · rw [mul_apply_eq_comp, hg.fix]
     exact SigmaP.orbit_subset hi n hn
 
 end CFSG.GF2Type.Smith1979.GammaU.StepA

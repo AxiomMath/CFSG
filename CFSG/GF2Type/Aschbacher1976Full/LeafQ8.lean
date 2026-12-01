@@ -14,7 +14,9 @@ namespace LeafQ8
 
 theorem eq_three_one {p f c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hc : c ∣ 48)
     (hv : padicValNat p c = f) : p = 3 ∧ f = 1 := by
-  have hpf : p ^ f ∣ c := hv ▸ pow_padicValNat_dvd
+  have hpf : p ^ f ∣ c := by
+    rw [← hv, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd p c
   have hpc : p ∣ 48 := (dvd_pow_self p (by omega)).trans (hpf.trans hc)
   have hp3 : p = 3 := by
     rw [show (48 : ℕ) = 2 ^ 4 * 3 by norm_num] at hpc

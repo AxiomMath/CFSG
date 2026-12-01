@@ -35,7 +35,9 @@ theorem survivorLoc_cases_legacyBare {K1 L2 S : Subgroup G} (hc : K1 ∈ cComp (
     obtain ⟨e'⟩ := S1421NS.oTwoQuot_equiv_alt5 hn (ne_bot_of_mem_cComp hc)
       (perfect_of_mem_cComp hc) e
     right
-    refine ⟨?_, e'.isSimpleGroup, hQ⟩
+    have hsimp : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by norm_num)
+    refine ⟨?_, (MulEquiv.isSimpleGroup_congr e').mpr hsimp, hQ⟩
     rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     decide

@@ -39,12 +39,18 @@ theorem rootSL2Map_mem_adjointGroup (θ : Fin τ.rank → ℤ) (ι : k →+* K) 
 theorem map_conjSL_diagUnitOne (ι : k →+* K) (χ : kˣ) (A : SL2 k) :
     conjSL (diagUnitOne (Units.map (ι : k →* K) χ)) (Matrix.SpecialLinearGroup.map ι A) =
       Matrix.SpecialLinearGroup.map ι (conjSL (diagUnitOne χ) A) := by
+  have hgl : (Matrix.GeneralLinearGroup.map ι : GL (Fin 2) k →* GL (Fin 2) K) (diagUnitOne χ) =
+      diagUnitOne (Units.map (ι : k →* K) χ) := by
+    apply Units.ext
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.GeneralLinearGroup.map, coe_diagUnitOne]
+  rw [← hgl]
   apply Subtype.ext
-  ext i j
-  simp only [coe_conjSL, coe_diagUnitOne, coe_diagUnitOne_inv,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    Matrix.mul_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;> simp
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSL, coe_conjSL,
+    Matrix.SpecialLinearGroup.map_apply_coe, ← Matrix.GeneralLinearGroup.map_inv,
+    Matrix.map_mul, Matrix.map_mul]
+  rfl
 
 theorem rootDiagUnit_conj_rootSL2Map {θ : Fin τ.rank → ℤ} (hθ : IsRoot τ θ) (ι : k →+* K)
     (a : Fin τ.rank → Kˣ) (χ : kˣ) (hχ : rootChar a θ = Units.map (ι : k →* K) χ) (A : SL2 k) :

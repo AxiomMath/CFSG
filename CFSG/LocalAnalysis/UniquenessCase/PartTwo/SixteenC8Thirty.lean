@@ -17,7 +17,8 @@ private theorem s16c_mQuot_zpowers_bot {H : Type*} [Group H] {a : H} (ha : a ^ 2
   unfold E3.mQuot
   rw [Subgroup.relIndex_bot_left, Nat.card_zpowers]
   have hd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one ha
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h <;> simp [h]
+  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h <;>
+    simp [h, Nat.padicValNat_def]
 
 theorem c8_mQuot_barSub_le_one (D : Data G) (h274 : R16_27_4 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) (hc : Case167_8 D V₀ V hV L)

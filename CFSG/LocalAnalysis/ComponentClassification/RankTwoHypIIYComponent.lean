@@ -101,7 +101,8 @@ theorem RigidInvolution.map_equiv {X : Subgroup W} {t : W} (h : RigidInvolution 
   obtain ⟨L, hLX, hLt, hNL, hLp, hL, hinv⟩ := h
   have hC : ∀ s, s ∈ centralizer ({φ t} : Set W) ↔ φ.symm s ∈ centralizer ({t} : Set W) := by
     intro s
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+      commute_iff_eq]
     constructor
     · intro hs
       apply φ.injective

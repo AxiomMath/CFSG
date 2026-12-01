@@ -166,7 +166,7 @@ theorem mapQuotient_eq_self_of_mem_glaPLayer {fullQ : Type} [Group fullQ] {x v y
       have hl' : Commute (l : G) v := Subgroup.mem_centralizer_singleton_iff.mp hlV
       have hy' : Commute y v := Subgroup.mem_centralizer_singleton_iff.mp hyv
       simpa only [mul_assoc] using
-        (((hl'.mul_left hy').mul_left hl'.inv_left).mul_left hy'.inv_left).eq
+        ((hl'.mul_left hy').mul_left hl'.inv_left).mul_left hy'.inv_left
     let C : Subgroup G := J ⊓ Subgroup.centralizer ({v} : Set G)
     have hcommC : (l : G) * y * (l : G)⁻¹ * y⁻¹ ∈ C := ⟨hcommJ, hcommV⟩
     let φ : ↥C →* kBar J :=
@@ -187,7 +187,7 @@ theorem mapQuotient_eq_self_of_mem_glaPLayer {fullQ : Type} [Group fullQ] {x v y
           refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
           have hgc : Commute (g : G) v := Subgroup.mem_centralizer_singleton_iff.mp g.2.2
           have hnc : Commute (n : G) v := Subgroup.mem_centralizer_singleton_iff.mp hn.2.2
-          simpa only [mul_assoc] using ((hgc.mul_left hnc).mul_left hgc.inv_left).eq
+          simpa only [mul_assoc] using (hgc.mul_left hnc).mul_left hgc.inv_left
     let ψ : ↥C →* ↥(fixSubgroup α) :=
       φ.codRestrict (fixSubgroup α) fun x => by
         rw [← hφrange]

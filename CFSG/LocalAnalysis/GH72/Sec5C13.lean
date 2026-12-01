@@ -323,7 +323,7 @@ theorem V_inf_O_M_ne_bot
   have h1 : v * y * v⁻¹ * y⁻¹ = 1 := by
     have : v * y * v⁻¹ * y⁻¹ ∈ 𝔠.V ⊓ O ρ.M := ⟨hV, hO⟩
     rwa [hbot, mem_bot] at this
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   have := congrArg (· * (y * v)) h1
   simpa [mul_assoc] using this
 

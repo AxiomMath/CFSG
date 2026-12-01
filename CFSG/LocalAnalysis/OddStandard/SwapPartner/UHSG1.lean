@@ -129,14 +129,13 @@ theorem HSCtx.exists_involution_of_g (C : HSCtx z ι ιd Kh) [Finite G]
       rw [← hyx]
       refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
       rw [mem_centralizer_singleton_iff]
-      simpa using congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy)
+      exact Subtype.ext_iff.mp (mem_centralizer_singleton_iff.mp hy)
     · intro hx
       obtain ⟨hxKh, hxcent⟩ := Subgroup.mem_inf.mp hx
       rw [Subgroup.mem_map]
       refine ⟨⟨x, hxKh⟩, ?_, rfl⟩
       rw [mem_centralizer_singleton_iff]
-      apply Subtype.ext
-      simpa using (mem_centralizer_singleton_iff.mp hxcent : x * b = b * x)
+      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxcent).eq
   have hcard : Nat.card ↥(Kh ⊓ centralizer ({b} : Set G)) =
       Nat.card ↥(centralizer ({⟨b, hbKh⟩} : Set ↥Kh)) := by
     rw [← hmap, Subgroup.card_map_of_injective Kh.subtype_injective]

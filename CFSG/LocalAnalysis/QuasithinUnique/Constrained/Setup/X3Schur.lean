@@ -28,7 +28,7 @@ theorem commute_of_finrank_one {D W : Type*} [Field D] [AddCommGroup W] [Module 
   obtain ⟨c', hc'⟩ := exists_smul_of_finrank_one h f'
   apply LinearMap.ext
   intro w
-  simp only [Module.End.mul_apply, hc, hc']
+  simp only [mul_apply_eq_comp, hc, hc']
   exact smul_comm c c' w
 
 theorem eq_smul_of_commute_irreducible [Finite F] [Module.Finite F V]
@@ -53,7 +53,7 @@ theorem eq_smul_of_commute_irreducible [Finite F] [Module.Finite F V]
   rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with he | he
   ·
     obtain ⟨ψ, hψ⟩ := (mem_endRing_iff ρ a).mpr (fun g v => ha g.1 g.2 v)
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : EndRing ρ) one_ne_zero).mp he ψ
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (1 : EndRing ρ) one_ne_zero).mp he ψ
     refine ⟨c, fun v => ?_⟩
     have h1 : a v = ψ v := (congrFun hψ v).symm
     rw [h1, ← hc]

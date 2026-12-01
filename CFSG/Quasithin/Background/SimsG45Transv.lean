@@ -113,7 +113,7 @@ theorem transv_commute_iff (B : LinearMap.BilinForm F V) (halt : ∀ x, B x x = 
   have hdiff : ∀ v, (a * b) v - (b * a) v =
       (c * d * (B v w * B w u)) • u - (c * d * (B v u * B u w)) • w := by
     intro v
-    simp only [LinearEquiv.mul_apply, ha, hb, LinearMap.map_add₂, LinearMap.map_smul₂,
+    simp only [mul_apply_eq_comp, ha, hb, LinearMap.map_add₂, LinearMap.map_smul₂,
       smul_eq_mul]
     module
   have hBwu : B w u = - B u w := bilin_skew B halt w u

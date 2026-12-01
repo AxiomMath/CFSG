@@ -55,7 +55,7 @@ theorem f2bOdd_holds : F2bOdd := by
         spinAction (quadOdd 3 K) ((oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false C)
           (oddVec 3 K 0 true) := by
       intro v C D
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, shortSeven_mem_fixW D 0 true (by decide),
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, shortSeven_mem_fixW D 0 true (by decide),
         (spinAction_JThree_apply C).1, apply_planeL_of_mem_radU v.2]
     have hL1 : ∀ (v : radU K) (C D : SL(2, K)),
         ((v : VEnd K) * spinAction (quadOdd 3 K)
@@ -64,7 +64,7 @@ theorem f2bOdd_holds : F2bOdd := by
         spinAction (quadOdd 3 K) ((oddFrame 3 K).toHypFrame.longSL2 fin3_zero_ne_one true false C)
           (oddVec 3 K 1 true) := by
       intro v C D
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, shortSeven_mem_fixW D 1 true (by decide),
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, shortSeven_mem_fixW D 1 true (by decide),
         (spinAction_JThree_apply C).2, apply_planeL_of_mem_radU v.2]
     have hB : B = B' := JThree_eq_of_apply_eq
       (by rw [← hL0 u B A, ← hL0 u' B' A', hπ])

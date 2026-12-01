@@ -57,7 +57,7 @@ private theorem slMap_comp_symm {F K : Type} [Field F] [Field K] (e : F ≃+* K)
       (Matrix.SpecialLinearGroup.map (e.symm : K →+* F) A) = A := by
   apply Subtype.ext
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact e.apply_symm_apply (A i j)
 
 private theorem conjSLn_eq_conjSL {F : Type} [Field F] {m : ℕ}
@@ -81,7 +81,7 @@ private theorem sl_map_conjSLn {F K : Type} [Field F] [Field K] (e : F ≃+* K) 
       ((Matrix.SpecialLinearGroup.map (e : F →+* K) y :
         SL(m + 1, K)) : Matrix (Fin (m + 1)) (Fin (m + 1)) K) := by
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   have hC : (((N⁻¹ : GL (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F).map
       ⇑(e : F →+* K)) =
       ((M⁻¹ : GL (Fin (m + 1)) K) : Matrix (Fin (m + 1)) (Fin (m + 1)) K) := by
@@ -105,8 +105,8 @@ private theorem sl_map_conjSLn {F K : Type} [Field F] [Field K] (e : F ≃+* K) 
     rw [hmap, hmat]
   apply Subtype.ext
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_conjSLn,
-    coe_conjSLn, Matrix.map_mul, Matrix.map_mul, hA, hB, hC]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSLn, coe_conjSLn, Matrix.map_mul,
+    Matrix.map_mul, hA, hB, hC]
 
 private theorem sl_map_conjSL {F K : Type} [Field F] [Field K] (e : F ≃+* K) {m : ℕ}
     (M : GL (Fin (m + 1)) K) (y : SL(m + 1, F)) :
@@ -134,7 +134,7 @@ theorem carrierSL_transport {F K X : Type} [Field F] [Field K] [Group X] (e : F 
     intro x
     apply Subtype.ext
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   have hinj : Function.Injective me := by
     intro x y h
     have h' := congrArg (Matrix.SpecialLinearGroup.map (e.symm : K →+* F)) h

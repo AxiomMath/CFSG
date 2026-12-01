@@ -27,18 +27,18 @@ theorem torus_one : (torus 1 : SpecialLinearGroup (Fin 3) K) = 1 := by
 theorem x12_mul (s t : K) : x12 s * x12 t = x12 (s + t) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem x23_mul (s t : K) : x23 s * x23 t = x23 (s + t) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem torus_mul (a b : Kˣ) :
     (torus a : SpecialLinearGroup (Fin 3) K) * torus b = torus (a * b) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem x12_inv (t : K) : (x12 t)⁻¹ = x12 (-t) :=
   inv_eq_of_mul_eq_one_right (by rw [x12_mul, add_neg_cancel, x12_zero])
@@ -58,8 +58,8 @@ theorem x12_mul_torus_mul_inv (a : Kˣ) (s : K) :
   rw [x12_inv]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem x23_mul_torus_mul_inv (a : Kˣ) (s : K) :
     x23 s * torus a * (x23 s)⁻¹ = torus a * x23 (s * (((a⁻¹ : Kˣ) : K) - 1)) := by
@@ -67,8 +67,8 @@ theorem x23_mul_torus_mul_inv (a : Kˣ) (s : K) :
   rw [x23_inv]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem x12_eq_torus_inv_mul (a : Kˣ) (ha : a ≠ 1) (t : K) :
     x12 t = (torus a)⁻¹ * (x12 (t * a / (1 - (a : K))) * torus a *

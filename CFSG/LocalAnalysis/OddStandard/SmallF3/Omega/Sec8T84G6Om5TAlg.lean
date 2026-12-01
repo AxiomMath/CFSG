@@ -91,7 +91,7 @@ theorem sec8t84g6t_core (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V
     have hεa : ε ⟨a, hBC ha⟩ = 1 := by
       let ψ : ↥B →* (ZMod 3)ˣ := ε.comp (Subgroup.inclusion hBC)
       have : Group.IsPerfect ↥ψ.range := Group.IsPerfect.range ψ
-      have : Subsingleton ↥ψ.range := inferInstance
+      have : Subsingleton ↥ψ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
       have h1 : (⟨ψ ⟨a, ha⟩, ⟨⟨a, ha⟩, rfl⟩⟩ : ↥ψ.range) = 1 := Subsingleton.elim _ _
       exact congrArg Subtype.val h1
     have hcD : c ∈ omegaProj hQ ⊓ Subgroup.centralizer ({y} : Set (ProjOrth Q)) := by

@@ -178,12 +178,12 @@ theorem jj_symp (g0 g1 : F) (h2 : (2 : F) ≠ 0) (hg : g1 ^ 2 + 4 * g0 ^ 2 = -1)
   have e2 : (jjP F)ᵀ * J2m F * jjQ g0 g1 + (jjR F)ᵀ * J2m F * jjS g0 g1 = 0 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [jjP, jjQ, jjR, jjS, J2m, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] <;>
+      simp [jjP, jjQ, jjR, jjS, J2m, Matrix.mul_apply, Fin.sum_univ_two] <;>
       field_simp <;> ring
   have e3 : (jjQ g0 g1)ᵀ * J2m F * jjP F + (jjS g0 g1)ᵀ * J2m F * jjR F = 0 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [jjP, jjQ, jjR, jjS, J2m, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply] <;>
+      simp [jjP, jjQ, jjR, jjS, J2m, Matrix.mul_apply, Fin.sum_univ_two] <;>
       field_simp <;> ring
   rw [e1, e2, e3, e4]
 

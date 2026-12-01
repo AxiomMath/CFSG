@@ -25,7 +25,7 @@ theorem double_transitive_of_odd_order_and_rank_one_inputs
   classical
   generalize cardinality_eq : Nat.card group = cardinality
   induction cardinality using Nat.strong_induction_on generalizing group with
-  | h cardinality induction_hypothesis =>
+  | ind cardinality induction_hypothesis =>
       have even_point : ∀ (group : Type group_universe) [Group group] [Finite group],
           ∀ prime : ℕ, Nat.Prime prime → CFSG.OrderReductions.EmptyRegularity.EvenPointRule (group := group) prime := by
         intro current current_group current_finite prime prime_is_prime candidate maximal

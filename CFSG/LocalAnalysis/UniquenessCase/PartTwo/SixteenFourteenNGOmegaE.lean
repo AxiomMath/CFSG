@@ -222,7 +222,7 @@ theorem s1614_om_E {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]]
       rw [Subgroup.closure_union, ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure]
     have hg2a : (g ^ 2) a = a + a' := by
-      calc (g ^ 2) a = g (g a) := by rw [pow_two, LinearEquiv.mul_apply]
+      calc (g ^ 2) a = g (g a) := by rw [pow_two, mul_apply_eq_comp]
         _ = g a' := by rw [hga]
         _ = a + a' := hga'
     let StabA : Subgroup ((ι → K) ≃ₗ[K] (ι → K)) :=
@@ -231,12 +231,12 @@ theorem s1614_om_E {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite
         mul_mem' := by
           intro u v hu hv
           show (u * v) a = a
-          rw [LinearEquiv.mul_apply, hv, hu]
+          rw [mul_apply_eq_comp, hv, hu]
         inv_mem' := by
           intro u hu
           show u⁻¹ a = a
           have h1 : u⁻¹ (u a) = a := by
-            rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+            rw [← mul_apply_eq_comp, inv_mul_cancel]
             exact LinearEquiv.refl_apply a
           rw [hu] at h1
           exact h1 }
@@ -320,7 +320,7 @@ theorem s1614_om_E {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite
         mul_mem' := by
           intro u v hu hv y hy
           show Multiplicative.ofAdd ((u * v) (Multiplicative.toAdd y)) ∈ X
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           exact hu _ (hv y hy) }
     have hgStab : g ∈ Stab := by
       intro y hy

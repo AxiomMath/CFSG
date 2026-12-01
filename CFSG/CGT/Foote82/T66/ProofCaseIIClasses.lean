@@ -268,7 +268,8 @@ private theorem exists_of_isCentInv {y : GL6} {e : Array ℕ}
   obtain ⟨x, hx⟩ := exists_glArr_eq hks
   have hxc : glCode (x : GL6) = e := hx.trans hke
   refine ⟨x, Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, ?_, hxc⟩
-  · rw [← commB_glCode, hxc]
+  · show (x : GL6) * y = y * (x : GL6)
+    rw [← commB_glCode, hxc]
     exact hcomm
   · apply isArrCode_glCode.injective
     rw [isArrCode_glCode.mul, hxc, isArrCode_glCode.one]

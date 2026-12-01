@@ -14,13 +14,13 @@ variable {Γ : Type*} [Group Γ] {K E : Type*} [Semiring K] [AddCommGroup E] [Mo
 
 theorem rho_conj_apply (ρ : Γ →* (E ≃ₗ[K] E)) (g n : Γ) (w : E) :
     ρ (g * n * g⁻¹) w = ρ g (ρ n (ρ g⁻¹ w)) := by
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem rho_rho_inv (ρ : Γ →* (E ≃ₗ[K] E)) (g : Γ) (w : E) : ρ g (ρ g⁻¹ w) = w := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id, id]
 
 theorem rho_inv_rho (ρ : Γ →* (E ≃ₗ[K] E)) (g : Γ) (w : E) : ρ g⁻¹ (ρ g w) = w := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id]
 
 theorem alpha_conj' (ρ : Γ →* (E ≃ₗ[K] E)) (u x : Γ) (y : E) :
     ρ (u * x * u⁻¹) (ρ u y) - ρ u y = ρ u (ρ x y - y) := by
@@ -30,7 +30,7 @@ theorem alpha_mul (ρ : Γ →* (E ≃ₗ[K] E)) {Vt : AddSubgroup E} {n n' : Γ
     (hn : ∀ v ∈ Vt, ρ n v = v) {w : E} (hw : ρ n' w - w ∈ Vt) :
     ρ (n * n') w - w = (ρ n w - w) + (ρ n' w - w) := by
   have e : ρ n' w = w + (ρ n' w - w) := by abel
-  rw [map_mul, LinearEquiv.mul_apply, e, map_add, hn _ hw]
+  rw [map_mul, mul_apply_eq_comp, e, map_add, hn _ hw]
   abel
 
 theorem alpha_add_V (ρ : Γ →* (E ≃ₗ[K] E)) {n : Γ} {w v : E} (hv : ρ n v = v) :
@@ -67,9 +67,9 @@ theorem rho_mem_fixSub (ρ : Γ →* (E ≃ₗ[K] E)) {Vt : AddSubgroup E} {N : 
   refine ⟨hVt g v hv.1, fun x hx => ?_⟩
   have h1 : ρ (g⁻¹ * x * g) v = v := by
     have e : g⁻¹ * x * g = x * (x⁻¹ * (g⁻¹ * x * g)) := by group
-    rw [e, map_mul, LinearEquiv.mul_apply, hNV _ (hg x hx) v hv.1, hv.2 x hx]
+    rw [e, map_mul, mul_apply_eq_comp, hNV _ (hg x hx) v hv.1, hv.2 x hx]
   calc ρ x (ρ g v) = ρ g (ρ (g⁻¹ * x * g) v) := by
-        rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul]
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
         congr 2
         group
     _ = ρ g v := by rw [h1]
@@ -115,7 +115,7 @@ theorem alpha_mem_fixSub (hD : AlphaData ρ Vt Wt ψ) {L : Subgroup Γ}
 theorem alpha_inv (hD : AlphaData ρ Vt Wt ψ) {n : Γ} (hn : n ∈ ψ.ker) {w : E} (hw : w ∈ Wt) :
     ρ n⁻¹ w - w = -(ρ n w - w) := by
   have h1 := alpha_mul ρ (hD.NV n⁻¹ (ψ.ker.inv_mem hn)) (hD.NW n hn w hw)
-  rw [inv_mul_cancel, map_one, LinearEquiv.coe_one, id, sub_self] at h1
+  rw [inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id, sub_self] at h1
   exact eq_neg_of_add_eq_zero_left h1.symm
 
 theorem alpha_conj_N (hD : AlphaData ρ Vt Wt ψ) {m y : Γ} (hm : m ∈ ψ.ker) (hy : y ∈ ψ.ker)
@@ -133,13 +133,13 @@ theorem eq_zero_of_fix (hD : AlphaData ρ Vt Wt ψ) {LB LA : Subgroup Γ} {U₁ 
     { carrier := {e | ρ e v = v}
       mul_mem' := fun {a b} ha hb => by
         show ρ (a * b) v = v
-        rw [map_mul, LinearEquiv.mul_apply, show ρ b v = v from hb, show ρ a v = v from ha]
+        rw [map_mul, mul_apply_eq_comp, show ρ b v = v from hb, show ρ a v = v from ha]
       one_mem' := by show ρ 1 v = v; rw [map_one]; rfl
       inv_mem' := fun {a} ha => by
         show ρ a⁻¹ v = v
         have h1 : ρ a v = v := ha
         calc ρ a⁻¹ v = ρ a⁻¹ (ρ a v) := by rw [h1]
-          _ = v := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl }
+          _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl }
   have hmemF : ∀ e, e ∈ F ↔ ρ e v = v := fun e => Iff.rfl
   have hNF : ψ.ker ≤ F := fun n hn => (hmemF n).mpr (hD.NV n hn v hv)
   let F' : Subgroup S := (F.map ψ).comap (MonoidHom.inl S S)
@@ -186,7 +186,7 @@ theorem alpha_decomp (hD : AlphaData ρ Vt Wt ψ) {LB LA : Subgroup Γ}
   have haW : ∀ w ∈ Wt, ρ a w = w := fun w hw => sub_eq_zero.mp (hzero w hw)
   refine ⟨a, ha, haW, b, hb, fun w hw => ?_, rfl⟩
   have h1 := hnW w hw
-  rw [map_mul, LinearEquiv.mul_apply] at h1
+  rw [map_mul, mul_apply_eq_comp] at h1
   have h2 : ρ a (ρ b w) = ρ a w := by rw [h1, haW w hw]
   exact (ρ a).injective h2
 
@@ -254,11 +254,11 @@ theorem alpha_good [IsSimpleGroup S] (hD : AlphaData ρ Vt Wt ψ) {LB LA : Subgr
   let F : Subgroup Γ :=
     { carrier := {e | ∀ x ∈ X, ρ e x = x}
       mul_mem' := fun {a b} ha hb x hx => by
-        rw [map_mul, LinearEquiv.mul_apply, hb x hx, ha x hx]
+        rw [map_mul, mul_apply_eq_comp, hb x hx, ha x hx]
       one_mem' := fun x _ => by rw [map_one]; rfl
       inv_mem' := fun {a} ha x hx => by
         calc ρ a⁻¹ x = ρ a⁻¹ (ρ a x) := by rw [ha x hx]
-          _ = x := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl }
+          _ = x := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl }
   have hmemF : ∀ e, e ∈ F ↔ ∀ x ∈ X, ρ e x = x := fun e => Iff.rfl
   have hNF : ψ.ker ≤ F := fun e he x hx => hD.NV e he x (hXfix hx).1
   have hconjF : ∀ u : Γ, (ψ u).2 = 1 → ∀ f ∈ F, u * f * u⁻¹ ∈ F := by

@@ -64,8 +64,9 @@ theorem ih8_twin_data3 {K : Type} [Group K] (hΩ : HypOmegaModU (.sl2 3 1) Ω)
   obtain ⟨h41, h4⟩ := hΩ.omega4_commutes hex hK hL hne
   have hv : padicValNat 2 (Nat.card ↥(R.map ψ ⊓ R'.map ψ)) = 1 := by
     have hpos : 0 < Nat.card ↥(R.map ψ ⊓ R'.map ψ) := Nat.card_pos
-    have hge : 1 ≤ padicValNat 2 (Nat.card ↥(R.map ψ ⊓ R'.map ψ)) :=
-      one_le_padicValNat_of_dvd hpos.ne' hdvd
+    have hge : 1 ≤ padicValNat 2 (Nat.card ↥(R.map ψ ⊓ R'.map ψ)) := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd hpos.ne' hdvd
     omega
   have hcomm : Commutes (R.map ψ) (R'.map ψ) := h4 hv
   have hRR : Commutes R R' := by

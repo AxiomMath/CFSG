@@ -234,7 +234,7 @@ theorem false_of_invariant_subspace {k : ℕ} (hcard : Nat.card E = 3 ^ k)
     (hstep : ∀ x : E, (∀ w ∈ W, ρ x w = w) → ∀ v, ρ x v - v ∈ W) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinv' : ∀ e : E, ∀ w, ρ e (ρ e⁻¹ w) = w := fun e w => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, one_apply_lin]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_lin]
   have hmap : ∀ e : E, W.map ((ρ e : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) = W := fun e => by
     refine le_antisymm (Submodule.map_le_iff_le_comap.2 fun w hw => hinv e w hw) fun w hw => ?_
     exact ⟨ρ e⁻¹ w, hinv e⁻¹ w hw, hinv' e w⟩
@@ -245,7 +245,7 @@ theorem false_of_invariant_subspace {k : ℕ} (hcard : Nat.card E = 3 ^ k)
         rw [map_one, one_apply_lin])
       map_mul' := fun a b => LinearEquiv.ext fun w => Subtype.ext (by
         show ρ (a * b) (w : V) = ρ a (ρ b w)
-        rw [map_mul, LinearEquiv.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   have hr : Function.Injective r := by
     rw [injective_iff_map_eq_one]
     intro x hx
@@ -260,7 +260,7 @@ theorem false_of_invariant_subspace {k : ℕ} (hcard : Nat.card E = 3 ^ k)
     have h3 : ∀ v, ρ x (ρ x (ρ x v)) = v := fun v => by
       have : ρ x ^ 3 = 1 := by rw [← map_pow, hpow, map_one]
       have h := congrArg (fun φ : V ≃ₗ[ZMod 2] V => φ v) this
-      simpa [pow_succ, LinearEquiv.mul_apply] using h
+      simpa [pow_succ, mul_apply_eq_comp] using h
     apply hρ
     rw [map_one]
     refine LinearEquiv.ext fun v => ?_
@@ -290,7 +290,7 @@ theorem false_of_fixed_vector {k : ℕ} (hcard : Nat.card E = 3 ^ k)
   have hre : ∀ x : E, ∀ w, P (ρ x w) = P w := fun x w => by
     rw [hP, hP]
     exact Fintype.sum_equiv (Equiv.mulRight x) _ _ fun e => by
-      simp only [Equiv.coe_mulRight, map_mul, LinearEquiv.mul_apply]
+      simp only [Equiv.coe_mulRight, map_mul, mul_apply_eq_comp]
   refine false_of_invariant_subspace hcard hpow ρ hρ hdim (LinearMap.ker P) ?_ ?_ ?_
   · intro htop
     have hvk : v ∈ LinearMap.ker P := htop ▸ Submodule.mem_top
@@ -311,12 +311,12 @@ theorem false_of_commuting_involution {k : ℕ} (hcard : Nat.card E = 3 ^ k)
   let N : V →ₗ[ZMod 2] V := (g : V →ₗ[ZMod 2] V) - LinearMap.id
   have hN : ∀ v, N v = g v - v := fun v => rfl
   have hgg : ∀ v, g (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hg2, one_apply_lin]
+    rw [← mul_apply_eq_comp, hg2, one_apply_lin]
   have hNN : ∀ v, N (N v) = 0 := fun v => by
     rw [hN, hN, map_sub, hgg, show v - g v - (g v - v) = (v + v) - (g v + g v) by abel,
       add_self_zmod2, add_self_zmod2, sub_self]
   have hcomm' : ∀ e v, g (ρ e v) = ρ e (g v) := fun e v => by
-    rw [← LinearEquiv.mul_apply, ← hcomm, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp]
   refine false_of_invariant_subspace hcard hpow ρ hρ hdim (LinearMap.ker N) ?_ ?_ ?_
   · intro htop
     apply hg1

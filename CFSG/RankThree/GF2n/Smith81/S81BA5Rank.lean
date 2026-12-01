@@ -361,7 +361,7 @@ theorem rho_p0_eq_smul_of_imgS0_eq {G G' : GL (Fin 6) K} (h : imgS0 G = imgS0 G'
     rw [map_zero, rhoEquiv_apply, ← hc, zero_smul]
   · have key : rho K G = rho K G' * rho K (G'⁻¹ * G) := by
       rw [← rho_mul, mul_inv_cancel_left]
-    rw [key, Module.End.mul_apply, ← hc, map_smul]
+    rw [key, mul_apply_eq_comp, ← hc, map_smul]
 
 theorem U0_norm : ∀ h ∈ Gam K, (∃ c : K, c ≠ 0 ∧ h (p0 K) = c • p0 K) →
     conjSub h (U0 K) = U0 K := by
@@ -389,7 +389,7 @@ theorem class_invariant {G G' : GL (Fin 6) K} (_hG : (G : Matrix (Fin 6) (Fin 6)
     simp
   obtain ⟨c₂, hc₂, hHG'⟩ := rho_p0_eq_smul_of_imgS0_eq hHG
   have hHGp : rhoEquiv K H (rho K G (p0 K)) = c₂ • rho K G' (p0 K) := by
-    rw [← hHG', rhoEquiv_apply, rho_mul, Module.End.mul_apply]
+    rw [← hHG', rhoEquiv_apply, rho_mul, mul_apply_eq_comp]
   have hU : conjSub (rhoEquiv K H) (U0 K) = U0 K := U0_norm (rhoEquiv K H) hΓ ⟨c₁, hc₁, hHp⟩
   have hline : (Submodule.span K {p0 K}).map (rhoEquiv K H : Cube K →ₗ[K] Cube K) =
       Submodule.span K {p0 K} := by
@@ -677,7 +677,7 @@ private theorem s81b2e_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
 private theorem s81b2e_rho_p0_ne_zero (G : GL (Fin 6) K) : rho K G (p0 K) ≠ 0 := by
   intro h0
   have h1 : rho K G⁻¹ (rho K G (p0 K)) = p0 K := by
-    rw [← Module.End.mul_apply, ← rho_mul, inv_mul_cancel, s81b2e_rho_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, s81b2e_rho_one, one_apply_eq_self]
   rw [h0, map_zero] at h1
   exact p0_ne_zero (K := K) h1.symm
 
@@ -776,9 +776,9 @@ theorem a5_rank4 : ∀ g₁ ∈ Gam K, ∀ g₂ ∈ Gam K,
     rho_p0_eq_smul_of_imgS0_eq (G := H) (G' := 1) (hH1.trans a5_imgS0_one.symm)
   obtain ⟨c', hc', hcG⟩ := rho_p0_eq_smul_of_imgS0_eq hH2
   have e3 : rhoEquiv K H (rhoEquiv K G₁ (p0 K)) = rho K (H * G₁) (p0 K) := by
-    simp only [rhoEquiv_apply, rho_mul, Module.End.mul_apply]
+    simp only [rhoEquiv_apply, rho_mul, mul_apply_eq_comp]
   refine ⟨rhoEquiv K H, hHmem, ⟨c, hc, ?_⟩, ⟨c', hc', ?_⟩⟩
-  · rw [rhoEquiv_apply, hcH, a5_rho_one, Module.End.one_apply]
+  · rw [rhoEquiv_apply, hcH, a5_rho_one, one_apply_eq_self]
   · rw [e3, hcG, rhoEquiv_apply]
 
 theorem U0_card [Finite K] : Nat.card (U0 K) = Nat.card K ^ 9 := by

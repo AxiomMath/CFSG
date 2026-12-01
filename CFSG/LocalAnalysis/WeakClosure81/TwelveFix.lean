@@ -89,13 +89,13 @@ theorem twelveOneK_aa {G A : Subgroup (LGL 2 V)} {g : LGL 2 V} (h : Hyp121K G A 
     rw [twelveOneK_sum h]; exact Submodule.mem_sup_right hvB
   have hau : a u = u := commSub_le_fixSub_of_quadratic h.quadratic huA a ha
   have hagv : ag v = v := commSub_le_fixSub_of_quadratic hquadB hvB ag hb
-  have haav : a (a v) = v := by rw [← LinearEquiv.mul_apply, hss]; rfl
+  have haav : a (a v) = v := by rw [← mul_apply_eq_comp, hss]; rfl
   have hz : (ag u - u) - (a v - v) ∈ cE G := by
     have h1 : a ((a * ag) x - x) ∈ cE G := map_mem_cE G (hAG ha) haa
     have h2 : a ((a * ag) x - x) = (ag u - u) - (a v - v) := by
-      have hss' : ∀ y : V, a (a y) = y := fun y => by rw [← LinearEquiv.mul_apply, hss]; rfl
+      have hss' : ∀ y : V, a (a y) = y := fun y => by rw [← mul_apply_eq_comp, hss]; rfl
       rw [show x = u + v from huv.symm]
-      simp only [LinearEquiv.mul_apply, map_add, map_sub, hss', hagv, hau]
+      simp only [mul_apply_eq_comp, map_add, map_sub, hss', hagv, hau]
       abel
     rwa [h2] at h1
   have hzA : ag u - u ∈ commSub (cj g A) := sub_mem_commSub (cj g A) hb u

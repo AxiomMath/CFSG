@@ -82,10 +82,10 @@ theorem exists_mem_Rbar_sq {t : S.O} {ht : t ∈ S.Lbar g} (H : Hyp4 S g) (hL : 
   have e2v : LinearEquiv.transvection hφ₂A' v = v + A := by
     rw [LinearEquiv.transvection.apply, hφ₂v', one_smul]
   have hσA : σ A = v := by
-    rw [hσ, LinearEquiv.mul_apply, e2A, LinearEquiv.transvection.apply, hφ₁A, one_smul,
+    rw [hσ, mul_apply_eq_comp, e2A, LinearEquiv.transvection.apply, hφ₁A, one_smul,
       ← add_assoc, vec_add_self, zero_add]
   have hσv : σ v = A + v := by
-    rw [hσ, LinearEquiv.mul_apply, e2v, LinearEquiv.transvection.apply, map_add, hφ₁v, hφ₁A,
+    rw [hσ, mul_apply_eq_comp, e2v, LinearEquiv.transvection.apply, map_add, hφ₁v, hφ₁A,
       show (1 : ZMod 2) + 1 = 0 from rfl, zero_smul, add_zero, add_comm]
   have hσR : σ ∈ RmodN S g t := by
     rw [hL.eq_top]

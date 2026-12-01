@@ -28,7 +28,7 @@ theorem eq_smul_one_add_smul_of_commute {k V : Type*} [Field k] [AddCommGroup V]
       have := congrArg (fun f : V →ₗ[k] V => f v) hB
       simpa using this
     show B (t v) = (a • (1 : V →ₗ[k] V) + c • t) (t v)
-    rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, Module.End.one_apply, h1,
+    rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, one_apply_eq_self, h1,
       hBv, map_add, map_smul, map_smul]
 
 end CFSG.LocalAnalysis

@@ -11,11 +11,11 @@ open Subgroup QuadraticMap CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicSta
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem cSide_cent_isExtraspecial [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ : C}
     (hρ : Odd (orderOf ρ))
-    (hfix : Nat.card {v : Additive (Abelianization Q) // conjLinEquiv hQn ρ v = v} = 16)
+    (hfix : Nat.card {v : Additive (Group.Abelianization Q) // conjLinEquiv hQn ρ v = v} = 16)
     (hnd : cSideFixedNondeg (extraspecialQuadForm hE) (conjLinEquiv hQn ρ)) :
     CFSG.IsExtraspecial 2 ↥(Q ⊓ Subgroup.centralizer ({ρ} : Set C)) ∧
       Nat.card ↥(Q ⊓ Subgroup.centralizer ({ρ} : Set C)) = 2 ^ 5 := by

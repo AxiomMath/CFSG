@@ -286,7 +286,9 @@ theorem concA_of_outer_elt_quot {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgro
     have hA₁N : Ā₁ ≤ N := by
       rintro f ⟨⟨x, hx, rfl⟩, hfI⟩
       refine ⟨hfI, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← hΓ₁b, ← map_mul, ← map_mul, hB.comm hx hbB]
+      rw [← hΓ₁b]
+      show Γ₁ x * Γ₁ b = Γ₁ b * Γ₁ x
+      rw [← map_mul, ← map_mul, hB.comm hx hbB]
     have hV3 : IsPGroup 3 ((vAd ζ hζ).subgroupOf N) := fun f => ⟨1, by
       apply Subtype.ext
       apply Subtype.ext

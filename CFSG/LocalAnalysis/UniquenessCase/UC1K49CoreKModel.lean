@@ -92,7 +92,7 @@ theorem isQ8D8_commutator_le_inf_centralizer {N : Subgroup G} (h : IsQ8D8 N) :
   exact Z.mul_mem (Z.mul_mem hab2 ha2) hb2
 
 theorem pCore_alt5_eq_bot : CFSG.pCore 2 (alternatingGroup (Fin 5)) = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
     Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (α := Fin 5) (by simp))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -327,6 +327,7 @@ theorem section_centralizer_le_of_perfect {K W : Subgroup G} (hperf : ⁅K, K⁆
 theorem isSimpleGroup_of_isAlt5 {Q : Type} [Group Q] (h : CFSG.Quasithin.IsAlt 5 Q) :
     IsSimpleGroup Q := by
   obtain ⟨e⟩ := h
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 theorem exists_orderOf_eq_five_of_alt5 {K W : Subgroup G}

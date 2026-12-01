@@ -72,8 +72,9 @@ theorem rk_le_four_of_avoid {V : Type} [CommGroup V] (ρ : ↥M24g →* MulAut V
     have h1 : Nat.card ↥I ∣ 2 ^ 5 := by
       rw [hcardW] at hdvd
       rwa [show (32 : ℕ) = 2 ^ 5 by norm_num] at hdvd
+    have h5' : 5 ≤ multiplicity 2 (Nat.card ↥I) := by rwa [Nat.padicValNat_def] at h5
     have h2 : 2 ^ 5 ∣ Nat.card ↥I :=
-      (pow_dvd_pow 2 h5).trans pow_padicValNat_dvd
+      (pow_dvd_pow 2 h5').trans (pow_multiplicity_dvd 2 (Nat.card ↥I))
     have h3 : (2 : ℕ) ^ 5 = Nat.card ↥I := Nat.dvd_antisymm h2 h1
     rw [← h3]
     norm_num

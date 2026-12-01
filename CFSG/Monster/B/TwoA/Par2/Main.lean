@@ -43,7 +43,7 @@ theorem bigPhi_surjective :
   obtain ⟨r, hr, hrc⟩ := blk_R2_transitive rest2 hx cQ_mem_blk
   have hm : r * n ∈ H2 := by
     refine ⟨Ntwo.mul_mem (R2_le_Ntwo hr) n.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← mul_inv_eq_iff_eq_mul]
+    rw [commute_iff_eq, ← mul_inv_eq_iff_eq_mul]
     calc r * (n : Dfull) * cQ * (r * n)⁻¹ = r * ((n : Dfull) * cQ * (n : Dfull)⁻¹) * r⁻¹ := by
           group
       _ = cQ := hrc

@@ -76,7 +76,7 @@ theorem abelian_replacement_difference_le_normal (target normal : Subgroup Group
   rintro _ ⟨element, rfl⟩
   change element.val⁻¹ * conjugator * element.val * conjugator⁻¹ ∈ normal
   have conjugated : element.val⁻¹ * conjugator * (element.val⁻¹)⁻¹ ∈ normal :=
-    Subgroup.Normal.conj_mem inferInstance conjugator member element.val⁻¹
+    Subgroup.Normal.conj_mem conjugator member element.val⁻¹
   have contained := normal.mul_mem conjugated (normal.inv_mem member)
   simpa only [inv_inv] using contained
 

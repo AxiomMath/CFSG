@@ -819,7 +819,7 @@ private theorem ec_lemmaT
     exact odd_card_oddCoreOf _
   have hPβ : P ≤ centralizer ({π x'} : Set _) := by
     rintro _ ⟨q, hq, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp
       ((inf_le_right : C ⊓ cen x ≤ cen x) (oddCoreOf_le _ hq)))
@@ -1157,7 +1157,7 @@ private theorem ec_claimA
     exact hPodd'
   have hPβ : Pb ≤ centralizer ({π ⟨a, hab⟩} : Set _) := by
     rintro _ ⟨q, hq, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (oddCoreOf_le _ hq.1))
   have hPn : centralizer ({π ⟨a, hab⟩} : Set _) ≤ normalizer (Pb : Set _) := by

@@ -284,7 +284,7 @@ theorem exists_data (hr : 3 ≤ r) (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 0) (
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih, hquad, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih, hquad, pow_succ]
       ring
   obtain ⟨-, a, -, ha⟩ := schur_tail (m := r) (by omega) hirr (((S.toLinear hσ) ^ N).toAddEquiv)
     (RingEquiv.refl K) (fun a v => by simp) (S.μ ^ N) (fun v => by simpa using hGQ N v)

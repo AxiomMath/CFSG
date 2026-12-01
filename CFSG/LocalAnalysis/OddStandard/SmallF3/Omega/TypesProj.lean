@@ -128,7 +128,7 @@ theorem commSp_piOrth_mul {t : OGroup Q} (htt : t * t = 1) : commSp (piOrth Q * 
   rw [mem_commSp_iff (piOrth_mul_mul_self htt), mem_fixSp_iff]
   change ((piOrth Q : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) v = -v ↔
     (t : V ≃ₗ[ZMod 3] V) v = v
-  rw [LinearEquiv.mul_apply, coe_piOrth_apply, neg_inj]
+  rw [mul_apply_eq_comp, coe_piOrth_apply, neg_inj]
 
 theorem invType_piOrth_mul (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1) :
     invType (piOrth Q * t) =

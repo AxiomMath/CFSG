@@ -61,7 +61,7 @@ theorem fixed_of_central_displacement {Q : Type*} [Group Q] (σ : Q →* Q) (L :
         rw [map_mul, mul_inv_rev,
           show (σ y)⁻¹ * (σ x)⁻¹ * ((x : Q) * y) = (σ y)⁻¹ * ((σ x)⁻¹ * x) * y by group, hx]
         group) }
-  have hker : commutator L ≤ displacement.ker := Abelianization.commutator_subset_ker _
+  have hker : commutator L ≤ displacement.ker := Group.Abelianization.commutator_le_ker _
   rw [Group.IsPerfect.commutator_eq_top] at hker
   intro x hx
   have hone : displacement ⟨x, hx⟩ = 1 := hker (Subgroup.mem_top _)

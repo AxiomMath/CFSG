@@ -64,7 +64,7 @@ theorem centralizes_of_commutator_mem_center {Q : Subgroup Y} (hQ : commutator �
               simp only [commutatorElement_def]
               group
           _ = ⁅s, (a : Y)⁆ * ⁅s, (b : Y)⁆ := by rw [hb]; group }
-  have hker : commutator ↥Q ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro q hq
   have hmem : (⟨q, hq⟩ : ↥Q) ∈ φ.ker := hker (by rw [hQ]; exact Subgroup.mem_top _)
   have h1 : ⁅s, q⁆ = 1 :=

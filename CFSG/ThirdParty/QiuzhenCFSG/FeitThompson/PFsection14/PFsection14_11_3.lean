@@ -1865,7 +1865,7 @@ public theorem section14_exists_conj_prime_order_mem_sylow_centralized_of_not_co
   have hcomm : Commute (y * g * y⁻¹) a := by
     dsimp [a]
     simpa [mul_assoc] using hcomm_xg.symm.conj y
-  exact ⟨by simp, by simpa [Subgroup.mem_centralizer_singleton_iff] using hcomm.eq⟩
+  exact ⟨by simp, Subgroup.mem_centralizer_singleton_iff.mpr hcomm⟩
 
 public theorem section14_exists_conj_typeP_MF_element_centralized_of_not_coprime_order
     {G : Type u} [Group G] [Finite G]

@@ -107,7 +107,7 @@ theorem exists_coreFamily_su_pDiv (h : UnitaryFieldData 2 f K) {A : Subgroup (GL
     refine le_inf (hSadj.1 c) ?_
     have hq : CFSG.IsQuasisimple ((S c).map (Units.map Φ.toMonoidHom)) := hSadj.2.2.1 c
     rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hq]
-    exact (Subgroup.commutator_mono le_top le_top).trans (Abelianization.commutator_subset_ker _)
+    exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hSadj.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔
       (g : Matrix (Fin n) (Fin n) K).det = 1 := fun g => by

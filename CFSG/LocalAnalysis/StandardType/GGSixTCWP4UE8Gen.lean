@@ -61,7 +61,7 @@ theorem exists_pow_rhoLin_eq_one
   refine (Pi.basisFun ℤ (Fin Tag.E8.rank)).ext fun i => ?_
   have h1 := hiter (orderOf σ) ⟨Pi.single i 1, isRoot_single .E8 i⟩
   rw [hσ] at h1
-  rw [Pi.basisFun_apply, Module.End.one_apply, Module.End.pow_apply]
+  rw [Pi.basisFun_apply, one_apply_eq_self, pow_apply_eq_iterate]
   exact h1.symm
 
 theorem rhoMatrixOfSetup_pow_eq_one

@@ -52,6 +52,7 @@ theorem a2pos_lt : ∀ p ∈ A2l, a2pos p < 12 := by decide +kernel
 theorem a2_chain_cases : ∀ p ∈ A2l, ∀ q ∈ A2l, a2add p q ∈ A2l →
     (((a2pos p, a2pos q), [(1, 1, a2pos (a2add p q), a2sign p q)]) ∈ g2CommPairs) ∨
     (((a2pos q, a2pos p), [(1, 1, a2pos (a2add p q), -a2sign p q)]) ∈ g2CommPairs) := by
+  set_option synthInstance.maxSize 1000 in
   decide +kernel
 
 theorem a2_nil_cases : ∀ p ∈ A2l, ∀ q ∈ A2l, p ≠ q → a2add p q ≠ (0, 0) → a2add p q ∉ A2l →

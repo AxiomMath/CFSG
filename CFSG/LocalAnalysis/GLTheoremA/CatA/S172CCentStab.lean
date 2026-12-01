@@ -53,7 +53,7 @@ private theorem polar_eq_zero_of_eigen_aux2 (hBb : IsElemAbelian p Bb) {b g : �
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
-    simp only [pow_succ', LinearEquiv.mul_apply,
+    simp only [pow_succ', mul_apply_eq_comp,
       apply_comm_of_isElemAbelian hBb hb hg (((g : V ≃ₗ[F] V) ^ n) x), ih x]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -76,7 +76,7 @@ private theorem polar_eq_zero_of_eigen_aux8 {g : ↥(orthDerived Q)} {t : F} {y 
     intro n
     induction n with
     | zero => simpa using hy
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hGstab _ ih
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hGstab _ ih
   refine Submodule.sum_mem _ fun j _ => ?_
   rw [← pow_mul]
   exact hGpow_mem (k * j)
@@ -100,7 +100,7 @@ private theorem polar_eq_zero_of_eigen_aux9 (hp : p.Prime) {g : ↥(orthDerived 
       exact h
     have hSS' : (rho : V →ₗ[F] V) (S y) = S y := by
       have := congrArg (fun f : V →ₗ[F] V => f y) hSS
-      rw [Module.End.mul_apply] at this
+      rw [mul_apply_eq_comp] at this
       exact this
     have hSy : S y = ∑ j ∈ Finset.range p, ((rho ^ j : V ≃ₗ[F] V)) y := by
       rw [hSdef, LinearMap.sum_apply]
@@ -120,7 +120,7 @@ private theorem polar_eq_zero_of_eigen_aux9 (hp : p.Prime) {g : ↥(orthDerived 
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hSfix, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hSfix, ih]
   exact hfix k'
 
 private theorem exists_eigencomponents_aux1 {M : Type*} [AddCommMonoid M] (f : ℕ → M) {p : ℕ}
@@ -163,7 +163,7 @@ private theorem exists_eigencomponents_aux4 (hBb : IsElemAbelian p Bb) {g b : �
   have hterm (k : ℕ) : B ((G ^ ((p - (m : ℕ)) * k)) ((B ^ k) v))
       = (G ^ (m : ℕ)) ((G ^ ((p - (m : ℕ)) * (k + 1))) ((B ^ (k + 1)) v)) := by
     rw [polar_eq_zero_of_eigen_aux2 hBb hb hg ((p - (m : ℕ)) * k) ((B ^ k) v)]
-    rw [show B ((B ^ k) v) = (B ^ (k + 1)) v by rw [pow_succ', LinearEquiv.mul_apply]]
+    rw [show B ((B ^ k) v) = (B ^ (k + 1)) v by rw [pow_succ', mul_apply_eq_comp]]
     have hcoe : G ^ ((p - (m : ℕ)) * k) = G ^ (m : ℕ) * G ^ ((p - (m : ℕ)) * (k + 1)) := by
       rw [← pow_add]
       have harith : (m : ℕ) + (p - (m : ℕ)) * (k + 1) = p + (p - (m : ℕ)) * k := by
@@ -171,7 +171,7 @@ private theorem exists_eigencomponents_aux4 (hBb : IsElemAbelian p Bb) {g b : �
         have hm : (m : ℕ) + (p - (m : ℕ)) = p := Nat.add_sub_cancel' (le_of_lt m.isLt)
         omega
       rw [harith, pow_add, hGp', one_mul]
-    rw [hcoe, LinearEquiv.mul_apply]
+    rw [hcoe, mul_apply_eq_comp]
   have hshift : ∑ k ∈ Finset.range p,
         (G ^ (m : ℕ)) ((G ^ ((p - (m : ℕ)) * (k + 1))) ((B ^ (k + 1)) v))
       = ∑ k ∈ Finset.range p, (G ^ (m : ℕ)) ((G ^ ((p - (m : ℕ)) * k)) ((B ^ k) v)) := by
@@ -201,12 +201,12 @@ private theorem exists_eigencomponents_aux5 (hBb : IsElemAbelian p Bb) {g b : �
     intro k
     induction k with
     | zero => simpa using hvN
-    | succ k ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hN b hb _ ih
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp]; exact hN b hb _ ih
   have hGN : ∀ n, ∀ u ∈ N, (((g : V ≃ₗ[F] V) ^ n) u) ∈ N := by
     intro n
     induction n with
     | zero => intro u hu; simpa using hu
-    | succ n ih => intro u hu; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hN g hg _ hu)
+    | succ n ih => intro u hu; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hN g hg _ hu)
   have hGstab : ∀ u ∈ quadKer (g : V ≃ₗ[F] V) t,
       (g : V ≃ₗ[F] V) u ∈ quadKer (g : V ≃ₗ[F] V) t := by
     intro u hu
@@ -227,12 +227,12 @@ private theorem exists_eigencomponents_aux5 (hBb : IsElemAbelian p Bb) {g b : �
     intro n
     induction n with
     | zero => intro u hu; simpa using hu
-    | succ n ih => intro u hu; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hGstab _ hu)
+    | succ n ih => intro u hu; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hGstab _ hu)
   have hBNQ : ∀ k, (((b : V ≃ₗ[F] V) ^ k) v) ∈ quadKer (g : V ≃ₗ[F] V) t := by
     intro k
     induction k with
     | zero => simpa using hvQ
-    | succ k ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hBstab _ ih
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp]; exact hBstab _ ih
   refine Submodule.mem_inf.2 ⟨?_, ?_⟩
   · exact N.smul_mem _ (Submodule.sum_mem _ fun k _ => hGN _ _ (hBN k))
   · exact (quadKer (g : V ≃ₗ[F] V) t).smul_mem _
@@ -274,7 +274,7 @@ private theorem exists_eigencomponents_aux7 (hp : p.Prime) (hBb : IsElemAbelian 
     intro k
     induction k with
     | zero => simpa using hvQ
-    | succ k ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hBstab _ ih
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp]; exact hBstab _ ih
   have hBkQ := hBkQ_all k
   have hGkp : (((g : V ≃ₗ[F] V) ^ k) : V ≃ₗ[F] V) ^ p = 1 := by
     rw [← pow_mul, mul_comm k p, pow_mul, hGp, one_pow]
@@ -362,7 +362,7 @@ private theorem polar_eq_zero_of_eigen_aux4 {g : ↥(orthDerived Q)} {t : F}
     rintro rfl
     exact ht 1 (by simpa [one_add_one_eq_two] using (CharTwo.two_eq_zero : (2 : F) = 0))
   have hGG : (g : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V) x) = x := by
-    rw [← LinearEquiv.mul_apply, ← pow_two, hGp]
+    rw [← mul_apply_eq_comp, ← pow_two, hGp]
     rfl
   have hxq := mem_quadKer_iff.1 hx
   rw [hGG] at hxq
@@ -426,7 +426,7 @@ private theorem polar_eq_zero_of_eigen_aux7 (hBb : IsElemAbelian p Bb) {g : ↥(
     have h2 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup
       (Subgroup.pow_mem (TauCeti.QuadraticMap.orthogonalGroup Q) hGO m) x
       (((g : V ≃ₗ[F] V) ^ (m' + (p - 1) * m)) z)
-    rw [hbx, hz, hGk, LinearEquiv.mul_apply] at h1
+    rw [hbx, hz, hGk, mul_apply_eq_comp] at h1
     exact h1.symm.trans h2
   intro j
   induction j with
@@ -436,10 +436,10 @@ private theorem polar_eq_zero_of_eigen_aux7 (hBb : IsElemAbelian p Bb) {g : ↥(
         ((g : V ≃ₗ[F] V) ^ m') ((((g : V ≃ₗ[F] V) ^ (m' + (p - 1) * m)) ^ j) y) := by
       rw [← pow_mul, polar_eq_zero_of_eigen_aux2 hBb hb hg
         ((m' + (p - 1) * m) * j) y, hby,
-        ← LinearEquiv.mul_apply, ← pow_add, ← LinearEquiv.mul_apply, ← pow_add,
+        ← mul_apply_eq_comp, ← pow_add, ← mul_apply_eq_comp, ← pow_add,
         Nat.add_comm ((m' + (p - 1) * m) * j) m']
     have hs := hstep ((((g : V ≃ₗ[F] V) ^ (m' + (p - 1) * m)) ^ j) y) hz
-    rw [pow_succ', LinearEquiv.mul_apply, ← hs, ih]
+    rw [pow_succ', mul_apply_eq_comp, ← hs, ih]
 
 omit [Finite F] [FiniteDimensional F V] in
 private theorem polar_eq_zero_of_eigen_aux10 (hp : p.Prime) (hp2ne : p ≠ 2)
@@ -495,7 +495,7 @@ private def exists_stab_max_vector_aux1 (Bb : Subgroup ↥(orthDerived Q)) (v : 
     Subgroup ↥(orthDerived Q) where
   carrier := {b | b ∈ Bb ∧ (b : V ≃ₗ[F] V) v = v}
   mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hb.2, ha.2]⟩
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hb.2, ha.2]⟩
   one_mem' := ⟨one_mem _, rfl⟩
   inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by
     rw [Subgroup.coe_inv]
@@ -562,19 +562,19 @@ private theorem exists_stab_max_vector_aux4 (hBb : IsElemAbelian p Bb) {g b : �
       (b : V ≃ₗ[F] V) * ((g : V ≃ₗ[F] V) ^ (p - mm)) := by
     simp only [c, Subgroup.coe_mul, Subgroup.coe_pow]
   have hcfix_w : (c : V ≃ₗ[F] V) (w m) = w m := by
-    rw [hcoe_c, LinearEquiv.mul_apply,
+    rw [hcoe_c, mul_apply_eq_comp,
       polar_eq_zero_of_eigen_aux2 hBb hb hg (p - mm) (w m), hweig,
-      ← LinearEquiv.mul_apply, ← pow_add, Nat.sub_add_cancel hmm_lt.le, hGp]
+      ← mul_apply_eq_comp, ← pow_add, Nat.sub_add_cancel hmm_lt.le, hGp]
     rfl
   have hcstab : c ∈ exists_stab_max_vector_aux1 Bb (w m) := by
     rw [exists_stab_max_vector_aux2]; exact ⟨hcB, hcfix_w⟩
   have hcstabv : c ∈ exists_stab_max_vector_aux1 Bb v := heq.symm ▸ hcstab
   have hcv : (c : V ≃ₗ[F] V) v = v := (exists_stab_max_vector_aux2.mp hcstabv).2
   have hcv' : (b : V ≃ₗ[F] V) (((g : V ≃ₗ[F] V) ^ (p - mm)) v) = v := by
-    rw [hcoe_c, LinearEquiv.mul_apply] at hcv
+    rw [hcoe_c, mul_apply_eq_comp] at hcv
     exact hcv
   have hGy : ((g : V ≃ₗ[F] V) ^ mm) (((g : V ≃ₗ[F] V) ^ (p - mm)) v) = v := by
-    rw [← LinearEquiv.mul_apply, ← pow_add, Nat.add_sub_cancel' hmm_lt.le, hGp]
+    rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hmm_lt.le, hGp]
     rfl
   have h1 : (b : V ≃ₗ[F] V) (((g : V ≃ₗ[F] V) ^ mm) (((g : V ≃ₗ[F] V) ^ (p - mm)) v)) =
       ((g : V ≃ₗ[F] V) ^ mm) ((b : V ≃ₗ[F] V) (((g : V ≃ₗ[F] V) ^ (p - mm)) v)) :=

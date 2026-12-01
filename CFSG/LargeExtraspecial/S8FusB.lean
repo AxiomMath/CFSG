@@ -58,7 +58,7 @@ theorem apply_cl_eq_of_mem_normalizer (H : Hyp4 S g) {x : S.O} (hxN : x ∈ norm
       rw [H.fixSub_eq]; exact Submodule.mem_span_singleton_self _
     have h1 := (mem_fixSub S).mp ha _ hl'
     change ((x⁻¹ * l * x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _ = _ at h1
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
     calc (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
         (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt)

@@ -58,7 +58,7 @@ theorem le_normalizer_V_of_Vv_F4 (h1326 : Input1326Two_F4)
       exact congrArg Subtype.val (S.frame.ψ.injective hc)
 
     have hk : (l' : G)⁻¹ * g * l ∈ Subgroup.centralizer ({S.v12} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have e1 : (l' : G)⁻¹ * g * l * S.v12 =
           (l' : G)⁻¹ * (g * ((l : G) * S.v12 * (l : G)⁻¹) * g⁻¹) * (g * l) := by group
       rw [e1, ← hl'w]

@@ -97,11 +97,10 @@ theorem map_centralizer_singleton {X' : Type*} [Group X'] (e : X ≃* X') (x : X
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := congrArg e h
+    have := h.map e.toMonoidHom
     simpa using this
   · intro h
-    apply e.injective
-    simpa using h
+    simpa using h.map e.symm.toMonoidHom
 
 theorem inf_centralizer_eq_map (M : Subgroup X) (x : ↥M) :
     M ⊓ Subgroup.centralizer ({(x : X)} : Set X) =

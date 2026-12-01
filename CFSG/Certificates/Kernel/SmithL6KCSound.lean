@@ -144,7 +144,7 @@ theorem tvMat_mul_self {p : Nat} (hp : form (p % 64) (p / 64) = false) :
   have hsq : vecMulVec (dec6 (p / 64)) (dec6 (p % 64)) * vecMulVec (dec6 (p / 64)) (dec6 (p % 64))
       = 0 := by
     ext i j
-    simp only [mul_apply, vecMulVec_apply, Matrix.zero_apply]
+    simp only [Matrix.mul_apply, vecMulVec_apply, Matrix.zero_apply]
     have e : ∑ k, dec6 (p / 64) i * dec6 (p % 64) k * (dec6 (p / 64) k * dec6 (p % 64) j) =
         dec6 (p / 64) i * dec6 (p % 64) j * (dec6 (p % 64) ⬝ᵥ dec6 (p / 64)) := by
       rw [dotProduct, Finset.mul_sum]
@@ -205,7 +205,7 @@ theorem uaWC_act (G : List Nat) : ∀ a c, vP (uaWC G a c) = psiV G a *ᵥ vP c 
     rw [uaWC_cons, psiV, psiF]
     cases a.testBit 0
     · exact ih (a / 2) c
-    · simp only [_root_.Bool.cond_true, ite_true]
+    · simp only [Bool.cond_true, ite_true]
       rw [vP_conjF, fP_conjF, (ih (a / 2) c).1, (ih (a / 2) c).2, mulVec_mulVec, mulVec_mulVec]
       exact ⟨rfl, rfl⟩
 
@@ -252,7 +252,7 @@ theorem toM_psiM (G : List Nat) : ∀ a, toM (psiM G a) = psiV G a := by
     rw [psiV]
     cases a.testBit 0
     · exact ih _
-    · simp only [_root_.Bool.cond_true, ite_true]
+    · simp only [Bool.cond_true, ite_true]
       rw [toM_mulM (length_tvM g), toM_tvM, ih]
 
 @[expose] noncomputable def liftV (L : List Nat) : Nat → Matrix (Fin 6) (Fin 6) (ZMod 2)

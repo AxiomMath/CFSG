@@ -60,11 +60,11 @@ theorem eq_bot_of_le_centralizer_statedSp {z : StatedSp n K} (hz : Odd (orderOf 
         Module.End K (Fin n ⊕ Fin n → K)) v ∈ F := by
     intro c hc v hv g hg
     have h1 := hv _ (hQN c⁻¹ (inv_mem hc) g hg)
-    rw [inv_inv, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply] at h1
+    rw [inv_inv, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
     have h2 := congrArg ((c : LinearMap.GeneralLinearGroup K (Fin n ⊕ Fin n → K)) :
       Module.End K (Fin n ⊕ Fin n → K)) h1
-    rwa [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply] at h2
+    rwa [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self] at h2
   have hxC : x ∈ unitaryCentralizer (spForm n K) x :=
     mem_unitaryCentralizer.mpr ⟨H.isom, Commute.refl _⟩
   have hFa : ∀ a ∈ primaryFactors (x : Module.End K (Fin n ⊕ Fin n → K)),
@@ -93,7 +93,7 @@ theorem eq_bot_of_le_centralizer_statedSp {z : StatedSp n K} (hz : Odd (orderOf 
     intro v
     have hsum := congrArg (fun T : Module.End K (Fin n ⊕ Fin n → K) => T v)
       (sum_primaryProjection H.squarefree)
-    simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+    simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
     rw [← hsum]
     exact F.sum_mem fun a ha => hFa a ha (primaryProjection_mem H.squarefree ha v)
   rw [eq_bot_iff]

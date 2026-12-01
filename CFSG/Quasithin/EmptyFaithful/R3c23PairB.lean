@@ -59,11 +59,11 @@ private theorem pairB_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd
   have hu' : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hu
   have hw' : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hw
   have h1 : padicValNat 2 (2 ^ a * u) = a := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hu.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hu', add_zero]
+    rw [Nat.padicValNat_def, multiplicity_base_pow_mul (by norm_num : 1 < 2) hu.pos.ne',
+      multiplicity_eq_zero_of_not_dvd hu', zero_add]
   have h2 : padicValNat 2 (2 ^ b * w) = b := by
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) hw.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hw', add_zero]
+    rw [Nat.padicValNat_def, multiplicity_base_pow_mul (by norm_num : 1 < 2) hw.pos.ne',
+      multiplicity_eq_zero_of_not_dvd hw', zero_add]
   rw [← h1, ← h2, h]
 
 private theorem pairB_odd_two_pow_sub_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k - 1) := by

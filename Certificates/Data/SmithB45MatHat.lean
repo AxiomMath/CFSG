@@ -18,9 +18,9 @@ open CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H13.A5.M12
 @[expose] def predR {P : Type*} (n : ℕ) (act : P → ℕ → ℕ) (l : List P) : Bool :=
   l.isEmpty || decide (2 * l.length ≤ n - Nat.log 2 (fixMasks n act l).length)
 
-@[expose] def inv12s2F [Fact (T12s2.check = true)] : List T12s2.Elem := T12s2.invols
+@[expose] def inv12s2F : List T12s2.Elem := T12s2.invols
 
-@[expose] def pos12s2F [Fact (T12s2.check = true)] (x : T12s2.Elem) : ℕ :=
+@[expose] def pos12s2F (x : T12s2.Elem) : ℕ :=
   (T12s2.posArr inv12s2F)[x.idx]!
 
 end CFSG.Quasithin.B45Mat

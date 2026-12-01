@@ -70,7 +70,7 @@ theorem eq_zero_or_eq_of_ker_le {φ ψ : Dual (ZMod 2) E} (hψ : ψ ≠ 0)
       rw [LinearEquiv.symm_apply_eq, ht₁t₁]
     obtain ⟨t₂, ht₂, ht₂x⟩ := hφ (t₁ d) (by rw [hφt₁, hd])
     refine ⟨t₁⁻¹ * t₂ * t₁, T.mul_mem (T.mul_mem (T.inv_mem ht₁) ht₂) ht₁, fun x => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht₂x, ht₁inv, map_add, map_smul, ht₁t₁,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ht₂x, ht₁inv, map_add, map_smul, ht₁t₁,
       ht₁t₁, hφt₁]
   smul_mem' c φ hφ d hd := by
     rcases zmod_two_eq_zero_or_one c with rfl | rfl
@@ -151,7 +151,7 @@ theorem fix_of_commute_transvections {φ : Dual (ZMod 2) E} (hφ : φ ≠ 0)
     · exact h0
     · exact absurd h1 (hne v)
   have h1 := LinearEquiv.congr_fun (hg w hw) (g.symm e)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, transvection_apply, transvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply, transvection_apply,
     map_add, map_smul, LinearEquiv.apply_symm_apply] at h1
   have h2 := add_left_cancel h1
   rcases zmod_two_eq_zero_or_one (φ (g.symm e)) with h0 | h0

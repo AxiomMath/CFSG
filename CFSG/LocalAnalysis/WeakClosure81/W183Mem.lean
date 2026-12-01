@@ -25,7 +25,7 @@ private theorem w183_mQuot_le_iStar (x : Ctx188 D V₀ V H i j) {h : G}
   unfold E3.mQuot
   rw [hrel]
   have h2 : padicValNat 2 2 = 1 := by
-    simp
+    rw [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
   rw [h2]
   exact x.iStar_pos
 

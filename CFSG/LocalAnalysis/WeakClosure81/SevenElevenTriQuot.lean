@@ -40,10 +40,10 @@ private lemma triaQuot_factorRep_sub_one_mk {Γ A : Type} [Group Γ] [AddCommGro
     (g : Γ) (x : U'.toSubmodule) :
     (factorRep U U' g - 1) (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk ((U'.toRepresentation g - 1) x) := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, factorRep_mk]
+  rw [LinearMap.sub_apply, one_apply_eq_self, factorRep_mk]
   show (factorSub U U').mkQ (U'.toRepresentation g x) - (factorSub U U').mkQ x =
     (factorSub U U').mkQ ((U'.toRepresentation g - 1) x)
-  rw [← map_sub, LinearMap.sub_apply, Module.End.one_apply]
+  rw [← map_sub, LinearMap.sub_apply, one_apply_eq_self]
 
 private lemma triaQuot_factorRep_sub_one_mul {Γ A : Type} [Group Γ] [AddCommGroup A]
     [Module (ZMod 2) A] {ρ : Representation (ZMod 2) Γ A} (U U' : Subrepresentation ρ)
@@ -53,14 +53,14 @@ private lemma triaQuot_factorRep_sub_one_mul {Γ A : Type} [Group Γ] [AddCommGr
     refine LinearMap.ext fun x => ?_
     apply Subtype.ext
     have hx := congrArg (fun f : Module.End (ZMod 2) A => f x.1) h
-    simpa only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simpa only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply, Submodule.coe_sub, Submodule.coe_zero,
       triaQuot_toRepresentation_coe] using hx
   refine LinearMap.ext fun y => ?_
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective (p := factorSub U U') y
-  simp only [Module.End.mul_apply, LinearMap.zero_apply, triaQuot_factorRep_sub_one_mk]
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply, triaQuot_factorRep_sub_one_mk]
   rw [show (U'.toRepresentation d - 1) ((U'.toRepresentation e - 1) x) = 0 from by
-    rw [← Module.End.mul_apply, hres, LinearMap.zero_apply]]
+    rw [← mul_apply_eq_comp, hres, LinearMap.zero_apply]]
   rfl
 
 private lemma triaQuot_factorRep_sub_one_braid {Γ A : Type} [Group Γ] [AddCommGroup A]
@@ -73,11 +73,11 @@ private lemma triaQuot_factorRep_sub_one_braid {Γ A : Type} [Group Γ] [AddComm
     refine LinearMap.ext fun x => ?_
     apply Subtype.ext
     have hx := congrArg (fun f : Module.End (ZMod 2) A => f x.1) h
-    simpa only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simpa only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_sub, triaQuot_toRepresentation_coe] using hx
   refine LinearMap.ext fun y => ?_
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective (p := factorSub U U') y
-  simp only [Module.End.mul_apply, triaQuot_factorRep_sub_one_mk]
+  simp only [mul_apply_eq_comp, triaQuot_factorRep_sub_one_mk]
   rw [show (U'.toRepresentation d - 1) ((U'.toRepresentation e - 1)
       ((U'.toRepresentation d - 1) x)) = (U'.toRepresentation d - 1) x from by
     show ((U'.toRepresentation d - 1) * (U'.toRepresentation e - 1)

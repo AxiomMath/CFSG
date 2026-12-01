@@ -285,8 +285,12 @@ theorem exc3_oddCore_centralizer_eq_bot_E7
       (adjointGroup .E7 (GaloisField 3 1)).subtype_injective).mp hN
   · exact h2
 
+instance e7Data_valid_finite_minGroup : Finite ↥(e7Data_valid.minGroup (GaloisField 3 1)) := by
+  have : Finite (Module.End (GaloisField 3 1) (Fin e7Data.d →₀ GaloisField 3 1)) :=
+    Module.finite_of_finite (GaloisField 3 1)
+  infer_instance
+
 theorem exc3_e7_mem_fundamentalSubgroups (hadm : StatedLieAdmissible .E7 0 3 1)
-    [Finite ↥(e7Data_valid.minGroup (GaloisField 3 1))]
     (hZ2 : IsPGroup 2 (Subgroup.center ↥(e7Data_valid.minGroup (GaloisField 3 1))))
     {L : Subgroup ↥(e7Data_valid.minGroup (GaloisField 3 1))}
     {z : ↥(e7Data_valid.minGroup (GaloisField 3 1))} (hL : IsClassicalMember3 L z)

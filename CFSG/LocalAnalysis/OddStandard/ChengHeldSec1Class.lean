@@ -103,8 +103,8 @@ theorem no_fuse_pi {a : G} (ha : a ∈ A) : cj K.c.pi a ≠ d.q * K.c.pi := by
     rw [Sylow.coe_mapSurjective, hP]
     rintro _ ⟨s, hs, rfl⟩
     have hsp : s * p = p * s := Subtype.ext (K.D_central K.pi_mem_D (mem_subgroupOf.1 hs))
-    rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul, hsp]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply,
+      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hsp]
   have haC : (QuotientGroup.mk (⟨a, ha⟩ : ↥A) : ↥A ⧸ center ↥A) ∈
       centralizer {(QuotientGroup.mk p : ↥A ⧸ center ↥A)} := by
     have hmk : (QuotientGroup.mk ((⟨a, ha⟩ : ↥A)⁻¹ * p * ⟨a, ha⟩) : ↥A ⧸ center ↥A) =

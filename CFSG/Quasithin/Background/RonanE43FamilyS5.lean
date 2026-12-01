@@ -45,7 +45,7 @@ theorem IsA5Ext.subgroupOf {X : Type*} [Group X] {A V M : Subgroup X} (h : IsA5E
 theorem le_ker_of_normal_pGroup {B : Type*} [Group B] (φ : B →* alternatingGroup (Fin 5))
     (hφ : Function.Surjective φ) {N : Subgroup B} (hNn : N.Normal) (hN : IsPGroup 2 N) :
     N ≤ φ.ker := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hmapn : (N.map φ).Normal := hNn.map φ hφ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map φ) with hbot | htop
   · intro w hw

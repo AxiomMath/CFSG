@@ -114,7 +114,7 @@ theorem eq_of_lift (hperf : Group.IsPerfect S) {θ : S →* X} (hker : θ.ker �
         calc (β b)⁻¹ * (β a)⁻¹ * (α a * α b) = (β b)⁻¹ * ((β a)⁻¹ * α a) * α b := by group
           _ = (β a)⁻¹ * α a * (β b)⁻¹ * α b := by rw [← hc ((β b)⁻¹)]
           _ = (β a)⁻¹ * α a * ((β b)⁻¹ * α b) := by group }
-  have hcomm : commutator S ≤ d.ker := Abelianization.commutator_subset_ker d
+  have hcomm : commutator S ≤ d.ker := Group.Abelianization.commutator_le_ker d
   ext g
   have hg : g ∈ d.ker := hcomm (by rw [Group.isPerfect_def.mp hperf]; exact mem_top g)
   have h1 : (β g)⁻¹ * α g = 1 := congrArg Subtype.val hg

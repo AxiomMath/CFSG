@@ -86,14 +86,14 @@ theorem toBlock_longRootMatrix {p : Fin n} (hp : p ≠ Fin.rev p) (c : F) :
   have hp' : Fin.rev p ≠ p := fun h => hp h.symm
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [SUExtras.toBlock, longRootMatrix, one_apply, hp, hp']
+    simp [SUExtras.toBlock, longRootMatrix, hp, hp']
 
 theorem toBlock_longRootMatrix_rev {p : Fin n} (hp : p ≠ Fin.rev p) (c : F) :
     toBlock p (Fin.rev p) (longRootMatrix (Fin.rev p) c) = !![1, 0; c, 1] := by
   have hp' : Fin.rev p ≠ p := fun h => hp h.symm
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [SUExtras.toBlock, longRootMatrix, one_apply, hp, hp']
+    simp [SUExtras.toBlock, longRootMatrix, hp, hp']
 
 theorem eq_of_isBlk_blkPair {p : Fin n} {M N : Matrix (Fin n) (Fin n) F}
     (hM : IsBlk (blkPair p) M) (hN : IsBlk (blkPair p) N)
@@ -315,3 +315,4 @@ end RankOne
 end InnerDiagSU
 
 end CFSG.StandardType
+

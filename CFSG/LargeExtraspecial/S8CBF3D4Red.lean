@@ -146,7 +146,7 @@ theorem a5Config_quotient_center {U : Subgroup X} {t : X} (htU : t ∈ U) (hto :
     ?_, (hN.1.comap_subtype (K := U)).map _, ?_, ?_, ?_, ?_, ?_, ?_⟩, hcardH N hNR⟩
   · rintro _ ⟨r, hr, rfl⟩
     refine mem_inf.mpr ⟨mem_top _, ?_⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.mp (hRt hr)))
   · have hR'perf : ⁅R.subgroupOf U, R.subgroupOf U⁆ = R.subgroupOf U := by
       apply map_injective U.subtype_injective

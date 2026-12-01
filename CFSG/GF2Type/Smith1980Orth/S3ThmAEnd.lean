@@ -119,7 +119,7 @@ theorem BadData.exists_subgroup {j : G} (H : D.BadData j) :
   have hcc : ((⟨_, H.hxC⟩ : D.Cbar) : S.O) * (⟨_, H.hxC⟩ : D.Cbar) = 1 :=
     rho_conj_mul_self S hxM
   have htt : ρV ⟨_, H.hxC⟩ * ρV ⟨_, H.hxC⟩ = 1 := LinearEquiv.ext fun w => by
-    rw [LinearEquiv.mul_apply, D.resC_resC_apply hcc]
+    rw [mul_apply_eq_comp, D.resC_resC_apply hcc]
     rfl
   have hiso : ∀ a ∈ commSpace (ρV ⟨_, H.hxC⟩), ∀ b ∈ commSpace (ρV ⟨_, H.hxC⟩),
       polar D.QV a b = 0 :=

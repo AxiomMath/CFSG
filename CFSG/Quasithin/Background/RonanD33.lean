@@ -263,8 +263,8 @@ theorem pCoreOf_conj_mem {X : Subgroup G} [X.Normal] {g x : G} (hx : x ∈ pCore
   have h1 : MulAut.conjNormal g ⟨x, hxX⟩ ∈ CFSG.pCore 2 ↥X := by
     rw [← hmap]
     exact Subgroup.mem_map_of_mem _ hxp
-  refine mem_pCoreOf.mpr ⟨Subgroup.Normal.conj_mem inferInstance x hxX g, ?_⟩
-  have e : (⟨g * x * g⁻¹, Subgroup.Normal.conj_mem inferInstance x hxX g⟩ : ↥X) =
+  refine mem_pCoreOf.mpr ⟨Subgroup.Normal.conj_mem x hxX g, ?_⟩
+  have e : (⟨g * x * g⁻¹, Subgroup.Normal.conj_mem x hxX g⟩ : ↥X) =
       MulAut.conjNormal g ⟨x, hxX⟩ := Subtype.ext (by simp [MulAut.conjNormal_apply])
   rw [e]
   exact h1
@@ -282,7 +282,7 @@ theorem conjQuot_mk {X : Subgroup G} [X.Normal] (g : G) (x : ↥X) :
 theorem phiPre_conj_mem {X : Subgroup G} [X.Normal] {g x : G} (hx : x ∈ phiPre X) :
     g * x * g⁻¹ ∈ phiPre X := by
   obtain ⟨hxX, hxp⟩ := mem_phiPre.mp hx
-  refine mem_phiPre.mpr ⟨Subgroup.Normal.conj_mem inferInstance x hxX g, ?_⟩
+  refine mem_phiPre.mpr ⟨Subgroup.Normal.conj_mem x hxX g, ?_⟩
   have hmap := Subgroup.characteristic_iff_map_eq.mp
     (inferInstance : (frattini (↥X ⧸ CFSG.pCore 2 ↥X)).Characteristic) (conjQuot X g)
   have h1 : conjQuot X g (QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨x, hxX⟩) ∈
@@ -290,7 +290,7 @@ theorem phiPre_conj_mem {X : Subgroup G} [X.Normal] {g x : G} (hx : x ∈ phiPre
     rw [← hmap]
     exact Subgroup.mem_map_of_mem _ hxp
   rw [conjQuot_mk] at h1
-  have e : (⟨g * x * g⁻¹, Subgroup.Normal.conj_mem inferInstance x hxX g⟩ : ↥X) =
+  have e : (⟨g * x * g⁻¹, Subgroup.Normal.conj_mem x hxX g⟩ : ↥X) =
       MulAut.conjNormal g ⟨x, hxX⟩ := Subtype.ext (by simp [MulAut.conjNormal_apply])
   rw [e]
   exact h1
@@ -441,7 +441,7 @@ theorem kl_of_caseI [Finite G] {X T L K : Subgroup G} [X.Normal]
   have hKinv : ∀ u ∈ T, ∀ y ∈ (K.subgroupOf X).map π, conjQuot X u y ∈ (K.subgroupOf X).map π := by
     rintro u hu _ ⟨⟨k, hkX⟩, hk, rfl⟩
     have hk' : k ∈ K := hk
-    have huk : u * k * u⁻¹ ∈ X := Subgroup.Normal.conj_mem inferInstance k hkX u
+    have huk : u * k * u⁻¹ ∈ X := Subgroup.Normal.conj_mem k hkX u
     rw [hconj u k hkX _ huk rfl]
     exact ⟨⟨u * k * u⁻¹, huk⟩, hKT u hu k hk', rfl⟩
   have hdich : ∀ t ∈ T, J.map (conjQuot X t).toMonoidHom ≤ (K.subgroupOf X).map π ∨
@@ -521,7 +521,7 @@ theorem kl_of_caseI [Finite G] {X T L K : Subgroup G} [X.Normal]
       have hzXX : z ∈ ⁅X, X⁆ := by
         have : z ∈ ⁅L, L⁆ := by rw [hperfL]; exact hz
         exact Subgroup.commutator_mono hLX hLX this
-      exact Subgroup.Normal.conj_mem inferInstance z hzXX h
+      exact Subgroup.Normal.conj_mem z hzXX h
     have : Group.IsPerfect ↥X := Subgroup.isPerfect_iff.mpr hXX
     have hperf : Group.IsPerfect (↥X ⧸ Q) := inferInstance
     intro k hk
@@ -587,7 +587,7 @@ theorem o2_core_mem {Γ G' : Type*} [Group Γ] [Finite Γ] [Group G'] {X T : Sub
   set E : Subgroup Γ := X ⊓ D.comap ρ with hE
   have hEn : ∀ h ∈ H, ∀ e ∈ E, h * e * h⁻¹ ∈ E := by
     intro h hh e he
-    refine ⟨Subgroup.Normal.conj_mem inferInstance e he.1 h, ?_⟩
+    refine ⟨Subgroup.Normal.conj_mem e he.1 h, ?_⟩
     show ρ (h * e * h⁻¹) ∈ D
     rw [map_mul, map_mul, map_inv]
     exact hDn h hh _ he.2
@@ -626,7 +626,7 @@ theorem o2_core_mem {Γ G' : Type*} [Group Γ] [Finite Γ] [Group G'] {X T : Sub
     intro t ht hρt x hx
     have hxE : x * t * x⁻¹ * t⁻¹ ∈ E := by
       refine ⟨?_, ?_⟩
-      · have h1 : t * x⁻¹ * t⁻¹ ∈ X := Subgroup.Normal.conj_mem inferInstance x⁻¹ (X.inv_mem hx) t
+      · have h1 : t * x⁻¹ * t⁻¹ ∈ X := Subgroup.Normal.conj_mem x⁻¹ (X.inv_mem hx) t
         have h2 := X.mul_mem hx h1
         have e : x * t * x⁻¹ * t⁻¹ = x * (t * x⁻¹ * t⁻¹) := by group
         rw [e]
@@ -665,14 +665,14 @@ theorem o2_core_mem {Γ G' : Type*} [Group Γ] [Finite Γ] [Group G'] {X T : Sub
     rw [conjQuot_mk] at hfix
     have h3 := QuotientGroup.eq.mp hfix.symm
     refine mem_pCoreOf.mpr ⟨?_, ?_⟩
-    · have h1 : t * x⁻¹ * t⁻¹ ∈ X := Subgroup.Normal.conj_mem inferInstance x⁻¹ (X.inv_mem hx) t
+    · have h1 : t * x⁻¹ * t⁻¹ ∈ X := Subgroup.Normal.conj_mem x⁻¹ (X.inv_mem hx) t
       have h2 := X.mul_mem hx h1
       have e : x * t * x⁻¹ * t⁻¹ = x * (t * x⁻¹ * t⁻¹) := by group
       rw [e]
       exact h2
     · have e : (⟨x⁻¹, X.inv_mem hx⟩ : ↥X)⁻¹ * MulAut.conjNormal t ⟨x⁻¹, X.inv_mem hx⟩ =
           ⟨x * t * x⁻¹ * t⁻¹, by
-            have h1 : t * x⁻¹ * t⁻¹ ∈ X := Subgroup.Normal.conj_mem inferInstance x⁻¹ (X.inv_mem hx) t
+            have h1 : t * x⁻¹ * t⁻¹ ∈ X := Subgroup.Normal.conj_mem x⁻¹ (X.inv_mem hx) t
             have h2 := X.mul_mem hx h1
             have e' : x * t * x⁻¹ * t⁻¹ = x * (t * x⁻¹ * t⁻¹) := by group
             rw [e']
@@ -721,6 +721,7 @@ theorem sylow_map {Γ G' : Type*} [Group Γ] [Group G'] (ρ : Γ →* G') {T H :
       (Subgroup.index_dvd_of_le le_sup_left)
   exact hidx (h2.trans h3)
 
+set_option linter.unusedVariables false in
 theorem pCoreOf_le_of_sylow {S H : Subgroup G} (_hSH : S ≤ H) (hS : IsPGroup 2 ↥S)
     (hidx : ¬ 2 ∣ (S.subgroupOf H).index) : pCoreOf 2 H ≤ S := by
   have hS' : IsPGroup 2 ↥(S.subgroupOf H) := isPGroup_subgroupOf hS

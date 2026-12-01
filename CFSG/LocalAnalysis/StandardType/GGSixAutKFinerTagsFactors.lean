@@ -29,7 +29,7 @@ theorem ggNotExcThree_gl {D : Type} [Field D] [Finite D] [CharP D 2] {m : ℕ}
     have hMX : M ≤ X := by
       rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hq, hX,
         SpecialLinearGroup.range_toGL_eq_ker_det]
-      exact (Subgroup.commutator_mono le_top le_top).trans (Abelianization.commutator_subset_ker _)
+      exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
     obtain ⟨a, ha1, ha⟩ := exists_card_eq_two_pow D
     rw [le_antisymm hMX hXM, hX, ggCQ_range_toGL (by omega), ha]
     exact ggAKFG_ordSL_good hg.1 ha1
@@ -188,7 +188,7 @@ theorem ggNotExcThree_herm {D : Type} [Field D] [Finite D] [CharP D 2] {d : ℕ}
     have hxU : x ∈ matUnitary hT := Subgroup.commutator_le_self _ hx'
     have hxdet : x ∈ (Matrix.GeneralLinearGroup.det : GL (Fin d) D →* Dˣ).ker :=
       ((Subgroup.commutator_mono le_top le_top).trans
-        (Abelianization.commutator_subset_ker _)) hx'
+        (Group.Abelianization.commutator_le_ker _)) hx'
     refine ⟨(hU x).mp hxU, ?_⟩
     rw [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply] at hxdet
     exact hxdet

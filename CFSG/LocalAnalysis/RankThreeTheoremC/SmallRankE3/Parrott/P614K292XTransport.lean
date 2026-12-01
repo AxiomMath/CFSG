@@ -52,15 +52,15 @@ theorem exists_sylow_le_of_not_dvd_index [Finite G] {p : ℕ} [Fact p.Prime] {T 
     rw [IsPGroup.toSylow_coe]
     exact Subgroup.map_subtype_le _⟩
 
-theorem isSolvable_of_derivedSeries_le {n : ℕ} {H : Subgroup G} (hH : derivedSeries G n ≤ H)
+theorem isSolvable_of_derivedSeries_le {n : ℕ} {H : Subgroup G} (hH : Subgroup.derivedSeries G n ≤ H)
     [Group.IsSolvable H] : Group.IsSolvable G := by
-  have : (derivedSeries G n).Normal := derivedSeries_normal G n
-  have : Group.IsSolvable (G ⧸ derivedSeries G n) := by
+  have : (Subgroup.derivedSeries G n).Normal := Subgroup.derivedSeries_normal G n
+  have : Group.IsSolvable (G ⧸ Subgroup.derivedSeries G n) := by
     rw [Group.isSolvable_def]
     refine ⟨n, ?_⟩
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) n, Subgroup.map_eq_bot_iff,
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) n, Subgroup.map_eq_bot_iff,
       QuotientGroup.ker_mk']
-  exact Group.isSolvable_of_ker_le_range H.subtype (QuotientGroup.mk' (derivedSeries G n))
+  exact Group.isSolvable_of_ker_le_range H.subtype (QuotientGroup.mk' (Subgroup.derivedSeries G n))
     (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype]; exact hH)
 
 theorem isElemAbelian_comap {G' : Type*} [Group G'] {p : ℕ} {A : Subgroup G'} {φ : G →* G'}

@@ -29,7 +29,7 @@ variable {k : Type*} [Field k] {Γ : Type*} [Group Γ] {M : Type*} [AddCommGroup
       simpa using ‹N.Normal›.conj_mem n hn g⁻¹
     have h2 := hv (g⁻¹ * n * g) h1
     calc σ n (σ g v) = σ g (σ (g⁻¹ * n * g) v) := by
-          rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
           congr 2; group
       _ = σ g v := by rw [h2]
 
@@ -55,6 +55,7 @@ variable [Finite Γ] [Finite M] [NeZero (Nat.card Γ : k)]
 instance finite_subrepresentation (σ : Representation k Γ M) : Finite (Subrepresentation σ) :=
   Finite.of_injective (fun W : Subrepresentation σ => (W : Set M)) SetLike.coe_injective
 
+omit [Finite Γ] in
 theorem exists_atom_nontrivial_le (σ : Representation k Γ M) (N : Subgroup Γ) [N.Normal]
     (U : Subrepresentation σ) (h : ∃ n ∈ N, ∃ v ∈ U, σ n v ≠ v) :
     ∃ W : Subrepresentation σ, IsAtom W ∧ W ≤ U ∧ ∃ n ∈ N, ∃ w ∈ W, σ n w ≠ w := by
@@ -83,6 +84,7 @@ theorem exists_atom_nontrivial_le (σ : Representation k Γ M) (N : Subgroup Γ)
   rw [hC.inf_eq_bot, le_bot_iff] at this
   exact hWatom.1 this
 
+omit [Finite Γ] in
 theorem exists_atom_nontrivial (σ : Representation k Γ M) (N : Subgroup Γ) [N.Normal]
     (h : ∃ n ∈ N, ∃ v, σ n v ≠ v) :
     ∃ W : Subrepresentation σ, IsAtom W ∧ ∃ n ∈ N, ∃ w ∈ W, σ n w ≠ w := by
@@ -153,13 +155,13 @@ theorem faithful_of_nontrivial
     { carrier := {s | ∀ w ∈ W, σ (inl s) w = w}
       mul_mem' := fun {a b} ha hb w hw => by
         have h1 : (inl (a * b) : S ⋊[φ] A) = inl a * inl b := map_mul _ _ _
-        rw [h1, map_mul, Module.End.mul_apply, hb w hw, ha w hw]
+        rw [h1, map_mul, mul_apply_eq_comp, hb w hw, ha w hw]
       one_mem' := fun w _ => hone _ (map_one _) w
       inv_mem' := fun {a} ha w hw => by
         have h := ha w hw
         have h1 : (inl a⁻¹ * inl a : S ⋊[φ] A) = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
         calc σ (inl a⁻¹) w = σ (inl a⁻¹) (σ (inl a) w) := by rw [h]
-          _ = σ (inl a⁻¹ * inl a) w := by rw [map_mul, Module.End.mul_apply]
+          _ = σ (inl a⁻¹ * inl a) w := by rw [map_mul, mul_apply_eq_comp]
           _ = w := hone _ h1 w }
   have hU : ∀ a : A, ∀ x ∈ U, φ a x ∈ U := by
     intro a x hx w hw
@@ -168,9 +170,9 @@ theorem faithful_of_nontrivial
     have hw' : σ (inr a)⁻¹ w ∈ W := W.apply_mem_toSubmodule (inr a)⁻¹ hw
     have h2 : (inr a * (inr a)⁻¹ : S ⋊[φ] A) = 1 := mul_inv_cancel _
     calc σ (inl (φ a x)) w = σ (inr a) (σ (inl x) (σ (inr a)⁻¹ w)) := by
-          rw [h1, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+          rw [h1, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = σ (inr a) (σ (inr a)⁻¹ w) := by rw [hx _ hw']
-      _ = σ (inr a * (inr a)⁻¹) w := by rw [map_mul, Module.End.mul_apply]
+      _ = σ (inr a * (inr a)⁻¹) w := by rw [map_mul, mul_apply_eq_comp]
       _ = w := hone _ h2 w
   rcases hirr U hU with h | h
   · intro s hs
@@ -281,7 +283,7 @@ theorem sb_of_atom {p d : ℕ} (hpd : (p = 7 ∧ d = 3) ∨ (p = 5 ∧ d = 4)) (
   have hline : ∀ χ : ι, signWeightSpace ρS χ ≤ Submodule.span (ZMod q) {w χ} := by
     intro χ x hx
     have h1 : Module.finrank (ZMod q) ↥(signWeightSpace ρS χ) = 1 := hwt χ χ.2
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero'
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero'
       (⟨w χ, hwmem χ⟩ : ↥(signWeightSpace ρS χ))
       (fun h => hw0 χ (congrArg Subtype.val h))).mp h1 ⟨x, hx⟩
     rw [Submodule.mem_span_singleton]

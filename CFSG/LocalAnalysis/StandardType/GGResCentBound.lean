@@ -211,10 +211,10 @@ theorem ggResCent_ker_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pri
     calc
       T c (w - α i w • h i) = T c (ggLin (p := p) ι (φ i) w) := by rw [hφ i w]
       _ = ggLin (p := p) ι (c.1.1 * φ i) w := by
-          simp only [T, map_mul, LinearEquiv.mul_apply]
+          simp only [T, map_mul, mul_apply_eq_comp]
       _ = ggLin (p := p) ι (φ i * c.1.1) w := by rw [hcomm]
       _ = ggLin (p := p) ι (φ i) (T c w) := by
-          simp only [T, map_mul, LinearEquiv.mul_apply]
+          simp only [T, map_mul, mul_apply_eq_comp]
       _ = T c w - α i (T c w) • h i := by rw [hφ i (T c w)]
   have hex (c : ↥Z) : ∃ μ : ZMod p, ∀ i w, α i (T c w) = μ * α i w :=
     ggWeylDatum_commutant_scalar hp2 hM hC h α hpair (T c).toLinearMap (hT c)
@@ -236,7 +236,7 @@ theorem ggResCent_ker_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pri
       intro w
       show ggLin (p := p) ι ((c * d).1.1) w =
         ggLin (p := p) ι c.1.1 (ggLin (p := p) ι d.1.1 w)
-      rw [show (c * d).1.1 = c.1.1 * d.1.1 from rfl, map_mul, LinearEquiv.mul_apply]
+      rw [show (c * d).1.1 = c.1.1 * d.1.1 from rfl, map_mul, mul_apply_eq_comp]
     refine (hμ_unique (c * d) ?_).symm
     intro i w
     rw [hcomp w, hμ c i (T d w), hμ d i w, mul_assoc]

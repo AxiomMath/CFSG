@@ -21,7 +21,7 @@ theorem isCyclic_of_normalizes_regular (ζ : D ≃ₗ[ZMod 2] D) {d₀ : D} (hd�
   set f : (ZMod 2)[X] →ₐ[ZMod 2] Module.End (ZMod 2) D := aeval z with hf
   have hpow : ∀ (i : ℕ) (v : D), (z ^ i) v = (ζ ^ i) v := by
     intro i v
-    rw [Module.End.pow_apply, LinearEquiv.coe_pow]
+    rw [pow_apply_eq_iterate, FunLike.coe_pow_eq_iterate]
     rfl
   have hcomm : ∀ q, Commute (f q) z := by
     intro q
@@ -31,7 +31,7 @@ theorem isCyclic_of_normalizes_regular (ζ : D ≃ₗ[ZMod 2] D) {d₀ : D} (hd�
   have hcommpow : ∀ q (i : ℕ) (v : D), f q ((ζ ^ i) v) = (ζ ^ i) (f q v) := by
     intro q i v
     have := congrArg (fun g : Module.End (ZMod 2) D => g v) ((hcomm q).pow_right i).eq
-    simp only [Module.End.mul_apply, hpow] at this
+    simp only [mul_apply_eq_comp, hpow] at this
     exact this
   have hinj : ∀ q, f q ≠ 0 → Function.Injective (f q) := by
     intro q hq
@@ -64,7 +64,7 @@ theorem isCyclic_of_normalizes_regular (ζ : D ≃ₗ[ZMod 2] D) {d₀ : D} (hd�
       · right
         ext v
         have := congrArg (fun g : Module.End (ZMod 2) D => g v) hab
-        simp only [Module.End.mul_apply, LinearMap.zero_apply] at this
+        simp only [mul_apply_eq_comp, LinearMap.zero_apply] at this
         rw [LinearMap.zero_apply]
         exact hinj a ha (this.trans (map_zero (f a)).symm)
   have hne : I ≠ ⊥ := by
@@ -148,7 +148,7 @@ theorem isCyclic_of_normalizes_regular (ζ : D ≃ₗ[ZMod 2] D) {d₀ : D} (hd�
       intro i
       induction i with
       | zero => simpa using hfix p p.2
-      | succ i ih => rw [pow_succ', LinearEquiv.mul_apply, h2, ih]
+      | succ i ih => rw [pow_succ', mul_apply_eq_comp, h2, ih]
     apply Subtype.ext
     apply LinearEquiv.ext
     intro v

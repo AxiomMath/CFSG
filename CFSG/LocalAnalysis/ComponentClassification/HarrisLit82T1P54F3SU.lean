@@ -20,7 +20,7 @@ open scoped MatrixGroups
 
 namespace SU
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 3)] [CharP K 3]
+variable {K : Type} [Field K] [Finite K] [CharP K 3]
 
 theorem rawF3_su (hK : Nat.card K = (3 ^ 1) ^ 2) {n : ℕ} (hn4 : 4 ≤ n) {a : Su K 3 1 n}
     (ha : suMat a = -1) : RawF3 (Su K 3 1 n) a := by

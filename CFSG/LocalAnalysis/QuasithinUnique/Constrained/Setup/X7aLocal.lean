@@ -69,11 +69,11 @@ theorem co_Xm {k : Type*} [Add k] (c : Fin 8 → k) : co (Xm c) = c := by
   map_add' c d := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Xm]
-    all_goals ring
+    ring
   map_smul' a c := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Xm]
-    all_goals ring
+    ring
 
 @[expose] def coL : Matrix (Fin 3) (Fin 3) k →ₗ[k] (Fin 8 → k) where
   toFun := co
@@ -136,7 +136,7 @@ theorem conjLin_apply (i : ℕ) (g : SL(3, F)) (X : Matrix (Fin 3) (Fin 3) k) :
     simp [coL_apply, XmL_apply, conjLin_apply, conjMat_one, co_Xm]
   map_mul' g h := by
     refine LinearMap.ext fun c => ?_
-    simp only [Module.End.mul_apply, LinearMap.comp_apply, coL_apply, XmL_apply, conjLin_apply]
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply, coL_apply, XmL_apply, conjLin_apply]
     rw [Xm_co k (by rw [trace_conjMat, trace_Xm]), conjMat_mul]
 
 theorem adjEnd_apply (i : ℕ) (g : SL(3, F)) (c : Fin 8 → k) :
@@ -256,7 +256,7 @@ theorem dT_mul (r t r' t' : Fˣ) : (dT r t : SL(3, F)) * dT r' t' = dT (r * r') 
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [dTMat, Matrix.mul_apply, Fin.sum_univ_three, mul_inv_rev]
-    all_goals ring)
+    ring)
 
 theorem dT_one : (dT 1 1 : SL(3, F)) = 1 :=
   Subtype.ext (by

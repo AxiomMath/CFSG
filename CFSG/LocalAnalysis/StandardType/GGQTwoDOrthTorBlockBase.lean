@@ -83,12 +83,12 @@ theorem torV_isCompl (ht3 : t ^ 3 = 1) (h3 : (3 : k) ≠ 0) : IsCompl (torV₀ t
           simp
         have hthis := congrArg (fun f : V →ₗ[k] V => f z) hzero
         have hz' : ((t : V →ₗ[k] V) - (1 : V →ₗ[k] V)) z = x := hz
-        simpa [Module.End.mul_apply, hz'] using hthis
+        simpa [mul_apply_eq_comp, hz'] using hthis
       have hB : ((1 : V →ₗ[k] V) + (t : V →ₗ[k] V) +
           (t : V →ₗ[k] V) * (t : V →ₗ[k] V)) x = (3 : k) • x := by
         have hτ2x : ((t : V →ₗ[k] V) * (t : V →ₗ[k] V)) x = x := by
-          rw [Module.End.mul_apply, htx, htx]
-        rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, htx, hτ2x]
+          rw [mul_apply_eq_comp, htx, htx]
+        rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, htx, hτ2x]
         rw [plh_three_smul x]
       rw [← hB, hA]
     exact (smul_eq_zero.mp h3x).resolve_left h3
@@ -109,7 +109,7 @@ theorem torV_isCompl (ht3 : t ^ 3 = 1) (h3 : (3 : k) ≠ 0) : IsCompl (torV₀ t
       rw [h, hτ3]
       simp
     have hthis := congrArg (fun f : V →ₗ[k] V => f v) hzero
-    simpa [Module.End.mul_apply] using hthis
+    simpa [mul_apply_eq_comp] using hthis
   have h1 : (((1 : V →ₗ[k] V) - (t : V →ₗ[k] V)) *
       ((t : V →ₗ[k] V) + 2)) v ∈ torV₁ t := by
     rw [torV₁, LinearMap.mem_range]
@@ -119,7 +119,7 @@ theorem torV_isCompl (ht3 : t ^ 3 = 1) (h3 : (3 : k) ≠ 0) : IsCompl (torV₀ t
         -(((1 : V →ₗ[k] V) - (t : V →ₗ[k] V)) ((((t : V →ₗ[k] V)) + 2) v)) := by
       rw [← neg_sub (LinearMap.id : V →ₗ[k] V) (t : V →ₗ[k] V), LinearMap.neg_apply]
        ; rfl
-    rw [h, neg_neg, Module.End.mul_apply]
+    rw [h, neg_neg, mul_apply_eq_comp]
   have h3v : (3 : k) • v =
       ((1 : V →ₗ[k] V) + (t : V →ₗ[k] V) +
         (t : V →ₗ[k] V) * (t : V →ₗ[k] V)) v +
@@ -132,7 +132,7 @@ theorem torV_isCompl (ht3 : t ^ 3 = 1) (h3 : (3 : k) ≠ 0) : IsCompl (torV₀ t
       noncomm_ring; simp
     have hthree_apply : (3 : V →ₗ[k] V) v = (3 : k) • v := by
       rw [show (3 : V →ₗ[k] V) = 3 • (1 : V →ₗ[k] V) from (nsmul_one 3).symm,
-        LinearMap.smul_apply, Module.End.one_apply]
+        LinearMap.smul_apply, one_apply_eq_self]
       exact (Nat.cast_smul_eq_nsmul k 3 v).symm
     have hthis := congrArg (fun f : V →ₗ[k] V => f v) hthree
     rw [hthree_apply] at hthis
@@ -168,7 +168,7 @@ theorem plh_torV₀_map_of_commute {g : V ≃ₗ[k] V} (hg : g * t = t * g) :
   have hcomm : ∀ x : V, g (t x) = t (g x) := by
     intro x
     have h := congrArg (fun e : V ≃ₗ[k] V => e x) hg
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have htv : t v = v := by
     simpa [LinearMap.sub_apply, LinearMap.id_apply] using sub_eq_zero.mp hv
   have hgv : t (g v) = g v := ((hcomm v).symm).trans (congrArg g htv)
@@ -183,7 +183,7 @@ theorem plh_torV₁_map_of_commute {g : V ≃ₗ[k] V} (hg : g * t = t * g) :
   have hcomm : ∀ x : V, g (t x) = t (g x) := by
     intro x
     have h := congrArg (fun e : V ≃ₗ[k] V => e x) hg
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hz' : t z - z = v := by
     simpa [LinearMap.sub_apply, LinearMap.id_apply] using hz
   refine ⟨g z, ?_⟩

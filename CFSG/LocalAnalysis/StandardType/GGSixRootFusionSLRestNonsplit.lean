@@ -351,7 +351,7 @@ theorem NSCtx.isComponentOf (hc : NSCtx ε hC p B Bs G₀ ψ A₀) (Tb : Finset 
       exact ⟨h, (commute_nsSL_of_map_commute ε hC hc.ker_frame hc.nsplit hc.cp (kT Tb)
         hgc.symm).symm, rfl⟩
     · rintro ⟨h, hh, rfl⟩
-      exact ⟨⟨h, rfl⟩, by rw [← map_mul, ← map_mul, hh]⟩
+      exact ⟨⟨h, rfl⟩, hh.map φ⟩
   rw [hcent]
   set J₀ := coordBlockSL F S with hJ₀
   have hJ₀C : J₀ ≤ Subgroup.centralizer {Y} := coordBlockSL_le_centralizer ε hC Tb ho hCo
@@ -456,7 +456,7 @@ theorem NSCtx.card_centralizer_le (hc : NSCtx ε hC p B Bs G₀ ψ A₀) (Tb : F
       exact hj
     have hscal : C ^ kf b j = (nsMat ε C (kf b) x₀ x₀) • (1 : Matrix (Fin e) (Fin e) F) := by
       ext a a'
-      rw [← nsMat_block (ε := ε) (C := C) (kf b) j a a', Matrix.smul_apply, one_apply,
+      rw [← nsMat_block (ε := ε) (C := C) (kf b) j a a', Matrix.smul_apply, Matrix.one_apply,
         smul_eq_mul]
       obtain ⟨y, hy, hyne⟩ := Finset.exists_mem_ne (by omega : 1 < S.card)
         (ε.symm (Sum.inl (a', j)))
@@ -512,7 +512,7 @@ theorem comm_of_identity_on_blocks (Tb : Finset (Fin s)) {o : ℕ} (ho : 1 ≤ o
     · rw [ite_eq_left hc, ite_eq_right]
       rintro ⟨hx, rfl⟩
       exact hx hc
-    · rw [ite_eq_right hc, hcol c hc x, one_apply]
+    · rw [ite_eq_right hc, hcol c hc x, Matrix.one_apply]
       by_cases hxc : x = c
       · rw [ite_eq_left hxc, ite_eq_left ⟨hxc ▸ hc, hxc⟩]
       · rw [ite_eq_right hxc, ite_eq_right fun h => hxc h.2]
@@ -523,7 +523,7 @@ theorem comm_of_identity_on_blocks (Tb : Finset (Fin s)) {o : ℕ} (ho : 1 ≤ o
     · rw [ite_eq_left hx, ite_eq_right]
       rintro ⟨h, -⟩
       exact h hx
-    · rw [ite_eq_right hx, hrow x hx c, one_apply]
+    · rw [ite_eq_right hx, hrow x hx c, Matrix.one_apply]
       by_cases hxc : x = c
       · rw [ite_eq_left hxc, ite_eq_left ⟨hx, hxc⟩]
       · rw [ite_eq_right hxc, ite_eq_right fun h => hxc h.2]
@@ -556,7 +556,7 @@ theorem NSCtx.ggRootFusionWitnessAlt [CharP F 2] (hc : NSCtx ε hC p B Bs G₀ �
       have h3 := congrFun (congrFun hcY (ε.symm (Sum.inl (a, i₁)))) (ε.symm (Sum.inl (a', i₁)))
       change Matrix.scalar (Fin n) c _ _ = nsMat ε C (kT Tb) _ _ at h3
       rw [h2, kT, ite_eq_left hi₁, pow_one] at h3
-      rw [← h3, Matrix.smul_apply, Matrix.scalar_apply, diagonal_apply, one_apply, smul_eq_mul]
+      rw [← h3, Matrix.smul_apply, Matrix.scalar_apply, diagonal_apply, Matrix.one_apply, smul_eq_mul]
       by_cases haa : a = a'
       · subst haa
         simp
@@ -655,11 +655,11 @@ theorem exists_perm_comm_single [CharP F 2] (hcunit : IsUnit (C - 1)) (i : Fin s
     (fun c hc x => ?_)⟩
   · obtain ⟨h1, h2⟩ := hmid x hx
     rw [Matrix.submatrix_apply, ggInvMatrix, Matrix.add_apply, ggInvNil_apply,
-      ite_eq_right (fun h => by omega), add_zero, one_apply, one_apply]
+      ite_eq_right (fun h => by omega), add_zero, Matrix.one_apply, Matrix.one_apply]
     simp only [σ.injective.eq_iff]
   · obtain ⟨h1, h2⟩ := hmid c hc
     rw [Matrix.submatrix_apply, ggInvMatrix, Matrix.add_apply, ggInvNil_apply,
-      ite_eq_right (fun h => by omega), add_zero, one_apply, one_apply]
+      ite_eq_right (fun h => by omega), add_zero, Matrix.one_apply, Matrix.one_apply]
     simp only [σ.injective.eq_iff]
 
 omit [Finite F] in
@@ -736,7 +736,7 @@ theorem nsSL_eq_one_of_e_zero (h0 : e = 0) (k : Fin s → ℕ) : nsSL ε hC k = 
   · exact a.elim0
   · rcases hy : ε y with ⟨b, j⟩ | v
     · exact b.elim0
-    · rw [nsCore, fromBlocks_apply₂₂, one_apply, one_apply]
+    · rw [nsCore, fromBlocks_apply₂₂, Matrix.one_apply, Matrix.one_apply]
       congr 1
       apply propext
       constructor

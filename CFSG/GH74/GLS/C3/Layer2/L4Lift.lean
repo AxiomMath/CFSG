@@ -91,7 +91,7 @@ theorem no_perfect_extension [Finite C] {v : C} {S E L : Subgroup C} [L.Normal]
     have htriv : ∀ g : L, MonoidHom.transfer φ g = 1 := by
       intro g
       have : g ∈ (MonoidHom.transfer φ).ker :=
-        Abelianization.commutator_subset_ker (MonoidHom.transfer φ) (hcomm ▸ Subgroup.mem_top g)
+        Group.Abelianization.commutator_le_ker (MonoidHom.transfer φ) (hcomm ▸ Subgroup.mem_top g)
       exact this
     have hcentral : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * vL ^ k * g₀ ∈ H → g₀⁻¹ * vL ^ k * g₀ = vL ^ k := by
       intro k g₀ _

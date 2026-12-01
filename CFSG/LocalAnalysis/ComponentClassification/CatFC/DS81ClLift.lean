@@ -112,8 +112,9 @@ theorem eightynine_dvd_of_commute {H : Subgroup (GL ι K)} (th zh : H) (hc : Com
   have : Fact (Nat.Prime 89) := ⟨by norm_num⟩
   have hzo : orderOf z = 89 := orderOf_eq_prime hz89 h1
   have hzC : z ∈ centralizer ({(QuotientGroup.mk th : StatedProj H)} : Set (StatedProj H)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hz, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-      hc.symm.eq]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show z * (QuotientGroup.mk th : StatedProj H) = (QuotientGroup.mk th : StatedProj H) * z
+    rw [hz, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc.symm.eq]
   have := orderOf_dvd_natCard (⟨z, hzC⟩ : ↥(centralizer ({(QuotientGroup.mk th : StatedProj H)} :
     Set (StatedProj H))))
   rwa [Subgroup.orderOf_mk, hzo] at this

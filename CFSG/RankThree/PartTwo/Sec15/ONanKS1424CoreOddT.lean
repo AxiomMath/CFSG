@@ -30,7 +30,7 @@ def uMat (a b : K) : Matrix (Fin 3) (Fin 3) K := !![1, a, b; 0, 1, 0; 0, 0, 1]
 
 theorem uMat_mul (a b a' b' : K) : uMat a b * uMat a' b' = uMat (a + a') (b + b') := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uMat, mul_apply, Fin.sum_univ_three] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [uMat] <;> ring
 
 theorem uMat_zero : (uMat 0 0 : Matrix (Fin 3) (Fin 3) K) = 1 := by
   ext i j
@@ -87,7 +87,7 @@ theorem vMat_mul [CharP K 2] {τ : K} (hτ : τ ^ 3 = 1) (c c' : K) :
     vMat τ c * vMat τ c' = vMat τ (c + c') := by
   have h0 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [vMat, mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp [vMat] <;> grind
 
 theorem vMat_zero (τ : K) : vMat τ 0 = 1 := by
   ext i j

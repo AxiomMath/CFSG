@@ -198,8 +198,9 @@ theorem not_rankOne_le_borel (i : Fin D.rank) : ¬ rankOne D.rootGroup i ≤ bor
   have h1 : nrep hct ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) ∈ borel D H := by
     rw [nrep_simple hct i]
     exact h (hct.n_mem i)
-  exact (coxeterMatrix D.isFiniteType).toCoxeterSystem.simple_ne_one i
-    ((nrep_mem_borel_iff hct hext).1 h1)
+  have h2 : (coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i ≠ 1 := fun hs => by
+    simpa [hs] using (coxeterMatrix D.isFiniteType).toCoxeterSystem.length_simple i
+  exact h2 ((nrep_mem_borel_iff hct hext).1 h1)
 
 include hct hext in
 theorem borel_lt_parJ {J : Set (Fin D.rank)} (hJ : J.Nonempty) : borel D H < parJ D H J := by

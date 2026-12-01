@@ -127,7 +127,7 @@ theorem linearConjugationHom_mem_range_of_multiplier_eq_sq (hQ : ∃ v, Q v ≠ 
     intro v
     have hv : matrixLinearEquiv (g.val.val.left * GeneralLinearGroup.scalar (Fin d) c⁻¹) v =
         ((c⁻¹ : Kˣ) : K) • matrixLinearEquiv g.val.val.left v := by
-      rw [matrixLinearEquiv_mul, LinearEquiv.mul_apply, ← LinearEquiv.map_smul]
+      rw [matrixLinearEquiv_mul, mul_apply_eq_comp, ← LinearEquiv.map_smul]
       congr 1
       funext i
       rw [matrixLinearEquiv_apply, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
@@ -148,7 +148,7 @@ theorem linearConjugationHom_mem_range_of_multiplier_eq_sq (hQ : ∃ v, Q v ≠ 
 
 theorem relIndex_inner_dvd :
     (inner (matrixProjectiveDerived Q)).relIndex (isometryConjugationHom Q).range ∣
-      Nat.card (Abelianization (matrixIsometries Q)) := by
+      Nat.card (Group.Abelianization (matrixIsometries Q)) := by
   rw [inner_eq_map_commutator Q, MonoidHom.range_eq_map (isometryConjugationHom Q)]
   refine (relIndex_map_dvd_relIndex _ _ _).trans ?_
   rw [Subgroup.relIndex_top_right]
@@ -200,7 +200,7 @@ theorem card_outer_eq :
 theorem ordProj_two_card_outer_le [Finite K] (hQ : ∃ v, Q v ≠ 0) {f : ℕ} (hf : f ≠ 0)
     (hK : Nat.card (K ≃+* K) ∣ f) :
     ordProj[2] (Nat.card (Outer (matrixProjectiveDerived Q))) ≤
-      Nat.card (Abelianization (matrixIsometries Q)) *
+      Nat.card (Group.Abelianization (matrixIsometries Q)) *
         (powMonoidHom 2 : Kˣ →* Kˣ).range.index * ordProj[2] f *
         ordProj[2] (matrixProjectiveImage Q).index := by
   have hpos : Nat.card (Outer (matrixProjectiveDerived Q)) ≠ 0 := Nat.card_pos.ne'
@@ -216,7 +216,7 @@ theorem ordProj_two_card_outer_le [Finite K] (hQ : ∃ v, Q v ≠ 0) {f : ℕ} (
   obtain ⟨habc, hk0⟩ := mul_ne_zero_iff.mp hpos
   obtain ⟨hab, hc0⟩ := mul_ne_zero_iff.mp habc
   obtain ⟨ha0, hb0⟩ := mul_ne_zero_iff.mp hab
-  have hA0 : Nat.card (Abelianization (matrixIsometries Q)) ≠ 0 := Nat.card_pos.ne'
+  have hA0 : Nat.card (Group.Abelianization (matrixIsometries Q)) ≠ 0 := Nat.card_pos.ne'
   have hS0 : (powMonoidHom 2 : Kˣ →* Kˣ).range.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   rw [Nat.ordProj_mul 2 habc hk0, Nat.ordProj_mul 2 hab hc0, Nat.ordProj_mul 2 ha0 hb0]
   refine Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul ?_ ?_) ?_) le_rfl
@@ -256,8 +256,8 @@ theorem matrixIsometries_reindex_eq_comap (e : ι ≃ Fin d) (Q₀ : QuadraticFo
 
 theorem card_abelianization_matrixIsometries_reindex (e : ι ≃ Fin d)
     (Q₀ : QuadraticForm K (ι → K)) :
-    Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) =
-      Nat.card (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
+    Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) =
+      Nat.card (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
   Nat.card_congr (MulEquiv.abelianizationCongr (matrixIsometriesReindexEquiv e Q₀)).toEquiv
 
 theorem ordProj_two_card_outer_reindex_le [Finite K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
@@ -278,7 +278,7 @@ theorem ordProj_two_card_outer_reindex_le [Finite K] {p f : ℕ} (hp : p.Prime) 
   obtain ⟨-, hodd, htwo⟩ := hab
   set k₂ := ordProj[2] (matrixProjectiveImage (reindexQuadraticForm e Q₀)).index
   set f₂ := ordProj[2] f
-  set A := Nat.card (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀))
+  set A := Nat.card (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀))
   refine ⟨fun hp2 => ?_, fun hp2 => ?_⟩
   · have hgcd : Nat.gcd (Nat.card K - 1) 2 = 1 := by
       apply Nat.coprime_two_right.mpr

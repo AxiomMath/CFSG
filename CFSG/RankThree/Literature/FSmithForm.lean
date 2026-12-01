@@ -55,8 +55,8 @@ theorem mul_sq_eq [Finite Q] (x y : Q) : (x * y) ^ 2 = ⁅y, x⁆ * x ^ 2 * y ^ 
     _ = ⁅y, x⁆ * x ^ 2 * y ^ 2 := by rw [pow_two, pow_two]; group
 
 theorem ofMul_of_eq_zero_iff (x : Q) :
-    Additive.ofMul (Abelianization.of x) = 0 ↔ x ∈ center Q := by
-  rw [← hQ.2.1, ← Abelianization.ker_of, MonoidHom.mem_ker]
+    Additive.ofMul (Group.Abelianization.of x) = 0 ↔ x ∈ center Q := by
+  rw [← hQ.2.1, ← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   exact Additive.ofMul.injective.eq_iff' rfl
 
 end Extraspecial
@@ -65,14 +65,14 @@ section Indicator
 
 variable {Q : Type*} [Group Q]
 
-theorem exists_ofMul_of (v : Additive (Abelianization Q)) :
-    ∃ q : Q, Additive.ofMul (Abelianization.of q) = v := by
+theorem exists_ofMul_of (v : Additive (Group.Abelianization Q)) :
+    ∃ q : Q, Additive.ofMul (Group.Abelianization.of q) = v := by
   obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   exact ⟨q, hq⟩
 
 theorem ofMul_of_mul (x y : Q) :
-    Additive.ofMul (Abelianization.of (x * y)) =
-      Additive.ofMul (Abelianization.of x) + Additive.ofMul (Abelianization.of y) := by
+    Additive.ofMul (Group.Abelianization.of (x * y)) =
+      Additive.ofMul (Group.Abelianization.of x) + Additive.ofMul (Group.Abelianization.of y) := by
   rw [map_mul, ofMul_mul]
 
 theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
@@ -117,7 +117,7 @@ section Form
 
 variable {Q : Type*} [Group Q] [Finite Q] (hQ : IsExtraspecialPGroup 2 Q)
 
-@[expose] noncomputable def sqInd : Abelianization Q → ZMod 2 :=
+@[expose] noncomputable def sqInd : Group.Abelianization Q → ZMod 2 :=
   Quotient.lift (fun x : Q => ind (x ^ 2)) (by
     intro x y hxy
     have hw : x⁻¹ * y ∈ commutator Q := QuotientGroup.leftRel_apply.1 hxy
@@ -128,15 +128,15 @@ variable {Q : Type*} [Group Q] [Finite Q] (hQ : IsExtraspecialPGroup 2 Q)
       show ⁅x⁻¹ * y, x⁆ = 1 from commutatorElement_eq_one_iff_mul_comm.mpr
         (mem_center_iff.mp hw x).symm, one_mul])
 
-theorem sqInd_of (x : Q) : sqInd hQ (Abelianization.of x) = ind (x ^ 2) := rfl
+theorem sqInd_of (x : Q) : sqInd hQ (Group.Abelianization.of x) = ind (x ^ 2) := rfl
 
 theorem polar_sqInd (x y : Q) :
-    polar (fun v : Additive (Abelianization Q) => sqInd hQ (Additive.toMul v))
-        (Additive.ofMul (Abelianization.of x)) (Additive.ofMul (Abelianization.of y)) =
+    polar (fun v : Additive (Group.Abelianization Q) => sqInd hQ (Additive.toMul v))
+        (Additive.ofMul (Group.Abelianization.of x)) (Additive.ofMul (Group.Abelianization.of y)) =
       ind ⁅x, y⁆ := by
   rw [polar, ← ofMul_of_mul]
-  change sqInd hQ (Abelianization.of (x * y)) - sqInd hQ (Abelianization.of x) -
-    sqInd hQ (Abelianization.of y) = ind ⁅x, y⁆
+  change sqInd hQ (Group.Abelianization.of (x * y)) - sqInd hQ (Group.Abelianization.of x) -
+    sqInd hQ (Group.Abelianization.of y) = ind ⁅x, y⁆
   rw [sqInd_of, sqInd_of, sqInd_of, mul_sq_eq hQ,
     ind_mul hQ (mul_mem (commutatorElement_mem_center hQ y x) (sq_mem_center hQ x))
       (sq_mem_center hQ y),
@@ -146,16 +146,16 @@ theorem polar_sqInd (x y : Q) :
   rw [h]
   ring
 
-variable [Module (ZMod 2) (Additive (Abelianization Q))]
+variable [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 @[expose] noncomputable def extraspecialQuadForm :
-    QuadraticForm (ZMod 2) (Additive (Abelianization Q)) :=
+    QuadraticForm (ZMod 2) (Additive (Group.Abelianization Q)) :=
   QuadraticMap.ofPolar (fun v => sqInd hQ (Additive.toMul v))
     (fun a v => by
       rcases zmod2_cases a with rfl | rfl
       · rw [zero_smul, zero_mul, zero_smul]
         change sqInd hQ 1 = 0
-        rw [show (1 : Abelianization Q) = Abelianization.of 1 from (map_one _).symm, sqInd_of,
+        rw [show (1 : Group.Abelianization Q) = Group.Abelianization.of 1 from (map_one _).symm, sqInd_of,
           one_pow, ind_one]
       · rw [one_smul, one_mul, one_smul])
     (fun u u' v => by
@@ -172,36 +172,36 @@ variable [Module (ZMod 2) (Additive (Abelianization Q))]
       rcases zmod2_cases a with rfl | rfl
       · rw [zero_smul, zero_smul]
         obtain ⟨y, rfl⟩ := exists_ofMul_of v
-        rw [show (0 : Additive (Abelianization Q)) = Additive.ofMul (Abelianization.of 1) by
+        rw [show (0 : Additive (Group.Abelianization Q)) = Additive.ofMul (Group.Abelianization.of 1) by
           rw [map_one]; rfl, polar_sqInd, commutatorElement_one_left, ind_one]
       · rw [one_smul, one_smul])
 
 theorem extraspecialQuadForm_apply (x : Q) :
-    extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of x)) =
+    extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of x)) =
       open _root_.Classical in if x ^ 2 = 1 then 0 else 1 := rfl
 
 theorem polar_extraspecialQuadForm_apply (x y : Q) :
-    polar (extraspecialQuadForm hQ) (Additive.ofMul (Abelianization.of x))
-        (Additive.ofMul (Abelianization.of y)) =
+    polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of x))
+        (Additive.ofMul (Group.Abelianization.of y)) =
       open _root_.Classical in if ⁅x, y⁆ = 1 then 0 else 1 :=
   polar_sqInd hQ x y
 
 theorem polar_extraspecialQuadForm_eq_zero_iff (x y : Q) :
-    polar (extraspecialQuadForm hQ) (Additive.ofMul (Abelianization.of x))
-        (Additive.ofMul (Abelianization.of y)) = 0 ↔ x * y = y * x := by
+    polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of x))
+        (Additive.ofMul (Group.Abelianization.of y)) = 0 ↔ x * y = y * x := by
   rw [polar_extraspecialQuadForm_apply]
   change ind ⁅x, y⁆ = 0 ↔ _
   rw [ind_eq_zero_iff, commutatorElement_eq_one_iff_mul_comm]
 
 theorem extraspecialQuadForm_nondegenerate :
     (extraspecialQuadForm hQ).polarBilin.Nondegenerate := by
-  have : Finite (Abelianization Q) := Quotient.finite _
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
   refine LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft fun v hv => ?_
   obtain ⟨x, rfl⟩ := exists_ofMul_of v
   rw [ofMul_of_eq_zero_iff hQ, mem_center_iff]
   intro y
-  have h := hv (Additive.ofMul (Abelianization.of y))
+  have h := hv (Additive.ofMul (Group.Abelianization.of y))
   rw [polarBilin_apply_apply, polar_extraspecialQuadForm_eq_zero_iff] at h
   exact h.symm
 
@@ -216,44 +216,44 @@ variable {H : Type*} [Group H] {Q : Subgroup H} (hQn : Q.Normal)
 theorem conjAut_apply (g : H) (x : Q) : (conjAut hQn g x : H) = g * x * g⁻¹ :=
   @MulAut.conjNormal_apply H _ Q hQn g x
 
-variable [Module (ZMod 2) (Additive (Abelianization Q))]
+variable [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-@[expose] noncomputable def conjEndo : H →* Module.End (ZMod 2) (Additive (Abelianization Q)) where
+@[expose] noncomputable def conjEndo : H →* Module.End (ZMod 2) (Additive (Group.Abelianization Q)) where
   toFun g := (MonoidHom.toAdditive
-    (Abelianization.map (conjAut hQn g).toMonoidHom)).toZModLinearMap 2
+    (Group.Abelianization.map (conjAut hQn g).toMonoidHom)).toZModLinearMap 2
   map_one' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
-    change Additive.ofMul (Abelianization.of (conjAut hQn 1 q)) = _
+    change Additive.ofMul (Group.Abelianization.of (conjAut hQn 1 q)) = _
     rw [show conjAut hQn 1 q = q from Subtype.ext (by rw [conjAut_apply]; group)]
     rfl
   map_mul' g g' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
-    change Additive.ofMul (Abelianization.of (conjAut hQn (g * g') q)) =
-      Additive.ofMul (Abelianization.of (conjAut hQn g (conjAut hQn g' q)))
+    change Additive.ofMul (Group.Abelianization.of (conjAut hQn (g * g') q)) =
+      Additive.ofMul (Group.Abelianization.of (conjAut hQn g (conjAut hQn g' q)))
     rw [show conjAut hQn (g * g') q = conjAut hQn g (conjAut hQn g' q) from
       Subtype.ext (by rw [conjAut_apply, conjAut_apply, conjAut_apply]; group)]
 
 theorem conjEndo_apply (g : H) (x : Q) :
-    conjEndo hQn g (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of (conjAut hQn g x)) := rfl
+    conjEndo hQn g (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of (conjAut hQn g x)) := rfl
 
-@[expose] noncomputable def conjLinEquiv : H →* (Additive (Abelianization Q) ≃ₗ[ZMod 2]
-    Additive (Abelianization Q)) :=
+@[expose] noncomputable def conjLinEquiv : H →* (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+    Additive (Group.Abelianization Q)) :=
   (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
-    (Additive (Abelianization Q))).toMonoidHom.comp (conjEndo hQn).toHomUnits
+    (Additive (Group.Abelianization Q))).toMonoidHom.comp (conjEndo hQn).toHomUnits
 
 theorem conjLinEquiv_apply (g : H) (x : Q) :
-    conjLinEquiv hQn g (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of (conjAut hQn g x)) := rfl
+    conjLinEquiv hQn g (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of (conjAut hQn g x)) := rfl
 
 end ConjAut
 
 section Conj
 
 variable {H : Type*} [Group H] {Q : Subgroup H} [Finite Q] (hQ : IsExtraspecialPGroup 2 Q)
-  (hQn : Q.Normal) [Module (ZMod 2) (Additive (Abelianization Q))]
+  (hQn : Q.Normal) [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem conjLinEquiv_mem (g : H) :
     conjLinEquiv hQn g ∈ TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ) := by
@@ -273,11 +273,11 @@ theorem conjLinEquiv_mem (g : H) :
 
 theorem extraspecialConjOrth_apply (g : H) (x : Q) :
     ((extraspecialConjOrth hQ hQn g : TauCeti.QuadraticMap.orthogonalGroup
-        (extraspecialQuadForm hQ)) : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-        Additive (Abelianization Q)) (Additive.ofMul (Abelianization.of x)) =
-      Additive.ofMul (Abelianization.of (conjAut hQn g x)) := rfl
+        (extraspecialQuadForm hQ)) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+        Additive (Group.Abelianization Q)) (Additive.ofMul (Group.Abelianization.of x)) =
+      Additive.ofMul (Group.Abelianization.of (conjAut hQn g x)) := rfl
 
-omit [Finite Q] [Module (ZMod 2) (Additive (Abelianization Q))] in
+omit [Finite Q] [Module (ZMod 2) (Additive (Group.Abelianization Q))] in
 include hQ in
 theorem ind_conj_mul_inv_mul {g : H}
     (hg : ∀ x : Q, (conjAut hQn g x) * x⁻¹ ∈ center Q) (x y : Q) :
@@ -297,9 +297,9 @@ theorem mem_of_extraspecialConjOrth_eq_one (hCQ : centralizer (Q : Set H) ≤ Q)
   have hfix : ∀ x : Q, (conjAut hQn g x) * x⁻¹ ∈ center Q := by
     intro x
     have h := congrArg (fun r : TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ) =>
-      (r : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q))
-        (Additive.ofMul (Abelianization.of x))) hg
-    simp only [extraspecialConjOrth_apply, OneMemClass.coe_one, LinearEquiv.coe_one, id] at h
+      (r : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q))
+        (Additive.ofMul (Group.Abelianization.of x))) hg
+    simp only [extraspecialConjOrth_apply, OneMemClass.coe_one, FunLike.coe_one_eq_id, id] at h
     rw [← ofMul_of_eq_zero_iff hQ, ofMul_of_mul, h, ← ofMul_of_mul, mul_inv_cancel, map_one]
     rfl
   let μ : Q →* Multiplicative (ZMod 2) :=
@@ -309,16 +309,16 @@ theorem mem_of_extraspecialConjOrth_eq_one (hCQ : centralizer (Q : Set H) ≤ Q)
         rfl
       map_mul' := fun x y => by
         rw [ind_conj_mul_inv_mul hQ hQn hfix, ofAdd_add] }
-  let μ' : Additive (Abelianization Q) →+ ZMod 2 :=
-    MonoidHom.toAdditive (Abelianization.lift μ)
-  have : Finite (Abelianization Q) := Quotient.finite _
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
+  let μ' : Additive (Group.Abelianization Q) →+ ZMod 2 :=
+    MonoidHom.toAdditive (Group.Abelianization.lift μ)
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
   obtain ⟨u, hu⟩ := (LinearMap.BilinForm.toDual (extraspecialQuadForm hQ).polarBilin
     (extraspecialQuadForm_nondegenerate hQ)).surjective (AddMonoidHom.toZModLinearMap 2 μ')
   obtain ⟨q₀, rfl⟩ := exists_ofMul_of u
   have key : ∀ x : Q, conjAut hQn g x * x⁻¹ = ⁅(q₀ : Q), x⁆ := by
     intro x
-    have h := LinearMap.congr_fun hu (Additive.ofMul (Abelianization.of x))
+    have h := LinearMap.congr_fun hu (Additive.ofMul (Group.Abelianization.of x))
     rw [LinearMap.BilinForm.toDual_def, polarBilin_apply_apply,
       polar_extraspecialQuadForm_apply] at h
     have h' : ind ⁅q₀, x⁆ = ind (conjAut hQn g x * x⁻¹) := h

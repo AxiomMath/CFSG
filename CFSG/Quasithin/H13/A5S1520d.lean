@@ -18,13 +18,13 @@ section General
 variable {Y : Type*} [Group Y]
 
 theorem abel_of_eq_iff {a b : Y} :
-    Abelianization.of a = Abelianization.of b ↔ a⁻¹ * b ∈ commutator Y :=
+    Group.Abelianization.of a = Group.Abelianization.of b ↔ a⁻¹ * b ∈ commutator Y :=
   QuotientGroup.eq
 
-theorem abel_of_eq_one_iff {a : Y} : Abelianization.of a = 1 ↔ a ∈ commutator Y :=
+theorem abel_of_eq_one_iff {a : Y} : Group.Abelianization.of a = 1 ↔ a ∈ commutator Y :=
   QuotientGroup.eq_one_iff a
 
-theorem abel_of_surjective : Function.Surjective (Abelianization.of : Y →* Abelianization Y) :=
+theorem abel_of_surjective : Function.Surjective (Group.Abelianization.of : Y →* Group.Abelianization Y) :=
   QuotientGroup.mk_surjective
 
 theorem commutatorElement_inv_inv {a b : Y} (h : ⁅a, b⁆ ∈ Subgroup.center Y) :
@@ -90,11 +90,11 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
       _ = (c * b) * x * (b⁻¹ * c⁻¹) := by rw [hbc, hcb]
       _ = c * (b * x * b⁻¹) * c⁻¹ := by group
   have hXexp : ∀ x : ↥X, x ^ 3 = 1 := fun x => Subtype.ext (by simpa using hXs.pow_eq_one x x.2)
-  set βW := Abelianization.map βX.toMonoidHom with hβW
-  set γW := Abelianization.map γX.toMonoidHom with hγW
-  have hβWof : ∀ x, βW (Abelianization.of x) = Abelianization.of (βX x) := fun x => rfl
-  have hγWof : ∀ x, γW (Abelianization.of x) = Abelianization.of (γX x) := fun x => rfl
-  have hWexp : ∀ w : Abelianization ↥X, w ^ 3 = 1 := by
+  set βW := Group.Abelianization.map βX.toMonoidHom with hβW
+  set γW := Group.Abelianization.map γX.toMonoidHom with hγW
+  have hβWof : ∀ x, βW (Group.Abelianization.of x) = Group.Abelianization.of (βX x) := fun x => rfl
+  have hγWof : ∀ x, γW (Group.Abelianization.of x) = Group.Abelianization.of (γX x) := fun x => rfl
+  have hWexp : ∀ w : Group.Abelianization ↥X, w ^ 3 = 1 := by
     intro w
     obtain ⟨x, rfl⟩ := abel_of_surjective w
     rw [← map_pow, hXexp, map_one]
@@ -111,11 +111,11 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
     obtain ⟨x, rfl⟩ := abel_of_surjective w
     rw [hγWof, hβWof, hβWof, hγWof, hβγ]
   have hnt : ∀ α : MulAut ↥P, (∃ x ∈ X, x⁻¹ * α x ∉ frattiniIn X) →
-      ∃ w, Abelianization.map (MulAut.characteristic X α).toMonoidHom w ≠ w := by
+      ∃ w, Group.Abelianization.map (MulAut.characteristic X α).toMonoidHom w ≠ w := by
     rintro α ⟨x, hx, hxn⟩
-    refine ⟨Abelianization.of ⟨x, hx⟩, fun h => hxn ?_⟩
-    have h1 : Abelianization.of (MulAut.characteristic X α ⟨x, hx⟩) =
-        Abelianization.of (⟨x, hx⟩ : ↥X) := h
+    refine ⟨Group.Abelianization.of ⟨x, hx⟩, fun h => hxn ?_⟩
+    have h1 : Group.Abelianization.of (MulAut.characteristic X α ⟨x, hx⟩) =
+        Group.Abelianization.of (⟨x, hx⟩ : ↥X) := h
     rw [abel_of_eq_iff] at h1
     have h2 := Subgroup.inv_mem _ (commutator_le_frattini_of_isPGroup (p := 3) h1)
     rw [mul_inv_rev, inv_inv] at h2
@@ -137,7 +137,7 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
     obtain ⟨e⟩ := hZ3
     have hcardX : Nat.card ↥X = 3 := by
       rw [Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd), Nat.card_zmod]
-    have hcardW : Nat.card (Abelianization ↥X) ≤ 3 :=
+    have hcardW : Nat.card (Group.Abelianization ↥X) ≤ 3 :=
       hcardX ▸ Nat.card_le_card_of_surjective _ abel_of_surjective
     obtain ⟨w0, hw0⟩ := hγW1
     have hw01 : w0 ≠ 1 := fun h => hw0 (by rw [h, map_one])
@@ -160,12 +160,12 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
       rw [Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd), Nat.card_fun, Nat.card_zmod,
         Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
       norm_num
-    have hcardW : Nat.card (Abelianization ↥X) ≤ 9 :=
+    have hcardW : Nat.card (Group.Abelianization ↥X) ≤ 9 :=
       hcardX ▸ Nat.card_le_card_of_surjective _ abel_of_surjective
     have hinv := inv_of_commute hWexp hcardW βW γW hββW hγγγW hβγW hβW1 hγW1
     have hβinv : ∀ x : ↥X, βX x = x⁻¹ := by
       intro x
-      have h1 := hinv (Abelianization.of x)
+      have h1 := hinv (Group.Abelianization.of x)
       rw [hβWof, ← map_inv, abel_of_eq_iff, hcomm, Subgroup.mem_bot] at h1
       exact inv_mul_eq_one.mp h1
     set x0 := e.symm (Multiplicative.ofAdd (Pi.single 0 1))
@@ -233,16 +233,16 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
       rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
       · exact absurd (Subgroup.card_eq_one.1 h) hcomm_ne
       · exact h
-    have hcardW : Nat.card (Abelianization ↥X) ≤ 9 := by
+    have hcardW : Nat.card (Group.Abelianization ↥X) ≤ 9 := by
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator ↥X)
       rw [hcard27, hcard_comm] at h
       norm_num at h
-      have : Nat.card (Abelianization ↥X) = Nat.card (↥X ⧸ commutator ↥X) := rfl
+      have : Nat.card (Group.Abelianization ↥X) = Nat.card (↥X ⧸ commutator ↥X) := rfl
       omega
     have hinv := inv_of_commute hWexp hcardW βW γW hββW hγγγW hβγW hβW1 hγW1
     have hβX1 : ∀ x : ↥X, x * βX x ∈ commutator ↥X := by
       intro x
-      have h1 := hinv (Abelianization.of x)
+      have h1 := hinv (Group.Abelianization.of x)
       rw [hβWof, ← map_inv, abel_of_eq_iff] at h1
       have := Subgroup.inv_mem _ h1
       rwa [mul_inv_rev, inv_inv, inv_inv] at this
@@ -263,7 +263,7 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
     obtain ⟨x0, rfl⟩ := abel_of_surjective w0
     have hx0 : x0 ∉ commutator ↥X := fun h => hw01 (abel_of_eq_one_iff.2 h)
     have hf : x0⁻¹ * γX x0 ∈ commutator ↥X := by
-      have h1 : Abelianization.of (γX x0) = Abelianization.of x0 := hw0
+      have h1 : Group.Abelianization.of (γX x0) = Group.Abelianization.of x0 := hw0
       rw [abel_of_eq_iff] at h1
       have := Subgroup.inv_mem _ h1
       rwa [mul_inv_rev, inv_inv] at this

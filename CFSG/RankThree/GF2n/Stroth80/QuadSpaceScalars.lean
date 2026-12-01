@@ -44,7 +44,7 @@ theorem exists_quadSpace_ringEquiv {K K' E : Type} [Field K] [Field K'] [Finite 
   have hF : ∀ a e, F a e = ρ a e := fun a e => rfl
   let ρ' : A →* (E ≃ₗ[K] E) := MonoidHom.mk' F fun a b => by
     refine LinearEquiv.ext fun e => ?_
-    rw [LinearEquiv.mul_apply, hF, hF, hF, map_mul, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hF, hF, hF, map_mul, mul_apply_eq_comp]
   have hρ' : ∀ a e, ρ' a e = ρ a e := hF
   have hcard : Nat.card K = Nat.card K' := Nat.card_congr σ.toEquiv
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card

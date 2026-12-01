@@ -71,7 +71,7 @@ theorem exists_psi {X Y A : Subgroup N} [X.Normal] (hA : Nat.card A = 3) (hAX : 
     obtain ⟨z, rfl⟩ := ht
     obtain ⟨y, rfl⟩ := hmks q
     refine ⟨⟨(y : N) * z * (y : N)⁻¹, ?_, ?_⟩, ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance (z : N) z.2.1 (y : N)
+    · exact (inferInstance : X.Normal).conj_mem (z : N) z.2.1 (y : N)
     · exact Y.mul_mem (Y.mul_mem y.2 z.2.2) (Y.inv_mem y.2)
     · rw [hψapp]
       rfl

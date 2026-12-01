@@ -233,7 +233,7 @@ theorem false_of_fixSub_inf_perp [Finite V] [FiniteDimensional K V] (p : ℕ) [F
   apply hinj
   ext v
   have hv : v ∈ W := hWtop ▸ Submodule.mem_top
-  rw [mem_fixSub.mp hv t ht, map_one, Module.End.one_apply]
+  rw [mem_fixSub.mp hv t ht, map_one, one_apply_eq_self]
 
 end Fixed
 

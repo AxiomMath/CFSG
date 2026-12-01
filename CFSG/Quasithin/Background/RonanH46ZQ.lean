@@ -128,8 +128,7 @@ theorem card_V1z (_hK : Nat.card K = (2 ^ 1) ^ 2) : Nat.card ↥(V1z 1 K) = 2 :=
 
 theorem rk_V1z (hK : Nat.card K = (2 ^ 1) ^ 2) : rk ↥(V1z 1 K) = 1 := by
   unfold rk
-  rw [card_V1z hK]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact padicValNat_self
+  rw [card_V1z hK, Nat.padicValNat_def]
+  exact Nat.multiplicity_self (by norm_num)
 
 end CFSG.Quasithin.RonanH46

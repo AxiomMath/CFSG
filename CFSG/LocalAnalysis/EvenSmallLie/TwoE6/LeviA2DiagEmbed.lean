@@ -437,7 +437,7 @@ theorem endo_levi34Hom₀_hElt
         t • Finsupp.single e6TopWeight 1 := by
   obtain ⟨w0, w2, w4, w5⟩ := wt_e6TopWeight
   rw [levi34Hom₀_hElt ht]
-  simp only [MinData.Valid.endo_mul, MinData.Valid.endo_hm, Module.End.mul_apply,
+  simp only [MinData.Valid.endo_mul, MinData.Valid.endo_hm, mul_apply_eq_comp,
     MinData.hDiag_single, w0, w2, w4, w5, zpow_zero, zpow_one, Units.val_one, one_smul,
     Units.val_mk0]
 
@@ -461,13 +461,13 @@ theorem levi34Hom₀_injective
     obtain ⟨t, ht0, ht1⟩ := exists_galoisField_ne_zero_ne_one
     refine ⟨LevisExtras.hElt (tv 0 1) (tv 1 0) t * LevisExtras.hElt (tv 1 2) (tv 2 1) (t ^ 2),
       fun h => ht1 (eq_one_of_smul_e6TopWeight ?_)⟩
-    rw [← endo_levi34Hom₀_hElt ht0, h, MinData.Valid.endo_one, Module.End.one_apply]
+    rw [← endo_levi34Hom₀_hElt ht0, h, MinData.Valid.endo_one, one_apply_eq_self]
   have hker : g ∈ center (Matrix.SpecialLinearGroup (Fin 3) 𝔽) :=
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 𝔽 le_rfl) hnt hg
   obtain ⟨t, ht0, -, rfl, h1⟩ := LevisExtras.exists_eq_of_mem_center hker
   refine h1 (eq_one_of_smul_e6TopWeight ?_)
-  rw [← endo_levi34Hom₀_hElt ht0, hg, MinData.Valid.endo_one, Module.End.one_apply]
+  rw [← endo_levi34Hom₀_hElt ht0, hg, MinData.Valid.endo_one, one_apply_eq_self]
 
 theorem levi34Hom_injective
     : Function.Injective levi34Hom :=

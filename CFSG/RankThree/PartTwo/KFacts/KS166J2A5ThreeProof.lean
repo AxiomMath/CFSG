@@ -22,7 +22,8 @@ theorem ks166J2A5Three :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac3 : (604800 : ℕ).factorization 3 = 3 := by
     rw [Nat.factorization_def _ Nat.prime_three]
-    decide +kernel
+    exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num : (3 : ℕ) ^ 3 ∣ 604800)
+      (by norm_num : ¬ (3 : ℕ) ^ 4 ∣ 604800)
   have hS27 : Nat.card (S : Subgroup X) = 27 := by
     rw [Sylow.card_eq_multiplicity,
       CFSG.RankThree.PartTwo.KFacts.KS14.card_eq_of_j2 hX, hfac3]

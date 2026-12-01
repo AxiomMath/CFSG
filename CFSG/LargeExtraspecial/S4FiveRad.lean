@@ -84,7 +84,7 @@ theorem LmodN_le_spPointRadical :
     change ((e x : Vt S g t) : S.Qt) - x ∈ _
     rw [hes]
     exact this
-  · have h1 := TauCeti.BilinForm.mem_isometryGroup_iff.mp hiso (aV ht) v
+  · have h1 := LinearMap.BilinForm.mem_isometryGroup_iff.mp hiso (aV ht) v
     rw [hea] at h1
     rw [map_sub, h1, sub_self]
 
@@ -99,7 +99,7 @@ theorem card_LmodN_ge :
     intro e u hu
     have h1 := (LmodN_le_spPointRadical H H11 ht ht1 hVQ e.2)
     rw [LinearMap.mem_ker] at hu ⊢
-    rw [← h1.2.1, coe_subtype, TauCeti.BilinForm.mem_isometryGroup_iff.mp h1.1]
+    rw [← h1.2.1, coe_subtype, LinearMap.BilinForm.mem_isometryGroup_iff.mp h1.1]
     exact hu
   set ψ := restrictHom (LmodN S g t).subtype A hAinv with hψ
   have haA : aV ht ∈ A := LinearMap.mem_ker.mpr (beta_isAlt H H11 ht ht1 hVQ _)

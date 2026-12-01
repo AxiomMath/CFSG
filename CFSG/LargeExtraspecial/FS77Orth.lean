@@ -239,7 +239,7 @@ theorem eichler_invariant_quadraticForm (hq : (polarBilin q).Nondegenerate)
       ∀ x, θ (eichler q s u x) = eichler q s u (θ x) := by
     intro s u hs hsu x
     have hEE : ∀ y, eichler q s u (eichler q s u y) = y := fun y => by
-      rw [← LinearEquiv.mul_apply, eichler_mul_self hsu]
+      rw [← mul_apply_eq_comp, eichler_mul_self hsu]
       rfl
     have hE := eichler_mem_orthogonalGroup q s u
     have hpol' : ∀ a b, polar q' (eichler q s u a) (eichler q s u b) = polar q' a b := by

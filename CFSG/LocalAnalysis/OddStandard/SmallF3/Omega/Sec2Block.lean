@@ -40,8 +40,9 @@ theorem blockHom_apply {s : OGroup Q} (hs : s * s = 1)
     (QuadraticMap.orthogonalGroupProd (Q.restrict (fixSp s)) (Q.restrict (commSp s)) p) :
       V ≃ₗ[ZMod 3] V) ((w : V) + (u : V)) = _
   rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
-  have hsymm : (blockIsom hs).toLinearEquiv.symm ((w : V) + (u : V)) = (w, u) := by
-    rw [LinearEquiv.symm_apply_eq]
+  have hsymm : QuadraticMap.IsometryEquiv.symm (blockIsom hs) ((w : V) + (u : V)) =
+      (w, u) := by
+    rw [QuadraticMap.IsometryEquiv.symm_apply_eq]
     change (w : V) + (u : V) =
       (Submodule.prodEquivOfIsCompl (fixSp s) (commSp s) (isCompl_fixSp_commSp hs)) (w, u)
     rw [Submodule.coe_prodEquivOfIsCompl']
@@ -95,10 +96,10 @@ theorem range_blockHom (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1) :
         simpa only [Subgroup.coe_mul] using h'
       calc (s : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) c)
           = ((s : V ≃ₗ[ZMod 3] V) * (g : V ≃ₗ[ZMod 3] V)) c :=
-            (LinearEquiv.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = ((g : V ≃ₗ[ZMod 3] V) * (s : V ≃ₗ[ZMod 3] V)) c := by rw [hgsL]
         _ = (g : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) c) :=
-            LinearEquiv.mul_apply _ _ _
+            mul_apply_eq_comp _ _ _
         _ = (g : V ≃ₗ[ZMod 3] V) c := by rw [mem_fixSp_iff.mp hc]
     have hgC : (fixSp s).map (g : V →ₗ[ZMod 3] V) = fixSp s :=
       Submodule.eq_of_le_of_finrank_eq hgCl (by rw [LinearEquiv.finrank_map_eq])
@@ -109,7 +110,7 @@ theorem range_blockHom (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1) :
       constructor
       · intro m₁
         rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply]
-        have hd : (blockIsom hs).toLinearEquiv (m₁, 0) = (m₁ : V) := by
+        have hd : (blockIsom hs) (m₁, 0) = (m₁ : V) := by
           change (Submodule.prodEquivOfIsCompl (fixSp s) (commSp s) hcompl) (m₁, 0) = (m₁ : V)
           rw [Submodule.coe_prodEquivOfIsCompl']
           simp
@@ -124,7 +125,7 @@ theorem range_blockHom (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1) :
           hcompl).mpr hmem
       · intro m₂
         rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply]
-        have hd : (blockIsom hs).toLinearEquiv (0, m₂) = (m₂ : V) := by
+        have hd : (blockIsom hs) (0, m₂) = (m₂ : V) := by
           change (Submodule.prodEquivOfIsCompl (fixSp s) (commSp s) hcompl) (0, m₂) = (m₂ : V)
           rw [Submodule.coe_prodEquivOfIsCompl']
           simp

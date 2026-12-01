@@ -13,7 +13,7 @@ open Subgroup
 open CFSG.ComponentClassification.AutL2Facts in
 private theorem s16e_omc_simpleCentreless_five :
     SimpleCentreless (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨fun N hN => ?_, fun z hz => ?_, ?_⟩
   · have := hN
     exact IsSimpleGroup.eq_bot_or_eq_top_of_normal N

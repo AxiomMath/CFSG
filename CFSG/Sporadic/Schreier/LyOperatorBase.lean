@@ -15,32 +15,41 @@ open CFSG.Sporadic.He.Native Matrix
 open CFSG.Sporadic.Th.Native (ap invT invOK allIn)
 open CFSG.Sporadic.Th (allIn_eq_true)
 
-theorem conj_tensor [LySeed] (g : J) (T : Matrix (Fin 111) (Fin 111) (ZMod 5)) :
-    mat g * (T * lyF) * mat g⁻¹ = (mat g * T * (mat g)ᵀ) * lyF := by
-  have hinv : mat g * mat g⁻¹ = 1 := by rw [← mat_mul, mul_inv_cancel, mat_one]
-  have h : lyF * mat g⁻¹ = (mat g)ᵀ * lyF := by
-    calc lyF * mat g⁻¹ = (mat g)ᵀ * lyF * mat g * mat g⁻¹ := by rw [(det_and_form g).2]
-      _ = (mat g)ᵀ * lyF := by rw [Matrix.mul_assoc _ (mat g), hinv, Matrix.mul_one]
-  calc mat g * (T * lyF) * mat g⁻¹ = mat g * T * (lyF * mat g⁻¹) := by
+theorem conj_tensor (hLySeed : LySeed) (g : J hLySeed)
+    (T : Matrix (Fin 111) (Fin 111) (ZMod 5)) :
+    mat hLySeed g * (T * lyF) * mat hLySeed g⁻¹ =
+      (mat hLySeed g * T * (mat hLySeed g)ᵀ) * lyF := by
+  have hinv : mat hLySeed g * mat hLySeed g⁻¹ = 1 := by
+    rw [← mat_mul hLySeed, mul_inv_cancel, mat_one hLySeed]
+  have h : lyF * mat hLySeed g⁻¹ = (mat hLySeed g)ᵀ * lyF := by
+    calc lyF * mat hLySeed g⁻¹
+        = (mat hLySeed g)ᵀ * lyF * mat hLySeed g * mat hLySeed g⁻¹ := by
+          rw [(det_and_form hLySeed g).2]
+      _ = (mat hLySeed g)ᵀ * lyF := by
+          rw [Matrix.mul_assoc _ (mat hLySeed g), hinv, Matrix.mul_one]
+  calc mat hLySeed g * (T * lyF) * mat hLySeed g⁻¹
+      = mat hLySeed g * T * (lyF * mat hLySeed g⁻¹) := by
         simp only [Matrix.mul_assoc]
-    _ = (mat g * T * (mat g)ᵀ) * lyF := by rw [h]; simp only [Matrix.mul_assoc]
+    _ = (mat hLySeed g * T * (mat hLySeed g)ᵀ) * lyF := by
+        rw [h]; simp only [Matrix.mul_assoc]
 
-theorem a_inv [LySeed] : a⁻¹ = a := by
+theorem a_inv (hLySeed : LySeed) : (a hLySeed)⁻¹ = a hLySeed := by
   rw [inv_eq_iff_mul_eq_one]
-  apply mat_injective
-  rw [mat_mul, mat_one, mat_a, mA_sq]
+  apply mat_injective hLySeed
+  rw [mat_mul hLySeed, mat_one hLySeed, mat_a hLySeed, mA_sq hLySeed]
 
-theorem b_inv [LySeed] : b⁻¹ = b ^ 4 := by
+theorem b_inv (hLySeed : LySeed) : (b hLySeed)⁻¹ = (b hLySeed) ^ 4 := by
   rw [inv_eq_iff_mul_eq_one, ← pow_succ']
-  apply mat_injective
-  rw [mat_one]
-  change (mat b) ^ 5 = 1
-  rw [mat_b, mB_pow]
+  apply mat_injective hLySeed
+  rw [mat_one hLySeed]
+  change (mat hLySeed (b hLySeed)) ^ 5 = 1
+  rw [mat_b hLySeed, mB_pow hLySeed]
 
-theorem mat_pow [LySeed] (g : J) (n : ℕ) : mat (g ^ n) = mat g ^ n := by
+theorem mat_pow (hLySeed : LySeed) (g : J hLySeed) (n : ℕ) :
+    mat hLySeed (g ^ n) = (mat hLySeed g) ^ n := by
   induction n with
-  | zero => rw [pow_zero, pow_zero, mat_one]
-  | succ n ih => rw [pow_succ, pow_succ, mat_mul, ih]
+  | zero => rw [pow_zero, pow_zero, mat_one hLySeed]
+  | succ n ih => rw [pow_succ, pow_succ, mat_mul hLySeed, ih]
 
 def lyOrb : KOrbit := orbitData ()
 
@@ -127,19 +136,16 @@ theorem bpRoot_canon : Canon bpRootKey := by
   rw [mat7_mul7, mat7_keyS] at e
   rw [e]
   ext i j
-  simp only [mat7, of_apply, one_apply]
+  simp only [mat7, of_apply, Matrix.one_apply]
   unfold id7
   rw [getElem!_pos _ (7 * i.val + j.val) (by simp only [Array.size_ofFn]; omega),
     Array.getElem_ofFn]
   simp only
   rw [show (7 * i.val + j.val) / 7 = i.val by omega,
     show (7 * i.val + j.val) % 7 = j.val by omega]
-  split_ifs with h1 h2 h2 <;>
-    first
-      | exact Nat.cast_one
-      | exact Nat.cast_zero
-      | exact absurd (Fin.ext h1) h2
-      | exact absurd (congrArg Fin.val h2) h1
+  by_cases h : i = j
+  · rw [ite_eq_left (congrArg Fin.val h), ite_eq_left h, Nat.cast_one]
+  · rw [ite_eq_right (fun hh => h (Fin.ext hh)), ite_eq_right h, Nat.cast_zero]
 
 theorem keyDigit_bpRoot {p : ℕ} (hp : p < 826) :
     (keyDigit bpRootKey p : ZMod 5) = (bpRootArr[p]! : ZMod 5) := by

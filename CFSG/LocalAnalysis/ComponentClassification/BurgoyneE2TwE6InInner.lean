@@ -48,7 +48,7 @@ theorem mem_lift_inf_centralizer_iff
     have h1 : t * u = u * t := by
       rw [← mul_inv_eq_iff_eq_mul]
       exact hu
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (congrArg Subtype.val h1.symm)
 
 theorem eq_one_of_odd_fix_mask_two

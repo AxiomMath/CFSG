@@ -53,7 +53,7 @@ theorem arithT_m1 (ℓ n e : ℕ) (he : e ≤ 1) (hn2 : 2 ≤ n) (he3 : e = 1 �
   have hs2 : (ℓ + 1) / 2 = 2 := by omega
   rw [hs2] at hg hA
   have hn' : n * 4 ≤ 5 := by norm_num at hg; omega
-  interval_cases e <;> (try norm_num at he3) <;> omega
+  interval_cases e <;> norm_num at he3 <;> omega
 
 theorem arithT_m2 (ℓ n e : ℕ) (hn : 1 ≤ n) (he : e ≤ 1) (he3 : e = 1 → 3 ≤ n ∧ n ≠ 4 ∧ n ≠ 5) (hl2 : 2 ≤ ℓ)
     (hl2' : ℓ = 2 → 2 ≤ n) (hA : 3 ≤ ℓ + e) (hg : n * ((ℓ + 1) / 2) ^ 2 ≤ ℓ + e + 2) :

@@ -77,7 +77,7 @@ theorem perfectResidualOf_conjugate (M : Subgroup G) (g : G) :
   have hperf : (CFSG.perfectResidual C).map e.toMonoidHom = CFSG.perfectResidual C' := by
     unfold CFSG.perfectResidual
     rw [Subgroup.map_iInf e.toMonoidHom e.injective]
-    simp_rw [map_derivedSeries_eq (f := e.toMonoidHom) e.surjective]
+    simp_rw [Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective]
   change ((CFSG.perfectResidual C).map C.subtype).map
       (MulAut.conj g⁻¹).toMonoidHom = (CFSG.perfectResidual C').map C'.subtype
   rw [Subgroup.map_map]

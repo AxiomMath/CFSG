@@ -98,7 +98,7 @@ private lemma tau_apply_w (τ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (v : V)
     rw [← map_mul, h]
   calc τ (x, y) (τ (h, 1) v)
       = (τ (x, 1) * τ (1, y)) (τ (h, 1) v) := by rw [hmul]
-    _ = τ (x, 1) (τ (1, y) (τ (h, 1) v)) := LinearEquiv.mul_apply _ _ _
+    _ = τ (x, 1) (τ (1, y) (τ (h, 1) v)) := mul_apply_eq_comp _ _ _
     _ = τ (x, 1) (τ (h * y⁻¹, 1) v) := by rw [σ_inr_w (σ := τ) (v := v) hτ]
     _ = τ (x * (h * y⁻¹), 1) v := σ_inl_w (σ := τ) (v := v) x (h * y⁻¹)
     _ = τ (x * h * y⁻¹, 1) v := by rw [show x * (h * y⁻¹) = x * h * y⁻¹ by group]

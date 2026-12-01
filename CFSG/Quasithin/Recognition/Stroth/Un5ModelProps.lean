@@ -14,14 +14,13 @@ open CFSG.GH74.BNPair CFSG.GH74.GLS.SP CFSG.Quasithin CFSG.Quasithin.H13.F431.Un
 open Classical
 open scoped Pointwise
 
-variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+variable {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
 
 private abbrev Un5Heis (hF : Nat.card F = (2 ^ k) ^ 2) :
     Subgroup (SU (unitaryInvolution F 2 k) 5) :=
   heisenbergSubgroup (unitaryInvolution F 2 k) (unitaryInvolution_involutive hF)
     (n := 5) (i := (1 : Fin 5)) (k := (2 : Fin 5)) (by decide) (by decide) (by decide)
 
-omit [Fact (Nat.Prime 2)] in
 private theorem weight_five_one :
     weight 5 (1 : Fin 5) = toStd 5 (octRootB 4) := by
   rw [octRootB_four]
@@ -183,7 +182,6 @@ private theorem un5Oct_four_card (hF : Nat.card F = (2 ^ k) ^ 2) :
     calc (2 ^ k) ^ 3 = Nat.card (Un5Heis hF) := (card_heisenbergSubgroup hF).symm
       _ ≤ Nat.card (un5Oct (p := 2) (f := k) hF 4) := Subgroup.card_le_of_le hle
 
-omit [Fact (Nat.Prime 2)] in
 private theorem mem_interiorVertices_range_map_gpath {V : Type} {Γ : SimpleGraph V} {n : ℕ}
     {p : GPath Γ n} {v : V} (hn : 1 ≤ n) :
     v ∈ interiorVertices ((List.range (n + 1)).map p) ↔
@@ -448,20 +446,18 @@ private theorem vtype_gpath_four (p : GPath (un5System hF ζ).graph 4) :
     _ = vtype (un5System hF ζ).B (un5System hF ζ).N (un5System hF ζ).w₁ (un5System hF ζ).w₂
           (p 0) := by rw [h2, h1]; simp
 
-omit [Fact (Nat.Prime 2)] in
 theorem un5RootGroupOrders :
-    ∀ (k : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+    ∀ (k : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2]
       (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
       [Fact ((ζ : F) ≠ 0)],
       Nat.card ((un5System hF ζ).root 1) = (2 ^ k) ^ 2 ∧
         Nat.card ((un5System hF ζ).root 4) = (2 ^ k) ^ 3 := by
-  intro k F _ _ _ _ hF ζ hζ
+  intro k F _ _ _ hF ζ hζ
   exact ⟨un5System_root_one_card (hF := hF) (ζ := ζ),
     un5System_root_four_card (hF := hF) (ζ := ζ)⟩
 
-omit [Fact (Nat.Prime 2)] in
 theorem un5VertexDegrees :
-    ∀ (k : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+    ∀ (k : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2]
       (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
       [Fact ((ζ : F) ≠ 0)],
       (∀ v : (un5System hF ζ).Vertex,
@@ -469,7 +465,7 @@ theorem un5VertexDegrees :
             (un5System hF ζ).graph.degree v = (2 ^ k) ^ 3 + 1) ∧
         (∃ v : (un5System hF ζ).Vertex, (un5System hF ζ).graph.degree v = (2 ^ k) ^ 2 + 1) ∧
         ∃ v : (un5System hF ζ).Vertex, (un5System hF ζ).graph.degree v = (2 ^ k) ^ 3 + 1 := by
-  intro k F _ _ _ _ hF ζ hζ
+  intro k F _ _ _ hF ζ hζ
   obtain ⟨m₁, hm₁⟩ := QuotientGroup.mk_surjective (un5System hF ζ).w₁
   obtain ⟨m₂, hm₂⟩ := QuotientGroup.mk_surjective (un5System hF ζ).w₂
   refine ⟨?_, ⟨(un5System hF ζ).vv m₁ m₂ false 4, ?_⟩,
@@ -481,9 +477,8 @@ theorem un5VertexDegrees :
   · exact degree_eq_short hF ζ m₁ m₂ hm₁ hm₂ _ (isTypeOne_vv_false hF ζ m₁ m₂ hm₁ hm₂)
   · exact degree_eq_long hF ζ m₁ m₂ hm₁ hm₂ _ (isTypeTwo_vv_true hF ζ m₁ m₂ hm₁ hm₂)
 
-omit [Fact (Nat.Prime 2)] in
 theorem un5ShortRootGroupsAbelian :
-    ∀ (k : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+    ∀ (k : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2]
       (hF : Nat.card F = (2 ^ k) ^ 2) (ζ : traceZero (unitaryInvolution F 2 k))
       [Fact ((ζ : F) ≠ 0)],
       ∀ p : GPath (un5System hF ζ).graph 4, p.NoBack →
@@ -492,7 +487,7 @@ theorem un5ShortRootGroupsAbelian :
           a ∈ pathRootGroup (Un5Group k F) (un5System hF ζ).graph p →
           b ∈ pathRootGroup (Un5Group k F) (un5System hF ζ).graph p →
           a * b = b * a := by
-  intro k F _ _ _ _ hF ζ hζ p hp hdeg a b ha hb
+  intro k F _ _ _ hF ζ hζ p hp hdeg a b ha hb
   classical
   let : MulAction (Un5Group k F) (un5System hF ζ).Vertex := rtsMulAction _
   have : FaithfulSMul (Un5Group k F) (un5System hF ζ).Vertex :=

@@ -65,7 +65,7 @@ theorem exists_sq_not_fixed : ∃ x : K, G.σ (x ^ 2) ≠ x ^ 2 := by
     simp [P, h' x]
   have hc : P.coeff (2 * G.q) = 1 := by
     have h1 : 2 * G.q ≠ 2 := by omega
-    simp [P, coeff_sub, coeff_X_pow, h1]
+    simp [P, coeff_X_pow, h1]
   rw [hzero] at hc
   simp at hc
 

@@ -41,10 +41,10 @@ theorem movedSpace_mul_eq_sup_of_commute (hnd : ∀ x : V, (∀ y, polar Qf x y 
       rw [hkx]
       exact hyx (sub_mem_movedSpace y v)
     have hmem' : x (y v - v) = y v - v := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
         sub_eq_zero] at hmem
       exact hmem
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have : x (y v) = x (y v - v) + x v := by rw [← map_add, sub_add_cancel]
     rw [this, hmem']
     abel
@@ -56,7 +56,7 @@ theorem movedSpace_mul_eq_sup_of_commute (hnd : ∀ x : V, (∀ y, polar Qf x y 
   have hker : LinearMap.ker (((x * y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) =
       LinearMap.ker ((x : V →ₗ[K] V) - 1) ⊓ LinearMap.ker ((y : V →ₗ[K] V) - 1) := by
     ext v
-    simp only [LinearMap.mem_ker, Submodule.mem_inf, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, Submodule.mem_inf, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe]
     rw [happ]
     constructor

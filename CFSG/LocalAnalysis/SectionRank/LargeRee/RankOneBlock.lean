@@ -117,7 +117,7 @@ theorem PresBlock.mul
     (hA : PresBlock ℓ A) (hB : PresBlock ℓ B) :
     PresBlock ℓ (A * B) ∧ blockMat ℓ (A * B) = blockMat ℓ A * blockMat ℓ B := by
   refine presBlock_of hℓ _ fun j => ?_
-  rw [Module.End.mul_apply, hB j, map_sum]
+  rw [mul_apply_eq_comp, hB j, map_sum]
   simp only [map_smul, hA _, Finset.smul_sum, smul_smul, Matrix.mul_apply]
   rw [Finset.sum_comm]
   simp only [Finset.sum_smul]
@@ -129,7 +129,7 @@ theorem presBlock_one
     PresBlock ℓ (1 : Module.End K (RootModule τ K)) ∧
       blockMat ℓ (1 : Module.End K (RootModule τ K)) = 1 :=
   presBlock_of hℓ 1 fun j => by
-    rw [Module.End.one_apply, Finset.sum_eq_single j (fun i _ hij => by
+    rw [one_apply_eq_self, Finset.sum_eq_single j (fun i _ hij => by
       rw [Matrix.one_apply_ne hij, zero_smul]) (by simp), Matrix.one_apply_eq, one_smul]
 
 variable (ℓ) in

@@ -42,7 +42,7 @@ theorem quotAut_injective (X : Type) [Group X] [Group.IsPerfect X] :
         group }
   have hker : c.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X)]
-    exact Abelianization.commutator_subset_ker c
+    exact Group.Abelianization.commutator_le_ker c
   ext x
   have hx : c x = 1 := MonoidHom.mem_ker.mp (by rw [hker]; trivial)
   have := congrArg Subtype.val hx

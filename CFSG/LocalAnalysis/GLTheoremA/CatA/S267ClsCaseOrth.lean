@@ -104,7 +104,7 @@ private theorem invol_facts {K : Type} [Field K] [Finite K] {m p : ℕ} {Ω : Ty
       (fun c v => map_smul (ρ a) c v)
       (fun a' v => by
         show ρ a (ρ a' v) = ρ a' (ρ a v)
-        rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]) i hv
+        rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]) i hv
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [pow_two]
     apply glEquiv.injective
@@ -127,7 +127,7 @@ private theorem invol_facts {K : Type} [Field K] [Finite K] {m p : ℕ} {Ω : Ty
     rw [← hAεL] at hy
     apply glEquiv.injective
     refine LinearEquiv.ext fun v => ?_
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgz]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hgz]
     have := invol_comm ρ hp hA hpK I (ρ ⟨y, hy⟩).toAddMonoidHom (hρW ⟨y, hy⟩) v
     simp only [LinearMap.toAddMonoidHom_coe, hρdef, glRep_apply_eq_glEquiv] at this
     exact this
@@ -145,7 +145,7 @@ theorem concl_of_clsInner_orth
     {K : Type} [Field K] [Fintype K] [DecidableEq K] {m : ℕ} (Q : QuadraticForm K (Fin m → K))
     (hQ : (polarBilin Q).Nondegenerate) {Q₀ : TauCeti.PrimePower} (hQ₀ : Q₀.p = q)
     (hK : Nat.card K = Q₀.card)
-    (hab : ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k)
+    (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k)
     (hd : (∃ n, 3 ≤ n ∧ d.1 = .B n Q₀ ∧ m = 2 * n + 1) ∨
       (∃ n, 4 ≤ n ∧ d.1 = .D n Q₀ ∧ m = 2 * n ∧ CFSG.GroupTheory.WeirSylow.IsPlusType Q) ∨
       (∃ n, 4 ≤ n ∧ d.1 = .twistedD n Q₀ ∧ m = 2 * n ∧

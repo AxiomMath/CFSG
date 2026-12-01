@@ -129,7 +129,7 @@ theorem kF218NotU4 :
   have hU := padicValNat_card_projSU_four hn1
   have hV := padicValNat_card_lBar_of_isList218 hL
   rcases card_lBar_of_mulEquiv_projSU_four hn1 e with h1 | hc
-  · rw [h1, padicValNat_one_right] at hV
+  · rw [h1, Nat.padicValNat_def, multiplicity_one_right] at hV
     rcases hV with h | h | h | h | ⟨m, hm, -, h⟩ | ⟨m, hm, h⟩ <;> omega
   · rw [hc, hU] at hV
     rcases hV with h | h | h | h | ⟨m, hm, hG, h⟩ | ⟨m, hm, h⟩

@@ -36,10 +36,10 @@ theorem false_of_transfer (hacc : AutCenterCond2 (↥L ⧸ center ↥L))
   have hMN := S.centralizer_t_le
   have hcomm : ∀ a ∈ M, ∀ b ∈ M, a * b * a⁻¹ * b⁻¹ ∈ L ⊔ K₀ := fun a ha b hb =>
     comm_mem_sup S.perfect hout hK₀C hmul hinv (hMN ha) (hMN hb)
-  have hψ : (Abelianization.of (⟨t, htM⟩ : M)) ≠ 1 := by
+  have hψ : (Group.Abelianization.of (⟨t, htM⟩ : M)) ≠ 1 := by
     intro h1
     have h2 : (⟨t, htM⟩ : M) ∈ commutator M := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact h1
     have h3 : commutator M ≤ (L ⊔ K₀).subgroupOf M := by
       rw [commutator_def]
@@ -65,7 +65,7 @@ theorem false_of_transfer (hacc : AutCenterCond2 (↥L ⧸ center ↥L))
       ⟨_, htQ (mem_zpowers _), rfl⟩⟩
   have hPt : ∀ p ∈ P, p * t = t * p := fun p hp => mem_centralizer_singleton_iff.1 (hPS.le hp)
   obtain ⟨g, hgt, hgP⟩ := exists_conj_ne_centralizing_of_mem hnonab htN htt hPS.isPGroup htP hPt
-    (Abelianization.of : M →* Abelianization M) hψ
+    (Group.Abelianization.of : M →* Group.Abelianization M) hψ
   have hft : g * t * g⁻¹ ∈ fusedSet u t :=
     ⟨isConj_iff.2 ⟨g, rfl⟩, (hgP u huP).symm, (hgP t htP).symm⟩
   obtain ⟨u₁, hu₁N, t₂, ht₂N, hu₁, ht₂, hu₁₂, hu₁t, hνν, hσσ, hνσ, hfix, h1, h2⟩ :=

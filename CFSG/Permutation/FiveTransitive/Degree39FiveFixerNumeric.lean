@@ -73,7 +73,7 @@ theorem exponents_eq {a b : ℕ} (ha0 : 1 ≤ a) (ha : a ≤ 16) (hb : b ≤ 1)
   all_goals norm_num [nineteenResidues] at h19
   all_goals norm_num [thirteenResidues] at h13
   all_goals norm_num [thirtysevenResidues] at h37
-  all_goals omega
+  omega
 
 theorem thirteen_factor_eq_one {d k : ℕ} (hd : d ∣ 72) (hk : k % 13 = 1)
     (heq : d * k * 13 = 69090840 * 1536) : d = 1 := by
@@ -86,7 +86,7 @@ theorem thirteen_factor_eq_one {d k : ℕ} (hd : d ∣ 72) (hk : k % 13 = 1)
   have hle : d ≤ 72 := Nat.le_of_dvd (by norm_num) hd
   interval_cases d <;> norm_num at hd
   all_goals norm_num at hm
-  all_goals rfl
+  rfl
 
 end FiveTransitive.Degree39FiveFixerNumeric
 

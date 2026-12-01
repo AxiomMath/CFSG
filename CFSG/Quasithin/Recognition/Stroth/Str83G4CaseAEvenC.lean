@@ -244,7 +244,7 @@ private theorem evencb_relIndex_centralizer_le_card_commutator {H : Type*} [Grou
       apply Subtype.ext
       change (a : H) * z * (a : H)⁻¹ * z⁻¹ = (b : H) * z * (b : H)⁻¹ * z⁻¹
       have hab' : ((a : H)⁻¹ * b) * z = z * ((a : H)⁻¹ * b) := by
-        simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hab
+        simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hab.eq
       calc (a : H) * z * (a : H)⁻¹ * z⁻¹
           = (a : H) * (z * ((a : H)⁻¹ * b)) * ((a : H)⁻¹ * b)⁻¹ * (a : H)⁻¹ * z⁻¹ := by group
         _ = (a : H) * (((a : H)⁻¹ * b) * z) * ((a : H)⁻¹ * b)⁻¹ * (a : H)⁻¹ * z⁻¹ := by

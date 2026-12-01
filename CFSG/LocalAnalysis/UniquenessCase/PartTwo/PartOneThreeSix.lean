@@ -60,8 +60,8 @@ private theorem exists_conj_eq_of_pRank_two_three (hS : Standing G) {M : Subgrou
   obtain ⟨E, hEN, hEel, hEcard⟩ :=
     CFSG.RankThreeCoreUniqueness.Helpers.pRank_attained p N (by omega)
   have hdvd : p ^ 2 ∣ Nat.card E := by rw [hEcard]; exact pow_dvd_pow p hNp
-  obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥E) p (n := 0) (m := 2)
-    hdvd ⊥ (by simp) (by norm_num)
+  obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_ge (G := ↥E) p (n := 0) (m := 2)
+    hdvd (⊥ : Subgroup ↥E) (by simp) (by norm_num)
   set E' : Subgroup G := K.map E.subtype with hE'
   have hE'E : E' ≤ E := Subgroup.map_subtype_le K
   have hE'N : E' ≤ N := hE'E.trans hEN

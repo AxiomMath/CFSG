@@ -109,9 +109,9 @@ theorem exists_cent_of_comm_mem (ha : Ctx4A t L S x₁ x₂ lam rho tau) {W : Su
       q_conj_O hc hk0
     have hd'W : (t * lam) * (u * w) ∈ W := mul_mem (hv.U_le (q_mem_U hc)) hdW
     have hd'C : (t * lam) * (u * w) ∈ centralizer ({t * lam} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have hd := Subgroup.mem_centralizer_singleton_iff.mp hdC
-      rw [mul_assoc (t * lam) (u * w) (t * lam), hd]
+      have hd : Commute (u * w) (t * lam) :=
+        Subgroup.mem_centralizer_singleton_iff.mp hdC
+      exact Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.refl (t * lam)).mul_left hd)
     refine ⟨(t * lam) * ((t * lam)⁻¹ * u⁻¹) * (t * lam)⁻¹,
       hkO, (t * lam) * (u * w), Subgroup.mem_inf.mpr ⟨hd'C, hd'W⟩, ?_⟩
     group

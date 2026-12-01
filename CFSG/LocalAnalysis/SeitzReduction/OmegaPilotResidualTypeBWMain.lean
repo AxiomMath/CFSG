@@ -321,7 +321,7 @@ theorem spLeviData_typeC (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
     · intro h u hu
       have h' := congrArg (fun f : Module.End K (wallSingOne (sNil s.val) hadj hNN zy) =>
         ((f ⟨u, hu⟩ : wallSingOne (sNil s.val) hadj hNN zy) : Fin (2 * n) → K)) h
-      simp only [Module.End.one_apply] at h'
+      simp only [one_apply_eq_self] at h'
       rw [projRestrictHom_apply, wallProj_apply, sub_eq_iff_eq_add] at h'
       rw [h', add_sub_cancel_left]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -330,7 +330,7 @@ theorem spLeviData_typeC (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
       intro u
       apply Subtype.ext
       obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp (h u u.2)
-      rw [Module.End.one_apply, projRestrictHom_apply, ← sub_add_cancel
+      rw [one_apply_eq_self, projRestrictHom_apply, ← sub_add_cancel
         (projLift hQ (x : matrixProjectiveDerived (coordinateQuadPlus n K)) (u : Fin (2 * n) → K))
         (u : Fin (2 * n) → K), ← ht, map_add, map_smul, hπx, smul_zero, zero_add, hπU _ u.2]
   have hmem₀ : ∀ x ∈ (sympChart hβ hb _ hφ).ker, ∀ w ∈ wallSing (sNil s.val) hadj hNN,

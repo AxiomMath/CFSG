@@ -192,7 +192,8 @@ theorem inf_centralizer_conj (q : ℕ) (w z : GL (Fin 3) K) (l : Kˣ) :
     · have := det_conj w⁻¹ M
       rw [inv_inv] at this
       rw [this, hM]
-    · rw [← key]
+    · show (w⁻¹ * M * w) * z = z * (w⁻¹ * M * w)
+      rw [← key]
       calc w⁻¹ * M * w * (S * z) = w⁻¹ * (M * (w * (S * z) * w⁻¹)) * w := by group
         _ = w⁻¹ * ((w * (S * z) * w⁻¹) * M) * w := by rw [hMc]
         _ = S * z * (w⁻¹ * M * w) := by group

@@ -126,8 +126,9 @@ theorem four_point_odd_core_centralization_and_sixty_three_involutions
     have hra : (r : G) * a = a * r := (congrArg Subtype.val (hRa r hr)).symm
     have hca : (c : G) * a = a * c := Subgroup.mem_centralizer_singleton_iff.mp hc
     change g ∈ Subgroup.centralizer {a}
-    rw [Subgroup.mem_centralizer_singleton_iff, hg', mul_assoc, hca, ← mul_assoc, hra,
-      mul_assoc]
+    rw [Subgroup.mem_centralizer_singleton_iff, hg']
+    show (↑r * ↑c) * a = a * (↑r * ↑c)
+    rw [mul_assoc, hca, ← mul_assoc, hra, mul_assoc]
   have hinvR : ∀ y : N, orderOf y = 2 → ∀ r ∈ R, y * r = r * y := by
     intro y hy r hr
     by_cases hyx : (y : G) = x

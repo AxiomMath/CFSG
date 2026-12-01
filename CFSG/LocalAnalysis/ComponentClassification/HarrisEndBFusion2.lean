@@ -39,9 +39,9 @@ theorem exists_perfect_lift {K Q : Type} [Group K] [Group Q] [Finite K] [Finite 
                   ((b : K) * e * (b : K)⁻¹ * e⁻¹) * ((a : K) * e * (a : K)⁻¹ * e⁻¹) := by group
                 _ = _ := hc.symm) }
     have hle : perfectResidual ↥Ã ≤ κ.ker := by
-      refine le_trans ?_ (Abelianization.commutator_subset_ker κ)
-      have h := iInf_le (fun n => derivedSeries ↥Ã n) 1
-      rwa [derivedSeries_one] at h
+      refine le_trans ?_ (Group.Abelianization.commutator_le_ker κ)
+      have h := iInf_le (fun n => Subgroup.derivedSeries ↥Ã n) 1
+      rwa [Subgroup.derivedSeries_one] at h
     rintro _ ⟨a, ha, rfl⟩
     have h1 := MonoidHom.mem_ker.mp (hle ha)
     have h2 : (a : K) * e * (a : K)⁻¹ * e⁻¹ = 1 := congrArg Subtype.val h1

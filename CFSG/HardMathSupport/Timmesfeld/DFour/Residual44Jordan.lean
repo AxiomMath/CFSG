@@ -47,8 +47,8 @@ theorem polar_pow_left (hz : ∀ x y, polar Q (z x) y = -polar Q x (z y)) (k : �
   induction k generalizing x y with
   | zero => simp
   | succ k ih =>
-    have e1 : (z ^ (k + 1)) x = (z ^ k) (z x) := by rw [pow_succ, Module.End.mul_apply]
-    have e2 : (z ^ (k + 1)) y = z ((z ^ k) y) := by rw [pow_succ', Module.End.mul_apply]
+    have e1 : (z ^ (k + 1)) x = (z ^ k) (z x) := by rw [pow_succ, mul_apply_eq_comp]
+    have e2 : (z ^ (k + 1)) y = z ((z ^ k) y) := by rw [pow_succ', mul_apply_eq_comp]
     rw [e1, e2, ih, hz, pow_succ]
     ring
 
@@ -91,7 +91,7 @@ theorem jordan_four_four (h2 : (2 : K) ≠ 0) (hnd : (polarBilin Q).Nondegenerat
     rw [hnil.charpoly_eq_X_pow_finrank, hV, map_pow, Polynomial.aeval_X] at h
     exact h
   have hsq : ∀ w, (z ^ 2) w = z (z w) := fun w => by
-    rw [pow_two, Module.End.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
   have hiso : ∀ w ∈ ker (z ^ 2), ∀ w' ∈ ker (z ^ 2), polar Q w w' = 0 := by
     intro w hw w' hw'
     rw [LinearMap.mem_ker, hsq] at hw hw'
@@ -161,7 +161,7 @@ theorem jordan_four_four (h2 : (2 : K) ≠ 0) (hnd : (polarBilin Q).Nondegenerat
   refine ⟨hz4, hd, by omega, ?_⟩
   have hle : range (z ^ 3) ≤ ker z := by
     rintro _ ⟨x, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, ← pow_succ', hz4, LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, ← pow_succ', hz4, LinearMap.zero_apply]
   have heq : range (z ^ 3) = ker z := Submodule.eq_of_le_of_finrank_eq hle (by omega)
   rw [heq]
 

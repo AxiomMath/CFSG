@@ -42,7 +42,7 @@ theorem pairMatrix_mulVec_of_ne {i j t : ι} (a b c d : K) (hi : t ≠ i) (hj : 
 omit [Fintype ι] in
 theorem pairMatrix_one (i j : ι) : pairMatrix i j (1 : K) 0 0 1 = 1 := by
   ext r s
-  simp only [pairMatrix, of_apply, one_apply]
+  simp only [pairMatrix, of_apply, Matrix.one_apply]
   split_ifs <;> simp_all
 
 theorem pairMatrix_mul {i j : ι} (hij : i ≠ j) (a b c d a' b' c' d' : K) :
@@ -85,7 +85,7 @@ theorem det_pairMatrix {i j : ι} (hij : i ≠ j) (a b c d : K) :
   rw [det_eq_of_eq_one_off_pair hij]
   · simp [pairMatrix, hij.symm]
   · intro r hri hrj s
-    simp [pairMatrix, one_apply, hri, hrj]
+    simp [pairMatrix, Matrix.one_apply, hri, hrj]
 
 theorem pairMatrix_commute {i j k l : ι} (hij : i ≠ j) (hkl : k ≠ l) (hik : i ≠ k) (hil : i ≠ l)
     (hjk : j ≠ k) (hjl : j ≠ l) (a b c d a' b' c' d' : K) :

@@ -148,10 +148,10 @@ theorem finrank_spPerp_sup_span_pair (hf : f.IsAlt) (hnd : f.Nondegenerate)
 
 variable (f) in
 @[expose] def spFix (F : Submodule (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) :=
-  TauCeti.BilinForm.isometryGroup f ⊓ fixGroup F
+  LinearMap.BilinForm.isometryGroup f ⊓ fixGroup F
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem spFix_bot : spFix f ⊥ = TauCeti.BilinForm.isometryGroup f := by
+theorem spFix_bot : spFix f ⊥ = LinearMap.BilinForm.isometryGroup f := by
   rw [spFix, fixGroup_bot, inf_top_eq]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -179,11 +179,11 @@ theorem spRadFix_le_spFix (F : Submodule (ZMod 2) V) (p : V) : spRadFix f F p �
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem apply_mem_spPerp {F : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup f) (hgF : g ∈ fixGroup F) {x : V}
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup f) (hgF : g ∈ fixGroup F) {x : V}
     (hx : x ∈ spPerp f F) : g x ∈ spPerp f F := by
   rw [mem_spPerp] at hx ⊢
   intro y hy
-  rw [← hgF y hy, TauCeti.BilinForm.mem_isometryGroup_iff.mp hg]
+  rw [← hgF y hy, LinearMap.BilinForm.mem_isometryGroup_iff.mp hg]
   exact hx y hy
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -215,17 +215,17 @@ theorem mem_spRadFix_iff (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodule (
 omit [FiniteDimensional (ZMod 2) V] in
 theorem map_conj_spRadFix (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodule (ZMod 2) V}
     {p : V} (hp0 : p ≠ 0) (hpF : p ∈ spPerp f F) {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup f) (hgF : g ∈ fixGroup F) (x : V ≃ₗ[ZMod 2] V) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup f) (hgF : g ∈ fixGroup F) (x : V ≃ₗ[ZMod 2] V) :
     x ∈ spRadFix f F (g p) ↔ g⁻¹ * x * g ∈ spRadFix f F p := by
   have hgp0 : g p ≠ 0 := fun h => hp0 (g.map_eq_zero_iff.mp h)
   have hgpF := apply_mem_spPerp hg hgF hpF
   have hconj : ∀ {a : V} {k : V ≃ₗ[ZMod 2] V}, a ≠ 0 → a ∈ spPerp f F →
-      k ∈ TauCeti.BilinForm.isometryGroup f → k ∈ fixGroup F → ∀ t ∈ spRadFix f F a,
+      k ∈ LinearMap.BilinForm.isometryGroup f → k ∈ fixGroup F → ∀ t ∈ spRadFix f F a,
       k * t * k⁻¹ ∈ spRadFix f F (k a) := by
     intro a k ha0 haF hk hkF t ht
     obtain ⟨u, huF, hau, c, rfl⟩ := (mem_spRadFix_iff hf hnd ha0 haF).mp ht
     rw [spSiegel_conj hf hk hau]
-    have hka : f (k a) (k u) = 0 := by rw [TauCeti.BilinForm.mem_isometryGroup_iff.mp hk, hau]
+    have hka : f (k a) (k u) = 0 := by rw [LinearMap.BilinForm.mem_isometryGroup_iff.mp hk, hau]
     exact (mem_spRadFix_iff hf hnd (fun h => ha0 (k.map_eq_zero_iff.mp h))
       (apply_mem_spPerp hk hkF haF)).mpr ⟨k u, apply_mem_spPerp hk hkF huF, hka, c, rfl⟩
   constructor
@@ -283,7 +283,7 @@ theorem mem_spPointRadical_inf (hf : f.IsAlt) (hnd : f.Nondegenerate) {p p' : V}
       have h1' := ht'.2.1
       have hpp'1 : f p p' = 1 := zmod2_eq_one_of_ne_zero hpp'0
       exact absurd (eq_one_of_mem_spPointRadical_of_apply_eq hpp'1 ht h1') (fun h => by
-        rw [h, LinearEquiv.coe_one, id, sub_self] at h1
+        rw [h, FunLike.coe_one_eq_id, id, sub_self] at h1
         exact hp'0 h1.symm)
 
 end S2

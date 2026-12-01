@@ -128,8 +128,8 @@ theorem conj_sym3 (a b c x1 x2 x3 x4 x5 x6 : K) :
       (x5 + b*x6) x6 := by
   have h2 : (2 : K) = 0 := two_eq_zero_of
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [ut3, sym3, Matrix.mul_apply, Fin.sum_univ_three,
-    Matrix.transpose_apply] <;> ring_nf <;> simp [h2]
+  fin_cases i <;> fin_cases j <;> simp [ut3, sym3, Matrix.mul_apply, Fin.sum_univ_three] <;>
+    ring_nf <;> simp [h2]
 
 theorem fixes_iff' {a b c : K} {C : Matrix (Fin 3) (Fin 3) K} (hC : Cᵀ = C) :
     ut3 a b c * C * (ut3 a b c)ᵀ = C ↔

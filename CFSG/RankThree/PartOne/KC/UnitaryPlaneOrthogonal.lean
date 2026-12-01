@@ -64,7 +64,7 @@ theorem orth_range_ker (hB : B.IsSymm) (hE : IsSelfAdj B E) {v w : V}
 theorem sub_apply_mem_ker (hidem : E * E = E) (v : V) : v - E v ∈ LinearMap.ker E := by
   rw [LinearMap.mem_ker, map_sub]
   have := congrArg (fun f : Module.End K V => f v) hidem
-  simp only [Module.End.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [this, sub_self]
 
 theorem separatingLeft_range (hB : B.IsSymm) (hBl : B.SeparatingLeft) (hE : IsSelfAdj B E)

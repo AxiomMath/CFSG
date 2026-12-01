@@ -1282,7 +1282,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     exact this.1
   have hz₁X : z₁ ∈ X := by
     refine Subgroup.mem_inf.mpr ⟨hz₁A, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hcomm := congrArg (fun x => x * u₁) hu₁z
     simpa [mul_assoc] using hcomm.symm
   have hA₁cardX : Nat.card X = 4 := hXcard
@@ -1359,7 +1359,7 @@ theorem lemma_3_10 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
     exact this.1
   have hz₂Y : z₂ ∈ Y := by
     refine Subgroup.mem_inf.mpr ⟨hz₂A, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hcomm := congrArg (fun x => x * u₂) hu₂z
     simpa [mul_assoc] using hcomm.symm
   have hA₂_le_Y : A₂ ≤ Y := by

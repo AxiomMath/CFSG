@@ -37,7 +37,7 @@ theorem rho_mem_range_bar_iff (hP : Pair X E) (g : X) (v : SympModule E) :
   constructor
   · rintro ⟨e, he⟩
     refine ⟨Pair.conjPerm hP g⁻¹ e, ?_⟩
-    rw [← rho_bar, he, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← rho_bar, he, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   · rintro ⟨e, rfl⟩
     exact ⟨Pair.conjPerm hP g e, (rho_bar hP g e).symm⟩
@@ -126,7 +126,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {n : ℕ}
   invFun f := e.trans (f.trans e.symm)
   left_inv f := LinearEquiv.ext fun v => by simp
   right_inv f := LinearEquiv.ext fun v => by simp
-  map_mul' f g := LinearEquiv.ext fun v => by simp [LinearEquiv.mul_apply]
+  map_mul' f g := LinearEquiv.ext fun v => by simp [mul_apply_eq_comp]
 
 @[expose] def toGL (e : V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
     (V ≃ₗ[ZMod 2] V) ≃* GL (Fin n) (ZMod 2) :=

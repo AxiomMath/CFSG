@@ -125,13 +125,13 @@ private noncomputable def l6m5_U (c b) (hgram : l6m5_Gram c b) :
   val_inv := LinearMap.ext fun x => by
     show (l6m5_M c b).mulVecLin ((l6m5_M c b)⁻¹.mulVecLin x) =
       (1 : Module.End ℤ (Fin Tag.E8.rank → ℤ)) x
-    rw [Module.End.one_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    rw [one_apply_eq_self, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (l6m5_M_det_unit c b hgram),
       Matrix.one_mulVec]
   inv_val := LinearMap.ext fun x => by
     show (l6m5_M c b)⁻¹.mulVecLin ((l6m5_M c b).mulVecLin x) =
       (1 : Module.End ℤ (Fin Tag.E8.rank → ℤ)) x
-    rw [Module.End.one_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    rw [one_apply_eq_self, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ (l6m5_M_det_unit c b hgram),
       Matrix.one_mulVec]
 
@@ -162,7 +162,7 @@ private lemma l6m5_U_conj_apply
         Module.End ℤ (Fin Tag.E8.rank → ℤ)) x =
       x - iform (τ := .E8) x (l6m5_delta c b k) • l6m5_delta c b k := by
   have hMdet := l6m5_M_det_unit c b hgram
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [show (↑(l6m5_U c b hgram) : Module.End ℤ (Fin Tag.E8.rank → ℤ)) =
       (l6m5_M c b).mulVecLin from rfl,
     show (↑((l6m5_U c b hgram)⁻¹) : Module.End ℤ (Fin Tag.E8.rank → ℤ)) =

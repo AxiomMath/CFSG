@@ -216,7 +216,7 @@ theorem outerPrimeTwoTrivial_of_cyclic_abelian_quotient {S : Type} [Group S] [Fi
   have hconj : ∀ x ∈ P, ∀ r ∈ (Q ⊓ N : Subgroup (Outer S)), x * r * x⁻¹ ∈ Q ⊓ N := by
     intro x hx r hr
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hPQ hx) r).mp hr.1,
-      Subgroup.Normal.conj_mem inferInstance r hr.2 x⟩
+      (inferInstance : N.Normal).conj_mem r hr.2 x⟩
   have hcentR := centralizes_of_cyclic hp hp2 hP hR2 (le_normalizer_of_conj_mem hconj)
   refine eq_bot_of_centralizes hc (centralizes_of_two_step hp hp2 hP hQ inf_le_left ?_ hcentR)
   intro x hx q hq
@@ -273,7 +273,7 @@ theorem outerPrimeTwoTrivial_of_two_layer {S : Type} [Group S] [Finite S]
   refine ⟨Q.mul_mem (hQconj x hx q hq) (Q.inv_mem hq), ?_⟩
   have h1 : x * q * x⁻¹ * q⁻¹ = x * (q * x⁻¹ * q⁻¹) := by group
   rw [h1]
-  exact E.mul_mem (hPE x hx) (Subgroup.Normal.conj_mem inferInstance x⁻¹ (E.inv_mem (hPE x hx)) q)
+  exact E.mul_mem (hPE x hx) ((inferInstance : E.Normal).conj_mem x⁻¹ (E.inv_mem (hPE x hx)) q)
 
 theorem outerPrimeTwoTrivial_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
     (h : OuterPrimeTwoTrivial T) : OuterPrimeTwoTrivial S := by

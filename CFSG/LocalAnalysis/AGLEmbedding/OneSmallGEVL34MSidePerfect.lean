@@ -83,7 +83,7 @@ theorem L34MSide.coprime_card_of_perfect_le_centralizer (hUE : KFactUPrimeExc)
     congr 1
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.mp (hVC v.2)
-    simpa using this
+    simpa using this.eq
   have hzbp : IsPGroup 3 (Subgroup.zpowers zb) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, pow_one, hzb3])
   have hvbp : IsPGroup 3 (Subgroup.zpowers vb) :=
@@ -112,12 +112,12 @@ theorem L34MSide.coprime_card_of_perfect_le_centralizer (hUE : KFactUPrimeExc)
     congr 1
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.mp (hVC (Subgroup.mem_subgroupOf.mp hu))
-    simpa using this
+    simpa using this.eq
   have hpow : ∀ g : W, g ^ (Subgroup.center W).index = 1 := by
     intro g
     have hWperf : commutator W = ⊤ := (Subgroup.isPerfect_iff.mpr hWp).1
     have hker : g ∈ (MonoidHom.transferCenterPow W).ker :=
-      Abelianization.commutator_subset_ker _ (hWperf ▸ Subgroup.mem_top g)
+      Group.Abelianization.commutator_le_ker _ (hWperf ▸ Subgroup.mem_top g)
     rw [MonoidHom.mem_ker] at hker
     rw [← MonoidHom.transferCenterPow_apply, hker, Subgroup.coe_one]
   have hzo : orderOf (⟨zb, hzbW⟩ : W) = 3 := by

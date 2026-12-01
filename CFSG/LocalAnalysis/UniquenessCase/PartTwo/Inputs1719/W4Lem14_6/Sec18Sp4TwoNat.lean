@@ -415,11 +415,11 @@ private theorem frobeniusField_pow_sq (K : Type) [Field K] [Fintype K] [CharP K 
   induction r generalizing x with
   | zero => simp
   | succ r ih =>
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       rw [show frobeniusField K (x ^ 2) = (frobeniusField K x) ^ 2 by
         rw [frobeniusField_apply, frobeniusField_apply]]
       rw [ih (frobeniusField K x)]
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
 
 private noncomputable def frobeniusVec (K : Type) [Field K] [Fintype K] [CharP K 2]
     [Algebra (ZMod 2) K] (r : ℕ) : (Fin 4 → K) ≃ₗ[ZMod 2] (Fin 4 → K) :=
@@ -452,7 +452,7 @@ private theorem frobeniusVec_succ (K : Type) [Field K] [Fintype K] [CharP K 2]
     frobeniusVec K (r + 1) v = fun i => (frobeniusVec K r v i) ^ 2 := by
   ext i
   change (frobeniusField K ^ (r + 1)) (v i) = ((frobeniusField K ^ r) (v i)) ^ 2
-  rw [pow_succ, LinearEquiv.mul_apply, frobeniusField_apply, frobeniusField_pow_sq]
+  rw [pow_succ, mul_apply_eq_comp, frobeniusField_apply, frobeniusField_pow_sq]
 
 private theorem frobeniusVec_natRepS (K : Type) [Field K] [Fintype K] [CharP K 2]
     [Algebra (ZMod 2) K] (r i : ℕ) (g : antiSp K) (v : Fin 4 → K) :
@@ -674,7 +674,7 @@ private theorem rk_commSub_top_eq_finrank
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2)
       (V := LinearMap.range (mulAutLinear g - 1)), Nat.card_zmod]
   unfold rk
-  rw [hcard, hpow, padicValNat.prime_pow]
+  rw [hcard, hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem map_commSub_restrictAct {W : Type} [CommGroup W] [Finite W]
     {L : Subgroup (MulAut W)} {I : Subgroup W}
@@ -1482,7 +1482,7 @@ private theorem outer_bound {W : Type} [CommGroup W] [Finite W]
       have hc : Nat.card ↥I = 2 ^ (4 * n) := by
         rw [card_of_realizes_natSp hreal, hKcard, ← pow_mul,
           show n * 4 = 4 * n by omega]
-      rw [rk, hc, padicValNat.prime_pow]
+      rw [rk, hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hrkV : rk ↥(commV (Subgroup.zpowers t)) = rkIdx (fixV (Subgroup.zpowers t)) :=
       (rkIdx_fixV_zpowers t).symm
     rw [← hrkV]

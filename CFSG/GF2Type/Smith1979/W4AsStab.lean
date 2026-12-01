@@ -284,7 +284,7 @@ theorem exists_conj_th (M N : S.Qt ≃ₗ[ZMod 2] S.Qt) (hMN : ∀ v, M (N v) = 
         _ = (C.th (jm i) * C.th (jm i)) (C.th (jm i) w₀) := (C.th_th_th (jm i) w₀).symm
     have heq := eq_of_agree C hw₀ hw₀0 (φ := φ) (ψ := C.th (jm i) * C.th (jm i)) h h1
       (fun k hk w hw => by
-        rw [hfix k hk w hw, LinearEquiv.mul_apply, C.th_eq_of_ne (Ne.symm hk) hw,
+        rw [hfix k hk w hw, mul_apply_eq_comp, C.th_eq_of_ne (Ne.symm hk) hw,
           C.th_eq_of_ne (Ne.symm hk) hw])
     exact fun v => LinearEquiv.congr_fun heq v
 

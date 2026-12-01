@@ -56,8 +56,11 @@ theorem sylow5_normal [Finite Q] {a : ℕ} (ha : a ≤ 3) (hQ : Nat.card Q = 5 *
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 5 Q))
   have hf : (Nat.card Q).factorization 5 = 1 := by
-    rw [hQ, Nat.factorization_def _ Nat.prime_five]
-    interval_cases a <;> decide +kernel
+    rw [hQ, Nat.factorization_mul (by norm_num) (pow_ne_zero _ (by norm_num)),
+      Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+      Nat.Prime.factorization Nat.prime_five, Finsupp.single_eq_same,
+      Nat.factorization_eq_zero_of_not_dvd (show ¬ 5 ∣ 2 by norm_num)]
+    simp
   have hP : Nat.card P = 5 := by rw [Sylow.card_eq_multiplicity, hf]; norm_num
   have hidx : (P : Subgroup Q).index = 2 ^ a := by
     have := (P : Subgroup Q).card_mul_index

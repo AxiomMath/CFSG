@@ -85,13 +85,16 @@ theorem exists_frame (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x : GL 
       rw [hconj, diagTau_eq_diagUnits hτ hτ0, scalar_eq_diagUnits, diagUnits_inv,
         diagUnits_mul, diagUnits_eq_iff]
       have hτ' : τ ^ 3 = 1 := hτ
-      refine ⟨rfl, ?_, ?_⟩ <;>
+      refine ⟨rfl, ?_, ?_⟩
+      · apply Units.ext
+        simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val,
+          Units.val_mk0]
+        ring
       · apply Units.ext
         simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val,
           Units.val_mk0, Units.val_one]
-        have hζ0 := ζ.ne_zero
         field_simp
-        try linear_combination -hτ'
+        linear_combination -hτ'
     have hcube : (g⁻¹ * x * g) ^ 3 = 1 := by
       have := conj_pow (a := g⁻¹) (b := x) (i := 3)
       rw [inv_inv] at this

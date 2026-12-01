@@ -82,7 +82,8 @@ theorem eq_of_forall_mul_mem_center {K : Subgroup G} (hK : Group.IsPerfect K) {g
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy]
     exact hxy⟩⟩
   intro k hk
-  have h0 : (⟨δ ⟨k, hk⟩, ⟨⟨k, hk⟩, rfl⟩⟩ : δ.range) = 1 := Subsingleton.elim _ _
+  have hsub : Subsingleton δ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
+  have h0 : (⟨δ ⟨k, hk⟩, ⟨⟨k, hk⟩, rfl⟩⟩ : δ.range) = 1 := hsub.allEq _ _
   have h1 : (δ ⟨k, hk⟩ : K) = 1 := congrArg Subtype.val h0
   have h2 : k⁻¹ * (g * k * g⁻¹) = 1 := congrArg Subtype.val h1
   calc g * k * g⁻¹ = k * (k⁻¹ * (g * k * g⁻¹)) := by group

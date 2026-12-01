@@ -62,7 +62,7 @@ theorem l32_section_iso [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
     have h1 := hcon ⟨k, Subgroup.mem_subgroupOf.mp hk⟩
     have h2 : Subgroup.inclusion hLH ⟨k, Subgroup.mem_subgroupOf.mp hk⟩ = k := Subtype.ext rfl
     have h3 := congrArg (fun u : (Module.End (ZMod 2) Q)ˣ => (u : Module.End (ZMod 2) Q) q) h1
-    simp only [hσL, MonoidHom.comp_apply, h2, Units.val_one, Module.End.one_apply] at h3
+    simp only [hσL, MonoidHom.comp_apply, h2, Units.val_one, one_apply_eq_self] at h3
     rw [hσu_apply] at h3
     exact h3
   have hσLinj : Function.Injective σL := by
@@ -172,7 +172,7 @@ theorem l32_section_iso [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W)
       refine LinearMap.ext fun q => ?_
       induction q using Submodule.Quotient.induction_on with
       | H z =>
-        rw [Units.val_one, Module.End.one_apply, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
+        rw [Units.val_one, one_apply_eq_self, hσB, MonoidHom.comp_apply, hσu_apply, hσ,
           secRep_mk]
         congr 1
         apply Subtype.ext

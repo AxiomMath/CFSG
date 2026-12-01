@@ -11,8 +11,8 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.M12.Hyp CFSG.Blueprint
 theorem factorization_192_two : Nat.factorization 192 2 = 6 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : (192 : ℕ) = 2 ^ 6 * 3 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem s_M12_asc03Hyp :
     ∀ z : M12Group, IsCentralInvolution z →

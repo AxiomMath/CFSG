@@ -33,7 +33,7 @@ theorem aePerm_mkQ (n : ℕ) (x : Wr n) : aePerm n (mkQ n x) = x.perm := rfl
 
 theorem alt5_not_solvable : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
   intro hs
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have := alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
   have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr hs
   let a : alternatingGroup (Fin 5) := ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by
     rw [Equiv.Perm.mem_alternatingGroup]; decide⟩

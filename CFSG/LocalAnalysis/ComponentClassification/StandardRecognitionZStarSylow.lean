@@ -126,7 +126,7 @@ private theorem rigid_sylow_aux [Finite G] {t : G} {H : Subgroup G}
       ∀ g : G, g⁻¹ * t * g ∈ K → g⁻¹ * t * g = t := by
   have hmemH : ∀ {x : G}, x ∈ H ↔ x * t = t * x := by
     intro x
-    rw [hH, mem_centralizer_singleton_iff]
+    rw [hH, mem_centralizer_singleton_iff, commute_iff_eq]
   have htH : t ∈ H := hmemH.mpr rfl
   have htZ : (⟨t, htH⟩ : H) ∈ center H := mem_center_iff.mpr fun g =>
     Subtype.ext (hmemH.mp g.2)

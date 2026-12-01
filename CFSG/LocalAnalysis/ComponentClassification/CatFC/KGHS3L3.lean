@@ -36,7 +36,7 @@ theorem mem_singer3Eig_iff {ζ : E} {a b : Module.End E V} {p : Fin 3 × Fin 3} 
 theorem singer3_pow_eq_one_of_mem {t : Module.End E V} {m : ℕ} (ht : t ^ m = 1) {μ : E}
     {v : V} (hv : v ∈ t.eigenspace μ) (hv0 : v ≠ 0) : μ ^ m = 1 := by
   have h1 := eigen_pow_apply_of_mem hv m
-  rw [ht, Module.End.one_apply] at h1
+  rw [ht, one_apply_eq_self] at h1
   have h2 : (1 - μ ^ m) • v = 0 := by
     rw [sub_smul, one_smul, ← h1, sub_self]
   rcases smul_eq_zero.mp h2 with h3 | h3
@@ -160,7 +160,7 @@ theorem singer3_map {ζ : E} (hζ : IsPrimitiveRoot ζ 3) {a b g : Module.End E 
       (map_mem_eigenspace_of_mul_eq hga (Module.End.mem_eigenspace_iff.mpr hva))
   have hgbv : a (b (g v)) = g (b v) := by
     have h := LinearMap.congr_fun hgb v
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   have h1 : ζ ^ (p.1 : ℕ) • a (g v) = ζ ^ (p.2 : ℕ) • g v := by
     calc ζ ^ (p.1 : ℕ) • a (g v) = a (ζ ^ (p.1 : ℕ) • g v) := (map_smul a _ _).symm
@@ -202,7 +202,7 @@ theorem singer3_exists_ne_bot {ζ : E} [FiniteDimensional E V] {a b : Module.End
   ext v
   have hv : v ∈ a.eigenspace (1 : E) := hle Submodule.mem_top
   rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact hv
 
 end Singer3

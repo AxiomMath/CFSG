@@ -73,21 +73,21 @@ theorem solvable_normal_central_of_nilpotent_normal_central {G : Type*} [Group G
       candidate ≤ Subgroup.center G)
     (solvableNormal : Subgroup G) [solvableNormal.Normal] [Group.IsSolvable solvableNormal] :
     solvableNormal ≤ Subgroup.center G := by
-  have hdescend : ∀ stage : ℕ, (derivedSeries solvableNormal stage).map solvableNormal.subtype ≤
+  have hdescend : ∀ stage : ℕ, (Subgroup.derivedSeries solvableNormal stage).map solvableNormal.subtype ≤
       Subgroup.center G → solvableNormal ≤ Subgroup.center G := by
     intro stage
     induction stage with
     | zero =>
         intro hcentral member hmember
         apply hcentral
-        rw [derivedSeries_zero]
+        rw [Subgroup.derivedSeries_zero]
         exact Subgroup.mem_map.mpr ⟨⟨member, hmember⟩, Subgroup.mem_top _, rfl⟩
     | succ stage hinduction =>
         intro hcentral
-        let image := (derivedSeries solvableNormal stage).map solvableNormal.subtype
+        let image := (Subgroup.derivedSeries solvableNormal stage).map solvableNormal.subtype
         let : image.Normal := ConjAct.normal_of_characteristic_of_normal
         have hderived : ⁅image, image⁆ ≤ Subgroup.center G := by
-          rw [← Subgroup.map_commutator, ← derivedSeries_succ]
+          rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
           exact hcentral
         exact hinduction (hnilpotent image inferInstance
           (nilpotent_of_ambient_commutator_le_center image hderived))
@@ -110,21 +110,21 @@ theorem radical_le_center_of_fitting_le_center {G : Type*} [Group G] [Finite G]
 theorem solvable_normal_centralizing_fitting_le {G : Type*} [Group G]
     (solvableNormal : Subgroup G) [solvableNormal.Normal] [Group.IsSolvable solvableNormal]
     (hcommutes : ⁅solvableNormal, subgroup G⁆ = ⊥) : solvableNormal ≤ subgroup G := by
-  have hdescend : ∀ stage : ℕ, (derivedSeries solvableNormal stage).map solvableNormal.subtype ≤
+  have hdescend : ∀ stage : ℕ, (Subgroup.derivedSeries solvableNormal stage).map solvableNormal.subtype ≤
       subgroup G → solvableNormal ≤ subgroup G := by
     intro stage
     induction stage with
     | zero =>
         intro hle member hmember
         apply hle
-        rw [derivedSeries_zero]
+        rw [Subgroup.derivedSeries_zero]
         exact Subgroup.mem_map.mpr ⟨⟨member, hmember⟩, Subgroup.mem_top _, rfl⟩
     | succ stage hinduction =>
         intro hle
-        let image := (derivedSeries solvableNormal stage).map solvableNormal.subtype
+        let image := (Subgroup.derivedSeries solvableNormal stage).map solvableNormal.subtype
         let : image.Normal := ConjAct.normal_of_characteristic_of_normal
         have hderived : ⁅image, image⁆ ≤ subgroup G := by
-          rw [← Subgroup.map_commutator, ← derivedSeries_succ]
+          rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
           exact hle
         have hintrinsic : commutator image ≤ Subgroup.center image := by
           intro member hmember

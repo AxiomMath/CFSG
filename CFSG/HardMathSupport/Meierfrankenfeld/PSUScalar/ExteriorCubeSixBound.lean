@@ -165,7 +165,8 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
   have hT_mul : ∀ a b : A, T a * T b = T (a * b) := by
     intro a b
     ext x
-    simp [T, Module.End.mul_apply, Matrix.toLin'_apply]
+    simp only [T, Module.End.mul_eq_comp, ← Matrix.toLin'_mul]
+    rfl
   have hT_sq : ∀ a : A, T a * T a = 1 := by
     intro a
     have hmul : (a * a : A) = 1 := by
@@ -189,7 +190,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
   have hT_invol : ∀ (a : A) (z : V), T a (T a z) = z := by
     intro a z
     have h := congrArg (fun f : Module.End K V => f z) (hT_sq a)
-    simpa [Module.End.mul_apply] using h
+    simpa [Module.End.mul_eq_comp] using h
   have huni : ∀ (a : A) (x y : V), B (T a x) (T a y) = B x y := by
     intro a x y
     have h := ((mem_unitarySU_iff_isometry h).mp (hAS a.2)).2 x y
@@ -202,7 +203,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
     have h1 : B (T a x) y = B x (T a y) := by
       conv_lhs => rw [← hT_invol a y]
       exact huni a x (T a y)
-    simp only [N, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [N, LinearMap.sub_apply, Module.End.one_eq_id, LinearMap.id_apply, map_sub]
     rw [h1]
   let U : Submodule K V := Submodule.span K (⋃ a : A, (LinearMap.range (N a) : Set V))
   have hU_mem : ∀ (a : A) (x : V), N a x ∈ U := by
@@ -218,7 +219,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
       obtain ⟨b, v, hv⟩ := Set.mem_iUnion.mp hy
       rw [← hu, ← hv]
       calc B (N a u) (N b v) = B u (N a (N b v)) := hself a u (N b v)
-        _ = B u ((N a * N b) v) := by rw [Module.End.mul_apply]
+        _ = B u ((N a * N b) v) := by rw [Module.End.mul_eq_comp, LinearMap.comp_apply]
         _ = 0 := by rw [hN_mul a b]; simp
     · intro y hy
       simp
@@ -317,7 +318,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
     simpa [M, h.bar_apply] using hbar
   have hT_apply : ∀ (a : A) (x : V), T a x = x + N a x := by
     intro a x
-    simp only [N, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [N, LinearMap.sub_apply, Module.End.one_eq_id, LinearMap.id_apply]
     abel
   have hexp : ∀ (N' : Module.End K V) (u v w : V),
       wedge3 (K := K) (u + N' u) (v + N' v) w =
@@ -343,32 +344,32 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
     have haz : N a z = 0 := hNR a z (hE_mem k)
     have hap : N a p = 0 := by
       have h := congrArg (fun f : Module.End K V => f x) (hN_mul a b)
-      simpa [hp, Module.End.mul_apply] using h
+      simpa [hp, Module.End.mul_eq_comp] using h
     have haq : N a q = 0 := by
       have h := congrArg (fun f : Module.End K V => f y) (hN_mul a b)
-      simpa [hq, Module.End.mul_apply] using h
+      simpa [hq, Module.End.mul_eq_comp] using h
     have hb1 : (exteriorPower.map 3 (T b) - 1) (wedge3 (K := K) x y z) =
         wedge3 (K := K) p y z + wedge3 (K := K) x q z + wedge3 (K := K) p q z := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, wedge3_map]
+      rw [LinearMap.sub_apply, Module.End.one_eq_id, LinearMap.id_apply, wedge3_map]
       rw [hT_apply b x, hT_apply b y, hT_apply b z, hbz, add_zero]
       rw [hexp (N b) x y z]
       abel
     have ha1 : (exteriorPower.map 3 (T a) - 1) (wedge3 (K := K) p y z) =
         wedge3 (K := K) p t z := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, wedge3_map]
+      rw [LinearMap.sub_apply, Module.End.one_eq_id, LinearMap.id_apply, wedge3_map]
       rw [hT_apply a p, hT_apply a y, hT_apply a z, hap, haz]
       simp only [add_zero]
       rw [wedge3_add_second]
       abel
     have ha2 : (exteriorPower.map 3 (T a) - 1) (wedge3 (K := K) x q z) =
         wedge3 (K := K) s q z := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, wedge3_map]
+      rw [LinearMap.sub_apply, Module.End.one_eq_id, LinearMap.id_apply, wedge3_map]
       rw [hT_apply a x, hT_apply a q, hT_apply a z, haq, haz]
       simp only [add_zero]
       rw [wedge3_add_first]
       abel
     have ha3 : (exteriorPower.map 3 (T a) - 1) (wedge3 (K := K) p q z) = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, wedge3_map]
+      rw [LinearMap.sub_apply, Module.End.one_eq_id, LinearMap.id_apply, wedge3_map]
       rw [hT_apply a p, hT_apply a q, hT_apply a z, hap, haq, haz]
       simp only [add_zero]
       abel
@@ -376,7 +377,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
           (wedge3 (K := K) x y z)
         = (exteriorPower.map 3 (T a) - 1)
             ((exteriorPower.map 3 (T b) - 1) (wedge3 (K := K) x y z)) := by
-          rw [Module.End.mul_apply]
+          rw [Module.End.mul_eq_comp, LinearMap.comp_apply]
       _ = (exteriorPower.map 3 (T a) - 1)
             (wedge3 (K := K) p y z + wedge3 (K := K) x q z +
               wedge3 (K := K) p q z) := by
@@ -432,8 +433,7 @@ theorem card_le_sq_of_exteriorPower_three_of_le_statedSU {K : Type} [Field K] [F
       simp only [Fin.sum_univ_three] <;>
       simp [hzE, h120, h210, h021, h201, h102, h012, cross_apply, add_smul,
         CharTwo.sub_eq_add] <;>
-      try rw [← neg_smul, CharTwo.neg_eq]; try
-      try abel
+      rw [← neg_smul, CharTwo.neg_eq]; abel
   let col : A → Fin 3 → (Fin 3 → K) := fun a i l => M a l i
   have hcol_eq : ∀ (a : A) (i : Fin 3), N a (F i) = ∑ l, col a i l • E l := by
     intro a i

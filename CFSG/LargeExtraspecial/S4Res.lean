@@ -21,7 +21,7 @@ variable (S) in
   mul_mem' := by
     rintro e f ⟨x, hx, hex⟩ ⟨y, hy, hfy⟩
     refine ⟨x * y, mul_mem hx hy, fun v => ?_⟩
-    rw [LinearEquiv.mul_apply, hex, hfy]
+    rw [mul_apply_eq_comp, hex, hfy]
     rfl
   one_mem' := ⟨1, one_mem _, fun v => rfl⟩
   inv_mem' := by
@@ -38,7 +38,7 @@ variable (S) in
   mul_mem' := by
     rintro e f ⟨x, hx, hex⟩ ⟨y, hy, hfy⟩
     refine ⟨x * y, mul_mem hx hy, fun v => ?_⟩
-    rw [LinearEquiv.mul_apply, hex, hfy]
+    rw [mul_apply_eq_comp, hex, hfy]
     rfl
   one_mem' := ⟨1, one_mem _, fun v => rfl⟩
   inv_mem' := by

@@ -122,7 +122,7 @@ theorem Representation.character_pow_eq_sum_exteriorChar [FiniteDimensional ℂ 
     | zero => simp
     | succ k ih =>
       intro i
-      rw [pow_succ, map_mul, Module.End.mul_apply, hα i, map_smul, ih i, smul_smul, pow_succ]
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hα i, map_smul, ih i, smul_smul, pow_succ]
       ring_nf
   have hs : ∀ k : ℕ, ρ.character (g ^ k) = ∑ i, α i ^ k := fun k =>
     Representation.character_eq_sum_of_eigenbasis (g := g ^ k) ρ b _ (hpow k)

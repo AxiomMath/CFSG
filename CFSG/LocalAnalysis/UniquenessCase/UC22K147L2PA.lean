@@ -57,9 +57,9 @@ theorem IsPair.apply_mem_sup_map (hP : IsPair L L₂) {U : Submodule (ZMod 2) V}
     (hg₀ : g₀ ∉ normalizer (L : Set G)) (g : G) {v : V} (hv : v ∈ U ⊔ U.map (ρ g₀)) :
     ρ g v ∈ U ⊔ U.map (ρ g₀) := by
   obtain ⟨a, ha, _, ⟨b, hb, rfl⟩, rfl⟩ := Submodule.mem_sup.mp hv
-  rw [map_add, ← Module.End.mul_apply, ← map_mul]
+  rw [map_add, ← mul_apply_eq_comp, ← map_mul]
   have hmap : ∀ x ∈ normalizer (L : Set G), ∀ u ∈ U, ρ (g₀ * x) u ∈ U.map (ρ g₀) :=
-    fun x hx u hu => ⟨ρ x u, hU x hx u hu, by rw [map_mul, Module.End.mul_apply]⟩
+    fun x hx u hu => ⟨ρ x u, hU x hx u hu, by rw [map_mul, mul_apply_eq_comp]⟩
   by_cases hg : g ∈ normalizer (L : Set G)
   · have hgg₀ : g * g₀ ∉ normalizer (L : Set G) := fun h =>
       hg₀ (by simpa using mul_mem (inv_mem hg) h)
@@ -82,8 +82,8 @@ theorem IsPair.commOn_le_fixSub [Finite G] [IsSimpleGroup ↥L] (hP : IsPair L L
     rw [map_add, ha l hl, add_sub_add_left_eq_sub]
   rw [h1]
   refine mem_fixSub.mpr fun k hk => ?_
-  rw [map_sub, hb k hk, ← Module.End.mul_apply, ← map_mul, ← hP.commute hl hk, map_mul,
-    Module.End.mul_apply, hb k hk]
+  rw [map_sub, hb k hk, ← mul_apply_eq_comp, ← map_mul, ← hP.commute hl hk, map_mul,
+    mul_apply_eq_comp, hb k hk]
 
 theorem IsPair.isMinInv_commOn (hP : IsPair L L₂) (hirr : ρ.IsIrreducible)
     (hfix : fixSub ρ L ⊓ fixSub ρ L₂ = ⊥) (hle : commOn ρ L ⊤ ≤ fixSub ρ L₂)

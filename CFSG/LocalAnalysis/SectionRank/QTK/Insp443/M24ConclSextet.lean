@@ -18,8 +18,16 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Blueprint CFSG.Qu
 open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M24
 open scoped IsMulCommutative
 
-private theorem card_quot_sextet
-    [((eSub basis_s).subgroupOf Ls).Normal] :
+theorem M24.normal_s_Ls : ((eSub basis_s).subgroupOf Ls).Normal :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer s_le_Ls).mpr Ls_le
+
+instance instM24ConclSextetNormalSubgroupOfLs : ((eSub basis_s).subgroupOf Ls).Normal :=
+  M24.normal_s_Ls
+
+instance instM24ConclSextetIsMulCommutativeESubS : IsMulCommutative ↥(eSub basis_s) :=
+  IsMulCommutative.of_setLike_mul_comm fun x hx y hy => eSub_comm basis_s x y hx hy
+
+private theorem card_quot_sextet :
     Nat.card (↥Ls ⧸ (eSub basis_s).subgroupOf Ls) = 1080 := by
   have hRs : Nat.card ↥((eSub basis_s).subgroupOf Ls) = 64 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe s_le_Ls).toEquiv, card_eSub]
@@ -28,8 +36,7 @@ private theorem card_quot_sextet
   rw [card_Ls, hRs] at h1
   omega
 
-theorem M24.isHat_Ls
-    [((eSub basis_s).subgroupOf Ls).Normal] (hperf : ⁅Ls, Ls⁆ = Ls) :
+theorem M24.isHat_Ls (hperf : ⁅Ls, Ls⁆ = Ls) :
     CFSG.Quasithin.IsHat (↥Ls ⧸ (eSub basis_s).subgroupOf Ls)
       ↥(alternatingGroup (Fin 6)) := by
   obtain ⟨ψ, hψs, hψk, hRle⟩ := ls_alt_data hperf
@@ -54,9 +61,6 @@ theorem M24.isHat_Ls
       ← commutator_def, hcommL]
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   exact isHat_of_surj (H13.alternatingGroup_nonabelian (by norm_num)) hperfQ φ hφs hφk
-
-theorem M24.normal_s_Ls : ((eSub basis_s).subgroupOf Ls).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer s_le_Ls).mpr Ls_le
 
 theorem M24.pCoreOf_Ls (hperf : ⁅Ls, Ls⁆ = Ls) :
     pCoreOf 2 Ls = eSub basis_s := by
@@ -88,7 +92,6 @@ private theorem blockU_sextet
   rw [hcardU, card_eSub]
 
 private theorem isFFModule_sextet
-    [IsMulCommutative ↥(eSub basis_s)]
     (hO : pCoreOf 2 Ls = eSub basis_s) (hblock : CFSG.Quasithin.IsHatA6Block Ls) :
     IsFFModule (autOn Ls (eSub basis_s)) := by
   set V := eSub basis_s with hV

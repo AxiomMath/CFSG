@@ -123,9 +123,9 @@ theorem map_centralizer_singleton_equiv' {A B : Type*} [Group A] [Group B] (e : 
   simp only [MulEquiv.symm_apply_apply]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e.toMonoidHom
   · intro h
-    exact e.injective (by rw [map_mul, map_mul, h])
+    exact Commute.of_map e.injective h
 
 theorem isCentralInvolution_of_equiv {G H : Type} [Group G] [Group H] [Finite G] [Finite H]
     (e : G ≃* H) {x : G} (hx : IsCentralInvolution x) : IsCentralInvolution (e x) := by

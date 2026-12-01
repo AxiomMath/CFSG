@@ -111,14 +111,12 @@ theorem component_le_rationalRootSpan_of_frobenius
     constructor
     · rintro ⟨v, hv, rfl⟩
       refine ⟨⟨v, rfl⟩, ?_⟩
-      have hc : v * u = u * v := Subgroup.mem_centralizer_singleton_iff.mp hv
       apply Subgroup.mem_centralizer_singleton_iff.mpr
-      rw [← map_mul, hc, map_mul]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hv).map η
     · rintro ⟨⟨v, rfl⟩, hv⟩
       refine ⟨v, ?_, rfl⟩
-      have hc : η v * η u = η u * η v := Subgroup.mem_centralizer_singleton_iff.mp hv
       apply Subgroup.mem_centralizer_singleton_iff.mpr
-      exact hη (by rw [map_mul, hc, map_mul])
+      exact Commute.of_map hη (Subgroup.mem_centralizer_singleton_iff.mp hv)
   have hM := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hQ η hη
   rw [hC] at hM
   have hperf : Group.IsPerfect (Q.map η) := ⟨hM.2.2.1⟩

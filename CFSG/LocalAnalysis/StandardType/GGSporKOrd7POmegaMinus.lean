@@ -136,10 +136,10 @@ private lemma lr2oom_linear_isometry_mem_statedOmega
     Finite.of_injective (fun e : _ ≃ₗ[K] _ => (e : _ → _))
       (fun a b h => LinearEquiv.ext fun x => congrFun h x)
   have : Finite O := by rw [hO]; exact Subtype.finite
-  have hcard : Nat.card (Abelianization O) ≤ 2 := hbound.2.2 rfl
-  have hcard_dvd : Nat.card (Abelianization O) ∣ 2 := by
-    have hpos : 0 < Nat.card (Abelianization O) := Nat.card_pos
-    have h1 : Nat.card (Abelianization O) = 1 ∨ Nat.card (Abelianization O) = 2 := by omega
+  have hcard : Nat.card (Group.Abelianization O) ≤ 2 := hbound.2.2 rfl
+  have hcard_dvd : Nat.card (Group.Abelianization O) ∣ 2 := by
+    have hpos : 0 < Nat.card (Group.Abelianization O) := Nat.card_pos
+    have h1 : Nat.card (Group.Abelianization O) = 1 ∨ Nat.card (Group.Abelianization O) = 2 := by omega
     rcases h1 with h | h <;> rw [h]; norm_num
   have hgm : (⟨rL, hrL_mem⟩ : O) ^ (7 ^ hm.choose) = 1 := by
     apply Subtype.ext
@@ -149,12 +149,12 @@ private lemma lr2oom_linear_isometry_mem_statedOmega
     rw [lr2oom_pow_apply_of_apply_eq rL r (fun v => rfl) (7 ^ hm.choose) v,
       hm.choose_spec]
     rfl
-  have hz : Abelianization.of (⟨rL, hrL_mem⟩ : O) = 1 := by
-    have hdvd7 : orderOf (Abelianization.of (⟨rL, hrL_mem⟩ : O)) ∣ 7 ^ hm.choose :=
+  have hz : Group.Abelianization.of (⟨rL, hrL_mem⟩ : O) = 1 := by
+    have hdvd7 : orderOf (Group.Abelianization.of (⟨rL, hrL_mem⟩ : O)) ∣ 7 ^ hm.choose :=
       orderOf_dvd_iff_pow_eq_one.mpr (by rw [← map_pow, hgm, map_one])
-    have hdvd2 : orderOf (Abelianization.of (⟨rL, hrL_mem⟩ : O)) ∣ 2 :=
+    have hdvd2 : orderOf (Group.Abelianization.of (⟨rL, hrL_mem⟩ : O)) ∣ 2 :=
       (orderOf_dvd_natCard _).trans hcard_dvd
-    have hunit : orderOf (Abelianization.of (⟨rL, hrL_mem⟩ : O)) = 1 :=
+    have hunit : orderOf (Group.Abelianization.of (⟨rL, hrL_mem⟩ : O)) = 1 :=
       Nat.dvd_one.mp (by
         have := Nat.dvd_gcd hdvd2 hdvd7
         rwa [Nat.Coprime.gcd_eq_one
@@ -162,7 +162,7 @@ private lemma lr2oom_linear_isometry_mem_statedOmega
     exact orderOf_eq_one_iff.mp hunit
   have hmemO' : rL ∈ ⁅O, O⁆ := by
     have hg : (⟨rL, hrL_mem⟩ : O) ∈ commutator O := by
-      rw [← Abelianization.ker_of O, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of O, MonoidHom.mem_ker]
       exact hz
     have hmap : rL ∈ (commutator O).map O.subtype := ⟨⟨rL, hrL_mem⟩, hg, rfl⟩
     rwa [Subgroup.map_subtype_commutator O] at hmap

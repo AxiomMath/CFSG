@@ -87,7 +87,7 @@ theorem mul_pow_mem_mul_pow {G : Type*} [Group G] (N : Subgroup G) [N.Normal] {i
   | zero => exact ⟨1, N.one_mem, by simp⟩
   | succ n ih =>
     obtain ⟨j, hj, h⟩ := ih
-    refine ⟨j * (f ^ n * i * (f ^ n)⁻¹), mul_mem hj (Subgroup.Normal.conj_mem inferInstance i hi _),
+    refine ⟨j * (f ^ n * i * (f ^ n)⁻¹), mul_mem hj (Subgroup.Normal.conj_mem (H := N) i hi _),
       ?_⟩
     rw [pow_succ, h, pow_succ f n]
     group

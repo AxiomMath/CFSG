@@ -75,7 +75,7 @@ theorem exists_cq_bar {L K : Subgroup Γ} (hZL : IsPGroup 3 (Subgroup.center ↥
     have : (⟨z, hzL⟩ : ↥L) ^ 3 = 1 := Subtype.ext (by simpa using hz3')
     rw [this, QuotientGroup.mk_one]
   · rintro _ ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hKz hl))

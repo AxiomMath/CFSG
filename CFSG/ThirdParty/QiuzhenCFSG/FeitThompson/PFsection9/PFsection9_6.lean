@@ -1046,7 +1046,7 @@ private theorem solvable_of_nilpotent_frobenius_kernel_cyclic_complement_sec9
           exact le_sup_left)).symm
   have hUsolv : Group.IsSolvable Usub := by
     let : Group.IsNilpotent Usub := hUnil_sub
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hnormal : Usub.Normal := by
     simpa [section12FrobeniusJoinWithKernel, S, Usub, W1sub] using
       (IsFrobeniusGroupWithKernelComplement.normal hfrob)

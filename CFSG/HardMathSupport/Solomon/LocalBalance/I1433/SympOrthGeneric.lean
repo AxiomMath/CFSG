@@ -484,16 +484,16 @@ theorem I1433SCfg.false_of_lowRank {S G : Type} [Group S] [Finite S] [Group G] (
     ((g' : Module.End E U) - 1) ?_ ?_ hr0 hr3
   · intro u
     have h1 := congrArg (fun w : LinearMap.GeneralLinearGroup E U => (w : Module.End E U) u) hAB'
-    simp only [Units.val_mul, Module.End.mul_apply] at h1
+    simp only [Units.val_mul, mul_apply_eq_comp] at h1
     rw [hρX] at h1
     simpa [LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv] using h1
   · intro u
     have h1 := congrArg (fun w : LinearMap.GeneralLinearGroup E U => (w : Module.End E U) u) hgA
-    simp only [Units.val_mul, Module.End.mul_apply] at h1
+    simp only [Units.val_mul, mul_apply_eq_comp] at h1
     simp [LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv, h1]
   · intro u
     have h1 := congrArg (fun w : LinearMap.GeneralLinearGroup E U => (w : Module.End E U) u) hgB
-    simp only [Units.val_mul, Module.End.mul_apply] at h1
+    simp only [Units.val_mul, mul_apply_eq_comp] at h1
     simp [LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv, h1]
 
 end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433

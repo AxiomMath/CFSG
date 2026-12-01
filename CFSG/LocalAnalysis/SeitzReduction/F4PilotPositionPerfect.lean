@@ -104,7 +104,7 @@ theorem not_normal_map_oddCore_of_perfect_le {t : H} (ht : orderOf t = 2) {D : S
     have h := mem_centralizer_singleton_iff.1 (hPt' hp)
     rcases ht' with rfl | rfl
     · have h' := congrArg π h
-      simpa only [map_mul] using h'
+      simpa only [map_mul, Commute, SemiconjBy] using h'
     · have h' := congrArg π h
       simp only [map_mul] at h'
       have hc : π p * π t = π t * π p := mem_center_iff.1 htc' (π p)

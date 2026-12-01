@@ -288,9 +288,9 @@ theorem exists_dihedral (h : NineSixSetting hC T S U) {z : G} (hzU : z ∈ U) (h
   set A := E ⊓ Subgroup.centralizer ({z} : Set G) with hA
   set B := U ⊓ Subgroup.centralizer ({g * z * g⁻¹} : Set G) with hB
   have hmemA : ∀ a, a ∈ A ↔ a ∈ E ∧ a * z = z * a := fun a => by
-    rw [hA, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    simp only [hA, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hmemB : ∀ b, b ∈ B ↔ b ∈ U ∧ b * (g * z * g⁻¹) = g * z * g⁻¹ * b := fun b => by
-    rw [hB, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    simp only [hB, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hA4 : Nat.card A = 4 := by
     refine card_inf_centralizer_eq_four hcE hsqE hE8 (hCNE z hgc.eq.symm) hz2 ?_
     by_contra hcon

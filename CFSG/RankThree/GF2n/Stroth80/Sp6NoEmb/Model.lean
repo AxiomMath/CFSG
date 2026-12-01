@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Symplectic.Sp6ThreeLocalLevi
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.RootGeneration
 
 public section
 

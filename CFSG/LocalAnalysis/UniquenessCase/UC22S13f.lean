@@ -166,7 +166,9 @@ theorem uc22s13f_mem_cMStar_of_derived {M K L : Subgroup G} {x₀ g : G} (hx₀M
     have ha' : a ∈ A₀ := ha
     have h2 : (⟨a, haM⟩ : ↥M) * ⟨x₀, hx₀M⟩ = ⟨x₀, hx₀M⟩ * ⟨a, haM⟩ :=
       Subtype.ext (mem_centralizer_singleton_iff.1 ha')
-    rw [hC, mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h2]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq]
+    simp only [← map_mul]
+    rw [h2]
   have hπh : π h ∈ ⁅⁅C, C⁆, ⁅C, C⁆⁆ := by
     have h2 := mem_map_of_mem π hh
     simp only [map_commutator] at h2

@@ -410,7 +410,7 @@ theorem eq_one_of_mem_normalizer_pair (hθ : ∀ c, θ (θ c) = c) {a b : Fin (T
       e6Data_valid.endo k (sigma k θ z) (Finsupp.single w 1) = Finsupp.single w 1 := fun z =>
     endo_single_of_mem_rankOne hwb (hρ ▸ sigma_mem_rankOne θ z.2)
   have e := congrArg (fun x => e6Data_valid.endo k x (Finsupp.single w 1)) key
-  simp only [e6Data_valid.endo_mul, Module.End.mul_apply, hσ] at e
+  simp only [e6Data_valid.endo_mul, mul_apply_eq_comp, hσ] at e
   have eA : e6Data_valid.endo k ((A * A' * A⁻¹ : rankOne (e6Data_valid.rootGroup k) a) :
       e6Data_valid.minGroup k) = e6Data_valid.blockOp k a (!![1, c; 0, 1] * !![1, 0; 1, 1] *
         !![1, -c; 0, 1]) := by

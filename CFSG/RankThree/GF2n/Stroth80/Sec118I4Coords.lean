@@ -87,7 +87,7 @@ theorem Ctx.cmComm_map_eq_self_of_mem_H0 (hc : Ctx M Q Z B) (hD : GlobalModelDat
   · intro y hy
     refine ⟨φ (g⁻¹) y, hc.mem_cmComm_of_act hD φ hφπ (g⁻¹).2 hy, ?_⟩
     show φ g (φ (g⁻¹) y) = y
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
 @[expose] noncomputable def cmCommActH (hc : Ctx M Q Z B) (hD : GlobalModelData M Q Z γ M₀)

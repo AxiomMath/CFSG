@@ -71,7 +71,7 @@ lemma l05nDA_closure_image {M N : Type*} [Group M] [Finite M] [Monoid N]
     (V ≃ₗ[ZMod p] V) →* (GGTWE p N ≃ₗ[ZMod p] GGTWE p N) where
   toFun g := θ.symm.trans (g.trans θ)
   map_one' := by ext w; simp [LinearEquiv.trans_apply]
-  map_mul' f g := by ext w; simp [LinearEquiv.trans_apply, LinearEquiv.mul_apply]
+  map_mul' f g := by ext w; simp [LinearEquiv.trans_apply]
 
 lemma l05nDA_conj_apply {p N : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (θ : V ≃ₗ[ZMod p] GGTWE p N) (g : V ≃ₗ[ZMod p] V) (v : V) :

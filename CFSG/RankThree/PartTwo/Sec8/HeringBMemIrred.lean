@@ -244,9 +244,8 @@ theorem irred_model {E S H₀ U : Subgroup H6} {u g : H6}
   have hSH' : S.map c ≤ H₀.map c := Subgroup.map_mono hSH
   have hH' : H₀.map c ≤ Subgroup.centralizer ({vecElt zH xu} : Set H6) := by
     rintro _ ⟨h₁, hh₁, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hxu, ← map_mul, ← map_mul]
-    congr 1
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hH hh₁)
+    rw [Subgroup.mem_centralizer_singleton_iff, hxu]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hH hh₁)).map c
   obtain ⟨k₀, hk₀, hxk, -⟩ := Item8KFacts3.coord_eq_zero_of_perfect hS'A hS'9 hu'S hP' hSH' hH'
   have hxsingle : xu = Pi.single k₀ (xu k₀) := by
     funext i
@@ -342,8 +341,8 @@ theorem kF812U3Irred_holds : KF812U3Irred := by
     Item812Res5.isElemAbelian_map_hom f hE
   have hHu' : H.map f ≤ Subgroup.centralizer ({f u} : Set H6) := by
     rintro _ ⟨h₁, hh₁, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg f (Subgroup.mem_centralizer_singleton_iff.mp (hHu hh₁))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hHu hh₁)).map f
   obtain ⟨k, hk⟩ := hg3
   obtain ⟨e₀, he₀, hge₀⟩ := hgnt
   have key := irred_model (E := E.map f) (S := S.map f) (H₀ := H.map f) (U := U.map f)

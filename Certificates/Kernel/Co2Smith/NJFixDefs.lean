@@ -32,7 +32,7 @@ theorem njFixK_chunks (lo m : Nat) : ∀ k : Nat, (∀ c < k, njFixK (lo + c * m
   | k + 1, h => by
     rw [Nat.add_mul, Nat.one_mul, njFixK_add, njFixK_chunks lo m k (fun c hc => h c (by omega)),
       h k (by omega)]
-    all_goals rfl
+    rfl
 
 theorem njFixK_of_chunks (lo k m n : Nat) (hn : k * m = n)
     (h : ∀ c < k, njFixK (lo + c * m) m = true) : njFixK lo n = true := by

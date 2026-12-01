@@ -154,7 +154,7 @@ theorem z3_center_trivial_of_perfect_inner {P : Type*} [Group P] (hP : Group.IsP
         group }
   have hθ : ∀ g : P, w⁻¹ * φ g w = 1 := by
     intro g
-    have h1 := Abelianization.commutator_subset_ker θ
+    have h1 := Group.Abelianization.commutator_le_ker θ
     rw [hP.commutator_eq_top] at h1
     have h2 : θ g = 1 := h1 (Subgroup.mem_top g)
     exact congrArg Subtype.val h2

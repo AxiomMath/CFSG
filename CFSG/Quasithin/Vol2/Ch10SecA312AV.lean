@@ -142,7 +142,12 @@ theorem false_of_m23_alt5
       centralizerIn NativeSporadic.M23 ((ψ (z ^ k) : ↥NativeSporadic.M23) :
         Equiv.Perm (Fin 23)) := by
     rw [centralizerIn]
-    refine Subgroup.mem_inf.mpr ⟨(ψ b).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨(ψ b).2, ?_⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show (((ψ b : ↥NativeSporadic.M23) : Equiv.Perm (Fin 23)) *
+      ((ψ (z ^ k) : ↥NativeSporadic.M23) : Equiv.Perm (Fin 23)) =
+      ((ψ (z ^ k) : ↥NativeSporadic.M23) : Equiv.Perm (Fin 23)) *
+        ((ψ b : ↥NativeSporadic.M23) : Equiv.Perm (Fin 23)))
     have hbu : (b : X) * z ^ k = z ^ k * b := (Commute.pow_left (hzB b b.2) k).eq.symm
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hbu]
   have h := orderOf_dvd_natCard (⟨_, hmem⟩ : ↥(centralizerIn NativeSporadic.M23

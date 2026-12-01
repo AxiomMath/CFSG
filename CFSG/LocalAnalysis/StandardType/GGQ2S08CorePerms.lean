@@ -30,7 +30,7 @@ private theorem ggQ2s08k4_monoEven_mul
   · rw [Finset.prod_mul_distrib, hδp, one_mul, Equiv.prod_comp τ ε]
     exact hεp
   · intro i
-    rw [LinearEquiv.mul_apply, hhδ i, map_smul, hgε (τ i), smul_smul, Equiv.Perm.mul_apply]
+    rw [mul_apply_eq_comp, hhδ i, map_smul, hgε (τ i), smul_smul, Equiv.Perm.mul_apply]
 
 private theorem ggQ2s08k4_monoEven_inv
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
@@ -80,8 +80,9 @@ private theorem ggQ2s08k4_mono_const_of_stab
       simp [hne]
     · intro hi; exact absurd (Finset.mem_univ i) hi
   have hone : f.repr (∑ j, f j) (σ i) = 1 := by
-    rw [map_sum, _root_.Finsupp.finsetSum_apply, Finset.sum_eq_single (σ i)]
-    · rw [Module.Basis.repr_self_apply]; simp
+    rw [map_sum, Finsupp.finsetSum_apply, Finset.sum_eq_single (σ i)]
+    · rw [Module.Basis.repr_self_apply]
+      simp
     · intro j _ hj
       rw [Module.Basis.repr_self_apply]
       simp [hj]
@@ -119,7 +120,7 @@ private theorem ggQ2s08k4_conj_sgn
   apply ggQ2s08k4_eq_of_basis
   intro k
   change ggQ2s08k4_sgn f a (f k) = _
-  rw [ggQ2s08k4_sgn_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [ggQ2s08k4_sgn_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     ggQ2s08k4_permM_symm, ggQ2s08k4_permM_apply, hrd, map_smul, ggQ2s08k4_permM_apply,
     Equiv.apply_symm_apply]
   congr 1
@@ -139,7 +140,7 @@ private theorem ggQ2s08k4_twist_eq
   apply ggQ2s08k4_eq_of_basis
   intro k
   change r (f k) = _
-  rw [hrd k, LinearEquiv.mul_apply, ggQ2s08k4_permM_apply, ggQ2s08k4_pairDiag_apply]
+  rw [hrd k, mul_apply_eq_comp, ggQ2s08k4_permM_apply, ggQ2s08k4_pairDiag_apply]
   congr 1
   rcases eq_or_ne k i0 with h1 | h1
   · rw [h1]; simp [Equiv.swap_apply_left]
@@ -158,7 +159,7 @@ private theorem ggQ2s08k4_conj_pairDiag
   intro k
   change (ggQ2s08k4_permM f τ * ggQ2s08k4_pairDiag f i0 j0 *
       (ggQ2s08k4_permM f τ).symm) (f k) = _
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2s08k4_permM_symm,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2s08k4_permM_symm,
     ggQ2s08k4_permM_apply, ggQ2s08k4_pairDiag_apply, map_smul, ggQ2s08k4_permM_apply,
     ggQ2s08k4_pairDiag_apply, Equiv.apply_symm_apply]
   congr 1
@@ -185,7 +186,7 @@ private theorem ggQ2s08k4_neg_mul_self
   apply ggQ2s08k4_eq_of_basis
   intro i
   change (ggQ2s08k4_neg f * ggQ2s08k4_neg f) (f i) = _
-  rw [LinearEquiv.mul_apply, ggQ2s08k4_neg_apply_basis, map_smul, ggQ2s08k4_neg_apply_basis,
+  rw [mul_apply_eq_comp, ggQ2s08k4_neg_apply_basis, map_smul, ggQ2s08k4_neg_apply_basis,
     smul_smul, show (-1 : ZMod 3) * -1 = 1 from by decide, one_smul]
   rfl
 
@@ -229,7 +230,7 @@ private theorem ggQ2s08k4_neg_mul_monoEven
       show (-1 : ZMod 3) ^ N = -1 from Odd.neg_one_pow hodd, hprod]
     decide
   · intro i
-    rw [LinearEquiv.mul_apply, haε i, map_smul, ggQ2s08k4_neg_apply_basis, smul_smul]
+    rw [mul_apply_eq_comp, haε i, map_smul, ggQ2s08k4_neg_apply_basis, smul_smul]
     congr 1
     ring
 
@@ -342,7 +343,7 @@ theorem ggQ2s08core_all_perms {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N
       intro i
       change ((ggQ2s08k4_permM f (Equiv.swap i0 j0)) *
         (ggQ2s08k4_permM f (Equiv.swap i0 j0)).symm) (f i) = _
-      rw [LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply]
+      rw [mul_apply_eq_comp, LinearEquiv.apply_symm_apply]
       rfl
     have hD_eq : ggQ2s08k4_pairDiag f i0 j0 =
         r * (ggQ2s08k4_permM f (Equiv.swap i0 j0)).symm := by

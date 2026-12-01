@@ -28,7 +28,7 @@ theorem map_surjective_sl2 {Φ : L →+* L} (hΦ : Function.Bijective Φ) :
   intro B
   refine ⟨Matrix.SpecialLinearGroup.map e.symm.toRingHom B, ?_⟩
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
   exact e.apply_symm_apply _
 

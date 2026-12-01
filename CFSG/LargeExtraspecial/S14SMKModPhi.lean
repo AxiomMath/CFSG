@@ -23,7 +23,7 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
     simp
   map_mul' s t := by
     ext v
-    simp only [Subgroup.coe_mul, LinearEquiv.trans_apply, LinearEquiv.mul_apply,
+    simp only [Subgroup.coe_mul, LinearEquiv.trans_apply, mul_apply_eq_comp,
       LinearEquiv.symm_apply_apply]
 
 theorem PhiO_injective (φ : S.Qt ≃ₗ[ZMod 2] V) : Function.Injective (PhiO S φ) := by

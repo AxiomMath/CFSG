@@ -46,7 +46,7 @@ theorem mu_eq_one_of_swap [Finite K] (hK : Nat.card K = 3) (F : Frame Q) {g : V 
   have hXiso : ∀ v, Q (F.swap.La w₀ v) = Q v :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (F.swap.La_mem_orthogonalGroup w₀)
   have hgX : ∀ v, g v = F.swap.La w₀ (((F.swap.La w₀)⁻¹ * g) v) := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel_left]
+    rw [← mul_apply_eq_comp, mul_inv_cancel_left]
   have hTu : ((F.swap.La w₀)⁻¹ * g) u = l • u := hl u hu
   have hgu : g u = l • F.swap.La w₀ u := by
     rw [hgX u, hTu, map_smul]
@@ -56,7 +56,7 @@ theorem mu_eq_one_of_swap [Finite K] (hK : Nat.card K = 3) (F : Frame Q) {g : V 
     rw [hgX (F.swap.La w₀ u), hl _ hXu, map_smul]
   have hXX : F.swap.La w₀ (F.swap.La w₀ u) = -u := by
     have e : F.swap.La w₀ (F.swap.La w₀ u) = F.swap.La (w₀ * w₀) u := by
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [e, hw₀, Frame.La_swap_neg_one F]
     exact (Frame.mem_span_iff_inv F h2).mp hu
   have hggu : g (g u) = (l * l) • (-u) := by

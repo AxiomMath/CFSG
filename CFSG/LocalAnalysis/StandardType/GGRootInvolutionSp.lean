@@ -185,7 +185,7 @@ theorem allEven_toStd_weylAction_iff (w : (coxeterMatrix (isFiniteType_cartanC n
     AllEven (toStd n (weylAction (isFiniteType_cartanC n) w v)) ↔ AllEven (toStd n v) := by
   induction w using (coxeterMatrix (isFiniteType_cartanC n)).toCoxeterSystem.simple_induction_left
     with
-  | one => rw [map_one, Module.End.one_apply]
+  | one => rw [map_one, one_apply_eq_self]
   | mul_simple_left w l ih =>
     rw [weylAction_mul_apply, weylAction_simple, toStd_reflection, allEven_stdRefl_iff, ih]
 

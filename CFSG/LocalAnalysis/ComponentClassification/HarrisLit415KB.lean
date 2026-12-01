@@ -192,7 +192,7 @@ theorem false_of_B {X : Type} [Group X] [Finite X] {β t z₁ z : X}
     have h1 : (QuotientGroup.mk ⟨y, hWM (hYW hy)⟩ : MBar β) ∈
         pCore 2 (MBar β) ⊓ centralizer {s} := by
       refine mem_inf.mpr ⟨hYQ ▸ mk_mem_barOf _ hy, mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [hsdef, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+      rw [hsdef, commute_iff_eq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
       exact Subtype.ext hyt
     rw [hQt] at h1

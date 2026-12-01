@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Quasithin.Background.A4Defs
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -123,9 +124,9 @@ theorem mem_normalizer_of_normal {K : Type*} [Group K] (B : Subgroup K) [B.Norma
   intro x
   constructor
   · intro hx
-    exact Subgroup.Normal.conj_mem ‹B.Normal› x hx g
+    exact Subgroup.Normal.conj_mem (H := B) x hx g
   · intro hx
-    have := Subgroup.Normal.conj_mem ‹B.Normal› _ hx g⁻¹
+    have := Subgroup.Normal.conj_mem (H := B) _ hx g⁻¹
     simpa [mul_assoc] using this
 
 theorem mem_normalizer_inf_centralizer {K : Type*} [Group K] (B : Subgroup K) [B.Normal] {g u : K}
@@ -142,10 +143,10 @@ theorem mem_normalizer_inf_centralizer {K : Type*} [Group K] (B : Subgroup K) [B
   intro x
   constructor
   · rintro ⟨hxB, hxC⟩
-    exact ⟨Subgroup.Normal.conj_mem ‹B.Normal› x hxB g, key g hc x hxC⟩
+    exact ⟨Subgroup.Normal.conj_mem (H := B) x hxB g, key g hc x hxC⟩
   · rintro ⟨hxB, hxC⟩
     have h1 := key g⁻¹ hc.inv_left _ hxC
-    have h2 := Subgroup.Normal.conj_mem ‹B.Normal› _ hxB g⁻¹
+    have h2 := Subgroup.Normal.conj_mem (H := B) _ hxB g⁻¹
     refine ⟨?_, ?_⟩
     · simpa [mul_assoc] using h2
     · simpa [mul_assoc] using h1
@@ -155,7 +156,7 @@ theorem card_zpowers_of_orderOf {K : Type*} [Group K] {g : K} {n : ℕ} (hg : or
   rw [Nat.card_zpowers, hg]
 
 theorem card_normalizer_sylow_five {K : Type*} [Group K] [Finite K] (hK : Nat.card K = 640)
-    (P : Sylow 5 K) [Fact (Nat.Prime 5)] :
+    (P : Sylow 5 K) :
     Nat.card (Subgroup.normalizer (P : Set K)) = 640 ∨
       Nat.card (Subgroup.normalizer (P : Set K)) = 40 := by
   have hPcard : Nat.card (P : Subgroup K) = 5 := by

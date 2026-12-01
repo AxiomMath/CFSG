@@ -205,7 +205,7 @@ theorem le_centralizer_of_isPerfect_of_le_normalizer_zpowers {R : Subgroup G} {c
   let ψ : P →* (ZMod (Nat.card N'))ˣ := (IsCyclic.mulAutMulEquiv N').toMonoidHom.comp φ
   have hker : (⊤ : Subgroup P) ≤ ψ.ker := by
     rw [← hPperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   intro g hg
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hgM : g ∈ M := hRN hg

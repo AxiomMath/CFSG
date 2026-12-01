@@ -139,7 +139,7 @@ theorem ggReflection_eq_of_agree_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B
       have h2 : ggLin (p := p) ι r₂ ^ 2 = 1 := by
         rw [← map_pow, h₂.1, map_one]
       have hv := congrArg (fun T : V ≃ₗ[ZMod p] V => T v) h2
-      simpa [pow_two, LinearEquiv.mul_apply] using hv
+      simpa [pow_two, mul_apply_eq_comp] using hv
     have hf₂T₂ : f₂ (ggLin (p := p) ι r₂ v) = -f₂ v := by
       rw [hT₂ v, map_sub, map_smul, hf₂x₂, smul_eq_mul]
       ring
@@ -149,7 +149,7 @@ theorem ggReflection_eq_of_agree_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B
     have htrans : GGIsTransvection p (r₁ * r₂) := by
       refine ggIsTransvection_of_apply (p := p) ι (w := z₀) (f := f₂) hz₀ne hf₂
         (hf₂S z₀ hz₀) (fun v => ?_)
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact hT1T2' v
     exact hNT (r₁ * r₂) (mul_mem_ggInduced hi₁ hi₂) htrans
   have hTT : ggLin (p := p) ι r₁ = ggLin (p := p) ι r₂ := by

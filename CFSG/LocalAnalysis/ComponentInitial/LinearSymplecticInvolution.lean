@@ -33,8 +33,8 @@ variable {b : LinearMap.BilinForm (ZMod 2) V}
   inv_mem' {g} hg w hw := by
     have h := congrArg (fun f : V →ₗ[ZMod 2] V => f w)
       (congrArg Units.val (inv_mul_cancel (g : LinearMap.GeneralLinearGroup (ZMod 2) V)))
-    simp only [Units.val_mul, Module.End.mul_apply, hg w hw, Units.val_one,
-      Module.End.one_apply] at h
+    simp only [Units.val_mul, mul_apply_eq_comp, hg w hw, Units.val_one,
+      one_apply_eq_self] at h
     exact h
 
 theorem mem_pointwiseStabilizer {W : Submodule (ZMod 2) V} {g : bilinIsometryGroup b} :
@@ -48,7 +48,7 @@ theorem range_sub_one_le_orthogonal {W : Submodule (ZMod 2) V}
     LinearMap.range ((g : V →ₗ[ZMod 2] V) - 1) ≤ b.orthogonal W := by
   rintro _ ⟨v, rfl⟩ w hw
   change b w (((g : V →ₗ[ZMod 2] V) - 1) v) = 0
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← hg w v, hgW w hw, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← hg w v, hgW w hw, sub_self]
 
 theorem orthogonal_eq_range_sub_one [FiniteDimensional (ZMod 2) V] (hb : b.Nondegenerate)
     {a : LinearMap.GeneralLinearGroup (ZMod 2) V} (ha : a ∈ bilinIsometryGroup b) :
@@ -69,8 +69,8 @@ theorem range_sub_one_le_ker_sub_one {a : LinearMap.GeneralLinearGroup (ZMod 2) 
     have h := congrArg (fun f : V →ₗ[ZMod 2] V => f v) (congrArg Units.val ha2)
     simpa [sq] using h
   rintro _ ⟨v, rfl⟩
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply,
-    Module.End.one_apply, map_sub, haa]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
+    one_apply_eq_self, map_sub, haa]
   calc v - (a : V →ₗ[ZMod 2] V) v - ((a : V →ₗ[ZMod 2] V) v - v) =
       (v + v) - ((a : V →ₗ[ZMod 2] V) v + (a : V →ₗ[ZMod 2] V) v) := by abel
     _ = 0 := by rw [add_self_eq_zero_zmod_two, add_self_eq_zero_zmod_two, sub_zero]
@@ -163,7 +163,7 @@ theorem binary_symplectic_involution_fixed_space_pointwise_stabilizer
       exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr hsq }
   refine ⟨horth, hle, fun g hg hgW => ⟨range_sub_one_le_orthogonal hg hgW, fun w hw => ?_⟩,
     ?_, hEA, pointwiseStabilizerHom b hle, hinj, pointwiseStabilizerHom_apply hle⟩
-  · rw [LinearMap.sub_apply, Module.End.one_apply, hgW w hw, sub_self]
+  · rw [LinearMap.sub_apply, one_apply_eq_self, hgW w hw, sub_self]
   · have : Finite (V ⧸ W →ₗ[ZMod 2] b.orthogonal W) := Module.finite_of_finite (ZMod 2)
     exact Finite.of_injective _ hinj
 

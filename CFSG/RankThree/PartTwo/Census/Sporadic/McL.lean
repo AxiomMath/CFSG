@@ -17,8 +17,7 @@ theorem mclNC2_check :
       ∀ s ∈ S ⊓ S.map (MulAut.conj g).toMonoidHom, x * s = s * x :=
   Certificates.certificate8161
 
-theorem not_isCharTwoType_McL
-    [Finite NativeSporadic.McL] :
+theorem not_isCharTwoType_McL :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.McL :=
   not_isCharTwoType_of_nc2Facts mclNC2_check (by
     rw [show Nat.card NativeSporadic.McL = 898128000 from CFSG.Sporadic.McL.card_McL,
@@ -27,6 +26,6 @@ theorem not_isCharTwoType_McL
 theorem excluded433_McL :
     Excluded433 (.sporadic .McL) :=
   excluded433_sporadic_of_not_isCharTwoType (T := NativeSporadic.Carrier .McL)
-    (fun _ => CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL) not_isCharTwoType_McL
+    CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL not_isCharTwoType_McL
 
 end CFSG.RankThree.PartTwo.Census

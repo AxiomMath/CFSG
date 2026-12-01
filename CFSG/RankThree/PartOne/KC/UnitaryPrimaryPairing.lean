@@ -33,7 +33,7 @@ theorem coeff_zero_ne_zero_of_mem_primaryFactors
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (primaryComponent_ne_bot hsq ha)
   apply hv0
   have h1 : aeval (x : Module.End K V) a v = 0 := mem_primaryComponent.mp hv
-  rw [hq, ← hrq, map_mul, aeval_X, aeval_C, Module.End.mul_apply] at h1
+  rw [hq, ← hrq, map_mul, aeval_X, aeval_C, mul_apply_eq_comp] at h1
   have h2 : (x : Module.End K V) (r • v) = 0 := by
     have : (algebraMap K (Module.End K V) r) v = r • v := rfl
     rw [← this]; exact h1
@@ -89,20 +89,20 @@ theorem orthogonal_of_ne_dualPoly {a b : K[X]} (ha : a ∈ primaryFactors (x : M
   have hbX : aeval X b ((X ^ N) w) = 0 := by
     have := (commute_aeval ((Commute.refl X).pow_left N) b).eq
     have h2 := congrArg (fun T : Module.End K V => T w) this
-    simp only [Module.End.mul_apply, hbw, map_zero] at h2
+    simp only [mul_apply_eq_comp, hbw, map_zero] at h2
     exact h2.symm
   have hDw₀ : aeval X (dualPoly σ a) w₀ = c • (X ^ N) w := by
     have h1 : aeval X (dualPoly σ a * s) = 1 - aeval X u * aeval X b := by
       rw [← map_mul, show dualPoly σ a * s = 1 - u * b by linear_combination hus, map_sub, map_mul,
         map_one]
     have h2 : aeval X (dualPoly σ a) w₀ = aeval X (dualPoly σ a * s) (c • (X ^ N) w) := by
-      rw [map_mul, Module.End.mul_apply]
-    rw [h2, h1, LinearMap.sub_apply, Module.End.one_apply, Module.End.mul_apply, map_smul, hbX,
+      rw [map_mul, mul_apply_eq_comp]
+    rw [h2, h1, LinearMap.sub_apply, one_apply_eq_self, mul_apply_eq_comp, map_smul, hbX,
       smul_zero, map_zero, sub_zero]
   have hTw₀ : T w₀ = w := by
-    rw [hT', LinearMap.smul_apply, Module.End.mul_apply, hDw₀, map_smul]
+    rw [hT', LinearMap.smul_apply, mul_apply_eq_comp, hDw₀, map_smul]
     have : (Y ^ N) ((X ^ N) w) = w := by
-      rw [← Module.End.mul_apply, hYNXN]; rfl
+      rw [← mul_apply_eq_comp, hYNXN]; rfl
     rw [this, smul_smul, inv_mul_cancel₀ hc, one_smul]
   have h3 := hermAdjoint_spec hB hBl (aeval X a) v w₀
   rw [mem_primaryComponent.mp hv, map_zero, ← hT, hTw₀] at h3

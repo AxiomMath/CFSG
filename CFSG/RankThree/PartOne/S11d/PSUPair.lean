@@ -131,7 +131,7 @@ theorem pair_Dq (hA : A ∈ gramSU h (idGram K n)) (hÂp : linOf A ^ p = 1) {σ 
       tvMat h hu 1 ≠ 1 := by
     intro u v hu hu0 huv hT
     have h1 := congrArg (fun g => linOf g v) hT
-    simp only [linOf_tvMat, hermTransvection_apply, linOf_one, Module.End.one_apply] at h1
+    simp only [linOf_tvMat, hermTransvection_apply, linOf_one, one_apply_eq_self] at h1
     have h3 : (1 * idForm h n u v) • u = 0 := by
       have := h1
       rw [add_eq_left] at this
@@ -144,7 +144,7 @@ theorem pair_Dq (hA : A ∈ gramSU h (idGram K n)) (hÂp : linOf A ^ p = 1) {σ 
     hsq b hbb, hne b a hbb hb0 hba, ?_⟩
   intro hcomm
   have h1 := congrArg (fun g => linOf g b) hcomm
-  simp only [linOf_mul, Module.End.mul_apply, linOf_tvMat, hermTransvection_apply, map_add,
+  simp only [linOf_mul, mul_apply_eq_comp, linOf_tvMat, hermTransvection_apply, map_add,
     map_smul, hbb, mul_zero, zero_smul, add_zero] at h1
   have h5 : (idForm h n a b * idForm h n b a) • b = 0 := by
     have h6 : (b + (1 * idForm h n a b) • a) - (b + (1 * idForm h n a b) •

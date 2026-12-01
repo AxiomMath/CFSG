@@ -43,7 +43,7 @@ theorem IsRigid.mul_central {x z : J} (hx : IsRigid x) (hz : z ∈ Subgroup.cent
 theorem mem_centralizerModCenter {x g : J} :
     g ∈ centralizerModCenter x ↔ g * x * g⁻¹ * x⁻¹ ∈ Subgroup.center J := by
   rw [centralizerModCenter, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-    QuotientGroup.mk'_apply, ← QuotientGroup.eq_one_iff (N := Subgroup.center J),
+    commute_iff_eq, QuotientGroup.mk'_apply, ← QuotientGroup.eq_one_iff (N := Subgroup.center J),
     show g * x * g⁻¹ * x⁻¹ = (g * x) * (x * g)⁻¹ by group, QuotientGroup.mk_mul,
     QuotientGroup.mk_inv, mul_inv_eq_one, QuotientGroup.mk_mul, QuotientGroup.mk_mul]
 

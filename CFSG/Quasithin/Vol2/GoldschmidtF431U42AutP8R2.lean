@@ -111,9 +111,10 @@ theorem toG1_comm_iff (p : ↥P1h) :
   constructor
   · intro h
     have h2 := congrArg (fun x : ↥P1h => (x : Ah)) (c.iso.toG1_injective h)
-    simpa only [Subgroup.coe_mul, coe_fP1] using h2
+    simpa only [Subgroup.coe_mul, coe_fP1, Commute, SemiconjBy] using h2
   · intro h
-    exact congrArg c.iso.toG1 (Subtype.ext (by simpa only [Subgroup.coe_mul, coe_fP1] using h))
+    exact congrArg c.iso.toG1
+      (Subtype.ext (by simpa only [Subgroup.coe_mul, coe_fP1, Commute, SemiconjBy] using h))
 
 theorem mem_E1G_iff {g : G} :
     g ∈ E1G c ↔ ∃ p : ↥P1h, (p : Ah) ∈ Subgroup.centralizer ({fhatA} : Set Ah) ∧

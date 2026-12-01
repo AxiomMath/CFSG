@@ -16,6 +16,7 @@ private theorem padicValNat_g2_orders {a : ℕ} (ha2 : 2 ≤ a) (ha3 : ¬ 3 ∣ 
     padicValNat 3 ((a ^ 3) ^ 6 * ((a ^ 3) ^ 6 - 1) * ((a ^ 3) ^ 2 - 1)) =
         2 * padicValNat 3 (a ^ 2 - 1) + 3 ∧
       padicValNat 3 (a ^ 6 * (a ^ 6 - 1) * (a ^ 2 - 1)) = 2 * padicValNat 3 (a ^ 2 - 1) + 1 := by
+  simp only [Nat.padicValNat_def]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hodd : Odd 3 := by decide
   have hu1 : 1 < a ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
@@ -27,15 +28,15 @@ private theorem padicValNat_g2_orders {a : ℕ} (ha2 : 2 ≤ a) (ha3 : ¬ 3 ∣ 
     have h2 : 1 ≤ a ^ 2 := hu1.le
     generalize a ^ 2 = u at h1 h2 ⊢
     omega
-  have e3 : padicValNat 3 ((a ^ 2) ^ 3 - 1) = padicValNat 3 (a ^ 2 - 1) + 1 := by
-    have h := padicValNat.pow_sub_pow (p := 3) hodd hu1 hdvd hu3 (n := 3) (by norm_num)
-    rw [one_pow, padicValNat_self] at h
+  have e3 : multiplicity 3 ((a ^ 2) ^ 3 - 1) = multiplicity 3 (a ^ 2 - 1) + 1 := by
+    have h := Nat.multiplicity_pow_sub_pow (p := 3) hodd hu1 hdvd hu3 (n := 3) (by norm_num)
+    rw [one_pow, Nat.Prime.multiplicity_self] at h
     exact h
-  have e9 : padicValNat 3 ((a ^ 2) ^ 9 - 1) = padicValNat 3 (a ^ 2 - 1) + 2 := by
-    have h := padicValNat.pow_sub_pow (p := 3) hodd hu1 hdvd hu3 (n := 9) (by norm_num)
+  have e9 : multiplicity 3 ((a ^ 2) ^ 9 - 1) = multiplicity 3 (a ^ 2 - 1) + 2 := by
+    have h := Nat.multiplicity_pow_sub_pow (p := 3) hodd hu1 hdvd hu3 (n := 9) (by norm_num)
     rw [one_pow] at h
-    have h9 : padicValNat 3 9 = 2 := by
-      have h' := padicValNat.prime_pow (p := 3) 2
+    have h9 : multiplicity 3 9 = 2 := by
+      have h' := Nat.multiplicity_prime_pow (p := 3) 2
       norm_num at h'
       exact h'
     rw [h9] at h
@@ -49,14 +50,16 @@ private theorem padicValNat_g2_orders {a : ℕ} (ha2 : 2 ≤ a) (ha3 : ¬ 3 ∣ 
   have hB9 : (a ^ 2) ^ 9 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by norm_num) hu1)
   have hB3 : (a ^ 2) ^ 3 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by norm_num) hu1)
   have hC : a ^ 2 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt hu1
-  have hz9 : padicValNat 3 ((a ^ 2) ^ 9) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hu3 (Nat.prime_three.dvd_of_dvd_pow h))
-  have hz3 : padicValNat 3 ((a ^ 2) ^ 3) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hu3 (Nat.prime_three.dvd_of_dvd_pow h))
+  have hz9 : multiplicity 3 ((a ^ 2) ^ 9) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (fun h => hu3 (Nat.prime_three.dvd_of_dvd_pow h))
+  have hz3 : multiplicity 3 ((a ^ 2) ^ 3) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (fun h => hu3 (Nat.prime_three.dvd_of_dvd_pow h))
   constructor
-  · rw [hp6, hp2, padicValNat.mul (mul_ne_zero hA9 hB9) hB3, padicValNat.mul hA9 hB9, hz9, e9, e3]
+  · rw [hp6, hp2, Nat.multiplicity_mul (mul_ne_zero hA9 hB9) hB3,
+      Nat.multiplicity_mul hA9 hB9, hz9, e9, e3]
     omega
-  · rw [hp6', padicValNat.mul (mul_ne_zero hA3 hB3) hC, padicValNat.mul hA3 hB3, hz3, e3]
+  · rw [hp6', Nat.multiplicity_mul (mul_ne_zero hA3 hB3) hC, Nat.multiplicity_mul hA3 hB3,
+      hz3, e3]
     omega
 
 theorem g2AutCentralizingSylowIsInner_holds :
@@ -156,7 +159,7 @@ theorem g2AutCentralizingSylowIsInner_holds :
     have h := (CFSG.LieType.Chevalley.exact_G2_finite_order K hKcard).2.1
     have h3 : p ^ f = (p ^ m) ^ 3 := by rw [hm, mul_comm, pow_mul]
     rw [h, h3]
-  have hSyl : Nat.card (S : Subgroup Y) = 3 ^ padicValNat 3 (Nat.card Y) := by
+  have hSyl : Nat.card (S : Subgroup Y) = 3 ^ multiplicity 3 (Nat.card Y) := by
     rw [Sylow.card_eq_multiplicity, Nat.factorization_def _ Nat.prime_three]
   have ha3 : ¬ 3 ∣ p ^ m := fun h => hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
     (Nat.prime_three.dvd_of_dvd_pow h)).symm
@@ -165,13 +168,14 @@ theorem g2AutCentralizingSylowIsInner_holds :
       _ = p ^ 1 := (pow_one p).symm
       _ ≤ p ^ m := Nat.pow_le_pow_right hp.pos hm1
   obtain ⟨hv1, hv0⟩ := padicValNat_g2_orders ha2 ha3
+  simp only [Nat.padicValNat_def] at hv1 hv0
   rw [hSyl, hJ] at hdvd
   have hne0 : (p ^ m) ^ 6 * ((p ^ m) ^ 6 - 1) * ((p ^ m) ^ 2 - 1) ≠ 0 := by
     have h6 : 1 < (p ^ m) ^ 6 := Nat.one_lt_pow (by norm_num) (by omega)
     have h2 : 1 < (p ^ m) ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
     exact mul_ne_zero (mul_ne_zero (by positivity) (Nat.sub_ne_zero_of_lt h6))
       (Nat.sub_ne_zero_of_lt h2)
-  rw [padicValNat_dvd_iff_le hne0, hYcard, hv1, hv0] at hdvd
+  rw [multiplicity_dvd_iff_le hne0, hYcard, hv1, hv0] at hdvd
   omega
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

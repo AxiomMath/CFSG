@@ -279,7 +279,7 @@ theorem exists_quadratic_extension [Finite K] (hK2 : ringChar K ≠ 2) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra K L) (_ : Finite L), Module.finrank K L = 2 := by
   obtain ⟨n, hn⟩ := FiniteField.exists_nonsquare hK2
   have hirr : Irreducible (X ^ 2 - C n : K[X]) := by
-    apply X_pow_sub_C_irreducible_of_prime Nat.prime_two
+    apply irreducible_X_pow_sub_C_of_prime Nat.prime_two
     intro b hb
     exact hn ⟨b, by rw [← hb]; ring⟩
   have : Fact (Irreducible (X ^ 2 - C n : K[X])) := ⟨hirr⟩
@@ -304,12 +304,13 @@ theorem exists_trace_ne_inv_lin_nonsplit (hK2 : ringChar K ≠ 2) (hq : Nat.card
         (g : Matrix (Fin 3) (Fin 3) K).trace := by
   set q := Nat.card K with hqdef
   have hodd : Odd q := by rw [Nat.odd_iff]; omega
-  set e := padicValNat 2 (q + 1) with hedef
+  set e := multiplicity 2 (q + 1) with hedef
   have hq1 : q + 1 ≠ 0 := by omega
-  have he : 2 ^ e ∣ q + 1 := pow_padicValNat_dvd
+  have he : 2 ^ e ∣ q + 1 := by rw [hedef]; exact pow_multiplicity_dvd 2 (q + 1)
   have he2 : 2 ≤ e := by
     have : 2 ^ 2 ∣ q + 1 := by omega
-    exact (padicValNat_dvd_iff_le hq1).1 this
+    rw [hedef]
+    exact (multiplicity_dvd_iff_le hq1).1 this
   have hcardL : Nat.card Lˣ = q ^ 2 - 1 := by rw [Nat.card_units, nat_card_field_ext hfin]
   obtain ⟨x, hx⟩ := exists_orderOf_eq_of_dvd (K := L) (d := 2 * 2 ^ e)
     (by rw [hcardL]; exact two_mul_pow_dvd_sq_sub_one hodd he)
@@ -322,7 +323,7 @@ theorem exists_trace_ne_inv_lin_nonsplit (hK2 : ringChar K ≠ 2) (hq : Nat.card
     intro h1
     have : 2 * 2 ^ e ∣ q + 1 := hx ▸ orderOf_dvd_iff_pow_eq_one.2 h1
     have h3 : 2 ^ (e + 1) ∣ q + 1 := by rwa [pow_succ, mul_comm]
-    have := (padicValNat_dvd_iff_le hq1).1 h3
+    have := (multiplicity_dvd_iff_le hq1).1 h3
     omega
   have hyq1 : y ^ (q + 1) = -1 := by
     have h1 : y ^ (q + 1) * y ^ (q + 1) = 1 := by
@@ -452,9 +453,9 @@ theorem exists_trace_moved_lin [Finite K] {σ : K ≃+* K} (hσ : σ ≠ 1) (hσ
     obtain ⟨k, hk⟩ := hq₀odd
     omega
   set q := Nat.card K with hqdef
-  set a := padicValNat 2 (q - 1) with hadef
+  set a := multiplicity 2 (q - 1) with hadef
   have hq1 : q - 1 ≠ 0 := by omega
-  have ha : 2 ^ a ∣ q - 1 := pow_padicValNat_dvd
+  have ha : 2 ^ a ∣ q - 1 := by rw [hadef]; exact pow_multiplicity_dvd 2 (q - 1)
   obtain ⟨z, hz⟩ := exists_orderOf_eq_of_dvd (K := K) (d := 2 ^ a) (by rwa [Nat.card_units])
   set ζ : K := (z : K) with hζ
   have hζ0 : ζ ≠ 0 := z.ne_zero
@@ -489,7 +490,7 @@ theorem exists_trace_moved_lin [Finite K] {σ : K ≃+* K} (hσ : σ ≠ 1) (hσ
       have : 2 ^ (a + 1) ∣ q - 1 := by
         rw [hqe, pow_succ]
         exact Nat.mul_dvd_mul hd h2
-      have := (padicValNat_dvd_iff_le hq1).1 this
+      have := (multiplicity_dvd_iff_le hq1).1 this
       omega
     have h2b : ¬ 2 ^ a ∣ q₀ + 1 := by
       intro hd
@@ -497,7 +498,7 @@ theorem exists_trace_moved_lin [Finite K] {σ : K ≃+* K} (hσ : σ ≠ 1) (hσ
       have : 2 ^ (a + 1) ∣ q - 1 := by
         rw [hqe, pow_succ']
         exact Nat.mul_dvd_mul h2 hd
-      have := (padicValNat_dvd_iff_le hq1).1 this
+      have := (multiplicity_dvd_iff_le hq1).1 this
       omega
     have hpow1 : ∀ m : ℕ, ζ ^ m = 1 → 2 ^ a ∣ m := fun m hm => by
       rw [← hz]
@@ -588,11 +589,13 @@ theorem exists_trace_pow_ne_uni_nonsplit (h : UnitaryFieldData p f K)
     have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h2
     have := (CharP.cast_eq_zero_iff K p 2).1 this
     exact hp2 ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 this)
-  set a := padicValNat 2 (q - 1) with hadef
+  set a := multiplicity 2 (q - 1) with hadef
   have hq1 : q - 1 ≠ 0 := by omega
-  have ha : 2 ^ a ∣ q - 1 := pow_padicValNat_dvd
+  have ha : 2 ^ a ∣ q - 1 := by rw [hadef]; exact pow_multiplicity_dvd 2 (q - 1)
   have h4 : 4 ∣ q - 1 := by omega
-  have ha2 : 2 ≤ a := (padicValNat_dvd_iff_le hq1).1 (by simpa using h4 : 2 ^ 2 ∣ q - 1)
+  have ha2 : 2 ≤ a := by
+    rw [hadef]
+    exact (multiplicity_dvd_iff_le hq1).1 (by simpa using h4 : 2 ^ 2 ∣ q - 1)
   have hcardK : Nat.card Kˣ = q ^ 2 - 1 := by rw [Nat.card_units, hK]
   obtain ⟨x, hx⟩ := exists_orderOf_eq_of_dvd (K := K) (d := 2 * 2 ^ a)
     (by rw [hcardK]; exact two_mul_pow_dvd_sq_sub_one' hqodd ha)
@@ -605,7 +608,7 @@ theorem exists_trace_pow_ne_uni_nonsplit (h : UnitaryFieldData p f K)
     intro h1
     have : 2 * 2 ^ a ∣ q - 1 := hx ▸ orderOf_dvd_iff_pow_eq_one.2 h1
     have h3 : 2 ^ (a + 1) ∣ q - 1 := by rwa [pow_succ, mul_comm]
-    have := (padicValNat_dvd_iff_le hq1).1 h3
+    have := (multiplicity_dvd_iff_le hq1).1 h3
     omega
   have hyq1 : y ^ (q - 1) = -1 := by
     have h1 : y ^ (q - 1) * y ^ (q - 1) = 1 := by

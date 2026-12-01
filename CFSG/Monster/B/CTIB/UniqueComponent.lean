@@ -162,12 +162,10 @@ theorem derivedCoverInput_holds :
 
 @[expose] noncomputable def centralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (a : G) : Subgroup.centralizer {a} ≃* Subgroup.centralizer {e a} where
-  toFun x := ⟨e x.1, Subgroup.mem_centralizer_singleton_iff.2 (by
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 x.2])⟩
+  toFun x := ⟨e x.1, Subgroup.mem_centralizer_singleton_iff.2
+    ((Subgroup.mem_centralizer_singleton_iff.1 x.2).map e)⟩
   invFun y := ⟨e.symm y.1, Subgroup.mem_centralizer_singleton_iff.2 (by
-    have h := Subgroup.mem_centralizer_singleton_iff.1 y.2
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, h])⟩
+    simpa using (Subgroup.mem_centralizer_singleton_iff.1 y.2).map e.symm)⟩
   left_inv x := Subtype.ext (e.symm_apply_apply x.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_mul' x y := Subtype.ext (map_mul e x.1 y.1)

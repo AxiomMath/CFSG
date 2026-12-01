@@ -49,9 +49,7 @@ theorem s16ae_exists_index_two_fix_ne_of_moved {T : Type} [CommGroup T] [Finite 
   obtain ⟨B, hSB, hBA, hq⟩ := s16ae_exists_index_two_ge hA hSlt
   have hBne : B ≠ A := by
     intro hEq
-    have h0 : E3.mQuot A A = 0 := by
-      unfold E3.mQuot Subgroup.relIndex
-      simp
+    have h0 : E3.mQuot A A = 0 := E3.mQuot_self A
     rw [hEq, h0] at hq
     exact Nat.zero_ne_one hq
   have hnotle : ¬ A ≤ B := fun hle => hBne (le_antisymm hBA hle)

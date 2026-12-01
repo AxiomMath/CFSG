@@ -62,7 +62,7 @@ theorem actHom_conj_inner {g u v : G} (hgC : g ∈ centralizer ({x} : Set G))
   have h1 : (⟨v, hvC⟩ : ↥(centralizer ({x} : Set G))) =
       ⟨g, hgC⟩ * ⟨u, huC⟩ * ⟨g, hgC⟩⁻¹ := Subtype.ext h.symm
   rw [h1, map_mul, map_mul, map_inv]
-  exact Subgroup.Normal.conj_mem (IVK.innAut_normal (K := kBar K)) _ hu _
+  exact (IVK.innAut_normal (K := kBar K)).conj_mem _ hu _
 
 theorem mem_cent_of_mem_sup {g : G} (hg : g ∈ K ⊔ zpowers f) : g ∈ centralizer ({x} : Set G) :=
   (sup_le E.cfg.hKx (zpowers_le.2 E.hfC)) hg

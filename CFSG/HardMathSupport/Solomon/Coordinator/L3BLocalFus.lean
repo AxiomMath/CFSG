@@ -152,7 +152,7 @@ theorem l3b_nil_core {H H' : Type*} [Group H] [Finite H] [Group H'] (A : Subgrou
     rw [← pow_mul, hkm, h']
   have h2 : ∀ (u : H), ∀ a ∈ N3, u * a * u⁻¹ ∈ N3 := by
     intro u a ha
-    refine ⟨Subgroup.Normal.conj_mem inferInstance a ha.1 u, ?_⟩
+    refine ⟨(inferInstance : A.Normal).conj_mem a ha.1 u, ?_⟩
     rw [conj_pow, ha.2]; group
   have h3 : ¬ 3 ∣ Nat.card N3 := by
     intro h
@@ -197,6 +197,7 @@ theorem l3b_threeNilpotent [Finite X] (x : X)
   have hAmem : ∀ a : X, a ∈ A ↔ a * x = x * a := by
     intro a
     rw [hAdef, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_iff_eq a x
   have hAC : A ≤ C := by
     intro a ha
     rw [hCmem, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (hAmem a).1 ha]

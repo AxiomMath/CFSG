@@ -82,7 +82,7 @@ theorem exists_sup_eq_top_of_card_nine {X : Type*} [Group X] [Finite X]
     rintro V hV _ ⟨v, hv, rfl⟩
     rw [hιrange]
     change g⁻¹ * v * g⁻¹⁻¹ ∈ alternatingGroup (Fin 7)
-    exact (Subgroup.Normal.conj_mem inferInstance v (hV hv) g⁻¹)
+    exact Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 7)) v (hV hv) g⁻¹
   have hV1 : vOne ≤ alternatingGroup (Fin 7) := vOne_le_centOne.trans inf_le_right
   have hV2 : vTwo ≤ alternatingGroup (Fin 7) := vTwo_le_centTwo.trans inf_le_right
   have hnorm : ∀ V : Subgroup (Perm (Fin 7)),
@@ -113,7 +113,7 @@ theorem exists_sup_eq_top_of_card_nine {X : Type*} [Group X] [Finite X]
       inf_eq_right.mpr (hAconj vTwo hV2), ← Subgroup.map_sup, ← MonoidHom.range_eq_map, hιrange]
     rintro x hx
     have hx' : g * x * g⁻¹ ∈ vOne ⊔ vTwo := alternatingGroup_le_vOne_sup_vTwo
-      (Subgroup.Normal.conj_mem inferInstance x hx g)
+      (Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 7)) x hx g)
     refine ⟨g * x * g⁻¹, hx', ?_⟩
     change g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
     group

@@ -45,7 +45,7 @@ theorem eq_one_of_isCompl_irrSub [Finite K] [CharP K 2] [FiniteDimensional K X]
     T = 1 := by
   set φ : X →ₗ[K] X := T - 1 with hφdef
   have hφ : ∀ h x, φ (act h x) = act h (φ x) := fun h x => by
-    simp only [hφdef, LinearMap.sub_apply, Module.End.one_apply, hT, map_sub]
+    simp only [hφdef, LinearMap.sub_apply, one_apply_eq_self, hT, map_sub]
   have hφk : φ ^ 2 ^ k = 0 := by
     have : Fintype K := Fintype.ofFinite K
     rw [hφdef, Sp6NoEmb.sub_one_pow_two_pow, hk, sub_self]
@@ -64,7 +64,7 @@ theorem eq_one_of_isCompl_irrSub [Finite K] [CharP K 2] [FiniteDimensional K X]
         induction j with
         | zero => exact ⟨hxN, hx0⟩
         | succ j ih =>
-          rw [pow_succ', Module.End.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           refine ⟨hNφ _ ih.1, fun hz => ih.2 ?_⟩
           have hmem : (φ ^ j) x ∈ LinearMap.ker φ ⊓ N := ⟨hz, ih.1⟩
           rw [h0] at hmem
@@ -401,11 +401,11 @@ theorem mem_CN_of_centralizes_configC (h34 : Stroth34Statement)
     induction j with
     | zero =>
       intro m hm
-      rw [pow_zero, Module.End.one_apply]
+      rw [pow_zero, one_apply_eq_self]
       exact delta_congr hS t (by group) _ _
     | succ j ih =>
       intro m hm
-      rw [pow_succ', Module.End.mul_apply, ih m hm, hCΔ _ (hmemj j m hm)]
+      rw [pow_succ', mul_apply_eq_comp, ih m hm, hCΔ _ (hmemj j m hm)]
       exact delta_congr hS t (by group) _ _
   have hTpow : ∀ (j : ℕ) (f : ↥(deltaSub hS t)),
       (((T ^ j) f : ↥(deltaSub hS t)) : ↥(wsub hS t) →ₗ[K] M₀.E) = (C ^ j) f := by
@@ -414,7 +414,7 @@ theorem mem_CN_of_centralizes_configC (h34 : Stroth34Statement)
     | zero => intro f; rfl
     | succ j ih =>
       intro f
-      rw [pow_succ', Module.End.mul_apply, hTapp, ih, pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, hTapp, ih, pow_succ', mul_apply_eq_comp]
   obtain ⟨k, hk⟩ := hz2
   have hzk : zb ^ 2 ^ k = 1 := by
     rw [hzb, show (QuotientGroup.mk zm : Mbar M Q) ^ 2 ^ k = QuotientGroup.mk (zm ^ 2 ^ k) from
@@ -422,7 +422,7 @@ theorem mem_CN_of_centralizes_configC (h34 : Stroth34Statement)
     exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr (by simpa using hk))
   have hTk : T ^ 2 ^ k = 1 := by
     refine LinearMap.ext fun f => Subtype.ext ?_
-    rw [hTpow, Module.End.one_apply]
+    rw [hTpow, one_apply_eq_self]
     obtain ⟨f, hf⟩ := f
     obtain ⟨m, hm, rfl⟩ := hSΔ f hf
     show (C ^ 2 ^ k) (delta hS t m _) = delta hS t m _
@@ -438,7 +438,7 @@ theorem mem_CN_of_centralizes_configC (h34 : Stroth34Statement)
         delta hS t (QuotientGroup.mk mm) (mem_bar_H0_of_CN hmb) := by
       have h1 := congrArg (fun T' : ↥(deltaSub hS t) →ₗ[K] ↥(deltaSub hS t) =>
         ((T' ⟨_, delta_mem_deltaSub hS hmb⟩ : ↥(deltaSub hS t)) : ↥(wsub hS t) →ₗ[K] M₀.E)) hT1
-      simp only [Module.End.one_apply] at h1
+      simp only [one_apply_eq_self] at h1
       rw [hTapp, hCΔ _ hmb] at h1
       exact h1
     have hinvN : (QuotientGroup.mk mm : Mbar M Q)⁻¹ ∈ bar M Q (hc.CN t) :=

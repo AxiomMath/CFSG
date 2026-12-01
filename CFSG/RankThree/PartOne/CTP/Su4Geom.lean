@@ -168,7 +168,7 @@ theorem pow_eq_one_of_mem_eigU {n p : ℕ} {g : SUid σ n} (hg : g ^ p = 1) {l :
   have h1 := actU_pow_eq_one hg
   have hev : Module.End.HasEigenvector (Matrix.mulVecLin (matU g)) l v := ⟨hv, hv0⟩
   have h2 := hev.pow_apply p
-  rw [h1, Module.End.one_apply] at h2
+  rw [h1, one_apply_eq_self] at h2
   have h3 : (l ^ p - 1) • v = 0 := by rw [sub_smul, ← h2, one_smul, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hv0)
 

@@ -664,17 +664,18 @@ theorem false_of_relIndex_M1_eq_two_of_dichotomy (S : Setting G M L)
       have hsupN : N = K ⊔ Subgroup.zpowers x := rfl
       rw [hsupN] at hwN
       obtain ⟨k, hkK, z, hz, hkz⟩ :=
-        (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := K) hzp).mp hwN
+        (Subgroup.mem_sup_of_right_le_normalizer_left (H := K) hzp).mp hwN
+      have hkz' : (w : G) = k * z := hkz.symm
       rcases (mem_zpowers_iff_of_mul_self hx2).mp hz with hz1 | hzx
-      · rw [hz1, mul_one] at hkz
-        rw [hkz]
+      · rw [hz1, mul_one] at hkz'
+        rw [hkz']
         exact hkK
       · exfalso
         have hkM1 : k ∈ H := hKH hkK
         have hwM1 : (w : G) ∈ H := by
           rw [show H = L ⊔ C from S.M1_eq hF hc, hC]
           exact Subgroup.mem_sup_right w.2
-        have hkx : (w : G) = k * x := by rw [hkz, hzx]
+        have hkx : (w : G) = k * x := by rw [hkz', hzx]
         have hxM1 : x ∈ H := by
           have hxeq : x = k⁻¹ * (w : G) := by
             calc x = k⁻¹ * (k * x) := by group

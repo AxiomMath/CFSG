@@ -25,7 +25,7 @@ theorem conj_s0L_eq
     glLin j * s0L k * (glLin j)⁻¹ = s0L k' := by
   ext w : 1
   obtain ⟨c, hc, rfl⟩ := exists_vecOf w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← map_inv, glLin_vecOf hji, s0L_vecOf hk,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv, glLin_vecOf hji, s0L_vecOf hk,
     glLin_vecOf hj, s0L_vecOf hk', ← h]
   simp only [← colMat_mulVec_vecOf, colMat_mul6, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 

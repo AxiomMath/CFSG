@@ -40,10 +40,10 @@ theorem centralizer_singleton_symm (φ : Q ≃* Q') (t' : Q') :
   constructor
   · intro h
     have := congrArg φ h
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
   · intro h
     have := congrArg φ.symm h
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
 
 
 theorem mem_map_symm_iff (φ : Q ≃* Q') (K' : Subgroup Q') (x : Q) :

@@ -13,7 +13,7 @@ open scoped commutatorElement
 
 theorem conj_mem_of_cyclic {G : Type*} [Group G] {A N : Subgroup G} [IsCyclic A] (hNA : N ≤ A)
     {c : G} (hc : c ∈ normalizer (A : Set G)) {x : G} (hx : x ∈ N) : c * x * c⁻¹ ∈ N := by
-  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp inferInstance
+  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp inferInstance
   have haA : a ∈ A := ha ▸ mem_zpowers a
   have hcaA : c * a * c⁻¹ ∈ A := (mem_normalizer_iff.mp hc a).mp haA
   rw [← ha] at hcaA
@@ -37,7 +37,7 @@ theorem normalizer_le_of_cyclic {G : Type*} [Group G] {A N : Subgroup G} [IsCycl
 
 theorem perfect_le_centralizer_of_cyclic {G : Type*} [Group G] {A P : Subgroup G} [IsCyclic A]
     (hP : ⁅P, P⁆ = P) (hPN : P ≤ normalizer (A : Set G)) : P ≤ centralizer (A : Set G) := by
-  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp inferInstance
+  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp inferInstance
   have haA : a ∈ A := ha ▸ mem_zpowers a
   have hact : ∀ g ∈ normalizer (A : Set G), ∃ m : ℤ, g * a * g⁻¹ = a ^ m := by
     intro g hg

@@ -411,9 +411,10 @@ theorem abelian_five_kernel_alternating_five_unique_defect_block {K : Type u} [G
     ⟨⟨ConjClasses.mk (tJ : K), hclass, hres⟩, fun Y Q hY hYres =>
       subgroupSubconjugate_trans (subgroupSubconjugate_of_le hWD) (hD.2 Y Q hY hYres)⟩
   have hvK : padicValNat 5 (Nat.card K) = a + 1 := by
-    rw [hcardK, show 5 ^ a * 60 = 5 ^ (a + 1) * 12 by ring,
-      padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
+    have h5 : Nat.card K = 5 ^ (a + 1) * 12 := by
+      rw [hcardK, show 5 ^ a * 60 = 5 ^ (a + 1) * 12 by ring]
+    rw [h5, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hdvd5 : ∀ l : basisK.index, coefficientBlockDefect basisK ideal 5 l W →
       5 ∣ Module.finrank ℂ (basisK.representation l).vector := by
     intro l hl

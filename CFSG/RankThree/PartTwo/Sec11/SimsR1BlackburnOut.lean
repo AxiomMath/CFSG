@@ -13,8 +13,8 @@ open scoped commutatorElement
 
 namespace CFSG.RankThree.PartTwo.Sec11.SimsR1.Blackburn
 
-private theorem exists_ofMul_of {D : Type*} [Group D] (v : Additive (Abelianization D)) :
-    ∃ q : D, Additive.ofMul (Abelianization.of q) = v := by
+private theorem exists_ofMul_of {D : Type*} [Group D] (v : Additive (Group.Abelianization D)) :
+    ∃ q : D, Additive.ofMul (Group.Abelianization.of q) = v := by
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   exact ⟨x, congrArg Additive.ofMul hx⟩
 
@@ -59,7 +59,7 @@ private theorem exists_inner_of_triv_quotient (hp : p.Prime) (hexp : ∀ x : ↥
     have : Fact p.Prime := ⟨hp⟩
     exact CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hcZ
   have : NeZero p := ⟨hp.ne_zero⟩
-  have _hmod : Module (ZMod p) (Additive (Abelianization ↥E)) :=
+  have _hmod : Module (ZMod p) (Additive (Group.Abelianization ↥E)) :=
     AddCommGroup.zmodModule (CFSG.OddSolvableUnitary.nsmul_abelianization_eq_zero hexp)
   obtain ⟨B, -, hBn, hB⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε
   let α : MulAut ↥E := MulAut.conjNormal g
@@ -73,23 +73,23 @@ private theorem exists_inner_of_triv_quotient (hp : p.Prime) (hexp : ∀ x : ↥
         calc y⁻¹ * x⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
           _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hc]
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by group) }
-  let ℓ : Additive (Abelianization ↥E) →ₗ[ZMod p] ZMod p :=
-    (MonoidHom.toAdditiveLeft (ε.toMonoidHom.comp (Abelianization.lift f))).toZModLinearMap p
-  have hℓ : ∀ x : ↥E, ℓ (Additive.ofMul (Abelianization.of x)) =
+  let ℓ : Additive (Group.Abelianization ↥E) →ₗ[ZMod p] ZMod p :=
+    (MonoidHom.toAdditiveLeft (ε.toMonoidHom.comp (Group.Abelianization.lift f))).toZModLinearMap p
+  have hℓ : ∀ x : ↥E, ℓ (Additive.ofMul (Group.Abelianization.of x)) =
       Multiplicative.toAdd (ε (f x)) := fun x => rfl
-  have hex : ∃ w : Additive (Abelianization ↥E), ∀ v, B w v = ℓ v := by
+  have hex : ∃ w : Additive (Group.Abelianization ↥E), ∀ v, B w v = ℓ v := by
     have : Fact p.Prime := ⟨hp⟩
-    have : Finite (Additive (Abelianization ↥E)) :=
-      Finite.of_surjective (fun x : ↥E => Additive.ofMul (Abelianization.of x))
+    have : Finite (Additive (Group.Abelianization ↥E)) :=
+      Finite.of_surjective (fun x : ↥E => Additive.ofMul (Group.Abelianization.of x))
         fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-    have : FiniteDimensional (ZMod p) (Additive (Abelianization ↥E)) := Module.Finite.of_finite
+    have : FiniteDimensional (ZMod p) (Additive (Group.Abelianization ↥E)) := Module.Finite.of_finite
     exact ⟨(B.toDual hBn).symm ℓ, fun v => by
       rw [← LinearMap.BilinForm.toDual_def hBn, LinearEquiv.apply_symm_apply]⟩
   obtain ⟨w, hw⟩ := hex
   obtain ⟨u, hu⟩ := exists_ofMul_of w
   have hcomm : ∀ x : ↥E, ⁅u, x⁆ = x⁻¹ * α x := by
     intro x
-    have h1 := hw (Additive.ofMul (Abelianization.of x))
+    have h1 := hw (Additive.ofMul (Group.Abelianization.of x))
     rw [← hu, hB u x, hℓ] at h1
     have h3 := ε.injective (Multiplicative.toAdd.injective h1)
     exact congrArg (fun t : center ↥E => (t : ↥E)) h3
@@ -116,9 +116,9 @@ section Action
 
 variable {p : ℕ}
 
-private def autEnd {D : Type*} [Group D] [Module (ZMod p) (Additive (Abelianization D))] :
-    MulAut D →* Module.End (ZMod p) (Additive (Abelianization D)) where
-  toFun ψ := (MonoidHom.toAdditive (Abelianization.map (ψ : D →* D))).toZModLinearMap p
+private def autEnd {D : Type*} [Group D] [Module (ZMod p) (Additive (Group.Abelianization D))] :
+    MulAut D →* Module.End (ZMod p) (Additive (Group.Abelianization D)) where
+  toFun ψ := (MonoidHom.toAdditive (Group.Abelianization.map (ψ : D →* D))).toZModLinearMap p
   map_one' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
@@ -130,17 +130,17 @@ private def autEnd {D : Type*} [Group D] [Module (ZMod p) (Additive (Abelianizat
 
 variable {P : Type} [Group P]
 
-private def actGL (E : Subgroup P) [E.Normal] [Module (ZMod p) (Additive (Abelianization ↥E))] :
-    P →* LinearMap.GeneralLinearGroup (ZMod p) (Additive (Abelianization ↥E)) :=
+private def actGL (E : Subgroup P) [E.Normal] [Module (ZMod p) (Additive (Group.Abelianization ↥E))] :
+    P →* LinearMap.GeneralLinearGroup (ZMod p) (Additive (Group.Abelianization ↥E)) :=
   ((autEnd (p := p)).comp (MulAut.conjNormal : P →* MulAut ↥E)).toHomUnits
 
 private theorem mem_commutator_of_mem_ker_actGL (E : Subgroup P) [E.Normal]
-    [Module (ZMod p) (Additive (Abelianization ↥E))] {g : P} (hg : g ∈ (actGL (p := p) E).ker)
+    [Module (ZMod p) (Additive (Group.Abelianization ↥E))] {g : P} (hg : g ∈ (actGL (p := p) E).ker)
     (x : ↥E) : x⁻¹ * MulAut.conjNormal g x ∈ _root_.commutator ↥E := by
   have h1 : actGL (p := p) E g = 1 := hg
   have h2 := congrArg (fun T : LinearMap.GeneralLinearGroup (ZMod p)
-    (Additive (Abelianization ↥E)) => (T : Additive (Abelianization ↥E) →ₗ[ZMod p]
-      Additive (Abelianization ↥E)) (Additive.ofMul (Abelianization.of x))) h1
+    (Additive (Group.Abelianization ↥E)) => (T : Additive (Group.Abelianization ↥E) →ₗ[ZMod p]
+      Additive (Group.Abelianization ↥E)) (Additive.ofMul (Group.Abelianization.of x))) h1
   exact QuotientGroup.eq.1 (Additive.ofMul.injective h2).symm
 
 end Action
@@ -213,21 +213,21 @@ private theorem exists_subgroup_index_le (hp : p.Prime) (hP : IsPGroup p P) (E :
   have hZ := center_eq_commutator_of_isExtraspecial (p := p) E hp
   have hcZ : Nat.card (center ↥E) = p := IsExtraspecial.center_order_p p ↥E
   have : NeZero p := ⟨hp.ne_zero⟩
-  have _hmod : Module (ZMod p) (Additive (Abelianization ↥E)) :=
+  have _hmod : Module (ZMod p) (Additive (Group.Abelianization ↥E)) :=
     AddCommGroup.zmodModule (CFSG.OddSolvableUnitary.nsmul_abelianization_eq_zero hexp)
-  have hfin : Finite (Additive (Abelianization ↥E)) :=
-    Finite.of_surjective (fun x : ↥E => Additive.ofMul (Abelianization.of x))
+  have hfin : Finite (Additive (Group.Abelianization ↥E)) :=
+    Finite.of_surjective (fun x : ↥E => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have hV : Module.finrank (ZMod p) (Additive (Abelianization ↥E)) = 2 := by
+  have hV : Module.finrank (ZMod p) (Additive (Group.Abelianization ↥E)) = 2 := by
     have : Fact p.Prime := ⟨hp⟩
-    have : FiniteDimensional (ZMod p) (Additive (Abelianization ↥E)) := Module.Finite.of_finite
-    have h1 : Nat.card (Abelianization ↥E) * p = p ^ 3 :=
+    have : FiniteDimensional (ZMod p) (Additive (Group.Abelianization ↥E)) := Module.Finite.of_finite
+    have h1 : Nat.card (Group.Abelianization ↥E) * p = p ^ 3 :=
       (CFSG.OddSolvableUnitary.card_eq_card_abelianization_mul hZ hcZ).symm.trans hEcard
-    have h2 : Nat.card (Abelianization ↥E) = p ^ 2 :=
+    have h2 : Nat.card (Group.Abelianization ↥E) = p ^ 2 :=
       Nat.eq_of_mul_eq_mul_right hp.pos (by rw [h1]; ring)
     have h3 := Module.natCard_eq_pow_finrank (K := ZMod p)
-      (V := Additive (Abelianization ↥E))
-    rw [Nat.card_zmod, Nat.card_congr (Additive.toMul : Additive (Abelianization ↥E) ≃ _), h2]
+      (V := Additive (Group.Abelianization ↥E))
+    rw [Nat.card_zmod, Nat.card_congr (Additive.toMul : Additive (Group.Abelianization ↥E) ≃ _), h2]
       at h3
     exact (Nat.pow_right_injective hp.two_le h3).symm
   refine ⟨(actGL (p := p) E).ker, ?_, fun g hg x => by

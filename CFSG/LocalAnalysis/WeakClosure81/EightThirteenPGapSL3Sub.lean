@@ -138,7 +138,7 @@ private theorem wcgapsb_wMat_mem_centralizer (c : F) :
   fin_cases i <;> fin_cases j <;>
     simp [wMat, wM, Matrix.mul_apply, Fin.sum_univ_three, h00, h11, h22, h10, h20,
       h21]
-  all_goals ring
+  ring
 
 private theorem wcgapsb_mem_inf_center_entries {A : Matrix.SpecialLinearGroup (Fin 3) F}
     (hA : A ∈ unitriangular 3 F ⊓ centralizer (unitriangular 3 F :

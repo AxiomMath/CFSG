@@ -70,7 +70,8 @@ theorem false_of_psl2_four (hL : IsPSL 2 2 2 ↥L₀) : False := by
   have hrkSec : rk (Sec U (U ⊓ fixV L₀)) + rk ↥(U ⊓ fixV L₀) = rk ↥U := by
     have hcard := card_sec_mul (V := Y) (W := U) (U := U ⊓ fixV L₀) hZU
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+      ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
   have hSec4 : 4 ≤ rk (Sec U (U ⊓ fixV L₀)) := by
     obtain ⟨ρ, hρ⟩ := exists_injective_GL_of_mulAut hSec2 actL hinj
     have hF2 : Nat.card (ZMod 2) = 2 ^ 1 := by rw [Nat.card_zmod]; norm_num

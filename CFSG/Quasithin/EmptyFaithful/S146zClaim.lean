@@ -336,8 +336,7 @@ theorem claim_contra {Z U UK Up X C A₁ D Dg : Subgroup G}
     have : CX = X := le_antisymm inf_le_left h
     rw [this]
     unfold mIdx
-    rw [Subgroup.relIndex_self]
-    simp
+    rw [Subgroup.relIndex_self, Nat.padicValNat_def, multiplicity_one_right]
   have hnXK : ¬ X ≤ XK := by
     intro h
     have h0 := hCXtop (h.trans (hXKD.trans le_rfl))

@@ -392,9 +392,9 @@ theorem ggQTwoDUnit_weyl_X (hm : 5 ≤ m) (hbase : QTwoUnitBase p B Bs x L ψ ε
       dSign m a b (βL (Additive.ofMul s)) := by
     intro s
     have h' := congrArg (dSign m a b) (hα (α⁻¹ s))
-    rw [show α (α⁻¹ s) = s by rw [MulAut.apply_inv_self], ← LinearEquiv.mul_apply,
+    rw [show α (α⁻¹ s) = s by rw [MulAut.apply_inv_self], ← mul_apply_eq_comp,
       qtwoDB37_dSign_double] at h'
-    simpa [LinearEquiv.coe_one] using h'.symm
+    simpa [FunLike.coe_one_eq_id] using h'.symm
   have hconj : ∀ σ : Equiv.Perm (Fin m), σ c = c →
       α * (ε σ : ↥(ggAutomizer L Bs)) * α⁻¹ ∈ ggAutomizer (J₁ ⊔ J₂) Bs ∧
       ggLin (p := 3) βL (α * (ε σ : ↥(ggAutomizer L Bs)) * α⁻¹) =
@@ -428,7 +428,7 @@ theorem ggQTwoDUnit_weyl_X (hm : 5 ≤ m) (hbase : QTwoUnitBase p B Bs x L ψ ε
         (dSign m a b * dPerm m σ * dSign m a b) (βL (Additive.ofMul t))
       rw [hα (((ε σ : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) (α⁻¹ t)),
         hcoords.perm σ (α⁻¹ t), hαinv t]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have hsa : ∀ k : Fin m, k ≠ a → k ≠ b → k ≠ c → dSign m a k ∈ H := by
     intro k hka hkb hkc
     have hσ : Equiv.swap a k c = c := Equiv.swap_apply_of_ne_of_ne hca (Ne.symm hkc)

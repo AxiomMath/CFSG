@@ -20,7 +20,7 @@ theorem not_index_two_of_perfect (hJ : commutator J = ⊤) (N : Subgroup J) [N.N
   have hcyc : IsCyclic (J ⧸ N) := isCyclic_of_prime_card hcard
   let _ : CommGroup (J ⧸ N) := IsCyclic.commGroup
   have hle : commutator J ≤ (QuotientGroup.mk' N).ker :=
-    Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+    Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [hJ, QuotientGroup.ker_mk', top_le_iff] at hle
   rw [hle, Subgroup.index_top] at hN
   omega

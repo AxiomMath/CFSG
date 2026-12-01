@@ -12,6 +12,9 @@ namespace CFSG.KC.A7Cnt
 open Equiv Finset CFSG.KD.A7Cnt CFSG.KD.A7Nat CFSG.KC.LQT.P CFSG.KC.Ord CFSG.KC.A7Nat
 open scoped Pointwise
 
+-- `code` is ambiguous with Lean's `_root_.code` (doc), so pin it to the permutation code here.
+local notation "code" => CFSG.KC.LQT.P.code
+
 theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
   cases y <;> rfl
 

@@ -16,7 +16,7 @@ variable {Γ : Type} [Group Γ] {G T E : Subgroup Γ}
 theorem oTwoIn_eq_pCoreOf (E : Subgroup Γ) : oTwoIn E = pCoreOf 2 E := by
   unfold oTwoIn pCoreOf inSubgroup
   show Subgroup.map E.subtype (CFSG.pCore 2 ↥E) = Subgroup.map E.subtype (CFSG.Open.pCore 2 ↥E)
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem blockU_eq (hE : IsBTBlock G T E) : blockU E = pCoreOf 2 E := by
   unfold blockU

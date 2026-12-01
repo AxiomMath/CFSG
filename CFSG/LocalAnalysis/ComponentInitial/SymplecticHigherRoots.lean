@@ -30,7 +30,7 @@ theorem J_apply (y z : Fin r ⊕ Fin r) :
     (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) y z =
       if z = y.swap then lineSign K y else 0 := by
   rcases y with y | y <;> rcases z with z | z <;> by_cases h : y = z <;>
-    simp [lineSign, one_apply, h, eq_comm]
+    simp [lineSign, h, eq_comm]
 
 theorem swap_injective' : Function.Injective (Sum.swap : Fin r ⊕ Fin r → Fin r ⊕ Fin r) :=
   Sum.swap_leftInverse.injective
@@ -39,7 +39,7 @@ theorem J_mul_single (a b : Fin r ⊕ Fin r) (c : K) :
     (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) * single a b c =
       single a.swap b (lineSign K a.swap * c) := by
   ext y z
-  rw [mul_apply, Finset.sum_eq_single a]
+  rw [Matrix.mul_apply, Finset.sum_eq_single a]
   · rw [J_apply, single_apply, single_apply]
     by_cases hy : y = a.swap
     · subst hy
@@ -56,7 +56,7 @@ theorem single_mul_J (a b : Fin r ⊕ Fin r) (c : K) :
     single a b c * (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       single a b.swap (lineSign K b * c) := by
   ext y z
-  rw [mul_apply, Finset.sum_eq_single b]
+  rw [Matrix.mul_apply, Finset.sum_eq_single b]
   · rw [J_apply, single_apply, single_apply]
     by_cases hy : a = y
     · by_cases hz : z = b.swap

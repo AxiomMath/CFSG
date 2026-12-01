@@ -151,8 +151,7 @@ theorem compGen3Twin_small_of_gen (𝓕 : Set (Subgroup G))
     intro g y hy
     obtain ⟨c, hc, rfl⟩ := hy
     refine Subgroup.mem_inf.mpr ⟨?_, MonoidHom.mem_range.mpr ⟨c, rfl⟩⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hc]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr ((Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ)
   have hzw : z * w ≠ 1 := by
     intro h
     apply hwz

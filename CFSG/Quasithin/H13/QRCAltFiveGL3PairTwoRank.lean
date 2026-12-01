@@ -158,7 +158,7 @@ theorem le_or_le_of_normal (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * 
       · rw [mul_assoc, mul_assoc]
         refine N.mul_mem hn ?_
         rw [← mul_assoc]
-        exact Normal.conj_mem inferInstance _ (N.inv_mem hn) s
+        exact Subgroup.Normal.conj_mem (H := N) (self := inferInstance) _ (N.inv_mem hn) s
       · exact S.mul_mem (hS.conj_mem s hs n) (S.inv_mem hs)
     rw [hNS, mem_bot] at hmem
     have := mul_inv_eq_one.1 hmem

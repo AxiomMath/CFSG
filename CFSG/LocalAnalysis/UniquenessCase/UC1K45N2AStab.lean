@@ -18,14 +18,14 @@ def stab {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   mul_mem' := by
     intro a b ha hb
     show ρ (a * b) w = w
-    rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   one_mem' := by
     show ρ 1 w = w
     simp
   inv_mem' := by
     intro a ha
     have h : ρ a⁻¹ w = ρ a⁻¹ (ρ a w) := by rw [ha]
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at h
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at h
     simpa using h
 
 @[simp]

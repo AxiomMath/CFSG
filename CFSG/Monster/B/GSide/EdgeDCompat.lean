@@ -381,8 +381,8 @@ theorem card_dvd_inf_centralizer_map {B : Type*} [Group B] {φ : B →* G}
   obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hy
   refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
     Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  · rw [← map_mul, ← map_mul, ha c hc]
-  · rw [← map_mul, ← map_mul, hb c hc]
+  · exact Commute.map (ha c hc) φ
+  · exact Commute.map (hb c hc) φ
 
 theorem map_mul_mul_inv {B : Type*} [Group B] (φ : B →* G) (a b : B) :
     φ (a * b * a⁻¹) = φ a * φ b * (φ a)⁻¹ := by
@@ -429,8 +429,8 @@ theorem natCard_centralizer_mulEquiv {K H : Type*} [Group K] [Group H] (φ : K �
     { toFun := fun x => ⟨φ.symm x, Subgroup.mem_centralizer_singleton_iff.2 (by
         have h := congrArg φ.symm (Subgroup.mem_centralizer_singleton_iff.1 x.2)
         rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h)⟩
-      invFun := fun x => ⟨φ x, Subgroup.mem_centralizer_singleton_iff.2 (by
-        rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 x.2])⟩
+      invFun := fun x => ⟨φ x, Subgroup.mem_centralizer_singleton_iff.2
+        (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 x.2) φ)⟩
       left_inv := fun x => Subtype.ext (MulEquiv.apply_symm_apply φ x)
       right_inv := fun x => Subtype.ext (MulEquiv.symm_apply_apply φ x) }
 

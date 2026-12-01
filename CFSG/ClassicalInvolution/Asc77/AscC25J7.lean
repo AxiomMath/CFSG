@@ -91,7 +91,10 @@ theorem crossIn_omega4_conjFamily (hΩ : HypOmegaMod p f Ω) (hK : K ∈ Ω) (a 
   have hval : padicValNat 2 (Nat.card ↥(conjSub c₁ (crossIn K a) ⊓
       conjSub c₂ (crossIn K a))) ≤
         padicValNat 2 (Nat.card ↥(conjSub (c₁ : G) K ⊓ conjSub (c₂ : G) K)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (pow_padicValNat_dvd.trans hdvd)
+    (by
+      rw [Nat.padicValNat_def, Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp
+        ((pow_multiplicity_dvd 2 _).trans hdvd))
   refine ⟨hval.trans h4a, fun h1 => ?_⟩
   have hc := h4b (le_antisymm h4a (h1 ▸ hval))
   refine le_inf (commutator_le_oddCoreOf_conjFamily_cross c₁ c₂ (hc.trans inf_le_left)) ?_

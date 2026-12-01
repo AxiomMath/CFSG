@@ -20,11 +20,11 @@ theorem pow_eq_of_mul_eq (hp : p.Prime) {a b x y : ℕ} (ha : ¬ p ∣ a) (hb : 
   have := Fact.mk hp
   have ha0 : a ≠ 0 := fun h0 => ha (h0 ▸ dvd_zero p)
   have hb0 : b ≠ 0 := fun h0 => hb (h0 ▸ dvd_zero p)
-  have := congrArg (padicValNat p) h
-  rw [padicValNat.mul ha0 (pow_ne_zero _ hp.ne_zero),
-    padicValNat.mul hb0 (pow_ne_zero _ hp.ne_zero), padicValNat.prime_pow,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd ha,
-    padicValNat.eq_zero_of_not_dvd hb] at this
+  have := congrArg (multiplicity p) h
+  rw [Nat.multiplicity_mul ha0 (pow_ne_zero _ hp.ne_zero),
+    Nat.multiplicity_mul hb0 (pow_ne_zero _ hp.ne_zero), Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd ha,
+    multiplicity_eq_zero_of_not_dvd hb] at this
   simpa using this
 
 theorem not_dvd_add_one (hp : p.Prime) {a : ℕ} (h : p ∣ a) : ¬ p ∣ a + 1 := fun h1 =>

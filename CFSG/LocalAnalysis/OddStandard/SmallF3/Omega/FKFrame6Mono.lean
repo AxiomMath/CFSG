@@ -80,7 +80,8 @@ private theorem fk_fr_detSpinor_signChange_single (hQ : Q.Nondegenerate)
   rw [fk_fr_signChange_single_eq_reflection fr i, detSpinorNorm_reflectionOrthogonal]
   have hunit : unitOfInvertible (Q (fr.b i)) = (-1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, fr.norm i]; rfl)
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, TauCeti.squareClass_def]
+  rfl
 
 private theorem fk_fr_detSpinor_signChange (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) (-1))
     (K : Finset (Fin 6)) :
@@ -140,6 +141,7 @@ private theorem fk_fr_detSpinor_swap (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 
   have hunit : unitOfInvertible (Q (fr.b i - fr.b j)) = (1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, fk_fr_Q_sub fr hij]; rfl)
   rw [hunit, map_one]
+  rfl
 
 private theorem fk_fr_detSpinor_permOrth (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) (-1))
     (σ : Equiv.Perm (Fin 6)) :
@@ -184,7 +186,7 @@ theorem fk_fr_sign_of_mem_omega (hQ : Q.Nondegenerate) {c : ZMod 3} (hc : c = 1 
       exact aux_squareClass_neg_one_ne_zero (Multiplicative.ofAdd.injective hh)
     have h3 : (Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ))) ^ K.card =
         Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)) := by
-      rw [← squareClassHom_apply (-1 : (ZMod 3)ˣ), ← map_pow, h1, squareClassHom_apply]
+      rw [← ofAdd_nsmul, ← squareClass_pow, h1]
     exact hs_ne (h3.symm.trans h2)
 
 end CFSG.OddStandard.SmallF3.Omega

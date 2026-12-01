@@ -153,11 +153,11 @@ theorem orbitsIn_pos_D4 :
 theorem card_graphFixedRootGroup_D4_id [Finite K] :
     Nat.card (graphFixedRootGroup TwistTag.D4 K (RingHom.id K)) =
       Nat.card K ^ 6 * (Nat.card K ^ 6 - 1) * (Nat.card K ^ 2 - 1) := by
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   have hq : ∀ a, Nat.card (orbitField TwistTag.D4 K (RingHom.id K) a) = Nat.card K :=
     card_orbitField_id TwistTag.D4
   rw [card_graphFixedRootGroup_const Function.surjective_id hq, card_compatTorus_D4_id,
-    orbitsIn_pos_D4, sum_orbitsIn_D4]
+    orbitsIn_pos_D4]
+  rw [sum_orbitsIn_D4]
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   have h2 : 1 ≤ Nat.card K ^ 2 := Nat.one_le_pow _ _ hq1
   have h6 : 1 ≤ Nat.card K ^ 6 := Nat.one_le_pow _ _ hq1

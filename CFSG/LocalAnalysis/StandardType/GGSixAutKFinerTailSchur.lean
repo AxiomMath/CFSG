@@ -36,7 +36,7 @@ theorem ggAKFT_pow_index_eq_one {L : Type*} [Group L] [Finite L] (hperf : commut
     have hzc : z ∈ commutator L := by
       rw [hperf]
       trivial
-    exact Abelianization.commutator_subset_ker _ hzc
+    exact Group.Abelianization.commutator_le_ker _ hzc
   rw [h1] at htr
   have h2 := congrArg Subtype.val htr
   simpa using h2.symm

@@ -45,7 +45,7 @@ theorem k32UMat_cyclic [CharP K 2] {a b c d : K} (ha : a ≠ 0) (hd : d ≠ 0) (
     ext i
     fin_cases i <;>
       simp [hN, k32UMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.one_apply]
-    all_goals ring1
+    ring1
   have had : a * d ≠ 0 := mul_ne_zero ha hd
   have ha2d : a ^ 2 * d ≠ 0 := mul_ne_zero (pow_ne_zero 2 ha) hd
   set x₀ := w 3 with hx₀

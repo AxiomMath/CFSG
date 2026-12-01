@@ -52,7 +52,7 @@ theorem coe_unitaryOfHyp (h : UnitaryFieldData p f K) {A : GL (HypIndex r ε) K}
 theorem mulVecLin_mul_self {A : Matrix (HypIndex r ε) (HypIndex r ε) K} {l : K}
     (hAA : A * A = (l ^ 2) • 1) : mulVecLin A * mulVecLin A = (l ^ 2) • 1 := by
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.mul_apply, mulVecLin_apply, mulVecLin_apply, mulVec_mulVec, hAA, smul_mulVec,
+  rw [mul_apply_eq_comp, mulVecLin_apply, mulVecLin_apply, mulVec_mulVec, hAA, smul_mulVec,
     one_mulVec]
   rfl
 
@@ -258,7 +258,7 @@ theorem colMat_mul_fromBlocks {ι : Type*} (v : Fin 2 ⊕ Fin 2 → ι → K) (a
   ext x i
   rw [Matrix.mul_apply, Fintype.sum_sum_type]
   rcases i with i | i <;>
-    simp [colMat, fromBlocks, one_apply, mul_comm]
+    simp [colMat, fromBlocks, Matrix.one_apply, mul_comm]
 
 theorem exists_comm_pairHom_of_norm_eq_neg_one (h : UnitaryFieldData p f K) (hp : p ≠ 2)
     (hn : 4 ≤ 2 * r + ε) {A : GL (HypIndex r ε) K} (hA : A ∈ hypUnitary h r ε) {l : K}
@@ -283,7 +283,7 @@ theorem exists_comm_pairHom_of_norm_eq_neg_one (h : UnitaryFieldData p f K) (hp 
   set G₄ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K := fromBlocks 0 1 1 0 with hG₄
   have hG : (E.map h.bar)ᵀ * hypGram r ε K * E = G₄ := by
     rw [hE, gram_colMat_eq_hypForm, hG₄]
-    ext (i | i) (j | j) <;> simp [hee, hff, hef, hfe, one_apply]
+    ext (i | i) (j | j) <;> simp [hee, hff, hef, hfe, Matrix.one_apply]
   have hGG : G₄ * G₄ = 1 := by
     rw [hG₄, fromBlocks_multiply]
     simp [fromBlocks_one]

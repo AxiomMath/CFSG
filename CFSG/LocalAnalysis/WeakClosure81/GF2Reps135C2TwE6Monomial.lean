@@ -120,9 +120,9 @@ theorem tw2e6_exists_smul_translate {k V : Type} [Field k] [AddCommGroup V] [Mod
     group
   refine ⟨χ h', ?_⟩
   calc
-    ρ z (ρ nw y) = ρ (z * nw) y := by rw [map_mul, Module.End.mul_apply]
+    ρ z (ρ nw y) = ρ (z * nw) y := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (ns * nw * h') y := by rw [hzsplit]
-    _ = ρ (ns * nw) (ρ h' y) := by rw [map_mul, Module.End.mul_apply]
+    _ = ρ (ns * nw) (ρ h' y) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (ns * nw) (χ h' • y) := by rw [hchi]
     _ = χ h' • ρ (ns * nw) y := by rw [map_smul]
     _ = χ h' • ρ ((twistedE6CoverData hf hK σ hσ).nhatW

@@ -89,7 +89,7 @@ theorem ggResII_linWeyl_dual (hp2 : p ≠ 2) [Module.Finite (ZMod p) V] {I : Typ
     ring
   have hrange : ρ.range = (Subgroup.closure (Set.range t)).map ggContra := by
     rw [MonoidHom.map_closure, MonoidHom.range_eq_map,
-      ← M.toCoxeterSystem.subgroup_closure_range_simple, MonoidHom.map_closure]
+      ← M.toCoxeterSystem.subgroupClosure_range_simple, MonoidHom.map_closure]
     congr 1
     ext e
     constructor

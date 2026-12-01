@@ -399,6 +399,7 @@ noncomputable def stabEquiv (p : Equiv.Perm (Fin 24)) :
     have hfix : h.1.1 • p = p := h.2
     rw [ConjAct.smul_def] at hfix
     refine Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+    rw [commute_iff_eq]
     have e : ConjAct.ofConjAct h.1.1 * p =
         ConjAct.ofConjAct h.1.1 * p * (ConjAct.ofConjAct h.1.1)⁻¹ * ConjAct.ofConjAct h.1.1 := by
       group

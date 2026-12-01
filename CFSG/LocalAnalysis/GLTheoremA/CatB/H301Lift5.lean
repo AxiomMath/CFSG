@@ -136,7 +136,7 @@ theorem map_inf_centralizer_eq {H M : Type} [Group H] [Finite H] [Group M] {q : 
     refine ⟨⟨a, haA, rfl⟩, ?_⟩
     show π a ∈ Subgroup.centralizer ({π y} : Set M)
     rw [Subgroup.mem_centralizer_singleton_iff] at hay ⊢
-    rw [← map_mul, ← map_mul, hay]
+    exact hay.map π
   · intro m hm
     have hmA : m ∈ A.map π := hm.1
     have hmy : m ∈ Subgroup.centralizer ({π y} : Set M) := hm.2

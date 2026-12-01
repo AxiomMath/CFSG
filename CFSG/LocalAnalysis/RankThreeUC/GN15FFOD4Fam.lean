@@ -271,11 +271,11 @@ private lemma modFamily_map_eq_smul [Finite G] {g : G}
   have hE_id : ∀ v : W, E (ρ g v) = v := by
     intro v
     show ρ g⁻¹ (ρ g v) = v
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hE_id' : ∀ v : W, ρ g (E v) = v := by
     intro v
     show ρ g (ρ g⁻¹ v) = v
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hE : Function.Bijective E := by
     constructor
     · intro a b hab
@@ -286,7 +286,7 @@ private lemma modFamily_map_eq_smul [Finite G] {g : G}
   have hEeq : ∀ (h : L) (v : W), E ((permRep ρ L) h v) = (permRep ρ L) (ψ h) (E v) := by
     intro h v
     show ρ g⁻¹ (ρ (h : G) v) = ρ ((ψ h : L) : G) (ρ g⁻¹ v)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 1
     rw [hψ_apply h]
     group
@@ -366,7 +366,7 @@ private lemma map_map_inv (g : G) (S : Submodule (ZMod 2) W) :
   have hcomp : (ρ g⁻¹).comp (ρ g) = LinearMap.id := by
     ext v
     simp only [LinearMap.comp_apply, LinearMap.id_apply]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [hcomp, Submodule.map_id]
 
 private lemma map_map_inv' (g : G) (S : Submodule (ZMod 2) W) :
@@ -375,7 +375,7 @@ private lemma map_map_inv' (g : G) (S : Submodule (ZMod 2) W) :
   have hcomp : (ρ g).comp (ρ g⁻¹) = LinearMap.id := by
     ext v
     simp only [LinearMap.comp_apply, LinearMap.id_apply]
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [hcomp, Submodule.map_id]
 
 private lemma isInv_map {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
@@ -386,7 +386,7 @@ private lemma isInv_map {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) l).mp hl
     simpa using this
   refine Submodule.mem_map.mpr ⟨ρ (g⁻¹ * l * g) s, hS _ hglg s hs, ?_⟩
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   congr 1
   group
 
@@ -453,21 +453,21 @@ private noncomputable def linRep : L →* (W ≃ₗ[ZMod 2] W) where
     constructor
     · intro a b hab
       have := congrArg (fun v => ρ ((l : G)⁻¹) v) hab
-      simpa [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply] using this
+      simpa [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self] using this
     · intro y
       exact ⟨ρ ((l : G)⁻¹) y, by
         show ρ (l : G) (ρ ((l : G)⁻¹) y) = y
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply]⟩)
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self]⟩)
   map_one' := by
     ext v
     show ρ ((1 : L) : G) v = v
-    rw [OneMemClass.coe_one, map_one, Module.End.one_apply]
+    rw [OneMemClass.coe_one, map_one, one_apply_eq_self]
   map_mul' a b := by
     ext v
     show ρ ((a * b : L) : G) v = ρ (a : G) (ρ (b : G) v)
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
 
 private lemma linRep_apply (l : L) (v : W) : linRep ρ L l v = ρ (l : G) v := rfl
 

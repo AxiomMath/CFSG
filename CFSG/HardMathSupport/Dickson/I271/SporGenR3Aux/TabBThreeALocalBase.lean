@@ -31,7 +31,7 @@ theorem units_inv_apply_eq {M : Type*} [AddCommGroup M] [Module K M] {u : (Modul
     {w : M} (h : (u : Module.End K M) w = w) :
     ((u⁻¹ : (Module.End K M)ˣ) : Module.End K M) w = w := by
   conv_lhs => rw [← h]
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 theorem conj_pinnedX_one_apply {g : ModGL Tag.E6 K} (hg : g ∈ adjointGroup Tag.E6 K)
     {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) (w : RootModule Tag.E6 K) :
@@ -41,9 +41,9 @@ theorem conj_pinnedX_one_apply {g : ModGL Tag.E6 K} (hg : g ∈ adjointGroup Tag
           (g : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K α) := by
   have h1 : (g : Module.End K (RootModule Tag.E6 K))
       (((g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) w) = w := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, pinnedX_eq hα,
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, pinnedX_eq hα,
     rootOp_apply]
   simp only [one_smul, one_pow, map_add, map_smul]
   rw [adjointGroup_bracket hg, h1, ← adjointGroup_form hg (rootVec Tag.E6 K α), h1]

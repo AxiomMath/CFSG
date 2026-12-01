@@ -41,7 +41,7 @@ private theorem exists_rep_eq {h : V5 ≃ₗ[ZMod 2] V5}
 private theorem fixedByEnd_rep (g : StatedSp 5 (ZMod 2)) :
     fixedByEnd (rep g) = LinearMap.ker (spEnd g - 1) := by
   ext v
-  rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   exact Iff.rfl
 
 private theorem finrank_V5 : Module.finrank (ZMod 2) V5 = 10 := by
@@ -119,7 +119,7 @@ theorem exists_layer_pair_statedSp_five {A T : Subgroup (StatedSp 5 (ZMod 2))}
       MonoidHom.mem_range]
     constructor
     · rintro ⟨g, ⟨hgd, hge⟩, rfl⟩
-      exact ⟨⟨⟨g, rfl⟩, by rw [← map_mul, ← map_mul, hgd]⟩, by rw [← map_mul, ← map_mul, hge]⟩
+      exact ⟨⟨⟨g, rfl⟩, Commute.map hgd rep⟩, Commute.map hge rep⟩
     · rintro ⟨⟨⟨g, rfl⟩, hgd⟩, hge⟩
       exact ⟨g, ⟨rep_injective (by rw [map_mul, map_mul, hgd]),
         rep_injective (by rw [map_mul, map_mul, hge])⟩, rfl⟩

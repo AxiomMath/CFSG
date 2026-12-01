@@ -271,7 +271,8 @@ theorem inA_mem_fixL (hmul : IsAlgAut g) (hL : ∀ v ∈ L5, g v ∈ L5)
 
 theorem trace_mul_single_one (M : Matrix (Fin 24) (Fin 24) ℚ) (i j : Fin 24) :
     trace (M * Matrix.single i j 1) = M j i := by
-  simp [trace, mul_apply, Matrix.single, ite_and]
+  rw [trace_mul_single]
+  simp
 
 theorem inW_sub (x y : SpaceW) : inW x - inW y = inW (x - y) :=
   Prod.ext (by simp) (Prod.ext (by simp) rfl)

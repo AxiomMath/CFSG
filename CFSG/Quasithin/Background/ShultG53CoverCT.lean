@@ -21,7 +21,7 @@ theorem ρ_apply_ne_zero {X : Type} [Group X] (W : Md X) (g : X) {v : W.carrier}
   intro h
   apply hv
   have := congrArg (W.ρ g⁻¹) h
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
     map_zero] at this
   exact this
 
@@ -120,12 +120,12 @@ theorem ρk_h0E_y3 (k : Fin 2) : ρk k (h0E k) (y3 k) = x0 k := by
   exact (h0_cycle k).2.2
 
 theorem one_mem_Hl (k : Fin 2) : (1 : ↥(alternatingGroup (Fin 6))) ∈ Hl k := fun y hy => by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   exact hy
 
 theorem mul_mem_Hl {k : Fin 2} {g g' : ↥(alternatingGroup (Fin 6))} (hg : g ∈ Hl k)
     (hg' : g' ∈ Hl k) : g * g' ∈ Hl k := fun y hy => by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   exact hg _ (hg' y hy)
 
 theorem h0E_mem_Hl (k : Fin 2) : h0E k ∈ Hl k := fun y hy => by
@@ -155,10 +155,10 @@ theorem wf_ρ (hHx : ∀ h ∈ Hx k, W.ρ h w = w) (g : ↥(alternatingGroup (Fi
   have hc := h.choose_spec
   have hmem : g⁻¹ * h.choose ∈ Hx k := by
     show ρk k (g⁻¹ * h.choose) (x0 k) = x0 k
-    rw [map_mul, Module.End.mul_apply, hc, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-      map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp, hc, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+      map_one, one_apply_eq_self]
   calc W.ρ h.choose w = W.ρ g (W.ρ (g⁻¹ * h.choose) w) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
     _ = W.ρ g w := by rw [hHx _ hmem]
 
 theorem wf_equiv (hHx : ∀ h ∈ Hx k, W.ρ h w = w) (g : ↥(alternatingGroup (Fin 6))) (y : V4) :
@@ -166,14 +166,14 @@ theorem wf_equiv (hHx : ∀ h ∈ Hx k, W.ρ h w = w) (g : ↥(alternatingGroup 
   by_cases hy : ∃ g' : ↥(alternatingGroup (Fin 6)), ρk k g' (x0 k) = y
   · obtain ⟨g', rfl⟩ := hy
     have : ρk k g (ρk k g' (x0 k)) = ρk k (g * g') (x0 k) := by
-      rw [map_mul, Module.End.mul_apply]
-    rw [this, wf_ρ hHx, wf_ρ hHx, map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
+    rw [this, wf_ρ hHx, wf_ρ hHx, map_mul, mul_apply_eq_comp]
   · have hy' : ¬ ∃ g'' : ↥(alternatingGroup (Fin 6)), ρk k g'' (x0 k) = ρk k g y := by
       rintro ⟨g'', hg''⟩
       apply hy
       refine ⟨g⁻¹ * g'', ?_⟩
-      rw [map_mul, Module.End.mul_apply, hg'', ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-        map_one, Module.End.one_apply]
+      rw [map_mul, mul_apply_eq_comp, hg'', ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+        map_one, one_apply_eq_self]
     unfold wf
     rw [dite_eq_right hy', dite_eq_right hy, map_zero]
 
@@ -191,7 +191,7 @@ theorem Psi_equiv (hHx : ∀ h ∈ Hx k, W.ρ h w = w) (g : ↥(alternatingGroup
   rw [← (eqv k g).sum_comp]
   refine Finset.sum_congr rfl fun y _ => ?_
   show u (ρk k g⁻¹ (ρk k g y)) • wf k W w (ρk k g y) = u y • W.ρ g (wf k W w y)
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
     wf_equiv hHx]
 
 theorem Psi_delta (a : V4) : Psi k W w (delta a) = wf k W w a := by
@@ -200,7 +200,7 @@ theorem Psi_delta (a : V4) : Psi k W w (delta a) = wf k W w a := by
 
 theorem wf_x0 (hHx : ∀ h ∈ Hx k, W.ρ h w = w) : wf k W w (x0 k) = w := by
   have := wf_ρ hHx 1
-  rwa [map_one, Module.End.one_apply, map_one, Module.End.one_apply] at this
+  rwa [map_one, one_apply_eq_self, map_one, one_apply_eq_self] at this
 
 theorem wf_y2 (hHx : ∀ h ∈ Hx k, W.ρ h w = w) : wf k W w (y2 k) = W.ρ (h0E k) w := by
   rw [← ρk_h0E_x0 k, wf_ρ hHx]
@@ -310,12 +310,12 @@ theorem rel_of_card (k : Fin 2) (W : Md ↥(alternatingGroup (Fin 6))) (w : W.ca
     · right; left; rw [h, wf_y2 hHx]
     · right; right; rw [h, wf_y3 hHx]
   have haK : w ∈ K := AddSubgroup.subset_closure
-    ⟨⟨1, one_mem_Hl k⟩, by show W.ρ 1 w = w; rw [map_one, Module.End.one_apply]⟩
+    ⟨⟨1, one_mem_Hl k⟩, by show W.ρ 1 w = w; rw [map_one, one_apply_eq_self]⟩
   have hbK : W.ρ (h0E k) w ∈ K := AddSubgroup.subset_closure ⟨⟨h0E k, h0E_mem_Hl k⟩, rfl⟩
   have hcK : W.ρ (h0E k) (W.ρ (h0E k) w) ∈ K := AddSubgroup.subset_closure
     ⟨⟨h0E k * h0E k, mul_mem_Hl (h0E_mem_Hl k) (h0E_mem_Hl k)⟩, by
       show W.ρ (h0E k * h0E k) w = _
-      rw [map_mul, Module.End.mul_apply]⟩
+      rw [map_mul, mul_apply_eq_comp]⟩
   have hb0 : W.ρ (h0E k) w ≠ 0 := ρ_apply_ne_zero W _ hw0
   have hc0 : W.ρ (h0E k) (W.ρ (h0E k) w) ≠ 0 := ρ_apply_ne_zero W _ hb0
   have hcyc := wf_cycle hHx

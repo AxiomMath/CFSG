@@ -115,8 +115,8 @@ theorem exists_slThree_frob_conj (hK : PiField true p f K) (hq : ModThree true (
 
 @[expose] def transvOne (c : K) : GL (Fin 3) K :=
   ⟨!![1, c, 0; 0, 1, 0; 0, 0, 1], !![1, -c, 0; 0, 1, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_transvOne (c : K) :
     ((transvOne c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, c, 0; 0, 1, 0; 0, 0, 1] :=

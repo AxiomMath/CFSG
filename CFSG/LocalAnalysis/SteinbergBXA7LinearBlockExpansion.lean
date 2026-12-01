@@ -45,14 +45,14 @@ theorem exists_functional {p : Submodule (ZMod 2) V} {x : V} (hx : x ∉ p) :
 theorem gl_inv_apply_apply (m : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
     ((m⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V)
       ((m : Module.End (ZMod 2) V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem gl_apply_inv_apply (m : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
     (m : Module.End (ZMod 2) V)
       (((m⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 variable {N : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)}
 
@@ -86,7 +86,7 @@ theorem exists_transvection_not_preserving
     { carrier := {g | ∀ x, x ∈ S ↔ (g : Module.End (ZMod 2) V) x ∈ S}
       one_mem' := fun x => Iff.rfl
       mul_mem' := fun {a b} ha hb x => by
-        rw [Units.val_mul, Module.End.mul_apply, hb, ha]
+        rw [Units.val_mul, mul_apply_eq_comp, hb, ha]
       inv_mem' := fun {a} ha x => by
         rw [ha (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) x),
           gl_apply_inv_apply] }
@@ -99,7 +99,7 @@ theorem exists_transvection_not_preserving
     refine ⟨fun hx => hpres x hx, fun hx => ?_⟩
     have h1 := hpres _ hx
     have h2 : (t : Module.End (ZMod 2) V) ((t : Module.End (ZMod 2) V) x) = x := by
-      rw [← Module.End.mul_apply, htuf, id_add_smulRight_mul hfu,
+      rw [← mul_apply_eq_comp, htuf, id_add_smulRight_mul hfu,
         BinaryTransvection.add_self_eq_zero, LinearMap.zero_smulRight, add_zero, LinearMap.id_apply]
     rwa [h2] at h1
   rcases hirr S fun n hn u hu => (hle hn u).mp hu with h | h
@@ -356,12 +356,12 @@ theorem exists_mover {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) {c : V}
     have hm_apply : ∀ x, (m : Module.End (ZMod 2) V) x = x + h x • c := fun x => by
       rw [hmf, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply]
     refine ⟨n * m, mul_mem hn hm, ?_, fun x hx => ?_, fun y hyC hy => ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply, hm_apply, hhs, one_smul, hn_move]
-    · rw [Units.val_mul, Module.End.mul_apply]
+    · rw [Units.val_mul, mul_apply_eq_comp, hm_apply, hhs, one_smul, hn_move]
+    · rw [Units.val_mul, mul_apply_eq_comp]
       apply hn_pres
       rw [hm_apply]
       exact Submodule.add_mem _ hx (Submodule.smul_mem _ _ hc₁)
-    · rw [Units.val_mul, Module.End.mul_apply, hm_apply, hhC y hyC, zero_smul, add_zero,
+    · rw [Units.val_mul, mul_apply_eq_comp, hm_apply, hhC y hyC, zero_smul, add_zero,
         hn_fix y hyC hy]
   · rw [one_smul]
     exact ⟨n, hn, hn_move, hn_pres, hn_fix⟩
@@ -389,11 +389,11 @@ theorem mem_of_fixes {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) (hL : Cont
           Submodule.projection_apply_of_mem_left hSC hs]
       obtain ⟨s', hs', y, hy, hxy⟩ := Submodule.mem_sup.mp (hg s (Submodule.mem_sup_left hs))
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
-      rw [Units.val_mul, Module.End.mul_apply, hm_apply, map_add, map_smul, hgC c hcC, h1,
+      rw [Units.val_mul, mul_apply_eq_comp, hm_apply, map_add, map_smul, hgC c hcC, h1,
         ← hxy, map_add, map_smul, hμS s' hs', hμc, smul_eq_mul, mul_one, zero_add, add_assoc,
         BinaryTransvection.add_self_eq_zero, add_zero]
       exact hs'
-    · rw [Units.val_mul, Module.End.mul_apply, hm_apply, hhC y hy, zero_smul, add_zero, hgC y hy]
+    · rw [Units.val_mul, mul_apply_eq_comp, hm_apply, hhC y hy, zero_smul, add_zero, hgC y hy]
   have h2 := mul_mem hℓ (inv_mem hm)
   rwa [mul_inv_cancel_right] at h2
 
@@ -450,10 +450,10 @@ theorem enlarge_block [FiniteDimensional (ZMod 2) V]
       have hy₁ := hμ₁ y hy
       have hy' : y = (y - μ y • c) + μ y • c := by abel
       conv_lhs => rw [hy']
-      rw [Units.val_mul, Module.End.mul_apply, map_add, map_smul, hgC₁ _ hy₁, map_add, map_smul,
+      rw [Units.val_mul, mul_apply_eq_comp, map_add, map_smul, hgC₁ _ hy₁, map_add, map_smul,
         hnc, hnC _ (Submodule.mem_inf.mp hy₁).1 (Submodule.mem_inf.mp hy₁).2, sub_add_cancel]
     have hg' : n * g ∈ N := mem_of_fixes hSC hL hcC hcF hμS hμc (fun x hx => by
-      rw [Units.val_mul, Module.End.mul_apply]
+      rw [Units.val_mul, mul_apply_eq_comp]
       exact hnS _ (hg x hx)) hfix
     have h1 := mul_mem (inv_mem hn) hg'
     rwa [inv_mul_cancel_left] at h1

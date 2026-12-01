@@ -93,7 +93,7 @@ theorem exists_similarity_plus4_of_family
   exact ModelFacts.OrthAut.exists_similarity_of_mem_image (plusIndexEquiv 4) (quadPlus 4 𝔽₃)
     (coe_quadPlus 4 𝔽₃) β hγ
 
-theorem spin_plus4_sim_of_family [Group.IsPerfect (spinGroup (quadPlus 4 𝔽₃))]
+theorem spin_plus4_sim_of_family
     (α : spinGroup (quadPlus 4 𝔽₃) ≃* spinGroup (quadPlus 4 𝔽₃))
     (β : MulAut (StatedProj (StatedOmega (StatedQuadPlus 4 𝔽₃))))
     (hβ : ∀ x, β (d4Proj 𝔽₃ x) = d4Proj 𝔽₃ (α x))
@@ -101,8 +101,10 @@ theorem spin_plus4_sim_of_family [Group.IsPerfect (spinGroup (quadPlus 4 𝔽₃
     ∃ (A : GL (Fin 4 ⊕ Fin 4) 𝔽₃) (φ : 𝔽₃ ≃+* 𝔽₃) (μ : 𝔽₃ˣ),
       (∀ v, quadPlus 4 𝔽₃ (A.val *ᵥ (fun i => φ (v i))) = μ * φ (quadPlus 4 𝔽₃ v)) ∧
       ∀ x, spinMatrix (quadPlus 4 𝔽₃) (α x) =
-        A * glFieldEquiv _ φ (spinMatrix (quadPlus 4 𝔽₃) x) * A⁻¹ :=
-  spin_aut_similarity_at (quadPlus 4 𝔽₃) (range_spinMatrix_quadPlus three_le_four) α β hβ
+        A * glFieldEquiv _ φ (spinMatrix (quadPlus 4 𝔽₃) x) * A⁻¹ := by
+  have hP : Group.IsPerfect (spinGroup (quadPlus 4 𝔽₃)) :=
+    isPerfect_spinGroup_quadPlus (K := 𝔽₃) three_le_four
+  exact spin_aut_similarity_at (quadPlus 4 𝔽₃) (range_spinMatrix_quadPlus three_le_four) α β hβ
     (exists_similarity_plus4_of_family β hF)
 
 end Plus4

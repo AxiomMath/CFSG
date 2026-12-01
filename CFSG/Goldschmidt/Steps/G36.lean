@@ -138,9 +138,10 @@ theorem G36_of
       obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := hdecomp a haA
       have h2 := Subgroup.mem_centralizer_iff.mp ha₂.2 _ hyL
       have h1 : a₁ * (y' : G) = (y' : G) * a₁ := by
+        have hayeq : a₁ * a₂ * (y' : G) = (y' : G) * (a₁ * a₂) := hay.eq
         have : a₁ * a₂ * (y' : G) = a₁ * (y' : G) * a₂ := by rw [mul_assoc, ← h2]; group
-        rw [this, ← mul_assoc] at hay
-        exact mul_right_cancel hay
+        rw [this, ← mul_assoc] at hayeq
+        exact mul_right_cancel hayeq
       have hz := hcent ⟨a₁, ha₁.2⟩ ha₁.1 (Subtype.ext h1)
       refine ⟨haA, Subgroup.mul_mem _ ?_ ha₂.2⟩
       rw [Subgroup.mem_centralizer_iff]

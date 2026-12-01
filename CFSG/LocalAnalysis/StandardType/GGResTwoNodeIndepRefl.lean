@@ -52,7 +52,7 @@ private theorem l6aR_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite
         ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
       rw [map_sub]
       abel_nf
-    rw [map_mul, LinearEquiv.mul_apply, hmul]
+    rw [map_mul, mul_apply_eq_comp, hmul]
     exact Submodule.add_mem _ h3 h4
   have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
     intro a ha w

@@ -361,10 +361,10 @@ theorem theta_ne_of_mem_thetaComponentsAt [Finite G] {c : G} {L : Subgroup G}
     apply Subgroup.map_injective L.subtype_injective
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
     exact h
-  have : Subsingleton (L ⧸ aschbacherSolvableCore 3 L) := by
+  have hq : Subsingleton (L ⧸ aschbacherSolvableCore 3 L) := by
     rw [htop]
     exact QuotientGroup.subsingleton_quotient_top
-  exact hab (Subsingleton.elim _ _)
+  exact hab ((@Quot.Subsingleton (L ⧸ aschbacherSolvableCore 3 L) _ hq).elim _ _)
 
 theorem mem_lStar_of_inf_le_zpowers [Finite G] {A L : Subgroup G} {c : G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (hcA : c ∈ A) (hc1 : c ≠ 1)

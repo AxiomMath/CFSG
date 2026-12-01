@@ -196,7 +196,7 @@ private theorem card_comap_centralizer_mk'_eq_9720
     intro c hc
     rw [Subgroup.mem_comap]
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map π
   have hYcard : Nat.card Y = 3 * Nat.card (Y ⧸ Z) := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
     rw [show Nat.card Z = 3 from hZcard] at h
@@ -242,7 +242,7 @@ private theorem stabilizer_eq_centralizer_subgroupOf {Y : Type*} [Group Y]
     calc (c : Y) * x = ((c : Y) * x * (c : Y)⁻¹) * (c : Y) := by group
       _ = x * (c : Y) := by rw [h']
   · intro h
-    have h' : (↑c : Y) * x = x * (↑c) := by simpa using h
+    have h' : (↑c : Y) * x = x * (↑c) := h.eq
     calc (c : Y) * x * (c : Y)⁻¹ = (x * (c : Y)) * (c : Y)⁻¹ := by rw [h']
       _ = x := by group
 
@@ -267,7 +267,7 @@ private theorem centralizer_le_comap_centralizer_mk' {Y : Type*} [Group Y] {x : 
   intro c hc
   rw [Subgroup.mem_comap]
   rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-  rw [← map_mul, ← map_mul, hc]
+  exact hc.map (QuotientGroup.mk' (Subgroup.center Y))
 
 private theorem orbit_subset_mul_center {Y : Type*} [Group Y] {C : Subgroup Y}
     [MulAction C Y] {x : Y}
@@ -289,7 +289,7 @@ private theorem orbit_subset_mul_center {Y : Type*} [Group Y] {C : Subgroup Y}
         (QuotientGroup.mk' (Subgroup.center Y)) x =
       (QuotientGroup.mk' (Subgroup.center Y)) x *
         (QuotientGroup.mk' (Subgroup.center Y)) (c : Y) :=
-    Subgroup.mem_centralizer_singleton_iff.mp hcbar
+    (Subgroup.mem_centralizer_singleton_iff.mp hcbar).eq
   have hz : ((c : Y) * x * (c : Y)⁻¹) * x⁻¹ ∈ Subgroup.center Y := by
     rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply]
     simp only [map_mul, map_inv]

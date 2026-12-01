@@ -29,15 +29,15 @@ theorem apply_aeval_of_intertwine {A : Module.End K V} {B : Module.End K W} (P :
   have hpow : ∀ (m : ℕ) (v : V), P ((A ^ m) v) = (B ^ m) (P v) := by
     intro m
     induction m with
-    | zero => intro v; rw [pow_zero, pow_zero, Module.End.one_apply, Module.End.one_apply]
+    | zero => intro v; rw [pow_zero, pow_zero, one_apply_eq_self, one_apply_eq_self]
     | succ m ih =>
       intro v
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, h]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, h]
   induction f using Polynomial.induction_on' with
   | add f₁ f₂ h₁ h₂ =>
     rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, map_add, h₁, h₂]
   | monomial m r =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, map_smul, hpow]
 
 theorem apply_aeval_of_mul {L : Type*} [CommRing L] [Algebra K L] {a : Module.End K V}
@@ -46,12 +46,12 @@ theorem apply_aeval_of_mul {L : Type*} [CommRing L] [Algebra K L] {a : Module.En
   have hpow : ∀ (m : ℕ) (v : V), e ((a ^ m) v) = z ^ m * e v := by
     intro m
     induction m with
-    | zero => intro v; rw [pow_zero, pow_zero, Module.End.one_apply, one_mul]
-    | succ m ih => intro v; rw [pow_succ, pow_succ, Module.End.mul_apply, ih, h, mul_assoc]
+    | zero => intro v; rw [pow_zero, pow_zero, one_apply_eq_self, one_mul]
+    | succ m ih => intro v; rw [pow_succ, pow_succ, mul_apply_eq_comp, ih, h, mul_assoc]
   induction f using Polynomial.induction_on' with
   | add f₁ f₂ h₁ h₂ => rw [map_add, map_add, LinearMap.add_apply, map_add, h₁, h₂, add_mul]
   | monomial m r =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
       map_smul, hpow, Algebra.smul_def, mul_assoc]
 
 end Aeval
@@ -425,7 +425,7 @@ theorem isComponentOf_comap {ψ : StatedSp n F →* G} (hψ : Function.Injective
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+      exact ⟨⟨y, rfl⟩, hy.map ψ⟩
     · rintro ⟨⟨y, rfl⟩, hy⟩
       exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
   rw [← hmapC] at hL₁

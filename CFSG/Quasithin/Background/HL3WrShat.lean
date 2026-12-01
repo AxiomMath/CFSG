@@ -128,7 +128,7 @@ theorem aSet_two_eq_empty_of {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
     · rw [h, mul_assoc, he2, mul_one]
       exact Or.inl ⟨rfl, hDe⟩
   have hm : E3.mQuot A (A ⊓ MulAction.stabilizer (MulAut W) D) < 2 := by
-    rw [E3.mQuot, hidx, padicValNat.self (by norm_num)]
+    rw [E3.mQuot, hidx, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
     norm_num
   have hDB : D ∈ fixV (A ⊓ MulAction.stabilizer (MulAut W) D) := fun x hx => hx.2
   rw [hfix _ inf_le_left hm] at hDB

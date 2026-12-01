@@ -101,7 +101,7 @@ theorem fst_sub_mem_of_snd_sub_mem {u : W}
     { toFun := fun h => Multiplicative.ofAdd (c h)
       map_one' := by
         simp only [c]
-        rw [show ((1, 1) : K) = 1 from rfl, map_one, Module.End.one_apply, sub_self,
+        rw [show ((1, 1) : K) = 1 from rfl, map_one, one_apply_eq_self, sub_self,
           Submodule.Quotient.mk_zero]
         rfl
       map_mul' := fun h h' => by rw [hc, ofAdd_add] }
@@ -138,19 +138,19 @@ theorem diag_sub_mem_of_sigma {U : Submodule (ZMod 2) W} (hUinv : ∀ k, ∀ w �
       map_one' := by
         ext w
         simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
-          Submodule.mapQ_apply, Module.End.one_apply]
+          Submodule.mapQ_apply, one_apply_eq_self]
         rw [show ((1, 1) : K) = 1 from rfl, map_one]
         rfl
       map_mul' := fun g h => by
         ext w
         simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
-          Submodule.mapQ_apply, Module.End.mul_apply]
+          Submodule.mapQ_apply, mul_apply_eq_comp]
         rw [show ((g * h, 1) : K) = (g, 1) * (h, 1) from Prod.ext rfl (mul_one 1).symm,
           rep_mul_apply] }
   have hψ : ∀ g h, ψ g * ψ h = ψ h * ψ g := fun g h => by
     ext w
     simp only [ψ, MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mkQ_apply, Module.End.mul_apply, Submodule.mapQ_apply]
+      Submodule.mkQ_apply, mul_apply_eq_comp, Submodule.mapQ_apply]
     rw [Submodule.Quotient.eq, sub_eq_add_neg, ZModModule.neg_eq_self]
     have e1 : ρ (g, 1) (ρ (1, h) w) = ρ (1, h) (ρ (g, 1) w) := rep_comm_apply ρ g h w
     rw [show ρ (g, 1) (ρ (h, 1) w) + ρ (h, 1) (ρ (g, 1) w) =
@@ -161,7 +161,7 @@ theorem diag_sub_mem_of_sigma {U : Submodule (ZMod 2) W} (hUinv : ∀ k, ∀ w �
   have hfirst : ∀ (g : S) (w : W), ρ (g, 1) w + w ∈ U := fun g w => by
     have h1 := LinearMap.congr_fun (eq_one_of_commute ψ hψ g) (Submodule.Quotient.mk w)
     simp only [ψ, MonoidHom.coe_mk, OneHom.coe_mk, Submodule.mapQ_apply,
-      Module.End.one_apply] at h1
+      one_apply_eq_self] at h1
     rw [Submodule.Quotient.eq, sub_eq_add_neg, ZModModule.neg_eq_self] at h1
     exact h1
   rw [sub_eq_add_neg, ZModModule.neg_eq_self,
@@ -498,7 +498,7 @@ theorem fixSnd_sup_fixFst (hAr : ∀ a ∈ A, ∃ w, σ w + w = a) (hW : finrank
         exact (hmk (g, 1) u).2 (Submodule.mem_sup_left h1)
     intro k y hy
     rw [show k = (k.1, 1) * (1, k.2) from Prod.ext (mul_one _).symm (one_mul _).symm, map_mul,
-      Module.End.mul_apply, hboth.2 _ y hy, hboth.1 _ y hy]
+      mul_apply_eq_comp, hboth.2 _ y hy, hboth.1 _ y hy]
   have h1 := finrank_eq_one_of_trivial ρQ hŪ0 hŪmin htriv
   set U₁ := Ū.comap P.mkQ with hU₁
   have hPU : P ≤ U₁ := fun w hw => by

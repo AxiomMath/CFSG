@@ -121,7 +121,7 @@ theorem monomial_conj_transvection {n : ℕ} {g : SL(n, F)} {τ : Equiv.Perm (Fi
     rw [Pi.single_eq_same, hk, Pi.single_eq_same, hαjb]
     ext x
     simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Pi.single_apply]
-    split_ifs <;> (try field_simp) <;> (try ring)
+    split_ifs <;> field_simp <;> ring
   · have h1 : (Pi.single (τ.symm k) 1 : Fin n → F) b = 0 := Pi.single_eq_of_ne (Ne.symm hjb) _
     have h2 : (Pi.single k 1 : Fin n → F) (τ b) = 0 := by
       refine Pi.single_eq_of_ne (fun h => hjb ?_) _

@@ -108,7 +108,7 @@ theorem phi6_embedding_A2A2 (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact 
       rw [← torusRootKernel_rootDiagUnit, hb])
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
     rw [hb'] at h1
-    simpa using h1
+    exact h1.eq
   have hkerZ : ∀ a : Fin Tag.E6.rank → Lˣ, rootDiagUnit Tag.E6 a =
       g0⁻¹ * ι (1 * x * 1⁻¹) * g0 → rootCharKernel a ⊆ torusRootKernel h := fun a ha => by
     have : a = b := rootDiagUnit_injective (ha.trans (by simpa using hb'.symm))

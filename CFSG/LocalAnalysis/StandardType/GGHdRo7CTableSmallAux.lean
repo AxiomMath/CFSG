@@ -70,7 +70,7 @@ lemma hdRo7CSmallAux_signedPerm_inv
   change ((hdRo7CSmallAux_signedPerm b σ cc hcc) *
       (hdRo7CSmallAux_signedPerm b σ.symm (cc ∘ σ.symm) (fun i => hcc (σ.symm i)))) (b i) =
     (1 : V ≃ₗ[ZMod p] V) (b i)
-  rw [LinearEquiv.mul_apply, hdRo7CSmallAux_signedPerm_apply, map_smul,
+  rw [mul_apply_eq_comp, hdRo7CSmallAux_signedPerm_apply, map_smul,
     hdRo7CSmallAux_signedPerm_apply, Equiv.apply_symm_apply]
   simp only [Function.comp_apply]
   rw [smul_smul, hdRo7CSmallAux_cc_sq (hcc (σ.symm i)), one_smul]

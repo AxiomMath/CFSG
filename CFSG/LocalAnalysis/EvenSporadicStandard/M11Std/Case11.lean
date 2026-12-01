@@ -16,7 +16,7 @@ namespace Setting
 theorem S_le_centralizer : H.S ≤ centralizer ({H.t} : Set G) := by
   intro s hs
   obtain ⟨x, rfl⟩ := (mem_S H).1 hs
-  rw [mem_centralizer_singleton_iff, ← H.psi_tt, ← H.psi_mul, ← H.psi_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← H.psi_tt, ← H.psi_mul, ← H.psi_mul]
   congr 1
   exact SMod.mul_tt_comm x
 

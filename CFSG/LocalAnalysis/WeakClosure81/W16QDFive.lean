@@ -333,7 +333,8 @@ theorem two_le_of_fixedPointFree [Finite X] (d : DichCfg M V₀ V U S H φ) {p :
       have h1 : ((σ a.1 : ↥(conjClosure V₀ H)) : G) = (a.1 : G) := congrArg Subtype.val a.2
       rw [hσ_apply a.1] at h1
       have h2 := congrArg (fun u => u * (k₀ : G)) h1
-      simpa [mul_assoc] using h2.symm
+      exact (show (a.1 : G) * (k₀ : G) = (k₀ : G) * (a.1 : G) from by
+        simpa [mul_assoc] using h2.symm)
     have hmem : (a.1 : G) ∈ conjClosure V₀ H ⊓ Subgroup.centralizer ({(k₀ : G)} : Set G) :=
       ⟨a.1.2, hcomm⟩
     rw [hfp k₀ hφk₀Z hφk₀1] at hmem

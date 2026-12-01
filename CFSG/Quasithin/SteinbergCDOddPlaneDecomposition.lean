@@ -20,7 +20,7 @@ theorem apply_sum_pow_eq {g : LinearMap.GeneralLinearGroup (ZMod 2) V} (hg : g ^
     ((g ^ k : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v with hf
   have h1 : ∀ k, (g : V →ₗ[ZMod 2] V) (f k) = f (k + 1) := fun k => by
     simp only [hf]
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply]
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp]
   rw [map_sum, Finset.sum_congr rfl fun k _ => h1 k]
   have h2 := Finset.sum_range_succ' f p
   have h3 := Finset.sum_range_succ f p
@@ -39,7 +39,7 @@ theorem sum_pow_apply_of_fixed (hp : Odd p) {g : LinearMap.GeneralLinearGroup (Z
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, hv]
+    | succ k ih => rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, hv]
   rw [Finset.sum_congr rfl fun k _ => hk k, Finset.sum_const, Finset.card_range]
   obtain ⟨m, rfl⟩ := hp
   rw [add_smul, mul_smul, one_smul]
@@ -53,7 +53,7 @@ theorem pow_apply_of_fixed {g : LinearMap.GeneralLinearGroup (ZMod 2) V} {w : V}
     ((g ^ k : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) w = w := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, hw]
+  | succ k ih => rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, hw]
 
 theorem sum_pow_apply_eq_zero [FiniteDimensional (ZMod 2) V]
     {d : LinearMap.GeneralLinearGroup (ZMod 2) V} (hd : d ^ p = 1) {u : V}
@@ -75,8 +75,8 @@ theorem sum_pow_apply_eq_zero [FiniteDimensional (ZMod 2) V]
         (((d ^ m : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v) =
         ((d ^ m : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
           (((d ^ k : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v) := fun k => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, ← pow_add, add_comm, pow_add, Units.val_mul,
-        Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, ← pow_add, add_comm, pow_add, Units.val_mul,
+        mul_apply_eq_comp]
     rw [map_sub, hSapp, hSapp, Finset.sum_congr rfl fun k _ => hcomm k, ← map_sum,
       pow_apply_of_fixed (apply_sum_pow_eq hd v) m, sub_self]
   | zero => exact map_zero S
@@ -93,9 +93,9 @@ theorem map_mem_commSpan_of_mem_normalizer {Q : Subgroup (LinearMap.GeneralLinea
     have e : (g : V →ₗ[ZMod 2] V) ((x : V →ₗ[ZMod 2] V) v - v) =
         ((g * x * g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
           ((g : V →ₗ[ZMod 2] V) v) - (g : V →ₗ[ZMod 2] V) v := by
-      rw [map_sub, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
-        ← Module.End.mul_apply (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V)) :
-          V →ₗ[ZMod 2] V), ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+      rw [map_sub, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V)) :
+          V →ₗ[ZMod 2] V), ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
     rw [e]
     exact sub_mem_commSpan Q ((mem_normalizer_iff.1 hg x).1 hx) _
   | zero => rw [map_zero]; exact Submodule.zero_mem _
@@ -150,7 +150,7 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
   have hval : ∀ (g h : LinearMap.GeneralLinearGroup (ZMod 2) V) (v : V),
       ((g * h : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v =
         (g : V →ₗ[ZMod 2] V) ((h : V →ₗ[ZMod 2] V) v) := fun g h v => by
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
   have hUN : ∀ g ∈ normalizer (Z : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)), ∀ u ∈ U,
       (g : V →ₗ[ZMod 2] V) u ∈ U := fun g hg u hu => map_mem_commSpan_of_mem_normalizer hg hu
   have hycN : ∀ c ∈ Z, y * c ∈ normalizer (Z : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)) :=
@@ -167,15 +167,15 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
     Submodule.sum_mem _ fun k _ => hUN _ (pow_mem (hycN c c.2) k) u hu
   have he_F : ∀ c : Z, ∀ u ∈ U, e c u ∈ F c := fun c u hu => by
     refine Submodule.mem_inf.2 ⟨he_U c u hu, ?_⟩
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, he_ker, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, he_ker, sub_self]
   have he_fix : ∀ c : Z, ∀ u ∈ F c, e c u = u := fun c u hu => by
     have h := (Submodule.mem_inf.1 hu).2
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact sum_pow_apply_of_fixed hodd h
   have he_zero : ∀ c c' : Z, c ≠ c' → ∀ u ∈ F c', e c u = 0 := by
     intro c c' hcc' u hu
     obtain ⟨huU, huk⟩ := Submodule.mem_inf.1 hu
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hval] at huk
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hval] at huk
     set d := (c : LinearMap.GeneralLinearGroup (ZMod 2) V) * (c' : _)⁻¹ with hd
     have hdZ : d ∈ Z := mul_mem c.2 (inv_mem c'.2)
     have hd1 : d ≠ 1 := fun h => hcc' (Subtype.ext (mul_inv_eq_one.1 h))
@@ -190,7 +190,7 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
           = (((((c' : LinearMap.GeneralLinearGroup (ZMod 2) V))⁻¹ * c' :
               LinearMap.GeneralLinearGroup (ZMod 2) V)) : V →ₗ[ZMod 2] V)
               ((y : V →ₗ[ZMod 2] V) u) := by
-            rw [inv_mul_cancel, Units.val_one, Module.End.one_apply]
+            rw [inv_mul_cancel, Units.val_one, one_apply_eq_self]
         _ = _ := by rw [hval, h1]
     have hycu : (((y * c : LinearMap.GeneralLinearGroup (ZMod 2) V)) : V →ₗ[ZMod 2] V) u =
         (d : V →ₗ[ZMod 2] V) u := by
@@ -230,7 +230,7 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
       intro k hk
       split_ifs with hk0
       · subst hk0
-        simp only [pow_zero, Units.val_one, Module.End.one_apply, Finset.sum_const,
+        simp only [pow_zero, Units.val_one, one_apply_eq_self, Finset.sum_const,
           Finset.card_univ]
         rw [← Nat.card_eq_fintype_card, hZcard]
         obtain ⟨m, rfl⟩ := hodd
@@ -307,26 +307,26 @@ theorem finrank_eq_mul_of_conj [FiniteDimensional (ZMod 2) V] (hp : p.Prime) (hp
       intro v hv
       rw [hF1] at hv
       obtain ⟨hvU, hvk⟩ := Submodule.mem_inf.1 hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hvk
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hvk
       refine Submodule.mem_inf.2 ⟨hUN g hgN v hvU, ?_⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← hgy,
-        hval, hval, ← hval (g⁻¹), inv_mul_cancel, Units.val_one, Module.End.one_apply, hvk]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← hgy,
+        hval, hval, ← hval (g⁻¹), inv_mul_cancel, Units.val_one, one_apply_eq_self, hvk]
     have hmap2 : ∀ v ∈ F c, ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
         V →ₗ[ZMod 2] V) v ∈ F 1 := by
       intro v hv
       obtain ⟨hvU, hvk⟩ := Submodule.mem_inf.1 hv
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← hgy,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← hgy,
         hval, hval] at hvk
       rw [hF1]
       refine Submodule.mem_inf.2 ⟨hUN _ (inv_mem hgN) v hvU, ?_⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       have h := congrArg ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) hvk
-      rwa [← hval (g⁻¹) g, inv_mul_cancel, Units.val_one, Module.End.one_apply] at h
+      rwa [← hval (g⁻¹) g, inv_mul_cancel, Units.val_one, one_apply_eq_self] at h
     have hinj : ∀ (h : LinearMap.GeneralLinearGroup (ZMod 2) V), Function.Injective
         ((h : V →ₗ[ZMod 2] V)) := fun h v w hvw => by
       have := congrArg ((h⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) hvw
-      rwa [← hval, ← hval, inv_mul_cancel, Units.val_one, Module.End.one_apply,
-        Module.End.one_apply] at this
+      rwa [← hval, ← hval, inv_mul_cancel, Units.val_one, one_apply_eq_self,
+        one_apply_eq_self] at this
     refine le_antisymm ?_ ?_
     · exact LinearMap.finrank_le_finrank_of_injective (f := ((g⁻¹ :
         LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V).restrict hmap2)

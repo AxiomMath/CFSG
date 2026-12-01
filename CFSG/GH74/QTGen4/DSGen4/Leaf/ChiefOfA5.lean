@@ -194,7 +194,7 @@ private theorem exists_fixed_mod [Finite G] {P X T : Subgroup G} (hXP : X ≤ P)
 
 end ChiefOfA5
 
-theorem leafChiefOfA5 [DSLeaf LeafFaithfulA5] : LeafChiefOfA5 := by
+theorem leafChiefOfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafChiefOfA5 := by
   intro G _ _ P L E K hLP hPL hEP hPE hPK hsec hcard hq hperf hnt
   classical
   obtain ⟨hKE, hEEK, hsqK⟩ : K ≤ E ∧ ⁅E, E⁆ ≤ K ∧ ∀ e ∈ E, e ^ 2 ∈ K := hsec
@@ -330,7 +330,8 @@ theorem leafChiefOfA5 [DSLeaf LeafFaithfulA5] : LeafChiefOfA5 := by
     have hdvd : T.relIndex X ∣ K.relIndex E :=
       ⟨K.relIndex T * X.relIndex E, by rw [← h1, ← h2]; ring⟩
     exact le_trans (Nat.le_of_dvd (ChiefOfA5.relIndex_pos_of_le hKE) hdvd) hcard
-  have hA : A5Chief P L X T := faithful_a5 hLP hPL hXP hPX hPTn hsec' hcard' hq hcore hnt'
+  have hA : A5Chief P L X T :=
+    faithful_a5 hFaithfulA5 hLP hPL hXP hPX hPTn hsec' hcard' hq hcore hnt'
   have h3 : K.relIndex T * (T.relIndex X * X.relIndex E) ≤ 16 := by
     rw [h2, h1]; exact hcard
   rw [hA.card] at h3

@@ -41,19 +41,19 @@ theorem endoE_xE_alpha7_w0 (t : K) : endoE (xE alpha7 t) (w0 : V K) = (w0 : V K)
     rootOp_w0_eq_zero_of_pos isRoot_alpha7 (by rw [ht_single_one]; exact one_pos)
   rw [endoE_xE]
   show ((1 : Module.End K (V K)) + t • e7Data.rootOp K alpha7) (w0 : V K) = _
-  rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, h, smul_zero, add_zero]
+  rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, h, smul_zero, add_zero]
 
 theorem endoE_xE_alpha7_sw0 (t : K) : endoE (xE alpha7 t) (sw0 K) = sw0 K + t • (w0 : V K) := by
   have h : e7Data.rootOp K alpha7 (sw0 K) = (w0 : V K) := by
     rw [sw0_eq, rootOp_single isRoot_alpha7, ite_eq_left pr_sRefl_top, shift_sRefl_top]
   rw [endoE_xE]
   show ((1 : Module.End K (V K)) + t • e7Data.rootOp K alpha7) (sw0 K) = _
-  rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, h]
+  rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, h]
 
 theorem endoE_sN_sw0 : endoE (sN K) (sw0 K) = (w0 : V K) := by
   have hs : endoE (sN K * sN K) (w0 : V K) = (w0 : V K) := by
-    rw [sN_sq, endoE_one, Module.End.one_apply]
-  rw [endoE_mul, Module.End.mul_apply] at hs
+    rw [sN_sq, endoE_one, one_apply_eq_self]
+  rw [endoE_mul, mul_apply_eq_comp] at hs
   unfold sw0
   exact hs
 

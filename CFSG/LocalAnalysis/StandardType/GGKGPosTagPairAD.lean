@@ -118,7 +118,7 @@ theorem ggTagAD_adjStdPair {t : StatedLieTag} {n f : ℕ} (ht : t = .PSL ∨ t =
         ⟨0, hm0⟩ ⟨1, hm1⟩ = 3 := by
       change (coxeterMatrix (SpecialLinear.rootDatum m (GaloisField 2 f)).isFiniteType).M
         ⟨0, hm0⟩ ⟨1, hm1⟩ = 3
-      rw [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+      rw [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
       rw [hcij, hcji, show (-1 : ℤ) * -1 = 1 by norm_num]
       exact TauCeti.coxeterOrder_one
     obtain ⟨O⟩ := Steinberg.nonempty_commOrder_ofCartan
@@ -160,7 +160,7 @@ theorem ggTagAD_adjStdPair {t : StatedLieTag} {n f : ℕ} (ht : t = .PSL ∨ t =
     have hM : (coxeterMatrix (Spin.plusDatum n (GaloisField 2 f) hn3).isFiniteType).M
         ⟨0, h0⟩ ⟨1, h1⟩ = 3 := by
       change (coxeterMatrix (Spin.isFiniteType_cartanD n)).M ⟨0, h0⟩ ⟨1, h1⟩ = 3
-      rw [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+      rw [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
       have h1' : Spin.cartanD n ⟨0, h0⟩ ⟨1, h1⟩ = -1 := by
         simp [Spin.cartanD, Fin.ext_iff]
         omega

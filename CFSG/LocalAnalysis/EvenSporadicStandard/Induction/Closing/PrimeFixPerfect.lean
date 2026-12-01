@@ -44,15 +44,15 @@ theorem commutator_mul_of_commute {H : Type} [Group H] {ℓ ℓ' d d' : H} (h1 :
 theorem le_of_perfect_of_le_sup_solvable {H : Type} [Group H] {L C J : Subgroup H}
     (hC : C ≤ centralizer (L : Set H)) (hCs : Group.IsSolvable ↥C)
     (hJ : ⁅J, J⁆ = J) (hLperf : ⁅L, L⁆ = L) (hJLC : J ≤ L ⊔ C) : J ≤ L := by
-  set D : ℕ → Subgroup H := fun n => (derivedSeries ↥C n).map C.subtype with hD
+  set D : ℕ → Subgroup H := fun n => (Subgroup.derivedSeries ↥C n).map C.subtype with hD
   have hDle : ∀ n, D n ≤ C := fun n x hx => by
     obtain ⟨y, -, rfl⟩ := hx
     exact y.2
   have hD0 : D 0 = C := by
-    show (derivedSeries ↥C 0).map C.subtype = C
-    rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    show (Subgroup.derivedSeries ↥C 0).map C.subtype = C
+    rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hDsucc : ∀ n, D (n + 1) = ⁅D n, D n⁆ := fun n => by
-    simp only [hD, derivedSeries_succ, Subgroup.map_commutator]
+    simp only [hD, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   have key : ∀ n, J ≤ L ⊔ D n := by
     intro n
     induction n with
@@ -75,7 +75,7 @@ theorem le_of_perfect_of_le_sup_solvable {H : Type} [Group H] {L C J : Subgroup 
         (Subgroup.commutator_mem_commutator hd hd')
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).1 hCs
   have hDn : D n = ⊥ := by
-    show (derivedSeries ↥C n).map C.subtype = ⊥
+    show (Subgroup.derivedSeries ↥C n).map C.subtype = ⊥
     rw [hn, Subgroup.map_bot]
   intro x hx
   have := key n hx

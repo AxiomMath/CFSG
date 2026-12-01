@@ -52,7 +52,7 @@ private theorem two_le_pRank_centralizer_of_mulEquiv {X : Type} [Group X] [Finit
     have hcommq : q (ι x) * q ⟨d, hdM⟩ = q ⟨d, hdM⟩ * q (ι x) := by
       rw [← map_mul, ← map_mul, hcommM]
     have hcomm := congrArg e hcommq
-    simpa [f, q, MulEquiv.map_mul] using hcomm
+    simpa [f, q, MulEquiv.map_mul, Commute, SemiconjBy] using hcomm
   refine CFSG.SectionRank.le_pRank_of_injective (G := X) (A := ↥E) hp.one_lt ?_ ?_
     (k := 2) hEcard f hf hrange
   · have := hE.1

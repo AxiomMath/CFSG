@@ -84,7 +84,7 @@ theorem xBar_le_sup_of_sup_eq {S : Subgroup (Hbar V H)} [S.Normal]
   have hS : ⁅piBar V H n', v⁆ ∈ S := by
     rw [commutatorElement_def, mul_assoc, mul_assoc]
     exact S.mul_mem hnS (by simpa [mul_assoc] using
-      Subgroup.Normal.conj_mem ‹S.Normal› _ (S.inv_mem hnS) v)
+      Subgroup.Normal.conj_mem (H := S) _ (S.inv_mem hnS) v)
   have : piBar V H n' * v * (piBar V H n')⁻¹ = ⁅piBar V H n', v⁆ * v := by
     simp only [commutatorElement_def]; group
   rw [this]
@@ -112,7 +112,7 @@ theorem case_one_of_sup_eq {S : Subgroup (Hbar V H)} [S.Normal]
       have : b * a⁻¹ = ⁅s, a⁆ := by rw [hb']; rfl
       rw [this, commutatorElement_def, mul_assoc, mul_assoc]
       exact S.mul_mem hs (by simpa [mul_assoc] using
-        Subgroup.Normal.conj_mem ‹S.Normal› _ (S.inv_mem hs) a)
+        Subgroup.Normal.conj_mem (H := S) _ (S.inv_mem hs) a)
     have ha2 : a * a = 1 := by
       have := hc.barOf_V_sq ha
       rwa [pow_two] at this

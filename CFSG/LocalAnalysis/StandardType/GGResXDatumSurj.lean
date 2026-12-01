@@ -37,7 +37,7 @@ theorem ggAutomizer_eq_closure_of_surj {G : Type} [Group G] {Bs X : Subgroup G} 
     funext fun i => by
       rw [Function.comp_apply, CoxeterMatrix.toCoxeterSystem_simple]
       exact hf i
-  rw [← hF, MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+  rw [← hF, MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure, ← Set.range_comp, hcomp]
 
 theorem GGResXDatum.toSurj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]

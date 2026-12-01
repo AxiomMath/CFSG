@@ -78,7 +78,7 @@ theorem perm4_oddNormal_trivial (N : Subgroup (Equiv.Perm (Fin 4))) [N.Normal]
   have hx3 : x ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp hord
   obtain ⟨y, hc1, hc2⟩ := key x hx3 hx1
   have hcN : y * x * y⁻¹ * x⁻¹ ∈ N :=
-    N.mul_mem (Subgroup.Normal.conj_mem inferInstance x hx y) (N.inv_mem hx)
+    N.mul_mem (Subgroup.Normal.conj_mem x hx y) (N.inv_mem hx)
   have hord2 : orderOf (y * x * y⁻¹ * x⁻¹) = 2 := orderOf_eq_prime hc2 hc1
   have h2dvd : 2 ∣ Nat.card N := by
     have := orderOf_dvd_natCard (⟨y * x * y⁻¹ * x⁻¹, hcN⟩ : N)

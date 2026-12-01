@@ -200,7 +200,9 @@ theorem mem_μ3 {F L : Type} [Field L] {ζ : Lˣ} :
     ζ ∈ μ3 F L ↔ ζ ^ (3 ^ padicValNat 3 (Nat.card F + 1)) = 1 := mem_rootsOfUnity _ _
 
 theorem three_pow_dvd_card_succ (F : Type) :
-    3 ^ padicValNat 3 (Nat.card F + 1) ∣ Nat.card F + 1 := pow_padicValNat_dvd
+    3 ^ padicValNat 3 (Nat.card F + 1) ∣ Nat.card F + 1 := by
+  rw [Nat.padicValNat_def]
+  exact pow_multiplicity_dvd 3 (Nat.card F + 1)
 
 instance isCyclic_μ3 {F L : Type} [Field L] : IsCyclic (μ3 F L) :=
   inferInstanceAs (IsCyclic (rootsOfUnity _ L))
@@ -385,15 +387,18 @@ theorem sq_sub_one_eq' {q : ℕ} (hq : 1 < q) : q ^ 2 - 1 = (q - 1) * (q + 1) :=
 theorem padicValNat_sq_sub_one' {q : ℕ} (hq : 1 < q) (h3 : 3 ∣ q + 1) :
     padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q + 1) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [sq_sub_one_eq' hq, padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd (p := 3) (n := q - 1) (by omega), zero_add]
+  have h1 : ¬ 3 ∣ q - 1 := by omega
+  have h2 : multiplicity 3 (q ^ 2 - 1) = multiplicity 3 (q + 1) := by
+    rw [sq_sub_one_eq' hq, Nat.multiplicity_mul (by omega) (by omega),
+      multiplicity_eq_zero_of_not_dvd h1, zero_add]
+  simpa only [Nat.padicValNat_def] using h2
 
 theorem E6M_mul (F : Type) [Field F] [Finite F] :
     E6M F * 3 ^ padicValNat 3 (Nat.card F + 1) = Nat.card F ^ 2 - 1 := by
   have hq : 1 < Nat.card F := Finite.one_lt_card
   refine Nat.div_mul_cancel ?_
   rw [sq_sub_one_eq' hq]
-  exact Dvd.dvd.mul_left pow_padicValNat_dvd _
+  exact (three_pow_dvd_card_succ F).mul_left _
 
 theorem not_three_dvd_E6M (F : Type) [Field F] [Finite F] (h3 : 3 ∣ Nat.card F + 1) : ¬ 3 ∣ E6M F := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -407,10 +412,11 @@ theorem not_three_dvd_E6M (F : Type) [Field F] [Finite F] (h3 : 3 ∣ Nat.card F
     rw [h, zero_mul] at hM
     omega
   have h1 := congrArg (padicValNat 3) hM
-  rw [padicValNat.mul hM0 (pow_ne_zero _ (by norm_num)), padicValNat.prime_pow,
-    padicValNat_sq_sub_one' hq h3] at h1
+  rw [padicValNat_sq_sub_one' hq h3, Nat.padicValNat_def,
+    Nat.multiplicity_mul hM0 (pow_ne_zero _ (by norm_num)),
+    Nat.multiplicity_prime_pow] at h1
   intro hd
-  have := one_le_padicValNat_of_dvd hM0 hd
+  have := one_le_multiplicity_of_dvd hM0 hd
   omega
 
 theorem coprime_three_pow_E6M (F : Type) [Field F] [Finite F] (h3 : 3 ∣ Nat.card F + 1) :

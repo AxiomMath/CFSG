@@ -103,7 +103,7 @@ theorem PC_eq (x : Ext W.D') :
     obtain ⟨y, rfl⟩ := W.exists_ψ hg
     exact ⟨y, W.ψ_injective (by rw [map_mul, map_mul]; exact hc), rfl⟩
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨W.ψ_mem y, by rw [← map_mul, hy, map_mul]⟩
+    exact ⟨W.ψ_mem y, by rw [commute_iff_eq, ← map_mul, hy.eq, map_mul]⟩
 
 theorem card_PC (x : Ext W.D') :
     Nat.card (T.P ⊓ centralizer ({W.ψ x} : Set X) : Subgroup X) = ccE x := by
@@ -121,7 +121,7 @@ theorem cnt_PC (x : Ext W.D') :
   have hb : Function.Bijective (fun y : {g : Ext W.D' // g * x = x * g ∧
       (g * g = 1 ∨ g * g = x)} =>
       (⟨⟨W.ψ y.1, W.ψ_mem _, mem_centralizer_singleton_iff.mpr
-        (by rw [← map_mul, y.2.1, map_mul])⟩, by
+        (by rw [commute_iff_eq, ← map_mul, y.2.1, map_mul])⟩, by
           rcases y.2.2 with h | h
           · left; rw [← map_mul, h, map_one]
           · right; rw [← map_mul, h]⟩ :

@@ -219,7 +219,7 @@ variable [Finite K]
 omit [Finite K] in
 theorem What_surj (w : WeylGroup τ) : ∃ a ∈ What τ K, monomialSubHom (τ := τ) (K := K) a = w := by
   have : (⊤ : Subgroup (WeylGroup τ)) ≤ (What τ K).map (monomialSubHom (τ := τ) (K := K)) := by
-    rw [← (coxeterSystem τ).subgroup_closure_range_simple]
+    rw [← (coxeterSystem τ).subgroupClosure_range_simple]
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨i, rfl⟩
     exact ⟨weylRep τ K i, weylRep_mem_What τ K i, monomialSubHom_weylRep i⟩

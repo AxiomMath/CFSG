@@ -156,6 +156,8 @@ theorem smallG2Der_holds :
       exact (Subgroup.mem_center_iff.mp (hJcenter x.2) (y : L')).symm
     have : Subsingleton ↥J :=
       ltrke3_perfect_commutative_bot hJcomp.2.2.1 hJcomm
+    have hsub : Subsingleton (↥J ⧸ Subgroup.center ↥J) :=
+      inferInstanceAs (Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥J))))
     exact hanon ⟨1, fun j j' _ => Subsingleton.elim _ _⟩
   have hJnt : Nontrivial ↥(J.map ψ) := (Subgroup.nontrivial_iff_ne_bot _).2 hJmap_ne
   have hJnt' : Nontrivial ↥((J.map ψ).map eR.toMonoidHom) := by

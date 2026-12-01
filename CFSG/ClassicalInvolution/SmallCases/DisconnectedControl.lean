@@ -328,7 +328,8 @@ theorem standardComponentIsStandard_of_control [Finite G] {J : Subgroup G} {z : 
         rw [Subgroup.mem_bot] at ha hb
         rw [ha, hb]
       have : Nontrivial (J ⧸ Subgroup.center J) := hJ.2.toNontrivial
-      have hsub' : Subsingleton (J ⧸ Subgroup.center J) := inferInstance
+      have hsub' : Subsingleton (J ⧸ Subgroup.center J) :=
+        @Quotient.instSubsingletonQuotient J (QuotientGroup.leftRel (Subgroup.center J)) hsub
       exact not_subsingleton _ hsub'
     · refine hE J (conjSubgroup g J) ⟨self_mem_conjugateSet J,
         conjSubgroup_mem_conjugateSet g (self_mem_conjugateSet J), fun h => hg h.symm, ?_⟩

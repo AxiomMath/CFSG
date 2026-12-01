@@ -195,7 +195,7 @@ private theorem normPlaneEquiv_zpow (E : QuadExt F K (unitaryInvolution K 2 1))
     induction n with
     | zero => simp
     | succ n ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, normPlaneEquiv_zL, ih, pow_succ]
+        rw [pow_succ', mul_apply_eq_comp, normPlaneEquiv_zL, ih, pow_succ]
         ring
   rw [zpow, hzn]
   have hpow := zetaOfChi_pow χ hχ (Multiplicative.ofAdd a)

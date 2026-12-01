@@ -17,13 +17,13 @@ section Space
 variable {G : Type} [Group G]
 
 abbrev LBSpace (M Q B : Subgroup G) [(Q.subgroupOf M).Normal] : Type :=
-  Additive (Abelianization ↥(bar M Q (LB M Q B)))
+  Additive (Group.Abelianization ↥(bar M Q (LB M Q B)))
 
 open _root_.Classical in
 @[expose] noncomputable def lbVec (M Q B : Subgroup G) [(Q.subgroupOf M).Normal] (l : G) :
     LBSpace M Q B :=
   if h : l ∈ LB M Q B ⊓ M then
-    Additive.ofMul (Abelianization.of ⟨QuotientGroup.mk' (Q.subgroupOf M) ⟨l, h.2⟩,
+    Additive.ofMul (Group.Abelianization.of ⟨QuotientGroup.mk' (Q.subgroupOf M) ⟨l, h.2⟩,
       Subgroup.mem_map.mpr ⟨⟨l, h.2⟩, Subgroup.mem_subgroupOf.mpr h.1, rfl⟩⟩)
   else 0
 
@@ -57,7 +57,7 @@ variable [(Q.subgroupOf M).Normal]
 omit [Finite G] in
 theorem lbVec_of_mem {l : G} (h : l ∈ LB M Q B ⊓ M) (x : ↥(bar M Q (LB M Q B)))
     (hx : QuotientGroup.mk' (Q.subgroupOf M) ⟨l, h.2⟩ = x) :
-    lbVec M Q B l = Additive.ofMul (Abelianization.of x) := by
+    lbVec M Q B l = Additive.ofMul (Group.Abelianization.of x) := by
   obtain ⟨x, hxm⟩ := x
   change QuotientGroup.mk' (Q.subgroupOf M) ⟨l, h.2⟩ = x at hx
   subst hx
@@ -76,8 +76,8 @@ theorem lbVec_eq_zero_iff (hc : Ctx M Q Z B) {l : G} (hl : l ∈ LB M Q B) :
   have h1 : l ∈ LB M Q B ⊓ M := ⟨hl, hc.LB_le_M hl⟩
   have := hc.isElemAbelian_bar_LB.1
   have hinj : Function.Injective
-      (Abelianization.of : ↥(bar M Q (LB M Q B)) →* Abelianization ↥(bar M Q (LB M Q B))) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (by rw [Abelianization.ker_of, commutator_eq_bot])
+      (Group.Abelianization.of : ↥(bar M Q (LB M Q B)) →* Group.Abelianization ↥(bar M Q (LB M Q B))) :=
+    (MonoidHom.ker_eq_bot_iff _).mp (by rw [Group.Abelianization.ker_of, commutator_eq_bot])
   simp only [lbVec, dite_eq_left h1]
   rw [ofMul_eq_zero, map_eq_one_iff _ hinj]
   constructor
@@ -110,7 +110,7 @@ theorem lbVec_eq_of_mul_mem (hc : Ctx M Q Z B) {l l' : G} (hl : l ∈ LB M Q B)
 
 theorem lbVec_surjective (hc : Ctx M Q Z B) (v : LBSpace M Q B) :
     ∃ a ∈ QB B ⊓ M, lbVec M Q B a = v := by
-  obtain ⟨x, hx⟩ : ∃ x : ↥(bar M Q (LB M Q B)), Abelianization.of x = Additive.toMul v :=
+  obtain ⟨x, hx⟩ : ∃ x : ↥(bar M Q (LB M Q B)), Group.Abelianization.of x = Additive.toMul v :=
     QuotientGroup.mk_surjective (Additive.toMul v)
   obtain ⟨m, hm, hmx⟩ := Subgroup.mem_map.mp x.2
   have hmLB : (m : G) ∈ LB M Q B := Subgroup.mem_subgroupOf.mp hm

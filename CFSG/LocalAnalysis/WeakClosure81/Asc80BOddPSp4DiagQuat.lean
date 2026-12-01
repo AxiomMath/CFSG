@@ -55,7 +55,7 @@ theorem seitzFourSp4DiagAniso_of_quat (hQ : SeitzFourSp4DiagQuat) : SeitzFourSp4
   ·
     have haa : spEnd a * spEnd a = 1 := by
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.mul_apply, spEnd_apply, spEnd_apply, Matrix.mulVec_mulVec, hA2', hε1,
+      rw [mul_apply_eq_comp, spEnd_apply, spEnd_apply, Matrix.mulVec_mulVec, hA2', hε1,
         one_smul, Matrix.one_mulVec]
       rfl
     exact planeGen_of_involutory_lift (F := F) (r := 2) (by norm_num) hF hE h4 a haE ha1 haa

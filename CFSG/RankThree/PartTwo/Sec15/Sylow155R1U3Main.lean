@@ -242,8 +242,8 @@ theorem res1ZExclLeN_su3_of_centLeM_gen
     (S.equivMapOfInjective MulAut.conj hconj).symm.trans eS
   have hSj : S' ≤ Subgroup.centralizer {ρ j} := by
     rintro _ ⟨s, hs, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hρw, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hSw hs)]
+    rw [Subgroup.mem_centralizer_singleton_iff, hρw]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hSw hs)).map MulAut.conj
   have hIρ : (MulAut.conj : ↥Yc →* MulAut ↥Yc).range ≤ ρ.range := by
     rintro _ ⟨s, rfl⟩
     obtain ⟨u, hu⟩ := QuotientGroup.mk'_surjective (CFSG.pPrimeCore 3 ↥C) (s : Res1Q A L)

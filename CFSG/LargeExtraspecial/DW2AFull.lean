@@ -29,7 +29,7 @@ theorem exists_fix_move (hTc : ∀ t ∈ T, t c = c)
     exact ⟨t, ht, (hTW t ht w hw).resolve_left htw⟩
   have hcomp : ∀ t ∈ T, ∀ t' ∈ T, ∀ w : V, t' w = w + c → (t * t') w = t w + c := by
     intro t ht t' _ w h
-    rw [LinearEquiv.mul_apply, h, map_add, hTc t ht]
+    rw [mul_apply_eq_comp, h, map_add, hTc t ht]
   obtain ⟨t₁, ht₁, ht₁u⟩ := hmove hu hu'
   obtain ⟨t₂, ht₂, ht₂s⟩ := hmove hs hs'
   obtain ⟨t₃, ht₃, ht₃us⟩ := hmove (W.add_mem hu hs) hus

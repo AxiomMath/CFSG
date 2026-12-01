@@ -77,7 +77,7 @@ theorem three_dvd_card_matrixProjectiveDerived {k : Type} [Field k] [Finite k]
     have hau : a • u = u := by
       have h1 := congrArg (fun f : (Fin d → k) ≃ₗ[k] (Fin d → k) => f u) hr3
       have hone : (1 : (Fin d → k) ≃ₗ[k] (Fin d → k)) u = u := rfl
-      simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply, ha, smul_smul, hone] at h1
+      simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, ha, smul_smul, hone] at h1
       rwa [ha2, mul_one] at h1
     have ha1 : a = 1 := by
       have h0 : (a - 1) • u = 0 := by rw [sub_smul, one_smul, hau, sub_self]

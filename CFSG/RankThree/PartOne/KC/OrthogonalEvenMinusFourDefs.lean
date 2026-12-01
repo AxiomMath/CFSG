@@ -137,7 +137,7 @@ theorem hermFourAct_one : hermFourAct D 1 = 1 := by
 theorem hermFourAct_mul (g h : Matrix (Fin 2) (Fin 2) E) :
     hermFourAct D (g * h) = hermFourAct D g * hermFourAct D h := by
   ext X : 2
-  simp only [coe_hermFourAct, Module.End.mul_apply]
+  simp only [coe_hermFourAct, mul_apply_eq_comp]
   have : (g * h).map D.σ = g.map D.σ * h.map D.σ := Matrix.map_mul (f := (D.σ : E →+* E))
   rw [this, Matrix.transpose_mul]
   simp only [Matrix.mul_assoc]

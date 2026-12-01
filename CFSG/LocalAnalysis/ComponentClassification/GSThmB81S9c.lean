@@ -88,8 +88,11 @@ theorem layerIn_eq_bot (hCP : CF81L2CentPerfect) {v : H} (hst : d.Stage7 v) :
         ↥h.J ⧸ pPrimeCore 2 ↥h.J)} : Set (MulAut (↥h.J ⧸ pPrimeCore 2 ↥h.J))) := by
       intro σ hσ
       obtain ⟨x, hx, hxN, rfl⟩ := exists_of_mem_rhoImg hσ
-      rw [mem_centralizer_singleton_iff, ← hzbar, ← rhoE_mul hzN hxN, ← rhoE_mul hxN hzN,
-        hL'z x hx]
+      rw [mem_centralizer_singleton_iff, ← hzbar]
+      refine (commute_iff_eq _ _).mpr ?_
+      calc rhoE h.J x * rhoE h.J d.z = rhoE h.J (x * d.z) := (rhoE_mul hxN hzN).symm
+        _ = rhoE h.J (d.z * x) := by rw [hL'z x hx]
+        _ = rhoE h.J d.z * rhoE h.J x := rhoE_mul hzN hxN
     have hRperf : Group.IsPerfect (rhoImg h.J L') := by
       have : Group.IsPerfect (L'.subgroupOf (normalizer (h.J : Set H))) :=
         Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hL'N).symm.toMonoidHom)

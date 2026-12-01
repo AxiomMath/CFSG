@@ -35,6 +35,7 @@ theorem NsQuot.Datum.exists_isComponentOf_img {G : Type} [Group G] [Finite G] {Q
     obtain ⟨u, hu, rfl⟩ := NsQuot.mem_img.1 hq
     refine Subgroup.mem_inf.2 ⟨NsQuot.mem_img.2 ⟨u, (Subgroup.mem_inf.1 hu).1, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show f u * f ⟨x, hx⟩ = f ⟨x, hx⟩ * f u
     have hcomm : u * (⟨x, hx⟩ : ↥N) = ⟨x, hx⟩ * u :=
       Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hu).2)
     rw [← map_mul, ← map_mul, hcomm]

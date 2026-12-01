@@ -15,9 +15,9 @@ abbrev CosetOf (C : Subgroup K) (x : K) : Type _ := {y : K // x⁻¹ * y ∈ C}
 theorem conj_mem_coset {C : Subgroup K} [C.Normal] {x a y : K} (hx : a * x * a⁻¹ * x⁻¹ ∈ C)
     (hy : x⁻¹ * y ∈ C) : x⁻¹ * (a * y * a⁻¹) ∈ C := by
   have h1 : x⁻¹ * a * x * a⁻¹ ∈ C := by
-    have := Subgroup.Normal.conj_mem inferInstance _ hx x⁻¹
+    have := Subgroup.Normal.conj_mem _ hx x⁻¹
     simpa [mul_assoc] using this
-  have h2 : a * (x⁻¹ * y) * a⁻¹ ∈ C := Subgroup.Normal.conj_mem inferInstance _ hy a
+  have h2 : a * (x⁻¹ * y) * a⁻¹ ∈ C := Subgroup.Normal.conj_mem _ hy a
   have e : x⁻¹ * (a * y * a⁻¹) = (x⁻¹ * a * x * a⁻¹) * (a * (x⁻¹ * y) * a⁻¹) := by group
   rw [e]
   exact C.mul_mem h1 h2

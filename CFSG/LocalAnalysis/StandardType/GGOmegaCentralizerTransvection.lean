@@ -110,8 +110,10 @@ private theorem ggOmW5b_map_centralizer_singleton {G H : Type} [Group G] [Group 
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
+    rw [commute_iff_eq] at h ⊢
     simpa using congrArg f h
   · intro h
+    rw [commute_iff_eq] at h ⊢
     simpa using congrArg f.symm h
 
 private theorem ggOmW5b_map_centralizer {G H : Type} [Group G] [Group H]

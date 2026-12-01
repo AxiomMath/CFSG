@@ -197,7 +197,7 @@ theorem relIndex_centralizer_tImage (χ : MulAut ↥T) {m : G} (hm : m ∈ T) {K
       have h1 : (t : G) * m = m * t := Subgroup.mem_centralizer_singleton_iff.1 ht
       have h2 : t * ⟨m, hm⟩ = ⟨m, hm⟩ * t := Subtype.ext h1
       have h3 := congrArg (fun y => ((χ y : ↥T) : G)) h2
-      simpa only [map_mul, Subgroup.coe_mul] using h3
+      simpa only [commute_iff_eq, map_mul, Subgroup.coe_mul] using h3
   rw [← Subgroup.inf_relIndex_right, e, relIndex_tImage χ hK, inf_comm,
     Subgroup.inf_relIndex_right]
 

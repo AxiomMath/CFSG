@@ -61,14 +61,14 @@ theorem commutator_eq_bot_of_fitting_of_components {X L : Subgroup G}
 theorem eq_one_of_perfect_of_isSolvable {A B : Type*} [Group A] [Group B] [Group.IsSolvable B]
     (hA : commutator A = ⊤) (f : A →* B) : f = 1 := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  have h1 : ∀ m, derivedSeries A m = ⊤ := by
+  have h1 : ∀ m, Subgroup.derivedSeries A m = ⊤ := by
     intro m
     induction m with
-    | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hA
+    | zero => exact Subgroup.derivedSeries_zero A
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hA
   refine MonoidHom.ext fun x => ?_
-  have hx : f x ∈ derivedSeries B n :=
-    map_derivedSeries_le_derivedSeries f n ⟨x, (h1 n).symm ▸ mem_top x, rfl⟩
+  have hx : f x ∈ Subgroup.derivedSeries B n :=
+    Subgroup.map_derivedSeries_le_derivedSeries f n ⟨x, (h1 n).symm ▸ mem_top x, rfl⟩
   rw [hn, mem_bot] at hx
   simpa using hx
 

@@ -130,7 +130,7 @@ theorem map_conjSU {σ δ : K ≃+* K} (hδσ : ∀ c, δ (σ c) = σ (δ c)) {�
     (hδζ : δ ζ = ζ) (x : SU σ 6) :
     SpecialLinearGroup.map δ.toRingHom (conjSU σ hζ x) = conjSU σ hζ (suMap σ 6 hδσ x) := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   change ((diagonal (eDiag K ζ) * ((x : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *
       diagonal fun i => (eDiag K ζ i)⁻¹).map δ) =
     diagonal (eDiag K ζ) * ((x : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).map δ *

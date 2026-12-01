@@ -209,17 +209,17 @@ theorem commute_of_cyclic {C : Type*} [Group C] {M : Subgroup C} [Finite M] [IsC
 
 theorem le_ker_of_perfect {G A : Type*} [Group G] [Group A] [Group.IsSolvable A] (φ : G →* A)
     {J : Subgroup G} (hJ : ⁅J, J⁆ = J) : J ≤ φ.ker := by
-  have hle : ∀ n, J ≤ derivedSeries G n := by
+  have hle : ∀ n, J ≤ Subgroup.derivedSeries G n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hJ]
+      rw [Subgroup.derivedSeries_succ, ← hJ]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := A)
   intro x hx
-  have h1 : φ x ∈ derivedSeries A n :=
-    map_derivedSeries_le_derivedSeries φ n (Subgroup.mem_map_of_mem φ (hle n hx))
+  have h1 : φ x ∈ Subgroup.derivedSeries A n :=
+    Subgroup.map_derivedSeries_le_derivedSeries φ n (Subgroup.mem_map_of_mem φ (hle n hx))
   rw [hn, Subgroup.mem_bot] at h1
   exact h1
 

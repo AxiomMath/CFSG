@@ -152,7 +152,7 @@ theorem ZDSetup.hlift_odd (S : ZDSetup X Z M) {N : Subgroup X} [N.Normal] (hN : 
   refine ⟨x, hx, b⁻¹ * y * b, S.invariant.2 y hy b, by simp [N.one_mem], ?_, hcomm⟩
   have e : (b⁻¹ * y * b)⁻¹ * y = b⁻¹ * (y⁻¹ * b * y) := by group
   rw [e]
-  exact N.mul_mem (N.inv_mem hb) (by simpa using (Subgroup.Normal.conj_mem inferInstance b hb y⁻¹))
+  exact N.mul_mem (N.inv_mem hb) (Subgroup.Normal.conj_mem' inferInstance b hb y)
 
 theorem exists_involution_lift {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N))
     {ub : X ⧸ N} (hu : ub * ub = 1) : ∃ u : X, u * u = 1 ∧ QuotientGroup.mk' N u = ub := by

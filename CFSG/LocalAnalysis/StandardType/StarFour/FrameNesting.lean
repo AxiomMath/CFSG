@@ -23,7 +23,7 @@ private lemma act_pow {P : Type} [CommGroup P] {ρ : P →* (V ≃ₗ[F] V)}
   induction n generalizing w with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, LinearEquiv.coe_coe,
+      rw [pow_succ', mul_apply_eq_comp, LinearEquiv.coe_coe,
         fr.act p (((ρ p : Module.End F V) ^ n) w) i, ih w, smul_smul, pow_succ']
 
 omit [Finite F] [Module.Finite F V] in
@@ -37,7 +37,7 @@ private lemma aeval_act {P : Type} [CommGroup P] {ρ : P →* (V ≃ₗ[F] V)}
         map_add fr.Φ, Pi.add_apply, ih₁, ih₂,
         map_add (Polynomial.aeval (((fr.χ i p : (fr.E i)ˣ) : fr.E i))) q₁ q₂, add_smul]
   | monomial n a =>
-      rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial, Module.End.mul_apply,
+      rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial, mul_apply_eq_comp,
         Module.algebraMap_end_apply, map_smul, Pi.smul_apply, act_pow fr p n w i, mul_smul,
         IsScalarTower.algebraMap_smul]
 

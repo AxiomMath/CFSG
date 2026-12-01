@@ -131,11 +131,11 @@ theorem B_le_centralizer_z : H.B ≤ Subgroup.centralizer ({z} : Set G) := by
   · exact H.C.comm_jz
   · rfl
 
-theorem alpha_facts [Fact P24.Hyp51VertexP] [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] :
+theorem alpha_facts (h51v : Fact P24.Hyp51VertexP) [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] :
     Odd (Nat.card ↥(alphaOf (Subgroup.closure ({H.C.D.F.j, z} : Set G)))) ∧
       ∀ A : Subgroup G, A ≤ H.B → IsElemAbelian2 A 2 →
         alphaOf A = alphaOf (Subgroup.closure ({H.C.D.F.j, z} : Set G)) :=
-  lemma54_odd_and_eq H.hyp51 H.closure_jz_le_B H.closure_jz
+  lemma54_odd_and_eq (H.hyp51 h51v) H.closure_jz_le_B H.closure_jz
 
 theorem H0_le_normalizer_alpha
     (halpha : ∀ A : Subgroup G, A ≤ H.B → IsElemAbelian2 A 2 →
@@ -178,9 +178,9 @@ theorem cent_z_le_normalizer_alpha (hT : H.TransH0)
   rw [e]
   exact Subgroup.mul_mem _ h0 h1
 
-theorem alphaOf_eq_bot₂ [h23 : Fact P24.Sup23_2P] [Fact P24.Hyp51VertexP] [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] (hT : H.TransH0) :
+theorem alphaOf_eq_bot₂ (h23 : Fact P24.Sup23_2P) (h51v : Fact P24.Hyp51VertexP) [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] (hT : H.TransH0) :
     ∀ A : Subgroup G, A ≤ H.B → IsElemAbelian2 A 2 → alphaOf A = ⊥ := by
-  obtain ⟨hodd, halpha⟩ := H.alpha_facts
+  obtain ⟨hodd, halpha⟩ := H.alpha_facts h51v
   set α₀ := alphaOf (Subgroup.closure ({H.C.D.F.j, z} : Set G)) with hα₀
   have hCz : Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (α₀ : Set G) :=
     H.cent_z_le_normalizer_alpha hT halpha
@@ -329,8 +329,8 @@ theorem trans₂ (hα : H.AlphaBot) (hT : H.TransH0) [CoreLike G] :
     rw [conjSub_mul, hJ₂, conjSub_conjSub_inv]
 
 include H in
-theorem false_of_transH0 [h23 : Fact P24.Sup23_2P] [Fact P24.Hyp51VertexP] [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] (hT : H.TransH0) : False := by
-  have hα : H.AlphaBot := H.alphaOf_eq_bot₂ hT
+theorem false_of_transH0 (h23 : Fact P24.Sup23_2P) (h51v : Fact P24.Hyp51VertexP) [Fact (P24.Hyp51TwinInnerAt Ω)] [CoreLike G] (hT : H.TransH0) : False := by
+  have hα : H.AlphaBot := H.alphaOf_eq_bot₂ h23 h51v hT
   have hst := H.C.hs.stand
   have hN : sigmaStarNorm Ω K = ⊤ := by
     refine eq_top_iff.mpr ?_

@@ -196,7 +196,7 @@ theorem scalar_on_span_of_commute (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃
     intro A X
     apply hinj
     have h := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl X)) (hLa A)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [Frame.La_apply_incl, hT, hT, Frame.La_apply_incl] at h
     exact h
   have hR : ∀ (B : SL(2, F)) X, T (X * sigmaLin (B : Matrix (Fin 2) (Fin 2) F)) =
@@ -204,7 +204,7 @@ theorem scalar_on_span_of_commute (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃
     intro B X
     apply hinj
     have h := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl X)) (hsw B)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [swap_La_incl, hT, hT, swap_La_incl] at h
     exact h
   have e12 : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) = 1 + !![0, 1; 0, 0] := by
@@ -373,7 +373,7 @@ theorem La_transvection_eq (fr : Frame Q) (c : F) :
     rw [Matrix.eta_fin_two Y]
     ext i j
     fin_cases i <;> fin_cases j <;> simp
-  simp only [LinearEquiv.coe_coe, LinearMap.add_apply, Module.End.one_apply,
+  simp only [LinearEquiv.coe_coe, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.smul_apply]
   rw [Frame.La_apply, Frame.coe_transvection_zero_one, e, map_smul]
   rfl
@@ -596,13 +596,13 @@ theorem exists_isometry_of_centralizing (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Na
   have ha : a = sm * w := by rw [hw, ← mul_assoc, hsm_inv, one_mul]
   have hwspan : ∀ x ∈ fr.span, w x = x := by
     intro x hx
-    rw [hw, LinearEquiv.mul_apply, hc x hx]
+    rw [hw, mul_apply_eq_comp, hc x hx]
     simp [sm', hc0]
   have hwiso : w ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro x
     have h1 : w x = c⁻¹ • a x := by
-      rw [hw, LinearEquiv.mul_apply]
+      rw [hw, mul_apply_eq_comp]
       simp [sm']
     rw [h1, QuadraticMap.map_smul, hsim, hμc]
     simp only [smul_eq_mul]
@@ -696,7 +696,7 @@ theorem sq_eq_one_of_e {X : Type} [Group X] (e : ↥(elementaryGroup Q) →* X) 
     exact one_ne_zero (congrFun (congrFun this 0) 0)
   have hspan1 : fr.incl 1 ∈ fr.span := ⟨1, rfl⟩
   have h4 : (y * y) (fr.incl 1) = fr.incl 1 := by
-    rw [LinearEquiv.mul_apply, hspan _ hspan1, hspan _ hspan1]
+    rw [mul_apply_eq_comp, hspan _ hspan1, hspan _ hspan1]
   have h5' : (y * y) (fr.incl 1) = c' • fr.incl 1 := hc' (fr.incl 1)
   have hc1 : c' = 1 := by
     rw [h4] at h5'
@@ -768,7 +768,7 @@ theorem alphaOf_spin_frame_centralizer_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 
     exists_isometry_of_centralizing hodd h5 hrange fr hψ hlift (v : MulAut ↥ψ.range) hσ
   have hy_mem : w * w ∈ elementaryGroup Q := sq_mem_of_frame hodd hQ fr hV hwiso
   have hspan_y : ∀ x ∈ fr.span, (w * w) x = x := fun x hx => by
-    rw [LinearEquiv.mul_apply, hwspan x hx, hwspan x hx]
+    rw [mul_apply_eq_comp, hwspan x hx, hwspan x hx]
   obtain ⟨ŷ, hŷ, hαα⟩ := exists_sq_lift hrange α hy_mem hθw
   have hey : e ⟨w * w, hy_mem⟩ = v * v := e_sq_eq e he v α hαψ hy_mem hŷ hαα
   have hyy : w * w * (w * w) = 1 :=

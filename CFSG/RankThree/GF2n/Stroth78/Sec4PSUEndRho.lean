@@ -166,14 +166,14 @@ theorem aVec_mem_commSpace (S : Setting z E F) {a : G} (haQ : a ∈ Q z) {ρ : H
     aVec S haQ ∈ commSpace (rhoLin S α₀) := by
   classical
   have hρ3' : ∀ v, rhoLin S ρ (rhoLin S ρ (rhoLin S ρ v)) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul, ← rhoLin_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul, ← rhoLin_mul,
       ← pow_three', hρ3, show rhoLin S (1 : Hbar z) = 1 from map_one (rhoGL S)]
     rfl
   have hinv : ∀ v ∈ commSpace (rhoLin S α₀), rhoLin S ρ v ∈ commSpace (rhoLin S α₀) := by
     intro v hv
     obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
     refine mem_commSpace.mpr ⟨rhoLin S ρ u, ?_⟩
-    rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul, ← rhoLin_mul,
+    rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul, ← rhoLin_mul,
       hρα]
   obtain ⟨u, hu⟩ : ∃ u, rhoLin S α₀ u ≠ u := by
     by_contra hall
@@ -189,7 +189,7 @@ theorem aVec_mem_commSpace (S : Setting z E F) {a : G} (haQ : a ∈ Q z) {ρ : H
   · have := hinv _ (hinv _ hc)
     rwa [h2, hρ3'] at this
   · have := hinv _ hc
-    rwa [h3, rhoLin_mul, LinearEquiv.mul_apply, hρ3'] at this
+    rwa [h3, rhoLin_mul, mul_apply_eq_comp, hρ3'] at this
 
 private theorem odd_orderOf_pow_mul {X : Type*} [Group X] {ρ p : X} (hρ3 : ρ ^ 3 = 1)
     (hc : Commute ρ p) (hp : Odd (orderOf p)) (k : ℕ) : Odd (orderOf (ρ ^ k * p)) := by
@@ -213,14 +213,14 @@ theorem rhoLin_aVec_eq_of_commute (S : Setting z E F) {a : G} (haQ : a ∈ Q z)
     Subgroup.mem_centralizer_iff.mp hρC x hx
   have hρα : ρ * α₀ = α₀ * ρ := (hcomm α₀ hα₀X).symm
   have hρ3' : ∀ v, rhoLin S ρ (rhoLin S ρ (rhoLin S ρ v)) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul, ← rhoLin_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul, ← rhoLin_mul,
       ← pow_three', hρ3, show rhoLin S (1 : Hbar z) = 1 from map_one (rhoGL S)]
     rfl
   have hmem := aVec_mem_commSpace S haQ hρ3 hα₀1 hρα hS1
   have hpmem : rhoLin S p (aVec S haQ) ∈ commSpace (rhoLin S α₀) := by
     obtain ⟨u, hu⟩ := mem_commSpace.mp hmem
     refine mem_commSpace.mpr ⟨rhoLin S p u, ?_⟩
-    rw [← hu, map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul,
+    rw [← hu, map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul,
       ← rhoLin_mul, hp]
   have hne : rhoLin S p (aVec S haQ) ≠ 0 := by
     rw [Ne, LinearEquiv.map_eq_zero_iff]
@@ -232,7 +232,7 @@ theorem rhoLin_aVec_eq_of_commute (S : Setting z E F) {a : G} (haQ : a ∈ Q z)
   ·
     exfalso
     have hfix : rhoLin S (ρ ^ 2 * p) (aVec S haQ) = aVec S haQ := by
-      rw [rhoLin_mul, LinearEquiv.mul_apply, h2, pow_two, rhoLin_mul, LinearEquiv.mul_apply,
+      rw [rhoLin_mul, mul_apply_eq_comp, h2, pow_two, rhoLin_mul, mul_apply_eq_comp,
         hρ3']
     have h1' := pow_eq_one_of_fix S haQ hconj hXZ hZX hρC hρ3 hZρ hlL hlρ hpX
       (odd_orderOf_pow_mul hρ3 hcρp hpodd 2) hfix
@@ -242,7 +242,7 @@ theorem rhoLin_aVec_eq_of_commute (S : Setting z E F) {a : G} (haQ : a ∈ Q z)
   ·
     exfalso
     have hfix : rhoLin S (ρ ^ 1 * p) (aVec S haQ) = aVec S haQ := by
-      rw [pow_one, rhoLin_mul, LinearEquiv.mul_apply, h3, rhoLin_mul, LinearEquiv.mul_apply,
+      rw [pow_one, rhoLin_mul, mul_apply_eq_comp, h3, rhoLin_mul, mul_apply_eq_comp,
         hρ3']
     have h1' := pow_eq_one_of_fix S haQ hconj hXZ hZX hρC hρ3 hZρ hlL hlρ hpX
       (odd_orderOf_pow_mul hρ3 hcρp hpodd 1) hfix
@@ -294,7 +294,7 @@ theorem rhoZ_ne_one (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     exact rhoLin_aVec_eq_of_commute S h.mem_Q h.isConj h.not_mem_ZQ hXZ hZX hρC hρ3 hρ1 hZρ
       hlL hlρ d₀.2 hd₀1 hS1' p.2 (congrArg Subtype.val (hPc p hp)) hpodd
   have hρ3' : ∀ v, rhoLin S ρ (rhoLin S ρ (rhoLin S ρ v)) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul, ← rhoLin_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul, ← rhoLin_mul,
       ← pow_three', hρ3, show rhoLin S (1 : Hbar z) = 1 from map_one (rhoGL S)]
     rfl
   have h2W : ∀ x : Additive (QbarOf S), x + x = 0 :=
@@ -318,7 +318,7 @@ theorem rhoZ_ne_one (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
   have hαX : ∀ γ v, αX γ (zL v) = zL (αX γ v) := by
     intro γ v
     change rhoLin S γ (rhoLin S ρ v) = rhoLin S ρ (rhoLin S γ v)
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul, ← rhoLin_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul, ← rhoLin_mul,
       hcomm γ γ.2]
   let σ := CFSG.Quasithin.Vol2.KGHat.f4Action zL hz αX hαX
   let ρP : ↥P →* Module.End CFSG.Fischer.F4 (CFSG.Quasithin.Vol2.KGHat.F4Space zL hz) :=
@@ -357,14 +357,14 @@ theorem rhoZ_ne_one (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     have := sq_eq_one_of_mem_Lbar S h.mem_Q h.isConj (Rbar_le_Lbar S a hd₀R)
     rwa [pow_two] at this
   have hff : ∀ v, f (f v) = v := fun v => by
-    rw [hf, ← Module.End.mul_apply, ← map_mul, hd₀2, map_one, Module.End.one_apply]
+    rw [hf, ← mul_apply_eq_comp, ← map_mul, hd₀2, map_one, one_apply_eq_self]
   set A4 := LinearMap.range (f - 1) with hA4def
   set B4 := LinearMap.ker (f - 1) with hB4def
   have hAB : A4 ≤ B4 := by
     rintro _ ⟨u, rfl⟩
     rw [LinearMap.mem_ker]
     have e : (f - 1) ((f - 1) u) = (u + u) - (f u + f u) := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hff]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hff]
       abel
     rw [e, h2V, h2V, sub_zero]
   set v₀' : CFSG.Quasithin.Vol2.KGHat.F4Space zL hz :=
@@ -396,7 +396,7 @@ theorem rhoZ_ne_one (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
       · rw [show (f - 1) u = CFSG.Fischer.F4.ω • v₀' from hval _ _ (by rw [hω]; exact h2)]
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
       · rw [show (f - 1) u = CFSG.Fischer.F4.ω • CFSG.Fischer.F4.ω • v₀' from hval _ _
-          (by rw [hω, hω, ← LinearEquiv.mul_apply, ← rhoLin_mul]; exact h3)]
+          (by rw [hω, hω, ← mul_apply_eq_comp, ← rhoLin_mul]; exact h3)]
         exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _
           (Submodule.mem_span_singleton_self _))
     · rw [Submodule.span_le, Set.singleton_subset_iff]
@@ -421,11 +421,11 @@ theorem rhoZ_ne_one (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     rw [LinearMap.mem_ker]
     have hfp : f (ρP p v) = ρP p (f v) := by
       change σ d₀ (σ p v) = σ p (σ d₀ v)
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
         hPc p p.2]
     have hfix := hA p _ (⟨v, rfl⟩ : (f - 1) v ∈ A4)
     have key : (f - 1) (ρP p v - v) = ρP p ((f - 1) v) - (f - 1) v := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hfp]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hfp]
     rw [key, hfix, sub_self]
   have hdvd := CFSG.LinearAlgebra.FlagOdd.card_dvd_of_flag CFSG.Fischer.F4.two_eq_zero ρP hinj
     (by rw [hP9]; decide) hdet hAB hdim hA hB

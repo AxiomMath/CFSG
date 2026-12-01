@@ -142,7 +142,7 @@ theorem twoPlaneRotation_eq_weyl {K : Type} [Field K] [CharP K 2] :
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [CFSG.LieType.Steinberg.Sp.blockMat, spIncl, inclMat, Matrix.mul_apply,
       Fintype.sum_sum_type, finSumFinEquiv]
-  all_goals exact (CharTwo.neg_eq (1 : K)).symm
+  exact (CharTwo.neg_eq (1 : K)).symm
 
 theorem twoPlaneRotation_pow_four {K : Type} [Field K] [CharP K 2] :
     twoPlaneRotation K ^ 4 = 1 := by
@@ -165,7 +165,7 @@ theorem shortBlock_WSL_eq_permSp_swap {K : Type} [Field K] [CharP K 2]
     by_cases hai : a = i <;> by_cases haj : a = j <;>
     by_cases hbi : b = i <;> by_cases hbj : b = j <;>
     simp_all [CFSG.LieType.Steinberg.Sp.blockMat, spIncl, inclMat,
-      Matrix.one_apply, Equiv.swap_apply_def, CharTwo.neg_eq]
+      Matrix.one_apply, Equiv.swap_apply_def, CharTwo.neg_eq, Function.swap_def]
   all_goals first | exact Ne.symm hbi | exact Ne.symm hbj | simp only [eq_comm]
 
 theorem pairEmbed_twoPlaneRotation_eq_weyl {K : Type} [Field K] [CharP K 2]

@@ -39,7 +39,7 @@ theorem exists_isPGroup_two_lt_card_of_isQuasisimple_D4 {Q : Type*} [Group Q] [F
   have heven' : Even (Fintype.card Q) := by rwa [← Nat.card_eq_fintype_card]
   obtain ⟨-, hsurj, -, hind⟩ := CFSG.LinearGroups.cyclic_sylow_index_two heven' S hcyc
   set ε : Q →* ℤˣ := Equiv.Perm.sign.comp (MulAction.toPermHom Q Q) with hε
-  have hle : commutator Q ≤ ε.ker := Abelianization.commutator_subset_ker ε
+  have hle : commutator Q ≤ ε.ker := Group.Abelianization.commutator_le_ker ε
   have hker : ε.ker = ⊤ :=
     top_le_iff.1 ((Group.IsPerfect.commutator_eq_top (G := Q)).symm.le.trans hle)
   rw [hker, Subgroup.index_top] at hind

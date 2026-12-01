@@ -163,7 +163,7 @@ theorem comm_cf (b : Module.Basis (Fin 4) (ZMod 2) V) (γ δ : V ≃ₗ[ZMod 2] 
     obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hf) ⟨w, hw⟩
     have hv' : γ v = w := congrArg Subtype.val hv
     have e1 : γ⁻¹ w = v := by
-      rw [← hv', ← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← hv', ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     rw [e1]
     exact v.2

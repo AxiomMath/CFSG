@@ -34,9 +34,7 @@ theorem map_isPComponent_centralizer {S : Type} [Group S] [Finite S] (π : X →
   have hLt : L ≤ centralizer {t} := hL.1
   have hLc : IsPComponent 2 (L.subgroupOf (centralizer {t})) := (isTwoComponentIn_iff hLt).mp hL
   have hcent : ∀ {x : X}, x ∈ centralizer ({t} : Set X) → π x ∈ centralizer ({π t} : Set S) :=
-    fun {x} hx => by
-      rw [mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, hx, map_mul]
+    fun {x} hx => mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 hx).map π)
   have hRv : L.map π ≤ centralizer {π t} := by
     rintro _ ⟨x, hx, rfl⟩
     exact hcent (hLt hx)

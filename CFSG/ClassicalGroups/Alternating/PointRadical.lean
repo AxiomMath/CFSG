@@ -27,7 +27,7 @@ private theorem flip_eq_zero (hB : B.IsAlt) {v w : V} (h : B v w = 0) : B w v = 
 theorem siegel_apply (hB : B.IsAlt) {v w : V} (hvw : B v w = 0) (c : K) (x : V) :
     (siegel B hB v w c : V →ₗ[K] V) x = x + B x v • w + B x w • v + (c * B x v) • v := by
   have hwv := flip_eq_zero hB hvw
-  simp only [siegel, Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply, map_add,
+  simp only [siegel, Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply, map_add,
     map_smul, hB.self_eq_zero, hvw, hwv]
   module
 
@@ -43,7 +43,7 @@ theorem siegel_mul (hB : B.IsAlt) {v w w' : V} (hw : B v w = 0) (hw' : B v w' = 
   have hwv := flip_eq_zero hB hw
   have hw'v := flip_eq_zero hB hw'
   refine gl_ext' fun x => ?_
-  rw [Units.val_mul, Module.End.mul_apply, siegel_apply hB hw', siegel_apply hB hw,
+  rw [Units.val_mul, mul_apply_eq_comp, siegel_apply hB hw', siegel_apply hB hw,
     siegel_apply hB hww']
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     hB.self_eq_zero, hw, hw'v]
@@ -156,7 +156,7 @@ theorem exists_mem_pointRadical_apply_eq (hB : B.IsAlt) {v u u' : V} (h : B u v 
 
 private theorem gl_inv_apply_apply' (g : LinearMap.GeneralLinearGroup K V) (x : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 theorem eq_one_of_mem_pointRadical_of_apply_eq (hB : B.IsAlt) {u v : V} (huv : B u v ≠ 0)
     {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ pointRadical B hB v)
@@ -183,7 +183,7 @@ theorem eq_one_of_mem_pointRadical_of_apply_eq (hB : B.IsAlt) {u v : V} (huv : B
     have h3 : (2 * t + c) * B u v = 0 := by linear_combination h1
     linear_combination (mul_eq_zero.mp h3).resolve_right huv
   refine gl_ext' fun x => ?_
-  rw [siegel_apply hB hw, h2tc, Units.val_one, Module.End.one_apply]
+  rw [siegel_apply hB hw, h2tc, Units.val_one, one_apply_eq_self]
   simp only [map_smul, smul_eq_mul]
   module
 
@@ -294,8 +294,8 @@ theorem exists_mem_pointRadical_mul_eq (hB : B.IsAlt) {u v : V} (huv : B u v ≠
   have hsO := pointRadical_le_bilinIsometryGroup hB v hs
   have hsv := apply_self_of_mem_pointRadical hB hs
   refine ⟨s, hs, s⁻¹ * g, mul_mem (inv_mem hsO) hg, ?_, ?_, by group⟩
-  · rw [Units.val_mul, Module.End.mul_apply, ← hsu, gl_inv_apply_apply']
-  · rw [Units.val_mul, Module.End.mul_apply, hgv]
+  · rw [Units.val_mul, mul_apply_eq_comp, ← hsu, gl_inv_apply_apply']
+  · rw [Units.val_mul, mul_apply_eq_comp, hgv]
     conv_lhs => rw [← hsv]
     rw [gl_inv_apply_apply']
 

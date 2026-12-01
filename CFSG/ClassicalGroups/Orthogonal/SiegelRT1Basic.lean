@@ -57,7 +57,7 @@ theorem IsLongRootElement.apply_eq_self_of_mem_movedSpace {s : V ≃ₗ[K] V}
     (hs : IsLongRootElement Qf s) {x : V} (hx : x ∈ movedSpace s) : s x = x := by
   obtain ⟨y, rfl⟩ := mem_movedSpace_iff.mp hx
   have h := congrArg (fun f : V →ₗ[K] V => f y) hs.sub_one_mul_self
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearEquiv.coe_coe, LinearMap.zero_apply] at h
   exact sub_eq_zero.mp h
 
@@ -172,7 +172,7 @@ theorem ker_sub_one_eq_orthogonal_movedSpace
     polar_apply_apply_of_isometry (f := (s : V →ₗ[K] V)) hs
   ext z
   rw [LinearMap.mem_ker, mem_orthogonal_iff_polar]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, sub_eq_zero]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, sub_eq_zero]
   constructor
   · intro hz y hy
     obtain ⟨x, rfl⟩ := mem_movedSpace_iff.mp hy

@@ -89,14 +89,15 @@ theorem map_centralizer_le_centralizer_mk (x : Q) :
       centralizer ({QuotientGroup.mk' (center Q) x} : Set (Q ⧸ center Q)) := by
   rintro _ ⟨c, hc, rfl⟩
   have hc' := mem_centralizer_singleton_iff.mp hc
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+  rw [mem_centralizer_singleton_iff]
+  exact hc'.map _
 
 omit [Finite Q] in
 theorem mem_normalizer_centralizer_of_mk {x q : Q}
     (hq : QuotientGroup.mk' (center Q) q ∈
       centralizer ({QuotientGroup.mk' (center Q) x} : Set (Q ⧸ center Q))) :
     q ∈ normalizer (centralizer ({x} : Set Q) : Set Q) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
     QuotientGroup.mk'_apply, QuotientGroup.eq] at hq
   obtain ⟨c, hc⟩ : ∃ c : Q, c = (q * x)⁻¹ * (x * q) := ⟨_, rfl⟩
   have hc' : ∀ g : Q, g * c = c * g := mem_center_iff.mp (hc ▸ hq)

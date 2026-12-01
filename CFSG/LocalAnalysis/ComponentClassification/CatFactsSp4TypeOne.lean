@@ -222,7 +222,8 @@ theorem E2_le_X0 (h2 : (2 : K) ≠ 0) : E2 K ≤ X0 K := fun x hx => by
 theorem map_centralizer_le (T : StatedSp 2 K) :
     (centralizer {T}).map (proj 2 K) ≤ centralizer {proj 2 K T} := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hx]
+  rw [mem_centralizer_singleton_iff]
+  exact (mem_centralizer_singleton_iff.mp hx).map (proj 2 K)
 
 theorem X0_le_centralizer : X0 K ≤ centralizer {u1 K} := map_centralizer_le (T1 K)
 
@@ -285,7 +286,7 @@ theorem eq_one_or_neg_of_mem_center {h : Matrix.SpecialLinearGroup (Fin 2) K}
     simp
   · right
     ext i j
-    by_cases hij : i = j <;> simp [hij, one_apply]
+    by_cases hij : i = j <;> simp [hij]
 
 theorem eq_zero_of_eq_neg (h2 : (2 : K) ≠ 0) {g : Matrix (Fin 2) (Fin 2) K} (hg : g = -g) :
     g = 0 := by

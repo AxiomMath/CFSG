@@ -36,7 +36,7 @@ theorem exists_frobQ_ne (hK : Nat.card K = (p ^ f) ^ 2) (hf : 1 ≤ f) :
   have hroots : (Finset.univ : Finset K).val ⊆
       (Polynomial.X ^ p ^ f - Polynomial.X : Polynomial K).roots := by
     intro x _
-    rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero K hq)]
+    rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero (R := K) hq)]
     simp [Polynomial.IsRoot, sub_eq_zero]
     exact h x
   have h1 := Polynomial.card_le_degree_of_subset_roots hroots

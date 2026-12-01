@@ -309,7 +309,7 @@ theorem orth_large_witness [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hz₀Ω : z₀ ∈ Ω := mul_mem (mul_mem (mul_mem hε₀Ω hε₁Ω) hε₂Ω) hε₃Ω
   have hzv : ∀ i, z₀ (v i) = -v i := by
     intro i
-    rw [hz₀def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hz₀def, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
     fin_cases i
     · change ε₀ (ε₁ (ε₂ (ε₃ (v 0)))) = -v 0
       rw [hε₃x _ (hpvv 6 0 (by decide)) (hpvv 7 0 (by decide)),
@@ -347,7 +347,7 @@ theorem orth_large_witness [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         hε₀x _ (hpvv 0 7 (by decide)) (hpvv 1 7 (by decide))]
   have hzfix : ∀ u, (∀ i, polar Q (v i) u = 0) → z₀ u = u := by
     intro u hu
-    rw [hz₀def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [hz₀def, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       hε₃x u (hu 6) (hu 7), hε₂x u (hu 4) (hu 5), hε₁x u (hu 2) (hu 3), hε₀x u (hu 0) (hu 1)]
   have hzw : z₀ w₈ = w₈ := hzfix w₈ hpvw
   have hze : z₀ e = -e := by

@@ -58,12 +58,12 @@ private lemma ggWAutQ_reflection_isom {V : Type} [AddCommGroup V] [Module (ZMod 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
 
 private noncomputable def ggWAutQ_cls (Q : QuadraticForm (ZMod 3) V) (v : V) :
-    Abelianization (QuadraticMap.orthogonalGroup Q) :=
-  Abelianization.of (⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ :
+    Group.Abelianization (QuadraticMap.orthogonalGroup Q) :=
+  Group.Abelianization.of (⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ :
     QuadraticMap.orthogonalGroup Q)
 
 private lemma ggWAutQ_cls_def (Q : QuadraticForm (ZMod 3) V) (v : V) :
-    ggWAutQ_cls Q v = Abelianization.of (⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ :
+    ggWAutQ_cls Q v = Group.Abelianization.of (⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ :
       QuadraticMap.orthogonalGroup Q) := rfl
 
 private lemma ggWAutQ_cls_sq (Q : QuadraticForm (ZMod 3) V) (v : V) :
@@ -93,7 +93,7 @@ private lemma ggWAutQ_cls_eq_of_isSquare (Q : QuadraticForm (ZMod 3) V) (h2 : (2
     change g * reflect Q v * g⁻¹ = reflect Q w
     rw [reflect_conj hg, hgv, reflect_smul_of_ne_zero (div_ne_zero hc0 hw)]
   rw [ggWAutQ_cls_def, ggWAutQ_cls_def, ← hconj, map_mul, map_mul, map_inv,
-    mul_comm (Abelianization.of (⟨g, hg⟩ : QuadraticMap.orthogonalGroup Q)), mul_inv_cancel_right]
+    mul_comm (Group.Abelianization.of (⟨g, hg⟩ : QuadraticMap.orthogonalGroup Q)), mul_inv_cancel_right]
 
 private lemma ggWAutQ_cover_of_not_isSquare (Q : QuadraticForm (ZMod 3) V) {u w : V}
     (hu : Q u ≠ 0) (hw : Q w ≠ 0) (hns : ¬ IsSquare (Q u * Q w)) (v : V) (hv : Q v ≠ 0) :
@@ -124,21 +124,21 @@ private lemma ggWAutQ_dichotomy (Q : QuadraticForm (ZMod 3) V) {u : V} (hu : Q u
 private lemma ggWAutQ_coset_of_eq (Q : QuadraticForm (ZMod 3) V)
     {g t : V ≃ₗ[ZMod 3] V} (hg : g ∈ QuadraticMap.orthogonalGroup Q)
     (ht : t ∈ QuadraticMap.orthogonalGroup Q)
-    (h : Abelianization.of (⟨g, hg⟩ : QuadraticMap.orthogonalGroup Q) =
-      Abelianization.of (⟨t, ht⟩ : QuadraticMap.orthogonalGroup Q)) :
+    (h : Group.Abelianization.of (⟨g, hg⟩ : QuadraticMap.orthogonalGroup Q) =
+      Group.Abelianization.of (⟨t, ht⟩ : QuadraticMap.orthogonalGroup Q)) :
     ∃ ω ∈ ggOmega Q, g = ω * t := by
   refine ⟨g * t⁻¹, ?_, by group⟩
-  have h1 : Abelianization.of (⟨g * t⁻¹, mul_mem hg (inv_mem ht)⟩ :
+  have h1 : Group.Abelianization.of (⟨g * t⁻¹, mul_mem hg (inv_mem ht)⟩ :
       QuadraticMap.orthogonalGroup Q) = 1 := by
     have heq : (⟨g * t⁻¹, mul_mem hg (inv_mem ht)⟩ : QuadraticMap.orthogonalGroup Q) =
         (⟨g, hg⟩ : QuadraticMap.orthogonalGroup Q) *
           (⟨t, ht⟩ : QuadraticMap.orthogonalGroup Q)⁻¹ := Subtype.ext rfl
     rw [heq, map_mul, map_inv, h, mul_inv_cancel]
   have hker : (⟨g * t⁻¹, mul_mem hg (inv_mem ht)⟩ : QuadraticMap.orthogonalGroup Q) ∈
-      (Abelianization.of : QuadraticMap.orthogonalGroup Q →*
-        Abelianization (QuadraticMap.orthogonalGroup Q)).ker :=
+      (Group.Abelianization.of : QuadraticMap.orthogonalGroup Q →*
+        Group.Abelianization (QuadraticMap.orthogonalGroup Q)).ker :=
     MonoidHom.mem_ker.mpr h1
-  rw [Abelianization.ker_of (QuadraticMap.orthogonalGroup Q)] at hker
+  rw [Group.Abelianization.ker_of (QuadraticMap.orthogonalGroup Q)] at hker
   have hmap : g * t⁻¹ ∈ (commutator (↥(QuadraticMap.orthogonalGroup Q))).map
       (QuadraticMap.orthogonalGroup Q).subtype :=
     Subgroup.mem_map_of_mem _ hker
@@ -182,7 +182,7 @@ private lemma ggWAutQ_cosets_of_cover [Module.Finite (ZMod 3) V] (Q : QuadraticF
     exact hcover v (hlQ v hv)
   have hprod := ggWAutQ_list_prod_mem (ggWAutQ_cls_sq Q u) (ggWAutQ_cls_sq Q w)
     (l.map (ggWAutQ_cls Q)) hlist
-  have hofg : Abelianization.of (⟨g, hgO⟩ : QuadraticMap.orthogonalGroup Q) =
+  have hofg : Group.Abelianization.of (⟨g, hgO⟩ : QuadraticMap.orthogonalGroup Q) =
       (l.map (ggWAutQ_cls Q)).prod := by
     have hsub : (⟨g, hgO⟩ : QuadraticMap.orthogonalGroup Q) =
         (l.map (fun v => (⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ :
@@ -197,15 +197,15 @@ private lemma ggWAutQ_cosets_of_cover [Module.Finite (ZMod 3) V] (Q : QuadraticF
   rcases hprod with hp | hp | hp | hp
   · obtain ⟨ω, hω, hgω⟩ := ggWAutQ_coset_of_eq Q hgO (one_mem _) (by
       rw [hp]
-      exact (map_one (Abelianization.of : QuadraticMap.orthogonalGroup Q →*
-        Abelianization (QuadraticMap.orthogonalGroup Q))).symm)
+      exact (map_one (Group.Abelianization.of : QuadraticMap.orthogonalGroup Q →*
+        Group.Abelianization (QuadraticMap.orthogonalGroup Q))).symm)
     exact ⟨ω, hω, Or.inl hgω⟩
   · obtain ⟨ω, hω, hgω⟩ := ggWAutQ_coset_of_eq Q hgO (reflect_mem_orthogonalGroup Q u) hp
     exact ⟨ω, hω, Or.inr (Or.inl hgω)⟩
   · obtain ⟨ω, hω, hgω⟩ := ggWAutQ_coset_of_eq Q hgO (reflect_mem_orthogonalGroup Q w) hp
     exact ⟨ω, hω, Or.inr (Or.inr (Or.inl hgω))⟩
   · have hmul : ggWAutQ_cls Q u * ggWAutQ_cls Q w =
-        Abelianization.of (⟨reflect Q u * reflect Q w, mul_mem (reflect_mem_orthogonalGroup Q u)
+        Group.Abelianization.of (⟨reflect Q u * reflect Q w, mul_mem (reflect_mem_orthogonalGroup Q u)
           (reflect_mem_orthogonalGroup Q w)⟩ : QuadraticMap.orthogonalGroup Q) := by
       rw [ggWAutQ_cls_def Q u, ggWAutQ_cls_def Q w, ← map_mul]
       rfl

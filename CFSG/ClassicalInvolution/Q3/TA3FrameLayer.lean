@@ -26,7 +26,7 @@ theorem map_centralizer (e : X ≃* X') (t : X) :
       Subgroup.centralizer ({t} : Set X) := by
   ext x
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, e.injective.eq_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_map_iff e.injective]
 
 theorem isComponentOf_map (e : X ≃* X') {t : X} {K : Subgroup X'}
     (hK : IsComponentOf K (Subgroup.centralizer ({e t} : Set X'))) :
@@ -42,10 +42,10 @@ theorem LayerExcludesQ8.of_mulEquiv (e : X ≃* X') {t : X} (h : LayerExcludesQ8
     LayerExcludesQ8 X t := by
   intro φ hφ hC hK
   refine h (e.toMonoidHom.comp φ) (e.injective.comp hφ) (fun x => ?_) (fun K' hK' x k hk => ?_)
-  · have := Subgroup.mem_centralizer_singleton_iff.mp (hC x)
+  · have hcomm : Commute (φ x) t := Subgroup.mem_centralizer_singleton_iff.mp (hC x)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply]
-    rw [← map_mul, ← map_mul, this]
+    simpa only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply] using
+      hcomm.map e.toMonoidHom
   · have h1 := hK _ (isComponentOf_map e hK') x (e.symm k)
       (Subgroup.mem_map_equiv.mpr (by rwa [MulEquiv.symm_symm, MulEquiv.apply_symm_apply]))
     have h2 := congrArg e h1

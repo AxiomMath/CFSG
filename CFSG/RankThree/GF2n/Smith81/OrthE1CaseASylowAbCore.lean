@@ -65,7 +65,7 @@ theorem comm_of_theta {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t 
     intro n hn x hx
     obtain ⟨c, hc'⟩ := hNline n hn
     ext e
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hc' (phiG AM x e), hc' e, map_add, map_smul, hPx x hx e]
   have hNN : ∀ n ∈ Nt M (LB M Q B) t, ∀ n' ∈ Nt M (LB M Q B) t,
       phiG AM n * phiG AM n' = phiG AM n' * phiG AM n := by
@@ -73,7 +73,7 @@ theorem comm_of_theta {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {t 
     obtain ⟨c, hc⟩ := hNline n hn
     obtain ⟨c', hc'⟩ := hNline n' hn'
     ext e
-    simp only [LinearEquiv.mul_apply, hc, hc', map_add, map_smul, hβsq, smul_zero, add_zero]
+    simp only [mul_apply_eq_comp, hc, hc', map_add, map_smul, hβsq, smul_zero, add_zero]
     abel
   have hΘN : ∀ (n : G) (hn : n ∈ Nt M (LB M Q B) t) (hnC : n ∈ E1Ct hc t),
       Θ ⟨n, hnC⟩ = 1 := by

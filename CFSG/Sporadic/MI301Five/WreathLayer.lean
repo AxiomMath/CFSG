@@ -78,6 +78,7 @@ private theorem a5_nonabelian : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b 
 variable {f : alternatingGroup (Fin 5) →* A5WrTwo}
 
 private theorem range_isSimple (hf : Function.Injective f) : IsSimpleGroup ↥f.range :=
+  haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   (MonoidHom.ofInjective hf).symm.isSimpleGroup
 
 private theorem range_nonabelian (hf : Function.Injective f) :

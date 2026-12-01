@@ -97,7 +97,7 @@ theorem P9_finrank_le_one_of_sc (_hK : Nat.card K = 4) [Module.Finite (ZMod 2) V
     intro a
     apply LinearEquiv.ext
     intro v
-    simp [LinearEquiv.mul_apply, hg_apply, P9rot_apply]
+    simp [hg_apply, P9rot_apply]
   have hg3 : g ^ 3 = 1 := by
     rw [pow_three']
     apply LinearEquiv.ext
@@ -108,7 +108,7 @@ theorem P9_finrank_le_one_of_sc (_hK : Nat.card K = 4) [Module.Finite (ZMod 2) V
       show g (g0 (g0 v.1), v.2) = (g0 (g0 (g0 v.1)), v.2) from hg_apply _]
     have hg0v : g0 (g0 (g0 v.1)) = v.1 := by
       have h := congrArg (fun e : V0 ≃ₗ[ZMod 2] V0 => e v.1) hg0pow
-      rw [pow_three', LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [pow_three', mul_apply_eq_comp, mul_apply_eq_comp,
         LinearEquiv.one_eq_refl, LinearEquiv.refl_apply] at h
       exact h
     rw [hg0v]

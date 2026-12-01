@@ -125,7 +125,7 @@ theorem false_of_weaklyClosedTITransitive (hTI : WeaklyClosedTITransitive.{u})
         congr 1
         rw [← Subgroup.coe_inv, ← map_inv]
         rfl
-      rw [e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, S.ρ_cl _ hw.1,
+      rw [e, mul_apply_eq_comp, mul_apply_eq_comp, S.ρ_cl _ hw.1,
         S.fix_cl_of_mem_Abar ht hw', S.ρ_cl _ hw'.1]
       congr 1
       group

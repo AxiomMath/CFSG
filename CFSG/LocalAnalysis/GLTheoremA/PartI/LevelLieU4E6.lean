@@ -38,7 +38,7 @@ theorem eq_of_contains_normal {G : Type} [Group G] [Finite G] {X I N : Subgroup 
       rw [Subgroup.normal_subgroupOf_iff inf_le_left]
       intro h k hh hk
       exact ⟨(N.subgroupOf X).mul_mem ((N.subgroupOf X).mul_mem hk hh.1) ((N.subgroupOf X).inv_mem hk),
-        Subgroup.Normal.conj_mem (GLAPPrimeCore.normal 3 ↥X) h hh.2 k⟩
+        (GLAPPrimeCore.normal 3 ↥X).conj_mem h hh.2 k⟩
     rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsub hN'simple with h | h
     · have hm : x ∈ (N.subgroupOf X) ⊓ GLAPPrimeCore 3 ↥X := ⟨hxN, hxP⟩
       rw [h] at hm

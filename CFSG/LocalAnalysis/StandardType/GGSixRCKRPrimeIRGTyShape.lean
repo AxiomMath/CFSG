@@ -43,7 +43,7 @@ private theorem irgTS_sp4_two_false
   have : Group.IsPerfect (Equiv.Perm (Fin 6)) :=
     Group.IsPerfect.ofSurjective (f := f.toMonoidHom) f.surjective
   have hc : commutator (Equiv.Perm (Fin 6)) = ⊤ := Group.isPerfect_def.1 inferInstance
-  have hle := Abelianization.commutator_subset_ker (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ)
+  have hle := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ)
   rw [hc, top_le_iff] at hle
   have hmem : (Equiv.swap (0 : Fin 6) 1) ∈ (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ).ker := by
     rw [hle]

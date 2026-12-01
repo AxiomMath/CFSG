@@ -5,8 +5,6 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SplitSplittin
 
 public noncomputable section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule Matrix
@@ -40,16 +38,17 @@ theorem E_zero_v0 : e6Data.E K 0 (v0 K) = Finsupp.single (⟨10, by decide⟩ : 
   · subst hi; simp
   · simp [Ne.symm hi]
 
+omit [CharP K 2] in
 theorem endo_comm_E {z : hV.minGroup K} (hz : z ∈ Subgroup.center (hV.minGroup K)) (k : ℕ)
     (hk : k < 72) (v : Fin e6Data.d →₀ K) :
     hV.endo K z (e6Data.E K k v) = e6Data.E K k (hV.endo K z v) := by
   have h := Subgroup.mem_center_iff.1 hz (hV.xm K (e6root k) 1)
   have h2 := congrArg (fun g => hV.endo K g v) h
-  simp only [MinData.Valid.endo_mul, Module.End.mul_apply, MinData.Valid.endo_xm] at h2
+  simp only [MinData.Valid.endo_mul, mul_apply_eq_comp, MinData.Valid.endo_xm] at h2
   have e : e6Data.rootOp K (e6root k) = e6Data.E K k :=
     MinData.rootOp_root (show k < Tag.E6.rootCertificate.roots.length from hk)
   rw [e] at h2
-  simp only [LinearMap.add_apply, Module.End.one_apply, one_smul,
+  simp only [LinearMap.add_apply, one_apply_eq_self, one_smul,
     map_add] at h2
   exact (add_left_cancel h2).symm
 
@@ -72,7 +71,7 @@ theorem eq_one_of_mem_center_of_mem_F4in27 {z : hV.minGroup K}
       rw [this, hE]
   have hone : hV.endo K z = 1 := by
     refine (Finsupp.basisSingleOne (R := K)).ext fun a => ?_
-    rw [Finsupp.coe_basisSingleOne, Module.End.one_apply]
+    rw [Finsupp.coe_basisSingleOne, one_apply_eq_self]
     exact key a.val a.2 a.2
   exact hV.endo_injective K (by rw [hone]; rfl)
 

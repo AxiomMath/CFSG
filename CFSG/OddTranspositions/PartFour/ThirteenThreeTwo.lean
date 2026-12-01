@@ -146,19 +146,19 @@ theorem exists_fischerSp_equiv_statedSp {m : ℕ}
     rw [MulEquiv.eq_symm_apply]
     exact congrArg Subtype.val (e₁.apply_symm_apply g)
   have hiso : (bilinIsometryGroup b).map (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
-      (Fin (2 * m') → ZMod 2)).toMonoidHom = TauCeti.BilinForm.isometryGroup b := by
+      (Fin (2 * m') → ZMod 2)).toMonoidHom = LinearMap.BilinForm.isometryGroup b := by
     ext e
     constructor
     · rintro ⟨g, hg, rfl⟩
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
       exact mem_bilinIsometryGroup.mp hg
     · intro he
       refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) _).symm e, ?_,
         (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) _).apply_symm_apply e⟩
       refine mem_bilinIsometryGroup.mpr ?_
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff] at he
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff] at he
       exact he
-  let e₂ : ↥(bilinIsometryGroup b) ≃* ↥(TauCeti.BilinForm.isometryGroup b) :=
+  let e₂ : ↥(bilinIsometryGroup b) ≃* ↥(LinearMap.BilinForm.isometryGroup b) :=
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin (2 * m') → ZMod 2)).subgroupMap
       (bilinIsometryGroup b)).trans (MulEquiv.subgroupCongr hiso)
   refine ⟨((e₁.symm.trans e₂).trans

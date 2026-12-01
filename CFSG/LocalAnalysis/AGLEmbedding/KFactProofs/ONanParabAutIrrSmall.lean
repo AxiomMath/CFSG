@@ -82,22 +82,13 @@ theorem not_pow_three_dvd_alt {n p : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8) (hp :
   rcases hn with rfl | rfl | rfl
   · have hb := le_of_pow_three_dvd (B := 3) (by norm_num [Nat.factorial]) h
       (by norm_num [Nat.factorial])
-    interval_cases p
-    all_goals try exact hp2 rfl
-    all_goals try (norm_num at hp)
-    all_goals (norm_num [Nat.factorial] at h)
+    interval_cases p <;> norm_num [Nat.factorial] at *
   · have hb := le_of_pow_three_dvd (B := 7) (by norm_num [Nat.factorial]) h
       (by norm_num [Nat.factorial])
-    interval_cases p
-    all_goals try exact hp2 rfl
-    all_goals try (norm_num at hp)
-    all_goals (norm_num [Nat.factorial] at h)
+    interval_cases p <;> norm_num [Nat.factorial] at *
   · have hb := le_of_pow_three_dvd (B := 27) (by norm_num [Nat.factorial]) h
       (by norm_num [Nat.factorial])
-    interval_cases p
-    all_goals try exact hp2 rfl
-    all_goals try (norm_num at hp)
-    all_goals (norm_num [Nat.factorial] at h)
+    interval_cases p <;> norm_num [Nat.factorial] at *
 
 theorem false_of_alt {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8)
     (e : Y ≃* alternatingGroup (Fin n)) (hinj : Function.Injective (MulAut.conj : Y →* MulAut Y))
@@ -226,11 +217,7 @@ theorem false_of_psu_three_three {Y : Type} [Group Y] [Finite Y]
   have hpB : p ≤ 22 := le_of_pow_three_dvd (by norm_num) hp3d (by norm_num)
   have hp3 : p = 3 := by
     have hp2' : 2 ≤ p := hp.two_le
-    interval_cases p
-    all_goals try rfl
-    all_goals try exact absurd rfl hp2
-    all_goals try (norm_num at hp)
-    all_goals (norm_num at hp3d)
+    interval_cases p <;> norm_num at *
   subst hp3
   obtain ⟨m, hm⟩ := hU.exists_card_eq
   have hm3 : m = 3 := by

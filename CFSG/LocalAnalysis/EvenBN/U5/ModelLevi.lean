@@ -66,7 +66,7 @@ theorem embN₂_one : embN₂ (1 : Matrix (HypIndex 1 1) (HypIndex 1 1) K) = 1 :
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;> (try fin_cases i) <;>
     (try fin_cases j) <;> (try fin_cases k) <;> (try fin_cases l) <;>
-    simp [embN₂, pN₂, one_apply]
+    simp [embN₂, pN₂, Matrix.one_apply]
 
 @[expose] def eN₂ : HypIndex 1 1 ⊕ Fin 2 ≃ HypIndex 2 1 where
   toFun
@@ -86,7 +86,7 @@ theorem embN₂_eq_submatrix (M : Matrix (HypIndex 1 1) (HypIndex 1 1) K) :
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;> (try fin_cases i) <;>
     (try fin_cases j) <;> (try fin_cases k) <;> (try fin_cases l) <;>
-    simp [embN₂, pN₂, eN₂, one_apply]
+    simp [embN₂, pN₂, eN₂]
 
 theorem det_embN₂ (M : Matrix (HypIndex 1 1) (HypIndex 1 1) K) : (embN₂ M).det = M.det := by
   rw [embN₂_eq_submatrix, det_submatrix_equiv_self, det_fromBlocks_zero₂₁, det_one, mul_one]
@@ -186,7 +186,7 @@ theorem N₂sub_rows {g : hypSU h 2 1} (hg : g ∈ N₂sub h) (b : HypIndex 2 1)
   rw [inv_inv] at e1 e2
   rw [e1, e2]
   simp only [hypPartner_inl, hypPartner_inr_inr]
-  rw [hc2, hc1, one_apply, one_apply, one_apply, one_apply]
+  rw [hc2, hc1, Matrix.one_apply, Matrix.one_apply, Matrix.one_apply, Matrix.one_apply]
   have k1 : (hypPartner b = ιf₁) ↔ (ιe₁ = b) := by
     rw [hypPartner_eq_iff, eq_comm]; rfl
   have k2 : (hypPartner b = ιe₁) ↔ (ιf₁ = b) := by
@@ -206,7 +206,7 @@ theorem range_embSU : (embSU h).range = N₂sub h := by
     obtain ⟨⟨a11, a12, a13, a14, a15⟩, ⟨a21, a22, a23, a24, a25⟩, ⟨a31, a32, a33, a34, a35⟩,
       ⟨a41, a42, a43, a44, a45⟩, ⟨a51, a52, a53, a54, a55⟩⟩ := embN₂_entries (mat₃ g)
     refine ⟨fun a => ?_, fun a => ?_⟩ <;> rcases a with i | k | i <;> (try fin_cases i) <;>
-      (try fin_cases k) <;> simp [*, one_apply]
+      (try fin_cases k) <;> simp [*, Matrix.one_apply]
   · intro g hg
     set M : Matrix (HypIndex 1 1) (HypIndex 1 1) K :=
       Matrix.of fun i j => mat g (eN₂ (.inl i)) (eN₂ (.inl j)) with hM
@@ -218,18 +218,18 @@ theorem range_embSU : (embSU h).range = N₂sub h := by
       · rcases ha with rfl | rfl
         · rw [(hrows b).1]
           rcases b with i | k | i <;> (try fin_cases i) <;> (try fin_cases k) <;>
-            simp [embN₂, pN₂, one_apply]
+            simp [embN₂, pN₂, Matrix.one_apply]
         · rw [(hrows b).2]
           rcases b with i | k | i <;> (try fin_cases i) <;> (try fin_cases k) <;>
-            simp [embN₂, pN₂, one_apply]
+            simp [embN₂, pN₂, Matrix.one_apply]
       by_cases hb : b = ιe₁ ∨ b = ιf₁
       · rcases hb with rfl | rfl
         · rw [hc1 a]
           rcases a with i | k | i <;> (try fin_cases i) <;> (try fin_cases k) <;>
-            simp [embN₂, pN₂, one_apply]
+            simp [embN₂, pN₂, Matrix.one_apply]
         · rw [hc2 a]
           rcases a with i | k | i <;> (try fin_cases i) <;> (try fin_cases k) <;>
-            simp [embN₂, pN₂, one_apply]
+            simp [embN₂, pN₂, Matrix.one_apply]
       rcases a with i | k | i <;> rcases b with j | l | j <;> (try fin_cases i) <;>
         (try fin_cases j) <;> (try fin_cases k) <;> (try fin_cases l) <;>
         first
@@ -254,7 +254,7 @@ theorem N₂sub_inf_hypScalars : N₂sub h ⊓ hypScalars h 2 1 = ⊥ := by
   rw [hcm, ite_eq_left rfl, one_apply_eq] at h1
   apply mat_injective
   ext a b
-  rw [hcm, h1, mat_one, one_apply]
+  rw [hcm, h1, mat_one, Matrix.one_apply]
 
 theorem N₁sub_inf_hypScalars : N₁sub h ⊓ hypScalars h 2 1 = ⊥ := by
   refine (Subgroup.eq_bot_iff_forall _).2 fun z ⟨⟨A, hA⟩, hzZ⟩ => ?_
@@ -264,7 +264,7 @@ theorem N₁sub_inf_hypScalars : N₁sub h ⊓ hypScalars h 2 1 = ⊥ := by
   simp only [blk3_inr_inl_inr_inl, one_apply_eq] at h1
   apply mat_injective
   ext a b
-  rw [hcm, ← h1, mat_one, one_apply]
+  rw [hcm, ← h1, mat_one, Matrix.one_apply]
 
 namespace Data
 

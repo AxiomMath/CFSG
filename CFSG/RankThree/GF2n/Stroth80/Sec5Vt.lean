@@ -170,7 +170,7 @@ theorem StrothHyp.mem_img_Tt_iff (H : StrothHyp M Q Z) (φ : ↥(H0 M Z) →* (M
           M₀.pi_mem_img (Subgroup.inv_mem _ hw) (Q.inv_mem hwQ), ?_⟩
         show ((φ t : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π w⁻¹) = _
         rw [M₀.pi_inv hwQ]
-        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_neg]
+        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_neg]
         abel
     exact AddSubgroup.mem_map.mp (hle hxT).2
   · rintro ⟨_, ⟨x, hxW, hxQ, rfl⟩, rfl⟩
@@ -182,7 +182,7 @@ theorem StrothHyp.mem_img_Tt_iff (H : StrothHyp M Q Z) (φ : ↥(H0 M Z) →* (M
         (Subgroup.commutator_mem_commutator hxW (Subgroup.mem_zpowers _)),
         by rw [hcomm]; exact Q.mul_mem hxQ htx, ?_⟩
       rw [hcomm, M₀.π_mul _ hxQ _ htx, hφπ t x⁻¹ (Q.inv_mem hxQ), M₀.pi_inv hxQ, map_neg]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
       abel
     simpa using (M₀.img (Tt Q Z V t)).neg_mem hmem
 
@@ -211,7 +211,7 @@ theorem StrothHyp.mem_img_Tt_of_comm (H : StrothHyp M Q Z)
     exact M₀.pi_mem_img (conj_mem_Wt (H.Q_normal.2 hlM) hlV hxW)
       ((Subgroup.mem_normalizer_iff.mp (H.Q_normal.2 hlM) x).mp hxQ)
   · have hc := H.comm_action hlM t.2.1 hlt hS (fun x hx => hφπ t x hx) w
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
     rw [hc]
 
 end Model

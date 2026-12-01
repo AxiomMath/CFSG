@@ -58,7 +58,7 @@ theorem hom_eq_one_of_involution_fusion
     {t : ↥M} (ht : orderOf t = 2) : χ t = 1 := by
   classical
   have htr : MonoidHom.transfer χ (t : G) = 1 :=
-    Abelianization.commutator_subset_ker (MonoidHom.transfer χ) Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker (MonoidHom.transfer χ) Group.IsPerfect.mem_commutator
   have hχ2 : χ t ^ 2 = 1 := by rw [← map_pow, ← ht, pow_orderOf_eq_one, map_one]
   let := M.fintypeQuotientOfFiniteIndex
   have hprod := MonoidHom.transfer_eq_prod_quotient_orbitRel_zpowers_quot χ (t : G)

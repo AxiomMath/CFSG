@@ -131,7 +131,8 @@ theorem ggQ2n_closure_two_part {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
   rw [hcardH] at hpadic
   intro h4
   have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(Subgroup.closure S)) := by
-    rw [← padicValNat_dvd_iff_le (p := 2) (n := 2)
+    rw [Nat.padicValNat_def]
+    rw [← multiplicity_dvd_iff_le (p := 2) (n := 2)
       (a := Nat.card ↥(Subgroup.closure S)) Nat.card_pos.ne']
     simpa using h4
   omega

@@ -1195,7 +1195,7 @@ variable {F : Type} [Field F]
   carrier := {g | g 2 0 = 0 ∧ g 2 1 = 0}
   mul_mem' := by
     rintro a b ⟨ha0, ha1⟩ ⟨hb0, hb1⟩
-    simp [mul_apply, Fin.sum_univ_three, ha0, ha1, hb0, hb1]
+    simp [Matrix.mul_apply, Fin.sum_univ_three, ha0, ha1, hb0, hb1]
   one_mem' := by simp
   inv_mem' := by
     rintro a ⟨ha0, ha1⟩
@@ -1206,9 +1206,9 @@ variable {F : Type} [Field F]
     g 2 2 = 1}
   mul_mem' := by
     rintro a b ⟨a00, a01, a10, a11, a20, a21, a22⟩ ⟨b00, b01, b10, b11, b20, b21, b22⟩
-    simp [mul_apply, Fin.sum_univ_three, a00, a01, a10, a11, a20, a21, a22, b00, b01, b10, b11,
+    simp [Matrix.mul_apply, Fin.sum_univ_three, a00, a01, a10, a11, a20, a21, a22, b00, b01, b10, b11,
       b20, b21, b22]
-  one_mem' := by simp [one_apply]
+  one_mem' := by simp
   inv_mem' := by
     rintro a ⟨a00, a01, a10, a11, a20, a21, a22⟩
     simp [adjugate_fin_three, a00, a01, a10, a11, a20, a21, a22]
@@ -1235,7 +1235,7 @@ theorem conj_mem_rad {g y : SL(3, F)} (hg : g ∈ parab) (hy : y ∈ rad) : g * 
   obtain ⟨g20, g21⟩ := hg
   obtain ⟨y00, y01, y10, y11, y20, y21, y22⟩ := hy
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [adjugate_fin_three, mul_apply, Fin.sum_univ_three, g20, g21, y00, y01, y10, y11, y20,
+    simp [adjugate_fin_three, Matrix.mul_apply, Fin.sum_univ_three, g20, g21, y00, y01, y10, y11, y20,
       y21, y22] <;>
     first | linear_combination hdet | linear_combination
 
@@ -1247,10 +1247,10 @@ theorem parab_le_normalizer_rad :
   rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at this
 
 theorem slTrans_02_mem_rad (c : F) : slTrans (show (0 : Fin 3) ≠ 2 by decide) c ∈ rad := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [coe_slTrans, transvection, one_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [coe_slTrans, transvection]
 
 theorem slTrans_12_mem_rad (c : F) : slTrans (show (1 : Fin 3) ≠ 2 by decide) c ∈ rad := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [coe_slTrans, transvection, one_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [coe_slTrans, transvection]
 
 theorem normalizer_rad_le_parab :
     normalizer ((rad : Subgroup SL(3, F)) : Set SL(3, F)) ≤ parab := by
@@ -1261,8 +1261,8 @@ theorem normalizer_rad_le_parab :
   obtain ⟨z', ⟨-, -, -, -, z'20, z'21, z'22⟩, hz'⟩ := key _ (slTrans_12_mem_rad (1 : F))
   have e := congrArg (fun m : SL(3, F) => m 2 2) hz
   have e' := congrArg (fun m : SL(3, F) => m 2 2) hz'
-  simp [mul_apply, Fin.sum_univ_three, z20, z21, z22, z'20, z'21, z'22, coe_slTrans,
-    transvection, single_apply, one_apply] at e e'
+  simp [Matrix.mul_apply, Fin.sum_univ_three, z20, z21, z22, z'20, z'21, z'22, coe_slTrans,
+    transvection, single_apply] at e e'
   exact ⟨e, e'⟩
 
 theorem normalizer_rad : normalizer ((rad : Subgroup SL(3, F)) : Set SL(3, F)) = parab :=
@@ -1272,7 +1272,7 @@ theorem mul_inv_mem_parab {k k' : SL(3, F)} (h0 : k 2 0 = k' 2 0) (h1 : k 2 1 = 
     (h2 : k 2 2 = k' 2 2) : k * k'⁻¹ ∈ parab := by
   have e : ∀ j, (k * k'⁻¹) 2 j = (k' * k'⁻¹) 2 j := by
     intro j
-    simp only [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_three, h0, h1, h2]
+    simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three, h0, h1, h2]
   rw [mul_inv_cancel] at e
   exact ⟨by rw [e 0]; simp, by rw [e 1]; simp⟩
 
@@ -1284,21 +1284,21 @@ theorem exists_parab_row {g : SL(3, F)} (hg : g ∉ parab) :
       ?_, ?_⟩
     · rw [det_fin_three]
       simp [h1]
-    all_goals simp [coe_slMk, mul_apply, Fin.sum_univ_three, h0, h1]
+    all_goals simp [coe_slMk, Matrix.mul_apply, Fin.sum_univ_three, h0, h1]
     field_simp
     ring
   · refine ⟨slMk !![(g 2 0)⁻¹, -g 2 1, -(g 2 2 * (g 2 0)⁻¹); 0, g 2 0, 0; 0, 0, 1] ?_, ⟨?_, ?_⟩,
       ?_, ?_, ?_⟩
     · rw [det_fin_three]
       simp [h0]
-    all_goals simp [coe_slMk, mul_apply, Fin.sum_univ_three, h0]
+    all_goals simp [coe_slMk, Matrix.mul_apply, Fin.sum_univ_three, h0]
     all_goals field_simp
     all_goals ring
 
 theorem isCoatom_parab : IsCoatom (parab : Subgroup SL(3, F)) := by
   refine ⟨fun h => ?_, fun M hM => ?_⟩
   · have h1 : slTrans (show (2 : Fin 3) ≠ 0 by decide) (1 : F) ∈ parab := h ▸ mem_top _
-    simp [mem_parab, coe_slTrans, transvection, one_apply] at h1
+    simp [mem_parab, coe_slTrans, transvection] at h1
   · obtain ⟨g, hgM, hgP⟩ := _root_.IsConcreteLE.exists_of_lt hM
     obtain ⟨p, hp, hp0, hp1, hp2⟩ := exists_parab_row hgP
     rw [eq_top_iff]
@@ -1320,7 +1320,7 @@ theorem pow_apply_two_two {g : SL(3, F)} (hg : g ∈ parab) (n : ℕ) : (g ^ n) 
   | succ n ih =>
     obtain ⟨h0, h1⟩ := pow_mem hg n
     rw [pow_succ, pow_succ, ← ih]
-    simp only [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_three, h0, h1, zero_mul,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three, h0, h1, zero_mul,
       zero_add]
 
 theorem exists_rad_mul_block {g : SL(3, F)} (hg : g ∈ parab) (h22 : g 2 2 = 1) :
@@ -1337,7 +1337,7 @@ theorem exists_rad_mul_block {g : SL(3, F)} (hg : g ∈ parab) (h22 : g 2 2 = 1)
     linear_combination hdet
   all_goals try simp [coe_slMk]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_slMk, mul_apply, Fin.sum_univ_three, g20, g21, h22]
+  fin_cases i <;> fin_cases j <;> simp [coe_slMk, Matrix.mul_apply, Fin.sum_univ_three, g20, g21, h22]
 
 theorem block_eq_of_ne_zero {a : SL(3, F)} (h02 : a 0 2 = 0) (h12 : a 1 2 = 0) (h20 : a 2 0 = 0)
     (h21 : a 2 1 = 0) (h22 : a 2 2 = 1) (hc : a 1 0 ≠ 0) :
@@ -1350,7 +1350,7 @@ theorem block_eq_of_ne_zero {a : SL(3, F)} (h02 : a 0 2 = 0) (h12 : a 1 2 = 0) (
     linear_combination h
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_slTrans, transvection, mul_apply, Fin.sum_univ_three, one_apply, single_apply, h02,
+    simp [coe_slTrans, transvection, Matrix.mul_apply, Fin.sum_univ_three, single_apply, h02,
       h12, h20, h21, h22, hc]
   all_goals field_simp
   all_goals first | linear_combination hdet | linear_combination -hdet | linear_combination
@@ -1366,7 +1366,7 @@ theorem eq_slTrans_mul_of_mem_rad {y : SL(3, F)} (hy : y ∈ rad) :
   obtain ⟨y00, y01, y10, y11, y20, y21, y22⟩ := hy
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_slTrans, transvection, mul_apply, Fin.sum_univ_three, one_apply, single_apply, y00,
+    simp [coe_slTrans, transvection, Matrix.mul_apply, Fin.sum_univ_three, single_apply, y00,
       y01, y10, y11, y20, y21, y22]
 
 theorem slTrans_mul_slTrans {i j : Fin 3} (hij : i ≠ j) (c c' : F) :
@@ -1419,7 +1419,7 @@ theorem a2Hom_mem_leviLong_of_block {a : SL(3, d.Γ₀)} (h02 : a 0 2 = 0) (h12 
       fin_cases i <;> fin_cases j <;> simp [coe_slTrans, transvection]
     rw [e, map_mul]
     refine mul_mem (hx₁₀ _) (key _ ?_ ?_ ?_ ?_ ?_ ?_) <;>
-      simp [coe_slTrans, transvection, mul_apply, Fin.sum_univ_three, one_apply, single_apply, h02,
+      simp [coe_slTrans, transvection, Matrix.mul_apply, Fin.sum_univ_three, single_apply, h02,
         h12, h20, h21, h22, hc, ha00]
   · exact key a h02 h12 h20 h21 h22 hc
 

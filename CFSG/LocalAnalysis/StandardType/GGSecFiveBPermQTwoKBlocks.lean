@@ -70,7 +70,7 @@ theorem nsCore_apply_of_triv {C : Matrix (Fin e) (Fin e) F} {k : Fin s → ℕ}
   · by_cases hii : i = i'
     · subst hii
       rw [nsCore, fromBlocks_apply₁₁, fromBlocks_apply₁₁, blockDiagonal_apply_eq,
-        blockDiagonal_apply_eq, hx a i rfl, pow_zero, one_apply, one_apply, one_apply, one_apply]
+        blockDiagonal_apply_eq, hx a i rfl, pow_zero, Matrix.one_apply, Matrix.one_apply, Matrix.one_apply, Matrix.one_apply]
       constructor
       · by_cases hab : a = b
         · subst hab
@@ -81,13 +81,13 @@ theorem nsCore_apply_of_triv {C : Matrix (Fin e) (Fin e) F} {k : Fin s → ℕ}
           simp
         · rw [ite_eq_right hab, ite_eq_right (fun h => hab (by simpa using h))]
     · rw [nsCore, fromBlocks_apply₁₁, fromBlocks_apply₁₁, blockDiagonal_apply_ne _ _ _ hii,
-        blockDiagonal_apply_ne _ _ _ (Ne.symm hii), one_apply, one_apply,
+        blockDiagonal_apply_ne _ _ _ (Ne.symm hii), Matrix.one_apply, Matrix.one_apply,
         ite_eq_right (fun h => hii (by simp at h; exact h.2)),
         ite_eq_right (fun h => hii (by simp at h; exact h.2.symm))]
       exact ⟨rfl, rfl⟩
   · simp [nsCore]
   · simp [nsCore]
-  · rw [nsCore, fromBlocks_apply₂₂, fromBlocks_apply₂₂, one_apply, one_apply, one_apply, one_apply]
+  · rw [nsCore, fromBlocks_apply₂₂, fromBlocks_apply₂₂, Matrix.one_apply, Matrix.one_apply, Matrix.one_apply, Matrix.one_apply]
     constructor
     · by_cases hjj : j = j'
       · subst hjj
@@ -102,7 +102,7 @@ theorem nsMat_apply_of_left {C : Matrix (Fin e) (Fin e) F} {k : Fin s → ℕ} {
     (hp : NsTriv k (ε p)) (q : Fin m) :
     nsMat ε C k p q = (1 : Matrix (Fin m) (Fin m) F) p q := by
   classical
-  rw [nsMat, submatrix_apply, (nsCore_apply_of_triv hp (ε q)).1, one_apply, one_apply]
+  rw [nsMat, submatrix_apply, (nsCore_apply_of_triv hp (ε q)).1, Matrix.one_apply, Matrix.one_apply]
   by_cases hpq : p = q
   · subst hpq
     simp
@@ -112,7 +112,7 @@ theorem nsMat_apply_of_right {C : Matrix (Fin e) (Fin e) F} {k : Fin s → ℕ} 
     (hq : NsTriv k (ε q)) (p : Fin m) :
     nsMat ε C k p q = (1 : Matrix (Fin m) (Fin m) F) p q := by
   classical
-  rw [nsMat, submatrix_apply, (nsCore_apply_of_triv hq (ε p)).2, one_apply, one_apply]
+  rw [nsMat, submatrix_apply, (nsCore_apply_of_triv hq (ε p)).2, Matrix.one_apply, Matrix.one_apply]
   by_cases hpq : p = q
   · subst hpq
     simp
@@ -126,30 +126,30 @@ theorem commute_of_standard {J : Finset (Fin m)} {A X : Matrix (Fin m) (Fin m) F
   ext p q
   by_cases hp : p ∈ J
   · have h1 : (A * X) p q = ((1 : Matrix (Fin m) (Fin m) F) * X) p q := by
-      simp only [mul_apply]
+      simp only [Matrix.mul_apply]
       exact Finset.sum_congr rfl fun l _ => by rw [hA p l (Or.inl hp)]
     rw [h1, Matrix.one_mul]
     by_cases hq : q ∈ J
     · have h2 : (X * A) p q = (X * (1 : Matrix (Fin m) (Fin m) F)) p q := by
-        simp only [mul_apply]
+        simp only [Matrix.mul_apply]
         exact Finset.sum_congr rfl fun l _ => by rw [hA l q (Or.inr hq)]
       rw [h2, Matrix.mul_one]
     · have h2 : (X * A) p q = 0 := by
-        simp only [mul_apply]
+        simp only [Matrix.mul_apply]
         refine Finset.sum_eq_zero fun l _ => ?_
         by_cases hl : l ∈ J
-        · rw [hA l q (Or.inl hl), one_apply, ite_eq_right (fun h : l = q => hq (h ▸ hl)), mul_zero]
-        · rw [hX p l (Or.inr hl), one_apply, ite_eq_right (fun h : p = l => hl (h ▸ hp)), zero_mul]
-      rw [h2, hX p q (Or.inr hq), one_apply, ite_eq_right (fun h : p = q => hq (h ▸ hp))]
+        · rw [hA l q (Or.inl hl), Matrix.one_apply, ite_eq_right (fun h : l = q => hq (h ▸ hl)), mul_zero]
+        · rw [hX p l (Or.inr hl), Matrix.one_apply, ite_eq_right (fun h : p = l => hl (h ▸ hp)), zero_mul]
+      rw [h2, hX p q (Or.inr hq), Matrix.one_apply, ite_eq_right (fun h : p = q => hq (h ▸ hp))]
   · have h1 : (A * X) p q = (A * (1 : Matrix (Fin m) (Fin m) F)) p q := by
-      simp only [mul_apply]
+      simp only [Matrix.mul_apply]
       refine Finset.sum_congr rfl fun l _ => ?_
       by_cases hl : l ∈ J
-      · rw [hA p l (Or.inr hl), one_apply, ite_eq_right (fun h : p = l => hp (h ▸ hl)), zero_mul,
+      · rw [hA p l (Or.inr hl), Matrix.one_apply, ite_eq_right (fun h : p = l => hp (h ▸ hl)), zero_mul,
           zero_mul]
       · rw [hX l q (Or.inl hl)]
     have h2 : (X * A) p q = ((1 : Matrix (Fin m) (Fin m) F) * A) p q := by
-      simp only [mul_apply]
+      simp only [Matrix.mul_apply]
       exact Finset.sum_congr rfl fun l _ => by rw [hX p l (Or.inl hp)]
     rw [h1, h2, Matrix.mul_one, Matrix.one_mul]
 
@@ -159,7 +159,7 @@ theorem nsSL_mem_coordBlockSL {S : Finset (Fin s)} {k : Fin s → ℕ} (hk : ∀
     nsSL ε hC k ∈ coordBlockSL F (fixS ε Sᶜ) := by
   rw [mem_coordBlockSL_iff]
   intro p q hpq
-  rw [← one_apply]
+  rw [← Matrix.one_apply]
   rcases hpq with hp | hq
   · exact nsMat_apply_of_left ε (nsTriv_of_not_mem_fixS ε hk hp) q
   · exact nsMat_apply_of_right ε (nsTriv_of_not_mem_fixS ε hk hq) p
@@ -176,7 +176,7 @@ theorem nsSL_commute_of_mem_coordBlockSL {S : Finset (Fin s)} {k : Fin s → ℕ
     · exact nsMat_apply_of_left ε (nsTriv_of_mem_fixS ε hk hp) q
     · exact nsMat_apply_of_right ε (nsTriv_of_mem_fixS ε hk hq) p
   · intro p q hpq
-    rw [hx p q hpq, one_apply]
+    rw [hx p q hpq, Matrix.one_apply]
 
 end Entries
 

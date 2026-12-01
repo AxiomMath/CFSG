@@ -324,7 +324,8 @@ theorem kf1422Sp48_center : ∀ (S : Type) [Group S] [Finite S],
       (StatedProj (StatedSp 2 (GaloisField 2 3))), a * b = b * a := by
     intro a b
     have := hcyc
-    exact _root_.IsCyclic.isMulCommutative.is_comm.comm a b
+    exact (IsCyclic.isMulCommutative (α := CFSG.ComponentClassification.OuterAutomorphisms.Outer
+      (StatedProj (StatedSp 2 (GaloisField 2 3))))).is_comm.comm a b
   set e' := e.trans (CFSG.RankThree.PartTwo.Sec4.projSpEquivStatedProj 2 (GaloisField 2 3))
     with he'
   set q := QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner

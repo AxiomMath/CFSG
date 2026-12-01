@@ -305,7 +305,8 @@ public theorem lemma115_lift_normalizes_B
       (Subgroup.mem_centralizer_singleton_iff.mp hcU)
     change (c : X) * (d103.uStar : X) =
       (d103.uStar : X) * (c : X) at h
-    simpa [d103.uStar_eq] using h
+    rw [d103.uStar_eq] at h
+    exact h
   have hcNormB : (c : X) ∈ Subgroup.normalizer (B : Set X) :=
     lemma115_normalizes_anti_fixed_centralizer
       hBsetQ hcNormQ hcCentU

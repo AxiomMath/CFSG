@@ -134,8 +134,7 @@ theorem uMat_mul (c a b a' b' : F) : uMat c a b * uMat c a' b' = uMat c (a + a')
 
 theorem lMat_mul (c a b a' b' : F) : lMat c a b * lMat c a' b' = lMat c (a + a') (b + b') := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [lMat, Matrix.mul_apply, Fin.sum_univ_four]
-  all_goals ring
+  fin_cases i <;> fin_cases j <;> simp [lMat, Matrix.mul_apply, Fin.sum_univ_four, add_mul]
 
 theorem uMat_comm (c a b : F) : uMat c a b * stdN c = stdN c * uMat c a b := by
   ext i j

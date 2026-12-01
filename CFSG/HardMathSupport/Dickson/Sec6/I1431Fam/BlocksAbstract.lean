@@ -87,7 +87,7 @@ theorem exists_barX_eq_of_blocks {X J : Subgroup G} (hJ : GLAPComponent 3 X J) {
     (N : ι → Subgroup G) (hNX : ∀ i, N i ≤ X)
     (hNn : ∀ i, ∀ c ∈ X, ∀ n ∈ N i, c * n * c⁻¹ ∈ N i)
     (hNq : ∀ i, CFSG.IsQuasisimple (N i))
-    (hk : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i) :
+    (hk : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i) :
     ∃ i, barX 3 X J = barX 3 X (N i) := by
   classical
   set O : Subgroup ↥X := GLAPPrimeCore 3 ↥X with hO
@@ -113,21 +113,21 @@ theorem exists_barX_eq_of_blocks {X J : Subgroup G} (hJ : GLAPComponent 3 X J) {
       exact ⟨hp.commutator_eq_top, hs⟩
   have hperf : ⁅barX 3 X J, barX 3 X J⁆ = barX 3 X J :=
     Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 hLcomp.2.2.1)
-  have hder : ∀ m : ℕ, barX 3 X J ≤ derivedSeries (↥X ⧸ O) m := by
+  have hder : ∀ m : ℕ, barX 3 X J ≤ Subgroup.derivedSeries (↥X ⧸ O) m := by
     intro m
     induction m with
     | zero => exact le_top
     | succ m ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc barX 3 X J = ⁅barX 3 X J, barX 3 X J⁆ := hperf.symm
         _ ≤ _ := Subgroup.commutator_mono ih ih
   obtain ⟨k, hk⟩ := hk
-  have hk' : derivedSeries ↥X k ≤ ⨆ i, (N i).subgroupOf X := by
+  have hk' : Subgroup.derivedSeries ↥X k ≤ ⨆ i, (N i).subgroupOf X := by
     rw [← subgroupOf_iSup_eq N hNX]
     exact fun x hx => hk x hx
   have hLM : barX 3 X J ≤ ⨆ i, barX 3 X (N i) := by
     refine (hder k).trans ?_
-    rw [← map_derivedSeries_eq hπs k]
+    rw [← Subgroup.map_derivedSeries_eq hπs k]
     refine (Subgroup.map_mono hk').trans ?_
     rw [Subgroup.map_iSup]
     exact le_rfl
@@ -137,7 +137,7 @@ theorem exists_inner_of_blocks {X J : Subgroup G} (hJ : GLAPComponent 3 X J) {ι
     (N : ι → Subgroup G) (hNX : ∀ i, N i ≤ X)
     (hNn : ∀ i, ∀ c ∈ X, ∀ n ∈ N i, c * n * c⁻¹ ∈ N i)
     (hNq : ∀ i, CFSG.IsQuasisimple (N i))
-    (hk : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i)
+    (hk : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i)
     {b : G} (hbX : b ∈ X)
     (hb : ∀ i, barX 3 X (N i) = barX 3 X J →
       ∃ n ∈ N i, ∃ c ∈ X, (∀ m ∈ N i, c * m = m * c) ∧ b = n * c) :

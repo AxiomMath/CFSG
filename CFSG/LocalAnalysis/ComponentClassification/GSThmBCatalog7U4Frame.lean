@@ -129,12 +129,12 @@ theorem exists_frame_of_pairConfig [Finite K] (hp2 : p ≠ 2) {g : unitarySU p f
   have hTp : ∀ v ∈ eigenPlus l (unitaryOp A), Matrix.toLin' X v = (1 : K) • v := by
     intro v hv
     have hv' : (invSMulOp l (unitaryOp A) - 1) v = 0 := hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv'
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv'
     rw [hXop, hv', one_smul]
   have hTm : ∀ v ∈ eigenMinus l (unitaryOp A), Matrix.toLin' X v = (-1 : K) • v := by
     intro v hv
     have hv' : (invSMulOp l (unitaryOp A) + 1) v = 0 := hv
-    rw [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg] at hv'
+    rw [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg] at hv'
     rw [hXop, hv', neg_one_smul]
   have hdetX : X.det = 1 := by
     have := CatFactsL4U4.det_eq_of_isCompl_smul hcompl hTp hTm

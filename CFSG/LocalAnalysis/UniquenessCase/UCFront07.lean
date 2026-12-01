@@ -39,7 +39,7 @@ abbrev LKQuot7 (p : ℕ) (H : Subgroup G) : Type :=
   sSup {N : Subgroup G | N ≤ X ∧ (N.subgroupOf X).Normal ∧ ∀ q ∈ π, ¬ q ∣ Nat.card N}
 
 @[expose] noncomputable def DerInf (X : Subgroup G) : Subgroup G :=
-  (⨅ n : ℕ, derivedSeries ↥X n).map X.subtype
+  (⨅ n : ℕ, Subgroup.derivedSeries ↥X n).map X.subtype
 
 @[expose] def IsAutSz (X : Type) [Group X] (f : ℕ) : Prop :=
   ∃ (S : Type) (_ : Group S), IsSz S f ∧ Nonempty (X ≃* MulAut S)

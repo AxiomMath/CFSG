@@ -56,6 +56,7 @@ theorem IsDecP.false_of_swap_of_central (S : Setting146 G T M) {PQ : Subgroup G}
         exact h3
       rw [hZeq] at hr₁
       unfold mIdx at hr₁
+      rw [Nat.padicValNat_def] at hr₁
       simp at hr₁
     · exact h2
   have hρ : ∀ z (hz : z ∈ F8.Uγ (VZ T M) H (k : G)), rhoH h91 ⟨z, hUkH hz⟩ = 1 ∨

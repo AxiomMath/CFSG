@@ -352,7 +352,7 @@ theorem four_field_projective_alt (hk : Fintype.card k = 4) [Fintype (ℙ k (Fin
     CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨Finset.univ, by rw [Finset.card_univ, hk]⟩
   have hsign : ∀ g, Equiv.Perm.sign (act g) = 1 := by
     intro g
-    have h := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp act)
+    have h := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp act)
     have : g ∈ commutator SL(2, k) := by
       rw [Group.isPerfect_def.mp hperf]; exact Subgroup.mem_top g
     exact h this

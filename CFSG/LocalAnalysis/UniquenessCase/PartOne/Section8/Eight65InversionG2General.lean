@@ -330,8 +330,9 @@ theorem padicValNat_three_sq_sub_one_of_mod_one {q : ℕ} (hq : 3 ≤ q) (hmod :
   have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
     rw [pow_two, mul_self_tsub_one]
     ring
-  rw [hfac, padicValNat.mul hq1 hq1',
-    padicValNat.eq_zero_of_not_dvd h3q1, add_zero]
+  simp only [Nat.padicValNat_def]
+  rw [hfac, Nat.multiplicity_mul hq1 hq1',
+    multiplicity_eq_zero_of_not_dvd h3q1, add_zero]
 
 theorem padicValNat_three_sq_sub_one_of_mod_two {q : ℕ} (hq : 3 ≤ q) (hmod : q % 3 = 2) :
     padicValNat 3 (q ^ 2 - 1) = padicValNat 3 (q + 1) := by
@@ -345,20 +346,21 @@ theorem padicValNat_three_sq_sub_one_of_mod_two {q : ℕ} (hq : 3 ≤ q) (hmod :
   have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
     rw [pow_two, mul_self_tsub_one]
     ring
-  rw [hfac, padicValNat.mul hq1 hq1',
-    padicValNat.eq_zero_of_not_dvd h3q1, zero_add]
+  simp only [Nat.padicValNat_def]
+  rw [hfac, Nat.multiplicity_mul hq1 hq1',
+    multiplicity_eq_zero_of_not_dvd h3q1, zero_add]
 
 theorem pow_padicValNat_three_sq_sub_one_dvd_of_mod_one {q : ℕ} (hq : 3 ≤ q)
     (hmod : q % 3 = 1) :
     3 ^ padicValNat 3 (q ^ 2 - 1) ∣ q - 1 := by
-  rw [padicValNat_three_sq_sub_one_of_mod_one hq hmod]
-  exact pow_padicValNat_dvd (p := 3) (n := q - 1)
+  rw [padicValNat_three_sq_sub_one_of_mod_one hq hmod, Nat.padicValNat_def]
+  exact pow_multiplicity_dvd 3 (q - 1)
 
 theorem pow_padicValNat_three_sq_sub_one_dvd_of_mod_two {q : ℕ} (hq : 3 ≤ q)
     (hmod : q % 3 = 2) :
     3 ^ padicValNat 3 (q ^ 2 - 1) ∣ q + 1 := by
-  rw [padicValNat_three_sq_sub_one_of_mod_two hq hmod]
-  exact pow_padicValNat_dvd (p := 3) (n := q + 1)
+  rw [padicValNat_three_sq_sub_one_of_mod_two hq hmod, Nat.padicValNat_def]
+  exact pow_multiplicity_dvd 3 (q + 1)
 
 theorem one_le_padicValNat_three_sq_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q) (hq : 2 ≤ q) :
     1 ≤ padicValNat 3 (q ^ 2 - 1) := by
@@ -367,7 +369,8 @@ theorem one_le_padicValNat_three_sq_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q) (hq : 2 
     have : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
     omega
   have hdvd : 3 ∣ q ^ 2 - 1 := CFSG.RankThree.PartTwo.Sec12.OrdG2D4.three_dvd_sq_sub_one h3
-  exact one_le_padicValNat_of_dvd hq1 hdvd
+  rw [Nat.padicValNat_def]
+  exact one_le_multiplicity_of_dvd hq1 hdvd
 
 
 
@@ -572,9 +575,10 @@ theorem g2_exists_sylow_inversion_data
     have hmul' : Q0.index * 3 ^ (2 * b + 1) = CFSG.Open.ordG2 q := by
       simpa [q] using hmul
     have hv : padicValNat 3 (Q0.index * 3 ^ (2 * b + 1)) = 2 * b + 1 := by rw [hmul', hv3]
-    rw [padicValNat.mul hidx0 (pow_ne_zero (2 * b + 1) (by norm_num)),
-      padicValNat.prime_pow] at hv
-    have hle : 1 ≤ padicValNat 3 Q0.index := one_le_padicValNat_of_dvd hidx0 hdvd
+    rw [Nat.padicValNat_def,
+      Nat.multiplicity_mul hidx0 (pow_ne_zero (2 * b + 1) (by norm_num)),
+      Nat.multiplicity_prime_pow] at hv
+    have hle : 1 ≤ multiplicity 3 Q0.index := one_le_multiplicity_of_dvd hidx0 hdvd
     omega
   have hQ0syl : ∃ P : Sylow 3 (adjointGroup .G2 K),
       (P : Subgroup (adjointGroup .G2 K)) = Q0 :=

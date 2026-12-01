@@ -111,14 +111,16 @@ theorem pow_five_or_pow_three_of_pow_fifteen {K : Type} [Field K] [CharP K 3] {n
   have h0 : M - 1 = 0 := Matrix.toLinAlgEquiv'.injective (by rw [h, map_zero])
   exact h5' (Units.ext (sub_eq_zero.mp h0))
 
-theorem fintype_card_galoisField_three_two' [Fintype (GaloisField 3 2)] :
+noncomputable instance instFintypeGaloisFieldThreeTwoItem228CensusProofCharThree :
+    Fintype (GaloisField 3 2) := Fintype.ofFinite _
+
+theorem fintype_card_galoisField_three_two' :
     Fintype.card (GaloisField 3 2) = 9 := by
   rw [← Nat.card_eq_fintype_card, GaloisField.card 3 2 (by norm_num)]
   norm_num
 
-theorem cyc5_ne_zero_galoisField_three_two : ∀ t : GaloisField 3 2, cyc5 t ≠ 0 := by
-  have : Fintype (GaloisField 3 2) := Fintype.ofFinite _
-  exact cyc5_ne_zero_of_ringEquiv (FiniteField.ringEquivOfCardEq
+theorem cyc5_ne_zero_galoisField_three_two : ∀ t : GaloisField 3 2, cyc5 t ≠ 0 :=
+  cyc5_ne_zero_of_ringEquiv (FiniteField.ringEquivOfCardEq
     (by rw [fintype_card_galoisField_three_two']; rfl)) cyc5_ne_zero_F9
 
 noncomputable abbrev fieldEquivThree : GaloisField 3 1 ≃+* ZMod 3 :=
@@ -132,7 +134,6 @@ theorem cyc5Rem_ne_zero_galoisField_three_one : ∀ a b : GaloisField 3 1, cyc5R
 
 theorem orderOf_ne_fifteen_projSL_three_nine (s : projSL 3 (GaloisField 3 2)) :
     orderOf s ≠ 15 := by
-  have : Fintype (GaloisField 3 2) := Fintype.ofFinite _
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro hs
   obtain ⟨A, hA, hAs⟩ := s.2

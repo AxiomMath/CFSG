@@ -32,11 +32,11 @@ abbrev Sec (D : FFModel) : Type := ↥D.sec ⧸ D.ker.subgroupOf D.sec
       invFun := fun x => Multiplicative.ofAdd (ρ γ⁻¹ (Multiplicative.toAdd x))
       left_inv := fun x => by
         simp only [toAdd_ofAdd]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
           ofAdd_toAdd]
       right_inv := fun x => by
         simp only [toAdd_ofAdd]
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
           ofAdd_toAdd]
       map_mul' := fun x y => by simp }
   map_one' := by

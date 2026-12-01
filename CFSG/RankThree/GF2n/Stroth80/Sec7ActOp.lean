@@ -30,14 +30,14 @@ theorem sec7Op_mul (hc : Ctx M Q Z B) (hS : IsTensorSetup hc n M₀ ρ b₀) {x 
     (hx : x ∈ H0 M Z) (hy : y ∈ H0 M Z) (hxy : x * y ∈ H0 M Z) :
     sec7Op hc hS hxy = sec7Op hc hS hx * sec7Op hc hS hy := by
   refine LinearMap.ext fun e => ?_
-  rw [Module.End.mul_apply, sec7Op_apply, sec7Op_apply, sec7Op_apply, ← act_mul_apply ρ,
+  rw [mul_apply_eq_comp, sec7Op_apply, sec7Op_apply, sec7Op_apply, ← act_mul_apply ρ,
     ← QuotientGroup.mk_mul]
   rfl
 
 theorem sec7Op_one (hc : Ctx M Q Z B) (hS : IsTensorSetup hc n M₀ ρ b₀) (h1 : (1 : G) ∈ H0 M Z) :
     sec7Op hc hS h1 = 1 := by
   refine LinearMap.ext fun e => ?_
-  rw [sec7Op_apply, Module.End.one_apply]
+  rw [sec7Op_apply, one_apply_eq_self]
   have : (QuotientGroup.mk (⟨1, h1.1⟩ : ↥M) : Mbar M Q) = 1 := rfl
   rw [this, map_one]
   rfl
@@ -111,7 +111,7 @@ theorem sec7_op_mem_perp (ht : t ∈ LB M Q B) {r : G} (hr : r ∈ Rt M (LB M Q 
       (H0 M Z).one_mem (mul_inv_cancel r)
     rw [h2, sec7Op_one hc hS (H0 M Z).one_mem] at h1
     have h3 := LinearMap.congr_fun h1 u
-    rw [Module.End.mul_apply, Module.End.one_apply] at h3
+    rw [mul_apply_eq_comp, one_apply_eq_self] at h3
     exact h3.symm
   have := sec7Op_iso hc hS (hc.Rt_le_H0 t hr) (sec7Op hc hS (hc.Rt_le_H0 t hr') u) w
   rw [hmul] at this
@@ -172,7 +172,7 @@ theorem sec7_equiv_wild (ht : t ∈ LB M Q B) {n' : ℕ} (hs : Sec7Hyp hc n' t) 
     have e2 := LinearMap.congr_fun h2 w
     have e3 := LinearMap.congr_fun h3 w
     rw [h4] at e1
-    rw [Module.End.mul_apply] at e1 e2 e3
+    rw [mul_apply_eq_comp] at e1 e2 e3
     rw [← e1, e2, e3]
   have hw1 : sec7Op hc hS hvH (sec7Op hc hS hrH w) ∈ M₀.B.orthogonal (hc.VtSub hS.model t) :=
     hvW _ (sec7_op_mem_perp hc hS ht hr hw)

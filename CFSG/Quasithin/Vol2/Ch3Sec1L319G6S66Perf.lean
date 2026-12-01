@@ -140,7 +140,7 @@ theorem not_isPerfect_of_mulEquiv_perm {H : Type} [Group H] {m : ℕ} (hm : 2 �
       exact ⟨Equiv.swap _ _, Equiv.Perm.sign_swap hne⟩
   have hZ : Group.IsPerfect ℤˣ := Group.IsPerfect.ofSurjective hsign
   have : IsMulCommutative ℤˣ := ⟨⟨fun a b => mul_comm a b⟩⟩
-  have : Subsingleton ℤˣ := inferInstance
+  have : Subsingleton ℤˣ := Group.IsPerfect.subsingleton_of_isMulCommutative
   have h1 : (-1 : ℤˣ) = 1 := Subsingleton.elim _ _
   have h2 := congrArg (fun u : ℤˣ => (u : ℤ)) h1
   norm_num at h2

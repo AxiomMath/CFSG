@@ -326,14 +326,14 @@ theorem ys03_weak_of_oPrime {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finit
     have hTC : T ≤ Subgroup.centralizer ({s} : Set S) := by
       intro t ht
       have h2 : MulAut.conj t ∈ Subgroup.centralizer ({x} : Set (MulAut S)) := (hWCx ht).2
-      have h3 := Subgroup.mem_centralizer_singleton_iff.1 h2
+      have h3 := (Subgroup.mem_centralizer_singleton_iff.1 h2).eq
       rw [← hs, ← map_mul, ← map_mul] at h3
       exact Subgroup.mem_centralizer_singleton_iff.2 (hinj h3)
     have hTn : ∀ g ∈ Subgroup.centralizer ({s} : Set S), ∀ t ∈ T, g * t * g⁻¹ ∈ T := by
       intro g hg t ht
       have hgH : MulAut.conj g ∈ H := hH ⟨g, rfl⟩
       have hgC : MulAut.conj g ∈ Subgroup.centralizer ({x} : Set (MulAut S)) := by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← hs, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hs, ← map_mul, ← map_mul]
         exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.1 hg)
       have h2 := CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreOf_conj_mem (p := p) (C := Cx) (MulAut.conj g) ⟨hgH, hgC⟩ _ ht
       show MulAut.conj (g * t * g⁻¹) ∈ W

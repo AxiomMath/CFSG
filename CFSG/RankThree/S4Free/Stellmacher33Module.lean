@@ -368,9 +368,11 @@ theorem sq_relIndex_le_of_thmA {𝒦 : HostClass} (hThmA : ThmA.{u} 𝒦) {K : T
       (QuotientGroup.mk'_surjective (V₁.subgroupOf V))
     exact h1.symm.trans (congrArg Subgroup.index hcomap)
   have hrk : rk ↥(E.map ρ) = Stell.mRel (oTwo K) E := by
-    rw [rk, hcardE, Stell.relIndex_eq_two_pow (hT2.to_le hET), padicValNat.prime_pow]
+    rw [rk, hcardE, Stell.relIndex_eq_two_pow (hT2.to_le hET), Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hrkIdx : rkIdx (fixV (E.map ρ)) = Stell.mRel (centMod V V₁ E) V := by
-    rw [rkIdx, hfix, Stell.relIndex_eq_two_pow (hT2.to_le hVT), padicValNat.prime_pow]
+    rw [rkIdx, hfix, Stell.relIndex_eq_two_pow (hT2.to_le hVT), Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   rw [hrk, hrkIdx] at hA
   rw [Stell.relIndex_eq_two_pow (hT2.to_le hET), Stell.relIndex_eq_two_pow (hT2.to_le hVT),
     ← pow_mul]

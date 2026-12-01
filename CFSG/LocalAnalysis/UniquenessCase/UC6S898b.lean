@@ -90,16 +90,16 @@ theorem exists_prime_gt_three_dvd {n : ℕ} (h2 : 2 ≤ n) (h3 : n ≠ 3) :
     have hpowe := Nat.eq_prime_pow_of_unique_prime_dvd hpos hall
     set k := (2 ^ n + 1).primeFactorsList.length with hk
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have hlte := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1) (by decide) (by decide)
+    have hlte := Nat.multiplicity_pow_add_pow (p := 3) (x := 2) (y := 1) (by decide) (by decide)
       (by decide) ho
-    have hv3 : padicValNat 3 (2 ^ n + 1) = k := by
-      rw [hpowe, padicValNat.prime_pow]
+    have hv3 : multiplicity 3 (2 ^ n + 1) = k := by
+      rw [hpowe, Nat.multiplicity_prime_pow]
     rw [one_pow] at hlte
-    have hvv : padicValNat 3 (2 + 1) = 1 := by
-      norm_num
+    have hvv : multiplicity 3 (2 + 1) = 1 := by
+      exact Nat.Prime.multiplicity_self
     rw [hv3, hvv] at hlte
-    have hdvd : 3 ^ padicValNat 3 n ∣ n := pow_padicValNat_dvd
-    have hle : 3 ^ padicValNat 3 n ≤ n := Nat.le_of_dvd (by omega) hdvd
+    have hdvd : 3 ^ multiplicity 3 n ∣ n := pow_multiplicity_dvd 3 n
+    have hle : 3 ^ multiplicity 3 n ≤ n := Nat.le_of_dvd (by omega) hdvd
     have h5 : 2 ^ n + 1 ≤ 3 * n := by
       rw [hpowe, hlte, pow_add, pow_one]
       exact Nat.mul_le_mul_left 3 hle

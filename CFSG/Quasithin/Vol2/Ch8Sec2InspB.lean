@@ -23,7 +23,7 @@ section J4
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Quasithin.J4Loc
 
-theorem j4LFamilyCharTwo_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem j4LFamilyCharTwo_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     J4LFamilyCharTwo := by
   intro G _ _ L T B hT hB hBL hBne hL
   have hF : J4Facts := j4Facts
@@ -60,7 +60,7 @@ theorem j4LFamilyCharTwo_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
     hns (Group.isSolvable_of_surjective (f := eY.toMonoidHom) eY.surjective)
   have hYc : CharTwo Y := KGA314J4.charTwo_transport (Γ := J) (P := P0)
     (CFSG.Quasithin.J4Loc.isSylowTwoOf_P0 : IsSylowTwoOf P0 ⊤)
-    (fun Y' hP hY' hns' => KGA314J4.charTwo_of_overgroup hP hY' hns') ψ
+    (fun Y' hP hY' hns' => KGA314J4.charTwo_of_overgroup hM24Lat hP hY' hns') ψ
     (KGA314J4.isSylowTwoOf_subgroupOf_top hT) hTY hYne hYns
   have hXc : CharTwo (B ⊔ T) := charTwo_iff_internal.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2 eY

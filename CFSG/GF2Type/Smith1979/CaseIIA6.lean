@@ -189,7 +189,7 @@ theorem Bd_mul (c c' : ↥(centralizer ({t} : Set S.O))) :
             commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) := by
   refine LinearMap.ext fun u => LinearMap.ext fun u' => ?_
   have hs : (resCt t (c * c')).symm u' = (resCt t c').symm ((resCt t c).symm u') := by
-    rw [LinearEquiv.symm_apply_eq, map_mul, LinearEquiv.mul_apply,
+    rw [LinearEquiv.symm_apply_eq, map_mul, mul_apply_eq_comp,
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   have hmul : ∀ y : S.Qt, (((c * c' : ↥(centralizer ({t} : Set S.O))) : S.O) :
       S.Qt ≃ₗ[ZMod 2] S.Qt) y = ((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)

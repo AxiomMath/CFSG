@@ -75,7 +75,7 @@ theorem nonconj_of_wrData {X : Type} [Group X] {W : Type} [AddCommGroup W]
   have h2' : ρ y (ρ x z) = w := by
     have hh := h2
     rw [map_mul, map_mul, map_inv] at hh
-    simpa only [LinearEquiv.mul_apply, ← hz] using hh
+    simpa only [mul_apply_eq_comp, ← hz] using hh
   have hzfix : ρ x z = z := by
     have hh : (ρ y).symm (ρ y (ρ x z)) = (ρ y).symm w := congrArg (ρ y).symm h2'
     simpa [hz] using hh

@@ -26,7 +26,7 @@ theorem normalClosure_le_of_factorization {group : Type*} [Group group]
   obtain ⟨centralizer, centralizer_mem, normalizer, normalizer_mem, product_eq⟩ :=
     Subgroup.mem_sup_of_normal_left.mp (factorization ▸ Subgroup.mem_top conjugator)
   have conjugated_trap := (Subgroup.mem_normalizer_iff.mp normalizer_mem original).mp (contains original_mem)
-  have conjugated_closure := Subgroup.Normal.conj_mem inferInstance original
+  have conjugated_closure := Subgroup.Normal.conj_mem original
     (Subgroup.le_normalClosure original_mem) normalizer
   have commutes := Subgroup.mem_centralizer_iff.mp centralizer_mem
     (normalizer * original * normalizer⁻¹) conjugated_closure

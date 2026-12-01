@@ -504,7 +504,7 @@ theorem relIndex_eq_two_pow {Z U₁ : Subgroup G} (hab : IsElemAbelian 2 U₁) {
   rw [ha] at hdvd
   obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have h5' : padicValNat 2 (Z.relIndex U₁) = n := h
-  rw [hb, padicValNat.prime_pow] at h5'
+  rw [hb, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h5'
   rw [hb, h5']
 
 omit [Finite G] in

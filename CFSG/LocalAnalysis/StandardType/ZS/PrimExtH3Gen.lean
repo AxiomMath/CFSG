@@ -83,7 +83,7 @@ private theorem commutatorSpace_closure_insert_eq {K : Subgroup (U ≃ₗ[ZMod p
         intro v
         have h1 := iha (b v)
         have h2 := ihb v
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         rw [show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
         exact Submodule.add_mem _ h1 h2
       | inv a _ iha =>
@@ -115,7 +115,7 @@ private theorem centralizerSpace_closure_insert_eq {K : Subgroup (U ≃ₗ[ZMod 
         · exact hxfix v hv
         · exact hv t htK
       | one => rfl
-      | mul a b _ _ iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+      | mul a b _ _ iha ihb => rw [mul_apply_eq_comp, ihb, iha]
       | inv a _ iha =>
         calc a⁻¹ v = a⁻¹ (a v) := by rw [iha]
           _ = v := by simp
@@ -507,8 +507,8 @@ private theorem h3BlockMat_eq_one_sub_vecMulVec (hp2 : p ≠ 2) {α : ZMod p}
     simp [h3BlockMat, Matrix.vecMulVec]
   all_goals field_simp [h2]
   all_goals ring_nf
-  all_goals rw [hα]
-  all_goals ring
+  rw [hα]
+  ring
 
 private theorem isRefl_blockSucc_h3BlockMat (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1)
     (f : Module.Basis (Fin 4) (ZMod p) U) {a : U ≃ₗ[ZMod p] U}

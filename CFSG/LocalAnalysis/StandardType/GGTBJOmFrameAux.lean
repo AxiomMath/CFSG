@@ -315,7 +315,7 @@ theorem ggTBJomF_ofBlock {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       refine LinearEquiv.ext fun x => ?_
       have hx := hT'.2 x
       rw [hval, hpow] at hx
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       exact hx
     have h4 : T * cE⁻¹ * T⁻¹ = cE := by rw [h1, mul_assoc, mul_inv_cancel, mul_one]
     calc T * cE * T⁻¹ = (T * cE⁻¹ * T⁻¹)⁻¹ := by group
@@ -345,7 +345,7 @@ theorem ggTBJomF_ofBlock {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       intro t
       refine LinearEquiv.ext fun v => ?_
       obtain ⟨⟨d, x⟩, rfl⟩ := Φ.surjective v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFι, hw, OmMv.fc_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hFι, hw, OmMv.fc_apply,
         SpNS.monoEquiv_apply, OmMv.coordHom_apply, OmMv.coordHom_apply, OmMv.fc_apply,
         SpNS.monoEquiv_apply]
       congr 2
@@ -418,7 +418,7 @@ theorem ggTBJomF_ofBlock {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       intro t
       refine LinearEquiv.ext fun v => ?_
       obtain ⟨⟨d, x⟩, rfl⟩ := Φ.surjective v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFι, hg, OmMv.fc_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hFι, hg, OmMv.fc_apply,
         SpNS.monoEquiv_apply, OmMv.coordHom_apply, OmMv.coordHom_apply, OmMv.fc_apply,
         SpNS.monoEquiv_apply]
       congr 2
@@ -483,7 +483,7 @@ theorem ggTBJomF_ofBlock {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
           _ = v := by change w'.symm (w' v) = v; rw [LinearEquiv.symm_apply_apply]
       calc (g' * w' * g'⁻¹ * w'⁻¹) v
           = g' (w' (g'⁻¹ (w'⁻¹ v))) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
         _ = g' (w' (g'⁻¹ v)) := by rw [hw'invv]
         _ = g' (w' v) := by rw [hg'invv]
         _ = g' v := by rw [hw'v]
@@ -537,7 +537,7 @@ theorem ggTBJomF_ofBlock {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       have hfu := coordTorus_fixSub Φ hcp hfixE ha f hu
       have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (hτO f) u v
       rw [hfu] at h1
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρ, TauCeti.QuadraticMap.reflection_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hρ, TauCeti.QuadraticMap.reflection_apply,
         TauCeti.QuadraticMap.reflection_apply, map_sub, map_smul, hfu, h1]
     obtain ⟨g', hg'O, hg'supp, hg'conj⟩ := htwist i
     have hg'suppW : ∀ v : V, (∀ u ∈ F.U i, polar Q u v = 0) →
@@ -558,7 +558,7 @@ theorem ggTBJomF_ofBlock {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
         have key : ∀ x : ZMod 2, x ≠ 0 → x + ((1 : ℕ) : ZMod 2) = 0 := by decide
         exact key _ h1
       · intro v hvUi hvW
-        calc (g' * ρ) v = g' (ρ v) := LinearEquiv.mul_apply g' ρ v
+        calc (g' * ρ) v = g' (ρ v) := mul_apply_eq_comp g' ρ v
           _ = g' v := by rw [hρsupp v hvW]
           _ = v := hg'suppW v hvUi hvW
       · intro f

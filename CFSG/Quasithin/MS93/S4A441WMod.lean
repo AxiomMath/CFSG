@@ -61,7 +61,7 @@ private theorem eq_self_of_isPGroup [Finite W] {N : Subgroup K} [hN : N.Normal] 
       have := hN.conj_mem k hk g⁻¹
       rwa [inv_inv] at this
     have e : ρ g (ρ (g⁻¹ * k * g) v) = ρ k (ρ g v) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
         show g * (g⁻¹ * k * g) = k * g by group]
     rw [← e, hv _ h1]
   rcases hU I hinv with hbot | htop
@@ -122,7 +122,7 @@ theorem eq_self_of_perfect [Finite K] (hK : commutator K = ⊤) {F : Type} [Fiel
   refine absurd (two_mul_lt_finrank hF hf τ (isIrreducible_of_comp hτ hirr)
     ⟨θ g, fun h1 => hvU ?_⟩) (not_lt.mpr hdim')
   have h2 : σ g (Submodule.Quotient.mk ⟨v, hv⟩) = Submodule.Quotient.mk ⟨v, hv⟩ := by
-    rw [← hτ g, h1, Module.End.one_apply]
+    rw [← hτ g, h1, one_apply_eq_self]
   rw [hσ, SL3Small.sectRep_mk, Submodule.Quotient.eq, Submodule.mem_comap] at h2
   simpa [SL3Small.coe_resRep] using h2
 

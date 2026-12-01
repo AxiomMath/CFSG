@@ -92,11 +92,11 @@ private lemma weyl_act [CharP k 2] :
   intro v
   obtain ⟨a, x, b⟩ := v
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · simp only [LinearEquiv.mul_apply, rootEquiv, rootNegEquiv, shearE, swapE,
+  · simp only [mul_apply_eq_comp, rootEquiv, rootNegEquiv, shearE, swapE,
       LinearMap.mulLeft_apply, one_mul]
     exact char2_add1 (k := k) a b
   · rfl
-  · simp only [LinearEquiv.mul_apply, rootEquiv, rootNegEquiv, shearE, swapE,
+  · simp only [mul_apply_eq_comp, rootEquiv, rootNegEquiv, shearE, swapE,
       LinearMap.mulLeft_apply, one_mul]
     exact char2_add2 (k := k) a b
 

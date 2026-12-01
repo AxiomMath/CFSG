@@ -53,7 +53,9 @@ theorem uniMat_ge4 {q r m : ℕ} [hr : Fact r.Prime] (hperm : PermBound r m) (hr
   have hF1 : 0 < Fintype.card F - 1 := by
     have := Fintype.one_lt_card (α := F)
     omega
-  have ha1 : 1 ≤ padicValNat r (q + 1) := one_le_padicValNat_of_dvd (by omega) hrq
+  have ha1 : 1 ≤ padicValNat r (q + 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) hrq
   have : Nontrivial (unitsPPart F r) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hacard]
     exact Nat.one_lt_pow (by omega) hr.out.one_lt

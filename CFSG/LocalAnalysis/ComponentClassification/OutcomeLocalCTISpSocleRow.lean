@@ -35,7 +35,8 @@ theorem sp_socle_row {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card 
   obtain ⟨hsq, hord, -, huniq, hinf, -⟩ := hall γ hγ
   have hγ2 : γ ^ 2 = β := hsq σ hσ
   have hγC : γ ∈ centralizer {β} := by
-    rw [mem_centralizer_singleton_iff, ← hγ2, ← pow_succ, ← pow_succ']
+    rw [mem_centralizer_singleton_iff, ← hγ2]
+    exact Commute.self_pow γ 2
   have hpowC : ∀ j : ℕ, γ ^ j ∈ centralizer {β} := fun j => pow_mem hγC j
   have hNC : N₀ ≤ centralizer {β} := by
     rw [← hIC]

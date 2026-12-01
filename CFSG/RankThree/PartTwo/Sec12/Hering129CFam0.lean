@@ -69,8 +69,7 @@ theorem PPair.of_injOn {s : Q} {J : Subgroup Q} {g : ↥J →* Lb} (h : PPair s 
     h.quasisimple_Lb, h.type_Lb⟩
   · rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hx)
-    rw [← map_mul, ← map_mul, this]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hx)).map π
   · have := h.isPerfect
     exact Group.IsPerfect.ofSurjective (f := eJ.toMonoidHom) eJ.surjective
   · exact h.surjective.comp eJ.symm.surjective

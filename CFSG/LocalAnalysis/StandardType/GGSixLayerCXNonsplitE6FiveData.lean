@@ -42,7 +42,7 @@ theorem nonempty_mulEquiv_sl2_conj_range (P : GL (Fin 2) L) :
     intro A B h
     ext i j
     have h1 := congrArg (fun X : SL(2, L) => (X : Matrix (Fin 2) (Fin 2) L) i j) h
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply] at h1
     exact (algebraMap K L).injective h1
   have hPinj : Function.Injective (conjSL P) := fun A B h => by

@@ -100,7 +100,7 @@ theorem prod_weylElt_rootVec_root (ω : List (Fin τ.rank)) {k : ℕ}
   | nil => simp [walk_nil]
   | cons i ω ih =>
     have hlt := walk_fst_lt ω hk
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, ih, map_smul,
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, map_smul,
       weylElt_rootVec i 1 (isRoot_rootCertificate_root hlt), one_zpow, Units.val_one, mul_one,
       stringDown_rootCertificate_root hlt, ← rootCertificate_root_image hlt, smul_smul,
       ← pow_add, walk_cons,
@@ -136,7 +136,7 @@ theorem prod_weylElt_hVecSum (ω : List (Fin τ.rank)) (c : Fin τ.rank → ℤ)
   induction ω with
   | nil => simp
   | cons i ω ih =>
-    rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, ih, weylElt_hVecSum,
+    rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, ih, weylElt_hVecSum,
       List.foldr_cons]
 
 @[expose] def braidLength (c : ℤ) : ℕ :=

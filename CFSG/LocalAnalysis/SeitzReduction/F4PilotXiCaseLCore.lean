@@ -91,8 +91,7 @@ theorem exists_conj_leviTorus_of_injective {H : Type*} [Group H] [Finite k] [Cha
   have hx1 : β w ≠ 1 := fun h => hw1 (hβ (h.trans (map_one β).symm))
   have hΛC : Λ.map β ≤ centralizer ({β w} : Set (adjointGroup .F4 k)) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (hΛ hy)]
+    exact mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 (hΛ hy)).map β)
   have htu : ∀ c : adjointGroup .F4 k, c * β w * c⁻¹ ≠ yRep k .tu := by
     intro c hc
     have h1 : Nat.card Λ ∣ Nat.card (centralizer ({β w} : Set (adjointGroup .F4 k))) := by
@@ -120,8 +119,7 @@ theorem exists_conj_leviTorus_of_injective {H : Type*} [Group H] [Finite k] [Cha
         group
   have hSx : T.map β ≤ centralizer ({β w} : Set (adjointGroup .F4 k)) := by
     rintro _ ⟨s, hs, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (hTw hs)]
+    exact mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 (hTw hs)).map β)
   have hSodd : Odd (Nat.card (T.map β)) := by
     rw [card_map_of_injective hβ]
     exact hT

@@ -114,14 +114,14 @@ theorem quotMap_mk (g : Subgroup.centralizer ({t} : Set (GL (Fin 112) (ZMod 2)))
       map_one' := by
         refine LinearMap.ext fun q => ?_
         obtain ⟨x, rfl⟩ := QT.mk_surjective q
-        rw [quotMap_mk, Module.End.one_apply]
+        rw [quotMap_mk, one_apply_eq_self]
         have e : kerMap 1 x = x := Subtype.ext (by
           rw [kerMap_apply, OneMemClass.coe_one, Units.val_one, Matrix.one_mulVec])
         rw [e]
       map_mul' := fun g h => by
         refine LinearMap.ext fun q => ?_
         obtain ⟨x, rfl⟩ := QT.mk_surjective q
-        rw [Module.End.mul_apply, quotMap_mk, quotMap_mk, quotMap_mk]
+        rw [mul_apply_eq_comp, quotMap_mk, quotMap_mk, quotMap_mk]
         have e : kerMap (g * h) x = kerMap g (kerMap h x) := Subtype.ext (by
           rw [kerMap_apply, kerMap_apply, kerMap_apply, Subgroup.coe_mul, Units.val_mul,
             Matrix.mulVec_mulVec])

@@ -19,12 +19,10 @@ theorem s11_card_centralizer_equiv {A B : Type*} [Group A] [Group B] (φ : A ≃
   refine Nat.card_congr
     { toFun := fun k => ⟨φ.symm k, by
         rw [mem_centralizer_singleton_iff]
-        have := mem_centralizer_singleton_iff.1 k.2
-        apply φ.injective
-        simpa using this⟩
+        simpa using (mem_centralizer_singleton_iff.1 k.2).map φ.symm⟩
       invFun := fun k => ⟨φ k, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          mem_centralizer_singleton_iff.1 k.2]⟩
+        rw [mem_centralizer_singleton_iff]
+        exact (mem_centralizer_singleton_iff.1 k.2).map φ⟩
       left_inv := fun k => by ext; simp
       right_inv := fun k => by ext; simp }
 

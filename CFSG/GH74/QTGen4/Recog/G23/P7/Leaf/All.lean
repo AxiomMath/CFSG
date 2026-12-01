@@ -44,9 +44,12 @@ instance : G23Leaf LeafVertexLetters := ⟨leafVertexLetters⟩
 instance : G23Leaf LeafTriClassify := ⟨leafTriClassify⟩
 
 theorem g23AtInv_holds : G23AtInvStmt :=
-  g23AtInv_of_leaves leafLettersH leafHFacts leafHCharTable leafZFitting leafOneClass
-    leafVertexCores leafPbarMixed leafFourClasses leafCor37 leafStepALocal leafSuzukiCoherence
-    leafSuzukiIntegers leafStepAArith leafB27Abelian leafB27Normalizer leafB27Contradiction
+  g23AtInv_of_leaves (leafLettersH (inferInstance : G23Leaf LeafHR)) leafHFacts leafHCharTable leafZFitting leafOneClass
+    (leafVertexCores (inferInstance : G23Leaf LeafSylow2Cent))
+    (leafPbarMixed (inferInstance : G23Leaf LeafSylow2Cent)) leafFourClasses
+    leafCor37 leafStepALocal leafSuzukiCoherence leafSuzukiIntegers leafStepAArith
+    leafB27Abelian leafB27Normalizer
+    (leafB27Contradiction (inferInstance : G23Leaf LeafGL3Facts))
     leafMStruct leafLoc5 leafTriLetters leafTriCosetBound leafTriNative leafGhatInvolCent
     ghat_simple ghat_card ghat_involutions_conj (fun e => lieModel_of_mulEquiv_native e)
     not_isSolvable_SL32

@@ -35,7 +35,7 @@ theorem pow_apply_plane {W : Type} [AddCommGroup W] [Module K W] {E : Type} [Fie
   induction n generalizing z with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, hφ, ih, ← mul_assoc, ← pow_add, mul_add, mul_one]
+    rw [pow_succ, mul_apply_eq_comp, hφ, ih, ← mul_assoc, ← pow_add, mul_add, mul_one]
 
 end Restrict
 
@@ -120,7 +120,7 @@ theorem exists_sector_planes (hp : p.Prime) (hp3 : 3 < p) (hpl : p ≠ ringChar 
     have hpw : ∀ n : ℕ, (ρ b ^ n) w = w := fun n => by
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hw, ih]
+      | succ n ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
     rw [← hρy, hk y, hpw]
   obtain ⟨ι, hι, φ', s, hs0, hinj, hnorm, horth, hact, hspan, hreg⟩ :=
     hβ.exists_plane_family hp hp3 hpq hfixβ hE hζ

@@ -18,12 +18,12 @@ variable (D : GHSylow Y)
 omit [Finite Y] in
 theorem E_le_Y1 : D.E ≤ D.Y1 := by
   rintro _ ⟨e, he, rfl⟩
-  exact mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, SE.l_comm_E e he])
+  exact mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← map_mul, ← map_mul, SE.l_comm_E e he])
 
 omit [Finite Y] in
 theorem F_le_Y1 : D.F ≤ D.Y1 := by
   rintro _ ⟨f, hf, rfl⟩
-  exact mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, SE.l_comm_F f hf])
+  exact mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← map_mul, ← map_mul, SE.l_comm_F f hf])
 
 abbrev Et : Subgroup D.Xt := (D.E.subgroupOf D.Y1).map D.piX
 

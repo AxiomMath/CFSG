@@ -233,7 +233,7 @@ theorem exists_pow_mem_O0 (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8Inne
   have h2 := (hII _ hq.2 d.zbar hz2 d.zbar_ne_one).2
   have hyC : Eight.oddBarAction h.J ⟨y, hyN⟩ ∈
       centralizer ({MulAut.conj d.zbar} : Set (MulAut (h.J ⧸ pPrimeCore 2 h.J))) := by
-    rw [mem_centralizer_singleton_iff, ← hσbz, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hσbz, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hyz
   obtain ⟨m, hm⟩ := h2 ⟨_, hyC⟩

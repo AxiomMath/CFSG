@@ -22,7 +22,7 @@ theorem sup_centralizer_eq_top_of_surjective {S M : Type} [Group S] [Group M] (�
     rintro v _ ⟨x, hx, rfl⟩
     have hx' : x ∈ centralizer ({v} : Set S) := hx
     rw [Subgroup.mem_centralizer_singleton_iff] at hx' ⊢
-    rw [← map_mul, ← map_mul, hx']
+    exact hx'.map π
   have h2 := congrArg (Subgroup.map π) h
   rw [Subgroup.map_top_of_surjective π hπ, Subgroup.map_sup, Subgroup.map_sup] at h2
   refine eq_top_iff.2 (h2.symm.le.trans (sup_le_sup (sup_le_sup (hle v₁) (hle v₂)) ?_))

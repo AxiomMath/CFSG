@@ -59,7 +59,7 @@ theorem ncard_conjOrbit_mul_card (H : Subgroup G) (a : G) :
     · rintro ⟨γ, rfl⟩
       exact ⟨γ, γ.2, rfl⟩
   have key : ∀ x : G, x ∈ Subgroup.centralizer ({a} : Set G) ↔ x * a * x⁻¹ = a := fun x => by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have hcard : Nat.card {γ : H // H.subtype γ * a * (H.subtype γ)⁻¹ = a} =
       Nat.card (H ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) :=
     Nat.card_congr

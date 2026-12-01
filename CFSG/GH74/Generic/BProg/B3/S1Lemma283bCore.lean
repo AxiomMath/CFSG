@@ -248,7 +248,7 @@ theorem s1_lemma283b_of_table (hT : KG531Table) (hc : Ctx21 G x K A a D J)
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
       ⟨j, Subgroup.mem_subgroupOf.2 (hJiJ (Subgroup.mem_subgroupOf.1 hj)), rfl⟩⟩
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hjK : (j : G) ∈ K := (hJiK (Subgroup.mem_subgroupOf.1 hj)).1

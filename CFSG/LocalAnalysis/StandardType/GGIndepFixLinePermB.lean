@@ -193,7 +193,7 @@ private lemma l6kp_disp {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   · intro v
     simp
   · intro a b _ _ ha hb v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h : a (b v) - v = (a (b v) - b v) + (b v - v) := by abel
     rw [h]
     exact Submodule.add_mem _ (ha (b v)) (hb v)
@@ -317,7 +317,7 @@ noncomputable def l6kp_eta {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V
     simp
   map_mul' g k := by
     ext y
-    simp [l6kp_phi, LinearEquiv.mul_apply]
+    simp [l6kp_phi]
 
 private lemma l6kp_eta_apply {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}

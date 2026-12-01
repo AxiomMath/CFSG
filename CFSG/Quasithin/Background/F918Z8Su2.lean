@@ -32,7 +32,7 @@ theorem d321s_rk_le_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat
   unfold rk
   have hpos : 0 < Nat.card G := Nat.card_pos
   generalize Nat.card G = n at h hpos
-  interval_cases n <;> simp
+  interval_cases n <;> simp [padicValNat]
 
 theorem d321s_comm_aux {G : Type*} [CommGroup G] (p q r : G) :
     (p * q⁻¹) * (r * p⁻¹) * (q * r⁻¹) = 1 := by

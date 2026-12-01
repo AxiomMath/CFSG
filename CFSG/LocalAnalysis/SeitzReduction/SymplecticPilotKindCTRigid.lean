@@ -180,25 +180,25 @@ theorem commute_of_commute_one_add {M X : Matrix (Fin n) (Fin n) K}
 theorem mul_apply_of_row {M : Matrix (Fin n) (Fin n) K} {a : Fin n} {c : K}
     (h : ∀ j, M a j = if j = a then c else 0) (X : Matrix (Fin n) (Fin n) K) (b : Fin n) :
     (M * X) a b = c * X a b := by
-  rw [mul_apply, Finset.sum_eq_single a (fun k _ hk => by rw [h k, ite_eq_right hk, zero_mul])
+  rw [Matrix.mul_apply, Finset.sum_eq_single a (fun k _ hk => by rw [h k, ite_eq_right hk, zero_mul])
     (fun h' => absurd (Finset.mem_univ a) h'), h a, ite_eq_left rfl]
 
 theorem mul_apply_of_col {M : Matrix (Fin n) (Fin n) K} {b : Fin n} {c : K}
     (h : ∀ i, M i b = if i = b then c else 0) (X : Matrix (Fin n) (Fin n) K) (a : Fin n) :
     (X * M) a b = X a b * c := by
-  rw [mul_apply, Finset.sum_eq_single b (fun k _ hk => by rw [h k, ite_eq_right hk, mul_zero])
+  rw [Matrix.mul_apply, Finset.sum_eq_single b (fun k _ hk => by rw [h k, ite_eq_right hk, mul_zero])
     (fun h' => absurd (Finset.mem_univ b) h'), h b, ite_eq_left rfl]
 
 theorem mul_apply_of_row_perm {M : Matrix (Fin n) (Fin n) K} {a a' : Fin n}
     (h : ∀ j, M a j = if j = a' then 1 else 0) (X : Matrix (Fin n) (Fin n) K) (b : Fin n) :
     (M * X) a b = X a' b := by
-  rw [mul_apply, Finset.sum_eq_single a' (fun k _ hk => by rw [h k, ite_eq_right hk, zero_mul])
+  rw [Matrix.mul_apply, Finset.sum_eq_single a' (fun k _ hk => by rw [h k, ite_eq_right hk, zero_mul])
     (fun h' => absurd (Finset.mem_univ a') h'), h a', ite_eq_left rfl, one_mul]
 
 theorem mul_apply_of_col_perm {M : Matrix (Fin n) (Fin n) K} {b b' : Fin n}
     (h : ∀ i, M i b = if i = b' then 1 else 0) (X : Matrix (Fin n) (Fin n) K) (a : Fin n) :
     (X * M) a b = X a b' := by
-  rw [mul_apply, Finset.sum_eq_single b' (fun k _ hk => by rw [h k, ite_eq_right hk, mul_zero])
+  rw [Matrix.mul_apply, Finset.sum_eq_single b' (fun k _ hk => by rw [h k, ite_eq_right hk, mul_zero])
     (fun h' => absurd (Finset.mem_univ b') h'), h b', ite_eq_left rfl, mul_one]
 
 end Commute

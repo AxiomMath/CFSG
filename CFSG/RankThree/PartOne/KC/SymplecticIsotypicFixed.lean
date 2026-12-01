@@ -88,7 +88,7 @@ theorem exists_smul_of_commute_sesqUnitaryGroup_alt {B : LinearMap.BilinForm K W
       rw [← bilinIsometryGroup_eq_sesqUnitaryGroup]
       exact symplecticTransvection_mem_bilinIsometryGroup hB v _
     have hcomm := congrArg (fun f : Module.End K W => f u) (h T hTmem).eq
-    simp only [Module.End.mul_apply] at hcomm
+    simp only [mul_apply_eq_comp] at hcomm
     have hTu : (T : Module.End K W) u = u + v := by
       rw [hT, symplecticTransvection_apply, inv_mul_cancel₀ hu, one_smul]
     rw [hTu, map_add, hT, symplecticTransvection_apply] at hcomm

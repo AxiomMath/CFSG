@@ -106,8 +106,8 @@ theorem isSolvable_of_comap_commutator_comm {G Q : Type*} [Group G] [Group Q] (�
     rw [Subgroup.mem_bot]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (h a ha b hb)
   refine ⟨⟨2, ?_⟩⟩
-  have h2 : (derivedSeries ↥X 2).map X.subtype = ⁅⁅X, X⁆, ⁅X, X⁆⁆ := by
-    have : derivedSeries ↥X 2 = ⁅⁅(⊤ : Subgroup ↥X), ⊤⁆, ⁅(⊤ : Subgroup ↥X), ⊤⁆⁆ := rfl
+  have h2 : (Subgroup.derivedSeries ↥X 2).map X.subtype = ⁅⁅X, X⁆, ⁅X, X⁆⁆ := by
+    have : Subgroup.derivedSeries ↥X 2 = ⁅⁅(⊤ : Subgroup ↥X), ⊤⁆, ⁅(⊤ : Subgroup ↥X), ⊤⁆⁆ := rfl
     rw [this]
     simp only [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
   have h3 : ⁅⁅X, X⁆, ⁅X, X⁆⁆ = ⊥ := by

@@ -85,7 +85,7 @@ private lemma ct_f1_fixed_closure {V : Type} [AddCommGroup V] [Module (ZMod 3) V
       exact hv i
   | one => simp
   | mul x y _ _ ihx ihy =>
-      rw [LinearEquiv.mul_apply, ihy, ihx]
+      rw [mul_apply_eq_comp, ihy, ihx]
   | inv x _ ih =>
       change x.symm v = v
       rw [LinearEquiv.symm_apply_eq]

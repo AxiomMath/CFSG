@@ -61,7 +61,7 @@ theorem finrank_ne_one (hQ : (polarBilin Q).Nondegenerate) : finrank K W ≠ 1 :
   obtain ⟨x, hx⟩ := exists_ne (0 : W)
   apply hx
   refine eq_zero_of_polar_eq_zero hQ fun y => ?_
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' x hx).mp h1 y
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' x hx).mp h1 y
   rw [polar_smul_right, polar_self, two_nsmul, CharTwo.add_self_eq_zero, smul_zero]
 
 omit [Finite K] in
@@ -136,7 +136,7 @@ theorem eq_one_of_commute_orthDerived (hQ : (polarBilin Q).Nondegenerate) (h3 : 
     fun g hg v => by
       have := hzc g (supportedDerived_top_le hg)
       show z (g v) = g (z v)
-      rw [← LinearEquiv.mul_apply, this, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, this, mul_apply_eq_comp]
   have hFQ : ∀ v, Q (z.toAddEquiv v) = (1 : K) * (RingEquiv.refl K) (Q v) := fun v => by
     rw [one_mul]
     exact map_of_mem hzO v

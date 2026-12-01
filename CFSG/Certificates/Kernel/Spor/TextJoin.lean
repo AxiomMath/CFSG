@@ -69,23 +69,23 @@ theorem stepC_nl (hb : Nat.blt e n = false) (hn : Nat.beq (Char.toNat ch) 10 = t
       bAnd(cmpC start cnt F L acc, ih (Nat.succ L) 0 0 0 0) := by
   unfold stepC
   rw [strictB_eq]
-  try dsimp only
+  dsimp only
   rw [hb, hn]
 
 theorem stepC_bad1 (hb : Nat.blt e n = false) (hn : Nat.beq (Char.toNat ch) 10 = false) :
     stepC wd n w start cnt F ch tl ih L e t v acc = false := by
   unfold stepC
   rw [strictB_eq]
-  try dsimp only
+  dsimp only
   rw [hb, hn]
 
 theorem stepC_bad2 (hb : Nat.blt e n = true) (hh : Nat.blt (hexV (Char.toNat ch)) 16 = false) :
     stepC wd n w start cnt F ch tl ih L e t v acc = false := by
   unfold stepC
   rw [strictB_eq]
-  try dsimp only
+  dsimp only
   rw [hb]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [hh]
 
@@ -95,12 +95,12 @@ theorem stepC_dig (hb : Nat.blt e n = true) (hh : Nat.blt (hexV (Char.toNat ch))
       ih L e (Nat.succ t) (Nat.add (Nat.mul v 16) (hexV (Char.toNat ch))) acc := by
   unfold stepC
   rw [strictB_eq]
-  try dsimp only
+  dsimp only
   rw [hb]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [hh]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [ht]
 
@@ -110,15 +110,15 @@ theorem stepC_bad3 (hb : Nat.blt e n = true) (hh : Nat.blt (hexV (Char.toNat ch)
     stepC wd n w start cnt F ch tl ih L e t v acc = false := by
   unfold stepC
   rw [strictB_eq]
-  try dsimp only
+  dsimp only
   rw [hb]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [hh]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [ht]
-  try dsimp only
+  dsimp only
   rw [hv]
 
 theorem stepC_ent (hb : Nat.blt e n = true) (hh : Nat.blt (hexV (Char.toNat ch)) 16 = true)
@@ -129,17 +129,17 @@ theorem stepC_ent (hb : Nat.blt e n = true) (hh : Nat.blt (hexV (Char.toNat ch))
         (Nat.lor acc (Nat.shiftLeft (Nat.add (Nat.mul v 16) (hexV (Char.toNat ch))) (Nat.mul w e))) := by
   unfold stepC
   rw [strictB_eq]
-  try dsimp only
+  dsimp only
   rw [hb]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [hh]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
   rw [ht]
-  try dsimp only
+  dsimp only
   rw [hv]
-  try dsimp only
+  dsimp only
   rw [strictB_eq]
 
 end Steps
@@ -204,7 +204,7 @@ theorem sim (wd n w la s1 c1 s2 c2 d : Nat) (F1 F2 : Nat → Nat)
         obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
         have hle := run_le wd n w la s1 c1 F1 A _ _ _ _ _ h2
         rw [← hc L acc (Nat.le_refl L) (by omega), h1]
-        try dsimp only
+        dsimp only
         have e1 : Nat.succ (L + d) = Nat.succ L + d := (Nat.succ_add L d).symm
         rw [e1]
         exact sim wd n w la s1 c1 s2 c2 d F1 F2 K A _ _ _ _ _ h2 (fun _ => rfl) (fun _ => rfl)
@@ -245,11 +245,11 @@ theorem hexBind_append {A B : List Char} {wd n w la lb : Nat} {F G : Nat → Nat
   obtain ⟨-, hB2⟩ := (bAnd_iff _ _).1 hB
   obtain ⟨-, hB⟩ := (bAnd_iff _ _).1 hB2
   rw [hw]
-  try dsimp only
+  dsimp only
   have hle : Nat.ble (Nat.add 0 (la + lb)) (la + lb) = true :=
     Nat.ble_eq.mpr (by change 0 + (la + lb) ≤ la + lb; omega)
   rw [hle]
-  try dsimp only
+  dsimp only
   rw [run_eq] at hA hB ⊢
   rw [rec_append (fun _ _ _ _ => rfl)]
   have sA := sim wd n w la 0 la 0 (la + lb) 0 F
@@ -279,9 +279,9 @@ theorem hexBind_append {A B : List Char} {wd n w la lb : Nat} {F G : Nat → Nat
           omega
       unfold cmpC
       rw [h0, h0', h1, h2]
-      try dsimp only
+      dsimp only
       rw [h3]
-      try dsimp only
+      dsimp only
       have e : Nat.sub (Nat.sub (L' + la) 0) la = Nat.sub L' 0 := by
         change L' + la - 0 - la = L' - 0
         omega

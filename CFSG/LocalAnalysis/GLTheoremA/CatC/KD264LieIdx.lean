@@ -246,7 +246,8 @@ theorem overEight_of_fieldSize_eq_eight {d : TauCeti.LieTypeIndex} (h : fieldSiz
   rcases d with ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | q | q | q | q | q | q | q | m | m | m | _ <;>
     simp only [fieldSize] at h
   all_goals first
-    | simp [overEight] at h ⊢; all_goals exact h
+    | (simp [overEight] at h ⊢; exact h)
+    | (simp at h)
     | exact absurd ⟨m, rfl⟩ hS
     | (exfalso
        have h' : 3 ^ (2 * m + 1) = 2 ^ 3 := by norm_num at h ⊢; exact h

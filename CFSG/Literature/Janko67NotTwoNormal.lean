@@ -143,6 +143,7 @@ theorem exists_conj_mem_M_ne {G : Type} [Group G] [Finite G]
         rw [Setting.M, Subgroup.mem_centralizer_singleton_iff]
         exact hcomm.symm
       have hw_eq : g * S.z * g⁻¹ = S.z := hW' g hwM
+      show g * S.z = S.z * g
       have h := congrArg (fun x => x * g) hw_eq
       simpa [mul_assoc] using h
     · change S.M ≤

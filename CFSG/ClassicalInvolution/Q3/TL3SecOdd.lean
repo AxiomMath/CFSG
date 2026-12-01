@@ -91,8 +91,9 @@ theorem centralizer_mk_eq (hNodd : Odd (Nat.card ↥N)) {t : Y} (ht : t * t = 1)
     · have h2 : QuotientGroup.mk' N (n ^ k) = 1 := (QuotientGroup.eq_one_iff (n ^ k)).mpr hmN
       rw [map_mul, map_inv, h2, inv_one, one_mul]
   · rintro ⟨g', hg', hgg⟩
-    have hg'' : g' * t = t * g' := Subgroup.mem_centralizer_singleton_iff.mp hg'
-    rw [← hgg, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg'']
+    have hg'' : Commute g' t := Subgroup.mem_centralizer_singleton_iff.mp hg'
+    rw [← hgg, Subgroup.mem_centralizer_singleton_iff]
+    exact hg''.map (QuotientGroup.mk' N)
 
 variable {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
@@ -129,8 +130,8 @@ theorem datum (hd : TightDatum R S t) (hNodd : Odd (Nat.card ↥N)) :
   have hcent : R.map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)).map (QuotientGroup.mk' N)
   have htN : t ∉ N := by
     intro h
     have hZ : IsPGroup 2 ↥(Subgroup.zpowers t) :=

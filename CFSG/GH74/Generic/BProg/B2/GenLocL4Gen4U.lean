@@ -119,7 +119,7 @@ theorem conjHom_mem_of_det (C : Matrix (Fin 4) (Fin 4) K) (A t : primeFormUnitar
 
 theorem isPrimeFormGram_one : IsPrimeFormGram (1 : GL (Fin 4) K) := by
   refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, one_apply]
+  rw [Units.val_one, Matrix.one_apply]
   split_ifs
   · exact one_mem _
   · exact zero_mem _

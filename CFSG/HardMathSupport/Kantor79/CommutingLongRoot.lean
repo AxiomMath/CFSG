@@ -19,20 +19,20 @@ theorem IsLongRootElement.sub_one_eq_rootEnd {Q : QuadraticForm K E} {x : E ≃�
   obtain ⟨a, b, hQa, hQb, hab, -, -, -, hform⟩ := hx
   refine ⟨a, b, hQa, hQb, hab, ?_⟩
   ext v
-  rw [LinearMap.sub_apply, Module.End.one_apply, rootEnd_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, rootEnd_apply]
   have hxapp : (x : E →ₗ[K] E) v = x v := rfl
   rw [hxapp, hform v]
   abel
 
 private theorem one_add_one_end : ((1 : E →ₗ[K] E) + 1) = 0 := by
   ext v
-  simp only [LinearMap.add_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self]
   calc v + v = (2 : K) • v := (two_smul K v).symm
     _ = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
 
 private theorem neg_one_end : ((-1 : E →ₗ[K] E)) = 1 := by
   ext v
-  simp only [LinearMap.neg_apply, Module.End.one_apply]
+  simp only [LinearMap.neg_apply, one_apply_eq_self]
   rw [neg_eq_iff_add_eq_zero]
   calc v + v = (2 : K) • v := (two_smul K v).symm
     _ = 0 := by rw [CharTwo.two_eq_zero, zero_smul]
@@ -76,7 +76,7 @@ theorem movedSpace_le_orthogonal_of_commute {Q : QuadraticForm K E} {x y : E ≃
     exact rootEnd_self_adjoint Q a b s (q t)
   have hcomm_apply : p (q t) = q (p t) := by
     have := congrArg (fun f : E →ₗ[K] E => f t) hpq
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hpq_mem : p (q t) ∈ movedSpace x ⊓ movedSpace y := by
     refine ⟨?_, ?_⟩
     · exact ⟨q t, rfl⟩

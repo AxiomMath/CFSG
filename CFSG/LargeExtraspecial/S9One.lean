@@ -118,7 +118,7 @@ theorem apply_sub_mem_Vone_of_fix (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t)) {x : 
     have hw₁ : (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ Y := sub_mem (hτY w hw) hw
     have hu' : u = secMk X hw₁ := Subtype.ext (by
       rw [coe_secMk]
-      simp only [Submodule.coe_subtype, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [Submodule.coe_subtype, LinearMap.sub_apply, one_apply_eq_self,
         LinearEquiv.coe_coe] at hwe
       exact hwe.symm)
     rw [hu']
@@ -126,7 +126,7 @@ theorem apply_sub_mem_Vone_of_fix (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t)) {x : 
       apply_mem_Wone hCE H hNo C ht ht1 hVQ hSp hh hb r.2 hw
     refine ⟨_, ⟨((r : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w, hrY, rfl⟩, ?_⟩
     rw [Submodule.coe_subtype, hρ e r hr.symm _ hw₁]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
     obtain ⟨k, hk⟩ := MonoidHom.mem_range.mp hτM
     have hτR : τ * r * τ⁻¹ ∈ Rbar S g t := by
       have := conj_mem_Rbar (k := k) (by rw [hk]; exact hτt) r.2

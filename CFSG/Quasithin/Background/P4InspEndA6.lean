@@ -80,8 +80,8 @@ theorem p4inspend_a6_outer {K : Type*} [Group K] (e : K ≃* ↥(alternatingGrou
       have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       rw [Sylow.card_eq_multiplicity, hKcard, Nat.factorization_def _ Nat.prime_two]
       have : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-      rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
       norm_num
     have hCP : C ≤ (P : Subgroup K) := fun x hx => ((hC x).1 hx).1
     have hd8 : Nat.card ↥C ∣ 8 := hP8 ▸ Subgroup.card_dvd_of_le hCP

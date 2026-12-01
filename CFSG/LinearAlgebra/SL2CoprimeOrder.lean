@@ -140,7 +140,7 @@ theorem pow_card_sub_one_or_pow_card_add_one (A : Matrix (Fin 2) (Fin 2) k) (hA 
       have hq1 : 1 < q := by rw [hq]; exact Fintype.one_lt_card
       have hP0 : (X ^ q - X : (AdjoinRoot A.charpoly)[X]) ≠ 0 := by
         intro h
-        have h1 := FiniteField.X_pow_card_sub_X_natDegree_eq (AdjoinRoot A.charpoly) hq1
+        have h1 := natDegree_X_pow_sub_X (R := AdjoinRoot A.charpoly) hq1
         rw [h, natDegree_zero] at h1
         omega
       have hmem : ∀ x : AdjoinRoot A.charpoly,
@@ -158,7 +158,7 @@ theorem pow_card_sub_one_or_pow_card_add_one (A : Matrix (Fin 2) (Fin 2) k) (hA 
           exact hθk ⟨c, hc⟩), Finset.card_map, Finset.card_univ, ← hq] at hcard
       have h2 := (Multiset.toFinset_card_le _).trans (card_roots'
         (X ^ q - X : (AdjoinRoot A.charpoly)[X]))
-      rw [FiniteField.X_pow_card_sub_X_natDegree_eq _ hq1] at h2
+      rw [natDegree_X_pow_sub_X (R := AdjoinRoot A.charpoly) hq1] at h2
       omega
     have hχ' : A.charpoly = X ^ 2 - C A.trace * X + 1 := by
       rw [Matrix.charpoly_fin_two, hA, C_1]

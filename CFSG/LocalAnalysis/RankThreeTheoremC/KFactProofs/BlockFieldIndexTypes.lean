@@ -166,6 +166,7 @@ theorem commutator_alternatingGroup_self {n : ℕ} (hn : 5 ≤ n) :
   rwa [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h'
 
 theorem center_alternatingGroup_five : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 5)))
     with h | h
   · exact h

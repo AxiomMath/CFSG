@@ -284,7 +284,7 @@ private lemma w172_avg {A : Subgroup (LGL 2 W)} (hodd : Odd (Nat.card A))
     intro b hb v
     rw [hPav, hPav, map_sum]
     refine (Fintype.sum_equiv (Equiv.mulLeft (⟨b, hb⟩ : A)) _ _ fun a => ?_).symm
-    simp [mul_inv_rev, LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+    simp [mul_inv_rev, LinearEquiv.symm_apply_apply]
   refine ⟨LinearMap.ker Pav, fun a ha w hw => ?_, ?_⟩
   · rw [LinearMap.mem_ker] at hw ⊢
     rw [hPavequiv a ha, hw, map_zero]
@@ -344,7 +344,7 @@ private lemma w172_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGro
       rw [LinearMap.mem_ker] at hx ⊢
       have hc := hRS (E (ψ g)) ⟨g, rfl⟩ a
       have := congrArg (fun r : Module.End (ZMod 2) M => r x) hc
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [hx, map_zero] at this
       exact this
     rcases hsimple _ hker with hbot | htop
@@ -354,7 +354,7 @@ private lemma w172_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGro
       have hbx : (b : Module.End (ZMod 2) M) x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
         rw [LinearMap.mem_ker]
         have := congrArg (fun r : Module.End (ZMod 2) M => r x) hab'
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       rw [hbot, Submodule.mem_bot] at hbx
       simpa using hbx
     · exfalso
@@ -371,7 +371,7 @@ private lemma w172_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGro
   have : IsDomain (Subring.closure S) := NoZeroDivisors.to_isDomain _
   let f : Polynomial (Subring.closure S) := Polynomial.X ^ p - Polynomial.C 1
   have hf0 : f ≠ 0 := Polynomial.X_pow_sub_C_ne_zero hp.pos 1
-  have hfdeg : f.natDegree = p := Polynomial.natDegree_X_pow_sub_C
+  have hfdeg : f.natDegree = p := Polynomial.natDegree_X_pow_sub_C (1 : Subring.closure S)
   let rts : Finset (Subring.closure S) := f.roots.toFinset
   have hrts : ∀ r : Subring.closure S, r ^ p = 1 → r ∈ rts := by
     intro r hr

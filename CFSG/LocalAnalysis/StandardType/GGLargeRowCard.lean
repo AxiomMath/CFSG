@@ -7,7 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResXDichotomyDefs
 import CFSG.LocalAnalysis.StandardType.GGRCCardJoin
 import CFSG.LocalAnalysis.StandardType.GGRCWeylCard
 import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import TauCeti.GroupTheory.Coxeter.Length
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 
 public section
@@ -82,7 +83,7 @@ lemma l04fFRC_card_coxeterG2 : Nat.card (CoxeterMatrix.G₂).Group = 12 := by
     rw [cs.orderOf_simple_mul_simple]
     decide
   have hgen : Subgroup.closure ({cs.simple 0, cs.simple 1} : Set (CoxeterMatrix.G₂).Group) = ⊤ := by
-    rw [← cs.subgroup_closure_range_simple]
+    rw [← cs.subgroupClosure_range_simple]
     congr 1
     ext x
     simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]

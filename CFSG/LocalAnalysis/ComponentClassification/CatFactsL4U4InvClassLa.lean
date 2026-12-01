@@ -89,8 +89,7 @@ theorem exists_mul_eq_mul_stdN {c : F} (hc : ¬ IsSquare c) {X : Matrix (Fin 4) 
     have hg' : g 0 • v₁ + g 1 • (X *ᵥ v₁) + (g 2 • v₂ + g 3 • (X *ᵥ v₂)) = 0 := by
       rw [← hg]
       ext i
-      simp [Fin.sum_univ_four, hP, hcol]
-      ring
+      fin_cases i <;> simp [Fin.sum_univ_four, hP, hcol, Function.swap] <;> ring
     have hWX : ∀ w ∈ W, X *ᵥ w ∈ W := by
       intro w hw
       rw [hW] at hw ⊢
@@ -191,10 +190,10 @@ theorem exists_frame_t1_L4 (hK : ringChar F ≠ 2) {X : Matrix (Fin 4) (Fin 4) F
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   rw [Module.finrank_fin_fun] at hsum
   have hTp : ∀ v ∈ LinearMap.ker (toLin' X - 1), toLin' X v = (1 : F) • v := fun v hv => by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [one_smul, hv]
   have hTm : ∀ v ∈ LinearMap.ker (toLin' X + 1), toLin' X v = (-1 : F) • v := fun v hv => by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := det_eq_of_isCompl_smul hc hTp hTm
@@ -216,7 +215,7 @@ theorem exists_frame_t1_L4 (hK : ringChar F ≠ 2) {X : Matrix (Fin 4) (Fin 4) F
     have hker : LinearMap.ker (toLin' (-X) - 1) = LinearMap.ker (toLin' X + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply,
-        Module.End.one_apply, toLin'_apply, Matrix.neg_mulVec]
+        one_apply_eq_self, toLin'_apply, Matrix.neg_mulVec]
       constructor <;> intro h <;> linear_combination -h
     obtain ⟨P, hP⟩ := exists_frame_of_finrank_three hK hYY (by rw [hker, h3])
     exact ⟨P, -1, Or.inr rfl, by rw [neg_one_smul]; exact hP⟩

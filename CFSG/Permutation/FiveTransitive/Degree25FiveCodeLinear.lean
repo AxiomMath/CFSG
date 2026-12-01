@@ -116,7 +116,7 @@ theorem standardFiveCode_weight_preserving_order_ne_five
         rfl
       let f : Function.End (standardFiveWeightClass k) :=
         w.toFun
-      have hfpow : f ^ 5 = 1 := by
+      have hfpow : f^[5] = id := by
         funext v
         change w.toFun^[5] v = v
         have hwapp : (w ^ 5) v = v := by
@@ -439,7 +439,7 @@ theorem standardFiveCode_weight_preserving_order_ne_five
       induction n with
       | zero => simp
       | succ n ih =>
-          rw [pow_succ, LinearEquiv.mul_apply, hgl,
+          rw [pow_succ, mul_apply_eq_comp, hgl,
             map_smul, ih, smul_smul, pow_succ]
           rw [mul_comm]
     rw [hiterate 5] at hgpowApply

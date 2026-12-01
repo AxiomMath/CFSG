@@ -299,7 +299,7 @@ theorem commute_bMatR_of_adConj_eq_one {L : Type*} [Field L]
     (g : Matrix (Fin 26) (Fin 26) L) * bMatR L s =
       bMatR L s * (g : Matrix (Fin 26) (Fin 26) L) := by
   have hs := congrArg (fun f : Module.End L (RootModule .F4 L) => f (posVec .F4 L s)) hg
-  simp only [Module.End.one_apply] at hs
+  simp only [one_apply_eq_self] at hs
   rw [adOp_posVec] at hs
   have hcoord : ∀ u : Fin 52, coord u ((g : Matrix (Fin 26) (Fin 26) L) * bMatR L s *
       ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 26) L) : Matrix (Fin 26) (Fin 26) L)) =

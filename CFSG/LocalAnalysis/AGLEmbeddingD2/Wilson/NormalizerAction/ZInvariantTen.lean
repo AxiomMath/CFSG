@@ -57,7 +57,7 @@ theorem ten_dvd_finrank_of_invariant_of_no_fixed {V : Type*} [AddCommGroup V] [M
     | zero => intro s; rfl
     | succ n ih =>
       intro s
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   refine ten_dvd_finrank_of_pow_eleven T ?_ fun m hm => ?_
   · refine LinearMap.ext fun s => Subtype.ext ?_
@@ -75,8 +75,8 @@ theorem aeval_apply_of_apply_eq_self {V : Type*} [AddCommGroup V] [Module (ZMod 
     have hpow : (c ^ n) s = s := by
       induction n with
       | zero => rfl
-      | succ n ih => rw [pow_succ, Module.End.mul_apply, hs, ih]
-    rw [aeval_monomial, Module.End.mul_apply, hpow, eval_monomial, one_pow, mul_one]
+      | succ n ih => rw [pow_succ, mul_apply_eq_comp, hs, ih]
+    rw [aeval_monomial, mul_apply_eq_comp, hpow, eval_monomial, one_pow, mul_one]
     rfl
 
 theorem ten_dvd_finrank_ker_aeval_of_fixed_trivial {V : Type*} [AddCommGroup V]
@@ -95,7 +95,7 @@ theorem ten_dvd_finrank_ker_aeval_of_fixed_trivial {V : Type*} [AddCommGroup V]
     rw [show (z : V →ₗ[ZMod 2] V) = Z from rfl] at *
     have h := (commute_aeval_of_commute hcomm f).eq
     have := congrArg (fun A : Module.End (ZMod 2) V => A s) h
-    simp only [Module.End.mul_apply, hs, map_zero] at this
+    simp only [mul_apply_eq_comp, hs, map_zero] at this
     exact this.symm
   · intro s hs hzs
     rw [LinearMap.mem_ker] at hs
@@ -120,7 +120,7 @@ theorem ten_dvd_finrank_ker_aeval_of_commute {V : Type*} [AddCommGroup V] [Modul
       | zero => intro v; rfl
       | succ n ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
         rfl
     refine LinearMap.ext fun v => ?_
     rw [hpow, hcr]
@@ -132,7 +132,7 @@ theorem ten_dvd_finrank_ker_aeval_of_commute {V : Type*} [AddCommGroup V] [Modul
   have hcU : ∀ u ∈ U, C u ∈ U := by
     intro u hu
     rw [hmemU] at hu ⊢
-    rw [← Module.End.mul_apply, hcomm.eq, Module.End.mul_apply, hu]
+    rw [← mul_apply_eq_comp, hcomm.eq, mul_apply_eq_comp, hu]
   have hCU : ∀ u ∈ U, C u = u := by
     let cU : Module.End (ZMod 2) U := C.restrict hcU
     have hcUr : cU ^ r = 1 := by

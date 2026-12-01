@@ -165,7 +165,7 @@ theorem exists_q8_statedProj_three {F : Type} [Field F] [Finite F] (hF : ringCha
   apply hQinj
   rw [h1, map_one]
   ext i j
-  simp [one_apply]
+  simp
 
 theorem exists_q8_statedProj_su_three {F : Type} [Field F] [Finite F] {q : ℕ}
     (hF : Nat.card F = q ^ 2) (hq : Odd q) :
@@ -216,7 +216,7 @@ theorem exists_q8_statedProj_su_three {F : Type} [Field F] [Finite F] {q : ℕ}
   apply hQinj
   rw [h1, map_one]
   ext i j
-  simp [one_apply]
+  simp
 
 theorem stated_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
     (ht : t = .PSL ∨ t = .PSU) (h : LieModel X t n p f) : StatedClassicalModel X t n p f :=

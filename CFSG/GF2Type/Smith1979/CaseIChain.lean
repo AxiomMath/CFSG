@@ -72,7 +72,7 @@ theorem isolated_of_omegaCase_sc {x : S.O} (hx : x ∈ S.Mbar)
   have hcomp : ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1) =
       ((E₁ : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) := by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, map_sub, hEE]
     abel
   have hmap : (commSpace E₁).map ((E : S.Qt →ₗ[ZMod 2] S.Qt) - 1) =
@@ -86,7 +86,7 @@ theorem isolated_of_omegaCase_sc {x : S.O} (hx : x ∈ S.Mbar)
     refine mem_commSpace.mpr ⟨E₁ w - w, ?_⟩
     have hEE' : ∀ v, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (E₁ v) = E₁ ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) v) :=
       hEE
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hEE']
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hEE']
   have hrk := S2.finrank_map_sub_one_add E (commSpace E₁)
   rw [hmap, hfW, hWV, inf_comm] at hrk
   have h3 := Submodule.finrank_mono hle

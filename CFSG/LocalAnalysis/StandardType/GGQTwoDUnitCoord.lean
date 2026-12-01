@@ -137,7 +137,7 @@ theorem ggQTwoDUnit_coords_of_perm (hTBF : GGTBFixInput)
     have h := congrArg (fun L₀ : DVec m ≃ₗ[ZMod 3] DVec m => L₀ (P (β (Additive.ofMul xBs))))
       (hPerm σ)
     rw [show (P * φ σ * P⁻¹) (P (β (Additive.ofMul xBs))) =
-      P (φ σ (β (Additive.ofMul xBs))) by simp [LinearEquiv.mul_apply]] at h
+      P (φ σ (β (Additive.ofMul xBs))) by simp [mul_apply_eq_comp]] at h
     have h2 : φ σ (β (Additive.ofMul xBs)) = β (Additive.ofMul xBs) := by
       have h3 : ((φ₀ σ : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) xBs = xBs := hxfix (φ₀ σ)
       have := congrArg (fun z : ↥Bs => β (Additive.ofMul z)) h3
@@ -188,7 +188,7 @@ theorem ggQTwoDUnit_coords_of_perm (hTBF : GGTBFixInput)
   have hP' : ∀ i, P' (dBasis m i) = t' i • dBasis m (π i) := by
     intro i
     change (S * P) (dBasis m i) = t' i • dBasis m (π i)
-    rw [LinearEquiv.mul_apply, hP i, map_smul]
+    rw [mul_apply_eq_comp, hP i, map_smul]
     change t i • (κ • dBasis m (π i)) = (t i * κ) • dBasis m (π i)
     rw [smul_smul]
   have hP'inv : ∀ i, P'⁻¹ (dBasis m i) = t' (π.symm i) • dBasis m (π.symm i) := by
@@ -216,7 +216,7 @@ theorem ggQTwoDUnit_coords_of_perm (hTBF : GGTBFixInput)
       dPerm m σ (P' (β (Additive.ofMul s)))
     have h := congrArg (fun L₀ : DVec m ≃ₗ[ZMod 3] DVec m => L₀ (P' (β (Additive.ofMul s))))
       (hP'conj σ)
-    simpa [φ, LinearEquiv.mul_apply, ggLin_apply_ofMul] using h
+    simpa [φ, mul_apply_eq_comp, ggLin_apply_ofMul] using h
   have hjoin : ∀ w ∈ dEven m, ∃ a ∈ ggAutomizerJoin L Bs 𝒦,
       ∀ s : ↥Bs, βL (Additive.ofMul (a s)) = w (βL (Additive.ofMul s)) := by
     intro w hw

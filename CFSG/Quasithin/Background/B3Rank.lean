@@ -52,7 +52,7 @@ theorem rank_data (hn : 5 ≤ n) (k : Mod) {L : List Tab} (hL : subOK n L = true
   have hK : ∀ x : Gp n, x ∈ subOf n L ↔ tab x ∈ L := fun x => mem_subOf hL
   have hrk : rk (subOf n L) = r := by
     unfold rk
-    rw [card_subOf hL, hlen, padicValNat.prime_pow]
+    rw [card_subOf hL, hlen, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hidx := index_fixV_mul_cntF k (subOK_spec hL).1 hK
   have hpos : 0 < cntF n k [idT n] := by
     rw [← cntF_id k]
@@ -67,11 +67,11 @@ theorem rank_data (hn : 5 ≤ n) (k : Mod) {L : List Tab} (hL : subOK n L = true
     rw [hidx, ← hcnt, mul_comm]
   have hrkIdx : rkIdx (fixV ((subOf n L).map (Mod.act n k))) = s := by
     unfold rkIdx
-    rw [hix, padicValNat.prime_pow]
+    rw [hix, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrk' : rk ((subOf n L).map (Mod.act n k)) = r := by
     unfold rk
     rw [Subgroup.card_map_of_injective (act_injective hn k), card_subOf hL, hlen,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   refine ⟨hrk, hrkIdx, ?_⟩
   unfold rAV
   rw [hrkIdx, hrk']

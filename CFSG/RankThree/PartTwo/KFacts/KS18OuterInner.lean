@@ -157,7 +157,7 @@ theorem perfectResidual_le_commutator (h : X ⊔ Subgroup.zpowers t = ⊤) :
     CFSG.perfectResidual Y ≤ ⁅X, X⁆ := by
   unfold CFSG.perfectResidual
   refine (iInf_le _ 2).trans ?_
-  rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ, derivedSeries_one]
+  rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
   exact Subgroup.commutator_mono (commutator_le_of_sup_zpowers h)
     (commutator_le_of_sup_zpowers h)
 

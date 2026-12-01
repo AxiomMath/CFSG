@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.FixedPointLifting
 public import CFSG.LocalAnalysis.SignalizerFunctor.IrreducibleAction
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantActions
 public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Algebra.Order.Star.Int
+
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
@@ -35,7 +35,7 @@ theorem abelian_cyclic_quotient_generation
     exact general_result (Nat.card GroupType) GroupType rfl coprime
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ target_card target_coprime
     let generated : Subgroup TargetType :=
       ⨆ (actorSubgroup : Subgroup ActorType)

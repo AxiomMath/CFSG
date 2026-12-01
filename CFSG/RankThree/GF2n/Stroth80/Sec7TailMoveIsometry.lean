@@ -84,7 +84,7 @@ theorem mul_comm_of_fixes (B : LinearMap.BilinForm K E) (u v : E ≃ₗ[K] E)
     (hr : LinearMap.range (opm v) ≤ T) (hk : B.orthogonal T ≤ LinearMap.ker (opm v)) :
     u * v = v * u := by
   ext q
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have hvq : opm v q ∈ T := hr (LinearMap.mem_range_self (opm v) q)
   have h1 : u (v q) - u q = v q - q := by
     have h := hT (opm v q) hvq

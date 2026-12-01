@@ -32,7 +32,9 @@ theorem s8d_range_le_of_diag (ι : ↥(alternatingGroup (Fin 5)) × ↥(alternat
     rw [s8d_conj_inl, map_mul, map_mul, map_inv]
     exact R.mul_mem (R.mul_mem (hd b) ha) (R.inv_mem (hd b))
   have hEtop : E = ⊤ := by
-    rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ _ E hEn with h | h
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal E with h | h
     · exfalso
       have : g ∈ E := (hE g).mpr hgR
       rw [h, Subgroup.mem_bot] at this
@@ -54,7 +56,9 @@ theorem s8d_hom_eq_of_diag (ι χ : ↥(alternatingGroup (Fin 5)) × ↥(alterna
     rw [hE] at ha ⊢
     rw [s8d_conj_inl, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, ha, hd b]
   have hEtop : E = ⊤ := by
-    rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ _ E hEn with h | h
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal E with h | h
     · exfalso
       have : g ∈ E := (hE g).mpr hgi
       rw [h, Subgroup.mem_bot] at this

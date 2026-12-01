@@ -213,6 +213,6 @@ theorem linearIndependent_of_pivots {ι : Type*} [Fintype ι] (f : ι → Cube K
 theorem finrank_cube : Module.finrank K (Cube K) = 20 := by
   rw [Module.finrank_eq_nat_card_basis (cubeBasis K), Set.powersetCard.card,
     Nat.card_eq_fintype_card, Fintype.card_fin]
-  all_goals decide
+  decide
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube

@@ -25,7 +25,7 @@ private theorem rk_eq_of_realM_aux {W : Subgroup V}
   have e2 := card_sec_mul (bot_le : (⊥ : Subgroup V) ≤ W)
   rw [Subgroup.card_bot, mul_one, e1] at e2
   unfold rk
-  rw [← e2, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, ← e2, Nat.multiplicity_prime_pow]
 
 private theorem map_eq_or_eq_aux (hn3 : 3 ≤ n) (hπ : Function.Bijective π)
     (hV : ∀ v : V, v ^ 2 = 1) {W W' : Subgroup V}

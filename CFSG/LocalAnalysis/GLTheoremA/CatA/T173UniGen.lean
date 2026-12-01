@@ -30,7 +30,7 @@ theorem apply_mem_of_mem_frame {m : ℕ} {U : Fin m → Submodule F V} {e : Fin 
     | zero => intro y hy; simpa using hy
     | succ k ih =>
       intro y hy
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hF.maps_to j y hy)
   obtain ⟨k, hk⟩ := hF.exists_pow_apply_eq hd j
   rw [hk x hx]

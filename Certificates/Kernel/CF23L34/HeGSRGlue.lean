@@ -82,7 +82,7 @@ theorem check22702 :
     (by rw [hlen]; exact hok)
   have i134 : 134 < (rRun1 pc (pidn 8330 14) R0 heGSProg).length := by
     rw [rRun_length, hlen]
-    all_goals decide
+    decide
   have i133 : 133 < (rRun1 pc (pidn 8330 14) R0 heGSProg).length := by omega
   have hr := ch22702_run
   simp only [Bool.and_eq_true] at hr

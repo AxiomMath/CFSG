@@ -34,7 +34,6 @@ open Matrix.SpecialLinearGroup (toGL)
 
 open scoped Matrix MatrixGroups
 
-set_option linter.unusedSectionVars false
 
 section Matrices
 
@@ -60,7 +59,7 @@ theorem twExists_cube_root_unity {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K) (h
     rcases hp' with h1 | h1 <;> (rw [Nat.pow_mod, h1])
   have hmod : ℓ ^ (2 * f) % 3 = 1 := by
     rw [pow_mul, Nat.pow_mod, hp2, one_pow]
-    try decide
+    decide
   have hcard : 3 ∣ Fintype.card Kˣ := by
     rw [Fintype.card_units, ← Nat.card_eq_fintype_card, h.card]
     omega

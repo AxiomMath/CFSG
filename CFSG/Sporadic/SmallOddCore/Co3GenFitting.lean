@@ -4,6 +4,7 @@ public import CFSG.Sporadic.SmallOddCore.Co3Aut
 public import CFSG.Sporadic.SmallOddCore.Co3Odd
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.GroupTheory.LocalCores.Components
+public import CFSG.Sporadic.Co3
 
 public section
 
@@ -13,6 +14,9 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.Sporadic.SmallOddCore
 
 open Subgroup CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Co3 CFSG.Blueprint
+
+instance co3GenFitting_isSimpleGroup_co3P : IsSimpleGroup co3P :=
+  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co3.isSimpleGroup_Co3 co3PermEquiv.symm
 
 theorem co3_exists_not_comm_z : ∃ g ∈ co3P, g * co3Z ≠ co3Z * g := by
   by_contra h
@@ -29,7 +33,7 @@ theorem co3P_not_comm : ∃ a b : co3P, a * b ≠ b * a := by
   have := congrArg Subtype.val h
   rwa [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mk, co3ZP_coe] at this
 
-theorem co3_autModel [IsSimpleGroup co3P] : AutModel co3P co3P where
+theorem co3_autModel : AutModel co3P co3P where
   le := le_rfl
   conj_mem x hx p hp := co3P.mul_mem (co3P.mul_mem hx hp) (co3P.inv_mem hx)
   surj α := by

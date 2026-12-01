@@ -265,7 +265,7 @@ theorem pair_lemma (hQ3 : Nat.card K % 3 = 2)
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem fp_apply (X : V ≃ₗ[K] V) (v : V) : fp (X : Module.End K V) v = pjv X v := by
-  simp [fp, pjv, pow_two, Module.End.mul_apply, add_assoc]
+  simp [fp, pjv, pow_two]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem range_fp_mul (h2 : (2 : K) = 0) {X Y : V ≃ₗ[K] V} (hX3 : X ^ 3 = 1) (hY3 : Y ^ 3 = 1)
@@ -275,14 +275,14 @@ theorem range_fp_mul (h2 : (2 : K) = 0) {X Y : V ≃ₗ[K] V} (hX3 : X ^ 3 = 1) 
   rw [LinearMap.mem_range]
   constructor
   · rintro ⟨w, rfl⟩
-    rw [Module.End.mul_apply, fp_apply, fp_apply]
+    rw [mul_apply_eq_comp, fp_apply, fp_apply]
     refine ⟨pjv_mem_fixSp hX3 _, ?_⟩
     rw [SetLike.mem_coe, mem_fixSp]
     have := pjv_comm (T := Y) (S := X) hXY.symm (pjv Y w)
     rw [this, mem_fixSp.1 (pjv_mem_fixSp hY3 w)]
   · rintro ⟨hvX, hvY⟩
     refine ⟨v, ?_⟩
-    rw [Module.End.mul_apply, fp_apply, fp_apply, pjv_of_fix h2 (mem_fixSp.1 hvY),
+    rw [mul_apply_eq_comp, fp_apply, fp_apply, pjv_of_fix h2 (mem_fixSp.1 hvY),
       pjv_of_fix h2 (mem_fixSp.1 hvX)]
 
 theorem key_lemma (hQ3 : Nat.card K % 3 = 2) (hV : finrank K V = 8)
@@ -372,7 +372,7 @@ theorem key_lemma (hQ3 : Nat.card K % 3 = 2) (hV : finrank K V = 8)
     have e3 := hcon (g * h) (Or.inr (Or.inr (Or.inl rfl)))
     have e4 := hcon (g * h ^ 2) (Or.inr (Or.inr (Or.inr rfl)))
     have := LinearMap.congr_fun hsumEnd z
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, e1, e2, e3, e4,
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, e1, e2, e3, e4,
       add_zero, map_zero] at this
     exact hz0 this.symm
   have hari : ∀ x : E, (x = g ∨ x = h ∨ x = g * h ∨ x = g * h ^ 2) →

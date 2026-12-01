@@ -195,7 +195,7 @@ theorem exists_lift_of_diagonal (h2 : (2 : F) ≠ 0)
     exact mul_left_cancel₀ hζζ h3
   have hsq : g₀ * g₀ = 1 := by
     refine LinearEquiv.ext fun x => ?_
-    simp only [LinearEquiv.mul_apply, hg₀, spinAction_inv_apply, hDD, spinAction_apply_inv]
+    simp only [mul_apply_eq_comp, hg₀, spinAction_inv_apply, hDD, spinAction_apply_inv]
     rfl
   have hconj : ∀ y z, spinAction (quadOdd m F) (α y) (g₀ z) =
       g₀ (spinAction (quadOdd m F) y z) := by

@@ -172,15 +172,15 @@ variable {A : Type*} [Group A] {E : Subgroup A} {p : ℕ}
 
 theorem conj_mem_centralizer_singleton_iff (c x g : A) :
     c * x * c⁻¹ ∈ centralizer {c * g * c⁻¹} ↔ x ∈ centralizer {g} := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    show c * x * c⁻¹ * (c * g * c⁻¹) = c * (x * g) * c⁻¹ by group,
-    show c * g * c⁻¹ * (c * x * c⁻¹) = c * (g * x) * c⁻¹ by group, mul_left_inj, mul_right_inj]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  exact Commute.conj_iff c
 
 theorem mem_fixedBy_normalizer_iff (g : normalizer (E : Set A)) (x : E) :
     x ∈ MulAction.fixedBy E g ↔ (x : A) ∈ centralizer {(g : A)} := by
   rw [MulAction.mem_fixedBy, mem_centralizer_singleton_iff, Subtype.ext_iff]
   change (g : A) * x * (g : A)⁻¹ = x ↔ _
   rw [mul_inv_eq_iff_eq_mul, eq_comm]
+  exact Iff.rfl
 
 theorem card_fixedBy_normalizer (g : normalizer (E : Set A)) :
     Nat.card (MulAction.fixedBy E g) = Nat.card (E ⊓ centralizer {(g : A)} : Subgroup A) :=

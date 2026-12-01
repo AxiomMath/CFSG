@@ -288,7 +288,7 @@ theorem prop941_setup (h36 : A36ForSQTK) (h312 : A312ForSQTK)
         show Nat.card (Fin 2 → Fin 2 → K) = 2 ^ 8
         rw [Nat.card_fun, Nat.card_fun, Nat.card_eq_fintype_card (α := K), hK4]
         simp
-      rw [hcard, padicValNat.prime_pow]
+      rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   have hvTv : v ∈ Tv := ⟨S.fsuV_le_T hvV, hvGv⟩
   have hTvH : IsSylowTwoOf Tv H := A4.isSylowTwoOf_mono hTvG le_sup_right hHG

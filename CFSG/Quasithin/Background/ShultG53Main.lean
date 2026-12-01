@@ -58,8 +58,8 @@ theorem ρ_injective_md (W : Md ↥(alternatingGroup (Fin 6))) (g : ↥(alternat
     Function.Injective (W.ρ g) := by
   intro a b h
   have := congrArg (W.ρ g⁻¹) h
-  rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+    ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
 
 theorem part6_of_data (mc : ModelCover) {V₁ : Md ↥(alternatingGroup (Fin 6))} {k : Fin 2}
     (e₁ : V₁.carrier ≃+ V4)
@@ -76,7 +76,7 @@ theorem part6_of_data (mc : ModelCover) {V₁ : Md ↥(alternatingGroup (Fin 6))
     intro h
     apply hw0
     have := congrArg (W.ρ cA⁻¹) h
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at this
   have hfix' : ∀ h : ↥(alternatingGroup (Fin 6)), ρk k h (x0 k) = x0 k →
       W.ρ h (W.ρ cA w) = W.ρ cA w := by
@@ -87,7 +87,7 @@ theorem part6_of_data (mc : ModelCover) {V₁ : Md ↥(alternatingGroup (Fin 6))
       exact hh)
     have h1 := hfix _ hg
     calc W.ρ h (W.ρ cA w) = W.ρ cA (W.ρ (cA⁻¹ * h * cA) w) := by
-          rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
           congr 2
           group
       _ = W.ρ cA w := by rw [h1]
@@ -123,13 +123,13 @@ theorem part6_of_data (mc : ModelCover) {V₁ : Md ↥(alternatingGroup (Fin 6))
           exact hh)
         refine ⟨_, ⟨⟨_, hg⟩, rfl⟩, ?_⟩
         show W.ρ cA (W.ρ (cA⁻¹ * h * cA) w) = W.ρ h (W.ρ cA w)
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
       · rintro ⟨_, ⟨⟨g, hg⟩, rfl⟩, rfl⟩
         refine ⟨⟨cA * g * cA⁻¹, (hG2 g).mp hg⟩, ?_⟩
         show W.ρ (cA * g * cA⁻¹) (W.ρ cA w) = W.ρ cA (W.ρ g w)
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
     rw [hr, ← AddMonoidHom.map_closure]

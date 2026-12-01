@@ -47,7 +47,7 @@ theorem lin_eq_bot (hl : d.LinCtx) {Y : Subgroup (s39a1H d ⧸ s39a1O d)} (hY : 
     intro l hl'
     have hA : l * y * l⁻¹ ∈ Y := (mem_set_normalizer_iff.mp (hΛY hl') y).mp hy
     have hB : l * (y * l⁻¹ * y⁻¹) ∈ s39a1Λ d :=
-      mul_mem hl' (Subgroup.Normal.conj_mem hΛn l⁻¹ (inv_mem hl') y)
+      mul_mem hl' (hΛn.conj_mem l⁻¹ (inv_mem hl') y)
     have hmem : l * y * l⁻¹ * y⁻¹ ∈ Y ⊓ s39a1Λ d := by
       have hY1 : l * y * l⁻¹ * y⁻¹ ∈ Y := mul_mem hA (inv_mem hy)
       have hΛ1 : l * y * l⁻¹ * y⁻¹ ∈ s39a1Λ d := by

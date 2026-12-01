@@ -109,9 +109,9 @@ private theorem eq_bot_of_normalized_omega (hq : q.polarBilin.Nondegenerate)
     have h1 := hv _ hx'
     have e : x * eichler q s u = eichler q s u * ((eichler q s u)⁻¹ * x * eichler q s u) := by
       group
-    calc x (eichler q s u v) = (x * eichler q s u) v := (LinearEquiv.mul_apply _ _ _).symm
+    calc x (eichler q s u v) = (x * eichler q s u) v := (mul_apply_eq_comp _ _ _).symm
       _ = (eichler q s u * ((eichler q s u)⁻¹ * x * eichler q s u)) v := by rw [e]
-      _ = eichler q s u (((eichler q s u)⁻¹ * x * eichler q s u) v) := LinearEquiv.mul_apply _ _ _
+      _ = eichler q s u (((eichler q s u)⁻¹ * x * eichler q s u) v) := mul_apply_eq_comp _ _ _
       _ = eichler q s u v := by rw [h1]
   rcases FS77.eichler_invariant_submodule hq h3 F hF with h | h
   · exfalso

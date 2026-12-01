@@ -14,13 +14,13 @@ open CFSG.Blueprint.NativeSporadic
   carrier := {g | co1Act g v = v}
   mul_mem' {g h} hg hh := by
     simp only [Set.mem_ofPred_eq] at hg hh ⊢
-    rw [map_mul, Module.End.mul_apply, hh, hg]
+    rw [map_mul, mul_apply_eq_comp, hh, hg]
   one_mem' := by
-    simp only [Set.mem_ofPred_eq, map_one, Module.End.one_apply]
+    simp only [Set.mem_ofPred_eq, map_one, one_apply_eq_self]
   inv_mem' {g} hg := by
     simp only [Set.mem_ofPred_eq] at hg ⊢
     conv_lhs => rw [← hg]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 @[expose] noncomputable def co1Fix (g : Co1) : Set (Fin 24 → ZMod 2) := {v | co1Act g v = v}
 

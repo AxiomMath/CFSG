@@ -521,6 +521,8 @@ theorem structure_A5 {Γ : Type*} [Group Γ] [Finite Γ] {X R : Subgroup Γ}
       have hmapnorm : ((pCore 2 ↥X).map q).Normal := hPnorm.map q hqsurj
       have hmapP : IsPGroup 2 ((pCore 2 ↥X).map q) := IsPGroup.map hPp q
       have hnc : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b * a := by decide
+      have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+        alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 5))
       have hbot := normal_pGroup_eq_bot_of_simple hnc _ hmapnorm hmapP
       have hle : pCore 2 ↥X ≤ q.ker := (Subgroup.map_eq_bot_iff _).mp hbot
       have hle' : pCore 2 ↥X ≤ E := by rw [hEeq, ← hqker]; exact hle

@@ -123,7 +123,7 @@ theorem exists_isPGroup_le_centralizer [Finite K] [CharP K 2] {y : adjointGroup 
   · rintro _ ⟨x, hx, rfl⟩
     have hxw := mem_centralizer_singleton_iff.1
       (u0_le_centralizer_frameRep hg (Subgroup.mem_subgroupOf.1 hx))
-    have hxw' : x * w = w * x := Subtype.ext (by simpa using hxw)
+    have hxw' : x * w = w * x := Subtype.ext (by simpa using hxw.eq)
     rw [mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     have e : y = g⁻¹ * w * g := by rw [hw]; group

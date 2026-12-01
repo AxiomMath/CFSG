@@ -25,10 +25,10 @@ theorem omega_apply_coord {g : (Fin 2 → K) ≃ₗ[K] (Fin 2 → K)} (hg : IsOm
   have h := LinearMap.congr_fun (eq_of_isOmegaTwisted_zero hg) w
   constructor
   · have h0 := congrFun h 0
-    simpa only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, Pi.add_apply,
+    simpa only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe, minusOmegaMul_apply_zero] using h0
   · have h1 := congrFun h 1
-    simpa only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, Pi.add_apply,
+    simpa only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, Pi.add_apply,
       Pi.smul_apply, smul_eq_mul, LinearEquiv.coe_coe, minusOmegaMul_apply_one] using h1
 
 open Polynomial in

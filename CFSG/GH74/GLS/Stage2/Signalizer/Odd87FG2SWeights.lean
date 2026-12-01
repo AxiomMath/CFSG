@@ -50,13 +50,13 @@ theorem le_finrank_of_twisted_additive_family
     obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp hχ
     have h1 := (hW χ v).mp hv
     have h2 : χ (s + t) • v = (χ s * χ t) • v := by
-      rw [← h1 (s + t), hmul, Module.End.mul_apply, h1 t, map_smul, h1 s, smul_smul, mul_comm]
+      rw [← h1 (s + t), hmul, mul_apply_eq_comp, h1 t, map_smul, h1 s, smul_smul, mul_comm]
     exact smul_left_injective L hv0 h2
   have hχzero : ∀ χ, W χ ≠ ⊥ → χ 0 = 1 := by
     intro χ hχ
     obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp hχ
     have h1 := (hW χ v).mp hv 0
-    rw [hone, Module.End.one_apply] at h1
+    rw [hone, one_apply_eq_self] at h1
     have h2 : (1 : L) • v = χ 0 • v := by rw [one_smul]; exact h1
     exact (smul_left_injective L hv0 h2).symm
   have hχne : ∀ χ, W χ ≠ ⊥ → ∀ t, χ t ≠ 0 := by
@@ -96,11 +96,11 @@ theorem le_finrank_of_twisted_additive_family
     rw [hW]
     intro t
     have h1 := congrArg (fun T : Module.End L V => T v) (hpow k t)
-    simp only [Module.End.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [h1, (hW χ₀ v).mp hv (c ^ k * t), map_smul]
   have hinjk : ∀ k : ℕ, Function.Injective (h ^ k) := by
     intro k
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact hinj.iterate k
   have hne : ∀ k : ℕ, W (fun t => χ₀ (c ^ k * t)) ≠ ⊥ := by
     intro k
@@ -204,7 +204,7 @@ theorem sl2_faithful_finrank {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.P
     intro x y hxy
     have h1 : R (torus ζ) * R (torus ζ)⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
     have := congrArg (R (torus ζ)) hxy
-    simpa [← Module.End.mul_apply, h1] using this
+    simpa [← mul_apply_eq_comp, h1] using this
   have hc : (ζ : F) ^ 2 ≠ 0 := pow_ne_zero 2 ζ.ne_zero
   have hh : ∀ t : F, R (unipotent t) * R (torus ζ)⁻¹ =
       R (torus ζ)⁻¹ * R (unipotent ((ζ : F) ^ 2 * t)) := by
@@ -253,7 +253,7 @@ theorem sl2_faithful_weights_of_module {F : Type} [Field F] [Finite F] {p : ℕ}
       map_one' := LinearMap.ext fun x => by apply Additive.toMul.injective; rw [hlin]; rfl
       map_mul' := fun σ τ => LinearMap.ext fun x => by
         apply Additive.toMul.injective
-        rw [Module.End.mul_apply, hlin, hlin, hlin]
+        rw [mul_apply_eq_comp, hlin, hlin, hlin]
         rfl }
   have hψ : Function.Injective ψ := by
     intro σ τ h

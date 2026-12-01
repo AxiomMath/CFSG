@@ -25,7 +25,7 @@ theorem map_centralizer_of_injective {A B : Type*} [Group A] [Group B] {f : A �
   · rintro ⟨x, hx, rfl⟩
     refine ⟨?_, x, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map f
   · rintro ⟨hb, x, rfl⟩
     refine ⟨x, ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hb ⊢
@@ -48,6 +48,6 @@ theorem centralizer_pow_eq {P : Type*} [Group P] {c : P} (hc : c ^ 3 = 1) {e : �
           rw [← mul_assoc, hx, mul_assoc, hx, mul_assoc]
         _ = c * x := by rw [← hc4]
     · intro hx
-      rw [pow_two, ← mul_assoc, hx, mul_assoc, hx, mul_assoc]
+      simpa [pow_two] using hx.mul_right hx
 
 end CFSG.Quasithin.Kleidman

@@ -20,9 +20,9 @@ theorem forall_of_gens23
   have : Finite ↥mog23 := Subgroup.instFiniteSubtypeMem mog23
   refine forall_of_closure closure_m23g (fun g => ∀ s, Ψ (Matrix.toLin' (mulAutMat n (R g)) s) =
     ρ g (Ψ s)) (fun s => ?_) (fun s ⟨z, hz⟩ => hz ▸ h z) (fun g g' hg hg' s => ?_)
-  · rw [map_one, map_one, Matrix.toLin'_one, map_one, LinearMap.id_apply, Module.End.one_apply]
+  · rw [map_one, map_one, Matrix.toLin'_one, map_one, LinearMap.id_apply, one_apply_eq_self]
   · rw [map_mul, map_mul, Matrix.toLin'_mul, LinearMap.comp_apply, hg,
-      hg', map_mul, Module.End.mul_apply]
+      hg', map_mul, mul_apply_eq_comp]
 
 theorem m23_conclude
     {X : Type} [AddCommGroup X] [Module (ZMod 2) X]
@@ -46,8 +46,8 @@ theorem m23_conclude
       obtain ⟨s, rfl⟩ := Ψ.surjective v
       rw [← hΨ, lin_m23Std_one, LinearMap.id_apply]
     exact forall_of_closure closure_m23g (fun g => ∀ v, ρ g v = v)
-      (fun v => by rw [map_one, Module.End.one_apply]) (fun s ⟨z, hz⟩ => hz ▸ hgen z)
-      (fun g g' hg hg' v => by rw [map_mul, Module.End.mul_apply, hg', hg])
+      (fun v => by rw [map_one, one_apply_eq_self]) (fun s ⟨z, hz⟩ => hz ▸ hgen z)
+      (fun g g' hg hg' v => by rw [map_mul, mul_apply_eq_comp, hg', hg])
   · have hd' : d = 11 := hd
     subst hd'
     right

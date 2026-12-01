@@ -72,6 +72,7 @@ theorem qTwoFrontM_centralizer_solvable {K : Type} [Field K] [Finite K] (hK : Na
     { toFun := fun g =>
         ⟨φ g, by
           rw [Subgroup.mem_centralizer_singleton_iff]
+          show φ ↑g * s = s * φ ↑g
           have hgfix : δ (g : ↥(unitarySU 2 1 K 4)) = (g : ↥(unitarySU 2 1 K 4)) := g.2
           have hcomm : (g : ↥(unitarySU 2 1 K 4)) * s' =
               s' * (g : ↥(unitarySU 2 1 K 4)) := by

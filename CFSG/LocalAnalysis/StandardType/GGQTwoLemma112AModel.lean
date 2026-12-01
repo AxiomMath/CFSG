@@ -164,14 +164,14 @@ private lemma ggQ2xKDa_Pe_mul (K : Type) [Field K] (n : ℕ) (σ τ : Equiv.Perm
     ggQ2xKDa_Pe K n (σ * τ) = ggQ2xKDa_Pe K n σ * ggQ2xKDa_Pe K n τ := by
   ext x k
   simp only [ggQ2xKDa_Pe, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
-    LinearEquiv.mul_apply, Equiv.Perm.mul_apply, ggQ2xKDa_symm_mul]
+    mul_apply_eq_comp, Equiv.Perm.mul_apply, ggQ2xKDa_symm_mul]
 
 private lemma ggQ2xKDa_P_mul (K : Type) [Field K] (n : ℕ) (σ τ : Equiv.Perm (Fin (n+1))) :
     ggQ2xKDa_P K n (σ * τ) = ggQ2xKDa_P K n σ * ggQ2xKDa_P K n τ := by
   apply LinearEquiv.ext
   intro x
   apply Subtype.ext
-  simp only [LinearEquiv.mul_apply, ggQ2xKDa_P_apply, ggQ2xKDa_Pe_mul]
+  simp only [mul_apply_eq_comp, ggQ2xKDa_P_apply, ggQ2xKDa_Pe_mul]
 
 private lemma ggQ2xKDa_Pe_swap_left (K : Type) [Field K] (n : ℕ) (i : Fin n) (c : K) :
     ggQ2xKDa_Pe K n (Equiv.swap i.castSucc i.succ) (Pi.single i.castSucc c) =
@@ -325,7 +325,7 @@ theorem ggQ2xKD_A_model {n : ℕ} (hn : 4 ≤ n) {U : Type} [AddCommGroup U]
     MonoidHom.mk' (fun σ => ψ.trans ((ggQ2xKDa_P (ZMod 3) n σ).trans ψ.symm)) (by
       intro σ τ
       ext v
-      simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply, ggQ2xKDa_P_mul,
+      simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, ggQ2xKDa_P_mul,
         LinearEquiv.apply_symm_apply])
   refine ⟨Φ, ?_, ?_⟩
   · intro σ τ hστ

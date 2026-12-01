@@ -47,7 +47,7 @@ theorem false_of_trivial {β γ : X} {K L : Subgroup X}
   have hrange : φ.range = S := by
     have hc : centralizer ({1} : Set (Equiv.Perm (Fin 42))) ⊓ S = S := by
       ext y
-      simp only [mem_inf, mem_centralizer_singleton_iff, one_mul, mul_one, true_and]
+      simp only [mem_inf, mem_centralizer_singleton_iff, Commute.one_right, true_and]
     apply le_antisymm
     · exact (range_le_of_realization hβN hqS hβ).trans inf_le_right
     · have hperf : ⁅centralizer ({1} : Set (Equiv.Perm (Fin 42))) ⊓ S,

@@ -30,7 +30,7 @@ private theorem ker_le_of_isSolvable (hYp : Group.IsPerfect Y) (Q : Subgroup Y) 
   obtain ⟨e⟩ := hY5
   have := hYp
   have : IsSimpleGroup (Y ⧸ Q) :=
-    haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    haveI : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     e.isSimpleGroup
   exact Sec4.Census.le_of_isSolvable_of_normal inferInstance hsol
 

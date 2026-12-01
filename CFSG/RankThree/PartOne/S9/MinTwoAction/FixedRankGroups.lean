@@ -217,17 +217,17 @@ section Abelianization
 variable {S : Type*} [Group S]
 
 theorem of_eq_one_iff (hS : IsExtraspecialPGroup 2 S) (s : S) :
-    Abelianization.of s = 1 ↔ s ∈ Subgroup.center S := by
+    Group.Abelianization.of s = 1 ↔ s ∈ Subgroup.center S := by
   rw [← hS.2.1]
   exact QuotientGroup.eq_one_iff s
 
 theorem of_eq_of_iff (hS : IsExtraspecialPGroup 2 S) (s t : S) :
-    Abelianization.of s = Abelianization.of t ↔ s⁻¹ * t ∈ Subgroup.center S := by
+    Group.Abelianization.of s = Group.Abelianization.of t ↔ s⁻¹ * t ∈ Subgroup.center S := by
   rw [← hS.2.1]
   exact QuotientGroup.eq
 
 theorem card_abelianization [Finite S] (hS : IsExtraspecialPGroup 2 S) (hS32 : Nat.card S = 32) :
-    Nat.card (Abelianization S) = 16 := by
+    Nat.card (Group.Abelianization S) = 16 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator S)
   have hc : Nat.card (commutator S) = 2 := by
     rw [hS.2.1]
@@ -236,34 +236,34 @@ theorem card_abelianization [Finite S] (hS : IsExtraspecialPGroup 2 S) (hS32 : N
   have h16 : Nat.card (S ⧸ commutator S) = 16 := by omega
   exact h16
 
-theorem abelianization_sq [Finite S] (hS : IsExtraspecialPGroup 2 S) (x : Abelianization S) :
+theorem abelianization_sq [Finite S] (hS : IsExtraspecialPGroup 2 S) (x : Group.Abelianization S) :
     x ^ 2 = 1 := by
   refine QuotientGroup.induction_on x ?_
   intro s
-  show Abelianization.of s ^ 2 = 1
+  show Group.Abelianization.of s ^ 2 = 1
   rw [← map_pow]
   exact (of_eq_one_iff hS _).2 (sq_mem_center hS s)
 
 @[expose] noncomputable def abAut {A : Type*} [Group A] (φ : A →* MulAut S) :
-    A →* MulAut (Abelianization S) where
+    A →* MulAut (Group.Abelianization S) where
   toFun a := (φ a).abelianizationCongr
   map_one' := by
     ext x
     refine QuotientGroup.induction_on x ?_
     intro s
-    show Abelianization.of (φ 1 s) = Abelianization.of s
+    show Group.Abelianization.of (φ 1 s) = Group.Abelianization.of s
     rw [map_one]
     rfl
   map_mul' a b := by
     ext x
     refine QuotientGroup.induction_on x ?_
     intro s
-    show Abelianization.of (φ (a * b) s) = Abelianization.of (φ a (φ b s))
+    show Group.Abelianization.of (φ (a * b) s) = Group.Abelianization.of (φ a (φ b s))
     rw [map_mul]
     rfl
 
 theorem abAut_of {A : Type*} [Group A] (φ : A →* MulAut S) (a : A) (s : S) :
-    abAut φ a (Abelianization.of s) = Abelianization.of (φ a s) := rfl
+    abAut φ a (Group.Abelianization.of s) = Group.Abelianization.of (φ a s) := rfl
 
 theorem center_fixed [Finite S] {A : Type*} [Group A] (φ : A →* MulAut S)
     (hS : IsExtraspecialPGroup 2 S) {z : S} (hz : Subgroup.center S = Subgroup.zpowers z)
@@ -298,18 +298,18 @@ theorem center_fixed [Finite S] {A : Type*} [Group A] (φ : A →* MulAut S)
 theorem fixed_abelianization [Finite S] {A : Type*} [Group A] (φ : A →* MulAut S)
     (hS : IsExtraspecialPGroup 2 S) (a₀ : A)
     (hfpf : ∀ s : S, s ∉ Subgroup.center S → (φ a₀ s)⁻¹ * s ∉ Subgroup.center S)
-    (x : Abelianization S) (hx : abAut φ a₀ x = x) : x = 1 := by
+    (x : Group.Abelianization S) (hx : abAut φ a₀ x = x) : x = 1 := by
   refine QuotientGroup.induction_on x (fun s hs => ?_) hx
   by_contra hne
   have hs' : s ∉ Subgroup.center S := fun h => hne ((of_eq_one_iff hS s).2 h)
   apply hfpf s hs'
-  have h1 : Abelianization.of (φ a₀ s) = Abelianization.of s := hs
+  have h1 : Group.Abelianization.of (φ a₀ s) = Group.Abelianization.of s := hs
   exact (of_eq_of_iff hS _ _).1 h1
 
 theorem abAut_irreducible [Finite S] {A : Type*} [Group A] (φ : A →* MulAut S)
     (hS : IsExtraspecialPGroup 2 S) (hS32 : Nat.card S = 32) (hA : IsPGroup 5 A) (a₀ : A)
     (hfpf : ∀ s : S, s ∉ Subgroup.center S → (φ a₀ s)⁻¹ * s ∉ Subgroup.center S) :
-    ∀ U : Subgroup (Abelianization S), (∀ a : A, ∀ x ∈ U, abAut φ a x ∈ U) →
+    ∀ U : Subgroup (Group.Abelianization S), (∀ a : A, ∀ x ∈ U, abAut φ a x ∈ U) →
       U = ⊥ ∨ U = ⊤ := by
   intro U hU
   have hmod := card_modEq_one_of_fixed hA (abAut φ) a₀ (fixed_abelianization φ hS a₀ hfpf) U hU
@@ -341,16 +341,16 @@ theorem abAut_range_card [Finite S] {A : Type*} [Group A] [Finite A] (φ : A →
     hA.of_surjective (abAut φ).rangeRestrict (MonoidHom.rangeRestrict_surjective _)
   obtain ⟨k, hk⟩ := hΓ.exists_card_eq
   have hcard16 := card_abelianization hS hS32
-  obtain ⟨x, hx1⟩ : ∃ x : Abelianization S, x ≠ 1 := by
+  obtain ⟨x, hx1⟩ : ∃ x : Group.Abelianization S, x ≠ 1 := by
     by_contra h
     push Not at h
-    have : Nat.card (Abelianization S) = 1 := by
+    have : Nat.card (Group.Abelianization S) = 1 := by
       rw [Nat.card_eq_one_iff_unique]
       exact ⟨⟨fun a b => (h a).trans (h b).symm⟩, ⟨1⟩⟩
     omega
-  have hfree : ∀ γ ∈ (abAut φ).range, γ ≠ 1 → ∀ y : Abelianization S, γ y = y → y = 1 := by
+  have hfree : ∀ γ ∈ (abAut φ).range, γ ≠ 1 → ∀ y : Group.Abelianization S, γ y = y → y = 1 := by
     rintro _ ⟨b, rfl⟩ hb y hy
-    let U : Subgroup (Abelianization S) :=
+    let U : Subgroup (Group.Abelianization S) :=
       { carrier := {w | abAut φ b w = w}
         mul_mem' := fun {u v} hu hv => by
           show abAut φ b (u * v) = u * v
@@ -382,13 +382,13 @@ theorem abAut_range_card [Finite S] {A : Type*} [Group A] [Finite A] (φ : A →
     intro γ γ' hγ
     by_contra hne
     have hne' : γ'⁻¹ * γ ≠ 1 := fun h => hne (inv_mul_eq_one.1 h).symm
-    have hδ : ((γ'⁻¹ * γ : ↥(abAut φ).range) : MulAut (Abelianization S)) =
-        (γ' : MulAut (Abelianization S))⁻¹ * (γ : MulAut (Abelianization S)) := rfl
-    have hδ1 : ((γ'⁻¹ * γ : ↥(abAut φ).range) : MulAut (Abelianization S)) ≠ 1 :=
+    have hδ : ((γ'⁻¹ * γ : ↥(abAut φ).range) : MulAut (Group.Abelianization S)) =
+        (γ' : MulAut (Group.Abelianization S))⁻¹ * (γ : MulAut (Group.Abelianization S)) := rfl
+    have hδ1 : ((γ'⁻¹ * γ : ↥(abAut φ).range) : MulAut (Group.Abelianization S)) ≠ 1 :=
       fun h => hne' (Subtype.ext h)
-    have h1 : ((γ'⁻¹ * γ : ↥(abAut φ).range) : MulAut (Abelianization S)) x = x := by
-      rw [hδ, MulAut.mul_apply, show (γ : MulAut (Abelianization S)) x =
-        (γ' : MulAut (Abelianization S)) x from hγ.symm.symm, ← MulAut.mul_apply, inv_mul_cancel]
+    have h1 : ((γ'⁻¹ * γ : ↥(abAut φ).range) : MulAut (Group.Abelianization S)) x = x := by
+      rw [hδ, MulAut.mul_apply, show (γ : MulAut (Group.Abelianization S)) x =
+        (γ' : MulAut (Group.Abelianization S)) x from hγ.symm.symm, ← MulAut.mul_apply, inv_mul_cancel]
       rfl
     exact hx1 (hfree _ (γ'⁻¹ * γ).2 hδ1 x h1)
   have hnt : Nat.card (abAut φ).range ≠ 1 := by

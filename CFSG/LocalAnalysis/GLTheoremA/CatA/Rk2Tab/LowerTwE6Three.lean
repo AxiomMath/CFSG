@@ -71,13 +71,13 @@ theorem rk2_low_twe6_three (K : Type) [Group K] [Finite K] (lab : GLALabel)
         have he : eM 8 3 = 1 := uc22p20v_eM_of_dvd (n := 3) (p := 3) (by norm_num)
         rw [he]
         have h9 : padicValNat 3 (8 + 1) = 2 := by
-          rw [show (8 + 1 : ℕ) = 3 ^ 2 by norm_num]
-          exact padicValNat.prime_pow (p := 3) 2
+          rw [show (8 + 1 : ℕ) = 3 ^ 2 by norm_num, Nat.padicValNat_def,
+            Nat.multiplicity_prime_pow]
         have h6 : padicValNat 3 6 = 1 := by
-          rw [show (6 : ℕ) = 3 * 2 by norm_num]
-          rw [padicValNat.mul (by norm_num) (by norm_num),
-            padicValNat.self (by norm_num : 1 < 3),
-            padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+          rw [show (6 : ℕ) = 3 * 2 by norm_num, Nat.padicValNat_def,
+            Nat.multiplicity_mul (by norm_num) (by norm_num),
+            Nat.multiplicity_self (by norm_num : 1 < 3),
+            multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), add_zero]
         have hcond : ¬ (¬ 3 ∣ 1 ∧ 3 ∣ 6 ∧ 4 ≤ 6 ∧
             padicValNat 3 (8 + 1) ≤ padicValNat 3 6) := by
           rintro ⟨-, -, -, hle⟩

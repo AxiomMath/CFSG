@@ -80,7 +80,7 @@ theorem mem_centralizer_iff_smul_eq {φ : ↥T ≃* Multiplicative (Fin 3 → Ga
       ρ h • Multiplicative.toAdd (φ ⟨t, ht⟩) = Multiplicative.toAdd (φ ⟨t, ht⟩) := by
   rw [Subgroup.mem_centralizer_singleton_iff,
     ← hc h ⟨t, ht⟩ (conj_mem_of_mem_normalizer (hHN h.2) ht), EmbeddingLike.apply_eq_iff_eq,
-    EmbeddingLike.apply_eq_iff_eq, Subtype.mk.injEq, mul_inv_eq_iff_eq_mul]
+    EmbeddingLike.apply_eq_iff_eq, Subtype.mk.injEq, mul_inv_eq_iff_eq_mul, commute_iff_eq]
 
 theorem card_inf_centralizer_pair (h : A8Hyp T H) {v w : G} (hv : v ∈ T) (hv1 : v ≠ 1)
     (hw : w ∈ T) (hw1 : w ≠ 1) (hvw : v ≠ w) :

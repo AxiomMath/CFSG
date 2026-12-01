@@ -38,7 +38,7 @@ theorem coe_rootX {i j : Fin n} (h : i ≠ j) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =
       1 + single (Sum.inl i) (Sum.inl j) 1 + single (Sum.inr j) (Sum.inr i) 1 := by
   rw [rootX_of_ne h, coe_leviSp, binaryTransvection_inv, binaryTransvection_coe]
-  ext (a | a) (b | b) <;> simp [single_apply, one_apply, and_comm]
+  ext (a | a) (b | b) <;> simp [single_apply, Matrix.one_apply, and_comm]
 
 theorem coe_tauSym_binaryOff (i j : Fin n) :
     (((tauSym n (Multiplicative.ofAdd ⟨binaryOff i j, binaryOff_mem_binarySymMatrices i j⟩) :
@@ -46,7 +46,7 @@ theorem coe_tauSym_binaryOff (i j : Fin n) :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)) =
       1 + single (Sum.inl i) (Sum.inr j) 1 + single (Sum.inl j) (Sum.inr i) 1 := by
   rw [coe_tauSym, toAdd_ofAdd]
-  ext (a | a) (b | b) <;> simp [binaryOff, single_apply, one_apply]
+  ext (a | a) (b | b) <;> simp [binaryOff, single_apply, Matrix.one_apply]
 
 @[expose] def swapFun (T : Finset (Fin n)) : Fin n ⊕ Fin n → Fin n ⊕ Fin n :=
   Sum.elim (fun a => if a ∈ T then Sum.inr a else Sum.inl a)

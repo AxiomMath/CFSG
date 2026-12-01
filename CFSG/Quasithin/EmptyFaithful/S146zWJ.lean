@@ -167,6 +167,8 @@ theorem sw_fac_of_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm (Fin 5))
   have hcard : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     rfl
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
   have hA5 : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 5)) :=
     sw_isQuasisimple_of_simple (by rw [hcard]; norm_num)
   have e' := (alternatingGroup (Fin 5)).equivMapOfInjective f hfinj
@@ -175,7 +177,7 @@ theorem sw_fac_of_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm (Fin 5))
     exact (e.symm σ).2
   · rintro g hg _ ⟨a, ha, rfl⟩
     have hg' : f (e ⟨g, hg⟩) = g := by simp [hf]
-    refine ⟨e ⟨g, hg⟩ * a * (e ⟨g, hg⟩)⁻¹, Subgroup.Normal.conj_mem inferInstance a ha _, ?_⟩
+    refine ⟨e ⟨g, hg⟩ * a * (e ⟨g, hg⟩)⁻¹, Subgroup.Normal.conj_mem a ha _, ?_⟩
     rw [map_mul, map_mul, map_inv, hg']
   · exact B1Red.isQuasisimple_of_open
       (CFSG.ComponentClassification.Components.quasisimple_of_equiv e'.symm

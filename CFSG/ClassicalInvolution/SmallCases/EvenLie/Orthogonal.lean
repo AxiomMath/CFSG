@@ -54,7 +54,7 @@ theorem exists_two_radical_of_two_le_rank
     rw [← pow_two, ← hs2, pow_orderOf_eq_one]
   have hSS : ∀ v, S (S v) = v := fun v => by
     have h := congrArg (fun A : matrixIsometries Q => matrixLinearEquiv A.val v) hss
-    simp only [Subgroup.coe_mul, matrixLinearEquiv_mul, LinearEquiv.mul_apply,
+    simp only [Subgroup.coe_mul, matrixLinearEquiv_mul, mul_apply_eq_comp,
       Subgroup.coe_one] at h
     rw [h]
     exact Matrix.one_mulVec v
@@ -154,8 +154,8 @@ theorem exists_two_radical_of_two_le_rank
       apply LinearEquiv.ext
       intro v
       change matrixLinearEquiv (s.val * g.val) v = matrixLinearEquiv (g.val * s.val) v
-      rw [matrixLinearEquiv_mul, matrixLinearEquiv_mul, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply]
+      rw [matrixLinearEquiv_mul, matrixLinearEquiv_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       exact (hgs v).symm
     change matrixProjectiveConjugationHom Q (matrixIsometryInclusion Q s) *
         matrixProjectiveConjugationHom Q (matrixDerivedInclusion Q g) =

@@ -19,6 +19,7 @@ open scoped MatrixGroups
 theorem eq_bot_of_normal_of_isPGroup_perm_five {N : Subgroup (Equiv.Perm (Fin 5))}
     (hN : N.Normal) (hp : IsPGroup 2 N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hA : N.subgroupOf (alternatingGroup (Fin 5)) = ⊥ := by
     have hn : (N.subgroupOf (alternatingGroup (Fin 5))).Normal :=
       Subgroup.normal_subgroupOf

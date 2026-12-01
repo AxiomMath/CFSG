@@ -114,6 +114,7 @@ theorem normalizer_D_le_normalizer_B (h : FCHyp L K n φ t) (k : Axis)
   have hxA : t * (g * t * g⁻¹) ∈ 𝐀[k] := by
     rw [← K_inf_C h k]
     refine ⟨hty, mem_centralizer_singleton_iff.mpr ?_⟩
+    rw [commute_iff_eq]
     have hyy : (g * t * g⁻¹) * (g * t * g⁻¹) = 1 := by
       rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, htt, mul_one,
         mul_inv_cancel]

@@ -38,7 +38,7 @@ private theorem a6m_conj_movesLine6 {g : V6 ≃ₗ[ZMod 3] V6} (hg : MovesLine6 
     rw [hκ1] at this
     exact this
   have hval : (κ * g * κ⁻¹) one6 = κ (g one6) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hκ1']
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hκ1']
   refine ⟨fun h => hg.1 ?_, fun h => hg.2 ?_⟩
   · rw [hval] at h
     exact κ.injective (h.trans hκ1.symm)
@@ -78,7 +78,7 @@ theorem a6_main {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V6 
           rw [hκ]; group
       _ = perm6 (σ⁻¹ * τ⁻¹ * ρ * τ * σ) := by rw [hcomm', hperm]
   have hκ1 : κ one6 = one6 := by
-    rw [hκ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, perm6_one6, perm6_one6, phi6_one6]
+    rw [hκ, mul_apply_eq_comp, mul_apply_eq_comp, perm6_one6, perm6_one6, phi6_one6]
   have hA' := h.map κ hκW hκW' hκ1
   have hr' : κ * r * κ⁻¹ = phi6 b * perm6 τ * refl6 c a hac * (phi6 b * perm6 τ)⁻¹ := by
     rw [← hσ, hκ]; group
@@ -112,7 +112,7 @@ theorem a6_main {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V6 
         simp only [hκ]
         group
       have h3 := congrArg (fun g : V6 ≃ₗ[ZMod 3] V6 => g (e6 j)) h2
-      simp only [LinearEquiv.mul_apply, perm6_e6, hsymm] at h3
+      simp only [mul_apply_eq_comp, perm6_e6, hsymm] at h3
       exact h3
     · intro g hg
       have hgM : κ * g * κ⁻¹ ∈ M.map (MulAut.conj κ).toMonoidHom := by
@@ -122,13 +122,13 @@ theorem a6_main {A M : Subgroup (V6 ≃ₗ[ZMod 3] V6)} (h : A6Hyp A M) {r : V6 
           refine ⟨perm6 ρ', h.perm_mem ρ', ?_⟩
           change κ * perm6 ρ' * κ⁻¹ = perm6 ρ
           rw [← hρ']; group
-        · simp only [LinearEquiv.mul_apply, hsymm]
+        · simp only [mul_apply_eq_comp, hsymm]
           rw [hgf j, map_smul, LinearEquiv.apply_symm_apply]
       exact (a6m_mem_map_iff κ g).mp hgM
     · refine ⟨1, fun j => if j = i then -1 else 1, fun j => by dsimp only; split_ifs <;> decide,
         fun j => ?_⟩
       have hstep : t (κ.symm (e6 j)) = κ.symm ((κ * t * κ⁻¹) (e6 j)) := by
-        simp [LinearEquiv.mul_apply, hsymm]
+        simp [hsymm]
       rw [hstep, hti]
       by_cases hji : j = i
       · subst hji

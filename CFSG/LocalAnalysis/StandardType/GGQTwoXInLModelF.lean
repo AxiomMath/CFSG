@@ -69,12 +69,12 @@ theorem ggQTwoXInL_model_formed {G : Type} [Group G] (n : ℕ) (hn6 : 6 ≤ n)
           refine ⟨σ.symm, ?_⟩
           ext v i
           rw [hσ v i]
-          simp only [q3f_conjD_apply, q3f_P_apply, LinearEquiv.mul_apply,
+          simp only [q3f_conjD_apply, q3f_P_apply, mul_apply_eq_comp,
             q3f_dLin_apply, Equiv.symm_symm]
           ring_nf
         · rintro ⟨σ, rfl⟩
           refine ⟨σ.symm, fun v i => ?_⟩
-          simp only [q3f_conjD_apply, q3f_P_apply, LinearEquiv.mul_apply,
+          simp only [q3f_conjD_apply, q3f_P_apply, mul_apply_eq_comp,
             q3f_dLin_apply]
           ring_nf
       rw [hset]
@@ -224,7 +224,7 @@ theorem ggQTwoXInL_model_formed {G : Type} [Group G] (n : ℕ) (hn6 : 6 ≤ n)
               MonoidHom.mem_range.mpr ⟨σ, rfl⟩, rfl⟩
           rcases hmem with ⟨φ, hφ, hφeq⟩
           have hfix := (mem_ggFixedSubmodule_iff.mp hv) φ hφ
-          rw [hφeq, q3f_conjD_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hfix
+          rw [hφeq, q3f_conjD_apply, mul_apply_eq_comp, mul_apply_eq_comp] at hfix
           have h2 := congrArg (q3f_dLin (m + 1)) hfix
           rw [q3f_dLin_involutive] at h2
           exact h2
@@ -251,10 +251,10 @@ theorem ggQTwoXInL_model_formed {G : Type} [Group G] (n : ℕ) (hn6 : 6 ≤ n)
         rw [q3f_conjD_apply]
         have hDD1 : q3f_dLin (m + 1) (q3f_dLin (m + 1) (q3f_one (m + 1))) =
             q3f_one (m + 1) := by
-          rw [← LinearEquiv.mul_apply, q3f_dLin_mul_self]
+          rw [← mul_apply_eq_comp, q3f_dLin_mul_self]
           rfl
         have hPone : q3f_P (m + 1) σ (q3f_one (m + 1)) = q3f_one (m + 1) := q3f_P_one (m + 1) σ
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_smul, map_smul, map_smul,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, map_smul, map_smul, map_smul,
           hDD1, hPone]
     refine ⟨{
       ι := Fin (m + 1)

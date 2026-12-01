@@ -133,7 +133,7 @@ theorem not_mem_commutator_of_fusion {P : Sylow 2 X} {U : Subgroup X} {t : X}
   obtain ⟨-, -, -, hxK, -⟩ := CFSG.Semidihedral.Local.power_fusion_transfer_detection P N x hxN hfus'
   intro hcomm
   apply hxK
-  exact Abelianization.commutator_subset_ker _ hcomm
+  exact Group.Abelianization.commutator_le_ker _ hcomm
 
 theorem isSylowOf_commutator_of_fusion {P : Sylow 2 X} {U : Subgroup X} {t : X}
     (hUP : U ≤ (P : Subgroup X)) (hidx : (U.subgroupOf (P : Subgroup X)).index = 2)

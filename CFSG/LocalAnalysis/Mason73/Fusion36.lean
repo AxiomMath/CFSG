@@ -153,7 +153,7 @@ theorem conj_zT_or_w1T_of_piT_s23 (hn : 3 ≤ n) {ι : L4Model n →* G}
       (u := ι q) (h := x) hqx.symm
     have hrq : ι r ∈ (ι.range ⊓ centralizer {ι q} : Subgroup G) := by
       refine Subgroup.mem_inf.2 ⟨⟨r, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← map_mul, ← map_mul, ← hr, mul_assoc]
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul, ← hr, mul_assoc]
     obtain ⟨⟨s, hs⟩, -⟩ := Subgroup.mem_inf.1 (hk _ hrq)
     apply mul_self_ne_of_piT_s23 (Or.inl hπ) s
     apply hι
@@ -182,7 +182,7 @@ theorem conj_mul_w1T_zT_of_conj_w1T (hn : 3 ≤ n) {ι : L4Model n →* G}
     intro c hc
     have hcl : ι c ∈ (ι.range ⊓ centralizer {ι l} : Subgroup G) := by
       refine Subgroup.mem_inf.2 ⟨⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hc]
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hc]
     obtain ⟨⟨d, hd⟩, hdc⟩ := Subgroup.mem_inf.1 (hk _ hcl)
     refine ⟨d, ?_, hd⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

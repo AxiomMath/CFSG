@@ -42,7 +42,7 @@ theorem apply_mem_img {g : G} {W : Submodule (ZMod 2) S.Qt}
   refine Submodule.mem_map.mpr ⟨((σ⁻¹ * x * σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w,
     hW _ (conj_mem_Xbar12 hσ hx) w hw, ?_⟩
   change ((σ * (σ⁻¹ * x * σ) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = _
-  rw [show σ * (σ⁻¹ * x * σ) = x * σ by group, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [show σ * (σ⁻¹ * x * σ) = x * σ by group, Subgroup.coe_mul, mul_apply_eq_comp]
   rfl
 
 theorem mem_img_or_mem {g : G} {W : Submodule (ZMod 2) S.Qt}

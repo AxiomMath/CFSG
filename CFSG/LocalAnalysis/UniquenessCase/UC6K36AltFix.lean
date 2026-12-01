@@ -108,7 +108,7 @@ theorem card_compl_support_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hgF : (swap a b * swap a e).support ⊆ F := by
     intro y hy
     have hy' := Finset.mem_of_subset (support_mul_le _ _) hy
-    rw [Finset.sup_eq_union, Finset.mem_union, support_swap hba.symm, support_swap (Ne.symm hea)] at hy'
+    rw [Finset.mem_union, support_swap hba.symm, support_swap (Ne.symm hea)] at hy'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hy'
     rcases hy' with (rfl | rfl) | (rfl | rfl) <;> assumption
   have hag : a ∈ (swap a b * swap a e).support := by

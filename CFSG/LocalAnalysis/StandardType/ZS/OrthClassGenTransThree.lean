@@ -183,9 +183,9 @@ private lemma ocg_h2 {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   have hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rw [hg]; exact Subgroup.mul_mem _ h2O h1O
   have hgup : g (a + v) = α • P.e := by
-    rw [hg, LinearEquiv.mul_apply, h1up, map_smul, h2e]
+    rw [hg, mul_apply_eq_comp, h1up, map_smul, h2e]
   have hgum : g (a - v) = (4 * Q a / α) • P.f := by
-    rw [hg, LinearEquiv.mul_apply, h2h1]
+    rw [hg, mul_apply_eq_comp, h2h1]
   exact ⟨g, hgX, hgO, hgup, hgum⟩
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
@@ -246,11 +246,11 @@ theorem exists_mem_apply_eq_or_neg_of_perp_le_span {K V : Type*} [Field K] [AddC
     exact mul_right_cancel₀ hQa (by rw [h2', one_mul])
   rcases sq_eq_one_iff.mp hQs with hs1 | hs1
   · refine ⟨g * g0, X.mul_mem hgX hg0X, Or.inl ?_⟩
-    rw [LinearEquiv.mul_apply, hg0b']
+    rw [mul_apply_eq_comp, hg0b']
     rw [hs1, one_smul] at hs
     exact hs.symm
   · refine ⟨g * g0, X.mul_mem hgX hg0X, Or.inr ?_⟩
-    rw [LinearEquiv.mul_apply, hg0b']
+    rw [mul_apply_eq_comp, hg0b']
     rw [hs1, neg_one_smul] at hs
     exact hs.symm
 
@@ -369,7 +369,7 @@ private lemma ocg_step {Q : QuadraticForm (ZMod p) U} (P : HypPair Q)
     rw [hg2]
     exact eichler_apply_eq_of_polar_eq hf.2.1 (by rw [hQz, hQyα1]) hfz hfyα1 hα10
   refine ⟨g2 * g1, X.mul_mem hg2X hg1X, ?_⟩
-  rw [LinearEquiv.mul_apply, hg1y, hg2z]
+  rw [mul_apply_eq_comp, hg1y, hg2z]
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_match_alpha {Q : QuadraticForm (ZMod p) U} {x : U} {c : ZMod p}
@@ -426,7 +426,7 @@ theorem exists_mem_apply_eq_of_not_isSquare_div {Q : QuadraticForm (ZMod p) U}
     rw [hg2, hα1']
   refine ⟨gb⁻¹ * g2⁻¹ * g1 * ga, ?_, ?_⟩
   · exact X.mul_mem (X.mul_mem (X.mul_mem (X.inv_mem hgbX) (X.inv_mem hg2X)) hg1X) hgaX
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hga, hg1]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hga, hg1]
     rw [← hg2', LinearEquiv.inv_apply_apply', ← hgb, LinearEquiv.inv_apply_apply']
 
 end CFSG.StandardType.ZS

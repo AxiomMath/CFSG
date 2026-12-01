@@ -234,7 +234,7 @@ theorem sec4FD_exists_two (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
           (((piOrth (Q.restrict (commSp t)) * b : OGroup (Q.restrict (commSp t))) :
             commSp t ≃ₗ[ZMod 3] commSp t) ⟨x, hxU⟩) := by rw [hb₅]
       rw [h2] at hb₅x
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_piOrth_apply] at hb₅x
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, coe_piOrth_apply] at hb₅x
       exact neg_injective hb₅x
     rw [hu, u_apply_on_commSp htt b hxU, hbx]
   have hcen : ∀ g : OGroup Q, g * t = t * g → g * u = u * g → g * s' = s' * g := by

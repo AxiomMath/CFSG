@@ -29,7 +29,7 @@ theorem mem_sup_cover {N : Subgroup G} (Y : Subgroup G) (hYN : Y ≤ Subgroup.no
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right Y N hYN]
   exact Set.mem_mul
 
-theorem cover_normal [Fact (Nat.Prime 2)] {X N : Subgroup G}
+theorem cover_normal {X N : Subgroup G}
     (hNX : N ≤ X) (hXN : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N) (P : Sylow 2 ↥N) :
     ∀ g ∈ X, ∀ y ∈ (X ⊓ Subgroup.centralizer (((P : Subgroup ↥N).map N.subtype : Subgroup G) :
         Set G)) ⊔ N,

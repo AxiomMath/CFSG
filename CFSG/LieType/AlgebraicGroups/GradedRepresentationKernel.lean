@@ -24,7 +24,7 @@ theorem isNilpotent_of_lowers_filtration (F : ℕ → Submodule k V) (d : ℕ)
       intro v hv
       have hn : (f ^ n) v ∈ F (i + 1) :=
         ih (i + 1) v (by simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hv)
-      simpa only [pow_succ', Module.End.mul_apply] using hf i ((f ^ n) v) hn
+      simpa only [pow_succ', mul_apply_eq_comp] using hf i ((f ^ n) v) hn
   refine ⟨d, LinearMap.ext fun v => ?_⟩
   have h := hpow d 0 v (by rw [zero_add, hFd]; exact Submodule.mem_top)
   rw [hF0, Submodule.mem_bot] at h
@@ -44,12 +44,12 @@ def pointKernel : Subgroup G where
     have h1 := hg i (ρ h v) (hstab h (i + 1) v hv)
     have h2 := hh i v hv
     have hsum := (F i).add_mem h1 h2
-    simpa only [map_mul, Module.End.mul_apply, sub_add_sub_cancel] using hsum
+    simpa only [map_mul, mul_apply_eq_comp, sub_add_sub_cancel] using hsum
   inv_mem' := by
     intro g hg i v hv
     have h1 := hg i (ρ g⁻¹ v) (hstab g⁻¹ (i + 1) v hv)
     have he : ρ g (ρ g⁻¹ v) = v := by
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
     rw [he] at h1
     simpa only [neg_sub] using (F i).neg_mem h1
 
@@ -63,8 +63,8 @@ theorem pointKernel_normal : (pointKernel ρ F hstab).Normal := by
   have hnv := hn i (ρ g⁻¹ v) (hstab g⁻¹ (i + 1) v hv)
   have hg := hstab g i _ hnv
   have he : ρ g (ρ g⁻¹ v) = v := by
-    simp [← Module.End.mul_apply, ← map_mul]
-  simpa only [map_mul, Module.End.mul_apply, map_sub, he] using hg
+    simp [← mul_apply_eq_comp, ← map_mul]
+  simpa only [map_mul, mul_apply_eq_comp, map_sub, he] using hg
 
 theorem pointKernel_isNilpotent_sub_one (d : ℕ) (hF0 : F 0 = ⊥) (hFd : F d = ⊤)
     (g : G) (hg : g ∈ pointKernel ρ F hstab) : IsNilpotent (ρ g - 1) := by
@@ -84,14 +84,14 @@ theorem commutator_mem_pointKernel_of_scalar (a : G)
   have he : ρ g (ρ a w) = v := by
     have haa : ∀ x, ρ a (ρ a⁻¹ x) = x := by
       intro x
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
     have hgg : ρ g (ρ g⁻¹ v) = v := by
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
     exact (congrArg (ρ g) (haa (ρ g⁻¹ v))).trans hgg
   have hsum := (F i).sub_mem h1 h2
   have heq : ρ (a * g * a⁻¹ * g⁻¹) v - v =
       (ρ a (ρ g w) - c • ρ g w) - ρ g (ρ a w - c • w) := by
-    simp only [map_mul, Module.End.mul_apply, map_sub, map_smul]
+    simp only [map_mul, mul_apply_eq_comp, map_sub, map_smul]
     rw [he]
     simp [w]
   rw [heq]
@@ -124,7 +124,7 @@ theorem isNormal_vanishingIdeal
       rw [AlgHom.mapValue_apply]
       exact (Algebra.ofId k k).commutes (g.ofConv a)
     rw [hg]
-  have hmem : g * x.val * g⁻¹ ∈ S := Subgroup.Normal.conj_mem (inferInstance : S.Normal) x.val x.property g
+  have hmem : g * x.val * g⁻¹ ∈ S := (inferInstance : S.Normal).conj_mem x.val x.property g
   have h := (TauCeti.HopfIdeal.mem_vanishingIdeal S a).mp ha ⟨_, hmem⟩
   change (g * x.val * g⁻¹).ofConv a = 0 at h
   have heval := congrArg (fun p : WithConv (M →ₐ[k] k) => p.ofConv a) he

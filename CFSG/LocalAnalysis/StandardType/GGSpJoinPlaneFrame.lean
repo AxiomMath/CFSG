@@ -57,12 +57,12 @@ private theorem pairMat_mulVec_single_of_ne {n : ℕ} {x : Fin n ⊕ Fin n} {i :
   funext y
   by_cases hy1 : y = Sum.inl i
   · subst hy1
-    simp [pairMat, h1, h2]
+    rw [Matrix.col_apply, pairMat_apply_fst_of_ne h1 h2, Pi.single_eq_of_ne (Ne.symm h1)]
   by_cases hy2 : y = Sum.inr i
   · subst hy2
-    simp [pairMat, h1, h2]
-  · simp [pairMat_apply_of_ne hy1 hy2, one_apply,
-      Pi.single_apply, eq_comm]
+    rw [Matrix.col_apply, pairMat_apply_snd_of_ne Sum.inl_ne_inr h1 h2,
+      Pi.single_eq_of_ne (Ne.symm h2)]
+  · simp [Matrix.col_apply, pairMat_apply_of_ne hy1 hy2, Pi.single_apply, Matrix.one_apply]
 
 private noncomputable def frameTorusMatrix (t : F) (ht : spCompanion t ^ p = 1) {n : ℕ}
     (k : Fin n → ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F :=
@@ -169,7 +169,9 @@ private theorem spCompanion_action_of_sq {L : Type*} [Field L] [Algebra F L] (t 
     rw [hmul, coe_spCompanion]
     rw [Fin.sum_univ_two, Fin.sum_univ_two]
     simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, mul_one, one_mul, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply, zero_mul, zero_add, map_add, map_mul, map_neg, map_one]
+      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.of_apply, zero_mul, zero_add, map_add, map_mul, map_neg,
+      map_one]
     ring_nf
     rw [hζ2]
     ring

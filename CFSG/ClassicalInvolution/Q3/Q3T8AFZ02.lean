@@ -87,8 +87,9 @@ theorem zLink3_td4_range (hadm : StatedLieAdmissible .trialityD4 0 3 1)
       (Subgroup.centralizer ({c} : Set (compModel 3 1 .trialityD4 0).G)).map ψ ≤
         Subgroup.centralizer ({a} : Set X) := by
     rintro c a rfl _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+    have hgc : Commute g c := by
+      exact Subgroup.mem_centralizer_singleton_iff.mp hg
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hgc.map ψ)
   rw [MonoidHom.range_eq_map, ← htop, Subgroup.map_sup]
   exact le_sup_of_le_left (sup_le_sup (hmap c₁ z hc₁z) (hmap c₂ w hc₂w))
 

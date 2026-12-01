@@ -67,6 +67,7 @@ theorem A7_Sylow_normalized_A5_fixes_two_coordinates {A : Subgroup (Perm (Fin 7)
   classical
   obtain ⟨e⟩ := hA5
   have hcardA : Nat.card A = 60 := by rw [Nat.card_congr e.toEquiv, nat_card_alternating_five]
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup A := e.isSimpleGroup
   have hidx : ∀ H : Subgroup A, H ≠ ⊤ → 5 ≤ H.index := by
     intro H hH

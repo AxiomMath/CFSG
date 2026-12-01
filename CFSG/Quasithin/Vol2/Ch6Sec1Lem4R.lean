@@ -145,7 +145,7 @@ theorem inf_centralizer_le_of_hyperplane_ch6 (hH11 : Ch6InH11) (h : Hyp611 G T M
   have hrk : rk ↥A = 1 := by
     unfold rk
     rw [Nat.card_zpowers, hord]
-    simp
+    simp [Nat.padicValNat_def, Nat.multiplicity_self]
   let val : IntMod V hV →* G :=
     { toFun := IntMod.val
       map_one' := rfl
@@ -178,8 +178,8 @@ theorem inf_centralizer_le_of_hyperplane_ch6 (hH11 : Ch6InH11) (h : Hyp611 G T M
     have hdvd : (fixV A).index ∣ 2 := hU' ▸ Subgroup.index_dvd_of_le hle
     unfold rkIdx
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-    · rw [h1]; simp
-    · rw [h2]; simp
+    · rw [h1]; simp [Nat.padicValNat_def, multiplicity_one_right]
+    · rw [h2]; simp [Nat.padicValNat_def, Nat.multiplicity_self]
   omega
 
 theorem one_lt_rParam_orth_ch6 (h432 : Stmt4_3_2) (hH11 : Ch6InH11) (hE610 : Ch6InE610Four)
@@ -452,7 +452,7 @@ theorem one_lt_rParam_orth_ch6 (h432 : Stmt4_3_2) (hH11 : Ch6InH11) (hE610 : Ch6
       exact this
     unfold mQuot
     rw [h1, hrel]
-    simp
+    simp [Nat.padicValNat_def, Nat.multiplicity_self]
   have hres : twoPrimeResidual (M ⊓ Subgroup.centralizer (U'' : Set G)) ≤
       M ⊓ Subgroup.centralizer (V : Set G) := by
     have hle : twoPrimeResidual (M ⊓ Subgroup.centralizer (U'' : Set G)) ≤

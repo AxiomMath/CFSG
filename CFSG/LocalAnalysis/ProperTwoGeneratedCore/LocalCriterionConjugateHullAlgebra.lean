@@ -30,15 +30,13 @@ theorem centralizer_map_mulEquiv {K : Type*} [Group K] (e : G ≃* K) (u : G) :
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa only [MulEquiv.coe_toMonoidHom, map_mul] using
-      congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hy)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map e)
   · intro hx
     refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
     apply Subgroup.mem_centralizer_singleton_iff.mpr
-    apply e.injective
-    simpa only [map_mul, e.apply_symm_apply] using
-      Subgroup.mem_centralizer_singleton_iff.mp hx
+    exact Commute.of_map (f := e) e.injective
+      (by simpa using Subgroup.mem_centralizer_singleton_iff.mp hx)
 
 theorem centralizer_conjugate_map (u g : G) :
     (Subgroup.centralizer ({u} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =

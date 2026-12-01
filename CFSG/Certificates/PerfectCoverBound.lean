@@ -51,7 +51,7 @@ open Subgroup
 
 theorem perfect_hom_comm_trivial {G A : Type*} [Group G] [Group A] [IsMulCommutative A]
     [Group.IsPerfect G] (f : G →* A) (g : G) : f g = 1 := by
-  have := Abelianization.commutator_subset_ker f
+  have := Group.Abelianization.commutator_le_ker f
   have hg : g ∈ commutator G := by simp
   exact this hg
 
@@ -99,7 +99,7 @@ theorem perfect_cover_card_le
     (ψ : F →* V) (hψ : Function.Surjective ψ) (hV : Nat.card V = 4)
     [hE : Group.IsPerfect E]
     (hS : ⁅(φ.comp π).range, (φ.comp π).range⁆ = (φ.comp π).range)
-    (hF2 : ∀ f : F, Abelianization.of f ^ 2 = 1)
+    (hF2 : ∀ f : F, Group.Abelianization.of f ^ 2 = 1)
     [hfi : π.range.FiniteIndex] {n m : ℕ} (hn : Odd n)
     (hidx : π.range.index ≤ n) (hF : Nat.card F ≤ 4 * m) (hJ : Nat.card J = n * m)
     (hm : 0 < m) :
@@ -129,7 +129,7 @@ theorem perfect_cover_card_le
     exact h1
   have hcommF : Nat.card (commutator F) ≤ m := by
     have h1 : Nat.card (commutator F) ≤ Nat.card ψ.ker :=
-      Subgroup.card_le_of_le (Abelianization.commutator_subset_ker ψ)
+      Subgroup.card_le_of_le (Group.Abelianization.commutator_le_ker ψ)
     omega
   have hSeq : S = map (φ.comp π) (commutator F) := by
     rw [← hS, hSdef, MonoidHom.range_eq_map, ← map_commutator]
@@ -179,14 +179,14 @@ theorem perfect_cover_card_le
   have : Q.Normal := MonoidHom.normal_ker φ
   have : Finite Q := inferInstance
   have hQc : Q ≤ Subgroup.center E := normal_le_center_of_card_le_four Q hQcard
-  let ϕ : Sg →* Abelianization Sg := Abelianization.of
+  let ϕ : Sg →* Group.Abelianization Sg := Group.Abelianization.of
   have hV' : ∀ g, MonoidHom.transfer ϕ g = 1 := perfect_hom_comm_trivial (MonoidHom.transfer ϕ)
   have hsq : ∀ s : Sg, ϕ s ^ 2 = 1 := by
     intro s
     obtain ⟨f, rfl⟩ := π.rangeRestrict_surjective s
     have h1 : ϕ (π.rangeRestrict f) =
-        Abelianization.map π.rangeRestrict (Abelianization.of f) :=
-      (Abelianization.map_of _ _).symm
+        Group.Abelianization.map π.rangeRestrict (Group.Abelianization.of f) :=
+      (Group.Abelianization.map_of _ _).symm
     rw [h1, ← map_pow, hF2, map_one]
   have hz : ∀ z : Sg, (z : E) ∈ Q → z ∈ commutator Sg := by
     intro z hzQ
@@ -212,7 +212,7 @@ theorem perfect_cover_card_le
       calc ϕ z = ϕ z ^ (2 * k + 1) := by
             rw [pow_succ, pow_mul, hsq z, one_pow, one_mul]
         _ = 1 := by rw [← hk]; exact h2
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h5
   have hperf : commutator Sg = ⊤ := by
     rw [eq_top_iff]

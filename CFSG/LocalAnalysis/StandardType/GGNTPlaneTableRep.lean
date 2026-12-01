@@ -12,7 +12,7 @@ namespace CFSG.StandardType.NTPlane
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-open scoped Matrix
+open scoped Matrix Pointwise
 
 private noncomputable def n1d2_weylMat (w : WeylGroup Tag.E6) :
     Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ :=

@@ -69,7 +69,7 @@ private theorem cO1_fixed_sup_span_eq_top {K V : Type*} [Field K] [AddCommGroup 
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, map_smul, map_sum, sub_eq_zero]
     congr 1
     refine Fintype.sum_bijective (h * ·) (Group.mulLeft_bijective h) _ _ (fun g => ?_)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hb : v - c • ∑ g : G, ρ g v ∈ Submodule.span K {w | ∃ g : G, ∃ u, w = u - ρ g u} := by
     have : v - c • ∑ g : G, ρ g v = c • ∑ g : G, (v - ρ g v) := by
       rw [Finset.sum_sub_distrib, smul_sub, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul K,

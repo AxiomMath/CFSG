@@ -76,7 +76,7 @@ theorem le_range_jR_of_elemAbelian {E T : Subgroup R} (hEJ : E ≤ jR.range)
     hET ht₀ ht₀J
   set Z : Subgroup R := Subgroup.centralizer ({jR fi24R2} : Set R) with hZ
   have hZC : ∀ c : J, jR c ∈ Z → c ∈ fi24C := fun c h => by
-    have h' := Subgroup.mem_centralizer_singleton_iff.1 h
+    have h' := (Subgroup.mem_centralizer_singleton_iff.1 h).eq
     rw [← map_mul, ← map_mul] at h'
     exact Subgroup.mem_centralizer_singleton_iff.2 (jR_injective h')
   have htRZ : tR ∈ Z :=

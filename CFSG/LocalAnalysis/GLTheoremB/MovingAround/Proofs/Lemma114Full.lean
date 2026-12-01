@@ -58,8 +58,8 @@ theorem exists_sylow_layer_normalized {Y : Type} [Group Y] [Finite Y] {p : ℕ} 
   have hNn : ∀ g ∈ (⊤ : Subgroup Y), ∀ x ∈ Lemma114Layer.layerOf Y,
       g * x * g⁻¹ ∈ Lemma114Layer.layerOf Y := by
     intro g _ x hx
-    have := Lemma114Layer.layerOf_normal (Y := Y)
-    exact Subgroup.Normal.conj_mem inferInstance x hx g
+    have hLn : (Lemma114Layer.layerOf Y).Normal := Lemma114Layer.layerOf_normal (Y := Y)
+    exact hLn.conj_mem x hx g
   refine ⟨(S : Subgroup Y) ⊓ Lemma114Layer.layerOf Y, ⟨inf_le_right, ?_, ?_⟩, ?_⟩
   · exact Lemma114Layer.isPGroup_of_le' S.isPGroup inf_le_left
   · intro R hR hRp hle
@@ -69,8 +69,8 @@ theorem exists_sylow_layer_normalized {Y : Type} [Group Y] [Finite Y] {p : ℕ} 
     have hxS : x ∈ (S : Subgroup Y) := hx.1
     have hxL : x ∈ Lemma114Layer.layerOf Y := hx.2
     refine ⟨S.mul_mem (S.mul_mem hyS hxS) (S.inv_mem hyS), ?_⟩
-    have := Lemma114Layer.layerOf_normal (Y := Y)
-    exact Subgroup.Normal.conj_mem inferInstance x hxL y
+    have hLn : (Lemma114Layer.layerOf Y).Normal := Lemma114Layer.layerOf_normal (Y := Y)
+    exact hLn.conj_mem x hxL y
 
 theorem le_of_hyperplanes {Y : Type} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime]
     {Z Ebar C0 : Subgroup Y} (hEb : IsElemAbelian p Ebar) (hEr : 3 ≤ CFSG.Open.pRank p Ebar)

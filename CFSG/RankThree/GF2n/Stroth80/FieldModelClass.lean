@@ -279,7 +279,7 @@ theorem Top_pow_jf {a : K} {τ : G} (hτ : ∀ y ∈ Q, τ⁻¹ * y * τ ∈ Q)
         have := hτ' _ ih'
         rwa [show τ * (τ ^ k * x * (τ ^ k)⁻¹) * τ⁻¹ = τ ^ (k + 1) * x * (τ ^ (k + 1))⁻¹ by
           rw [pow_succ']; group] at this
-    rw [pow_succ', Module.End.mul_apply, ih, Top_jf C hτ hγ hxk]
+    rw [pow_succ', mul_apply_eq_comp, ih, Top_jf C hτ hγ hxk]
     congr 1
     rw [pow_succ']; group
 

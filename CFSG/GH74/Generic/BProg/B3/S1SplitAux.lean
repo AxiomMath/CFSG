@@ -263,8 +263,6 @@ theorem mem_normalizer_liftComp {g : G} (hg : g ∈ Hg) {Jb : Subgroup Q}
   have := key g⁻¹ (Hg.inv_mem hg) hn' _ hy
   simpa [mul_assoc] using this
 
-variable [Fact (Nat.Prime 2)]
-
 theorem isPCompIn_map (hker : Odd (Nat.card φ.ker)) {L : Subgroup G} (hL : IsPCompIn 2 Hg L) :
     IsPCompIn 2 φ.range ((L.subgroupOf Hg).map φ) := by
   have : Finite ↥φ.range := Finite.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
@@ -388,7 +386,7 @@ section Components
 
 variable {G : Type} [Group G] [Finite G] {Q : Type} [Group Q] {Hg : Subgroup G} {φ : ↥Hg →* Q}
 
-theorem eq_liftComp_or [Fact (Nat.Prime 2)] (hker : Odd (Nat.card φ.ker)) {Jb₁ Jb₂ : Subgroup Q}
+theorem eq_liftComp_or (hker : Odd (Nat.card φ.ker)) {Jb₁ Jb₂ : Subgroup Q}
     (h₁ : IsPCompIn 2 φ.range Jb₁) (h₂ : IsPCompIn 2 φ.range Jb₂)
     (hall : ∀ M : Subgroup Q, IsPCompIn 2 φ.range M → M = Jb₁ ∨ M = Jb₂) {L : Subgroup G}
     (hL : IsPCompIn 2 Hg L) : L = liftComp Hg φ Jb₁ ∨ L = liftComp Hg φ Jb₂ := by
@@ -398,7 +396,7 @@ theorem eq_liftComp_or [Fact (Nat.Prime 2)] (hker : Odd (Nat.card φ.ker)) {Jb�
   · exact Or.inr (eq_of_map_eq hker hL (isPCompIn_liftComp hker h₂)
       (h.trans (map_liftComp hker h₂).symm))
 
-theorem pLayerOf_eq_sup [Fact (Nat.Prime 2)] (hker : Odd (Nat.card φ.ker)) {Jb₁ Jb₂ : Subgroup Q}
+theorem pLayerOf_eq_sup (hker : Odd (Nat.card φ.ker)) {Jb₁ Jb₂ : Subgroup Q}
     (h₁ : IsPCompIn 2 φ.range Jb₁) (h₂ : IsPCompIn 2 φ.range Jb₂)
     (hall : ∀ M : Subgroup Q, IsPCompIn 2 φ.range M → M = Jb₁ ∨ M = Jb₂) :
     pLayerOf 2 Hg = liftComp Hg φ Jb₁ ⊔ liftComp Hg φ Jb₂ := by

@@ -64,7 +64,7 @@ theorem exists_mem_range_sup_apply_e_eq_f :
     ⟨⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩, rfl⟩
   refine ⟨thetaL h hdim w * thetaR h hdim w,
     mul_mem (Subgroup.mem_sup_left ⟨w, rfl⟩) (Subgroup.mem_sup_right ⟨w, rfl⟩), ?_⟩
-  rw [← coord_E11, LinearEquiv.mul_apply, thetaR_apply, thetaL_apply, ← coord_E22]
+  rw [← coord_E11, mul_apply_eq_comp, thetaR_apply, thetaL_apply, ← coord_E22]
   congr 1
   ext i j
   fin_cases i <;> fin_cases j <;>

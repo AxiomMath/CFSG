@@ -116,11 +116,12 @@ theorem t201_e_hC2c (hm : 1 ≤ m) (hez : hE.φe (om201 m ![0, 1, 1]) = om201 m 
   refine sup_le (sup_le (fun d hd => Subgroup.mem_centralizer_singleton_iff.2
     (mem_comm dD hd (dD.ofTorus_mem _))) ?_) ((Subgroup.zpowers_le).2 ?_)
   · rw [Subgroup.closure_le]
-    rintro _ (rfl | rfl | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+    rintro _ (rfl | rfl | rfl) <;>
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     · rw [dD.uv_mul_ofTorus, t201_φuv_z hm]
     · rw [dD.t_mul_ofTorus, t201_φt_z hm]
     · rw [dD.u_mul_ofTorus, t201_φu_z]
-  · rw [Subgroup.mem_centralizer_singleton_iff, hE.e_mul_ofTorus, hez]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hE.e_mul_ofTorus, hez]
 
 theorem ofTorus_conj_nfe {v q w : Torus (StrothTypeIndex.t201 m).k} {i j l : Bool}
     (hq : (StrothTypeIndex.t201 m).action.d8Act i j l (hE.φe q) = q + w)
@@ -314,7 +315,7 @@ theorem t201_ii_mem_CSc₁ (hm : 1 ≤ m)
     ∃ (v : Torus (StrothTypeIndex.t201 m).k) (l k : Bool),
       y = dD.ofTorus v * dD.d8 false false l * bpow e k := by
   obtain ⟨hyS, hyC⟩ := Subgroup.mem_inf.mp hy
-  have hyc := Subgroup.mem_centralizer_singleton_iff.mp hyC
+  have hyc := (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
   obtain ⟨v, i, j, l, k, rfl⟩ := hE.mem_sup_zpowers_iff.mp hyS
   have hc₁ : hE.φe (om201 m ![1, 0, 0]) = om201 m ![1, 0, 0] := by
     rw [om201_apply, t201_ii_φe dD hE hφe]

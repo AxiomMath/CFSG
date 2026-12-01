@@ -176,7 +176,8 @@ theorem exists_centralizer_mulEquiv_unitarySU (a : ℕ) (K : Type) [Field K] [Fi
       rw [hΨ u, hu, ← hzg', hgh, hv]
       group
     · rintro _ ⟨u, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hy₀, ← map_mul, ← map_mul, hx₀c u]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hy₀, ← map_mul, ← map_mul,
+        hx₀c u]
   exact ⟨y₀, hord, ⟨(MulEquiv.subgroupCongr hcent).trans (MonoidHom.ofInjective hΨinj).symm⟩⟩
 
 end CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof

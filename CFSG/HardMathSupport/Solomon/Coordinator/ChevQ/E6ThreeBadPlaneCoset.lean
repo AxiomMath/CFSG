@@ -47,7 +47,7 @@ private theorem mem_e6CosetW {ω : Kˣ} {i : Fin 3} {v : RootModule Tag.E6 K} :
       (rootDiagUnit .E6 (e6LineChar ω) : Module.End K (RootModule .E6 K)) v = v ∧
         v ∈ e6CosetFix (e6LineFactor K (i + 1)) ∧ v ∈ e6CosetFix (e6LineFactor K (i + 2)) := by
   rw [e6CosetW, Submodule.mem_inf, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 private theorem e6CosetW_le {ω : Kˣ} (i : Fin 3) :
     e6CosetW ω i ≤
@@ -69,8 +69,8 @@ private theorem mem_e6CosetFix_of_map {G H : Subgroup (ModGL Tag.E6 K)} {g : Mod
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
   change ((g * y * g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
       ((g : Module.End K (RootModule Tag.E6 K)) v) = (g : Module.End K (RootModule Tag.E6 K)) v
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel_right, Units.val_mul,
-    Module.End.mul_apply, (mem_e6CosetFix.1 hv) y hy]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel_right, Units.val_mul,
+    mul_apply_eq_comp, (mem_e6CosetFix.1 hv) y hy]
 
 private theorem mem_e6CosetW_of_conj {ω : Kˣ} {g : ModGL Tag.E6 K} {s : Fin 3}
     (hg : g * rootDiagUnit .E6 (e6LineChar ω) = rootDiagUnit .E6 (e6LineChar ω) * g)
@@ -79,7 +79,7 @@ private theorem mem_e6CosetW_of_conj {ω : Kˣ} {g : ModGL Tag.E6 K} {s : Fin 3}
     (g : Module.End K (RootModule Tag.E6 K)) v ∈ e6CosetW ω (i + s) := by
   obtain ⟨h0, h1, h2⟩ := mem_e6CosetW.1 hv
   refine mem_e6CosetW.2 ⟨?_, ?_, ?_⟩
-  · rw [← Module.End.mul_apply, ← Units.val_mul, ← hg, Units.val_mul, Module.End.mul_apply, h0]
+  · rw [← mul_apply_eq_comp, ← Units.val_mul, ← hg, Units.val_mul, mul_apply_eq_comp, h0]
   · have h := mem_e6CosetFix_of_map (hU (i + 1)) h1
     rwa [add_right_comm i 1 s] at h
   · have h := mem_e6CosetFix_of_map (hU (i + 2)) h2
@@ -112,7 +112,7 @@ private theorem e6Coset_hVec_fix (i : Fin Tag.E6.rank) {u : ModGL Tag.E6 K}
     (u : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K i) = hVec Tag.E6 K i := by
   have h := congrArg (fun g : ModGL Tag.E6 K =>
     (g : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (-Pi.single i 1))) hc
-  simp only [Units.val_mul, Module.End.mul_apply, coe_xUnit, hn,
+  simp only [Units.val_mul, mul_apply_eq_comp, coe_xUnit, hn,
     CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single, map_add, hp, one_smul,
     one_pow] at h
   exact add_left_cancel (add_right_cancel h)
@@ -182,12 +182,12 @@ private theorem e6Coset_units_injective (g : ModGL Tag.E6 K) :
   intro x y h
   have hx : ((g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
       ((g : Module.End K (RootModule Tag.E6 K)) x) = x := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hy : ((g⁻¹ : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
       ((g : Module.End K (RootModule Tag.E6 K)) y) = y := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   rw [← hx, h, hy]
 
 private theorem e6Coset_finrank_le {P Q : Submodule K (RootModule Tag.E6 K)}
@@ -208,7 +208,7 @@ private theorem e6Coset_ker_inf_eq_bot {P Q R : Submodule K (RootModule Tag.E6 K
   intro v hv'
   obtain ⟨hv, hvPQ⟩ := Submodule.mem_inf.1 hv'
   obtain ⟨p, hp, q, hq, rfl⟩ := Submodule.mem_sup.1 hvPQ
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, map_add] at hv
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, map_add] at hv
   have hgq : (g : Module.End K (RootModule Tag.E6 K)) q ∈ R ⊓ (P ⊔ Q) := by
     refine Submodule.mem_inf.2 ⟨hgQ q hq, ?_⟩
     have e : (g : Module.End K (RootModule Tag.E6 K)) q =
@@ -344,7 +344,7 @@ private theorem e6Coset_eq_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω ≠ 1)
     intro β
     by_contra hz
     have hF' : z ∈ LinearMap.ker (rootDiag (e6LineChar ω) - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hF
     rw [ker_rootDiag_sub_one, Finsupp.mem_supported] at hF'
     have hb : rootChar (e6LineChar ω) β.1 = 1 := hF' (Finsupp.mem_support_iff.2 hz)
@@ -474,16 +474,16 @@ theorem e6PlaneCoset_proved : E6PlaneCosetStmt := by
   · exact absurd (by rw [pow_zero, mul_one]; exact hm) huM
   · refine e6Coset_count (e6Line_finrank_fixed_aux hw3 hw1) (e6CosetW_le 1) (e6CosetW_le 2) h12
       h0_12 h8₁ h8₂ (fun v hv => ?_) (fun v hv => ?_)
-    · rw [pow_one, Units.val_mul, Module.End.mul_apply]
+    · rw [pow_one, Units.val_mul, mul_apply_eq_comp]
       exact hmW 2 _ (hn12 v hv)
-    · rw [pow_one, Units.val_mul, Module.End.mul_apply]
+    · rw [pow_one, Units.val_mul, mul_apply_eq_comp]
       exact hmW 0 _ (hn20 v hv)
   · refine e6Coset_count (e6Line_finrank_fixed_aux hw3 hw1) (e6CosetW_le 2) (e6CosetW_le 1)
       (by rw [inf_comm]; exact h12) (by rw [sup_comm]; exact h0_12) h8₂ h8₁
       (fun v hv => ?_) (fun v hv => ?_)
-    · rw [pow_two, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    · rw [pow_two, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       exact hmW 1 _ (hn01 _ (hn20 v hv))
-    · rw [pow_two, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    · rw [pow_two, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       exact hmW 0 _ (hn20 _ (hn12 v hv))
 
 end Coset

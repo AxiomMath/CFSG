@@ -83,7 +83,7 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
       (Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) y) = B₀ x y := by
     intro x y
     have h := (CFSG.ComponentClassification.CatalogueBSymplecticB.mem_statedSp_iff_isometry u).mp hu
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff] at h
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at h
     have hcoe : ((ggJS1_matrixLinIso u : V ≃ₗ[K] V) : V →ₗ[K] V) =
         Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by
       apply LinearMap.ext
@@ -138,8 +138,8 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
     intro g
     have hiso := (CFSG.ComponentClassification.CatalogueBSymplecticB.mem_statedSp_iff_isometry
       ((g : StatedSp n K).val)).mp (g : StatedSp n K).property
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff] at hiso
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at hiso
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     change B₀ (((restrict g) x : W) : V) (((restrict g) y : W) : V) =
       B₀ (x : V) (y : V)
@@ -187,7 +187,7 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
         apply LinearMap.ext
         intro v
         rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-          Module.End.one_apply, Matrix.toLin'_apply]
+          one_apply_eq_self, Matrix.toLin'_apply]
       rwa [hsub]
     obtain ⟨v, hv⟩ := hz
     rw [← hv]
@@ -249,12 +249,12 @@ theorem kgfniSp_fixedBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2] {n
   have hSW : ∀ v : V, v ∈ W → S v ∈ W := by
     intro v hv
     rw [hWker] at hv ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
     rw [← hSU v, hv]
   have hSWinv : ∀ v : V, v ∈ W → S.symm v ∈ W := by
     intro v hv
     rw [hWker] at hv ⊢
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
     apply S.injective
     rw [hSU, S.apply_symm_apply, hv]
   let SW : W ≃+ W :=

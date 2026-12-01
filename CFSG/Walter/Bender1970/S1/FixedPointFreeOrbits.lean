@@ -90,7 +90,7 @@ theorem finrank_eq_card_mul_finrank_invariants_of_iSupIndep {X : Type*} [Finite 
       mul_smul := fun g h a => Sigma.ext (Prod.ext (mul_assoc _ _ _) rfl) HEq.rfl }
   refine finrank_eq_card_mul_finrank_invariants_of_basis σ b (fun g a => ?_) (fun g a h => ?_)
   · change σ g (b a) = b ⟨(g * a.1.1, a.1.2), a.2⟩
-    rw [hb, hb, map_mul, Module.End.mul_apply]
+    rw [hb, hb, map_mul, mul_apply_eq_comp]
   · have h1 : g * a.1.1 = a.1.1 := congrArg (fun a : Σ p : G × Q, Fin (d p.2) => a.1.1) h
     exact mul_right_cancel (h1.trans (one_mul _).symm)
 

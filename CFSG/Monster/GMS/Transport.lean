@@ -21,7 +21,7 @@ theorem map_centralizer_singleton (e : X ≃* Y) (x : X) :
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     apply e.injective
-    simpa using hy
+    simpa using hy.eq
 
 @[expose] noncomputable def centralizerMulEquiv (e : X ≃* Y) (x : X) :
     Subgroup.centralizer ({x} : Set X) ≃* Subgroup.centralizer ({e x} : Set Y) :=

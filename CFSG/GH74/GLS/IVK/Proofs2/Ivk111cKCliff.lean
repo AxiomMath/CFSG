@@ -66,10 +66,10 @@ theorem clifford_core [FiniteDimensional k V] (ρ : Representation k H V)
       · intro g w hw
         obtain ⟨u, hu, rfl⟩ := hw
         have hconj : g⁻¹ * (x : H) * g ∈ K := by
-          have := Subgroup.Normal.conj_mem inferInstance (x : H) x.2 g⁻¹
+          have := Subgroup.Normal.conj_mem (x : H) x.2 g⁻¹
           rwa [inv_inv] at this
         have h1 : ρ g (ρ (g⁻¹ * (x : H) * g) u) = ρ x (ρ g u) := by
-          rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
           congr 2
           group
         have h2 := htriv ⟨g⁻¹ * (x : H) * g, hconj⟩ u hu

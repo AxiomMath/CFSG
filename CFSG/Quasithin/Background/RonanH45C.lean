@@ -61,7 +61,7 @@ theorem isFHyp_Hhyp (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) : (∀ (c : K
       rw [← card_fixed hn hK]
       exact Nat.card_congr (Equiv.ofBijective g hg)
     unfold rkIdx
-    rw [← hker, Subgroup.index_ker, hrange, padicValNat.prime_pow]
+    rw [← hker, Subgroup.index_ker, hrange, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem fixV_le_Hhyp {B : Subgroup (MulAut (HMod n K))} (hK : Nat.card K = (2 ^ n) ^ 2)
     (hB : B ≤ (Q2 K).map (rho hK)) (hB1 : B ≠ ⊥) : fixV B ≤ Hhyp n K := by

@@ -42,7 +42,7 @@ theorem map_symm_le_centralizer {H : Subgroup Y}
 theorem map_mem_centralizer {x : X} (hx : x ∈ Subgroup.centralizer ({t} : Set X)) :
     e x ∈ Subgroup.centralizer ({e t} : Set Y) := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  rw [← map_mul, ← map_mul, hx]
+  exact hx.map e
 
 theorem TwoSL2Shape.of_mulEquiv {F : Type} [Field F] (h : TwoSL2Shape Y (e t) F) :
     TwoSL2Shape X t F := by

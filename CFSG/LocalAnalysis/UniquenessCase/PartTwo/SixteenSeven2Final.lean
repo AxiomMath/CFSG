@@ -157,7 +157,7 @@ theorem s16c167_exists_hyperplane_of_fixed_card_two {W : Type*} [CommGroup W] [F
       change (C.subgroupOf X).index = 2
       rw [hsub, Subgroup.index_ker, hrange, Subgroup.card_top, hZcard]
     rw [hrel]
-    exact padicValNat_self
+    simp [Nat.padicValNat_def]
   · intro h
     have hwC : (w : W) ∈ fixV C := by
       rw [mem_fixV]

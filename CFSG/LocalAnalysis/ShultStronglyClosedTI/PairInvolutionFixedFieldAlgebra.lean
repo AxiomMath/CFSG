@@ -39,7 +39,7 @@ theorem conj_ne_one {a w : G} (ha : a ≠ 1) : w⁻¹ * a * w ≠ 1 := by
 
 theorem mem_centralizer_of_conj_eq {a w : G} (h : w⁻¹ * a * w = a) :
     a ∈ Subgroup.centralizer ({w} : Set G) := by
-  apply Subgroup.mem_centralizer_singleton_iff.mpr
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h' := congrArg (fun x : G => w * x) h
   simpa only [mul_assoc, mul_inv_cancel_left] using h'
 

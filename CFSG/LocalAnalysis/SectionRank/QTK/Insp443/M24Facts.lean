@@ -459,8 +459,9 @@ theorem card_eNorm_et :
   have h1024 : 1024 ∣ Nat.card ↥(eNorm basis_et) :=
     Nat.dvd_trans (by norm_num) hdvd
   obtain ⟨T, hT, hTY⟩ := exists_sylow_le (A := G₀) m24_card (X := eNorm basis_et) h1024
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups (X := G₀) ⟨MulEquiv.refl G₀⟩ hT hTY
-    with htop | ⟨m, hm, hord, ho2, -⟩
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
+      CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert (X := G₀) ⟨MulEquiv.refl G₀⟩ hT hTY with
+    htop | ⟨m, hm, hord, ho2, -⟩
   · exact absurd htop hY
   have hdvd' : 21504 ∣ m.order := by rw [← hord]; exact hdvd
   have hge' : 64 ≤ m.o2 := by rw [← ho2]; exact hge

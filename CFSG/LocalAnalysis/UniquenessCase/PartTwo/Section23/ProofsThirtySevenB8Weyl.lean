@@ -736,7 +736,7 @@ private theorem exists_involution_inverting_cartan (D : Data G) (Ch : Choice2011
   obtain ⟨hcyc, -⟩ := kL2TorusSelfCent_holds (Bar2 c.L) n hL2' S H hHle
     (by simpa [n] using hHcard)
   have hL2Ev : IsL2Ev (Bar2 c.L) n := hL2'.isL2Ev
-  obtain ⟨x0, hx0⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top H).mp hcyc
+  obtain ⟨x0, hx0⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq H).mp hcyc
   obtain ⟨w, hw2, hwx⟩ := exists_mul_self_conj_eq_inv_of_isL2Ev hL2Ev x0
   refine ⟨w, hw2, ?_⟩
   intro h hh

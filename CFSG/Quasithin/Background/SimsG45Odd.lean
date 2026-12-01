@@ -39,13 +39,13 @@ theorem isSemisimple_transv_mul [CharP F 2] (B : LinearMap.BilinForm F V)
   have hbu : b u = u + (d * e) • w := by rw [hb u, he]
   have hbw : b w = w := by rw [hb w, halt w, mul_zero, zero_smul, add_zero]
   have hGu : (a * b) u = (1 + t) • u + (d * e) • w := by
-    rw [Module.End.mul_apply, hbu, map_add, map_smul, hau, haw, ht]
+    rw [mul_apply_eq_comp, hbu, map_add, map_smul, hau, haw, ht]
     module
   have hGw : (a * b) w = w + (c * e) • u := by
-    rw [Module.End.mul_apply, hbw, haw]
+    rw [mul_apply_eq_comp, hbw, haw]
   have hgv : ∀ v, (a * b) v - v = (c * B (b v) u) • u + (d * B v w) • w := by
     intro v
-    rw [Module.End.mul_apply, ha (b v)]
+    rw [mul_apply_eq_comp, ha (b v)]
     linear_combination (norm := module) hb v
   obtain ⟨s, hs⟩ : ∃ s : F, s = 2 + t := ⟨_, rfl⟩
   have hQu : (a * b) ((a * b) u) - s • (a * b) u + u = 0 := by
@@ -88,7 +88,7 @@ theorem isSemisimple_transv_mul [CharP F 2] (B : LinearMap.BilinForm F V)
   have hp : aeval (a * b) (Q * (X - 1)) = 0 := by
     ext v
     have h1 : aeval (a * b) (X - 1 : F[X]) v = (a * b) v - v := by simp
-    rw [map_mul, Module.End.mul_apply, h1, hgv v, map_add, map_smul, map_smul, hQu', hQw']
+    rw [map_mul, mul_apply_eq_comp, h1, hgv v, map_add, map_smul, map_smul, hQu', hQw']
     simp
   exact Module.End.isSemisimple_of_squarefree_aeval_eq_zero hsq hp
 
@@ -120,19 +120,19 @@ theorem odd_orderOf_of_isSemisimple [CharP F 2] [FiniteDimensional F V] [Finite 
   have h2v : ∀ x : V, x + x = 0 := fun x => by
     rw [← two_smul F x, CharTwo.two_eq_zero (R := F), zero_smul]
   have hv : ∀ v, h (h v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hsq]
+    rw [← mul_apply_eq_comp, hsq]
     rfl
   have hnil : IsNilpotent ((h : Module.End F V) - 1) := by
     refine ⟨2, ?_⟩
     ext v
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, map_sub,
-      Module.End.one_apply, LinearMap.zero_apply, LinearEquiv.coe_coe, hv]
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, map_sub,
+      one_apply_eq_self, LinearMap.zero_apply, LinearEquiv.coe_coe, hv]
     linear_combination (norm := module) (h2v v) - (h2v (h v))
   have hzero := Module.End.eq_zero_of_isNilpotent_isSemisimple hnil hH1ss
   apply hne
   ext v
   have := LinearMap.congr_fun hzero v
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply,
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply,
     LinearEquiv.coe_coe] at this
   exact sub_eq_zero.mp this
 

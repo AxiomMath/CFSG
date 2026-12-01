@@ -63,7 +63,7 @@ theorem w135c2_psu_outer
   have htau : ∀ v, tau (tau v) = v := by
     intro v
     change mulAutLinear t (mulAutLinear t v) = v
-    rw [← Module.End.mul_apply, ← mulAutLinear_mul, htt, mulAutLinear_one]
+    rw [← mul_apply_eq_comp, ← mulAutLinear_mul, htt, mulAutLinear_one]
     rfl
   have hN : ∀ g : SU (unitaryInvolution K 2 f) n,
       ∃ g' : SU (unitaryInvolution K 2 f) n,
@@ -80,7 +80,7 @@ theorem w135c2_psu_outer
     rw [pslRep_apply, pslRep_apply, hg']
     change mulAutLinear t (mulAutLinear ((φ g : ↥L) : MulAut W) (mulAutLinear t v)) =
       mulAutLinear (t * ((φ g : ↥L) : MulAut W) * t⁻¹) v
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← mulAutLinear_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← mulAutLinear_mul,
       ← mulAutLinear_mul, htinv]
   let d : ℕ := finrank (ZMod 2)
     (LinearMap.range ((tau : Additive W →ₗ[ZMod 2] Additive W) - 1))

@@ -178,7 +178,9 @@ theorem proved
       (A38c15.A312ResidualRest10.toRest (A38c17.A312ResidualRest7.toRest10 A312J2.famJ2_holds
       (A38c17.A312ResidualRest6.toRest7 (A38c17.A312ResidualRest4.toRest6
       (A38c17.A312ResidualRest3.toRest4 (A38c17.A312ResidualRest2.toRest3
-      (A38c17.a312ResidualRest2_of_j4 J4Ov.j4OvergroupLocal_holds J4Fam.j4M2Residual))))))))))
+      (A38c17.a312ResidualRest2_of_j4
+        (J4Ov.j4OvergroupLocal_holds CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+        J4Fam.j4M2Residual))))))))))
       a312SL2Fact QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved (a37ForSQTKCat_of_sqtk
       a37ForSQTK_proved) (a39ForSQTKCat_of_sqtk a39ForSQTK_proved)
   a312ForSQTK := a312ForSQTK_of_cat (QuasithinUnique.Vol2Native.a312ForSQTKCat_of_facts
@@ -188,7 +190,9 @@ theorem proved
       (A38c15.A312ResidualRest10.toRest (A38c17.A312ResidualRest7.toRest10 A312J2.famJ2_holds
       (A38c17.A312ResidualRest6.toRest7 (A38c17.A312ResidualRest4.toRest6
       (A38c17.A312ResidualRest3.toRest4 (A38c17.A312ResidualRest2.toRest3
-      (A38c17.a312ResidualRest2_of_j4 J4Ov.j4OvergroupLocal_holds J4Fam.j4M2Residual))))))))))
+      (A38c17.a312ResidualRest2_of_j4
+        (J4Ov.j4OvergroupLocal_holds CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+        J4Fam.j4M2Residual))))))))))
       a312SL2Fact QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved (a37ForSQTKCat_of_sqtk
       a37ForSQTK_proved) (a39ForSQTKCat_of_sqtk a39ForSQTK_proved))
   factShapeInspect := SecS.factShapeInspect_of SecS.factU35UniqueL24_holds
@@ -202,7 +206,9 @@ theorem proved
       (A38c15.A312ResidualRest10.toRest (A38c17.A312ResidualRest7.toRest10 A312J2.famJ2_holds
       (A38c17.A312ResidualRest6.toRest7 (A38c17.A312ResidualRest4.toRest6
       (A38c17.A312ResidualRest3.toRest4 (A38c17.A312ResidualRest2.toRest3
-      (A38c17.a312ResidualRest2_of_j4 J4Ov.j4OvergroupLocal_holds J4Fam.j4M2Residual))))))))))
+      (A38c17.a312ResidualRest2_of_j4
+        (J4Ov.j4OvergroupLocal_holds CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+        J4Fam.j4M2Residual))))))))))
       a312SL2Fact QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved (a37ForSQTKCat_of_sqtk
       a37ForSQTK_proved) (a39ForSQTKCat_of_sqtk a39ForSQTK_proved)))
   lem1_2_8_one := H13.NQCat.lemma128One_holds
@@ -233,7 +239,9 @@ theorem proved
       (A38c15.A312ResidualRest10.toRest (A38c17.A312ResidualRest7.toRest10 A312J2.famJ2_holds
       (A38c17.A312ResidualRest6.toRest7 (A38c17.A312ResidualRest4.toRest6
       (A38c17.A312ResidualRest3.toRest4 (A38c17.A312ResidualRest2.toRest3
-      (A38c17.a312ResidualRest2_of_j4 J4Ov.j4OvergroupLocal_holds J4Fam.j4M2Residual))))))))))
+      (A38c17.a312ResidualRest2_of_j4
+        (J4Ov.j4OvergroupLocal_holds CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+        J4Fam.j4M2Residual))))))))))
       a312SL2Fact
   l2Overgroup := SecB.l2Overgroup_of (a312Facts_of_cat
       (QuasithinUnique.Vol2Native.A312L.a312ListFactsCat_of_families
@@ -242,7 +250,9 @@ theorem proved
       (A38c15.A312ResidualRest10.toRest (A38c17.A312ResidualRest7.toRest10 A312J2.famJ2_holds
       (A38c17.A312ResidualRest6.toRest7 (A38c17.A312ResidualRest4.toRest6
       (A38c17.A312ResidualRest3.toRest4 (A38c17.A312ResidualRest2.toRest3
-      (A38c17.a312ResidualRest2_of_j4 J4Ov.j4OvergroupLocal_holds J4Fam.j4M2Residual))))))))))
+      (A38c17.a312ResidualRest2_of_j4
+        (J4Ov.j4OvergroupLocal_holds CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+        J4Fam.j4M2Residual))))))))))
       a312SL2Fact) H13.VolI.a36ForSQTK_holds a37ForSQTK_proved a39ForSQTK_proved
       H13.NQCat.lemma128One_holds (Ch10.stmtFSUChoice_of_a36 (H13.stmt3_2_3_of
       (a37ForSQTKCat_of_sqtk a37ForSQTK_proved) (a38ForSQTKCat_of_sqtk a38ForSQTK_proved)
@@ -255,7 +265,9 @@ theorem proved
       (A38c15.A312ResidualRest10.toRest (A38c17.A312ResidualRest7.toRest10 A312J2.famJ2_holds
       (A38c17.A312ResidualRest6.toRest7 (A38c17.A312ResidualRest4.toRest6
       (A38c17.A312ResidualRest3.toRest4 (A38c17.A312ResidualRest2.toRest3
-      (A38c17.a312ResidualRest2_of_j4 J4Ov.j4OvergroupLocal_holds J4Fam.j4M2Residual))))))))))
+      (A38c17.a312ResidualRest2_of_j4
+        (J4Ov.j4OvergroupLocal_holds CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert)
+        J4Fam.j4M2Residual))))))))))
       a312SL2Fact) H13.VolI.a36ForSQTK_holds a37ForSQTK_proved a39ForSQTK_proved
       H13.factMathieuOrders_holds
   factG2Simple := SecB.factG2Simple_holds

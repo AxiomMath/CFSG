@@ -121,7 +121,7 @@ theorem Sp48Setup.conj {e : K ≃* Sp8} {T : Subgroup Y} {y : Y} (S : Sp48Setup 
           g * (y * emb e k * y⁻¹) * g⁻¹ := by group
       _ = g * emb e (fr k) * g⁻¹ := by rw [S.act]
   not_mem h := S.not_mem (by
-    have := Subgroup.Normal.conj_mem (inferInstance : K.Normal) _ h g⁻¹
+    have := (inferInstance : K.Normal).conj_mem _ h g⁻¹
     have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e] at this)
   mem_iff t := by

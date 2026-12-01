@@ -30,7 +30,7 @@ private theorem map_centralizer_singleton_of_injective {G H : Type*} [Group G] [
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    exact ⟨⟨g, rfl⟩, by rw [← map_mul, ← map_mul, hg]⟩
+    exact ⟨⟨g, rfl⟩, hg.map φ⟩
   · rintro ⟨⟨g, rfl⟩, hy⟩
     exact ⟨g, hφ (by rw [map_mul, map_mul]; exact hy), rfl⟩
 

@@ -46,7 +46,7 @@ theorem oddCoreIn_commutes_of_inner_free {I : Subgroup G} [I.Normal] (f : G)
     · have : ⁅n, i⁆ = n * i * n⁻¹ * i⁻¹ := commutatorElement_def n i
       rw [this]
       exact C.mul_mem (C.mul_mem (C.mul_mem (hNC hn) hi.1) (C.inv_mem (hNC hn))) (C.inv_mem hi.1)
-    · have h4 : n * i * n⁻¹ ∈ I := Subgroup.Normal.conj_mem inferInstance i hi.2 n
+    · have h4 : n * i * n⁻¹ ∈ I := (inferInstance : I.Normal).conj_mem i hi.2 n
       have : ⁅n, i⁆ = n * i * n⁻¹ * i⁻¹ := commutatorElement_def n i
       rw [this]
       exact I.mul_mem h4 (I.inv_mem hi.2)

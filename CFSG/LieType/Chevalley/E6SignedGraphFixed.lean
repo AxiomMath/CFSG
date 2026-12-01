@@ -23,7 +23,7 @@ variable {K}
 
 theorem mem_fixedGroup {g : ModGL TwistTag.E6.tag K} :
     g ∈ fixedGroup K ↔ g ∈ adjointGroup TwistTag.E6.tag K ∧ g * twistA K = twistA K * g := by
-  rw [fixedGroup, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [fixedGroup, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem signTuple_of_ne {i : Fin TwistTag.E6.tag.rank} (hi : i ≠ ⟨1, by decide⟩) :
     signTuple K i = 1 := by

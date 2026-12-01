@@ -431,11 +431,11 @@ theorem not_isMulCommutative_sylow_of_perfect_center {R : Type*} [Group R] [Fini
   classical
   let H : Subgroup R := P
   have : H.FiniteIndex := inferInstance
-  let ϕ : H →* Abelianization H := Abelianization.of
-  let T : R →* Abelianization H := MonoidHom.transfer ϕ
+  let ϕ : H →* Group.Abelianization H := Group.Abelianization.of
+  let T : R →* Group.Abelianization H := MonoidHom.transfer ϕ
   have hT : T z = 1 := by
     have hz' : z ∈ commutator R := by rw [hperf]; trivial
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker T hz')
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker T hz')
   have key : ∀ (k : ℕ) (g₀ : R), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hc : z ^ k ∈ Subgroup.center R := Subgroup.pow_mem _ hz k
@@ -443,7 +443,7 @@ theorem not_isMulCommutative_sylow_of_perfect_center {R : Type*} [Group R] [Fini
     rw [hc g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
   have h1 := MonoidHom.transfer_eq_pow ϕ z key
   have hinj : Function.Injective ϕ := by
-    rw [← MonoidHom.ker_eq_bot_iff, Abelianization.ker_of]
+    rw [← MonoidHom.ker_eq_bot_iff, Group.Abelianization.ker_of]
     exact (commutator_eq_bot_iff H).2 hcomm
   have hpow : ((⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : H)) = 1 := by
     apply hinj

@@ -22,7 +22,7 @@ private theorem toStd_weylAction_long {n : ℕ} (w : (coxeterMatrix (isFiniteTyp
   induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
     with
   | one =>
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact ⟨i, hi, h⟩
   | mul_simple_left w k ih =>
     obtain ⟨j, hj, hj'⟩ := ih

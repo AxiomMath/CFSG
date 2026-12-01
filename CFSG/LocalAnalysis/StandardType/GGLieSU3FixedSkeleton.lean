@@ -122,6 +122,7 @@ theorem ggLieSU3Fixed_of_lift {X : Type} [Group X] [Finite X] (hX : commutator X
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h := hd x
       rw [show δ x = x from hx] at h
+      rw [Commute, SemiconjBy]
       conv_lhs => rw [h]
       group
     · intro y hy

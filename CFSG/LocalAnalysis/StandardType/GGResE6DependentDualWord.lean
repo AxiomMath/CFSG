@@ -76,10 +76,10 @@ lemma tF_tU : tF tU = 0 := by
 
 lemma tA_comp_self : tA * tA = 0 := by
   ext v
-  simp [tA, LinearMap.smulRight_apply, tF_tU]
+  simp [tA, tF_tU]
 
 lemma tA_apply_apply (v : V7) : tA (tA v) = 0 := by
-  simpa [Module.End.mul_apply] using
+  simpa [mul_apply_eq_comp] using
     congrArg (fun f : V7 →ₗ[K] V7 => f v) tA_comp_self
 
 lemma tMap_comp_tMapInv : tMap.comp tMapInv = LinearMap.id := by

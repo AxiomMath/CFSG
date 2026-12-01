@@ -113,10 +113,10 @@ theorem even_finrank_of_pow_eq_neg_one (hq2 : q ≠ 2) {h : GL σ (ZMod q)}
     induction n with
     | zero =>
       intro x
-      rw [pow_zero, pow_zero, Module.End.one_apply, Units.val_one, Matrix.one_mulVec]
+      rw [pow_zero, pow_zero, one_apply_eq_self, Units.val_one, Matrix.one_mulVec]
     | succ n ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, hr1, pow_succ, gl_mulVec_mul]
+      rw [pow_succ, mul_apply_eq_comp, ih, hr1, pow_succ, gl_mulVec_mul]
   have hr : r ^ (q ^ 2 / 2) = (-1 : ZMod q) • LinearMap.id := by
     apply LinearMap.ext
     intro x

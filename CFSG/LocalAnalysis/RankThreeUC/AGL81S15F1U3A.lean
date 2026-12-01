@@ -84,12 +84,14 @@ theorem pow_four_eq_one_of_mem {S₀ : Subgroup (SU (unitaryInvolution F p f) 3)
   have hd1 : orderOf u ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj'
   have hd2 : orderOf u ∣ 2 * (p ^ f + 1) := orderOf_dvd_of_pow_eq_one h1
   obtain ⟨i, -, hio⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd1
-  have hvq : padicValNat 2 (p ^ f + 1) = 1 := u3two_padic_add_one_of_mod4_one _ hq4
+  have hvq : multiplicity 2 (p ^ f + 1) = 1 := by
+    rw [← Nat.padicValNat_def]
+    exact u3two_padic_add_one_of_mod4_one _ hq4
   have hi : i ≤ 2 := by
     have h2i : 2 ^ i ∣ 2 * (p ^ f + 1) := hio ▸ hd2
     have hne : 2 * (p ^ f + 1) ≠ 0 := by omega
-    have := (padicValNat_dvd_iff_le hne).1 h2i
-    rw [padicValNat.mul (by norm_num) (by omega), padicValNat_self, hvq] at this
+    have := (multiplicity_dvd_iff_le hne).1 h2i
+    rw [Nat.multiplicity_mul (by norm_num) (by omega), Nat.Prime.multiplicity_self, hvq] at this
     omega
   have : orderOf u ∣ 4 := by
     rw [hio]
@@ -117,8 +119,9 @@ theorem tSU_regular_of_orderOf (hq4 : (p ^ f) % 4 = 1) {μ : Fˣ} {i : ℕ} (hμ
     omega
   have hbad : ∀ N : ℕ, N ≠ 0 → padicValNat 2 N ≤ 1 → μ ^ N = 1 → False := by
     intro N hN hv hμN
+    rw [Nat.padicValNat_def] at hv
     have h1 : 2 ^ i ∣ N := hμ ▸ orderOf_dvd_of_pow_eq_one hμN
-    have := (padicValNat_dvd_iff_le hN).1 h1
+    have := (multiplicity_dvd_iff_le hN).1 h1
     omega
   have hodd : ∀ N : ℕ, Odd N → padicValNat 2 N ≤ 1 := fun N h => by
     rw [u3two_padic_of_odd h]; omega
@@ -258,7 +261,8 @@ theorem three_le_padic_sq_sub_one {q : ℕ} (hq4 : q % 4 = 1) (hq2 : 2 ≤ q) :
   have hodd : Odd q := Nat.odd_iff.2 (by omega)
   rw [u3two_padic_sq_sub_one q hodd (by omega), u3two_padic_add_one_of_mod4_one _ hq4]
   have h4 : 2 ^ 2 ∣ q - 1 := by omega
-  have := (padicValNat_dvd_iff_le (by omega)).1 h4
+  have h5 : 2 ≤ multiplicity 2 (q - 1) := (multiplicity_dvd_iff_le (by omega)).1 h4
+  rw [Nat.padicValNat_def]
   omega
 
 end Key
@@ -284,7 +288,9 @@ theorem exists_unit_orderOf_padic (hF : Nat.card F = (p ^ f) ^ 2) :
   have hpos : 0 < (p ^ f) ^ 2 - 1 := by
     have : 4 ≤ (p ^ f) ^ 2 := by nlinarith
     omega
-  obtain ⟨k, hk⟩ : 2 ^ padicValNat 2 ((p ^ f) ^ 2 - 1) ∣ (p ^ f) ^ 2 - 1 := pow_padicValNat_dvd
+  obtain ⟨k, hk⟩ : 2 ^ padicValNat 2 ((p ^ f) ^ 2 - 1) ∣ (p ^ f) ^ 2 - 1 := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   have hk0 : k ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hk
@@ -323,8 +329,11 @@ theorem exists_isSylowOf_normalizer_le (hF : Nat.card F = (p ^ f) ^ 2) {ω : Fˣ
     have hm' : padicValNat 2 ((p ^ f) ^ 2 - 1) =
         padicValNat 2 (p ^ f - 1) + padicValNat 2 (p ^ f + 1) :=
       u3two_padic_sq_sub_one _ hodd hq1
+    have hpv : multiplicity 2 ((p ^ f) ^ 2 - 1) = padicValNat 2 ((p ^ f) ^ 2 - 1) :=
+      Nat.padicValNat_def.symm
     rw [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two,
-      padicValNat.mul (by norm_num) hsub, padicValNat_self, u3two_padic_order _ hodd hq1]
+      Nat.multiplicity_mul (by norm_num) hsub, Nat.Prime.multiplicity_self, hpv,
+      ← Nat.padicValNat_def, u3two_padic_order _ hodd hq1, hm', hv2]
     omega
   · exact normalizer_le_normA0 hF hω hq3 hq4 hS₀N hS₀.isPGroup
       (hxS₀ (Subgroup.mem_zpowers _)) ⟨μ₀, rfl⟩ hxo hm3

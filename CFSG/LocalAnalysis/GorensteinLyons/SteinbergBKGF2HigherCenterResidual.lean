@@ -983,7 +983,7 @@ theorem critical_quotient_facts
         center ((D.map Q.subtype).subgroupOf M)) := by
       rw [hx]
       rfl
-    rw [hv, hρ ⟨m, hm⟩ x ⟨_, hconj x⟩ rfl, Units.val_one, Module.End.one_apply]
+    rw [hv, hρ ⟨m, hm⟩ x ⟨_, hconj x⟩ rfl, Units.val_one, one_apply_eq_self]
     congr 1
     rw [QuotientGroup.eq, mem_center_subgroupOf_iff hQM]
     have hxD : ((x : M) : G) ∈ D.map Q.subtype := mem_subgroupOf.mp x.2

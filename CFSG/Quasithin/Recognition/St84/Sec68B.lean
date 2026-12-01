@@ -144,7 +144,8 @@ private theorem Z_neg_one_inf_ZM (h : Ctx X s) {m : ℕ}
     h.hGT hreg,
     sup_comm (X.Z 0) X.QT,
     ← Subgroup.inf_sup_assoc_of_le (H := X.QT) (K := X.Z (-1)) (N := X.Z 0)
-      (QT_le_normalizer_Z_zero X) hZ0,
+      (Subgroup.coe_mul_of_left_le_normalizer_right X.QT (X.Z 0)
+        (QT_le_normalizer_Z_zero X)) hZ0,
     inf_comm (X.Z (-1)) X.QT,
     X.QT_inf_Z_eq_bot h.hGT h.hs h.hodd h.h5 h.hX (-1), bot_sup_eq]
 
@@ -1522,7 +1523,8 @@ theorem V2_inf_Q_zero (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤ X.n 0)
     have hZ4Q0 : X.Z 4 ⊓ X.Q 0 = ⊥ :=
       X.Z_four_inf_Q_zero h.hc (Or.inl h.hn0) h.hs h.hodd h.h5 h.hX h.hGT hreg
     rw [hV2eq, sup_comm (X.Z 1) (X.Z 4), inf_comm (X.Z 4 ⊔ X.Z 1) (X.Q 0),
-      ← Subgroup.inf_sup_assoc_of_le (H := X.Z 4) (K := X.Q 0) (N := X.Z 1) hnorm hZ1Q0,
+      ← Subgroup.inf_sup_assoc_of_le (H := X.Z 4) (K := X.Q 0) (N := X.Z 1)
+        (Subgroup.coe_mul_of_left_le_normalizer_right (X.Z 4) (X.Z 1) hnorm) hZ1Q0,
       inf_comm (X.Q 0) (X.Z 4), hZ4Q0, bot_sup_eq]
 
 theorem V0_inf_QT (hc : CharTwoStab (V := V) (G := G)) (hn0 : 2 ≤ X.n 0)

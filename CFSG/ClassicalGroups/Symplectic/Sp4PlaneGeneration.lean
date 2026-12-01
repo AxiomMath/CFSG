@@ -223,33 +223,33 @@ private theorem spPlane_one_ne_top : spPlane (r := 2) (K := K) 1 ≠ ⊤ := fun 
 private theorem presPlanes_mul {a b : StatedSp 2 K} (ha : PresPlanes a) (hb : PresPlanes b) :
     PresPlanes (a * b) := by
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.1 _ (hb.1 v hv)
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.2 _ (hb.2 v hv)
 
 private theorem presPlanes_swapPlanes_mul {a b : StatedSp 2 K} (ha : PresPlanes a)
     (hb : SwapPlanes b) : SwapPlanes (a * b) := by
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.2 _ (hb.1 v hv)
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.1 _ (hb.2 v hv)
 
 private theorem swapPlanes_presPlanes_mul {a b : StatedSp 2 K} (ha : SwapPlanes a)
     (hb : PresPlanes b) : SwapPlanes (a * b) := by
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.1 _ (hb.1 v hv)
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.2 _ (hb.2 v hv)
 
 private theorem swapPlanes_swapPlanes_mul {a b : StatedSp 2 K} (ha : SwapPlanes a)
     (hb : SwapPlanes b) : PresPlanes (a * b) := by
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.2 _ (hb.1 v hv)
-  · rw [spEnd_mul, Module.End.mul_apply]
+  · rw [spEnd_mul, mul_apply_eq_comp]
     exact ha.1 _ (hb.2 v hv)
 
 private theorem not_swapPlanes_inv_of_presPlanes {g : StatedSp 2 K} (h : PresPlanes g) :
@@ -347,7 +347,7 @@ theorem longBlock_sup_longBlock_sup_eq_top_of_perfect {K : Type} [Field K]
       have hfixy : spEnd g1 y = y := hg1fix y fun c hc =>
         spForm_eq_zero_of_mem_spPlane (i := 0) (j := 1) (by decide) hy hc
       have hcomp : spEnd (g1 * g0) (spEnd s v) = y + y' := by
-        rw [spEnd_mul, Module.End.mul_apply, ← hw01, map_add, hg0y, hfixw1, map_add, hfixy,
+        rw [spEnd_mul, mul_apply_eq_comp, ← hw01, map_add, hg0y, hfixw1, map_add, hfixy,
           hg1y]
       have hcent := hwcenter.map (H.mul_mem hg1 hg0)
       rwa [hcomp] at hcent

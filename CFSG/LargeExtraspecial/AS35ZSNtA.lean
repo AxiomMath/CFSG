@@ -67,7 +67,7 @@ theorem apply_eq_self_of_cube (H₀ : ∀ x : IsoVec n, ∀ a ∈ lineA ρ x.1, 
   have hsq : ∀ {s : SUid frob n}, s ^ 3 = 1 → (∀ b ∈ lineA ρ x, rs ρ (s ^ 2) b = b) →
       rs ρ s a = a := fun {s} hs3 h2 => by
     have hmem : rs ρ (s ^ 2) a ∈ lineA ρ x := by rw [h2 a ha]; exact ha
-    rw [← pow_four_eq hs3, map_mul, LinearEquiv.mul_apply, h2 a ha, h2 a ha]
+    rw [← pow_four_eq hs3, map_mul, mul_apply_eq_comp, h2 a ha, h2 a ha]
   have hω : ∀ {s : SUid frob n}, s ^ 3 = 1 → s • x = ω • x → ∀ b ∈ lineA ρ x, rs ρ s b = b :=
     fun {s} hs3 hsx b hb => by
       rw [h.apply_eq_oLine hx0 hx hs3 hsx hb]

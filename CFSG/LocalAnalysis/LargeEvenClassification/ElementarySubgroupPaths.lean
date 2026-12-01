@@ -25,7 +25,7 @@ theorem elementary_equal_rank_subgroup_path {D : Type u} [CommGroup D] [Finite D
     exact Subgroup.card_le_of_le inf_le_left
   generalize hdeficiency : k - d = deficiency
   induction deficiency using Nat.strong_induction_on generalizing X d with
-  | h deficiency induction =>
+  | ind deficiency induction =>
     by_cases hdk : d = k
     · have hXY : X = Y := by
         have hJX : X ⊓ Y = X := Subgroup.eq_of_le_of_card_ge inf_le_left (by

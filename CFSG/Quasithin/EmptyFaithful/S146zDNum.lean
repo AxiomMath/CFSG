@@ -80,13 +80,15 @@ theorem r_lt_f {Z U UK Up X C : Subgroup G}
     · have h2 := hNp hp
       have h0 : mIdx X XK = 0 := by
         have : XK = X := le_antisymm hXKX hK
-        rw [this]; unfold mIdx; rw [Subgroup.relIndex_self]; simp
+        rw [this]; unfold mIdx
+        rw [Subgroup.relIndex_self, Nat.padicValNat_def, multiplicity_one_right]
       omega
   · have h1 := hNK hK
     by_cases hp : X ≤ Xp
     · have h0 : mIdx X Xp = 0 := by
         have : Xp = X := le_antisymm hXpX hp
-        rw [this]; unfold mIdx; rw [Subgroup.relIndex_self]; simp
+        rw [this]; unfold mIdx
+        rw [Subgroup.relIndex_self, Nat.padicValNat_def, multiplicity_one_right]
       omega
     · have h2 := hNp hp
       omega

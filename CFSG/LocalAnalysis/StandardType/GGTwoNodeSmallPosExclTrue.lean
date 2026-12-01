@@ -276,8 +276,10 @@ lemma pxe_model_true (p : ℕ) [Fact p.Prime] (hp : p = 5 ∨ p = 7)
         rw [hi]; simp [δ0]
       · have hi : i ≠ (⟨0, by omega⟩ : Fin (p - 1)) :=
           fun hh => h (by simpa using congrArg Fin.val hh)
-        rw [ite_eq_right h]
-        simpa using Pi.single_eq_of_ne hi 1
+        have hz : δ0 i = 0 :=
+          Pi.single_eq_of_ne (M := fun _ : Fin (p - 1) => ZMod p) hi 1
+        rw [ite_eq_right h, hz]
+        simp
     have hget_frame : ∀ i : Fin (p - 1),
         (⟨p, p, p - 1, gens, x', posBound p p⟩ : Pt).gens.getD i ⟨[], []⟩ =
           (⟨cartanRowP p p i ++ [if (i : ℕ) = 0 then 1 else 0], unitP p i⟩ : Refl) := by

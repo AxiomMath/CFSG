@@ -185,14 +185,14 @@ theorem apply_e8a4Vec {g : ModGL Tag.E8 K} (hg : g ∈ subsystemGroup Tag.E8 K e
 
 theorem e8a4Mat_one : e8a4Mat (1 : ModGL Tag.E8 K) = 1 := by
   ext i j
-  rw [e8a4Mat, Matrix.of_apply, Units.val_one, Module.End.one_apply, e8a4Vec_apply,
+  rw [e8a4Mat, Matrix.of_apply, Units.val_one, one_apply_eq_self, e8a4Vec_apply,
     Matrix.one_apply]
 
 theorem e8a4Mat_mul {g h : ModGL Tag.E8 K} (_hg : g ∈ subsystemGroup Tag.E8 K e8a4support)
     (hh : h ∈ subsystemGroup Tag.E8 K e8a4support) :
     e8a4Mat (g * h) = e8a4Mat g * e8a4Mat h := by
   ext i j
-  rw [e8a4Mat, Matrix.of_apply, Units.val_mul, Module.End.mul_apply, apply_e8a4Vec hh, map_sum,
+  rw [e8a4Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_e8a4Vec hh, map_sum,
     Finsupp.finsetSum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]

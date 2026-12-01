@@ -103,7 +103,7 @@ private theorem le_centralizer_of_le_pCoreOf {A : Subgroup (MulAut K)} {a : MulA
         (CFSG.ClassicalGroups.PCoreSection.conj_mem_pCoreOf hnH hxO)
         ((pCoreOf 2 H).inv_mem hxO)
     · have h1 : x * n⁻¹ * x⁻¹ ∈ innAut K :=
-        Subgroup.Normal.conj_mem (innAut_normal (K := K)) n⁻¹ ((innAut K).inv_mem hn.1) x
+        (innAut_normal (K := K)).conj_mem n⁻¹ ((innAut K).inv_mem hn.1) x
       have h2 : n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) := by group
       rw [h2]
       exact (innAut K).mul_mem hn.1 h1

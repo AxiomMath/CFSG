@@ -4028,7 +4028,7 @@ public theorem II1Hering31AbelianExtensionData.exists_involution_not_mem
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro Y _ _ hcard dY
         by_cases hex : ∃ y : Y, IsInvolution y ∧ y ∉ dY.Q
         · exact hex

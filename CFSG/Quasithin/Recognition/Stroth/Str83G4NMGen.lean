@@ -76,7 +76,7 @@ theorem str83G4_sectionRep_ne_one_of_le_q1
   refine ⟨e (QuotientGroup.mk ⟨y, hyH⟩), fun h1 => hn ?_⟩
   have hyn : y * n * y⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hHN hyH) n).mp hnN
   have h2 := LinearMap.congr_fun h1 (Additive.ofMul (Ch3z.chiefIota hNL ⟨n, hnN⟩))
-  rw [sectionRep_chiefIota _ _ _ _ _ _ ⟨y, hyH⟩ ⟨n, hnN⟩ hyn, Module.End.one_apply] at h2
+  rw [sectionRep_chiefIota _ _ _ _ _ _ ⟨y, hyH⟩ ⟨n, hnN⟩ hyn, one_apply_eq_self] at h2
   have h3 : Ch3z.chiefIota hNL (⟨y * n * y⁻¹, hyn⟩ * (⟨n, hnN⟩ : ↥N)⁻¹) = 1 := by
     rw [map_mul, map_inv, mul_inv_eq_one]
     exact Additive.ofMul.injective h2

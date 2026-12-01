@@ -193,7 +193,7 @@ theorem involution_radical_trivial_on_block [Finite K] (hK : Nat.card K = 2 ^ f)
         (fun z : ↥(Subgroup.centralizer ({x} : Set (StatedSp r K))) => (z : StatedSp r K)) hy2
       simpa using this
     have h := congrArg (fun g : Module.End K (Fin r ⊕ Fin r → K) => g v) (spEnd_pow h2)
-    simpa [pow_two, Module.End.mul_apply] using h
+    simpa [pow_two, mul_apply_eq_comp] using h
   intro v hv
   have : Fact (Irreducible (h : K[X])) := ⟨irreducible_of_mem_primaryFactors h.2⟩
   have hne := primaryComponent_ne_bot hsq h.2

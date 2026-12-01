@@ -107,7 +107,7 @@ noncomputable abbrev nreg : Module.End K (Fin (2 * 4) → K) := omRep (ureg (K :
 omit [CharP K 2] in
 theorem cd_nreg (y : Fin (2 * 4) → K) (k : Fin 4) (r : Bool) :
     cd (nreg y) k r = cd (act (ureg (K := K)) y) k r - cd y k r := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, omRep_apply, cd, cd, cd, polar_sub_left]
+  rw [LinearMap.sub_apply, one_apply_eq_self, omRep_apply, cd, cd, cd, polar_sub_left]
 
 theorem nreg_cd0f (y : Fin (2 * 4) → K) : cd (nreg y) 0 false = cd y 3 true := by
   rw [cd_nreg, ureg_cd0f]; ring
@@ -177,7 +177,7 @@ theorem nreg_pow_flag (j : ℕ) : ∀ (i : ℕ) (y : Fin (2 * 4) → K), InFlag 
   | zero => intro i y h; simpa using h
   | succ j ih =>
     intro i y h
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih i _ (nreg_flag (by rwa [← add_assoc] at h))
 
 theorem nreg_pow_eight : (nreg (K := K)) ^ 8 = 0 :=
@@ -193,7 +193,7 @@ theorem ureg_pow_eight : (ureg (K := K)) ^ 8 = 1 := by
 theorem cd_nreg_pow_four :
     cd ((nreg ^ 4) (AutOm.pvec 2 false : Fin (2 * 4) → K)) 1 false = 1 := by
   rw [pow_succ, pow_succ, pow_succ, pow_one]
-  simp only [Module.End.mul_apply, nreg_cd0f, nreg_cd1f, nreg_cd2f, nreg_cd3f, nreg_cd0t, nreg_cd1t,
+  simp only [mul_apply_eq_comp, nreg_cd0f, nreg_cd1f, nreg_cd2f, nreg_cd3f, nreg_cd0t, nreg_cd1t,
     nreg_cd2t, nreg_cd3t, cd_pvec]
   simp [CharTwo.add_self_eq_zero]
 

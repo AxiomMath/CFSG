@@ -419,7 +419,7 @@ theorem aeval_restrict_apply {k V : Type*} [Field k] [AddCommGroup V] [Module k 
   induction q using Polynomial.induction_on' with
   | add q₁ q₂ h₁ h₂ => simp only [map_add, LinearMap.add_apply, Submodule.coe_add, h₁, h₂]
   | monomial m c =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
       Module.End.pow_restrict m hS, LinearMap.restrict_apply, Submodule.coe_smul]
 
 theorem inverted_cyclic_prime_field_module_even_order_bound {p : ℕ} (hp : p.Prime)

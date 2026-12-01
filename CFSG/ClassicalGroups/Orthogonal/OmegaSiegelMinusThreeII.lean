@@ -46,7 +46,7 @@ omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
 private def fixSub (A : Submodule K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ z ∈ A, g z = z}
   one_mem' := fun z _ => rfl
-  mul_mem' := fun {a b} ha hb z hz => by rw [LinearEquiv.mul_apply, hb z hz, ha z hz]
+  mul_mem' := fun {a b} ha hb z hz => by rw [mul_apply_eq_comp, hb z hz, ha z hz]
   inv_mem' := fun {g} hg z hz => by
     calc g⁻¹ z = g⁻¹ (g z) := by rw [hg z hz]
       _ = z := by simp
@@ -57,7 +57,7 @@ private def movesInto (U : Submodule K V) : Subgroup (V ≃ₗ[K] V) where
   one_mem' := fun v => by simp
   mul_mem' := fun {g h} hg hh v => by
     have e : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [e]
     exact U.add_mem (hg _) (hh v)
@@ -350,7 +350,7 @@ private theorem conj_apply_e {e f w w' : N} {α : K'} (hα : α ≠ 0) (he : QN 
   have h3 : eichler QN e (α • w) w' = w' + α • e := by
     rw [eichler_apply_of_singular he hQαw hpe1, hw'e, zero_smul, add_zero, polar_smul_right_eq,
       hwp, mul_one]
-  simp only [LinearEquiv.mul_apply, h1, h2, map_add, map_smul, h3]
+  simp only [mul_apply_eq_comp, h1, h2, map_add, map_smul, h3]
   rw [smul_add, smul_smul, inv_mul_cancel₀ hα, one_smul]
   linear_combination (norm := module) h2e
 
@@ -378,7 +378,7 @@ private theorem conj_apply_w {e f w w' : N} {α : K'} (hα : α ≠ 0) (he : QN 
   have h3 : eichler QN e (α • w) f = f + α • w := by
     rw [eichler_apply_of_singular he hQαw hpe1, hfe, one_smul, polar_smul_right_eq, hfw, mul_zero,
       zero_smul, add_zero]
-  simp only [LinearEquiv.mul_apply, h1, h2, map_add, map_smul, h3]
+  simp only [mul_apply_eq_comp, h1, h2, map_add, map_smul, h3]
   rw [smul_add, smul_smul, inv_mul_cancel₀ hα, one_smul]
   linear_combination (norm := module) h2w
 
@@ -391,7 +391,7 @@ private theorem mem_movedSpace_of_inf_eq_bot {A B : Submodule K V} {U Vv : V ≃
     rw [map_sub, hUz]
     abel
   have hWz : (U * Vv * U) z = U (Vv z - z) + z := by
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hUz, h1]
   have ht : Vv z - z ∈ B := hV (sub_mem_movedSpace Vv z)
   have hd : U (Vv z - z) - (Vv z - z) ∈ A := hU (sub_mem_movedSpace U _)

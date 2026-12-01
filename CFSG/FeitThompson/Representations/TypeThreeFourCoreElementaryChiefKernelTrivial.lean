@@ -50,18 +50,18 @@ theorem factorLinearImage_eq_map {L : Type*} [Group L] {Hm H₀ D : Subgroup L}
 
 noncomputable def factorAbelianizationMulEquiv {L : Type*} [Group L] {Hm H₀ : Subgroup L}
     [Hm.Normal] [H₀.Normal] (h : H₀.subgroupOf Hm = _root_.commutator ↥Hm) :
-    (↥Hm ⧸ H₀.subgroupOf Hm) ≃* Multiplicative (Additive (Abelianization ↥Hm)) :=
+    (↥Hm ⧸ H₀.subgroupOf Hm) ≃* Multiplicative (Additive (Group.Abelianization ↥Hm)) :=
   (QuotientGroup.quotientMulEquivOfEq h).trans
-    (MulEquiv.multiplicativeAdditive (Abelianization ↥Hm)).symm
+    (MulEquiv.multiplicativeAdditive (Group.Abelianization ↥Hm)).symm
 
 theorem factorAbelianizationMulEquiv_mk {L : Type*} [Group L] {Hm H₀ : Subgroup L}
     [H₀.Normal] [Hm.Normal] (h : H₀.subgroupOf Hm = _root_.commutator ↥Hm) (x : ↥Hm) :
     Multiplicative.toAdd (factorAbelianizationMulEquiv h (QuotientGroup.mk x))
-      = Additive.ofMul (Abelianization.of x) := (rfl)
+      = Additive.ofMul (Group.Abelianization.of x) := (rfl)
 
 theorem factorLinearAut_eq_abelianizationLinearAut {L : Type*} [Group L] {Hm H₀ E : Subgroup L}
     [Hm.Normal] [H₀.Normal] (hEN : E ≤ normalizer (Hm : Set L)) (p : ℕ)
-    [Module (ZMod p) (Additive (Abelianization ↥Hm))]
+    [Module (ZMod p) (Additive (Group.Abelianization ↥Hm))]
     (h : H₀.subgroupOf Hm = _root_.commutator ↥Hm) (u : ↥E) :
     factorLinearAut p Hm H₀ (factorAbelianizationMulEquiv h) (u : L)
       = abelianizationLinearAut p (conjOnNormalized Hm hEN) u := by
@@ -71,21 +71,21 @@ theorem factorLinearAut_eq_abelianizationLinearAut {L : Type*} [Group L] {Hm H�
     (QuotientGroup.mk x)
   rw [factorAbelianizationMulEquiv_mk] at h1
   change (factorLinearAut p Hm H₀ (factorAbelianizationMulEquiv h)) (u : L)
-      (Additive.ofMul (Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of x))
     = (abelianizationLinearAut p (conjOnNormalized Hm hEN)) u
-      (Additive.ofMul (Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of x))
   rw [h1, abelianizationLinearAut_ofMul_of, factorConjAut_mk, factorAbelianizationMulEquiv_mk]
-  refine congrArg Additive.ofMul (congrArg Abelianization.of (Subtype.ext ?_))
+  refine congrArg Additive.ofMul (congrArg Group.Abelianization.of (Subtype.ext ?_))
   rw [conjOnNormalized_apply_coe, MulAut.conjNormal_apply]
 
 theorem eq_zero_of_isFaithfulImageSetup {L : Type*} [Group L] [Finite L] [Group.IsSolvable L]
     {Hm A Um B H₀ : Subgroup L} {b : L} {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     [Hm.Normal] [H₀.Normal] (hs : IsFaithfulImageSetup Hm A Um B H₀ b q)
-    [Module (ZMod p) (Additive (Abelianization ↥Hm))]
+    [Module (ZMod p) (Additive (Group.Abelianization ↥Hm))]
     (hmod : H₀.subgroupOf Hm = _root_.commutator ↥Hm)
     (hUnorm : Um ≤ normalizer (Hm : Set L)) (hqodd : Odd q) (hUodd : Odd (Nat.card ↥Um))
-    {β : Additive (Abelianization ↥Hm) →ₗ[ZMod p]
-      Additive (Abelianization ↥Hm) →ₗ[ZMod p] ZMod p}
+    {β : Additive (Group.Abelianization ↥Hm) →ₗ[ZMod p]
+      Additive (Group.Abelianization ↥Hm) →ₗ[ZMod p] ZMod p}
     (hβalt : β.IsAlt)
     (hβinv : ∀ u : ↥Um, ∀ v w, β (abelianizationLinearAut p (conjOnNormalized Hm hUnorm) u v)
       (abelianizationLinearAut p (conjOnNormalized Hm hUnorm) u w) = β v w) :
@@ -130,11 +130,11 @@ theorem commutator_eq_bot_of_isFaithfulImageSetup {L : Type*} [Group L] [Finite 
     (hmod : H₀.subgroupOf Hm = _root_.commutator ↥Hm)
     (hfix : ∀ u : ↥Um, ∀ t ∈ _root_.commutator ↥Hm, conjOnNormalized Hm hUnorm u t = t)
     (hUodd : Odd (Nat.card ↥Um))
-    (hexp : ∀ y : Additive (Abelianization ↥Hm), p • y = 0) :
+    (hexp : ∀ y : Additive (Group.Abelianization ↥Hm), p • y = 0) :
     _root_.commutator ↥Hm = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact q.Prime := ⟨hq⟩
-  have inst : Module (ZMod p) (Additive (Abelianization ↥Hm)) := AddCommGroup.zmodModule hexp
+  have inst : Module (ZMod p) (Additive (Group.Abelianization ↥Hm)) := AddCommGroup.zmodModule hexp
   by_contra hne
   obtain ⟨β, hβne, hβalt, hβinv⟩ :=
     exists_ne_zero_isAlt_invariant_bilinForm_of_commutator_ne_bot (p := p) (a := a)
@@ -184,13 +184,13 @@ theorem commutator_hallCoreOf_eq_bot {G : Type u} [Group G] [Finite G]
     refine Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.2 ?_)
     have h := hpow _ (hmemHm x)
     simpa [SubmonoidClass.coe_pow] using h
-  have hzero : ∀ y : Additive (Abelianization ↥(hallCore ↥M)), Nat.card ↥W₂ • y = 0 := by
+  have hzero : ∀ y : Additive (Group.Abelianization ↥(hallCore ↥M)), Nat.card ↥W₂ • y = 0 := by
     intro y
     obtain ⟨x, rfl⟩ := exists_ofMul_abelianizationOf y
-    change Additive.ofMul ((Abelianization.of x) ^ Nat.card ↥W₂) = 0
+    change Additive.ofMul ((Group.Abelianization.of x) ^ Nat.card ↥W₂) = 0
     rw [← map_pow,
-      show Abelianization.of (x ^ Nat.card ↥W₂) = 1 from by
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]; exact hpowm x]
+      show Group.Abelianization.of (x ^ Nat.card ↥W₂) = 1 from by
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]; exact hpowm x]
     rfl
   have hUnorm : U.subgroupOf M ≤ normalizer ((hallCore ↥M : Subgroup ↥M) : Set ↥M) :=
     le_normalizer_of_normal

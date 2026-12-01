@@ -453,7 +453,7 @@ theorem fixedSubgroup_equiv_A7 {Kb : Type} [Group Kb] (e7 : Kb ≃* alternatingG
   · rintro ⟨w, hwc, hwA⟩
     have hk : σ (e7.symm ⟨w, hwA⟩) = e7.symm ⟨w, hwA⟩ := by
       rw [hfix]
-      simpa using (mem_centralizer_singleton_iff.1 hwc).symm
+      simpa using (mem_centralizer_singleton_iff.1 hwc).symm.eq
     exact ⟨⟨e7.symm ⟨w, hwA⟩, hk⟩, Subtype.ext (by simp [f])⟩
 
 theorem goodC_A7 {Kb : Type} [Group Kb] (e7 : Kb ≃* alternatingGroup (Fin 7)) (σ : MulAut Kb)

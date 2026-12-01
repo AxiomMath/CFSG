@@ -6,6 +6,7 @@ public import CFSG.CGT.Hall82.Cocycle
 public import CFSG.CGT.Hall82.ModelFacts
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStabCert
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 
@@ -479,7 +480,8 @@ theorem pCoreOf_eq (S : Setting G M L)
       rw [S.normalizer_blockU_eq]
       exact S.centralizer_le
     have hmod := Subgroup.inf_sup_assoc_of_le (K := CFSG.Open.pCoreOf 2 M)
-      (H := Subgroup.centralizer (L : Set G)) (N := blockU L) hHN
+      (H := Subgroup.centralizer (L : Set G)) (N := blockU L)
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hHN)
       (S.blockU_le_pCoreOf)
     have hJ : (CFSG.Open.pCoreOf 2 M ⊓ Subgroup.centralizer (L : Set G)) ⊔ blockU L =
         CFSG.Open.pCoreOf 2 M := by
@@ -521,7 +523,8 @@ theorem le_pCoreOf_of_le_centralizer (S : Setting G M L)
     exact S.centralizer_le
   have hYeq : (Y ⊓ Subgroup.centralizer (L : Set G)) ⊔ blockU L = Y := by
     have h := Subgroup.inf_sup_assoc_of_le (K := Y)
-      (H := Subgroup.centralizer (L : Set G)) (N := blockU L) hHN le_sup_right
+      (H := Subgroup.centralizer (L : Set G)) (N := blockU L)
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hHN) le_sup_right
     rw [h, sup_comm, ← S.centralizer_blockU_eq, inf_eq_left.mpr hYV]
   have hQW : Y ⊓ Subgroup.centralizer (L : Set G) ≤
       CFSG.Open.pCoreOf 2 (Subgroup.centralizer (L : Set G)) :=
@@ -553,8 +556,8 @@ theorem mem_pCoreOf_of_commute (S : Setting G M L)
       rw [S.normalizer_blockU_eq]
       exact (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans S.centralizer_le
     obtain ⟨v, hv, w, hw, hvw⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := blockU L) hWN).mp hj'
-    rw [hvw]
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := blockU L) hWN).mp hj'
+    rw [← hvw]
     calc k * (v * w) = (k * v) * w := by group
       _ = (v * k) * w := by rw [hkV v hv]
       _ = v * (k * w) := by group
@@ -625,11 +628,11 @@ theorem M1_eq (S : Setting G M L)
       rw [S.normalizer_blockU_eq]
       exact S.centralizer_le
     obtain ⟨v, hvV, c₀, hc₀C, hvc⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := blockU L) hHN).mp hCV
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := blockU L) hHN).mp hCV
     have hVL : blockU L ≤ L := fun w hw =>
       CFSG.LieType.BorelTits.pCoreOf_le 2 L (S.blockU_le_blockQ hw)
     have hxeq : x = c₀⁻¹ * (v⁻¹ * l) := by
-      have h1 : l * x⁻¹ = v * c₀ := hvc
+      have h1 : l * x⁻¹ = v * c₀ := hvc.symm
       calc x = (l * x⁻¹)⁻¹ * l := by group
         _ = (v * c₀)⁻¹ * l := by rw [h1]
         _ = c₀⁻¹ * (v⁻¹ * l) := by group

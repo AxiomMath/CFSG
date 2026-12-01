@@ -176,7 +176,7 @@ theorem map_commSub_le (a : SL(2, F)) (ha : a ∈ upperSylow) :
     _ = hermRep l hF (uMat s) (hermRep l hF (uMat t) u) -
         hermRep l hF (uMat s) u := rfl
     _ = hermRep l hF (uMat s) ((hermRep l hF (uMat t) - 1) u) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub]
 
 theorem commSub_map_sub_le (a : SL(2, F)) (ha : a ∈ upperSylow) :
     Submodule.map (hermRep l hF a - 1) (commSub (hermRep l hF) upperSylow) ≤
@@ -184,7 +184,7 @@ theorem commSub_map_sub_le (a : SL(2, F)) (ha : a ∈ upperSylow) :
   intro v hv
   rw [Submodule.mem_map] at hv
   obtain ⟨u, hu, rfl⟩ := hv
-  rw [LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self]
   exact (commSub (hermRep l hF) upperSylow).sub_mem
     (map_commSub_le (hF := hF) a ha ⟨u, hu, rfl⟩) hu
 
@@ -230,7 +230,7 @@ theorem doubleCommSub_le_herm1101 (w : ↥(hermA l F)) :
   rintro x ⟨a, ha, b, hb, rfl⟩
   obtain ⟨s, rfl⟩ := mem_upperSylow_iff.mp ha
   obtain ⟨t, rfl⟩ := mem_upperSylow_iff.mp hb
-  simp only [hermRep_apply, LinearMap.sub_apply, Module.End.one_apply]
+  simp only [hermRep_apply, LinearMap.sub_apply, one_apply_eq_self]
   have hY11 : ((hermAct l (sig_sig hF) (uMat t) w - w : ↥(hermA l F)) :
       Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
     rw [AddSubgroup.coe_sub, Matrix.sub_apply, hermAct_uMat_11, sub_self]
@@ -373,7 +373,7 @@ theorem commCommSub_le_herm1101 : commCommSub l hF ≤ herm1101 l F := by
   rw [commCommSub, AddSubgroup.closure_le]
   rintro x ⟨a, ha, v, hv, rfl⟩
   obtain ⟨s, rfl⟩ := mem_upperSylow_iff.mp ha
-  simp only [hermRep_apply, LinearMap.sub_apply, Module.End.one_apply]
+  simp only [hermRep_apply, LinearMap.sub_apply, one_apply_eq_self]
   have hv11 : (v : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
     rw [commSub_upperSylow (hF := hF)] at hv
     exact hv

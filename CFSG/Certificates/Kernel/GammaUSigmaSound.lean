@@ -74,7 +74,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
       rw [commutatorElement_def]
       group
     refine ⟨he ▸ (hUgP a ha).mul ((hUgP b hb).mul ((hUgI a ha).mul (hUgI b hb))), fun v => ?_⟩
-    simp only [commutatorElement_def, LinearEquiv.mul_apply, commR, linOfRows_mulR]
+    simp only [commutatorElement_def, mul_apply_eq_comp, commR, linOfRows_mulR]
     rw [linOfRows_invR (rows_lt (hrow b hb)) (hUgR b hb),
       linOfRows_invR (rows_lt (hrow a ha)) (hUgR a ha), ← hUgR b hb, ← hUgR a ha]
   simp only [Bool.and_eq_true] at hpairs
@@ -175,10 +175,10 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
       refine ⟨fun x hx => ?_, fun x hx => ?_⟩
       · obtain ⟨y, hy, hxy⟩ := hV.1 x hx
         obtain ⟨w, hw, hyw⟩ := hU.1 y hy
-        exact ⟨w, hw, by rw [LinearEquiv.mul_apply, hxy, hyw]⟩
+        exact ⟨w, hw, by rw [mul_apply_eq_comp, hxy, hyw]⟩
       · obtain ⟨y, hy, hxy⟩ := hU.2 x hx
         obtain ⟨w, hw, hyw⟩ := hV.2 y hy
-        exact ⟨w, hw, by rw [mul_inv_rev, LinearEquiv.mul_apply, hxy, hyw]⟩
+        exact ⟨w, hw, by rw [mul_inv_rev, mul_apply_eq_comp, hxy, hyw]⟩
     | inv U _ hU => exact ⟨fun x hx => hU.2 x hx, fun x hx => by rw [inv_inv]; exact hU.1 x hx⟩
   obtain ⟨hOL0, hOLlen, hSOL, htree⟩ := reachOK_spec hreach
   have hreachOL : ∀ x < OL.length, ∃ U ∈ genGrp (n2Gens i), U (vecOf a0) = vecOf (OL.getD x 0) := by
@@ -194,7 +194,7 @@ theorem sigmaFacts_of (hC : ChainHyp SP SI T O PS B TL WD TR R k 2 n) (hO : O.pr
         set l := (OT.getD p []).getD 1 0
         have hl' : l < (n2Gens i).length := hlenNG ▸ hl
         refine ⟨Ug l * V, Subgroup.mul_mem _ (hUgN l hl') hV, ?_⟩
-        rw [LinearEquiv.mul_apply, hVa, (hUgP l hl').apply_code, ← heq, nthD_eq]
+        rw [mul_apply_eq_comp, hVa, (hUgP l hl').apply_code, ← heq, nthD_eq]
   have hsig := hsigma
   simp only [sigmaOK, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem,
     Bool.not_eq_true', beq_iff_eq] at hsig

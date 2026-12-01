@@ -54,11 +54,11 @@ theorem fixOf_closure {S : Set G} (hS : S ⊆ X) :
   | mem x hx => exact fun hX => hv ⟨x, hX⟩ hx
   | one =>
     intro h1
-    rw [show (⟨1, h1⟩ : X) = 1 from rfl, map_one, LinearEquiv.coe_one, id]
+    rw [show (⟨1, h1⟩ : X) = 1 from rfl, map_one, FunLike.coe_one_eq_id, id]
   | mul x y hx hy ihx ihy =>
     intro hxy
     have e : (⟨x * y, hxy⟩ : X) = ⟨x, hle hx⟩ * ⟨y, hle hy⟩ := rfl
-    rw [e, map_mul, LinearEquiv.mul_apply, ihy (hle hy), ihx (hle hx)]
+    rw [e, map_mul, mul_apply_eq_comp, ihy (hle hy), ihx (hle hx)]
   | inv x hx ihx =>
     intro hxi
     have e : (⟨x⁻¹, hxi⟩ : X) = (⟨x, hle hx⟩ : X)⁻¹ := rfl
@@ -75,7 +75,7 @@ theorem map_fixOf_conj (g : X) {S T : Set G} (hST : ∀ x, x ∈ T ↔ (g : G)�
       have := (hST k).mp hk
       simpa using this
     have hfix := hv _ hk'
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hfix
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at hfix
     change ρ k (ρ h v) = ρ h v
     have e := congrArg (ρ h) hfix
     rw [map_inv, CFSG.ClassicalGroups.Orthogonal.LinearEquiv.apply_inv_apply'] at e
@@ -201,11 +201,11 @@ theorem commSpace_eq_fixSpace_of_finrank [FiniteDimensional (ZMod 2) M] {t : M �
 
 theorem fixSpace_mul_eq_bot {x y : M ≃ₗ[ZMod 2] M} (hx : x * x = 1) (hy : y * y = 1)
     (hxy : fixSpace x ⊓ fixSpace y = ⊥) : fixSpace (x * y) = ⊥ := by
-  have hxx : ∀ v, x (x v) = v := fun v => by rw [← LinearEquiv.mul_apply, hx]; rfl
-  have hyy : ∀ v, y (y v) = v := fun v => by rw [← LinearEquiv.mul_apply, hy]; rfl
+  have hxx : ∀ v, x (x v) = v := fun v => by rw [← mul_apply_eq_comp, hx]; rfl
+  have hyy : ∀ v, y (y v) = v := fun v => by rw [← mul_apply_eq_comp, hy]; rfl
   rw [eq_bot_iff]
   intro v hv
-  rw [mem_fixSpace, LinearEquiv.mul_apply] at hv
+  rw [mem_fixSpace, mul_apply_eq_comp] at hv
   have hyv : y v = x v := by
     have := congrArg x hv
     rwa [hxx] at this
@@ -260,12 +260,12 @@ theorem map_sub_one_eq_inf_fixSpace [FiniteDimensional (ZMod 2) M] {t : M ≃ₗ
 theorem inf_fixSpace_mul_eq_bot {x y : M ≃ₗ[ZMod 2] M} (hx : x * x = 1) (hy : y * y = 1)
     {N : Submodule (ZMod 2) M} (hxN : ∀ v ∈ N, x v ∈ N)
     (hxy : N ⊓ fixSpace x ⊓ fixSpace y = ⊥) : N ⊓ fixSpace (x * y) = ⊥ := by
-  have hxx : ∀ v, x (x v) = v := fun v => by rw [← LinearEquiv.mul_apply, hx]; rfl
-  have hyy : ∀ v, y (y v) = v := fun v => by rw [← LinearEquiv.mul_apply, hy]; rfl
+  have hxx : ∀ v, x (x v) = v := fun v => by rw [← mul_apply_eq_comp, hx]; rfl
+  have hyy : ∀ v, y (y v) = v := fun v => by rw [← mul_apply_eq_comp, hy]; rfl
   rw [eq_bot_iff]
   intro v hv'
   obtain ⟨hvN, hv⟩ := Submodule.mem_inf.mp hv'
-  rw [mem_fixSpace, LinearEquiv.mul_apply] at hv
+  rw [mem_fixSpace, mul_apply_eq_comp] at hv
   have hyv : y v = x v := by
     have := congrArg x hv
     rwa [hxx] at this
@@ -339,8 +339,8 @@ theorem four_dvd_finrank_of_pow_five [FiniteDimensional (ZMod 2) M] {r : M ≃�
   have hT5 : T ^ 5 = 1 := by
     ext v
     have h := LinearEquiv.congr_fun h5 v
-    rw [LinearEquiv.coe_one, id, LinearEquiv.pow_apply] at h
-    rw [hTdef, Module.End.pow_apply, Module.End.one_apply]
+    rw [FunLike.coe_one_eq_id, id, pow_apply_eq_iterate] at h
+    rw [hTdef, pow_apply_eq_iterate, one_apply_eq_self]
     exact h
   have hS : aeval T (cyclotomic 5 (ZMod 2)) = 0 := by
     rw [cyclotomic_prime, map_sum]
@@ -378,7 +378,7 @@ theorem four_dvd_finrank_of_pow_five_of_mapsTo [FiniteDimensional (ZMod 2) M]
     | zero => intro v; rfl
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   refine four_dvd_finrank_of_pow_five (r := r') ?_ ?_
   · ext v

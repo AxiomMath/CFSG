@@ -78,7 +78,7 @@ theorem exists_signedPerm_of_mem_g2mmn {W : Type} [AddCommGroup W] [Module (ZMod
     obtain ⟨σ, s, hs, hxσ⟩ := IHx
     obtain ⟨τ, t, ht, hyτ⟩ := IHy
     refine ⟨σ * τ, fun i => t i * s (τ i), fun i => zsf4b_mul_sign (ht i) (hs (τ i)), fun i => ?_⟩
-    rw [LinearEquiv.mul_apply, hyτ i, map_smul, hxσ (τ i), smul_smul, Equiv.Perm.mul_apply]
+    rw [mul_apply_eq_comp, hyτ i, map_smul, hxσ (τ i), smul_smul, Equiv.Perm.mul_apply]
   | inv x hx IH =>
     obtain ⟨σ, s, hs, hxσ⟩ := IH
     refine ⟨σ.symm, fun i => s (σ.symm i), fun i => hs _, fun i => ?_⟩

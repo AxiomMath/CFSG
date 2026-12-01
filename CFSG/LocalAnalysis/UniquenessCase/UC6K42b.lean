@@ -24,7 +24,7 @@ theorem false_of_r_two_uc6 (ρ : Representation (ZMod p) G V) (hρ : Function.In
     have hu : (v + ρ x v) ∈ fixV ρ D := by
       rw [hxD, mem_fixV_zpowers_uc6]
       have := congrArg (fun f : Module.End (ZMod p) V => f v) hρx2
-      simp only [Module.End.mul_apply, Module.End.one_apply] at this
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at this
       rw [map_add, this, add_comm]
     rw [hfix] at hu
     exact eq_neg_of_add_eq_zero_right ((Submodule.mem_bot _).1 hu)
@@ -34,7 +34,7 @@ theorem false_of_r_two_uc6 (ρ : Representation (ZMod p) G V) (hρ : Function.In
     rw [map_mul, map_mul, hxinv]
     apply LinearMap.ext
     intro w
-    simp only [Module.End.mul_apply, hneg, map_neg, neg_neg]
+    simp only [mul_apply_eq_comp, hneg, map_neg, neg_neg]
   have hbot : ⁅D, Q⁆ ≤ ⊥ := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ _

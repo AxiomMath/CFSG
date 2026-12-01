@@ -141,8 +141,8 @@ private theorem k148fc1_from_model {P : Type} [Group P] [Finite P] {f : ℕ} (hf
   have hεC : ∀ (t p : P), p ∈ Subgroup.centralizer ({t} : Set P) ↔
       ε p ∈ Subgroup.centralizer ({ε t} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
     intro t p
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact ε.injective.eq_iff.symm
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.map ε, fun h => h.of_map ε.injective⟩
   have hεCS : ∀ t : P, t ∈ Subgroup.centralizer (S : Set P) ↔
       ε t ∈ Subgroup.centralizer (S₀ : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
     intro t

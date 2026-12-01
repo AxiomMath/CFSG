@@ -28,8 +28,8 @@ theorem orthogonal_invariant (B : LinearMap.BilinForm K V) {T : Submodule K V}
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hu ⊢
   intro t ht
   have h1 : (x : Module.End K V) (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) t) = t := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   rw [← h1, hiso x hx, hu]
   exact hTH x⁻¹ (H.inv_mem hx) t ht
 
@@ -41,8 +41,8 @@ theorem sub_mem_orthogonal_of_isometry (B : LinearMap.BilinForm K V) {x : (Modul
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
   intro t ht
   have h1 : (x : Module.End K V) (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) t) = t := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have h2 : B t ((x : Module.End K V) w) = B t w := by
     conv_lhs => rw [← h1]
     rw [hx, hfixinv t ht]
@@ -206,11 +206,11 @@ private theorem units_pow_eq_one_of_cube_zero {p : ℕ} [Fact p.Prime] (hp2 : p 
     xu ^ p = 1 := by
   have hkill : ∀ t ∈ T, ((xu : Module.End (ZMod p) W) - 1) t = 0 := by
     intro t ht
-    rw [LinearMap.sub_apply, hfixT t ht, Module.End.one_apply, sub_self]
+    rw [LinearMap.sub_apply, hfixT t ht, one_apply_eq_self, sub_self]
   have hcube : ((xu : Module.End (ZMod p) W) - 1) ^ 3 = 0 := by
     rw [pow_three]
     ext w
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.zero_apply]
     exact hkill _ (himgU _ (himgW w))
   exact units_pow_eq_one_of_pow_eq_zero (natCast_end_eq_zero p W) (Fact.out) hp2 hcube
     (three_le_of_prime_ne_two Fact.out hp2)
@@ -343,11 +343,11 @@ private theorem isSLType_or_trivial_of_finrank_eq_two {p : ℕ} [Fact p.Prime] {
       rwa [hTeq] at h
     have hkill : ∀ t ∈ T, ((xu : Module.End (ZMod p) W) - 1) t = 0 := by
       intro t ht
-      rw [LinearMap.sub_apply, hfix t ht, Module.End.one_apply, sub_self]
+      rw [LinearMap.sub_apply, hfix t ht, one_apply_eq_self, sub_self]
     have hsq : ((xu : Module.End (ZMod p) W) - 1) ^ 2 = 0 := by
       rw [pow_two]
       ext w
-      rw [Module.End.mul_apply, LinearMap.zero_apply]
+      rw [mul_apply_eq_comp, LinearMap.zero_apply]
       exact hkill _ (himg w)
     have hxpow : xu ^ p = 1 := (quadratic_linear_p_elements p xu hsq).1
     apply Subtype.ext

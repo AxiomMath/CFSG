@@ -40,8 +40,13 @@ theorem exc3_minGroup_rootGroup_pow_three {τ : Tag} {D : MinData τ} (hV : D.Va
     rw [hV.xm_add, hV.xm_add, show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two]
   rw [e, h3, hV.xm_zero]
 
+instance Q3ExcE6_finiteE6MinGroup :
+    Finite ↥(e6Data_valid.minGroup (GaloisField 3 1)) := by
+  have : Finite (Module.End (GaloisField 3 1) (Fin e6Data.d →₀ GaloisField 3 1)) :=
+    Module.finite_of_finite (GaloisField 3 1)
+  infer_instance
+
 theorem exc3_e6_mem_fundamentalSubgroups (hadm : StatedLieAdmissible .E6 0 3 1)
-    [Finite ↥(e6Data_valid.minGroup (GaloisField 3 1))]
     (hZ2 : IsPGroup 2 (Subgroup.center ↥(e6Data_valid.minGroup (GaloisField 3 1))))
     {L : Subgroup ↥(e6Data_valid.minGroup (GaloisField 3 1))}
     {z : ↥(e6Data_valid.minGroup (GaloisField 3 1))} (hL : IsClassicalMember3 L z)
@@ -107,15 +112,12 @@ theorem exc3_e6_mem_fundamentalSubgroups (hadm : StatedLieAdmissible .E6 0 3 1)
 theorem classicalMembersFundamental3Tag_E6 : ClassicalMembersFundamental3Tag .E6 := by
   intro n hp hFT hadm L z hL hO
   obtain rfl : n = 0 := hadm.2.2
-  obtain ⟨hfin, hZ2⟩ := modelFiniteCenterTwoGroup3 .E6 0 hp hFT hadm
-  have : Finite ↥(e6Data_valid.minGroup (GaloisField 3 1)) := hfin
+  obtain ⟨-, hZ2⟩ := modelFiniteCenterTwoGroup3 .E6 0 hp hFT hadm
   exact exc3_e6_mem_fundamentalSubgroups hadm hZ2 hL hO
 
 theorem simpleOddCentralizerFreeTag_E6 : SimpleOddCentralizerFreeTag .E6 := by
   intro n hp hadm s hs
   obtain rfl : n = 0 := hadm.2.2
-  obtain ⟨hfin, -⟩ := modelFiniteCenterTwoGroup3 .E6 0 hp trivial hadm
-  have : Finite ↥(e6Data_valid.minGroup (GaloisField 3 1)) := hfin
   have : Finite ↥(adjointGroup .E6 (GaloisField 3 1)) := inferInstance
   have hqs := isQuasisimple_e6 (GaloisField 3 1)
   have hθ := e6Isogeny_surjective (GaloisField 3 1)

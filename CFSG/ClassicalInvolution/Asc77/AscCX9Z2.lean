@@ -42,14 +42,14 @@ theorem descent_form :
     descH σ c t m n * spForm 1 1 * (descH σ c t m n)ᵀ = ((t - σ t) / c) • spForm m n := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [descH, spForm, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [descH, spForm, Matrix.mul_apply, Fin.sum_univ_four] <;>
     field_simp <;> ring
 
 theorem descent_form_inv :
     descHInv σ c t m n * spForm m n * (descHInv σ c t m n)ᵀ = (c / (t - σ t)) • spForm 1 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [descHInv, spForm, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [descHInv, spForm, Matrix.mul_apply, Fin.sum_univ_four] <;>
     field_simp <;> ring
 
 omit ht in

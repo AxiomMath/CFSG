@@ -213,20 +213,20 @@ theorem exists_normal_isPGroup_of_isSolvable {H : Type*} [Group H] [Finite H] [N
     (hs : Group.IsSolvable H) :
     ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card H ∧ ∃ U : Subgroup H, U.Normal ∧ U ≠ ⊥ ∧ IsPGroup p U := by
   classical
-  have hex : ∃ n : ℕ, derivedSeries H n = ⊥ := hs.solvable
+  have hex : ∃ n : ℕ, Subgroup.derivedSeries H n = ⊥ := hs.solvable
   set m := Nat.find hex with hm
-  have hmbot : derivedSeries H m = ⊥ := Nat.find_spec hex
+  have hmbot : Subgroup.derivedSeries H m = ⊥ := Nat.find_spec hex
   have hm0 : m ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hmbot
+    rw [h0, Subgroup.derivedSeries_zero] at hmbot
     exact (top_ne_bot (α := Subgroup H)) hmbot
   obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := Nat.exists_eq_succ_of_ne_zero hm0
-  set A := derivedSeries H j with hA
+  set A := Subgroup.derivedSeries H j with hA
   have hAne : A ≠ ⊥ := Nat.find_min hex (by omega)
   have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
     have hc := Subgroup.commutator_mem_commutator ha hb
-    rw [← derivedSeries_succ, ← hj, hmbot] at hc
+    rw [← Subgroup.derivedSeries_succ, ← hj, hmbot] at hc
     have h1 : a * b * a⁻¹ * b⁻¹ = 1 := Subgroup.mem_bot.1 hc
     calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
       _ = b * a := by rw [h1, one_mul]

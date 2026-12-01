@@ -46,7 +46,7 @@ variable {K E X : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensio
 
 omit [FiniteDimensional K E] in
 private theorem phi_inv_phi (g : X) (x : E) : φ g⁻¹ (φ g x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 omit [FiniteDimensional K E] in
@@ -54,7 +54,7 @@ private theorem symm_phi (g : X) : ((φ g).symm : E →ₗ[K] E) = (φ g⁻¹ : 
   refine LinearMap.ext fun x => ?_
   apply (φ g).injective
   rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
-    ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem kappa_of_frame (F : Sec715Frame φ V L Nb Rb Tt) {ψ : E →ₗ[K] E}
@@ -185,10 +185,10 @@ theorem kappa_of_frame (F : Sec715Frame φ V L Nb Rb Tt) {ψ : E →ₗ[K] E}
     have hYc₁ : Y c₁ = 0 := by
       have e : c₁ = c + opm (φ x⁻¹) c := by rw [opm_apply]; abel
       rw [e, map_add, hYC c hc.1, hstar c hc _ hxinv, add_zero]
-    rw [commutatorElement_def, map_mul, map_mul, map_mul, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hc₁, hyinv, hYc₁, smul_zero, sub_zero]
+    rw [commutatorElement_def, map_mul, map_mul, map_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp, mul_apply_eq_comp, ← hc₁, hyinv, hYc₁, smul_zero, sub_zero]
     have e2 : φ x c₁ = c := by
-      rw [hc₁, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [hc₁, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     rw [e2, hy, hYC c hc.1, smul_zero, add_zero]
   set g' := h⁻¹ * ⁅h * b * h⁻¹, x⁆ * h with hg'
@@ -210,7 +210,7 @@ theorem kappa_of_frame (F : Sec715Frame φ V L Nb Rb Tt) {ψ : E →ₗ[K] E}
         rfl
       rw [e] at hψ'v
       exact (LinearEquiv.map_eq_zero_iff _).mp hψ'v
-    rw [hg', map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfixC _ hhv,
+    rw [hg', map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hfixC _ hhv,
       phi_inv_phi]
   set T := ψ'.restrict hψ'V with hT
   have hT2 : Module.finrank K (LinearMap.range T) = 2 := by
@@ -256,7 +256,7 @@ theorem kappa_of_frame (F : Sec715Frame φ V L Nb Rb Tt) {ψ : E →ₗ[K] E}
       LinearEquiv.coe_coe] at h1
     rw [hz']
     exact sub_eq_iff_eq_add'.mp h1
-  rw [map_mul, LinearEquiv.mul_apply, hgu, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel,
+  rw [map_mul, mul_apply_eq_comp, hgu, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
     map_one]
   rfl
 

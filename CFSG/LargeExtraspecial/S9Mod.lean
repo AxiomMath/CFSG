@@ -35,12 +35,12 @@ theorem not_isSpTypeA_spTransvection (hf : f.IsAlt) (p : V) :
   have := h.2.2.2.1
   omega
 
-@[expose] noncomputable def spTv (hf : f.IsAlt) (p : V) : TauCeti.BilinForm.isometryGroup f :=
+@[expose] noncomputable def spTv (hf : f.IsAlt) (p : V) : LinearMap.BilinForm.isometryGroup f :=
   ⟨spTransvection f hf p, spTransvection_mem_isometryGroup hf p⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem coe_spTv (hf : f.IsAlt) (p : V) :
-    ((spTv hf p : TauCeti.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
+    ((spTv hf p : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
       spTransvection f hf p :=
   rfl
 
@@ -49,11 +49,11 @@ theorem spTv_mul_self (hf : f.IsAlt) (p : V) : spTv hf p * spTv hf p = 1 := by
   apply Subtype.ext
   change spTransvection f hf p * spTransvection f hf p = 1
   ext x
-  rw [LinearEquiv.mul_apply, spTransvection_apply, spTransvection_apply, map_add, map_smul,
+  rw [mul_apply_eq_comp, spTransvection_apply, spTransvection_apply, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, hf.self_eq_zero, smul_zero, add_zero, add_assoc,
-    vec_add_self, add_zero, LinearEquiv.coe_one, id]
+    vec_add_self, add_zero, FunLike.coe_one_eq_id, id]
 
-variable [FiniteDimensional (ZMod 2) M] (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable [FiniteDimensional (ZMod 2) M] (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem fixSpace_spTv (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
     (hdim : finrank (ZMod 2) V = 2 * m) {p p₁ : V} (hpp₁ : f p p₁ = 1)
@@ -63,11 +63,11 @@ theorem fixSpace_spTv (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
         fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V)) := by
   obtain ⟨-, hp₁0, -⟩ :=
     linearIndependent_pair_iff.mp (linearIndependent_of_apply_eq_one hf hpp₁)
-  have hmem : ((spTv hf p₁ : TauCeti.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ∈
+  have hmem : ((spTv hf p₁ : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ∈
       spRadFix f ⊥ p₁ := by
     rw [coe_spTv, spRadFix_bot]
     exact spTransvection_mem_spPointRadical hf p₁
-  have hne : ((spTv hf p₁ : TauCeti.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ≠ 1 := by
+  have hne : ((spTv hf p₁ : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) ≠ 1 := by
     rw [coe_spTv]
     exact spTransvection_ne_one hf hnd hp₁0
   have hb0 := sp_timmesfeld_2_1_b0 ρ hf hnd (F := ⊥) (bot_inf_eq _) (m := m)

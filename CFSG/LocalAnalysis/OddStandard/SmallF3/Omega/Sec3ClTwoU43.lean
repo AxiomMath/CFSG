@@ -53,7 +53,7 @@ theorem cl_closureFix_omegaGroup_six_minus (hQ : Q.Nondegenerate)
     · apply Subtype.ext
       rw [coe_simAct, ha]
       ext v
-      simp [LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg]
+      simp [LinearEquiv.neg_apply, map_neg]
   have ha1 : (γ : V ≃ₗ[ZMod 3] V) ≠ 1 := by
     intro ha
     apply hα1
@@ -152,13 +152,13 @@ theorem cl_closureFix_omegaGroup_six_minus (hQ : Q.Nondegenerate)
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_one]
       ext v
-      simpa [LinearEquiv.mul_apply] using hγ v
+      simpa [mul_apply_eq_comp] using hγ v
     · rw [mem_piSim_iff]
       right
       apply Subtype.ext
       rw [Subgroup.coe_mul, coe_orthToSim]
       ext v
-      rw [LinearEquiv.mul_apply, coe_piOrth_apply]
+      rw [mul_apply_eq_comp, coe_piOrth_apply]
       exact hγ v
   have hmk : QuotientGroup.mk γ * QuotientGroup.mk γ = (1 : ProjSim Q) := by
     change ((γ * γ : simGroup Q) : ProjSim Q) = 1

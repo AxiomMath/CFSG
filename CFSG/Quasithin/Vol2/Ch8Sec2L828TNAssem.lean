@@ -25,7 +25,7 @@ theorem s828N_card_U {T L I H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutative 
   have hn4 : n = 4 := by
     rw [← hrk]
     unfold rk
-    rw [hn, padicValNat.prime_pow]
+    rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hn, hn4]
   norm_num
 

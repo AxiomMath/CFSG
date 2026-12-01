@@ -152,7 +152,7 @@ theorem StandingAS.conjOrbit_closure_starO_eq (h86 : Lemma8_6) (h87 : Theorem8_7
 
 
 theorem alpha_subset_starSigma (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} {n : ℕ} (hT : IsStarTriangle hC x w y) (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) : hC.alpha ⊆ starSigma D x w y n := by
   intro u hu
@@ -164,7 +164,7 @@ theorem alpha_subset_starSigma (hC : HypothesisC D)
     Subgroup.mem_centralizer_iff.mp (mem_centralizer_Halpha_of_mem hu) _ hzH).symm
 
 theorem alpha_subset_starN (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} {n : ℕ} (hT : IsStarTriangle hC x w y) (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {s : G}
     (hs : s ∈ starN D hC.alpha (starSigma D x w y n)) {ρ : Set G}

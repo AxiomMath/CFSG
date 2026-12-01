@@ -387,7 +387,7 @@ section SUThree
 open Matrix CFSG.LieType.Steinberg CFSG.LieType.CentralExt CFSG.LieType.BorelTits
   CFSG.LieType.Universal.Unitary CFSG.Assembly.LowTwoRank CFSG.SectionRank.OddCover
 
-variable {K : Type} [Field K] [Finite K] {f : ℕ} [Fact (Nat.Prime 2)] [CharP K 2]
+variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
 
 local notation "σ₀" => unitaryInvolution K 2 f
 
@@ -448,7 +448,7 @@ theorem swapGL_mem : swapGL ∈ SUid σ₀ 2 := by
       fin_cases i <;> fin_cases j <;> simp [conjTr, swapMat]
     rw [this, swapMat_mul_self]
 
-omit [Finite K] [Fact (Nat.Prime 2)] in
+omit [Finite K] in
 theorem blockGL_swapGL : blockGL (m := 1) (swapGL : GL (Fin 2) K) = s01GL := by
   apply Units.ext
   rw [coe_blockGL, coe_s01GL]
@@ -492,7 +492,7 @@ theorem coe_normDiag (a : normOne K (2 ^ f)) :
     ((normDiag a : SUid σ₀ 2) : GL (Fin 2) K) = diagHom 2 ![(a : Kˣ), (a : Kˣ)⁻¹] :=
   rfl
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem blockGL_diagHom_two (d : Fin 2 → Kˣ) :
     blockGL (m := 1) (diagHom 2 d : GL (Fin 2) K) = diagHom 3 ![d 0, d 1, 1] := by
   apply Units.ext
@@ -621,13 +621,14 @@ theorem exists_suTwo_lift_SU_three
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, ← Nat.card_congr Ψ.toEquiv,
       card_specialLinearGroup_fin_two, card_fixedSubfield hK]
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem not_dvd_two_pow {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (n : ℕ) : ¬ r ∣ 2 ^ n := fun h =>
   hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
 
 section Arith
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+omit [Finite K] [CharP K 2]
+
 
 variable {q r : ℕ}
 
@@ -824,7 +825,7 @@ theorem even_unitary_three_central_odd_extension_splitting
   rw [hσdef, MonoidHom.range_comp, MonoidHom.range_eq_top.2 (MulEquiv.surjective _),
     ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
-omit [Fact (Nat.Prime 2)] in
+omit [Finite K] [CharP K 2] in
 theorem even_unitary_three_odd_cover_catalog_step
     {L : Type} [Group L] [Finite L]
     (hL : IsQuasisimple L) (hSQT : IsStronglyQuasithin L)
@@ -835,7 +836,6 @@ theorem even_unitary_three_odd_cover_catalog_step
     by_contra hlt
     obtain rfl : f = 1 := by omega
     exact hnq (by norm_num)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 := ClassicalOdd.charP_of_card (f := f * 2) (by rw [hK, pow_mul])
   have : Group.IsPerfect L := hL.1
   obtain ⟨hsurj, hcen, hdvd⟩ := pullbackFst_centralQuotientMap e

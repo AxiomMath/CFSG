@@ -72,7 +72,8 @@ theorem card_alt_factorization (n : ℕ) (hn : n = 6 ∨ n = 7) :
     (Nat.card (alternatingGroup (Fin (n + 4)))).factorization 2 = 7 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   rcases hn with rfl | rfl <;>
-  · rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
+  · rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin,
+      ← Nat.padicValNat_def]
     decide +kernel
 
 end CFSG.GH74.GLS.C3.Layer2

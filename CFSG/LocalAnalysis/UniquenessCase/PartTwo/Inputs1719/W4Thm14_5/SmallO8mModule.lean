@@ -78,7 +78,7 @@ theorem commute_endRing_of_two_mul_finrank_range_lt {G W : Type} [Group G]
   have hfix : Nat.card {w : W // s w = w} =
       Nat.card (LinearMap.ker (s.toLinearMap - 1)) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun w => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       rfl)
   have hW : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]

@@ -111,7 +111,7 @@ theorem pow_mem_commutator_of_fixed {P : Subgroup K} {z x : K} {p : ℕ} (hz : z
     intro j a
     rw [hφdef, ← map_zpow, Subgroup.normalizerMonoidHom_apply_apply_coe]
     simp [hn]
-  obtain ⟨N, hN, hNφ⟩ := trace_exists_norm (Abelianization.of : ↥P →* Abelianization ↥P) φ p hφp
+  obtain ⟨N, hN, hNφ⟩ := trace_exists_norm (Group.Abelianization.of : ↥P →* Group.Abelianization ↥P) φ p hφp
   have hQ : ⁅zpowers z, P⁆ ≤ (N.ker).map P.subtype := by
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
@@ -134,14 +134,14 @@ theorem pow_mem_commutator_of_fixed {P : Subgroup K} {z x : K} {p : ℕ} (hz : z
     induction i with
     | zero => simp
     | succ i ih => rw [pow_succ, MulAut.mul_apply, hgfix, ih]
-  have hNg : N g = (Abelianization.of g) ^ p := by
+  have hNg : N g = (Group.Abelianization.of g) ^ p := by
     rw [hN]
     simp [hgfixn]
-  have hker : Abelianization.of (g ^ p) = 1 := by
+  have hker : Group.Abelianization.of (g ^ p) = 1 := by
     rw [map_pow, ← hNg]
     exact hgker
   have hcomm : g ^ p ∈ commutator ↥P := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hker
   have himg : (commutator ↥P).map P.subtype = ⁅P, P⁆ := by
     rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top,

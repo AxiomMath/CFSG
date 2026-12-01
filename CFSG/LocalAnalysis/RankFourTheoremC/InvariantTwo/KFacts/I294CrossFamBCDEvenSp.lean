@@ -13,8 +13,8 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.ComponentInitial
 section Model
 
 @[expose] noncomputable def statedSpEquiv (r : ℕ) (K : Type) [Field K] :
-    StatedSp r K ≃* TauCeti.BilinForm.isometryGroup (pairedSympForm K r) :=
-  ((TauCeti.BilinForm.isometryGroup (pairedSympForm K r)).equivMapOfInjective _
+    StatedSp r K ≃* LinearMap.BilinForm.isometryGroup (pairedSympForm K r) :=
+  ((LinearMap.BilinForm.isometryGroup (pairedSympForm K r)).equivMapOfInjective _
     (MulEquiv.injective _)).trans
     (MulEquiv.subgroupCongr (map_isometryGroup_eq_statedSp (r := r) (K := K))) |>.symm
 

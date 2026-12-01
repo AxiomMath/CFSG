@@ -13,7 +13,7 @@ variable {K : Type} [Field K]
 theorem eq_one_of_perfect {T M : Type*} [Group T] [CommMonoid M] (hT : commutator T = ⊤)
     (φ : T →* M) (t : T) : φ t = 1 := by
   have h1 : commutator T ≤ (MonoidHom.toHomUnits φ).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   rw [hT] at h1
   have h2 : MonoidHom.toHomUnits φ t = 1 := h1 (Subgroup.mem_top t)
   simpa using congrArg Units.val h2

@@ -123,8 +123,8 @@ private theorem symm_of_isAlt (hb : b.IsAlt) (x y : V) : b x y = b y x := by
   rw [← hb.neg_eq x y, ZMod.neg_eq_self_mod_two]
 
 private theorem tv_mem (hb : b.IsAlt) (w : V) :
-    tv hb w ∈ TauCeti.BilinForm.isometryGroup b := by
-  refine TauCeti.BilinForm.mem_isometryGroup.2 (TauCeti.BilinForm.isIsometry_iff.2 fun x y => ?_)
+    tv hb w ∈ LinearMap.BilinForm.isometryGroup b := by
+  refine LinearMap.BilinForm.mem_isometryGroup.2 (TauCeti.BilinForm.isIsometry_iff.2 fun x y => ?_)
   show b (tv hb w x) (tv hb w y) = b x y
   rw [tv_apply, tv_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
@@ -152,18 +152,18 @@ private theorem tT_apply (hb : b.IsAlt) {v : Fin 6 → V}
     (hv : ∀ i j, b (v i) (v j) = gramSix i j) (x : V) : tT hb v x = phi b v matN x := by
   rw [← comb_N, ← phi_phi hv, ← comb_M1, ← phi_phi hv, ← comb_M2, ← phi_phi hv, ← comb_M3,
     ← phi_phi hv, ← comb_M4, ← phi_phi hv]
-  simp only [tT, LinearEquiv.mul_apply, tv_apply, phi_single]
+  simp only [tT, mul_apply_eq_comp, tv_apply, phi_single]
 
 private theorem tT_pow_eight (hb : b.IsAlt) {v : Fin 6 → V}
     (hv : ∀ i j, b (v i) (v j) = gramSix i j) : tT hb v ^ 8 = tT hb v := by
   have h1 : ∀ x, tT hb v x = phi b v matN x := tT_apply hb hv
   have h2 : ∀ x, (tT hb v ^ 2) x = phi b v matN2 x := fun x => by
-    rw [pow_two, LinearEquiv.mul_apply, h1, h1, phi_phi hv, comb_N2]
+    rw [pow_two, mul_apply_eq_comp, h1, h1, phi_phi hv, comb_N2]
   have h4 : ∀ x, (tT hb v ^ 4) x = phi b v matN4 x := fun x => by
-    rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, LinearEquiv.mul_apply, h2, h2, phi_phi hv,
+    rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, mul_apply_eq_comp, h2, h2, phi_phi hv,
       comb_N4]
   refine LinearEquiv.ext fun x => ?_
-  rw [show (8 : ℕ) = 4 + 4 from rfl, pow_add, LinearEquiv.mul_apply, h4, h4, phi_phi hv, comb_N8,
+  rw [show (8 : ℕ) = 4 + 4 from rfl, pow_add, mul_apply_eq_comp, h4, h4, phi_phi hv, comb_N8,
     h1]
 
 private theorem tT_ne_one (hb : b.IsAlt) {v : Fin 6 → V}
@@ -182,7 +182,7 @@ private theorem tT_ne_one (hb : b.IsAlt) {v : Fin 6 → V}
 theorem exists_isometry_orderOf_seven (hb : b.IsAlt) (e f : Fin 3 → V)
     (hee : ∀ i j, b (e i) (e j) = 0) (hff : ∀ i j, b (f i) (f j) = 0)
     (hef : ∀ i j, b (e i) (f j) = if i = j then 1 else 0) :
-    ∃ T : V ≃ₗ[ZMod 2] V, T ∈ TauCeti.BilinForm.isometryGroup b ∧ orderOf T = 7 ∧
+    ∃ T : V ≃ₗ[ZMod 2] V, T ∈ LinearMap.BilinForm.isometryGroup b ∧ orderOf T = 7 ∧
       ∀ g : V →ₗ[ZMod 2] V, (∀ x y, b (g x) (g y) = b x y) → (∀ i, g (e i) = e i) →
         (∀ i, g (f i) = f i) → ∀ x, T (g x) = g (T x) := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

@@ -37,12 +37,12 @@ theorem eq_bot_of_odd_normal_mulAut_alt6 (K : Subgroup (MulAut (alternatingGroup
     have hc : k * MulAut.conj s * k⁻¹ * (MulAut.conj s)⁻¹ ∈ K ⊓ innA6 := by
       refine mem_inf.2 ⟨?_, ?_⟩
       · have h1 : MulAut.conj s * k⁻¹ * (MulAut.conj s)⁻¹ ∈ K :=
-          Normal.conj_mem inferInstance _ (K.inv_mem hk) _
+          Normal.conj_mem _ (K.inv_mem hk) _
         have e : k * MulAut.conj s * k⁻¹ * (MulAut.conj s)⁻¹ =
             k * (MulAut.conj s * k⁻¹ * (MulAut.conj s)⁻¹) := by group
         rw [e]
         exact K.mul_mem hk h1
-      · have h1 : k * MulAut.conj s * k⁻¹ ∈ innA6 := Normal.conj_mem inferInstance _ hi _
+      · have h1 : k * MulAut.conj s * k⁻¹ ∈ innA6 := Normal.conj_mem _ hi _
         exact innA6.mul_mem h1 (innA6.inv_mem hi)
     obtain ⟨r, hr⟩ := hc.2
     have hr' : r ∈ (K ⊓ innA6).comap (MulAut.conj : A6 →* MulAut A6) := by
@@ -95,7 +95,7 @@ theorem odd_normal_inf_eq_bot {T : Type} [Group T] [Finite T] (W V B M : Subgrou
     have hyB : b * b' * b⁻¹ ∈ B := B.mul_mem (B.mul_mem hb hb') (B.inv_mem hb)
     have hy : v * (b * b' * b⁻¹) = (b * b' * b⁻¹) * v := hcomm v hv _ hyB
     have hcM : v * b * (b' * (v * b)⁻¹ * b'⁻¹) ∈ M :=
-      M.mul_mem hmM (Normal.conj_mem inferInstance _ (M.inv_mem hmM) _)
+      M.mul_mem hmM (Normal.conj_mem _ (M.inv_mem hmM) _)
     have hceq : v * b * (b' * (v * b)⁻¹ * b'⁻¹) = (b * b' * b⁻¹) * b'⁻¹ := by
       calc v * b * (b' * (v * b)⁻¹ * b'⁻¹)
           = (v * (b * b' * b⁻¹)) * v⁻¹ * b'⁻¹ := by group

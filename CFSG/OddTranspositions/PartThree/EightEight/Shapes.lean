@@ -29,8 +29,8 @@ open CFSG.Timmesfeld.Bridge.Asc72 CFSG.OddTranspositions.QZ
     ¬ (∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) →
     ¬ Group.IsSolvable (Halpha D hC.alpha) → FaithfulOnBlocks hC.alpha →
     ¬ O4PairData G D →
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 →
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 →
     ∀ f : ℕ, 2 ≤ f →
       Nonempty ((Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃*
         L2Wreath f n) →
@@ -42,8 +42,8 @@ open CFSG.Timmesfeld.Bridge.Asc72 CFSG.OddTranspositions.QZ
     ¬ (∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) →
     ¬ Group.IsSolvable (Halpha D hC.alpha) → FaithfulOnBlocks hC.alpha →
     ¬ O4PairData G D →
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 →
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 →
     AlmostSimpleCase (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha))
       (imageClass hC) →
     ∀ x w y : G, ¬ IsStarTriangle hC x w y
@@ -53,8 +53,8 @@ section Certs
 
 theorem shape_of_derivedSeries_ne {G : Type} [Group G] [Finite G] {D : Set G}
     (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2) :
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2) :
     (∃ f n : ℕ, 2 ≤ f ∧ (n = 3 ∨ n = 4) ∧
       Nonempty ((Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃*
         L2Wreath f n)) ∨
@@ -74,12 +74,12 @@ theorem shape_of_derivedSeries_ne {G : Type} [Group G] [Finite G] {D : Set G}
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
       rw [QuotientGroup.eq_one_iff, htop]
       exact Subgroup.mem_top y
-    have h1 : derivedSeries X 1 = ⊤ := by
+    have h1 : Subgroup.derivedSeries X 1 = ⊤ := by
       rw [eq_top_iff]
       intro x _
       rw [hone x]
       exact Subgroup.one_mem _
-    have h2 : derivedSeries X 2 = ⊤ := by
+    have h2 : Subgroup.derivedSeries X 2 = ⊤ := by
       rw [eq_top_iff]
       intro x _
       rw [hone x]
@@ -101,11 +101,11 @@ theorem shape_of_derivedSeries_ne {G : Type} [Group G] [Finite G] {D : Set G}
   · exfalso
     have hcomm : commutator X = ⊤ :=
       CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.commutator_eq_top hB
-    have h1 : derivedSeries X 1 = ⊤ := by
-      rw [derivedSeries_one]
+    have h1 : Subgroup.derivedSeries X 1 = ⊤ := by
+      rw [Subgroup.derivedSeries_one]
       exact hcomm
-    have h2 : derivedSeries X 2 = ⊤ := by
-      rw [derivedSeries_succ, h1, ← commutator_def]
+    have h2 : Subgroup.derivedSeries X 2 = ⊤ := by
+      rw [Subgroup.derivedSeries_succ, h1, ← commutator_def]
       exact hcomm
     exact hne (by simpa [X] using h1.trans h2.symm)
   · exact Or.inl ⟨f, n, hf, hn, ⟨φ⟩⟩

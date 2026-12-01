@@ -347,8 +347,8 @@ theorem ggQ2_gammaXOffI1Graph_of_core (hLB : GGLBalanceInput) (hP : GGStdSubPrim
     have hmem : M.model (Additive.ofMul ((ψ * φ) b)) ∈ ggQ2gl_E M D := by
       have h1 : M.model (Additive.ofMul ((ψ * φ) b)) = T (w (M.model (Additive.ofMul b))) := by
         rw [← ggLin_apply_ofMul (p := 3) M.model (ψ * φ) b, map_mul,
-          LinearEquiv.mul_apply, hψw]
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          mul_apply_eq_comp, hψw]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         congr 2
         exact T.symm_apply_apply _
       rw [h1]

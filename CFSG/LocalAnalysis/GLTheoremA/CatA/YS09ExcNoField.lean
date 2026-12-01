@@ -186,7 +186,10 @@ private theorem div_PSU3 {lab : LargeEvenLabel} {Q : CFSG.Assembly.LargeEvenRawC
     | exact (fo_G2der hraw h3).elim
     | (exfalso
        simp only [markTag, markRank] at t1 t2
-       (try split_ifs at t1 t2); try simp_all)
+       first
+         | (split_ifs at t1 t2); simp_all
+         | split_ifs at t1 t2
+         | simp_all)
 
 private theorem coinc_contra {lab : LargeEvenLabel} {Q : CFSG.Assembly.LargeEvenRawCont}
     (hl : LargeEvenInLambda2 lab) (hraw : CFSG.Assembly.LargeEvenRawDatum lab Q)

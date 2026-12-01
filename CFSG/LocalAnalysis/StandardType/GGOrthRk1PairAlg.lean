@@ -45,7 +45,7 @@ theorem Rk1Block.exists_algebra_linearEquiv (hc : Rk1Block c p) {f : ℕ} (hf : 
       _ = t • c x + x := by rw [hadd']
   have hc2p : (c : Module.End K D) ^ 2 + 1 = t • (c : Module.End K D) := by
     ext x
-    simp only [pow_two, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_eq_id,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.add_apply, Module.End.one_eq_id,
       LinearMap.id_apply, LinearMap.smul_apply]
     rw [show (c : D →ₗ[K] D) ((c : D →ₗ[K] D) x) = t • (c : D →ₗ[K] D) x + x
         from hcc x,
@@ -115,7 +115,7 @@ theorem Rk1Block.exists_algebra_linearEquiv (hc : Rk1Block c p) {f : ℕ} (hf : 
         exact sub_eq_zero.mp hy
       · refine ⟨g x, hy, lam, hlameq, ?_⟩
         have hx0 : (f * g) x = 0 := by rw [hfg, LinearMap.zero_apply]
-        rw [Module.End.mul_apply, hf0, LinearMap.sub_apply, LinearMap.smul_apply,
+        rw [mul_apply_eq_comp, hf0, LinearMap.sub_apply, LinearMap.smul_apply,
           Module.End.one_eq_id, LinearMap.id_apply] at hx0
         exact sub_eq_zero.mp hx0
     obtain ⟨u, hu, μ, hμroot, heig⟩ := heigen
@@ -130,7 +130,7 @@ theorem Rk1Block.exists_algebra_linearEquiv (hc : Rk1Block c p) {f : ℕ} (hf : 
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, heig, smul_smul,
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, heig, smul_smul,
             ← pow_succ]
       rw [hpow p] at hcp
       have h : (μ ^ p - 1) • u = 0 := by rw [sub_smul, hcp, one_smul, sub_self]
@@ -281,7 +281,7 @@ theorem Rk1Block.exists_algebra_linearEquiv (hc : Rk1Block c p) {f : ℕ} (hf : 
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', mul_assoc, hψmul, ih, pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_assoc, hψmul, ih, pow_succ', mul_apply_eq_comp]
     have h := hpow p
     rw [mul_one, hc.pow_eq] at h
     exact ψ.injective (by simpa using h)

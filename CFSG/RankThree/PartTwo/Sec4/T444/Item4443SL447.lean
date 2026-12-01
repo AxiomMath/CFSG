@@ -147,7 +147,7 @@ theorem mem_normalizer_of_mem_centralizer (h45 : Item4_5) {A M : Subgroup G} (h 
       · rw [mem_centralizer_singleton_iff]
         exact mem_centralizer_iff.mp hsZ z hz
       · rintro _ ⟨a, ha, rfl⟩
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
           (mem_centralizer_iff.mp hsA a ha)]
     intro w hw
     exact mem_centralizer_singleton_iff.mp (hle hw)

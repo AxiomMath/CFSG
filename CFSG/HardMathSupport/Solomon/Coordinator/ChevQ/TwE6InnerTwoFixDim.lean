@@ -161,7 +161,7 @@ private theorem fd_split (S : Module.End L (κ ⊕ ι →₀ L))
   have hdisj : Disjoint Vl Vr := Finsupp.disjoint_supported_supported
     (Set.disjoint_left.2 (by rintro _ ⟨j, rfl⟩ ⟨i, hi⟩; exact Sum.inr_ne_inl hi))
   have hmem : ∀ x, x ∈ F ↔ S x = x := fun x => by
-    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hsup : F ⊓ Vl ⊔ F ⊓ Vr = F := by
     refine le_antisymm (sup_le inf_le_left inf_le_left) fun x hx => ?_
     set xl := ∑ j, x (Sum.inl j) • Finsupp.single (Sum.inl j) (1 : L) with hxl
@@ -208,7 +208,7 @@ private theorem fd_finrank_inr (S : Module.End L (κ ⊕ ι →₀ L)) (π : ι 
     with hQ
   have hπinj : Function.Injective π := fun a b h => by rw [← hπ3 a, ← hπ3 b, h]
   have hmemQ : ∀ x, x ∈ Q ↔ S x = x ∧ ∀ j, x (Sum.inl j) = 0 := fun x => by
-    rw [hQ, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    rw [hQ, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, fd_mem_inr]
   have hsingle : ∀ (b : κ ⊕ ι) (a : L), Finsupp.single b a = a • Finsupp.single b 1 :=
     fun b a => by rw [Finsupp.smul_single_one]
@@ -416,8 +416,7 @@ private theorem fd_foldr_hStep (μ : List (Fin Tag.E6.rank)) (c : Fin Tag.E6.ran
       fdEps_mul_self, one_mul]
   | cons i μ ih =>
     rw [List.foldr_cons, ih, fd_hStep, ← mul_assoc, fdEps_mul_self, one_mul,
-      CoxeterSystem.wordProd_cons, mul_smul]
-    rfl
+      CoxeterSystem.wordProd_cons, mul_smul, ← simple_smul]
 
 variable {L : Type} [Field L]
 
@@ -483,7 +482,7 @@ private theorem fd_monomial_fdPhi (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup T
       ∑ k, ((fdEps k * fdEps j * (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) k : ℤ) : L) •
         hVec Tag.E6 L k := by
     intro j
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     change rootDiag a ((canonicalRep (coxeterSystem Tag.E6) L w :
       Module.End L (RootModule Tag.E6 L)) (hVec Tag.E6 L j)) = _
     rw [rootDiag_canonicalRep_hVec, fd_canonicalRep_hVec]
@@ -509,7 +508,7 @@ private theorem fd_finrank_inl (Y : Module.End L (RootModule Tag.E6 L))
   have heq : LinearMap.ker (Y - 1) ⊓ Finsupp.supported L L (Set.range Sum.inl) =
       (LinearMap.ker (W - 1)).map (fdPhi L) := by
     ext x
-    simp only [Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, Submodule.mem_map]
     constructor
     · rintro ⟨hx, hxl⟩
@@ -559,7 +558,7 @@ private theorem fd_root_coef (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup Tag.E6
   have h1 := rootDiagUnit_canonicalRep_rootVec a w γ.2 (hc γ)
   rw [FourGroupChevalley.rootVec_eq_single γ.2,
     FourGroupChevalley.rootVec_eq_single (IsRoot.smul γ.2 w)] at h1
-  rw [Units.val_mul, Module.End.mul_apply]
+  rw [Units.val_mul, mul_apply_eq_comp]
   exact h1
 
 private theorem fd_card_roots (Q : {v : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 v} → Prop)
@@ -620,7 +619,7 @@ theorem finrank_ker_monomial_sub_one_of_eq {τ : Tag} (hτ : τ = Tag.E6) {a : F
       (Finsupp.single (Sum.inr γ) 1) =
         (c γ * c (π γ) * c (π (π γ))) • Finsupp.single (Sum.inr γ) 1 := by
     intro γ
-    rw [Units.val_pow_eq_pow_val, pow_three, Module.End.mul_apply, Module.End.mul_apply]
+    rw [Units.val_pow_eq_pow_val, pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     change Y (Y (Y (Finsupp.single (Sum.inr γ) 1))) = _
     simp only [hYr, map_smul, hπ3, smul_smul, mul_assoc]
   have hsmul : ∀ (γ : {v : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 v}) (t : L),
@@ -684,7 +683,7 @@ theorem finrank_ker_weylMatrix_sub_one_eq_zero (h3 : (3 : L) ≠ 0) {τ : Tag} {
     exact h'
   rw [Submodule.finrank_eq_zero, eq_bot_iff]
   intro d hd
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
     Matrix.toLin'_apply] at hd
   have h0 : Matrix.mulVec (1 + M + M * M) d = 0 := by rw [hsum, Matrix.zero_mulVec]
   rw [Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, hd,

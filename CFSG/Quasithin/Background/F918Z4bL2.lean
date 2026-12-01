@@ -63,8 +63,8 @@ theorem rk_le_of_isElemAb2_psl2_galoisField {n : ℕ} (hn : 2 ≤ n)
     have h4 : (2 ^ n) ^ 2 - 1 ≠ 0 := by
       have : 4 ≤ (2 ^ n) ^ 2 := by nlinarith
       omega
-    rw [padicValNat.mul (by positivity) h4, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd h1]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) h4,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd h1]
     rfl
   have hE0 : rk ↥(E ⊓ Inn) ≤ n :=
     calc rk ↥(E ⊓ Inn) ≤ rk Inn := rk_mono inf_le_right

@@ -248,7 +248,7 @@ theorem S5.hatEven_holds :
       have huZ : (puAmalgam h.le).ofA ⟨u, huM⟩ ∈ ZM (puAmalgam h.le) (baseA _) := by
         rw [puAmalgam.zm_baseA h.le]
         exact ⟨⟨u, huM⟩, Subgroup.mem_subgroupOf.2 (Uq_le_Z0q h.L_le u.2), rfl⟩
-      have hc' := Subgroup.mem_centralizer_singleton_iff.1 (hle (Subgroup.mem_sup_left huZ))
+      have hc' := (Subgroup.mem_centralizer_singleton_iff.1 (hle (Subgroup.mem_sup_left huZ))).eq
       rw [← map_mul, ← map_mul] at hc'
       have hcG : (z₀ : G) * u = u * z₀ :=
         (congrArg Subtype.val ((puAmalgam h.le).ofA_injective hc')).symm

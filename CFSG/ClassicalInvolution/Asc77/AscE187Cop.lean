@@ -84,7 +84,7 @@ theorem exists_mul_mem_centralizer_of_odd [Finite Γ] {N : Subgroup Γ} [N.Norma
     intro y hy
     have e : x⁻¹ * (δ * y * δ⁻¹) = (x⁻¹ * (δ * x * δ⁻¹)) * (δ * (x⁻¹ * y) * δ⁻¹) := by group
     rw [e]
-    exact N.mul_mem hx (Subgroup.Normal.conj_mem inferInstance _ hy δ)
+    exact N.mul_mem hx (Subgroup.Normal.conj_mem _ hy δ)
   have hδi : δ⁻¹ = δ := inv_eq_of_mul_eq_one_right hδ
   let σ : Equiv.Perm {y : Γ // x⁻¹ * y ∈ N} :=
     { toFun := fun y => ⟨δ * y.1 * δ⁻¹, hmap _ y.2⟩

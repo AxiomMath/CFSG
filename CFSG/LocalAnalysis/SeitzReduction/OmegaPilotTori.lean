@@ -146,7 +146,7 @@ theorem swapLin_apply (a b : ι) (v : ι → K) (i : ι) :
 theorem swapLin_mul_torusLin {a b : ι} (hab : a ≠ b) (d : Kˣ) :
     swapLin (K := K) a b * torusLin a b d = torusLin a b d⁻¹ * swapLin a b := by
   ext v i
-  simp only [LinearEquiv.mul_apply, swapLin_apply, torusLin_apply]
+  simp only [mul_apply_eq_comp, swapLin_apply, torusLin_apply]
   congr 1
   unfold torusEntry
   by_cases hia : i = a
@@ -236,7 +236,7 @@ variable {K : Type*} [Field K]
   one_mem' := ⟨rfl, rfl⟩
   mul_mem' := by
     rintro g g' ⟨hga, hgb⟩ ⟨hga', hgb'⟩
-    exact ⟨by rw [LinearEquiv.mul_apply, hga', hga], by rw [LinearEquiv.mul_apply, hgb', hgb]⟩
+    exact ⟨by rw [mul_apply_eq_comp, hga', hga], by rw [mul_apply_eq_comp, hgb', hgb]⟩
   inv_mem' := by
     rintro g ⟨hga, hgb⟩
     refine ⟨?_, ?_⟩

@@ -394,7 +394,7 @@ theorem ggA8Tail_perm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {h : Fin 8
       obtain ⟨c₁, h₁⟩ := hPa (ρ b w)
       refine ⟨c₁ + c₂, ?_⟩
       intro i
-      rw [map_mul, LinearEquiv.mul_apply, h₁ i, h₂ (a⁻¹ i), mul_inv_rev,
+      rw [map_mul, mul_apply_eq_comp, h₁ i, h₂ (a⁻¹ i), mul_inv_rev,
         Equiv.Perm.mul_apply]
       ring
   exact hmain w
@@ -526,7 +526,7 @@ theorem ggDepA9_caseII_false {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   obtain ⟨u, huA, hu, hux⟩ := ggDepA9_exists_neg F r hr hH hsq
   have huA' : u ∈ A := Subgroup.closure_mono Set.subset_union_left huA
   have huinv : ∀ w, u (u⁻¹ w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
   have huha : u⁻¹ ha = -ha := u.injective (by rw [huinv, map_neg, hu, neg_neg])
   have hux' : u⁻¹ x = x := u.injective (by rw [huinv, hux])
   let ψ : Module.Dual (ZMod 3) V := αa + αa ∘ₗ (u⁻¹ : V ≃ₗ[ZMod 3] V).toLinearMap
@@ -536,9 +536,9 @@ theorem ggDepA9_caseII_false {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hform : ∀ w, (ra * (u * ra * u⁻¹)) w = w - ψ w • ha := by
     intro w
     have ht : (u * ra * u⁻¹) w = w + αa (u⁻¹ w) • ha := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hra, map_sub, map_smul, huinv, hu,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hra, map_sub, map_smul, huinv, hu,
         smul_neg, sub_neg_eq_add]
-    rw [LinearEquiv.mul_apply, ht, hra, hψ, map_add, map_smul, hαa, smul_eq_mul]
+    rw [mul_apply_eq_comp, ht, hra, hψ, map_add, map_smul, hαa, smul_eq_mul]
     module
   have hψha : ψ ha = 0 := by
     rw [hψ, huha, map_neg, hαa]

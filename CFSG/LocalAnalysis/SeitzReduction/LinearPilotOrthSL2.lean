@@ -75,15 +75,13 @@ theorem map_lowerUnit (f : R →+* S) (c : R) :
 theorem map_diagUnit (f : R →+* S) (α : Rˣ) :
     SpecialLinearGroup.map f (diagUnit α) = diagUnit (Units.map f.toMonoidHom α) := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, coe_diagUnit,
-    coe_diagUnit]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_diagUnit, coe_diagUnit]
   fin_cases i <;> fin_cases j <;> simp
 
 @[simp]
 theorem map_weylUnit (f : R →+* S) : SpecialLinearGroup.map f (weylUnit (R := R)) = weylUnit := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, coe_weylUnit,
-    coe_weylUnit]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_weylUnit, coe_weylUnit]
   fin_cases i <;> fin_cases j <;> simp
 
 theorem diagUnit_mul_upperUnit_mul_inv (α : Rˣ) (c : R) :
@@ -229,7 +227,7 @@ theorem specialLinearGroup_map_injective :
   intro s s' h
   ext i j
   have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) i j) h
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact ι.injective this
 
 theorem nonempty_mulEquiv_subfieldSL : Nonempty (SL(2, K) ≃* subfieldSL ι) :=
@@ -252,7 +250,7 @@ theorem weylUnit_mem_subfieldSL : weylUnit ∈ subfieldSL ι :=
 theorem map_map_of_forall_eq (σ : F →+* F) (hσι : ∀ k, σ (ι k) = ι k) (s : SL(2, K)) :
     SpecialLinearGroup.map σ (SpecialLinearGroup.map ι s) = SpecialLinearGroup.map ι s := by
   ext i j
-  simp [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hσι]
+  simp [SpecialLinearGroup.map_apply_coe, hσι]
 
 theorem twistedSubfield_fixed [CharP F 2] (σ : F →+* F) (hσι : ∀ k, σ (ι k) = ι k) {ω : F}
     (hω : σ ω = ω + 1) {g : SL(2, F)} (hg : g ∈ twistedSubfield ι ω) :
@@ -493,11 +491,11 @@ theorem map_pairEmbed {R S : Type*} [Field R] [Field S] (f : R →+* S) {a b : F
     (hab : a ≠ b) (A : SL(2, R)) :
     SpecialLinearGroup.map f (pairEmbed hab A) = pairEmbed hab (SpecialLinearGroup.map f A) := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     pairEmbed_apply, pairEmbed_apply]
   by_cases h : i ∈ ({a, b} : Finset (Fin n)) ∧ j ∈ ({a, b} : Finset (Fin n))
   · rw [ite_eq_left h, ite_eq_left h]
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   · rw [ite_eq_right h, ite_eq_right h, Matrix.one_apply, Matrix.one_apply]
     split_ifs <;> simp
 

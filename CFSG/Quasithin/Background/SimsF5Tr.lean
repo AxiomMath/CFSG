@@ -347,11 +347,11 @@ theorem tr_cen_Theta (hf : ((Θ (fb : E) : ↥M0Dot) : GL6) = fDot) (x : E) :
   constructor
   · intro h
     have := congrArg (fun w : E => ((Θ w : ↥M0Dot) : GL6)) h
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
   · intro h
     apply Θ.injective
     apply Subtype.ext
-    simpa using h
+    simpa [Commute, SemiconjBy] using h
 
 theorem tr_DOne (hC : NmCompat Θ Gp M₁ M₂) (hf : ((Θ (fb : E) : ↥M0Dot) : GL6) = fDot)
     (hΦ : PhiExt β ε (muOfIso Θ hgen) Φ) :

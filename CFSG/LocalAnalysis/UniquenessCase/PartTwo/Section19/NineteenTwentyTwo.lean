@@ -340,8 +340,9 @@ theorem alt2_A_le_centralizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
           rw [MonoidHom.mem_ker, map_mul, map_inv, hcx, mul_inv_cancel]
         have hmem' : (x' * c⁻¹ : ↥M) ∈ CFSG.pCore 2 ↥M := by
           rwa [QuotientGroup.ker_mk'] at hmem
+        have hpcn : (CFSG.pCore 2 ↥M).Normal := CFSG.pCore_normal
         have hmem'' : c⁻¹ * (x' * c⁻¹) * c ∈ CFSG.pCore 2 ↥M := by
-          simpa using Subgroup.Normal.conj_mem CFSG.pCore_normal (x' * c⁻¹) hmem' c⁻¹
+          simpa using hpcn.conj_mem (x' * c⁻¹) hmem' c⁻¹
         have hsup : x' ∈ (C.subgroupOf M) ⊔ (CFSG.pCore 2 ↥M) := by
           refine Subgroup.mem_sup_of_normal_left.mpr
             ⟨c, hc, c⁻¹ * (x' * c⁻¹) * c, hmem'', ?_⟩

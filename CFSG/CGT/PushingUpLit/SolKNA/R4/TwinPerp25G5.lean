@@ -89,16 +89,16 @@ theorem oddEC_quot (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ u₁ u₂ b)
     exact hlift h h1
   have hyC : ∀ y : ↥H, y * tH = tH * y → ι y ∈ Subgroup.centralizer ({t} : Set Y) := by
     intro y hyt
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hιt, ← map_mul, ← map_mul, hyt]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hιt, ← map_mul, ← map_mul, hyt]
   refine ⟨MH.map π, ?_, ?_, ?_, ?_⟩
   ·
     rintro _ ⟨m, hm, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hmC : ι m ∈ Subgroup.centralizer ({t} : Set Y) := Balance.oddCoreIn_le _ hm
     have hcm : m * tH = tH * m := by
       apply hιinj
       rw [map_mul, map_mul, hιt]
-      exact Subgroup.mem_centralizer_singleton_iff.mp hmC
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hmC).eq
     rw [← map_mul, ← map_mul, hcm]
   · exact hMHodd.of_dvd_nat (Subgroup.card_map_dvd _ _)
   ·

@@ -125,7 +125,7 @@ theorem commute_torusElt_rootInvM
 
 theorem fixedTorusGen_mem_centralizer :
     fixedTorusGen ∈ Subgroup.centralizer {rootInvM} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, fixedTorusGen, mul_assoc,
+  rw [Subgroup.mem_centralizer_singleton_iff, fixedTorusGen, commute_iff_eq, mul_assoc,
     commute_torusElt_rootInvM (i := i6 4) (by decide), ← mul_assoc,
     commute_torusElt_rootInvM (i := i6 2) (by decide), mul_assoc]
 
@@ -155,7 +155,7 @@ theorem nativeRep_mem_centralizer
   have h := canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (nativeRefl i)
     isRoot_theta (1 : K)
   rw [hfix] at h
-  rw [Subgroup.mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul]
   exact h
 
 theorem nativeParabolic_firstJ_le_centralizer :
@@ -238,15 +238,16 @@ theorem centralizer_rootInv :
     Subgroup.centralizer {rootInv} = (nativeParabolic firstJ).subgroupOf stdGroup := by
   ext g
   rw [Subgroup.mem_subgroupOf, ← centralizer_inf_stdGroup, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← coe_rootInv,
-    ← Subgroup.coe_mul, ← Subgroup.coe_mul]
-  exact ⟨fun h => ⟨congrArg Subtype.val h, g.2⟩, fun h => Subtype.ext h.1⟩
+    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq, ← coe_rootInv]
+  exact ⟨fun h => ⟨by simpa only [Subgroup.coe_mul] using congrArg Subtype.val h, g.2⟩,
+    fun h => Subtype.ext (by simpa only [Subgroup.coe_mul] using h.1)⟩
 
 theorem mem_centralizer_rootInv_iff
     (g : stdGroup) :
     g * rootInv * g⁻¹ = rootInv ↔ (g : ModGL Tag.E6 K) ∈ nativeParabolic firstJ := by
   rw [← Subgroup.mem_subgroupOf, ← centralizer_rootInv, Subgroup.mem_centralizer_singleton_iff,
-    mul_inv_eq_iff_eq_mul]
+    commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 @[expose] def rootStar :
     GStar := SemidirectProduct.inl rootInv
@@ -271,8 +272,8 @@ theorem conj_rootStar
 theorem centralizer_rootStar :
     Subgroup.centralizer {rootStar} = parStar firstJ := by
   ext γ
-  rw [mem_parStar, Subgroup.mem_centralizer_singleton_iff, ← mem_centralizer_rootInv_iff,
-    ← mul_inv_eq_iff_eq_mul, conj_rootStar]
+  rw [mem_parStar, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    ← mem_centralizer_rootInv_iff, ← mul_inv_eq_iff_eq_mul, conj_rootStar]
   exact SemidirectProduct.inl_injective.eq_iff
 
 theorem setOf_isConj_rootStar :

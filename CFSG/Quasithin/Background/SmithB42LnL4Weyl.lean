@@ -23,7 +23,7 @@ abbrev cs4 : CoxeterSystem (coxeterMatrix hA3) W4 := (coxeterMatrix hA3).toCoxet
 
 theorem coxeterMatrix_A3 (i j : Fin 3) : coxeterMatrix hA3 i j =
     if i = j then 1 else if (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i then 3 else 2 := by
-  rw [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  rw [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   fin_cases i <;> fin_cases j <;> simp [CartanMatrix.A]
 
 theorem sw_liftable : (coxeterMatrix hA3).IsLiftable sw := by
@@ -50,7 +50,7 @@ theorem toStd_weylAction (w : W4) (v : Fin 3 → ℤ) :
     funext a
     simp
   | cons k ω ih =>
-    rw [CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply, weylAction_simple,
+    rw [CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp, weylAction_simple,
       toStd_reflection, ih, map_mul, piW4_simple, _root_.mul_inv_rev]
     funext a
     simp only [Function.comp_apply, Equiv.Perm.coe_mul, sw, Equiv.swap_inv]

@@ -2,7 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.CarrierD
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessOdd
-public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD.Basic
 
 public section
 
@@ -177,7 +177,7 @@ theorem hasWitness_unipotent_three (hodd : d.1.characteristic ≠ 2) :
       simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h ⊢ <;> omega
   · intro a
     rw [Int.even_iff]
-    fin_cases a <;> simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] <;> (try split_ifs) <;>
+    fin_cases a <;> simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] <;> split_ifs <;>
       omega
   · rw [Int.odd_iff]
     simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
@@ -195,7 +195,7 @@ theorem hasWitness_unipotent_four (hodd : d.1.characteristic ≠ 2) (h6 : 6 ≤ 
       simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h ⊢ <;> omega
   · intro a
     rw [Int.even_iff]
-    fin_cases a <;> simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] <;> (try split_ifs) <;>
+    fin_cases a <;> simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] <;> split_ifs <;>
       omega
   · rw [Int.odd_iff]
     simp [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]

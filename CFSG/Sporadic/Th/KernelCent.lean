@@ -12,7 +12,7 @@ open CFSG.Sporadic.Bridge CFSG.Sporadic.Th.Max3 TauCeti Pointwise MulAction
 @[expose] def fixB (c : ℕ) (n : Fin 11 → ℕ) (D : Fin 11) : ℕ :=
   if D = 0 then 1 else c * n D / mD D
 
-theorem card_fix_le_of [Finite P] (hP : Nat.card P = thOrder) {v : Fin 11 → P} (hv0 : v 0 = 1)
+theorem card_fix_le_of (hfin : Finite P) (hP : Nat.card P = thOrder) {v : Fin 11 → P} (hv0 : v 0 = 1)
     (hcov : ∀ g : P, ∃ D, ∃ k ∈ K, ∃ k' ∈ K, g = k * v D * k')
     (hstab : ∀ D, mD D ≤ Nat.card (stabK (v D))) (hK : Nat.card K ≤ 634023936)
     (t : K) {c : ℕ} (hc : Nat.card (Subgroup.centralizer ({t} : Set K)) ≤ c) (n : Fin 11 → ℕ)
@@ -36,7 +36,7 @@ theorem card_fix_le_of [Finite P] (hP : Nat.card P = thOrder) {v : Fin 11 → P}
         infer_instance
       rw [fixB, ite_eq_left rfl]
       exact Finite.card_le_one_iff_subsingleton.2 inferInstance
-    · have h1 := fix_orb_le (v D) t (hstab D) (hn D hD0) hc
+    · have h1 := fix_orb_le hfin (v D) t (hstab D) (hn D hD0) hc
       rw [fixB, ite_eq_right hD0]
       exact (Nat.le_div_iff_mul_le (mD_pos D)).2 h1
   calc Nat.card {p : Om // (t : P) • p = p}
@@ -50,7 +50,7 @@ theorem card_fix_le_of [Finite P] (hP : Nat.card P = thOrder) {v : Fin 11 → P}
         simp [and_comm]
     _ ≤ ∑ D, fixB c n D := Finset.sum_le_sum fun D _ => hD D
 
-theorem card_centralizer_mul_le [Finite P] (hKc : Nat.card K = 634023936) (t : P) {r : ℕ}
+theorem card_centralizer_mul_le (hfin : Finite P) (hKc : Nat.card K = 634023936) (t : P) {r : ℕ}
     (s : Fin r → K) (c : Fin r → ℕ) (hs : ∀ i, IsConj t (s i : P))
     (hsd : ∀ i j, i ≠ j → ¬IsConj (s i) (s j))
     (hc : ∀ i, Nat.card (Subgroup.centralizer ({s i} : Set K)) ≤ c i) :

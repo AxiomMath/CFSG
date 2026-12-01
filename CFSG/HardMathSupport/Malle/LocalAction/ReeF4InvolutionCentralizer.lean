@@ -23,10 +23,10 @@ theorem card_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) 
   · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective
-    simpa using h
+    simpa using h.eq
   · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg e h
+    exact (commute_iff_eq _ _).mpr (by simpa using congrArg e h.eq)
 
 theorem card_centralizer_subtype_eq_card_inf {G : Type*} [Group G] (Γ : Subgroup G) (s : Γ) :
     Nat.card (Subgroup.centralizer ({s} : Set Γ)) =
@@ -37,7 +37,8 @@ theorem card_centralizer_subtype_eq_card_inf {G : Type*} [Group G] (Γ : Subgrou
       left_inv := fun g => Subtype.ext (Subtype.ext rfl)
       right_inv := fun g => Subtype.ext rfl }
   · have h := Subgroup.mem_centralizer_singleton_iff.1 g.2
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by simpa using congrArg Subtype.val h)
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val h.eq))
   · have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 g.2).2
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subtype.ext h

@@ -123,11 +123,12 @@ private lemma localQuotient_eq_one_of_eq (hP : Pair G F) {e : G} {x y : LocalGro
     rintro g hg
     change g ∈ Subgroup.centralizer ({x} : Set (LocalGroup F e))
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa using (hcomm (g : G) hg).eq)
+      (by simpa using (hcomm (g : G) hg))
   refine (QuotientGroup.eq_one_iff x).mpr ?_
   rw [Subgroup.mem_center_iff]
   intro l
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle (htop.symm ▸ Subgroup.mem_top l))
+  exact (Subgroup.mem_centralizer_singleton_iff.mp
+    (hle (htop.symm ▸ Subgroup.mem_top l))).eq
 
 private lemma orderOf_mul_eq_three_or_eq_of_localQuotient (hP : Pair G F) {e : G}
     {x y : LocalGroup F e}

@@ -32,7 +32,7 @@ theorem mem_scalars_of_forall_point {g : SpecialLinearGroup (Fin n) K}
   have hscalar : (g : Matrix (Fin n) (Fin n) K) = scalar (Fin n) a := by
     ext i j
     have := congrArg (fun φ : (Fin n → K) →ₗ[K] (Fin n → K) => φ (Pi.single j 1) i) ha
-    simp only [mulVecLin_apply, mulVec_single_one, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [mulVecLin_apply, mulVec_single_one, LinearMap.smul_apply, one_apply_eq_self,
       Pi.smul_apply, smul_eq_mul] at this
     have h2 : (g : Matrix (Fin n) (Fin n) K) i j = a * (Pi.single j (1 : K) : Fin n → K) i :=
       this

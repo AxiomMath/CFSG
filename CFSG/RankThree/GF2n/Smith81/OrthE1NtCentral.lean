@@ -77,7 +77,7 @@ theorem e1nt_elemAbelian (hNt : StrothNtStatement) (hS1 : Step1Statement)
     obtain ⟨β, hβV, hβk, -, hβg⟩ := hunip x hx
     obtain ⟨γ, hγV, hγk, -, hγg⟩ := hunip y hy
     refine LinearEquiv.ext fun e => ?_
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     exact e1nt_unip_comm (AM.Vsp hc t) _ _ β γ hβg hγg hβk hγV hγk hβV e
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
   · have h1 : AM.φ ⁅(⟨x, hNH x hx⟩ : ↥(H0 M Z)), ⟨y, hNH y hy⟩⁆ = 1 := by
@@ -89,7 +89,7 @@ theorem e1nt_elemAbelian (hNt : StrothNtStatement) (hS1 : Step1Statement)
       obtain ⟨β, hβV, hβk, -, hβg⟩ := hunip x hx
       rw [map_pow, pow_two]
       refine LinearEquiv.ext fun e => ?_
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact e1nt_unip_apply_apply (AM.Vsp hc t) _ β hβg hβV hβk e
     have h3 := (AM.φ_ker _).mp h1
     simpa using h3

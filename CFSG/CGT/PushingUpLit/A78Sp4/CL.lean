@@ -450,7 +450,7 @@ theorem card_ker_uMap_le {σ : K →+* K} {a : K} :
       linear_combination σ r₁ * e1 - σ ↑r * e2
     · intro r r' h
       have h' : (r : K) / r₁ = (r' : K) / r₁ := congrArg Subtype.val h
-      exact Subtype.ext ((div_left_inj' hr₁0).1 h')
+      exact Subtype.ext ((div_left_inj₀ hr₁0).1 h')
   · push Not at hex
     have : Nat.card (uMap a σ).ker = 1 := by
       rw [Nat.card_eq_one_iff_unique]

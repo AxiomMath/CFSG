@@ -48,7 +48,7 @@ theorem Cfg.isSylow_N0 : CFSG.ABGLocalTools.IsSylowOf 2 (T' ⊓ L) L :=
 include c in
 theorem Cfg.card_N0 : Nat.card ↥(T' ⊓ L) = 64 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [c.isSylow_N0.card_eq, c.card_L, Nat.factorization_def _ Nat.prime_two]
+  rw [c.isSylow_N0.card_eq, c.card_L]
   decide +kernel
 
 include c in

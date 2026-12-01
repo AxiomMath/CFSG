@@ -21,12 +21,12 @@ theorem alt8_nonabelian : ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a :=
   rw [this]
   norm_num
 
-theorem isExt_Z1 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z1) :
+theorem isExt_Z1 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z1) :
     IsExt ↥B (fun V _ => IsE2 4 V) (fun Y _ => IsPSL 4 2 1 Y) := by
-  have hperf := Z1_perfect hB hY
-  let eR : ↥rho1.range ≃* alternatingGroup (Fin 8) := MulEquiv.subgroupCongr rho1_range
+  have hperf := Z1_perfect hM24Lat hB hY
+  let eR : ↥rho1.range ≃* alternatingGroup (Fin 8) := MulEquiv.subgroupCongr (rho1_range hM24Lat)
   have hsA : IsSimpleGroup (alternatingGroup (Fin 8)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥rho1.range := (MulEquiv.isSimpleGroup_congr eR).mpr hsA
@@ -35,7 +35,7 @@ theorem isExt_Z1 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     exact ⟨eR.symm a, eR.symm b, fun h' => h (by simpa using congrArg eR h')⟩
   have hsurj : Function.Surjective rho1.rangeRestrict := MonoidHom.rangeRestrict_surjective rho1
   have hker : rho1.rangeRestrict.ker = V1.subgroupOf Z1 := by
-    rw [MonoidHom.ker_rangeRestrict, rho1_ker.2]
+    rw [MonoidHom.ker_rangeRestrict, (rho1_ker hM24Lat).2]
   have hsolv : Group.IsSolvable rho1.rangeRestrict.ker := by
     rw [hker]
     refine isSolvable_of_card_two_pow (n := 4) ?_

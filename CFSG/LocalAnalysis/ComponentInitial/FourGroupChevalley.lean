@@ -84,7 +84,7 @@ theorem rootDiag_mul_torusElt (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
     rootDiag a * (torusElt τ K i (-1) : Module.End K (RootModule τ K)) =
       (torusElt τ K i (-1) : Module.End K (RootModule τ K)) * rootDiag a := by
   refine end_ext_single fun b => ?_
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rcases b with j | α
   · rw [torusElt_single_inl, rootDiag_single_inl, torusElt_single_inl]
   · rw [torusElt_single_inr, map_smul, rootDiag_single_inr, map_smul, torusElt_single_inr,
@@ -126,9 +126,9 @@ theorem exists_four_of_indices (hK : ringChar K ≠ 2) (i j k₁ k₂ : Fin τ.r
     rw [torusElt_single_inr, hsign]
     simp [h₃]
   have hs1 : s ≠ 1 := fun h => hneg _ (hv k₁) (by
-    rw [← hs₁, h, Units.val_one, Module.End.one_apply])
+    rw [← hs₁, h, Units.val_one, one_apply_eq_self])
   have ht1 : t ≠ 1 := fun h => hneg _ (hv k₂) (by
-    rw [← ht₂, h, Units.val_one, Module.End.one_apply])
+    rw [← ht₂, h, Units.val_one, one_apply_eq_self])
   have hst : s ≠ t := fun h => hneg _ (hv k₁) (by rw [← hs₁, h, ht₁])
   obtain ⟨A, hAmem, hAle, hA, hAcard⟩ := FourGroup.exists_kleinFour
     (torusElt_neg_one_mul_self i) (torusElt_neg_one_mul_self j) (torusElt_mul_comm i j _ _)

@@ -22,7 +22,7 @@ variable (S g) in
   carrier := {σ | σ ∈ S14.Ct S t ∧ ∀ v ∈ Vt S g t, (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v}
   mul_mem' := fun {σ τ} hσ hτ =>
     ⟨(S14.Ct S t).mul_mem hσ.1 hτ.1, fun v hv => by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hτ.2 v hv, hσ.2 v hv]⟩
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hτ.2 v hv, hσ.2 v hv]⟩
   one_mem' := ⟨one_mem _, fun v _ => rfl⟩
   inv_mem' := fun {σ} hσ =>
     ⟨(S14.Ct S t).inv_mem hσ.1, fun v hv => by
@@ -149,7 +149,7 @@ theorem endKt_mul (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     (endKt hw H C ht ht1 hVQ h4 τ
       (chi H C ht ht1 hVQ (Submodule.Quotient.mk y)) : S.Qt)
   rw [endKt_chi, endKt_chi, endKt_chi]
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp]
   have hτV : ((τ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y - y ∈ Vt S g t :=
     sub_mem_Vt_of_mem_Kt hw H C ht ht1 hVQ h4 τ.2 y
   have hσfix : ((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
@@ -267,11 +267,11 @@ theorem endKt_resV (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hyp4 S g)
     calc ((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y)
         = (((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) *
             ((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) y :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = (((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) *
             ((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) y := by rw [hmul]
       _ = ((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y) :=
-          LinearEquiv.mul_apply _ _ _
+          mul_apply_eq_comp _ _ _
   rw [happ]
 
 theorem card_Kt_le_four (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hyp4 S g)
@@ -423,8 +423,8 @@ theorem eq_t_of_fix_of_conj (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : 
     have hσx : es.toLinearMap x = em.toLinearMap (et.toLinearMap (em.symm.toLinearMap x)) := by
       rw [hlin]
       simp
-    rw [LinearMap.sub_apply, Module.End.one_apply, hσx, LinearMap.comp_apply,
-      LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hσx, LinearMap.comp_apply,
+      LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self, map_sub]
     simp
   have hrange : LinearMap.range ds = (Vt S g t).map em.toLinearMap := by
     have hcomm := (commSpace_t_eq H C ht ht1 hVQ).1
@@ -490,7 +490,7 @@ theorem fix_of_commute (H : Hyp4 S g) {t : S.O} {P : Subgroup S.O} (hPR : P ≤ 
     intro w
     apply Subtype.ext
     let xR : Rbar S g t := ⟨x, hPR hx⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     change ((φ : Vt S g t ≃ₗ[ZMod 2] Vt S g t) ((resV H.conj_mem t xR) w) : S.Qt) =
       ((resV H.conj_mem t xR) ((φ : Vt S g t ≃ₗ[ZMod 2] Vt S g t) w) : S.Qt)
     rw [S8.coe_resCV_apply, coe_resV_apply, coe_resV_apply, S8.coe_resCV_apply]
@@ -503,11 +503,11 @@ theorem fix_of_commute (H : Hyp4 S g) {t : S.O} {P : Subgroup S.O} (hPR : P ≤ 
       calc ((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w)
           = (((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) *
               ((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) w :=
-            (LinearEquiv.mul_apply _ _ _).symm
+            (mul_apply_eq_comp _ _ _).symm
         _ = (((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) *
               ((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) w := by rw [hcx]
         _ = ((xR : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) :=
-            LinearEquiv.mul_apply _ _ _
+            mul_apply_eq_comp _ _ _
     rw [happ]
   obtain ⟨k, hk⟩ := hpow
   have hφpow : φ ^ 2 ^ k = 1 := by

@@ -184,7 +184,7 @@ private theorem exists_plane_action_coordinates {k V H : Type} [Field k] [AddCom
     have hze := (T g).injective he
     exact hz (hze ▸ Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self y))
   have hc_mul (g k : H) : a (T (g*k) z) = a (T g z) * a (T k z) := by
-    have hTk : T (g*k) z = T g (T k z) := by simp only [map_mul,LinearEquiv.mul_apply]
+    have hTk : T (g*k) z = T g (T k z) := by simp only [map_mul,mul_apply_eq_comp]
     rw [hTk,hTz k,map_add,map_smul,map_smul,hTy]
     simp [map_add,map_smul,hay,haz,mul_comm]
   let c : H →* (k)ˣ := MonoidHom.mk' (fun g => Units.mk0 (a (T g z)) (haz0 g))
@@ -642,7 +642,7 @@ private theorem card_weyl_commutant_plane_coprime_sign_le
 
 
 private theorem card_weyl_commutant_plane_five_sign_le_ten
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)] {Bs : Subgroup G} (hNT : GGNoTransvection 5 Bs)
+    {G : Type} [Group G] [Finite G] {Bs : Subgroup G} (hNT : GGNoTransvection 5 Bs)
     {V : Type} [AddCommGroup V] [Module (ZMod 5) V] [Module.Finite (ZMod 5) V]
     (ι : Additive Bs ≃+ V) (H : Subgroup (MulAut Bs)) (hH : H ≤ ggAutomizer ⊤ Bs)
     (U F : Submodule (ZMod 5) V) (y z : V) (hy : y ≠ 0)
@@ -668,7 +668,7 @@ private theorem card_weyl_commutant_plane_five_sign_le_ten
   exact card_weyl_commutant_plane_coprime_sign_le hNT ι H hH U F y z hy hz hF mu
     hmove hU hGy hcodim hdet hcop
 
-theorem card_weyl_commutant_five_sign_le_ten {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)] {Bs : Subgroup G}
+theorem card_weyl_commutant_five_sign_le_ten {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     (hNT : GGNoTransvection 5 Bs) {V : Type} [AddCommGroup V] [Module (ZMod 5) V]
     [Module.Finite (ZMod 5) V] (ι : Additive ↥Bs ≃+ V)
     (H : Subgroup (MulAut ↥Bs)) (hH : H ≤ ggAutomizer ⊤ Bs)

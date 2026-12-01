@@ -46,10 +46,11 @@ theorem exists_spin_move_normalized (hodd : Odd (Nat.card F)) (h2 : (2 : K) ≠ 
   have hd : QuadraticMap.orthogonalDet (quadOdd 3 F) (h * g₁) = 1 := by
     rw [map_mul, hhdet, hdet₁, one_mul]
   have hs : CliffordAlgebra.orthogonalSpinorNorm (quadOdd 3 F) hQ (h * g₁) = 1 := by
-    rw [map_mul, hhsn, inv_mul_cancel]
+    rw [map_mul, hhsn]
+    exact inv_mul_cancel _
   obtain ⟨y, hy⟩ := CFSG.ClassicalInvolution.ModelFacts.exists_spinAction_eq hQ (h * g₁) hd hs
   refine ⟨y, fun r hr => ?_, c₀, hc₀, ?_⟩
-  · rw [hy, Subgroup.coe_mul, LinearEquiv.mul_apply, hg₁R r hr, hhR r hr]
+  · rw [hy, Subgroup.coe_mul, mul_apply_eq_comp, hg₁R r hr, hhR r hr]
   · have hcomp : actK (K := K) y = extK (h : W7 F ≃ₗ[F] W7 F).toLinearMap ∘ₗ
         extK (g₁ : W7 F ≃ₗ[F] W7 F).toLinearMap := by
       rw [actK, hy, ← extK_comp]

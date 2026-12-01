@@ -65,7 +65,7 @@ private lemma isSimpleGroup_altCentralizer {u : X}
     IsSimpleGroup ↥(altCentralizer e) := by
   have h1 : IsSimpleGroup ↥(altSubgroup.comap e.toMonoidHom) := by
     obtain ⟨ee⟩ := nonempty_mulEquiv_alternatingGroup_comap_altSubgroup e
-    exact (MulEquiv.isSimpleGroup_congr ee).mpr (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    exact (MulEquiv.isSimpleGroup_congr ee).mpr (alternatingGroup.isSimpleGroup (by simp))
   exact (MulEquiv.isSimpleGroup_congr (Subgroup.equivMapOfInjective
     (altSubgroup.comap e.toMonoidHom) (centralizer ({u} : Set X)).subtype
     (Subgroup.subtype_injective _))).mp h1

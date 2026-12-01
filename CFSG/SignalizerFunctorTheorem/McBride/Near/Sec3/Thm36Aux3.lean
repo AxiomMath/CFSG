@@ -76,9 +76,11 @@ theorem isSolvableSection_of_qimg {X₁ X₂ N : Subgroup Γ} (hX₁n : X₁ ≤
     (h : IsSolvableSection (AChief.qimg N X₁) (AChief.qimg N X₂)) : IsSolvableSection X₁ X₂ := by
   obtain ⟨n, hn⟩ := h
   refine ⟨n, ?_⟩
-  rw [← map_derivedSeries_eq (SolQuot.qres_surjective hX₁n) n,
+  change Subgroup.derivedSeries ↥(AChief.qimg N X₁) n ≤
+    (AChief.qimg N X₂).subgroupOf (AChief.qimg N X₁) at hn
+  rw [← Subgroup.map_derivedSeries_eq (SolQuot.qres_surjective hX₁n) n,
     SolQuot.subgroupOf_qimg hX₁n hX₂X₁] at hn
-  calc derivedSeries ↥X₁ n
+  calc Subgroup.derivedSeries ↥X₁ n
       ≤ ((X₂.subgroupOf X₁).map (SolQuot.qres N X₁ hX₁n)).comap (SolQuot.qres N X₁ hX₁n) :=
         Subgroup.map_le_iff_le_comap.mp hn
     _ = X₂.subgroupOf X₁ ⊔ (SolQuot.qres N X₁ hX₁n).ker := Subgroup.comap_map_eq _ _

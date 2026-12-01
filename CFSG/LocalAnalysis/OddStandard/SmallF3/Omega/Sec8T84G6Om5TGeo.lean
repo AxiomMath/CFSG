@@ -45,7 +45,8 @@ private theorem sec8t84g6t_phi_mem {t : OGroup Q} (hQ : Q.Nondegenerate) (htt : 
     rw [← range_blockHom hQ htt]
     exact ⟨_, rfl⟩
   have h2 := Subgroup.mem_centralizer_singleton_iff.mp h1
-  rw [Subgroup.mem_centralizer_singleton_iff, sec8t84g6t_phi_apply, ← map_mul, ← map_mul, h2]
+  rw [Subgroup.mem_centralizer_singleton_iff, sec8t84g6t_phi_apply]
+  exact h2.map (toProj Q)
 
 private noncomputable def sec8t84g6t_phiC {t : OGroup Q} (hQ : Q.Nondegenerate)
     (htt : t * t = 1) :

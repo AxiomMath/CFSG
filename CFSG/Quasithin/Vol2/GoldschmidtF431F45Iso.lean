@@ -26,7 +26,7 @@ theorem edist_map_le (f : G →g H) (a b : V) : H.edist (f a) (f b) ≤ G.edist 
 theorem iso_edist (φ : G ≃g H) (a b : V) : H.edist (φ a) (φ b) = G.edist a b := by
   refine le_antisymm (edist_map_le φ.toHom a b) ?_
   have := edist_map_le φ.symm.toHom (φ a) (φ b)
-  simpa using this
+  simp
 
 theorem iso_dist (φ : G ≃g H) (a b : V) : H.dist (φ a) (φ b) = G.dist a b := by
   unfold SimpleGraph.dist

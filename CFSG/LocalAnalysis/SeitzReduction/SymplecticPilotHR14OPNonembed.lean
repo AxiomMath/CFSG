@@ -53,11 +53,11 @@ variable {Y : Type} [Group Y] {V : Type} [AddCommGroup V] [Module K V]
       map_smul' := fun c u => Subtype.ext (by simp)
       left_inv := fun u => Subtype.ext (by
         change ρ (w : Y)⁻¹ (ρ w u) = u
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl)
       right_inv := fun u => Subtype.ext (by
         change ρ w (ρ (w : Y)⁻¹ u) = u
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl) }
   map_one' := LinearEquiv.ext fun u => Subtype.ext (by
     change ρ ((1 : X) : Y) u = u
@@ -65,7 +65,7 @@ variable {Y : Type} [Group Y] {V : Type} [AddCommGroup V] [Module K V]
     rfl)
   map_mul' w w' := LinearEquiv.ext fun u => Subtype.ext (by
     change ρ ((w * w' : X) : Y) u = ρ w (ρ w' u)
-    rw [Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply])
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp])
 
 theorem opRestrict_apply (ρ : Y →* (V ≃ₗ[K] V)) (X : Subgroup Y) (U : Submodule K V)
     (hU : ∀ w ∈ X, ∀ u ∈ U, ρ w u ∈ U) (w : X) (u : U) :

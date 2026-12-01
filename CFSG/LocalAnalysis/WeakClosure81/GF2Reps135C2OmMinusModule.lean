@@ -29,7 +29,7 @@ private theorem omMinusTwo_two_mul_finrank_range_le {V : Type} [AddCommGroup V]
       have h := LinearMap.congr_fun hT x
       simpa using h
     show (T - 1) ((T - 1) x) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.sub_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply, one_apply_eq_self,
       map_sub, hTT]
     rw [show x - T x - (T x - x) = (x + x) - (T x + T x) by abel]
     rw [show x + x = 0 from by

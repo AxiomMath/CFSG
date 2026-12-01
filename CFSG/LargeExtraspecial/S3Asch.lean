@@ -33,9 +33,9 @@ private theorem transvection_aux {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨a, ha⟩ := hmem v
     have hv : t v = v + a • c := by rw [ha]; abel
-    rw [LinearEquiv.mul_apply, hv, map_add, map_smul, htc, hv, add_assoc,
+    rw [mul_apply_eq_comp, hv, map_add, map_smul, htc, hv, add_assoc,
       ← two_smul (ZMod 2) (a • c), show (2 : ZMod 2) = 0 from rfl, zero_smul, add_zero,
-      LinearEquiv.coe_one, id]
+      FunLike.coe_one_eq_id, id]
   refine ⟨htt, htc, ?_⟩
   rcases zmod2_cases (q c) with h0 | h1
   · exfalso

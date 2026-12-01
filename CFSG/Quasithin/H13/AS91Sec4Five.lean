@@ -139,7 +139,7 @@ theorem image_mul_eq {x y : V12 ≃ₗ[ZMod 2] V12} {r : Array ℕ} (hx : ∀ v,
   rw [Set.image_image]
   congr 1
   funext v
-  rw [LinearEquiv.mul_apply, hx]
+  rw [mul_apply_eq_comp, hx]
 
 theorem exists_of_mem_w1Orbit {m : ℕ} (hm : m ∈ w1Orbit ()) :
     ∃ U ∈ nGrp, setOfMask m = U '' W1 := by

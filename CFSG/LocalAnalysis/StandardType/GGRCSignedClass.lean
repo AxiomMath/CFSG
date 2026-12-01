@@ -65,7 +65,7 @@ private theorem l05nK42_refl_shape
   have hneg2 : (-(2 : ZMod p)) ≠ 0 := neg_ne_zero.mpr htwo
   have hr2 : ∀ v, r (r v) = v := fun v => by
     have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr.1
-    rw [LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     simpa using h
   let T : V →ₗ[ZMod p] V := (r : V →ₗ[ZMod p] V) - LinearMap.id
   have hTfin : Module.finrank (ZMod p) (LinearMap.range T) = 1 := hr.2
@@ -286,7 +286,7 @@ private lemma l05nK42_Tm_apply
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j k : Fin n) :
     l05nK42_Tm b i j (b k) =
       (if k = i ∨ k = j then -1 else 1 : ZMod p) • b (Equiv.swap i j k) := by
-  rw [l05nK42_Tm, LinearEquiv.mul_apply, l05nK42_diagMap_apply, map_smul,
+  rw [l05nK42_Tm, mul_apply_eq_comp, l05nK42_diagMap_apply, map_smul,
     l05nK42_permMap_apply]
   congr 1
   by_cases h : k = i ∨ k = j <;> simp [h]
@@ -297,7 +297,7 @@ private lemma l05nK42_S_mul_self
     l05nK42_S b i * l05nK42_S b i = 1 := by
   apply l05nK42_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42_S_apply, map_smul, l05nK42_S_apply, smul_smul]
+  rw [mul_apply_eq_comp, l05nK42_S_apply, map_smul, l05nK42_S_apply, smul_smul]
   by_cases h : k = i <;> simp [h]
 
 private lemma l05nK42_Tp_mul_self
@@ -306,7 +306,7 @@ private lemma l05nK42_Tp_mul_self
     l05nK42_Tp b i j * l05nK42_Tp b i j = 1 := by
   apply l05nK42_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42_Tp_apply, l05nK42_Tp_apply, Equiv.swap_apply_self]
+  rw [mul_apply_eq_comp, l05nK42_Tp_apply, l05nK42_Tp_apply, Equiv.swap_apply_self]
   simp
 
 private lemma l05nK42_Tm_mul_self
@@ -322,7 +322,7 @@ private lemma l05nK42_Tm_mul_self
     · by_cases h' : k = j
       · subst h'; simp
       · rw [Equiv.swap_apply_of_ne_of_ne h h']
-  rw [LinearEquiv.mul_apply, l05nK42_Tm_apply, map_smul, l05nK42_Tm_apply,
+  rw [mul_apply_eq_comp, l05nK42_Tm_apply, map_smul, l05nK42_Tm_apply,
     Equiv.swap_apply_self, smul_smul, hd]
   by_cases h : k = i ∨ k = j <;> simp [h]
 
@@ -384,7 +384,7 @@ private lemma l05nK42_conj_S
   · rw [inv_eq_of_mul_eq_one_right (l05nK42_Tp_mul_self b i j)]
     apply l05nK42_ext_basis (b := b)
     intro k
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, l05nK42_Tp_apply, l05nK42_S_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, l05nK42_Tp_apply, l05nK42_S_apply,
       map_smul, l05nK42_Tp_apply, Equiv.swap_apply_self, l05nK42_S_apply]
     have hcoef : (if Equiv.swap i j k = j then -1 else 1 : ZMod p) =
         (if k = i then -1 else 1 : ZMod p) := by
@@ -397,7 +397,7 @@ private lemma l05nK42_conj_S
   · rw [inv_eq_of_mul_eq_one_right (l05nK42_Tm_mul_self b i j)]
     apply l05nK42_ext_basis (b := b)
     intro k
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, l05nK42_Tm_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, l05nK42_Tm_apply]
     rw [map_smul, l05nK42_S_apply]
     rw [map_smul]
     rw [map_smul]
@@ -462,7 +462,7 @@ private lemma l05nK42_graph_connected
   have hsq_of_mul : ∀ (e : V ≃ₗ[ZMod p] V), e * e = 1 → ∀ v, e (e v) = v := by
     intro e he v
     have h := congrArg (fun f : V ≃ₗ[ZMod p] V => f v) he
-    rw [LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     simpa using h
   have hPres : ∀ r ∈ A, GGLinRefl r → W.map (r : V →ₗ[ZMod p] V) = W := by
     intro r hrA hrRefl
@@ -724,7 +724,7 @@ private lemma l05nK42_conj_Tp_Tp
     l05nK42_Tp b i j * l05nK42_Tp b j k * l05nK42_Tp b i j = l05nK42_Tp b i k := by
   apply l05nK42_ext_basis (b := b)
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [l05nK42_Tp_apply]
   rw [l05nK42_swap_conj hij hjk hik]
 
@@ -735,7 +735,7 @@ private lemma l05nK42_conj_Tp_Tm
     l05nK42_Tp b i j * l05nK42_Tm b j k * l05nK42_Tp b i j = l05nK42_Tm b i k := by
   apply l05nK42_ext_basis (b := b)
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [l05nK42_Tp_apply, l05nK42_Tm_apply_tw, map_smul]
   rw [l05nK42_swap_conj hij hjk hik]
   rw [l05nK42_tw_swap₁ hij hjk hik]
@@ -747,7 +747,7 @@ private lemma l05nK42_conj_Tm_Tp
     l05nK42_Tm b i j * l05nK42_Tp b j k * l05nK42_Tm b i j = l05nK42_Tm b i k := by
   apply l05nK42_ext_basis (b := b)
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [l05nK42_Tp_apply, l05nK42_Tm_apply_tw, map_smul, smul_smul]
   rw [l05nK42_swap_conj hij hjk hik]
   rw [l05nK42_tw_mul_swap hij hjk hik]
@@ -759,7 +759,7 @@ private lemma l05nK42_conj_Tm_Tm
     l05nK42_Tm b i j * l05nK42_Tm b j k * l05nK42_Tm b i j = l05nK42_Tp b i k := by
   apply l05nK42_ext_basis (b := b)
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [l05nK42_Tp_apply, l05nK42_Tm_apply_tw, map_smul, smul_smul]
   rw [l05nK42_swap_conj hij hjk hik, l05nK42_tw_swap₁ hij hjk hik]
   rw [show l05nK42_tw (p := p) i j m * l05nK42_tw (p := p) i k m *
@@ -875,7 +875,7 @@ private lemma l05nK42_monomial_mul
     (ha : ∀ i, a (b i) = c i • b (σ i))
     (ha' : ∀ i, a' (b i) = c' i • b (σ' i)) (i : Fin n) :
     (a * a') (b i) = (c' i * c (σ' i)) • b (σ (σ' i)) := by
-  rw [LinearEquiv.mul_apply, ha', map_smul, ha, smul_smul]
+  rw [mul_apply_eq_comp, ha', map_smul, ha, smul_smul]
 
 private lemma l05nK42_monomial_pair_unique
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -953,7 +953,7 @@ private lemma l05nK42_permMap_mul
     ZS.permMap p b (σ * τ) = ZS.permMap p b σ * ZS.permMap p b τ := by
   apply l05nK42_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42_permMap_apply, l05nK42_permMap_apply, l05nK42_permMap_apply,
+  rw [mul_apply_eq_comp, l05nK42_permMap_apply, l05nK42_permMap_apply, l05nK42_permMap_apply,
     Equiv.Perm.mul_apply]
 
 private def l05nK42_du {p : ℕ} {n : ℕ} (s : Finset (Fin n)) : Fin n → (ZMod p)ˣ :=
@@ -974,7 +974,7 @@ private lemma l05nK42_diagMap_mul
     ZS.diagMap p b d₁ * ZS.diagMap p b d₂ = ZS.diagMap p b (fun i => d₁ i * d₂ i) := by
   apply l05nK42_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42_diagMap_apply, l05nK42_diagMap_apply, map_smul,
+  rw [mul_apply_eq_comp, l05nK42_diagMap_apply, l05nK42_diagMap_apply, map_smul,
     l05nK42_diagMap_apply, smul_smul]
   congr 1
   rw [← Units.val_mul]
@@ -1021,7 +1021,7 @@ private lemma l05nK42_Tp_mul_SS
     l05nK42_Tp b i j * l05nK42_S b i * l05nK42_S b j = l05nK42_Tm b i j := by
   apply l05nK42_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [l05nK42_Tp_apply, l05nK42_S_apply, l05nK42_Tm_apply_tw, map_smul, smul_smul]
   rw [show (if k = j then -1 else 1 : ZMod p) * (if k = i then -1 else 1)
         = l05nK42_tw (p := p) i j k by
@@ -1081,7 +1081,7 @@ private lemma l05nK42_monomial_mem_of_S_permMap
   have hDeq : a = ZS.diagMap p b (l05nK42_du (p := p) s) * ZS.permMap p b σ := by
     apply l05nK42_ext_basis (b := b)
     intro i
-    rw [ha i, LinearEquiv.mul_apply, l05nK42_permMap_apply, l05nK42_D_apply]
+    rw [ha i, mul_apply_eq_comp, l05nK42_permMap_apply, l05nK42_D_apply]
     rcases hc i with hci | hci
     · have hni : σ i ∉ s := by
         rw [hmem i, hci]; exact fun h => l05nK42_one_ne_neg_one hp2 h
@@ -1148,7 +1148,7 @@ private lemma l05nK42_D2_apply
     {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j k : Fin n) :
     l05nK42_D2 b i j (b k) = l05nK42_tw (p := p) i j k • b k := by
-  rw [l05nK42_D2, LinearEquiv.mul_apply, l05nK42_Tm_apply_tw, map_smul, l05nK42_Tp_apply,
+  rw [l05nK42_D2, mul_apply_eq_comp, l05nK42_Tm_apply_tw, map_smul, l05nK42_Tp_apply,
     Equiv.swap_apply_self]
 
 private lemma l05nK42_D2_comm
@@ -1168,7 +1168,7 @@ private lemma l05nK42_D2_mul
     l05nK42_D2 b i j * l05nK42_D2 b j k = l05nK42_D2 b i k := by
   apply l05nK42_ext_basis (b := b)
   intro m
-  rw [LinearEquiv.mul_apply, l05nK42_D2_apply, l05nK42_D2_apply, map_smul, l05nK42_D2_apply,
+  rw [mul_apply_eq_comp, l05nK42_D2_apply, l05nK42_D2_apply, map_smul, l05nK42_D2_apply,
     smul_smul]
   congr 1
   rw [mul_comm]
@@ -1184,14 +1184,14 @@ private lemma l05nK42_conj_D2
   · rw [inv_eq_of_mul_eq_one_right (l05nK42_Tp_mul_self b j k)]
     apply l05nK42_ext_basis (b := b)
     intro m
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, l05nK42_Tp_apply, l05nK42_D2_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, l05nK42_Tp_apply, l05nK42_D2_apply,
       map_smul, l05nK42_Tp_apply, Equiv.swap_apply_self, l05nK42_D2_apply]
     congr 1
     exact l05nK42_tw_swap₂ hij hjk hik
   · rw [inv_eq_of_mul_eq_one_right (l05nK42_Tm_mul_self b j k)]
     apply l05nK42_ext_basis (b := b)
     intro m
-    simp only [LinearEquiv.mul_apply, l05nK42_Tm_apply_tw, l05nK42_D2_apply, map_smul, smul_smul,
+    simp only [mul_apply_eq_comp, l05nK42_Tm_apply_tw, l05nK42_D2_apply, map_smul, smul_smul,
       Equiv.swap_apply_self]
     congr 1
     rw [← mul_assoc]
@@ -1363,7 +1363,7 @@ private lemma l05nK42_E_pair
       l05nK42_D2 b a b' * ZS.diagMap p b (l05nK42_du (p := p) t') := by
   apply l05nK42_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [l05nK42_D_apply, map_smul, l05nK42_D2_apply, smul_smul]
   congr 1
   by_cases hka : k = a
@@ -1470,7 +1470,7 @@ private lemma l05nK42_monomial_mem_of_D2_Tp
   have hDeq : a = ZS.diagMap p b (l05nK42_du (p := p) s) * ZS.permMap p b σ := by
     apply l05nK42_ext_basis (b := b)
     intro i
-    rw [ha i, LinearEquiv.mul_apply, l05nK42_permMap_apply, l05nK42_D_apply]
+    rw [ha i, mul_apply_eq_comp, l05nK42_permMap_apply, l05nK42_D_apply]
     rcases hc i with hci | hci
     · have hni : σ i ∉ s := by
         rw [hmem i, hci]; exact fun h => l05nK42_one_ne_neg_one hp2 h
@@ -1699,7 +1699,7 @@ private lemma l05nK42_no_pair_contra
       mul_mem' := by
         intro x y hx hy
         show (x * y) v = v
-        rw [LinearEquiv.mul_apply, hy, hx]
+        rw [mul_apply_eq_comp, hy, hx]
       inv_mem' := by
         intro x hx
         show x⁻¹ v = v

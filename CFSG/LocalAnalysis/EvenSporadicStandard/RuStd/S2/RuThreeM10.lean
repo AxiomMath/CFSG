@@ -155,7 +155,7 @@ theorem M10_no_odd_normal (K : Subgroup M10) [K.Normal]
       have hjT : permOfArr 11 a ∈ ruThreeT :=
         enumOK_mem_of_mem ruThreeKeys11_lt ruThreeT_enum (rep_of_validA hjval) ha
       obtain ⟨g, hg⟩ := exists_M10emb_eq hjT
-      refine ⟨k * (g * k * g⁻¹), K.mul_mem hk (Subgroup.Normal.conj_mem inferInstance k hk g), ?_⟩
+      refine ⟨k * (g * k * g⁻¹), K.mul_mem hk (‹K.Normal›.conj_mem k hk g), ?_⟩
       rw [← orderOf_injective M10emb M10emb_injective, map_mul, map_mul, map_mul, map_inv, hg]
       have := orderOf_eq_two_of_invA (rep_compA hrep (rep_conjA hjval hrep)) hinva
       rwa [CFSG.RankThree.Native.permOfArr_eq_of_rep (rep_of_validA hjval)] at this

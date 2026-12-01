@@ -188,7 +188,7 @@ theorem centralizer_le_of_yclause {G : Type} [Group G] [Finite G] {x : G} (hx : 
   have hKn : ∀ t : ↥(centralizer ({x} : Set G)), proj x (t * y₀ * t⁻¹) ∈ K := by
     intro t
     rw [map_mul, map_mul, map_inv]
-    exact Subgroup.Normal.conj_mem inferInstance _ hπK (proj x t)
+    exact Subgroup.Normal.conj_mem (H := K) _ hπK (proj x t)
   set y' : ↥(centralizer ({x} : Set G)) := c₀ * y₀ * c₀⁻¹ with hy'
   have hy'2 : y' * y' = 1 := by
     rw [hy']

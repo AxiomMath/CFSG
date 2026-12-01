@@ -265,7 +265,9 @@ theorem isThreeCentralIn_of_cover
         ((by norm_num : Nat.Prime 5).dvd_of_dvd_pow h2)
       omega
   have hvz : v ∈ Subgroup.centralizer ({z} : Set (↥L ⧸ θL)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hv, hz, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hv, hz]
+    change ρ ⟨↑w, hwL⟩ * ρ ⟨d, hdL⟩ = ρ ⟨d, hdL⟩ * ρ ⟨↑w, hwL⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hwW'.2)
   have h5C : 5 ∣ Nat.card (Subgroup.centralizer ({z} : Set (↥L ⧸ θL))) :=

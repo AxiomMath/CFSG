@@ -266,7 +266,7 @@ theorem relIndex_le_card_commutator {U : Subgroup X} (hU : ∀ a ∈ U, ∀ b �
       ⁅x, t⁆ = 1 := by
     intro x
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-      Subgroup.mem_centralizer_singleton_iff, commutatorElement_eq_one_iff_mul_comm]
+      Subgroup.mem_centralizer_singleton_iff, commutatorElement_eq_one_iff_commute]
   let φ : ↥U →* ↥⁅U, Subgroup.zpowers t⁆ :=
     { toFun := fun u => ⟨⁅(u : X), t⁆, Subgroup.commutator_mem_commutator u.2
         (Subgroup.mem_zpowers t)⟩

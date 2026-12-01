@@ -238,7 +238,7 @@ theorem map_glLin_mul (P : Submodule (ZMod 2) W6) (x y : GL (Fin 6) (ZMod 2)) :
     P.map (glLin (x * y) : W6 →ₗ[ZMod 2] W6) =
       (P.map (glLin y : W6 →ₗ[ZMod 2] W6)).map (glLin x : W6 →ₗ[ZMod 2] W6) := by
   ext w
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, map_mul, LinearEquiv.mul_apply]
+  simp only [Submodule.mem_map, LinearEquiv.coe_coe, map_mul, mul_apply_eq_comp]
   constructor
   · rintro ⟨v, hv, rfl⟩
     exact ⟨_, ⟨v, hv, rfl⟩, rfl⟩
@@ -395,7 +395,7 @@ theorem eq_one_of_fixes_lagY
       (horth x _ (hmemP _ (by simp))) (horth x _ (hmemP _ (by simp)))
     have h1 := hfix _ hy
     rw [map_sub, sub_eq_add_W6, sub_eq_add_W6] at h1
-    rw [map_mul, map_one, LinearEquiv.mul_apply]
+    rw [map_mul, map_one, mul_apply_eq_comp]
     change glLin n (glLin n x) = x
     have h2 : glLin n (glLin n x) = glLin n x + glLin n x + x := by
       calc glLin n (glLin n x) = glLin n (glLin n x) + (glLin n x + glLin n x) := by
@@ -424,9 +424,9 @@ theorem eq_one_of_fixes_lagY
     obtain ⟨x, hx, hxc⟩ := Submodule.mem_map.1 hcQ
     rw [LinearEquiv.coe_coe] at hxc
     have hkk : glLin k (glLin k⁻¹ x) = x := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
-    rw [← hsi, ← hxc, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hkk,
+    rw [← hsi, ← hxc, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hkk,
       hfix x hx]
   have hvapp : ∀ c ∈ ({t'.1, t'.2.1, t'.2.2} : Set ℕ), c < 64 → vapp (s0m i) c = c := by
     intro c hc hc64

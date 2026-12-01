@@ -88,7 +88,7 @@ theorem false_of_fixed_dim_four (hOm : OmegaFourInput) (hK2 : Nat.card K = 2)
         resHom A U hUinv s * restrictFixed Q a d * (resHom A U hUinv s)⁻¹ := by
       refine LinearEquiv.ext fun w => Subtype.ext ?_
       rw [coe_restrictFixed, hφ]
-      simp only [LinearEquiv.mul_apply, coe_restrictEquiv, coe_restrictFixed]
+      simp only [mul_apply_eq_comp, coe_restrictEquiv, coe_restrictFixed]
       rfl
     have hn := hDn (s : V ≃ₗ[K] V) (hAΩ s.2) (Subgroup.mem_centralizer_singleton_iff.mp hacent)
       d.1 hd

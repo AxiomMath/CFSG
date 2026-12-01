@@ -64,7 +64,7 @@ theorem exists_component_center_ne_bot {z : X} (hz2 : orderOf z = 2) (hzc : z �
     hg (Subgroup.mem_map.2 ⟨(u : X), Subgroup.mem_zpowers _, by simp [MulAut.conj_apply]⟩)
   have hchar : (layer X).Characteristic := layer_characteristic (G := X)
   have : (layer X).Normal := inferInstance
-  have hwL : g * (u : X) * g⁻¹ ∈ layer X := Subgroup.Normal.conj_mem inferInstance _ huL g
+  have hwL : g * (u : X) * g⁻¹ ∈ layer X := this.conj_mem (u : X) huL g
   have hw1 : g * (u : X) * g⁻¹ ≠ 1 := by
     intro h
     have h1 : (u : X) = 1 := by
@@ -171,16 +171,17 @@ theorem eq_of_isComponent_of_sylow_le {z : X} (hz2 : orderOf z = 2) {S : Subgrou
 omit [Finite X] in
 theorem perfect_le_of_solvable_quotient (K : Subgroup X) [K.Normal]
     (hsolv : Group.IsSolvable (X ⧸ K)) {P : Subgroup X} (hP : ⁅P, P⁆ = P) : P ≤ K := by
-  have key : ∀ n : ℕ, P.map (QuotientGroup.mk' K) ≤ derivedSeries (X ⧸ K) n := by
+  have key : ∀ n : ℕ, P.map (QuotientGroup.mk' K) ≤ Subgroup.derivedSeries (X ⧸ K) n := by
     intro n
     induction n with
-    | zero => simp [derivedSeries_zero]
+    | zero => simp
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P.map (QuotientGroup.mk' K) = (⁅P, P⁆).map (QuotientGroup.mk' K) := by rw [hP]
         _ = ⁅P.map (QuotientGroup.mk' K), P.map (QuotientGroup.mk' K)⁆ :=
           Subgroup.map_commutator _ _ _
-        _ ≤ ⁅derivedSeries (X ⧸ K) n, derivedSeries (X ⧸ K) n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries (X ⧸ K) n, Subgroup.derivedSeries (X ⧸ K) n⁆ :=
+          Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := hsolv.solvable
   have := key n
   rwa [hn, le_bot_iff, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at this

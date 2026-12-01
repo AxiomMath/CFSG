@@ -163,7 +163,7 @@ theorem mem_fsuV1_of_comm {x : G} (hxL1 : x ∈ L₁Of L (fsuV1 T V)) (hx3 : x ^
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hw).1, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       rcases hgen w hw with rfl | rfl
-      · group
+      · exact Commute.one_left x
       · calc w * x = (x * w * x⁻¹) * x := by rw [hxz]
           _ = x * w := by group
     have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hc2, hV1])

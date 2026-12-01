@@ -71,7 +71,7 @@ theorem finite_fixed_le_map_adjointGroup_E6 {K : Type} [Field K] [Finite K] [Cha
   exact Subgroup.relIndex_eq_one.1 hrel
 
 theorem exists_rational_of_frob_fixed_E6 {K : Type} [Field K] [Finite K] [CharP K 2]
-    [Fact (Nat.Prime 2)] [CharP (AlgebraicClosure K) 2] (hK3 : 3 ∣ Nat.card K + 1)
+    [CharP (AlgebraicClosure K) 2] (hK3 : 3 ∣ Nat.card K + 1)
     {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     {y : ModGL .E6 (AlgebraicClosure K)}
     (hy : y ∈ adjointGroup .E6 (AlgebraicClosure K))

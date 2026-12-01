@@ -109,7 +109,7 @@ theorem comm_le_V₀_of_card_le_two (c : MinCex193 D V₀ V p X) (h162 : W3Thm16
     unfold E3.mQuot
     rw [h1]
     generalize (Subgroup.centralizer ({e} : Set G)).relIndex B = n at hidx h0 ⊢
-    interval_cases n <;> simp
+    interval_cases n <;> norm_num [Nat.padicValNat_def]
   have hm2 : E3.mQuot (conjSubgroup V g) (conjSubgroup V g ⊓ Subgroup.centralizer ({e} : Set G))
       ≤ 2 := by
     have h1 : E3.mQuot (conjSubgroup V g) (conjSubgroup V g ⊓ Subgroup.centralizer ({e} : Set G))

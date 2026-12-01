@@ -207,7 +207,7 @@ theorem pa450010_le_cent_pT {b : Bool} {r : Perm (Fin 28)} {H : Subgroup (Perm (
   have hgK : g ∈ K28 b := (Subgroup.mem_inf.1 (hH hg)).1
   have hgc := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hH hg)).2
   refine Subgroup.mem_inf.2 ⟨hgK, mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← mul_assoc, hgc, mul_assoc, pT_commute_of_mem_K28 b g hgK, mul_assoc]
+  exact hgc.mul_right (pT_commute_of_mem_K28 b g hgK)
 
 theorem pa450010_G2 (b : Bool) : ∀ x' ∈ K28 b, orderOf x' = 2 →
     Nat.card ↥(K28 b ⊓ centralizer ({x'} : Set (Perm (Fin 28)))) ∣ 960 →

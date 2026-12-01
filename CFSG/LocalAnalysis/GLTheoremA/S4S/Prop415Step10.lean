@@ -512,7 +512,7 @@ private theorem q4_image_le_core {p : ℕ} (hp : p.Prime) {I V Ss : Subgroup G} 
     constructor
     · rintro ⟨w, hw, rfl⟩
       have hw' := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hw)
-      exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 (by simpa using hw'), w.2⟩
+      exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 hw', w.2⟩
     · intro hg
       obtain ⟨hgC, hgV⟩ := Subgroup.mem_inf.1 hg
       exact ⟨⟨g, hgV⟩, Subgroup.mem_centralizer_singleton_iff.2

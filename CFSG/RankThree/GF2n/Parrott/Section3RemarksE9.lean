@@ -225,9 +225,9 @@ theorem mem_fixedSpace_zpowers_iff {g : Γ} {v : W} :
   clear hd
   have hinv : ρ g⁻¹ v = v := by
     conv_lhs => rw [← h]
-    rw [← rho_mul_apply, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← rho_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]
   induction k with
-  | zero => rw [zpow_zero, map_one, Module.End.one_apply]
+  | zero => rw [zpow_zero, map_one, one_apply_eq_self]
   | succ n ih => rw [zpow_add_one, rho_mul_apply, h, ih]
   | pred n ih => rw [zpow_sub_one, rho_mul_apply, hinv, ih]
 

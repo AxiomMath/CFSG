@@ -48,7 +48,7 @@ private theorem exists_prime_exterior_bound
   have hle5 : Nat.card (Function.fixedPoints (rho g)) ≤ 5 := by
     rcases hp with rfl | rfl <;> simp only [ite_true,show ¬(7:ℕ)=5 by decide,ite_false] at hglobal <;> omega
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ p = 1 := by
+  have ha : a^[p] = id := by
     funext x
     change ((rho g) ^ p) x = x
     rw [← map_pow,hgp,map_one]

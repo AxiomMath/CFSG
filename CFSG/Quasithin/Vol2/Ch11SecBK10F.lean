@@ -49,7 +49,7 @@ theorem exists_isCoprimePrimeAut {J A : Subgroup G}
     refine ⟨a ^ (orderOf β₀ / r), A.pow_mem ha _, ?_⟩
     have heq : rhoX J ⟨a ^ (orderOf β₀ / r), hAJ (A.pow_mem ha _)⟩ = β₀ ^ (orderOf β₀ / r) := by
       rw [hβ₀, ← map_pow]
-      try rfl
+      rfl
     rw [heq]
     refine ⟨r, hr, by
       have := pow_orderOf_eq_one (β₀ ^ (orderOf β₀ / r))

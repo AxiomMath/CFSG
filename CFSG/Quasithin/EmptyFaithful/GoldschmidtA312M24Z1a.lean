@@ -87,9 +87,9 @@ theorem y1s_pow : y1s ^ 7 = 1 := by
   rw [tab_pow_L, tab_y1s, tab_one_L]
   decide +kernel
 
-theorem S_le_Z1 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    m24CtxE.S ≤ Z1 := by
-  rw [← m24CtxE.hSeq, Z1, Subgroup.closure_le]
+theorem S_le_Z1 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (m24CtxE hM24Lat).S ≤ Z1 := by
+  rw [← (m24CtxE hM24Lat).hSeq, Z1, Subgroup.closure_le]
   intro x hx
   exact Subgroup.subset_closure (List.mem_append_left _ hx)
 
@@ -114,9 +114,9 @@ theorem order_y1s : orderOf y1s = 7 := by
 theorem y1_mem : y1 ∈ Z1 :=
   Subgroup.subset_closure (List.mem_append_right _ (List.mem_singleton_self _))
 
-theorem Z1_eq_Y1 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Nat.card Z1 = 322560 ∧ Z1 = m24CtxE.Y 1 := by
-  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member S_le_Z1 Z1_ne_top
+theorem Z1_eq_Y1 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Nat.card Z1 = 322560 ∧ Z1 = (m24CtxE hM24Lat).Y 1 := by
+  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member hM24Lat (S_le_Z1 hM24Lat) Z1_ne_top
   have h5 : 5 ∣ Nat.card Z1 := order_y1 ▸ Subgroup.orderOf_dvd_natCard Z1 y1_mem
   have h7 : 7 ∣ Nat.card Z1 := order_y1s ▸ Subgroup.orderOf_dvd_natCard Z1 y1s_mem
   rw [hc] at h5 h7

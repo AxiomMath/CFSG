@@ -17,7 +17,7 @@ theorem selfAdj_sub_one95 (hQ : IsQuadSpace B Qf) (T : E ≃ₗ[K] E) (hT : ∀ 
     B (((T : E →ₗ[K] E) - 1) e) e' = B e (((T : E →ₗ[K] E) - 1) e') := by
   have h := hQ.B_iso T hT e (T e')
   rw [hT2] at h
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub,
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub,
     h]
 
 theorem finrank_range_eq_inf_orth_add95 (hQ : IsQuadSpace B Qf) (Φ : E →ₗ[K] E)

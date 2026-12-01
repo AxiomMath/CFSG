@@ -108,7 +108,7 @@ theorem exists_aut_of_normalizes [Finite K] [CharP K 2] {T : Cube K ≃ₗ[K] Cu
         SpecialLinearGroup.toGL g * SpecialLinearGroup.toGL h := map_mul _ _ _
     have e2 : SpecialLinearGroup.toGL (a g * a h) =
         SpecialLinearGroup.toGL (a g) * SpecialLinearGroup.toGL (a h) := map_mul _ _ _
-    rw [e1, e2, rho_mul, rho_mul, Module.End.mul_apply, Module.End.mul_apply, ha g, ha h]
+    rw [e1, e2, rho_mul, rho_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha g, ha h]
   obtain ⟨φ, hφ⟩ : ∃ φ : SpecialLinearGroup (Fin 6) K →* projectiveSL 6 K,
       ∀ g, φ g = proj 6 K (a g) :=
     ⟨MonoidHom.mk' (fun g => proj 6 K (a g)) hmul, fun g => rfl⟩
@@ -121,7 +121,7 @@ theorem exists_aut_of_normalizes [Finite K] [CharP K 2] {T : Cube K ≃ₗ[K] Cu
     have h2 : ∀ ξ, T (rho K (SpecialLinearGroup.toGL g) ξ) =
         rho K (SpecialLinearGroup.toGL 1) (T ξ) := by
       intro ξ
-      simp only [hgl, hone, Module.End.one_apply]
+      simp only [hgl, hone, one_apply_eq_self]
     rw [proj_eq_of_twist (ha g) h2, map_one]
   obtain ⟨α₀, hα₀⟩ : ∃ α₀ : projectiveSL 6 K →* projectiveSL 6 K,
       ∀ g, α₀ (proj 6 K g) = proj 6 K (a g) :=
@@ -136,11 +136,11 @@ theorem exists_aut_of_normalizes [Finite K] [CharP K 2] {T : Cube K ≃ₗ[K] Cu
       ((rho_eq_iff_proj_eq (a g) 1).mpr (hx.trans (map_one (proj 6 K)).symm)).trans hone
     have hTg : ∀ ξ, T (rho K (SpecialLinearGroup.toGL g) ξ) = T ξ := by
       intro ξ
-      rw [ha g ξ, hρa, Module.End.one_apply]
+      rw [ha g ξ, hρa, one_apply_eq_self]
     have hρg : rho K (SpecialLinearGroup.toGL g) = rho K (SpecialLinearGroup.toGL 1) := by
       rw [hone]
       refine LinearMap.ext fun ξ => ?_
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact T.injective (hTg ξ)
     rw [(rho_eq_iff_proj_eq g 1).mp hρg, map_one]
   have hfin : Finite (projectiveSL 6 K) := Finite.of_surjective (proj 6 K) (proj_surjective 6 K)

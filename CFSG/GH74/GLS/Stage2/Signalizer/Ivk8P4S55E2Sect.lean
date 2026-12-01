@@ -94,7 +94,7 @@ theorem exists_irreducible_section [Finite J] (S : Set J) :
           Submodule.Quotient.mk (((σ g : LinearMap.GeneralLinearGroup (ZMod p) U) :
             U →ₗ[ZMod p] U) x) := fun x => rfl
       have h3 := quad_apply (hq g hg) u
-      simp only [LinearMap.sub_apply, Module.End.one_apply] at h3 ⊢
+      simp only [LinearMap.sub_apply, one_apply_eq_self] at h3 ⊢
       rw [e, ← Submodule.Quotient.mk_sub, e, ← Submodule.Quotient.mk_sub, h3]
       rfl
     · let τ : J →* LinearMap.GeneralLinearGroup (ZMod p) W :=
@@ -110,7 +110,7 @@ theorem exists_irreducible_section [Finite J] (S : Set J) :
           U) = ((σ g : LinearMap.GeneralLinearGroup (ZMod p) U) : U →ₗ[ZMod p] U) x :=
         fun x => rfl
       have h3 := quad_apply (hq g hg) (v : U)
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Submodule.coe_sub, e] at h3 ⊢
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_sub, e] at h3 ⊢
       exact h3
 
 end Irreducible

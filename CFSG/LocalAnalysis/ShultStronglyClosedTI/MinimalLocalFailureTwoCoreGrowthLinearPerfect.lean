@@ -58,10 +58,9 @@ theorem original_proper_pair_abelianization_subsingleton
     {beta : rightCosetSpace H} (hbeta : beta ≠ rightCosetMk H 1)
     {t : G} (ht : t ∈ rightPairFlipFiber H z beta)
     (hproper : minimalLocalFailureProperPairHull H z beta t < ⊤) :
-    Subsingleton (Abelianization (minimalLocalFailureProperPairHull H z beta t)) := by
+    Subsingleton (Group.Abelianization (minimalLocalFailureProperPairHull H z beta t)) := by
   let K := minimalLocalFailureProperPairHull H z beta t
-  let : Group.IsPerfect K := original_proper_pair_perfect h hcomm hbeta ht hproper
-  change Subsingleton (K ⧸ commutator K)
-  infer_instance
+  have hperf : Group.IsPerfect K := original_proper_pair_perfect h hcomm hbeta ht hproper
+  exact Group.subsingleton_abelianization_iff_isPerfect.mpr hperf
 
 end CFSG.ShultStronglyClosedTI.TwoCoreGrowth

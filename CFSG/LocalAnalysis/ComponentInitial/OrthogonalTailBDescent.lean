@@ -481,7 +481,7 @@ theorem inversionSetB_simpleReflB_mul {w : (Fin r → ℤ) ≃ₗ[ℤ] (Fin r �
     rw [LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   refine ⟨Set.ext fun β => ?_, hi, by rw [hwβ₀, neg_neg]; exact hαpos⟩
   simp only [inversionSetB, Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
   constructor
   · rintro ⟨hβ, hs⟩
     have hγ : w β ∈ rootsB r := apply_mem_rootsB hw (posRootsB_subset_rootsB hβ)
@@ -548,7 +548,7 @@ theorem bijOn_simpleReflB (i : Fin r) :
       (posRootsB r \ {simpleRootB r i}) := by
   have hαpos := simpleRootB_mem_posRootsB i
   have hinvol : ∀ x, simpleReflB r i (simpleReflB r i x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, simpleReflB_mul_self]
+    rw [← mul_apply_eq_comp, simpleReflB_mul_self]
     rfl
   have hmaps : Set.MapsTo (simpleReflB r i) (posRootsB r \ {simpleRootB r i})
       (posRootsB r \ {simpleRootB r i}) := by

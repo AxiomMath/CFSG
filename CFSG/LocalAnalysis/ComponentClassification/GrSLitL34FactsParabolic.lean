@@ -24,12 +24,10 @@ theorem card_T0_subgroupOf :
     factorization_20160]
   norm_num
 
-noncomputable def sylowT0
-    [Fact (Nat.Prime 2)] : Sylow 2 S :=
+noncomputable def sylowT0 : Sylow 2 S :=
   Sylow.ofCard (T0.subgroupOf S) card_T0_subgroupOf
 
-theorem coe_sylowT0
-    [Fact (Nat.Prime 2)] : ((sylowT0 : Sylow 2 S) : Subgroup S) = T0.subgroupOf S :=
+theorem coe_sylowT0 : ((sylowT0 : Sylow 2 S) : Subgroup S) = T0.subgroupOf S :=
   Sylow.coe_ofCard _ _
 
 theorem mem_normalizer_T0_subgroupOf
@@ -76,7 +74,6 @@ theorem symm_mem_normalizer {K L : Type*} [Group K] [Group L] (φ : K ≃* L) {H
 theorem l34ParabolicFact :
     L34ParabolicFact := by
   intro K _ _ hK T X hN h9
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨φ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hK
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq S sylowT0
     (T.mapSurjective (f := φ.toMonoidHom) φ.surjective)

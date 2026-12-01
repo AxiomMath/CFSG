@@ -121,8 +121,9 @@ theorem orderTwistedD_two_pow {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
 
 theorem v2_of_odd_mul {N k m : ℕ} (hm : Odd m) (h : N = 2 ^ k * m) : padicValNat 2 N = k := by
   subst h
-  rw [padicValNat.mul (by positivity) hm.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (fun hd => (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 hd))]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by positivity) hm.pos.ne', Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (fun hd => (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 hd))]
   rfl
 
 theorem two_mul_half (r : ℕ) : 2 * (r * (r + 1) / 2) = r * (r + 1) :=

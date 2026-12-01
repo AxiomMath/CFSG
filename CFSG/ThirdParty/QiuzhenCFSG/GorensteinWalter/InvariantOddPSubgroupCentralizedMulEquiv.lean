@@ -51,7 +51,7 @@ public theorem invariant_oddP_subgroup_centralized_of_mulEquiv
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply e.injective
       simpa [cX, s] using
-        (Subgroup.mem_centralizer_singleton_iff.mp hc)
+        (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
     have hcXN : cX ∈ Subgroup.normalizer (P : Set X) := hPinv hcXcent
     have hmap : e cX ∈
         (Subgroup.normalizer (P : Set X)).map e.toMonoidHom :=

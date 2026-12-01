@@ -330,7 +330,7 @@ theorem normOmegaConj_normBar_normPlaneTorus {m p : ℕ} (hm : 2 ≤ m) (hpq : p
   change (normBar E S * (normPlaneTorus E hm hpq χ t : normOmega E m) * normBar E S) v =
     ((normPlaneTorus E hm hpq χ (fun i => if i ∈ S then (t i)⁻¹ else t i) :
       normOmega E m) : ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [show normBar E S v =
       (v.1, fun i => if i ∈ S then unitaryInvolution K 2 f (v.2 i) else v.2 i) from
     normBar_apply E S v]

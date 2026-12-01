@@ -15,7 +15,7 @@ variable {E : Type*} [Group E] [Finite E] {π : E →* A7} {z : E}
 
 theorem card_sylow (h : IsDoubleCoverA7 π z) (P : Sylow 2 E) : Nat.card P = 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Sylow.card_eq_multiplicity, h.card_E, Nat.factorization_def _ Nat.prime_two]
+  rw [Sylow.card_eq_multiplicity, h.card_E]
   decide +kernel
 
 theorem not_isCyclic_sylow (h : IsDoubleCoverA7 π z) (P : Sylow 2 E) :

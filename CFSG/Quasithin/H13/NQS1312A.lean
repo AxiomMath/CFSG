@@ -99,11 +99,11 @@ theorem exists_fixed_vec_line {F : Type} [Field F] [Fintype F] (hF : Fintype.car
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let φ : Function.End (Fin 3 → F) := fun v => M.mulVec v
-  have hφ3 : φ ^ 3 = 1 := by
+  have hφ3 : φ^[3] = id := by
     funext v
     show M.mulVec (M.mulVec (M.mulVec v)) = v
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← pow_three', hM, Matrix.one_mulVec]
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ) (by simpa using hφ3)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := φ) hφ3
   have hcard : Fintype.card (Fin 3 → F) = 8 := by
     rw [Fintype.card_fun, Fintype.card_fin, hF]
     norm_num

@@ -47,20 +47,20 @@ private theorem ker_sq_sub_one_eq_ker_sub_one (T : Module.End K V) (hT : T ^ 3 =
   apply le_antisymm
   · intro v hv
     have hv' : T (T v) - v = 0 := by
-      simpa [pow_two, Module.End.mul_apply] using (LinearMap.mem_ker.mp hv)
+      simpa [pow_two, mul_apply_eq_comp] using (LinearMap.mem_ker.mp hv)
     have h2 : T (T v) = v := sub_eq_zero.mp hv'
     have h3 : T (T (T v)) = v := by
       have := LinearMap.congr_fun hT v
-      simpa [pow_succ, Module.End.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     have h4 : T (T (T v)) = T v := by rw [h2]
     rw [h3] at h4
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact h4.symm
   · intro v hv
     have h2 : T v = v := sub_eq_zero.mp (by simpa using hv)
     rw [LinearMap.mem_ker]
     show (T ^ 2) v - v = 0
-    rw [pow_two, Module.End.mul_apply, h2, h2, sub_self]
+    rw [pow_two, mul_apply_eq_comp, h2, h2, sub_self]
 
 omit [FiniteDimensional K V] in
 private lemma ker_sq_mul_eq_ker_mul_sq {y z : V ≃ₗ[K] V} (hy : y ^ 3 = 1) (hz : z ^ 3 = 1)
@@ -89,7 +89,7 @@ private lemma ker_sq_mul_eq_ker_mul_sq {y z : V ≃ₗ[K] V} (hy : y ^ 3 = 1) (h
       y.toLinearMap ^ 2 * z.toLinearMap := by
     ext v
     have := congrArg (fun e : V ≃ₗ[K] V => e v) hsq_group
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   rw [← hsq, ker_sq_sub_one_eq_ker_sub_one _ hT3']
 
 theorem finrank_add_three_mul_finrank_inf (hK : (3 : K) ≠ 0) {y z : V ≃ₗ[K] V}
@@ -114,7 +114,7 @@ theorem finrank_add_three_mul_finrank_inf (hK : (3 : K) ≠ 0) {y z : V ≃ₗ[K
     rw [Commute]
     ext v
     have := congrArg (fun e : V ≃ₗ[K] V => e v) hyz
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.finrank_lineSum
     (K := K) (V := V) hK hy' hz' hcomm'
   rw [ker_sq_mul_eq_ker_mul_sq hy hz hyz] at h
@@ -128,7 +128,7 @@ private theorem eigen_conj_inv {g h : V ≃ₗ[K] V} (hgh : h * g * h⁻¹ = g�
   have hcomm : ∀ w, h (g w) = g⁻¹ (h w) := by
     intro w
     have := congrArg (fun e : V ≃ₗ[K] V => e (h w)) hgh
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h1 : g (h (g v)) = h v := by
     rw [hcomm v]
     simp
@@ -217,7 +217,7 @@ private lemma disjoint_ker_eigenspaces {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω �
 omit [FiniteDimensional K V] in
 private lemma mem_ker_sub_smul {G : Module.End K V} {a : K} {x : V} :
     x ∈ LinearMap.ker (G - a • 1) ↔ G x = a • x := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
     sub_eq_zero]
 
 private lemma finrank_eq_of_mapsTo {A B : Submodule K V} {e : V ≃ₗ[K] V}
@@ -327,8 +327,8 @@ private lemma card_mod_three_eq_two [Finite K] (hK : (3 : K) ≠ 0)
 omit [FiniteDimensional K V] in
 private lemma mem_ker_sq_add {G : Module.End K V} {x : V} :
     x ∈ LinearMap.ker (G ^ 2 + G + 1) ↔ G (G x) + G x + x = 0 := by
-  rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply,
-    pow_two, Module.End.mul_apply]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self,
+    pow_two, mul_apply_eq_comp]
 
 omit [FiniteDimensional K V] in
 private lemma ker_sq_add_invariant (G : Module.End K V) {x : V}
@@ -354,7 +354,7 @@ private lemma card_ker_sq_add_modEq_one [Finite K] (hK : (3 : K) ≠ 0)
     apply Subtype.ext
     show G (G (G w.1)) = w.1
     have h := LinearMap.congr_fun hG w.1
-    simpa [pow_succ, Module.End.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hfix1 : Fintype.card ↥(Function.fixedPoints f) = 1 := by
     rw [Fintype.card_eq_one_iff]
     refine ⟨⟨⟨0, W.zero_mem⟩, ?_⟩, ?_⟩
@@ -442,7 +442,7 @@ theorem finrank_ker_sub_one_lt_finrank {g : V ≃ₗ[K] V} (hg : g ≠ 1) :
   refine Submodule.finrank_lt fun htop => hg ?_
   ext v
   have hv : v ∈ LinearMap.ker (g.toLinearMap - 1) := htop ▸ Submodule.mem_top
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
   simpa using hv
 
 theorem finrank_add_three_mul_finrank_inf_map (hK : (3 : K) ≠ 0) {X : Type*} [Group X]

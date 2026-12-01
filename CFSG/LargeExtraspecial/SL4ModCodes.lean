@@ -125,7 +125,7 @@ section Act
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (σ : SL4 →* (M ≃ₗ[ZMod 2] M))
 
 theorem act_mul (g h : SL4) (y : M) : σ (g * h) y = σ g (σ h y) := by
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem act_one (y : M) : σ 1 y = y := by
   rw [map_one]
@@ -267,7 +267,7 @@ theorem closure_gen : genClosure = ⊤ := by
   refine eq_top_iff.mpr fun M _ => ?_
   obtain ⟨L, L', D, hD, hM⟩ :=
     SpecialLinearGroup.exists_list_transvec_mul_diagonal_mul_list_transvec M
-  have hD1 : (⟨diagonal D, hD⟩ : SL4) = (1 : SL4) := by
+  have hD1 : (SpecialLinearGroup.mk (diagonal D) hD : SL4) = (1 : SL4) := by
     have hprod : ∏ i, D i = 1 := by rwa [det_diagonal] at hD
     have hDi : ∀ i, D i = 1 := fun i => by
       have hne : D i ≠ 0 := fun h0 => by

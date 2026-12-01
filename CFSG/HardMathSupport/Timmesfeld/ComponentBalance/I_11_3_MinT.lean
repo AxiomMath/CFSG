@@ -44,7 +44,7 @@ theorem mt113_rep_lemma {M : Type*} [AddCommGroup M] {B' : Type*} [Group B']
   simp only [not_exists, not_and, not_forall] at hcon
   have hkey : ∀ k : ℕ, ∀ x, ρ (b' * (b ^ k)⁻¹) (ρ (b ^ k) x) = ρ b' x := by
     intro k x
-    rw [← Module.End.mul_apply, ← map_mul, mul_assoc, inv_mul_cancel, mul_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_assoc, inv_mul_cancel, mul_one]
   have hfree : ∀ k : ℕ, k < 3 → ∀ x, ρ (b' * (b ^ k)⁻¹) x = x → x = 0 := by
     intro k hk x hx
     by_contra hne
@@ -61,7 +61,7 @@ theorem mt113_rep_lemma {M : Type*} [AddCommGroup M] {B' : Type*} [Group B']
     have hz : ρ (b' * (b ^ k)⁻¹) (ρ (b ^ k) x) = ρ (b ^ k) x := by rw [hkey, hx']
     have h0 := hfree k hk _ hz
     have : x = ρ (b ^ (3 - k)) (ρ (b ^ k) x) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← pow_add, Nat.sub_add_cancel (by omega) , h3, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, ← pow_add, Nat.sub_add_cancel (by omega) , h3, map_one]
       rfl
     rw [this, h0, map_zero]
   have hcb : ρ b' * ρ b = ρ b * ρ b' := by rw [← map_mul, ← map_mul, hcomm]
@@ -74,7 +74,7 @@ theorem mt113_rep_lemma {M : Type*} [AddCommGroup M] {B' : Type*} [Group B']
     ext x
     apply hbfree
     show ρ b (((ρ b ^ 2 + ρ b + 1 : Module.End ℤ M)) x) = ((ρ b ^ 2 + ρ b + 1 : Module.End ℤ M)) x
-    rw [← Module.End.mul_apply, h1]
+    rw [← mul_apply_eq_comp, h1]
   have hP := mt113_poly_aux (ρ b') (ρ b) hcb hs3 hE
   have hv : ρ b y₀ - y₀ ≠ 0 := sub_ne_zero.mpr hy₀
   have h2 : (ρ b' - ρ b ^ 2) (ρ b y₀ - y₀) ≠ 0 := fun h => hv (hinj 2 (by omega) _ h)
@@ -85,7 +85,7 @@ theorem mt113_rep_lemma {M : Type*} [AddCommGroup M] {B' : Type*} [Group B']
   apply h0
   simp only [pow_zero, pow_one]
   have := LinearMap.congr_fun hP (ρ b y₀ - y₀)
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 
 def mt113_toEnd (G : Type*) [CommGroup G] : Monoid.End G →* Module.End ℤ (Additive G) where

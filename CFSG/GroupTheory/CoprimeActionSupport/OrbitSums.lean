@@ -23,7 +23,7 @@ theorem exists_fixed {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     | zero => simpa using hv0
     | succ n ih =>
       have := hmap _ _ ih
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       simpa [Nat.cast_succ] using this
   set f : ℕ → V := fun n => (σ ^ n) v0 with hf
   have hfr : f r = f 0 := by simp [hf, hσ]
@@ -48,7 +48,7 @@ theorem exists_fixed {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
   · rw [map_sum]
     have key : ∀ i : Fin r, σ (f i) = f (i + 1) := by
       intro i
-      simp [hf, pow_succ', LinearEquiv.mul_apply]
+      simp [hf, pow_succ']
     simp_rw [key]
     rw [Fin.sum_univ_eq_sum_range (fun n => f (n + 1)) r, Fin.sum_univ_eq_sum_range f r]
     have h1 := Finset.sum_range_succ' f r

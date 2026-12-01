@@ -22,15 +22,16 @@ theorem perfectCore_eq_of_perfect [Finite A] {H J : Subgroup A} (hJH : J ≤ H) 
   have h1 : ⁅H, H⁆ = J := le_antisymm hHJ (by
     calc J = ⁅J, J⁆ := hJJ.symm
       _ ≤ ⁅H, H⁆ := Subgroup.commutator_mono hJH hJH)
-  have hmap : ∀ n : ℕ, (derivedSeries ↥H (n + 1)).map H.subtype = J := by
+  have hmap : ∀ n : ℕ, (Subgroup.derivedSeries ↥H (n + 1)).map H.subtype = J := by
     intro n
     induction n with
     | zero =>
-      rw [zero_add, derivedSeries_succ, derivedSeries_zero, Subgroup.map_commutator,
+      rw [zero_add, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero,
+        Subgroup.map_commutator,
         Subgroup.map_top, Subgroup.range_subtype]
       exact h1
     | succ n ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator, ih, hJJ]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih, hJJ]
   refine ⟨h1, ?_⟩
   obtain ⟨n, hn⟩ : ∃ n, Nat.card ↥H = n + 1 :=
     ⟨Nat.card ↥H - 1, by have := Nat.card_pos (α := ↥H); omega⟩

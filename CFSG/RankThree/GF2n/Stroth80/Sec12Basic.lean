@@ -345,7 +345,7 @@ theorem stroth_odd (h34 : Stroth34Statement) :
           commutatorElement_eq_one_iff_mul_comm.mp h1
         rw [hmemF] at hv ⊢
         have h3 := congrArg (fun g : M₀.E ≃ₗ[GaloisField 2 n0] M₀.E => g v) h2
-        simp only [LinearEquiv.mul_apply] at h3
+        simp only [mul_apply_eq_comp] at h3
         have key : φ c0 (φ (Subgroup.inclusion hLm l) v) = φ (Subgroup.inclusion hLm l) v := by
           rw [h3, hv]
         exact key

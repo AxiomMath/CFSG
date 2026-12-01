@@ -99,13 +99,13 @@ theorem exists_pow_commute_of_mem_normalizer {A : Subgroup (GL (Fin 4) F)} [Fini
     have h1 := Module.End.mem_eigenspace_iff.mp (hv (c a))
     have h2 : (a : GL (Fin 4) F) * g = g * (g⁻¹ * a * g) := by group
     change φ a (φ g v) = _
-    rw [← Module.End.mul_apply, ← map_mul, h2, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, h2, map_mul, mul_apply_eq_comp]
     change φ g (f (c a) v) = _
     rw [h1, map_smul]
     rfl
   have hinj : ∀ v, φ g v = 0 → v = 0 := fun v hv => by
     have h1 : φ g⁻¹ (φ g v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [← h1, hv, map_zero]
   have hTS : ∀ χ, W χ ≠ ⊥ → W (T χ) ≠ ⊥ := by
     intro χ hχ hb

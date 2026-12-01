@@ -283,7 +283,7 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
   have he_Bmz : polar Q e (Bm z) = 0 := horth e heVp (Bm z) hBmzVm
   have hez : polar Q e z = 0 := horth e heVp z hzVm
   have hge : g e = e := by
-    rw [hg_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hE1_def, hE2_def, hE3_def]
+    rw [hg_def, mul_apply_eq_comp, mul_apply_eq_comp, hE1_def, hE2_def, hE3_def]
     rw [eichler_apply_of_polar_eq_zero (u := u) (w := γ • Bm u) (x := e) hue'
         (by rw [polar_smul_right_eq, he_Bmu, mul_zero]),
       eichler_apply_of_polar_eq_zero (u := Bm u) (w := (2 * β)⁻¹ • Bm z) (x := e) he_Bmu
@@ -398,9 +398,9 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
   have hBm_g : ∀ x, Bm (g x) = g (Bm x) := by
     intro x
     have hL : g x = E2 (E1 (E3⁻¹ x)) := by
-      rw [hgEq]; simp only [LinearEquiv.mul_apply]
+      rw [hgEq]; simp only [mul_apply_eq_comp]
     have hR : g (Bm x) = E1 (E2 (E3 (Bm x))) := by
-      rw [hg_def]; simp only [LinearEquiv.mul_apply]
+      rw [hg_def]; simp only [mul_apply_eq_comp]
     rw [hL, hR, hE2_comm, hE1_comm, hE3inv_comm]
   have hgH : g ∈ H := hHB g hgE (fun v => (hBm_g v).symm)
   have hmemVp : ∀ v : V, (2 : K)⁻¹ • (v + A v) ∈ Vp := by
@@ -483,7 +483,7 @@ theorem exists_mixed_root {Q : QuadraticForm K V} (h2 : (2 : K) ≠ 0)
   set C2 : K := (2 * β)⁻¹ * (a / 2 * s) + ((2 * β)⁻¹ ^ 2 * (β * Q z)) * q with hC2_def
   have hgup : g up = up + (a / 2) • z + (q * (2 * β)⁻¹) • Bm z + C1 • u
       - (γ * a + C2) • Bm u := by
-    rw [hgEq, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hstep3, hstep2, hstep1]
+    rw [hgEq, mul_apply_eq_comp, mul_apply_eq_comp, hstep3, hstep2, hstep1]
     module
   have hgu_split : g up = (1 + C1) • up + C1 • um + (a / 2) • z
       + (q * (2 * β)⁻¹) • Bm z - (γ * a + C2) • Bm up - (γ * a + C2) • Bm um := by

@@ -96,9 +96,10 @@ theorem c31_pow_sixteen : ((c31 ^ 16 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3
 
 theorem zmod31_seventeen_ne_zero : (17 : ZMod 31) ≠ 0 := by decide
 
-theorem p2_exists_order_sixteen [Fact (Nat.Prime 31)] :
+theorem p2_exists_order_sixteen (h31 : Fact (Nat.Prime 31)) :
     ∃ g : projectiveSL 2 (ZMod 31), orderOf g = 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact (Nat.Prime 31) := h31
   have hA : c31 ^ 8 ∉ scalars 2 (ZMod 31) := by
     rintro ⟨c, -, hc⟩
     have h1 := congrFun (congrFun hc 0) 1
@@ -148,7 +149,7 @@ theorem p2_binary_six_space {p : ℕ} [hpf : Fact p.Prime] (hp5 : 5 ≤ p) {W : 
   · exact Or.inr h
   · exfalso
     subst h
-    obtain ⟨h16, hh16⟩ := p2_exists_order_sixteen
+    obtain ⟨h16, hh16⟩ := p2_exists_order_sixteen ⟨‹Nat.Prime 31›⟩
     have h1 : (φ h16) ^ 16 = 1 := by
       rw [← map_pow, ← hh16, pow_orderOf_eq_one, map_one]
     have h8 := pow_eight_eq_one_of_pow_sixteen hW (φ h16) h1

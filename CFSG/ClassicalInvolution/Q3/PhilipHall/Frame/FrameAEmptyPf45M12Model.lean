@@ -1020,7 +1020,7 @@ theorem exists_conj_normalizes (σ : MulAut NativeSporadic.M12)
 
 @[expose] def rhoCheck : Bool :=
   comp (abC g0Word) (abC g0iWord) == idC &&
-    ((List.range 3).all fun k => code (k + 1) == abC (yWord k) &&
+    ((List.range 3).all fun k => code (k + 1 : ℕ) == abC (yWord k) &&
       comp (comp (abC g0Word) (abpC (yWord k))) (abC g0iWord) == code (jIdx k)) &&
     rho 0 == 0 && rho 22 == 22 && rho 45 == 3 &&
     (List.range 64).all fun x => decide (rho x < 64) &&

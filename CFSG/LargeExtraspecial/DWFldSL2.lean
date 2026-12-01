@@ -34,7 +34,7 @@ theorem sq_eq_trace_smul_add_one {A : Matrix (Fin 2) (Fin 2) K} (hA : A.det = 1)
   rw [sq]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_two, trace_fin_two, one_apply]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two]
   · linear_combination (-1 : K) * hA - h2
   · ring
   · ring
@@ -89,10 +89,10 @@ theorem pow_mulVec_pair {M : Matrix ι ι K} {w u : ι → K} {A : Matrix (Fin 2
     (M ^ k) *ᵥ w = (A ^ k) 0 0 • w + (A ^ k) 1 0 • u ∧
       (M ^ k) *ᵥ u = (A ^ k) 0 1 • w + (A ^ k) 1 1 • u := by
   induction k with
-  | zero => simp [one_apply]
+  | zero => simp
   | succ k ih =>
     rw [pow_succ, pow_succ, ← mulVec_mulVec, ← mulVec_mulVec, hw, hu]
-    simp only [mulVec_add, mulVec_smul, ih.1, ih.2, mul_apply, Fin.sum_univ_two]
+    simp only [mulVec_add, mulVec_smul, ih.1, ih.2, Matrix.mul_apply, Fin.sum_univ_two]
     constructor <;> module
 
 theorem pow_ne_smul_one_of_plane {M : Matrix ι ι K} {w u : ι → K}
@@ -109,7 +109,7 @@ theorem pow_ne_smul_one_of_plane {M : Matrix ι ι K} {w u : ι → K}
     rw [sub_smul, ← add_sub_assoc, ← hku, sub_self])
   apply pow_ne_smul_one hA h0 h1 hk1 hk4 c
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply]
+  fin_cases i <;> fin_cases j <;> simp
   · linear_combination e00
   · linear_combination e01
   · linear_combination e10
@@ -175,7 +175,7 @@ theorem exists_pair_of_involution {B : Matrix ι ι K} (hB2 : B * B = 1) (hB1 : 
     ext i j
     have := congrFun (h (Pi.single j 1)) i
     rw [mulVec_single_one] at this
-    simpa [one_apply, Pi.single_apply, eq_comm] using this
+    simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using this
   refine ⟨B *ᵥ v - v, v, sub_ne_zero.2 hv, ?_, by abel⟩
   rw [mulVec_sub, mulVec_mulVec, hB2, one_mulVec, ← neg_sub, neg_pi_eq_self]
 

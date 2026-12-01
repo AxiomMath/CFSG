@@ -68,8 +68,8 @@ theorem mem_spinE_of_commute_sylow_odd {y : spinGroup (quadOdd 3 K)}
       have h : (frame01 K).transport (g * (frame01 K).La M) X =
           (frame01 K).transport ((frame01 K).La M * g) X := by
         rw [h1']
-      rw [Frame.transport_mul h2 hLa, Frame.transport_mul h2 hgc, Module.End.mul_apply,
-        Module.End.mul_apply, transport_La_apply, transport_La_apply] at h
+      rw [Frame.transport_mul h2 hLa, Frame.transport_mul h2 hgc, mul_apply_eq_comp,
+        mul_apply_eq_comp, transport_La_apply, transport_La_apply] at h
       rw [hAapp, hAapp]
       exact h
     have h4 := h3 (b⁻¹)
@@ -189,10 +189,8 @@ theorem not_le_centralizer_tSeven_odd {S : Subgroup (spinGroup (quadOdd 3 K))}
   have hwSC : S.map (MulAut.conj w).toMonoidHom ≤ C := by
     rintro _ ⟨s, hs, rfl⟩
     rw [← hCzt, ← hw, mem_centralizer_singleton_iff]
-    have hst : s * tSeven K = tSeven K * s := mem_centralizer_singleton_iff.mp (hSC hs)
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [show w * s * w⁻¹ * (w * tSeven K * w⁻¹) = w * (s * tSeven K) * w⁻¹ by group, hst]
-    group
+    have hst : Commute s (tSeven K) := mem_centralizer_singleton_iff.mp (hSC hs)
+    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hst.conj w
   have hp1 : IsPGroup 2 (S.subgroupOf C) := hS.2.1.comap_of_injective _ C.subtype_injective
   have hi1 : ¬ 2 ∣ (S.subgroupOf C).index := fun hd =>
     hSi (hd.trans (relIndex_dvd_index_of_le hSC))

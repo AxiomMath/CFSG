@@ -259,7 +259,7 @@ theorem stepOne (hctx : Stage2Ctx G z k S) (hk : k ≠ Kind.m12) {H : Subgroup G
               = mkH H ⟨z, hzH⟩ * ((mkH H ⟨z, hzH⟩ * a₀ * (mkH H ⟨z, hzH⟩)⁻¹) * a₀) := by rw [hcomm]
             _ = (mkH H ⟨z, hzH⟩ * mkH H ⟨z, hzH⟩) * a₀ * (mkH H ⟨z, hzH⟩)⁻¹ * a₀ := by group
             _ = a₀ * mkH H ⟨z, hzH⟩ * a₀ := by rw [hzbsq, one_mul, hzbi]
-        rw [hL, hR]
+        rw [commute_iff_eq, hL, hR]
       have h1 := claim_eq hKill hCH hz2 hzH hVn hbΩ hbC hb1
       rw [← h1]
       exact hbΩ

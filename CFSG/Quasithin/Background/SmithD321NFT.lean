@@ -988,7 +988,7 @@ private theorem eq_one_of_mulVec_eq {n : ℕ} {R : Type*} [CommRing R]
   have h1 := congrFun (h (Pi.single j 1)) i
   rw [mulVec_single_one] at h1
   simp only [col_apply] at h1
-  rw [h1, one_apply, Pi.single_apply]
+  rw [h1, Matrix.one_apply, Pi.single_apply]
 
 open Matrix in
 private theorem card_le_four_of_fix {S : Subgroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2))}

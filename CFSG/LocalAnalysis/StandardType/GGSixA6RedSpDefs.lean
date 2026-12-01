@@ -18,14 +18,14 @@ open LinearMap (BilinForm)
 
 @[expose] def ggA6SpFixer {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     (B : BilinForm F V) (U : Submodule F V) : Subgroup (V ≃ₗ[F] V) where
-  carrier := {g | g ∈ TauCeti.BilinForm.isometryGroup B ∧ ∀ u ∈ U, g u = u}
-  one_mem' := ⟨(TauCeti.BilinForm.isometryGroup B).one_mem, fun _ _ => rfl⟩
+  carrier := {g | g ∈ LinearMap.BilinForm.isometryGroup B ∧ ∀ u ∈ U, g u = u}
+  one_mem' := ⟨(LinearMap.BilinForm.isometryGroup B).one_mem, fun _ _ => rfl⟩
   mul_mem' := fun {a b} ha hb =>
-    ⟨(TauCeti.BilinForm.isometryGroup B).mul_mem ha.1 hb.1, fun u hu => by
+    ⟨(LinearMap.BilinForm.isometryGroup B).mul_mem ha.1 hb.1, fun u hu => by
       show a (b u) = u
       rw [hb.2 u hu, ha.2 u hu]⟩
   inv_mem' := fun {a} ha =>
-    ⟨(TauCeti.BilinForm.isometryGroup B).inv_mem ha.1, fun u hu => by
+    ⟨(LinearMap.BilinForm.isometryGroup B).inv_mem ha.1, fun u hu => by
       show a.symm u = u
       conv_lhs => rw [← ha.2 u hu]
       exact a.symm_apply_apply u⟩

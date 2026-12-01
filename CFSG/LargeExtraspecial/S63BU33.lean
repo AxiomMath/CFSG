@@ -102,7 +102,7 @@ theorem q_facts (q₁ : ↥(Finn ζ F))
     rw [conjAut_eq_iota hs]
     have hτC : piU ζ ⟨τ, mem_normalClosure_of_isConj hτ.2⟩ ∈
         centralizer ({piU ζ (zetaU ζ)} : Set (UZ ζ)) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext hτ.1
     rw [hqC _ hτC, mul_inv_cancel_right]
@@ -206,7 +206,7 @@ theorem smith59Input_of (hR : U33CentInput) : Smith59Input := by
   obtain ⟨hq₁q₁, hq₁M, hq₁τ⟩ := hC.q_facts hs q₁ hqq hqC hqZ
   refine hC.false_of_q_facts q₁ hq₁q₁ hq₁M hq₁τ fun τ hτ => ?_
   refine hC.exists_involution_conj_eq hs hτ (hinvN _ ?_ ?_)
-  · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hτ.1
   · rw [← pow_two, ← hC.orderOf_piU hs hτ.2]

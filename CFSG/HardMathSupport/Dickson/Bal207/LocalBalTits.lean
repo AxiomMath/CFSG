@@ -142,9 +142,9 @@ theorem isLocallyBalancedAbs_three_one_titsD : IsLocallyBalancedAbs 3 1 titsD :=
       H ⊓ Subgroup.centralizer ({MulAut.conj k} : Set (MulAut titsD)) := by
     refine Subgroup.mem_inf.2 ⟨hH (MonoidHom.mem_range.2 ⟨q, rfl⟩),
       Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have e1 := map_mul (MulAut.conj : titsD →* MulAut titsD) q k
-    have e2 := map_mul (MulAut.conj : titsD →* MulAut titsD) k q
-    rw [← e1, ← e2, hQk q hq]
+    exact (commute_iff_eq _ _).2 (by
+      rw [← map_mul (MulAut.conj : titsD →* MulAut titsD) q k,
+        ← map_mul (MulAut.conj : titsD →* MulAut titsD) k q, hQk q hq])
   rw [Subgroup.mem_normalizer_iff]
   intro y
   refine ⟨GLAPPrimeCoreOf_conj_mem _ hqC y, fun h => ?_⟩

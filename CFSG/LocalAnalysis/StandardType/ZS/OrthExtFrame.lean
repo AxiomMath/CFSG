@@ -161,7 +161,7 @@ private theorem list_prod_apply_of_forall_eq {ι : Type*} (l : List ι)
   induction l with
   | nil => simp
   | cons a l ih =>
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply,
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
         ih (fun i hi => h i (by simp [hi]))]
       exact h a (by simp)
 
@@ -173,7 +173,7 @@ private theorem list_prod_apply_of_forall_eq_of_mem_neg {ι : Type*} (l : List �
   | nil => simp at hi0
   | cons a l ih =>
       obtain ⟨hal, hl'⟩ := List.nodup_cons.mp hl
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply]
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp]
       by_cases ha : a = i0
       · subst ha
         have hfix' : ∀ i ∈ l, i ≠ a → f i x = x := by
@@ -450,7 +450,7 @@ private theorem frameZ_mul_self {H : Subgroup (U ≃ₗ[ZMod p] U)}
   have hzw := frame_apply_of_mem h4 v c0 hc0 hQnorm hvorth hw
   have hzy := frameZ_apply_of_mem_orthogonal h4 v hy
   calc (frameZ h4 v Q * frameZ h4 v Q) x
-      = frameZ h4 v Q (frameZ h4 v Q x) := by rw [LinearEquiv.mul_apply]
+      = frameZ h4 v Q (frameZ h4 v Q x) := by rw [mul_apply_eq_comp]
     _ = frameZ h4 v Q (frameZ h4 v Q (w + y)) := by rw [← hxy]
     _ = frameZ h4 v Q (frameZ h4 v Q w + frameZ h4 v Q y) := by rw [map_add]
     _ = frameZ h4 v Q (-w + y) := by rw [hzw, hzy]

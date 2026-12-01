@@ -315,7 +315,7 @@ theorem sp6_even_linear_ambient_core [Finite G] (hGs : IsSimpleGroup G)
       obtain ⟨w, hw⟩ := houter _ hu2 hu
       have hBC : ρ.range ≤ centralizer ({ρ u} : Set (Sp6F φ he z)) := by
         rintro _ ⟨v, rfl⟩
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (Subtype.ext
           (hUab _ (mem_subgroupOf.1 v.2) _ (mem_subgroupOf.1 u.2)))

@@ -140,7 +140,7 @@ theorem false_of_inner
   by_cases hx1 : π X = 1
   · have hc : centralizer ({π X} : Set NativeSporadic.J2) = ⊤ := by
       rw [hx1]
-      exact eq_top_iff.mpr fun z _ => mem_centralizer_singleton_iff.mpr (by group)
+      exact eq_top_iff.mpr fun z _ => mem_centralizer_singleton_iff.mpr (Commute.one_right z)
     rw [hc] at hM
     exact CovJ2.false_of_top hM hMt
   have hxo : orderOf (π X) = 2 := orderOf_eq_prime (by rw [sq]; exact hx2) hx1

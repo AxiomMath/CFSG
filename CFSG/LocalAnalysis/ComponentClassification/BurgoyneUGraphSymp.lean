@@ -164,7 +164,7 @@ theorem graphSymp_oddCoreIn_eq_bot (hp2 : p ≠ 2) (hn : 4 ≤ n)
       h.fixedField.subtype = _
     ext i j
     simp only [map_apply, Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul,
-      one_apply, hR', vecMul, dotProduct]
+      hR', vecMul, dotProduct, Matrix.one_apply]
     split_ifs <;> simp
   have htrm : ∀ (v : Fin n → h.fixedField) (c : h.fixedField),
       SpecialLinearGroup.toGL (unipSL (vecMul_dotProduct_self_of_alt hF2 hRalt v) c) ∈ Ω :=

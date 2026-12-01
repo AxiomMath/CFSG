@@ -44,7 +44,7 @@ theorem sympA6_mem_fixSpace (x : StatedSp r K) (v : Fin r ⊕ Fin r → K) :
       { carrier := {u | (ρ u : Module.End K (Fin r ⊕ Fin r → K)) v = v}
         one_mem' := by
           change (ρ 1 : Module.End K (Fin r ⊕ Fin r → K)) v = v
-          rw [map_one, Units.val_one, Module.End.one_apply]
+          rw [map_one, Units.val_one, one_apply_eq_self]
         mul_mem' := by
           intro a b ha hb
           change (ρ (a * b) : Module.End K (Fin r ⊕ Fin r → K)) v = v
@@ -61,7 +61,7 @@ theorem sympA6_mem_fixSpace (x : StatedSp r K) (v : Fin r ⊕ Fin r → K) :
                   ((ρ a : Module.End K (Fin r ⊕ Fin r → K)) v) := by rw [ha']
             _ = (ρ (a⁻¹ * a) : Module.End K (Fin r ⊕ Fin r → K)) v :=
                   (SmallRule.rho_mul_apply ρ a⁻¹ a v).symm
-            _ = v := by rw [inv_mul_cancel, map_one, Units.val_one, Module.End.one_apply] }
+            _ = v := by rw [inv_mul_cancel, map_one, Units.val_one, one_apply_eq_self] }
     have hxS : proj r K x ∈ S := by
       change (ρ (proj r K x) : Module.End K (Fin r ⊕ Fin r → K)) v = v
       exact (sympA6_spRep_proj x v).trans h

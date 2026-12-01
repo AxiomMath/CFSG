@@ -647,7 +647,7 @@ theorem k2_quasisimpleRankTwoCentralSquareFour_of_symplectic
     obtain ⟨A, hA, hAc⟩ := k2_exists_isKleinFour_of_sq_neg_one h2 (e x) hy
     refine ⟨A.map e.symm.toMonoidHom, k2_isKleinFour_map_inj e.symm.injective hA, ?_⟩
     rintro _ ⟨a, ha, rfl⟩
-    have h := mem_centralizer_singleton_iff.mp (hAc ha)
+    have h := (mem_centralizer_singleton_iff.mp (hAc ha)).eq
     refine mem_centralizer_singleton_iff.mpr ?_
     apply e.injective
     simp [map_mul, h]

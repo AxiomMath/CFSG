@@ -456,9 +456,9 @@ private lemma card_bound_of_irreducible_action {Q G : Type} [AddCommGroup Q] [Mo
     let S : Subrepresentation ρ :=
       ⟨LinearMap.ker (ρ g - 1), by
         intro h v hv
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hv ⊢
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hv ⊢
         have : ρ g (ρ h v) = ρ h (ρ g v) := by
-          rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
         rw [this, sub_eq_zero.mp hv] ; simp⟩
     rcases hirr S with h | h
     · have : x ∈ S := by
@@ -479,14 +479,14 @@ private lemma card_bound_of_irreducible_action {Q G : Type} [AddCommGroup Q] [Mo
     intro x hx g h0
     apply hx
     have := congrArg (ρ g⁻¹) h0
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, map_zero] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, map_zero] at this
   have finj : ∀ x : Q, ∀ hx : x ≠ 0,
       Function.Injective (fun g : G => (⟨ρ g x, hne x hx g⟩ : {y : Q // y ≠ 0})) := by
     intro x hx g g' h
     have h1 : ρ g x = ρ g' x := congrArg Subtype.val h
     have : g'⁻¹ * g = 1 := by
       apply free _ x hx
-      rw [map_mul, Module.End.mul_apply, h1, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
+      rw [map_mul, mul_apply_eq_comp, h1, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
         map_one]; rfl
     exact (inv_mul_eq_one.mp this).symm
   have hcard : Nat.card {y : Q // y ≠ 0} = Nat.card Q - 1 := by

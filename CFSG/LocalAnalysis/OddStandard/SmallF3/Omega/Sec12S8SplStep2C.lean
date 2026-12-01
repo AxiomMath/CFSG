@@ -33,7 +33,7 @@ theorem act_mod (h : S8Data V1 V2 φ1 φ2 α β) {n y : P} (hn : n ∈ centraliz
     calc n * (v1 * v2) * n⁻¹ = (n * v1 * n⁻¹) * (n * v2 * n⁻¹) := by group
       _ = (n * v1 * n⁻¹) * v2 := by rw [h2]
   rw [e, QuotientGroup.mk_mul V1 (n * v1 * n⁻¹) v2, QuotientGroup.mk_mul V1 v1 v2,
-    (QuotientGroup.eq_one_iff (n * v1 * n⁻¹)).mpr (Subgroup.Normal.conj_mem inferInstance v1 hv1 n),
+    (QuotientGroup.eq_one_iff (n * v1 * n⁻¹)).mpr (h.normal1.conj_mem v1 hv1 n),
     (QuotientGroup.eq_one_iff v1).mpr hv1]
 
 theorem cross_mem_V (h : S8Data V1 V2 φ1 φ2 α β) {x n : P} (hx : x ∈ centralizer (V1 : Set P))
@@ -67,14 +67,14 @@ theorem cross_comm_mem (h : S8Data V1 V2 φ1 φ2 α β)
         have e : x * (n * n') * x⁻¹ * (n * n')⁻¹ =
             (x * n * x⁻¹ * n⁻¹) * (n * (x * n' * x⁻¹ * n'⁻¹) * n⁻¹) := by group
         rw [e]
-        exact mul_mem hcn (Subgroup.Normal.conj_mem inferInstance _ hcn' n)
+        exact mul_mem hcn (h.normal1.conj_mem _ hcn' n)
       one_mem' := ⟨one_mem _, by simp⟩
       inv_mem' := by
         rintro n ⟨hn, hcn⟩
         refine ⟨inv_mem hn, ?_⟩
         have e : x * n⁻¹ * x⁻¹ * (n⁻¹)⁻¹ = n⁻¹ * (x * n * x⁻¹ * n⁻¹)⁻¹ * (n⁻¹)⁻¹ := by group
         rw [e]
-        exact Subgroup.Normal.conj_mem inferInstance _ (inv_mem hcn) n⁻¹ }
+        exact h.normal1.conj_mem _ (inv_mem hcn) n⁻¹ }
   have hcomm : ∀ n ∈ centralizer (V2 : Set P), ∀ n' ∈ centralizer (V2 : Set P),
       n * n' * n⁻¹ * n'⁻¹ ∈ S := by
     intro n hn n' hn'
@@ -118,7 +118,7 @@ theorem H_inf_V2 (h : S8Data V1 V2 φ1 φ2 α β) : s8H V2 ⊓ V2 = ⊥ := by
     have htr : ∀ a : S8A5, φ2 (permVec (a : Equiv.Perm (Fin 5)) u) ∈ s8H V2 := by
       intro a
       obtain ⟨g, -, hg⟩ := h.surj 1 a
-      have := Subgroup.Normal.conj_mem inferInstance _ hd.1 g
+      have := h.H_normal.conj_mem _ hd.1 g
       rwa [h.act2 g u hu, hg] at this
     intro y hy
     obtain ⟨w, hw, rfl⟩ := h.coord2.surj y hy
@@ -145,7 +145,7 @@ theorem H_inf_V2 (h : S8Data V1 V2 φ1 φ2 α β) : s8H V2 ⊓ V2 = ⊥ := by
       Subgroup.mem_centralizer_iff.mpr (fun z hz => h.coord2.comm_mem hz hy)
     have hc := h.cross_comm_mem hperf hx hy'
     have hc2 : x * y * x⁻¹ * y⁻¹ ∈ V2 :=
-      mul_mem (Subgroup.Normal.conj_mem inferInstance y hy x) (inv_mem hy)
+      mul_mem (h.normal2.conj_mem y hy x) (inv_mem hy)
     have h3 : x * y * x⁻¹ * y⁻¹ ∈ V1 ⊓ V2 := ⟨hc, hc2⟩
     rw [h.disj, Subgroup.mem_bot] at h3
     exact mul_inv_eq_one.mp h3

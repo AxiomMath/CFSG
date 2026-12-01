@@ -292,7 +292,7 @@ theorem eq_of_fix_rigidKeys
   have hg : b⁻¹ * a ∈ Gvis := Gvis.mul_mem (Gvis.inv_mem hb) ha
   have hfix : ∀ k ∈ rigidKeys, (b⁻¹ * a) (wvec k.1 k.2.1 k.2.2) = wvec k.1 k.2.1 k.2.2 := by
     intro k hk
-    rw [LinearEquiv.mul_apply, h k hk]
+    rw [mul_apply_eq_comp, h k hk]
     exact b.symm_apply_apply _
   have h1 : b⁻¹ * a = 1 := by
     refine eq_one_of_fix_wvec hg (fun j => hfix (false, 0, j) ?_) (fun x hx => hfix (x.1, x.2, 0) ?_)

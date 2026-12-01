@@ -30,16 +30,16 @@ private lemma ggQ2xKDf8_range_simpleRefl {U : Type} [AddCommGroup U] [Module (ZM
     exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, hs j v]⟩
 
 private lemma ggQ2xKDf8_isReflLin_form {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    [Fact (Nat.Prime 3)] (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
+    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
     ∃ (v : U) (f : Module.Dual (ZMod 3) U), ∀ x, t x = x - f x • v := by
   obtain ⟨c, φ, hφ, rfl⟩ := ht
   exact ⟨c, φ, fun x => Module.reflection_apply x hφ⟩
 
 private lemma ggQ2xKDf8_sq_of_isReflLin {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    [Fact (Nat.Prime 3)] (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
+    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
   obtain ⟨c, φ, hφ, rfl⟩ := ht
   ext x
-  rw [pow_two, LinearEquiv.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   simpa using Module.involutive_reflection hφ x
 
 private lemma ggQ2xKDf8_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
@@ -55,7 +55,7 @@ private lemma ggQ2xKDf8_reflection_ne_one {U : Type} [AddCommGroup U] [Module (Z
   exact hc ((smul_eq_zero.mp h3).resolve_left (by decide))
 
 private lemma ggQ2xKDf8_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    [Fact (Nat.Prime 3)] (hfin : Finite U) (h : Fin 8 → U) (hb : LinearIndependent (ZMod 3) h)
+    (hfin : Finite U) (h : Fin 8 → U) (hb : LinearIndependent (ZMod 3) h)
     (α : Fin 8 → Module.Dual (ZMod 3) U)
     (hα : ∀ i j, α i (h j) = ((CartanMatrix.E 8 i j : ℤ) : ZMod 3))
     (s : Fin 8 → U ≃ₗ[ZMod 3] U) (hs : ∀ i v, s i v = v - α i v • h i)

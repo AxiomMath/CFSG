@@ -21,7 +21,7 @@ open CFSG.Sporadic.McL (a b J orb rep_alpha rep_alpha_inv rep_beta actionChecks_
 private theorem presentation_eq : SporadicName.McL.presentation = Sporadic.mclPresentation := rfl
 
 theorem generatorCount_eq : Sporadic.mclPresentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem relators_eval :
     ∀ v ∈ Sporadic.mclPresentation.relatorLetters, wordProd (img2 a b) v = 1 :=

@@ -105,10 +105,10 @@ theorem mem_P4p_iff
     exact (h u).symm
 
 theorem orthogonalGroup_qPlus_le_isometryGroup :
-    TauCeti.QuadraticMap.orthogonalGroup qPlus ≤ TauCeti.BilinForm.isometryGroup b0 := by
+    TauCeti.QuadraticMap.orthogonalGroup qPlus ≤ LinearMap.BilinForm.isometryGroup b0 := by
   intro M hM
   have hM' := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 hM
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   rw [← polarBilin_qPlus, QuadraticMap.polarBilin_apply_apply,
     QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, QuadraticMap.polar, ← map_add,

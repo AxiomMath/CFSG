@@ -25,12 +25,12 @@ private theorem inv_of_stable_AB {F : Type} [Field F] {V : Type} [AddCommGroup V
     { carrier := {h | ∀ w ∈ W, ρ h w ∈ W ∧ ρ h⁻¹ w ∈ W}
       mul_mem' := fun {x y} hx hy w hw => by
         refine ⟨?_, ?_⟩
-        · rw [map_mul, Module.End.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp]
           exact (hx _ (hy w hw).1).1
-        · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact (hy _ (hx w hw).2).2
       one_mem' := fun w hw => by
-        simp only [map_one, inv_one, Module.End.one_apply]
+        simp only [map_one, inv_one, one_apply_eq_self]
         exact ⟨hw, hw⟩
       inv_mem' := fun {x} hx w hw =>
         ⟨(hx w hw).2, by rw [inv_inv]; exact (hx w hw).1⟩ }
@@ -60,7 +60,7 @@ theorem no_commuting_perfect_pair_aux {F : Type} [Field F] [Finite F] :
   have hcv : ∀ a ∈ A, ∀ b ∈ B, ∀ v : V, ρ a (ρ b v) = ρ b (ρ a v) := by
     intro a ha b hb v
     have h' : (ρ a * ρ b) v = (ρ b * ρ a) v := by rw [hc a ha b hb]
-    rwa [Module.End.mul_apply, Module.End.mul_apply] at h'
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp] at h'
   have h2 : 2 ≤ Module.finrank F V := two_le_finrank_of_perfect_nontrivial ρ hA hA1
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
   by_cases hcase1 : ∃ U : Submodule F V, (∀ h : H, U ≤ U.comap (ρ h)) ∧ U ≠ ⊥ ∧ U ≠ ⊤
@@ -151,7 +151,7 @@ theorem no_commuting_perfect_pair_aux {F : Type} [Field F] [Finite F] :
       obtain ⟨a, ha, ha1⟩ := hA1
       apply ha1
       ext v
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       have hvC : v ∈ C := by rw [hCtop]; exact Submodule.mem_top
       exact (hC v).mp hvC a ha
     have hC0 : ∀ v : V, (∀ a ∈ A, ρ a v = v) → v = 0 := by
@@ -209,7 +209,7 @@ theorem no_commuting_perfect_pair_aux {F : Type} [Field F] [Finite F] :
         exact hC0 u (fun a ha => hfixA a ha u hu)
       have hinj : ∀ b : H, Function.Injective (ρ b) := fun b =>
         Function.LeftInverse.injective (g := ρ b⁻¹) (fun x => by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
       have hfinr : ∀ b : H, Module.finrank F ↥(S.map (ρ b)) = Module.finrank F S := fun b =>
         ((Submodule.equivMapOfInjective (ρ b) (hinj b) S).finrank_eq).symm
       have hSbA : ∀ b ∈ B, ∀ a ∈ A, S.map (ρ b) ≤ (S.map (ρ b)).comap (ρ a) := by

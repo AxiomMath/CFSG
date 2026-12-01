@@ -365,13 +365,13 @@ theorem commutator_top_le_of_gen {G : Type*} [Group G] (K : Subgroup G) [K.Norma
           simp only [commutatorElement_def]; group
         show ⁅a, b * c⁆ ∈ K
         rw [e]
-        exact K.mul_mem hb (Subgroup.Normal.conj_mem inferInstance _ hc b)
+        exact K.mul_mem hb (Subgroup.Normal.conj_mem _ hc b)
       inv_mem' := fun {b} hb => by
         have e : ⁅a, b⁻¹⁆ = b⁻¹ * ⁅a, b⁆⁻¹ * b⁻¹⁻¹ := by
           simp only [commutatorElement_def]; group
         show ⁅a, b⁻¹⁆ ∈ K
         rw [e]
-        exact Subgroup.Normal.conj_mem inferInstance _ (K.inv_mem hb) b⁻¹ }
+        exact Subgroup.Normal.conj_mem _ (K.inv_mem hb) b⁻¹ }
   have hB : Subgroup.closure X ≤ B := (Subgroup.closure_le B).2 fun y hy => h a y hy
   rw [hX] at hB
   exact hB (Subgroup.mem_top b)
@@ -527,11 +527,17 @@ theorem T0_B :
     ∃ w ∈ ⁅Subgroup.centralizer ({e 4 * dd (r 2)} : Set T0),
       Subgroup.centralizer ({e 4 * dd (r 2)} : Set T0)⁆, w ≠ 1 ∧ w ≠ e 0 := by
   have h1 : e 1 ∈ Subgroup.centralizer ({e 4 * dd (r 2)} : Set T0) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (by decide +kernel)
+    Subgroup.mem_centralizer_singleton_iff.2 (by
+      unfold Commute SemiconjBy
+      decide +kernel)
   have h2 : e 2 * dd (r 1) ∈ Subgroup.centralizer ({e 4 * dd (r 2)} : Set T0) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (by decide +kernel)
+    Subgroup.mem_centralizer_singleton_iff.2 (by
+      unfold Commute SemiconjBy
+      decide +kernel)
   have h3 : e 2 * dd (sr 0) ∈ Subgroup.centralizer ({e 4 * dd (r 2)} : Set T0) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (by decide +kernel)
+    Subgroup.mem_centralizer_singleton_iff.2 (by
+      unfold Commute SemiconjBy
+      decide +kernel)
   refine ⟨?_, dd (r 2), ?_, by decide +kernel, by decide +kernel⟩
   · have e1 : ⁅e 1, e 2 * dd (r 1)⁆ = e 0 := by decide +kernel
     have h := Subgroup.commutator_mem_commutator h1 h2

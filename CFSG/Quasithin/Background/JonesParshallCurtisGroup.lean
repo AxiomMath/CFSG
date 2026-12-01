@@ -16,13 +16,13 @@ theorem upU_mul {M N : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hM : IsUpU M) (hN : IsU
     IsUpU (M * N) := by
   intro a b
   refine ⟨fun hba => ?_, fun hab => ?_⟩
-  · rw [mul_apply]
+  · rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun c _ => ?_
     rcases lt_or_ge c a with hca | hac
     · rw [(hM a c).1 hca, zero_mul]
     · rw [(hN c b).1 (lt_of_lt_of_le hba hac), mul_zero]
   · subst hab
-    rw [mul_apply, Finset.sum_eq_single a]
+    rw [Matrix.mul_apply, Finset.sum_eq_single a]
     · rw [(hM a a).2 rfl, (hN a a).2 rfl, one_mul]
     · intro c _ hca
       rcases lt_or_gt_of_ne hca with h | h
@@ -35,13 +35,13 @@ theorem loU_mul {M N : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hM : IsLoU M) (hN : IsL
     IsLoU (M * N) := by
   intro a b
   refine ⟨fun hab => ?_, fun hab => ?_⟩
-  · rw [mul_apply]
+  · rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun c _ => ?_
     rcases lt_or_ge a c with hac | hca
     · rw [(hM a c).1 hac, zero_mul]
     · rw [(hN c b).1 (lt_of_le_of_lt hca hab), mul_zero]
   · subst hab
-    rw [mul_apply, Finset.sum_eq_single a]
+    rw [Matrix.mul_apply, Finset.sum_eq_single a]
     · rw [(hM a a).2 rfl, (hN a a).2 rfl, one_mul]
     · intro c _ hca
       rcases lt_or_gt_of_ne hca with h | h

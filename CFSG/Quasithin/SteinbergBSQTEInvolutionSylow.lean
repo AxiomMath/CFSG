@@ -151,7 +151,7 @@ theorem comm_of_mem_centralizer {a g : W ≃ₗ[E] W}
     ∀ v, (a : Module.End E W) (g v) = g ((a : Module.End E W) v) := by
   intro v
   have h := congrArg (fun e : W ≃ₗ[E] W => e v) (mem_centralizer_singleton_iff.1 hg)
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   exact h.symm
 
 theorem eigenspaceRestriction_one (f : Module.End E W) (μ : E)
@@ -165,8 +165,8 @@ theorem eigenspaceRestriction_mul (f : Module.End E W) (μ : E) (g h : W ≃ₗ[
     eigenspaceRestriction f μ (g * h) hgh =
       eigenspaceRestriction f μ g hg * eigenspaceRestriction f μ h hh := by
   refine LinearEquiv.ext fun x => Subtype.ext ?_
-  rw [LinearEquiv.mul_apply, eigenspaceRestriction_apply, eigenspaceRestriction_apply,
-    eigenspaceRestriction_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, eigenspaceRestriction_apply, eigenspaceRestriction_apply,
+    eigenspaceRestriction_apply, mul_apply_eq_comp]
 
 variable [FiniteDimensional E W]
 
@@ -200,7 +200,7 @@ theorem finrank_eigenspaces_eq_one (h2 : (2 : E) ≠ 0) (hW : Module.finrank E W
       Module.finrank E (plusSpace (a : Module.End E W)) = 1 := by
   have hinv : Function.Involutive (a : Module.End E W) := fun v => by
     have h := congrArg (fun e : W ≃ₗ[E] W => e v) ha2
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, LinearEquiv.coe_coe] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_coe] using h
   have hcompl := involution_spaces_isCompl h2 (a : Module.End E W) hinv
   have hsum := involution_finrank_sum h2 (a : Module.End E W) hinv
   have hm : Module.finrank E (minusSpace (a : Module.End E W)) ≠ 0 := by
@@ -232,7 +232,7 @@ theorem eigenScalarHom_injective (h2 : (2 : E) ≠ 0) (hW : Module.finrank E W =
   obtain ⟨hm, hp⟩ := finrank_eigenspaces_eq_one h2 hW ha2 ha1 han
   have hinv : Function.Involutive (a : Module.End E W) := fun v => by
     have h := congrArg (fun e : W ≃ₗ[E] W => e v) ha2
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, LinearEquiv.coe_coe] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_coe] using h
   have hcompl := involution_spaces_isCompl h2 (a : Module.End E W) hinv
   rw [injective_iff_map_eq_one]
   intro g hg
@@ -311,14 +311,14 @@ theorem neg_mem_center_orderOf (h2 : (2 : E) ≠ 0) [Nontrivial W] :
     LinearEquiv.neg E ∈ center (W ≃ₗ[E] W) ∧ orderOf (LinearEquiv.neg E : W ≃ₗ[E] W) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine ⟨mem_center_iff.2 fun g => LinearEquiv.ext fun v => ?_, orderOf_eq_prime ?_ ?_⟩
-  · simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg]
+  · simp only [mul_apply_eq_comp, LinearEquiv.neg_apply, map_neg]
   · exact LinearEquiv.ext fun v => by
-      simp only [sq, LinearEquiv.mul_apply, LinearEquiv.neg_apply, neg_neg,
-        LinearEquiv.coe_one, id_eq]
+      simp only [sq, mul_apply_eq_comp, LinearEquiv.neg_apply, neg_neg,
+        FunLike.coe_one_eq_id, id_eq]
   · intro h
     obtain ⟨v, hv⟩ := exists_ne (0 : W)
     have h' := congrArg (fun e : W ≃ₗ[E] W => e v) h
-    simp only [LinearEquiv.neg_apply, LinearEquiv.coe_one, id_eq] at h'
+    simp only [LinearEquiv.neg_apply, FunLike.coe_one_eq_id, id_eq] at h'
     apply hv
     have h2v : (2 : E) • v = 0 := by rw [two_smul]; nth_rewrite 1 [← h']; exact neg_add_cancel v
     exact (smul_eq_zero.1 h2v).resolve_left h2

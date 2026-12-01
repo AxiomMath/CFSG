@@ -55,7 +55,7 @@ theorem pow_fix {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {f : W ≃ₗ[Z
     (hf : f v = v) (n : ℕ) : (f ^ n) v = v := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hf, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hf, ih]
 
 private def cyc5 : List (Equiv.Perm (Fin 5)) :=
   [Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.swap 0 1 * Equiv.swap 1 3,
@@ -94,7 +94,7 @@ theorem no_pair {x y : D.V ≃ₗ[ZMod 2] D.V} (hxΓ : x ∈ D.img (l32nH T V))
   · obtain ⟨m, n, rfl⟩ := hPe u hu
     exact (D.img _).mul_mem ((D.img _).pow_mem hxΓ m) ((D.img _).pow_mem hyΓ n)
   · obtain ⟨m, n, rfl⟩ := hPe u hu
-    rw [LinearEquiv.mul_apply, pow_fix hyv n, pow_fix hxv m]
+    rw [mul_apply_eq_comp, pow_fix hyv n, pow_fix hxv m]
 
 theorem false_of_concl12
     (h12 : G112Concl12 (D.img (l32nH T V)) (D.img (CFSG.conjugate (l32nW T V V₂) g))) :
@@ -146,12 +146,12 @@ theorem false_of_concl12
   have hxv : x (D.π a) = D.π a := C.g111.X_fixes x hxX
   have hxv' : x⁻¹ (D.π a) = D.π a := by
     conv_lhs => rw [← hxv]
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   set t' : D.V ≃ₗ[ZMod 2] D.V := x * t * x⁻¹ with ht'
   have ht'L : t' ∈ L'' := ⟨t, htL, rfl⟩
   have ht'v : t' (D.π a) = D.π a := by
-    rw [ht', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxv', htv, hxv]
+    rw [ht', mul_apply_eq_comp, mul_apply_eq_comp, hxv', htv, hxv]
   have hxΓ := C.X_le hxX
   have htΓ : t ∈ D.img (l32nH T V) := hLΓ htL
   have ht'Γ : t' ∈ D.img (l32nH T V) :=

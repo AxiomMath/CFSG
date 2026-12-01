@@ -378,12 +378,12 @@ theorem spFrame_hcent (hn3 : 3 ≤ n) :
   have hcu : spFrameLift h2 hn h u * ggExt (spLeviHom φ₁) z * (spFrameLift h2 hn h u)⁻¹ =
       ggExt (spLeviHom φ₁) z ∧ weylAction (isFiniteType_cartanC (n + 1)) u α = α := by
     rcases hu with rfl | hu
-    · simp [Module.End.one_apply]
+    · simp [one_apply_eq_self]
     · by_cases h0 : π 0 = 0
       · have : u = 1 := hu.inj (spRealizes_one.congr
           (by rw [h0, Equiv.swap_self, Equiv.Perm.one_def]) rfl)
         subst this
-        simp [Module.End.one_apply]
+        simp [one_apply_eq_self]
       · have hc : 1 ≤ (π 0).val := by
           have := Fin.val_ne_of_ne h0
           simp only [Fin.val_zero] at this
@@ -398,7 +398,7 @@ theorem spFrame_hcent (hn3 : 3 ≤ n) :
   have hcz : spFrameLift h2 hn h z₀ * ggExt (spLeviHom φ₁) z * (spFrameLift h2 hn h z₀)⁻¹ =
       ggExt (spLeviHom φ₁) z ∧ weylAction (isFiniteType_cartanC (n + 1)) z₀ α = α := by
     rcases hz₀ with rfl | hz₀
-    · simp [Module.End.one_apply]
+    · simp [one_apply_eq_self]
     · refine ⟨spFrame_cent_zeroSign h2 hn h hn3 hz₀ hα hz, hz₀.fix fun b => ?_⟩
       change spSgn 0 b * toStd (n + 1) α b = toStd (n + 1) α b
       unfold spSgn
@@ -435,7 +435,7 @@ theorem spWeylLift_eq_one {m : ℕ} {F : Type} [Field F] (h2 : (2 : F) = 0)
   apply weylAction_injective (isFiniteType_cartanC m)
   rw [map_one]
   refine (Pi.basisFun ℤ (Fin m)).ext fun j => ?_
-  rw [Pi.basisFun_apply, Module.End.one_apply]
+  rw [Pi.basisFun_apply, one_apply_eq_self]
   have hj : (Pi.single j 1 : Fin m → ℤ) ∈ roots (isFiniteType_cartanC m) ∅ :=
     (ggIsCTRootSystem (Symplectic.rootDatum m F)).single_mem j
   obtain ⟨r, hr⟩ := exists_stdVec_of_mem_roots hj
@@ -547,7 +547,7 @@ theorem spFrame_ne_pairFlip (hφ : Function.Injective φ₁)
   have hv1 := spFrame_eq_one_of_levi h2 hn h hφ hv hρ
   rw [hv1] at hvr
   have key := congrFun (hvr (Pi.single o 1)) o
-  rw [map_one, Module.End.one_apply] at key
+  rw [map_one, one_apply_eq_self] at key
   change toStd (n + 1) (Pi.single o 1) o = spSgnOn {o, t} o * toStd (n + 1) (Pi.single o 1) o
     at key
   have hval : toStd (n + 1) (Pi.single o 1) o ≠ 0 := by

@@ -3,8 +3,6 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8AdjOps
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
@@ -154,6 +152,7 @@ theorem isSimpleRep_adj : IsSimpleRep (adjRep F) :=
   e8Datum.isSimpleRep_of_fixU (p := 2) (adjRep F) (y := rootVec .E8 F e8Theta)
     (fun _ hx => adjRep_fixU hx) orbitSpan_adj
 
+omit [CharP F 2] in
 theorem rootVec_theta_ne_zero : rootVec .E8 F e8Theta ≠ 0 := by
   rw [rootVec_eq_single isRoot_theta]
   intro h
@@ -184,8 +183,8 @@ theorem heckeT_adj (i : Fin Tag.E8.rank) (v : AdjMod F) :
   rw [heckeT_chevDatum]
   have hU : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
   rw [hU, Finset.sum_pair (by decide)]
-  simp only [map_mul, Module.End.mul_apply, adjRep_xC, adjRep_nC, map_zero, map_one, xOp_zero,
-    Module.End.one_apply]
+  simp only [map_mul, mul_apply_eq_comp, adjRep_xC, adjRep_nC, map_zero, map_one, xOp_zero,
+    one_apply_eq_self]
 
 theorem rootVec_add_self (v : AdjMod F) : v + v = 0 := by
   rw [← two_smul F v, CharTwo.two_eq_zero, zero_smul]
@@ -220,7 +219,7 @@ theorem adj_isChevType (χ : adjointGroup .E8 (ZMod 2) → F)
     IsChevType .E8 (ZMod 2) 2 exists_weyl_neg_E8 (adjRep F) (rootVec .E8 F e8Theta)
       χ (Finset.univ.erase n8) := by
   refine ⟨rootVec_theta_mem_fixU, rootVec_theta_ne_zero, fun h hh => ?_, fun i => ?_⟩
-  · rw [hχ h hh, one_smul, torus_eq_one hh, map_one, Module.End.one_apply]
+  · rw [hχ h hh, one_smul, torus_eq_one hh, map_one, one_apply_eq_self]
   · have hχ' : ∀ t : (ZMod 2)ˣ, χ (dC .E8 (ZMod 2) i t) = 1 := fun t => hχ _ (dC_mem_H i t)
     simp only [Finset.mem_erase, Finset.mem_univ, and_true, hχ', implies_true, true_and]
     by_cases hi : i = n8
@@ -232,6 +231,7 @@ theorem adj_isChevType (χ : adjointGroup .E8 (ZMod 2) → F)
     · simp only [ne_eq, hi, not_false_eq_true, true_iff]
       exact heckeT_adj_theta_of_ne hi
 
+omit [CharP F 2] in
 theorem finrank_adjMod : Module.finrank F (AdjMod F) = 248 := by
   rw [Module.finrank_finsupp_self, ← Nat.card_eq_fintype_card, Nat.card_sum, Nat.card_fin,
     Nat.card_eq_fintype_card (α := {v : Fin Tag.E8.rank → ℤ // IsRoot .E8 v}), card_isRoot]

@@ -51,7 +51,7 @@ theorem X_abelian_of_qH_eq (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = cent
   set S : Subgroup A45 := (X.subgroupOf (H z)).map (qH D) with hS
   have hSle : S ≤ Subgroup.centralizer ({xabRho} : Set A45) := by
     rintro _ ⟨e, he, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hρq, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hρq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact mem_centralizer_singleton_iff.mp (hXρ _ (Subgroup.mem_subgroupOf.mp he))

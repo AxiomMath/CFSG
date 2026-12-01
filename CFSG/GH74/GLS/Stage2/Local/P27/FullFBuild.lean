@@ -127,11 +127,7 @@ theorem DihQuot.conj {x : G} (h : DihQuot x) (g : G) : DihQuot (g * x * g⁻¹) 
       intro y hy
       have h1 := hRC ((hmem y).1 hy)
       rw [mem_centralizer_singleton_iff] at h1 ⊢
-      have e1 : (g * y * g⁻¹) * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-      have e2 : (g * x * g⁻¹) * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-      rw [e1, e2] at h1
-      have := mul_left_cancel (mul_right_cancel h1)
-      exact this
+      exact (Commute.conj_iff g).mp h1
     have hR2' : IsPGroup 2 ↥(cmap g⁻¹ R') := hR2.of_surjective e.toMonoidHom e.surjective
     have hRJ' : cmap g⁻¹ R' ⊓ Jx x = ⊥ := by
       rw [eq_bot_iff]

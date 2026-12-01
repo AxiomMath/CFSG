@@ -20,21 +20,21 @@ theorem cd_one : cd (1 : AutA6) = Core.cid := code_one
 theorem cd_injective : Function.Injective cd := fun _ _ h => Subtype.ext (code_injective h)
 
 theorem code_nodup (σ : P10) : (code σ).Nodup := by
-  unfold code
+  unfold A6Facts.code
   rw [List.nodup_ofFn]
   intro i j h
   exact σ.injective (Fin.ext (by simpa using h))
 
 theorem code_inv (σ : P10) : code σ⁻¹ = invC (code σ) := by
   apply List.ext_getElem
-  · simp [code, invC]
+  · simp [A6Facts.code, invC]
   · intro j h1 h2
-    have hj : j < 10 := by simpa [code] using h1
-    have hk : (σ⁻¹ ⟨j, hj⟩ : Fin 10).val < (code σ).length := by simp [code]
+    have hj : j < 10 := by simpa [A6Facts.code] using h1
+    have hk : (σ⁻¹ ⟨j, hj⟩ : Fin 10).val < (code σ).length := by simp [A6Facts.code]
     have hLHS : (code σ⁻¹)[j] = (σ⁻¹ ⟨j, hj⟩ : Fin 10).val := by
-      simp only [code, List.getElem_ofFn]
+      simp only [A6Facts.code, List.getElem_ofFn]
     have h3 : (code σ)[(σ⁻¹ ⟨j, hj⟩ : Fin 10).val]'hk = j := by
-      simp only [code, List.getElem_ofFn]; simp
+      simp only [A6Facts.code, List.getElem_ofFn]; simp
     have hmem : j ∈ code σ := h3 ▸ List.getElem_mem hk
     have hlt : (code σ).idxOf j < (code σ).length := List.idxOf_lt_length_of_mem hmem
     have e1 : (code σ)[(code σ).idxOf j]'hlt = j := List.getElem_idxOf hlt

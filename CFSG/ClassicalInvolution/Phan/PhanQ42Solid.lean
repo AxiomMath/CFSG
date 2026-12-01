@@ -100,8 +100,7 @@ theorem PhanJK.solidOf_sup (v : V8 K) :
     simp only [map_smul, map_sub, hJ.sq, smul_smul]
     match_scalars
     all_goals field_simp
-    all_goals
-      first
+    first
       | linear_combination hl2
   refine ⟨(2 : K)⁻¹ • (v + (lam D)⁻¹ • J v), ?_,
     conj D ((2 : K)⁻¹ • (v - (lam D)⁻¹ • J v)), ?_, ?_⟩
@@ -109,8 +108,7 @@ theorem PhanJK.solidOf_sup (v : V8 K) :
     simp only [map_smul, map_add, hJ.sq, smul_smul]
     match_scalars
     all_goals field_simp
-    all_goals
-      first
+    first
       | linear_combination hl2
       | linear_combination (-1) * hl2
   · rw [mem_solidOf, ← hJ.rat, hu, conj_smul, map_neg, tau_lam, neg_neg]

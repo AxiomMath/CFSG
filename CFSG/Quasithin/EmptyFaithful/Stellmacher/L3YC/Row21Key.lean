@@ -79,7 +79,7 @@ theorem map_mem_of_odd_complement {V B : Subgroup X} [V.Normal] (hodd : Odd (Nat
     have h3 : u⁻¹ * e * u * e⁻¹ ∈ V := by
       have : u⁻¹ * e * u * e⁻¹ = u⁻¹ * (e * u * e⁻¹) := by group
       rw [this]
-      exact V.mul_mem (V.inv_mem hu) (Subgroup.Normal.conj_mem ‹V.Normal› u hu e)
+      exact V.mul_mem (V.inv_mem hu) (Subgroup.Normal.conj_mem u hu e)
     have h4 := hBV _ h2 h3
     have h5 : e * u * e⁻¹ = u := by
       have : u⁻¹ * (e * u * e⁻¹) = 1 := by rw [← h4]; group

@@ -57,7 +57,7 @@ theorem exists_five_pieces_kernels {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr
       rw [LinearMap.mem_ker, hNa_apply]
       have : ∀ i : ℕ, ρ (a ^ i) (ρ a w - w) = ρ (a ^ (i + 1)) w - ρ (a ^ i) w := by
         intro i
-        rw [map_sub, ← LinearEquiv.mul_apply, ← map_mul, ← pow_succ]
+        rw [map_sub, ← mul_apply_eq_comp, ← map_mul, ← pow_succ]
       simp only [this]
       rw [Finset.sum_range_sub (fun i => ρ (a ^ i) w) p, hGp a, pow_zero, map_one]
       simp
@@ -200,7 +200,7 @@ theorem polar_sumOver (B : LinearMap.BilinForm K V) (ρ : G →* (V ≃ₗ[K] V)
     intro g
     have h := hρB g⁻¹ (ρ g u) u'
     have e : ρ g⁻¹ (ρ g u) = u := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
     rw [e] at h
     exact h.symm
   simp only [sumOver_def, map_sum, LinearMap.sum_apply, apply_ite, map_zero]

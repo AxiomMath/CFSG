@@ -128,7 +128,7 @@ private theorem kl_pow_apply {F : Submodule (ZMod 5) V} (x : V ≃ₗ[ZMod 5] V)
   induction k with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     show x (v + n • (x v - v)) = _
     rw [map_add, map_nsmul, hxF _ (hphi v), succ_nsmul]
     abel
@@ -197,7 +197,7 @@ private theorem kl_same_line {L5 L6 M : Submodule (ZMod 5) V} (x : V ≃ₗ[ZMod
   have hphi5 : x m5 - m5 ≠ 0 := fun h =>
     hne5 (hinj m5 (Submodule.mem_sup_left hm5) (sub_eq_zero.mp h))
   have hnz : (⟨x m5 - m5, h5 m5 hm5⟩ : M) ≠ 0 := fun h => hphi5 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hnz).mp dM ⟨x m6 - m6, h6 m6 hm6⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hnz).mp dM ⟨x m6 - m6, h6 m6 hm6⟩
   have hc' : c • x m5 - c • m5 = x m6 - m6 := by
     rw [← smul_sub]; exact congrArg Subtype.val hc
   have hz : m6 - c • m5 = 0 := by

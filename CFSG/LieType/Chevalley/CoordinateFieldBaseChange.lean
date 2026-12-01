@@ -43,7 +43,7 @@ private theorem baseChangeEnd_apply (A : Module.End R (RootModule τ R)) (x : Ro
   map_one' := Finsupp.lhom_ext' fun b => LinearMap.ext_ring (by
     simp [LinearMap.comp_apply, Finsupp.lsingle_apply, baseChangeEnd_single])
   map_mul' A B := Finsupp.lhom_ext' fun b => LinearMap.ext_ring (by
-    simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, baseChangeEnd_single, Module.End.mul_apply]
+    simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, baseChangeEnd_single, mul_apply_eq_comp]
     exact baseChangeEnd_apply f A (B (Finsupp.single b 1)))
 
 @[expose] def baseChangeGL : ModGL τ R →* ModGL τ S :=

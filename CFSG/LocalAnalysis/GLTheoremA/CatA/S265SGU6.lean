@@ -93,10 +93,13 @@ private theorem two_pow_mul_odd_inj {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
   have hu' : ¬ 2 ∣ u := by have := Nat.odd_iff.mp hu; omega
   have hv' : ¬ 2 ∣ v := by have := Nat.odd_iff.mp hv; omega
   have hab : a = b := by
-    have h1 := congrArg (padicValNat 2) h
-    rwa [padicValNat.mul (by positivity) hu.pos.ne', padicValNat.mul (by positivity) hv.pos.ne',
-      padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hu',
-      padicValNat.eq_zero_of_not_dvd hv', add_zero, add_zero] at h1
+    have h1 := congrArg (multiplicity 2) h
+    rw [Nat.multiplicity_mul (pow_ne_zero a (by norm_num)) hu.pos.ne',
+      Nat.multiplicity_mul (pow_ne_zero b (by norm_num)) hv.pos.ne',
+      Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hu', multiplicity_eq_zero_of_not_dvd hv',
+      add_zero, add_zero] at h1
+    exact h1
   subst hab
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 

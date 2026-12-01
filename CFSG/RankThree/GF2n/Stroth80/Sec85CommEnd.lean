@@ -436,7 +436,7 @@ theorem sec85_centralizer_le_Z0 (h34 : Stroth34Statement) (h51 : Stroth51Stateme
       mul_mem' := by
         rintro S S' ⟨c, hc1⟩ ⟨c', hc2⟩
         refine ⟨c + c', fun e => ?_⟩
-        rw [LinearEquiv.mul_apply, hc2, map_add, map_smul, hc1, hc1, hψψ, smul_zero, add_zero,
+        rw [mul_apply_eq_comp, hc2, map_add, map_smul, hc1, hc1, hψψ, smul_zero, add_zero,
           add_smul]
         abel
       one_mem' := ⟨0, fun e => by simp⟩

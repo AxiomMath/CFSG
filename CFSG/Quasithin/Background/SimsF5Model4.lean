@@ -517,7 +517,8 @@ theorem m4_Tt_card_le :
     have h2 : m4Kap2 ∈ TDot ⊓ Subgroup.centralizer ({tDot} : Set GL6) := by
       rw [h]
       exact m4_Kap2_mem_TDot
-    have h3 := Subgroup.mem_centralizer_singleton_iff.1 h2.2
+    have h3 : m4Kap2 * tDot = tDot * m4Kap2 :=
+      (Subgroup.mem_centralizer_singleton_iff.1 h2.2).eq
     revert h3
     decide
   have := m4_two_mul_card_le (inf_le_left : TDot ⊓ Subgroup.centralizer ({tDot} : Set GL6) ≤ TDot)

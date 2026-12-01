@@ -29,7 +29,7 @@ abbrev WeightTorus (k : Type u) [Field k] (r : ℕ) :=
 
 abbrev coordinateImage {H K : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     (f : H →ₐc[k] K) : Subgroup (RationalGroup H) :=
-  (TauCeti.AlgHom.mapDomain (A := k) f).range
+  (BialgHom.mapDomain (A := k) f).range
 
 omit [IsAlgClosed k] in
 theorem disjoint_of_semisimplePoints_of_unipotentPoints
@@ -66,11 +66,11 @@ theorem coordinateImage_stable_of_equivariant
     (H K : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (σ : H →ₐc[k] H) (τ : K →ₐc[k] K) (f : H →ₐc[k] K)
     (hf : f.comp σ = τ.comp f) :
-    ∀ x ∈ coordinateImage f, TauCeti.AlgHom.mapDomain σ x ∈ coordinateImage f := by
+    ∀ x ∈ coordinateImage f, BialgHom.mapDomain σ x ∈ coordinateImage f := by
   rintro _ ⟨x, rfl⟩
-  refine ⟨TauCeti.AlgHom.mapDomain τ x, ?_⟩
-  rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
-    ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, hf]
+  refine ⟨BialgHom.mapDomain τ x, ?_⟩
+  rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
+    ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, hf]
 
 structure StableTriangularCoordinates
     (H : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (σ : H →ₐc[k] H) where
@@ -124,8 +124,8 @@ structure StableTriangularCoordinates
   inversionPositive : ∀ n, inversion n ⊆ (coordinateImage positiveMap.hom : Set (RationalGroup H))
   inversionStable : ∀ n ∈ Subgroup.normalizer
       (coordinateImage torusMap : Set (RationalGroup H)),
-    ∀ v ∈ inversion n, TauCeti.AlgHom.mapDomain σ v ∈
-      inversion (TauCeti.AlgHom.mapDomain σ n)
+    ∀ v ∈ inversion n, BialgHom.mapDomain σ v ∈
+      inversion (BialgHom.mapDomain σ n)
   bruhatCover : ∀ g : RationalGroup H,
     ∃ u ∈ coordinateImage positiveMap.hom,
     ∃ n ∈ Subgroup.normalizer
@@ -157,19 +157,19 @@ abbrev negativeGroup : Subgroup (RationalGroup H) :=
 abbrev normalizer : Subgroup (RationalGroup H) := Subgroup.normalizer (D.torus : Set _)
 
 abbrev fixed (_D : StableTriangularCoordinates H σ) : Subgroup (RationalGroup H) :=
-  TauCeti.fixedSubgroup (TauCeti.AlgHom.mapDomain σ)
+  TauCeti.fixedSubgroup (BialgHom.mapDomain σ)
 
 abbrev connectedGenerators : Subgroup (RationalGroup H) :=
   (D.torus ⊓ D.fixed) ⊔ (D.positiveGroup ⊓ D.fixed) ⊔ (D.negativeGroup ⊓ D.fixed)
 
 omit [IsAlgClosed k] in
 theorem positiveUnipotent (x : RationalGroup D.positive) :
-    TauCeti.HopfAlgebra.IsUnipotentPoint (TauCeti.AlgHom.mapDomain D.positiveMap.hom x) :=
+    TauCeti.HopfAlgebra.IsUnipotentPoint (BialgHom.mapDomain D.positiveMap.hom x) :=
   (D.positiveUnipotentPoints x).mapDomain D.positiveMap.hom
 
 omit [IsAlgClosed k] in
 theorem negativeUnipotent (x : RationalGroup D.negative) :
-    TauCeti.HopfAlgebra.IsUnipotentPoint (TauCeti.AlgHom.mapDomain D.negativeMap.hom x) :=
+    TauCeti.HopfAlgebra.IsUnipotentPoint (BialgHom.mapDomain D.negativeMap.hom x) :=
   (D.negativeUnipotentPoints x).mapDomain D.negativeMap.hom
 
 omit [IsAlgClosed k] in
@@ -194,14 +194,14 @@ theorem torusDisjointNegative :
 
 omit [IsAlgClosed k] in
 theorem positiveStable : ∀ x ∈ coordinateImage D.positiveMap.hom,
-    TauCeti.AlgHom.mapDomain σ x ∈ coordinateImage D.positiveMap.hom :=
+    BialgHom.mapDomain σ x ∈ coordinateImage D.positiveMap.hom :=
   coordinateImage_stable_of_equivariant H D.positive σ D.positiveAut
     D.positiveMap.hom D.positiveEquivariant
 
 omit [IsAlgClosed k] in
 theorem normalizerStable : ∀ n ∈ D.normalizer,
-    TauCeti.AlgHom.mapDomain σ n ∈ D.normalizer := by
-  let α := TauCeti.AlgHom.mapDomain (A := k) σ
+    BialgHom.mapDomain σ n ∈ D.normalizer := by
+  let α := BialgHom.mapDomain (A := k) σ
   have hstable : ∀ t ∈ D.torus, α t ∈ D.torus :=
     coordinateImage_stable_of_equivariant H (WeightTorus k D.rank) σ D.torusAut
       D.torusMap D.torusEquivariant
@@ -209,10 +209,10 @@ theorem normalizerStable : ∀ n ∈ D.normalizer,
     rintro _ ⟨t, rfl⟩
     obtain ⟨u, hu⟩ :=
       (bijective_mapDomain_permutationTorusAut D.weightPerm D.torusAut D.torusOnWeight).2 t
-    refine ⟨TauCeti.AlgHom.mapDomain D.torusMap u, ⟨u, rfl⟩, ?_⟩
-    change TauCeti.AlgHom.mapDomain σ (TauCeti.AlgHom.mapDomain D.torusMap u) = _
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, D.torusEquivariant,
-      TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply, hu]
+    refine ⟨BialgHom.mapDomain D.torusMap u, ⟨u, rfl⟩, ?_⟩
+    change BialgHom.mapDomain σ (BialgHom.mapDomain D.torusMap u) = _
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, D.torusEquivariant,
+      BialgHom.mapDomain_comp, MonoidHom.comp_apply, hu]
   have hforward : ∀ n ∈ D.normalizer, ∀ t ∈ D.torus,
       α n * t * (α n)⁻¹ ∈ D.torus := by
     intro n hn t ht
@@ -260,42 +260,44 @@ theorem fixedBorel_intersection_semisimple
       D.fixedNegativeBorel (CommAlgCat.of k k)) :
     TauCeti.HopfAlgebra.IsSemisimplePoint x := by
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom
-  have hpos : TauCeti.AlgHom.mapDomain q x ∈
+  have hpos : BialgHom.mapDomain q x ∈
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj D.positiveBorel (CommAlgCat.of k k) := by
     exact (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-          (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
+          (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
           D.positiveBorel (CommAlgCat.of k k) x).mp hxpos
-  have hneg : TauCeti.AlgHom.mapDomain q x ∈
+  have hneg : BialgHom.mapDomain q x ∈
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj D.negativeBorel (CommAlgCat.of k k) := by
     exact (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-          (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
+          (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
           D.negativeBorel (CommAlgCat.of k k) x).mp hxneg
-  have htor : TauCeti.AlgHom.mapDomain q x ∈ D.torus := by
-    change TauCeti.AlgHom.mapDomain q x ∈ coordinateImage D.torusMap
+  have htor : BialgHom.mapDomain q x ∈ D.torus := by
+    change BialgHom.mapDomain q x ∈ coordinateImage D.torusMap
     rw [← D.opposite]
     exact ⟨hpos, hneg⟩
   obtain ⟨t, ht⟩ := htor
-  have hss : TauCeti.HopfAlgebra.IsSemisimplePoint (TauCeti.AlgHom.mapDomain q x) := by
+  have hss : TauCeti.HopfAlgebra.IsSemisimplePoint (BialgHom.mapDomain q x) := by
     rw [← ht]
     exact (TauCeti.DiagonalizableGroup.isSemisimplePoint t).mapDomain D.torusMap
+  have hss' := hss
+  rw [BialgHom.mapDomain_apply] at hss'
   exact (TauCeti.HopfAlgebra.isSemisimplePoint_mapDomain_iff_of_surjective q
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj (fixedHopfIdeal H σ)) x).mp hss
+    (CommHopfAlgCat.mkQuotient_surjective H.obj (fixedHopfIdeal H σ)) x).mp hss'
 
 omit [IsAlgClosed k] in
 theorem fixed_le_positive_sup_normalizer :
     D.fixed ≤ (D.positiveGroup ⊓ D.fixed) ⊔ (D.normalizer ⊓ D.fixed) := by
-  exact fixedSubgroup_le_sup_of_bruhat_coordinates (TauCeti.AlgHom.mapDomain σ)
+  exact fixedSubgroup_le_sup_of_bruhat_coordinates (BialgHom.mapDomain σ)
     D.positiveGroup D.normalizer D.inversion D.inversionPositive
     D.positiveStable D.normalizerStable D.inversionStable D.bruhatCover D.bruhatUnique
 
 omit [IsAlgClosed k] in
-theorem torus_stable : ∀ t ∈ D.torus, TauCeti.AlgHom.mapDomain σ t ∈ D.torus := by
+theorem torus_stable : ∀ t ∈ D.torus, BialgHom.mapDomain σ t ∈ D.torus := by
   exact coordinateImage_stable_of_equivariant H (WeightTorus k D.rank) σ D.torusAut
     D.torusMap D.torusEquivariant
 
 omit [IsAlgClosed k] in
 theorem negative_stable : ∀ u ∈ D.negativeGroup,
-    TauCeti.AlgHom.mapDomain σ u ∈ D.negativeGroup := by
+    BialgHom.mapDomain σ u ∈ D.negativeGroup := by
   exact coordinateImage_stable_of_equivariant H D.negative σ D.negativeAut
     D.negativeMap.hom D.negativeEquivariant
 
@@ -305,7 +307,7 @@ theorem fixed_positiveBorel_points :
       (CommAlgCat.of k k) ⊓ D.fixed =
       (D.torus ⊓ D.fixed) ⊔ (D.positiveGroup ⊓ D.fixed) := by
   rw [D.positiveBorelPoints]
-  exact sup_inf_fixedSubgroup_eq (TauCeti.AlgHom.mapDomain σ) D.torus D.positiveGroup
+  exact sup_inf_fixedSubgroup_eq (BialgHom.mapDomain σ) D.torus D.positiveGroup
     D.torusNormalizesPositive D.torusDisjointPositive D.torus_stable D.positiveStable
 
 omit [IsAlgClosed k] in
@@ -314,7 +316,7 @@ theorem fixed_negativeBorel_points :
       (CommAlgCat.of k k) ⊓ D.fixed =
       (D.torus ⊓ D.fixed) ⊔ (D.negativeGroup ⊓ D.fixed) := by
   rw [D.negativeBorelPoints]
-  exact sup_inf_fixedSubgroup_eq (TauCeti.AlgHom.mapDomain σ) D.torus D.negativeGroup
+  exact sup_inf_fixedSubgroup_eq (BialgHom.mapDomain σ) D.torus D.negativeGroup
     D.torusNormalizesNegative D.torusDisjointNegative D.torus_stable D.negative_stable
 
 omit [IsAlgClosed k] in
@@ -341,11 +343,11 @@ theorem fixed_factors_connected (h3 : (3 : k) ≠ 0)
   let := D.positiveSmooth
   let := D.negativeSmooth
   let : ConnectedSpace (PrimeSpectrum D.positive) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k D.positive.obj
-      D.positiveConnected
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace
+      (H := D.positive.obj) D.positiveConnected
   let : ConnectedSpace (PrimeSpectrum D.negative) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k D.negative.obj
-      D.negativeConnected
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace
+      (H := D.negative.obj) D.negativeConnected
   let : IsDomain D.positive := CFSG.isDomain_of_smooth_of_connected (k := k) D.positive
   let : IsDomain D.negative := CFSG.isDomain_of_smooth_of_connected (k := k) D.negative
   have hP : (D.positiveAut.comp D.positiveAut).comp D.positiveAut = BialgHom.id k _ :=
@@ -354,12 +356,16 @@ theorem fixed_factors_connected (h3 : (3 : k) ≠ 0)
     cube_of_equivariant_surjective hσ _ _ D.negativeMap.hom D.negativeSurjective D.negativeEquivariant
   have hPU : ∀ x : RationalGroup D.positive, TauCeti.HopfAlgebra.IsUnipotentPoint x := by
     intro x
+    have h := D.positiveUnipotent x
+    rw [BialgHom.mapDomain_apply] at h
     exact (TauCeti.HopfAlgebra.isUnipotentPoint_mapDomain_iff_of_surjective
-      D.positiveMap.hom D.positiveSurjective x).mp (D.positiveUnipotent x)
+      D.positiveMap.hom D.positiveSurjective x).mp h
   have hNU : ∀ x : RationalGroup D.negative, TauCeti.HopfAlgebra.IsUnipotentPoint x := by
     intro x
+    have h := D.negativeUnipotent x
+    rw [BialgHom.mapDomain_apply] at h
     exact (TauCeti.HopfAlgebra.isUnipotentPoint_mapDomain_iff_of_surjective
-      D.negativeMap.hom D.negativeSurjective x).mp (D.negativeUnipotent x)
+      D.negativeMap.hom D.negativeSurjective x).mp h
   exact ⟨connectedSpace_fixedCoordinate_permutation_torus D.weightPerm D.torusAut D.torusOnWeight,
     connectedSpace_fixedCoordinate_of_unipotent_three D.positive hPU h3 D.positiveAut hP,
     connectedSpace_fixedCoordinate_of_unipotent_three D.negative hNU h3 D.negativeAut hN⟩
@@ -407,12 +413,12 @@ theorem connectedGenerators_le_component_kernel (h3 : (3 : k) ≠ 0)
     D.connectedGenerators ≤
       ((TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom (fixedCoordinate H σ)
           (CommAlgCat.of k k)).ker).map
-        (TauCeti.AlgHom.mapDomain (A := k)
+        (BialgHom.mapDomain (A := k)
           (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom) := by
   let F := fixedCoordinate H σ
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom
   let P := ((TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom F
-    (CommAlgCat.of k k)).ker).map (TauCeti.AlgHom.mapDomain (A := k) q)
+    (CommAlgCat.of k k)).ker).map (BialgHom.mapDomain (A := k) q)
   have hconn := D.fixed_factors_connected h3 hσ
   have htor : D.torus ⊓ D.fixed ≤ P :=
     fixed_image_le_component_kernel H (WeightTorus k D.rank) σ D.torusAut
@@ -439,7 +445,7 @@ theorem connectedSpace_fixedCoordinate (h3 : (3 : k) ≠ 0)
         (D.torus ⊓ D.fixed) ⊔ (D.positiveGroup ⊓ D.fixed)).trans le_sup_left) hN)
   apply connectedSpace_of_componentPointsHom_eq_one F
   intro x
-  have hx : TauCeti.AlgHom.mapDomain q x ∈ D.fixed := fixedCoordinate_point_fixed H σ x
+  have hx : BialgHom.mapDomain q x ∈ D.fixed := fixedCoordinate_point_fixed H σ x
   obtain ⟨y, hy, hxy⟩ := D.connectedGenerators_le_component_kernel h3 hσ (hgen hx)
   have heq : y = x := TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj
     (fixedHopfIdeal H σ) (CommAlgCat.of k k) hxy
@@ -464,41 +470,41 @@ theorem connectedSpace_fixedPositiveBorel (h3 : (3 : k) ≠ 0)
   apply Subgroup.map_injective
     (TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj (fixedHopfIdeal H σ) (CommAlgCat.of k k))
   have hleft : (TauCeti.CommHopfAlgCat.quotientPointsSubgroup F.obj D.fixedPositiveBorel
-        (CommAlgCat.of k k)).map (TauCeti.AlgHom.mapDomain (A := k) q) =
+        (CommAlgCat.of k k)).map (BialgHom.mapDomain (A := k) q) =
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj D.positiveBorel
         (CommAlgCat.of k k) ⊓ D.fixed := by
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
       exact ⟨(TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-            (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
+            (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
             D.positiveBorel (CommAlgCat.of k k) y).mp hy,
         fixedCoordinate_point_fixed H σ y⟩
     · rintro ⟨hxB, hxF⟩
-      have hx : x ∈ (TauCeti.AlgHom.mapDomain (A := k) q).range := by
+      have hx : x ∈ (BialgHom.mapDomain (A := k) q).range := by
         rw [fixedCoordinate_points_range]
         exact hxF
       obtain ⟨y, rfl⟩ := hx
       exact ⟨y, (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-            (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
+            (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
             D.positiveBorel (CommAlgCat.of k k) y).mpr hxB, rfl⟩
   change (TauCeti.CommHopfAlgCat.quotientPointsSubgroup F.obj D.fixedPositiveBorel
-      (CommAlgCat.of k k)).map (TauCeti.AlgHom.mapDomain (A := k) q) = _
+      (CommAlgCat.of k k)).map (BialgHom.mapDomain (A := k) q) = _
   rw [hleft, Subgroup.map_sup]
   have htor := fixedCoordinateMap_range_map_eq_inf H (WeightTorus k D.rank) σ D.torusAut
     (_root_.CommHopfAlgCat.ofHom D.torusMap) D.torusEquivariant D.torusSurjective
   have hpos := fixedCoordinateMap_range_map_eq_inf H D.positive σ D.positiveAut
     D.positiveMap D.positiveEquivariant D.positiveSurjective
   change (coordinateImage D.fixedTorusMap.hom).map
-      (TauCeti.AlgHom.mapDomain (A := k) q) = D.torus ⊓ D.fixed at htor
+      (BialgHom.mapDomain (A := k) q) = D.torus ⊓ D.fixed at htor
   change (coordinateImage D.fixedPositiveMap.hom).map
-      (TauCeti.AlgHom.mapDomain (A := k) q) = D.positiveGroup ⊓ D.fixed at hpos
+      (BialgHom.mapDomain (A := k) q) = D.positiveGroup ⊓ D.fixed at hpos
   change (TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj D.positiveBorel
       (CommAlgCat.of k k) ⊓ D.fixed) =
     (coordinateImage (H := F) (K := fixedCoordinate (WeightTorus k D.rank) D.torusAut)
-      D.fixedTorusMap.hom).map (TauCeti.AlgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q) ⊔
+      D.fixedTorusMap.hom).map (BialgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q) ⊔
     (coordinateImage (H := F) (K := fixedCoordinate D.positive D.positiveAut)
-      D.fixedPositiveMap.hom).map (TauCeti.AlgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q)
+      D.fixedPositiveMap.hom).map (BialgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q)
   rw [htor, hpos]
   exact D.fixed_positiveBorel_points
 
@@ -521,41 +527,41 @@ theorem connectedSpace_fixedNegativeBorel (h3 : (3 : k) ≠ 0)
   apply Subgroup.map_injective
     (TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj (fixedHopfIdeal H σ) (CommAlgCat.of k k))
   have hleft : (TauCeti.CommHopfAlgCat.quotientPointsSubgroup F.obj D.fixedNegativeBorel
-        (CommAlgCat.of k k)).map (TauCeti.AlgHom.mapDomain (A := k) q) =
+        (CommAlgCat.of k k)).map (BialgHom.mapDomain (A := k) q) =
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj D.negativeBorel
         (CommAlgCat.of k k) ⊓ D.fixed := by
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
       exact ⟨(TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-            (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
+            (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
             D.negativeBorel (CommAlgCat.of k k) y).mp hy,
         fixedCoordinate_point_fixed H σ y⟩
     · rintro ⟨hxB, hxF⟩
-      have hx : x ∈ (TauCeti.AlgHom.mapDomain (A := k) q).range := by
+      have hx : x ∈ (BialgHom.mapDomain (A := k) q).range := by
         rw [fixedCoordinate_points_range]
         exact hxF
       obtain ⟨y, rfl⟩ := hx
       exact ⟨y, (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-            (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
+            (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ))
             D.negativeBorel (CommAlgCat.of k k) y).mpr hxB, rfl⟩
   change (TauCeti.CommHopfAlgCat.quotientPointsSubgroup F.obj D.fixedNegativeBorel
-      (CommAlgCat.of k k)).map (TauCeti.AlgHom.mapDomain (A := k) q) = _
+      (CommAlgCat.of k k)).map (BialgHom.mapDomain (A := k) q) = _
   rw [hleft, Subgroup.map_sup]
   have htor := fixedCoordinateMap_range_map_eq_inf H (WeightTorus k D.rank) σ D.torusAut
     (_root_.CommHopfAlgCat.ofHom D.torusMap) D.torusEquivariant D.torusSurjective
   have hneg := fixedCoordinateMap_range_map_eq_inf H D.negative σ D.negativeAut
     D.negativeMap D.negativeEquivariant D.negativeSurjective
   change (coordinateImage D.fixedTorusMap.hom).map
-      (TauCeti.AlgHom.mapDomain (A := k) q) = D.torus ⊓ D.fixed at htor
+      (BialgHom.mapDomain (A := k) q) = D.torus ⊓ D.fixed at htor
   change (coordinateImage D.fixedNegativeMap.hom).map
-      (TauCeti.AlgHom.mapDomain (A := k) q) = D.negativeGroup ⊓ D.fixed at hneg
+      (BialgHom.mapDomain (A := k) q) = D.negativeGroup ⊓ D.fixed at hneg
   change (TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj D.negativeBorel
       (CommAlgCat.of k k) ⊓ D.fixed) =
     (coordinateImage (H := F) (K := fixedCoordinate (WeightTorus k D.rank) D.torusAut)
-      D.fixedTorusMap.hom).map (TauCeti.AlgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q) ⊔
+      D.fixedTorusMap.hom).map (BialgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q) ⊔
     (coordinateImage (H := F) (K := fixedCoordinate D.negative D.negativeAut)
-      D.fixedNegativeMap.hom).map (TauCeti.AlgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q)
+      D.fixedNegativeMap.hom).map (BialgHom.mapDomain (H₁ := H) (H₂ := F) (A := k) q)
   rw [htor, hneg]
   exact D.fixed_negativeBorel_points
 
@@ -569,7 +575,7 @@ theorem positiveBorel_stable : ∀ x ∈ D.positiveBorel, σ x ∈ D.positiveBor
   apply mem_ideal_map_of_points_stable H D.positiveBorel σ
   intro x hx
   rw [D.positiveBorelPoints] at hx ⊢
-  have hsup : (D.torus ⊔ D.positiveGroup).map (TauCeti.AlgHom.mapDomain σ) ≤
+  have hsup : (D.torus ⊔ D.positiveGroup).map (BialgHom.mapDomain σ) ≤
       D.torus ⊔ D.positiveGroup := by
     rw [Subgroup.map_sup]
     apply sup_le
@@ -589,7 +595,7 @@ theorem negativeBorel_stable : ∀ x ∈ D.negativeBorel, σ x ∈ D.negativeBor
   apply mem_ideal_map_of_points_stable H D.negativeBorel σ
   intro x hx
   rw [D.negativeBorelPoints] at hx ⊢
-  have hsup : (D.torus ⊔ D.negativeGroup).map (TauCeti.AlgHom.mapDomain σ) ≤
+  have hsup : (D.torus ⊔ D.negativeGroup).map (BialgHom.mapDomain σ) ≤
       D.torus ⊔ D.negativeGroup := by
     rw [Subgroup.map_sup]
     apply sup_le
@@ -608,7 +614,7 @@ theorem smooth_fixedPositiveBorel (h3 : (3 : k) ≠ 0)
   have he := quotientCoordinateEnd_equivariant H D.positiveBorel σ D.positiveBorel_stable
   have hτ := cube_of_equivariant_surjective hσ B τ
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H D.positiveBorel).hom.hom
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj D.positiveBorel) he
+    (CommHopfAlgCat.mkQuotient_surjective H.obj D.positiveBorel) he
   have hsm : Algebra.Smooth k B :=
     (TauCeti.smoothCommHopfAlgProperty_iff _).mp
       ((TauCeti.HopfIdeal.isBorelOverAlgClosed_iff k H D.positiveBorel).mp D.isPositiveBorel).2.1.smooth
@@ -625,7 +631,7 @@ theorem smooth_fixedNegativeBorel (h3 : (3 : k) ≠ 0)
   have he := quotientCoordinateEnd_equivariant H D.negativeBorel σ D.negativeBorel_stable
   have hτ := cube_of_equivariant_surjective hσ B τ
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H D.negativeBorel).hom.hom
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj D.negativeBorel) he
+    (CommHopfAlgCat.mkQuotient_surjective H.obj D.negativeBorel) he
   have hsm : Algebra.Smooth k B :=
     (TauCeti.smoothCommHopfAlgProperty_iff _).mp
       ((TauCeti.HopfIdeal.isBorelOverAlgClosed_iff k H D.negativeBorel).mp D.isNegativeBorel).2.1.smooth

@@ -120,7 +120,7 @@ theorem isOddPrimePower_card [Finite F] {p f : ℕ} (hp : p.Prime) (hpodd : Odd 
 
 theorem dihedralGroup_not_isPerfect (z : ℕ) : ¬ Group.IsPerfect (DihedralGroup z) := by
   intro h
-  have hle := Abelianization.commutator_subset_ker (dihedralSign z)
+  have hle := Group.Abelianization.commutator_le_ker (dihedralSign z)
   rw [h.commutator_eq_top, top_le_iff] at hle
   have hmem : (DihedralGroup.sr 0 : DihedralGroup z) ∈ (dihedralSign z).ker := by
     rw [hle]

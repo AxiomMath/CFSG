@@ -107,8 +107,8 @@ theorem prod_expansion {ρ : Type*} (lev : ι → ℤ) {d : ℤ} (hd : 0 < d) (L
     have key := xops_step (E a) (c a)
       (((L.map fun γ => (1 : Module.End K (ι →₀ K)) + c γ • E γ).prod) (Finsupp.single b 1))
       (Finsupp.single b 1) (L.map fun γ => c γ • E γ (Finsupp.single b 1)).sum
-    simp only [List.map_cons, List.prod_cons, List.sum_cons, Module.End.mul_apply,
-      LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply]
+    simp only [List.map_cons, List.prod_cons, List.sum_cons, mul_apply_eq_comp,
+      LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply]
     rw [key]
     exact hmem
 

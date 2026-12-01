@@ -342,7 +342,7 @@ theorem linGammaEven_of_model {M Q Z B X : Subgroup G} {x : G} {n m : ℕ} {V₁
       obtain ⟨q, hq, z₀, hz₀, rfl⟩ := exists_comm_rep A H hxM hyQ hyC
       refine ⟨hyQ, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have hz : z₀ * x = x * z₀ := (mul_inv_eq_iff_eq_mul.mp (hxZ z₀ hz₀)).symm
-      rw [mul_assoc, hz, ← mul_assoc, hcomm_x q hq, mul_assoc]
+      rw [commute_iff_eq, mul_assoc, hz, ← mul_assoc, hcomm_x q hq, mul_assoc]
   refine ⟨?_, ?_⟩
   · rw [Kx_eq hs h12, hCx, hpow, hkerdim, hn1]
   ·

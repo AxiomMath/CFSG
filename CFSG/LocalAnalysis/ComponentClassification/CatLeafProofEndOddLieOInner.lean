@@ -119,7 +119,7 @@ theorem inner_split_data [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
       ((mem_matrixIsometries_iff Q W.val).mp (matrixDerived_le_isometries Q W.2))
   have hsquare : ∀ x, matrixLinearEquiv W.val (matrixLinearEquiv W.val x) = (c : K) • x := by
     intro x
-    rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, hc]
+    rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, hc]
     exact LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar c x
   have hnonscalar : ∀ a : K,
       (matrixLinearEquiv W.val).toLinearMap ≠ a • (1 : Module.End K (Fin d → K)) := by

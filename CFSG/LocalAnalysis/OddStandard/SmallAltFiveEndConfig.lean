@@ -25,7 +25,8 @@ variable {X : Type*} [Group X] {t : X}
 theorem map_centralizer_singleton {Y : Type*} [Group Y] (e : X ≃* Y) (t : X) :
     (centralizer ({t} : Set X)).map e.toMonoidHom = centralizer ({e t} : Set Y) := by
   ext y
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   constructor
   · intro hc
     have := congrArg e hc
@@ -82,6 +83,7 @@ theorem false_of_twoConstrained (h : FiveConfig t) {Q : Subgroup X}
   obtain ⟨L, hLC, hLn, ⟨e⟩⟩ := h.exists_comp
   have hQc : ∀ c ∈ centralizer ({t} : Set X), ∀ q ∈ Q, c * q * c⁻¹ ∈ Q :=
     fun c hc q hq => (mem_normalizer_iff.1 (hQn hc) q).1 hq
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup L := e.isSimpleGroup
   have hnorm : ((L ⊓ Q).subgroupOf L).Normal := by
     refine ⟨fun n hn g => ?_⟩

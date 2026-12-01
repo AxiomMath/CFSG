@@ -23,8 +23,8 @@ theorem m24_rsOk : rsOk CFSG.KD.M24R.T CFSG.KD.M24R.P (nat_lit 4) (nat_lit 24) C
     (rsChain_cons CFSG.KJ4.M24G.rep1 (rsChain_cons CFSG.KJ4.M24G.rep2
       (rsChain_nil CFSG.KJ4.M24G.next))))
 
-theorem m24_gens : TauCeti.Sporadic.m24Presentation.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.m24Presentation_generatorNames]
+theorem m24_gens : TauCeti.Sporadic.m24Presentation.generatorCount = 2 :=
+  TauCeti.Sporadic.m24Presentation_generatorCount
 
 theorem m24_small : sigSmall CFSG.KBAlt.M24.rels = true := by quickRfl
 

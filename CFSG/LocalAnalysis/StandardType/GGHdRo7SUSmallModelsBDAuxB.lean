@@ -89,9 +89,9 @@ lemma hdRo7SmBDAux_reflD_prod {m : ℕ}
   obtain ⟨hφ, hform⟩ := hr
   apply hdRo7SmBDAux_ext b
   intro k
-  rw [LinearEquiv.mul_apply, hdRo7SmBDAux_permMap_apply, hform, hdRo7SmBDAux_smDual_smul,
+  rw [mul_apply_eq_comp, hdRo7SmBDAux_permMap_apply, hform, hdRo7SmBDAux_smDual_smul,
     hdRo7SmBDAux_smDual_add, hdRo7SmBDAux_smDual_basis b hb, hdRo7SmBDAux_smDual_basis b hb,
-    LinearEquiv.mul_apply, hdRo7SmBDAux_sgn_apply, map_smul, hdRo7SmBDAux_sgn_apply]
+    mul_apply_eq_comp, hdRo7SmBDAux_sgn_apply, map_smul, hdRo7SmBDAux_sgn_apply]
   by_cases hk1 : k = j1
   · rw [hk1]
     simp only [Equiv.swap_apply_left, ite_eq_right (Ne.symm hne), zero_add]
@@ -138,7 +138,7 @@ lemma hdRo7SmBDAux_list_prod_signPair_apply {m : ℕ}
   induction l with
   | nil => simp
   | cons j l ih =>
-    simp only [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, map_smul,
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, map_smul,
       hdRo7SmBDAux_sgn_apply, smul_smul]
     congr 1
     ring
@@ -190,7 +190,7 @@ noncomputable def hdRo7SmBDAux_evenSubgroup {m : ℕ}
         · intro i _; rfl
       rw [hre, hcprod, mul_one]
     · intro i
-      rw [LinearEquiv.mul_apply, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
+      rw [mul_apply_eq_comp, ha', map_smul, ha, Equiv.Perm.mul_apply, smul_smul]
   inv_mem' := by
     rintro a ⟨σ, c, hc, hcprod, ha⟩
     refine ⟨σ.symm, fun j => c (σ.symm j), ?_, ?_, ?_⟩
@@ -282,7 +282,7 @@ lemma hdRo7SmBDAux_evenPred_mem {m : ℕ}
       (l.map (fun j => hdRo7SmBDAux_sgn b i0 * hdRo7SmBDAux_sgn b j)).prod := by
     apply hdRo7SmBDAux_ext b
     intro k
-    rw [LinearEquiv.mul_apply, ha' k, happly k, map_smul, hdRo7SmBDAux_permMap_apply]
+    rw [mul_apply_eq_comp, ha' k, happly k, map_smul, hdRo7SmBDAux_permMap_apply]
   rw [hdecomp]
   exact Subgroup.mul_mem _ (hperm σ) hDmem
 

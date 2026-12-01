@@ -45,11 +45,11 @@ theorem finrank_range_sub_eq_four {K : Type} [Field K] (S : QSpace K)
     rw [← two_smul K x, h2K, zero_smul]
   have hT2 : ∀ e : S.E, T (T e) = e := fun e => by
     have h := congrArg (fun g : S.E ≃ₗ[K] S.E => g e) hTT
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hNN : ((T : S.E →ₗ[K] S.E) - 1) * ((T : S.E →ₗ[K] S.E) - 1) = 0 := by
     apply LinearMap.ext
     intro e
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply, LinearEquiv.coe_coe, map_sub, hT2]
     have hab : ∀ x y : S.E, x - y - (y - x) = (x - y) + (x - y) := fun x y => by abel
     rw [hab]
@@ -62,7 +62,7 @@ theorem finrank_range_sub_eq_four {K : Type} [Field K] (S : QSpace K)
     have hN : (T : S.E →ₗ[K] S.E) - 1 = c • β := by
       apply LinearMap.ext
       intro e
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.smul_apply,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply,
         LinearEquiv.coe_coe]
       rw [hc e]
       abel

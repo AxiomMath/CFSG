@@ -178,17 +178,17 @@ theorem noncyclic3_of_facts {S : Type*} [Group S] [Finite S] (hF : U43CountingFa
     rw [hm, ← (P3 : Subgroup X).card_mul_index] at h
     exact h27 P3 (Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow_left 3 (hcop P3)) h)
   have h81 : 81 ∣ X.index := by
-    have hv : padicValNat 3 m + padicValNat 3 X.index = 6 := by
-      rw [← padicValNat.mul hm0.ne' hn0, hmn,
+    have hv : multiplicity 3 m + multiplicity 3 X.index = 6 := by
+      rw [← Nat.multiplicity_mul hm0.ne' hn0, hmn,
         show (3265920 : ℕ) = 3 ^ 6 * 4480 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
-    have hvm : padicValNat 3 m < 3 := by
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
+    have hvm : multiplicity 3 m < 3 := by
       by_contra h
-      have h3m := (padicValNat_dvd_iff_le (p := 3) (n := 3) hm0.ne').2 (by omega)
+      have h3m := (multiplicity_dvd_iff_le (p := 3) (n := 3) hm0.ne').2 (by omega)
       norm_num at h3m
       exact hm27 h3m
-    have h81 := (padicValNat_dvd_iff_le (p := 3) (n := 4) hn0).2 (by omega)
+    have h81 := (multiplicity_dvd_iff_le (p := 3) (n := 4) hn0).2 (by omega)
     norm_num at h81
     exact h81
   have hmdvd : m ∣ 3265920 := Dvd.intro _ hmn

@@ -72,7 +72,7 @@ theorem perfect_le_index_two {G : Type u} [Group G] [Finite G]
   have hker : q.ker = ⊤ := by
     apply top_unique
     rw [← Group.IsPerfect.commutator_eq_top (G := L)]
-    exact Abelianization.commutator_subset_ker q
+    exact Group.Abelianization.commutator_le_ker q
   intro x hx
   apply (QuotientGroup.eq_one_iff x).mp
   exact MonoidHom.mem_ker.mp (show (⟨x, hx⟩ : L) ∈ q.ker by rw [hker]; trivial)

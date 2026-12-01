@@ -413,7 +413,7 @@ theorem original_ordered_pair_complete_local_transport
     rw [← het, (MulAut.conj g).orderOf_eq]
     exact ht
   have hti : t ∈ C i := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h := congrArg (MulAut.conj g) hcomm.eq
     simpa only [map_mul, het, hes] using h.symm
   have hine : i ≠ t := by

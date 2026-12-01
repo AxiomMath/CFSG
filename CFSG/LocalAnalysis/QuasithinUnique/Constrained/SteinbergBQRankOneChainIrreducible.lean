@@ -14,11 +14,11 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
 theorem inv_apply_apply (t : LinearMap.GeneralLinearGroup F V) (x : V) :
     ((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) ((t : V →ₗ[F] V) x) = x := by
-  rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem apply_inv_apply (t : LinearMap.GeneralLinearGroup F V) (x : V) :
     (t : V →ₗ[F] V) (((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) x) = x := by
-  rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
 
 variable {t : LinearMap.GeneralLinearGroup F V} {v : V} {φ : Dual F V}
 
@@ -73,7 +73,7 @@ theorem closure_preserves {D : Set (LinearMap.GeneralLinearGroup F V)}
     exact hu
   | mul x y _ _ hx hy =>
     intro u hu
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact hx _ (hy u hu)
 
 theorem eq_zero_of_span_eq_top {S : Set (Dual F V)} (hS : Submodule.span F S = ⊤) {u : V}
@@ -132,7 +132,7 @@ theorem rank_one_generator_chain_irreducibility_criterion {F V : Type*} [Field F
   classical
   have h : ∀ t ∈ (D : Set (LinearMap.GeneralLinearGroup F V)), ∀ x,
       (t : V →ₗ[F] V) x - x = φ t x • v t := fun t ht x => by
-    rw [← hvφ t ht x, LinearMap.sub_apply, Module.End.one_apply]
+    rw [← hvφ t ht x, LinearMap.sub_apply, one_apply_eq_self]
   set edge : LinearMap.GeneralLinearGroup F V → LinearMap.GeneralLinearGroup F V → Prop :=
     fun a b => a ∈ D ∧ b ∈ D ∧ φ a (v b) ≠ 0 with hedge
   have hpath : ∀ s ∈ D, ∀ t ∈ D, Relation.ReflTransGen edge s t →

@@ -207,22 +207,22 @@ theorem c2_reflSign_holds : C2ReflSignLeaf := by
         hdRo7CSignRAux_z_neg_axis_sub b hca
       set r' : V ≃ₗ[ZMod 3] V := z * r * z with hr'_def
       have hr'_0 : r' (b 0) = -b 0 + a := by
-        rw [hr'_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hz0, hr0, hz_neg_axis_sub]
+        rw [hr'_def, mul_apply_eq_comp, mul_apply_eq_comp, hz0, hr0, hz_neg_axis_sub]
       have hr'_i : ∀ i, i ≠ 0 → r' (b i) = b i := by
         intro i hi
-        rw [hr'_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hzi i hi, map_neg, hri i hi,
+        rw [hr'_def, mul_apply_eq_comp, mul_apply_eq_comp, hzi i hi, map_neg, hri i hi,
           map_neg, hzi i hi, neg_neg]
       have hr'A : r' ∈ A := by
         rw [hr'_def]
         exact A.mul_mem (A.mul_mem hzA hNF.hr) hzA
       set t : V ≃ₗ[ZMod 3] V := r * r' with ht_def
       have ht_0 : t (b 0) = b 0 - a := by
-        rw [ht_def, LinearEquiv.mul_apply, hr'_0, map_add, map_neg, hr0, hra, neg_sub,
+        rw [ht_def, mul_apply_eq_comp, hr'_0, map_add, map_neg, hr0, hra, neg_sub,
           sub_neg_eq_add]
         rw [show (a + b 0) + a = b 0 + (a + a) by abel, hdRo7CSignRAux_add_self a, sub_eq_add_neg]
       have ht_i : ∀ i, i ≠ 0 → t (b i) = b i := by
         intro i hi
-        rw [ht_def, LinearEquiv.mul_apply, hr'_i i hi, hri i hi]
+        rw [ht_def, mul_apply_eq_comp, hr'_i i hi, hri i hi]
       have hmap_t : (t : V →ₗ[ZMod 3] V) = LinearMap.id - (b.coord 0).smulRight a := by
         refine b.ext (fun i => ?_)
         change t (b i) = (LinearMap.id - (b.coord 0).smulRight a : V →ₗ[ZMod 3] V) (b i)

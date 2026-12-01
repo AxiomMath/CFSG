@@ -192,7 +192,7 @@ theorem linear_square_field_action
     refine ⟨k, inferInstance, by rw [hk, hfs], φ, fun l y hy i j => ?_⟩
     have hyl : y = cv l := Subtype.ext hy
     rw [hyl, hφcv, sl2FieldAction_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, Matrix.map_apply]
+      Matrix.map_apply]
     exact hfrob _
   have hrange : ∀ g : SL(2, k),
       g ∈ (Matrix.SpecialLinearGroup.map (fixedField a.right).subtype).range ↔
@@ -202,7 +202,7 @@ theorem linear_square_field_action
     · rintro ⟨B, rfl⟩
       ext i j
       simp only [sl2FieldAction_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-        RingHom.mapMatrix_apply, Matrix.map_apply]
+        Matrix.map_apply]
       exact (mem_fixedField_iff a.right _).mp (B i j).2
     · intro hg
       have hentry (i j : Fin 2) : a.right (g i j) = g i j :=

@@ -317,7 +317,7 @@ theorem toEnd_mul
     [CharP K 2] (A B : ℕ) : toEnd K (mul A B) = toEnd K A * toEnd K B := by
   refine ext_posVec fun c hc => ?_
   rw [dim_F4] at hc
-  rw [Module.End.mul_apply, toEnd_posVec _ hc, toEnd_posVec _ hc, colVec, colVec,
+  rw [mul_apply_eq_comp, toEnd_posVec _ hc, toEnd_posVec _ hc, colVec, colVec,
     toEnd_sum_smul_posVec]
   calc ∑ p ∈ Finset.range 52, bitK K ((mul A B).testBit (52 * c + p)) • posVec ReeTag.F4.tag K p
       = ∑ p ∈ Finset.range 52, ∑ q ∈ Finset.range 52,
@@ -441,7 +441,7 @@ theorem elt_one_posVec
     LinearMap.add_apply, dataD]
   simp only [ite_true, show (1 : ℕ) ≠ 0 by decide,
     show (2 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 0 by decide, ite_false,
-    show (1 : ℕ) ≤ 3 by decide, show (2 : ℕ) ≤ 3 by decide, le_refl, Module.End.one_apply,
+    show (1 : ℕ) ≤ 3 by decide, show (2 : ℕ) ≤ 3 by decide, le_refl, one_apply_eq_self,
     entriesOp_posVec _ hc', vecOf_cons, vecOf_append, Int.cast_one, one_smul, add_assoc]
 
 theorem toEnd_pack_eltBits
@@ -469,7 +469,7 @@ theorem toEnd_oneBits
   refine ext_posVec fun c hc => ?_
   rw [dim_F4] at hc
   rw [oneBits, toEnd_pack_posVec K _ hc, getD_map_range hc, bitVec_two_pow hc,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 variable (K) in
 def HasBits

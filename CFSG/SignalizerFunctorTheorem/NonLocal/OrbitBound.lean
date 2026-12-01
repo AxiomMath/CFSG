@@ -80,13 +80,13 @@ theorem pow_le_card_of_normalizing {X Γ : Type*} [Group X] [Group Γ] (φ : Γ 
         hw ⟨n ^ (i : ℕ) * a * (n ^ (i : ℕ))⁻¹, hpow i a a.2⟩
       have h3 : ρ (a : Γ) (ρ ((n ^ (i : ℕ))⁻¹) w) =
           ρ ((n ^ (i : ℕ))⁻¹) (ρ (n ^ (i : ℕ) * a * (n ^ (i : ℕ))⁻¹) w) := by
-        rw [← Module.End.mul_apply, h1, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
       rw [h3, h2, map_smul]
     have hw0' : ∀ i : Fin r, ρ ((n ^ (i : ℕ))⁻¹) w ≠ 0 := by
       intro i h
       apply hw0
       have h1 : ρ (n ^ (i : ℕ)) (ρ ((n ^ (i : ℕ))⁻¹) w) = w := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       rw [← h1, h, map_zero]
     by_cases hinj : Function.Injective (fun i : Fin r => χi i)
     · exfalso
@@ -186,7 +186,7 @@ theorem pow_le_card_of_normalizing {X Γ : Type*} [Group X] [Group Γ] (φ : Γ 
     have h2 : ρ e₀⁻¹ w = χ ⟨e₀⁻¹, E.inv_mem he₀⟩ • w := hw ⟨e₀⁻¹, E.inv_mem he₀⟩
     have h3 : χ ⟨e₀⁻¹, E.inv_mem he₀⟩ = (χ ⟨e₀, he₀⟩)⁻¹ := hχ.inv ⟨e₀, he₀⟩
     have h4 : ρ (n * e₀ * n⁻¹ * e₀⁻¹) w = ρ (n * e₀ * n⁻¹) (ρ e₀⁻¹ w) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     rw [h4, h2, map_smul, h1, smul_smul, h3, hχ']
     simp [inv_mul_cancel₀ (hχ.ne_zero ⟨e₀, he₀⟩)]
   have hρg1 : ρ (n * e₀ * n⁻¹ * e₀⁻¹) = 1 := by rw [hρg, one_smul]

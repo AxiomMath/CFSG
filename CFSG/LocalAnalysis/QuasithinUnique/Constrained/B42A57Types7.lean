@@ -57,6 +57,7 @@ theorem trans7_disjoint : ∀ t ∈ trans7t, ∀ s ∈ trans7t, t ≠ s →
     ∃ a b c d : Fin 7, [a, b, c, d].Nodup ∧ tab (swap a b) = t ∧ tab (swap c d) = s := by
   decide +kernel
 
+set_option synthInstance.maxSize 4096 in
 theorem rank3_cases : ∀ a ∈ l7t, ∀ b ∈ l7t, ∀ c ∈ l7t,
     a ≠ List.range 7 → b ≠ List.range 7 → b ≠ a → c ≠ List.range 7 → c ≠ a → c ≠ b →
     c ≠ tmul a b → tmul a b = tmul b a → tmul a c = tmul c a → tmul b c = tmul c b →

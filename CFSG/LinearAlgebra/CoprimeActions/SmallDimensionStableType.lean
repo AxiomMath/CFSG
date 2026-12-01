@@ -41,7 +41,7 @@ theorem twist_iso {F : Type*} [Field F]
       rfl
   have hTn : ∀ x, (⇑T)^[q] x = x := by
     intro x
-    rw [← LinearEquiv.coe_pow, hT]; rfl
+    rw [← FunLike.coe_pow_eq_iterate, hT]; rfl
   have hmem : ∀ n (X : Submodule F[E] ρ.asModule) y,
       y ∈ (tw T')^[n] X ↔ ∃ x ∈ X, (⇑T')^[n] x = y := by
     intro n

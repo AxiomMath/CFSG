@@ -58,7 +58,7 @@ theorem avgMap_comm {g : V ≃ₗ[ZMod 2] V} (hg : ∀ n ∈ N, g * n = n * g) (
   let := Fintype.ofFinite N
   rw [avgMap_apply, avgMap_apply, map_sum]
   refine Finset.sum_congr rfl fun n _ => ?_
-  rw [← LinearEquiv.mul_apply, hg n n.2, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, hg n n.2, mul_apply_eq_comp]
 
 theorem polar_avgMap {q : QuadraticForm (ZMod 2) V} (hN : N ≤ orthogonalGroup q) (x y : V) :
     polar q (avgMap N x) y = polar q x (avgMap N y) := by
@@ -68,7 +68,7 @@ theorem polar_avgMap {q : QuadraticForm (ZMod 2) V} (hN : N ≤ orthogonalGroup 
   refine Fintype.sum_equiv (Equiv.inv N) _ _ fun n => ?_
   rw [← h1, ← h1]
   have h2 := polar_map_of_mem_orthogonalGroup (hN n.2) x (((n⁻¹ : N) : V ≃ₗ[ZMod 2] V) y)
-  rw [← LinearEquiv.mul_apply] at h2
+  rw [← mul_apply_eq_comp] at h2
   have h3 : ((n : V ≃ₗ[ZMod 2] V) * (n⁻¹ : N)) = 1 := by
     rw [Subgroup.coe_inv, mul_inv_cancel]
   rw [h3] at h2
@@ -163,7 +163,7 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
   set K := B ⊓ fixingSubgroup (V ≃ₗ[ZMod 2] V) (U : Set V) with hKdef
   have hKmem : ∀ g, g ∈ K ↔ g ∈ B ∧ ∀ u ∈ U, g u = u := fun g => mem_inf_fixingSubgroup_iff
   have hcommute : ∀ g ∈ B, ∀ k ∈ B, ∀ v, g (k v) = k (g v) := fun g hg k hk v => by
-    rw [← LinearEquiv.mul_apply, hcomm g hg k hk, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hcomm g hg k hk, mul_apply_eq_comp]
   have hker_inv : ∀ φ : V →ₗ[ZMod 2] V, (∀ k ∈ B, ∀ v, φ (k v) = k (φ v)) →
       ∀ k ∈ B, ∀ u ∈ U ⊓ LinearMap.ker φ, k u ∈ U ⊓ LinearMap.ker φ := by
     intro φ hφ k hk u hu
@@ -171,7 +171,7 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
     refine ⟨hUinv k hk u hu.1, ?_⟩
     rw [LinearMap.mem_ker, hφ k hk, LinearMap.mem_ker.1 hu.2, map_zero]
   have hcube_apply : ∀ g ∈ B, ∀ v, g (g (g v)) = v := fun g hg v => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_three', hcube g hg]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_three', hcube g hg]
     rfl
   obtain ⟨g, hgB, hgK⟩ : ∃ g ∈ B, g ∉ K := by
     by_contra hcon
@@ -246,7 +246,7 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
       rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe] at h2
       exact sub_eq_zero.1 h2
   have hinv_apply : ∀ (x : V ≃ₗ[ZMod 2] V) (v : V), x⁻¹ (x v) = v := fun x v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hcover : ∀ b ∈ B, b ∈ K ∨ g⁻¹ * b ∈ K ∨ (g ^ 2)⁻¹ * b ∈ K := by
     intro b hb
@@ -254,10 +254,10 @@ theorem relIndex_inf_fixingSubgroup_eq_three {B : Subgroup (V ≃ₗ[ZMod 2] V)}
     · exact Or.inl hbK
     rcases hcases b hb hbK with h | h
     · refine Or.inr (Or.inl ((hKmem _).2 ⟨B.mul_mem (B.inv_mem hgB) hb, fun u hu => ?_⟩))
-      rw [LinearEquiv.mul_apply, h u hu, hinv_apply]
+      rw [mul_apply_eq_comp, h u hu, hinv_apply]
     · refine Or.inr (Or.inr ((hKmem _).2
         ⟨B.mul_mem (B.inv_mem (B.pow_mem hgB 2)) hb, fun u hu => ?_⟩))
-      rw [LinearEquiv.mul_apply, h u hu, ← LinearEquiv.mul_apply g g, ← pow_two, hinv_apply]
+      rw [mul_apply_eq_comp, h u hu, ← mul_apply_eq_comp g g, ← pow_two, hinv_apply]
   have hgK2 : g ^ 2 ∉ K := fun h => hgK ((pow_two_mem_iff_of_pow_three (hcube g hgB)).1 h)
   have key : ∀ x y : B, (QuotientGroup.mk x : ↥B ⧸ K.subgroupOf B) = QuotientGroup.mk y ↔
       (x : V ≃ₗ[ZMod 2] V)⁻¹ * y ∈ K := fun x y => by
@@ -317,7 +317,7 @@ variable {q : QuadraticForm (ZMod 2) V} {B : Subgroup (V ≃ₗ[ZMod 2] V)}
 
 theorem apply_comm (hB : KernelBlockHyp q B) {g h : V ≃ₗ[ZMod 2] V} (hg : g ∈ B) (hh : h ∈ B)
     (v : V) : g (h v) = h (g v) := by
-  rw [← LinearEquiv.mul_apply, hB.comm g hg h hh, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, hB.comm g hg h hh, mul_apply_eq_comp]
 
 theorem apply_mem_fixedSub (hB : KernelBlockHyp q B) {N : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hNB : N ≤ B) {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ B) {v : V} (hv : v ∈ fixedSub N) :
@@ -332,9 +332,9 @@ theorem eq_zero_of_fixed (hB : KernelBlockHyp q B) {N : Subgroup (V ≃ₗ[ZMod 
     rcases mem_or_of_relIndex_eq_three hidx hcB hcN (hB.cube c hcB) hb with h | h | h
     · exact hv b h
     · have e : b = c * (c⁻¹ * b) := by group
-      rw [e, LinearEquiv.mul_apply, hv _ h, hcv]
+      rw [e, mul_apply_eq_comp, hv _ h, hcv]
     · have e : b = c ^ 2 * ((c ^ 2)⁻¹ * b) := by group
-      rw [e, LinearEquiv.mul_apply, hv _ h, pow_two, LinearEquiv.mul_apply, hcv, hcv]
+      rw [e, mul_apply_eq_comp, hv _ h, pow_two, mul_apply_eq_comp, hcv, hcv]
   rw [hB.fix] at hvB
   exact (Submodule.mem_bot _).1 hvB
 
@@ -342,7 +342,7 @@ theorem add_add_eq_zero (hB : KernelBlockHyp q B) {N : Subgroup (V ≃ₗ[ZMod 2
     (hNB : N ≤ B) (hidx : N.relIndex B = 3) {c : V ≃ₗ[ZMod 2] V} (hcB : c ∈ B) (hcN : c ∉ N)
     {v : V} (hv : v ∈ fixedSub N) : v + c v + c (c v) = 0 := by
   have hc3 : c (c (c v)) = v := by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_three', hB.cube c hcB]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_three', hB.cube c hcB]
     rfl
   refine hB.eq_zero_of_fixed hidx hcB hcN ?_ ?_
   · exact add_mem (add_mem hv (hB.apply_mem_fixedSub hNB hcB hv))
@@ -871,11 +871,11 @@ theorem apply_block_cases (hB : KernelBlockHyp q B) {N : Subgroup (V ≃ₗ[ZMod
   · right
     left
     have e : b = c * (c⁻¹ * b) := by group
-    rw [e, LinearEquiv.mul_apply, hx _ h]
+    rw [e, mul_apply_eq_comp, hx _ h]
   · right
     right
     have e : b = c ^ 2 * ((c ^ 2)⁻¹ * b) := by group
-    rw [e, LinearEquiv.mul_apply, hx _ h, pow_two, LinearEquiv.mul_apply]
+    rw [e, mul_apply_eq_comp, hx _ h, pow_two, mul_apply_eq_comp]
 
 theorem exists_block_planes (hb : (polarBilin q).Nondegenerate) (hB : KernelBlockHyp q B)
     {N : Subgroup (V ≃ₗ[ZMod 2] V)} (hNB : N ≤ B) (hidx : N.relIndex B = 3) :
@@ -1106,10 +1106,10 @@ theorem mem_map_conj_iff {g x : V ≃ₗ[ZMod 2] V} {N : Subgroup (V ≃ₗ[ZMod
 theorem fixedSub_map_conj (g : V ≃ₗ[ZMod 2] V) (N : Subgroup (V ≃ₗ[ZMod 2] V)) :
     fixedSub (N.map (MulAut.conj g).toMonoidHom) = (fixedSub N).map (g : V →ₗ[ZMod 2] V) := by
   have hgg : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have hgg' : ∀ v, g⁻¹ (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hsymm : ∀ v, g.symm v = g⁻¹ v := fun v => rfl
   ext x
@@ -1118,12 +1118,12 @@ theorem fixedSub_map_conj (g : V ≃ₗ[ZMod 2] V) (N : Subgroup (V ≃ₗ[ZMod 
   · intro h n hn
     have h1 := h (g * n * g⁻¹) (mem_map_conj_iff.2 (by
       rwa [show g⁻¹ * (g * n * g⁻¹) * g = n by group]))
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
     calc n (g⁻¹ x) = g⁻¹ (g (n (g⁻¹ x))) := (hgg' _).symm
       _ = g⁻¹ x := by rw [h1]
   · intro h μ hμ
     have h1 := h _ (mem_map_conj_iff.1 hμ)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
     calc μ x = g (g⁻¹ (μ (g (g⁻¹ x)))) := by rw [hgg, hgg]
       _ = x := by rw [h1, hgg]
 

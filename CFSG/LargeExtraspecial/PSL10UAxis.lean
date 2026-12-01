@@ -57,7 +57,7 @@ theorem exists_eq_hermTransvection [FiniteDimensional F W] (hB : B.IsSymm)
     rintro rfl
     exact ht1 (suEnd_injective (by rw [map_one]; exact sub_eq_zero.mp hD))
   have hTx : ∀ x, suEnd B t (suEnd B t x) = x := fun x => by
-    rw [← Module.End.mul_apply, hTT, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hTT, one_apply_eq_self]
   have hDx : ∀ x, D x = suEnd B t x - x := fun x => by rw [← hD]; rfl
   have hDadj : ∀ x y, B (D x) y = B x (D y) := by
     intro x y
@@ -78,7 +78,7 @@ theorem exists_eq_hermTransvection [FiniteDimensional F W] (hB : B.IsSymm)
   have hwfix' : ∀ g ∈ timmesfeldFStar (centralizer ({t} : Set (sesqSpecialUnitaryGroup B))),
       suEnd B g w = w := fun g hg => hwfix ⟨g, hg⟩
   have hww : B w w = 0 := by
-    rw [← hu, hDadj, ← Module.End.mul_apply, hDD, LinearMap.zero_apply, map_zero]
+    rw [← hu, hDadj, ← mul_apply_eq_comp, hDD, LinearMap.zero_apply, map_zero]
   have hc1 : (1 : F) + hF.bar 1 = 0 := by
     rw [map_one]
     exact CharTwo.add_self_eq_zero 1
@@ -89,12 +89,12 @@ theorem exists_eq_hermTransvection [FiniteDimensional F W] (hB : B.IsSymm)
   have hs : suEnd B s = hermTransvection B w 1 := rfl
   have hV1 : suEnd B s - 1 = D * (B w).smulRight u := by
     ext x
-    rw [hs, LinearMap.sub_apply, hermTransvection_apply, Module.End.one_apply,
-      add_sub_cancel_left, Module.End.mul_apply, LinearMap.smulRight_apply, map_smul, hu, one_mul]
+    rw [hs, LinearMap.sub_apply, hermTransvection_apply, one_apply_eq_self,
+      add_sub_cancel_left, mul_apply_eq_comp, LinearMap.smulRight_apply, map_smul, hu, one_mul]
   have hV2 : suEnd B s - 1 = (B u).smulRight w * D := by
     ext x
-    rw [hs, LinearMap.sub_apply, hermTransvection_apply, Module.End.one_apply,
-      add_sub_cancel_left, Module.End.mul_apply, LinearMap.smulRight_apply, ← hDadj, hu, one_mul]
+    rw [hs, LinearMap.sub_apply, hermTransvection_apply, one_apply_eq_self,
+      add_sub_cancel_left, mul_apply_eq_comp, LinearMap.smulRight_apply, ← hDadj, hu, one_mul]
   have hVD : (suEnd B s - 1) * D = 0 := by rw [hV2, mul_assoc, hDD, mul_zero]
   have hDV : D * (suEnd B s - 1) = 0 := by rw [hV1, ← mul_assoc, hDD, zero_mul]
   have hst : s * t = t * s := by
@@ -125,8 +125,8 @@ theorem exists_eq_hermTransvection [FiniteDimensional F W] (hB : B.IsSymm)
       conv_lhs => rw [← hwfix' x hx]
       exact suEnd_isometry _ _ _
     ext z
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul, Module.End.mul_apply,
-      Module.End.mul_apply, hs, hermTransvection_apply, hermTransvection_apply, map_add, map_smul,
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp, hs, hermTransvection_apply, hermTransvection_apply, map_add, map_smul,
       hwfix' x hx, hxw]
   rcases eq_one_or_eq_of_centralizes_fstar hZ htZ htC1 (axisGroupOf_normal _ t hDD')
     (axisGroupOf_comm _ suEnd_injective t hDD') hsA hsc with h | h
@@ -139,7 +139,7 @@ theorem exists_eq_hermTransvection [FiniteDimensional F W] (hB : B.IsSymm)
     apply hBl
     intro z
     have h2 := LinearMap.congr_fun h1 z
-    rw [hs, hermTransvection_apply, Module.End.one_apply, add_eq_left, one_mul,
+    rw [hs, hermTransvection_apply, one_apply_eq_self, add_eq_left, one_mul,
       smul_eq_zero] at h2
     exact h2.resolve_right hw0
   · refine ⟨w, hw0, hww, ?_⟩

@@ -34,7 +34,7 @@ theorem ggQ2_dep_fixed_iff (D : GGQ2Lin 3) (S : Set D.ι) (v : D.V) :
         rcases hx with ⟨k, hk, rfl⟩
         rw [GGQ2Lin.simpleRefl, Module.reflection_apply, h k hk, zero_smul, sub_zero])
       rfl
-      (fun x y _ _ hx hy => by rw [LinearEquiv.mul_apply, hy, hx])
+      (fun x y _ _ hx hy => by rw [mul_apply_eq_comp, hy, hx])
       (fun x _ hx => by
         have h1 : x.symm (x v) = v := x.symm_apply_apply v
         rw [hx] at h1

@@ -64,7 +64,7 @@ theorem inner_smul_of_mem {Y : Set (Subgroup P)}
 theorem commutator_mem_inner_of_smul_eq [Finite K] (h2 : ringChar K ≠ 2)
     (hnd : (QuadraticMap.polarBilin (coordinateQuadPlus 4 K)).Nondegenerate)
     (hQ : ∃ v, coordinateQuadPlus 4 K v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4)
     {Y : Set (Subgroup P)} (hY : Y = plusCX 4 K ∨ Y = plusCXstar 4 K (by norm_num))
     {a b : MulAut P} (ha : a ∈ matrixProjectiveImage (coordinateQuadPlus 4 K)) (haY : a • Y = Y)
     (hb : b ∈ matrixProjectiveImage (coordinateQuadPlus 4 K)) (hbY : b • Y = Y) :

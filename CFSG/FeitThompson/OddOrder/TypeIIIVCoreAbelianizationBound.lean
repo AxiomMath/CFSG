@@ -80,7 +80,7 @@ theorem natCard_dvd_index_commutator_sub_one [Finite A] [Finite V] [Group.IsSolv
 variable {G : Type*} [Group G] {M U W₁ W₂ : Subgroup G}
 
 theorem relIndex_commutator_self_eq_natCard_abelianization (K : Subgroup G) :
-    ⁅K, K⁆.relIndex K = Nat.card (Abelianization ↥K) := by
+    ⁅K, K⁆.relIndex K = Nat.card (Group.Abelianization ↥K) := by
   rw [Subgroup.relIndex, ← commutator_eq_subgroupOf_commutator, Subgroup.index_eq_card]
   rfl
 

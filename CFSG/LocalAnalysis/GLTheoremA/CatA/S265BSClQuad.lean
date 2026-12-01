@@ -75,13 +75,13 @@ theorem glaPLayer_inf_ne_bot_of_quadratic (hF : Nat.card F = 2) (hV : finrank F 
   have hepow : ∀ (n : ℕ) (v : V), Q ((e ^ n) v) = Q v := fun n => by
     induction n with
     | zero => intro v; rfl
-    | succ n ih => intro v; rw [pow_succ, LinearEquiv.mul_apply, ih, heQ]
+    | succ n ih => intro v; rw [pow_succ, mul_apply_eq_comp, ih, heQ]
   have hae : (d * e ^ k) * e = e * (d * e ^ k) :=
     ((show Commute d e from hde).mul_left ((Commute.refl e).pow_left k)).eq
   have ha3 : (d * e ^ k) ^ 3 = 1 := by
     rw [Commute.mul_pow hdc, hd3, one_mul, ← pow_mul, mul_comm, pow_mul, he3, one_pow]
   have haQ : ∀ v, Q ((d * e ^ k) v) = Q v := fun v => by
-    rw [LinearEquiv.mul_apply, hdQ, hepow]
+    rw [mul_apply_eq_comp, hdQ, hepow]
   have hgd : ∀ g : V ≃ₗ[F] V, g * (d * e ^ k) = (d * e ^ k) * g → g * e = e * g → g * d = d * g :=
     fun g hga hge => by
       have hgek : Commute g (e ^ k) := (show Commute g e from hge).pow_right k

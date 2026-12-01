@@ -130,7 +130,7 @@ theorem twist_z_off (a : ℕ) (s t : F) :
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [twist_apply, Fintype.sum_sum_type, Fin.sum_univ_two, unitM, hermOff,
       Matrix.single_apply]
-  all_goals ring
+  ring
 
 omit [CharP F 2] in
 theorem twist_n_e1 (a : ℕ) (t : F) :
@@ -157,7 +157,7 @@ theorem twist_n_off (a : ℕ) (s t : F) :
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [twist_apply, Fintype.sum_sum_type, Fin.sum_univ_two, unitM, hermOff,
       Matrix.single_apply, CharTwo.neg_eq]
-  all_goals ring
+  ring
 
 omit [CharP F 2] in
 theorem twist_y_f0 (a : ℕ) (t : F) :
@@ -284,7 +284,7 @@ theorem wMat4_symp : (wMat4 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ *
       CFSG.ClassicalInvolution.Models.SymplecticPairs.gram F 2 := by
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [wMat4, Matrix.mul_apply, Equiv.swap_apply_def,
+    simp [wMat4, Matrix.mul_apply, Function.swap, Equiv.swap_apply_def,
       CFSG.ClassicalInvolution.Models.SymplecticPairs.gram, CharTwo.neg_eq]
 
 variable (F) in

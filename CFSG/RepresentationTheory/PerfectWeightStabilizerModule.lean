@@ -70,7 +70,7 @@ theorem apply_mem_weightSpace_charConj (E : Subgroup M) [E.Normal] (ρ : Represe
     ρ m v ∈ weightSpace E ρ (charConj E χ m) := by
   intro e
   have h : (e : M) * m = m * (m⁻¹ * e * m) := by group
-  rw [← Module.End.mul_apply, ← map_mul, h, map_mul, Module.End.mul_apply, charConj_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, h, map_mul, mul_apply_eq_comp, charConj_apply]
   rw [show ρ (m⁻¹ * e * m) v = _ from hv ⟨m⁻¹ * e * m, _⟩, map_smul]
 
 theorem weight_basis_repr_apply {ι : Type*} (E : Subgroup M) (ρ : Representation F M V)
@@ -116,8 +116,8 @@ theorem eq_repr_smul_of_mem_weightSpace {ι : Type*} (E : Subgroup M) (ρ : Repr
 theorem representation_injective (ρ : Representation F M V) (g : M) : Function.Injective (ρ g) := by
   intro x y hxy
   have := congrArg (ρ g⁻¹) hxy
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Module.End.one_apply, Module.End.one_apply] at this
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+    one_apply_eq_self, one_apply_eq_self] at this
 
 theorem exists_basis_mem_of_invariant {ι : Type*} (E : Subgroup M) (ρ : Representation F M V)
     (b : Module.Basis ι F V) (w : ι → (E →* Fˣ)) (hw : Function.Injective w)
@@ -252,17 +252,17 @@ theorem stab_fixes_base (hH : Group.IsPerfect (charStab E C χ₀)) (ρ : Repres
   let s : charStab E C χ₀ → F := fun h => b.repr (ρ h v₀) (orbitBase E C χ₀)
   have hs1 : s 1 = 1 := by
     change b.repr (ρ 1 v₀) (orbitBase E C χ₀) = 1
-    rw [map_one, Module.End.one_apply, hv₀, b.repr_self, Finsupp.single_eq_same]
+    rw [map_one, one_apply_eq_self, hv₀, b.repr_self, Finsupp.single_eq_same]
   have hsmul : ∀ h h' : charStab E C χ₀, s (h * h') = s h * s h' := by
     intro h h'
     change b.repr (ρ ((h : M) * h') v₀) (orbitBase E C χ₀) = s h * s h'
-    rw [map_mul, Module.End.mul_apply, hscal h' h'.2, map_smul, hscal h h.2, smul_smul,
+    rw [map_mul, mul_apply_eq_comp, hscal h' h'.2, map_smul, hscal h h.2, smul_smul,
       map_smul, hv₀, b.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
       mul_one, mul_comm]
   let sHom : charStab E C χ₀ →* F := { toFun := s, map_one' := hs1, map_mul' := hsmul }
   have hker : ∀ h : charStab E C χ₀, sHom.toHomUnits h = 1 := by
     intro h
-    have hle := Abelianization.commutator_subset_ker sHom.toHomUnits
+    have hle := Group.Abelianization.commutator_le_ker sHom.toHomUnits
     rw [hH.commutator_eq_top] at hle
     exact hle (Subgroup.mem_top h)
   intro h hh
@@ -308,7 +308,7 @@ theorem orbit_vector_conj (hH : Group.IsPerfect (charStab E C χ₀)) (ρ : Repr
       = ρ (orbitRep E C χ₀ μ' * ((orbitRep E C χ₀ μ')⁻¹ * (c * orbitRep E C χ₀ μ)))
           (b (orbitBase E C χ₀)) := by rw [mul_inv_cancel_left]
     _ = ρ (orbitRep E C χ₀ μ') (ρ ((orbitRep E C χ₀ μ')⁻¹ * (c * orbitRep E C χ₀ μ))
-          (b (orbitBase E C χ₀))) := by rw [map_mul, Module.End.mul_apply]
+          (b (orbitBase E C χ₀))) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (orbitRep E C χ₀ μ') (b (orbitBase E C χ₀)) := by rw [hfix]
 
 theorem exists_orbit_vector_basis (ρ : Representation F M V)
@@ -343,7 +343,7 @@ theorem orbit_basis_action (hH : Group.IsPerfect (charStab E C χ₀)) (ρ : Rep
       (hb (orbitBase E C χ₀))
     rwa [charConj_orbitRep] at this
   have h1 : ρ (e * c) (B μ) = ρ e (ρ (c * orbitRep E C χ₀ μ) (b (orbitBase E C χ₀))) := by
-    simp only [hB μ, map_mul, Module.End.mul_apply]
+    simp only [hB μ, map_mul, mul_apply_eq_comp]
   rw [h1, orbit_vector_conj E C χ₀ hH ρ b hb μ hc, ← hB]
   exact hBμ ⟨e, he⟩
 

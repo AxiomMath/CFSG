@@ -72,8 +72,8 @@ theorem symThreeDiag_congr (g B : Matrix (Fin 3) (Fin 3) (ZMod 2)) (hB : Bᵀ = 
   have h20 : B 2 0 = B 0 2 := congrFun (congrFun hB 0) 2
   have h21 : B 2 1 = B 1 2 := congrFun (congrFun hB 1) 2
   funext k
-  simp only [symThreeDiag, mul_apply, transpose_apply, mulVec, dotProduct, Fin.sum_univ_three,
-    h10, h20, h21]
+  simp only [symThreeDiag, Matrix.mul_apply, transpose_apply, mulVec, dotProduct,
+    Fin.sum_univ_three, h10, h20, h21]
   have h0 := symThree_zmod_mul_self (g k 0)
   have h1 := symThree_zmod_mul_self (g k 1)
   have h2 := symThree_zmod_mul_self (g k 2)

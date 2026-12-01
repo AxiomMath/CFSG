@@ -25,6 +25,7 @@ theorem sec12fx_le_of_alt {N S X : Subgroup G} (hS : IsPGroup 2 S)
     (hSN : S ≤ normalizer (N : Set G)) (hXY : X ≤ N ⊔ S)
     (hX : Nonempty (↥X ≃* ↥(alternatingGroup (Fin 5)))) : X ≤ N := by
   obtain ⟨e⟩ := hX
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥X := e.isSimpleGroup
   have hYN : N ⊔ S ≤ normalizer (N : Set G) := sup_le Subgroup.le_normalizer hSN
   have hnorm : ((X ⊓ N).subgroupOf X).Normal := by

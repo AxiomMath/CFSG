@@ -67,7 +67,7 @@ theorem conj_resC_mem_LmodN (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O} {y : Ct 
     resC S g haQ t y * e * (resC S g haQ t y)⁻¹ ∈ LmodN S g t := by
   obtain ⟨x, hx, hex⟩ := mem_LmodN.mp he
   refine mem_LmodN.mpr ⟨y * x * (y : S.O)⁻¹, (mem_normalizer_iff.mp hyL x).mp hx, fun v => ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← map_inv, coe_resC_apply, hex,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv, coe_resC_apply, hex,
     coe_resC_apply]
   rfl
 

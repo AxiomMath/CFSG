@@ -69,7 +69,7 @@ theorem orderOf_rho0 : orderOf rho0 = 4 := by
 theorem b0_rho0 : b0 * rho0 * b0⁻¹ = rho0⁻¹ := by decide
 
 theorem b0_not_mem_centralizer : b0 ∉ centralizer ({rho0} : Set (Perm (Fin 7))) := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]
   decide
 
 theorem sign_b0 : Perm.sign b0 = -1 := Perm.sign_swap (by decide)
@@ -81,7 +81,7 @@ theorem centralizer_rho0_eq :
   have hle : zpowers a0 ⊔ zpowers c0 ≤ centralizer ({rho0} : Set (Perm (Fin 7))) := by
     rw [sup_le_iff, zpowers_le, zpowers_le, mem_centralizer_singleton_iff,
       mem_centralizer_singleton_iff]
-    constructor <;> decide
+    constructor <;> rw [Commute, SemiconjBy] <;> decide
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [card_centralizer_rho]
   have hcN : zpowers c0 ≤ normalizer (zpowers a0 : Set (Perm (Fin 7))) := by
@@ -219,7 +219,7 @@ theorem card_P0 : Nat.card P0 = 16 := by
   omega
 
 theorem c0_mem_centralizer : c0 ∈ centralizer ({rho0} : Set (Perm (Fin 7))) := by
-  rw [mem_centralizer_singleton_iff]; decide
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]; decide
 
 theorem c0_mem_P0 : c0 ∈ P0 := by
   have h := c0_mem_centralizer
@@ -228,7 +228,7 @@ theorem c0_mem_P0 : c0 ∈ P0 := by
 
 theorem a0_mem_P0 : a0 ∈ P0 := by
   have h : a0 ∈ centralizer ({rho0} : Set (Perm (Fin 7))) := by
-    rw [mem_centralizer_singleton_iff]; decide
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]; decide
   rw [← centralizer_zpowers_eq_singleton] at h
   exact centralizer_le_normalizer _ h
 

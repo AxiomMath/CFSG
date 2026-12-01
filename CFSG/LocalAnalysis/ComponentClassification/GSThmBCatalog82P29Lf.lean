@@ -77,17 +77,27 @@ theorem cf82Prop29L4Corr : CF82Prop29L4Corr := by
   have hF : Nat.card F = q := by rw [Nat.card_eq_fintype_card, hFq]
   have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_odd (hFq ▸ hqodd)
   set m := padicValNat 2 (q + 1) with hmdef
-  have hm1 : 2 ^ m ∣ q + 1 := pow_padicValNat_dvd
-  have hm2 : ¬ 2 ^ (m + 1) ∣ q + 1 := pow_succ_padicValNat_not_dvd (by omega)
-  have hm : 2 ≤ m := (padicValNat_dvd_iff_le (by omega)).mp (by norm_num; omega)
+  have hm1 : 2 ^ m ∣ q + 1 := by
+    rw [hmdef, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (q + 1)
+  have hm2 : ¬ 2 ^ (m + 1) ∣ q + 1 := by
+    rw [hmdef, Nat.padicValNat_def]
+    exact pow_succ_multiplicity_not_dvd (p := 2) (n := q + 1) (by omega)
+  have hm : 2 ≤ m := by
+    rw [hmdef, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (by omega)).mp (by norm_num; omega)
   have hv1 : padicValNat 2 (q - 1) = 1 := by
-    rw [← Nat.factorization_def _ Nat.prime_two]
+    rw [Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_two]
     exact factorization_two_eq (by omega) (by norm_num; omega) (by norm_num; omega)
   have hv2 : padicValNat 2 (q ^ 2 - 1) = m + 1 := by
     have e2 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       zify [(by omega : 1 ≤ q), Nat.one_le_pow 2 q (by omega)]
       ring
-    rw [e2, padicValNat.mul (by omega) (by omega), hv1]
+    have h1 : multiplicity 2 (q - 1) = 1 := by
+      simpa only [Nat.padicValNat_def] using hv1
+    have h2 : multiplicity 2 (q + 1) = m := by
+      rw [← Nat.padicValNat_def, ← hmdef]
+    rw [Nat.padicValNat_def, e2, Nat.multiplicity_mul (by omega) (by omega), h1, h2]
     omega
   have hFcard : Nat.card ↥(generalizedFitting H) = Open.ordA 3 q :=
     GH74.card_of_lieModel_PSL (by norm_num) hL
@@ -97,11 +107,12 @@ theorem cf82Prop29L4Corr : CF82Prop29L4Corr := by
   have hP : Nat.card (projectiveSL 4 F) = Nat.card ↥(generalizedFitting H) :=
     (Nat.card_congr e.toEquiv).symm
   have hL1 : 2 ^ (2 * m + 3) ∣ Nat.card (projectiveSL 4 F) := by
-    rw [hP, ← hvF]
-    exact pow_padicValNat_dvd
+    rw [hP, ← hvF, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   have hL2 : ¬ 2 ^ (2 * m + 4) ∣ Nat.card (projectiveSL 4 F) := by
-    rw [hP, show 2 * m + 4 = padicValNat 2 (Nat.card ↥(generalizedFitting H)) + 1 by omega]
-    exact pow_succ_padicValNat_not_dvd Nat.card_pos.ne'
+    rw [hP, show 2 * m + 4 = padicValNat 2 (Nat.card ↥(generalizedFitting H)) + 1 by omega,
+      Nat.padicValNat_def]
+    exact pow_succ_multiplicity_not_dvd (p := 2) Nat.card_pos.ne'
   have hJcard : Nat.card (JK F neg_one_ne_zero') = Nat.card J₁ := by
     rw [← hJK, Subgroup.card_map_of_injective e.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJF).toEquiv]
@@ -118,12 +129,13 @@ theorem cf82Prop29L4Corr : CF82Prop29L4Corr := by
       rw [← hcard, show m + 3 = (m + 2) + 1 by ring, pow_succ, mul_comm (2 ^ (m + 2))]
       exact Nat.mul_dvd_mul_left 2 h
     have hv : padicValNat 2 (q ^ 2 * (q ^ 4 - 1)) = m + 2 := by
-      rw [padicValNat.mul (by positivity) h4, padicValNat.pow q 2,
-        P211.v2_odd hqodd, P211.v2_four hqodd hq3', hv2]
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) h4, Nat.multiplicity_pow q 2,
+        ← Nat.padicValNat_def, P211.v2_odd hqodd, ← Nat.padicValNat_def,
+        P211.v2_four hqodd hq3', hv2]
       ring
-    have := pow_succ_padicValNat_not_dvd (p := 2) (n := q ^ 2 * (q ^ 4 - 1))
+    have := pow_succ_multiplicity_not_dvd (p := 2) (n := q ^ 2 * (q ^ 4 - 1))
       (Nat.mul_ne_zero (by positivity) h4)
-    rw [hv] at this
+    rw [← Nat.padicValNat_def, hv] at this
     exact this h'
   have hJp : ⁅J₁, J₁⁆ = J₁ := P211.commutator_eq_of_isPComp hJC hJ
   have hJp' : ⁅JK F neg_one_ne_zero', JK F neg_one_ne_zero'⁆ = JK F neg_one_ne_zero' := by

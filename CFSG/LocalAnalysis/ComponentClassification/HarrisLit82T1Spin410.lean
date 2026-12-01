@@ -291,7 +291,7 @@ theorem La_neg_one_apply_spinAction {g : spinGroup (quadOdd 3 K)}
   have h := congrArg (spinAction (quadOdd 3 K)) hgt
   rw [map_mul, map_mul, spinAction_tSeven] at h
   have h' := LinearEquiv.congr_fun h v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hv] at h'
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hv] at h'
   exact h'.symm
 
 theorem La_neg_one_apply_e2 : (frame01 K).La (-1) (oddVec 3 K 2 true) = oddVec 3 K 2 true :=

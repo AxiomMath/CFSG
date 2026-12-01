@@ -24,7 +24,8 @@ theorem padic_card_SU3_of_mod4_three {q : ℕ} (hq4 : q % 4 = 3) (_hq2 : 2 ≤ q
 
 theorem two_le_padic_add_one {q : ℕ} (hq4 : q % 4 = 3) : 2 ≤ padicValNat 2 (q + 1) := by
   have h4 : 2 ^ 2 ∣ q + 1 := by omega
-  exact (padicValNat_dvd_iff_le (by omega)).1 h4
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le (by omega)).1 h4
 
 end Arithmetic
 
@@ -125,7 +126,8 @@ theorem exists_iota (hq4 : (p ^ f) % 4 = 3) :
   have hq2 := two_le_prime_pow_of_card' hF
   have ha := two_le_padic_add_one hq4
   have hdvd : 2 ^ padicValNat 2 (p ^ f + 1) ∣ (p ^ f) ^ 2 - 1 := by
-    have h1 : 2 ^ padicValNat 2 (p ^ f + 1) ∣ p ^ f + 1 := pow_padicValNat_dvd
+    have h1 : 2 ^ padicValNat 2 (p ^ f + 1) ∣ p ^ f + 1 := by
+      simp [Nat.padicValNat_def]
     refine h1.trans ?_
     refine ⟨p ^ f - 1, ?_⟩
     obtain ⟨k, hk⟩ : ∃ k, p ^ f = k + 1 := ⟨p ^ f - 1, by omega⟩
@@ -146,14 +148,16 @@ theorem isSylowOf_stdSylG (hq4 : (p ^ f) % 4 = 3) :
   have ha := two_le_padic_add_one hq4
   set a := padicValNat 2 (p ^ f + 1) with hadef
   have hNe : Even (2 ^ a) := (even_iff_two_dvd.2 (dvd_pow_self 2 (by omega)))
-  have hNd : 2 ^ a ∣ p ^ f + 1 := pow_padicValNat_dvd
+  have hNd : 2 ^ a ∣ p ^ f + 1 := by
+    simp [hadef, Nat.padicValNat_def]
   obtain ⟨ι, hιo, -, -⟩ := exists_iota hF hq4
   have hroots : Nat.card (rootsOfUnity (2 ^ a) F) = 2 ^ a := by
     have : NeZero (2 ^ a) := ⟨by positivity⟩
     exact (hιo ▸ IsPrimitiveRoot.orderOf ι : IsPrimitiveRoot ι (2 ^ a)).card_rootsOfUnity'
   refine isSylowOf_of_card le_top ?_
   rw [Subgroup.card_top, card_SU3 hF, card_stdSylG hF h2 hc hNe hNd, card_stdMon _ hroots,
-    Nat.factorization_def _ Nat.prime_two, padic_card_SU3_of_mod4_three hq4 hq2]
+    Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def,
+    padic_card_SU3_of_mod4_three hq4 hq2]
   ring
 
 end Standard
@@ -248,7 +252,8 @@ theorem star_G_std (hq4 : (p ^ f) % 4 = 3) {n : SU (unitaryInvolution F p f) 3}
   have ha := two_le_padic_add_one hq4
   have hNe : Even (2 ^ padicValNat 2 (p ^ f + 1)) :=
     even_iff_two_dvd.2 (dvd_pow_self 2 (by omega))
-  have hNd : 2 ^ padicValNat 2 (p ^ f + 1) ∣ p ^ f + 1 := pow_padicValNat_dvd
+  have hNd : 2 ^ padicValNat 2 (p ^ f + 1) ∣ p ^ f + 1 := by
+    simp [Nat.padicValNat_def]
   obtain ⟨ι, -, hιN, hι2⟩ := exists_iota hF hq4
   obtain ⟨s, hs, l, hl, hnl⟩ := exists_mul_central_of_mem_normalizer h2 hNe hιN hι2
     (frameEquiv hF h2 hc n).2 (normalizer_iff_stdMon hF h2 hc hNe hNd hn)

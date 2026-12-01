@@ -162,7 +162,7 @@ theorem d4t2CentralTorus_holds : D4T2CentralTorus := by
   have : IsAlgClosure K L := ⟨inferInstance, ⟨fun x => by
     obtain ⟨k, hk, hx⟩ := hAlg x
     refine ⟨Polynomial.X ^ (S.D.q ^ k) - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero _ (Nat.one_lt_pow hk.ne' hq1), ?_⟩
+      Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hk.ne' hq1), ?_⟩
     simp [hx]⟩⟩
   have hΓ : S.D.Γ = ((twistedE6RootGroup K σ).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj S.D.g0⁻¹).toMonoidHom :=

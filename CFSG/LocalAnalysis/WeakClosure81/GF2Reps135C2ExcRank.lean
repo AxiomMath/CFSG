@@ -56,7 +56,7 @@ theorem w135c2_periodic_fix_entries {W : Type} [CommGroup W] [Finite W]
             Nat.mul_comm _ _
     exact Nat.eq_of_mul_eq_mul_left hpos hmul
   rw [CFSG.GroupTheory.mQuot_top_eq_rkIdx, CFSG.Quasithin.rkIdx, hidx,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem w135c2_periodic_fix {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
     {L : Subgroup (MulAut W)} (hirr : X1.IsIrrOn L) {S : Type} [Group S] (ι : S ≃* ↥L)

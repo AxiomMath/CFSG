@@ -110,6 +110,8 @@ theorem G24Vertex1.isSimpleGroup_inter_centralizer_L1 [Finite G]
   let e : ↥B ≃* oTwoQuot ↥L1 := MulEquiv.ofBijective φ hbij
   have : IsSimpleGroup (oTwoQuot ↥L1) := by
     obtain ⟨e5⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two h1
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     exact e5.isSimpleGroup
   exact e.isSimpleGroup
 

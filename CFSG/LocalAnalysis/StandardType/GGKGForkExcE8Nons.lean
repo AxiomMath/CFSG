@@ -40,9 +40,9 @@ private theorem ggKGE8n_not_dvd_weylCard {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤
 
 private theorem ggKGE8n_padicValNat_seven_weyl :
     padicValNat 7 696729600 = 1 := by
-  rw [show (696729600 : ℕ) = 7 * (2 ^ 14 * 3 ^ 5 * 5 ^ 2) by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat_self,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [show (696729600 : ℕ) = 7 * (2 ^ 14 * 3 ^ 5 * 5 ^ 2) by norm_num, Nat.padicValNat_def,
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 private theorem ggKGE8n_p7
     {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -59,7 +59,7 @@ private theorem ggKGE8n_p7
   intro E' hE' hr' hsc'
   refine ExcNons.exists_nons_frame_conj_into_torus (τ := .E8) (Or.inr rfl)
     (by norm_num : Nat.Prime 7) (by norm_num : 5 ≤ 7) hpq ?_ (m := 3) ?_ E' hE' ?_
-  · rw [Nat.factorization_def _ (by norm_num : Nat.Prime 7),
+  · rw [Nat.factorization_def _ (by norm_num : Nat.Prime 7), ← Nat.padicValNat_def,
       ExcNons.padicValNat_card_adjointGroup_E8_nons (by norm_num : Nat.Prime 7)
         (by norm_num : 5 ≤ 7) hpq, ggKGE8n_padicValNat_seven_weyl]
     show 8 * padicValNat 7 (Nat.card K + 1) + 1 ≤
@@ -84,9 +84,11 @@ private theorem ggKGE8n_pge11
   intro E' hE' hr' hsc'
   refine ExcNons.exists_nons_frame_conj_into_torus (τ := .E8) (Or.inr rfl) hp (by omega) hpq
     ?_ (m := 0) ?_ E' hE' ?_
-  · rw [Nat.factorization_def _ hp,
-      ExcNons.padicValNat_card_adjointGroup_E8_nons hp (by omega) hpq,
-      padicValNat.eq_zero_of_not_dvd (ggKGE8n_not_dvd_weylCard hp hp11)]
+  · rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def,
+      ExcNons.padicValNat_card_adjointGroup_E8_nons hp (by omega) hpq]
+    rw [show padicValNat p 696729600 = 0 from by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd (ggKGE8n_not_dvd_weylCard hp hp11)]
     show 8 * padicValNat p (Nat.card K + 1) + 0 ≤
       8 * padicValNat p (Nat.card K + 1) + 1
     omega

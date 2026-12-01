@@ -429,7 +429,8 @@ theorem exists_lift_of_centralizer [Finite K] {p e : ℕ} [Fact p.Prime] (hp2 : 
   ·
     rw [mem_centralizer_singleton_iff] at hk
     have hk' : π k ∈ centralizer ({π z} : Set (K ⧸ O)) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hk]
+      rw [mem_centralizer_singleton_iff]
+      exact hk.map π
     have hN := hNL hk'
     rw [mem_normalizer_iff] at hN ⊢
     intro x

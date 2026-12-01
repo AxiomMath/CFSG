@@ -24,8 +24,14 @@ theorem mem_centralizerSL {A : GL (Fin n) K} {g : SpecialLinearGroup (Fin n) K} 
     g ∈ centralizerSL A ↔
       (g : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K) =
         (A : Matrix (Fin n) (Fin n) K) * g := by
-  rw [centralizerSL, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Units.ext_iff]
-  rfl
+  rw [centralizerSL, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    rw [commute_iff_eq] at h
+    exact congrArg (fun u : GL (Fin n) K => (u : Matrix (Fin n) (Fin n) K)) h
+  · intro h
+    refine Units.ext ?_
+    simpa using h
 
 theorem exists_four_of_linearMap (hn : 0 < n) (A : GL (Fin n) K)
     {x y : Module.End K (Fin n → K)}
@@ -170,10 +176,10 @@ theorem exists_basis_diagonal (h2 : (2 : K) ≠ 0) {f : Module.End K V} {l : K} 
   have hfT : ∀ v, f v = l • T v := fun v => by
     simp only [T, LinearMap.smul_apply, smul_smul, mul_inv_cancel₀ hl, one_smul]
   have hfp : ∀ v ∈ LinearMap.ker (T - 1), f v = l • v := fun v hv => by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [hfT, hv]
   have hfm : ∀ v ∈ LinearMap.ker (T + 1), f v = (-l) • v := fun v hv => by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg] at hv
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg] at hv
     rw [hfT, hv, smul_neg, neg_smul]
   let b₁ := Basis.ofVectorSpace K (LinearMap.ker (T - 1))
   let b₂ := Basis.ofVectorSpace K (LinearMap.ker (T + 1))
@@ -198,12 +204,12 @@ theorem toMatrix_pairBasis {m : ℕ} (c : Basis (Fin 2 × Fin m) K V)
       (!![0, d; 1, 0] : Matrix (Fin 2) (Fin 2) K) ⊗ₖ (1 : Matrix (Fin m) (Fin m) K) := by
   have h0 : ∀ k, f (c (0, k)) = c (1, k) := fun k => (hc k).symm
   have h1 : ∀ k, f (c (1, k)) = d • c (0, k) := fun k => by
-    rw [hc, ← Module.End.mul_apply, hff]
+    rw [hc, ← mul_apply_eq_comp, hff]
     rfl
   ext ⟨s, k⟩ ⟨s', k'⟩
   rw [LinearMap.toMatrix_apply, kronecker_apply]
   fin_cases s' <;> fin_cases s
-  all_goals simp [h0, h1, Finsupp.single_apply, one_apply, Prod.ext_iff, eq_comm]
+  all_goals simp [h0, h1, Finsupp.single_apply, Matrix.one_apply, Prod.ext_iff, eq_comm]
 
 end PairBasis
 
@@ -222,7 +228,7 @@ theorem eq_smul_of_one_kronecker {M : Matrix (Fin 2) (Fin 2) K} {r : K}
     (h : (1 : Matrix (Fin 2) (Fin 2) K) ⊗ₖ M = r • 1) : M = r • 1 := by
   ext i j
   have := congrFun (congrFun h (0, i)) (0, j)
-  simpa [kronecker_apply, one_apply, Prod.ext_iff] using this
+  simpa [kronecker_apply, Matrix.one_apply, Prod.ext_iff] using this
 
 end Kronecker
 
@@ -323,7 +329,7 @@ theorem odd_scalar_square_linear_centralizer_projective_four_group {K : Type} [F
       obtain ⟨v, hv⟩ := exists_ne (0 : Fin n → K)
       have h1 : (c ^ 2 - d) • v = 0 := by
         have := congrArg (fun g : Module.End K (Fin n → K) => g v) hff
-        simp only [hc, Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply,
+        simp only [hc, mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self,
           smul_smul] at this
         rw [sub_smul, pow_two, this, sub_self]
       exact hsq c (sub_eq_zero.1 ((smul_eq_zero.1 h1).resolve_right hv))
@@ -336,7 +342,7 @@ theorem odd_scalar_square_linear_centralizer_projective_four_group {K : Type} [F
       rintro ⟨s, k⟩ ⟨s', k'⟩ h
       rw [hD, kronecker_apply] at h
       by_contra hk
-      exact h (by simp [one_apply, hk])
+      exact h (by simp [hk])
     rcases Nat.lt_or_ge m 3 with hm3 | hm3
     ·
       have hm2 : m = 2 := by omega

@@ -130,7 +130,7 @@ theorem wLin_apply {alph : List (Vn n × Vn n)} (hA : AlphOK alph) (w : List ℕ
   induction w with
   | nil => rfl
   | cons i w ih =>
-      rw [wLin, List.map_cons, List.prod_cons, LinearEquiv.mul_apply]
+      rw [wLin, List.map_cons, List.prod_cons, mul_apply_eq_comp]
       change letLin (letAt alph i) (wLin alph w v) = letApp (letAt alph i) (wEval alph w v)
       rw [ih, letLin_letAt_apply hA]
 
@@ -258,7 +258,7 @@ theorem TestHyp.false_of_exclB (hT : TestHyp W x₀ A M) {alph gens : List (Vn n
     (wLin_mem halph h) ?_ (hgW _ hgk) (s := v) hv ?_
   · rw [FixesLine, wLin_apply hA]
     exact fixesLine_of_pmB hfix
-  · simp only [Set.mem_ofPred_eq, LinearEquiv.mul_apply]
+  · simp only [Set.mem_ofPred_eq, mul_apply_eq_comp]
     rw [wLin_inv_apply hA, letLin_letAt_apply hgens, wLin_apply hA]
     exact hout
 

@@ -18,7 +18,7 @@ variable {V : Type*} [AddCommGroup V] [Module K V]
 
 theorem irreducible_X_pow_sub_C {α : K} (hp : p.Prime) (hc : ¬ ∃ μ : K, μ ^ p = α) :
     Irreducible (X ^ p - C α : K[X]) :=
-  X_pow_sub_C_irreducible_of_prime hp fun b hb => hc ⟨b, hb⟩
+  irreducible_X_pow_sub_C_of_prime hp fun b hb => hc ⟨b, hb⟩
 
 theorem minpoly_eq_X_pow_sub_C [Nontrivial V] {T : Module.End K V} {α : K} (hp : p.Prime)
     (hT : T ^ p = algebraMap K (Module.End K V) α) (hc : ¬ ∃ μ : K, μ ^ p = α) :
@@ -42,8 +42,8 @@ theorem eq_zero_of_aeval_eq_zero {T : Module.End K V} {α : K} (hp : p.Prime)
     (Irreducible.coprime_iff_not_dvd hirr).2 hndvd
   obtain ⟨a, b, hab⟩ := hcop
   have h1 := congrArg (fun r : K[X] => aeval T r v) hab
-  simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply,
-    Module.End.one_apply, map_sub, map_pow, aeval_X, aeval_C] at h1
+  simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp,
+    one_apply_eq_self, map_sub, map_pow, aeval_X, aeval_C] at h1
   rw [hqv, hT] at h1
   simp at h1
   exact hv h1.symm
@@ -59,7 +59,7 @@ theorem p_le_finrank_of_stable {T : Module.End K V} {α : K} (hp : p.Prime)
     | zero => intro s hs; simpa using hs
     | succ k ih =>
       intro s hs
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hS _ (ih s hs)
   let b : Fin p → S := fun i => ⟨(T ^ (i : ℕ)) v, hpow _ v hvS⟩
   have hind : LinearIndependent K b := by
@@ -71,9 +71,9 @@ theorem p_le_finrank_of_stable {T : Module.End K V} {α : K} (hp : p.Prime)
     have hq := eq_zero_of_aeval_eq_zero hp hT hc hv0
       (q := ∑ j : Fin p, C (c j) * X ^ (j : ℕ)) (degree_sum_fin_lt _)
       (by simpa [map_sum, map_mul, aeval_C, aeval_X_pow, LinearMap.sum_apply,
-        Module.End.mul_apply, Module.algebraMap_end_apply] using hsum)
+        mul_apply_eq_comp, Module.algebraMap_end_apply] using hsum)
     have hci := congrArg (fun r : K[X] => r.coeff (i : ℕ)) hq
-    simpa [finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Fin.val_inj] using hci
+    simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Fin.val_inj] using hci
   simpa using hind.fintype_card_le_finrank
 
 end Basic
@@ -105,7 +105,7 @@ theorem iSup_eigenspace_eq_top_p {V : Type*} [AddCommGroup V] [Module K V] (hp :
       (ν * ζ ^ (j : ℕ)) • (∑ i ∈ Finset.range p, (c j • Y) ^ i) v := by
     intro j v
     have h1 := congrArg (fun T : Module.End K V => T v) (hgeom j)
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, LinearMap.zero_apply] at h1
     have h2 : (∑ i ∈ Finset.range p, (c j • Y) ^ i) v =
         c j • Y ((∑ i ∈ Finset.range p, (c j • Y) ^ i) v) := sub_eq_zero.mp h1

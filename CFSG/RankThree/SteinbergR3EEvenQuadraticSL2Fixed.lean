@@ -84,10 +84,14 @@ theorem conjSL_scalar (u : Lˣ) (A : SL(2, L)) :
 theorem map_conjSL (f : L →+* L) (P : GL (Fin 2) L) (A : SL(2, L)) :
     SpecialLinearGroup.map f (conjSL P A) =
       conjSL (GeneralLinearGroup.map f P) (SpecialLinearGroup.map f A) := by
+  have hP : ∀ Q : GL (Fin 2) L, (((GeneralLinearGroup.map f) Q : GL (Fin 2) L) :
+      Matrix (Fin 2) (Fin 2) L) = (Q : Matrix (Fin 2) (Fin 2) L).map (⇑f) := fun Q => rfl
+  have hPinv : ((((P⁻¹ : GL (Fin 2) L)) : Matrix (Fin 2) (Fin 2) L)).map (⇑f) =
+      ((((GeneralLinearGroup.map f) P)⁻¹ : GL (Fin 2) L) : Matrix (Fin 2) (Fin 2) L) := by
+    simp [Matrix.coe_units_inv]
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, coe_conjSL, coe_conjSL, SpecialLinearGroup.map_apply_coe,
-    ← map_inv, map_mul, map_mul]
-  rfl
+    Matrix.map_mul, Matrix.map_mul, hP P, hPinv]
 
 end SL2
 
@@ -159,7 +163,7 @@ theorem even_quadratic_semilinear_SL2_fixed_matrix_group (K K₂ : Type u) [Fiel
       have hentry : ∀ i j, ∃ b : K, algebraMap K K₂ b = (B : Matrix (Fin 2) (Fin 2) K₂) i j := by
         intro i j
         have h := congrArg (fun C : SL(2, K₂) => (C : Matrix (Fin 2) (Fin 2) K₂) i j) hB
-        simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+        simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
           RingEquiv.coe_toRingHom] at h
         exact (hfix _).mp h
       choose b hb using hentry
@@ -172,7 +176,7 @@ theorem even_quadratic_semilinear_SL2_fixed_matrix_group (K K₂ : Type u) [Fiel
       exact ⟨⟨Matrix.of b, hdet⟩, Subtype.ext hmat⟩
     · rintro ⟨C, rfl⟩
       ext i j
-      simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+      simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
         RingEquiv.coe_toRingHom]
       exact (hfix _).mpr ⟨_, rfl⟩
   have hFix : (semilinearConj M σ).eqLocus (MonoidHom.id _) =

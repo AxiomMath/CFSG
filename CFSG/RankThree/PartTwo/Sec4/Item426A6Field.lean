@@ -184,8 +184,10 @@ theorem slThreeFieldComponent : K426.SLThreeFieldComponent := by
     intro hbot
     have : Subsingleton P₂ := by rw [hbot]; infer_instance
     have h1 : Nat.card (P₂ ⧸ aschbacherSolvableCore 3 P₂) = 1 := by
+      have hs : Subsingleton (P₂ ⧸ aschbacherSolvableCore 3 P₂) :=
+        QuotientGroup.subsingleton_iff.mpr (Subsingleton.elim _ _)
       rw [Nat.card_eq_one_iff_unique]
-      exact ⟨inferInstance, inferInstance⟩
+      exact ⟨hs, ⟨1⟩⟩
     omega
   have hP₂top : P₂ = ⊤ := eq_top_of_isPerfect_of_isSubnormal hQq hP₂.1 hP₂.2.1 hP₂1
   have e₁ : P₂ ⧸ aschbacherSolvableCore 3 P₂ ≃* Q :=

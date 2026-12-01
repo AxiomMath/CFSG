@@ -107,14 +107,14 @@ theorem orderOf_zQuotE (hE : S.DescentSet E x) : orderOf (S.zQuotE hE) = 2 := by
 
 theorem mkQ_mem_MQE_of_mem_M (hE : S.DescentSet E x) {c : Cx E} (hc : (c : G) ∈ S.M) :
     mkQ E c ∈ centralizer ({S.zQuotE hE} : Set (GQ E)) := by
-  rw [mem_centralizer_singleton_iff, zQuotE, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, zQuotE, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (S.mem_M_iff.mp hc)
 
 theorem mkQ_mem_MQE_iff (hE : S.DescentSet E x) (c : Cx E) :
     mkQ E c ∈ centralizer ({S.zQuotE hE} : Set (GQ E)) ↔ (c : G) ∈ S.M := by
   refine ⟨fun h => ?_, S.mkQ_mem_MQE_of_mem_M hE⟩
-  rw [mem_centralizer_singleton_iff, zQuotE] at h
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, zQuotE] at h
   have h1 := commute_of_mkQ_commute (m := 1)
     (by rw [pow_one]; exact S.zCxE_sq hE) h
   rw [S.mem_M_iff]

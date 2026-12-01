@@ -51,8 +51,8 @@ theorem false_of_cyclic_four (hin : SectionSevenBase) (hC : Counterexample G D 2
     congr 1
     ext h
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-    rfl
+      Subgroup.mem_centralizer_singleton_iff]
+    exact Subtype.ext_iff
   have hXC : (Abar i).map ι ⊓ Subgroup.centralizer ({toBar D t'} : Set (Bar D)) =
       bar D (A ⊓ Subgroup.centralizer ({t} : Set G)) := by
     rw [hX, hCbar, inf_comm (bar D A), inf_comm A,

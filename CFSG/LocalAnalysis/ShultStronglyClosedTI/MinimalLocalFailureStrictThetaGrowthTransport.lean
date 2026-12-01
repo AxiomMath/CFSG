@@ -53,7 +53,7 @@ theorem noncentral_subgroup_map_automorphism
     (hcentral (Subgroup.mem_map_of_mem f.toMonoidHom ha))
   apply Subgroup.mem_centralizer_singleton_iff.mpr
   apply f.injective
-  simpa only [map_mul, MulEquiv.coe_toMonoidHom] using hh
+  simpa only [map_mul, MulEquiv.coe_toMonoidHom] using hh.eq
 
 theorem class_hull_map_automorphism (N : Subgroup G) (s : G) (f : G ≃* G) :
     (Subgroup.closure (conjugacyWithin N s)).map f.toMonoidHom =

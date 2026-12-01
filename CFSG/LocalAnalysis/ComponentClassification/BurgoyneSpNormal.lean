@@ -159,13 +159,13 @@ theorem exists_skew_split_normal_form (hK : ringChar K ≠ 2) {A : gsp r K} {l :
     rintro (i | i) (j | j)
     · simp only [hu, Sum.elim_inl, formJ, fromBlocks_apply₁₁, Matrix.zero_apply]
       exact hisoP _ (bP i).2 _ (bP j).2
-    · simp only [hu, Sum.elim_inl, Sum.elim_inr, formJ, fromBlocks_apply₁₂, one_apply]
+    · simp only [hu, Sum.elim_inl, Sum.elim_inr, formJ, fromBlocks_apply₁₂, Matrix.one_apply]
       rw [hBf]
       by_cases hij : i = j
       · simp [hij]
       · simp [hij, Ne.symm hij]
     · simp only [hu, Sum.elim_inl, Sum.elim_inr, formJ, fromBlocks_apply₂₁, Matrix.neg_apply,
-        one_apply]
+        Matrix.one_apply]
       rw [← bJ_eq, bJ_swap, bJ_eq, hBf]
     · simp only [hu, Sum.elim_inr, formJ, fromBlocks_apply₂₂, Matrix.zero_apply]
       exact hisoM _ (fM i).2 _ (fM j).2

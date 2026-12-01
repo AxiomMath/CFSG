@@ -85,7 +85,7 @@ end Unipotent
 
 section FourGroup
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem exists_four_group_witness_psu34 (hK : Nat.card K = (2 ^ 2) ^ 2) :
     ∃ a b x y : StatedProj (StatedSU 3 (2 ^ 2) K), a ^ 2 = 1 ∧ b ^ 2 = 1 ∧ a ≠ 1 ∧ b ≠ 1 ∧

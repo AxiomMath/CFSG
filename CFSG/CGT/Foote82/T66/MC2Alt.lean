@@ -81,6 +81,7 @@ theorem img_inf_centralizer (t : ↥G) :
     refine ⟨iota_mem ψ g, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have hc : (g : GLV V) * t = t * g := Subgroup.mem_centralizer_singleton_iff.1 hg
     have hc' : g * t = t * g := Subtype.ext hc
+    show (iota ψ) g * (iota ψ) t = (iota ψ) t * (iota ψ) g
     rw [← map_mul, ← map_mul, hc']
   · rintro ⟨hA, hc⟩
     refine ⟨ψ.symm ⟨σ, hA⟩, ⟨(ψ.symm ⟨σ, hA⟩).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩,

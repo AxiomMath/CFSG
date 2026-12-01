@@ -3635,7 +3635,7 @@ public theorem proposition
             vSeq i₁ j = vSeq i₂ j ∧ cSeq i₁ j = cSeq i₂ j := by
         intro j
         induction j using Nat.strong_induction_on with
-        | h j ih =>
+        | ind j ih =>
             intro hj hend
             by_cases hj_one : j = 1
             · subst j
@@ -3667,7 +3667,7 @@ public theorem proposition
           uSeq i₁ (m - j) = uSeq i₁ j + alphaOf i₁ := by
         intro j
         induction j using Nat.strong_induction_on with
-        | h j ih =>
+        | ind j ih =>
             intro hj hend
             by_cases hj_one : j = 1
             · subst j

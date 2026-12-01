@@ -15,13 +15,13 @@ open scoped Pointwise
 
 theorem wedgeRep_apply_apply (a b : G5) (w : Fin 10 → ZMod 2) :
     wedgeRep a (wedgeRep b w) = wedgeRep (a * b) w := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem wedgeRep_inv_apply (g : G5) (w : Fin 10 → ZMod 2) : wedgeRep g⁻¹ (wedgeRep g w) = w := by
-  rw [wedgeRep_apply_apply, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [wedgeRep_apply_apply, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem wedgeRep_apply_inv (g : G5) (w : Fin 10 → ZMod 2) : wedgeRep g (wedgeRep g⁻¹ w) = w := by
-  rw [wedgeRep_apply_apply, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [wedgeRep_apply_apply, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem l52TenSylowFixedLine
     : L52TenSylowFixedLine := by

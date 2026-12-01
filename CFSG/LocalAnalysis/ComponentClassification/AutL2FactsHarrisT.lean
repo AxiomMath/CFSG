@@ -144,7 +144,7 @@ abbrev gam0 (K : Subgroup (PGammaL2 F)) : Subgroup (F ≃+* F) :=
 theorem exists_zpowers_eq_gam0 (K : Subgroup (PGammaL2 F)) :
     ∃ φ : F ≃+* F, zpowers φ = gam0 F K := by
   have := isCyclic_ringAut F
-  exact (Subgroup.isCyclic_iff_exists_zpowers_eq_top (gam0 F K)).mp inferInstance
+  exact (Subgroup.isCyclic_iff_exists_zpowers_eq (gam0 F K)).mp inferInstance
 
 variable (F) in
 @[expose] def phiGam (K : Subgroup (PGammaL2 F)) : F ≃+* F :=

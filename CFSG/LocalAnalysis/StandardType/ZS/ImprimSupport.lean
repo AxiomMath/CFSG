@@ -167,7 +167,7 @@ private lemma zs4o_reflection_setup (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     rw [h1, map_smul, hA']
   have hσ2 : ∀ i, D.σ (D.σ i) = i := by
     intro i
-    have h1 : t (t (b i)) = b i := by rw [← LinearEquiv.mul_apply, htR.1]; rfl
+    have h1 : t (t (b i)) = b i := by rw [← mul_apply_eq_comp, htR.1]; rfl
     rw [D.hd i, map_smul, D.hd (D.σ i), smul_smul] at h1
     have hc : ((D.d i : ZMod p) * (D.d (D.σ i) : ZMod p)) ≠ 0 :=
       mul_ne_zero (Units.ne_zero _) (Units.ne_zero _)
@@ -342,7 +342,7 @@ private def zs4o_monomialData_mul {n : ℕ} {b : Fin n → U} {y y' : U ≃ₗ[Z
   d := fun i => D'.d i * D.d (D'.σ i)
   hd := by
     intro i
-    rw [LinearEquiv.mul_apply, D'.hd i, map_smul, D.hd (D'.σ i), smul_smul, Units.val_mul,
+    rw [mul_apply_eq_comp, D'.hd i, map_smul, D.hd (D'.σ i), smul_smul, Units.val_mul,
       Equiv.Perm.mul_apply]
 
 private def zs4o_monomialData_one {n : ℕ} {b : Fin n → U} :
@@ -1283,10 +1283,10 @@ private lemma zs4o_gmmn_one_fixes_sum [Module.Finite (ZMod p) U] {n' : ℕ}
       rw [pairUnit_one, diagMap_one]
       rfl
   · rfl
-  · intro x y _ _ hx hy; rw [LinearEquiv.mul_apply, hy, hx]
+  · intro x y _ _ hx hy; rw [mul_apply_eq_comp, hy, hx]
   · intro x _ hx
     have h2 : x⁻¹ (∑ i, g i) = x⁻¹ (x (∑ i, g i)) := by rw [hx]
-    rw [h2, ← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [h2, ← mul_apply_eq_comp, inv_mul_cancel]
     rfl
 
 private lemma zs4o_proper_fixed_line [Module.Finite (ZMod p) U] {n' : ℕ} (hn' : 2 ≤ n')

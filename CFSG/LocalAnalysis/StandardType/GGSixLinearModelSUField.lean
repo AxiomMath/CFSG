@@ -235,8 +235,7 @@ end Field
 
 section Transfer
 
-variable {G : Type} [Group G] {f n : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)]
-  [CharP K 2]
+variable {G : Type} [Group G] {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem mem_suInducedPairs_of_mem_suPairs (hF : Nat.card K = (2 ^ f) ^ 2)
     (h : UnitaryFieldData 2 f K) {ψ : SU (unitaryInvolution K 2 f) n →* G} {P : GL (Fin n) K}

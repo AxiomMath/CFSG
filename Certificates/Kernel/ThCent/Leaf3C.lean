@@ -19,7 +19,7 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Kernel CFSG.Sporadic.Bridge CFSG.KC.Th CF
 local notation "𝕄" g:max =>
   ((Subtype.val g : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2))
 
-theorem class_C [Finite P] (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
+theorem class_C (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
     {R H1 : ℕ → ℕ} {w FL CS CM : List ℕ} {o r i1 j1 Hi N1 m1 : ℕ}
     (hmisc : classMisc ThB.LT ThA.CB ThB.HB ThB.GB ThB.OB SV ThB.osh ThB.owd ThB.om ThB.NO
       w FL CS CM o r i1 j1 Hi N1 m1 = true)

@@ -133,7 +133,7 @@ theorem component_cases (hΩ : InClass3 Ω) {ι : Type}
       rw [not_nontrivial_iff_subsingleton] at hcon
       have : Subsingleton (↥((layerQuotientHom hΩ.conjInvariant a).comp (D.hom i)).range ⧸
           Subgroup.center ↥((layerQuotientHom hΩ.conjInvariant a).comp (D.hom i)).range) :=
-        inferInstance
+        Quotient.instSubsingletonQuotient _
       exact (not_nontrivial_iff_subsingleton.mpr this) hsimple.toNontrivial
     exact (Group.IsSolvable.commutator_lt_top_of_nontrivial _).ne hq.1
   · left

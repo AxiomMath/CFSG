@@ -47,7 +47,7 @@ theorem restrict_pow_eq_one (f : Module.End ℂ W) {p : Submodule ℂ W} (h : �
     | zero => intro v; simp
     | succ m ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ← ih v]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih v]
       rfl
   ext v
   rw [key, hf]
@@ -168,7 +168,7 @@ theorem faithful_involution_eigenspace_extremal_trace_centralization {K V : Type
   have hVp : LinearMap.ker (ρ x - 1) = E 0 := by
     ext v
     simp only [E, ev, LinearMap.mem_ker, Module.End.mem_eigenspace_iff, Matrix.cons_val_zero,
-      one_smul, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      one_smul, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hcomm : ∀ c ∈ Subgroup.centralizer {x}, Commute (ρ x) (ρ c) := fun c hc => by
     change ρ x * ρ c = ρ c * ρ x
     rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.mp hc)]
@@ -224,7 +224,7 @@ theorem faithful_involution_eigenspace_extremal_trace_centralization {K V : Type
           exact htriv w hw
         · have h := congrArg (fun f => (f ⟨w, hw⟩ : V)) hres1
           simpa [LinearMap.restrict_apply] using h) v
-      rw [hv, one_smul, Module.End.one_apply]
+      rw [hv, one_smul, one_apply_eq_self]
     exact hfaith (hall.trans (map_one ρ).symm)
   refine ⟨fun r hr => ?_, fun r hr htriv => hfaithful r hr (fun v hv => htriv v (hVp ▸ hv)),
     ?_, fun hk0 => ?_, fun h hh hhN hnorm r hr => ?_⟩
@@ -277,7 +277,7 @@ theorem faithful_involution_eigenspace_extremal_trace_centralization {K V : Type
       _ = ρ r (c • ρ (h⁻¹ * r⁻¹) v) := by rw [map_smul]
       _ = ρ r (ρ h (ρ (h⁻¹ * r⁻¹) v)) := by rw [hscalar _ hw]
       _ = v := by
-          rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
-            show r * h * (h⁻¹ * r⁻¹) = 1 by group, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
+            show r * h * (h⁻¹ * r⁻¹) = 1 by group, map_one, one_apply_eq_self]
 
 end CFSG.Wreathed

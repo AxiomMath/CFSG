@@ -115,7 +115,7 @@ theorem commutator_apply_sub_mem [Finite K] (hK : Nat.card K = 2) [FiniteDimensi
       refine ⟨ρB g⁻¹ x, ?_, ?_⟩
       · exact hAmem g⁻¹ _ hx
       · change ρB g (ρB g⁻¹ x) = x
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
   set ρ' := quotientHom ρB A' hA'g with hρ'
   have hfin : finrank K (B ⧸ A') ≤ 5 := by
@@ -153,7 +153,7 @@ theorem eq_one_of_chain [Finite K] (hK : Nat.card K = 2) {c : V ≃ₗ[K] V} {k 
   have hc4 : c ^ 4 = 1 := by
     apply LinearEquiv.ext
     intro v
-    have e1 : (c ^ 4) v = c (c (c (c v))) := by simp [pow_succ, LinearEquiv.mul_apply]
+    have e1 : (c ^ 4) v = c (c (c (c v))) := by simp [pow_succ]
     rw [e1, hc2 (c (c v)), hc2 v]
     simp only [map_add, hm3 v, add_zero]
     rw [add_assoc, hadd, add_zero]

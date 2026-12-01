@@ -34,7 +34,7 @@ theorem Hinf_eq_bot_of_isSolvable {H : Subgroup G} (h : Group.IsSolvable ↥H) :
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥H)
   unfold Hinf CFSG.inSubgroup
   rw [Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective, ← le_bot_iff]
-  exact (iInf_le (fun k => derivedSeries ↥H k) n).trans hn.le
+  exact (iInf_le (fun k => Subgroup.derivedSeries ↥H k) n).trans hn.le
 
 private noncomputable def barMap (c : Ctx23L D Ch) : ↥c.L →* Bar2 c.L :=
   QuotientGroup.mk' (CFSG.pCore 2 ↥c.L)
@@ -162,7 +162,7 @@ private theorem isSolvable_inf_of_isSolvable_barImage (c : Ctx23L D Ch)
         QuotientGroup.ker_mk' _]
       exact CFSG.pCore_isPGroup.comap_of_injective A.subtype A.subtype_injective
     have : Group.IsNilpotent ↥((barMap c).domRestrict A).ker := hKp.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hAsolv : Group.IsSolvable ↥A := by
     have : Group.IsSolvable ((barMap c).domRestrict A).ker := hker
     have : Group.IsSolvable ((barMap c).domRestrict A).range := hrange

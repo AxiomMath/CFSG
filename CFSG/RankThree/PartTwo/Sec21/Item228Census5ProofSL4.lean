@@ -70,7 +70,7 @@ theorem iotaCube_mem_ker [Group.IsPerfect (SpecialLinearGroup (Fin 2) (cubeAlg K
   have hB : B ∈ commutator (SpecialLinearGroup (Fin 2) (cubeAlg K)) := by
     rw [Group.IsPerfect.commutator_eq_top]
     exact Subgroup.mem_top B
-  exact Abelianization.commutator_subset_ker
+  exact Group.Abelianization.commutator_le_ker
     (f := (GeneralLinearGroup.det : GL V₄ K →* Kˣ).comp iotaCube) hB
 
 theorem isCentData_det_cube [Group.IsPerfect (SpecialLinearGroup (Fin 2) (cubeAlg K))]

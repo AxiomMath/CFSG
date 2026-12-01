@@ -341,7 +341,7 @@ theorem normalizer_P_sup_le_N₀ :
         have htp := h.mul_t_comm (h.P_le_L hp)
         rcases hve with rfl | rfl
         · exact hpv
-        · rw [← mul_assoc, hpv, mul_assoc, htp, mul_assoc]
+        · rw [commute_iff_eq, ← mul_assoc, hpv, mul_assoc, htp, mul_assoc]
       exact fun y hy => mem_centralizer_singleton_iff.1 (hle hy)
     have hnx : n * x * n⁻¹ ∈ h.P ⊔ zpowers h.t := (mem_normalizer_iff.1 hn x).1 hxPT
     have hnxc : ∀ y ∈ h.P ⊔ zpowers h.t, y * (n * x * n⁻¹) = (n * x * n⁻¹) * y := by

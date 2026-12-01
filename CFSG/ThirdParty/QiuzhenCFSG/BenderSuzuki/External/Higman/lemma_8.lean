@@ -437,7 +437,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
           hA_le_B (hPCcomm_le_A hcommK)
         have hprod := B.mul_mem hcommB hb
         convert hprod using 1
-        all_goals simp [commutatorElement_def]
+        simp [commutatorElement_def]
       have hB_X : IsXInvariantSubgroup X B := by
         have hWpow : ∀ n : ℕ,
             ∀ v : Additive (LowerCentralFactor C 0), v ∈ W →
@@ -446,7 +446,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
           induction n with
           | zero => simpa using hv
           | succ n ih =>
-              rw [pow_succ', LinearEquiv.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp]
               exact hW _ ih
         have hforward : ∀ x : X, ∀ p : P, p ∈ B → x • p ∈ B := by
           intro x p hp
@@ -586,7 +586,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
         have hU_apply_apply : U (U v) = v := by
           calc
             U (U v) = (U * U) v := by
-              rw [LinearEquiv.mul_apply]
+              rw [mul_apply_eq_comp]
             _ = v := by
               rw [← pow_two, hU_sq]
               rfl
@@ -642,7 +642,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
       induction j with
       | zero => simpa using hv
       | succ j ih =>
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hW _ ih
     exact hpow_mem r
 
@@ -823,7 +823,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
           simp
       | succ j ih =>
           intro q
-          rw [pow_succ', LinearEquiv.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, ih]
           apply Additive.toMul.injective
           simp [Ttau, MulDistribMulAction.toMulAut_apply, pow_succ', smul_smul]
     have hAQ_tau_transitive :
@@ -951,7 +951,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
           simp
       | succ j ih =>
           intro q
-          rw [pow_succ', LinearEquiv.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, ih]
           apply Additive.toMul.injective
           simp [Ttau, MulDistribMulAction.toMulAut_apply, pow_succ', smul_smul]
     let D : Subgroup P := (commutator C).map C.subtype
@@ -1211,8 +1211,8 @@ public theorem lemma8_cover_commutator_case_exponent_two
             simp
         | succ j ih =>
             intro v
-            rw [pow_succ', LinearEquiv.mul_apply, hpower_tau_equivariant,
-              ih, pow_succ', LinearEquiv.mul_apply]
+            rw [pow_succ', mul_apply_eq_comp, hpower_tau_equivariant,
+              ih, pow_succ', mul_apply_eq_comp]
       refine ⟨powerMap, hpower_surj, ?_⟩
       intro v
       rw [hTxi_pow, hpower_pow_equivariant, ← lowerCentralFactorLinearAut_pow]
@@ -1229,8 +1229,8 @@ public theorem lemma8_cover_commutator_case_exponent_two
             simp
         | succ j ih =>
             intro v
-            rw [pow_succ', LinearEquiv.mul_apply, hpower_equivariant,
-              ih, pow_succ', LinearEquiv.mul_apply]
+            rw [pow_succ', mul_apply_eq_comp, hpower_equivariant,
+              ih, pow_succ', mul_apply_eq_comp]
       intro x y hxy
       apply sub_eq_zero.mp
       by_contra hd
@@ -1280,8 +1280,8 @@ public theorem lemma8_cover_commutator_case_exponent_two
           simp
       | succ j ih =>
           intro v
-          rw [pow_succ', LinearEquiv.mul_apply, hqL2,
-            ih, pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp, hqL2,
+            ih, pow_succ', mul_apply_eq_comp]
     intro x hx y hy
     let x0 : Additive AQ := qL2.symm x
     let y0 : Additive AQ := qL2.symm y
@@ -1392,7 +1392,7 @@ public theorem lemma8_cover_commutator_case_exponent_two
           simp
       | succ j ih =>
           intro q
-          rw [pow_succ', LinearEquiv.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, ih]
           apply Additive.toMul.injective
           simp [Ttau, MulDistribMulAction.toMulAut_apply, pow_succ', smul_smul]
     have hAQ_L3_equiv :
@@ -1628,8 +1628,8 @@ public theorem lemma8_cover_commutator_case_exponent_two
               simp
           | succ j ih =>
               intro v
-              rw [pow_succ', LinearEquiv.mul_apply, hpower_tau_equivariant,
-                ih, pow_succ', LinearEquiv.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp, hpower_tau_equivariant,
+                ih, pow_succ', mul_apply_eq_comp]
         refine ⟨powerMap, hpower_surj, ?_⟩
         intro v
         rw [hTxi_pow, hpower_pow_equivariant, ← lowerCentralFactorLinearAut_pow]
@@ -1646,8 +1646,8 @@ public theorem lemma8_cover_commutator_case_exponent_two
               simp
           | succ j ih =>
               intro v
-              rw [pow_succ', LinearEquiv.mul_apply, hpower_equivariant,
-                ih, pow_succ', LinearEquiv.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp, hpower_equivariant,
+                ih, pow_succ', mul_apply_eq_comp]
         intro x y hxy
         apply sub_eq_zero.mp
         by_contra hd

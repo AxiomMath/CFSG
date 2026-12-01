@@ -230,7 +230,7 @@ theorem false_of_inf_le
     Thm210.isNilpotent_fittingSubgroupOf (s0 W (scalJoin W A (cenIn W (A : Set Γ))))
   have hsolv : Group.IsSolvable ↥X₁ := Thm211.isSolvable_of_le h1 inferInstance
   obtain ⟨n, hn⟩ := (Group.isSolvable_def ↥X₁).mp hsolv
-  exact S.nonsolv ⟨n, hn ▸ bot_le⟩
+  exact S.nonsolv ⟨n, hn.le.trans bot_le⟩
 
 theorem admits_kOf_k1_of
     {P : Subgroup Γ} (hPK : P ≤ kOf W)

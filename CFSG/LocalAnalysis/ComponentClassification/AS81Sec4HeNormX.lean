@@ -39,12 +39,10 @@ theorem card_centralizer_subtype (h : ↥H) :
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, mem_centralizer_singleton_iff.mpr ?_⟩
-      have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy)
-      simpa using this
+      exact ⟨y.2, mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp hy).map H.subtype)⟩
     · rintro ⟨hxH, hx⟩
       refine ⟨⟨x, hxH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-      simpa using mem_centralizer_singleton_iff.mp hx
+      simpa using (mem_centralizer_singleton_iff.mp hx).eq
   rw [← heq, card_map_of_injective H.subtype_injective]
 
 theorem mem_normalizer_of_forall [Finite P] {H₀ : Subgroup P} {c : P}

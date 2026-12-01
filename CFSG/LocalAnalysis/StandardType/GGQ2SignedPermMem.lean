@@ -76,7 +76,7 @@ private theorem piCongrRight_neg_mem_signedPermGroupOn {t : ℕ} (S : Finset (Fi
         negEquiv t a * LinearEquiv.piCongrRight (fun j : Fin t =>
           if j ∈ A then LinearEquiv.neg F else LinearEquiv.refl F F) := by
       ext u j
-      simp only [negEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.mul_apply]
+      simp only [negEquiv, LinearEquiv.piCongrRight_apply, mul_apply_eq_comp]
       by_cases hj : j = a
       · subst hj
         simp [ha]
@@ -120,7 +120,7 @@ theorem mem_signedPermGroupOn_of_apply {t : ℕ} (S : Finset (Fin t)) (φ : V t 
     orientEquiv_mem_signedPermGroupOn S ε hε hεS
   have hφeq : φ = LinearEquiv.funCongrLeft F F π.symm * orientEquiv t ε := by
     ext u j
-    rw [LinearEquiv.mul_apply, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
+    rw [mul_apply_eq_comp, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
     have hk : (orientEquiv t ε u) (π.symm j) = ε (π.symm j) * u (π.symm j) := by
       simp only [orientEquiv, LinearEquiv.piCongrRight_apply]
       rcases hε (π.symm j) with h1 | h1

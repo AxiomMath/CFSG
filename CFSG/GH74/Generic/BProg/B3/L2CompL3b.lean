@@ -68,7 +68,7 @@ theorem b0SL_conj_g0SL : b0SL F * g0SL F * (b0SL F)⁻¹ = (g0SL F)⁻¹ := by
 theorem map_b0SL (σ : F ≃+* F) : Matrix.SpecialLinearGroup.map σ.toRingHom (b0SL F) = b0SL F := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem graphAut_b0SL : (b0SL F)⁻¹.transpose = b0SL F := by
   have h : (b0SL F)⁻¹ = b0SL F := inv_eq_of_mul_eq_one_right b0SL_mul_self

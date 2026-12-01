@@ -27,7 +27,7 @@ variable {τ : Tag} {K : Type} [Field K]
 theorem exists_apply_ne_zero_of_mul {f g : Module.End K (RootModule τ K)} {a b : Label τ}
     (h : (f * g) (Finsupp.single b 1) a ≠ 0) :
     ∃ c, f (Finsupp.single c 1) a ≠ 0 ∧ g (Finsupp.single b 1) c ≠ 0 := by
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (g (Finsupp.single b 1)), Finsupp.sum, map_sum,
     Finsupp.finsetSum_apply] at h
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -192,7 +192,7 @@ theorem raisesHeight_sub {s : ℤ} {f g : Module.End K (RootModule τ K)}
 theorem preservesWeights_sub_one {f : Module.End K (RootModule τ K)}
     (hf : PreservesWeights f) : PreservesWeights (f - 1) := by
   intro a b h
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply] at h
   by_cases hf0 : f (Finsupp.single b 1) a = 0
   · rw [hf0, zero_sub, neg_ne_zero] at h
     obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 h
@@ -214,7 +214,7 @@ theorem raisesHeight_of_mem_X
     (hs : 0 < s * height α.1) {g : adjointGroup τ K} (hg : g ∈ S.X α) :
     RaisesHeight s (glRep _ g - 1) := by
   intro a b h
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply] at h
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply] at h
   obtain ⟨k, hk, hw⟩ := S.weight_shift α g hg a b h
   have hht : height (labelWt τ a) = height (labelWt τ b) + k * height α.1 := by
     rw [hw]
@@ -227,11 +227,11 @@ theorem raisesHeight_of_mem_X
 theorem mul_sub_one_mul (A X B : Module.End K (RootModule τ K)) :
     A * (X - 1) * B = A * X * B - A * B :=
   LinearMap.ext fun v => by
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, map_sub]
 
 theorem mul_sub_one (A X : Module.End K (RootModule τ K)) : A * (X - 1) = A * X - A :=
   LinearMap.ext fun v => by
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, map_sub]
 
 theorem commute_of_preservesWeights {s : ℤ} {g x : adjointGroup τ K}
     (hg : PreservesWeights (glRep _ g)) (hgi : PreservesWeights (glRep _ g⁻¹))
@@ -325,7 +325,7 @@ theorem rootVec_fixed_of_witness
   rw [stringDown_eq_zero hα h₁ h₂ hq, zero_add, Nat.cast_one, mul_one] at hx
   have key := congrArg (fun f : Module.End K (RootModule τ K) =>
     f (rootVec τ K α) (Sum.inr ⟨α + Pi.single k 1, hr⟩)) hk
-  simp only [Module.End.mul_apply] at key
+  simp only [mul_apply_eq_comp] at key
   rw [preservesWeights_apply_inr hh, ← rootVec_eq_single hr, hfix, hμ, map_smul, Finsupp.smul_apply,
     smul_eq_mul, hx, rootVec_apply_inr, ite_eq_left rfl] at key
   rw [hμ, show μ = 1 by simpa using key.symm, one_smul]
@@ -340,7 +340,7 @@ theorem rootVec_fixed_reflect
   rw [one_zpow, Units.val_one, mul_one] at hw
   have hu : ((-1 : K) ^ stringDown τ i α) ≠ 0 := pow_ne_zero _ (neg_ne_zero.2 one_ne_zero)
   have key := congrArg (fun f : Module.End K (RootModule τ K) => f (rootVec τ K α)) hn
-  simp only [Module.End.mul_apply, hfix, hw, map_smul] at key
+  simp only [mul_apply_eq_comp, hfix, hw, map_smul] at key
   exact smul_right_injective _ hu key
 
 end CFSG.StandardType.F4ExplicitPos.B3Faithful

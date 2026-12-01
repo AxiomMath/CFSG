@@ -68,7 +68,7 @@ theorem intertwines_map (θ : V ≃* Multiplicative W) {L : Subgroup (MulAut V)}
   obtain ⟨y, hy⟩ := hφ ⟨_, hmem⟩
   refine ⟨y, fun u => ?_⟩
   show binPsi θ g (repOf θ φ x u) = repOf θ φ y (binPsi θ g u)
-  rw [repOf_apply, repOf_apply, hy, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply,
+  rw [repOf_apply, repOf_apply, hy, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
     ← map_mul, ← map_mul]
   congr 2
   group

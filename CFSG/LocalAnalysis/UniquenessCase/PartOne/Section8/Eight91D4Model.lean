@@ -38,7 +38,7 @@ private lemma r891_centralizer_map_conj {G : Type} [Group G] {c z : G} {R : Subg
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hr' := Subgroup.mem_centralizer_singleton_iff.1 (h hr)
   have hc := congrArg (fun t => c⁻¹ * t * c) hr'
-  simpa [MulAut.conj_apply, mul_assoc] using hc
+  simpa [commute_iff_eq, MulAut.conj_apply, mul_assoc] using hc
 
 private lemma r891_commutator_map_conj {G : Type} [Group G] {c z : G} {R : Subgroup G}
     (hc : ∀ a ∈ Subgroup.centralizer ({c * z * c⁻¹} : Set G),
@@ -49,10 +49,10 @@ private lemma r891_commutator_map_conj {G : Type} [Group G] {c z : G} {R : Subgr
   intro a ha b hb
   have ha' : c * a * c⁻¹ ∈ Subgroup.centralizer ({c * z * c⁻¹} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
-    simpa [mul_assoc] using congrArg (fun t => c * t * c⁻¹) ha
+    simpa [commute_iff_eq, mul_assoc] using congrArg (fun t => c * t * c⁻¹) ha
   have hb' : c * b * c⁻¹ ∈ Subgroup.centralizer ({c * z * c⁻¹} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hb ⊢
-    simpa [mul_assoc] using congrArg (fun t => c * t * c⁻¹) hb
+    simpa [commute_iff_eq, mul_assoc] using congrArg (fun t => c * t * c⁻¹) hb
   have h := hc (c * a * c⁻¹) ha' (c * b * c⁻¹) hb'
   refine Subgroup.mem_map.2 ⟨(c * a * c⁻¹) * (c * b * c⁻¹) * (c * a * c⁻¹)⁻¹ *
     (c * b * c⁻¹)⁻¹, h, ?_⟩
@@ -78,14 +78,14 @@ private lemma r891_transport_threeA {X Y : Type} [Group X] [Group Y] (e : X ≃*
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := Subgroup.mem_centralizer_singleton_iff.1 (hcent hr)
     have hc := congrArg e.symm h
-    simpa [hz] using hc
+    simpa [commute_iff_eq, hz] using hc
   · intro a ha b hb
     have ha' : e a ∈ Subgroup.centralizer ({z} : Set Y) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
-      simpa [hex] using congrArg e ha
+      simpa [commute_iff_eq, hex] using congrArg e ha
     have hb' : e b ∈ Subgroup.centralizer ({z} : Set Y) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hb ⊢
-      simpa [hex] using congrArg e hb
+      simpa [commute_iff_eq, hex] using congrArg e hb
     have h := hcomm (e a) ha' (e b) hb'
     refine Subgroup.mem_map.2 ⟨e a * e b * (e a)⁻¹ * (e b)⁻¹, h, ?_⟩
     simp
@@ -98,7 +98,7 @@ private lemma r891_map_conj_centralizer {G : Type} [Group G] {S : Subgroup G} {g
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hc := Subgroup.mem_centralizer_iff.1 h s₀ hs₀
   have := congrArg (fun t => g⁻¹ * t * g) hc
-  simpa [MulAut.conj_apply, mul_assoc] using this
+  simpa [commute_iff_eq, MulAut.conj_apply, mul_assoc] using this
 
 private lemma r891_map_centralizer_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {x : X} {z : Y} (hex : e x = z) {S : Subgroup Y}
@@ -110,7 +110,7 @@ private lemma r891_map_centralizer_mulEquiv {X Y : Type} [Group X] [Group Y] (e 
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hc := Subgroup.mem_centralizer_singleton_iff.1 (h hr)
   have := congrArg e.symm hc
-  simpa [hz] using this
+  simpa [commute_iff_eq, hz] using this
 
 private lemma r891_two_pow_mod_three_of_even {n : ℕ} (h : Even n) : 2 ^ n % 3 = 1 := by
   obtain ⟨k, rfl⟩ := h
@@ -476,10 +476,10 @@ private theorem r891_threeB_model_of_conj_centralizer
     intro a ha b hb
     have ha' : e a ∈ centralizer ({e x} : Set _) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
-      simpa only [map_mul] using congrArg e ha
+      simpa only [commute_iff_eq, map_mul] using congrArg e ha
     have hb' : e b ∈ centralizer ({e x} : Set _) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hb ⊢
-      simpa only [map_mul] using congrArg e hb
+      simpa only [commute_iff_eq, map_mul] using congrArg e hb
     refine Subgroup.mem_map.2 ⟨e a * e b * (e a)⁻¹ * (e b)⁻¹,
       hcommS _ ha' _ hb', ?_⟩
     change e.symm (e a * e b * (e a)⁻¹ * (e b)⁻¹) = a * b * a⁻¹ * b⁻¹

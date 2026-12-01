@@ -52,7 +52,7 @@ theorem reflect_mul_reflect_mul_reflect_eq (h2 : (2 : K) ≠ 0) {x a w : V} {s t
     rw [hY]
     exact hden
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_apply hx, reflect_apply ha,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply hx, reflect_apply ha,
     reflect_apply hw0, polar_smul_add_polar_smul_sub_polar_smul_eq, reflect_apply hy, hY]
   simp only [polar_add_left, polar_add_right, polar_sub_right, polar_smul_left_eq,
     polar_smul_right_eq, polar_self_eq_two_mul, polar_comm Q a x, smul_add, smul_smul]

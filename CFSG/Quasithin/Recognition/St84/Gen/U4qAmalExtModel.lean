@@ -55,7 +55,7 @@ theorem sMat_map_bar (x y c : K) :
   ext i j
   rw [map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply]
+    simp [sMat_apply]
 
 theorem sAdm_bar_u4Ext {x y c : K} (hc : SAdm h x y c) : SAdm h (h.bar x) (h.bar y) (h.bar c) := by
   unfold SAdm at *
@@ -106,22 +106,22 @@ theorem not_forall_u4FieldInvol_mul_eq (w : hypSU h 2 0) :
   have hy : ∀ y : K, h.bar y * W if1 if1 = W if2 if2 * y := by
     intro y
     have e := congrFun (congrFun (hmat _ (radQ_le_hypUnitriangular_u4 h (syElt_mem y))) if2) if1
-    rw [coe_syElt, mul_apply, sum_ix, mul_apply, sum_ix] at e
-    simp [map_apply, sMat_apply, one_apply] at e
+    rw [coe_syElt, Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix] at e
+    simp [map_apply, sMat_apply] at e
     linear_combination e
   have hz : ∀ j, j ≠ if1 → W if1 j = 0 := by
     have hadm : SAdm h 0 0 1 := (sAdm_zero_zero_iff h).mpr (map_one _)
     have hv := radQ_le_hypUnitriangular_u4 h (sElt_mem_radQ h hadm)
     intro j hj
     have e := congrFun (congrFun (hmat _ hv) ie1) j
-    rw [coe_sElt, mul_apply, sum_ix, mul_apply, sum_ix] at e
+    rw [coe_sElt, Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix] at e
     rcases ix_cases j with rfl | rfl | rfl | rfl
-    · simp [map_apply, sMat_apply, one_apply] at e
+    · simp [map_apply, sMat_apply] at e
       linear_combination e
-    · simp [map_apply, sMat_apply, one_apply] at e
+    · simp [map_apply, sMat_apply] at e
       linear_combination e
     · exact absurd rfl hj
-    · simp [map_apply, sMat_apply, one_apply] at e
+    · simp [map_apply, sMat_apply] at e
       linear_combination e
   have h1 := hy 1
   rw [map_one, one_mul, mul_one] at h1

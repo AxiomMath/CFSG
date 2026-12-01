@@ -69,7 +69,7 @@ private theorem normal_odd_eq_bot_zmod3 (N : Subgroup SL(2, ZMod 3)) [N.Normal]
         w * (a : SL(2, ZMod 3)) = (a : SL(2, ZMod 3)) * w ∨
           w * (a : SL(2, ZMod 3)) = (a : SL(2, ZMod 3)) ^ 2 * w := by
       intro w
-      have hmem : w * (a : SL(2, ZMod 3)) * w⁻¹ ∈ N := Subgroup.Normal.conj_mem ‹_› _ a.2 w
+      have hmem : w * (a : SL(2, ZMod 3)) * w⁻¹ ∈ N := Subgroup.Normal.conj_mem (a : SL(2, ZMod 3)) a.2 w
       obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).1
         (mem_powers_of_prime_card h3 ha (g' := (⟨_, hmem⟩ : N)))
       have hn' : (a : SL(2, ZMod 3)) ^ n = w * (a : SL(2, ZMod 3)) * w⁻¹ :=

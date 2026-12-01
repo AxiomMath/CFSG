@@ -41,17 +41,17 @@ theorem minorJ_minorIdx (A : Fin 4) : minorJ K (minorIdx A).1 (minorIdx A).2 = 0
 
 theorem mul_minorJ_mul_transpose_apply (g : Matrix (Fin 4) (Fin 4) K) (i j : Fin 4) :
     (g * minorJ K * gᵀ) i j = g i 0 * g j 3 + g i 1 * g j 2 + g i 2 * g j 1 + g i 3 * g j 0 := by
-  simp [mul_apply, Fin.sum_univ_four, minorJ_apply]
+  simp [Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
   ring
 
 theorem transpose_mul_minorJ_mul_apply (h : Matrix (Fin 4) (Fin 4) K) (k l : Fin 4) :
     (hᵀ * minorJ K * h) k l = h 0 k * h 3 l + h 1 k * h 2 l + h 2 k * h 1 l + h 3 k * h 0 l := by
-  simp [mul_apply, Fin.sum_univ_four, minorJ_apply]
+  simp [Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
   ring
 
 theorem minorJ_mul_self : minorJ K * minorJ K = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_four, minorJ_apply]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
 
 theorem minorJ_transpose : (minorJ K)ᵀ = minorJ K := by
   ext i j
@@ -114,7 +114,7 @@ theorem minor_mul_aux [CharP K 2] (g h : Matrix (Fin 4) (Fin 4) K) (i j k l : Fi
       (g i 1 * g j 3 - g i 3 * g j 1) * (h 1 k * h 3 l - h 3 k * h 1 l) +
       (g i 2 * g j 3 - g i 3 * g j 2) * (h 2 k * h 3 l - h 3 k * h 2 l) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  simp only [mul_apply, Fin.sum_univ_four]
+  simp only [Matrix.mul_apply, Fin.sum_univ_four]
   set u := g i 0 * g j 3 - g i 3 * g j 0
   set w := h 0 k * h 3 l - h 3 k * h 0 l
   set α := g i 3 * g j 0 + g i 2 * g j 1
@@ -131,7 +131,7 @@ theorem minorMap_mul [CharP K 2] {g h : Matrix (Fin 4) (Fin 4) K}
   rw [mul_minorJ_mul_transpose_apply, minorJ_minorIdx] at hg'
   have hh' := congrFun (congrFun hh (minorIdx B).1) (minorIdx B).2
   rw [transpose_mul_minorJ_mul_apply, minorJ_minorIdx] at hh'
-  rw [minorMap_apply, minor_mul_aux g h _ _ _ _ hg' hh', mul_apply, Fin.sum_univ_four]
+  rw [minorMap_apply, minor_mul_aux g h _ _ _ _ hg' hh', Matrix.mul_apply, Fin.sum_univ_four]
   simp only [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two, minorIdx_three]
   ring
 
@@ -250,7 +250,7 @@ theorem transvImageMat_mem [CharP K 2] (v : Fin 4 → K) (t : K) :
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [transvImageMat, mul_apply, Fin.sum_univ_four, minorJ_apply]
+    simp [transvImageMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
   all_goals first
     | linear_combination ((v 0)^2*(v 2)^2*t^2) * h2
     | linear_combination ((v 2)^2*(v 3)^2*t^2) * h2

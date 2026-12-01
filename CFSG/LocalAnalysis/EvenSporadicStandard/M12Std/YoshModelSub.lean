@@ -221,12 +221,15 @@ theorem Nn_inf_centralizer_eq (E : NEmb e₀ d α k) {g : Equiv.Perm (Fin 16)} (
   · rintro ⟨hy, hyc⟩
     obtain ⟨m, hm, rfl⟩ := exists_ψ E hy
     refine ⟨m, hm, Subgroup.mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, hm⟩, rfl⟩
+    rw [commute_iff_eq] at hyc ⊢
     rw [← ψ_mul E hm hg, ← ψ_mul E hg hm] at hyc
     exact ψ_inj E ((NG α k).mul_mem hm hg) ((NG α k).mul_mem hg hm) hyc
   · rintro ⟨m, hm, hK, rfl⟩
     obtain ⟨hmc, -⟩ := Subgroup.mem_inf.1 hK
+    have hmc' : Commute m g := mem_centralizer_singleton_iff.1 hmc
     refine ⟨ψ_mem_Nn E hm, ?_⟩
-    rw [← ψ_mul E hm hg, ← ψ_mul E hg hm, mem_centralizer_singleton_iff.1 hmc]
+    rw [commute_iff_eq] at hmc' ⊢
+    rw [← ψ_mul E hm hg, ← ψ_mul E hg hm, hmc']
 
 theorem card_Nn_centralizer (D : FusionData α k) (E : NEmb e₀ d α k) {T : Table}
     {g : Equiv.Perm (Fin 16)} (hT : Rep 16 T g) (hg : g ∈ NG α k) :
@@ -239,6 +242,7 @@ theorem card_Nn_centralizer (D : FusionData α k) (E : NEmb e₀ d α k) {T : Ta
   rw [← h]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
   rw [Subgroup.mem_inf, mem_centralizer_singleton_iff, and_comm, eq_comm]
+  exact and_congr_right fun _ => commute_iff_eq x g
 
 theorem exists_conj_Nn (E : NEmb e₀ d α k) {p₁ p₂ : Equiv.Perm (Fin 16)} (h1 : p₁ ∈ NG α k)
     (h2 : p₂ ∈ NG α k) (h : ∃ m ∈ NG α k, m * p₁ * m⁻¹ = p₂) :

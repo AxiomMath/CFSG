@@ -489,7 +489,7 @@ theorem faithful [Finite H] (hSz : SzSylow ↥S) (hsimple : IsSimpleGroup ↥S)
       have h3 := N.mul_mem hn this
       simpa [mul_assoc] using h3
     have h2' : n * s * n⁻¹ * s⁻¹ ∈ S := by
-      have h4 : n * s * n⁻¹ ∈ S := Subgroup.Normal.conj_mem ‹S.Normal› s hs n
+      have h4 : n * s * n⁻¹ ∈ S := (inferInstance : S.Normal).conj_mem s hs n
       exact S.mul_mem h4 (S.inv_mem hs)
     have h3 : n * s * n⁻¹ * s⁻¹ ∈ N ⊓ S := ⟨h1, h2'⟩
     rw [hNS, Subgroup.mem_bot] at h3

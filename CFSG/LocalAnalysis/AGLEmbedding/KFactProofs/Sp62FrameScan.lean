@@ -91,8 +91,7 @@ theorem centralizer_z0_le_W0 :
     Subgroup.centralizer ({z0} : Set H6) ≤ W0 :=
   Certificates.certificate9453.2
 
-theorem not_hasKlingenData_W0
-    [Fact (Nat.Prime 3)] :
+theorem not_hasKlingenData_W0 :
     ¬ HasKlingenData 3 T0S W0 := by
   rintro ⟨E, D, L, hET, hEc, hEexp, hZE, hDE, hDel, hDc, hDC, hDN, hLC, hLW, e, hSL⟩
   rw [coe_T0S] at hET

@@ -91,7 +91,7 @@ private lemma litQuotAction_eq_one_iff (h : LitCtx Z A)
     have hw : (g : X) * (a : X)⁻¹ * (g : X)⁻¹ * (a : X) ∈ Z := by
       have h2 := h1 ⟨a, ha⟩
       rwa [Subgroup.mem_subgroupOf, lit_val_conj_inv_mul] at h2
-    have hc := Normal.conj_mem (inferInstance : Z.Normal)
+    have hc := Normal.conj_mem
       ((g : X) * (a : X)⁻¹ * (g : X)⁻¹ * (a : X)) hw a
     have key : ⁅a, (g : X)⁆ =
         a * ((g : X) * (a : X)⁻¹ * (g : X)⁻¹ * (a : X)) * a⁻¹ := by
@@ -101,7 +101,7 @@ private lemma litQuotAction_eq_one_iff (h : LitCtx Z A)
     have hc := h1 (a : X) a.2
     have hw : (g : X) * (a : X)⁻¹ * (g : X)⁻¹ * (a : X) ∈ Z := by
       have h2 : (a : X)⁻¹ * ⁅(a : X), (g : X)⁆ * (a : X) ∈ Z := by
-        simpa using Normal.conj_mem (inferInstance : Z.Normal) ⁅(a : X), (g : X)⁆ hc (a : X)⁻¹
+        simpa using Normal.conj_mem ⁅(a : X), (g : X)⁆ hc (a : X)⁻¹
       have key : (g : X) * (a : X)⁻¹ * (g : X)⁻¹ * (a : X) =
           (a : X)⁻¹ * ⁅(a : X), (g : X)⁆ * (a : X) := by
         simp only [commutatorElement_def]; group

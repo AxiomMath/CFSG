@@ -29,16 +29,16 @@ private lemma ggQ2xKDe_range_simpleRefl {U : Type} [AddCommGroup U] [Module (ZMo
     exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, hs j v]⟩
 
 private lemma ggQ2xKDe_isReflLin_form {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    [Fact (Nat.Prime 3)] (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
+    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
     ∃ (v : U) (f : Module.Dual (ZMod 3) U), ∀ x, t x = x - f x • v := by
   obtain ⟨c, φ, hφ, rfl⟩ := ht
   exact ⟨c, φ, fun x => Module.reflection_apply x hφ⟩
 
 private lemma ggQ2xKDe_sq_of_isReflLin {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    [Fact (Nat.Prime 3)] (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
+    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
   obtain ⟨c, φ, hφ, rfl⟩ := ht
   ext x
-  rw [pow_two, LinearEquiv.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   simpa using Module.involutive_reflection hφ x
 
 private lemma ggQ2xKDe_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
@@ -54,7 +54,7 @@ private lemma ggQ2xKDe_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZM
   exact hc ((smul_eq_zero.mp h3).resolve_left (by decide))
 
 private lemma ggQ2xKDe_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    [Fact (Nat.Prime 3)] (hfin : Finite U) (h : Fin 6 → U) (hb : LinearIndependent (ZMod 3) h)
+    (hfin : Finite U) (h : Fin 6 → U) (hb : LinearIndependent (ZMod 3) h)
     (α : Fin 6 → Module.Dual (ZMod 3) U)
     (hα : ∀ i j, α i (h j) = ((CartanMatrix.E 6 i j : ℤ) : ZMod 3))
     (s : Fin 6 → U ≃ₗ[ZMod 3] U) (hs : ∀ i v, s i v = v - α i v • h i)
@@ -249,7 +249,7 @@ theorem GGQ2Lin.pmW_of_inner {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin 
   obtain ⟨c, hc⟩ := GGQ2Lin.exists_scalar_of_commute hp D xV hfix
       (GGQ2Lin.reflTransGen_compl_leaf hp D) (S : D.V →ₗ[ZMod p] D.V) (fun g hg v => by
         have h := congrArg (fun (e : D.V ≃ₗ[ZMod p] D.V) => e v) (hcommS g hg)
-        simp only [LinearEquiv.mul_apply] at h
+        simp only [mul_apply_eq_comp] at h
         have h' : (S : D.V →ₗ[ZMod p] D.V) (g v) =
             g ((S : D.V →ₗ[ZMod p] D.V) v) := h
         rw [h', sub_self]
@@ -277,8 +277,8 @@ theorem GGQ2Lin.pmW_of_inner {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin 
     have hSw : S (w⁻¹ v) = w⁻¹ (S v) := by
       have h := congrArg (fun (e : D.V ≃ₗ[ZMod 3] D.V) => e v)
         (hcommS w⁻¹ (Subgroup.inv_mem _ hwW))
-      simpa only [LinearEquiv.mul_apply] using h
-    rw [hT_eq, LinearEquiv.mul_apply, hSw]
+      simpa only [mul_apply_eq_comp] using h
+    rw [hT_eq, mul_apply_eq_comp, hSw]
     exact LinearEquiv.apply_symm_apply w (S v)
   refine ⟨w⁻¹, Subgroup.inv_mem _ hwW, c, hc01, ?_⟩
   intro v

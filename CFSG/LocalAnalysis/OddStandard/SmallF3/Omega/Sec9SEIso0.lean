@@ -33,7 +33,7 @@ theorem isoO_map_piGroup (e : Q.IsometryEquiv Q') :
     apply LinearEquiv.ext
     intro m
     rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply, coe_piOrth_apply, map_neg,
-      LinearEquiv.apply_symm_apply, coe_piOrth_apply]
+      QuadraticMap.IsometryEquiv.apply_symm_apply, coe_piOrth_apply]
   rw [piGroup, piGroup, MonoidHom.map_zpowers]
   exact congrArg Subgroup.zpowers hpi
 

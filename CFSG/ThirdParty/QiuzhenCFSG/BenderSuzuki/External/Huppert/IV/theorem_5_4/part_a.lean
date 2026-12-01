@@ -860,7 +860,7 @@ private theorem hkt_iv54_proper_sylow_normalizer_quotient_control_false_source
     False := by
   classical
   induction hcard : Nat.card Q using Nat.strong_induction_on generalizing Q with
-  | h n ih =>
+  | ind n ih =>
     by_cases hSnormal : (S : Subgroup Q).Normal
     · exact hNproper (Subgroup.normalizer_eq_top_iff.mpr hSnormal)
     by_cases hQcomp : HasNormalPComplement q Q
@@ -1700,7 +1700,7 @@ public theorem huppertIV58_hasNormalPComplement_of_no_noncomplement_pSubgroups
     HasNormalPComplement q Q := by
   classical
   induction hcard : Nat.card Q using Nat.strong_induction_on generalizing Q with
-  | h n ih =>
+  | ind n ih =>
       by_cases hq_dvd : q ∣ Nat.card Q
       · by_contra hnot
         let S : Sylow q Q := default

@@ -71,9 +71,9 @@ theorem card_fixed_le {n : ℕ} (hn : 1 < 2 ^ n) :
     Nat.card {c : K // c ^ 2 ^ n = c} ≤ 2 ^ n := by
   have := Fintype.ofFinite K
   have hne : (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial K) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K hn
+    Polynomial.X_pow_sub_X_ne_zero hn
   have hdeg : (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial K).natDegree = 2 ^ n :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq K hn
+    Polynomial.natDegree_X_pow_sub_X hn
   let Z : Finset K := Finset.univ.filter (fun c : K => c ^ 2 ^ n = c)
   have hsub : Z.val ⊆ (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial K).roots := by
     intro c hc

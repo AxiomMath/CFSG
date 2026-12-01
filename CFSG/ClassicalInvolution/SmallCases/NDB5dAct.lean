@@ -116,7 +116,7 @@ theorem mem_trivialOnQuot_of_derived (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {J : Sub
     (hXJ : X ≤ Subgroup.normalizer (J : Set G)) {c t : G}
     (hc : c ∈ Subgroup.normalizer (J : Set G)) (ht : t ∈ J) (htt : t * t = z)
     (hct : c * t⁻¹ ∈ trivialOnQuot J) (hcX : ∀ x ∈ X, c * x = x * c) {x a : G} (hx : x ∈ X)
-    (hx2 : x * x = 1) (ha : a ∈ X) (ha3 : (⟨a, ha⟩ : X) ∈ derivedSeries X 3)
+    (hx2 : x * x = 1) (ha : a ∈ X) (ha3 : (⟨a, ha⟩ : X) ∈ Subgroup.derivedSeries X 3)
     (hodd : Odd (orderOf (a⁻¹ * x))) : x ∈ trivialOnQuot J := by
   obtain ⟨τ, ρ, hτ, hρc, hρ1⟩ := exists_sl2_action hp2 hq hJ hc ht htt hct
   set φ := ρ.comp (Subgroup.inclusion hXJ) with hφ

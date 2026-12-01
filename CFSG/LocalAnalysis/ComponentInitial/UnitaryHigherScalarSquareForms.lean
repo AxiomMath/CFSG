@@ -18,10 +18,10 @@ theorem smul_one_add_smul_congr {a b a' b' : K} (ha : a = a') (hb : b = b') :
 theorem smul_eq_of_coords {x : scalarSquareField A} {a b : K}
     (hx : (x : Module.End K V) = a • 1 + b • A) (v : V) : x • v = a • v + b • A v := by
   change (x : Module.End K V) v = _
-  rw [hx, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, Module.End.one_apply]
+  rw [hx, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply, one_apply_eq_self]
 
 theorem apply_apply_of_sq (hAA : A * A = d • 1) (v : V) : A (A v) = d • v := by
-  rw [← Module.End.mul_apply, hAA, LinearMap.smul_apply, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, hAA, LinearMap.smul_apply, one_apply_eq_self]
 
 theorem coords_eq_zero [Nontrivial V] (hA : ∀ c : K, A ≠ c • 1) {a b : K}
     (h : a • (1 : Module.End K V) + b • A = 0) : a = 0 ∧ b = 0 :=

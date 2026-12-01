@@ -510,7 +510,6 @@ theorem compCharElem_of_unitary_frame (hK : ringChar K = ℓ) (hℓp : ℓ.Prime
     simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val]
     have h0 : (ε (π b) (π a) : L) ≠ 0 := Units.ne_zero _
     field_simp
-    ring
   have hcoc : ∀ a b c : Fin ν, a ≠ b → b ≠ c → a ≠ c → β a c = -(β a b * β b c) := by
     intro a b c hab hbc hac
     have hcomm := Matrix.SpecialLinearGroup.commutatorElement_transvection hab hbc hac (1 : L) 1

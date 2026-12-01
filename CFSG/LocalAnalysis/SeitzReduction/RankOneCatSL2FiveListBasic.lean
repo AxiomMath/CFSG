@@ -48,7 +48,7 @@ theorem fiveA5Group_of_catSL2Hyp {J : Type} [Group J] [Finite J] {τ : MulAut J}
   obtain ⟨-, D, hD, hDm, h2⟩ := h
   refine ⟨⟨D, hD, hDm⟩, fun Q hQ => ?_⟩
   have h1 := card_le_of_isPGroup_fixedSubgroup hD hDm h2 hQ
-  have h2' : padicValNat 2 2 = 1 := by simp
+  have h2' : padicValNat 2 2 = 1 := by rw [Nat.padicValNat_def]; exact Nat.multiplicity_self (by norm_num)
   rw [h2'] at h1
   simpa using h1
 

@@ -149,7 +149,7 @@ theorem exists_elliptic_pair [Finite F] (hodd : Odd (Nat.card F)) {ε : F}
     set v₀ : V := (x₀ : V) with hv₀def
     have hv₀S₁ : v₀ ∈ S₁ := x₀.2
     have hv₀0 : v₀ ≠ 0 := fun h => hx₀ (Subtype.ext h)
-    have hone := (finrank_eq_one_iff_of_nonzero' x₀ hx₀).1 hS₁1
+    have hone := (finrank_eq_one_iff_of_ne_zero' x₀ hx₀).1 hS₁1
     have hQv₀ : Q v₀ ≠ 0 := by
       intro hQ0
       refine hv₀0 (hS₁sep v₀ hv₀S₁ fun y hy => ?_)

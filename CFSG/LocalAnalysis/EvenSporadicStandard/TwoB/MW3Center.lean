@@ -38,7 +38,7 @@ theorem map_piVis_centralizer_eq :
   refine eq_of_le_of_natCard_le ?_ ?_ ?_
   · rintro _ ⟨c, hc, rfl⟩
     have hc' := Subgroup.mem_centralizer_singleton_iff.1 hc
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hc'])
+    exact Subgroup.mem_centralizer_singleton_iff.2 (hc'.map piVis)
   · rw [natCard_centralizer_piVis_cosetRep_one]
     norm_num
   · rw [natCard_centralizer_piVis_cosetRep_one, natCard_map_piVis_centralizer]

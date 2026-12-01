@@ -63,9 +63,9 @@ theorem ggWeylReflectionGroup_of_lift {Γ : Type} {M : CoxeterMatrix Γ} (hM : G
   have hsimple : ∀ i, F (M.simple i) = φ i := fun i => by
     rw [← CoxeterMatrix.toCoxeterSystem_simple, hF, CoxeterSystem.lift_apply_simple]
   have hrange : F.range = Subgroup.closure (Set.range φ) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
-    congr 1
+    rw [show (⇑F ∘ M.toCoxeterSystem.simple) = φ from funext hsimple]
   refine ⟨Γ, M, hM, (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange),
     fun i => ?_⟩
   have hval : (((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
@@ -122,7 +122,7 @@ theorem ggReflection_linearIndependent_of_noTransvection (hp2 : p ≠ 2)
         rcases h0 with rfl | rfl <;> simp
       have h2 : ggLin (p := p) ι (ψ * ψ) = 1 := by
         refine LinearEquiv.ext fun v => ?_
-        rw [map_mul, hLψ, LinearEquiv.mul_apply, involutive_reflection hgy v]
+        rw [map_mul, hLψ, mul_apply_eq_comp, involutive_reflection hgy v]
         rfl
       have e1 : φ * ψ = 1 := ggLin_injective ι (by rw [h1, map_one])
       have e2 : ψ * ψ = 1 := ggLin_injective ι (by rw [h2, map_one])

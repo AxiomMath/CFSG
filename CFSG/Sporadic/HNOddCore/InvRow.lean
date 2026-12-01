@@ -33,7 +33,7 @@ open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native Equiv
 
 theorem mem_CJ
     {t : RH} {g : JH} : g ∈ CJ t ↔ jR g * t = t * jR g := by
-  rw [CJ, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+  rw [CJ, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem CJ_jR
     (t : JH) : CJ (jR t) = Subgroup.centralizer {t} := by

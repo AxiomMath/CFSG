@@ -195,7 +195,7 @@ private lemma conn_inner [Finite G] [Fact p.Prime] (f : PSubgroupSelection p G)
       Relation.ReflTransGen (SylowConjLink p (unionLocals f) ⊤ H) S' T' := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ihk =>
+  | ind k ihk =>
     intro S' T' M hM hS' hT' hHle hltS hltT hk
     obtain ⟨U₀, hS'MU₀, hU₀⟩ :=
       CFSG.ClassicalInvolution.GlaubermanAut.exists_isSylowOf_ge
@@ -299,7 +299,7 @@ private lemma conn_of_ne_bot [Finite G] [Fact p.Prime] (f : PSubgroupSelection p
       Relation.ReflTransGen (SylowConjLink p (unionLocals f) ⊤ (S ⊓ T)) S T := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro S T hS hT hmeas hne
       have Hne : S ⊓ T ≠ ⊥ := hne
       have G1 : ∀ A B : Subgroup G, IsSylowOf p A ⊤ → IsSylowOf p B ⊤ → S ⊓ T < A ⊓ B →

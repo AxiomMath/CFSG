@@ -308,15 +308,15 @@ theorem mul_mem_of_mem_rootSet [Finite K] (hS : Setup K D)
 
 theorem commutator_eq_top_of_mul_mem (hS : Setup K D) {u v : K} (hu : u ∈ D) (hv : v ∈ D)
     (huv : u * v ∈ D) : commutator K = ⊤ := by
-  have h1 : Abelianization.of u = 1 := by
+  have h1 : Group.Abelianization.of u = 1 := by
     have e1 := hS.abelianization_eq huv hu
     have e2 := hS.abelianization_eq hv hu
     rw [map_mul, e2] at e1
-    have := congrArg (fun t => t * (Abelianization.of u)⁻¹) e1
+    have := congrArg (fun t => t * (Group.Abelianization.of u)⁻¹) e1
     simpa using this
   rw [eq_top_iff, ← hS.gen, Subgroup.closure_le]
   intro y hy
-  rw [SetLike.mem_coe, ← Abelianization.ker_of, MonoidHom.mem_ker, hS.abelianization_eq hy hu, h1]
+  rw [SetLike.mem_coe, ← Group.Abelianization.ker_of, MonoidHom.mem_ker, hS.abelianization_eq hy hu, h1]
 
 end Core
 

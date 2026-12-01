@@ -31,7 +31,7 @@ theorem reflection_eq_of_mem_span (hp : p ≠ 2) {A : Subgroup (U ≃ₗ[ZMod p]
   have htψ : t * ψ a = 2 := by simpa [map_smul, smul_eq_mul] using hψa
   have hformula : ∀ v, (reflection hφ * reflection hψ) v = v + (t • ψ - φ) v • a := by
     intro v
-    rw [LinearEquiv.mul_apply, reflection_apply, reflection_apply, ← ht]
+    rw [mul_apply_eq_comp, reflection_apply, reflection_apply, ← ht]
     simp only [map_sub, map_smul, hφ, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
     module
   have hχa : (t • ψ - φ) a = 0 := by
@@ -86,7 +86,7 @@ theorem reflection_eq_of_ker_eq (hp : p ≠ 2) {A : Subgroup (U ≃ₗ[ZMod p] U
     ring
   have hformula : ∀ v, (reflection hφ * reflection hψ) v = v + (-φ) v • c := by
     intro v
-    rw [hc_def, LinearEquiv.mul_apply, reflection_apply, reflection_apply, hψ_eq]
+    rw [hc_def, mul_apply_eq_comp, reflection_apply, reflection_apply, hψ_eq]
     simp only [map_sub, map_smul, LinearMap.neg_apply, LinearMap.smul_apply, smul_eq_mul, hmul,
       hμb]
     module
@@ -125,7 +125,7 @@ private theorem apply_eq_zero_of_zero (hp : p ≠ 2) {A : Subgroup (U ≃ₗ[ZMo
     exact h2 (by simpa [h0] using hφ.symm)
   have hformula : ∀ v, ((reflection hφ * reflection hψ) ^ 2) v = v + (κ • φ) v • b := by
     intro v
-    rw [pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [pow_two, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       reflection_apply, reflection_apply, reflection_apply, reflection_apply]
     simp only [map_sub, map_smul, hφ, hψ, h, LinearMap.smul_apply, smul_eq_mul]
     module
@@ -150,7 +150,7 @@ theorem commute_reflection_iff (hp : p ≠ 2) {A : Subgroup (U ≃ₗ[ZMod p] U)
   · intro hc
     have h2 : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
     have hca := congrArg (fun g : U ≃ₗ[ZMod p] U => g a) hc.eq
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_apply, reflection_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_apply, reflection_apply,
       reflection_apply, reflection_apply] at hca
     simp only [map_sub, map_smul, hφ, smul_eq_mul] at hca
     have hmain : (ψ a * φ b) • a = (2 * ψ a) • b := by
@@ -171,7 +171,7 @@ theorem commute_reflection_iff (hp : p ≠ 2) {A : Subgroup (U ≃ₗ[ZMod p] U)
     have hψa : ψ a = 0 := (apply_eq_zero_comm hp hA hφ hψ hr hs).mp hφb
     show reflection hφ * reflection hψ = reflection hψ * reflection hφ
     ext v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflection_apply, reflection_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflection_apply, reflection_apply,
       reflection_apply, reflection_apply]
     simp only [map_sub, map_smul, hφb, hψa, smul_eq_mul]
     module

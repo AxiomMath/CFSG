@@ -223,7 +223,7 @@ theorem false_of_commute_of_natural_omega {ι : Type} [Fintype ι] [DecidableEq 
     obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
     refine mem_commSpace.mpr ⟨ρ y' u, ?_⟩
     have h1 : ρ α (ρ y' u) = ρ y' (ρ α u) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hc]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hc]
     rw [map_sub, h1]
   have hodd : Odd (orderOf (ρ y')) := by
     have hdvd : orderOf (ρ y') ∣ 3 :=

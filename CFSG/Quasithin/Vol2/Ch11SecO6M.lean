@@ -14,7 +14,7 @@ variable {X : Type} [Group X] [Finite X] (r : ℕ) [Fact r.Prime]
 theorem linV_conj_ofMul (z : X) (d : ↥(CFSG.pCore r X)) :
     linV r (MulAut.conj z)
         (Additive.ofMul (d : ↥(CFSG.pCore r X) ⧸ frattini ↥(CFSG.pCore r X))) =
-      Additive.ofMul ((⟨z * d * z⁻¹, Subgroup.Normal.conj_mem CFSG.pCore_normal _ d.2 z⟩ :
+      Additive.ofMul ((⟨z * d * z⁻¹, (CFSG.pCore_normal (p := r) (G := X)).conj_mem d d.2 z⟩ :
         ↥(CFSG.pCore r X)) : ↥(CFSG.pCore r X) ⧸ frattini ↥(CFSG.pCore r X)) := by
   rw [linV_ofMul, autV_mk]
   rfl
@@ -29,7 +29,7 @@ theorem exists_zpow_of_comm
     ∃ a : ℤ, ∀ d ∈ CFSG.pCore r X, σ d = d ^ a := by
   set P := CFSG.pCore r X with hPdef
   have hconj : ∀ z : X, ∀ d ∈ P, z * d * z⁻¹ ∈ P := fun z d hd =>
-    Subgroup.Normal.conj_mem CFSG.pCore_normal d hd z
+    (CFSG.pCore_normal (p := r) (G := X)).conj_mem d hd z
   have hLmul : ∀ a b : X, linV r (MulAut.conj (a * b)) =
       linV r (MulAut.conj a) * linV r (MulAut.conj b) := fun a b => by
     rw [map_mul, linV_mul]
@@ -190,7 +190,7 @@ theorem exists_zpow_of_comm
       rw [← e]
       exact hz
     have hpq' := QuotientGroup.eq.mpr hu2
-    rw [heb', Module.End.mul_apply, Module.End.mul_apply, linV_conj_ofMul r y d₀,
+    rw [heb', mul_apply_eq_comp, mul_apply_eq_comp, linV_conj_ofMul r y d₀,
       linV_conj_ofMul r x, linV_conj_ofMul r x d₀, linV_conj_ofMul r y]
     exact congrArg Additive.ofMul hpq'
   have hall := hHC _ (mul_mem (inv_mem hpP) hqP) hu b (by

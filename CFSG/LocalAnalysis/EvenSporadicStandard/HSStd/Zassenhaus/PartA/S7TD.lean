@@ -157,7 +157,7 @@ theorem PA5.s7_hB (hb : PAB G L t E W z) (a : PA5 L t E z) (c k : ↥a.s7_N₁)
       rintro _ ⟨g, rfl⟩
       rw [mem_centralizer_singleton_iff]
       have hcy := a.s7td_mem_Cen hb g.1 g.2
-      rw [← hub, hρapply g hcy, ← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← hub, hρapply g hcy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (((a.s7_mem_N₁).1 (g : ↥a.s7_N₁).2).2)
     by_cases hd : a.dcase = DCase.d8

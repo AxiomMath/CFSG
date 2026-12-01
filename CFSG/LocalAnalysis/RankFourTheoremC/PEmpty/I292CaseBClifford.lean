@@ -63,7 +63,7 @@ theorem eq_top_of_stable {ŷ : GL (Fin p) K} {ω : K} (hp : p.Prime)
     simp [LinearMap.restrict_apply, hf₀p, Module.algebraMap_end_apply]
   have hfp : aeval f (X ^ p - C ω : K[X]) = 0 := by
     rw [map_sub, map_pow, aeval_X, aeval_C, hfp0, sub_self]
-  have hirr : Irreducible (X ^ p - C ω : K[X]) := X_pow_sub_C_irreducible_of_prime hp hω
+  have hirr : Irreducible (X ^ p - C ω : K[X]) := irreducible_X_pow_sub_C_of_prime hp hω
   have hdvd : minpoly K f ∣ (X ^ p - C ω : K[X]) := minpoly.dvd K f hfp
   have hmon : (minpoly K f).Monic := minpoly.monic (LinearMap.isIntegral f)
   have hnu : ¬ IsUnit (minpoly K f) := minpoly.not_isUnit K f

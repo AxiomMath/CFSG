@@ -39,7 +39,7 @@ private theorem ggQ2xp_g1_stable {G : Type} [Group G] {Bs : Subgroup G} {x : G} 
     _ = φ ⟨x, hx⟩ := by rw [← hux]
 
 theorem ggQ2_finrank_of_not_e6Heart {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) [Fact (Nat.Prime 3)] {y : G}
+    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {y : G}
     {K : Subgroup G} (hnb : GGNbr 3 B x D J y K) (M : GGQTwoModel 3 Bs x y D L J K)
     (hE6 : ¬ M.toLin.E6Heart) :
     FiniteDimensional (ZMod 3) M.V ∧ 4 ≤ Module.finrank (ZMod 3) M.V ∧ M.xV ≠ 0 ∧
@@ -78,7 +78,7 @@ theorem ggQ2_finrank_of_not_e6Heart {G : Type} [Group G] [Finite G] {B Bs : Subg
   exact ⟨hfd, h4, hx0, by omega⟩
 
 theorem ggQ2_xV_coroots_span_of_not_e6Heart {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
-    {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) [Fact (Nat.Prime 3)] {y : G}
+    {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {y : G}
     {K : Subgroup G} (hnb : GGNbr 3 B x D J y K) (M : GGQTwoModel 3 Bs x y D L J K)
     (hE6 : ¬ M.toLin.E6Heart)
     (hdet0 : ((M.cartan.submatrix (fun i : {k // k ≠ M.a} => (i : M.ι))
@@ -180,7 +180,7 @@ theorem ggQ2_gammaX_of_detModel_of_not_e6Heart (hLB : GGLBalanceInput) (hP : GGS
       (T * w * T⁻¹) (ggLin (p := 3) M.model φ v) ∈ Submodule.span (ZMod 3) {M.xV, M.yV} := by
     intro v hv
     have hTv : (T * w * T⁻¹) (T v) = T (w v) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       congr 2
       exact T.symm_apply_apply v
     change (T * w * T⁻¹) (T v) ∈ _

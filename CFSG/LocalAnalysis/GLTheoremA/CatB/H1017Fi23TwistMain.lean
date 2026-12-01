@@ -29,8 +29,8 @@ private theorem le_centralizer_of_map_inv {u t : G} {D : Subgroup G}
     D ≤ Subgroup.centralizer ({u * t * u⁻¹} : Set G) := by
   intro x hx
   have h1 : u⁻¹ * x * u * t = t * (u⁻¹ * x * u) := by
-    have := Subgroup.mem_centralizer_singleton_iff.1 (h ⟨x, hx, rfl⟩)
-    simpa [MulAut.conj_apply] using this
+    exact Commute.eq (by
+      simpa [MulAut.conj_apply] using Subgroup.mem_centralizer_singleton_iff.1 (h ⟨x, hx, rfl⟩))
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc x * (u * t * u⁻¹) = u * (u⁻¹ * x * u * t) * u⁻¹ := by group
     _ = u * (t * (u⁻¹ * x * u)) * u⁻¹ := by rw [h1]

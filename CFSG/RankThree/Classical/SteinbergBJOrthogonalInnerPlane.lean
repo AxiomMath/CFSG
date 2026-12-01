@@ -194,7 +194,7 @@ theorem lineIdem_orthogonal (hp : p.Prime) (hexp : ∀ g : Γ, g ^ p = 1)
     (hΓ : Nat.card Γ = p ^ 2) (hpK : (p : K) ≠ 0) (hB : ∀ g u w, B (ρ g u) (ρ g w) = B u w)
     {i j : Option {M : Subgroup Γ // Nat.card M = p}} (hij : i ≠ j) (u v : V) :
     B (lineIdem ρ p i u) (lineIdem ρ p j v) = 0 := by
-  rw [lineIdem_selfAdjoint B hB, ← Module.End.mul_apply, lineIdem_mul_of_ne hp hexp hΓ hpK hij,
+  rw [lineIdem_selfAdjoint B hB, ← mul_apply_eq_comp, lineIdem_mul_of_ne hp hexp hΓ hpK hij,
     LinearMap.zero_apply, map_zero]
 
 theorem lineIdem_restrict_nondegenerate (hΓ : Nat.card Γ = p ^ 2) (hpK : (p : K) ≠ 0)
@@ -207,7 +207,7 @@ theorem lineIdem_restrict_nondegenerate (hΓ : Nat.card Γ = p ^ 2) (hpK : (p : 
     apply hBnd
     intro v
     have := h (lineIdem ρ p i v) ⟨v, rfl⟩
-    rwa [lineIdem_selfAdjoint B hB, ← Module.End.mul_apply, lineIdem_mul_self hΓ hpK,
+    rwa [lineIdem_selfAdjoint B hB, ← mul_apply_eq_comp, lineIdem_mul_self hΓ hpK,
       ← lineIdem_selfAdjoint B hB] at this
   constructor
   · intro x hx
@@ -668,7 +668,7 @@ theorem orthogonal_inner_plane_kernel_line_quadratic_decomposition {ℓ p : ℕ}
     apply Subtype.ext
     apply LinearEquiv.ext
     intro v
-    rw [Subgroup.coe_pow, Subgroup.coe_pow, pow_two, LinearEquiv.mul_apply, hc, hc,
+    rw [Subgroup.coe_pow, Subgroup.coe_pow, pow_two, mul_apply_eq_comp, hc, hc,
       smul_smul, ← pow_two, hc2, one_smul]
     rfl
   have hZp : Nat.Coprime (Nat.card (QuotientGroup.mk' Z).ker) p := by
@@ -724,15 +724,15 @@ theorem orthogonal_inner_plane_kernel_line_quadratic_decomposition {ℓ p : ℕ}
           { carrier := {d | ρ d v = v}
             mul_mem' := fun {x y} hx hy => by
               change ρ (x * y) v = v
-              rw [map_mul, Module.End.mul_apply, show ρ y v = v from hy, show ρ x v = v from hx]
+              rw [map_mul, mul_apply_eq_comp, show ρ y v = v from hy, show ρ x v = v from hx]
             one_mem' := by
               change ρ 1 v = v
-              rw [map_one, Module.End.one_apply]
+              rw [map_one, one_apply_eq_self]
             inv_mem' := fun {x} hx => by
               change ρ x⁻¹ v = v
               conv_lhs => rw [← show ρ x v = v from hx]
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                Module.End.one_apply] }
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                one_apply_eq_self] }
         have hle : M ≤ S := hMeq ▸ (Subgroup.zpowers_le).mpr (show ρ a v = v from hv)
         exact fun d hd => hle hd
       · intro h

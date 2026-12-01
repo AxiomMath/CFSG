@@ -40,12 +40,12 @@ theorem exists_toAdd_mulAut_zmod {p : ℕ} [Fact p.Prime] {C : Type*} [Group C]
 
 theorem exists_frattiniAddEquiv {p : ℕ} [Fact p.Prime] {P : Type*} [Group P] [Finite P]
     (hP : IsPGroup p P) (hexp : ∀ x : P, x ^ p = 1) :
-    ∃ e : Additive (Abelianization P) ≃+ Additive (P ⧸ frattini P),
-      ∀ a : P, e (Additive.ofMul (Abelianization.of a)) =
+    ∃ e : Additive (Group.Abelianization P) ≃+ Additive (P ⧸ frattini P),
+      ∀ a : P, e (Additive.ofMul (Group.Abelianization.of a)) =
         Additive.ofMul (QuotientGroup.mk' (frattini P) a) := by
   have hΦ : frattini P = commutator P := CFSG.RankThree.PartTwo.frattini_eq_commutator hP hexp
-  let f : Abelianization P ≃* (P ⧸ frattini P) := QuotientGroup.quotientMulEquivOfEq hΦ.symm
-  let e : Additive (Abelianization P) ≃+ Additive (P ⧸ frattini P) :=
+  let f : Group.Abelianization P ≃* (P ⧸ frattini P) := QuotientGroup.quotientMulEquivOfEq hΦ.symm
+  let e : Additive (Group.Abelianization P) ≃+ Additive (P ⧸ frattini P) :=
     { toFun := fun u => Additive.ofMul (f (Additive.toMul u))
       invFun := fun v => Additive.ofMul (f.symm (Additive.toMul v))
       left_inv := fun u => by
@@ -68,10 +68,10 @@ theorem exists_commutatorForm_form {p : ℕ} [Fact p.Prime] {P : Type*} [Group P
         (Additive.ofMul (QuotientGroup.mk' (frattini P) b)) =
         Multiplicative.toAdd (ε ⟨⁅a, b⁆, Subgroup.commutator_mem_commutator
           (Subgroup.mem_top a) (Subgroup.mem_top b)⟩)) := by
-  have : Module (ZMod p) (Additive (Abelianization P)) :=
+  have : Module (ZMod p) (Additive (Group.Abelianization P)) :=
     AddCommGroup.zmodModule (CFSG.OddSolvableUnitary.nsmul_abelianization_eq_zero hexp)
   obtain ⟨e₀', he_mk⟩ := exists_frattiniAddEquiv hP hexp
-  let e : Additive (Abelianization P) ≃ₗ[ZMod p] Additive (P ⧸ frattini P) :=
+  let e : Additive (Group.Abelianization P) ≃ₗ[ZMod p] Additive (P ⧸ frattini P) :=
     e₀'.toLinearEquiv (R := ZMod p) fun c x => ZMod.map_smul e₀' c x
   obtain ⟨ε₀⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hZcard
   obtain ⟨B₀, hAlt, hNondeg, hform⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε₀
@@ -178,7 +178,7 @@ theorem exists_commutatorForm {p : ℕ} [Fact p.Prime] {P : Type*} [Group P] [Fi
   toFun σ := (MonoidHom.toAdditive σ.toMonoidHom).toZModLinearMap p
   map_one' := LinearMap.ext fun _ => rfl
   map_mul' σ τ := LinearMap.ext fun x => by
-    rw [Module.End.mul_apply, AddMonoidHom.coe_toZModLinearMap,
+    rw [mul_apply_eq_comp, AddMonoidHom.coe_toZModLinearMap,
       AddMonoidHom.coe_toZModLinearMap, AddMonoidHom.coe_toZModLinearMap,
       MonoidHom.coe_toAdditive, MonoidHom.coe_toAdditive, MonoidHom.coe_toAdditive]
     rfl

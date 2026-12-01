@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockThree
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConfigU3
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -24,7 +25,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subgroup G}
 
 @[expose] def StmtA15Data3 (G : Type) [Group G] [Finite G] : Prop :=
-  ∀ [Fact (Nat.Prime 5)] (P : Sylow 5 G)
+  ∀ (P : Sylow 5 G)
     (M H R : Subgroup G) (Rbar : Sylow 5 (H ⧸ primeComplementCore (G := H) 5)),
     D1ComponentConfig3 5 P M H R Rbar →
     ∀ K : Subgroup (H ⧸ primeComplementCore (G := H) 5), IsComponentOf K ⊤ →
@@ -36,7 +37,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subg
     ∃ (c : Fin 3 → G) (σ τ : G), D1A15Data P M H R c σ τ
 
 theorem stmtA15Data3_of (hL : KFactA15Local) : StmtA15Data3 G := by
-  intro _ P M H R Rbar hcfg K hK huniq hcent hZ e
+  intro P M H R Rbar hcfg K hK huniq hcent hZ e
   exact exists_a15Data_of hL hcfg.glob.toU.toAGLGlobal
     (fun q hq _ => absurd (four_le_evenRank_of_mem_betaFour hq) (by rw [hcfg.glob.rank]; omega))
     hcfg.ext hcfg.rbar hcfg.red hK huniq (hcfg.centralizer_eq_bot hK huniq hcent hZ) hZ e

@@ -179,7 +179,7 @@ theorem IsDec12.exists_fixed_vector (S : Setting146 G T M) {PQ : Subgroup G}
     have hr := h.rank₁.2 hp3
     have h0 : mIdx (uHi T M H H₁) (quasithinOmegaOneCenter T) = 0 := by
       rw [← heq]
-      simp [mIdx]
+      simp [mIdx, Nat.padicValNat_def]
     omega
   obtain ⟨u₁, hu₁, hu₁Z, hfix⟩ := exists_fixed_mod hT₀2 huhiT₀ hlt hT₀Nuhi hT₀NZ
   have hu₁G : u₁ ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hH (huHi_le hu₁)

@@ -48,7 +48,7 @@ theorem isNatSumModule_of_fixedSub
     have h := LinearMap.congr_fun
       (hquad (upperElt F s) (upperElt_mem_utri s) (upperElt F t) (upperElt_mem_utri t)) v
     change ρ (upperElt F s) (ρ (upperElt F t) v - v) = ρ (upperElt F t) v - v
-    simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using h
+    simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using h
   have hfix' : ∀ v : W, (∀ x : SL(2, F), x • v = v) → v = 0 := by
     intro v hv
     have hv' : v ∈ fixedSub ρ ⊤ := mem_fixedSub.mpr fun x _ => hv x

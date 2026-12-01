@@ -128,7 +128,7 @@ theorem a7n_map_eq {H J Y : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
   have hle : φ.range ≤ alternatingGroup (Fin 7) := by
     rintro _ ⟨j, rfl⟩
     have h1 : j ∈ (Perm.sign.comp φ).ker :=
-      Abelianization.commutator_subset_ker _ Group.IsPerfect.mem_commutator
+      Group.Abelianization.commutator_le_ker _ Group.IsPerfect.mem_commutator
     exact Equiv.Perm.mem_alternatingGroup.mpr h1
   set φ' : ↥J →* alternatingGroup (Fin 7) :=
     φ.codRestrict (alternatingGroup (Fin 7)) (fun j => hle ⟨j, rfl⟩) with hφ'

@@ -413,8 +413,9 @@ namespace Dat
 
 variable {P Y : Type} [Group P] [Finite P] [Group Y] [Finite Y]
 
-private theorem simple (D : Dat P Y) : IsSimpleGroup (P ⧸ D.K) :=
-  D.eK.isSimpleGroup
+private theorem simple (D : Dat P Y) : IsSimpleGroup (P ⧸ D.K) := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  exact D.eK.isSimpleGroup
 
 private theorem card_quotient (D : Dat P Y) : Nat.card (P ⧸ D.K) = 60 := by
   rw [Nat.card_congr D.eK.toEquiv, card_alternatingGroup_five]
@@ -890,6 +891,7 @@ private theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
 private theorem le_of_normal_of_not_three_dvd {Y : Type} [Group Y] {R N : Subgroup Y}
     [R.Normal] [N.Normal] (e : Y ⧸ R ≃* alternatingGroup (Fin 5)) (hN : ¬ 3 ∣ Nat.card N) :
     N ≤ R := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (Y ⧸ R) := e.isSimpleGroup
   have : (N.map (QuotientGroup.mk' R)).Normal :=
     Subgroup.Normal.map ‹N.Normal› _ (QuotientGroup.mk'_surjective R)
@@ -1006,6 +1008,7 @@ theorem pCoreOf_ne_bot_of_item44 (h44 : Sec4.Item4_4)
   obtain ⟨eK⟩ := exists_isoA5 hT3 hYT hYG₀ hG₀H hRT hY5
   obtain ⟨f, hf⟩ := exists_injective_subgroupOf T G₀
   have := hperf
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (↥G₀ ⧸ T.subgroupOf G₀) := eK.isSimpleGroup
   have hKs : Group.IsSolvable ↥(T.subgroupOf G₀) := Group.isSolvable_of_isSolvable_injective hf
   have hK3 : ¬ 3 ∣ Nat.card ↥(T.subgroupOf G₀) := fun h =>

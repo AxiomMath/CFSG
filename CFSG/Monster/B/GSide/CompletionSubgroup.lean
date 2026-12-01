@@ -247,8 +247,8 @@ theorem conj_cV0_ne_sEquiv_xs
   have hT : (T₀ : Subgroup Sbp).map sEquiv.toMonoidHom ≤
       Subgroup.centralizer {(sEquiv xs : Shat)} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (hT₀c hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hT₀c hy)).map sEquiv
   have hdvd := Subgroup.card_dvd_of_le hT
   rw [Subgroup.card_map_of_injective (f := sEquiv.toMonoidHom) sEquiv.injective, (hall T₀).1,
     Nat.card_congr (centralizerConjEquiv s hsc).toEquiv, natCard_centralizer_cV0] at hdvd

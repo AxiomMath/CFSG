@@ -390,8 +390,8 @@ variable {r} in
 theorem tailDiag_mul (t t' : Fin r → Kˣ) (h h' : A ≃ₗ[K] A) :
     tailDiag r t h * tailDiag r t' h' = tailDiag r (t * t') (h * h') := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, tailDiag_apply, tailDiag_apply, tailDiag_apply, map_mul,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, tailDiag_apply, tailDiag_apply, tailDiag_apply, map_mul,
+    mul_apply_eq_comp, mul_apply_eq_comp]
 
 @[expose] noncomputable def tailDiagGroup :
     Subgroup (((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × A)) where

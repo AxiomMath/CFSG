@@ -77,10 +77,9 @@ variable {G : Type*} [Group G] (Z : Subgroup G) [Z.Normal]
 
 @[expose] def centralizerProj (T : G) :
     centralizer {T} →* centralizer {(QuotientGroup.mk' Z) T} :=
-  ((QuotientGroup.mk' Z).comp (centralizer {T}).subtype).codRestrict _ fun x => by
-    rw [mem_centralizer_singleton_iff]
-    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp x.2]
+  ((QuotientGroup.mk' Z).comp (centralizer {T}).subtype).codRestrict _ fun x =>
+    Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp x.2).map (QuotientGroup.mk' Z))
 
 theorem centralizerProj_apply (T : G) (x : centralizer {T}) :
     (centralizerProj Z T x : G ⧸ Z) = (QuotientGroup.mk' Z) (x : G) :=

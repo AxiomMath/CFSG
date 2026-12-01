@@ -721,9 +721,10 @@ theorem isExtraspecial2_commutator_of_K (h : Tim79a.ParrottHyp z)
       exact (hcent t ht x hx).eq.symm
     have hmem : t ∈ Subgroup.centralizer ({s} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have h' : t * (σ : G) = (σ : G) * t :=
-        (sigma_commute_of_mem_centerIn_of (z := z) hZ htZ).eq.symm
-      simpa only [hs] using h'
+      have h' : t * s = s * t := by
+        rw [hs]
+        exact (sigma_commute_of_mem_centerIn_of (z := z) hZ htZ).eq.symm
+      exact h'
     exact Subgroup.mem_centralizer_singleton_iff.mp hmem
   have hprop := prop5_commutator_corrected (H := G) (p := 3) (by norm_num) (by norm_num)
     (J := K) (P := B) hK hP hPne hNP
@@ -792,9 +793,10 @@ theorem commutator_J_eq_commutator_K_of (_h : Tim79a.ParrottHyp z)
       exact (hcent t ht x hx).eq.symm
     have hmem : t ∈ Subgroup.centralizer ({s} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have h' : t * (σ : G) = (σ : G) * t :=
-        (sigma_commute_of_mem_centerIn_of (z := z) hZ htZ).eq.symm
-      simpa only [hs] using h'
+      have h' : t * s = s * t := by
+        rw [hs]
+        exact (sigma_commute_of_mem_centerIn_of (z := z) hZ htZ).eq.symm
+      exact h'
     exact Subgroup.mem_centralizer_singleton_iff.mp hmem
   have hs3 : s ^ 3 = 1 := by
     have hord : orderOf s = 3 := by

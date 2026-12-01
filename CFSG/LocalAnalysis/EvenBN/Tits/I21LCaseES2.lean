@@ -96,7 +96,7 @@ theorem caseES_p3_of_odd_normal (C : Subgroup Y) [C.Normal] (hC : Odd (Nat.card 
   have hCm : c * t * c⁻¹ * t⁻¹ ∈ C := by
     have e3 : c * t * c⁻¹ * t⁻¹ = c * (t * c⁻¹ * t⁻¹) := by group
     rw [e3]
-    exact C.mul_mem hc (Normal.conj_mem (inferInstance : C.Normal) c⁻¹ (C.inv_mem hc) t)
+    exact C.mul_mem hc ((inferInstance : C.Normal).conj_mem c⁻¹ (C.inv_mem hc) t)
   have hSm : c * t * c⁻¹ * t⁻¹ ∈ (S : Subgroup Y) :=
     (S : Subgroup Y).mul_mem ht'' ((S : Subgroup Y).inv_mem (hP ht))
   have h5 : c * t * c⁻¹ * t⁻¹ ∈ C ⊓ (S : Subgroup Y) := ⟨hCm, hSm⟩

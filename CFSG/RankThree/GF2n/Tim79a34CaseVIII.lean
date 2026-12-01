@@ -670,7 +670,7 @@ theorem ntCaseVIII_holds (h11a : Lemma11aStatement) (h11b : Lemma11bStatement)
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨τ, hτ, rfl⟩ := Subgroup.mem_map.mp hn
     refine Subgroup.mem_map.mpr ⟨g.2 * τ * g.2⁻¹, ?_, ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance τ hτ g.2
+    · exact Subgroup.Normal.conj_mem τ hτ g.2
     · ext <;> simp
   have hC₀card : Nat.card C₀ = 3 := by
     show Nat.card ((alternatingGroup (Fin 3)).map (MonoidHom.inr (↥(StatedSp m (ZMod 2)))

@@ -34,7 +34,7 @@ theorem le_closure_oddOrder {G : Type*} [Group G] {X M : Subgroup G} (hMX : M �
     M ≤ Subgroup.closure {x : G | x ∈ X ∧ ∃ k : ℕ, Odd k ∧ x ^ k = 1} := by
   have : Finite ↥M := Finite.of_equiv _ e.symm.toEquiv
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hsimp : IsSimpleGroup ↥M := e.isSimpleGroup_congr.mpr inferInstance
+  have hsimp : IsSimpleGroup ↥M := e.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
   set K : Subgroup ↥M :=
     (Subgroup.closure {x : G | x ∈ X ∧ ∃ k : ℕ, Odd k ∧ x ^ k = 1}).subgroupOf M with hK
   have hKn : K.Normal := ⟨fun n hn g => by

@@ -207,7 +207,7 @@ theorem pivotProd_apply_of_orth (b : I → V) (c : ℕ → I) (m : ℕ) {x : V}
   induction m with
   | zero => rfl
   | succ m ih =>
-    rw [pivotProd_succ, Units.val_mul, Module.End.mul_apply,
+    rw [pivotProd_succ, Units.val_mul, mul_apply_eq_comp,
       ih fun k hk1 hkm => h k hk1 (by omega)]
     exact transv_apply_of_orth hβ (h (m + 1) (by omega) le_rfl)
 
@@ -241,7 +241,7 @@ theorem pivotProd_apply {n : ℕ} (b : I → V) (cn : ℕ → I)
   induction m with
   | zero => simp [pivotProd]
   | succ m ih =>
-    rw [pivotProd_succ, Units.val_mul, Module.End.mul_apply, ih (by omega), transv_apply]
+    rw [pivotProd_succ, Units.val_mul, mul_apply_eq_comp, ih (by omega), transv_apply]
     have hpair : β (b (cn (m + 1))) (∑ k ∈ Finset.range (m + 1), b (cn k)) = 1 := by
       rw [map_sum, Finset.sum_eq_single m]
       · rw [hcyc _ _ (by omega) (by omega), ite_eq_left (by unfold cycAdj; omega)]

@@ -32,9 +32,9 @@ theorem a3P_mul {a b : V ≃ₗ[ZMod p] V} (ha : A3P p m θ z a) (hb : A3P p m �
   obtain ⟨σ, hσ, haz⟩ := ha
   obtain ⟨τ, hτ, hbz⟩ := hb
   refine ⟨σ * τ, fun u hu => ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hτ u hu, hσ _ (a3Aug_perm hu τ.symm)]
+  · rw [mul_apply_eq_comp, hτ u hu, hσ _ (a3Aug_perm hu τ.symm)]
     rfl
-  · rw [LinearEquiv.mul_apply, hbz, haz]
+  · rw [mul_apply_eq_comp, hbz, haz]
 
 theorem a3P_inv {a : V ≃ₗ[ZMod p] V} (ha : A3P p m θ z a) : A3P p m θ z a⁻¹ := by
   obtain ⟨σ, hσ, haz⟩ := ha
@@ -663,12 +663,12 @@ theorem a3_transp (hp : p = 3) (hfr : A3Frame p m θ z) (hpm : p ∣ m) (hm : 3 
     · intro u hu
       have hu' : (fun k => u ((Equiv.swap i j).symm k)) ∈ a3Aug 3 m :=
         a3Aug_perm hu (Equiv.swap i j).symm
-      rw [LinearEquiv.mul_apply, ht u hu, ht _ hu']
+      rw [mul_apply_eq_comp, ht u hu, ht _ hu']
       congr 1
       funext k
       rw [hdRo7A3BasicAux_swap_symm]
       exact congrArg u (Equiv.swap_apply_self i j k)
-    · rw [LinearEquiv.mul_apply, htz, htz]
+    · rw [mul_apply_eq_comp, htz, htz]
     · intro u hu
       rfl
     · rfl

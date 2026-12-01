@@ -22,7 +22,7 @@ theorem exists_twistedA_mulEquiv_centerQuotient_statedSU {K : Type} [Field K] [F
     have h1 : 1 < Fintype.card K := Fintype.one_lt_card
     rcases Nat.lt_or_ge q 2 with h | h
     · interval_cases q <;> simp at hK
-      all_goals omega
+      omega
     · exact h
   obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
   have hdvd : q ∣ ringChar K ^ (n : ℕ) := by

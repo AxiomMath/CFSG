@@ -22,7 +22,7 @@ theorem prDual_transvection {i j : Fin m} (hij : i ≠ j) (c : K) :
   rw [prDual, Matrix.SpecialLinearGroup.transvection_inv,
     Matrix.SpecialLinearGroup.transvection_coe]
   ext x y
-  simp only [transpose_apply, map_apply, Matrix.add_apply, Matrix.sub_apply, one_apply,
+  simp only [transpose_apply, map_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.one_apply,
     single_apply, Matrix.smul_apply, smul_eq_mul]
   by_cases hxy : x = y
   · subst hxy

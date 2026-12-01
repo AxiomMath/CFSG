@@ -131,10 +131,10 @@ theorem nonsplit_root_pow_card : θ ^ Fintype.card k = θ + 1 := by
       obtain ⟨x, y, rfl⟩ := nonsplit_coords_surjective a z
       rw [nonsplit_frobenius, sub_eq_zero.1 h]
     have hne : (X ^ Fintype.card k - X : E[X]) ≠ 0 :=
-      FiniteField.X_pow_card_sub_X_ne_zero E hq
+      Polynomial.X_pow_sub_X_ne_zero hq
     have hle := Polynomial.card_le_degree_of_subset_roots (p := (X ^ Fintype.card k - X : E[X]))
       (Z := Finset.univ) (fun z _ => (mem_roots hne).2 (by simp [hfix z]))
-    rw [FiniteField.X_pow_card_sub_X_natDegree_eq E hq, Finset.card_univ,
+    rw [Polynomial.natDegree_X_pow_sub_X (R := E) hq, Finset.card_univ,
       ← Nat.card_eq_fintype_card, nonsplit_natCard] at hle
     nlinarith
   · exact sub_eq_zero.1 h

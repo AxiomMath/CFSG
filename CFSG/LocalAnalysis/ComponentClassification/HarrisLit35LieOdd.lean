@@ -170,7 +170,7 @@ theorem partialCover_of_oddLie
           Odd (Blueprint.Multiplier.exceptionalOrders .PSL 2 p k').2 := by
         unfold Blueprint.Multiplier.exceptionalOrders
         split <;> simp_all
-        all_goals decide
+        decide
       exact h1.1.mul h1.2
     have hgcd : Nat.gcd 2 (p ^ k' - 1) = 2 := by
       obtain ⟨i, hi⟩ : Odd (p ^ k') := (h.prime.odd_of_ne_two h.ne_two).pow

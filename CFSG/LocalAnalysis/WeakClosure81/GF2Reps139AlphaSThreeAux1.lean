@@ -622,8 +622,7 @@ theorem w1369_hermitian_case (hw2 : ∀ w : W, w ^ 2 = 1)
         rw [← hW]
         exact ⟨Nat.card Y, by rw [mul_comm]; exact (Y.card_mul_index).symm⟩
       obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-      rw [hk, padicValNat.pow, padicValNat_self] at h
-      norm_num at h
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
       rw [hk, h]; norm_num
     have hcard := Y.card_mul_index
     rw [S.card, hn, hYidx] at hcard

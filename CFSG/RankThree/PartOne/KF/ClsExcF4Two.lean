@@ -62,7 +62,6 @@ theorem no_plane_F4_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {p
     exact hdvd.trans (Subgroup.card_dvd_of_le hle)
   obtain ⟨-, -, -, -, -, -, hcell⟩ := standard_parabolic_cells .F4 K
   rw [hcell (M : Set (Fin Tag.F4.rank))] at hdvd'
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   rw [card_torusGroup_F4, ncard_posRoots_F4, hK,
     finsum_parabolicWeylGroup_eq_parabolicSum] at hdvd'
   have hcop : Nat.Coprime (p ^ 2) (2 ^ 24) :=

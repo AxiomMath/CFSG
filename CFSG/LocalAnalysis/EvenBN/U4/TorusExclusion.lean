@@ -304,6 +304,7 @@ theorem sec3_15 (hS : Setting h L η t Q T) {k₂ : Type} [Field k₂] [Fintype 
     refine mem_inf.2 ⟨hS.E_le_F1 (hS.ZP_le_E hz), mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : z * d = d * z := mem_centralizer_iff.1 (hS.normOne_le_centralizer_ZG hd) z hz
     have h2 : z * j = j * z := mem_centralizer_iff.1 (hJE hj) z (hS.ZP_le_E hz)
+    show z * (d * j) = (d * j) * z
     rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
   have hMV : M ≤ normalizer (V : Set G) := by
     intro m hm

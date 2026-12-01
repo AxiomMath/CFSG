@@ -44,7 +44,7 @@ theorem card_subtype_ne_ne_fin_five :
 
 section SUFive
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem eq_zero_of_orbit_suFive (hK : Nat.card K = (2 ^ 1) ^ 2)
     (E : Subgroup (StatedSU 5 (2 ^ 1) K)) (hE : IsElemAbelian 3 E) (h81 : 3 ^ 4 ≤ Nat.card E)

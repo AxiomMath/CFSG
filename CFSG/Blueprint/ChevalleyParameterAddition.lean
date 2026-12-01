@@ -135,7 +135,7 @@ private theorem yOp_rootVec_of_ne (i : Fin τ.rank) (c : R) {α : Fin τ.rank �
 theorem xOp_mul_xOp (h : UpTransport τ) (i : Fin τ.rank) (c d : R) :
     xOp τ R i c * xOp τ R i d = xOp τ R i (c + d) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp]
   rcases b with j | ⟨α, hα⟩
   · change xOp τ R i c (xOp τ R i d (hVec τ R j)) = xOp τ R i (c + d) (hVec τ R j)
     rw [xOp_hVec, xOp_hVec, map_add, map_smul, xOp_hVec, xOp_rootVec_single]
@@ -163,7 +163,7 @@ theorem xOp_mul_xOp (h : UpTransport τ) (i : Fin τ.rank) (c d : R) :
 theorem yOp_mul_yOp (h : DownTransport τ) (i : Fin τ.rank) (c d : R) :
     yOp τ R i c * yOp τ R i d = yOp τ R i (c + d) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp]
   rcases b with j | ⟨α, hα⟩
   · change yOp τ R i c (yOp τ R i d (hVec τ R j)) = yOp τ R i (c + d) (hVec τ R j)
     rw [yOp_hVec, yOp_hVec, map_add, map_smul, yOp_hVec, yOp_rootVec_neg_single]
@@ -190,7 +190,7 @@ theorem yOp_mul_yOp (h : DownTransport τ) (i : Fin τ.rank) (c d : R) :
 
 theorem xOp_zero (i : Fin τ.rank) : xOp τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change xOp τ R i 0 (hVec τ R j) = hVec τ R j
     rw [xOp_hVec, mul_zero, zero_smul, add_zero]
@@ -208,7 +208,7 @@ theorem xOp_zero (i : Fin τ.rank) : xOp τ R i 0 = 1 := by
 
 theorem yOp_zero (i : Fin τ.rank) : yOp τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change yOp τ R i 0 (hVec τ R j) = hVec τ R j
     rw [yOp_hVec, mul_zero, zero_smul, add_zero]

@@ -98,8 +98,8 @@ theorem exists_involution_perfect_centralizer (t : TwistTag)
   refine ⟨R₁ (HSL (-1)), R₁.range, hs1, ?_, ?_, ?_, ?_⟩
   · rw [← map_pow, e6odd_HSL_neg_one_sq, map_one]
   · rintro _ ⟨g, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_center_iff.1 e6odd_HSL_neg_one_mem_center g]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_center_iff.1 e6odd_HSL_neg_one_mem_center g) R₁
   · rw [Subgroup.isPerfect_iff, MonoidHom.range_eq_map, ← Subgroup.map_commutator]
     have := hperfSL.commutator_eq_top
     rw [commutator] at this
@@ -144,7 +144,7 @@ theorem hasInvolutionComponent_of_perfect_centralizer_E6
     have hpow : y ^ Fintype.card E = y :=
       congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
     refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero (ZMod p) Fintype.one_lt_card, ?_⟩
+      Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, ?_⟩
     rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
   obtain ⟨-, -, hHR, -, -, -, hder⟩ := odd_diagram_Frobenius_fixed_derived_root_group TwistTag.E6
     hp hf hodd K hKo σ.toRingHom hσ k Fr hFr

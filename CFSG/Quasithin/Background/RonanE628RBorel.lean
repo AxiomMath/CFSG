@@ -67,7 +67,7 @@ theorem rParam_le_one_of_conjCrit {T M V : Subgroup G} (h : HypE61 T M V) (hc : 
   have hle := rParam_le_mQuot_bot h
   have hm : E3.mQuot V ⊥ ≤ 1 := by
     rw [E3.mQuot, Subgroup.relIndex_bot_left]
-    interval_cases hc : Nat.card V <;> simp
+    interval_cases hc : Nat.card V <;> simp [Nat.padicValNat_def]
   exact hle.trans (by exact_mod_cast hm)
 
 theorem conjCrit_dihedral {n : ℕ} (hn0 : 0 < n) (hn : ¬ n ∣ 4) : ConjCrit (DihedralGroup n) := by
@@ -238,8 +238,8 @@ theorem m11SdS_card_eq_sylow :
   have h2 : (7920 : ℕ).factorization 2 = 4 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
-    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    have : padicValNat 2 495 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have : multiplicity 2 495 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
     omega
   rw [h2]; norm_num
 

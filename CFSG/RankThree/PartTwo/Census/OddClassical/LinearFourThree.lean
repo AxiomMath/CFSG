@@ -24,7 +24,9 @@ theorem card_nineBase : Nat.card nineBase = 3 := by
     (by rw [card_galoisField_three_two]; norm_num)
   rwa [pow_one] at h
 
-theorem fintype_card_nineBase [Fintype nineBase] : Fintype.card nineBase = 3 := by
+noncomputable instance : Fintype nineBase := Fintype.ofFinite _
+
+theorem fintype_card_nineBase : Fintype.card nineBase = 3 := by
   rw [← Nat.card_eq_fintype_card, card_nineBase]
 
 theorem mem_nineBase_iff (c : GaloisField 3 2) :
@@ -85,7 +87,6 @@ theorem linearIndependent_one_nineI :
 
 theorem finrank_nine : Module.finrank nineBase (GaloisField 3 2) = 2 := by
   have := Fintype.ofFinite (GaloisField 3 2)
-  have := Fintype.ofFinite nineBase
   have h := Module.card_eq_pow_finrank (K := nineBase) (V := GaloisField 3 2)
   rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, card_galoisField_three_two,
     card_nineBase] at h
@@ -245,7 +246,6 @@ theorem nineInvolution_not_mem_center :
 
 theorem isPGroup_center_SL_four :
     IsPGroup 2 (Subgroup.center (SpecialLinearGroup (Fin 2 × Fin 2) nineBase)) := by
-  have := Fintype.ofFinite nineBase
   intro z
   obtain ⟨r, hr, hz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp z.2
   have hr0 : r ≠ 0 := by
@@ -371,7 +371,6 @@ theorem excluded433_A_three_three (q : TauCeti.PrimePower)
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := GaloisField q.p q.exponent
   have := Fintype.ofFinite F
-  have := Fintype.ofFinite nineBase
   have hF : Fintype.card F = 3 := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card _ _ (by rw [hf]; norm_num), hq, hf]
     norm_num

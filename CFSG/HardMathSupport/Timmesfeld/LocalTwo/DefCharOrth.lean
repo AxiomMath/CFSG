@@ -96,7 +96,7 @@ theorem exists_inner_of_tower_lt {G : Type*} [Group G] [Finite G] {I D E X : Sub
 
 theorem exists_inner_of_matrixProjectiveDerived_lt {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (X : Subgroup (MulAut (matrixProjectiveDerived Q))) (hexp : ∀ x ∈ X, x ^ p = 1)
     (hcard : 3 * p < Nat.card X) :

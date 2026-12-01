@@ -16,7 +16,7 @@ open Subgroup CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem CSideSetup.cent_eq_of_one_coord [Finite C]
     (hC : WeakHyp C Q) (S : CSideSetup C Q) {p : ℕ} (hp : p = 3 ∨ p = 5) {σ : C}
@@ -85,7 +85,7 @@ theorem CSideSetup.cent_of_five_both [Finite C]
     exact hfive_fwd (hAiff.mpr hconj) v hv
   · intro hnc
     obtain ⟨hcard16, hnd, hnplane⟩ := hfive_bwd (fun hA => hnc (hAiff.mp hA))
-    have hfix : Nat.card {v : Additive (Abelianization Q) // conjLinEquiv hQn σ v = v} = 16 := by
+    have hfix : Nat.card {v : Additive (Group.Abelianization Q) // conjLinEquiv hQn σ v = v} = 16 := by
       rw [S.rho_eq hσL]
       exact hcard16
     have hnd' : cSideFixedNondeg (extraspecialQuadForm hE) (conjLinEquiv hQn σ) := by

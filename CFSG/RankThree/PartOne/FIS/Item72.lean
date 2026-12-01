@@ -95,7 +95,7 @@ theorem item72_part3 (hD : IsThreeTranspositions D)
   · have hDN : ∀ x ∈ D, x ∈ N := by
       intro x hx
       obtain ⟨g, rfl⟩ := htr d hd x hx
-      exact Subgroup.Normal.conj_mem inferInstance d hdN g
+      exact (inferInstance : N.Normal).conj_mem d hdN g
     have hNtop : N = ⊤ := by
       rw [eq_top_iff, ← tt_closure_eq hD, Subgroup.closure_le]
       exact hDN
@@ -110,7 +110,7 @@ theorem item72_part3 (hD : IsThreeTranspositions D)
     intro x hx hxN'
     obtain ⟨g, hg⟩ := htr d hd x hx
     apply hdN
-    have := Subgroup.Normal.conj_mem inferInstance x hxN' g⁻¹
+    have := (inferInstance : N.Normal).conj_mem x hxN' g⁻¹
     rwa [← hg, show g⁻¹ * (g * d * g⁻¹) * g⁻¹⁻¹ = d by group] at this
   let E : Set (G ⧸ N) := π '' D
   have hP : IsPGroup 3 (Subgroup.closure {z : G ⧸ N | ∃ a ∈ E, ∃ b ∈ E, z = a * b}) := by

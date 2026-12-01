@@ -78,10 +78,11 @@ theorem card_le_altCentCard8_of_isSimpleGroup [Finite X] (H : WreathCase t Sg V 
         theta H e y * theta H e (Subgroup.inclusion hDN d)
       have h := congrArg (theta H e) hcommN
       simpa only [map_mul] using h
+    have hcomm' : Commute (f d) (theta H e y) := hcomm
     have hcent1 : (f d).1 ∈ centralizer ({σ.1} : Set (Perm (Fin 8))) :=
-      mem_centralizer_singleton_iff.mpr (by simpa [σ] using congrArg Prod.fst hcomm)
+      mem_centralizer_singleton_iff.mpr (by simpa [σ] using (Prod.commute_iff.mp hcomm').1)
     have hcent2 : (f d).2 ∈ centralizer ({σ.2} : Set (Perm (Fin 8))) :=
-      mem_centralizer_singleton_iff.mpr (by simpa [σ] using congrArg Prod.snd hcomm)
+      mem_centralizer_singleton_iff.mpr (by simpa [σ] using (Prod.commute_iff.mp hcomm').2)
     exact ⟨Subgroup.mem_inf.mpr ⟨by rw [hfd]; exact halt.1, hcent1⟩,
       Subgroup.mem_inf.mpr ⟨by rw [hfd]; exact halt.2, hcent2⟩⟩
   have hf : Function.Injective f := by

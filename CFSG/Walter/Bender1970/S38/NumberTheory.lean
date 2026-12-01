@@ -118,9 +118,9 @@ theorem false_of_ordCompl_dvd {ℓ f c : ℕ} (hℓ : ℓ.Prime) (hc : 1 ≤ c) 
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have hℓ2d : ¬ ℓ ∣ 2 ^ d := fun h' =>
     hℓ2 ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp (hℓ.dvd_of_dvd_pow h'))
-  have hlte : padicValNat ℓ n = padicValNat ℓ (2 ^ d - 1) + padicValNat ℓ m := by
+  have hlte : multiplicity ℓ n = multiplicity ℓ (2 ^ d - 1) + multiplicity ℓ m := by
     rw [hnpow]
-    exact padicValNat.pow_sub_pow hℓodd (by omega) hℓd hℓ2d (by omega)
+    exact Nat.multiplicity_pow_sub_pow hℓodd (by omega) hℓd hℓ2d (by omega)
   have hd1 : 2 ^ d - 1 ≠ 0 := by omega
   have hm0 : m ≠ 0 := by omega
   rw [← Nat.factorization_def n hℓ, ← Nat.factorization_def _ hℓ,

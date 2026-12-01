@@ -117,7 +117,7 @@ theorem sub_smul_one_mul_sub_smul_one_eq_zero (T : Matrix (Fin 2) (Fin 2) K) (a 
   rw [det_fin_two, trace_fin_two] at ha
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two, one_apply] <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, trace_fin_two] <;>
     first
     | ring1
     | linear_combination -ha

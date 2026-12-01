@@ -24,9 +24,8 @@ theorem rcl_map_transvection {k : Type} [Field k] [Algebra k L] {i j : Fin 3} (h
     Matrix.SpecialLinearGroup.map (algebraMap k L) (Matrix.SpecialLinearGroup.transvection hij t) =
       Matrix.SpecialLinearGroup.transvection hij (algebraMap k L t) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
-  change ((1 + Matrix.single i j t : Matrix (Fin 3) (Fin 3) k).map (algebraMap k L)) =
-    1 + Matrix.single i j (algebraMap k L t)
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
+    Matrix.SpecialLinearGroup.transvection_coe]
   ext a b
   simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs <;> simp_all
@@ -91,7 +90,7 @@ theorem rcl_nilp_mem_unitary {k : Type} [Field k] [Algebra k L] [CharP L 2] {q :
     rw [hmap]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply] <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_three] <;>
       linear_combination (algebraMap k L t + algebraMap k L t ^ 2) * h2
 
 end Helpers

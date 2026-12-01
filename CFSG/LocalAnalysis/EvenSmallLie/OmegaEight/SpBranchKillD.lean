@@ -25,7 +25,8 @@ theorem card_comm (u : H) :
       Nat.card (Subgroup.centralizer ({u} : Set H)) := by
   rw [← Φ.card_eq]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, beq_iff_eq, ← Φ.map_mul, ← Φ.map_mul, Φ.f_eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, beq_iff_eq, ← Φ.map_mul, ← Φ.map_mul, Φ.f_eq_iff,
+    Commute, SemiconjBy]
 
 theorem count_comm_eq (u : H) {C : List ℕ} (hnd : C.Nodup)
     (hC : ∀ c ∈ C, c < N ∧ mul c (Φ.f u) = mul (Φ.f u) c)

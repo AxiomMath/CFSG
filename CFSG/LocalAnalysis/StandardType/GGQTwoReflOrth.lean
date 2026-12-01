@@ -40,7 +40,7 @@ private lemma ggQ2x_rootRefl_mem_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
   have heq : Module.reflection (ggQ2x_rootPair_self D γ) = w * D.simpleRefl k * w.symm := by
     ext v
     rw [Module.reflection_apply v (ggQ2x_rootPair_self D γ),
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl,
       Module.reflection_apply (w.symm v) (D.root_coroot_self k)]
     rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]

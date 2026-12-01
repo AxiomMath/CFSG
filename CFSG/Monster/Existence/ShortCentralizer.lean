@@ -111,9 +111,9 @@ theorem JhatA_le_centralizer_xhatA :
     JhatA ≤ Subgroup.centralizer {xhatA} := by
   rw [JhatA_eq_map, ← iotaA_xbar]
   rintro _ ⟨c, hc, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   rw [← centralizer_xbar] at hc
-  rw [(Subgroup.mem_centralizer_singleton_iff.1 hc)]
+  rw [(Subgroup.mem_centralizer_singleton_iff.1 hc).eq]
 
 theorem centralizer_xhatA_le_JhatA :
     Subgroup.centralizer {xhatA} ≤ JhatA := by

@@ -175,7 +175,7 @@ theorem ncommRad_le_comap (hH : ∀ h ∈ H, ∀ y ∈ Y, act h y ∈ Y)
   intro u hu
   refine Submodule.mem_comap.mpr ((mem_ncommRad_iff lab Y _).mpr fun w => ?_)
   have hw : ncommRep act Y H hH h (ncommRep act Y H hH h⁻¹ w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [← hw, ncommForm_ncommRep act lab Y H hH hlab]
   exact (mem_ncommRad_iff lab Y u).mp hu _
 

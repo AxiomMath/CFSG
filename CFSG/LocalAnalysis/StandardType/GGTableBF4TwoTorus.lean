@@ -372,7 +372,7 @@ theorem torusCoord_iSupIndep : iSupIndep fun i => (torusCoord K i).range := by
     rintro _ ⟨b, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, torusCoord_apply]
     exact (commute_rho (castSucc_ne_castSucc hj) _ _).eq
-  have hc := Subgroup.mem_centralizer_singleton_iff.mp (hle hx')
+  have hc := (Subgroup.mem_centralizer_singleton_iff.mp (hle hx')).eq
   rw [torusCoord_apply, ← map_mul, ← map_mul] at hc
   have hc' := rho_injective _ hc
   by_contra hne

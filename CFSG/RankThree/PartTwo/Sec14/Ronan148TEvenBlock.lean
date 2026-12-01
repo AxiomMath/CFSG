@@ -24,9 +24,9 @@ theorem card_le_of_pow_eq_self [Finite F] {n : ℕ} (hn : 1 < n) (S : Set F)
         apply Polynomial.card_le_degree_of_subset_roots
         intro z hz
         rw [Finset.mem_val, Set.mem_toFinset] at hz
-        rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero F hn)]
+        rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero hn)]
         simp [Polynomial.IsRoot, hS z hz]
-    _ = n := FiniteField.X_pow_card_sub_X_natDegree_eq F hn
+    _ = n := Polynomial.natDegree_X_pow_sub_X hn
 
 theorem coe_sl_pow {n : Type} [Fintype n] [DecidableEq n] (A : SpecialLinearGroup n F) (k : ℕ) :
     ((A ^ k : SpecialLinearGroup n F) : Matrix n n F) = (A : Matrix n n F) ^ k := by

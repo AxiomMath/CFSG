@@ -27,6 +27,9 @@ theorem kf148SigONE27_holds : CFSG.RankThree.PartTwo.Sec14.KF148SigONE27 := by
     have hnt := hsimple.1.toNontrivial
     have hsubq2 : Subsingleton ((↥H ⧸ aschbacherSolvableCore 3 ↥H) ⧸
         Subgroup.center (↥H ⧸ aschbacherSolvableCore 3 ↥H)) :=
+      haveI := hsub
+      haveI : Subsingleton (↥H ⧸ aschbacherSolvableCore 3 ↥H) :=
+        QuotientGroup.subsingleton_iff.mpr (Subsingleton.elim _ _)
       (QuotientGroup.mk_surjective).subsingleton
     exact not_subsingleton _ hsubq2
   · refine ⟨hFact, ?_⟩

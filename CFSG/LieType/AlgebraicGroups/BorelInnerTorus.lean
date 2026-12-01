@@ -55,12 +55,12 @@ theorem quotientCoordinateEnd_bijective
     rw [TauCeti.HopfIdeal.mem_comapOfSurjective, he]
     exact hI a
   let eQ := TauCeti.CommHopfAlgCat.quotientIsoOfComapEq e I hi
-  let q := TauCeti.CommHopfAlgCat.mkQuotient H.obj I
+  let q := CommHopfAlgCat.mkQuotient H.obj I
   have hcomm : eQ.hom.hom.comp q.hom = q.hom.comp τ := by
     have h := congrArg _root_.CommHopfAlgCat.Hom.hom
       (TauCeti.CommHopfAlgCat.mkQuotient_comp_quotientIsoOfComapEq_hom e I hi)
     simpa only [eQ, q, _root_.CommHopfAlgCat.hom_comp, he] using h
-  have hq : Function.Surjective q.hom := TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj I
+  have hq : Function.Surjective q.hom := CommHopfAlgCat.mkQuotient_surjective H.obj I
   have hmap : eQ.hom.hom = quotientCoordinateEnd H I τ (fun a ha => (hI a).mpr ha) := by
     apply BialgHom.ext
     intro x
@@ -135,7 +135,7 @@ theorem exists_borel_quotient_torus_innerTwist
   let : Algebra.Smooth k Q := (TauCeti.smoothCommHopfAlgProperty_iff Q.obj).mp hc.smooth
   let : IsReduced Q := TauCeti.isReduced_of_smooth k Q
   let : ConnectedSpace (PrimeSpectrum Q) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k Q.obj hc.geometricallyConnected
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace hc.geometricallyConnected
   have hsolv := hc.geometricallySolvable
   rw [TauCeti.geometricallySolvablePointsCommHopfAlgProperty_iff] at hsolv
   let : Group.IsSolvable (WithConv (Q →ₐ[k] k)) :=

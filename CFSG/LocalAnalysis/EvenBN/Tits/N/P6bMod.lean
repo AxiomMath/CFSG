@@ -54,8 +54,8 @@ theorem irreducible_of_modData (hQ : Nat.card Q = 2 ^ 8)
     have h1 : ρ h⁻¹ u ∈ U := hU h⁻¹ u hu
     have h2 : ρ t (ρ h⁻¹ u) = ρ h⁻¹ u := hT _ h1
     have h3 : ρ (h * t * h⁻¹) u = u := by
-      simp only [map_mul, LinearEquiv.mul_apply, h2]
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      simp only [map_mul, mul_apply_eq_comp, h2]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     rw [hh, map_mul] at h3
     exact h3
@@ -80,14 +80,14 @@ theorem irreducible_of_modData (hQ : Nat.card Q = 2 ^ 8)
     have h4 : ρ x u = (ρ x)⁻¹ u := h2.symm.trans h3
     have h5 : ρ x (ρ x u) = u := by
       conv_lhs => rw [h4]
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+      rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     have h6 : ∀ n : ℕ, (ρ x ^ (2 * n)) u = u := by
       intro n
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [show 2 * (n + 1) = 2 * n + 2 by ring, pow_add, LinearEquiv.mul_apply]
-        have : (ρ x ^ 2) u = u := by rw [pow_two, LinearEquiv.mul_apply]; exact h5
+        rw [show 2 * (n + 1) = 2 * n + 2 by ring, pow_add, mul_apply_eq_comp]
+        have : (ρ x ^ 2) u = u := by rw [pow_two, mul_apply_eq_comp]; exact h5
         rw [this, ih]
     have h7 : (ρ x ^ (2 * 3)) u = u := h6 3
     have h8 : ρ x ^ (2 * 3) = ρ x := by
@@ -113,12 +113,12 @@ theorem normal_exponent_two_acts_trivially (hQ : Nat.card Q = 2 ^ 8)
   have hCinv : ∀ b : B, ∀ u ∈ C, ρ b u ∈ C := by
     intro b u hu n hn
     have hn' : b⁻¹ * n * b ∈ N := by
-      have := Subgroup.Normal.conj_mem ‹N.Normal› n hn b⁻¹
-      simpa using this
+      have hconj := (inferInstance : N.Normal).conj_mem n hn b⁻¹
+      simpa using hconj
     have h1 : ρ (b⁻¹ * n * b) u = u := hu _ hn'
     have h2 : ρ n (ρ b u) = ρ b (ρ (b⁻¹ * n * b) u) := by
-      simp only [map_mul, map_inv, LinearEquiv.mul_apply]
-      rw [← LinearEquiv.mul_apply (ρ b) (ρ b)⁻¹, mul_inv_cancel]
+      simp only [map_mul, map_inv, mul_apply_eq_comp]
+      rw [← mul_apply_eq_comp (ρ b) (ρ b)⁻¹, mul_inv_cancel]
       rfl
     rw [h2, h1]
   have hpg : IsPGroup 2 N := fun n => ⟨1, by

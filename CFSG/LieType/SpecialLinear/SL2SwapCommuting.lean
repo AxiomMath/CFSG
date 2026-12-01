@@ -210,7 +210,7 @@ theorem sl2Triple_swap_false
         · refine Prod.ext ?_ ?_ <;> simp
       change (σ (1, g, 1)) ((ρ m) x) = (ρ m) ((σ (1, g, 1)) x)
       rw [hρapply, hρapply]
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hcomm]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hcomm]
   have hsimp' : ∀ W : Submodule (ZMod 2) X, (∀ m, ∀ w ∈ W, ρ m w ∈ W) →
       (∀ s ∈ S, ∀ w ∈ W, s w ∈ W) → W = ⊥ ∨ W = ⊤ := by
     intro W hWρ hWS
@@ -232,7 +232,7 @@ theorem sl2Triple_swap_false
         refine Prod.ext ?_ ?_
         · simp
         · refine Prod.ext ?_ ?_ <;> simp
-      rw [hm, map_mul, Module.End.mul_apply]
+      rw [hm, map_mul, mul_apply_eq_comp]
       have hw' : σ (1, g₂, 1) w ∈ W :=
         hWS (σ (1, g₂, 1)) (Or.inr (Set.mem_range_self g₂)) w hw
       exact hWρ (g₁, g₃) (σ (1, g₂, 1) w) hw'

@@ -56,7 +56,7 @@ theorem k_18_10_Sp_holds : K_18_10_Sp := by
     rw [LinearEquiv.smul_def]
   have hsmul_inv : ∀ (g : StatedSp 2 K) (y : Fin 2 ⊕ Fin 2 → K), g⁻¹ • (g • y) = y := by
     intro g y
-    rw [hsmul_apply, hsmul_apply, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [hsmul_apply, hsmul_apply, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   let x : Fin 2 ⊕ Fin 2 → K := φ v
   have hx : x ≠ 0 := by

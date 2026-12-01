@@ -282,7 +282,7 @@ theorem A_normalizes_orbit'
       intro hle
       have : Nontrivial ↥C := CFSG.LocalCores.isQuasisimple_nontrivial hCcomp.1
       have : Group.IsNilpotent ↥Qbar := IsPGroup.isNilpotent hQbar2
-      have : Group.IsSolvable ↥Qbar := IsNilpotent.to_isSolvable
+      have : Group.IsSolvable ↥Qbar := Group.IsNilpotent.to_isSolvable
       have : Group.IsPerfect ↥C := hCcomp.1.1
       exact Group.IsPerfect.not_isSolvable ↥C
         (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)

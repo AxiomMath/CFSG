@@ -143,7 +143,7 @@ theorem mul_inv_mem_oddCoreOf_of_mk_eq {Λ : Subgroup G} {a b : G} (ha : a ∈ �
   rw [QuotientGroup.eq] at h
   have h1 := Subgroup.inv_mem _ h
   rw [mul_inv_rev, inv_inv] at h1
-  have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 ⟨b, hb⟩
+  have h2 := Subgroup.Normal.conj_mem _ h1 ⟨b, hb⟩
   rw [show (⟨b, hb⟩ : ↥Λ) * ((⟨b, hb⟩ : ↥Λ)⁻¹ * ⟨a, ha⟩) * (⟨b, hb⟩ : ↥Λ)⁻¹ =
     ⟨a, ha⟩ * (⟨b, hb⟩ : ↥Λ)⁻¹ by group] at h2
   exact ⟨_, h2, rfl⟩

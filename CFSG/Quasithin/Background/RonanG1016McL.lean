@@ -80,7 +80,7 @@ theorem restrictG_gen (hJ : IsIrr K J)
         have h0 : commutatorSpace (1 : LinearMap.GeneralLinearGroup (ZMod 2) ↥J) = ⊥ := by
           rw [commutatorSpace, eq_bot_iff]
           rintro _ ⟨x, rfl⟩
-          simp only [LinearMap.add_apply, LinearMap.id_apply, Units.val_one, Module.End.one_apply,
+          simp only [LinearMap.add_apply, LinearMap.id_apply, Units.val_one, one_apply_eq_self,
             Submodule.mem_bot]
           exact CFSG.ComponentClassification.OutcomeLocal.zmod2_add_self x
         rw [h0] at hcs

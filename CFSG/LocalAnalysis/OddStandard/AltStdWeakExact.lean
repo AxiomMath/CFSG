@@ -175,7 +175,8 @@ theorem card_centralizer_le_of_alt {W : Subgroup X} [W.Normal] {N : ℕ} (h : We
       refine ⟨?_, mem_centralizer_singleton_iff.2 ?_⟩
       · rw [show ι y = _ from hιW ⟨y, hy.1⟩]
         exact (eW ⟨y, hy.1⟩).2
-      · rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy.2]
+      · rw [hτdef]
+        exact (mem_centralizer_singleton_iff.1 hy.2).map ι
     · rintro ⟨hx, hxc⟩
       obtain ⟨w, hw⟩ := lookup_exists_of_mem_alt eW ι hιW hx
       refine ⟨w, ⟨w.2, mem_centralizer_singleton_iff.2 ?_⟩, hw⟩
@@ -263,8 +264,8 @@ theorem card_centralizer_le_of_alt {W : Subgroup X} [W.Normal] {N : ℕ} (h : We
   have hinj : Nat.card (centralizer ({t} : Set X)) ≤
       Nat.card (centralizer ({τ} : Set (Perm (Fin N)))) := by
     refine Nat.card_le_card_of_injective (fun c => ⟨ι c, ?_⟩) ?_
-    · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        mem_centralizer_singleton_iff.1 c.2]
+    · rw [mem_centralizer_singleton_iff, hτdef]
+      exact (mem_centralizer_singleton_iff.1 c.2).map ι
     · intro c c' hcc
       exact Subtype.ext (hι (congrArg Subtype.val hcc))
   have hτswap : τ.IsSwap := ⟨a, τ a, Ne.symm ha, hswap⟩

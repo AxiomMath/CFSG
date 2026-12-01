@@ -39,7 +39,8 @@ theorem spT_symp (y : Fin 2 ⊕ Fin 2 → K) (c : K) : (spT y c)ᵀ * spJ K * sp
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [spT, Matrix.mul_apply, Matrix.vecMul, Matrix.vecMulVec, dotProduct,
-      Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply, Matrix.fromBlocks] <;> ring
+      Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply, Matrix.fromBlocks,
+      Function.swap_def] <;> ring
 
 theorem exists_pairTrace_sp4 [Finite K] (hK : Nat.card K = 4) (u₀ : Fin 2 ⊕ Fin 2 → K)
     (φ : (Fin 2 ⊕ Fin 2 → K) →ₗ[K] K) (hu : u₀ ≠ 0) (hφ : φ ≠ 0) (hφu : φ u₀ = 0) :

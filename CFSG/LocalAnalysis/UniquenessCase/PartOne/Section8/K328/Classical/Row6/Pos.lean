@@ -75,7 +75,7 @@ private theorem k328r6p_mem_statedSU_iff (F : Type) [Field F]
     Nat.prime_two hcard hn).1
   exact Set.ext_iff.mp h A
 
-private theorem k328r6p_conjTr_eq (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_conjTr_eq (F : Type) [Field F] [Finite F]
     [CharP F 2] {n : ℕ} (A : Matrix (Fin n) (Fin n) F) :
     CFSG.LieType.Universal.Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F 2 3) A =
       (A.map (· ^ (8 : ℕ)))ᵀ := by
@@ -104,7 +104,7 @@ private theorem k328r6p_blockMat_comm_zmat (F : Type) [Field F] (ω : F)
   simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
   ring
 
-private theorem k328r6p_mem_H4_of_block (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_mem_H4_of_block (F : Type) [Field F] [Finite F]
     [CharP F 2] (hcard : Nat.card F = (2 ^ 3) ^ 2) (B : GL (Fin 4) F) (A : GL (Fin 3) F)
     (hB : ((B : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
       CFSG.ClassicalInvolution.Phan.blockMat 4 0 (A : Matrix (Fin 3) (Fin 3) F))
@@ -139,7 +139,7 @@ private def k328r6p_C (F : Type) [Field F] (z₀ : GL (Fin 4) F) : Subgroup (GL 
 private def k328r6p_ent {F : Type} [Field F] (g : GL (Fin 4) F) : F :=
   (g : Matrix (Fin 4) (Fin 4) F) 3 3
 
-private theorem k328r6p_block_of_mem_C (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_block_of_mem_C (F : Type) [Field F] [CharP F 2]
     (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (g : k328r6p_C F z₀) :
@@ -150,7 +150,7 @@ private theorem k328r6p_block_of_mem_C (F : Type) [Field F] [Fact (Nat.Prime 2)]
     (congrArg (fun x : GL (Fin 4) F => (x : Matrix (Fin 4) (Fin 4) F))
       (Subgroup.mem_centralizer_singleton_iff.mp g.2.2))
 
-private theorem k328r6p_ent_mul_33 (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_ent_mul_33 (F : Type) [Field F] [CharP F 2]
     (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (g h : k328r6p_C F z₀) :
@@ -165,7 +165,7 @@ private theorem k328r6p_ent_mul_33 (F : Type) [Field F] [Fact (Nat.Prime 2)] [Ch
   rw [(hg 0 (by decide)).2, (hg 1 (by decide)).2, (hg 2 (by decide)).2]
   simp
 
-private theorem k328r6p_ent_33_ne_zero (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_ent_33_ne_zero (F : Type) [Field F] [CharP F 2]
     (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (g : k328r6p_C F z₀) : k328r6p_ent (g : GL (Fin 4) F) ≠ 0 := by
@@ -176,7 +176,7 @@ private theorem k328r6p_ent_33_ne_zero (F : Type) [Field F] [Fact (Nat.Prime 2)]
   rw [k328r6p_ent_mul_33 F ω hω z₀ hz g g⁻¹, h0, zero_mul] at h1
   exact zero_ne_one h1
 
-private noncomputable def k328r6p_rho (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private noncomputable def k328r6p_rho (F : Type) [Field F] [CharP F 2]
     (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω) :
     k328r6p_C F z₀ →* Fˣ where
@@ -190,7 +190,7 @@ private noncomputable def k328r6p_rho (F : Type) [Field F] [Fact (Nat.Prime 2)] 
     simp only [Units.val_mul, Units.val_mk0]
     exact k328r6p_ent_mul_33 F ω hω z₀ hz g h
 
-private theorem k328r6p_rho_apply (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_rho_apply (F : Type) [Field F] [CharP F 2]
     (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (g : k328r6p_C F z₀) :
@@ -199,7 +199,7 @@ private theorem k328r6p_rho_apply (F : Type) [Field F] [Fact (Nat.Prime 2)] [Cha
 private def k328r6p_J (F : Type) [Field F] (h03 : 0 + 3 ≤ 4) : Subgroup (GL (Fin 4) F) :=
   (StatedSU 3 8 F).map (CFSG.ClassicalInvolution.Phan.blockGL (k := 3) 4 0 h03)
 
-private theorem k328r6p_eq_blockMat_of_ker (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_eq_blockMat_of_ker (F : Type) [Field F] [CharP F 2]
     (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (g : k328r6p_C F z₀) (hg33 : k328r6p_ent (g : GL (Fin 4) F) = 1) :
@@ -220,7 +220,7 @@ private theorem k328r6p_eq_blockMat_of_ker (F : Type) [Field F] [Fact (Nat.Prime
       Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_three]
   all_goals simp [A]
 
-private theorem k328r6p_ker_elem_mem_J (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_ker_elem_mem_J (F : Type) [Field F] [Finite F]
     [CharP F 2]
     (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω) (h03 : 0 + 3 ≤ 4)
@@ -262,7 +262,7 @@ private theorem k328r6p_ker_elem_mem_J (F : Type) [Field F] [Finite F] [Fact (Na
   rw [hGL]
   exact Subgroup.mem_map_of_mem (CFSG.ClassicalInvolution.Phan.blockGL (k := 3) 4 0 h03) hAg
 
-private theorem k328r6p_commutator_le_J (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_commutator_le_J (F : Type) [Field F] [Finite F]
     [CharP F 2]
     (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω) (h03 : 0 + 3 ≤ 4) :
@@ -285,7 +285,7 @@ private theorem k328r6p_commutator_le_J (F : Type) [Field F] [Finite F] [Fact (N
   exact k328r6p_ker_elem_mem_J F hcard ω hω z₀ hz h03 ⟨⁅a, b⁆, hmem⟩
     (MonoidHom.mem_ker.mp hker)
 
-private theorem k328r6p_J_le_C (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_J_le_C (F : Type) [Field F] [Finite F] [CharP F 2]
     (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (_hω : ω ≠ 1) (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω) (h03 : 0 + 3 ≤ 4) :
     k328r6p_J F h03 ≤ k328r6p_C F z₀ := by
@@ -298,7 +298,7 @@ private theorem k328r6p_J_le_C (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 
   refine ⟨k328r6p_mem_H4_of_block F hcard _ A hB hA, ?_⟩
   exact k328r6p_centralizer_of_block F ω _ z₀ hz A hB
 
-private theorem k328r6p_J_le_commutator (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_J_le_commutator (F : Type) [Field F] [Finite F]
     [CharP F 2] (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ≠ 1)
     (z₀ : GL (Fin 4) F) (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (h03 : 0 + 3 ≤ 4) :
@@ -317,7 +317,7 @@ private theorem k328r6p_J_le_commutator (F : Type) [Field F] [Finite F] [Fact (N
       Subgroup.commutator_mono (k328r6p_J_le_C F hcard ω hω z₀ hz h03)
         (k328r6p_J_le_C F hcard ω hω z₀ hz h03)
 
-private theorem k328r6p_stdComp_eq (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_stdComp_eq (F : Type) [Field F] [Finite F]
     [CharP F 2] (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ≠ 1)
     (z₀ : GL (Fin 4) F) (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (h03 : 0 + 3 ≤ 4) :
@@ -341,7 +341,7 @@ private noncomputable def k328r6p_J_equiv (F : Type) [Field F] (h03 : 0 + 3 ≤ 
     (CFSG.ClassicalInvolution.Phan.blockGL (F := F) (k := 3) 4 0 h03)
     (k328r6p_blockGL_injective F h03)).symm
 
-private theorem k328r6p_J_le_H (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_J_le_H (F : Type) [Field F] [Finite F] [CharP F 2]
     (hcard : Nat.card F = (2 ^ 3) ^ 2) (h03 : 0 + 3 ≤ 4) :
     k328r6p_J F h03 ≤ StatedSU 4 8 F := by
   rw [k328r6p_J]
@@ -371,7 +371,7 @@ private theorem k328r6p_orderOf_z0 (F : Type) [Field F] (ω : F) (hω : ω ^ 2 +
     simp [Matrix.diagonal] at h00
     exact hω1 h00
 
-private theorem k328r6p_z0_mem_J (F : Type) [Field F] [Fact (Nat.Prime 2)] [CharP F 2]
+private theorem k328r6p_z0_mem_J (F : Type) [Field F] [CharP F 2]
     (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ^ 2 + ω + 1 = 0) (_hω1 : ω ≠ 1)
     (z₀ : GL (Fin 4) F) (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω)
     (h03 : 0 + 3 ≤ 4) : z₀ ∈ k328r6p_J F h03 := by
@@ -415,7 +415,7 @@ private theorem k328r6p_centralizer_zpowers_eq (F : Type) [Field F] (z₀ : GL (
     apply Subtype.ext
     exact hc
 
-private theorem k328r6p_center_SU3 (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_center_SU3 (F : Type) [Field F] [Finite F]
     [CharP F 2] (hcard : Nat.card F = (2 ^ 3) ^ 2) :
     Nat.card (Subgroup.center (StatedSU 3 8 F : Subgroup (GL (Fin 3) F))) = 3 := by
   rw [show (8 : ℕ) = 2 ^ 3 by norm_num]
@@ -425,7 +425,7 @@ private theorem k328r6p_center_SU3 (F : Type) [Field F] [Finite F] [Fact (Nat.Pr
     (n := 3) (by norm_num)).2.2]
   norm_num
 
-private theorem k328r6p_lieModel_SU3 (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_lieModel_SU3 (F : Type) [Field F] [Finite F]
     [CharP F 2] (hcard : Nat.card F = (2 ^ 3) ^ 2) :
     CFSG.Blueprint.LieModel
       (↥(StatedSU 3 8 F : Subgroup (GL (Fin 3) F)) ⧸
@@ -439,7 +439,7 @@ private theorem k328r6p_lieModel_SU3 (F : Type) [Field F] [Finite F] [Fact (Nat.
   refine Or.inl ⟨by decide, hadm, F, inferInstance, inferInstance, hcard, ⟨?_⟩⟩
   exact QuotientGroup.quotientMulEquivOfEq hcenter
 
-private theorem k328r6p_rho_eq_one_iff (F : Type) [Field F] [Finite F] [Fact (Nat.Prime 2)]
+private theorem k328r6p_rho_eq_one_iff (F : Type) [Field F] [Finite F]
     [CharP F 2] (hcard : Nat.card F = (2 ^ 3) ^ 2) (ω : F) (hω : ω ≠ 1)
     (z₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = k328r6p_zmat F ω) (h03 : 0 + 3 ≤ 4)
@@ -468,7 +468,7 @@ private theorem k328r6p_rho_eq_one_iff (F : Type) [Field F] [Finite F] [Fact (Na
     exact hk1
 
 private theorem k328r6p_row6_pos_general (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    [Fact (Nat.Prime 2)] [CharP F 2]
+    [CharP F 2]
     (hF : Fintype.card F = 64) (ω : F)
     (hω : ω ^ 2 + ω + 1 = 0) (z₀ t₀ : GL (Fin 4) F)
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1])
@@ -536,7 +536,7 @@ theorem row6_pos (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1])
     (ht : (t₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω ^ 2, 1, 1]) :
     PosLeaf (StatedSU 4 8 F) z₀ :=
-  @k328r6p_row6_pos_general F _ _ _ ⟨Nat.prime_two⟩
+  @k328r6p_row6_pos_general F _ _ _
     (charP_of_card_eq_prime_pow (p := 2) (f := 6) (by rw [hF]; norm_num))
     hF ω hω z₀ t₀ hz ht
 

@@ -36,15 +36,15 @@ theorem symm_mem_of_forall_mem (e : (ι → K) ≃ₗ[K] (ι → K)) {U : Submod
   carrier := {g | g ∈ isomGL β ∧ (∀ u ∈ U, glEquiv g u ∈ U) ∧ ∀ w ∈ W, glEquiv g w = w}
   one_mem' := ⟨(isomGL β).one_mem, fun u hu => by simpa using hu, fun w _ => by simp⟩
   mul_mem' {g h} hg hh := ⟨(isomGL β).mul_mem hg.1 hh.1, fun u hu => by
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact hg.2.1 _ (hh.2.1 u hu), fun w hw => by
-      rw [map_mul, LinearEquiv.mul_apply, hh.2.2 w hw, hg.2.2 w hw]⟩
+      rw [map_mul, mul_apply_eq_comp, hh.2.2 w hw, hg.2.2 w hw]⟩
   inv_mem' {g} hg := ⟨(isomGL β).inv_mem hg.1, fun u hu => by
       rw [map_inv]
       exact symm_mem_of_forall_mem (glEquiv g) hg.2.1 hu, fun w hw => by
       rw [map_inv]
       apply (glEquiv g).injective
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id, hg.2.2 w hw]⟩
+      rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id, hg.2.2 w hw]⟩
 
 theorem mem_blkSub {β : (ι → K) →ₗ[K] (ι → K) →ₛₗ[σ] K} {U W : Submodule K (ι → K)}
     {g : GL ι K} : g ∈ blkSub β U W ↔
@@ -135,11 +135,11 @@ theorem linearEquiv_ext_of_isCompl (hUW : IsCompl U W) {e e' : (ι → K) ≃ₗ
     (fun w hw => by rw [extU_apply_mem_right hUW 1 ⟨w, hw⟩]; rfl)
   map_mul' g h := linearEquiv_ext_of_isCompl hUW
     (fun u hu => by
-      rw [LinearEquiv.mul_apply, extU_apply_mem hUW _ ⟨u, hu⟩, extU_apply_mem hUW h ⟨u, hu⟩,
+      rw [mul_apply_eq_comp, extU_apply_mem hUW _ ⟨u, hu⟩, extU_apply_mem hUW h ⟨u, hu⟩,
         extU_apply_mem hUW g (h ⟨u, hu⟩)]
       rfl)
     (fun w hw => by
-      rw [LinearEquiv.mul_apply, extU_apply_mem_right hUW _ ⟨w, hw⟩,
+      rw [mul_apply_eq_comp, extU_apply_mem_right hUW _ ⟨w, hw⟩,
         extU_apply_mem_right hUW h ⟨w, hw⟩, extU_apply_mem_right hUW g ⟨w, hw⟩])
 
 variable {β}

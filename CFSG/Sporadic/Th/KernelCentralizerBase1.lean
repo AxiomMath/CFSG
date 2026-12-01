@@ -58,7 +58,7 @@ theorem card_fix_le : Nat.card {p : Om // gen 0 • p = p} ≤ 10200 := by
         rw [hv0, orb_one]
         infer_instance
       exact (Finite.card_le_one_iff_subsingleton.2 inferInstance).trans (by rfl)
-    · have h1 := fix_orb_le (v D) aK (hstab D) (hfix D hD0) hcent
+    · have h1 := fix_orb_le (hfin := h.finite) (v D) aK (hstab D) (hfix D hD0) hcent
       rw [fD_spec D hD0]
       exact (Nat.le_div_iff_mul_le (mD_pos D)).2 h1
   calc Nat.card {p : Om // gen 0 • p = p}

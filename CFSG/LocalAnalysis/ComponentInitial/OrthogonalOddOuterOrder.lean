@@ -50,9 +50,9 @@ theorem card_outer_dvd_of_pOmegaOdd (T : Type) [Group T] {n p f : ℕ}
       rw [show CFSG.ComponentClassification.HarrisLit.T1.negOneIsometry K n =
         ⟨-1, OrthogonalOuter.neg_one_mem_matrixIsometries Q⟩ from Subtype.ext hscalar]
       exact hmem
-    have h1 : Abelianization.of (CFSG.ComponentClassification.HarrisLit.T1.negOneIsometry K n) =
+    have h1 : Group.Abelianization.of (CFSG.ComponentClassification.HarrisLit.T1.negOneIsometry K n) =
         1 := by
-      rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
       exact hmem'
     exact CFSG.ComponentClassification.HarrisLit.T1.of_negOneIsometry_ne_one K n h2 h1
   have hab := orthogonal_model_isometry_abelianization_order_bound T .POmegaOdd (.inl rfl) n p f

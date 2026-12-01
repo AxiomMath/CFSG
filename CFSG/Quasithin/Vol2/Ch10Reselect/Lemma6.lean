@@ -55,7 +55,7 @@ theorem isPrimeReduced_fsuVM_sup (h37 : Vol2Native.A37ForSQTKCat)
         g * w * g⁻¹ ∈ N.map (L ⊔ T).subtype := by
       intro w hw g hg
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hw
-      refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem hN y hy _, ?_⟩
+      refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem y hy _, ?_⟩
       simp
     have hWL : N.map (L ⊔ T).subtype ⊓ fsuL0 T L ≤ fsuL0 T L := inf_le_right
     have hconjW : ∀ g ∈ fsuL0 T L, ∀ w ∈ N.map (L ⊔ T).subtype ⊓ fsuL0 T L,

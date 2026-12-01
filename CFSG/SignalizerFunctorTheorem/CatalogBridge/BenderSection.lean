@@ -117,7 +117,7 @@ theorem centralizer_sup_eq_top_of_odd_normal {H : Type*} [Group H] [Finite H]
     have h2 : x * (n * z ^ k) * x⁻¹ = (x * n * x⁻¹) * (x * z * x⁻¹) ^ k := by
       rw [conj_zpow]; group
     rw [h2]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem ‹N.Normal› n hn x))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem n hn x))
       (Subgroup.zpow_mem _ h1 k)
   let w : Y := ⟨z, hzY⟩
   have hw : orderOf w = 2 := by rw [Subgroup.orderOf_mk]; exact hz

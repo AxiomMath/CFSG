@@ -33,7 +33,7 @@ theorem mulAut_eq_one_of_mod_center {L : Type*} [Group L] (hp : commutator L = �
         calc y⁻¹ * x⁻¹ * (φ x * φ y) = y⁻¹ * (x⁻¹ * φ x) * φ y := by group
           _ = x⁻¹ * φ x * y⁻¹ * φ y := by rw [← hc y⁻¹]
           _ = x⁻¹ * φ x * (y⁻¹ * φ y) := by group }
-  have hker : commutator L ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator L ≤ c.ker := Group.Abelianization.commutator_le_ker c
   rw [hp] at hker
   ext x
   have hx : c x = 1 := hker (Subgroup.mem_top x)

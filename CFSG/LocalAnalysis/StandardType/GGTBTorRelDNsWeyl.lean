@@ -95,7 +95,7 @@ private theorem planeEquiv_inv_apply (hF : OmNsRootGen.IsCoherentFrame Q p U e E
   show x = planeEquiv hF a ((planeEnd hF a + t • 1) x)
   rw [show (planeEquiv hF a) ((planeEnd hF a + t • 1) x) =
       planeEnd hF a ((planeEnd hF a + t • 1) x) from rfl]
-  rw [← Module.End.mul_apply, hrel, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, hrel, one_apply_eq_self]
 
 omit [Finite F] in
 private theorem e_inv_apply_mem (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -127,13 +127,13 @@ private theorem frameSwap_planeAlg (hF : OmNsRootGen.IsCoherentFrame Q p U e E u
   have hss : frameSwap Q e u c t a b (frameSwap Q e u c t a b x) = x := by
     have h := congrArg (fun f : V ≃ₗ[F] V => f x)
       (frameSwap_mul_self (Q := Q) (e := e) (u := u) (c := c) (t := t) (a := a) (b := b) hF hab)
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hconj : frameSwap Q e u c t a b ((e a : V ≃ₗ[F] V) x) =
       (e b : V ≃ₗ[F] V) (frameSwap Q e u c t a b x) := by
     have h := congrArg (fun f : V ≃ₗ[F] V => f (frameSwap Q e u c t a b x))
       (frameSwap_conj_left (Q := Q) (e := e) (u := u) (c := c) (t := t) (a := a) (b := b)
         hF hab)
-    rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hss] at h
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, hss] at h
   have hL : ((α • 1 + β • planeEnd hF a) ⟨x, hx⟩ : V) =
       α • x + β • (e a : V ≃ₗ[F] V) x := by
     simp [planeEnd_apply]
@@ -169,7 +169,7 @@ theorem frameSwap_conj_planeRot (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c 
   rw [planeRot_eq_extU hF b z]
   refine (CFSG.LieType.SeitzGeneration.OrthNS.extU_eq_of_agree (planeNondeg hF b) ?_ ?_).symm
   · intro x
-    rw [hsinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hsinv, mul_apply_eq_comp, mul_apply_eq_comp]
     have hsx : frameSwap Q e u c t a b (x : V) ∈ U a := frameSwap_mapsTo_right hF hab x.2
     rw [planeRot_apply_mem hF a z hsx]
     rw [show ((planeLinEquiv hF b z x : ↥(U b)) : V) =
@@ -178,19 +178,19 @@ theorem frameSwap_conj_planeRot (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c 
     rw [frameSwap_planeAlg hF hab z hsx]
     have hss : frameSwap Q e u c t a b (frameSwap Q e u c t a b (x : V)) = (x : V) := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f (x : V)) hs2
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [show (⟨frameSwap Q e u c t a b (frameSwap Q e u c t a b (x : V)),
         frameSwap_mapsTo_left hF hab hsx⟩ : ↥(U b)) = x from Subtype.ext hss]
   · intro r hr
     rw [mem_orthBlk_perp_iff] at hr
-    rw [hsinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hsinv, mul_apply_eq_comp, mul_apply_eq_comp]
     have hsr : frameSwap Q e u c t a b r ∈ polarPerp Q (U a) := by
       rw [mem_polarPerp_iff]
       intro y hy
       have hsy : frameSwap Q e u c t a b y ∈ U b := frameSwap_mapsTo_left hF hab hy
       have hssy : frameSwap Q e u c t a b (frameSwap Q e u c t a b y) = y := by
         have h := congrArg (fun f : V ≃ₗ[F] V => f y) hs2
-        simpa [LinearEquiv.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       calc polar Q y (frameSwap Q e u c t a b r)
           = polar Q (frameSwap Q e u c t a b (frameSwap Q e u c t a b y))
               (frameSwap Q e u c t a b r) := by rw [hssy]
@@ -200,7 +200,7 @@ theorem frameSwap_conj_planeRot (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c 
     rw [planeRot_apply_perp hF a z hsr]
     have hss : frameSwap Q e u c t a b (frameSwap Q e u c t a b r) = r := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f r) hs2
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     exact hss
 
 theorem frameSwap_conj_planeRot_right (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -251,7 +251,7 @@ private theorem signChange_mapsTo_self (hF : OmNsRootGen.IsCoherentFrame Q p U e
     rw [polar_comm]
     exact mem_polarPerp_iff.1 hv x (le_iSup U a hx)
   have hρv : reflect Q v x = x := reflect_apply_of_polar_eq_zero hvx
-  rw [signChange, LinearEquiv.mul_apply, hρv,
+  rw [signChange, mul_apply_eq_comp, hρv,
     reflect_apply (by rw [hF.quad_eq a]; exact hF.c_ne_zero)]
   exact Submodule.sub_mem _ hx (Submodule.smul_mem _ _ (hF.mem a))
 
@@ -267,7 +267,7 @@ private theorem signChange_fixes_of_ne (hF : OmNsRootGen.IsCoherentFrame Q p U e
     rw [polar_comm]
     exact hF.perp j a hja x hx (u a) (hF.mem a)
   have hρu : reflect Q (u a) x = x := reflect_apply_of_polar_eq_zero huax
-  rw [signChange, LinearEquiv.mul_apply, hρv, hρu]
+  rw [signChange, mul_apply_eq_comp, hρv, hρu]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] [Fact (Irreducible (OmNsRootGen.framePoly t))] in
 private theorem signChange_mapsTo (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -305,7 +305,7 @@ private theorem signChange_mapsTo_perp (hF : OmNsRootGen.IsCoherentFrame Q p U e
   have hρu : reflect Q (u a) (reflect Q v z) = reflect Q v z :=
     reflect_apply_of_polar_eq_zero
       (mem_polarPerp_iff.1 hρv_perp (u a) (le_iSup U a (hF.mem a)))
-  rw [signChange, LinearEquiv.mul_apply, hρu]
+  rw [signChange, mul_apply_eq_comp, hρu]
   exact hρv_perp
 
 omit [FiniteDimensional F V] in
@@ -366,12 +366,12 @@ private theorem signChange_planeAlg (hF : OmNsRootGen.IsCoherentFrame Q p U e E 
   have hσσ : signChange Q u v a (signChange Q u v a y) = y := by
     have h := congrArg (fun f : V ≃ₗ[F] V => f y)
       (signChange_mul_self (hF := hF) (hv := hv) (a := a))
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hconj : signChange Q u v a ((e a : V ≃ₗ[F] V) y) =
       (e a : V ≃ₗ[F] V)⁻¹ (signChange Q u v a y) := by
     have h := congrArg (fun f : V ≃ₗ[F] V => f (signChange Q u v a y))
       (signChange_conj_self (hF := hF) (hv := hv) (a := a))
-    rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hσσ] at h
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp, hσσ] at h
   have hL : ((α • 1 + β • planeEnd hF a) ⟨y, hy⟩ : V) =
       α • y + β • (e a : V ≃ₗ[F] V) y := by
     simp [planeEnd_apply]
@@ -404,7 +404,7 @@ theorem signChange_conj_planeRot (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c
   rw [planeRot_eq_extU hF a z⁻¹]
   refine (CFSG.LieType.SeitzGeneration.OrthNS.extU_eq_of_agree (planeNondeg hF a) ?_ ?_).symm
   · intro x
-    rw [hσinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hσinv, mul_apply_eq_comp, mul_apply_eq_comp]
     have hσx : signChange Q u v a (x : V) ∈ U a := signChange_mapsTo_self hF hv x.2
     rw [planeRot_apply_mem hF a z hσx]
     rw [show ((planeLinEquiv hF a z⁻¹ x : ↥(U a)) : V) =
@@ -413,19 +413,19 @@ theorem signChange_conj_planeRot (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c
     rw [signChange_planeAlg hF hv z hσx]
     have hσσ : signChange Q u v a (signChange Q u v a (x : V)) = (x : V) := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f (x : V)) hσ2
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [show (⟨signChange Q u v a (signChange Q u v a (x : V)),
         signChange_mapsTo_self hF hv hσx⟩ : ↥(U a)) = x from Subtype.ext hσσ]
   · intro r hr
     rw [mem_orthBlk_perp_iff] at hr
-    rw [hσinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [hσinv, mul_apply_eq_comp, mul_apply_eq_comp]
     have hσr : signChange Q u v a r ∈ polarPerp Q (U a) := by
       rw [mem_polarPerp_iff]
       intro y hy
       have hσy : signChange Q u v a y ∈ U a := signChange_mapsTo_self hF hv hy
       have hσσy : signChange Q u v a (signChange Q u v a y) = y := by
         have h := congrArg (fun f : V ≃ₗ[F] V => f y) hσ2
-        simpa [LinearEquiv.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       have hσO : signChange Q u v a ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
         rw [signChange]
         exact Subgroup.mul_mem _ (reflect_mem_orthogonalGroup Q (u a))
@@ -439,7 +439,7 @@ theorem signChange_conj_planeRot (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c
     rw [planeRot_apply_perp hF a z hσr]
     have hσσ : signChange Q u v a (signChange Q u v a r) = r := by
       have h := congrArg (fun f : V ≃ₗ[F] V => f r) hσ2
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     exact hσσ
 
 omit [Finite F] in
@@ -482,7 +482,7 @@ theorem frameSwap_conj_frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e 
   rw [hsinv]
   have hss : ∀ y : V, s (s y) = y := fun y => by
     have h := congrArg (fun f : V ≃ₗ[F] V => f y) hs2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hU : ∀ (j : Fin k) (w : V), w ∈ U j → (s * T * s) w = R w := by
     intro j w hw
     have hsw : s w ∈ U (Equiv.swap a b j) := frameSwap_mapsTo_swap hF hab j hw
@@ -492,10 +492,10 @@ theorem frameSwap_conj_frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e 
     have hRw : R w = planeRot hF j (x (Equiv.swap a b j)) w := by
       have h := frameTorusFull_apply_mem hF hQ hT (x ∘ Equiv.swap a b) j hw
       simpa [R] using h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTsw]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hTsw]
     have hstep : s (planeRot hF (Equiv.swap a b j) (x (Equiv.swap a b j)) (s w)) =
         (s * planeRot hF (Equiv.swap a b j) (x (Equiv.swap a b j)) * s) w := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [hstep]
     have hconj := frameSwap_conj_planeRot_swap hF hab (Equiv.swap a b j)
       (x (Equiv.swap a b j))
@@ -520,7 +520,7 @@ theorem frameSwap_conj_frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e 
       have h1 : polar Q ya z = 0 := mem_polarPerp_iff.1 hz ya (le_iSup U a hya)
       have h2 : polar Q yb z = 0 := mem_polarPerp_iff.1 hz yb (le_iSup U b hyb)
       rw [h1, h2, add_zero]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsz,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hsz,
       frameTorusFull_apply_perp hF hQ hT x hz, hsz]
   have hfixR : ∀ z ∈ polarPerp Q (⨆ j, U j), R z = z := by
     intro z hz
@@ -554,7 +554,7 @@ theorem signChange_conj_frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e
   rw [hσinv]
   have hσσ : ∀ y : V, σ (σ y) = y := fun y => by
     have h := congrArg (fun f : V ≃ₗ[F] V => f y) hσ2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hU : ∀ (j : Fin k) (w : V), w ∈ U j → (σ * T * σ) w = R w := by
     intro j w hw
     have hσw : σ w ∈ U j := signChange_mapsTo hF hv j hw
@@ -564,10 +564,10 @@ theorem signChange_conj_frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e
     have hRw : R w = planeRot hF j ((Function.update x a (x a)⁻¹) j) w := by
       have h := frameTorusFull_apply_mem hF hQ hT (Function.update x a (x a)⁻¹) j hw
       simpa [R] using h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTσw]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hTσw]
     have hstep : σ (planeRot hF j (x j) (σ w)) =
         (σ * planeRot hF j (x j) * σ) w := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [hstep]
     by_cases hja : j = a
     · rw [hja] at hRw ⊢
@@ -589,7 +589,7 @@ theorem signChange_conj_frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e
   have hfixL : ∀ z ∈ polarPerp Q (⨆ j, U j), (σ * T * σ) z = z := by
     intro z hz
     have hσz : σ z ∈ polarPerp Q (⨆ j, U j) := signChange_mapsTo_perp hF hv hz
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       frameTorusFull_apply_perp hF hQ hT x hσz]
     exact hσσ z
   have hfixR : ∀ z ∈ polarPerp Q (⨆ j, U j), R z = z := by

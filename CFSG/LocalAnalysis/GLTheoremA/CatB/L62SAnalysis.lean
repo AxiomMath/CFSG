@@ -49,7 +49,7 @@ theorem sum_conj_zero {d : Gx} (hd : d ^ 3 = 1) {h : Ex} (hh : IsHW d h) :
     have := hh.2 (epsE d v) ⟨v, rfl⟩
     rw [epsE_apply, map_add, map_add] at this
     exact this
-  simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.zero_apply]
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.zero_apply]
   rw [ha, hb]
   calc h (rho d (rho d v)) + h (rho d v) + h v = h v + h (rho d v) + h (rho d (rho d v)) := by abel
     _ = 0 := hε
@@ -90,14 +90,14 @@ theorem lemmaA (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7)) {d : Gx}
     obtain ⟨h, hh, rfl⟩ := (hYw_mem _).1 hy
     rw [hYw_mem]
     refine ⟨rho i * h * rho i⁻¹, hTI i hi h hh, ?_⟩
-    rw [Module.End.mul_apply, Module.End.mul_apply, triv' i⁻¹ (I.inv_mem hi)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, triv' i⁻¹ (I.inv_mem hi)]
   have hYbot : Yw ≠ ⊥ := by
     intro hbot
     have h1 : h0 u1 ∈ Yw := (hYw_mem _).2 ⟨h0, hh0T, rfl⟩
     rw [hbot, Submodule.mem_bot] at h1
     have h2 : (rho d * rho d * h0 * rho d) u1 ∈ Yw := (hYw_mem _).2 ⟨_, hTd2 h0 hh0T, rfl⟩
     rw [hbot, Submodule.mem_bot] at h2
-    simp only [Module.End.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     have hw := (hT0 h0 hh0T).1 (rho d u1)
     have hdu : h0 (rho d u1) = 0 := by
       have e : rho d (rho d (h0 (rho d u1))) = h0 (rho d u1) := by
@@ -121,9 +121,9 @@ theorem lemmaA (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7)) {d : Gx}
       rw [hc i⁻¹ (I.inv_mem hi), triv' i⁻¹ (I.inv_mem hi)]
     refine ⟨⟨rho i * k * rho i⁻¹, ⟨hTI i hi k hk.1, ?_⟩⟩, ?_⟩
     · show (rho i * k * rho i⁻¹) u1 = 0
-      rw [Module.End.mul_apply, Module.End.mul_apply, triv' i⁻¹ (I.inv_mem hi), hk1, map_zero]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, triv' i⁻¹ (I.inv_mem hi), hk1, map_zero]
     · show (rho i * k * rho i⁻¹) (rho d u1) = rho i (k (rho d u1))
-      rw [Module.End.mul_apply, Module.End.mul_apply, hinvd]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hinvd]
   rcases irr_W I eI hd hc hU2 Zx hZW hZI with hZ | hZ
   ·
     exfalso
@@ -158,7 +158,7 @@ theorem lemmaA (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7)) {d : Gx}
             map_smul' := fun c a => Subtype.ext (by simp) }
         map_one' := LinearMap.ext fun h => Subtype.ext (by simp)
         map_mul' := fun i j => LinearMap.ext fun h => Subtype.ext (by
-          simp [mul_assoc, _root_.mul_inv_rev, map_mul, Module.End.mul_apply]) }
+          simp [mul_assoc, _root_.mul_inv_rev, map_mul]) }
     have hcomm : ∀ (i : I) (x : T), conjT i (RT x) = RT (conjT i x) := by
       intro i x
       apply Subtype.ext
@@ -206,7 +206,7 @@ theorem lemmaA (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7)) {d : Gx}
       obtain ⟨v, rfl⟩ := hm
       refine ⟨rho i v, ?_⟩
       have := congrArg (fun f : Ex => f v) (hcom0 i hi)
-      simpa [Module.End.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     have hRan : LinearMap.range h0 = LinearMap.range (epsE d) := by
       rcases irr_W I eI hd hc hU2 (LinearMap.range h0) hMW' hM' with h | h
       · exfalso; exact hh0 (LinearMap.range_eq_bot.1 h)

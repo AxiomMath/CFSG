@@ -107,12 +107,12 @@ theorem uv_c (s : ℕ) :
 theorem uv_a (s : ℕ) :
     (action s).φuv Torus.a = (2 : ℤ) • Torus.c + (1 : ℤ) • Torus.a + (2*(2 ^ s) + 2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM s) (compat_uv s) 1 (2) (1) (2*(2 ^ s) + 2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem uv_b (s : ℕ) :
     (action s).φuv Torus.b = (2 : ℤ) • Torus.c + (4*(2 ^ s)^2 + 6*(2 ^ s) + 2 : ℤ) • Torus.a + (1 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM s) (compat_uv s) 2 (2) (4*(2 ^ s)^2 + 6*(2 ^ s) + 2) (1) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_c (s : ℕ) :
     (action s).φt Torus.c = (1 : ℤ) • Torus.c + (2 : ℤ) • Torus.a := by
@@ -122,12 +122,12 @@ theorem t_c (s : ℕ) :
 theorem t_a (s : ℕ) :
     (action s).φt Torus.a = (2*(2 ^ s) - 1 : ℤ) • Torus.a := by
   refine (matAct_gen_of (tM s) (compat_t s) 1 (0) (2*(2 ^ s) - 1) (0) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; all_goals ring1) | module
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | module | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_b (s : ℕ) :
     (action s).φt Torus.b = (-4*(2 ^ s) - 2 : ℤ) • Torus.c + (-2*(2 ^ s) - 2 : ℤ) • Torus.a + (-2*(2 ^ s) - 1 : ℤ) • Torus.b := by
   refine (matAct_gen_of (tM s) (compat_t s) 2 (-4*(2 ^ s) - 2) (-2*(2 ^ s) - 2) (-2*(2 ^ s) - 1) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem u_c (s : ℕ) :
     (action s).φu Torus.c = (1 : ℤ) • Torus.c := by
@@ -255,7 +255,7 @@ theorem t_u (t : ℕ) :
 theorem uv_c (t : ℕ) :
     (action t).φuv Torus.c = (-3 : ℤ) • Torus.c + (4*(2 ^ t) - 2 : ℤ) • Torus.a + (-2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM t) (compat_uv t) 0 (-3) (4*(2 ^ t) - 2) (-2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem uv_a (t : ℕ) :
     (action t).φuv Torus.a = (2 : ℤ) • Torus.c + (1 : ℤ) • Torus.a + (2 : ℤ) • Torus.b := by
@@ -265,12 +265,12 @@ theorem uv_a (t : ℕ) :
 theorem uv_b (t : ℕ) :
     (action t).φuv Torus.b = (2 - 16*(2 ^ t) : ℤ) • Torus.c + (2 - 8*(2 ^ t) : ℤ) • Torus.a + (1 - 8*(2 ^ t) : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM t) (compat_uv t) 2 (2 - 16*(2 ^ t)) (2 - 8*(2 ^ t)) (1 - 8*(2 ^ t)) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_c (t : ℕ) :
     (action t).φt Torus.c = (1 : ℤ) • Torus.c + (2 : ℤ) • Torus.a + (4*(2 ^ t) : ℤ) • Torus.b := by
   refine (matAct_gen_of (tM t) (compat_t t) 0 (1) (2) (4*(2 ^ t)) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_a (t : ℕ) :
     (action t).φt Torus.a = (-1 : ℤ) • Torus.a := by
@@ -285,7 +285,7 @@ theorem t_b (t : ℕ) :
 theorem u_c (t : ℕ) :
     (action t).φu Torus.c = (2*(2 ^ t) + 1 : ℤ) • Torus.c := by
   refine (matAct_gen_of (uM t) (compat_u t) 0 (2*(2 ^ t) + 1) (0) (0) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; all_goals ring1) | module
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | module | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem u_a (t : ℕ) :
     (action t).φu Torus.a = (1 : ℤ) • Torus.b := by
@@ -408,37 +408,37 @@ theorem t_u (t : ℕ) :
 theorem uv_c (t : ℕ) :
     (action t).φuv Torus.c = (-3 : ℤ) • Torus.c + (4*(2 ^ t) - 2 : ℤ) • Torus.a + (-2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM t) (compat_uv t) 0 (-3) (4*(2 ^ t) - 2) (-2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem uv_a (t : ℕ) :
     (action t).φuv Torus.a = (2 : ℤ) • Torus.c + (1 : ℤ) • Torus.a + (4*(2 ^ t) + 2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM t) (compat_uv t) 1 (2) (1) (4*(2 ^ t) + 2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem uv_b (t : ℕ) :
     (action t).φuv Torus.b = (2 - 16*(2 ^ t) : ℤ) • Torus.c + (16*(2 ^ t)^2 + 4*(2 ^ t) + 2 : ℤ) • Torus.a + (1 - 8*(2 ^ t) : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM t) (compat_uv t) 2 (2 - 16*(2 ^ t)) (16*(2 ^ t)^2 + 4*(2 ^ t) + 2) (1 - 8*(2 ^ t)) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_c (t : ℕ) :
     (action t).φt Torus.c = (1 : ℤ) • Torus.c + (2 : ℤ) • Torus.a + (4*(2 ^ t) : ℤ) • Torus.b := by
   refine (matAct_gen_of (tM t) (compat_t t) 0 (1) (2) (4*(2 ^ t)) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_a (t : ℕ) :
     (action t).φt Torus.a = (4*(2 ^ t) - 1 : ℤ) • Torus.a := by
   refine (matAct_gen_of (tM t) (compat_t t) 1 (0) (4*(2 ^ t) - 1) (0) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; all_goals ring1) | module
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | module | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem t_b (t : ℕ) :
     (action t).φt Torus.b = (-8*(2 ^ t) - 2 : ℤ) • Torus.c + (-4*(2 ^ t) - 2 : ℤ) • Torus.a + (-4*(2 ^ t) - 1 : ℤ) • Torus.b := by
   refine (matAct_gen_of (tM t) (compat_t t) 2 (-8*(2 ^ t) - 2) (-4*(2 ^ t) - 2) (-4*(2 ^ t) - 1) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem u_c (t : ℕ) :
     (action t).φu Torus.c = (2*(2 ^ t) + 1 : ℤ) • Torus.c := by
   refine (matAct_gen_of (uM t) (compat_u t) 0 (2*(2 ^ t) + 1) (0) (0) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; all_goals ring1) | module
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; ring1) | module | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
 
 theorem u_a (t : ℕ) :
     (action t).φu Torus.a = (1 : ℤ) • Torus.b := by

@@ -230,7 +230,9 @@ theorem exists_two_subgroup_of_hn
     exact Subtype.ext fiveCyc_comm_swap.symm
   have hsCh : s ∈ Ch := by
     change π s ∈ C
-    rw [hC, mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hsf]
+    rw [hC, mem_centralizer_singleton_iff]
+    show π s * π f1 = π f1 * π s
+    rw [← map_mul, ← map_mul, hsf]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsp : IsPGroup 2 (zpowers (⟨s, hsCh⟩ : Ch)) := by
     refine IsPGroup.of_card (n := 1) ?_

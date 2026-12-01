@@ -57,8 +57,9 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem kuN_eq_L2_doubleCoset_of_not_mem [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+theorem kuN_eq_L2_doubleCoset_of_not_mem (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {t : G}
     (ht : t ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (htL2 : t ∉ Ψ.L2) :
@@ -67,7 +68,8 @@ theorem kuN_eq_L2_doubleCoset_of_not_mem [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulC
   by_cases hgL : g ∈ Ψ.L2
   · exact Or.inl hgL
   right
-  have htN : t ∈ kuN P H := M_inf_normalizer_V2_le_normalizer_kuA h ht
+  have htN : t ∈ kuN P H :=
+    M_inf_normalizer_V2_le_normalizer_kuA h hCard hComm hEq hTC hV2W ht
   have hstab : Ψ.π ⟨t, htN⟩ ∈ stabS := by
     intro v hv
     have hconj := (Subgroup.mem_normalizer_iff.mp ht.2 (Ψ.Φ v)).mp ((Ψ.v2 v).mpr hv)
@@ -80,14 +82,15 @@ theorem kuN_eq_L2_doubleCoset_of_not_mem [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulC
     alt_eq_double_coset hstab (Ψ.π_alt _) hnlam (Ψ.π_alt _) hgnlam
   exact Ψ.mem_double_coset htN hg hc hb hcb
 
-theorem kuN_eq_L2_doubleCoset_of_inf_le [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+theorem kuN_eq_L2_doubleCoset_of_inf_le (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z)
     (hM1 : Ψ.L2 ⊓ (M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) ≤ oTwoUpper M) {t : G}
     (ht : t ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (htL : t ∉ oTwoUpper M) :
     ∀ g ∈ kuN P H, g ∈ Ψ.L2 ∨ ∃ a ∈ Ψ.L2, ∃ b ∈ Ψ.L2, g = a * t * b :=
-  h.kuN_eq_L2_doubleCoset_of_not_mem Ψ ht
+  h.kuN_eq_L2_doubleCoset_of_not_mem hCard hComm hEq hTC hV2W Ψ ht
     (fun htL2 => htL (hM1 (Subgroup.mem_inf.mpr ⟨htL2, ht⟩)))
 
 end KuHyp

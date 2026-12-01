@@ -41,7 +41,7 @@ theorem gL_fix {I : Finset (Fin r ⊕ Fin r)} {j : Fin r ⊕ Fin r} (hj : ∀ x 
   | nil => simp [gL]
   | cons t L ih =>
     simp only [gL, List.map_cons, List.prod_cons] at ih ⊢
-    rw [LinearEquiv.mul_apply, ih, rEl_apply_hypVec qA (hfst t.i t.j t.hij)]
+    rw [mul_apply_eq_comp, ih, rEl_apply_hypVec qA (hfst t.i t.j t.hij)]
     have h1 : (if j = t.j.1 then t.c else 0) = 0 := by
       rw [ite_eq_right_iff]; intro h; exact absurd h (hj t.j).1
     have h2 : (if j = t.i.1.swap then t.c else 0) = 0 := by
@@ -120,7 +120,7 @@ theorem step [CharP K 2] {S : Subgroup (Fin r → Kˣ)} {j₀ : Fin r ⊕ Fin r}
   obtain ⟨hg0o, hg0c⟩ := mem_CO.1 hg0_CO
   have hg0_I : ∀ i : I, (h⁻¹ * g) (hypVec K A i.1) = hypVec K A i.1 := by
     intro i
-    rw [LinearEquiv.mul_apply, hgh i, LinearEquiv.inv_apply_apply']
+    rw [mul_apply_eq_comp, hgh i, LinearEquiv.inv_apply_apply']
   have hg0_swap : ∀ i : I, (h⁻¹ * g) (hypVec K A i.1.swap) = hypVec K A i.1.swap := by
     intro i
     refine Prod.ext (funext fun c => ?_) ?_
@@ -147,9 +147,9 @@ theorem step [CharP K 2] {S : Subgroup (Fin r → Kˣ)} {j₀ : Fin r ⊕ Fin r}
     have hjx : ∀ x : I, j ≠ x.1 ∧ j ≠ x.1.swap := fun x =>
       ⟨fun e => hjI (e ▸ x.2), fun e => hjs (by rw [e, Sum.swap_swap]; exact x.2)⟩
     have hhj : h (hypVec K A j) = hypVec K A j := by
-      rw [hh, LinearEquiv.mul_apply, LinearEquiv.mul_apply, gL_fix hjx hfst, torH_hypVec, hd_one j hjI hjs,
+      rw [hh, mul_apply_eq_comp, mul_apply_eq_comp, gL_fix hjx hfst, torH_hypVec, hd_one j hjI hjs,
         Units.val_one, one_smul, gL_fix hjx hfst]
-    rw [LinearEquiv.mul_apply, hj]
+    rw [mul_apply_eq_comp, hj]
     conv_lhs => rw [← hhj]
     exact LinearEquiv.inv_apply_apply' h _
 

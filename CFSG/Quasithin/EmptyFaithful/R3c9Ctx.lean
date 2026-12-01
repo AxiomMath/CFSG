@@ -18,11 +18,12 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} 
 theorem three_dvd_of_padicValNat_eq_one {N : ℕ} (hN : N ≠ 0) (h : padicValNat 3 N = 1) :
     3 ∣ N ∧ ¬ 9 ∣ N := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hm : multiplicity 3 N = 1 := Nat.padicValNat_def (p := 3) (n := N) ▸ h
   constructor
-  · have := (padicValNat_dvd_iff_le (p := 3) (a := N) (n := 1) hN).mpr (by omega)
+  · have := (multiplicity_dvd_iff_le (p := 3) (a := N) (n := 1) hN).mpr (by omega)
     simpa using this
   · intro h9
-    have := (padicValNat_dvd_iff_le (p := 3) (a := N) (n := 2) hN).mp (by simpa using h9)
+    have := (multiplicity_dvd_iff_le (p := 3) (a := N) (n := 2) hN).mp (by simpa using h9)
     omega
 
 omit [Finite G] in

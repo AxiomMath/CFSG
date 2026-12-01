@@ -37,7 +37,7 @@ theorem mem_comSp {e : V ≃ₗ[ZMod 2] V} {a : V} : a ∈ comSp e ↔ ∃ v, e 
 
 theorem cube {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) (v : V) : e (e (e v)) = v := by
   have : (e ^ 3) v = v := by rw [h3]; rfl
-  simpa [pow_succ, LinearEquiv.mul_apply] using this
+  simpa [pow_succ, mul_apply_eq_comp] using this
 
 theorem eq_zero_of_mem_comSp_fixed {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1) {x : V}
     (hx : x ∈ comSp e) (hf : e x = x) : x = 0 := by
@@ -112,7 +112,7 @@ theorem glue_mul (g h : U ≃ₗ[ZMod 2] U) : glue hc (g * h) = glue hc g * glue
   apply LinearEquiv.ext
   intro x
   obtain ⟨u, u', rfl⟩ := exists_decomp hc x
-  simp only [LinearEquiv.mul_apply, map_add, glue_apply_left, glue_apply_right]
+  simp only [mul_apply_eq_comp, map_add, glue_apply_left, glue_apply_right]
 
 theorem glue_one : glue hc (1 : U ≃ₗ[ZMod 2] U) = 1 := by
   apply LinearEquiv.ext
@@ -185,7 +185,7 @@ theorem cent_fix {g : V ≃ₗ[ZMod 2] V} (hg : g * e = e * g) {w : V} (hw : w �
     g w ∈ fixSp e := by
   rw [mem_fixSp]
   have h1 : (e * g) w = (g * e) w := by rw [hg]
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [h1, e_fix hw]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -194,7 +194,7 @@ theorem cent_com {g : V ≃ₗ[ZMod 2] V} (hg : g * e = e * g) {a : V} (ha : a �
   obtain ⟨y, rfl⟩ := mem_comSp.1 ha
   refine mem_comSp.2 ⟨g y, ?_⟩
   have h1 : (e * g) y = (g * e) y := by rw [hg]
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [map_sub, ← h1]
 
 theorem Nsub_le_cent (h3 : e ^ 3 = 1) :
@@ -207,7 +207,7 @@ theorem Nsub_le_cent (h3 : e ^ 3 = 1) :
   apply LinearEquiv.ext
   intro x
   obtain ⟨u, u', rfl⟩ := exists_decomp hc x
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [e_fix u.2, hA _ (e_mem_comSp u'.2), hA _ u'.2, e_fix (hW _ u.2)]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -276,14 +276,14 @@ theorem exists_pow_of_cent (h3 : e ^ 3 = 1) (hfr : Module.finrank (ZMod 2) (comS
       rw [hst]; simp
     · refine ⟨2, ?_⟩
       rw [hst]
-      simp only [one_smul, pow_two, LinearEquiv.mul_apply]
+      simp only [one_smul, pow_two, mul_apply_eq_comp]
       rw [hquad]
   obtain ⟨k, hk⟩ := key
   refine ⟨k, fun a ha => ?_⟩
   obtain ⟨s', t', rfl⟩ := hdecomp a ha
   have hcomm : ∀ m : ℕ, ∀ v : V, (e ^ k) (e v) = e ((e ^ k) v) := by
     intro m v
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_succ', pow_succ]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_succ', pow_succ]
   rw [map_add, map_add, map_smul, map_smul, map_smul, map_smul, hgea, hk]
   have : e ((e ^ k) a₀) = (e ^ k) (e a₀) := (hcomm 0 a₀).symm
   rw [this]
@@ -299,13 +299,13 @@ theorem Nsub_normal (h3 : e ^ 3 = 1) :
     Subgroup.mem_centralizer_singleton_iff.1 ((Subgroup.centralizer _).inv_mem hg)
   refine ⟨fun a ha => ?_, fun w hw => ?_⟩
   · have h1 := cent_com hginv ha
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hh.1 _ h1]
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   · have h1 := cent_fix hginv hw
     have h2 := hh.2 _ h1
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     exact cent_fix hg' h2
 
 theorem comm_le_Nsub (h3 : e ^ 3 = 1) (hfr : Module.finrank (ZMod 2) (comSp e) = 2) :
@@ -323,23 +323,23 @@ theorem comm_le_Nsub (h3 : e ^ 3 = 1) (hfr : Module.finrank (ZMod 2) (comSp e) =
     obtain ⟨k₁, hk₁⟩ := exists_pow_of_cent h3 hfr (hmem x hx)
     obtain ⟨k₂, hk₂⟩ := exists_pow_of_cent h3 hfr (hmem y hy)
     rw [hk₁ _ (cent_com (hmem y hy) ha), hk₂ _ ha, hk₂ _ (cent_com (hmem x hx) ha), hk₁ _ ha,
-      ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← pow_add, ← pow_add, add_comm]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_add, ← pow_add, add_comm]
   have hi₁ := (Subgroup.centralizer ({e} : Set (V ≃ₗ[ZMod 2] V))).inv_mem hg₁
   have hi₂ := (Subgroup.centralizer ({e} : Set (V ≃ₗ[ZMod 2] V))).inv_mem hg₂
   refine ⟨fun a ha => ?_, fun w hw => ?_⟩
   · have hb : g₂⁻¹ a ∈ comSp e := cent_com (hmem _ hi₂) ha
     have h1 := hcomm g₂ hg₂ g₁⁻¹ hi₁ (g₂⁻¹ a) hb
-    simp only [commutatorElement_def, LinearEquiv.mul_apply]
+    simp only [commutatorElement_def, mul_apply_eq_comp]
     have e2 : g₂ (g₂⁻¹ a) = a := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+      rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     have e1 : g₁ (g₁⁻¹ a) = a := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+      rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     rw [h1, e2, e1]
   · have := cent_fix (hmem _ hi₂) hw
     have := cent_fix (hmem _ hi₁) this
     have := cent_fix (hmem _ hg₂) this
     have := cent_fix (hmem _ hg₁) this
-    simpa [commutatorElement_def, LinearEquiv.mul_apply] using this
+    simpa [commutatorElement_def, mul_apply_eq_comp] using this
 
 theorem finrank_fixSp (h3 : e ^ 3 = 1) :
     Module.finrank (ZMod 2) (fixSp e) + Module.finrank (ZMod 2) (comSp e) =
@@ -458,10 +458,10 @@ theorem cent_Nsub_le_zpowers {r : ℕ} (hV : Module.finrank (ZMod 2) V = 2 * r +
     rw [mem_Nsub]
     refine ⟨fun a ha => ?_, fun w hw => ?_⟩
     · have hb : (e ^ k)⁻¹ a ∈ comSp e := cent_com hekC' ha
-      simp only [LinearEquiv.mul_apply]
-      rw [hk _ hb, ← LinearEquiv.mul_apply, mul_inv_cancel]
+      simp only [mul_apply_eq_comp]
+      rw [hk _ hb, ← mul_apply_eq_comp, mul_inv_cancel]
       rfl
-    · simp only [LinearEquiv.mul_apply]
+    · simp only [mul_apply_eq_comp]
       exact cent_fix hg (cent_fix hekC' hw)
   have hcomm : ∀ h ∈ Nsub h3, (g * (e ^ k)⁻¹) * h = h * (g * (e ^ k)⁻¹) := by
     intro h hh
@@ -576,11 +576,11 @@ theorem exists_torus_fixed {r : ℕ} (hV : Module.finrank (ZMod 2) V = 2 * r + 1
 omit [FiniteDimensional (ZMod 2) V] in
 theorem inv_apply_of_fix {g : V ≃ₗ[ZMod 2] V} {v : V} (hg : g v = v) : g⁻¹ v = v := by
   calc g⁻¹ v = g⁻¹ (g v) := by rw [hg]
-    _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+    _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem apply_inv_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+  rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
 
 @[expose] noncomputable def tv (v₀ : V) (f : V →ₗ[ZMod 2] ZMod 2) (hf : f v₀ = 0) : V ≃ₗ[ZMod 2] V where
   toFun v := v + f v • v₀
@@ -610,7 +610,7 @@ theorem exists_twoGroup (hn : 2 ≤ Module.finrank (ZMod 2) V) {v₀ : V} (hv₀
     intro a f hf h
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, h v, map_add, map_smul, h v, h v₀, hf, zero_smul, add_zero,
+    rw [mul_apply_eq_comp, h v, map_add, map_smul, h v, h v₀, hf, zero_smul, add_zero,
       add_assoc, add_self_V, add_zero]
     rfl
   let P : Subgroup (V ≃ₗ[ZMod 2] V) :=
@@ -618,7 +618,7 @@ theorem exists_twoGroup (hn : 2 ≤ Module.finrank (ZMod 2) V) {v₀ : V} (hv₀
       mul_mem' := by
         rintro a b ⟨f₁, hf₁, h₁⟩ ⟨f₂, hf₂, h₂⟩
         refine ⟨f₁ + f₂, by simp [hf₁, hf₂], fun v => ?_⟩
-        rw [LinearEquiv.mul_apply, h₂ v, map_add, map_smul, h₁ v, h₁ v₀, hf₁, zero_smul, add_zero]
+        rw [mul_apply_eq_comp, h₂ v, map_add, map_smul, h₁ v, h₁ v₀, hf₁, zero_smul, add_zero]
         simp only [LinearMap.add_apply, add_smul]
         abel
       one_mem' := ⟨0, by simp, fun v => by simp⟩
@@ -670,7 +670,7 @@ theorem exists_twoGroup (hn : 2 ≤ Module.finrank (ZMod 2) V) {v₀ : V} (hv₀
       refine ⟨f.comp (g'.symm : V ≃ₗ[ZMod 2] V).toLinearMap, ?_, fun v => ?_⟩
       · have hgi' : g'.symm v₀ = v₀ := hgi
         simp [hgi', hf]
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h, map_add, map_smul, hg',
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, h, map_add, map_smul, hg',
           apply_inv_apply]
         rfl
     rw [Subgroup.mem_normalizer_iff]

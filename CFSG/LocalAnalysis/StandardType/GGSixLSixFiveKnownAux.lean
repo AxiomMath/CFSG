@@ -250,7 +250,7 @@ theorem ggCentralizer_inn_eq_bot {K : Type} [Group K] (hK : commutator K = ⊤) 
         calc (k * k')⁻¹ * α (k * k') = k'⁻¹ * (k⁻¹ * α k) * α k' := by rw [map_mul]; group
           _ = (k⁻¹ * α k) * k'⁻¹ * α k' := by rw [h2 k k'⁻¹]
           _ = (k⁻¹ * α k) * (k'⁻¹ * α k') := by group }
-  have hker : commutator K ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator K ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hK] at hker
   rw [Subgroup.mem_bot]
   refine MulEquiv.ext fun k => ?_

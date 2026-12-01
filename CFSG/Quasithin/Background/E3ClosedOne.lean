@@ -137,7 +137,7 @@ theorem eOne_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hO2 : CFSG.Open.pCor
       rw [Subgroup.coe_mul, hγ, Subgroup.coe_inv]
       have e : n * (x : Q) * n⁻¹ * (x : Q)⁻¹ = n * ((x : Q) * n⁻¹ * (x : Q)⁻¹) := by group
       rw [e]
-      exact N.mul_mem hn (Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem hn) _)
+      exact N.mul_mem hn (Subgroup.Normal.conj_mem _ (N.inv_mem hn) _)
     have h1 := hF4 _ hz
     rw [map_mul, map_inv, mul_inv_eq_one] at h1
     exact h1

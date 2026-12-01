@@ -41,7 +41,7 @@ variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] {H : Type
 theorem mapsTo_inv [Finite V] (ρ : H →* Module.End F V) (W : Submodule F V) (u : H)
     (hu : ∀ w ∈ W, ρ u w ∈ W) : ∀ w ∈ W, ρ u⁻¹ w ∈ W := by
   have h1 : ∀ z : V, ρ u⁻¹ (ρ u z) = z := fun z => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   intro w hw
   let f : W → W := fun x => ⟨ρ u (x : V), hu (x : V) x.2⟩
   have hfinj : Function.Injective f := by
@@ -87,7 +87,7 @@ variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] {H : Type
 theorem beta_rho_inv {Φ : ReflForm F V} {ρ : H →* Module.End F V} (hρ : IsIsometric Φ ρ)
     (h : H) (u v : V) : Φ.β (ρ h u) v = Φ.β u (ρ h⁻¹ v) := by
   have := hρ h u (ρ h⁻¹ v)
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at this
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at this
   exact this
 
 end Isometry

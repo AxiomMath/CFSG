@@ -1579,7 +1579,7 @@ private theorem lemma117_qs_nontrivial {G : Type} [Group G] (h : CFSG.Open.IsQua
   have := h.2.toNontrivial
   by_contra hn
   rw [not_nontrivial_iff_subsingleton] at hn
-  exact not_subsingleton (G ⧸ Subgroup.center G) inferInstance
+  exact not_subsingleton (G ⧸ Subgroup.center G) (Quotient.instSubsingletonQuotient _)
 
 private theorem lemma117_mem_sup_decomp {A B : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : Q}
     (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
@@ -3592,7 +3592,7 @@ theorem y10xA_map_conj_img_of {C H H' N : Subgroup G} [(N.subgroupOf C).Normal] 
         (QuotientGroup.mk' (N.subgroupOf C) p) =
         QuotientGroup.mk' (N.subgroupOf C) (⟨c * (p : G) * c⁻¹, hcp⟩ : ↥C) := by
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-      try rfl
+      rfl
     rw [e]
     exact y10xA_mem_img hcp (hH _ hp)
   · intro w hw
@@ -5411,7 +5411,7 @@ theorem y10xD_Jhat_qs {C N J : Subgroup G} [hN : (N.subgroupOf C).Normal] (hJC :
     have hn' : (n : G) ∈ N := hn
     have hnC : (⟨(n : G), hJC n.2⟩ : ↥C) ∈ N.subgroupOf C := Subgroup.mem_subgroupOf.2 hn'
     have h1 : (g : G) * (n : G) * (g : G)⁻¹ ∈ N := by
-      have := Subgroup.Normal.conj_mem hN _ hnC ⟨g.1, hJC g.2⟩
+      have := hN.conj_mem _ hnC ⟨g.1, hJC g.2⟩
       exact Subgroup.mem_subgroupOf.1 this
     show ((g * n * g⁻¹ : ↥J) : G) ∈ N
     simpa using h1
@@ -5440,11 +5440,11 @@ theorem y10xD_Jhat_centralizer {C N J : Subgroup G} [hN : (N.subgroupOf C).Norma
       Set (↥C ⧸ N.subgroupOf C)) := by
   intro z hz
   obtain ⟨c, hc, rfl⟩ := y10xA_exists_of_mem_img hz
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   show (c : G) * x = x * (c : G)
-  exact Subgroup.mem_centralizer_singleton_iff.1 (hJx hc)
+  exact (Subgroup.mem_centralizer_singleton_iff.1 (hJx hc)).eq
 
 end JHat
 
@@ -5676,7 +5676,7 @@ theorem y10xD_ker_central_J {C N J : Subgroup G} [hN : (N.subgroupOf C).Normal] 
     have hn' : (n : G) ∈ N := hn
     have hnC : (⟨(n : G), hJC n.2⟩ : ↥C) ∈ N.subgroupOf C := Subgroup.mem_subgroupOf.2 hn'
     have h1 : (g : G) * (n : G) * (g : G)⁻¹ ∈ N := by
-      have := Subgroup.Normal.conj_mem hN _ hnC ⟨g.1, hJC g.2⟩
+      have := hN.conj_mem _ hnC ⟨g.1, hJC g.2⟩
       exact Subgroup.mem_subgroupOf.1 this
     show ((g * n * g⁻¹ : ↥J) : G) ∈ N
     simpa using h1

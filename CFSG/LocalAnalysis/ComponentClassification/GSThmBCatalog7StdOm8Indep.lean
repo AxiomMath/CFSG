@@ -63,14 +63,14 @@ theorem pow_apply_of_apply {g : TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.s
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Subgroup.coe_mul, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul,
+    rw [pow_succ, Subgroup.coe_mul, mul_apply_eq_comp, h, map_smul, ih, smul_smul,
       ← pow_succ']
 
 theorem prod_apply_of_apply {g₁ g₂ g₃ : TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.subtype)}
     {x : W} {s₁ s₂ s₃ : K} (h₁ : g₁.val x = s₁ • x) (h₂ : g₂.val x = s₂ • x)
     (h₃ : g₃.val x = s₃ • x) (a b c : ℕ) :
     (g₁ ^ a * (g₂ ^ b * g₃ ^ c)).val x = (s₁ ^ a * s₂ ^ b * s₃ ^ c) • x := by
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, pow_apply_of_apply h₃, map_smul,
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp, pow_apply_of_apply h₃, map_smul,
     pow_apply_of_apply h₂, pow_apply_of_apply h₁, smul_smul]
   congr 1
   ring

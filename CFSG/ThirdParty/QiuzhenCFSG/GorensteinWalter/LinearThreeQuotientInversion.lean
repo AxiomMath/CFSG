@@ -187,7 +187,7 @@ public theorem no_involution_inverts_of_quotient_linear_three_pgl2
       exact hT0Qnorm.conj_mem x hx (l : Q)
     · intro hx
       have hx' := hT0Qnorm.conj_mem ((l : Q) * x * (l : Q)⁻¹) hx ((l : Q)⁻¹)
-      have hEq : (l : Q)⁻¹ * ((l : Q) * x * (l : Q)⁻¹) * ((l : Q)⁻¹)⁻¹ = x := by group
+      have hEq : (l : Q)⁻¹ * ((l : Q) * x * (l : Q)⁻¹) * (l : Q) = x := by group
       simpa [hEq] using hx'
   let : Fintype K := Fintype.ofFinite K
   have hFcard : Fintype.card K = 3 := by

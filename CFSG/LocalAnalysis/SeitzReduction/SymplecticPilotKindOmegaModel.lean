@@ -167,7 +167,7 @@ theorem kOmegaStab_submatrix_mul {A B : GL (Fin (r + 1) ⊕ Fin (r + 1)) k}
   ext i j
   have hcol := kOmegaStab_col hB j
   have hrow := kOmegaStab_row hA i
-  simp only [submatrix_apply, Units.val_mul, mul_apply, Fintype.sum_sum_type,
+  simp only [submatrix_apply, Units.val_mul, Matrix.mul_apply, Fintype.sum_sum_type,
     Fin.sum_univ_castSucc]
   have e1 : ∀ c : Fin r, kOmegaEmb r (Sum.inl c) = Sum.inl (Fin.castSucc c) := fun _ => rfl
   have e2 : ∀ c : Fin r, kOmegaEmb r (Sum.inr c) = Sum.inr (Fin.castSucc c) := fun _ => rfl
@@ -184,7 +184,7 @@ theorem kOmega_transpose_mul_spJ_mul_apply (N : Matrix (Fin r ⊕ Fin r) (Fin r 
       ∑ i : Fin r, (N (Sum.inl i) a * N (Sum.inr i) b - N (Sum.inr i) a * N (Sum.inl i) b) := by
   simp only [Matrix.mul_apply, Fintype.sum_sum_type, transpose_apply, fromBlocks_apply₁₁,
     fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero,
-    add_zero, zero_add, one_apply, Matrix.neg_apply, mul_ite, mul_one,
+    add_zero, zero_add, Matrix.one_apply, Matrix.neg_apply, mul_ite, mul_one,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_neg, neg_mul,
     Finset.sum_neg_distrib, Finset.sum_const_zero]
   rw [Finset.sum_sub_distrib]
@@ -197,7 +197,7 @@ theorem kOmega_spJ_apply (a b : Fin r ⊕ Fin r) :
           (Pi.single b (1 : k) : Fin r ⊕ Fin r → k) (Sum.inr i) -
         (Pi.single a (1 : k) : Fin r ⊕ Fin r → k) (Sum.inr i) *
           (Pi.single b (1 : k) : Fin r ⊕ Fin r → k) (Sum.inl i)) := by
-  rcases a with a | a <;> rcases b with b | b <;> simp [Pi.single_apply, one_apply, eq_comm]
+  rcases a with a | a <;> rcases b with b | b <;> simp [Pi.single_apply, Matrix.one_apply, eq_comm]
 
 theorem kOmegaStab_submatrix_symplectic {A : GL (Fin (r + 1) ⊕ Fin (r + 1)) k}
     (hA : A ∈ kOmegaStab k r) :

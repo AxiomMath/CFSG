@@ -19,13 +19,13 @@ section GLHelpers
   val_inv := LinearMap.ext fun v => Subtype.ext (by
     change (g : Module.End E V) (((g⁻¹ : LinearMap.GeneralLinearGroup E V) :
       Module.End E V) v) = v
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self])
   inv_val := LinearMap.ext fun v => Subtype.ext (by
     change ((g⁻¹ : LinearMap.GeneralLinearGroup E V) : Module.End E V)
       ((g : Module.End E V) v) = v
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self])
 
 theorem coe_glRestrict_apply (W : Submodule E V) (g : LinearMap.GeneralLinearGroup E V)
     (hg : ∀ v ∈ W, (g : Module.End E V) v ∈ W)

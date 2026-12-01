@@ -24,15 +24,15 @@ def diagonalCharacterHom
     (R := k) (G := _root_.GroupLike k T) (A := k)
   let a := MonoidAlgebra.liftGroupLikeBialgHom (R := k) (A := T)
   exact
-    { toFun := fun t i => E (AlgHom.mapDomain a t) (c i)
+    { toFun := fun t i => E (BialgHom.mapDomain a t) (c i)
       map_one' := by
-        have h : E (AlgHom.mapDomain a (1 : WithConv (T →ₐ[k] k))) = 1 := by
+        have h : E (BialgHom.mapDomain a (1 : WithConv (T →ₐ[k] k))) = 1 := by
           rw [map_one, map_one]
         exact congrArg (fun χ => fun i => χ (c i)) h
       map_mul' := by
         intro t s
-        have h : E (AlgHom.mapDomain a (t * s)) =
-            E (AlgHom.mapDomain a t) * E (AlgHom.mapDomain a s) := by
+        have h : E (BialgHom.mapDomain a (t * s)) =
+            E (BialgHom.mapDomain a t) * E (BialgHom.mapDomain a s) := by
           rw [map_mul, map_mul]
         exact congrArg (fun χ => fun i => χ (c i)) h }
 
@@ -43,9 +43,9 @@ omit [IsAlgClosed k] in
     (t : WithConv (T →ₐ[k] k)) (i : Fin n) :
     (diagonalCharacterHom T c t i : k) = t.ofConv (c i) := by
   let a := MonoidAlgebra.liftGroupLikeBialgHom (R := k) (A := T)
-  change ((DiagonalizableGroup.pointsMulEquiv (AlgHom.mapDomain a t)) (c i) : k) = _
+  change ((DiagonalizableGroup.pointsMulEquiv (BialgHom.mapDomain a t)) (c i) : k) = _
   rw [DiagonalizableGroup.pointsMulEquiv_apply, DiagonalizableGroup.charOfPoint_apply_coe]
-  rw [AlgHom.mapDomain_apply]
+  rw [BialgHom.mapDomain_apply]
   change t.ofConv (a (MonoidAlgebra.single (c i) 1)) = t.ofConv (c i)
   rw [MonoidAlgebra.liftGroupLikeBialgHom_single, one_smul]
 
@@ -63,9 +63,9 @@ theorem exists_finite_diagonal_character_detector
           M * Matrix.diagonal (fun i => t.ofConv (c i))) := by
   classical
   obtain ⟨r, ⟨a⟩⟩ := exists_coordinateEquiv_of_torus T hT
-  let E := AlgHom.mapDomainMulEquiv (A := k) a
+  let E := BialgEquiv.mapDomainMulEquiv (A := k) a
   let c' : Fin n → _root_.GroupLike k (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) :=
-    fun i => TauCeti.GroupLike.map a.symm.toBialgHom (c i)
+    fun i => BialgHom.mapGroupLike a.symm (c i)
   let : Comodule k (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) (Fin n → k) :=
     Comodule.ofGroupLike (Pi.basisFun k (Fin n)) (fun i => (c' i).val)
       (fun i => (c' i).isGroupLikeElem_val)
@@ -109,7 +109,7 @@ theorem exists_finite_diagonal_character_detector
         (Comodule.coefficientMatrix (C := MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)))
           (Pi.basisFun k (Fin n))).map (E t).ofConv := by
       have h := pointsMulEquiv_coordinateBialgHom_eq_toMatrix (Pi.basisFun k (Fin n)) (E t)
-      rw [TauCeti.AlgHom.mapDomain_apply, AlgHom.pointsMulEquiv_comp_coordinateBialgHom] at h
+      rw [BialgHom.mapDomain_apply, AlgHom.pointsMulEquiv_comp_coordinateBialgHom] at h
       exact h.symm
     rw [heval, hcodiag]
     ext i j
@@ -117,9 +117,9 @@ theorem exists_finite_diagonal_character_detector
     · subst j
       simp only [Matrix.map_apply, Matrix.diagonal_apply_eq]
       have hE : (E t).ofConv (c' i) = t.ofConv (a (a.symm (c i))) := by
-        simp only [E, c', AlgHom.mapDomainMulEquiv_apply,
-          TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
-          TauCeti.GroupLike.val_map]
+        simp only [E, c', BialgEquiv.mapDomainMulEquiv_apply,
+          BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+          BialgHom.val_mapGroupLike]
         change t.ofConv (a (a.symm (c i))) = t.ofConv (a (a.symm (c i)))
         rfl
       rw [hE, a.apply_symm_apply]

@@ -52,11 +52,11 @@ private lemma fk_det_of_sq_one
   set q : Submodule fk_K fk_V := LinearMap.ker (A + 1) with hq
   have hpA : ∀ v ∈ p, A v = v := by
     intro v hv
-    rw [hp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   have hqA : ∀ v ∈ q, A v = -v := by
     intro v hv
-    rw [hq, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [hq, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hv
     exact hv
   have hQzero_p : ∀ v ∈ p, quadPlus 4 fk_K v = 0 := by
@@ -142,9 +142,9 @@ private lemma fk_det_of_sq_one
       intro v _
       rw [Submodule.mem_sup]
       refine ⟨(2 : fk_K)⁻¹ • (A v + v), ?_, (2 : fk_K)⁻¹ • (v - A v), ?_, ?_⟩
-      · rw [hp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      · rw [hp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         rw [LinearMap.map_smul, LinearMap.map_add, hA2 v, add_comm v (A v)]
-      · rw [hq, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+      · rw [hq, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
         rw [LinearMap.map_smul, LinearMap.map_sub, hA2 v, ← smul_add,
           show A v - v + (v - A v) = 0 by abel, smul_zero]
       · rw [← smul_add, show (A v + v) + (v - A v) = (2 : fk_K) • v by module,
@@ -187,7 +187,7 @@ private lemma fk_det_of_sq_one
         rw [hAq_def]
         refine LinearMap.ext fun x => ?_
         apply Subtype.ext
-        simp only [LinearMap.coe_restrict_apply, LinearMap.smul_apply, Module.End.one_apply,
+        simp only [LinearMap.coe_restrict_apply, LinearMap.smul_apply, one_apply_eq_self,
           neg_one_smul]
         exact hqA x.1 x.2
       rw [h1, LinearMap.det_smul]
@@ -208,7 +208,7 @@ private lemma fk_det_of_sq_neg_one
     have hv : A (A v) = -v := by
       show a (a v) = -v
       exact hs v
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.map_sub, hv]
     rw [show (v - A v) - (A v - -v) = (-2 : fk_K) • A v by module,
       fk_neg_two_eq_one, one_smul]

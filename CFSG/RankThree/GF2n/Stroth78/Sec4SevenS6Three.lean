@@ -204,7 +204,7 @@ theorem false_of_w_eq_three_s6 (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hy
       have h1 : g ∈ commutator (Perm (Fin 6)) := by
         rw [alternatingGroup.commutator_perm_eq (by simp)]
         exact hgA
-      rw [← TauCeti.Subgroup.map_commutator_eq_commutator (f := Ψ.toMonoidHom) Ψ.surjective]
+      rw [← map_commutator_of_surjective (f := Ψ.toMonoidHom) Ψ.surjective]
         at h1
       obtain ⟨x, hx, hxg⟩ := h1
       have h2 : x = γ' := Ψ.injective (by rw [hΨγ]; exact hxg)

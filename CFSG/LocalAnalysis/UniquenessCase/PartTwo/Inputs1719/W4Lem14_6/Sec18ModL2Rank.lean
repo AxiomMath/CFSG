@@ -46,7 +46,7 @@ private theorem rkIdx_fixV_zpowers_eq_finrank {hU : ∀ u : U, u ^ 2 = 1} (t : M
       B45Mat.M22.autRep_apply]
     rfl
   rw [rkIdx, CFSG.Quasithin.B45Sz.index_fixV_zpowers_eq (f2Canon hU) t,
-    padicValNat.prime_pow, hpt]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow, hpt]
   have hfin := finrank_f2Vec_eq_rk hU
   have hrn := LinearMap.finrank_range_add_finrank_ker (B45Mat.M22.autRep hU t - 1)
   omega
@@ -251,7 +251,7 @@ private theorem autRep_comm_of_mem_centralizer {S : Subgroup (MulAut U)} {F : Ty
       (B45Mat.M22.autRep hU ((φ.symm g : ↥S) : MulAut U) v) =
     B45Mat.M22.autRep hU ((φ.symm g : ↥S) : MulAut U)
       (B45Mat.M22.autRep hU c v)
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hs]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hs]
 
 private noncomputable def centralizerToEndRing {S : Subgroup (MulAut U)} {F : Type} [Field F]
     [Fintype F] [CharP F 2] (hU : ∀ u : U, u ^ 2 = 1)
@@ -389,7 +389,7 @@ private theorem semilinear_finrank_bound {W : Type} [AddCommGroup W] [Module (ZM
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have haa : ∀ w, a (a w) = w := fun w => by
-    rw [← Module.End.mul_apply, ha2, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ha2, one_apply_eq_self]
   have hττ : ∀ g, τ (τ g) = g := fun g => hρ (by
     calc ρ (τ (τ g)) = ρ (τ (τ g)) * (a * a) := by rw [ha2, mul_one]
       _ = (a * ρ (τ g)) * a := by rw [hτ (τ g), mul_assoc]
@@ -403,12 +403,12 @@ private theorem semilinear_finrank_bound {W : Type} [AddCommGroup W] [Module (ZM
     obtain ⟨δ', hδ'⟩ := (CFSG.QuasithinUnique.Setup.SL2Modules.mem_endRing_iff ρ
       (a * CFSG.QuasithinUnique.Setup.SL2Modules.epsHom ρ δ * a)).mpr (by
         intro g v
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
         have e1 : a (ρ g v) = ρ (τ g) (a v) := by
-          rw [← Module.End.mul_apply, hτ g, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, hτ g, mul_apply_eq_comp]
         have e2 : ∀ v', a (ρ (τ g) v') = ρ g (a v') := by
           intro v'
-          rw [← Module.End.mul_apply, hτ (τ g), hττ g, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, hτ (τ g), hττ g, mul_apply_eq_comp]
         rw [e1, CFSG.QuasithinUnique.Setup.SL2Modules.epsHom_commutes, e2])
     exact ⟨δ', LinearMap.ext fun w => congrFun hδ' w⟩
   obtain ⟨δ', hδ'⟩ := hex
@@ -418,7 +418,7 @@ private theorem semilinear_finrank_bound {W : Type} [AddCommGroup W] [Module (ZM
     apply LinearMap.ext
     intro v
     have h1 := congrArg (fun f : Module.End (ZMod 2) W => f (a v)) hδ'
-    simp only [Module.End.mul_apply, h, haa] at h1
+    simp only [mul_apply_eq_comp, h, haa] at h1
     exact h1.symm
   have hCcard : Nat.card {x : W // a x = x} =
       2 ^ Module.finrank (ZMod 2) (LinearMap.ker (a - 1)) :=
@@ -441,15 +441,15 @@ private theorem semilinear_finrank_bound {W : Type} [AddCommGroup W] [Module (ZM
   · show a (CFSG.QuasithinUnique.Setup.SL2Modules.epsHom ρ δ v) =
       CFSG.QuasithinUnique.Setup.SL2Modules.epsHom ρ δ' (a v)
     rw [hδ']
-    simp only [Module.End.mul_apply, haa]
+    simp only [mul_apply_eq_comp, haa]
   · have h1 : CFSG.QuasithinUnique.Setup.SL2Modules.epsHom ρ (δ - δ') z = 0 := by
       rw [map_sub, LinearMap.sub_apply]
       exact sub_eq_zero.mpr hz
     have hunit : δ - δ' ≠ 0 := sub_ne_zero.mpr hδne.symm
     have h2 : CFSG.QuasithinUnique.Setup.SL2Modules.epsHom ρ (δ - δ')⁻¹
         (CFSG.QuasithinUnique.Setup.SL2Modules.epsHom ρ (δ - δ') z) = z := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel₀ hunit, map_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel₀ hunit, map_one,
+        one_apply_eq_self]
     rw [← h2, h1, map_zero]
 
 private theorem finrank_eq_two_mul_ker {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
@@ -648,7 +648,7 @@ private theorem outer_linear_conclusion {U : Type} [CommGroup U] [Finite U]
     apply LinearMap.ext
     intro v
     have h := congrArg (fun u : (Module.End (ZMod 2) (F2Vec U hU))ˣ => u.val v) ha''2
-    simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply] at h
+    simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self] at h
     exact h
   have hconjD : ∀ g, aD * CFSG.QuasithinUnique.Setup.SL2Modules.repD ρ g =
       CFSG.QuasithinUnique.Setup.SL2Modules.repD ρ
@@ -663,7 +663,7 @@ private theorem outer_linear_conclusion {U : Type} [CommGroup U] [Finite U]
         _ = ρU (CFSG.QuasithinUnique.Setup.SL2Modules.fieldAut (GaloisField 2 n) s g) * a'' := by
           rw [h]
     have h2 := congrArg (fun u : (Module.End (ZMod 2) (F2Vec U hU))ˣ => u.val v) h'
-    simp only [Units.val_mul, Module.End.mul_apply, hρU_val] at h2
+    simp only [Units.val_mul, mul_apply_eq_comp, hρU_val] at h2
     exact h2
   obtain ⟨d, hd1, hDcard, hdesc⟩ :=
     CFSG.QuasithinUnique.Setup.SL2Modules.binary_SL2_irreducible_Frobenius_descent

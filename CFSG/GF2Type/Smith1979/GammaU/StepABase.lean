@@ -27,7 +27,7 @@ theorem mem_map_conj {h l' : V12 ≃ₗ[ZMod 2] V12} {L : Subgroup (V12 ≃ₗ[Z
   simp [Subgroup.mem_map, MulAut.conj_apply]
 
 theorem conj_apply_apply (h l : V12 ≃ₗ[ZMod 2] V12) (y : V12) : (h * l * h⁻¹) (h y) = h (l y) := by
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [inv_apply_apply]
 
 theorem Hyp.conj {a : V12} {D : Submodule (ZMod 2) V12} {L : Subgroup (V12 ≃ₗ[ZMod 2] V12)}
@@ -144,7 +144,7 @@ theorem subsetProducts_mem {L : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {gens : List 
       obtain ⟨l, hl, hlx⟩ := hacc r' hr'
       obtain ⟨m, hm, hmx⟩ := hg g List.mem_cons_self
       exact ⟨m * l, mul_mem hm hl, fun x => by
-        rw [LinearEquiv.mul_apply, hlx, hmx, linOfRows_mulR]⟩
+        rw [mul_apply_eq_comp, hlx, hmx, linOfRows_mulR]⟩
 
 theorem d0_lt : ∀ d ∈ d0, d < 4096 := by decide
 
@@ -158,7 +158,7 @@ theorem saMonoid_spec (h16963 : StepAOrbitFacts) {h : V12 ≃ₗ[ZMod 2] V12}
   induction hh using Submonoid.closure_induction with
   | mem x hx => exact h16963.saSet_spec x hx
   | one => exact ⟨one_mem _, rfl⟩
-  | mul x y _ _ hx hy => exact ⟨mul_mem hx.1 hy.1, by rw [LinearEquiv.mul_apply, hy.2, hx.2]⟩
+  | mul x y _ _ hx hy => exact ⟨mul_mem hx.1 hy.1, by rw [mul_apply_eq_comp, hy.2, hx.2]⟩
 
 theorem map_inv_map (h : V12 ≃ₗ[ZMod 2] V12) (S : Submodule (ZMod 2) V12) :
     (S.map (h : V12 →ₗ[ZMod 2] V12)).map ((h⁻¹ : V12 ≃ₗ[ZMod 2] V12) : V12 →ₗ[ZMod 2] V12) = S := by

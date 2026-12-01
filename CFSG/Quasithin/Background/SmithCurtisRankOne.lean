@@ -73,7 +73,7 @@ theorem act_mem_augSub_of_fixed {L X Y Q H : Subgroup G} {n : G} [Finite Y]
   have hz2 : z ∈ augSub ρ X ⊔ augSub ρ Q := by
     have e : z = ∑ y : Y, ρ y z - ∑ y ∈ (Finset.univ : Finset Y).erase 1, ρ y z := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 1), OneMemClass.coe_one, map_one,
-        Module.End.one_apply, add_sub_cancel_right]
+        one_apply_eq_self, add_sub_cancel_right]
     rw [e]
     exact sub_mem (Submodule.mem_sup_right hsum)
       (Submodule.sum_mem _ fun y hy => hterm y (Finset.ne_of_mem_erase hy))

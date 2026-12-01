@@ -666,14 +666,14 @@ theorem s16h_H5_omegaMinusFour_singular_common_fix {K : Type} [Field K] [Finite 
       induction k with
       | zero => simp [toAddMap_one]
       | succ k ih =>
-        rw [pow_succ', Module.End.mul_apply, hf_apply, ih, ← toAddMap_mul, pow_succ']
-    rw [hpow 7, hy7, toAddMap_one, Module.End.one_apply]
+        rw [pow_succ', mul_apply_eq_comp, hf_apply, ih, ← toAddMap_mul, pow_succ']
+    rw [hpow 7, hy7, toAddMap_one, one_apply_eq_self]
   have hfne : f ≠ 1 := by
     intro h
     apply hyne
     apply toAddMap_injective
     intro v
-    rw [toAddMap_one, ← hf_apply v, h, Module.End.one_apply]
+    rw [toAddMap_one, ← hf_apply v, h, one_apply_eq_self]
   obtain ⟨μ, hμne, hμeig⟩ := s16h_e3_eigen_ne_one (K := K) hK hf7 hfne
   obtain ⟨u, hu⟩ := hμeig.exists_hasEigenvector
   have hfu : f u = μ • u := hu.apply_eq_smul
@@ -681,7 +681,7 @@ theorem s16h_H5_omegaMinusFour_singular_common_fix {K : Type} [Field K] [Finite 
   have hμ0 : μ ≠ 0 := by
     have hμ7 : μ ^ 7 = 1 := by
       have h := hu.pow_apply 7
-      rw [hf7, Module.End.one_apply] at h
+      rw [hf7, one_apply_eq_self] at h
       have h2 : (μ ^ 7 - 1) • u = 0 := by
         rw [sub_smul, one_smul, ← h, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero_iff_left hu0).mp h2)

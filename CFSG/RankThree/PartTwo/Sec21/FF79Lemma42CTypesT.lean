@@ -75,9 +75,9 @@ theorem isLnq_lay_iff {A : Subgroup G} {B : Subgroup H} (φ : ↥A ≃* ↥B) {n
 
 @[expose] noncomputable def cenEquiv {J : Subgroup G} (e : ↥J ≃* H) (x : G) (hx : x ∈ J) :
     ↥(J ⊓ Cen x) ≃* ↥(Cen (e ⟨x, hx⟩)) where
-  toFun w := ⟨e ⟨w, w.2.1⟩, by
-    have h := Subgroup.mem_centralizer_singleton_iff.mp w.2.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  toFun w := ⟨e ⟨w, (Subgroup.mem_inf.mp w.2).1⟩, by
+    have h := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp w.2).2
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
     exact congrArg e (Subtype.ext h)⟩
   invFun v := ⟨((e.symm v : ↥J) : G), (e.symm v).2, by
     have h := Subgroup.mem_centralizer_singleton_iff.mp v.2
@@ -93,7 +93,7 @@ theorem isLnq_lay_iff {A : Subgroup G} {B : Subgroup H} (φ : ↥A ≃* ↥B) {n
     simp
   map_mul' a b := by
     apply Subtype.ext
-    change e ⟨((a * b : ↥(J ⊓ Cen x)) : G), _⟩ = e ⟨(a : G), _⟩ * e ⟨(b : G), _⟩
+    show e ⟨(a * b : ↥(J ⊓ Cen x)), _⟩ = e ⟨a, _⟩ * e ⟨b, _⟩
     rw [← map_mul]
     rfl
 
@@ -106,7 +106,7 @@ theorem mem_lay_cen_iff {J : Subgroup G} (e : ↥J ≃* H) (x : G) (hx : x ∈ J
   · rintro ⟨hz, h⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp
       (Subgroup.map_subtype_le _ h : _ ∈ Cen (e ⟨x, hx⟩))
-    rw [← map_mul, ← map_mul] at h1
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul] at h1
     have h2 := congrArg Subtype.val (e.injective h1)
     exact ⟨⟨hz, Subgroup.mem_centralizer_singleton_iff.mpr h2⟩, h⟩
 

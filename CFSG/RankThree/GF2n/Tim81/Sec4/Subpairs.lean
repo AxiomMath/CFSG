@@ -228,7 +228,7 @@ private theorem nonempty_quotient_alt5_of_surjective {Y : Type*} [Group Y]
     (hsolv : ¬ Group.IsSolvable Y) :
     Nonempty (Y ⧸ R' ≃* alternatingGroup (Fin 5)) := by
   classical
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (MonoidHom.ker α) with hbot | htop
   · have hα_inj : Function.Injective α := by
       refine (injective_iff_map_eq_one α).mpr ?_
@@ -588,7 +588,7 @@ private theorem center_eq_bot_of_alt5_quotient
     πR.comp e'.symm.toMonoidHom
   have hα_surj : Function.Surjective α :=
     hπR_surj.comp e'.symm.surjective
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (MonoidHom.ker α) with hbot | htop
   · have hα_inj : Function.Injective α := by
       refine (injective_iff_map_eq_one α).mpr ?_

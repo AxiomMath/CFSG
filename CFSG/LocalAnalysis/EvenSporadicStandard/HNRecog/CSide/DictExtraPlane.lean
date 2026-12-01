@@ -11,7 +11,7 @@ open Subgroup QuadraticMap CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicSta
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem cSide_cent_elemAbelian_of_plane [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ : C}
     (hρ : Odd (orderOf ρ))
@@ -24,20 +24,20 @@ theorem cSide_cent_elemAbelian_of_plane [Finite Q] (hE : IsExtraspecialPGroup 2 
   obtain ⟨y, hy⟩ := exists_ofMul_of w
   have hxsq : x * x = 1 := by
     by_contra h
-    have hvq' : extraspecialQuadForm hE (Additive.ofMul (Abelianization.of x)) = 0 := by
+    have hvq' : extraspecialQuadForm hE (Additive.ofMul (Group.Abelianization.of x)) = 0 := by
       rw [hx]; exact hvq
     rw [extraspecialQuadForm_apply, ite_eq_right (fun h2 => h (by rwa [pow_two] at h2))] at hvq'
     exact one_ne_zero hvq'
   have hysq : y * y = 1 := by
     by_contra h
-    have hwq' : extraspecialQuadForm hE (Additive.ofMul (Abelianization.of y)) = 0 := by
+    have hwq' : extraspecialQuadForm hE (Additive.ofMul (Group.Abelianization.of y)) = 0 := by
       rw [hy]; exact hwq
     rw [extraspecialQuadForm_apply, ite_eq_right (fun h2 => h (by rwa [pow_two] at h2))] at hwq'
     exact one_ne_zero hwq'
   have hxycomm : x * y = y * x := by
     by_contra h
-    have hpol : polar (extraspecialQuadForm hE) (Additive.ofMul (Abelianization.of x))
-        (Additive.ofMul (Abelianization.of y)) = 0 := by rw [hx, hy]; exact hvwpolar
+    have hpol : polar (extraspecialQuadForm hE) (Additive.ofMul (Group.Abelianization.of x))
+        (Additive.ofMul (Group.Abelianization.of y)) = 0 := by rw [hx, hy]; exact hvwpolar
     exact h ((polar_extraspecialQuadForm_eq_zero_iff hE x y).mp hpol)
   have hxR : (x : C) ∈ Q ⊓ Subgroup.centralizer ({ρ} : Set C) :=
     (cSide_mem_R_iff hE hρ x).mpr (by rw [hx]; exact hvfix)
@@ -106,23 +106,23 @@ theorem cSide_cent_elemAbelian_of_plane [Finite Q] (hE : IsExtraspecialPGroup 2 
       · exact hxsqC
       · exact hysqC
       · exact hzsqC
-  let φE : ↥E →* Multiplicative (Additive (Abelianization Q)) :=
+  let φE : ↥E →* Multiplicative (Additive (Group.Abelianization Q)) :=
     (cSide_ofMulHom Q).comp (Subgroup.inclusion hEleQ)
   let xE : ↥E := ⟨(x : C), hxE⟩
   let yE : ↥E := ⟨(y : C), hyE⟩
   let zE : ↥E := ⟨(z : C), hzE⟩
   have htop : (⊤ : Subgroup ↥E) = Subgroup.closure ({xE, yE, zE} : Set ↥E) :=
     cSide_top_eq_closure hxE hyE hzE rfl
-  have hxphi : φE xE = Additive.ofMul (Abelianization.of x) := rfl
-  have hyphi : φE yE = Additive.ofMul (Abelianization.of y) := rfl
+  have hxphi : φE xE = Additive.ofMul (Group.Abelianization.of x) := rfl
+  have hyphi : φE yE = Additive.ofMul (Group.Abelianization.of y) := rfl
   have hzphi : φE zE = 1 := by
-    have h : Additive.ofMul (Abelianization.of (Subgroup.inclusion hEleQ zE)) = 0 :=
+    have h : Additive.ofMul (Group.Abelianization.of (Subgroup.inclusion hEleQ zE)) = 0 :=
       (ofMul_of_eq_zero_iff hE (Subgroup.inclusion hEleQ zE)).mpr (by
         rw [show Subgroup.inclusion hEleQ zE = z from Subtype.ext rfl]
         exact hzcenter)
     exact h
   have hrange : φE.range = Subgroup.closure
-      ({φE xE, φE yE} : Set (Multiplicative (Additive (Abelianization Q)))) := by
+      ({φE xE, φE yE} : Set (Multiplicative (Additive (Group.Abelianization Q)))) := by
     rw [MonoidHom.range_eq_map, htop, MonoidHom.map_closure]
     apply le_antisymm
     · refine (Subgroup.closure_le _).mpr ?_
@@ -149,7 +149,7 @@ theorem cSide_cent_elemAbelian_of_plane [Finite Q] (hE : IsExtraspecialPGroup 2 
       constructor
       · intro ha
         have hmem : (Subgroup.inclusion hEleQ a : ↥Q) ∈ Subgroup.center ↥Q := by
-          have : Additive.ofMul (Abelianization.of (Subgroup.inclusion hEleQ a)) = 0 := ha
+          have : Additive.ofMul (Group.Abelianization.of (Subgroup.inclusion hEleQ a)) = 0 := ha
           exact (ofMul_of_eq_zero_iff hE _).mp this
         rcases cSide_center_eq_one_or hzcenter hzne hzuniq hmem with h | h
         · left
@@ -180,7 +180,7 @@ theorem cSide_plane_of_cent_elemAbelian [Finite Q] (hE : IsExtraspecialPGroup 2 
     cSideFixedPlane (extraspecialQuadForm hE) (conjLinEquiv hQn ρ) := by
   classical
   have hEleQ : E ≤ Q := hEle.trans inf_le_left
-  let φE : ↥E →* Multiplicative (Additive (Abelianization Q)) :=
+  let φE : ↥E →* Multiplicative (Additive (Group.Abelianization Q)) :=
     (cSide_ofMulHom Q).comp (Subgroup.inclusion hEleQ)
   have hEfin : Finite ↥E := Finite.of_injective
     (fun x : ↥E => (⟨(x : C), hEleQ x.2⟩ : ↥Q))
@@ -191,7 +191,7 @@ theorem cSide_plane_of_cent_elemAbelian [Finite Q] (hE : IsExtraspecialPGroup 2 
     let f : φE.ker → ↥(centerOf Q) := fun a =>
       ⟨((a.1 : ↥E) : C), by
         have ha : φE a.1 = 1 := a.2
-        have ha' : Additive.ofMul (Abelianization.of (Subgroup.inclusion hEleQ a.1)) = 0 := ha
+        have ha' : Additive.ofMul (Group.Abelianization.of (Subgroup.inclusion hEleQ a.1)) = 0 := ha
         exact (mem_centerOf_iff _).mpr ((ofMul_of_eq_zero_iff hE _).mp ha')⟩
     have hf : Function.Injective f := by
       intro a b hab
@@ -226,9 +226,9 @@ theorem cSide_plane_of_cent_elemAbelian [Finite Q] (hE : IsExtraspecialPGroup 2 
   have hxQ : (x : C) ∈ Q := hEleQ x.2
   have hyQ : (y : C) ∈ Q := hEleQ y.2
   have hxphi : Multiplicative.toAdd (φE x) =
-      Additive.ofMul (Abelianization.of (⟨(x : C), hxQ⟩ : ↥Q)) := rfl
+      Additive.ofMul (Group.Abelianization.of (⟨(x : C), hxQ⟩ : ↥Q)) := rfl
   have hyphi : Multiplicative.toAdd (φE y) =
-      Additive.ofMul (Abelianization.of (⟨(y : C), hyQ⟩ : ↥Q)) := rfl
+      Additive.ofMul (Group.Abelianization.of (⟨(y : C), hyQ⟩ : ↥Q)) := rfl
   have hcomm : (x : C) * (y : C) = (y : C) * (x : C) :=
     CFSG.Open.IsElemAbelian.comm hEa x.2 y.2
   have hxne : φE x ≠ 1 := fun h => hv0 (by

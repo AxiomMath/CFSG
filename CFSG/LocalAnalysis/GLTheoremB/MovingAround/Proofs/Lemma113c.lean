@@ -56,7 +56,7 @@ theorem omegaOne_centerOf_le {Q E A : Subgroup G} (hEmax : IsSCp 3 ⊤ E) (hEQ :
   exact ⟨mem_of_central_order_three hEmax hEQ hc hx3,
     mem_of_central_order_three hAmax hAQ hc hx3⟩
 
-theorem exists_central_order_three [Fact (Nat.Prime 3)] {Q P : Subgroup G} (hQ : IsPGroup 3 ↥Q)
+theorem exists_central_order_three {Q P : Subgroup G} (hQ : IsPGroup 3 ↥Q)
     (hPQ : P ≤ Q) (hPn : ∀ q ∈ Q, ∀ p ∈ P, q * p * q⁻¹ ∈ P) (hPbot : P ≠ ⊥) :
     ∃ z ∈ P, z ^ 3 = 1 ∧ z ≠ 1 ∧ ∀ q ∈ Q, q * z = z * q := by
   classical
@@ -109,7 +109,7 @@ theorem exists_central_order_three [Fact (Nat.Prime 3)] {Q P : Subgroup G} (hQ :
     have hz := (Subgroup.mem_center_iff.1 hxZ) ⟨q, hq⟩
     exact congrArg Subtype.val hz
 
-theorem pRank_inter_eq_two [Fact (Nat.Prime 3)] {E A : Subgroup G} (hEmax : IsSCp 3 ⊤ E)
+theorem pRank_inter_eq_two {E A : Subgroup G} (hEmax : IsSCp 3 ⊤ E)
     (hAmax : IsSCp 3 ⊤ A) (hE4 : CFSG.Open.pRank 3 E = 4) (hA3 : CFSG.Open.pRank 3 A = 3)
     (h2 : 2 ≤ CFSG.Open.pRank 3 (E ⊓ A)) : CFSG.Open.pRank 3 (E ⊓ A) = 2 := by
   refine le_antisymm ?_ h2
@@ -130,7 +130,7 @@ theorem pRank_inter_eq_two [Fact (Nat.Prime 3)] {E A : Subgroup G} (hEmax : IsSC
   have : CFSG.Open.pRank 3 E = CFSG.Open.pRank 3 A := by rw [hEA]
   omega
 
-theorem omegaOne_centerOf_eq [Fact (Nat.Prime 3)] {Q E A P : Subgroup G} {e : G}
+theorem omegaOne_centerOf_eq {Q E A P : Subgroup G} {e : G}
     (hEmax : IsSCp 3 ⊤ E) (hAmax : IsSCp 3 ⊤ A) (hEQ : E ≤ Q) (hAQ : A ≤ Q)
     (hQ : IsPGroup 3 ↥Q) (hrk : CFSG.Open.pRank 3 (E ⊓ A) = 2)
     (he : e ∈ E ⊓ A) (he1 : e ≠ 1) (hePc : ∀ q ∈ Q, q * e = e * q)
@@ -210,7 +210,7 @@ section Product
 variable {Y : Type} [Group Y]
 
 open Classical in
-theorem product_structure [Finite Y] [Fact (Nat.Prime 3)] (𝒮 : Finset (Subgroup Y)) :
+theorem product_structure [Finite Y] (𝒮 : Finset (Subgroup Y)) :
     (∀ S ∈ 𝒮, ∀ T ∈ 𝒮, S ≠ T → ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) →
     (∀ S ∈ 𝒮, ∀ z ∈ S, (∀ s ∈ S, s * z = z * s) → z = 1) →
     (∀ S ∈ 𝒮, ∃ E : Subgroup Y, E ≤ S ∧ IsElemAbelian 3 E ∧ Nat.card E = 27 ∧
@@ -412,11 +412,11 @@ theorem pow_three_eq_of_mul {i j a b : ℕ} (h : 3 ^ i * a = 3 ^ j * b) (ha : ¬
     (hb : ¬ 3 ∣ b) : i = j := by
   have ha0 : a ≠ 0 := fun h0 => ha (by rw [h0]; exact dvd_zero 3)
   have hb0 : b ≠ 0 := fun h0 => hb (by rw [h0]; exact dvd_zero 3)
-  have := congrArg (padicValNat 3) h
-  rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) ha0,
-    padicValNat.mul (pow_ne_zero _ (by norm_num)) hb0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd ha,
-    padicValNat.eq_zero_of_not_dvd hb] at this
+  have := congrArg (multiplicity 3) h
+  rw [Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) ha0,
+    Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hb0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd ha, multiplicity_eq_zero_of_not_dvd hb] at this
   omega
 
 theorem relIndex_not_three_dvd {Y : Type} [Group Y] [Finite Y] {N Q : Subgroup Y} [N.Normal]
@@ -444,7 +444,7 @@ theorem relIndex_not_three_dvd {Y : Type} [Group Y] [Finite Y] {N Q : Subgroup Y
     exact this
   exact fun h => hk (h.trans hk')
 
-theorem isElemAbelian_of_sylow_conj {H : Type} [Group H] [Finite H] [Fact (Nat.Prime 3)]
+theorem isElemAbelian_of_sylow_conj {H : Type} [Group H] [Finite H] 
     {P E : Subgroup H} (hE : IsElemAbelian 3 E) (hPp : IsPGroup 3 P)
     (hPidx : ¬ 3 ∣ P.index) (hEidx : ¬ 3 ∣ E.index) : IsElemAbelian 3 P := by
   have hEp : IsPGroup 3 E := isPGroup_of_isElemAbelian' hE

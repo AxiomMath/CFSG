@@ -67,11 +67,11 @@ theorem centralizer_M_le (h : Hyp fr) :
 
 omit [Finite G] in
 theorem t_mem_centralizer_tz (fr : JankoFrame G z) : fr.t ∈ centralizer ({fr.t * z} : Set G) :=
-  mem_centralizer_singleton_iff.mpr (by rw [mul_assoc, t_mul_z fr, ← mul_assoc])
+  mem_centralizer_singleton_iff.mpr ((Commute.refl fr.t).mul_right (t_mul_z fr))
 
 omit [Finite G] in
 theorem z_mem_centralizer_tz (fr : JankoFrame G z) : z ∈ centralizer ({fr.t * z} : Set G) :=
-  mem_centralizer_singleton_iff.mpr (by rw [← mul_assoc, ← t_mul_z fr])
+  mem_centralizer_singleton_iff.mpr (Commute.mul_right (Commute.symm (t_mul_z fr)) (Commute.refl z))
 
 theorem t_mem_normalizer_At (fr : JankoFrame G z) : fr.t ∈ normalizer (fr.At : Set G) :=
   inf_mem_normalizer (t_mem_normalizer_M fr)

@@ -14,6 +14,11 @@ private theorem ct_ob_sqclass_add_self (u : (ZMod 3)ˣ) :
   rw [← TauCeti.squareClass_mul, TauCeti.squareClass_eq_zero_iff]
   exact ⟨u, rfl⟩
 
+private theorem ct_ob_squareClassHom_mul_self (u : (ZMod 3)ˣ) :
+    TauCeti.squareClassHom u * TauCeti.squareClassHom u = 1 := by
+  rw [← map_mul]
+  exact (TauCeti.squareClassHom_eq_one_iff _).mpr ⟨u, rfl⟩
+
 private theorem ct_ob_mul_neg_one {c₁ c₂ : ZMod 3} (h₁ : c₁ ≠ 0) (h₂ : c₂ ≠ 0)
     (h12 : c₁ ≠ c₂) : c₁ * c₂ = -1 := by
   revert c₁ c₂
@@ -58,12 +63,12 @@ theorem orthRefl_not_mem_closure {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have : Invertible (2 : ZMod 3) := invertibleOfNonzero (by decide)
   have hQ' : Q.Nondegenerate := (QuadraticMap.nondegenerate_polar_iff).mp hQ
   let χ : QuadraticMap.orthogonalGroup Q →*
-      (ZMod 3)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 3)) :=
+      (ZMod 3)ˣ × TauCeti.MultiplicativeSquareClassGroup (ZMod 3) :=
     (QuadraticMap.orthogonalDet Q).prod (CliffordAlgebra.orthogonalSpinorNorm Q hQ')
-  let p : (ZMod 3)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 3)) :=
+  let p : (ZMod 3)ˣ × TauCeti.MultiplicativeSquareClassGroup (ZMod 3) :=
     (-1, TauCeti.squareClassHom (Units.mk0 c₁ h₁))
   have hp2 : p * p = 1 := by
-    ext <;> simp [p, ct_ob_sqclass_add_self]
+    ext <;> simp [p, ct_ob_squareClassHom_mul_self]
   let K : Subgroup (QuadraticMap.orthogonalGroup Q) :=
     (Subgroup.closure ({p} : Set _)).comap χ
   have hbase : {h : V ≃ₗ[ZMod 3] V | OrthReflOfNorm Q c₁ h} ⊆
@@ -143,8 +148,7 @@ theorem orthRefl_not_mem_closure {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         change TauCeti.squareClassHom (Units.mk0 c₂ h₂) =
           TauCeti.squareClassHom (Units.mk0 c₁ h₁) at this
         exact this
-      have := congrArg Multiplicative.toAdd hhom
-      simpa only [TauCeti.squareClassHom_apply, toAdd_ofAdd] using this
+      exact (TauCeti.squareClassHom_eq_iff _ _).mp hhom
     exact (ct_ob_sqclass_ne h₁ h₂ h12) hsnd.symm
 
 end CFSG.StandardType.OrthF3

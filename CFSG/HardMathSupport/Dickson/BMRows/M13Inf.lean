@@ -36,7 +36,8 @@ theorem card_cent_inf_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K
   refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
     EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, e.injective.eq_iff, e.injective.eq_iff]
+  exact ⟨fun h => ⟨h.1.map e, h.2.map e⟩,
+    fun h => ⟨h.1.of_map e.injective, h.2.of_map e.injective⟩⟩
 
 section Inf
 

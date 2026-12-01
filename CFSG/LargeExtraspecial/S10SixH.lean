@@ -204,7 +204,7 @@ theorem comm_mem_ker
     exact τ₁_comm_σ₂
   refine ⟨hmN, ?_⟩
   have hcL : S.ρ k * r₁ * (S.ρ k)⁻¹ ∈ S.Lbar ((k : G) * g) := conj_mem_Lbar_mul S k hr₁L
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, nqLin_mk,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, nqLin_mk,
     nqMk_nConj_eq_iff]
   have hsq := NQHyp.sq _ hmN
   change (r₁ : S.O) * ((r₁ : S.O)⁻¹ * (S.ρ k * r₁ * (S.ρ k)⁻¹)) * (r₁ : S.O)⁻¹ *
@@ -221,10 +221,10 @@ theorem exists_Lbar_of_mem_C (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) [NQHy
   obtain ⟨n, rfl⟩ := nqMk_surjective v
   have h1 : nqLin r₁ (nqMk n) = nqMk n := by
     have := LinearMap.mem_ker.mp hv.1
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   have h2 : nqLin r₂ (nqMk n) = nqMk n := by
     have := LinearMap.mem_ker.mp hv.2
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   rw [nqLin_mk, nqMk_nConj_eq_iff] at h1 h2
   exact ⟨n, mem_Lbar_of_comm_two hCE X F hr₁L hr₂L h₁ h₂ n.2 h1 h2, rfl⟩
 

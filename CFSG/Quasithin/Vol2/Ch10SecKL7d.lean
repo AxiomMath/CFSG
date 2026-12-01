@@ -127,7 +127,7 @@ theorem card_W : Nat.card W = 2 ^ 24 := by
   norm_num
 
 theorem rk_W : rk W = 24 := by
-  rw [rk, h.card_W, padicValNat.prime_pow]
+  rw [rk, h.card_W, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem finite_W : Finite W :=
   Nat.finite_of_card_ne_zero (by rw [h.card_W]; norm_num)

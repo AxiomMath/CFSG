@@ -110,7 +110,7 @@ theorem false_of_threeA {C : Subgroup W} (hCq : CFSG.IsQuasisimple ↥C)
     obtain ⟨a, b, hab⟩ := hQn
     obtain ⟨x, rfl⟩ := hψ a
     obtain ⟨y, rfl⟩ := hψ b
-    exact hab (by rw [Subsingleton.elim x y])
+    exact hab (by rw [← map_mul, ← map_mul, hPab x y])
 
 theorem spor_threeB {w : W} (hw : orderOf w = 3)
     (hC : Nat.card ↥(Subgroup.centralizer ({w} : Set W)) = 504) {P : Subgroup W}

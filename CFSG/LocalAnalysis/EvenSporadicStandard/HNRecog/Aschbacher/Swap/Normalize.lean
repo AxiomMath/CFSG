@@ -98,7 +98,7 @@ theorem finrank_range_conj (g b : V ≃ₗ[ZMod 2] V) :
   have h : (((g * b * g⁻¹ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) + 1)
       = (g : V →ₗ[ZMod 2] V) ∘ₗ (((b : V →ₗ[ZMod 2] V) + 1) ∘ₗ ((g⁻¹ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V)) := by
     ext v
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
   rw [h, LinearMap.range_comp, LinearMap.range_comp]
   rw [LinearEquiv.range, Submodule.map_top]
   exact LinearEquiv.finrank_map_eq g (LinearMap.range ((b : V →ₗ[ZMod 2] V) + 1))

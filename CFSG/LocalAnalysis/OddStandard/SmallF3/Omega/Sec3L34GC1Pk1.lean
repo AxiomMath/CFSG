@@ -149,7 +149,8 @@ private theorem l34g_pk1_noncentral (hO3 : Asc82FactO3Cent) {A : Type} [Group A]
     intro e he
     rw [Subgroup.mem_map] at he
     obtain ⟨n, hn, rfl⟩ := he
-    rw [Subgroup.mem_centralizer_singleton_iff, l34g_inn_commute_iff hc0 a n]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    refine (l34g_inn_commute_iff hc0 a n).mpr ?_
     have hnN : (n : A) ∈ N := Subgroup.mem_subgroupOf.mp hn
     have hnc : (n : A) ∈ centralizer ({x} : Set A) := hNleC hnN
     rw [Subgroup.mem_centralizer_singleton_iff] at hnc

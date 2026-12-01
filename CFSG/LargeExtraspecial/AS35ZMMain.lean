@@ -20,10 +20,10 @@ theorem comm_linear (hJ : ∀ v, J (J v) + J v + v = 0) {s w : V ≃ₗ[ZMod 2] 
     (hs : ∀ v, s (J v) = J (J (s v))) (hw : ∀ v, w (J v) = J (w v)) (v : V) :
     (s * w * s⁻¹ * w⁻¹) (J v) = J ((s * w * s⁻¹ * w⁻¹) v) := by
   have hww : ∀ x, w (w⁻¹ x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have hss : ∀ x, s (s⁻¹ x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have hwi : ∀ v, w⁻¹ (J v) = J (w⁻¹ v) := fun v => by
     apply w.injective
@@ -31,7 +31,7 @@ theorem comm_linear (hJ : ∀ v, J (J v) + J v + v = 0) {s w : V ≃ₗ[ZMod 2] 
   have hsi : ∀ v, s⁻¹ (J v) = J (J (s⁻¹ v)) := fun v => by
     apply s.injective
     rw [hs, hs, hss, hss, J_J_J hJ]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hwi, hsi, hw, hw, hs, hs, J_J_J hJ]
 
 end AS35ZM
@@ -74,7 +74,7 @@ theorem not_semilinear_ZM {k : ℕ} (hk : S.width = k + 2) {σ : S.O} (hσ : σ 
   have hyX : y * S.ρ ⟨r * t, hxM⟩ = S.ρ ⟨r * t, hxM⟩ * y := by rw [hX]; exact hy
   have hyJ : ∀ v, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (J v) = J ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
     intro v
-    rw [hydef, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hJD _ he₂D,
+    rw [hydef, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp, hJD _ he₂D,
       hJD _ he]
   have hcR := S.comm_mem_ZM hxM hRn hσ hyM hyX
   have hcJ : ∀ v, ((σ * y * σ⁻¹ * y⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (J v) =
@@ -90,12 +90,12 @@ theorem not_semilinear_ZM {k : ℕ} (hk : S.width = k + 2) {σ : S.O} (hσ : σ 
   have hσyL : ∀ v, (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ((σ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := fun v => by
     have := congrArg (fun w : S.O => (w : S.Qt ≃ₗ[ZMod 2] S.Qt) v) hσy
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using this
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using this
   have hσg := S.linear_of_mem_ZM hrM htM hxM hRx hσ
   have hyg : ∀ v, (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.rhoL hrM * S.rhoL htM) v) =
       (S.rhoL hrM * S.rhoL htM) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := fun v => by
     have e := congrArg (fun w : S.O => (w : S.Qt ≃ₗ[ZMod 2] S.Qt) v) hyX
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at e
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at e
     rw [← S.rhoL_mul_mem hrM htM]
     exact e
   have hgO : S.rhoL hrM * S.rhoL htM ∈ TauCeti.QuadraticMap.orthogonalGroup S.q := (a * b).2
@@ -103,13 +103,13 @@ theorem not_semilinear_ZM {k : ℕ} (hk : S.width = k + 2) {σ : S.O} (hσ : σ 
     intro v
     have h1 : S.rhoL htM (J v) = J (S.rhoL htM v) := hJD _ (S.ρ_mem_DbarAsc ht htM) v
     have h2 : ∀ w, S.rhoL hrM (J w) = J (S.rhoL hrM w) := hJD _ (S.ρ_mem_DbarAsc hr hrM)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, h2]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]
   have hg3 : ∀ v, (S.rhoL hrM * S.rhoL htM) ((S.rhoL hrM * S.rhoL htM)
       ((S.rhoL hrM * S.rhoL htM) v)) = v := by
     intro v
     have e : ((S.rhoL hrM * S.rhoL htM) ^ 3) v = v := by
       rw [S.rhoL_mul_pow_three_ZM hrM htM h3]; rfl
-    simpa only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply] using e
+    simpa only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] using e
   have hW'fin : finrank (ZMod 2) (commSpace (y : S.Qt ≃ₗ[ZMod 2] S.Qt)) ≤ 4 := by
     have hle : commSpace (y : S.Qt ≃ₗ[ZMod 2] S.Qt) ≤ commSpace (e : S.Qt ≃ₗ[ZMod 2] S.Qt) ⊔
         commSpace (e₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by

@@ -49,7 +49,8 @@ theorem eq_of_inClassXBlock {X Y B : Subgroup G} (hX : X = Opp 3 Y)
     have h := hBsn.inf_of_le hXY
     rw [inf_eq_left.2 hBXle] at h
     exact (CFSG.Open.IsSubnormal.iff_subgroupOf hBXle).1 h
-  rcases (hsnX.map hφ).eq_bot_or_top_of_isSimpleGroup inferInstance with h | h
+  rcases (hsnX.map hφ).eq_bot_or_top_of_isSimpleGroup
+    (alternatingGroup.isSimpleGroup (by simp : 5 ≤ Nat.card (Fin 5))) with h | h
   · refine absurd ?_ hB1
     have hle : B ≤ pCoreOf 2 X := fun b hb =>
       mem_map.2 ⟨⟨b, hBXle hb⟩, hker ((Subgroup.map_eq_bot_iff _).1 h (mem_subgroupOf.2 hb)), rfl⟩

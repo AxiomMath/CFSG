@@ -45,6 +45,7 @@ theorem not_isSolvable_of_isAlt_bar2 {L X : Subgroup G} (hXL : X ≤ L)
   intro hX
   obtain ⟨e⟩ := hA5
   have h1 : Group.IsSolvable (Bar2 L) := Group.isSolvable_of_surjective (surjective_bar2 hXL hcov)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h2 : Group.IsSolvable (alternatingGroup (Fin 5)) :=
     Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
   have hcomm : IsMulCommutative (alternatingGroup (Fin 5)) :=
@@ -64,6 +65,7 @@ theorem inf_I9_le_pCoreOf {L X H : Subgroup G} (hXL : X ≤ L) (hcov : L = X ⊔
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h60 := card_bar2_of_isAlt hA5
   obtain ⟨e⟩ := hA5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
   have hφ := surjective_bar2 hXL hcov
   have hJ : ((I9 H).subgroupOf X).Normal := by

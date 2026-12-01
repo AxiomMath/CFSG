@@ -29,9 +29,11 @@ theorem sporCaseThreePrimeData_of_cubic {X : Type} [Group X] [Finite X] {p : ℕ
 
 section McL
 
+instance SporCaseThreeCubic_finiteCarrierMcL : Finite (NativeSporadic.Carrier .McL) :=
+  inferInstanceAs (Finite NativeSporadic.McL)
 
-theorem sporCaseThreePrimeData_McL_five [Finite (NativeSporadic.Carrier .McL)]
-    [Fact (Nat.Prime 5)] : SporCaseThreePrimeData (NativeSporadic.Carrier .McL) 5 := by
+theorem sporCaseThreePrimeData_McL_five :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .McL) 5 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec3 21).cubic_of_check mclSylow5HData Certificates.certificate9416.1
   exact sporCaseThreePrimeData_of_cubic (X := NativeSporadic.McL) hx hy hz hzx hzy hQ
@@ -41,9 +43,11 @@ end McL
 
 section Co2
 
+instance SporCaseThreeCubic_finiteCarrierCo2 : Finite (NativeSporadic.Carrier .Co2) :=
+  inferInstanceAs (Finite NativeSporadic.Co2)
 
-theorem sporCaseThreePrimeData_Co2_five [Finite (NativeSporadic.Carrier .Co2)]
-    [Fact (Nat.Prime 5)] : SporCaseThreePrimeData (NativeSporadic.Carrier .Co2) 5 := by
+theorem sporCaseThreePrimeData_Co2_five :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .Co2) 5 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec2 22).cubic_of_check co2Sylow5HData Certificates.certificate9416.2.1
   exact sporCaseThreePrimeData_of_cubic (X := NativeSporadic.Co2) hx hy hz hzx hzy hQ
@@ -53,9 +57,11 @@ end Co2
 
 section Co3
 
+instance SporCaseThreeCubic_finiteCarrierCo3 : Finite (NativeSporadic.Carrier .Co3) :=
+  inferInstanceAs (Finite NativeSporadic.Co3)
 
-theorem sporCaseThreePrimeData_Co3_five [Finite (NativeSporadic.Carrier .Co3)]
-    [Fact (Nat.Prime 5)] : SporCaseThreePrimeData (NativeSporadic.Carrier .Co3) 5 := by
+theorem sporCaseThreePrimeData_Co3_five :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .Co3) 5 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec2 22).cubic_of_check co3Sylow5HData Certificates.certificate9416.2.2.1
   exact sporCaseThreePrimeData_of_cubic (X := NativeSporadic.Co3) hx hy hz hzx hzy hQ
@@ -65,8 +71,10 @@ end Co3
 
 section Th
 
+instance SporCaseThreeCubic_finiteCarrierTh : Finite (NativeSporadic.Carrier .Th) :=
+  inferInstanceAs (Finite NativeSporadic.Th)
 
-theorem sporCaseThreePrimeData_Th_five [Finite (NativeSporadic.Carrier .Th)] [Fact (Nat.Prime 5)] :
+theorem sporCaseThreePrimeData_Th_five :
     SporCaseThreePrimeData (NativeSporadic.Carrier .Th) 5 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec2 248).cubic_of_check thSylow5HData Certificates.certificate9416.2.2.2.1
@@ -77,9 +85,11 @@ end Th
 
 section ON
 
+instance SporCaseThreeCubic_finiteCarrierON : Finite (NativeSporadic.Carrier .ONan) :=
+  inferInstanceAs (Finite NativeSporadic.ON)
 
-theorem sporCaseThreePrimeData_ON_seven [Finite (NativeSporadic.Carrier .ONan)]
-    [Fact (Nat.Prime 7)] : SporCaseThreePrimeData (NativeSporadic.Carrier .ONan) 7 := by
+theorem sporCaseThreePrimeData_ON_seven :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .ONan) 7 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec3 154).cubic_of_check onSylow7HData Certificates.certificate9416.2.2.2.2
   exact sporCaseThreePrimeData_of_cubic (X := NativeSporadic.ON) hx hy hz hzx hzy hQ

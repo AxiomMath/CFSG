@@ -42,7 +42,7 @@ public theorem brauerSuzukiWall_character_values_of_square_ratio
     exact sub_eq_zero.mp heval.symm
   have hsquares : phi t ^ 2 = gamma t ^ 2 := by
     rw [hdegree] at hratio
-    exact (div_left_inj' hgammaDegreeNe).mp hratio
+    exact (div_left_inj₀ hgammaDegreeNe).mp hratio
   have hdiff : phi t - gamma t = 4 := by
     have heval := congrFun hbetaDecomp t
     rw [hbetaT] at heval

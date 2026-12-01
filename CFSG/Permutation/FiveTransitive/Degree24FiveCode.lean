@@ -145,7 +145,7 @@ private theorem five_submodule_weight_one_or_twenty_four_weight_two
             Fintype.card_fin]
     interval_cases Module.finrank (ZMod 5) W
     all_goals norm_num at hWpow
-    all_goals omega
+    omega
   obtain ⟨Q, hQ⟩ :=
     Submodule.exists_isCompl W
   have hQfinrank :

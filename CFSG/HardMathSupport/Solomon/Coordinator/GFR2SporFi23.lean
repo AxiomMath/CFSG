@@ -37,7 +37,7 @@ private theorem cls_conj {G : Type*} [Group G] (c t : G) (h : Cls t) : Cls (c⁻
       φ y ∈ Subgroup.centralizer ({φ z} : Set G) := by
     intro y z h
     rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-    rw [← map_mul, ← map_mul, h]
+    exact h.map φ
   rw [← hφ]
   rcases h with ⟨v, hv, hv13, hv5⟩ | h5 | ⟨h25, T, hT, hT5, hbig⟩
   · exact Or.inl ⟨φ v, hmem hv, by rw [MulEquiv.orderOf_eq]; exact hv13, by rw [hcard]; exact hv5⟩

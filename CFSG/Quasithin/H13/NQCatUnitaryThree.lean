@@ -17,7 +17,8 @@ theorem map_subgroupOf_range_normal {B A : Type*} [Group B] [Group A] (β : B �
   rw [mem_subgroupOf] at hx ⊢
   obtain ⟨y, hy, hyx⟩ := hx
   obtain ⟨z, hz⟩ := g.2
-  refine ⟨z * y * z⁻¹, Subgroup.Normal.conj_mem inferInstance y hy z, ?_⟩
+  refine ⟨z * y * z⁻¹, ?_, ?_⟩
+  · exact (inferInstance : N.Normal).conj_mem y hy z
   rw [map_mul, map_mul, map_inv, hz, hyx]
   rfl
 

@@ -41,7 +41,7 @@ private lemma conjSet_mapsInto [Module.Finite (ZMod p) U] {H : Subgroup (U ≃�
     exact hW h h.2 w hw
   · intro w hw; simpa using hw
   · intro x y hx hy hx' hy' w hw
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hx' _ (hy' w hw)
   · intro x hx hx' w hw
     have hle : W.map (x : U →ₗ[ZMod p] U) ≤ W := by
@@ -245,7 +245,7 @@ private lemma translate_exists_conj_act_ne [Module.Finite (ZMod p) U]
       exact hc k v hv
     · intro v hv; rfl
     · intro x y hx hy hx' hy' v hv
-      rw [LinearEquiv.mul_apply, hy' v hv, hx' v hv]
+      rw [mul_apply_eq_comp, hy' v hv, hx' v hv]
     · intro x hx hx' v hv
       have := congrArg (x⁻¹ : U ≃ₗ[ZMod p] U) (hx' v hv)
       simpa using this.symm

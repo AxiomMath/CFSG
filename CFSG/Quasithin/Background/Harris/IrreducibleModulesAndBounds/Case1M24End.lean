@@ -43,7 +43,7 @@ theorem endIsField_one_of_prime_finrank {H : Subgroup (GLV V)} (hH : IsIrr H ⊤
   ·
     exfalso
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have hone := (finrank_eq_one_iff_of_nonzero' (K := endCommutant H) v hv).1 hs
+    have hone := (finrank_eq_one_iff_of_ne_zero' (K := endCommutant H) v hv).1 hs
     have hcl : ∀ g ∈ H, ∃ c : endCommutant H, ∀ w, (c : Module.End (ZMod 2) V) w = (g : GLV V) w := by
       intro g hg
       obtain ⟨c, hc⟩ := hone ((g : GLV V) v)
@@ -53,7 +53,7 @@ theorem endIsField_one_of_prime_finrank {H : Subgroup (GLV V)} (hH : IsIrr H ⊤
       have h1 := endCommutant_apply_comm c'.2 hg v
       have h2 : ((c * c' : endCommutant H) : Module.End (ZMod 2) V) v =
           ((c' * c : endCommutant H) : Module.End (ZMod 2) V) v := by rw [mul_comm]
-      simp only [Subalgebra.coe_mul, Module.End.mul_apply] at h2
+      simp only [Subalgebra.coe_mul, mul_apply_eq_comp] at h2
       show (c : Module.End (ZMod 2) V) ((c' : Module.End (ZMod 2) V) v) = (g : GLV V) ((c' : Module.End (ZMod 2) V) v)
       calc (c : Module.End (ZMod 2) V) ((c' : Module.End (ZMod 2) V) v)
           = (c' : Module.End (ZMod 2) V) ((c : Module.End (ZMod 2) V) v) := h2
@@ -66,7 +66,7 @@ theorem endIsField_one_of_prime_finrank {H : Subgroup (GLV V)} (hH : IsIrr H ⊤
     ext x
     have h2 : ((ca * cb : endCommutant H) : Module.End (ZMod 2) V) x =
         ((cb * ca : endCommutant H) : Module.End (ZMod 2) V) x := by rw [mul_comm]
-    simp only [Subalgebra.coe_mul, Module.End.mul_apply] at h2
+    simp only [Subalgebra.coe_mul, mul_apply_eq_comp] at h2
     show (a : GLV V) ((b : GLV V) x) = (b : GLV V) ((a : GLV V) x)
     calc (a : GLV V) ((b : GLV V) x) = (a : GLV V) ((cb : Module.End (ZMod 2) V) x) := by
           rw [hcb]

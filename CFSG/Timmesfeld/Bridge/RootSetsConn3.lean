@@ -101,7 +101,7 @@ theorem mul_not_mem_of_commutator_ne_top (hne : commutator G ≠ ⊤) {u v : G} 
     · exact absurd (hS.eq_top_of_subset _ h) hne
     · exact h
   apply hdisj _ huv
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hS.abelianization_eq hv hu,
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hS.abelianization_eq hv hu,
     ← map_mul, hS.oddT.mul_self_eq_one hu, map_one]
 
 end Asc72.Setup
@@ -111,7 +111,7 @@ theorem commutator_ne_top_of_mulEquiv_wreath {Y : Type*} [Group Y] {f n : ℕ} (
   set χ : Y →* ℤˣ :=
     (Equiv.Perm.sign.comp SemidirectProduct.rightHom).comp e.toMonoidHom with hχ
   intro htop
-  have hle := Abelianization.commutator_subset_ker χ
+  have hle := Group.Abelianization.commutator_le_ker χ
   rw [htop] at hle
   have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by simp
   have hmem : e.symm (SemidirectProduct.inr (Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩)) ∈ χ.ker :=

@@ -52,7 +52,7 @@ theorem mem_unitaryElts_of {s : S.O} {r : Array ℕ} (hr : r ∈ compOf i)
           _ = thetaU * (X * thetaU⁻¹) * thetaU := by rw [hXT]
           _ = thetaU * X := by group
     have := LinearEquiv.congr_fun hX x
-    simp only [LinearEquiv.mul_apply, thetaU_apply, hsr] at this
+    simp only [mul_apply_eq_comp, thetaU_apply, hsr] at this
     exact this
 
 include hi hφ H C hw T

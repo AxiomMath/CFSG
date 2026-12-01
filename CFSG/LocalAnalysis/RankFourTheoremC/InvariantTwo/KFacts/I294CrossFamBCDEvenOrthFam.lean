@@ -84,7 +84,7 @@ theorem not_dvd_card_scalars_omega (hp2 : p ≠ 2) (hQ : ⇑Q = Q₀)
 theorem crossAt_statedProj_omega_even (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K) {e : ℕ}
     (he : 0 < e) (hee : Even e) (hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j)
     (hQ : ⇑Q = Q₀) (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hab : CFSG.IsElementaryAbelian 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
+    (hab : CFSG.IsElementaryAbelian 2 (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)))
     (hhom : ∀ (c : K) (w : ι → K), Q₀ (c • w) = c ^ 2 * Q₀ w) {w₀ : ι → K} (hw₀ : Q₀ w₀ = 1)
     (hlarge : p * e ≤ Fintype.card ι) :
     (CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedOmega Q₀))) = 2 →

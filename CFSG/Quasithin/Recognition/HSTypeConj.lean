@@ -43,8 +43,7 @@ theorem centralizer_map_mulEquiv (σ : G ≃* G) (z : G) :
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hx]
   · rintro ⟨y, hy, rfl⟩
     have := Subgroup.mem_centralizer_singleton_iff.mp hy
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
+    simpa only [MulEquiv.coe_toMonoidHom] using this.map σ.toMonoidHom
 
 theorem normalizer_map_mulEquiv (σ : G ≃* G) (V : Subgroup G) :
     Subgroup.normalizer ((V.map σ.toMonoidHom : Subgroup G) : Set G) =

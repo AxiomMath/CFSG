@@ -149,7 +149,7 @@ theorem two_pow_finrank_ker_aeval_cyclo3_eq {F : Type} [Field F] {M : Type} [Add
       (spM γ).mulVec ((spM γ).mulVec (φ x)) + (spM γ).mulVec (φ x) + φ x = 0 := by
     intro x
     have hx : ((T ^ 2 + T + 1 : Module.End (ZMod 2) M)) x = T (T x) + T x + x := by
-      simp only [pow_two, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+      simp only [pow_two, LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self]
     have key : φ (T (T x) + T x + x) =
         (spM γ).mulVec ((spM γ).mulVec (φ x)) + (spM γ).mulVec (φ x) + φ x := by
       rw [map_add, map_add, hφ (T x), hφ x]

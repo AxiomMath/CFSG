@@ -50,7 +50,7 @@ theorem cyclic_invariants_eq_ker (ρ : Representation F G V) (D : Subgroup G) (d
         inv_mem' := fun {a} ha => by
           simp only [Set.mem_ofPred_eq] at *
           calc ρ a⁻¹ x = ρ a⁻¹ (ρ a x) := by rw [ha]
-            _ = x := by rw [← Module.End.mul_apply, ← map_mul]; simp }
+            _ = x := by rw [← mul_apply_eq_comp, ← map_mul]; simp }
     have : D ≤ S := by
       rw [hd, Subgroup.zpowers_le]
       have := LinearMap.mem_ker.mp hx

@@ -250,8 +250,8 @@ theorem isPerfect_Q3 (hm0 : m0 = 11)
   classical
   have hs := toG_surjective hm0
   set ψ := toG hm0 with hψ
-  let f : Q3 →* Abelianization Q3 := Abelianization.of
-  have hker : f.ker = _root_.commutator Q3 := Abelianization.ker_of Q3
+  let f : Q3 →* Group.Abelianization Q3 := Group.Abelianization.of
+  have hker : f.ker = _root_.commutator Q3 := Group.Abelianization.ker_of Q3
   have hθ : theta.range ≤ f.ker := by
     have hP := isPerfect_PG10
     rw [hker]

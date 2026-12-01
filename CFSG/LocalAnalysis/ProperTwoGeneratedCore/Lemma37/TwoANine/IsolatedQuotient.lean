@@ -65,9 +65,8 @@ theorem isCentralInvolution_map_mk {N : Subgroup X} [N.Normal] (hN : Odd (Nat.ca
 @[expose] def centralizerMk (N : Subgroup X) [N.Normal] (t : X) :
     centralizer ({t} : Set X) →* centralizer ({QuotientGroup.mk' N t} : Set (X ⧸ N)) :=
   ((QuotientGroup.mk' N).comp (centralizer ({t} : Set X)).subtype).codRestrict _ fun c =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rw [MonoidHom.comp_apply, Subgroup.coe_subtype, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp c.2])
+    Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp c.2).map (QuotientGroup.mk' N))
 
 omit [Finite X] in
 @[simp] theorem coe_centralizerMk_apply (N : Subgroup X) [N.Normal] (t : X)

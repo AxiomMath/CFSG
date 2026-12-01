@@ -50,7 +50,7 @@ theorem AutIso.mem_imgG_Tf
       rw [AutIso.toG_mul, AutIso.toG_mul]
       exact hgC'
     have h := congrArg (fun x : ↥Bh => (x : Ah)) this
-    simpa only [Subgroup.coe_mul, coe_fhB] using h
+    simpa only [Subgroup.coe_mul, coe_fhB, commute_iff_eq] using h
 
 omit [Finite G] in
 omit [Finite G] in

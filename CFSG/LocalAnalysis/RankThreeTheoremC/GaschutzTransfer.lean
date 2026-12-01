@@ -15,7 +15,7 @@ theorem not_isMulCommutative_sylow_of_isPerfect {p : ℕ} [Fact p.Prime] {L : Ty
     (hzp : z ^ p = 1) : ¬ IsMulCommutative (S : Subgroup L) := by
   intro hS
   have hker : z ∈ (MonoidHom.transfer (MonoidHom.id (S : Subgroup L))).ker :=
-    Abelianization.commutator_subset_ker _ (hL.commutator_eq_top ▸ mem_top z)
+    Group.Abelianization.commutator_le_ker _ (hL.commutator_eq_top ▸ mem_top z)
   have hkey : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup L) →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := fun k g₀ _ => by
     rw [mem_center_iff.1 ((center L).pow_mem hz k) g₀⁻¹, inv_mul_cancel_right]

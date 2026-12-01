@@ -148,14 +148,14 @@ theorem two_le_index_specialIsometries
   omega
 
 theorem relIndex_commutator_special_le_two
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hneg : ∃ A : matrixIsometries Q, isometryDet Q A ≠ 1) :
     (commutator (matrixIsometries Q)).relIndex (specialIsometries Q) ≤ 2 := by
   have hle : commutator (matrixIsometries Q) ≤ specialIsometries Q :=
-    Abelianization.commutator_subset_ker (isometryDet Q)
+    Group.Abelianization.commutator_le_ker (isometryDet Q)
   have h := Subgroup.relIndex_mul_index hle
   have hc : (commutator (matrixIsometries Q)).index =
-      Nat.card (Abelianization (matrixIsometries Q)) := rfl
+      Nat.card (Group.Abelianization (matrixIsometries Q)) := rfl
   have h2 := two_le_index_specialIsometries Q hneg
   rw [hc] at h
   by_contra hlt
@@ -164,7 +164,7 @@ theorem relIndex_commutator_special_le_two
   omega
 
 theorem relIndex_inner_specialRange_le_two
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hneg : ∃ A : matrixIsometries Q, isometryDet Q A ≠ 1) :
     (inner (matrixProjectiveDerived Q)).relIndex
       ((specialIsometries Q).map (isometryConjugationHom Q)) ≤ 2 := by
@@ -206,7 +206,7 @@ theorem isCyclic_quotient_linearRange [(linearConjugationHom Q).range.Normal]
   exact ⟨g, rfl⟩
 
 theorem outNoA4_of_orthLayers (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hQ : ∃ v, Q v ≠ 0) (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hQ : ∃ v, Q v ≠ 0) (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hneg : ∃ A : matrixIsometries Q, isometryDet Q A ≠ 1) (htop : matrixProjectiveImage Q = ⊤) :
     OutNoA4 (matrixProjectiveDerived Q) := by
   have hsurj : Function.Surjective (matrixProjectiveConjugationHom Q) :=

@@ -38,9 +38,20 @@ theorem leviA2DiagInput
     Matrix.SpecialLinearGroup.ext _ _ fun i j => by simp [hA']
   have hB : slFieldEquivSymm (conjSL3 diagOmegaGL A') = B := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSL3, map_mul, map_mul,
-      ← coe_diagOmegaGLF, ← coe_diagOmegaGLF_inv, ← Matrix.SpecialLinearGroup.map_apply_coe,
-      hA, hAB]
+    have hd : (↑diagOmegaGL : Matrix (Fin 3) (Fin 3) K).map ⇑fieldEquiv.symm.toRingHom =
+        (diagOmegaGLF : Matrix (Fin 3) (Fin 3) 𝔽) :=
+      coe_diagOmegaGLF.symm
+    have hdi : (↑(diagOmegaGL⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map
+        ⇑fieldEquiv.symm.toRingHom =
+        ((diagOmegaGLF⁻¹ : GL (Fin 3) 𝔽) : Matrix (Fin 3) (Fin 3) 𝔽) :=
+      coe_diagOmegaGLF_inv.symm
+    have hmid : (↑A' : Matrix (Fin 3) (Fin 3) K).map ⇑fieldEquiv.symm.toRingHom =
+        (↑A : Matrix (Fin 3) (Fin 3) 𝔽) := by
+      rw [hA', Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_map]
+      ext i j
+      simp
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSL3, Matrix.map_mul, Matrix.map_mul,
+      hd, hmid, hdi, hAB]
   have e := DFunLike.congr_fun levi34Diag_comp_isogenyStd A'
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, levi34HomK] at e
   rw [hA, hB] at e

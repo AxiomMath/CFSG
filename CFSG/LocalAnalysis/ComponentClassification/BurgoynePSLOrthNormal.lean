@@ -212,7 +212,7 @@ theorem rotMat_mul (hij : i ≠ j) (a b c d : K) :
 theorem rotMat_one_zero : rotMat (K := K) i j 1 0 = 1 := by simp [rotMat]
 
 theorem rotMat_apply_left (hij : i ≠ j) (a b : K) : rotMat (K := K) i j a b i i = a := by
-  simp [rotMat, planeP, planeN, Matrix.add_apply, Ne.symm hij, one_apply]
+  simp [rotMat, planeP, planeN, Matrix.add_apply, Ne.symm hij]
 
 theorem transpose_planeP : (planeP (K := K) i j)ᵀ = planeP i j := by
   simp only [planeP, transpose_add, transpose_single]
@@ -227,7 +227,7 @@ theorem transpose_rotMat (a b : K) : (rotMat (K := K) i j a b)ᵀ = rotMat i j a
 theorem rotMat_neg_one_zero (hij : i ≠ j) : rotMat (K := K) i j (-1) 0 = signMat K {i, j} := by
   ext x y
   simp only [rotMat, planeP, planeN, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
-    single_apply, one_apply, signMat, diagonal_apply, Finset.mem_insert, Finset.mem_singleton,
+    single_apply, Matrix.one_apply, signMat, diagonal_apply, Finset.mem_insert, Finset.mem_singleton,
     smul_eq_mul, zero_mul, add_zero]
   by_cases hxy : x = y
   · subst hxy
@@ -255,7 +255,7 @@ variable (i j) in
 
 theorem signMat_single (i : Fin n) : signMat K {i} = 1 - (2 : K) • single i i 1 := by
   ext x y
-  simp only [signMat, diagonal_apply, Finset.mem_singleton, Matrix.sub_apply, one_apply,
+  simp only [signMat, diagonal_apply, Finset.mem_singleton, Matrix.sub_apply, Matrix.one_apply,
     Matrix.smul_apply, single_apply, smul_eq_mul]
   by_cases hxy : x = y
   · subst hxy
@@ -304,7 +304,7 @@ theorem rotMat_apply_ne_zero {i j : Fin n} {a b : K} {x y : Fin n} (hxy : x ≠ 
   push Not at hc
   apply h
   simp only [rotMat, planeP, planeN, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
-    single_apply, one_apply, hxy, ↓reduceIte, smul_eq_mul]
+    single_apply, Matrix.one_apply, hxy, ↓reduceIte, smul_eq_mul]
   have e1 : ¬ (i = x ∧ i = y) := fun h' => hxy (h'.1.symm.trans h'.2)
   have e2 : ¬ (j = x ∧ j = y) := fun h' => hxy (h'.1.symm.trans h'.2)
   have e3 : ¬ (i = x ∧ j = y) := fun h' => (hc.1 h'.1.symm) h'.2.symm

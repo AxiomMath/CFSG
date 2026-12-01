@@ -55,7 +55,7 @@ theorem normal_contains_or_commutes {G : Type*} [Group G] [Finite G]
     [normalSubgroup.Normal] :
     component ≤ normalSubgroup ∨ ⁅component, normalSubgroup⁆ = ⊥ := by
   induction hcard : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h cardinal hinduction =>
+  | ind cardinal hinduction =>
       have hsubnormal := Components.mathlib_subnormal_of_chain hcomponent.2.1
         Subgroup.IsSubnormal.top
       rcases hsubnormal.lt_normal with htop | ⟨overgroup, hnormal, hle, hproper⟩

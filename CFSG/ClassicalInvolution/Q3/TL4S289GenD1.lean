@@ -182,7 +182,9 @@ theorem starFrameGenAll_of_kframe {G : Type} [Group G] {𝓕 : Set (Subgroup G)}
         natCard_of_mem_RSet hR hM₀RS] at h1
       omega
     · refine Subgroup.zpowers_le.mpr (hR.tight _ hL₀ _ hz ?_)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hau]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show ψ u * ψ a = ψ a * ψ u
+      rw [← map_mul, ← map_mul, hau]
   have hn : M₀ ∉ omegaNbr Φ (conjSub g₀ L) := fun h => hnZ (h284 _ hL₀ _ h _ _ hz hw)
   have hgenX : ∀ a' : X, IsUniqueInvolution (conjSub g₀ L) a' →
       Subgroup.centralizer ({a'} : Set X) ⊔ Subgroup.centralizer ({ψ b} : Set X) ⊔

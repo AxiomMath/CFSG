@@ -410,8 +410,8 @@ private theorem rhoMat_symmetry_w1 (hT : IsTriple Q v w₁ w₂)
   have h21 : polar Q w₂ w₁ = 1 := by rw [polar_comm]; exact hT.w₁_w₂
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [rhoMat, hgw1, hgw2, hT.w₁_w₂, hT.v_w₁, hT.v_w₂, h11, h22, h21, smul_eq_mul];
-      try ring)
+    simp [rhoMat, hgw1, hgw2, hT.w₁_w₂, hT.v_w₁, hT.v_w₂, h11, h22, h21, smul_eq_mul,
+      pow_two]
 
 omit [Fintype K] in
 private theorem rhoMat_symmetry_w2 (hT : IsTriple Q v w₁ w₂)
@@ -442,8 +442,8 @@ private theorem rhoMat_symmetry_w2 (hT : IsTriple Q v w₁ w₂)
   have h21 : polar Q w₂ w₁ = 1 := by rw [polar_comm]; exact hT.w₁_w₂
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [rhoMat, hgw1, hgw2, hT.w₁_w₂, hT.v_w₁, hT.v_w₂, h11, h22, h21, smul_eq_mul];
-      try ring)
+    simp [rhoMat, hgw1, hgw2, hT.w₁_w₂, hT.v_w₁, hT.v_w₂, h11, h22, h21, smul_eq_mul,
+      pow_two]
 
 private def rho (hT : IsTriple Q v w₁ w₂) (hrange : ψ.range = matrixIsometries Q) :
     ↥(lineGroup ψ Q v w₁ w₂) →* Matrix.SpecialLinearGroup (Fin 2) K where
@@ -617,7 +617,7 @@ private theorem rho_ker_eq_one_or (hQ : Q.polarBilin.Nondegenerate) (hψ : Funct
     intro q
     induction q using Submodule.Quotient.induction_on with
     | H x =>
-      rw [symmetryRestrict_mk, Units.val_one, Module.End.one_apply]
+      rw [symmetryRestrict_mk, Units.val_one, one_apply_eq_self]
       rw [Submodule.Quotient.eq]
       change (((perpEquivOfFix (e := matrixLinearEquiv (ψ (g : Y)))
         (by rw [matrixLinearEquiv_apply]; exact hgv)

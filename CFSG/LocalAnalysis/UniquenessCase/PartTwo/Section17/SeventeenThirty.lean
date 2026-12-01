@@ -411,7 +411,7 @@ private theorem false_of_involution_fixV (D : Data G) {V L U : Subgroup G}
   have hWne : fixV (Subgroup.zpowers t) ≠ ⊥ := by
     intro hbot
     rw [hbot] at hWrk
-    simp [rk] at hWrk
+    simp [rk, Nat.padicValNat_def] at hWrk
   have hArk : rk (imgTil (⊥ : Subgroup G) V hV U) = 12 - E3.mQuot V U :=
     rk_imgTil_eq_twelve_sub hV h12
   have hrU6 : E3.mQuot V U < 6 := by
@@ -993,7 +993,8 @@ private theorem cartan_contradiction_two (D : Data G) {V U X : Subgroup G}
     rw [natCard_commutator_eq_card_add_one hreg hcomm_ne, hXcard]
   have hrk2 : rk ↥⁅V, X⁆ = 2 := by
     unfold rk
-    rw [hcard, show (4 : ℕ) = 2 ^ 2 from by norm_num, padicValNat.prime_pow]
+    rw [hcard, show (4 : ℕ) = 2 ^ 2 from by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   rw [hrk2] at h4
   omega
 

@@ -107,12 +107,12 @@ theorem y9U42_plain {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) (h2 : VA5 L2)
     exact hH.h2.charTwo
   have hSP : S ≤ P := hP ▸ (le_sup_right.trans le_sup_right)
   subst hLeq
-  have : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
-  have : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5⟩
-  have : DSLeaf LeafM3 := ⟨leafM3⟩
-  have : DSLeaf LeafAlt5OfOrth := ⟨leafAlt5OfOrth⟩
-  refine ⟨?_, ?_, Gold14610.isBlock2_of_short (leafShort2OfA5 h2 hct hE hO16) le_rfl Subgroup.le_normalizer,
-    leafOmega4MinusOfOrth h2 hct hE hO16 hNat, leafAlt5OfOrth h2 hct hE hO16 hNat⟩
+  have hFA5 : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
+  have hShort : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5 hFA5⟩
+  have hM3 : DSLeaf LeafM3 := ⟨leafM3⟩
+  have hAlt : DSLeaf LeafAlt5OfOrth := ⟨leafAlt5OfOrth⟩
+  refine ⟨?_, ?_, Gold14610.isBlock2_of_short (leafShort2OfA5 hFA5 h2 hct hE hO16) le_rfl Subgroup.le_normalizer,
+    leafOmega4MinusOfOrth hFA5 hShort hM3 hAlt h2 hct hE hO16 hNat, leafAlt5OfOrth h2 hct hE hO16 hNat⟩
   · intro hz z hz'
     have hz1 : z = 1 := hcen z (hSP hz'.1) fun k hk =>
       (Subgroup.mem_centralizer_iff.mp (hz hz') k hk).symm

@@ -45,7 +45,7 @@ theorem noSqE1_of_center_quotient
       refine ⟨⟨x, hx.1, rfl⟩, ?_⟩
       have hxd : x * d = d * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
       change π x ∈ Subgroup.centralizer ({π d} : Set (Y ⧸ Z))
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxd]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxd]
     · rintro ⟨⟨e, heD, rfl⟩, heC⟩
       have heC' : π e * π d = π d * π e :=
         Subgroup.mem_centralizer_singleton_iff.mp heC

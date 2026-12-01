@@ -199,7 +199,7 @@ private lemma commute_of_commutator_mem_kernel
     ρ d * ρ c =
         (ρ d * ρ c * ρ d⁻¹ * ρ c⁻¹) * (ρ c * ρ d) := by
           ext v
-          simp [Module.End.mul_apply, mul_assoc]
+          simp [mul_assoc]
     _ = ρ c * ρ d := by rw [hmul, one_mul]
 
 omit [Finite G] in

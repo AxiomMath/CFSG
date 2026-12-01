@@ -213,7 +213,7 @@ theorem bDer_mulVec_mem_bRad_of_simple (ε : τ → Finset (Fin n)) {w : BIdx ε
       bDer ε (r, a, b) *ᵥ w ∈ bRad ε := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro a b hk hab
       rcases Nat.lt_or_eq_of_le (Nat.succ_le_of_lt hab) with hlt | heq
       · let a' : Fin n := ⟨(a : ℕ) + 1, by omega⟩

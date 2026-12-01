@@ -27,7 +27,7 @@ theorem central_eq_one_of_abelian_index {E : Type*} [Group E] [Finite E]
   set T : E →* P := (MonoidHom.id P).transfer with hT
   have hT1 : ∀ g, T g = 1 := fun g => by
     have h1 : g ∈ commutator E := hE ▸ Subgroup.mem_top g
-    exact Abelianization.commutator_subset_ker T h1
+    exact Group.Abelianization.commutator_le_ker T h1
   have hkey : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hzk : z ^ k ∈ Subgroup.center E := pow_mem hzc k

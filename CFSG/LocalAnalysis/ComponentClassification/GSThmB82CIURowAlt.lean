@@ -58,15 +58,15 @@ theorem factorial_ne_pow_six_mul {p f m A : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     rintro rfl
     exact hA (dvd_zero p)
   have hq6 : (p ^ f) ^ 6 ≠ 0 := pow_ne_zero _ (pow_ne_zero _ hp.ne_zero)
-  have hv : padicValNat p m.factorial = 6 * f := by
-    rw [h, padicValNat.mul hq6 hA0, padicValNat.eq_zero_of_not_dvd hA, add_zero, ← pow_mul,
-      padicValNat.prime_pow]
+  have hv : multiplicity p m.factorial = 6 * f := by
+    rw [h, Nat.multiplicity_mul hq6 hA0, multiplicity_eq_zero_of_not_dvd hA, add_zero, ← pow_mul,
+      Nat.multiplicity_prime_pow]
     ring
   have hm0 : m ≠ 0 := by
     rintro rfl
-    rw [Nat.factorial_zero, padicValNat_one_right] at hv
+    rw [Nat.factorial_zero, multiplicity_one_right] at hv
     omega
-  have hlt := sub_one_mul_padicValNat_factorial_lt_of_ne_zero (p := p) hm0
+  have hlt := sub_one_mul_multiplicity_factorial_lt_of_ne_zero p hm0
   rw [hv] at hlt
   have hlow : (p ^ f) ^ 16 ≤ m.factorial :=
     (pow_sixteen_le_factorial hp3 hf).trans (Nat.factorial_le (by omega))

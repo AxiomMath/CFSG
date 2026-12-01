@@ -252,7 +252,7 @@ theorem ggTW_pattern1_rows {p N : ℕ} (hp : 3 ≤ p)
       change CartanMatrix.A (N - 1) (⟨k.val + 1, by omega⟩ : Fin (N - 1))
         (⟨l.val + 1, by omega⟩ : Fin (N - 1)) = CartanMatrix.A (N - 3) k l
       simp only [CartanMatrix.A, Matrix.of_apply, Fin.ext_iff]
-      try (split_ifs <;> omega)
+      split_ifs <;> omega
     have hplace : ∀ k : Fin (N - 3), ggTWPlace GGTWPos.ends (φ k).1.val = k.val := by
       intro k
       change (k.val + 1) - 1 = k.val

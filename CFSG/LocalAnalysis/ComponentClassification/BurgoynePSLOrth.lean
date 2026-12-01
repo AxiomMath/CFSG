@@ -86,7 +86,7 @@ theorem det_eq_one_of_mem_commutator {I : Subgroup (GL (Fin n) K)} {X : GL (Fin 
   have hle : ⁅I, I⁆ ≤ (GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker := by
     refine le_trans (commutator_mono le_top le_top) ?_
     rw [← commutator_def]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have h1 := hle hX
   rw [MonoidHom.mem_ker, Units.ext_iff, GeneralLinearGroup.val_det_apply, Units.val_one] at h1
   exact h1
@@ -215,7 +215,7 @@ theorem orth_oddCoreIn_eq_bot_of_data [Finite K] (hK : ringChar K ≠ 2) (hn : 3
     have h := slConj_map_eq_of_commutator_eq hperfS hfix hg
     have := congrArg (fun x : SpecialLinearGroup (Fin n) K => (x : Matrix (Fin n) (Fin n) K)) h
     simp only [CatalogueBHigherLinearAction.slConjugation_matrix,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at this
+      Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact this
   exact orth_centralizer hK hn hw hodd (commute_of_mem_oddCoreIn hy) hex
 

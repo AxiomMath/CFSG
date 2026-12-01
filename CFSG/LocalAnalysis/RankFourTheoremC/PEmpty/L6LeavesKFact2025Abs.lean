@@ -210,7 +210,8 @@ theorem alt_five_not_comm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a 
   have hc : ∀ a b : alternatingGroup (Fin 5), a * b = b * a := fun a b => by
     by_contra h
     exact hcon ⟨a, b, h⟩
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   let : CommGroup (alternatingGroup (Fin 5)) :=
     { (inferInstance : Group (alternatingGroup (Fin 5))) with mul_comm := hc }
   have hprime := IsSimpleGroup.prime_card (α := alternatingGroup (Fin 5))
@@ -220,7 +221,8 @@ theorem alt_five_not_comm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a 
 theorem kxSection_of_alt {A : Type} [Group A] {X H : Subgroup A} {z : A} (hHX : H ≤ X)
     (hzH : z ∈ H) (φ : H →* alternatingGroup (Fin 5)) (hφ : Function.Surjective φ)
     (hz1 : φ ⟨z, hzH⟩ ≠ 1) : KxSection z X 3 := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have hsec := S622IsSimpleSection.of_surjective φ hφ alt_five_not_comm
   refine ⟨H, φ.ker.map H.subtype, hHX, hsec, hzH, ?_, ?_⟩
   · rintro ⟨k, hk, hkz⟩

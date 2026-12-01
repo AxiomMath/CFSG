@@ -108,9 +108,10 @@ theorem centralizer_eq (h : IsL2Pair X S q) {s : X} (hs : s ∈ S) (hs1 : s ≠ 
     rw [utriElt_zero] at hσ
     exact hs1 (e.injective (hσ.trans (map_one e).symm))
   ext x
-  have hx : x * s = s * x ↔ e x * e s = e s * e x :=
-    ⟨fun h => by rw [← map_mul, ← map_mul, h],
-      fun h => e.injective (by rwa [map_mul, map_mul])⟩
+  have hx : Commute x s ↔ Commute (e x) (e s) := by
+    rw [commute_iff_eq, commute_iff_eq]
+    exact ⟨fun h => by rw [← map_mul, ← map_mul, h],
+      fun h => e.injective (by rw [map_mul, map_mul]; exact h)⟩
   rw [Subgroup.mem_centralizer_singleton_iff, hmemS, hx, hσ,
     ← Subgroup.mem_centralizer_singleton_iff, centralizer_utriElt hσ0]
 

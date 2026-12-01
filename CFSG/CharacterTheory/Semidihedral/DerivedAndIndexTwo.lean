@@ -455,7 +455,7 @@ theorem commutator_eq_zpowers_r_sq (n : ℕ) (hn : 4 ≤ n) :
     commutator (SemidihedralGroup n) = Subgroup.zpowers (r n ^ 2) := by
   apply le_antisymm
   · rw [← abelianizationProjection_ker n (by omega)]
-    exact Abelianization.commutator_subset_ker (abelianizationProjection n (by omega))
+    exact Group.Abelianization.commutator_le_ker (abelianizationProjection n (by omega))
   · exact Subgroup.zpowers_le.mpr (r_sq_mem_commutator n hn)
 
 theorem abelianizationProjection_ker_eq_commutator (n : ℕ) (hn : 4 ≤ n) :
@@ -463,7 +463,7 @@ theorem abelianizationProjection_ker_eq_commutator (n : ℕ) (hn : 4 ≤ n) :
   rw [abelianizationProjection_ker, commutator_eq_zpowers_r_sq n hn]
 
 @[expose] noncomputable def abelianizationEquiv (n : ℕ) (hn : 4 ≤ n) :
-    Abelianization (SemidihedralGroup n) ≃* Cyclic 2 × Cyclic 2 :=
+    Group.Abelianization (SemidihedralGroup n) ≃* Cyclic 2 × Cyclic 2 :=
   (QuotientGroup.quotientMulEquivOfEq
     (abelianizationProjection_ker_eq_commutator n hn).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective (abelianizationProjection n (by omega))
@@ -471,25 +471,25 @@ theorem abelianizationProjection_ker_eq_commutator (n : ℕ) (hn : 4 ≤ n) :
 
 @[simp] theorem abelianizationEquiv_of (n : ℕ) (hn : 4 ≤ n)
     (g : SemidihedralGroup n) :
-    abelianizationEquiv n hn (Abelianization.of g) =
+    abelianizationEquiv n hn (Group.Abelianization.of g) =
       abelianizationProjection n (by omega) g := rfl
 
 @[simp] theorem abelianizationEquiv_r (n : ℕ) (hn : 4 ≤ n) :
-    abelianizationEquiv n hn (Abelianization.of (r n)) =
+    abelianizationEquiv n hn (Group.Abelianization.of (r n)) =
       (Multiplicative.ofAdd 1, 1) := by
   rw [abelianizationEquiv_of, rotation_generator_eq_element n (by omega),
     abelianizationProjection_element, map_one]
   rfl
 
 @[simp] theorem abelianizationEquiv_s (n : ℕ) (hn : 4 ≤ n) :
-    abelianizationEquiv n hn (Abelianization.of (s n)) =
+    abelianizationEquiv n hn (Group.Abelianization.of (s n)) =
       (1, Multiplicative.ofAdd 1) := by
   rw [abelianizationEquiv_of, s_eq_element n (by omega),
     abelianizationProjection_element, map_zero]
   rfl
 
 theorem abelianization_natCard (n : ℕ) (hn : 4 ≤ n) :
-    Nat.card (Abelianization (SemidihedralGroup n)) = 4 := by
+    Nat.card (Group.Abelianization (SemidihedralGroup n)) = 4 := by
   rw [Nat.card_congr (abelianizationEquiv n hn).toEquiv, Nat.card_prod, cyclicTwo_natCard]
 
 theorem commutator_index (n : ℕ) (hn : 4 ≤ n) :

@@ -75,10 +75,10 @@ theorem mem_of_fixed_of_stable {K V H : Type} [Field K] [AddCommGroup V] [Module
     { smul := fun g w => ⟨ρ (g : H) (w : V), hWS (g : H) g.2 (w : V) w.2⟩
       one_smul := fun w => Subtype.ext (by
         show ρ (1 : H) (w : V) = (w : V)
-        rw [map_one, Module.End.one_apply])
+        rw [map_one, one_apply_eq_self])
       mul_smul := fun g h w => Subtype.ext (by
         show ρ ((g : H) * (h : H)) (w : V) = ρ (g : H) (ρ (h : H) (w : V))
-        rw [map_mul, Module.End.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   have hdvd : p ∣ Nat.card ↥W := prime_dvd_card_of_ne_bot_F03 p hW
   have h0fix : (0 : ↥W) ∈ MulAction.fixedPoints ↥S ↥W := by
     rw [MulAction.mem_fixedPoints]

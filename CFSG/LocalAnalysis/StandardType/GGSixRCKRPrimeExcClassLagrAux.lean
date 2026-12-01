@@ -296,7 +296,7 @@ theorem rckCL_descent {p d : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
         1 * Y + (-(M + 2)) * (M - 1) := by
       rw [hYdef]
       noncomm_ring
-      all_goals decide
+      decide
     have hkey : (3:ℤ) • Y = (1 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) * Y * Y := by
       calc (3:ℤ) • Y = (3 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) * Y := by
             rw [show (3 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) =
@@ -320,7 +320,7 @@ theorem rckCL_descent {p d : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
         1 * Y + (-1) * (M * M - 1) := by
       rw [hYdef]
       noncomm_ring
-      all_goals decide
+      decide
     have hkey : (2:ℤ) • Y = (1 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) * Y * Y := by
       calc (2:ℤ) • Y = (2 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) * Y := by
             rw [show (2 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) =
@@ -344,7 +344,7 @@ theorem rckCL_descent {p d : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
         (-(M^3 - 3 * M - 4)) * Y + (M - 2) * (M^4 + M^3 - M - 1) := by
       rw [hYdef]
       noncomm_ring
-      all_goals decide
+      decide
     have hkey : (6:ℤ) • Y =
         (-(M^3 - 3 * M - 4)) * Y * Y := by
       calc (6:ℤ) • Y = (6 : Matrix (Fin Tag.E8.rank) (Fin Tag.E8.rank) ℤ) * Y := by

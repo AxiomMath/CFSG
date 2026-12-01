@@ -16,8 +16,8 @@ variable (H : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (σ : H →ₐc[k] H)
 
 omit [IsAlgClosed k] in
 theorem exists_fixedCoordinate_point_of_fixed (g : RationalGroup H)
-    (hg : TauCeti.AlgHom.mapDomain σ g = g) :
-    ∃ x : RationalGroup (fixedCoordinate H σ), TauCeti.AlgHom.mapDomain
+    (hg : BialgHom.mapDomain σ g = g) :
+    ∃ x : RationalGroup (fixedCoordinate H σ), BialgHom.mapDomain
       (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom x = g := by
   have hker : ∀ h : H.obj, h ∈ fixedHopfIdeal H σ → g.ofConv h = 0 := by
     intro h hh
@@ -26,7 +26,7 @@ theorem exists_fixedCoordinate_point_of_fixed (g : RationalGroup H)
       refine TauCeti.HopfIdeal.equalizerIdeal_le_iff.2 fun a => ?_
       rw [RingHom.mem_ker, map_sub, BialgHom.id_apply, sub_eq_zero]
       have h1 := congrArg (fun p : RationalGroup H => p.ofConv a) hg
-      simpa only [TauCeti.AlgHom.mapDomain_apply_apply] using h1
+      simpa only [BialgHom.mapDomain_apply_apply] using h1
     exact hle (TauCeti.HopfIdeal.mem_toIdeal.mpr hh)
   exact ⟨TauCeti.CommHopfAlgCat.liftQuotientPoint H.obj (fixedHopfIdeal H σ)
       (CommAlgCat.of k k) g hker,
@@ -39,26 +39,26 @@ theorem fixedBorel_le_of_isBorelCandidate_of_bruhat
     (hB : TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k) = T ⊔ U)
     (hT : ∀ t ∈ T, TauCeti.HopfAlgebra.IsSemisimplePoint t)
     (hVU : ∀ n, V n ⊆ U)
-    (hU : ∀ u ∈ U, TauCeti.AlgHom.mapDomain σ u ∈ U)
+    (hU : ∀ u ∈ U, BialgHom.mapDomain σ u ∈ U)
     (hN : ∀ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)),
-      TauCeti.AlgHom.mapDomain σ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)))
+      BialgHom.mapDomain σ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)))
     (hV : ∀ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)), ∀ v ∈ V n,
-      TauCeti.AlgHom.mapDomain σ v ∈ V (TauCeti.AlgHom.mapDomain σ n))
+      BialgHom.mapDomain σ v ∈ V (BialgHom.mapDomain σ n))
     (hcover : ∀ g : RationalGroup H, ∃ u ∈ U,
       ∃ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)), ∃ v ∈ V n, g = u * n * v)
     (hunique : ∀ u ∈ U, ∀ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)), ∀ v ∈ V n,
       ∀ u' ∈ U, ∀ n' ∈ Subgroup.normalizer (T : Set (RationalGroup H)), ∀ v' ∈ V n',
       u * n * v = u' * n' * v' → u = u' ∧ n = n' ∧ v = v')
     (hreg : ∀ n ∈ Subgroup.normalizer (T : Set (RationalGroup H)) ⊓
-        TauCeti.fixedSubgroup (TauCeti.AlgHom.mapDomain σ),
-      (∀ s ∈ T ⊓ TauCeti.fixedSubgroup (TauCeti.AlgHom.mapDomain σ), Commute n s) → n ∈ T)
+        TauCeti.fixedSubgroup (BialgHom.mapDomain σ),
+      (∀ s ∈ T ⊓ TauCeti.fixedSubgroup (BialgHom.mapDomain σ), Commute n s) → n ∈ T)
     (J : TauCeti.HopfIdeal k (fixedCoordinate H σ))
     (hJ : TauCeti.HopfIdeal.IsBorelCandidate k (fixedCoordinate H σ) J)
     (hJB : J ≤ B.map (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom) :
     B.map (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom ≤ J := by
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom
   let F := fixedCoordinate H σ
-  let ι := TauCeti.AlgHom.mapDomain (A := k) q
+  let ι := BialgHom.mapDomain (A := k) q
   have hcJ := (TauCeti.HopfIdeal.isBorelCandidate_iff k F J).mp hJ
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient F J
   have : Algebra.Smooth k Q := (TauCeti.smoothCommHopfAlgProperty_iff _).mp hcJ.1
@@ -67,12 +67,12 @@ theorem fixedBorel_le_of_isBorelCandidate_of_bruhat
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup F.obj (B.map q) (CommAlgCat.of k k) := by
     intro x hx
     refine (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_map_iff
-      (TauCeti.CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ)) B
+      (CommHopfAlgCat.mkQuotient H.obj (fixedHopfIdeal H σ)) B
       (CommAlgCat.of k k) x).mpr ?_
     rw [hB]
     exact hx
   have hBJ := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_le_of_le F.obj hJB (CommAlgCat.of k k)
-  have hfixJ : ∀ y : RationalGroup H, TauCeti.AlgHom.mapDomain σ y = y → y ∈ T ⊔ U →
+  have hfixJ : ∀ y : RationalGroup H, BialgHom.mapDomain σ y = y → y ∈ T ⊔ U →
       ∃ x ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup F.obj J (CommAlgCat.of k k), ι x = y := by
     intro y hy hyB
     obtain ⟨x, rfl⟩ := exists_fixedCoordinate_point_of_fixed H σ y hy
@@ -80,9 +80,9 @@ theorem fixedBorel_le_of_isBorelCandidate_of_bruhat
   apply TauCeti.HopfIdeal.le_of_quotientPointsSubgroup_le (K := k)
   intro g hg
   apply hmemB
-  have hgfix : TauCeti.AlgHom.mapDomain σ (ι g) = ι g := fixedCoordinate_point_fixed H σ g
+  have hgfix : BialgHom.mapDomain σ (ι g) = ι g := fixedCoordinate_point_fixed H σ g
   obtain ⟨u, hu, hfu, n, hn, hfn, v, hv, hfv, hgnv⟩ :=
-    exists_fixed_bruhat_factors (TauCeti.AlgHom.mapDomain σ) U
+    exists_fixed_bruhat_factors (BialgHom.mapDomain σ) U
       (Subgroup.normalizer (T : Set (RationalGroup H))) V hU hN hV hcover hunique hgfix
   obtain ⟨uF, huJ, rfl⟩ := hfixJ u hfu (Subgroup.mem_sup_right hu)
   obtain ⟨vF, hvJ, rfl⟩ := hfixJ v hfv (Subgroup.mem_sup_right (hVU n hv))
@@ -92,7 +92,7 @@ theorem fixedBorel_le_of_isBorelCandidate_of_bruhat
   have hιn : ι nF = n := by
     simp only [nF, map_mul, map_inv, hgnv]
     group
-  have hcomm : ∀ s ∈ T ⊓ TauCeti.fixedSubgroup (TauCeti.AlgHom.mapDomain σ), Commute n s := by
+  have hcomm : ∀ s ∈ T ⊓ TauCeti.fixedSubgroup (BialgHom.mapDomain σ), Commute n s := by
     rintro s ⟨hsT, hsfix⟩
     obtain ⟨sF, hsJ, rfl⟩ :=
       hfixJ s (TauCeti.mem_fixedSubgroup.mp hsfix) (Subgroup.mem_sup_left hsT)
@@ -104,10 +104,10 @@ theorem fixedBorel_le_of_isBorelCandidate_of_bruhat
       TauCeti.CommHopfAlgCat.liftQuotientPoint F.obj J (CommAlgCat.of k k) sF hsker
     have hQ : TauCeti.HopfAlgebra.IsUnipotentPoint ⁅nQ, sQ⁆ :=
       NilpotentSemisimple.isUnipotentPoint_commutator_of_solvable Q hcJ.2.1 hcJ.2.2 nQ sQ
-    have hnQ : TauCeti.AlgHom.mapDomain (A := k)
+    have hnQ : BialgHom.mapDomain (A := k)
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient F J).hom.hom nQ = nF :=
       TauCeti.CommHopfAlgCat.quotientPointsHom_liftQuotientPoint F.obj J (CommAlgCat.of k k) nF hnker
-    have hsQ : TauCeti.AlgHom.mapDomain (A := k)
+    have hsQ : BialgHom.mapDomain (A := k)
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient F J).hom.hom sQ = sF :=
       TauCeti.CommHopfAlgCat.quotientPointsHom_liftQuotientPoint F.obj J (CommAlgCat.of k k) sF hsker
     have hunip : TauCeti.HopfAlgebra.IsUnipotentPoint ⁅n, ι sF⁆ := by

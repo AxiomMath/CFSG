@@ -176,7 +176,8 @@ private theorem case_swapQ1 (hY : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut 
     have hc := Subgroup.card_mul_index (A₀.subgroupOf A)
     rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₀le).toEquiv] at hc
     unfold rk
-    rw [← hc, padicValNat.mul Nat.card_pos.ne' (by norm_num), padicValNat_self]
+    simp only [Nat.padicValNat_def]
+    rw [← hc, Nat.multiplicity_mul Nat.card_pos.ne' (by norm_num), Nat.Prime.multiplicity_self]
   have hFeq : fixV A = fixV A₀ ⊓ fixV (Subgroup.zpowers a) := by
     rw [hAeq, fixV_sup_eq_inf_fixV]
   have hrA : rkIdx (fixV A) ≤ 2 * rk ↥A := by

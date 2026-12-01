@@ -72,7 +72,7 @@ private theorem cbo_exists_inner {Γ : Type*} [Group Γ] {m : ℕ} (hm : 7 ≤ m
       ⟨commutator_alternatingGroup_eq_top (cbo_five_le_card (by omega))⟩
     exact Group.IsPerfect.ofSurjective (f := e₂.symm.toMonoidHom) e₂.symm.surjective
   have hsign : ∀ y, Perm.sign (P y) = 1 := fun y => by
-    have h1 := Abelianization.commutator_subset_ker (Perm.sign.comp P)
+    have h1 := Group.Abelianization.commutator_le_ker (Perm.sign.comp P)
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact h1 (Subgroup.mem_top y)
   let Z' : ↥Y₂ →* alternatingGroup (Fin m) :=

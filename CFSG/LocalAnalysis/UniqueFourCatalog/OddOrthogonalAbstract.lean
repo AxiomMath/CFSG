@@ -44,9 +44,9 @@ theorem conj_extGrp (h2 : (2 : K) ≠ 0) {i : V ≃ₗ[K] V} (hii : i * i = 1) {
   have hgi : g⁻¹ * i = i * g⁻¹ := inv_mul_eq_mul_inv_of hc
   have hu' : g⁻¹ u ∈ plusSp i := map_mem_plusSp hgi hu
   have hw' : g⁻¹ w ∈ minusSp i := map_mem_minusSp hgi hw
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add,
     extGrp_apply_add h2 hii g' hu' hw', map_add, extGrp_apply_add h2 hii _ hu hw,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply, restrictMinus_apply, LinearEquiv.apply_inv_apply']
+    mul_apply_eq_comp, mul_apply_eq_comp, restrictMinus_apply, LinearEquiv.apply_inv_apply']
   rfl
 
 theorem not_isCharTwoType_projElementary_of_involution [Finite K] [FiniteDimensional K V]
@@ -199,7 +199,7 @@ theorem exists_involution_orth [Finite K] [FiniteDimensional K V] (h2 : (2 : K) 
       _ = 1 := by rw [reflect_mul_self, reflect_mul_self, one_mul]
   have htx : ∀ x, t x = x - (polar Q c x / 2) • c - (polar Q w x / 2) • w := by
     intro x
-    rw [ht_eq, LinearEquiv.mul_apply, reflect_apply hQc0, reflect_apply hQw0, polar_sub_right,
+    rw [ht_eq, mul_apply_eq_comp, reflect_apply hQc0, reflect_apply hQw0, polar_sub_right,
       polar_smul_right_eq, hwc, hQc, hQw]
     simp
   have hct : t c = -c := by

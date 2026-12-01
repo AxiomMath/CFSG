@@ -40,6 +40,13 @@ namespace CFSG.Section10
 universe u v w
 open Section1 Section2 Section3 Section4
 
+/-- `CFSG.derivedSubgroup` is an `abbrev` for the deprecated `derivedSeries G 1`, whose head
+no longer matches Mathlib's `Subgroup.derivedSeries` instances; record the characteristic
+(and hence normal) instance locally. Public so it is usable in public theorem statements. -/
+public local instance instDerivedSubgroupCharacteristic_sec10_11 (G : Type u) [Group G] :
+    (derivedSubgroup G).Characteristic :=
+  Subgroup.derivedSeries_characteristic G 1
+
 /-! ## (10.11) -/
 
 
@@ -69,9 +76,7 @@ private theorem theorem_10_2_supported
   rcases hType with ⟨_hV, U, hP, _hCases⟩
   let H2M : Subgroup M := (section16SecondDerivedSubgroup M).subgroupOf M
   have hNnormal : (H2M.subgroupOf (derivedSubgroup M)).Normal := by
-    dsimp [H2M]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Normal
+    dsimp only [H2M]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   let _ : (H2M.subgroupOf (derivedSubgroup M)).Normal := hNnormal
@@ -6744,7 +6749,7 @@ private theorem theorem_10_7_section16ASet_subset_AS_of_typeII_notation_8_10_sou
     have hcomm : Commute x a :=
       Subgroup.mem_centralizer_singleton_iff.mp hxCentA
     exact ⟨haD, by
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hcomm.symm.eq⟩
+      simpa [Subgroup.mem_centralizer_singleton_iff] using hcomm.symm⟩
   intro x hx
   exact hMem.2 x hSrcII (hASetCentralizer hx)
 
@@ -9927,16 +9932,12 @@ private theorem theorem_10_8_counting_quotient_sub_one_factor_supported
   let N : Subgroup (derivedSubgroup M) :=
     ((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf (derivedSubgroup M)
   have hNnormal : N.Normal := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Normal
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   let _ : N.Normal := hNnormal
   have hNchar : N.Characteristic := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Characteristic
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   have _ : N.Characteristic := hNchar
@@ -9967,8 +9968,8 @@ private theorem theorem_10_8_counting_quotient_sub_one_factor_supported
     exact theorem_10_8_counting_secondDerivedQuotient_card_eq_relIndex M
   have hquotcard' :
       Nat.card ((commutator M) ⧸ N) =
-        (section16SecondDerivedSubgroup M).relIndex (ambientDerivedSubgroup M) := by
-    simpa [derivedSubgroup] using hquotcard
+        (section16SecondDerivedSubgroup M).relIndex (ambientDerivedSubgroup M) :=
+    hquotcard
   dsimp [k] at horbit ⊢
   rw [hcardW1Sub] at horbit
   calc
@@ -10019,9 +10020,7 @@ private theorem theorem_10_8_counting_quotient_factor_ge_two_supported_source
   let N : Subgroup (derivedSubgroup M) :=
     ((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf (derivedSubgroup M)
   have hNnormal : N.Normal := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Normal
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   let _ : N.Normal := hNnormal
@@ -11936,7 +11935,7 @@ private theorem theorem_10_8_section16HatW_swap
     (W1 W2 : Subgroup G) :
     section16HatW W2 W1 = section16HatW W1 W2 := by
   ext x
-  simp [section16HatW, sup_comm, Set.union_comm]
+  simp [section16HatW, sup_comm]
 
 private theorem section16ASet_subset_ambientDerived_of_nontrivial_KUData
     {G : Type u}
@@ -33743,14 +33742,14 @@ private theorem theorem_10_10_source_typeV_cyclicCore_coherent_source_supported
       derivedSubgroup_index_eq_card_W1_of_hypothesis_10_1_supported_data _h10
   have hindexComm :
       (commutator M).index = Fintype.card W1 := by
-    rw [← derivedSeries_one]
+    rw [← Subgroup.derivedSeries_one]
     exact hindexF
   have hindexTop :
       (⁅(⊤ : Subgroup M), (⊤ : Subgroup M)⁆).index = Fintype.card W1 := by
     simpa [_root_.commutator_def] using hindexComm
   exact hnotDiv (by
-    simpa [Subgroup.relIndex_top_right, derivedSubgroup, derivedSeries_one,
-      Nat.card_eq_fintype_card, hindexTop] using hW1div)
+    rw [Subgroup.relIndex_top_right, hindexF]
+    simpa [Nat.card_eq_fintype_card] using hW1div)
 
 private theorem theorem_10_10_source_typeV_cyclicCore_case_source_supported
     {G : Type u}
@@ -33950,14 +33949,14 @@ private theorem theorem_10_10_secondDerived_eq_center_and_card_of_noncomm_p3
   have hcenter_card : Nat.card (Subgroup.center H) = p.val := by
     simpa [hm_eq_one] using hm
   have hder_le_center : derivedSubgroup H ≤ Subgroup.center H := by
-    change derivedSeries H 1 ≤ Subgroup.center H
-    rw [derivedSeries_one]
+    change Subgroup.derivedSeries H 1 ≤ Subgroup.center H
+    rw [Subgroup.derivedSeries_one]
     exact hcomm_center
   have hder_ne_bot : derivedSubgroup H ≠ ⊥ := by
     intro hder_bot
     apply hnoncomm
     apply (_root_.commutator_eq_bot_iff H).mp
-    rw [← derivedSeries_one]
+    rw [← Subgroup.derivedSeries_one]
     exact hder_bot
   have hcenter_le_der : Subgroup.center H ≤ derivedSubgroup H :=
     center_le_of_le_center_ne_bot_of_prime_center_local
@@ -33966,7 +33965,7 @@ private theorem theorem_10_10_secondDerived_eq_center_and_card_of_noncomm_p3
   have hder_eq_center : derivedSubgroup H = Subgroup.center H :=
     le_antisymm hder_le_center hcenter_le_der
   have hcomm_eq_center : commutator H = Subgroup.center H := by
-    rw [← derivedSeries_one]
+    rw [← Subgroup.derivedSeries_one]
     exact hder_eq_center
   have hCenter :
       ambientDerivedSubgroup H = (Subgroup.center H).map H.subtype := by
@@ -34347,13 +34346,13 @@ private theorem theorem_10_10_source_typeV_cubeCore_reduction_structural_payload
     simpa [Nat.card_eq_fintype_card] using hindex
   have hindexComm :
       (commutator M).index = Fintype.card W1 := by
-    rw [← derivedSeries_one]
+    rw [← Subgroup.derivedSeries_one]
     exact hindexF
   have hbound :
       (ambientDerivedSubgroup (ambientDerivedSubgroup M)).relIndex
           (ambientDerivedSubgroup M) ≤
         4 * (Nat.card W1) ^ 2 + 1 := by
-    simpa [theorem_10_10_secondDerived_relIndex_eq_commutator M, hindexComm]
+    simpa [theorem_10_10_secondDerived_relIndex_eq_commutator M, hindexComm, hindexF]
       using hboundInternal
   exact ⟨hFrob, hnoncomm, hHcard, hbound⟩
 

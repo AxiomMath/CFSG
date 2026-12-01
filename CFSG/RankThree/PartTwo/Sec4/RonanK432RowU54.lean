@@ -92,16 +92,15 @@ theorem rot_β : (U54.nR : projSU 5 2 2) * (U54.β : projSU 5 2 2) *
   rw [Subgroup.coe_inv] at h
   exact h
 
-theorem listRow_u54 [Finite (projSU 5 2 2)] : ListRow (projSU 5 2 2) :=
+theorem listRow_u54 : ListRow (projSU 5 2 2) :=
   listRow_of_E9_rotation (a := (U54.α : projSU 5 2 2)) (b := (U54.β : projSU 5 2 2))
     (r := (U54.nR : projSU 5 2 2)) ab_comm_u54 rot_α rot_β card_closure_αβ not_27_dvd_card_u54
 
-theorem outerRow_u54 [Finite (projSU 5 2 2)] : OuterRow (projSU 5 2 2) :=
+theorem outerRow_u54 : OuterRow (projSU 5 2 2) :=
   outerRow_of_not_three_dvd_outer outU54_holds
 
 theorem row_u54 : RowOf (projSU 5 2 2) := by
   intro S _ _ _ _ ⟨e⟩
-  have : Finite (projSU 5 2 2) := Item434SmallTwoOther.UTools.finite_projSU_gf16 5
   exact GoodRow.of_mulEquiv e.symm ⟨listRow_u54, outerRow_u54⟩
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

@@ -73,7 +73,7 @@ theorem y443_derived_commutator_eq_top : commutator MonsterY443Derived = ⊤ :=
 
 theorem y443_derived_hom_trivial {A : Type*} [CommGroup A] (f : MonsterY443Derived →* A) :
     f = 1 := by
-  have h := Abelianization.commutator_subset_ker f
+  have h := Group.Abelianization.commutator_le_ker f
   rw [y443_derived_commutator_eq_top] at h
   ext x
   exact MonoidHom.mem_ker.1 (h (Subgroup.mem_top x))

@@ -386,7 +386,7 @@ theorem s16c1b_singTrans_model : OmegaSingTrans s16c1b_ΩM := by
   · have hg1 : g⁻¹ (Multiplicative.toAdd w) = vec 1 := by
       rw [← hgz]; simp
     change Multiplicative.ofAdd ((g' * g⁻¹) (Multiplicative.toAdd w)) = w'
-    rw [LinearEquiv.mul_apply, hg1, hg'z]
+    rw [mul_apply_eq_comp, hg1, hg'z]
     exact ofAdd_toAdd w'
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

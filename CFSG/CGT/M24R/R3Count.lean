@@ -1,12 +1,17 @@
 module
 
 public import CFSG.CGT.M24R.R3Model
+public import CFSG.CGT.M24R.N8Cert
 
 public section
 
 namespace CFSG.CGT.M24R.R3
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
+
+/-- The group `N0 = PG 10 relsN8Ten` is finite, by the coset table certificate 21192. It is
+recorded as a global instance so that finiteness never has to be assumed locally. -/
+instance R3Count_finiteN0 : Finite N0 := CFSG.CGT.M24R.finite_pg_relsN8Ten
 
 theorem card_mul_card_centralizer_le {H : Type*} [Group H] [Finite H] {k m : ℕ} (y : Fin k → H)
     (z : Fin m → H)
@@ -99,7 +104,7 @@ theorem distinctCheck_spec (h : distinctCheck = true) :
 
 theorem mem_eW_of_commute (h : relCheck = true) (hinj : Function.Injective (rho h))
     (hid : identCheck = true) (hd : distinctCheck = true)
-    (ho : ∃ Z : List N0Word, Z.length = 20160 ∧ (Z.map conjKey).Nodup) [Finite N0]
+    (ho : ∃ Z : List N0Word, Z.length = 20160 ∧ (Z.map conjKey).Nodup)
     (hcard : Nat.card N0 ≤ 322560) {c : N0} (hc : ∀ j, c * yN j = yN j * c) :
     ∃ i, c = n0 (eW i) := by
   obtain ⟨Z, hZl, hZ⟩ := ho

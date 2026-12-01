@@ -318,11 +318,11 @@ theorem hfOuter_e8_aux {A TT : Array Tab} (hEA : Enumerates hfPhi.range A.toList
     refine mem_inf.2 ⟨mem_inf.2 ⟨mem_inf.2 ⟨hfT_le_hfT0 f.2, hfT_le_heP f.2⟩, ?_⟩, ?_⟩
     · rw [mem_centralizer_singleton_iff]
       have := hfPhi_comm_of_tab ⟨(f : Equiv.Perm (Fin 8330)), hfT_le_hfT0 f.2⟩ ⟨a, ha⟩ ht hti h1
-      simpa only using this
+      exact this
     · rw [mem_centralizer_singleton_iff]
       have := hfPhi_comm_of_tab ⟨(f : Equiv.Perm (Fin 8330)), hfT_le_hfT0 f.2⟩
         ⟨a₁, hfT_le_hfT0 ha₁⟩ ht htj h2
-      simpa only using this
+      exact this
   intro g hg
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
   rcases hg with rfl | rfl | rfl

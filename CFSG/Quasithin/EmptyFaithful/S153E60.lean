@@ -279,7 +279,7 @@ theorem rk_commV_zpowers_convI {g : G} (hg : g ∈ Subgroup.normalizer (V : Set 
     rw [this]
     exact congrArg Nat.card (congrArg (fun H : Subgroup G => ↥H) h1.symm)
   unfold rk
-  rw [h2]
+  rw [h2, Nat.padicValNat_def]
   simp
 
 end Transvection

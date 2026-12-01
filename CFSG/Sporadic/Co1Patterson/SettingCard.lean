@@ -18,7 +18,7 @@ section Card
 variable {M : Type} [Group M] {Q : Subgroup M}
 
 theorem card_abelianization_of_card (hQ : IsExtraspecialPGroup 2 Q) (hcard : Nat.card Q = 2 ^ 9) :
-    Nat.card (Additive (Abelianization Q)) = 2 ^ 8 := by
+    Nat.card (Additive (Group.Abelianization Q)) = 2 ^ 8 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (_root_.commutator Q)
   rw [hQ.2.1, hQ.2.2.2, hcard] at h
   change Nat.card (Q ⧸ _root_.commutator Q) = 2 ^ 8
@@ -26,12 +26,12 @@ theorem card_abelianization_of_card (hQ : IsExtraspecialPGroup 2 Q) (hcard : Nat
   omega
 
 theorem extraspecialConjOrth_eq_one_of_mem [Finite M] (hn : Q.Normal)
-    (hQ : IsExtraspecialPGroup 2 Q) [Module (ZMod 2) (Additive (Abelianization Q))] {g : M}
+    (hQ : IsExtraspecialPGroup 2 Q) [Module (ZMod 2) (Additive (Group.Abelianization Q))] {g : M}
     (hg : g ∈ Q) :
     extraspecialConjOrth hQ hn g = 1 := by
   refine Subtype.ext (LinearEquiv.ext fun v => ?_)
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
-  change Additive.ofMul (Abelianization.of (conjAut hn g x)) = Additive.ofMul (Abelianization.of x)
+  change Additive.ofMul (Group.Abelianization.of (conjAut hn g x)) = Additive.ofMul (Group.Abelianization.of x)
   have h : conjAut hn g x = ⟨g, hg⟩ * x * (⟨g, hg⟩ : Q)⁻¹ :=
     Subtype.ext (by rw [conjAut_apply]; rfl)
   rw [h, ofMul_of_mul, ofMul_of_mul, map_inv, ofMul_inv]
@@ -41,15 +41,15 @@ theorem le_of_normal_of_card [Finite M] (hn : Q.Normal) (hQ : IsExtraspecialPGro
     (hC : centralizer (Q : Set M) ≤ Q) (hcard : Nat.card Q = 2 ^ 9)
     (hM : Nat.card M = 89181388800) (P : Subgroup M) (hP : P.Normal) (h2 : IsPGroup 2 P) :
     P ≤ Q := by
-  let _ : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let _ : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hQ
   set ρ := extraspecialConjOrth hQ hn with hρ
   have hker : ρ.ker = Q := le_antisymm (fun g hg => mem_of_extraspecialConjOrth_eq_one hQ hn hC hg)
     (fun g hg => extraspecialConjOrth_eq_one_of_mem hn hQ hg)
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
-  have h8 : finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+  have h8 : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     have h := card_abelianization_of_card hQ hcard
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod] at h
     exact Nat.pow_right_injective le_rfl h

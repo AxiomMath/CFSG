@@ -33,7 +33,7 @@ theorem not_exists_pow_five_eq (h : UnitaryFieldData 2 2 K) {c : K} (hc5 : c ^ 5
 
 theorem irreducible_X_pow_five_sub (h : UnitaryFieldData 2 2 K) {c : K} (hc5 : c ^ 5 = 1)
     (hc1 : c ≠ 1) : Irreducible (X ^ 5 - C c : K[X]) :=
-  X_pow_sub_C_irreducible_of_prime (by norm_num) (not_exists_pow_five_eq h hc5 hc1)
+  irreducible_X_pow_sub_C_of_prime (by norm_num) (not_exists_pow_five_eq h hc5 hc1)
 
 theorem card_adjoinRoot (h : UnitaryFieldData 2 2 K) {c : K}
     (hirr : Irreducible (X ^ 5 - C c : K[X])) :

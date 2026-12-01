@@ -391,8 +391,9 @@ theorem false_of_conj_mem_four (hn : 9 ≤ n) (h8 : 2 * 4 ≤ n + 4) {x : G}
   have hΨ : Function.Injective Ψ := s.injective.comp altEmb8_injective
   have hSu : Ψ.range ≤ centralizer ({u} : Set G) := by
     rintro _ ⟨γ, rfl⟩
-    rw [mem_centralizer_singleton_iff, hu, hΨdef, hΘdef, MonoidHom.comp_apply,
-      MonoidHom.comp_apply, ← map_mul, ← map_mul, pairAlt_commute_altEmb8]
+    rw [mem_centralizer_singleton_iff]
+    exact (((show Commute (pairAlt h8 z4) (altEmb8 n γ) from
+      pairAlt_commute_altEmb8 h8 z4 γ)).map Φ).symm
   have hsimple : IsSimpleGroup (alternatingGroup (Fin (n - 4))) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
   have eS : alternatingGroup (Fin (n - 4)) ≃* Ψ.range := MonoidHom.ofInjective hΨ
@@ -425,9 +426,10 @@ theorem false_of_conj_mem_four (hn : 9 ≤ n) (h8 : 2 * 4 ≤ n + 4) {x : G}
   have hηmem : ∀ a : Cz, x * Θ a * x⁻¹ ∈ normalizer (A : Set G) := by
     intro a
     apply hT1
-    rw [mem_centralizer_singleton_iff, hu, ← map_mul, ← map_mul]
-    congr 1
-    exact mem_centralizer_singleton_iff.mp a.2
+    rw [mem_centralizer_singleton_iff, hu]
+    have ha : ((a : alternatingGroup (Fin 4 × Fin 2))) ∈
+        Subgroup.centralizer ({z4} : Set (alternatingGroup (Fin 4 × Fin 2))) := a.2
+    exact (Subgroup.mem_centralizer_singleton_iff.mp ha).map Θ
   let η₀ : Cz →* normalizer (A : Set G) :=
     ((MulAut.conj x).toMonoidHom.comp (Θ.comp Cz.subtype)).codRestrict _ hηmem
   let η : Cz →* Perm (Fin n) := act.comp η₀

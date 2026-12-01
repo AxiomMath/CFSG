@@ -182,7 +182,7 @@ theorem padic_fact (hp3 : 3 ≤ p) : padicValNat p ((2 * p).factorial) = 2 := by
   have hlog : Nat.log p (2 * p) < 2 := by
     apply Nat.log_lt_of_lt_pow (by omega)
     nlinarith
-  rw [padicValNat_factorial hlog]
+  rw [Nat.padicValNat_def, multiplicity_factorial hlog]
   have h1 : 2 * p / p = 2 := Nat.mul_div_cancel _ (by omega)
   simp [h1]
 
@@ -202,10 +202,11 @@ theorem card_alt_aux (hp5 : 5 ≤ p) :
   obtain ⟨e, m, hm, hNe⟩ := Nat.exists_eq_pow_mul_and_not_dvd hN0 p hp.ne_one
   have hv : padicValNat p ((2 * p).factorial) = 2 := padic_fact (by omega)
   have hv2 : padicValNat p ((2 * p).factorial) = e := by
-    rw [hN, padicValNat.mul (by norm_num) hN0, hNe, padicValNat.mul (pow_ne_zero _ hp.ne_zero)
+    rw [hN, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) hN0, hNe,
+      Nat.multiplicity_mul (pow_ne_zero _ hp.ne_zero)
       (by rintro rfl; simp at hNe; omega),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm,
-      padicValNat.eq_zero_of_not_dvd (by
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm,
+      multiplicity_eq_zero_of_not_dvd (by
         intro h
         have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h
         omega)]

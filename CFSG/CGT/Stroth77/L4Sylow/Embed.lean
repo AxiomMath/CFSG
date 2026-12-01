@@ -77,7 +77,7 @@ theorem embed_injective : Function.Injective D.embed := by
   rw [injective_iff_map_eq_one]
   intro a ha
   have hent : ∀ i j, ((D.embed a : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) i j =
-      if i = j then 1 else 0 := fun i j => by rw [ha, Units.val_one, one_apply]
+      if i = j then 1 else 0 := fun i j => by rw [ha, Units.val_one, Matrix.one_apply]
   have hπ : ∀ j, (a.right : Perm (Fin 4)) j = j := by
     intro j
     have h := hent ((a.right : Perm (Fin 4)) j) j

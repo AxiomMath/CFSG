@@ -74,8 +74,8 @@ theorem thm46_suz_gt (X : Type) [Group X] (h : IsSporadic X .Suz) : 95040 < Nat.
   norm_num
 
 theorem two_pow_mul_dvd_ordA (n : ℕ) (hn : 1 ≤ n) : 2 ^ (3 * n) ∣ ordA 2 (2 ^ n) := by
-  have h := pow_padicValNat_dvd (p := 2) (n := ordA 2 (2 ^ n))
-  rwa [padicValNat_ordA hn] at h
+  have h := pow_multiplicity_dvd (2 : ℕ) (ordA 2 (2 ^ n))
+  rwa [← Nat.padicValNat_def, padicValNat_ordA hn] at h
 
 theorem ne_of_dvd_check {Q : ℕ → ℕ} {k N lo : ℕ} (hk0 : 0 < k)
     (hk : ∀ n, lo ≤ n → 2 ^ (k * n) ∣ Q n) (h47 : ¬ 2 ^ 47 ∣ N)

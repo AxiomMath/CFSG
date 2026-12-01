@@ -79,7 +79,7 @@ theorem rootPairBar_le_centralizer [Finite K] (hQ : (polarBilin Q).Nondegenerate
     {P₁ P₂ P₃ : HypPair Q} (h₁₂ : P₁.Orth P₂) (h₁₃ : P₁.Orth P₃) (h₂₃ : P₂.Orth P₃) :
     rootPairBar Q P₁.e P₂.e ≤ centralizer {rootPairElt hQ h₁₂ h₁₃ h₂₃} := by
   rintro _ ⟨g, hg, rfl⟩
-  rw [mem_centralizer_singleton_iff, rootPairElt, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, rootPairElt, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact mem_centralizer_singleton_iff.mp
@@ -172,8 +172,8 @@ theorem not_isLongRoot_conj_of_perfect (hset : SeitzSetting G L) {K : Type*} [Fi
   · rintro _ ⟨x, -, rfl⟩
     exact (e.symm x).2
   · rintro _ ⟨x, hx, rfl⟩
-    have h1 := mem_centralizer_singleton_iff.1 (hHC hx)
-    rw [mem_centralizer_singleton_iff, ← hφw, ← map_mul, ← map_mul, h1]
+    have h1 := (mem_centralizer_singleton_iff.1 (hHC hx)).eq
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hφw, ← map_mul, ← map_mul, h1]
 
 theorem one_le_of_card_eq_two_pow {K : Type*} [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f)
     (hq : 4 ≤ Nat.card K) : 1 ≤ f := by

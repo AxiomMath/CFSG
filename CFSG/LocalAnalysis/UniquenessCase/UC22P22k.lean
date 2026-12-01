@@ -101,7 +101,7 @@ theorem uc22p22k_ML {Q : Type*} [Group Q] [Finite Q] (hc : IsCyclic (commutator 
 theorem uc22p22k_cyclic_descent {A B₁ B₂ : Type*} [Group A] [Group B₁] [Group B₂] (H : Subgroup A)
     (f₁ : A →* B₁) (f₂ : A →* B₂) (hker : ∀ x, f₁ x = 1 → f₂ x = 1)
     (h : IsCyclic ↥(H.map f₁)) : IsCyclic ↥(H.map f₂) := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (H.map f₁)).1 h
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (H.map f₁)).1 h
   have hgmem : g ∈ H.map f₁ := hg ▸ Subgroup.mem_zpowers g
   obtain ⟨h₀, hh₀, rfl⟩ := hgmem
   have hle : H.map f₂ ≤ Subgroup.zpowers (f₂ h₀) := by
@@ -631,8 +631,8 @@ theorem uc22p22k_normalizer_inftyOf {H : Subgroup G} {n : G} (hn : n ∈ normali
     intro n' hn' z hz
     obtain ⟨x, hx, rfl⟩ := hz
     refine ⟨Subgroup.normalizerMonoidHom H ⟨n', hn'⟩ x, ?_, by simp⟩
-    have hfix : (derivedSeries ↥H (Nat.card H)).map
-        (Subgroup.normalizerMonoidHom H ⟨n', hn'⟩).toMonoidHom = derivedSeries ↥H (Nat.card H) :=
+    have hfix : (Subgroup.derivedSeries ↥H (Nat.card H)).map
+        (Subgroup.normalizerMonoidHom H ⟨n', hn'⟩).toMonoidHom = Subgroup.derivedSeries ↥H (Nat.card H) :=
       Subgroup.characteristic_iff_map_eq.1 inferInstance _
     rw [← hfix]
     exact Subgroup.mem_map_of_mem _ hx

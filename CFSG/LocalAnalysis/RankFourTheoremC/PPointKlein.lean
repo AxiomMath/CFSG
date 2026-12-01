@@ -138,7 +138,7 @@ theorem exists_isPGroup_two_normalized_of_mulEquiv {K H : Type*} [Group K] [Grou
     simpa [map_mul, map_inv] using this
 
 theorem exists_isPGroup_two_normalized_not_le_normalizer {K : Type} [Group K] [Finite K] {n : ℕ}
-    [Fact (Nat.Prime 3)] (hn : 1 ≤ n) (e : K ≃* CFSG.AGLEmbedding.PSL2GF 3 n) (T : Sylow 3 K)
+    (hn : 1 ≤ n) (e : K ≃* CFSG.AGLEmbedding.PSL2GF 3 n) (T : Sylow 3 K)
     {u : K} (hu : u ∈ (T : Subgroup K)) (hu1 : u ≠ 1) :
     ∃ V : Subgroup K, IsPGroup 2 V ∧ u ∈ Subgroup.normalizer (V : Set K) ∧
       ¬ V ≤ Subgroup.normalizer ((T : Subgroup K) : Set K) := by

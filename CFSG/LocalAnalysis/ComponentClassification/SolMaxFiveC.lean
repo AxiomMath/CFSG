@@ -107,7 +107,7 @@ theorem image_of_five [Finite X] {T : Subgroup X}
   have hA : ∀ l : ↥T, ρ (inclusion hTN l) ∈ alternatingGroup (Fin 5) := by
     intro l
     have hperf : Group.IsPerfect ↥T := (Subgroup.isPerfect_iff).mpr hTperf
-    have h1 := Abelianization.commutator_subset_ker (Perm.sign.comp (ρ.comp (inclusion hTN)))
+    have h1 := Group.Abelianization.commutator_le_ker (Perm.sign.comp (ρ.comp (inclusion hTN)))
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact h1 (mem_top l)
   let φ : ↥T →* alternatingGroup (Fin 5) :=

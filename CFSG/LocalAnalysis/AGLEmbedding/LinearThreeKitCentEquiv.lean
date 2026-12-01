@@ -52,8 +52,8 @@ theorem quadElem_eq_zero {t a b : K} (h : quadElem t a b = 0) : a = 0 ∧ b = 0 
     have h1 : (C a + C b * X).degree ≤ 1 := by compute_degree
     rw [h2]
     exact h1.trans_lt (by decide)
-  have h0 := congrArg (fun q => Polynomial.coeff q 0) hq
-  have h1 := congrArg (fun q => Polynomial.coeff q 1) hq
+  have h0 := congrArg (fun q => q.coeff 0) hq
+  have h1 := congrArg (fun q => q.coeff 1) hq
   simp at h0 h1
   exact ⟨h0, h1⟩
 

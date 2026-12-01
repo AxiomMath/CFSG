@@ -91,6 +91,8 @@ private theorem pCoreOf_ne_bot_of_a7 {Y : Subgroup G}
   have : Subsingleton ↥Y := by
     rw [hYbot]
     infer_instance
+  have : Subsingleton (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (CFSG.pCore 2 ↥Y))
   obtain ⟨x, y, hxy⟩ := hnt'
   exact hxy (Subsingleton.elim x y)
 

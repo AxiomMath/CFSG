@@ -177,13 +177,13 @@ theorem false_of_swap (hd : ClosedData P x k) (hN : KFactOutThreeNilpotent) : Fa
   have hK₁D : K₁ ≤ D := Subgroup.le_normalizer
   have hK₂D : K₂ ≤ D := sd.two.symm.le_cent.trans (Subgroup.centralizer_le_normalizer _)
   have hofK : ∀ K : Subgroup Y, IsComponentOf K ⊤ → ∀ hKD : K ≤ D, ∀ (y : Y) (hyK : y ∈ K)
-      (hyD : y ∈ D), Abelianization.of (⟨y, hyD⟩ : D) = 1 := by
+      (hyD : y ∈ D), Group.Abelianization.of (⟨y, hyD⟩ : D) = 1 := by
     intro K hK hKD y hyK hyD
-    exact hom_eq_one_of_perfect hK.2.2.1 ((Abelianization.of).comp (Subgroup.inclusion hKD))
+    exact hom_eq_one_of_perfect hK.2.2.1 ((Group.Abelianization.of).comp (Subgroup.inclusion hKD))
       ⟨y, hyK⟩
   have hab : a * b = b * a :=
     (mem_centralizer_iff.mp (sd.two.le_cent sd.q.a_mem.2) b sd.q.b_mem.2).symm
-  have hofQ : ∀ (y : Y) (hyQ : y ∈ Q) (hyD : y ∈ D), Abelianization.of (⟨y, hyD⟩ : D) = 1 := by
+  have hofQ : ∀ (y : Y) (hyQ : y ∈ Q) (hyD : y ∈ D), Group.Abelianization.of (⟨y, hyD⟩ : D) = 1 := by
     intro y hyQ hyD
     rw [sd.q.Q_eq] at hyQ
     obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_prod (GL83P3L28Aux.le_normalizer_of_comm
@@ -198,26 +198,26 @@ theorem false_of_swap (hd : ClosedData P x k) (hN : KFactOutThreeNilpotent) : Fa
   have hconj : MulAut.conjNormal t (⟨u, huD⟩ : D) = ⟨u, huD⟩ * ⟨q, hqD⟩ :=
     Subtype.ext (by simp [MulAut.conjNormal_apply, hutq])
   have hnorm : normMap D t ⟨u, huD⟩ =
-      Abelianization.of (⟨u, huD⟩ : D) * Abelianization.of (⟨u, huD⟩ : D) := by
+      Group.Abelianization.of (⟨u, huD⟩ : D) * Group.Abelianization.of (⟨u, huD⟩ : D) := by
     rw [normMap_apply, hconj, map_mul, hofQ q hqQ hqD, mul_one]
-  have hh1 : (Abelianization.of (⟨u, huD⟩ : D) * Abelianization.of (⟨u, huD⟩ : D)) ^ 2 = 1 := by
+  have hh1 : (Group.Abelianization.of (⟨u, huD⟩ : D) * Group.Abelianization.of (⟨u, huD⟩ : D)) ^ 2 = 1 := by
     rw [← hnorm, ← hh ⟨u, huD⟩]
     exact hfoc u huP
   obtain ⟨n, hn⟩ := sd.two.hs.sylow.isPGroup ⟨u, huP⟩
-  have hu3 : (Abelianization.of (⟨u, huD⟩ : D)) ^ 3 ^ n = 1 := by
+  have hu3 : (Group.Abelianization.of (⟨u, huD⟩ : D)) ^ 3 ^ n = 1 := by
     rw [← map_pow]
     have : (⟨u, huD⟩ : D) ^ 3 ^ n = 1 := Subtype.ext (by simpa using congrArg Subtype.val hn)
     rw [this, map_one]
-  have hu4 : (Abelianization.of (⟨u, huD⟩ : D)) ^ 4 = 1 := by
-    have : (Abelianization.of (⟨u, huD⟩ : D) * Abelianization.of (⟨u, huD⟩ : D)) ^ 2 =
-        (Abelianization.of (⟨u, huD⟩ : D)) ^ 4 := by
+  have hu4 : (Group.Abelianization.of (⟨u, huD⟩ : D)) ^ 4 = 1 := by
+    have : (Group.Abelianization.of (⟨u, huD⟩ : D) * Group.Abelianization.of (⟨u, huD⟩ : D)) ^ 2 =
+        (Group.Abelianization.of (⟨u, huD⟩ : D)) ^ 4 := by
       rw [← pow_two, ← pow_mul]
     rw [← this]
     exact hh1
-  have hofu : Abelianization.of (⟨u, huD⟩ : D) = 1 := by
+  have hofu : Group.Abelianization.of (⟨u, huD⟩ : D) = 1 := by
     have := pow_gcd_eq_one.mpr ⟨hu4, hu3⟩
     rwa [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right n (by norm_num)), pow_one] at this
-  have hofP : ∀ (p : Y) (hp : p ∈ P), Abelianization.of (⟨p, hPD hp⟩ : D) = 1 := by
+  have hofP : ∀ (p : Y) (hp : p ∈ P), Group.Abelianization.of (⟨p, hPD hp⟩ : D) = 1 := by
     intro p hp
     have hmem : p ∈ zpowers u ⊔ Q := by
       rw [sd.P_eq_sup huP huQ]
@@ -230,9 +230,9 @@ theorem false_of_swap (hd : ClosedData P x k) (hN : KFactOutThreeNilpotent) : Fa
     rw [this, map_mul, map_zpow, hofu, one_zpow, hofQ q' hq' (hQD hq'), mul_one]
   have hcomm : ∀ (p : Y) (hp : p ∈ D), p ∈ P → (⟨p, hp⟩ : D) ∈ commutator D := by
     intro p hp hpP
-    have h1 : (⟨p, hp⟩ : D) ∈ (Abelianization.of : D →* Abelianization D).ker :=
+    have h1 : (⟨p, hp⟩ : D) ∈ (Group.Abelianization.of : D →* Group.Abelianization D).ker :=
       MonoidHom.mem_ker.mpr (hofP p hpP)
-    rwa [Abelianization.ker_of] at h1
+    rwa [Group.Abelianization.ker_of] at h1
   have hP1 := P_le_sup_cent hd sd.two.hs sd.two.c₁ hN sd.rank_le_one le_rfl hPD hcomm
   have hP2 := P_le_sup_cent hd sd.two.hs sd.two.c₂ hN sd.symm.rank_le_one hDN₂ hPD hcomm
   have hPL : P ≤ K₁ ⊔ K₂ := sd.two.le_sup_of_cent hP1 hP2

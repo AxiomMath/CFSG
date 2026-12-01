@@ -18,12 +18,12 @@ variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (U : Submodule (ZMod 2) V) : Subgroup G where
   carrier := {g | g ∈ A ∧ ∀ u ∈ U, ρ g u = u}
   mul_mem' {a b} ha hb := ⟨A.mul_mem ha.1 hb.1, fun u hu => by
-    rw [map_mul, Module.End.mul_apply, hb.2 u hu, ha.2 u hu]⟩
+    rw [map_mul, mul_apply_eq_comp, hb.2 u hu, ha.2 u hu]⟩
   one_mem' := ⟨A.one_mem, fun u _ => by simp⟩
   inv_mem' {a} ha := ⟨A.inv_mem ha.1, fun u hu => by
     have h := ha.2 u hu
     calc ρ a⁻¹ u = ρ a⁻¹ (ρ a u) := by rw [h]
-      _ = u := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl⟩
+      _ = u := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl⟩
 
 @[expose] def fixOn (ρ : Representation (ZMod 2) G V) (A : Subgroup G)
     (U : Submodule (ZMod 2) V) : Submodule (ZMod 2) V :=

@@ -38,7 +38,7 @@ theorem exists_mem_subgroup_apply_eq_smul_of_polar_ne_zero
   have h1 := eichler_apply_eq_of_polar_eq P.Q_e hQz'.symm P.polar_ef hz'1 one_ne_zero
   refine ⟨eichler Q P.e ((1 : K)⁻¹ • (z' - P.f)) * g₀, mul_mem (hU _ hw) hg₀, b⁻¹,
     inv_ne_zero hez, ?_⟩
-  rw [LinearEquiv.mul_apply, hg₀f, h1]
+  rw [mul_apply_eq_comp, hg₀f, h1]
 
 variable {P}
 
@@ -72,7 +72,7 @@ theorem exists_mem_subgroup_apply_eq_smul (hQ : (polarBilin Q).Nondegenerate)
   obtain ⟨g₂, hg₂, c₂, hc₂, h₂⟩ :=
     exists_mem_subgroup_apply_eq_smul_of_polar_ne_zero P H hU hW hQ₁ hE₁
   refine ⟨g₁ * g₂, mul_mem hg₁ hg₂, c₂, hc₂, ?_⟩
-  rw [LinearEquiv.mul_apply, h₂, map_smul, LinearEquiv.apply_inv_apply']
+  rw [mul_apply_eq_comp, h₂, map_smul, LinearEquiv.apply_inv_apply']
 
 theorem elementaryGroup_le_of_subgroup (hQ : (polarBilin Q).Nondegenerate)
     (hH : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q)

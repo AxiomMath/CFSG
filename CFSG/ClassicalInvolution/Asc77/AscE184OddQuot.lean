@@ -143,8 +143,9 @@ theorem E187C.omega4_quot_odd_of
   set mk := QuotientGroup.mk' N with hmk
   by_cases h2 : 2 ∣ Nat.card ↥(K.map mk ⊓ J.map mk)
   swap
-  · have : padicValNat 2 (Nat.card ↥(K.map mk ⊓ J.map mk)) = 0 :=
-      padicValNat.eq_zero_of_not_dvd h2
+  · have : padicValNat 2 (Nat.card ↥(K.map mk ⊓ J.map mk)) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd h2
     exact ⟨by omega, fun h => by omega⟩
   obtain ⟨z, hz⟩ := hzK0 hK
   obtain ⟨t, ht⟩ := hzK0 hJ
@@ -291,7 +292,10 @@ theorem classical_quot_odd (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod 
         (K.map (QuotientGroup.mk' N) ⊓ (conjSub g K).map (QuotientGroup.mk' N))
         (x := QuotientGroup.mk' N z) ⟨hz'.mem, hzJ⟩
       rwa [orderOf_eq_prime (by rw [pow_two]; exact hz'.sq) hz'.ne_one] at this
-    have h1 := one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+    have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K.map (QuotientGroup.mk' N) ⊓
+        (conjSub g K).map (QuotientGroup.mk' N))) := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
     exact (h4' (le_antisymm h4 h1)).trans inf_le_left
 
 variable (p f) in

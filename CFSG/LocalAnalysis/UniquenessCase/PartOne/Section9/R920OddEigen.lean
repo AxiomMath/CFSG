@@ -19,14 +19,14 @@ theorem orderOf_le_finrank_of_conj_of_ne_one {k M : Type*} [Field k] [AddCommGro
   have hcW : ∀ x ∈ W, c x ∈ W := by
     rintro _ ⟨v, rfl⟩
     refine ⟨c v, ?_⟩
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub]
   have hTW : ∀ x ∈ W, T x ∈ W := by
     rintro _ ⟨v, rfl⟩
     refine ⟨(∑ i ∈ Finset.range lam, c ^ i) (T v), ?_⟩
-    rw [← Module.End.mul_apply, mul_geom_sum, LinearMap.sub_apply, Module.End.one_apply,
-      LinearMap.sub_apply, Module.End.one_apply, map_sub, ← Module.End.mul_apply T c, hTc,
-      Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, mul_geom_sum, LinearMap.sub_apply, one_apply_eq_self,
+      LinearMap.sub_apply, one_apply_eq_self, map_sub, ← mul_apply_eq_comp T c, hTc,
+      mul_apply_eq_comp]
   have hcWp : c.restrict hcW ^ p = 1 := by
     rw [Module.End.pow_restrict]
     exact LinearMap.ext fun w => Subtype.ext (by simp [hcp])
@@ -35,10 +35,10 @@ theorem orderOf_le_finrank_of_conj_of_ne_one {k M : Type*} [Field k] [AddCommGro
     have hw' : c ((c - 1) v) = (c - 1) v := congrArg Subtype.val hw
     have hpow : ∀ i : ℕ, (c ^ i) ((c - 1) v) = (c - 1) v := fun i => by
       induction i with
-      | zero => rw [pow_zero, Module.End.one_apply]
-      | succ i ih => rw [pow_succ, Module.End.mul_apply, hw', ih]
+      | zero => rw [pow_zero, one_apply_eq_self]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, hw', ih]
     have h0 : (∑ i ∈ Finset.range p, c ^ i) ((c - 1) v) = 0 := by
-      rw [← Module.End.mul_apply, geom_sum_mul, hcp, sub_self, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, geom_sum_mul, hcp, sub_self, LinearMap.zero_apply]
     rw [LinearMap.sum_apply, Finset.sum_congr rfl fun i _ => hpow i, Finset.sum_const,
       Finset.card_range, ← Nat.cast_smul_eq_nsmul k] at h0
     exact Subtype.ext ((smul_eq_zero.mp h0).resolve_left hpk)
@@ -52,10 +52,10 @@ theorem orderOf_le_finrank_of_conj_of_ne_one {k M : Type*} [Field k] [AddCommGro
   obtain ⟨v, hv⟩ : ∃ v, c v ≠ v := by
     by_contra h
     push Not at h
-    exact hc1 (LinearMap.ext fun v => by rw [h v, Module.End.one_apply])
+    exact hc1 (LinearMap.ext fun v => by rw [h v, one_apply_eq_self])
   have : Nontrivial W := ⟨⟨⟨(c - 1) v, LinearMap.mem_range_self _ v⟩, 0, fun h => hv (by
     have h' : (c - 1) v = 0 := congrArg Subtype.val h
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h')⟩⟩
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h')⟩⟩
   calc orderOf (lam : ZMod p) ≤ Module.finrank k W :=
         CFSG.AGLEmbeddingD2.orderOf_le_finrank_of_conj hp hcWp hfix hTWs hTWc
     _ ≤ Module.finrank k M := Submodule.finrank_le W
@@ -116,7 +116,7 @@ theorem orderOf_le_of_conj_statedProj {K : Type} [Field K] {n q k : ℕ} (hq : q
     rw [h2, orderOf_one] at ha
     exact hq.one_lt.ne ha
   have hT : Function.Surjective (φ y) := fun v => ⟨φ y⁻¹ v, by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]⟩
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
   calc orderOf (k : ZMod q) ≤ Module.finrank K (Fin n → K) :=
         orderOf_le_finrank_of_conj_of_ne_one hq hqK (by rw [← map_pow, hx'q, map_one]) hc1 hT
           (by rw [← map_mul, hyx, map_mul, map_pow])

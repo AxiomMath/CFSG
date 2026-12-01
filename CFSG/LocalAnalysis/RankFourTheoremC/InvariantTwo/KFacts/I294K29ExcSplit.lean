@@ -38,7 +38,7 @@ theorem crossAtPrime_of_model {d : TauCeti.ValidLieTypeIndex} {p : ℕ}
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := congrArg ψ.symm hc'
       simp only [map_mul, MulEquiv.symm_apply_apply] at this
-      simpa only [MulEquiv.coe_toMonoidHom] using this
+      simpa only [MulEquiv.coe_toMonoidHom, Commute, SemiconjBy] using this
     have h4 := CFSG.SectionRank.pRank_mono hp.one_lt h3
     omega
 
@@ -143,7 +143,13 @@ theorem crossAtPrime_E6_five_of_dvd {q : TauCeti.PrimePower}
     CrossAtPrime ⟨.E6 q, hv⟩ 5 :=
   crossAtPrime_untwisted_of_dvd_sub_one CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e6 hv hpq
     (by decide) (fun _ _ _ hp5 => not_dvd_of_dvd_lt card_ker_zpowMatrix_dvd_E6 (by norm_num) (by omega))
-    [2, 5, 6, 8, 9, 12] (by decide) fun x => CFSG.RankThree.Chevalley.sum_length_E6_eq x
+    [2, 5, 6, 8, 9, 12] (by decide) fun x => by
+    rw [show (@Finset.univ (WeylGroup Tag.E6) (inferInstance : Fintype (WeylGroup Tag.E6))) =
+        @Finset.univ (WeylGroup Tag.E6)
+          CFSG.RankThree.Chevalley.instFintypeWeylGroupE6EWeylLengthPolynomials from
+      congrArg (fun i : Fintype (WeylGroup Tag.E6) =>
+        @Finset.univ (WeylGroup Tag.E6) i) (Subsingleton.elim _ _)]
+    exact CFSG.RankThree.Chevalley.sum_length_E6_eq x
 
 theorem crossAtPrime_E7_five_of_dvd {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.E7 q).Valid) (hpq : 5 ∣ q.card - 1) :
@@ -151,7 +157,13 @@ theorem crossAtPrime_E7_five_of_dvd {q : TauCeti.PrimePower}
   crossAtPrime_untwisted_of_dvd_sub_one CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e7 hv hpq
     (by decide) (fun _ _ _ hp5 => not_dvd_of_dvd_lt
       card_ker_zpowMatrix_dvd_E7 (by norm_num) (by omega))
-    [2, 6, 8, 10, 12, 14, 18] (by decide) fun x => CFSG.RankThree.Chevalley.sum_length_E7_eq x
+    [2, 6, 8, 10, 12, 14, 18] (by decide) fun x => by
+    rw [show (@Finset.univ (WeylGroup Tag.E7) (inferInstance : Fintype (WeylGroup Tag.E7))) =
+        @Finset.univ (WeylGroup Tag.E7)
+          CFSG.RankThree.Chevalley.instFintypeWeylGroupE7EWeylLengthPolynomials from
+      congrArg (fun i : Fintype (WeylGroup Tag.E7) =>
+        @Finset.univ (WeylGroup Tag.E7) i) (Subsingleton.elim _ _)]
+    exact CFSG.RankThree.Chevalley.sum_length_E7_eq x
 
 theorem crossAtPrime_E8_of_dvd {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.E8 q).Valid) {p : ℕ} (hp7 : p ≤ 7) (hpq : p ∣ q.card - 1) :
@@ -159,7 +171,13 @@ theorem crossAtPrime_E8_of_dvd {q : TauCeti.PrimePower}
   crossAtPrime_untwisted_of_dvd_sub_one CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e8 hv hpq
     (by change p + 1 ≤ 8; omega) (fun _ _ _ hp5 => not_dvd_of_dvd_lt
       card_ker_zpowMatrix_dvd_E8 (by norm_num) (by omega))
-    [2, 8, 12, 14, 18, 20, 24, 30] (by decide) fun x => CFSG.RankThree.Chevalley.sum_length_E8_eq x
+    [2, 8, 12, 14, 18, 20, 24, 30] (by decide) fun x => by
+    rw [show (@Finset.univ (WeylGroup Tag.E8) (inferInstance : Fintype (WeylGroup Tag.E8))) =
+        @Finset.univ (WeylGroup Tag.E8)
+          CFSG.RankThree.Chevalley.instFintypeWeylGroupE8EWeylLengthPolynomials from
+      congrArg (fun i : Fintype (WeylGroup Tag.E8) =>
+        @Finset.univ (WeylGroup Tag.E8) i) (Subsingleton.elim _ _)]
+    exact CFSG.RankThree.Chevalley.sum_length_E8_eq x
 
 end Catalog
 

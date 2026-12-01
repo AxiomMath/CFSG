@@ -238,7 +238,7 @@ theorem fieldAut_incl (n : ℕ) (σ : K ≃+* K) (m : projectiveSL n ↥(fixedSu
   rw [incl_proj, fieldAut_proj]
   congr 1
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact mem_fixedSub.1 ((A : Matrix (Fin n) (Fin n) ↥(fixedSub σ)) i j).2
 
 end Fixed

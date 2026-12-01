@@ -122,13 +122,13 @@ theorem CentData.card_inf_centralizer (hC : CentData z ι) (σ : Perm (Fin 10)) 
           cases bs.1 <;> simp
         have his : (ι (bs.2 : Perm (Fin 10))) * z = z * (ι (bs.2 : Perm (Fin 10))) :=
           (hC.comm _).symm
-        rw [mul_assoc, his, ← mul_assoc, hz, mul_assoc]
+        rw [commute_iff_eq, mul_assoc, his, ← mul_assoc, hz, mul_assoc]
       · have hzσ : z * ι σ = ι σ * z := hC.comm σ
         have hι : ι (bs.2 : Perm (Fin 10)) * ι σ = ι σ * ι (bs.2 : Perm (Fin 10)) := by
           rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 bs.2.2]
         have hc : (cond bs.1 z 1) * ι σ = ι σ * (cond bs.1 z 1) := by
           cases bs.1 <;> simp [hzσ]
-        rw [mul_assoc, hι, ← mul_assoc, hc, mul_assoc]⟩
+        rw [commute_iff_eq, mul_assoc, hι, ← mul_assoc, hc, mul_assoc]⟩
   have hf_inj : Function.Injective f := by
     rintro ⟨b, s⟩ ⟨b', s'⟩ h
     simp only [f, Subtype.mk.injEq] at h
@@ -136,20 +136,20 @@ theorem CentData.card_inf_centralizer (hC : CentData z ι) (σ : Perm (Fin 10)) 
     · simp only [Bool.cond_false, one_mul] at h
       exact Prod.ext rfl (Subtype.ext (hC.inj h))
     · exfalso
-      simp only [Bool.cond_false, _root_.Bool.cond_true, one_mul] at h
+      simp only [Bool.cond_false, Bool.cond_true, one_mul] at h
       refine hC.ne_z (s * (s')⁻¹) ?_
       have hz : z = ι (s : Perm (Fin 10)) * (ι (s' : Perm (Fin 10)))⁻¹ := by
         rw [h]; group
       rw [hz]
       simp only [map_mul, Subgroup.coe_inv, map_inv]
     · exfalso
-      simp only [Bool.cond_false, _root_.Bool.cond_true, one_mul] at h
+      simp only [Bool.cond_false, Bool.cond_true, one_mul] at h
       refine hC.ne_z (s' * s⁻¹) ?_
       have hz : z = ι (s' : Perm (Fin 10)) * (ι (s : Perm (Fin 10)))⁻¹ := by
         rw [← h]; group
       rw [hz]
       simp only [map_mul, Subgroup.coe_inv, map_inv]
-    · simp only [_root_.Bool.cond_true] at h
+    · simp only [Bool.cond_true] at h
       exact Prod.ext rfl (Subtype.ext (hC.inj (mul_left_cancel h)))
   have hf_surj : Function.Surjective f := by
     rintro ⟨g, hg⟩
@@ -177,7 +177,7 @@ theorem CentData.card_inf_centralizer (hC : CentData z ι) (σ : Perm (Fin 10)) 
       exact h.symm
     · refine ⟨(true, ⟨σ', mem_centralizer_singleton_iff.2 hcomm⟩), ?_⟩
       apply Subtype.ext
-      simp only [f, _root_.Bool.cond_true]
+      simp only [f, Bool.cond_true]
       exact h.symm
   let e := Equiv.ofBijective f ⟨hf_inj, hf_surj⟩
   rw [← Nat.card_congr e, Nat.card_prod, Nat.card_eq_fintype_card, Fintype.card_bool]

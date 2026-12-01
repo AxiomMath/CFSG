@@ -162,7 +162,7 @@ theorem isTwoE16_of_equiv : IsTwoE16 P (A.comap e.toMonoidHom) (B.comap e.toMono
     have h := centralizer_of_mem_A hxA ((mem_center_equiv_iff e x).not.1 hxZ)
     ext y
     have h1 : e y ∈ Subgroup.centralizer ({e x} : Set Tc) ↔ e y ∈ A := by rw [h]
-    rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at h1 ⊢
     rw [← e.injective.eq_iff, map_mul, map_mul]
     exact h1
   centralizer_right := fun x hx hxZ => by
@@ -170,7 +170,7 @@ theorem isTwoE16_of_equiv : IsTwoE16 P (A.comap e.toMonoidHom) (B.comap e.toMono
     have h := centralizer_of_mem_B hxB ((mem_center_equiv_iff e x).not.1 hxZ)
     ext y
     have h1 : e y ∈ Subgroup.centralizer ({e x} : Set Tc) ↔ e y ∈ B := by rw [h]
-    rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at h1 ⊢
     rw [← e.injective.eq_iff, map_mul, map_mul]
     exact h1
   swap := ⟨(e.trans swap).trans e.symm, by

@@ -63,7 +63,7 @@ theorem rot_of_commute_levN (h2 : (2 : K) ≠ 0) (hr : 1 ≤ r) {l : K} (hl0 : l
   refine ⟨(a + b) / 2, (a - b) / (2 * l), ?_⟩
   rw [hblk, ha, hb]
   ext (i | i) (j | j) <;> by_cases hij : i = j <;>
-    simp [stdSkew, scalar_apply, one_apply, hij, Matrix.smul_apply] <;>
+    simp [stdSkew, scalar_apply, hij, Matrix.smul_apply] <;>
     field_simp <;> ring
 
 end CFSG.ComponentClassification.HarrisLit.T1.P51Q

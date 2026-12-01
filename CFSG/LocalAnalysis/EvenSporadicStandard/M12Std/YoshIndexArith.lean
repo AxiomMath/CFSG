@@ -31,15 +31,15 @@ theorem factorization_two_mul {X : ℕ} (hX : X % 4 = 2) : (X * 3072).factorizat
   have hX0 : X ≠ 0 := by omega
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : X * 3072 = 2 ^ 11 * (3 * (2 * Y + 1)) := by rw [hY]; ring
-  rw [h, padicValNat.mul (by norm_num) (by omega), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by omega)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by omega), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by omega)]
 
 theorem factorization_two_mul_odd {X : ℕ} (hX : X % 2 = 1) : (X * 3072).factorization 2 = 10 := by
   obtain ⟨Y, hY⟩ : ∃ Y, X = 2 * Y + 1 := ⟨X / 2, by omega⟩
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : X * 3072 = 2 ^ 10 * (3 * (2 * Y + 1)) := by rw [hY]; ring
-  rw [h, padicValNat.mul (by norm_num) (by omega), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by omega)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by omega), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by omega)]
 
 theorem factorization_eq_eleven {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hna : ∃ a b : G, a * b ≠ b * a) {e : G} (he : e * e = 1) (N : Subgroup G)

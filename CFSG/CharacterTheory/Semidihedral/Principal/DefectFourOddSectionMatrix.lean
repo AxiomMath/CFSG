@@ -206,12 +206,13 @@ theorem defect_order_four_odd_section_matrix_bounds_block
   choose! z hz using hint
   obtain ⟨-, -, hdeg⟩ := block_class_defect_witness_character_degree_dvd basis ideal 2 label D hD
   obtain ⟨ha2, hdiv⟩ := hdeg 2 (by rw [hD4]; norm_num)
-  obtain ⟨N, hN⟩ := pow_padicValNat_dvd (p := 2) (n := Nat.card G)
+  obtain ⟨N, hN⟩ := pow_multiplicity_dvd (α := ℕ) 2 (Nat.card G)
+  rw [← Nat.padicValNat_def] at hN
   have hNodd : ¬ 2 ∣ N := by
     rintro ⟨M, rfl⟩
-    apply pow_succ_padicValNat_not_dvd (p := 2) (Nat.card_pos (α := G)).ne'
+    apply pow_succ_multiplicity_not_dvd (p := 2) (Nat.card_pos (α := G)).ne'
     refine ⟨M, ?_⟩
-    rw [pow_succ]
+    rw [pow_succ, ← Nat.padicValNat_def]
     conv_lhs => rw [hN]
     ring
   have hd : ∀ χ ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) label,

@@ -120,8 +120,8 @@ theorem mem_b2LeviRoots_of_check {β : Fin (Tag.rank .F4) → ℤ} (h : β ∈ r
 
 theorem factorization_720_three : (720 : ℕ).factorization 3 = 2 := by
   rw [Nat.factorization_def _ Nat.prime_three, show (720 : ℕ) = 3 ^ 2 * 80 by norm_num,
-    padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by decide)]
+    Nat.multiplicity_mul (by positivity) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by decide)]
 
 theorem exists_conj_std (hK : Nat.card K = 2) {X₀ : Subgroup (adjointGroup .F4 K)}
     (hXJ : X₀ ≤ (highestRootRankOne K).subgroupOf (adjointGroup .F4 K)) (hcyc : IsCyclic X₀)

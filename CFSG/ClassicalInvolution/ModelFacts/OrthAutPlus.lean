@@ -166,8 +166,7 @@ theorem eq_zero_of_conj_central {V : Type} [AddCommGroup V] [Module F V] {Q : Qu
     (Fr : HypFrame Q m) {i j : Fin m} (hij : i ≠ j) (s t : Bool) (c : F) (κ : spinGroup Q)
     (h : κ * Fr.longRoot hij s t (.ofAdd c) * κ⁻¹ ∈ Subgroup.center (spinGroup Q)) : c = 0 := by
   have hc : Fr.longRoot hij s t (.ofAdd c) ∈ Subgroup.center (spinGroup Q) := by
-    have h1 := Subgroup.Normal.conj_mem
-      (inferInstance : (Subgroup.center (spinGroup Q)).Normal) _ h κ⁻¹
+    have h1 := (inferInstance : (Subgroup.center (spinGroup Q)).Normal).conj_mem _ h κ⁻¹
     have h2 : κ⁻¹ * (κ * Fr.longRoot hij s t (.ofAdd c) * κ⁻¹) * κ⁻¹⁻¹ =
         Fr.longRoot hij s t (.ofAdd c) := by group
     rwa [h2] at h1

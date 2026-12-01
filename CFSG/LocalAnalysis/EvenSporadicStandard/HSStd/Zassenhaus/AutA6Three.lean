@@ -275,7 +275,7 @@ theorem code_mem_cpslList {x : alternatingGroup (Fin 6)}
   refine ⟨(mem_psl29_iff _).1 (psiEquiv.symm g).2, ?_⟩
   simp only [beq_iff_eq]
   rw [← code_mul, ← code_mul]
-  exact congrArg code h2.symm
+  exact congrArg CFSG.QuasithinUnique.A6Facts.code h2.symm
 
 theorem centralizer_commute_of_orderOf_eq_three {x : alternatingGroup (Fin 6)}
     (hx : orderOf x = 3) :

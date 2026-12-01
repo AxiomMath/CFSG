@@ -244,7 +244,7 @@ theorem ggStdSubNormEltData_diag (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 2 ≤ n) 
     rintro _ ⟨y, hy, rfl⟩
     have h1 := blockSU_le_centralizer hSconst hσx hy
     rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-    rw [← map_mul, ← map_mul, h1]
+    exact h1.map π
   have hC := centralizer_map_eq_of_noTorsion π (QuotientGroup.mk'_surjective _) hker hnp
     (hA.2 x hxA)
   have hDn : ∀ c ∈ Subgroup.centralizer ({π x} : Set (LargeEvenProj (unitarySU 2 n K d))),

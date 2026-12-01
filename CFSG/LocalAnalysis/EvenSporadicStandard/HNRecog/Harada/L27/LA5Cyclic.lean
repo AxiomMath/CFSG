@@ -36,7 +36,7 @@ private theorem orbit_span_stable {K W : Type*} [CommRing K] [AddCommGroup W] [M
     (p := fun y _ => σ y ∈ Submodule.span K (Set.range fun i : ℕ => (σ ^ i) u)) ?_ ?_ ?_ ?_ hy
   · rintro z ⟨i, rfl⟩
     refine Submodule.subset_span ⟨i + 1, ?_⟩
-    simp only [pow_succ', Module.End.mul_apply]
+    simp only [pow_succ', mul_apply_eq_comp]
   · simp
   · intro z w _ _ hz hw
     rw [map_add]
@@ -58,7 +58,7 @@ private theorem exists_polynomial_of_mem_span_orbit {K W : Type*} [CommRing K] [
     exact ⟨p + q, by rw [Polynomial.aeval_add, LinearMap.add_apply, hp, hq]⟩
   · rintro a z _ ⟨p, hp⟩
     refine ⟨Polynomial.C a * p, ?_⟩
-    rw [Polynomial.aeval_mul, Polynomial.aeval_C, Module.End.mul_apply, hp]
+    rw [Polynomial.aeval_mul, Polynomial.aeval_C, mul_apply_eq_comp, hp]
     rfl
 
 theorem four_dvd_finrank_of_fpf {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
@@ -71,7 +71,7 @@ theorem four_dvd_finrank_of_fpf {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   let f : Function.End W := fun x => σ x
   have hf : f ^ 5 ^ 1 = 1 := by
     change (fun x : W => σ x) ^[5] = id
-    have h := Module.End.coe_pow σ 5
+    have h := FunLike.coe_pow_eq_iterate σ 5
     rw [h5] at h
     rw [← h]
     rfl
@@ -111,12 +111,12 @@ theorem finrank_span_orbit_eq_four {W : Type*} [AddCommGroup W] [Module (ZMod 2)
     rw [h5]
     rfl
   have hs : ∀ i : ℕ, σ ((σ ^ i) u) = (σ ^ (i + 1)) u := fun i => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   have hσe : σ e = e := by
     have hsimp : σ e = (σ ^ 1) u + (σ ^ 2) u + (σ ^ 3) u + (σ ^ 4) u + (σ ^ 5) u := by
       simp only [e, map_add, hs]
     rw [hsimp, h5u]
-    simp only [e, pow_zero, Module.End.one_apply]
+    simp only [e, pow_zero, one_apply_eq_self]
     abel
   have he0 : e = 0 := hfix e heM hσe
   have h4 : (σ ^ 4) u = -((σ ^ 0) u + (σ ^ 1) u + (σ ^ 2) u + (σ ^ 3) u) := by
@@ -210,7 +210,7 @@ theorem commute_on_orbit_span {K W : Type*} [CommRing K] [AddCommGroup W] [Modul
     | zero => intro y hy; simpa using hy
     | succ i ih =>
         intro y hy
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hMstab _ (ih hy)
   have preserve : ∀ (φ : W →ₗ[K] W), (∀ y, φ (σ y) = σ (φ y)) → φ u ∈ M →
       ∀ y ∈ M, φ y ∈ M := by
@@ -218,10 +218,10 @@ theorem commute_on_orbit_span {K W : Type*} [CommRing K] [AddCommGroup W] [Modul
     refine Submodule.span_induction (p := fun y _ => φ y ∈ M) ?_ ?_ ?_ ?_ hy
     · rintro z ⟨i, rfl⟩
       have hcomm : Commute φ σ :=
-        LinearMap.ext fun y => by simpa [Module.End.mul_apply] using hφ y
+        LinearMap.ext fun y => by simpa [mul_apply_eq_comp] using hφ y
       have hci : φ ((σ ^ i) u) = (σ ^ i) (φ u) := by
         have h := congrArg (fun f : W →ₗ[K] W => f u) (hcomm.pow_right i)
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       rw [hci]
       exact hMpow i hφu
     · simp
@@ -239,10 +239,10 @@ theorem commute_on_orbit_span {K W : Type*} [CommRing K] [AddCommGroup W] [Modul
       ?_ ?_ ?_ ?_ hy
     · rintro z ⟨i, rfl⟩
       have hcomm : Commute φ σ :=
-        LinearMap.ext fun y => by simpa [Module.End.mul_apply] using hφ y
+        LinearMap.ext fun y => by simpa [mul_apply_eq_comp] using hφ y
       have h1 : φ ((σ ^ i) u) = (σ ^ i) (φ u) := by
         have h := congrArg (fun f : W →ₗ[K] W => f u) (hcomm.pow_right i)
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       have h2 : (Polynomial.aeval σ p) ((σ ^ i) u) = (σ ^ i) ((Polynomial.aeval σ p) u) := by
         have hcomm2 : Commute (Polynomial.aeval σ p) (σ ^ i) := by
           have hXi : σ ^ i = Polynomial.aeval σ ((Polynomial.X : Polynomial K) ^ i) :=
@@ -253,7 +253,7 @@ theorem commute_on_orbit_span {K W : Type*} [CommRing K] [AddCommGroup W] [Modul
           rw [← Polynomial.aeval_mul, ← Polynomial.aeval_mul,
             mul_comm p ((Polynomial.X : Polynomial K) ^ i)]
         have h := congrArg (fun f : W →ₗ[K] W => f u) hcomm2
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       rw [h1, h2, hp]
     · simp
     · intro z w _ _ hz hw
@@ -271,7 +271,7 @@ theorem commute_on_orbit_span {K W : Type*} [CommRing K] [AddCommGroup W] [Modul
         Polynomial.aeval σ ph * Polynomial.aeval σ pg
       rw [← Polynomial.aeval_mul, ← Polynomial.aeval_mul, mul_comm pg ph]
     have h := congrArg (fun f : W →ₗ[K] W => f x) hcomm
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   calc
     g (h x) = (Polynomial.aeval σ pg) (h x) := keyg (h x) (hhM x hx)
     _ = (Polynomial.aeval σ pg) ((Polynomial.aeval σ ph) x) := by rw [keyh x hx]

@@ -33,7 +33,7 @@ theorem commV_le_of_perfect627 {L : Subgroup (MulAut Q)} (hperf : Group.IsPerfec
         simp only [ofMul_mul, ofMul_inv]
         abel }
   have h1 : (⟨x, hx⟩ : ↥L) ∈ f.ker :=
-    Abelianization.commutator_subset_ker f Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator
   exact (QuotientGroup.eq_one_iff _).mp h1
 
 theorem fix_commV_of_commute627 {L : Subgroup (MulAut Q)} (hperf : Group.IsPerfect ↥L)

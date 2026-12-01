@@ -102,7 +102,7 @@ theorem qtwoD_isometry_of_reflGen (hm : 4 ≤ m) {H : Subgroup (DVec m ≃ₗ[ZM
   · intro v w
     rfl
   · intro x y _ _ hx hy v w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx, hy]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hx, hy]
   · intro x _ hx v w
     have h := hx (x⁻¹ v) (x⁻¹ w)
     have h1 : x (x⁻¹ v) = v := x.apply_symm_apply v

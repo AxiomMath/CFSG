@@ -18,6 +18,7 @@ theorem eq_one_of_mem_E_of_mem_B {G : Type} [Group G] {E B : Subgroup G}
     (eB : ↥B ≃* alternatingGroup (Fin 5)) (hcardE : Nat.card ↥E = 32)
     (hnorm : ∀ b ∈ B, ∀ e ∈ E, b * e * b⁻¹ ∈ E) {x : G} (hxE : x ∈ E) (hxB : x ∈ B) :
     x = 1 := by
+  have hA5 : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimple : IsSimpleGroup ↥B := eB.isSimpleGroup
   have hN : ((E ⊓ B).subgroupOf B).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢

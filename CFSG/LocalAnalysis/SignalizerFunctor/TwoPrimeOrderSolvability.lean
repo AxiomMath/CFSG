@@ -85,7 +85,7 @@ theorem two_prime_order_solvable
     exact general (Nat.card GroupType) GroupType rfl supported
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ target_card target_supported
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial
     · let := trivial

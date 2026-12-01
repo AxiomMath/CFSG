@@ -111,7 +111,7 @@ theorem step32_of :
     obtain ⟨h, hh, rfl⟩ := hx2
     have hc := mem_centralizer_iff.mp (G2.g2TorusR_le_centralizer_g2RankOne hK
       (mem_subgroupOf.mp hh)) _ (mem_subgroupOf.mp hl)
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hc
   ·

@@ -78,7 +78,7 @@ theorem e8T8_block_cyclic {x y : List ℤ}
     rw [h]
     rfl
   have hcoeff : (X ^ 4 + 1 : ℤ[X]).coeff 0 = 1 := by
-    simp [Polynomial.coeff_one]
+    simp
   have hne : (X ^ 4 + 1 : ℤ[X]).eval (q : ℤ) ≠ 0 := by
     simp only [Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one]
     positivity

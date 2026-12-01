@@ -122,8 +122,8 @@ theorem exists_special_component3 (hQ : (polarBilin Q).Nondegenerate)
       rintro _ ⟨t, ht, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨hDg ⟨t, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have := Subgroup.mem_centralizer_singleton_iff.mp (hcent ht)
-      rw [← map_mul, ← map_mul, this]
+      have hcomm : Commute t ↑x := Subgroup.mem_centralizer_singleton_iff.mp (hcent ht)
+      simpa using hcomm.map (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))
     have hlayer : (((componentImage Q (x : V ≃ₗ[K] V) (minpoly K μ₁)).map
         (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))).subgroupOf C) ≤
         CFSG.layer ↥C := le_sSup hcomp

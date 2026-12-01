@@ -30,10 +30,10 @@ theorem eigen_data (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 4) (Fin 4) F} (hXX : X 
   obtain ⟨Vm, hVm⟩ : ∃ V : Submodule F (Fin 4 → F), V = LinearMap.ker (T + 1) := ⟨_, rfl⟩
   rw [← hVp, ← hVm] at hc ⊢
   have hTp : ∀ v ∈ Vp, T v = (1 : F) • v := fun v hv => by
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [one_smul, hv]
   have hTm : ∀ v ∈ Vm, T v = (-1 : F) • v := fun v hv => by
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := CatFactsL4U4.det_eq_of_isCompl_smul hc hTp hTm
@@ -119,11 +119,11 @@ theorem exists_orthonormal_eigenframe (hp2 : p ≠ 2) (X : unitarySU p f K 4)
   rw [← hVp] at hdp
   rw [← hVm] at hdm
   have hMp : ∀ v ∈ Vp, M *ᵥ v = v := fun v hv => by
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hT,
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hT,
       Matrix.toLin'_apply] at hv
     exact hv
   have hMm : ∀ v ∈ Vm, M *ᵥ v = -v := fun v hv => by
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg, hT, Matrix.toLin'_apply] at hv
     exact hv
   have hsym : ∀ v w, stdHermForm h 4 v w = 0 → stdHermForm h 4 w v = 0 := by

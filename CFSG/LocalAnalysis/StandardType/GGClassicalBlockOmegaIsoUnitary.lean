@@ -315,7 +315,7 @@ lemma ggJSo3_ne_one {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
       exact ha1 ▸ hh
     have hv := primaryProjection_mem hsq hX1 v
     rw [mem_primaryComponent_X_sub_one] at hv
-    rw [ha1, Module.End.mul_apply]
+    rw [ha1, mul_apply_eq_comp]
     exact hv
   have hbε : (b : Matrix ι ι K) * ε = ε := by
     apply (Matrix.toLinAlgEquiv' (R := K) (n := ι)).injective
@@ -646,7 +646,7 @@ private lemma ggJSo3_ker_selfDual {K V : Type} [Field K] [AddCommGroup V] [Modul
     rw [LinearMap.mem_ker] at hv
     have hsum : v = ∑ k ∈ primaryFactors x, primaryProjection x k v := by
       have := LinearMap.congr_fun (sum_primaryProjection hsq) v
-      rw [LinearMap.sum_apply, Module.End.one_apply] at this
+      rw [LinearMap.sum_apply, one_apply_eq_self] at this
       exact this.symm
     rw [hsum]
     refine Submodule.sum_mem _ fun k hk => ?_
@@ -741,7 +741,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_selfDual
               toLinEquiv ι K ((u : ↥(StatedOmega ⇑Φ)) : GL ι K) := by
           rw [← map_mul, ← map_mul, hbb]
         have hv := congrArg (fun e : (ι → K) ≃ₗ[K] (ι → K) => e v) hcomm2
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv
         rw [← hgu]
         exact hv
     · intro v hv
@@ -779,7 +779,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_selfDual
         rw [hwg]
         apply LinearEquiv.ext
         intro v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hcommv v
       · rw [ggOmegaBlk_mem_glFixing_iff]
         intro z

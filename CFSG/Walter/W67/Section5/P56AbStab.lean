@@ -125,8 +125,8 @@ theorem mem_CV_of_quadratic
     rw [hcoe]
     refine Subgroup.mem_inf.mpr ⟨d.V.inv_mem (d.V.pow_mem huV k), ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [show (u ^ k)⁻¹ * x = x * (u ^ k)⁻¹ by
-      rw [← (Commute.inv_left (Commute.pow_left (show Commute x u from hxu).symm k)).eq]]
+    exact (Commute.pow_left (show Commute x u from hxu).symm k).inv_left
+
   have hWZ : ⁅W, Subgroup.zpowers x'⁆ = ⊥ := by
     rw [eq_bot_iff, Subgroup.commutator_le]
     intro w hw z hz

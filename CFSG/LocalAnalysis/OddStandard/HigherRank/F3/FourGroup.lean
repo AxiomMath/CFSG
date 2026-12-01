@@ -59,9 +59,9 @@ theorem exists_fourGroup_of_classBMember
     apply Subtype.ext
     have hx := Subgroup.mem_centralizer_singleton_iff.mp (hLt x.2)
     rw [h] at hx
-    simpa using hx
+    simpa using hx.eq
   have hc : t * (u : G) = (u : G) * t :=
-    (Subgroup.mem_centralizer_singleton_iff.mp (hLt u.2)).symm
+    (Subgroup.mem_centralizer_singleton_iff.mp (hLt u.2)).eq.symm
   set W : Subgroup G := Subgroup.closure ({t, (u : G)} : Set G) with hWdef
   obtain ⟨hW2', hW4'⟩ :=
     Lemma47.fourGroup_closure_pair (β := t) (z := (u : G)) ht2 hu'2 htu_ne.symm hc
@@ -97,18 +97,18 @@ theorem exists_fourGroup_of_classBMember
     rw [Subgroup.mem_centralizer_singleton_iff]
     rcases Subgroup.mem_map.mp hx with ⟨y, hyJ, rfl⟩
     have hy : y ∈ centralizer ({u} : Set ↥L) := CFSG.Open.IsSubnormal.le hJ.subnormal hyJ
-    simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hy).map L.subtype
   have hmapC : (centralizer ({u} : Set ↥L)).map L.subtype =
       L ⊓ centralizer ({(u : G)} : Set G) := by
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy))⟩
+      exact ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp hy).map L.subtype)⟩
     · rintro ⟨hxL, hx⟩
       refine ⟨⟨x, hxL⟩, ?_, rfl⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext
-        (Subgroup.mem_centralizer_singleton_iff.mp hx))
+        (Subgroup.mem_centralizer_singleton_iff.mp hx).eq)
   have hsub_map : CFSG.Open.IsSubnormal (J.map L.subtype)
       ((centralizer ({u} : Set ↥L)).map L.subtype) :=
     CFSG.Open.IsSubnormal.map L.subtype hJ.subnormal

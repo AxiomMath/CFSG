@@ -31,7 +31,7 @@ theorem rckFlagSC_eq_one_of_central_involution {K : Type} [Field K] [CharP K 2]
     have hx2 : x + x = 0 := by rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
     have hSx2 : S x + S x = 0 := by rw [← two_smul K (S x), CharTwo.two_eq_zero, zero_smul]
     have h : N (N x) = (x + x) - (S x + S x) := by
-      simp only [N, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [N, LinearMap.sub_apply, one_apply_eq_self, map_sub]
       rw [hSS' x]
       module
     rw [h, hx2, hSx2, sub_zero]
@@ -46,8 +46,8 @@ theorem rckFlagSC_eq_one_of_central_involution {K : Type} [Field K] [CharP K 2]
         (Spin.spinAction Q g) ((↑S : (σ → K) →ₗ[K] (σ → K)) x) := by
       change S ((Spin.spinAction Q g) x) = (Spin.spinAction Q g) (S x)
       have h := congrArg (fun e : (σ → K) ≃ₗ[K] (σ → K) => e x) hmul
-      simpa only [LinearEquiv.mul_apply] using h
-    simp only [N, LinearMap.sub_apply, Module.End.one_apply, map_sub, happ]
+      simpa only [mul_apply_eq_comp] using h
+    simp only [N, LinearMap.sub_apply, one_apply_eq_self, map_sub, happ]
   by_cases hN0 : N = 0
   · have hS1 : (S : (σ → K) →ₗ[K] (σ → K)) = 1 := sub_eq_zero.mp hN0
     have hmat : Spin.spinMatrix Q z = 1 := by

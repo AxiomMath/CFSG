@@ -199,8 +199,8 @@ theorem frame_layerImg_nbr_z (hs : Std8 Ω K J S R T W z t) (F : T8YY.FrameData 
     ((frame_xMem_z hs F j).mem_tqMembers3 hΩ hz2) (F.ρ j).hRK (frame_rep_le_cen_z hs F j) hPN
     (frame_layerImg_ne_z hs F hij)
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem oddCore_z_commutes_nbr [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
+theorem oddCore_z_commutes_nbr (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
+    [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (hα : alphaOf (Subgroup.closure ({t, z} : Set G)) = ⊥) {M : Subgroup G}
     (hM : M ∈ omegaNbr Ω K) {s : G} (hs' : IsUniqueInvolution M s) {n : G}
@@ -209,7 +209,7 @@ theorem oddCore_z_commutes_nbr [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
   have hnc : ¬ DbarConnected Ω W := T8X.not_dbarConnected_of_ne hs hne
   have hframe := T8YY.exists_fuzzyFrame hs hμ hnc
   have hα' : alphaOf (Subgroup.closure ({s, z} : Set G)) = ⊥ := by
-    rw [(T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM
+    rw [(T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM
       hs.hJ).symm]
     exact hα
   exact CFSG.ClassicalInvolution.Asc77.T8ZZ.oddCore_z_commutes_nbrE hs.hz (T8T.oddCoreOf_layerJoin_le_oddCoreOf_centralizer hΩ z) hα' hn
@@ -225,8 +225,8 @@ theorem conjSub_eq_of_commute {Ω' : Set (Subgroup G)}
   rw [e] at h1
   exact hnt M hM _ ⟨hnΩ, s, hs, h1⟩
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem eq_of_layerImg_eq_z [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
+theorem eq_of_layerImg_eq_z (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
+    [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (hα : alphaOf (Subgroup.closure ({t, z} : Set G)) = ⊥) (F : T8YY.FrameData Ω W K J z t)
     {j : Fin 4} (hj : j ≠ 0) {L : Subgroup G} (hL : T8.XMem Ω z L)
@@ -242,7 +242,7 @@ theorem eq_of_layerImg_eq_z [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
   have hjK : (F.ρ j).K ∈ omegaNbr Ω K := by
     have := F.hadj 0 j (Ne.symm hj)
     rwa [F.h0] at this
-  have hcomm := oddCore_z_commutes_nbr hs hμ hne hα hjK (F.hz j) hn
+  have hcomm := oddCore_z_commutes_nbr hAF hs hμ hne hα hjK (F.hz j) hn
   have hΩn : conjSub n (F.ρ j).K ∈ Ω := hΩ.conjInvariant n _ (F.ρ j).hK
   have := conjSub_eq_of_commute hnt (F.ρ j).hK (F.hz j) hcomm hΩn
   rw [hnK] at this

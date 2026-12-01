@@ -48,16 +48,16 @@ theorem map_inv_eq {f : Vm ≃ₗ[ZMod 2] Vm} {W W' : Submodule (ZMod 2) Vm}
       (Nsub.map (f : Vm →ₗ[ZMod 2] Vm) = Nssub ∧ Nssub.map (f : Vm →ₗ[ZMod 2] Vm) = Nsub))}
   mul_mem' := by
     rintro f g ⟨hf, hf' | hf'⟩ ⟨hg, hg' | hg'⟩
-    · refine ⟨fun v => by rw [LinearEquiv.mul_apply, hf, hg], Or.inl ?_⟩
+    · refine ⟨fun v => by rw [mul_apply_eq_comp, hf, hg], Or.inl ?_⟩
       rw [map_mul_eq, map_mul_eq, hg'.1, hg'.2, hf'.1, hf'.2]
       exact ⟨rfl, rfl⟩
-    · refine ⟨fun v => by rw [LinearEquiv.mul_apply, hf, hg], Or.inr ?_⟩
+    · refine ⟨fun v => by rw [mul_apply_eq_comp, hf, hg], Or.inr ?_⟩
       rw [map_mul_eq, map_mul_eq, hg'.1, hg'.2, hf'.1, hf'.2]
       exact ⟨rfl, rfl⟩
-    · refine ⟨fun v => by rw [LinearEquiv.mul_apply, hf, hg], Or.inr ?_⟩
+    · refine ⟨fun v => by rw [mul_apply_eq_comp, hf, hg], Or.inr ?_⟩
       rw [map_mul_eq, map_mul_eq, hg'.1, hg'.2, hf'.1, hf'.2]
       exact ⟨rfl, rfl⟩
-    · refine ⟨fun v => by rw [LinearEquiv.mul_apply, hf, hg], Or.inl ?_⟩
+    · refine ⟨fun v => by rw [mul_apply_eq_comp, hf, hg], Or.inl ?_⟩
       rw [map_mul_eq, map_mul_eq, hg'.1, hg'.2, hf'.1, hf'.2]
       exact ⟨rfl, rfl⟩
   one_mem' := by

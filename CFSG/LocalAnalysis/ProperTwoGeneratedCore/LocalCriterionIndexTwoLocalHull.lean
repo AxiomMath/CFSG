@@ -89,7 +89,8 @@ theorem local_point_hull_normalized_by_centralizer (z u : G) :
         have hsu := Subgroup.mem_centralizer_singleton_iff.mp hs.2
         have hconj := congrArg (MulAut.conj a) hsu
         have hau : (MulAut.conj a) u = u := by
-          simp only [MulAut.conj_apply, hcomm, mul_assoc, mul_inv_cancel, mul_one]
+          rw [MulAut.conj_apply, hcomm.eq, mul_assoc, mul_inv_cancel, mul_one]
+        show a * s * a⁻¹ * u = u * (a * s * a⁻¹)
         simpa only [map_mul, hau, MulAut.conj_apply, MulEquiv.coe_toMonoidHom] using hconj
     exact hle (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
   constructor

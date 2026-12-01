@@ -14,7 +14,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I167
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
 private theorem i167CS_size_aux1 {N : ℕ} (hN : 0 < N) (hv : 10 ≤ padicValNat 2 N) : 720 < N := by
-  have h1 : 2 ^ padicValNat 2 N ∣ N := pow_padicValNat_dvd
+  have h1 : 2 ^ padicValNat 2 N ∣ N := by simp [Nat.padicValNat_def]
   have h2 : 2 ^ padicValNat 2 N ≤ N := Nat.le_of_dvd hN h1
   have h3 : 2 ^ 10 ≤ 2 ^ padicValNat 2 N := Nat.pow_le_pow_right (by norm_num) hv
   norm_num at h3

@@ -23,7 +23,7 @@ private theorem orbit_ncard_dvd_set_ncard
     t ∣ S.ncard := by
   classical
   induction hcard : S.ncard using Nat.strong_induction_on generalizing S with
-  | h n ih =>
+  | ind n ih =>
       by_cases hS : S = ∅
       · rw [hS] at hcard
         have hn : n = 0 := by

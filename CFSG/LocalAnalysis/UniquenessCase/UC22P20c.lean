@@ -89,7 +89,7 @@ theorem uc22p20c_le_center_of_cyclic_normal {B : Type} [Group B] [Finite B]
   have : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
   have : IsMulCommutative ↥f.range :=
     ⟨⟨fun a b => Subtype.ext (hcomm a b)⟩⟩
-  have : Subsingleton ↥f.range := inferInstance
+  have : Subsingleton ↥f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   intro x hx
   rw [Subgroup.mem_center_iff]
   intro b
@@ -122,6 +122,7 @@ theorem uc22p20c_layer_eq_bot {B : Type} [Group B] [Finite B]
     by_contra hns
     have : Nontrivial ↥K := not_subsingleton_iff_nontrivial.mp hns
     exact Group.IsPerfect.not_isSolvable ↥K inferInstance
+  have : Subsingleton (↥K ⧸ center ↥K) := Quotient.instSubsingletonQuotient _
   exact hab (Subsingleton.elim _ _)
 
 theorem uc22p20c_exists_noncyclic_pCore {B : Type} [Group B] [Finite B]

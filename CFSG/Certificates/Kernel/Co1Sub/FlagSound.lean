@@ -136,7 +136,7 @@ theorem redK_cond (b x : Nat) (e : Bool) : redK b (cond e x 0) = cond e (redK b 
 theorem key4_eq_R (Q : Nat) : key4 Q = key4R (fget Q 0 24) (fget Q 1 24) (fget Q 2 24) (fget Q 3 24) := by
   unfold key4
   simp only [strictN_eq]
-  try rfl
+  rfl
 
 @[expose] def toZ (b : Bool) : ZMod 2 := if b = true then 1 else 0
 

@@ -50,7 +50,7 @@ theorem ReflData.trace_nop_comp_nop [FiniteDimensional K V] {T T' : V ≃ₗ[K] 
 theorem nop_conj (g T : V ≃ₗ[K] V) :
     Nop (g * T * g⁻¹) = (g : V →ₗ[K] V) ∘ₗ Nop T ∘ₗ ((g⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) := by
   ext x
-  simp only [Nop_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_sub]
+  simp only [Nop_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, mul_apply_eq_comp, map_sub]
   have : g ((g⁻¹ : V ≃ₗ[K] V) x) = x := by
     show g (g.symm x) = x
     exact g.apply_symm_apply x

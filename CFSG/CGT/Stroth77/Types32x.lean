@@ -272,7 +272,7 @@ theorem uv_b {m : ℕ} {i F G N : ℤ} (h : Type32x.Data m i F G N) :
     (action h).φuv Torus.b = (4*F*i^2 - 16*F*i - 40*G*i^2 - 120*i^2 : ℤ) • Torus.c +
       (-8*F*i - 26*i^2 : ℤ) • Torus.a + (-4*F*i + 5*i^2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM i F G) (compat_uv m i F G) 2 (4*F*i^2 - 16*F*i - 40*G*i^2 - 120*i^2) (-8*F*i - 26*i^2) (-4*F*i + 5*i^2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff] <;> ring1
 
 theorem u_c {m : ℕ} {i F G N : ℤ} (h : Type32x.Data m i F G N) :
     (action h).φu Torus.c = (-1 : ℤ) • Torus.c := by

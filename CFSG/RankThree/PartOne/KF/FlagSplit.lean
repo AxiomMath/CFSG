@@ -19,9 +19,9 @@ namespace FlagSplit
       map_smul' := map_smul (ρ g)
       invFun := ρ g⁻¹
       left_inv := fun x => by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       right_inv := fun x => by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] }
   map_one' := LinearEquiv.ext fun x => by simp
   map_mul' g h := LinearEquiv.ext fun x => by simp
 

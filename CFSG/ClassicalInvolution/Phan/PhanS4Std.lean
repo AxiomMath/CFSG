@@ -195,13 +195,13 @@ section Points
 
 theorem exists_smul_rep {v : Vec K} (hv : v ≠ 0) (x : Projectivization K (Vec K))
     (hx : x = Projectivization.mk K v hv) : ∃ c : K, c ≠ 0 ∧ x.rep = c • v := by
-  have h : Projectivization.mk K x.rep x.rep_nonzero = Projectivization.mk K v hv := by
+  have h : Projectivization.mk K x.rep x.rep_ne_zero = Projectivization.mk K v hv := by
     rw [Projectivization.mk_rep, hx]
-  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' K _ _ x.rep_nonzero hv).1 h
+  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' K _ _ x.rep_ne_zero hv).1 h
   refine ⟨a, fun h0 => ?_, ha.symm⟩
   subst h0
   simp only [zero_smul] at ha
-  exact x.rep_nonzero ha.symm
+  exact x.rep_ne_zero ha.symm
 
 @[expose] def ffGraph : SimpleGraph (FFPt M) where
   Adj x y := Col M x.1.rep y.1.rep

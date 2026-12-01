@@ -164,7 +164,8 @@ theorem false_of_isKLConfig_of_iotaHom_of_card_four (hF : Nat.card F = (2 ^ 1) ^
   have hψC : ∀ g, ψ g ∈ centralizer ({π (ggInvSU (unitaryInvolution F 2 1) (3 + 2) 1)} : Set X) :=
     fun g => by
       have hg := mem_centralizer_singleton_iff.mp (range_iotaHom_le_centralizer ⟨g, rfl⟩)
-      rw [mem_centralizer_singleton_iff, hψ, MonoidHom.comp_apply, ← map_mul, ← map_mul, hg]
+      rw [mem_centralizer_singleton_iff, hψ, MonoidHom.comp_apply]
+      exact hg.map π
   have hLN : ∀ g ∈ heisR X' P, π (iotaHom g) ∈ N := fun g hg =>
     heisR_le_comap_of_conj_mem hF ψ (fun c' h' hh' => h.kernel.conj_mem _ (hψC c') h' hh')
       (fun P' hP' => h.kernel.commutator_le_of_isPGroup

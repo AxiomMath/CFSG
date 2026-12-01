@@ -69,6 +69,7 @@ theorem card_conjOrbit_mul_card_stab (L : Subgroup G) (z : G) :
         (Equiv.subtypeEquivRight fun x => Subgroup.mem_inf.symm)))
     rw [MulAction.mem_stabilizer_iff, hact, Subgroup.mem_centralizer_singleton_iff,
       mul_inv_eq_iff_eq_mul]
+    exact Iff.rfl
   have hidx := MulAction.index_stabilizer L z
   have hcard := Subgroup.card_mul_index (MulAction.stabilizer L z)
   rw [hidx] at hcard

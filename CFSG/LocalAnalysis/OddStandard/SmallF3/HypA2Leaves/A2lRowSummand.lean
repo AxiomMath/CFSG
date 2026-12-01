@@ -45,7 +45,7 @@ theorem embLin_one : S.embLin 1 = 1 := by
 theorem embLin_mul (T₁ T₂ : Module.End K U) :
     S.embLin (T₁ * T₂) = S.embLin T₁ * S.embLin T₂ := by
   ext x
-  simp only [embLin_apply, Module.End.mul_apply, map_add, S.coords_incl, map_sub]
+  simp only [embLin_apply, mul_apply_eq_comp, map_add, S.coords_incl, map_sub]
   abel
 
 @[expose] noncomputable def embHom {G : Type*} [Group G] (ρ : G →* Module.End K U) :
@@ -134,7 +134,7 @@ theorem hasKey_of_commute (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V}
     (hg : g * S.Phi (LinearEquiv.neg K) = S.Phi (LinearEquiv.neg K) * g) : S.HasKey g := by
   intro x
   have h := congrArg (fun m : V ≃ₗ[K] V => m x) hg
-  simp only [LinearEquiv.mul_apply, Phi_neg_apply, map_add, map_sub, map_neg] at h
+  simp only [mul_apply_eq_comp, Phi_neg_apply, map_add, map_sub, map_neg] at h
   have h4 := add_left_cancel h
   have h3 : (2 : K) • g (S.incl (S.coords x)) = (2 : K) • S.incl (S.coords (g x)) := by
     rw [two_smul, two_smul]
@@ -188,10 +188,10 @@ theorem conj_Phi {g : V ≃ₗ[K] V} (hg : S.HasKey g) (B : U ≃ₗ[K] U) :
     apply (S.actEquiv hg).injective
     rw [LinearEquiv.apply_inv_apply', actEquiv_apply, ← hg.coords_apply,
       LinearEquiv.apply_inv_apply']
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Phi_apply, Phi_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Phi_apply, Phi_apply, map_add,
     LinearEquiv.apply_inv_apply', hg.apply_incl, hc]
   congr 2
-  rw [← actEquiv_apply S hg, map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [← actEquiv_apply S hg, map_sub, mul_apply_eq_comp, mul_apply_eq_comp,
     LinearEquiv.apply_inv_apply']
 
 end A2lSummand

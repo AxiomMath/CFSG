@@ -254,7 +254,7 @@ theorem isCoatom_semidirect_eq (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 : 
     intro y
     constructor
     · rintro ⟨y', hy', rfl⟩
-      refine ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y' hy' _, ?_⟩
+      refine ⟨⟨x, hx⟩ * y' * ⟨x, hx⟩⁻¹, Subgroup.Normal.conj_mem (H := E) y' hy' ⟨x, hx⟩, ?_⟩
       simp
     · rintro ⟨y', hy', hy'eq⟩
       have hyM : y ∈ M := by
@@ -264,7 +264,7 @@ theorem isCoatom_semidirect_eq (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) (hq5 : 
         rw [this]
         exact M.mul_mem (M.mul_mem (M.inv_mem hx) y'.2) hx
       refine ⟨⟨y, hyM⟩, ?_, rfl⟩
-      have h1 := Subgroup.Normal.conj_mem (inferInstance : E.Normal) y' hy' ⟨x, hx⟩⁻¹
+      have h1 := Subgroup.Normal.conj_mem (H := E) y' hy' ⟨x, hx⟩⁻¹
       have h2 : (⟨x, hx⟩⁻¹ * y' * (⟨x, hx⟩⁻¹)⁻¹ : M) = ⟨y, hyM⟩ := by
         apply Subtype.ext
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]

@@ -133,7 +133,6 @@ theorem exists_fixed_pair_of_noEigen [Finite K] {k : Subfield K} {σ : K ≃+* K
         rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_pow,
           Matrix.SpecialLinearGroup.coe_pow, hAsl, hBsl]
       rw [← hc, Matrix.SpecialLinearGroup.map_apply_coe, hcoe]
-      rfl
     have hscal : ∃ c₀ : k, A ^ i₀ * B ^ j₀ = c₀ • (1 : Matrix (Fin n) (Fin n) k) := by
       refine ⟨M ⟨0, hn0⟩ ⟨0, hn0⟩, ?_⟩
       rw [← hM]

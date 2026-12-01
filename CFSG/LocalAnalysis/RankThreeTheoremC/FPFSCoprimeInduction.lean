@@ -55,7 +55,7 @@ theorem exists_fixed_of_jointGen
   rw [Fin.sum_univ_eq_sum_range (fun i => ((x : Module.End K V) ^ i) u) p, map_sum]
   have h1 : ∀ i : ℕ, (x : Module.End K V) (((x : Module.End K V) ^ i) u) =
       ((x : Module.End K V) ^ (i + 1)) u := fun i => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   simp only [h1]
   obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
   rw [Finset.sum_range_succ, Finset.sum_range_succ' (fun i => ((x : Module.End K V) ^ i) u)]
@@ -211,7 +211,7 @@ theorem klCore_nonabelian (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) [NeZer
         · rw [hbot]
           exact bot_le
         intro v hv
-        rw [LinearMap.mem_eqLocus, Module.End.one_apply]
+        rw [LinearMap.mem_eqLocus, one_apply_eq_self]
         have h1 := apply_eq_smul_of_mem_jointGen (p := 2) hq.out hq2 hAq hv ⟨_, hcA a ha b hb⟩
         rw [hcon μ hbot a b ha hb, one_smul] at h1
         exact h1
@@ -247,7 +247,7 @@ theorem klCore_nonabelian (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) [NeZer
       | zero => intro v hv; simpa using hv
       | succ k ih =>
         intro v hv
-        rw [pow_succ', Units.val_mul, Module.End.mul_apply]
+        rw [pow_succ', Units.val_mul, mul_apply_eq_comp]
         exact hUx _ (ih v hv)
     have hinv : x⁻¹ = x ^ (p - 1) := by
       rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel hp0, hxp]
@@ -265,7 +265,7 @@ theorem klCore_nonabelian (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) [NeZer
     change (x : Module.End K V) (((g : (Module.End K V)ˣ) : Module.End K V)
       (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) w)) =
         ((x * (g : (Module.End K V)ˣ) * x⁻¹ : (Module.End K V)ˣ) : Module.End K V) w
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hx'P : x' ^ p = 1 := by
     apply Units.ext
     refine LinearMap.ext fun w => Subtype.ext ?_
@@ -364,7 +364,7 @@ theorem klCore_nonabelian (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hqp : q ≠ p) [NeZer
         have hc := hker _ (mul_mem (mul_mem (mul_mem ht₀ hs₀) (inv_mem ht₀)) (inv_mem hs₀))
         obtain ⟨w, hw⟩ := exists_ne (0 : U)
         have h1 := congrArg (fun F : (Module.End K U)ˣ => (((F : Module.End K U) w : U) : V)) hc
-        simp only [Units.val_one, Module.End.one_apply] at h1
+        simp only [Units.val_one, one_apply_eq_self] at h1
         have h2 := apply_eq_smul_of_mem_jointGen (p := 2) hq.out hq2 hAq w.2
           ⟨t₀ * s₀ * t₀⁻¹ * s₀⁻¹, hcA s₀ hs₀ t₀ ht₀⟩
         change ((t₀ * s₀ * t₀⁻¹ * s₀⁻¹ : (Module.End K V)ˣ) : Module.End K V) w = (w : V) at h1

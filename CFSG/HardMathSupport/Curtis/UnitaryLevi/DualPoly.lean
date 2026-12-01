@@ -192,7 +192,7 @@ theorem reverse_X_sub_C {K : Type*} [Field K] (b : K) :
   rw [coeff_reverse, h]
   rcases i with _ | _ | i
   · rw [revAt_le (by omega)]
-    simp [coeff_one, coeff_X]
+    simp [coeff_X]
   · rw [revAt_le (by omega)]
     simp [coeff_one, coeff_X]
   · rw [revAt_eq_self_of_lt (by omega)]

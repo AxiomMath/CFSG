@@ -20,7 +20,7 @@ theorem exists_orderOf_four_psl2_of_seven {F : Type*} [Field F] (h7 : (7 : F) = 
     rw [Matrix.SpecialLinearGroup.coe_pow, pow_two]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [M, Matrix.mul_apply, Fin.sum_univ_two]
-    all_goals linear_combination h7
+    linear_combination h7
   have hM4 : ((M ^ 4 : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       !![-1, 0; 0, -1] := by
     have : M ^ 4 = M ^ 2 * M ^ 2 := by group

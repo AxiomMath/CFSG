@@ -1008,7 +1008,7 @@ theorem lift_elemAb {p : ℕ} [hp : Fact p.Prime] (P : Subgroup Y) [P.Normal]
     rintro y ⟨hyB, hyP⟩
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.1 hyB
     have hbP : b ∈ P := by
-      have h := Subgroup.Normal.conj_mem inferInstance _ hyP x₀⁻¹
+      have h := Subgroup.Normal.conj_mem _ hyP x₀⁻¹
       rw [hconj_apply, inv_inv] at h
       have e : x₀⁻¹ * (x₀ * b * x₀⁻¹) * x₀ = b := by group
       rw [e] at h

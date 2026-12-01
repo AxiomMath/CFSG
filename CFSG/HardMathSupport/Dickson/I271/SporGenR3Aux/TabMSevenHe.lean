@@ -96,7 +96,7 @@ theorem wordProd_eq_one_of_rotate {G : Type*} [Group G] (x : ℕ → G) (w : Lis
 
 theorem heRelLetters : TauCeti.Sporadic.hePresentation.relatorLetters = heRels := by
   simp [TauCeti.GroupPresentation.relatorLetters_def, TauCeti.GroupPresentation.relators_def,
-    TauCeti.Sporadic.hePresentation, TauCeti.GroupPresentation.generatorCount, FreeGroup.invRev,
+    TauCeti.Sporadic.hePresentation, FreeGroup.invRev,
     heRels]
 
 theorem heMacC_spell : ∀ i < heMacW.length,

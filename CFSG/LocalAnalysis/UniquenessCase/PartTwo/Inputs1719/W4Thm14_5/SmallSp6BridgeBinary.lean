@@ -73,7 +73,7 @@ private theorem factorsFinrankLe_extend_comp_conj
       apply LinearMap.ext
       intro w
       change ρ g (ρ (g⁻¹ * a * g) w) = ρ a (ρ g w)
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
   let f := extendScalars_map k β.toIntertwiningMap

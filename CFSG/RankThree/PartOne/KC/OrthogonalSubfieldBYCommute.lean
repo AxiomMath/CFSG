@@ -167,8 +167,8 @@ theorem commute_eichler (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBilin Q₀
       (matrixLinearEquiv (glIncl k x.val) v)) =
     matrixLinearEquiv (glIncl k x.val) (matrixLinearEquiv g.val.left
       (coordinateFieldMap d g.val.right v))
-  rw [coordinateFieldMap_matrix, ← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, hcomm',
-    matrixLinearEquiv_mul, LinearEquiv.mul_apply]
+  rw [coordinateFieldMap_matrix, ← mul_apply_eq_comp, ← matrixLinearEquiv_mul, hcomm',
+    matrixLinearEquiv_mul, mul_apply_eq_comp]
 
 end Commute
 

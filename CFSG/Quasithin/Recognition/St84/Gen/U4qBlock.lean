@@ -78,7 +78,7 @@ private theorem q2Mat_gram [CharP K 2] (h : UnitaryFieldData 2 m K)
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;>
     rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [q2Mat_apply, one_apply, hypGram_apply, hCc] <;> grind
+    simp [q2Mat_apply, hypGram_apply, hCc] <;> grind
 
 private noncomputable def q2Elt [CharP K 2] (h : UnitaryFieldData 2 m K)
     (C : Matrix (Fin 2) (Fin 2) K) (hC : C ∈ hermA m K) : hypSU h 2 0 :=
@@ -95,7 +95,7 @@ private theorem q2Elt_mem_radQ [CharP K 2] (h : UnitaryFieldData 2 m K)
     (hC : C ∈ hermA m K) : q2Elt h C hC ∈ radQ2 h := by
   change IsQ2Mat (q2Mat C)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [q2Mat_apply, one_apply]
+    simp [q2Mat_apply]
 
 private theorem sq_eq_one_of_mem_radQ2 (h : UnitaryFieldData 2 m K) {g : hypSU h 2 0}
     (hg : g ∈ radQ2 h) : g ^ 2 = 1 := by
@@ -121,7 +121,7 @@ private theorem q2Blk_q2Elt [CharP K 2] (h : UnitaryFieldData 2 m K)
     q2Blk h (q2Elt h C hC) = C := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [q2Blk, coe_q2Elt, q2Mat_apply, one_apply]
+    simp [q2Blk, coe_q2Elt, q2Mat_apply]
 
 private theorem q2Blk_one (h : UnitaryFieldData 2 m K) :
     q2Blk h (1 : hypSU h 2 0) = 0 := by
@@ -135,7 +135,7 @@ private theorem coe_eq_q2Mat_of_mem_radQ2 (h : UnitaryFieldData 2 m K)
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;>
     rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [q2Blk, q2Mat_apply, one_apply, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
+    simp [q2Blk, q2Mat_apply, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12]
 
 theorem q2Blk_mem_herm [CharP K 2] (h : UnitaryFieldData 2 m K)
     {q : hypSU h 2 0} (hq : q ∈ radQ2 h) : q2Blk h q ∈ hermA m K := by
@@ -148,25 +148,25 @@ theorem q2Blk_mem_herm [CharP K 2] (h : UnitaryFieldData 2 m K)
   · have e := congrFun (congrFun hgram if1) if1
     rw [Matrix.mul_apply, sum_ix] at e
     simp only [mul_hypGram_apply, transpose_apply, map_apply] at e
-    simp [q2Mat_apply, one_apply, hypGram_apply, ie1, ie2, if1, if2] at e
+    simp [q2Mat_apply, hypGram_apply, ie1, ie2, if1, if2] at e
     rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at e
     exact e.symm
   · have e := congrFun (congrFun hgram if1) if2
     rw [Matrix.mul_apply, sum_ix] at e
     simp only [mul_hypGram_apply, transpose_apply, map_apply] at e
-    simp [q2Mat_apply, one_apply, hypGram_apply, ie1, ie2, if1, if2] at e
+    simp [q2Mat_apply, hypGram_apply, ie1, ie2, if1, if2] at e
     rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at e
     exact e.symm
   · have e := congrFun (congrFun hgram if2) if1
     rw [Matrix.mul_apply, sum_ix] at e
     simp only [mul_hypGram_apply, transpose_apply, map_apply] at e
-    simp [q2Mat_apply, one_apply, hypGram_apply, ie1, ie2, if1, if2] at e
+    simp [q2Mat_apply, hypGram_apply, ie1, ie2, if1, if2] at e
     rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at e
     exact e.symm
   · have e := congrFun (congrFun hgram if2) if2
     rw [Matrix.mul_apply, sum_ix] at e
     simp only [mul_hypGram_apply, transpose_apply, map_apply] at e
-    simp [q2Mat_apply, one_apply, hypGram_apply, ie1, ie2, if1, if2] at e
+    simp [q2Mat_apply, hypGram_apply, ie1, ie2, if1, if2] at e
     rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at e
     exact e.symm
 

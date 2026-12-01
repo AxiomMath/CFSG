@@ -172,18 +172,20 @@ section Arith
 theorem padicValNat_three_pow_sub_one {N : ℕ} (hN : N % 3 = 1) (hN1 : 1 < N) {m : ℕ}
     (hm : m ≠ 0) :
     padicValNat 3 (N ^ m - 1) = padicValNat 3 (N - 1) + padicValNat 3 m := by
-  have h := padicValNat.pow_sub_pow (p := 3) (by decide) (x := N) (y := 1) hN1
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (x := N) (y := 1) hN1
     (by omega) (by omega) hm
-  simpa using h
+  simpa only [Nat.padicValNat_def, one_pow] using h
 
 theorem padicValNat_three_small : padicValNat 3 2 = 0 ∧ padicValNat 3 4 = 0 ∧
     padicValNat 3 6 = 1 := by
   refine ⟨?_, ?_, ?_⟩
-  · exact padicValNat.eq_zero_of_not_dvd (by norm_num)
-  · exact padicValNat.eq_zero_of_not_dvd (by norm_num)
-  · have : (6 : ℕ) = 3 * 2 := by norm_num
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat_self,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  · rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (by norm_num)
+  · rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (by norm_num)
+  · have h6 : (6 : ℕ) = 3 * 2 := by norm_num
+    rw [h6, Nat.padicValNat_def, Nat.multiplicity_mul (p := 3) (by norm_num) (by norm_num),
+      Nat.multiplicity_self (by norm_num), multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem padicValNat_sp6 {N : ℕ} (hN : N % 3 = 1) (hN1 : 1 < N) :
     padicValNat 3 (N ^ (3 ^ 2) * ∏ j ∈ Finset.Icc 1 3, (N ^ (2 * j) - 1)) =
@@ -197,15 +199,27 @@ theorem padicValNat_sp6 {N : ℕ} (hN : N % 3 = 1) (hN1 : 1 < N) :
   have h4 := hne 4 (by norm_num)
   have h6 := hne 6 (by norm_num)
   have hN0 : N ≠ 0 := by omega
-  have hNp : padicValNat 3 (N ^ (3 ^ 2)) = 0 := by
-    rw [padicValNat.pow N (3 ^ 2), padicValNat.eq_zero_of_not_dvd (by omega), mul_zero]
+  have hNp : multiplicity 3 (N ^ (3 ^ 2)) = 0 := by
+    rw [Nat.multiplicity_pow (p := 3) N (3 ^ 2),
+      multiplicity_eq_zero_of_not_dvd (by omega), mul_zero]
   obtain ⟨s2, s4, s6⟩ := padicValNat_three_small
-  have v2 := padicValNat_three_pow_sub_one hN hN1 (m := 2) (by norm_num)
-  have v4 := padicValNat_three_pow_sub_one hN hN1 (m := 4) (by norm_num)
-  have v6 := padicValNat_three_pow_sub_one hN hN1 (m := 6) (by norm_num)
-  simp only [show 2 * 1 = 2 by norm_num, show 2 * 2 = 4 by norm_num, show 2 * 3 = 6 by norm_num]
-  rw [padicValNat.mul (pow_ne_zero _ hN0) (mul_ne_zero h2 (mul_ne_zero h4 h6)),
-    padicValNat.mul h2 (mul_ne_zero h4 h6), padicValNat.mul h4 h6, hNp, v2, v4, v6, s2, s4, s6]
+  have s2' : multiplicity 3 2 = 0 := by simpa only [Nat.padicValNat_def] using s2
+  have s4' : multiplicity 3 4 = 0 := by simpa only [Nat.padicValNat_def] using s4
+  have s6' : multiplicity 3 6 = 1 := by simpa only [Nat.padicValNat_def] using s6
+  have v2 : multiplicity 3 (N ^ 2 - 1) = multiplicity 3 (N - 1) + multiplicity 3 2 := by
+    simpa only [Nat.padicValNat_def] using
+      padicValNat_three_pow_sub_one hN hN1 (m := 2) (by norm_num)
+  have v4 : multiplicity 3 (N ^ 4 - 1) = multiplicity 3 (N - 1) + multiplicity 3 4 := by
+    simpa only [Nat.padicValNat_def] using
+      padicValNat_three_pow_sub_one hN hN1 (m := 4) (by norm_num)
+  have v6 : multiplicity 3 (N ^ 6 - 1) = multiplicity 3 (N - 1) + multiplicity 3 6 := by
+    simpa only [Nat.padicValNat_def] using
+      padicValNat_three_pow_sub_one hN hN1 (m := 6) (by norm_num)
+  simp only [show 2 * 1 = 2 by norm_num, show 2 * 2 = 4 by norm_num,
+    show 2 * 3 = 6 by norm_num, Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (pow_ne_zero _ hN0) (mul_ne_zero h2 (mul_ne_zero h4 h6)),
+    Nat.multiplicity_mul h2 (mul_ne_zero h4 h6), Nat.multiplicity_mul h4 h6, hNp, v2, v4, v6,
+    s2', s4', s6']
   ring
 
 end Arith
@@ -220,7 +234,7 @@ theorem factorization_statedSp_three (hN : Nat.card F % 3 = 1) :
   have hN1 : 1 < Nat.card F := Finite.one_lt_card
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp 3,
     Nat.factorization_def _ Nat.prime_three]
-  exact padicValNat_sp6 hN hN1
+  simpa only [Nat.padicValNat_def] using padicValNat_sp6 hN hN1
 
 theorem exists_unit_orderOf_three_pow :
     ∃ ζ : Fˣ, orderOf ζ = 3 ^ padicValNat 3 (Nat.card F - 1) := by
@@ -228,7 +242,7 @@ theorem exists_unit_orderOf_three_pow :
   have hcard : Nat.card Fˣ = Nat.card F - 1 := Nat.card_units F
   have hdvd : 3 ^ padicValNat 3 (Nat.card F - 1) ∣ orderOf g := by
     rw [hg, hcard]
-    exact pow_padicValNat_dvd
+    simpa only [Nat.padicValNat_def] using pow_multiplicity_dvd 3 (Nat.card F - 1)
   refine ⟨g ^ (orderOf g / 3 ^ padicValNat 3 (Nat.card F - 1)), ?_⟩
   exact orderOf_pow_orderOf_div (by rw [hg]; exact Nat.card_pos.ne') hdvd
 

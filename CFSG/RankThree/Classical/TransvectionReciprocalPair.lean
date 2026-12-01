@@ -28,7 +28,7 @@ theorem IsTransvectionWith.pow_apply {t : V ≃ₗ[F] V} {v : V} {f : Module.Dua
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, ht.2.2.2, map_add, map_smul, ht.2.2.1, smul_eq_mul,
+    rw [pow_succ', mul_apply_eq_comp, ih, ht.2.2.2, map_add, map_smul, ht.2.2.1, smul_eq_mul,
       mul_zero, add_zero]
     push_cast
     module
@@ -36,7 +36,7 @@ theorem IsTransvectionWith.pow_apply {t : V ≃ₗ[F] V} {v : V} {f : Module.Dua
 theorem commutatorElement_apply_of_transvection {t₁ t₂ : V ≃ₗ[F] V} {v w : V}
     {f g : Module.Dual F V} (h₁ : IsTransvectionWith t₁ v f) (h₂ : IsTransvectionWith t₂ w g)
     (hgv : g v = 0) (x : V) : ⁅t₁, t₂⁆ x = x + (f w * g x) • v := by
-  rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
     h₂.inv_apply, h₁.inv_apply, h₂.2.2.2, h₁.2.2.2]
   simp only [map_sub, map_smul, map_add, h₁.2.2.1, h₂.2.2.1, hgv, smul_eq_mul, mul_zero,
     sub_zero]
@@ -72,7 +72,7 @@ theorem exists_mem_apply_center_ne_zero {H : Subgroup (V ≃ₗ[F] V)}
     · intro x hx
       exact hx
     · intro a b _ _ ha hb x hx
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact ha _ (hb x hx)
   have hW : W = ⊤ := by
     refine (hirr W hinv).resolve_left fun hbot => ?_
@@ -241,10 +241,10 @@ theorem exists_mem_of_det_eq_one {H : Subgroup (V ≃ₗ[ZMod p] V)} {t₁ t₂ 
     · rintro A A' - - ⟨h, hh, hU, hL, hM⟩ ⟨h', hh', hU', hL', hM'⟩
       have hU'' : ∀ x ∈ Submodule.span (ZMod p) {v, w},
           (h * h') x ∈ Submodule.span (ZMod p) {v, w} := fun x hx => by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact hU _ (hU' x hx)
       refine ⟨h * h', H.mul_mem hh hh', hU'', fun x hx => by
-        rw [LinearEquiv.mul_apply, hL' x hx, hL x hx], ?_⟩
+        rw [mul_apply_eq_comp, hL' x hx, hL x hx], ?_⟩
       rw [Matrix.SpecialLinearGroup.coe_mul, ← hM, ← hM', ← LinearMap.toMatrix_comp]
       congr 1
   have hdet : (LinearMap.toMatrix B B φ).det = 1 := by rw [LinearMap.det_toMatrix, hφ]

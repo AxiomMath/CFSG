@@ -177,8 +177,8 @@ theorem odd_symplectic_scalar_square_centralizer_structure {ℓ f : ℕ} (hℓ :
         ⟨hg.2, fun v w => ?_⟩, fun ⟨hgc, hgBE⟩ => ⟨fun v w => ?_, hgc⟩⟩⟩
       · rw [hBE, hBE, altFieldForm_eq_iff hAns]
         refine ⟨hg.1 v w, ?_⟩
-        rw [← Module.End.mul_apply, ← commute_of_mem_similitudeCentralizer hg,
-          Module.End.mul_apply, hg.1]
+        rw [← mul_apply_eq_comp, ← commute_of_mem_similitudeCentralizer hg,
+          mul_apply_eq_comp, hg.1]
       · have h3 := hgBE v w
         rw [hBE, hBE, altFieldForm_eq_iff hAns] at h3
         exact h3.1
@@ -198,8 +198,8 @@ theorem odd_symplectic_scalar_square_centralizer_structure {ℓ f : ℕ} (hℓ :
         fun g => ⟨fun hg => ⟨hg.2, fun v w => ?_⟩, fun ⟨hgc, hghf⟩ => ⟨fun v w => ?_, hgc⟩⟩⟩
       · rw [hhf, hhf, hermFieldForm_eq_iff hAns]
         refine ⟨?_, hg.1 v w⟩
-        rw [← Module.End.mul_apply (A : Module.End K V), ← commute_of_mem_similitudeCentralizer hg,
-          Module.End.mul_apply, hg.1]
+        rw [← mul_apply_eq_comp (A : Module.End K V), ← commute_of_mem_similitudeCentralizer hg,
+          mul_apply_eq_comp, hg.1]
       · have h3 := hghf v w
         rw [hhf, hhf, hermFieldForm_eq_iff hAns] at h3
         exact h3.2

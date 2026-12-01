@@ -15,14 +15,14 @@ variable {H : Type*} [Group H] [Finite H] {Ω : Type*} [Finite Ω] [MulAction H 
 theorem factorization_3024_three : (3024 : ℕ).factorization 3 = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three,
-    show (3024 : ℕ) = 3 ^ 3 * 112 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    show (3024 : ℕ) = 3 ^ 3 * 112 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_378_two : (378 : ℕ).factorization 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Nat.factorization_def _ Nat.prime_two, show (378 : ℕ) = 2 * 189 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat_self,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.Prime.multiplicity_self,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem no_E27_of_card_3024 {C : Subgroup H} (hC : Nat.card C = 3024)
     {y : H} (hyC : y ∈ C) (hy : orderOf y = 9)

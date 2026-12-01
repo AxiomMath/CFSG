@@ -345,14 +345,15 @@ theorem psl_centralizer_component {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
   have hGLcent : ∀ H : SpecialLinearGroup (Fin n) K, H ∈ CA → toGL H ∈
       Subgroup.centralizer ({a} : Set (GL (Fin n) K)) := by
     intro H hH
-    have hH' : H * A = A * H := Subgroup.mem_centralizer_singleton_iff.mp hH
-    rw [Subgroup.mem_centralizer_singleton_iff, ha, ← map_mul, ← map_mul, hH']
+    have hH' : Commute H A := Subgroup.mem_centralizer_singleton_iff.mp hH
+    rw [Subgroup.mem_centralizer_singleton_iff, ha]
+    exact hH'.map toGL
   have hB'CA : B' ≤ CA := by
     intro g hg
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    have h1 : toGL g ∈ Subgroup.centralizer ({a} : Set (GL (Fin n) K)) := hBC hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ha, ← map_mul, ← map_mul] at h1
-    exact SpecialLinearGroup.toGL_injective h1
+    have h1 : Commute (toGL g) (toGL A) := by
+      simpa [ha] using Subgroup.mem_centralizer_singleton_iff.mp (hBC hg)
+    exact Commute.of_map SpecialLinearGroup.toGL_injective h1
   have hB'nc : ¬ B' ≤ (proj n K).ker := by
     intro hle
     apply not_le_center_of_isQuasisimple hB'q
@@ -365,9 +366,8 @@ theorem psl_centralizer_component {n : ℕ} {K : Type} [Field K] [Finite K] [Cha
     Subgroup.centralizer ({proj n K A} : Set (projectiveSL n K)) with hCx
   have hC0Cx : C0 ≤ Cx := by
     rintro _ ⟨H, hH, rfl⟩
-    have hH' : H * A = A * H := Subgroup.mem_centralizer_singleton_iff.mp hH
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, hH']
+    have hH' : Commute H A := Subgroup.mem_centralizer_singleton_iff.mp hH
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hH'.map (proj n K))
   have hD₀C0 : D₀ ≤ C0 := Subgroup.map_mono hB'CA
   have hconj1 : ∀ g ∈ Cx, ∀ h ∈ C0, g * h * g⁻¹ ∈ C0 := by
     intro g hg h hh
@@ -423,16 +423,13 @@ theorem exists_centralizer_component_of_mulEquiv {T P : Type*} [Group T] [Group 
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective D e.symm.toMonoidHom e.symm.injective) hq
   · rintro _ ⟨d, hd, rfl⟩
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hle hd)
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    apply e.injective
-    simpa using h1
+    have h1 : Commute d (e x) := Subgroup.mem_centralizer_singleton_iff.mp (hle hd)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      (Commute.of_map e.injective (by simpa using h1))
   · let ψ : ↥(Subgroup.centralizer ({x} : Set T)) →* ↥(Subgroup.centralizer ({e x} : Set P)) :=
       (e.toMonoidHom.comp (Subgroup.centralizer ({x} : Set T)).subtype).codRestrict _ fun g => by
-        have h1 := Subgroup.mem_centralizer_singleton_iff.mp g.2
-        refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-        change e g * e x = e x * e g
-        rw [← map_mul, ← map_mul, h1]
+        have h1 : Commute (g : T) x := Subgroup.mem_centralizer_singleton_iff.mp g.2
+        exact Subgroup.mem_centralizer_singleton_iff.mpr (h1.map e)
     have hH : (D.map e.symm.toMonoidHom).subgroupOf (Subgroup.centralizer ({x} : Set T)) =
         (D.subgroupOf (Subgroup.centralizer ({e x} : Set P))).comap ψ := by
       ext g

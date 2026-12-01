@@ -206,7 +206,7 @@ theorem conjVLinearMap_mul (hcomm : ⁅J z, J z⁆ = Subgroup.zpowers z)
   let : CommGroup (QuotientV.V z) := commGroupV hcomm
   let : Module (ZMod 2) (Additive (QuotientV.V z)) := moduleV hcomm hJ
   ext v
-  rw [Module.End.mul_apply, conjVLinearMap_apply, conjVLinearMap_apply, conjVLinearMap_apply,
+  rw [mul_apply_eq_comp, conjVLinearMap_apply, conjVLinearMap_apply, conjVLinearMap_apply,
     map_mul]
   rfl
 
@@ -283,7 +283,7 @@ theorem fixSubmodule_eq_ker (hcomm : ⁅J z, J z⁆ = Subgroup.zpowers z)
   let : CommGroup (QuotientV.V z) := commGroupV hcomm
   let : Module (ZMod 2) (Additive (QuotientV.V z)) := moduleV hcomm hJ
   ext v
-  rw [mem_fixSubmodule_iff, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [mem_fixSubmodule_iff, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero, mem_autFixedSubgroup]
   change conjVA z x (Additive.toMul v) = Additive.toMul v ↔
     conjVLinearMap hcomm hJ x v = v

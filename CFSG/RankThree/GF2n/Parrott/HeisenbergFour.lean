@@ -118,14 +118,14 @@ variable (ρ : E →* (M →ₗ[ZMod 2] M))
 
 private theorem mem_ker_sub_one {g : E} {v : M} :
     v ∈ LinearMap.ker (ρ g - 1) ↔ ρ g v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private theorem rho_mul_apply (g h : E) (v : M) : ρ (g * h) v = ρ g (ρ h v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 private theorem rho_pow_three {g : E} (hg : g ^ 3 = 1) (v : M) : ρ g (ρ g (ρ g v)) = v := by
   have h : ρ (g * (g * g)) v = v := by
-    rw [← pow_three, hg, map_one, Module.End.one_apply]
+    rw [← pow_three, hg, map_one, one_apply_eq_self]
   rwa [rho_mul_apply, rho_mul_apply] at h
 
 private noncomputable def normMap (g : E) : M →ₗ[ZMod 2] M := 1 + ρ g + ρ g * ρ g

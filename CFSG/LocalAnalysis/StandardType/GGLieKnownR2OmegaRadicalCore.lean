@@ -55,7 +55,7 @@ private theorem core_fixes_siegelY {K V : Type} [Field K] [AddCommGroup V] [Modu
   | one => intro v hv; rfl
   | mul a b _ _ ha hb =>
     intro v hv
-    rw [LinearEquiv.mul_apply, hb v hv, ha v hv]
+    rw [mul_apply_eq_comp, hb v hv, ha v hv]
   | inv a _ ha =>
     intro v hv
     apply a.injective
@@ -91,7 +91,7 @@ private theorem core_sub_mem_siegelY {K V : Type} [Field K] [AddCommGroup V] [Mo
         core_polar_eq_zero_of_mem_siegelY h hbv hx, add_zero]
     have hav : a (b v) - b v ∈ siegelY K P.e P'.e := ha (b v) hbpol
     have hsplit : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [hsplit]
     exact Submodule.add_mem _ hav hbv
   | inv a ha_mem ha_ih =>
@@ -120,7 +120,7 @@ private theorem core_dev_mul {K V : Type} [Field K] [AddCommGroup V] [Module K V
   have hhv : h' v - v ∈ siegelY K P.e P'.e := core_sub_mem_siegelY h hh v hv
   have hgfix := core_fixes_siegelY h hg
   have hsplit : h' v = v + (h' v - v) := by abel
-  rw [LinearEquiv.mul_apply, hsplit, map_add, hgfix (h' v - v) hhv]
+  rw [mul_apply_eq_comp, hsplit, map_add, hgfix (h' v - v) hhv]
   abel
 
 private theorem core_dev_inv {K V : Type} [Field K] [AddCommGroup V] [Module K V]
@@ -218,7 +218,7 @@ private theorem core_axisRadical_sub_mem_perp {K V : Type} [Field K] [AddCommGro
   | mul a b _ _ ha hb =>
     intro v
     have hsplit : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [hsplit]
     exact Submodule.add_mem _ (ha (b v)) (hb v)
   | inv a _ ha =>
@@ -246,7 +246,7 @@ private theorem core_siegelGroup_fixes_perp {K V : Type} [Field K] [AddCommGroup
   | one => intro z hz; rfl
   | mul a b _ _ ha hb =>
     intro z hz
-    rw [LinearEquiv.mul_apply, hb z hz, ha z hz]
+    rw [mul_apply_eq_comp, hb z hz, ha z hz]
   | inv a _ ha =>
     intro z hz
     apply a.injective
@@ -274,7 +274,7 @@ private theorem core_siegelGroup_sub_mem_Y {K V : Type} [Field K] [AddCommGroup 
   | mul a b _ _ ha hb =>
     intro v
     have hsplit : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [hsplit]
     exact Submodule.add_mem _ (ha (b v)) (hb v)
   | inv a _ ha =>
@@ -312,7 +312,7 @@ theorem orthSiegelCore_le_centralizer {K V : Type} [Field K] [AddCommGroup V] [M
   have hysub := core_axisRadical_sub_mem_perp h hy v
   have hrfix := core_siegelGroup_fixes_perp hr
   have hrsub := core_siegelGroup_sub_mem_Y h hr v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have h1 : spinAction Q r (spinAction Q y v) =
       spinAction Q r v + (spinAction Q y v - v) := by
     have hsplit : spinAction Q y v = v + (spinAction Q y v - v) := by abel

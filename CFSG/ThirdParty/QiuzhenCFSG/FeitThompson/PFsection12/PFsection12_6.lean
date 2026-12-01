@@ -403,7 +403,9 @@ public theorem theorem_12_6_theorem_6_8_hypothesis_of_TI
         · exact hx.1
         · change ((x : (⊤ : Subgroup L)) : L) ∈ Section2.elementCentralizer (r0 : L)
           rw [Section2.elementCentralizer]
-          exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [r0] using hxcommL)
+          refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+          rw [commute_iff_eq]
+          simpa [r0] using hxcommL
       have hxBotL : ((x : (⊤ : Subgroup L)) : L) ∈ (⊥ : Subgroup L) := by
         simpa [hcent r0 hr0ne] using hxL
       exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp hxBotL))
@@ -558,9 +560,8 @@ public theorem theorem_12_6_hypothesis_6_4_of_exponent_case
   have hnilQuot :
       Section6.nilpotentQuotient (⊥ : Subgroup L) (H.subgroupOf L) :=
     Section6.theorem_6_8_nilpotentQuotient_bot (H.subgroupOf L) _hHnorm hnilLocal
-  have hsolvLocal : Group.IsSolvable (H.subgroupOf L) := by
-    let : Group.IsNilpotent (H.subgroupOf L) := hnilLocal
-    exact IsNilpotent.to_isSolvable
+  have hsolvLocal : Group.IsSolvable (H.subgroupOf L) :=
+    @Group.IsNilpotent.to_isSolvable (H.subgroupOf L) _ hnilLocal
   have h61 :
       Section6.hypothesis_6_1_statement (H.subgroupOf L) S τ :=
     ⟨h52, _hHnorm, hsolvLocal, hSbot⟩

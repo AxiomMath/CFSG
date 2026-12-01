@@ -65,7 +65,7 @@ theorem siegelLin_zero : F.siegelLin 0 = 1 := by
 theorem siegelLin_add [Fact p.Prime] {w₁ w₂ : Fin m → ZMod p} (h₁ : f w₁ F.s = 0)
     (h₂ : f w₂ F.s = 0) : F.siegelLin (w₁ + w₂) = F.siegelLin w₁ * F.siegelLin w₂ := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   rw [F.siegelLin_apply, F.siegelLin_apply (x := F.siegelLin w₂ x)]
   rw [F.siegelLin_f_s h₂ x, F.siegelLin_f_orth h₁ x]
   rw [F.siegelLin_apply]
@@ -195,7 +195,7 @@ theorem siegel_neg_smul {v : Fin m → ZMod p} (hv : f v v = -2) (hvs : f v F.s 
     have h2 : (2 : ZMod p)⁻¹ * (-2) = -1 := by
       rw [show (-2 : ZMod p) = -(2 * 1) by ring, mul_neg, mul_one, inv_mul_cancel₀ F.two_ne]
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, F.siegelLin_apply, orthReflLin_apply, orthReflLin_apply]
+    rw [mul_apply_eq_comp, F.siegelLin_apply, orthReflLin_apply, orthReflLin_apply]
     simp only [map_add, map_smul, map_neg, LinearMap.add_apply, LinearMap.smul_apply,
       LinearMap.neg_apply, smul_eq_mul, hv, hsv]
     match_scalars

@@ -104,7 +104,7 @@ theorem jHom_eq_one_imp [CharP K 2] (P : Matrix.SpecialLinearGroup (Fin 2) K)
   have hJ : jOp (P : Matrix (Fin 2) (Fin 2) K) = 1 := by
     rw [← jHom_val, h, Units.val_one]
   have hfix : ∀ v : V K, jOp (P : Matrix (Fin 2) (Fin 2) K) v = v := fun v => by
-    rw [hJ, Module.End.one_apply]
+    rw [hJ, one_apply_eq_self]
   obtain ⟨b1, hb1⟩ := exists_pr_theta_one (K := K)
   have hb2 : pr (shift (-theta) b1) theta = -1 := pr_shift_neg isRoot_theta hb1
   have hs : shift theta (shift (-theta) b1) = b1 := shift_shift_neg isRoot_theta hb1
@@ -217,11 +217,11 @@ theorem e7_odd_disj [CharP K 2] {r s : V K ≃ₗ[K] V K} (hr : IsRt5 r) (hs : I
   have hvA : ∀ u : V K, act7 e (act7 gr u) = act7 (e7Data_valid.xm K theta a) (act7 e u) := by
     intro u
     have h := congrArg (fun f : V K ≃ₗ[K] V K => f u) hA
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hvB : ∀ u : V K, act7 e (act7 gs u) = act7 (e7Data_valid.xm K (-theta) b) (act7 e u) := by
     intro u
     have h := congrArg (fun f : V K ≃ₗ[K] V K => f u) hB
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   rw [Submodule.eq_bot_iff]
   intro w hw
   obtain ⟨hw1, hw2⟩ := Submodule.mem_inf.mp hw
@@ -229,14 +229,14 @@ theorem e7_odd_disj [CharP K 2] {r s : V K ≃ₗ[K] V K} (hr : IsRt5 r) (hs : I
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hw1
     subst hu
     refine LinearMap.mem_range.mpr ⟨a • act7 e u, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, map_smul]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, map_smul]
     rw [hvA u, act7_xm]
     abel
   have hmem2 : act7 e w ∈ LinearMap.range (e7Data.rootOp K (-theta)) := by
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hw2
     subst hu
     refine LinearMap.mem_range.mpr ⟨b • act7 e u, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, map_smul]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, map_smul]
     rw [hvB u, act7_xm]
     abel
   rw [rootOp_range_eq_supported (K := K) isRoot_theta, Finsupp.mem_supported'] at hmem1

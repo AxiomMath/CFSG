@@ -30,7 +30,7 @@ theorem thetaOrbit_eq_iterOrbit {ρ : Equiv.Perm (Fin τ.rank)} {ω : WeylGroup 
     | zero => intro α; simp
     | succ m ih =>
       intro α
-      rw [pow_succ', Module.End.mul_apply, ih, hDθ, Function.iterate_succ_apply']
+      rw [pow_succ', mul_apply_eq_comp, ih, hDθ, Function.iterate_succ_apply']
   ext β
   constructor
   · rintro ⟨m, hm⟩

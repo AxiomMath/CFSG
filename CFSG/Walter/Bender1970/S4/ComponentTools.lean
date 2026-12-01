@@ -107,7 +107,7 @@ theorem mem_centralizer_of_conj_mem {x g j : G}
       _ = x * (g * j * g⁻¹) := h1
       _ = (g * x * g⁻¹) * (g * j * g⁻¹) := by rw [h2, mul_inv_cancel_right]
       _ = g * (x * j) * g⁻¹ := by group
-  simpa using h3
+  simpa [Commute, SemiconjBy] using h3
 
 omit [Finite G] in
 theorem le_commutator_zpowers_of_not_le_centralizer {L : Subgroup G}

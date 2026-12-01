@@ -99,7 +99,7 @@ theorem isPermSp_rho_sl2W :
     Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) x y = _
   rw [coe_rho, coe_sl2W, coe_sl2W_inv, CharTwo.neg_eq]
   rcases x with x | x <;> rcases y with y | y <;> fin_cases x <;> fin_cases y <;>
-    simp [pairMat, Matrix.fromBlocks, Equiv.swap_apply_def]
+    simp [Function.swap, pairMat, Matrix.fromBlocks, Equiv.swap_apply_def]
 
 omit [CharP K 2] in
 theorem IsPermSp.conj_torusHom_mem {n : StatedSp 2 K} {π : Equiv.Perm (Fin 2 ⊕ Fin 2)}

@@ -49,8 +49,9 @@ theorem omega_units_conj_eq {U : (Matrix (Fin 4) (Fin 4) (ZMod 2))ˣ} {A B : Mat
       Matrix (Fin 4) (Fin 4) (ZMod 2)) = B := by
   rw [h, mul_assoc, Units.mul_inv, mul_one]
 
-theorem leafOmega4MinusOfOrth [DSLeaf LeafFaithfulA5]
-    [DSLeaf LeafShort2OfA5] [DSLeaf LeafM3] [DSLeaf LeafAlt5OfOrth] : LeafOmega4MinusOfOrth := by
+theorem leafOmega4MinusOfOrth (_hFaithfulA5 : DSLeaf LeafFaithfulA5)
+    (_hShort2OfA5 : DSLeaf LeafShort2OfA5) (_hM3 : DSLeaf LeafM3)
+    (_hAlt5OfOrth : DSLeaf LeafAlt5OfOrth) : LeafOmega4MinusOfOrth := by
   intro G _ _ L hq hc he hn hnat
   classical
   have hF : Certificates.A5GL42.Facts := a5Facts
@@ -118,7 +119,7 @@ theorem leafOmega4MinusOfOrth [DSLeaf LeafFaithfulA5]
     rfl
   have hRAinj : Function.Injective RA := by
     rw [← MonoidHom.ker_eq_bot_iff]
-    have : IsSimpleGroup Alt5 := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup Alt5 := alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (MonoidHom.ker RA) with h | h
     · exact h
     · exfalso

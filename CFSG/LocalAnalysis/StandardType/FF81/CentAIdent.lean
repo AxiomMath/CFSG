@@ -92,7 +92,8 @@ private theorem caIdent_reindex_jGL (n : ℕ) :
       Matrix.SpecialLinearGroup.coe_GL_coe_matrix, CFSG.StandardType.coe_ggInvSL,
       CFSG.StandardType.ggInvMatrix, CFSG.StandardType.ggInvNil_apply, Matrix.add_apply,
       Matrix.one_apply, caIdent_idx_inl, caIdent_idx_B, caIdent_idx_C]
-  all_goals (split_ifs <;> simp_all; try omega)
+  all_goals (split_ifs <;> simp_all)
+  all_goals omega
 
 private noncomputable def caIdent_reindexGL (n : ℕ) :
     GL (Fin (n + 3)) (ZMod 2) ≃* GL (BlkIdx 1 (n + 1)) (ZMod 2) :=
@@ -176,7 +177,6 @@ private theorem caIdent_commutator_mul_mul {Γ : Type*} [Group Γ] {a₁ a₂ z�
   have hz : ⁅z₁, z₂⁆ = 1 := h₅.commutator_eq
   have h := TauCeti.commutatorElement_mul_mul_eq_mul_of_commute (a := a₁) (b := z₁)
     (c := a₂) (d := z₂) h₂.symm h₃
-    (by rw [hz]; exact Commute.one_right _)
     (by rw [hz]; exact Commute.one_right _)
   rw [hz, mul_one] at h
   exact h

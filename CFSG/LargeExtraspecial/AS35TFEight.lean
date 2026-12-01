@@ -137,19 +137,19 @@ theorem fiveEight (hS : S.SixHyp) {g : G} (ht : g * S.z * g⁻¹ ∈ S.DSet)
     rw [Nat.card_perm, hcard4]
     decide
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp hPermSol
-  have hEder : ∀ j, CFSG.layer X ≤ derivedSeries X j := by
+  have hEder : ∀ j, CFSG.layer X ≤ Subgroup.derivedSeries X j := by
     intro j
     induction j with
     | zero =>
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact le_top
     | succ j ih =>
-      rw [derivedSeries_succ, ← CFSG.LocalCores.layer_perfect]
+      rw [Subgroup.derivedSeries_succ, ← CFSG.LocalCores.layer_perfect]
       exact commutator_mono ih ih
   have hEK : CFSG.layer X ≤ Φ.ker := by
     rw [← Subgroup.map_eq_bot_iff, eq_bot_iff]
-    calc (CFSG.layer X).map Φ ≤ (derivedSeries X n).map Φ := map_mono (hEder n)
-      _ ≤ derivedSeries _ n := map_derivedSeries_le_derivedSeries Φ n
+    calc (CFSG.layer X).map Φ ≤ (Subgroup.derivedSeries X n).map Φ := map_mono (hEder n)
+      _ ≤ Subgroup.derivedSeries _ n := Subgroup.map_derivedSeries_le_derivedSeries Φ n
       _ = ⊥ := hn
   have hE : CFSG.layer X = ⊥ := by
     have hE2 : IsPGroup 2 (CFSG.layer X) := hK2.to_le hEK

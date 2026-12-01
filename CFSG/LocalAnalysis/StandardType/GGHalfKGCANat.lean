@@ -124,7 +124,7 @@ theorem ggKGCANat_center
         simpa only [add_sub_cancel_left] using hsub
       exact (smul_ne_zero hfgv hv) hc
     have hcomm := congrArg (fun e : W ≃ₗ[GGKGCF] W => e v) (hg h)
-    simp only [LinearEquiv.mul_apply] at hcomm
+    simp only [mul_apply_eq_comp] at hcomm
     rw [hfix] at hcomm
     exact hhy hcomm.symm
 

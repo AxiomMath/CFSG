@@ -26,7 +26,7 @@ theorem reflection_conj_reflection {w u : U} {τ φ : Module.Dual (ZMod p) U} (h
     Module.reflection hτ * Module.reflection hφ * Module.reflection hτ =
       Module.reflection (conj_pairing hτ hφ) := by
   ext x
-  simp only [LinearEquiv.mul_apply, Module.reflection_apply, LinearMap.sub_apply,
+  simp only [mul_apply_eq_comp, Module.reflection_apply, LinearMap.sub_apply,
     LinearMap.smul_apply, map_sub, map_smul, smul_eq_mul, hτ]
   module
 
@@ -382,7 +382,7 @@ private theorem gammaP_babc_action {v : Fin 3 → U} {φ : Fin 3 → Module.Dual
     (Module.reflection (hφ 1) * Module.reflection (hφ 0) * Module.reflection (hφ 1) *
         Module.reflection (hφ 2)) (v 2) = -2 • v 0 - 4 • v 1 - v 2 := by
   refine ⟨?_, ?_, ?_⟩ <;>
-    · (simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+    · (simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
         hφ 0, hφ 1, hφ 2, h01, h02, h10, h12, h20, h21]; module)
 
 omit [Module.Finite (ZMod p) U] in
@@ -552,7 +552,7 @@ private theorem isRefl_conj_of_isRefl (hp : p ≠ 2) {t g : U ≃ₗ[ZMod p] U} 
     simp [LinearMap.comp_apply, hφ]
   refine (isRefl_iff hp _).mpr ⟨g v, φ.comp (g.symm : U →ₗ[ZMod p] U), hφ', ?_⟩
   ext x
-  simp [LinearEquiv.mul_apply, Module.reflection_apply, LinearMap.comp_apply]
+  simp [Module.reflection_apply, LinearMap.comp_apply]
 
 theorem exists_orderOf_mul_eq_max_gammaP (hp : p ≠ 2) (ha : IsRefl p a) (hb : IsRefl p b)
     (hc : IsRefl p c) (hab : orderOf (a * b) = 4) (hbc : orderOf (b * c) = 4)
@@ -953,7 +953,7 @@ private theorem restrictHom_433 {H : Subgroup (U ≃ₗ[ZMod p] U)} {va vb vc : 
   · refine restrictHom_eq_of_basis3 g ha ?_ ?_ ?_ <;> rw [permMap_apply_basis, hg, hg]
     exacts [xa0, xa1, xa2]
   · refine restrictHom_eq_of_basis3 g hb ?_ ?_ ?_ <;>
-      rw [LinearEquiv.mul_apply, diagMap_apply_basis, map_smul, permMap_apply_basis,
+      rw [mul_apply_eq_comp, diagMap_apply_basis, map_smul, permMap_apply_basis,
         Submodule.coe_smul, hg, hg]
     · rw [hpu0, hζ]; exact xb0
     · rw [hpu1, hζi]; exact xb1
@@ -1158,7 +1158,7 @@ private theorem commutatorSpace_closure_pair_le {a c : U ≃ₗ[ZMod p] U} :
       intro v
       have h1 := ihx (y v)
       have h2 := ihy v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       rw [show x (y v) - v = (x (y v) - y v) + (y v - v) by abel]
       exact add_mem h1 h2
     | inv x _ ihx =>

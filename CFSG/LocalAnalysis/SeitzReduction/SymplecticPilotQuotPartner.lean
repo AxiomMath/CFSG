@@ -387,7 +387,8 @@ theorem false_of_spPartnerShapeQuot (hset : SeitzSetting G L) {m f : ℕ} (hKc :
       intro h0
       apply hP₀
       intro y _
-      rw [mem_centralizer_singleton_iff, h0, one_mul, mul_one]
+      rw [mem_centralizer_singleton_iff, h0]
+      exact Commute.one_right y
     have hx'1 : x' ≠ 1 := by
       intro h1
       have h2 : x = 1 := congrArg Subtype.val h1

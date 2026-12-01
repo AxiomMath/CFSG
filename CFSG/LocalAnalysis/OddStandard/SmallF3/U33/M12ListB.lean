@@ -55,7 +55,7 @@ private lemma comap_centralizer_singleton (φ : M12Mod →* G) (hφ : Function.I
     rw [map_mul, map_mul]
     exact h
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    simpa using h.map φ
 
 private lemma centralizer_range_inf (φ : M12Mod →* G) (hφ : Function.Injective φ)
     (m : M12Mod) :
@@ -66,6 +66,9 @@ private lemma centralizer_range_inf (φ : M12Mod →* G) (hφ : Function.Injecti
 namespace M12Mod
 
 private def ma : M12Mod := mx₁ ^ 2 * mlam
+
+private instance instDecidableCommuteM12 (a b : M12Mod) : Decidable (Commute a b) :=
+  decidable_of_iff (a * b = b * a) (commute_iff_eq a b).symm
 
 private lemma four_mul_check :
     ∀ (a b : Fin 4) (i j : Fin 2) (c d : Fin 4) (k l : Fin 2),

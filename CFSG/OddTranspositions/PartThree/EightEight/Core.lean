@@ -24,8 +24,8 @@ open CFSG.Timmesfeld.Bridge.Asc72
     ¬ Group.IsSolvable (Halpha D hC.alpha) →
     FaithfulOnBlocks hC.alpha →
     ¬ CFSG.OddTranspositions.QZ.O4PairData G D →
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2
 
 theorem theorem8_8Quot_of_core
     (h : EightEightCore) : Theorem8_8Quot := by

@@ -158,7 +158,7 @@ theorem SplitFourModel.commute_of_inner [CharP K 2] (hQ : (polarBilin Q).Nondege
     exact congrArg (fun a : orthDerived Q => (a : V ≃ₗ[K] V) v) h7
   have h9 := h8 (S u)
   rw [AddEquiv.symm_apply_apply, map_mul, map_mul, map_inv] at h9
-  rw [h9, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply]
+  rw [h9, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.symm_apply_apply]
   rfl
 
 theorem SplitFourModel.symm_mem_fixed {S : V ≃+ V} (hSx : ∀ v, S (x v) = x (S v))

@@ -27,7 +27,7 @@ theorem L_apply_eq_self {m : ℕ} {ρ : PG (m + 2) →* (V ≃ₗ[ZMod 2] V)} (h
     exact h.apply_eq_self_of_perp v₀_ne_zero herm_v₀_v₀ hw.1 hw.2.1 hw.2.2.1 hv
   | one => simp
   | mul x y _ _ ihx ihy =>
-    rw [map_mul, LinearEquiv.mul_apply, ihy hv, ihx hv]
+    rw [map_mul, mul_apply_eq_comp, ihy hv, ihx hv]
   | inv x hxL ihx =>
     have hxv : x⁻¹ • v₀ m = v₀ m := smul_v₀_of_mem_L (Subgroup.inv_mem (L m) hxL)
     have hw : rs ρ x⁻¹ v ∈ lineA ρ (v₀ m) := by
@@ -35,7 +35,7 @@ theorem L_apply_eq_self {m : ℕ} {ρ : PG (m + 2) →* (V ≃ₗ[ZMod 2] V)} (h
       rwa [hxv] at this
     calc rs ρ x⁻¹ v = rs ρ x (rs ρ x⁻¹ v) := (ihx hw).symm
       _ = v := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
 
 theorem sq_mem_L {m : ℕ} (hm : 2 ≤ m) {g : SUid frob (m + 2)} (hg : g • v₀ m = v₀ m) :
@@ -58,8 +58,8 @@ theorem sq_apply_eq_self_of_fix {ρ : PG n →* (V ≃ₗ[ZMod 2] V)} (h : ZSHyp
     rwa [hk] at this
   have e := h.L_apply_eq_self hL hkv
   have e2 : (k * g * k⁻¹) ^ 2 = k * g ^ 2 * k⁻¹ := by rw [_root_.sq, _root_.sq]; group
-  rw [e2, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    ← LinearEquiv.mul_apply (rs ρ k⁻¹), ← map_mul, inv_mul_cancel, map_one] at e
+  rw [e2, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    ← mul_apply_eq_comp (rs ρ k⁻¹), ← map_mul, inv_mul_cancel, map_one] at e
   exact (rs ρ k).injective e
 
 end ZSHyp

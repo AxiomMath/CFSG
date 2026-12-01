@@ -28,7 +28,7 @@ theorem smul_pointFamily_of_centralizes [Finite K] (hK : Nat.card K = 3) (β : M
   obtain ⟨c, hc⟩ := mem_scalars.mp hgg
   set φ := toLinEquiv _ K g.val with hφ
   have hφ2 : ∀ v, φ (φ v) = c • v := fun v => by
-    rw [← hc v, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply]
+    rw [← hc v, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
   have hφO : φ ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
     toLinEquiv_mem_orthogonalGroup g
   obtain ⟨-, a, -, ha⟩ := exists_hypPair_and_aniso hK (nondegenerate_polarBilin_quadPlus 4 K)

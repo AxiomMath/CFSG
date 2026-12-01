@@ -48,7 +48,7 @@ theorem commute_of_mem_lift [CFSG.IsElementaryAbelian 2 A] {s t : SL(3, F)} (hs2
         _ = (s * s) * (t * t) := by group
         _ = 1 := by rw [hs2, ht2, one_mul]
     · show a (b u) = ρ (s * t) u
-      rw [map_mul, Module.End.mul_apply, hb u, ha]
+      rw [map_mul, mul_apply_eq_comp, hb u, ha]
   inv_mem' := by
     rintro t ⟨ht2, a, haA, ha⟩
     rw [inv_eq_of_mul_eq_one_right ht2]

@@ -67,17 +67,19 @@ theorem sec8t84_sylow_model {G : Type} [Group G] [Finite G] {L P : Subgroup G} (
     rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h with h1 | h2
     · exact hZodd.not_two_dvd_nat h1
     · exact (by norm_num : ¬ 2 ∣ (25515 : ℕ)) h2
-  have hprod_val : padicValNat 2 (Nat.card (center ↥L) * 25515) = 0 :=
-    padicValNat.eq_zero_of_not_dvd hprod_not_two
+  have hprod_val : multiplicity 2 (Nat.card (center ↥L) * 25515) = 0 :=
+    multiplicity_eq_zero_of_not_dvd hprod_not_two
+  have hrel_val : multiplicity 2 (P.relIndex L) = 0 :=
+    multiplicity_eq_zero_of_not_dvd hP.2.2
   have hn_eq : n = 7 := by
     have heq : 2 ^ n * P.relIndex L = 2 ^ 7 * (Nat.card (center ↥L) * 25515) := by
       rw [← hn, hmul, hLcard]
       ring
-    have hpad := congrArg (padicValNat 2) heq
-    rw [padicValNat_base_pow_mul (p := 2) (n := P.relIndex L) (by norm_num : 1 < 2) hrel_ne n,
-      padicValNat_base_pow_mul (p := 2) (n := Nat.card (center ↥L) * 25515)
+    have hpad := congrArg (fun k => multiplicity 2 k) heq
+    rw [multiplicity_base_pow_mul (p := 2) (n := P.relIndex L) (by norm_num : 1 < 2) hrel_ne n,
+      multiplicity_base_pow_mul (p := 2) (n := Nat.card (center ↥L) * 25515)
         (by norm_num : 1 < 2) hprod_ne 7,
-      padicValNat.eq_zero_of_not_dvd hP.2.2, hprod_val] at hpad
+      hrel_val, hprod_val] at hpad
     omega
   have hcard : Nat.card ↥P = 2 ^ 7 := by
     rw [hn, hn_eq]

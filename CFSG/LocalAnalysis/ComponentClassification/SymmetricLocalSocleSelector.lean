@@ -31,7 +31,7 @@ theorem map_centralizer_singleton_of_injective (f : A →* B) (hf : Function.Inj
   constructor
   · rintro ⟨c, hc, rfl⟩
     refine ⟨⟨c, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hc]
+    exact (mem_centralizer_singleton_iff.mp hc).map f
   · rintro ⟨⟨c, rfl⟩, h⟩
     refine ⟨c, mem_centralizer_singleton_iff.mpr (hf ?_), rfl⟩
     rw [map_mul, map_mul]

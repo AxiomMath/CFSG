@@ -41,9 +41,9 @@ theorem six_thirteen_A_normalizes {X B : Subgroup (LGL 2 V)}
           rw [← hfixD] at hu ⊢
           intro d hd
           have hgd : d * g = g * d := Subgroup.mem_centralizer_iff.1 hgD d hd
-          calc d (g u) = (d * g) u := (LinearEquiv.mul_apply d g u).symm
+          calc d (g u) = (d * g) u := (mul_apply_eq_comp d g u).symm
             _ = (g * d) u := by rw [hgd]
-            _ = g (d u) := LinearEquiv.mul_apply g d u
+            _ = g (d u) := mul_apply_eq_comp g d u
             _ = g u := by rw [hu d hd]
         have hpresi : ∀ u ∈ fixSub B, g⁻¹ u ∈ fixSub B := by
           intro u hu
@@ -53,9 +53,9 @@ theorem six_thirteen_A_normalizes {X B : Subgroup (LGL 2 V)}
             have := Subgroup.mem_centralizer_iff.1
               ((Subgroup.centralizer (D : Set (LGL 2 V))).inv_mem hgD) d hd
             simpa using this
-          calc d (g⁻¹ u) = (d * g⁻¹) u := (LinearEquiv.mul_apply d g⁻¹ u).symm
+          calc d (g⁻¹ u) = (d * g⁻¹) u := (mul_apply_eq_comp d g⁻¹ u).symm
             _ = (g⁻¹ * d) u := by rw [hgd]
-            _ = g⁻¹ (d u) := LinearEquiv.mul_apply g⁻¹ d u
+            _ = g⁻¹ (d u) := mul_apply_eq_comp g⁻¹ d u
             _ = g⁻¹ u := by rw [hu d hd]
         refine ⟨Subgroup.mem_top _, ?_⟩
         apply le_antisymm
@@ -88,7 +88,7 @@ theorem six_thirteen_A_commutator_centralizes {X B : Subgroup (LGL 2 V)}
   have hxif : x⁻¹ f ∈ fixSub B := hnorm x⁻¹ (X.inv_mem hx) f hf
   have hbxif : b (x⁻¹ f) = x⁻¹ f := hxif b hb
   rw [commutatorElement_def]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hbinvf, hbxif]
   exact x.apply_symm_apply f
 

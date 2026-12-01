@@ -146,8 +146,9 @@ private lemma plh_centralizer_map (χ : V ≃ₗ[k] W) (t : V ≃ₗ[k] V) :
     rw [ha]
     have hg' : LinearEquiv.autCongr χ t * g = g * LinearEquiv.autCongr χ t :=
       (Subgroup.mem_centralizer_iff.mp hg) (LinearEquiv.autCongr χ t) (by simp)
-    have hc := congrArg (LinearEquiv.autCongr χ).symm hg'
-    simpa [MulEquiv.coe_toMonoidHom] using hc
+    refine (LinearEquiv.autCongr χ).injective ?_
+    simp only [map_mul, MulEquiv.apply_symm_apply]
+    exact hg'
 
 omit [FiniteDimensional k V] [FiniteDimensional k W] in
 theorem torE₀_map_autCongr (hχ : ∀ v, Q' (χ v) = Q v) :

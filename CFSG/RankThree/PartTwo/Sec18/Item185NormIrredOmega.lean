@@ -495,7 +495,7 @@ theorem omega_sylowSignModel {b c : GaloisField 2 1}
   unfold SylowSignModel
   refine ⟨omegaZs, omegaTt, omegaSs, omega_wreath, ?_, omega_card_wreathW hbc, ?_⟩
   · rw [omega_card_wreathW hbc, omega_factorization hbc]
-    all_goals norm_num
+    norm_num
   · intro w
     exact CFSG.RankThree.PartTwo.Sec8.Item812Res12.conj_vecElt_of_sgn omega_wreath omega_sign0
       omega_sign1 omega_sign2 w

@@ -141,7 +141,7 @@ theorem ggWAut_orth_norm [Module.Finite (ZMod 3) V] (hn : 2 ≤ Module.finrank (
         · exact ⟨a, haR, Or.inl fun v => rfl⟩
         · refine ⟨r * r₀⁻¹, R.mul_mem hrR (R.inv_mem hr₀R), Or.inr fun v => ?_⟩
           have haeq : a = (r * r₀⁻¹) * m := by rw [hr, ht_eq]; group
-          calc a v = (r * r₀⁻¹) (m v) := by rw [haeq, LinearEquiv.mul_apply]
+          calc a v = (r * r₀⁻¹) (m v) := by rw [haeq, mul_apply_eq_comp]
             _ = (r * r₀⁻¹) (-v) := by rw [hm_apply]
             _ = -((r * r₀⁻¹) v) := map_neg _ v
     have hs_class : t₁ ∈ R ∨ t₂ ∈ R := by
@@ -213,7 +213,7 @@ theorem ggWAut_orth_norm [Module.Finite (ZMod 3) V] (hn : 2 ≤ Module.finrank (
     have hconj : a * s * a⁻¹ = ZS.owCr_orthRefl Q (a u) hau := by
       refine LinearEquiv.ext fun v => ?_
       calc (a * s * a⁻¹) v = a (s (a.symm v)) := by
-              simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+              simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
         _ = a (ZS.owCr_orthRefl Q u hu (a.symm v)) := by rw [hsu]
         _ = a (a.symm v - (QuadraticMap.polarBilin Q (a.symm v) u / Q u) • u) := by
               rw [ZS.owCr_orthRefl_apply]

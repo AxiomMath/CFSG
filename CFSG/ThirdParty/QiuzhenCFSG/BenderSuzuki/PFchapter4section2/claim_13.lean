@@ -106,7 +106,7 @@ public theorem claim_13
   have hden := hcoord_denominator_nonzero
   intro i
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
       intro hi hle
       cases i with
       | zero => omega

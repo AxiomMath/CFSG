@@ -15,7 +15,7 @@ open scoped Matrix
 
 theorem sA_mul (A B : GL6) : sA A * sA B = sA (A * B) := by
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply, sA_apply, Units.val_mul, mul_inv_rev, Matrix.transpose_mul,
+  simp only [mul_apply_eq_comp, sA_apply, Units.val_mul, mul_inv_rev, Matrix.transpose_mul,
     Matrix.mulVec_mulVec]
 
 theorem sA_one : sA 1 = 1 := by
@@ -27,7 +27,7 @@ theorem kN_mul_sA (B : GL6) (N : M6) :
     kN N * sA B = sA B * kN (((B⁻¹ : GL6) : M6) * N * ((B⁻¹ : GL6) : M6)ᵀ) := by
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨x, y⟩ := v
-  simp only [LinearEquiv.mul_apply, kN_apply, sA_apply]
+  simp only [mul_apply_eq_comp, kN_apply, sA_apply]
   refine Prod.ext rfl ?_
   simp only [Matrix.mulVec_add, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, Units.mul_inv,
     Matrix.one_mul]
@@ -47,7 +47,7 @@ theorem sk_inj {A A' : GL6} {N N' : M6} (h : sA A * kN N = sA A' * kN N') : A = 
   have hA : A = A' := by
     refine Units.ext (Matrix.ext fun i j => ?_)
     have h1 := congrArg (fun f : V12 ≃ₗ[ZMod 2] V12 => (f (0, Pi.single j 1)).2 i) h
-    simpa [LinearEquiv.mul_apply, kN_apply, sA_apply, Matrix.mulVec_single_one] using h1
+    simpa [mul_apply_eq_comp, kN_apply, sA_apply, Matrix.mulVec_single_one] using h1
   subst hA
   refine ⟨rfl, ?_⟩
   have h2 : kN N = kN N' := mul_left_cancel h

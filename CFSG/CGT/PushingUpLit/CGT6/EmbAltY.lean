@@ -35,11 +35,14 @@ private theorem altY_order_ne {m k : ℕ} (hm : 7 ≤ m) (hk : 2 ≤ k)
     omega
   have hQne : (2 ^ k) ^ 2 - 1 ≠ 0 := by omega
   have hv : padicValNat 2 (m !) = k + 1 := by
-    rw [h, padicValNat.mul (by norm_num) (mul_ne_zero (by positivity) hQne),
-      padicValNat.mul (by positivity) hQne, padicValNat.self (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hQodd]
+    rw [Nat.padicValNat_def, h,
+      Nat.multiplicity_mul (by norm_num) (mul_ne_zero (by positivity) hQne),
+      Nat.multiplicity_mul (by positivity) hQne, Nat.Prime.multiplicity_self,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hQodd]
     ring
-  have hlt : padicValNat 2 (m !) < m := padicValNat_factorial_lt_of_ne_zero 2 (by omega)
+  have hlt : padicValNat 2 (m !) < m := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_factorial_lt_of_ne_zero 2 (by omega)
   have hkm : k + 2 ≤ m := by omega
   have hbig : m ! ≤ 2 ^ (3 * k + 1) := by
     rw [h]

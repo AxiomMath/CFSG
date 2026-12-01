@@ -21,7 +21,7 @@ open scoped commutatorElement
 @[expose] def M12AutOrderStatement : Prop :=
   Nat.card (MulAut ↥NativeSporadic.M12) ≤ 2 * Nat.card ↥NativeSporadic.M12
 
-theorem bigM12Statement_of_bar [IsSimpleGroup ↥NativeSporadic.M12]
+theorem bigM12Statement_of_bar
     (hM12 : M12OrderStatement) (hF1 : M12A5CentralizerStatement)
     (hF2 : M12AutOrderStatement)
     (h1 : BigRbarIsoStatement) (h2 : BigWbarCardStatement)

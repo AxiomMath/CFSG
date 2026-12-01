@@ -30,7 +30,7 @@ theorem s12_isReducible12_of_orbit {v : S.Qt} (hv : v ≠ 0)
     | mem w hw =>
       obtain ⟨m', rfl⟩ := hw
       refine Submodule.subset_span ⟨m * m', ?_⟩
-      simp [map_mul, LinearEquiv.mul_apply]
+      simp [map_mul]
     | zero => simp
     | add x y _ _ hx hy => rw [map_add]; exact W.add_mem hx hy
     | smul c x _ hx => rw [map_smul]; exact W.smul_mem c hx
@@ -41,11 +41,11 @@ theorem s12_isReducible12_of_orbit {v : S.Qt} (hv : v ≠ 0)
       ((S.ρ m₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) ((S.ρ m₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) v)
     rw [← e]
     have e1 : (S.ρ m₁⁻¹ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.ρ m₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one]
       rfl
     have e2 : (S.ρ m₁⁻¹ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.ρ m₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
         (S.ρ (m₁⁻¹ * m₂) : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
-      rw [map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+      rw [map_mul, Subgroup.coe_mul, mul_apply_eq_comp]
     rw [e1, e2]
     exact h _
   have hpol : ∀ x ∈ W, ∀ y ∈ W, polar S.q x y = 0 := by
@@ -253,8 +253,8 @@ theorem s12_isReducible12_of_fuse {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     have hxp : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl a) =
         (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl a)) := by
       have e : x = (t * m) * ((t * m)⁻¹ * x) := by group
-      rw [e, Subgroup.coe_mul, LinearEquiv.mul_apply, hfix2, Subgroup.coe_mul,
-        LinearEquiv.mul_apply]
+      rw [e, Subgroup.coe_mul, mul_apply_eq_comp, hfix2, Subgroup.coe_mul,
+        mul_apply_eq_comp]
     set p₁ := S.cl a
     set p₂ := (m : S.Qt ≃ₗ[ZMod 2] S.Qt) p₁
     have hq2 : S.q p₂ = 0 := by

@@ -91,6 +91,7 @@ theorem noFiveIndex_alternating_five : NoFiveIndex ↥(alternatingGroup (Fin 5))
     norm_num at hUi
     omega
   have hUtop : U ≠ ⊤ := fun h => by rw [h, Subgroup.index_top] at hidx; omega
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have := card_dvd_factorial_index_of_simple hUtop
   rw [hcard, hidx] at this
   norm_num at this

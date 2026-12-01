@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import Mathlib.GroupTheory.Abelianization.Finite
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Invariant
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Faithful
@@ -185,34 +186,34 @@ private theorem actsTrivially_of_natCard_eq_five_of_dvd_twelve
 private theorem isPGroup_abelianization_of_closure_orderOf_five_eq_top {H : Type} [Group H]
     [Finite H]
     (hgen : Subgroup.closure {h : H | orderOf h = 5} = ⊤) :
-    IsPGroup 5 (Abelianization H) := by
+    IsPGroup 5 (Group.Abelianization H) := by
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hSgen : Subgroup.closure ((Abelianization.of : H →* Abelianization H) ''
+  have hSgen : Subgroup.closure ((Group.Abelianization.of : H →* Group.Abelianization H) ''
       {h : H | orderOf h = 5}) = ⊤ := by
     rw [← MonoidHom.map_closure]
     rw [hgen]
     exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective (commutator H))
-  have hcomm : ∀ x ∈ ((Abelianization.of : H →* Abelianization H) ''
+  have hcomm : ∀ x ∈ ((Group.Abelianization.of : H →* Group.Abelianization H) ''
       {h : H | orderOf h = 5}),
-      ∀ y ∈ ((Abelianization.of : H →* Abelianization H) '' {h : H | orderOf h = 5}),
+      ∀ y ∈ ((Group.Abelianization.of : H →* Group.Abelianization H) '' {h : H | orderOf h = 5}),
       x * y = y * x := by
     intro x _ y _
     exact mul_comm x y
-  have hpow : ∀ x ∈ ((Abelianization.of : H →* Abelianization H) ''
+  have hpow : ∀ x ∈ ((Group.Abelianization.of : H →* Group.Abelianization H) ''
       {h : H | orderOf h = 5}), x ^ 5 = 1 := by
     rintro x ⟨h, hh, rfl⟩
     rw [← map_pow]
     have hh5 : h ^ 5 = 1 := (orderOf_dvd_iff_pow_eq_one).mp (hh ▸ dvd_rfl)
     rw [hh5, map_one]
   have hEA : CFSG.IsElementaryAbelian 5
-      ↥(Subgroup.closure ((Abelianization.of : H →* Abelianization H) ''
+      ↥(Subgroup.closure ((Group.Abelianization.of : H →* Group.Abelianization H) ''
         {h : H | orderOf h = 5})) :=
     CFSG.RankThree.PartOne.K1214.isElementaryAbelian_closure hcomm hpow
-  have hQ5 : ∀ x : Abelianization H, x ^ 5 = 1 := by
+  have hQ5 : ∀ x : Group.Abelianization H, x ^ 5 = 1 := by
     intro x
     have hx : (⟨x, by rw [hSgen]; exact Subgroup.mem_top x⟩ :
-        ↥(Subgroup.closure ((Abelianization.of : H →* Abelianization H) ''
+        ↥(Subgroup.closure ((Group.Abelianization.of : H →* Group.Abelianization H) ''
           {h : H | orderOf h = 5}))) ^ 5 = 1 :=
       Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
         (CFSG.IsElementaryAbelian.exponent_dvd_p 5 _) _
@@ -226,13 +227,13 @@ private theorem isPGroup_abelianization_of_closure_orderOf_five_eq_top {H : Type
 private theorem card_abelianization_eq_one_or_five {H : Type} [Group H] [Finite H]
     (hH : Nat.card H ∣ 60)
     (hgen : Subgroup.closure {h : H | orderOf h = 5} = ⊤) :
-    Nat.card (Abelianization H) = 1 ∨ Nat.card (Abelianization H) = 5 := by
+    Nat.card (Group.Abelianization H) = 1 ∨ Nat.card (Group.Abelianization H) = 5 := by
   classical
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hQp := isPGroup_abelianization_of_closure_orderOf_five_eq_top hgen
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQp
-  have hQdvd : Nat.card (Abelianization H) ∣ 60 := by
-    have hdvdH : Nat.card (Abelianization H) ∣ Nat.card H :=
+  have hQdvd : Nat.card (Group.Abelianization H) ∣ 60 := by
+    have hdvdH : Nat.card (Group.Abelianization H) ∣ Nat.card H :=
       ⟨Nat.card (commutator H),
         Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator H)⟩
     exact hdvdH.trans hH
@@ -250,30 +251,30 @@ private theorem card_abelianization_eq_one_or_five {H : Type} [Group H] [Finite 
 private theorem card_abelianization_eq_five_of_not_perfect {H : Type} [Group H] [Finite H]
     (hH : Nat.card H ∣ 60)
     (hgen : Subgroup.closure {h : H | orderOf h = 5} = ⊤)
-    (hperf : ¬ Group.IsPerfect H) : Nat.card (Abelianization H) = 5 := by
+    (hperf : ¬ Group.IsPerfect H) : Nat.card (Group.Abelianization H) = 5 := by
   rcases card_abelianization_eq_one_or_five hH hgen with h | h
   · exfalso
     apply hperf
     refine Group.IsPerfect.mk ?_
     rw [eq_top_iff]
     intro x _
-    have hx1 : (Abelianization.of : H →* Abelianization H) x = 1 := by
-      have hsub : Subsingleton (Abelianization H) := (Nat.card_eq_one_iff_unique.mp h).1
+    have hx1 : (Group.Abelianization.of : H →* Group.Abelianization H) x = 1 := by
+      have hsub : Subsingleton (Group.Abelianization H) := (Nat.card_eq_one_iff_unique.mp h).1
       exact Subsingleton.elim _ _
-    have hxker : x ∈ (Abelianization.of : H →* Abelianization H).ker := by
+    have hxker : x ∈ (Group.Abelianization.of : H →* Group.Abelianization H).ker := by
       rw [MonoidHom.mem_ker]; exact hx1
-    rwa [Abelianization.ker_of] at hxker
+    rwa [Group.Abelianization.ker_of] at hxker
   · exact h
 
 private theorem card_eq_five_mul_card_commutator {H : Type} [Group H] [Finite H]
-    (hQ : Nat.card (Abelianization H) = 5) :
+    (hQ : Nat.card (Group.Abelianization H) = 5) :
     Nat.card H = 5 * Nat.card (commutator H) := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator H)
   have h' : Nat.card (H ⧸ commutator H) = 5 := hQ
   rw [h, h']
 
 private theorem card_commutator_dvd_twelve {H : Type} [Group H] [Finite H]
-    (hH : Nat.card H ∣ 60) (hQ : Nat.card (Abelianization H) = 5) :
+    (hH : Nat.card H ∣ 60) (hQ : Nat.card (Group.Abelianization H) = 5) :
     Nat.card (commutator H) ∣ 12 := by
   obtain ⟨c, hc⟩ := hH
   refine ⟨c, ?_⟩
@@ -336,34 +337,34 @@ private theorem inf_commutator_sylow_eq_bot {H : Type} [Group H] [Finite H]
 
 private theorem image_sylow_abelianization_eq_top {H : Type} [Group H] [Finite H]
     (P : Sylow 5 H) (hP : Nat.card (P : Subgroup H) = 5)
-    (hQ : Nat.card (Abelianization H) = 5)
+    (hQ : Nat.card (Group.Abelianization H) = 5)
     (hbot : commutator H ⊓ (P : Subgroup H) = ⊥) :
-    (P : Subgroup H).map (Abelianization.of : H →* Abelianization H) = ⊤ := by
-  have hne : (P : Subgroup H).map (Abelianization.of : H →* Abelianization H) ≠ ⊥ := by
+    (P : Subgroup H).map (Group.Abelianization.of : H →* Group.Abelianization H) = ⊤ := by
+  have hne : (P : Subgroup H).map (Group.Abelianization.of : H →* Group.Abelianization H) ≠ ⊥ := by
     intro hmapbot
     have hPle : (P : Subgroup H) ≤ commutator H := by
       intro x hx
-      have hxmap : (Abelianization.of : H →* Abelianization H) x ∈
-          (P : Subgroup H).map (Abelianization.of : H →* Abelianization H) :=
+      have hxmap : (Group.Abelianization.of : H →* Group.Abelianization H) x ∈
+          (P : Subgroup H).map (Group.Abelianization.of : H →* Group.Abelianization H) :=
         Subgroup.mem_map_of_mem _ hx
       rw [hmapbot] at hxmap
       rw [Subgroup.mem_bot] at hxmap
-      have : x ∈ (Abelianization.of : H →* Abelianization H).ker := by
+      have : x ∈ (Group.Abelianization.of : H →* Group.Abelianization H).ker := by
         rw [MonoidHom.mem_ker]; exact hxmap
-      rwa [Abelianization.ker_of] at this
+      rwa [Group.Abelianization.ker_of] at this
     have h1 : (P : Subgroup H) ≤ commutator H ⊓ (P : Subgroup H) := le_inf hPle le_rfl
     have h3 : (P : Subgroup H) = ⊥ := le_bot_iff.mp (hbot ▸ h1)
     have : Nat.card (P : Subgroup H) = 1 := by rw [h3]; simp
     omega
   have hdvdmap : Nat.card ↥((P : Subgroup H).map
-      (Abelianization.of : H →* Abelianization H)) ∣ Nat.card (Abelianization H) :=
+      (Group.Abelianization.of : H →* Group.Abelianization H)) ∣ Nat.card (Group.Abelianization H) :=
     Subgroup.card_subgroup_dvd_card _
   have hgt1 : 1 < Nat.card ↥((P : Subgroup H).map
-      (Abelianization.of : H →* Abelianization H)) :=
+      (Group.Abelianization.of : H →* Group.Abelianization H)) :=
     (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
   rw [hQ] at hdvdmap
   have hmap5 : Nat.card ↥((P : Subgroup H).map
-      (Abelianization.of : H →* Abelianization H)) = 5 := by
+      (Group.Abelianization.of : H →* Group.Abelianization H)) = 5 := by
     rcases (Nat.dvd_prime Nat.prime_five).mp hdvdmap with h | h
     · omega
     · exact h
@@ -371,21 +372,21 @@ private theorem image_sylow_abelianization_eq_top {H : Type} [Group H] [Finite H
 
 private theorem sup_commutator_sylow_eq_top {H : Type} [Group H] [Finite H]
     (P : Sylow 5 H) (hPmap : (P : Subgroup H).map
-      (Abelianization.of : H →* Abelianization H) = ⊤) :
+      (Group.Abelianization.of : H →* Group.Abelianization H) = ⊤) :
     commutator H ⊔ (P : Subgroup H) = ⊤ := by
   rw [eq_top_iff]
   intro x _
-  have hx : (Abelianization.of : H →* Abelianization H) x ∈
-      (P : Subgroup H).map (Abelianization.of : H →* Abelianization H) := by
+  have hx : (Group.Abelianization.of : H →* Group.Abelianization H) x ∈
+      (P : Subgroup H).map (Group.Abelianization.of : H →* Group.Abelianization H) := by
     rw [hPmap]; exact Subgroup.mem_top _
   obtain ⟨y, hyP, hyx⟩ := Subgroup.mem_map.mp hx
   have hzD : y⁻¹ * x ∈ commutator H := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     rw [MonoidHom.mem_ker]
     rw [map_mul, map_inv, ← hyx, inv_mul_cancel]
   have hd' : y * (y⁻¹ * x) * y⁻¹ ∈ commutator H := by
-    have := Subgroup.Normal.conj_mem (inferInstance : (commutator H).Normal)
-      (y⁻¹ * x) hzD y
+    have hnorm : (commutator H).Normal := inferInstance
+    have := hnorm.conj_mem (y⁻¹ * x) hzD y
     simpa using this
   exact (Subgroup.mem_sup_of_normal_left (s := commutator H)
     (t := (P : Subgroup H))).mpr

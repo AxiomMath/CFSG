@@ -23,12 +23,12 @@ private lemma comSp_conj (a e : V ≃ₗ[ZMod 2] V) :
   · intro x hx
     obtain ⟨y, rfl⟩ := S172A.GL.mem_comSp.1 hx
     refine Submodule.mem_map.2 ⟨e (a⁻¹ y) - a⁻¹ y, S172A.GL.mem_comSp.2 ⟨a⁻¹ y, rfl⟩, ?_⟩
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
     simp
   · rintro x ⟨w, hw, rfl⟩
     obtain ⟨v, rfl⟩ := S172A.GL.mem_comSp.1 hw
     exact S172A.GL.mem_comSp.2 ⟨a v, by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, map_sub]
       simp⟩
 
 private lemma comSp_inv (e : V ≃ₗ[ZMod 2] V) : comSp e⁻¹ = comSp e := by
@@ -248,12 +248,12 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     S172A.GL.tv (g a) f hfga * S172A.GL.tv a (f.comp (g : V →ₗ[ZMod 2] V)) hfga with hAanti
   have hAlin_apply : ∀ v, Alin v = v + twoOddLin g a f v := by
     intro v
-    rw [hAlin, LinearEquiv.mul_apply, S172A.GL.tv_apply, S172A.GL.tv_apply, twoOddLin_apply]
+    rw [hAlin, mul_apply_eq_comp, S172A.GL.tv_apply, S172A.GL.tv_apply, twoOddLin_apply]
     rw [map_add, map_smul, hfa, smul_zero, add_zero, LinearMap.comp_apply]
     module
   have hAanti_apply : ∀ v, Aanti v = v + twoOddAnti g a f v := by
     intro v
-    rw [hAanti, LinearEquiv.mul_apply, S172A.GL.tv_apply, S172A.GL.tv_apply, twoOddAnti_apply]
+    rw [hAanti, mul_apply_eq_comp, S172A.GL.tv_apply, S172A.GL.tv_apply, twoOddAnti_apply]
     rw [map_add, map_smul, hfa, smul_zero, add_zero, LinearMap.comp_apply]
     module
   have hAlin_cent : Alin ∈ Subgroup.centralizer ({g} : Set (V ≃ₗ[ZMod 2] V)) := by
@@ -270,7 +270,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
   have hAlin_sq : Alin * Alin = 1 := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, hAlin_apply (Alin v), hAlin_apply v, map_add, hlin_sq v, add_zero,
+    rw [mul_apply_eq_comp, hAlin_apply (Alin v), hAlin_apply v, map_add, hlin_sq v, add_zero,
       add_assoc, S172A.GL.add_self_V, add_zero]
     rfl
   have hAlin_in : Alin ∈ innerClosure A g := by
@@ -283,7 +283,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     intro v hv
     have hsv : s⁻¹ v = v := S172A.GL.inv_apply_of_fix (hsV0 v hv)
     have hgv : g v = v := (lin_two_frame_action hF hgA).1 v hv
-    calc h v = s (g (s⁻¹ v)) := by rw [hh, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    calc h v = s (g (s⁻¹ v)) := by rw [hh, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = s (g v) := by rw [hsv]
       _ = s v := by rw [hgv]
       _ = v := hsV0 v hv
@@ -291,7 +291,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     intro k hk v hv
     have hsv : s⁻¹ v = v := S172A.GL.inv_apply_of_fix (hsP k hk v hv)
     have hgv : g v ∈ P k := hgPk k v hv
-    calc h v = s (g (s⁻¹ v)) := by rw [hh, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    calc h v = s (g (s⁻¹ v)) := by rw [hh, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = s (g v) := by rw [hsv]
       _ = g v := hsP k hk (g v) hgv
   have hPjact : ∀ v ∈ P j, h v = g (g v) := by
@@ -334,13 +334,13 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
       exact h3
     have hinv_e : (x j ^ e)⁻¹ = (x j ^ e) ^ 2 :=
       inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hy3])
-    calc h v = s (g (s⁻¹ v)) := by rw [hh, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    calc h v = s (g (s⁻¹ v)) := by rw [hh, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = s ((x j ^ e) (s⁻¹ v)) := by rw [he (s⁻¹ v) hsv]
-      _ = (s * x j ^ e * s⁻¹) v := by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      _ = (s * x j ^ e * s⁻¹) v := by rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = ((x j)⁻¹ ^ e) v := by rw [hconj_e]
       _ = ((x j ^ e)⁻¹) v := by rw [inv_pow]
       _ = ((x j ^ e) ^ 2) v := by rw [hinv_e]
-      _ = (x j ^ e) ((x j ^ e) v) := by rw [pow_two, LinearEquiv.mul_apply]
+      _ = (x j ^ e) ((x j ^ e) v) := by rw [pow_two, mul_apply_eq_comp]
       _ = g (g v) := by rw [he v hv, he ((x j ^ e) v) (hxje v hv)]
   set U : Submodule (ZMod 2) V :=
     V0 ⊔ ⨆ (k : Fin (Module.finrank (ZMod 2) V / 2)) (_ : k ≠ j), P k with hU
@@ -446,7 +446,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
       simpa only [map_add] using hid1 (s v)
     have h2 : f (s v) + f (g (h (s v))) = 0 := by
       have := hid2 (s v)
-      simpa only [map_add, LinearEquiv.mul_apply] using this
+      simpa only [map_add, mul_apply_eq_comp] using this
     have hrearr : (f (h (s v)) • g a + f (g (h (s v))) • a)
         + (f (s v) • g (g a) + f (g (s v)) • g a)
         = (f (s v) + f (h (s v)) + f (g (s v))) • g a
@@ -464,9 +464,9 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     intro v
     have hsv : s⁻¹ (s v) = v := by
       have h : (s⁻¹ * s : V ≃ₗ[ZMod 2] V) v = v := by rw [inv_mul_cancel]; rfl
-      rw [LinearEquiv.mul_apply] at h
+      rw [mul_apply_eq_comp] at h
       exact h
-    rw [hT, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hAanti_apply (s v), twoOddAnti_apply]
+    rw [hT, mul_apply_eq_comp, mul_apply_eq_comp, hAanti_apply (s v), twoOddAnti_apply]
     rw [map_add, hsv, map_add, map_smul, map_smul,
       S172A.GL.inv_apply_of_fix (hsP i hij (g a) hga),
       S172A.GL.inv_apply_of_fix (hsP i hij a ha), hpsi_apply v]
@@ -485,7 +485,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     have hAanti_sq : Aanti * Aanti = 1 := by
       apply LinearEquiv.ext
       intro v
-      rw [LinearEquiv.mul_apply, hAanti_apply (Aanti v), hAanti_apply v, map_add, hanti_sq v,
+      rw [mul_apply_eq_comp, hAanti_apply (Aanti v), hAanti_apply v, map_add, hanti_sq v,
         add_zero, add_assoc, S172A.GL.add_self_V, add_zero]
       rfl
     rw [hT, show s⁻¹ * Aanti * s * (s⁻¹ * Aanti * s) = s⁻¹ * (Aanti * Aanti) * s by group,
@@ -500,7 +500,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
   have hfactor : S172A.GL.tv a f hfa = Alin * Aanti := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, hAlin_apply (Aanti v), hAanti_apply v, S172A.GL.tv_apply,
+    rw [mul_apply_eq_comp, hAlin_apply (Aanti v), hAanti_apply v, S172A.GL.tv_apply,
       map_add, hlin_anti v, add_zero]
     have hsumlin : twoOddLin g a f v + twoOddAnti g a f v = f v • a := by
       simp only [← LinearMap.add_apply, hlin_anti_sum, LinearMap.smulRight_apply]

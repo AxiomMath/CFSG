@@ -46,7 +46,9 @@ theorem map_inf_centralizer_eq_inf {X W : Subgroup G} {d : G} (hWX : W ≤ X)
   · rintro _ ⟨x, hx, rfl⟩
     have hxd : (x : G) * d = d * x :=
       Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hx).2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show π x * π ⟨d, hdX⟩ = π ⟨d, hdX⟩ * π x
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hxd
   set N := θX.subgroupOf W with hN

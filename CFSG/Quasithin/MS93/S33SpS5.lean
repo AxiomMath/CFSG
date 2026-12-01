@@ -76,13 +76,13 @@ theorem relIndex_centralizer_ofA (h : PUHyp M T L) (m : ↥M) {K : Subgroup G} (
     · rintro ⟨hx, y, hy, rfl⟩
       refine ⟨y, Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨?_, Subgroup.mem_subgroupOf.1 hy⟩),
         rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hx ⊢
       rw [← map_mul, ← map_mul] at hx
       exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective hx)
     · rintro ⟨y, hy, rfl⟩
       obtain ⟨hyC, hyK⟩ := Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hy)
       refine ⟨?_, y, Subgroup.mem_subgroupOf.2 hyK, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hyC ⊢
       rw [← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext hyC)
   rw [← Subgroup.inf_relIndex_right, e, relIndex_imM h.le hK, Subgroup.inf_relIndex_right]

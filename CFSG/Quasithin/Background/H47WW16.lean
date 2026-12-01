@@ -14,7 +14,7 @@ theorem card_Wn16 : Nat.card (Wn 16) = 2 ^ 16 := card_of_coords (MaskCoords.std 
 
 theorem rk_Wn16 : rk (Wn 16) = 16 := by
   unfold rk
-  rw [card_Wn16, padicValNat.prime_pow]
+  rw [card_Wn16, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem sq_eq_one_Wn16 (v : Wn 16) : v ^ 2 = 1 := by
   rw [sq]

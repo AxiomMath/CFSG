@@ -57,7 +57,7 @@ theorem eq_one_of_perfect_of_simple {k W A Γ : Type*} [Field k] [Finite k] [Add
       intro c w hw
       rw [LinearMap.mem_ker] at hw ⊢
       have h := congrArg (fun T : Module.End k W => T w) (hf c)
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [← h, hw, map_zero]
     rcases hsimple _ hinv with h | h
     · exact LinearMap.ker_eq_bot.mp h

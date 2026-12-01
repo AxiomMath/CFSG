@@ -140,7 +140,7 @@ theorem TensorActsAs.mul {φ : E ≃ₗ[K] (ι → K) × (ι → K)} {a b : E �
     {g g' : Matrix (Fin 2) (Fin 2) K} (ha : TensorActsAs φ a g) (hb : TensorActsAs φ b g') :
     TensorActsAs φ (a * b) (g * g') := by
   intro e
-  rw [LinearEquiv.mul_apply, ha, hb, orthTensor_id_mul]
+  rw [mul_apply_eq_comp, ha, hb, orthTensor_id_mul]
 
 omit [Module.Finite K E] [Finite K] [CharP K 2] [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 theorem TensorActsAs.one (φ : E ≃ₗ[K] (ι → K) × (ι → K)) : TensorActsAs φ 1 1 := by
@@ -835,7 +835,7 @@ theorem orthLinAct_injective (hS : IsTensorSetup hc n M₀ ρ b) : Function.Inje
     refine mem_Q_of_pi_conj_eq (M₀ := M₀) hc.hyp t.2 fun x hx => ?_
     rw [hS.conj t x hx]
     have := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f (M₀.π x)) hg
-    simp only [orthLinAct_apply, LinearEquiv.coe_one, id_eq] at this
+    simp only [orthLinAct_apply, FunLike.coe_one_eq_id, id_eq] at this
     rw [← hgt] at this
     exact this
   apply Subtype.ext

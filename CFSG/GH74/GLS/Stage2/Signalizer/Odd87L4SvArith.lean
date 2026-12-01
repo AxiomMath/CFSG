@@ -99,11 +99,14 @@ theorem padicValNat_sl4_form (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 * m + 1) (hm : 1 
   have h1 : (2 * m + 1) ^ 6 ≠ 0 := by positivity
   have h2 : 64 * m ^ 3 * (m + 1) ^ 2 * (4 * m ^ 2 + 6 * m + 3) * (2 * m ^ 2 + 2 * m + 1) ≠ 0 := by
     positivity
-  rw [padicValNat.mul h1 h2, padicValNat.pow _ _, padicValNat.eq_zero_of_not_dvd hpq, mul_zero,
-    zero_add, padicValNat.mul (by positivity) (by positivity),
-    padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by positivity) (by positivity),
-    padicValNat.mul (by positivity) (by positivity),
-    padicValNat.eq_zero_of_not_dvd (not_dvd_sixtyfour hp2), padicValNat.pow _ _, padicValNat.pow _ _]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul h1 h2, Nat.multiplicity_pow,
+    multiplicity_eq_zero_of_not_dvd hpq, mul_zero,
+    zero_add, Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by positivity) (by positivity), Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by positivity) (by positivity),
+    multiplicity_eq_zero_of_not_dvd (not_dvd_sixtyfour hp2), Nat.multiplicity_pow,
+    Nat.multiplicity_pow]
+  simp only [← Nat.padicValNat_def]
   ring
 
 end Form
@@ -170,8 +173,9 @@ theorem padicValNat_sl4_lt (hm : 2 ≤ m) (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 * m 
     pow_padicValNat_le (by positivity)
   by_cases hp3 : p = 3
   · subst hp3
-    have hd3 : padicValNat 3 (2 * m ^ 2 + 2 * m + 1) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (not_three_dvd_c m)
+    have hd3 : padicValNat 3 (2 * m ^ 2 + 2 * m + 1) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd (not_three_dvd_c m)
     have hm3 : m % 3 = 0 ∨ m % 3 = 2 := by
       rcases (by omega : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2) with h | h | h
       · exact Or.inl h
@@ -179,15 +183,19 @@ theorem padicValNat_sl4_lt (hm : 2 ≤ m) (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 * m 
       · exact Or.inr h
     rcases hm3 with h0 | h2
     · obtain ⟨k, hk⟩ : ∃ k, m = 3 * k := ⟨m / 3, by omega⟩
-      have hb0 : padicValNat 3 (m + 1) = 0 := padicValNat.eq_zero_of_not_dvd (by omega)
+      have hb0 : padicValNat 3 (m + 1) = 0 := by
+        rw [Nat.padicValNat_def]
+        exact multiplicity_eq_zero_of_not_dvd (by omega)
       have hc1 : padicValNat 3 (4 * m ^ 2 + 6 * m + 3) = 1 := by
         have e : 4 * m ^ 2 + 6 * m + 3 = 3 * (12 * k ^ 2 + 6 * k + 1) := by rw [hk]; ring
         have hn : ¬ 3 ∣ 12 * k ^ 2 + 6 * k + 1 := by
           obtain ⟨t, ht⟩ : ∃ t, 12 * k ^ 2 + 6 * k + 1 = 3 * t + 1 := ⟨4 * k ^ 2 + 2 * k, by ring⟩
           rw [ht]; omega
-        rw [e, padicValNat.mul (by norm_num) (by positivity), padicValNat_self,
-          padicValNat.eq_zero_of_not_dvd hn]
-      have ha1 : 1 ≤ padicValNat 3 m := one_le_padicValNat_of_dvd (by omega) ⟨k, hk⟩
+        rw [Nat.padicValNat_def, e, Nat.multiplicity_mul (by norm_num) (by positivity),
+          Nat.Prime.multiplicity_self, multiplicity_eq_zero_of_not_dvd hn]
+      have ha1 : 1 ≤ padicValNat 3 m := by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd (by omega) ⟨k, hk⟩
       have hm6 : 6 ≤ m := by
         have : m ≠ 3 := fun h => hexc ⟨rfl, Or.inr h⟩
         omega
@@ -196,13 +204,18 @@ theorem padicValNat_sl4_lt (hm : 2 ≤ m) (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 * m 
       · omega
       · have := three_mul_succ_lt_three_pow h1
         omega
-    · have ha0 : padicValNat 3 m = 0 := padicValNat.eq_zero_of_not_dvd (by omega)
+    · have ha0 : padicValNat 3 m = 0 := by
+        rw [Nat.padicValNat_def]
+        exact multiplicity_eq_zero_of_not_dvd (by omega)
       have hc0 : padicValNat 3 (4 * m ^ 2 + 6 * m + 3) = 0 := by
-        apply padicValNat.eq_zero_of_not_dvd
+        rw [Nat.padicValNat_def]
+        apply multiplicity_eq_zero_of_not_dvd
         obtain ⟨k, hk⟩ : ∃ k, m = 3 * k + 2 := ⟨m / 3, by omega⟩
         have e : 4 * m ^ 2 + 6 * m + 3 = 3 * (12 * k ^ 2 + 22 * k + 10) + 1 := by rw [hk]; ring
         rw [e]; omega
-      have hb1 : 1 ≤ padicValNat 3 (m + 1) := one_le_padicValNat_of_dvd (by omega) (by omega)
+      have hb1 : 1 ≤ padicValNat 3 (m + 1) := by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd (by omega) (by omega)
       have hm5 : 5 ≤ m := by
         have : m ≠ 2 := fun h => hexc ⟨rfl, Or.inl h⟩
         omega
@@ -217,36 +230,36 @@ theorem padicValNat_sl4_lt (hm : 2 ≤ m) (hp2 : p ≠ 2) (hpq : ¬ p ∣ 2 * m 
       push Not at hcon
       have h1 : 1 ≤ padicValNat p m := by omega
       have h2 : 1 ≤ padicValNat p (m + 1) := by omega
-      exact not_dvd_both_succ (dvd_of_one_le_padicValNat h1) (dvd_of_one_le_padicValNat h2)
+      exact not_dvd_both_succ (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h1)) (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2))
     · by_contra hcon
       push Not at hcon
       have h1 : 1 ≤ padicValNat p m := by omega
       have h2 : 1 ≤ padicValNat p (4 * m ^ 2 + 6 * m + 3) := by omega
-      exact hp3 (eq_three_of_dvd_dvd_six (dvd_of_one_le_padicValNat h1)
-        (dvd_of_one_le_padicValNat h2))
+      exact hp3 (eq_three_of_dvd_dvd_six (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h1))
+        (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2)))
     · by_contra hcon
       push Not at hcon
       have h1 : 1 ≤ padicValNat p m := by omega
       have h2 : 1 ≤ padicValNat p (2 * m ^ 2 + 2 * m + 1) := by omega
-      exact not_dvd_dvd_c_m (dvd_of_one_le_padicValNat h1) (dvd_of_one_le_padicValNat h2)
+      exact not_dvd_dvd_c_m (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h1)) (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2))
     · by_contra hcon
       push Not at hcon
       have h1 : 1 ≤ padicValNat p (m + 1) := by omega
       have h2 : 1 ≤ padicValNat p (4 * m ^ 2 + 6 * m + 3) := by omega
-      exact not_dvd_dvd_six (dvd_of_one_le_padicValNat h1) (dvd_of_one_le_padicValNat h2)
+      exact not_dvd_dvd_six (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h1)) (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2))
     · by_contra hcon
       push Not at hcon
       have h1 : 1 ≤ padicValNat p (m + 1) := by omega
       have h2 : 1 ≤ padicValNat p (2 * m ^ 2 + 2 * m + 1) := by omega
-      exact not_dvd_dvd_c_succ (dvd_of_one_le_padicValNat h1) (dvd_of_one_le_padicValNat h2)
+      exact not_dvd_dvd_c_succ (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h1)) (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2))
     · by_contra hcon
       push Not at hcon
       have h1 : 1 ≤ padicValNat p (4 * m ^ 2 + 6 * m + 3) := by omega
       have h2 : 1 ≤ padicValNat p (2 * m ^ 2 + 2 * m + 1) := by omega
-      exact hpq (dvd_q_of_dvd_b_c (dvd_of_one_le_padicValNat h1) (dvd_of_one_le_padicValNat h2))
+      exact hpq (dvd_q_of_dvd_b_c (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h1)) (dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2)))
     · intro hc0
       have h2 : 1 ≤ padicValNat p (4 * m ^ 2 + 6 * m + 3) := by omega
-      have hdv : p ∣ 4 * m ^ 2 + 6 * m + 3 := dvd_of_one_le_padicValNat h2
+      have hdv : p ∣ 4 * m ^ 2 + 6 * m + 3 := dvd_of_one_le_multiplicity (by simpa only [Nat.padicValNat_def] using h2)
       exact ⟨seven_le_of_ne hp2 hp3 (ne_five_of_dvd_six hdv), hc⟩
 
 end Main
@@ -276,8 +289,9 @@ theorem padicValNat_three_card_sl4_five (hF : Nat.card F = 5) :
   rw [card_specialLinear_four, hF]
   by_contra h
   push Not at h
-  have h3 : 3 ^ 3 ∣ 5 ^ 6 * (5 ^ 2 - 1) * (5 ^ 3 - 1) * (5 ^ 4 - 1) :=
-    (padicValNat_dvd_iff_le (by norm_num)).2 (by omega)
+  have h3 : 3 ^ 3 ∣ 5 ^ 6 * (5 ^ 2 - 1) * (5 ^ 3 - 1) * (5 ^ 4 - 1) := by
+    rw [Nat.padicValNat_def] at h
+    exact (multiplicity_dvd_iff_le (by norm_num)).2 (by omega)
   norm_num at h3
 
 omit [Fact p.Prime] in
@@ -287,8 +301,9 @@ theorem padicValNat_three_card_sl4_seven (hF : Nat.card F = 7) :
   rw [card_specialLinear_four, hF]
   by_contra h
   push Not at h
-  have h3 : 3 ^ 5 ∣ 7 ^ 6 * (7 ^ 2 - 1) * (7 ^ 3 - 1) * (7 ^ 4 - 1) :=
-    (padicValNat_dvd_iff_le (by norm_num)).2 (by omega)
+  have h3 : 3 ^ 5 ∣ 7 ^ 6 * (7 ^ 2 - 1) * (7 ^ 3 - 1) * (7 ^ 4 - 1) := by
+    rw [Nat.padicValNat_def] at h
+    exact (multiplicity_dvd_iff_le (by norm_num)).2 (by omega)
   norm_num at h3
 
 end FieldLevel

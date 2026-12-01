@@ -54,7 +54,7 @@ theorem fixDiv5_iff_cycleType (hb2 : b * b = 1) (hε : epsG cov b = -1) :
     rw [hc] at h
     exact absurd h (by decide)
 
-theorem W3_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1) (hε : epsG cov b = -1)
+theorem W3_five (hb2 : b * b = 1) (hε : epsG cov b = -1)
     (h5 : FixDiv5 K b) :
     Nonempty (↥(perfectResidualOf (K ⊓ Subgroup.centralizer ({b} : Set G))) ⧸
       classicalInvolutionOddCore ↥(perfectResidualOf (K ⊓ Subgroup.centralizer ({b} : Set G))) ≃*
@@ -62,7 +62,7 @@ theorem W3_five [Fact (Nat.Prime 5)] (hb2 : b * b = 1) (hε : epsG cov b = -1)
   nonempty_perfectResidual_quotEquiv_sl2_five hb cov hb2 hε
     ((fixDiv5_iff_cycleType hb cov hb2 hε).mp h5)
 
-theorem W3_five_mem [Fact (Nat.Prime 5)] (hb2 : b * b = 1) (hε : epsG cov b = -1)
+theorem W3_five_mem (hb2 : b * b = 1) (hε : epsG cov b = -1)
     (h5 : FixDiv5 K b) {x : G} (hxK : x ∈ K) (hxb : x ∈ Subgroup.centralizer ({b} : Set G))
     (hx2 : IsPGroup 2 (Subgroup.zpowers x)) :
     x ∈ perfectResidualOf (K ⊓ Subgroup.centralizer ({b} : Set G)) :=

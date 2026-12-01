@@ -67,8 +67,8 @@ theorem IsClassicalMember3.map_central {L : Subgroup X} {z : X} (h : IsClassical
     have hC : (Subgroup.centralizer ({z} : Set X)).map φ ≤
         Subgroup.centralizer ({φ z} : Set Y) := by
       rintro _ ⟨c, hc, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map φ
     have hN : (((Subgroup.centralizer ({z} : Set X)).map φ).subgroupOf
         (Subgroup.centralizer ({φ z} : Set Y))).Normal := by
       rw [Subgroup.normal_subgroupOf_iff hC]

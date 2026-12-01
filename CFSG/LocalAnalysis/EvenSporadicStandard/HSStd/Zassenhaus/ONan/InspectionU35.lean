@@ -88,12 +88,12 @@ theorem inspectionArm_psu_three_five : InspectionArm fun N _ => LieModel N .PSU 
       apply Subtype.ext
       have hxw : (x : Y) ∈ centralizer ({w} : Set Y) := hAw hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hxw
-      simpa using hxw
+      exact hxw.eq
   · set σ : MulAut ↥N := MulAut.conjNormal w with hσdef
     have hσ : σ * σ = 1 := by
       have hord := orderOf_conjNormal_eq_two hC hw2 hwN
       rw [hσdef, ← pow_two, ← hord, pow_orderOf_eq_one]
-    have hout : σ ∉ inner ↥N := by
+    have hout : σ ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner ↥N := by
       rw [hσdef]
       exact conjNormal_not_mem_inner hC hwN
     have hAσ : ∀ a ∈ A.subgroupOf N, σ a = a := by

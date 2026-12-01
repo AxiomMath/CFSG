@@ -15,7 +15,7 @@ namespace CFSG.KD.OrdCo1
 @[expose] def nGens : Nat := 8
 
 theorem gens_eq : TauCeti.Sporadic.co1Presentation.generatorCount = nGens := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.co1Presentation_generatorNames, nGens]
+  simp [TauCeti.Sporadic.co1Presentation_generatorCount, nGens]
 
 theorem hinv_tau : CFSG.KC.Ord.invsOK RH (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 144) (nat_lit 24) (nat_lit 4) L H CM RM) (CFSG.KC.Ord.validM (nat_lit 2) (nat_lit 3456) L H) TauCeti.Sporadic.co1Presentation.generatorCount ONE = true := by
   rw [gens_eq]

@@ -150,7 +150,7 @@ theorem exists_weyl_conj_rootCoordinates
     exact hw'
   intro v
   have hpt := congrArg (fun f : FEVec 7 ≃ₗ[ZMod 3] FEVec 7 => f v) heq
-  simp only [LinearEquiv.mul_apply] at hpt
+  simp only [mul_apply_eq_comp] at hpt
   change Φ h (rhoLinear w ((Φ h).symm v)) = rhoLinear w' v at hpt
   simpa only [rhoLinear_apply] using hpt
 

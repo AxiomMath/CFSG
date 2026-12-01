@@ -52,7 +52,7 @@ theorem quadratic_linear_square_apply (automorphism : VectorType ≃ₗ[FieldTyp
     (quadratic : (automorphism.toLinearMap - 1) ^ 2 = 0) (element : VectorType) :
     automorphism (automorphism element) = automorphism element + automorphism element - element := by
   have identity := congrArg (fun operator : Module.End FieldType VectorType => operator element) quadratic
-  simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply, map_sub] at identity
   change automorphism (automorphism element) - automorphism element - (automorphism element - element) = 0
     at identity

@@ -22,13 +22,13 @@ theorem card_mulAut_alternatingGroup (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6) :
 
 theorem padicValNat_two_factorial_eight : padicValNat 2 (Nat.factorial 8) = 7 := by
   have h : Nat.factorial 8 = 2 ^ 7 * 315 := by decide
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
 
 theorem padicValNat_two_factorial_ten : padicValNat 2 (Nat.factorial 10) = 8 := by
   have h : Nat.factorial 10 = 2 ^ 8 * 14175 := by decide
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 14175)]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 14175)]
 
 theorem card_dvd_card_centralizer_mul_factorial {X : Type*} [Group X] [Finite X]
     (D : Subgroup X) [D.Normal] [Group.IsPerfect D] {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
@@ -49,9 +49,9 @@ theorem false_of_alternating_action {X : Type*} [Group X] [Finite X]
   have hneC : Nat.card C ≠ 0 := by
     have : Nonempty C := ⟨1⟩
     exact (Nat.card_pos (α := C)).ne'
-  have hdvdC : 2 ^ padicValNat 2 (Nat.card C) ∣ Nat.card C :=
-    (padicValNat_dvd_iff_le (p := 2) (a := Nat.card C)
-      (n := padicValNat 2 (Nat.card C)) hneC).mpr le_rfl
+  have hdvdC : 2 ^ padicValNat 2 (Nat.card C) ∣ Nat.card C := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) (a := Nat.card C) hneC).mpr le_rfl
   obtain ⟨S, hScard⟩ := Sylow.exists_subgroup_card_pow_prime (G := C) 2 hdvdC
   have hUcard : Nat.card (S.map C.subtype) = 2 ^ padicValNat 2 (Nat.card C) := by
     rw [Subgroup.card_subtype C S, hScard]
@@ -68,9 +68,10 @@ theorem false_of_alternating_action {X : Type*} [Group X] [Finite X]
   have h2k : 2 ^ k ∣ Nat.card C * Nat.factorial n := dvd_trans hX hdiv
   have hnf : Nat.factorial n ≠ 0 := Nat.factorial_ne_zero n
   have hkle : k ≤ padicValNat 2 (Nat.card C) + padicValNat 2 (Nat.factorial n) := by
-    have h := (padicValNat_dvd_iff_le (p := 2) (a := Nat.card C * Nat.factorial n)
+    have h := (multiplicity_dvd_iff_le (p := 2) (a := Nat.card C * Nat.factorial n)
       (n := k) (mul_ne_zero hneC hnf)).mp h2k
-    rwa [padicValNat.mul hneC hnf] at h
+    rw [Nat.multiplicity_mul hneC hnf, ← Nat.padicValNat_def, ← Nat.padicValNat_def] at h
+    exact h
   omega
 
 end CFSG.OddStandard.AltStdSec.SwapPartner

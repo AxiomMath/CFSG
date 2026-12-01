@@ -384,7 +384,7 @@ theorem a6x (hA : A6AutFacts) {N : Subgroup X} [N.Normal] (e : ↥N ≃* A6 × A
       exact mem_centralizer_singleton_iff.1 hy
     · rintro ⟨x, hx, rfl⟩
       refine ⟨⟨x, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hx]
+      exact (mem_centralizer_singleton_iff.1 hx).map ρ
   refine a6x_aut hA ρ.range hinn (z := ρ z) ?_ ?_
     (Ab := Ab.map ρ) ((Ab.equivMapOfInjective ρ hρ).symm.trans eAb) ?_ ?_
     (F := F.map ρ) (Subgroup.map_mono hFAb) ?_ (s := ρ s) ?_ ?_

@@ -338,7 +338,7 @@ theorem commutator_range_leviHom_le (e : ι ≃ (Fin 2 ⊕ Fin 2) ⊕ ι') :
   rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def]
   have h1 : commutator (GL (Fin 2) K) ≤ (Matrix.SpecialLinearGroup.toGL).range := by
     rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   calc (commutator (GL (Fin 2) K)).map (leviHom e) ≤
         (Matrix.SpecialLinearGroup.toGL (n := Fin 2) (R := K)).range.map (leviHom e) :=
       Subgroup.map_mono h1

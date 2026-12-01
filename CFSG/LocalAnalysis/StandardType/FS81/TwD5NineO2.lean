@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.TwoReflections
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Iii
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -252,27 +253,28 @@ theorem le_zpowers_of_le_sup_simple {G : Type} [Group G] [Finite G] {t a b : G}
   have hdecomp : ∃ n ∈ N, ∃ α ∈ A, ∃ β ∈ B, ∃ j ∈ J, ∃ τ ∈ Tz,
       q = n * α * β * j * τ := by
     obtain ⟨k, hkK, τ, hτTz, hq_eq⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := K) (K := Tz)
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := K) (K := Tz)
         hTz_normK).mp hqY
     obtain ⟨l, hlL1, j, hjJ, hk_eq⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := L1) (K := J)
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := L1) (K := J)
         hJ_normL1).mp hkK
     obtain ⟨x, hxL0, β, hβB, hl_eq⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := L0) (K := B)
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := L0) (K := B)
         hB_normL0).mp hlL1
     obtain ⟨n, hnN, α, hαA, hx_eq⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := N) (K := A)
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := N) (K := A)
         hA_normN).mp hxL0
     refine ⟨n, hnN, α, hαA, β, hβB, j, hjJ, τ, hτTz, ?_⟩
-    calc q = k * τ := hq_eq
+    calc q = k * τ := hq_eq.symm
       _ = (l * j) * τ := by rw [hk_eq]
       _ = ((x * β) * j) * τ := by rw [hl_eq]
       _ = (((n * α) * β) * j) * τ := by rw [hx_eq]
   obtain ⟨n, hnN, α, hαA, β, hβB, j, hjJ, τ, hτTz, hq_eq⟩ := hdecomp
   have hQN : Q ⊓ N = ⊥ := by
-    refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
-    obtain ⟨k, hk⟩ := isPGroup_iff_card_dvd_pow.mp hQ
-    exact (hN.coprime_two_left.pow_left k).of_dvd_left hk
+    have hcop : (Nat.card Q).Coprime (Nat.card N) := by
+      obtain ⟨k, hk⟩ := isPGroup_iff_card_dvd_pow.mp hQ
+      exact (hN.coprime_two_left.pow_left k).of_dvd_left hk
+    exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
   have hqC_t : q ∈ Subgroup.centralizer ({t} : Set G) :=
     (Subgroup.mem_inf.mp (hQH hqQ)).1
   have hq_t_comm : q * t = t * q :=
@@ -425,14 +427,14 @@ theorem le_zpowers_of_le_sup_simple {G : Type} [Group G] [Finite G] {t a b : G}
         have hM2 : IsPGroup 2 M := by
           intro x
           obtain ⟨n0, hn0N, p0, hp0P, hx_eq⟩ :=
-            (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := N) (K := P)
+            (Subgroup.mem_sup_of_right_le_normalizer_left (H := N) (K := P)
               hP_normN).mp (hMleNP x.2)
           have hn01 : φ ⟨n0, hN_le_Y hn0N⟩ = 1 :=
             (QuotientGroup.eq_one_iff (N := N.subgroupOf Y) ⟨n0, hN_le_Y hn0N⟩).mpr
               (Subgroup.mem_subgroupOf.mpr hn0N)
           have hφx : φ ⟨(x : G), hM_le_Y x.2⟩ = φ ⟨p0, hP_le_Y hp0P⟩ := by
             have hxYeq : (⟨(x : G), hM_le_Y x.2⟩ : Y) =
-                ⟨n0, hN_le_Y hn0N⟩ * ⟨p0, hP_le_Y hp0P⟩ := Subtype.ext hx_eq
+                ⟨n0, hN_le_Y hn0N⟩ * ⟨p0, hP_le_Y hp0P⟩ := Subtype.ext hx_eq.symm
             rw [hxYeq, map_mul, hn01, one_mul]
           have hx_mem : φ ⟨(x : G), hM_le_Y x.2⟩ ∈ (P.subgroupOf Y).map φ := by
             rw [hφx]

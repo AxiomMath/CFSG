@@ -144,7 +144,7 @@ theorem pattern_td4 (c : TCtx p f .POmegaMinus 4 Ω K z) {β : Subgroup G} {t : 
     · refine LinearEquiv.ext fun v => ?_
       show spinAction _ (α y) v = g₀ (spinAction _ y (g₀⁻¹ v))
       have e1 : g₀ (g₀⁻¹ v) = v := by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       have := hconj y (g₀⁻¹ v)
       rw [e1] at this
@@ -163,8 +163,8 @@ theorem pattern_td4 (c : TCtx p f .POmegaMinus 4 Ω K z) {β : Subgroup G} {t : 
           spinAction (quadMinus 4 (GaloisField p f) (minusCoeffs p f).1 (minusCoeffs p f).2) x
             (F₀.vec ⟨0, by omega⟩ r) := by
         intro r
-        rw [hshs, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-          ← LinearEquiv.mul_apply (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
+        rw [hshs, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          ← mul_apply_eq_comp (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
         show spinAction _ x (spinAction _ s (F₀.vec ⟨0, by omega⟩ r)) = _
         exact congrArg (spinAction _ x) (TWT8.rankOne_fix_vec_zero_minus hirr (by omega)
           (by omega : 0 < a.val) hs r)

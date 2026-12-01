@@ -648,11 +648,12 @@ theorem CFSG.map_subtype_le_normalizer_of_normal {G : Type*} [Group G]
   constructor
   · intro hx
     rcases hx with ⟨h, hhH, rfl⟩
-    exact Subgroup.mem_map_of_mem K.subtype (Subgroup.Normal.conj_mem inferInstance h hhH ⟨k, hk⟩)
+    exact Subgroup.mem_map_of_mem K.subtype
+      ((inferInstance : H.Normal).conj_mem h hhH ⟨k, hk⟩)
   · intro hx
     rcases hx with ⟨h, hhH, hhx⟩
     refine ⟨(⟨k, hk⟩)⁻¹ * h * ⟨k, hk⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance h hhH ((⟨k, hk⟩ : K)⁻¹)
+    · simpa using (inferInstance : H.Normal).conj_mem h hhH ((⟨k, hk⟩ : K)⁻¹)
     · calc
         (((⟨k, hk⟩)⁻¹ * h * ⟨k, hk⟩ : K) : G) = k⁻¹ * ((h : K) : G) * k := by rfl
         _ = k⁻¹ * (k * x * k⁻¹) * k := by
@@ -1458,6 +1459,7 @@ theorem CFSG.elementCentralizerIn_map_mk'_eq_map_center_of_solvable_coprime
         exact ⟨z0, hz0, rfl⟩
     have hcomm : ((z0 : K) : G) * (r : G) = (r : G) * ((z0 : K) : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp hzcent.2
+    rw [Commute, SemiconjBy]
     simpa [qG, map_mul] using congrArg qG hcomm
 
 
@@ -2228,6 +2230,7 @@ theorem CFSG.theorem_3_4_extraspecial_faithful_center_fixedpoints_of_isExtraspec
           simpa [φ, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hRK]
             using congrArg Subtype.val hy
         have hmul := congrArg (fun t : G => t * (x : G)) hyconj
+        rw [Commute, SemiconjBy]
         simpa [mul_assoc] using hmul.symm
       have hyZ : (y : G) ∈ (Subgroup.center (↥K)).map K.subtype := by
         simpa [hcent_r x hx] using hycent

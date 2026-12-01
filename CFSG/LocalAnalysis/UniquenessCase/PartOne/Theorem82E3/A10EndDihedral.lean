@@ -807,7 +807,7 @@ private theorem exceptional_case {p : ℕ} [Fact p.Prime] {Q : Subgroup G} {y w 
     exists_actions_with_fixed (C := C) hyQ hwQ hyC hwC hy7pow hwy (by rfl) hcop7
   have hVrk : CFSG.Quasithin.rk V = 3 := by
     unfold CFSG.Quasithin.rk
-    rw [hVcard, show 8 = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hVcard, show 8 = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hodd : Odd (CFSG.Quasithin.rk V) := by
     rw [hVrk]
     norm_num

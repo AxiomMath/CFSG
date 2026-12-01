@@ -120,7 +120,7 @@ omit [Finite G] [FiniteDimensional ℂ A] in
   rcases em ((QuotientGroup.rightRel S).r g₂ g₁) with ⟨s₁, rfl⟩ | h
   · simp only [indToCoindAux, LinearMap.pi_apply]
     rw [dite_eq_left ⟨s₁ * s⁻¹, by simp [S.smul_def, smul_eq_mul, mul_assoc]⟩, dite_eq_left ⟨s₁, rfl⟩,
-      ← Module.End.mul_apply, ← map_mul]
+      ← mul_apply_eq_comp, ← map_mul]
     congr
     simp [Subtype.ext_iff, S.smul_def, mul_assoc]
   · rw [indToCoindAux_of_not_rel (S := S) (ρ := ρ) (h := h),
@@ -259,7 +259,7 @@ lemma indToCoind_coindToInd
   · simp [indToCoind, Representation.IndV.mk, LinearMap.comp_apply]
     simp [LinearMap.codRestrict]
   · intro x hx
-    contrapose! hx
+    contrapose hx
     simp [indToCoind, LinearMap.comp_apply]
     simpa [LinearMap.codRestrict] using indToCoindAux_of_not_rel S ρ g x a hx
 

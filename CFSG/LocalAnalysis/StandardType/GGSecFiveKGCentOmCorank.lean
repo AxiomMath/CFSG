@@ -20,12 +20,12 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin
 
 theorem kgcDiag_one {n : ℕ} {K : Type} [Field K] (m : Fin n ⊕ Fin n) : kgcDiag
     (1 : spinGroup (quadPlus n K)) m = 1 := by
-  rw [kgcDiag, map_one, LinearEquiv.coe_one, id_eq, Pi.single_eq_same]
+  rw [kgcDiag, map_one, FunLike.coe_one_eq_id, id_eq, Pi.single_eq_same]
 
 theorem kgcDiag_mul {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n) {x : spinGroup (quadPlus n K)}
     (hx : x ∈ ggTorus (plusDatum n K hn)) (y : spinGroup (quadPlus n K)) (m : Fin n ⊕ Fin n) :
     kgcDiag (x * y) m = kgcDiag x m * kgcDiag y m := by
-  rw [kgcDiag, map_mul, LinearEquiv.mul_apply, spinAction_apply_eq_kgcDiag_mul hn hx]
+  rw [kgcDiag, map_mul, mul_apply_eq_comp, spinAction_apply_eq_kgcDiag_mul hn hx]
   rfl
 
 theorem kgcDiag_pow {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n) {z : spinGroup (quadPlus n K)}
@@ -41,7 +41,7 @@ theorem commute_of_mem_ggTorus_plus {n : ℕ} {K : Type} [Field K] [CharP K 2] (
   show x * y = y * x
   refine RootCentOmega.spinAction_quadPlus_injective
     (LinearEquiv.ext fun v => funext fun m => ?_)
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     spinAction_apply_eq_kgcDiag_mul hn hx, spinAction_apply_eq_kgcDiag_mul hn hy,
     spinAction_apply_eq_kgcDiag_mul hn hy, spinAction_apply_eq_kgcDiag_mul hn hx]
   ring
@@ -127,7 +127,7 @@ theorem pow_eq_one_of_kgcDiag {n : ℕ} {K : Type} [Field K] [CharP K 2] (hn : 3
   refine RootCentOmega.spinAction_quadPlus_injective
     (LinearEquiv.ext fun v => funext fun m => ?_)
   rw [spinAction_apply_eq_kgcDiag_mul hn (pow_mem hx p), kgcDiag_pow hn hx, map_one,
-    LinearEquiv.coe_one, id_eq]
+    FunLike.coe_one_eq_id, id_eq]
   suffices kgcDiag x m ^ p = 1 by rw [this, one_mul]
   rcases m with k | k
   · exact h k

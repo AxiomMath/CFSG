@@ -60,8 +60,8 @@ theorem twistQuad_closure {z : Fin r ⊕ Fin r → K} {s : Set (StatedSp r K)}
   intro g hg
   induction hg using Subgroup.closure_induction with
   | mem g hg => exact hs g hg
-  | one => intro x; rw [spEnd_one, Module.End.one_apply]
-  | mul a b _ _ ha hb => intro x; rw [spEnd_mul, Module.End.mul_apply, ha, hb]
+  | one => intro x; rw [spEnd_one, one_apply_eq_self]
+  | mul a b _ _ ha hb => intro x; rw [spEnd_mul, mul_apply_eq_comp, ha, hb]
   | inv a _ ha => intro x; rw [← ha (spEnd a⁻¹ x), spEnd_spEnd_inv]
 
 theorem Frame.exists_spForm_eq {e f r₀ : Fin r ⊕ Fin r → K} (h : Frame e f r₀) (hr₀ : r₀ ≠ 0)

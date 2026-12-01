@@ -151,7 +151,7 @@ theorem wcOn_projSU_of_not_dvd_add_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     have hGUfac : (Nat.card (StatedGU n q L)).factorization p =
         a * r + r.factorial.factorization p := by
       rw [CFSG.GroupTheory.WeirSylow.factorization_card_statedGU hp1 L hq' hpq hn, he, ha_def,
-        hr_def, Nat.factorization_def _ hp]
+        hr_def, Nat.factorization_def _ hp, Nat.padicValNat_def]
     have hepos : 0 < e := by
       rw [← he, ← CFSG.GroupTheory.WeirSylow.ordMod_neg_natCast (p := p) q]
       exact CFSG.GroupTheory.WeirSylow.ordMod_pos (by rw [dvd_neg]; exact_mod_cast hpq)

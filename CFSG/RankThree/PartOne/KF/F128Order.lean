@@ -17,9 +17,9 @@ theorem factorization_pow_sub_one {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx
   have hx1 : 1 ≤ x ^ p := Nat.one_le_pow _ _ (by omega)
   by_cases hd : p ∣ x - 1
   · simp only [hd, ↓reduceIte]
-    have := padicValNat.pow_sub_pow (p := p) (x := x) (y := 1) (hp.odd_of_ne_two hp2)
+    have := Nat.multiplicity_pow_sub_pow (p := p) (x := x) (y := 1) (hp.odd_of_ne_two hp2)
       (by omega) (by simpa using hd) hpx (n := p) hp.ne_zero
-    simp only [one_pow, padicValNat_self] at this
+    simp only [one_pow, Nat.Prime.multiplicity_self] at this
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
     exact this
   · simp only [hd, ↓reduceIte, add_zero]
@@ -42,9 +42,9 @@ theorem factorization_pow_add_one {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have : Fact p.Prime := ⟨hp⟩
   by_cases hd : p ∣ x + 1
   · simp only [hd, ↓reduceIte]
-    have := padicValNat.pow_add_pow (p := p) (x := x) (y := 1) (hp.odd_of_ne_two hp2)
+    have := Nat.multiplicity_pow_add_pow (p := p) (x := x) (y := 1) (hp.odd_of_ne_two hp2)
       (by simpa using hd) hpx (n := p) (hp.odd_of_ne_two hp2)
-    simp only [one_pow, padicValNat_self] at this
+    simp only [one_pow, Nat.Prime.multiplicity_self] at this
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
     exact this
   · simp only [hd, ↓reduceIte, add_zero]

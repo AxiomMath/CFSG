@@ -109,7 +109,7 @@ theorem orthogonal_span_sub_eq (hnd : b.Nondegenerate) (S : Set (bilinIsometryGr
       set gl := ((g : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
       have hw : w = gl ((((g⁻¹ : bilinIsometryGroup b) : LinearMap.GeneralLinearGroup (ZMod 2) V) :
           V →ₗ[ZMod 2] V) w) := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel]
         rfl
       rw [map_sub, hw, h1, g.2]
       exact sub_self _
@@ -212,11 +212,11 @@ theorem layerEnd_eq_one_iff (h : H) :
   · intro h1 x
     have h2 := congrArg (fun f : Module.End (ZMod 2) (Additive (D ⧸ Y.subgroupOf D)) =>
       f (Additive.ofMul (x : D ⧸ Y.subgroupOf D))) h1
-    simp only [layerEnd_ofMul_mk, Module.End.one_apply] at h2
+    simp only [layerEnd_ofMul_mk, one_apply_eq_self] at h2
     exact Additive.ofMul.injective h2
   · intro h1
     refine layer_ext Y D fun x => ?_
-    rw [layerEnd_ofMul_mk, Module.End.one_apply, h1 x]
+    rw [layerEnd_ofMul_mk, one_apply_eq_self, h1 x]
 
 theorem layerIso_eq_one_iff {b : BilinForm (ZMod 2) (Additive (D ⧸ Y.subgroupOf D))}
     (hbH : ∀ (h : H) (x y : D),

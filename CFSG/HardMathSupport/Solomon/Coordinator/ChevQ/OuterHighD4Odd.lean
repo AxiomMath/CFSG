@@ -131,7 +131,7 @@ theorem mul_comm_of_card_le_three {G : Type*} [Group G] [Finite G] (h : Nat.card
     exact Subsingleton.elim _ _
   · have : Fact (Nat.card G).Prime := ⟨hp⟩
     have : IsCyclic G := isCyclic_of_prime_card rfl
-    exact (_root_.IsCyclic.isMulCommutative (α := G)).is_comm.comm x y
+    exact (IsCyclic.isMulCommutative (α := G)).is_comm.comm x y
 
 section Graph
 

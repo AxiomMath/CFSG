@@ -1827,7 +1827,7 @@ private theorem n1cA_reach0 (i : ℕ) (hi : i < n1cA_closure0.length) :
       Submonoid.closure (↑(n1cA_genSmall (reps 0)).toFinset :
         Set (Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ)) := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · have h0 : n1cA_closure0.getD 0 0 =
           n1cA_encode (1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) := by decide +kernel
@@ -2469,7 +2469,7 @@ private theorem n1cA_reach2 (i : ℕ) (hi : i < n1cA_closure2.length) :
       Submonoid.closure (↑(n1cA_genSmall (reps 2)).toFinset :
         Set (Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ)) := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · have h0 : n1cA_closure2.getD 0 0 =
           n1cA_encode (1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) := by decide +kernel

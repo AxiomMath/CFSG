@@ -58,7 +58,7 @@ theorem splits_X_pow_sub_X_zmod : (X ^ p - X : (ZMod p)[X]).Splits := by
   rw [splits_iff_card_roots]
   have h := FiniteField.roots_X_pow_card_sub_X (ZMod p)
   rw [ZMod.card] at h
-  rw [h, FiniteField.X_pow_card_sub_X_natDegree_eq (ZMod p) hp.out.one_lt, Finset.card_val,
+  rw [h, natDegree_X_pow_sub_X hp.out.one_lt, Finset.card_val,
     Finset.card_univ, ZMod.card]
 
 theorem X_pow_sub_one_dvd_X_pow_sub_X : (X ^ (p - 1) - 1 : (ZMod p)[X]) ∣ X ^ p - X :=
@@ -76,7 +76,7 @@ theorem exists_hasEigenvalue_of_pow_eq_one [FiniteDimensional (ZMod p) V] [Nontr
   have hdvd : minpoly (ZMod p) f ∣ X ^ p - X :=
     (minpoly.dvd _ _ (aeval_X_pow_sub_one_of_pow_eq_one hf)).trans X_pow_sub_one_dvd_X_pow_sub_X
   have hsplit : (minpoly (ZMod p) f).Splits :=
-    splits_X_pow_sub_X_zmod.of_dvd (FiniteField.X_pow_card_sub_X_ne_zero _ hp.out.one_lt) hdvd
+    splits_X_pow_sub_X_zmod.of_dvd (X_pow_sub_X_ne_zero hp.out.one_lt) hdvd
   have hdeg : (minpoly (ZMod p) f).degree ≠ 0 := by
     rw [degree_eq_natDegree (minpoly.ne_zero hint)]
     exact_mod_cast (minpoly.natDegree_pos hint).ne'
@@ -96,7 +96,7 @@ theorem iSup_maxGenEigenspace_eq_top_of_pow_eq_one [FiniteDimensional (ZMod p) V
     (f : End (ZMod p) V) (hf : f ^ (p - 1) = 1) : ⨆ μ, f.maxGenEigenspace μ = ⊤ := by
   suffices ∀ n, finrank (ZMod p) V = n → ⨆ μ, f.maxGenEigenspace μ = ⊤ from this _ rfl
   intro n h_dim
-  induction n using Nat.strong_induction_on generalizing V with | h n ih =>
+  induction n using Nat.strong_induction_on generalizing V with | ind n ih =>
   rcases n with - | n
   · rw [← top_le_iff]
     simp only [Submodule.finrank_eq_zero.1 (Eq.trans (finrank_top _ _) h_dim), bot_le]
@@ -112,11 +112,11 @@ theorem iSup_maxGenEigenspace_eq_top_of_pow_eq_one [FiniteDimensional (ZMod p) V
       induction k with
       | zero => rfl
       | succ k ihk =>
-        rw [pow_succ', Module.End.mul_apply, LinearMap.coe_restrict_apply, ihk, pow_succ',
-          Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, LinearMap.coe_restrict_apply, ihk, pow_succ',
+          mul_apply_eq_comp]
     have hf' : f' ^ (p - 1) = 1 := by
       ext x
-      rw [hpow', hf, Module.End.one_apply, Module.End.one_apply]
+      rw [hpow', hf, one_apply_eq_self, one_apply_eq_self]
     have h_dim_ES_pos : 0 < finrank (ZMod p) ES := by
       dsimp +instances only [ES]
       rw [h_dim]
@@ -213,11 +213,11 @@ theorem exists_eigenbasis_subgroup (V : Subgroup Q) [Finite V]
     | zero => intro x; rfl
     | succ k ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, Function.iterate_succ_apply, hf]
+      rw [pow_succ, mul_apply_eq_comp, ih, Function.iterate_succ_apply, hf]
   have hfpow : ∀ i, f i ^ (p - 1) = 1 := fun i => LinearMap.ext fun x => by
     apply Additive.toMul.injective
     apply Subtype.ext
-    rw [hiter, hpow i _ (Additive.toMul x).2, Module.End.one_apply]
+    rw [hiter, hpow i _ (Additive.toMul x).2, one_apply_eq_self]
   obtain ⟨b, μ, hb⟩ := exists_basis_common_eigenvectors f hfcomm hfpow
   refine ⟨finrank (ZMod p) (Additive V), fun j => (Additive.toMul (b j) : V), μ, ?_,
     fun j => ⟨(Additive.toMul (b j)).2, ?_⟩, fun x => ⟨fun hx => ?_, fun hx => ?_⟩,
@@ -243,13 +243,13 @@ theorem exists_eigenbasis_subgroup (V : Subgroup Q) [Finite V]
     exact (show (⟨x, hx⟩ : V) ∈ H from hmem)
   · intro h0
     apply b.ne_zero j
-    have h1 : (f i ^ (p - 1)) (b j) = b j := by rw [hfpow, Module.End.one_apply]
+    have h1 : (f i ^ (p - 1)) (b j) = b j := by rw [hfpow, one_apply_eq_self]
     have h2 : f i ^ (p - 1) = f i ^ (p - 2) * f i := by
       rw [← pow_succ]
       congr 1
       have := hp.out.two_le
       omega
-    rw [← h1, h2, Module.End.mul_apply, hb, h0, zero_smul, map_zero]
+    rw [← h1, h2, mul_apply_eq_comp, hb, h0, zero_smul, map_zero]
   · have h := congrArg (fun v : Additive V => ((Additive.toMul v : V) : Q)) (hb i j)
     simp only [hf] at h
     rw [h, ← ZMod.natCast_zmod_val (μ i j), Nat.cast_smul_eq_nsmul, toMul_nsmul,

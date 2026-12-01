@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeAThreeP
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTheoremZ
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -59,7 +60,7 @@ structure D1A15Data (P : Sylow 5 G) (M H R : Subgroup G) (c : Fin 3 → G) (σ �
 end A15
 
 @[expose] def StmtA15Data : Prop :=
-  ∀ (G : Type) [Group G] [Finite G] [Fact (Nat.Prime 5)] (P : Sylow 5 G)
+  ∀ (G : Type) [Group G] [Finite G] (P : Sylow 5 G)
     (M H R : Subgroup G) (Rbar : Sylow 5 (H ⧸ primeComplementCore (G := H) 5)),
     D1ComponentConfig 5 P M H R Rbar →
     ∀ K : Subgroup (H ⧸ primeComplementCore (G := H) 5), IsComponentOf K ⊤ →
@@ -83,7 +84,7 @@ end A15
 
 theorem d1CaseThreeA15_of (hData : StmtA15Data) (hA : StmtA15BlockOrbit)
     (hB : StmtA15NoBlockOrbit) : D1CaseThreeA15 := by
-  intro G _ _ _ P M H R Rbar hcfg K hK huniq _ hcent _ hZ e
+  intro G _ _ P M H R Rbar hcfg K hK huniq _ hcent _ hZ e
   obtain ⟨c, σ, τ, hD⟩ := hData G P M H R Rbar hcfg K hK huniq hcent hZ e
   refine hB hD fun L hL => ?_
   have hYn : H ⊓ M ≤ Subgroup.normalizer (((H ⊓ M) ⊓ blockClosure M (H ⊓ M) L : Subgroup G) :

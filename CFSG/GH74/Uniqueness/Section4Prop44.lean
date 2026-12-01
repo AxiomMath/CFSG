@@ -418,8 +418,8 @@ theorem exists_conj_centralizer_ne
   obtain ⟨N, hNn, hNodd, hN⟩ := CFSG.ZStar.glauberman_zStar X u hu1 huu (by
     intro g hg
     have := hall g⁻¹ (by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      simpa using hg)
+      rw [Subgroup.mem_centralizer_singleton_iff, inv_inv]
+      exact hg)
     simpa using this)
   have hNbot : N = ⊥ := h45 N hNn (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hNodd)
   apply hH

@@ -71,8 +71,8 @@ theorem fixed_card_eq_four
     have hu : orderOf u = 5 := (Subgroup.orderOf_coe u).symm.trans hg
     have hd : 5 ∣ Nat.card H := by rw [← hu]; exact orderOf_dvd_natCard u
     exact five_not_dvd_five_fixer_card P hcard h5 hnotAlt s hs hd
-  let f : Function.End X := g.val.toFun
-  have hf : f ^ 5 = 1 := by
+  let f : X → X := g.val
+  have hf : f^[5] = id := by
     funext x
     change (g ^ 5).val x = x
     rw [← hg,pow_orderOf_eq_one]

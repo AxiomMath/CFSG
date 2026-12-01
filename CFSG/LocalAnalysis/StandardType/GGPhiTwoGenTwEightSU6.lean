@@ -88,7 +88,7 @@ private theorem su6Cut_frameLangSL2_eq {K : Type} [Field K] [CharP K 2]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [frameLangSL2, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, hsq]
-  all_goals linear_combination -h2
+  linear_combination -h2
 
 private def su6CutToSL {K : Type} [Field K] [Finite K] [CharP K 2] :
     CFSG.ClassicalInvolution.Phan.Su K 2 3 6 →* SL(6, K) where

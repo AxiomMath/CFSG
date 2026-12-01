@@ -192,7 +192,7 @@ theorem exists_lift_isometry (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {X : Type} [Grou
     simp at this
   have hμ1 : μ = 1 := by
     have h1 : (w * w) fr.e₁ = fr.e₁ := by
-      rw [LinearEquiv.mul_apply, hwspan _ he₁, hwspan _ he₁]
+      rw [mul_apply_eq_comp, hwspan _ he₁, hwspan _ he₁]
     rw [hww] at h1
     have h2' : (μ - 1) • fr.e₁ = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2').resolve_right he₁0)

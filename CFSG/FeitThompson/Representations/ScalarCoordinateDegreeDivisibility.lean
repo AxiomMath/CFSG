@@ -129,7 +129,7 @@ theorem commutator_le_totalCentralizer : commutator U ≤ S.totalCentralizer := 
   rw [S.totalCentralizer_eq_iInf]
   refine le_iInf fun i => ?_
   rw [S.lineCentralizer_eq_ker i]
-  exact Abelianization.commutator_subset_ker (S.lineScalarHom i)
+  exact Group.Abelianization.commutator_le_ker (S.lineScalarHom i)
 
 theorem closure_setOf_inv_mul_inv_mul_mul_le_totalCentralizer :
     Subgroup.closure {g : U | ∃ x ∈ (⊤ : Subgroup U), ∃ y ∈ (⊤ : Subgroup U),

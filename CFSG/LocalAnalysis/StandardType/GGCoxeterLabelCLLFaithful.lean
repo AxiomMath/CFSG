@@ -17,7 +17,7 @@ theorem coxeterMatrix_eq_of_ggIntCartan {Γ : Type} [Fintype Γ] [DecidableEq Γ
     {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ} (hFT : TauCeti.IsFiniteType C)
     (hC : GGIntCartan M C) : coxeterMatrix hFT = M := by
   ext i j
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   by_cases hij : i = j
   · subst hij
     rw [hC.1 i, M.diagonal i]
@@ -83,7 +83,7 @@ theorem ggCoord_weylAction (hFT : TauCeti.IsFiniteType C)
   | one => simp
   | mul_simple_left w i ih =>
     rw [weylAction_mul_apply, weylAction_simple, ggCoord_reflection hα hP, ih, map_mul,
-      CoxeterSystem.lift_apply_simple, LinearEquiv.mul_apply]
+      CoxeterSystem.lift_apply_simple, mul_apply_eq_comp]
 
 theorem ggCartanFaithful_of_isFiniteType [Fact p.Prime] (hp2 : p ≠ 2) {M : CoxeterMatrix Γ}
     (hFT : TauCeti.IsFiniteType C) (hC : GGIntCartan M C) (hind : LinearIndependent (ZMod p) h) :

@@ -35,7 +35,7 @@ open Subgroup
   ∀ (X : Type) [Group X] [Finite X] (U : Subgroup X), U.Normal →
     CorBList (↥U ⧸ center ↥U) →
     IsSimpleGroup (↥U ⧸ center ↥U) ∧
-    (⁅U, U⁆ = U → ∃ k, derivedSeries X k ≤ U ⊔ centralizer (U : Set X)) ∧
+    (⁅U, U⁆ = U → ∃ k, Subgroup.derivedSeries X k ≤ U ⊔ centralizer (U : Set X)) ∧
     ∀ t ∈ U, orderOf t = 2 → (∃ u ∈ U, u * t ≠ t * u) →
       ∀ R N : Subgroup X, N ≤ R → R ≤ U ⊓ centralizer ({t} : Set X) →
         ∀ (_ : (N.subgroupOf R).Normal), IsSimpleGroup (↥R ⧸ N.subgroupOf R) →

@@ -25,7 +25,7 @@ theorem ne_one_of_isTransvectionWith {t : V ≃ₗ[F] V} {v : V} {f : Dual F V}
     by_contra! h
     exact ht.2.1 (LinearMap.ext h)
   have h2 := ht.2.2.2 x
-  rw [h1, LinearEquiv.coe_one, id, left_eq_add, smul_eq_zero] at h2
+  rw [h1, FunLike.coe_one_eq_id, id, left_eq_add, smul_eq_zero] at h2
   rcases h2 with h2 | h2
   · exact hx h2
   · exact ht.1 h2
@@ -59,17 +59,17 @@ theorem isFlagUnipotent_mul {F₁ F₂ : Submodule F V} (hF : F₁ ≤ F₂) {x 
     IsFlagUnipotent F₁ F₂ (x * y) := by
   refine ⟨fun z => ?_, fun z hz => ?_, fun z hz => ?_⟩
   · have : (x * y) z - z = (x (y z) - y z) + (y z - z) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [this]
     exact F₂.add_mem (hx.1 _) (hy.1 z)
   · have hyz : y z ∈ F₂ := by
       have := F₂.add_mem (hF (hy.2.1 z hz)) hz
       rwa [sub_add_cancel] at this
     have : (x * y) z - z = (x (y z) - y z) + (y z - z) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [this]
     exact F₁.add_mem (hx.2.1 _ hyz) (hy.2.1 z hz)
-  · rw [LinearEquiv.mul_apply, hy.2.2 z hz, hx.2.2 z hz]
+  · rw [mul_apply_eq_comp, hy.2.2 z hz, hx.2.2 z hz]
 
 end General
 
@@ -90,10 +90,10 @@ theorem pow_three_eq_one_of_isFlagUnipotent {F₁ F₂ : Submodule (ZMod 3) V}
   have hxb : x b = b := hx.2.2 b (hx.2.1 a (hx.1 y))
   have h3 : (x ^ 3) y = y + 3 • a + 3 • b := by
     have e : (x ^ 3) y = x (x (x y)) := by
-      rw [pow_succ, pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [pow_succ, pow_two, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [e, hxy, map_add, map_add, hxy, hxa, map_add, map_add, hxa, hxb, hxy]
     abel
-  rw [h3, zmod3_three_smul, zmod3_three_smul, add_zero, add_zero, LinearEquiv.coe_one, id]
+  rw [h3, zmod3_three_smul, zmod3_three_smul, add_zero, add_zero, FunLike.coe_one_eq_id, id]
 
 @[expose] def flagUnipotentSubgroup (F₁ F₂ : Submodule (ZMod 3) V) (hF : F₁ ≤ F₂) :
     Subgroup (V ≃ₗ[ZMod 3] V) where
@@ -172,9 +172,9 @@ theorem apply_eq_self_of_map_eq {x : V ≃ₗ[ZMod 3] V} {k : ℕ} (hx : x ^ (3 
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, ← hc, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, ← hc, smul_smul, pow_succ, mul_comm]
   have h1 := hpow (3 ^ k)
-  rw [hx, LinearEquiv.coe_one, id] at h1
+  rw [hx, FunLike.coe_one_eq_id, id] at h1
   have hc3 : ∀ n : ℕ, c ^ (3 ^ n) = c := by
     intro n
     induction n with
@@ -201,7 +201,7 @@ theorem mem_pCore_of_isFlagUnipotent (G : Subgroup (V ≃ₗ[ZMod 3] V))
     · have : ((c : V ≃ₗ[ZMod 3] V) * n * (c : V ≃ₗ[ZMod 3] V)⁻¹) y - y =
           (c : V ≃ₗ[ZMod 3] V) ((n : V ≃ₗ[ZMod 3] V) ((c : V ≃ₗ[ZMod 3] V)⁻¹ y) -
             (c : V ≃ₗ[ZMod 3] V)⁻¹ y) := by
-        rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
         congr 1
         change y = c.1 (c.1.symm y)
         rw [LinearEquiv.apply_symm_apply]
@@ -210,13 +210,13 @@ theorem mem_pCore_of_isFlagUnipotent (G : Subgroup (V ≃ₗ[ZMod 3] V))
     · have : ((c : V ≃ₗ[ZMod 3] V) * n * (c : V ≃ₗ[ZMod 3] V)⁻¹) y - y =
           (c : V ≃ₗ[ZMod 3] V) ((n : V ≃ₗ[ZMod 3] V) ((c : V ≃ₗ[ZMod 3] V)⁻¹ y) -
             (c : V ≃ₗ[ZMod 3] V)⁻¹ y) := by
-        rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp]
         congr 1
         change y = c.1 (c.1.symm y)
         rw [LinearEquiv.apply_symm_apply]
       rw [this]
       exact hG₁ _ c.2 _ (hn'.2.1 _ (hG₂' _ c.2 y hy))
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hn'.2.2 _ (hG₁' _ c.2 y hy)]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hn'.2.2 _ (hG₁' _ c.2 y hy)]
       change c.1 (c.1.symm y) = y
       rw [LinearEquiv.apply_symm_apply]
   have hKp : IsPGroup 3 K :=
@@ -294,8 +294,8 @@ theorem det_eq_one_mem_of_irreducible (hV : finrank (ZMod 3) V = 3)
       rwa [inv_inv] at this
     refine Submodule.mem_map.mpr ⟨(g⁻¹ * t * g) y, hW _ hc y hy, ?_⟩
     change g ((g⁻¹ * t * g) y) = t (g y)
-    rw [← LinearEquiv.mul_apply, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul,
-      LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul,
+      mul_apply_eq_comp]
   have hline : ∀ W : Submodule (ZMod 3) V, (∀ t ∈ T, ∀ x ∈ W, t x ∈ W) →
       finrank (ZMod 3) W = 1 → ∀ x ∈ W, r x = x := by
     intro W hW h1 x hx
@@ -458,7 +458,7 @@ theorem pair_mapsTo_and_fix {x : V ≃ₗ[ZMod 3] V}
   | one => exact ⟨fun y hy => hy, fun l _ => rfl⟩
   | mul a b _ _ iha ihb =>
     exact ⟨fun y hy => iha.1 _ (ihb.1 y hy), fun l hl => by
-      rw [LinearEquiv.mul_apply, ihb.2 l hl, iha.2 l hl]⟩
+      rw [mul_apply_eq_comp, ihb.2 l hl, iha.2 l hl]⟩
   | inv a _ iha =>
     refine ⟨inv_mapsTo iha.1, fun l hl => ?_⟩
     change a.symm l = l

@@ -106,7 +106,7 @@ theorem tableIII_card_bar_ne_4A (hI : TwoHSInterface) [Finite G] {a z a' c : G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hc' := tableIII_mul_comm_of_card_eq_fifteen hB hr5
       (⟨y, hy⟩ : ↥(tableIIIBar z (Gxyz a' z c)))
-    simpa using congrArg Subtype.val hc'
+    exact (commute_iff_eq y (barOf z ρ')).mpr (congrArg Subtype.val hc')
   have hdvd : Nat.card ↥(tableIIIBar z (Gxyz a' z c)) ∣ Nat.card ↥(CbarCent z ρ') :=
     Subgroup.card_dvd_of_le hle
   rw [hB, hcard25] at hdvd

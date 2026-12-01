@@ -86,7 +86,7 @@ theorem qtwoDB22_frame_of_weyl {X : Subgroup G}
     intro s
     have h := ha₀w (a₀⁻¹ s)
     rw [MulAut.apply_inv_self] at h
-    rw [h, ← LinearEquiv.mul_apply, show dPerm m σ⁻¹ * dPerm m σ = 1 from by
+    rw [h, ← mul_apply_eq_comp, show dPerm m σ⁻¹ * dPerm m σ = 1 from by
       rw [← dPerm_mul, inv_mul_cancel, dPerm_one]]
     rfl
   have ha'w : ∀ s : ↥Bs, βL (Additive.ofMul (a' s)) = w (βL (Additive.ofMul s)) := by
@@ -98,7 +98,7 @@ theorem qtwoDB22_frame_of_weyl {X : Subgroup G}
     have h2 : dPerm m σ (dTau m sgn a b (dPerm m σ⁻¹ (βL (Additive.ofMul s)))) =
         w (βL (Additive.ofMul s)) := by
       rw [show w = dPerm m σ * dTau m sgn a b * (dPerm m σ)⁻¹ from rfl,
-        qtwoDB22_dPerm_inv, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply]
+        qtwoDB22_dPerm_inv, ← mul_apply_eq_comp, ← mul_apply_eq_comp]
     rw [h1, h2]
   have hgoal : ((e (w₀ * M.simple (e' i) * w₀⁻¹) :
       ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs) = a' := by

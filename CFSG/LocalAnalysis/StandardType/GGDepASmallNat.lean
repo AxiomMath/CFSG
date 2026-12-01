@@ -656,7 +656,7 @@ theorem ggDepANAa_complete {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hN : 5 �
             rw [ite_eq_left hh, ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_zmod_val, hk]
           · rw [ite_eq_right hh] at hk
             rw [ite_eq_right hh, ZMod.natCast_mod, ZMod.natCast_zmod_val, hk]
-            try ring
+            ring
   · refine ⟨(aa ⟨0, by omega⟩ - (m : ZMod p)).val, (aa ⟨N-1, by omega⟩).val, ?_⟩
     have hpref : ∀ k, k ≤ N - 2 →
         (if h : k < N then aa ⟨k, h⟩ else 0) - aa ⟨0, by omega⟩ =
@@ -810,7 +810,7 @@ private lemma l05nNB_refl_mul_same {p N : ℕ} (c f1 f2 : GGDepAE p N)
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nNB_refl_apply, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, l05nNB_refl_apply, LinearMap.add_apply,
     LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
     l05nNB_dot_sub, l05nNB_dot_smul, l05nNB_dot_sub_left, l05nNB_form_apply, h1]
   rw [hone]
@@ -825,7 +825,7 @@ private lemma l05nNB_refl_mul_prop {p N : ℕ} [Fact p.Prime] (c1 c2 f1 f2 : GGD
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [Module.End.mul_apply, l05nNB_refl_apply, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, l05nNB_refl_apply, LinearMap.add_apply,
     LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
     l05nNB_dot_sub, l05nNB_dot_smul, l05nNB_dot_smul_left, l05nNB_form_apply]
   rw [hone, hk]
@@ -1269,7 +1269,7 @@ lemma l05nNC_refl_conj {p N : ℕ} (c f gc gf : GGDepAE p N)
       ggDepARefl (c - ggDepAdot gf c • gc) (f - ggDepAdot f gc • gf) := by
   apply LinearMap.ext; intro v
   ext j
-  simp only [Module.End.mul_apply, l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply,
+  simp only [mul_apply_eq_comp, l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply,
     l05nNC_dot_sub, l05nNC_dot_smul, l05nNC_dot_sub_left, l05nNC_dot_smul_left, h]
   ring
 
@@ -1425,8 +1425,7 @@ theorem ggDepANPatB_iff {N : ℕ} (b c0 : Fin (N - 1)) (mi ni : ℕ) (hmi : mi =
   · unfold ggDepANPatB GGDepAPat
     rw [decide_eq_true b.isLt, decide_eq_true c0.isLt]
     simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.true_and, Bool.and_true, decide_eq_true_iff, beq_iff_eq]
-    simp [Fin.ext_iff]
-    try tauto
+    simp [Fin.ext_iff, and_assoc, or_assoc]
 
 private lemma l05nND_pat_wit {N : ℕ} (b c0 : Fin (N - 1)) {m n : ℤ}
     (h : GGDepAPat N b c0 m n) :

@@ -41,7 +41,7 @@ theorem autLin_apply (σ : MulAut K) (w : Additive (K ⧸ center K)) :
     rw [autLin_apply, map_one]
     rfl
   map_mul' σ τ := LinearEquiv.ext fun w => by
-    rw [LinearEquiv.mul_apply, autLin_apply, autLin_apply, autLin_apply, map_mul]
+    rw [mul_apply_eq_comp, autLin_apply, autLin_apply, autLin_apply, map_mul]
     rfl
 
 variable {z : K}

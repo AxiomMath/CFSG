@@ -45,14 +45,14 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     rw [c0_one, c1_one, one_smul, zero_smul, add_zero]
   map_mul' r t := by
     ext v
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, map_add, map_smul, hZ, c0_mul, c1_mul]
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self, map_add, map_smul, hZ, c0_mul, c1_mul]
     module
   map_zero' := by
     rw [c0_zero, c1_zero, zero_smul, zero_smul, add_zero]
   map_add' r t := by
     ext v
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, c0_add,
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, c0_add,
       c1_add]
     module
 
@@ -328,10 +328,10 @@ theorem ks1012GL34Inf_holds : KS1012GL34Inf := by
     decide
   set P' := perfectResidual Y with hP'def
   have hP'normal : P'.Normal :=
-    Subgroup.normal_iInf_normal fun n => derivedSeries_normal Y n
+    Subgroup.normal_iInf_normal fun n => Subgroup.derivedSeries_normal Y n
   have hP'le : P' ≤ δ.ker :=
-    (iInf_le (fun n => derivedSeries Y n) 1).trans
-      ((derivedSeries_one Y).le.trans (Abelianization.commutator_subset_ker δ))
+    (iInf_le (fun n => Subgroup.derivedSeries Y n) 1).trans
+      ((Subgroup.derivedSeries_one Y).le.trans (Group.Abelianization.commutator_le_ker δ))
   have hY₁ : Nat.card δ.ker ∣ 60480 := by
     let ι : δ.ker →* (LinearEquiv.det : (Additive S ≃ₗ[F4] Additive S) →* F4ˣ).ker :=
       { toFun := fun y => ⟨ρ y.1, y.2⟩

@@ -22,7 +22,7 @@ theorem flag_div_two_mul {n F : ℕ} (hn : n % 2 = 0) : n * F / 2 = n / 2 * F :=
 
 theorem flagComponentLabel_scale (r N : ℕ) (k : TcrKind) (e F : ℕ) :
     tcrComponentLabel r N k (e * F) = flagScaleLab F (tcrComponentLabel r N k e) := by
-  cases k <;> simp only [tcrComponentLabel, flagScaleLab] <;> (try split_ifs) <;> rfl
+  cases k <;> simp only [tcrComponentLabel, flagScaleLab] <;> split_ifs <;> rfl
 
 theorem flagLabelClass_scale {F : ℕ} (hF : F % 2 = 1) (l : TcrLab) :
     tcrLabelClass (flagScaleLab F l) = (tcrLabelClass l).map (flagScaleLab F) := by
@@ -156,7 +156,7 @@ theorem flagTransfer_three {F : ℕ} (hF : F % 2 = 1) (h3 : 3 ≤ F) : FlagTrans
 
 theorem flagComponentLabel_n (r N : ℕ) (k : TcrKind) (n : ℕ) :
     (tcrComponentLabel r N k n).n = n := by
-  cases k <;> simp only [tcrComponentLabel] <;> (try split_ifs) <;> rfl
+  cases k <;> simp only [tcrComponentLabel] <;> split_ifs <;> rfl
 
 theorem flagLabelClass_scale_even {m : ℕ} (l : TcrLab) (hl : l.n % 2 = 0) :
     tcrLabelClass (flagScaleLab m l) = (tcrLabelClass l).map (flagScaleLab m) := by
@@ -202,7 +202,7 @@ theorem flagClass_parity (l : TcrLab) (hl : l.n % 2 = 0) :
   rcases hl' with rfl | h
   · exact Or.inl hl0
   · cases t <;> simp only [List.not_mem_nil] at h <;>
-      (try split_ifs at h) <;> simp_all
+      split_ifs at h <;> simp_all
 
 theorem flagSplit_twD (r n : ℕ) : tcrSplitT 3 ⟨TcrTg.twD, r, n⟩ = true := by
   have h1 := flagTwoPow_sub_one n

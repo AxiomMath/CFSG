@@ -99,7 +99,7 @@ theorem frattiniRep_eq_one [IsElementaryAbelian q (P ⧸ frattini P)] (hP : IsPG
     intro x
     have h1 := congrArg (fun f : Module.End (ZMod q) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h
-    simp only [frattiniRep_apply, Module.End.one_apply] at h1
+    simp only [frattiniRep_apply, one_apply_eq_self] at h1
     exact congrArg Additive.toMul h1
   have hqker := CFSG.OrderReductions.FrattiniAutomorphisms.frattini_automorphism_kernel_isPGroup
     q hP

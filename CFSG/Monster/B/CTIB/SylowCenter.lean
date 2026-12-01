@@ -305,8 +305,8 @@ theorem native_B_sylow_two_center :
     have hle : (T' : Subgroup Sbp) ≤ Subgroup.centralizer {iotaS X} := by
       rw [hT']
       rintro _ ⟨a, ha, rfl⟩
-      refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hT ha)]
+      exact Subgroup.mem_centralizer_singleton_iff.2
+        ((Subgroup.mem_centralizer_singleton_iff.1 (hT ha)).map iotaS)
     obtain ⟨-, hc, hr⟩ := isConj_xs_of_le_centralizer
       (by rw [orderOf_injective iotaS iotaS_spec.1]; exact hX) T' hle
     refine ⟨by rw [rank_iotaEquiv]; exact hr, ?_⟩

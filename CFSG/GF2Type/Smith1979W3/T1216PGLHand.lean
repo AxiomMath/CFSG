@@ -469,7 +469,7 @@ private theorem exists_le_centralizer_card_eq_sixtyFour_of_mem_Q
         · intro hq
           refine ⟨hq, mem_centralizer_singleton_iff.mpr ?_⟩
           rcases hy with rfl | rfl
-          · rw [mul_one, one_mul]
+          · exact Commute.one_right q
           · exact S.z_comm_QG hq
       rw [hCeq, card_QG S hw]
       norm_num
@@ -603,7 +603,7 @@ private theorem exists_le_centralizer_card_eq_sixtyFour_of_not_mem_Q
       have hpair : (⟨x, hxM⟩ : S.M) * y = y * ⟨x, hxM⟩ :=
         Subtype.ext (mem_centralizer_singleton_iff.mp hxc)
       have := congrArg (fun t : S.M => S.ρ t) hpair
-      simpa using this
+      simpa only [commute_iff_eq, map_mul] using this
     refine Subgroup.mem_map.mpr ⟨⟨x, hxM⟩, ?_, rfl⟩
     change S.ρ ⟨x, hxM⟩ ∈ Cbar
     exact hxρ
@@ -1092,7 +1092,7 @@ private theorem isSylowIn_centralizer_and_center_inf_zConj (hw : S.width = 3)
       · rw [h1]
         exact ⟨S.M.one_mem, mem_centralizer_singleton_iff.mpr (by simp)⟩
       · rw [h2]
-        exact ⟨hτM, mem_centralizer_singleton_iff.mpr (by rw [hττ])⟩
+        exact ⟨hτM, mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, hττ])⟩
     have hN2 : IsPGroup 2 (Subgroup.zpowers τ) :=
       IsPGroup.of_card_dvd_pow (n := 1) (by
         rw [Nat.card_zpowers]

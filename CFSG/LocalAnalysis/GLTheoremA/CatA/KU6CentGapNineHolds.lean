@@ -374,7 +374,8 @@ theorem exists_twist {B : Gu} {E : Subgroup PGU6}
       (((B : Gu) : GL6) : Mat) * (((g : Gu) : GL6) : Mat) =
         (l : F4) • ((((g : Gu) : GL6) : Mat) * (((B : Gu) : GL6) : Mat)) := by
   obtain ⟨g₀, hg₀⟩ := QuotientGroup.mk_surjective (e : PGU6)
-  have hc := Subgroup.mem_centralizer_singleton_iff.1 (hEC e.2)
+  have hc : (e : PGU6) * (QuotientGroup.mk B : PGU6) = (QuotientGroup.mk B : PGU6) * (e : PGU6) :=
+    (Subgroup.mem_centralizer_singleton_iff.1 (hEC e.2)).eq
   rw [← hg₀, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hc
   obtain ⟨l, hl⟩ := lift_rel_mat hc
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul] at hl

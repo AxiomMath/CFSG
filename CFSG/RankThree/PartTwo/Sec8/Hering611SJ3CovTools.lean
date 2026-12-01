@@ -27,7 +27,7 @@ theorem pow_four_inv_of_irred {X : Type*} [Group X] {R : Subgroup X}
     ⟨_, rfl⟩
   have hmemF : ∀ x, x ∈ F ↔ x ∈ R ∧ x * s ^ 4 = s ^ 4 * x := by
     intro x
-    rw [hFdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hFdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have FR : F ≤ R := fun x hx => ((hmemF x).1 hx).1
   have hdvd9 : Nat.card F ∣ 3 ^ 2 := by
     have := Subgroup.card_dvd_of_le FR

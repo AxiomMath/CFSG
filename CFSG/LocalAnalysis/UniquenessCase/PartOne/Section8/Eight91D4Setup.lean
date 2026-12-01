@@ -61,9 +61,9 @@ theorem R891D4Layer.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {z : X} {R : 
   · intro x hx
     obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hx
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hrz : r * z = z * r :=
+    have hrz : Commute r z :=
       Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hr)
-    simpa only [MulEquiv.coe_toMonoidHom, map_mul] using congrArg e hrz
+    simpa only [MulEquiv.coe_toMonoidHom] using hrz.map e.toMonoidHom
   · intro a ha b hb
     have hC := CFSG.centralizer_singleton_map e z
     have ha' : e.symm a ∈ Subgroup.centralizer ({z} : Set X) := by

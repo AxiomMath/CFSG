@@ -40,12 +40,13 @@ theorem isComponentOf_map_centralizer {ψ : K →* X} (hker : ψ.ker ≤ Subgrou
   have hkerΨ : Ψ.ker ≤ Subgroup.center K := by
     intro y hy
     have h1 : g * y * g⁻¹ ∈ Subgroup.center K := hker (by simpa [hΨy] using hy)
-    have h2 := Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center K).Normal) _ h1 g⁻¹
+    have h2 := Subgroup.Normal.conj_mem _ h1 g⁻¹
     have e1 : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rwa [e1] at h2
   set C' : Subgroup K := (Subgroup.centralizer ({e} : Set X)).comap Ψ with hC'
   have hmemC' : ∀ y, y ∈ C' ↔ Ψ y * e = e * Ψ y := fun y => by
     rw [hC', Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_iff_eq _ _
   have hfixC : fixedGroup δ ≤ C' := by
     intro y hy
     rw [hmemC']

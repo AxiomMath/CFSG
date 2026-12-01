@@ -401,7 +401,7 @@ theorem hnKer_normal (y : JH) :
   exact ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ g.2 hn.1) (Subgroup.inv_mem _ g.2),
     actsTrivM2_conj g.2 hn.2⟩
 
-theorem isSolvable_hnKer [Finite JH] {y s : JH}
+theorem isSolvable_hnKer {y s : JH}
     (hord : Nat.card ↥(Subgroup.centralizer ({y} : Set JH)) ∣ 2 ^ 14 * 3 * 5 ^ 6)
     (hsC : s ∈ Subgroup.centralizer ({y} : Set JH)) (hso : orderOf s = 3)
     (hsA : ¬ ActsTrivM2 y s) : Group.IsSolvable ↥(hnKer y) := by
@@ -419,7 +419,7 @@ theorem isSolvable_hnKer [Finite JH] {y s : JH}
   rw [e] at hdvd
   exact isSolvable_of_card_dvd_two_five (hcop.dvd_of_dvd_mul_left hdvd)
 
-theorem hnMovedIn_of_data [Finite JH] {y s q : JH}
+theorem hnMovedIn_of_data {y s q : JH}
     (hord : Nat.card ↥(Subgroup.centralizer ({y} : Set JH)) ∣ 2 ^ 14 * 3 * 5 ^ 6)
     (hsC : s ∈ Subgroup.centralizer ({y} : Set JH)) (hso : orderOf s = 3)
     (hsA : ¬ ActsTrivM2 y s) (hqC : q ∈ Subgroup.centralizer ({y} : Set JH))

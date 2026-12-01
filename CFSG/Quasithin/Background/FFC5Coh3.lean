@@ -27,7 +27,7 @@ theorem sl3F2_hom_eq_zero {M : Type*} [AddCommGroup M] {φ : SL3F2 → M}
       map_mul' := fun g k => h g k }
   intro g
   have : g ∈ commutator SL3F2 := by rw [hp.commutator_eq_top]; trivial
-  have h2 : g ∈ ψ.ker := Abelianization.commutator_subset_ker ψ this
+  have h2 : g ∈ ψ.ker := Group.Abelianization.commutator_le_ker ψ this
   exact Multiplicative.toAdd.injective (MonoidHom.mem_ker.1 h2)
 
 theorem cocycle3_invol : ∀ a : SL3F2, a * a = 1 → a ≠ 1 →

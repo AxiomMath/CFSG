@@ -22,7 +22,7 @@ theorem inf_commutator_eq_bot_of_isPGroup {p : ℕ} [Fact p.Prime] (P : Sylow p 
   obtain ⟨hzZ, hzD⟩ := Subgroup.mem_inf.mp hz
   have hτ1 : τ z = 1 := by
     have hker : commutator E ≤ τ.ker := by
-      exact Abelianization.commutator_subset_ker τ
+      exact Group.Abelianization.commutator_le_ker τ
     exact hker hzD
   have hzc : z ∈ Subgroup.center E := hZc hzZ
   have hτ2 := MonoidHom.transfer_eq_pow (MonoidHom.id P) z (fun k g₀ _ => by

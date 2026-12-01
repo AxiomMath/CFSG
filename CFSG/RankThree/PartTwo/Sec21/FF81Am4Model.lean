@@ -387,6 +387,7 @@ theorem commute_tM_of_mem_complSp {y : K3} (hy : y ∈ complSp (ZMod 2) (2 : Fin
 
 theorem shiftEmb_mem_Pvec_of_commute (y : K3) (hy : y * tM = tM * y) : shiftEmb y ∈ Pvec := by
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+  show shiftEmb y * tvec = tvec * shiftEmb y
   rw [← shiftEmb_tM, ← map_mul, ← map_mul, hy]
 
 noncomputable abbrev P3 : Subgroup K3 := Subgroup.centralizer {tM}

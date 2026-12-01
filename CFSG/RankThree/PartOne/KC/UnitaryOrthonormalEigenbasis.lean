@@ -56,7 +56,7 @@ theorem exists_orthonormal_common_eigenbasis {p : ℕ} [NeZero p] {ζ : K} (hζ 
     have hev : (g i).HasEigenvector (χ i) v := ⟨mem_eigenspace_iff.mpr (hmem χ i hv), hv0⟩
     have hpv : χ i ^ p = 1 := by
       have h1 := hev.pow_apply p
-      rw [hpow i, Module.End.one_apply] at h1
+      rw [hpow i, one_apply_eq_self] at h1
       have h2 : (χ i ^ p - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv0)
     have e1 : B v w = h.bar (χ i) * ψ i * B v w := by

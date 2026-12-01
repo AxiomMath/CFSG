@@ -14,7 +14,7 @@ theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
   by_contra h
   rw [not_nontrivial_iff_subsingleton] at h
   have : Subsingleton X := h
-  have : Subsingleton (X ⧸ Subgroup.center X) := inferInstance
+  have : Subsingleton (X ⧸ Subgroup.center X) := Quotient.instSubsingletonQuotient _
   obtain ⟨a, b, hab⟩ := hX.2.exists_pair_ne
   exact hab (Subsingleton.elim a b)
 

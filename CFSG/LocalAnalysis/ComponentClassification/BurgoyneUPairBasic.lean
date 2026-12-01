@@ -49,7 +49,7 @@ theorem prW_mul_prWi (h2 : (2 : K) ≠ 0) {l : K} (hl : l ≠ 0) : prW m l * prW
   congr 1
   rw [Matrix.mul_smul, fromBlocks_multiply, fromBlocks_smul, ← fromBlocks_one]
   congr 1 <;> ext i j <;> by_cases hij : i = j <;>
-    simp [hij, one_apply, Matrix.smul_apply] <;> field_simp <;> ring
+    simp [hij, Matrix.one_apply, Matrix.smul_apply] <;> field_simp <;> ring
 
 theorem prWi_mul_prW (h2 : (2 : K) ≠ 0) {l : K} (hl : l ≠ 0) : prWi m l * prW m l = 1 :=
   mul_eq_one_comm.1 (prW_mul_prWi h2 hl)
@@ -84,7 +84,7 @@ theorem prA_eq_prPhi (h2 : (2 : K) ≠ 0) {l : K} (hl : l ≠ 0) :
   congr 1
   rw [fromBlocks_multiply, Matrix.mul_smul, fromBlocks_multiply, fromBlocks_smul]
   congr 1 <;> ext i j <;> by_cases hij : i = j <;>
-    simp [hij, one_apply, Matrix.smul_apply] <;> field_simp <;> ring
+    simp [hij, Matrix.one_apply, Matrix.smul_apply] <;> field_simp <;> ring
 
 theorem prPhi_eq (h2 : (2 : K) ≠ 0) {l : K} (hl : l ≠ 0) (G G' : Matrix (Fin m) (Fin m) K) :
     prPhi m l G G' = prFin K m (fromBlocks ((2 : K)⁻¹ • (G + G')) ((2 * l)⁻¹ • (G - G'))
@@ -170,7 +170,7 @@ theorem smul_one_map (c : K) :
   by_cases hij : i = j
   · subst hij
     simp
-  · simp [one_apply, hij, Ne.symm hij]
+  · simp [hij, Ne.symm hij]
 
 theorem prW_gram {l : K} (hN : h.norm l = -1) :
     ((prW m l).map h.bar)ᵀ * prW m l = (2 : K) • prFin K m (fromBlocks 0 1 1 0) := by
@@ -183,7 +183,7 @@ theorem prW_gram {l : K} (hN : h.norm l = -1) :
     fromBlocks_multiply, fromBlocks_smul]
   have hN0 : l * h.bar l = -1 := hN
   congr 1 <;> ext i j <;> by_cases hij : i = j <;>
-    simp [hij, one_apply, Matrix.smul_apply] <;>
+    simp [hij, Matrix.smul_apply] <;>
     first | linear_combination hN0 | linear_combination -hN0
 
 theorem diag_gram_iff (G G' : Matrix (Fin m) (Fin m) K) :

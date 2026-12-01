@@ -502,9 +502,9 @@ public theorem lemma4_transitive_linearAut_order
         (h : V ≃ₗ[ZMod 2] V) * T ^ k =
           T ^ k * (h : V ≃ₗ[ZMod 2] V) :=
       congrArg Subtype.val (mul_comm h p)
-    rw [← hk, ← LinearEquiv.mul_apply, hcomm_g,
-      LinearEquiv.mul_apply, hghx, ← LinearEquiv.mul_apply,
-      ← hcomm_h, LinearEquiv.mul_apply]
+    rw [← hk, ← mul_apply_eq_comp, hcomm_g,
+      mul_apply_eq_comp, hghx, ← mul_apply_eq_comp,
+      ← hcomm_h, mul_apply_eq_comp]
   have horbit_card :
       Nat.card (Subgroup.zpowers T) = Nat.card {v : V // v ≠ 0} :=
     Nat.card_congr (Equiv.ofBijective orbit
@@ -626,8 +626,8 @@ private theorem lemma4_singer_fixed_pow
   obtain ⟨j, hj⟩ := htrans x hx y hy
   have hcomm : (T ^ k) * (T ^ j) = (T ^ j) * (T ^ k) := by
     rw [← pow_add, add_comm, pow_add]
-  rw [← hj, ← LinearEquiv.mul_apply, hcomm,
-    LinearEquiv.mul_apply, hfix, hj]
+  rw [← hj, ← mul_apply_eq_comp, hcomm,
+    mul_apply_eq_comp, hfix, hj]
   simp
 
 private theorem lemma4_singer_descend_fixed_vector

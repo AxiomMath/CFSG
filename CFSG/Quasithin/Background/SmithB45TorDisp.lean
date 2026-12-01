@@ -35,7 +35,7 @@ theorem apply_mem_block (h : IsVAct ρ) (w u : ZMod p × ZMod p) {x : E}
   obtain ⟨y, rfl⟩ := hx
   refine ⟨ρ w y, ?_⟩
   have := LinearMap.congr_fun (opE_mul_lineProj_comm h w u) y
-  simpa [Module.End.mul_apply, opE] using this.symm
+  simpa [mul_apply_eq_comp, opE] using this.symm
 
 theorem block_le_range_sub1 [Module.Finite (ZMod 2) E] (h : IsVAct ρ) (hp2 : p ≠ 2)
     {u w : ZMod p × ZMod p} (hd : det2 u w ≠ 0) :
@@ -127,7 +127,7 @@ theorem finrank_block_eq_two_mul [Module.Finite (ZMod 2) E] (h : IsVAct ρ) (hp2
     rintro _ ⟨y, rfl⟩
     refine ⟨s y, ?_⟩
     have := LinearMap.congr_fun (inv_comm_lineProj hs hsρ u) y
-    simpa [Module.End.mul_apply] using this.symm
+    simpa [mul_apply_eq_comp] using this.symm
   exact finrank_half M hs hsv (hp.out.odd_of_ne_two hp2) (pow_prime_eq_one h w) hsM
     (fun x hx => apply_mem_block h w u hx)
     (fun x hx hwx => fpf_of_mem_range h (odd_card_zmod hp2) hd zmod_exists_natCast hx hwx)

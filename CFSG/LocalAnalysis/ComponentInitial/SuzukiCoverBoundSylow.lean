@@ -182,11 +182,11 @@ theorem isElemAbelian_commutator_suzukiU (ha : 1 ≤ a) :
 
 include hK in
 theorem isElemAbelian_abelianization_suzukiU (ha : 1 ≤ a) :
-    CFSG.Assembly.IsElemAbelian 2 (⊤ : Subgroup (Abelianization (suzukiU a K))) := by
+    CFSG.Assembly.IsElemAbelian 2 (⊤ : Subgroup (Group.Abelianization (suzukiU a K))) := by
   refine ⟨⟨⟨fun x y => Subtype.ext (mul_comm _ _)⟩⟩, fun x _ => ?_⟩
-  obtain ⟨y, rfl⟩ : ∃ y, Abelianization.of y = x := QuotientGroup.mk_surjective x
+  obtain ⟨y, rfl⟩ : ∃ y, Group.Abelianization.of y = x := QuotientGroup.mk_surjective x
   obtain ⟨u, v, huv⟩ := (mem_suzukiU_iff hK).mp y.2
-  rw [← map_pow, ← MonoidHom.mem_ker, Abelianization.ker_of, mem_commutator_subtype_iff,
+  rw [← map_pow, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, mem_commutator_subtype_iff,
     Subgroup.coe_pow, ← huv, pow_two, suzukiSElt_sq hK]
   exact suzukiSElt_zero_mem_commutator hK ha _
 
@@ -195,8 +195,8 @@ theorem isElemAbelian_abelianization_suzukiU (ha : 1 ≤ a) :
 
 include hK in
 theorem of_sU_add (ha : 1 ≤ a) (u c : K) :
-    Abelianization.of (sU (a := a) (u + c)) =
-      Abelianization.of (sU (a := a) u) * Abelianization.of (sU (a := a) c) := by
+    Group.Abelianization.of (sU (a := a) (u + c)) =
+      Group.Abelianization.of (sU (a := a) u) * Group.Abelianization.of (sU (a := a) c) := by
   rw [← map_mul, EvenCoverPairing.abelianization_of_eq_iff]
   change (suzukiSElt a K (u + c) 0)⁻¹ * (suzukiSElt a K u 0 * suzukiSElt a K c 0) ∈ _
   rw [suzukiSElt_add_zero hK, show ∀ x y z : suzukiGroup a K, (x * y * z⁻¹)⁻¹ * (x * y) = z by
@@ -204,9 +204,9 @@ theorem of_sU_add (ha : 1 ≤ a) (u c : K) :
   exact suzukiSElt_zero_mem_commutator hK ha _
 
 include hK in
-theorem exists_of_eq_of_sU (ha : 1 ≤ a) (x : Abelianization (suzukiU a K)) :
-    ∃ u : K, Abelianization.of (sU (a := a) u) = x := by
-  obtain ⟨y, rfl⟩ : ∃ y, Abelianization.of y = x := QuotientGroup.mk_surjective x
+theorem exists_of_eq_of_sU (ha : 1 ≤ a) (x : Group.Abelianization (suzukiU a K)) :
+    ∃ u : K, Group.Abelianization.of (sU (a := a) u) = x := by
+  obtain ⟨y, rfl⟩ : ∃ y, Group.Abelianization.of y = x := QuotientGroup.mk_surjective x
   obtain ⟨u, v, huv⟩ := (mem_suzukiU_iff hK).mp y.2
   refine ⟨u, (EvenCoverPairing.abelianization_of_eq_iff _ _).mpr ?_⟩
   change (suzukiSElt a K u 0)⁻¹ * (y : suzukiGroup a K) ∈ _
@@ -221,28 +221,28 @@ theorem conj_sU (l : Kˣ) (u : K) :
 
 include hK in
 theorem suzukiU_pairing_eq_zero (ha : 1 ≤ a)
-    (f : Abelianization (suzukiU a K) → Abelianization (suzukiU a K) → ZMod 2)
+    (f : Group.Abelianization (suzukiU a K) → Group.Abelianization (suzukiU a K) → ZMod 2)
     (hf₁ : ∀ x x' y, f (x * x') y = f x y + f x' y)
     (hf₂ : ∀ x y y', f x (y * y') = f x y + f x y')
     (hfT : ∀ t ∈ suzukiT a K, ∀ (b c : suzukiGroup a K) (hb : b ∈ suzukiU a K)
       (hc : c ∈ suzukiU a K) (htb : t * b * t⁻¹ ∈ suzukiU a K) (htc : t * c * t⁻¹ ∈ suzukiU a K),
-      f (Abelianization.of ⟨t * b * t⁻¹, htb⟩) (Abelianization.of ⟨t * c * t⁻¹, htc⟩) =
-        f (Abelianization.of ⟨b, hb⟩) (Abelianization.of ⟨c, hc⟩)) : f = 0 := by
+      f (Group.Abelianization.of ⟨t * b * t⁻¹, htb⟩) (Group.Abelianization.of ⟨t * c * t⁻¹, htc⟩) =
+        f (Group.Abelianization.of ⟨b, hb⟩) (Group.Abelianization.of ⟨c, hc⟩)) : f = 0 := by
   obtain ⟨hchar, -⟩ := suzuki_frobenius_exponents a K hK
   have hK4 : 4 < Nat.card K := by
     rw [hK]
     calc 4 < 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   set F : K → K → ZMod 2 := fun u c =>
-    f (Abelianization.of (sU (a := a) u)) (Abelianization.of (sU (a := a) c)) with hF
+    f (Group.Abelianization.of (sU (a := a) u)) (Group.Abelianization.of (sU (a := a) c)) with hF
   have hF0 := LinearCover.binary_scalar_invariant_biadditive_map_zero hK4 F
     (fun u u' c => by
-      change f (Abelianization.of (sU (u + u'))) _ = f (Abelianization.of (sU u)) _ +
-        f (Abelianization.of (sU u')) _
+      change f (Group.Abelianization.of (sU (u + u'))) _ = f (Group.Abelianization.of (sU u)) _ +
+        f (Group.Abelianization.of (sU u')) _
       rw [of_sU_add hK ha, hf₁])
     (fun u c c' => by
-      change f _ (Abelianization.of (sU (c + c'))) = f _ (Abelianization.of (sU c)) +
-        f _ (Abelianization.of (sU c'))
+      change f _ (Group.Abelianization.of (sU (c + c'))) = f _ (Group.Abelianization.of (sU c)) +
+        f _ (Group.Abelianization.of (sU c'))
       rw [of_sU_add hK ha, hf₂])
     (fun l hl u c => by
       simp only [hF]

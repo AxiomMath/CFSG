@@ -21,17 +21,17 @@ theorem exists_eq_smul_one_add_smul_of_commute_nonscalar_two {N g : Matrix (Fin 
   have hg00 := e 0 0
   have hg01 := e 0 1
   have hg10 := e 1 0
-  simp only [mul_apply, Fin.sum_univ_two] at hg00 hg01 hg10
+  simp only [Matrix.mul_apply, Fin.sum_univ_two] at hg00 hg01 hg10
   rcases hN with hb | hc | had
   · refine ⟨g 0 0 - g 0 1 / N 0 1 * N 0 0, g 0 1 / N 0 1, ?_⟩
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [one_apply] <;> field_simp <;>
+    fin_cases i <;> fin_cases j <;> simp <;> field_simp <;>
       first
       | linear_combination -hg00
       | linear_combination -hg01
   · refine ⟨g 0 0 - g 1 0 / N 1 0 * N 0 0, g 1 0 / N 1 0, ?_⟩
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [one_apply] <;> field_simp <;>
+    fin_cases i <;> fin_cases j <;> simp <;> field_simp <;>
       first
       | linear_combination -hg00
       | linear_combination -hg10
@@ -41,7 +41,7 @@ theorem exists_eq_smul_one_add_smul_of_commute_nonscalar_two {N g : Matrix (Fin 
     refine ⟨g 0 0 - (g 0 0 - g 1 1) / (N 0 0 - N 1 1) * N 0 0,
       (g 0 0 - g 1 1) / (N 0 0 - N 1 1), ?_⟩
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [one_apply] <;> field_simp <;>
+    fin_cases i <;> fin_cases j <;> simp <;> field_simp <;>
       first
       | linear_combination -hg01
       | linear_combination -hg10

@@ -23,8 +23,8 @@ private theorem s16sp_q_extTwist (ρM : Representation (ZMod 2) G M)
     (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
     (hqρ : ∀ g m, q (ρM g m) = ρE g (q m)) (hs : ∀ x, q (s x) = x) (g : G) (x : E) :
     q (extTwist ρM ρE s g x) = 0 := by
-  rw [s16sp_extTwist_apply, map_sub, hqρ, hs, hs, ← Module.End.mul_apply, ← map_mul,
-    mul_inv_cancel, map_one, Module.End.one_apply, sub_self]
+  rw [s16sp_extTwist_apply, map_sub, hqρ, hs, hs, ← mul_apply_eq_comp, ← map_mul,
+    mul_inv_cancel, map_one, one_apply_eq_self, sub_self]
 
 private theorem s16sp_extTwist_mul (ρM : Representation (ZMod 2) G M)
     (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
@@ -37,8 +37,8 @@ private theorem s16sp_extTwist_mul (ρM : Representation (ZMod 2) G M)
   rw [s16sp_extTwist_apply] at h2
   simp only [s16sp_extTwist_apply]
   have e1 : ρE (g * h)⁻¹ x = ρE h⁻¹ (ρE g⁻¹ x) := by
-    rw [mul_inv_rev, map_mul, Module.End.mul_apply]
-  rw [e1, map_mul, Module.End.mul_apply]
+    rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
+  rw [e1, map_mul, mul_apply_eq_comp]
   have e2 : ρM g (ρM h (s (ρE h⁻¹ (ρE g⁻¹ x)))) =
       ρM g (ρM h (s (ρE h⁻¹ (ρE g⁻¹ x))) - s (ρE g⁻¹ x)) +
         ρM g (s (ρE g⁻¹ x)) := by
@@ -49,7 +49,7 @@ private theorem s16sp_extTwist_mul (ρM : Representation (ZMod 2) G M)
 
 private theorem s16sp_rep_inv_apply (ρE : Representation (ZMod 2) G E) (g : G) (y : E) :
     ρE g⁻¹ (ρE g y) = y := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 private theorem s16sp_extCocycle_mem_B1 (ρM : Representation (ZMod 2) G M)
     (ρE : Representation (ZMod 2) G E) (q : M →ₗ[ZMod 2] E) (s : E →ₗ[ZMod 2] M)
@@ -157,7 +157,7 @@ theorem s16sp_c0 (ρE : Representation (ZMod 2) G E) (q₀ : E → ZMod 2)
     ext x
     simp only [c₀, LinearMap.add_apply, Representation.dual_apply,
       Module.Dual.transpose_apply, LinearMap.comp_apply, mul_inv_rev, map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     exact s16sp_zmod2_cocycle _ _ _
   · intro hc
     rw [B1, LinearMap.mem_range] at hc

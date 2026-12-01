@@ -282,7 +282,7 @@ theorem entriesOp_conjEntries_mul (h : tabCheck τ = true) (i : Fin τ.rank) {L 
     refine LinearMap.ext fun u => ?_
     have hc := congrArg (fun φ => φ u) (coordOf_nColF_comp (R := R) h i he.1)
     simp only [LinearMap.comp_apply] at hc
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.smulRight_apply, hc,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smulRight_apply, hc,
       map_smul, weylElt_posVec i he.2, nRowF_eq h i he.2]
 
 theorem entriesOp_map_smul (s : ℤ) (L : List Entry) :

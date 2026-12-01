@@ -788,7 +788,7 @@ private theorem xi91_odd_twoPointStabilizer_cyclic_and_commutator_eq
   let : CommGroup (T ⧸ Dsub) := IsCyclic.commGroup
   have hcommLe : commutator T ≤ Dsub := by
     simpa using
-      (Abelianization.commutator_subset_ker (QuotientGroup.mk' Dsub))
+      (Group.Abelianization.commutator_le_ker (QuotientGroup.mk' Dsub))
   have hnoOddPrime :
       ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ q ∣ (commutator T).index := by
     intro q hq hqne hqindex
@@ -1684,8 +1684,9 @@ private theorem xi91_frobenius_normal_subgroup_le_kernel_or_kernel_le
     have hcCent : (c : H) ∈ Section2.centralizerIn F n := by
       refine ⟨c.2, ?_⟩
       change (c : H) ∈ Subgroup.centralizer ({n} : Set H)
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c] using hcomm)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+        rw [commute_iff_eq]
+        simpa [c] using hcomm)
     have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
       simpa [hcentN] using hcCent
     have hc_eq : (c : H) = 1 := by simpa using hcBot
@@ -1751,8 +1752,9 @@ private theorem xi91_frobenius_not_mem_kernel_conjugate_mem_complement
       ⟨(b : H)⁻¹ * (a : H), F.mul_mem (F.inv_mem b.2) a.2⟩
     have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
       refine ⟨c.2, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c, rD] using hcomm)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+        rw [commute_iff_eq]
+        simpa [c, rD] using hcomm)
     have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
       simpa [hcent] using hcCent
     have hc_eq : (c : H) = 1 := by simpa using hcBot
@@ -3156,7 +3158,7 @@ private theorem xi91_frobeniusSchurIndicator_sq_eq_one_of_fixed_conjugate
       @Module.finrank_zero_of_subsingleton ℂ p _ _ _ _ hsub
     omega
   rcases hp_nonzero with ⟨x, hx⟩
-  have hspan := (finrank_eq_one_iff_of_nonzero' (K := ℂ) (V := p) x hx).mp hpfin
+  have hspan := (finrank_eq_one_iff_of_ne_zero' (K := ℂ) (V := p) x hx).mp hpfin
   rcases hspan (flipP x) with ⟨c, hc⟩
   let b : Module.Basis Unit ℂ p := FiniteDimensional.basisSingleton Unit hpfin x hx
   have htrace_eq_c : LinearMap.trace ℂ p flipP = c := by
@@ -5155,7 +5157,7 @@ private theorem xi91_involution_character_trace_int
     change ((2 : ℂ)⁻¹ • (1 + T)) (((2 : ℂ)⁻¹ • (1 + T)) v) =
       ((2 : ℂ)⁻¹ • (1 + T)) v
     simp only [LinearMap.smul_apply, LinearMap.add_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     have hTv := LinearMap.congr_fun hT v
     change T (T v) = v at hTv
     rw [map_smul, map_add, hTv]
@@ -7326,7 +7328,7 @@ private theorem huppert_XI_9_1_noncommutativeKernel_zGroupComplement_aux
   let : Fact (Nat.Prime p) := ⟨hp⟩
   let : Group.IsNilpotent F :=
     IsPGroup.isNilpotent (p := p) (G := F) hFp
-  let : Group.IsSolvable F := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable F := Group.IsNilpotent.to_isSolvable
   let : Nontrivial F :=
     (Subgroup.nontrivial_iff_ne_bot F).2 hFrob.kernel_ne_bot
   obtain ⟨chi, hchi⟩ :=
@@ -8520,7 +8522,7 @@ private theorem huppert_XI_9_1_noncommutativeKernel_zGroupComplement_aux
     let signHom : G →* ℤˣ :=
       Equiv.Perm.sign.comp (MulAction.toPermHom G Omega)
     have hcommLe : commutator G ≤ signHom.ker :=
-      Abelianization.commutator_subset_ker signHom
+      Group.Abelianization.commutator_le_ker signHom
     rw [hcommTop] at hcommLe
     have hkerTop : signHom.ker = ⊤ := top_unique hcommLe
     have hsignHomOne : signHom = 1 :=

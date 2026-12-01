@@ -138,10 +138,11 @@ theorem padicValNat_pow_sub_one_eq {p q m : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) 
     rw [this] at h2
     exact (Fact.out : p.Prime).one_lt.ne' (Nat.dvd_one.mp h2)
   have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two (by omega)
-  have := padicValNat.pow_sub_pow (p := p) (x := q) (y := 1) (n := m) hodd (by omega)
+  have := Nat.multiplicity_pow_sub_pow (p := p) (x := q) (y := 1) (n := m) hodd (by omega)
     (by simpa using hd) hpq (by omega)
   simp only [one_pow] at this
-  rw [this, padicValNat.eq_zero_of_not_dvd hmp, add_zero]
+  simp only [Nat.padicValNat_def]
+  rw [this, multiplicity_eq_zero_of_not_dvd hmp, add_zero]
 
 theorem not_dvd_index_of_val {M : Type} [Group M] [Finite M] {T : Subgroup M} {p : ℕ}
     [Fact p.Prime] (h : padicValNat p (Nat.card M) ≤ padicValNat p (Nat.card T)) :
@@ -149,12 +150,12 @@ theorem not_dvd_index_of_val {M : Type} [Group M] [Finite M] {T : Subgroup M} {p
   have h1 : Nat.card T * T.index = Nat.card M := Subgroup.card_mul_index T
   have hT : Nat.card T ≠ 0 := Nat.card_pos.ne'
   have hI : T.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h2 : padicValNat p (Nat.card M) = padicValNat p (Nat.card T) + padicValNat p T.index := by
-    rw [← h1, padicValNat.mul hT hI]
-  have h3 : padicValNat p T.index = 0 := by omega
+  simp only [Nat.padicValNat_def] at h ⊢
+  have h2 : multiplicity p (Nat.card M) = multiplicity p (Nat.card T) + multiplicity p T.index := by
+    rw [← h1, Nat.multiplicity_mul hT hI]
+  have h3 : multiplicity p T.index = 0 := by omega
   intro hd
-  have := (dvd_iff_padicValNat_ne_zero hI).1 hd
-  exact this h3
+  exact (dvd_iff_multiplicity_ne_zero hI).1 hd h3
 
 theorem gcd_two_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Nat.gcd 2 (2 ^ f - 1) = 1 := by
   have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)

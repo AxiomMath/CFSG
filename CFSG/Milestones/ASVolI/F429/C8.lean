@@ -56,7 +56,7 @@ theorem burnsideF429_perfectCore_le_oTwoRes [Finite G] (P : Subgroup G) :
   have h2 := perfectCore_le_derivedSeriesOf P n hx
   rw [derivedSeriesOf_eq_map_derivedSeries] at h2
   obtain ⟨y, hy, rfl⟩ := h2
-  have h1 := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' ((oTwoRes P).subgroupOf P)) n
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' ((oTwoRes P).subgroupOf P)) n
     ⟨y, hy, rfl⟩
   rw [hn, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact Subgroup.mem_subgroupOf.1 h1

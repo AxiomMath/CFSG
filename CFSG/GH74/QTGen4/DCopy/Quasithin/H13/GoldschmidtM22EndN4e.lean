@@ -87,8 +87,8 @@ theorem centralizer_inf_CHU_le_centralizer_V_F4 (h6110 : Stmt6_1_10_F4) (h6211 :
   have hE : IsPGroup 2 (CHU T L V) := hCHU ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (HH T)
   have hm : mQuot V (V ⊓ CHU T L V) = 1 := by
     unfold mQuot
-    rw [relIndex_V_CHU_F4 h h6211]
-    simp
+    rw [relIndex_V_CHU_F4 h h6211, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   obtain ⟨-, h2⟩ := e3_6 hV (A := V ⊓ CHU T L V) (B := V ⊓ CHU T L V) le_rfl inf_le_left
     (by rw [hm, hs]; norm_num) hE
   intro x hx

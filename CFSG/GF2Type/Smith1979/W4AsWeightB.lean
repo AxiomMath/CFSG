@@ -39,7 +39,7 @@ theorem false_of_two_prL_eq_zero {E : Subgroup S.O} (C : Omega83Pre S) (hEM : E 
   let X : Subgroup S.O :=
     { carrier := {x | x ∈ E ∧ (x : S.Qt ≃ₗ[ZMod 2] S.Qt) b = b}
       mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, by
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy.2, hx.2]⟩
+        rw [Subgroup.coe_mul, mul_apply_eq_comp, hy.2, hx.2]⟩
       one_mem' := ⟨one_mem _, rfl⟩
       inv_mem' := fun {x} hx => ⟨inv_mem hx.1, by
         conv_lhs => rw [← hx.2]
@@ -75,7 +75,7 @@ theorem false_of_two_prL_eq_zero {E : Subgroup S.O} (C : Omega83Pre S) (hEM : E 
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [pow_succ, Subgroup.coe_mul, LinearEquiv.mul_apply, hθv, ih]
+    | succ m ih => rw [pow_succ, Subgroup.coe_mul, mul_apply_eq_comp, hθv, ih]
   refine hv0 (C.eq_zero_of_th_eq hv ?_)
   change ((C.theta j : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
   rw [← hpow]

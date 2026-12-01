@@ -72,7 +72,7 @@ private theorem seven_dvd_card_centralizer_c₀_of_two [Finite K] (hK : Nat.card
     ext t t'
     rw [toBlocks₂₂, of_apply, hM, hρ, hρ]
     fin_cases t <;> fin_cases t' <;>
-      simp [X, blockDiagonal_apply, hv, blockPowGL_zero, one_apply]
+      simp [X, blockDiagonal_apply, hv, blockPowGL_zero]
   have hNb : N = fromBlocks N.toBlocks₁₁ 0 0 1 := by
     rw [← h12, ← h21, ← h22, fromBlocks_toBlocks]
   obtain ⟨φ, hφ, hφU⟩ : ∃ φ : Matrix (Fin 3) (Fin 3) K →* Matrix (Fin 7) (Fin 7) K,

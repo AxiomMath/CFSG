@@ -31,7 +31,7 @@ theorem radDecomp_bot_of_isCompl {q : QuadraticForm (ZMod 2) V}
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem spRadDecomp_bot_of_isCompl {f : LinearMap.BilinForm (ZMod 2) V}
-    {ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
+    {ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
     (h : IsCompl (S2.fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)))
       (S2.fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V)))) :
     S2.SpRadDecomp ρ ⊥ ⊤ p p₁ := by
@@ -181,7 +181,7 @@ theorem timmesfeld_6_5_sp (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t :
     set e := resV H.conj_mem t ⟨S.ρ h, hh⟩ with he
     have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
     have hea := resV_aV H.conj_mem ht hh hth
-    have heI : e ∈ TauCeti.BilinForm.isometryGroup β := hSp.eq_sp ▸ heR
+    have heI : e ∈ LinearMap.BilinForm.isometryGroup β := hSp.eq_sp ▸ heR
     rw [LhmodN_eq_map_conj H ht hth heR hea, hSp.LmodN_eq]
     apply le_antisymm
     · rintro _ ⟨w, hw, rfl⟩

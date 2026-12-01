@@ -70,11 +70,10 @@ private theorem spFour_rotate {s : ℕ} (β : Fin (s + 3) ≃ Fin (s + 3)) :
   · rw [Equiv.trans_apply]
     congr 1
   · rw [Equiv.trans_apply]
-    all_goals
-      congr 1
-      rw [Equiv.symm_apply_eq]
-      ext
-      rw [coe_finRotate, ite_eq_right (Fin.castSucc_lt_last m).ne, Fin.val_succ, Fin.val_castSucc]
+    congr 1
+    rw [Equiv.symm_apply_eq]
+    ext
+    rw [coe_finRotate, ite_eq_right (Fin.castSucc_lt_last m).ne, Fin.val_succ, Fin.val_castSucc]
 
 private theorem spFour_agree {p s f : ℕ} {Bs : Subgroup G}
     {eta : ↥Bs ≃* (Fin (s + 3) → Multiplicative (ZMod p))}
@@ -100,9 +99,9 @@ private theorem spFour_agree {p s f : ℕ} {Bs : Subgroup G}
         (κ₂.comp (longBlock (GaloisField 2 f) (s + 2) (Fin.last s).castSucc)).range := by
   refine ⟨fun k => ?_, ?_⟩
   · rw [← hS₁, ← hS₂]
-    all_goals congr 4
+    congr 4
   · rw [← hL₁, ← hL₂]
-    all_goals congr 4
+    congr 4
 
 private theorem spFour_crosses {p s f : ℕ} (hs : 1 ≤ s) {Bs : Subgroup G}
     {eta : ↥Bs ≃* (Fin (s + 3) → Multiplicative (ZMod p))} {i0 j : Fin (s + 3)}

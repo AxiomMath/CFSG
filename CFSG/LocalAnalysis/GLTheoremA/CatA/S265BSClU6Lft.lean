@@ -140,7 +140,7 @@ theorem eq_one_of_commute_diagonal_pair_six (hK : Nat.card K = 4) {Y : Matrix (F
   have hnz : (⟨Pi.single k 1, hkF⟩ : F) ≠ 0 := fun h0 => by
     have e := congrArg (fun v : F => (v : Fin 6 → K) k) h0
     simp at e
-  obtain ⟨t, ht⟩ := (finrank_eq_one_iff_of_nonzero' _ hnz).1 h1 ⟨_, hk'F⟩
+  obtain ⟨t, ht⟩ := (finrank_eq_one_iff_of_ne_zero' _ hnz).1 h1 ⟨_, hk'F⟩
   have e := congrArg (fun v : F => (v : Fin 6 → K) k') ht
   simp [hkk'.symm] at e
 

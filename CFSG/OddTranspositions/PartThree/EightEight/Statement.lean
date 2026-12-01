@@ -20,8 +20,8 @@ open CFSG.Timmesfeld.Bridge.Asc72
     (∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) →
     ¬ (∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) →
     ¬ Group.IsSolvable (Halpha D hC.alpha) →
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
-        derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 ∨
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
+        Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 ∨
       ∃ f n : ℕ, 2 ≤ f ∧ Nonempty (G ≃* L2Wreath f n)
 
 end CFSG.OddTranspositions.PartThree

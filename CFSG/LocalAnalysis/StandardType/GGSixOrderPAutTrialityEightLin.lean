@@ -35,13 +35,13 @@ theorem map_pow_add_eq {k : ℕ} (h : U.map (N ^ (k + 1)) = U.map (N ^ k)) (j : 
 theorem exists_ne_zero_apply_eq_zero (hU : U.map N ≤ U) (j : ℕ) :
     ∀ u ∈ U, (N ^ j) u = 0 → u ≠ 0 → ∃ w ∈ U, w ≠ 0 ∧ N w = 0 := by
   induction j with
-  | zero => exact fun u _ hj hu0 => absurd (by rwa [pow_zero, Module.End.one_apply] at hj) hu0
+  | zero => exact fun u _ hj hu0 => absurd (by rwa [pow_zero, one_apply_eq_self] at hj) hu0
   | succ j ih =>
     intro u hu hj hu0
     by_cases hNu : N u = 0
     · exact ⟨u, hu, hu0, hNu⟩
     · exact ih (N u) (hU (Submodule.mem_map_of_mem hu))
-        (by rwa [pow_succ, Module.End.mul_apply] at hj) hNu
+        (by rwa [pow_succ, mul_apply_eq_comp] at hj) hNu
 
 variable [FiniteDimensional K V]
 
@@ -52,7 +52,7 @@ theorem finrank_map_pow_succ_lt (hU : U.map N ≤ U) {m : ℕ} (hm : ∀ u ∈ U
   rw [← map_pow_add_eq (Submodule.eq_of_le_of_finrank_eq (map_pow_succ_le hU k) heq) m,
     eq_bot_iff]
   rintro _ ⟨u, hu, rfl⟩
-  rw [Submodule.mem_bot, pow_add, Module.End.mul_apply, hm u hu, map_zero]
+  rw [Submodule.mem_bot, pow_add, mul_apply_eq_comp, hm u hu, map_zero]
 
 theorem finrank_map_pow_add_le (hU : U.map N ≤ U) {m : ℕ} (hm : ∀ u ∈ U, (N ^ m) u = 0)
     (k : ℕ) (hk : U.map (N ^ k) ≠ ⊥) : finrank K (U.map (N ^ k)) + k ≤ finrank K U := by

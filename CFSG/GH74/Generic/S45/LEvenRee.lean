@@ -20,14 +20,14 @@ theorem map_centralizer_mulEquiv' {X Γ : Type*} [Group X] [Group Γ] (e : X ≃
   ext y
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hz
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hz]
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hy
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact hy

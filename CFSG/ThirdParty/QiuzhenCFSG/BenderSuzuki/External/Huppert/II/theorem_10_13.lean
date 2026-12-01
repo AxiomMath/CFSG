@@ -520,7 +520,7 @@ public theorem huppert_II_10_13
       let inclRU : R →* U :=
         R.subtype.codRestrict U (fun x => hRle x.property)
       have hd_comm_U : inclRU (coordRMul d) ∈ commutator U := by
-        apply map_derivedSeries_le_derivedSeries inclRU 1
+        apply Subgroup.map_derivedSeries_le_derivedSeries inclRU 1
         exact ⟨coordRMul d, hd_comm_R, rfl⟩
       have hdMap :
           ((coordRMul d : R) : G) ∈ (commutator U).map U.subtype := by
@@ -829,22 +829,22 @@ public theorem huppert_II_10_13
     classical
     have hU_solvable : Group.IsSolvable U := by
       have hmap_derived_two :
-          (derivedSeries U 2).map U.subtype =
+          (Subgroup.derivedSeries U 2).map U.subtype =
             (commutator R).map R.subtype := by
-        rw [show 2 = 1 + 1 by omega, derivedSeries_succ,
-          Subgroup.map_commutator, derivedSeries_one,
+        rw [show 2 = 1 + 1 by omega, Subgroup.derivedSeries_succ,
+          Subgroup.map_commutator, Subgroup.derivedSeries_one,
           hstabilizer_commutator, Subgroup.map_subtype_commutator]
       have hcenter_commutator :
           ⁅Subgroup.center R, Subgroup.center R⁆ = ⊥ := by
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
           (Subgroup.le_centralizer (H := Subgroup.center R))
       have hmap_derived_three :
-          (derivedSeries U 3).map U.subtype = ⊥ := by
-        change (⁅derivedSeries U 2, derivedSeries U 2⁆).map U.subtype = ⊥
+          (Subgroup.derivedSeries U 3).map U.subtype = ⊥ := by
+        change (⁅Subgroup.derivedSeries U 2, Subgroup.derivedSeries U 2⁆).map U.subtype = ⊥
         rw [Subgroup.map_commutator, hmap_derived_two, hRcomm,
           ← Subgroup.map_commutator, hcenter_commutator, Subgroup.map_bot]
       exact ⟨⟨3,
-        ((derivedSeries U 3).map_eq_bot_iff_of_injective
+        ((Subgroup.derivedSeries U 3).map_eq_bot_iff_of_injective
           U.subtype_injective).mp hmap_derived_three⟩⟩
     let : MulAction G Omega := MulAction.compHom Omega rho
     have htwo : MulAction.IsMultiplyPretransitive G Omega 2 := by

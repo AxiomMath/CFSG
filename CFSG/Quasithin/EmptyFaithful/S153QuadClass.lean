@@ -326,7 +326,7 @@ theorem exists_decomposition_of_plusType (hexp : ∀ w : W, w * w = 1) (hcard : 
       rcases hz with rfl | rfl | rfl | rfl
       all_goals first
         | exact polar_one_right hq _
-        | (simp only [polar_mul_left hq, polar_mul_right hq, h1, h2, h3, h4]; try decide)
+        | (simp only [polar_mul_left hq, polar_mul_right hq, h1, h2, h3, h4, add_zero])
   have hnd₁ : ∀ y ∈ U₁, y ≠ 1 → ∃ y' ∈ U₁, quadPolar q y y' = 1 := by
     intro y hy hy1
     rcases hy with h | h | h | h

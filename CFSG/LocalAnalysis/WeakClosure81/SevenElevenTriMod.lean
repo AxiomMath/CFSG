@@ -43,13 +43,13 @@ private theorem triality_isNilpotent_rep_sub_one {Γ X A : Type} [Group Γ] [Gro
       Nat.card (T.toSubmodule : Set A) = n → P T := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro T hT
       by_cases hbot : T = ⊥
       · rw [hbot]
         intro g
         refine ⟨0, fun x hx => ?_⟩
-        rw [pow_zero, Module.End.one_apply]
+        rw [pow_zero, one_apply_eq_self]
         change x ∈ (⊥ : Submodule (ZMod 2) A) at hx
         simpa using hx
       · have hne : ({S : Subrepresentation ρ | S < T} : Set (Subrepresentation ρ)).Nonempty :=
@@ -84,7 +84,7 @@ private theorem triality_isNilpotent_rep_sub_one {Γ X A : Type} [Group Γ] [Gro
               (T.toSubmodule ⧸ factorSub S T) =>
               f (Submodule.Quotient.mk (p := factorSub S T)
                 (⟨x, hx⟩ : T.toSubmodule))) hfac
-          simpa only [Module.End.one_apply, factorRep_mk] using h
+          simpa only [one_apply_eq_self, factorRep_mk] using h
         have hmemT : (T.toRepresentation g - 1) (⟨x, hx⟩ : T.toSubmodule) ∈ factorSub S T :=
           (Submodule.Quotient.eq (p := factorSub S T)).mp hquot
         have hmemS : ((T.toRepresentation g - 1) (⟨x, hx⟩ : T.toSubmodule)).1 ∈
@@ -95,7 +95,7 @@ private theorem triality_isNilpotent_rep_sub_one {Γ X A : Type} [Group Γ] [Gro
         have hmem : (ρ g - 1) x ∈ S.toSubmodule := by
           rwa [hcoe] at hmemS
         have hzero := hm ((ρ g - 1) x) hmem
-        rw [pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         exact hzero
   have htop := key (Nat.card ((⊤ : Subrepresentation ρ).toSubmodule : Set A)) ⊤ rfl
   intro g

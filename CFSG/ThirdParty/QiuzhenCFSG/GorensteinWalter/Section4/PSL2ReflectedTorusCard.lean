@@ -176,12 +176,12 @@ private theorem psl2_reflected_torus_card_of_reflected
           calc
             (⟨x, hx⟩ : T) * (⟨t, htT⟩ : T) = a ^ n * a ^ m := by
               simp [hn, hm]
-            _ = a ^ (n + m) := by rw [zpow_add]
+            _ = a ^ (n + m) := by rw [_root_.zpow_add]
             _ = a ^ (m + n) := by rw [add_comm]
-            _ = a ^ m * a ^ n := by rw [zpow_add]
+            _ = a ^ m * a ^ n := by rw [_root_.zpow_add]
             _ = (⟨t, htT⟩ : T) * (⟨x, hx⟩ : T) := by
               simp [← hm, ← hn]
-        simpa using congrArg Subtype.val hab
+        simpa [Commute, SemiconjBy] using congrArg Subtype.val hab
       · rw [Subgroup.zpowers_le]
         rw [Subgroup.mem_centralizer_singleton_iff]
         have htinv : t⁻¹ = t := by

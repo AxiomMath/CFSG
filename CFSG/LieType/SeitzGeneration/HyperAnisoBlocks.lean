@@ -32,13 +32,13 @@ variable {K V Y : Type*} [Field K] [AddCommGroup V] [Module K V] [Group Y]
   carrier := {y | ρ y v = v}
   mul_mem' := fun {a b} ha hb => by
     show ρ (a * b) v = v
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact (congrArg (ρ a) hb).trans ha
   one_mem' := by show ρ 1 v = v; simp
   inv_mem' := fun {a} ha => by
     show ρ a⁻¹ v = v
     calc ρ a⁻¹ v = ρ a⁻¹ (ρ a v) := by rw [show ρ a v = v from ha]
-      _ = v := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 @[expose] noncomputable def sumOp (A : Subgroup Y) [Fintype A] : Module.End K V :=
   ∑ a : A, ρ (a : Y)
@@ -125,10 +125,10 @@ theorem block_invariant {F : Subgroup Y} (hFA : F ≤ A)
     (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {a : Y} (ha : a ∈ A) {v : V}
     (hv : v ∈ block ρ A F) : ρ a v ∈ block ρ A F := by
   refine ⟨fun f hf => ?_, ?_⟩
-  · have h1 : ρ f (ρ a v) = ρ (f * a) v := by rw [map_mul, Module.End.mul_apply]
-    rw [h1, hcomm f (hFA hf) a ha, map_mul, Module.End.mul_apply, hv.1 f hf]
+  · have h1 : ρ f (ρ a v) = ρ (f * a) v := by rw [map_mul, mul_apply_eq_comp]
+    rw [h1, hcomm f (hFA hf) a ha, map_mul, mul_apply_eq_comp, hv.1 f hf]
   · refine LinearMap.mem_ker.mpr ?_
-    rw [← Module.End.mul_apply, sumOp_mul ρ A ha]
+    rw [← mul_apply_eq_comp, sumOp_mul ρ A ha]
     exact LinearMap.mem_ker.mp hv.2
 
 omit hK in
@@ -138,7 +138,7 @@ theorem sumOp_adjoint (ω : V →ₗ[K] V →ₗ[K] K) (hω : ∀ g : Y, ∀ x y
   simp only [LinearMap.sum_apply, map_sum]
   have h : ∀ a : B, ω (ρ (a : Y) x) y = ω x (ρ ((a⁻¹ : B) : Y) y) := fun a => by
     have := hω (a : Y) x (ρ ((a⁻¹ : B) : Y) y)
-    rw [← this, ← Module.End.mul_apply, ← map_mul]
+    rw [← this, ← mul_apply_eq_comp, ← map_mul]
     simp
   simp_rw [h]
   exact Fintype.sum_equiv (Equiv.inv B) _ _ (fun a => rfl)
@@ -159,7 +159,7 @@ theorem block_orthogonal (ω : V →ₗ[K] V →ₗ[K] K)
         rw [← hgen]
         refine sup_le (sumOp_mem_fixSub ρ F w) (fun f' hf' => ?_)
         show ρ f' (sumOp ρ F w) = sumOp ρ F w
-        rw [← Module.End.mul_apply, hcF f' hf', Module.End.mul_apply, hw.1 f' hf']
+        rw [← mul_apply_eq_comp, hcF f' hf', mul_apply_eq_comp, hw.1 f' hf']
       exact hA
     have h2 : sumOp ρ A (sumOp ρ F w) = 0 := by
       have hSS : sumOp ρ A * sumOp ρ F = (Fintype.card F : K) • sumOp ρ A := by
@@ -169,7 +169,7 @@ theorem block_orthogonal (ω : V →ₗ[K] V →ₗ[K] K)
         unfold sumOp at this
         simp_rw [this]
         simp [Nat.cast_smul_eq_nsmul]
-      rw [← Module.End.mul_apply, hSS, LinearMap.smul_apply, LinearMap.mem_ker.mp hw.2, smul_zero]
+      rw [← mul_apply_eq_comp, hSS, LinearMap.smul_apply, LinearMap.mem_ker.mp hw.2, smul_zero]
     have h3 := sumOp_apply_of_fix ρ A h1
     rw [h2] at h3
     have h4 := congrArg (fun z => ((Fintype.card A : ℕ) : K)⁻¹ • z) h3.symm

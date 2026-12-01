@@ -70,7 +70,7 @@ theorem fsuCVM_eq_bot (hA : FactAParamWreath) (hW : FactSymFiveWrTwo) (h331 : St
     have h16 : 16 ≤ Nat.card ↥(fsuVM T L I) :=
       (card_V1_eq h37 h38 hI16 h h3 hV1).1 ▸ Subgroup.card_le_of_le V1_le_V
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     by_contra hk0
     push Not at hk0
     interval_cases k

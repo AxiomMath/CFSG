@@ -14,7 +14,7 @@ theorem kzMkCommOfComm_kz3 {X : Type} [Group X] {N : Subgroup X} [N.Normal] {a b
     (QuotientGroup.mk a : X ⧸ N) * QuotientGroup.mk b = QuotientGroup.mk b * QuotientGroup.mk a := by
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
   have hc : (a * b * a⁻¹ * b⁻¹)⁻¹ ∈ N := N.inv_mem h
-  have hconj := Subgroup.Normal.conj_mem ‹N.Normal› _ hc (a * b)⁻¹
+  have hconj := Subgroup.Normal.conj_mem (H := N) _ hc (a * b)⁻¹
   convert hconj using 1
   group
 

@@ -71,7 +71,7 @@ theorem exists_levi_conj_eq_of_mem_pCoreOf {U G : Type} [Group U] [Group G]
         refine ⟨Subgroup.le_normalizer ⟨m, rfl⟩, ?_⟩
         change ψ m ∈ Subgroup.centralizer ({ψ x₀} : Set G)
         rw [Subgroup.mem_centralizer_singleton_iff] at hm ⊢
-        rw [← map_mul, ← map_mul, hm]
+        exact hm.map ψ
       have hψtP : ψ t ∈ P := ht.1
       rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp (hMN hψmM) (ψ t)).mp hψtP
@@ -89,7 +89,7 @@ theorem exists_levi_conj_eq_of_mem_pCoreOf {U G : Type} [Group U] [Group G]
     refine ⟨Subgroup.le_normalizer ⟨k, rfl⟩, ?_⟩
     change ψ k ∈ Subgroup.centralizer ({ψ x₀} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-    rw [← map_mul, ← map_mul, hk]
+    exact hk.map ψ
   refine ⟨h, hhL, ?_⟩
   intro k hkL hckL
   have hkCx : k ∈ Subgroup.centralizer {x₀} := hLle hkL

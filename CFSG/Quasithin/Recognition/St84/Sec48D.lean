@@ -237,7 +237,7 @@ private theorem Vk_two_inf_Q_zero (C : X.Comm48 s r d)
     have hxG : x ∈ X.Gi 1 := (X.hasB_four_four C hH).Z_le_Gi (j := 1) (by omega) hx
     exact X.Z_normal 1 x hxG
   have hded := Subgroup.inf_sup_assoc_of_le (H := X.Z 4) (K := X.Q 0) (N := X.Z 1)
-    hZ4N hZ1Q0
+    (Subgroup.coe_mul_of_left_le_normalizer_right _ _ hZ4N) hZ1Q0
   rw [Vk_two_eq C hH, inf_comm]
   rw [show X.Z 1 ⊔ X.Z 4 = X.Z 4 ⊔ X.Z 1 from sup_comm _ _]
   rw [← hded, inf_comm (X.Q 0) (X.Z 4), Z_four_inf_Q_zero C hH, bot_sup_eq]

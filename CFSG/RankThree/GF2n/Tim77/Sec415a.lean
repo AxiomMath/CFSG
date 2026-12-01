@@ -37,7 +37,7 @@ theorem sec415a_conj_le {K N : Subgroup G} [N.Normal] (hK : K ≤ N) (g : G) :
     conjSubgroup g K ≤ N := by
   intro x hx
   rw [mem_conjSubgroup] at hx
-  have h := Subgroup.Normal.conj_mem inferInstance _ (hK hx) g
+  have h := (inferInstance : N.Normal).conj_mem _ (hK hx) g
   rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h
 
 theorem sec415a_le_normalizer_conj {A N : Subgroup G} [N.Normal]
@@ -46,7 +46,7 @@ theorem sec415a_le_normalizer_conj {A N : Subgroup G} [N.Normal]
   intro o ho
   rw [← conjSubgroup_eq_self_iff]
   have ho' : h⁻¹ * o * h ∈ N := by
-    simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance o ho h⁻¹
+    simpa [mul_assoc] using (inferInstance : N.Normal).conj_mem o ho h⁻¹
   have hA' : conjSubgroup (h⁻¹ * o * h) A = A := conjSubgroup_eq_self_iff.mpr (hN ho')
   rw [← conjSubgroup_mul, show o * h = h * (h⁻¹ * o * h) by group, conjSubgroup_mul, hA']
 
@@ -187,7 +187,7 @@ theorem sec415a_of (h414 : Tim77Sec414Statement) : Tim77Sec415aStatement := by
     have hββ : β * β = 1 := S.sq_Ab hβ
     have hβinv : β⁻¹ = β := inv_eq_of_mul_eq_one_right hββ
     have hsq' : (x * β) * (x * β) ∈ Sec415N0 A Abar := by
-      have hc : β * x * β⁻¹ ∈ Sec415N0 A Abar := Subgroup.Normal.conj_mem hN0n x hxN β
+      have hc : β * x * β⁻¹ ∈ Sec415N0 A Abar := Subgroup.Normal.conj_mem (self := hN0n) x hxN β
       have e : (x * β) * (x * β) = x * (β * x * β⁻¹) := by
         rw [hβinv]
         group

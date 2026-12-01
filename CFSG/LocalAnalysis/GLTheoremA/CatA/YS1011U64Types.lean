@@ -138,7 +138,7 @@ theorem u64_tag_of_five {lab : GLALabel} {x : ℕ}
   obtain ⟨t, r, k⟩ := lab
   cases t <;> simp [markTag, markRank] at hT hr ⊢
   all_goals (try split_ifs at hT hr)
-  all_goals (try simp_all)
+  all_goals simp_all
   all_goals exact u64_five_not_dvd_gcd (by norm_num) hr
 
 theorem u64_two_pow_mod_five (n : ℕ) : 2 ^ n % 5 = 2 ^ (n % 4) % 5 := by

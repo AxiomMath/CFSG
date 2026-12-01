@@ -51,7 +51,7 @@ theorem normal_comap_of_normalized {P X : Type*} [Group P] [Group X] (ρ : P →
 theorem conj_mem_inf_centralizer {X : Type*} [Group X] (E : Subgroup X) [E.Normal] {ζ ω n : X}
     (hω : ω ∈ centralizer ({ζ} : Set X)) (hn : n ∈ E ⊓ centralizer ({ζ} : Set X)) :
     ω * n * ω⁻¹ ∈ E ⊓ centralizer ({ζ} : Set X) :=
-  mem_inf.2 ⟨Normal.conj_mem inferInstance n (mem_inf.1 hn).1 ω,
+  mem_inf.2 ⟨Normal.conj_mem (H := E) n (mem_inf.1 hn).1 ω,
     mul_mem (mul_mem hω (mem_inf.1 hn).2) (inv_mem hω)⟩
 
 theorem le_centralizer_of_layer {P X : Type} [Group P] [Group X] [Finite X] (hA6 : AutA6Table)
@@ -150,8 +150,8 @@ theorem conj_eq_of_layer {Y X : Type} [Group Y] [Finite Y] [Group X] (hA6 : AutA
     apply le_antisymm
     · rintro _ ⟨p, rfl⟩
       rw [hρ, mem_centralizer_singleton_iff]
-      have := mem_centralizer_singleton_iff.1 p.2
-      rw [← map_mul, ← map_mul, this]
+      have hthis := mem_centralizer_singleton_iff.1 p.2
+      simpa using hthis.map π
     · intro ω hω
       obtain ⟨p, hp, rfl⟩ := hcop hω
       exact ⟨⟨p, hp⟩, hρ ⟨p, hp⟩⟩

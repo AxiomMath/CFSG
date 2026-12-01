@@ -136,8 +136,8 @@ theorem localHypotheses_of_quotient (x : G) {Q : Type*} [Group Q]
   refine ⟨hcent, fun y hy hyx q => ?_⟩
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
   have hg : π g.1 ∈ Subgroup.centralizer ({π y} : Set Q) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp g.2]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp g.2).map π
   obtain ⟨k, hk⟩ := hP y hy hyx ⟨_, hg⟩
   refine ⟨k, ?_⟩
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_comap, ← hker,

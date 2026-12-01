@@ -10,11 +10,13 @@ namespace CFSG.AGLEmbeddingD2
 
 open CFSG.SectionRank CFSG.Blueprint CFSG.AGLEmbedding.R3 CFSG.Open
 
-theorem glbCore_J4_three [Finite (NativeSporadic.Carrier .J4)] :
+local instance finite_carrier_J4 : Finite (NativeSporadic.Carrier .J4) :=
+  inferInstanceAs (Finite NativeSporadic.J4)
+
+theorem glbCore_J4_three :
     ∀ S : Sylow 3 (NativeSporadic.Carrier .J4),
       GLBCore 3 2 (S : Subgroup (NativeSporadic.Carrier .J4)) = ⊤ := by
   intro S
-  have : Finite NativeSporadic.J4 := ‹Finite (NativeSporadic.Carrier .J4)›
   exact glbCore_two_eq_top_of_coreGenCheck (spec2 112) (D := CoreJ43.spec)
     (by show Nat.Prime 3; norm_num) Certificates.certificate9653 S
 

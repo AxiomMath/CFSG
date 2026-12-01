@@ -112,7 +112,7 @@ theorem lieSystemMod_exactFamily (hΩ : ConjInvariant Ω)
       Set.eq_empty_of_forall_notMem fun K' ⟨L, hL, _⟩ => by rw [hfam] at hL; exact hL
     have hsub : Subsingleton ↥(exactLayer Ω c) := by rw [hbot]; infer_instance
     have hq : Subsingleton (↥(exactLayer Ω c) ⧸ classicalInvolutionOddCore ↥(exactLayer Ω c)) :=
-      inferInstance
+      Quotient.instSubsingletonQuotient _
     exact LieSystem.of_empty p f (by rw [hrf]; simp [oddQuotientFamily])
 
 @[expose] def ExactLocalLieSystems (p f : ℕ) [Fact p.Prime] (Ω : Set (Subgroup G)) : Prop :=

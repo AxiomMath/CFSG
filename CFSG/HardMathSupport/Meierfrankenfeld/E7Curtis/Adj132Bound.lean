@@ -4,7 +4,6 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.AdjE7
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjDisp
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinCard
 
-set_option linter.unusedSectionVars false
 
 public noncomputable section
 
@@ -19,12 +18,12 @@ variable (K : Type) [Field K] [Finite K] [CharP K 2]
 theorem adj132_sub_one_eq (g : adjointGroup .E7 K) :
     adj132 K g - 1 = (e7Z K).mapQ (e7Z K) (adjRep .E7 K g - 1) (fun v hv => by
       have h1 := e7Z_le_comap g hv
-      simp only [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply] at h1 ⊢
+      simp only [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self] at h1 ⊢
       exact Submodule.sub_mem _ h1 hv) := by
   refine LinearMap.ext fun x => ?_
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective (e7Z K) x
-  rw [LinearMap.sub_apply, adj132_apply, Module.End.one_apply, Submodule.mapQ_apply,
-    LinearMap.sub_apply, Module.End.one_apply, Submodule.Quotient.mk_sub]
+  rw [LinearMap.sub_apply, adj132_apply, one_apply_eq_self, Submodule.mapQ_apply,
+    LinearMap.sub_apply, one_apply_eq_self, Submodule.Quotient.mk_sub]
 
 set_option maxHeartbeats 800000 in
 theorem adj132_finrank_ker_le (a : adjointGroup .E7 K) (ha : a ≠ 1) (ha2 : a ^ 2 = 1) :
@@ -51,7 +50,7 @@ theorem adj132_finrank_ker_le (a : adjointGroup .E7 K) (ha : a ≠ 1) (ha2 : a ^
       ((((u : adjointGroup .E7 K) : ModGL .E7 K) : Module.End K (RootModule .E7 K)) - 1) := by
     intro v hv
     have h1 := e7Z_le_comap u hv
-    simp only [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply] at h1 ⊢
+    simp only [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self] at h1 ⊢
     exact Submodule.sub_mem _ h1 hv
   have hd := displacement_E7_quotient K hu' hu1 (e7Z K) hZ hcomap
   have hru : 33 ≤ Module.finrank K (LinearMap.range (adj132 K u - 1)) := by
@@ -84,7 +83,7 @@ theorem adj132_fix_bound (A : Subgroup (adjointGroup .E7 K)) (hA : A ≠ ⊥)
     intro v hv
     have := hv ⟨a, haA⟩
     simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at this
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, this, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, this, sub_self]
   have hfin := Submodule.finrank_mono hle
   have hker := adj132_finrank_ker_le K a ha1' (hel a haA)
   have hK2 : 2 ≤ Nat.card K := by

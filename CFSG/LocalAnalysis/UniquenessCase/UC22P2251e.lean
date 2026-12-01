@@ -140,8 +140,8 @@ theorem NatDecAt.lemma21 {j : Fin m} (d : NatDecAt ρ Nbar Nb j) {k : Fin m} (hk
       have hfixh : ρ h (ρ g u - u) = ρ g u - u :=
         P22x.natC_fix (P22w.le_of_isInternalDirect d.direct j hh) hδ
       have hcomm : ρ g (ρ h u) = ρ h (ρ g u) := by
-        rw [← Module.End.mul_apply, ← map_mul, d.direct.2.1 k j hkj g hg h hh, map_mul,
-          Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, d.direct.2.1 k j hkj g hg h hh, map_mul,
+          mul_apply_eq_comp]
       show ρ g (ρ h u - u) = ρ h u - u
       rw [map_sub, hcomm]
       rw [map_sub] at hfixh
@@ -165,14 +165,14 @@ theorem NatDecAt.pi_act {j : Fin m} (d : NatDecAt ρ Nbar Nb j) (f : ∀ k, ↥(
         intro f g hf hg x hx
         have hgx : ρ ((g j : ↥(Nb j)) : X) x ∈ natIi ρ Nbar (Nb j) :=
           inv_Ii d.direct (P22w.le_of_isInternalDirect d.direct j (g j).2) j x hx
-        rw [map_mul, map_mul, Module.End.mul_apply, hg x hx, hf _ hgx, Pi.mul_apply,
-          Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+        rw [map_mul, map_mul, mul_apply_eq_comp, hg x hx, hf _ hgx, Pi.mul_apply,
+          Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
       inv_mem' := by
         intro f hf x hx
         have hy : ρ (((f j : ↥(Nb j)) : X)⁻¹) x ∈ natIi ρ Nbar (Nb j) :=
           inv_Ii d.direct (Nbar.inv_mem (P22w.le_of_isInternalDirect d.direct j (f j).2)) j x hx
         have h1 : ρ (P22y.piMul d.direct f) (ρ (((f j : ↥(Nb j)) : X)⁻¹) x) = x := by
-          rw [hf _ hy, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [hf _ hy, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rfl
         have h2 : ρ (P22y.piMul d.direct f⁻¹) x = ρ (((f j : ↥(Nb j)) : X)⁻¹) x := by
           calc ρ (P22y.piMul d.direct f⁻¹) x
@@ -180,7 +180,7 @@ theorem NatDecAt.pi_act {j : Fin m} (d : NatDecAt ρ Nbar Nb j) (f : ∀ k, ↥(
                   (ρ (P22y.piMul d.direct f) (ρ (((f j : ↥(Nb j)) : X)⁻¹) x)) := by
                 rw [h1, map_inv]
             _ = ρ (((f j : ↥(Nb j)) : X)⁻¹) x := by
-                rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+                rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
                 rfl
         rw [h2]
         simp }
@@ -236,8 +236,8 @@ theorem NatDecAt.exists_fixed {j : Fin m} (d : NatDecAt ρ Nbar Nb j) {Q : Subgr
   obtain ⟨f, rfl⟩ := exists_piMul d.direct (hQ ha)
   rw [d.pi_act f hv]
   rcases hcases _ ((mem_proj d.direct j).2 ⟨f, ha, rfl⟩) with h | h
-  · rw [h, map_one, Module.End.one_apply]
-  · rw [h, map_sub, ← Module.End.mul_apply, ← map_mul, htt, map_one, Module.End.one_apply, ← neg_sub,
+  · rw [h, map_one, one_apply_eq_self]
+  · rw [h, map_sub, ← mul_apply_eq_comp, ← map_mul, htt, map_one, one_apply_eq_self, ← neg_sub,
       neg_eq_iff_add_eq_zero, ← two_smul (ZMod 2), show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 end Module

@@ -56,7 +56,7 @@ theorem eq_top_of_mulEquiv_cent {L : Type*} [Group L] [Finite L] {e : ℕ} (hp :
     refine Subgroup.mem_map.2 ⟨ψ.symm c, hY y hyA (fun h1 => hy1 (by simp [h1])) ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
     apply ψ.injective
-    simpa using hc
+    simpa using hc.eq
 
 end Group
 

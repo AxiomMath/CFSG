@@ -218,7 +218,7 @@ theorem exists_inv_compl [CharP K 2] [Finite E] (hodd : Odd (Nat.card E)) {A S :
     rw [hπ, hπ, map_sum, ← Equiv.sum_comp (Equiv.mulLeft (⟨y, hy⟩ : E))]
     refine Finset.sum_congr rfl fun z _ => ?_
     simp only [Equiv.coe_mulLeft, mul_inv_rev, Subgroup.coe_mul, Subgroup.coe_inv,
-      LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+      mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
   refine ⟨S ⊓ LinearMap.ker π, inf_le_left,
     fun x hx v hv => Submodule.mem_inf.mpr ⟨hSE x hx v hv.1, ?_⟩, ?_, ?_⟩
   · rw [LinearMap.mem_ker, hπE x hx, LinearMap.mem_ker.mp (Submodule.mem_inf.mp hv).2, map_zero]

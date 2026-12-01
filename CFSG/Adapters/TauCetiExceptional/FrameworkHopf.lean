@@ -98,11 +98,11 @@ theorem fracQuotientEval_separates (S : Subgroup (WithConv (H →ₐ[R] K)))
 theorem comul_mem_fracPointKernel (S : Subgroup (WithConv (H →ₐ[R] K)))
     {x : H} (hx : x ∈ fracPointKernel S) :
     Coalgebra.comul (R := R) x ∈
-      TauCeti.HopfIdeal.leftTensorIdeal (R := R) (H := H) (fracPointKernel S) ⊔
-        TauCeti.HopfIdeal.rightTensorIdeal (R := R) (H := H) (fracPointKernel S) := by
+      Ideal.leftTensorIdeal (R := R) (B := H) (fracPointKernel S) ⊔
+        Ideal.rightTensorIdeal (R := R) (A := H) (fracPointKernel S) := by
   let q := Ideal.Quotient.mkₐ R (fracPointKernel S)
   have hker : RingHom.ker q = fracPointKernel S := Ideal.Quotient.mkₐ_ker R (fracPointKernel S)
-  rw [← hker, ← TauCeti.HopfIdeal.ker_tensorProduct_map_eq_leftTensorIdeal_sup_rightTensorIdeal
+  rw [← hker, ← AlgHom.ker_tensorProduct_map_eq_leftTensorIdeal_sup_rightTensorIdeal
     q q (Ideal.Quotient.mkₐ_surjective R _) (Ideal.Quotient.mkₐ_surjective R _), RingHom.mem_ker]
   apply tensor_eq_zero_of_forall_productMap_eq_zero_frac (fracQuotientEval S)
     (fracQuotientEval S) (fracQuotientEval_separates S) (fracQuotientEval_separates S)

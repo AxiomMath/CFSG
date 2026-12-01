@@ -157,8 +157,10 @@ theorem card_le_three_of_le_parabolic_singleton [Finite K] [CharP K 2] (hK : Nat
   have hRcard : Nat.card R = 9 := by
     rw [Sylow.card_eq_multiplicity R, card_SL2_eight hK]
     have h504 : (504 : ℕ).factorization 3 = 2 := by
-      rw [Nat.factorization_def _ Nat.prime_three]
-      decide +kernel
+      have h : (504 : ℕ) = 3 ^ 2 * 56 := by norm_num
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_pow_self Nat.prime_three,
+        Nat.factorization_eq_zero_of_not_dvd (show ¬ (3 : ℕ) ∣ 56 by norm_num)]
     rw [h504]
     norm_num
   set R₁ : Subgroup ↥P := (R : Subgroup (SL2 K)).map ρP with hR₁

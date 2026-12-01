@@ -43,7 +43,7 @@ theorem exists_perfect_cent [FiniteDimensional (ZMod 2) V] (hQ : (polarBilin Q).
       ⁅D, D⁆ = D ∧ 3 ∣ Nat.card D := by
   have hx3' : ∀ v, x (x (x v)) = v := fun v => by
     have h := congrArg (fun g : V ≃ₗ[ZMod 2] V => g v) hx3
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   obtain ⟨PsM, hlen, hpw, hmem, hCdim⟩ := exists_move_pairs hQ hx hx3' hdim
   have key : ∃ D : Subgroup (V ≃ₗ[ZMod 2] V), D ≤ TauCeti.QuadraticMap.orthogonalGroup Q ∧
       D ≤ Subgroup.centralizer {x} ∧ ⁅D, D⁆ = D ∧ 3 ∣ Nat.card D := by

@@ -141,7 +141,7 @@ private theorem sixteenC8SpinForm_cardSpinW : Nat.card SpinW = 2 ^ 8 := by
 
 private theorem sixteenC8SpinForm_rankU : rk ↥sixteenC8SpinFormU = 4 := by
   unfold rk
-  rw [sixteenC8SpinForm_cardU, padicValNat.prime_pow]
+  rw [sixteenC8SpinForm_cardU, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem spinQ_isPlus : IsPlusQuadF2 spinQ := by
   refine ⟨⟨sixteenC8SpinForm_isQuadF2, sixteenC8SpinForm_nondegenerate⟩,
@@ -150,7 +150,7 @@ theorem spinQ_isPlus : IsPlusQuadF2 spinQ := by
     rw [spinQ, quad_eq_sum]
     exact Finset.sum_eq_zero fun k _ => by rw [hu k, mul_zero]
   · rw [sixteenC8SpinForm_rankU, rk_top, rk, sixteenC8SpinForm_cardSpinW,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem spinQ_invariant : QuadInvariant spinQ spinH :=
   fun _ hh x => spinQ_spinH hh x

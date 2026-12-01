@@ -19,7 +19,7 @@ theorem trace_conj_map (σ : K ≃+* K) (h x : Matrix.SpecialLinearGroup (Fin 2)
     Matrix.trace_mul_cycle, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
     Matrix.SpecialLinearGroup.coe_one, Matrix.one_mul, Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.trace_fin_two, Matrix.trace_fin_two]
-  simp [RingHom.mapMatrix_apply]
+  simp
 
 variable [Finite K] [CharP K 2]
 

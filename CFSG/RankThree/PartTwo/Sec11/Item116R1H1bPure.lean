@@ -399,9 +399,9 @@ theorem three_free_normal_le_centralizer_pair {X : Type*} [Group X] [Finite X]
     Subgroup.mem_centralizer_iff.mp
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot hd) c hc
   have hdC : d ∈ Subgroup.centralizer ({c * d} : Set X) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← mul_assoc, ← hcd])
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.mul_right hcd.symm (Commute.refl d))
   have hcC : c ∈ Subgroup.centralizer ({c * d} : Set X) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [mul_assoc, ← hcd])
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.mul_right (Commute.refl c) hcd)
   intro x hx
   exact compJ3_fix_of_mem_three_free h1 h2 hne hZ1 hZ2 hd hc hd3 hc3 N hN3
     (fun y hy => hNn c hcC y hy)
@@ -630,7 +630,7 @@ theorem h1b_module_step {G : Type} [Group G] [Finite G] {q : ℕ} [hq : Fact q.P
   have hfr : CFSG.RankThree.PartOne.FixedRank36.frattiniRep q D.normalizerMonoidHom c' = 1 := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact hall v
   have hm : (D.normalizerMonoidHom c') ^ 3 = 1 := by
     rw [← map_pow, hc3', map_one]

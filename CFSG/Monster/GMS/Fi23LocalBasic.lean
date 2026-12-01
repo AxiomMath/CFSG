@@ -215,7 +215,9 @@ theorem commute_mem_twoANbr
       _ = (f * d) * d := by rw [hc]
       _ = f := by rw [mul_assoc, hdd, mul_one]
   have hwC : f * d ∈ Subgroup.centralizer ({d} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, hdw, mul_assoc, hdd, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show (f * d) * d = d * (f * d)
+    rw [hdw, mul_assoc, hdd, mul_one]
   rcases h.isConj_or_isConj_of_mem_centralizer hd.1.1 hwC (orderOf_eq_two_of_mul_self hww hw1) with
     hA | hB
   · exact hA

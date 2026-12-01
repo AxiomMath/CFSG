@@ -52,7 +52,7 @@ variable {b}
 
 theorem apply_apply_apply (hb3 : b ^ 3 = 1) (v : V) : b (b (b v)) = v := by
   have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e v) hb3
-  simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply] at h
+  simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] at h
   exact h
 
 theorem apply_mem_range (v : V)
@@ -88,26 +88,26 @@ theorem isCompl_range_ker (hb3 : b ^ 3 = 1) :
 theorem zpow_apply_of_apply_eq {v : V} (hv : b v = v) (k : ℤ) : (b ^ k) v = v := by
   induction k using Int.induction_on with
   | zero => rfl
-  | succ i ih => rw [add_comm, zpow_one_add, LinearEquiv.mul_apply, ih, hv]
+  | succ i ih => rw [add_comm, zpow_one_add, mul_apply_eq_comp, ih, hv]
   | pred i ih =>
     have hv' : b⁻¹ v = v := by
       calc b⁻¹ v = b⁻¹ (b v) := by rw [hv]
         _ = v := b.symm_apply_apply v
-    rw [zpow_sub_one, LinearEquiv.mul_apply, hv', ih]
+    rw [zpow_sub_one, mul_apply_eq_comp, hv', ih]
 
 theorem zpow_apply_add_mem (k : ℤ) (y : V) :
     (b ^ k) y + y ∈ LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id) := by
   induction k using Int.induction_on generalizing y with
   | zero => exact (mem_range_sub_id_iff b).2 ⟨0, by simp [add_self_eq_zero]⟩
   | succ i ih =>
-    rw [add_comm (i : ℤ), zpow_one_add, LinearEquiv.mul_apply,
+    rw [add_comm (i : ℤ), zpow_one_add, mul_apply_eq_comp,
       show b ((b ^ (i : ℤ)) y) + y = (b ((b ^ (i : ℤ)) y) + (b ^ (i : ℤ)) y) +
         ((b ^ (i : ℤ)) y + y) by
         rw [add_assoc, ← add_assoc ((b ^ (i : ℤ)) y), add_self_eq_zero, zero_add]]
     exact add_mem ((mem_range_sub_id_iff b).2 ⟨_, rfl⟩) (ih y)
   | pred i ih =>
     have hy : b (b⁻¹ y) = y := b.apply_symm_apply y
-    rw [zpow_sub_one, LinearEquiv.mul_apply]
+    rw [zpow_sub_one, mul_apply_eq_comp]
     have e : (b ^ (-(i : ℤ))) (b⁻¹ y) + y =
         ((b ^ (-(i : ℤ))) (b⁻¹ y) + b⁻¹ y) + (b (b⁻¹ y) + b⁻¹ y) := by
       rw [hy]
@@ -166,10 +166,10 @@ theorem ofSubmodules_zpow_apply {W : Submodule (ZMod 2) V} {e : V ≃ₗ[ZMod 2]
   induction k using Int.induction_on generalizing w with
   | zero => rfl
   | succ i ih =>
-    rw [add_comm (i : ℤ), zpow_one_add, zpow_one_add, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, LinearEquiv.ofSubmodules_apply, ih]
+    rw [add_comm (i : ℤ), zpow_one_add, zpow_one_add, mul_apply_eq_comp,
+      mul_apply_eq_comp, LinearEquiv.ofSubmodules_apply, ih]
   | pred i ih =>
-    rw [zpow_sub_one, zpow_sub_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih]
+    rw [zpow_sub_one, zpow_sub_one, mul_apply_eq_comp, mul_apply_eq_comp, ih]
     congr 1
 
 theorem card_linearEquiv_of_finrank_eq_two {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
@@ -200,7 +200,7 @@ theorem stab_of_mem_normalizer {g : V ≃ₗ[ZMod 2] V}
     obtain ⟨j, hj⟩ := mem_zpowers_iff.1 ((mem_normalizer_iff.1 hh b).1 (mem_zpowers b))
     obtain ⟨w, rfl⟩ := (mem_range_sub_id_iff b).1 hv
     have e : h (b w) = (b ^ j) (h w) := by
-      rw [hj, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [hj, mul_apply_eq_comp, mul_apply_eq_comp]
       congr 2
       exact (h.symm_apply_apply w).symm
     rw [map_add, e]
@@ -212,7 +212,7 @@ theorem stab_of_mem_normalizer {g : V ≃ₗ[ZMod 2] V}
       ((mem_normalizer_iff.1 (inv_mem hg) b).1 (mem_zpowers b))
     rw [mem_ker_sub_id_iff] at hv ⊢
     have e : b (g v) = g ((b ^ k) v) := by
-      rw [hk, inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [hk, inv_inv, mul_apply_eq_comp, mul_apply_eq_comp]
       exact (g.apply_symm_apply _).symm
     rw [e, zpow_apply_of_apply_eq hv]
 
@@ -286,17 +286,17 @@ theorem mem_normalizer_iff_map_eq (hb : orderOf b = 3)
         ofSubmodules_zpow_apply hbU k ⟨u, hu⟩
       have h2 : (((h.ofSubmodules U U hhU * b.ofSubmodules U U hbU *
           (h.ofSubmodules U U hhU)⁻¹) ⟨u, hu⟩ : U) : V) = h (b (h⁻¹ u)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.ofSubmodules_apply,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.ofSubmodules_apply,
           LinearEquiv.ofSubmodules_apply]
         congr 2
       rw [hk] at h1
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← h2]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ← h2]
       exact h1.symm
     · have hc' : h⁻¹ c ∈ C := by
         have := map_inv_eq_self hhC
         exact (map_eq_self_iff _ C).1 this c |>.2 hc
-      rw [zpow_apply_of_apply_eq ((mem_ker_sub_id_iff b).1 hc), LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, (mem_ker_sub_id_iff b).1 hc']
+      rw [zpow_apply_of_apply_eq ((mem_ker_sub_id_iff b).1 hc), mul_apply_eq_comp,
+        mul_apply_eq_comp, (mem_ker_sub_id_iff b).1 hc']
       exact (h.apply_symm_apply c).symm
   have h2 := key g⁻¹ (map_inv_eq_self hgU) (map_inv_eq_self hgC)
   rw [inv_inv] at h2
@@ -312,8 +312,8 @@ section Restriction
   mul_mem' := by
     rintro g h ⟨hgU, hgC⟩ ⟨hhU, hhC⟩
     rw [map_eq_self_iff] at hgU hgC hhU hhC
-    exact ⟨(map_eq_self_iff _ U).2 fun v => by rw [LinearEquiv.mul_apply, hgU, hhU],
-      (map_eq_self_iff _ C).2 fun v => by rw [LinearEquiv.mul_apply, hgC, hhC]⟩
+    exact ⟨(map_eq_self_iff _ U).2 fun v => by rw [mul_apply_eq_comp, hgU, hhU],
+      (map_eq_self_iff _ C).2 fun v => by rw [mul_apply_eq_comp, hgC, hhC]⟩
   inv_mem' := by
     rintro g ⟨hgU, hgC⟩
     exact ⟨map_inv_eq_self hgU, map_inv_eq_self hgC⟩
@@ -471,8 +471,8 @@ theorem bilin_apply_eq_ite {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 theorem mem_isometryGroup_of_finrank_eq_two {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     [FiniteDimensional (ZMod 2) W] (hW : finrank (ZMod 2) W = 2)
     {γ : LinearMap.BilinForm (ZMod 2) W} (hγ : γ.IsAlt) (hnd : γ.Nondegenerate)
-    (a : W ≃ₗ[ZMod 2] W) : a ∈ TauCeti.BilinForm.isometryGroup γ := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    (a : W ≃ₗ[ZMod 2] W) : a ∈ LinearMap.BilinForm.isometryGroup γ := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   rw [bilin_apply_eq_ite hW hγ hnd, bilin_apply_eq_ite hW hγ hnd]
   have hiff : (a x ≠ 0 ∧ a y ≠ 0 ∧ a x ≠ a y) ↔ (x ≠ 0 ∧ y ≠ 0 ∧ x ≠ y) := by
@@ -606,12 +606,12 @@ theorem symplectic_facts {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt)
       (β.restrict (LinearMap.ker ((b : V →ₗ[ZMod 2] V) - LinearMap.id))).Nondegenerate ∧
       (∀ a : LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id) ≃ₗ[ZMod 2]
           LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id),
-        a ∈ TauCeti.BilinForm.isometryGroup
+        a ∈ LinearMap.BilinForm.isometryGroup
           (β.restrict (LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id)))) ∧
       ∀ g : stabPair (LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id))
           (LinearMap.ker ((b : V →ₗ[ZMod 2] V) - LinearMap.id)),
-        (g : V ≃ₗ[ZMod 2] V) ∈ TauCeti.BilinForm.isometryGroup β ↔
-          (restrictPair _ _ g).2 ∈ TauCeti.BilinForm.isometryGroup
+        (g : V ≃ₗ[ZMod 2] V) ∈ LinearMap.BilinForm.isometryGroup β ↔
+          (restrictPair _ _ g).2 ∈ LinearMap.BilinForm.isometryGroup
             (β.restrict (LinearMap.ker ((b : V →ₗ[ZMod 2] V) - LinearMap.id))) := by
   set U := LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id) with hU
   set C := LinearMap.ker ((b : V →ₗ[ZMod 2] V) - LinearMap.id) with hC
@@ -622,10 +622,10 @@ theorem symplectic_facts {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt)
   have hndC := nondegenerate_restrict_of_isCompl hnd hUC.symm fun c hc u hu =>
     (horth u hu c hc).symm
   have hβU : (β.restrict U).IsAlt := fun x => hβ x
-  have hGLU : ∀ a : U ≃ₗ[ZMod 2] U, a ∈ TauCeti.BilinForm.isometryGroup (β.restrict U) :=
+  have hGLU : ∀ a : U ≃ₗ[ZMod 2] U, a ∈ LinearMap.BilinForm.isometryGroup (β.restrict U) :=
     mem_isometryGroup_of_finrank_eq_two hrank hβU hndU
   refine ⟨horth, hndU, hndC, hGLU, fun g => ?_⟩
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff, TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff, LinearMap.BilinForm.mem_isometryGroup_iff]
   have hgU : ∀ u ∈ U, (g : V ≃ₗ[ZMod 2] V) u ∈ U := fun u hu =>
     ((map_eq_self_iff _ U).1 (mem_stabPair.1 g.2).1 u).2 hu
   have hgC : ∀ c ∈ C, (g : V ≃ₗ[ZMod 2] V) c ∈ C := fun c hc =>
@@ -638,7 +638,7 @@ theorem symplectic_facts {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt)
     obtain ⟨u', hu', c', hc', rfl⟩ :=
       Submodule.mem_sup.1 (hUC.sup_eq_top ▸ Submodule.mem_top (x := w))
     have hUiso : β ((g : V ≃ₗ[ZMod 2] V) u) ((g : V ≃ₗ[ZMod 2] V) u') = β u u' :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.1 (hGLU (restrictPair U C g).1) ⟨u, hu⟩ ⟨u', hu'⟩
+      LinearMap.BilinForm.mem_isometryGroup_iff.1 (hGLU (restrictPair U C g).1) ⟨u, hu⟩ ⟨u', hu'⟩
     have hCiso : β ((g : V ≃ₗ[ZMod 2] V) c) ((g : V ≃ₗ[ZMod 2] V) c') = β c c' :=
       h ⟨c, hc⟩ ⟨c', hc'⟩
     simp only [map_add, LinearMap.add_apply]
@@ -647,40 +647,40 @@ theorem symplectic_facts {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt)
 
 theorem normalizer_symplectic {n : ℕ} (hd : finrank (ZMod 2) V = 2 * n)
     {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt) (hnd : β.Nondegenerate)
-    (hbG : b ∈ TauCeti.BilinForm.isometryGroup β) (hb : orderOf b = 3)
+    (hbG : b ∈ LinearMap.BilinForm.isometryGroup β) (hb : orderOf b = 3)
     {U C : Submodule (ZMod 2) V}
     (hU : U = LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id))
     (hC : C = LinearMap.ker ((b : V →ₗ[ZMod 2] V) - LinearMap.id))
     (hrank : finrank (ZMod 2) U = 2) :
     IsCompl U C ∧ (∀ u ∈ U, ∀ c ∈ C, β u c = 0 ∧ β c u = 0) ∧
       (β.restrict U).Nondegenerate ∧ (β.restrict C).Nondegenerate ∧
-      (∀ g ∈ TauCeti.BilinForm.isometryGroup β,
+      (∀ g ∈ LinearMap.BilinForm.isometryGroup β,
         g ∈ normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)) ↔
           U.map (g : V →ₗ[ZMod 2] V) = U ∧ C.map (g : V →ₗ[ZMod 2] V) = C) ∧
-      (∀ a : U ≃ₗ[ZMod 2] U, a ∈ TauCeti.BilinForm.isometryGroup (β.restrict U)) ∧
-      (∃ e : ↥(TauCeti.BilinForm.isometryGroup β ⊓
+      (∀ a : U ≃ₗ[ZMod 2] U, a ∈ LinearMap.BilinForm.isometryGroup (β.restrict U)) ∧
+      (∃ e : ↥(LinearMap.BilinForm.isometryGroup β ⊓
             normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V))) ≃*
-          (U ≃ₗ[ZMod 2] U) × TauCeti.BilinForm.isometryGroup (β.restrict C),
+          (U ≃ₗ[ZMod 2] U) × LinearMap.BilinForm.isometryGroup (β.restrict C),
         ∀ g, (∀ u : U, ((e g).1 u : V) = (g : V ≃ₗ[ZMod 2] V) u) ∧
           ∀ c : C, (((e g).2 : C ≃ₗ[ZMod 2] C) c : V) = (g : V ≃ₗ[ZMod 2] V) c) ∧
       Nat.card (U ≃ₗ[ZMod 2] U) = 6 ∧
-      ordProj[2] (Nat.card ↥(TauCeti.BilinForm.isometryGroup β ⊓
+      ordProj[2] (Nat.card ↥(LinearMap.BilinForm.isometryGroup β ⊓
         normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)))) = 2 ^ (1 + (n - 1) ^ 2) ∧
-      (2 ≤ n → ∀ S : Sylow 2 (TauCeti.BilinForm.isometryGroup β),
-        ¬ (S : Subgroup (TauCeti.BilinForm.isometryGroup β)).map
-            (TauCeti.BilinForm.isometryGroup β).subtype ≤
-          TauCeti.BilinForm.isometryGroup β ⊓ normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V))) := by
+      (2 ≤ n → ∀ S : Sylow 2 (LinearMap.BilinForm.isometryGroup β),
+        ¬ (S : Subgroup (LinearMap.BilinForm.isometryGroup β)).map
+            (LinearMap.BilinForm.isometryGroup β).subtype ≤
+          LinearMap.BilinForm.isometryGroup β ⊓ normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V))) := by
   subst hU hC
   obtain ⟨hb3, hUC, hN, hdC⟩ := setup hb hrank
   set U := LinearMap.range ((b : V →ₗ[ZMod 2] V) - LinearMap.id) with hU
   set C := LinearMap.ker ((b : V →ₗ[ZMod 2] V) - LinearMap.id) with hC
   have := finite_linearEquiv V
   have := finite_linearEquiv C
-  have hbiso := TauCeti.BilinForm.mem_isometryGroup_iff.1 hbG
+  have hbiso := LinearMap.BilinForm.mem_isometryGroup_iff.1 hbG
   obtain ⟨horth, hndU, hndC, hGLU, hG⟩ := symplectic_facts hβ hnd hbiso hb3 hrank
   obtain ⟨e₀, he₀⟩ := exists_mulEquiv_inf_stabPair hUC _ _ hG
-  have hN' : TauCeti.BilinForm.isometryGroup β ⊓ normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)) =
-      TauCeti.BilinForm.isometryGroup β ⊓ stabPair U C := by
+  have hN' : LinearMap.BilinForm.isometryGroup β ⊓ normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)) =
+      LinearMap.BilinForm.isometryGroup β ⊓ stabPair U C := by
     rw [hN]
   let e := (MulEquiv.subgroupCongr hN').trans e₀
   have he : ∀ g, (∀ u : U, ((e g).1 u : V) = (g : V ≃ₗ[ZMod 2] V) u) ∧
@@ -690,22 +690,22 @@ theorem normalizer_symplectic {n : ℕ} (hd : finrank (ZMod 2) V = 2 * n)
   have hdC' : finrank (ZMod 2) C = 2 * (n - 1) := by
     rw [hdC, hd]
     omega
-  have hfC : (Nat.card (TauCeti.BilinForm.isometryGroup (β.restrict C))).factorization 2 =
+  have hfC : (Nat.card (LinearMap.BilinForm.isometryGroup (β.restrict C))).factorization 2 =
       (n - 1) ^ 2 :=
     Nat.pow_right_injective le_rfl
       ((binary_linear_and_form_isometry_group_two_parts hdC').2.1 (n - 1) rfl _ (fun x => hβ x)
         hndC)
-  have hfN : (Nat.card ↥(TauCeti.BilinForm.isometryGroup β ⊓
+  have hfN : (Nat.card ↥(LinearMap.BilinForm.isometryGroup β ⊓
       normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)))).factorization 2 = 1 + (n - 1) ^ 2 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, hcard6,
       factorization_six_mul Nat.card_pos.ne', hfC]
   refine ⟨hUC, horth, hndU, hndC, fun g _ => mem_normalizer_iff_map_eq hb hrank g, hGLU,
     ⟨e, he⟩, hcard6, by rw [hfN], fun hn S hS => ?_⟩
-  have hSV : Nat.card (S : Subgroup (TauCeti.BilinForm.isometryGroup β)) = 2 ^ (n ^ 2) := by
+  have hSV : Nat.card (S : Subgroup (LinearMap.BilinForm.isometryGroup β)) = 2 ^ (n ^ 2) := by
     rw [Sylow.card_eq_multiplicity]
     exact (binary_linear_and_form_isometry_group_two_parts hd).2.1 n rfl β hβ hnd
   have hdvd := card_dvd_of_le hS
-  rw [card_map_of_injective (TauCeti.BilinForm.isometryGroup β).subtype_injective, hSV] at hdvd
+  rw [card_map_of_injective (LinearMap.BilinForm.isometryGroup β).subtype_injective, hSV] at hdvd
   have hle := (Nat.prime_two.pow_dvd_iff_le_factorization Nat.card_pos.ne').1 hdvd
   rw [hfN] at hle
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
@@ -915,25 +915,25 @@ theorem rank_two_three_subgroup_classical_normalizer_obstruction {b : V ≃ₗ[Z
           ¬ (S : Subgroup (V ≃ₗ[ZMod 2] V)) ≤
             normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)))) ∧
     (∀ (n : ℕ) (β : LinearMap.BilinForm (ZMod 2) V), finrank (ZMod 2) V = 2 * n → β.IsAlt →
-      β.Nondegenerate → b ∈ TauCeti.BilinForm.isometryGroup β →
+      β.Nondegenerate → b ∈ LinearMap.BilinForm.isometryGroup β →
       IsCompl U C ∧ (∀ u ∈ U, ∀ c ∈ C, β u c = 0 ∧ β c u = 0) ∧
         (β.restrict U).Nondegenerate ∧ (β.restrict C).Nondegenerate ∧
-        (∀ g ∈ TauCeti.BilinForm.isometryGroup β,
+        (∀ g ∈ LinearMap.BilinForm.isometryGroup β,
           g ∈ normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)) ↔
             U.map (g : V →ₗ[ZMod 2] V) = U ∧ C.map (g : V →ₗ[ZMod 2] V) = C) ∧
-        (∀ a : U ≃ₗ[ZMod 2] U, a ∈ TauCeti.BilinForm.isometryGroup (β.restrict U)) ∧
-        (∃ e : ↥(TauCeti.BilinForm.isometryGroup β ⊓
+        (∀ a : U ≃ₗ[ZMod 2] U, a ∈ LinearMap.BilinForm.isometryGroup (β.restrict U)) ∧
+        (∃ e : ↥(LinearMap.BilinForm.isometryGroup β ⊓
               normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V))) ≃*
-            (U ≃ₗ[ZMod 2] U) × TauCeti.BilinForm.isometryGroup (β.restrict C),
+            (U ≃ₗ[ZMod 2] U) × LinearMap.BilinForm.isometryGroup (β.restrict C),
           ∀ g, (∀ u : U, ((e g).1 u : V) = (g : V ≃ₗ[ZMod 2] V) u) ∧
             ∀ c : C, (((e g).2 : C ≃ₗ[ZMod 2] C) c : V) = (g : V ≃ₗ[ZMod 2] V) c) ∧
         Nat.card (U ≃ₗ[ZMod 2] U) = 6 ∧
-        ordProj[2] (Nat.card ↥(TauCeti.BilinForm.isometryGroup β ⊓
+        ordProj[2] (Nat.card ↥(LinearMap.BilinForm.isometryGroup β ⊓
           normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)))) = 2 ^ (1 + (n - 1) ^ 2) ∧
-        (2 ≤ n → ∀ S : Sylow 2 (TauCeti.BilinForm.isometryGroup β),
-          ¬ (S : Subgroup (TauCeti.BilinForm.isometryGroup β)).map
-              (TauCeti.BilinForm.isometryGroup β).subtype ≤
-            TauCeti.BilinForm.isometryGroup β ⊓
+        (2 ≤ n → ∀ S : Sylow 2 (LinearMap.BilinForm.isometryGroup β),
+          ¬ (S : Subgroup (LinearMap.BilinForm.isometryGroup β)).map
+              (LinearMap.BilinForm.isometryGroup β).subtype ≤
+            LinearMap.BilinForm.isometryGroup β ⊓
               normalizer (zpowers b : Set (V ≃ₗ[ZMod 2] V)))) ∧
     ∀ (n : ℕ) (q : QuadraticForm (ZMod 2) V), 2 ≤ n → finrank (ZMod 2) V = 2 * n →
       (QuadraticMap.polarBilin q).Nondegenerate → b ∈ TauCeti.QuadraticMap.orthogonalGroup q →

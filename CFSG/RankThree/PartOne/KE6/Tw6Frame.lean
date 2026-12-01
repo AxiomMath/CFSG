@@ -43,12 +43,16 @@ theorem tw6_frame {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Finite K]
   obtain ⟨kk, hrat, hordC⟩ := e6_tw_rational hℓ hf K hK σ hσ L Fr hFr
   obtain ⟨hTcard, -⟩ := natCard_tw6Torus (Ω := L) (Fr := Fr) hFr hq0
   have hN' : ((ℓ ^ f) ^ 2 - ℓ ^ f + 1) ^ 3 ≠ 0 := pow_ne_zero 3 (Nat.succ_ne_zero _)
+  have harith : multiplicity p
+      ((ℓ ^ f) ^ 36 * ((ℓ ^ f) ^ 12 - 1) * ((ℓ ^ f) ^ 9 + 1) * ((ℓ ^ f) ^ 8 - 1) *
+        ((ℓ ^ f) ^ 6 - 1) * ((ℓ ^ f) ^ 5 + 1) * ((ℓ ^ f) ^ 2 - 1)) =
+      3 * multiplicity p ((ℓ ^ f) ^ 2 - ℓ ^ f + 1) := by
+    rw [← Nat.padicValNat_def, padicValNat_twistedE6_order_six hp hp3 hq2 hpq,
+      ← Nat.padicValNat_def]
   have hord : p ^ (Nat.card (twistedE6RootGroup K σ)).factorization p =
       p ^ (((ℓ ^ f) ^ 2 - ℓ ^ f + 1) ^ 3).factorization p := by
-    rw [hordC p hp hp3]
-    congr 1
-    rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
-      padicValNat_twistedE6_order_six hp hp3 hq2 hpq, padicValNat.pow _ 3]
+    rw [hordC p hp hp3, Nat.factorization_def _ hp, Nat.factorization_def _ hp, harith,
+      Nat.multiplicity_pow]
   obtain ⟨-, -, -, hconj⟩ := sylow_conjugacy_of_subtorus_gen (3 ^ kk) (twE6Emb K σ L)
     twE6Emb_injective (twistE6 L Fr) (tw6N L) g0 hg0C hg0' hp hp3 hN'
     (fun X hX hXC hXF => ⟨(@hrat X hX hXC hXF).1, (@hrat X hX hXC hXF).2.1⟩)

@@ -481,7 +481,7 @@ theorem odd_card_core_map_centMod_of_singer (hK : PiField π 2 n K) (hq : ModThr
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have hs_eq : s = w⁻¹ * (w * s * w⁻¹) * w := by group
         rw [hs_eq]
-        simpa [mul_assoc] using h
+        simpa [Commute, SemiconjBy, mul_assoc] using h
   have hwPow : Subgroup.zpowers w ≤ Subgroup.normalizer (CL : Set (GL (Fin 3) K)) :=
     Subgroup.zpowers_le.mpr hwN
   have hprod := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hwPow

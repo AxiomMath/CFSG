@@ -28,7 +28,7 @@ theorem not_square_of_shapeSplit {H₀ : Subgroup G} (hS : ShapeSplit t L H₀) 
   intro hx
   have hxC : x ∈ centralizer ({t} : Set G) := by
     rw [mem_centralizer_singleton_iff, ← hx]
-    group
+    exact (Commute.refl x).mul_right (Commute.refl x)
   rw [hS.centralizer_eq] at hxC
   obtain ⟨u, hu, rfl | rfl⟩ := (hS.mem_sup_iff le_rfl).1 hxC
   · exact hS.not_mem (hx ▸ mul_mem hu hu)

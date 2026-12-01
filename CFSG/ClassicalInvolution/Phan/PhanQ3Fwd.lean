@@ -84,9 +84,9 @@ theorem numbers_of_La (ε : F) {r : spinGroup (quadPlus 4 F)} {A : SL(2, F)}
   obtain ⟨hx, hy⟩ := smul_z0_of_La ε hA
   rw [hx, hy, z0_x_eq, z0_y_eq]
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-  · rw [B8_incl0]
-    simp [Jm, Matrix.mul_apply, Fin.sum_univ_two]
-    try ring
+    rw [B8_incl0] <;>
+    simp [Jm, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    ring
 
 theorem FJ_of_sum_sq (hε : ε ≠ 0) (hnsq : ¬ IsSquare (-ε)) {a b : F}
     (h : a ^ 2 + b ^ 2 / ε = 0) : a = 0 ∧ b = 0 := by

@@ -147,8 +147,7 @@ private theorem relIndex_centralizer_t (h : Hyp z t J) :
         _ = z * ((b * t) * j₀) := by group
         _ = z * ((t * b) * j₀) := by rw [h1]
         _ = z * (t * ((b : G) * j₀)) := by group
-    rw [hL] at h2
-    exact mul_eq_right.mp h2
+    exact mul_eq_right.mp (hL.symm.trans h2.eq)
   · refine Or.inl ⟨?_, fun h2 => hz1 ?_⟩
     · calc ((b : G) * j₀) * t = b * (j₀ * t) := by rw [mul_assoc]
         _ = b * (z * (t * j₀)) := by rw [hj]

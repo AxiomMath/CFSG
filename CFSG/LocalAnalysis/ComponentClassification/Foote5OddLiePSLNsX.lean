@@ -89,7 +89,7 @@ theorem exists_nonsplit_component (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) (A : GL (F
   have hgapp : ∀ s, g s = (Φ.symm (SpecialLinearGroup.toGL s) : GL (Fin n) K) := fun s => rfl
   have hdet : ∀ s, ((g s : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
     intro s
-    have h := Abelianization.commutator_subset_ker (GeneralLinearGroup.det.comp g)
+    have h := Group.Abelianization.commutator_le_ker (GeneralLinearGroup.det.comp g)
       (Group.IsPerfect.mem_commutator (g := s))
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h
     have := congrArg Units.val h

@@ -217,7 +217,7 @@ theorem coordQ_permLin (v : Fin (2 * 4) → K) :
 
 theorem permLin_cube : (permLin (K := K)) ^ 3 = 1 := by
   refine LinearEquiv.ext fun v => funext fun i => ?_
-  rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, permLin_apply,
+  rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, permLin_apply,
     permLin_apply, permLin_apply]
   simp only [Function.comp_apply]
   rw [pi3_cube_apply]

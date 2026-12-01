@@ -79,7 +79,7 @@ theorem stroth34_false_of_fixed_vector [CharP K 2] (Bf : LinearMap.BilinForm K E
     rw [Subgroup.mem_subgroupOf] at hmem
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv] at hmem
     have h1 := he₀L _ hmem
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv] at h1
     calc ℓ (h e₀) = h (h.symm (ℓ (h e₀))) := (h.apply_symm_apply _).symm
       _ = h e₀ := by rw [h1]
   have hmult : ∀ h : H, (h : E ≃ₗ[K] E) e₀ = (Bf ((h : E ≃ₗ[K] E) e₀) b / Bf e₀ b) • e₀ := by
@@ -98,7 +98,7 @@ theorem stroth34_false_of_fixed_vector [CharP K 2] (Bf : LinearMap.BilinForm K E
     intro h₁ h₂
     apply smul_left_injective K he₀
     dsimp only
-    rw [← hc, Subgroup.coe_mul, LinearEquiv.mul_apply, hc, map_smul, hc, smul_smul, mul_comm]
+    rw [← hc, Subgroup.coe_mul, mul_apply_eq_comp, hc, map_smul, hc, smul_smul, mul_comm]
   let χ : H →* Kˣ := MonoidHom.mk' (fun h => Units.mk0 (c h) (hc0 h)) fun h₁ h₂ =>
     Units.ext (by simp [hcmul])
   have hHfix : ∀ h ∈ H, h e₀ = e₀ := by

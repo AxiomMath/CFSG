@@ -192,7 +192,7 @@ theorem false_of_isPComponent_totalFixedGroup
       exact (MulEquiv.map_mul _ a b).trans (h'.trans (MulEquiv.map_mul _ b a).symm))
   obtain ⟨J', ⟨O, hO⟩, hJ₀eq⟩ := D.exists_eq_orbitGroupC_of_isComponent hX hJ₀X hcomp
   have : CharP ((D.withOrbit J').orbitField O) p :=
-    CharP.subring k p ((D.withOrbit J').orbitField O).toSubring
+    inferInstance
   let φ : Matrix.SpecialLinearGroup (Fin 2) ((D.withOrbit J').orbitField O) →*
       adjointGroup τ k :=
     ((D.withOrbit J').orbitMapHom hO).codRestrict _

@@ -15,26 +15,26 @@ open Module Subgroup CFSG.LargeExtraspecial.OrthoF2
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
 
 theorem conj_mem_spPointRadical (hβ : β.IsAlt) {g u : V ≃ₗ[ZMod 2] V} {c : V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup β) (hu : u ∈ spPointRadical β c) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) (hu : u ∈ spPointRadical β c) :
     g * u * g⁻¹ ∈ spPointRadical β (g c) := by
-  have hg' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hg
+  have hg' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
   have e1 : ∀ x w, β (g⁻¹ x) w = β x (g w) := fun x w => by
     rw [← hg' (g⁻¹ x) w, show g (g⁻¹ x) = x from g.apply_symm_apply x]
   obtain ⟨hu1, hu2, hu3, hu4⟩ := hu
   refine ⟨mul_mem (mul_mem hg hu1) (inv_mem hg), ?_, fun x hx => ?_, fun v => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, show g⁻¹ (g c) = c from g.symm_apply_apply c,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, show g⁻¹ (g c) = c from g.symm_apply_apply c,
       hu2]
   · have hx' : β c (g⁻¹ x) = 0 := by
       rw [isAlt_symm hβ, e1, isAlt_symm hβ, hx]
     obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (hu3 _ hx')
     rw [Submodule.mem_span_singleton]
     refine ⟨k, ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show u (g⁻¹ x) = g⁻¹ x + k • c by rw [hk]; abel, map_add, map_smul,
       show g (g⁻¹ x) = x from g.apply_symm_apply x]
     abel
   · have h := hu4 (g⁻¹ v)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have e2 : g (u (g⁻¹ v)) - v = g (u (g⁻¹ v) - g⁻¹ v) := by
       rw [map_sub, show g (g⁻¹ v) = v from g.apply_symm_apply v]
     rw [e2, hg', h]
@@ -110,7 +110,7 @@ theorem spRho_congr (hβ : β.IsAlt) {c c' d d' : V} (hcd : β c d = 0) (hcd' : 
 
 theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h6 : 6 ≤ finrank (ZMod 2) V) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ TauCeti.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
+    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
     {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hEX : E ≤ X) (hEU : E ≤ spPointRadical β a)
     (hidx : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
     (hnorm : ∀ x ∈ X, x a = a → x ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V)))
@@ -136,7 +136,7 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
       exact hidx
     · rintro ⟨e, he, hec⟩
       apply hτ
-      have hx' : x⁻¹ ∈ TauCeti.BilinForm.isometryGroup β := inv_mem hxI
+      have hx' : x⁻¹ ∈ LinearMap.BilinForm.isometryGroup β := inv_mem hxI
       have h1 := conj_spTransvection hβ c hx'
       have hxc : x⁻¹ c = a := by rw [← hxa]; exact x.symm_apply_apply a
       rw [hxc] at h1
@@ -149,7 +149,7 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
     · intro y hyX hyc
       have h1 : x⁻¹ * y * x ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V)) := by
         refine hnorm _ (mul_mem (mul_mem (inv_mem hxX) hyX) hxX) ?_
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxa, hyc, ← hxa]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hxa, hyc, ← hxa]
         exact x.symm_apply_apply a
       have h2 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom)
         (Subgroup.zpowers_le.mpr h1)
@@ -190,7 +190,7 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
     have hconj' : gg * spRho hβ hce μ * gg⁻¹ ∈ Ec c :=
       (mem_normalizer_iff.mp hgN _).mp hhE
     have hceb : β c (e + b) = 0 := by rw [map_add, hce, hcb, add_zero]
-    have hgI : gg ∈ TauCeti.BilinForm.isometryGroup β := hX hgX
+    have hgI : gg ∈ LinearMap.BilinForm.isometryGroup β := hX hgX
     rw [conj_spRho hβ hce μ hgI (by rw [hgc, hge]; exact hceb)] at hconj'
     rw [spRho_congr hβ _ hceb hgc hge rfl] at hconj'
     have hprod := mul_mem hhE hconj'

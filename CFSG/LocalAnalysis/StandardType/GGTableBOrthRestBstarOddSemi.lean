@@ -56,7 +56,7 @@ theorem conjAct_mulVec {d : ℕ} {Q : QuadraticForm K (Fin d → K)} (g : simila
       (matrixLinearEquiv g.val.left (coordinateFieldMap d g.val.right w)) =
     matrixLinearEquiv g.val.left (coordinateFieldMap d g.val.right
       (matrixLinearEquiv (X : GL (Fin d) K) w))
-  rw [hcf, ← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, ← LinearEquiv.mul_apply,
+  rw [hcf, ← mul_apply_eq_comp, ← matrixLinearEquiv_mul, ← mul_apply_eq_comp,
     ← matrixLinearEquiv_mul, inv_mul_cancel_right]
 
 variable [Finite K] [CharP K 2]

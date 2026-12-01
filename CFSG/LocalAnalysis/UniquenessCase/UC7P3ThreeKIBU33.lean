@@ -21,7 +21,7 @@ theorem heis_pow {K W : Type*} [Field K] [AddCommGroup W] [Module K W] {S R X : 
   induction j with
   | zero => simpa using ⟨hS, hR⟩
   | succ j ih =>
-    rw [pow_succ', mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     refine ⟨by rw [hSX, ih.1, map_smul], ?_⟩
     rw [hRX, ih.2, map_smul, ih.1, smul_smul, map_smul]
     congr 1
@@ -58,7 +58,7 @@ theorem coverActsTriviallyOnSmall_of_heis {L : Type*} [Group L] [Finite L] [IsSi
     have h := conj_lift (f := U.subtype) (Subgroup.subtype_injective _) hf' hĉ (a := s⁻¹) (b := s)
       hcs
     rw [show ρ s = τ (f' s) from rfl, apply_of_conj τ h, show τ (f' s⁻¹) = ρ s⁻¹ from rfl,
-      hsinv, map_mul, mul_apply, hSv, map_smul, hSv, smul_smul, map_smul]
+      hsinv, map_mul, mul_apply_eq_comp, hSv, map_smul, hSv, smul_smul, map_smul]
   obtain ⟨v', hv'0, hSv', ν', hRv'⟩ := exists_eigen_of_commute (hsr'.map ρ) (c := σ * σ)
     fun h => apply_ne_zero τ ĉ hv0 ((Submodule.eq_bot_iff _).1 h _ (mem_eigenspace_iff.2 hCv))
   have hσ0 : σ ≠ 0 := by rintro rfl; norm_num at hσ3
@@ -80,7 +80,7 @@ theorem coverActsTriviallyOnSmall_of_heis {L : Type*} [Group L] [Finite L] [IsSi
     rw [(hw i).2.2.1, h, zero_smul])
   have hSX : ∀ w, ρ s (ρ x' w) = ρ x' (ρ s w) := apply_comm ρ hsx'
   have hRX : ∀ w, ρ r' (ρ x' w) = ρ x' (ρ s (ρ r' w)) := fun w =>
-    (apply_comm ρ hrx' w).trans (by rw [map_mul, mul_apply])
+    (apply_comm ρ hrx' w).trans (by rw [map_mul, mul_apply_eq_comp])
   have hli := linearIndependent_of_eigen₂ (ρ s) (ρ r') (fun k : Fin 2 × Fin 3 => μ k.1)
     (fun k => μ k.1 ^ (k.2 : ℕ) * ν₀ k.1) ?_ (fun k => (ρ x' ^ (k.2 : ℕ)) (w k.1))
     (fun k => by rw [← map_pow]; exact apply_ne_zero ρ _ (hw k.1).1)

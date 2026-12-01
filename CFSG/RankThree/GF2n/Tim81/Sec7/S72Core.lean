@@ -11,6 +11,7 @@ import CFSG.RankThree.GF2n.Tim81.Sec5.SigmaPlanes
 import CFSG.CGT.Timmesfeld75.L2Real
 import CFSG.GroupTheory.InvariantSubgroup
 import TauCeti.GroupTheory.SemidirectProduct
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.LocalAnalysis.EvenBN.Common.RadicalRank
 public import CFSG.RankThree.GF2n.Tim81.Recog.L2Gen
@@ -711,16 +712,16 @@ theorem L2Datum.r0_eq_four (hS : Sec7Hyp M V n f) (hLP : UnitaryLinePair)
     have he' : e ∈ ((C ⊔ D) ⊔ Pc M V : Subgroup G) := hEsup he
     rw [sup_comm] at he'
     obtain ⟨p, hp, d, hd, hpd⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := Pc M V) hnorm).mp he'
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := Pc M V) hnorm).mp he'
     have hdX : d ∈ cenOf (A ⊔ B) := hCDcen hd
     have heX : e ∈ cenOf (A ⊔ B) := hE.2 he
     have hpX : p ∈ cenOf (A ⊔ B) := by
-      have hp_eq : p = e * d⁻¹ := by rw [hpd]; group
+      have hp_eq : p = e * d⁻¹ := by rw [← hpd]; group
       rw [hp_eq]
       exact (cenOf (A ⊔ B)).mul_mem heX ((cenOf (A ⊔ B)).inv_mem hdX)
     have hthis : (p0Of M V (A ⊔ B) ⊔ (C ⊔ D) : Subgroup G) =
         (C ⊔ D) ⊔ p0Of M V (A ⊔ B) := sup_comm _ _
-    rw [← hthis, hpd]
+    rw [← hthis, ← hpd]
     exact (p0Of M V (A ⊔ B) ⊔ (C ⊔ D)).mul_mem
       (Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨hp, hpX⟩))
       (Subgroup.mem_sup_right hd)

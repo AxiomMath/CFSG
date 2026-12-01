@@ -99,7 +99,7 @@ theorem exists_qf_ne_zero_of_mem_movedSpace_mul
       zero_add]
   have hw : (s * s') x - x = c • b + c' • b' +
       (c' * polar Qf x b' + c * (c' * polar Qf b' b)) • r := by
-    rw [LinearEquiv.mul_apply, hc (s' x), hy1, hy2]
+    rw [mul_apply_eq_comp, hc (s' x), hy1, hy2]
     conv_lhs => rw [hy]
     module
   rw [hw, qf_add_three_smul, hQb, hQb', hQr, hbr, hb'r]
@@ -189,7 +189,7 @@ theorem pow_four_eq_one_of_inf_orthogonal_ne_bot
     linear_combination (norm := module) h4x - e2 (g (g x)) - e2 x
   apply LinearEquiv.ext
   intro x
-  simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq]
+  simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq]
   exact hg4 x
 
 theorem pow_four_swap_eq_one_iff {s s' : V ≃ₗ[K] V} (hs : IsLongRootElement Qf s)

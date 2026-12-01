@@ -88,7 +88,7 @@ theorem exists_ne_zero_fixed [Finite E] (ρ : G →* (E ≃ₗ[ZMod 2] E)) (T : 
     refine ⟨hinv t t.2 x, fun h => ?_⟩
     have h1 := hinv (t : G)⁻¹ (T.inv_mem t.2) _ h
     have h2 : ρ ((t : G)⁻¹) (ρ t x) = x := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rwa [h2] at h1
   let φ : T →* Equiv.Perm B :=

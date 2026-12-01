@@ -32,7 +32,8 @@ theorem suzukiFrob_pow_four_ne_one (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a 
     exact h.symm
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = 2 ^ (2 * a + 1) := by rw [← Nat.card_eq_fintype_card, hK]
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K (by norm_num : 1 < 4)
+  have hdeg : (Polynomial.X ^ 4 - Polynomial.X : Polynomial K).natDegree = 4 :=
+    Polynomial.natDegree_X_pow_sub_X (R := K) (by norm_num : 1 < 4)
   have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
     (Polynomial.X ^ 4 - Polynomial.X : Polynomial K) (f := id) Function.injective_id
     (fun x => by simp [hx x])

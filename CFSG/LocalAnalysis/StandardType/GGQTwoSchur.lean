@@ -43,7 +43,7 @@ private lemma ggQ2xS_eigen (D : GGQ2Lin 3) (z : D.V ≃ₗ[ZMod 3] D.V)
   have hmem : D.simpleRefl k ∈ D.weyl := Subgroup.subset_closure ⟨k, trivial, rfl⟩
   have hcomm : z * D.simpleRefl k = D.simpleRefl k * z := hz _ hmem
   have h1 : z (D.simpleRefl k v) = D.simpleRefl k (z v) := by
-    rw [← LinearEquiv.mul_apply, hcomm, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
   rw [show D.simpleRefl k v = v - D.root k v • D.coroot k from
         Module.reflection_apply v (D.root_coroot_self k),
       show D.simpleRefl k (z v) = z v - D.root k (z v) • D.coroot k from
@@ -83,7 +83,7 @@ private lemma ggQ2xS_mu_spec (D : GGQ2Lin 3) (hbas : D.Basis)
   have hzc : z γ.1.2 = ggQ2xS_lam D z k • γ.1.2 := by
     rw [h2]
     have hmul : z (w (D.coroot k)) = w (z (D.coroot k)) := by
-      rw [← LinearEquiv.mul_apply, hzw, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hzw, mul_apply_eq_comp]
     rw [hmul, ggQ2xS_lam_coroot D z hz k, map_smul]
   have hmueq : ggQ2xS_mu D z γ = ggQ2xS_lam D z k := by
     show (2 : ZMod 3)⁻¹ * γ.1.1 (z γ.1.2) = ggQ2xS_lam D z k
@@ -97,7 +97,7 @@ private lemma ggQ2xS_mu_spec (D : GGQ2Lin 3) (hbas : D.Basis)
     change D.root k (w.symm (z v)) = ggQ2xS_mu D z γ * D.root k (w.symm v)
     have hzw' : z * w.symm = w.symm * z := (show Commute z w from hzw).inv_right
     have happ : z (w.symm v) = w.symm (z v) := by
-      rw [← LinearEquiv.mul_apply, hzw', LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hzw', mul_apply_eq_comp]
     rw [← happ, ggQ2xS_lam_root D hbas z hz k (w.symm v), hmueq]
 
 private lemma ggQ2xS_mu_adj (D : GGQ2Lin 3) (hbas : D.Basis)
@@ -243,7 +243,7 @@ theorem ggQ2_lemmaN {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p) (hbas 
       rw [h1] at this
       simpa using this
     have := congrArg (fun x => g x) hcv
-    simpa [hcdef, LinearEquiv.mul_apply] using this
+    simpa [hcdef, mul_apply_eq_comp] using this
   · right
     intro v
     have hcv : c v = -v := by
@@ -252,7 +252,7 @@ theorem ggQ2_lemmaN {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin p) (hbas 
       rw [show (-1 : ZMod 3) • v = -v from neg_one_smul (ZMod 3) v] at this
       exact this
     have := congrArg (fun x => g x) hcv
-    simpa [hcdef, LinearEquiv.mul_apply] using this
+    simpa [hcdef, mul_apply_eq_comp] using this
 
 end CFSG.StandardType
 

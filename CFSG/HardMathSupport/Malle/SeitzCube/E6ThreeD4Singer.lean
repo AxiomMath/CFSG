@@ -67,7 +67,7 @@ theorem exists_singer_frobenius {Fr : Ω →+* Ω} (hFr : ∀ c, Fr c = c ^ Nat.
       ![(ζ : Ω), (ζ : Ω) ^ q, (ζ : Ω) ^ (q ^ 2)] := by
     rw [hDdef, Matrix.SpecialLinearGroup.map_apply_coe]
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, singerDiag, Matrix.diagonal_apply]
+    simp only [Matrix.map_apply, singerDiag, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij
       fin_cases i <;> simp [hζdef]
@@ -96,7 +96,7 @@ theorem exists_singer_frobenius {Fr : Ω →+* Ω} (hFr : ∀ c, Fr c = c ^ Nat.
       Matrix.diagonal ![(ζ : Ω) ^ q, (ζ : Ω) ^ (q ^ 2), (ζ : Ω)] := by
     rw [Matrix.SpecialLinearGroup.map_apply_coe, hDc]
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.diagonal_apply]
+    simp only [Matrix.map_apply, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij
       fin_cases i

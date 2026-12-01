@@ -62,7 +62,7 @@ theorem isLocallyBalancedAbs_two_psp_three_two {r : ℕ} {K : Type} [Field K]
     · rintro ⟨t, ht, rfl⟩
       refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have ht' : t * proj r K x = proj r K x * t := Subgroup.mem_centralizer_singleton_iff.1 ht
-      rw [hdx, ← map_mul, ← map_mul, ht']
+      rw [hdx, Commute, SemiconjBy, ← map_mul, ← map_mul, ht']
   have hNN : NoNormalPPrime 3 (Subgroup.centralizer ({proj r K x} :
       Set (StatedProj (StatedSp r K)))) := by
     have blocks := spBlocks_three_two hK hr hx3 hx1

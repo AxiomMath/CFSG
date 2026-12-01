@@ -95,7 +95,7 @@ theorem centralizes_mod_oddCore {Y : Type} [Group Y] [Finite Y] (hYp : Group.IsP
     rw [hkmem] at hn ⊢
     intro u hu
     have h1 := hn (g⁻¹ * u * g) (by
-      have := Subgroup.Normal.conj_mem inferInstance u hu g⁻¹
+      have := (inferInstance : U.Normal).conj_mem u hu g⁻¹
       simpa using this)
     simp only [map_mul, map_inv] at h1 ⊢
     obtain ⟨c, hc⟩ : ∃ c, c = (q g)⁻¹ * q u * q g := ⟨_, rfl⟩
@@ -109,7 +109,7 @@ theorem centralizes_mod_oddCore {Y : Type} [Group Y] [Finite Y] (hYp : Group.IsP
     intro y
     rw [hkmem]
     intro u hu
-    have hu' : y * u * y⁻¹ ∈ U := Subgroup.Normal.conj_mem inferInstance u hu y
+    have hu' : y * u * y⁻¹ ∈ U := (inferInstance : U.Normal).conj_mem u hu y
     have hbu : q (β u) = q u := by rw [← hβ'q]; exact hfix' u hu
     have h1 : q (β (y * u * y⁻¹)) = q (y * u * y⁻¹) := by rw [← hβ'q]; exact hfix' _ hu'
     simp only [map_mul, map_inv, hbu] at h1 ⊢

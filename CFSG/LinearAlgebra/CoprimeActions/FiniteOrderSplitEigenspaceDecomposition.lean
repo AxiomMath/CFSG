@@ -55,9 +55,9 @@ theorem exists_decomposition {F : Type u} [Field F] [IsAlgClosed F]
           induction m with
           | zero => simp
           | succ m ih =>
-            rw [pow_succ, Module.End.mul_apply, h1, map_smul, ih, pow_succ, smul_smul, mul_comm]
+            rw [pow_succ, mul_apply_eq_comp, h1, map_smul, ih, pow_succ, smul_smul, mul_comm]
         have h2 := hpow n
-        rw [hT, Module.End.one_apply] at h2
+        rw [hT, one_apply_eq_self] at h2
         have h3 : (1 - μ ^ n) • v = 0 := by rw [sub_smul, one_smul, ← h2, sub_self]
         rcases smul_eq_zero.1 h3 with h | h
         · exact absurd (by linear_combination -h) hμ

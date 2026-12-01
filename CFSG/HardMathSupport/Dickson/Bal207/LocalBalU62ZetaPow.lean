@@ -35,7 +35,7 @@ theorem u62lb_zeta_pow_nine {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
   set p : K[X] := X ^ 3 - C (c : K)
   have hpirr : Irreducible p := u6r_irreducible hcube
   have hpmon : p.Monic := monic_X_pow_sub_C _ (by norm_num)
-  have hpdeg : p.natDegree = 3 := natDegree_X_pow_sub_C
+  have hpdeg : p.natDegree = 3 := natDegree_X_pow_sub_C _
   have hpx : aeval x p = 0 := aeval_X_pow_sub_C_eq_zero hA3
   have hmin : p = minpoly K x := minpoly.eq_of_irreducible_of_monic hpirr hpx hpmon
   have hpmem : p ∈ primaryFactors x := by
@@ -102,7 +102,7 @@ theorem u62lb_zeta_pow_nine {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, ih v, hYe (e ^ k • v), ← mul_smul, ← pow_succ']
+      rw [pow_succ', mul_apply_eq_comp, ih v, hYe (e ^ k • v), ← mul_smul, ← pow_succ']
   apply toLinU_injective (h := h) (n := 6)
   rw [map_pow, map_one]
   apply Units.ext

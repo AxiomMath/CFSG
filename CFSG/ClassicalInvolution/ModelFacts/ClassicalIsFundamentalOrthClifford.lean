@@ -3,7 +3,7 @@ module
 public import CFSG.LieType.Universal.SpinCenter
 public import CFSG.LieType.Universal.Spin.RootElements
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthEigen
-public import TauCeti.LinearAlgebra.CliffordAlgebra.VolumeElement
+public import TauCeti.LinearAlgebra.CliffordAlgebra.VolumeElement.Basic
 public import TauCeti.LinearAlgebra.CliffordAlgebra.CentralSimple.Even
 
 public section

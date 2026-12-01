@@ -91,7 +91,7 @@ theorem coprime_card_of_perfect {Q : Type*} [Group Q] [Finite Q] (hQ : commutato
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hpow : x ^ (Subgroup.center Q).index = 1 := by
     have hker : x ∈ (MonoidHom.transferCenterPow Q).ker :=
-      Abelianization.commutator_subset_ker _ (hQ ▸ Subgroup.mem_top x)
+      Group.Abelianization.commutator_le_ker _ (hQ ▸ Subgroup.mem_top x)
     have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hker)
     rwa [MonoidHom.transferCenterPow_apply] at h1
   have h2 := orderOf_dvd_of_pow_eq_one hpow
@@ -1006,19 +1006,19 @@ private theorem mem_iSup_specialBlock_of_blocks (H : UnitaryPrimaryData hK.bar B
         rw [this, map_mul, map_inv, hbadO c hcb, hbad c hcb, inv_one, mul_one]
       have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((gO : Module.End K V) u) = u := fun u => by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
         rfl
       have h' : ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ F →
           ∀ v ∈ primaryComponent (x : Module.End K V) c,
           ((gO⁻¹ * y : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v := by
         intro c hc hcF v hv
         by_cases hcO : c ∈ O
-        · rw [Units.val_mul, Module.End.mul_apply, ← hgOeq c hc hcO v hv, hinv]
+        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
         · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
           have hcb : c ∉ insert b F := by
             simp only [Finset.mem_insert, not_or]
             exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, Module.End.mul_apply, h c hc hcb v hv, ← hgo, hinv, hgo]
+          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv, ← hgo, hinv, hgo]
       have hrest := ih _ hy' hdet' hbad' h'
       have hg_eq : y = gO * (gO⁻¹ * y) := by simp
       rw [hg_eq]
@@ -1096,7 +1096,7 @@ private theorem mem_fixSubgroup_primeFormConjSU_iff (A : primeFormUnitary h (idG
     (g : ↥(gramSU h (idGram K n))) :
     g ∈ fixSubgroup (primeFormConjSU h (idGram K n) A) ↔ toLinSU h n g ∈ gl_centralizer x := by
   subst hx
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
+  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e : toLinSU h n g * Matrix.GeneralLinearGroup.toLin (A : GL (Fin n) K) =
       Matrix.GeneralLinearGroup.toLin (A : GL (Fin n) K) * toLinSU h n g ↔
       (g : GL (Fin n) K) * (A : GL (Fin n) K) = (A : GL (Fin n) K) * (g : GL (Fin n) K) := by

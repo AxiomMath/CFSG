@@ -173,7 +173,10 @@ theorem le_uSub_of_normal_centBStar {m : ℕ} (hm : 4 ≤ m)
         Cent 1 (k + 2) ⊓ Subgroup.centralizer {bStar (k + 2)} := by
       refine ⟨levi_mem_cent 1 (k + 2) 1 R', ?_⟩
       change leviOne (k + 2) R' ∈ Subgroup.centralizer ({bStar (k + 2)} : Set _)
-      rw [Subgroup.mem_centralizer_singleton_iff, hbStar, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, hbStar]
+      change leviOne (k + 2) R' * leviOne (k + 2) ρ' =
+        leviOne (k + 2) ρ' * leviOne (k + 2) R'
+      rw [← map_mul, ← map_mul]
       exact congrArg (leviOne (k + 2)) (Subgroup.mem_centralizer_singleton_iff.mp hR')
     let g' : Cent 1 (k + 2) := ⟨leviOne (k + 2) R', hlevi.1⟩
     have hval : Rmat g' = R' := hRmat_levi R' hlevi.1

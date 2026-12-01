@@ -28,20 +28,20 @@ theorem sub_eq_add_binary (u v : V) : u - v = u + v := by
   rw [sub_eq_add_neg, neg_eq_self_binary]
 
 theorem cube_apply (hc : c ^ 3 = 1) (v : V) : c (c (c v)) = v := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← pow_two, ← pow_succ, hc,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_two, ← pow_succ, hc,
+    one_apply_eq_self]
 
 theorem sq_apply (v : V) : (c ^ 2) v = c (c v) := by
-  rw [pow_two, Module.End.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
 
 theorem traceEnd_apply (v : V) : traceEnd c v = v + c v + c (c v) := by
-  rw [traceEnd, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, sq_apply]
+  rw [traceEnd, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, sq_apply]
 
 theorem mem_fixedSpace_iff {v : V} : v ∈ fixedSpace c ↔ c v = v := by
-  rw [fixedSpace, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [fixedSpace, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem apply_add_mem_movedSpace (v : V) : c v + v ∈ movedSpace c :=
-  ⟨v, by rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_binary]⟩
+  ⟨v, by rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_binary]⟩
 
 theorem sq_apply_of_mem_moved (hc : c ^ 3 = 1) {w : V} (hw : w ∈ movedSpace c) :
     c (c w) = c w + w := by
@@ -121,7 +121,7 @@ theorem polar_fixed_moved (hq : ∀ v, q (c v) = q v) {x y : V} (hx : x ∈ fixe
   rw [mem_fixedSpace_iff] at hx
   have h := polar_map_map hq x u
   rw [hx] at h
-  rw [LinearMap.sub_apply, Module.End.one_apply, polar_sub_right, h, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, polar_sub_right, h, sub_self]
 
 theorem eq_zero_of_orth (hb : (polarBilin q).Nondegenerate) (hc : c ^ 3 = 1) {z : V}
     (h₀ : ∀ x ∈ fixedSpace c, polar q z x = 0) (h₁ : ∀ y ∈ movedSpace c, polar q z y = 0) :
@@ -284,12 +284,12 @@ section Normalizer
 theorem apply_comm_of_conj_eq {c g : V ≃ₗ[ZMod 2] V} (h : g * c * g⁻¹ = c) (v : V) :
     g (c v) = c (g v) := by
   have h' := DFunLike.congr_fun (mul_inv_eq_iff_eq_mul.1 h) v
-  rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h'
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp] at h'
 
 theorem apply_sq_of_conj_eq_sq {c g : V ≃ₗ[ZMod 2] V} (h : g * c * g⁻¹ = c ^ 2) (v : V) :
     g (c v) = c (c (g v)) := by
   have h' := DFunLike.congr_fun (mul_inv_eq_iff_eq_mul.1 h) v
-  rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply] at h'
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp, pow_two, mul_apply_eq_comp] at h'
 
 theorem conj_cases {c g : V ≃ₗ[ZMod 2] V} (hc3 : orderOf c = 3)
     (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers c : Set (V ≃ₗ[ZMod 2] V))) :
@@ -309,7 +309,7 @@ theorem map_movedSpace_of_comm {g : V ≃ₗ[ZMod 2] V} {d : Module.End (ZMod 2)
   obtain ⟨u, rfl⟩ := hw
   rw [← hd]
   refine ⟨g u, ?_⟩
-  rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+  rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
     map_sub, hgd]
 
 theorem maps_of_conj_cases (hc : c ^ 3 = 1) {g : V ≃ₗ[ZMod 2] V}

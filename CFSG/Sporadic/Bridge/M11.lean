@@ -13,7 +13,7 @@ namespace CFSG.Sporadic.Bridge.M11
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti Equiv
 
 theorem generatorCount_eq : Sporadic.m11Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 private theorem presentation_eq : SporadicName.M11.presentation = Sporadic.m11Presentation := rfl
 

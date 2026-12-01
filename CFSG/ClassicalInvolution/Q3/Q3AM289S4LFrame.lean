@@ -215,7 +215,7 @@ theorem La_J_comm (g : V ≃ₗ[F] V) (hg0 : g x₀ = x₀) (hg1 : g x₁ = x₁
   have hcg : (adFrame h h3).coords (g v) = sig Y := by
     rw [e, map_add, Frame.coords_incl,
       (Frame.mem_perp_iff _).mp (hperp _ hv'), zero_add]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply, Frame.La_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply, Frame.La_apply, map_add,
     g_incl h h3 g hg0 hg1 hg2 hg3, hcg, ← hY, sig_sub, sig_J_mul]
 
 end Props

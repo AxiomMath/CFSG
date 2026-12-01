@@ -58,10 +58,10 @@ variable (K) in
   carrier := {x | ∀ w, P w → spinAction (quadPlus n K) x w = w}
   one_mem' := fun w _ => by simp
   mul_mem' := fun {x y} hx hy w hw => by
-    rw [map_mul, LinearEquiv.mul_apply, hy w hw, hx w hw]
+    rw [map_mul, mul_apply_eq_comp, hy w hw, hx w hw]
   inv_mem' := fun {x} hx w hw => by
     conv_lhs => rw [← hx w hw]
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
 
 @[expose] def PEOff (S : Finset (Fin n)) (w : Fin n ⊕ Fin n → K) : Prop :=
@@ -211,8 +211,8 @@ theorem spinAction_peTorusWord [CharP K 2] (x : Fin n ⊕ Fin n → K) :
   have hab := pe_ne_ab ha hb
   have hba := hab.symm
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [peTorusWord, map_mul, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, spinAction_negRootD_b hn ha hb, spinAction_rootD_b hn ha hb,
+  rw [peTorusWord, map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    mul_apply_eq_comp, spinAction_negRootD_b hn ha hb, spinAction_rootD_b hn ha hb,
     spinAction_negRootD_a hn ha hb, spinAction_rootD_a hn ha hb]
   funext c
   rcases c with c | c

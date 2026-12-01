@@ -76,7 +76,7 @@ theorem eq_bot_of_normal_of_odd_card_sl_two_three
       rintro rfl
       simp at hs
     obtain ⟨g, hg1, hg2, hg3⟩ := exists_conj_ne_of_pow_three_eq_one s h3 h1
-    have hmem : g * s * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance s hsN g
+    have hmem : g * s * g⁻¹ ∈ N := Subgroup.Normal.conj_mem s hsN g
     have hzp : Subgroup.zpowers s = N := by
       apply Subgroup.eq_of_le_of_card_ge
       · exact Subgroup.zpowers_le.2 hsN

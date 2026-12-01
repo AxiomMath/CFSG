@@ -24,7 +24,7 @@ theorem commutator_mem_of_datum {G : Type*} [Group G] {N R : Subgroup G} [N.Norm
     have h1 := hRn.conj_mem ⟨x, hRC hx⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hgC⟩
     simpa [Subgroup.mem_subgroupOf] using h1
   have hmN : s * u * s⁻¹ * u⁻¹ ∈ N :=
-    N.mul_mem (Subgroup.Normal.conj_mem inferInstance u huN s) (N.inv_mem huN)
+    N.mul_mem (Subgroup.Normal.conj_mem (H := N) u huN s) (N.inv_mem huN)
   have hmR : s * u * s⁻¹ * u⁻¹ ∈ R := by
     have h1 := hconj u hut s⁻¹ (R.inv_mem hs)
     have h2 : s * u * s⁻¹ * u⁻¹ = s * (u * s⁻¹ * u⁻¹) := by simp only [mul_assoc]

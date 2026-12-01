@@ -22,18 +22,18 @@ theorem finrank_le_two_mul_inf_fixSpace {V : Type*} [AddCommGroup V] [Module (ZM
     rintro _ ⟨w, rfl⟩
     refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
     · simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, Module.End.one_apply]
+        LinearEquiv.coe_coe, one_apply_eq_self]
       exact sub_mem (hW _ w.2) w.2
     · rw [mem_fixSpace]
       simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, Module.End.one_apply, map_sub, hff]
+        LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hff]
       rw [← neg_sub, zmod2_neg_eq]
   have hker : (LinearMap.ker ψ).map W.subtype ≤ W ⊓ fixSpace f := by
     rintro _ ⟨w, hw, rfl⟩
     refine Submodule.mem_inf.mpr ⟨w.2, ?_⟩
     have : ψ w = 0 := hw
     simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, Module.End.one_apply, sub_eq_zero] at this
+      LinearEquiv.coe_coe, one_apply_eq_self, sub_eq_zero] at this
     exact mem_fixSpace.mpr this
   have h1 := LinearMap.finrank_range_add_finrank_ker ψ
   have h2 := Submodule.finrank_mono hrange
@@ -92,11 +92,11 @@ theorem finrank_fixSub_le_four (H : Hyp4 S g) {D : Subgroup S.O} (hDL : D ≤ S.
     rcases hcov l hl with h | h | h | h
     · exact hw l h
     · have := hw _ h
-      rwa [Subgroup.coe_mul, LinearEquiv.mul_apply, hwx] at this
+      rwa [Subgroup.coe_mul, mul_apply_eq_comp, hwx] at this
     · have := hw _ h
-      rwa [Subgroup.coe_mul, LinearEquiv.mul_apply, hwy] at this
+      rwa [Subgroup.coe_mul, mul_apply_eq_comp, hwy] at this
     · have := hw _ h
-      rwa [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rwa [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         hwy, hwx] at this
   have h3 := Submodule.finrank_mono hle
   rw [finrank_fixSub_Lbar H] at h3

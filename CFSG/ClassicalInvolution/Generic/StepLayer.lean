@@ -45,9 +45,9 @@ theorem map_conj_eq_of_normal (N : Subgroup G) [N.Normal] (g : G) :
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance y hy g
+    exact (inferInstance : N.Normal).conj_mem y hy g
   · intro hx
-    exact ⟨g⁻¹ * x * g, by simpa using Subgroup.Normal.conj_mem inferInstance x hx g⁻¹,
+    exact ⟨g⁻¹ * x * g, by simpa using (inferInstance : N.Normal).conj_mem x hx g⁻¹,
       by simp [mul_assoc]⟩
 
 theorem fixedSubgroup_conj_eq_centralizer (z : G) :

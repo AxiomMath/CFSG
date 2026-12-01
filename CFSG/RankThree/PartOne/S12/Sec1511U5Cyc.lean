@@ -18,13 +18,13 @@ theorem irreducible_minpoly_of_no_root [Nontrivial V] {E : End K V} {c : K}
     (hc : E ^ 5 = c • (1 : End K V)) (hb : ∀ t : K, t ^ 5 ≠ c) :
     Irreducible (minpoly K E) ∧ (minpoly K E).natDegree = 5 := by
   have hirr : Irreducible (X ^ 5 - C c : K[X]) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_five hb
+    irreducible_X_pow_sub_C_of_prime Nat.prime_five hb
   have hroot : aeval E (X ^ 5 - C c : K[X]) = 0 := by
     simp [hc, Algebra.algebraMap_eq_smul_one]
   have hmin : minpoly K E = X ^ 5 - C c :=
     (minpoly.eq_of_irreducible_of_monic hirr hroot (monic_X_pow_sub_C _ (by norm_num))).symm
   rw [hmin]
-  exact ⟨hirr, natDegree_X_pow_sub_C⟩
+  exact ⟨hirr, natDegree_X_pow_sub_C c⟩
 
 theorem exists_fifth_root [FiniteDimensional K V] (hdim : finrank K V = 5)
     {S : Subgroup (LinearMap.GeneralLinearGroup K V)} [Finite S]
@@ -46,8 +46,8 @@ theorem aeval_restrict_apply {E : End K V} {W : Submodule K V} (hW : ∀ w ∈ W
   induction P using Polynomial.induction_on' with
   | add p q hp hq => simp [hp, hq]
   | monomial n a =>
-      simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, Module.End.mul_apply,
-        LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul]
+      simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp,
+        LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul]
       congr 1
       rw [Module.End.pow_restrict n hW]
       rfl

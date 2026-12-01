@@ -20,7 +20,7 @@ theorem mul_self_mem_commutator_orthogonalGroup [FiniteDimensional F V] [NeZero 
     (hQ : Q.Nondegenerate) {g : V ≃ₗ[F] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) :
     g * g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
   set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
-  let f : ↥O →* Abelianization ↥O := Abelianization.of
+  let f : ↥O →* Group.Abelianization ↥O := Group.Abelianization.of
   have hext : f = f⁻¹ := by
     refine TauCeti.QuadraticMap.orthogonalGroup_hom_ext Q hQ fun v _ => ?_
     have h1 : f (reflectionOrthogonal Q v) * f (reflectionOrthogonal Q v) = 1 := by
@@ -28,11 +28,11 @@ theorem mul_self_mem_commutator_orthogonalGroup [FiniteDimensional F V] [NeZero 
     rw [MonoidHom.inv_apply]
     exact (mul_eq_one_iff_eq_inv.mp h1)
   have h2 : f ⟨g, hg⟩ * f ⟨g, hg⟩ = 1 := by
-    have := congrArg (fun φ : ↥O →* Abelianization ↥O => φ ⟨g, hg⟩) hext
+    have := congrArg (fun φ : ↥O →* Group.Abelianization ↥O => φ ⟨g, hg⟩) hext
     simp only [MonoidHom.inv_apply] at this
     exact mul_eq_one_iff_eq_inv.mpr this
   have h3 : (⟨g, hg⟩ * ⟨g, hg⟩ : ↥O) ∈ commutator ↥O := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul]
     exact h2
   rw [← Subgroup.map_subtype_commutator O]
   exact ⟨_, h3, rfl⟩

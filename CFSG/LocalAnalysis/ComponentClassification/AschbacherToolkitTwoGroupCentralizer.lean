@@ -764,7 +764,7 @@ theorem cyclic_centralizer_order_four_shape {P : Type*} [Group P] [Finite P] (hP
     · intro g hg
       rw [Subgroup.mem_centralizer_singleton_iff]
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      rw [← zpow_natCast, ← zpow_add, ← zpow_add, add_comm]
+      exact ((Commute.refl x).zpow_left i).pow_right 2
   have hx2 : 2 < orderOf (x ^ 2) := by
     rw [hx2ord]
     omega

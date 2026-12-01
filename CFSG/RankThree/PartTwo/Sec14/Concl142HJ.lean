@@ -307,8 +307,14 @@ theorem mk_mem_centralizer_of_mem_centralizer {L : Subgroup G} {b : G} (hbL : b 
     QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) g ∈
       Subgroup.centralizer
         ({QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨b, hbL⟩} : Set (↥L ⧸ _)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp hg]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) g *
+      QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨b, hbL⟩ =
+    QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨b, hbL⟩ *
+      QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) g
+  rw [← map_mul, ← map_mul]
+  congr 1
+  exact Subgroup.mem_centralizer_singleton_iff.mp hg
 
 omit [Finite G] in
 theorem le_centralizer_of_mk_mem_center {L : Subgroup G} [Finite L] (S : Sylow 3 ↥L) {d : ↥L}
@@ -484,7 +490,9 @@ theorem le_pPrimeCoreOf_of_not_central {A L : Subgroup G} (hA : CFSG.Assembly.Is
   have hbE : π b' ∈ Ebar := ⟨b', Subgroup.mem_subgroupOf.mpr hbA, rfl⟩
   have hEb : Ebar ≤ Subgroup.centralizer ({π b'} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show π x * π b' = π b' * π x
+    rw [← map_mul, ← map_mul]
     congr 1
     have hc : (x : G) * b = b * (x : G) := congrArg Subtype.val
       (hA.1.is_comm.comm ⟨(x : G), Subgroup.mem_subgroupOf.mp hx⟩ ⟨b, hbA⟩)
@@ -494,7 +502,9 @@ theorem le_pPrimeCoreOf_of_not_central {A L : Subgroup G} (hA : CFSG.Assembly.Is
   set U := (Z.subgroupOf L).map π with hU
   have hUC : U ≤ Subgroup.centralizer ({π b'} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show π x * π b' = π b' * π x
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
       (hZ (Subgroup.mem_subgroupOf.mp hx)).2)

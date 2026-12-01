@@ -82,21 +82,21 @@ theorem order_y3 : orderOf y3 = 5 := by
 theorem y3_mem : y3 ∈ Z3 :=
   Subgroup.subset_closure (List.mem_append_right _ (List.mem_singleton_self _))
 
-theorem S_le_Z3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    m24CtxE.S ≤ Z3 := by
-  rw [← m24CtxE.hSeq, Z3, Subgroup.closure_le]
+theorem S_le_Z3 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (m24CtxE hM24Lat).S ≤ Z3 := by
+  rw [← (m24CtxE hM24Lat).hSeq, Z3, Subgroup.closure_le]
   intro x hx
   exact Subgroup.subset_closure (List.mem_append_left _ hx)
 
-theorem Z3_eq_Y3 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Nat.card Z3 = 138240 ∧ Z3 = m24CtxE.Y 3 := by
-  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member S_le_Z3 Z3_ne_top
+theorem Z3_eq_Y3 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Nat.card Z3 = 138240 ∧ Z3 = (m24CtxE hM24Lat).Y 3 := by
+  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member hM24Lat (S_le_Z3 hM24Lat) Z3_ne_top
   have h5 : 5 ∣ Nat.card Z3 := order_y3 ▸ Subgroup.orderOf_dvd_natCard Z3 y3_mem
   rw [hc] at h5
   rcases idx_5 j hj h5 with rfl | rfl
   · exfalso
     have hy : y1 ∈ Z3 := by
-      rw [hZ, ← Z1_eq_Y1.2]
+      rw [hZ, ← (Z1_eq_Y1 hM24Lat).2]
       exact y1_mem
     have h1 := Z3_inv _ hy ({0, 2, 3, 7} : Finset ℕ) (by decide)
     rw [hact_set, tab_y1] at h1

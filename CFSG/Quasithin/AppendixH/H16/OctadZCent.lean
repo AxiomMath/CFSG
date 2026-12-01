@@ -150,7 +150,7 @@ theorem card_cent_koOne :
       refine ⟨⟨y, hyO⟩, ?_, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
-      simpa [g0] using hyC
+      simpa [g0] using hyC.eq
     · intro hy
       rw [Subgroup.mem_map] at hy
       obtain ⟨x, hx, hxy⟩ := hy

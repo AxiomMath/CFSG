@@ -52,10 +52,10 @@ theorem centralizer_singleton_eq_map_of_mulEquiv {T Y : Type*} [Group T] [Group 
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     rw [mem_centralizer_singleton_iff] at hy ⊢
     apply e.injective
-    simpa [map_mul] using hy
+    simpa [map_mul] using hy.eq
   · rintro ⟨x, hx, rfl⟩
     rw [mem_centralizer_singleton_iff] at hx ⊢
-    simpa [map_mul] using congrArg e hx
+    simpa [map_mul, Commute, SemiconjBy] using congrArg e hx
 
 theorem card_centralizer_singleton_mulEquiv {T Y : Type*} [Group T] [Group Y] (e : T ≃* Y)
     (u : T) : Nat.card ↥(centralizer ({e u} : Set Y)) = Nat.card ↥(centralizer ({u} : Set T)) := by

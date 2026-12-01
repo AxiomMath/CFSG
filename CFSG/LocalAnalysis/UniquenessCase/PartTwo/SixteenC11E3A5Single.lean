@@ -356,8 +356,8 @@ theorem s1611e3_a5_single {W : Type} [CommGroup W] [Finite W] (_hW : ∀ w : W, 
         have h2 : Subgroup.map f (⊤ : Subgroup ↥E) = P := rfl
         rw [h3, h1, h2, hrel2]
       unfold E3.mQuot
-      rw [hrelBE]
-      exact padicValNat_self
+      rw [hrelBE, Nat.padicValNat_def]
+      exact Nat.multiplicity_self (p := 2) (by norm_num)
     obtain ⟨u, rfl⟩ := βs.surjective q
     have hfixBE : ∀ b ∈ BE, b (u : W) = (u : W) := by
       intro b hb

@@ -35,8 +35,8 @@ variable (K A) in
   toFun := orthResExt ht
   map_one' := LinearMap.ext fun v => by rw [orthResExt_apply]; simp
   map_mul' B C := LinearMap.ext fun v => by
-    rw [Module.End.mul_apply, orthResExt_apply, orthResExt_apply (v := v),
-      orthResExt_apply (v := v + _), map_add, orthResProj_orthResIncl, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, orthResExt_apply, orthResExt_apply (v := v),
+      orthResExt_apply (v := v + _), map_add, orthResProj_orthResIncl, mul_apply_eq_comp]
     rw [add_sub_cancel, add_assoc, ← map_add]
     congr 2
     abel

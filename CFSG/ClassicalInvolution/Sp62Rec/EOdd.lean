@@ -149,7 +149,7 @@ theorem exists_conj_mul_sq_eq_one (V : Subgroup Γ) [V.Normal] (hV : ∀ v ∈ V
     obtain ⟨u, hudef⟩ : ∃ u : Γ, u = ψ x * x⁻¹ := ⟨_, rfl⟩
     have huV : u ∈ V := hudef ▸ hψV x
     have hux : ψ x = u * x := by rw [hudef]; group
-    have hw : x * ψ v * x⁻¹ ∈ V := Subgroup.Normal.conj_mem inferInstance _ ((hψmem v).2 v.2) x
+    have hw : x * ψ v * x⁻¹ ∈ V := Subgroup.Normal.conj_mem _ ((hψmem v).2 v.2) x
     calc ψ (x * v * x⁻¹) = ψ x * ψ v * (ψ x)⁻¹ := by simp
       _ = u * (x * ψ v * x⁻¹) * u⁻¹ := by rw [hux]; group
       _ = x * ψ v * x⁻¹ := by rw [hVc u huV _ hw]; group

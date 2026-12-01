@@ -36,7 +36,7 @@ theorem of_commute {Y : Type} [Group Y] [Finite Y] (h : ∀ a b : Y, a * b = b *
 
 theorem of_commutator {Y : Type} [Group Y] [Finite Y] (h : NoSocle185Factor ↥(commutator Y)) :
     NoSocle185Factor Y :=
-  of_normal (commutator Y) h (of_commute fun a b => mul_comm (G := Abelianization Y) a b)
+  of_normal (commutator Y) h (of_commute fun a b => mul_comm (G := Group.Abelianization Y) a b)
 
 theorem of_index_two {Y : Type} [Group Y] [Finite Y] (A : Subgroup Y) (hidx : A.index = 2)
     (hA : NoSocle185Factor ↥A) : NoSocle185Factor Y := by

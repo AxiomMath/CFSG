@@ -16,7 +16,7 @@ theorem mem_of_pow_eq_self_of_le_card {L : Type*} [Field L] {N : ℕ} (hN : 1 < 
     c ∈ S := by
   classical
   have hP0 : (Polynomial.X ^ N - Polynomial.X : Polynomial L) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero L hN
+    Polynomial.X_pow_sub_X_ne_zero (R := L) hN
   have hroot : ∀ x : L, x ^ N = x →
       x ∈ (Polynomial.X ^ N - Polynomial.X : Polynomial L).roots.toFinset := fun x hx => by
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, Polynomial.IsRoot.def,
@@ -25,7 +25,7 @@ theorem mem_of_pow_eq_self_of_le_card {L : Type*} [Field L] {N : ℕ} (hN : 1 < 
     fun x hx => hroot x (hS x hx)
   have hle : (Polynomial.X ^ N - Polynomial.X : Polynomial L).roots.toFinset.card ≤ S.card :=
     (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
-      ((FiniteField.X_pow_card_sub_X_natDegree_eq L hN).le.trans hcard))
+      ((Polynomial.natDegree_X_pow_sub_X (R := L) hN).le.trans hcard))
   rw [Finset.eq_of_subset_of_card_le hsub hle]
   exact hroot c hc
 

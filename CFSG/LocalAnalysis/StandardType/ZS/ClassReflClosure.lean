@@ -147,7 +147,7 @@ theorem conj_mem_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
             (g.symm : U →ₗ[ZMod p] U) := by
       ext v
       simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-        LinearEquiv.coe_coe, LinearEquiv.mul_apply, LinearEquiv.coe_inv, map_sub,
+        LinearEquiv.coe_coe, mul_apply_eq_comp, LinearEquiv.coe_inv, map_sub,
         LinearEquiv.apply_symm_apply]
     have hrange : LinearMap.range
         (((g * t * g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - LinearMap.id)
@@ -160,7 +160,7 @@ theorem conj_mem_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
     exact htrefl.2
   · intro v
     show Q ((g * t * g⁻¹) v) = Q v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg (t (g⁻¹ v)), htiso (g⁻¹ v)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hg (t (g⁻¹ v)), htiso (g⁻¹ v)]
     have h2 : Q (g⁻¹ v) = Q v := by
       have h := hg (g⁻¹ v)
       rw [show g (g⁻¹ v) = v by simp] at h
@@ -168,7 +168,7 @@ theorem conj_mem_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
     exact h2
   · rw [hg a, hQa]
   · show (g * t * g⁻¹) (g a) = -(g a)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, show g⁻¹ (g a) = a by simp, hta, map_neg]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, show g⁻¹ (g a) = a by simp, hta, map_neg]
 
 theorem isIsom_of_mem_closure_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
     {g : U ≃ₗ[ZMod p] U} (hg : g ∈ Subgroup.closure (ClassRefl p Q c)) : IsIsom p Q g := by
@@ -177,7 +177,7 @@ theorem isIsom_of_mem_closure_classRefl {Q : QuadraticForm (ZMod p) U} {c : ZMod
       one_mem' := by intro v; simp
       mul_mem' := by
         intro a b ha hb v
-        rw [LinearEquiv.mul_apply, ha (b v), hb v]
+        rw [mul_apply_eq_comp, ha (b v), hb v]
       inv_mem' := by
         intro a ha v
         have h := ha (a⁻¹ v)
@@ -206,7 +206,7 @@ private lemma zs_reflect_mul_apply {Q : QuadraticForm (ZMod p) U} {u w v : U}
       CFSG.ClassicalGroups.Orthogonal.reflect Q w) v =
       v - (QuadraticMap.polar Q u v / Q u) • u -
         (QuadraticMap.polar Q w v / Q w) • w := by
-  rw [LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.reflect_apply hw,
+  rw [mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.reflect_apply hw,
     CFSG.ClassicalGroups.Orthogonal.reflect_apply hu, QuadraticMap.polar_sub_right,
     CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq, huw, mul_zero, sub_zero]
   abel

@@ -279,12 +279,12 @@ theorem clause3 [Finite F] [Finite H] (hG : GoodModel M) (hAut : AutInner M)
         obtain ⟨hwC, hwK⟩ := Subgroup.mem_inf.1 hw
         exact Subgroup.mem_inf.2 ⟨(centralizer ({z} : Set H)).mul_mem
           ((centralizer ({z} : Set H)).mul_mem hx hwC) ((centralizer ({z} : Set H)).inv_mem hx),
-          Subgroup.Normal.conj_mem inferInstance w hwK x⟩
+          (inferInstance : K.Normal).conj_mem w hwK x⟩
       · intro w hw
         obtain ⟨hwC, hwK⟩ := Subgroup.mem_inf.1 hw
         refine Subgroup.mem_inf.2 ⟨(centralizer ({z} : Set H)).mul_mem
           ((centralizer ({z} : Set H)).mul_mem ((centralizer ({z} : Set H)).inv_mem hx) hwC) hx, ?_⟩
-        simpa using Subgroup.Normal.conj_mem inferInstance w hwK x⁻¹
+        simpa using (inferInstance : K.Normal).conj_mem w hwK x⁻¹
   · have hK : pPrimeCoreOf 2 (centralizer ({z} : Set H)) ≤ K := fun y hy =>
       oddCore_le_K hG hAut K hC hz Φ hΦ hy
     refine le_pPrimeCoreOf_of_normal_odd (le_inf (pPrimeCoreOf_le _) hK) ?_ (odd_card_pPrimeCoreOf _)

@@ -52,7 +52,7 @@ private theorem twHeis_commutator_mul {G k : Type*} [Group G] [Field k] {B B' D 
     rw [hB'D']
     exact (hEB _ _).symm
   have h := TauCeti.commutatorElement_mul_mul_eq_mul_of_commute (a := B c₁) (b := B' b₁)
-    (c := D c₂) (d := D' d₂) (hB'D b₁ c₂) (hBD' c₁ d₂) hcbd habd
+    (c := D c₂) (d := D' d₂) (hB'D b₁ c₂) (hBD' c₁ d₂) (hcbd.mul_left habd)
   rw [h, hBD, hB'D', ← hE]
 
 private theorem twHeis_scalar_zero {k : Type*} [Field k] {n n' sb sd se nu e : k}

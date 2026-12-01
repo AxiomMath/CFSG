@@ -14,7 +14,7 @@ namespace CFSG.TauCetiBridge
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TauCeti BigCell
 
 theorem geckRootGenerated_G2 : GeckRootGenerated DynkinType.G2 DynkinType.valid_G2 :=
-  DynkinType.geckDefiningIdeal_eq_kostantGeneratedDefiningIdeal_G2
+  DynkinType.geckDefiningIdeal_eq_kostantGeneratedDefiningIdeal DynkinType.G2 DynkinType.valid_G2
 
 variable (q : PrimePower) (hv : (LieTypeIndex.G2 q).Valid)
 
@@ -69,11 +69,9 @@ theorem untwistedBridge_G2 :
     (ValidLieTypeIndex.fixedField ⟨_, hv⟩) hodd (ValidLieTypeIndex.Closure ⟨_, hv⟩) _ hFr
   let ψ : (UnimodularExceptionalIndex.g2 q hq3).AmbientGroup ≃*
       ↥(adjointGroup .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩)) := geckGroupEquiv_G2 q hv hp2
-  have hψ : (ψ : (UnimodularExceptionalIndex.g2 q hq3).AmbientGroup →*
-      ↥(adjointGroup .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩))).comp
+  have hψ : ψ.toMonoidHom.comp
       (UnimodularExceptionalIndex.g2 q hq3).steinberg =
-        F.toMonoidHom.comp (ψ : (UnimodularExceptionalIndex.g2 q hq3).AmbientGroup →*
-          ↥(adjointGroup .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩))) := by
+        F.toMonoidHom.comp ψ.toMonoidHom := by
     refine MonoidHom.ext fun g => Subtype.ext ?_
     change (geckGroupEquiv_G2 q hv hp2 (UnimodularExceptionalIndex.steinberg _ g) :
         ModGL .G2 (ValidLieTypeIndex.Closure ⟨_, hv⟩)) =

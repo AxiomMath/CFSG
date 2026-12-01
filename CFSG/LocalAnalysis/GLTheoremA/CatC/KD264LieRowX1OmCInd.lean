@@ -23,14 +23,14 @@ theorem rot_pow_of_perp {a b : V} (h : MinusPair Q a b) {x : V} (hxa : polar Q x
     (hxb : polar Q x b = 0) (k : ℕ) : (rot Q a b ^ k) x = x := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, rot_apply_of_perp h hxa hxb, ih]
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, rot_apply_of_perp h hxa hxb, ih]
 
 theorem rot_pow_mem_planeSpan {a b : V} (h : MinusPair Q a b) (k : ℕ) {x : V}
     (hx : x ∈ planeSpan (a, b)) : (rot Q a b ^ k) x ∈ planeSpan (a, b) := by
   induction k with
   | zero => exact hx
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     obtain ⟨c, d, hcd⟩ := (mem_planeSpan_iff (a, b) _).1 ih
     rw [← hcd, map_add, map_smul, map_smul, rot_apply_left h, rot_apply_right h]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (right_mem_planeSpan (a, b)))
@@ -155,7 +155,7 @@ theorem exists_frame [FiniteDimensional (ZMod 2) V] {E : Subgroup (V ≃ₗ[ZMod
           rw [← hcd, map_add, map_smul, map_smul, map_add, map_smul, map_smul]
           change c • g a + d • g b = c • (rot Q a b ^ k) a + d • (rot Q a b ^ k) b
           rw [hk1, hk2]
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         conv_lhs => rw [hxsplit]
         conv_rhs => rw [hxsplit]
         rw [map_add, map_add, ht'w, ← hgt' _ hy, map_add, hrot, hgw]

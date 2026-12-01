@@ -31,8 +31,8 @@ theorem oddSign_odd (s : Fin 3 → ℚ) (c : C₀) (i : Fin 24) (k : Fin 3) :
 theorem oddSignMat_eq_diagonal (s : Fin 3 → ℚ) : oddSignMat s = diagonal (oddSign s) := by
   ext x y
   rcases x with i | q | ⟨c, i, k⟩ | o <;> rcases y with j | q' | ⟨c', i', k'⟩ | o'
-  all_goals try simp [oddSignMat, diag2, diagonal_apply, oddSign, one_apply]
-  simp only [kron1_apply, one_apply, diagonal_apply]
+  all_goals simp [oddSignMat, diag2, diagonal_apply, oddSign, Matrix.one_apply]
+  simp only [kron1_apply, Matrix.one_apply, diagonal_apply]
   by_cases hc : c = c' <;> by_cases hi : i = i' <;> by_cases hk : k = k' <;> simp [hc, hi, hk]
 
 theorem oddSignMat_mul (s t : Fin 3 → ℚ) : oddSignMat s * oddSignMat t = oddSignMat (s * t) := by

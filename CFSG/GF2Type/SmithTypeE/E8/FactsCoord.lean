@@ -100,17 +100,17 @@ theorem mem_weightVec_iff {w : Fin e7Data.d →₀ ZMod 2} :
 
 theorem e7Y56_mem_weightVec : (e7Y56 : Fin e7Data.d →₀ ZMod 2) ∈ weightVec := by
   refine mem_weightVec_iff.2 ⟨1, ?_⟩
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 theorem rep_mem_weightVec {w : Fin e7Data.d →₀ ZMod 2} (hw : w ∈ weightVec)
     (g : ↥(adjointGroup .E7 (ZMod 2))) : e7Rep56 (ZMod 2) g w ∈ weightVec := by
   obtain ⟨h, rfl⟩ := mem_weightVec_iff.1 hw
   refine mem_weightVec_iff.2 ⟨g * h, ?_⟩
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 private theorem rep_inv_mul (g : ↥(adjointGroup .E7 (ZMod 2))) (w : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) g⁻¹ (e7Rep56 (ZMod 2) g w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rep_mem_weightVec_iff (g : ↥(adjointGroup .E7 (ZMod 2))) {w : Fin e7Data.d →₀ ZMod 2} :
     e7Rep56 (ZMod 2) g w ∈ weightVec ↔ w ∈ weightVec := by

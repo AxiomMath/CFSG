@@ -241,7 +241,7 @@ private theorem canonicalRep_blockElt_one_mul_zero
     _ = canonicalRep (coxeterSystem F4.tag) K blockWeyl1 *
         canonicalRep (coxeterSystem F4.tag) K blockWeyl0 := by
         rw [map_mul, reeFixedEmb_relNrepHom, reeFixedEmb_relNrepHom]
-        try rfl
+        rfl
 
 private theorem reeNa_reeSz₂_eq
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {m : ℕ}

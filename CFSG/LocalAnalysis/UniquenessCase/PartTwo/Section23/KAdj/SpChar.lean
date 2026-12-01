@@ -81,7 +81,7 @@ theorem sp_hom_eq_one_of_mem_hinf {G A : Type} [Group G] [CommGroup A] {Q : Subg
   refine ⟨w.2, ?_⟩
   have hker : CFSG.perfectResidual ↥Q ≤ φ.ker := by
     refine (iInf_le _ 1).trans ?_
-    rw [derivedSeries_one]
+    rw [Subgroup.derivedSeries_one]
     show ⁅(⊤ : Subgroup ↥Q), ⊤⁆ ≤ φ.ker
     rw [Subgroup.commutator_le]
     intro g₁ _ g₂ _

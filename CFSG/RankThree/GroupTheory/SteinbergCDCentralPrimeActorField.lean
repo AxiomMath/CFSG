@@ -57,7 +57,7 @@ theorem central_prime_actor_scalar_field_degree {p q : ℕ} (hp : p.Prime) (hq :
     rcases hirr (LinearMap.ker a) (fun g v hv => by
       rw [LinearMap.mem_ker] at hv ⊢
       have h := congrArg (fun f : Module.End (ZMod q) V => f v) (hcommL a ha g)
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [h, hv, map_zero]) with h | h
     · exact h
     · exact absurd (LinearMap.ker_eq_top.mp h) ha0
@@ -76,7 +76,7 @@ theorem central_prime_actor_scalar_field_degree {p q : ℕ} (hp : p.Prime) (hq :
       rw [← sub_eq_zero]
       refine LinearMap.ext fun v => ?_
       have h2 : (a : Module.End (ZMod q) V) (((x : Module.End (ZMod q) V) - y) v) = 0 := by
-        rw [← Module.End.mul_apply, h1]
+        rw [← mul_apply_eq_comp, h1]
         rfl
       exact (LinearMap.ker_eq_bot'.mp hk) _ h2
     obtain ⟨c, hc⟩ := (Finite.injective_iff_surjective.mp hmulinj) 1
@@ -123,7 +123,7 @@ theorem central_prime_actor_scalar_field_degree {p q : ℕ} (hp : p.Prime) (hq :
       intro g a v
       rw [hsmul, hsmul]
       have h := congrArg (fun f : Module.End (ZMod q) V => f v) (hcommL a a.2 g)
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       exact h.symm
     refine ⟨hlin, fun W hW => ?_, fun g => ?_⟩
     ·
@@ -135,7 +135,7 @@ theorem central_prime_actor_scalar_field_degree {p q : ℕ} (hp : p.Prime) (hq :
             have h := W.smul_mem (algebraMap (ZMod q) E r) hv
             change ((algebraMap (ZMod q) E r : E) : Module.End (ZMod q) V) v ∈ W at h
             rw [Subalgebra.coe_algebraMap, Algebra.algebraMap_eq_smul_one,
-              LinearMap.smul_apply, Module.End.one_apply] at h
+              LinearMap.smul_apply, one_apply_eq_self] at h
             exact h }
       rcases hirr W' hW with h | h
       · left
@@ -167,10 +167,10 @@ theorem central_prime_actor_scalar_field_degree {p q : ℕ} (hp : p.Prime) (hq :
             left_inv := fun x => rfl
             right_inv := fun x => rfl }
         · have hx := x.2
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
           exact hx
         · have hx : (ρ g : V →ₗ[ZMod q] V) x = x := x.2
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
           exact hx
       have : Module.Finite E W := Module.Finite.of_finite
       have h2 := Module.natCard_eq_pow_finrank (K := ZMod q)

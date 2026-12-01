@@ -169,7 +169,7 @@ private theorem rckp4_pair
           (K := GaloisField 2 1)).1 hδ)
       simp only [CFSG.Blueprint.Chevalley.height] at hthis
       exact hthis
-    · simp only [map_one, Module.End.one_apply]
+    · simp only [map_one, one_apply_eq_self]
   have hγmem : rckp4_gamma ∈ (f4Datum (GaloisField 2 1)).roots :=
     (mem_adjDatum_roots (F := CFSG.LieType.Chevalley.rootOperatorFamily .F4)
       (K := GaloisField 2 1)).2 rckp4_isRoot_gamma

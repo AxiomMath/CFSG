@@ -52,7 +52,7 @@ theorem K8_equiv_alt5 : Nonempty (K8 ≃* alternatingGroup (Fin 5)) := by
 
 theorem K8_isSimpleGroup : IsSimpleGroup K8 := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e⟩ := K8_equiv_alt5
   exact e.isSimpleGroup
 

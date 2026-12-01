@@ -19,22 +19,22 @@ theorem mem_commutator_or_mul_mem_of_setup {H : Type} [Group H] {E : Set H}
     (hH : Setup H E) {d : H} (hd : d ∈ E) :
     ∀ h : H, h ∈ commutator H ∨ d * h ∈ commutator H := by
   intro h
-  set t : Abelianization H := Abelianization.of d with ht
+  set t : Group.Abelianization H := Group.Abelianization.of d with ht
   have ht2 : t * t = 1 := by
     rw [ht, ← map_mul, hH.oddT.mul_self_eq_one hd, map_one]
-  have htop : (⊤ : Subgroup (Abelianization H)) = Subgroup.zpowers t := by
+  have htop : (⊤ : Subgroup (Group.Abelianization H)) = Subgroup.zpowers t := by
     refine (eq_top_iff.mpr ?_).symm
     rintro x -
-    obtain ⟨g, rfl⟩ : ∃ g : H, Abelianization.of g = x := QuotientGroup.mk_surjective x
+    obtain ⟨g, rfl⟩ : ∃ g : H, Group.Abelianization.of g = x := QuotientGroup.mk_surjective x
     have hg : g ∈ Subgroup.closure E := hH.gen ▸ Subgroup.mem_top g
-    have hle : Subgroup.closure E ≤ (Subgroup.zpowers t).comap Abelianization.of := by
+    have hle : Subgroup.closure E ≤ (Subgroup.zpowers t).comap Group.Abelianization.of := by
       rw [Subgroup.closure_le]
       intro y hy
-      show Abelianization.of y ∈ Subgroup.zpowers t
+      show Group.Abelianization.of y ∈ Subgroup.zpowers t
       rw [hH.abelianization_eq hy hd, ← ht]
       exact Subgroup.mem_zpowers _
     exact hle hg
-  have hmem : Abelianization.of h ∈ Subgroup.zpowers t := htop ▸ Subgroup.mem_top _
+  have hmem : Group.Abelianization.of h ∈ Subgroup.zpowers t := htop ▸ Subgroup.mem_top _
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hzpow : ∀ n : ℤ, t ^ n = 1 ∨ t ^ n = t := by
     intro n
@@ -52,10 +52,10 @@ theorem mem_commutator_or_mul_mem_of_setup {H : Type} [Group H] {E : Set H}
       · exact Or.inl ht2
   rcases hzpow n with h1 | h1
   · left
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hn ▸ h1
   · right
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, ← hn, h1, ht2]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, ← hn, h1, ht2]
 
 theorem mem_closure_commSet_of_frame {G : Type} [Group G] [Finite G] {D : Set G}
     (hS : Setup G D) {u : G} (hu : u ∈ D) {F : Set G} (hF : F ⊆ commSet D u)

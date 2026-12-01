@@ -28,7 +28,7 @@ private theorem exists_commutator_eq [Finite H] [K.Normal]
   let f : K → K := fun n =>
     ⟨(n : H)⁻¹ * v * n * v⁻¹, by
       rw [show (n : H)⁻¹ * v * n * v⁻¹ = (n : H)⁻¹ * (v * n * v⁻¹) by group]
-      exact mul_mem (inv_mem n.2) (Subgroup.Normal.conj_mem inferInstance (n : H) n.2 v)⟩
+      exact mul_mem (inv_mem n.2) ((inferInstance : K.Normal).conj_mem (n : H) n.2 v)⟩
   have hinj : Function.Injective f := by
     intro n₁ n₂ h
     have h' : (n₁ : H)⁻¹ * v * n₁ = (n₂ : H)⁻¹ * v * n₂ :=
@@ -58,12 +58,12 @@ private theorem le_of_normal_not_le [Finite H] [K.Normal]
   obtain ⟨m, hmM, hmK⟩ := IsConcreteLE.not_le_iff_exists.mp hM
   obtain ⟨n, hn, v, hv, hv1, rfl⟩ := exists_conj_of_not_mem hfpf hsup hmK
   have hvM : v ∈ M := by
-    have := Subgroup.Normal.conj_mem inferInstance _ hmM n
+    have := (inferInstance : M.Normal).conj_mem _ hmM n
     simpa [mul_assoc] using this
   intro k hk
   obtain ⟨n', hn', hk'⟩ := exists_commutator_eq hfpf hv hv1 hk
   rw [← hk']
-  have h1 := Subgroup.Normal.conj_mem (inferInstance : M.Normal) v hvM n'⁻¹
+  have h1 := (inferInstance : M.Normal).conj_mem v hvM n'⁻¹
   rw [inv_inv] at h1
   exact mul_mem h1 (inv_mem hvM)
 

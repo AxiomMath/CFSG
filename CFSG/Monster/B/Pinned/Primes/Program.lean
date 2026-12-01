@@ -205,7 +205,7 @@ theorem ordExactOK_spec (hf : Function.Injective f) {e : ℕ} {rs : List ℕ} {X
 theorem orderOf_eq_of_exact {g : M} {e : ℕ} {rs : List ℕ} (he : 0 < e) (h1 : g ^ e = 1)
     (h2 : ∀ r ∈ rs, g ^ (e / r) ≠ 1) (hcov : ∀ r ≤ e, r.Prime → r ∣ e → r ∈ rs) :
     orderOf g = e :=
-  orderOf_eq_of_pow_and_pow_div_prime he h1 fun r hr hre =>
+  orderOf_eq_of_pow_and_pow_div_prime h1 fun r hr hre =>
     h2 r (hcov r (Nat.le_of_dvd he hre) hr hre)
 
 theorem rep_powTable {p : ℕ} {X : Mat} {g : M} (hX : Rep f X g) {e : ℕ} (he : e < p) :

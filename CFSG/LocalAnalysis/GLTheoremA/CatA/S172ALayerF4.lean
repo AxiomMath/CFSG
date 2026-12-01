@@ -48,8 +48,8 @@ def fHom (e : A ≃ₗ[ZMod 2] A) (hq : ∀ a, e (e a) + e a + a = 0) :
       apply LinearMap.ext
       intro a
       simp only [q4pol, map_add, map_pow, Polynomial.aeval_X, map_one]
-      simp only [LinearMap.add_apply, LinearMap.zero_apply, pow_two, Module.End.mul_apply,
-        Module.End.one_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.add_apply, LinearMap.zero_apply, pow_two, mul_apply_eq_comp,
+        one_apply_eq_self, LinearEquiv.coe_coe]
       exact hq a
     rw [this, zero_mul])
 
@@ -92,7 +92,7 @@ theorem root_pow_smul {e : A ≃ₗ[ZMod 2] A} (hroot : ∀ a, (AdjoinRoot.root 
   induction n generalizing a with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, mul_smul, hroot, ih, pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_smul, hroot, ih, pow_succ, mul_apply_eq_comp]
 
 theorem smul_comm_of_commute {e : A ≃ₗ[ZMod 2] A}
     (hroot : ∀ a, (AdjoinRoot.root q4pol) • a = e a) {g : A ≃ₗ[ZMod 2] A}
@@ -103,7 +103,7 @@ theorem smul_comm_of_commute {e : A ≃ₗ[ZMod 2] A}
     | zero => intro a; simp
     | succ n ih =>
       intro a
-      rw [pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, ih]
+      rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hg, ih]
   induction f using AdjoinRoot.induction_on with
   | _ p =>
     induction p using Polynomial.induction_on' with

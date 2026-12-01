@@ -128,16 +128,19 @@ theorem padicValNat_seven_order_identity {a₀ b₀ : ℕ} (ha : 0 < a₀) (hb :
     (padicValNat 7 (1876896 * a₀ * b₀ ^ 3) : ℤ) =
       3 * padicValNat 7 (672 * a₀ * b₀) - 2 * padicValNat 7 (12 * a₀) := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have h1 : padicValNat 7 1876896 = 3 := by
-    rw [show (1876896 : ℕ) = 7 ^ 3 * 5472 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have h2 : padicValNat 7 672 = 1 := by
-    rw [show (672 : ℕ) = 7 ^ 1 * 96 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have h3 : padicValNat 7 12 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  rw [padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by norm_num) ha.ne',
-    padicValNat.pow, padicValNat.mul (by positivity) hb.ne', padicValNat.mul (by norm_num) ha.ne',
-    padicValNat.mul (by norm_num) ha.ne', h1, h2, h3]
+  have h1 : multiplicity 7 1876896 = 3 := by
+    rw [show (1876896 : ℕ) = 7 ^ 3 * 5472 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  have h2 : multiplicity 7 672 = 1 := by
+    rw [show (672 : ℕ) = 7 ^ 1 * 96 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  have h3 : multiplicity 7 12 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by norm_num) ha.ne', Nat.multiplicity_pow,
+    Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by norm_num) ha.ne',
+    Nat.multiplicity_mul (by norm_num) ha.ne', h1, h2, h3]
   push_cast
   ring
 
@@ -206,14 +209,15 @@ theorem perfect_local_parameter_seven_with_five_free_odd_core_is_regular
     have hGc : Nat.card G = 2328480 * a₀ * b₀ ^ 3 := congrArg Prod.fst hX
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     have hfac : (Nat.card G).factorization 5 = 1 := by
-      have h1 : padicValNat 5 2328480 = 1 := by
+      have h1 : multiplicity 5 2328480 = 1 := by
         rw [show (2328480 : ℕ) = 5 ^ 1 * 465696 by norm_num,
-          padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-          padicValNat.eq_zero_of_not_dvd (by norm_num)]
+          Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+          multiplicity_eq_zero_of_not_dvd (by norm_num)]
       rw [Nat.factorization_def _ Nat.prime_five, hGc,
-        padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by norm_num) ha.ne',
-        padicValNat.pow, h1, padicValNat.eq_zero_of_not_dvd h5a,
-        padicValNat.eq_zero_of_not_dvd h5b]
+        Nat.multiplicity_mul (by positivity) (by positivity),
+        Nat.multiplicity_mul (by norm_num) ha.ne',
+        Nat.multiplicity_pow, h1, multiplicity_eq_zero_of_not_dvd h5a,
+        multiplicity_eq_zero_of_not_dvd h5b]
     obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
     have hP : Nat.card P = 5 := by
       have h := Sylow.card_eq_multiplicity P

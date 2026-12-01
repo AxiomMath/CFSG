@@ -151,7 +151,8 @@ theorem eltConcl_of_node (hK : Nat.card K = 2) (α : adjointGroup .F4 K ≃* adj
   have hEC : ∀ s ∈ (TableBF4Two.torus3 K).range,
       s ∈ Subgroup.centralizer ({α (nodeElt K)} : Set (adjointGroup .F4 K)) := by
     rintro _ ⟨g, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hf, ← map_mul, ← map_mul, mul_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, hf]
+    exact Commute.map (commute_iff_eq _ _ |>.2 (mul_comm g f)) _
   have hu : TableBF4Two.rootInv K ∈ D := by
     refine mem_of_eltHyp_of_sq_eq_one hK α hD ?_ TableBF4Two.rootInv_sq
     rw [Subgroup.mem_centralizer_singleton_iff]

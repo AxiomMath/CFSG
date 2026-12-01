@@ -176,7 +176,7 @@ theorem range_psiHom_le {hy : ∀ a ∈ Y, y * a * y⁻¹ ∈ Y} {hc : ∀ a ∈
 abbrev cenIn (Y : Subgroup G) (y : G) : Subgroup G := Y ⊓ centralizer ({y} : Set G)
 
 theorem mem_cenIn {a : G} : a ∈ cenIn Y y ↔ a ∈ Y ∧ a * y = y * a := by
-  rw [mem_inf, mem_centralizer_singleton_iff]
+  rw [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem cenIn_le_left : cenIn Y y ≤ Y := inf_le_left
 

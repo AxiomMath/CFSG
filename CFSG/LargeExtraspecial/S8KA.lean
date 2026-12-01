@@ -157,7 +157,7 @@ theorem three_le_finrank_commSpace_inf_ker (hCE : CentralExtInput.{u}) (hNo : No
   have eUX := finrank_map_add_finrank_inf_ker (Vt S g t).mkQ (U ⊓ Xa)
   rw [Submodule.ker_mkQ, inf_eq_right.mpr hVUX] at eUX
   have hfV : ∀ v ∈ Vt S g t, f v = 0 := fun v hv => by
-    rw [hf, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
+    rw [hf, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
       (mem_Nbar.mp hα.2).2 v hv, sub_self]
   have hUXa : (U ⊓ Xa).map f ≤ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
     rintro _ ⟨u, hu, rfl⟩
@@ -231,7 +231,7 @@ theorem mem_conj_Nbar_of_mem_Abar (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     rintro _ ⟨v, ⟨hvT, hvk⟩, rfl⟩
     have hαv : (α : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
       have := LinearMap.mem_ker.mp hvk
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
       exact this
     refine ⟨?_, ?_⟩
     · rw [hxτ, commSpace_conj, (commSpace_t_eq H C ht ht1 hVQ).1] at hvT

@@ -100,7 +100,7 @@ theorem card_centralizer_mulEquiv {G X : Type*} [Group G] [Group X] (φ : G ≃*
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨g, hg, rfl⟩
-      rw [← map_mul, ← map_mul, hg]
+      exact hg.map φ
     · intro hy
       refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
       apply φ.injective

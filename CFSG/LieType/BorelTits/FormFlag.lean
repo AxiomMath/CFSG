@@ -167,7 +167,7 @@ theorem IsIsometric.apply_mem_perp {F : ReflForm K V} {ρ : H →* Module.End K 
   exact hv w hw
 
 theorem rep_apply_inv_apply (h : H) (v : V) : ρ h (ρ h⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem IsIsometric.apply_mem_perp_of_forall {F : ReflForm K V} {ρ : H →* Module.End K V}
     (hρ : IsIsometric F ρ) {h : H} {W : Submodule K V} (hW : ∀ w ∈ W, ρ h⁻¹ w ∈ W) {v : V}
@@ -310,7 +310,7 @@ theorem apply_mem_isoSeq (hρ : IsIsometric F ρ) (R : Subgroup H) (k : ℕ) {h 
       have hg' : h⁻¹ * g * h ∈ R := by
         simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hh) g).mp hg
       have := ih hh (hu.2 _ hg')
-      rwa [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rwa [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         rep_apply_inv_apply] at this
     exact ⟨hΦ h hh v hv.1, hρ.apply_mem_perp_of_forall (fun w hw => hΦ _ (inv_mem hh) w hw) hv.2⟩
 
@@ -383,7 +383,7 @@ theorem isoSeq_one_ne_bot [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
   ext v
   have := isoSeq_middle_triv F ρ p hρ R hR hg (v := v) (by rw [hbot, F.perp_bot]; trivial)
   rw [hbot, Submodule.mem_bot, sub_eq_zero] at this
-  rw [this, map_one, Module.End.one_apply]
+  rw [this, map_one, one_apply_eq_self]
 
 @[expose] noncomputable def isoFlag (R : Subgroup H) (k : ℕ) : Submodule K V :=
   if k ≤ Module.finrank K V then isoSeq F ρ R k

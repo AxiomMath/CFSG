@@ -34,8 +34,7 @@ theorem thirteen_cubic_det :
         ((1 : ℕ) : ZMod 13) ^ 2 * ((0 : ℕ) : ZMod 13) * ((0 : ℕ) : ZMod 13) ≠ 0 := by
   decide
 
-theorem kernelTrivialAt_thirteen_Gmat 
-    [Finite ↥CFSG.Monster.Generated.Gmat]
+theorem kernelTrivialAt_thirteen_Gmat
     (hS : ¬ 13 ^ 4 ∣ Nat.card ↥CFSG.Monster.Generated.Gmat) :
     KernelTrivialAt ↥CFSG.Monster.Generated.Gmat 13 := by
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩

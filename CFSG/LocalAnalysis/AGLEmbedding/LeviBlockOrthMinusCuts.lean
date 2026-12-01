@@ -72,7 +72,7 @@ theorem orth_eq_sum_of_mem_tailFlag_top {v : (Fin r ⊕ Fin r → K) × A}
 theorem orthCoefMat_mul_apply (g h : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × A))
     (i : Fin r) {j : Fin r} (hj : h (hypVec K A (.inl j)) ∈ tailFlag K A r r) :
     orthCoefMat (g * h) i j = (orthCoefMat g * orthCoefMat h) i j := by
-  rw [orthCoefMat_apply, LinearEquiv.mul_apply, orth_eq_sum_of_mem_tailFlag_top hj, map_sum,
+  rw [orthCoefMat_apply, mul_apply_eq_comp, orth_eq_sum_of_mem_tailFlag_top hj, map_sum,
     Prod.fst_sum, Finset.sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [map_smul, Prod.smul_fst, Pi.smul_apply, smul_eq_mul, mul_comm]

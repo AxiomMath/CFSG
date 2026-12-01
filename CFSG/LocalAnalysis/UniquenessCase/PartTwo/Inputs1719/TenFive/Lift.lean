@@ -128,7 +128,7 @@ theorem exists_quotAut_of_involution {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
       intro l
       have htop : (⊤ : Subgroup ↥L) ≤ f.ker := by
         rw [← Group.isPerfect_def.mp hLq.1]
-        exact Abelianization.commutator_subset_ker f
+        exact Group.Abelianization.commutator_le_ker f
       exact MonoidHom.mem_ker.mp (htop (Subgroup.mem_top l))
     have hσ1 : σ = 1 := by
       apply MulEquiv.ext

@@ -1032,14 +1032,15 @@ namespace C22G
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Asc77.C22G
 
-theorem c22_dstarConn_of_layerStar_proved [Fact Q3T7E.ThmEWithSylow3] (h :
+theorem c22_dstarConn_of_layerStar_proved (hE : Q3T7E.ThmEWithSylow3) (h :
     Q3T8.Asc77.C22G.C22_layerStar) : Q3T8.Asc77.C22G.C22_dstarConn :=
-  Q3T8.Asc77.C22G.c22_dstarConn_of_layerStar (Q3T8.Asc77.thmEWithSylow_of_nonToral
-      G2D4Models.g2NonToralGenerate_all) h
+  Q3T8.Asc77.C22G.c22_dstarConn_of_layerStar
+    (Q3T8.Asc77.thmEWithSylow_of_nonToral hE G2D4Models.g2NonToralGenerate_all) h
 
-theorem c22_8Gen_of_layerStar [Fact Q3T7E.ThmEWithSylow3] (h : Q3T8.Asc77.C22G.C22_layerStar) :
+theorem c22_8Gen_of_layerStar (hE : Q3T7E.ThmEWithSylow3) (h : Q3T8.Asc77.C22G.C22_layerStar) :
     Q3T8.Asc77.C22_8Gen :=
-  Q3T8.Asc77.C22G.c22_8Gen_of_dstarConn (Q3T8.Asc77.C22G.c22_dstarConn_of_layerStar_proved h)
+  Q3T8.Asc77.C22G.c22_8Gen_of_dstarConn
+    (Q3T8.Asc77.C22G.c22_dstarConn_of_layerStar_proved hE h)
 end C22G
 end Asc77
 

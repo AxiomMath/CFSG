@@ -32,7 +32,7 @@ theorem center_sup_zpowers_eq_bot (h : ExtSetting G t M) :
   exact Subgroup.mem_bot.mpr (Subtype.ext hc)
 
 theorem derivedSeries_sup_zpowers_one [Finite G] (h : ExtSetting G t M) :
-    derivedSeries ↥(M ⊔ Subgroup.zpowers t) 1 = M.subgroupOf (M ⊔ Subgroup.zpowers t) := by
+    Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers t) 1 = M.subgroupOf (M ⊔ Subgroup.zpowers t) := by
   have e := Subgroup.subgroupOfEquivOfLe (le_sup_left : M ≤ M ⊔ Subgroup.zpowers t)
   have := h.simple
   have : (M.subgroupOf (M ⊔ Subgroup.zpowers t)).Normal := Subgroup.normal_subgroupOf
@@ -64,48 +64,48 @@ variable {H : Type*} [Group H]
 
 theorem map_derivedSeries_one [Finite G] (h : ExtSetting G t M)
     (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) :
-    (derivedSeries H 1).map φ.toMonoidHom = M.subgroupOf (M ⊔ Subgroup.zpowers t) := by
-  rw [map_derivedSeries_eq (f := φ.toMonoidHom) φ.surjective, h.derivedSeries_sup_zpowers_one]
+    (Subgroup.derivedSeries H 1).map φ.toMonoidHom = M.subgroupOf (M ⊔ Subgroup.zpowers t) := by
+  rw [Subgroup.map_derivedSeries_eq (f := φ.toMonoidHom) φ.surjective, h.derivedSeries_sup_zpowers_one]
 
 theorem mem_derivedSeries_one_iff [Finite G] (h : ExtSetting G t M)
     (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) {x : H} :
-    x ∈ derivedSeries H 1 ↔ ((φ x : ↥(M ⊔ Subgroup.zpowers t)) : G) ∈ M := by
+    x ∈ Subgroup.derivedSeries H 1 ↔ ((φ x : ↥(M ⊔ Subgroup.zpowers t)) : G) ∈ M := by
   rw [← Subgroup.mem_map_iff_mem (f := φ.toMonoidHom) φ.injective, h.map_derivedSeries_one φ,
     Subgroup.mem_subgroupOf]
   rfl
 
 theorem index_derivedSeries_one [Finite G] (h : ExtSetting G t M)
-    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : (derivedSeries H 1).index = 2 := by
-  rw [← Subgroup.index_map_equiv (derivedSeries H 1) φ]
-  change ((derivedSeries H 1).map φ.toMonoidHom).index = 2
+    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : (Subgroup.derivedSeries H 1).index = 2 := by
+  rw [← Subgroup.index_map_equiv (Subgroup.derivedSeries H 1) φ]
+  change ((Subgroup.derivedSeries H 1).map φ.toMonoidHom).index = 2
   rw [h.map_derivedSeries_one φ]
   exact h.relIndex_sup_zpowers
 
 @[expose] noncomputable def derivedEquiv [Finite G] (h : ExtSetting G t M)
-    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : ↥(derivedSeries H 1) ≃* ↥M :=
-  ((derivedSeries H 1).equivMapOfInjective φ.toMonoidHom φ.injective).trans
+    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : ↥(Subgroup.derivedSeries H 1) ≃* ↥M :=
+  ((Subgroup.derivedSeries H 1).equivMapOfInjective φ.toMonoidHom φ.injective).trans
     ((MulEquiv.subgroupCongr (h.map_derivedSeries_one φ)).trans
       (Subgroup.subgroupOfEquivOfLe le_sup_left))
 
 theorem coe_derivedEquiv_apply [Finite G] (h : ExtSetting G t M)
-    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) (x : ↥(derivedSeries H 1)) :
+    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) (x : ↥(Subgroup.derivedSeries H 1)) :
     ((h.derivedEquiv φ x : ↥M) : G) = ((φ x : ↥(M ⊔ Subgroup.zpowers t)) : G) :=
   rfl
 
 theorem coe_derivedEquiv_conj [Finite G] (h : ExtSetting G t M)
-    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) (x : H) (m : ↥(derivedSeries H 1)) :
-    ((h.derivedEquiv φ ⟨x * m * x⁻¹, (derivedSeries_normal H 1).conj_mem _ m.2 x⟩ : ↥M) : G) =
+    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) (x : H) (m : ↥(Subgroup.derivedSeries H 1)) :
+    ((h.derivedEquiv φ ⟨x * m * x⁻¹, (Subgroup.derivedSeries_normal H 1).conj_mem _ m.2 x⟩ : ↥M) : G) =
       ((φ x : ↥(M ⊔ Subgroup.zpowers t)) : G) * ((h.derivedEquiv φ m : ↥M) : G) *
         ((φ x : ↥(M ⊔ Subgroup.zpowers t)) : G)⁻¹ := by
   simp only [coe_derivedEquiv_apply, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
 
 theorem isSimpleGroup_derivedSeries_one [Finite G] (h : ExtSetting G t M)
-    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : IsSimpleGroup ↥(derivedSeries H 1) :=
+    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : IsSimpleGroup ↥(Subgroup.derivedSeries H 1) :=
   haveI := h.simple
   (h.derivedEquiv φ).isSimpleGroup
 
 theorem not_isMulCommutative_derivedSeries_one [Finite G] (h : ExtSetting G t M)
-    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : ¬ IsMulCommutative ↥(derivedSeries H 1) := by
+    (φ : H ≃* ↥(M ⊔ Subgroup.zpowers t)) : ¬ IsMulCommutative ↥(Subgroup.derivedSeries H 1) := by
   rintro ⟨⟨hc⟩⟩
   apply h.not_isMulCommutative
   refine ⟨⟨fun a b => ?_⟩⟩

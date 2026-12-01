@@ -74,7 +74,7 @@ private lemma l05nK43f_Tw_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     (u : (ZMod p)ˣ) :
     l05nK43f_Tw b i j u (b k) =
       (if k = i then u else if k = j then u⁻¹ else 1) • b (Equiv.swap i j k) := by
-  rw [l05nK43f_Tw, LinearEquiv.mul_apply, l05nK43f_diagMap_apply, map_smul,
+  rw [l05nK43f_Tw, mul_apply_eq_comp, l05nK43f_diagMap_apply, map_smul,
     l05nK43f_permMap_apply]
   rw [Units.smul_def]
 
@@ -267,7 +267,7 @@ private lemma l05nK43f_graph_connected {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
   have hsq_of_mul : ∀ (e : V ≃ₗ[ZMod p] V), e * e = 1 → ∀ v, e (e v) = v := by
     intro e he v
     have h := congrArg (fun g : V ≃ₗ[ZMod p] V => g v) he
-    rw [LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     simpa using h
   have hPres : ∀ r ∈ A, GGLinRefl r → W.map (r : V →ₗ[ZMod p] V) = W := by
     intro r hrA hrRefl

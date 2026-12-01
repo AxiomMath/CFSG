@@ -32,7 +32,7 @@ theorem exists_bruhat_decomp (g : ↥(adjointGroup .E7 (ZMod 2))) :
 private theorem e7Rep56_mul_apply (g h : ↥(adjointGroup .E7 (ZMod 2)))
     (v : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) (g * h) v = e7Rep56 (ZMod 2) g (e7Rep56 (ZMod 2) h v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 private theorem exists_e7Rep56_nWC_e7Y56 (w : WeylGroup .E7) :
     ∃ b : Fin e7Data.d, e7Rep56 (ZMod 2) (nWC .E7 (ZMod 2) w) e7Y56 = Finsupp.single b 1 :=

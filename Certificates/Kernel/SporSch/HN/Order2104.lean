@@ -111,7 +111,7 @@ theorem orderChecks_ok :
   obtain ⟨a2, a1, b3, b1, x19, x1⟩ := orders
   have hw : ∀ l ∈ conjProdWord, l ≠ 0 ∧ l.natAbs ≤ 2 := by decide
   unfold orderChecks
-  try dsimp only
+  dsimp only
   rw [hns_n, natTab_alpha, natTab_beta, CertificateChecks.KernelSporSch.HNIntr.pinvs2,
     pword_arrJ arrs_AB _ hw, word_X]
   simp only [List.getElem!_toArray, List.getElem!_cons_zero, List.getElem!_cons_succ, ppow_arrJ,

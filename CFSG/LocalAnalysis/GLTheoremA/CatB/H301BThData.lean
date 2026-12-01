@@ -71,6 +71,7 @@ private theorem thExpEnc_spec : ∀ u : ZMod 3 × ZMod 3 × ZMod 3,
       (thPow8 (thCycEnc 2) u.2.2.val) ∧ ∀ x ∈ thExpEnc u, x < 256 := by
   decide +kernel
 
+set_option synthInstance.maxSize 256 in
 private theorem thExpFix_spec : ∀ u : ZMod 3 × ZMod 3 × ZMod 3, u ≠ 0 →
     ∀ n < 256, app8 (thExpEnc u) n = n → n ∈ thExpFix u := by
   decide +kernel

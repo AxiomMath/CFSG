@@ -361,7 +361,10 @@ private theorem XQ_le_centralizer (h : WHyp G L A T z t W W₁ W₂) :
   have hcomm : n * ⟨z, h.z_mem_normalizer⟩ = ⟨z, h.z_mem_normalizer⟩ * n := by
     apply Subtype.ext
     exact h.hyp.commute_of_mem hn.1
-  rw [← hqn, ← map_mul, ← map_mul, hcomm]
+  rw [← hqn]
+  show (toXW W n) * (toXW W ⟨z, h.z_mem_normalizer⟩) =
+    (toXW W ⟨z, h.z_mem_normalizer⟩) * (toXW W n)
+  rw [← map_mul, ← map_mul, hcomm]
 
 private theorem centralizer_zX (h : WHyp G L A T z t W W₁ W₂) :
     centralizer ({toXW W ⟨z, h.z_mem_normalizer⟩} : Set ↥(XW W)) =
@@ -394,6 +397,7 @@ private theorem centralizer_zX (h : WHyp G L A T z t W W₁ W₂) :
   · rw [sup_le_iff]
     refine ⟨?_, XQ_le_centralizer h⟩
     rw [zpowers_le, mem_centralizer_singleton_iff]
+    exact Commute.refl _
 
 private theorem fixed_zX (h : WHyp G L A T z t W W₁ W₂)
     (H : ∀ x : ↥(XW W), ∀ v : ↥W,

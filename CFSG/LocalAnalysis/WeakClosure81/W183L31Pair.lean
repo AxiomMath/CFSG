@@ -134,7 +134,8 @@ theorem w183l31_inCalO (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.
   have hrelC : (Subgroup.centralizer (eOmegaZ H D.T : Set G)).relIndex V = 4 := by
     rw [← M.card_img hVH, hcard]
   have h4 : padicValNat 2 4 = 2 := by
-    simpa using (padicValNat.prime_pow (p := 2) 2)
+    rw [Nat.padicValNat_def, show (4 : ℕ) = 2 ^ 2 by norm_num]
+    exact Nat.multiplicity_prime_pow (p := 2) 2
   have hmqC : E3.mQuot V (Subgroup.centralizer (eOmegaZ H D.T : Set G)) = 2 := by
     unfold E3.mQuot
     rw [hrelC]
@@ -250,7 +251,8 @@ theorem w183l31_U_eq (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T)
   have hrelC : (Subgroup.centralizer (eOmegaZ H D.T : Set G)).relIndex V = 4 := by
     rw [← M.card_img hVH, hcard]
   have h4 : padicValNat 2 4 = 2 := by
-    simpa using (padicValNat.prime_pow (p := 2) 2)
+    rw [Nat.padicValNat_def, show (4 : ℕ) = 2 ^ 2 by norm_num]
+    exact Nat.multiplicity_prime_pow (p := 2) 2
   calc E3.mQuot V (conjSubgroup D.M h)
       = E3.mQuot V (V ⊓ conjSubgroup D.M h) :=
         (mQuot_inf_left V (conjSubgroup D.M h)).symm

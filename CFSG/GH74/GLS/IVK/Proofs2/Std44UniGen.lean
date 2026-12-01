@@ -212,7 +212,7 @@ theorem block_map_le_centralizer (c : Fin 3) (h : UnitaryFieldData p f F) (t : u
     (coordBlock p f F c).map (statedProjMk (unitarySU p f F 3)) ≤
       centralizer ({statedProjMk (unitarySU p f F 3) t} : Set (StatedProj (unitarySU p f F 3))) := by
   rintro _ ⟨b, hb, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
     coordBlock_commute h c t b ht hb]
 
 theorem block_map_normalized (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (c : Fin 3)

@@ -40,7 +40,7 @@ theorem repV12_dec12_aux :
   | [], _, x => by simp
   | p :: L, h, x => by
     obtain ⟨-, hq1, hq2, hb⟩ := h p (List.mem_cons_self ..)
-    simp only [List.map_cons, List.prod_cons, List.foldr_cons, LinearEquiv.mul_apply]
+    simp only [List.map_cons, List.prod_cons, List.foldr_cons, mul_apply_eq_comp]
     rw [repV12_dec12_aux L (fun q hq => h q (List.mem_cons_of_mem _ hq)) x]
     exact siegelEquiv_dec12 hq1 hq2 hb _
 
@@ -137,7 +137,7 @@ theorem repV12_mul_self : repV12 j * repV12 j = 1 := by
   obtain ⟨-, -, -, -, hinv, -⟩ := chk12_parts hj
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨x, hx, rfl⟩ := dec12_surj v
-  rw [LinearEquiv.mul_apply, repV12_dec12 hj, repV12_dec12 hj, hinv x hx]
+  rw [mul_apply_eq_comp, repV12_dec12 hj, repV12_dec12 hj, hinv x hx]
   rfl
 
 include hj in

@@ -183,8 +183,8 @@ theorem a10y_comp_sub (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {A : Subgroup Y
       Subgroup.centralizer ({x'} : Set ↥A) := by
     ext g
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, ← hx', Subtype.ext_iff]
-    simp
+      Subgroup.mem_centralizer_singleton_iff, ← hx']
+    exact ⟨fun hc => Subtype.ext hc.2, fun hc => ⟨g.2, congrArg Subtype.val hc⟩⟩
   have hJ₁C : J₁ ≤ Subgroup.centralizer ({x} : Set Y) := h.comp₁.1
   have hJ₂C : J₂ ≤ Subgroup.centralizer ({x} : Set Y) := h.comp₂.1
   have hc₁ : GLAPComponent 5 (A ⊓ Subgroup.centralizer ({x} : Set Y)) J₁ :=

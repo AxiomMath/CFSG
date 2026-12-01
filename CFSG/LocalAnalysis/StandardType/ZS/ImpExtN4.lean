@@ -1104,7 +1104,7 @@ private lemma MonomialIn.mul {g h : U ≃ₗ[ZMod p] U} (hg : MonomialIn f g) (h
     have h2 : σ (τ i) = 0 ∨ σ (τ i) = 1 ∨ σ (τ i) = 2 := hsub (τ i) h1
     simpa [Equiv.Perm.mul_apply] using h2
   · intro i
-    rw [LinearEquiv.mul_apply, hvale i, map_smul, hval (τ i), smul_smul]
+    rw [mul_apply_eq_comp, hvale i, map_smul, hval (τ i), smul_smul]
     rfl
 
 private lemma fin4_eq_or (x : Fin 4) (h : x ≠ 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
@@ -1210,7 +1210,7 @@ private lemma conj_not_monomial (h : NFourData f t a b c d G) {g : U ≃ₗ[ZMod
   obtain ⟨j, x, hx⟩ := hmon (σ i)
   have h1 : g (d (f i)) = c i • ((g * d * g⁻¹) (f (σ i))) := by
     calc g (d (f i)) = (g * d * g⁻¹) (g (f i)) := by
-          simp [LinearEquiv.mul_apply]
+          simp [mul_apply_eq_comp]
       _ = (g * d * g⁻¹) (c i • f (σ i)) := by rw [hval i]
       _ = c i • ((g * d * g⁻¹) (f (σ i))) := by rw [map_smul]
   have h2 : g (d (f i)) = (c i * x) • f j := by
@@ -1233,7 +1233,7 @@ private lemma conj_not_le (h : NFourData f t a b c d G) {g : U ≃ₗ[ZMod p] U}
     rintro w ⟨v, rfl⟩
     change d v - v ∈ S0 f
     have h1 : g (d v - v) = (g * d * g⁻¹) (g v) - g v := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     have h2 : g (d v - v) ∈ S0 f := by
       rw [h1]
       exact hleD ⟨g v, rfl⟩
@@ -1732,7 +1732,7 @@ private lemma zs4n3_word (h : NFourData f t a b c d G) :
   obtain ⟨w, hw⟩ : ∃ w, w = a * b * c * b * a * c * a * b := ⟨_, rfl⟩
   have hwf : w (f 0) = t • f 0 ∧ w (f 1) = t • f 1 ∧ w (f 2) = -f 2 ∧ w (f 3) = f 3 := by
     subst hw
-    simp only [LinearEquiv.mul_apply, a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, map_neg,
+    simp only [mul_apply_eq_comp, a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, map_neg,
       map_smul, smul_neg, neg_neg, htt, and_self]
   obtain ⟨w0, w1, w2, w3⟩ := hwf
   refine ⟨w, ?_, ?_, ?_, ?_⟩
@@ -1740,7 +1740,7 @@ private lemma zs4n3_word (h : NFourData f t a b c d G) :
     repeat' apply Subgroup.mul_mem
     all_goals exact Subgroup.subset_closure (by simp)
   all_goals (refine zs4n3_ext (f := f) ?_ ?_ ?_ ?_ <;>
-    simp only [LinearEquiv.mul_apply, a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, w0, w1, w2,
+    simp only [mul_apply_eq_comp, a0, a1, a2, a3, b0, b1, b2, b3, c0, c1, c2, c3, w0, w1, w2,
       w3, map_neg, map_smul, smul_neg, neg_neg, htt])
 
 omit [Module.Finite (ZMod p) U] in
@@ -2404,14 +2404,16 @@ private lemma zs4e_toMatrix_unitsSMul_pijMat (w : Fin 4 → (ZMod p)ˣ) {i j : F
   rw [toMatrix_unitsSMul_apply, hg]
   simp only [pijMat]
   split_ifs with h1 h2 h3
-  all_goals
-    try rcases h1 with ⟨rfl, rfl⟩
-    try rcases h2 with ⟨rfl, rfl⟩
-    try rcases h3 with ⟨rfl, _, _⟩
-    try (rw [Units.val_inv_eq_inv_val])
-    try (rw [mul_one, inv_mul_cancel₀ (w r).ne_zero])
-    try field_simp
-    try ring
+  · obtain ⟨rfl, rfl⟩ := h1
+    rw [Units.val_inv_eq_inv_val]
+    ring
+  · obtain ⟨rfl, rfl⟩ := h2
+    rw [Units.val_inv_eq_inv_val, mul_inv_rev, mul_inv_rev, inv_inv]
+    ring
+  · obtain ⟨rfl, _, _⟩ := h3
+    rw [Units.val_inv_eq_inv_val, mul_one]
+    exact inv_mul_cancel₀ (w r).ne_zero
+  · ring
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zs4e_toMatrix_unitsSMul_halfFormMat (w : Fin 4 → (ZMod p)ˣ)

@@ -63,8 +63,8 @@ theorem m11_not_fusionIsBenderGroup :
       (p := 2) (f := f) (K := GaloisField 2 (2 * f)) (by omega) hK'
     rw [hproj] at hv
     have hdvd : 2 ^ (3 * f) ∣ 7920 := by
-      have := pow_padicValNat_dvd (p := 2) (n := 7920)
-      rwa [hv] at this
+      have := pow_multiplicity_dvd (2 : ℕ) 7920
+      rwa [← Nat.padicValNat_def, hv] at this
     have h64 : 2 ^ 6 ∣ 2 ^ (3 * f) := pow_dvd_pow 2 (by omega)
     have := h64.trans hdvd
     norm_num at this

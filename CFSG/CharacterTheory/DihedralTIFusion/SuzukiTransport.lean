@@ -50,7 +50,8 @@ theorem exists_degree_gap_representations {E : Type*} [Group E] [Finite E] {W : 
     have hew1 : e w ≠ 1 := fun h => hw1 (e.injective (h.trans (map_one e).symm))
     ext g
     rw [Subgroup.mem_centralizer_singleton_iff, hmemW', ← hcentralizer (e w) ((hmemW' w).mp hw)
-      hew1, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, e.injective.eq_iff]
+      hew1, Subgroup.mem_centralizer_singleton_iff]
+    exact (commute_map_iff e.injective).symm
   have hnormalizer' : Subgroup.normalizer (W' : Set _) = W' ⊔ Subgroup.zpowers u' := by
     ext g
     rw [mem_sup_zpowers_iff hu'2 hinvert' g, hmemW', hmemW', map_mul, heu,

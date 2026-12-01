@@ -23,7 +23,7 @@ theorem eq_one_of_weylLengthB_eq_zero {w : (Fin r → ℤ) ≃ₗ[ℤ] (Fin r �
 theorem weylLengthB_one : weylLengthB r (1 : (Fin r → ℤ) ≃ₗ[ℤ] (Fin r → ℤ)) = 0 := by
   have hempty : inversionSetB r (1 : (Fin r → ℤ) ≃ₗ[ℤ] (Fin r → ℤ)) = ∅ := by
     ext β
-    simp only [inversionSetB, LinearEquiv.coe_one, id_eq, Set.mem_ofPred_eq,
+    simp only [inversionSetB, FunLike.coe_one_eq_id, id_eq, Set.mem_ofPred_eq,
       Set.mem_empty_iff_false, iff_false, not_and]
     intro hβ hβ'
     exact (mem_posRootsB_or_neg_mem_posRootsB (posRootsB_subset_rootsB hβ)).2 ⟨hβ, hβ'⟩

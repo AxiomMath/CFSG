@@ -62,7 +62,7 @@ theorem not_tvFact {A B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hTV : TransvectionFr
         simpa using h₂
       rw [map_sub, map_smul, smul_eq_mul, h₂μ, h₁, sub_self]
     · intro v
-      rw [LinearEquiv.mul_apply, e₁, e₂, reflection_apply, reflection_apply]
+      rw [mul_apply_eq_comp, e₁, e₂, reflection_apply, reflection_apply]
       simp only [hμ, map_sub, map_smul, LinearMap.smul_apply, smul_eq_mul, h₁]
       module
 
@@ -73,7 +73,7 @@ theorem not_tvFact {A B : Subgroup (V7 ≃ₗ[ZMod 3] V7)} (hTV : TransvectionFr
     rintro a b ⟨σ, s, hs, ha⟩ ⟨τ, t, ht, hb⟩
     refine ⟨τ.trans σ, fun i => t i * s (τ i), fun i => mul_ne_zero (ht i) (hs _), fun i => ?_⟩
     simp only [LinearEquiv.coe_coe] at ha hb ⊢
-    rw [LinearEquiv.mul_apply, hb, map_smul, ha, smul_smul]
+    rw [mul_apply_eq_comp, hb, map_smul, ha, smul_smul]
     rfl
   inv_mem' := by
     rintro a ⟨σ, s, hs, ha⟩

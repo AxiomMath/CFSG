@@ -71,7 +71,7 @@ theorem halving_core {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {W : Type*} [Add
     simp [LinearMap.mem_ker, add_eq_zero_iff_eq_neg]
   have hYY : ∀ x, Y (Y x) = x := by
     intro x
-    rw [← Module.End.mul_apply, hY]
+    rw [← mul_apply_eq_comp, hY]
     rfl
   have hcompl : IsCompl (LinearMap.ker (Y - 1)) (LinearMap.ker (Y + 1)) := by
     constructor
@@ -102,27 +102,27 @@ theorem halving_core {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {W : Type*} [Add
     rw [memP] at hx
     rw [memM]
     have h := congrArg (fun A => A x) hYR
-    simp only [Module.End.mul_apply, LinearMap.neg_apply] at h
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply] at h
     rw [h, hx]
   have hmap' : ∀ x ∈ LinearMap.ker (Y + 1), R' x ∈ LinearMap.ker (Y - 1) := by
     intro x hx
     rw [memM] at hx
     rw [memP]
     have h := congrArg (fun A => A x) hYR'
-    simp only [Module.End.mul_apply, LinearMap.neg_apply] at h
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply] at h
     rw [h, hx, map_neg, neg_neg]
   have inj1 : Function.Injective (R.restrict hmap) := by
     intro a b hab
     apply Subtype.ext
     have h : R a = R b := congrArg Subtype.val hab
     have h' := congrArg R' h
-    simpa [← Module.End.mul_apply, hR'R] using h'
+    simpa [← mul_apply_eq_comp, hR'R] using h'
   have inj2 : Function.Injective (R'.restrict hmap') := by
     intro a b hab
     apply Subtype.ext
     have h : R' a = R' b := congrArg Subtype.val hab
     have h' := congrArg R h
-    simpa [← Module.End.mul_apply, hRR'] using h'
+    simpa [← mul_apply_eq_comp, hRR'] using h'
   have hle1 := LinearMap.finrank_le_finrank_of_injective inj1
   have hle2 := LinearMap.finrank_le_finrank_of_injective inj2
   omega
@@ -289,7 +289,7 @@ theorem ext2Dim_stepA {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {k : ℕ}
       exact hyg.zpow_left n
     have h1 : ρ (h : ↥R) (ρ (Subgroup.inclusion hle g) w) =
         ρ (Subgroup.inclusion hle g) (ρ (h : ↥R) w) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hhg.eq]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hhg.eq]
     rw [show (ρ.comp (zpowers (⟨y, hy⟩ : ↥R)).subtype) h = ρ (h : ↥R) from rfl, h1]
     have h2 := hw h
     rw [show (ρ.comp (zpowers (⟨y, hy⟩ : ↥R)).subtype) h = ρ (h : ↥R) from rfl] at h2

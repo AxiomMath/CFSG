@@ -122,7 +122,7 @@ theorem map (h : BenderSylow D a V W) : BenderSylow (D.map φ) (φ a) (V.map φ)
       have hv' : v ∈ W ⊓ centralizer ({a} : Set H) := h.inf_centralizer ▸ hv
       obtain ⟨hvW, hva⟩ := mem_inf.mp hv'
       refine mem_inf.mpr ⟨mem_map_of_mem φ hvW, mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hva]
+      exact (mem_centralizer_singleton_iff.mp hva).map φ
   · intro z hz
     rw [← hZW] at hz
     obtain ⟨z₀, hz₀, rfl⟩ := hz
@@ -213,7 +213,7 @@ theorem comap {D' : Subgroup H'} (h : BenderSylow D' (φ a) (V.map φ) (W.map φ
       obtain ⟨hxW, hxa⟩ := mem_inf.mp hx
       have h1 : φ x ∈ W.map φ ⊓ centralizer ({φ a} : Set H') := by
         refine mem_inf.mpr ⟨mem_map_of_mem φ hxW, mem_centralizer_singleton_iff.mpr ?_⟩
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hxa]
+        exact (mem_centralizer_singleton_iff.mp hxa).map φ
       rw [h.inf_centralizer, mem_map_iff_mem hφ] at h1
       exact h1
     · intro hx

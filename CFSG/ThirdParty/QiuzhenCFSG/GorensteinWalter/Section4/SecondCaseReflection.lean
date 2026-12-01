@@ -125,11 +125,14 @@ private theorem centralizer_conj_mem
     {G : Type u} [Group G] (g t x : G)
     (hx : x ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G)) :
     g⁻¹ * x * g ∈ Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute] at hx ⊢
   have h' : g⁻¹ * (x * (g * t * g⁻¹)) * g =
       g⁻¹ * ((g * t * g⁻¹) * x) * g :=
     congrArg (fun z : G => g⁻¹ * z * g) hx
-  simpa [mul_assoc] using h'
+  calc
+    (g⁻¹ * x * g) * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
+    _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := h'
+    _ = t * (g⁻¹ * x * g) := by group
 
 /-- In an odd `PSL₂(K)`, the odd part of the centralizer of any involution
 lies in a cyclic torus, and the torus is inverted by an involution outside

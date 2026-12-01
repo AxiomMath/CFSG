@@ -124,7 +124,7 @@ theorem bSevenComp_of_conj_class {K : Type} [Group K] [Finite K] {x₀ : K}
   let e : ↥Jx ≃* ↥J := (Subgroup.equivMapOfInjective J φ.toMonoidHom φ.injective).symm
   have hle : Jx ≤ Subgroup.centralizer {x} := by
     rintro _ ⟨j, hj, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 := (Subgroup.mem_centralizer_singleton_iff).1 (hJle hj)
     rw [← hφx]
     simpa only [MulEquiv.coe_toMonoidHom, map_mul] using congrArg φ h1
@@ -137,8 +137,7 @@ theorem bSevenComp_of_conj_class {K : Type} [Group K] [Finite K] {x₀ : K}
     exact hJcard
   exact bSevenCompAt_of_quasisimple hx hle hq hz hc (hcard x hx) (hcore x hx)
 
-theorem bSevenComp_native
-    [Finite NativeSporadic.B] : BSevenComp NativeSporadic.B := by
+theorem bSevenComp_native : BSevenComp NativeSporadic.B := by
   obtain ⟨hJle, hJq, hJz, hJcard⟩ := jB7_facts
   refine bSevenComp_of_conj_class b7E_parts.order_x
     (fun x hx => bSeven_isConj b7E_parts.order_x hx) hJle hJq hJz hJcard
@@ -152,13 +151,16 @@ theorem bSevenComp_native
   rw [← e1]
   exact h1
 
-theorem ggSporK_bSevenComp_B
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
-    BSevenComp (TauCeti.CFSGIndex.sporadic .B).Group := by
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance GGSporKBSevenCompNative_finiteSporadicB :
+    Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
+theorem ggSporK_bSevenComp_B : BSevenComp (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
   let e' : NativeSporadic.B ≃* (TauCeti.CFSGIndex.sporadic .B).Group :=
     e.trans (MulEquiv.refl _)
-  have : Finite NativeSporadic.B := Finite.of_equiv _ e'.symm.toEquiv
   exact @bSevenComp_of_mulEquiv NativeSporadic.B (TauCeti.CFSGIndex.sporadic .B).Group
     _ _ _ _ e' bSevenComp_native
 

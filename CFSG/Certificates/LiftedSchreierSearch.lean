@@ -265,7 +265,7 @@ theorem lift_mem_liftedOriginalSubgroup (Q : RawSchreierDatum n) (U : Vector K Q
       Q.lift U j ∈ Q.liftedOriginalSubgroup U := by
     intro a
     induction a using Nat.strong_induction_on with
-    | h a ih =>
+    | ind a ih =>
       intro j hja
       by_cases hj : j.val < Q.originalCount
       · rw [Q.lift_of_lt U j hj]

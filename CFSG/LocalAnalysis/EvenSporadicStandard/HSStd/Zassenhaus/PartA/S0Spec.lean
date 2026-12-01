@@ -197,7 +197,8 @@ theorem s0_card_cent_subtype {M : Type*} [Group M] (P : Subgroup M) (x : ↥P) :
   have h : (centralizer ({x} : Set ↥P)).map P.subtype =
       P ⊓ centralizer ({(x : M)} : Set M) := by
     ext z
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, Subgroup.coe_subtype]
+    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, Subgroup.coe_subtype,
+      Commute, SemiconjBy]
     constructor
     · rintro ⟨a, ha, rfl⟩
       refine ⟨a.2, ?_⟩

@@ -28,7 +28,7 @@ theorem linearConjugationHom_range_eq_orthD :
     exact ⟨g, rfl⟩
 
 theorem orthD_relIndex_inner_not_dvd' [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
+    (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) :
     ¬ p ∣ (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)).relIndex (orthD Q) := by
@@ -40,7 +40,7 @@ theorem orthD_relIndex_inner_not_dvd' [Finite K] (hQ : ∃ v, Q v ≠ 0)
     isometryConjugationHom_range_le Q
   rw [← linearConjugationHom_range_eq_orthD, ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2]
   intro hdvd
-  have : Finite (Abelianization (matrixIsometries Q)) := inferInstance
+  have : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
   rcases (Nat.Prime.dvd_mul hp).mp hdvd with h | h
   · have h3 := h.trans (relIndex_inner_dvd Q)
     obtain ⟨k, hk⟩ := hab
@@ -55,7 +55,7 @@ theorem orthD_relIndex_inner_not_dvd' [Finite K] (hQ : ∃ v, Q v ≠ 0)
     omega
 
 theorem orthD_D2_of_bound' [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
+    (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {δ : MulAut (matrixProjectiveDerived Q)} (hδ : δ ∈ orthD Q) {k : ℕ}
     (hk : δ ^ (p ^ k) ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)) :
@@ -79,7 +79,7 @@ theorem orthD_D2_of_bound' [Finite K] (hQ : ∃ v, Q v ≠ 0)
   exact Subgroup.mem_subgroupOf.mp hmem
 
 theorem outPNice_of_image_top_odd [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
+    (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (htop : matrixProjectiveImage Q = ⊤) :
     OutPNice p (matrixProjectiveDerived Q) := by
   obtain ⟨g₀, hg₀⟩ := exists_gen Q
@@ -104,9 +104,9 @@ end Generic
 theorem card_abelianization_two_pow_of_bound {K : Type} [Field K] [Finite K] {ι : Type}
     [Fintype ι] [DecidableEq ι] {d ℓ : ℕ} (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K))
     (hab : IsometryAbelianizationBound ℓ Q₀) :
-    ∃ k : ℕ, Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) = 2 ^ k := by
+    ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) = 2 ^ k := by
   rw [card_abelianization_matrixIsometries_reindex]
-  have hP : IsPGroup 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) := fun x => by
+  have hP : IsPGroup 2 (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) := fun x => by
     obtain ⟨c, hc⟩ := hab.1.exponent_dvd_p
     refine ⟨1, ?_⟩
     rw [pow_one, hc, pow_mul, Monoid.pow_exponent_eq_one, one_pow]

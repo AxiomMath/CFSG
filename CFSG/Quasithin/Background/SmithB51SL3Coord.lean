@@ -233,7 +233,7 @@ theorem rkIdx_fixV_autSec_nat [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     rw [this] at h3
     exact Nat.eq_of_mul_eq_mul_right (by positivity) h3
   unfold rkIdx
-  rw [h4, padicValNat.prime_pow]
+  rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end Coord
 

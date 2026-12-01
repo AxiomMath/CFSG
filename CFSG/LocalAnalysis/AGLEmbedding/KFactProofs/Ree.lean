@@ -147,7 +147,7 @@ theorem kFactReeInvolution :
   · intro hle
     refine ReeModel.not_centralizer_le_normalizer hK fun z hz => ?_
     have hz' : e'.symm z ∈ Subgroup.centralizer ({e'.symm (ReeModel.jElt hK)} : Set L) := by
-      rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy] at hz ⊢
       rw [← map_mul, hz, map_mul]
     have := (hmemN _).1 (hle hz')
     rwa [MulEquiv.apply_symm_apply] at this

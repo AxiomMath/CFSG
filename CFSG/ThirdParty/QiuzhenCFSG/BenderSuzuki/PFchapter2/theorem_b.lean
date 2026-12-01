@@ -338,7 +338,7 @@ private theorem theorem_b_opening_reduction_obligation
       exact hx'.1
     have hP_le_D : P ≤ D := hB1.P_le_V.trans hV_le_D
     have hP_nat : Nat.card P = p := by
-      simpa [Nat.card, Nat.card_coe_set_eq] using hB1.P_card
+      simpa using hB1.P_card
     have hp_dvd_D : p ∣ Nat.card D := by
       rw [← hP_nat]
       exact Subgroup.card_dvd_of_le hP_le_D

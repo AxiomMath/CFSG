@@ -26,7 +26,7 @@ theorem centralizer_normalizer_product_hull_le (normal target bound control : Su
     Subgroup.mem_sup_of_normal_left.mp product_member
   rintro element ⟨original, original_member, image⟩
   have conjugate_member : normalizerElement * original * normalizerElement⁻¹ ∈ normal :=
-    Subgroup.Normal.conj_mem inferInstance original (target_le original_member) normalizerElement
+    (inferInstance : normal.Normal).conj_mem original (target_le original_member) normalizerElement
   have conjugate_bound : normalizerElement * original * normalizerElement⁻¹ ∈ bound :=
     Subgroup.le_normalizer_iff.mp normalized normalizerElement normalizer_member original
       (bound_le original_member)

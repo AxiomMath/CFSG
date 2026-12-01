@@ -102,7 +102,7 @@ private theorem n3_act {w : List ℕ} (hw : ∀ l ∈ w, l < (gensY 4).toArray.s
 private theorem insN_map_insN (f : ℕ → ℕ) (l : List ℕ) :
     insN ((insN l).map f) = insN (l.map f) := by
   rw [insN_eq, insN_eq, insN_eq]
-  refine List.Perm.eq_of_pairwise' (r := (· ≤ ·)) ?_ ?_ ?_
+  refine List.Perm.eq_of_pairwise' (α := ℕ) (r := (· ≤ ·)) ?_ ?_ ?_
   · exact List.pairwise_insertionSort (· ≤ ·) ((l.insertionSort (· ≤ ·)).map f)
   · exact List.pairwise_insertionSort (· ≤ ·) (l.map f)
   · have h0 : (((l.insertionSort (· ≤ ·)).map f).insertionSort (· ≤ ·)).Perm

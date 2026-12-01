@@ -151,7 +151,7 @@ theorem l10b_parity {A W : Type*} [CommGroup A] [AddCommGroup W] [Module (ZMod 3
       rw [← map_mul, ← map_mul, mul_comm]
     have h1 : ρA (t : A) (ρA a v) = ρA a (ρA (t : A) v) := by
       have := LinearMap.congr_fun hcomm v
-      simpa only [Module.End.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     have hvt : ρA (t : A) v = (-1 : ZMod 3) ^ ZMod.val (χ (Additive.ofMul t)) • v := hv t
     show ρA (t : A) (ρA a v) = (-1 : ZMod 3) ^ ZMod.val (χ (Additive.ofMul t)) • ρA a v
     rw [h1, hvt, map_smul]
@@ -160,7 +160,7 @@ theorem l10b_parity {A W : Type*} [CommGroup A] [AddCommGroup W] [Module (ZMod 3
   have hsv : ∀ v ∈ signWeightSpace (ρA.comp T.subtype) χ, ρA a (ρA a v) = -v := by
     intro v hv
     have h1 : ρA a (ρA a v) = ρA (s : A) v := by
-      rw [← hsq, Module.End.mul_apply]
+      rw [← hsq, mul_apply_eq_comp]
     have hvs : ρA (s : A) v = (-1 : ZMod 3) ^ ZMod.val (χ (Additive.ofMul s)) • v :=
       ((mem_signWeightSpace _ _ _).mp hv) s
     rw [h1, hvs, hχ, show ZMod.val (1 : ZMod 2) = 1 from rfl, pow_one]
@@ -191,7 +191,7 @@ theorem l10b_shift {G W : Type*} [CommGroup G] [AddCommGroup W] [Module (ZMod 3)
   rw [mem_signWeightSpace] at hv ⊢
   intro t
   have h1 := LinearMap.congr_fun (hX t) v
-  simp only [Module.End.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   have h2 : ρA (τT t : G) v = (-1 : ZMod 3) ^ ZMod.val (χ (Additive.ofMul (τT t))) • v := hv (τT t)
   change ρA (t : G) (X v) = (-1 : ZMod 3) ^ ZMod.val (χ (Additive.ofMul (τT t))) • X v
   rw [h1, h2, map_smul]
@@ -345,7 +345,7 @@ theorem l10b_bound {G W : Type*} [CommGroup G] [AddCommGroup W] [Module (ZMod 3)
       exact hχ.2
     have hvt : ρA (t₀ : G) v = (-1 : ZMod 3) ^ ZMod.val (χ (Additive.ofMul t₀)) • v :=
       (mem_signWeightSpace _ _ _).mp hv t₀
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hvt, hχ0,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hvt, hχ0,
       ZMod.val_zero, pow_zero, one_smul]
   have hfin := Submodule.finrank_mono hle
   rw [l10b_finrank_biSup hiS P] at hfin
@@ -460,8 +460,8 @@ theorem L10b_lin {W : Type*} [AddCommGroup W] [Module (ZMod 3) W] [FiniteDimensi
   have hXinj : Function.Injective (⇑(ρ x)) := by
     intro a b hab
     have h := congrArg (⇑(ρ x⁻¹)) hab
-    simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] using h
+    simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] using h
   have hΛ : ∀ ξ : Module.Dual (ZMod 2) (Additive T), ξ ≠ 0 →
       signWeightSpace (ρA.comp T.subtype) ξ ≠ ⊥ := by
     intro ξ hξ

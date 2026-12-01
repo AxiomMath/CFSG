@@ -164,8 +164,8 @@ theorem commute_of_three {L M : Subgroup Q} {t : Q} (hLs : L.IsSubnormal)
   set CH := centralizer ({t'} : Set ↥H) with hCH
   have hCHP : CH ≤ P := by
     intro q hq
-    rw [hP, mem_comap, mem_centralizer_singleton_iff, htt, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp hq]
+    rw [hP, mem_comap, mem_centralizer_singleton_iff, htt]
+    exact (mem_centralizer_singleton_iff.mp hq).map π
   have hcommU : ∀ p ∈ P, (p : Q) * t * (p : Q)⁻¹ * t⁻¹ ∈ U := by
     intro p hp
     rw [hP, mem_comap, mem_centralizer_singleton_iff] at hp

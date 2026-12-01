@@ -79,7 +79,7 @@ theorem isQuasisimple_perfectResidual_reeGamma
     have hq : IsQuasisimple (commutator R) := hT.isQuasisimple hk2
     have heq : perfectResidual R = commutator R := by
       refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hperf)
-      rw [← derivedSeries_one]
+      rw [← Subgroup.derivedSeries_one]
       exact iInf_le _ 1
     have hqR : IsQuasisimple (perfectResidual R) := by
       rw [heq]
@@ -111,7 +111,7 @@ theorem isQuasisimple_perfectResidual_of_isoGTwoEven
         Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
       have heq : perfectResidual H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ := by
         refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
-        rw [← commutator_def, ← derivedSeries_one]
+        rw [← commutator_def, ← Subgroup.derivedSeries_one]
         exact iInf_le _ 1
       rw [heq]
       exact (LocalCores.isQuasisimple_of_isSimpleGroup hnc).1

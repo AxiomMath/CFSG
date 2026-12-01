@@ -217,8 +217,8 @@ theorem mem_centralizer_of_smul_eq {Y : Subgroup H} (x : H ⧸ Subgroup.centrali
         (Quotient.out x : H)⁻¹ * ((y : H)⁻¹) * Quotient.out x := by group
     rw [← this]
     exact h3
-  have h5 := Subgroup.Normal.conj_mem (inferInstance :
-    (Subgroup.centralizer (P : Set H)).Normal) _ h4 (Quotient.out x : H)
+  have h5 := (inferInstance : (Subgroup.centralizer (P : Set H)).Normal).conj_mem
+    _ h4 (Quotient.out x : H)
   have h6 : (Quotient.out x : H) * ((Quotient.out x : H)⁻¹ * ((y : H)⁻¹) * Quotient.out x) *
       (Quotient.out x : H)⁻¹ = (y : H)⁻¹ := by group
   rw [h6] at h5

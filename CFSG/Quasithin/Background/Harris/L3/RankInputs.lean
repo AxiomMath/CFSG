@@ -49,7 +49,7 @@ theorem selfDual_of_equiv_dual [Finite V] {G : Type*} [Group G] {L : Subgroup (G
       exact hj.symm
     show Ψ (e i') (e j') = Ψ (e i) (e j)
     rw [hi', hj', hΨ, Representation.dual_apply]
-    simp [Module.Dual.transpose_apply, ← Module.End.mul_apply, ← map_mul]
+    simp [Module.Dual.transpose_apply, ← mul_apply_eq_comp, ← map_mul]
 
 theorem rankSharp_holds : RankSharpInput := by
   intro V _ _ _ Γ A L m f hs hf π hπ hker hnsd

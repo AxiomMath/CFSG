@@ -149,7 +149,7 @@ theorem smul_Xstar_fieldConj (σ : K ≃+* K) (hr : 0 < r) {x : GLV r K}
     refine (Submodule.mem_smul_pointwise_iff_exists _ _ _).2 ⟨fieldConj r K σ x⁻¹ v,
       hle x⁻¹ hx' v hv, ?_⟩
     change fieldConj r K σ x (fieldConj r K σ x⁻¹ v) = v
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
 omit [Finite K] [CharP K 2] in

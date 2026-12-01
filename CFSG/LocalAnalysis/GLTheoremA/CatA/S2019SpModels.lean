@@ -52,7 +52,7 @@ theorem nv_apply (v z : M) : nv B v z = B v z • v := rfl
 
 theorem nv_mul_self (hB : B.IsAlt) (v : M) : nv B v * nv B v = 0 := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, nv_apply, nv_apply, map_smul, hB.self_eq_zero, smul_zero, zero_smul,
+  rw [mul_apply_eq_comp, nv_apply, nv_apply, map_smul, hB.self_eq_zero, smul_zero, zero_smul,
     LinearMap.zero_apply]
 
 theorem nv_skew (hB : B.IsAlt) (v z z' : M) : B z (nv B v z') + B (nv B v z) z' = 0 := by
@@ -76,7 +76,7 @@ theorem tv_val (hB : B.IsAlt) (c : K) (v : M) :
 theorem tv_mem (hB : B.IsAlt) (c : K) (v : M) : tv hB c v ∈ sesqUnitaryGroup B := by
   intro z z'
   rw [tv_val]
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nv_apply, map_add,
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nv_apply, map_add,
     map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hB.self_eq_zero]
   have h := hB.neg v z
   rw [← h]
@@ -117,7 +117,7 @@ theorem torusMap_w (hB : B.IsAlt) (hvw : B v w = 1) (l : K) : torusMap B l v w w
 theorem torusMap_comp (hB : B.IsAlt) (hvw : B v w = 1) {l : K} (hl : l ≠ 0) :
     torusMap B l v w * torusMap B l⁻¹ v w = 1 := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, Module.End.one_apply]
+  rw [mul_apply_eq_comp, one_apply_eq_self]
   conv_lhs => rw [torusMap_apply]
   rw [B_torusMap_w hB hvw, B_torusMap_v hB hvw, torusMap_apply, inv_inv]
   match_scalars <;> field_simp <;> ring
@@ -151,7 +151,7 @@ theorem torus_mem (hB : B.IsAlt) (hvw : B v w = 1) {l : K} (hl : l ≠ 0) :
 theorem torus_mul_nv (hB : B.IsAlt) (hvw : B v w = 1) {l : K} (hl : l ≠ 0) :
     torusMap B l v w * nv B v = (l ^ 2) • (nv B v * torusMap B l v w) := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, nv_apply, nv_apply,
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, nv_apply, nv_apply,
     map_smul, torusMap_v hB hvw, B_torusMap_v hB hvw, smul_smul, smul_smul]
   congr 1
   field_simp
@@ -159,7 +159,7 @@ theorem torus_mul_nv (hB : B.IsAlt) (hvw : B v w = 1) {l : K} (hl : l ≠ 0) :
 theorem torus_mul_nw (hB : B.IsAlt) (hvw : B v w = 1) {l : K} (hl : l ≠ 0) :
     torusMap B l v w * nv B w = (l⁻¹ ^ 2) • (nv B w * torusMap B l v w) := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, nv_apply, nv_apply,
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, nv_apply, nv_apply,
     map_smul, torusMap_w hB hvw, B_torusMap_w hB hvw, smul_smul, smul_smul]
   congr 1
   field_simp
@@ -186,17 +186,17 @@ theorem modelPair_alt (hB : B.IsAlt) (h2 : (2 : K) ≠ 0) (hvw : B v w = 1) {l :
     exact h'
   refine ⟨d, torus_mem hB hvw hl, τ, tv_mem hB 1 v, τ', tv_mem hB 1 w, ?_, w, ?_, ?_⟩
   · rw [hu, add_sub_cancel_left, sq, smul_mul_smul, nv_mul_self hB, smul_zero]
-  · rw [Units.val_mul, Units.val_mul, hu, hu', Module.End.mul_apply, Module.End.mul_apply]
+  · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (B v) h
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nv_apply, map_add,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nv_apply, map_add,
       map_smul, smul_eq_mul, hB.self_eq_zero, hvw, hwv] at h'
     apply mul_ne_zero hc hc'
     linear_combination h'
-  · rw [Units.val_mul, Units.val_mul, hu, hu', Module.End.mul_apply, Module.End.mul_apply]
+  · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (B w) h
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nv_apply, map_add,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nv_apply, map_add,
       map_smul, map_neg, smul_eq_mul, hB.self_eq_zero, hvw, hwv] at h'
     apply mul_ne_zero h2 hc
     linear_combination -h'
@@ -223,7 +223,7 @@ private theorem coord_ne (b : Module.Basis ι E M) {i j : ι} (hij : i ≠ j) :
 
 theorem nb_mul_self (b : Module.Basis ι E M) {i j : ι} (hij : i ≠ j) : nb b i j * nb b i j = 0 := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, nb_apply, nb_apply, map_smul, coord_ne b hij, smul_zero, zero_smul,
+  rw [mul_apply_eq_comp, nb_apply, nb_apply, map_smul, coord_ne b hij, smul_zero, zero_smul,
     LinearMap.zero_apply]
 
 @[expose] noncomputable def unipotentUnit (N : M →ₗ[E] M) (hN : N * N = 0) :
@@ -268,7 +268,7 @@ theorem diagMap_bj (hij : i ≠ j) (l : E) : diagMap b i j l (b j) = l⁻¹ • 
 theorem diagMap_comp (hij : i ≠ j) {l : E} (hl : l ≠ 0) :
     diagMap b i j l * diagMap b i j l⁻¹ = 1 := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, Module.End.one_apply]
+  rw [mul_apply_eq_comp, one_apply_eq_self]
   conv_lhs => rw [diagMap_apply]
   rw [coord_diagMap_i b hij, coord_diagMap_j b hij, diagMap_apply, inv_inv]
   match_scalars <;> field_simp <;> ring
@@ -288,7 +288,7 @@ theorem diagUnit_val (hij : i ≠ j) {l : E} (hl : l ≠ 0) :
 theorem diagMap_mul_nb (hij : i ≠ j) {l : E} (hl : l ≠ 0) :
     diagMap b i j l * nb b i j = (l ^ 2) • (nb b i j * diagMap b i j l) := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, nb_apply, nb_apply,
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, nb_apply, nb_apply,
     map_smul, diagMap_bi b hij, coord_diagMap_j b hij, smul_smul, smul_smul]
   congr 1
   field_simp
@@ -296,7 +296,7 @@ theorem diagMap_mul_nb (hij : i ≠ j) {l : E} (hl : l ≠ 0) :
 theorem diagMap_mul_nb' (hij : i ≠ j) {l : E} (hl : l ≠ 0) :
     diagMap b i j l * nb b j i = (l⁻¹ ^ 2) • (nb b j i * diagMap b i j l) := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, nb_apply, nb_apply,
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, nb_apply, nb_apply,
     map_smul, diagMap_bj b hij, coord_diagMap_i b hij, smul_smul, smul_smul]
   congr 1
   field_simp
@@ -323,17 +323,17 @@ theorem modelPair_lin (b : Module.Basis ι E M) (h2 : (2 : E) ≠ 0) (hij : i �
     rwa [inv_eq_one] at h'
   refine ⟨d, Subgroup.mem_top _, τ, Subgroup.mem_top _, τ', Subgroup.mem_top _, ?_, b j, ?_, ?_⟩
   · rw [hu, add_sub_cancel_left, sq, smul_mul_smul, nb_mul_self b hij, smul_zero]
-  · rw [Units.val_mul, Units.val_mul, hu, hu', Module.End.mul_apply, Module.End.mul_apply]
+  · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (b.coord j) h
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nb_apply, map_add,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nb_apply, map_add,
       map_smul, smul_eq_mul, coord_self, coord_ne b hij, coord_ne b (Ne.symm hij)] at h'
     apply mul_ne_zero hc hc'
     linear_combination -h'
-  · rw [Units.val_mul, Units.val_mul, hu, hu', Module.End.mul_apply, Module.End.mul_apply]
+  · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (b.coord i) h
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nb_apply, map_add,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nb_apply, map_add,
       map_smul, map_neg, smul_eq_mul, coord_self, coord_ne b (Ne.symm hij)] at h'
     apply mul_ne_zero h2 hc
     linear_combination h'
@@ -351,7 +351,7 @@ theorem nh_apply (v z : M) : nh H v z = H v z • v := rfl
 
 theorem nh_mul_self {v : M} (hv : H v v = 0) : nh H v * nh H v = 0 := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, nh_apply, nh_apply, map_smul, hv, smul_zero, zero_smul,
+  rw [mul_apply_eq_comp, nh_apply, nh_apply, map_smul, hv, smul_zero, zero_smul,
     LinearMap.zero_apply]
 
 variable {v w : M}
@@ -394,7 +394,7 @@ theorem htorusMap_w (l : E) : htorusMap H l v w w = l⁻¹ • w := by
 
 theorem htorusMap_comp {l : E} (hl : l ≠ 0) : htorusMap H l v w * htorusMap H l⁻¹ v w = 1 := by
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.mul_apply, Module.End.one_apply]
+  rw [mul_apply_eq_comp, one_apply_eq_self]
   conv_lhs => rw [htorusMap_apply]
   rw [H_htorusMap_w hH hw hvw, H_htorusMap_v hv hvw, htorusMap_apply, inv_inv]
   match_scalars <;> field_simp <;> ring
@@ -430,7 +430,7 @@ theorem htv_mem {η : E} (hη : σ η = -η) (u : M) (hu : H u u = 0) :
       sesqUnitaryGroup H := by
   intro z z'
   rw [unipotentUnit_val]
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nh_apply, map_add,
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nh_apply, map_add,
     map_smul, map_smulₛₗ, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, hu, hη]
   rw [hH.eq u z]
@@ -440,7 +440,7 @@ omit hw in
 theorem htorus_mul_nh {l : E} (hl : l ≠ 0) (η : E) :
     htorusMap H l v w * (η • nh H v) = (l ^ 2) • ((η • nh H v) * htorusMap H l v w) := by
   refine LinearMap.ext fun z => ?_
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, nh_apply, map_smul,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, nh_apply, map_smul,
     htorusMap_v hH hv hvw, H_htorusMap_v hv hvw, smul_smul]
   congr 1
   field_simp
@@ -449,7 +449,7 @@ omit hv in
 theorem htorus_mul_nh' {l : E} (hl : l ≠ 0) (η : E) :
     htorusMap H l v w * (η • nh H w) = (l⁻¹ ^ 2) • ((η • nh H w) * htorusMap H l v w) := by
   refine LinearMap.ext fun z => ?_
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, nh_apply, map_smul,
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, nh_apply, map_smul,
     htorusMap_w hw hvw, H_htorusMap_w hH hw hvw, smul_smul]
   congr 1
   field_simp
@@ -478,17 +478,17 @@ theorem modelPair_herm (h2 : (2 : E) ≠ 0) {l : E} (hl : l ≠ 0) (hl2 : l ^ 2 
   refine ⟨d, htorus_mem hH hv hw hvw hl hσl, τ, htv_mem hH hη v hv, τ',
     htv_mem hH hη w hw, ?_, w, ?_, ?_⟩
   · rw [hu, add_sub_cancel_left, sq, smul_mul_smul, hNv, smul_zero]
-  · rw [Units.val_mul, Units.val_mul, hu, hu', Module.End.mul_apply, Module.End.mul_apply]
+  · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (H v) h
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nh_apply, map_add,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nh_apply, map_add,
       map_smul, smul_eq_mul, hv, hw, hvw, hwv] at h'
     apply mul_ne_zero (mul_ne_zero hc hc') (mul_ne_zero hη0 hη0)
     linear_combination -h'
-  · rw [Units.val_mul, Units.val_mul, hu, hu', Module.End.mul_apply, Module.End.mul_apply]
+  · rw [Units.val_mul, Units.val_mul, hu, hu', mul_apply_eq_comp, mul_apply_eq_comp]
     intro h
     have h' := congrArg (H w) h
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, nh_apply, map_add,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, nh_apply, map_add,
       map_smul, map_neg, smul_eq_mul, hw, hvw, hwv] at h'
     apply mul_ne_zero (mul_ne_zero h2 hc) hη0
     linear_combination h'

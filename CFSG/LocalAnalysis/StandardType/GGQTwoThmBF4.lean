@@ -1254,7 +1254,7 @@ private lemma ggQ2xF4d1_parab_fixed_iff (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fi
       exact (ggQ2xF4d1_simple_fixed_iff D hbas e hC i v).mpr (hw i hi)
     · rfl
     · intro x y _ _ hx' hy'
-      rw [LinearEquiv.mul_apply, hy', hx']
+      rw [mul_apply_eq_comp, hy', hx']
     · intro x _ hx'
       apply x.injective
       rw [hx']

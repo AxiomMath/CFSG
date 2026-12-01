@@ -8,6 +8,7 @@ namespace CFSG.Sporadic.Recognition.LyonsSims
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.Sporadic.LySchreier
   CFSG.Sporadic.Ly
+open Certificates.certificate3085 (lySeed)
 
 theorem alternating_eleven_not_comm : ∃ a b : alternatingGroup (Fin 11), a * b ≠ b * a := by
   refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 1 3, ?_⟩, ?_⟩
@@ -24,7 +25,7 @@ instance normal_zpowers_centralizer_self {G : Type*} [Group G] (t : G) :
     Subtype.ext (mem_centralizer_singleton_iff.1 y.2)
 
 theorem isDoubleCoverOfAlt_lyC :
-    IsDoubleCoverOfAlt lyC 11 :=
+    IsDoubleCoverOfAlt (lyC lySeed) 11 :=
   ⟨isQuasisimple_lyC, card_center_lyC, ⟨lyCenterEquiv⟩⟩
 
 section Blueprint
@@ -56,7 +57,7 @@ theorem sylowData_of_blueprint
     SylowData ↥(centralizer ({t} : Set G)) ⟨t, mem_centralizer_singleton_self t⟩ := by
   obtain ⟨e⟩ := nonempty_mulEquiv_of_doubleCover_alt (by norm_num) hcover isDoubleCoverOfAlt_lyC
   set t' : ↥(centralizer ({t} : Set G)) := ⟨t, mem_centralizer_singleton_self t⟩ with ht'
-  have hcenter : e t' ∈ Subgroup.center lyC := by
+  have hcenter : e t' ∈ Subgroup.center (lyC lySeed) := by
     rw [← Subgroup.map_center_eq e]
     refine ⟨t', ?_, rfl⟩
     rw [hZ]

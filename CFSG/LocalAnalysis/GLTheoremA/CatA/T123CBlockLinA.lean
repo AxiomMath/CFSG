@@ -299,15 +299,15 @@ theorem le_blockImage_of_perfect (a : primaryFactors x) {a₀ : GL (Fin n) K}
 theorem eq_one_of_perfect_of_isSolvable {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
     [hH : Group.IsSolvable H] (f : G →* H) (g : G) : f g = 1 := by
   obtain ⟨k, hk⟩ := hH.solvable
-  have htop : ∀ j, derivedSeries G j = ⊤ := by
+  have htop : ∀ j, Subgroup.derivedSeries G j = ⊤ := by
     intro j
     induction j with
     | zero => rfl
     | succ j ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Group.IsPerfect.commutator_eq_top
-  have h1 : f g ∈ (derivedSeries G k).map f := ⟨g, by rw [htop k]; trivial, rfl⟩
-  have h2 := map_derivedSeries_le_derivedSeries f k h1
+  have h1 : f g ∈ (Subgroup.derivedSeries G k).map f := ⟨g, by rw [htop k]; trivial, rfl⟩
+  have h2 := Subgroup.map_derivedSeries_le_derivedSeries f k h1
   rwa [hk, Subgroup.mem_bot] at h2
 
 @[expose] noncomputable def glOfPow (w : Module.End K (Fin n → K)) {m : ℕ} (hw : w ^ m = 1)
@@ -326,7 +326,7 @@ theorem blockImage_apply_of_primaryProjection_eq_zero {a : primaryFactors x} {g 
     Matrix.toLin' (g : Matrix (Fin n) (Fin n) K) v = v := by
   have hsum : ∑ b ∈ primaryFactors x, primaryProjection x b v = v := by
     have := LinearMap.congr_fun (sum_primaryProjection hx) v
-    rwa [LinearMap.sum_apply, Module.End.one_apply] at this
+    rwa [LinearMap.sum_apply, one_apply_eq_self] at this
   rw [← hsum, map_sum]
   refine Finset.sum_congr rfl fun b hb => ?_
   by_cases hba : b = (a : K[X])

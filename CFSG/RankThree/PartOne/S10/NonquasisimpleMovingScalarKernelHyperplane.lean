@@ -501,11 +501,14 @@ theorem thetaQuotientCentralizer_ne_of_commutator_eq_self {G : Type} [Group G] [
     obtain ⟨y, hy, hyx⟩ := hle x.2
     have : y = x := Subtype.ext hyx
     rwa [← this]
-  have : Subsingleton (L ⧸ aschbacherSolvableCore p L) := by
+  have hsub : Subsingleton (L ⧸ aschbacherSolvableCore p L) := by
     rw [hθtop]
     exact QuotientGroup.subsingleton_quotient_top
+  have hsub' : Subsingleton ((L ⧸ aschbacherSolvableCore p L) ⧸
+      Subgroup.center (L ⧸ aschbacherSolvableCore p L)) :=
+    Quotient.instSubsingletonQuotient _
   obtain ⟨-, -, a, b, hab⟩ := hLq
-  exact hab (Subsingleton.elim _ _)
+  exact hab (hsub'.elim (a * b) (b * a))
 
 
 theorem nonquasisimple_moving_theta_component_scalar_kernel_hyperplane_of

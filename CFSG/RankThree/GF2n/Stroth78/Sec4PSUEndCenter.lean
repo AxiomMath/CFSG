@@ -34,11 +34,11 @@ private theorem rhoLin_one_aux (S : Setting z E F) : rhoLin S 1 = 1 := by simp [
     ((rhoLin S (x : Hbar z)⁻¹ : _ →ₗ[ZMod 2] _).restrict (hU _ (inv_mem x.2)))
     (LinearMap.ext fun u => Subtype.ext <| by
       show rhoLin S x (rhoLin S (x : Hbar z)⁻¹ u) = u
-      rw [← LinearEquiv.mul_apply, ← rhoLin_mul, mul_inv_cancel, rhoLin_one_aux]
+      rw [← mul_apply_eq_comp, ← rhoLin_mul, mul_inv_cancel, rhoLin_one_aux]
       rfl)
     (LinearMap.ext fun u => Subtype.ext <| by
       show rhoLin S (x : Hbar z)⁻¹ (rhoLin S x u) = u
-      rw [← LinearEquiv.mul_apply, ← rhoLin_mul, inv_mul_cancel, rhoLin_one_aux]
+      rw [← mul_apply_eq_comp, ← rhoLin_mul, inv_mul_cancel, rhoLin_one_aux]
       rfl)
   map_one' := LinearEquiv.ext fun u => Subtype.ext <| by
     show rhoLin S 1 u = u
@@ -46,7 +46,7 @@ private theorem rhoLin_one_aux (S : Setting z E F) : rhoLin S 1 = 1 := by simp [
     rfl
   map_mul' x y := LinearEquiv.ext fun u => Subtype.ext <| by
     show rhoLin S ((x : Hbar z) * y) u = rhoLin S x (rhoLin S y u)
-    rw [rhoLin_mul, LinearEquiv.mul_apply]
+    rw [rhoLin_mul, mul_apply_eq_comp]
 
 private theorem card_eq_three_of_odd_of_dvd_six {Y : Type*} [Group Y] [Finite Y]
     {K : Subgroup Y} (hodd : Odd (Nat.card K)) (h6 : Nat.card K ∣ 6) {g : Y} (hg : g ∈ K)
@@ -77,7 +77,7 @@ private theorem facts_of_aVec_add (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
   have hp0 : aVec S h.mem_Q ≠ 0 := aV_ne_zero S h.mem_Q h.not_mem_ZQ
   refine ⟨fun hfix => hp0 ?_, ?_, fun u hu => ?_⟩
   · have h2 : rhoLin S (ρ * ρ) (aVec S h.mem_Q) = aVec S h.mem_Q := by
-      rw [rhoLin_mul, LinearEquiv.mul_apply, hfix, hfix]
+      rw [rhoLin_mul, mul_apply_eq_comp, hfix, hfix]
     have hpp : aVec S h.mem_Q + aVec S h.mem_Q = 0 := by
       rw [← sub_eq_add_vec (ZMod 2), sub_self]
     rw [hfix, h2, hpp, zero_add] at hsum
@@ -85,13 +85,13 @@ private theorem facts_of_aVec_add (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
   · have hmem := sub_mem_commSpace (rhoLin S ρ) (rhoLin S ρ (aVec S h.mem_Q))
     have heq : rhoLin S ρ (rhoLin S ρ (aVec S h.mem_Q)) - rhoLin S ρ (aVec S h.mem_Q) =
         aVec S h.mem_Q := by
-      rw [← LinearEquiv.mul_apply, ← rhoLin_mul, sub_eq_add_vec (ZMod 2), add_comm]
+      rw [← mul_apply_eq_comp, ← rhoLin_mul, sub_eq_add_vec (ZMod 2), add_comm]
       rw [add_assoc] at hsum
       exact ((eq_neg_of_add_eq_zero_left hsum).trans (neg_vec_eq (ZMod 2) _)).symm
     rwa [heq] at hmem
   · obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
     have hccc : rhoLin S ρ (rhoLin S ρ (rhoLin S ρ v)) = v := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← rhoLin_mul, ← rhoLin_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← rhoLin_mul, ← rhoLin_mul,
         ← pow_three', hρ3, rhoLin_one_aux]
       rfl
     rw [map_sub, map_sub, hccc,
@@ -202,11 +202,11 @@ theorem center_Xsub_eq_bot (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S 
         rfl
       map_mul' := fun x y => LinearMap.ext fun u => Subtype.ext <| by
         show rhoLin S ((x : Hbar z) * y) u = rhoLin S x (rhoLin S y u)
-        rw [rhoLin_mul, LinearEquiv.mul_apply] }
+        rw [rhoLin_mul, mul_apply_eq_comp] }
   have hz : ∀ u, act c₀ (act c₀ u) = act c₀ u + u := fun u => Subtype.ext (hz3 u.1 u.2)
   have hact : ∀ γ u, act γ (act c₀ u) = act c₀ (act γ u) := fun γ u => Subtype.ext <| by
     show rhoLin S γ (rhoLin S c₀ u) = rhoLin S c₀ (rhoLin S γ u)
-    rw [← LinearEquiv.mul_apply, ← rhoLin_mul, hcomm γ, rhoLin_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← rhoLin_mul, hcomm γ, rhoLin_mul, mul_apply_eq_comp]
   have hΓ : Group.IsPerfect ↥(Xsub S a) :=
     Subgroup.isPerfect_iff.2 (commutator_Xsub S h h217 h3 hα hpsu)
   have h3dvd := CFSG.Quasithin.Vol2.KGHat.three_dvd_finrank (act c₀) hz hΓ act hact c₀
@@ -379,7 +379,7 @@ theorem rhoLin_ne_self_of_mem_centralizer (S : Setting z E F) {a : G} {w : ℕ} 
     refine LinearEquiv.ext fun u => Subtype.ext ?_
     rw [hπdef, hσdef]
     show rhoLin S x (rhoLin S y u) = rhoLin S y (rhoLin S x u)
-    rw [← LinearEquiv.mul_apply, ← rhoLin_mul, hxy, rhoLin_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← rhoLin_mul, hxy, rhoLin_mul, mul_apply_eq_comp]
   have hZ := center_Xsub_eq_bot S h h217 h3 hα hpsu hw5
   have hperf : commutator ↥(Xsub S a) = ⊤ :=
     Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 (commutator_Xsub S h h217 h3 hα hpsu))

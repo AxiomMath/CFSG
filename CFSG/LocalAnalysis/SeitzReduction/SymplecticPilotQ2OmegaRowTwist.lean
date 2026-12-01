@@ -22,7 +22,7 @@ theorem reflect_apply_of_map_eq_one_two {w : V} (hw : Q w = 1) (u : V) :
 theorem reflect_mul_reflect_apply_two {x z : V} (hx : Q x = 1) (hz : Q z = 1)
     (hxz : polar Q x z = 1) (w : V) :
     (reflect Q x * reflect Q z) w = w + (polar Q x w + polar Q z w) • x + polar Q z w • z := by
-  rw [LinearEquiv.mul_apply, reflect_apply_of_map_eq_one_two hz,
+  rw [mul_apply_eq_comp, reflect_apply_of_map_eq_one_two hz,
     reflect_apply_of_map_eq_one_two hx, polar_add_right, polar_smul_right_eq, hxz, mul_one]
   module
 
@@ -78,7 +78,7 @@ theorem exists_apply_eq_of_commute_reflect_mul [CharP K 2] [FiniteDimensional K 
     rw [reflect_mul_reflect_apply_two hx hz hxz, polar_comm Q x y, hyx, polar_comm Q z y, hyz,
       add_zero, one_smul, zero_smul, add_zero]
   have hAx : A x = (reflect Q x * reflect Q z) (A y) - A y := by
-    rw [← LinearEquiv.mul_apply, ← hA, LinearEquiv.mul_apply, hTy, map_add, add_sub_cancel_left]
+    rw [← mul_apply_eq_comp, ← hA, mul_apply_eq_comp, hTy, map_add, add_sub_cancel_left]
   refine ⟨polar Q x (A y) + polar Q z (A y), polar Q z (A y), ?_⟩
   rw [hAx, reflect_mul_reflect_apply_two hx hz hxz]
   abel
@@ -168,7 +168,7 @@ theorem apply_eq_self_of_nonsingular (hK : Nat.card K = 2) (hQ : (polarBilin Q).
     rw [hz₂, QuadraticMap.map_add Q, hQz₁, hQw, hwz, add_zero, add_zero]
   have hfix : ∀ {z : V}, polar Q v z = 0 → (reflect Q x * reflect Q z) v = v := fun {z} hzv => by
     have hzv' : polar Q z v = 0 := by rw [polar_comm]; exact hzv
-    rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hzv',
+    rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hzv',
       reflect_apply_of_polar_eq_zero hvx]
   obtain ⟨c₁, c₂, h1⟩ := exists_apply_eq_of_commute_reflect_mul hQ hx hQz₁ hz₁x
     (hcomm _ (reflect_mul_reflect_mem_omega hx hQz₁ hz₁x) (hfix hz₁v))

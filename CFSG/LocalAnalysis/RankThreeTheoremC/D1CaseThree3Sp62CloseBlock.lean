@@ -31,7 +31,7 @@ theorem normalizer_le_of_isElemAbelian_three_cube {P M J : Subgroup G}
       ⟨J, le_sup_left, hJ, hJcard⟩
   exact (CFSG.PreuniquenessRankFour.Helpers.normalizer_le_weakCore 3 hJP (by omega) hrk3).trans hM
 
-theorem sp62Close_barJ [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R L : Subgroup G}
+theorem sp62Close_barJ {P : Sylow 3 G} {M H R L : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} {d : TauCeti.ValidLieTypeIndex}
     (c : Sp62CloseCtx P M H R L Rbar K d) {J : Subgroup G} (hJP : J ≤ (P : Subgroup G))
@@ -50,7 +50,7 @@ theorem sp62Close_barJ [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R L : Subgroup 
     rw [h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJM).toEquiv]
     exact hJcard
 
-theorem sp62Close_normBound [Fact (Nat.Prime 3)] (hK2 : KFactOmega8Frame) {P : Sylow 3 G}
+theorem sp62Close_normBound (hK2 : KFactOmega8Frame) {P : Sylow 3 G}
     {M H R L : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} {d : TauCeti.ValidLieTypeIndex}
     (c : Sp62CloseCtx P M H R L Rbar K d) {J : Subgroup G} (hJP : J ≤ (P : Subgroup G))
@@ -69,7 +69,7 @@ theorem sp62Close_normBound [Fact (Nat.Prime 3)] (hK2 : KFactOmega8Frame) {P : S
   rw [h4]
   exact (hK2 _ (barM M L) d' hd' c.shape.1.2.2.1 e (barM M J) hle hel hcard).1
 
-theorem sp62Close_section [Fact (Nat.Prime 3)] (hK2 : KFactOmega8Frame) {P : Sylow 3 G}
+theorem sp62Close_section (hK2 : KFactOmega8Frame) {P : Sylow 3 G}
     {M H R L : Subgroup G} {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)} {d : TauCeti.ValidLieTypeIndex}
     (c : Sp62CloseCtx P M H R L Rbar K d) {J : Subgroup G} {b : G}

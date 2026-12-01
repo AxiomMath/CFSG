@@ -20,7 +20,7 @@ open scoped Pointwise
 @[expose] noncomputable def d4B : Subgroup D := d4H ⊓ d4N
 
 theorem mem_d4H_iff (g : D) : g ∈ d4H ↔ g • pt0 = pt0 := by
-  rw [smul_pt0_iff, d4H, Subgroup.mem_centralizer_singleton_iff]
+  rw [smul_pt0_iff, d4H, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_d4H_iff_act (g : D) : g ∈ d4H ↔ act g pt0 = pt0 := mem_d4H_iff g
 

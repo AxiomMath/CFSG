@@ -288,7 +288,9 @@ theorem ggTwE6ThreeFreeLabel_of_two_adic {lab₀ : LargeEvenLabel}
   have h36 : 2 ^ (μ.n * 36) ∣ SporadicShape.labOrd lab₀ := by
     rw [pow_mul]
     exact (EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 _).trans hdiv
-  have hv := (padicValNat_dvd_iff_le hne).mp h36
+  have hv : μ.n * 36 ≤ multiplicity 2 (SporadicShape.labOrd lab₀) :=
+    (multiplicity_dvd_iff_le hne).mp h36
+  rw [Nat.padicValNat_def] at hb'
   have hle : lab.n ≤ μ.n := Nat.le_of_dvd hμ.1 hdvd
   have hn1 : 1 ≤ μ.n := hμ.1
   omega

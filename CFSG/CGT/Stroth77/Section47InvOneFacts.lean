@@ -743,7 +743,7 @@ theorem t200inv1_conj_mul_w₀ {j p : ℕ} (hm : 1 ≤ m) (hj : j = 0 ∨ j = 2 
           apply (om200_eq_iff hm _ _).mpr
           intro i
           fin_cases i <;> simp [h0', h1, h2]
-          all_goals norm_num
+          norm_num
         refine ⟨dD.u, ?_, ?_⟩
         · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right
             (Subgroup.subset_closure (by simp)))
@@ -1882,7 +1882,7 @@ theorem t200inv1_conj_cab_uv {p : ℕ} (hm : 1 ≤ m) (hp : Odd p) (hrel : Rel34
         funext i
         fin_cases i <;>
           simp [show ((p - 1 : ℕ) : ℤ) = 2 * (k : ℤ) by omega]
-        all_goals ring
+        ring
       rw [hvec, dD.ofTorus_neg, show (dD.cab : G) = (dD.c : G) * dD.a * dD.b from rfl,
         dD.t200x_cab_pow (p - 1)]
     have hr : (dD.ofTorus r)⁻¹ * (dD.cab * dD.uv) * dD.ofTorus r =

@@ -136,9 +136,8 @@ theorem mB_eq : CFSG.Blueprint.NativeSporadic.decode 3 781 1
     (by decide +kernel)
   rw [← CFSG.Sporadic.Fi24.seedB_eq, SB.eq, h]
 
-theorem gens_eq : TauCeti.Sporadic.fi24PrimePresentation.generatorCount = 11 := by
-  simp [TauCeti.GroupPresentation.generatorCount,
-    TauCeti.Sporadic.fi24PrimePresentation_generatorNames]
+theorem gens_eq : TauCeti.Sporadic.fi24PrimePresentation.generatorCount = 11 :=
+  TauCeti.Sporadic.fi24PrimePresentation_generatorCount
 
 theorem le_range : ∃ φ : TauCeti.Sporadic.fi24PrimePresentation.Group →* GL (Fin 781) (ZMod 3),
     ∀ g : GL (Fin 781) (ZMod 3),

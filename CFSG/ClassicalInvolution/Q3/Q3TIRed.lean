@@ -42,8 +42,9 @@ theorem isClassicalMember3_map_centralizer (hO : classicalInvolutionOddCore Y = 
     set Ct : Subgroup Y := (Subgroup.centralizer ({π' z} : Set (Y ⧸ Subgroup.center Y))).comap π'
       with hCt
     have hCC : Subgroup.centralizer ({z} : Set Y) ≤ Ct := fun c hc => by
-      rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      show π' c * π' z = π' z * π' c
+      rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.mp hc).eq]
     have hsub : IsSubnormal L Ct :=
       isSubnormal_trans hz.subnormal
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)
@@ -76,6 +77,7 @@ theorem isClassicalMember3_map_centralizer (hO : classicalInvolutionOddCore Y = 
           rw [← commutatorElement_eq_one_iff_mul_comm, ← map_commutatorElement]
           exact (QuotientGroup.eq_one_iff _).mpr hcomm
         have h2 : π' l * π' z = π' z * π' l := by rw [← map_mul, ← map_mul, hlz]
+        show π' (t * l) * π' z = π' z * π' (t * l)
         rw [map_mul, mul_assoc, h2, ← mul_assoc, h1, mul_assoc]
       · intro h
         have h0 : π' ⁅y, z⁆ = 1 := by

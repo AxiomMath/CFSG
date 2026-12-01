@@ -470,7 +470,6 @@ private theorem not_mul_conj_mem (hT : IsPGroup 2 T)
       _ = τ := mul_one _
   have hprodsupp : (τ * (x i * τ * (x i)⁻¹)).support ⊆ (x i).support := by
     refine (Equiv.Perm.support_mul_le _ _).trans ?_
-    rw [Finset.sup_eq_union]
     refine Finset.union_subset hsupp ?_
     rw [hσsupp]
     calc τ.support.image (x i) ⊆ (x i).support.image (x i) := Finset.image_subset_image hsupp

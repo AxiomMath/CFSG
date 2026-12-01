@@ -272,7 +272,7 @@ theorem mem_of_eq_sSup148 {b : G} {𝒳 : Set (Subgroup G)} (h𝒳 : 𝒳 ⊆ th
         apply hnt
         have : Subsingleton ↥L :=
           (Subgroup.subgroupOfEquivOfLe (hLX L hL)).symm.injective.subsingleton
-        infer_instance
+        exact Quot.Subsingleton
       exact Group.IsPerfect.not_isSolvable ↥(L.subgroupOf X) hs
     · exact ht
   obtain ⟨L₀, hL₀⟩ := hne

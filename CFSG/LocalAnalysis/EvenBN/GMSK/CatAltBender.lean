@@ -46,13 +46,13 @@ theorem unitaryThree_dvd_sq (q : ℕ) :
 theorem padicValNat_three_sixtyFour_pow_sub_one {n : ℕ} (hn : n ≠ 0) :
     padicValNat 3 (64 ^ n - 1) = 2 + padicValNat 3 n := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := padicValNat.pow_sub_pow (p := 3) (x := 64) (y := 1) (by decide) (by norm_num)
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := 64) (y := 1) (by decide) (by norm_num)
     (by norm_num) (by norm_num) hn
   rw [one_pow] at h
-  rw [h]
+  rw [Nat.padicValNat_def, h, Nat.padicValNat_def]
   congr 1
-  rw [show (64 - 1 : ℕ) = 3 ^ 2 * 7 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [show (64 - 1 : ℕ) = 3 ^ 2 * 7 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem le_of_three_pow_dvd_card_PSU3 {X : Type} [Group X] {n j : ℕ}
     (h : LieModel X .PSU 3 2 n) (hj : 3 ^ j ∣ Nat.card X) :
@@ -78,8 +78,9 @@ theorem le_of_three_pow_dvd_card_PSU3 {X : Type} [Group X] {n j : ℕ}
       rw [hq6]
       exact Nat.one_lt_pow (by omega) (by norm_num)
     omega
-  have h3 := (padicValNat_dvd_iff_le (pow_ne_zero 2 hpos)).1 h2
-  rw [padicValNat.pow, hq6, padicValNat_three_sixtyFour_pow_sub_one (by omega)] at h3
+  have h3 := (multiplicity_dvd_iff_le (pow_ne_zero 2 hpos)).1 h2
+  rw [Nat.multiplicity_pow, hq6, ← Nat.padicValNat_def,
+    padicValNat_three_sixtyFour_pow_sub_one (n := n) (by omega)] at h3
   omega
 
 theorem card_ne_factorial_div_two_of_lieModel_PSU3 {X : Type} [Group X] {n : ℕ}
@@ -94,11 +95,11 @@ theorem card_ne_factorial_div_two_of_lieModel_PSU3 {X : Type} [Group X] {n : ℕ
   have hkX : k.factorial = 2 * Nat.card X := by
     rw [hX]
     exact (Nat.mul_div_cancel' h2k).symm
-  have hv2 : padicValNat 2 k.factorial = 3 * n + 1 := by
-    rw [hkX, padicValNat.mul (by norm_num) hX0, padicValNat.self (by norm_num),
+  have hv2 : multiplicity 2 k.factorial = 3 * n + 1 := by
+    rw [hkX, Nat.multiplicity_mul (by norm_num) hX0, Nat.multiplicity_self (by norm_num),
       ← Nat.factorization_def _ Nat.prime_two, factorization_two_card_of_lieModel_PSU3 h]
     ring
-  have hk2 := sub_one_mul_padicValNat_factorial_lt_of_ne_zero (p := 2) (n := k) (by omega)
+  have hk2 := sub_one_mul_multiplicity_factorial_lt_of_ne_zero (p := 2) (n := k) (by omega)
   rw [hv2] at hk2
   norm_num at hk2
   have h3 : 3 ^ n ∣ Nat.card X := by
@@ -109,7 +110,9 @@ theorem card_ne_factorial_div_two_of_lieModel_PSU3 {X : Type} [Group X] {n : ℕ
   have hv : padicValNat 3 n ≤ 1 := by
     by_contra hv
     have h4 := four_add_two_mul_lt_three_pow (show 2 ≤ padicValNat 3 n by omega)
-    have h5 : 3 ^ padicValNat 3 n ≤ n := Nat.le_of_dvd (by omega) pow_padicValNat_dvd
+    have h5 : 3 ^ padicValNat 3 n ≤ n := by
+      rw [Nat.padicValNat_def]
+      exact Nat.le_of_dvd (by omega) (pow_multiplicity_dvd 3 n)
     omega
   have hn6 : n ≤ 6 := by omega
   have hcard := card_of_lieModel_PSU3 h

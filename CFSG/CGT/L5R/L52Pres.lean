@@ -2,12 +2,18 @@ module
 
 public import CFSG.CGT.L5R.L52Enum
 public import CFSG.CGT.L5R.L52Native
+public import CFSG.CGT.M24R.N8Cert
 
 public section
 
 namespace CFSG.CGT.L5R
 
 open CFSG.CosetTable CFSG.CGT.M24R CFSG.GroupTheory.GL52
+
+/-- The presentation `PG 10 relsN8Ten` is finite; a global instance so that this fact can be used
+without a concrete instance assumption. -/
+instance L52Pres_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
+  finite_pg_relsN8Ten
 
 theorem lift_l52Mat_eq_one :
     ∀ r ∈ {r : FreeGroup (Fin 11) | r ∈ l52Rels.map FreeGroup.mk}, FreeGroup.lift l52Mat r = 1 := by
@@ -26,28 +32,28 @@ theorem l52Phi_surjective : Function.Surjective l52Phi := by
   rintro _ ⟨i, rfl⟩
   exact ⟨PresentedGroup.of i, l52Phi_of i⟩
 
-theorem l52Phi_bijective (hE : l52Enum = true) [Finite (PG 10 relsN8Ten)]
+theorem l52Phi_bijective (hE : l52Enum = true)
     (hN8 : Nat.card (PG 10 relsN8Ten) ≤ 322560) : Function.Bijective l52Phi := by
   obtain ⟨hfin, hcard⟩ := l52Presented_card_le hE hN8
   refine l52Phi_surjective.bijective_of_nat_card_le ?_
   rw [card_G52]
   exact hcard
 
-noncomputable def l52PresentedEquiv (hE : l52Enum = true) [Finite (PG 10 relsN8Ten)]
+noncomputable def l52PresentedEquiv (hE : l52Enum = true)
     (hN8 : Nat.card (PG 10 relsN8Ten) ≤ 322560) : l52Presented ≃* G52 :=
   MulEquiv.ofBijective _ (l52Phi_bijective hE hN8)
 
-theorem l52PresentedEquiv_of (hE : l52Enum = true) [Finite (PG 10 relsN8Ten)]
+theorem l52PresentedEquiv_of (hE : l52Enum = true)
     (hN8 : Nat.card (PG 10 relsN8Ten) ≤ 322560) (i : Fin 11) :
     l52PresentedEquiv hE hN8 (PresentedGroup.of i) = l52Mat i :=
   l52Phi_of i
 
-theorem isSimpleGroup_l52Presented (hE : l52Enum = true) [Finite (PG 10 relsN8Ten)]
+theorem isSimpleGroup_l52Presented (hE : l52Enum = true)
     (hN8 : Nat.card (PG 10 relsN8Ten) ≤ 322560) : IsSimpleGroup l52Presented :=
   haveI := isSimpleGroup_G52
   (l52PresentedEquiv hE hN8).isSimpleGroup
 
-theorem exists_mulEquiv_G52_of_relations (hE : l52Enum = true) [Finite (PG 10 relsN8Ten)]
+theorem exists_mulEquiv_G52_of_relations (hE : l52Enum = true)
     (hN8 : Nat.card (PG 10 relsN8Ten) ≤ 322560) {H : Type*} [Group H] (e : Fin 11 → H)
     (hp : ∀ r ∈ l52Rels, evalW e r = 1) (hK : Subgroup.closure (Set.range e) ≠ ⊥) :
     ∃ φ : ↥(Subgroup.closure (Set.range e)) ≃* G52,

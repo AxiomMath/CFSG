@@ -10,7 +10,7 @@ namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint
 
-theorem four_le_localRank_three_B [Finite NativeSporadic.B] :
+theorem four_le_localRank_three_B :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.B := by
   obtain ⟨E, T, hE, hc, hT, hT2, hET⟩ := CFSG.KC.BM.E35Group.attained_B
   exact (by norm_num : 4 ≤ 5).trans (le_localRank_of_le_normalizer Nat.prime_three hT hT2 hE hc hET)

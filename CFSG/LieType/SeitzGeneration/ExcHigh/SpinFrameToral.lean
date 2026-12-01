@@ -121,7 +121,7 @@ theorem odd_mem_mulSub (h2 : (2 : K) ≠ 0)
     refine LinearEquiv.ext fun X => ?_
     have e1 : (lmulEquiv A) ((rmulEquiv B) X) = (A : Matrix (Fin 2) (Fin 2) K) * (X * B) :=
       rfl
-    rw [LinearEquiv.mul_apply, hab, hab, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hab, hab, mul_apply_eq_comp]
     change _ = (A : Matrix (Fin 2) (Fin 2) K) * (X * (B : Matrix (Fin 2) (Fin 2) K))
     simp only [A, B, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, Matrix.mul_assoc]
@@ -176,7 +176,7 @@ theorem commute_La_neg_one_of_preserves (F : Frame Q) {g : V ≃ₗ[K] V}
   have h3 : F.incl (F.coords (g (F.incl (F.coords x)))) = g (F.incl (F.coords x)) :=
     ((Frame.mem_span_iff F).mp h2).symm
   have h4 : F.coords (g (x - F.incl (F.coords x))) = 0 := (Frame.mem_perp_iff F).mp h1
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_neg_one_apply, Frame.La_neg_one_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_neg_one_apply, Frame.La_neg_one_apply,
     map_sub, map_smul]
   have h5 : F.coords (g x) = F.coords (g (F.incl (F.coords x))) := by
     have := congrArg F.coords (show g x = g (F.incl (F.coords x)) + g (x - F.incl (F.coords x)) by
@@ -262,7 +262,7 @@ theorem mem_iSup_La_swapLa_of_odd [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) {
       | zero => intro x hx; simp
       | succ k ih =>
         intro x hx
-        rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp,
           hTspan i x hx, ih (f x) (hfs i x hx)]
     have hppow : ∀ k : ℕ, ∀ x ∈ (Fr i).perp, (T i ^ k) x = x := by
       intro k
@@ -270,7 +270,7 @@ theorem mem_iSup_La_swapLa_of_odd [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) {
       | zero => intro x hx; simp
       | succ k ih =>
         intro x hx
-        rw [pow_succ, LinearEquiv.mul_apply, hTperp i x hx, ih x hx]
+        rw [pow_succ, mul_apply_eq_comp, hTperp i x hx, ih x hx]
     have hs : (Fr i).incl ((Fr i).coords x) ∈ (Fr i).span := ⟨_, rfl⟩
     have hp : x - (Fr i).incl ((Fr i).coords x) ∈ (Fr i).perp := by
       rw [Frame.mem_perp_iff, map_sub, Frame.coords_incl, sub_self]
@@ -305,7 +305,7 @@ theorem mem_iSup_La_swapLa_of_odd [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) {
     | cons j l ih =>
       intro k x hx
       rw [List.nodup_cons] at hl
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih hl.2 k x hx]
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih hl.2 k x hx]
       by_cases hkl : k ∈ l
       · have hjk : j ≠ k := fun h => hl.1 (h ▸ hkl)
         simp only [hkl, ite_true, List.mem_cons, or_true]

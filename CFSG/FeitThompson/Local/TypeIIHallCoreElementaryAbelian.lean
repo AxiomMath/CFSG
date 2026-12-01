@@ -53,7 +53,7 @@ private theorem commutator_subgroupOf (hAM : A ≤ M) (hBM : B ≤ M) :
 private theorem centralizer_singleton_subgroupOf (b : M) :
     (Subgroup.centralizer {(b : G)}).subgroupOf M = Subgroup.centralizer {b} := by
   ext x
-  simp [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subtype.ext_iff]
+  simp [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf]
 
 private theorem le_normalizer_subgroupOf (h : B ≤ Subgroup.normalizer (A : Set G)) :
     B.subgroupOf M ≤ Subgroup.normalizer ((A.subgroupOf M : Subgroup M) : Set M) := by

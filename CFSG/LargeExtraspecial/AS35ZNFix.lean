@@ -121,7 +121,7 @@ theorem fix_of_mem_closure {x : S.O} (hx : x ∈ closure S.DbarAsc) {v : S.Qt}
   | inv a _ ha =>
     calc ((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v
         = ((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((a : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by rw [ha]
-      _ = v := by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+      _ = v := by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
 
 namespace ZUHyp
 

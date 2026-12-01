@@ -26,8 +26,9 @@ theorem triD4_map_neg_one {E F : Type*} [Field E] [Field F] (f : E →+* F) :
     Matrix.SpecialLinearGroup.map f (-1 : SL2 E) = -1 :=
   Subtype.ext (by
     rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_neg,
-      Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.SpecialLinearGroup.coe_one, map_neg, map_one])
+      Matrix.SpecialLinearGroup.coe_one]
+    ext i j
+    simp [Matrix.one_apply])
 
 theorem triD4_exists_sl2_map_eq {E F : Type*} [Field E] [Field F] (ι : E →+* F) (B : SL2 F)
     (h : ∀ i j, ∃ c, ι c = (B : Matrix (Fin 2) (Fin 2) F) i j) :
@@ -219,7 +220,7 @@ theorem triD4_nonempty_mulEquiv_short_fix {K : Type} [Field K] [Finite K] {σ δ
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => Subtype.ext ?_
     have h3 := congrArg (fun A : SL2 (orbitField TwistTag.D4 K σ.toRingHom d4Outer) =>
       ((A : Matrix (Fin 2) (Fin 2) (orbitField TwistTag.D4 K σ.toRingHom d4Outer)) i j : K)) h2
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       hι] at h3
     exact h3
   have hrange : φ.range = d4ShortSL2 K σ.toRingHom ⊓

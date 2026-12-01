@@ -84,16 +84,19 @@ theorem twoLocalWhen_PSL : TwoLocalWhen .PSL (fun n f₀ => ¬ IsExcRow .PSL n f
     intro h
     exact absurd (Nat.le_of_dvd hk ((hppd k).2.1 h)) (not_le.mpr hk')
   have : Fact r.Prime := ⟨hr⟩
-  have hv0 : padicValNat r (Nat.card (Subgroup.normalizer (R : Set K))) = 0 :=
-    padicValNat.eq_zero_of_not_dvd hRn
+  have hv0 : padicValNat r (Nat.card (Subgroup.normalizer (R : Set K))) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd hRn
   have hq1 : ¬ r ∣ 2 ^ f₀ - 1 := by
     intro h
     have h1 := (hppd 1).1
     rw [pow_one] at h1
     have h2 := h1.1 h
     exact absurd (Nat.le_of_dvd one_pos h2) (by omega)
-  have hdr : padicValNat r (lieOrderDivisor .PSL n (2 ^ f₀)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hq1 (h.trans (Nat.gcd_dvd_right n (2 ^ f₀ - 1))))
+  have hdr : padicValNat r (lieOrderDivisor .PSL n (2 ^ f₀)) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd
+      (fun h => hq1 (h.trans (Nat.gcd_dvd_right n (2 ^ f₀ - 1))))
   have hrn : r ∣ lieOrderNumerator .PSL n (2 ^ f₀) := by
     have hmem : n ∈ Finset.Icc 2 n := Finset.mem_Icc.2 ⟨hn2, le_rfl⟩
     have h1 : r ∣ (2 ^ f₀) ^ n - 1 := ((hppd n).1).2 (dvd_refl n)
@@ -108,8 +111,8 @@ theorem twoLocalWhen_PSL : TwoLocalWhen .PSL (fun n f₀ => ¬ IsExcRow .PSL n f
       omega
     have := Nat.one_lt_pow hj2 hq2
     omega
-  rw [hv0, hdr, zero_add]
-  exact one_le_padicValNat_of_dvd hnum0 hrn
+  rw [hv0, hdr, zero_add, Nat.padicValNat_def]
+  exact one_le_multiplicity_of_dvd hnum0 hrn
 
 end KFAE
 

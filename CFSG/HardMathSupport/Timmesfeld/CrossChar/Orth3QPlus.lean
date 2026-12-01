@@ -42,7 +42,7 @@ theorem orth3_layer_inner_le (hinj : Function.Injective
     · rintro ⟨k, hk, rfl⟩
       refine ⟨⟨k, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-      rw [← map_mul, ← map_mul, hk]
+      exact hk.map (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))
   have h1 : (CFSG.layer ↥S).map S.subtype ≤ ⁅S, S⁆ := by
     refine (Subgroup.map_mono (layer_le_commutator_top_orth ↥S)).trans ?_
     rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]

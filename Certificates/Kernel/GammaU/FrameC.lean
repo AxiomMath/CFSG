@@ -228,7 +228,7 @@ theorem facts_of {i : Nat} (hi : i < 32) {PG : List Nat} {NA NN NN2 LT RW RWi : 
       mul_mem (hPG x hx).2 (CFSG.KD.GUF.dt_mem hj hTj).1
     obtain ⟨M, hM, hMx, hE⟩ := cvAt_spec hcvAt hN' hw hNg hW
       (A := autP x * CFSG.KD.GUBB.TD j)
-      (fun v => by rw [LinearEquiv.mul_apply, hTj v, (hPG x hx).1]) hWg hAg d0_facts
+      (fun v => by rw [mul_apply_eq_comp, hTj v, (hPG x hx).1]) hWg hAg d0_facts
     refine ⟨M, hM, ?_, _, hj', hE, fun c hc => ?_⟩
     · rw [ha0, (hPG x hx).1.apply_code]
       exact hMx

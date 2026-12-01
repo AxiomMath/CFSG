@@ -370,10 +370,11 @@ private theorem padicValNat_YL (h : Core12 A L) (hne : oTwoUpper (A ⊓ L) ≠ �
   have h3 := three_dvd_card_oTwoUpper h.exp3 (inf_le_left : A ⊓ L ≤ A) hne
   have h9 : ¬ 9 ∣ Nat.card ↥(oTwoUpper (A ⊓ L)) :=
     not_nine_dvd_of_le_L h (hYLA.trans inf_le_left) (hYLA.trans inf_le_right)
-  have h1 : 1 ≤ padicValNat 3 (Nat.card ↥(oTwoUpper (A ⊓ L))) :=
-    one_le_padicValNat_of_dvd hpos.ne' h3
-  have h2 : ¬ 2 ≤ padicValNat 3 (Nat.card ↥(oTwoUpper (A ⊓ L))) := fun h2 =>
-    h9 (by simpa using (padicValNat_dvd_iff_le hpos.ne').mpr h2)
+  have h1 : 1 ≤ multiplicity 3 (Nat.card ↥(oTwoUpper (A ⊓ L))) :=
+    one_le_multiplicity_of_dvd hpos.ne' h3
+  have h2 : ¬ 2 ≤ multiplicity 3 (Nat.card ↥(oTwoUpper (A ⊓ L))) := fun h2 =>
+    h9 (by simpa using (multiplicity_dvd_iff_le hpos.ne').mpr h2)
+  rw [Nat.padicValNat_def]
   omega
 
 omit [Finite G] in
@@ -396,8 +397,9 @@ private theorem card_range_le_three {H Q : Type*} [Group H] [Finite H] [Group Q]
   have hP : IsPGroup 3 ↥f.range := fun g => ⟨1, Subtype.ext (by simpa using hQ g)⟩
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hd : 3 ^ k ∣ Nat.card H := hk ▸ Subgroup.card_range_dvd f
-  have hk1 : k ≤ 1 :=
-    ((padicValNat_dvd_iff_le (Nat.card_pos (α := H)).ne').mp hd).trans hH
+  have hk1 : k ≤ 1 := by
+    have hH' : multiplicity 3 (Nat.card H) ≤ 1 := by rwa [Nat.padicValNat_def] at hH
+    exact ((multiplicity_dvd_iff_le (Nat.card_pos (α := H)).ne').mp hd).trans hH'
   rw [hk]
   calc 3 ^ k ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) hk1
     _ = 3 := by norm_num
@@ -512,7 +514,9 @@ theorem core15312Two (h : Core12 A L) (hAO : oTwoUpper A = A) (hrankA : CFSG.Ope
   have h9 : ¬ 9 ∣ Nat.card ↥(oTwoUpper (centralizerSection A L (pCoreOf 2 L))) := not_nine_dvd_of_le_K h hrankA (oTwoUpper_le _)
   have hYCle : padicValNat 3 (Nat.card ↥(oTwoUpper (centralizerSection A L (pCoreOf 2 L)))) ≤ 1 := by
     by_contra hcon
-    exact h9 (by simpa using (padicValNat_dvd_iff_le hYCpos.ne').mpr (by omega : 2 ≤ padicValNat 3 (Nat.card ↥(oTwoUpper (centralizerSection A L (pCoreOf 2 L))))))
+    rw [Nat.padicValNat_def] at hcon
+    have h2 : 2 ≤ multiplicity 3 (Nat.card ↥(oTwoUpper (centralizerSection A L (pCoreOf 2 L)))) := by omega
+    exact h9 (by simpa using (multiplicity_dvd_iff_le hYCpos.ne').mpr h2)
   have hc3 : c ≤ 3 := hc hYCle
   have hQ9 := card_Q_ge_nine hstruct
   have hcge : 3 ≤ c := by
@@ -528,8 +532,9 @@ theorem core15312Two (h : Core12 A L) (hAO : oTwoUpper A = A) (hrankA : CFSG.Ope
     have : 3 ∣ c := by rw [hck]; exact dvd_pow_self 3 hk1
     exact this.trans hcdvd
   have hYC1 : padicValNat 3 (Nat.card ↥(oTwoUpper (centralizerSection A L (pCoreOf 2 L)))) = 1 := by
-    have : 1 ≤ padicValNat 3 (Nat.card ↥(oTwoUpper (centralizerSection A L (pCoreOf 2 L)))) := one_le_padicValNat_of_dvd hYCpos.ne' h3
-    omega
+    rw [Nat.padicValNat_def]
+    exact le_antisymm (by rw [Nat.padicValNat_def] at hYCle; exact hYCle)
+      (one_le_multiplicity_of_dvd hYCpos.ne' h3)
   refine ⟨A_eq_sup h hAO, hYL, hYC1, ?_⟩
   rcases hstruct with hE | ⟨-, hcard, -⟩
   · exact hE

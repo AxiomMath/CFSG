@@ -361,7 +361,7 @@ theorem radU5_mul (v w : (Sec13.traceQ2 2).ker × (Sec13.traceQ2 2).ker) :
     radU5 v * radU5 w = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [radU5, isoMatU5₁, isoMatU5₂, mul_apply, Fin.sum_univ_five, CharTwo.add_self_eq_zero]
+    simp [radU5, isoMatU5₁, isoMatU5₂, CharTwo.add_self_eq_zero]
 
 theorem eq_one_of_sq_eq_one_char_two {x : 𝕂} (h : x ^ 2 = 1) : x = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -409,7 +409,13 @@ theorem unitary_one_add_radU5 (v : (Sec13.traceQ2 2).ker × (Sec13.traceQ2 2).ke
         noncomm_ring
     _ = 1 := by rw [h2, radU5_mul, add_zero, add_zero]
 
-theorem four_le_pRank_projSU_five_two [Finite (projSU 5 2 2)] :
+instance Item21Early2ProofTwoRank_finite_projSU_five_two : Finite (projSU 5 2 2) := by
+  have : Finite (Matrix.ProjGenLinGroup (Fin 5) (GaloisField 2 (2 * 2))) := by
+    unfold Matrix.ProjGenLinGroup
+    infer_instance
+  exact Subtype.finite
+
+theorem four_le_pRank_projSU_five_two :
     4 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (projSU 5 2 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle := Sec13.le_card_ker_traceQ2 2 (by norm_num)

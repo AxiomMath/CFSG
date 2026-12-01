@@ -26,7 +26,7 @@ theorem rootEnd_comp_eq_zero_of_orthogonal {Q : QuadraticForm K E} {a b a' b' : 
       ∀ y ∈ Submodule.span K ({a', b'} : Set E), polar Q x y = 0) :
     rootEnd Q a b * rootEnd Q a' b' = 0 := by
   ext x
-  rw [Module.End.mul_apply, rootEnd_apply]
+  rw [mul_apply_eq_comp, rootEnd_apply]
   have hy : rootEnd Q a' b' x ∈ Submodule.span K ({a', b'} : Set E) :=
     range_rootEnd_le_span Q a' b' ⟨x, rfl⟩
   have hb0 : polar Q (rootEnd Q a' b' x) b = 0 := by
@@ -44,7 +44,7 @@ theorem rootEnd_comp_eq_zero_of_orthogonal' {Q : QuadraticForm K E} {a b a' b' :
       ∀ y ∈ Submodule.span K ({a', b'} : Set E), polar Q x y = 0) :
     rootEnd Q a' b' * rootEnd Q a b = 0 := by
   ext x
-  rw [Module.End.mul_apply, rootEnd_apply]
+  rw [mul_apply_eq_comp, rootEnd_apply]
   have hx : rootEnd Q a b x ∈ Submodule.span K ({a, b} : Set E) :=
     range_rootEnd_le_span Q a b ⟨x, rfl⟩
   have hb0 : polar Q (rootEnd Q a b x) b' = 0 :=

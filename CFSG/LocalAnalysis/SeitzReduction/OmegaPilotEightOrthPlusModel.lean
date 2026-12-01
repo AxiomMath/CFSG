@@ -194,14 +194,14 @@ theorem exists_leviFix_eichler_of_commute (h₁₂ : P₁.Orth P₂) {H : Subgro
   rw [haM'] at a1 a2
   have hhO : a⁻¹ * g ∈ TauCeti.QuadraticMap.orthogonalGroup Q := mul_mem (inv_mem haL.1.1) hgO
   have h1 : (a⁻¹ * g) P₁.e = P₁.e := by
-    rw [LinearEquiv.mul_apply, g1, ← a1, LinearEquiv.inv_apply_apply']
+    rw [mul_apply_eq_comp, g1, ← a1, LinearEquiv.inv_apply_apply']
   have h2 : (a⁻¹ * g) P₂.e = P₂.e := by
-    rw [LinearEquiv.mul_apply, g2, ← a2, LinearEquiv.inv_apply_apply']
+    rw [mul_apply_eq_comp, g2, ← a2, LinearEquiv.inv_apply_apply']
   have hhU : ∀ u ∈ spanU₄ P₁ P₂, (a⁻¹ * g) u ∈ spanU₄ P₁ P₂ := fun u hu =>
     rootLevi_apply_mem_spanU₄ h₁₂ (inv_mem haL) (hgU u hu)
   obtain ⟨γ, hγ⟩ := exists_eichler_of_fix_e h₁₂ hhO h1 h2 hhU
   refine ⟨a, ha, γ, fun u hu => ?_⟩
-  rw [← hγ u hu, LinearEquiv.mul_apply, LinearEquiv.apply_inv_apply']
+  rw [← hγ u hu, mul_apply_eq_comp, LinearEquiv.apply_inv_apply']
 
 theorem leviFix_commute_eichler (h₁₂ : P₁.Orth P₂) {H : Subgroup (V ≃ₗ[K] V)}
     (hE : ∀ u w : V, eichler Q u w ∈ H) {a : V ≃ₗ[K] V} (ha : a ∈ leviFix H P₁ P₂) (γ : K) :
@@ -250,7 +250,7 @@ theorem mul_apply_eq_of_agree {f₁ f₂ g₁ g₂ : V ≃ₗ[K] V} (hf₂ : ∀
     (h₁ : ∀ u ∈ U, f₁ u = g₁ u) (h₂ : ∀ u ∈ U, f₂ u = g₂ u) :
     ∀ u ∈ U, (f₁ * f₂) u = (g₁ * g₂) u := by
   intro u hu
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h₁ _ (hf₂ u hu), h₂ u hu]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h₁ _ (hf₂ u hu), h₂ u hu]
 
 theorem commutator_apply_eq_of_agree {f₁ f₂ g₁ g₂ : V ≃ₗ[K] V}
     (hf₁' : ∀ u ∈ U, f₁⁻¹ u ∈ U) (hf₂ : ∀ u ∈ U, f₂ u ∈ U) (hf₂' : ∀ u ∈ U, f₂⁻¹ u ∈ U)
@@ -566,7 +566,7 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
       have key : ∀ w, InW (plusPair K 0) (flipPair (plusPair K 1)) w → φ (s * n * s⁻¹) w = w := by
         intro w hw
         have hw' := hpresW _ hsi w hw
-        rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
           hfixW n hn _ hw', LinearEquiv.apply_inv_apply']
       exact ⟨⟨key _ a1, key _ a2⟩, key _ b1, key _ b2⟩
   have hJ0A : leviFixBar (plusPair K 0) (plusPair K 1) ≤
@@ -603,7 +603,7 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
     have hbW : ∀ w, InW (plusPair K 0) (flipPair (plusPair K 1)) w → φ b w = w := by
       intro w hw
       have h1 := hsW w hw
-      rw [hjb, map_mul, LinearEquiv.mul_apply] at h1
+      rw [hjb, map_mul, mul_apply_eq_comp] at h1
       have h2 : φ j w = w := hjW w (inW_flip_iff.mp hw)
       exact (φ j).injective (h1.trans h2.symm)
     obtain ⟨⟨c1, c2⟩, c3, c4⟩ := (mem_map_projHom_iff hQ').mp hb
@@ -632,7 +632,7 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
       rwa [show φ (plusZ K) = eichler (coordinateQuadPlus 4 K) (plusPair K 0).e
         (flipPair (plusPair K 1)).e from projLift_plusZ hQ'] at h
     obtain ⟨a, ha, γ, hγ⟩ := exists_leviFix_eichler_of_commute h₁₂ hE hgO hgc (hpres_r r hr)
-    exact ⟨a, ha, γ, fun u hu => by rw [LinearEquiv.mul_apply]; exact hγ u hu⟩
+    exact ⟨a, ha, γ, fun u hu => by rw [mul_apply_eq_comp]; exact hγ u hu⟩
   let HA : Subgroup (matrixProjectiveDerived (coordinateQuadPlus 4 K)) :=
     { carrier := {r | ∃ a ∈ leviFix (orthDerived (coordinateQuadPlus 4 K)) (plusPair K 0)
         (flipPair (plusPair K 1)), ∀ u ∈ spanU₄ (plusPair K 0) (flipPair (plusPair K 1)),
@@ -640,7 +640,7 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
       mul_mem' := by
         rintro r₁ r₂ ⟨c₁, hc₁, e₁⟩ ⟨c₂, hc₂, e₂⟩
         refine ⟨c₁ * c₂, mul_mem hc₁ hc₂, fun u hu => ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, e₂ u hu,
+        rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, e₂ u hu,
           e₁ _ (rootLevi_apply_mem_spanU₄ h₁₂ (mem_leviFix.mp hc₂).2.1 hu)]
       one_mem' := ⟨1, one_mem _, fun u _ => by rw [map_one]⟩
       inv_mem' := by
@@ -690,8 +690,8 @@ theorem le_centralizer_of_model_plusB (hq : 4 ≤ Nat.card K)
     have hw := inW_sub_uPart h₁₂ x
     have hu := uPart_mem_spanU₄ (P₁ := plusPair K 0) (P₂ := flipPair (plusPair K 1)) x
     have hcs := LinearEquiv.congr_fun hsc (uPart (plusPair K 0) (flipPair (plusPair K 1)) x)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hcs
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hcs
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       eq_sub_uPart_add (P₁ := plusPair K 0) (P₂ := flipPair (plusPair K 1)) x,
       map_add, map_add, map_add, map_add, hsW _ (inW_flip_iff.mp hw),
       hsW _ (inW_flip_iff.mp (hrW _ hw)), hcr _ (hsU _ hu), hcr _ hu, hcs]

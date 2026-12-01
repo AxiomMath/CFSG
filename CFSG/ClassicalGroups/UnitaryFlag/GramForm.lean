@@ -49,7 +49,7 @@ variable {r ε K}
 theorem hypGram_apply (a b : HypIndex r ε) :
     hypGram r ε K a b = if b = hypPartner a then 1 else 0 := by
   rcases a with i | k | i <;> rcases b with j | l | j <;>
-    simp [hypGram, one_apply, eq_comm]
+    simp [hypGram, Matrix.one_apply, eq_comm]
 
 @[simp] theorem hypGram_inl_inl (i j : Fin r) : hypGram r ε K (.inl i) (.inl j) = 0 := by
   simp [hypGram]
@@ -60,7 +60,7 @@ theorem hypGram_apply (a b : HypIndex r ε) :
 
 @[simp] theorem hypGram_inl_inr_inr (i j : Fin r) :
     hypGram r ε K (.inl i) (.inr (.inr j)) = if i = j then 1 else 0 := by
-  simp [hypGram, one_apply]
+  simp [hypGram, Matrix.one_apply]
 
 @[simp] theorem hypGram_inr_inl_inl (k : Fin ε) (j : Fin r) :
     hypGram r ε K (.inr (.inl k)) (.inl j) = 0 := by
@@ -68,7 +68,7 @@ theorem hypGram_apply (a b : HypIndex r ε) :
 
 @[simp] theorem hypGram_inr_inl_inr_inl (k l : Fin ε) :
     hypGram r ε K (.inr (.inl k)) (.inr (.inl l)) = if k = l then 1 else 0 := by
-  simp [hypGram, one_apply]
+  simp [hypGram, Matrix.one_apply]
 
 @[simp] theorem hypGram_inr_inl_inr_inr (k : Fin ε) (j : Fin r) :
     hypGram r ε K (.inr (.inl k)) (.inr (.inr j)) = 0 := by
@@ -76,7 +76,7 @@ theorem hypGram_apply (a b : HypIndex r ε) :
 
 @[simp] theorem hypGram_inr_inr_inl (i j : Fin r) :
     hypGram r ε K (.inr (.inr i)) (.inl j) = if i = j then 1 else 0 := by
-  simp [hypGram, one_apply]
+  simp [hypGram, Matrix.one_apply]
 
 @[simp] theorem hypGram_inr_inr_inr_inl (i : Fin r) (l : Fin ε) :
     hypGram r ε K (.inr (.inr i)) (.inr (.inl l)) = 0 := by
@@ -92,11 +92,11 @@ theorem hypGram_mulVec (y : HypIndex r ε → K) (a : HypIndex r ε) :
 
 theorem hypGram_mul_apply (M : Matrix (HypIndex r ε) (HypIndex r ε) K) (a b : HypIndex r ε) :
     (hypGram r ε K * M) a b = M (hypPartner a) b := by
-  simp [mul_apply, hypGram_apply]
+  simp [Matrix.mul_apply, hypGram_apply]
 
 theorem mul_hypGram_apply (M : Matrix (HypIndex r ε) (HypIndex r ε) K) (a b : HypIndex r ε) :
     (M * hypGram r ε K) a b = M a (hypPartner b) := by
-  simp only [mul_apply, hypGram_apply, mul_ite, mul_one, mul_zero]
+  simp only [Matrix.mul_apply, hypGram_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (hypPartner b)]
   · simp
   · intro c _ hc
@@ -107,7 +107,7 @@ theorem mul_hypGram_apply (M : Matrix (HypIndex r ε) (HypIndex r ε) K) (a b : 
 
 theorem hypGram_mul_self : hypGram r ε K * hypGram r ε K = 1 := by
   ext a b
-  rw [hypGram_mul_apply, hypGram_apply, hypPartner_hypPartner, one_apply]
+  rw [hypGram_mul_apply, hypGram_apply, hypPartner_hypPartner, Matrix.one_apply]
   by_cases hab : a = b <;> simp [hab, eq_comm]
 
 theorem hypGram_transpose : (hypGram r ε K)ᵀ = hypGram r ε K := by

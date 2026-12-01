@@ -39,7 +39,7 @@ theorem one_le_finrank_commSpace [FiniteDimensional K V] {g : V ≃ₗ[K] V} (hg
   ext v
   have hv : g v - v ∈ commSpace g := sub_mem_commSpace g v
   rw [hbot, Submodule.mem_bot, sub_eq_zero] at hv
-  rw [hv, LinearEquiv.coe_one, id]
+  rw [hv, FunLike.coe_one_eq_id, id]
 
 @[expose] def toQuadForm (Q : QuadraticForm K V) (hQ : Q.polarBilin.Nondegenerate) :
     CFSG.LieType.BorelTits.QuadForm K V where
@@ -84,7 +84,7 @@ theorem map_add_eq (Q : QuadraticForm K V) (x y : V) : Q (x + y) = Q x + Q y + p
   rw [polar]; ring
 
 theorem apply_apply_of_mul_self {t : V ≃ₗ[K] V} (htt : t * t = 1) (v : V) : t (t v) = v := by
-  rw [← LinearEquiv.mul_apply, htt, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, htt, FunLike.coe_one_eq_id, id]
 
 theorem polar_apply_eq_polar_apply {Q : QuadraticForm K V} {t : V ≃ₗ[K] V}
     (hO : t ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (htt : t * t = 1) (x y : V) :

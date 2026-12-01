@@ -1,7 +1,7 @@
 module
 
 public import TauCeti.AlgebraicGeometry.IrreducibleOfConnectedDomainStalk
-public import TauCeti.AlgebraicGeometry.Scheme.RegularLocalRing
+public import TauCeti.AlgebraicGeometry.Scheme.Regular.LocalRing
 public import TauCeti.RingTheory.Smooth.Regular
 
 public section

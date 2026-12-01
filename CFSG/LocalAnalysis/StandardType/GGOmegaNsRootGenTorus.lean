@@ -36,20 +36,20 @@ private theorem noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq ι] (s :
         refine Finset.noncommProd_induction s g hcomm' (fun y => y x = x) ?_
           rfl ?_
         · intro u v hu hv
-          rw [LinearEquiv.mul_apply, hv, hu]
+          rw [mul_apply_eq_comp, hv, hu]
         · intro i hi
           exact h i (Finset.mem_insert_of_mem hi) fun hia => ha (hia ▸ hi)
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
     · have hcs : c ∈ s := by
         rcases Finset.mem_insert.mp hc with hca | hcs
         · exact absurd hca.symm hac
         · exact hcs
       have h1 : (s.noncommProd g hcomm') x = g c x :=
         ih hcomm' hcs fun i hi hic => h i (Finset.mem_insert_of_mem hi) hic
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
       have hcomm_ac : Commute (g a) (g c) :=
         hcomm (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hcs) hac
-      rw [← LinearEquiv.mul_apply, hcomm_ac.eq, LinearEquiv.mul_apply,
+      rw [← mul_apply_eq_comp, hcomm_ac.eq, mul_apply_eq_comp,
         h a (Finset.mem_insert_self a s) hac]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -57,7 +57,7 @@ private theorem pow_apply_eq_of_apply_eq {g : V ≃ₗ[F] V} {x : V} (h : g x = 
     (g ^ n) x = x := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, h, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
 
 private theorem tau_mem_closure_image_of_eq_one {G : Type*} [Group G] {p k : ℕ} [NeZero p]
     (τ : (Fin k → Multiplicative (ZMod p)) →* G) (e' : Fin k → G)

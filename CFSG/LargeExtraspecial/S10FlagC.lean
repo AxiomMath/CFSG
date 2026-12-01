@@ -141,7 +141,7 @@ theorem width_le_finrank_Wstar (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F 
     sup_le inf_le_right (Vt_le_Wt X.H X.ht1)
   have hrm : ∀ v, (r : S.Qt ≃ₗ[ZMod 2] S.Qt) (((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := fun v => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
       hρm]
     congr 2
     group
@@ -153,7 +153,7 @@ theorem width_le_finrank_Wstar (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F 
     refine sup_le_sup ?_ ?_
     · rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
       refine ⟨(r : S.Qt ≃ₗ[ZMod 2] S.Qt) w, apply_mem_Wt X.H r.2 (hUW hw), ?_⟩
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub, hrm]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hrm]
     · rintro _ ⟨v, hv, rfl⟩
       exact apply_mem_Vt_of_mem_Rbar X.haQ r.2 hv
   have h1 := Submodule.finrank_mono hle

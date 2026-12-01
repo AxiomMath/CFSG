@@ -26,13 +26,13 @@ theorem subgroup_dihedralGroup {k : ℕ} [NeZero k] (Y : Subgroup (DihedralGroup
   classical
   set R : Subgroup (DihedralGroup k) := zpowers (DihedralGroup.r 1) with hR
   have : IsCyclic ↥(Y ⊓ R) := Subgroup.isCyclic_of_le (inf_le_right : Y ⊓ R ≤ R)
-  obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (Y ⊓ R)).1 inferInstance
+  obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (Y ⊓ R)).1 inferInstance
   have hρmem : ρ ∈ Y ⊓ R := hρ ▸ mem_zpowers ρ
   have hρY : ρ ∈ Y := hρmem.1
   have hρR : ρ ∈ R := hρmem.2
   by_cases hYR : Y ≤ R
   · left
-    exact (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).2 ⟨ρ, hρ.trans (inf_eq_left.2 hYR)⟩
+    exact (Subgroup.isCyclic_iff_exists_zpowers_eq Y).2 ⟨ρ, hρ.trans (inf_eq_left.2 hYR)⟩
   obtain ⟨s, hsY, hsR⟩ := IsConcreteLE.not_le_iff_exists.1 hYR
   obtain ⟨j, rfl⟩ : ∃ j, s = DihedralGroup.sr j := by
     cases s with

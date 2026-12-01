@@ -287,7 +287,7 @@ theorem eq_one_or_eq_neg_one_of_mem_center_fiveReflectionGroup (k : ℕ) (ε π 
     intro x
     have := congrArg
       (fun e : (Fin (k + 1) → ZMod 5) ≃ₗ[ZMod 5] (Fin (k + 1) → ZMod 5) => e x) hgL2
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   let Vp : Submodule (ZMod 5) (Fin (k + 1) → ZMod 5) :=
     { carrier := {x | gL x = x}
       zero_mem' := by show gL 0 = 0; simp

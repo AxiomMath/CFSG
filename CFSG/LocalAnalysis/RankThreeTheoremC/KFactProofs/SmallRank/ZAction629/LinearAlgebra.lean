@@ -31,7 +31,7 @@ theorem linAlg_neg_one_ne {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : (-1 : ZMod 
 theorem linAlg_sq_apply {k V : Type} [Field k] [AddCommGroup V] [Module k V]
     {x : Module.End k V} (hx : x * x = -1) (w : V) : x (x w) = -w := by
   have := LinearMap.congr_fun hx w
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem linAlg_eig {k V : Type} [Field k] [AddCommGroup V] [Module k V] {x : Module.End k V}
     {v : V} (hv : v ≠ 0) (h : ¬ LinearIndependent k ![v, x v]) :
@@ -82,7 +82,7 @@ theorem linAlg_li_or {k V : Type} [Field k] [AddCommGroup V] [Module k V]
     rw [hc, map_smul, hd, smul_smul]
   have hanti : y (x v) = -(x (y v)) := by
     have := LinearMap.congr_fun hyx v
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hsum : (c * d + d * c) • v = 0 := by
     rw [add_smul, ← hyx', ← hxy, hanti, neg_add_cancel]
   have hsum' : c * d + d * c = 0 := (smul_eq_zero.mp hsum).resolve_right hv
@@ -112,7 +112,7 @@ theorem linAlg_scalar_of_li_x {k V : Type} [Field k] [AddCommGroup V] [Module k 
   have hB1 : B 1 = x v := by simp [hB]
   have hc1 : c (x v) = x (c v) := by
     have := LinearMap.congr_fun hcx v
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   obtain ⟨a, b, hcv⟩ : ∃ a b : k, c v = a • v + b • x v := by
     refine ⟨B.repr (c v) 0, B.repr (c v) 1, ?_⟩
     have hsum := B.sum_repr (c v)
@@ -137,11 +137,11 @@ theorem linAlg_scalar_of_li_x {k V : Type} [Field k] [AddCommGroup V] [Module k 
     exact neg_eq_zero.mp this.symm
   have hanti : y (x v) = -(x (y v)) := by
     have := LinearMap.congr_fun hyx v
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hb : b = 0 := by
     have e1 : c (y v) = y (c v) := by
       have := LinearMap.congr_fun hcy v
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have e2 : c (y v) = a • y v + b • x (y v) := by
       rw [hc_eq]
       simp
@@ -289,21 +289,21 @@ theorem bridge_endos [Fact (∀ a ∈ F, ∀ b ∈ F, a * b = b * a)]
   refine ⟨X, Y, hX, hY, ?_, ?_, ?_⟩
   · apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, LinearMap.neg_apply, one_apply_eq_self]
     apply Additive.toMul.injective
     apply Subtype.ext
     rw [bridge_neg, hX, hX, ← hx2 _ (Additive.toMul v).2]
     group
   · apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, LinearMap.neg_apply, one_apply_eq_self]
     apply Additive.toMul.injective
     apply Subtype.ext
     rw [bridge_neg, hY, hY, ← hy2 _ (Additive.toMul v).2]
     group
   · apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, LinearMap.neg_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, LinearMap.neg_apply, mul_apply_eq_comp]
     apply Additive.toMul.injective
     apply Subtype.ext
     have hmem : y * ((Additive.toMul v : F) : K) * y⁻¹ ∈ F :=
@@ -346,7 +346,7 @@ theorem FData.scalar_of_card_sq_aux (hF : FData f F) (hLA : LAScalar f) (hcard :
   have hCX : C * X = X * C := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     apply Additive.toMul.injective
     apply Subtype.ext
     simp only [hX, hC]
@@ -354,7 +354,7 @@ theorem FData.scalar_of_card_sq_aux (hF : FData f F) (hLA : LAScalar f) (hcard :
   have hCY : C * Y = Y * C := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     apply Additive.toMul.injective
     apply Subtype.ext
     simp only [hY, hC]
@@ -368,7 +368,7 @@ theorem FData.scalar_of_card_sq_aux (hF : FData f F) (hLA : LAScalar f) (hcard :
   obtain ⟨μ, hμ⟩ := hLA (Additive F) hrank X Y C hXX hYY hYX hCX hCY
   refine ⟨μ.val, fun a ha => ?_⟩
   have h2 : C (Additive.ofMul (⟨a, ha⟩ : F)) = μ.val • Additive.ofMul (⟨a, ha⟩ : F) := by
-    rw [hμ, LinearMap.smul_apply, Module.End.one_apply]
+    rw [hμ, LinearMap.smul_apply, one_apply_eq_self]
     exact bridge_smul μ _
   have h3 : ((Additive.toMul (C (Additive.ofMul (⟨a, ha⟩ : F))) : F) : K) = c * a * c⁻¹ :=
     hC _

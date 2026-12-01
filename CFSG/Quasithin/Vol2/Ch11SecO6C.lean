@@ -36,13 +36,13 @@ theorem exists_smul_of_commute [FiniteDimensional k V] (hV : Module.finrank k V 
       exact ⟨_, _, h.symm⟩
     have hST : S (T v) = T (S v) := by
       have := congrArg (fun f : Module.End k V => f v) hS
-      simpa [Module.End.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     refine ⟨a, c, b.ext (Fin.forall_fin_two.mpr ⟨?_, ?_⟩)⟩
     · rw [hb0, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-        Module.End.one_apply]
+        one_apply_eq_self]
       exact hSv
     · rw [hb1, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-        Module.End.one_apply, hST, hSv, map_add, map_smul, map_smul]
+        one_apply_eq_self, hST, hSv, map_add, map_smul, map_smul]
   obtain ⟨a₁, c₁, rfl⟩ := key A hA
   obtain ⟨a₂, c₂, rfl⟩ := key B hB
   apply hAB
@@ -143,7 +143,7 @@ theorem linV_ofMul (β : MulAut X) (v : ↥(CFSG.pCore r X) ⧸ frattini ↥(CFS
 
 theorem linV_mul (β γ : MulAut X) : linV r (β * γ) = linV r β * linV r γ := by
   ext w
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   change Additive.ofMul (autV r (β * γ) w.toMul) = Additive.ofMul (autV r β (autV r γ w.toMul))
   rw [autV_mul]
   rfl
@@ -161,13 +161,13 @@ theorem actsScalar_iff_linV (β : MulAut X) (k : ℕ) :
   · intro h
     ext w
     obtain ⟨d, hd⟩ := QuotientGroup.mk_surjective w.toMul
-    rw [LinearMap.smul_apply, Module.End.one_apply, Nat.cast_smul_eq_nsmul]
+    rw [LinearMap.smul_apply, one_apply_eq_self, Nat.cast_smul_eq_nsmul]
     change Additive.ofMul (autV r β w.toMul) = k • w
     rw [← hd, h d, ofMul_pow, hd]
     rfl
   · intro h d
     have h1 := congrArg (fun f => f (Additive.ofMul (d : ↥(CFSG.pCore r X) ⧸ _))) h
-    simp only [LinearMap.smul_apply, Module.End.one_apply, Nat.cast_smul_eq_nsmul,
+    simp only [LinearMap.smul_apply, one_apply_eq_self, Nat.cast_smul_eq_nsmul,
       linV_ofMul] at h1
     rw [← ofMul_pow] at h1
     exact Additive.ofMul.injective h1
@@ -254,7 +254,7 @@ theorem actsScalar_sign {α : MulAut X} {k : ℕ} (hk : ActsScalar r α k)
     rw [pow_two, linV_mul, hk, smul_mul_smul_comm, mul_one]
   have hsq : ((k : ZMod r) * k - 1) • w = 0 := by
     have h := congrArg (fun f => f w) (hsq'.symm.trans h2)
-    simp only [LinearMap.smul_apply, Module.End.one_apply, Nat.cast_one, one_smul] at h
+    simp only [LinearMap.smul_apply, one_apply_eq_self, Nat.cast_one, one_smul] at h
     rw [sub_smul, h, one_smul, sub_self]
   rcases smul_eq_zero.mp hsq with h | h
   · have h' : ((k : ZMod r) - 1) * ((k : ZMod r) + 1) = 0 := by

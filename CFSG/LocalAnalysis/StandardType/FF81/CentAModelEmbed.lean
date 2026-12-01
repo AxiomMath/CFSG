@@ -272,44 +272,44 @@ theorem piStd_conj_betaStd (k : ℕ) :
   rw [caEmb_conj_apply]
   rcases i with a | m | c <;> rcases j with a' | m' | c'
   ·
-    try fin_cases a
-    try fin_cases a'
+    fin_cases a
+    fin_cases a'
     simp [caEmb_piPerm_A, betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
       CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
   ·
     by_cases hm' : m' = (Fin.last k).castSucc
     · subst hm'
-      try fin_cases a
+      fin_cases a
       simp [caEmb_piPerm_A, caEmb_piPerm_BK, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
         lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
     · by_cases hm2' : m' = Fin.last (k + 1)
       · subst hm2'
-        try fin_cases a
+        fin_cases a
         simp [caEmb_piPerm_A, caEmb_piPerm_BL, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
           lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
       ·
-        try fin_cases a
+        fin_cases a
         simp [caEmb_piPerm_A, caEmb_piPerm_fixed k hm' hm2', Ne.symm hm2',
           betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
           CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
   ·
-    try fin_cases a
-    try fin_cases c'
+    fin_cases a
+    fin_cases c'
     simp [caEmb_piPerm_A, caEmb_piPerm_C, betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
       CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo, Ne.symm hne]
   ·
     by_cases hm : m = (Fin.last k).castSucc
     · subst hm
-      try fin_cases a'
+      fin_cases a'
       simp [caEmb_piPerm_BK, caEmb_piPerm_A, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
         lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
     · by_cases hm2 : m = Fin.last (k + 1)
       · subst hm2
-        try fin_cases a'
+        fin_cases a'
         simp [caEmb_piPerm_BL, caEmb_piPerm_A, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
           lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
       ·
-        try fin_cases a'
+        fin_cases a'
         simp [caEmb_piPerm_fixed k hm hm2, caEmb_piPerm_A, hm2, betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
           CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
   ·
@@ -357,41 +357,41 @@ theorem piStd_conj_betaStd (k : ℕ) :
   ·
     by_cases hm : m = (Fin.last k).castSucc
     · subst hm
-      try fin_cases c'
+      fin_cases c'
       simp [caEmb_piPerm_BK, caEmb_piPerm_C, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
         lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
     · by_cases hm2 : m = Fin.last (k + 1)
       · subst hm2
-        try fin_cases c'
+        fin_cases c'
         simp [caEmb_piPerm_BL, caEmb_piPerm_C, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
           lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
       ·
-        try fin_cases c'
+        fin_cases c'
         simp [caEmb_piPerm_fixed k hm hm2, caEmb_piPerm_C, hm, betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
           CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
   ·
-    try fin_cases a'
-    try fin_cases c
+    fin_cases a'
+    fin_cases c
     simp [caEmb_piPerm_C, caEmb_piPerm_A, betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
       CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo, hne]
   ·
     by_cases hm' : m' = (Fin.last k).castSucc
     · subst hm'
-      try fin_cases c
+      fin_cases c
       simp [caEmb_piPerm_C, caEmb_piPerm_BK, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
         lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
     · by_cases hm2' : m' = Fin.last (k + 1)
       · subst hm2'
-        try fin_cases c
+        fin_cases c
         simp [caEmb_piPerm_C, caEmb_piPerm_BL, betaStd, bStar, leviOne, coe_pairGL, coe_levi,
           lastTwo, CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
       ·
-        try fin_cases c
+        fin_cases c
         simp [caEmb_piPerm_C, caEmb_piPerm_fixed k hm' hm2', Ne.symm hm', betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
           CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
   ·
-    try fin_cases c
-    try fin_cases c'
+    fin_cases c
+    fin_cases c'
     simp [caEmb_piPerm_C, betaStd, bStar, leviOne, coe_pairGL, coe_levi, lastTwo,
       CFSG.LieType.Steinberg.Sp.blockMat, blk, Matrix.one_apply, betaTwo, rhoTwo]
 
@@ -558,7 +558,7 @@ theorem centralizer_bStar (k : ℕ) :
     · intro h
       have h' : x * MulAut.conj (piStd k) (betaStd (k + 2)) =
           MulAut.conj (piStd k) (betaStd (k + 2)) * x := by
-        simpa [MulAut.conj_apply] using h
+        simpa [MulAut.conj_apply] using h.eq
       calc (MulAut.conj (piStd k)).symm x * betaStd (k + 2)
           = (MulAut.conj (piStd k)).symm x *
               (MulAut.conj (piStd k)).symm

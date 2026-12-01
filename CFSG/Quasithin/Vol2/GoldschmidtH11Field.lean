@@ -72,7 +72,7 @@ theorem fieldAut_actHom (h : Nat.card F = 2 ^ (2 * a)) (ψ : F ≃+* F) (γ : SL
   apply hm_injective a
   have e : ∀ M : Matrix (Fin 2) (Fin 2) F, M.map ψ.toRingHom = M.map ψ := fun M => rfl
   simp only [hm_fieldAut, hm_actHom, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, e, frobPow_map, Matrix.map_mul, Matrix.transpose_map]
+    e, frobPow_map, Matrix.map_mul, Matrix.transpose_map]
 
 @[expose] noncomputable def sgEquiv (h : Nat.card F = 2 ^ (2 * a)) : F ≃+* F where
   toFun := sg a

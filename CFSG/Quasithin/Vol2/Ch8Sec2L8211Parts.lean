@@ -66,14 +66,14 @@ theorem isPGroup_ker_actTo {X V : Subgroup G} {P : Subgroup (MulAut V)}
   rw [ker_actTo_eq hX hP]
   exact hXC.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm
 
-theorem ker_actTo_le_pCore [Fact (Nat.Prime 2)] {X V : Subgroup G} {P : Subgroup (MulAut V)}
+theorem ker_actTo_le_pCore {X V : Subgroup G} {P : Subgroup (MulAut V)}
     (hX : X ≤ Subgroup.normalizer (V : Set G)) (hP : autOn X V = P)
     (hXC : IsPGroup 2 ↥(X ⊓ Subgroup.centralizer (V : Set G))) :
     (actTo hX hP).ker ≤ CFSG.pCore 2 ↥X :=
   CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker _)
     (isPGroup_ker_actTo hX hP hXC)
 
-theorem transfer_pCore [Fact (Nat.Prime 2)] [Finite G] {X V : Subgroup G}
+theorem transfer_pCore [Finite G] {X V : Subgroup G}
     {P : Subgroup (MulAut V)} (hX : X ≤ Subgroup.normalizer (V : Set G)) (hP : autOn X V = P)
     (hXC : IsPGroup 2 ↥(X ⊓ Subgroup.centralizer (V : Set G))) :
     (CFSG.pCore 2 ↥X).map (actTo hX hP) = CFSG.pCore 2 ↥P ∧

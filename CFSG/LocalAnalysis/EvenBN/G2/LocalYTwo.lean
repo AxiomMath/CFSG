@@ -678,7 +678,7 @@ theorem yamada_5_6_4 (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^
     have hyC₁ : y ∈ yamadaC₁ d t := hydef ▸ mul_mem (mul_mem hc hg) (inv_mem hc)
     have hyt : y ∈ centralizer ({t} : Set G) := by
       rw [mem_centralizer_singleton_iff, ← hy2]
-      group
+      exact (Commute.refl y).mul_right (Commute.refl y)
     have hyB : y ∈ d.D ⊔ zpowers t := by
       rw [← hC₁t]
       exact ⟨hyC₁, hyt⟩

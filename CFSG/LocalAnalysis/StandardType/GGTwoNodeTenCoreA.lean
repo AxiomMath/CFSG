@@ -25,13 +25,13 @@ theorem ggTen_sub_mem_span {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι :
   · intro w
     simp
   · intro g g' _ _ ihg ihg' w
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h1 := Submodule.add_mem _ (ihg (g' w)) (ihg' w)
     rwa [sub_add_sub_cancel] at h1
   · intro g _ ihg w
     have h1 := ihg (g⁻¹ w)
     have h2 : g (g⁻¹ w) = w := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     rw [h2] at h1
     rw [← neg_sub]

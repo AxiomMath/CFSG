@@ -142,7 +142,8 @@ theorem sup_zpowers_hyps (hS : Setup G D)
       CFSG.pCore 2 ↥(M ⊔ Subgroup.zpowers u) = ⊥ ∧
       fusionOddCore ↥(M ⊔ Subgroup.zpowers u) = ⊥ ∧
       (∀ N : Subgroup ↥(M ⊔ Subgroup.zpowers u), N.Normal → Group.IsSolvable N → N = ⊥) ∧
-      derivedSeries ↥(M ⊔ Subgroup.zpowers u) 1 = derivedSeries ↥(M ⊔ Subgroup.zpowers u) 2 := by
+      Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers u) 1 =
+        Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers u) 2 := by
   have hMna : ¬ IsMulCommutative M := not_isMulCommutative_of_ne_bot hrad hM.2.1
   have hle : M ≤ M ⊔ Subgroup.zpowers u := le_sup_left
   have hSY := setup_sup_zpowers hcls
@@ -183,7 +184,13 @@ theorem oddTranspListAlt_sup_zpowers (hD : OddTranspositionListInputClsDerivedEq
   obtain ⟨hord, hodd, hncl, hO2, hO, -, hder⟩ := sup_zpowers_hyps hS hrad hM hMs hcent hu hcls
   refine hD _ _ hord hodd hncl hO2 (hO ▸ bot_le) ?_
   have hsurj := QuotientGroup.mk'_surjective (Subgroup.center ↥(M ⊔ Subgroup.zpowers u))
-  rw [← map_derivedSeries_eq hsurj 1, ← map_derivedSeries_eq hsurj 2, hder]
+  change Subgroup.derivedSeries (↥(M ⊔ Subgroup.zpowers u) ⧸
+      Subgroup.center ↥(M ⊔ Subgroup.zpowers u)) 1 =
+    Subgroup.derivedSeries (↥(M ⊔ Subgroup.zpowers u) ⧸
+      Subgroup.center ↥(M ⊔ Subgroup.zpowers u)) 2
+  have hder' : Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers u) 1 =
+      Subgroup.derivedSeries ↥(M ⊔ Subgroup.zpowers u) 2 := hder
+  rw [← Subgroup.map_derivedSeries_eq hsurj 1, ← Subgroup.map_derivedSeries_eq hsurj 2, hder']
 
 end AlmostSimple
 

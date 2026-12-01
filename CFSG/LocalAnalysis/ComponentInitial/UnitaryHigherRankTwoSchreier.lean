@@ -16,7 +16,7 @@ variable {p f : ℕ} {K : Type} [Field K] {ε : ℕ}
 
 theorem unitary_rank_two_permutation_normalizer (h : UnitaryFieldData p f K) (hε : ε ≤ 1) :
     lineNormalizer h 2 ε = semilinearPointGroup h 2 ε ∧
-    derivedSeries (lineNormalizer h 2 ε ⧸
+    Subgroup.derivedSeries (lineNormalizer h 2 ε ⧸
       (hypProjLineAction h 2 ε).range.subgroupOf (lineNormalizer h 2 ε)) 2 = ⊥ := by
   have hEq : lineNormalizer h 2 ε = semilinearPointGroup h 2 ε := by
     refine le_antisymm (fun φ hφ => ?_) semilinearPointGroup_le_normalizer
@@ -53,7 +53,7 @@ theorem unitary_rank_two_permutation_normalizer (h : UnitaryFieldData p f K) (h�
 
 theorem unitary_rank_two_classical_model_schreier {H : Type} [Group H] {n p f : ℕ}
     (hn : n = 4 ∨ n = 5) (hH : StatedClassicalModel H .PSU n p f) :
-    derivedSeries (Outer H) 2 = ⊥ ∧ Group.IsSolvable (Outer H) := by
+    Subgroup.derivedSeries (Outer H) 2 = ⊥ ∧ Group.IsSolvable (Outer H) := by
   obtain ⟨ε, hε, rfl⟩ : ∃ ε, ε ≤ 1 ∧ n = 2 * 2 + ε := ⟨n - 4, by omega, by omega⟩
   obtain ⟨⟨K, _, h, ⟨e⟩⟩, hall⟩ := unitary_classical_model_outer_normalizer hH
   obtain ⟨-, ⟨E⟩, -⟩ := hall K h e
@@ -62,8 +62,8 @@ theorem unitary_rank_two_classical_model_schreier {H : Type} [Group H] {n p f : 
   obtain ⟨E₂⟩ := nonempty_normalizerQuotient_mulEquiv j (hypProjTransport h hR) hj
   have hder := (unitary_rank_two_permutation_normalizer h hε).2
   have F := E.trans E₂.symm
-  have h2 : derivedSeries (Outer H) 2 = ⊥ := by
-    rw [← map_derivedSeries_eq (f := F.symm.toMonoidHom) F.symm.surjective, hder,
+  have h2 : Subgroup.derivedSeries (Outer H) 2 = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq (f := F.symm.toMonoidHom) F.symm.surjective, hder,
       Subgroup.map_bot]
   exact ⟨h2, (Group.isSolvable_def _).mpr ⟨2, h2⟩⟩
 

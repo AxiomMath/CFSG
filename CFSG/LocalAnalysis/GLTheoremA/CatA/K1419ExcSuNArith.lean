@@ -14,12 +14,14 @@ theorem l3u3_suN_padicValNat_two {N n A B : ℕ} (hA : Odd A) (hB : Odd B)
     intro h0
     have h1 : 2 ^ (3 * n) * (A * B) = 0 := by rw [← hN, h0]
     exact mul_ne_zero (pow_ne_zero _ (by norm_num)) hAB h1
-  have hv := congrArg (padicValNat 2) hN
-  rw [padicValNat.mul (by norm_num) hN0, padicValNat.mul (pow_ne_zero _ (by norm_num)) hAB,
-    padicValNat.mul hA.pos.ne' hB.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hA)),
-    padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hB))] at hv
+  rw [Nat.padicValNat_def]
+  have hv := congrArg (multiplicity 2) hN
+  rw [Nat.multiplicity_mul (by norm_num) hN0,
+    Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hAB,
+    Nat.multiplicity_mul hA.pos.ne' hB.pos.ne', Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hA)),
+    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hB))] at hv
   omega
 
 theorem l3u3_suN_size_L {N n : ℕ} (hn : 2 ≤ n)
@@ -188,6 +190,7 @@ theorem l3u3_suN_ge_five_arith {ν N z m : ℕ} (hν : 5 ≤ ν) (hN : L3U3Order
     (hcard : ((N * z : ℕ) : ℤ) = ((2 ^ m : ℕ) : ℤ) ^ (ν * (ν - 1) / 2) *
       ∏ i ∈ Finset.Icc 2 ν, (((2 ^ m : ℕ) : ℤ) ^ i - (-1) ^ i)) : False := by
   obtain ⟨n, hn2, -, hv2, hsize⟩ := l3u3_suN_param hN
+  rw [Nat.padicValNat_def] at hv2
   obtain ⟨k, rfl⟩ : ∃ k, ν = k + 5 := ⟨ν - 5, by omega⟩
   set T := (k + 5) * (k + 5 - 1) / 2 with hTdef
   set S := ∑ i ∈ Finset.Icc 2 (k + 5), i with hSdef
@@ -218,16 +221,12 @@ theorem l3u3_suN_ge_five_arith {ν N z m : ℕ} (hν : 5 ≤ ν) (hN : L3U3Order
   have hFn0 : Fn ≠ 0 := hFnodd.pos.ne'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz0 : z ≠ 0 := hz.pos.ne'
-  have hN0 : N ≠ 0 := by
-    intro h0
-    rw [h0] at hv2
-    simp at hv2
-    omega
-  have hv : padicValNat 2 (N * z) = m * T := by
-    rw [hnat, padicValNat.mul (pow_ne_zero _ (by norm_num)) hFn0, ← pow_mul,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2
+  have hN0 : N ≠ 0 := hN.ne_zero
+  have hv : multiplicity 2 (N * z) = m * T := by
+    rw [hnat, Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hFn0, ← pow_mul,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2
         (Nat.odd_iff.1 hFnodd)), add_zero]
-  rw [padicValNat.mul hN0 hz0, hv2, padicValNat.eq_zero_of_not_dvd
+  rw [Nat.multiplicity_mul hN0 hz0, hv2, multiplicity_eq_zero_of_not_dvd
     (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hz)), add_zero] at hv
   have hle1 : N ≤ N * z := Nat.le_mul_of_pos_right N hz.pos
   have hlt : N * z < 2 * 2 ^ (m * (T + S)) := by
@@ -272,21 +271,22 @@ theorem l3u3_suN_three_arith {N z m : ℕ} (hN : L3U3Order N) (hm : 1 ≤ m) (hz
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨n, hn2, hn3, hv2, -⟩ := l3u3_suN_param hN
+  rw [Nat.padicValNat_def] at hv2
   have hne4 : 4 ^ m - 1 ≠ 0 := (odd_four_pow_sub_one hm0).pos.ne'
   have hne8 : 8 ^ m + 1 ≠ 0 := by positivity
   have hz0 : z ≠ 0 := hz.pos.ne'
   have hN0 : N ≠ 0 := hN.ne_zero
-  have hv : padicValNat 2 (N * z) = 3 * m := by
-    have hv8 : padicValNat 2 (8 ^ m) = 3 * m := by
-      rw [← two_pow_three_mul, padicValNat.prime_pow]
-    rw [hnat, padicValNat.mul (by positivity) (mul_ne_zero hne4 hne8),
-      padicValNat.mul hne4 hne8, hv8,
-      padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1
+  have hv : multiplicity 2 (N * z) = 3 * m := by
+    have hv8 : multiplicity 2 (8 ^ m) = 3 * m := by
+      rw [← two_pow_three_mul, Nat.multiplicity_prime_pow]
+    rw [hnat, Nat.multiplicity_mul (by positivity) (mul_ne_zero hne4 hne8),
+      Nat.multiplicity_mul hne4 hne8, hv8,
+      multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1
         (odd_four_pow_sub_one hm0))),
-      padicValNat.eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1
+      multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1
         (odd_eight_pow_add_one hm0)))]
     rfl
-  rw [padicValNat.mul hN0 hz0, hv2, padicValNat.eq_zero_of_not_dvd
+  rw [Nat.multiplicity_mul hN0 hz0, hv2, multiplicity_eq_zero_of_not_dvd
     (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hz)), add_zero] at hv
   have hnm : n = m := by omega
   subst hnm
@@ -296,10 +296,12 @@ theorem l3u3_suN_three_arith {N z m : ℕ} (hN : L3U3Order N) (hm : 1 ≤ m) (hz
       rw [← hnat]
       exact Dvd.dvd.mul_right hN.nine_dvd z
     exact (Nat.Coprime.pow_right n (by norm_num : Nat.Coprime 9 8)).dvd_of_dvd_mul_left h9'
-  have hv3 := (padicValNat_dvd_iff_le (p := 3) (n := 2) (mul_ne_zero hne4 hne8)).1
+  have hv3 := (multiplicity_dvd_iff_le (p := 3) (n := 2) (mul_ne_zero hne4 hne8)).1
     (by simpa using h9)
-  rw [padicValNat.mul hne4 hne8, padicValNat_three_four_pow_sub_one hm0 hn3] at hv3
-  have h3dvd : 3 ∣ 8 ^ n + 1 := dvd_of_one_le_padicValNat (by omega)
+  have h4v : multiplicity 3 (4 ^ n - 1) = 1 := by
+    simpa only [Nat.padicValNat_def] using padicValNat_three_four_pow_sub_one hm0 hn3
+  rw [Nat.multiplicity_mul hne4 hne8, h4v] at hv3
+  have h3dvd : 3 ∣ 8 ^ n + 1 := dvd_of_one_le_multiplicity (by omega)
   by_contra hcon
   obtain ⟨k, hk⟩ : ∃ k, n = 2 * k := ⟨n / 2, by omega⟩
   have : (8 ^ n + 1) % 3 = 2 := by

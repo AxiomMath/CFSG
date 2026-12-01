@@ -72,7 +72,7 @@ lemma Subgroup.inf_center_ne_bot_of_normal_ne_bot_of_nilpotent [Group.IsNilpoten
     have h_comm_N : ⁅g, z⁆ ∈ N := by
       rw [commutatorElement_def]
       apply Subgroup.mul_mem
-      · exact Subgroup.Normal.conj_mem ‹N.Normal› z hz_mem.1 g
+      · exact (inferInstance : N.Normal).conj_mem z hz_mem.1 g
       · exact Subgroup.inv_mem N hz_mem.1
     have h_in_inf : ⁅g, z⁆ ∈ N ⊓ upperCentralSeries G m := ⟨h_comm_N, h_comm_Z⟩
     rw [h_prev_bot] at h_in_inf

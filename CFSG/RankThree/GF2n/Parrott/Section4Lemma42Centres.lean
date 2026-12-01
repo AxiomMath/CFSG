@@ -260,7 +260,7 @@ private theorem inf_centralizer_eq_map_centralizer' (y : H z) :
     refine Subgroup.mem_map.mpr ⟨⟨g, hgH⟩, ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     refine Subtype.ext ?_
-    simpa using Subgroup.mem_centralizer_singleton_iff.mp hgC
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hgC).eq
   · rintro ⟨h, hh, rfl⟩
     exact ⟨h.2, Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hh))⟩
@@ -290,7 +290,9 @@ theorem isSylowOf_map_qH_centralizer {σ : ↥(H z)} (hσ : orderOf σ = 3) {T :
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
       have hx' := mem_centralizer_singleton_iff.mp hx
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx']
+      rw [mem_centralizer_singleton_iff]
+      show (qH D) x * (qH D) σ = (qH D) σ * (qH D) x
+      rw [← map_mul, ← map_mul, hx']
     · intro g hg
       obtain ⟨s, hs, hsσ⟩ := exists_lift_centralizer D hσ (mem_centralizer_singleton_iff.mp hg)
       exact ⟨s, mem_centralizer_singleton_iff.mpr hsσ, hs⟩
@@ -564,6 +566,7 @@ theorem eq_one_of_mem_map_centre_sigma1_mul_inv (h : Tim79a.ParrottHyp z)
     have h1 : (w' : G) * (ρ : G) = (ρ : G) * (w' : G) :=
       mem_centralizer_singleton_iff.mp (hT.le hwT).2
     have h2 : w' * ρ = ρ * w' := Subtype.ext h1
+    show (qH D) w' * (qH D) ρ = (qH D) ρ * (qH D) w'
     rw [← map_mul, ← map_mul, h2]
   have h2el : ∃ k : ℕ, orderOf (qH D w') = 2 ^ k := by
     have hp := (IsPGroup.iff_orderOf.mp hT.isPGroup) ⟨(w' : G), hwT⟩

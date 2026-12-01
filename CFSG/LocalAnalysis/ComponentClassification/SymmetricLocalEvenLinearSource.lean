@@ -191,7 +191,7 @@ variable {n : ℕ} {K : Type*} [Field K]
 
 theorem rowMat_mul_rowMat (v w : Fin (n - 1) → K) : rowMat v * rowMat w = 0 := by
   ext r s
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun k _ => ?_
   by_cases hk : (k : ℕ) = 0
   · simp [rowMat, hk]

@@ -30,7 +30,7 @@ theorem exists_eigen_of_pow_eq_one {K : Type} [Field K] {W : Type} [AddCommGroup
   obtain ⟨w, hw⟩ := (Module.End.hasEigenvalue_of_isRoot hμ).exists_hasEigenvector
   refine ⟨μ, w, hw.2, hw.apply_eq_smul, ?_⟩
   have h1 := hw.pow_apply p
-  rw [hfp, Module.End.one_apply] at h1
+  rw [hfp, one_apply_eq_self] at h1
   by_contra hμp
   apply hw.2
   have h2 : (μ ^ p - 1) • w = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]

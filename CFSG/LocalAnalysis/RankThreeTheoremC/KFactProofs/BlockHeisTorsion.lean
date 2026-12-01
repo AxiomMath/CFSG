@@ -161,7 +161,7 @@ theorem heis_nilpotent_pow_three_le {p : ℕ} (hp : p.Prime) [Finite S]
     | zero => intro y; simp
     | succ j ih =>
       intro y
-      rw [pow_succ, Module.End.mul_apply, hφ, ih, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hφ, ih, pow_succ]
       rfl
   obtain ⟨k, hk⟩ := hnil
   have hφk : φ ^ k = 0 := by

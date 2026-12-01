@@ -38,7 +38,7 @@ theorem exists_mem_elementaryGroup_apply_eq_of_map_eq_one (hQ : (polarBilin Q).N
   have hp₂ : polar Q v y = 1 := by rw [polar_comm, hyv]
   refine ⟨eichler Q v ((1 : K)⁻¹ • (y - g₁ x)) * g₁, ?_, ?_⟩
   · exact Subgroup.mul_mem _ (eichler_mem_elementaryGroup Q _ _) hg₁
-  · rw [LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp,
       eichler_apply_eq_of_polar_eq hv (hx₁.trans hy.symm) hp₁ hp₂ one_ne_zero]
 
 end Transitive

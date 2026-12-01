@@ -78,7 +78,7 @@ private theorem fourierMat_sq (hF3 : (3 : F) ≠ 0) {w : F} (hw3 : w ^ 3 = 1) (k
     fourierMat w k * fourierMat w k = 1 := by
   obtain ⟨h3, h4, -, h6, -, h8, -⟩ := pow_reduce hw3
   fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [fourierMat, mul_apply, Fin.sum_univ_three, _root_.Fin.val_sub, fin3_neg_two] <;>
+    simp [fourierMat, Matrix.mul_apply, Fin.sum_univ_three, _root_.Fin.val_sub, fin3_neg_two] <;>
     field_simp <;> ring_nf <;> simp only [h3, h4, h6, h8] <;> ring_nf
 
 private theorem fourierMat_det (hF3 : (3 : F) ≠ 0) {w : F} (hw3 : w ^ 3 = 1) (k : Fin 3) :
@@ -90,7 +90,7 @@ private theorem fourierMat_det (hF3 : (3 : F) ≠ 0) {w : F} (hw3 : w ^ 3 = 1) (
 private theorem cycMatrix_mul_fourierMat (w : F) (k : Fin 3) :
     cycMatrix 1 * fourierMat w k = fourierMat w k * cycMatrix 1 := by
   fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [fourierMat, cycMatrix, mul_apply, Fin.sum_univ_three, _root_.Fin.val_sub, fin3_neg_two]
+    simp [fourierMat, cycMatrix, Matrix.mul_apply, Fin.sum_univ_three, _root_.Fin.val_sub, fin3_neg_two]
 
 private theorem fourierMat_apply_ne (hF2 : (2 : F) ≠ 0) (hF3 : (3 : F) ≠ 0) {w : F}
     (hw : w ≠ 0) (k i : Fin 3) : fourierMat w k i (i + 1) ≠ 0 := by

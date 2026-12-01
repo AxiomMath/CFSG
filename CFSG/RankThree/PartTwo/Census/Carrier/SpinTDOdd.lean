@@ -5,7 +5,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDOdd
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
-import all TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD
+import all TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD.Basic
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 import all TauCeti.Algebra.CharP.Frobenius.Fixed
 
@@ -101,7 +101,7 @@ theorem commutator_twistedPoints_le :
       (fixedSubgroup (steinbergTD hn p k)).subgroupOf
         (twistedPoints hn (iterateFrobenius L p k)) := by
   intro g hg
-  have h := Abelianization.commutator_subset_ker (deltaTD hn p k) hg
+  have h := Group.Abelianization.commutator_le_ker (deltaTD hn p k) hg
   rw [MonoidHom.mem_ker] at h
   rw [Subgroup.mem_subgroupOf, mem_fixedSubgroup]
   have h' : (g : points (m + 1) hn L)⁻¹ * steinbergTD hn p k g = 1 := congrArg Subtype.val h

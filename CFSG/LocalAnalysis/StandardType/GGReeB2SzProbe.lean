@@ -45,7 +45,7 @@ theorem szProbe {K : Type} [Field K] [CharP K 2] [Fintype K]
       rintro _ ⟨y, ⟨h, rfl⟩, rfl⟩
       exact Submodule.subset_span ⟨g * h, by
         show σ (g * h) u = σ g (σ h u)
-        rw [map_mul, Module.End.mul_apply]⟩
+        rw [map_mul, mul_apply_eq_comp]⟩
     exact hmap (Submodule.mem_map_of_mem hv)
   let Msub : Subrepresentation σ := ⟨M, hMinv⟩
   have hMne : M ≠ ⊥ := by

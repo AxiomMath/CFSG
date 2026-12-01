@@ -34,8 +34,8 @@ theorem central_involution_false_uc6 (ρ : Representation (ZMod 2) G V) (hρ : F
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz g).symm]
     have := congrArg (fun f : Module.End (ZMod 2) V => f v) h1
     rw [hn]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    simp only [Module.End.mul_apply] at this
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    simp only [mul_apply_eq_comp] at this
     rw [this]
   have hnt : Nontrivial V :=
     IsSimpleModule.nontrivial (MonoidAlgebra (ZMod 2) G) ρ.asModule
@@ -47,7 +47,7 @@ theorem central_involution_false_uc6 (ρ : Representation (ZMod 2) G V) (hρ : F
     obtain ⟨u, hu⟩ := exists_ne (0 : V)
     have h1 : n (n u) = 0 := by
       have := congrArg (fun g : Module.End (ZMod 2) V => g u) hn2
-      simp only [Module.End.mul_apply, LinearMap.zero_apply] at this
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply] at this
       exact this
     have h2 : n u = 0 := by
       apply hinj
@@ -277,7 +277,7 @@ theorem quadratic_of_fixSub_bot_uc6 (ρ : Representation (ZMod 2) G V) {D S : Su
     have hw : (v + ρ d v + ρ d (ρ d v)) ∈ fixSub ρ D := by
       rw [hdD, mem_fixSub_zpowers_uc6]
       have h3 := congrArg (fun f : Module.End (ZMod 2) V => f v) hT3
-      simp only [Module.End.mul_apply, Module.End.one_apply] at h3
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at h3
       rw [map_add, map_add, h3]
       abel
     rw [hfix] at hw
@@ -339,7 +339,7 @@ theorem quadratic_of_fixSub_bot_uc6 (ρ : Representation (ZMod 2) G V) {D S : Su
       rw [hC, hAB0, add_zero]
   intro s hs t ht v
   have h3 := congrArg (fun f : Module.End (ZMod 2) V => f v) (key _ _ (hP t ht) (hP s hs))
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] at h3
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] at h3
   exact sub_eq_zero.1 h3
 
 end Quadratic

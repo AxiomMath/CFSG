@@ -45,7 +45,7 @@ omit [Finite K] [CharP K 2] in
 private theorem spinAction_mul_apply (g h : spinGroup (quadMinus 4 K 1 1)) (v : Vm 4 K) :
     spinAction (quadMinus 4 K 1 1) (g * h) v =
       spinAction (quadMinus 4 K 1 1) g (spinAction (quadMinus 4 K 1 1) h v) := by
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 variable (hirrQ : ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0)
 
@@ -62,7 +62,7 @@ private theorem spinAction_o8mOuterAut_o8mVec {h : spinGroup (quadMinus 4 K 1 1)
     refine inv_eq_of_mul_eq_one_left ?_
     rw [o8mPlaneRefl_eq_reflect]
     exact CFSG.ClassicalGroups.Orthogonal.reflect_mul_self _ _
-  rw [spinAction_o8mOuterAut, hPinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hP, hh, hP,
+  rw [spinAction_o8mOuterAut, hPinv, mul_apply_eq_comp, mul_apply_eq_comp, hP, hh, hP,
     o8mWordBit_append, o8mWordBit_append]
   rfl
 
@@ -178,7 +178,7 @@ theorem omMinus_two_outer_checks {μ : Fin 3 → ZMod 2} (hμ0 : μ ≠ 0)
         (by decide +kernel)
   · have hu3 : ∀ x, spinAction (quadMinus 4 K 1 1) u (o8mVec x) = o8mVec (o8mWordBit [3, 12] x) :=
       fun x => by
-        rw [hu, LinearEquiv.mul_apply, eVec_add_fVec_zero_eq_o8mVec, eVec_add_fVec_one_eq_o8mVec,
+        rw [hu, mul_apply_eq_comp, eVec_add_fVec_zero_eq_o8mVec, eVec_add_fVec_one_eq_o8mVec,
           reflect_o8mVec (by decide), reflect_o8mVec (by decide)]
         rfl
     fin_cases a0 <;> fin_cases a1 <;> fin_cases a2

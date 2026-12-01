@@ -182,7 +182,7 @@ theorem card_le_sixteen_of_finK16 (hFin : FinK16) {G : Type} [Group G] [Finite G
   refine hFin _ hbranch ⟨QuotientGroup.mk sK, D, orderOf_mk_of_orderOf_sixteen hsK, ?_, hDd⟩
   intro d hd
   obtain ⟨y, hyE, rfl⟩ := hDmem d hd
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   have hys : (y : G) * s = s * (y : G) := mem_centralizer_iff.1 (hSC hsS) y hyE
   rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
   exact congrArg QuotientGroup.mk (Subtype.ext hys)

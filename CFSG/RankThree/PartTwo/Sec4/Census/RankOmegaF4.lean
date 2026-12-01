@@ -697,7 +697,25 @@ end RankOmegaF4
 
 open RankOmegaF4
 
-theorem localRank_omega8PlusTwo [Finite (projOmegaPlus 4 (GaloisField 2 1))] :
+/-- The group `projOmegaPlus 4 (GaloisField 2 1)` is finite: it is a subgroup of the finite
+projective general linear group of the same dimension over the same field. -/
+instance RankOmegaF4_finiteProjOmegaPlus : Finite (projOmegaPlus 4 (GaloisField 2 1)) := by
+  have : Finite (ProjGenLinGroup (Fin 4 ⊕ Fin 4) (GaloisField 2 1)) :=
+    finite_projGenLinGroup
+  exact Subtype.finite
+
+/-- The Lie-type carrier `F₄(2)` of the classification list is finite: it is isomorphic to the
+adjoint quotient of the Chevalley group of type `F₄` over the field with two elements,
+which is finite. -/
+instance RankOmegaF4_finiteLieF4Two : Finite (CFSGIndex.lie f4TwoIndex).Group := by
+  have hm : UntwistedChevalleyModel (CFSGIndex.lie f4TwoIndex).Group .F4 (2 ^ 1) :=
+    CFSG.TauCetiBridge.Even.untwistedModel_of_bridgeEven
+      CFSG.TauCetiBridge.Even.untwistedBridgeEven_F4 CFSG.Assembly.RankThreeEven.primePowerTwo
+      f4TwoIndex.2 rfl (MulEquiv.refl _)
+  obtain ⟨K, _, _, _, ⟨e⟩⟩ := hm
+  exact Finite.of_equiv (AdjointQuotient .F4 K) e.toEquiv.symm
+
+theorem localRank_omega8PlusTwo :
     3 ≤ localRank 3 (projOmegaPlus 4 (GaloisField 2 1)) := by
   obtain ⟨h3, h1, h2, hZA, hZZ, -⟩ := plus₃_relations
   obtain ⟨ht, ht2, htc, hZt⟩ := plus_involution
@@ -758,8 +776,7 @@ theorem localRank_omega8MinusTwo (b c : GaloisField 2 1)
       rw [hc₂']
       exact hmem₁
 
-theorem localRank_f4Two
-    [Finite (CFSGIndex.lie f4TwoIndex).Group] :
+theorem localRank_f4Two :
     3 ≤ localRank 3 (CFSGIndex.lie f4TwoIndex).Group := by
   have hm : UntwistedChevalleyModel (CFSGIndex.lie f4TwoIndex).Group .F4 (2 ^ 1) :=
     CFSG.TauCetiBridge.Even.untwistedModel_of_bridgeEven

@@ -77,7 +77,7 @@ theorem ne_centralizer_of_isConnected_of_eq_sup_zpowers
             Subgroup.centralizer ({(x : ModGL τ k)} : Set (ModGL τ k)) := by
           apply Subgroup.zpowers_le.mpr
           rw [Subgroup.mem_centralizer_singleton_iff]
-          simpa only [Subgroup.coe_mul] using Subtype.ext_iff.mp hx.symm
+          exact Subtype.ext_iff.mp hx.symm
         have hE' : E ≤ Subgroup.centralizer ({(x : ModGL τ k)} : Set (ModGL τ k)) := by
           rw [hE]
           exact sup_le hH hem

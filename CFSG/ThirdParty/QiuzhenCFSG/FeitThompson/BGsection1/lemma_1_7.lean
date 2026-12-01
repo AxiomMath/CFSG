@@ -34,7 +34,7 @@ public theorem CFSG.lemma_1_7_d {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact
     frattini R =
       Subgroup.closure ((derivedSubgroup R : Set R) ∪ Set.range (fun x : R => x ^ p)) := by
   have h := frattini_eq_closure_commutator_union_powers (R := R) (p := p)
-  rw [← derivedSeries_one] at h
+  rw [← Subgroup.derivedSeries_one] at h
   exact h
 
 

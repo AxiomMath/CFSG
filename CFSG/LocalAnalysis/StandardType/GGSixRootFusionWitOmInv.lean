@@ -122,7 +122,7 @@ theorem exists_wall_pair_of_alt (hQ : Q.polarBilin.Nondegenerate)
     push Not at h
     apply ht1
     refine LinearEquiv.ext fun y => ?_
-    rw [mem_fixSpace.mp (mem_fixSpace_of_wallForm hQ hO htt (h y)), LinearEquiv.coe_one, id]
+    rw [mem_fixSpace.mp (mem_fixSpace_of_wallForm hQ hO htt (h y)), FunLike.coe_one_eq_id, id]
   refine ⟨x, (wallForm Q t x y)⁻¹ • y, halt x, halt _, ?_⟩
   rw [map_smul, smul_eq_mul, inv_mul_cancel₀ hxy]
 
@@ -440,7 +440,7 @@ theorem exists_orthDerived_apply_eq [FiniteDimensional K V] [Finite K]
       push_cast
       rw [show (2 : ZMod 2) = 0 from rfl, zero_mul, zero_add]
       rfl
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp,
         TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ _ (hwe i),
         TauCeti.QuadraticMap.reflection_apply_of_polar_eq_zero _ _ (hwf i)]
       exact hgo i

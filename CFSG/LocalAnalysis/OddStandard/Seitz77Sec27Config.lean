@@ -170,6 +170,7 @@ theorem Xh_equiv :
 
 theorem disjoint_Xh_ker : Disjoint H.piHP.range H.piH27.ker := by
   obtain ⟨e⟩ := H.Xh_equiv
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimple : IsSimpleGroup ↥H.piHP.range := e.isSimpleGroup
   rw [Subgroup.disjoint_def]
   intro x hxX hxk

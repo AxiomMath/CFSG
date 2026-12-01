@@ -204,8 +204,8 @@ theorem ih8G2D4EdgeU_of_g2NonToral_aux (h : G2NonToralGenerate3)
           Subgroup.centralizer ({M.ψ w} : Set G) := by
       intro w y hy
       obtain ⟨g, hg, rfl⟩ := hy
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp hg).map M.ψ)
     rw [eq_top_iff]
     intro g _
     obtain ⟨g₀, rfl⟩ := M.surj g

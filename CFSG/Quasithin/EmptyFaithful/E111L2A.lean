@@ -355,9 +355,7 @@ theorem og_of_equiv (e : L ≃* PSL2 (ZMod p)) (hp2 : p ≠ 2) {P H : Subgroup L
     intro x hx
     have := h (Subgroup.mem_map_of_mem e.toMonoidHom hx)
     rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-    simp only [MulEquiv.coe_toMonoidHom] at this
-    rw [← map_mul, ← map_mul] at this
-    exact e.injective this
+    exact Commute.of_map (f := e.toMonoidHom) e.injective this
   · right; right
     obtain ⟨eH⟩ := h
     exact ⟨(H.equivMapOfInjective e.toMonoidHom e.injective).trans eH⟩

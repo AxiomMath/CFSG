@@ -83,16 +83,15 @@ theorem burnsideA315s_exists_involution_comm {G : Type*} [Group G] [Finite G]
     intro x hx
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
     have : IsCyclic ↥P := isCyclic_of_prime_card hP
-    have := (IsCyclic.commGroup (α := ↥P)).mul_comm ⟨x, hx⟩ b
-    have := congrArg Subtype.val this
-    simpa using this
+    have := congrArg Subtype.val ((IsCyclic.commGroup (α := ↥P)).mul_comm ⟨x, hx⟩ b)
+    exact (commute_iff_eq _ _).2 this
   have h7C : 7 ∣ Nat.card C := hP ▸ Subgroup.card_dvd_of_le hPC
   have horb : MulAction.orbit (ConjAct G) (b : G) ⊆ (P : Set G) \ {1} := by
     rintro _ ⟨c, rfl⟩
     dsimp only
     refine ⟨?_, ?_⟩
     · rw [SetLike.mem_coe, ConjAct.smul_def]
-      exact Subgroup.Normal.conj_mem inferInstance _ b.2 _
+      exact (inferInstance : P.Normal).conj_mem _ b.2 _
     · intro h1
       rw [Set.mem_singleton_iff, ConjAct.smul_def] at h1
       have : (b : G) = 1 := by

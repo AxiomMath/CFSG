@@ -159,7 +159,7 @@ theorem model1520_of_rigid3 [Finite G] {X : Subgroup G} {t : G} (htX : t ∈ X) 
       refine Subgroup.mem_inf.mpr ⟨x.2, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := congrArg (fun y : ↥X => (y : G)) hx
-      simpa [ht'] using this
+      simpa [ht', Commute, SemiconjBy] using this
     have := Subgroup.mem_centralizer_iff.mp (hAD ha) (x : G) hmem
     rw [hν]
     calc a * (x : G) * a⁻¹ = (x : G) * a * a⁻¹ := by rw [← this]
@@ -204,7 +204,7 @@ theorem model1520_of_rigid3 [Finite G] {X : Subgroup G} {t : G} (htX : t ∈ X) 
     have : ν z = z := hfix z (Subgroup.mem_center_iff.mp hz t').symm
     apply Subtype.ext
     simp [c, this]
-  have hcomm_ker : commutator ↥X ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hcomm_ker : commutator ↥X ≤ c.ker := Group.Abelianization.commutator_le_ker c
   have := hP
   have htop : (commutator ↥X).map q = ⊤ := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,

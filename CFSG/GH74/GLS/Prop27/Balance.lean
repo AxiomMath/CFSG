@@ -100,12 +100,12 @@ theorem involutionOddCore_inf_le_of_oddCoreFree {G : Type} [Group G] [Finite G] 
   have hWC : W ≤ centralizer ({v} : Set (CentralizerBar b)) := by
     rw [hW]
     rintro _ ⟨d, hd, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hda : (d : G) * a = a * d := by
-      have hd1 : (d : G) ∈ involutionOddCore a := hDa (Subgroup.mem_subgroupOf.mp hd)
-      have hdc : (d : G) ∈ centralizer ({a} : Set G) :=
-        involutionOddCore_le_centralizer a hd1
-      exact Subgroup.mem_centralizer_singleton_iff.mp hdc
+    have hd1 : (d : G) ∈ involutionOddCore a := hDa (Subgroup.mem_subgroupOf.mp hd)
+    have hdc : (d : G) ∈ centralizer ({a} : Set G) :=
+      involutionOddCore_le_centralizer a hd1
+    have hda : (d : G) * a = a * d :=
+      (Subgroup.mem_centralizer_singleton_iff.mp hdc).eq
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [hvdef, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hda
@@ -157,7 +157,8 @@ theorem involutionOddCore_mul_central {Y : Type} [Group Y] {z v : Y}
     (hz : ∀ y : Y, y * z = z * y) : involutionOddCore (z * v) = involutionOddCore v := by
   have h : centralizer ({z * v} : Set Y) = centralizer ({v} : Set Y) := by
     ext x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro h1
       have h3 : x * (z * v) = z * (x * v) := by rw [← mul_assoc, hz x, mul_assoc]

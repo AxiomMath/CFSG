@@ -220,7 +220,7 @@ theorem exists_w0_laMain {F : Type} [Field F] (T : Matrix (Fin 3) (Fin 3) F)
     exact h
   · have hv : (⟨f x₁, LinearMap.mem_range_self f x₁⟩ : LinearMap.range f) ≠ 0 :=
       fun h => hx₁ (congrArg Subtype.val h)
-    have hiff := finrank_eq_one_iff_of_nonzero' (K := F) (V := LinearMap.range f) _ hv
+    have hiff := finrank_eq_one_iff_of_ne_zero' (K := F) (V := LinearMap.range f) _ hv
     obtain ⟨c, hc⟩ := hiff.mp hr1 ⟨f ⟨x, hx⟩, LinearMap.mem_range_self f ⟨x, hx⟩⟩
     exact ⟨c, (congrArg (fun z : LinearMap.range f => ((z : ℓ) : Fin 3 → F)) hc).symm⟩
 

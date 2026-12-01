@@ -28,7 +28,9 @@ theorem comm_le_oddCore_of_twin_u (hΩ : HypOmegaModU t Ω) {K J : Subgroup G} (
     have := Subgroup.orderOf_dvd_natCard (K ⊓ J) (x := z) ⟨hzK.mem, hzJ.mem⟩
     rwa [hz2] at this
   have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h1 := one_le_padicValNat_of_dvd hN hdvd
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hN hdvd
   obtain ⟨h2, h3⟩ := hΩ.omega4 K hK J hJ hKJ
   exact h3 (le_antisymm h2 h1)
 
@@ -166,8 +168,9 @@ theorem isSylow2In_R : IsSylow2In R K := by
     have hdvd : 2 ^ 3 ∣ Nat.card ↥(K ⊓ J) := by
       have := Subgroup.card_dvd_of_le hRKJ
       rwa [h8] at this
-    have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+    have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp hdvd
     omega
 
 theorem exists_sylow_le :

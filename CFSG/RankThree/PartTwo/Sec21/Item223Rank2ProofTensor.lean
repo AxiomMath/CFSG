@@ -1,7 +1,7 @@
 module
 
 public import TauCeti.Algebra.Lie.D4.Tripled.Basic
-import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight
+import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight.Basic
 
 public section
 

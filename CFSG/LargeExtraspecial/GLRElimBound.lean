@@ -186,9 +186,9 @@ theorem card_le_of_sylowIn {τ : G} (hτM : τ ∈ S.M) (hτX : τ ∉ C.X) (hτ
   have hrange : Nat.card f.range ≤ 2 ^ ((S.width / 2) ^ 2) := by
     have hT₀2 : IsPGroup 2 T₀ := (SylowIn.isPGroup hT).to_le inf_le_left
     have h2 : IsPGroup 2 f.range := hT₀2.of_surjective f.rangeRestrict f.rangeRestrict_surjective
-    have hiso : f.range ≤ TauCeti.BilinForm.isometryGroup (C.formOf s) := by
+    have hiso : f.range ≤ LinearMap.BilinForm.isometryGroup (C.formOf s) := by
       rintro _ ⟨x, rfl⟩
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
       intro a a'
       have hxM := hTM (x : T₀).2.1
       have hxτ : S.ρ ⟨(x : G), hxM⟩ * s = s * S.ρ ⟨(x : G), hxM⟩ := by

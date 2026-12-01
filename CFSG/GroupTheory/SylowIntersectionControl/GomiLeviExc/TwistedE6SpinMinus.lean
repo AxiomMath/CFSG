@@ -364,7 +364,7 @@ private theorem exists_sl3_leviFrameLongParam (ψ : SL(3, fixedField θ) →* fi
   fin_cases i
   all_goals fin_cases j
   all_goals simp at hij
-  all_goals first | omega | exact ⟨ψ.codRestrict _ hψM, rfl, rfl⟩
+  first | omega | exact ⟨ψ.codRestrict _ hψM, rfl, rfl⟩
 
 omit [CharP k 2] q in
 private theorem recognition_leviM_zero_one_two {f : ℕ} (hf : 1 ≤ f) (hθ2 : ∀ c, θ (θ c) = c)

@@ -92,7 +92,7 @@ omit [CharP K 2] in
 theorem polar_sNil_left (s : matrixIsometries Q) (hss : s * s = 1) (x y : Fin d → K) :
     QuadraticMap.polarBilin Q (sNil s.val x) y = QuadraticMap.polarBilin Q x (sNil s.val y) := by
   have hs2 : matrixLinearEquiv s.val (matrixLinearEquiv s.val y) = y := by
-    rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, ← Subgroup.coe_mul, hss,
+    rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, ← Subgroup.coe_mul, hss,
       Subgroup.coe_one, matrixLinearEquiv_apply]
     simp
   simp only [QuadraticMap.polarBilin_apply_apply, sNil_apply, QuadraticMap.polar_sub_left,

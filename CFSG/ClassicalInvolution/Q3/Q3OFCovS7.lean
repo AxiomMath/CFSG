@@ -53,7 +53,7 @@ theorem spinSeven_ker_eq_bot_of_comm [Finite K] (hK : Nat.card K = 3) {E : Type*
       reflection (cartanB 3) k (reflection (cartanB 3) k v) = v := by
     intro k v
     have h2 : (cartanB 3) k k = 2 := by simp [cartanB]
-    simpa [Module.End.mul_apply] using LinearMap.congr_fun (reflection_mul_self h2) v
+    simpa [mul_apply_eq_comp] using LinearMap.congr_fun (reflection_mul_self h2) v
   have hmem : ∀ (k : Fin 3) {v : Fin 3 → ℤ}, v ∈ roots (isFiniteType_cartanB 3) ∅ →
       reflection (cartanB 3) k v ∈ roots (isFiniteType_cartanB 3) ∅ :=
     fun k v hv => (SpinOdd.Φ 3 K).refl_mem k v hv

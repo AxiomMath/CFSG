@@ -43,8 +43,8 @@ theorem closure_img : Subgroup.closure {img 0, img 1, img 2} = ⊤ :=
 noncomputable def φ : (Sporadic.j4Presentation).Group →* J :=
   presHom _ img hrel
 
-theorem generatorCount_eq : (Sporadic.j4Presentation).generatorCount = 3 := by
-  simp [GroupPresentation.generatorCount]
+theorem generatorCount_eq : (Sporadic.j4Presentation).generatorCount = 3 :=
+  Sporadic.j4Presentation_generatorCount
 
 theorem φ_surjective : Function.Surjective φ := by
   rw [← MonoidHom.range_eq_top, eq_top_iff, ← closure_img, Subgroup.closure_le]

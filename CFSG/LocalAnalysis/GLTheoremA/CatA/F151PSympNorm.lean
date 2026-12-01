@@ -31,11 +31,11 @@ private theorem conj_mem_spSupported {r : ℕ} {K : Type} [Field K] {x y g : Sta
       apply_mem_primaryComponent hsp hv
     have h1 : spEnd g (spEnd y⁻¹ v) = spEnd y⁻¹ v := hg.2 k hk hkO _ hv'
     calc spEnd (y * g * y⁻¹) v = spEnd y (spEnd g (spEnd y⁻¹ v)) := by
-          simp only [spEnd_mul, Module.End.mul_apply]
+          simp only [spEnd_mul, mul_apply_eq_comp]
       _ = spEnd y (spEnd y⁻¹ v) := by rw [h1]
       _ = v := by
-          rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one,
+            one_apply_eq_self]
 
 private theorem mem_normalizer_spSupported {r : ℕ} {K : Type} [Field K] {x y : StatedSp r K}
     {O : Set K[X]} (hxy : Commute x y) :

@@ -54,7 +54,7 @@ theorem model3_facts_of_rel
   have hne : ∀ n : ℕ, (perm3a * perm3b) ^ n ≠ 1 → s3 ^ n ≠ 1 :=
     fun n hn he => hn ((hs n).symm.trans (congrArg Subtype.val he))
   have hc : ((c3 : model3) : Equiv.Perm (Fin 18)) = (perm3a * perm3b) ^ 5 := hs 5
-  refine ⟨orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (Subtype.ext ((hs 15).trans h15))
+  refine ⟨orderOf_eq_of_pow_and_pow_div_prime (Subtype.ext ((hs 15).trans h15))
       fun p hp hpd => ?_, Subtype.ext ?_, Subtype.ext ?_, Subtype.ext ?_, ?_⟩
   · have hpd' : p ∣ 3 * 5 := hpd
     rcases (Nat.Prime.dvd_mul hp).1 hpd' with hp3 | hp5
@@ -97,7 +97,7 @@ theorem model6_facts_of_rel
   have hc3 : ((c6 ^ 3 : model6) : Equiv.Perm (Fin 162)) = (perm6a * perm6b) ^ 15 := by
     rw [c6, ← pow_mul]
     exact hs 15
-  refine ⟨orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (Subtype.ext ((hs 30).trans h30))
+  refine ⟨orderOf_eq_of_pow_and_pow_div_prime (Subtype.ext ((hs 30).trans h30))
       fun p hp hpd => ?_, Subtype.ext ?_, Subtype.ext ?_, Subtype.ext ?_, ?_⟩
   · have hpd' : p ∣ 2 * 3 * 5 := hpd
     rcases (Nat.Prime.dvd_mul hp).1 hpd' with hp23 | hp5

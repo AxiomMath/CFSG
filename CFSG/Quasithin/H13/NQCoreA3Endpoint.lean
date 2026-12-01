@@ -46,10 +46,10 @@ theorem isBinaryTransvection_of_mul_self_eq_one {g : LinearMap.GeneralLinearGrou
   have h2 : ∀ y : W, y + y = 0 := fun y => by
     rw [← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have hgg : ∀ x, (g : W →ₗ[ZMod 2] W) ((g : W →ₗ[ZMod 2] W) x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, hg, Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, hg, Units.val_one, one_apply_eq_self]
   have hφφ : ∀ x, φ (φ x) = 0 := by
     intro x
-    simp only [hφ, LinearMap.sub_apply, Module.End.one_apply, map_sub, hgg]
+    simp only [hφ, LinearMap.sub_apply, one_apply_eq_self, map_sub, hgg]
     calc x - (g : W →ₗ[ZMod 2] W) x - ((g : W →ₗ[ZMod 2] W) x - x) =
         (x + x) - ((g : W →ₗ[ZMod 2] W) x + (g : W →ₗ[ZMod 2] W) x) := by abel
       _ = 0 := by rw [h2, h2, sub_zero]
@@ -63,7 +63,7 @@ theorem isBinaryTransvection_of_mul_self_eq_one {g : LinearMap.GeneralLinearGrou
     · exact absurd h hu0'
   · ext x
     have h4 := hφf x
-    simp only [hφ, LinearMap.sub_apply, Module.End.one_apply] at h4
+    simp only [hφ, LinearMap.sub_apply, one_apply_eq_self] at h4
     simp only [LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply]
     rw [← h4]
     abel
@@ -77,14 +77,14 @@ theorem isBinaryTransvection_conj {n : LinearMap.GeneralLinearGroup (ZMod 2) W}
     fun h => hu ?_, fun h => hf ?_, ?_, ?_⟩
   · have h1 := congrArg (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) W) :
       Module.End (ZMod 2) W)) h
-    rwa [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply, map_zero] at h1
+    rwa [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self, map_zero] at h1
   · ext x
     have h1 := LinearMap.congr_fun h ((a : Module.End (ZMod 2) W) x)
-    rwa [LinearMap.comp_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply] at h1
-  · rw [LinearMap.comp_apply, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-      Units.val_one, Module.End.one_apply, hfu]
+    rwa [LinearMap.comp_apply, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self] at h1
+  · rw [LinearMap.comp_apply, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+      Units.val_one, one_apply_eq_self, hfu]
   · rw [Units.val_mul, Units.val_mul, hn]
     exact CFSG.LocalAnalysis.SteinbergBV.BinaryTransvection.conj_id_add_smulRight a u f
 

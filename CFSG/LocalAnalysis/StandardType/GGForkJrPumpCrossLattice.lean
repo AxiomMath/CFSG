@@ -101,7 +101,7 @@ theorem ggForkCross_lattice_step {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
       rw [hlin c, hc]
       module
     have hmul : ggLin (p := p) ι (φ c * φ b) ht = ha := by
-      rw [map_mul, LinearEquiv.mul_apply, hb, hc2]
+      rw [map_mul, mul_apply_eq_comp, hb, hc2]
     change αa (ggLin (p := p) ι (φ c * φ b) ht) = 2
     rw [hmul, hF.aa]
   have hne := ggFork_ne_t (p := p) hp2 ι hF hlin hlina hind hvb hvc

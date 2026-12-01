@@ -185,7 +185,7 @@ theorem wRep_eq_one_iff (σ : Equiv.Perm (Fin m)) :
   · intro h x hx
     have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (deletedW m) =>
       (g : deletedW m →ₗ[ZMod 2] deletedW m) (Submodule.Quotient.mk ⟨x, hx⟩)) h
-    simp only [wRep_apply_mk, Units.val_one, Module.End.one_apply] at h1
+    simp only [wRep_apply_mk, Units.val_one, one_apply_eq_self] at h1
     rw [Submodule.Quotient.eq] at h1
     exact h1
   · intro h

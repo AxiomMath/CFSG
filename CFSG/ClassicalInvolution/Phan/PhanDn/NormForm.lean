@@ -250,7 +250,7 @@ theorem tauAt_mul_self (E : QuadExt F K σ) {n : ℕ} (k : Fin n) :
   apply LinearEquiv.ext
   intro x
   funext i
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   by_cases h : i = k
   · rw [h]
     simp [tauAt_apply, E.isUnitary.invol]
@@ -406,7 +406,7 @@ theorem suEndN_commute_tauAt (E : QuadExt F K σ) {n : ℕ}
   rw [Commute]
   apply LinearEquiv.ext
   intro x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact suEndN_apply_tauAt_comm E g k hfix hpres x
 
 theorem tauAt_conj_mem_orthogonalGroup (E : QuadExt F K σ) {n : ℕ} (k : Fin n)

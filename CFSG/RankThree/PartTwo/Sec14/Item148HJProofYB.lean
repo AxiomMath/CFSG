@@ -73,6 +73,7 @@ theorem alternatingGroup_five_facts :
     have := congrArg Subtype.val h
     revert this
     decide
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨hq, hc⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hne
   exact ⟨hq, hc, ⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
     Subtype.ext (by decide), fun h => absurd (congrArg Subtype.val h) (by decide)⟩

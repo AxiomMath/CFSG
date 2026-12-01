@@ -72,10 +72,10 @@ theorem count_lemma {Γ : Type*} [Group Γ] [Finite Γ] {S' T' N' : Subgroup Γ}
     _ = Nat.card ↥C * Nat.card ↥E := mul_comm _ _
 
 theorem no_abelian_eight_of_derived {D : Type*} [Group D] [Finite D] (hD : Nat.card D = 72)
-    (h1 : Nat.card (derivedSeries D 1) = 18) (h2 : Nat.card (derivedSeries D 2) = 9)
+    (h1 : Nat.card (Subgroup.derivedSeries D 1) = 18) (h2 : Nat.card (Subgroup.derivedSeries D 2) = 9)
     (E : Subgroup D) (hE : Nat.card E = 8) (hab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) : False := by
-  set N : Subgroup D := derivedSeries D 2 with hN
-  have : N.Normal := derivedSeries_normal D 2
+  set N : Subgroup D := Subgroup.derivedSeries D 2 with hN
+  have : N.Normal := Subgroup.derivedSeries_normal D 2
   let π : D →* D ⧸ N := QuotientGroup.mk' N
   let φ : E →* D ⧸ N := π.comp E.subtype
   have hEN : E ⊓ N = ⊥ := by
@@ -106,8 +106,8 @@ theorem no_abelian_eight_of_derived {D : Type*} [Group D] [Finite D] (hD : Nat.c
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hab a a.2 b b.2)
-  have hle : derivedSeries D 1 ≤ N := by
-    rw [derivedSeries_succ, derivedSeries_zero]
+  have hle : Subgroup.derivedSeries D 1 ≤ N := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     rw [Subgroup.commutator_le]
     intro g₁ _ g₂ _
     have hπ : π ⁅g₁, g₂⁆ = 1 := by

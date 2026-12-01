@@ -113,7 +113,7 @@ theorem Ctx.Vt_le_inf_QB_of_card_eq (h34 : Stroth34Statement) (hc : Ctx M Q Z B)
   let N : M₀.E →ₗ[GaloisField 2 n'] M₀.E :=
     ((φ ⟨l, hlH⟩ : M₀.E ≃ₗ[GaloisField 2 n'] M₀.E) : M₀.E →ₗ[GaloisField 2 n'] M₀.E) - 1
   have hN : ∀ e, N e = φ ⟨l, hlH⟩ e - e := fun e => by
-    simp only [N, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+    simp only [N, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
   have hNW : ∀ y ∈ W, N y ∈ W := by
     intro y hy
     obtain ⟨u, huV, huQ, rfl⟩ := (hWmem y).mp hy

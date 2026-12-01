@@ -249,7 +249,8 @@ theorem card_centralizer_invRep (hF : f2Check = true) (i : Fin 7) :
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hg
       refine Subgroup.mem_inf.2 ⟨E.φ_mem y, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [← E.φ_invE, ← map_mul, ← map_mul, hy]
+      rw [← E.φ_invE]
+      exact hy.map E.φ
   rw [hmap, E.card_map, card_centralizer_invE hF]
 
 theorem inf_centralizer_eq_map (r : AlpE) :
@@ -268,7 +269,7 @@ theorem inf_centralizer_eq_map (r : AlpE) :
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hg
     refine Subgroup.mem_inf.2 ⟨E.φ_mem y, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map E.φ
 
 theorem card_genMax (hF : f2Check = true) (i : Fin 7) :
     Nat.card (closure {g : G | g ∈ genMax v1 v2 v3 s t i}) = 256 := by

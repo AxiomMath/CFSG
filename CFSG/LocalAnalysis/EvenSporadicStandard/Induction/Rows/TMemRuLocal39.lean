@@ -66,7 +66,7 @@ theorem map_centralizer_eq_tmE {Ψ : ↥L →* Equiv.Perm (Fin 4060)} (hΨ : Fun
   constructor
   · rintro ⟨x, hx, rfl⟩
     refine ⟨hΨL x, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← hΨu, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hx]
+    simpa [hΨu] using (mem_centralizer_singleton_iff.1 hx).map Ψ
   · rintro ⟨hyP, hyc⟩
     obtain ⟨x, rfl⟩ := hΨR y hyP
     refine ⟨x, mem_centralizer_singleton_iff.2 (hΨ ?_), rfl⟩

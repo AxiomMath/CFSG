@@ -20,7 +20,7 @@ theorem trace_semilinearConj {L : Type*} [Field L] (M : GL (Fin 2) L) (δ : L �
   change Matrix.trace ((conjSL M (Matrix.SpecialLinearGroup.map (δ : L →+* L) A) : SL2 L) :
     Matrix (Fin 2) (Fin 2) L) = _
   rw [coe_conjSL, Matrix.trace_mul_cycle, Units.inv_mul, Matrix.one_mul,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.trace_fin_two,
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.trace_fin_two,
     Matrix.trace_fin_two, Matrix.map_apply, Matrix.map_apply, map_add]
   rfl
 

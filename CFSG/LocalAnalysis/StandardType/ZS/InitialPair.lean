@@ -129,7 +129,7 @@ private theorem reflectionClosure_centralizerSpace_eq_ker
     induction hg using Subgroup.closure_induction with
     | mem y hy => obtain ⟨i, rfl⟩ := hy; exact hgen i
     | one => rfl
-    | mul a b ha hb iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+    | mul a b ha hb iha ihb => rw [mul_apply_eq_comp, ihb, iha]
     | inv a ha iha =>
         calc a⁻¹ v = a⁻¹ (a v) := by rw [iha]
           _ = v := by

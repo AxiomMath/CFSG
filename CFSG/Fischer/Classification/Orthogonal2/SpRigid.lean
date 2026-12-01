@@ -19,7 +19,7 @@ variable {m : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
 
 theorem eq_one_or_eq_conj_of_fix_commute {G : Type} [Group G] {D : Set G}
     (hgen : Subgroup.closure D = ⊤) (halt : ∀ x, b x x = 0)
-    (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) (Φ : G ≃* TauCeti.BilinForm.isometryGroup b)
+    (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) (Φ : G ≃* LinearMap.BilinForm.isometryGroup b)
     (hΦ : ∀ g, g ∈ D ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v)
     {d₀ : G} (hd₀ : d₀ ∈ D) (ψ : MulAut G) (hψ : ∀ g ∈ D, ψ g ∈ D)
     (hfix : ∀ g ∈ D, g * d₀ = d₀ * g → ψ g = g) :

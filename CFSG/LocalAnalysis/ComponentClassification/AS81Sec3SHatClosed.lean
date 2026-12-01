@@ -493,7 +493,7 @@ theorem conj_mem_of_mem {T₁ : Subgroup G}
         centralizer ({π t₀} : Set (CZ ⧸ Z.subgroupOf CZ))} =
         Nat.card {s : ↥S // (s : G) * t₀ * (s : G)⁻¹ * (t₀ : G)⁻¹ ∈ Z} := by
       refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-      rw [mem_centralizer_singleton_iff, hπcomm]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, hπcomm]
       rfl
     rw [h2, ha2, H.cardZ, show (2 : ℕ) ^ 10 = 1024 by norm_num] at h1
     omega

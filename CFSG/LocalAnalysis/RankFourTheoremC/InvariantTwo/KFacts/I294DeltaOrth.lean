@@ -23,7 +23,7 @@ open scoped commutatorElement Pointwise
 
 theorem comm_mem_inner_of_mem_projectiveImage {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) {α x : MulAut (matrixProjectiveDerived Q)} (hα : α ∈ matrixProjectiveImage Q)
     (hx : x ∈ matrixProjectiveImage Q) {k : ℕ} (hk : α ^ p ^ k = 1) :
     x * α * x⁻¹ * α⁻¹ ∈ inner (matrixProjectiveDerived Q) := by
@@ -78,7 +78,7 @@ theorem comm_mem_inner_of_mem_projectiveImage {K : Type} [Field K] [Finite K] {d
 
 theorem DeltaTowerAt.of_projectiveImage_top {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (htop : matrixProjectiveImage Q = ⊤) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     DeltaTowerAt p (matrixProjectiveDerived Q) :=
   DeltaTowerAt.of_pComm fun γ α ⟨_, hk⟩ =>

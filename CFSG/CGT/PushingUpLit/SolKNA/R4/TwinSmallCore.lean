@@ -213,7 +213,9 @@ theorem exists_twinPair_of_perp {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] 
     simpa using this
   have h4 := (hΩ.omega4 (tightCore R) (CoreAssembly.mem_conjClass_self _) K' ⟨g, hg⟩
     (Ne.symm hne)).1
-  have h3 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  have h3 : 2 ≤ padicValNat 2 (Nat.card ↥(tightCore R ⊓ K')) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   omega
 
 theorem false_of_twinCyc4 {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] [Finite Y]

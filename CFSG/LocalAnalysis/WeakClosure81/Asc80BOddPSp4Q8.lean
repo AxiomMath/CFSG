@@ -47,7 +47,7 @@ theorem commute_pair {g : StatedSp r K} (hg : spEnd g * spEnd g = -1) {u : Fin r
     spTransvection u t * spTransvection (spEnd g u) t * g =
       g * (spTransvection u t * spTransvection (spEnd g u) t) := by
   have hgg : spEnd g (spEnd g u) = -u := by
-    rw [← Module.End.mul_apply, hg, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hg, LinearMap.neg_apply, one_apply_eq_self]
   have h1 := spTransvection_conj g u t
   have h2 := spTransvection_conj g (spEnd g u) t
   rw [hgg, spTransvection_neg] at h2
@@ -73,12 +73,12 @@ theorem transCenter_quat {E : Subgroup (StatedProj (StatedSp r K))} {a b : State
   set A := spEnd a with hAdef
   set B := spEnd b with hBdef
   have hAA : ∀ v, A (A v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, B (B v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   have hBA : ∀ v, B (A v) = -(A (B v)) := fun v => by
-    rw [← Module.End.mul_apply, show B * A = -(A * B) by rw [hc, neg_neg],
-      LinearMap.neg_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, show B * A = -(A * B) by rw [hc, neg_neg],
+      LinearMap.neg_apply, mul_apply_eq_comp]
   have isoA : ∀ u v, spForm r K (A u) (A v) = spForm r K u v := spEnd_isometry a
   have isoB : ∀ u v, spForm r K (B u) (B v) = spForm r K u v := spEnd_isometry b
   have hsw := spForm_swap (r := r) (K := K)
@@ -134,10 +134,10 @@ theorem transCenter_quat {E : Subgroup (StatedProj (StatedSp r K))} {a b : State
     rw [this]
     exact (cGen E).mul_mem hg₁ ((cGen E).inv_mem hg₂)
   have hPc' : spEnd P c' = c' := by
-    rw [hP, spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection, hc'Bc,
+    rw [hP, spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection, hc'Bc,
       mul_zero, zero_smul, add_zero, hc'Ac, mul_zero, zero_smul, add_zero]
   have hPx : spEnd P x = (m⁻¹ * m⁻¹) • x := by
-    rw [hP, spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection]
+    rw [hP, spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection]
     have e1 : spForm r K x (B c) = κ := by
       rw [hx, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
         spForm_isAlt.self_eq_zero, smul_zero, add_zero]
@@ -207,11 +207,11 @@ theorem stab_of_ab (hr : 1 ≤ r) (hE : IsElemAbelian 2 E) (h4 : Nat.card E = 4)
     · rw [h]; exact hcw
     · rw [h, LinearMap.neg_apply]; exact W.neg_mem hcw
   rcases mem_four hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
-  · exact key 1 (by rw [h, map_one]) (by rw [spEnd_one, Module.End.one_apply]; exact hw)
+  · exact key 1 (by rw [h, map_one]) (by rw [spEnd_one, one_apply_eq_self]; exact hw)
   · exact key a h (hWa w hw)
   · exact key b h (hWb w hw)
   · exact key (a * b) (by rw [h, map_mul])
-      (by rw [spEnd_mul, Module.End.mul_apply]; exact hWa _ (hWb w hw))
+      (by rw [spEnd_mul, mul_apply_eq_comp]; exact hWa _ (hWb w hw))
 
 variable (hAA : ∀ v, spEnd a (spEnd a v) = -v) (hBB : ∀ v, spEnd b (spEnd b v) = -v)
   (hBA : ∀ v, spEnd b (spEnd a v) = -(spEnd a (spEnd b v)))
@@ -319,10 +319,10 @@ theorem exists_sp_comb {a : StatedSp r K} (hAA : ∀ v, spEnd a (spEnd a v) = -v
   have hTv : ∀ v, T v = l • v + μ • spEnd a v := fun v => by simp [hT]
   have hT'v : ∀ v, T' v = l • v - μ • spEnd a v := fun v => by simp [hT']
   have h1 : T * T' = 1 := LinearMap.ext fun v => by
-    rw [Module.End.mul_apply, hT'v, hTv, map_sub, map_smul, map_smul, hAA, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hT'v, hTv, map_sub, map_smul, map_smul, hAA, one_apply_eq_self]
     linear_combination (norm := module) h • v
   have h2 : T' * T = 1 := LinearMap.ext fun v => by
-    rw [Module.End.mul_apply, hTv, hT'v, map_add, map_smul, map_smul, hAA, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hTv, hT'v, map_add, map_smul, map_smul, hAA, one_apply_eq_self]
     linear_combination (norm := module) h • v
   set u : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K) := ⟨T, T', h1, h2⟩ with hu
   have hmem : u ∈ sesqUnitaryGroup (spForm r K) := by
@@ -589,12 +589,12 @@ theorem transCenter_span_ab (hK : ¬ IsSquare (-1 : K)) (ha : proj 2 K a ∈ E)
     (hm2 : m * m ≠ -1) (α β : K) :
     TransCenter (cGen E) (α • spEnd a c + β • spEnd b c) := by
   have hAA : ∀ v, spEnd a (spEnd a v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, spEnd b (spEnd b v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   have hBA : ∀ v, spEnd b (spEnd a v) = -(spEnd a (spEnd b v)) := fun v => by
-    rw [← Module.End.mul_apply, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
-      LinearMap.neg_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
+      LinearMap.neg_apply, mul_apply_eq_comp]
   set A := spEnd a with hAdef
   set B := spEnd b with hBdef
   have isoA : ∀ u v, spForm 2 K (A u) (A v) = spForm 2 K u v := spEnd_isometry a
@@ -664,12 +664,12 @@ theorem exists_comb_four (haa : spEnd a * spEnd a = -1) (hbb : spEnd b * spEnd b
     (hcc : spForm 2 K c (spEnd a (spEnd b c)) ≠ 0) (v : Fin 2 ⊕ Fin 2 → K) :
     ∃ s t α β : K, v = s • c + t • spEnd a (spEnd b c) + (α • spEnd a c + β • spEnd b c) := by
   have hAA : ∀ v, spEnd a (spEnd a v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, spEnd b (spEnd b v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   have hBA : ∀ v, spEnd b (spEnd a v) = -(spEnd a (spEnd b v)) := fun v => by
-    rw [← Module.End.mul_apply, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
-      LinearMap.neg_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
+      LinearMap.neg_apply, mul_apply_eq_comp]
   set A := spEnd a with hAdef
   set B := spEnd b with hBdef
   have isoA : ∀ u v, spForm 2 K (A u) (A v) = spForm 2 K u v := spEnd_isometry a
@@ -734,12 +734,12 @@ theorem cGen_eq_top_of_quat [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K �
     cGen E = ⊤ := by
   classical
   have hAA : ∀ v, spEnd a (spEnd a v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, spEnd b (spEnd b v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   have hBA : ∀ v, spEnd b (spEnd a v) = -(spEnd a (spEnd b v)) := fun v => by
-    rw [← Module.End.mul_apply, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
-      LinearMap.neg_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, show spEnd b * spEnd a = -(spEnd a * spEnd b) by rw [hc, neg_neg],
+      LinearMap.neg_apply, mul_apply_eq_comp]
   obtain ⟨c, hca, hcb, hcc⟩ :=
     exists_quat_vec h2K hK hE h4 hani ha hb ha1 hb1 hab hAA hBB hBA
   have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
@@ -786,7 +786,7 @@ theorem cGen_eq_top_of_quat [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K �
     apply spLin_injective
     refine Units.ext (LinearMap.ext fun v => ?_)
     change spEnd (G * a) v = spEnd (a * G) v
-    rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply, hG, hG, map_add,
+    rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, hG, hG, map_add,
       map_smul, map_smul]
   have hmix : TransCenter (cGen E) (l • c + (0 : K) • spEnd a (spEnd b c) + μ • spEnd a c) := by
     have := (hPi 1 0).map hGE

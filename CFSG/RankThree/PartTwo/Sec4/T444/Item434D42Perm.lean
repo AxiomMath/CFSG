@@ -247,10 +247,9 @@ theorem d4_k3
         (d4X_cube (by norm_num)) (centOKP_enum d4_caseB_check.2) d4_local_check.2 d4_caseB.1
         hE'P hW'P hE'a hE'9 hW'3 hE'W' he hvE'
   intro y hy
-  have hyc : φ y ∈ centralizer ({φ v} : Set (Equiv.Perm (Fin 2457))) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.mp hy.2
-    rw [← map_mul, ← map_mul, this]
+  have hyc : φ y ∈ centralizer ({φ v} : Set (Equiv.Perm (Fin 2457))) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr
+      (Commute.map (Subgroup.mem_centralizer_singleton_iff.mp hy.2) φ)
   rw [hφv] at hyc
   have hy' : φ y ∈ W.map φ ⊓ centralizer {d4X (d4Rec.getD j 0) ^ e} := ⟨⟨y, hy.1, rfl⟩, hyc⟩
   have h1 : φ y = 1 := Subgroup.mem_bot.mp (hstep hy')

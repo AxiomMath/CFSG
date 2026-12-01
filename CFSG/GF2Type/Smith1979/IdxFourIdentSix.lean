@@ -231,7 +231,7 @@ theorem six_weights
     omega
   have hbk : ∀ k a v, rep ρ (β k a) (b k v) = b k (rep ρ a v) := by
     intro k a v
-    rw [rep_apply, rep_apply, ← hb k a, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [rep_apply, rep_apply, ← hb k a, mul_apply_eq_comp, mul_apply_eq_comp]
     exact congrArg (b k) (congrArg (ρ a) ((b k).symm_apply_apply v))
   have hdmap : ∀ k H,
       Module.finrank (ZMod 2) (LemmaW.weightSpace (rep ρ) (H.map (β k).toMonoidHom)) =

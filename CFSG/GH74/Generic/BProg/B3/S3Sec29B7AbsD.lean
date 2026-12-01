@@ -101,7 +101,7 @@ theorem contra_diagonal [Finite H] {x : H} (hx2 : orderOf x = 2) {L M : Subgroup
       obtain ⟨o, ho, hon⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 hn)
       obtain ⟨i, hi⟩ := hΔIb g g.2
       refine Subgroup.mem_subgroupOf.2 (Subgroup.mem_map.2
-        ⟨i * o * i⁻¹, Subgroup.Normal.conj_mem ‹O.Normal› o ho i, ?_⟩)
+        ⟨i * o * i⁻¹, Subgroup.Normal.conj_mem o ho i, ?_⟩)
       show ρ (i * o * i⁻¹) = (g : H) * (n : H) * (g : H)⁻¹
       rw [map_mul, map_mul, map_inv, hi, hon]
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hΔq hN₀n with htop | hcen

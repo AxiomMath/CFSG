@@ -108,7 +108,7 @@ private theorem rho_n_apply (α : Fin 4 → ℤ) (x : X) :
   have h : ρ (D.n α) = ρ (D.x α 1) * ρ (D.x (-α) 1) * ρ (D.x α 1) := by
     rw [D4Datum.n, map_mul, map_mul]
   rw [h]
-  simp [Module.End.mul_apply]
+  simp [mul_apply_eq_comp]
 
 omit [CharP K 2] in
 private theorem rho_x_one_apply (hform : ∀ α, IsD4Root α → ∀ c : K,
@@ -161,7 +161,7 @@ private theorem rho_n_one_two_expansion (hN : Nat.card Kˣ = 3)
     eq_zero_of_mem_wtSpace_of_not_mem hCw hsub (rootOp_two_mem_wtSpace hN hα hP'Px)
   have zQPx : Q[α] (P[α] x) = 0 := by
     have h := congrArg (fun f : Module.End K X => f x) (h21 α hα)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hdecomp0 : ρ (D.n α) x =
       ((x + Q[α] (Q[(-α)] x) + P[(-α)] (P[α] x)) +
         (Q[(-α)] x + P[α] (P[(-α)] (P[α] x)))) + (P[α] x + P[α] x) := by
@@ -263,7 +263,7 @@ private theorem rho_x_neg_comm {γ γ' : Fin 4 → ℤ} (hγ : IsD4Root γ) (hγ
     rw [hfour]
     simp only [map_mul]
   rw [hfive]
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
 
 omit [CharP K 2] in
 private theorem rootOp_two_comp_zeros₁ (hN : Nat.card Kˣ = 3)
@@ -329,10 +329,10 @@ private theorem rootOp_two_comp_zeros₂ (hN : Nat.card Kˣ = 3)
         a + castW (Nat.card Kˣ) γ' + castW (Nat.card Kˣ) γ from by abel]
     exact he4
   · have h := congrArg (fun f : Module.End K X => f x) (h12 (-γ) hγ.neg)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   · have h := congrArg (fun f : Module.End K X => f x)
       (rootOp_two_mul_self (D := D) (ρ := ρ) hN hγ.neg)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
 
 omit [CharP K 2] in
 private theorem rootOp_two_comp_left (hform : ∀ α, IsD4Root α → ∀ c : K,
@@ -476,7 +476,7 @@ private theorem unSpace_iSup_le_comap_rootOp_one (hN : Nat.card Kˣ = 3)
       rootOp_one_mem_wtSpace hβ hya
     have hQ : Q[β] (P[β] y) = 0 := by
       have h := congrArg (fun f : Module.End K X => f y) (h21 β hβ)
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have hmem' : a + castW (Nat.card Kˣ) β + castW (Nat.card Kˣ) (-β) ∈ C := by
       rw [castW_neg, add_neg_cancel_right]
       exact ha
@@ -535,7 +535,7 @@ theorem unSpace_invariant (hN : Nat.card Kˣ = 3)
   have hPx := unSpace_iSup_le_comap_rootOp_one hN hCw hC hform h12 h21 hβ hx
   have hQx := unSpace_iSup_le_comap_rootOp_two hN hCw hβ hx
   rw [hform β hβ c]
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   exact Submodule.add_mem _ (Submodule.add_mem _ hx (Submodule.smul_mem _ c hPx))
     (Submodule.smul_mem _ (c ^ 2) hQx)
 
@@ -564,7 +564,7 @@ private theorem rootOp_one_eq_zero_of_unSpace_eq_bot (hN : Nat.card Kˣ = 3)
       rwa [add_sub_cancel_right] at h
     have hQy : Q[(-β)] (P[(-β)] (P[β] x)) = 0 := by
       have h := congrArg (fun f : Module.End K X => f (P[β] x)) (h21 (-β) hβ.neg)
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have hyun : P[(-β)] (P[β] x) ∈ unSpace D ρ C a :=
       mem_unSpace_of_rootOp_eq_zero hN hCw hC hform h12 ha hβ hmem hy hQy
     have hy0 : P[(-β)] (P[β] x) = 0 := by
@@ -577,7 +577,7 @@ private theorem rootOp_one_eq_zero_of_unSpace_eq_bot (hN : Nat.card Kˣ = 3)
     calc P[β] x = P[β] (Q[β] (Q[(-β)] x)) := by rw [hxeq]
       _ = 0 := by
         have h := congrArg (fun f : Module.End K X => f (Q[(-β)] x)) (h12 β hβ)
-        simpa [Module.End.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
   · have hzero : P[β] x = 0 := by
       refine rootOp_apply_eq_zero hCw hβ hx ?_
       simpa using hmem

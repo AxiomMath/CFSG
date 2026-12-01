@@ -211,7 +211,7 @@ theorem borelSubgroup_le_of_tau_mem : borelSubgroup 2 K ≤ H := by
     change A = _
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hA10]
-    all_goals field_simp
+    field_simp
   rw [hfac, map_mul]
   exact mul_mem (leviSp_dGL_mem hτ hJ _ _) (leviSp_uGL_mem hτ hJ _)
 

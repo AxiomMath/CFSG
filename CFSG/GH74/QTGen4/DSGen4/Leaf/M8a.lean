@@ -153,33 +153,33 @@ theorem leafM8a : LeafM8a := by
     obtain ⟨y, hy, hyv⟩ := Subgroup.mem_map.mp hmem'
     obtain rfl : y = v := Subtype.ext hyv
     exact hy
-  have hof : ∀ a : Abelianization V, ∃ v : V, Abelianization.of v = a := fun a =>
+  have hof : ∀ a : Group.Abelianization V, ∃ v : V, Group.Abelianization.of v = a := fun a =>
     QuotientGroup.mk_surjective a
-  have hfin : Finite (Abelianization V) :=
-    Finite.of_surjective (fun v : V => (Abelianization.of v : Abelianization V)) hof
-  have hcardEq : Nat.card (Abelianization V →* ℂˣ) = Nat.card (Abelianization V) :=
+  have hfin : Finite (Group.Abelianization V) :=
+    Finite.of_surjective (fun v : V => (Group.Abelianization.of v : Group.Abelianization V)) hof
+  have hcardEq : Nat.card (Group.Abelianization V →* ℂˣ) = Nat.card (Group.Abelianization V) :=
     card_hom_units_eq _
-  have : Finite (Abelianization V →* ℂˣ) :=
+  have : Finite (Group.Abelianization V →* ℂˣ) :=
     Nat.finite_of_card_ne_zero (by rw [hcardEq]; exact (Nat.card_pos).ne')
-  have : IsMulCommutative (Abelianization V →* ℂˣ) :=
+  have : IsMulCommutative (Group.Abelianization V →* ℂˣ) :=
     ⟨⟨fun φ ψ => MonoidHom.ext fun x => mul_comm (φ x) (ψ x)⟩⟩
-  have hΦ1 : Abelianization.lift (f 1) = 1 := by
-    apply Abelianization.hom_ext
+  have hΦ1 : Group.Abelianization.lift (f 1) = 1 := by
+    apply Group.Abelianization.hom_ext
     refine MonoidHom.ext fun x => ?_
     simp [hf, hζ1]
-  have hΦmul : ∀ v w : V, Abelianization.lift (f (v * w)) =
-      Abelianization.lift (f v) * Abelianization.lift (f w) := by
+  have hΦmul : ∀ v w : V, Group.Abelianization.lift (f (v * w)) =
+      Group.Abelianization.lift (f v) * Group.Abelianization.lift (f w) := by
     intro v w
-    apply Abelianization.hom_ext
+    apply Group.Abelianization.hom_ext
     refine MonoidHom.ext fun x => ?_
-    simp only [MonoidHom.comp_apply, Abelianization.lift_apply_of, MonoidHom.mul_apply, hf,
+    simp only [MonoidHom.comp_apply, Group.Abelianization.lift_apply_of, MonoidHom.mul_apply, hf,
       Subgroup.coe_mul]
     rw [hbil2 _ v.2 _ w.2 _ x.2]
     exact hζmul _ (hcomm_mem _ v.2 _ x.2) _ (hcomm_mem _ w.2 _ x.2)
-  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : Abelianization V →* (Abelianization V →* ℂˣ),
-      ∀ v : V, Ψ (Abelianization.of v) = Abelianization.lift (f v) :=
-    ⟨Abelianization.lift
-      { toFun := fun v => Abelianization.lift (f v), map_one' := hΦ1, map_mul' := hΦmul },
+  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : Group.Abelianization V →* (Group.Abelianization V →* ℂˣ),
+      ∀ v : V, Ψ (Group.Abelianization.of v) = Group.Abelianization.lift (f v) :=
+    ⟨Group.Abelianization.lift
+      { toFun := fun v => Group.Abelianization.lift (f v), map_one' := hΦ1, map_mul' := hΦmul },
       fun v => rfl⟩
   have hinj : Function.Injective Ψ := by
     rw [injective_iff_map_eq_one]
@@ -187,13 +187,13 @@ theorem leafM8a : LeafM8a := by
     obtain ⟨v, rfl⟩ := hof a
     rw [hΨ v] at ha
     have hvx : ∀ x : V, ζ ⁅(v : G), (x : G)⁆ = 1 := fun x => by
-      have := congrArg (fun F : Abelianization V →* ℂˣ => F (Abelianization.of x)) ha
+      have := congrArg (fun F : Group.Abelianization V →* ℂˣ => F (Group.Abelianization.of x)) ha
       simpa [hf] using this
     have hcen : (v : G) ∈ V ⊓ Subgroup.centralizer (V : Set G) := by
       refine ⟨v.2, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
       exact (commutatorElement_eq_one_iff_mul_comm.mp ((hζiff _).mp (hvx ⟨x, hx⟩))).symm
     apply MonoidHom.mem_ker.mp
-    rw [Abelianization.ker_of]
+    rw [Group.Abelianization.ker_of]
     exact hZmem v (hz hcen)
   have hbij : Function.Bijective Ψ := hinj.bijective_of_nat_card_le hcardEq.le
   obtain ⟨lam, hlam⟩ : ∃ lam : V →* ℂˣ, ∀ x : V, lam x = ζ ⁅g, (x : G)⁆ := by
@@ -203,10 +203,10 @@ theorem leafM8a : LeafM8a := by
     show ζ ⁅g, ((x * y : V) : G)⁆ = ζ ⁅g, (x : G)⁆ * ζ ⁅g, (y : G)⁆
     rw [Subgroup.coe_mul, hbilL g hgZ _ x.2 _ y.2]
     exact hζmul _ (hgZ _ x.2) _ (hgZ _ y.2)
-  obtain ⟨a, ha⟩ := hbij.2 (Abelianization.lift lam)
+  obtain ⟨a, ha⟩ := hbij.2 (Group.Abelianization.lift lam)
   obtain ⟨v, rfl⟩ := hof a
   have hvx : ∀ x : V, ζ ⁅(v : G), (x : G)⁆ = ζ ⁅g, (x : G)⁆ := fun x => by
-    have := congrArg (fun F : Abelianization V →* ℂˣ => F (Abelianization.of x)) ha
+    have := congrArg (fun F : Group.Abelianization V →* ℂˣ => F (Group.Abelianization.of x)) ha
     simpa [hΨ, hf, hlam] using this
   have hvg : ∀ x ∈ V, ⁅(v : G), x⁆ = ⁅g, x⁆ := fun x hx =>
     hζinj _ (hcomm_mem _ v.2 x hx) _ (hgZ x hx) (hvx ⟨x, hx⟩)

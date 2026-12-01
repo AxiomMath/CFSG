@@ -29,7 +29,7 @@ theorem fld600 (Y o : Nat) : Nat.land (Nat.shiftRight Y o) cRM = Y / 2 ^ o % 2 ^
   rw [Nat.shiftRight_eq_div_pow]
 
 theorem code_eq (i : Nat) : code PT i = PT (i / 32) / 2 ^ (600 * (i % 32)) % 2 ^ 600 := by
-  unfold code rg
+  unfold CFSG.KC.HeOrb.code rg
   rw [fld600]
   have e1 : Nat.add 0 (Nat.shiftRight i 5) = i / 32 := by
     change 0 + i >>> 5 = _

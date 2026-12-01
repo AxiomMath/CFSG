@@ -280,7 +280,7 @@ theorem narrow_tableP_excludes_twA4_twE6
 
 theorem GGResHyp.false_of_twE6_K_E6_exact2_card_six
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G} [Fact (Nat.Prime 3)]
+    {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hB36 : GGNbrTablePNbrInputOnL GGRegimeB36L)
     (hMarkL : GGInnerDiagOnLabel
@@ -410,7 +410,7 @@ section Certs
 
 theorem GGResHyp.twE6_exactTwo_K_five_of_card_six
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} {y : G} {K : Subgroup G} [Fact (Nat.Prime 3)]
+    {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hB36 : GGNbrTablePNbrInputOnL GGRegimeB36L)
     (hMarkL : GGInnerDiagOnLabel

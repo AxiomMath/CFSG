@@ -17,11 +17,11 @@ abbrev γ (i : ℕ) : Subgroup E := P.lowerCentralSeries i
 theorem γ_succ (i : ℕ) : γ P (i + 1) = ⁅γ P i, P⁆ := rfl
 
 theorem γ_le (i : ℕ) : γ P i ≤ P := by
-  have := Subgroup.lowerCentralSeries_antitone (S := P) (Nat.zero_le i)
+  have := Subgroup.lowerCentralSeries_antitone P (Nat.zero_le i)
   simpa using this
 
 theorem γ_succ_le (i : ℕ) : γ P (i + 1) ≤ γ P i :=
-  Subgroup.lowerCentralSeries_antitone (S := P) (Nat.le_succ i)
+  Subgroup.lowerCentralSeries_antitone P (Nat.le_succ i)
 
 theorem commutator_mem_γ {i : ℕ} {u y : E} (hu : u ∈ γ P i) (hy : y ∈ P) :
     ⁅u, y⁆ ∈ γ P (i + 1) :=
@@ -128,7 +128,7 @@ theorem pairAux_apply (i : ℕ) (u : γ P i) (y : γ P 0) :
       γ P (i + 1)) := rfl
 
 theorem pairAux_ker (i : ℕ) (u : γ P i) : (γ P 1).subgroupOf (γ P 0) ≤ (pairAux P i u).ker :=
-  (subgroupOf_γ_one_le P).trans (Abelianization.commutator_subset_ker _)
+  (subgroupOf_γ_one_le P).trans (Group.Abelianization.commutator_le_ker _)
 
 @[expose] noncomputable def pairY (i : ℕ) (u : γ P i) : LayerQ P 0 →* LayerQ P (i + 1) :=
   QuotientGroup.lift ((γ P 1).subgroupOf (γ P 0)) (pairAux P i u) (pairAux_ker P i u)
@@ -225,7 +225,7 @@ theorem map_conj_eq_of_mem_normalizer {g : E} (hg : g ∈ Subgroup.normalizer (P
 
 theorem conj_mem_γ_of_normalizer {g : E} (hg : g ∈ Subgroup.normalizer (P : Set E)) {i : ℕ}
     {x : E} (hx : x ∈ γ P i) : g * x * g⁻¹ ∈ γ P i := by
-  have h := Subgroup.map_lowerCentralSeries (S := P) (MulAut.conj g).toMonoidHom i
+  have h := Subgroup.map_lowerCentralSeries P (MulAut.conj g).toMonoidHom i
   rw [map_conj_eq_of_mem_normalizer hg] at h
   change x ∈ P.lowerCentralSeries i at hx
   change g * x * g⁻¹ ∈ P.lowerCentralSeries i

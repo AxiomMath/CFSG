@@ -91,13 +91,13 @@ theorem lp_lenL : ∀ L : List ℕ, lenL L = L.length
   | _ :: L => congrArg Nat.succ (lp_lenL L)
 
 theorem lp_getL (x : ℕ) : ∀ (L : List ℕ) (i : ℕ), getL x L i = L.getD i x
-  | [], _ => by rw [List.getD_nil]; all_goals rfl
-  | a :: L, 0 => by rw [List.getD_cons_zero]; all_goals rfl
+  | [], _ => by rw [List.getD_nil]; rfl
+  | a :: L, 0 => by rw [List.getD_cons_zero]; rfl
   | a :: L, i + 1 => by rw [List.getD_cons_succ]; exact lp_getL x L i
 
 theorem lp_getLP : ∀ (L : List (List ℕ)) (i : ℕ), getLP L i = L.getD i []
-  | [], _ => by rw [List.getD_nil]; all_goals rfl
-  | a :: L, 0 => by rw [List.getD_cons_zero]; all_goals rfl
+  | [], _ => by rw [List.getD_nil]; rfl
+  | a :: L, 0 => by rw [List.getD_cons_zero]; rfl
   | a :: L, i + 1 => by rw [List.getD_cons_succ]; exact lp_getLP L i
 
 theorem lp_xor4 (a b c e : ℕ) : (a ^^^ b) ^^^ (c ^^^ e) = (a ^^^ c) ^^^ (b ^^^ e) := by
@@ -128,21 +128,19 @@ theorem lp_shr_xor (a b : ℕ) : (a ^^^ b) >>> 1 = (a >>> 1) ^^^ (b >>> 1) := by
 theorem lp_bit0 (a : ℕ) : Nat.beq (Nat.land a 1) 1 = a.testBit 0 := by
   have e : Nat.land a 1 = a % 2 := Nat.and_one_is_mod a
   rw [e, Nat.testBit_eq_decide_div_mod_eq, pow_zero, Nat.div_one]
-  rcases Nat.mod_two_eq_zero_or_one a with h | h <;> (rw [h]; all_goals rfl)
+  rcases Nat.mod_two_eq_zero_or_one a with h | h <;> (rw [h]; rfl)
 
 theorem lp_selK_t {x : ℕ} {L : List ℕ} {a : ℕ} (h : a.testBit 0 = true) :
     selK (x :: L) a = x ^^^ selK L (a >>> 1) := by
   change Bool.rec (motive := fun _ => ℕ) (selK L (Nat.shiftRight a 1))
     (Nat.xor x (selK L (Nat.shiftRight a 1))) (Nat.beq (Nat.land a 1) 1) = _
-  rw [lp_bit0, h]
-  all_goals rfl
+  rw [lp_bit0, h]; rfl
 
 theorem lp_selK_f {x : ℕ} {L : List ℕ} {a : ℕ} (h : a.testBit 0 = false) :
     selK (x :: L) a = selK L (a >>> 1) := by
   change Bool.rec (motive := fun _ => ℕ) (selK L (Nat.shiftRight a 1))
     (Nat.xor x (selK L (Nat.shiftRight a 1))) (Nat.beq (Nat.land a 1) 1) = _
-  rw [lp_bit0, h]
-  all_goals rfl
+  rw [lp_bit0, h]; rfl
 
 theorem lp_selK_nil (a : ℕ) : selK [] a = 0 := rfl
 
@@ -155,12 +153,12 @@ theorem lp_selK_xor : ∀ (L : List ℕ) (a b : ℕ), selK L (a ^^^ b) = selK L 
   | x :: L, a, b => by
     have ih := lp_selK_xor L (a >>> 1) (b >>> 1)
     cases ha : a.testBit 0 <;> cases hb : b.testBit 0
-    · rw [lp_selK_f (by rw [Nat.testBit_xor, ha, hb]; all_goals rfl), lp_selK_f ha, lp_selK_f hb, lp_shr_xor, ih]
-    · rw [lp_selK_t (by rw [Nat.testBit_xor, ha, hb]; all_goals rfl), lp_selK_f ha, lp_selK_t hb, lp_shr_xor,
+    · rw [lp_selK_f (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_f ha, lp_selK_f hb, lp_shr_xor, ih]
+    · rw [lp_selK_t (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_f ha, lp_selK_t hb, lp_shr_xor,
         ih, lp_x3]
-    · rw [lp_selK_t (by rw [Nat.testBit_xor, ha, hb]; all_goals rfl), lp_selK_t ha, lp_selK_f hb, lp_shr_xor,
+    · rw [lp_selK_t (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_t ha, lp_selK_f hb, lp_shr_xor,
         ih, lp_x2]
-    · rw [lp_selK_f (by rw [Nat.testBit_xor, ha, hb]; all_goals rfl), lp_selK_t ha, lp_selK_t hb, lp_shr_xor,
+    · rw [lp_selK_f (by rw [Nat.testBit_xor, ha, hb]; rfl), lp_selK_t ha, lp_selK_t hb, lp_shr_xor,
         ih, ← lp_x1]
 
 theorem lp_selK_lt : ∀ (L : List ℕ), (∀ x ∈ L, x < 2 ^ 24) → ∀ a, selK L a < 2 ^ 24
@@ -245,8 +243,7 @@ theorem lp_rec_zero (r : ℕ → ℕ) (v : ℕ) (hr : ∀ k, v.testBit k = true 
     simp only
     rw [lp_rec_zero r v hr n]
     cases h : v.testBit n <;> simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [hr n h]
-    all_goals rfl
+    rw [hr n h]; rfl
 
 theorem lp_vmF_zero (M : ℕ) : vmF 24 M 0 = 0 := by
   rw [CFSG.KC.F2W.vmF_rec]
@@ -331,8 +328,7 @@ theorem lp_e_span {E : List ℕ} {eT : ℕ}
     simp only
     split_ifs
     · refine ⟨crdK E (fget eT n 24) ^^^ a, ?_⟩
-      rw [lp_selK_xor, hcrd n (by omega), ← ha]
-      all_goals rfl
+      rw [lp_selK_xor, hcrd n (by omega), ← ha]; rfl
     · exact ⟨a, ha⟩
 
 variable {XB : ℕ → ℕ} {BT U : List ℕ} {IMS : List (List (List ℕ))}
@@ -386,8 +382,7 @@ theorem lp_imgs_inner (b : ℕ) : ∀ E : List ℕ,
 theorem lp_imgsK (E : List ℕ) : ∀ BT : List ℕ, imgsK BT E = BT.map fun b => E.map (vmF 24 b)
   | [] => rfl
   | b :: BT => by
-    rw [List.map_cons, ← lp_imgsK E BT, ← lp_imgs_inner b E]
-    all_goals rfl
+    rw [List.map_cons, ← lp_imgsK E BT, ← lp_imgs_inner b E]; rfl
 
 theorem lp_levelOK {i : ℕ} {E : List ℕ} {m u : ℕ} {T : List (List ℕ)} {IM : List (List ℕ)}
     (h : levelOK XB BT U i E m u T IM = true) :
@@ -453,8 +448,7 @@ theorem lp_rowF_packU {SL : List ℕ} {r : ℕ} (hr : r < SL.length) :
   rw [Nat.testBit_and, Nat.testBit_shiftRight]
   have hm : maskN 24 = 2 ^ 24 - 1 := by
     change Nat.sub (pw2 24) 1 = _
-    rw [lp_pw2]
-    all_goals rfl
+    rw [lp_pw2]; rfl
   rw [hm, Nat.testBit_two_pow_sub_one]
   by_cases hj : j < 24
   · have e : r * 24 + j = 24 * (0 + r) + j := by ring

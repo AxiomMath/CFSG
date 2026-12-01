@@ -2,7 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.Basic
 public import TauCeti.Algebra.Lie.Orthogonal.TypeB.SpinCarrier.IntegralMatrix
-public import TauCeti.Algebra.Lie.Orthogonal.TypeB.SerreRelations
+public import TauCeti.Algebra.Lie.Orthogonal.TypeB.Serre.Relations
 
 public section
 
@@ -52,8 +52,8 @@ theorem H_apply (i : Fin (n + 1)) (a : Fin (dimension n)) :
     (isCartanWeightVector_latticeBasis n a) i
 
 theorem exists_wt_eq_one (i : Fin (n + 1)) : ∃ a : Fin (dimension n), wt n a i = 1 := by
-  refine ⟨Fintype.equivFin (Finset (Fin (n + 1))) {i}, ?_⟩
-  rw [wt, basisWeight, signSet, Equiv.symm_apply_apply]
+  refine ⟨(signSet n).symm {i}, ?_⟩
+  rw [wt, basisWeight, Equiv.apply_symm_apply]
   by_cases hi : (i : ℕ) + 1 < n + 1
   · rw [DynkinType.typeBSpinWeight_eq_one_iff_of_lt hi]
     refine ⟨Finset.mem_singleton_self i, ?_⟩

@@ -189,8 +189,8 @@ theorem relatorLetters_eq : Sporadic.fi23Presentation.relatorLetters = rels := b
   rw [Sporadic.fi23Presentation_relatorLetters]
   rfl
 
-theorem generatorCount_eq : Sporadic.fi23Presentation.generatorCount = 10 := by
-  simp [GroupPresentation.generatorCount]
+theorem generatorCount_eq : Sporadic.fi23Presentation.generatorCount = 10 :=
+  Sporadic.fi23Presentation_generatorCount
 
 theorem letters_lt {v : List (ℕ × Bool)} (hv : v ∈ Sporadic.fi23Presentation.relatorLetters) :
     ∀ l ∈ v, l.1 < 10 := by

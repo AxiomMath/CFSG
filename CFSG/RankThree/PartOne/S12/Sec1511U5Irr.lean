@@ -142,14 +142,14 @@ theorem unit_apply_ne_zero {a : LinearMap.GeneralLinearGroup K V} {w : V} (hw : 
   intro h
   apply hw
   have h1 : ((a⁻¹ : LinearMap.GeneralLinearGroup K V) : End K V) ((a : End K V) w) = w := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
   rw [← h1, h, map_zero]
 
 omit [FiniteDimensional K V] in
 theorem unit_injective (a : LinearMap.GeneralLinearGroup K V) : Function.Injective (a : End K V) := by
   intro v w h
   have h1 : ∀ x, ((a⁻¹ : LinearMap.GeneralLinearGroup K V) : End K V) ((a : End K V) x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
   rw [← h1 v, ← h1 w, h]
 
 omit [FiniteDimensional K V] in
@@ -208,7 +208,7 @@ theorem irr_nonabelian {ζ : K} (hζ : IsPrimitiveRoot ζ 5) (hdim : finrank K V
       obtain ⟨d, hd⟩ := hS5 b hbS
       refine ⟨d, fun v => ?_⟩
       have := congrArg (fun F => F v) hd
-      simpa [Module.End.pow_apply] using this
+      simpa [pow_apply_eq_iterate] using this
     have hnt : ∃ u, IsCE f u ∧ chr f (X u) ≠ chr f u := by
       refine ⟨bs 0, hbs 0, fun h => ?_⟩
       have hu := hbs 0
@@ -301,7 +301,7 @@ theorem fld_nonabelian {ζ : K} (hζ : IsPrimitiveRoot ζ 5) (hdim : finrank K V
     have h1 := comm_pow hc 5
     rw [hd] at h1
     have h2 := congrArg (fun F => F v₀) h1
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply, map_smul,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self, map_smul,
       smul_smul] at h2
     have h3 : (d * 1) • (a : End K V) v₀ = (c ^ 5 * d) • (a : End K V) v₀ := by
       simpa [smul_smul] using h2

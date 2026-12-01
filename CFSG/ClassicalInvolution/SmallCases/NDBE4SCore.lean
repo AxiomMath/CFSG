@@ -149,7 +149,7 @@ theorem exists_lift (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     rw [Frame.coords_incl, map_zero] at this
     exact one_ne_zero (congrFun (congrFun this 0) 0)
   have h4 : (w * w) (fr.incl 1) = fr.incl 1 := by
-    rw [LinearEquiv.mul_apply, hwspan _ ⟨1, rfl⟩, hwspan _ ⟨1, rfl⟩]
+    rw [mul_apply_eq_comp, hwspan _ ⟨1, rfl⟩, hwspan _ ⟨1, rfl⟩]
   have hc1 : c = 1 := by
     have h5' := hc (fr.incl 1)
     rw [h4] at h5'
@@ -178,7 +178,7 @@ theorem top_le_comap (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     refine LinearEquiv.ext fun y => ?_
     obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr y
     have hwt : w t ∈ fr.perp := map_mem_perp_of_fix fr hwiso hwspan ht
-    simp only [LinearEquiv.mul_apply, map_add, La_neg_one_of_mem_span fr hs,
+    simp only [mul_apply_eq_comp, map_add, La_neg_one_of_mem_span fr hs,
       La_neg_one_of_mem_perp fr ht, map_neg, hwspan s hs, La_neg_one_of_mem_perp fr hwt]
   have huu : w * fr.La (-1) * (w * fr.La (-1)) = 1 := by
     calc w * fr.La (-1) * (w * fr.La (-1)) = w * (fr.La (-1) * w) * fr.La (-1) := by group
@@ -195,9 +195,9 @@ theorem top_le_comap (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       (fun a ha b hb => by rw [polar_comm]; exact polar_plusSp_minusSp h2 huO hb ha)
   have hspan₁ : fr.span ≤ plusSp w := fun y hy => mem_plusSp.mpr (hwspan y hy)
   have hspan₂ : fr.span ≤ minusSp u := fun y hy => mem_minusSp.mpr (by
-    rw [hu, LinearEquiv.mul_apply, La_neg_one_of_mem_span fr hy, map_neg, hwspan y hy])
+    rw [hu, mul_apply_eq_comp, La_neg_one_of_mem_span fr hy, map_neg, hwspan y hy])
   have hU₁ : minusSp w ≤ minusSp u := fun r hr => mem_minusSp.mpr (by
-    rw [hu, LinearEquiv.mul_apply,
+    rw [hu, mul_apply_eq_comp,
       La_neg_one_of_mem_perp fr (minusSp_le_perp fr h2 hwiso hwspan hr), mem_minusSp.mp hr])
   have htop : minusSp w ⊔ (plusSp w ⊓ fr.perp) ⊔ fr.span = ⊤ := by
     rw [eq_top_iff]

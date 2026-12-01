@@ -61,7 +61,7 @@ theorem ker_sub_one_le_span_compl {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [LinearMap.mem_ker] at hw
   have hstep : ∀ i, (S - 1) (B i) = if i ∈ M then B (rep i) else 0 := by
     intro i
-    rw [LinearMap.sub_apply, Module.End.one_apply, hS i]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hS i]
     by_cases hi : i ∈ M
     · rw [ite_eq_left hi, ite_eq_left hi]; abel
     · rw [ite_eq_right hi, ite_eq_right hi, sub_self]
@@ -421,7 +421,7 @@ theorem finrank_fix_le_eleven_of_independent_transvections [CharP K 2]
   have hT₁ : ∀ i, (1 + φ.smulRight e : (Fin 6 → K) →ₗ[K] (Fin 6 → K)) (bs i) =
       bs i + (if i = 4 then (1 : K) • bs 0 else 0) := by
     intro i
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.smulRight_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.smulRight_apply]
     have hφi : φ (bs i) = if i = 4 then 1 else 0 := by
       by_cases h4 : i = 4
       · subst h4; rw [hφ4]; simp
@@ -433,7 +433,7 @@ theorem finrank_fix_le_eleven_of_independent_transvections [CharP K 2]
   have hT₂ : ∀ i, (1 + ψ.smulRight e : (Fin 6 → K) →ₗ[K] (Fin 6 → K)) (bs i) =
       bs i + (if i = 5 then (1 : K) • bs 0 else 0) := by
     intro i
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.smulRight_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.smulRight_apply]
     have hψi : ψ (bs i) = if i = 5 then 1 else 0 := by
       by_cases h5 : i = 5
       · subst h5; rw [hψ5]; simp

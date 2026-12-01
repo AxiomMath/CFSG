@@ -106,7 +106,7 @@ theorem plusRep_plusConj (hn : 3 ≤ n) {g : (Fin n ⊕ Fin n → K) ≃ₗ[K] (
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus n K))
     (h : spinGroup (quadPlus n K)) (v : Fin n ⊕ Fin n → K) :
     plusRep n K (plusConj hn hg h) v = g (plusRep n K h (g.symm v)) := by
-  rw [plusRep_apply, spinAction_plusConj, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [plusRep_apply, spinAction_plusConj, mul_apply_eq_comp, mul_apply_eq_comp,
     plusRep_apply]
   rfl
 
@@ -197,7 +197,7 @@ theorem plusU_comp_swap_inf_plusP {M : ℕ} {ℓ : Fin n ⊕ Fin n → ℕ} (h�
     exact hw0
   rw [map_one]
   exact (Pi.basisFun K (Fin n ⊕ Fin n)).ext fun a => by
-    rw [Pi.basisFun_apply, hbasis, Module.End.one_apply]
+    rw [Pi.basisFun_apply, hbasis, one_apply_eq_self]
 
 end GGOppRadOmega
 

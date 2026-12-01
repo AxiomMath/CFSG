@@ -147,7 +147,7 @@ theorem caseOne_component_centralizer_eq :
   obtain ⟨w, hw⟩ := hk'
   have hwK : sylowBar hz w ∈ Subgroup.centralizer (J : Set (EscapingQuotient z)) := by
     rw [hw]
-    simpa using (Subgroup.Normal.conj_mem inferInstance k hk g⁻¹)
+    simpa using (Subgroup.Normal.conj_mem k hk g⁻¹)
   have hwsq : sylowBar hz w * sylowBar hz w = escapingBar z := by
     rw [hw]
     calc g⁻¹ * k * g * (g⁻¹ * k * g) = g⁻¹ * (k * k) * g := by group

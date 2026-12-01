@@ -115,7 +115,7 @@ theorem t200_inv_mem_CSc₁ {p : ℕ}
       y = dD.ofTorus v * dD.d8 false false l * bpow e k := by
   let hE := dD.t200invEAction hrel
   obtain ⟨hyS, hyC⟩ := Subgroup.mem_inf.mp hy
-  have hyc := Subgroup.mem_centralizer_singleton_iff.mp hyC
+  have hyc := (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
   obtain ⟨v, i, j, l, k, rfl⟩ := hE.mem_sup_zpowers_iff.mp hyS
   have hc₁ : hE.φe (om200 m ![1, 0, 0]) = om200 m ![1, 0, 0] :=
     t200inv_φe_om dD hrel hm _

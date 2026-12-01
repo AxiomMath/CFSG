@@ -265,26 +265,27 @@ private theorem g2_factorization_eq {q N N₂ : ℕ} (hq : 2 ≤ q) (h1 : 3 ∣ 
     exact h1.mul_right _
   have hq6 : q ^ 6 = x ^ 3 := by rw [hx, ← pow_mul]
   rw [hq6] at hN
-  have lte : ∀ m : ℕ, m ≠ 0 → padicValNat 3 (x ^ m - 1) = padicValNat 3 (x - 1) +
-      padicValNat 3 m := fun m hm => by
-    have := padicValNat.pow_sub_pow (p := 3) (by decide) (by omega : 1 < x) hx1 hnx hm
+  have lte : ∀ m : ℕ, m ≠ 0 → multiplicity 3 (x ^ m - 1) = multiplicity 3 (x - 1) +
+      multiplicity 3 m := fun m hm => by
+    have := Nat.multiplicity_pow_sub_pow (p := 3) (by decide) (by omega : 1 < x) hx1 hnx hm
     rwa [one_pow] at this
   have l1 := lte 1 one_ne_zero
   have l2 := lte 2 two_ne_zero
   have l3 := lte 3 (by norm_num)
   have l6 := lte 6 (by norm_num)
-  have v2 : padicValNat 3 2 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  have v3 : padicValNat 3 3 = 1 := padicValNat_self
-  have v6 : padicValNat 3 6 = 1 := by
-    rw [show (6 : ℕ) = 3 * 2 by norm_num, padicValNat.mul (by norm_num) (by norm_num), v3, v2]
+  have v2 : multiplicity 3 2 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  have v3 : multiplicity 3 3 = 1 := Nat.Prime.multiplicity_self
+  have v6 : multiplicity 3 6 = 1 := by
+    rw [show (6 : ℕ) = 3 * 2 by norm_num,
+      Nat.multiplicity_mul (p := 3) (by norm_num) (by norm_num), v3, v2]
   have hpos : ∀ m : ℕ, m ≠ 0 → x ^ m - 1 ≠ 0 := fun m hm => by
     have : 1 < x ^ m := Nat.one_lt_pow hm (by omega)
     omega
   have hx3 : x ^ 3 ≠ 0 := pow_ne_zero _ (by omega)
   have hx6 : x ^ 6 ≠ 0 := pow_ne_zero _ (by omega)
-  have w3 : padicValNat 3 (x ^ 3) = 0 := padicValNat.eq_zero_of_not_dvd
+  have w3 : multiplicity 3 (x ^ 3) = 0 := multiplicity_eq_zero_of_not_dvd
     (fun h => hnx (Nat.prime_three.dvd_of_dvd_pow h))
-  have w6 : padicValNat 3 (x ^ 6) = 0 := padicValNat.eq_zero_of_not_dvd
+  have w6 : multiplicity 3 (x ^ 6) = 0 := multiplicity_eq_zero_of_not_dvd
     (fun h => hnx (Nat.prime_three.dvd_of_dvd_pow h))
   rw [pow_one] at l1
   have hN0 : N ≠ 0 := by
@@ -294,13 +295,13 @@ private theorem g2_factorization_eq {q N N₂ : ℕ} (hq : 2 ≤ q) (h1 : 3 ∣ 
   have hN₂0 : N₂ ≠ 0 := by
     rintro rfl
     exact (mul_ne_zero (mul_ne_zero hx6 (hpos 6 (by norm_num))) (hpos 2 two_ne_zero)) hN₂.symm
-  have k1 := congrArg (padicValNat 3) hN
-  have k2 := congrArg (padicValNat 3) hN₂
+  have k1 := congrArg (multiplicity 3) hN
+  have k2 := congrArg (multiplicity 3) hN₂
   have hx1' : x - 1 ≠ 0 := by omega
-  rw [padicValNat.mul (mul_ne_zero hx3 (hpos 3 (by norm_num))) hx1',
-    padicValNat.mul hx3 (hpos 3 (by norm_num)), w3, l3, v3] at k1
-  rw [padicValNat.mul (mul_ne_zero hx6 (hpos 6 (by norm_num))) (hpos 2 two_ne_zero),
-    padicValNat.mul hx6 (hpos 6 (by norm_num)), w6, l6, v6, l2, v2] at k2
+  rw [Nat.multiplicity_mul (p := 3) (mul_ne_zero hx3 (hpos 3 (by norm_num))) hx1',
+    Nat.multiplicity_mul (p := 3) hx3 (hpos 3 (by norm_num)), w3, l3, v3] at k1
+  rw [Nat.multiplicity_mul (p := 3) (mul_ne_zero hx6 (hpos 6 (by norm_num))) (hpos 2 two_ne_zero),
+    Nat.multiplicity_mul (p := 3) hx6 (hpos 6 (by norm_num)), w6, l6, v6, l2, v2] at k2
   rw [Nat.factorization_def N Nat.prime_three, Nat.factorization_def N₂ Nat.prime_three]
   omega
 
@@ -405,8 +406,8 @@ private theorem factorization_three_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 3 ^ k �
     (h2 : ¬ 3 ^ (k + 1) ∣ n) : n.factorization 3 = k := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def n Nat.prime_three]
-  have := (padicValNat_dvd_iff_le hn).1 h1
-  have h' : ¬ k + 1 ≤ padicValNat 3 n := fun h => h2 ((padicValNat_dvd_iff_le hn).2 h)
+  have := (multiplicity_dvd_iff_le hn).1 h1
+  have h' : ¬ k + 1 ≤ multiplicity 3 n := fun h => h2 ((multiplicity_dvd_iff_le hn).2 h)
   omega
 
 private theorem hasNoncommPair_graphFixedD4_two (hLie : LieOrderFormulasInput) {K₈ : Type}

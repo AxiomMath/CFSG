@@ -199,8 +199,8 @@ theorem card_centralizer_ks8 {j : ℕ} (hj : j < 8) :
   rw [(ks8_facts j hj).2.2.2.2] at h
   rw [← h]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-  rfl
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
+  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
 
 @[expose] def Ord8Cos (k : ℕ) : Set ↥U43ExtStar :=
   {x | orderOf (x : Equiv.Perm (Fin 820)) = 8 ∧ InCos k x}

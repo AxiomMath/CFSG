@@ -115,7 +115,7 @@ theorem Bf_eq_of_basis (L : Module.End K (RootModule Tag.D4 K))
   have h2 := expand 1 (fun p => pcoord K u p) (fun q => pcoord K w q)
   rw [← vec_eq_finset_sum u, ← vec_eq_finset_sum w] at h1
   rw [← vec_eq_finset_sum u, ← vec_eq_finset_sum w] at h2
-  simp only [Module.End.one_apply] at h2
+  simp only [one_apply_eq_self] at h2
   rw [h1]
   refine Eq.trans (Finset.sum_congr rfl fun p hp => Finset.sum_congr rfl fun q hq => ?_) h2.symm
   rw [hL p q (Finset.mem_range.1 hp) (Finset.mem_range.1 hq)]
@@ -157,13 +157,13 @@ theorem Bf_inv_neg [CharP K 2] (i : ℕ) (hi : i < 4) (c : K) (u w : RootModule 
 @[expose] def Bsub (K : Type) [Field K] [CharP K 2] : Subgroup (adjointGroup Tag.D4 K) where
   carrier := {g | ∀ u w : RootModule Tag.D4 K, Bf K (endHom K g u) (endHom K g w) = Bf K u w}
   one_mem' := fun u w => by
-    simp only [map_one, Module.End.one_apply]
+    simp only [map_one, one_apply_eq_self]
   mul_mem' := fun {g h} hg hh u w => by
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [hg, hh]
   inv_mem' := fun {g} hg u w => by
     have e : ∀ x : RootModule Tag.D4 K, endHom K g (endHom K g⁻¹ x) = x := fun x => by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have h := hg (endHom K g⁻¹ u) (endHom K g⁻¹ w)
     rw [e, e] at h
     exact h.symm

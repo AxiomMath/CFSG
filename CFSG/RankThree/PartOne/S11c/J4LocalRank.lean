@@ -56,23 +56,23 @@ omit [Finite J] [FiniteDimensional (ZMod 2) V] in
 theorem centralFixed_conj (ρ : Representation (ZMod 2) J V) (g c : J) :
     centralFixed ρ (c * g * c⁻¹) = (centralFixed ρ g).map (repEquiv ρ c : V →ₗ[ZMod 2] V) := by
   ext v
-  simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero, Submodule.mem_map]
   constructor
   · intro h
     refine ⟨ρ c⁻¹ v, ?_, ?_⟩
     · have h1 := congrArg (ρ c⁻¹) h
-      rw [← Module.End.mul_apply, ← map_mul] at h1
+      rw [← mul_apply_eq_comp, ← map_mul] at h1
       have e : c⁻¹ * (c * g * c⁻¹) = g * c⁻¹ := by group
-      rw [e, map_mul, Module.End.mul_apply] at h1
+      rw [e, map_mul, mul_apply_eq_comp] at h1
       exact h1
     · change ρ c (ρ c⁻¹ v) = v
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   · rintro ⟨w, hw, rfl⟩
     change ρ (c * g * c⁻¹) (ρ c w) = ρ c w
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     have : c * g * c⁻¹ * c = c * g := by group
-    rw [this, map_mul, Module.End.mul_apply, hw]
+    rw [this, map_mul, mul_apply_eq_comp, hw]
 
 omit [Finite J] [FiniteDimensional (ZMod 2) V] in
 theorem finrank_centralFixed_conj (ρ : Representation (ZMod 2) J V) (g c : J) :
@@ -96,15 +96,15 @@ theorem two_mul_finrank_centralFixed_le (ρ : Representation (ZMod 2) J V) (g n 
     have hwv' : ρ n w = v := hwv
     have hw'' : ρ g⁻¹ w = w := by
       have := congrArg (ρ g⁻¹) hw'
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
       exact this.symm
-    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero]
     have e1 : ρ n⁻¹ v = w := by
-      rw [← hwv', ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
-    rw [map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      Module.End.mul_apply, e1, hw'', hwv', hv1']
+      rw [← hwv', ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
+    rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, e1, hw'', hwv', hv1']
   have h1 := Submodule.finrank_mono hX
   have h2 := Submodule.finrank_sup_add_finrank_inf_eq F F'
   have h3 : finrank (ZMod 2) ↥(F ⊔ F') ≤ finrank (ZMod 2) V := Submodule.finrank_le _

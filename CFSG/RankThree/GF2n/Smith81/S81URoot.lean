@@ -242,7 +242,7 @@ theorem frameConj_short_mem_U0 (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω
 theorem rho_transvGL_eq_add_Nop {a b : Fin 6} (hab : a ≠ b) (c : F) (ξ : Cube F) :
     rho F (transvGL F a b hab c) ξ = ξ + c • Nop F a b hab ξ := by
   have hN : Nop F a b hab ξ = rho F (transvGL F a b hab 1) ξ - ξ := by
-    simp only [Nop, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [Nop, LinearMap.sub_apply, one_apply_eq_self]
   refine (cubeBasis F).ext_elem fun I => ?_
   change coord F _ I = coord F _ I
   rw [hN, coord_add, coord_smul, coord_sub, coord_rho_transvGL_gen a b hab c ξ I,
@@ -256,7 +256,7 @@ theorem rho_transvGL_eq_add_Nop {a b : Fin 6} (hab : a ≠ b) (c : F) (ξ : Cube
 theorem coord_Nop {a b : Fin 6} (hab : a ≠ b) (ξ : Cube F) (J : Set.powersetCard (Fin 6) 3) :
     coord F (Nop F a b hab ξ) J =
       if h : a ∈ J.val ∧ b ∉ J.val then coord F ξ (replSet J b a h.1 h.2) else 0 := by
-  rw [Nop, LinearMap.sub_apply, Module.End.one_apply, coord_sub,
+  rw [Nop, LinearMap.sub_apply, one_apply_eq_self, coord_sub,
     coord_rho_transvGL_gen a b hab (1 : F) ξ J]
   by_cases h : a ∈ J.val ∧ b ∉ J.val
   · rw [dite_eq_left h, dite_eq_left h]
@@ -267,7 +267,7 @@ theorem coord_Nop {a b : Fin 6} (hab : a ≠ b) (ξ : Cube F) (J : Set.powersetC
 theorem Nop_cubeBasis {a b : Fin 6} (hab : a ≠ b) (I : Set.powersetCard (Fin 6) 3) :
     Nop F a b hab (cubeBasis F I) =
       if h : b ∈ I.val ∧ a ∉ I.val then cubeBasis F (replSet I a b h.1 h.2) else 0 := by
-  rw [Nop, LinearMap.sub_apply, Module.End.one_apply,
+  rw [Nop, LinearMap.sub_apply, one_apply_eq_self,
     rho_transvGL_cubeBasis_gen a b hab (1 : F) I]
   by_cases h : b ∈ I.val ∧ a ∉ I.val
   · rw [dite_eq_left h, dite_eq_left h, one_smul]
@@ -290,7 +290,7 @@ theorem rho_shortRoot_sub {a b : Fin 6} (hab : a ≠ b) (c : F) (ξ : Cube F) :
         transvGL F (partner b) (partner a) (partner_ne_partner hab) (σ c)) ξ - ξ =
       c • Nop F a b hab ξ + σ c • Nop F (partner b) (partner a) (partner_ne_partner hab) ξ +
         (c * σ c) • Nop F a b hab (Nop F (partner b) (partner a) (partner_ne_partner hab) ξ) := by
-  rw [rho_mul, Module.End.mul_apply, rho_transvGL_eq_add_Nop hab c,
+  rw [rho_mul, mul_apply_eq_comp, rho_transvGL_eq_add_Nop hab c,
     rho_transvGL_eq_add_Nop (partner_ne_partner hab) (σ c) ξ, map_add, map_smul, smul_add,
     smul_smul]
   abel

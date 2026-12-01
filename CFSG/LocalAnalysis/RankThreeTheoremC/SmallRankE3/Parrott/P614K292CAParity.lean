@@ -55,7 +55,7 @@ theorem map_conj_mem_candsX {L : Subgroup X} [L.Normal] {x t : X} (htx : t * x =
   obtain ⟨hEL, hEa, hEc, hEZ, hEx⟩ := hE
   refine ⟨?_, hEa.map _, ?_, fun z hz => ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance e (hEL he) t
+    exact Subgroup.Normal.conj_mem (H := L) e (hEL he) t
   · rw [Subgroup.card_map_of_injective (MulAut.conj t).injective]
     exact hEc
   · have hN := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.normal_map_center_subtype L

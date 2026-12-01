@@ -24,7 +24,7 @@ theorem exists_pGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
   have hcen : ∀ g : X, g ∈ Subgroup.centralizer ({x} : Set X) →
       e g ∈ Subgroup.centralizer ({e x} : Set Y) := fun g hg => by
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map e
   refine ⟨P.comap e.toMonoidHom, hP3.comap_of_injective e.toMonoidHom e.injective, fun g hg => ?_,
     fun y hy hy3 => ?_⟩
   · rw [Subgroup.mem_normalizer_iff]

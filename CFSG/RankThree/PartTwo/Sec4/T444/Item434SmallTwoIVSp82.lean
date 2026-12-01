@@ -77,9 +77,10 @@ theorem exists_card_eq_of_le {X : Type*} [Group X] [Finite X] {E : Subgroup X}
   refine ⟨K.map E.subtype, Source.isElemAbelian_of_le hE (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
 
-theorem exists_e81_projSp_four_two [Finite (projSp 4 (GaloisField 2 1))] :
+theorem exists_e81_projSp_four_two (hfin : Finite (projSp 4 (GaloisField 2 1))) :
     ∃ E : Subgroup (projSp 4 (GaloisField 2 1)), CFSG.Assembly.IsElemAbelian 3 E ∧
       81 ≤ Nat.card E := by
+  have : Finite (projSp 4 (GaloisField 2 1)) := hfin
   set π := QuotientGroup.mk' ((StatedScalars (Fin 4 ⊕ Fin 4) (GaloisField 2 1)).subgroupOf
     (StatedSp 4 (GaloisField 2 1))) with hπ
   set ψ := Census.statedSpEquivProjSp 4 (GaloisField 2 1) with hψ
@@ -144,16 +145,16 @@ theorem center_layer_eq_bot_of_sp82 (h : Ctx434Core G A M Q)
 theorem false_of_sp82_nine (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSp 4 (GaloisField 2 1))
     (h9 : Nat.card (A.map (layerConj G)) = 9) : False := by
-  have : Finite (projSp 4 (GaloisField 2 1)) := Finite.of_equiv _ e₀.toEquiv
-  obtain ⟨E, hE, hE81⟩ := exists_e81_projSp_four_two
+  have hfin : Finite (projSp 4 (GaloisField 2 1)) := Finite.of_equiv _ e₀.toEquiv
+  obtain ⟨E, hE, hE81⟩ := exists_e81_projSp_four_two hfin
   obtain ⟨D, hD, hD27⟩ := exists_card_eq_of_le hE (n := 3) (le_trans (by norm_num) hE81)
   exact Item434Spor.false_of_card_nine h (center_layer_eq_bot_of_sp82 h e₀) e₀ hD hD27 h9
 
 theorem false_of_sp82_27 (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSp 4 (GaloisField 2 1))
     (h27 : Nat.card (A.map (layerConj G)) = 27) : False := by
-  have : Finite (projSp 4 (GaloisField 2 1)) := Finite.of_equiv _ e₀.toEquiv
-  obtain ⟨E, hE, hE81⟩ := exists_e81_projSp_four_two
+  have hfin : Finite (projSp 4 (GaloisField 2 1)) := Finite.of_equiv _ e₀.toEquiv
+  obtain ⟨E, hE, hE81⟩ := exists_e81_projSp_four_two hfin
   refine false_of_elemAbelian_index_three_of_outer h e₀ ?_ (center_eq_bot_of_layer_quotient h e₀)
     hE hE81 ?_ h27
   · exact not_three_dvd_card_outer_projSp_four_two

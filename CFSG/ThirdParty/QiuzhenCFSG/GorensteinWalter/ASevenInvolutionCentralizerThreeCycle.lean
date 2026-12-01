@@ -107,7 +107,7 @@ private theorem card_three_subgroup_centralizing_a7t_eq_a7U
   have hUleC : a7U ≤ C := by
     intro x hx
     change x = 1 ∨ x = a7a ∨ x = a7a ^ 2 at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rcases hx with rfl | rfl | rfl <;> decide
   have hUnormalC : IsNormalIn a7U C := by
     refine ⟨hUleC, ?_⟩

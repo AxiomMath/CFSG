@@ -113,7 +113,7 @@ theorem barHom_eq_one_iff (hperf : Group.IsPerfect ↥L) (r : ↥(normalizer (L 
               = b⁻¹ * (a⁻¹ * conjL L r a) * conjL L r b := by group
             _ = (a⁻¹ * conjL L r a) * b⁻¹ * conjL L r b := by rw [hz]
             _ = (a⁻¹ * conjL L r a) * (b⁻¹ * conjL L r b) := by group }
-    have hker : commutator ↥L ≤ f.ker := Abelianization.commutator_subset_ker f
+    have hker : commutator ↥L ≤ f.ker := Group.Abelianization.commutator_le_ker f
     rw [Group.isPerfect_def.1 hperf] at hker
     have h1 : f x = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top x))
     have h2 : x⁻¹ * conjL L r x = 1 := congrArg Subtype.val h1

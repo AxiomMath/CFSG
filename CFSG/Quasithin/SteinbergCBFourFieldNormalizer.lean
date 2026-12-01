@@ -257,16 +257,16 @@ theorem nq_natural_four_field_normalizer_bound [Fintype k] (hk : Fintype.card k 
   set P : (V ≃ₗ[ZMod 2] V) → Prop := fun n => ∀ w, n (ω • w) = ω • n w with hP
   set Q : (V ≃ₗ[ZMod 2] V) → Prop := fun n => ∀ w, n (ω • w) = (ω + 1) • n w with hQ
   have hPP : ∀ n m, P n → P m → P (n * m) := fun n m hn hm w => by
-    rw [LinearEquiv.mul_apply, hm, hn, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hm, hn, mul_apply_eq_comp]
   have hPQ : ∀ n m, P n → Q m → Q (n * m) := fun n m hn hm w => by
-    rw [LinearEquiv.mul_apply, hm, hsplit, map_add, hn, LinearEquiv.mul_apply, hsplit]
+    rw [mul_apply_eq_comp, hm, hsplit, map_add, hn, mul_apply_eq_comp, hsplit]
   have hQP : ∀ n m, Q n → P m → Q (n * m) := fun n m hn hm w => by
-    rw [LinearEquiv.mul_apply, hm, hn, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hm, hn, mul_apply_eq_comp]
   have hvv : ∀ x : V, x + x = 0 := fun x => by
     calc x + x = (1 + 1 : k) • x := by rw [add_smul, one_smul]
       _ = 0 := by rw [h2, zero_smul]
   have hQQ : ∀ n m, Q n → Q m → P (n * m) := fun n m hn hm w => by
-    rw [LinearEquiv.mul_apply, hm, hsplit, map_add, hn, LinearEquiv.mul_apply, hsplit, add_assoc,
+    rw [mul_apply_eq_comp, hm, hsplit, map_add, hn, mul_apply_eq_comp, hsplit, add_assoc,
       hvv, add_zero]
   let χ : N →* Multiplicative (ZMod 2) :=
     MonoidHom.mk' (fun n => if P n.1 then 1 else Multiplicative.ofAdd 1) fun n m => by

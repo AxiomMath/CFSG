@@ -82,13 +82,13 @@ theorem exists_Xb_not_mem_Fbar {t : S.O} (X : Hyp10 S g t) {Xb Yb : Subgroup S.O
     refine mem_Fbar.mpr fun ε hε => ?_
     have hεX : ε ∈ Xb := (Subgroup.mem_inf.mp (hE ▸ hε)).2
     have hc := D.dec.comm ε hεX υ hυ
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hc, Subgroup.coe_mul,
-      LinearEquiv.mul_apply, mem_Fbar.mp hv ε hε]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hc, Subgroup.coe_mul,
+      mul_apply_eq_comp, mem_Fbar.mp hv ε hε]
   have horb : orbit S g t ⊆ Fbar S g K := by
     rintro _ ⟨r, hr, rfl⟩
     rw [← D.dec.sup] at hr
     obtain ⟨ξ, hξ, υ, hυ, rfl⟩ := exists_mul_of_mem_sup_of_commute D.dec.comm hr
-    rw [D.dec.comm ξ hξ υ hυ, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [D.dec.comm ξ hξ υ hυ, Subgroup.coe_mul, mul_apply_eq_comp]
     exact hY υ hυ _ (hcon ξ hξ)
   have hle : Vt S g t ≤ Fbar S g K := by
     rw [Vt_eq_span_orbit X.H X.ht]

@@ -76,6 +76,6 @@ theorem oddTorus_of_dihedral (hLn : L.Normal) {b : G} {m : ℕ} [NeZero m] (hm :
     apply hxy
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.mp (hPy (Subgroup.mem_subgroupOf.mp hx))
-    simpa using this.symm
+    exact this.symm.eq
 
 end CFSG.Quasithin.Vol2.Ch11.SecU1

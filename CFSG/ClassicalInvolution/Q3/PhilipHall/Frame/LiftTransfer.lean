@@ -42,7 +42,7 @@ theorem omega4_of_mem3 {K J : Subgroup X} {z₁ z₂ : X} (h₁ : Mem3 K z₁) (
     obtain ⟨-, -, hcomm⟩ := h₁.twin_facts h₂' hne
     exact ⟨padicValNat_card_inf_le_one_of_commutator (hcomm.trans inf_le_left)
       h₁.member.natCard_center_eq_two, fun _ => hcomm⟩
-  · rw [padicValNat.eq_zero_of_not_dvd h2]
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h2]
     exact ⟨Nat.zero_le _, fun h => absurd h (by norm_num)⟩
 
 end OmegaFamily
@@ -195,7 +195,8 @@ theorem liftFam_eq_of_le (hΩ : HypOmegaGen Δ) (hM : M ∈ liftFam Δ) (hM' : M
   have hdvd : 8 ∣ Nat.card ↥(M ⊓ M') :=
     h8.trans (Subgroup.card_dvd_of_le (le_inf (hPJ.trans h) (hPJ.trans h')))
   have hpos : Nat.card ↥(M ⊓ M') ≠ 0 := Nat.card_pos.ne'
-  have := (padicValNat_dvd_iff_le (p := 2) (n := 3) hpos).mp (by simpa using hdvd)
+  rw [Nat.padicValNat_def] at h4
+  have := (multiplicity_dvd_iff_le (p := 2) (n := 3) hpos).mp (by simpa using hdvd)
   omega
 
 theorem normalizer_le_of_le_liftFam (hΩ : HypOmegaGen Δ) (hM : M ∈ liftFam Δ) (hJ : J ∈ Δ)

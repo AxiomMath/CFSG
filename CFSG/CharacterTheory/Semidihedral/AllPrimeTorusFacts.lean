@@ -157,10 +157,11 @@ private theorem padicValNat_half {r m : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) (hm 
     padicValNat r (m / 2) = padicValNat r m := by
   have hm2 : m = 2 * (m / 2) := by omega
   have hne : m / 2 ≠ 0 := by omega
-  have h2 : padicValNat r 2 = 0 := padicValNat.eq_zero_of_not_dvd fun h =>
+  have h2 : multiplicity r 2 = 0 := multiplicity_eq_zero_of_not_dvd fun h =>
     hr2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : r.Prime) Nat.prime_two).mp h)
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
   conv_rhs => rw [hm2]
-  rw [padicValNat.mul two_ne_zero hne, h2, zero_add]
+  rw [Nat.multiplicity_mul two_ne_zero hne, h2, zero_add]
 
 private theorem factorization_torusSize_pow {r x : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) (hx : Odd x)
     (hx3 : 3 ≤ x)
@@ -173,13 +174,21 @@ private theorem factorization_torusSize_pow {r x : ℕ} [Fact r.Prime] (hr2 : r 
   have hxr1 : 1 ≤ x ^ r := Nat.one_le_pow _ _ (by omega)
   have hT := MatrixTorus.torusSize_mod_four (hx.pow (n := r))
   have hT₀ := MatrixTorus.torusSize_mod_four hx
+  have hhalfT : multiplicity r (MatrixTorus.torusSize (x ^ r) / 2) =
+      multiplicity r (MatrixTorus.torusSize (x ^ r)) := by
+    rw [← Nat.padicValNat_def, ← Nat.padicValNat_def]
+    exact padicValNat_half hr2 hT
+  have hhalfx : multiplicity r (MatrixTorus.torusSize x / 2) =
+      multiplicity r (MatrixTorus.torusSize x) := by
+    rw [← Nat.padicValNat_def, ← Nat.padicValNat_def]
+    exact padicValNat_half hr2 hT₀
   rw [Nat.factorization_def _ hr] at h ⊢
-  rw [padicValNat_half hr2 hT] at h ⊢
+  rw [hhalfT] at h ⊢
   by_contra hv
   have hT0 : MatrixTorus.torusSize x / 2 ≠ 0 := by omega
-  have hle := (padicValNat_dvd_iff_le hT0).mp h
-  rw [padicValNat_half hr2 hT₀] at hle
-  have hdvdT : r ∣ MatrixTorus.torusSize (x ^ r) := dvd_of_one_le_padicValNat (by omega)
+  have hle := (multiplicity_dvd_iff_le hT0).mp h
+  rw [hhalfx] at hle
+  have hdvdT : r ∣ MatrixTorus.torusSize (x ^ r) := dvd_of_one_le_multiplicity (by omega)
   unfold MatrixTorus.torusSize at hdvdT hle hv
   by_cases h1 : x % 4 = 1
   · rw [ite_eq_left (hmod.trans h1)] at hdvdT hle hv
@@ -191,8 +200,8 @@ private theorem factorization_torusSize_pow {r x : ℕ} [Fact r.Prime] (hr2 : r 
       exact (ZMod.natCast_eq_zero_iff _ _).mp (by push_cast; exact hz)
     have hnx : ¬ r ∣ x := fun hx' =>
       hr.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right hx').mp hx1))
-    have hlte := padicValNat.pow_add_pow (x := x) (y := 1) hrodd (by simpa using hx1) hnx hrodd
-    rw [one_pow, padicValNat_self] at hlte
+    have hlte := Nat.multiplicity_pow_add_pow (x := x) (y := 1) hrodd (by simpa using hx1) hnx hrodd
+    rw [one_pow, Nat.Prime.multiplicity_self] at hlte
     omega
   · have h3 : x % 4 = 3 := by
       have := Nat.odd_iff.mp hx
@@ -210,8 +219,8 @@ private theorem factorization_torusSize_pow {r x : ℕ} [Fact r.Prime] (hr2 : r 
       have h' : r ∣ x - (x - 1) := Nat.dvd_sub hx' hx1
       rw [show x - (x - 1) = 1 by omega] at h'
       exact hr.one_lt.ne' (Nat.dvd_one.mp h')
-    have hlte := padicValNat.pow_sub_pow (x := x) (y := 1) hrodd (by omega) hx1 hnx hr.ne_zero
-    rw [one_pow, padicValNat_self] at hlte
+    have hlte := Nat.multiplicity_pow_sub_pow (x := x) (y := 1) hrodd (by omega) hx1 hnx hr.ne_zero
+    rw [one_pow, Nat.Prime.multiplicity_self] at hlte
     omega
 
 end Arithmetic

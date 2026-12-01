@@ -35,15 +35,15 @@ theorem apply_mem_Fbar_of_mem_K {k : S.O} (hk : k ∈ K) {v : S.Qt} (hv : v ∈ 
     (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Fbar S g K := by
   intro x hx
   have hc := ((mem_Ebar).mp hx).2 k hk
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← hc, Subgroup.coe_mul,
-    LinearEquiv.mul_apply, hv x hx]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← hc, Subgroup.coe_mul,
+    mul_apply_eq_comp, hv x hx]
 
 theorem apply_mem_Fbar_of_mem_Lbar (H : Hyp4 S g) {l : S.O} (hl : l ∈ S.Lbar g) {v : S.Qt}
     (hv : v ∈ Fbar S g K) : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Fbar S g K := by
   intro x hx
   have hc := S4.Lbar_comm S H.conj_mem hl (Ebar_le_Lbar hx)
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← hc, Subgroup.coe_mul,
-    LinearEquiv.mul_apply, hv x hx]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← hc, Subgroup.coe_mul,
+    mul_apply_eq_comp, hv x hx]
 
 section Card
 
@@ -87,7 +87,7 @@ theorem finrank_Fbar_le : finrank (ZMod 2) (Fbar S g K) ≤ 2 := by
     by_cases hlE : l ∈ Ebar S g K
     · exact hv l hlE
     · have h1 := hv _ (mul_mem_Ebar hK3 hN hl hlE hx₀ hx₀E)
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply] at h1
+      rw [Subgroup.coe_mul, mul_apply_eq_comp] at h1
       rw [← hf, hfv] at h1
       exact h1
   set ψ : Fbar S g K →ₗ[ZMod 2] S.Qt := ((f : S.Qt →ₗ[ZMod 2] S.Qt) - 1).comp
@@ -96,17 +96,17 @@ theorem finrank_Fbar_le : finrank (ZMod 2) (Fbar S g K) ≤ 2 := by
     rintro _ ⟨v, rfl⟩
     refine hfix _ ?_ ?_
     · simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, Module.End.one_apply]
+        LinearEquiv.coe_coe, one_apply_eq_self]
       exact sub_mem (apply_mem_Fbar_of_mem_Lbar H hx₀ v.2) v.2
     · simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-        LinearEquiv.coe_coe, Module.End.one_apply, map_sub, hff]
+        LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hff]
       rw [← neg_sub, zmod2_neg_eq]
   have hker : (LinearMap.ker ψ).map (Fbar S g K).subtype ≤ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
     rintro _ ⟨v, hv, rfl⟩
     refine hfix _ v.2 ?_
     have : ψ v = 0 := hv
     simp only [hψ, LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, Module.End.one_apply, sub_eq_zero] at this
+      LinearEquiv.coe_coe, one_apply_eq_self, sub_eq_zero] at this
     exact this
   have h1 := LinearMap.finrank_range_add_finrank_ker ψ
   have h2 := Submodule.finrank_mono hrange

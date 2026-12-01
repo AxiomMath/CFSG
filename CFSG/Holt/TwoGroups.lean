@@ -99,7 +99,9 @@ theorem suzuki_index_two {S T : Subgroup G} (hT : IsPGroup 2 T) (hST : S ≤ T)
     have e : S' ⊓ C' = (S ⊓ centralizer {t}).subgroupOf T := by
       ext y
       simp only [S', C', t', Subgroup.mem_inf, Subgroup.mem_subgroupOf,
-        Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul]
+        Subgroup.mem_centralizer_singleton_iff]
+      exact ⟨fun h => ⟨h.1, congrArg Subtype.val h.2⟩,
+        fun h => ⟨h.1, Subtype.ext h.2⟩⟩
     rw [e, ← hC]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hST)).toEquiv
   have hrel : S'.relIndex C' = 2 := by

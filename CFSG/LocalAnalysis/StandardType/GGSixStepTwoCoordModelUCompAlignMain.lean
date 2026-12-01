@@ -36,10 +36,10 @@ theorem aeval_mul_dualPoly_eq_zero {x : ↥(unitarySU 2 f K n)} {a : K[X]} {u : 
   obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := Submodule.mem_sup.mp hu
   have e1 : aeval (Xe x) (a * dualPoly h.bar a) w₁ =
       aeval (Xe x) (dualPoly h.bar a) (aeval (Xe x) a w₁) := by
-    rw [mul_comm, map_mul, Module.End.mul_apply]
+    rw [mul_comm, map_mul, mul_apply_eq_comp]
   have e2 : aeval (Xe x) (a * dualPoly h.bar a) w₂ =
       aeval (Xe x) a (aeval (Xe x) (dualPoly h.bar a) w₂) := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   rw [map_add, e1, e2, mem_primaryComponent.mp hw₁, mem_primaryComponent.mp hw₂, map_zero,
     map_zero, add_zero]
 
@@ -49,10 +49,10 @@ theorem exists_eq_lin_b_sub (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (i
   obtain ⟨m, hm, z, hz, rfl⟩ := exists_add_orth (F.nondeg hA i) v₀
   have hz' : lin (F.y i) z = z := by
     have h1 : z ∈ LinearMap.ker (lin (F.y i) - 1) := (rng_orth_eq_ker hA (F.y_mem i)) ▸ hz
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     exact h1
   refine ⟨m, ?_⟩
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_add, hz', F.b_on i m hm]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_add, hz', F.b_on i m hm]
   abel
 
 theorem lin_b_pow_on (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (j : Fin F.r) (k : ℕ)
@@ -62,7 +62,7 @@ theorem lin_b_pow_on (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (j : Fin 
   | succ k ih =>
     have hv' : lin (F.y j ^ k) v ∈ rng (F.y j) :=
       rng_inv hA (F.y_mem j) (A.pow_mem (F.y_mem j) k) v hv
-    rw [pow_succ', lin_mul, Module.End.mul_apply, ih, F.b_on j _ hv', ← Module.End.mul_apply,
+    rw [pow_succ', lin_mul, mul_apply_eq_comp, ih, F.b_on j _ hv', ← mul_apply_eq_comp,
       ← lin_mul, ← pow_succ']
 
 theorem zmod_mul_right_cancel (hp : p.Prime) {a b k : ZMod p} (hk : k ≠ 0)
@@ -142,19 +142,19 @@ theorem exists_negQ_mul_of_pieceIn (hA : MaxElemAb p A) (F : PieceFrame f n K h 
     intro u hu
     obtain ⟨v, rfl⟩ := exists_eq_lin_b_sub hA F i hu
     have h1 := sub_mem_rng F hA i' 1 (lin w v)
-    rwa [pow_one, ← Module.End.mul_apply, ← lin_mul, h1w, lin_mul, Module.End.mul_apply,
+    rwa [pow_one, ← mul_apply_eq_comp, ← lin_mul, h1w, lin_mul, mul_apply_eq_comp,
       ← map_sub] at h1
   have hwinj : ∀ v, lin w v = 0 → v = 0 := by
     intro v hv
     have h1 := congrArg (lin w⁻¹) hv
-    rwa [← Module.End.mul_apply, ← lin_mul, inv_mul_cancel, lin_one, map_zero] at h1
+    rwa [← mul_apply_eq_comp, ← lin_mul, inv_mul_cancel, lin_one, map_zero] at h1
   have hR2 : ∀ u ∈ rng (F.y i), aeval T (P.comp (X ^ (β i').val)) u = 0 := by
     intro u hu
     have hT' : ∀ u' ∈ rng (F.y i), lin x (lin w u') = lin w ((T ^ (β i').val) u') := by
       intro u' hu'
       rw [← hxβ, F.ι_on _ i' _ (hwmap u' hu'), toAdd_ofAdd,
-        ← lin_b_pow_on hA F i' _ (hwmap u' hu'), ← Module.End.mul_apply, ← lin_mul, hbw,
-        lin_mul, Module.End.mul_apply, lin_b_pow_on hA F i _ hu', hT, SUTB.lin_pow]
+        ← lin_b_pow_on hA F i' _ (hwmap u' hu'), ← mul_apply_eq_comp, ← lin_mul, hbw,
+        lin_mul, mul_apply_eq_comp, lin_b_pow_on hA F i _ hu', hT, SUTB.lin_pow]
     have h1 := aeval_apply_comp_pow (T₁ := lin x) (θ := lin w) hTU (β i').val hT' P hu
     rw [hPW i' hi' _ (hwmap u hu)] at h1
     exact hwinj _ h1.symm

@@ -62,37 +62,37 @@ theorem e9_fpf {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V]
       show (2 * 3 : ℕ) = 6 from rfl, hy6]
   have hXyW : ∀ z ∈ W, (x * y) z ∈ W := by
     intro z hz
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hWx (y z) (hWy z hz)
   have hXy2W : ∀ z ∈ W, (x * y ^ 2) z ∈ W := by
     intro z hz
-    rw [LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp]
     exact hWx (y (y z)) (hWy (y z) (hWy z hz))
   have hXYsq : (x * y) ((x * y) w) = x w + y w + x (y w) + w := by
     have h1 : (x * y) ((x * y) w) = (x ^ 2 * y ^ 2) w := by
-      rw [← LinearEquiv.mul_apply, ← pow_two, hcomm.mul_pow 2]
-    rw [h1, LinearEquiv.mul_apply]
-    rw [show (y ^ 2) w = y (y w) by rw [pow_two, LinearEquiv.mul_apply]]
+      rw [← mul_apply_eq_comp, ← pow_two, hcomm.mul_pow 2]
+    rw [h1, mul_apply_eq_comp]
+    rw [show (y ^ 2) w = y (y w) by rw [pow_two, mul_apply_eq_comp]]
     rw [hy2]
-    simp only [pow_two, LinearEquiv.mul_apply, k330c_map_sub, k330c_map_neg]
+    simp only [pow_two, mul_apply_eq_comp, k330c_map_sub, k330c_map_neg]
     rw [hxyw, hx2]
     module
   have hXY2sq : (x * y ^ 2) ((x * y ^ 2) w) = -x (y w) - y w := by
     have hy4 : y ^ 4 = y := by
       rw [show (4 : ℕ) = 3 + 1 from rfl, pow_add, hy, pow_one, one_mul]
     have h1 : (x * y ^ 2) ((x * y ^ 2) w) = (x ^ 2 * y) w := by
-      rw [← LinearEquiv.mul_apply, ← pow_two, (hcomm.pow_right 2).mul_pow 2,
+      rw [← mul_apply_eq_comp, ← pow_two, (hcomm.pow_right 2).mul_pow 2,
         ← pow_mul, show (2 * 2 : ℕ) = 4 from rfl, hy4]
-    rw [h1, LinearEquiv.mul_apply]
-    simp only [pow_two, LinearEquiv.mul_apply]
+    rw [h1, mul_apply_eq_comp]
+    simp only [pow_two, mul_apply_eq_comp]
     rw [hxyw]
   have hxy2w : (x * y ^ 2) w = -x (y w) - x w := by
-    rw [LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply, hy2]
+    rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp, hy2]
     simp only [k330c_map_sub, k330c_map_neg]
   have hsum1 : (x * y) ((x * y) w) + (x * y) w + w = 0 := by
     have hrel := k330c_sq_eq_neg (x * y) hxyc W hXyW hxy1 hw
     rw [hrel]; module
-  rw [hXYsq, LinearEquiv.mul_apply] at hsum1
+  rw [hXYsq, mul_apply_eq_comp] at hsum1
   have hsum2 : (x * y ^ 2) ((x * y ^ 2) w) + (x * y ^ 2) w + w = 0 := by
     have hrel := k330c_sq_eq_neg (x * y ^ 2) hxy2c W hXy2W hxy2 hw
     rw [hrel]; module

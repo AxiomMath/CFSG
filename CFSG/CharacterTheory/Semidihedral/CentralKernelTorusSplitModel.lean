@@ -61,7 +61,7 @@ theorem originalSlInH_commute_originalU_iff (X : SL F) :
     rw [← map_mul, ← map_mul]
     exact SemidirectProduct.inl_injective.eq_iff
   rw [show originalSlInH F a A hfix X = SemidirectProduct.inl (inclusion F a X) from rfl, hM,
-    ← Subgroup.mem_centralizer_singleton_iff, matrix_centralizer_u_iff]
+    ← commute_iff_eq, ← Subgroup.mem_centralizer_singleton_iff, matrix_centralizer_u_iff]
   rfl
 
 theorem originalU_conj_originalSlInH (X : SL F) :

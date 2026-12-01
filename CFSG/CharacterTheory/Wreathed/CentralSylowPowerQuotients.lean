@@ -467,7 +467,7 @@ theorem central_sylow_powers_share_odd_quotient_and_principal_block (n : ℕ) (h
     rw [heNC, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
     rfl
   refine ⟨hCjN, involutionCentralizer_eq_oddCore_mul_centralSylowPower n hn S e j,
-    fun g => by rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff],
+    fun g => by rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq],
     centralizerOddCore_inf_centralSylowPower n hn S e j hj, hπj, hπjker, ?_,
     exists_centralSylowPower_quotient_equiv n hn S e j hj, hN1, hC1,
     ⟨Φ, Ψ, ρ, eHN, eHC, eNC, hΦ, hΨ, hρ, fun χ => ?_, fun χ => ?_, fun θ => ?_,

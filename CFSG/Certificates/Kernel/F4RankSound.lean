@@ -34,12 +34,12 @@ theorem ker_conj (c : LinearMap.GeneralLinearGroup K W) (f : Module.End K W) :
       (LinearMap.ker f).map (c : Module.End K W) := by
   have hci : ∀ v, (c : Module.End K W) (((c⁻¹ : LinearMap.GeneralLinearGroup K W) :
       Module.End K W) v) = v := fun v => by
-    rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
   have hic : ∀ v, ((c⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
       ((c : Module.End K W) v) = v := fun v => by
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
   ext v
-  rw [LinearMap.mem_ker, Submodule.mem_map, Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.mem_ker, Submodule.mem_map, mul_apply_eq_comp, mul_apply_eq_comp]
   constructor
   · intro h
     refine ⟨((c⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W) v, ?_, hci v⟩
@@ -129,7 +129,7 @@ theorem posCoord_bitVec {p : ℕ} (hp : p < 52) (m : ℕ) :
 
 theorem toEnd_sub_one_bitVec [CharP K 2] (A v : ℕ) :
     (toEnd K A - 1) (bitVec K v) = bitVec K (vapp A v ^^^ v) := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, toEnd_bitVec, bitVec_xor, sub_eq_add_neg,
+  rw [LinearMap.sub_apply, one_apply_eq_self, toEnd_bitVec, bitVec_xor, sub_eq_add_neg,
     ← neg_one_smul K (bitVec K v), CharTwo.neg_eq, one_smul]
 
 theorem echelon_cons {x : ℕ} {l : List ℕ} (h : echelon (x :: l) = true) :

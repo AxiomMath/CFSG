@@ -190,7 +190,7 @@ theorem vecF_eq_iff {Z A : Subgroup G} (hD : Width.Z4Data z 2 Z A) (hz : orderOf
 
 section Action
 
-variable [Fact (Nat.Prime 2)] [IsElementaryAbelian 2 (↥(PC z) ⧸ Subgroup.center ↥(PC z))]
+variable [IsElementaryAbelian 2 (↥(PC z) ⧸ Subgroup.center ↥(PC z))]
 
 omit [Finite G] in
 theorem vecF_bit (hz : orderOf z = 2) (b : LinearMap.BilinForm (ZMod 2) (VF z))

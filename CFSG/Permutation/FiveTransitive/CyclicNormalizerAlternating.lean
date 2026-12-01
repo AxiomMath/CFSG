@@ -19,7 +19,7 @@ theorem commutator_le_centralizer :
   let e := IsCyclic.mulAutMulEquiv Q
   let f := e.toMonoidHom.comp Q.normalizerMonoidHom
   intro a ha
-  have he : f a = 1 := Abelianization.commutator_subset_ker f ha
+  have he : f a = 1 := Group.Abelianization.commutator_le_ker f ha
   apply e.injective
   simpa [f] using he
 

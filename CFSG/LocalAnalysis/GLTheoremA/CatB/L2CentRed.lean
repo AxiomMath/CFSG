@@ -234,7 +234,9 @@ theorem l2c_orbit (Y W : Subgroup G) (𝒞 : Set (Subgroup G)) (x : G)
     subst hK0
     have := CFSG.LocalCores.isQuasisimple_nontrivial
       (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq)
-    have : Subsingleton (PQuot 3 (⊥ : Subgroup G)) := by unfold PQuot; infer_instance
+    have : Subsingleton (PQuot 3 (⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (GLAPPrimeCore 3 ↑(⊥ : Subgroup G)))
     exact (not_subsingleton (PQuot 3 (⊥ : Subgroup G))) this
   obtain ⟨L₁, hL₁⟩ := hne
   have hL₁V : GLAPComponent 3 (W ⊔ Subgroup.zpowers x) L₁ := hL₁.1

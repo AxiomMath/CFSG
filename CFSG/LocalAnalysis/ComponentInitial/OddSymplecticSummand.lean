@@ -30,14 +30,14 @@ theorem summand_gl_ext {V : Type*} [AddCommGroup V] [Module k V]
 theorem summand_gl_inv_apply {V : Type*} [AddCommGroup V] [Module k V]
     (g : LinearMap.GeneralLinearGroup k V) (x : V) :
     (g : V →ₗ[k] V) (((g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem summand_gl_apply_inv {V : Type*} [AddCommGroup V] [Module k V]
     (g : LinearMap.GeneralLinearGroup k V) (x : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) ((g : V →ₗ[k] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 variable (W) in
 @[expose] noncomputable def oddSummandGL : LinearMap.GeneralLinearGroup k A →*
@@ -82,7 +82,7 @@ theorem apply_prod_of_comm_neg (hk : ringChar k ≠ 2) {BA : BilinForm k A}
   · have h := hneg (a, 0)
     have h' : (g : A × W →ₗ[k] A × W) (-a, 0) = -(g : A × W →ₗ[k] A × W) (a, 0) := by
       rw [← map_neg, Prod.neg_mk, neg_zero]
-    simp only [Units.val_neg, Units.val_one, LinearMap.neg_apply, Module.End.one_apply] at h
+    simp only [Units.val_neg, Units.val_one, LinearMap.neg_apply, one_apply_eq_self] at h
     rw [h'] at h
     have h3 := congrArg Prod.snd h
     simp only [Prod.snd_neg] at h3
@@ -92,7 +92,7 @@ theorem apply_prod_of_comm_neg (hk : ringChar k ≠ 2) {BA : BilinForm k A}
       rw [neg_add_cancel]
     exact (smul_eq_zero.1 h4).resolve_left h2
   · have h := hneg (0, w)
-    simp only [Units.val_neg, Units.val_one, LinearMap.neg_apply, Module.End.one_apply,
+    simp only [Units.val_neg, Units.val_one, LinearMap.neg_apply, one_apply_eq_self,
       neg_zero] at h
     have h3 := congrArg Prod.fst h
     have h4 : (2 : k) • ((g : A × W →ₗ[k] A × W) (0, w)).1 = 0 := by
@@ -179,7 +179,7 @@ theorem natural_odd_symplectic_summand_centralizer [Finite k] (hk : ringChar k �
     · intro hx
       have h := congrArg Prod.fst (hx _ ⟨-1, neg_one_mem_bilinIsometryGroup BA, rfl⟩)
       simp only [oddSummandGL_apply, Units.val_neg, Units.val_one, LinearMap.neg_apply,
-        Module.End.one_apply] at h
+        one_apply_eq_self] at h
       have ha : a = 0 := by
         have h4 : (2 : k) • a = 0 := by
           rw [two_smul]
@@ -285,7 +285,7 @@ theorem natural_odd_symplectic_summand_centralizer [Finite k] (hk : ringChar k �
         exact congrArg Prod.fst this
       change ((x * y * x⁻¹ * y⁻¹ : LinearMap.GeneralLinearGroup k (A × W)) :
         A × W →ₗ[k] A × W) (a, 0) = (a, 0)
-      simp only [Units.val_mul, Module.End.mul_apply, hcy', hcx', hcy, hcx, smul_smul]
+      simp only [Units.val_mul, mul_apply_eq_comp, hcy', hcx', hcy, hcx, smul_smul]
       ext
       · simp only
         rw [show cx * (cy * (cx' * cy')) = (cx * cx') * (cy * cy') by ring, ← smul_smul, hyy,

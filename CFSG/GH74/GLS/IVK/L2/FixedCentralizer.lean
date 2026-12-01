@@ -25,7 +25,7 @@ theorem fieldAutHom_mul_innDiagHom (A : PGL2 F) :
 theorem mem_centralizer_innDiagHom_iff (A : PGL2 F) :
     innDiagHom e A ∈ centralizer ({fieldAutHom e σ} : Set (MulAut K)) ↔
       pgl2RingEquiv σ A = A := by
-  rw [Subgroup.mem_centralizer_singleton_iff, fieldAutHom_mul_innDiagHom e σ A]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, fieldAutHom_mul_innDiagHom e σ A]
   constructor
   · intro h
     exact (innDiagHom_injective e (mul_right_cancel h)).symm

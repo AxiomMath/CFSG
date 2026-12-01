@@ -16,7 +16,7 @@ private theorem y4aA5Index_pow_six :
 
 theorem y4a_eq_top_of_index_le_four {H : Subgroup (alternatingGroup (Fin 5))}
     (h : H.index ≤ 4) : H = ⊤ := by
-  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   let φ : ↥(alternatingGroup (Fin 5)) →* Equiv.Perm (↥(alternatingGroup (Fin 5)) ⧸ H) :=
     MulAction.toPermHom _ _
   rcases hsimple.eq_bot_or_eq_top_of_normal φ.ker with h0 | h1

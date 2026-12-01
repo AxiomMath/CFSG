@@ -46,11 +46,11 @@ theorem map_centralizer_single {G H : Type*} [Group G] [Group H] (Φ : G ≃* H)
   rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := congrArg Φ h
-    simpa using this
+    have h1 : Commute (Φ.symm x) w := h
+    simpa using (h1.map Φ)
   · intro h
-    apply Φ.injective
-    simpa using h
+    have h1 : Commute (Φ (Φ.symm x)) (Φ w) := by simpa using h
+    exact h1.of_map Φ.injective
 
 theorem map_innFix (α : MulAut K₀) :
     (Cat8.innFix K₀ α).map (MulAut.congr e).toMonoidHom =

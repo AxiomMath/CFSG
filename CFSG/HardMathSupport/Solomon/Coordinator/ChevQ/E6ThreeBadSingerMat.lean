@@ -183,7 +183,7 @@ theorem eq_zero_of_add_smul_mulVec_eq_zero {α : K} (hα : ∀ b : K, b ^ 3 ≠ 
   have hmon : (Polynomial.X ^ 3 - Polynomial.C α : Polynomial K).Monic :=
     Polynomial.monic_X_pow_sub_C α (by norm_num)
   have hirr : Irreducible (Polynomial.X ^ 3 - Polynomial.C α : Polynomial K) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_three hα
+    irreducible_X_pow_sub_C_of_prime Nat.prime_three hα
   have hdeg : p.natDegree < (Polynomial.X ^ 3 - Polynomial.C α : Polynomial K).natDegree := by
     rw [Polynomial.natDegree_X_pow_sub_C]
     have : p.natDegree ≤ 2 := by

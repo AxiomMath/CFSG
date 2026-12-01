@@ -43,7 +43,7 @@ theorem exists_scalar_of_abelian_normal [Finite F] (h4 : 4 ≤ Nat.card F) (Nb :
     set c : GL (Fin 2) F := x * SpecialLinearGroup.toGL s * x⁻¹ * (SpecialLinearGroup.toGL s)⁻¹ with hc
     have hcN : c ∈ Nb := by
       have h1 : SpecialLinearGroup.toGL s * x⁻¹ * (SpecialLinearGroup.toGL s)⁻¹ ∈ Nb :=
-        Subgroup.Normal.conj_mem inferInstance _ (Nb.inv_mem hx) _
+        Subgroup.Normal.conj_mem _ (Nb.inv_mem hx) _
       have h2 := Nb.mul_mem hx h1
       convert h2 using 1
       rw [hc]

@@ -58,7 +58,7 @@ theorem monoHom_apply_of_left {x : MonoSD} {a : C}
   rw [hx, signQ_mk, permHom_apply]
   change ((modTwoUnit (gO a) * modTwoUnit (PO x.right) :
     LinearMap.GeneralLinearGroup (ZMod 2) L2) : Module.End (ZMod 2) L2) w = _
-  rw [Units.val_mul, Module.End.mul_apply, coe_modTwoUnit, coe_modTwoUnit]
+  rw [Units.val_mul, mul_apply_eq_comp, coe_modTwoUnit, coe_modTwoUnit]
 
 theorem signPart_le_fixModΩ {A : Subgroup MonoSD} (hA : IsMulCommutative A) :
     signPart A ≤ fixModΩ (A.map SemidirectProduct.rightHom) := by
@@ -276,7 +276,7 @@ theorem card_mul_card_le_of_fixBound (hFB : FixBound) {A : Subgroup MonoSD} (hAT
         have hleft := monoHom_apply_of_left (x := gb) (a := b) (by rfl) y
         rw [hleft] at hfixb
         have hright : gb.right = 1 := rfl
-        rw [hright, PO_one, modTwoEnd_one, Module.End.one_apply] at hfixb
+        rw [hright, PO_one, modTwoEnd_one, one_apply_eq_self] at hfixb
         have hcocode := congrArg cocodeCoord hfixb
         have hyp0 : parity y = 0 := hyp
         rw [cocodeCoord_gO, hyp0, zero_smul, add_zero] at hcocode
@@ -409,7 +409,7 @@ theorem card_mul_card_le_of_fixBound (hFB : FixBound) {A : Subgroup MonoSD} (hAT
         have hleft := monoHom_apply_of_left (x := gb) (a := w₂) (by rfl) u
         rw [hleft] at hfixb
         have hright : gb.right = 1 := rfl
-        rw [hright, PO_one, modTwoEnd_one, Module.End.one_apply] at hfixb
+        rw [hright, PO_one, modTwoEnd_one, one_apply_eq_self] at hfixb
         have hgo := modTwoEnd_gO_of_mem_U1 w₂ huU1
         rw [hfixb] at hgo
         have hzero : pair w₂ (cocodeCoord u) • twoΩCls = 0 := by

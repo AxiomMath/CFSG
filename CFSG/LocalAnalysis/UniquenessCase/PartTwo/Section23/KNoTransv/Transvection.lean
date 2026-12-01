@@ -33,7 +33,8 @@ theorem isTransvection_of_rkIdx_lt {B : Type} [CommGroup B] [Finite B] (hB : ∀
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have hjlt : j < 2 := by
     have h2 : padicValNat 2 (2 ^ j) < 2 := by rw [← hj]; exact hidx_lt
-    rwa [padicValNat.prime_pow] at h2
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h2
+    exact h2
   have hjne : j ≠ 0 := by
     rintro rfl
     rw [pow_zero] at hj

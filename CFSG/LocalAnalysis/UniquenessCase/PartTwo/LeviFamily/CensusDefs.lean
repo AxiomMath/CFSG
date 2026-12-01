@@ -79,7 +79,7 @@ theorem not_nonempty_mulEquiv_perm_three {Y : Type} [Group Y] {H : Subgroup Y}
     rw [hbot, Subgroup.card_bot, Nat.card_perm, Nat.card_fin] at hc
     norm_num at hc
   · have hker : (Equiv.Perm.sign.comp e.toMonoidHom).ker = ⊤ :=
-      top_le_iff.mp (hq.1 ▸ Abelianization.commutator_subset_ker _)
+      top_le_iff.mp (hq.1 ▸ Group.Abelianization.commutator_le_ker _)
     have h1 : e.symm (Equiv.swap 0 1) ∈ (Equiv.Perm.sign.comp e.toMonoidHom).ker :=
       hker ▸ Subgroup.mem_top _
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h1

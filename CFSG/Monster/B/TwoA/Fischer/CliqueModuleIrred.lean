@@ -115,7 +115,7 @@ theorem eq_bot_or_eq_top_of_faithful [FiniteDimensional (ZMod 2) X]
     exact (Submodule.Quotient.eq U).1 this
   have hadd : ∀ g h v, ρ (g * h) v - v = (ρ g v - v) + (ρ h v - v) := fun g h v => by
     have e : ρ h v = v + (ρ h v - v) := by abel
-    rw [map_mul, Module.End.mul_apply, e, map_add, hfix g _ (hsub h v)]
+    rw [map_mul, mul_apply_eq_comp, e, map_add, hfix g _ (hsub h v)]
     abel
   refine not_forall_mul_comm_M22 fun g h => (commutatorElement_eq_one_iff_mul_comm).1
     (hfaith _ (LinearMap.ext fun v => ?_))
@@ -124,13 +124,13 @@ theorem eq_bot_or_eq_top_of_faithful [FiniteDimensional (ZMod 2) X]
   have e3 := hadd g h v
   have e4 := hadd g g⁻¹ v
   have e5 := hadd h h⁻¹ v
-  rw [mul_inv_cancel, map_one, Module.End.one_apply, sub_self] at e4 e5
+  rw [mul_inv_cancel, map_one, one_apply_eq_self, sub_self] at e4 e5
   have key : ρ ⁅g, h⁆ v - v =
       ((ρ g v - v) + (ρ g⁻¹ v - v)) + ((ρ h v - v) + (ρ h⁻¹ v - v)) := by
     rw [commutatorElement_def, e1, e2, e3]
     abel
   rw [← e4, ← e5, add_zero] at key
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact sub_eq_zero.1 key
 
 end Irreducible

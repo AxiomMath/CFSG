@@ -381,17 +381,17 @@ theorem exists_normal_form_SU (hK : Nat.card K = (p ^ f) ^ 2) (h3 : 3 ∣ p ^ f 
     refine ⟨_, b, hP, hb3, hb1, Or.inl ?_⟩
     rw [hPA, ha1]
     congr 1
-    all_goals funext i; fin_cases i <;> simp [dvec4] <;> rfl
+    funext i; fin_cases i <;> simp [dvec4] <;> rfl
   by_cases hba : b = a
   · refine ⟨g, a, hgS, ha3, ha1, Or.inr ?_⟩
     rw [hconj, hba]
-    all_goals rfl
+    rfl
   · have hbi : b = a⁻¹ := eq_inv_of_cube ha3 ha1 hb3 hb1 hba
     obtain ⟨hP, hPA⟩ := hperm (Equiv.swap 1 2) (by decide)
     refine ⟨_, a, hP, ha3, ha1, Or.inr ?_⟩
     rw [hPA, hbi]
     congr 1
-    all_goals funext i; fin_cases i <;> simp [dvec4] <;> rfl
+    funext i; fin_cases i <;> simp [dvec4] <;> rfl
 
 theorem ne_inv_of_cube {F : Type} [Field F] {α : Fˣ} (hα3 : α ^ 3 = 1) (hα1 : α ≠ 1) :
     (α : F) ≠ ((α⁻¹ : Fˣ) : F) := by

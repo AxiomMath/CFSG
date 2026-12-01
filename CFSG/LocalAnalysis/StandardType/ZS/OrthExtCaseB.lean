@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSeven
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClassDim3Aux
 public import CFSG.Quasithin.SteinbergBSBinaryCubeBound
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -436,7 +437,7 @@ private theorem exists_four_lt_orderOf_reflStab_aux (hp : p ≠ 2) [Module.Finit
     exact inf_le_left
   exact reflStab_pair_of_isOrthOn hp h11 hQ ho hEpol hEfin hEker hEV
 
-private theorem false_of_p_five {U : Type} [Fact (Nat.Prime 5)] [AddCommGroup U]
+private theorem false_of_p_five {U : Type} [AddCommGroup U]
     [Module (ZMod 5) U] [Module.Finite (ZMod 5) U] {B : Subgroup (U ≃ₗ[ZMod 5] U)}
     (hsplitB : SplitSupport B 3) (hcard : Nat.card (movedGroup B) = 336) : False := by
   have hV3 : Module.finrank (ZMod 5) (HardMathSupport.Kantor79.commutatorSpace B) = 3 :=

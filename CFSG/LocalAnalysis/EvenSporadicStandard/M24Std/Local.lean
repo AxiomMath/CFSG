@@ -155,7 +155,8 @@ theorem normalizer_eq_of_sylow [Finite Y]
     exact hUi
   have hle : U ≤ normalizer (U : Set Y) := Subgroup.le_normalizer
   have hUc := card_sylow_two hY hUp hUi
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups hX hU hle with
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
+    CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert hX hU hle with
     htop | ⟨m, hm, hord, ho2, -⟩
   · exfalso
     have hnorm : U.Normal := by

@@ -47,7 +47,7 @@ private theorem phi_sq_eq_one_of_sq_eq_one (C : ThCore G) {a : ↥Max3.M} (ha : 
 
 private theorem phi_mem_CT_of_commute (C : ThCore G) {tM : ↥Max3.M} {n : ↥Max3.M}
     (hn : n * tM = tM * n) : phi C n ∈ CT C tM := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
   have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) hn
   simpa [phi, tG, map_mul] using h
 
@@ -97,7 +97,7 @@ private theorem mem_normalizer_of_normalizes_E0 (C : ThCore G) {tM : ↥Max3.M}
   have : Finite ↥(((E₀.map (phi C)).subgroupOf (CT C tM)).map π) := hĒ ▸ ‹Finite ↥Ē›
   have hEG_le_CT : E₀.map (phi C) ≤ CT C tM := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) (hE₀t x hx)
     simpa [phi, tG, map_mul] using h
   rw [hĒ]
@@ -108,7 +108,7 @@ private theorem mem_normalizer_of_normalizes_E0 (C : ThCore G) {tM : ↥Max3.M}
   have hmem : (phi C) (n * x * n⁻¹) ∈ E₀.map (phi C) :=
     Subgroup.mem_map_of_mem (phi C) (hnE x hx)
   have hmemCT : (phi C) (n * x * n⁻¹) ∈ CT C tM := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) (hE₀t _ (hnE x hx))
     simpa [phi, tG, map_mul] using h
   have hEq : π (⟨(phi C) n, hnCT⟩ : CT C tM) * π a' *
@@ -309,7 +309,7 @@ private theorem exists_Ebar (C : ThCore G)
   have : Finite Y := Finite.of_surjective π hπ
   have hEG_le_CT : E₀.map (phi C) ≤ (CT C tM) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) (hE₀t x hx)
     simpa [phi, tG, map_mul] using h
   let EG : Subgroup G := E₀.map (phi C)
@@ -397,7 +397,7 @@ private theorem exists_Ebar (C : ThCore G)
           exact ((Subgroup.mem_centralizer_iff.mp hy) _ hmemĒ).symm
         exact commute_of_map_commute π hker' ht hja2 hcommY
       have hx₀_z : (x₀ : G) ∈ Subgroup.centralizer ({C.z} : Set G) := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
         have := hx₀_comm ⟨Max3.z, Max3.z_mem_M⟩ hzE₀
         rwa [phi_apply, hψa] at this
       let m : ↥Max3.M := C.ψ.symm ⟨(x₀ : G), hx₀_z⟩
@@ -732,7 +732,7 @@ theorem exists_g23Two_quot (C : ThCore G)
     ∃ V : Subgroup Y, CFSG.Quasithin.G23Type.G23Two (Subgroup.normalizer (V : Set Y)) := by
   have hEG_le_CT : E₀.map (phi C) ≤ CT C tM := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) (hE₀t x hx)
     simpa [phi, tG, map_mul] using h
   let EG : Subgroup G := E₀.map (phi C)
@@ -754,17 +754,17 @@ theorem exists_g23Two_quot (C : ThCore G)
   let zM : ↥Max3.M := ⟨Max3.z, Max3.z_mem_M⟩
   have hzG_phi : phi C zM = zG := hψa
   have hzG_CT : zG ∈ CT C tM := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) (hE₀t zM hzE₀)
     simpa [zG, zM, phi, tG, map_mul, hψa] using h
   have he_CT : e ∈ CT C tM := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) (hE₀t e₀ he₀)
     simpa [e, phi, tG, map_mul] using h
   obtain ⟨y, hyCT, hy_eq⟩ := hy
   obtain ⟨g, hg1, hg2⟩ := hC13
   have hyg_z : y * g ∈ Subgroup.centralizer ({zG} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     calc (y * g) * zG = y * (g * zG * g⁻¹) * y⁻¹ * (y * g) := by group
       _ = y * e * y⁻¹ * (y * g) := by rw [hg1]
       _ = zG * (y * g) := by rw [hy_eq]
@@ -795,7 +795,7 @@ theorem exists_g23Two_quot (C : ThCore G)
   have hwt : w * tM = tM * w := by
     apply phi_injective C
     have h := hwCT
-    rw [Subgroup.mem_centralizer_singleton_iff] at h
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy] at h
     simpa [map_mul, phi, tG] using h
   have hzG_ne_one : zG ≠ 1 := by
     intro h
@@ -869,7 +869,7 @@ theorem exists_g23Two_quot (C : ThCore G)
       apply Subtype.ext
       simpa [zM] using h
   have hqCT : phi C q ∈ CT C tM := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h := congrArg (fun z : ↥Max3.M => (C.ψ z : G)) hqt
     simpa [phi, tG, map_mul] using h
   let nG : G := y⁻¹ * phi C q * y

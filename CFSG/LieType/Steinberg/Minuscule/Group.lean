@@ -48,11 +48,11 @@ theorem diagOp_single (f : Fin d → k) (a : Fin d) :
 
 theorem diagOp_mul (f g : Fin d → k) : diagOp f * diagOp g = diagOp (f * g) :=
   ext_single fun a => by
-    rw [Module.End.mul_apply, diagOp_single, map_smul, diagOp_single, smul_smul, diagOp_single,
+    rw [mul_apply_eq_comp, diagOp_single, map_smul, diagOp_single, smul_smul, diagOp_single,
       Pi.mul_apply, mul_comm]
 
 theorem diagOp_one : diagOp (1 : Fin d → k) = 1 :=
-  ext_single fun a => by rw [diagOp_single, Pi.one_apply, one_smul, Module.End.one_apply]
+  ext_single fun a => by rw [diagOp_single, Pi.one_apply, one_smul, one_apply_eq_self]
 
 theorem diagOp_comm (f g : Fin d → k) : diagOp f * diagOp g = diagOp g * diagOp f := by
   rw [diagOp_mul, diagOp_mul, mul_comm]
@@ -66,7 +66,7 @@ theorem diagOp_mul_of_isSignedMap {f : Module.End k (Fin d →₀ k)} {P : Fin d
     (hf : IsSignedMap f P) {μ μ' : Fin d → k} {c : k} (h : ∀ a b, P a b → μ' b = c * μ a) :
     diagOp μ' * f = c • (f * diagOp μ) :=
   ext_single fun a => by
-    rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, diagOp_single, map_smul,
+    rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, diagOp_single, map_smul,
       smul_smul]
     rcases hf a with h0 | ⟨b, hb, hs | hs⟩ <;> rw [‹f _ = _›]
     · rw [map_zero, smul_zero]
@@ -273,8 +273,8 @@ theorem endo_nt_single (i : Fin τ.rank) (t : kˣ) (a : Fin D.d) :
   have hti : ((t⁻¹ : kˣ) : k) * t = 1 := Units.inv_mul t
   have hti' : (t : k) * ((t⁻¹ : kˣ) : k) = 1 := Units.mul_inv t
   rcases hV.wt_mem a i with h | h | h <;>
-    simp only [nt, endo_mul, endo_xm, Module.End.mul_apply, LinearMap.add_apply,
-      Module.End.one_apply, LinearMap.smul_apply, map_add, map_smul, hV.rootOp_single_apply,
+    simp only [nt, endo_mul, endo_xm, mul_apply_eq_comp, LinearMap.add_apply,
+      one_apply_eq_self, LinearMap.smul_apply, map_add, map_smul, hV.rootOp_single_apply,
       hV.rootOp_neg_single_apply, hs, hss, h, smul_add, smul_smul, ite_true, neg_neg, neg_mul,
       mul_neg, hti, hti'] <;>
     norm_num
@@ -313,7 +313,7 @@ theorem nm_braid {i j : Fin τ.rank} (hij : i ≠ j) (h : τ.cartan i j ≠ 0) :
 theorem endo_nt_eq (i : Fin τ.rank) (t : kˣ) :
     hV.endo k (hV.nt k i t) = D.hDiag k i t * hV.endo k (hV.nt k i 1) :=
   ext_single fun a => by
-    rw [Module.End.mul_apply, endo_nt_single, endo_nt_single, hDiag]
+    rw [mul_apply_eq_comp, endo_nt_single, endo_nt_single, hDiag]
     have hs := hV.wt_sRefl_self i a
     rcases hV.wt_mem a i with h | h | h
     · rw [ite_eq_left h, ite_eq_left h, Units.val_one, one_smul, diagOp_single, hs, h]
@@ -379,7 +379,7 @@ theorem nm_conj_hm (j l : Fin τ.rank) (t : kˣ) :
 
 theorem nm_sq (i : Fin τ.rank) : hV.nm k i ^ 2 = hV.hm k i (-1) := by
   refine hV.endo_injective k (ext_single fun a => ?_)
-  rw [pow_two, endo_mul, endo_hm, endo_nm, Module.End.mul_apply, hDiag, diagOp_single]
+  rw [pow_two, endo_mul, endo_hm, endo_nm, mul_apply_eq_comp, hDiag, diagOp_single]
   have hs := hV.wt_sRefl_self i a
   have hss := hV.sRefl_sRefl i a
   rcases hV.wt_mem a i with h | h | h

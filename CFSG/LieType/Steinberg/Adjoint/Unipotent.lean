@@ -65,7 +65,7 @@ theorem sum {ι : Type*} (s : Finset ι) {m : ℤ} {A : ι → Module.End R (Roo
 
 theorem mul {m n : ℤ} {A B : Module.End R (RootModule τ R)} (hA : Raises φ m A)
     (hB : Raises φ n B) : Raises φ (m + n) (A * B) := fun a b hab => by
-  rw [Module.End.mul_apply, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
+  rw [mul_apply_eq_comp, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
     map_sum, Finsupp.finsetSum_apply] at hab
   obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
@@ -117,7 +117,7 @@ theorem D_apply_eq_zero_of_shift (α : Root τ) {k : ℕ} (hk : k ≠ 1) {a b : 
     (hab : labelWt τ a = labelWt τ b + α.1) : F.D R α k (Finsupp.single b 1) a = 0 := by
   by_contra hne
   rcases Nat.eq_zero_or_pos k with rfl | hk0
-  · rw [F.D_zero, Module.End.one_apply, Finsupp.single_apply] at hne
+  · rw [F.D_zero, one_apply_eq_self, Finsupp.single_apply] at hne
     split_ifs at hne with hba
     · subst hba
       have : α.1 = 0 := by simpa using hab
@@ -345,7 +345,7 @@ theorem IsDiag.mul {A B : Module.End K (RootModule τ K)} (hA : IsDiag A) (hB : 
     IsDiag (A * B) := fun b => by
   obtain ⟨μ, hμ⟩ := hB b
   obtain ⟨ν, hν⟩ := hA b
-  exact ⟨μ * ν, by rw [Module.End.mul_apply, hμ, map_smul, hν, smul_smul]⟩
+  exact ⟨μ * ν, by rw [mul_apply_eq_comp, hμ, map_smul, hν, smul_smul]⟩
 
 theorem IsDiag.raises {A : Module.End K (RootModule τ K)} (hA : IsDiag A) : Raises φ 0 A :=
   fun a b hab => by
@@ -432,7 +432,7 @@ theorem tri_inf_unip_neg : tri (K := K) φ ⊓ unip (-φ) = ⊥ := by
   · subst hab
     omega
   · have hne' : endHom K g (Finsupp.single b 1) a ≠ 0 := by
-      rwa [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply,
+      rwa [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero] at hne
     have := h1 a b hne'
     omega
@@ -445,14 +445,14 @@ theorem diag_inf_unip : diag K ⊓ unip φ = ⊥ := by
   obtain ⟨⟨h1, -⟩, h2, -⟩ := hg
   refine Subgroup.mem_bot.2 (endHom_eq_one ?_)
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   obtain ⟨μ, hμ⟩ := h1 b
   rw [hμ]
   by_cases hμ1 : μ = 1
   · rw [hμ1, one_smul]
   · exfalso
     have h3 := h2 b b (by
-      rw [LinearMap.sub_apply, hμ, Module.End.one_apply, Finsupp.sub_apply, Finsupp.smul_apply,
+      rw [LinearMap.sub_apply, hμ, one_apply_eq_self, Finsupp.sub_apply, Finsupp.smul_apply,
         Finsupp.single_eq_same, smul_eq_mul, mul_one]
       exact sub_ne_zero.2 hμ1)
     omega

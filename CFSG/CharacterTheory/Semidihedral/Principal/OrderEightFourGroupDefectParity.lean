@@ -18,12 +18,12 @@ variable {H : Type*} [Group H]
 
 @[expose] def nonidentityConjEquiv (V : Subgroup H) [V.Normal] (h : H) :
     Equiv.Perm {v : V // v ≠ 1} where
-  toFun v := ⟨⟨h * v.1 * h⁻¹, Subgroup.Normal.conj_mem inferInstance _ v.1.2 h⟩,
+  toFun v := ⟨⟨h * v.1 * h⁻¹, Subgroup.Normal.conj_mem _ v.1.2 h⟩,
     fun h1 => v.2 (Subtype.ext (by
       have hval : h * (v.1 : H) * h⁻¹ = 1 := congrArg Subtype.val h1
       exact conj_eq_one_iff.mp hval))⟩
   invFun v := ⟨⟨h⁻¹ * v.1 * h, by
-      have hmem := Subgroup.Normal.conj_mem (inferInstance : V.Normal) _ v.1.2 h⁻¹
+      have hmem := Subgroup.Normal.conj_mem _ v.1.2 h⁻¹
       simpa only [inv_inv] using hmem⟩,
     fun h1 => v.2 (Subtype.ext (by
       have hval : h⁻¹ * (v.1 : H) * h = 1 := congrArg Subtype.val h1

@@ -104,7 +104,7 @@ private theorem apply_eq_of_mem_supportedFixedDerived_aux1 {x : Module.End (ZMod
   have h1 : aeval x (u * a + r * minpoly (ZMod 2) x) v = v := by
     rw [hur, map_one]
     rfl
-  rw [map_add, map_mul, map_mul, minpoly.aeval, mul_zero, add_zero, Module.End.mul_apply, hv,
+  rw [map_add, map_mul, map_mul, minpoly.aeval, mul_zero, add_zero, mul_apply_eq_comp, hv,
     map_zero] at h1
   exact hv0 h1.symm
 
@@ -127,7 +127,7 @@ theorem apply_eq_of_mem_supportedFixedDerived (hQ : (QuadraticMap.polarBilin Q).
   have hmon : (X ^ 2 + X + 1 : (ZMod 2)[X]).Monic := by monicity!
   have hvΦ : v ∈ primaryComponent x.toLinearMap (X ^ 2 + X + 1 : (ZMod 2)[X]) := by
     rw [mem_primaryComponent]
-    simpa [pow_two, Module.End.mul_apply] using hv
+    simpa [pow_two, mul_apply_eq_comp] using hv
   have hmem : (X ^ 2 + X + 1 : (ZMod 2)[X]) ∈ primaryFactors x.toLinearMap :=
     apply_eq_of_mem_supportedFixedDerived_aux1 hirr hmon (mem_primaryComponent.mp hvΦ) hv0
   have hdeg1 : (X - 1 : (ZMod 2)[X]).natDegree = 1 := by compute_degree!

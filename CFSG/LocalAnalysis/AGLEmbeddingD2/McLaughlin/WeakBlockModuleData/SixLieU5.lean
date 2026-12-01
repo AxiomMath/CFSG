@@ -37,7 +37,7 @@ theorem eltA_mul_inv (hω3 : ω ^ 3 = 1) :
     eltA ω * eltAInv ω = 1 ∧ eltAInv ω * eltA ω = 1 := by
   refine ⟨?_, ?_⟩ <;>
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [eltA, eltAInv, mul_apply, Fin.sum_univ_three] <;>
+    fin_cases i <;> fin_cases j <;> simp [eltA, eltAInv] <;>
       linear_combination hω3
 
 omit [Finite F] in
@@ -47,7 +47,7 @@ theorem eltB_mul_inv :
   have h2 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
   refine ⟨?_, ?_⟩ <;>
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [eltB, eltBInv, mul_apply, Fin.sum_univ_three, h2]
+    fin_cases i <;> fin_cases j <;> simp [eltB, eltBInv, h2]
 
 theorem eltA_mem_SU (hω3 : ω ^ 3 = 1) (hσ : unitaryInvolution F 2 1 ω = ω ^ 2) :
     (⟨eltA ω, eltAInv ω, (eltA_mul_inv hω3).1, (eltA_mul_inv hω3).2⟩ : GL (Fin 3) F) ∈
@@ -59,7 +59,7 @@ theorem eltA_mem_SU (hω3 : ω ^ 3 = 1) (hσ : unitaryInvolution F 2 1 ω = ω ^
     antidiag_three_eq_matrix]
   simp only [map_zero, hσ]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> linear_combination (hω3)
+  fin_cases i <;> fin_cases j <;> simp <;> linear_combination (hω3)
 
 theorem eltB_mem_SU :
     (⟨eltB, eltBInv, eltB_mul_inv.1, eltB_mul_inv.2⟩ : GL (Fin 3) F) ∈
@@ -73,7 +73,7 @@ theorem eltB_mem_SU :
     antidiag_three_eq_matrix]
   simp only [map_one, map_zero]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h2]
+  fin_cases i <;> fin_cases j <;> simp [h2]
 
 end Mats
 
@@ -198,7 +198,7 @@ theorem exists_su_odd_triple (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin (n / 2)}
     have h2 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
     rw [map_pow, hB3, map_one]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [eltB, pow_succ, mul_apply, Fin.sum_univ_three, h2]
+    fin_cases i <;> fin_cases j <;> simp [eltB, pow_succ, h2]
   have hX3 : X ^ 3 = 1 := by
     apply eL.injective
     rw [hX, map_pow, MulEquiv.apply_symm_apply, hA33, map_one]

@@ -69,7 +69,7 @@ theorem commute_of_sign_transp (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp
     intro v hv
     obtain ⟨y, rfl⟩ := CFSG.RankThree.PartOne.LIT.mem_commSpace.mp hv
     refine CFSG.RankThree.PartOne.LIT.mem_commSpace.mpr ⟨g₂ y, ?_⟩
-    rw [map_sub, ← LinearEquiv.mul_apply, ← hg₂s, LinearEquiv.mul_apply]
+    rw [map_sub, ← mul_apply_eq_comp, ← hg₂s, mul_apply_eq_comp]
   have hP : (∀ v ∈ CFSG.RankThree.PartOne.LIT.commSpace s, g₁ v = v) ∧ g₁ * s = s * g₁ := by
     unfold ggOTwoPrime at hg₁
     induction hg₁ using Subgroup.closure_induction with
@@ -88,17 +88,17 @@ theorem commute_of_sign_transp (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp
     | one => exact ⟨fun v _ => rfl, by rw [one_mul, mul_one]⟩
     | mul g g' _ _ ih ih' =>
       refine ⟨fun v hv => ?_, ?_⟩
-      · rw [LinearEquiv.mul_apply, ih'.1 v hv, ih.1 v hv]
+      · rw [mul_apply_eq_comp, ih'.1 v hv, ih.1 v hv]
       · exact ((Commute.mul_left ih.2 ih'.2)).eq
     | inv g _ ih =>
       refine ⟨fun v hv => ?_, (Commute.inv_left ih.2).eq⟩
       calc g⁻¹ v = g⁻¹ (g v) := by rw [ih.1 v hv]
-        _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+        _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
   have hg₁W : ∀ v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace s,
       g₁ v ∈ CFSG.RankThree.PartOne.LIT.fixedSpace s := by
     intro v hv
     rw [CFSG.RankThree.PartOne.LIT.mem_fixedSpace] at hv ⊢
-    rw [← LinearEquiv.mul_apply, ← hP.2, LinearEquiv.mul_apply, hv]
+    rw [← mul_apply_eq_comp, ← hP.2, mul_apply_eq_comp, hv]
   exact commute_of_isCompl hWM hP.1 hg₁W hg₂W hg₂M
 
 end Native

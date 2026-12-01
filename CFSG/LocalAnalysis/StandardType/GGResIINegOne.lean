@@ -21,7 +21,7 @@ theorem ggResII_tv_of_coroot (hp2 : p ≠ 2) {r r' : V ≃ₗ[ZMod p] V} {hv : V
       ∀ w, (r * r') ((r * r') w - w) = (r * r') w - w := by
   have hmul : ∀ w, (r * r') w = w + (β w - α w) • hv := by
     intro w
-    rw [LinearEquiv.mul_apply, hr, hr', map_sub, map_smul, smul_eq_mul, hα]
+    rw [mul_apply_eq_comp, hr, hr', map_sub, map_smul, smul_eq_mul, hα]
     module
   have hv0 : hv ≠ 0 := by
     rintro rfl
@@ -60,7 +60,7 @@ theorem ggResII_tv_of_neg (hp2 : p ≠ 2) {ι : Type} (g : ι → (V ≃ₗ[ZMod
   have hβv : ∀ v, β v = -α a (w⁻¹ v) := fun v => rfl
   have hconj : ∀ v, (w * g a * w⁻¹) v = v - β v • h a := by
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg, map_sub, map_smul, hwa, hβv, hwi,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hg, map_sub, map_smul, hwa, hβv, hwi,
       LinearEquiv.apply_symm_apply, smul_neg, neg_smul, sub_neg_eq_add]
   have hβ2 : β (h a) = 2 := by rw [hβv, hwa', map_neg, neg_neg, ha]
   have hne : α a ≠ β := by
@@ -139,7 +139,7 @@ theorem ggNegVec_word (h : Fin n → V) (α : Fin n → Module.Dual (ZMod p) V)
   induction ws with
   | nil => rfl
   | cons i ws ih =>
-    rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih,
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih,
       ggNegVec_step h α r C hr hC]
     rfl
 

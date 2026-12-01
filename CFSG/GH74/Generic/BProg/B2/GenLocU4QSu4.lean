@@ -145,7 +145,7 @@ theorem mem_of_two_tv {σ : K ≃+* K} (hσ : IsUnitaryInvolution σ) {a b : Fin
         add_zero, mul_one]
       match_scalars
       all_goals field_simp
-      all_goals ring
+      ring
     have htb : t • b = A • b := by
       rw [ht, mul_smul, mul_smul, tv_smul, tv_smul, tv_smul, hAb]
       simp only [herm_add_right, herm_smul_right, ha, hb, hab, hba, mul_zero,

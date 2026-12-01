@@ -27,7 +27,7 @@ theorem map_oddCoreIn_equiv {G G' : Type} [Group G] [Group G'] (φ : G ≃* G')
     rw [hC, hD, Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective]
     congr 1
     ext y
-    simp only [mem_map_equiv, mem_centralizer_singleton_iff]
+    simp only [mem_map_equiv, mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro h
       have := congrArg φ h

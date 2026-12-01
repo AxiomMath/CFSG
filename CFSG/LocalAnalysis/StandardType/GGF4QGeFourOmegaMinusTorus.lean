@@ -189,9 +189,9 @@ private theorem exists_omegaMinus_coordinates_of_f4_member_holds
       simp only [Subgroup.mem_centralizer_singleton_iff]
       constructor
       · intro h
-        simpa [mul_assoc] using (congrArg (fun z : G => (b : G) * z * (b : G)) h).symm
+        exact Commute.inv_right_iff.mp h
       · intro h
-        simpa [mul_assoc] using (congrArg (fun z : G => (b : G)⁻¹ * z * (b : G)⁻¹) h).symm
+        exact h.inv_right
     simpa only [hρrange, hCinv, Set.image_singleton] using hC
 
 theorem exists_omegaMinus_position_of_f4_member_holds

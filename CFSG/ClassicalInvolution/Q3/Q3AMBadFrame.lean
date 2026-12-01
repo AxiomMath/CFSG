@@ -171,7 +171,7 @@ theorem mem_normalizer_inf_centralizer {H : Subgroup G} {x c : G}
 theorem mem_oddCentPart_iff {M : Subgroup G} {c x : G} :
     x ∈ oddCentPart M c ↔ x ∈ oddCoreOf M ∧ x * c = c * x := by
   unfold oddCentPart
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem oddCentPart_le (M : Subgroup G) (c : G) : oddCentPart M c ≤ oddCoreOf M := inf_le_left
 

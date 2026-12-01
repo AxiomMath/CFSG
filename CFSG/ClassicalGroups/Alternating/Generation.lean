@@ -186,7 +186,7 @@ private theorem le_closure_of_finrank_eq (n : ℕ) :
     list_prod_map_symplecticTransvection_mem_closure hB l
   have hkhg := mem_closure_of_fix_pair_of_le hB hBn huv hIH (g := k * (h * g))
     (mul_mem (closure_symplecticTransvection_le_bilinIsometryGroup hB hk) hhg)
-    (by rw [Units.val_mul, Module.End.mul_apply, hhgu, hlu]) hlv
+    (by rw [Units.val_mul, mul_apply_eq_comp, hhgu, hlu]) hlv
   have hg_eq : g = h⁻¹ * k⁻¹ * (k * (h * g)) := by group
   rw [hg_eq]
   refine mul_mem (mul_mem (inv_mem hh) (inv_mem hk)) (Subgroup.closure_mono ?_ hkhg)

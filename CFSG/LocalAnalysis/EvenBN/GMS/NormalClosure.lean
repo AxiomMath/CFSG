@@ -381,8 +381,7 @@ theorem map_quotient (R : Subgroup H) [R.Normal] (hR : Odd (Nat.card R)) :
         rw [← hVt]
         exact mem_inf.mpr ⟨hv, mem_centralizer_singleton_iff.mpr hvt⟩)
     · rintro _ ⟨u, hu, rfl⟩
-      exact mem_centralizer_singleton_iff.mpr (by
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp (hUt hu)])
+      exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp (hUt hu)).map π)
   · rw [← hcomm, MonoidHom.map_closure]
     congr 1
     ext x
@@ -433,8 +432,7 @@ theorem map_quotient (R : Subgroup H) [R.Normal] (hR : Odd (Nat.card R)) :
   · rintro _ ⟨d, hd, rfl⟩
     exact le_normalizer_map π (mem_map_of_mem π (hDV hd))
   · rintro _ ⟨d, hd, rfl⟩
-    exact mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp (hDt hd)])
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp (hDt hd)).map π)
   · rintro _ ⟨u, hu, rfl⟩ hu1 _ ⟨w, hw, rfl⟩ hw1
     have hu1' : u ≠ 1 := fun h1 => hu1 (by rw [h1, map_one])
     have hw1' : w ≠ 1 := fun h1 => hw1 (by rw [h1, map_one])

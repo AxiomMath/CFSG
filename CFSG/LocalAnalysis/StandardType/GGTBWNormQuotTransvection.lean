@@ -29,7 +29,7 @@ theorem fix_of_mem_closure_refl (h : Λ → V) (α : Λ → Module.Dual (ZMod p)
     rw [hσ, hw i, zero_smul, sub_zero]
   | one => rfl
   | mul x y _ _ hx hy =>
-    rw [LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     change x.symm w = w
     conv_lhs => rw [← hx]

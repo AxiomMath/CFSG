@@ -47,15 +47,15 @@ theorem comm_apply (hE : IsElemAbelianOn ρ A U) (hU : IsInvariant ρ A U) {a b 
   have hw : ρ b (ρ a u) ∈ U := hU b hb _ (hU a ha u hu)
   have h := (hE a ha b hb).1 _ hw
   have e : ρ (a * b * a⁻¹ * b⁻¹) (ρ b (ρ a u)) = ρ a (ρ b u) := by
-    rw [← Module.End.mul_apply (ρ b), ← map_mul, ← Module.End.mul_apply (ρ (a * b * a⁻¹ * b⁻¹)),
-      ← map_mul, ← Module.End.mul_apply (ρ a), ← map_mul]
+    rw [← mul_apply_eq_comp (ρ b), ← map_mul, ← mul_apply_eq_comp (ρ (a * b * a⁻¹ * b⁻¹)),
+      ← map_mul, ← mul_apply_eq_comp (ρ a), ← map_mul]
     congr 2
     group
   rw [← e, h]
 
 theorem sq_apply (hE : IsElemAbelianOn ρ A U) {a : G} (ha : a ∈ A) {u : V} (hu : u ∈ U) :
     ρ a (ρ a u) = u := by
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   exact (hE a ha a ha).2 u hu
 
 def genSpan (S : Finset (Module.End (ZMod 2) V)) (W : Submodule (ZMod 2) V) :
@@ -161,13 +161,13 @@ theorem le_of_le_sup_commOn (hE : IsElemAbelianOn ρ A U) (hU : IsInvariant ρ A
     obtain ⟨b, hb, rfl⟩ := (hS t).mp ht
     have hau := hU a ha u hu
     have hbu := hU b hb u hu
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     rw [comm_apply hE hU ha hb hu]
     abel
   have hsq : ∀ s ∈ S, ∀ u ∈ U, s (s u) = 0 := by
     intro s hs u hu
     obtain ⟨a, ha, rfl⟩ := (hS s).mp hs
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     rw [sq_apply hE ha hu]
     have h3 : ∀ w : V, w + w = 0 := fun w => by
       rw [← two_smul (ZMod 2)]; simp [show (2 : ZMod 2) = 0 from rfl]
@@ -277,7 +277,7 @@ theorem cen_iff_of_cyclic (hE : IsElemAbelianOn ρ A U) (hU : IsInvariant ρ A U
         LinearMap.ker (ρ x - 1) := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨a, ha, rfl⟩
-      simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+      simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
       have e2 : ρ a (ρ x v - v) = ρ x v - v := h a ha
       rw [map_sub] at e2
       have e3 := sub_eq_iff_eq_add.mp e2
@@ -319,7 +319,7 @@ theorem star_of_cyclic [Finite A] (hE : IsElemAbelianOn ρ A U) (hU : IsInvarian
     intro a b
     have hab : ((a⁻¹ * b : ↥A) : G) ∈ A := (a⁻¹ * b : ↥A).2
     have hmul : ∀ x : G, ρ x⁻¹ (ρ x v) = v := fun x => by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     have e : ρ ((a⁻¹ * b : ↥A) : G) v - v = ρ (a : G)⁻¹ (ρ b v - ρ a v) := by
       rw [map_sub, hmul]
       simp [map_mul]
@@ -328,7 +328,7 @@ theorem star_of_cyclic [Finite A] (hE : IsElemAbelianOn ρ A U) (hU : IsInvarian
       constructor
       · intro hz
         have h1 : ρ (a : G) (ρ (a : G)⁻¹ z) = z := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         rw [← h1, hz _ a.2]
         exact hz
       · intro hz
@@ -504,8 +504,8 @@ theorem cenOn_normalizes (hW : IsInvariant ρ A W) :
   refine ⟨A.mul_mem (A.mul_mem hx hn.1) (A.inv_mem hx), fun w hw => ?_⟩
   have hw' : ρ x⁻¹ w ∈ W := hW x⁻¹ (A.inv_mem hx) w hw
   have e1 : ρ x (ρ x⁻¹ w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hn.2 _ hw', e1]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hn.2 _ hw', e1]
 
 theorem fix_le_of_ne {H : Submodule (ZMod 2) V} (hHU : H ≤ U)
     (hyp : ∀ c ∈ U, c ∉ H → U ≤ H ⊔ Submodule.span (ZMod 2) {c})
@@ -671,7 +671,7 @@ theorem main_aux {U₀ : Submodule (ZMod 2) V} (hE : IsElemAbelianOn ρ A U₀) 
         refine Submodule.span_le.mpr ?_
         rintro _ ⟨b, hb, rfl⟩
         simp only [SetLike.mem_coe, Submodule.mem_comap]
-        rw [map_sub, ← Module.End.mul_apply, ← map_mul]
+        rw [map_sub, ← mul_apply_eq_comp, ← map_mul]
         have h1 : ρ (a * b) v - ρ a v ∈ Y := by
           have := Y.sub_mem (Submodule.subset_span ⟨a * b, A.mul_mem ha hb, rfl⟩)
             (Submodule.subset_span ⟨a, ha, rfl⟩ : ρ a v - v ∈ Y)

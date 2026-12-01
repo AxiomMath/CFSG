@@ -287,7 +287,6 @@ theorem card_P7 : Nat.card P7 = 2 ^ (Nat.card (Perm (Fin 7))).factorization 2 :=
   have h2 : Nat.card (Perm (Fin 7)) = 5040 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm]; simp [Nat.factorial]
   have h3 : (5040 : ℕ).factorization 2 = 4 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
     decide +kernel
   have h4 : p7l.length = 16 := by decide
   rw [h1, List.toFinset_card_of_nodup hnd, h4, h2, h3]
@@ -506,7 +505,6 @@ theorem card_P5 : Nat.card P5 = 2 ^ (Nat.card (Perm (Fin 5))).factorization 2 :=
   have h2 : Nat.card (Perm (Fin 5)) = 120 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm]; simp [Nat.factorial]
   have h3 : (120 : ℕ).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
     decide +kernel
   have h4 : p5l.length = 8 := by decide
   rw [h1, List.toFinset_card_of_nodup hnd, h4, h2, h3]

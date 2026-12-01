@@ -126,9 +126,9 @@ theorem A3A3K.relIndex_centralizerElem_baum_le_two
     simp only [Subgroup.mem_subgroupOf, centralizerElem, Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
-      exact Subtype.ext (by simpa using h)
+      exact Subtype.ext h.eq
     · intro h
-      simpa using congrArg Subtype.val h
+      exact congrArg Subtype.val h.eq
   have hsub : conjugatesOf r' ⊆ {r', r' * z'} := by
     intro c hc
     have hc' : IsConj r' c := hc

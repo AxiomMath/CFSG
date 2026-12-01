@@ -14,8 +14,8 @@ variable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
 theorem apply_mem_eigenspace_inv {f g T : End k V} (hfg : f * g = 1) (hTf : T * f = g * T)
     {μ : k} (hμ : μ ≠ 0) {v : V} (hv : v ∈ f.eigenspace μ) : T v ∈ f.eigenspace μ⁻¹ := by
   rw [mem_eigenspace_iff] at hv ⊢
-  have h1 : g (T v) = μ • T v := by rw [← mul_apply, ← hTf, mul_apply, hv, map_smul]
-  have h2 : f (g (T v)) = T v := by rw [← mul_apply, hfg, one_apply]
+  have h1 : g (T v) = μ • T v := by rw [← mul_apply_eq_comp, ← hTf, mul_apply_eq_comp, hv, map_smul]
+  have h2 : f (g (T v)) = T v := by rw [← mul_apply_eq_comp, hfg, one_apply_eq_self]
   rw [h1, map_smul] at h2
   calc f (T v) = μ⁻¹ • μ • f (T v) := by rw [smul_smul, inv_mul_cancel₀ hμ, one_smul]
     _ = μ⁻¹ • T v := by rw [h2]
@@ -68,7 +68,7 @@ theorem exists_three_eigenvalues [IsAlgClosed k] [FiniteDimensional k V] (hV : f
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ f.eigenspace 1 := hE ▸ Submodule.mem_top
     rw [mem_eigenspace_iff, one_smul] at hv
-    rw [hv, one_apply]
+    rw [hv, one_apply_eq_self]
   have hv₃ := hinv hv₂
   have hμinv : μ⁻¹ ≠ μ := fun h => hμ1 (hself hv₂ h)
   refine ⟨μ, hμ1, hμinv, ?_⟩
@@ -193,12 +193,12 @@ theorem isCyclic_and_card_le_of_inverted (hpk : (p : k) ≠ 0) (hp2 : p ≠ 2) (
     intro b b' i
     apply smul_left_injective k (hvs0 i)
     change a (b * b') i • vs i = (a b i * a b' i) • vs i
-    rw [← ha, map_mul, mul_apply, ha, map_smul, ha, smul_smul, mul_comm]
+    rw [← ha, map_mul, mul_apply_eq_comp, ha, map_smul, ha, smul_smul, mul_comm]
   have haone : ∀ i, a 1 i = 1 := by
     intro i
     apply smul_left_injective k (hvs0 i)
     change a 1 i • vs i = (1 : k) • vs i
-    rw [← ha, map_one, one_apply, one_smul]
+    rw [← ha, map_one, one_apply_eq_self, one_smul]
   have hapow : ∀ b i, a b i ^ Nat.card B = 1 := by
     intro b i
     have h : ∀ n : ℕ, a (b ^ n) i = a b i ^ n := by
@@ -213,7 +213,7 @@ theorem isCyclic_and_card_le_of_inverted (hpk : (p : k) ≠ 0) (hp2 : p ≠ 2) (
     rw [inv_mul_cancel, haone] at h
     exact eq_inv_of_mul_eq_one_left h.symm
   have hTapp : ∀ b v, T (ρ b v) = ρ b⁻¹ (T v) := fun b v => by
-    rw [← mul_apply, hTρ b, mul_apply]
+    rw [← mul_apply_eq_comp, hTρ b, mul_apply_eq_comp]
   obtain ⟨c₁, hc₁⟩ : ∃ c, T v₁ = c • v₁ := by
     refine exists_eq_smul_of_apply_eq_smul hev hvs hcard3 0 ?_
     have := apply_mem_eigenspace_inv hfg (hTρ b₀) one_ne_zero hv₁.1
@@ -267,7 +267,7 @@ theorem isCyclic_and_card_le_of_inverted (hpk : (p : k) ≠ 0) (hp2 : p ≠ 2) (
     apply hρ
     rw [map_one]
     refine bas.ext fun i => ?_
-    rw [hbas, ha, one_apply]
+    rw [hbas, ha, one_apply_eq_self]
     fin_cases i
     · change a b 0 • vs 0 = vs 0
       rw [ha0, one_smul]

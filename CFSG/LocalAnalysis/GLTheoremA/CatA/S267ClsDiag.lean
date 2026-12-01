@@ -26,8 +26,8 @@ omit [Fintype K] [DecidableEq K] in
 theorem scal_mul (φ : Module.End K V) (hφ : φ * φ = φ) (c d : K) :
     scal φ c * scal φ d = scal φ (c * d) := by
   ext v
-  have hφv : φ (φ v) = φ v := by rw [← Module.End.mul_apply, hφ]
-  simp only [Module.End.mul_apply, scal_apply, map_add, map_smul, hφv, smul_add, smul_smul]
+  have hφv : φ (φ v) = φ v := by rw [← mul_apply_eq_comp, hφ]
+  simp only [mul_apply_eq_comp, scal_apply, map_add, map_smul, hφv, smul_add, smul_smul]
   module
 
 omit [Fintype K] [DecidableEq K] in
@@ -37,10 +37,10 @@ theorem scal_one (φ : Module.End K V) : scal φ 1 = 1 := by simp [scal]
     V ≃ₗ[K] V :=
   LinearEquiv.ofLinearMap (scal φ c) (scal φ c⁻¹)
     (LinearMap.ext fun v => by
-      rw [LinearMap.comp_apply, ← Module.End.mul_apply, scal_mul φ hφ, mul_inv_cancel₀ hc,
+      rw [LinearMap.comp_apply, ← mul_apply_eq_comp, scal_mul φ hφ, mul_inv_cancel₀ hc,
         scal_one]; rfl)
     (LinearMap.ext fun v => by
-      rw [LinearMap.comp_apply, ← Module.End.mul_apply, scal_mul φ hφ, inv_mul_cancel₀ hc,
+      rw [LinearMap.comp_apply, ← mul_apply_eq_comp, scal_mul φ hφ, inv_mul_cancel₀ hc,
         scal_one]; rfl)
 
 omit [Fintype K] [DecidableEq K] in
@@ -54,15 +54,15 @@ theorem scalEquiv_pow_apply (φ : Module.End K V) (hφ : φ * φ = φ) {c : K} (
   induction n generalizing v with
   | zero => simp [scal_one]
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih, scalEquiv_apply, ← scal_apply,
-      ← Module.End.mul_apply, scal_mul φ hφ, pow_succ]
+    rw [pow_succ, mul_apply_eq_comp, ih, scalEquiv_apply, ← scal_apply,
+      ← mul_apply_eq_comp, scal_mul φ hφ, pow_succ]
 
 omit [Fintype K] [DecidableEq K] in
 theorem scal_comm (φ T : Module.End K V) (h : Commute φ T) (c : K) (v : V) :
     scal φ c (T v) = T (scal φ c v) := by
   have h' : φ (T v) = T (φ v) := by
     have := congrArg (fun f : Module.End K V => f v) h.eq
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [scal_apply, scal_apply, map_add, map_smul, h']
 
 end Block
@@ -89,7 +89,7 @@ theorem exists_pow_of_weightSpace (hp : p.Prime) {H : Hyperplane A p} {x : A} (h
   obtain ⟨h, hh, z, hz, rfl⟩ := Subgroup.mem_sup.mp (htop ▸ Subgroup.mem_top a)
   obtain ⟨n, rfl⟩ := (mem_powers_iff_mem_zpowers).mpr hz
   refine ⟨n, fun v hv => ?_⟩
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   exact apply_eq_of_mem_weightSpace ρ hh (apply_mem_weightSpace ρ H.1 _ hv)
 
 omit [DecidableEq K] [Finite A] in
@@ -145,11 +145,11 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, hgw, map_smul, ih, smul_smul,
+    | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hgw, map_smul, ih, smul_smul,
         pow_succ']
   have hcp : c ^ p = 1 := by
     have h := hpow p
-    rw [hA x, map_one, Module.End.one_apply] at h
+    rw [hA x, map_one, one_apply_eq_self] at h
     have h' : (c ^ p - 1) • w = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h').resolve_right hw0)
   have hc0 : c ≠ 0 := by
@@ -174,7 +174,7 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
       lagProj_comm (ρ x) (ρ a) (by rw [Commute, SemiconjBy, ← map_mul, ← map_mul, mul_comm]) c
     have hPP : P * P = P := by
       ext v
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact lagProj_apply_of_eigen (ρ x) (apply_lagProj (ρ x) hg c v)
     set φ := P * πH
     have hφ : φ * φ = φ := by
@@ -184,14 +184,14 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
     set y := scalEquiv φ hφ hc0
     have hPu : P u ≠ u := fun h => hgu (by rw [← h, apply_lagProj (ρ x) hg c u])
     have hPmem : P u ∈ weightSpace ρ H.1 := by
-      rw [← hπfix u hu, ← Module.End.mul_apply, hPπ.eq, Module.End.mul_apply]
+      rw [← hπfix u hu, ← mul_apply_eq_comp, hPπ.eq, mul_apply_eq_comp]
       exact hπmem _
     have hmem : u - P u ∈ weightSpace ρ H.1 := Submodule.sub_mem _ hu hPmem
     have hfix : y (u - P u) = u - P u := by
       rw [scalEquiv_apply]
       have : φ (u - P u) = 0 := by
         change P (πH (u - P u)) = 0
-        rw [hπfix _ hmem, map_sub, ← Module.End.mul_apply P P, hPP, sub_self]
+        rw [hπfix _ hmem, map_sub, ← mul_apply_eq_comp P P, hPP, sub_self]
       rw [this, smul_zero, add_zero]
     have hy1 := eq_one_of_supported_of_fixed (𝒮 := ∅) β₀ ρ hp hA hpK hmax H y
       (fun _ _ => rfl) (fun v => by rw [scalEquiv_pow_apply, hcp, scal_one]; rfl)
@@ -203,7 +203,7 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
         rw [hπoff i hi v hv, map_zero, smul_zero, add_zero])
       hmem (sub_ne_zero.mpr (Ne.symm hPu)) hfix
     have hyw := congrArg (fun g : V ≃ₗ[K] V => g w) hy1
-    simp only [y, scalEquiv_apply, LinearEquiv.coe_one, id] at hyw
+    simp only [y, scalEquiv_apply, FunLike.coe_one_eq_id, id] at hyw
     change w + (c - 1) • P (πH w) = w at hyw
     rw [hπfix w hw, lagProj_apply_of_eigen (ρ x) hgw, add_eq_left] at hyw
     exact hc1 (sub_eq_zero.mp ((smul_eq_zero.mp hyw).resolve_right hw0))
@@ -216,7 +216,7 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
     induction n generalizing v with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, map_mul, Module.End.mul_apply, hscal v hv, map_smul, ih v hv, smul_smul,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hscal v hv, map_smul, ih v hv, smul_smul,
         pow_succ']
   by_contra hdim
   have hne0 : Module.finrank K (weightSpace ρ H.1) ≠ 0 := fun h0 =>
@@ -232,17 +232,17 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
     exact hπfix v hv
   have hℓw : ℓ w = 1 := by rw [hℓ w hw]; exact hf
   set φ : Module.End K V := ℓ.smulRight w
-  have hφ : φ * φ = φ := by ext v; simp [φ, Module.End.mul_apply, hℓw]
+  have hφ : φ * φ = φ := by ext v; simp [φ, hℓw]
   have hφρ : ∀ a : A, Commute φ (ρ a) := by
     intro a
     obtain ⟨μ, hμ⟩ := hscalA a
     ext v
-    simp only [φ, Module.End.mul_apply, LinearMap.smulRight_apply]
+    simp only [φ, mul_apply_eq_comp, LinearMap.smulRight_apply]
     have h1 : ℓ (ρ a v) = μ * ℓ v := by
       have e : (⟨πH (ρ a v), hπmem _⟩ : weightSpace ρ H.1) = μ • ⟨πH v, hπmem v⟩ :=
         Subtype.ext (by
           show πH (ρ a v) = μ • πH v
-          rw [← Module.End.mul_apply, (hπHρ a).eq, Module.End.mul_apply, hμ _ (hπmem v)])
+          rw [← mul_apply_eq_comp, (hπHρ a).eq, mul_apply_eq_comp, hμ _ (hπmem v)])
       change f ⟨πH (ρ a v), _⟩ = μ * f ⟨πH v, _⟩
       rw [e, map_smul, smul_eq_mul]
     rw [h1, map_smul, hμ w hw, smul_smul, mul_comm]
@@ -275,7 +275,7 @@ theorem finrank_weightSpace_eq_one_lin [FiniteDimensional K V] (hmax : IsMaxElem
       have : ℓ u = 0 := by rw [hℓ u u.2]; exact hfu
       simp [φ, this])
   have hyw := congrArg (fun g : V ≃ₗ[K] V => g w) hy1
-  simp only [y, scalEquiv_apply, LinearEquiv.coe_one, id, φ, LinearMap.smulRight_apply, hℓw,
+  simp only [y, scalEquiv_apply, FunLike.coe_one_eq_id, id, φ, LinearMap.smulRight_apply, hℓw,
     one_smul] at hyw
   have h' : (c - 1) • w = 0 := by rwa [add_eq_left] at hyw
   exact hc1 (sub_eq_zero.mp ((smul_eq_zero.mp h').resolve_right hw0))
@@ -382,12 +382,12 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
     intro μ e he n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, he, map_smul, ih, smul_smul,
+    | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, he, map_smul, ih, smul_smul,
         pow_succ']
   have hrootv : ∀ (μ : K) (e : V), ρ x e = μ • e → e ≠ 0 → μ ^ p = 1 := by
     intro μ e he he0
     have h := hpowv μ e he p
-    rw [hA x, map_one, Module.End.one_apply] at h
+    rw [hA x, map_one, one_apply_eq_self] at h
     have h' : (μ ^ p - 1) • e = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h').resolve_right he0)
   have hcp : c ^ p = 1 := hrootv c w hgw hw0
@@ -441,7 +441,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
       lagProj_comm (ρ x) (ρ a) (by rw [Commute, SemiconjBy, ← map_mul, ← map_mul, mul_comm]) c
     have hPP : P * P = P := by
       ext v
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact lagProj_apply_of_eigen (ρ x) (apply_lagProj (ρ x) hg c v)
     set φ := P * πH
     have hφ : φ * φ = φ := by
@@ -452,7 +452,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
     have hφmem : ∀ v, φ v ∈ weightSpace ρ H.1 := by
       intro v
       change P (πH v) ∈ weightSpace ρ H.1
-      rw [← Module.End.mul_apply, hPπ.eq, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, hPπ.eq, mul_apply_eq_comp]
       exact hπmem _
     have hrel1 : ∀ u v, β (φ u) (v - φ v) = 0 := by
       intro u v
@@ -461,7 +461,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
       rw [hsplit, map_add, hoff _ (hφmem u) v, zero_add]
       have hw : πH v - P (πH v) = ∑ μ ∈ Finset.univ.erase c, lagProj (ρ x) μ (πH v) := by
         have h1 := congrArg (fun f : Module.End K V => f (πH v)) (sum_lagProj (ρ x))
-        simp only [LinearMap.sum_apply, Module.End.one_apply] at h1
+        simp only [LinearMap.sum_apply, one_apply_eq_self] at h1
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ c)] at h1
         rw [sub_eq_iff_eq_add, add_comm]; exact h1.symm
       rw [hw, map_sum]
@@ -482,7 +482,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
       rw [scalEquiv_apply]
       have : φ (u - P u) = 0 := by
         change P (πH (u - P u)) = 0
-        rw [hπfix _ hmem, map_sub, ← Module.End.mul_apply P P, hPP, sub_self]
+        rw [hπfix _ hmem, map_sub, ← mul_apply_eq_comp P P, hPP, sub_self]
       rw [this, smul_zero, add_zero]
     have hy1 := eq_one_of_supported_of_fixed (𝒮 := ∅) β ρ hp hA hpK hmax H y
       (fun u v => scal_isometry β φ c hφ1 hφ2 (hσp c hcp) u v)
@@ -495,7 +495,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
         rw [hπoff i hi v hv, map_zero, smul_zero, add_zero])
       hmem (sub_ne_zero.mpr (Ne.symm hPu)) hfix
     have hyw := congrArg (fun g : V ≃ₗ[K] V => g w) hy1
-    simp only [y, scalEquiv_apply, LinearEquiv.coe_one, id] at hyw
+    simp only [y, scalEquiv_apply, FunLike.coe_one_eq_id, id] at hyw
     change w + (c - 1) • P (πH w) = w at hyw
     rw [hπfix w hw, lagProj_apply_of_eigen (ρ x) hgw, add_eq_left] at hyw
     exact hc1 (sub_eq_zero.mp ((smul_eq_zero.mp hyw).resolve_right hw0))
@@ -508,7 +508,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
     induction n generalizing v with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, map_mul, Module.End.mul_apply, hscal v hv, map_smul, ih v hv, smul_smul,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hscal v hv, map_smul, ih v hv, smul_smul,
         pow_succ']
   by_contra hdim
   have hne0 : Module.finrank K (weightSpace ρ H.1) ≠ 0 := fun h0 =>
@@ -519,14 +519,14 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
   obtain ⟨w', hw', hn⟩ := exists_aniso β hherm h2 _ hnd hH
   set φ : Module.End K V := (coordOn β w').smulRight w'
   have hφ : φ * φ = φ := by
-    ext v; simp [φ, Module.End.mul_apply, coordOn_self β hn]
+    ext v; simp [φ, coordOn_self β hn]
   obtain ⟨hφ1, hφ2⟩ := coordOn_proj β hherm hn
   have hφρ : ∀ a : A, Commute φ (ρ a) := by
     intro a
     obtain ⟨μ, hμσ, hμ⟩ := hscalA a
     have hμ0 : μ ≠ 0 := by rintro rfl; simp at hμσ
     ext v
-    simp only [φ, Module.End.mul_apply, LinearMap.smulRight_apply, coordOn_apply]
+    simp only [φ, mul_apply_eq_comp, LinearMap.smulRight_apply, coordOn_apply]
     have hw'eq : w' = ρ a (μ⁻¹ • w') := by rw [map_smul, hμ w' hw', smul_smul,
       inv_mul_cancel₀ hμ0, one_smul]
     have h1 : β (ρ a v) w' = μ * β v w' := by
@@ -562,7 +562,7 @@ theorem finrank_weightSpace_eq_one_uni [FiniteDimensional K V] (hβ : β.Separat
       simp [φ, coordOn_apply, this])
     hu hu0 (by rw [scalEquiv_apply]; simp [φ, coordOn_apply, hfu])
   have hyw := congrArg (fun g : V ≃ₗ[K] V => g w') hy1
-  simp only [y, scalEquiv_apply, LinearEquiv.coe_one, id, φ, LinearMap.smulRight_apply,
+  simp only [y, scalEquiv_apply, FunLike.coe_one_eq_id, id, φ, LinearMap.smulRight_apply,
     coordOn_self β hn, one_smul] at hyw
   have h' : (c - 1) • w' = 0 := by rwa [add_eq_left] at hyw
   have hw'0 : w' ≠ 0 := by rintro rfl; simp at hn

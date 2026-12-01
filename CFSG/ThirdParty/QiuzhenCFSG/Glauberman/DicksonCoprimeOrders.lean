@@ -40,7 +40,7 @@ public theorem hq_coprime_nonsplit_order (q : ℕ) (hq : 1 ≤ q) :
   apply Nat.div_dvd_of_dvd
   convert Nat.dvd_add (Nat.gcd_dvd_left (q - 1) 2)
     (Nat.gcd_dvd_right (q - 1) 2) using 1
-  all_goals omega
+  omega
 
 public theorem hsplit_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
     Nat.Coprime
@@ -59,7 +59,7 @@ public theorem hsplit_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
     have hcop : Nat.Coprime (q - 1) ((q - 1) + 2) :=
       (Nat.coprime_self_add_right).mpr hq_sub_one_odd.coprime_two_right
     convert hcop using 1
-    all_goals omega
+    omega
   · have hq_odd : Odd q := Nat.not_even_iff_odd.mp hq_even
     have htwo_dvd : 2 ∣ q - 1 := by
       rcases hq_odd with ⟨k, hk⟩

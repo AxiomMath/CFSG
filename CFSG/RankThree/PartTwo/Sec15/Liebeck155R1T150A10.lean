@@ -569,7 +569,7 @@ public theorem exists_normalizer_moving_of_a10 {Λ : Subgroup Y} (hΛ : Λ ∈ t
     (solvable_prime_complement_core_characterization (H := Y) Nat.prime_three).1
   have hker0 : (aschbacherSolvableCore 3 Y).subgroupOf L ≤ φ.ker :=
     Pump.le_ker_of_normalizes hJs hJp L (aschbacherSolvableCore 3 Y) hθsol
-      (fun m _ k hk => Subgroup.Normal.conj_mem inferInstance k hk m) φ hφ
+      (fun m _ k hk => Subgroup.Normal.conj_mem k hk m) φ hφ
   have hinj3 : ∀ (l : Y) (hl : l ∈ L), l ^ 3 = 1 → πe ⟨l, hLΛ hl⟩ = 1 → l = 1 := by
     intro l hl hl3 h1
     have h2 : πS ⟨l, hLΛ hl⟩ = 1 := e.injective (h1.trans (map_one e).symm)

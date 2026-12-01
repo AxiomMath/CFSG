@@ -565,7 +565,7 @@ theorem connected_isThreeTranspositionSet_of_orders (hclass : ∃ d₀ : G, D = 
       · exact commute_of_commute_mul_of_sufficient hDinv hD2 horder' hPC hGEN hINJ ha hb.1
           (fun h => hb.2.1 h.symm) hba.symm hc hcab
     · rintro ⟨⟨hc, hca⟩, -, hcb⟩
-      exact ⟨hc, by rw [← mul_assoc, hca, mul_assoc, hcb, ← mul_assoc]⟩
+      exact ⟨hc, hca.mul_right hcb⟩
   have hconn := hodd.connected_of_sylow hDinv hD2 T h1 h2 h3
   refine ⟨hconn, ?_⟩
   have hcomp := component_isThreeTranspositionSet_of_orders hclass hD2 hd horder hii

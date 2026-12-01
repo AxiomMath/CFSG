@@ -14,14 +14,14 @@ open CFSG.RankThree.PartOne.ReflF
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem hdRo7SUReduceVAux_equiv_ones {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (σ : Equiv.Perm (Fin m)) : (b.equiv b σ) (SUOnes 3 b) = SUOnes 3 b := by
   rw [SUOnes, map_sum]
   simp_rw [Module.Basis.equiv_apply]
   exact Equiv.sum_comp σ (fun i => b i)
 
 theorem hdRo7SUReduceVAux_sum_coord_fun {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (σ : Equiv.Perm (Fin m)) (v : V) :
     (∑ i, b.coord i) ((b.equiv b σ) v) = (∑ i, b.coord i) v := by
   have hfun : (∑ i, b.coord i).comp ((b.equiv b σ).toLinearMap) = ∑ i, b.coord i := by
@@ -33,14 +33,14 @@ theorem hdRo7SUReduceVAux_sum_coord_fun {V : Type} [AddCommGroup V] [Module (ZMo
   exact congrArg (fun L : V →ₗ[ZMod 3] ZMod 3 => L v) hfun
 
 theorem hdRo7SUReduceVAux_sum_coord_equiv {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (σ : Equiv.Perm (Fin m)) (v : V) :
     (∑ i, b.coord i ((b.equiv b σ) v)) = ∑ i, b.coord i v := by
   rw [← LinearMap.sum_apply, ← LinearMap.sum_apply]
   exact hdRo7SUReduceVAux_sum_coord_fun b σ v
 
 theorem hdRo7SUReduceVAux_singleton_contra {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (H A : Subgroup (V ≃ₗ[ZMod 3] V)) (hD : SULinData 3 m V b H A)
     {S : Set (V ≃ₗ[ZMod 3] V)} {s0 : V ≃ₗ[ZMod 3] V}
     (hHcl : H = Subgroup.closure S) (hSsing : S = {s0})
@@ -84,7 +84,7 @@ theorem hdRo7SUReduceVAux_singleton_contra {V : Type} [AddCommGroup V] [Module (
   · exact hs0nsuperm (h ▸ hτsup)
 
 theorem hdRo7SUReduceVAux_not_preserves_ones {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (H A : Subgroup (V ≃ₗ[ZMod 3] V)) (hD : SULinData 3 m V b H A)
     (hN : SUNormalizerLeaf)
     (hU : ¬ (∀ a ∈ H, ∀ w ∈ SUAug 3 b, a w ∈ SUAug 3 b)) :
@@ -152,7 +152,7 @@ theorem hdRo7SUReduceVAux_not_preserves_ones {V : Type} [AddCommGroup V] [Module
           exact LinearEquiv.toLinearMap_injective hlin
         rw [heqt]
         ext v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         have h1 : s0 ((b.equiv b σ) v) = (b.equiv b σ) v -
             ((2 / (m : ZMod 3)) * (∑ i, b.coord i v)) • SUOnes 3 b := by
           rw [hs0act ((b.equiv b σ) v), hdRo7SUReduceVAux_sum_coord_equiv]
@@ -185,7 +185,7 @@ theorem hdRo7SUReduceVAux_not_preserves_ones {V : Type} [AddCommGroup V] [Module
     exact Submodule.add_mem _ hw hav
 
 theorem hdRo7SUReduceVAux_absIrred {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (H A : Subgroup (V ≃ₗ[ZMod 3] V)) (hP1 : SUPInvLeaf) (hP2 : SUPCentLeaf)
     (hN : SUNormalizerLeaf) (hD : SULinData 3 m V b H A)
     (hV : ∃ r ∈ H, GGLinRefl (p := 3) r ∧ ¬ ggLinMove (p := 3) r ≤ SUAug 3 b) :

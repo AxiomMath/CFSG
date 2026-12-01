@@ -2435,8 +2435,7 @@ theorem ggQ2LinIota_apply_entry (d : ℕ)
     (x : Matrix.SpecialLinearGroup (Fin d) (ZMod 2)) (i j : Fin d) :
     (ggQ2LinIota d x : Matrix (Fin d) (Fin d) GGHalf.F2) i j =
       (ZMod.ringEquiv GGHalf.F2 ggQ2Lin_card_f2) (x i j) := by
-  rw [ggQ2LinIota_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [ggQ2LinIota_apply, Matrix.SpecialLinearGroup.map_apply_coe]
   rfl
 
 theorem ggQ2LinIota_W6T_zero :

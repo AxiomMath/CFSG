@@ -32,7 +32,8 @@ variable {k : Type*} [Field k]
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     rw [Matrix.SpecialLinearGroup.coe_mul]
     fin_cases i <;> fin_cases j <;>
-      simp [sl2InvTElt, Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_two] <;> ring
+      simp [sl2InvTElt, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
+        Fin.sum_univ_two] <;> ring
 
 theorem coe_sl2InvT (g : SpecialLinearGroup (Fin 2) k) :
     ((sl2InvT g : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
@@ -76,7 +77,8 @@ theorem sl2InvT_sl2Diag (a : kˣ) : sl2InvT (sl2Diag a) = sl2Diag a⁻¹ := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     rw [Matrix.SpecialLinearGroup.coe_mul]
     fin_cases i <;> fin_cases j <;>
-      simp [sl2SwapElt, Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_two, add_comm]
+      simp [sl2SwapElt, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply,
+        Fin.sum_univ_two, add_comm]
 
 theorem coe_sl2Swap (g : SpecialLinearGroup (Fin 2) k) :
     ((sl2Swap g : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
@@ -108,14 +110,14 @@ variable {ι : Type*} [DecidableEq ι] {R : Type*} [CommRing R] {a b : ι}
 theorem pairMat_upper (hab : a ≠ b) (c : R) :
     pairMat a b !![1, c; 0, 1] = 1 + single a b c := by
   ext x y
-  simp only [pairMat, of_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [pairMat, of_apply, Matrix.add_apply, single_apply]
   by_cases hxa : x = a <;> by_cases hxb : x = b <;> by_cases hya : y = a <;>
     by_cases hyb : y = b <;> subst_vars <;> simp_all [eq_comm]
 
 theorem pairMat_lower (hab : a ≠ b) (c : R) :
     pairMat a b !![1, 0; c, 1] = 1 + single b a c := by
   ext x y
-  simp only [pairMat, of_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [pairMat, of_apply, Matrix.add_apply, single_apply]
   by_cases hxa : x = a <;> by_cases hxb : x = b <;> by_cases hya : y = a <;>
     by_cases hyb : y = b <;> subst_vars <;> simp_all [eq_comm]
 
@@ -391,7 +393,7 @@ theorem torusElt_mul_etaLin (h : coordIdx a ≠ coordIdx b) (d : Fin r → kˣ)
     torusElt r k d * etaLin h g =
       etaLin h (sl2ConjDiag ((Sum.elim d d⁻¹ a)⁻¹ * Sum.elim d d⁻¹ b) g) * torusElt r k d := by
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply, etaLin_apply, torusElt_apply_eq_mulVec, mulVec_mulVec]
+  simp only [mul_apply_eq_comp, etaLin_apply, torusElt_apply_eq_mulVec, mulVec_mulVec]
   congr 1
   have ha := sumElim_swap d a
   have hb := sumElim_swap d b
@@ -486,7 +488,7 @@ theorem cSwap_mul_etaLin_mul_cSwap {i j : Fin r} (hij : i ≠ j) (g : SpecialLin
     rw [signedPerm_mul_signedPerm, Equiv.swap_mul_self, signedPerm_one]
     simp
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply, etaLin_apply, cSwap_apply_eq_mulVec, mulVec_mulVec]
+  simp only [mul_apply_eq_comp, etaLin_apply, cSwap_apply_eq_mulVec, mulVec_mulVec]
   rw [← Matrix.mul_assoc, signedPerm_swap_mul_etaMat hij, Matrix.mul_assoc, hS, Matrix.mul_one]
 
 theorem etaMat_swap_args (h : coordIdx a ≠ coordIdx b) (g : SpecialLinearGroup (Fin 2) k) :

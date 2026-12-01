@@ -17,7 +17,7 @@ private theorem pow_three_eq_one_of_apply_eq_smul {L V : Type*} [Field L] [AddCo
   have hv' : T.HasEigenvector c v :=
     Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 h, hv⟩
   have h1 := hv'.pow_apply 3
-  rw [hT, Module.End.one_apply] at h1
+  rw [hT, one_apply_eq_self] at h1
   exact (smul_left_inj hv).1 (h1.symm.trans (one_smul L v).symm)
 
 private theorem finite_of_commute_pow_three {L V ι : Type*} [Field L] [IsAlgClosed L]

@@ -125,6 +125,7 @@ public lemma eq_one_of_conj_eq_inv_of_odd_card {G : Type*} [Group G] [Finite G]
         simp
   have hx2_comm : x ^ 2 ∈ Subgroup.centralizer ({g} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show x ^ 2 * g = g * x ^ 2
     have hmul := congrArg (fun y => y * x ^ 2) hx2_conj
     simpa [mul_assoc] using hmul
   have hx_zpowers : x ∈ Subgroup.zpowers (x ^ 2) :=
@@ -703,7 +704,7 @@ lemma representation_average_character_ne_zero_of_fixed_conjugate
       apply (LinearMap.BilinForm.flipHom :
         LinearMap.BilinForm ℂ V ≃ₗ[ℂ] LinearMap.BilinForm ℂ V).injective
       simpa [flipP, flip] using congrArg Subtype.val hzero
-    have hspan := (finrank_eq_one_iff_of_nonzero' (K := ℂ) (V := p) x hx).mp hpfin
+    have hspan := (finrank_eq_one_iff_of_ne_zero' (K := ℂ) (V := p) x hx).mp hpfin
     rcases hspan (flipP x) with ⟨c, hc⟩
     have hc_ne : c ≠ 0 := by
       intro hc0

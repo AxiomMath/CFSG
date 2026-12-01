@@ -220,8 +220,9 @@ theorem card_image_eq_three {Y X : Subgroup G} (hXY : X ≤ Y) (hQ3 : ∀ q : OT
   have hX0 : Nat.card ↥X ≠ 0 := Nat.card_pos.ne'
   have hk1 : k ≤ 1 := by
     rw [hk] at hdvd
-    have := (padicValNat_dvd_iff_le hX0).mp hdvd
-    omega
+    have h := (multiplicity_dvd_iff_le hX0).mp hdvd
+    rw [← Nat.padicValNat_def, hX] at h
+    exact h
   have hk0 : k ≠ 0 := by
     rintro rfl
     apply hnot
@@ -241,7 +242,7 @@ theorem not_le_pCoreOf_of_padicValNat {Y X : Subgroup G}
   intro hle
   have hp2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨j, hj⟩ := ((pCoreOf_isPGroup 2 Y).to_le hle).exists_card_eq
-  rw [hj, padicValNat.eq_zero_of_not_dvd] at hX
+  rw [hj, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd] at hX
   · exact absurd hX (by norm_num)
   · intro h3
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
@@ -519,7 +520,7 @@ theorem l3Branch2_of_yc (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hyc : YCEqCentral
     intro hbot
     have h1 : YC153 Yp L = ⊥ := hyc'.trans hbot
     have h2 := c12.2.2.1
-    rw [h1, Subgroup.card_bot, padicValNat_one_right] at h2
+    rw [h1, Subgroup.card_bot, Nat.padicValNat_def, multiplicity_one_right] at h2
     exact absurd h2 (by norm_num)
   have hcharM : CharTwo M := by
     obtain ⟨S, hS⟩ := hh.qtfe.exists_sylow
@@ -575,7 +576,7 @@ theorem yLCommSL_of_l3 (hres : L3SolvableOverSylow) : YLCommSL := by
     have hYLZ : YL153 Yp L ≤ Yp ⊓ L := oTwoUpper_le _
     have h1 : 3 ∣ Nat.card ↥(YL153 Yp L) := by
       have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      exact dvd_of_one_le_padicValNat (by rw [c12.2.1])
+      exact dvd_of_one_le_multiplicity (by rw [← Nat.padicValNat_def, c12.2.1])
     exact h1.trans (Subgroup.card_dvd_of_le hYLZ)
   exact hres G L (Sgp153 T V₁ ⊓ L) (Yp ⊓ L) hq hSL inf_le_right hZsolv hSZ h3
 

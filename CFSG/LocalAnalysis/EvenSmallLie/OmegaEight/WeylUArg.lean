@@ -313,7 +313,7 @@ theorem mem_ker_xChar {t : tSub} :
   rw [MonoidHom.mem_ker, mem_centralizer_singleton_iff]
   change (if (t : Equiv.Perm (Fin 240)) * xPlane * (t : Equiv.Perm (Fin 240))⁻¹ = xPlane
     then 1 else -1) = 1 ↔ _
-  rw [← conj_eq_iff_comm]
+  rw [commute_iff_eq, ← conj_eq_iff_comm]
   split_ifs with h
   · exact ⟨fun _ => h, fun _ => rfl⟩
   · exact ⟨fun h' => absurd h' (by decide), fun h' => absurd h' h⟩
@@ -356,7 +356,7 @@ theorem centralizer_iff_uSub {t : Equiv.Perm (Fin 240)} (ht : t ∈ tSub) :
     rintro g (rfl | rfl)
     · exact mem_centralizer_singleton_iff.2 h.symm
     · change signPerm bU ∈ centralizer {t}
-      rw [← xPlane_mul_zPerm, mem_centralizer_singleton_iff]
+      rw [← xPlane_mul_zPerm, mem_centralizer_singleton_iff, commute_iff_eq]
       rw [mul_assoc, ← hz, ← mul_assoc, ← h, mul_assoc]
   exact (mem_centralizer_singleton_iff.1 (hle hu)).symm
 

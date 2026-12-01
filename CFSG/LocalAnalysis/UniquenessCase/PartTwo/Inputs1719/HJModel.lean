@@ -161,8 +161,8 @@ theorem W12_sq (w : W12) : w ^ 2 = 1 := by
 
 theorem rk_W12 : rk W12 = 12 := by
   rw [rk, Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_fun, ZMod.card,
-    Fintype.card_fin]
-  exact padicValNat.prime_pow 12
+    Fintype.card_fin, Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow 12
 
 theorem isIrrSec_of_isIrrOn_top {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     (h : IsIrrOn L ⊤ ⊥) : XMod.IsIrrSec ↥L (⊥ : Subgroup W) ⊤ :=

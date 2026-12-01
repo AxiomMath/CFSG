@@ -129,7 +129,7 @@ theorem DelModel.exists_perm_of_normalizes (M : DelModel ctx i)
         rw [hTm, hvu]
         show t ((l : V ≃ₗ[ZMod 2] V) (v : V)) =
           (t * (l : V ≃ₗ[ZMod 2] V) * t⁻¹) (t (v : V))
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv]
       have hc2 := M.compat l' u (Tm u'') hu3
       have hfin : (Eu * permU (M.ψ l) * Eu⁻¹).val (M.β u) = M.β (Tm u'') := by
         show E ((permU (M.ψ l)).val (E.symm (M.β u))) = M.β (Tm u'')

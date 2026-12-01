@@ -289,7 +289,10 @@ theorem commute_minusRefl_zero_of_mem_minusA5Perm {x : Equiv.Perm (Fin 65)}
     have hr0 : Rep 65 minusTable[0]! (permOfArr 65 minusTable[0]!) :=
       rep_of_validA validTable
     have h := (eqA_iff (rep_compA hxr hr0) (rep_compA hr0 hxr)).1 hgen
-    simpa [minusRefl] using h
+    have hconv : permOfArr 65 minusA5Gens[k]! * minusRefl 0 =
+        minusRefl 0 * permOfArr 65 minusA5Gens[k]! := by
+      simpa [minusRefl] using h
+    exact hconv
   exact (Subgroup.mem_centralizer_singleton_iff).1 (hle hx)
 
 theorem minusA5Perm_le {L : Subgroup (Equiv.Perm (Fin 65))}

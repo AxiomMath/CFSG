@@ -242,6 +242,11 @@ theorem PUHyp.Uq_inf_Zq (h : PUHyp M T L) :
 theorem PUHyp.L_ne_bot (h : PUHyp M T L) : L ≠ ⊥ := by
   rintro rfl
   obtain ⟨-, -, a, b, hab⟩ := h.quasisimple
+  have hq : Subsingleton (((⊥ : Subgroup G) : Type) ⧸ pCore 2 ((⊥ : Subgroup G) : Type)) :=
+    Quotient.instSubsingletonQuotient _
+  have : Subsingleton ((((⊥ : Subgroup G) : Type) ⧸ pCore 2 ((⊥ : Subgroup G) : Type)) ⧸
+      Subgroup.center (((⊥ : Subgroup G) : Type) ⧸ pCore 2 ((⊥ : Subgroup G) : Type))) :=
+    Quotient.instSubsingletonQuotient _
   exact hab (Subsingleton.elim _ _)
 
 theorem PUHyp.ne_bot_of_inf_le (h : PUHyp M T L) {T₁ : Subgroup G}

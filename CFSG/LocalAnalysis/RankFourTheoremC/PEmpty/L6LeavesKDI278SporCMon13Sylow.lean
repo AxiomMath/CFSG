@@ -23,8 +23,8 @@ theorem le_pCore_of_normal_isPGroup {p : ℕ} {N : Subgroup K} (hN : N.Normal) (
 
 def conjRestr (N : Subgroup K) [N.Normal] : K →* MulAut N where
   toFun k :=
-    { toFun := fun x => ⟨k * x * k⁻¹, Subgroup.Normal.conj_mem inferInstance _ x.2 k⟩
-      invFun := fun x => ⟨k⁻¹ * x * k⁻¹⁻¹, Subgroup.Normal.conj_mem inferInstance _ x.2 k⁻¹⟩
+    { toFun := fun x => ⟨k * x * k⁻¹, (inferInstance : N.Normal).conj_mem _ x.2 k⟩
+      invFun := fun x => ⟨k⁻¹ * x * k⁻¹⁻¹, (inferInstance : N.Normal).conj_mem _ x.2 k⁻¹⟩
       left_inv := fun x => Subtype.ext (by show k⁻¹ * (k * x * k⁻¹) * k⁻¹⁻¹ = x; group)
       right_inv := fun x => Subtype.ext (by show k * (k⁻¹ * x * k⁻¹⁻¹) * k⁻¹ = x; group)
       map_mul' := fun x y =>
@@ -48,7 +48,7 @@ def stab (P : Subgroup K) [P.Normal] (Z : Subgroup K) (hZc : ∀ g : K, ∀ z �
     simp
   inv_mem' := by
     intro k hk x hx
-    have hy : k⁻¹ * x * k⁻¹⁻¹ ∈ P := Subgroup.Normal.conj_mem inferInstance _ hx k⁻¹
+    have hy : k⁻¹ * x * k⁻¹⁻¹ ∈ P := Subgroup.Normal.conj_mem (H := P) _ hx k⁻¹
     have e : k⁻¹ * x * k⁻¹⁻¹ * x⁻¹ = (k * (k⁻¹ * x * k⁻¹⁻¹) * k⁻¹ * (k⁻¹ * x * k⁻¹⁻¹)⁻¹)⁻¹ := by
       group
     show k⁻¹ * x * k⁻¹⁻¹ * x⁻¹ ∈ Z
@@ -153,7 +153,7 @@ theorem sylow_normal_of_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
       have hk' : ∀ y ∈ P₀, k * y * k⁻¹ * y⁻¹ ∈ Subgroup.zpowers c := hk
       show ∀ x ∈ P₀, g * k * g⁻¹ * x * (g * k * g⁻¹)⁻¹ * x⁻¹ ∈ Subgroup.zpowers c
       intro x hx
-      have hy : g⁻¹ * x * g⁻¹⁻¹ ∈ P₀ := Subgroup.Normal.conj_mem inferInstance _ hx g⁻¹
+      have hy : g⁻¹ * x * g⁻¹⁻¹ ∈ P₀ := Subgroup.Normal.conj_mem (H := P₀) _ hx g⁻¹
       have hz := hk' _ hy
       have e : g * k * g⁻¹ * x * (g * k * g⁻¹)⁻¹ * x⁻¹ =
           g * (k * (g⁻¹ * x * g⁻¹⁻¹) * k⁻¹ * (g⁻¹ * x * g⁻¹⁻¹)⁻¹) * g⁻¹ := by group
@@ -299,7 +299,7 @@ theorem balance_of_sylow_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
   obtain ⟨-, hRn', -, hcentR⟩ := hRS'
   have hRnorm : ∀ s ∈ S, ∀ r ∈ R, s * r * s⁻¹ ∈ R := by
     intro s hs r hr
-    have h := Subgroup.Normal.conj_mem hRn' (⟨r, hRS hr⟩ : ↥S)
+    have h := hRn'.conj_mem (⟨r, hRS hr⟩ : ↥S)
       (Subgroup.mem_subgroupOf.2 hr) ⟨s, hs⟩
     exact Subgroup.mem_subgroupOf.1 h
   have hRcent : ∀ w ∈ S, (∀ r ∈ R, w * r = r * w) → w ∈ R := by
@@ -346,7 +346,7 @@ theorem balance_of_sylow_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
           have e : y * r * y⁻¹ * r⁻¹ = y * (r * y⁻¹ * r⁻¹) := by group
           rw [e]
           exact Y.mul_mem hy h1
-        · exact S.mul_mem (Subgroup.Normal.conj_mem hSN r (hRS hr) y) (S.inv_mem (hRS hr))
+        · exact S.mul_mem (hSN.conj_mem r (hRS hr) y) (S.inv_mem (hRS hr))
       rw [inf_eq_bot_of_not_dvd hY hSp, Subgroup.mem_bot] at hYS
       calc y * r * y⁻¹ = (y * r * y⁻¹ * r⁻¹) * r := by group
         _ = r := by rw [hYS, one_mul]
@@ -358,7 +358,7 @@ theorem balance_of_sylow_core {p : ℕ} [hp : Fact p.Prime] [Finite K]
       rw [← hw]
       have hwS : w ∈ S := by
         rw [hw]
-        exact S.mul_mem (Subgroup.Normal.conj_mem hSN x hxS y) (S.inv_mem hxS)
+        exact S.mul_mem (hSN.conj_mem x hxS y) (S.inv_mem hxS)
       have hyxw : y * x * y⁻¹ = w * x := by rw [hw]; group
       refine hRcent w hwS fun r hr => ?_
       obtain ⟨u, hu⟩ : ∃ u : K, u = x * r * x⁻¹ * r⁻¹ := ⟨_, rfl⟩

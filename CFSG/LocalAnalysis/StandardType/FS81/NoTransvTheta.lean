@@ -378,7 +378,7 @@ theorem not_mem_commutator_of_psi (h : TransvSetup b₀ K E) (hP : TransvP1 b₀
           hthM_C C.one_mem, hψ1, inv_one, mul_one]
       map_mul' := fun g g' => hθmul g.2 g'.2 }
   intro hmem
-  have hker := Abelianization.commutator_subset_ker θN hmem
+  have hker := Group.Abelianization.commutator_le_ker θN hmem
   rw [MonoidHom.mem_ker] at hker
   exact hψb' (hθb ▸ hker)
 

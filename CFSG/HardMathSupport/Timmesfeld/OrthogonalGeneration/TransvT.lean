@@ -18,7 +18,7 @@ theorem transv_invariant {t g : V ≃ₗ[ZMod 2] V} {v : V} {f : V →ₗ[ZMod 2
     (htv : ∀ x, t x = x + f x • v) (hc : g * t = t * g) (x : V) : f (g x) = f x := by
   have h1 : f x • g v = f (g x) • v := by
     have := congrArg (fun m : V ≃ₗ[ZMod 2] V => m x) hc
-    simp only [LinearEquiv.mul_apply, htv, map_add, map_smul] at this
+    simp only [mul_apply_eq_comp, htv, map_add, map_smul] at this
     exact add_left_cancel this
   rcases IsF2.eq_zero_or_one (f x) with h | h
   · rw [h, zero_smul] at h1
@@ -47,7 +47,7 @@ theorem exists_mem_fixSub_apply_ne_zero {g : V ≃ₗ[ZMod 2] V} {N : ℕ} (hN :
   let H : Subgroup (V ≃ₗ[ZMod 2] V) :=
     { carrier := {h | ∀ x, f (h x) = f x}
       one_mem' := fun _ => rfl
-      mul_mem' := fun {a b} ha hb x => by rw [LinearEquiv.mul_apply, ha, hb]
+      mul_mem' := fun {a b} ha hb x => by rw [mul_apply_eq_comp, ha, hb]
       inv_mem' := fun {a} ha x => by
         have := ha (a⁻¹ x)
         rw [LinearEquiv.apply_inv_apply'] at this

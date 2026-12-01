@@ -48,23 +48,23 @@ theorem exists_orth_of_modelPair {R : Type*} [CommRing R] {W : Submodule K V} [M
   have hsub : ∀ (g : A) (v : W), (((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) (v : V) =
       (((((φ g : Γ) : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) - 1) v : V) := by
     intro g v
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, hact,
-      LinearMap.sub_apply, Module.End.one_apply, Submodule.coe_sub]
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hact,
+      LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_sub]
   refine ⟨uA, u'A, Subgroup.commutator_mem_commutator dA.2 τA.2,
     Subgroup.commutator_mem_commutator dA.2 τ'A.2, by rw [hφu]; exact hsq, ?_, m, m.2, ?_, ?_⟩
   · intro v hv
-    rw [sq, Module.End.mul_apply, hsub uA ⟨v, hv⟩, hsub uA, ← Module.End.mul_apply, ← sq, hφu, hsq,
+    rw [sq, mul_apply_eq_comp, hsub uA ⟨v, hv⟩, hsub uA, ← mul_apply_eq_comp, ← sq, hφu, hsq,
       LinearMap.zero_apply, Submodule.coe_zero]
   · intro h
     apply hne1
     apply Subtype.ext
     have e1 : ((uA : V ≃ₗ[K] V) * (u'A : V ≃ₗ[K] V)) m =
         ((((⁅d, τ⁆ * ⁅d, τ'⁆ : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) m : W) : V) := by
-      rw [LinearEquiv.mul_apply, hact u'A m, hact uA ⟨_, _⟩, Units.val_mul, Module.End.mul_apply,
+      rw [mul_apply_eq_comp, hact u'A m, hact uA ⟨_, _⟩, Units.val_mul, mul_apply_eq_comp,
         hφu, hφu']
     have e2 : ((u'A : V ≃ₗ[K] V) * (uA : V ≃ₗ[K] V)) m =
         ((((⁅d, τ'⁆ * ⁅d, τ⁆ : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) m : W) : V) := by
-      rw [LinearEquiv.mul_apply, hact uA m, hact u'A ⟨_, _⟩, Units.val_mul, Module.End.mul_apply,
+      rw [mul_apply_eq_comp, hact uA m, hact u'A ⟨_, _⟩, Units.val_mul, mul_apply_eq_comp,
         hφu, hφu']
     rw [← e1, ← e2, h]
   · intro h
@@ -72,11 +72,11 @@ theorem exists_orth_of_modelPair {R : Type*} [CommRing R] {W : Submodule K V} [M
     apply Subtype.ext
     have e1 : ((uA : V ≃ₗ[K] V) * (u'A : V ≃ₗ[K] V)) m =
         ((((⁅d, τ⁆ * ⁅d, τ'⁆ : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) m : W) : V) := by
-      rw [LinearEquiv.mul_apply, hact u'A m, hact uA ⟨_, _⟩, Units.val_mul, Module.End.mul_apply,
+      rw [mul_apply_eq_comp, hact u'A m, hact uA ⟨_, _⟩, Units.val_mul, mul_apply_eq_comp,
         hφu, hφu']
     have e2 : ((u'A : V ≃ₗ[K] V) * (uA : V ≃ₗ[K] V)) m =
         ((((⁅d, τ'⁆ * ⁅d, τ⁆ : LinearMap.GeneralLinearGroup R W) : W →ₗ[R] W) m : W) : V) := by
-      rw [LinearEquiv.mul_apply, hact uA m, hact u'A ⟨_, _⟩, Units.val_mul, Module.End.mul_apply,
+      rw [mul_apply_eq_comp, hact uA m, hact u'A ⟨_, _⟩, Units.val_mul, mul_apply_eq_comp,
         hφu, hφu']
     rw [Submodule.coe_neg, ← e1, ← e2, h]
 
@@ -189,8 +189,8 @@ theorem exists_quad_specialBlock_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
     have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hmemO
       ((uA : V ≃ₗ[K] V).symm v) y
     rw [LinearEquiv.apply_symm_apply] at h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe,
-      QuadraticMap.polar_sub_right, h1, hinvact v hv, LinearMap.sub_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+      QuadraticMap.polar_sub_right, h1, hinvact v hv, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_sub, QuadraticMap.polar_sub_left]
   have hpres : ∀ y ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h),
       (((uA : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) y ∈
@@ -200,17 +200,17 @@ theorem exists_quad_specialBlock_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
   · exact hWq
   · intro w hw
     apply hx.eq_zero_of_polar_paired_right hh
-      (by rw [sq, Module.End.mul_apply]; exact hpres _ (hpres w hw))
+      (by rw [sq, mul_apply_eq_comp]; exact hpres _ (hpres w hw))
     intro v hv
-    rw [sq, Module.End.mul_apply, key _ (hpres w hw) v hv, key w hw _ (Subtype.prop _)]
+    rw [sq, mul_apply_eq_comp, key _ (hpres w hw) v hv, key w hw _ (Subtype.prop _)]
     simp only [Subtype.coe_eta]
-    rw [← Module.End.mul_apply, ← sq, hGi, LinearMap.zero_apply, Submodule.coe_zero,
+    rw [← mul_apply_eq_comp, ← sq, hGi, LinearMap.zero_apply, Submodule.coe_zero,
       QuadraticMap.polar_zero_left]
   · intro v hv
     have h1 : (uA : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((uA : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, h1, sub_self]
-    rw [sq, Module.End.mul_apply, h0, map_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+    rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 end Paired
 
@@ -325,8 +325,8 @@ theorem exists_quad_specialBlock_selfDual (hx : OddOrderIsometry Q p x) (hp2 : O
   · intro v hv
     have h1 : (uA : V ≃ₗ[K] V) v = v := hoth v hv
     have h0 : (((uA : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) v = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, h1, sub_self]
-    rw [sq, Module.End.mul_apply, h0, map_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, h1, sub_self]
+    rw [sq, mul_apply_eq_comp, h0, map_zero]
 
 end SelfDual
 

@@ -30,7 +30,7 @@ theorem coordinate_odd_familyOuter_thirdDerived
     (h : StatedClassicalModel H .POmegaOdd n p f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = p ^ f)
     (e : H ≃* StatedProj (StatedOmega (StatedQuadOdd n K))) :
-    derivedSeries (familyOuter (projectivePointAction (coordinateQuadOdd n K))) 3 = ⊥ := by
+    Subgroup.derivedSeries (familyOuter (projectivePointAction (coordinateQuadOdd n K))) 3 = ⊥ := by
   obtain ⟨hQ, ha, _⟩ := coordinate_model_intrinsic_odd h K hK e
   exact pointFamilyOuter_thirdDerived _ hQ ha.1 ha.2.1
     (orthogonal_geometry_model_normalizer_realization H .POmegaOdd (.inl rfl) n p f h K hK e).1
@@ -67,7 +67,7 @@ theorem coordinate_minus_familyOuter_thirdDerived
     (h : StatedClassicalModel H .POmegaMinus n p f) (hn : 1 ≤ n) (K : Type) [Field K]
     [Finite K] (hK : Nat.card K = p ^ f) (b c : K) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (e : H ≃* StatedProj (StatedOmega (StatedQuadMinus n K b c))) :
-    derivedSeries (familyOuter (projectivePointAction (coordinateQuadMinus n K hn b c))) 3 =
+    Subgroup.derivedSeries (familyOuter (projectivePointAction (coordinateQuadMinus n K hn b c))) 3 =
       ⊥ := by
   obtain ⟨hQ, ha, _⟩ := coordinate_model_intrinsic_minus h K hK b c hirr e
   exact pointFamilyOuter_thirdDerived _ hQ ha.1 ha.2.1
@@ -102,18 +102,18 @@ theorem orthogonal_geometry_model_stabilizer_preserving_image (H : Type) [Group 
         H ≃* StatedProj (StatedOmega (StatedQuadOdd n K)) →
           projectivePointFamilyAut (coordinateQuadOdd n K) =
               matrixProjectiveImage (coordinateQuadOdd n K) ∧
-            derivedSeries (familyOuter (projectivePointAction (coordinateQuadOdd n K))) 3 = ⊥
+            Subgroup.derivedSeries (familyOuter (projectivePointAction (coordinateQuadOdd n K))) 3 = ⊥
     | .POmegaPlus => ∀ (K : Type) [Field K] [Finite K], Nat.card K = p ^ f →
         H ≃* StatedProj (StatedOmega (StatedQuadPlus n K)) →
           projectivePointFamilyAut (coordinateQuadPlus n K) =
               matrixProjectiveImage (coordinateQuadPlus n K) ∧
-            derivedSeries (familyOuter (projectivePointAction (coordinateQuadPlus n K))) 3 = ⊥
+            Subgroup.derivedSeries (familyOuter (projectivePointAction (coordinateQuadPlus n K))) 3 = ⊥
     | .POmegaMinus => ∀ (hn : 1 ≤ n) (K : Type) [Field K] [Finite K], Nat.card K = p ^ f →
         ∀ b c : K, (∀ s : K, s ^ 2 + b * s + c ≠ 0) →
         H ≃* StatedProj (StatedOmega (StatedQuadMinus n K b c)) →
           projectivePointFamilyAut (coordinateQuadMinus n K hn b c) =
               matrixProjectiveImage (coordinateQuadMinus n K hn b c) ∧
-            derivedSeries
+            Subgroup.derivedSeries
                 (familyOuter (projectivePointAction (coordinateQuadMinus n K hn b c))) 3 = ⊥
     | _ => False := by
   rcases ht with rfl | rfl | rfl

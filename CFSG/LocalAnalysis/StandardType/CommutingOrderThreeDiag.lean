@@ -117,7 +117,7 @@ theorem exists_diagonalizing_basis {ι κ Ω : Type} [Fintype ι] [DecidableEq �
         | zero => simp
         | succ n ih =>
           conv_lhs => rw [pow_succ]
-          rw [Module.End.mul_apply, heigen i α, map_smul, ih, smul_smul, pow_succ']
+          rw [mul_apply_eq_comp, heigen i α, map_smul, ih, smul_smul, pow_succ']
       exact h 3
     have h3' : (f i ^ 3) (b'' α) = b'' α := by rw [hf_pow i]; rfl
     rw [h3'] at hpow

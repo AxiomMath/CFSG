@@ -106,7 +106,7 @@ theorem exists_herm_model
     obtain ⟨w, hw⟩ := exists_ne (0 : W)
     have hEw : E w = (ω ^ 2) • E w := by
       have h1 := hE (ψ z) w
-      rw [hρz, Module.End.one_apply, hψ, hz] at h1
+      rw [hρz, one_apply_eq_self, hψ, hz] at h1
       refine h1.trans ?_
       ext i
       rw [KGL34P.scalarW2, LinearFlag.coe_scalarElement, Matrix.scalar_apply,

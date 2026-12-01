@@ -74,7 +74,7 @@ theorem Ctx.B_le_commutator_of_a2 (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q 
       exact Subgroup.commutator_le.mp hc.commutator_LB_le_Q _ s.2 _ t.2
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
     have := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f e) h1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   set a' : ↥(LB M Q B) := ⟨a, ha⟩ with ha'
   have hT2 : ∀ e, Tl a' (Tl a' e) = e := by
     intro e
@@ -85,7 +85,7 @@ theorem Ctx.B_le_commutator_of_a2 (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q 
       rwa [pow_two] at this
     rw [map_mul] at h1
     have := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f e) h1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hfix : ∀ t : ↥(LB M Q B), Tl t b = b ∧
       ∀ e ∈ M₀.img (Q ⊓ QB B), ∃ c : K, Tl t e - e = c • b :=
     fun t => hc.LB_act_fix_line h hBline t.2 (T := (Tl t : M₀.E →ₗ[K] M₀.E)) (hTπ t)
@@ -127,7 +127,7 @@ theorem Ctx.B_le_commutator_of_a2 (hc : Ctx M Q Z B) {a : G} (ha : a ∈ LB M Q 
         refine ⟨Tl t e - e, ?_⟩
         have e1 : ((Tl a' : M₀.E →ₗ[K] M₀.E) - 1) (Tl t e - e) =
             Tl a' (Tl t e) - Tl a' e - (Tl t e - e) := by
-          simp only [LinearMap.sub_apply, map_sub, Module.End.one_apply, LinearEquiv.coe_coe]
+          simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self, LinearEquiv.coe_coe]
           abel
         rw [e1, hcomm a' t e, map_sub]
         abel

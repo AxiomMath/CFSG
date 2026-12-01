@@ -13,14 +13,14 @@ variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
 
 theorem syl_sY_le_cent : sylSY h ≤ Subgroup.centralizer ({t5Y h} : Set (hypPSU h 2 1)) := by
   rintro _ ⟨s, hs, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, t5Y, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, t5Y, ← map_mul, ← map_mul]
   have hz : z₂SU h ∈ Vsub h := vSU_mem_Vsub (isHerm_swap h)
   rw [(commute_Vsub_iff (Ssub_le_Usub hs)).2 hs _ hz]
 
 theorem syl_lY_le_cent : lY h ≤ Subgroup.centralizer ({t5Y h} : Set (hypPSU h 2 1)) := by
   have hch : CharP K 2 := h.charP
   rintro _ ⟨_, ⟨B, rfl⟩, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, t5Y, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, t5Y, ← map_mul, ← map_mul]
   rw [mul_inv_eq_iff_eq_mul.1 (levHom_conj_z₂SU B)]
 
 theorem syl_cent_eq_sup

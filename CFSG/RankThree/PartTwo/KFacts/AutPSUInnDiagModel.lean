@@ -29,10 +29,11 @@ private theorem padicValNat_two_cube_mul {n : ℕ} (hn : 1 ≤ n) {s : ℕ} (hs 
   have hodd := odd_two_pow_pow_sub_one hn (by norm_num : 1 ≤ 2)
   have hq21 : (2 ^ n) ^ 2 - 1 ≠ 0 := fun h => Nat.not_odd_zero (h ▸ hodd)
   have hs0 : s ≠ 0 := fun h => Nat.not_odd_zero (h ▸ hs)
-  rw [padicValNat.mul hq3 (mul_ne_zero hq21 hs0), padicValNat.mul hq21 hs0,
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat,
-    padicValNat.eq_zero_of_not_dvd hs.not_two_dvd_nat, add_zero, add_zero]
-  rw [← pow_mul, Nat.mul_comm, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul hq3 (mul_ne_zero hq21 hs0),
+    Nat.multiplicity_mul hq21 hs0,
+    multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat,
+    multiplicity_eq_zero_of_not_dvd hs.not_two_dvd_nat, add_zero, add_zero]
+  rw [← pow_mul, Nat.mul_comm, Nat.multiplicity_prime_pow]
 
 theorem padicValNat_two_card_psu {K : Type} [Field K] (hu : UnitaryFieldData 2 n K) :
     padicValNat 2 (Nat.card (unitaryPSU hu 3)) = 3 * n := by
@@ -42,13 +43,13 @@ theorem padicValNat_two_card_psu {K : Type} [Field K] (hu : UnitaryFieldData 2 n
   rw [card_unitarySU_three' hu, mul_assoc] at hcard
   have hM0 : Nat.card (unitaryPSU hu 3) ≠ 0 := Nat.card_pos.ne'
   have hg0 : Nat.gcd 3 (2 ^ n + 1) ≠ 0 := gcd_ne_zero_of_left (by norm_num)
-  have hgz : padicValNat 2 (Nat.gcd 3 (2 ^ n + 1)) = 0 := by
-    refine padicValNat.eq_zero_of_not_dvd ?_
+  have hgz : multiplicity 2 (Nat.gcd 3 (2 ^ n + 1)) = 0 := by
+    refine multiplicity_eq_zero_of_not_dvd ?_
     intro h2dvd
     exact absurd (h2dvd.trans (Nat.gcd_dvd_left 3 (2 ^ n + 1))) (by norm_num)
   have hmul : padicValNat 2 (Nat.card (unitaryPSU hu 3) * Nat.gcd 3 (2 ^ n + 1)) =
       padicValNat 2 (Nat.card (unitaryPSU hu 3)) := by
-    rw [padicValNat.mul hM0 hg0, hgz, add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul hM0 hg0, hgz, add_zero, Nat.padicValNat_def]
   rw [hcard, padicValNat_two_cube_mul hu.one_le
     (even_two_pow_pow hu.one_le (by norm_num : 1 ≤ 3)).add_one] at hmul
   exact hmul.symm
@@ -61,13 +62,13 @@ theorem padicValNat_two_card_psl {K : Type} [Field K] [Finite K] {m : ℕ}
   rw [hK] at hcard
   have hM0 : Nat.card (StatedProj (StatedSL 3 K)) ≠ 0 := Nat.card_pos.ne'
   have hg0 : Nat.gcd 3 (2 ^ m - 1) ≠ 0 := gcd_ne_zero_of_left (by norm_num)
-  have hgz : padicValNat 2 (Nat.gcd 3 (2 ^ m - 1)) = 0 := by
-    refine padicValNat.eq_zero_of_not_dvd ?_
+  have hgz : multiplicity 2 (Nat.gcd 3 (2 ^ m - 1)) = 0 := by
+    refine multiplicity_eq_zero_of_not_dvd ?_
     intro h2dvd
     exact absurd (h2dvd.trans (Nat.gcd_dvd_left 3 (2 ^ m - 1))) (by norm_num)
   have hmul : padicValNat 2 (Nat.card (StatedProj (StatedSL 3 K)) * Nat.gcd 3 (2 ^ m - 1)) =
       padicValNat 2 (Nat.card (StatedProj (StatedSL 3 K))) := by
-    rw [padicValNat.mul hM0 hg0, hgz, add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul hM0 hg0, hgz, add_zero, Nat.padicValNat_def]
   rw [hcard, padicValNat_two_cube_mul hm (odd_two_pow_pow_sub_one hm (by norm_num))] at hmul
   exact hmul.symm
 

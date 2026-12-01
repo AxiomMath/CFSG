@@ -35,10 +35,10 @@ theorem exists_R_of_preserve
   refine ⟨r, hr, L.eq_one_of_fix (fun w hw => ?_) (fun w hw => ?_)⟩
   · have e := hrk ⟨w, hw⟩
     change ((T.ρ k : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w = _ at e
-    rw [map_mul, map_inv, Subgroup.coe_mul, LinearEquiv.mul_apply, e]
+    rw [map_mul, map_inv, Subgroup.coe_mul, mul_apply_eq_comp, e]
     exact Config.inv_apply_apply _ _
   · have hk : ((T.ρ k : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w ∈ W₂ := hk₂ ▸ ⟨w, hw, rfl⟩
-    rw [map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [map_mul, Subgroup.coe_mul, mul_apply_eq_comp]
     exact L.inv₂ r⁻¹ (R.inv_mem hr) _ hk
 
 theorem not_isReducible_of_swap {k : T.M}
@@ -102,7 +102,7 @@ theorem map_eq_of_not_mem {g₀ : K} (hidx : (T.Xbar12 g₀).relIndex T.Mbar = 2
       intro w hw
       have hw' : ((T.ρ m : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w ∈ W₁ := h1 ▸ ⟨w, hw, rfl⟩
       have := (L.Xbar12_stab g₀ hmem).1 _ hw'
-      rwa [Subgroup.coe_mul, LinearEquiv.mul_apply, Config.inv_apply_apply] at this
+      rwa [Subgroup.coe_mul, mul_apply_eq_comp, Config.inv_apply_apply] at this
   exact hne ((map_eq_of_mapsTo hkW).symm.trans hk)
 
 end LatData

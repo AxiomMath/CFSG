@@ -61,7 +61,9 @@ theorem exists_perfect_of_four (κ : Fin 6 → ZMod 3) (a : gramSU uData M6)
   have hΦ : ∀ A : G4, (Φ A : P6) = ((embSU A : gramSU uData M6) : P6) := fun A => rfl
   refine ⟨Φ.range, ?_, Subgroup.isPerfect_iff.1 (Group.IsPerfect.range Φ), ?_⟩
   · rintro _ ⟨A, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hΦ, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hΦ]
+    change ((embSU A : gramSU uData M6) : P6) * ↑a = ↑a * ((embSU A : gramSU uData M6) : P6)
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
     apply Subtype.ext
     apply Units.ext

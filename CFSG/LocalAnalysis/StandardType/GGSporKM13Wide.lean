@@ -118,8 +118,15 @@ theorem ggSporK_bmPCentralF1F4_gmat_thirteen
         ((CFSG.Assembly.LargeEven.largeEvenPComponent_iff_glaPComponent 13 _ J).2 hJ)).elim
   exact ⟨fun s hs hno => (key s hs hno).1, fun s hs hno => (key s hs hno).2⟩
 
+/-- The presented carrier `TauCeti.CFSGIndex.sporadic .M` is the Monster, hence finite; recorded as
+a global instance so that it need not be assumed locally. -/
+instance GGSporKM13Wide_finiteSporadicM : Finite (TauCeti.CFSGIndex.sporadic .M).Group := by
+  have h : Finite CFSG.Blueprint.NativeSporadic.MonsterModel.y443Derived.Carrier :=
+    CFSG.Sporadic.finite_carrier_M_of_card CFSG.Milestones.fam_m_finiteness
+  obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
+  exact Finite.of_equiv _ e.toEquiv
+
 theorem ggSporK_bmPCentralF1F4_M_thirteen_of_simple
-    [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
     (hS : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMPCentralF1 13 (TauCeti.CFSGIndex.sporadic .M).Group ∧
       BMPCentralF4 13 (TauCeti.CFSGIndex.sporadic .M).Group := by
@@ -135,7 +142,6 @@ theorem ggSporK_bmPCentralF1F4_M_thirteen_of_simple
     bmPCentralF4_of_mulEquiv 13 f.symm ggSporK_bmPCentralF1F4_gmat_thirteen.2⟩
 
 theorem ggSporK_bmCentreZ_M_thirteen_of_simple
-    [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
     (hS : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMCentreZ 13 (TauCeti.CFSGIndex.sporadic .M).Group :=
   haveI : Fact (Nat.Prime 13) := ⟨by norm_num⟩

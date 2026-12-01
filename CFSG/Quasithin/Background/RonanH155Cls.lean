@@ -167,7 +167,7 @@ theorem xi_KO_le : xiV (rImg Rc fixO) ≤ mS evenBasis :=
 
 theorem rk_W10 : CFSG.Quasithin.rk W10 = 10 := by
   unfold CFSG.Quasithin.rk
-  rw [chc_card_W10, padicValNat.prime_pow]
+  rw [chc_card_W10, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem witKO_length : witKO.length = 9 := by decide +kernel
 

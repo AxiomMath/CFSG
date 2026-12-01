@@ -357,8 +357,8 @@ theorem lemma57_fourGroup {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) {L K : Subg
   have hCz : centralizer ({z'} : Set ↥E) = A.subgroupOf E := by
     rw [hAdef, inf_subgroupOf_right]
     ext x
-    rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      Subtype.ext_iff]
+    simp only [mem_subgroupOf, mem_centralizer_singleton_iff, Commute, SemiconjBy,
+      Subtype.ext_iff, Subgroup.coe_mul]
     rfl
   rw [hCz] at hle
   have hmap := map_mono (f := E.subtype) hle
@@ -484,9 +484,8 @@ theorem lemma57_fourGroup_map {z₁ z₂ : G} (hz₂ : orderOf z₂ = 2) {L K : 
   have hC : (K ⊓ centralizer {z₂}).subgroupOf K = centralizer {(⟨z₂, hz₂K⟩ : ↥K)} := by
     rw [inf_comm, inf_subgroupOf_right]
     ext x
-    rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      Subtype.ext_iff]
-    rfl
+    simp only [mem_subgroupOf, mem_centralizer_singleton_iff, Commute, SemiconjBy,
+      Subtype.ext_iff, Subgroup.coe_mul]
   rw [hC] at h2
   exact F3L221.isSolvableTwoComponentIn_map_mk (by rw [Subgroup.orderOf_mk]; exact hz₂) h2
 

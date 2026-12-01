@@ -20,6 +20,14 @@ private theorem sq_sub_one_eq_3k (hx : 1 ≤ x) : x ^ 2 - 1 = (x + 1) * (x - 1) 
   zify [hx, h2]
   ring
 
+private lemma padicValNat_three_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValNat 3 (a * b) = padicValNat 3 a + padicValNat 3 b := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_mul ha hb]
+
+private lemma padicValNat_three_eq_zero_of_not_dvd {n : ℕ} (h : ¬ 3 ∣ n) :
+    padicValNat 3 n = 0 := by
+  rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h]
+
 private theorem padicValNat_pow_sub_one_even_3k (hx : 3 ∣ x + 1) (hx2 : 2 ≤ x) {d i : ℕ}
     (hd : d = 2 * i) (hi : i ≠ 0) :
     padicValNat 3 (x ^ d - 1) = padicValNat 3 (x + 1) + padicValNat 3 i := by
@@ -32,10 +40,12 @@ private theorem padicValNat_pow_sub_one_even_3k (hx : 3 ∣ x + 1) (hx2 : 2 ≤ 
   have hnd : ¬ 3 ∣ x ^ 2 := fun h => by
     have := Nat.prime_three.dvd_of_dvd_pow h
     omega
-  have h := padicValNat.pow_sub_pow (p := 3) (x := x ^ 2) (y := 1) (by decide) hlt hdvd hnd hi
-  rw [one_pow, ← pow_mul] at h
-  rw [h, sq_sub_one_eq_3k hx1, padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd (show ¬ 3 ∣ x - 1 by omega), add_zero]
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := x ^ 2) (y := 1) (by decide) hlt hdvd hnd hi
+  rw [one_pow, ← pow_mul, ← Nat.padicValNat_def] at h
+  rw [h, sq_sub_one_eq_3k hx1, ← Nat.padicValNat_def,
+    padicValNat_three_mul (by omega) (by omega),
+    padicValNat_three_eq_zero_of_not_dvd (show ¬ 3 ∣ x - 1 by omega), add_zero,
+    ← Nat.padicValNat_def]
 
 private theorem padicValNat_pow_odd_sub_one_3k (hx : 3 ∣ x + 1) {k : ℕ} (hk : Odd k) :
     padicValNat 3 (x ^ k - 1) = 0 := by
@@ -44,12 +54,12 @@ private theorem padicValNat_pow_odd_sub_one_3k (hx : 3 ∣ x + 1) {k : ℕ} (hk 
   have h : x ^ (2 * m + 1) % 3 = 2 := by
     rw [Nat.pow_mod, hx2, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
     norm_num
-  refine padicValNat.eq_zero_of_not_dvd ?_
+  refine padicValNat_three_eq_zero_of_not_dvd ?_
   generalize x ^ (2 * m + 1) = z at h ⊢
   omega
 
 private theorem padicValNat_pow_3k (hx : 3 ∣ x + 1) (k : ℕ) : padicValNat 3 (x ^ k) = 0 :=
-  padicValNat.eq_zero_of_not_dvd fun h => by
+  padicValNat_three_eq_zero_of_not_dvd fun h => by
     have := Nat.prime_three.dvd_of_dvd_pow h
     omega
 
@@ -59,12 +69,14 @@ private theorem pow_sub_one_ne_zero_3k (hx2 : 2 ≤ x) {k : ℕ} (hk : k ≠ 0) 
 private theorem padicValNat_small_3k :
     padicValNat 3 1 = 0 ∧ padicValNat 3 2 = 0 ∧ padicValNat 3 3 = 1 ∧ padicValNat 3 4 = 0 ∧
       padicValNat 3 6 = 1 := by
-  have h2 : padicValNat 3 2 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  have h3 : padicValNat 3 3 = 1 := padicValNat.self (by norm_num)
+  have h2 : padicValNat 3 2 = 0 := padicValNat_three_eq_zero_of_not_dvd (by norm_num)
+  have h3 : padicValNat 3 3 = 1 := by
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have h6 : padicValNat 3 (2 * 3) = padicValNat 3 2 + padicValNat 3 3 :=
-    padicValNat.mul (by norm_num) (by norm_num)
+    padicValNat_three_mul (by norm_num) (by norm_num)
   rw [h2, h3] at h6
-  exact ⟨padicValNat_one_right 3, h2, h3, padicValNat.eq_zero_of_not_dvd (by norm_num), by simpa using h6⟩
+  exact ⟨by simp [Nat.padicValNat_def], h2, h3, padicValNat_three_eq_zero_of_not_dvd (by norm_num), by simpa using h6⟩
 
 end LTE
 
@@ -82,8 +94,8 @@ theorem padicValNat_three_ordD_four {q : ℕ} (hq : Even q) (hq2 : 2 ≤ q) (h3 
   rw [ordD, hg, Nat.div_one, show Finset.Icc 1 (4 - 1) = ({1, 2, 3} : Finset ℕ) from rfl,
     Finset.prod_insert (by decide), Finset.prod_pair (by norm_num)]
   show padicValNat 3 (q ^ 12 * (q ^ 4 - 1) * ((q ^ 2 - 1) * ((q ^ 4 - 1) * (q ^ 6 - 1)))) = _
-  rw [padicValNat.mul (mul_ne_zero h12 h4) (mul_ne_zero h2 (mul_ne_zero h4 h6)),
-    padicValNat.mul h12 h4, padicValNat.mul h2 (mul_ne_zero h4 h6), padicValNat.mul h4 h6,
+  rw [padicValNat_three_mul (mul_ne_zero h12 h4) (mul_ne_zero h2 (mul_ne_zero h4 h6)),
+    padicValNat_three_mul h12 h4, padicValNat_three_mul h2 (mul_ne_zero h4 h6), padicValNat_three_mul h4 h6,
     padicValNat_pow_3k h3,
     padicValNat_pow_sub_one_even_3k h3 hq2 (d := 4) (i := 2) rfl (by norm_num),
     padicValNat_pow_sub_one_even_3k h3 hq2 (d := 2) (i := 1) rfl (by norm_num),
@@ -106,8 +118,8 @@ private theorem padicValNat_three_ordE6_3k {q : ℕ} (hq2 : 2 ≤ q) (h3 : 3 ∣
   have n3 := mul_ne_zero n2 h8
   have n4 := mul_ne_zero n3 h6
   have n5 := mul_ne_zero n4 h5
-  rw [ordE6, hg, Nat.div_one, padicValNat.mul n5 h2, padicValNat.mul n4 h5, padicValNat.mul n3 h6,
-    padicValNat.mul n2 h8, padicValNat.mul n1 h9, padicValNat.mul h36 h12, padicValNat_pow_3k h3,
+  rw [ordE6, hg, Nat.div_one, padicValNat_three_mul n5 h2, padicValNat_three_mul n4 h5, padicValNat_three_mul n3 h6,
+    padicValNat_three_mul n2 h8, padicValNat_three_mul n1 h9, padicValNat_three_mul h36 h12, padicValNat_pow_3k h3,
     padicValNat_pow_sub_one_even_3k h3 hq2 (d := 12) (i := 6) rfl (by norm_num),
     padicValNat_pow_odd_sub_one_3k h3 (k := 9) (by decide),
     padicValNat_pow_sub_one_even_3k h3 hq2 (d := 8) (i := 4) rfl (by norm_num),
@@ -141,8 +153,9 @@ private theorem setup_3k {g m : ℕ} (hgm : g ∣ m) (hm : Odd m) :
       _ ≤ 2 ^ g := Nat.pow_le_pow_right two_pos hg.pos
   · calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ (g * c) := Nat.pow_le_pow_right two_pos hm.pos
-  · exact (padicValNat_dvd_iff_le (p := 3) (Nat.add_one_ne_zero _)).mp
-      ((pow_padicValNat_dvd (p := 3)).trans hqQ)
+  · rw [Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 3) (Nat.add_one_ne_zero _)).mp
+      ((pow_multiplicity_dvd 3 (2 ^ g + 1)).trans hqQ)
 
 theorem padicValNat_three_ordF4_le_ordD_four {g n : ℕ} (hgn : g ∣ n) (hn : 3 ∣ 2 ^ n + 1) :
     padicValNat 3 (ordF4 (2 ^ g)) ≤ padicValNat 3 (ordD 4 (2 ^ n)) + 1 := by

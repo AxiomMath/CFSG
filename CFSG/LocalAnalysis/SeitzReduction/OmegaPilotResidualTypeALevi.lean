@@ -223,7 +223,7 @@ theorem leviLin_mul (h h' : Module.End K (LinearMap.range (lowNil (K := K) P))) 
 theorem leviLin_one : leviLin P (1 : Module.End K (LinearMap.range (lowNil (K := K) P))) =
     LinearMap.id := by
   refine LinearMap.ext fun v => ?_
-  rw [leviLin_apply, Module.End.one_apply, Module.End.one_apply, coe_lowProjU, LinearMap.id_apply]
+  rw [leviLin_apply, one_apply_eq_self, one_apply_eq_self, coe_lowProjU, LinearMap.id_apply]
   conv_rhs => rw [← lowProj_add_lowLift_add_midProj (P := P) v]
   rw [coe_lowProjU, lowProj_of_mem_lowSpan (lowNil_mem_lowSpan P v)]
 

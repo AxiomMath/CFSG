@@ -15,9 +15,9 @@ theorem map_conjSL_ringHom {L L' : Type} [Field L] [Field L'] (f : L →+* L')
     Matrix.SpecialLinearGroup.map f (conjSL P B) =
       conjSL (Matrix.GeneralLinearGroup.map f P) (Matrix.SpecialLinearGroup.map f B) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSL, coe_conjSL,
-    Matrix.SpecialLinearGroup.map_apply_coe, ← map_inv, map_mul, map_mul]
-  rfl
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSL,
+    Matrix.GeneralLinearGroup.coe_inv]
+  simp [Matrix.map_mul]
 
 theorem specialLinearGroup_map_algebraMap_tower {K K₂ K₆ : Type} [Field K] [Field K₂] [Field K₆]
     [Algebra K K₂] [Algebra K₂ K₆] [Algebra K K₆] [IsScalarTower K K₂ K₆] (A : SL2 K) :
@@ -25,7 +25,7 @@ theorem specialLinearGroup_map_algebraMap_tower {K K₂ K₆ : Type} [Field K] [
         (Matrix.SpecialLinearGroup.map (algebraMap K K₂) A) =
       Matrix.SpecialLinearGroup.map (algebraMap K K₆) A := by
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact (IsScalarTower.algebraMap_apply K K₂ K₆ _).symm
 
 theorem cyclotomic_transport_derived (K : Type) [Field K] (Ω : Type) [Field Ω] [Algebra K Ω]

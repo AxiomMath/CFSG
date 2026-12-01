@@ -2206,7 +2206,7 @@ private theorem CFSG.exists_conjClass_mem_normalizer_closure_inter
       exact hdfj
     have hconj_sub :
         gF * dF * gF⁻¹ ∈ (f j).subgroupOf (f (j + 1)) :=
-      Subgroup.Normal.conj_mem (hnormal j) dF hd_sub gF
+      (hnormal j).conj_mem dF hd_sub gF
     have hgdgA : g * d * g⁻¹ ∈ (A : Subgroup G) :=
       A.mul_mem (A.mul_mem hgA hdA) (A.inv_mem hgA)
     have hconj_fj : (⟨g * d * g⁻¹, hgdgA⟩ : A) ∈ f j := by
@@ -2268,7 +2268,7 @@ public theorem CFSG.gorenstein_3_8_2_conjugacy_class_le_pCore
   suffices hx_core : x ∈ pCore p G by
     intro z hz
     rcases hz with ⟨g, rfl⟩
-    exact Subgroup.Normal.conj_mem (inferInstance : (pCore p G).Normal) x hx_core g
+    exact (inferInstance : (pCore p G).Normal).conj_mem x hx_core g
   let Pmain :
       ∀ {G : Type uG}, [Group G] → [Finite G] →
         ∀ {x : G}, IsPElement (p := p) x →
@@ -2913,7 +2913,7 @@ private theorem CFSG.gorenstein_3_8_1_even_quotient_of_faithful_irreducible
               calc
                 ρ g⁻¹ v = ρ g⁻¹ (ρ g v) := by rw [hg v hv]
                 _ = v := by
-                  simp [← Module.End.mul_apply, ← map_mul]
+                  simp [← mul_apply_eq_comp, ← map_mul]
           }
           have hclosure_le_K : Subgroup.closure ({x, y} : Set H) ≤ K := by
             refine (Subgroup.closure_le (K := K)).2 ?_
@@ -3859,7 +3859,7 @@ public theorem CFSG.sylow_abelian_normal_le_op_pPrime_p_aux
         infer_instance
       let conjR : G → R → R :=
         fun g x => ⟨g * x * g⁻¹, by
-          exact Subgroup.Normal.conj_mem (G := G) (H := R) (inferInstance : R.Normal) x x.2 g⟩
+          exact (inferInstance : R.Normal).conj_mem x x.2 g⟩
       letI : MulDistribMulAction G R :=
         { toMulAction :=
             { smul := conjR
@@ -3942,7 +3942,7 @@ public theorem CFSG.sylow_abelian_normal_le_op_pPrime_p_aux
         infer_instance
       let conjR : G → R → R :=
         fun g x => ⟨g * x * g⁻¹, by
-          exact Subgroup.Normal.conj_mem (G := G) (H := R) (inferInstance : R.Normal) x x.2 g⟩
+          exact (inferInstance : R.Normal).conj_mem x x.2 g⟩
       let : MulDistribMulAction G R :=
         { toMulAction :=
             { smul := conjR
@@ -4062,7 +4062,7 @@ public theorem CFSG.sylow_abelian_normal_le_op_pPrime_p_aux
       infer_instance
     let conjR : G → R → R :=
       fun g x => ⟨g * x * g⁻¹, by
-        exact Subgroup.Normal.conj_mem (G := G) (H := R) (inferInstance : R.Normal) x x.2 g⟩
+        exact (inferInstance : R.Normal).conj_mem x x.2 g⟩
     let : MulDistribMulAction G R :=
       { toMulAction :=
           { smul := conjR
@@ -4150,8 +4150,7 @@ public theorem CFSG.sylow_abelian_normal_le_op_pPrime_p_aux
           simp [xP]
         have hxinvA : xP⁻¹ ∈ A := A.inv_mem hxA
         have hconj : yP * xP⁻¹ * yP⁻¹ ∈ A :=
-          Subgroup.Normal.conj_mem (G := P.toSubgroup) (H := A)
-            (inferInstance : A.Normal) xP⁻¹ hxinvA yP
+          (inferInstance : A.Normal).conj_mem xP⁻¹ hxinvA yP
         have hmul : xP * (yP * xP⁻¹ * yP⁻¹) ∈ A := A.mul_mem hxA hconj
         simpa [dP, mul_assoc] using hmul
       have hx_comm_dP : xP * dP = dP * xP := by

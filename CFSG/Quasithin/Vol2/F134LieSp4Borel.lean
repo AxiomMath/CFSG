@@ -268,10 +268,10 @@ noncomputable def blockHom : stabilizer 2 K (flag 2 K 2) →* Matrix (Fin 2) (Fi
   toFun g := toBlocks₁₁ M[(g : StatedSp 2 K)]
   map_one' := by
     ext i j
-    simp [toBlocks₁₁, one_apply]
+    simp [toBlocks₁₁, Matrix.one_apply]
   map_mul' g h := by
     ext i j
-    simp only [toBlocks₁₁, of_apply, Subgroup.coe_mul, Units.val_mul, mul_apply,
+    simp only [toBlocks₁₁, Matrix.of_apply, Subgroup.coe_mul, Units.val_mul, Matrix.mul_apply,
       Fintype.sum_sum_type, mem_stabilizer_two_iff.mp h.2, mul_zero, Finset.sum_const_zero,
       add_zero]
 

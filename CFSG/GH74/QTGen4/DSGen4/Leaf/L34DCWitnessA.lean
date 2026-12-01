@@ -269,7 +269,7 @@ theorem fieldAut_nuFrob_dMat {F : Type} [Field F] [Finite F] [CharP F 2] (t1 t2 
   apply Subtype.ext
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_dMat, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp [coe_dMat, Matrix.SpecialLinearGroup.map_apply_coe,
       nuFrobEquiv_apply, Units.val_pow_eq_pow_val, mul_pow, inv_pow]
 
 theorem fieldAut_refl_proj {F : Type} [Field F] (g : Matrix.SpecialLinearGroup (Fin 3) F) :

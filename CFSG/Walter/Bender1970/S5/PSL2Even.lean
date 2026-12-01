@@ -381,7 +381,7 @@ theorem exists_torus_of_surjective (hf : 2 ≤ f) (hK : commutator K = ⊤)
     intro rb hrb
     obtain ⟨r, rfl⟩ := hφ rb
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hRℓ (show r ∈ R from hrb))
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h1]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (h1.map φ)
   ·
     intro Y hNY hNRY
     have hNY' : Subgroup.normalizer ((Pb : Subgroup PSL(2, GaloisField 2 f)) :

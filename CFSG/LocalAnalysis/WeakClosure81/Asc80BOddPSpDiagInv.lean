@@ -87,7 +87,7 @@ theorem planeGen_of_involutory_lift {F : Type} [Field F] [Finite F] {r : ℕ} (h
     ((B : GL (Fin r ⊕ Fin r) F) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) F) with hMBdef
   let H : Subgroup (StatedSp r F) := (planeClosure E).comap (proj r F)
   have hAfix : ∀ v, spEnd a (spEnd a v) = v := fun v => by
-    rw [← Module.End.mul_apply, haa, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, one_apply_eq_self]
   have hpure : ∀ v : Fin r ⊕ Fin r → F, spEnd a v = v ∨ spEnd a v = -v →
       TransCenter H v := by
     intro v hv t
@@ -312,10 +312,10 @@ theorem planeGen_of_involutory_lift {F : Type} [Field F] [Finite F] {r : ℕ} (h
         rw [spEnd_apply, hXcoe]
         calc (1 + N) *ᵥ v = 1 *ᵥ v + N *ᵥ v := by rw [Matrix.add_mulVec]
           _ = v + (Matrix.toLin' N) v := by rw [Matrix.one_mulVec, Matrix.toLin'_apply]
-          _ = (1 + Matrix.toLin' N) v := by rw [LinearMap.add_apply, Module.End.one_apply]
+          _ = (1 + Matrix.toLin' N) v := by rw [LinearMap.add_apply, one_apply_eq_self]
       have hNlin_sq : Matrix.toLin' N * Matrix.toLin' N = 0 := by
         refine LinearMap.ext fun v => ?_
-        rw [Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+        rw [mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
           Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec, LinearMap.zero_apply]
       have hXsurj : Function.Surjective (spEnd X) := fun v =>
         ⟨spEnd X⁻¹ v, spEnd_spEnd_inv X v⟩

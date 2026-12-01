@@ -121,7 +121,7 @@ theorem ggSecFiveLocal_of_spEndNode {p : ℕ} {B : Subgroup G} {x : G} {L D J : 
     spFrameLift_range_le h2 hn2 hT (hφL ▸ hLG) hTG, hLcl, fun y K hK => ?_⟩
   · intro w _ _ α hα hwα
     obtain ⟨v, hv, hvα⟩ := spLevi_transitive (by omega) w hα hwα
-    exact ⟨α, hα, hα, 1, one_mem _, v, hv, by rw [map_one, Module.End.one_apply], hvα⟩
+    exact ⟨α, hα, hα, 1, one_mem _, v, hv, by rw [map_one, one_apply_eq_self], hvα⟩
   · exact ((range_spLeviHom φ₁).trans hφL).le.trans hLG
   · refine (hnbr y K hK).trans (sup_le hLcl ?_)
     rw [← hφL, ← range_spLeviHom φ₁]

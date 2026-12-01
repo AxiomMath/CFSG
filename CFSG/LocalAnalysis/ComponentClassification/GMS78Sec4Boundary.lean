@@ -77,7 +77,8 @@ theorem card_inf_centralizer_conj {K B : Subgroup G} {m w : G} (hm : rightConjug
       B ⊓ centralizer ({w} : Set G) := by
     ext z
     rw [mem_rightConjugate_iff, mem_inf, mem_inf, ← hm, mem_rightConjugate_iff,
-      mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+      mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+      commute_iff_eq]
     refine and_congr_right fun _ => ⟨fun h1 => ?_, fun h1 => ?_⟩
     · have : m * (z * w) * m⁻¹ = m * (w * z) * m⁻¹ := by
         calc m * (z * w) * m⁻¹ = m * z * m⁻¹ * (m * w * m⁻¹) := by group

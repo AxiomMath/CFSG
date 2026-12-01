@@ -21,7 +21,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 @[expose] def fixGroup (F : Submodule (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) where
   carrier := {g | ∀ x ∈ F, g x = x}
-  mul_mem' {g h} hg hh x hx := by rw [LinearEquiv.mul_apply, hh x hx, hg x hx]
+  mul_mem' {g h} hg hh x hx := by rw [mul_apply_eq_comp, hh x hx, hg x hx]
   one_mem' _ _ := rfl
   inv_mem' {g} hg x hx := by
     conv_lhs => rw [← hg x hx]

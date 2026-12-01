@@ -14,6 +14,7 @@ open CFSG.YGroups (YGroup yGen ngen spiderWord yRels evalWord_yGen_332_eq_iff
 open CFSG.Sporadic.Recognition.YCover
 
 set_option maxRecDepth 100000 in
+set_option synthInstance.maxSize 1000 in
 @[expose] def flagData332 : FlagData 3 3 2 where
   u := 6
   v₀ := 0

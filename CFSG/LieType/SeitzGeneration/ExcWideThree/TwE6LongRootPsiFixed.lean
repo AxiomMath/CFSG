@@ -42,8 +42,8 @@ theorem Psi.psi_apply_rhoD (σ : K →+* K) {z : ModGL TwistTag.E6.tag K}
       Module.End K (RootModule TwistTag.E6.tag K)) (v0 K) = v0 K := by
     have h := congrArg (fun x => (((diagramMap TwistTag.E6 K)⁻¹ : ModGL TwistTag.E6.tag K) :
       Module.End K (RootModule TwistTag.E6.tag K)) x) hPv0
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self] at h
     exact h.symm
   have hmr : Finsupp.mapRange σ σ.map_zero (v0 K) = v0 K := by
     rw [v0_eq]
@@ -53,7 +53,7 @@ theorem Psi.psi_apply_rhoD (σ : K →+* K) {z : ModGL TwistTag.E6.tag K}
         (entrywise σ (z : Module.End K (RootModule TwistTag.E6.tag K)) (v0 K)) := by
     have := congrArg (fun g : ModGL TwistTag.E6.tag K =>
       (g : Module.End K (RootModule TwistTag.E6.tag K)) (v0 K)) hz.symm
-    simp only [coe_twistHom, Module.End.mul_apply, hPinv] at this
+    simp only [coe_twistHom, mul_apply_eq_comp, hPinv] at this
     exact this
   have h2 : entrywise σ (z : Module.End K (RootModule TwistTag.E6.tag K)) (v0 K) =
       Finsupp.mapRange σ σ.map_zero ((z : Module.End K (RootModule TwistTag.E6.tag K)) (v0 K)) := by

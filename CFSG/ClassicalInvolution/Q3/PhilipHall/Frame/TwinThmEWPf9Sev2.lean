@@ -7,8 +7,6 @@ public import CFSG.ClassicalInvolution.Asc77.AscE187P1d
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -20,7 +18,6 @@ namespace TwinThmEW
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
@@ -48,7 +45,6 @@ theorem MinCexQ8.of_sylow (c : MinCexQ8 Ω K S R W H) {S' : Sylow 2 G} {W' : Sub
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
@@ -67,7 +63,6 @@ theorem MinCexQ8.centralizer_le_H' (h4 : E18_4CQ8) (c : MinCexQ8 Ω K S R W H)
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
@@ -102,7 +97,6 @@ theorem MinCexQ8.part1_core (h : E18_6Q8) (h4 : E18_4CQ8)
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
@@ -123,7 +117,6 @@ theorem MinCexQ8.part1 (h : E18_6Q8) (h4 : E18_4CQ8)
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
@@ -215,7 +208,6 @@ theorem MinCexQ8.rename (_h : E18_6Q8) (c : MinCexQ8 Ω K S R W H)
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
@@ -239,7 +231,6 @@ theorem commutes_inf_S (_h : E18_6Q8) (hΩ : HypOmegaGen Ω)
 end
 
 section
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic

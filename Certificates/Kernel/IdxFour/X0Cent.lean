@@ -55,7 +55,7 @@ theorem stabIn_M0_w0_le {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ stabIn M0 w0) :
   rw [Subgroup.mem_centralizer_iff]
   rintro _ rfl
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, x0_formula, x0_formula, map_add, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, x0_formula, x0_formula, map_add, map_add,
     map_smul, map_smul, hw]
   have h0 : f0 (U v) w0 = f0 v w0 := by
     conv_lhs => rw [← hw]
@@ -89,7 +89,7 @@ theorem orbit_C_w0 : MulAction.orbit ↥(M0 ⊓ Subgroup.centralizer {x0}) w0 =
     have hc : x0 * U = U * x0 := Subgroup.mem_centralizer_iff.1 hC x0 rfl
     obtain ⟨v, hv⟩ := exists_x0_sub_self w0_mem_W0
     have hW : U w0 ∈ W0 := by
-      rw [← hv, map_sub, ← LinearEquiv.mul_apply, ← hc, LinearEquiv.mul_apply]
+      rw [← hv, map_sub, ← mul_apply_eq_comp, ← hc, mul_apply_eq_comp]
       exact x0_sub_self_mem_W0 _
     have hne : U w0 ≠ 0 := (LinearEquiv.map_ne_zero_iff U).2 fun h => by
       have := congrArg codeOf h
@@ -107,7 +107,7 @@ theorem orbit_C_w0 : MulAction.orbit ↥(M0 ⊓ Subgroup.centralizer {x0}) w0 =
     · exact ⟨⟨omegaE, omegaE_mem_C⟩, omegaE_apply w0⟩
     · refine ⟨⟨omegaE * omegaE, mul_mem omegaE_mem_C omegaE_mem_C⟩, ?_⟩
       change (omegaE * omegaE) w0 = _
-      rw [LinearEquiv.mul_apply, omegaE_apply, omegaE_apply]
+      rw [mul_apply_eq_comp, omegaE_apply, omegaE_apply]
 
 theorem ncard_w0_triple : ({w0, theta0 w0, theta0 (theta0 w0)} : Set V12).ncard = 3 := by
   rw [theta0_theta0_w0, theta0_w0, w0]

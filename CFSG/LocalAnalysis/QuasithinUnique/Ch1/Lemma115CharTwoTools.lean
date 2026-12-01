@@ -109,7 +109,7 @@ theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    simpa [MulEquiv.coe_toMonoidHom] using hx.map (e : X →* Y)
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     apply e.injective

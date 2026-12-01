@@ -215,11 +215,11 @@ theorem GGResHyp.not_B2der_of_lineJDatum_A2
     have hPfac : (Nat.card ↥P).factorization 3 = 3 := by
       rcases hj with h | h
       · rw [hPcard_j, h, show (27 * 1 : ℕ) = 3 ^ 3 by norm_num,
-          Nat.factorization_def _ Nat.prime_three, padicValNat.prime_pow 3]
+          Nat.factorization_def _ Nat.prime_three, Nat.multiplicity_prime_pow 3]
       · rw [hPcard_j, h, show (27 * 2 : ℕ) = 3 ^ 3 * 2 by norm_num,
           Nat.factorization_def _ Nat.prime_three,
-          padicValNat_base_pow_mul (p := 3) (n := 2) (by norm_num) (by norm_num)]
-        rw [padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+          multiplicity_base_pow_mul (p := 3) (n := 2) (by norm_num) (by norm_num)]
+        rw [multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
     let E' : Subgroup ↥J := E.subgroupOf J
     have hE'P : E' ≤ P := by
       intro e he
@@ -260,12 +260,12 @@ theorem GGResHyp.not_B2der_of_lineJDatum_A2
       rcases hj with h | h
       · have hjv : Nat.card ↥J = 3 ^ 3 * 40 := by rw [hJcard, hjdef, h]; norm_num
         rw [hjv, Nat.factorization_def _ Nat.prime_three,
-          padicValNat_base_pow_mul (p := 3) (n := 40) (by norm_num) (by norm_num)]
-        rw [padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 40)]
+          multiplicity_base_pow_mul (p := 3) (n := 40) (by norm_num) (by norm_num)]
+        rw [multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 40)]
       · have hjv : Nat.card ↥J = 3 ^ 3 * 80 := by rw [hJcard, hjdef, h]; norm_num
         rw [hjv, Nat.factorization_def _ Nat.prime_three,
-          padicValNat_base_pow_mul (p := 3) (n := 80) (by norm_num) (by norm_num)]
-        rw [padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 80)]
+          multiplicity_base_pow_mul (p := 3) (n := 80) (by norm_num) (by norm_num)]
+        rw [multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 80)]
     have hSJcard : Nat.card ↥(SJ : Subgroup ↥J) = 27 := by
       rw [Sylow.card_eq_multiplicity, hJfac]
       norm_num

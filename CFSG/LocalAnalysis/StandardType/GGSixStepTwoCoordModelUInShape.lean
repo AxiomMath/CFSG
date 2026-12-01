@@ -153,7 +153,7 @@ theorem ggSUPieceShapeInput_holds : GGSUPieceShapeInput := by
         have hu' : lin Z' u = u := hZ' u (mem_classSpace_of_rel (ORel.refl l) hu)
         have h2 : lin Z' u = c • lin Z u := by
           have e : Z' = Z * (Z⁻¹ * Z') := by group
-          rw [e, lin_mul, Module.End.mul_apply, hlin, map_smul]
+          rw [e, lin_mul, mul_apply_eq_comp, hlin, map_smul]
         rw [hu'] at h2
         by_cases hc0 : c = 0
         · rw [hc0, zero_smul] at h2
@@ -173,12 +173,12 @@ theorem ggSUPieceShapeInput_holds : GGSUPieceShapeInput := by
         _ = (lin Z' * lin Z) ((v - ∑ l, w l) + ∑ l, w l) := by
           rw [map_add, map_add, map_sum, map_sum]
           congr 1
-          · simp only [Module.End.mul_apply]
+          · simp only [mul_apply_eq_comp]
             rw [hZ'0 _ hv, hZ0 _ hv, hZ'0 _ hv]
           · refine Finset.sum_congr rfl fun l _ => ?_
             obtain ⟨c₁, hc₁⟩ := hZs l
             obtain ⟨c₂, hc₂⟩ := hZ's l
-            simp only [Module.End.mul_apply]
+            simp only [mul_apply_eq_comp]
             rw [hc₂ _ (hw l), map_smul, hc₁ _ (hw l), map_smul, hc₂ _ (hw l), smul_smul,
               smul_smul, mul_comm]
         _ = (lin Z' * lin Z) v := by rw [← e]

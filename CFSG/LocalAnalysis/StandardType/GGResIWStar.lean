@@ -27,7 +27,7 @@ theorem ggResI_linWeyl (hp2 : p ≠ 2) {I : Type} [Fintype I] [DecidableEq I]
     ext w
     rw [Module.reflection_apply, ht]
   have hrange : ρ.range = Subgroup.closure (Set.range t) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure]
     congr 1
     ext e

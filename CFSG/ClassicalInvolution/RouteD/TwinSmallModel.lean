@@ -412,7 +412,7 @@ theorem Frame.La_neg_one_comm_of_span_invariant (h2 : (2 : K) ≠ 0) (F F' : Fra
     rw [← h1, polar_comm]
     exact Frame.polar_eq_zero_of_mem_perp (hinv _ ⟨Y, rfl⟩) hxp
   have hxs' := hinv xs hxs
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [(Frame.mem_span_iff_inv F' h2).mp hxs, (Frame.mem_perp_iff_fix F' h2).mp hxp,
     (Frame.mem_span_iff_inv F' h2).mp hxs', (Frame.mem_perp_iff_fix F' h2).mp hip, map_neg]
 

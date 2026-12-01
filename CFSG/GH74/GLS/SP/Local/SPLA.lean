@@ -31,7 +31,7 @@ theorem three_le_n (D : SPLNot0 G) (hodd : Odd D.q) (h5 : 5 ≤ D.q) : 3 ≤ D.n
     rintro h0
     unfold SPLNot0.d at h0
     split_ifs at h0
-    all_goals omega
+    omega
   have : 2 ≤ D.d.factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hd0).mp (by simpa using h4)
   unfold SPLNot0.n

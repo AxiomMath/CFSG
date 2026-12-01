@@ -24,7 +24,7 @@ theorem original_root_class_normalized
     rw [numeratorPairRankPointClass, original_point_class_intersection_eq_conjugacyWithin h]
     ext x
     simp only [Set.mem_inter_iff, SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff,
-      mul_one, one_mul, and_true]
+      Commute.one_right, and_true]
   have hnorm := numeratorPairRankPointClass_normalized H z 1
   rw [hclass] at hnorm
   intro a ha

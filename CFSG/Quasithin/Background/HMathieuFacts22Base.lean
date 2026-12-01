@@ -44,7 +44,7 @@ theorem MaskCoords.card_eq_pow {n : ℕ} (c : MaskCoords V n) : Nat.card V = 2 ^
 
 theorem MaskCoords.rk_eq {n : ℕ} (c : MaskCoords V n) : rk V = n := by
   unfold rk
-  rw [c.card_eq_pow, padicValNat.prime_pow]
+  rw [c.card_eq_pow, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem MaskCoords.rk_of_card {n : ℕ} (c : MaskCoords V n) {U : Subgroup V} {F : List ℕ}
     (h : Nat.card U = F.length) : rk U = Nat.log 2 F.length := by

@@ -310,7 +310,7 @@ theorem compNormal_conj_projOrth {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hdet : LinearEquiv.det (c : V ≃ₗ[K] V) = 1 := by
       have h1 : orthDerived Q ≤ commutator (V ≃ₗ[K] V) :=
         Subgroup.commutator_mono le_top le_top
-      exact MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker LinearEquiv.det (h1 c.2))
+      exact MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker LinearEquiv.det (h1 c.2))
     rcases i with r | i
     · exact Subgroup.mem_subgroupOf.mpr
         (conj_mem_specialBlock hcI (Subgroup.mem_subgroupOf.mp hg))

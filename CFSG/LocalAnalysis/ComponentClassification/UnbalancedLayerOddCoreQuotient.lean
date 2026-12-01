@@ -93,7 +93,7 @@ theorem map_centralizer_eq {R : Subgroup H} [R.Normal] (hR : Odd (Nat.card R)) {
   · intro q hq
     obtain ⟨c, hc, rfl⟩ := mem_map.mp hq
     rw [mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map (QuotientGroup.mk' R)
   · intro q hq
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective R q
     have hq' := mem_centralizer_singleton_iff.mp hq

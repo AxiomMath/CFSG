@@ -86,10 +86,10 @@ theorem subImg_pCoreOf {b : ↥N →* G} (hb : Function.Injective b) {X : Subgro
 
 
 theorem derivedSeriesOf_range {H : Type*} [Group H] (f : H →* G) (n : ℕ) :
-    derivedSeriesOf f.range n = (derivedSeries H n).map f := by
+    derivedSeriesOf f.range n = (Subgroup.derivedSeries H n).map f := by
   induction n with
-  | zero => rw [derivedSeriesOf_zero, derivedSeries_zero, MonoidHom.range_eq_map]
-  | succ n ih => rw [derivedSeriesOf_succ, ih, derivedSeries_succ, Subgroup.map_commutator]
+  | zero => rw [derivedSeriesOf_zero, Subgroup.derivedSeries_zero, MonoidHom.range_eq_map]
+  | succ n ih => rw [derivedSeriesOf_succ, ih, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
 
 theorem subImg_perfectCore {b : ↥N →* G} (hb : Function.Injective b) {X : Subgroup Mb}
     (hX : X ≤ N) : perfectCore (subImg b X) = subImg b (perfectCore X) := by
@@ -99,11 +99,11 @@ theorem subImg_perfectCore {b : ↥N →* G} (hb : Function.Injective b) {X : Su
   ext g
   constructor
   · intro hg
-    have hn : ∀ n, g ∈ (derivedSeries ↥X n).map f := fun n => by
+    have hn : ∀ n, g ∈ (Subgroup.derivedSeries ↥X n).map f := fun n => by
       have := Subgroup.mem_iInf.mp hg n
       rwa [hr, derivedSeriesOf_range] at this
     obtain ⟨d, -, hd⟩ := hn 0
-    have hd' : ∀ n, d ∈ derivedSeries ↥X n := fun n => by
+    have hd' : ∀ n, d ∈ Subgroup.derivedSeries ↥X n := fun n => by
       obtain ⟨d', hd', hd''⟩ := hn n
       have : d' = d := hfi (hd''.trans hd.symm)
       rwa [this] at hd'

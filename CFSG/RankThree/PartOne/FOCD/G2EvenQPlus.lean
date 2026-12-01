@@ -108,7 +108,7 @@ theorem compGoodAt_of_qplus_data (hp : p.Prime) (hpq : p ∣ Nat.card K + 1)
       ext i j
       have h1 := congrArg (fun X : Matrix.SpecialLinearGroup (Fin 2) K₂ =>
         (X : Matrix (Fin 2) (Fin 2) K₂) i j) hAB
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply] at h1
       exact (algebraMap K K₂).injective h1
     have hPinj : Function.Injective (CFSG.RankThree.Classical.conjSL P) := fun A B hAB => by

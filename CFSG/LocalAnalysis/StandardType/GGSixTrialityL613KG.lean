@@ -189,8 +189,8 @@ theorem comap_centralizer_eq (hinj : Function.Injective ι) (x : Γ) :
     (Subgroup.centralizer {ι x}).comap ι = Subgroup.centralizer {x} := by
   ext g
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  exact hinj.eq_iff
+    Subgroup.mem_centralizer_singleton_iff]
+  exact commute_map_iff hinj
 
 theorem index_centralizer_eq (hinj : Function.Injective ι) (x : Γ) :
     (Subgroup.centralizer {x}).index = (Subgroup.centralizer {ι x}).relIndex ι.range := by
@@ -379,8 +379,8 @@ theorem ggD4TrialityCentralInput_of_om8 (h1 : GGD4OuterSylowInput)
     rintro _ ⟨s, hs, rfl⟩
     refine ⟨by rw [← hrange]; exact ⟨s, rfl⟩, ?_⟩
     change ι s ∈ Subgroup.centralizer {ι zb}
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hSC hs)]
+    simpa using Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (hSC hs)).map ι)
   have hSperf : ⁅S, S⁆ = S := by rw [hS, ← Subgroup.map_commutator, hSp]
   have hSmax' : ∀ X : Subgroup G, X ≤ G₀ ⊓ Subgroup.centralizer {ι zb} → ⁅X, X⁆ = X →
       X ≤ S := by

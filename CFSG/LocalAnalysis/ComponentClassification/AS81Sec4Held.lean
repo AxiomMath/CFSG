@@ -21,7 +21,7 @@ theorem pCoreOf_two_eq_QG {G : Type*} [Group G] (S : Setting G) :
     pCoreOf 2 (centralizer ({S.z} : Set G)) = S.QG := by
   have h : CFSG.Open.pCore 2 S.M = CFSG.pCore 2 S.M := rfl
   rw [pCoreOf, ← S.Q_eq_pCore]
-  try rfl
+  rfl
 
 variable {G : Type} [Group G] [Finite G]
 

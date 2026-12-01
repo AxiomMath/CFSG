@@ -122,8 +122,8 @@ theorem hyperplaneRigid_conjSubgroup {M V Q : Subgroup G} (hset : Setting11 M V 
     rw [E3.conjSubgroup_conj_inv] at h1
     rw [h1]
     show padicValNat 2 (D.relIndex (conjSubgroup V g)) = 1
-    rw [hDrel]
-    exact padicValNat_self
+    rw [hDrel, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have hlt : (E3.mQuot V (conjSubgroup D g⁻¹) : ℕ∞) < rMV M V := by
     rw [hmq]
     simpa using hr

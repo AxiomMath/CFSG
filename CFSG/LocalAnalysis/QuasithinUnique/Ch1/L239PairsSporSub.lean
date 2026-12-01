@@ -23,8 +23,8 @@ theorem commutator_zpowers_idem {G : Type*} [Group G] [Finite G] {Y : Subgroup G
   · intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    refine ⟨fun hy => Subgroup.Normal.conj_mem inferInstance y hy g, fun hy => ?_⟩
-    have := Subgroup.Normal.conj_mem inferInstance _ hy g⁻¹
+    refine ⟨fun hy => (inferInstance : Y.Normal).conj_mem y hy g, fun hy => ?_⟩
+    have := (inferInstance : Y.Normal).conj_mem _ hy g⁻¹
     rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at this
 
 theorem commutator_le_of_isSubnormal {G : Type*} [Group G] [Finite G] {B : Subgroup G}

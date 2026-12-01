@@ -72,7 +72,7 @@ theorem LhmodN_props_a6 :
   set e := resV H.conj_mem t ⟨S.ρ h, hh⟩ with he
   have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
   have hea : e (aV ht) = bV hth := resV_aV H.conj_mem ht hh hth
-  have heI : e ∈ TauCeti.BilinForm.isometryGroup β := RmodN_le_isometryGroup H C ht ht1 hVQ heR
+  have heI : e ∈ LinearMap.BilinForm.isometryGroup β := RmodN_le_isometryGroup H C ht ht1 hVQ heR
   have heb : e⁻¹ (bV hth) = aV ht := by
     rw [← hea]
     exact e.symm_apply_apply _
@@ -97,7 +97,7 @@ theorem LhmodN_props_a6 :
     rw [hL]
     rintro ⟨w, hw, hwe⟩
     have hd' : β (e⁻¹ (bV hth)) (e⁻¹ d) = 0 :=
-      (TauCeti.BilinForm.mem_isometryGroup_iff.mp (inv_mem heI) (bV hth) d).trans hd
+      (LinearMap.BilinForm.mem_isometryGroup_iff.mp (inv_mem heI) (bV hth) d).trans hd
     have hd'' : β (aV ht) (e⁻¹ d) = 0 := by rwa [heb] at hd'
     have h1 : w = e⁻¹ * spRho hβa hd 0 * e⁻¹⁻¹ := by
       rw [← hwe]

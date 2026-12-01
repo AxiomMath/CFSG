@@ -45,7 +45,7 @@ theorem eq_zero_of_fixed_of_ne_one {V : Type*} {F : Type} [Field F] [Fintype F] 
         exact (smul_eq_zero.mp hvv).resolve_left h2
     · exact hfpf h (by rw [ho]; exact hℓ) (by rw [ho]; exact hℓ2) v hhv
   refine key _ (orderOf_pow_orderOf_div (orderOf_pos g).ne' hℓg) ?_
-  rw [map_pow, Module.End.pow_apply]
+  rw [map_pow, pow_apply_eq_iterate]
   exact Function.iterate_fixed hv _
 
 variable {G : Type} [Group G] [Finite G]

@@ -111,7 +111,7 @@ theorem map_centralizer_singleton (e : M ≃* N) (z : M) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    simpa using hx.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     apply e.injective
@@ -260,8 +260,8 @@ theorem exists_fixed_pow_four_of_ree {M : Type} [Group M] [Finite M] {k : ℕ} (
       exact Item82Proof.padicValNat_card_statedSU_three (by omega) (by
         rw [GaloisField.card 2 _ (by omega), ← pow_mul, mul_comm])
     have hCF0 : Nat.card CF ≠ 0 := Nat.card_pos.ne'
-    rw [← e1, ← e2]
-    exact (padicValNat_dvd_iff_le hCF0).mp ((pow_padicValNat_dvd).trans hdvd1)
+    rw [← e1, ← e2, Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hCF0).mp ((pow_multiplicity_dvd 2 (Nat.card S)).trans hdvd1)
   have hcardRee : ∀ (c : ℕ) (k₀ : Type) [Field k₀] [Finite k₀] [CharP k₀ ReeTag.F4.prime],
       Nat.card k₀ = 2 ^ (2 * c + 1) → padicValNat 2 (Nat.card (ReeTag.F4.reeGamma k₀ c)) =
         (2 * c + 1) * 12 := by
@@ -270,14 +270,16 @@ theorem exists_fixed_pow_four_of_ree {M : Type} [Group M] [Finite M] {k : ℕ} (
     obtain ⟨r, hr, hr'⟩ := KFacts.exists_two_part_ree (q := 2 ^ (2 * c + 1)) (f := 2 * c + 1) rfl
       (by omega)
     rw [hr']
-    rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) hr.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hr)
+    rw [Nat.padicValNat_def,
+      Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) hr.pos.ne', Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hr)
         (even_iff_two_dvd.mpr h2)), add_zero]
   have hdvd2 : Nat.card (Sec4.autFix α) ∣ Nat.card M := Subgroup.card_subgroup_dvd_card _
   have hv2 : (2 * b + 1) * 12 ≤ (2 * k + 1) * 12 := by
     rw [← hcardRee b k' hk', ← hcardRee k K hK, ← Nat.card_congr φ.toEquiv,
-      ← Nat.card_congr e.toEquiv]
-    exact (padicValNat_dvd_iff_le Nat.card_pos.ne').mp ((pow_padicValNat_dvd).trans hdvd2)
+      ← Nat.card_congr e.toEquiv, Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp
+      ((pow_multiplicity_dvd 2 (Nat.card (Sec4.autFix α))).trans hdvd2)
   have hbk : b = k := by omega
   subst hbk
   have hcardeq : Nat.card (Sec4.autFix α) = Nat.card M := by

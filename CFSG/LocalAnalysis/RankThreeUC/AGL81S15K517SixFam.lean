@@ -339,14 +339,14 @@ theorem noCliqueCover_D {n : ℕ} (hn : 4 ≤ n) : NoCliqueCover n (BadPairMat (
   · simp only [cartanD, Matrix.of_apply, Fin.mk.injEq]
     split_ifs with h1 h2
     · omega
-    · try simp only [false_and, false_or] at h2
+    · simp only [false_and, false_or] at h2
       omega
     · rfl
   · simp only [ne_eq, Fin.mk.injEq]; omega
   · simp only [cartanD, Matrix.of_apply, Fin.mk.injEq]
     split_ifs with h1 h2
     · omega
-    · try simp only [false_and, false_or] at h2
+    · simp only [false_and, false_or] at h2
       omega
     · rfl
   · simp only [ne_eq, Fin.mk.injEq]; omega

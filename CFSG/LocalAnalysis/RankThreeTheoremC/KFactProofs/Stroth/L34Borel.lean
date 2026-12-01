@@ -155,8 +155,8 @@ theorem kFactL34Borel :
   ·
     refine isSylowOf_of_card le_top ?_
     rw [Subgroup.card_top, card_eq hK, hVcard, Nat.factorization_def _ Nat.prime_two,
-      show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     norm_num
   ·
     obtain ⟨P, hP⟩ := (IsPGroup.of_card (n := 1) (p := 3) (G := zpowers u)
@@ -170,8 +170,8 @@ theorem kFactL34Borel :
     apply (Subgroup.disjoint_of_coprime_natCard ?_).eq_bot
     have hP9 : Nat.card (P : Subgroup K) = 9 := by
       rw [Sylow.card_eq_multiplicity, card_eq hK, Nat.factorization_def _ Nat.prime_three,
-        show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
       norm_num
     rw [hP9, hVcard]
     norm_num

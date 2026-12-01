@@ -146,7 +146,7 @@ theorem eq_smul_nMat_of_forall {M : Matrix (Fin 6) (Fin 6) F} (hM : M.det ≠ 0)
   set μ := a 0 0
   have ha : a = μ • 1 := by
     ext i j
-    rw [Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     split_ifs with hij
     · subst hij
       by_cases hi : i = 0

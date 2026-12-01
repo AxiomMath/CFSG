@@ -43,7 +43,7 @@ theorem le_pCore_of_selfCentralizing {C : Type} [Group C] [Finite C]
       (IsCyclic.mulAutMulEquiv ↥(CFSG.pCore 3 C)).toMonoidHom.comp
         (MulAut.conjNormal : C →* MulAut ↥(CFSG.pCore 3 C))
     have hk : c * d * c⁻¹ * d⁻¹ ∈ ψ.ker :=
-      Abelianization.commutator_subset_ker ψ
+      Group.Abelianization.commutator_le_ker ψ
         (Subgroup.commutator_mem_commutator (Subgroup.mem_top c) (Subgroup.mem_top d))
     have h3 : (IsCyclic.mulAutMulEquiv ↥(CFSG.pCore 3 C))
         ((MulAut.conjNormal : C →* MulAut ↥(CFSG.pCore 3 C)) (c * d * c⁻¹ * d⁻¹)) = 1 :=

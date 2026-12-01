@@ -203,7 +203,7 @@ theorem uc45_pair_shape (hPair : PairX) (c : Pre45 p G D) (N : Subgroup G) [N.No
   subst hN
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
   obtain ⟨d, hd⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top D).mp (isCyclic_of_prime_card c.card_three)
+    (Subgroup.isCyclic_iff_exists_zpowers_eq D).mp (isCyclic_of_prime_card c.card_three)
   have hdtri : orderOf (QuotientGroup.mk d : G ⧸ Wker G) = 3 :=
     uc45_orderOf_mk_of_zpowers c hd
   have hbtri : orderOf (QuotientGroup.mk (g * d * g⁻¹) : G ⧸ Wker G) = 3 :=

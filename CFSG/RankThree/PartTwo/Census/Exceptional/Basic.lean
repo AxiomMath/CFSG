@@ -174,7 +174,7 @@ theorem sum_le_localRank_of_commuting_SL2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       rw [MonoidHom.noncommPiCoprod_range]
       refine iSup_le fun i => ?_
       rintro _ ⟨c, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       by_cases hi : i = i₀
       · subst hi
         rw [hx, MonoidHom.comp_apply, ← map_mul, ← map_mul,

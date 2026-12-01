@@ -100,7 +100,7 @@ private theorem centEl_innerAut_conj (a : NG) :
   · rintro ⟨g, hg, rfl⟩
     simp only [centEl, Subgroup.mem_inf]
     refine ⟨⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map MulAut.conj
 
 theorem invol_conj_NG : ∀ u ∈ invols (innerAut NG), ∀ v ∈ invols (innerAut NG),
     ∃ l ∈ innerAut NG, v = l * u * l⁻¹ := by

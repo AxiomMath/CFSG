@@ -323,7 +323,7 @@ theorem far_line_local {hc0 : Ctx M Q Z B} {n : ℕ} (hB : Stroth34CaseBHyp M Q 
         obtain ⟨hTx, c, hc⟩ := hact s
         obtain ⟨-, c', hc'⟩ := hact s'
         have h3 : ΦS (s * s') y = y + (c + c') • x := by
-          rw [map_mul, LinearEquiv.mul_apply, hc', map_add, map_smul, hTx, hc, add_smul]
+          rw [map_mul, mul_apply_eq_comp, hc', map_add, map_smul, hTx, hc, add_smul]
           abel
         show Multiplicative.ofAdd (M₀.B f₂ (ΦS (s * s') y - y)) =
           Multiplicative.ofAdd (M₀.B f₂ (ΦS s y - y)) * Multiplicative.ofAdd (M₀.B f₂ (ΦS s' y - y))

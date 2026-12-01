@@ -224,7 +224,7 @@ theorem pow_four_of_cc_one {h : UnitaryFieldData 2 1 K} {W : Submodule K (HypInd
     apply LinearMap.ext
     intro v
     have h3 := hN_fix _ (hN_W _ (hN_perp v))
-    simpa [pow_succ, Module.End.mul_apply] using h3
+    simpa [pow_succ, mul_apply_eq_comp] using h3
   have hN4 : N ^ 4 = 0 := by
     rw [pow_succ', hN3, mul_zero]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

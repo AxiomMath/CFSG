@@ -54,7 +54,7 @@ theorem eq_one_of_isUpperTriangular_of_isLowerUnitriangular
     {A : Module.End R (RootModule τ R)} (hu : IsUpperTriangular τ R A)
     (hl : IsLowerUnitriangular A) : A = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   by_cases hab : a = b
   · subst hab
     rw [hl.1 a, Finsupp.single_eq_same]

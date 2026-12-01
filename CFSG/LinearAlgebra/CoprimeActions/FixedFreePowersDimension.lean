@@ -232,8 +232,8 @@ theorem pow_le_card_of_fixedFree {ℓ : ℕ} (hℓ : ℓ.Prime) {V : Type*} [Gro
   have hσK : Function.Injective σK := by
     have hleft : ∀ x, τK t⁻¹ (τK t x) = x := by
       intro x
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
     intro x y hxy
     exact (hleft x).symm.trans ((congrArg (τK t⁻¹) hxy).trans (hleft y))
   have hcov : ∀ g : S, ∀ v, σK (τS g v) = τS (c g) (σK v) := by
@@ -241,12 +241,12 @@ theorem pow_le_card_of_fixedFree {ℓ : ℕ} (hℓ : ℓ.Prime) {V : Type*} [Gro
     change τK t (τK (g : J) v) = τK ((c g : S) : J) (τK t v)
     rw [show (c : MulAut S) g = (c ^ 1) g by rw [pow_one], hc_pow 1 g, pow_one]
     calc τK t (τK (g : J) v) = τK (t * (g : J)) v := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
       _ = τK ((t * (g : J) * t⁻¹) * t) v := by
           congr 1
           group
       _ = τK (t * (g : J) * t⁻¹) (τK t v) := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
   have hfreeS : ∀ k : ℕ, 0 < k → k < m → ∀ s : S, (c ^ k) s = s → s = 1 := by
     intro k hk0 hkm s hs
     apply Subtype.ext

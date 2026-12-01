@@ -31,7 +31,7 @@ theorem spEnd_spTransvection_pow (u : Fin r ⊕ Fin r → K) (t : K) (n : ℕ) (
   induction n generalizing y with
   | zero => simp [spEnd_one]
   | succ n ih =>
-    rw [pow_succ, spEnd_mul, Module.End.mul_apply, ih, spEnd_spTransvection, map_add, map_smul,
+    rw [pow_succ, spEnd_mul, mul_apply_eq_comp, ih, spEnd_spTransvection, map_add, map_smul,
       LinearMap.add_apply, LinearMap.smul_apply, spForm_isAlt u, smul_eq_mul, mul_zero, add_zero]
     push_cast
     module
@@ -468,7 +468,7 @@ theorem transCenter_pair_three_uni [Finite K] (h3 : (3 : K) ≠ 0) (hK : ∃ c :
     have h2 : spEnd g₂ u₀ = u₀ := hg₂fix u₀ (fun c hc => horth u₀ hu₀ c hc)
     have h1 : spEnd g₁ y' = y' := hg₁fix y' (fun c hc => horth' y' hy' c hc)
     have := hmix.map ((spUniSpan E).mul_mem hg₁ hg₂)
-    rwa [spEnd_mul, Module.End.mul_apply, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
+    rwa [spEnd_mul, mul_apply_eq_comp, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
 
 theorem uniClosure_spPlane_three [Finite K] (h3 : (3 : K) ≠ 0)
     (hK : ∃ c : K, c ≠ 0 ∧ c ≠ 1) {E : Subgroup (StatedSp r K)}

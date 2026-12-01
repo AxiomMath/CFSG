@@ -94,7 +94,7 @@ theorem owR53_reflP_conj (w : Fin 3 → ZMod 5) (c : ZMod 5) (hc : c ≠ 0)
   rw [Module.reflection_apply (x := owR53_formY w c b x)
     (f := owR53_alphaY w c (owR53_formY w c b x))
     (h := owR53_alphaY_self w c hc (owR53_formY w c b x) (owR53_formY_norm w c hc b x hb hx)) (y := v)]
-  simp only [LinearEquiv.mul_apply, Module.reflection_inv]
+  simp only [mul_apply_eq_comp, Module.reflection_inv]
   rw [owR53_alpha_conj w c hc b hb v x]
   have h1 : Module.reflection (f := owR53_alphaY w c x) (x := x) (owR53_alphaY_self w c hc x hx)
         (Module.reflection (f := owR53_alphaY w c b) (x := b) (owR53_alphaY_self w c hc b hb) v)

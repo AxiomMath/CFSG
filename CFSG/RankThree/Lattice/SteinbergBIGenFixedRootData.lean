@@ -169,7 +169,7 @@ theorem mapsTo_roots : Set.MapsTo D.θ (toReal '' D.roots) (toReal '' D.roots) :
   obtain ⟨m, α₀, hα₀, β, ⟨hβ, hβc⟩, hm⟩ := hαJ
   obtain ⟨β', hβ', e'⟩ := D.bijOn_kernelRoots.mapsTo ⟨β, hβ, rfl⟩
   refine ⟨m + 1, α₀, hα₀, β', ⟨hβ', D.mk_eq_of_theta hβc e'.symm e.symm⟩, ?_⟩
-  rw [pow_succ', Module.End.mul_apply, hm, e']
+  rw [pow_succ', mul_apply_eq_comp, hm, e']
 
 theorem finite_roots : D.roots.Finite :=
   D.finite_kernelRoots.subset fun _ hα => hα.1
@@ -297,7 +297,7 @@ theorem pow_apply_mem_kernelRoots {α : Fin τ.rank → ℤ} (hα : α ∈ kerne
   induction m with
   | zero => exact ⟨α, hα, by simp⟩
   | succ m ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact D.bijOn_kernelRoots.mapsTo ih
 
 theorem thetaOrbit_subset_kernelRoots {α : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots D.χ) :

@@ -412,7 +412,7 @@ theorem le_ker_of_le_compStab (hS : Setting D) (hdisc : Disconnected D) {N : Sub
   rw [mem_ker_iff]
   intro x hx
   obtain ⟨g, rfl⟩ := isConj_iff.1 (isConj_of_disconnected hS.root hdisc hd hx)
-  have hn' : g⁻¹ * n * g⁻¹⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hn g⁻¹
+  have hn' : g⁻¹ * n * g⁻¹⁻¹ ∈ N := Subgroup.Normal.conj_mem n hn g⁻¹
   have h1 := reach_conj hS.normal g (hN hn')
   have e2 : g * (g⁻¹ * n * g⁻¹⁻¹ * d * (g⁻¹ * n * g⁻¹⁻¹)⁻¹) * g⁻¹ =
       n * (g * d * g⁻¹) * n⁻¹ := by group

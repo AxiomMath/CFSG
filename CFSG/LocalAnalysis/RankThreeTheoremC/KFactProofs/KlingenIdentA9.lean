@@ -146,8 +146,9 @@ theorem klingenIdentAltAt_three : @KlingenIdentAltAt 3 ⟨Nat.prime_three⟩ := 
   have hmapC : (Subgroup.centralizer ({zY} : Set Y)).map φ ≤
       Subgroup.centralizer ({σ} : Set (Equiv.Perm (Fin 9))) := by
     rintro _ ⟨x, hx, rfl⟩
-    have hx' : x * zY = zY * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, hσdef, ← map_mul, ← map_mul, hx']
+    have hx' : Commute x zY := Subgroup.mem_centralizer_singleton_iff.mp hx
+    rw [Subgroup.mem_centralizer_singleton_iff, hσdef]
+    exact Commute.map hx' φ
   have hdvdC : Nat.card (Subgroup.centralizer ({zY} : Set Y)) ∣
       Nat.card (Subgroup.centralizer ({σ} : Set (Equiv.Perm (Fin 9)))) := by
     rw [← Subgroup.card_map_of_injective hφ]

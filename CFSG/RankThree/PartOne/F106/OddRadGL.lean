@@ -18,7 +18,7 @@ theorem perfectResidual_gl_eq {E : Type} [Field E] {m : ℕ} (hm : 2 ≤ m)
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) E →* GL (Fin m) E).range := by
   apply le_antisymm
   · refine (iInf_le _ 1).trans ?_
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro u _ v _
     rw [SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker, map_commutatorElement,
       commutatorElement_eq_one_iff_commute]

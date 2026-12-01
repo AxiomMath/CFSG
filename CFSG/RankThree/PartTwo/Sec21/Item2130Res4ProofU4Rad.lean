@@ -132,6 +132,7 @@ theorem eq_of_le_centralizer_blk3SU {y : GL (Fin 4) K} {μ : Fin 4 → K}
       abel
     · rw [(uF h 4).β_sub_right, hβu, sub_self]
 
+omit [Fact (Nat.Prime 2)] in
 theorem isPGroup_radGL {X : Fin 4 → K} (hX : (uF h 4).β X X = 0) :
     IsPGroup 2 (radGL h hX) := by
   intro g
@@ -157,6 +158,7 @@ theorem isPGroup_radGL {X : Fin 4 → K} (hX : (uF h 4).β X X = 0) :
   apply Units.ext
   rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hg4, Subgroup.coe_one, Units.val_one]
 
+omit [Fact (Nat.Prime 2)] in
 theorem exists_two_subgroup_blk3SU (hf1 : 1 < f) {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1)
     (hωbar : h.bar ω = ω⁻¹) {Y₀ : GL (Fin 4) K}
     (hY₀ : (Y₀ : Matrix (Fin 4) (Fin 4) K) = diagonal ![ω, 1, 1, ω ^ 2]) :

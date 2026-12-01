@@ -85,7 +85,7 @@ theorem matrix_core_lin {K : Type} [Field K] [Fintype K] [CharP K 2] {ι : Type}
       have : 1 < 2 ^ ((n : ℕ) * d) := Nat.one_lt_two_pow (mul_ne_zero n.ne_zero hd0)
       omega
     have hpi : p ^ i ∣ 2 ^ ((n : ℕ) * d) - 1 := hi ▸ orderOf_dvd_of_pow_eq_one hxQ
-    rw [padicValNat_dvd_iff_le hne, pow_mul] at hpi
+    rw [multiplicity_dvd_iff_le hne, pow_mul, ← Nat.padicValNat_def] at hpi
     exact orderOf_dvd_iff_pow_eq_one.1 (hi ▸ pow_dvd_pow p hpi)
   refine ⟨s, hs2, k, hk, fun x y hx hy => Units.ext ?_, fun x hx => ⟨hexp x hx, ?_⟩,
     fun x hx w hw => Units.ext ?_, ?_⟩
@@ -144,13 +144,9 @@ private lemma cL2_linSigmaGL_coe {K : Type} [Field K] {ι : Type} [Fintype ι] [
 private lemma cL2_slMap_comp {K : Type} [Field K] {d : ℕ} (σ : K ≃+* K)
     (s : SpecialLinearGroup (Fin d) K) :
     SpecialLinearGroup.map σ.toRingHom (SpecialLinearGroup.map (σ⁻¹).toRingHom s) = s := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_map]
-  have h : (⇑σ.toRingHom ∘ ⇑(σ⁻¹).toRingHom : K → K) = id := by
-    funext x
-    simp
-  rw [h, Matrix.map_id]
+  ext i j
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
+  simp
 
 private lemma cL2_slConjugation_map {K : Type} [Field K] {d : ℕ} (σ : K ≃+* K)
     (A : GL (Fin d) K) (B : SpecialLinearGroup (Fin d) K) :
@@ -159,9 +155,10 @@ private lemma cL2_slConjugation_map {K : Type} [Field K] {d : ℕ} (σ : K ≃+*
       CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K
         (linSigmaGL σ A) (SpecialLinearGroup.map σ.toRingHom B) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_slConjugation, map_mul, map_mul]
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe]
-  rw [← map_inv (linSigmaGL σ) A, cL2_linSigmaGL_coe, cL2_linSigmaGL_coe]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_slConjugation, coe_slConjugation,
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_mul, Matrix.map_mul,
+    ← map_inv (linSigmaGL σ) A, cL2_linSigmaGL_coe, cL2_linSigmaGL_coe]
+  simp only [RingHom.mapMatrix_apply]
 
 theorem conjAut_linSigmaGL {K : Type} [Field K] {d : ℕ} (σ₀ : K ≃+* K) (g : GL (Fin d) K) :
     conjAut d K (linSigmaGL σ₀ g) = fieldAut d K σ₀ * conjAut d K g * (fieldAut d K σ₀)⁻¹ := by

@@ -98,7 +98,7 @@ theorem imgBar_centralizer_closure_pair {x y : G} (hxy : x * y = y * x) (hy : or
   constructor
   · intro hc
     obtain ⟨g, hg, rfl⟩ := mem_imgBar.1 hc
-    rw [Subgroup.mem_centralizer_singleton_iff, hbar, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hbar, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (Subgroup.mem_centralizer_iff.1 hg y hyY).symm

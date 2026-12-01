@@ -34,7 +34,7 @@ theorem sq_eq_one_of_rhoOne [CharP F 2] {x : ↥(stabilizer (flagSpace 3 F 1))}
   rw [Subgroup.coe_pow, Subgroup.coe_one, Matrix.SpecialLinearGroup.coe_pow,
     Matrix.SpecialLinearGroup.coe_one, sq, ← hm]
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_three, h10, h20, e11, e12, e21, e22, e00,
+    simp [Matrix.mul_apply, Fin.sum_univ_three, h10, h20, e11, e12, e21, e22, e00,
       CharTwo.add_self_eq_zero]
 
 theorem sq_eq_one_of_rhoTwo [CharP F 2] {x : ↥(stabilizer (flagSpace 3 F 2))}
@@ -61,7 +61,7 @@ theorem sq_eq_one_of_rhoTwo [CharP F 2] {x : ↥(stabilizer (flagSpace 3 F 2))}
   rw [Subgroup.coe_pow, Subgroup.coe_one, Matrix.SpecialLinearGroup.coe_pow,
     Matrix.SpecialLinearGroup.coe_one, sq, ← hm]
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_three, h20, h21, e00, e01, e10, e11, e22,
+    simp [Matrix.mul_apply, Fin.sum_univ_three, h20, h21, e00, e01, e10, e11, e22,
       CharTwo.add_self_eq_zero]
 
 @[expose] def embOne (A : Matrix (Fin 2) (Fin 2) F) : Matrix (Fin 3) (Fin 3) F :=
@@ -72,11 +72,11 @@ theorem sq_eq_one_of_rhoTwo [CharP F 2] {x : ↥(stabilizer (flagSpace 3 F 2))}
 
 theorem embOne_mul (A B : Matrix (Fin 2) (Fin 2) F) : embOne (A * B) = embOne A * embOne B := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [embOne, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [embOne, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
 
 theorem embTwo_mul (A B : Matrix (Fin 2) (Fin 2) F) : embTwo (A * B) = embTwo A * embTwo B := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [embTwo, mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [embTwo, Matrix.mul_apply, Fin.sum_univ_three, Fin.sum_univ_two]
 
 theorem det_embOne (A : Matrix (Fin 2) (Fin 2) F) : (embOne A).det = A.det := by
   rw [det_fin_three, det_fin_two]

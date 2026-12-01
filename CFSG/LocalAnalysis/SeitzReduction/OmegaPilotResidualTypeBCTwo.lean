@@ -175,11 +175,11 @@ variable {K : Type} [Field K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d 
   carrier := {z | ∀ w ∈ LinearMap.range N, projLift hQ z w = w}
   one_mem' := fun w _ => by rw [projLift_one']; rfl
   mul_mem' := fun {a b} ha hb w hw => by
-    rw [projLift_mul, LinearEquiv.mul_apply, hb w hw, ha w hw]
+    rw [projLift_mul, mul_apply_eq_comp, hb w hw, ha w hw]
   inv_mem' := fun {a} ha w hw => by
     rw [projLift_inv]
     conv_lhs => rw [← ha w hw]
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
 
 theorem projLift_mem_orthogonalGroup (hQ : ∃ v, Q v ≠ 0) (x : matrixProjectiveDerived Q) :
@@ -212,11 +212,11 @@ theorem core_fix_range_of_two (hQ : ∃ v, Q v ≠ 0) (hB : (QuadraticMap.polarB
     have hi₂ := inv_mem hy₂
     have hinv : ∀ (a : matrixProjectiveDerived Q) (u : Fin d → K),
         projLift hQ a (projLift hQ a⁻¹ u) = u := fun a u => by
-      rw [← LinearEquiv.mul_apply, ← projLift_mul, mul_inv_cancel, projLift_one']
+      rw [← mul_apply_eq_comp, ← projLift_mul, mul_inv_cancel, projLift_one']
       rfl
     change projLift hQ (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) v = v
-    rw [projLift_mul, projLift_mul, projLift_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hc hy₂ hi₁ (hmem hi₂ hv), hinv, hinv]
+    rw [projLift_mul, projLift_mul, projLift_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, hc hy₂ hi₁ (hmem hi₂ hv), hinv, hinv]
   exact hle (perfectCore_le_derivedSeriesOf _ 1 hx) w hw
 
 end Core

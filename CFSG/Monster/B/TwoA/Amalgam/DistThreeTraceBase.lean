@@ -25,7 +25,7 @@ theorem inl_fibT_two_mem_parStar :
   have h : rootInvM * (fibT 2 : ModGL Tag.E6 K) = (fibT 2 : ModGL Tag.E6 K) * rootInvM :=
     commute_pinnedX_fibT 2 isRoot_theta (by decide +kernel) 1
   have h' : rootInv * fibT 2 = fibT 2 * rootInv := Subtype.ext h
-  rw [rootStar, ← map_mul, ← map_mul, h']
+  rw [commute_iff_eq, rootStar, ← map_mul, ← map_mul, h']
 
 theorem inl_fibT_two_mem_fibOrbit :
     (SemidirectProduct.inl (fibT 2) : GStar) ∈ fibOrbit 2 :=

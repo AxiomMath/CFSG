@@ -100,8 +100,8 @@ set_option backward.isDefEq.respectTransparency false in
       map_smul' x m := by rw [asModuleEquiv_symm_map_rho, asModuleEquiv_symm_map_rho,
         endFieldModule_smul_apply, endFieldModule_smul_apply, map_smul]; rfl
     }
-    map_one' := by simp only [map_one, Module.End.one_apply]; rfl
-    map_mul' g h := by simp only [map_mul, Module.End.mul_apply]; rfl
+    map_one' := by simp only [map_one, one_apply_eq_self]; rfl
+    map_mul' g h := by simp only [map_mul, mul_apply_eq_comp]; rfl
   }
 
 @[simp] public theorem CFSG.endFieldRep_apply (g : G) (m : ρ.asModule) :

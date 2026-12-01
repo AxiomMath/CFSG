@@ -75,7 +75,7 @@ theorem nonempty_centralizer_mulEquiv (hQ : Q.Nondegenerate) {s : OGroup Q} (hs 
             (((p.2 : N ≃ₗ[ZMod 3] N) ⟨n, hn⟩ : N) : V) := by
           change (e.orthogonalGroupCongr (P p) : V ≃ₗ[ZMod 3] V) n = _
           rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
-          have hsnd : e.toLinearEquiv.symm n = (0, (⟨n, hn⟩ : N)) := by
+          have hsnd : e.symm n = (0, (⟨n, hn⟩ : N)) := by
             change (Submodule.prodEquivOfIsCompl C N hcompl).symm n = (0, (⟨n, hn⟩ : N))
             exact Submodule.prodEquivOfIsCompl_symm_apply_right C N hcompl (⟨n, hn⟩ : N)
           rw [hsnd, QuadraticMap.orthogonalGroupProd_apply]
@@ -101,10 +101,10 @@ theorem nonempty_centralizer_mulEquiv (hQ : Q.Nondegenerate) {s : OGroup Q} (hs 
           simpa only [Subgroup.coe_mul] using h'
         calc (s : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) c)
             = ((s : V ≃ₗ[ZMod 3] V) * (g : V ≃ₗ[ZMod 3] V)) c :=
-              (LinearEquiv.mul_apply _ _ _).symm
+              (mul_apply_eq_comp _ _ _).symm
           _ = ((g : V ≃ₗ[ZMod 3] V) * (s : V ≃ₗ[ZMod 3] V)) c := by rw [hgsL]
           _ = (g : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) c) :=
-              LinearEquiv.mul_apply _ _ _
+              mul_apply_eq_comp _ _ _
           _ = (g : V ≃ₗ[ZMod 3] V) c := by rw [mem_fixSp_iff.mp hc]
       have hgC : C.map (g : V →ₗ[ZMod 3] V) = C :=
         Submodule.eq_of_le_of_finrank_eq hgCl (by rw [LinearEquiv.finrank_map_eq])
@@ -115,7 +115,7 @@ theorem nonempty_centralizer_mulEquiv (hQ : Q.Nondegenerate) {s : OGroup Q} (hs 
         constructor
         · intro m₁
           rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply]
-          have hd : e.toLinearEquiv (m₁, 0) = (m₁ : V) := by
+          have hd : e (m₁, 0) = (m₁ : V) := by
             change (Submodule.prodEquivOfIsCompl C N hcompl) (m₁, 0) = (m₁ : V)
             rw [Submodule.coe_prodEquivOfIsCompl']
             simp
@@ -129,7 +129,7 @@ theorem nonempty_centralizer_mulEquiv (hQ : Q.Nondegenerate) {s : OGroup Q} (hs 
           exact (Submodule.prodEquivOfIsCompl_symm_apply_snd_eq_zero C N hcompl).mpr hmem
         · intro m₂
           rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply]
-          have hd : e.toLinearEquiv (0, m₂) = (m₂ : V) := by
+          have hd : e (0, m₂) = (m₂ : V) := by
             change (Submodule.prodEquivOfIsCompl C N hcompl) (0, m₂) = (m₂ : V)
             rw [Submodule.coe_prodEquivOfIsCompl']
             simp

@@ -87,7 +87,7 @@ private theorem GGSecFiveBPermUniLFrame.two_le_card_diagClass
     exact ⟨fun x y => Subtype.ext (by
       rw [Subgroup.mem_bot.mp x.2, Subgroup.mem_bot.mp y.2])⟩
   have : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hJq.2.toNontrivial
-  have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := inferInstance
+  have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := Quotient.instSubsingletonQuotient _
   exact not_subsingleton _ ‹Subsingleton (↥J ⧸ Subgroup.center ↥J)›
 
 private theorem diagClass_eq_of_inter_nonempty {F : Type} [Field F] {G : Type} [Group G]
@@ -230,7 +230,7 @@ private theorem GGSecFiveBPermUniLFrame.false_of_n_eq_zero
     exact ⟨fun x y => Subtype.ext (by
       rw [Subgroup.mem_bot.mp x.2, Subgroup.mem_bot.mp y.2])⟩
   have : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hJ.2.2.2.toNontrivial
-  have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := inferInstance
+  have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := Quotient.instSubsingletonQuotient _
   exact not_subsingleton _ ‹Subsingleton (↥J ⧸ Subgroup.center ↥J)›
 
 theorem GGSecFiveBPermUniLFrame.mem_centralizer_map_blockSU_of_const

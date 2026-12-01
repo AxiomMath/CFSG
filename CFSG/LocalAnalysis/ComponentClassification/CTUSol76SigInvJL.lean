@@ -19,7 +19,7 @@ theorem involutionOddCore_one_eq_bot_of_simple [IsSimpleGroup L] (heven : Even (
     Assembly.Dichotomy.involutionOddCore (1 : L) = ⊥ := by
   set O := Assembly.Dichotomy.involutionOddCore (1 : L) with hO
   have hOn : O.Normal := ⟨fun y hy g => ClassicalInvolution.Balance.conj_mem_involutionOddCore
-    (mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one])) hy⟩
+    (mem_centralizer_singleton_iff.mpr (Commute.one_right g)) hy⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal O with hb | ht
   · exact hb
   · exfalso
@@ -128,7 +128,7 @@ theorem isInvolutionCoreFree_of_psl34
   · subst hx1
     refine involutionOddCore_eq_bot_of_rigidAt hZ
       (involutionOddCore_one_eq_bot_of_simple (by rw [hcard]; decide)) (fun β _ hβ => ?_) H hH
-    exact MulEquiv.ext fun g => hβ g (mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one]))
+    exact MulEquiv.ext fun g => hβ g (mem_centralizer_singleton_iff.mpr (Commute.one_right g))
   · have hsF := GrSLit.isSimpleGroup_generalizedFitting hnab hH
     have hnabF := GrSLit.exists_mul_ne_generalizedFitting hnab hH
     obtain ⟨eF⟩ := GrSLit.nonempty_generalizedFitting_equiv hnab hH

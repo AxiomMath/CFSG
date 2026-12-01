@@ -69,7 +69,7 @@ theorem exists_centralizer_map_eq_onM {S : Type} [Group S] [Finite S]
     refine mem_inf.mpr ⟨hmemP x, ?_⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
     rw [mem_centralizer_singleton_iff]
-    rw [← hφt, ← map_mul, ← map_mul, hx]
+    rw [← hφt, commute_iff_eq, ← map_mul, ← map_mul, hx.eq]
   · intro hy
     obtain ⟨hyP, hyc⟩ := mem_inf.mp hy
     have hw : g * y * g⁻¹ ∈ ONSchreier.Pv := mul_mem (mul_mem hg hyP) (inv_mem hg)

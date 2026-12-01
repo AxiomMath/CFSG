@@ -69,31 +69,31 @@ instance neZero_rank_F4 : NeZero Tag.F4.rank := ⟨by decide⟩
 
 theorem f4M01 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 0 1 = 3 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     RootWalk.coxeterOrder_eq_braidLength]
   decide
 
 theorem f4M10 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 1 0 = 3 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     RootWalk.coxeterOrder_eq_braidLength]
   decide
 
 theorem f4M12 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 1 2 = 4 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     RootWalk.coxeterOrder_eq_braidLength]
   decide
 
 theorem f4M23 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 2 3 = 3 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     RootWalk.coxeterOrder_eq_braidLength]
   decide
 
 theorem f4M32 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 3 2 = 3 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     RootWalk.coxeterOrder_eq_braidLength]
   decide
 
@@ -114,7 +114,7 @@ theorem f4M_commute
   all_goals first
     | exact absurd rfl ‹_›
     | simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-          TauCeti.coxeterMatrixOfCartanMatrix_apply, RootWalk.coxeterOrder_eq_braidLength]
+          CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, RootWalk.coxeterOrder_eq_braidLength]
       decide
 
 theorem fin_f4_cases : ∀ i : Fin Tag.F4.rank, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by decide

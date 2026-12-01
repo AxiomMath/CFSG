@@ -91,7 +91,7 @@ theorem card_centralizer_conj {C : Type*} [Group C] (g c : C) :
       calc g * (y * c) * g⁻¹ = g * y * g⁻¹ * (g * c * g⁻¹) := by group
         _ = g * c * g⁻¹ * (g * y * g⁻¹) := h
         _ = g * (c * y) * g⁻¹ := by group
-    simpa using h'
+    rwa [mul_left_inj, mul_right_inj] at h'
 
 theorem sixteen_dvd_seven_pow_sq_sub_one' (f : ℕ) : 2 ^ 4 ∣ (7 ^ f) ^ 2 - 1 := by
   have h := Nat.sub_dvd_pow_sub_pow (7 ^ 2) 1 f

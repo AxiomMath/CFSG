@@ -193,7 +193,7 @@ theorem eq_one_or_eq_transvection (hB : B.IsAlt) (hBn : B.Nondegenerate)
     have hadj : ∀ v u, B (((g : V →ₗ[ZMod 2] V) - 1) v) u =
         B v (((g : V →ₗ[ZMod 2] V) - 1) u) := by
       intro v u
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, LinearMap.sub_apply,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearMap.sub_apply,
         apply_adjoint hg hg2]
     have hBb : ∀ v, B v b = B (((g : V →ₗ[ZMod 2] V) - 1) v) w := fun v => by
       rw [hadj, hw]
@@ -207,7 +207,7 @@ theorem eq_one_or_eq_transvection (hB : B.IsAlt) (hBn : B.Nondegenerate)
       · exact h
     refine ⟨b, hb, gl_ext fun v => ?_⟩
     have hgv : (g : V →ₗ[ZMod 2] V) v = v + ((g : V →ₗ[ZMod 2] V) - 1) v := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, add_sub_cancel]
+      rw [LinearMap.sub_apply, one_apply_eq_self, add_sub_cancel]
     rw [hgv, binarySymplecticTransvection_apply, hBb]
     rcases hval v with h' | h'
     · rw [h', map_zero, LinearMap.zero_apply, zero_smul]

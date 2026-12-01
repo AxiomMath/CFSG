@@ -313,8 +313,8 @@ variable {K : Type} [Field K] {f : ℕ}
 
 @[expose] def rootGL (t : K) : GL (Fin 3) K :=
   ⟨!![1, t, 0; 0, 1, 0; 0, 0, 1], !![1, -t, 0; 0, 1, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_rootGL (t : K) :
     ((rootGL t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, t, 0; 0, 1, 0; 0, 0, 1] :=
@@ -324,7 +324,7 @@ theorem rootGL_add (s t : K) : rootGL (s + t) = rootGL s * rootGL t := by
   apply Units.ext
   rw [Units.val_mul, coe_rootGL, coe_rootGL, coe_rootGL]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, add_comm]
+  fin_cases i <;> fin_cases j <;> simp [add_comm]
 
 theorem rootGL_zero : rootGL (0 : K) = 1 := by
   apply Units.ext
@@ -344,7 +344,7 @@ theorem diagUnits_conj_rootGL (a b c : Kˣ) (t : K) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagUnits_eq, coe_diagUnits_eq, coe_rootGL, coe_rootGL]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]; ring
+  fin_cases i <;> fin_cases j <;> simp; ring
 
 theorem rootGL_mem_slPi (q : ℕ) (t : K) : rootGL t ∈ slPi true 3 q K := by
   rw [mem_slPi_true, coe_rootGL, det_fin_three]

@@ -39,7 +39,7 @@ theorem le_fixV_of_perfect {N : Subgroup (MulAut M)} {W C : Subgroup M} (hp : �
   have hgc : (⟨g, hg⟩ : ↥N) ∈ commutator ↥N := by
     rw [htop]
     exact Subgroup.mem_top _
-  have hk : (⟨g, hg⟩ : ↥N) ∈ f.ker := Abelianization.commutator_subset_ker f hgc
+  have hk : (⟨g, hg⟩ : ↥N) ∈ f.ker := Group.Abelianization.commutator_le_ker f hgc
   exact mul_inv_eq_one.mp hk
 
 theorem mem_fixV_of_mem_normalizer {N : Subgroup (MulAut M)} {n : MulAut M}

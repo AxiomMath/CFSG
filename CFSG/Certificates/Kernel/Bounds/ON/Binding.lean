@@ -15,8 +15,8 @@ theorem rels_eq : TauCeti.Sporadic.onanPresentation.relatorLetters = rels := by
     TauCeti.Sporadic.onanPresentation_transcribed]
   simp [FreeGroup.invRev, rels]
 
-theorem gens_eq : TauCeti.Sporadic.onanPresentation.generatorCount = 7 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.onanPresentation_generatorNames]
+theorem gens_eq : TauCeti.Sporadic.onanPresentation.generatorCount = 7 :=
+  TauCeti.Sporadic.onanPresentation_generatorCount
 
 theorem rels_T1_tau : KB.relsOk CFSG.KBData.ON_T1v.R (nat_lit 29) T1.amap TauCeti.Sporadic.onanPresentation.relatorLetters = true := by
   rw [rels_eq]; exact T1.rels_ok

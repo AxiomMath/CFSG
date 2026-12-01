@@ -662,9 +662,11 @@ theorem _root_.CFSG.ComponentClassification.RankTwoClassical.JData.map_mulEquiv
     constructor
     · intro h
       have := congrArg φ.symm h
+      show φ.symm a * u = u * φ.symm a
       simpa using this
     · intro h
       have := congrArg φ h
+      show a * φ u = φ u * a
       simpa using this
   have hconj : ∀ b : G, b * φ p * b⁻¹ = φ (φ.symm b * p * (φ.symm b)⁻¹) := fun b => by
     simp [map_mul, map_inv]

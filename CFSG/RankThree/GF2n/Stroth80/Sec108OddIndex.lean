@@ -44,7 +44,7 @@ theorem Sec108Data.exists_phi_nu (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1
         group)
     have hw1 : AM.φ ⟨w, hwH⟩ = 1 := (AM.φ_ker _).mpr hw
     have h2 := congrArg (fun g : ↥(H0 M Z) => AM.φ g e) h1
-    simpa only [map_mul, LinearEquiv.mul_apply, hw1, LinearEquiv.coe_one, id_eq] using h2
+    simpa only [map_mul, mul_apply_eq_comp, hw1, FunLike.coe_one_eq_id, id_eq] using h2
   have hφy : ∀ e, AM.φ ⟨y, hyH⟩ e = e + c • D.nu AM e := fun e => by
     have h := LinearMap.congr_fun hcy e
     simpa using h
@@ -94,7 +94,7 @@ private theorem nuMul_mul (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.Action
   refine D.eq_of_smul_nu AM fun x => ?_
   obtain ⟨e, rfl⟩ := (AM.φ ⟨((d * d' : ↥(H0 M Z ⊓ Subgroup.normalizer
     ((Y ⊔ Q : Subgroup G) : Set G))) : G), (d * d').2.1⟩).surjective x
-  rw [← D.nuMul_spec, hmul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, D.nuMul_spec AM d',
+  rw [← D.nuMul_spec, hmul, mul_apply_eq_comp, mul_apply_eq_comp, D.nuMul_spec AM d',
     map_smul, D.nuMul_spec AM d, smul_smul, Units.val_mul, mul_comm (D.nuMul AM d' : AM.K)]
 
 private theorem matV_incl_mul (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
@@ -150,7 +150,7 @@ theorem Sec108Data.oddChar_eq_one_of_mem_Q (D : Sec108Data hc t Y)
     D.oddChar AM d = 1 := by
   have h1 : AM.φ ⟨d, d.2.1⟩ = 1 := (AM.φ_ker _).mpr hdQ
   have hfix : ∀ e ∈ AM.Vsp hc t, AM.φ ⟨d, d.2.1⟩ e = e := fun e _ => by
-    rw [h1, LinearEquiv.coe_one, id_eq]
+    rw [h1, FunLike.coe_one_eq_id, id_eq]
   have hpres : ∀ e ∈ AM.Vsp hc t, AM.φ ⟨d, d.2.1⟩ e ∈ AM.Vsp hc t := fun e he => by
     rw [hfix e he]
     exact he
@@ -162,7 +162,7 @@ theorem Sec108Data.oddChar_eq_one_of_mem_Q (D : Sec108Data hc t Y)
       push Not at h
       exact D.nu_ne_zero AM (LinearMap.ext h)
     have h := D.oddChar_snd AM d e₀
-    rw [h1, LinearEquiv.coe_one, id_eq, id_eq] at h
+    rw [h1, FunLike.coe_one_eq_id, id_eq, id_eq] at h
     have h' : ((D.oddChar AM d).2 : AM.K) • D.nu AM e₀ = (1 : AM.K) • D.nu AM e₀ := by
       rw [one_smul]
       exact h.symm

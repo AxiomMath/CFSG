@@ -118,6 +118,7 @@ theorem conj5 (h : IsDoubleCoverA7 π z) (T : Sylow 2 (MulAut E)) :
         · rw [Subgroup.mem_centralizer_singleton_iff]
           exact hcomm y hy
         · rw [Subgroup.mem_centralizer_singleton_iff]
+          exact Commute.refl f
       exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hx')).symm
     have hcentral : ∀ w : Perm (Fin 7), w ∈ (T' : Subgroup (Perm (Fin 7))) →
         (∀ x ∈ (T' : Subgroup (Perm (Fin 7))), w * x = x * w) →

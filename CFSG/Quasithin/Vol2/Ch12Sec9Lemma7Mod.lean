@@ -142,7 +142,7 @@ theorem card_conjClosure_eq (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38Fo
         obtain ⟨x', hx'⟩ := (hmemorb y).1 hy
         refine (hmemorb _).2 ⟨x * x', ?_⟩
         rw [map_mul, MulAut.mul_apply, hx']
-        try rfl
+        rfl
       exact h1 ⟨w, hw, rfl⟩
     let φ : ↥U →* ↥K :=
       ((secMk (Subgroup.normalizer (V₁ : Set G)) V₁).comp (Subgroup.inclusion hUN)).codRestrict
@@ -206,7 +206,7 @@ theorem card_conjClosure_eq (h1222 : Stmt12_2_2) (h37 : A37ForSQTK) (h38 : A38Fo
     have horb : orbitOf G' v = MulAction.orbit ↥H v := by
       ext w
       rw [hmemorb, MulAction.mem_orbit_iff]
-      try rfl
+      rfl
     rw [horb, Nat.card_coe_set_eq, ← MulAction.index_stabilizer]
     have hTS : T.subgroupOf H ≤ MulAction.stabilizer ↥H v := by
       intro x hx

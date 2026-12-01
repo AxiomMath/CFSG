@@ -64,7 +64,7 @@ theorem range_finiteOrderEigenprojection {V : Type*} [AddCommGroup V] [Module �
   · rintro _ ⟨v, rfl⟩
     rw [Module.End.mem_eigenspace_iff]
     have e := congrArg (fun F : Module.End ℂ V => F v) heig
-    simpa only [Module.End.mul_apply, LinearMap.smul_apply] using e
+    simpa only [mul_apply_eq_comp, LinearMap.smul_apply] using e
   · intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv
     refine ⟨v, ?_⟩
@@ -73,7 +73,7 @@ theorem range_finiteOrderEigenprojection {V : Type*} [AddCommGroup V] [Module �
       induction j with
       | zero => simp
       | succ j ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, LinearMap.smul_apply, hv, smul_smul,
+        rw [pow_succ', mul_apply_eq_comp, ih, LinearMap.smul_apply, hv, smul_smul,
           Units.inv_mul, one_smul]
     rw [hP, finiteOrderEigenprojection, cyclicOperatorAverage, LinearMap.smul_apply,
       LinearMap.sum_apply, Finset.sum_congr rfl fun j _ => hpow j, Finset.sum_const,

@@ -18,7 +18,7 @@ theorem lift_image_of_valid {Q : RawSchreierDatum n} {φ : K →* Equiv.Perm (Fi
   have all : ∀ a : ℕ, ∀ j : Fin Q.strongCount, j.val = a → φ (Q.lift U j) = Q.strong.get j := by
     intro a
     induction a using Nat.strong_induction_on with
-    | h a ih =>
+    | ind a ih =>
       intro j hja
       by_cases hj : j.val < Q.originalCount
       · have hcast : Fin.castLE Q.originalCount_le ⟨j.val, hj⟩ = j := Fin.ext rfl

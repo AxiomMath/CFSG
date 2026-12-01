@@ -122,7 +122,7 @@ theorem mem_sl2Range_iff_map_eq {τ : K ≃+* K} {F : Subfield K} (hFτ : ∀ x,
   · rintro ⟨z, rfl⟩
     ext i j
     rw [Matrix.map_apply]
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (hFτ _).1 (z.1 i j).2
   · intro h
     have hfix : ∀ i j, τ (y.1 i j) = y.1 i j := fun i j => congrFun (congrFun h i) j

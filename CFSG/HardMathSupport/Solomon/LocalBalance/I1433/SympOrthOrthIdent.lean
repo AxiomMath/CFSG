@@ -131,9 +131,9 @@ theorem reciprocalPolynomial_quadratic {K : Type} [Field K] :
     ext n
     rw [coeff_reverse, hnd]
     rcases n with _ | _ | _ | n
-    · rw [revAt_le (by norm_num)]; try simp [coeff_X, coeff_one]
+    · rw [revAt_le (by norm_num)]; simp [coeff_X, coeff_one]
     · rw [revAt_le (by norm_num)]
-    · rw [revAt_le (by norm_num)]; try simp [coeff_X, coeff_one]
+    · rw [revAt_le (by norm_num)]; simp [coeff_X, coeff_one]
     · rw [revAt_eq_self_of_lt (by omega)]
   rw [reciprocalPolynomial, hc, hrev]
   simp

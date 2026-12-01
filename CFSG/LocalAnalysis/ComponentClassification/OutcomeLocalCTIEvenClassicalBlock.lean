@@ -20,13 +20,15 @@ theorem map_centralizer_mulEquiv {T X : Type*} [Group T] [Group X] (e : T ≃* X
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    exact hx.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [mem_centralizer_singleton_iff] at hy
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
     apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
+    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
+    exact hy.eq
 
 theorem no_component_centralizer_of_mulEquiv {T X : Type*} [Group T] [Group X] (e : T ≃* X)
     (hX : ∀ x : X, orderOf x = 2 → ∀ B : Subgroup (centralizer ({x} : Set X)),

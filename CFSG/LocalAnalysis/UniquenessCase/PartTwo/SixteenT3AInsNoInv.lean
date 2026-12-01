@@ -120,7 +120,7 @@ theorem s16t_a_false_of_inverted {T : Type} [CommGroup T] [Finite T] (hT : ∀ v
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hrk : rk T = 2 * padicValNat 2 (Nat.card s.range) := by
     unfold rk
-    rw [hcard, heq, ← pow_two, padicValNat.pow]
+    rw [hcard, heq, ← pow_two, Nat.padicValNat_def, Nat.multiplicity_pow, Nat.padicValNat_def]
   rw [hrk] at hodd
   exact (Nat.not_even_iff_odd.2 hodd) (even_two_mul _)
 

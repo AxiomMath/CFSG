@@ -56,8 +56,8 @@ theorem spRho_apply (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) (l : ZMod 2) (
   rfl
 
 theorem spRho_mem_isometryGroup (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) (l : ZMod 2) :
-    spRho hβ hcd l ∈ TauCeti.BilinForm.isometryGroup β := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    spRho hβ hcd l ∈ LinearMap.BilinForm.isometryGroup β := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   have hdc : β d c = 0 := by rw [isAlt_symm hβ, hcd]
   have hs : ∀ u w : V, β u w = β w u := isAlt_symm hβ
@@ -90,7 +90,7 @@ theorem spRho_mul (hβ : β.IsAlt) {c d d' : V} (hcd : β c d = 0) (hcd' : β c 
     spRho hβ hcd l * spRho hβ hcd' l' = spRho hβ h (l + l' + β d d') := by
   have hdc' : β d' c = 0 := by rw [isAlt_symm hβ, hcd']
   ext x
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change spRhoLin β c d l (spRhoLin β c d' l' x) = spRhoLin β c (d + d') _ x
   have e1 : β (spRhoLin β c d' l' x) c = β x c := spRhoLin_apply_c hβ hcd' l' x
   have e2 : β (spRhoLin β c d' l' x) d = β x d + β x c * β d' d := by
@@ -105,25 +105,25 @@ theorem spRho_add_self (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) (l : ZMod 2
     (h : β c (d + c) = 0) : spRho hβ h l = spRho hβ hcd l := by
   ext x
   rw [spRho_apply, spRho_apply, map_add]
-  match_scalars <;> (ring_nf; try reduce_mod_char)
+  match_scalars <;> ring_nf; reduce_mod_char
 
 theorem conj_spRho (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) (l : ZMod 2)
-    {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.BilinForm.isometryGroup β)
+    {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ LinearMap.BilinForm.isometryGroup β)
     (h : β (g c) (g d) = 0) :
     g * spRho hβ hcd l * g⁻¹ = spRho hβ h l := by
-  have hg' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hg
+  have hg' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
   have e1 : ∀ x u, β (g⁻¹ x) u = β x (g u) := fun x u => by
     rw [← hg' (g⁻¹ x) u, show g (g⁻¹ x) = x from g.apply_symm_apply x]
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, spRho_apply, spRho_apply, map_add, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, spRho_apply, spRho_apply, map_add, map_add,
     map_smul, map_smul, show g (g⁻¹ x) = x from g.apply_symm_apply x, e1, e1]
 
 theorem conj_spTransvection (hβ : β.IsAlt) (c : V) {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup β) :
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) :
     g * spTransvection β hβ c * g⁻¹ = spTransvection β hβ (g c) := by
-  have hg' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hg
+  have hg' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, spTransvection_apply, spTransvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, spTransvection_apply, spTransvection_apply,
     map_add, map_smul, show g (g⁻¹ x) = x from g.apply_symm_apply x]
   rw [← hg' (g⁻¹ x) c, show g (g⁻¹ x) = x from g.apply_symm_apply x]
 
@@ -148,7 +148,7 @@ theorem spTransvection_mem_U (hβ : β.IsAlt) (c : V) :
 theorem spRho_one_eq (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) :
     spRho hβ hcd 1 = spRho hβ hcd 0 * spTransvection β hβ c := by
   ext x
-  simp only [LinearEquiv.mul_apply, spTransvection_apply, spRho_apply, map_add, map_smul,
+  simp only [mul_apply_eq_comp, spTransvection_apply, spRho_apply, map_add, map_smul,
     hβ.self_eq_zero, hcd]
   match_scalars <;> (ring_nf)
 

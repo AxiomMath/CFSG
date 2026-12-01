@@ -20,7 +20,7 @@ theorem frobSL_up (t : F4) : frobSL (up t) = up (t ^ 2) := by
   apply Subtype.ext
   rw [frobSL, Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [up, frobenius_def, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [up, frobenius_def]
 
 theorem exists_sq_ne : ∃ t : F4, t ^ 2 ≠ t := by
   classical

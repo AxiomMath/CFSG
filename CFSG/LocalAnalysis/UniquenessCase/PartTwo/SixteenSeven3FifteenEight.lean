@@ -108,9 +108,9 @@ theorem s16c167_card_le_four_of_aut_E9 {E : Type} [Group E] [Finite E]
     have hC4 : Nat.card ↥(Subgroup.centralizer ({x} : Set (GL (Fin 2) (ZMod 3)))) = 4 := by
       rw [Nat.card_congr
         (Equiv.subtypeEquivRight fun z => Subgroup.mem_centralizer_singleton_iff)]
-      rw [Nat.card_eq_fintype_card]
-      exact s16c167_gl23_card_centralizer x
+      have h4 := s16c167_gl23_card_centralizer x
         ⟨by simpa [pow_two] using hSexp x hxS, hx1⟩ hnotcen
+      rwa [Fintype.card_eq_nat_card] at h4
     have hle := Nat.card_le_card_of_injective
       (fun z : ↥S =>
         (⟨z.1, hSle z.2⟩ : ↥(Subgroup.centralizer ({x} : Set (GL (Fin 2) (ZMod 3))))))
@@ -146,8 +146,10 @@ theorem s16c167_exists_injective_aut_of_selfCentralizing {H : Type} [Group H] {F
 private theorem s16c167_padicValNat_two_le_two {n : ℕ} (hpos : 0 < n) (h4 : n ≤ 4) :
     padicValNat 2 n ≤ 2 := by
   by_contra h
-  have h3 : 3 ≤ padicValNat 2 n := not_le.1 h
-  have hdvd : 2 ^ 3 ∣ n := (padicValNat_dvd_iff_le (p := 2) hpos.ne').mpr h3
+  have h3 : 3 ≤ multiplicity 2 n := by
+    rw [← Nat.padicValNat_def]
+    exact not_le.1 h
+  have hdvd : 2 ^ 3 ∣ n := (Nat.pow_dvd_iff_le_multiplicity (p := 2) (by norm_num) hpos.ne').mpr h3
   have h8 : 8 ≤ n := by simpa using Nat.le_of_dvd hpos hdvd
   omega
 

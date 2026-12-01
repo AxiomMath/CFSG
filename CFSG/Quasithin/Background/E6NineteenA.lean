@@ -176,7 +176,7 @@ theorem eq_one_of_charTwo (hZ : Subgroup.center X = ⊥) {S : Subgroup X} (hS : 
   have hmemC : ∀ φ : MulAut X, φ t = t → ∀ c ∈ C, φ c ∈ C := by
     intro φ hφ c hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← hφ, ← map_mul, ← map_mul, hc]
+    simpa [hφ] using hc.map φ
   let δC : MulAut ↥C :=
     { toFun := fun c => ⟨δ (c : X), hmemC δ hδt c c.2⟩
       invFun := fun c => ⟨δ⁻¹ (c : X), hmemC δ⁻¹ hδt' c c.2⟩

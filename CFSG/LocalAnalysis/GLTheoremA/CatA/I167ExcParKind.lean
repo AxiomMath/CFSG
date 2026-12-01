@@ -11,6 +11,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I167
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
+open scoped Pointwise
+
 
 theorem exc_component_finite {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) :
     Ψ.Finite :=

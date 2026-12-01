@@ -56,7 +56,7 @@ theorem permAut_conj_piAut (σ : Equiv.Perm (Fin m)) (g : Fin m → (W ≃ₗ[K]
       piAut K W m (fun j => g (σ⁻¹ j)) := by
   rw [← map_inv]
   ext x j
-  simp only [LinearEquiv.mul_apply, permAut_apply, piAut_apply, inv_inv,
+  simp only [mul_apply_eq_comp, permAut_apply, piAut_apply, inv_inv,
     Equiv.Perm.coe_inv, Equiv.apply_symm_apply]
 
 theorem coordAut_injective : Function.Injective (coordAut (K := K) (R := R) (W := W) ψ) := by
@@ -135,14 +135,14 @@ theorem powPi_apply (h : W ≃ₗ[K] W) (hh : h ^ p = 1) (a : Multiplicative (Fi
 end Torus
 
 theorem mem_commutator_of_pow_eq_one {G : Type*} [Group G] {H : Subgroup G}
-    (hab : ∀ x : Abelianization H, x ^ 2 = 1) {p : ℕ} (hp : Odd p) {g : G} (hg : g ∈ H)
+    (hab : ∀ x : Group.Abelianization H, x ^ 2 = 1) {p : ℕ} (hp : Odd p) {g : G} (hg : g ∈ H)
     (hgp : g ^ p = 1) : g ∈ ⁅H, H⁆ := by
-  have h1 : Abelianization.of (⟨g, hg⟩ : H) = 1 :=
+  have h1 : Group.Abelianization.of (⟨g, hg⟩ : H) = 1 :=
     eq_one_of_sq_eq_one_of_pow_eq_one hp (hab _) (by
       rw [← map_pow]
-      convert map_one Abelianization.of
+      convert map_one Group.Abelianization.of
       exact Subtype.ext hgp)
-  rw [← MonoidHom.mem_ker, Abelianization.ker_of] at h1
+  rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of] at h1
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h1, rfl⟩
 
@@ -166,7 +166,7 @@ theorem eq_one_of_mem_scalars_of_pow {K V : Type*} [Field K] [AddCommGroup V] [M
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, hc, map_smul, ih, smul_smul, ← pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, ← pow_succ']
   have hp1 : c ^ p = 1 := by
     have h := hpow p v₀
     rw [hgp] at h
@@ -219,7 +219,7 @@ open CFSG.RankThree.OrthogonalInvolutions in
 theorem coordAut_swap_mem_orthDerived [Finite K] [FiniteDimensional K V] [CharP K 2]
     [Nontrivial W] (hQ : (polarBilin Q).Nondegenerate) (hQW : (polarBilin QW).Nondegenerate)
     (hψ : ∀ v, Q v = QR (ψ v).1 + ∑ i, QW ((ψ v).2 i))
-    (hcard : Nat.card (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)) ≤ 2)
+    (hcard : Nat.card (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)) ≤ 2)
     {i j : Fin m} (hij : i ≠ j) :
     coordAut ψ (permAut K W m (Equiv.swap i j)) ∈ orthDerived Q := by
   classical
@@ -283,17 +283,17 @@ theorem coordAut_swap_mem_orthDerived [Finite K] [FiniteDimensional K V] [CharP 
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) :=
     Finite.of_injective (fun g : V ≃ₗ[K] V => (g : V → V)) DFunLike.coe_injective
-  have : Finite (Abelianization O) :=
-    Finite.of_surjective (Abelianization.of : O →* Abelianization O) QuotientGroup.mk_surjective
-  have hmem : ∀ g (hg : g ∈ O), Abelianization.of (⟨g, hg⟩ : O) = 1 → g ∈ ⁅O, O⁆ := by
+  have : Finite (Group.Abelianization O) :=
+    Finite.of_surjective (Group.Abelianization.of : O →* Group.Abelianization O) QuotientGroup.mk_surjective
+  have hmem : ∀ g (hg : g ∈ O), Group.Abelianization.of (⟨g, hg⟩ : O) = 1 → g ∈ ⁅O, O⁆ := by
     intro g hg h1
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of] at h1
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of] at h1
     rw [← Subgroup.map_subtype_commutator]
     exact ⟨_, h1, rfl⟩
-  have ha : Abelianization.of (⟨s, hsO⟩ : O) ≠ 1 := fun h => hns (hmem s hsO h)
-  have hb : Abelianization.of (⟨r₀, hr₀O⟩ : O) ≠ 1 := fun h => hr₀Ω (hNΩ (hmem r₀ hr₀O h))
+  have ha : Group.Abelianization.of (⟨s, hsO⟩ : O) ≠ 1 := fun h => hns (hmem s hsO h)
+  have hb : Group.Abelianization.of (⟨r₀, hr₀O⟩ : O) ≠ 1 := fun h => hr₀Ω (hNΩ (hmem r₀ hr₀O h))
   have hab := eq_of_ne_one_of_card_le_two hcard ha hb
-  have h1 : Abelianization.of ((⟨s, hsO⟩ : O) * (⟨r₀, hr₀O⟩ : O)⁻¹) = 1 := by
+  have h1 : Group.Abelianization.of ((⟨s, hsO⟩ : O) * (⟨r₀, hr₀O⟩ : O)⁻¹) = 1 := by
     rw [map_mul, map_inv, hab, mul_inv_cancel]
   have h3 : s * r₀⁻¹ ∈ omegaGroup Q hQ := hNΩ (hmem _ (mul_mem hsO (inv_mem hr₀O)) h1)
   apply hr₀Ω
@@ -329,8 +329,8 @@ theorem orthogonal_repeated_summands_actual_central_cover_local_rank {G : Type*}
   have : NeZero p := ⟨hp.ne_zero⟩
   have hh : h ^ p = 1 := by rw [← hho, pow_orderOf_eq_one]
   set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
-  have hab : (∀ x : Abelianization O, x ^ 2 = 1) ∧
-      (ringChar K = 2 → Nat.card (Abelianization O) ≤ 2) := by
+  have hab : (∀ x : Group.Abelianization O, x ^ 2 = 1) ∧
+      (ringChar K = 2 → Nat.card (Group.Abelianization O) ≤ 2) := by
     by_cases hK : ringChar K = 2
     · obtain ⟨P, s, hP, hs, hA, hdim⟩ := hchar2 hK
       have : CharP K 2 := ringChar.of_eq hK
@@ -553,7 +553,7 @@ theorem orthogonal_repeated_summands_actual_central_cover_local_rank {G : Type*}
           Pi.single_eq_same, map_smul, Prod.smul_snd, Pi.smul_apply, hg₀, Pi.mul_apply,
           Pi.inv_apply, Pi.mulSingle_eq_same, Pi.mulSingle_eq_of_ne h01,
           Pi.mulSingle_eq_of_ne (Ne.symm h02), Pi.mulSingle_eq_of_ne (Ne.symm h12), inv_one,
-          mul_one, LinearEquiv.coe_one, id_eq] at e0 e2
+          mul_one, FunLike.coe_one_eq_id, id_eq] at e0 e2
         have e3 : w = -w := by
           have : ν w = -w := rfl
           rw [this] at e0

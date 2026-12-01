@@ -189,13 +189,13 @@ theorem false_of_hom_nonzero [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G,
       simp [commutatorElement_def]
     rw [this]
     exact S.comm_mem (mem_centralizer_singleton_iff.1 a.2) (mem_centralizer_singleton_iff.1 b.2)
-  have hψ : (Abelianization.of : centralizer ({t} : Set G) →* _) ⟨t, htM⟩ ≠ 1 := by
+  have hψ : (Group.Abelianization.of : centralizer ({t} : Set G) →* _) ⟨t, htM⟩ ≠ 1 := by
     intro h
     have h2 : (⟨t, htM⟩ : centralizer ({t} : Set G)) ∈
         commutator ↥(centralizer ({t} : Set G)) := (QuotientGroup.eq_one_iff _).1 h
     exact S.t_not_mem (hcomm h2)
   obtain ⟨g, hgt, hgP⟩ := exists_conj_ne_centralizing hnonab S.t_sq hP htP hPt
-    (Abelianization.of : centralizer ({t} : Set G) →* _) hψ
+    (Group.Abelianization.of : centralizer ({t} : Set G) →* _) hψ
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right S.t_sq
   have hv2 : (g * t * g⁻¹) * (g * t * g⁻¹) = 1 := by
     calc (g * t * g⁻¹) * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group

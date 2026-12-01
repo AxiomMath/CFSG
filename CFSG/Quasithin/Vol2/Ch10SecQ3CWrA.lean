@@ -23,6 +23,7 @@ theorem eq_one_of_forall_commute_aFive {z : AFive} (h : ∀ a : AFive, z * a = a
   exact Subtype.ext (CFSG.Quasithin.SteinbergCB.conjPerm_injective (by norm_num) h1)
 
 theorem eq_one_or_injective_aFive (f : AFive →* AFive) : f = 1 ∨ Function.Injective f := by
+  have : IsSimpleGroup AFive := alternatingGroup.isSimpleGroup (by simp)
   rcases (f.normal_ker).eq_bot_or_eq_top with h | h
   · exact Or.inr ((MonoidHom.ker_eq_bot_iff f).mp h)
   · left

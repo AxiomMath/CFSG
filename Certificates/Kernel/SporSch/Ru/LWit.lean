@@ -116,7 +116,7 @@ theorem v_eq {i : Nat} (hi : i < 3) : ruVpA (prK i) = unpack 4060 12 (QT (14 * i
     exact h
   have h0 : unpack 4060 12 (QT (14 * i + 0)) = idA 4060 := by
     rw [idA_eq, ← Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (EC.all i hi)).1]
-    all_goals rfl
+    rfl
   have := pow_chain (Q := fun q => QT (14 * i + q)) h0 hq 13 (Nat.le_refl 13)
   rw [ruVpA, x3_eq hi]
   exact this
@@ -164,7 +164,7 @@ theorem facts : ruChainOK 4060 (ruField4060 5) 3 6 ruLChainBase ruLChainDerivati
       exact h
     have h0 : unpack 4060 12 (WT (9 * i + 0)) = idA 4060 := by
       rw [idA_eq, ← Nat.eq_of_beq_eq_true h3]
-      all_goals rfl
+      rfl
     have := pow_chain (Q := fun q => WT (9 * i + q)) h0 hw 8 (Nat.le_refl 8)
     rw [show (256 : Nat) = 32 * 8 from rfl, this, idA_eq, ← Nat.eq_of_beq_eq_true h5]
     exact eqA_self _

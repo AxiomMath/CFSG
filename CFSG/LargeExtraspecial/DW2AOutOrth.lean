@@ -33,7 +33,7 @@ theorem statedClassicalModel_of_lieModel {X : Type} [Group X] {t : StatedLieTag}
 
 theorem card_outer_matrixProjectiveDerived_dvd_two {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ 1) {d : ℕ} (Q : QuadraticForm K (Fin d → K)) (hQ : ∃ v, Q v ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (hE : matrixProjectiveImage Q = ⊤) :
     Nat.card (Outer (matrixProjectiveDerived Q)) ∣ 2 := by
   have hk : (matrixProjectiveImage Q).index = 1 := by rw [hE, Subgroup.index_top]
@@ -41,9 +41,9 @@ theorem card_outer_matrixProjectiveDerived_dvd_two {K : Type} [Field K] [Finite 
   have ha : (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)).relIndex (isometryConjugationHom Q).range ∣ 2 := by
     refine (relIndex_inner_dvd Q).trans ?_
-    have hpos : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
-    rcases (show Nat.card (Abelianization (matrixIsometries Q)) = 1 ∨
-        Nat.card (Abelianization (matrixIsometries Q)) = 2 by omega) with h | h
+    have hpos : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
+    rcases (show Nat.card (Group.Abelianization (matrixIsometries Q)) = 1 ∨
+        Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 by omega) with h | h
     · rw [h]
       exact one_dvd 2
     · rw [h]
@@ -72,7 +72,7 @@ theorem isPGroup_outer_POmegaPlus {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n)
     (.inr (.inl rfl)) n 2 1 hT) K hK e).1
   have hE : matrixProjectiveImage (coordinateQuadPlus n K) = ⊤ := by
     rw [← hEA, (orthogonal_geometry_plus_point_family_orbit hT hK e).2.2.2.2.1 hn]
-  have hab' : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
+  have hab' : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
     rw [show coordinateQuadPlus n K = reindexQuadraticForm (plusIndexEquiv n) (quadPlus n K)
       from rfl, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
@@ -94,7 +94,7 @@ theorem isPGroup_outer_POmegaMinus {X : Type} [Group X] {n : ℕ}
     exact ((OrthogonalTail.orthogonal_geometry_tail_model_point_family_invariant X
       .POmegaMinus (.inr rfl) n 2 1 hT) hn1 K hK b c hirr).2
   have hab' :
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
     rw [show coordinateQuadMinus n K hn1 b c =
       reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c) from rfl,
       card_abelianization_matrixIsometries_reindex]

@@ -168,7 +168,7 @@ variable {K : Type} [Field K] {d : ℕ}
 theorem matrixLinearIso_conj (S A : GL (Fin d) K) :
     matrixLinearIso (S * A * S⁻¹) = linConj (matrixLinearIso S) (matrixLinearIso A) := by
   ext w
-  simp [linConj_apply, map_mul, map_inv, LinearEquiv.mul_apply]
+  simp [linConj_apply, map_mul, map_inv]
 
 theorem matrix_map_isometries (Q Q' : QuadraticForm K (Fin d → K)) (S : GL (Fin d) K) (ν : Kˣ)
     (hS : ∀ v, Q' (matrixLinearIso S v) = ν * Q v) :

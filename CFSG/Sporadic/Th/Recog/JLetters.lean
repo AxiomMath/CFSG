@@ -87,8 +87,8 @@ theorem wprod_hswJ (w : List (Fin 8 × Bool)) :
       group
 
 theorem hswJ_rel : ∀ w : List (Fin 8 × Bool),
-    w ∈ (TauCeti.Sporadic.Thompson.presentation.relators :
-      List (List (Fin 8 × Bool))) → wprod hswJ w = 1 := by
+    w ∈ TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord →
+      wprod hswJ w = 1 := by
   intro w hw
   rw [wprod_hswJ]
   have hfun : (fun i : ℕ => if h : i < 8 then Bridge.Th.imgGL i else 1) =

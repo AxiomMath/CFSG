@@ -361,7 +361,9 @@ theorem isLThreeFour_of_cycled {x y : G} {L₁ L₂ L₃ J : Subgroup G}
       Set (↥(Cg x) ⧸ GLAPPrimeCore 3 ↥(Cg x))) := by
     rintro _ ⟨⟨j, hjX⟩, hj, rfl⟩
     rw [CFSG.HardMathSupport.Solomon.UniquenessMaximal.centralizer_zpowers_eq_singleton,
-      Subgroup.mem_centralizer_singleton_iff, hyb, ← map_mul, ← map_mul]
+      Subgroup.mem_centralizer_singleton_iff, hyb]
+    change π ⟨j, hjX⟩ * π ⟨y, hyX⟩ = π ⟨y, hyX⟩ * π ⟨j, hjX⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hJy (Subgroup.mem_subgroupOf.1 hj)))
   have hJtC : Jt ≤ C := le_inf (hsup ▸ barX_mono hJ123) hJtcent

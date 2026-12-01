@@ -212,7 +212,8 @@ theorem IsClassicalMember3.of_witness [Finite Y] {z : Y} {J : Subgroup Y} (hz : 
       by_contra hcon
       rw [not_nontrivial_iff_subsingleton] at hcon
       have : Subsingleton ((J ⧸ classicalInvolutionOddCore J) ⧸
-          Subgroup.center (J ⧸ classicalInvolutionOddCore J)) := inferInstance
+          Subgroup.center (J ⧸ classicalInvolutionOddCore J)) :=
+        Quotient.instSubsingletonQuotient _
       exact (not_nontrivial_iff_subsingleton.mpr this) hsimple.toNontrivial
     exact (Group.IsSolvable.commutator_lt_top_of_nontrivial _).ne hperf
 

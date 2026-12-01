@@ -57,7 +57,7 @@ theorem h1_four {K : Type*} [Group K] {M : Type*} [AddCommGroup M]
         apply LinearMap.ext
         intro x
         have h1 : θ k (θ k⁻¹ (e.symm x)) = e.symm x := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rfl
         simp [h1]
       rw [this]

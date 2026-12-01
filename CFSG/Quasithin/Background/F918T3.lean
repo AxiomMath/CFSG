@@ -95,7 +95,7 @@ theorem z35_centralizes (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) {a l : MulAut X}
     have hmem : (⟨x, hx⟩ : ↥Lb) ∈ commutator ↥Lb := by
       rw [Group.isPerfect_def.mp h.quasi.1]
       exact Subgroup.mem_top _
-    exact Abelianization.commutator_subset_ker φ hmem
+    exact Group.Abelianization.commutator_le_ker φ hmem
   have hc1 : z * x * z⁻¹ * x⁻¹ = 1 :=
     congrArg (fun w : ↥(Subgroup.center ↥Lb) => ((w : ↥Lb) : MulAut X)) hφ
   calc z * x = (z * x * z⁻¹ * x⁻¹) * (x * z) := by group

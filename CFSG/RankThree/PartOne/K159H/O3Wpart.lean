@@ -88,9 +88,9 @@ variable (qA S) in
   mul_mem' := by
     rintro a b ⟨h₁, hh₁, hx₁, hz₁⟩ ⟨h₂, hh₂, hx₂, hz₂⟩
     refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, fun x => ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, hx₂ x]
+    · rw [mul_apply_eq_comp, hx₂ x]
       exact hx₁ (b x)
-    · rw [LinearEquiv.mul_apply, hz₂ z hz, hz₁ z hz]
+    · rw [mul_apply_eq_comp, hz₂ z hz, hz₁ z hz]
   inv_mem' := by
     rintro a ⟨h, hh, hx, hz⟩
     refine ⟨h⁻¹, inv_mem hh, fun x => ?_, fun z hz' => ?_⟩

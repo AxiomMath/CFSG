@@ -362,7 +362,7 @@ theorem eq_one_of_central_blockSU {p : ℕ} (hp : p.Prime)
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, hact v₀ hv₀, map_smul, ih, smul_smul, pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hact v₀ hv₀, map_smul, ih, smul_smul, pow_succ']
   have hκp : κ ^ p = 1 := by
     have h1 := hpow p
     have hwp' : ((idPhi h w : LinearMap.GeneralLinearGroup K (Fin 5 → K)) :
@@ -409,7 +409,7 @@ theorem coe_restrict_pow {V : Type*} [AddCommGroup V] [Module K V] (A : Module.E
   induction n generalizing v with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih]
     rfl
 
 include HU hq hax hμ in
@@ -514,9 +514,9 @@ theorem exists_inner_blockSU {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p �
     intro v hv
     have h1 := hsA v hv
     change A' v = _ at h1
-    rw [hY, Units.val_mul, Module.End.mul_apply]
+    rw [hY, Units.val_mul, mul_apply_eq_comp]
     change ((s⁻¹ : LinearMap.GeneralLinearGroup K (Fin 5 → K)) : Module.End K (Fin 5 → K)) (A' v) = _
-    rw [h1, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [h1, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have hscal : ∃ c'' : AdjoinRoot (a.1 : K[X]), ∀ v : primaryComponent x (a.1 : K[X]),
       (Y : Module.End K (Fin 5 → K)) (v : Fin 5 → K) = ((c'' • v : primaryComponent x (a.1 : K[X])) :

@@ -30,7 +30,7 @@ theorem kleinBigInv_orth {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
     (hT : ∃ T : Submodule K (Fin d → K), Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (hE : ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ =
       CFSG.ClassicalGroups.Orthogonal.elementaryGroup Q)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (hconj : ∀ B : Subgroup (MulAut (matrixProjectiveDerived Q)),
       (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) → (∀ a ∈ B, a * a = 1) → Nat.card B = 4 →
         B ⊓ Inn (matrixProjectiveDerived Q) = ⊥ →

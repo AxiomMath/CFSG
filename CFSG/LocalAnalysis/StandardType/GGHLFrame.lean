@@ -25,7 +25,7 @@ lemma ggHLB_word_map {p : ℕ} {V VA : Type} [AddCommGroup V] [Module (ZMod p) V
       obtain ⟨xA, hxA, hxAeq⟩ := ihx
       obtain ⟨yA, hyA, hyAeq⟩ := ihy
       exact ⟨xA * yA, Submonoid.mul_mem _ hxA hyA, fun v => by
-        rw [LinearEquiv.mul_apply, hxAeq, hyAeq, LinearEquiv.mul_apply]⟩
+        rw [mul_apply_eq_comp, hxAeq, hyAeq, mul_apply_eq_comp]⟩
 
 lemma ggHLB_word_lift {p : ℕ} {V VA : Type} [AddCommGroup V] [Module (ZMod p) V]
     [AddCommGroup VA] [Module (ZMod p) VA] (q : V →ₗ[ZMod p] VA) {Λ : Type}
@@ -43,7 +43,7 @@ lemma ggHLB_word_lift {p : ℕ} {V VA : Type} [AddCommGroup V] [Module (ZMod p) 
       obtain ⟨x', hx', hxeq⟩ := ihx
       obtain ⟨y', hy', hyeq⟩ := ihy
       exact ⟨x' * y', Submonoid.mul_mem _ hx' hy', fun v => by
-        rw [LinearEquiv.mul_apply, hyeq, hxeq, LinearEquiv.mul_apply]⟩
+        rw [mul_apply_eq_comp, hyeq, hxeq, mul_apply_eq_comp]⟩
 
 theorem ggHL_lines_of_compat {G : Type} [Group G] [Finite G] {S : ℕ → LargeEvenLabel → Prop}
     (hW : GGTBWNormInputOn S) {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}

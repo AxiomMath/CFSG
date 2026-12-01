@@ -215,28 +215,28 @@ theorem three_pow_le_of_mul_eq {f x : ℕ} (hx : 0 < x)
     (hmul : x * (x + 24) = (3 ^ f) ^ 2 * 25) (hf : 1 ≤ f) :
     3 ^ (2 * f - 1) ≤ x ∨ 3 ^ (2 * f - 1) ≤ x + 24 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hv : padicValNat 3 x + padicValNat 3 (x + 24) = 2 * f := by
-    have h := congrArg (padicValNat 3) hmul
-    rw [padicValNat.mul (by omega) (by omega), padicValNat.mul (by positivity) (by norm_num),
-      ← pow_mul, padicValNat.prime_pow, show padicValNat 3 25 = 0 from
-        padicValNat.eq_zero_of_not_dvd (by norm_num)] at h
+  have hv : multiplicity 3 x + multiplicity 3 (x + 24) = 2 * f := by
+    have h := congrArg (multiplicity 3) hmul
+    rw [Nat.multiplicity_mul (by omega) (by omega), Nat.multiplicity_mul (by positivity) (by norm_num),
+      ← pow_mul, Nat.multiplicity_prime_pow, show multiplicity 3 25 = 0 from
+        multiplicity_eq_zero_of_not_dvd (by norm_num)] at h
     omega
-  have hnot : padicValNat 3 x ≤ 1 ∨ padicValNat 3 (x + 24) ≤ 1 := by
+  have hnot : multiplicity 3 x ≤ 1 ∨ multiplicity 3 (x + 24) ≤ 1 := by
     by_contra hcon
     push Not at hcon
     obtain ⟨h1, h2⟩ := hcon
-    have d1 : 3 ^ 2 ∣ x := (padicValNat_dvd_iff_le (by omega)).mpr h1
-    have d2 : 3 ^ 2 ∣ x + 24 := (padicValNat_dvd_iff_le (by omega)).mpr h2
+    have d1 : 3 ^ 2 ∣ x := (multiplicity_dvd_iff_le (p := 3) (by omega)).mpr (by omega)
+    have d2 : 3 ^ 2 ∣ x + 24 := (multiplicity_dvd_iff_le (p := 3) (by omega)).mpr (by omega)
     have := (Nat.dvd_add_right d1).mp d2
     norm_num at this
   rcases hnot with h | h
   · right
     have hd : 3 ^ (2 * f - 1) ∣ x + 24 :=
-      (padicValNat_dvd_iff_le (by omega)).mpr (by omega)
+      (multiplicity_dvd_iff_le (p := 3) (by omega)).mpr (by omega)
     exact Nat.le_of_dvd (by omega) hd
   · left
     have hd : 3 ^ (2 * f - 1) ∣ x :=
-      (padicValNat_dvd_iff_le (by omega)).mpr (by omega)
+      (multiplicity_dvd_iff_le (p := 3) (by omega)).mpr (by omega)
     exact Nat.le_of_dvd hx hd
 
 theorem false_of_mul_eq_of_le {p f x m : ℕ} (hp : p.Prime) (hq7 : 7 ≤ p ^ f)

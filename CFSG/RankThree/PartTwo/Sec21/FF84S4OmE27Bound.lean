@@ -62,11 +62,11 @@ theorem eq_of_bb {g h : GL6} (H : ∀ k, g (bb k) = h (bb k)) : g = h := by
   simp only [map_sum, map_smul, H]
 
 theorem GL6_apply_inv (g : GL6) (u : F6) : g (g⁻¹ u) = u := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 theorem GL6_inv_apply (g : GL6) (u : F6) : g⁻¹ (g u) = u := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem isY_map {g : GL6} (hg : g ∈ Subgroup.normalizer (E0 : Set GL6)) {v : F6} (hv : isY v) :
@@ -87,12 +87,12 @@ theorem isY_map {g : GL6} (hg : g ∈ Subgroup.normalizer (E0 : Set GL6)) {v : F
       obtain ⟨e, he⟩ := hx
       have he : gP (EE e) = g⁻¹ * gP (EE e') * g := he
       refine ⟨_, ⟨e, rfl⟩, ?_⟩
-      rw [he, LinearEquiv.mul_apply, LinearEquiv.mul_apply, GL6_apply_inv]
+      rw [he, mul_apply_eq_comp, mul_apply_eq_comp, GL6_apply_inv]
     · rintro ⟨_, ⟨e, rfl⟩, rfl⟩
       obtain ⟨e', he'⟩ := (hnorm (gP (EE e))).1 ⟨e, rfl⟩
       have he' : gP (EE e') = g * gP (EE e) * g⁻¹ := he'
       refine ⟨e', ?_⟩
-      rw [he', LinearEquiv.mul_apply, LinearEquiv.mul_apply, GL6_inv_apply]
+      rw [he', mul_apply_eq_comp, mul_apply_eq_comp, GL6_inv_apply]
   rw [himg, Finset.card_image_of_injective _ g.injective]
   exact hvc
 

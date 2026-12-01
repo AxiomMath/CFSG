@@ -209,9 +209,7 @@ theorem nine3OddFrame_card_inf_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddF
     have hST' : (∏ d ∈ S, φ d) = ∏ d ∈ T, φ d := hST
     by_contra hne
     have hrel : ∏ d ∈ S ∆ T, φ d = 1 := by
-      have hsd := TauCeti.prod_sdiff_union_sdiff φ (S := S) (D := T)
-        (fun i _ => hφ_sq' i)
-      rw [Finset.symmDiff_def, hsd, hST']
+      rw [TauCeti.prod_symmDiff φ (fun i _ => hφ_sq' i), hST']
       rw [← sq, ← Finset.prod_pow]
       exact Finset.prod_eq_one (fun i _ => hφ_sq' i)
     have hne' : (S ∆ T).Nonempty := by
@@ -239,8 +237,8 @@ theorem nine3OddFrame_card_inf_ker (hp : p.Prime) (hp2 : p ≠ 2) (h : Nine3OddF
         Finset.prod_map_toList, hrel, map_one]
     exact hi c l hl_nodup hl_ne hl_mem hl_prod
   have hcardE : Nat.card E = 16 := by
-    have htau := TauCeti.natCard_closure_image_eq_two_pow (s := Finset.univ) (f := φ)
-      (fun i _ => hφ_sq' i) hinj
+    have htau := (Finset.natCard_closure_image_eq_two_pow_iff (Finset.univ : Finset ↥F) φ
+      (fun i _ => hφ_sq' i)).mpr hinj
     rw [hclosure, Subgroup.card_top] at htau
     rw [htau, Finset.card_univ, ← Nat.card_eq_fintype_card]
     rw [show Nat.card ↥F = 4 from h.card c]

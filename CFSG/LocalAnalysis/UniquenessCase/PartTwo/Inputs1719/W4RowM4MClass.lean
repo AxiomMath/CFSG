@@ -4,12 +4,19 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4MSylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4MTwoA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowM4MTwoB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocMFacts
+public import CFSG.Sporadic.B
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.Quasithin CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit Subgroup ArithmeticFunction
+
+/-- Simplicity of the sporadic group `B`.  This is a global instance (rather than a local
+hypothesis) because the type `CFSG.Blueprint.NativeSporadic.B` has no free variables; the proof
+is `CFSG.Sporadic.B.fam_b_simplicity`. -/
+instance W4RowM4MClass_isSimpleGroupB : IsSimpleGroup CFSG.Blueprint.NativeSporadic.B :=
+  CFSG.Sporadic.B.fam_b_simplicity
 
 private theorem m4_card_centralizer_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
     Nat.card (Subgroup.centralizer ({a} : Set G)) =
@@ -28,11 +35,11 @@ private theorem m4_card_centralizer_of_isConj {G : Type*} [Group G] {a b : G} (h
       calc c * (g * a) * c⁻¹ = c * g * c⁻¹ * (c * a * c⁻¹) := by group
         _ = c * a * c⁻¹ * (c * g * c⁻¹) := hg
         _ = c * (a * g) * c⁻¹ := by group
-    simpa using h2
+    exact (commute_iff_eq g a).2 (by simpa using h2)
 
 theorem two_pow_four_le_index_of_two_classes {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup CFSG.Blueprint.NativeSporadic.B] (ι : G →* MulAut W)
+    (ι : G →* MulAut W)
     (hι : Function.Injective ι) {c x : G} (hc2 : orderOf c = 2)
     (hcx : ∀ t : G, orderOf t = 2 → IsConj c t ∨ IsConj x t)
     (hord : (Nat.card (Subgroup.centralizer ({c} : Set G))).factorization 2 <

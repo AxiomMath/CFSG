@@ -137,17 +137,17 @@ theorem weylAction_eq_or_eq_neg_of_conj_eq {w u : (coxeterMatrix hA).Group} {i j
     rw [← weylAction_simple, hγ, ← weylAction_mul_apply, ← hgs, weylAction_mul_apply,
       weylAction_simple_single, map_neg]
   have h2 : (2 : ℤ) • γ = coroot A j γ • weylAction hA 1 (Pi.single j 1) := by
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     rw [reflection_apply_coroot] at hneg
     have := congrArg (fun v => γ - v) hneg
     simp only [sub_sub_cancel, sub_neg_eq_add] at this
     rw [two_smul, ← this]
   rcases eq_or_eq_neg_of_smul_eq_smul hA 1 g j i two_ne_zero h2.symm with h3 | h3
   · left
-    rw [map_one, Module.End.one_apply] at h3
+    rw [map_one, one_apply_eq_self] at h3
     rw [show w = u * g by rw [hg, mul_inv_cancel_left], weylAction_mul_apply, h3]
   · right
-    rw [map_one, Module.End.one_apply] at h3
+    rw [map_one, one_apply_eq_self] at h3
     rw [show w = u * g by rw [hg, mul_inv_cancel_left], weylAction_mul_apply, h3, map_neg]
 
 end CFSG.StandardType.S2MathFi1451

@@ -44,7 +44,7 @@ theorem f5OrbitOK_facts {d : ℕ} {TA TB : Array W17} {v₀ : ByteArray} {O : VO
     simp only [f5OrbitCheckAt, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
       beq_iff_eq] at this
     obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := this
-    exact ⟨h1, h2, h3, byteArray_eq_of_beq h4, h5, byteArray_eq_of_beq h6, h7⟩
+    exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
   refine ⟨hpos, hlt, hroot, fun k hk' => (hk k hk').1, ?_, ?_, ?_, ?_⟩
   · intro k hk'
     obtain ⟨-, -, ha, he, -⟩ := hk k hk'

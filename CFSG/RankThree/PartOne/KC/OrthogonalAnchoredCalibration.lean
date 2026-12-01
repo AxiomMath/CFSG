@@ -139,7 +139,7 @@ theorem exists_semisim_preserving_planes_of_normalizes_anchored_supportedDerived
     rw [← hSeq]
     exact hUregAll Finset.univ
   have hSdim : finrank K S = 2 * m := by
-    have h := TauCeti.finrank_iSup_eq_sum_finrank_of_iSupIndep (K := K) (M := V) (V := U) hUindep
+    have h := TauCeti.finrank_iSup_eq_sum_finrank_of_iSupIndep (R := K) (M := V) (V := U) hUindep
     have h' : finrank K S = ∑ i, finrank K (U i) := h
     simp only [hUdim] at h'
     have h'' : finrank K S = m * 2 := by

@@ -16,6 +16,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   | 1 => (![1, 0, 1, 0], ![0, -1, -1, 0], ![0, 0, 1, 1])
   | 2 => (![1, 1, 1, 0], ![0, -1, -1, -1], ![1, 0, 1, 1])
 
+set_option synthInstance.maxSize 1024 in
 theorem d4Orb_check : ∀ i : Fin 3,
     List.ofFn (d4Orb i).1 ∈ TwistTag.D4.tag.artifactRoots ∧
     List.ofFn (d4Orb i).2.1 ∈ TwistTag.D4.tag.artifactRoots ∧

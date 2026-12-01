@@ -94,12 +94,12 @@ theorem spFixedFactor_le_of_ker_le {x x' : StatedSp r K}
     (mem_spSupported.mp hg).2 k hk (by simpa using hk1) w hw
   have hx'1 : ∀ w ∈ LinearMap.ker (spEnd x - 1), spEnd x' w = w := fun w hw => by
     have := hker hw
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   have hgker : ∀ w ∈ LinearMap.ker (spEnd x - 1), spEnd g w ∈ LinearMap.ker (spEnd x - 1) := by
     intro w hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw ⊢
     have := congrArg (fun z => spEnd z w) hgx
-    simp only [spEnd_mul, Module.End.mul_apply] at this
+    simp only [spEnd_mul, mul_apply_eq_comp] at this
     rw [← this, hw]
   refine mem_spSupported.mpr ⟨?_, fun k hk hk1 v hv => ?_⟩
   · refine spLin_injective (Units.ext (LinearMap.ext fun v => ?_))
@@ -110,7 +110,7 @@ theorem spFixedFactor_le_of_ker_le {x x' : StatedSp r K}
       refine apply_eq_of_orthogonal H hnd hg fun w hw => ?_
       rw [← hx'1 w hw, mem_sesqUnitaryGroup.mp (spLin_mem x') w u]
       exact hu w hw
-    simp only [spEnd_mul, Module.End.mul_apply, map_add]
+    simp only [spEnd_mul, mul_apply_eq_comp, map_add]
     rw [hx'1 v₁ hv₁, hx'u, hgu', hx'1 _ (hgker v₁ hv₁)]
   · refine apply_eq_of_orthogonal H hnd hg fun w hw => ?_
     exact spForm_eq_zero_of_ne H' hk (by simpa using hk1) (hker hw) hv

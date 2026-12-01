@@ -48,7 +48,7 @@ theorem four_le_finrank_range_of_fixed
   have hu_mem : u ∈ U := by
     rw [hU_def]
     refine LinearMap.mem_range.mpr ⟨w, ?_⟩
-    rw [hu_def, LinearMap.add_apply, Module.End.one_apply]
+    rw [hu_def, LinearMap.add_apply, one_apply_eq_self]
     exact add_comm (b w) w
   let dHom : Fpf.A5 →* (Fpf.A5 × Fpf.A5) :=
     { toFun := fun y => (x₀ * y * x₀⁻¹, y)
@@ -65,7 +65,7 @@ theorem four_le_finrank_range_of_fixed
       σ (dHom y) ((b : V →ₗ[ZMod 2] V) z) = (b : V →ₗ[ZMod 2] V) (σ (dHom y) z) := by
     intro y z
     have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e z) (hcomm y)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     change σ (x₀ * y * x₀⁻¹, y) ((b : V →ₗ[ZMod 2] V) z)
       = (b : V →ₗ[ZMod 2] V) (σ (x₀ * y * x₀⁻¹, y) z)
     exact h
@@ -75,7 +75,7 @@ theorem four_le_finrank_range_of_fixed
     obtain ⟨z, rfl⟩ := LinearMap.mem_range.mp hv
     rw [hU_def]
     refine LinearMap.mem_range.mpr ⟨σ (dHom y) z, ?_⟩
-    simp only [LinearMap.add_apply, Module.End.one_apply, map_add, h_comm y z]
+    simp only [LinearMap.add_apply, one_apply_eq_self, map_add, h_comm y z]
   have ha0_5 : Fpf.a₀ ^ 5 = 1 := by
     have h := pow_orderOf_eq_one Fpf.a₀
     rwa [Fpf.orderOf_a₀] at h
@@ -97,7 +97,7 @@ theorem four_le_finrank_range_of_fixed
       induction n with
       | zero => rfl
       | succ n ih =>
-        simp only [pow_succ', Module.End.mul_apply, LinearMap.coe_restrict_apply, ih]
+        simp only [pow_succ', mul_apply_eq_comp, LinearMap.coe_restrict_apply, ih]
     rw [hpow 5, hF5]
     rfl
   have hγ1 : F.restrict (hUinv Fpf.a₀) = 1 :=
@@ -113,7 +113,7 @@ theorem four_le_finrank_range_of_fixed
       one_mem' := by intro v hv; simp
       mul_mem' := by
         intro y z hy hz v hv
-        simp only [map_mul, LinearEquiv.mul_apply, hz v hv, hy v hv]
+        simp only [map_mul, mul_apply_eq_comp, hz v hv, hy v hv]
       inv_mem' := by
         intro y hy v hv
         rw [map_inv, map_inv]
@@ -139,11 +139,11 @@ theorem four_le_finrank_range_of_fixed
       have hnfix : σ (dHom n) (σ (dHom g⁻¹) v) = σ (dHom g⁻¹) v := hn _ hginv
       calc σ (dHom (g * n * g⁻¹)) v
           = σ (dHom g) (σ (dHom n) (σ (dHom g⁻¹) v)) := by
-              simp only [map_mul, LinearEquiv.mul_apply]
+              simp only [map_mul, mul_apply_eq_comp]
         _ = σ (dHom g) (σ (dHom g⁻¹) v) := by rw [hnfix]
         _ = v := by
-              simp only [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-                LinearEquiv.coe_one]
+              simp only [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+                FunLike.coe_one_eq_id]
               rfl⟩
   have : IsSimpleGroup Fpf.A5 := alternatingGroup.isSimpleGroup (by simp)
   have : N.Normal := hNnormal
@@ -166,7 +166,7 @@ theorem four_le_finrank_range_of_fixed
         change σ y u = u at hy
         change σ z u = u at hz
         change σ (y * z) u = u
-        simp only [map_mul, LinearEquiv.mul_apply, hz, hy]
+        simp only [map_mul, mul_apply_eq_comp, hz, hy]
       inv_mem' := by
         intro y hy
         change σ y u = u at hy
@@ -204,7 +204,7 @@ theorem four_le_finrank_range_of_fixed
         simp only [LinearEquiv.map_smul, hx g] }
   have hFix_inv : ∀ g : Fpf.A5 × Fpf.A5, ∀ v ∈ Fix, σ g v ∈ Fix := by
     intro g v hv k
-    calc σ k (σ g v) = (σ k * σ g) v := (LinearEquiv.mul_apply (σ k) (σ g) v).symm
+    calc σ k (σ g v) = (σ k * σ g) v := (mul_apply_eq_comp (σ k) (σ g) v).symm
       _ = σ (k * g) v := by rw [← map_mul]
       _ = v := hv (k * g)
       _ = σ g v := (hv g).symm

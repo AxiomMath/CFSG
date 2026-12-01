@@ -46,8 +46,7 @@ theorem map_mem_perfectCore_of_le {P : Type*} [Group P] (φ : G →* P) {C : Sub
 theorem map_centralizer_le {P : Type*} [Group P] (φ : G →* P) (t : G) :
     (centralizer ({t} : Set G)).map φ ≤ centralizer ({φ t} : Set P) := by
   rintro _ ⟨c, hc, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    mem_centralizer_singleton_iff.1 hc]
+  simpa only [mem_centralizer_singleton_iff] using (mem_centralizer_singleton_iff.1 hc).map φ
 
 theorem map_subtype_centralizer {K : Subgroup G} (k : K) :
     (centralizer ({k} : Set K)).map K.subtype = K ⊓ centralizer ({(k : G)} : Set G) := by

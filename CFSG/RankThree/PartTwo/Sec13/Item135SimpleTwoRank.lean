@@ -218,7 +218,7 @@ theorem radU3_injective : Function.Injective (radU3 f) := by
 theorem radU3_mul (v w : (traceQ2 f).ker) : radU3 f v * radU3 f w = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [radU3, isoLineMat, mul_apply, Fin.sum_univ_three, CharTwo.add_self_eq_zero]
+    simp [radU3, isoLineMat, CharTwo.add_self_eq_zero]
 
 theorem det_one_add_radU3 (c : (traceQ2 f).ker) : (1 + radU3 f c).det = 1 := by
   have h2 : (2 : GaloisField 2 (2 * f)) = 0 := CharTwo.two_eq_zero

@@ -185,7 +185,7 @@ theorem mem_inf_centralizer_translation_one_iff {x : Equiv.Perm (Omega K)} :
   · rintro ⟨b, φ, rfl⟩
     refine Subgroup.mem_inf.mpr
       ⟨mul_mem (translation_mem_coordinateE b) (fieldExtension_mem_E φ), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc,
       UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_translation, map_one, ← mul_assoc,
       translation_mul_translation, ← mul_assoc, translation_mul_translation, add_comm]
 
@@ -237,7 +237,7 @@ theorem oddCore_inf_centralizer_translation_one {H : Subgroup (Equiv.Perm (Omega
   · intro u hu
     obtain ⟨b, rfl⟩ := mem_coordinateU_iff.mp hu
     refine Subgroup.mem_inf.mpr ⟨hGH (CFSG.LinearGroups.translation_mem_coordinateG b), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, translation_mul_translation,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, translation_mul_translation,
       translation_mul_translation, add_comm]
   · intro x hx u hu
     exact conj_mem_coordinateU

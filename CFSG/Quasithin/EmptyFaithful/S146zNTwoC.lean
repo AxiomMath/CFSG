@@ -206,7 +206,7 @@ theorem a6rk_rank5 (hA6 : A6Amt) (hNo : A6NoIrr5) (S : Setting146 G T M) {K U₁
     have h4 := hcov.1
     unfold mIdx at h4
     rw [h3] at h4
-    simp at h4
+    simp [Nat.padicValNat_def] at h4
   have hker : centralizerMod F K E = pCoreOf 2 K := by
     refine le_antisymm (a6k_centralizerMod_le hKF hKE hsimple hQE hnt) ?_
     intro p hp

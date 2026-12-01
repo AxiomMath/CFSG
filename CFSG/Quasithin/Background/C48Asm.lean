@@ -450,12 +450,12 @@ theorem eq_top_of_isPGroup_quotient {A : Subgroup G} (hperf : ⁅A, A⁆ = A) (N
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective N)
   have hnil : Group.IsNilpotent (↥A ⧸ N) := hN.isNilpotent
   have hsolv : Group.IsSolvable (↥A ⧸ N) := inferInstance
-  have hall : ∀ n, derivedSeries (↥A ⧸ N) n = ⊤ := by
+  have hall : ∀ n, Subgroup.derivedSeries (↥A ⧸ N) n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
     | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Group.isPerfect_def.mp hQ
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp hsolv
   have htriv : (⊤ : Subgroup (↥A ⧸ N)) = ⊥ := (hall n).symm.trans hn

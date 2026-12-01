@@ -120,19 +120,19 @@ theorem natCard_modEq_inf_ker {F V : Type*} [Field F] [AddCommGroup V] [Module F
     | zero => intro u; rfl
     | succ m ih =>
       intro u
-      rw [pow_succ', pow_succ', Module.End.mul_apply]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp]
       show Z ((f ^ m) u : V) = Z ((Z ^ m) u)
       rw [ih u]
   have hf : f ^ p ^ k = 1 := by
     funext u
     apply Subtype.ext
     have h := hfpow (p ^ k) u
-    rw [hZ, Module.End.one_apply] at h
+    rw [hZ, one_apply_eq_self] at h
     exact h
   have h1 := Equiv.Perm.card_fixedPoints_modEq (p := p) (n := k) hf
   have hmem : ∀ x : U, x ∈ Function.fixedPoints f ↔ (x : V) ∈ LinearMap.ker (Z - 1) := by
     intro x
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro h
       have h' : f x = x := h
@@ -180,7 +180,7 @@ theorem inf_range_ker_eq_bot {F V : Type*} [Field F] [CharP F 3] [AddCommGroup V
   have aux : ∀ w : V, Z w = w → (∑ i ∈ Finset.range 7, Z ^ i) w = w := by
     intro w hw
     have hpow : ∀ i : ℕ, (Z ^ i) w = w := fun i => by
-      rw [Module.End.pow_apply]
+      rw [pow_apply_eq_iterate]
       exact Function.iterate_fixed hw i
     rw [LinearMap.sum_apply]
     simp only [hpow, Finset.sum_const, Finset.card_range]
@@ -189,9 +189,9 @@ theorem inf_range_ker_eq_bot {F V : Type*} [Field F] [CharP F 3] [AddCommGroup V
   intro v hv
   rw [Submodule.mem_inf] at hv
   obtain ⟨⟨x, rfl⟩, hk⟩ := hv
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hk
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hk
   have h0 : (∑ i ∈ Finset.range 7, Z ^ i) ((Z - 1) x) = 0 := by
-    rw [← Module.End.mul_apply, hS, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, hS, LinearMap.zero_apply]
   rw [Submodule.mem_bot]
   exact (aux _ hk).symm.trans h0
 
@@ -249,7 +249,7 @@ theorem fix_of_finrank_le_one {F V : Type*} [Field F] [Finite F] (hF : Nat.card 
       have h := hC3
       rw [pow_three] at h
       have := congrArg (fun g : Module.End F V => g k0) h
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have h4 : (l ^ 3) • k0 = k0 := by
       rw [pow_three, mul_smul, mul_smul]
       exact e2.symm.trans hC3k0
@@ -268,7 +268,7 @@ theorem core_linear {F : Type*} [Field F] [Finite F] [CharP F 3] (hF : Nat.card 
   have hfin : Module.finrank F (Fin n → F) = n := by simp
   have hcomm : ∀ y, C (Z y) = Z (C y) := fun y => by
     have := congrArg (fun g : Module.End F (Fin n → F) => g y) hZC
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     exact this.symm
   obtain ⟨W, hWdef⟩ : ∃ W : Submodule F (Fin n → F), W = LinearMap.range (Z - 1) :=
     ⟨_, rfl⟩
@@ -278,17 +278,17 @@ theorem core_linear {F : Type*} [Field F] [Finite F] [CharP F 3] (hF : Nat.card 
     rw [hWdef]
     exact LinearMap.mem_range
   have memK : ∀ v, v ∈ K ↔ Z v = v := fun v => by
-    rw [hKdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hKdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hWZ : ∀ w ∈ W, Z w ∈ W := by
     intro w hw
     obtain ⟨x, rfl⟩ := (memW _).1 hw
     refine (memW _).2 ⟨Z x, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   have hWC : ∀ w ∈ W, C w ∈ W := by
     intro w hw
     obtain ⟨x, rfl⟩ := (memW _).1 hw
     refine (memW _).2 ⟨C x, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hcomm]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hcomm]
   have hKC : ∀ v ∈ K, C v ∈ K := by
     intro v hv
     rw [memK] at hv ⊢
@@ -313,7 +313,7 @@ theorem core_linear {F : Type*} [Field F] [Finite F] [CharP F 3] (hF : Nat.card 
     ⟨_, rfl⟩
   have memU : ∀ v, v ∈ U ↔ v ∈ W ∧ C v = v := fun v => by
     rw [hUdef, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hWcount := natCard_modEq_inf_ker C (p := 3) (k := 1) (by simpa using hC3) W hWC
   rw [← hUdef] at hWcount
   have hUne : Module.finrank F U ≠ 0 := by
@@ -370,7 +370,7 @@ theorem core_linear {F : Type*} [Field F] [Finite F] [CharP F 3] (hF : Nat.card 
     rw [hsup]
     exact Submodule.mem_top
   obtain ⟨y, hy, w, hw, rfl⟩ := Submodule.mem_sup.1 hv
-  rw [map_add, Module.End.one_apply, hKfix y hy, hWfix w hw]
+  rw [map_add, one_apply_eq_self, hKfix y hy, hWfix w hw]
 
 theorem eq_one_of_commute_seven_three {F : Type} [Field F] [Fintype F] [CharP F 3]
     (hF : Fintype.card F = 9) {n : ℕ} (hn : n = 3 ∨ n = 4) (z c : GL (Fin n) F)

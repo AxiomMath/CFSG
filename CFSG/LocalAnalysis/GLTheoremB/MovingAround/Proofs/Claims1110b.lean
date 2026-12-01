@@ -408,7 +408,7 @@ theorem step4Claim_of_reIMeta (hMeta : ReIMetaClaim) : Claims1110.Step4Claim := 
   have hCn : ((W ⊔ V).subgroupOf R).Normal := by
     rw [Subgroup.subgroupOf_sup hWR hVR]
     infer_instance
-  obtain ⟨c, hc⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top V).1 hVc
+  obtain ⟨c, hc⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq V).1 hVc
   have hcC : c ∈ W ⊔ V := Subgroup.mem_sup_right (hc ▸ Subgroup.mem_zpowers c)
   have hC : W ⊔ V ≤ W ⊔ Subgroup.zpowers c := by rw [hc]
   obtain ⟨r, hrR, hRC⟩ := exists_sup_zpowers_of_rank_le_one (by norm_num) hR.2.1 hCR hCn hrank
@@ -803,8 +803,8 @@ theorem step5 (h119 : Lemma119Statement) (h111 : Prop111Statement) (hK0 : Input2
     have hCmap : C.map π = Subgroup.centralizer ({π e'} : Set (↥K ⧸ O')) := by
       apply le_antisymm
       · rintro _ ⟨c, hc, rfl⟩
-        have hc' : c * e' = e' * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+        have hc' : Commute c e' := Subgroup.mem_centralizer_singleton_iff.1 hc
+        exact Subgroup.mem_centralizer_singleton_iff.2 (hc'.map π)
       · intro yb hyb
         obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective O' yb
         have hyb' : π e' * π y = π y * π e' :=

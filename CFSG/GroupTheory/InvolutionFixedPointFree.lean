@@ -51,7 +51,7 @@ theorem mul_mem_centralizer_of_isConj_of_inf_centralizer_eq_bot {K : Subgroup G}
     intro k hk
     rw [Subgroup.mem_bot]
     have hk1 : g⁻¹ * k * g ∈ K := by
-      have := Subgroup.Normal.conj_mem inferInstance k hk.1 g⁻¹
+      have := Subgroup.Normal.conj_mem k hk.1 g⁻¹
       simpa using this
     have hk2 : g⁻¹ * k * g ∈ centralizer ({z} : Set G) := by
       have hkt : k * t = t * k := mem_centralizer_singleton_iff.mp hk.2
@@ -65,9 +65,9 @@ theorem mul_mem_centralizer_of_isConj_of_inf_centralizer_eq_bot {K : Subgroup G}
     calc k = g * (g⁻¹ * k * g) * g⁻¹ := by group
       _ = 1 := by rw [hk3]; group
   have hzK : ∀ k ∈ K, z * k * z⁻¹ ∈ K := fun k hk => by
-    simpa using Subgroup.Normal.conj_mem inferInstance k hk z
+    simpa using Subgroup.Normal.conj_mem k hk z
   have htK : ∀ k ∈ K, t * k * t⁻¹ ∈ K := fun k hk => by
-    simpa using Subgroup.Normal.conj_mem inferInstance k hk t
+    simpa using Subgroup.Normal.conj_mem k hk t
   have hzi := mul_mul_inv_eq_inv_of_inf_centralizer_eq_bot hz hzK hfix
   have hti := mul_mul_inv_eq_inv_of_inf_centralizer_eq_bot ht htK hfix'
   rw [Subgroup.mem_centralizer_iff]

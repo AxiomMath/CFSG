@@ -54,7 +54,7 @@ theorem evMat_h4bG (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) (k : Fin
   fin_cases k <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [h4bMatFun, h4bG, evMat, h4BlockMat, h3BlockMat, diagSignMat, evalAl_qa,
-      blockSucc_apply, castPred_four_two] <;> (try field_simp [h2]) <;> (try ring_nf) <;> simp
+      blockSucc_apply, castPred_four_two] <;> field_simp [h2] <;> ring_nf <;> simp
 
 private def blockSuccTwo {R : Type} [Semiring R] {n : ℕ} (M : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
@@ -614,7 +614,7 @@ private theorem covecU_apply_of_apply_eq {R : Type} [CommRing R] {n m N : ℕ}
     map_sub (T.covecU φ f j) (g w) w
   have hh : ∀ w, (T.refl φ f j * (g⁻¹ * T.refl φ f j * g)) w = w + ψ w • T.vecU φ f j := by
     intro w
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, ReflTable.refl_apply hv hp, map_sub,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, ReflTable.refl_apply hv hp, map_sub,
       map_smul, LinearEquiv.symm_apply_apply, hgr, hc, hψ, smul_eq_mul]
     module
   by_contra hne

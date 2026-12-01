@@ -120,7 +120,7 @@ private theorem hp_mul_hpInv [CharP K 2] (s : K) : hp s * hpInv s = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [hp, hpInv, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    (try ring_nf) <;> simp [h2]
+    ring_nf <;> simp [h2]
 
 private theorem hJ_mul_hJ : (hJ : Matrix (Fin 2) (Fin 2) K) * hJ = 1 := by
   ext i j
@@ -135,7 +135,7 @@ private theorem hp_frob_transpose [CharP K 2] {q a : ℕ} (hq : q = 2 ^ a) {s : 
   fin_cases i <;> fin_cases j <;>
     simp [hp, hJ, Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, Fin.sum_univ_two,
       frob_one_add hq hs, frob_s hq hs] <;>
-    (try ring_nf) <;> simp [h2]
+    ring_nf <;> simp [h2]
 
 private theorem hpInv_frob_transpose [CharP K 2] {q a : ℕ} (hq : q = 2 ^ a) {s : K}
     (hs : s ^ q + s = 1) :
@@ -181,7 +181,7 @@ private theorem block_mulVec [CharP K 2] (q : ℕ) (s T T' : K) :
   have h1 : hpInv s *ᵥ ![1, 1] = ![1, 0] := by
     ext i
     fin_cases i <;> simp [hpInv, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
-      (try ring_nf) <;> simp [h2]
+      ring_nf <;> simp [h2]
   have h2v : hD T T' *ᵥ ![1, 0] = ![T, 0] := by
     ext i
     fin_cases i <;>

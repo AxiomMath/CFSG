@@ -119,10 +119,10 @@ section WMaps
 
 theorem CoverModel.map_W0 {E : Type} [Group E] (M : CoverModel E) : M.W0.map M.ρ = harW0 := by
   rw [CoverMaps.W0, MonoidHom.map_closure, Set.image_union, harW0_eq]
-  congr 1
-  apply congrArg₂ (· ∪ ·)
-  · rw [← Subgroup.coe_map, M.map_T0']
-  · ext z
+  have h1 : ⇑M.ρ '' ↑M.T0' = ↑harT0' := by rw [← Subgroup.coe_map, M.map_T0']
+  have h2 : ⇑M.ρ '' {y | y ∈ M.T0 ∧ y ^ 2 = 1} =
+      {y | y ∈ harT0 ∧ y ^ 2 = 1} := by
+    ext z
     constructor
     · rintro ⟨y, ⟨hyT, hy2⟩, rfl⟩
       refine ⟨?_, ?_⟩
@@ -134,6 +134,7 @@ theorem CoverModel.map_W0 {E : Type} [Group E] (M : CoverModel E) : M.W0.map M.�
       obtain ⟨y, hyT, rfl⟩ := hzT
       refine ⟨y, ⟨hyT, M.ρ_inj ?_⟩, rfl⟩
       rw [map_pow, hz2, map_one]
+  rw [h1, h2]
 
 theorem CoverModel.card_sq_W0_tE {E : Type} [Group E] (M : CoverModel E) :
     Nat.card {y : M.W0 // (y : E) ^ 2 = M.tE} = 48 := by

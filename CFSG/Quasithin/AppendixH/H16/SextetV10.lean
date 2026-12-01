@@ -62,12 +62,13 @@ theorem rkIdx_V10 : rkIdx V10 = 1 := by
   have hmul := V10.card_mul_index
   rw [card_V10, hW] at hmul
   have hidx : V10.index = 2 := by omega
-  rw [rkIdx, hidx]
-  exact padicValNat.self (by norm_num)
+  rw [rkIdx, hidx, Nat.padicValNat_def]
+  exact Nat.multiplicity_self (by norm_num)
 
 theorem rk_US : rk ↥US = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, card_US, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+  rw [rk, card_US, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem fixV_imgCd_sxKS : fixV (imgCd sxKS) = US := by
   refine le_antisymm ?_ ?_

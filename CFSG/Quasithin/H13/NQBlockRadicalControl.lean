@@ -282,7 +282,7 @@ theorem confine_of_two_primes (h39 : SQTKCLayerPerfectResidual)
     unfold CFSG.Open.pCoreOf at h1
     rw [h1, Subgroup.map_sup, map_subgroupOf_eq_of_le hTH, hXG]
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hconfC : ∀ C : Subgroup ↥(L ⊔ T), C ≤ (CFSG.pCore 2 (((X.subgroupOf L).map
       φ.toMonoidHom).map (L.subgroupOf (L ⊔ T)).subtype ⊔ T.subgroupOf (L ⊔ T) :
         Subgroup ↥(L ⊔ T))).map (((X.subgroupOf L).map φ.toMonoidHom).map
@@ -368,7 +368,7 @@ theorem original_radical_normalizer_and_core_control_before_same_witness_singlet
   have hMLT := maximalTwoLocalsContaining_join_of_qtnq h
   have hR' : pCoreOf 2 (X ⊔ T) = (CFSG.pCore 2 (X ⊔ T : Subgroup G)).map (X ⊔ T).subtype := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have hsingle : CFSG.fittingSubgroup (L ⧸ CFSG.pCore 2 L) = CFSG.pCore p (L ⧸ CFSG.pCore 2 L) →
       ⁅pCoreOf 2 (X ⊔ T), L⁆ ≤ pCoreOf 2 L ∧
         ((pCoreOf 2 (X ⊔ T)).subgroupOf (L ⊔ T)).Normal ∧
@@ -385,7 +385,7 @@ theorem original_radical_normalizer_and_core_control_before_same_witness_singlet
       fun D hD1 hDR hDc => hD D hDR hDc hD1⟩
     have hN : (CFSG.pCore 2 L).map L.subtype = pCoreOf 2 L := by
       unfold CFSG.Open.pCoreOf
-      try with_reducible rfl
+      with_reducible rfl
     rwa [hN] at hRL
   have hconf : normalizer (pCoreOf 2 (X ⊔ T) : Set G) ≤ M := by
     by_cases hFQ : CFSG.fittingSubgroup (L ⧸ CFSG.pCore 2 L) =
@@ -415,7 +415,7 @@ theorem original_radical_normalizer_and_core_control_before_same_witness_singlet
       (normalizer (pCoreOf 2 (X ⊔ T) : Set G)).subtype =
         pCoreOf 2 (normalizer (pCoreOf 2 (X ⊔ T) : Set G)) := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   rw [← hN]
   exact hRN.symm
 

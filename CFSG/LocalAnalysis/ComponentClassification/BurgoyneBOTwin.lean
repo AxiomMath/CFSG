@@ -291,16 +291,16 @@ theorem slice_two_actsProperly_gen (hK : ringChar K ≠ 2) (hd : 5 ≤ d) {w : F
               ⟨i, hi⟩ ⟨j, hj⟩) hR1
           simp only [coe_oBlkHom, blk4_apply] at e
           rw [e]
-          simp only [Subgroup.coe_one, Units.val_one, one_apply, Fin.mk.injEq]
+          simp only [Subgroup.coe_one, Units.val_one, Matrix.one_apply, Fin.mk.injEq]
           by_cases hij : i = j
           · subst hij
             simp
           · have : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
             simp [hij, this]
         · rw [(mem_oIsoBlock_iff hw).1 hRW |>.2 i j (Or.inr (by simp [mem_wSet]; omega)),
-            Units.val_one, one_apply]
+            Units.val_one, Matrix.one_apply]
       · rw [(mem_oIsoBlock_iff hw).1 hRW |>.2 i j (Or.inl (by simp [mem_wSet]; omega)),
-          Units.val_one, one_apply]
+          Units.val_one, Matrix.one_apply]
     subst hR
     have : linPair (1 : GL (Fin d) K) hR = 1 := by
       apply Subtype.ext

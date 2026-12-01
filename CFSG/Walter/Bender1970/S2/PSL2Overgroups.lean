@@ -5,6 +5,7 @@ import CFSG.StronglyEmbedded.Catalog
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Walter.PSL2Facts.OddMaximal
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -130,7 +131,7 @@ theorem psl2_even_isSolvable_of_sylow_le {f : ℕ} (hf : 2 ≤ f)
     have h2m : 2 * m ≤ f := Nat.le_of_dvd (by omega) hmf
     omega
 
-theorem nonempty_psl2_five_mulEquiv_psl2_four [Fact (Nat.Prime 5)] :
+theorem nonempty_psl2_five_mulEquiv_psl2_four :
     Nonempty (PSL(2, GaloisField 5 1) ≃* PSL(2, GaloisField 2 2)) := by
   have h5c : Nat.card (GaloisField 5 1) = 5 ^ 1 := GaloisField.card 5 1 one_ne_zero
   have h4c : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 two_ne_zero

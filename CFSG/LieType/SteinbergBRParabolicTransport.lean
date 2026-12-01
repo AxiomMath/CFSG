@@ -192,7 +192,7 @@ theorem forall_sub_mem_flagSpace_iff (g : Matrix (Fin n) (Fin n) F) :
   · intro h i j hi
     have := (mem_flagSpace.1 (h (Pi.single j 1))) i hi
     rw [Pi.sub_apply, mulVec_single_one, col_apply, sub_eq_zero] at this
-    rw [this, one_apply, Pi.single_apply]
+    rw [this, Matrix.one_apply, Pi.single_apply]
   · intro h v
     rw [mem_flagSpace]
     intro i hi
@@ -208,7 +208,7 @@ theorem forall_mulVec_eq_iff (g : Matrix (Fin n) (Fin n) F) :
   · intro h i j hj
     have := congrFun (h _ (single_mem_flagSpace' hj)) i
     rw [mulVec_single_one, col_apply] at this
-    rw [this, one_apply, Pi.single_apply]
+    rw [this, Matrix.one_apply, Pi.single_apply]
   · intro h w hw
     have e : g *ᵥ w = (g - 1) *ᵥ w + w := by rw [sub_mulVec, one_mulVec, sub_add_cancel]
     rw [e, add_eq_right]
@@ -240,15 +240,15 @@ theorem mem_radU_flagSpace_iff (h : d + e = n) (M : SpecialLinearGroup (Fin d �
         have := h2 (sumEquiv h (Sum.inl i)) (sumEquiv h (Sum.inl j))
           (by rw [sumEquiv_inl]; exact j.2)
         rw [key, key1] at this
-        simpa [toBlocks₁₁, one_apply] using this
+        simpa [toBlocks₁₁, Matrix.one_apply] using this
       · ext i j
         have := h1 (sumEquiv h (Sum.inr i)) (sumEquiv h (Sum.inl j)) (by rw [sumEquiv_inr]; omega)
         rw [key, key1] at this
-        simpa [toBlocks₂₁, one_apply] using this
+        simpa [toBlocks₂₁, Matrix.one_apply] using this
       · ext i j
         have := h1 (sumEquiv h (Sum.inr i)) (sumEquiv h (Sum.inr j)) (by rw [sumEquiv_inr]; omega)
         rw [key, key1] at this
-        simpa [toBlocks₂₂, one_apply] using this
+        simpa [toBlocks₂₂, Matrix.one_apply] using this
     exact ⟨Multiplicative.ofAdd M.val.toBlocks₁₂, Subtype.ext hM.symm⟩
   · rintro ⟨x, rfl⟩
     have hval := uniHom_val (F := F) (a := Fin d) (b := Fin e) (Multiplicative.toAdd x)
@@ -261,14 +261,14 @@ theorem mem_radU_flagSpace_iff (h : d + e = n) (M : SpecialLinearGroup (Fin d �
       rcases u with u | u
       · rw [sumEquiv_inl] at hi
         exact absurd hi (not_le.2 u.2)
-      rcases w with w | w <;> simp [fromBlocks, one_apply]
+      rcases w with w | w <;> simp [fromBlocks, Matrix.one_apply]
     · obtain ⟨u, rfl⟩ := (sumEquiv h).surjective i
       obtain ⟨w, rfl⟩ := (sumEquiv h).surjective j
       rw [key, key1]
       change (uniHom F (Fin d) (Fin e) (Multiplicative.ofAdd (Multiplicative.toAdd x))).val u w = _
       rw [hval]
       rcases w with w | w
-      · rcases u with u | u <;> simp [fromBlocks, one_apply]
+      · rcases u with u | u <;> simp [fromBlocks, Matrix.one_apply]
       · rw [sumEquiv_inr] at hj
         omega
 

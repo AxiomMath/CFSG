@@ -16,22 +16,22 @@ universe u
 variable {k : Type u} [Field k] {H : Type u} [CommRing H] [HopfAlgebra k H]
 
 theorem point_conjugationAlgHom (l : H →ₐc[k] LaurentPolynomial k) (t : kˣ) (h : H) :
-    MultiplicativeGroup.point (R := H) (A := H) (Units.map (Algebra.ofId k H).toMonoidHom t)
+    laurentEval (R := H) (A := H) (Units.map (Algebra.ofId k H).toMonoidHom t)
         (CFSG.ThirdParty.TauCeti.Cocharacter.conjugationAlgHom l h) =
       HopfAlgebra.pointConjugationAlgHom (Cocharacter.pointsHom k l t) h := by
   let ψ : LaurentPolynomial H →ₐ[k] H :=
-    (MultiplicativeGroup.point (R := H) (A := H)
+    (laurentEval (R := H) (A := H)
       (Units.map (Algebra.ofId k H).toMonoidHom t)).restrictScalars k
-  have hunit : Units.map ψ.toMonoidHom (MultiplicativeGroup.genericUnit H) =
+  have hunit : Units.map ψ.toMonoidHom (LaurentPolynomial.genericUnit H) =
       Units.map (Algebra.ofId k H).toMonoidHom t := by
     ext
-    rw [Units.coe_map, MultiplicativeGroup.genericUnit_val]
-    change MultiplicativeGroup.point (R := H) (A := H)
+    rw [Units.coe_map, LaurentPolynomial.genericUnit_val]
+    change laurentEval (R := H) (A := H)
       (Units.map (Algebra.ofId k H).toMonoidHom t) (LaurentPolynomial.T 1) = _
-    rw [MultiplicativeGroup.point_T, zpow_one]
+    rw [laurentEval_T, zpow_one]
   have hid : ψ.comp (IsScalarTower.toAlgHom k H (LaurentPolynomial H)) = AlgHom.id k H := by
     ext a
-    change MultiplicativeGroup.point (R := H) (A := H)
+    change laurentEval (R := H) (A := H)
       (Units.map (Algebra.ofId k H).toMonoidHom t) (algebraMap H (LaurentPolynomial H) a) = a
     rw [AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply]
   have key := Cocharacter.mapValue_conjugate (A := H) (l := l) ψ (toConv (AlgHom.id k H))
@@ -48,16 +48,16 @@ theorem point_conjugationAlgHom (l : H →ₐc[k] LaurentPolynomial k) (t : kˣ)
   exact h2
 
 private theorem point_map (Φ : H →ₗ[k] k) (t : kˣ) (q : LaurentPolynomial H) :
-    MultiplicativeGroup.point (R := k) (A := k) t (AddMonoidAlgebra.map Φ.toAddMonoidHom q) =
-      Φ (MultiplicativeGroup.point (R := H) (A := H)
+    laurentEval (R := k) (A := k) t (AddMonoidAlgebra.map Φ.toAddMonoidHom q) =
+      Φ (laurentEval (R := H) (A := H)
         (Units.map (Algebra.ofId k H).toMonoidHom t) q) := by
   induction q using LaurentPolynomial.induction_on' with
   | add p q hp hq => rw [AddMonoidAlgebra.map_add, map_add, map_add, map_add, hp, hq]
   | C_mul_T n a =>
     rw [← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.map_single,
       LaurentPolynomial.single_eq_C_mul_T, LaurentPolynomial.single_eq_C_mul_T, map_mul, map_mul,
-      MultiplicativeGroup.point_C, MultiplicativeGroup.point_C, MultiplicativeGroup.point_T,
-      MultiplicativeGroup.point_T, Algebra.algebraMap_self, Algebra.algebraMap_self,
+      AlgHom.apply_laurentPolynomial_C, AlgHom.apply_laurentPolynomial_C, laurentEval_T,
+      laurentEval_T, Algebra.algebraMap_self, Algebra.algebraMap_self,
       RingHom.id_apply, RingHom.id_apply, ← map_zpow, Units.coe_map]
     change Φ a * ((t ^ n : kˣ) : k) = Φ (a * algebraMap k H ((t ^ n : kˣ) : k))
     rw [mul_comm a, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
@@ -92,12 +92,12 @@ theorem cotangentDualLieEquiv_coeff_conjugationAlgHom_of_mem_adjointWeightSpace
       ((t : k) ^ m) • d h := by
     intro t
     let f : _root_.MonoidAlgebra k (Multiplicative ℤ) →ₐ[k] k :=
-      (MultiplicativeGroup.point (R := k) (A := k) t).comp
+      (laurentEval (R := k) (A := k) t).comp
         (AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).symm.toAlgEquiv.toAlgHom
     have hpt : Cocharacter.pointsHom k l t =
         toConv (f.comp ((AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).toBialgHom.comp
           l).toAlgHom) := by
-      rw [Cocharacter.pointsHom_apply, TauCeti.AlgHom.mapDomain_apply]
+      rw [Cocharacter.pointsHom_apply, BialgHom.mapDomain_apply]
       congr 1
       ext a
       simp [f]
@@ -106,22 +106,22 @@ theorem cotangentDualLieEquiv_coeff_conjugationAlgHom_of_mem_adjointWeightSpace
           (_root_.MonoidAlgebra.single (Multiplicative.ofAdd m) 1) = LaurentPolynomial.T m := by
         rw [← AddMonoidAlgebra.toMultiplicativeBialgEquiv_single (R := k) m (1 : k),
           BialgEquiv.symm_apply_apply, LaurentPolynomial.single_eq_C_mul_T, map_one, one_mul]
-      show MultiplicativeGroup.point (R := k) (A := k) t
+      show laurentEval (R := k) (A := k) t
         ((AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).symm
           (_root_.MonoidAlgebra.single (Multiplicative.ofAdd m) 1)) = _
-      rw [he, MultiplicativeGroup.point_T, Units.val_zpow_eq_zpow_val]
+      rw [he, laurentEval_T, Units.val_zpow_eq_zpow_val]
     have h1 := derivationComp_pointConjugation_of_mem_adjointWeightSpace _ f hx
     rw [← hpt, hf] at h1
     have h2 := congrArg (fun D : Derivation k H (Bialgebra.CounitAlgebra k H k) => D h) h1
-    simp only [derivationComp_apply, Derivation.smul_apply] at h2
+    simp only [derivationComp_apply, smul_apply] at h2
     rw [← h2, ← HopfAlgebra.pointConjugationBialgEquiv_toAlgHom, BialgEquiv.toBialgHom_eq_coe]
   have hpoly : AddMonoidAlgebra.map Φ.toAddMonoidHom p =
       LaurentPolynomial.C (Φ h) * LaurentPolynomial.T m := by
     rw [← sub_eq_zero]
     apply RegularCocharacter.laurentPolynomial_eq_zero_of_forall_point
     intro t
-    rw [map_sub, point_map, point_conjugationAlgHom, map_mul, MultiplicativeGroup.point_C,
-      MultiplicativeGroup.point_T, Algebra.algebraMap_self, RingHom.id_apply,
+    rw [map_sub, point_map, point_conjugationAlgHom, map_mul, AlgHom.apply_laurentPolynomial_C,
+      laurentEval_T, Algebra.algebraMap_self, RingHom.id_apply,
       Units.val_zpow_eq_zpow_val]
     simp only [Φ, LinearMap.comp_apply, Derivation.coeFn_coe, hact t, map_smul, smul_eq_mul,
       AlgEquiv.toLinearMap_apply]
@@ -136,7 +136,7 @@ theorem cotangentDualLieEquiv_coeff_conjugationAlgHom_of_mem_adjointWeightSpace
   rw [hcoeff]
   by_cases hn : n = m
   · rw [ite_eq_left hn.symm, ite_eq_left hn]
-  · rw [ite_eq_right (Ne.symm hn), ite_eq_right hn]
+  · rw [ite_eq_right hn, ite_eq_right (Ne.symm hn)]
 
 theorem cotangentDualLieEquiv_mem_lieSubalgebra_unipotent_of_pos
     (l : H →ₐc[k] LaurentPolynomial k) {m : ℤ} (hm : 0 < m)

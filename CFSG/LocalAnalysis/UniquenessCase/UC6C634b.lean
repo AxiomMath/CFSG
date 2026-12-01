@@ -22,7 +22,7 @@ theorem frattiniRep_eq_one_of_mem_uc6 {q : Mg} (hq : q ∈ Q₀) : frattiniRep Q
   refine LinearMap.ext fun v => ?_
   obtain ⟨w, hw⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   have hv : v = Additive.ofMul (w : ↥Q₀ ⧸ frattini ↥Q₀) := by rw [hw]; rfl
-  rw [hv, frattiniRep_apply_mk, Module.End.one_apply]
+  rw [hv, frattiniRep_apply_mk, one_apply_eq_self]
   congr 1
   have h1 : (MulAut.conjNormal q w : ↥Q₀) = ⟨q, hq⟩ * w * ⟨q, hq⟩⁻¹ :=
     Subtype.ext (by simp [MulAut.conjNormal_apply])

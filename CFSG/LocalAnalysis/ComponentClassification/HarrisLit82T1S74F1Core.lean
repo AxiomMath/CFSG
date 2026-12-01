@@ -126,7 +126,7 @@ theorem exists_smul_of_commute_La (F : Frame Q) (h2 : (2 : K) ≠ 0) {g : V ≃�
         (A : Matrix (Fin 2) (Fin 2) K) * F.transport g X := by
     intro A X
     have h := LinearEquiv.congr_fun (hL A) (F.incl X)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply_incl,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply_incl,
       ← Frame.incl_transport h2 hg, ← Frame.incl_transport h2 hg, Frame.La_apply_incl] at h
     simpa only [Frame.coords_incl] using congrArg F.coords h
   have hTR : ∀ (B : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K),
@@ -134,7 +134,7 @@ theorem exists_smul_of_commute_La (F : Frame Q) (h2 : (2 : K) ≠ 0) {g : V ≃�
         F.transport g X * (B : Matrix (Fin 2) (Fin 2) K) := by
     intro B X
     have h := LinearEquiv.congr_fun (hR (Frame.sigmaSL B)) (F.incl X)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_swap_incl,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, La_swap_incl,
       ← Frame.incl_transport h2 hg, ← Frame.incl_transport h2 hg, La_swap_incl,
       Frame.coe_sigmaSL, sigmaLin_sigmaLin] at h
     simpa only [Frame.coords_incl] using congrArg F.coords h

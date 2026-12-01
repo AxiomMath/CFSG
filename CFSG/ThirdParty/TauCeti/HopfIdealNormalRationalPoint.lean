@@ -34,9 +34,12 @@ in the `CFSG.ThirdParty.TauCeti` namespace so that a later TauCeti bump does not
 upstream names. The statements are unchanged. The proofs are ported verbatim except for the
 following adaptations to the pinned API:
 
-* `Ideal.rightTensorIdeal (R := R) (A := H)` is written
-  `TauCeti.HopfIdeal.rightTensorIdeal (R := R) (H := H)`, and similarly for
-  `rightTensorIdeal_le_iff` and `ker_tensorProduct_map_id_quotient`;
+* the tensor-ideal API is the general Mathlib-side `Ideal.rightTensorIdeal (R := R) (A := H)`,
+  `Ideal.rightTensorIdeal_le_iff (R := R) (A := H)` and
+  `Ideal.ker_tensorProduct_map_id_quotient`; the older pin had these in the
+  `TauCeti.HopfIdeal` namespace, specialized to the tensor square `H ⊗[R] H`;
+* the Hopf-ideal quotient API for `quotient`, `mkQuotient` and `mkQuotient_surjective` is now in
+  the root namespace `CommHopfAlgCat`, while the older pin kept it in `TauCeti.CommHopfAlgCat`;
 * `TauCeti.HopfIdeal.conjugate_eq_comapOfSurjective` replaces unfolding the `conjugate`
   definition, which is not exposed at the pin;
 * the three declarations are placed in namespaces rooted at `CFSG.ThirdParty.TauCeti`.
@@ -72,9 +75,9 @@ theorem IsNormal.le_conjugate {R : Type u} [CommRing R] {H : Type u} [CommRing H
     apply WithConv.toConv_injective
     rw [TauCeti.HopfAlgebra.toConv_pointConjugationAlgHom,
       TauCeti.HopfAlgebra.productMap_comp_conjugationAlgHom, WithConv.toConv_ofConv]
-  have hker : TauCeti.HopfIdeal.rightTensorIdeal (R := R) (H := H) I.toIdeal ≤
+  have hker : Ideal.rightTensorIdeal (R := R) (A := H) I.toIdeal ≤
       I.toIdeal.comap f.toRingHom := by
-    rw [TauCeti.HopfIdeal.rightTensorIdeal_le_iff]
+    rw [Ideal.rightTensorIdeal_le_iff R H]
     intro y hy
     simpa [f] using hy
   intro x hx
@@ -99,7 +102,7 @@ theorem isNormal_of_forall_le_conjugate {k : Type u} [Field k] [IsAlgClosed k]
   let _ : Algebra.FiniteType k (H ⊗[k] (H ⧸ I.toIdeal)) :=
     Algebra.FiniteType.trans (R := k) (S := H) (A := H ⊗[k] (H ⧸ I.toIdeal))
       inferInstance inferInstance
-  rw [← TauCeti.HopfIdeal.ker_tensorProduct_map_id_quotient, RingHom.mem_ker]
+  rw [← Ideal.ker_tensorProduct_map_id_quotient, RingHom.mem_ker]
   apply TauCeti.eq_of_forall_algHom_apply_eq (k := k) (K := k)
   intro φ
   let g : WithConv (H →ₐ[k] k) :=
@@ -127,17 +130,17 @@ theorem IsNormal.comapOfSurjective_of_forall_iso {k : Type u} [Field k] [IsAlgCl
     {H : Type u} [CommRing H] [HopfAlgebra k H] [Algebra.FiniteType k H] [IsReduced H]
     {I : TauCeti.HopfIdeal k H} (hI : TauCeti.HopfIdeal.IsNormal I)
     (J : TauCeti.HopfIdeal k
-      (TauCeti.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k H) I))
+      (_root_.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k H) I))
     [IsReduced (H ⧸ (J.comapOfSurjective
-      (TauCeti.CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k H) I).hom
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)).toIdeal)]
-    (hJ : ∀ e : TauCeti.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k H) I ≅
-        TauCeti.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k H) I,
+      (_root_.CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k H) I).hom
+      (_root_.CommHopfAlgCat.mkQuotient_surjective _ _)).toIdeal)]
+    (hJ : ∀ e : _root_.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k H) I ≅
+        _root_.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k H) I,
       J.comapOfSurjective e.hom.hom (ConcreteCategory.bijective_of_isIso e.hom).2 = J) :
     TauCeti.HopfIdeal.IsNormal
       (J.comapOfSurjective
-        (TauCeti.CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k H) I).hom
-        (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)) := by
+        (_root_.CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k H) I).hom
+        (_root_.CommHopfAlgCat.mkQuotient_surjective _ _)) := by
   apply isNormal_of_forall_le_conjugate
   intro g x hx
   let A := _root_.CommHopfAlgCat.of k H
@@ -159,10 +162,10 @@ theorem IsNormal.comapOfSurjective_of_forall_iso {k : Type u} [Field k] [IsAlgCl
   let e := TauCeti.CommHopfAlgCat.quotientIsoOfComapEq c I hstable
   have hcomm :=
     TauCeti.CommHopfAlgCat.mkQuotient_comp_quotientIsoOfComapEq_hom c I hstable
-  have heval := congrArg (fun f : A ⟶ TauCeti.CommHopfAlgCat.quotient A I ↦ f.hom x) hcomm
-  have hxJ : (TauCeti.CommHopfAlgCat.mkQuotient A I).hom x ∈ J :=
+  have heval := congrArg (fun f : A ⟶ _root_.CommHopfAlgCat.quotient A I ↦ f.hom x) hcomm
+  have hxJ : (_root_.CommHopfAlgCat.mkQuotient A I).hom x ∈ J :=
     TauCeti.HopfIdeal.mem_comapOfSurjective.mp hx
-  have hpreserved : e.hom.hom ((TauCeti.CommHopfAlgCat.mkQuotient A I).hom x) ∈ J :=
+  have hpreserved : e.hom.hom ((_root_.CommHopfAlgCat.mkQuotient A I).hom x) ∈ J :=
     TauCeti.HopfIdeal.mem_comapOfSurjective.mp ((hJ e).symm ▸ hxJ)
   rw [TauCeti.HopfIdeal.mem_conjugate, TauCeti.HopfIdeal.mem_comapOfSurjective]
   simp only [_root_.CommHopfAlgCat.hom_comp, BialgHom.comp_apply] at heval

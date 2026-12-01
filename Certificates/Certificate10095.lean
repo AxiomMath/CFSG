@@ -44,7 +44,8 @@ theorem ctil_index_le : Ctil.FiniteIndex ∧ Ctil.index ≤ 694980 := by
   rw [hw, wordSub_ctil] at h
   exact h
 
-theorem ctil_index_ge [Ctil.FiniteIndex] : 694980 ≤ Ctil.index := by
+theorem ctil_index_ge : 694980 ≤ Ctil.index := by
+  have hfi : Ctil.FiniteIndex := ctil_index_le.1
   set D := Ctil ⊔ rho233F.ker with hD
   have h1 := (Ctil.map rho233F).card_mul_index
   have h2 := rho233F.range.card_mul_index

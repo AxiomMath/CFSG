@@ -171,7 +171,8 @@ theorem glaPLayer_centralizer_eq_range_of_section {G : Type*} [Group G] {p : ℕ
       π h ∈ Subgroup.centralizer ({s} : Set G) := by
     intro h hh
     rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    rw [← hs, ← map_mul, hh, map_mul]
+    rw [← hs]
+    exact hh.map π
   have hSP : σ.range ≤ L.comap π := by
     rintro _ ⟨g, rfl⟩
     show π (σ g) ∈ L

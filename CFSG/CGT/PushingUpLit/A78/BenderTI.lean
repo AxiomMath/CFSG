@@ -83,7 +83,7 @@ theorem centralizes_of_ti {Z M : Subgroup X} [M.Normal] (hZ : IsElemAbelian 2 Z)
   have hc1 : m * z * m⁻¹ * z⁻¹ ∈ Z := Z.mul_mem h1 (Z.inv_mem hz)
   have hc2 : m * z * m⁻¹ * z⁻¹ ∈ M := by
     have : m * (z * m⁻¹ * z⁻¹) ∈ M :=
-      M.mul_mem hm (Normal.conj_mem inferInstance _ (M.inv_mem hm) z)
+      M.mul_mem hm (Normal.conj_mem _ (M.inv_mem hm) z)
     simpa [mul_assoc] using this
   have hc : m * z * m⁻¹ * z⁻¹ = 1 := by
     have : m * z * m⁻¹ * z⁻¹ ∈ Z ⊓ M := ⟨hc1, hc2⟩
@@ -114,7 +114,7 @@ theorem centralizes_two_element {M : Subgroup X} [M.Normal] (S : Sylow 2 X)
   intro m hm d hd
   obtain ⟨x, z, hz, rfl⟩ := exists_mem_conj_of_two_element S hd
   have hm' : x⁻¹ * m * x ∈ M := by
-    have := Normal.conj_mem (inferInstance : M.Normal) m hm x⁻¹
+    have := Normal.conj_mem _ hm (x⁻¹ : X)
     simpa using this
   have h := hc (x⁻¹ * m * x) hm' z hz
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

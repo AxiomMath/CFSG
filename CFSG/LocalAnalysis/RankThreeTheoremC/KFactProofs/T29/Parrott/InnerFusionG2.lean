@@ -42,7 +42,7 @@ theorem sl2Three_mul_sl2Upper_ne : sl2Three K * sl2Upper K ≠ sl2Upper K * sl2T
 
 theorem map_sl2Three (σ : K →+* K) : Matrix.SpecialLinearGroup.map σ (sl2Three K) = sl2Three K := by
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   fin_cases i <;> fin_cases j <;> simp [sl2Three]
 
 theorem three_ne_zero_of_ringChar [Finite K] (h : ringChar K ≠ 3) : (3 : K) ≠ 0 := by

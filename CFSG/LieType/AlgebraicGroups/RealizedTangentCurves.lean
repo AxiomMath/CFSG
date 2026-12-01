@@ -228,7 +228,7 @@ private theorem rootDiag_conj_entry (a : Fin τ.rank → Lˣ) (e : ModGL τ L)
       simp [Finsupp.single_eq_of_ne hc]
     · intro hb
       simp at hb
-  rw [Module.End.mul_apply, Module.End.mul_apply, hd, map_smul, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hd, map_smul, map_smul]
   change (rootChar a⁻¹ (labelWt τ b') : L) *
       ((rootDiag a ((e : Module.End L (RootModule τ L)) (Finsupp.single b' 1))) a') =
     (rootChar a (labelWt τ a' - labelWt τ b') : L) *

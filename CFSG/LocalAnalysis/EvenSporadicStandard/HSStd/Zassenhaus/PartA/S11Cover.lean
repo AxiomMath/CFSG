@@ -106,7 +106,7 @@ theorem s11_exists_X {u : G} (hu : u * u = 1) (hZ : ∀ z ∈ center ↥L₁, (z
     exact orderOf_eq_prime h1 h2
   have hcentπ : ∀ a : ↥L₁, a * x' = x' * a → π a ∈ centralizer ({π x'} : Set (alternatingGroup (Fin 6))) := by
     intro a h
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, h]
   have hcomm : ∀ a b : ↥L₁, a * x' = x' * a → b * x' = x' * b → a ^ 3 = 1 → a * b = b * a := by
     intro a b ha hb ha3
     refine s11_comm_of_cube (e := e) hu hZ ha3 ?_

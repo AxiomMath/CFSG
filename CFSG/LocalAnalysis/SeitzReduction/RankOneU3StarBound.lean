@@ -15,7 +15,8 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.SeitzReduction.LinearPilot (FixedCentralizerTwoSmall)
 
 theorem two_pow_padicValNat_lt {f : ℕ} (hf : 1 ≤ f) : 2 ^ padicValNat 2 f < 2 ^ f :=
-  lt_of_le_of_lt (Nat.le_of_dvd (by omega) pow_padicValNat_dvd) f.lt_two_pow_self
+  lt_of_le_of_lt (Nat.le_of_dvd (by omega) (by
+    rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 f)) f.lt_two_pow_self
 
 theorem caseA_lt {f : ℕ} (hf : 1 ≤ f) :
     2 * 2 ^ f * 2 ^ padicValNat 2 f < 2 * (2 ^ f) ^ 4 := by
@@ -385,8 +386,8 @@ theorem u3Star_quot {G : Type} [Group G] [Finite G] {L : Subgroup G} (hset : Sei
       c ∈ centralizer ({t'} : Set (centralizer ({w} : Set G))) ↔
         (c : G) ∈ centralizer ({t} : Set G) := by
     intro c
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← Subtype.coe_inj,
-      coe_mul, coe_mul, ht']
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+      ← Subtype.coe_inj, coe_mul, coe_mul, ht', commute_iff_eq]
   have hDt : D ≤ centralizer ({t'} : Set (centralizer ({w} : Set G))) := fun d hd =>
     (hcentY d).mpr (mem_inf.mp (hLwC hd)).2
   have hDn : ∀ c ∈ centralizer ({t'} : Set (centralizer ({w} : Set G))), ∀ d ∈ D,

@@ -107,10 +107,10 @@ theorem chiMat_ne_zero_zmod (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) (hB : B ^ 7 = 
     (hB1 : B ≠ 1) : chiMat B ≠ 0 := by
   obtain ⟨-, h⟩ := fin_check B hB
   have h8 : padicValNat 2 8 = 3 := by
-    have := padicValNat.prime_pow (p := 2) 3
-    simpa using this
+    have := Nat.multiplicity_prime_pow (p := 2) 3
+    simpa [Nat.padicValNat_def] using this
   rw [chiMat_zmod]
-  rcases h hB1 with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] <;> simp [h8]
+  rcases h hB1 with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2] <;> simp [h8, Nat.padicValNat_def]
 
 theorem map_pow_seven_zmod {F : Type} [Field F] (e : F ≃+* ZMod 2) (B : Matrix (Fin 3) (Fin 3) F)
     (hB : B ^ 7 = 1) : (B.map e) ^ 7 = 1 := by

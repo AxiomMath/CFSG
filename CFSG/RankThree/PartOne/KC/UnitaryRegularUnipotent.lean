@@ -155,7 +155,7 @@ theorem exists_conj_of_forall_fix (hp3 : 3 < p) (hn3 : 3 ≤ n) (hnp : n ≤ p)
     obtain ⟨z, u₀, hu₀N, hAz⟩ :=
       exists_scalar_mul_of_mem_primeFormUnitary h hn3 hNn hNreg A.2 hAN
     refine ⟨(u₀ : primeFormP h (C : Matrix (Fin n) (Fin n) K)), ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, hx, ← QuotientGroup.mk_mul,
+    · rw [Subgroup.mem_centralizer_singleton_iff, hx, commute_iff_eq, ← QuotientGroup.mk_mul,
         ← QuotientGroup.mk_mul]
       congr 1
       apply Subtype.ext

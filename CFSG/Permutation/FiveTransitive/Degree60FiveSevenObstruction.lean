@@ -67,7 +67,7 @@ theorem excluded
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
     rfl
   have hm7 := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 7) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by rw [pow_one]; exact ha)
   change Fintype.card F % 7 = Fintype.card (Function.fixedPoints (rho g)) % 7 at hm7
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card] at hm7
   change Nat.card (Fixed (X := X) Q) % 7 = _ at hm7

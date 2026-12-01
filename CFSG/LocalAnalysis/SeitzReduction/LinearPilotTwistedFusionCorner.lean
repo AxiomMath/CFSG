@@ -161,7 +161,7 @@ theorem cornerSL_rootElt (hk : k ≤ n) {i j : Fin k} (hij : i ≠ j) (c : K) :
   ext a b
   rw [cornerMat_apply]
   split_ifs with h
-  · simp only [transvection, Matrix.add_apply, one_apply, single_apply, Fin.ext_iff]
+  · simp only [transvection, Matrix.add_apply, Matrix.one_apply, single_apply, Fin.ext_iff]
   · have hab : ¬((i : ℕ) = a ∧ (j : ℕ) = b) := fun h' => h ⟨by omega, by omega⟩
     simp only [transvection, Matrix.add_apply, single_apply, Fin.ext_iff, hab, ite_false, add_zero]
 

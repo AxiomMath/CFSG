@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Section3Commutator
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -94,7 +95,7 @@ theorem CJ_eq_sup_inf_sigma1Commutator_of_le (h : Tim79a.ParrottHyp z) {x : ↥(
       rw [sup_comm, ← hJ]
       exact hcJ
     obtain ⟨p, hpP, a, haA, hpa⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+      (Subgroup.mem_sup_of_right_le_normalizer_left
         (H := P) (K := A) hA_N).mp hcPA
     have haC : a ∈ C := hle haA
     have hpC : p ∈ C := by
@@ -105,7 +106,7 @@ theorem CJ_eq_sup_inf_sigma1Commutator_of_le (h : Tim79a.ParrottHyp z) {x : ↥(
       Subgroup.mul_mem_sup (S := C ⊓ P) (T := A)
         (Subgroup.mem_inf.mpr ⟨hpC, hpP⟩) haA
     have hmem' : c ∈ (C ⊓ P) ⊔ A := by
-      rw [← hpa] at hmem
+      rw [hpa] at hmem
       exact hmem
     simpa only [sup_comm] using hmem'
   · exact sup_le hle inf_le_left

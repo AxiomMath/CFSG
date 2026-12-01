@@ -150,20 +150,20 @@ theorem exists_two_pieces (hA : MaxElemAb p A) (hcard : p ^ 4 ≤ Nat.card A) :
     rw [SUTB.lin_pow]
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ, Module.End.mul_apply, hv', ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hv', ih]
   have hc₂1 : c₂ = 1 := by
     refine eq_one_of_triv hX₂ hc₂t fun v hv => ?_
     have h1 := hco v hv
-    rw [SUTB.lin_mul, SUTB.lin_mul, Module.End.mul_apply, Module.End.mul_apply] at h1
+    rw [SUTB.lin_mul, SUTB.lin_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h1
     have e₂ := ht hy₂.mem le_sup_right b
     have e₁ := ht hy₁.mem le_sup_left a
     have hinj : ∀ (y : ↥(unitarySU 2 f K n)) {w w' : Fin n → K}, lin y w = lin y w' → w = w' := by
       intro y w w' hw
       have := congrArg (lin y⁻¹) hw
-      rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← SUTB.lin_mul, inv_mul_cancel,
+      rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← SUTB.lin_mul, inv_mul_cancel,
         SUTB.lin_one] at this
     refine hinj (y₁ ^ a * y₂ ^ b) ?_
-    rw [SUTB.lin_mul, Module.End.mul_apply, Module.End.mul_apply, h1, e₂ v hv, e₁ v hv]
+    rw [SUTB.lin_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, e₂ v hv, e₁ v hv]
   rw [hc₂1, mul_one]
 
 end SUTB

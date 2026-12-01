@@ -111,7 +111,7 @@ theorem VZ_le_normalizer_A (hAS : FactAStarSylow) (hF : SecA.NatFacts) (h1102 : 
   have hm : E3.mQuot (conjSubgroup (fsuV T I) g)
       (conjSubgroup (fsuV T I) g ⊓ Subgroup.centralizer (VZ T H : Set G)) = n := by
     unfold E3.mQuot
-    rw [hidx, padicValNat.prime_pow]
+    rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hr : (n : ℕ∞) < E3.rParam (conjSubgroup (fsuV T I) g) := by
     rw [E3.rParam_conj]
     exact s.lt_rParam hF h1102 hG2 h1122 h1134

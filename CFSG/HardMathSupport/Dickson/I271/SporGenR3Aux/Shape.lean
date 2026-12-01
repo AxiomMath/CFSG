@@ -34,12 +34,15 @@ theorem map_centralizer_singleton (e : Q ≃* Q') (k : Q) :
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
     have := congrArg e hx
+    show e x * e k = e k * e x
     simpa using this
   · intro hy
+    have hy' : Commute y (e k) := hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective
-    simpa using hy
+    show e (e.symm y * k) = e (k * e.symm y)
+    simpa using hy'.eq
 
 theorem pConstrainedShape_map {p : ℕ} (e : Q ≃* Q') {C : Subgroup Q} (h : PConstrainedShape p C) :
     PConstrainedShape p (C.map e.toMonoidHom) := by

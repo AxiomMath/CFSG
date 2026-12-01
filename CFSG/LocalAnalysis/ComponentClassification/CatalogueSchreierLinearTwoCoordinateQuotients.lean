@@ -129,7 +129,7 @@ theorem coordinateDG_isMulCommutative (K : Type u) [Field K] [Finite K] :
   (commutator_eq_bot_iff _).mp (coordinateDG_commutator_eq_bot K)
 
 theorem coordinateEG_secondDerived_eq_bot (K : Type u) [Field K] [Finite K] :
-    derivedSeries (CoordinateQuotientEG K) 2 = ⊥ :=
+    Subgroup.derivedSeries (CoordinateQuotientEG K) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (semilinearQuotientEquivCoordinateEG K).toMonoidHom
     (semilinearQuotientEquivCoordinateEG K).surjective
     (semilinearQuotient_secondDerived_eq_bot K)

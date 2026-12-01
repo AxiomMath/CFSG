@@ -69,8 +69,7 @@ theorem comap_inf_centralizer (hψ : ψ.ker ≤ Subgroup.center SL6) (X : Subgro
   · rintro ⟨hgX, hc⟩
     exact ⟨hgX, (commute_of_map_commute_five hψ hs hc).eq⟩
   · rintro ⟨hgX, hc⟩
-    refine ⟨hgX, ?_⟩
-    rw [← map_mul, hc, map_mul]
+    exact ⟨hgX, hc.map ψ⟩
 
 theorem map_comap_inf_centralizer (hψ : ψ.ker ≤ Subgroup.center SL6) {X : Subgroup G}
     (hX : X ≤ ψ.range) {s : SL6} (hs : s ^ 5 = 1) :

@@ -637,7 +637,7 @@ theorem commutator_unitriangular_le_U2 (K : Type) [Field K] :
       unitriangular 4 K := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have h := Subgroup.map_mono (f := (unitriangular 4 K).subtype)
-    (Abelianization.commutator_subset_ker (superDiagHom K))
+    (Group.Abelianization.commutator_le_ker (superDiagHom K))
   have hc : (_root_.commutator ↥(unitriangular 4 K)) =
       ⁅(⊤ : Subgroup ↥(unitriangular 4 K)), ⊤⁆ := rfl
   rw [hc, Subgroup.map_commutator, htop] at h
@@ -1155,7 +1155,7 @@ theorem diagCharQ23_eq_one_of_mem_perfectCore (K : Type) [Field K] [Finite K]
     (diagCharQ23 K).comp (Subgroup.inclusion (perfectCore_le (Q23 K)))
   have hker : φ.toHomUnits.ker = ⊤ := by
     rw [eq_top_iff, ← (perfect_perfectCore_Q23 K).commutator_eq_top]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have hx : φ.toHomUnits x = 1 := by
     have : x ∈ φ.toHomUnits.ker := by rw [hker]; exact Subgroup.mem_top x
     exact this

@@ -90,7 +90,7 @@ theorem um_entry (a b : K) (M : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
       (if i = 0 then M 0 j + a * M 1 j else M 1 j) +
         (if j = 0 then b * (if i = 0 then M 0 1 + a * M 1 1 else M 1 1) else 0) := by
   fin_cases i <;> fin_cases j <;>
-    simp [um, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply, Matrix.vecMul,
+    simp [um, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul,
       dotProduct] <;> ring
 
 theorem card_fix_um_le [Finite K] {a b : K} (hab : a ≠ 0 ∨ b ≠ 0) :

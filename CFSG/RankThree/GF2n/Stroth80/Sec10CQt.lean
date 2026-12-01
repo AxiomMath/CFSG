@@ -191,13 +191,13 @@ private theorem mem_img_inf_QB_inf_centralizer (hc : Ctx M Q Z B)
       have hat : a * t = t * a :=
         Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp haCA).2
       rw [show t * a * t⁻¹ = a by rw [← hat]; group]
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hTa
   · rintro ⟨heA, heF⟩
     obtain ⟨a, haA, haQ, rfl⟩ :=
       (hc.mem_imgQInfQB_iff (X := B) hw hn hno h e).mp heA
     have hTa : T (M₀.π a) = M₀.π a := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at heF
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at heF
       exact heF
     have htQ : ∀ x ∈ Q, t * x * t⁻¹ ∈ Q := (hc.conj_mem_Q_of_mem_M htM).1
     have hcommZ : ⁅t, a⁆ ∈ Z := (comm_mem_iff_fix htQ hTπ haQ).mpr hTa
@@ -235,7 +235,7 @@ private theorem img_centralizer_le_sup {R F Abar : Submodule K M₀.E} {t : G}
       Subgroup.mem_centralizer_singleton_iff.mp hcC.2
     rw [show t * c * t⁻¹ = c by rw [← hct]; group]
   have hcF : M₀.π c ∈ F := by
-    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hcTc
   have hcOrthA : M₀.π c ∈ M₀.B.orthogonal (Abar ⊓ F) := by
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
@@ -560,7 +560,7 @@ private theorem Q1_eq_Ut_of_involution (hc : Ctx M Q Z B)
     have hxQ : x ∈ Q := hc.Ut_le_Q htM hxU
     refine (hc.mem_Q1_iff htM).mpr ⟨hxQ, ?_⟩
     have hxF : M₀.π x ∈ F := hRF ((hUiff x hxQ).mp hxU)
-    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hxF
+    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hxF
     exact (comm_mem_iff_fix htQ hTπ hxQ).mpr hxF
   have hcardle : Nat.card ↥(Q1 hc t) ≤ Nat.card ↥(Ut Q Z t) := by
     rw [hQ1card, hUq]

@@ -54,7 +54,7 @@ theorem sq_fin_two (z : Matrix (Fin 2) (Fin 2) K) :
     z * z = (z 0 0 + z 1 1) • z - z.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, det_fin_two, Matrix.sub_apply, one_apply] <;> ring
+    simp [Matrix.mul_apply, Fin.sum_univ_two, det_fin_two, Matrix.sub_apply] <;> ring
 
 theorem trace_eq_two_of_odd [Finite K] (h3 : Nat.card K = 3) {z : Matrix (Fin 2) (Fin 2) K}
     (hdet : z.det = 1) {m : ℕ} (hm : Odd m) (hz : z ^ m = 1) : z 0 0 + z 1 1 = 2 := by
@@ -183,7 +183,7 @@ theorem pairDiag_mul {i j : Fin n} {A B : Matrix (Fin n) (Fin n) K} (hA : PairDi
 
 theorem pairDiag_one (i j : Fin n) : PairDiag i j (1 : Matrix (Fin n) (Fin n) K) := by
   intro k l hkl
-  rw [one_apply]
+  rw [Matrix.one_apply]
   have : k ≠ l := by
     rintro rfl
     tauto
@@ -227,7 +227,7 @@ theorem pairBlk_one (i j : Fin n) (hij : i ≠ j) :
     pairBlk i j (1 : Matrix (Fin n) (Fin n) K) = 1 := by
   rw [pairBlk]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [one_apply, hij, hij.symm]
+  fin_cases a <;> fin_cases b <;> simp [hij, hij.symm]
 
 theorem pairBlk_pow {i j : Fin n} (hij : i ≠ j) {A : Matrix (Fin n) (Fin n) K}
     (hA : PairDiag i j A) (m : ℕ) : pairBlk i j (A ^ m) = pairBlk i j A ^ m := by
@@ -240,14 +240,14 @@ theorem pairBlk_transvection {i j : Fin n} (hij : i ≠ j) (c : K) :
       Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = !![1, c; 0, 1] := by
   rw [pairBlk, Matrix.SpecialLinearGroup.transvection_coe]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [one_apply, hij, hij.symm]
+  fin_cases a <;> fin_cases b <;> simp [hij, hij.symm]
 
 theorem pairBlk_transvection' {i j : Fin n} (hij : i ≠ j) (c : K) :
     pairBlk i j ((Matrix.SpecialLinearGroup.transvection hij.symm c :
       Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = !![1, 0; c, 1] := by
   rw [pairBlk, Matrix.SpecialLinearGroup.transvection_coe]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [one_apply, hij, hij.symm]
+  fin_cases a <;> fin_cases b <;> simp [hij, hij.symm]
 
 theorem three_block_commute [Finite K] (h3 : Nat.card K = 3) {i j : Fin n} (hij : i ≠ j)
     {D : GL (Fin n) K}
@@ -314,7 +314,7 @@ theorem three_block_commute [Finite K] (h3 : Nat.card K = 3) {i j : Fin n} (hij 
     intro a b hab ha hb c
     rw [mem_coordBlock_iff]
     intro k l hkl
-    rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+    rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply, single_apply]
     have : ¬ (a = k ∧ b = l) := by
       rintro ⟨rfl, rfl⟩
       tauto

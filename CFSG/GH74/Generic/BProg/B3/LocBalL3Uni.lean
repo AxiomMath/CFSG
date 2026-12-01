@@ -174,9 +174,15 @@ theorem genPair_cover (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ p ^ 
     Theta_x0_ne_one h θ hθ h2, Theta_x2_ne_x0 h θ hθ h2,
     (B12 F p f).map (Theta h θ), (B23 F p f).map (Theta h θ), ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨_, ⟨A, rfl⟩, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, x2_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show (Theta h θ) ((embSUid (unitaryInvolution F p f) 2) A) * (Theta h θ) (x2 h) =
+      (Theta h θ) (x2 h) * (Theta h θ) ((embSUid (unitaryInvolution F p f) 2) A)
+    rw [← map_mul, ← map_mul, x2_comm]
   · rintro _ ⟨_, ⟨A, rfl⟩, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, x0_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show (Theta h θ) ((embSUid (unitaryInvolution F p f) 0) A) * (Theta h θ) (x0 h) =
+      (Theta h θ) (x0 h) * (Theta h θ) ((embSUid (unitaryInvolution F p f) 0) A)
+    rw [← map_mul, ← map_mul, x0_comm]
   · have e1 : (B12 F p f).map (Theta h θ) =
         ((Theta h θ).comp (embSUid (unitaryInvolution F p f) 2)).range :=
       (MonoidHom.range_comp _ _).symm

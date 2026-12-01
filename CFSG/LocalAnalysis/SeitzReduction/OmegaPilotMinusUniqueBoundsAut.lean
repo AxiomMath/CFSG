@@ -37,15 +37,17 @@ theorem card_outer_coordinateMinus_dvd {n f : ℕ} (hf : 1 ≤ f) (hK : Nat.card
     CFSG.RankThree.PartOne.KCOrthogonalSubfield.exists_ne_zero_of_nondeg (by omega : 0 < 2 * n)
       (regular_coordinateQuadMinus n K b c hn hirr).1
   have ha := relIndex_inner_dvd (coordinateQuadMinus n K hn1 b c)
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤
+      2 := by
     rw [coordinateQuadMinus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
-  have hA0 :=
-    Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c)))
+  have hA0 : 0 < Nat.card (Group.Abelianization (matrixIsometries
+      (coordinateQuadMinus n K hn1 b c))) := Nat.card_pos
   have hA2 :
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ∣ 2 := by
-    rcases (by omega : Nat.card (Abelianization (matrixIsometries
-        (coordinateQuadMinus n K hn1 b c))) = 1 ∨ Nat.card (Abelianization (matrixIsometries
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ∣
+        2 := by
+    rcases (by omega : Nat.card (Group.Abelianization (matrixIsometries
+        (coordinateQuadMinus n K hn1 b c))) = 1 ∨ Nat.card (Group.Abelianization (matrixIsometries
         (coordinateQuadMinus n K hn1 b c))) = 2) with h1 | h1 <;> simp [h1]
   have hb := relIndex_isometryRange_dvd (coordinateQuadMinus n K hn1 b c) hQ
   have hsq : (powMonoidHom 2 : Kˣ →* Kˣ).range.index = 1 := by

@@ -68,7 +68,7 @@ theorem torusSL_mul_transvection {c : F} (hc : c ≠ 0) {i j : Fin 3} (hij : i �
       (torusSL c hc i j hij : Matrix (Fin 3) (Fin 3) F)
   rw [torusSL_coe, SpecialLinearGroup.transvection_coe]
   ext a a'
-  simp only [diagonal_mul, mul_diagonal, Matrix.add_apply, one_apply, single_apply]
+  simp only [diagonal_mul, mul_diagonal, Matrix.add_apply, single_apply]
   by_cases h : i = a ∧ j = a'
   · obtain ⟨rfl, rfl⟩ := h
     simp [hij, torusPair, mul_comm]

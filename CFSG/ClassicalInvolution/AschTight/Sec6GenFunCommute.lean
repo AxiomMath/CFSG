@@ -124,7 +124,9 @@ theorem HypOmegaGen.commutator_eq_bot_of_isSylow2In_inf {G : Type} [Group G] [Fi
         rw [← Nat.not_even_iff_odd]
         intro hev
         have hdvd : 2 ∣ Nat.card ↥(K ⊓ J) := even_iff_two_dvd.mp hev
-        have h1 := one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+        have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+          rw [Nat.padicValNat_def]
+          exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
         omega
       have hnorm : K ≤ Subgroup.normalizer ((K ⊓ J : Subgroup G) : Set G) := by
         refine (le_inf (Subgroup.le_normalizer (H := K)) hKJ').trans ?_

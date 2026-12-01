@@ -163,7 +163,7 @@ theorem center_eq_bot_of_isoLThreePi {X : Type} [Group X] [Finite X] {p e : ℕ}
         let δ : D →* Fˣ := Matrix.GeneralLinearGroup.det.comp θ
         have hker : δ.ker = ⊤ := by
           rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := D)]
-          exact Abelianization.commutator_subset_ker δ
+          exact Group.Abelianization.commutator_le_ker δ
         have h1 : δ ⟨w, hwD⟩ = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top _)
         exact h1
       have hc2 : c ^ 2 = 1 := by

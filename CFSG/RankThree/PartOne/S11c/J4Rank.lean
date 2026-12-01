@@ -35,7 +35,7 @@ theorem finrank_centralFixed_le_of_minorCheck (g : CFSG.Sporadic.J4.J) (hg : g‚Å
   have hker : centralFixed rowRep g = LinearMap.ker (Matrix.vecMulLinear
       (rowsMatrix 112 X - 1)) := by
     ext w
-    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, Matrix.vecMulLinear_apply, Matrix.vecMul_sub, Matrix.vecMul_one, rowRepGen_apply,
       hg, hX]
   have hB : (rowsMatrix 112 X - 1).submatrix minorRow (minorCol qs) * minorInv Bs = 1 := by

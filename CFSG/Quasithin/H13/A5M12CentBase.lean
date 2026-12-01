@@ -231,13 +231,14 @@ theorem rkIdx_le_of_proj {W W' : Type*} [CommGroup W] [CommGroup W'] [Finite W] 
     rw [mul_zero] at hidx
     exact Subgroup.index_ne_zero_of_finite hidx
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hrv : padicValNat 2 r ≤ 1 := by
+  have hrv : multiplicity 2 r ≤ 1 := by
     interval_cases r
     · exact absurd rfl hr0
     · simp
-    · rw [padicValNat_self]
+    · simp
   unfold rkIdx
-  rw [hidx, padicValNat.mul (by rw [hk]; positivity) hr0]
+  simp only [Nat.padicValNat_def]
+  rw [hidx, Nat.multiplicity_mul (by rw [hk]; positivity) hr0]
   omega
 
 theorem dYW_sq : dYW * dYW = 1 := by

@@ -125,7 +125,7 @@ theorem isCyclic_of_le_commutator_GL {p : ℕ} [Fact p.Prime] (hp3 : 3 < p)
     (V : Subgroup (GL (Fin 2) (ZMod p))) (hV3 : IsPGroup 3 V)
     (hV : V ≤ commutator (GL (Fin 2) (ZMod p))) : IsCyclic V := by
   have hdet : V ≤ (Matrix.GeneralLinearGroup.det : GL (Fin 2) (ZMod p) →* (ZMod p)ˣ).ker :=
-    hV.trans (Abelianization.commutator_subset_ker _)
+    hV.trans (Group.Abelianization.commutator_le_ker _)
   set ι := (Matrix.SpecialLinearGroup.toGL :
     Matrix.SpecialLinearGroup (Fin 2) (ZMod p) →* GL (Fin 2) (ZMod p)) with hι
   have hιinj : Function.Injective ι := Matrix.SpecialLinearGroup.toGL_injective

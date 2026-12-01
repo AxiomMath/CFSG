@@ -35,7 +35,7 @@ theorem retraction_of_selfdual_splitting {K : Type*} [Field K] {G : Type*} [Grou
   have hE : ∀ x y, E x y = B x y := fun x y => rfl
   have hρD_inv : ∀ (g : G) (y : D), ρD g (ρD g⁻¹ y) = y := by
     intro g y
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hdual : ∀ (g : G) (f : Module.Dual K V) (v : V), ρV.dual g f v = f (ρV g⁻¹ v) := by
     intro g f v
     rw [Representation.dual_apply]

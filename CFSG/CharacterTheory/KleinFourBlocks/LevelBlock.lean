@@ -28,13 +28,13 @@ theorem subgroupOf_map_normalCentralizerConj (P : Subgroup H) [P.Normal] (h : H)
     have hy' : (y : H) ∈ P := hy
     show ((normalCentralizerConj P h y : Subgroup.centralizer (P : Set H)) : H) ∈ P
     rw [normalCentralizerConj_apply]
-    exact Subgroup.Normal.conj_mem inferInstance _ hy' h
+    exact Subgroup.Normal.conj_mem _ hy' h
   · intro hx
     have hx' : (x : H) ∈ P := hx
     refine ⟨normalCentralizerConj P h⁻¹ x, ?_, ?_⟩
     · show ((normalCentralizerConj P h⁻¹ x : Subgroup.centralizer (P : Set H)) : H) ∈ P
       rw [normalCentralizerConj_inv_apply]
-      have := Subgroup.Normal.conj_mem (inferInstance : P.Normal) _ hx' h⁻¹
+      have := Subgroup.Normal.conj_mem _ hx' h⁻¹
       simpa using this
     · exact normalCentralizerConj_apply_inv h x
 

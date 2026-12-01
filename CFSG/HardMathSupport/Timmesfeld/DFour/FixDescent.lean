@@ -147,8 +147,8 @@ theorem exists_commRing_model3 (h3 : (3 : K) ≠ 0) (ρ : E →* Module.End K V)
   rw [map_mul, map_one, map_ofNat]
   change (3 : Module.End K V) * ((3 : K)⁻¹ • 1) = 1
   ext v
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
-  rw [← Nat.cast_ofNat, Module.End.natCast_apply, ← Nat.cast_smul_eq_nsmul K, smul_smul]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self]
+  rw [← Nat.cast_ofNat, natCast_apply_eq_smul, ← Nat.cast_smul_eq_nsmul K, smul_smul]
   norm_num [h3]
 
 theorem range_fp3 {A : Type*} [CommRing A] (φ : A →+* Module.End K V) {c z : A}
@@ -162,39 +162,37 @@ theorem range_fp3 {A : Type*} [CommRing A] (φ : A →+* Module.End K V) {c z : 
       unfold fp3
       linear_combination c * hz
     have := congrArg (fun f : Module.End K V => f w) (congrArg φ h)
-    simpa [map_mul, map_sub, map_one, Module.End.mul_apply] using this
+    simpa [map_mul, map_sub, map_one, mul_apply_eq_comp] using this
   · intro hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     refine ⟨v, ?_⟩
     have e : fp3 c z = c * 1 + c * z + c * z ^ 2 := by unfold fp3; ring
     have hv2 : (φ (z ^ 2)) v = v := by
-      rw [map_pow, pow_two, Module.End.mul_apply, hv, hv]
+      rw [map_pow, pow_two, mul_apply_eq_comp, hv, hv]
     have h1 : φ (c * 1 + c * z + c * z ^ 2) v = φ c v + φ c v + φ c v := by
-      simp only [map_add, map_mul, mul_one, LinearMap.add_apply, Module.End.mul_apply, hv, hv2]
+      simp only [map_add, map_mul, mul_one, LinearMap.add_apply, mul_apply_eq_comp, hv, hv2]
     have h2 : φ (3 * c) v = φ c v + φ c v + φ c v := by
       rw [show (3 : A) * c = c + c + c by ring, map_add, map_add, LinearMap.add_apply,
         LinearMap.add_apply]
-    rw [e, h1, ← h2, hc, map_one, Module.End.one_apply]
+    rw [e, h1, ← h2, hc, map_one, one_apply_eq_self]
 
 theorem range_mul_of_idem {P Q : Module.End K V} (hP : P * P = P) (hQ : Q * Q = Q)
     (hPQ : P * Q = Q * P) : LinearMap.range (P * Q) = LinearMap.range P ⊓ LinearMap.range Q := by
   have hfix : ∀ {R : Module.End K V}, R * R = R → ∀ v ∈ LinearMap.range R, R v = v := by
     rintro R hR _ ⟨w, rfl⟩
-    rw [← Module.End.mul_apply, hR]
+    rw [← mul_apply_eq_comp, hR]
   ext v
   constructor
   · rintro ⟨w, rfl⟩
     refine ⟨⟨Q w, rfl⟩, ⟨P w, ?_⟩⟩
-    rw [← Module.End.mul_apply, ← hPQ]
+    rw [← mul_apply_eq_comp, ← hPQ]
   · rintro ⟨hvP, hvQ⟩
     refine ⟨v, ?_⟩
-    rw [Module.End.mul_apply, hfix hQ v hvQ, hfix hP v hvP]
+    rw [mul_apply_eq_comp, hfix hQ v hvQ, hfix hP v hvP]
 
 end Model
 
 section Identities
-
-set_option linter.unusedSectionVars false
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {A : Type*} [CommRing A] (φ : A →+* Module.End K V) {c : A} (hc : 3 * c = 1)
@@ -202,15 +200,18 @@ include hc
 
 abbrev fixA (z : A) : Submodule K V := LinearMap.ker (φ z - 1)
 
+omit [FiniteDimensional K V] in
 theorem fp3_idem {z : A} (hz : z ^ 3 = 1) : φ (fp3 c z) * φ (fp3 c z) = φ (fp3 c z) := by
   rw [← map_mul, fp3_sq hc hz]
 
+omit [FiniteDimensional K V] in
 theorem idem_two {x y : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) :
     φ (fp3 c x * fp3 c y) * φ (fp3 c x * fp3 c y) = φ (fp3 c x * fp3 c y) := by
   rw [← map_mul]
   congr 1
   linear_combination (fp3 c y) ^ 2 * fp3_sq hc hx + fp3 c x * fp3_sq hc hy
 
+omit [FiniteDimensional K V] in
 theorem idem_three {x y z : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1) :
     φ (fp3 c x * fp3 c y * fp3 c z) * φ (fp3 c x * fp3 c y * fp3 c z) =
       φ (fp3 c x * fp3 c y * fp3 c z) := by
@@ -219,17 +220,20 @@ theorem idem_three {x y z : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1
   linear_combination (fp3 c y * fp3 c z) ^ 2 * fp3_sq hc hx +
     fp3 c x * (fp3 c z) ^ 2 * fp3_sq hc hy + fp3 c x * fp3 c y * fp3_sq hc hz
 
+omit [FiniteDimensional K V] in
 theorem range_fp3_two {x y : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) :
     LinearMap.range (φ (fp3 c x * fp3 c y)) = fixA φ x ⊓ fixA φ y := by
   rw [map_mul, range_mul_of_idem (fp3_idem φ hc hx) (fp3_idem φ hc hy)
     (by rw [← map_mul, ← map_mul, mul_comm]), range_fp3 φ hc hx, range_fp3 φ hc hy]
 
+omit [FiniteDimensional K V] in
 theorem range_fp3_three {x y z : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1) :
     LinearMap.range (φ (fp3 c x * fp3 c y * fp3 c z)) = fixA φ x ⊓ fixA φ y ⊓ fixA φ z := by
   rw [map_mul φ (fp3 c x * fp3 c y), range_mul_of_idem (idem_two φ hc hx hy)
     (fp3_idem φ hc hz) (by rw [← map_mul, ← map_mul, mul_comm]), range_fp3_two φ hc hx hy,
     range_fp3 φ hc hz]
 
+omit [FiniteDimensional K V] in
 theorem range_fp3_four {x y z w : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1)
     (hw : w ^ 3 = 1) :
     LinearMap.range (φ (fp3 c x * fp3 c y * fp3 c z * fp3 c w)) =
@@ -238,18 +242,22 @@ theorem range_fp3_four {x y z w : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^
     (fp3_idem φ hc hw) (by rw [← map_mul, ← map_mul, mul_comm]), range_fp3_three φ hc hx hy hz,
     range_fp3 φ hc hw]
 
+omit [FiniteDimensional K V] in
 theorem rk_fp3 {z : A} (hz : z ^ 3 = 1) : rk (φ (fp3 c z)) = finrank K (fixA φ z) := by
   rw [rk, range_fp3 φ hc hz]
 
+omit [FiniteDimensional K V] in
 theorem rk_fp3_two {x y : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) :
     rk (φ (fp3 c x * fp3 c y)) = finrank K ↥(fixA φ x ⊓ fixA φ y) := by
   rw [rk, range_fp3_two φ hc hx hy]
 
+omit [FiniteDimensional K V] in
 theorem rk_fp3_three {x y z : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1) :
     rk (φ (fp3 c x * fp3 c y * fp3 c z)) =
       finrank K ↥(fixA φ x ⊓ fixA φ y ⊓ fixA φ z) := by
   rw [rk, range_fp3_three φ hc hx hy hz]
 
+omit [FiniteDimensional K V] in
 theorem rk_fp3_four {x y z w : A} (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1)
     (hw : w ^ 3 = 1) :
     rk (φ (fp3 c x * fp3 c y * fp3 c z * fp3 c w)) =
@@ -420,9 +428,9 @@ theorem exists_fixDim_six (h3 : (3 : K) ≠ 0) (hV : finrank K V = 8) (ρ : E �
   have hFmul : ∀ a b : E, F a ⊓ F b ≤ F (a * b) := by
     intro a b v hv
     obtain ⟨ha, hb⟩ := Submodule.mem_inf.mp hv
-    simp only [hF, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] at ha hb ⊢
-    rw [map_mul, Module.End.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   have hFsq : ∀ a b : E, F a ⊓ F b ≤ F (a * b ^ 2) := by
     intro a b
     have hb2 : F b ≤ F (b ^ 2) := by

@@ -50,7 +50,7 @@ theorem mem_centralizer_diagSL_iff {d : Fin 4 → F} {hd : ∏ i, d i = 1}
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_diagSL,
       mul_diagonal, diagonal_mul]
     exact ⟨rfl, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, Matrix.SpecialLinearGroup.ext_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Matrix.SpecialLinearGroup.ext_iff]
   constructor
   · intro h i j hij
     have h1 := h i j
@@ -126,7 +126,7 @@ theorem corner_mul {g h : SpecialLinearGroup (Fin 4) F}
     (hg : g ∈ Subgroup.centralizer ({diagSL d hd} : Set (SpecialLinearGroup (Fin 4) F))) :
     ((g * h : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) 0 0 =
       (g : Matrix (Fin 4) (Fin 4) F) 0 0 * (h : Matrix (Fin 4) (Fin 4) F) 0 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Finset.sum_eq_single 0]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Finset.sum_eq_single 0]
   · intro b _ hb
     rw [(corner_entries hd0 hg hb).1, zero_mul]
   · simp

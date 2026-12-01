@@ -60,7 +60,8 @@ theorem commute_permGL_of_isBlockOn {T : Finset (Fin n)} {a : Matrix (Fin n) (Fi
       have hij' : τ⁻¹ i ≠ j := fun h => hi' (h ▸ hj)
       rw [ha i j (Or.inl hi), ha (τ⁻¹ i) j (Or.inl hi'), one_apply_ne hij, one_apply_ne hij']
   · have hτj : τ j ∉ T := by rwa [hτT]
-    rw [ha i (τ j) (Or.inr hτj), ha (τ⁻¹ i) j (Or.inr hj), one_apply, one_apply]
+    rw [ha i (τ j) (Or.inr hτj), ha (τ⁻¹ i) j (Or.inr hj),
+      Matrix.one_apply, Matrix.one_apply]
     congr 1
     apply propext
     constructor
@@ -194,7 +195,7 @@ theorem range_inf_centralizer_eq_map [Finite F] (h : UnitaryFieldData 2 f F)
   · rintro ⟨⟨s, rfl⟩, hs⟩
     exact ⟨s, (commute_of_frame_commute h hker hp hpq hap hs.symm).symm, rfl⟩
   · rintro ⟨s, hs, rfl⟩
-    exact ⟨⟨s, rfl⟩, by rw [← map_mul, ← map_mul, hs]⟩
+    exact ⟨⟨s, rfl⟩, by rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hs]⟩
 
 theorem isComponentOf_map_blockSU_of_fix [Finite F] (hF : Nat.card F = (2 ^ f) ^ 2)
     (h : UnitaryFieldData 2 f F) {φ : ↥(unitarySU 2 f F n) →* G} (hker : SURep.GGFrameKer φ)

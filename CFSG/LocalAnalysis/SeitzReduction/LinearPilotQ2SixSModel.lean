@@ -159,7 +159,7 @@ theorem mem_pointRadOn_of_mem_blockSL_of_forall_commute_sixS (hK : Nat.card K = 
       · rw [one_apply_ne (Ne.symm hk), zero_add, ite_eq_left ⟨rfl, hk⟩]
     · rw [ite_eq_right (fun h => hi h.1), add_zero]
       by_cases hiS : i ∈ S
-      · rw [hrow i hiS k, hcc, one_mul, Pi.single_apply, one_apply]
+      · rw [hrow i hiS k, hcc, one_mul, Pi.single_apply, Matrix.one_apply]
         by_cases hik : i = k
         · rw [ite_eq_left hik, ite_eq_left hik.symm]
         · rw [ite_eq_right hik, ite_eq_right (Ne.symm hik)]
@@ -428,7 +428,7 @@ theorem single_vecMul_of_mem_blockSpecialLinear_sixS {S : Finset (Fin n)}
     (Pi.single i (1 : K) : Fin n → K) ᵥ* (B : Matrix (Fin n) (Fin n) K) = Pi.single i 1 := by
   rw [single_one_vecMul]
   funext k
-  rw [row_apply, hB i k (Or.inl hi), one_apply, Pi.single_apply]
+  rw [row_apply, hB i k (Or.inl hi), Matrix.one_apply, Pi.single_apply]
   by_cases h : i = k
   · rw [ite_eq_left h, ite_eq_left h.symm]
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]

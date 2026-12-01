@@ -65,13 +65,13 @@ theorem mem_goodSL_of_forall [Finite ι] {w : PiGL E m}
     exact Subgroup.one_mem _
 
 theorem derivedSeries_pi_le {η : Type*} {Gs : η → Type*} [∀ i, Group (Gs i)] (k : ℕ) :
-    derivedSeries (∀ i, Gs i) k ≤ Subgroup.pi Set.univ fun i => derivedSeries (Gs i) k := by
+    Subgroup.derivedSeries (∀ i, Gs i) k ≤ Subgroup.pi Set.univ fun i => Subgroup.derivedSeries (Gs i) k := by
   induction k with
   | zero =>
     intro x _ i _
     exact Subgroup.mem_top _
   | succ k ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     exact (Subgroup.commutator_mono ih ih).trans (Subgroup.commutator_pi_pi_le _ _)
 
 theorem natCard_eq_two_of_not_four {K : Type*} [Field K] [Finite K] [CharP K 2]
@@ -104,10 +104,10 @@ theorem isSolvable_of_not_goodBlock [∀ b, Finite (E b)] [∀ b, CharP (E b) 2]
     · exact Or.inl (by omega)
 
 theorem exists_derivedSeries_le_goodSL [Finite ι] [∀ b, Finite (E b)] [∀ b, CharP (E b) 2] :
-    ∃ k, derivedSeries (PiGL E m) k ≤ goodSL E m := by
+    ∃ k, Subgroup.derivedSeries (PiGL E m) k ≤ goodSL E m := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
-  have hk : ∀ b, ∃ k, ¬ GoodBlock E m b → derivedSeries (GL (Fin (m b)) (E b)) k = ⊥ := by
+  have hk : ∀ b, ∃ k, ¬ GoodBlock E m b → Subgroup.derivedSeries (GL (Fin (m b)) (E b)) k = ⊥ := by
     intro b
     by_cases hb : GoodBlock E m b
     · exact ⟨0, fun h => absurd hb h⟩
@@ -117,14 +117,14 @@ theorem exists_derivedSeries_le_goodSL [Finite ι] [∀ b, Finite (E b)] [∀ b,
   refine ⟨Finset.univ.sup k + 1, fun w hw => ?_⟩
   have hw' := derivedSeries_pi_le _ hw
   refine mem_goodSL_of_forall (fun b _ => ?_) (fun b hb => ?_)
-  · have h1 : derivedSeries (GL (Fin (m b)) (E b)) (Finset.univ.sup k + 1) ≤
+  · have h1 : Subgroup.derivedSeries (GL (Fin (m b)) (E b)) (Finset.univ.sup k + 1) ≤
         commutator (GL (Fin (m b)) (E b)) := by
-      rw [← derivedSeries_one]
-      exact derivedSeries_antitone _ (by omega)
-    exact Abelianization.commutator_subset_ker GeneralLinearGroup.det (h1 (hw' b trivial))
-  · have h1 : derivedSeries (GL (Fin (m b)) (E b)) (Finset.univ.sup k + 1) ≤
-        derivedSeries (GL (Fin (m b)) (E b)) (k b) :=
-      derivedSeries_antitone _ (by
+      rw [← Subgroup.derivedSeries_one]
+      exact Subgroup.derivedSeries_antitone _ (by omega)
+    exact Group.Abelianization.commutator_le_ker GeneralLinearGroup.det (h1 (hw' b trivial))
+  · have h1 : Subgroup.derivedSeries (GL (Fin (m b)) (E b)) (Finset.univ.sup k + 1) ≤
+        Subgroup.derivedSeries (GL (Fin (m b)) (E b)) (k b) :=
+      Subgroup.derivedSeries_antitone _ (by
         have := Finset.le_sup (f := k) (Finset.mem_univ b)
         omega)
     have h2 := h1 (hw' b trivial)

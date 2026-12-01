@@ -285,6 +285,7 @@ theorem a5_perfect_eq_top (H : Subgroup (alternatingGroup (Fin 5))) (hH : ⁅H, 
     rw [h30, card_alt_five] at this
     omega
   have hn : H.Normal := Subgroup.normal_of_index_eq_two hidx
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
   · exact hne h
   · exact htop h
@@ -401,6 +402,7 @@ theorem le_centralizer_of_proj_ne_top (h𝒦 : ∀ X ∈ 𝒦, IsComponentOf X �
         rw [Subgroup.mem_subgroupOf] at hh hy ⊢
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
         exact (Subgroup.mem_normalizer_iff.1 (hYn hh) (y : Q)).1 hy
+      have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
           ((Y.subgroupOf (sSup 𝒦)).map (projA5 h𝒦 hX hZ eA)) with h1 | h1
       · exact h1

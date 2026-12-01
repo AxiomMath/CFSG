@@ -38,7 +38,8 @@ theorem normalizer_le_centralizer_of_centralizer_le {E : Subgroup G} {e : G}
     have he1 : e = 1 := by
       have : n⁻¹ * (n * e * n⁻¹) * n = n⁻¹ * 1 * n := by rw [hk]
       simpa [mul_assoc] using this
-    rw [he1, one_mul, mul_one]
+    rw [he1]
+    exact Commute.one_right n
   · rw [h1] at hk
     calc n * e = (n * e * n⁻¹) * n := by group
       _ = e * n := by rw [← hk]

@@ -76,7 +76,7 @@ theorem commute_of_entries_eq_zero {u v : SpecialLinearGroup (Fin 3) K}
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, hu10, hu20, hu21, hv10, hv20, hv21, hu0, hu1,
       hu2, hv0, hv1, hv2, h01, h12]
-  all_goals ring
+  ring
 
 @[expose] noncomputable def tvHom {a b : Fin 3} (hab : a ≠ b) :
     Multiplicative K →* projectiveSL 3 K where

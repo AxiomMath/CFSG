@@ -251,7 +251,7 @@ variable {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {a a' : Fin d → K}
   map_mul' x y := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, h.unitRotEquiv_apply, h.unitRotEquiv_apply, h.unitRotEquiv_apply,
+    rw [mul_apply_eq_comp, h.unitRotEquiv_apply, h.unitRotEquiv_apply, h.unitRotEquiv_apply,
       h.unitRotLin_comp, Units.val_mul, E.param_mul]
 
 theorem rotHom_apply (h : IsUnitPlane Q a a') (x : Fˣ) (v : Fin d → K) :

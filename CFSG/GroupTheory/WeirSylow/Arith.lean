@@ -18,7 +18,7 @@ theorem ordMod_natCast (p q : ℕ) : ordMod p (q : ℤ) = orderOf (q : ZMod p) :
 theorem sum_Icc_ite_dvd (p : ℕ) [hp : Fact p.Prime] {e : ℕ} (he : 0 < e) (a : ℕ) :
     ∀ n : ℕ, ∑ j ∈ Icc 1 n, (if e ∣ j then a + padicValNat p (j / e) else 0) =
       a * (n / e) + padicValNat p (n / e).factorial
-  | 0 => by simp
+  | 0 => by simp [Nat.padicValNat_def]
   | n + 1 => by
     rw [Finset.sum_Icc_succ_top (by omega), sum_Icc_ite_dvd p he a n]
     split_ifs with hdvd
@@ -30,8 +30,11 @@ theorem sum_Icc_ite_dvd (p : ℕ) [hp : Fact p.Prime] {e : ℕ} (he : 0 < e) (a 
       have h2 : n / e = k - 1 := by
         rw [Nat.succ_div_of_dvd ⟨k, hk⟩] at h1
         omega
-      rw [h1, h2, ← Nat.mul_factorial_pred hk0,
-        padicValNat.mul hk0 (Nat.factorial_ne_zero _)]
+      have hval : padicValNat p (k * (k - 1).factorial) =
+          padicValNat p k + padicValNat p (k - 1).factorial := by
+        rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+          Nat.multiplicity_mul hk0 (Nat.factorial_ne_zero _)]
+      rw [h1, h2, ← Nat.mul_factorial_pred hk0, hval]
       obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
       simp only [Nat.add_sub_cancel]
       ring
@@ -41,7 +44,7 @@ variable {p : ℕ} [hp : Fact p.Prime]
 
 theorem padicValInt_cast_eq_emultiplicity {z : ℤ} (hz : z ≠ 0) :
     (padicValInt p z : ℕ∞) = emultiplicity (p : ℤ) z := by
-  rw [padicValInt, padicValNat_eq_emultiplicity (Int.natAbs_ne_zero.2 hz),
+  rw [padicValInt, multiplicity_eq_emultiplicity (Int.natAbs_ne_zero.2 hz),
     Int.emultiplicity_natAbs]
 
 theorem two_le_abs_of_dvd_sub_one (hp1 : Odd p) {x : ℤ} (hx1 : x ≠ 1)
@@ -77,7 +80,8 @@ theorem padicValInt_pow_sub_one (hp1 : Odd p) {x : ℤ} (hx1 : x ≠ 1) (hxy : (
   have h := Int.emultiplicity_pow_sub_pow hp.out hp1 (y := 1) (by simpa using hxy) hx k
   rw [one_pow, ← padicValInt_cast_eq_emultiplicity (pow_sub_one_ne_zero h2 hk),
     ← padicValInt_cast_eq_emultiplicity (sub_ne_zero.2 hx1),
-    ← padicValNat_eq_emultiplicity hk] at h
+    ← multiplicity_eq_emultiplicity hk] at h
+  rw [Nat.padicValNat_def]
   exact_mod_cast h
 
 theorem intCast_ne_zero_of_not_dvd {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) : (c : ZMod p) ≠ 0 := by

@@ -45,12 +45,12 @@ theorem he42id_isSolvable_of_card_six (K : Type) [Group K] (h : Nat.card K = 6) 
 theorem he42id_eq_one_of_perfect_of_solvable {L K : Type} [Group L] [Group K]
     [Group.IsSolvable K] (hL : commutator L = ⊤) (f : L →* K) (g : L) : f g = 1 := by
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable K)
-  have htop : ∀ m : ℕ, derivedSeries L m = ⊤ := by
+  have htop : ∀ m : ℕ, Subgroup.derivedSeries L m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hL
-  have hle := map_derivedSeries_le_derivedSeries f n
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hL
+  have hle := Subgroup.map_derivedSeries_le_derivedSeries f n
   rw [htop n, hn] at hle
   have hmem : f g ∈ (⊥ : Subgroup K) := hle ⟨g, trivial, rfl⟩
   exact Subgroup.mem_bot.1 hmem

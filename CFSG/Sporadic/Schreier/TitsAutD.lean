@@ -236,7 +236,7 @@ theorem map_centralizer_mulAut (β : MulAut titsD) (y : titsD) :
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨u, hu, rfl⟩
-    rw [← map_mul, hu, map_mul]
+    exact hu.map β.toMonoidHom
   · intro hw
     refine ⟨β.symm w, ?_, β.apply_symm_apply w⟩
     apply β.injective

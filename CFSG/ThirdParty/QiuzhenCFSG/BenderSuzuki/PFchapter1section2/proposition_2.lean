@@ -491,6 +491,7 @@ private theorem proposition_2_canonical_quotient_fitting
     have h := congrArg (fun z : G => z * t) hconj
     have htt : t * t = 1 := by
       simpa [pow_two] using hA1.involution_t.sq_eq_one
+    change (d : G) * t = t * (d : G)
     simpa [mul_assoc, htt] using h.symm
   have hfixF :
       ∀ x : fittingSubgroup (D ⧸ W.subgroupOf D),

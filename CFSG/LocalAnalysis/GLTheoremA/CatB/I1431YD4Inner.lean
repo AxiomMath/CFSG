@@ -103,8 +103,8 @@ theorem noT_inner_om8 (hcard : Nat.card ↥Om8 = 3 ^ 5 * 716800)
         (⟨Subgroup.inclusion om8_le_sp8 x.1, ?_⟩ :
           ↥(Subgroup.centralizer ({Subgroup.inclusion om8_le_sp8 g} : Set ↥(StatedSp 4 (ZMod 2))))))
       ?_
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.1 x.2)
+    · rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 x.2).map (Subgroup.inclusion om8_le_sp8)
     · intro x y hxy
       exact Subtype.ext (hincl (congrArg Subtype.val hxy))
   rcases hm with rfl | rfl | rfl | rfl
@@ -134,8 +134,8 @@ theorem noT_inner_om8 (hcard : Nat.card ↥Om8 = 3 ^ 5 * 716800)
       (A := H.map (Subgroup.inclusion om8_le_sp8)) ?_ (hasA6Quot_map _ hincl hA6c)
       (T := T.map (Subgroup.inclusion om8_le_sp8)) ?_ ?_ ?_ ?_
     · rintro _ ⟨h, hh, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.1 (hH hh))
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 (hH hh)).map (Subgroup.inclusion om8_le_sp8)
     · exact fun h => hT1 ((Subgroup.map_eq_bot_iff_of_injective T hincl).1 h)
     · exact hT2.map _
     · rintro _ ⟨t, ht, rfl⟩

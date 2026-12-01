@@ -168,7 +168,7 @@ theorem aschbacherSolvableCore_le_pCore_two {W : Type} [Group W] [Finite W]
     CFSG.RankThree.LocalRank.solvable_prime_complement_core_characterization
       (H := W) Nat.prime_three
   have hO2 : IsPGroup 2 ↥O := CFSG.pCore_isPGroup
-  have hOsol : Group.IsSolvable ↥O := @IsNilpotent.to_isSolvable _ _ hO2.isNilpotent
+  have hOsol : Group.IsSolvable ↥O := @Group.IsNilpotent.to_isSolvable _ _ hO2.isNilpotent
   have hO3 : ¬ 3 ∣ Nat.card ↥O := by
     intro h3
     obtain ⟨n, hn⟩ := hO2.exists_card_eq

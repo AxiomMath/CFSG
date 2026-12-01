@@ -271,7 +271,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 theorem eichler_sub_one_apply {u w : V} (hu : Q u = 0) (hw : polar Q u w = 0) (x : V) :
     (((eichler Q u w : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) x =
       polar Q x u • w - (polar Q x w + Q w * polar Q x u) • u := by
-  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, eichler_apply hu hw, Module.End.one_apply]
+  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, eichler_apply hu hw, one_apply_eq_self]
   abel
 
 theorem eichler_sub_one_mul_eq_zero {u w u' w' : V} (hu : Q u = 0) (hw : polar Q u w = 0)
@@ -284,7 +284,7 @@ theorem eichler_sub_one_mul_eq_zero {u w u' w' : V} (hu : Q u = 0) (hw : polar Q
   have hw0 : (((eichler Q u w : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) w' = 0 := by
     rw [eichler_sub_one_apply hu hw, h3, h4, zero_smul, mul_zero, add_zero, zero_smul, sub_zero]
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, LinearMap.zero_apply, eichler_sub_one_apply hu' hw' x, map_sub,
+  rw [mul_apply_eq_comp, LinearMap.zero_apply, eichler_sub_one_apply hu' hw' x, map_sub,
     map_smul, map_smul, hu0, hw0, smul_zero, smul_zero, sub_zero]
 
 theorem eichler_triple_sub_one_pow_three {u w₁ w₂ u' w' : V} (hu : Q u = 0)
@@ -367,7 +367,7 @@ theorem sq_eq_one_of_theta_eq_one {w : elementaryGroup (quadPlus 4 K)} (hw : the
   apply Subtype.ext
   apply LinearEquiv.ext
   intro v
-  rw [Subgroup.coe_pow, pow_two, LinearEquiv.mul_apply, hwv, hc, hc, smul_smul, hQ, one_smul]
+  rw [Subgroup.coe_pow, pow_two, mul_apply_eq_comp, hwv, hc, hc, smul_smul, hQ, one_smul]
   rfl
 
 omit [Finite K] in
@@ -590,7 +590,7 @@ theorem eichler_single_ne_one {u w : Coord} (h : cIdx u ≠ cIdx w) {s : K} (hs 
   have huw : w ≠ u := fun e => h (by rw [e])
   have hdw : dualC w ≠ dualC u := fun e => h (by rw [← cIdx_dualC u, ← e, cIdx_dualC])
   have key := congrArg (fun E : V K ≃ₗ[K] V K => E (Pi.single (dualC u) 1) w) hE
-  simp only [LinearEquiv.coe_one, id, eichler_single_apply h] at key
+  simp only [FunLike.coe_one_eq_id, id, eichler_single_apply h] at key
   simp [hwu, hdw] at key
   exact hs key
 
@@ -600,7 +600,7 @@ private theorem frame_eichler_ne_one {s₁ s₂ s₃ : K} (hs₁ : s₁ ≠ 0) :
         eichler (quadPlus 4 K) (Pi.single (Sum.inl 0) 1) (s₂ • Pi.single (Sum.inl 3) 1) ≠ 1 := by
   intro hE
   have key := congrArg (fun E : V K ≃ₗ[K] V K => E (Pi.single (Sum.inr 0) 1) (Sum.inr 3)) hE
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id,
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id,
     eichler_single_apply (by decide : cIdx (Sum.inl 0 : Coord) ≠ cIdx (Sum.inr 3)),
     eichler_single_apply (by decide : cIdx (Sum.inl 1 : Coord) ≠ cIdx (Sum.inl 2)),
     eichler_single_apply (by decide : cIdx (Sum.inl 0 : Coord) ≠ cIdx (Sum.inl 3))] at key

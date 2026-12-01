@@ -198,7 +198,7 @@ theorem finrank_range_ge_four_of_conj (P g : Matrix.SpecialLinearGroup (Fin 2) F
       simp
     simp only [Pe, LinearEquiv.coe_ofLinearMap, Tu, LinearMap.sub_apply, LinearMap.id_apply]
     rw [hg']
-    simp only [Module.End.mul_apply, h1, map_sub]
+    simp only [mul_apply_eq_comp, h1, map_sub]
   have hle : (LinearMap.range Tu).map (Pe : Model →ₗ[F8] Model) ≤
       LinearMap.range (rhoM g - LinearMap.id) := by
     rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩

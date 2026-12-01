@@ -43,16 +43,16 @@ theorem exists_zpow_mem_ker_of_range_cyclic {H : Type} [Group H] [Finite H] (φ 
 theorem exists_hom_units_of_not_mem_commutator {H C : Type} [Group H] [Group C] [Finite C]
     (ι : H →* C) {h : H} (hh : ι h ∉ commutator C) :
     ∃ φ : H →* ℂˣ, (∀ k : H, ι k ∈ commutator C → φ k = 1) ∧ φ h ≠ 1 := by
-  let ρ : H →* Abelianization C := Abelianization.of.comp ι
+  let ρ : H →* Group.Abelianization C := Group.Abelianization.of.comp ι
   have hρ : ρ h ≠ 1 := by
     intro h1
     apply hh
-    rw [← Abelianization.ker_of C]
+    rw [← Group.Abelianization.ker_of C]
     exact h1
-  obtain ⟨χ, hχ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Abelianization C) ℂ hρ
+  obtain ⟨χ, hχ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Group.Abelianization C) ℂ hρ
   refine ⟨χ.comp ρ, fun k hk => ?_, hχ⟩
   have h1 : ρ k = 1 := by
-    rw [← Abelianization.ker_of C] at hk
+    rw [← Group.Abelianization.ker_of C] at hk
     exact hk
   simp [h1]
 

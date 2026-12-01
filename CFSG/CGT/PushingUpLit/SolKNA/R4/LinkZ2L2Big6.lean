@@ -218,7 +218,9 @@ theorem ringAut_pow_two_pow_eq_one [Fact p.Prime] (hF : Nat.card F = p ^ f) {σ 
     obtain ⟨j, hj, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (Nat.gcd_dvd_left (2 ^ k) f)
     rw [hjeq]
     have h1 : 2 ^ j ∣ f := hjeq ▸ Nat.gcd_dvd_right (2 ^ k) f
-    have h2 : j ≤ padicValNat 2 f := (padicValNat_dvd_iff_le hf0).mp h1
+    have h2 : j ≤ padicValNat 2 f := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le hf0).mp h1
     exact Nat.pow_dvd_pow 2 h2
   rw [← Nat.mul_div_cancel' hdvd, pow_mul, hg, one_pow]
 

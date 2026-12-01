@@ -24,7 +24,7 @@ theorem slMap_injective (e : K ≃+* K') (m : ℕ) :
   intro a b h
   apply Subtype.ext
   have h' := congrArg Subtype.val h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h'
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h'
   exact Matrix.map_injective e.injective h'
 
 theorem slMap_surjective (e : K ≃+* K') (m : ℕ) :

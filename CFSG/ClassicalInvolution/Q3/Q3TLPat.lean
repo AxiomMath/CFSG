@@ -88,7 +88,7 @@ theorem ePHom_eq_mk_of_eq_neg (g : StatedOmega (StatedQuadPlus 4 K))
   have hv : (b : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) (-v) =
       toLinEquiv _ K g.val v := by rw [hb, map_neg, neg_neg]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, MulEquiv.apply_symm_apply,
-    LinearEquiv.mul_apply, neg_one_smul]
+    mul_apply_eq_comp, neg_one_smul]
   rw [← hv, LinearEquiv.inv_apply_apply']
 
 omit [Finite K] in

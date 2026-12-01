@@ -110,8 +110,8 @@ private theorem nonempty_bar2_hinf_equiv_of_leviHom_of_comm {G A : Type} [Group 
   have hres : ∀ y ∈ CFSG.perfectResidual ↥P, β y ∈ C := by
     intro y hy
     have h1 : y ∈ ⁅(⊤ : Subgroup ↥P), (⊤ : Subgroup ↥P)⁆ := by
-      have h := (iInf_le (fun n => derivedSeries ↥P n) 1) hy
-      rwa [derivedSeries_one, commutator_def] at h
+      have h := (iInf_le (fun n => Subgroup.derivedSeries ↥P n) 1) hy
+      rwa [Subgroup.derivedSeries_one, commutator_def] at h
     apply hcomm
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
     exact ⟨y, h1, rfl⟩

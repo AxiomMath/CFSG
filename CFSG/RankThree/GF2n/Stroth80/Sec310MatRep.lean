@@ -67,7 +67,7 @@ theorem exists_matrixRep_of_linearRep {K : Type} [Field K] {W : Type} [AddCommGr
     · intro w hw
       refine ⟨φ r⁻¹ w, hW r⁻¹ w hw, ?_⟩
       show φ r (φ r⁻¹ w) = w
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl)
   map_one' := by
     apply LinearEquiv.ext

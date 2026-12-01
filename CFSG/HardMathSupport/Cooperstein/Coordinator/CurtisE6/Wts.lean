@@ -98,7 +98,7 @@ theorem wt_nProd (ρ : Representation k ↥(e6Data_valid.minGroup K) V) (l : Lis
     {x : N6 → ℤ} {v : V} (hv : v ∈ wt ρ x) :
     ρ (nProd K l) v ∈ wt ρ (l.foldr refE x) := by
   induction l with
-  | nil => rw [nProd_nil, map_one, Module.End.one_apply]; exact hv
+  | nil => rw [nProd_nil, map_one, one_apply_eq_self]; exact hv
   | cons j l ih =>
     rw [nProd_cons, ← act_mul, List.foldr_cons]
     exact wt_nm ρ j ih

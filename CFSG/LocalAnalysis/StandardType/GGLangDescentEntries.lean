@@ -70,7 +70,7 @@ theorem LangSetup.model_g0_mem_range_algebraicClosure
   have halg : ∀ {c : L} {N : ℕ}, 1 < N → c ^ N = c → c ∈ K := by
     intro c N hN hc
     exact mem_algebraicClosure_iff.2 ⟨Polynomial.X ^ N - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero (ZMod 2) hN, by simp [hc]⟩
+      Polynomial.X_pow_sub_X_ne_zero hN, by simp [hc]⟩
   obtain ⟨Fr, hFr, P, hP, hΦ⟩ := S.D.steinberg
   obtain ⟨w, hw⟩ := S.D.n_weyl
   have hq1 : 1 < S.D.q := S.hqpow.1.one_lt

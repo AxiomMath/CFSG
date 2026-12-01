@@ -217,7 +217,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F u ∈ (ggIota .F4 n f hf).range
         have hgen : u ∈ Subgroup.closure
             (Set.range (coxeterSystem (langTag .F4)).simple) := by
-          rw [CoxeterSystem.subgroup_closure_range_simple]
+          rw [CoxeterSystem.subgroupClosure_range_simple]
           exact Subgroup.mem_top u
         refine ((Subgroup.closure_le T).mpr ?_) hgen
         rintro x ⟨j, rfl⟩
@@ -333,7 +333,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F u ∈ (ggIota .E7 n f hf).range
         have hgen : u ∈ Subgroup.closure
             (Set.range (coxeterSystem (langTag .E7)).simple) := by
-          rw [CoxeterSystem.subgroup_closure_range_simple]
+          rw [CoxeterSystem.subgroupClosure_range_simple]
           exact Subgroup.mem_top u
         refine ((Subgroup.closure_le T).mpr ?_) hgen
         rintro x ⟨j, rfl⟩
@@ -345,7 +345,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F u ∈ (ggIota .E8 n f hf).range
         have hgen : u ∈ Subgroup.closure
             (Set.range (coxeterSystem (langTag .E8)).simple) := by
-          rw [CoxeterSystem.subgroup_closure_range_simple]
+          rw [CoxeterSystem.subgroupClosure_range_simple]
           exact Subgroup.mem_top u
         refine ((Subgroup.closure_le T).mpr ?_) hgen
         rintro x ⟨j, rfl⟩
@@ -358,7 +358,7 @@ theorem ggG5_Y_mem_range
         show ggG5_Y F u ∈ (ggIota .twistedE6 n f hf).range
         have hgen : u ∈ Subgroup.closure
             (Set.range (coxeterSystem (langTag .twistedE6)).simple) := by
-          rw [CoxeterSystem.subgroup_closure_range_simple]
+          rw [CoxeterSystem.subgroupClosure_range_simple]
           exact Subgroup.mem_top u
         refine ((Subgroup.closure_le T).mpr ?_) hgen
         rintro x ⟨j, rfl⟩

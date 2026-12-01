@@ -64,7 +64,7 @@ theorem he_centMaxProp_of_data
     · exact h
   refine cmax_centMaxProp_of_lattice hS2 hSi hz2 hZ [1024, 3072, 9216, 138240, 21504] ?_ ?_ ?_
   · intro K hSK
-    rcases he_overgroups ⟨e⟩ hSsyl hSK with h | ⟨m, hm, hcard, -, -⟩
+    rcases he_overgroups inferInstance ⟨e⟩ hSsyl hSK with h | ⟨m, hm, hcard, -, -⟩
     · exact Or.inl h
     · right
       simp only [heMems, List.mem_cons, List.not_mem_nil, or_false] at hm

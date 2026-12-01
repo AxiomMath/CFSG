@@ -134,7 +134,7 @@ theorem index_ne_two_of_perfect_std (hperf : commutator G = ⊤) (N : Subgroup G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (G ⧸ N) = 2 := by rw [← Subgroup.index_eq_card, h2]
   have := isCyclic_of_prime_card hcard
-  have hle : commutator G ≤ (QuotientGroup.mk' N).ker := Abelianization.commutator_subset_ker _
+  have hle : commutator G ≤ (QuotientGroup.mk' N).ker := Group.Abelianization.commutator_le_ker _
   rw [hperf, QuotientGroup.ker_mk', top_le_iff] at hle
   rw [hle, Subgroup.index_top] at h2
   exact absurd h2 (by norm_num)

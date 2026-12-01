@@ -229,7 +229,7 @@ theorem as_E_5_5 : E_5_5 := by
   obtain ⟨ρ, hρ⟩ := e55_card_pow hAbea
   have hrk : CFSG.Quasithin.rk ↥Ab = ρ := by
     unfold CFSG.Quasithin.rk
-    rw [hρ, padicValNat.prime_pow]
+    rw [hρ, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk] at hyp'
   have hBea : IsElemAbelian 2 (V ⊔ (A ⊓ Q)) :=
     B2F.isElemAbelian_sup_of_commute hVea (CFSG.Quasithin.B2F.isElemAbelian_mono inf_le_left hAea)
@@ -267,8 +267,9 @@ theorem as_E_5_5 : E_5_5 := by
     intro h
     rw [h, zero_mul] at hCzrel
     exact Nat.card_pos.ne' hCzrel.symm
-  have hle : 2 ^ padicValNat 2 (Cz.relIndex V) ≤ Cz.relIndex V :=
-    Nat.le_of_dvd (Nat.pos_of_ne_zero hI0) pow_padicValNat_dvd
+  have hle : 2 ^ padicValNat 2 (Cz.relIndex V) ≤ Cz.relIndex V := by
+    rw [Nat.padicValNat_def]
+    exact Nat.le_of_dvd (Nat.pos_of_ne_zero hI0) (pow_multiplicity_dvd 2 _)
   have hfin : padicValNat 2 (Cz.relIndex V) ≤ ρ + j := by
     have h2 := hle.trans hIle
     rw [← pow_add] at h2

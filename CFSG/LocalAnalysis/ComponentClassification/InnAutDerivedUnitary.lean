@@ -27,7 +27,7 @@ theorem innAutDerived_le_primeFormD {ℓ f n : ℕ} {K : Type} [Field K]
     exact ⟨⟨s, s.2.1⟩, rfl⟩
   · rw [← ker_primeFormFieldFactor h hC hn hq]
     intro α hα
-    exact Abelianization.commutator_subset_ker (primeFormFieldFactor h hC hn hq) hα
+    exact Group.Abelianization.commutator_le_ker (primeFormFieldFactor h hC hn hq) hα
 
 theorem mem_primeFormD_of_mem_innAutDerived {ℓ f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData ℓ f K) {C : GL (Fin n) K} (hC : IsPrimeFormGram C)

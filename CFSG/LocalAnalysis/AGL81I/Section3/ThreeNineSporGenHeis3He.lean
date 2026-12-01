@@ -16,6 +16,10 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native
 open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (seedCertCheck mem_normalizer_of_conj_mem
   conj_eq_of_mul_eq)
 
+instance ThreeNineSporGenHeis3He_isSimpleGroupCarrierHe :
+    IsSimpleGroup (NativeSporadic.Carrier TauCeti.SporadicName.He) :=
+  CFSG.Sporadic.He.isSimpleGroup_He
+
 theorem centGen_eq_top_of_heFacts {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hcard : ¬ 3 ^ 4 ∣ Nat.card G)
     {x y z g11 g12 g13 t2 g21 g22 g23 g24 g25 w2 w4 : G}
@@ -144,12 +148,9 @@ theorem centGen_eq_top_of_heFacts {G : Type*} [Group G] [Finite G] [IsSimpleGrou
 
 theorem centGen_He_three_of_check
     (hC : seedCertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2 heCert = true)
-    [Finite (NativeSporadic.Carrier .He)] [IsSimpleGroup (NativeSporadic.Carrier .He)]
     (hcard : ¬ 3 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .He))
     (A : Subgroup (NativeSporadic.Carrier .He))
     (hA : IsElemAbelian 3 A) (hAc : Nat.card A = 9) : centGen A = ⊤ := by
-  have : Finite NativeSporadic.He := ‹Finite (NativeSporadic.Carrier .He)›
-  have : IsSimpleGroup NativeSporadic.He := ‹IsSimpleGroup (NativeSporadic.Carrier .He)›
   unfold seedCertCheck at hC
   simp only [Bool.and_eq_true] at hC
   obtain ⟨⟨hM, hAeq⟩, hBeq⟩ := hC
@@ -317,8 +318,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native
   CFSG.RankThree.Asc83Table CFSG.Blueprint TauCeti
 open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (seedCertCheck centGen_eq_top_of_equiv
   isElemAbelian_map card_map)
-
-set_option linter.unusedSectionVars false
 
 theorem sporadicCentGen_He_three_of_check
     (hC : seedCertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2 heCert =

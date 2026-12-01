@@ -37,11 +37,11 @@ theorem frobenius_complement_fixed_vector [Finite G] {K R : Subgroup G} [K.Norma
         rw [← map_mul, ← map_mul]
         congr 1
         group
-      rw [← Module.End.mul_apply, ← Units.val_mul, e, Units.val_mul, Module.End.mul_apply, h1]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, e, Units.val_mul, mul_apply_eq_comp, h1]
     have h2 := hR0 _ hku
     have h3 : (ρ (k : G)⁻¹ : V →ₗ[F] V) ((ρ k : V →ₗ[F] V) u) = u := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
-        Units.val_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
+        Units.val_one, one_apply_eq_self]
     rw [← h3, h2, map_zero]
   have hconj0 : ∀ k : K, ∑ x : CFSG.conjugate R (k : G), (ρ x : V →ₗ[F] V) = 0 := fun k =>
     LinearMap.ext fun w => hconjfix k _
@@ -67,7 +67,7 @@ theorem frobenius_complement_fixed_vector [Finite G] {K R : Subgroup G} [K.Norma
   apply LinearMap.ext
   intro v
   have h1 := LinearMap.congr_fun hinv v
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, map_smul] at h1
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, map_smul] at h1
   exact smul_right_injective V hKF h1
 
 end CFSG.LocalAnalysis

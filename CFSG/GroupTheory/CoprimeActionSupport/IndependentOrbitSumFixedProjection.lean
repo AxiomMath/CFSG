@@ -30,11 +30,11 @@ theorem exists_fixed_projection {F : Type*} [Field F] {V : Type*} [AddCommGroup 
       exact (hmemT _).2 ⟨t * s, by simp [map_mul]⟩
     · intro a _ b _ h
       have := congrArg (σ t⁻¹) h
-      simpa [← Module.End.mul_apply, ← map_mul] using this
+      simpa [← mul_apply_eq_comp, ← map_mul] using this
     · intro b hb
       obtain ⟨s, rfl⟩ := (hmemT b).1 hb
       refine ⟨σ (t⁻¹ * s) w, (hmemT _).2 ⟨_, rfl⟩, ?_⟩
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
   · rw [← Finset.add_sum_erase T _ hwT, add_sub_cancel_left]
     refine Submodule.sum_mem _ fun u hu => ?_
     obtain ⟨hne, hu⟩ := Finset.mem_erase.1 hu

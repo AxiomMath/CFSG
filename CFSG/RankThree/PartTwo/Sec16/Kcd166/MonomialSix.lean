@@ -45,12 +45,12 @@ private lemma exists_scalar_of_map_line {g : Γ} {i : Fin 6}
     intro x y hxy
     have h : ρ g⁻¹ (ρ g x) = ρ g⁻¹ (ρ g y) := by rw [hxy]
     calc x = ρ g⁻¹ (ρ g x) := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self]
       _ = ρ g⁻¹ (ρ g y) := h
       _ = y := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self]
   have hbne : ρ g b ≠ 0 := fun h0 => hb0 (hinj (by simpa using h0))
   obtain ⟨c, hc⟩ := exists_smul_eq_of_finrank_eq_one h1
     (x := (⟨b, hbW⟩ : W i)) (by simpa using hb0) (⟨ρ g b, hbmem⟩ : W i)
@@ -112,7 +112,7 @@ private lemma chi_mul (h1 : ∀ i, Module.finrank 𝕜 (W i) = 1)
       = (((chi ρ W σ h1 hσW i n * chi ρ W σ h1 hσW i m : 𝕜ˣ)) : 𝕜) • b := by
     calc ρ (((n * m : σ.ker) : Γ)) b
         = ρ ((n : Γ) * (m : Γ)) b := rfl
-      _ = ρ (n : Γ) (ρ (m : Γ) b) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ (n : Γ) (ρ (m : Γ) b) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (n : Γ) ((chi ρ W σ h1 hσW i m : 𝕜) • b) := by
             rw [chi_spec ρ W σ h1 hσW i m b hbW]
       _ = (chi ρ W σ h1 hσW i m : 𝕜) • ρ (n : Γ) b := by rw [map_smul]
@@ -327,12 +327,12 @@ private lemma chi_conj (h1 : ∀ i, Module.finrank 𝕜 (W i) = 1)
     exact hbW
   obtain ⟨w, hwW, hw⟩ := Submodule.mem_map.mp hbW'
   have hginv : ρ g⁻¹ b = w := by
-    rw [← hw, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply]
+    rw [← hw, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self]
   calc (chi ρ W σ h1 hσW i ⟨g * (n : Γ) * g⁻¹, hmem⟩ : 𝕜) • b
       = ρ (g * (n : Γ) * g⁻¹) b := (chi_spec ρ W σ h1 hσW i ⟨_, hmem⟩ b hbW).symm
     _ = ρ g (ρ (n : Γ) (ρ g⁻¹ b)) := by
-          rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+          rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     _ = ρ g (ρ (n : Γ) w) := by rw [hginv]
     _ = ρ g ((chi ρ W σ h1 hσW ((σ g)⁻¹ i) n : 𝕜) • w) := by
           rw [chi_spec ρ W σ h1 hσW ((σ g)⁻¹ i) n w hwW]
@@ -421,7 +421,7 @@ private lemma four_le_finrank_of_chi_off (h1 : ∀ i, Module.finrank 𝕜 (W i) 
   have hfix : ∀ i : {i : Fin 6 // i ∈ T}, v i ∈ LinearMap.ker (ρ (u : Γ) - 1) := by
     intro i
     obtain ⟨hib, hie⟩ := hTmem i.1 i.2
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [chi_spec ρ W σ h1 hσW i.1 u (v i) (hvW i), hchi i.1 hib hie]
     simp
   have hli' : LinearIndependent 𝕜
@@ -611,7 +611,7 @@ private lemma rho_inv_apply_of_scalar {i : Fin 6} {g : Γ}
     exact Submodule.mem_map_of_mem hv
   have hcv : (c : 𝕜) • (ρ g⁻¹ v) = v := by
     rw [← hc (ρ g⁻¹ v) hmem]
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   calc ρ g⁻¹ v = (c : 𝕜)⁻¹ • ((c : 𝕜) • (ρ g⁻¹ v)) := by
         rw [smul_smul, inv_mul_cancel₀ (Units.ne_zero c), one_smul]
     _ = (c : 𝕜)⁻¹ • v := by rw [hcv]
@@ -626,7 +626,7 @@ private lemma rho_commutator_apply_self {i : Fin 6} (h1 : Module.finrank 𝕜 (W
   have hxa := rho_inv_apply_of_scalar (ρ := ρ) (W := W) hx ha
   have hyb := rho_inv_apply_of_scalar (ρ := ρ) (W := W) hy hb
   have h1' : ρ (x * y * x⁻¹ * y⁻¹) v = ρ x (ρ y (ρ x⁻¹ (ρ y⁻¹ v))) := by
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
   rw [h1', hyb v hv, map_smul, hxa v hv, smul_smul,
     map_smul, hb v hv, smul_smul,
     map_smul, ha v hv, smul_smul]
@@ -696,7 +696,7 @@ private lemma four_le_finrank_ker_of_swap_shape
   have ht_inv : ρ t * ρ t = 1 := by rw [← map_mul, ht2, map_one]
   have hcomp (b : V) : ρ t (ρ t b) = b := by
     have := congrArg (fun f : Module.End 𝕜 V => f b) ht_inv
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hfix0 : ρ t (b0 + ρ t b0) = b0 + ρ t b0 := by
     rw [map_add, hcomp, add_comm]
   have hfix2 : ρ t (b2 + ρ t b2) = b2 + ρ t b2 := by
@@ -707,7 +707,7 @@ private lemma four_le_finrank_ker_of_swap_shape
       hb0W hb2W hb4W hb5W hb0 hb2 hb4 hb5
   have hfix : ∀ k : Fin 4, u k ∈ LinearMap.ker (ρ t - 1) := by
     intro k
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     fin_cases k <;> simp [u, h4 _ hb4W, h5 _ hb5W, hfix0, hfix2]
   have hli : LinearIndependent 𝕜
       (fun k : Fin 4 => (⟨u k, hfix k⟩ : LinearMap.ker (ρ t - 1))) :=
@@ -721,7 +721,7 @@ private lemma rho_pow_apply_eq_self {i : Fin 6} {g : Γ}
   | zero => intro v hv; simp
   | succ k ih =>
     intro v hv
-    rw [pow_succ, map_mul, Module.End.mul_apply, h v hv, ih v hv]
+    rw [pow_succ, map_mul, mul_apply_eq_comp, h v hv, ih v hv]
 
 omit [Finite Γ] [FiniteDimensional 𝕜 V] in
 private lemma exists_commutator_q (h1 : ∀ i, Module.finrank 𝕜 (W i) = 1)

@@ -42,7 +42,7 @@ theorem not_isPerfect_statedSp_two {K : Type} [Field K] [Finite K] (hK : Nat.car
     rw [hg, Equiv.Perm.sign_swap (by decide)]
   have h2 : (Equiv.Perm.sign.comp f) g = 1 := by
     have hker : commutator (StatedSp 2 K) ≤ (Equiv.Perm.sign.comp f).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     have hg' : g ∈ commutator (StatedSp 2 K) := by
       rw [hP.commutator_eq_top]
       exact Subgroup.mem_top g

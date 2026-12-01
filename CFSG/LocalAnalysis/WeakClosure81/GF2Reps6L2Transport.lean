@@ -91,7 +91,7 @@ theorem L2CaseIII.map {f : P →* P'} (hf : Function.Injective f) {I : Subgroup 
     have hxC : x * β = β * x := by
       apply hf
       have h := Subgroup.mem_centralizer_singleton_iff.mp hzC
-      simpa [map_mul] using h
+      simpa [map_mul] using h.eq
     have hxY : x ∈ quadY (closure ({t, β} : Set P) ⊔ I)
         (closure ({t, β} : Set P)) β :=
       hUcent (Subgroup.mem_inf.mpr
@@ -125,7 +125,7 @@ theorem L2CaseIII.map {f : P →* P'} (hf : Function.Injective f) {I : Subgroup 
       obtain ⟨hyU, hyC⟩ := Subgroup.mem_inf.mp hy
       have hyC' : f y ∈ centralizer ({f β} : Set P') := by
         rw [Subgroup.mem_centralizer_singleton_iff] at hyC ⊢
-        simpa [map_mul] using congrArg f hyC
+        exact hyC.map f
       have hy' : f y ∈ U.map f ⊓ centralizer ({f β} : Set P') :=
         Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem f hyU, hyC'⟩
       have hmem := hle hy'

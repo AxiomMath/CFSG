@@ -74,8 +74,10 @@ theorem five_dvd_centralizer_three {r' : Γ} (hr' : orderOf r' = 3) :
     rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor
     · intro hc
+      rw [commute_iff_eq] at hc ⊢
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hc]
     · intro hc
+      rw [commute_iff_eq] at hc ⊢
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at hc
       exact h.comm_of_mem_zpowers_of_three hr' (QuotientGroup.eq.1 hc.symm)
   have hcard : Nat.card ↥(centralizer ({r'} : Set Γ)) = Nat.card (zpowers f) *

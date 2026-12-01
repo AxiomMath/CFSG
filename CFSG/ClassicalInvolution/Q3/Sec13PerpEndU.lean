@@ -161,7 +161,7 @@ private theorem endU_permBar_eq_one_of_two_normal {X : Type} [Group X] (φ : X �
     obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hg
     obtain ⟨x, hx⟩ := hφ τ hτ
     have hPx : P x = τ := (hP x).trans hx
-    refine Subgroup.mem_map.mpr ⟨x * m * x⁻¹, Subgroup.Normal.conj_mem ‹N.Normal› m hm x, ?_⟩
+    refine Subgroup.mem_map.mpr ⟨x * m * x⁻¹, Subgroup.Normal.conj_mem m hm x, ?_⟩
     rw [map_mul, map_mul, map_inv, hPx]
   have hA : ∀ c : Equiv.Perm (Fin 5), c ∈ N.map P → Equiv.Perm.sign c = 1 → c = 1 := by
     intro c hc hsign
@@ -174,6 +174,8 @@ private theorem endU_permBar_eq_one_of_two_normal {X : Type} [Group X] (φ : X �
           simp
         rw [h1]
         exact hconj _ (Equiv.Perm.mem_alternatingGroup.mp g.2) _ ht⟩
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
         ((N.map P).subgroupOf (alternatingGroup (Fin 5))) with hbot | htop
     · have hmem : (⟨c, Equiv.Perm.mem_alternatingGroup.mpr hsign⟩ :
@@ -881,7 +883,7 @@ theorem exists_caseBU (c : CaseBSit Ω K P₁ P₂ g) (I : AEIdent P₁ 5) (hI :
   have hcomm_pc : ∀ x ∈ pSpan P₁, x * (gg 0 * gg 1) * x⁻¹ * (gg 0 * gg 1)⁻¹ ∈ pCore 2 G := by
     intro x hx
     rw [← endU_comm_identity (hbcomm x hx)]
-    exact (pCore 2 G).mul_mem (Subgroup.Normal.conj_mem inferInstance _ ht' x) (inv_mem ht')
+    exact (pCore 2 G).mul_mem (Subgroup.Normal.conj_mem _ ht' x) (inv_mem ht')
   have hperm_a : TL4.permBar 5 (I.φ ⟨gg 0 * gg 1, haP⟩) = 1 :=
     endU_permBar_of_comm_pCore I haP hcomm_pc
   obtain ⟨hne1, i, j, hi, hj, hij, hφU⟩ :=

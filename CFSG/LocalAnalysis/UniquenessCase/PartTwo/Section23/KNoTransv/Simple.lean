@@ -23,15 +23,15 @@ theorem isSimpleGroup_of_isMcLaughlinGroup {W : Type} [Group W] [Finite W]
     exact Group.IsPerfect.not_isSolvable ↥T inferInstance
   obtain ⟨⟨hDsimple, hDnonab⟩, -⟩ :=
     (CFSG.HardMathSupport.Solomon.Coordinator.inputMcLaughlinTypeFacts_holds W hW).2 hWnsolv
-  let D : Subgroup W := ⨅ n : ℕ, derivedSeries W n
+  let D : Subgroup W := ⨅ n : ℕ, Subgroup.derivedSeries W n
   have hTD : T ≤ D := by
     refine le_iInf fun n => ?_
     induction n with
-    | zero => simp [derivedSeries_zero]
+    | zero => exact le_top
     | succ n ih =>
         calc T = ⁅T, T⁆ := hT.symm
-          _ ≤ ⁅derivedSeries W n, derivedSeries W n⁆ := Subgroup.commutator_mono ih ih
-          _ = derivedSeries W (n + 1) := (derivedSeries_succ W n).symm
+          _ ≤ ⁅Subgroup.derivedSeries W n, Subgroup.derivedSeries W n⁆ := Subgroup.commutator_mono ih ih
+          _ = Subgroup.derivedSeries W (n + 1) := (Subgroup.derivedSeries_succ W n).symm
   have hTDtop : T.subgroupOf D = ⊤ := by
     have : T.Normal := hTn
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (T.subgroupOf D) with h | h
@@ -69,7 +69,7 @@ theorem isSimpleGroup_of_isMcLaughlinGroup {W : Type} [Group W] [Finite W]
       obtain ⟨p, hp⟩ := (Equiv.Perm.sign_surjective (α := Fin n)) y
       obtain ⟨x, rfl⟩ := eW.surjective p
       exact ⟨x, by simpa [f] using hp⟩
-    have hle : commutator W ≤ f.ker := Abelianization.commutator_subset_ker f
+    have hle : commutator W ≤ f.ker := Group.Abelianization.commutator_le_ker f
     rw [Group.IsPerfect.commutator_eq_top] at hle
     have hker : f.ker = ⊤ := top_unique hle
     obtain ⟨x, hx⟩ := hsurj (-1 : ℤˣ)

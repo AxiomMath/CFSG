@@ -198,10 +198,10 @@ private theorem k891norma_dvd_card_J {G : Type} [Group G] [Finite G] (D : Data G
 
 private theorem k891norma_isPerfect_derInf8 {G : Type} [Group G] [Finite G]
     (X : Subgroup G) : ⁅F08.DerInf8 X, F08.DerInf8 X⁆ = F08.DerInf8 X := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥X n) : Subgroup ↥X) :=
+  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
     CFSG.perfect_residual_characterization.2.2.1
-  have : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥X n) : Subgroup ↥X) := hperf
-  have hmap : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥X n).map X.subtype) :=
+  have : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) := hperf
+  have hmap : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n).map X.subtype) :=
     Group.IsPerfect.map X.subtype
   rw [F08.DerInf8]
   exact Subgroup.isPerfect_iff.mp hmap

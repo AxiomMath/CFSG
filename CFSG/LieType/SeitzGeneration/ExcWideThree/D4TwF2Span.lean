@@ -171,7 +171,7 @@ theorem pcoord_gpos (σ : K ≃+* K) (s : K) (u : RootModule Tag.D4 K) (q : ℕ)
       (Pi.single (nd 3) 1) (σ (σ s))) V) r = xEg 3 (σ (σ s)) (fun t => pcoord K V t) r :=
     fun V r => pcoord_xPar_pos 3 (by decide) (σ (σ s)) V r
   unfold gpos tpEg
-  simp only [map_mul, Module.End.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   rw [e0]
   congr 1
   funext q'
@@ -193,7 +193,7 @@ theorem pcoord_gneg (σ : K ≃+* K) (s : K) (u : RootModule Tag.D4 K) (q : ℕ)
       (-Pi.single (nd 3) 1) (σ (σ s))) V) r = yEg 3 (σ (σ s)) (fun t => pcoord K V t) r :=
     fun V r => pcoord_xPar_neg 3 (by decide) (σ (σ s)) V r
   unfold gneg tmEg
-  simp only [map_mul, Module.End.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   rw [e0]
   congr 1
   funext q'
@@ -275,7 +275,7 @@ theorem PInv_init {K : Type} [Field K] [Finite K] (T : K ≃+* GF8) (σ : K ≃+
   subst hj0
   refine ⟨1, one_mem _, ?_⟩
   funext q
-  rw [map_one, Module.End.one_apply, pcoord_vTheta]
+  rw [map_one, one_apply_eq_self, pcoord_vTheta]
   simp only [eTheta, List.getD_cons_zero]
   by_cases h : q = 26
   · simp [h]
@@ -308,7 +308,7 @@ theorem PInv_step {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
         (GF8.ofNat' 4) idx (acc.getD pred eTheta) q
       rw [map_one] at h1
       exact h1
-    rw [map_mul, Module.End.mul_apply, pcoord_gEl]
+    rw [map_mul, mul_apply_eq_comp, pcoord_gEl]
     rw [show (fun r => pcoord K (endHom K rp (vTheta K)) r) =
       fun r => T.symm (acc.getD pred eTheta r) from hfunp]
     rw [key]

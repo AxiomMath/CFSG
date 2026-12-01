@@ -124,7 +124,7 @@ theorem card_center_of_qt13Five
     := by
   rcases h with h5 | hL | h6 | ⟨-, hc, he⟩ | hU
   · obtain ⟨e5⟩ := h5
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup Q := e5.isSimpleGroup
     exact Or.inl (center_eq_bot_of_isSimpleGroup hna)
   · have : IsSimpleGroup Q := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL

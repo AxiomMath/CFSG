@@ -11,7 +11,7 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
 theorem n3_comm_apply {X Y : Module.End F V} (hXY : X * Y = Y * X) (v : V) :
     X (Y v) = Y (X v) := by
-  simpa only [Module.End.mul_apply] using LinearMap.congr_fun hXY v
+  simpa only [mul_apply_eq_comp] using LinearMap.congr_fun hXY v
 
 theorem n3_exists_smul_of_not_li {x y : V} (hx : x ≠ 0) (hxy : ¬LinearIndependent F ![x, y]) :
     ∃ c : F, y = c • x := by

@@ -58,6 +58,6 @@ theorem small_8 :
 theorem small : fiveSmallChecks = true := by
   unfold fiveSmallChecks fiveSmallChecksN
   rw [small_1, small_2, small_3, small_4, small_5, small_6, small_7, small_8]
-  all_goals rfl
+  rfl
 
 end CertificateChecks.KernelSporSch.HNSmall2085

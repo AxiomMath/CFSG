@@ -239,7 +239,7 @@ theorem le_liftSub_uSub_of_invariant (hS : CentASetting m Y L R b t φ) {X : Sub
         simpa only [map_mul] using h1
       have hcommC : φ y ∈
           Subgroup.centralizer ({bStar (k + 2)} : Set _) := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         simpa only [hbmap] using hcomm
       exact ⟨hyCent, hcommC⟩
     have hK_le_Xt : K ≤ Xt := fun x hx => hx.1.1
@@ -268,7 +268,7 @@ theorem le_liftSub_uSub_of_invariant (hS : CentASetting m Y L R b t φ) {X : Sub
         simpa using congrArg Subtype.val hsub
       have hyb : (y : G) * bStarG φ = bStarG φ * (y : G) := by
         have hcomm : φ y * φ ⟨bStarG φ, hbY⟩ = φ ⟨bStarG φ, hbY⟩ * φ y := by
-          simpa only [hgy, hbmap] using
+          simpa only [hgy, hbmap, commute_iff_eq] using
             (Subgroup.mem_centralizer_singleton_iff.mp hg.2)
         have hsub : y * ⟨bStarG φ, hbY⟩ = ⟨bStarG φ, hbY⟩ * y :=
           φ.injective (by simpa only [map_mul] using hcomm)
@@ -307,7 +307,7 @@ theorem le_liftSub_uSub_of_invariant (hS : CentASetting m Y L R b t φ) {X : Sub
   have hT2 : IsPGroup 2 T := hXt2.to_le inf_le_left
   have hsol : Group.IsSolvable ↥T := by
     have : Group.IsNilpotent ↥T := hT2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hfix : ∀ x ∈ T, bStarG φ * x * (bStarG φ)⁻¹ * x⁻¹ ∈ U → x ∈ U := by
     intro x hxT hcommU
     have hxN_U : x ∈ Subgroup.normalizer (U : Set G) := hT_le_NU hxT

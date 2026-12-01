@@ -152,8 +152,8 @@ theorem exists_fix_elemAb_27 {σ : K ≃+* K} :
   · rintro _ ⟨e, -, rfl⟩
     exact hfix e
   · rintro _ ⟨e, he, rfl⟩
-    have h := Subgroup.mem_centralizer_singleton_iff.1 (hEt he)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hEt he)).map ι)
 
 end F4Eight
 

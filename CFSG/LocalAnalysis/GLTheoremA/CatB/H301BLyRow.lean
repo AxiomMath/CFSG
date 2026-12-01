@@ -13,6 +13,8 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H301B
 open CFSG.Open CFSG.Blueprint CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
   CFSG.ComponentClassification.OuterAutomorphisms
 
+open Certificates.certificate3085 (lySeed)
+
 
 theorem rowLy_holds : I301BRow .ly := by
   intro S _ _ hS B I K R0 R1 y _ hBe hBc hyB hy1 _ _ _ hR0y hR0 hR0c _ _ hKB hR1 hKB1 h01
@@ -21,7 +23,7 @@ theorem rowLy_holds : I301BRow .ly := by
   subst hi
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
   have eS : S ≃* NativeSporadic.Ly := e₁.trans (by exact b.symm)
-  have e0 : S ≃* J := by exact eS.trans lyEquivJ
+  have e0 : S ≃* J lySeed := eS.trans (lyEquivJ lySeed)
   have : Finite (MulAut S) :=
     Finite.of_injective (fun a : MulAut S => (a : S → S)) DFunLike.coe_injective
   have hOut : Nat.card (Outer S) ∣ 2 := (outer_order_divides_two ⟨eS⟩).1

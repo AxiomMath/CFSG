@@ -253,7 +253,7 @@ public theorem CFSG.lemma_7_1
       ∃ k : section7K A, Q₂ = Q₁.conjBy (k : G)
   have hP : ∀ n, P n := by
     intro n
-    refine Nat.strong_induction_on (p := P) n ?_
+    refine Nat.strong_induction_on (motive := P) n ?_
     intro n ih H Q₁ Q₂ hQ₁ hQ₂ hAH hHproper hHQ₁ hHQ₂ hmeasure
     by_cases hQbot : Q₁ ⊓ Q₂ = ⊥
     · obtain ⟨k, Q₃, hQ₃, hQ₁k, hkH, hHQ₁k_nonbot, hHQ₃_nonbot, hHQ₁k_le_Q₃, hHQ₂_le_Q₃⟩ :=

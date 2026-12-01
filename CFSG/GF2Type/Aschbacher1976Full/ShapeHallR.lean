@@ -51,12 +51,12 @@ theorem conj_zpow_eq {f a : P} {s : ℤ} (h : f * a * f⁻¹ = a ^ s) (j : ℤ) 
 theorem exists_act {Z : Subgroup P} [Z.Normal] {a : P} (haZ : a ∈ Z)
     (hgen : ∀ y ∈ Z, ∃ n : ℤ, a ^ n = y) {k : ℕ} (hord : orderOf a = 2 ^ k) (hk : 1 ≤ k)
     (f : P) : ∃ s : ℤ, Odd s ∧ ∀ j : ℤ, f * a ^ j * f⁻¹ = a ^ (s * j) := by
-  obtain ⟨s, hs⟩ := hgen _ (Normal.conj_mem inferInstance a haZ f)
+  obtain ⟨s, hs⟩ := hgen _ ((inferInstance : Z.Normal).conj_mem a haZ f)
   refine ⟨s, ?_, fun j => conj_zpow_eq hs.symm j⟩
   by_contra hodd
   obtain ⟨t, ht⟩ := Int.not_odd_iff_even.mp hodd
   have hcZ : f⁻¹ * a ^ t * f ∈ Z := by
-    have := Normal.conj_mem inferInstance (a ^ t) (zpow_mem haZ t) f⁻¹
+    have := (inferInstance : Z.Normal).conj_mem (a ^ t) (zpow_mem haZ t) f⁻¹
     simpa using this
   obtain ⟨m, hm⟩ := hgen _ hcZ
   have h1 : f * a * f⁻¹ = a ^ t * a ^ t := by rw [← hs, ht, zpow_add]

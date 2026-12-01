@@ -103,7 +103,7 @@ theorem StronglyClosedL.false_of_conj_of_fix (hSC : StronglyClosedL S g t)
     have hδ := hfixV _ (hN x hxN w hw)
     have hxtw : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t' : S.Qt ≃ₗ[ZMod 2] S.Qt) w) =
         (t' : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, hxt]
     rw [map_sub, hxtw, show (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w =
       w + ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) by abel, map_add, hδ]
@@ -179,7 +179,7 @@ theorem StronglyClosedL.false_of_conj_of_fix (hSC : StronglyClosedL S g t)
           Subgroup.mem_inf.mpr ⟨conj_mem_Lbar_mul S k hxL, conj_mem_Nbar X.haQ hkt hxN⟩
         have h1 := hqfix _ hxk
         have h2 := congrArg (fun v => (((S.ρ k)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) h1
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h2
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h2
         rw [inv_apply_apply_O] at h2
         exact h2
       rw [clSub_inf_fixSub_Abar X] at hq'

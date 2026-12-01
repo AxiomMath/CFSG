@@ -55,7 +55,7 @@ theorem exists_smul_spEnd_of_proj_eq {x y : StatedSp r K} (h : proj r K x = proj
   obtain ⟨c, hc⟩ := exists_smul_spEnd_of_proj_eq_one h1
   refine ⟨c, fun v => ?_⟩
   have h2 : x = y * (y⁻¹ * x) := by rw [mul_inv_cancel_left]
-  rw [h2, spEnd_mul, Module.End.mul_apply, hc, map_smul]
+  rw [h2, spEnd_mul, mul_apply_eq_comp, hc, map_smul]
 
 theorem exists_spForm_eq_one {u : Fin r ⊕ Fin r → K} (hu : u ≠ 0) :
     ∃ v, spForm r K v u = 1 := by

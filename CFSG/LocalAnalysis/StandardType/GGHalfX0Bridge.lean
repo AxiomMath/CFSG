@@ -384,7 +384,7 @@ theorem ggE6Bits_one :
     rw [ggE6Endo_eq]
     exact e6Data_valid.endo_one (GaloisField 2 1)
   rw [h1]
-  simp only [Module.End.one_apply, ggHalfVecBits_single]
+  simp only [one_apply_eq_self, ggHalfVecBits_single]
   rfl
 
 theorem ggE6Bits_mul
@@ -398,7 +398,7 @@ theorem ggE6Bits_mul
   have hcomp : ggE6Endo (g * g') = ggE6Endo g * ggE6Endo g' := by
     rw [ggE6Endo_eq, ggE6Endo_eq, ggE6Endo_eq]
     exact e6Data_valid.endo_mul (GaloisField 2 1) g g'
-  rw [hcomp, Module.End.mul_apply]
+  rw [hcomp, mul_apply_eq_comp]
   exact ggE6Bits_apply g (ggE6Endo g' (Finsupp.single a 1))
 
 private theorem finRange_map_range_map (f : ℕ → ℕ) :
@@ -480,7 +480,7 @@ theorem ggE6Bits_x
   unfold ggE6Bits
   apply List.map_congr_left
   intro a _
-  rw [ggE6Endo_xm, LinearMap.add_apply, Module.End.one_apply, ggE6RootOp_root hk,
+  rw [ggE6Endo_xm, LinearMap.add_apply, one_apply_eq_self, ggE6RootOp_root hk,
     ggE6E_single, ggHalfVecBits_add, ggHalfVecBits_single]
   by_cases hc : 2 ≤ dig (e6Data.op k) a
   · have hlt : dig (e6Data.op k) a / 2 - 1 < 27 := by

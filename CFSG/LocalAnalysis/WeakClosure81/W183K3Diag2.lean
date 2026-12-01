@@ -45,7 +45,7 @@ theorem false_of_three_members_quasi (h : Assumption131 G Γ VA i)
         one_mem' := rfl
         mul_mem' := fun {a b} ha hb => by
           change (a * b) v = v
-          rw [LinearEquiv.mul_apply, hb, ha]
+          rw [mul_apply_eq_comp, hb, ha]
         inv_mem' := fun {a} ha => by
           change a⁻¹ v = v
           calc a⁻¹ v = a⁻¹ (a v) := by rw [ha]
@@ -69,10 +69,10 @@ theorem false_of_three_members_quasi (h : Assumption131 G Γ VA i)
     have h1 : s ((s * u) v - v) = u v - s v := by
       rw [map_sub]
       have hsuv : s ((s * u) v) = u v := by
-        rw [LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hX₁sq s hs]
+        rw [mul_apply_eq_comp, ← mul_apply_eq_comp, hX₁sq s hs]
         rfl
       rw [hsuv]
-    have h2 : (s * u) v - v = s (u v) - v := by rw [LinearEquiv.mul_apply]
+    have h2 : (s * u) v - v = s (u v) - v := by rw [mul_apply_eq_comp]
     have heq : u v - s v = s (u v) - v := by
       rw [← h1, ← h2]
       exact hzfix
@@ -116,21 +116,21 @@ theorem false_of_three_members_quasi (h : Assumption131 G Γ VA i)
         rw [mem_fixSub]
         intro l hl
         have h := hcomm l hl u (hX₂ hu)
-        calc l (u e) = (l * u) e := (LinearEquiv.mul_apply l u e).symm
+        calc l (u e) = (l * u) e := (mul_apply_eq_comp l u e).symm
           _ = (u * l) e := by rw [h]
-          _ = u (l e) := LinearEquiv.mul_apply u l e
+          _ = u (l e) := mul_apply_eq_comp u l e
           _ = u e := by rw [he l hl]
       have h₀ : u e - e ∈ VA (D 0) := by
         have hmem : (s₀ * u) e - e ∈ VA (D 0) :=
           commSub_le_VA_of_mRank_le h (hDΓ 0) (hDr 0) (sub_mem_commSub (D 0) hs₀u e)
         have he' : (s₀ * u) e - e = u e - e := by
-          rw [LinearEquiv.mul_apply, hue s₀ (hX₁ hs₀)]
+          rw [mul_apply_eq_comp, hue s₀ (hX₁ hs₀)]
         rwa [he'] at hmem
       have h₁ : u e - e ∈ VA (D 1) := by
         have hmem : (s₁ * u) e - e ∈ VA (D 1) :=
           commSub_le_VA_of_mRank_le h (hDΓ 1) (hDr 1) (sub_mem_commSub (D 1) hs₁u e)
         have he' : (s₁ * u) e - e = u e - e := by
-          rw [LinearEquiv.mul_apply, hue s₁ (hX₁ hs₁)]
+          rw [mul_apply_eq_comp, hue s₁ (hX₁ hs₁)]
         rwa [he'] at hmem
       have hbot : VA (D 0) ⊓ VA (D 1) = ⊥ :=
         h.disjoint (D 0) (hDΓ 0) (D 1) (hDΓ 1) (hDne 0 1 (by decide))
@@ -142,9 +142,9 @@ theorem false_of_three_members_quasi (h : Assumption131 G Γ VA i)
     rw [mem_fixSub] at he ⊢
     intro l₁ hl₁
     have h := hcomm l₁ hl₁ l hl
-    calc l₁ (l e) = (l₁ * l) e := (LinearEquiv.mul_apply l₁ l e).symm
+    calc l₁ (l e) = (l₁ * l) e := (mul_apply_eq_comp l₁ l e).symm
       _ = (l * l₁) e := by rw [h]
-      _ = l (l₁ e) := LinearEquiv.mul_apply l l₁ e
+      _ = l (l₁ e) := mul_apply_eq_comp l l₁ e
       _ = l e := by rw [he l₁ hl₁]
   have hE₀_le_L₂ : fixSub L₁ ≤ fixSub L₂ :=
     w183k3_fixSub_le_of_not_central hL₂ hX₂ hX₂nc hL₂inv hE₀_le_X₂

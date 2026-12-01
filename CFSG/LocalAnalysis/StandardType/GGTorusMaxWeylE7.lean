@@ -80,7 +80,7 @@ theorem tmW7_not_isMulCommutative_evenWeyl :
 theorem tmW7_commutator_le_evenWeyl :
     commutator (WeylGroup Tag.E7) ≤ evenWeyl := by
   rw [tmW7_evenWeyl_eq_ker]
-  exact Abelianization.commutator_subset_ker (coxeterSystem Tag.E7).lengthParity
+  exact Group.Abelianization.commutator_le_ker (coxeterSystem Tag.E7).lengthParity
 
 theorem tmW7_evenWeyl_le_commutator :
     evenWeyl ≤ commutator (WeylGroup Tag.E7) := by

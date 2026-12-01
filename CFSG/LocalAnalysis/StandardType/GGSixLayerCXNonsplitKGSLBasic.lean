@@ -349,7 +349,7 @@ theorem map_blockSL_le_range [∀ i, Finite (D i)] [∀ i, CharP (D i) 2]
   rw [← hperf, Subgroup.map_commutator]
   refine (Subgroup.commutator_mono le_top le_top).trans ?_
   rw [← _root_.commutator_def, SpecialLinearGroup.range_toGL_eq_ker_det]
-  exact Abelianization.commutator_subset_ker _
+  exact Group.Abelianization.commutator_le_ker _
 
 theorem isQuasisimple_comap_blockSL [∀ i, Finite (D i)] [∀ i, CharP (D i) 2]
     {θ : PiGL D d →* GL (Fin (m + 1)) F} (hθinj : Function.Injective θ) {b : Fin r}
@@ -379,7 +379,7 @@ theorem commutator_range_mulSingle_le (j : Fin r) :
   rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
   rintro _ ⟨g, hg, rfl⟩
   have hg' : g ∈ (GeneralLinearGroup.det : GL (Fin (d j)) (D j) →* (D j)ˣ).ker := by
-    refine Abelianization.commutator_subset_ker _ ?_
+    refine Group.Abelianization.commutator_le_ker _ ?_
     rwa [_root_.commutator_def]
   rw [← SpecialLinearGroup.range_toGL_eq_ker_det] at hg'
   obtain ⟨s, rfl⟩ := hg'
@@ -388,12 +388,12 @@ theorem commutator_range_mulSingle_le (j : Fin r) :
 theorem eq_bot_of_commutator_eq {X : Type*} [Group X] [Group.IsSolvable X] {H : Subgroup X}
     (hH : ⁅H, H⁆ = H) : H = ⊥ := by
   obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := X)
-  have h : ∀ i, H ≤ derivedSeries X i := by
+  have h : ∀ i, H ≤ Subgroup.derivedSeries X i := by
     intro i
     induction i with
     | zero => exact le_top
     | succ i ih =>
-      rw [derivedSeries_succ, ← hH]
+      rw [Subgroup.derivedSeries_succ, ← hH]
       exact Subgroup.commutator_mono ih ih
   exact le_bot_iff.mp (hk ▸ h k)
 

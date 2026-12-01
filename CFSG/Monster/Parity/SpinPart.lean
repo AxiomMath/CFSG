@@ -135,7 +135,7 @@ theorem spinMat_mul_transpose : spinMat f (mat g) * (spinMat f (mat g))ᵀ = 1 :
   ext a b
   have h := key (single a 0 1) (single b 0 1)
   rw [transpose_single, single_mul_mul_single, trace_single_eq_same, one_mul, mul_one] at h
-  rw [h, one_apply]
+  rw [h, Matrix.one_apply]
   by_cases hab : a = b
   · subst hab
     rw [single_mul_single_same, trace_single_eq_same, mul_one, ite_eq_left rfl]

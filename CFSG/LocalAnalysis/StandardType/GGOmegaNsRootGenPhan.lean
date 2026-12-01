@@ -503,8 +503,8 @@ private theorem othersSpace_pair_eq {d y : V ≃ₗ[F] V} {h : F[X]} [Fact (Irre
       have hcop : IsCoprime q h := hq_irr.coprime_iff_not_dvd.mpr hnd
       obtain ⟨u, w, huw⟩ := hcop
       have heval := congrArg (fun f : F[X] => aeval d.toLinearMap f α) huw
-      simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply,
-        Module.End.one_apply] at heval
+      simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp,
+        one_apply_eq_self] at heval
       have hqαd : aeval d.toLinearMap q α = 0 := by rw [← hqα]; exact hqα0
       have hhα : aeval d.toLinearMap h α = 0 := mem_primaryComponent.mp (hA_le_d hαA)
       rw [hqαd, hhα, map_zero, map_zero, add_zero] at heval
@@ -798,7 +798,7 @@ private theorem pairBlock_le_specialBlock {d y z : V ≃ₗ[F] V} {h : F[X]}
         (hyA (z α) (hzA α hαA))
     have hzβ : z (d β) = d β := hzP (d β) hdβP
     have hdzβ : d (z β) = d β := by rw [hzP β hβP]
-    simp only [LinearEquiv.mul_apply, map_add, hzα, hzβ, hdzβ]
+    simp only [mul_apply_eq_comp, map_add, hzα, hzβ, hdzβ]
   have hzSd : z ∈ supportedBlock Q d h := by
     refine mem_supportedBlock.mpr ⟨mem_isometryCentralizer.mpr
       ⟨TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hzO,

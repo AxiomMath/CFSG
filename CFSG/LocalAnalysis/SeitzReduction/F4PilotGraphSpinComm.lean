@@ -98,7 +98,7 @@ theorem scLeviRestrict_end_mem_centralizer {e₁ : L ≃* adjointGroup .F4 K}
   have hT : leviTorusG e₁ {3} ⊓ neighbourLeviG e₁ .X ≤ centralizer ({g} : Set G) := by
     rw [← map_levi6Hom_sp6Torus3 e₁ (RingEquiv.refl K)]
     rintro _ ⟨s, hs, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← hnA s, hgm, ← map_mul, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hnA s, hgm, ← map_mul, ← map_mul, ← map_mul,
       ← map_mul]
     congr 2
     exact mem_centralizer_iff.1 hm _ ⟨s, hs, rfl⟩

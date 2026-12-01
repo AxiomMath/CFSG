@@ -33,7 +33,7 @@ theorem l3bf_map_transvection (f : R →+* S) {i j : Fin 3} (hij : i ≠ j) (c :
     SpecialLinearGroup.map f (SpecialLinearGroup.transvection hij c) =
       SpecialLinearGroup.transvection hij (f c) := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, SpecialLinearGroup.transvection_coe,
+  rw [SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.transvection_coe,
     SpecialLinearGroup.transvection_coe]
   ext a b
   by_cases h : i = a ∧ j = b
@@ -228,7 +228,7 @@ theorem l3bf_rigid_psl_one [Finite F] (ρ : MulAut (projectiveSL 3 F))
         (CatalogueBGraphForm.slGraphAut 3 F (SpecialLinearGroup.transvection hij ((1 : fixedField σ) : F))))
         : Matrix (Fin 3) (Fin 3) F) = _ at h
     rw [CatalogueBHigherLinearAction.slConjugation_matrix, SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, l3bf_slGraphAut_transvection, l3bf_map_one_add_single,
+      l3bf_slGraphAut_transvection, l3bf_map_one_add_single,
       SpecialLinearGroup.transvection_coe] at h
     simpa using h
   have hrel : ∀ {i j : Fin 3}, i ≠ j →

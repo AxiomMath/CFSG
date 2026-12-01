@@ -11,9 +11,9 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof
 open Matrix CFSG.LieType.BorelTits CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem card_sq_of_unitary (h : UnitaryFieldData 2 f K) : Nat.card K = (2 ^ f) ^ 2 := by
   rw [h.card, ← pow_mul, mul_comm]
 
@@ -107,12 +107,12 @@ theorem tvGL_mem {a : Fin n → K} (ha : (uF h n).β a a = 0) : tvGL h ha ∈ uS
     simp only [map_add]
     exact Matrix.mulVec_add _ _ _
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uPsi_apply (A : GL (Fin n) K) (φ : K ≃+* K) (v : Fin n → K) :
     uPsi A φ v = (A : Matrix (Fin n) (Fin n) K) *ᵥ fun i => φ (v i) :=
   rfl
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uPsi_smul (A : GL (Fin n) K) (φ : K ≃+* K) (c : K) (v : Fin n → K) :
     uPsi A φ (c • v) = φ c • uPsi A φ v := by
   rw [uPsi_apply, uPsi_apply, ← Matrix.mulVec_smul]
@@ -125,7 +125,7 @@ theorem uPsi_β {A : GL (Fin n) K} (hA : A ∈ uU h n) (φ : K ≃+* K) (u v : F
   rw [uPsi_apply, uPsi_apply, uF_isometry_of_unitary h hA, uF_β, uF_β, map_sum]
   exact Finset.sum_congr rfl fun i _ => by rw [map_mul, map_pow]
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem natRep_conj_uPsi (A : GL (Fin n) K) (φ : K ≃+* K) (g : GL (Fin n) K) (v : Fin n → K) :
     ((A * CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.glAut φ g * A⁻¹ : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K) *ᵥ v =
@@ -165,17 +165,17 @@ theorem conj_glAut_tvGL {A : GL (Fin n) K} (hA : A ∈ uU h n) (φ : K ≃+* K) 
   | 0 => 1
   | j + 1 => A * CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.glAut φ (uIter A φ j)
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uIter_zero (A : GL (Fin n) K) (φ : K ≃+* K) : uIter A φ 0 = 1 :=
   rfl
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uIter_succ (A : GL (Fin n) K) (φ : K ≃+* K) (j : ℕ) :
     uIter A φ (j + 1) =
       A * CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.glAut φ (uIter A φ j) :=
   rfl
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uPsi_iterate (A : GL (Fin n) K) (φ : K ≃+* K) (j : ℕ) (v : Fin n → K) :
     (⇑(uPsi A φ))^[j] v = ((uIter A φ j : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
       fun i => (φ ^ j) (v i) := by
@@ -194,7 +194,7 @@ theorem uPsi_iterate (A : GL (Fin n) K) (φ : K ≃+* K) (j : ℕ) (v : Fin n �
     rw [this, pow_succ']
     rfl
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem uIter_mem (hC : IsPrimeFormGram (1 : GL (Fin n) K)) {A : GL (Fin n) K}
     (hA : A ∈ uU h n) (φ : K ≃+* K) (j : ℕ) : uIter A φ j ∈ uU h n := by
   induction j with
@@ -203,7 +203,7 @@ theorem uIter_mem (hC : IsPrimeFormGram (1 : GL (Fin n) K)) {A : GL (Fin n) K}
     rw [uIter_succ]
     exact mul_mem hA (glAut_mem_primeFormUnitary h hC φ ih)
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem conj_field_pow (hC : IsPrimeFormGram (1 : GL (Fin n) K)) {A : GL (Fin n) K}
     (hA : A ∈ uU h n) (φ : K ≃+* K) (j : ℕ) :
     (primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ⟨A, hA⟩ *

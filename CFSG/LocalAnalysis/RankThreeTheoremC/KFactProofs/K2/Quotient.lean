@@ -94,8 +94,8 @@ theorem qb_pRank_map_eq_of_kernel {p : ℕ} (hp : p.Prime) {H H' : Type*} [Group
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
         Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hrange, hE'card]
       exact dvd_mul_right _ _
-    obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (n := 0) p hPdvd ⊥
-      (by simp) (Nat.zero_le _)
+    obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥P) hp
+      (n := CFSG.Open.pRank p (A.map f)) ⊤ (by rwa [Subgroup.card_top])
     set S : Subgroup H := K.map P.subtype with hS
     have hSP : S ≤ P := by
       rintro _ ⟨x, -, rfl⟩

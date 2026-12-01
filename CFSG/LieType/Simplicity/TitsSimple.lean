@@ -283,23 +283,23 @@ theorem isPerfect
     Group.IsPerfect (commutator (reeFixed ReeTag.F4 K 0)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : (commutator (reeFixed ReeTag.F4 K 0)).Normal := Subgroup.commutator_normal ⊤ ⊤
-  have : (derivedSeries (reeFixed ReeTag.F4 K 0) 2).Normal := derivedSeries_normal _ 2
-  have hD₂ : derivedSeries (reeFixed ReeTag.F4 K 0) 2 ≠ ⊥ := by
+  have : (Subgroup.derivedSeries (reeFixed ReeTag.F4 K 0) 2).Normal := Subgroup.derivedSeries_normal _ 2
+  have hD₂ : Subgroup.derivedSeries (reeFixed ReeTag.F4 K 0) 2 ≠ ⊥ := by
     intro hbot
     obtain ⟨x, hx, y, hy, hxy⟩ := T.nonabelian
     apply hxy
-    have hc : ⁅x, y⁆ ∈ derivedSeries (reeFixed ReeTag.F4 K 0) 2 := by
-      rw [derivedSeries_succ, derivedSeries_one]
+    have hc : ⁅x, y⁆ ∈ Subgroup.derivedSeries (reeFixed ReeTag.F4 K 0) 2 := by
+      rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
       exact Subgroup.commutator_mem_commutator hx hy
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
     exact hc
   have hsup := (eq_bot_or_sup_eq_top_of_card_eq_two hK _).resolve_left hD₂
   have hnil :
-      Group.IsNilpotent (reeFixed ReeTag.F4 K 0 ⧸ derivedSeries (reeFixed ReeTag.F4 K 0) 2) :=
+      Group.IsNilpotent (reeFixed ReeTag.F4 K 0 ⧸ Subgroup.derivedSeries (reeFixed ReeTag.F4 K 0) 2) :=
     (isPGroup_quotient_of_sup_eq_top hK _ hsup).isNilpotent
   have hle := commutator_le_of_isNilpotent_quotient hnil
     (commutator_le_commutator_top_of_sup_zpowers (T.commutator_sup_zpowers_eq_top hK))
-  rw [derivedSeries_succ, derivedSeries_one] at hle
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one] at hle
   rw [Subgroup.isPerfect_iff]
   exact le_antisymm (Subgroup.commutator_le_left _ _) hle
 
@@ -316,16 +316,16 @@ theorem le_of_normal
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).1 hsolv
   have hperf := T.isPerfect hK
   have hDn :
-      ∀ k, commutator (reeFixed ReeTag.F4 K 0) ≤ derivedSeries (reeFixed ReeTag.F4 K 0) k := by
+      ∀ k, commutator (reeFixed ReeTag.F4 K 0) ≤ Subgroup.derivedSeries (reeFixed ReeTag.F4 K 0) k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       have h1 := Subgroup.commutator_mono ih ih
       rw [Subgroup.isPerfect_iff.1 hperf] at h1
       exact h1
-  have hmap := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' N) n
+  have hmap := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' N) n
   rw [hn, le_bot_iff, ← le_bot_iff, Subgroup.map_le_iff_le_comap, MonoidHom.comap_bot,
     QuotientGroup.ker_mk'] at hmap
   exact (hDn n).trans hmap

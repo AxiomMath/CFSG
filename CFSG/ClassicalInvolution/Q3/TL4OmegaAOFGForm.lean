@@ -169,7 +169,7 @@ theorem res_injective : Function.Injective (res F (V := V)) := fun _ _ h =>
 theorem res_mul_a (hω : ∀ v, (QuadraticAlgebra.omega : GaussField F) • v = a v)
     (g : V ≃ₗ[GaussField F] V) : res F g * a = a * res F g := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, res_apply, res_apply, ← hω, ← hω, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, res_apply, res_apply, ← hω, ← hω, map_smul]
 
 theorem res_mem_orthogonalGroup (h2 : (2 : F) ≠ 0)
     (hω : ∀ v, (QuadraticAlgebra.omega : GaussField F) • v = a v)

@@ -215,8 +215,9 @@ theorem outer_X0_bot_cross {A : Type} [Group A] [Finite A] {K : Subgroup A} [K.N
   have hdvd : Nat.card ↥(X ⊓ K) ∣ Nat.card ↥K := Subgroup.card_dvd_of_le inf_le_right
   have hle : padicValNat p (Nat.card ↥(X ⊓ K)) ≤ padicValNat p (psu3Order (Nat.card ↥h.fixedField)) := by
     rw [← hK]
-    exact (padicValNat_dvd_iff_le Nat.card_pos.ne').1
-      ((pow_padicValNat_dvd (p := p) (n := Nat.card ↥(X ⊓ K))).trans hdvd)
+    simp only [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').1
+      ((pow_multiplicity_dvd p (Nat.card ↥(X ⊓ K))).trans hdvd)
   have hcen : ∀ S, ∀ x ∈ X ⊓ K, ι S * x = x * ι S := by
     by_cases hexc : Nat.card ↥h.fixedField = 5 ∧ p = 3
     · obtain ⟨hk5, hp3⟩ := hexc

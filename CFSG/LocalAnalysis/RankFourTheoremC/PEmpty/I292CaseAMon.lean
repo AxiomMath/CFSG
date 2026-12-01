@@ -152,17 +152,16 @@ theorem factorization_card_GL {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type
       Nat.factorization_eq_zero_of_not_dvd (fun h => hpQ (hp.dvd_of_dvd_pow h))
     have hn0 : p - (i : ℕ) ≠ 0 := by omega
     have h1 : (Q ^ (p - i) - 1).factorization p =
-        (Q - 1).factorization p + padicValNat p (p - i) := by
+        (Q - 1).factorization p + multiplicity p (p - i) := by
       rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
-      have := padicValNat.pow_sub_pow hodd (x := Q) (y := 1) hQ1 hpK hpQ hn0
+      have := Nat.multiplicity_pow_sub_pow (p := p) hodd (x := Q) (y := 1) hQ1 hpK hpQ hn0
       rwa [one_pow] at this
-    have h2 : padicValNat p (p - (i : ℕ)) = if (i : ℕ) = 0 then 1 else 0 := by
+    have h2 : multiplicity p (p - (i : ℕ)) = if (i : ℕ) = 0 then 1 else 0 := by
       by_cases hi : (i : ℕ) = 0
       · rw [ite_eq_left hi, hi, Nat.sub_zero]
-        exact padicValNat_self
+        exact Nat.multiplicity_self hp.one_lt
       · rw [ite_eq_right hi]
-        apply padicValNat.eq_zero_of_not_dvd
-        exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
+        exact multiplicity_eq_zero_of_not_dvd (Nat.not_dvd_of_pos_of_lt (by omega) (by omega))
     rw [h0, h1, h2, zero_add]
   rw [hcard, Nat.factorization_prod hne, _root_.Finsupp.coe_finsetSum, Finset.sum_apply]
   simp only [hterm]

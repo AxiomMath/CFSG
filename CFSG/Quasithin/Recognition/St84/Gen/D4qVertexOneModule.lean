@@ -479,7 +479,7 @@ theorem D4qVertexOneData.exists_invariant_form (hf : 2 ≤ f) (hd : D4qVertexOne
           congr 1
           have hsym : ((hd.leviRepSL s) ((hd.levi_mulEquiv.some k)⁻¹))
               (((hd.leviRepSL s) (hd.levi_mulEquiv.some k)) y) = y := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
             rfl
           simpa [hd.leviRepSL_apply s k] using hsym
       _ = e x y := rfl

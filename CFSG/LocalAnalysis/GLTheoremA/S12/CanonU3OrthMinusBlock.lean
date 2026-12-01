@@ -464,7 +464,7 @@ theorem injective_mk'_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] {V 
     have h1 : (z : V ≃ₗ[K] V) ((z : V ≃ₗ[K] V) v) = v := by
       have h : ((z : V ≃ₗ[K] V) ^ 2) v = v := by
         simpa using congrArg (fun e : ↥(orthDerived Q) => ((e : V ≃ₗ[K] V)) v) hz2
-      rwa [pow_two, LinearEquiv.mul_apply] at h
+      rwa [pow_two, mul_apply_eq_comp] at h
     rw [hc, hc] at h1
     have h2 : (c * c) • v = (1 : K) • v := by rw [← smul_smul, h1, one_smul]
     simpa [pow_two] using smul_left_injective K hv h2
@@ -614,12 +614,16 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     have hvX : padicValNat 2 (Nat.card (StatedSU k (Nat.card K) (AdjoinRoot h))) =
         m * (k * (k - 1) / 2) := by
       simpa [hK] using hvX'
+    have hvX2 : multiplicity 2 (Nat.card (StatedSU k (Nat.card K) (AdjoinRoot h))) =
+        m * (k * (k - 1) / 2) := by
+      rw [Nat.padicValNat_def] at hvX
+      exact hvX
     have hXcard := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (StatedSU k (Nat.card K) (AdjoinRoot h)))
-    have hZ0 : padicValNat 2 (Nat.card ↥(Subgroup.center
+    have hZ0 : multiplicity 2 (Nat.card ↥(Subgroup.center
         (StatedSU k (Nat.card K) (AdjoinRoot h)))) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hZodd.not_two_dvd_nat)
-    have hvquot : padicValNat 2 (Nat.card
+      multiplicity_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hZodd.not_two_dvd_nat)
+    have hvquot : multiplicity 2 (Nat.card
         (↥(StatedSU k (Nat.card K) (AdjoinRoot h)) ⧸
           Subgroup.center (StatedSU k (Nat.card K) (AdjoinRoot h)))) =
         m * (k * (k - 1) / 2) := by
@@ -627,12 +631,12 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
           Subgroup.center (StatedSU k (Nat.card K) (AdjoinRoot h))) := Nat.card_pos
       have hpos2 : 0 < Nat.card ↥(Subgroup.center
           (StatedSU k (Nat.card K) (AdjoinRoot h))) := Nat.card_pos
-      rw [hXcard, padicValNat.mul hpos1.ne' hpos2.ne', hZ0, add_zero] at hvX
-      exact hvX
+      rw [hXcard, Nat.multiplicity_mul hpos1.ne' hpos2.ne', hZ0, add_zero] at hvX2
+      exact hvX2
     obtain ⟨eZ⟩ :=
       CFSG.LieType.SemisimpleCentralizers.OrderThree.nonempty_quotientCenter_mulEquiv_of_surjective
         hperf φ hφs hφk
-    have hvJ : padicValNat 2 (Nat.card (J ⧸ Subgroup.center J)) = m * (k * (k - 1) / 2) := by
+    have hvJ : multiplicity 2 (Nat.card (J ⧸ Subgroup.center J)) = m * (k * (k - 1) / 2) := by
       have hJcard : Nat.card (J ⧸ Subgroup.center J) = Nat.card
           (↥(StatedSU k (Nat.card K) (AdjoinRoot h)) ⧸
             Subgroup.center (StatedSU k (Nat.card K) (AdjoinRoot h))) :=
@@ -640,9 +644,10 @@ theorem selfDual_of_block {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
       rw [hJcard]
       exact hvquot
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hvord : padicValNat 2 (ordTwistedA 2 (2 ^ n)) = 3 * n := by
-      rw [CFSG.ClassicalInvolution.RouteD.TWR.padicValNat_ordTwistedA (p := 2) (q := 2 ^ n)
-        (f := n) (n := 2) rfl (by omega) (by norm_num)]
+    have hvord : multiplicity 2 (ordTwistedA 2 (2 ^ n)) = 3 * n := by
+      rw [← Nat.padicValNat_def,
+        CFSG.ClassicalInvolution.RouteD.TWR.padicValNat_ordTwistedA (p := 2) (q := 2 ^ n)
+          (f := n) (n := 2) rfl (by omega) (by norm_num)]
       ring
     have hEq : m * (k * (k - 1) / 2) = 3 * n := by
       rw [← hvJ, hcard]

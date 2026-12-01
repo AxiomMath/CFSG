@@ -139,7 +139,7 @@ theorem cyclic_normal_index_two_rel (hP : IsPGroup 2 P) (S : Subgroup P) [S.Norm
   have hΓ : 2 < Nat.card φ.range := by
     rw [← Subgroup.index_ker, hker]
     exact hidx
-  obtain ⟨h₀, hh₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top H).mp hHcyc
+  obtain ⟨h₀, hh₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq H).mp hHcyc
   have hh₀H : h₀ ∈ H := hh₀ ▸ Subgroup.mem_zpowers h₀
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (hP.to_subgroup H)
   have hord : orderOf h₀ = 2 ^ a := by rw [← Nat.card_zpowers, hh₀, ha]

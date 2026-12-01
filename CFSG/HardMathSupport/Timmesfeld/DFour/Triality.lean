@@ -86,7 +86,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 
 theorem pRank_mulAut_le_of_trialityBound {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hidx : (matrixProjectiveImage Q).index ≤ 3)
     (hcen : Subgroup.center (matrixProjectiveDerived Q) = ⊥)
     (hKL : ∀ t : MulAut (matrixProjectiveDerived Q), t ^ 3 = 1 → t ∉ matrixProjectiveImage Q →

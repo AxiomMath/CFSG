@@ -212,7 +212,7 @@ theorem tau_mul {p₁ p₂ : V ≃ₗ[ZMod 2] V} (h₁ : F.InU p₁) (h₂ : F.I
     F.tau (p₁ * p₂) v = F.tau p₁ v + F.tau p₂ v := by
   have hw := h₁.sub_mem (p₂ v - v) (h₂.polar_sub_a v) (h₂.polar_sub_b v)
   have e : (p₁ * p₂) v - v = (p₁ v - v) + (p₂ v - v) + (p₁ (p₂ v - v) - (p₂ v - v)) := by
-    rw [LinearEquiv.mul_apply, map_sub]
+    rw [mul_apply_eq_comp, map_sub]
     abel
   rw [tau, e, map_add, map_add, F.proj_eq_zero_of_mem_ell hw, add_zero]
   rfl

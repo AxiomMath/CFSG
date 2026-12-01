@@ -15,7 +15,7 @@ variable {k : Type} [Field k] [IsAlgClosed k] {τ : Tag}
 theorem diagonalCocharacterBialgHom_rootDiagPoint
     (lam : Fin τ.rank → ℤ)
     (p : WithConv (MonoidAlgebra k (Multiplicative ℤ) →ₐ[k] k)) :
-    TauCeti.AlgHom.mapDomain (A := k)
+    BialgHom.mapDomain (A := k)
       (diagonalCocharacterBialgHom (fun b : Label τ => ∑ i, lam i * labelWt τ b i)) p =
       modGLPoint τ k (rootDiagUnit τ (fun i =>
         DiagonalizableGroup.pointsMulEquiv p (Multiplicative.ofAdd 1) ^ lam i)) := by
@@ -23,7 +23,7 @@ theorem diagonalCocharacterBialgHom_rootDiagPoint
   apply Matrix.GeneralLinearGroup.ext
   intro i j
   rw [glPointEquiv_symm_apply]
-  rw [TauCeti.AlgHom.mapDomain_apply]
+  rw [BialgHom.mapDomain_apply]
   have h := diagonalCocharacterAlgHom_point (fun b : Label τ => ∑ i, lam i * labelWt τ b i) p
   have hij := congrArg (fun m : Matrix (Label τ) (Label τ) k => m i j) h
   simp only [pointMatrix, Matrix.of_apply, AlgHom.comp_apply] at hij

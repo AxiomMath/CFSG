@@ -409,7 +409,7 @@ theorem normal_map_subgroupOf {ι : X →* A} {V : Subgroup A} (hr : ι.range = 
   obtain ⟨u₁, hu₁, hn1⟩ := hn
   have hg : (g : A) ∈ ι.range := hr ▸ g.2
   obtain ⟨u, hu⟩ := hg
-  refine ⟨u * u₁ * u⁻¹, Subgroup.Normal.conj_mem ‹_› u₁ hu₁ u, ?_⟩
+  refine ⟨u * u₁ * u⁻¹, Subgroup.Normal.conj_mem u₁ hu₁ u, ?_⟩
   rw [map_mul, map_mul, map_inv, hu, hn1]
   rfl
 

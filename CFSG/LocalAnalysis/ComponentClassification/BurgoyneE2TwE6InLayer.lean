@@ -153,8 +153,8 @@ theorem orbitMap_of_fixed
   have hpow : ∀ m : ℕ, (D.θ ^ m) (toReal β) = toReal β := by
     intro m
     induction m with
-    | zero => rw [pow_zero, Module.End.one_apply]
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, hθβ, ih]
+    | zero => rw [pow_zero, one_apply_eq_self]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, hθβ, ih]
   have horb : thetaOrbit D.θ β = {β} := by
     ext γ
     simp only [thetaOrbit, Set.mem_ofPred_eq, Set.mem_singleton_iff]
@@ -163,7 +163,7 @@ theorem orbitMap_of_fixed
       rw [hpow] at hm
       exact (toReal_injective hm).symm
     · rintro rfl
-      exact ⟨0, by rw [pow_zero, Module.End.one_apply]⟩
+      exact ⟨0, by rw [pow_zero, one_apply_eq_self]⟩
   have hO : ({β} : Set (Fin τ.rank → ℤ)) ∈ D.orbits := ⟨_, hβ, horb.symm⟩
   have hcard : orbitCard ({β} : Set (Fin τ.rank → ℤ)) = 1 := Set.ncard_singleton _
   have hroot : orbitRoot ({β} : Set (Fin τ.rank → ℤ)) = β := D.orbitRoot_mem hO

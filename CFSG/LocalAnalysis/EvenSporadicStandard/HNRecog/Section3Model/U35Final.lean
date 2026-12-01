@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 public import CFSG.Quasithin.H13.ModelsUnitary
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -18,7 +19,7 @@ theorem psu3_eq_quasithinPSU (p k : ℕ) [Fact p.Prime] :
     fin_cases i <;> fin_cases j <;> rfl
   rw [CFSG.Open.PSU3, CFSG.Open.quasithinPSU, hJ]
 
-theorem psu3_five_statedClassicalModel [Fact (Nat.Prime 5)] :
+theorem psu3_five_statedClassicalModel :
     StatedClassicalModel ↥(CFSG.Open.PSU3 5 1) .PSU 3 5 1 := by
   obtain ⟨f⟩ := CFSG.Quasithin.H13.nonempty_statedProj_statedSU_mulEquiv_quasithinPSU 3 5 1
     (by norm_num)

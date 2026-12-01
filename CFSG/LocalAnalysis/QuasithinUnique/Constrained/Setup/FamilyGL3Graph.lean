@@ -98,7 +98,7 @@ theorem fixIn_map_twist {g : V ≃ₗ[ZMod 2] V}
     have hl' : g⁻¹ * l * g ∈ L := Layer.conj_inv_mem_of_mem_normalizer hg hl
     have h1 : (g⁻¹ * l * g) (w : V) = w := hw _ hl'
     show l (g (w : V)) = g (w : V)
-    calc l (g (w : V)) = g ((g⁻¹ * l * g) (w : V)) := by simp [LinearEquiv.mul_apply]
+    calc l (g (w : V)) = g ((g⁻¹ * l * g) (w : V)) := by simp [mul_apply_eq_comp]
       _ = g (w : V) := by rw [h1]
   · intro hz
     refine ⟨(Submodule.equivMapOfInjective (g : V →ₗ[ZMod 2] V) g.injective I).symm z, ?_,
@@ -113,7 +113,7 @@ theorem fixIn_map_twist {g : V ≃ₗ[ZMod 2] V}
       exact this
     apply g.injective
     rw [← hzw] at hz'
-    simpa [LinearEquiv.mul_apply] using hz'
+    simpa [mul_apply_eq_comp] using hz'
 
 @[expose] noncomputable def secTwist (g : V ≃ₗ[ZMod 2] V)
     (hg : g ∈ Subgroup.normalizer (L : Set (V ≃ₗ[ZMod 2] V))) (I : Submodule (ZMod 2) V) :
@@ -145,7 +145,7 @@ theorem secTwist_equivariant (e : GL32 ≃* ↥L)
   simp only [Layer.resSub_apply, MonoidHom.id_apply]
   show g ((e s : V ≃ₗ[ZMod 2] V) (u : V)) = (e (tauHom s) : V ≃ₗ[ZMod 2] V) (g (u : V))
   rw [← hgτ s]
-  simp [LinearEquiv.mul_apply]
+  simp [mul_apply_eq_comp]
 
 theorem modIso_twist {E : Type*} [AddCommMonoid E] [Module (ZMod 2) E]
     {ρ : GL32 →* (E ≃ₗ[ZMod 2] E)} (e : GL32 ≃* ↥L)

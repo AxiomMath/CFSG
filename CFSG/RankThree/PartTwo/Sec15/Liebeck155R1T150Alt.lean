@@ -34,7 +34,8 @@ theorem k150_goodAll_of_le_simple {J : Type} [Group J] [Nontrivial J] {S : Type}
       intro k hk
       exact Subgroup.mem_bot.mpr (Subgroup.disjoint_def.mp hbot hk (hPE hk))
     subst hP0
-    have : Subsingleton (↥(⊥ : Subgroup S) ⧸ N) := inferInstance
+    have : Subsingleton (↥(⊥ : Subgroup S) ⧸ N) :=
+      QuotientGroup.subsingleton_iff.mpr (Subsingleton.elim N ⊤)
     have : Subsingleton J := e.symm.injective.subsingleton
     exact not_subsingleton J ‹_›
   · have hPeq : P = E := le_antisymm hPE (Subgroup.subgroupOf_eq_top.mp htop)

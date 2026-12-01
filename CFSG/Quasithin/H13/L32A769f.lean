@@ -48,8 +48,8 @@ omit [Finite G] in
 theorem dγ_lt : F8.Dγ V (fsuV1 T V) (hz T V) (g : G) < F8.Uγ V (hz T V) (g : G) := by
   refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun e => ?_
   have := N.pos
-  rw [e] at this
-  simp [mIdx] at this
+  rw [e, mIdx, Subgroup.relIndex_self] at this
+  simp [Nat.padicValNat_def] at this
 
 theorem stab_γ (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) :
     stab γ = conjSub (g : G) (hz T V) := by

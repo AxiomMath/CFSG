@@ -47,7 +47,7 @@ theorem eq_one_of_comm_alt (τ : P7) (h : ∀ g : alternatingGroup (Fin 7), τ *
     · rw [support_swap (Ne.symm hai)]
     · rw [support_swap hab]
   have := hsub hmem
-  rw [Finset.sup_eq_union, Finset.mem_union] at this
+  rw [Finset.mem_union] at this
   simp only [Finset.mem_insert, Finset.mem_singleton] at this
   rcases this with (h1 | h1) | (h1 | h1)
   · exact hi h1

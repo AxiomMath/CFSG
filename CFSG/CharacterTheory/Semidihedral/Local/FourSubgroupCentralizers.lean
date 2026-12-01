@@ -203,7 +203,7 @@ theorem centralizer_eq_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S) (
   obtain ⟨i, -, rfl⟩ := exists_reflection_coordinates hn f x hx hxz
   have hz : z = f (element n (Nat.le_of_succ_le hn) (half n : ZMod (modulus n)) 0) := image_z_eq _ f
   ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, hcl,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hcl,
     KleinFourOddKernel.mem_fourSubgroup z _ g hzc hz2 hx]
   obtain ⟨j, e, rfl⟩ := exists_coordinates (Nat.le_of_succ_le hn) f g
   rw [image_commute_reflection_iff hn f i j e, hz, image_rotation_mul,
@@ -288,7 +288,7 @@ theorem image_mem_closure_iff (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S)
   have hx2 : orderOf (f (element n (Nat.le_of_succ_le hn) i 1)) = 2 :=
     (image_reflection_orderOf_eq_two_iff (Nat.le_of_succ_le hn) f i).mpr hi
   rw [← (centralizer_eq_closure hn f _ hx2 hxz).1, Subgroup.mem_centralizer_singleton_iff,
-    image_commute_reflection_iff hn f i j e]
+    commute_iff_eq, image_commute_reflection_iff hn f i j e]
 
 theorem normalizer_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S)
     (i : ZMod (modulus n)) (hi : i.val % 2 = 0) (K : Subgroup S)

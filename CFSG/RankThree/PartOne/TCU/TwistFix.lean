@@ -60,13 +60,13 @@ theorem TwistSetup.mem_D (g : SUn h n) :
 omit S in
 theorem linOf_inv_apply (g : SUn h n) (v : Fin n → K) :
     linOf ((g⁻¹ : SUn h n) : GL (Fin n) K) (linOf (g : GL (Fin n) K) v) = v := by
-  rw [← Module.End.mul_apply, ← linOf_mul, Subgroup.coe_inv, inv_mul_cancel, linOf_one]
+  rw [← mul_apply_eq_comp, ← linOf_mul, Subgroup.coe_inv, inv_mul_cancel, linOf_one]
   rfl
 
 omit S in
 theorem linOf_apply_inv (g : SUn h n) (v : Fin n → K) :
     linOf (g : GL (Fin n) K) (linOf ((g⁻¹ : SUn h n) : GL (Fin n) K) v) = v := by
-  rw [← Module.End.mul_apply, ← linOf_mul, Subgroup.coe_inv, mul_inv_cancel, linOf_one]
+  rw [← mul_apply_eq_comp, ← linOf_mul, Subgroup.coe_inv, mul_inv_cancel, linOf_one]
   rfl
 
 include S in
@@ -85,7 +85,7 @@ include S in
 theorem TwistSetup.mem_centralizer_iff (g : SUn h n) :
     g ∈ Subgroup.centralizer ({A} : Set (SUn h n)) ↔
       linOf (g : GL (Fin n) K) * u = u * linOf (g : GL (Fin n) K) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, S.commute_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, S.commute_iff]
 
 theorem TwistSetup.apply_ker {g : SUn h n} (hg : g ∈ S.D) {v : Fin n → K}
     (hv : v ∈ LinearMap.ker (u - 1)) : linOf (g : GL (Fin n) K) v ∈ LinearMap.ker (u - 1) := by
@@ -112,7 +112,7 @@ theorem TwistSetup.D_comm {g : SUn h n} (hg : g ∈ S.D) :
   have hgw : linOf (g : GL (Fin n) K) w = w := (S.mem_D g).mp hg w hw
   have huw : u w ∈ LinearMap.range (u - 1) := range_invariant u hw
   have hguw : linOf (g : GL (Fin n) K) (u w) = u w := (S.mem_D g).mp hg _ huw
-  simp only [Module.End.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [huv₁, hgw, hgv₁, hguw]
 
 theorem TwistSetup.D_le_centralizer : S.D ≤ Subgroup.centralizer ({A} : Set (SUn h n)) :=
@@ -129,8 +129,8 @@ theorem TwistSetup.D_norm : ∀ g ∈ Subgroup.centralizer ({A} : Set (SUn h n))
   have hw' : linOf ((g⁻¹ : SUn h n) : GL (Fin n) K) w ∈ LinearMap.range (u - 1) :=
     range_map_mem hginv hw
   have h1 := (S.mem_D f).mp hf _ hw'
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, linOf_mul, linOf_mul, Module.End.mul_apply,
-    Module.End.mul_apply, h1]
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, linOf_mul, linOf_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp, h1]
   exact linOf_apply_inv g w
 
 theorem TwistSetup.D_commutator {g g' : SUn h n}
@@ -149,7 +149,7 @@ theorem TwistSetup.D_commutator {g g' : SUn h n}
     range_map_mem hginv hw₁
   have hcomm := commute_on_range S.hcyc hgc hg'c _ hw₂
   rw [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, linOf_mul,
-    linOf_mul, linOf_mul, Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply]
+    linOf_mul, linOf_mul, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hcomm, linOf_apply_inv g, linOf_apply_inv g']
 
 theorem TwistSetup.two_mem_D {g : SUn h n} (hg : g ∈ Subgroup.centralizer ({A} : Set (SUn h n)))

@@ -176,25 +176,25 @@ private theorem braid_vec_fixed {X 𝕎 : Type} [Group X] [AddCommGroup 𝕎]
     ρ a (v + ρ b v + ρ (a * b) v) = v + ρ b v + ρ (a * b) v ∧
       ρ b (v + ρ b v + ρ (a * b) v) = v + ρ b v + ρ (a * b) v := by
   have hab : ρ a (ρ b v) = ρ (a * b) v := by
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
   have hba : ρ a (ρ (a * b) v) = ρ b v := by
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     rw [show a * (a * b) = b from by rw [← mul_assoc, ha, one_mul]]
   constructor
   · rw [map_add, map_add, hv, hab, hba]
     abel
   · have hbb : ρ b (ρ b v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, hb, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hb, map_one, one_apply_eq_self]
     have hbb' : ρ b (ρ a v) = ρ b v := by rw [hv]
     have h2 : ρ b (ρ (a * b) v) = ρ a (ρ b v) := by
       have hba' : ρ (b * a) v = ρ b v := by
-        rw [map_mul, Module.End.mul_apply, hv]
+        rw [map_mul, mul_apply_eq_comp, hv]
       calc ρ b (ρ (a * b) v) = ρ (b * (a * b)) v := by
-            rw [← Module.End.mul_apply, ← map_mul]
+            rw [← mul_apply_eq_comp, ← map_mul]
         _ = ρ (a * (b * a)) v := by
             rw [show b * (a * b) = a * (b * a) from by
               rw [← mul_assoc b a b, ← hbraid, mul_assoc a b a]]
-        _ = ρ a (ρ (b * a) v) := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ a (ρ (b * a) v) := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ a (ρ b v) := by rw [hba']
     rw [map_add, map_add, hbb, h2, hab]
     abel
@@ -216,8 +216,8 @@ private theorem tau_eq_add_sub {hW : Assembly.IsElemAbelian 2 (Tim79a.xOf V H)}
   rw [tau, sub_eq_add_neg, ZModModule.neg_eq_self]
   have h1 : repW hW ψ (ψ (piK V H x)) (repW hW ψ (ψ (piK V H y)) (ofW hW s)) =
       repW hW ψ (ψ (piK V H x) * ψ (piK V H y)) (ofW hW s) := by
-    rw [← Module.End.mul_apply, ← map_mul]
-  rw [LinearMap.add_apply, Module.End.one_apply, h1]
+    rw [← mul_apply_eq_comp, ← map_mul]
+  rw [LinearMap.add_apply, one_apply_eq_self, h1]
   abel
 
 private theorem tau_mem_Pc_inf_xOf
@@ -614,21 +614,21 @@ private theorem exists_decomp_of_fixedSub_sup_map
       (subRepW hW ψ hW₀ hN a - 1) (subRepW hW ψ hW₀ hN b c₁) := by
     have h1 : subRepW hW ψ hW₀ hN (a * b) c₁ =
         subRepW hW ψ hW₀ hN a (subRepW hW ψ hW₀ hN b c₁) := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     have h2 : subRepW hW ψ hW₀ hN a (subRepW hW ψ hW₀ hN a
         (subRepW hW ψ hW₀ hN b c₁)) = subRepW hW ψ hW₀ hN b c₁ := by
-      rw [← Module.End.mul_apply, ← map_mul, ha2, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ha2, map_one, one_apply_eq_self]
     rw [h1]
     have hL : (subRepW hW ψ hW₀ hN a - 1)
         (subRepW hW ψ hW₀ hN a (subRepW hW ψ hW₀ hN b c₁)) =
         subRepW hW ψ hW₀ hN a (subRepW hW ψ hW₀ hN a
           (subRepW hW ψ hW₀ hN b c₁)) - subRepW hW ψ hW₀ hN a
             (subRepW hW ψ hW₀ hN b c₁) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
     have hR : (subRepW hW ψ hW₀ hN a - 1) (subRepW hW ψ hW₀ hN b c₁) =
         subRepW hW ψ hW₀ hN a (subRepW hW ψ hW₀ hN b c₁) -
           subRepW hW ψ hW₀ hN b c₁ := by
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
     rw [hL, hR, h2, sub_eq_add_neg, sub_eq_add_neg, ZModModule.neg_eq_self,
       ZModModule.neg_eq_self]
     abel
@@ -935,7 +935,7 @@ private theorem exists_u
       ↥(Tim79a.xOf V H)) : G) =
       ⁅(x : G), ((toW hW u : ↥(Tim79a.xOf V H)) : G)⁆ := by
     have h := repW_apply_piK_sub (hW := hW) (ψ := ψ) x (toW hW u)
-    simpa [LinearMap.sub_apply, Module.End.one_apply] using
+    simpa [LinearMap.sub_apply, one_apply_eq_self] using
       congrArg (fun w : ↥(Tim79a.xOf V H) => (w : G)) (congrArg (toW hW) h)
   refine ⟨((toW hW u : ↥(Tim79a.xOf V H)) : G), hu'V, hu'W, hu'ne, ?_⟩
   rw [← hu_comm]

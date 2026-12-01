@@ -13,22 +13,23 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-theorem leafL34Local [DSLeaf LeafDSAA6] [DSLeaf LeafDSACaseIFrattini] [DSLeaf LeafDSACaseIStep4]
-    [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafSylowS] : LeafL34Local := by
+theorem leafL34Local (hDSAA6 : DSLeaf LeafDSAA6) (hDSACaseIFrattini : DSLeaf LeafDSACaseIFrattini)
+    (hDSACaseIStep4 : DSLeaf LeafDSACaseIStep4) (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender)
+    (hSylowS : DSLeaf LeafSylowS) : LeafL34Local := by
   intro Mdl hMdl G _ _ L1 L2 S h c1 c2
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite Mdl.Y := by
     obtain ⟨_, F, hFF, hFfin, _, _, hiso⟩ := CFSG.Quasithin.H13.F431.L3.exists_equiv_projSL3 Mdl.lie
     obtain ⟨e⟩ := hiso
     exact Finite.of_equiv _ e.symm.toEquiv
-  have hB : bigB L1 L2 S ≤ L1 ⊓ L2 := dsaa6 h c1 c2
+  have hB : bigB L1 L2 S ≤ L1 ⊓ L2 := dsaa6 hDSAA6 h c1 c2
   have hB1 : L1 ⊔ bigB L1 L2 S = L1 := sup_eq_left.mpr (hB.trans inf_le_left)
   have hB2 : L2 ⊔ bigB L1 L2 S = L2 := sup_eq_left.mpr (hB.trans inf_le_right)
-  have hfr := dsa_case_i_frattini h c1 c2
-  obtain ⟨hsum, hSc, ⟨hQ1e0, hQ1c0⟩, ⟨hQ2e0, hQ2c0⟩⟩ := dsa_case_i_step4 h c1 c2
-  obtain ⟨-, -, hN1, hN2, -, -, hcard4⟩ := dsa_case_i_offender h c1 c2
-  have hsyl1 := sylow_s h.hyp
-  have hsyl2 := sylow_s h.hyp.symm
+  have hfr := dsa_case_i_frattini hDSACaseIFrattini h c1 c2
+  obtain ⟨hsum, hSc, ⟨hQ1e0, hQ1c0⟩, ⟨hQ2e0, hQ2c0⟩⟩ := dsa_case_i_step4 hDSACaseIStep4 h c1 c2
+  obtain ⟨-, -, hN1, hN2, -, -, hcard4⟩ := dsa_case_i_offender hDSACaseIOffender h c1 c2
+  have hsyl1 := sylow_s hSylowS h.hyp
+  have hsyl2 := sylow_s hSylowS h.hyp.symm
   rw [bigB_comm] at hsyl2
   have hsylS1 : IsSylowTwoOf S L1 := by
     have := hsyl1.2.1

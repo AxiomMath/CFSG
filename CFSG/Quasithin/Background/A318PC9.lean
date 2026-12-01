@@ -28,7 +28,7 @@ theorem diagE_mem_glPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {u : K
     rw [coe_diagE]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, h1]
+      simp [h1]
   · exact mem_glPi_true _ _
 
 end Diag

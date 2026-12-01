@@ -190,7 +190,7 @@ theorem lin2_S_facts {T S : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn : 1 ≤ 
     have h2 : (Φ ⟨s, hs⟩ c - c) • p.rep = 0 := by rw [sub_smul, h1, sub_self]
     rcases smul_eq_zero.mp h2 with h | h
     · exact sub_eq_zero.mp h
-    · exact absurd h p.rep_nonzero
+    · exact absurd h p.rep_ne_zero
 
 end C56
 

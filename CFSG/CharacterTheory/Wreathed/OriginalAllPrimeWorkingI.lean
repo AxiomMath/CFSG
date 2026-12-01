@@ -25,7 +25,7 @@ theorem centralizer_singleton_eq_inf_subgroupOf (H : Subgroup G) (t : H) :
       (H ⊓ Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf H := by
   ext c
   simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-    SetLike.coe_mem, true_and, Subtype.ext_iff, Subgroup.coe_mul]
+    SetLike.coe_mem, true_and, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul]
 
 theorem map_oddCore_centralizer_eq_oddCoreIn (H : Subgroup G) (t : H) :
     ((CFSG.oddCore (Subgroup.centralizer ({t} : Set H))).map

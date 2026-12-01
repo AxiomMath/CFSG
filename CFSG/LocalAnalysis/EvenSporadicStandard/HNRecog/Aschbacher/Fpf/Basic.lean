@@ -35,14 +35,14 @@ theorem disjoint_ker_range (γ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1) :
     rw [h, sub_self] at hgs
     simpa only [N] using hgs
   have hNv : N v = 0 := by
-    rw [← hw, ← Module.End.mul_apply, hN]
+    rw [← hw, ← mul_apply_eq_comp, hN]
     rfl
   have hNv' : N v = v := by
     have hpow : ∀ i : ℕ, (γ ^ i) v = v := by
       intro i
       induction i with
       | zero => simp
-      | succ i ih => rw [pow_succ', Module.End.mul_apply, ih, hγv]
+      | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hγv]
     calc N v = (∑ i ∈ Finset.range 5, γ ^ i) v := rfl
       _ = ∑ i ∈ Finset.range 5, (γ ^ i) v := LinearMap.sum_apply _ _ _
       _ = ∑ _i ∈ Finset.range 5, v := Finset.sum_congr rfl (fun i _ => hpow i)
@@ -78,7 +78,7 @@ private theorem four_dvd_finrank_of_fixedFree_aux
         intro u
         rw [Function.iterate_succ_apply']
         change γ (((f^[n] u : U) : V)) = (γ ^ (n + 1)) (u : V)
-        rw [ih u, pow_succ', Module.End.mul_apply]
+        rw [ih u, pow_succ', mul_apply_eq_comp]
   have hf5 : f^[5] = id := by
     funext u
     apply Subtype.ext
@@ -165,7 +165,7 @@ theorem four_dvd_finrank_range (γ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1) :
     refine ⟨γ w, ?_⟩
     have hcomm : (γ - 1) * γ = γ * (γ - 1) := by
       rw [sub_mul, mul_sub, one_mul, mul_one]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcomm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm]
   · intro u hu hgu
     have hker : u ∈ LinearMap.ker (γ - 1) := by
       rw [LinearMap.mem_ker]

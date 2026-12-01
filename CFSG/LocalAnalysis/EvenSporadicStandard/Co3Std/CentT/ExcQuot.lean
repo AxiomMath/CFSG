@@ -61,7 +61,7 @@ theorem card_centralizer_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* 
       MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, ← map_mul, hz]
+      exact hz.map e.toMonoidHom
     · intro hy
       refine ⟨e.symm y, e.injective ?_, e.apply_symm_apply y⟩
       rw [map_mul, map_mul, e.apply_symm_apply, hy]

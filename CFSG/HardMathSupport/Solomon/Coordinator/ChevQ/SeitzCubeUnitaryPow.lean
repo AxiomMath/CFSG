@@ -577,8 +577,8 @@ theorem indep_three {r : SUid σ₀ n} (hp : p.Prime) (hp3 : 3 ≤ p) {α : K}
     rw [Fin.sum_univ_three, map_add, map_add, map_mul, map_mul, map_mul, Polynomial.aeval_C,
       Polynomial.aeval_C, Polynomial.aeval_C, Polynomial.aeval_X_pow, Polynomial.aeval_X_pow,
       Polynomial.aeval_X_pow]
-    simp only [LinearMap.add_apply, Module.End.mul_apply, Module.algebraMap_end_apply,
-      Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, Module.End.one_apply, sq, hT1,
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, Module.algebraMap_end_apply,
+      Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, one_apply_eq_self, sq, hT1,
       hT2]
     rfl
   have hq := NonPth.eq_zero_of_aeval_eq_zero hp hrT hα hv0

@@ -84,7 +84,7 @@ theorem rhoQ_cl
 theorem rhoQ_mul
     (a b : hn.setting.M) (w : hn.setting.Qt) :
     hn.rhoQ (a * b) w = hn.rhoQ a (hn.rhoQ b w) := by
-  simp only [rhoQ, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  simp only [rhoQ, map_mul, Subgroup.coe_mul, mul_apply_eq_comp]
 
 theorem rhoQ_pow
     (a : hn.setting.M) (k : ℕ) :
@@ -402,7 +402,7 @@ theorem rhoQ_T_Yt (hU : autOn (U714 T L V z) V = autOn (R1 T L V) V) {v : G}
       intro c hc
       have hc' := hn.rhoQ_T_A0 ht hc
       have := hk _ hc'
-      rw [hpow, h0, pow_zero, LinearEquiv.coe_one, id_eq, hlt] at this
+      rw [hpow, h0, pow_zero, FunLike.coe_one_eq_id, id_eq, hlt] at this
       exact ρt.injective this
     have hcard := hn.setting.card_submodule (hn.setting.clSub (V ⊓ s.Qz h1222))
     rw [hn.finrank_A0] at hcard
@@ -421,7 +421,7 @@ theorem rhoQ_T_Yt (hU : autOn (U714 T L V z) V = autOn (R1 T L V) V) {v : G}
   · rw [h1, pow_one]
     exact ⟨a', ha'A, by
       rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]⟩
-  · rw [h2, pow_two, LinearEquiv.mul_apply]
+  · rw [h2, pow_two, mul_apply_eq_comp]
     refine ⟨ρy a' + a', Submodule.add_mem _ (hn.rhoQ_y_A0 hyL1 ha'A) ha'A, ?_⟩
     rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_add]
     abel

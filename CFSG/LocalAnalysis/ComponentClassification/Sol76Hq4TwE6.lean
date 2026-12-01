@@ -102,8 +102,7 @@ theorem pow_dvd_card_centralizer_of_double_cover {S A H : Type*} [Group S] [Grou
   have hD := card_dvd_two_mul_card_map π (by rw [hπker, hE2]) (centralizer ({a} : Set E'))
   have hle : (centralizer ({a} : Set E')).map π ≤ centralizer ({π a} : Set S) := by
     rintro _ ⟨y, hy, rfl⟩
-    exact mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hy])
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp hy).map π)
   have hfin := (hk.trans hC).trans (Nat.mul_dvd_mul_left 2 hD)
   rw [← mul_assoc, show (2 : ℕ) * 2 = 2 ^ 2 by norm_num, pow_add, mul_comm (2 ^ k)] at hfin
   exact (Nat.dvd_of_mul_dvd_mul_left (by norm_num) hfin).trans (Subgroup.card_dvd_of_le hle)

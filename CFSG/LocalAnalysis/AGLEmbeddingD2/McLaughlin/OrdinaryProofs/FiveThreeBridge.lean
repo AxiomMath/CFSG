@@ -51,11 +51,12 @@ theorem omegaOneCentralIn_isElemAbelian (Q : Subgroup X) : IsElemAbelian 2 (omeg
 theorem conj_mem_centralInvolutions (Q : Subgroup X) [Q.Normal] (g : X) {x : X}
     (hx : x ∈ centralInvolutions Q) : g * x * g⁻¹ ∈ centralInvolutions Q := by
   obtain ⟨hxQ, hxC, hx2⟩ := hx
-  refine ⟨Subgroup.Normal.conj_mem inferInstance x hxQ g, ?_, ?_⟩
+  have hn : Q.Normal := inferInstance
+  refine ⟨hn.conj_mem x hxQ g, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_iff]
     intro h hh
     have h' : g⁻¹ * h * g ∈ Q := by
-      simpa using Subgroup.Normal.conj_mem inferInstance h hh g⁻¹
+      simpa using hn.conj_mem h hh g⁻¹
     have hc := Subgroup.mem_centralizer_iff.1 hxC _ h'
     calc h * (g * x * g⁻¹) = g * (g⁻¹ * h * g * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc]

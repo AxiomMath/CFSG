@@ -30,7 +30,7 @@ private theorem seven_fixed_le_twentyFour
     rw [hcard] at hs
     omega
   let a : Function.End X := g.val.toFun
-  have ha : a ^ 7 = 1 := by
+  have ha : a^[7] = id := by
     funext x
     change (g ^ 7).val x = x
     rw [← hg,pow_orderOf_eq_one]

@@ -79,7 +79,7 @@ theorem exists_cyclic_of_normalizer (hp2 : p ≠ 2) (P : Sylow p X)
     · obtain ⟨-, hcyc, -, -, hder⟩ := CFSG.theorem_4_12_c (R := (P : Subgroup X)) (A := S') hp2
         hS'cop hmeta hnab htriv
       have hder' : commutator (P : Subgroup X) ≤ CFSG.commutatorAction S' (P : Subgroup X) := by
-        rw [← derivedSeries_one]
+        rw [← Subgroup.derivedSeries_one]
         exact hder
       rw [hD₀def, sup_eq_left.mpr hder']
       exact hcyc
@@ -130,33 +130,35 @@ theorem huppertMetacyclicTheorem : JT.HuppertMetacyclicTheorem := by
     exact this.isMulCommutative
   obtain ⟨x, hxP, hxD⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hDP hDne)
   have hxX' : x ∉ commutator X := fun h =>
-    hxD (hfocal ⟨hxP, by rw [CFSG.derivedSubgroup, derivedSeries_one]; exact h⟩)
+    hxD (hfocal ⟨hxP, by
+      change x ∈ commutator X
+      exact h⟩)
   set m := (P : Subgroup X).index with hmdef
   have hm : ¬ p ∣ m := P.not_dvd_index
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup
-  refine ⟨(powMonoidHom m : Abelianization X →* Abelianization X).ker.comap Abelianization.of,
+  refine ⟨(powMonoidHom m : Group.Abelianization X →* Group.Abelianization X).ker.comap Group.Abelianization.of,
     Subgroup.Normal.comap inferInstance _, ?_, ?_⟩
   · intro htop
     apply hxX'
-    have h1 : (Abelianization.of x) ^ m = 1 := by
-      have : x ∈ (powMonoidHom m : Abelianization X →* Abelianization X).ker.comap
-          Abelianization.of := htop ▸ Subgroup.mem_top x
+    have h1 : (Group.Abelianization.of x) ^ m = 1 := by
+      have : x ∈ (powMonoidHom m : Group.Abelianization X →* Group.Abelianization X).ker.comap
+          Group.Abelianization.of := htop ▸ Subgroup.mem_top x
       exact this
     have hx1 : x ^ p ^ k = 1 := by
       rw [← hk]
       exact congrArg Subtype.val (pow_card_eq_one' (G := (P : Subgroup X)) (x := ⟨x, hxP⟩))
-    have h2 : (Abelianization.of x) ^ p ^ k = 1 := by rw [← map_pow, hx1, map_one]
+    have h2 : (Group.Abelianization.of x) ^ p ^ k = 1 := by rw [← map_pow, hx1, map_one]
     have hcop : Nat.Coprime m (p ^ k) :=
       (Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Fact.out).mpr hm)).symm
-    have h3 : orderOf (Abelianization.of x) = 1 :=
+    have h3 : orderOf (Group.Abelianization.of x) = 1 :=
       Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact orderOf_eq_one_iff.mp h3
   · intro v
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective v
     refine ⟨k, ?_⟩
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    change (Abelianization.of (g ^ p ^ k)) ^ m = 1
+    change (Group.Abelianization.of (g ^ p ^ k)) ^ m = 1
     rw [map_pow, ← pow_mul, ← hk, hmdef, Subgroup.card_mul_index, ← map_pow, pow_card_eq_one',
       map_one]
 

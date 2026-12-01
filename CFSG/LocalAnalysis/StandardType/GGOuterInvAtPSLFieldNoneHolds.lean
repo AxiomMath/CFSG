@@ -204,7 +204,7 @@ theorem psl_field_unipotent_not_fixed {n : ℕ} {K : Type} [Field K] [CharP K 2]
     have hw : ∀ t, (w t : Matrix (Fin n) (Fin n) K) = 1 + σ t • E' := by
       intro t
       rw [hwdef, hE'def, hGdef, coe_slConjugation, SpecialLinearGroup.map_apply_coe, hx t,
-        RingHom.mapMatrix_apply, ggPSLAh_map_one_add_smul]
+        ggPSLAh_map_one_add_smul]
       exact ggPSLAh_conj_one_add A (σ t) (E.map σ.toRingHom)
     have hfixw : ∀ t, proj n K (w t) = proj n K (x t) := by
       intro t
@@ -252,7 +252,7 @@ theorem psl_field_unipotent_not_fixed {n : ℕ} {K : Type} [Field K] [CharP K 2]
         ext i j
         simp [Matrix.submatrix_apply, Matrix.transpose_apply, Matrix.one_apply]
       rw [hwdef, hE'def, hGdef, coe_slConjugation, SpecialLinearGroup.map_apply_coe,
-        AutPSL.coe_gammaSL, hgamma, RingHom.mapMatrix_apply, ggPSLAh_map_one_add_smul]
+        AutPSL.coe_gammaSL, hgamma, ggPSLAh_map_one_add_smul]
       exact ggPSLAh_conj_one_add A (σ t) G
     have hfixw : ∀ t, proj n K (w t) = proj n K (x t) := by
       intro t

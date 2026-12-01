@@ -83,9 +83,10 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem notMem_L2_of_M1 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafKuNEqL2DoubleCoset]
+theorem notMem_L2_of_M1 (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
+    (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z)
     {t : G} (htMN : t ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (htoT : t ∉ oTwoUpper M) :
@@ -93,19 +94,20 @@ theorem notMem_L2_of_M1 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
   intro htL
   have hle : kuN P H ≤ Ψ.L2 := by
     intro g hg
-    rcases h.kuN_eq_L2_doubleCoset Ψ htMN htoT g hg with hL | ⟨a, ha, b, hb, hab⟩
+    rcases h.kuN_eq_L2_doubleCoset hDC Ψ htMN htoT g hg with hL | ⟨a, ha, b, hb, hab⟩
     · exact hL
     · rw [hab]
       exact Ψ.L2.mul_mem (Ψ.L2.mul_mem ha htL) hb
   have h1 : Ψ.L2.relIndex (kuN P H) = 1 := Subgroup.relIndex_eq_one.mpr hle
-  have h6 := h.relIndex_L2 Ψ
+  have h6 := h.relIndex_L2 hCard hComm hHC hEq hTC hV2W Ψ
   rw [h1] at h6
   norm_num at h6
 
 theorem closeHolds_frame_bound
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCentralizerKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    [KuLeaf LeafExistsIsParabolicL1] [KuLeaf LeafKuNEqL2DoubleCoset]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
+    (hPar : KuLeaf LeafExistsIsParabolicL1) (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) {y t j t₀ : G}
     (hyL : y ∈ oTwoUpper M ⊓ Ψ.L2) (hy3 : orderOf y = 3)
@@ -116,10 +118,10 @@ theorem closeHolds_frame_bound
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hyL₁ : y ∈ oTwoUpper M := (Subgroup.mem_inf.mp hyL).1
   have hyL₂ : y ∈ Ψ.L2 := (Subgroup.mem_inf.mp hyL).2
-  have hfpf := h.fpf_pCore_of_order_three hyL₁ hy3
+  have hfpf := h.fpf_pCore_of_order_three hPar hyL₁ hy3
   obtain ⟨t', ht'M, ht'2, ht'1, ht'y⟩ :=
     h.exists_invol_commute (oTwoUpper_le M hyL₁) hy3 hfpf
-  obtain ⟨g, hg⟩ := h.invol_M_conj_z Ψ ht'M ht'2 ht'1
+  obtain ⟨g, hg⟩ := h.invol_M_conj_z hEq hTC hV2W Ψ ht'M ht'2 ht'1
   have hxH : (MulAut.conj g⁻¹) y ∈ Subgroup.centralizer ({z} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
     have h1 : g * z * g⁻¹ * y = y * (g * z * g⁻¹) := by rw [hg]; exact ht'y
@@ -132,7 +134,7 @@ theorem closeHolds_frame_bound
   have hwY : t * j ∉ Subgroup.zpowers y := by
     intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    apply h.notMem_L2_of_M1 Ψ htMN htoT
+    apply h.notMem_L2_of_M1 hCard hComm hHC hEq hTC hV2W hDC Ψ htMN htoT
     have htk : t = y ^ k * j := by
       calc t = t * j * j := by rw [mul_assoc, hjj, mul_one]
         _ = y ^ k * j := by rw [← hk]
@@ -150,17 +152,19 @@ theorem closeHolds_frame_bound
 end KuHyp
 
 theorem leafKuCloseHolds
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCentralizerKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    [KuLeaf LeafExistsIsParabolicL1] [KuLeaf LeafKuNEqL2DoubleCoset] [KuLeaf LeafExistsY2TJ]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
+    (hPar : KuLeaf LeafExistsIsParabolicL1) (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
+    (hY2 : KuLeaf LeafExistsY2TJ)
     : LeafKuCloseHolds := by
   intro G _ _ T M H P z h Ψ
   obtain ⟨y, t, j, t₀, hyL, hy3, htMN, htoT, htt, hty, hjL2, hjoT, hjj, hjy, htj, ht₀L, ht₀N,
-    ht₀t₀, ht₀y⟩ := h.exists_y₂_t_j Ψ
+    ht₀t₀, ht₀y⟩ := h.exists_y₂_t_j hY2 Ψ
   have hyL₁ : y ∈ oTwoUpper M := (Subgroup.mem_inf.mp hyL).1
   have hyN : y ∈ kuN P H := Ψ.pre_le_N lamS (Subgroup.mem_inf.mp hyL).2
-  rcases h.closeHolds_frame_bound Ψ hyL hy3 htMN htoT hty hjL2 hjj hjy htj ht₀t₀ ht₀y with
-    hsq | hcube
+  rcases h.closeHolds_frame_bound hCard hComm hHC hEq hTC hV2W hPar hDC Ψ hyL hy3 htMN htoT
+    hty hjL2 hjj hjy htj ht₀t₀ ht₀y with hsq | hcube
   ·
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hsq
     have hy31 : y ^ 3 = 1 := by

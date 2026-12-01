@@ -147,7 +147,7 @@ theorem alphaHat_right (α : S ≃* S) (e : Ehat) : (alphaHat α e).right = e.ri
 section Model9
 
 variable {F : Type*} [Group F] {C : Type*} [Group C] [Finite C]
-  [Fact (Nat.Prime 2)] [CFSG.IsElementaryAbelian 2 C]
+  [CFSG.IsElementaryAbelian 2 C]
 
 theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAut C)
     {Y : Type*} [Group Y] (θ : F →* Y) {R : Subgroup F} (hθker : θ.ker = R)
@@ -183,7 +183,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
   have hθQ : ∀ q : Q, θ q ∈ D := fun q => hQD ▸ mem_map_of_mem θ q.2
   have hσσ : ∀ w, σ (σ w) = w := fun w => by
     change ρF a (ρF a w) = w
-    rw [← Module.End.mul_apply, ← map_mul, ha, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ha, map_one, one_apply_eq_self]
   have hconj : ∀ k : K, a * ((η.symm k : Q) : F) * a⁻¹ = ((η.symm k.swap : Q) : F) := by
     intro k
     set q := η.symm k with hq
@@ -199,7 +199,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
     exact congrArg Subtype.val h2
   have hσρ : ∀ k w, σ (ρ k w) = ρ k.swap (σ w) := fun k w => by
     change ρF a (ρF ((η.symm k : Q) : F) w) = ρF ((η.symm k.swap : Q) : F) (ρF a w)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, ← hconj k]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, ← hconj k]
     congr 2
     group
   set Asub := subOf A with hAsub
@@ -251,12 +251,12 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
       have hk : ((α k'.1, α k'.2) : K) = k := by
         rw [hk', MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
       ext1 x
-      rw [Module.End.mul_apply, Module.End.mul_apply, hFapply, hFapply, ← hk]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hFapply, hFapply, ← hk]
       have e1 : Φ₀.symm (repM (α k'.1, α k'.2) x) = ρ k' (Φ₀.symm x) := by
         apply Φ₀.injective
         rw [LinearEquiv.apply_symm_apply, hΦρ, LinearEquiv.apply_symm_apply]
-      rw [e1, ← hΦρ, hρapply, hρapply, ← Module.End.mul_apply, ← map_mul,
-        ← Module.End.mul_apply, ← map_mul, hRQ _ (hQcomap (η.symm k')) r hr]
+      rw [e1, ← hΦρ, hρapply, hρapply, ← mul_apply_eq_comp, ← map_mul,
+        ← mul_apply_eq_comp, ← map_mul, hRQ _ (hQcomap (η.symm k')) r hr]
     have hFne : Fr ≠ 0 := by
       intro h0
       have h1 : Fr 1 = 0 := by rw [h0, LinearMap.zero_apply]
@@ -268,7 +268,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
       exact one_ne_zero h2
     have hF1 : Fr = 1 := (repM_end_cases Fr hcomm).resolve_left hFne
     intro w
-    have h1 : Fr (Φ₀ w) = Φ₀ w := by rw [hF1, Module.End.one_apply]
+    have h1 : Fr (Φ₀ w) = Φ₀ w := by rw [hF1, one_apply_eq_self]
     rw [hFapply, LinearEquiv.symm_apply_apply] at h1
     exact Φ₀.injective h1
   set Ω : Y ≃* Ehat := Ω₀.trans (alphaHat α) with hΩ
@@ -324,7 +324,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
   have hinner : ∀ (r : F) (hr : r ∈ R) (q : Q) (x : Mat3),
       ρF (r * q) (Φ x) = Φ (repE (Ω (θ (r * q))) x) := by
     intro r hr q x
-    rw [map_mul, map_mul, Module.End.mul_apply, map_mul, hΩR r hr, one_mul, hRtriv r hr, hΦQ]
+    rw [map_mul, map_mul, mul_apply_eq_comp, map_mul, hΩR r hr, one_mul, hRtriv r hr, hΦQ]
   intro f x
   rcases mult_two_cases (χ (θ f)) with h | h
   · have hf : f ∈ D.comap θ := by
@@ -338,7 +338,7 @@ theorem exists_model_of_two_factor9 (hC : Nat.card C = 2 ^ 9) (κ : F →* MulAu
     obtain ⟨r, hr, q, hrq⟩ := hRQmul (f * a) hf
     have hfeq : f = r * q * a := by
       rw [← hrq, mul_assoc, ha, mul_one]
-    rw [hfeq, map_mul, Module.End.mul_apply, show θ (r * q * a) = θ (r * q) * θ a from
+    rw [hfeq, map_mul, mul_apply_eq_comp, show θ (r * q * a) = θ (r * q) * θ a from
       map_mul θ _ _, map_mul Ω]
     change ρF (r * q) (σ (Φ x)) = Φ (repE (Ω (θ (r * q)) * Ω (θ a)) x)
     rw [hΦa, hinner r hr q, repE_mul_apply]

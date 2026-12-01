@@ -78,13 +78,13 @@ theorem s16c167_cfg10_comps (F : Cfg10Mod X Fs I₁ I₂) {I : Subgroup W} (hI :
       rw [Subgroup.card_map_of_injective I.subtype_injective, hA4]
       norm_num
     unfold rk
-    rw [hc, padicValNat.prime_pow]
+    rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hBrk : rk ↥(B'.map I.subtype) = 2 := by
     have hc : Nat.card ↥(B'.map I.subtype) = 2 ^ 2 := by
       rw [Subgroup.card_map_of_injective I.subtype_injective, hB4]
       norm_num
     unfold rk
-    rw [hc, padicValNat.prime_pow]
+    rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hinf : A'.map I.subtype ⊓ B'.map I.subtype = ⊥ := by
     rw [← Subgroup.map_inf A' B' I.subtype I.subtype_injective, hABbot, Subgroup.map_bot]
   have hsup : A'.map I.subtype ⊔ B'.map I.subtype = I := by

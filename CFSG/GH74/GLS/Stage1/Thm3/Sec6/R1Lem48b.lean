@@ -80,7 +80,7 @@ theorem lemma48 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
   obtain ⟨V, hVdef, hVcyc, hVidx⟩ := h.P_centr u₁ hu₁P hu₁sq hnorm_u₁
   have hmemV : ∀ {v : G}, v ∈ V ↔ v ∈ P ∧ v * u₁ = u₁ * v := by
     intro v
-    rw [hVdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hVdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hVP : V ≤ P := fun v hv => (hmemV.1 hv).1
   have hVS : V ≤ S := hVP.trans h.P_le
   have hu₁V : u₁ ∈ V := hmemV.2 ⟨hu₁P, rfl⟩

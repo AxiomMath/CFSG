@@ -21,7 +21,7 @@ theorem card_qFin : qFin.card = 32 := by decide +kernel
 @[expose] def QY : Subgroup Y := T ⊓ Subgroup.centralizer ({tPrime} : Set Y)
 
 theorem mem_QY_iff {g : Y} : g ∈ QY ↔ g ∈ T ∧ g * tPrime = tPrime * g := by
-  rw [QY, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [QY, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem card_QY : Nat.card QY = 32 := by
   choose! Tel hTel using fun (i : ℕ) (hi : i < 64) => exists_Tel (i := i) hi

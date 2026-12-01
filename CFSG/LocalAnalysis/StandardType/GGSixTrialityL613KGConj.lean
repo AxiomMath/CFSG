@@ -180,8 +180,7 @@ theorem centralizer_mulAut_eq {G : Type} [Group G] (β : MulAut G) (x : G) :
   · rintro ⟨s, hs, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hs
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, hs, map_mul]
+    simpa only [MulEquiv.coe_toMonoidHom] using hs.map β.toMonoidHom
 
 theorem index_map_mulAut {G : Type} [Group G] (β : MulAut G) (H : Subgroup G) :
     (H.map β.toMonoidHom).index = H.index :=

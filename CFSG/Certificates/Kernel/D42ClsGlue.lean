@@ -216,9 +216,9 @@ theorem packA_entArr {y : Nat} (hy : y < 2 ^ 192) : packA (entArr y) = y := by
     interval_cases a
     · rw [hb.1, Nat.mul_zero, Nat.add_zero]
     · rw [hb.2.1]
-      try (congr 1; omega)
+      congr 1; omega
     · rw [hb.2.2]
-      try (congr 1; omega)
+      congr 1; omega
   · rw [CFSG.KC.D4PlaneP.testBit_toNat_hi _ _ (by omega),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) (by omega)))]
 

@@ -32,7 +32,7 @@ theorem SesqForm.self_ne_zero_of_finrank_one {q : ℕ} {V : Type v} [AddCommGrou
   intro h0
   have hall : ∀ w, B.h v0 w = 0 := by
     intro w
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' v0 hv0).mp hV w
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' v0 hv0).mp hV w
     rw [← hc, B.smul_right, h0, mul_zero]
   exact hv0 (B.nondeg v0 hall)
 
@@ -55,7 +55,7 @@ theorem eq_one_of_sesq_finrank_le_one {q : ℕ} (hq : ∀ c : K, c ^ 3 = 1 → c
       | zero => intro w; simp
       | succ k ih =>
         intro w
-        rw [pow_succ, LinearEquiv.mul_apply, hgv, map_smul, ih, smul_smul, pow_succ']
+        rw [pow_succ, mul_apply_eq_comp, hgv, map_smul, ih, smul_smul, pow_succ']
     have hc3 : c ^ 3 = 1 := by
       have h := hpow 3 v0
       rw [hg] at h

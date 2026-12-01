@@ -112,7 +112,7 @@ theorem matrixLinearEquiv_mem_orthogonalGroup (s : matrixIsometries Q) :
 
 theorem matrixLinearEquiv_involutive {s : GL (Fin d) K} (hs2 : s * s = 1) (v : Fin d → K) :
     matrixLinearEquiv s (matrixLinearEquiv s v) = v := by
-  rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, hs2]
+  rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, hs2]
   exact Matrix.one_mulVec v
 
 theorem kappa_sq_eq_one_of_commute_odd [Finite K] [CharP K 2] (hQ : Q.polarBilin.Nondegenerate)

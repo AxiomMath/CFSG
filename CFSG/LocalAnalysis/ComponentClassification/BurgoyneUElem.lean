@@ -178,7 +178,7 @@ theorem exists_uTr {v : Fin n → K} (hv : (fun k => h.bar (v k)) ⬝ᵥ v = 0) 
     ext x y
     rw [transpose_apply, map_apply]
     simp only [hV, hw, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, vecMulVec_apply,
-      smul_eq_mul, map_add, map_mul, hη, h.bar_bar, one_apply]
+      smul_eq_mul, map_add, map_mul, hη, h.bar_bar, Matrix.one_apply]
     by_cases hxy : x = y
     · subst hxy
       simp only [↓reduceIte, map_one]
@@ -218,7 +218,7 @@ theorem uRot_mem_uBlock {I : Finset (Fin n)} {i j : Fin n} (hij : i ≠ j) (hi :
   rw [coe_uRot]
   have hx : ¬ (x = i ∧ y = i) ∧ ¬ (x = j ∧ y = j) ∧ ¬ (x = i ∧ y = j) ∧ ¬ (x = j ∧ y = i) := by
     refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro ⟨rfl, rfl⟩ <;> tauto
-  simp only [Matrix.add_apply, Matrix.sub_apply, single_apply, one_apply]
+  simp only [Matrix.add_apply, Matrix.sub_apply, single_apply, Matrix.one_apply]
   obtain ⟨h1, h2, h3, h4⟩ := hx
   simp only [eq_comm (a := i), eq_comm (a := j)] at h1 h2 h3 h4 ⊢
   split_ifs <;> simp_all
@@ -338,7 +338,7 @@ theorem fix_of_conj_family {D : GL (Fin n) K} {τ : K ≃+* K} {N : Matrix (Fin 
     intro c
     ext x y
     simp only [map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, map_add, map_mul,
-      one_apply]
+      Matrix.one_apply]
     split_ifs <;> simp
   have key : ∀ c, h.bar c = c → τ c • (M * N.map τ * Mi) = c • N := by
     intro c hc

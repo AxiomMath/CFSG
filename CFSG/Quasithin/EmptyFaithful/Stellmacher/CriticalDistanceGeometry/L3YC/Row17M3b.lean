@@ -83,7 +83,7 @@ theorem exists_order_three_elt : ∃ x : ↥M3, x ^ 3 = 1 ∧ rho3 j4Facts x ≠
     exact Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow _ _ (by norm_num)) h1 h2
   exact orderOf_eq_one_iff.mp hord
 
-theorem m3_row14conc [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
+theorem m3_row14conc {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
     (hN : P0 ≤ Subgroup.normalizer (B : Set J)) (hBM : B ⊔ P0 ≤ M3)
     (hq : IsPSL 3 2 1 (↥B ⧸ CFSG.pCore 2 ↥B)) :
     ∃ ω : J, Stellmacher.PU.L3YC.M24.Row14Conc B ω := by

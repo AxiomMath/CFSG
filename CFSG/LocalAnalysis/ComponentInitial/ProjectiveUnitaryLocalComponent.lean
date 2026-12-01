@@ -15,7 +15,7 @@ theorem eigenPlus_eq_ker {l : E} (hl0 : l ≠ 0) (A : Module.End E V) :
     eigenPlus l A = LinearMap.ker (A - l • 1) := by
   ext v
   simp only [eigenPlus, invSMulOp, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
   constructor
   · intro hv
     calc A v = l • (l⁻¹ • A v) := by rw [smul_smul, mul_inv_cancel₀ hl0, one_smul]
@@ -27,7 +27,7 @@ theorem eigenMinus_eq_ker {l : E} (hl0 : l ≠ 0) (A : Module.End E V) :
     eigenMinus l A = LinearMap.ker (A + l • 1) := by
   ext v
   simp only [eigenMinus, invSMulOp, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.smul_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
   constructor
   · intro hv
     calc A v + l • v = l • (l⁻¹ • A v + v) := by
@@ -62,7 +62,7 @@ theorem eq_one_of_mem_sesqNormOneScalars {g : sesqUnitaryGroup B}
   obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
   have hc1 : c = 1 := by
     have h2 := hfix w hwW
-    rw [unitaryOp, hcx, LinearMap.smul_apply, Module.End.one_apply] at h2
+    rw [unitaryOp, hcx, LinearMap.smul_apply, one_apply_eq_self] at h2
     have h3 : (c - 1) • w = 0 := by rw [sub_smul, one_smul, h2, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hw0)
   apply Subtype.ext

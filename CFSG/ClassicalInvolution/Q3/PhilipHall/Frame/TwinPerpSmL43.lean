@@ -109,7 +109,8 @@ theorem oddCoreIn_eq_bot (hK3 : Fintype.card 𝕜 = 3) (hC : Subgroup.centralize
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hlt : (l : Y) * t = t * l := Subgroup.mem_centralizer_singleton_iff.mp (hOC hl)
     have e : l * ⟨t, htL⟩ = ⟨t, htL⟩ * l := Subtype.ext hlt
-    rw [MulEquiv.coe_toMonoidHom, ← hψt, ← map_mul, ← map_mul, e]
+    rw [MulEquiv.coe_toMonoidHom, commute_iff_eq, ← hψt, ← map_mul, ← map_mul]
+    exact congrArg (⇑ψ) e
   have hMn : (M.subgroupOf C).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hMC]
     rintro _ k ⟨l, hl, rfl⟩ hk
@@ -220,7 +221,9 @@ theorem exists_normalized (hc : CheckFacts) (hK3 : Fintype.card 𝕜 = 3)
     rintro _ ⟨x, hx, rfl⟩
     have hxt : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp
       (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _ hx)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hρt, ← map_mul, ← map_mul, hxt]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hρt, commute_iff_eq, ← map_mul,
+      ← map_mul]
+    exact congrArg (⇑ρ) hxt
   have hP2 : IsPGroup 2 Pw :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 _).map ρ
   obtain ⟨hmem, hcard⟩ := S0_spec h𝕜 hc

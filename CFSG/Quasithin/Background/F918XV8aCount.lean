@@ -24,7 +24,7 @@ theorem eq_of_forall_inv_mul_mem_center {S : Type*} [Group S] [Group.IsPerfect S
           _ = ((σ₁ g)⁻¹ * σ₂ g) * (σ₁ g')⁻¹ * σ₂ g' := by rw [hc]
           _ = ((σ₁ g)⁻¹ * σ₂ g) * ((σ₁ g')⁻¹ * σ₂ g') := by group }
   ext g
-  have h1 : δ g = 1 := Abelianization.commutator_subset_ker δ Group.IsPerfect.mem_commutator
+  have h1 : δ g = 1 := Group.Abelianization.commutator_le_ker δ Group.IsPerfect.mem_commutator
   have h2 : (σ₁ g)⁻¹ * σ₂ g = 1 := congrArg Subtype.val h1
   exact inv_mul_eq_one.mp h2
 

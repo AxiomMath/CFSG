@@ -50,7 +50,7 @@ theorem isMetacyclic_subgroup {P : Type*} [Group P] (hP : IsMetacyclic P) (Q : S
     let _ := IsCyclic.commGroup (α := Q ⧸ N.subgroupOf Q)
     infer_instance
   have hle : commutator Q ≤ N.subgroupOf Q := by
-    have h := Abelianization.commutator_subset_ker (QuotientGroup.mk' (N.subgroupOf Q))
+    have h := _root_.Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (N.subgroupOf Q))
     rwa [QuotientGroup.ker_mk'] at h
   exact Subgroup.isCyclic_of_le hle
 

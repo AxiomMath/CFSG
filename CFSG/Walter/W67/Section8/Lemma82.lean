@@ -435,7 +435,8 @@ theorem map_A :
     have hyK := (Subgroup.mem_inf.mp hyKC).1
     have hyT := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hyKC).2
     refine ⟨Subgroup.mem_inf.mpr ⟨K₀_le_Ktil hL Z e hyK, ?_⟩, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyT]
+    · rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hyT.map (proj Z e)
     · rwa [CentralLift.orderOf_map_of_inf_eq_bot (proj Z e) (ker_proj Z e) hKZ hyK]
   · rintro ⟨haKC, hodd⟩
     have haK := (Subgroup.mem_inf.mp haKC).1

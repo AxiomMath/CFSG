@@ -49,8 +49,8 @@ theorem card_le_of_frob_fixed {K : Type*} [Field K] {d : ℕ} (hd : 1 ≤ d) (s 
   push Not at hlt
   have h := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero'
     (Polynomial.X ^ 2 ^ d - Polynomial.X : Polynomial K) s (fun u hu => by
-      simp [hs u hu]) (by rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hq]; exact hlt)
-  exact FiniteField.X_pow_card_sub_X_ne_zero K hq h
+      simp [hs u hu]) (by rw [Polynomial.natDegree_X_pow_sub_X hq]; exact hlt)
+  exact Polynomial.X_pow_sub_X_ne_zero hq h
 
 end Helpers
 
@@ -295,7 +295,7 @@ theorem inner_class {n : ℕ} (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n)
               obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hu
               exact hall t ht)
           rw [Finset.card_image_of_injective _ (fun t t' h => by
-            simpa [div_left_inj' ht₁0] using h)] at h1
+            simpa [div_left_inj₀ ht₁0] using h)] at h1
           have h2 : 2 ^ k ≤ 2 ^ d := hk ▸ hAS.trans h1
           have h3 := (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
           omega

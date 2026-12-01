@@ -54,7 +54,7 @@ theorem eq_of_forall_mk_eq {K' : Subgroup J} (hK'p : Group.IsPerfect ↥K') (γ 
     obtain ⟨_, ⟨a, rfl⟩⟩ := u
     obtain ⟨_, ⟨b, rfl⟩⟩ := v
     exact Subtype.ext ((Subgroup.mem_center_iff.mp (hcent (a : J))) (φ b)).symm
-  have hsub : Subsingleton ↥φ.range := inferInstance
+  have hsub : Subsingleton ↥φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   intro y hy
   have h1 : (⟨φ ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩⟩ : ↥φ.range) = 1 := Subsingleton.elim _ _
   have h2 : φ ⟨y, hy⟩ = 1 := congrArg Subtype.val h1
@@ -93,7 +93,7 @@ theorem exists_invariant_two_subgroup {f : ℕ} (hf : 2 ≤ f)
           have : a ∈ (Subgroup.center J).subgroupOf K := by rw [h]; exact Subgroup.mem_top a
           exact this
         exact Subtype.ext ((Subgroup.mem_center_iff.mp ha) (b : J)).symm
-      have hsub : Subsingleton ↥K := inferInstance
+      have hsub : Subsingleton ↥K := Group.IsPerfect.subsingleton_of_isMulCommutative
       exact hz1 (congrArg Subtype.val (Subsingleton.elim (⟨z, hzK⟩ : ↥K) 1))
   have hπz1 : π z ≠ 1 := fun h => hz1 (hKZ z hzK ((QuotientGroup.eq_one_iff z).mp h))
   have hπz2 : π z ^ 2 = 1 := by rw [sq, ← map_mul, hz2, map_one]

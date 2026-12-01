@@ -135,7 +135,7 @@ theorem card_frobFixed_le (hm : 1 ≤ m) {σ : F →+* F} (hσ : ∀ x, σ x = x
   classical
   have hp1 : 1 < 2 ^ m := Nat.one_lt_two_pow (by omega)
   set p : Polynomial F := Polynomial.X ^ 2 ^ m - Polynomial.X with hp
-  have hp0 : p ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero F hp1
+  have hp0 : p ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hp1
   have hmem : ∀ x : frobFixed σ, (x : F) ∈ p.roots.toFinset := fun x => by
     rw [Multiset.mem_toFinset, Polynomial.mem_roots hp0, hp, Polynomial.IsRoot,
       Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, ← hσ, frobFixed_apply,
@@ -146,7 +146,7 @@ theorem card_frobFixed_le (hm : 1 ≤ m) {σ : F →+* F} (hσ : ∀ x, σ x = x
     _ = p.roots.toFinset.card := Nat.card_eq_finsetCard _
     _ ≤ p.roots.card := Multiset.toFinset_card_le _
     _ ≤ p.natDegree := Polynomial.card_roots' p
-    _ = 2 ^ m := FiniteField.X_pow_card_sub_X_natDegree_eq F hp1
+    _ = 2 ^ m := Polynomial.natDegree_X_pow_sub_X hp1
 
 theorem exists_frob_ne (hm : 1 ≤ m) (hF : Nat.card F = (2 ^ m) ^ 2) {σ : F →+* F}
     (hσ : ∀ x, σ x = x ^ 2 ^ m) : ∃ ω : F, σ ω ≠ ω := by

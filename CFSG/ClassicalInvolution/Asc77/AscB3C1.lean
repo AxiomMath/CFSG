@@ -28,7 +28,7 @@ theorem kronMat_symp (A : SL(2, F)) :
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [kronMat, gram, Matrix.fromBlocks, Matrix.mul_apply, Fintype.sum_sum_type,
-      Matrix.one_apply, Matrix.transpose_apply]
+      Matrix.one_apply, Function.swap_def]
   all_goals first | ring1 | linear_combination hdet | linear_combination -hdet
 
 theorem kronMat_mul (A B : SL(2, F)) :
@@ -66,7 +66,7 @@ theorem Pmat_symp (h2 : (2 : F) ≠ 0) : (Pmat F)ᵀ * gram F 2 * Pmat F = gram 
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [Pmat, gram, Matrix.fromBlocks, Matrix.mul_apply, Fintype.sum_sum_type,
-      Matrix.one_apply, Matrix.transpose_apply]
+      Matrix.one_apply, Function.swap_def]
   all_goals first | linear_combination h22 | linear_combination -h22
 
 @[expose] noncomputable def Pel (h2 : (2 : F) ≠ 0) : StatedSp 2 F :=
@@ -116,7 +116,7 @@ theorem rTmat_symp : (rTmat F)ᵀ * gram F 2 * rTmat F = gram F 2 := by
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [rTmat, gram, Matrix.fromBlocks, Matrix.mul_apply, Fintype.sum_sum_type,
-      Matrix.one_apply, Matrix.transpose_apply]
+      Matrix.one_apply, Function.swap_def]
 
 @[expose] noncomputable def rT : StatedSp 2 F := ofSymplecticMat (rTmat F) rTmat_symp
 

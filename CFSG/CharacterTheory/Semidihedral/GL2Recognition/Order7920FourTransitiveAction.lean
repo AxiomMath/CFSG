@@ -196,7 +196,9 @@ theorem exists_quaternion_of_orderOf_eq_four {f : G} (hf : orderOf f = 4)
     (ψ : Subgroup.centralizer ({f ^ 2} : Set G) ≃* G23) :
     ∃ κ : QuaternionGroup 2 →* G, Function.Injective κ ∧ f ∈ κ.range := by
   have hfmem : f ∈ Subgroup.centralizer ({f ^ 2} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [pow_two, mul_assoc])
+    Subgroup.mem_centralizer_singleton_iff.mpr (by
+      rw [pow_two]
+      exact Commute.mul_right (Commute.refl f) (Commute.refl f))
   set y := ψ ⟨f, hfmem⟩ with hydef
   have hy : orderOf y = 4 := by rw [hydef, MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hf]
   set w := GL2Elimination.quatHom (QuaternionGroup.a 1) with hwdef

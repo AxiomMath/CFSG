@@ -20,13 +20,13 @@ private lemma act_eq_of_mem_adjoin {γ δ p : V →ₗ[ZMod 2] V}
   have hgen : ∀ j : Fin 5, δ ((γ ^ (j : ℕ)) u) = p ((γ ^ (j : ℕ)) u) := by
     intro j
     calc δ ((γ ^ (j : ℕ)) u)
-        = (δ * γ ^ (j : ℕ)) u := by rw [Module.End.mul_apply]
+        = (δ * γ ^ (j : ℕ)) u := by rw [mul_apply_eq_comp]
       _ = (γ ^ (j : ℕ) * δ) u := by rw [(hcomm.pow_right (j : ℕ)).eq]
-      _ = (γ ^ (j : ℕ)) (δ u) := by rw [Module.End.mul_apply]
+      _ = (γ ^ (j : ℕ)) (δ u) := by rw [mul_apply_eq_comp]
       _ = (γ ^ (j : ℕ)) (p u) := by rw [hpu]
-      _ = (γ ^ (j : ℕ) * p) u := by rw [Module.End.mul_apply]
+      _ = (γ ^ (j : ℕ) * p) u := by rw [mul_apply_eq_comp]
       _ = (p * γ ^ (j : ℕ)) u := by rw [(hp.pow_left (j : ℕ)).eq]
-      _ = p ((γ ^ (j : ℕ)) u) := by rw [Module.End.mul_apply]
+      _ = p ((γ ^ (j : ℕ)) u) := by rw [mul_apply_eq_comp]
   have hle : Submodule.span (ZMod 2) (Set.range fun i : Fin 5 => (γ ^ (i : ℕ)) u) ≤
       LinearMap.ker (δ - p) := by
     rw [Submodule.span_le]
@@ -55,7 +55,7 @@ theorem commute_on_of_fixedFree (γ δ₁ δ₂ : V →ₗ[ZMod 2] V) (h : γ ^ 
     induction n with
     | zero => simpa using hu
     | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hU _ ih
   have huW : u ∈ W := by
     refine Submodule.subset_span ⟨0, ?_⟩
@@ -70,12 +70,12 @@ theorem commute_on_of_fixedFree (γ δ₁ δ₂ : V →ₗ[ZMod 2] V) (h : γ ^ 
       rintro x ⟨i, rfl⟩
       change γ ((γ ^ (i : ℕ)) u) ∈ W
       have hstep : γ ((γ ^ (i : ℕ)) u) = (γ ^ ((i : ℕ) + 1)) u := by
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       rw [hstep]
       rcases Nat.lt_or_eq_of_le (Nat.succ_le_of_lt i.isLt) with hlt | heq
       · exact Submodule.subset_span ⟨⟨(i : ℕ) + 1, hlt⟩, by simp⟩
       · have huv : (γ ^ ((i : ℕ) + 1)) u = u := by
-          rw [show (i : ℕ) + 1 = 5 from heq, h, Module.End.one_apply]
+          rw [show (i : ℕ) + 1 = 5 from heq, h, one_apply_eq_self]
         exact Submodule.subset_span ⟨0, by simpa using huv.symm⟩
     intro w hw
     exact hle hw
@@ -136,13 +136,13 @@ theorem commute_on_of_fixedFree (γ δ₁ δ₂ : V →ₗ[ZMod 2] V) (h : γ ^ 
     have hwU : w ∈ U := hWU hw
     have hδ₂wW : δ₂ w ∈ W := by rw [hWUeq]; exact hU₂ w hwU
     have hp₂wW : p₂ w ∈ W := by rw [← hact₂ w hw]; exact hδ₂wW
-    rw [hact₂ w hw, hact₁ (p₂ w) hp₂wW, Module.End.mul_apply]
+    rw [hact₂ w hw, hact₁ (p₂ w) hp₂wW, mul_apply_eq_comp]
   have hδ₂δ₁ : ∀ w ∈ W, δ₂ (δ₁ w) = (p₂ * p₁) w := by
     intro w hw
     have hwU : w ∈ U := hWU hw
     have hδ₁wW : δ₁ w ∈ W := by rw [hWUeq]; exact hU₁ w hwU
     have hp₁wW : p₁ w ∈ W := by rw [← hact₁ w hw]; exact hδ₁wW
-    rw [hact₁ w hw, hact₂ (p₁ w) hp₁wW, Module.End.mul_apply]
+    rw [hact₁ w hw, hact₂ (p₁ w) hp₁wW, mul_apply_eq_comp]
   calc δ₁ (δ₂ u) = (p₁ * p₂) u := hδ₁δ₂ u huW
     _ = (p₂ * p₁) u := by rw [hp₁₂]
     _ = δ₂ (δ₁ u) := (hδ₂δ₁ u huW).symm
@@ -171,28 +171,28 @@ theorem eq_self_of_conj_inv (γ δ ν : V →ₗ[ZMod 2] V) (hγ : γ ^ 5 = 1) (
       _ = ν (δ u'.1) := hcomm u'.1 u'.2
       _ = (δ ^ 4) (ν u'.1) := by
             have h := congrArg (fun f : Module.End (ZMod 2) V => f u'.1) hνδ
-            simpa [Module.End.mul_apply] using h
+            simpa [mul_apply_eq_comp] using h
       _ = (δ ^ 4) u := by rw [hνu']
   have h1' : (δ ^ 4) (δ u) = (δ ^ 4) ((δ ^ 4) u) := congrArg (fun x => (δ ^ 4) x) h1
   have hL : (δ ^ 4) (δ u) = u := by
-    rw [← Module.End.mul_apply, ← pow_succ, hδ, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ, hδ, one_apply_eq_self]
   have hδ8 : (δ ^ 4) * (δ ^ 4) = δ ^ 3 := by
     rw [← pow_add, show (4 + 4 : ℕ) = 3 + 5 from rfl, pow_add, hδ, mul_one]
   have hR : (δ ^ 4) ((δ ^ 4) u) = (δ ^ 3) u := by
-    rw [← Module.End.mul_apply, hδ8]
+    rw [← mul_apply_eq_comp, hδ8]
   have h3 : u = (δ ^ 3) u := by
     rw [hL, hR] at h1'
     exact h1'
   have hδ5' : (δ ^ 5) = (δ ^ 2) * (δ ^ 3) := by
     rw [show (5 : ℕ) = 2 + 3 from rfl, pow_add]
   have h2 : (δ ^ 2) u = u := by
-    have hw5 : (δ ^ 5) u = u := by rw [hδ, Module.End.one_apply]
-    rw [hδ5', Module.End.mul_apply, ← h3] at hw5
+    have hw5 : (δ ^ 5) u = u := by rw [hδ, one_apply_eq_self]
+    rw [hδ5', mul_apply_eq_comp, ← h3] at hw5
     exact hw5
   have hδ3' : (δ ^ 3) = δ * (δ ^ 2) := by
     rw [show (3 : ℕ) = 1 + 2 from rfl, pow_add, pow_one]
   calc δ u = δ ((δ ^ 2) u) := by rw [h2]
-    _ = (δ * (δ ^ 2)) u := by rw [Module.End.mul_apply]
+    _ = (δ * (δ ^ 2)) u := by rw [mul_apply_eq_comp]
     _ = (δ ^ 3) u := by rw [← hδ3']
     _ = u := by rw [← h3]
 

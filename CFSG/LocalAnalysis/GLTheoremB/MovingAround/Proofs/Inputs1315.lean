@@ -572,9 +572,9 @@ theorem card_fix_le [Finite F] : Nat.card {t : F // t ^ p = t} ≤ p := by
   classical
   have := Fintype.ofFinite F
   have hP : (Polynomial.X ^ p - Polynomial.X : Polynomial F) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero F hp.out.one_lt
+    Polynomial.X_pow_sub_X_ne_zero (R := F) hp.out.one_lt
   have hdeg : (Polynomial.X ^ p - Polynomial.X : Polynomial F).natDegree = p :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq F hp.out.one_lt
+    Polynomial.natDegree_X_pow_sub_X (R := F) hp.out.one_lt
   have hZ : (Finset.univ.filter (fun t : F => t ^ p = t)).val ⊆
       (Polynomial.X ^ p - Polynomial.X : Polynomial F).roots := by
     intro t ht
@@ -702,7 +702,7 @@ theorem fixed_card_le [Finite F] (hp5 : 5 ≤ p) (hF : Nat.card F = p ^ p) (hI :
   have hφ : Function.Injective φ := by
     intro s s' hss'
     have h1 : vs s / v₀ = vs s' / v₀ := congrArg Subtype.val hss'
-    have h2 : vs s = vs s' := (div_left_inj' hv₀0).1 h1
+    have h2 : vs s = vs s' := (div_left_inj₀ hv₀0).1 h1
     apply Subtype.ext
     rw [← hvs s s.2, ← hvs s' s'.2, h2]
   exact (Nat.card_le_card_of_injective φ hφ).trans (card_fix_le p)
@@ -1303,8 +1303,8 @@ theorem inputChevTwoOdd_holds : Prop1116Design.InputChevTwoOdd := by
       exfalso
       obtain ⟨d, hv⟩ := d
       unfold CFSG.Yardstones.Md0ec50421ce4.ambiguousChev at hi
-      split at hi <;> try simp_all
-      all_goals (split at hi <;> simp_all)
+      split at hi <;> simp_all
+      split at hi <;> simp_all
 
 theorem input3_3_holds : Lemma1315b.Input3_3 :=
   input3_3_of_chevTwoOdd inputChevTwoOdd_holds

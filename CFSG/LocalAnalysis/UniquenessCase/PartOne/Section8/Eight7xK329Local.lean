@@ -421,14 +421,14 @@ private lemma k329lu_sigma_mem {K : Type} [Field K] (h : UnitaryFieldData 2 3 K)
     (hω9 : ω ^ 9 = 1) (hω3 : ω ^ 3 = 1) :
     projU h (k329lu_sigma h) ∈ Subgroup.centralizer
       ({projU h (k329lu_dg h 1 ω (one_pow 9) hω9)} : Set (PU h)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, k329lu_sigma_dg h hω9 hω3,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, k329lu_sigma_dg h hω9 hω3,
     map_mul, projU_scalarU, one_mul]
 
 private lemma k329lu_dg_mem {K : Type} [Field K] (h : UnitaryFieldData 2 3 K) {ω x y : Kˣ}
     (hω9 : ω ^ 9 = 1) (hx : x ^ 9 = 1) (hy : y ^ 9 = 1) :
     projU h (k329lu_dg h x y hx hy) ∈ Subgroup.centralizer
       ({projU h (k329lu_dg h 1 ω (one_pow 9) hω9)} : Set (PU h)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
     k329lu_dg_comm h hx hy (one_pow 9) hω9]
 
 private lemma k329lu_card_cent_ge {K : Type} [Field K] [Finite K] (h : UnitaryFieldData 2 3 K)

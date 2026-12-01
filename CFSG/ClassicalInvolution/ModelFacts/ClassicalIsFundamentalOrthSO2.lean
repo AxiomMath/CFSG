@@ -58,7 +58,7 @@ theorem symm_apply_of_bimul {T : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 
   carrier := {T | ∃ a b : Matrix (Fin 2) (Fin 2) K, ∀ X, T X = a * X * b}
   mul_mem' := by
     rintro S T ⟨a, b, hS⟩ ⟨a', b', hT⟩
-    exact ⟨a * a', b' * b, fun X => by rw [LinearEquiv.mul_apply, hT, hS]; simp [Matrix.mul_assoc]⟩
+    exact ⟨a * a', b' * b, fun X => by rw [mul_apply_eq_comp, hT, hS]; simp [Matrix.mul_assoc]⟩
   one_mem' := ⟨1, 1, fun X => by simp⟩
   inv_mem' := by
     rintro T ⟨a, b, hT⟩
@@ -72,7 +72,7 @@ theorem commute_leftGrp_rightGrp : ∀ x ∈ (leftGrp : Subgroup (Matrix (Fin 2)
     Matrix (Fin 2) (Fin 2) K)), x * y = y * x := by
   rintro x ⟨A, hA⟩ y ⟨B, hB⟩
   refine LinearEquiv.ext fun X => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hB, hA, hB, hA, Matrix.mul_assoc]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hB, hA, hB, hA, Matrix.mul_assoc]
 
 theorem specialOrthogonalGroup_le_bimulGrp (h2 : (2 : K) ≠ 0) :
     TauCeti.QuadraticMap.specialOrthogonalGroup (detQ (K := K)) ≤ bimulGrp (K := K) := by
@@ -82,7 +82,7 @@ theorem specialOrthogonalGroup_le_bimulGrp (h2 : (2 : K) ≠ 0) :
       have hdv := det_ne_zero_of_invertible hv
       have hdw := det_ne_zero_of_invertible hw
       refine ⟨((v.det * w.det)⁻¹ : K) • (v * adjugate w), adjugate w * v, fun X => ?_⟩
-      rw [LinearEquiv.mul_apply, reflection_detQ_apply, reflection_detQ_apply]
+      rw [mul_apply_eq_comp, reflection_detQ_apply, reflection_detQ_apply]
       exact reflM_reflM_eq hdv hdw X)
   exact fun g hg => h hg
 
@@ -116,7 +116,7 @@ theorem commutator_bimulGrp_le :
     rmulEquiv (⟨b'⁻¹ * b⁻¹ * b' * b, hdet' hdb' hdb⟩ : SL(2, K)), rmulEquiv_mem_rightGrp _, ?_⟩
   refine LinearEquiv.ext fun X => ?_
   rw [commutatorElement_def]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have e1 : (S⁻¹ : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) =
       S.symm := rfl
   have e2 : (T⁻¹ : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) =

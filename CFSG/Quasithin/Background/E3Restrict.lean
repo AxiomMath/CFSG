@@ -77,10 +77,10 @@ theorem forall_linear_of_mem_aSet {K : Type} [Field K] [Finite K] {κ : Type}
     have hpos : 0 < (σ.ker).index := Nat.pos_of_ne_zero
       (Subgroup.index_ne_zero_of_finite (H := σ.ker))
     rcases (by omega : (σ.ker).index = 1 ∨ (σ.ker).index = 2) with h | h
-    · rw [h]; simp
+    · rw [h, Nat.padicValNat_def]; norm_num
     · rw [h]
       change padicValNat 2 (2 ^ 1) ≤ 1
-      rw [padicValNat.prime_pow]
+      rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hfixA : fixV A₀ = fixV A := hA.2.2.2 A₀ hA₀le (by omega)
   have hlinA₀ : ∀ a ∈ A₀, IsSemilinear a (RingEquiv.refl K) := by
     intro a ha

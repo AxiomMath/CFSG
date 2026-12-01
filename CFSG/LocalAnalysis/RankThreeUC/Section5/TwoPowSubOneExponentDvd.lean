@@ -50,12 +50,12 @@ theorem exists_prime_dvd_pow_sub_one_not_dvd {x s : ℕ} (hx : 2 ≤ x) (hxe : E
     exact hs.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right hsx).1 h1))
   have hsodd : Odd s := hs.odd_of_ne_two fun h2 => hsnx (h2 ▸ even_iff_two_dvd.1 hxe)
   have : Fact s.Prime := ⟨hs⟩
-  have hlte : padicValNat s (x ^ s - 1 ^ s) = padicValNat s (x - 1) + padicValNat s s :=
-    padicValNat.pow_sub_pow hsodd (by omega) hsx hsnx hs.ne_zero
-  rw [one_pow, padicValNat_self, ← hΦmul, padicValNat.mul hΦ0 (by omega)] at hlte
-  have hv : padicValNat s Φ = 1 := by omega
+  have hlte : multiplicity s (x ^ s - 1 ^ s) = multiplicity s (x - 1) + multiplicity s s :=
+    Nat.multiplicity_pow_sub_pow hsodd (by omega) hsx hsnx hs.ne_zero
+  rw [one_pow, Nat.Prime.multiplicity_self, ← hΦmul, Nat.multiplicity_mul hΦ0 (by omega)] at hlte
+  have hv : multiplicity s Φ = 1 := by omega
   obtain ⟨k, hk⟩ : ∃ k : ℕ, Φ = s ^ k := ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hΦ0 hprime⟩
-  rw [hk, padicValNat.prime_pow] at hv
+  rw [hk, Nat.multiplicity_prime_pow] at hv
   rw [hk, hv, pow_one] at hsΦ
   exact lt_irrefl _ hsΦ
 

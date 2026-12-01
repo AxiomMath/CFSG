@@ -141,10 +141,10 @@ theorem refute_of_outTwo (hStd : StdHyp G L)
   have hLM : L ≤ M := fun x hx =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 h.t_mem x hx)
   have hcomm := commutator_mem_of_outTwo hCt hMN hout
-  have hψ : (Abelianization.of (⟨t, htM⟩ : M)) ≠ 1 := by
+  have hψ : (Group.Abelianization.of (⟨t, htM⟩ : M)) ≠ 1 := by
     intro h1
     have h2 : (⟨t, htM⟩ : M) ∈ commutator M := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact h1
     have h3 : commutator M ≤ L.subgroupOf M := by
       rw [commutator_def]
@@ -170,7 +170,7 @@ theorem refute_of_outTwo (hStd : StdHyp G L)
       ⟨_, htQ (mem_zpowers _), rfl⟩⟩
   have hPt : ∀ p ∈ P, p * t = t * p := fun p hp => mem_centralizer_singleton_iff.1 (hPS.le hp)
   obtain ⟨g, hgt, hgP⟩ := McLStd.exists_conj_ne_centralizing h.nonabelian htt hPS.isPGroup htP hPt
-    (Abelianization.of : M →* Abelianization M) hψ
+    (Group.Abelianization.of : M →* Group.Abelianization M) hψ
   have hft : g * t * g⁻¹ ∈ fusedSet u t :=
     ⟨isConj_iff.2 ⟨g, rfl⟩, (hgP u huP).symm, (hgP t htP).symm⟩
   obtain ⟨u₁, hN, ν, σ, hu₁, hu₁₂, hu₁t, hν, hσ, hνν, hσσ, hνσ, hfix, h1, h2⟩ :=

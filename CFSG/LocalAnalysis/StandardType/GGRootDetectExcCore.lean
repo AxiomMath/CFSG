@@ -92,7 +92,7 @@ theorem exists_cubic_of_conj_elt (α : Root τ) (N : (Module.End K (RootModule �
     (((N⁻¹ : (Module.End K (RootModule τ K))ˣ) : Module.End K (RootModule τ K)) *
       F.D K α k * (N : Module.End K (RootModule τ K))) (Finsupp.single b 1) a with hM
   have hM0 : M 0 = 0 := by
-    simp only [hM, F.D_zero, mul_one, Units.inv_mul, Module.End.one_apply]
+    simp only [hM, F.D_zero, mul_one, Units.inv_mul, one_apply_eq_self]
     simp [hba]
   refine ⟨F.D K α 1 (Finsupp.single b 1) a, hab, M 1, M 2, M 3, fun t => ?_⟩
   have e := congrArg (fun A : Module.End K (RootModule τ K) => A (Finsupp.single b 1) a) (h t)

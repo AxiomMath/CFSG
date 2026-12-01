@@ -117,9 +117,9 @@ theorem minimalLocalFailure_mixed_involution_class_closure
               ⟨Q.inv_mem he, fun h1 => he1 (inv_eq_one.mp h1)⟩
         have hQv : Q ≤ Subgroup.centralizer ({u * e} : Set G) := by
           intro a ha
-          rw [Subgroup.mem_centralizer_singleton_iff,
-            show a * (u * e) = (a * u) * e by group, ← hcommu a ha, mul_assoc, hQab a ha e he,
-            ← mul_assoc]
+          exact Subgroup.mem_centralizer_singleton_iff.mpr (show a * (u * e) = (u * e) * a by
+            rw [show a * (u * e) = (a * u) * e by group, ← hcommu a ha, mul_assoc,
+              hQab a ha e he, ← mul_assoc])
         exact centralizer_transitive_of_second_fixed h hcomm hsmallerR1 hbeta ht hproper
           (H.mul_mem huH (hQH he)) hv2 hQv hγα hγ a ha b hb
     · have hΔeq : Δ = conjugacyWithin Q u := coset_eq_conjugacyWithin hQ hu2 huQ (hnoncent hQu)

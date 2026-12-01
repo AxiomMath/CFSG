@@ -355,8 +355,10 @@ theorem card_K_centralizer (hKH : N.H ≤ Subgroup.normalizer (N.K : Set G))
     refine ⟨D.K_mem _ k.2.1, ?_⟩
     show D.Φ (k : G) ∈ Subgroup.centralizer ({D.Φ u} : Set P10)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hku : (k : G) * u = u * (k : G) := Subgroup.mem_centralizer_singleton_iff.mp k.2.2
+    have hku : (k : G) * u = u * (k : G) :=
+      (Subgroup.mem_centralizer_singleton_iff.mp k.2.2).eq
     have hkH := N.K_le_H k.2.1
+    show D.Φ (k : G) * D.Φ u = D.Φ u * D.Φ (k : G)
     rw [← D.mul _ hkH _ huH, ← D.mul _ huH _ hkH, hku]
   let f : ↥(N.K ⊓ Subgroup.centralizer ({u} : Set G)) →
       ↥(A6Models.psl29 ⊓ Subgroup.centralizer ({D.Φ u} : Set P10)) :=

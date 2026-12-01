@@ -73,7 +73,7 @@ theorem isSolvableSignalizerFunctor_comap (e : H ≃* G) {p : ℕ} {A : Subgroup
     have hy' : e y ∈ θ (e a) := hy
     have := hθ.le_centralizer (e a) ha hne hy'
     rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-    exact e.injective (by simpa using this)
+    exact this.of_map e.injective
   coprime a ha ha1 := by
     have hne : e a ≠ 1 := by simpa using ha1
     rw [card_comap_mulEquiv]
@@ -93,7 +93,7 @@ theorem isSolvableSignalizerFunctor_comap (e : H ≃* G) {p : ℕ} {A : Subgroup
     have hy1' : e y ∈ θ (e a) := hy1
     have hy2' : e y ∈ Subgroup.centralizer {e b} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hy2 ⊢
-      simpa using congrArg e hy2
+      exact hy2.map e
     exact hθ.balance (e a) ha hne (e b) hb hne' (Subgroup.mem_inf.mpr ⟨hy1', hy2'⟩)
   solvable a ha ha1 := by
     have hne : e a ≠ 1 := by simpa using ha1
@@ -138,10 +138,10 @@ theorem glauberman_solvable_signalizer_functor_univ {G : Type u} [Group G] [Fini
     constructor
     · rintro ⟨hyW, hc⟩
       refine ⟨hyW, ?_⟩
-      simpa using congrArg e hc
+      exact hc.of_map e.symm.injective
     · rintro ⟨hyW, hc⟩
       refine ⟨hyW, ?_⟩
-      exact e.injective (by simpa using hc)
+      exact hc.map e.symm
 
 theorem pow_dvd_card_of_isElemAbelian {G : Type*} [Group G] [Finite G] {p k : ℕ} (hp : p.Prime)
     {A : Subgroup G} (hA : IsElemAbelian p A) (hk : p ^ k ≤ Nat.card A) :

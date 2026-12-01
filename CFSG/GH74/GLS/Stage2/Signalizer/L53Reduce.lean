@@ -56,16 +56,16 @@ theorem sub_quad {x : J} (h : (ρ x - 1) * (ρ x - 1) = 0) :
     (subRep ρ S hS x - 1) * (subRep ρ S hS x - 1) = 0 := by
   ext w
   have := LinearMap.congr_fun h w
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at this
-  simp only [subRep, MonoidHom.coe_mk, OneHom.coe_mk, Module.End.mul_apply, LinearMap.sub_apply,
-    Module.End.one_apply, LinearMap.coe_restrict_apply, Submodule.coe_sub]
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at this
+  simp only [subRep, MonoidHom.coe_mk, OneHom.coe_mk, mul_apply_eq_comp, LinearMap.sub_apply,
+    one_apply_eq_self, LinearMap.coe_restrict_apply, Submodule.coe_sub]
   simpa using this
 
 theorem quot_quad {x : J} (h : (ρ x - 1) * (ρ x - 1) = 0) :
     (quotRep ρ S hS x - 1) * (quotRep ρ S hS x - 1) = 0 := by
   ext w
   have := LinearMap.congr_fun h w
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at this
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at this
   simp [quotRep, ← Submodule.Quotient.mk_sub]
   have h0 : (ρ x) ((ρ x) w - w) - ((ρ x) w - w) = 0 := by simpa using this
   rw [map_sub] at h0
@@ -91,7 +91,7 @@ theorem pow_eq_one_of_sub_quot (j : J) (k : ℕ)
     exact (Submodule.Quotient.eq S).mp h3
   have hN : (T - 1) * (T - 1) = 0 := by
     ext w
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     have h5 := hTS _ (hTQ w)
     rw [map_sub] at h5

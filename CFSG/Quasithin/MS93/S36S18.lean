@@ -208,7 +208,7 @@ theorem eq_zero_of_perfect_of_scalar [Group.IsPerfect L]
           rfl }
     have hker : f.ker = ⊤ := by
       rw [eq_top_iff, ← (Group.IsPerfect.commutator_eq_top (G := L))]
-      exact Abelianization.commutator_subset_ker f
+      exact Group.Abelianization.commutator_le_ker f
     have hl' : l ∈ f.ker := by rw [hker]; exact Subgroup.mem_top l
     exact hl'
   have hAl : A l = smulLin c := by

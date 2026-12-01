@@ -36,7 +36,7 @@ theorem subspStab_natRep_eq_derived (Q0 : (ι → F) → F) (W : Submodule F (ι
       exact (hg v hv).1
     · intro v hv
       refine ⟨natRep (StatedOmega Q0) g⁻¹ v, (hg v hv).2, ?_⟩
-      rw [happ, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [happ, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   · intro hg v hv
     have hfw : ∀ v ∈ W, natRep (StatedOmega Q0) g v ∈ W := by
       intro v hv
@@ -47,7 +47,7 @@ theorem subspStab_natRep_eq_derived (Q0 : (ι → F) → F) (W : Submodule F (ι
     have hv' : v ∈ W.map (toLinEquiv ι F g.val).toLinearMap := by rw [hg]; exact hv
     obtain ⟨w, hw, hwv⟩ := hv'
     rw [happ] at hwv
-    rw [← hwv, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← hwv, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     exact hw
 
 theorem twoParabolics_Omega (Φ : QuadForm F (ι → F)) (hι : 6 ≤ Fintype.card ι)

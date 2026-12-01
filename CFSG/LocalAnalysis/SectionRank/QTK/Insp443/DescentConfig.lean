@@ -79,7 +79,7 @@ theorem eq_bot_of_le_center_of_isCyclic_sylow {E : Type*} [Group E] [Finite E]
         rw [hE]
         trivial
       have hxker : x ∈ tr.ker :=
-        Abelianization.commutator_subset_ker tr hxcomm
+        Group.Abelianization.commutator_le_ker tr hxcomm
       exact hxker
     have hkey : ∀ (k : ℕ) (g₀ : E),
         g₀⁻¹ * zE ^ k * g₀ ∈ (S : Subgroup E) →

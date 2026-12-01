@@ -29,15 +29,15 @@ theorem A5.pow_dvd_sub_one_of_pow_dvd {p e r : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       rw [Nat.sub_sub_self hr] at h2
       exact hp.one_lt.ne' (Nat.dvd_one.mp h2)
     have hodd : Odd p := hp.odd_of_ne_two hp2
-    have hlte := padicValNat.pow_sub_pow (x := r) (y := 1) (p := p) hodd hr1
+    have hlte := Nat.multiplicity_pow_sub_pow (x := r) (y := 1) (p := p) hodd hr1
       (by simpa using hpr) hndvd (n := p) hp.ne_zero
-    rw [one_pow, padicValNat_self] at hlte
+    rw [one_pow, Nat.Prime.multiplicity_self] at hlte
     have hne : r ^ p - 1 ≠ 0 := by
       have : 1 < r ^ p := Nat.one_lt_pow hp.ne_zero hr1
       omega
-    have hle := (padicValNat_dvd_iff_le hne).mp h
+    have hle := (multiplicity_dvd_iff_le hne).mp h
     have hne' : r - 1 ≠ 0 := by omega
-    exact (padicValNat_dvd_iff_le hne').mpr (by omega)
+    exact (multiplicity_dvd_iff_le hne').mpr (by omega)
   · have : r = 1 := le_antisymm hr1 hr
     subst this
     simp

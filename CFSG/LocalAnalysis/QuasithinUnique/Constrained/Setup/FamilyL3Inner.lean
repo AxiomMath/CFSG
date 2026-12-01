@@ -194,18 +194,18 @@ theorem range_sub1_conj (g s : E ≃ₗ[ZMod 2] E) :
     LinearMap.range (sub1 (g * s * g⁻¹)) =
       (LinearMap.range (sub1 s)).map (g : E →ₗ[ZMod 2] E) := by
   have hg : ∀ v : E, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+    rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
   have hg' : ∀ v : E, g⁻¹ (g v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+    rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
   ext x
   simp only [Submodule.mem_map, LinearMap.mem_range]
   constructor
   · rintro ⟨v, rfl⟩
     refine ⟨sub1 s (g⁻¹ v), ⟨_, rfl⟩, ?_⟩
-    simp only [sub1_apply, LinearEquiv.coe_coe, map_sub, hg, LinearEquiv.mul_apply]
+    simp only [sub1_apply, LinearEquiv.coe_coe, map_sub, hg, mul_apply_eq_comp]
   · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
     refine ⟨g w, ?_⟩
-    simp only [sub1_apply, LinearEquiv.coe_coe, map_sub, hg', LinearEquiv.mul_apply]
+    simp only [sub1_apply, LinearEquiv.coe_coe, map_sub, hg', mul_apply_eq_comp]
 
 omit [Module.Finite (ZMod 2) E] in
 theorem finrank_range_sub1_conj (g s : E ≃ₗ[ZMod 2] E) :

@@ -148,7 +148,7 @@ theorem subsingleton_sylow_fieldAffineGroup [Fact p.Prime] (hU : ¬ p ∣ Nat.ca
 theorem mem_centralizer_inl_ofAdd_iff (z : F) (x : fieldAffineGroup F U) :
     x ∈ Subgroup.centralizer {(inl (Multiplicative.ofAdd z) : fieldAffineGroup F U)} ↔
       z * (((x.right : Fˣ)⁻¹ : Fˣ) : F) = z := by
-  rw [Subgroup.mem_centralizer_singleton_iff, SemidirectProduct.ext_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, SemidirectProduct.ext_iff]
   simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right, left_inl, right_inl,
     mul_one, one_mul, and_true, map_one, MulAut.one_apply]
   rw [mul_comm (Multiplicative.ofAdd z) x.left, mul_right_inj,
@@ -171,7 +171,7 @@ theorem centralizer_inl_ofAdd_eq_fieldAffineBase {z : F} (hz : z ≠ 0) :
 theorem inl_mem_centralizer_inr_iff (u : U) (w : Multiplicative F) :
     (inl w : fieldAffineGroup F U) ∈ Subgroup.centralizer {(inr u : fieldAffineGroup F U)} ↔
       Multiplicative.toAdd w * (((u : Fˣ)⁻¹ : Fˣ) : F) = Multiplicative.toAdd w := by
-  rw [Subgroup.mem_centralizer_singleton_iff, SemidirectProduct.ext_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, SemidirectProduct.ext_iff]
   simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right, left_inl, right_inl,
     left_inr, right_inr, mul_one, one_mul, and_true, map_one]
   constructor

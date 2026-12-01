@@ -325,7 +325,7 @@ private theorem twoOddCore_le_commutator {U : Type} [Group U]
       rw [← MonoidHom.mem_ker, hρker]; exact hk
     show (ρ k).1 = 1
     rw [hkρ]; rfl
-  have hcommle : commutator X ≤ τ.ker := Abelianization.commutator_subset_ker τ
+  have hcommle : commutator X ≤ τ.ker := Group.Abelianization.commutator_le_ker τ
   have hτindex : τ.ker.index = 2 := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hτsurj, Subgroup.card_top,
       Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]

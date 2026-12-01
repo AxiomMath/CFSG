@@ -20,7 +20,7 @@ variable {G : Type*} [Group G] {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
   carrier := {g | X.π g e₀ = e₀}
   mul_mem' {g h} hg hh := by
     change X.π (g * h) e₀ = e₀
-    rw [map_mul, LinearEquiv.mul_apply, hh, hg]
+    rw [map_mul, mul_apply_eq_comp, hh, hg]
   one_mem' := by
     change X.π 1 e₀ = e₀
     rw [map_one]
@@ -36,8 +36,8 @@ theorem mem_stab {e₀ : E} {g : G} : g ∈ X.stab e₀ ↔ X.π g e₀ = e₀ :
 @[expose] def centre (e₀ : E) : Subgroup G where
   carrier := {g | X.π g e₀ = e₀ ∧ ∀ w, X.π g w + w ∈ (ZMod 2) ∙ e₀}
   mul_mem' {g h} hg hh := by
-    refine ⟨by rw [map_mul, LinearEquiv.mul_apply, hh.1, hg.1], fun w => ?_⟩
-    rw [map_mul, LinearEquiv.mul_apply]
+    refine ⟨by rw [map_mul, mul_apply_eq_comp, hh.1, hg.1], fun w => ?_⟩
+    rw [map_mul, mul_apply_eq_comp]
     have h1 := hg.2 (X.π h w)
     have h2 := hh.2 w
     have : X.π g (X.π h w) + w = (X.π g (X.π h w) + X.π h w) + (X.π h w + w) := by
@@ -92,7 +92,7 @@ theorem coeff_mul {e₀ : E} {π₀ : Dual (ZMod 2) E} (hπ₀ : π₀ e₀ = 1)
     (hg : g ∈ X.centre e₀) (hh : h ∈ X.centre e₀) :
     X.coeff π₀ (g * h) = X.coeff π₀ g + X.coeff π₀ h := by
   ext w
-  rw [LinearMap.add_apply, coeff_apply, coeff_apply, coeff_apply, map_mul, LinearEquiv.mul_apply]
+  rw [LinearMap.add_apply, coeff_apply, coeff_apply, coeff_apply, map_mul, mul_apply_eq_comp]
   have hhw : X.π h w = w + X.coeff π₀ h w • e₀ := by
     rw [π_eq_transvection_coeff hπ₀ hh]
     rfl

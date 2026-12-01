@@ -44,34 +44,34 @@ theorem vAut_mul_comm {S : List Rt} {u : (Module.End K (V K))ˣ}
   intro v
   have h1 : (u : Module.End K (V K)) (tOp K S v) = tOp K S ((u : Module.End K (V K)) v) :=
     LinearMap.congr_fun h.eq v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht, ht, vAut_apply, vAut_apply, h1]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ht, ht, vAut_apply, vAut_apply, h1]
 
 omit [CharP K 2] in
 theorem Cw_iff {S : List Rt} {t : V K ≃ₗ[K] V K} (ht : ∀ v, t v = tOp K S v) {c : V K} :
     c ∈ CwE t ↔ NOp K S c = 0 := by
   show t c = c ↔ _
-  rw [ht, NOp_eq, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [ht, NOp_eq, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 omit [CharP K 2] in
 theorem RangeL_subset_Rw {S : List Rt} {t : V K ≃ₗ[K] V K} (ht : ∀ v, t v = tOp K S v) {r : V K}
     (hr : r ∈ RangeL K S inL5) : r ∈ RwE t := by
   obtain ⟨w, -, rfl⟩ := hr
   refine ⟨w, ?_⟩
-  rw [ht, NOp_eq, LinearMap.sub_apply, Module.End.one_apply]
+  rw [ht, NOp_eq, LinearMap.sub_apply, one_apply_eq_self]
 
 omit [CharP K 2] in
 theorem Rw_subset_range {S : List Rt} {t : V K ≃ₗ[K] V K} (ht : ∀ v, t v = tOp K S v) {r : V K}
     (hr : r ∈ RwE t) : r ∈ LinearMap.range (NOp K S) := by
   obtain ⟨w, rfl⟩ := hr
   refine ⟨w, ?_⟩
-  rw [ht, NOp_eq, LinearMap.sub_apply, Module.End.one_apply]
+  rw [ht, NOp_eq, LinearMap.sub_apply, one_apply_eq_self]
 
 omit [CharP K 2] in
 theorem Rw_subset_range' {S : List Rt} {t : V K ≃ₗ[K] V K} (ht : ∀ v, t v = tOp K S v) {r : V K}
     (hr : r ∈ LinearMap.range (NOp K S)) : r ∈ RwE t := by
   obtain ⟨w, rfl⟩ := hr
   refine ⟨w, ?_⟩
-  rw [ht, NOp_eq, LinearMap.sub_apply, Module.End.one_apply]
+  rw [ht, NOp_eq, LinearMap.sub_apply, one_apply_eq_self]
 
 end E5
 

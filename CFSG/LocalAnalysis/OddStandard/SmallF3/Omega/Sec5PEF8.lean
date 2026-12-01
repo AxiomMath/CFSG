@@ -56,7 +56,8 @@ private lemma sec5pef_innDiagHom_mem_centralizer
       ({(sec5pef_psi e).symm ⟨y, hy⟩} : Set (CFSG.GorensteinWalter.PGL2 F))) :
     innDiagHom e g ∈ Subgroup.centralizer ({y} : Set (MulAut K)) := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-  rw [← sec5pef_psi_symm_coe_self e hy, ← map_mul, ← map_mul, hg]
+  rw [← sec5pef_psi_symm_coe_self e hy]
+  exact Commute.map hg (innDiagHom e)
 
 private lemma sec5pef_centralizer_transport
     {F : Type} [Field F] [Finite F] {K : Type} [Group K] (e : K ≃* L2 F)
@@ -73,10 +74,10 @@ private lemma sec5pef_centralizer_transport
     change (↑(sec5pef_psi e h) : MulAut K) ∈
       Subgroup.centralizer ({y} : Set (MulAut K))
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hh' : h * (sec5pef_psi e).symm ⟨y, hy⟩ =
-        (sec5pef_psi e).symm ⟨y, hy⟩ * h := by
+    have hh' : Commute h ((sec5pef_psi e).symm ⟨y, hy⟩) := by
       simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hh
-    rw [sec5pef_psi_coe, ← sec5pef_psi_symm_coe_self e hy, ← map_mul, ← map_mul, hh']
+    rw [sec5pef_psi_coe, ← sec5pef_psi_symm_coe_self e hy]
+    exact Commute.map hh' (innDiagHom e)
   · intro hz
     refine ⟨(sec5pef_psi e).symm g, ?_, (sec5pef_psi e).apply_symm_apply g⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]

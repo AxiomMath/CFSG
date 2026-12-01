@@ -93,7 +93,7 @@ variable {T : Type*} [Group T] {z : T} {C : Subgroup T}
 theorem apply_mem_of_fix (hC : C = centralizer {z}) {β : MulAut T} (hβ : β z = z) {c : T}
     (hc : c ∈ C) : β c ∈ C := by
   rw [hC, mem_centralizer_singleton_iff] at hc ⊢
-  rw [← hβ, ← map_mul, ← map_mul, hc]
+  simpa only [hβ] using hc.map β
 
 @[expose] noncomputable def restrictCent (hC : C = centralizer {z}) (β : MulAut T)
     (hβ : β z = z) : ↥C →* ↥C where
@@ -241,35 +241,39 @@ end Quasisimple
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
 
-theorem card_J : Nat.card ↥J = 51765179004000000 := by
-  rw [← Nat.card_congr lyEquivJ.toEquiv]
+open Certificates.certificate3085 (lySeed)
+
+theorem card_J : Nat.card ↥(J lySeed) = 51765179004000000 := by
+  rw [← Nat.card_congr (lyEquivJ lySeed).toEquiv]
   exact card_Ly'
 
-theorem center_J : center ↥J = ⊥ := by
-  have : IsSimpleGroup ↥J := isSimpleGroup_J
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥J) with h | h
+theorem center_J : center ↥(J lySeed) = ⊥ := by
+  have : IsSimpleGroup ↥(J lySeed) := isSimpleGroup_J
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥(J lySeed)) with h | h
   · exact h
   · exfalso
-    let _ : CommGroup ↥J :=
-      { (inferInstance : Group ↥J) with
+    let _ : CommGroup ↥(J lySeed) :=
+      { (inferInstance : Group ↥(J lySeed)) with
         mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
-    have hp := IsSimpleGroup.prime_card (α := ↥J)
+    have hp := IsSimpleGroup.prime_card (α := ↥(J lySeed))
     rw [card_J] at hp
     exact absurd hp (by norm_num)
 
 theorem lyAutModel :
-    AutModel (Blueprint.NativeSporadic.Carrier .Ly) (MulAut ↥J) (inner ↥J) :=
-  autModel_mulAut (G := ↥J) (X₀ := Blueprint.NativeSporadic.Carrier .Ly) lyEquivJ.symm center_J
+    AutModel (Blueprint.NativeSporadic.Carrier .Ly) (MulAut ↥(J lySeed)) (inner ↥(J lySeed)) :=
+  autModel_mulAut (G := ↥(J lySeed)) (X₀ := Blueprint.NativeSporadic.Carrier .Ly)
+    (lyEquivJ lySeed).symm center_J
 
-instance finite_mulAut_J : Finite (MulAut ↥J) :=
-  Finite.of_injective (fun f : MulAut ↥J => (f : ↥J → ↥J)) DFunLike.coe_injective
+instance finite_mulAut_J : Finite (MulAut ↥(J lySeed)) :=
+  Finite.of_injective (fun f : MulAut ↥(J lySeed) => (f : ↥(J lySeed) → ↥(J lySeed)))
+    DFunLike.coe_injective
 
 @[expose] noncomputable def lyCenterQuotEquiv :
-    ↥lyC ⧸ center ↥lyC ≃* alternatingGroup (Fin 11) :=
+    ↥(lyC lySeed) ⧸ center ↥(lyC lySeed) ≃* alternatingGroup (Fin 11) :=
   (QuotientGroup.quotientMulEquivOfEq center_lyC).trans lyCoverEquiv
 
 theorem isQuasisimple_C :
-    CFSG.Open.IsQuasisimple ↥lyC := by
+    CFSG.Open.IsQuasisimple ↥(lyC lySeed) := by
   have : IsSimpleGroup (alternatingGroup (Fin 11)) := alternatingGroup.isSimpleGroup (by simp)
   exact ⟨commutator_lyC, lyCenterQuotEquiv.isSimpleGroup⟩
 
@@ -289,8 +293,9 @@ theorem orderOf_sigma4 : orderOf sigma4 = 4 := by
   exact orderOf_eq_prime_pow h1 h2
 
 theorem exists_four_dvd_orderOf_C :
-    ∃ y : ↥lyC, 4 ∣ orderOf y := by
-  obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (center ↥lyC) (lyCenterQuotEquiv.symm sigma4)
+    ∃ y : ↥(lyC lySeed), 4 ∣ orderOf y := by
+  obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (center ↥(lyC lySeed))
+    (lyCenterQuotEquiv.symm sigma4)
   refine ⟨y, ?_⟩
   have h := orderOf_map_dvd (lyCenterQuotEquiv.toMonoidHom.comp (QuotientGroup.mk' _)) y
   simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply, hy,
@@ -298,8 +303,8 @@ theorem exists_four_dvd_orderOf_C :
   exact h
 
 theorem ly_yCensus :
-    YCensus (inner ↥J) (fun _ => False) :=
-  yCensus_inner_of_quasisimple (T := ↥J) (z := lyz) (C := lyC) center_J
+    YCensus (inner ↥(J lySeed)) (fun _ => False) :=
+  yCensus_inner_of_quasisimple (T := ↥(J lySeed)) (z := lyz lySeed) (C := lyC lySeed) center_J
     CFSG.RankThree.PartOne.SPOR.card_outer_J_dvd' orderOf_a
     (involution_centralizer_fusion_generator).2 lyC_eq_centralizer isQuasisimple_C
     (fun _ h => fixes_C_cases h) exists_four_dvd_orderOf_C

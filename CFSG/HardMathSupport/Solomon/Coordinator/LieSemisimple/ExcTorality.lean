@@ -207,10 +207,10 @@ theorem g2LPhi_vecOf (l : List (ℕ × ℤ)) (hl : ∀ x ∈ l, x.1 < 14) :
   toFun := g2LPsiCoord p
   map_add' y y' := by
     rcases p with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | p <;>
-      (simp [g2LPsiCoord]; try ring)
+      simp [g2LPsiCoord, mul_add, two_mul, add_assoc, add_comm, add_left_comm]
   map_smul' c y := by
     rcases p with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | p <;>
-      (simp [g2LPsiCoord]; try ring)
+      simp [g2LPsiCoord, mul_add, two_mul, add_comm, add_left_comm]
 
 @[expose] def g2LPsi : G2LModel L →ₗ[L] RootModule Tag.G2 L :=
   ∑ p ∈ Finset.range 14, (g2LPsiCoordL p).smulRight (RootOps.posVec Tag.G2 L p)
@@ -290,7 +290,7 @@ theorem g2LRho_apply (X : SL(3, L)) (y : G2LModel L) :
 
 theorem g2LRho_mul (X Y : SL(3, L)) : g2LRho (X * Y) = g2LRho X * g2LRho Y := by
   refine LinearMap.ext fun y => ?_
-  rw [Module.End.mul_apply, g2LRho_apply, g2LRho_apply, g2LRho_apply, mul_inv_rev]
+  rw [mul_apply_eq_comp, g2LRho_apply, g2LRho_apply, g2LRho_apply, mul_inv_rev]
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec, Matrix.transpose_mul,
     mul_assoc]
 
@@ -316,15 +316,15 @@ theorem g2LEnd_apply (X : SL(3, L)) (x : RootModule Tag.G2 L) :
 
 theorem g2LEnd_one : g2LEnd (1 : SL(3, L)) = 1 := by
   refine LinearMap.ext fun x => ?_
-  rw [g2LEnd_apply, g2LRho_one, Module.End.one_apply, g2LPsi_phi, Module.End.one_apply]
+  rw [g2LEnd_apply, g2LRho_one, one_apply_eq_self, g2LPsi_phi, one_apply_eq_self]
 
 theorem g2LEnd_mul (X Y : SL(3, L)) : g2LEnd (X * Y) = g2LEnd X * g2LEnd Y := by
   refine LinearMap.ext fun x => ?_
   have htr : Matrix.trace (g2LRho Y (g2LPhi x)).1 = 0 := by
     rw [trace_g2LRho]
     exact trace_g2LPhi x
-  rw [Module.End.mul_apply, g2LEnd_apply, g2LEnd_apply, g2LEnd_apply,
-    g2LPhi_psi _ htr, g2LRho_mul, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, g2LEnd_apply, g2LEnd_apply, g2LEnd_apply,
+    g2LPhi_psi _ htr, g2LRho_mul, mul_apply_eq_comp]
 
 @[expose] def g2LHom : SL(3, L) →* Module.End L (RootModule Tag.G2 L) where
   toFun := g2LEnd
@@ -397,7 +397,7 @@ theorem g2LPhi_elt {i j : Fin 3} (hij : i ≠ j) (t : L) :
   rw [LinearMap.comp_apply, LinearMap.comp_apply, g2LPhi_posVec hp, g2LRho_transvection,
     RootOperatorFamily.elt]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, hD0, pow_zero, one_smul,
-    LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   rw [hD 1 le_rfl (by norm_num), hD 2 (by norm_num) (by norm_num), hD 3 (by norm_num) le_rfl]
   simp only [map_add, map_smul, g2LPhi_posVec hp]
   rw [g2LPhi_vecOf _ (hval 1 (by simp)), g2LPhi_vecOf _ (hval 2 (by simp)),

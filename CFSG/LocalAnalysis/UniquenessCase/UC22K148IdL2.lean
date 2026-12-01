@@ -37,7 +37,7 @@ theorem apply_mem_fixSub_of_mem_normalizer {L : Subgroup G} {g : G}
     have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) l).1 hl
     simpa using this
   calc ρ l (ρ g z) = ρ g (ρ (g⁻¹ * l * g) z) := by
-        rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, glRep_apply_inv]
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, glRep_apply_inv]
     _ = ρ g z := by rw [hz _ hc]
 
 theorem apply_eq_self_of_sub_mem_fixSub {L : Subgroup G} [IsSimpleGroup ↥L]

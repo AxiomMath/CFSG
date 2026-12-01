@@ -140,7 +140,7 @@ theorem a6CentreForm_unitary
         hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
       obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
         sigma h hsym hnd hsigma hne hd
-      exact a6CentreForm_of_commutator_le hquasi (Abelianization.commutator_subset_ker _)
+      exact a6CentreForm_of_commutator_le hquasi (Group.Abelianization.commutator_le_ker _)
         fun _ => isPGroup_center_of_mulEquiv_SL eSL
   · have hadm : StatedLieAdmissible .PSU (Module.finrank E W) ℓ e :=
       ⟨hℓ, he, hW3, fun h' => by have := (Prod.mk.inj h').2; omega⟩

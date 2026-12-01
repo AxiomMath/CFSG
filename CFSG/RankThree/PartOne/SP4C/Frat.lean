@@ -47,8 +47,8 @@ theorem n_centralizes [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgr
       x ∈ Subgroup.centralizer ({b} : Set G) := by
     intro x
     have hcz := S11d.centralizer_zpow_eq hp hbp hlam'
-    rw [Subgroup.mem_centralizer_singleton_iff, Sec12Fus.conj_comm_iff, ← hlam,
-      ← Subgroup.mem_centralizer_singleton_iff, hcz]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Sec12Fus.conj_comm_iff, ← hlam,
+      ← commute_iff_eq, ← Subgroup.mem_centralizer_singleton_iff, hcz]
   have hLC : conjBy n (L ⊓ Subgroup.centralizer ({b} : Set G)) =
       L ⊓ Subgroup.centralizer ({b} : Set G) := by
     ext x

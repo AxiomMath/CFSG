@@ -360,7 +360,7 @@ theorem fibre_pair_decide : ∀ i j a b : Fin 4, i ≠ j →
 
 theorem perfect_hom_trivial {P A : Type*} [Group P] [CommMonoid A]
     (hP : Group.IsPerfect P) (f : P →* A) (x : P) : f x = 1 := by
-  have h1 : commutator P ≤ (f.toHomUnits).ker := Abelianization.commutator_subset_ker _
+  have h1 : commutator P ≤ (f.toHomUnits).ker := Group.Abelianization.commutator_le_ker _
   rw [hP.commutator_eq_top] at h1
   have h2 := MonoidHom.mem_ker.mp (h1 (Subgroup.mem_top x))
   simpa using congrArg Units.val h2
@@ -1087,7 +1087,9 @@ theorem map_inf_centralizer_zpowers {I : Subgroup G} {K : Type*} [Group K] (Φ :
   · rintro ⟨x, hx, rfl⟩
     have hx' := Subgroup.mem_subgroupOf.mp hx
     rw [Subgroup.mem_inf, mem_centralizer_zpowers_iff] at hx'
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul]
+    rw [MulEquiv.coe_toMonoidHom]
+    show Φ x * Φ ⟨b, hb⟩ = Φ ⟨b, hb⟩ * Φ x
+    rw [← map_mul, ← map_mul]
     exact congrArg Φ (Subtype.ext hx'.2.symm)
   · intro hy
     obtain ⟨x, rfl⟩ := Φ.surjective y

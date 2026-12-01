@@ -20,7 +20,7 @@ theorem closure_orbit_inv {X : Type} [Group X] (W : Md X) (w : W.carrier) (g : X
     obtain ⟨g', rfl⟩ := hx
     refine AddSubgroup.subset_closure ⟨g * g', ?_⟩
     show W.ρ (g * g') w = W.ρ g (W.ρ g' w)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   | zero => rw [map_zero]; exact zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
   | neg x _ hx => rw [map_neg]; exact neg_mem hx
@@ -31,7 +31,7 @@ theorem mul_mem_Hx {k : Fin 2} {h h' : ↥(alternatingGroup (Fin 6))} (hh : h �
   have e : ρk k h (x0 k) = x0 k := hh
   have e' : ρk k h' (x0 k) = x0 k := hh'
   show ρk k (h * h') (x0 k) = x0 k
-  rw [map_mul, Module.End.mul_apply, e', e]
+  rw [map_mul, mul_apply_eq_comp, e', e]
 
 theorem orbit_x0_span (k : Fin 2) :
     AddSubgroup.closure (Set.range fun g : ↥(alternatingGroup (Fin 6)) => ρk k g (x0 k)) = ⊤ := by
@@ -42,7 +42,7 @@ theorem orbit_x0_span (k : Fin 2) :
     have : x0 k ∈ AddSubgroup.closure
         (Set.range fun g : ↥(alternatingGroup (Fin 6)) => ρk k g (x0 k)) :=
       AddSubgroup.subset_closure ⟨1, by show ρk k 1 (x0 k) = x0 k; rw [map_one,
-        Module.End.one_apply]⟩
+        one_apply_eq_self]⟩
     rw [h, AddSubgroup.mem_bot] at this
     exact x0_ne_zero k this
   · exact h
@@ -63,7 +63,7 @@ theorem exists_good_vector (k : Fin 2) (W : Md ↥(alternatingGroup (Fin 6)))
     rw [hw', map_add, heq, hyh]
     exact ρk_tE_y0 k
   have htw' : W.ρ (tE k) w' = w' := by
-    rw [hw', map_add, ← Module.End.mul_apply, ← map_mul, tE_sq, map_one, Module.End.one_apply,
+    rw [hw', map_add, ← mul_apply_eq_comp, ← map_mul, tE_sq, map_one, one_apply_eq_self,
       add_comm]
   have hcW0 : ∀ h ∈ Hx k, W.ρ h w' - w' ∈ W₀ := by
     intro h hh
@@ -80,21 +80,21 @@ theorem exists_good_vector (k : Fin 2) (W : Md ↥(alternatingGroup (Fin 6)))
       calc W.ρ h (W.ρ h' w') = W.ρ h ((W.ρ h' w' - w') + w') := by rw [← e1]
         _ = W.ρ h (W.ρ h' w' - w') + W.ρ h w' := map_add _ _ _
         _ = (W.ρ h' w' - w') + W.ρ h w' := by rw [hz]
-    rw [map_mul, Module.End.mul_apply, e]
+    rw [map_mul, mul_apply_eq_comp, e]
     abel
   have hc_one : ∀ a : Fin 9, W.ρ (L3E k a) w' = w' := by
     intro a
     have ha : L3E k a ∈ Hx k := ρk_L3E k a
     have h2 : L3E k a * L3E k a ∈ Hx k := mul_mem_Hx ha ha
     have h3 := hadd _ h2 _ ha
-    rw [L3E_cube, map_one, Module.End.one_apply, sub_self, hadd _ ha _ ha, add_self_zmod2,
+    rw [L3E_cube, map_one, one_apply_eq_self, sub_self, hadd _ ha _ ha, add_self_zmod2,
       zero_add] at h3
     exact sub_eq_zero.mp h3.symm
   have hfix_w' : ∀ h ∈ Hx k, W.ρ h w' = w' := by
     intro h hh
     obtain ⟨a, b, h' | h'⟩ := Hx_decomp k hh
-    · rw [h', map_mul, Module.End.mul_apply, hc_one b, hc_one a]
-    · rw [h', map_mul, Module.End.mul_apply, map_mul, Module.End.mul_apply, hc_one b, hc_one a,
+    · rw [h', map_mul, mul_apply_eq_comp, hc_one b, hc_one a]
+    · rw [h', map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, hc_one b, hc_one a,
         htw']
   obtain ⟨z, hz⟩ : ∃ z : W.carrier,
       z = w' + W.ρ (h0E k) w' + W.ρ (h0E k) (W.ρ (h0E k) w') := ⟨_, rfl⟩
@@ -239,8 +239,8 @@ theorem covering_of_quot (k : Fin 2) (C : Md ↥(alternatingGroup (Fin 6)))
         obtain ⟨g', m, rfl⟩ := hx
         refine AddSubgroup.subset_closure ⟨g * g' * g⁻¹, C.ρ g m, ?_⟩
         have : C.ρ (g * g' * g⁻¹) (C.ρ g m) = C.ρ g (C.ρ g' m) := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul,
-            Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul,
+            mul_apply_eq_comp]
         rw [map_sub, this]
       | zero => rw [map_zero]; exact zero_mem _
       | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy

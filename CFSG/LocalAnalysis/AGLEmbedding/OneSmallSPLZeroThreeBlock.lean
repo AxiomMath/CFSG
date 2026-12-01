@@ -189,7 +189,8 @@ theorem D1PhaseThree.false_of_moved_weakBlock_three (h3 : D1PhaseThree 3 P M H R
     exact hX₀ne (Subgroup.eq_bot_of_card_eq X₀ hX₀card.symm)
   have hX₀z' : X₀b ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨⟨w, hwM⟩, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hzb, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Commute, SemiconjBy, hzb, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext
       (Subgroup.mem_centralizer_singleton_iff.mp (hXz (hX₀X (Subgroup.mem_subgroupOf.mp hw))))

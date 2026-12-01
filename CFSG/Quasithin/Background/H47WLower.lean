@@ -300,7 +300,7 @@ theorem three_le_rk (V : Type) [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 =
       simpa using h4
     omega
   show 3 ≤ padicValNat 2 (Nat.card (commV (Subgroup.zpowers t)))
-  rw [hk, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, hk, Nat.multiplicity_prime_pow]
   exact hk3
 
 

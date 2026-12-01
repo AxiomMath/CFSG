@@ -54,7 +54,7 @@ theorem exists_five_three_exterior
     rw [← map_pow,hg5,map_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by rw [pow_one]; exact ha)
   change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hm
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hm
   have hlocal : Nat.card (Function.fixedPoints (rho g)) = 1 := by omega

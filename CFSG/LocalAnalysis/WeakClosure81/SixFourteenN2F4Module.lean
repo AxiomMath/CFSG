@@ -90,7 +90,7 @@ theorem linearEquivUnit_trans (e f : M ≃ₗ[R] M) :
   apply Units.ext
   change (e.trans f).toLinearMap = f.toLinearMap * e.toLinearMap
   ext v
-  simp [LinearEquiv.trans_apply, Module.End.mul_apply]
+  simp [LinearEquiv.trans_apply]
 
 theorem linearEquivUnit_refl :
     linearEquivUnit (LinearEquiv.refl R M) = 1 := by
@@ -147,7 +147,7 @@ theorem conj_mul {n : Type*} [Fintype n] [DecidableEq n]
     (e.symm.trans (L₁.trans e)) * (e.symm.trans (L₂.trans e)) =
       e.symm.trans ((L₂.trans L₁).trans e) := by
   ext v
-  simp [LinearEquiv.trans_apply, LinearEquiv.mul_apply]
+  simp [LinearEquiv.trans_apply]
 
 def fixedSubmodule {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (g : V →ₗ[K] V) : Submodule K V :=
@@ -579,7 +579,7 @@ theorem aeval_F4poly_autEnd :
   rw [hpoly]
   change ((autEnd hw2 x) ^ 2) (Additive.ofMul w) +
     (autEnd hw2 x) (Additive.ofMul w) + Additive.ofMul w = 0
-  rw [pow_two, Module.End.mul_apply, autEnd_ofMul hw2, autEnd_ofMul hw2]
+  rw [pow_two, mul_apply_eq_comp, autEnd_ofMul hw2, autEnd_ofMul hw2]
   exact autEnd_sq_add_self_add_one (hw2 := hw2) (x := x) hx3 hfix (Additive.ofMul w)
 
 def f4RingHom :
@@ -633,7 +633,7 @@ theorem finrank_galoisModule (hW : Nat.card W = 16) :
     rw [h0] at hd
     norm_num at hd
   interval_cases Module.finrank (GaloisField 2 2) (Additive W) <;> norm_num at hd
-  all_goals rfl
+  rfl
 
 noncomputable def galoisBasis (hW : Nat.card W = 16) :
     letI := galoisModule hw2 x hx3 hfix
@@ -714,7 +714,7 @@ theorem autAddHom_algebraMap_comm (c : ZMod 2) (v : Additive W) :
         ((algebraMap (ZMod 2) (Module.End (ZMod 2) (Additive W)) c) v) =
       (algebraMap (ZMod 2) (Module.End (ZMod 2) (Additive W)) c) (autAddHom h v) := by
   let := addModTwo hw2
-  simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self]
   have hc : c • v = c.val • v := by
     rw [← Nat.cast_smul_eq_nsmul (ZMod 2) c.val, ZMod.natCast_zmod_val]
   rw [hc]
@@ -730,12 +730,12 @@ def commutingSubalgebra :
     mul_mem' := by
       intro f g hf hg v
       change autAddHom h ((f * g) v) = (f * g) (autAddHom h v)
-      rw [Module.End.mul_apply, Module.End.mul_apply, hf (g v), hg v]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hf (g v), hg v]
     one_mem' := by
       intro v
       change autAddHom h ((1 : Module.End (ZMod 2) (Additive W)) v) =
         (1 : Module.End (ZMod 2) (Additive W)) (autAddHom h v)
-      rw [Module.End.one_apply, Module.End.one_apply]
+      rw [one_apply_eq_self, one_apply_eq_self]
     add_mem' := by
       intro f g hf hg v
       change autAddHom h ((f + g) v) = (f + g) (autAddHom h v)
@@ -1008,7 +1008,7 @@ theorem algebraMap_maps_y {W : Type*} [CommGroup W] [Finite W]
     Additive.toMul ((algebraMap (ZMod 2) (Module.End (ZMod 2) (Additive W)) c)
       (Additive.ofMul y)) ∈ Y := by
   let := addModTwo hw2
-  simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self]
   rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul, toMul_nsmul]
   exact Subgroup.pow_mem Y hy c.val
 
@@ -1087,8 +1087,7 @@ theorem card_of_rkIdx_two {W : Type*} [CommGroup W] [Finite W]
   obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd'
   change padicValNat 2 Y.index = 2 at hY
   rw [hk] at hY
-  rw [padicValNat.pow, padicValNat_self] at hY
-  norm_num at hY
+  rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hY
   rw [hY] at hk
   rw [hk] at hcard
   norm_num at hcard
@@ -1194,7 +1193,7 @@ theorem toMul_algebraMap_apply {W : Type*} [CommGroup W] [Finite W]
     Additive.toMul ((algebraMap (ZMod 2) (Module.End (ZMod 2) (Additive W)) c)
       (Additive.ofMul w)) = w ^ c.val := by
   let := addModTwo hw2
-  simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self]
   rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul, toMul_nsmul,
     ZMod.val_natCast_of_lt (ZMod.val_lt c)]
   rfl
@@ -1239,7 +1238,7 @@ theorem Semilinear_mul {W : Type*} [CommGroup W] [Finite W]
     calc (f * g) ^ 2 = f * (g * f) * g := by noncomm_ring
       _ = f * (f * g) * g := by rw [hfg]
       _ = f ^ 2 * g ^ 2 := by rw [pow_two, pow_two]; noncomm_ring
-  rw [hsq, Module.End.mul_apply, Module.End.mul_apply]
+  rw [hsq, mul_apply_eq_comp, mul_apply_eq_comp]
   let y : W := Additive.toMul (g (Additive.ofMul w))
   change s (Additive.toMul (f (Additive.ofMul y))) =
     Additive.toMul ((f ^ 2) ((g ^ 2) (Additive.ofMul (s w))))
@@ -1292,7 +1291,7 @@ theorem autEnd_mem_semilinearSubalgebra {W : Type*} [CommGroup W] [Finite W]
   let := addModTwo hw2
   refine ⟨Algebra.subset_adjoin (Set.mem_singleton _), ?_⟩
   intro w
-  rw [autEnd_ofMul, pow_two, Module.End.mul_apply, autEnd_ofMul, autEnd_ofMul]
+  rw [autEnd_ofMul, pow_two, mul_apply_eq_comp, autEnd_ofMul, autEnd_ofMul]
   simpa using apply_x_eq_sq_apply hsx w
 
 theorem apply_f4RingHom_eq_sq {W : Type*} [CommGroup W] [Finite W]

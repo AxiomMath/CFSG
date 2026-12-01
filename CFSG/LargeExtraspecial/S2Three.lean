@@ -19,7 +19,7 @@ variable [FiniteDimensional (ZMod 2) V]
 
 theorem sp_stab_invariant (hf : f.IsAlt) (hnd : f.Nondegenerate) {a : V} (ha0 : a ≠ 0)
     {S : Submodule (ZMod 2) V}
-    (hS : ∀ g ∈ TauCeti.BilinForm.isometryGroup f, g a = a → ∀ x ∈ S, g x ∈ S) :
+    (hS : ∀ g ∈ LinearMap.BilinForm.isometryGroup f, g a = a → ∀ x ∈ S, g x ∈ S) :
     S = ⊥ ∨ S = (ZMod 2) ∙ a ∨ S = spPerp f ((ZMod 2) ∙ a) ∨ S = ⊤ := by
   have hF : (⊥ : Submodule (ZMod 2) V) ⊓ spPerp f ⊥ = ⊥ := bot_inf_eq _
   have htop : ∀ x : V, x ∈ spPerp f (⊥ : Submodule (ZMod 2) V) := fun x => by
@@ -90,7 +90,7 @@ theorem sp_stab_invariant (hf : f.IsAlt) (hnd : f.Nondegenerate) {a : V} (ha0 : 
 
 theorem sp_finrank_stab_invariant (hf : f.IsAlt) (hnd : f.Nondegenerate) {a : V} (ha0 : a ≠ 0)
     {S : Submodule (ZMod 2) V}
-    (hS : ∀ g ∈ TauCeti.BilinForm.isometryGroup f, g a = a → ∀ x ∈ S, g x ∈ S) :
+    (hS : ∀ g ∈ LinearMap.BilinForm.isometryGroup f, g a = a → ∀ x ∈ S, g x ∈ S) :
     finrank (ZMod 2) S ≤ 1 ∨ finrank (ZMod 2) V ≤ finrank (ZMod 2) S + 1 := by
   rcases sp_stab_invariant hf hnd ha0 hS with rfl | rfl | rfl | rfl
   · left
@@ -183,13 +183,13 @@ end Dim
 section Module
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZMod 2) M]
-variable (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 @[expose] def IsIndecomposable {G : Type*} [Group G] (ρ : G →* (M ≃ₗ[ZMod 2] M)) : Prop :=
   ∀ A B : Submodule (ZMod 2) M, (∀ g, ∀ v ∈ A, ρ g v ∈ A) → (∀ g, ∀ v ∈ B, ρ g v ∈ B) →
     IsCompl A B → A = ⊥ ∨ B = ⊥
 
-@[expose] noncomputable def spT (hf : f.IsAlt) (a : V) : TauCeti.BilinForm.isometryGroup f :=
+@[expose] noncomputable def spT (hf : f.IsAlt) (a : V) : LinearMap.BilinForm.isometryGroup f :=
   ⟨spTransvection f hf a, spTransvection_mem_isometryGroup hf a⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -197,7 +197,7 @@ theorem spT_apply (hf : f.IsAlt) (a x : V) : (spT hf a : V ≃ₗ[ZMod 2] V) x =
   spTransvection_apply hf a x
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem spT_conj (hf : f.IsAlt) (g : TauCeti.BilinForm.isometryGroup f) (a : V) :
+theorem spT_conj (hf : f.IsAlt) (g : LinearMap.BilinForm.isometryGroup f) (a : V) :
     g * spT hf a * g⁻¹ = spT hf ((g : V ≃ₗ[ZMod 2] V) a) := by
   refine Subtype.ext ?_
   change (g : V ≃ₗ[ZMod 2] V) * spTransvection f hf a * (g : V ≃ₗ[ZMod 2] V)⁻¹ =
@@ -205,10 +205,10 @@ theorem spT_conj (hf : f.IsAlt) (g : TauCeti.BilinForm.isometryGroup f) (a : V) 
   rw [← spSiegel_zero_one, ← spSiegel_zero_one, spSiegel_conj hf g.2 (map_zero _), map_zero]
 
 omit [FiniteDimensional (ZMod 2) V] [FiniteDimensional (ZMod 2) M] in
-theorem rho_spT_sub (hf : f.IsAlt) (g : TauCeti.BilinForm.isometryGroup f) (a : V) (v : M) :
+theorem rho_spT_sub (hf : f.IsAlt) (g : LinearMap.BilinForm.isometryGroup f) (a : V) (v : M) :
     ρ g (ρ (spT hf a) v - v) =
       ρ (spT hf ((g : V ≃ₗ[ZMod 2] V) a)) (ρ g v) - ρ g v := by
-  rw [← spT_conj hf g a, map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [← spT_conj hf g a, map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
     CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply', map_sub]
 
 theorem sp_commSpace_spT_inf_ker (hf : f.IsAlt) (hnd : f.Nondegenerate)
@@ -221,7 +221,7 @@ theorem sp_commSpace_spT_inf_ker (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hDδ : D = LinearMap.range δ := rfl
   have hπδ : ∀ v, π (δ v) = f (π v) a • a := fun v => by
     rw [hδ, LinearMap.sub_apply, map_sub, LinearEquiv.coe_coe, hπρ, spT_apply,
-      Module.End.one_apply, add_sub_cancel_left]
+      one_apply_eq_self, add_sub_cancel_left]
   by_contra hne
   obtain ⟨Z, hZle, hZdim⟩ := exists_le_finrank_add_one hne
   have hZker : Z ≤ LinearMap.ker π := hZle.trans inf_le_right
@@ -246,7 +246,7 @@ theorem sp_commSpace_spT_inf_ker (hf : f.IsAlt) (hnd : f.Nondegenerate)
     intro v hv
     rw [hker] at hv
     rw [Submodule.mem_comap, hδ, LinearMap.sub_apply, LinearEquiv.coe_coe, hv (spT hf a) trivial,
-      Module.End.one_apply, sub_self]
+      one_apply_eq_self, sub_self]
     exact Z.zero_mem
   have h4' := finrank_map_add_finrank_inf_ker π (Z.comap δ)
   rw [inf_eq_right.mpr hkerle] at h4'
@@ -255,10 +255,10 @@ theorem sp_commSpace_spT_inf_ker (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hDr : finrank (ZMod 2) D = finrank (ZMod 2) (LinearMap.range δ) := by rw [hDδ]
   have hdimD : finrank (ZMod 2) ((Z.comap δ).map π) + 2 = finrank (ZMod 2) V := by
     omega
-  have hinv : ∀ g ∈ TauCeti.BilinForm.isometryGroup f, g a = a →
+  have hinv : ∀ g ∈ LinearMap.BilinForm.isometryGroup f, g a = a →
       ∀ x ∈ (Z.comap δ).map π, g x ∈ (Z.comap δ).map π := by
     rintro g hg hga _ ⟨v, hv, rfl⟩
-    set g' : TauCeti.BilinForm.isometryGroup f := ⟨g, hg⟩
+    set g' : LinearMap.BilinForm.isometryGroup f := ⟨g, hg⟩
     refine ⟨ρ g' v, ?_, hπρ g' v⟩
     change δ (ρ g' v) ∈ Z
     replace hv : δ v ∈ Z := hv
@@ -288,7 +288,7 @@ theorem sp_timmesfeld_2_3_1 (hf : f.IsAlt) (hnd : f.Nondegenerate)
   set δ : V → M →ₗ[ZMod 2] M := fun a => (ρ (spT hf a) : M →ₗ[ZMod 2] M) - 1 with hδ
   have hπδ : ∀ a v, π (δ a v) = f (π v) a • a := fun a v => by
     rw [hδ, LinearMap.sub_apply, map_sub, LinearEquiv.coe_coe, hπρ, spT_apply,
-      Module.End.one_apply, add_sub_cancel_left]
+      one_apply_eq_self, add_sub_cancel_left]
   have hex : ∀ a : V, a ≠ 0 → ∃ m ∈ LinearMap.range (δ a), π m = a := by
     intro a ha0
     obtain ⟨x, hx⟩ : ∃ x, f x a ≠ 0 := by
@@ -333,14 +333,14 @@ theorem sp_timmesfeld_2_3_1 (hf : f.IsAlt) (hnd : f.Nondegenerate)
     have h2 : δ b (μ a) = μ b :=
       hμu b hb _ ⟨μ a, rfl⟩ (by rw [hπδ, hπμ, hab, one_smul])
     rw [h1, ← h2, hδ]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
     abel
   have hdef : ∀ a b a' b' : V, a ≠ 0 → b ≠ 0 → a' ≠ 0 → b' ≠ 0 → f a b = 0 → b ≠ a →
       f a' b' = 0 → b' ≠ a' → μ (a + b) - μ a - μ b = μ (a' + b') - μ a' - μ b' := by
     intro a b a' b' ha hb ha' hb' hab hne hab' hne'
     obtain ⟨g, hg, hga, hgb⟩ := exists_mem_spRadGen_apply_eq_orth hf hnd hF (htop a) (htop b)
       (htop a') (htop b') ha hb ha' hb' hab hne hab' hne'
-    set g' : TauCeti.BilinForm.isometryGroup f := ⟨g, (spRadGen_le_spFix ⊥ hg).1⟩
+    set g' : LinearMap.BilinForm.isometryGroup f := ⟨g, (spRadGen_le_spFix ⊥ hg).1⟩
     have hd : μ (a + b) - μ a - μ b ∈ LinearMap.ker π := by
       rw [LinearMap.mem_ker, map_sub, map_sub, hπμ, hπμ, hπμ]
       abel
@@ -458,7 +458,7 @@ theorem sp_timmesfeld_2_3_1 (hf : f.IsAlt) (hnd : f.Nondegenerate)
 
 omit [FiniteDimensional (ZMod 2) M] in
 theorem sp_le_closure_spTransvection (hf : f.IsAlt) (hnd : f.Nondegenerate) :
-    TauCeti.BilinForm.isometryGroup f ≤ Subgroup.closure (Set.range (spTransvection f hf)) := by
+    LinearMap.BilinForm.isometryGroup f ≤ Subgroup.closure (Set.range (spTransvection f hf)) := by
   set T := Subgroup.closure (Set.range (spTransvection f hf)) with hT
   have hTa : ∀ a, spTransvection f hf a ∈ T := fun a => Subgroup.subset_closure ⟨a, rfl⟩
   have hrad : ∀ p : V, p ≠ 0 → spPointRadical f p ≤ T := by
@@ -469,7 +469,7 @@ theorem sp_le_closure_spTransvection (hf : f.IsAlt) (hnd : f.Nondegenerate) :
           spTransvection f hf p * spTransvection f hf u * spTransvection f hf (p + u) := by
         ext x
         have hup : f u p = 0 := by rw [isAlt_symm hf, hpu]
-        rw [spSiegel_apply hf hpu, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [spSiegel_apply hf hpu, mul_apply_eq_comp, mul_apply_eq_comp,
           spTransvection_apply, spTransvection_apply, spTransvection_apply]
         simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
           hf.self_eq_zero, hpu, hup, mul_zero, add_zero, zero_mul]

@@ -132,7 +132,7 @@ theorem isLinePerm_rho_of_zero_diagonal [CharP K 2] (hij : (0 : Fin 2) ≠ 1)
   intro x y
   rw [coe_rho', hpair, hpair, hginv]
   rcases x with x | x <;> rcases y with y | y <;> fin_cases x <;> fin_cases y <;>
-    simp [Matrix.fromBlocks, Matrix.transpose_apply, h00, h11, hb, hc,
+    simp [Matrix.fromBlocks, h00, h11, hb, hc,
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQS.planeSwap] <;> decide
 
 

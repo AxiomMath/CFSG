@@ -109,7 +109,7 @@ theorem finite_fixed_le_map_adjointGroup_E7_E8 {τ : Tag} (hτ : τ = .E7 ∨ τ
         (L := AlgebraicClosure K) 1 (Or.inr (Or.inr ⟨rfl, rfl⟩)) Fr hFr X hXC hXF).1)
 
 theorem exists_rational_of_frob_fixed {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Type} [Field K]
-    [Finite K] [CharP K 2] [Fact (Nat.Prime 2)] [CharP (AlgebraicClosure K) 2] {f : ℕ}
+    [Finite K] [CharP K 2] [CharP (AlgebraicClosure K) 2] {f : ℕ}
     (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) {y : ModGL τ (AlgebraicClosure K)}
     (hy : y ∈ adjointGroup τ (AlgebraicClosure K))
     (hF : entrywiseFrobGL τ (AlgebraicClosure K) 2 f y = y) :
@@ -325,7 +325,7 @@ theorem exists_conj_eq_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Ty
   group
 
 theorem ggWNormConcl_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K]
-    [CharP K 2] [Fact (Nat.Prime 3)] {L : Type} [Group L] [Finite L] (A : Subgroup (MulAut L))
+    [CharP K 2] {L : Type} [Group L] [Finite L] (A : Subgroup (MulAut L))
     (e : L ≃* adjointGroup τ K) (E : Subgroup (adjointGroup τ K))
     (hE : IsElemAbelian 3 E) (hAE : A.map (MulAut.congr e).toMonoidHom = E.map MulAut.conj)
     (hT : ExcFramesHalf.IsToralSubgroup τ (AlgebraicClosure K)

@@ -52,7 +52,7 @@ theorem commV_le_of_isPerfect [hG : Group.IsPerfect G] {W : Subgroup V}
   have : IsMulCommutative (V →* V ⧸ C) := ⟨⟨mul_comm⟩⟩
   have hker : D.ker = ⊤ := by
     rw [eq_top_iff, ← hG.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker D
+    exact Group.Abelianization.commutator_le_ker D
   rw [commV, Subgroup.closure_le]
   rintro _ ⟨_, ⟨g, rfl⟩, v, rfl⟩
   have h1 : D g = 1 := MonoidHom.mem_ker.mp (hker ▸ Subgroup.mem_top g)

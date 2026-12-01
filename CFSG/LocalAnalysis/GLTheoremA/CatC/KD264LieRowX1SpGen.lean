@@ -133,9 +133,12 @@ theorem isSubnormal_subgroupOf {Γ : Type*} [Group Γ] (G : Subgroup Γ) {A B : 
     have key : ∀ (m h : Γ), m ∈ M → h ∈ H → m * h * m⁻¹ ∈ H := by
       intro m h hm hh
       have hhM : h ∈ M := hHM hh
-      have := Subgroup.mem_subgroupOf.1
-        (Subgroup.Normal.conj_mem hn ⟨h, hhM⟩ (Subgroup.mem_subgroupOf.2 hh) ⟨m, hm⟩)
-      simpa using this
+      have hmem : (⟨h, hhM⟩ : ↥M) ∈ H.subgroupOf M := by
+        rw [Subgroup.mem_subgroupOf]; exact hh
+      have hconj : (⟨m, hm⟩ : ↥M) * ⟨h, hhM⟩ * (⟨m, hm⟩ : ↥M)⁻¹ ∈ H.subgroupOf M :=
+        hn.conj_mem (⟨h, hhM⟩ : ↥M) hmem (⟨m, hm⟩ : ↥M)
+      have h2 := Subgroup.mem_subgroupOf.1 hconj
+      simpa using h2
     constructor
     intro n hn' g
     rw [Subgroup.mem_subgroupOf] at hn' ⊢

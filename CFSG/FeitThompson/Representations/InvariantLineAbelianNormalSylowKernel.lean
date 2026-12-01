@@ -355,7 +355,7 @@ theorem commutator_le_lineUnipotentCore (hw : w ≠ 0)
     commutator G ≤ lineUnipotentCore G (Submodule.span k {w}) := by
   obtain ⟨u, hc⟩ := exists_cross_ne_zero hw
   rw [← ker_diagHom hw hc hG]
-  exact Abelianization.commutator_subset_ker (diagHom hw hc hG)
+  exact Group.Abelianization.commutator_le_ker (diagHom hw hc hG)
 
 def shearHom (hw : w ≠ 0) (hu : u ∉ Submodule.span k {w}) :
     lineUnipotentCore G (Submodule.span k {w}) →* Multiplicative k where

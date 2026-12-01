@@ -15,6 +15,8 @@ namespace CFSG.ComponentClassification.UnbalancedCorr
 
 open Blueprint Blueprint.NativeSporadic
 
+open Certificates.certificate3085 (lySeed)
+
 @[expose] def ONSylowCharacteristicElementaryEight : Prop :=
   Nat.card (Subgroup.closure {x | ∃ t ∈ ONSchreier.onT, t ^ 2 = x}) = 64 ∧
     IsElementaryAbelian 2 (Subgroup.closure
@@ -76,15 +78,15 @@ theorem six_sporadic_models_have_elementary_eight_of_ON
     obtain ⟨-, -, -, -, -, -, -, ⟨E₁, E₂, -, hiff, -⟩, -⟩ :=
       Sporadic.LySchreier.sylow_structure_automorphisms
     obtain ⟨hE, hcard⟩ := (hiff E₁).mpr (Or.inl rfl)
-    let φ : ↥Sporadic.Ly.J ≃* T := Sporadic.Ly.lyEquivJ.symm.trans e.symm
-    let ψ : ↥Sporadic.Ly.J →* T := (φ : ↥Sporadic.Ly.J →* T)
+    let φ : ↥(Sporadic.Ly.J lySeed) ≃* T := (Sporadic.Ly.lyEquivJ lySeed).symm.trans e.symm
+    let ψ : ↥(Sporadic.Ly.J lySeed) →* T := (φ : ↥(Sporadic.Ly.J lySeed) →* T)
     have hψ : Function.Injective ψ := fun x y hxy => φ.injective hxy
-    have hE' : IsElementaryAbelian 2 ((E₁.map Sporadic.LySchreier.lyS.subtype).map ψ) := by
+    have hE' : IsElementaryAbelian 2 ((E₁.map (Sporadic.LySchreier.lyS lySeed).subtype).map ψ) := by
       have : IsElementaryAbelian 2 E₁ := hE
-      have : IsElementaryAbelian 2 (E₁.map Sporadic.LySchreier.lyS.subtype) :=
+      have : IsElementaryAbelian 2 (E₁.map (Sporadic.LySchreier.lyS lySeed).subtype) :=
         IsElementaryAbelian.map_subtype
       exact IsElementaryAbelian.map _
-    have hcard' : Nat.card ((E₁.map Sporadic.LySchreier.lyS.subtype).map ψ) = 2 ^ 4 := by
+    have hcard' : Nat.card ((E₁.map (Sporadic.LySchreier.lyS lySeed).subtype).map ψ) = 2 ^ 4 := by
       rw [Subgroup.card_map_of_injective hψ,
         Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hcard]
       norm_num

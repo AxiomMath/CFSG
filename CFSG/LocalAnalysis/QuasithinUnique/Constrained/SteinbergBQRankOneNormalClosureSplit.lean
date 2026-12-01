@@ -18,7 +18,7 @@ theorem apply_mem_of_range_le {g : LinearMap.GeneralLinearGroup F W} {U : Submod
     (h : LinearMap.range ((g : W →ₗ[F] W) - 1) ≤ U) {u : W} (hu : u ∈ U) :
     (g : W →ₗ[F] W) u ∈ U := by
   have h1 : (g : W →ₗ[F] W) u = u + ((g : W →ₗ[F] W) - 1) u := by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     abel
   rw [h1]
   exact U.add_mem hu (h (LinearMap.mem_range_self _ u))
@@ -28,14 +28,14 @@ theorem inv_apply_mem_of_range_le {g : LinearMap.GeneralLinearGroup F W} {U : Su
     ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u ∈ U := by
   set y := ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u
   have h1 : y = u - ((g : W →ₗ[F] W) - 1) y := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, apply_inv_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, apply_inv_apply]
     abel
   rw [h1]
   exact U.sub_mem hu (h (LinearMap.mem_range_self _ y))
 
 theorem apply_eq_of_mem_ker {g : LinearMap.GeneralLinearGroup F W} {u : W}
     (hu : u ∈ LinearMap.ker ((g : W →ₗ[F] W) - 1)) : (g : W →ₗ[F] W) u = u := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hu
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hu
   exact hu
 
 theorem inv_apply_eq_of_mem_ker {g : LinearMap.GeneralLinearGroup F W} {u : W}
@@ -93,7 +93,7 @@ theorem eq_one_of_fixes {ι : Type*} {U : ι → Submodule F W} (hU : ⨆ i, U i
     n = 1 := by
   have h1 : (⨆ i, U i) ≤ LinearMap.ker ((n : W →ₗ[F] W) - 1) :=
     iSup_le fun i u hu => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hn i u hu, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hn i u hu, sub_self]
   rw [hU, top_le_iff, LinearMap.ker_eq_top, sub_eq_zero] at h1
   exact Units.ext h1
 
@@ -126,8 +126,8 @@ theorem mem_ker_conj (h g : LinearMap.GeneralLinearGroup F W) (u : W) :
     u ∈ LinearMap.ker (((h * g * h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) - 1) ↔
       ((h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u ∈
         LinearMap.ker ((g : W →ₗ[F] W) - 1) := by
-  rw [LinearMap.mem_ker, LinearMap.mem_ker, conj_sub_one, Module.End.mul_apply,
-    Module.End.mul_apply]
+  rw [LinearMap.mem_ker, LinearMap.mem_ker, conj_sub_one, mul_apply_eq_comp,
+    mul_apply_eq_comp]
   constructor
   · intro h1
     rw [← map_zero (h : W →ₗ[F] W)] at h1
@@ -253,7 +253,7 @@ theorem range_le_of_apply_ne [FiniteDimensional F W] {a : LinearMap.GeneralLinea
     (hinv : ∀ u ∈ U, (a : W →ₗ[F] W) u ∈ U) {e : W} (he : e ∈ U)
     (hae : ((a : W →ₗ[F] W) - 1) e ≠ 0) : LinearMap.range ((a : W →ₗ[F] W) - 1) ≤ U := by
   have h1 : ((a : W →ₗ[F] W) - 1) e ∈ U := by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact U.sub_mem (hinv e he) he
   rw [eq_span_of_finrank_eq_one ha (LinearMap.mem_range_self _ e) hae]
   exact (Submodule.span_singleton_le_iff_mem _ U).2 h1
@@ -336,7 +336,7 @@ theorem comp_le_ker [Finite H] {x y : LinearMap.GeneralLinearGroup F W} (hy : y 
     intro h3
     apply h1
     rintro _ ⟨w, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, h3, LinearMap.zero_apply]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, h3, LinearMap.zero_apply]
   exact hxy (hxa.trans (reach_symm hy ha (Relation.ReflTransGen.single ⟨hy, ha, h2⟩)))
 
 theorem range_le_or_le_ker [Finite H] {x y : LinearMap.GeneralLinearGroup F W}
@@ -435,7 +435,7 @@ theorem comp_le_of_range_le [FiniteDimensional F W] [Finite H]
       obtain ⟨e, he⟩ : ∃ e, ((a : W →ₗ[F] W) - 1) (((b : W →ₗ[F] W) - 1) e) ≠ 0 := by
         by_contra h
         push Not at h
-        exact hab.2.2 (LinearMap.ext fun e => by rw [Module.End.mul_apply, h e]; rfl)
+        exact hab.2.2 (LinearMap.ext fun e => by rw [mul_apply_eq_comp, h e]; rfl)
       exact range_le_of_apply_ne (finrank_range_of_mem_conjSet hrank ha.1) (hinv a ha)
         (hbU (LinearMap.mem_range_self _ e)) he
   refine iSup₂_le fun a ha => hall a ?_ ha
@@ -711,7 +711,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
         exact hw
       · intro h3
         apply hyw
-        rw [LinearMap.sub_apply, Module.End.one_apply, h3, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, h3, sub_self]
   refine ⟨s, hs, Wi, DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hind htop, hne,
     hpres, ?_, ?_, ?_, ?_, ?_, fun Ni hNi => ?_⟩
   ·
@@ -735,7 +735,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
     rw [h2] at h1
     have h4 : (⟨(x : W →ₗ[F] W) w, hxW⟩ : Wi i) = ⟨w, hw⟩ := e.injective (Subtype.ext h1)
     apply hxw
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact congrArg Subtype.val h4
   ·
     intro r W' hW'int hW'ne hW'inv hW'irr
@@ -829,7 +829,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
             (fun z hz => hΓkill k z hz.1 hz.2) hb w hw
         · have h1 := hnfix k hki w hw
           have h2 : (a : W →ₗ[F] W) w = w := closure_fixes (fun y hy u hu => by
-            rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+            rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
               hΓfix i y hy.1 hy.2 k hki u hu, sub_self]) ha w hw
           rw [mul_apply'] at h1
           exact injective_apply a (h1.trans h2.symm)
@@ -890,7 +890,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
       intro h4
       apply hxw
       have h5 : ((x : W →ₗ[F] W) - 1) w ∈ (Wi i).map ((x : W →ₗ[F] W) - 1) := ⟨w, hw, rfl⟩
-      rw [h4, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h5
+      rw [h4, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h5
       exact h5
     have h6 : finrank F ((Wi i).map ((x : W →ₗ[F] W) - 1)) ≠ 0 :=
       fun h7 => h3 (Submodule.finrank_eq_zero.1 h7)

@@ -72,7 +72,7 @@ theorem scalar_sq_eq_one_of_cartan_reflection_datum
     | one => intro u v; rfl
     | mul a b _ _ ha hb =>
       intro u v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hb]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
     | inv a _ ha =>
       intro u v
       change B (a.symm u) (a.symm v) = B u v

@@ -284,7 +284,7 @@ theorem hom2_surjective (hz : F.Rep z zD) (ht : F.Rep t tD) (he : F.Rep e eD) (h
 theorem homB_bijective (hz : F.Rep z zD) (ht : F.Rep t tD) (he : F.Rep e eD) (hx : F.Rep x xD)
     (K : Subgroup G) [Finite K] (hzK : z ∈ K) (htK : t ∈ K) (heK : e ∈ K) (hxK : x ∈ K)
     (hcard : Nat.card K ≤ 192)
-    [Finite (PresentedGroup {r : FreeGroup (Fin 4) | r ∈ relsB.map FreeGroup.mk})]
+    (hfinB : Finite (PresentedGroup {r : FreeGroup (Fin 4) | r ∈ relsB.map FreeGroup.mk}))
     (hPG : Nat.card (PresentedGroup {r : FreeGroup (Fin 4) | r ∈ relsB.map FreeGroup.mk}) ≤ 192) :
     Function.Bijective (F.homB hz ht he hx K hzK htK heK hxK) :=
   toSubgroup_bijective _ K _ bWord (F.lift_bWord_injective hz ht he hx) hcard hPG
@@ -292,7 +292,7 @@ theorem homB_bijective (hz : F.Rep z zD) (ht : F.Rep t tD) (he : F.Rep e eD) (hx
 theorem hom2_bijective (hz : F.Rep z zD) (ht : F.Rep t tD) (he : F.Rep e eD) (hx : F.Rep x xD)
     (hs : F.Rep s sD) (K : Subgroup G) [Finite K] (hzK : z ∈ K) (htK : t ∈ K) (heK : e ∈ K)
     (hxK : x ∈ K) (hsK : s ∈ K) (hcard : Nat.card K ≤ 960)
-    [Finite (PresentedGroup {r : FreeGroup (Fin 5) | r ∈ rels2.map FreeGroup.mk})]
+    (hfin2 : Finite (PresentedGroup {r : FreeGroup (Fin 5) | r ∈ rels2.map FreeGroup.mk}))
     (hPG : Nat.card (PresentedGroup {r : FreeGroup (Fin 5) | r ∈ rels2.map FreeGroup.mk}) ≤ 960) :
     Function.Bijective (F.hom2 hz ht he hx hs K hzK htK heK hxK hsK) :=
   toSubgroup_bijective _ K _ h2Word (F.lift_h2Word_injective hz ht he hx hs) hcard hPG

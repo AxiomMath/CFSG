@@ -119,7 +119,7 @@ theorem exists_markedWeyl_ggAutomizer {τ : Tag} {p : ℕ} [Fact p.Prime] (hp : 
       rw [hs, ofAdd_toAdd, MulEquiv.apply_symm_apply]
     rw [← hb, hρ_apply, hφg, heT_apply, hv]
   have hgens : ρ.range = Subgroup.closure (Set.range fun i => ρ (simple τ i)) := by
-    rw [MonoidHom.range_eq_map, ← (coxeterSystem τ).subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← (coxeterSystem τ).subgroupClosure_range_simple,
       MonoidHom.map_closure]
     apply congrArg Subgroup.closure
     ext x

@@ -283,7 +283,7 @@ theorem Hyp.mul_self_ne_t_mul (hd : d.Hyp) {x a : G} (hx : x ∈ d.B₅) (ha : a
   have hwB : w ∈ d.B₅ := mul_mem (mul_mem hy hx) (inv_mem hy)
   have hwt : w ∈ centralizer ({d.t} : Set G) := by
     rw [mem_centralizer_singleton_iff, ← hw2]
-    group
+    exact (Commute.refl w).mul_right (Commute.refl w)
   have hwB₃ : w ∈ d.B₃ := hB₃ ▸ Subgroup.mem_inf.2 ⟨hwB, hwt⟩
   have := hd.square_mem_A₁_of_mem_B₃ hwB₃
   rw [hw2] at this

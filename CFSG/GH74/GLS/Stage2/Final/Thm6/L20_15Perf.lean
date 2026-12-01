@@ -135,7 +135,7 @@ theorem not_cyclic_sylow_of_perfect (hperf : commutator X = ⊤) (P : Sylow 2 X)
   have hkerTop : f.ker = ⊤ := by
     apply top_unique
     rw [← hperf]
-    exact Abelianization.commutator_subset_ker (A := P) f
+    exact Group.Abelianization.commutator_le_ker (A := P) f
   have hdisjoint : Disjoint (P : Subgroup X) ⊤ := by
     have h := hcomplement.disjoint.symm
     rwa [hkerTop] at h

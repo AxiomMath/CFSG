@@ -57,7 +57,7 @@ theorem comm_Dγ_ne_bot_F4 (D : Good_F4 C γ γ' g e₁ e₂ b) :
     refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun he => ?_
     have h := D.mγ
     rw [he] at h
-    simp [mIdx] at h
+    simp [mIdx, Nat.padicValNat_def] at h
   obtain ⟨δ, δ', k, y, sk, -, -, hUδ, hUH, hDHk, hDδk⟩ :=
     C.h98.exists_symmetric_setup D.s (C.h98.not_Vγ_le_ballStab_of_lt D.s hlt)
   have hmγk : mIdx (F8.Uγ V H (k : G)) (F8.Dγ V (fsuV1 T V) H (k : G)) = 1 := by

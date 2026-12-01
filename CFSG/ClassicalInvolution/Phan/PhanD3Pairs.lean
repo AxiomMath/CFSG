@@ -46,9 +46,12 @@ theorem mem_inf01 (x : Fin 4 ⊕ Fin 4 → F) :
       first | linear_combination c0 | linear_combination -c0 | linear_combination c1
   · rintro ⟨a, b, rfl⟩
     rw [La_neg_one_frame0, La_neg_one_frame1]
-    refine ⟨?_, ?_⟩ <;>
+    refine ⟨?_, ?_⟩
     · ext s
-      rcases s with i | i <;> fin_cases i <;> simp; try field_simp
+      rcases s with i | i <;> fin_cases i <;> simp
+    · ext s
+      rcases s with i | i <;> fin_cases i <;> simp
+      field_simp
 
 include hε h4 h2 in
 theorem mem_inf12 (x : Fin 4 ⊕ Fin 4 → F) :
@@ -78,9 +81,12 @@ theorem mem_inf12 (x : Fin 4 ⊕ Fin 4 → F) :
         linear_combination -c3
   · rintro ⟨a, b, rfl⟩
     rw [La_neg_one_frame2, La_neg_one_frame1]
-    refine ⟨?_, ?_⟩ <;>
+    refine ⟨?_, ?_⟩
     · ext s
-      rcases s with i | i <;> fin_cases i <;> simp; try field_simp
+      rcases s with i | i <;> fin_cases i <;> simp
+      field_simp
+    · ext s
+      rcases s with i | i <;> fin_cases i <;> simp
 
 omit h4 in
 @[expose] def mapB (ε : F) : (F × F) →ₗ[F] (Fin 4 ⊕ Fin 4 → F) where
@@ -92,7 +98,7 @@ omit h4 in
   map_smul' c p := by
     ext s
     rcases s with i | i <;> fin_cases i <;> simp
-    all_goals ring
+    ring
 
 omit h4 in
 @[expose] def mapC (ε : F) : (F × F) →ₗ[F] (Fin 4 ⊕ Fin 4 → F) where
@@ -100,11 +106,11 @@ omit h4 in
   map_add' p q := by
     ext s
     rcases s with i | i <;> fin_cases i <;> simp
-    all_goals ring
+    ring
   map_smul' c p := by
     ext s
     rcases s with i | i <;> fin_cases i <;> simp
-    all_goals ring
+    ring
 
 omit h4 in
 theorem mapB_injective : Function.Injective (mapB ε) := by

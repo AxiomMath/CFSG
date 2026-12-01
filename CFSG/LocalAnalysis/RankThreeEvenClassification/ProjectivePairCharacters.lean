@@ -42,17 +42,17 @@ theorem projective_plane_pointwise_pair_embeds_units {field : Type u} {space : T
   have hfirstScalar : ∀ member : liftSubgroup,
       ∃ scalar : field, linearAction member first.rep = scalar • first.rep := by
     intro member
-    apply (projective_fixed_point_iff_eigenvector (linearAction member) first.rep first.rep_nonzero).mp
+    apply (projective_fixed_point_iff_eigenvector (linearAction member) first.rep first.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep, hprojectiveEq] using (hfixed (projection member)).1
   have hsecondScalar : ∀ member : liftSubgroup,
       ∃ scalar : field, linearAction member second.rep = scalar • second.rep := by
     intro member
-    apply (projective_fixed_point_iff_eigenvector (linearAction member) second.rep second.rep_nonzero).mp
+    apply (projective_fixed_point_iff_eigenvector (linearAction member) second.rep second.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep, hprojectiveEq] using (hfixed (projection member)).2
   obtain ⟨firstCharacter, hfirstCharacter⟩ :=
-    invariant_eigenline_has_character linearAction first.rep first.rep_nonzero hfirstScalar
+    invariant_eigenline_has_character linearAction first.rep first.rep_ne_zero hfirstScalar
   obtain ⟨secondCharacter, hsecondCharacter⟩ :=
-    invariant_eigenline_has_character linearAction second.rep second.rep_nonzero hsecondScalar
+    invariant_eigenline_has_character linearAction second.rep second.rep_ne_zero hsecondScalar
   let ratio := firstCharacter / secondCharacter
   have hindependent := (LinearIndependent.pair_iff.mp
     (distinct_projective_representatives_independent first second hne))

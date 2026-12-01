@@ -304,7 +304,7 @@ theorem exists_twLine_frames_h0 {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
     have hcC : (c : ModGL TwistTag.E6.tag K) ∈ twistedE6RootGroup K σ ⊓
         Subgroup.centralizer ({h₀} : Set (ModGL TwistTag.E6.tag K)) := by
       refine Subgroup.mem_inf.2 ⟨c.2, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h := congrArg Subtype.val hc
       simpa [hsh] using h
     obtain ⟨m, hm⟩ := hcr

@@ -181,7 +181,7 @@ theorem pCore_le_ker_of_isSz
       · exfalso
         have htop : IsPGroup 2 (⊤ : Subgroup φ.range) := h ▸ hP2.map ψ
         have hnil : Group.IsNilpotent ↥(⊤ : Subgroup φ.range) := htop.isNilpotent
-        have hsolvTop : Group.IsSolvable ↥(⊤ : Subgroup φ.range) := IsNilpotent.to_isSolvable
+        have hsolvTop : Group.IsSolvable ↥(⊤ : Subgroup φ.range) := Group.IsNilpotent.to_isSolvable
         let t : ↥(⊤ : Subgroup φ.range) →* ↥φ.range := Subgroup.topEquiv.toMonoidHom
         have ht : Function.Surjective t := Subgroup.topEquiv.surjective
         have hsolv : Group.IsSolvable ↥φ.range := Group.isSolvable_of_surjective ht

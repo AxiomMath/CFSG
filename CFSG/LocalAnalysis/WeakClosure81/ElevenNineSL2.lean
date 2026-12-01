@@ -74,7 +74,7 @@ theorem eleven_nine_sl2_exists_scalar {p : Projectivization F (Fin 2 → F)}
     ∃ a : F, ∀ w ∈ p.submodule, g • w = a • w := by
   obtain ⟨v, hv, hpv⟩ : ∃ v : Fin 2 → F, ∃ hv : v ≠ 0,
       p = Projectivization.mk F v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   subst hpv
   have hgp : g • Projectivization.mk F v hv = Projectivization.mk F v hv :=
     mem_normalizer_rootGrp_iff.mp hg
@@ -109,7 +109,7 @@ theorem eleven_nine_sl2_scalar_ne_zero {p : Projectivization F (Fin 2 → F)}
     eleven_nine_sl2_scalar g hg ≠ 0 := by
   obtain ⟨v, hv, hpv⟩ : ∃ v : Fin 2 → F, ∃ hv : v ≠ 0,
       p = Projectivization.mk F v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   subst hpv
   intro h0
   have hmem : v ∈ (Projectivization.mk F v hv).submodule := by
@@ -127,7 +127,7 @@ theorem eleven_nine_sl2_scalar_eq_one_iff {p : Projectivization F (Fin 2 → F)}
     eleven_nine_sl2_scalar g hg = 1 ↔ g ∈ rootGrp p := by
   obtain ⟨v, hv, hpv⟩ : ∃ v : Fin 2 → F, ∃ hv : v ≠ 0,
       p = Projectivization.mk F v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   subst hpv
   have hmem : v ∈ (Projectivization.mk F v hv).submodule := by
     rw [Projectivization.submodule_mk]; exact Submodule.mem_span_singleton_self v
@@ -139,7 +139,7 @@ theorem eleven_nine_sl2_scalar_eq_one_iff {p : Projectivization F (Fin 2 → F)}
   · intro hgroot
     have hsc := eleven_nine_sl2_scalar_smul g hg hmem
     have hfix : g • v = v := by
-      refine Matrix.SpecialLinearGroup.lineStab_fix_of_span v hv g ?_
+      refine Matrix.SpecialLinearGroup.lineStab_fix_of_span v g ?_
       unfold rootGrp at hgroot
       rwa [Projectivization.submodule_mk] at hgroot
     have hsub : (eleven_nine_sl2_scalar g hg - 1) • v = 0 := by
@@ -157,7 +157,7 @@ theorem eleven_nine_sl2_scalar_mul {p : Projectivization F (Fin 2 → F)}
       eleven_nine_sl2_scalar g hg * eleven_nine_sl2_scalar h hh := by
   obtain ⟨v, hv, hpv⟩ : ∃ v : Fin 2 → F, ∃ hv : v ≠ 0,
       p = Projectivization.mk F v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   subst hpv
   have hmem : v ∈ (Projectivization.mk F v hv).submodule := by
     rw [Projectivization.submodule_mk]; exact Submodule.mem_span_singleton_self v

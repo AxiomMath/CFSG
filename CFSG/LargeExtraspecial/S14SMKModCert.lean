@@ -80,7 +80,7 @@ theorem tvEquiv_tvEquiv {k : ℕ} (hk : k < 693) (v : V) : tvEquiv k (tvEquiv k 
 theorem tvEquiv_comm_tvP {k : ℕ} (hk : k < 693) (p : Fin 693) (v : V) :
     tvEquiv k (tvEquiv p.val v) = tvEquiv (tvP ⟨k, hk⟩ p).val (tvEquiv k v) := by
   have e : (tvP ⟨k, hk⟩ p).val = ptImg k p.val := tvP_val _ _
-  rw [e, ← tvEquiv_conj hk p.2, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [e, ← tvEquiv_conj hk p.2, mul_apply_eq_comp, mul_apply_eq_comp,
     tvEquiv_tvEquiv hk]
 
 end Step

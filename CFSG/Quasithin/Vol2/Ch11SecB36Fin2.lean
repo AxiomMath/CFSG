@@ -54,7 +54,7 @@ theorem false_of_VH_two (hFV : FactsVM) (hFL : FactsL2) (hG16 : ASInputs.AS_G_1_
       rw [e] at h1
       exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
     unfold E3.mQuot
-    rw [h2, padicValNat.prime_pow]
+    rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   obtain ⟨s, W', hW'1, hW'2, hW'3, hW'4⟩ := hG16 (IntMod VH hVHel) IntMod.sq_eq_one
     (autI hVHel K) (autI hVHel B) (2 * n) (by omega) hGm hBS hgen hfix

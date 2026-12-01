@@ -30,7 +30,7 @@ theorem stmt6_1_13_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) (hE612 : Ch6
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrel
     have hjn : j = n := by
       unfold mQuot at hmU
-      rw [hj, padicValNat.prime_pow] at hmU
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hmU
       exact hmU
     have h1 := card_mul_relIndex_of_le hUV
     rw [hj, hjn, hVcard] at h1

@@ -30,7 +30,6 @@ theorem noSylowNormalizesTwo_E6 {K : Type} [Field K] [Finite K] [CharP K 2] {p :
     (he : orderOf ((Nat.card K : ℕ) : ZMod p) = 6) :
     NoSylowNormalizesTwo p (adjointGroup Tag.E6 K) := by
   classical
-  have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
   have hB : 12 < p * 6 := by omega
   refine noSylowNormalizesTwo_adjoint_of_chains .E6 hp (by omega) hpK he excE6Full
     parabolicSum_E6_univ_eq excE6Mask excE6Fac excE6Mask_cover parabolicSum_E6_coat_eq ?_ ?_ ?_
@@ -93,7 +92,6 @@ theorem noSylowNormalizesTwo_E8 {K : Type} [Field K] [Finite K] [CharP K 2] {p :
     (he : orderOf ((Nat.card K : ℕ) : ZMod p) = e) (h : e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12) :
     NoSylowNormalizesTwo p (adjointGroup Tag.E8 K) := by
   classical
-  have : Fintype (WeylGroup .E8) := Fintype.ofFinite _
   have hep : e < p := orderOf_lt_prime hp hpK he
   have hp6 : p ≠ 6 := by
     rintro rfl

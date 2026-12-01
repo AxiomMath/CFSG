@@ -137,11 +137,11 @@ theorem psl2FieldAut_mk_uSL {F : Type*} [Field F] {w : F} (hw : 2 * (w * w) = 1)
     · left
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [h, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        simp [h, Matrix.SpecialLinearGroup.map_apply_coe]
     · right
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [h, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+        simp [h, Matrix.SpecialLinearGroup.map_apply_coe,
           Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
   rw [psl2FieldAut_apply]
   change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center _) (uSL w hw)) = _

@@ -144,7 +144,7 @@ theorem not_isPerfect_pgl2
   let : CommGroup (Matrix.ProjGenLinGroup (Fin 2) F ⧸ R) := IsCyclic.commGroup
   have hle : commutator (Matrix.ProjGenLinGroup (Fin 2) F) ≤ R := by
     simpa only [QuotientGroup.ker_mk'] using
-      Abelianization.commutator_subset_ker (QuotientGroup.mk' R)
+      Group.Abelianization.commutator_le_ker (QuotientGroup.mk' R)
   rw [@Group.IsPerfect.commutator_eq_top _ _ hperf, top_le_iff] at hle
   rw [hle, Subgroup.index_top] at hidx
   omega
@@ -152,7 +152,7 @@ theorem not_isPerfect_pgl2
 private theorem not_isPerfect_of_surjective_comm {X A : Type*} [Group X] [CommGroup A]
     [Nontrivial A] (φ : X →* A) (hφ : Function.Surjective φ) : ¬ Group.IsPerfect X := by
   intro hperf
-  have hle := Abelianization.commutator_subset_ker φ
+  have hle := Group.Abelianization.commutator_le_ker φ
   rw [@Group.IsPerfect.commutator_eq_top _ _ hperf, top_le_iff] at hle
   obtain ⟨a, ha⟩ := exists_ne (1 : A)
   obtain ⟨x, rfl⟩ := hφ a
@@ -568,7 +568,7 @@ theorem exists_perfect_section {B M : Type*} [Group B] [Group M] [Finite B]
     exact ⟨⟨b, hq⟩, rfl⟩
   obtain ⟨⟨k, hk, -⟩, -, hPperf, -⟩ := CFSG.perfect_residual_characterization (G := T)
   have hPmap : (CFSG.perfectResidual T).map ηT = ⊤ := by
-    rw [hk, map_derivedSeries_eq hηT, Group.IsPerfect.derivedSeries_eq_top]
+    rw [hk, Subgroup.map_derivedSeries_eq hηT, Group.IsPerfect.derivedSeries_eq_top]
   let Y : Subgroup B := (CFSG.perfectResidual T).map T.subtype
   have hYT : Y ≤ T := Subgroup.map_subtype_le _
   have hYperf : Group.IsPerfect Y := Group.IsPerfect.map T.subtype

@@ -63,17 +63,18 @@ theorem eq_of_card_statedSL3_eq {F F' : Type} [Field F] [Fintype F] [Field F'] [
   have hv : ∀ {a : ℕ}, 1 ≤ a →
       padicValNat 2 ((2 ^ a) ^ 3 * ((2 ^ a) ^ 3 - 1) * ((2 ^ a) ^ 2 - 1)) = 3 * a := by
     intro a ha
+    rw [Nat.padicValNat_def]
     have h3 := odd_pow_sub_one_two_pow (k := 3) ha (by norm_num)
     have h2 := odd_pow_sub_one_two_pow (k := 2) ha (by norm_num)
     have hne3 : (2 ^ a) ^ 3 - 1 ≠ 0 := Nat.pos_iff_ne_zero.1 h3.pos
     have hne2 : (2 ^ a) ^ 2 - 1 ≠ 0 := Nat.pos_iff_ne_zero.1 h2.pos
     have e : (2 ^ a) ^ 3 = 2 ^ (3 * a) := by rw [← pow_mul, mul_comm]
-    rw [padicValNat.mul (by positivity) hne2, padicValNat.mul (by positivity) hne3,
-      padicValNat.eq_zero_of_not_dvd
+    rw [Nat.multiplicity_mul (by positivity) hne2, Nat.multiplicity_mul (by positivity) hne3,
+      multiplicity_eq_zero_of_not_dvd
         (fun hd => (Nat.not_even_iff_odd.2 h3) (even_iff_two_dvd.2 hd)),
-      padicValNat.eq_zero_of_not_dvd
+      multiplicity_eq_zero_of_not_dvd
         (fun hd => (Nat.not_even_iff_odd.2 h2) (even_iff_two_dvd.2 hd)),
-      e, padicValNat.prime_pow]
+      e, Nat.multiplicity_prime_pow]
     ring
   have := congrArg (padicValNat 2) h
   rw [hv hm, hv hm'] at this

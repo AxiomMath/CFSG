@@ -185,7 +185,7 @@ theorem zpowers_sup_barSub_le_centralizer {X CU J : Subgroup G} {t : G}
     obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.1 hg
     have hj' : (j : G) ∈ J := mem_subgroupOf.1 hj
     refine ⟨mem_centralizer_singleton_iff.2 ?_, mem_centralizer_iff.2 fun h hh => ?_⟩
-    · rw [← map_mul, ← map_mul]
+    · rw [commute_iff_eq, ← map_mul, ← map_mul]
       refine barMap_eq_iff.2 ?_
       change ((j : G) * t)⁻¹ * (t * (j : G)) ∈ X
       rw [htJ _ hj', inv_mul_cancel]

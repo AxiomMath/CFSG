@@ -30,7 +30,7 @@ theorem hom_eq_of_central_ker_perfect [Group.IsPerfect G] {θ : X →* P}
           _ = ((b x)⁻¹ * a x) * (b y)⁻¹ * a y := by rw [hc ((b y)⁻¹)]
           _ = ((b x)⁻¹ * a x) * ((b y)⁻¹ * a y) := by group }
   have hz : ∀ x, z x = 1 := fun x => by
-    have h1 : x ∈ z.ker := Abelianization.commutator_subset_ker z
+    have h1 : x ∈ z.ker := Group.Abelianization.commutator_le_ker z
       (by rw [Group.IsPerfect.commutator_eq_top]; exact Subgroup.mem_top x)
     exact MonoidHom.mem_ker.mp h1
   refine MonoidHom.ext fun x => ?_

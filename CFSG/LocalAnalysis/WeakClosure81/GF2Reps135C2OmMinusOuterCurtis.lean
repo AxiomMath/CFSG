@@ -118,7 +118,7 @@ theorem omMinus_two_mu_ne_zero {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (isCurtisType_omMinus_two_trivial (hirrQ := hirrQ) hχ)
   obtain ⟨g, hg⟩ := hρ1
   refine hg (LinearMap.ext fun v => β.injective ?_)
-  rw [hβ g v, Representation.trivial_apply, Module.End.one_apply]
+  rw [hβ g v, Representation.trivial_apply, one_apply_eq_self]
 
 theorem omMinus_two_mu_ne_natural (hK : Nat.card K = 2) {V : Type} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) (spinGroup (quadMinus 4 K b c)) V}

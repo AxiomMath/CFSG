@@ -1547,7 +1547,7 @@ public theorem centralizes_of_subnormal_selfCentralizing_coprime
             P ≤ Subgroup.centralizer (K' : Set G) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro K' hcard hPK' H' hHsn hPH hself' hcop' hsolv'
       by_cases hnorm : H'.Normal
       · have hmap_le : H'.map K'.subtype ≤ K' := Subgroup.map_subtype_le (H := K') H'

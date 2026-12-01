@@ -238,12 +238,12 @@ theorem apply_eq_of_range_sub_one_le (hb : b.IsAlt) (hnd : b.Nondegenerate)
       conv_lhs => rw [← hff v]
       exact hiso w (f v)
     have h3 : b ((f - 1) w) v = b w ((f - 1) v) := by
-      rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+      rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
         LinearMap.BilinForm.sub_left, LinearMap.BilinForm.sub_right, hiso']
     rw [h3]
     exact hb.isRefl _ _ (h1 v)
   have h3 := hnd.1 _ h2
-  rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h3
+  rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h3
 
 theorem exists_lagrangian_mem_pointwiseStabilizer (hb : b.IsAlt) (hnd : b.Nondegenerate)
     (hV : finrank (ZMod 2) V = 6) (x : bilinIsometryGroup b) (hx : x ^ 2 = 1) :

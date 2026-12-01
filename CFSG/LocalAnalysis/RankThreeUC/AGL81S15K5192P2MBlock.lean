@@ -63,7 +63,7 @@ theorem eq_oddHull_of_isSubnormal {Y : Type} [Group Y] [Finite Y] {P : Subgroup 
     rw [Subgroup.subgroupOf_self] at h1
     have h2 := h1.map ψ
     rwa [Subgroup.map_top_of_surjective ψ hψ] at h2
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases hsn.eq_bot_or_top with hbot | htop
   · refine absurd (le_bot_iff.1 (hodd.trans ((Subgroup.closure_le _).2 fun x hx => ?_))) hne
     have h1 : ψ ⟨x, hHK hx.1⟩ ∈ (H.subgroupOf (oddHull P)).map ψ := ⟨⟨x, hHK hx.1⟩, hx.1, rfl⟩

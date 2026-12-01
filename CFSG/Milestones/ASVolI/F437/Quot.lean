@@ -144,7 +144,7 @@ theorem burnsideF437_mem_normalizer_of_map {Gp : Subgroup E} [Gp.Normal] (hsq : 
       rw [← burnsideF437_q_ker, MonoidHom.mem_ker, map_mul, map_inv, hxe, inv_mul_cancel]
     have hkG : ((x'⁻¹ * (g * ⟨y, hyE⟩ * g⁻¹) : ↥(f437Ebar fb)) : E) ∈ Gp := by
       have h2 : ((g : E) * y * (g : E)⁻¹) ∈ Gp :=
-        Subgroup.Normal.conj_mem inferInstance y (hXG hy) g
+        Subgroup.Normal.conj_mem (H := Gp) y (hXG hy) g
       have h3 : ((x' : E))⁻¹ ∈ Gp := Gp.inv_mem (hXG hx')
       simpa [mul_assoc] using Gp.mul_mem h3 h2
     have h4 := burnsideF437_eq_one_of_mem hsq hfG hk hkG
@@ -334,7 +334,7 @@ theorem burnsideF437_quotientAssembly [Gp.Normal] (hfbM : fb ∈ M₁ ⊓ M₂) 
       have hkG : (((⟨d, hd.2⟩ * e * (⟨d, hd.2⟩ : ↥(f437Ebar fb))⁻¹ * e⁻¹ :
           ↥(f437Ebar fb))) : E) ∈ Gp := by
         have h2 : (e : E) * d⁻¹ * (e : E)⁻¹ ∈ Gp :=
-          Subgroup.Normal.conj_mem inferInstance _ (Gp.inv_mem hd.1) e
+          Subgroup.Normal.conj_mem (H := Gp) _ (Gp.inv_mem hd.1) e
         have := Gp.mul_mem hd.1 h2
         simpa [mul_assoc] using this
       have h3 := congrArg Subtype.val (burnsideF437_eq_one_of_mem hsq hfG hk hkG)

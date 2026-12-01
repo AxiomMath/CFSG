@@ -68,9 +68,9 @@ theorem complement_normal {p : ℕ} [Fact p.Prime] (P E : Subgroup H) [P.Normal]
 
 @[expose] def normalSubgroupConj (E : Subgroup H) [E.Normal] (h : H) : E ≃* E where
   toFun x := ⟨h * (x : H) * h⁻¹,
-    Subgroup.Normal.conj_mem (inferInstance : E.Normal) (x : H) x.property h⟩
+    Subgroup.Normal.conj_mem (H := E) (x : H) x.property h⟩
   invFun x := ⟨h⁻¹ * (x : H) * h, by
-    have hmem := Subgroup.Normal.conj_mem (inferInstance : E.Normal) (x : H) x.property h⁻¹
+    have hmem := Subgroup.Normal.conj_mem (H := E) (x : H) x.property h⁻¹
     simpa only [inv_inv] using hmem⟩
   left_inv x := Subtype.ext (by dsimp; group)
   right_inv x := Subtype.ext (by dsimp; group)

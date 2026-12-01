@@ -550,7 +550,9 @@ theorem false_of_field_host_central_normal (hcat : L3TwoPowProperFixedCatalog)
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
     obtain ⟨a, b, hab⟩ := hL.1.2.2
-    have h' : a = b := Subsingleton.elim a b
+    have hquot : Subsingleton (↥L ⧸ center ↥L) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (center ↥L))
+    have h' : a = b := @Subsingleton.elim _ hquot a b
     exact hab (by rw [h'])
   have : Group.IsPerfect ↥L := hL.1.1
   have : Nontrivial ↥L := hntL

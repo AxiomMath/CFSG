@@ -15,7 +15,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B.Short CFSG.Monster.B Matrix
 
 theorem mul_apply_B (f g : SpaceB ≃ₗ[ℚ] SpaceB) (x : SpaceB) : (f * g) x = f (g x) :=
-  LinearEquiv.mul_apply f g x
+  mul_apply_eq_comp f g x
 
 theorem ext_tbasis {f g : SpaceB ≃ₗ[ℚ] SpaceB} (h : ∀ x, f (tbasis x) = g (tbasis x)) : f = g :=
   tbasis.ext' h

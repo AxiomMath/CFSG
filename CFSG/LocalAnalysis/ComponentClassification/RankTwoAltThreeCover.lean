@@ -79,7 +79,7 @@ theorem pow_index_eq_one_of_isPerfect (hP : commutator P = ⊤) (H : Subgroup P)
     rw [mul_assoc, ← mem_center_iff.1 (pow_mem hz k) g₀, ← mul_assoc, inv_mul_cancel, one_mul]
   have h := MonoidHom.transfer_eq_pow (MonoidHom.id H) z key
   have h1 : MonoidHom.transfer (MonoidHom.id H) z = 1 := by
-    have hle := Abelianization.commutator_subset_ker (MonoidHom.transfer (MonoidHom.id H))
+    have hle := Group.Abelianization.commutator_le_ker (MonoidHom.transfer (MonoidHom.id H))
     rw [hP] at hle
     exact hle (mem_top z)
   rw [h1, MonoidHom.id_apply] at h

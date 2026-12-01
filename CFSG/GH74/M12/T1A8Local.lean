@@ -98,6 +98,7 @@ theorem cent_inv_facts [Finite G] (hyp : Asc03Hyp G z) {y : G} {K₁ K₂ : Subg
   have hmemC : ∀ x : G, x ∈ C ↔ x ∈ ascQ z ∧ x * v = v * x := by
     intro x
     rw [hCdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hφC : ∀ k : ↥K₁, φ k ∈ C := by
     intro k
     rw [hmemC, hφ]
@@ -287,6 +288,7 @@ theorem a8_local [Finite G] (hyp : Asc03Hyp G z)
   have hmemC : ∀ x : G, x ∈ C ↔ x ∈ ascQ z ∧ x * v₀ = v₀ * x := by
     intro x
     rw [hCdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hsC : s ∈ C := (hmemC s).2 ⟨hsQ, (hEg.central v₀ hv₀Qg).symm⟩
   have hEC : E ≠ C := by
     intro h

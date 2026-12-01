@@ -40,12 +40,12 @@ theorem eq_one_of_pow_seven_eq_one_of_fixed_singular {V : Type}
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, hgy, map_nsmul, hxC',
+        rw [pow_succ', mul_apply_eq_comp, ih, map_add, hgy, map_nsmul, hxC',
           add_nsmul, one_nsmul]
         abel
     have h7iter := hiter 7
     rw [h7] at h7iter
-    simp only [LinearEquiv.coe_one, id_eq] at h7iter
+    simp only [FunLike.coe_one_eq_id, id_eq] at h7iter
     have h7x : (7 : ℕ) • x = x := by
       rw [← Nat.cast_smul_eq_nsmul (R := ZMod 2) 7 x,
         show ((7 : ℕ) : ZMod 2) = 1 by decide, one_smul]
@@ -117,7 +117,7 @@ theorem eq_one_of_pow_seven_eq_one_of_fixed_singular {V : Type}
     | zero => intro e x; simp
     | succ n ih =>
       intro e x
-      rw [pow_succ', Equiv.Perm.mul_apply, ih e, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', Equiv.Perm.mul_apply, ih e, pow_succ', mul_apply_eq_comp]
       rfl
   have hσ7 : (g.toEquiv : Equiv.Perm V) ^ 7 = 1 := by
     ext x
@@ -168,7 +168,7 @@ theorem eq_one_of_pow_seven_eq_one_of_fixed_singular {V : Type}
         intro z
         rw [pow_succ', Equiv.Perm.mul_apply]
         change g (((σ' ^ n) z : Z) : V) = _
-        rw [ih z, pow_succ', LinearEquiv.mul_apply]
+        rw [ih z, pow_succ', mul_apply_eq_comp]
     have hσ'7 : σ' ^ 7 = 1 := by
       ext z
       rw [hpow 7 z, h7]

@@ -65,7 +65,9 @@ theorem key_specialFactor {g : GL (Fin n) K}
     ∃ s ∈ specialFactor g h, ∀ m ∈ specialFactor g h, slConjugation n K h' m = s * m * s⁻¹ := by
   have hHc : glA h' ∈ gl_centralizer (glA g) := by
     show glA h' ∈ Subgroup.centralizer ({glA g} : Set _)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show glA h' * glA g = glA g * glA h'
+    rw [← map_mul, ← map_mul, hcomm]
   have hH3 : ∀ v, (((glA h') ^ 3 : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) v = (ν : K) • v := by
     intro v

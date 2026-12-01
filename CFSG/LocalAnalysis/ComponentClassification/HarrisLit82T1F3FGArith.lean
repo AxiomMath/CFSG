@@ -29,7 +29,7 @@ theorem ordProj_three_sq_pow_sub_one (hQ2 : 2 ≤ Q) (hQ : ¬ 3 ∣ Q) {m : ℕ}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : 1 < Q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have hx : ¬ 3 ∣ Q ^ 2 := fun h => hQ (Nat.prime_three.dvd_of_dvd_pow h)
-  have h := padicValNat.pow_sub_pow (p := 3) (x := Q ^ 2) (y := 1) (by decide) h1
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := Q ^ 2) (y := 1) (by decide) h1
     (three_dvd_sq_sub_one hQ) hx hm
   rw [one_pow] at h
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,

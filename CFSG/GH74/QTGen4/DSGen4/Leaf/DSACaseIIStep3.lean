@@ -39,17 +39,22 @@ private theorem dsa3_mem_normalizer_sup {G : Type} [Group G] {g : G} {H K : Subg
   F1.le_normalizer_sup (X := Subgroup.zpowers g) (Subgroup.zpowers_le.mpr hH)
     (Subgroup.zpowers_le.mpr hK) (Subgroup.mem_zpowers g)
 
-theorem leafDSACaseIIStep3 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [DSLeaf LeafDSACaseIIQQ] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM3] [DSLeaf LeafM5] [DSLeaf LeafFrattiniChief] [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafSylowS] : LeafDSACaseIIStep3 := by
+theorem leafDSACaseIIStep3 (hDSANoField : DSLeaf LeafDSANoField)
+    (hDSACaseIIOmega : DSLeaf LeafDSACaseIIOmega) (hDSACaseIIQQ : DSLeaf LeafDSACaseIIQQ)
+    (hZiStructure : DSLeaf LeafZiStructure) (hZiChief : DSLeaf LeafZiChief)
+    (hM3 : DSLeaf LeafM3) (hM5 : DSLeaf LeafM5) (_hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) (hSylowS : DSLeaf LeafSylowS) :
+    LeafDSACaseIIStep3 := by
   intro G _ _ L1 L2 S h c2 c1
   have hG : CFSG.GH74.Gen4 G := Finite4.gen4
-  obtain ⟨hdec1, hdec2, hBN⟩ := dsa_no_field h
+  obtain ⟨hdec1, hdec2, hBN⟩ := dsa_no_field hDSANoField h
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, hBN⟩
-  obtain ⟨-, -, -, -, -, hZiN, -⟩ := zi_structure hZS
-  obtain ⟨hA5, hZiEq, hZS_eq, -⟩ := zi_chief hZS (CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 hG h.hyp.hyp.h1 h.ns1) c1
-  obtain ⟨-, hOmFr⟩ := dsa_case_ii_omega h c2 c1
-  have hQQ : dsQ L1 L2 S ⊔ dsQ L2 L1 S = S := dsa_case_iiqq h c2 c1
-  obtain ⟨-, -, hQ1S⟩ := sylow_s h.hyp
-  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s h.hyp.symm).2.2
+  obtain ⟨-, -, -, -, -, hZiN, -⟩ := zi_structure hZiStructure hZS
+  obtain ⟨hA5, hZiEq, hZS_eq, -⟩ := zi_chief hZiChief hZS (CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 hG h.hyp.hyp.h1 h.ns1) c1
+  obtain ⟨-, hOmFr⟩ := dsa_case_ii_omega hDSACaseIIOmega h c2 c1
+  have hQQ : dsQ L1 L2 S ⊔ dsQ L2 L1 S = S := dsa_case_iiqq hDSACaseIIQQ h c2 c1
+  obtain ⟨-, -, hQ1S⟩ := sylow_s hSylowS h.hyp
+  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hSylowS h.hyp.symm).2.2
   have hOmC : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ centerOf (dsQ L1 L2 S) :=
     (Subgroup.closure_le _).2 fun x hx => hx.1
   have hZ1Q1 : dsZi L1 S ≤ dsQ L1 L2 S := by
@@ -88,9 +93,9 @@ theorem leafDSACaseIIStep3 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [
     CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 hG h.hyp.hyp.h2 h.ns2
   have hnat_case : NatSec L1 ⊥ (dsZi L1 S) → dsZi L1 S ≤ dsQ L2 L1 S := by
     intro hnat
-    obtain ⟨-, -, hcent, -, -⟩ := (m3 hA5 hT1).1 hnat
+    obtain ⟨-, -, hcent, -, -⟩ := (m3 hM3 hA5 hT1).1 hnat
     intro z hz
-    refine frattini_faithful hC2 z (hSP2 (hZ1S hz)) (fun q hq => ?_)
+    refine frattini_faithful hFrattiniFaithful hC2 z (hSP2 (hZ1S hz)) (fun q hq => ?_)
     have hqS : q ∈ S := hQ2S hq
     have hqS' : q ∈ S ⊓ L1 ⊔ dsQ L1 L2 S :=
       (congrArg (fun T : Subgroup G => q ∈ T) hdec1).mp hqS
@@ -121,7 +126,7 @@ theorem leafDSACaseIIStep3 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [
     exact hOmFr hfZ
   have horth_case : ¬ NatSec L1 ⊥ (dsZi L1 S) → dsZi L1 S ≤ dsQ L2 L1 S := by
     intro hnat
-    obtain ⟨-, -, h8, -⟩ := (m3 hA5 hT1).2 hnat
+    obtain ⟨-, -, h8, -⟩ := (m3 hM3 hA5 hT1).2 hnat
     rw [Subgroup.relIndex_bot_left, sup_bot_eq] at h8
     have hC_le : ⁅dsZi L1 S, S ⊓ L1⁆ ≤ dsQ L2 L1 S ⊓ dsZi L1 S := by
       refine Subgroup.commutator_le.mpr fun z hz a ha => ?_
@@ -222,7 +227,7 @@ theorem leafDSACaseIIStep3 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [
         CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L2 ⊔ bigB L2 L1 S)
           ((le_sup_right : bigB L2 L1 S ≤ L2 ⊔ bigB L2 L1 S) hgB2)
       exact dsa3_mem_normalizer_inf (dsa3_mem_normalizer_sup hgZ hgQ) (Subgroup.mem_inf.mp hg).2
-    have hdich := (m5 hq2 hT2).1 ((dsZi L1 S ⊔ dsQ L2 L1 S) ⊓ (S ⊓ L2)) hO2 inf_le_right hN5
+    have hdich := (m5 hM5 hq2 hT2).1 ((dsZi L1 S ⊔ dsQ L2 L1 S) ⊓ (S ⊓ L2)) hO2 inf_le_right hN5
     rcases hdich with hO | hTT
     ·
       intro z hz

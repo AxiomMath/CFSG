@@ -150,7 +150,7 @@ private theorem exists_polar_pair_eq_one {V : Type*} [AddCommGroup V] [Module (Z
 
 private theorem lin_apply_inv_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 private theorem mul_comm_of_isTypeA_of_apply_mem {V : Type*} [AddCommGroup V]
@@ -162,7 +162,7 @@ private theorem mul_comm_of_isTypeA_of_apply_mem {V : Type*} [AddCommGroup V]
     rw [← hE (E⁻¹ v), lin_apply_inv_apply]
   have hc' : IsTypeA Q (E * c * E⁻¹) 2 := by
     refine ⟨fun v => ?_, fun h => hc.2.1 ?_, ?_, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hE, hc.1, hEi]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hE, hc.1, hEi]
     · calc c = E⁻¹ * (E * c * E⁻¹) * E := by group
         _ = 1 := by rw [h]; group
     · calc E * c * E⁻¹ * (E * c * E⁻¹) = E * (c * c) * E⁻¹ := by group

@@ -43,14 +43,14 @@ theorem aeval_mem_of_mapsTo {x : Module.End K V} {U : Submodule K V} (hU : ∀ u
     induction n with
     | zero => simpa using hu
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hU _ ih
   induction f using Polynomial.induction_on' with
   | add f g hf hg =>
     rw [map_add, LinearMap.add_apply]
     exact U.add_mem hf hg
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact U.smul_mem c (hpow n)
 
 theorem aeval_apply_of_fixed {x : Module.End K V} {u : V} (hu : x u = u) (f : K[X]) :
@@ -59,18 +59,18 @@ theorem aeval_apply_of_fixed {x : Module.End K V} {u : V} (hu : x u = u) (f : K[
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, hu]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hu]
   induction f using Polynomial.induction_on' with
   | add f g hf hg => rw [map_add, LinearMap.add_apply, hf, hg, eval_add, add_smul]
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply, hpow, eval_monomial,
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply, hpow, eval_monomial,
       one_pow, mul_one]
 
 theorem pow_apply_eq (b : V ≃ₗ[K] V) (N : ℕ) (v : V) : (b ^ N) v = (b.toLinearMap ^ N) v := by
   induction N generalizing v with
   | zero => rfl
   | succ N ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, pow_succ, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih]
     rfl
 
 end General
@@ -113,7 +113,7 @@ theorem Frame.commute (F : Frame Q p A r) {c c' : V ≃ₗ[K] V} (hc : c ∈ A) 
   obtain ⟨t', rfl⟩ := F.exists_eq hc'
   refine LinearMap.ext fun v => ?_
   change (F.ι t) ((F.ι t') v) = (F.ι t') ((F.ι t) v)
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, mul_comm]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 omit [FiniteDimensional K V] in
 theorem Frame.card_le_of_coords (F : Frame Q p A r) [Fact p.Prime] {H : Subgroup (V ≃ₗ[K] V)}
@@ -156,7 +156,7 @@ theorem Frame.le_or_le (F : Frame Q p A r) [Fact p.Prime] (hR : RestrClosed Q A)
   have hrest : ∀ u, u - π u ∈ othersSpace b.toLinearMap h := by
     intro u
     have hsum := LinearMap.congr_fun (sum_primaryProjection hsq) u
-    rw [LinearMap.sum_apply, Module.End.one_apply, ← Finset.add_sum_erase _ _ hh] at hsum
+    rw [LinearMap.sum_apply, one_apply_eq_self, ← Finset.add_sum_erase _ _ hh] at hsum
     rw [← eq_sub_of_add_eq' hsum]
     refine Submodule.sum_mem _ fun a ha => ?_
     obtain ⟨hah, haF⟩ := Finset.mem_erase.mp ha
@@ -248,9 +248,9 @@ theorem Frame.exists_line [Finite K] [CharP K 2] (F : Frame Q p A r) [Fact p.Pri
         nsmul_eq_mul, ZMod.natCast_zmod_val, mul_comm ((toAdd s₀ j)⁻¹) (toAdd t j), mul_assoc,
         inv_mul_cancel₀ hsj, mul_one, neg_add_cancel]
     have h1 := F.triv _ j hcoord v hv
-    rw [map_mul, map_inv, map_pow, LinearEquiv.mul_apply] at h1
+    rw [map_mul, map_inv, map_pow, mul_apply_eq_comp] at h1
     have h2 := congrArg (F.ι t) h1
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel] at h2
+    rw [← mul_apply_eq_comp, mul_inv_cancel] at h2
     exact h2.symm
   have hWA : ∀ c ∈ A, ∀ w ∈ W, c w ∈ W := by
     intro c hc w hw
@@ -262,7 +262,7 @@ theorem Frame.exists_line [Finite K] [CharP K 2] (F : Frame Q p A r) [Fact p.Pri
     have h1 : c (aeval b.toLinearMap f u₀) = aeval b.toLinearMap f (c u₀) :=
       LinearMap.congr_fun (commute_aeval (Frame.commute F hc (F.mem s₀)) f).eq u₀
     change aeval b.toLinearMap (f * X ^ N) u₀ = c (aeval b.toLinearMap f u₀)
-    rw [h1, hN u₀ hu₀U, pow_apply_eq, map_mul, Module.End.mul_apply, aeval_X_pow]
+    rw [h1, hN u₀ hu₀U, pow_apply_eq, map_mul, mul_apply_eq_comp, aeval_X_pow]
   have hlamp : AdjoinRoot.root h ^ p = 1 := root_pow_eq_one (hx.dvd_X_pow_sub_one hh)
   have hroot0 : AdjoinRoot.root h ≠ 0 := fun h0 => by
     rw [h0, zero_pow (Fact.out : p.Prime).ne_zero] at hlamp

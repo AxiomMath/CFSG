@@ -169,7 +169,7 @@ theorem exists_mulEquiv_specialLinear {G : Type*} [Group G] (hK : Nat.card K = 4
   let fu : G →* GL (Fin 2) K := f.toHomUnits
   have hdet : ∀ g, (f g).det = 1 := by
     intro g
-    have hle := Abelianization.commutator_subset_ker (Matrix.GeneralLinearGroup.det.comp fu)
+    have hle := Group.Abelianization.commutator_le_ker (Matrix.GeneralLinearGroup.det.comp fu)
     rw [hperf] at hle
     have h1 := MonoidHom.mem_ker.1 (hle (Subgroup.mem_top g))
     have h2 := congrArg (fun u : Kˣ => (u : K)) h1

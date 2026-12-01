@@ -319,7 +319,7 @@ theorem e7SplitTorusNonSimple_holds : E7SplitTorusNonSimple := by
   obtain ⟨P, hP⟩ : ∃ P : Polynomial K, P = Polynomial.X ^ 2 - Polynomial.C ζ0 := ⟨_, rfl⟩
   have hirr : Irreducible P := by
     rw [hP]
-    exact X_pow_sub_C_irreducible_of_prime Nat.prime_two fun b hb => hζ0 ⟨b, by rw [← hb, sq]⟩
+    exact irreducible_X_pow_sub_C_of_prime Nat.prime_two fun b hb => hζ0 ⟨b, by rw [← hb, sq]⟩
   have hmon : P.Monic := by
     rw [hP]
     exact Polynomial.monic_X_pow_sub_C ζ0 two_ne_zero

@@ -49,11 +49,12 @@ theorem v3_card_NFix_F4 {F : Type} [Field F] [Finite F] {L : Type} [Field L] [Al
       4 * padicValNat 3 (Nat.card F + 1) + 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hq : 1 < Nat.card F := Finite.one_lt_card
-  rw [card_NFix_F4 Fr hFr hw0, padicValNat.mul (pow_ne_zero _ (by omega)) (by norm_num),
-    padicValNat.pow (Nat.card F + 1) 4,
+  rw [card_NFix_F4 Fr hFr hw0, Nat.padicValNat_def,
+    Nat.multiplicity_mul (pow_ne_zero _ (by omega)) (by norm_num),
+    Nat.multiplicity_pow (Nat.card F + 1) 4,
     show (1152 : ℕ) = 3 ^ 2 * 2 ^ 7 by norm_num,
-    padicValNat.mul (by positivity) (by positivity), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (p := 3) (n := 2 ^ 7) (by norm_num)]
+    Nat.multiplicity_mul (by positivity) (by positivity), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (a := 3) (b := 2 ^ 7) (by norm_num), Nat.padicValNat_def]
 
 theorem exists_F4_two_sylow {F : Type} [Field F] [Finite F] {L : Type} [Field L] [Algebra F L]
     [IsAlgClosure F L] (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card F)
@@ -80,13 +81,16 @@ theorem exists_F4_two_sylow {F : Type} [Field F] [Finite F] {L : Type} [Field L]
   have hJ : Nat.card ↥(adjointGroup Tag.F4 F) ≠ 0 := Nat.card_pos.ne'
   have hN : Nat.card (NFix (canonicalRep (coxeterSystem Tag.F4) L w0) Fr) ≠ 0 :=
     Nat.card_pos.ne'
-  rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three]
+  rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
+    ← Nat.padicValNat_def]
   have hlow := v3_card_NFix_F4 Fr hFr hw0 h3
   have hdvd : Nat.card (NFix (canonicalRep (coxeterSystem Tag.F4) L w0) Fr) ∣
       Nat.card ↥(adjointGroup Tag.F4 F) := Subgroup.card_dvd_of_injective ι hι
-  have hup := (padicValNat_dvd_iff_le hJ).1
-    ((pow_padicValNat_dvd (p := 3)).trans hdvd)
+  have hup := (multiplicity_dvd_iff_le hJ).1 ((pow_multiplicity_dvd 3
+    (Nat.card (NFix (canonicalRep (coxeterSystem Tag.F4) L w0) Fr))).trans hdvd)
+  rw [← Nat.padicValNat_def] at hup
   rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4,
+    ← Nat.padicValNat_def,
     CFSG.HardMathSupport.Malle.Proving.padicValNat_three_ordF4_of_mod_two hq (by omega)]
     at hup ⊢
   omega

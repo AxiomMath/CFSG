@@ -147,7 +147,7 @@ theorem weakClosure_of_layer [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : Su
     (hbad : Q3T8.Asc77.BadStd8 Ω K J S R T W z t) (hint : IsIntrinsicU (.sl2 3 1) K z) {s : G}
     {L : Subgroup G} (hL : Psp9Layer (nbrLayer Ω K z) s z L)
     (hD3 : ∀ {X : Subgroup G} {x a : G}, X ≤ Subgroup.normalizer (K : Set G) → x ∈ X →
-      x * x = 1 → ∀ ha : a ∈ X, (⟨a, ha⟩ : X) ∈ derivedSeries X 3 →
+      x * x = 1 → ∀ ha : a ∈ X, (⟨a, ha⟩ : X) ∈ Subgroup.derivedSeries X 3 →
         Odd (orderOf (a⁻¹ * x)) → x ∈ trivialOnQuot K)
     {h : G} (hh : h ∈ Subgroup.centralizer ({s} : Set G))
     (hR : ∀ x ∈ modOdd s (conjSub h L), ∀ y ∈ modOdd s L, x * y = y * x) :

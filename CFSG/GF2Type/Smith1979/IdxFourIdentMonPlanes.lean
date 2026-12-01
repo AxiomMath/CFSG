@@ -254,18 +254,18 @@ theorem permE_mul_diagE_mul_inv (π : Equiv.Perm (Fin 6)) (c : Fin 6 → ZMod 3)
     permE π * diagE c * (permE π)⁻¹ = diagE (fun i => c (π.symm i)) := by
   rw [mul_inv_eq_iff_eq_mul]
   exact LinearEquiv.ext fun x => ext_pr fun i => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, pr_permE, pr_diagE, pr_diagE, pr_permE]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, pr_permE, pr_diagE, pr_diagE, pr_permE]
 
 theorem frobE_mul_diagE_mul_inv (c : Fin 6 → ZMod 3) :
     frobE * diagE c * frobE⁻¹ = diagE (-c) := by
   rw [mul_inv_eq_iff_eq_mul]
   exact LinearEquiv.ext fun x => ext_pr fun i => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, pr_frobE, pr_diagE, pr_diagE, pr_frobE]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, pr_frobE, pr_diagE, pr_diagE, pr_frobE]
     exact omegaPow_frPair (c i) (pr x i)
 
 theorem frobE_mul_permE (π : Equiv.Perm (Fin 6)) : frobE * permE π = permE π * frobE :=
   LinearEquiv.ext fun x => ext_pr fun i => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, pr_frobE, pr_permE, pr_permE, pr_frobE]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, pr_frobE, pr_permE, pr_permE, pr_frobE]
 
 theorem diagE_mem_gammaU (c : Fin 6 → ZMod 3) : diagE c ∈ gammaU :=
   mem_gammaU.2 ⟨fun x => by
@@ -299,13 +299,13 @@ theorem theta0e_mem_gammaU : theta0e ∈ gammaU :=
 
 theorem diagE_mul_theta0e (c : Fin 6 → ZMod 3) : diagE c * theta0e = theta0e * diagE c :=
   LinearEquiv.ext fun x => ext_pr fun i => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, theta0e_apply, theta0e_apply, pr_diagE,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, theta0e_apply, theta0e_apply, pr_diagE,
       pr_theta0, pr_theta0, pr_diagE]
     exact omegaPow_thPair _ _
 
 theorem permE_mul_theta0e (π : Equiv.Perm (Fin 6)) : permE π * theta0e = theta0e * permE π :=
   LinearEquiv.ext fun x => ext_pr fun i => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, theta0e_apply, theta0e_apply, pr_permE,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, theta0e_apply, theta0e_apply, pr_permE,
       pr_theta0, pr_theta0, pr_permE]
 
 theorem diagE_mem_plane {i : Fin 6} {x : V12} (hx : x ∈ plane i) (c : Fin 6 → ZMod 3) :
@@ -368,7 +368,7 @@ theorem frobPow_mem_plane {i : Fin 6} (n : ℕ) :
     exact hx
   | succ n ih =>
     intro x hx
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih (frobE_mem_plane hx)
 
 theorem mon_mem_gammaU (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) (ε : ZMod 2) :
@@ -377,13 +377,13 @@ theorem mon_mem_gammaU (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) (ε : ZM
 
 theorem mon_mem_plane (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) (ε : ZMod 2) {i : Fin 6}
     {x : V12} (hx : x ∈ plane i) : (diagE c * permE π * frobE ^ ε.val) x ∈ plane (π i) := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact diagE_mem_plane (permE_mem_plane (frobPow_mem_plane _ hx) π) c
 
 theorem mon_inv_mem_plane (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) (ε : ZMod 2) {i : Fin 6}
     {x : V12} (hx : x ∈ plane i) : (diagE c * permE π * frobE ^ ε.val)⁻¹ x ∈ plane (π⁻¹ i) := by
-  rw [mul_inv_rev, mul_inv_rev, frobPow_inv, permE_inv, diagE_inv, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply]
+  rw [mul_inv_rev, mul_inv_rev, frobPow_inv, permE_inv, diagE_inv, mul_apply_eq_comp,
+    mul_apply_eq_comp]
   exact frobPow_mem_plane _ (permE_mem_plane (diagE_mem_plane hx _) _)
 
 theorem exists_diag_perm_aux {g : G12} (hg : g ∈ gammaU) {π : Equiv.Perm (Fin 6)}
@@ -405,19 +405,19 @@ theorem exists_diag_perm_aux {g : G12} (hg : g ∈ gammaU) {π : Equiv.Perm (Fin
   have f01 : frPair ((0 : ZMod 2), (1 : ZMod 2)) = (1, 1) := by decide
   rcases (mem_gammaU.1 hg).2 with hu | hu
   · refine ⟨fun j => cc (π.symm j), 0, ext_pairVec (fun i => ?_) (fun i => ?_)⟩
-    · rw [frobPow_zero, mul_one, LinearEquiv.mul_apply, permE_pairVec, diagE_pairVec,
+    · rw [frobPow_zero, mul_one, mul_apply_eq_comp, permE_pairVec, diagE_pairVec,
         Equiv.symm_apply_apply, hcc]
     · have h1 : g (pairVec i (0, 1)) = pairVec (π i) (thPair (omegaPow (cc i) (1, 0))) := by
         rw [e01, ← theta0_pairVec, hu, hcc, theta0_pairVec]
-      rw [h1, frobPow_zero, mul_one, LinearEquiv.mul_apply, permE_pairVec, diagE_pairVec,
+      rw [h1, frobPow_zero, mul_one, mul_apply_eq_comp, permE_pairVec, diagE_pairVec,
         Equiv.symm_apply_apply, omegaPow_unit_hi]
   · refine ⟨fun j => cc (π.symm j), 1, ext_pairVec (fun i => ?_) (fun i => ?_)⟩
-    · rw [frobPow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, frobE_pairVec, f10,
+    · rw [frobPow_one, mul_apply_eq_comp, mul_apply_eq_comp, frobE_pairVec, f10,
         permE_pairVec, diagE_pairVec, Equiv.symm_apply_apply, hcc]
     · have h1 : g (pairVec i (0, 1)) =
           pairVec (π i) (thPair (thPair (omegaPow (cc i) (1, 0)))) := by
         rw [e01, ← theta0_pairVec, hu, hcc, theta0_pairVec, theta0_pairVec]
-      rw [h1, frobPow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, frobE_pairVec, f01,
+      rw [h1, frobPow_one, mul_apply_eq_comp, mul_apply_eq_comp, frobE_pairVec, f01,
         permE_pairVec, diagE_pairVec, Equiv.symm_apply_apply, omegaPow_one_one]
 
 theorem mon_comm_theta0e (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) :
@@ -431,7 +431,7 @@ theorem mon_comm_theta0e (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) :
 theorem frobE_not_comm : frobE * theta0e ≠ theta0e * frobE := by
   intro h
   have h1 := congrArg (fun g : G12 => g (pairVec 0 (1, 0))) h
-  simp only [LinearEquiv.mul_apply, theta0e_pairVec, frobE_pairVec] at h1
+  simp only [mul_apply_eq_comp, theta0e_pairVec, frobE_pairVec] at h1
   exact absurd (pairVec_inj h1 (by decide)).2 (by decide)
 
 theorem frobE_ne_one : frobE ≠ 1 := by
@@ -453,7 +453,7 @@ theorem mon_inj {c c' : Fin 6 → ZMod 3} {π π' : Equiv.Perm (Fin 6)} {ε ε' 
   have key : ∀ i, π i = π' i ∧ omegaPow (c (π i)) (1, 0) = omegaPow (c' (π' i)) (1, 0) := by
     intro i
     have h1 := congrArg (fun g : G12 => g (pairVec i (1, 0))) h
-    simp only [LinearEquiv.mul_apply, hF, permE_pairVec, diagE_pairVec] at h1
+    simp only [mul_apply_eq_comp, hF, permE_pairVec, diagE_pairVec] at h1
     exact pairVec_inj h1 (omegaPow_ne_zero _)
   have hπ : π = π' := Equiv.ext fun i => (key i).1
   subst hπ

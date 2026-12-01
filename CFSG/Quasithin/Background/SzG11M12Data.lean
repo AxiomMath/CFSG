@@ -200,6 +200,7 @@ theorem inv_cycles : ∀ t ∈ invs, 4 ≤ (twoCycles t).length := by decide +ke
      [1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0],
      [0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0]])]
 
+set_option synthInstance.maxSize 512 in
 theorem e8_cover : ∀ x ∈ invs, ∀ y ∈ invs, tmul x y = tmul y x → y ≠ x → ∀ z ∈ invs,
     tmul x z = tmul z x → tmul y z = tmul z y → z ≠ x → z ≠ y → z ≠ tmul x y →
     ∃ E ∈ e8Data, x ∈ E.1 ∧ y ∈ E.1 ∧ z ∈ E.1 := by decide +kernel

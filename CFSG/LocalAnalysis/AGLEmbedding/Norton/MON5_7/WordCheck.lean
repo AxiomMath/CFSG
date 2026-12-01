@@ -46,7 +46,7 @@ theorem agree_sound
       ((wordLin w₁)⁻¹ * wordLin w₂) (interp v) = interp v := by
     intro v hv
     have e := wordLin_apply_eq_of_eqv h₁ h₂ hv
-    rw [LinearEquiv.mul_apply, ← e]
+    rw [mul_apply_eq_comp, ← e]
     exact (wordLin w₁).symm_apply_apply (interp v)
   have hmem : (wordLin w₁)⁻¹ * wordLin w₂ ∈ Gmat :=
     mul_mem (inv_mem (wordLin_mem_Gmat w₁)) (wordLin_mem_Gmat w₂)

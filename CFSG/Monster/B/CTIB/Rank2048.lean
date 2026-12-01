@@ -91,7 +91,7 @@ theorem mem_centralizer_iff_of_conj
   have key : g ∈ Subgroup.centralizer {s} ↔
       conjCbar c g ∈ Subgroup.centralizer {conjCbar c s} := by
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, (conjCbar c).injective.eq_iff]
+      commute_iff_eq, commute_iff_eq, ← map_mul, ← map_mul, (conjCbar c).injective.eq_iff]
   exact key.trans ((SetLike.ext_iff.1 (centralizer_conjCbar hc) _).trans Jbar.inv_mem_iff)
 
 @[expose] noncomputable def qCent (hc : c * s * c⁻¹ = xs) :

@@ -133,6 +133,7 @@ theorem mem_four_of_commute_noncentral {X : Subgroup G} (hX8 : Nat.card X = 8) {
     intro e he
     rcases (hVmem e).mp he with rfl | rfl | rfl | rfl
     · refine mem_inf.mpr ⟨mul_mem haX hxX, mem_centralizer_singleton_iff.mpr ?_⟩
+      show (a * x) * a = a * (a * x)
       rw [mul_assoc, ← hxZ a haX]
     · exact mem_inf.mpr ⟨haX, mem_centralizer_singleton_iff.mpr rfl⟩
     · exact mem_inf.mpr ⟨hxX, mem_centralizer_singleton_iff.mpr (hxZ a haX).symm⟩

@@ -249,7 +249,7 @@ theorem isCompl_clSub_perp (hP : NormalQuat S P) :
     refine LinearEquiv.ext fun v => ?_
     apply Subtype.ext
     show S.ρL (m * n) (v : S.Qt) = S.ρL m (S.ρL n (v : S.Qt))
-    rw [S.ρL_mul, LinearEquiv.mul_apply]
+    rw [S.ρL_mul, mul_apply_eq_comp]
 
 theorem ρWhom_coe_apply (hP : NormalQuat S P) (m : S.M) (v : S.clSub P) :
     ((hP.ρWhom m v : S.clSub P) : S.Qt) = S.ρL m (v : S.Qt) := rfl

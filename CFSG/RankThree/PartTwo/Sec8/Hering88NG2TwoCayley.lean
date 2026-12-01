@@ -63,7 +63,8 @@ theorem card_centralizer_mulEquiv {G' : Type*} [Group G'] (φ : G ≃* G') (x : 
     apply φ.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
   · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    simpa using hy.map φ
 
 theorem centralizer_inv_singleton (x : G) :
     Subgroup.centralizer {x⁻¹} = Subgroup.centralizer {x} := by

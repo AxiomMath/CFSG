@@ -89,11 +89,11 @@ public theorem lemma115_actionKernel_image_eq_P
       · intro hx
         rcases hx with ⟨z, hz, rfl⟩
         exact Subgroup.mem_map_of_mem Nstar.subtype
-          (Subgroup.Normal.conj_mem inferInstance z hz ⟨k, hk⟩)
+          (Subgroup.Normal.conj_mem z hz ⟨k, hk⟩)
       · intro hx
         rcases hx with ⟨z, hz, hzx⟩
         refine ⟨(⟨k, hk⟩ : Nstar)⁻¹ * z * ⟨k, hk⟩, ?_, ?_⟩
-        · simpa using Subgroup.Normal.conj_mem inferInstance z hz
+        · simpa using Subgroup.Normal.conj_mem z hz
             ((⟨k, hk⟩ : Nstar)⁻¹)
         · calc
             (((⟨k, hk⟩ : Nstar)⁻¹ * z * ⟨k, hk⟩ : Nstar) : X) =

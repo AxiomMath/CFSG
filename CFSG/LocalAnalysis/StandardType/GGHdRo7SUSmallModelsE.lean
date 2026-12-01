@@ -218,9 +218,11 @@ private lemma hdRo7SmEAux_L_simple (i : Fin 7) : hdRo7SmEAux_L (CoxeterMatrix.E�
   rfl
 
 private lemma hdRo7SmEAux_L_range : hdRo7SmEAux_L.range = Subgroup.closure (Set.range hdRo7SmEAux_Phi) := by
-  rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₇.toCoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← CoxeterMatrix.E₇.toCoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure, ← Set.range_comp]
   congr 1
+  ext x
+  simp [hdRo7SmEAux_L_simple]
 
 private lemma hdRo7SmEAux_L_inj : Function.Injective hdRo7SmEAux_L := hdRo7SmEAux_F_inj
 

@@ -686,7 +686,7 @@ theorem layerCent_b2_le : layerCent (⊤ : Subgroup M) (Bs 2) ≤ ι012.range :=
       rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
         Subgroup.range_subtype]
     rw [← e]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker f)
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker f)
   refine (inSubgroup_layer_le_of_commutator_le hcomm).trans ?_
   rintro _ ⟨g, hg, rfl⟩
   have h33 : ((g : M) : Matrix (Fin 4) (Fin 4) F4) 3 3 = 1 := by

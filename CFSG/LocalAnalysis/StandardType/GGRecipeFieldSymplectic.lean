@@ -139,7 +139,7 @@ theorem commutator_mem_inn_symplectic (hm : 3 ≤ m) (α β : MulAut (StatedProj
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
     rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite]
   · rintro _ ⟨σ, rfl⟩ d hd
-    exact Subgroup.Normal.conj_mem inferInstance d hd _
+    exact Subgroup.Normal.conj_mem d hd _
   · intro a
     obtain ⟨i, hi, c, ⟨σ, rfl⟩, rfl⟩ := AutPSp.exists_mul_compl hm a
     exact ⟨i, hi, _, ⟨σ, rfl⟩, rfl⟩

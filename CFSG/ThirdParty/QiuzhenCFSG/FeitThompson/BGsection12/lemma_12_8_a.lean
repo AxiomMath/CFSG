@@ -335,7 +335,7 @@ public theorem CFSG.section12_lemma_12_8_c_core_pre
     theorem_4_20_a (G := NA) hNAsolv hNAodd (Or.inr hFNA_rank)
   have hDerNA_le_FNA : ambientDerivedSubgroup NA ≤ section8FittingSubgroup NA := by
     have hDer_le_fit : derivedSubgroup NA ≤ fittingSubgroup NA :=
-      le_sSup ⟨inferInstance, hDerNA_nil⟩
+      le_sSup ⟨Subgroup.derivedSeries_normal NA 1, hDerNA_nil⟩
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
     have hyF : y ∈ fittingSubgroup NA := hDer_le_fit hy

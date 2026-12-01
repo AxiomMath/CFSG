@@ -155,7 +155,7 @@ theorem two_pow_twenty_mul_card_le [Finite G] {T Q : Subgroup G} (hT : IsPGroup 
     apply hact
     ext w
     have h1 : (ρ z₀ - 1) (Additive.ofMul w) ∈ centralImage ρ z₀ := LinearMap.mem_range_self _ _
-    rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hρ] at h1
+    rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hρ] at h1
     exact congrArg Additive.toMul h1
   have hpos : finrank (ZMod 2) (centralImage ρ z₀) ≠ 0 := fun h =>
     hne (Submodule.finrank_eq_zero.mp h)
@@ -190,7 +190,7 @@ theorem two_pow_twenty_mul_card_le [Finite G] {T Q : Subgroup G} (hT : IsPGroup 
     refine Nat.card_le_card_of_injective (fun w => (⟨Additive.ofMul (w : W), ?_⟩ :
       ↥(LinearMap.ker (ρ z₀ - 1)))) fun w w' h => ?_
     · obtain ⟨c, hc⟩ := w.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hρ, ← hc]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hρ, ← hc]
       congr 1
       have hcz : z * (c : G) * z⁻¹ = c := by
         have := Subgroup.mem_centralizer_iff.mp (c.2.2) z (Set.mem_singleton z)

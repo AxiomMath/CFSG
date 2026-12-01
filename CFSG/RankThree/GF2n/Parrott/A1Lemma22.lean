@@ -26,12 +26,12 @@ theorem card_sq_eq_one_le_of_isExtraspecialPGroup {Q : Type*} [Group Q] [Finite 
     Nat.card {x : Q // x ^ 2 = 1} ≤ 272 := by
   classical
   have : Fintype Q := Fintype.ofFinite Q
-  let _inst : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let _inst : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hQ
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
-  have hV : Nat.card (Additive (Abelianization Q)) = 4 ^ 4 := by
+  have hV : Nat.card (Additive (Group.Abelianization Q)) = 4 ^ 4 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (_root_.commutator Q)
     rw [hQ.2.1, hQ.2.2.2, hcard] at h1
     change Nat.card (Q ⧸ _root_.commutator Q) = 4 ^ 4
@@ -48,7 +48,7 @@ theorem card_sq_eq_one_le_of_isExtraspecialPGroup {Q : Type*} [Group Q] [Finite 
     rw [hV] at h4
     norm_num at h3 h4
     omega
-  let π : Q → Additive (Abelianization Q) := fun x => Additive.ofMul (Abelianization.of x)
+  let π : Q → Additive (Group.Abelianization Q) := fun x => Additive.ofMul (Group.Abelianization.of x)
   let S : Finset Q := Finset.univ.filter fun x => x ^ 2 = 1
   have hS : Nat.card {x : Q // x ^ 2 = 1} = S.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -59,7 +59,7 @@ theorem card_sq_eq_one_le_of_isExtraspecialPGroup {Q : Type*} [Group Q] [Finite 
     obtain ⟨x, hx, rfl⟩ := hv
     rw [Finset.mem_coe, Finset.mem_filter] at hx
     show CFSG.RankThree.Literature.FSmith.extraspecialQuadForm hQ
-      (Additive.ofMul (Abelianization.of x)) = 0
+      (Additive.ofMul (Group.Abelianization.of x)) = 0
     rw [CFSG.RankThree.Literature.FSmith.extraspecialQuadForm_apply, ite_eq_left hx.2]
   have himgcard : (S.image π).card ≤ 136 := by
     have h := Set.ncard_le_ncard himg (Set.toFinite _)
@@ -78,7 +78,7 @@ theorem card_sq_eq_one_le_of_isExtraspecialPGroup {Q : Type*} [Group Q] [Finite 
       rw [Finset.mem_coe, Finset.mem_filter]
       refine ⟨Finset.mem_univ _, ?_⟩
       rw [← hQ.2.1]
-      have h1 : (Abelianization.of x₀ : Abelianization Q) = Abelianization.of x :=
+      have h1 : (Group.Abelianization.of x₀ : Group.Abelianization Q) = Group.Abelianization.of x :=
         (Additive.ofMul.injective hx.2).symm
       exact QuotientGroup.eq.mp h1
     · intro x _ y _ hxy
@@ -783,7 +783,7 @@ theorem lemma22_weakly_closed_of_dichotomy
       have hWC : W ≤ Subgroup.centralizer ({π ⟨z, hzY⟩} : Set _) := by
         rintro _ ⟨w, hw, rfl⟩
         rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hw
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
         congr 1
         apply Subtype.ext
         exact Subgroup.mem_centralizer_singleton_iff.mp (J_le_H (mem_CJ.mp hw).2)

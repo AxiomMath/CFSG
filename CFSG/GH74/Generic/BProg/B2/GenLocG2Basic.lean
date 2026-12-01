@@ -24,7 +24,8 @@ theorem centralizer_sup_eq_top_of_equiv {A B : Type} [Group A] [Group B] (e : A 
     show e.symm y ∈ centralizer ({w} : Set A)
     rw [mem_centralizer_singleton_iff] at hy ⊢
     apply e.injective
-    simpa using hy
+    rw [map_mul, map_mul, e.apply_symm_apply]
+    exact hy.eq
   rw [eq_top_iff]
   intro x _
   have hx : e x ∈ centralizer ({e z} : Set B) ⊔ centralizer ({e z'} : Set B) := by rw [h]; trivial

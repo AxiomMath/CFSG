@@ -250,7 +250,7 @@ theorem p23_index_centralizer_e_dvd_nine (hcit : CIT3Below n) (hP : TL4.TightBel
     refine odd_index_of_isSylow2In hS₂ (F7I.piC C) (QuotientGroup.mk'_surjective _) fun c hcS => ?_
     have hcN : (c : Y) ∈ Subgroup.normalizer (W : Set Y) := hS₂N hcS
     have hce : (c : Y) * e = e * c := Subgroup.mem_centralizer_singleton_iff.mp (hNe hcN)
-    rw [hH, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hH, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hce)
   refine ⟨hodd, F7K.index_dvd_nine hz qA qB h8A h8B hperm hsAB hsBA hMH hodd, ?_⟩
   intro hO ω hωt hωe hω3 hωmove
@@ -277,7 +277,7 @@ theorem p23_index_centralizer_e_dvd_nine (hcit : CIT3Below n) (hP : TL4.TightBel
     · exact h2
     · exact absurd (h1.symm.trans hωK) hc.std.hne
   refine F7K.index_dvd_three hz qA qB h8A h8B hperm hsAB hsBA hMH hodd (ω := F7I.piC C ⟨ω, hωC⟩) ?_ ?_ ?_ ?_ ?_
-  · rw [hH, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · rw [hH, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hωe)
   · rw [F7I.conjSub_map_piC]
     change ((conjSub ω (tightCore R)).subgroupOf C).map _ = _
@@ -317,8 +317,8 @@ theorem ncard_eClass_le_index
   set H₂ : Subgroup ↥C := H.comap (F7I.piC C) with hH₂
   have hH₂c : ∀ c ∈ H₂, (c : Y) * e = e * c := by
     intro c hc
-    rw [hH₂, Subgroup.mem_comap, hH, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-      ← map_mul] at hc
+    rw [hH₂, Subgroup.mem_comap, hH, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      ← map_mul, ← map_mul] at hc
     exact congrArg Subtype.val (hinj hc)
   have hidx : H₂.index = H.index :=
     Subgroup.index_comap_of_surjective H (QuotientGroup.mk'_surjective _)

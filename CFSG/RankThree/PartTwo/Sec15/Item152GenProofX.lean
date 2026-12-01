@@ -392,7 +392,7 @@ theorem step152GenX_of
       rintro _ ⟨s, hs, rfl⟩
       have hs' := hS3d hs
       rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      exact hs'.map ρ
   have hcomm : ∀ y ∈ (D.subgroupOf L).map ρ, ∀ k : ℤ, ∀ hk : d ^ k ∈ L,
       ρ ⟨d ^ k, hk⟩ * y = y * ρ ⟨d ^ k, hk⟩ := by
     rintro _ ⟨y, hy, rfl⟩ k hk

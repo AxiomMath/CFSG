@@ -198,10 +198,10 @@ theorem finrank_evenWeight_inf_fixed_lt (hodd : Odd (Fintype.card Ω)) :
   let _ : AddCommGroup (ZMod 2) := zmod2AddCommGroup
   obtain ⟨O₀, hO₀⟩ : ∃ O, Odd (Nat.card {a // orbOf B a = O}) := by
     by_contra hcon
-    push Not at hcon
+    have hcon' : ∀ O, ¬ Odd (Nat.card {a // orbOf B a = O}) := fun O h => hcon ⟨O, h⟩
     have heven : Even (Fintype.card Ω) := by
       rw [card_eq_sum_fiber_card B]
-      exact Finset.even_sum _ (fun O _ => Nat.not_odd_iff_even.mp (hcon O))
+      exact Finset.even_sum _ (fun O _ => Nat.not_odd_iff_even.mp (hcon' O))
     exact (Nat.not_even_iff_odd.mpr hodd) heven
   obtain ⟨x, hx, hxE⟩ := exists_fixed_not_even B O₀ hO₀
   have hlt : evenWeight Ω ⊓ fixedVectors B < fixedVectors B := by

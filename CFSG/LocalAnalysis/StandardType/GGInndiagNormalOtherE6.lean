@@ -32,7 +32,7 @@ theorem markDiag_mul (a b : Fin r → Kˣ) :
   apply Finsupp.lhom_ext
   rintro (i | α) c
   · simp [markDiag_single_inl]
-  · simp only [Module.End.mul_apply, markDiag_single_inr, map_smul, smul_smul]
+  · simp only [mul_apply_eq_comp, markDiag_single_inr, map_smul, smul_smul]
     congr 1
     simp only [Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib, Units.val_mul]
     ring

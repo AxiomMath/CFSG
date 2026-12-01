@@ -365,9 +365,9 @@ private theorem mem_rootU_closure_of_four (hF : 4 ≤ Nat.card F) {V : Subgroup 
 theorem B0_le_closure_roots (hF : 4 ≤ Nat.card F) :
     B0 F ≤ Subgroup.closure ((rootXa F : Set (antiSp F)) ∪ rootXb F ∪ dTor F) := by
   classical
-  have htwo : (2 : F) = 0 := CharTwo.two_eq_zero
   let V : Subgroup (antiSp F) :=
     Subgroup.closure ((rootXa F : Set (antiSp F)) ∪ rootXb F ∪ dTor F)
+  have htwo : (2 : F) = 0 := CharTwo.two_eq_zero
   have hxa : ∀ a : F, uElt a 0 0 0 ∈ V := fun a =>
     Subgroup.subset_closure (Or.inl (Or.inl ⟨a, rfl⟩))
   have hxb : ∀ d : F, uElt 0 0 0 d ∈ V := fun d =>
@@ -398,7 +398,7 @@ theorem B0_le_closure_roots (hF : 4 ≤ Nat.card F) :
     have h2 : uElt a (a * d) 0 d * uElt 0 (b + a * d) (c + a * (b + a * d)) 0 =
         uElt a b c d := by
       rw [uElt_mul]
-      congr 1 <;> (ring_nf; try simp [htwo])
+      congr 1 <;> ring_nf <;> simp [htwo]
     calc uElt a b c d
         = uElt a (a * d) 0 d * uElt 0 (b + a * d) (c + a * (b + a * d)) 0 := h2.symm
       _ = (uElt a 0 0 0 * uElt 0 0 0 d) *

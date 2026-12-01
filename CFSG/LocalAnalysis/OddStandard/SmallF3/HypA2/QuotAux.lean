@@ -56,7 +56,8 @@ theorem central_quotient_two_quasisimple {A B : Type} [Group A] [Group B] [Finit
     have : IsMulCommutative A :=
       IsMulCommutative.of_comm fun a b =>
         (Subgroup.mem_center_iff.mp (hAleZ (show a ∈ (⊤ : Subgroup A) from trivial)) b).symm
-    exact false_of_nontrivial_of_subsingleton A
+    have hsubA : Subsingleton A := Group.IsPerfect.subsingleton_of_isMulCommutative (G := A)
+    exact (not_subsingleton_iff_nontrivial.mpr inferInstance : ¬ Subsingleton A) hsubA
   have hY : pPrimeCore 2 B ≠ ⊤ := by
     intro htop
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

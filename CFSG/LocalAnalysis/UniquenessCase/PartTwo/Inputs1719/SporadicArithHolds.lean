@@ -71,8 +71,9 @@ theorem k_SporadicThreeRankPos_holds :
       have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M) := Finite.of_equiv X e.toEquiv
       have hnt : Nontrivial (CFSG.Blueprint.NativeSporadic.Carrier .M) :=
         e.symm.toEquiv.nontrivial
-      have : Nontrivial CFSG.Blueprint.NativeSporadic.M := hnt
-      obtain ⟨E, hE, hcard⟩ := CFSG.SectionRank.M_nontrivial_elementary_three_rank_four
+      have hntM : Nontrivial CFSG.Blueprint.NativeSporadic.M := hnt
+      obtain ⟨E, hE, hcard⟩ :=
+        CFSG.SectionRank.M_nontrivial_elementary_three_rank_four hntM
       let E' : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .M) := E
       have hE' : CFSG.Open.IsElemAbelian 3 E' := hE
       have hcard' : Nat.card E' = 3 ^ 4 := hcard

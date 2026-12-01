@@ -85,15 +85,15 @@ theorem offender_transfer [Finite K]
 
 theorem endo_mul_apply (g h : hV.minGroup K) (v : Fin e6Data.d →₀ K) :
     hV.endo K (g * h) v = hV.endo K g (hV.endo K h v) := by
-  rw [MinData.Valid.endo_mul, Module.End.mul_apply]
+  rw [MinData.Valid.endo_mul, mul_apply_eq_comp]
 
 theorem endo_inv_apply (g : hV.minGroup K) (v : Fin e6Data.d →₀ K) :
     hV.endo K g⁻¹ (hV.endo K g v) = v := by
-  rw [← Module.End.mul_apply, MinData.Valid.endo_inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, MinData.Valid.endo_inv_mul, one_apply_eq_self]
 
 theorem endo_apply_inv (g : hV.minGroup K) (v : Fin e6Data.d →₀ K) :
     hV.endo K g (hV.endo K g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, MinData.Valid.endo_mul_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, MinData.Valid.endo_mul_inv, one_apply_eq_self]
 
 theorem fixSub_map_conj (A : Subgroup (hV.minGroup K)) (g : hV.minGroup K) :
     fixSub hV (A.map (MulAut.conj g).toMonoidHom) = (fixSub hV A).map (hV.endo K g) := by

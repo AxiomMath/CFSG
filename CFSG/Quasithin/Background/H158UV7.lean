@@ -17,7 +17,7 @@ theorem card_eq_two_pow_of_rk {A : Subgroup V} (hV : Nat.card V = 2 ^ 11) {k : �
   have hdvd : Nat.card ↥A ∣ 2 ^ 11 := hV ▸ Subgroup.card_subgroup_dvd_card A
   obtain ⟨j, -, hjA⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   unfold rk at hk
-  rw [hjA, padicValNat.prime_pow] at hk
+  rw [Nat.padicValNat_def, hjA, Nat.multiplicity_prime_pow] at hk
   rw [hjA, hk]
 
 theorem vZ_stable {H : Subgroup (MulAut V)} {z : V} {g : MulAut V} (hg : g ∈ H) (hgz : g z = z) :

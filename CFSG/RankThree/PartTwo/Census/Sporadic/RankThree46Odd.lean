@@ -24,16 +24,18 @@ section Suz
 theorem suzW3_check : W4Data.check (ops3 64) suzW3 = true :=
   Certificates.certificate8089
 
-theorem three_le_localRank_nativeSuz [Finite NativeSporadic.Suz] :
+theorem three_le_localRank_nativeSuz :
     3 ≤ localRank 3 NativeSporadic.Suz := by
   obtain ⟨t, E, ht, hE, hc, hEt⟩ := OpsSpec.exists_of_w4Check (spec3 64) suzW3 suzW3_check
   exact le_localRank_of_commute_involution Nat.prime_three ht hE hc hEt
 
-theorem three_le_localRank_Suz [Finite (CFSGIndex.sporadic .Suz).Group] :
+instance finiteSporadicSuz : Finite (CFSGIndex.sporadic .Suz).Group := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
+  exact Finite.of_equiv _ e.toEquiv
+
+theorem three_le_localRank_Suz :
     3 ≤ localRank 3 (CFSGIndex.sporadic .Suz).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
-  have : Finite SporadicName.Suz.Group := ‹Finite (CFSGIndex.sporadic .Suz).Group›
-  have : Finite NativeSporadic.Suz := Finite.of_equiv _ e.symm.toEquiv
   have h : localRank 3 NativeSporadic.Suz = localRank 3 (CFSGIndex.sporadic .Suz).Group :=
     @localRank_eq_of_mulEquiv _ _ Units.instGroup _ _ _ e _ Nat.prime_three
   have h3 := three_le_localRank_nativeSuz
@@ -46,16 +48,18 @@ section Ly
 theorem lyW3_check : W4Data.check (opsP 5 111) lyW3 = true :=
   Certificates.certificate8090
 
-theorem three_le_localRank_nativeLy [Finite NativeSporadic.Ly] :
+theorem three_le_localRank_nativeLy :
     3 ≤ localRank 3 NativeSporadic.Ly := by
   obtain ⟨t, E, ht, hE, hc, hEt⟩ := OpsSpec.exists_of_w4Check (specP 5 111) lyW3 lyW3_check
   exact le_localRank_of_commute_involution Nat.prime_three ht hE hc hEt
 
-theorem three_le_localRank_Ly [Finite (CFSGIndex.sporadic .Ly).Group] :
+instance finiteSporadicLy : Finite (CFSGIndex.sporadic .Ly).Group := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
+  exact Finite.of_equiv _ e.toEquiv
+
+theorem three_le_localRank_Ly :
     3 ≤ localRank 3 (CFSGIndex.sporadic .Ly).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
-  have : Finite SporadicName.Ly.Group := ‹Finite (CFSGIndex.sporadic .Ly).Group›
-  have : Finite NativeSporadic.Ly := Finite.of_equiv _ e.symm.toEquiv
   have h : localRank 3 NativeSporadic.Ly = localRank 3 (CFSGIndex.sporadic .Ly).Group :=
     @localRank_eq_of_mulEquiv _ _ Units.instGroup _ _ _ e _ Nat.prime_three
   have h3 := three_le_localRank_nativeLy
@@ -68,15 +72,17 @@ section HN
 theorem hnV4_check : V4Data.check (opsP 5 133) hnV4 = true :=
   Certificates.certificate8091
 
-theorem three_le_localRank_nativeHN [Finite NativeSporadic.HN] :
+theorem three_le_localRank_nativeHN :
     3 ≤ localRank 3 NativeSporadic.HN :=
   OpsSpec.le_localRank_three_of_v4Check (specP 5 133) hnV4 hnV4_check
 
-theorem three_le_localRank_HN [Finite (CFSGIndex.sporadic .HN).Group] :
+instance finiteSporadicHN : Finite (CFSGIndex.sporadic .HN).Group := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
+  exact Finite.of_equiv _ e.toEquiv
+
+theorem three_le_localRank_HN :
     3 ≤ localRank 3 (CFSGIndex.sporadic .HN).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
-  have : Finite SporadicName.HN.Group := ‹Finite (CFSGIndex.sporadic .HN).Group›
-  have : Finite NativeSporadic.HN := Finite.of_equiv _ e.symm.toEquiv
   have h : localRank 3 NativeSporadic.HN = localRank 3 (CFSGIndex.sporadic .HN).Group :=
     @localRank_eq_of_mulEquiv _ _ Units.instGroup _ _ _ e _ Nat.prime_three
   have h3 := three_le_localRank_nativeHN
@@ -89,15 +95,17 @@ section ON
 theorem onV4_check : V4Data.check (ops3 154) onV4 = true :=
   Certificates.certificate8092
 
-theorem three_le_localRank_nativeON [Finite NativeSporadic.ON] :
+theorem three_le_localRank_nativeON :
     3 ≤ localRank 3 NativeSporadic.ON :=
   OpsSpec.le_localRank_three_of_v4Check (spec3 154) onV4 onV4_check
 
-theorem three_le_localRank_ONan [Finite (CFSGIndex.sporadic .ONan).Group] :
+instance finiteSporadicONan : Finite (CFSGIndex.sporadic .ONan).Group := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
+  exact Finite.of_equiv _ e.toEquiv
+
+theorem three_le_localRank_ONan :
     3 ≤ localRank 3 (CFSGIndex.sporadic .ONan).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-  have : Finite SporadicName.ONan.Group := ‹Finite (CFSGIndex.sporadic .ONan).Group›
-  have : Finite NativeSporadic.ON := Finite.of_equiv _ e.symm.toEquiv
   have h : localRank 3 NativeSporadic.ON = localRank 3 (CFSGIndex.sporadic .ONan).Group :=
     @localRank_eq_of_mulEquiv _ _ Units.instGroup _ _ _ e _ Nat.prime_three
   have h3 := three_le_localRank_nativeON

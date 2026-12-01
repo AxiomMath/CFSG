@@ -52,7 +52,7 @@ theorem fix7_map_le_of_normalizer (B : Gp K →* (X ≃ₗ[K] X)) {g : Gp K}
     rw [← map_mul, ← map_mul]
     exact congrArg B (by group)
   have h2 : B u (B g v) = B g (B (g⁻¹ * u * g) v) := by
-    rw [← LinearEquiv.mul_apply (B u) (B g), ← LinearEquiv.mul_apply (B g) (B (g⁻¹ * u * g)), key]
+    rw [← mul_apply_eq_comp (B u) (B g), ← mul_apply_eq_comp (B g) (B (g⁻¹ * u * g)), key]
   show B u (B g v) = B g v
   rw [h2, hfix]
 
@@ -60,7 +60,7 @@ omit [CharP K 2] in
 theorem scalar_mul (B : Gp K →* (X ≃ₗ[K] X)) {v₀ : X} (hne : v₀ ≠ 0) {g₁ g₂ : Gp K} {c₁ c₂ c : K}
     (h₁ : B g₁ v₀ = c₁ • v₀) (h₂ : B g₂ v₀ = c₂ • v₀) (h : B (g₁ * g₂) v₀ = c • v₀) :
     c = c₁ * c₂ := by
-  rw [map_mul, LinearEquiv.mul_apply, h₂, map_smul, h₁, smul_smul] at h
+  rw [map_mul, mul_apply_eq_comp, h₂, map_smul, h₁, smul_smul] at h
   have := smul_left_injective K hne (h.symm.trans (by rw [mul_comm]))
   exact this
 
@@ -111,7 +111,7 @@ theorem hhom_E5 (hChar : E5StabChar K) (B : Gp K →* (X ≃ₗ[K] X))
     (h : endoE g (w0 : V K) = c • endoE g' (w0 : V K)) : B g v₀ = c • B g' v₀ := by
   set p : Gp K := g'⁻¹ * g with hp
   have hpw : endoE p (w0 : V K) = c • (w0 : V K) := by
-    rw [hp, endoE_mul, Module.End.mul_apply, h, map_smul, endoE_inv_endoE]
+    rw [hp, endoE_mul, mul_apply_eq_comp, h, map_smul, endoE_inv_endoE]
   let ι : ↥(StabW0 K) →* Gp K := ((eAutEquiv K).symm.toMonoidHom).comp (StabW0 K).subtype
   have hι : ∀ q, ι q ∈ NormUA K := by
     intro q
@@ -150,7 +150,7 @@ theorem hhom_E5 (hChar : E5StabChar K) (B : Gp K →* (X ≃ₗ[K] X))
     rw [hιq, hχq] at this
     exact this
   calc B g v₀ = B (g' * p) v₀ := by rw [hp, mul_inv_cancel_left]
-    _ = B g' (B p v₀) := by rw [map_mul, LinearEquiv.mul_apply]
+    _ = B g' (B p v₀) := by rw [map_mul, mul_apply_eq_comp]
     _ = c • B g' v₀ := by rw [hBp, map_smul]
 
 end Char

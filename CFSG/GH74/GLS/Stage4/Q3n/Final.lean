@@ -32,9 +32,10 @@ theorem padic_two_sub_one_add_one {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     rw [this]
   have h1 : q - 1 ≠ 0 := by omega
   have h2 : q + 1 ≠ 0 := by omega
-  have e1 : 1 ≤ padicValNat 2 (q - 1) := one_le_padicValNat_of_dvd h1 (by omega)
-  have e2 : 1 ≤ padicValNat 2 (q + 1) := one_le_padicValNat_of_dvd h2 (by omega)
-  rw [hfac, padicValNat.mul h1 h2]
+  simp only [Nat.padicValNat_def]
+  have e1 : 1 ≤ multiplicity 2 (q - 1) := one_le_multiplicity_of_dvd h1 (by omega)
+  have e2 : 1 ≤ multiplicity 2 (q + 1) := one_le_multiplicity_of_dvd h2 (by omega)
+  rw [hfac, Nat.multiplicity_mul h1 h2]
   omega
 
 theorem padic_two_le_of_dvd_cases {q d a m : ℕ} (hq : Odd q) (hq3 : 3 ≤ q)
@@ -42,20 +43,21 @@ theorem padic_two_le_of_dvd_cases {q d a m : ℕ} (hq : Odd q) (hq3 : 3 ≤ q)
     padicValNat 2 m + 1 ≤ padicValNat 2 (q ^ 2 - 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h8 := eight_dvd_sq_sub_one hq
-  have hV3 : 3 ≤ padicValNat 2 (q ^ 2 - 1) := by
-    have hne : q ^ 2 - 1 ≠ 0 := by
-      have : 1 < q ^ 2 := by nlinarith
-      omega
-    exact (padicValNat_dvd_iff_le hne).1 (by simpa using h8)
-  have hmd : padicValNat 2 m ≤ padicValNat 2 d := by
-    have hd0 : d ≠ 0 := by rw [hda]; positivity
-    rw [hda, padicValNat.mul ha.ne' hm.ne']
+  have hne : q ^ 2 - 1 ≠ 0 := by
+    have : 1 < q ^ 2 := by nlinarith
+    omega
+  simp only [Nat.padicValNat_def]
+  have hV3 : 3 ≤ multiplicity 2 (q ^ 2 - 1) :=
+    (multiplicity_dvd_iff_le (p := 2) (a := q ^ 2 - 1) (n := 3) hne).mp (by simpa using h8)
+  have hmd : multiplicity 2 m ≤ multiplicity 2 d := by
+    rw [hda, Nat.multiplicity_mul ha.ne' hm.ne']
     omega
   obtain ⟨h1, h2⟩ := padic_two_sub_one_add_one hq hq3
-  have hq0 : padicValNat 2 q = 0 := padicValNat.eq_zero_of_not_dvd (by
+  simp only [Nat.padicValNat_def] at h1 h2
+  have hq0 : multiplicity 2 q = 0 := multiplicity_eq_zero_of_not_dvd (by
     have := Nat.odd_iff.1 hq; omega)
   rcases hd with h | h | h | h
-  · rw [h, padicValNat_one_right] at hmd; omega
+  · rw [h, multiplicity_one_right] at hmd; omega
   · rw [h, hq0] at hmd; omega
   · rw [h] at hmd; omega
   · rw [h] at hmd; omega
@@ -97,12 +99,13 @@ theorem final_contradiction {n : ℕ} (hn : 1 ≤ n)
     have : 1 < q ^ 2 := by nlinarith
     omega
   have hq0 : q ≠ 0 := by omega
-  have hqv : padicValNat 2 q = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have hqv : multiplicity 2 q = 0 := multiplicity_eq_zero_of_not_dvd (by
     have := Nat.odd_iff.1 hqodd; omega)
-  have hval := congrArg (padicValNat 2) hM2
-  rw [padicValNat.mul hM0 (by norm_num), padicValNat.mul hidx0 (pow_ne_zero 2 (mul_ne_zero hq0 hq1)),
-    padicValNat.pow (q * (q ^ 2 - 1)) 2, padicValNat.mul hq0 hq1, hqv] at hval
-  have hp2 : padicValNat 2 2 = 1 := by simp
+  have hval := congrArg (multiplicity 2) hM2
+  rw [Nat.multiplicity_mul hM0 (by norm_num),
+    Nat.multiplicity_mul hidx0 (pow_ne_zero 2 (mul_ne_zero hq0 hq1)),
+    Nat.multiplicity_pow (q * (q ^ 2 - 1)) 2, Nat.multiplicity_mul hq0 hq1, hqv] at hval
+  have hp2 : multiplicity 2 2 = 1 := by simp
   rw [hp2] at hval
   obtain ⟨ζ₁, hζ₁, ζ₂, hζ₂, e, he, hdeg⟩ :=
     CFSG.KleinFourBlocks.iv2_10_5_of_index_le_two M K₁ K₂ hcomm hnorm hidx ζ hζ
@@ -122,9 +125,10 @@ theorem final_contradiction {n : ℕ} (hn : 1 ≤ n)
     exact_mod_cast this
   have hb₁ := padic_two_le_of_dvd_cases hqodd hq3 hd₁ ha₁ hn₁pos hda₁
   have hb₂ := padic_two_le_of_dvd_cases hqodd hq3 hd₂ ha₂ hn₂pos hda₂
-  have hV3 : 3 ≤ padicValNat 2 (q ^ 2 - 1) := by
-    have hne : q ^ 2 - 1 ≠ 0 := hq1
-    exact (padicValNat_dvd_iff_le hne).1 (by simpa using eight_dvd_sq_sub_one hqodd)
+  simp only [Nat.padicValNat_def] at hb₁ hb₂
+  have hV3 : 3 ≤ multiplicity 2 (q ^ 2 - 1) :=
+    (multiplicity_dvd_iff_le (p := 2) (a := q ^ 2 - 1) (n := 3) hq1).mp
+      (by simpa using eight_dvd_sq_sub_one hqodd)
   have hd0 : d ≠ 0 := by
     have := blocksIrr_identity_re_pos ⟨ζ, hζ⟩
     rintro rfl
@@ -134,23 +138,24 @@ theorem final_contradiction {n : ℕ} (hn : 1 ≤ n)
     simp at hdnat
     exact hd0 hdnat
   rw [Nat.factorization_def _ Nat.prime_two] at h2
-  have hdv : padicValNat 2 (Nat.card M) - 2 ≤ padicValNat 2 d := (padicValNat_dvd_iff_le hd0).1 h2
-  have hdv' : padicValNat 2 d = padicValNat 2 e + (padicValNat 2 n₁ + padicValNat 2 n₂) := by
-    rw [hdnat, padicValNat.mul he0 (mul_ne_zero hn₁pos.ne' hn₂pos.ne'),
-      padicValNat.mul hn₁pos.ne' hn₂pos.ne']
+  have hdv : multiplicity 2 (Nat.card M) - 2 ≤ multiplicity 2 d :=
+    (multiplicity_dvd_iff_le (p := 2) (a := d) hd0).1 h2
+  have hdv' : multiplicity 2 d = multiplicity 2 e + (multiplicity 2 n₁ + multiplicity 2 n₂) := by
+    rw [hdnat, Nat.multiplicity_mul he0 (mul_ne_zero hn₁pos.ne' hn₂pos.ne'),
+      Nat.multiplicity_mul hn₁pos.ne' hn₂pos.ne']
   have he' : e ∣ idx := he
-  have hev : padicValNat 2 e ≤ padicValNat 2 idx := by
+  have hev : multiplicity 2 e ≤ multiplicity 2 idx := by
     obtain ⟨c, hc⟩ := he'
     have hc0 : c ≠ 0 := by
       rintro rfl
       simp at hc
       exact hidx0 hc
-    rw [hc, padicValNat.mul he0 hc0]
+    rw [hc, Nat.multiplicity_mul he0 hc0]
     omega
-  have hx1 : 1 ≤ padicValNat 2 n₁ := by omega
-  have hy1 : 1 ≤ padicValNat 2 n₂ := by omega
-  have h2n₁ : 2 ∣ n₁ := dvd_of_one_le_padicValNat hx1
-  have h2n₂ : 2 ∣ n₂ := dvd_of_one_le_padicValNat hy1
+  have hx1 : 1 ≤ multiplicity 2 n₁ := by omega
+  have hy1 : 1 ≤ multiplicity 2 n₂ := by omega
+  have h2n₁ : 2 ∣ n₁ := dvd_of_one_le_multiplicity hx1
+  have h2n₂ : 2 ∣ n₂ := dvd_of_one_le_multiplicity hy1
   have he2 : e ≤ 2 := (Nat.le_of_dvd (Nat.pos_of_ne_zero hidx0) he').trans hidx
   have h3n : 3 ∣ n₁ ∨ 3 ∣ n₂ := by
     have h3' : 3 ∣ e * (n₁ * n₂) := hdnat ▸ h3

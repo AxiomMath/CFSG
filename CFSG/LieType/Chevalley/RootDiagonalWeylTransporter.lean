@@ -73,7 +73,7 @@ theorem rootDiagUnit_eq_conj_canonicalRep_iff
     obtain ⟨c, hc⟩ := hmaps α hα
     have h1 := congrArg (fun f : ModGL τ K => (f : Module.End K (RootModule τ K))
       (rootVec τ K α)) h
-    simp only [Units.val_mul, Module.End.mul_apply] at h1
+    simp only [Units.val_mul, mul_apply_eq_comp] at h1
     rw [rootDiagUnit_canonicalRep_rootVec a w hα hc,
       canonicalRep_rootDiagUnit_rootVec b w hα hc] at h1
     have h2 := eq_of_smul_rootVec_eq_smul (IsRoot.smul hα w) h1
@@ -81,13 +81,13 @@ theorem rootDiagUnit_eq_conj_canonicalRep_iff
     exact Units.ext (mul_right_cancel₀ c.ne_zero h2)
   · intro h
     refine Units.ext (rootModule_end_ext (fun j => ?_) fun β hβ => ?_)
-    · simp only [Units.val_mul, Module.End.mul_apply]
+    · simp only [Units.val_mul, mul_apply_eq_comp]
       rw [show ((rootDiagUnit τ a : ModGL τ K) : Module.End K (RootModule τ K)) = rootDiag a
           from rfl, rootDiag_canonicalRep_hVec,
         show ((rootDiagUnit τ b : ModGL τ K) : Module.End K (RootModule τ K)) = rootDiag b
           from rfl, rootDiag_hVec]
     · obtain ⟨c, hc⟩ := hmaps β hβ
-      simp only [Units.val_mul, Module.End.mul_apply]
+      simp only [Units.val_mul, mul_apply_eq_comp]
       rw [rootDiagUnit_canonicalRep_rootVec a w hβ hc,
         canonicalRep_rootDiagUnit_rootVec b w hβ hc, h β, mul_comm]
 

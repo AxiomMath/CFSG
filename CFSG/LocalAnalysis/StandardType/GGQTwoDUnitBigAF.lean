@@ -264,14 +264,14 @@ theorem qtwoDB41_blocks {m : ℕ} (hm : 6 ≤ m) {c : Fin m}
       intro w hw
       obtain ⟨n, hnO, hn⟩ := hW w hw
       have hnn : ∀ x : V, n (n⁻¹ x) = x := fun x => by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id_eq]
+        rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id_eq]
       have hn' : ∀ (v : DVec m) (x : V),
           n (τ (Multiplicative.ofAdd v) x) = τ (Multiplicative.ofAdd (w v)) (n x) := by
         intro v x
         have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (n x)) (hn v)
-        simp only [LinearEquiv.mul_apply] at h
+        simp only [mul_apply_eq_comp] at h
         rwa [show (n⁻¹ : V ≃ₗ[ZMod 2] V) (n x) = x from by
-          rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id_eq]] at h
+          rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id_eq]] at h
       have hnV₀ : ∀ x ∈ V₀, n⁻¹ x ∈ V₀ := by
         intro x hx
         rw [hV₀, mem_fixedSub] at hx ⊢

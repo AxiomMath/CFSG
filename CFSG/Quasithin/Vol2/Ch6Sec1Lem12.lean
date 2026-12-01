@@ -78,9 +78,9 @@ theorem le_S_of_le_conj (h : Hyp611Nat G T M L V n)
     unfold mQuot
     rcases (show (A ⊓ Subgroup.centralizer (ch6ZS T L V : Set G)).relIndex A = 1 ∨
         (A ⊓ Subgroup.centralizer (ch6ZS T L V : Set G)).relIndex A = 2 by omega) with hr | hr
-    · rw [hr]
+    · rw [hr, Nat.padicValNat_def]
       simp
-    · rw [hr, padicValNat_self]
+    · rw [hr, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := h.toHyp611.T_le_normalizer
   have hAN : A ≤ conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) := le_inf hAg (hAT.trans hTN)
   have hBN : A ⊓ Subgroup.centralizer (ch6ZS T L V : Set G) ≤

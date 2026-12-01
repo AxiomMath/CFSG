@@ -33,7 +33,7 @@ theorem fx_even_finrank_of_sq_neg_one (g : Module.End (ZMod 3) V) (hg : g * g = 
   have hf : (g.restrict hW) * (g.restrict hW) = -1 := by
     ext w
     have h := congrArg (fun e : Module.End (ZMod 3) V => e (w : V)) hg
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   exact fx_even_of_sq_neg_one (g.restrict hW) hf
 
 theorem fx_step5 (hdim : Module.finrank (ZMod 3) V = 6) {g U : Module.End (ZMod 3) V}
@@ -53,7 +53,7 @@ theorem fx_step5 (hdim : Module.finrank (ZMod 3) V = 6) {g U : Module.End (ZMod 
     have hcomm : Commute g (N ^ i) := (show Commute g N from hgN).pow_right i
     have hgw : (N ^ i) (g w) = g ((N ^ i) w) := by
       have h := congrArg (fun e : Module.End (ZMod 3) V => e w) hcomm.eq
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     change (N ^ i) w = 0 at hw
     change (N ^ i) (g w) = 0
     rw [hgw, hw, map_zero]

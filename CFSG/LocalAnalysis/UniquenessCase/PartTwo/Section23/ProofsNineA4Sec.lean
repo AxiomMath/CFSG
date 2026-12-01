@@ -292,7 +292,7 @@ private theorem fixV_inf_fixV_eq_bot_of_barImage (a : S23_9_AdjData D Ch c hV d 
     rw [hbd] at hvd
     exact hvd bd (Subgroup.mem_zpowers bd)
   have hvb : d.rep bb v = v := by
-    rw [hbb_eq, map_mul, Module.End.mul_apply, hvd', hvc']
+    rw [hbb_eq, map_mul, mul_apply_eq_comp, hvd', hvc']
   have hmem : v ∈ d.fixV (barImage D.M (Subgroup.zpowers b)) := by
     rw [hbb]
     exact (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_fixV_zpowers_uc6 d.rep bb v).mpr hvb

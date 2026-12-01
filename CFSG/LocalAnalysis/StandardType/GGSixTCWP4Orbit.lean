@@ -146,11 +146,11 @@ private theorem notAbel_of_comp {G : Type*} [Group G] {J K : Subgroup G} (hJ : I
 private theorem eq_bot_of_perfect_of_solvable {G : Type*} [Group G] [Group.IsSolvable G]
     (h : commutator G = ⊤) : (⊤ : Subgroup G) = ⊥ := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := G)
-  have : ∀ k, derivedSeries G k = ⊤ := by
+  have : ∀ k, Subgroup.derivedSeries G k = ⊤ := by
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [derivedSeries_succ, ih]; exact h
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact h
   rw [← this n]
   exact hn
 

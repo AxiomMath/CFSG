@@ -216,11 +216,11 @@ private lemma ct_b1_label4 {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     rw [hhv, map_neg, hgv]
     module
   have hEu : ((g * h) ^ 2) u = A • u + B • v := by
-    rw [pow_two, LinearEquiv.mul_apply, hGu, map_sub, map_smul, map_smul, hGu, hGv]
+    rw [pow_two, mul_apply_eq_comp, hGu, map_sub, map_smul, map_smul, hGu, hGv]
     rw [hA, hB, hα, hs]
     module
   have hEv : ((g * h) ^ 2) v = C • u + D • v := by
-    rw [pow_two, LinearEquiv.mul_apply, hGv, map_sub, map_smul, hGu, hGv]
+    rw [pow_two, mul_apply_eq_comp, hGv, map_sub, map_smul, hGu, hGv]
     rw [hC, hD, hα, hs]
     module
   have hEEu : ((g * h) ^ 2) (((g * h) ^ 2) u) = (A * A + B * C) • u + (B * (A + D)) • v := by
@@ -231,7 +231,7 @@ private lemma ct_b1_label4 {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     exact h4
   have hE2u : ((g * h) ^ 2) (((g * h) ^ 2) u) = u := by
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e u) hE2
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hcoeff : A * A + B * C = 1 ∧ B * (A + D) = 0 := by
     apply ct_b1_coeff_eq hli
     have h := hEEu.symm.trans hE2u
@@ -268,7 +268,7 @@ private lemma ct_b1_label4 {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
         _ = z := by rw [hGz z]; module
     have hG2 : (g * h) ^ 2 = 1 := by
       ext z
-      rw [pow_two, LinearEquiv.mul_apply]
+      rw [pow_two, mul_apply_eq_comp]
       exact hG2z z
     exact h2ne hG2
   · have hrel := ct_b1_label4_arith a b t ha0 hb0 ht0 hcoeff

@@ -29,7 +29,7 @@ theorem fixedFreeFive_of_semidihedral {X : Type*} [Group X] {Q S : Subgroup X} {
       exact mul_inv_eq_iff_eq_mul.mp h
   obtain ⟨W, hW⟩ : ∃ W : Subgroup X, W = Q ⊓ Subgroup.centralizer {a ^ 4} := ⟨_, rfl⟩
   have hmemW : ∀ y, y ∈ W ↔ y ∈ Q ∧ y * a ^ 4 = a ^ 4 * y := fun y => by
-    rw [hW, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hW, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hfwd : ∀ y ∈ S, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     intro y hy w hw
     obtain ⟨hwQ, hwc⟩ := (hmemW w).1 hw

@@ -277,12 +277,12 @@ theorem isIsom_conj_iff {F' : LinearMap.BilinForm K V} (φ : V ≃ₗ[K] V)
   have hφφ' : ∀ z, φ⁻¹ (φ z) = z := fun z => by simp
   constructor
   · intro hh x y
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hφ, hh (φ⁻¹ x) (φ⁻¹ y), ← hφ (φ⁻¹ x) (φ⁻¹ y), hφφ, hφφ]
   · intro hh x y
     rw [← hφ (h x) (h y), ← hφ x y]
     have := hh (φ x) (φ y)
-    simp only [LinearEquiv.mul_apply, hφφ'] at this
+    simp only [mul_apply_eq_comp, hφφ'] at this
     exact this
 
 end Nonisom

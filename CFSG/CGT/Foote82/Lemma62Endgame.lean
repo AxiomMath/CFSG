@@ -137,9 +137,9 @@ section GroupTheory
 
 variable {Γ : Type*} [Group Γ]
 
-private abbrev AbK (K : Subgroup Γ) : Type _ := Additive (Abelianization ↥K)
+private abbrev AbK (K : Subgroup Γ) : Type _ := Additive (Group.Abelianization ↥K)
 
-private def ι (K : Subgroup Γ) (k : ↥K) : AbK K := Additive.ofMul (Abelianization.of k)
+private def ι (K : Subgroup Γ) (k : ↥K) : AbK K := Additive.ofMul (Group.Abelianization.of k)
 
 private theorem ι_mul (K : Subgroup Γ) (a b : ↥K) : ι K (a * b) = ι K a + ι K b := rfl
 
@@ -168,7 +168,7 @@ private theorem card_AbK (K : Subgroup Γ) {p : ℕ} (hK : Nat.card K = p ^ 3)
   have h2 : (commutator ↥K).index * Nat.card (commutator ↥K) = Nat.card ↥K :=
     Subgroup.index_mul_card _
   have h3 : Nat.card (AbK K) = (commutator ↥K).index := by
-    rw [Nat.card_congr (Additive.toMul : AbK K ≃ Abelianization ↥K)]
+    rw [Nat.card_congr (Additive.toMul : AbK K ≃ Group.Abelianization ↥K)]
     rfl
   rw [h3]
   rw [h1, hK] at h2
@@ -419,7 +419,7 @@ private theorem exists_pair [Finite Γ] (K L : Subgroup Γ) {p : ℕ} [hp : Fact
     rw [hordy] at this
     exact hqm this
   have hdet : LinearEquiv.det (ρL (ℓ ^ m)) = 1 := by
-    have hle := Abelianization.commutator_subset_ker
+    have hle := Group.Abelianization.commutator_le_ker
       ((LinearEquiv.det (R := ZMod p) (M := AbK K)).comp ρL)
     rw [Group.IsPerfect.commutator_eq_top] at hle
     exact MonoidHom.mem_ker.1 (hle (Subgroup.mem_top (ℓ ^ m)))

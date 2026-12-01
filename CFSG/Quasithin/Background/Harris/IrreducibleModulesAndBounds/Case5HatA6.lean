@@ -45,7 +45,7 @@ theorem case5_center_data {L : Subgroup (GLV V)} (hirr : IsIrr L ⊤)
       have hc := Subgroup.mem_center_iff.1 hzc ⟨k, hk⟩
       have hc' : k * (z : GLV V) = (z : GLV V) * k := congrArg Subtype.val hc
       have := congrArg (fun g : GLV V => g v) hc'
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [← this]
       simp [hv]
     rcases hirr.2.2 J hinv bot_le le_top with h | h
@@ -215,7 +215,7 @@ theorem case5_endIsField_two {L : Subgroup (GLV V)} (hirr : IsIrr L ⊤)
     ext v
     have h1 := congrArg (fun g : GLV V => g v) hz3
     have h2 := case5_pow_apply_eq z 3 v
-    simp only [OneMemClass.coe_one, Module.End.one_apply]
+    simp only [OneMemClass.coe_one, one_apply_eq_self]
     rw [SubmonoidClass.coe_pow]
     rw [← h2]
     simpa using h1

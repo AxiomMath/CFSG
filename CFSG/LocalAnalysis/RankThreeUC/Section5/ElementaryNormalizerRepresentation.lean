@@ -101,7 +101,7 @@ theorem exists_faithful_image {p : ℕ} [hp : Fact p.Prime] {G : Type} [Group G]
       rw [h, map_one] at hτ
       have h1 := hev g ⟨x, hx⟩
       rw [← hτ] at h1
-      have h2 := hι (h1.trans (Module.End.one_apply _))
+      have h2 := hι (h1.trans (one_apply_eq_self _))
       have h3 := congrArg (fun z => ((Additive.toMul z : ↥P) : G)) h2
       exact h3
     · intro h

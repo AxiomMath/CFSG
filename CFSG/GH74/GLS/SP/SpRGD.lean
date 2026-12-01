@@ -32,7 +32,7 @@ theorem spT_conj_mem {m h : StatedSp 2 F} (hm : m ∈ spN F) (hh : h ∈ spT F) 
 theorem coxeterM_cartanC_two : (coxeterMatrix (isFiniteType_cartanC 2)).M 0 1 = 4 := by
   have h01 : cartanC 2 0 1 = -2 := by decide
   have h10 : cartanC 2 1 0 = -1 := by decide
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, h01, h10]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h01, h10]
   norm_num
 
 theorem spN_pow : (weylRep 2 F 0 * weylRep 2 F 1) ^ 4 ∈ spT F := by

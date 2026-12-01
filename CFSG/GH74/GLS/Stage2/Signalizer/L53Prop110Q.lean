@@ -50,10 +50,10 @@ theorem prop110_Q (hp2 : p ≠ 2) {Q : Type} [Group Q] [Finite Q]
       have e : ⁅q, (h : Q)⁆ = (q * (h : Q) * q⁻¹) * (h : Q)⁻¹ := by
         simp only [commutatorElement_def]
       rw [e]
-      exact H.mul_mem (Normal.conj_mem inferInstance _ h.2 q) (H.inv_mem h.2)⟩
+      exact H.mul_mem (Normal.conj_mem _ h.2 q) (H.inv_mem h.2)⟩
   have hcm : ∀ (q : Q) (h : H), (ρ' q - 1) (Additive.ofMul h) = Additive.ofMul (cm q h) := by
     intro q h
-    rw [LinearMap.sub_apply, hev, Module.End.one_apply, ← ofMul_div]
+    rw [LinearMap.sub_apply, hev, one_apply_eq_self, ← ofMul_div]
     congr 1
     apply Subtype.ext
     have h1 : ((MulAut.conjNormal q h : H) : Q) = q * (h : Q) * q⁻¹ := MulAut.conjNormal_apply q h
@@ -63,7 +63,7 @@ theorem prop110_Q (hp2 : p ≠ 2) {Q : Type} [Group Q] [Finite Q]
     intro q hq'
     ext v
     obtain ⟨h, rfl⟩ := Additive.ofMul.surjective v
-    simp only [Module.End.mul_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.zero_apply]
     rw [hcm, hcm]
     have : cm q (cm q h) = 1 := by
       apply Subtype.ext

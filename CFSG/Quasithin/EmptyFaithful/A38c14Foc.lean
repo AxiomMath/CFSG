@@ -23,7 +23,7 @@ theorem central_mem_commutator_eq_one_of_abelian_sylow {X : Type} [Group X] [Fin
     rw [mul_assoc, ← (Subgroup.mem_center_iff.mp hc g₀), ← mul_assoc, inv_mul_cancel, one_mul]
   have h1 : t z = ⟨z ^ (P : Subgroup X).index, MonoidHom.transfer_eq_pow_aux z key⟩ :=
     MonoidHom.transfer_eq_pow _ z key
-  have h2 : t z = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker t hzc)
+  have h2 : t z = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker t hzc)
   have h3 : z ^ (P : Subgroup X).index = 1 := by
     have := congrArg Subtype.val (h1.symm.trans h2)
     simpa using this

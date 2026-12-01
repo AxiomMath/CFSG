@@ -245,7 +245,7 @@ private theorem pCoreTwo_quotient_pCore_eq_bot {Hg : Type} [Group Hg] :
 private theorem pCoreTwo_pCoreOf_eq {G : Type*} [Group G] (X : Subgroup G) :
     pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype := by
   unfold pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 private theorem pCoreOf_le_pCoreTwo_of_perm {Hg : Type} [Group Hg] [Finite Hg] (K₁ : Subgroup Hg)
     (t : Hg) (hperm : ∀ x : Hg, x ∈ Subgroup.normalizer (K₁ : Set Hg) ∨

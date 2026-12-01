@@ -34,7 +34,7 @@ theorem preserves_complements_of_normalizes_scalar_block
     have hzt : g * z * g⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hg z).mp hz
     have hm := hmove (g * z * g⁻¹) hzt (g u)
     have hs : (a - 1) • g u ∈ U := by
-      simpa [LinearEquiv.mul_apply, hzU u hu, sub_smul] using hm
+      simpa [mul_apply_eq_comp, hzU u hu, sub_smul] using hm
     have := U.smul_mem (a - 1)⁻¹ hs
     simpa [smul_smul, ha0] using this
   · intro w hw
@@ -43,7 +43,7 @@ theorem preserves_complements_of_normalizes_scalar_block
     have hf := hfix (g⁻¹ * z * g) hzt w hw
     have heq : z (g w) = g w := by
       have h := congrArg g hf
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     exact fixed_mem (g w) heq
 
 end CFSG.LinearAlgebra

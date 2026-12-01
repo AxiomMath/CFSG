@@ -355,7 +355,7 @@ theorem noA6_centralizer_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {P : Su
   rw [mem_centralizer_singleton_iff] at hz ⊢
   simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
     Subgroup.coe_subtype]
-  rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hz]
+  exact hz.map (P.subtype.comp e.toMonoidHom)
 
 theorem noA6_all_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {P : Subgroup G'}
     (e : G ≃* P) (h : ∀ x ∈ P, orderOf x = 3 → NoA6 (centralizer {x} ⊓ P)) :

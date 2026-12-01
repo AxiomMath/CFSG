@@ -47,7 +47,7 @@ theorem e8FiveP_natDegree (δ : ℤ) : (e8FiveP δ).natDegree = 4 := by
   compute_degree!
 
 theorem e8FiveP_coeff_zero (δ : ℤ) : (e8FiveP δ).coeff 0 = 1 := by
-  simp [e8FiveP, Polynomial.coeff_add, Polynomial.coeff_X_pow]
+  simp [e8FiveP, Polynomial.coeff_X_pow]
 
 theorem e8FiveP_eval (δ q : ℤ) : (e8FiveP δ).eval q = q ^ 4 + δ * q ^ 3 + q ^ 2 + δ * q + 1 := by
   simp [e8FiveP]

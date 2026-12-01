@@ -100,8 +100,9 @@ theorem exists_b {w : G}
   have hle : S ⊓ centralizer ({w} : Set G) ≤ centralizer ({w * t} : Set G) := by
     intro s hs
     refine mem_centralizer_singleton_iff.mpr ?_
-    have h1 := mem_centralizer_singleton_iff.mp (mem_inf.mp hs).2
+    have h1 : s * w = w * s := (mem_centralizer_singleton_iff.mp (mem_inf.mp hs).2).eq
     have h2 := h.tZ s (mem_inf.mp hs).1
+    change s * (w * t) = (w * t) * s
     rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
   exact exists_normalizer_conj_of_isSylowOf hS₀
     (isSylowOf_centralizer_of_isConj hS₀ hle hwt) hwt

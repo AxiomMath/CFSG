@@ -119,7 +119,7 @@ theorem OuterSituation.false_of_outerWr1 [IsSimpleGroup G]
     obtain ⟨ht'H, -⟩ : t' ∈ Hc ∧ t' ∈ (T₁.map (Subgroup.subtype Hc) : Subgroup G) :=
       ⟨D.cfg.T_le ht', ht'⟩
     refine mem_preimageX_iff.2 ⟨hTX ht', hCEh ?_⟩
-    rw [mem_centralizer_singleton_iff, hzbdef, ← hmk_mul t' z (hTX ht') hz,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hzbdef, ← hmk_mul t' z (hTX ht') hz,
       ← hmk_mul z t' hz (hTX ht')]
     exact congrArg QuotientGroup.mk (Subtype.ext (mem_centralizer_singleton_iff.1 ht'H))
   obtain ⟨P, hPsyl, hTP, hPC⟩ := exists_sylow_ge_of_sylow hTX1 hTsyl

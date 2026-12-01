@@ -22,7 +22,7 @@ theorem genFittingFStar_normal' (G : Type*) [Group G] : (genFittingFStar G).Norm
   left_inv γ := LinearEquiv.ext fun x => by simp
   right_inv δ := LinearEquiv.ext fun x => by simp
   map_mul' γ δ := LinearEquiv.ext fun x => by
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem conjEquiv_apply {V W : Type*} [AddCommMonoid V] [Module (ZMod 2) V] [AddCommMonoid W]
     [Module (ZMod 2) W] (ψ : V ≃ₗ[ZMod 2] W) (γ : V ≃ₗ[ZMod 2] V) (x : W) :

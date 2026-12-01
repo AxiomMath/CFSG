@@ -336,7 +336,7 @@ theorem spin_conj_prod_inv_mem : ∀ (ω : List (Fin n)),
     have h := spin_conj_inv_mem hn a γ hγ x hx
     have h' := spin_conj_prod_inv_mem ω _ (hΦ.smul_mem _ γ hγ) _ h
     rw [CoxeterSystem.wordProd_cons, mul_inv_rev, CoxeterSystem.inv_simple, map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     simpa [List.map_cons, List.prod_cons, mul_assoc] using h'
 
 theorem spin_rootGroup_wordProd_le (ω : List (Fin n)) {γ₀ : Fin n → ℤ}
@@ -351,7 +351,7 @@ theorem spin_rootGroup_wordProd_le (ω : List (Fin n)) {γ₀ : Fin n → ℤ}
       ((RootSystem.coxeterMatrix (Spin.isFiniteType_cartanD n)).toCoxeterSystem.wordProd ω) γ₀ ∈
         RootSystem.roots (Spin.isFiniteType_cartanD n) ∅ := hΦ.smul_mem _ γ₀ hγ₀
   have h := spin_conj_prod_inv_mem hn ω _ hmem y hy
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h
   refine ⟨_, h, ?_⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group

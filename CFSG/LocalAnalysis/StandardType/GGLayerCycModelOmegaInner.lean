@@ -62,6 +62,7 @@ theorem ggModelLayerCyclic_conj_of_orthEmbedding {K : Type} [Field K] [Finite K]
       exact (hf (by rw [map_mul, map_mul]; exact hx)).symm
     · intro hx
       refine ⟨⟨?_, hfO x⟩, hfr x⟩
+      show f x * f h = f h * f x
       rw [← map_mul, ← map_mul, hx]
   rw [hC] at hS'
   exact ⟨β, _, hS'⟩

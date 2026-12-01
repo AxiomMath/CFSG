@@ -122,7 +122,7 @@ theorem exists_eq_of_injective_points {A : Submodule K V} (hA : finrank K A = 2)
   inv_mem' := fun {g} hg => by
     have e : (ρ g⁻¹ : V →ₗ[K] V) ∘ₗ (ρ g : V →ₗ[K] V) = LinearMap.id := by
       ext x
-      simp [← LinearEquiv.mul_apply]
+      simp [← mul_apply_eq_comp]
     have hg' : P.map (ρ g : V →ₗ[K] V) = P := hg
     show P.map ((ρ g⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) = P
     have := congrArg (Submodule.map (ρ g⁻¹ : V →ₗ[K] V)) hg'

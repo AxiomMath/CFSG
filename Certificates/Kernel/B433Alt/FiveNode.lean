@@ -399,7 +399,7 @@ theorem eL_facts {k : ℕ} (hk : k < 17) {e : ℕ} (he : e < (EQ.getD k []).leng
   obtain ⟨hn, hf, h1, hmv⟩ := h
   refine ⟨fixB_spec hk le_rfl hf, norm_conj hk hes hn, ?_⟩
   have hd := desc_el hk (ew k e)
-  refine orderOf_eq_of_pow_and_pow_div_prime hq0
+  refine orderOf_eq_of_pow_and_pow_div_prime
     (eq_one_of_fix5 (Subgroup.pow_mem _ (el_mem_range _ _) _) (desc_pow hd _) h1) ?_
   intro p hp hpq
   have hdiv : ∀ d < p, 1 < d → ¬ d ∣ p := fun d hd' h1d hdp => by

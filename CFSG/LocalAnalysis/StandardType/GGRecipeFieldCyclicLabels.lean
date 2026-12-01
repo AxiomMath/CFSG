@@ -44,7 +44,7 @@ theorem ggRawPCyclic_of_outCyclic {p : ℕ} (J : Subgroup (MulAut R))
   refine ⟨-m, ?_⟩
   have e : φ₀ ^ (-m) * (i * φ₀ ^ m) = φ₀ ^ (-m) * i * (φ₀ ^ (-m))⁻¹ := by group
   rw [e]
-  exact hInnJ (Subgroup.Normal.conj_mem inferInstance i hi _)
+  exact hInnJ (Subgroup.Normal.conj_mem i hi _)
 
 end Generic
 
@@ -197,7 +197,7 @@ theorem exists_pCyclic_symplectic [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.
       rw [map_zpow]
       group
     rw [e]
-    exact Subgroup.Normal.conj_mem inferInstance _ (AutPSp.conjAut_mem_inn A) _
+    exact Subgroup.Normal.conj_mem _ (AutPSp.conjAut_mem_inn A) _
   · rcases Nat.lt_or_ge m 3 with h | h
     · obtain rfl : m = 2 := by omega
       obtain ⟨A, σ, rfl⟩ := RootDetectSp.sp_two_form_of_pow_eq_one hp.pow α hk

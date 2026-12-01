@@ -50,9 +50,9 @@ private theorem false_of_ker_fst_eq_top
     constructor
     · rintro h y
       have := h y
-      rwa [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at this
+      rwa [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at this
     · intro h y
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self]
       exact h y
   have hvU : v ∈ U := by
     rw [memU]
@@ -64,13 +64,13 @@ private theorem false_of_ker_fst_eq_top
     rw [memU] at hu ⊢
     intro y
     calc σ (1, y) (σ (x, y') u)
-        = σ ((1, y) * (x, y')) u := by rw [← LinearEquiv.mul_apply, ← map_mul]
+        = σ ((1, y) * (x, y')) u := by rw [← mul_apply_eq_comp, ← map_mul]
       _ = σ (x, y * y') u := by
             rw [show ((1 : A5), y) * (x, y') = (x, y * y') by ext <;> simp]
       _ = σ ((x, y') * (1, y'⁻¹ * y * y')) u := by
             rw [show (x, y') * (1, y'⁻¹ * y * y') = (x, y * y') by
               ext <;> simp [mul_assoc]]
-      _ = σ (x, y') (σ (1, y'⁻¹ * y * y') u) := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = σ (x, y') (σ (1, y'⁻¹ * y * y') u) := by rw [map_mul, mul_apply_eq_comp]
       _ = σ (x, y') u := by rw [hu (y'⁻¹ * y * y')]
   have hUne : U ≠ ⊥ := by
     intro hbot
@@ -115,9 +115,9 @@ private theorem false_of_ker_snd_eq_top
     constructor
     · rintro h y
       have := h y
-      rwa [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply] at this
+      rwa [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self] at this
     · intro h y
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, Module.End.one_apply]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero, one_apply_eq_self]
       exact h y
   have hvU : v ∈ U := by
     rw [memU]
@@ -129,13 +129,13 @@ private theorem false_of_ker_snd_eq_top
     rw [memU] at hu ⊢
     intro y
     calc σ (y, 1) (σ (x', y') u)
-        = σ ((y, 1) * (x', y')) u := by rw [← LinearEquiv.mul_apply, ← map_mul]
+        = σ ((y, 1) * (x', y')) u := by rw [← mul_apply_eq_comp, ← map_mul]
       _ = σ (y * x', y') u := by
             rw [show ((y : A5), (1 : A5)) * (x', y') = (y * x', y') by ext <;> simp]
       _ = σ ((x', y') * (x'⁻¹ * y * x', 1)) u := by
             rw [show (x', y') * (x'⁻¹ * y * x', (1 : A5)) = (y * x', y') by
               ext <;> simp [mul_assoc]]
-      _ = σ (x', y') (σ (x'⁻¹ * y * x', 1) u) := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = σ (x', y') (σ (x'⁻¹ * y * x', 1) u) := by rw [map_mul, mul_apply_eq_comp]
       _ = σ (x', y') u := by rw [hu (x'⁻¹ * y * x')]
   have hUne : U ≠ ⊥ := by
     intro hbot

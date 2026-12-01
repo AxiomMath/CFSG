@@ -21,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 private lemma qtwoDB11_dSign_mul_self (m : ℕ) (a b : Fin m) :
     dSign m a b * dSign m a b = 1 := by
   refine (dBasis m).ext' fun i => ?_
-  rw [LinearEquiv.mul_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
+  rw [mul_apply_eq_comp, dSign_apply, map_smul, dSign_apply, smul_smul]
   by_cases h : i = a ∨ i = b <;> simp [h]
 
 private lemma qtwoDB11_dSign_invol (m : ℕ) (a b : Fin m) (v : DVec m) :
@@ -35,7 +35,7 @@ private lemma qtwoDB11_dSign_dPerm_swap (m : ℕ) {a b i j : Fin m}
     dSign m a b * dPerm m (Equiv.swap i j) =
       dPerm m (Equiv.swap i j) * dSign m a b := by
   refine (dBasis m).ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, dPerm_apply, dSign_apply, dSign_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, dPerm_apply, dSign_apply, dSign_apply,
     map_smul, dPerm_apply]
   congr 1
   have hfixa : Equiv.swap i j a = a := Equiv.swap_apply_of_ne_of_ne hai haj

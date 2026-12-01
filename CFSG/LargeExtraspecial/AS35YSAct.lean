@@ -85,7 +85,7 @@ theorem pow_four_of_act0_YS (hst : S.Asc512Standing) {l : S.O} (hl : l ∈ S.Lba
   have hU : ∀ u ∈ commU_YS S, L u - u ∈ fixW_YS S := by
     intro u hu
     have e := LinearEquiv.congr_fun h1 (Submodule.Quotient.mk ⟨u, hu⟩)
-    rw [act0_YS_mk, LinearEquiv.coe_one, id, mk_eq_mk_YS] at e
+    rw [act0_YS_mk, FunLike.coe_one_eq_id, id, mk_eq_mk_YS] at e
     exact e
   apply Subtype.ext
   refine LinearEquiv.ext fun v => ?_
@@ -98,10 +98,10 @@ theorem pow_four_of_act0_YS (hst : S.Asc512Standing) {l : S.O} (hl : l ∈ S.Lba
   have hLa : L a = a + b := by rw [hb]; abel
   have h2 := AS35YL.add_self_YL a
   have h3 := AS35YL.add_self_YL b
-  rw [Subgroup.coe_pow, Subgroup.coe_one, LinearEquiv.coe_one, id]
+  rw [Subgroup.coe_pow, Subgroup.coe_one, FunLike.coe_one_eq_id, id]
   change (L ^ 4) v = v
   rw [pow_succ, pow_succ, pow_succ, pow_one]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have e2 : L (L v) = v + b := by
     rw [hLv, map_add, hLv, hLa, add_assoc, ← add_assoc a a b, h2, zero_add]
   have e2b : L (L b) = b := by rw [hLb, hLb]
@@ -155,11 +155,11 @@ theorem mem_fixW_of_fix_YS {v : S.Qt}
   | mem σ hσ => exact hv σ hσ
   | one => rfl
   | mul a b _ _ ha hb =>
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hb, ha]
   | inv a _ ha =>
     have e := congrArg (((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) ha
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel] at e
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel] at e
     exact e.symm
 
 theorem act0_YS_fix (hS : S.SixHyp) (hst : S.Asc512Standing) (hnd : InspNondeg _ S.EhatAsc)
@@ -251,7 +251,7 @@ theorem fpf_act0_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (hnd : InspNondeg _
     have e : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) a =
         (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) u) -
           (x : S.Qt ≃ₗ[ZMod 2] S.Qt) u := by
-      rw [ha, map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+      rw [ha, map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, hxt]
     rw [e]
     exact sub_mem_commSpace _ _

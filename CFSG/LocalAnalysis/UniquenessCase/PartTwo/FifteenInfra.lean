@@ -95,8 +95,10 @@ theorem s15_Infra_mSub_eq_rk_imgTil_add (V₀ V U : Subgroup G) (hV : IsElemAbel
     rw [hcardI, hcardU] at hmain
     exact hmain
   unfold mSub rk
-  rw [← hmul, padicValNat.mul (Nat.card_pos (α := ↥(imgTil V₀ V hV U))).ne'
-    (Nat.card_pos (α := ↥(U ⊓ V₀))).ne']
+  rw [← hmul, Nat.padicValNat_def,
+    Nat.multiplicity_mul (p := 2) (Nat.card_pos (α := ↥(imgTil V₀ V hV U))).ne'
+      (Nat.card_pos (α := ↥(U ⊓ V₀))).ne',
+    Nat.padicValNat_def, Nat.padicValNat_def]
 
 omit [Finite G] in
 theorem s15_Infra_imgTil_top (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) :

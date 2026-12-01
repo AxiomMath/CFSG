@@ -196,10 +196,10 @@ theorem le_normalizer_map_subtype {H : Subgroup G} (N : Subgroup ↥H) [N.Normal
   intro g
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨h, hh⟩ * x * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance x hx _, rfl⟩
+    exact ⟨⟨h, hh⟩ * x * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem x hx _, rfl⟩
   · rintro ⟨x, hx, hxg⟩
     refine ⟨⟨h, hh⟩⁻¹ * x * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem inferInstance x hx ⟨h, hh⟩⁻¹
+    · have := Subgroup.Normal.conj_mem x hx ⟨h, hh⟩⁻¹
       simpa using this
     · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hxg ⊢
       rw [hxg]

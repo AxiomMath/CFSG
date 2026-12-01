@@ -23,7 +23,7 @@ variable {b : Module.Basis (Fin n) (ZMod p) U}
 theorem IsDiagonal.mul {s t : U ≃ₗ[ZMod p] U} {e f : Fin n → (ZMod p)ˣ}
     (hs : IsDiagonal b s e) (ht : IsDiagonal b t f) : IsDiagonal b (s * t) (e * f) := by
   intro k
-  rw [LinearEquiv.mul_apply, ht k, map_smul, hs k, smul_smul, Pi.mul_apply, Units.val_mul,
+  rw [mul_apply_eq_comp, ht k, map_smul, hs k, smul_smul, Pi.mul_apply, Units.val_mul,
     mul_comm (f k : ZMod p)]
 
 theorem IsDiagonal.pow {s : U ≃ₗ[ZMod p] U} {e : Fin n → (ZMod p)ˣ} (hs : IsDiagonal b s e)
@@ -62,13 +62,13 @@ theorem IsTwistedSwap.mul_isDiagonal {s t : U ≃ₗ[ZMod p] U} {x y : Fin n} {c
   intro k
   by_cases hkx : k = x
   · subst hkx
-    simp only [LinearEquiv.mul_apply, ht.2.1, map_smul, hs.2.2.1, smul_smul, pairUnit]
+    simp only [mul_apply_eq_comp, ht.2.1, map_smul, hs.2.2.1, smul_smul, pairUnit]
     simp [Units.val_mul]
   · by_cases hky : k = y
     · subst hky
-      simp only [LinearEquiv.mul_apply, ht.2.2.1, map_smul, hs.2.1, smul_smul, pairUnit]
+      simp only [mul_apply_eq_comp, ht.2.2.1, map_smul, hs.2.1, smul_smul, pairUnit]
       simp [hkx, Units.val_mul, mul_inv_rev, inv_inv, mul_comm]
-    · simp only [LinearEquiv.mul_apply, ht.2.2.2 k hkx hky, hs.2.2.2 k hkx hky, pairUnit,
+    · simp only [mul_apply_eq_comp, ht.2.2.2 k hkx hky, hs.2.2.2 k hkx hky, pairUnit,
         ite_eq_right hkx, ite_eq_right hky]
       simp [Units.val_one]
 
@@ -82,7 +82,7 @@ theorem IsDiagonal.conj_isTwistedSwap {δ t : U ≃ₗ[ZMod p] U} {e : Fin n →
     rw [smul_smul]
     simp
   refine ⟨ht.1, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv x]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv x]
     rw [Units.smul_def, LinearEquiv.map_smul, ht.2.1]
     rw [smul_smul]
     rw [LinearEquiv.map_smul, hδ y]
@@ -90,7 +90,7 @@ theorem IsDiagonal.conj_isTwistedSwap {δ t : U ≃ₗ[ZMod p] U} {e : Fin n →
     rw [← Units.val_mul, ← Units.val_mul]
     congr 1
     rw [show ((e x)⁻¹ * c * e y : (ZMod p)ˣ) = c * e y * (e x)⁻¹ by ac_rfl]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv y]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv y]
     rw [Units.smul_def, LinearEquiv.map_smul, ht.2.2.1]
     rw [smul_smul]
     rw [LinearEquiv.map_smul, hδ x]
@@ -101,7 +101,7 @@ theorem IsDiagonal.conj_isTwistedSwap {δ t : U ≃ₗ[ZMod p] U} {e : Fin n →
       rw [mul_inv_rev, mul_inv_rev, inv_inv]
       ac_rfl]
   · intro k hkx hky
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv k]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv k]
     rw [Units.smul_def, LinearEquiv.map_smul, ht.2.2.2 k hkx hky]
     rw [LinearEquiv.map_smul, hδ k]
     rw [smul_smul]
@@ -125,7 +125,7 @@ theorem IsTwistedSwap.conj_isDiagonal {t δ : U ≃ₗ[ZMod p] U} {x y : Fin n} 
   intro k
   by_cases hkx : k = x
   · rw [hkx]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinvx]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hinvx]
     rw [LinearEquiv.map_smul, hδ y]
     rw [LinearEquiv.map_smul, LinearEquiv.map_smul, ht.2.2.1]
     rw [smul_smul, smul_smul]
@@ -135,7 +135,7 @@ theorem IsTwistedSwap.conj_isDiagonal {t δ : U ≃ₗ[ZMod p] U} {x y : Fin n} 
     rw [Function.comp_apply, Equiv.swap_apply_left]
   · by_cases hky : k = y
     · rw [hky]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinvy]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hinvy]
       rw [LinearEquiv.map_smul, hδ x]
       rw [LinearEquiv.map_smul, LinearEquiv.map_smul, ht.2.1]
       rw [smul_smul, smul_smul]
@@ -143,7 +143,7 @@ theorem IsTwistedSwap.conj_isDiagonal {t δ : U ≃ₗ[ZMod p] U} {x y : Fin n} 
       rw [show (c⁻¹ * e x * c : (ZMod p)ˣ) = e x by
         rw [mul_comm c⁻¹ (e x), mul_assoc, inv_mul_cancel, mul_one]]
       rw [Function.comp_apply, Equiv.swap_apply_right]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinvk k hkx hky]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hinvk k hkx hky]
       rw [hδ k, LinearEquiv.map_smul, ht.2.2.2 k hkx hky]
       rw [Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hkx hky]
 
@@ -155,7 +155,7 @@ theorem IsDiagonal.permMap_conj {δ : U ≃ₗ[ZMod p] U} {e : Fin n → (ZMod p
     rw [LinearEquiv.coe_inv, Module.Basis.equiv_symm]
     exact Module.Basis.equiv_apply b k b π.symm
   intro k
-  simp only [LinearEquiv.mul_apply, hP, permMap]
+  simp only [mul_apply_eq_comp, hP, permMap]
   rw [hδ ((Equiv.symm π) k), LinearEquiv.map_smul, Module.Basis.equiv_apply, Equiv.apply_symm_apply]
   simp
 
@@ -170,9 +170,9 @@ theorem IsTwistedSwap.permMap_conj {t : U ≃ₗ[ZMod p] U} {x y : Fin n} {c : (
     rw [permMap, LinearEquiv.coe_inv, Module.Basis.equiv_symm]
     exact Module.Basis.equiv_apply b k b π.symm
   refine ⟨π.injective.ne ht.1, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hPi, Equiv.symm_apply_apply, ht.2.1,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hPi, Equiv.symm_apply_apply, ht.2.1,
       map_smul, hP]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hPi, Equiv.symm_apply_apply, ht.2.2.1,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hPi, Equiv.symm_apply_apply, ht.2.2.1,
       map_smul, hP]
   · intro k hkx hky
     have hx : π.symm k ≠ x := by
@@ -183,7 +183,7 @@ theorem IsTwistedSwap.permMap_conj {t : U ≃ₗ[ZMod p] U} {x y : Fin n} {c : (
       intro h
       apply hky
       rw [← h, Equiv.apply_symm_apply]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hPi, ht.2.2.2 (π.symm k) hx hy, hP,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hPi, ht.2.2.2 (π.symm k) hx hy, hP,
       Equiv.apply_symm_apply]
 
 theorem isDiagonal_or_isTwistedSwap_of_isRefl [Fact p.Prime] (hp2 : p ≠ 2)
@@ -220,7 +220,7 @@ private lemma IsDiagonal.pow_two_eq_one {s : U ≃ₗ[ZMod p] U} {e : Fin n → 
   rw [pow_two]
   refine linearEquiv_eq_one_of_apply_basis_eq b ?_
   intro k
-  rw [LinearEquiv.mul_apply, hs k, map_smul, hs k, smul_smul]
+  rw [mul_apply_eq_comp, hs k, map_smul, hs k, smul_smul]
   have hk : ((e k : ZMod p) * (e k : ZMod p)) = 1 := by
     rw [← Units.val_mul, ← pow_two, he k, Units.val_one]
   rw [hk, one_smul]
@@ -285,7 +285,7 @@ private lemma IsTwistedSwap.mul_pow_two_eq_one_of_disjoint
   rw [pow_two]
   refine linearEquiv_eq_one_of_apply_basis_eq b ?_
   intro k
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   by_cases hkx : k = x
   · subst k
     rw [ht.2.2.2 x hxz hxw, hs.2.1, map_smul, ht.2.2.2 y hyz hyw, map_smul, hs.2.2.1,

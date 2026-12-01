@@ -190,8 +190,8 @@ theorem center_eq_bot_of_inner_L4 {Y : Type} [Group Y] [Finite Y] [Group.IsPerfe
     (sq_eq_neg_one_of_det_eq_one k l hl hns (det_eq_one_of_mem_statedSL (ψ ℓ).2)).1
   have hJk : J.map φ₁ ≤ Subgroup.centralizer {k} := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hk, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hJ hx)]
+    rw [Subgroup.mem_centralizer_singleton_iff, hk]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hJ hx)).map φ₁
   set J₁ := (J.map φ₁).subgroupOf (Subgroup.centralizer {k}) with hJ₁
   have hJ₁p : ⁅J₁, J₁⁆ = J₁ := by
     apply Subgroup.map_injective (Subgroup.centralizer {k}).subtype_injective

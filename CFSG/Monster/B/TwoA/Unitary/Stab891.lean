@@ -148,7 +148,7 @@ theorem transitive_n6vec
   obtain ⟨g, hg, hgi⟩ := exists_wAct_wFr i
   obtain ⟨h, hh, hhj⟩ := exists_wAct_wFr j
   refine ⟨g⁻¹ * h, Usig.mul_mem (Usig.inv_mem hg) hh, ?_⟩
-  rw [← hgi, wAct_mul, Module.End.mul_apply, wAct_inv_apply, hhj]
+  rw [← hgi, wAct_mul, mul_apply_eq_comp, wAct_inv_apply, hhj]
 
 theorem n6vec_mem_sigmaPerp
     (j : Fin 891) : n6vec j ∈ sigmaPerp := by

@@ -23,7 +23,7 @@ theorem range_sub_one_eq_span {r : V ≃ₗ[ZMod 3] V} {v : V} {f : Dual (ZMod 3
     LinearMap.range ((r : V →ₗ[ZMod 3] V) - 1) = Submodule.span (ZMod 3) {v} := by
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hr.2.2.2, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hr.2.2.2, one_apply_eq_self,
       add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
   · rw [Submodule.span_singleton_le_iff_mem]
@@ -31,14 +31,14 @@ theorem range_sub_one_eq_span {r : V ≃ₗ[ZMod 3] V} {v : V} {f : Dual (ZMod 3
       by_contra! h
       exact hr.2.1 (LinearMap.ext h)
     refine ⟨(f x)⁻¹ • x, ?_⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hr.2.2.2, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hr.2.2.2, one_apply_eq_self,
       add_sub_cancel_left, map_smul, smul_eq_mul, inv_mul_cancel₀ hx, one_smul]
 
 theorem pow_three_eq_one_of_isTransvectionWith {r : V ≃ₗ[ZMod 3] V} {v : V}
     {f : Dual (ZMod 3) V} (hr : IsTransvectionWith r v f) : r ^ 3 = 1 := by
   ext x
   rw [hr.pow_apply, show ((3 : ℕ) : ZMod 3) = 0 from rfl, zero_mul, zero_smul, add_zero,
-    LinearEquiv.coe_one, id]
+    FunLike.coe_one_eq_id, id]
 
 theorem orderOf_eq_three_of_isTransvectionWith {r : V ≃ₗ[ZMod 3] V} {v : V}
     {f : Dual (ZMod 3) V} (hr : IsTransvectionWith r v f) : orderOf r = 3 :=
@@ -144,12 +144,12 @@ theorem sub_mem_of_mapsTo_of_pow {P L : Submodule (ZMod 3) V} (hPL : IsCompl P L
     | succ n ih =>
       have : (y ^ (n + 1)) l₀ - c ^ (n + 1) • l₀ =
           y ((y ^ n) l₀ - c ^ n • l₀) + c ^ n • p₀ := by
-        rw [pow_succ', LinearEquiv.mul_apply, map_sub, map_smul, ← hdec]
+        rw [pow_succ', mul_apply_eq_comp, map_sub, map_smul, ← hdec]
         module
       rw [this]
       exact P.add_mem (hyP _ ih) (P.smul_mem _ hp₀)
   have h3 := hpow (3 ^ k)
-  rw [hy, LinearEquiv.coe_one, id] at h3
+  rw [hy, FunLike.coe_one_eq_id, id] at h3
   rw [zmod3_pow_three_pow] at h3
   have hmem : (1 - c) • l₀ ∈ P := by rw [sub_smul, one_smul]; exact h3
   have hzero : (1 - c) • l₀ = 0 :=
@@ -197,15 +197,15 @@ theorem det_projection_comp_eq_one {P L : Submodule (ZMod 3) V} (hPL : IsCompl P
       simp
     | succ n ih =>
       intro p
-      rw [pow_succ', Module.End.mul_apply, ih, hφdef, LinearMap.comp_apply, LinearMap.comp_apply,
+      rw [pow_succ', mul_apply_eq_comp, ih, hφdef, LinearMap.comp_apply, LinearMap.comp_apply,
         Submodule.subtype_apply]
       have := hπ ((y ^ n) p)
       rw [Submodule.projection, LinearMap.comp_apply] at this
       refine this.trans ?_
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
   have hφ1 : φ ^ (3 ^ k) = 1 := by
     ext p
-    rw [hpow, hy, LinearEquiv.coe_one, id, Submodule.projectionOnto_apply_left]
+    rw [hpow, hy, FunLike.coe_one_eq_id, id, Submodule.projectionOnto_apply_left]
     rfl
   have hd := congrArg LinearMap.det hφ1
   rw [map_pow, map_one] at hd
@@ -223,9 +223,9 @@ theorem det_restrict_eq_one_of_pow {y : V ≃ₗ[ZMod 3] V} {P : Submodule (ZMod
     | zero => intro p; simp
     | succ n ih =>
       intro p
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       change y ((φ ^ n) p : V) = (y ^ (n + 1)) p
-      rw [ih, pow_succ', LinearEquiv.mul_apply]
+      rw [ih, pow_succ', mul_apply_eq_comp]
   have h1 : φ ^ (3 ^ k) = 1 := by
     ext p
     rw [hpow, hy]
@@ -276,7 +276,7 @@ theorem exists_transvection_same_center (hV : finrank (ZMod 3) V = 3) {r : V ≃
   apply ne_one_of_isTransvectionWith hs
   rw [← hn]
   ext x
-  rw [hr.pow_apply, hn0, zero_mul, zero_smul, add_zero, LinearEquiv.coe_one, id]
+  rw [hr.pow_apply, hn0, zero_mul, zero_smul, add_zero, FunLike.coe_one_eq_id, id]
 
 section PairFacts
 
@@ -425,10 +425,10 @@ theorem mem_pair_of_pow_of_mapsTo_span (hV : finrank (ZMod 3) V = 3)
     · have h1 := sub_mem_of_mapsTo_of_pow hPL hL1 hyP hy z
       have h2 := sub_mem_of_mapsTo_of_fix hPL hxinvP hxinvL z
       have : (x⁻¹ * y) z - z = x⁻¹ (y z - z) + (x⁻¹ z - z) := by
-        rw [LinearEquiv.mul_apply, map_sub]; abel
+        rw [mul_apply_eq_comp, map_sub]; abel
       rw [this]
       exact P.add_mem (hxinvP _ h1) h2
-    · rw [LinearEquiv.mul_apply, ← hxP' z hz]
+    · rw [mul_apply_eq_comp, ← hxP' z hz]
       change x.symm (x z) - z ∈ ⊥
       rw [LinearEquiv.symm_apply_apply, sub_self]
       exact Submodule.zero_mem _
@@ -489,11 +489,11 @@ theorem mem_pair_of_pow_of_mapsTo_ker (hV : finrank (ZMod 3) V = 3)
         change x.symm (x p) = p
         rw [LinearEquiv.symm_apply_apply]
       have : (x⁻¹ * y) (p + l) - (p + l) = x⁻¹ (y p - (φ ⟨p, hp⟩ : V)) := by
-        rw [LinearEquiv.mul_apply, map_add, hyL l hl, map_add, hxinvL l hl, map_sub, hxp]
+        rw [mul_apply_eq_comp, map_add, hyL l hl, map_add, hxinvL l hl, map_sub, hxp]
         abel
       rw [this, hxinvL _ hdiff]
       exact hdiff
-    · rw [LinearEquiv.mul_apply, hyL z hz, hxinvL z hz, sub_self]
+    · rw [mul_apply_eq_comp, hyL z hz, hxinvL z hz, sub_self]
       exact Submodule.zero_mem _
     · rw [Submodule.mem_bot] at hz
       rw [hz, map_zero]
@@ -637,7 +637,7 @@ theorem rank3II_3_14 (hV : finrank (ZMod 3) V = 3) (G : Subgroup (V ≃ₗ[ZMod 
       rw [hUv, mem_fixingSubgroup_span_iff, hst.2.2.2, hst.2.2.1, zero_smul, add_zero]
     have hcomm : r * s = s * r := by
       ext x
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hst.2.2.2 x, hrt.2.2.2 x, hrt.2.2.2,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hst.2.2.2 x, hrt.2.2.2 x, hrt.2.2.2,
         hst.2.2.2]
       simp only [map_add, map_smul, hrt.2.2.1, hst.2.2.1, smul_eq_mul, mul_zero, add_zero]
       abel

@@ -52,7 +52,8 @@ theorem cl_a : S.cl D.a = D.P.e := D.hP.symm
 @[expose] def X : Subgroup G := S.M ⊓ centralizer ({D.a} : Set G)
 
 theorem mem_X {x : G} : x ∈ D.X ↔ x * S.z = S.z * x ∧ x * D.a = D.a * x := by
-  rw [X, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [X, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+    commute_iff_eq]
 
 theorem X_le_M : D.X ≤ S.M := inf_le_left
 
@@ -166,7 +167,7 @@ theorem ρNlin_mul (x y : D.X) : D.ρNlin (x * y) = D.ρNlin x ∘ₗ D.ρNlin y
   have hw' := D.eq_proj_add_of_polar_e (D.polar_ρX_e_of_mem_N y v.2)
   rw [← hw] at hw'
   rw [LinearMap.comp_apply, D.coe_ρNlin, D.coe_ρNlin, D.coe_ρNlin, map_mul, Subgroup.coe_mul,
-    LinearEquiv.mul_apply, ← hw]
+    mul_apply_eq_comp, ← hw]
   conv_lhs => rw [hw']
   rw [map_add, map_smul, D.ρX_e, ← D.projLin_apply, map_add, map_smul, D.projLin_apply,
     D.projLin_apply, D.proj_e, smul_zero, add_zero]

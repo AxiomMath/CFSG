@@ -25,10 +25,10 @@ variable {n : ℕ} {F : Type} [Field F]
     (SpecialLinearGroup.map (ρ.symm : F →+* F))
     (by
       ext g i j
-      simp [SpecialLinearGroup.map_apply_coe])
+      simp)
     (by
       ext g i j
-      simp [SpecialLinearGroup.map_apply_coe])
+      simp)
 
 theorem graphTorusSLFieldAut_apply (ρ : F ≃+* F) (g : SpecialLinearGroup (Fin n) F) :
     graphTorusSLFieldAut ρ g = SpecialLinearGroup.map (ρ : F →+* F) g :=

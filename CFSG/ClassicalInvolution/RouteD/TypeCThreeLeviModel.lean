@@ -289,7 +289,7 @@ theorem shortBlock_weyl_mul_longInv_zero :
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [mem_coords, blockMat, weylMat, Matrix.SpecialLinearGroup.coe_inv,
-      Matrix.adjugate_fin_two]
+      Matrix.adjugate_fin_two, Function.swap_def]
 
 theorem shortBlock_weyl_mul_longInv_one :
     shortBlock F fin_two_zero_ne_one (weylMat F) * longInv F 2 1 =
@@ -300,7 +300,7 @@ theorem shortBlock_weyl_mul_longInv_one :
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [mem_coords, blockMat, weylMat, Matrix.SpecialLinearGroup.coe_inv,
-      Matrix.adjugate_fin_two]
+      Matrix.adjugate_fin_two, Function.swap_def]
 
 theorem neg_one_mem_range_shortBlock :
     longInv F 2 0 * longInv F 2 1 ∈ (shortBlock F (fin_two_zero_ne_one)).range := by
@@ -310,6 +310,6 @@ theorem neg_one_mem_range_shortBlock :
   ext i j
   rw [Matrix.diagonal_mul_diagonal]
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [mem_coords, blockMat, Matrix.one_apply]
+    simp [mem_coords, blockMat, Matrix.one_apply, Function.swap_def]
 
 end CFSG.ClassicalInvolution.RouteD.LeviModel

@@ -345,9 +345,9 @@ theorem rkIdx_le_one_of_model8 {Γ : Type} [Group Γ] [Finite Γ] (ι : Γ →* 
   unfold rkIdx
   rcases (by omega : (fixV (Subgroup.zpowers v)).index = 1 ∨
       (fixV (Subgroup.zpowers v)).index = 2) with h | h
-  · rw [h, padicValNat_one_right]
+  · rw [h, Nat.padicValNat_def, multiplicity_one_right]
     omega
-  · rw [h, padicValNat.self (by norm_num)]
+  · rw [h, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
 
 theorem ca_mem6 : D6.ca ∈ alternatingGroup (Fin 6) := by
   rw [Equiv.Perm.mem_alternatingGroup, D6.ca]

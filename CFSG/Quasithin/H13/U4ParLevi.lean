@@ -22,14 +22,14 @@ theorem levMat_apply (A : Matrix (Fin 2) (Fin 2) K) (i j : Ix) :
 
 theorem levMat_mul (A B : Matrix (Fin 2) (Fin 2) K) : levMat A * levMat B = levMat (A * B) := by
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [levMat_apply, Matrix.mul_apply, Fin.sum_univ_two, ie1, ie2, if1, if2]
 
 theorem levMat_one : levMat (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [levMat_apply, one_apply, ie1, ie2, if1, if2]
+    simp [levMat_apply, Matrix.one_apply, ie1, ie2, if1, if2]
 
 @[expose] def ixSplit : Ix ≃ Fin 2 ⊕ Fin 2 where
   toFun a := if a = ie1 then .inl 0 else if a = if1 then .inl 1 else if a = ie2 then .inr 0
@@ -60,8 +60,8 @@ theorem levMat_gram {A : Matrix (Fin 2) (Fin 2) K} (hA : A.map h.bar = A) (hdet 
   have e11 : h.bar (A 1 1) = A 1 1 := congrFun (congrFun hA 1) 1
   rw [det_fin_two] at hdet
   ext i j
-  rw [mul_apply, sum_ix]
-  simp only [mul_hypGram_apply, transpose_apply, map_apply]
+  rw [Matrix.mul_apply, sum_ix]
+  simp only [mul_hypGram_apply, Matrix.transpose_apply, Matrix.map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [levMat_apply, hypGram_apply, hypPartner, ie1, ie2, if1, if2, e00, e01, e10, e11] <;>
     grind
@@ -121,9 +121,9 @@ theorem levMat_mul_sMat {A : Matrix (Fin 2) (Fin 2) K} (hA : A.map h.bar = A) (h
   have e11 : h.bar (A 1 1) = A 1 1 := congrFun (congrFun hA 1) 1
   rw [det_fin_two] at hdet
   ext i j
-  rw [mul_apply, sum_ix, mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [levMat_apply, sMat_apply, one_apply, ie1, ie2, if1, if2, map_add, map_mul, e00, e01,
+    simp [levMat_apply, sMat_apply, ie1, ie2, if1, if2, map_add, map_mul, e00, e01,
       e10, e11] <;>
     grind
 

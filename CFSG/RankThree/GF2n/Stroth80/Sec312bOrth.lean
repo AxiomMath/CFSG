@@ -164,7 +164,7 @@ theorem orth_quotSat
   have hmul1 : ∀ x y : ↥(L₁ ⊔ L₂), (∀ w ∈ W, ρ x w ∈ W) → (∀ w ∈ W, ρ y w ∈ W) →
       ∀ w ∈ W, ρ (x * y) w ∈ W := by
     intro x y hx hy w hw
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hx _ (hy w hw)
   have hk1 : ∀ y ∈ k, (∀ w ∈ W, ρ y w ∈ W) ∧ (∀ w ∈ W, ρ y⁻¹ w ∈ W) := by
     intro y hy
@@ -200,14 +200,14 @@ theorem orth_quotSat
     obtain ⟨hy1, hy2, hy3⟩ := (hPm2 y).1 hy
     refine (hPm2 (x * y)).2 ⟨?_, ?_, ?_⟩
     · intro a c
-      rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx1 (ρ y a) (ρ y c),
+      rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hx1 (ρ y a) (ρ y c),
         hy1 a c]
     · intro v hv1 hv2
       have h1 : ρ x v - v ∈ W := hx2 v hv1 hv2
       have h2 : ρ y v - v ∈ W := hy2 v hv1 hv2
       have h3 : ρ x (ρ y v - v) ∈ W := hWinv x _ h2
       have key : ρ (x * y) v - v = (ρ x v - v) + ρ x (ρ y v - v) := by
-        rw [map_mul, LinearEquiv.mul_apply, map_sub]
+        rw [map_mul, mul_apply_eq_comp, map_sub]
         abel
       rw [key]
       exact W.add_mem h1 h3
@@ -307,7 +307,7 @@ theorem orth_quotSat
       apply LinearEquiv.ext
       intro y
       rw [show s ^ 4 = s * s * s * s by simp only [pow_succ, pow_zero, one_mul]]
-      simp only [map_mul, LinearEquiv.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
       exact hfour y
     obtain ⟨j, hj⟩ := hker (s ^ 4) hs4
     refine ⟨j + 2, ?_⟩

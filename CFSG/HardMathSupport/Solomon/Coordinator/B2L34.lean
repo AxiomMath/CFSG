@@ -20,7 +20,17 @@ theorem glaPPrimeCore_eq_bot_of_simple {H : Type*} [Group H] [Finite H] [IsSimpl
     rw [h, Subgroup.card_top] at hc
     exact absurd (Nat.Coprime.coprime_dvd_right (even_iff_two_dvd.1 heven) hc) (by decide)
 
-theorem commutator_eq_bot_psl34Model [IsSimpleGroup S]
+instance B2L34_isSimpleGroupS : IsSimpleGroup ↥S := by
+  obtain ⟨θ, -⟩ := exact_model.2.1
+  have hpsl : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F4) :=
+    CFSG.BenderSuzuki.External.huppert_II_6_13 3 (by norm_num) (Or.inl (by norm_num))
+      (Or.inl (by norm_num))
+  have hproj : IsSimpleGroup (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F4) :=
+    (QuotientGroup.quotientMulEquivOfEq
+      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center 3 F4)).isSimpleGroup
+  exact θ.symm.isSimpleGroup
+
+theorem commutator_eq_bot_psl34Model
     (hnc : ∃ a b : S, a * b ≠ b * a) (β : MulAut S) (hβ : β ^ 2 = 1) :
     ⁅GLAPLayer 2 (fixSubgroup β), GLAPPrimeCoreOf 2 (fixSubgroup β)⁆ = ⊥ := by
   by_cases h1 : β = 1

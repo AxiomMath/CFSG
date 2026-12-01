@@ -70,7 +70,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
     exact (mem_flagStab_Fw hWiso C.hρ).mpr
       ⟨preserves_of_conj hr hh (X m) hWinv hg'W, preserves_of_conj hr hh _ hPinv hg'P⟩
   have hinv : ∀ v, ρ u₀⁻¹ (ρ u₀ v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hg : ∀ r ∈ Rh, ∀ h : H, (∀ v, r (ρ u₀ v) = ρ h (r v)) →
       u₀⁻¹ * h ∈ Urad Φ ρ (X m) := by
     intro r hr h hh
@@ -80,7 +80,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
       exact h1.symm
     have hradd : ∀ u v : V, r (u + v) = r u + r v := (C.hs hr).1
     have hmul : ∀ v, ρ (u₀⁻¹ * h) v = ρ u₀⁻¹ (ρ h v) := fun v => by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
     have hW : ∀ w ∈ X m, ρ h w = ρ u₀ w := by
       intro w hw
       have hw' : r⁻¹ w ∈ X m := hWinv r⁻¹ (inv_mem hr) w hw
@@ -109,7 +109,7 @@ theorem lift_levi_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W'
   obtain ⟨hcW, -⟩ := (mem_flagStab_Fw hWiso C.hρ).mp hcG
   obtain ⟨hn1, hn2⟩ := (mem_Urad_iff hWiso C.hρ).mp hcN
   have hu : ∀ v, ρ u₀ v = ρ c (ρ (c⁻¹ * u₀) v) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
   refine ⟨fun w hw => ?_, fun y hy => ?_⟩
   · rw [← hu1 w hw, hu, hn1 w hw]
   · have e1 : ρ (c⁻¹ * u₀) y - y ∈ X m := hn2 y hy

@@ -18,9 +18,9 @@ set_option maxRecDepth 100000
 theorem p4_fd_pcomp (p q j : Nat) :
     fd 5 (pcomp 22 5 (mask 5) p q) j = if j < 22 then fd 5 p (fd 5 q j) else 0 := by
   by_cases hj : j < 22
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     exact CFSG.KS.PK.fd_pcomp (by norm_num) 5 p q hj
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     have hlt := CFSG.KS.PK.pcomp_lt (n := 22) (by norm_num) 5 p q
     unfold fd
     rw [Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by norm_num) (by omega))),
@@ -40,13 +40,12 @@ theorem p4sq_eq (y j : Nat) : p4sq y j = fd 5 (pcomp 22 5 (mask 5) y y) j := by
   rw [p4_fd_pcomp]
   unfold p4sq
   by_cases hj : j < 22
-  · rw [if_pos hj, show Nat.blt j 22 = true from Nat.blt_eq.mpr hj]
+  · rw [ite_eq_left hj, show Nat.blt j 22 = true from Nat.blt_eq.mpr hj]
     show pg 5 (mask 5) y (pg 5 (mask 5) y j) = _
     simp only [CFSG.KS.PK.pg_eq]
-    try rfl
-  · rw [if_neg hj, show Nat.blt j 22 = false from
+    rfl
+  · rw [ite_eq_right hj, show Nat.blt j 22 = false from
       Bool.eq_false_iff.mpr fun h => hj (Nat.blt_eq.mp h)]
-    try rfl
 
 @[expose] noncomputable def p4q (y : Nat) : Bool :=
   allN 22 (fun i => Nat.beq (p4sq y (p4sq y i)) i)
@@ -59,7 +58,7 @@ theorem p4q_of {y : Nat}
   intro i hi
   show Nat.beq (p4sq y (p4sq y i)) i = true
   have e := p4_fixes h hi
-  rw [p4_fd_pcomp, if_pos hi] at e
+  rw [p4_fd_pcomp, ite_eq_left hi] at e
   rw [p4sq_eq, p4sq_eq, e]
   exact Nat.beq_refl i
 
@@ -101,13 +100,12 @@ theorem p4cu_eq (x j : Nat) :
   rw [p4_fd_pcomp]
   unfold p4cu
   by_cases hj : j < 22
-  · rw [if_pos hj, show Nat.blt j 22 = true from Nat.blt_eq.mpr hj, ← p4sq_eq]
+  · rw [ite_eq_left hj, show Nat.blt j 22 = true from Nat.blt_eq.mpr hj, ← p4sq_eq]
     show p4sq x (pg 5 (mask 5) x j) = _
     rw [CFSG.KS.PK.pg_eq]
-    try rfl
-  · rw [if_neg hj, show Nat.blt j 22 = false from
+    rfl
+  · rw [ite_eq_right hj, show Nat.blt j 22 = false from
       Bool.eq_false_iff.mpr fun h => hj (Nat.blt_eq.mp h)]
-    try rfl
 
 @[expose] noncomputable def p4r (x : Nat) : Bool :=
   allN 22 (fun i => Nat.beq (p4cu x (pg 5 (mask 5) x i)) i)
@@ -120,7 +118,7 @@ theorem p4r_of {x : Nat}
   intro i hi
   show Nat.beq (p4cu x (pg 5 (mask 5) x i)) i = true
   have e := p4_fixes h hi
-  rw [p4_fd_pcomp, if_pos hi] at e
+  rw [p4_fd_pcomp, ite_eq_left hi] at e
   rw [p4cu_eq, CFSG.KS.PK.pg_eq]
   change Nat.beq (fd 5 _ (fd 5 x i)) i = true
   rw [e]
@@ -163,7 +161,7 @@ theorem p4_ordExP (x : Nat) : ordExP 22 5 (mask 5) I x 4 =
           (pcomp 22 5 (mask 5) (pcomp 22 5 (mask 5) x x) x) x) I))) := by
   unfold ordExP
   simp only [p4_oL4, p4_oL3, p4_oL2, p4_oL1, CFSG.KS.PK.strictB_eq]
-  try rfl
+  rfl
 
 theorem p4r_survF {h : Nat} (hr : p4r h = false) :
     survF 22 5 (mask 5) I A Ai B ZB m22Derivs ES PT 11 6 4 h = 0 := by
@@ -181,7 +179,6 @@ theorem p4r_survF {h : Nat} (hr : p4r h = false) :
         exact absurd hr (by decide)
   unfold survF
   rw [ho]
-  try rfl
 
 @[expose] noncomputable def chainP (x p : Nat) (k : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) p (fun _ q => pcomp 22 5 (mask 5) q x) k
@@ -229,11 +226,10 @@ theorem rdC_eq (x p : Nat) : ∀ k j, rdC x p k j = fd 5 (chainP x p k) j
       fd 5 (pcomp 22 5 (mask 5) (chainP x p k) x) j
     rw [p4_fd_pcomp, rdC_eq x p k, CFSG.KS.PK.pg_eq]
     by_cases hj : j < 22
-    · rw [if_pos hj, show Nat.blt j 22 = true from Nat.blt_eq.mpr hj]
-      try rfl
-    · rw [if_neg hj, show Nat.blt j 22 = false from
+    · rw [ite_eq_left hj, show Nat.blt j 22 = true from Nat.blt_eq.mpr hj]
+      rfl
+    · rw [ite_eq_right hj, show Nat.blt j 22 = false from
         Bool.eq_false_iff.mpr fun h => hj (Nat.blt_eq.mp h)]
-      try rfl
 
 @[expose] noncomputable def chainQ (x k : Nat) : Bool := allN 22 (fun i => Nat.beq (rdC x x k i) i)
 
@@ -269,6 +265,10 @@ theorem survQ_eq : survQ = survF 22 5 (mask 5) I A Ai B ZB m22Derivs ES PT 11 6 
     · exact (chainQ_survF hq).symm
     · rfl
 
+@[expose] noncomputable def cnt (t : Nat) : Nat :=
+  pcnt 22 5 (mask 5) (survF 22 5 (mask 5) I A Ai B ZB m22Derivs ES PT 11 6 4)
+    [[t], L1, L2, L3, L4] I 0
+
 theorem cnt_eqQ (t : Nat) :
     cnt t = pcnt 22 5 (mask 5) survQ [[t], L1, L2, L3, L4] I 0 := by
   rw [cnt, survQ_eq]
@@ -276,6 +276,9 @@ theorem cnt_eqQ (t : Nat) :
 @[expose] noncomputable def chunkQ (k : Nat) : Bool :=
   allL (fun t => Nat.beq (pcnt 22 5 (mask 5) survQ [[t], L1, L2, L3, L4] I 0) 0)
     ((L0.drop (3 * k)).take 3)
+
+@[expose] noncomputable def chunkOK (k : Nat) : Bool :=
+  allL (fun t => Nat.beq (cnt t) 0) ((L0.drop (3 * k)).take 3)
 
 theorem chunkOK_eqQ (k : Nat) : chunkOK k = chunkQ k := by
   unfold chunkOK chunkQ

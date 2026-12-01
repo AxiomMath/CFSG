@@ -50,7 +50,7 @@ theorem parabolicSum_singleton_eq (τ : Tag) [Fintype (WeylGroup τ)] (i : Fin �
     rw [← h, (coxeterSystem τ).length_one] at hl
     exact absurd hl (by norm_num)
 
-theorem card_parabolic_G2_eq {F : Type} [Field F] [Finite F] [Fintype (WeylGroup Tag.G2)]
+theorem card_parabolic_G2_eq {F : Type} [Field F] [Finite F]
     (J : Set (Fin Tag.G2.rank)) :
     Nat.card (parabolicSubgroup Tag.G2 F J) =
       (Nat.card F - 1) ^ 2 * Nat.card F ^ 6 *
@@ -66,7 +66,6 @@ theorem g2_core {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 2 ≤ m) (hF : N
     (J : Set (Fin Tag.G2.rank)) (hJ : J ≠ Set.univ)
     {z : (Module.End F (RootModule Tag.G2 F))ˣ} (hz : z ∈ parabolicSubgroup Tag.G2 F J)
     (hzp : orderOf z = p) : False := by
-  have : Fintype (WeylGroup Tag.G2) := Fintype.ofFinite _
   have hchar : CharP F 2 := by
     have : Fintype F := Fintype.ofFinite F
     exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hF])

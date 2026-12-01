@@ -92,7 +92,8 @@ theorem two_part_mem {L : Subgroup X} [L.Normal]
   rcases hcos s hs with h1 | h2
   · have hsL : s ∈ L := (Subgroup.zpowers_le.mpr huL) h1
     rw [hk_eq]
-    exact Subgroup.Normal.conj_mem inferInstance _ hsL _
+    have hNL : L.Normal := inferInstance
+    exact hNL.conj_mem s hsL (g : X)
   · exfalso
     have hbL : b⁻¹ * s ∈ L := (Subgroup.zpowers_le.mpr huL) h2
     apply hbn

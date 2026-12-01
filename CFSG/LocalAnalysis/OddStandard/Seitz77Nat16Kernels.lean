@@ -59,12 +59,12 @@ theorem pow_ten (hH15 : H ^ 15 = 1) (hfpf : ∀ v, (H ^ 5) v = v → v = 0) :
     H ^ 10 + H ^ 5 + 1 = 0 := by
   refine LinearMap.ext fun v => ?_
   have h1 : (H ^ 5) ((H ^ 10) v) = v := by
-    rw [← Module.End.mul_apply, ← pow_add, hH15]; rfl
+    rw [← mul_apply_eq_comp, ← pow_add, hH15]; rfl
   have h2 : (H ^ 5) ((H ^ 5) v) = (H ^ 10) v := by
-    rw [← Module.End.mul_apply, ← pow_add]
+    rw [← mul_apply_eq_comp, ← pow_add]
   have h : (H ^ 5) ((H ^ 10 + H ^ 5 + 1 : Module.End (ZMod 2) V) v) =
       (H ^ 10 + H ^ 5 + 1 : Module.End (ZMod 2) V) v := by
-    simp only [LinearMap.add_apply, map_add, Module.End.one_apply]
+    simp only [LinearMap.add_apply, map_add, one_apply_eq_self]
     rw [h1, h2]
     abel
   simpa using hfpf _ h
@@ -146,7 +146,7 @@ theorem R_mem_ker_g7 (hH15 : H ^ 15 = 1) (hR2 : R * R = 1) (hRH : R * H = H ^ 14
       ((H ^ 4 + H ^ 3 + 1 : Module.End (ZMod 2) V) * R) v := rfl
     _ = (R * (H ^ 11 * (H ^ 4 + H + 1)) : Module.End (ZMod 2) V) v := by rw [h1]
     _ = 0 := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, hv, map_zero, map_zero]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hv, map_zero, map_zero]
 
 theorem R_mem_ker_g1 (hH15 : H ^ 15 = 1) (hR2 : R * R = 1) (hRH : R * H = H ^ 14 * R) {v : V}
     (hv : v ∈ LinearMap.ker (aeval H g7)) : R v ∈ LinearMap.ker (aeval H g1) := by
@@ -161,7 +161,7 @@ theorem R_mem_ker_g1 (hH15 : H ^ 15 = 1) (hR2 : R * R = 1) (hRH : R * H = H ^ 14
       ((H ^ 4 + H + 1 : Module.End (ZMod 2) V) * R) v := rfl
     _ = (R * (H ^ 11 * (H ^ 4 + H ^ 3 + 1)) : Module.End (ZMod 2) V) v := by rw [h1]
     _ = 0 := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, hv, map_zero, map_zero]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hv, map_zero, map_zero]
 
 section Dim
 

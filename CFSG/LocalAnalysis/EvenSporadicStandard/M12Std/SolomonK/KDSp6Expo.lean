@@ -94,7 +94,8 @@ theorem pow_four_eq_one_proj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type
       (QuotientGroup.eq_one_iff _).mpr hh4
     simpa using hq
   · have : IsEmpty ι := not_nonempty_iff.mp hne
-    exact Subsingleton.elim _ _
+    have hsub : Subsingleton (StatedProj H) := Quotient.instSubsingletonQuotient _
+    exact @Subsingleton.elim _ hsub _ _
 
 theorem orderOf_ne_eight_proj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
     [Finite F] [CharP F 2] (hι : Fintype.card ι ≤ 4) (H : Subgroup (GL ι F))

@@ -27,7 +27,7 @@ variable [Fintype ι]
 
 theorem mul_nilOf_apply_w {u w : Fin k → ι} (hw : Function.Injective w) (B : Matrix ι ι K)
     (i : ι) (b : Fin k) : (B * nilOf K u w) i (w b) = B i (u b) := by
-  simp only [mul_apply, nilOf_apply]
+  simp only [Matrix.mul_apply, nilOf_apply]
   rw [Finset.sum_eq_single (u b)]
   · rw [ite_eq_left ⟨b, rfl, rfl⟩, mul_one]
   · intro l _ hl
@@ -39,7 +39,7 @@ theorem mul_nilOf_apply_w {u w : Fin k → ι} (hw : Function.Injective w) (B : 
 
 theorem mul_nilOf_apply_of_forall_ne {u w : Fin k → ι} (B : Matrix ι ι K) (i : ι) {j : ι}
     (hj : ∀ a, w a ≠ j) : (B * nilOf K u w) i j = 0 := by
-  simp only [mul_apply, nilOf_apply]
+  simp only [Matrix.mul_apply, nilOf_apply]
   refine Finset.sum_eq_zero fun l _ => ?_
   rw [ite_eq_right, mul_zero]
   rintro ⟨a, -, ha⟩
@@ -109,7 +109,7 @@ theorem exists_conj_eq_one_add_nilOf_of_basis [Finite K] [CharP K 2]
   have hNM : N * M = M * nilOf K u w := by
     ext i j
     have hcol : (N * M) i j = (N *ᵥ b' j) i := by
-      simp only [mul_apply, mulVec, dotProduct, hMapp]
+      simp only [Matrix.mul_apply, mulVec, dotProduct, hMapp]
     rw [hcol]
     rcases hj : σ.symm j with a | s
     · have hjw : j = w a := by

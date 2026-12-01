@@ -130,7 +130,7 @@ theorem Cbar_normalizes {X : Subgroup A}
   intro c hc y hy
   obtain ⟨k, hk, rfl⟩ := (Cbar_mem K z c).mp hc
   obtain ⟨x, hx, rfl⟩ := (Ybar_mem K X y).mp hy
-  refine (Ybar_mem K X _).mpr ⟨⟨(k : A) * x * (k : A)⁻¹, Subgroup.Normal.conj_mem inferInstance _ x.2 k⟩, ?_, ?_⟩
+  refine (Ybar_mem K X _).mpr ⟨⟨(k : A) * x * (k : A)⁻¹, Subgroup.Normal.conj_mem _ x.2 k⟩, ?_, ?_⟩
   · have hkn : (k : A) ∈ normalizer (X : Set A) :=
       hinv k (Subgroup.mem_centralizer_singleton_iff.mpr hk)
     exact (Subgroup.mem_normalizer_iff.mp hkn _).mp hx
@@ -157,7 +157,7 @@ theorem Ybar_closure (hz2 : z * z = 1) {X : Subgroup A} (hz : z ∈ normalizer (
         exact (Subgroup.one_mem _)
       · rw [zpow_add_one, zpow_mul, hz2', one_zpow, one_mul]
         let x' : ↥K := ⟨x, hxK⟩
-        let gx : ↥K := ⟨z * x * z⁻¹, Subgroup.Normal.conj_mem inferInstance _ hxK z⟩
+        let gx : ↥K := ⟨z * x * z⁻¹, Subgroup.Normal.conj_mem _ hxK z⟩
         refine ⟨x' * gx⁻¹, ?_, ?_⟩
         · show QuotientGroup.mk (x' * gx⁻¹) ∈ W
           rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -181,7 +181,7 @@ theorem mk_mem_normalizer_Ybar {X : Subgroup A} {k : ↥K} (hk : (k : A) ∈ nor
     intro k hk y hy
     obtain ⟨x, hx, rfl⟩ := (Ybar_mem K X y).mp hy
     refine (Ybar_mem K X _).mpr
-      ⟨⟨(k : A) * x * (k : A)⁻¹, Subgroup.Normal.conj_mem inferInstance _ x.2 k⟩, ?_, ?_⟩
+      ⟨⟨(k : A) * x * (k : A)⁻¹, Subgroup.Normal.conj_mem _ x.2 k⟩, ?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp hk _).mp hx
     · rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
       rfl

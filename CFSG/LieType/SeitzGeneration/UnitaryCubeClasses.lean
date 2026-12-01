@@ -77,6 +77,6 @@ theorem cube_dichotomy [Finite K] {α β : K} (hα : α ≠ 0) (hβ : β ≠ 0)
 
 theorem irreducible_X_pow_three_sub_C {α : K} (hc : ¬ ∃ μ : K, μ ^ 3 = α) :
     Irreducible (X ^ 3 - C α) :=
-  X_pow_sub_C_irreducible_of_prime Nat.prime_three fun b hb => hc ⟨b, hb⟩
+  irreducible_X_pow_sub_C_of_prime Nat.prime_three fun b hb => hc ⟨b, hb⟩
 
 end CFSG.LieType.SeitzGeneration.NonCube

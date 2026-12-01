@@ -302,7 +302,7 @@ theorem pow_two_pow_apply {U : V12 ≃ₗ[ZMod 2] V12} {r : Array ℕ} (hU : ∀
   induction k generalizing v with
   | zero => simpa [iterSqR] using hU v
   | succ k ih =>
-    rw [iterSqR_succ, linOfRows_mulR, ← ih, ← ih, pow_succ, pow_mul, sq, LinearEquiv.mul_apply]
+    rw [iterSqR_succ, linOfRows_mulR, ← ih, ← ih, pow_succ, pow_mul, sq, mul_apply_eq_comp]
 
 theorem pow256R_eq (r : Array ℕ) : pow256R r = iterSqR 8 r := rfl
 
@@ -359,7 +359,7 @@ theorem stabOK_spec {v : ℕ} {gs ps : List (Array ℕ)} {W : List (Array ℕ ×
       rw [this]
     · rfl
     · intro x y _ _ hx hy
-      rw [LinearEquiv.mul_apply, hy, hx]
+      rw [mul_apply_eq_comp, hy, hx]
   · rw [card_genGrp (enumGrp_sound hgs) hidX' hcX, hnX]
   · rw [card_genGrp (enumGrp_sound hps) hidP' hcP, hnP]
   · exact genGrp_le_of_rep fun p hp' => rep_of_contains hgs (List.all_eq_true.1 hPX p hp')
@@ -391,7 +391,7 @@ theorem stabOK_spec {v : ℕ} {gs ps : List (Array ℕ)} {W : List (Array ℕ ×
         rw [LinearEquiv.symm_apply_eq, hTw, ← linOfRows_mulR, hw12, linOfRows_idR]
       have hprod : ∀ u, (x * (T * x * T⁻¹)) u = linOfRows (mulR r (mulR w.1 (mulR r w.2))) u :=
         fun u => by
-          simp only [LinearEquiv.mul_apply, hxr, hTw, hTinv, linOfRows_mulR]
+          simp only [mul_apply_eq_comp, hxr, hTw, hTinv, linOfRows_mulR]
       refine rows_eq (okRows_spec ?_).1 (by simp [idR]) (okRows_spec ?_).2 (by decide) fun u => ?_
       · exact okRows_pow256R (okRows_mulR (enumGrp_sound hgs r hrX).1
           (okRows_mulR (enumGrp_sound hgs w.1 (by

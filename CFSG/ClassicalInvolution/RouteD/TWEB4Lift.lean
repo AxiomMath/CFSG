@@ -11,7 +11,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin
   CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalInvolution.ModelFacts.OrthAut
 open scoped MatrixGroups
 
-set_option linter.unusedSectionVars false
 
 section Lift
 
@@ -186,7 +185,7 @@ theorem exists_lift_of_scalar_odd (h2 : (2 : F) ≠ 0) (Fr : OddFrame Q m)
     field_simp
   have hsq : g₀ * g₀ = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, hg₀, spinAction_inv_apply, hDD, spinAction_apply_inv]
+    simp only [mul_apply_eq_comp, hg₀, spinAction_inv_apply, hDD, spinAction_apply_inv]
     rfl
   have hconj : ∀ y z, spinAction Q (α y) (g₀ z) = g₀ (spinAction Q y z) := by
     intro y z

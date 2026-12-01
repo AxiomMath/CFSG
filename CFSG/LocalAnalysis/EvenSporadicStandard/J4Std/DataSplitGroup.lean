@@ -262,7 +262,7 @@ theorem exists_split_of_gens (E : SplitHyp U W z ε) {H : Subgroup G} {g : Fin 6
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := hπ_surj v
-    rw [Module.End.mul_apply, hT_apply, hT_apply, hT_apply]
+    rw [mul_apply_eq_comp, hT_apply, hT_apply, hT_apply]
     congr 1
     apply Subtype.ext
     simp only [conjHom, MonoidHom.coe_mk, OneHom.coe_mk, Subgroup.coe_mul, mul_inv_rev]
@@ -271,7 +271,7 @@ theorem exists_split_of_gens (E : SplitHyp U W z ε) {H : Subgroup G} {g : Fin 6
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := hπ_surj v
-    rw [hT_apply, Module.End.one_apply]
+    rw [hT_apply, one_apply_eq_self]
     congr 1
     apply Subtype.ext
     simp [conjHom]
@@ -280,7 +280,7 @@ theorem exists_split_of_gens (E : SplitHyp U W z ε) {H : Subgroup G} {g : Fin 6
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := hπ_surj v
-    rw [hT_apply, Module.End.one_apply]
+    rw [hT_apply, one_apply_eq_self]
     congr 1
     apply Subtype.ext
     show u * (w : G) * u⁻¹ = w
@@ -359,17 +359,17 @@ theorem exists_split_of_gens (E : SplitHyp U W z ε) {H : Subgroup G} {g : Fin 6
     · rintro _ ⟨k, rfl⟩
       exact ⟨hgH k, fun v => hfT k v⟩
     · refine ⟨H.one_mem, fun v => ?_⟩
-      rw [show (⟨1, H.one_mem⟩ : ↥H) = 1 from rfl, hT_one, Module.End.one_apply]
+      rw [show (⟨1, H.one_mem⟩ : ↥H) = 1 from rfl, hT_one, one_apply_eq_self]
     · rintro a b _ _ ⟨ha, ha'⟩ ⟨hb, hb'⟩
       refine ⟨H.mul_mem ha hb, fun v => ?_⟩
       rw [show (⟨a * b, H.mul_mem ha hb⟩ : ↥H) = ⟨a, ha⟩ * ⟨b, hb⟩ from rfl, hT_mul,
-        Module.End.mul_apply, ha', hb']
+        mul_apply_eq_comp, ha', hb']
     · rintro a _ ⟨ha, ha'⟩
       refine ⟨H.inv_mem ha, fun v => ?_⟩
       have h1 := ha' (Tfun ⟨a⁻¹, H.inv_mem ha⟩ v)
-      rw [← Module.End.mul_apply, ← hT_mul,
+      rw [← mul_apply_eq_comp, ← hT_mul,
         show (⟨a, ha⟩ : ↥H) * ⟨a⁻¹, H.inv_mem ha⟩ = 1 from Subtype.ext (by simp), hT_one,
-        Module.End.one_apply] at h1
+        one_apply_eq_self] at h1
       exact h1.symm
   let fW : ↥W →* Multiplicative F2 :=
     (AddMonoidHom.toMultiplicativeRight f.toAddMonoidHom).comp

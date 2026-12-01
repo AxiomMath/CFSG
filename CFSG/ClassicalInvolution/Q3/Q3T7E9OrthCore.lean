@@ -183,7 +183,7 @@ theorem e189_orth_commuting_three (hodd : Odd (Nat.card K))
       π a * fr₀.swap.La A = fr₀.swap.La A * π a := by
     intro A
     refine commute_La_of_scalar_on_span h2 (spinAction_mem_orthogonalGroup a) hc2 (fun x hx => ?_) A
-    rw [hπa, LinearEquiv.mul_apply]
+    rw [hπa, mul_apply_eq_comp]
     exact hfr₀ x hx
   have hcentM₁ : ∀ w ∈ conjSub y F₁, w * a = a * w := by
     refine commute_of_map_commute_of_gen3 π hker hk3 hM₁gen (b := a) (fun x hx => ?_)
@@ -262,7 +262,7 @@ theorem e189AtFam_spin_of_noOrth_three (hodd : Odd (Nat.card K))
       rw [hπz₁]
       exact (Frame.mem_span_iff_inv fr₁ h2).mp hx
     have e2 := LinearEquiv.congr_fun hB1 (fr₁.incl X)
-    simp only [LinearEquiv.mul_apply, e1, map_neg, LinearEquiv.neg_apply] at e2
+    simp only [mul_apply_eq_comp, e1, map_neg, LinearEquiv.neg_apply] at e2
     exact neg_injective e2
 
 theorem e189_orth_projective_three (hodd : Odd (Nat.card K))
@@ -312,7 +312,7 @@ theorem e189_orth_projective_three (hodd : Odd (Nat.card K))
       rw [hπz₁]
       exact (Frame.mem_span_iff_inv fr₁ h2).mp hx
     have e := LinearEquiv.congr_fun hB1 x
-    simp only [LinearEquiv.mul_apply, hx', map_neg, LinearEquiv.neg_apply] at e
+    simp only [mul_apply_eq_comp, hx', map_neg, LinearEquiv.neg_apply] at e
     have e' : π z₁ (π t₁ x) = π t₁ x := neg_injective e
     rw [Frame.mem_perp_iff_fix fr₁ h2, ← hπz₁]
     show π z₁ (π z₁ (π t₁ x)) = π z₁ (π t₁ x)
@@ -407,7 +407,7 @@ theorem e189_orth_projective_three (hodd : Odd (Nat.card K))
     rw [hπa] at h0
     have hbb : bar * bar = LinearEquiv.neg K := by
       ext v
-      simp [LinearEquiv.mul_apply, hbar2 v]
+      simp [hbar2 v]
     rw [hbb] at h0
     obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
     have := LinearEquiv.congr_fun h0 v₀

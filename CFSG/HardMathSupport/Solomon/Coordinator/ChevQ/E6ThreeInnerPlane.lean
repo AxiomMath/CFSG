@@ -115,18 +115,18 @@ theorem e6Plane_finrank_inv {K : Type} [Field K] (s : adjointGroup Tag.E6 K) :
     rw [InvMemClass.coe_inv]
     generalize (s : ModGL .E6 K) = u
     ext x
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro h
       have h2 : (u : Module.End K (RootModule .E6 K))
           (((u⁻¹ : ModGL .E6 K) : Module.End K (RootModule .E6 K)) x) = x := by
-        rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
       rw [h] at h2
       exact h2
     · intro h
       have h2 : ((u⁻¹ : ModGL .E6 K) : Module.End K (RootModule .E6 K))
           ((u : Module.End K (RootModule .E6 K)) x) = x := by
-        rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
       rw [h] at h2
       exact h2
   rw [hker]

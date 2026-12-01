@@ -43,7 +43,7 @@ theorem reflect_mul_reflect_pow_three {u u' : V} (hu : Q u = 1) (hu' : Q u' = 1)
   set g := reflect Q u * reflect Q u' with hgdef
   have hg : ∀ x, g x = x + polar Q x u' • u' + (polar Q x u + polar Q x u') • u := by
     intro x
-    rw [hgdef, LinearEquiv.mul_apply, reflect_apply_of_map_eq_one hu',
+    rw [hgdef, mul_apply_eq_comp, reflect_apply_of_map_eq_one hu',
       reflect_apply_of_map_eq_one hu, polar_add_left, polar_smul_left, hu'u, smul_eq_mul,
       mul_one]
   have hs : ∀ x, polar Q (g x) u = polar Q x u + polar Q x u' := by
@@ -59,7 +59,7 @@ theorem reflect_mul_reflect_pow_three {u u' : V} (hu : Q u = 1) (hu' : Q u' = 1)
     revert a b
     decide
   ext x
-  rw [pow_succ, pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_one, id,
+  rw [pow_succ, pow_two, mul_apply_eq_comp, mul_apply_eq_comp, FunLike.coe_one_eq_id, id,
     hg (g (g x)), hs, ht, hs, ht, hg (g x), hs, ht, hg x]
   generalize polar Q x u = a
   generalize polar Q x u' = b
@@ -126,7 +126,7 @@ theorem eq_one_or_eq_reflect_of_fix (hQ : (polarBilin Q).Nondegenerate) {v : V} 
   rcases zmod2_eq_zero_or_eq_one (polar Q w x₁) with h | h
   · left
     ext x
-    rw [hgx, hwv, h, zero_smul, smul_zero, add_zero, LinearEquiv.coe_one, id]
+    rw [hgx, hwv, h, zero_smul, smul_zero, add_zero, FunLike.coe_one_eq_id, id]
   · right
     ext x
     rw [hgx, reflect_apply_of_map_eq_one hv, hwv, h, one_smul, polar_comm]

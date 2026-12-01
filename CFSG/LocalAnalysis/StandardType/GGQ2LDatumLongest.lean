@@ -104,7 +104,7 @@ theorem ggQ2LD_word_coroot {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs L :
               refine Finset.sum_congr rfl (fun i _ => ?_)
               rw [ggQ2LD_single_cast]
   | cons j ψ ih =>
-      rw [List.map_cons, List.prod_cons, map_mul, LinearEquiv.mul_apply]
+      rw [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp]
       rw [ih]
       rw [ggQ2LD_lin_comb M j]
       rfl

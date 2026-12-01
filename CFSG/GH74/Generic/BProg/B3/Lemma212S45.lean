@@ -83,7 +83,9 @@ theorem exists_mem_pLayerOf_of_split {K E : Subgroup G} {e : G} {n : ℕ}
     obtain ⟨f₀, -, hf₀⟩ := IsConcreteLE.not_le_iff_exists.1 hle
     exact ⟨f₀, fun h => hf₀ (h ▸ one_mem _), fun h => hf₀ (h ▸ mem_zpowers eE)⟩
   have hφf₀ : φ f₀ ∈ centralizer ({φ eE} : Set (↥K ⧸ N)) :=
-    Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hcommE])
+    Subgroup.mem_centralizer_singleton_iff.2 (by
+      show φ f₀ * φ eE = φ eE * φ f₀
+      rw [← map_mul, ← map_mul, hcommE])
   have hmem : φ f₀ ∈ zpowers (φ eE) ⊔ L := hL.eq_sup ▸ hφf₀
   obtain ⟨f, hf1, hfe, hfL⟩ : ∃ f : ↥E, f ≠ 1 ∧ f ≠ eE ∧ φ f ∈ L := by
     rcases mem_sup_zpowers_of_two hL.ord hL.le_cent hmem with ⟨l, hl, hll⟩ | ⟨l, hl, hll⟩

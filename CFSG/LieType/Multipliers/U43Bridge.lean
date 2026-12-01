@@ -254,7 +254,7 @@ theorem orderOf_yElt : orderOf yElt = 6 := by
       (mem_checkWords_of_rels (v := List.replicate 6 ((1 : Fin 2), true))
         (List.mem_cons_of_mem _ List.mem_cons_self))
     simpa [wordProd, img2, pow_succ, mul_assoc] using this
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h6 fun p hp hdvd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime h6 fun p hp hdvd => ?_
   have hp' : p = 2 ∨ p = 3 := by
     have := (Nat.le_of_dvd (by norm_num) hdvd)
     interval_cases p <;> first | (left; rfl) | (right; rfl) | (exfalso; revert hdvd; decide) |

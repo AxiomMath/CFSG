@@ -15,13 +15,13 @@ variable {G : Type*} [Group G]
 
 theorem derivedSeries_le_of_commutator_top_le {r : ℕ} {S : ℕ → Subgroup G} (htop : S r = ⊤)
     (hcomm : ∀ i, 1 ≤ i → i ≤ r → ⁅(⊤ : Subgroup G), S i⁆ ≤ S (i - 1)) :
-    ∀ j ≤ r, derivedSeries G j ≤ S (r - j) := by
+    ∀ j ≤ r, Subgroup.derivedSeries G j ≤ S (r - j) := by
   intro j
   induction j with
-  | zero => intro _; rw [derivedSeries_zero, Nat.sub_zero, htop]
+  | zero => intro _; rw [Subgroup.derivedSeries_zero, Nat.sub_zero, htop]
   | succ j ih =>
     intro hj
-    calc derivedSeries G (j + 1) = ⁅derivedSeries G j, derivedSeries G j⁆ := derivedSeries_succ G j
+    calc Subgroup.derivedSeries G (j + 1) = ⁅Subgroup.derivedSeries G j, Subgroup.derivedSeries G j⁆ := Subgroup.derivedSeries_succ G j
       _ ≤ ⁅(⊤ : Subgroup G), S (r - j)⁆ := Subgroup.commutator_mono le_top (ih (by omega))
       _ ≤ S (r - j - 1) := hcomm (r - j) (by omega) (by omega)
       _ = S (r - (j + 1)) := by rw [show r - j - 1 = r - (j + 1) from by omega]

@@ -263,7 +263,7 @@ theorem orth_centralizer [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {w : 
     have hsc : ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K) = (c : K) • 1 := by
       ext a b
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
     rw [hsc, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, Matrix.mul_assoc,
       ← transpose_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, transpose_one,
       Matrix.mul_one]

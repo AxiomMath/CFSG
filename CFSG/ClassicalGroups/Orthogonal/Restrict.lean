@@ -62,8 +62,8 @@ theorem exists_extend_of_mem_elementaryGroup_restrict {g' : W ≃ₗ[K] W}
     obtain ⟨g, hg, hgx, hgz⟩ := iha
     obtain ⟨h, hh, hhx, hhz⟩ := ihb
     refine ⟨g * h, mul_mem hg hh, fun x => ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhx, hgx]
-    · rw [LinearEquiv.mul_apply, hhz z hz, hgz z hz]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hhx, hgx]
+    · rw [mul_apply_eq_comp, hhz z hz, hgz z hz]
   | inv a _ iha =>
     obtain ⟨g, hg, hgx, hgz⟩ := iha
     refine ⟨g⁻¹, inv_mem hg, fun x => ?_, fun z hz => ?_⟩

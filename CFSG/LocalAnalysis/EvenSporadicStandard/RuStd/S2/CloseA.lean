@@ -33,8 +33,10 @@ theorem false_of_case_a (d : ThreeLocalData X) (kd : KernelData d) (hM10 : Nat.c
     rw [hBK, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h3
     exact h3
   have hftCt : ft ∈ centralizer ({tt} : Set (X ⧸ CFSG.oddCore X)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, htt, hft, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul, d.tf_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    show QuotientGroup.mk d.f * QuotientGroup.mk d.t
+        = QuotientGroup.mk d.t * QuotientGroup.mk d.f
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, d.tf_comm]
   have hftB : ft ∈ B := by
     set Ct := centralizer ({tt} : Set (X ⧸ CFSG.oddCore X)) with hCt
     have : (B.subgroupOf Ct).Normal := hBn.subgroupOf Ct

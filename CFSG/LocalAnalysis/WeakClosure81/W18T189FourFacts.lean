@@ -262,7 +262,7 @@ private theorem pgl_mem_fixSub_zpowers {x : LGL 2 W} {u : W} (hxu : x u = u) :
         have hp' : p u = u := hp
         have hq' : q u = u := hq
         change (p * q) u = u
-        rw [LinearEquiv.mul_apply, hq', hp']
+        rw [mul_apply_eq_comp, hq', hp']
       one_mem' := rfl
       inv_mem' := fun {p} hp => by
         have hp' : p u = u := hp

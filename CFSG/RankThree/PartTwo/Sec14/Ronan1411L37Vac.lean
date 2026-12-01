@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJInner
 import CFSG.LargeExtraspecial.S8DimB
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -19,7 +20,7 @@ open Matrix (ProjGenLinGroup)
 
 variable {M : Type} [Group M] [Finite M] {Ybar Abar Xbar Rbar : Subgroup M} {abar : M}
 
-theorem exists_pgl_model [Fact (Nat.Prime 7)] [hXn : Xbar.Normal]
+theorem exists_pgl_model [hXn : Xbar.Normal]
     (hset : HJCoreSetting Ybar Abar Xbar Rbar abar)
     (hX : ∃ _ : Fact (Nat.Prime 7),
       Nonempty (↥Xbar ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1))) :

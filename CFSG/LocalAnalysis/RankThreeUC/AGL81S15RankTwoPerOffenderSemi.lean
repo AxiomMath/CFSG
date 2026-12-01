@@ -13,7 +13,7 @@ private lemma semi_rho_comm {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     (y : V) : ρ c (ρ l y) = ρ l (ρ c y) := by
   have h : (ρ c : V →ₗ[ZMod 2] V) * ρ l = ρ l * ρ c := by
     rw [← map_mul, hcl, map_mul]
-  simpa only [Module.End.mul_apply] using congrArg (fun f : V →ₗ[ZMod 2] V => f y) h
+  simpa only [mul_apply_eq_comp] using congrArg (fun f : V →ₗ[ZMod 2] V => f y) h
 
 private lemma semi_rho_conj {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} (g l : G) (x : V) :
@@ -21,7 +21,7 @@ private lemma semi_rho_conj {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
   have h : (ρ l : V →ₗ[ZMod 2] V) * ρ g = ρ g * ρ (g⁻¹ * l * g) := by
     rw [← map_mul, ← map_mul]
     exact congrArg ρ (by group)
-  simpa only [Module.End.mul_apply] using congrArg (fun f : V →ₗ[ZMod 2] V => f x) h
+  simpa only [mul_apply_eq_comp] using congrArg (fun f : V →ₗ[ZMod 2] V => f x) h
 
 private lemma semi_rho_conj' {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} (g l : G) (x : V) :
@@ -29,7 +29,7 @@ private lemma semi_rho_conj' {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
   have h : (ρ g : V →ₗ[ZMod 2] V) * ρ l = ρ (g * l * g⁻¹) * ρ g := by
     rw [← map_mul, ← map_mul]
     exact congrArg ρ (by group)
-  simpa only [Module.End.mul_apply] using congrArg (fun f : V →ₗ[ZMod 2] V => f x) h
+  simpa only [mul_apply_eq_comp] using congrArg (fun f : V →ₗ[ZMod 2] V => f x) h
 
 private theorem NatQuot.rho_eq_of_commute_of_quot_trivial {G : Type*} [Group G] {V : Type*}
     [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} {L : Subgroup G}
@@ -308,11 +308,11 @@ theorem NatQuot.acts_as_L_of_linear {G : Type*} [Group G] {V : Type*} [AddCommGr
     intro v hv
     have h2 : (l0 : G)⁻¹ ∈ L := L.inv_mem l0.2
     have h3 : ρ ((l0 : G)⁻¹) (ρ g v) ∈ N.I := N.inv ((l0 : G)⁻¹) h2 (ρ g v) (hgI v hv)
-    simpa [c, map_mul, Module.End.mul_apply] using h3
+    simpa [c, map_mul, mul_apply_eq_comp] using h3
   have hcπ : ∀ v : ↥N.I, N.π ⟨ρ c (v : V), hcI v v.2⟩ = N.π v := by
     intro v
     have hρc : ρ c (v : V) = ρ ((l0 : G)⁻¹) (ρ g (v : V)) := by
-      simp only [c, map_mul, Module.End.mul_apply]
+      simp only [c, map_mul, mul_apply_eq_comp]
     have h1 : N.π ⟨ρ c (v : V), hcI v v.2⟩ =
         N.π ⟨ρ ((l0 : G)⁻¹) (ρ g (v : V)),
           N.inv ((l0 : G)⁻¹) (L.inv_mem l0.2) (ρ g (v : V)) (hgI v v.2)⟩ := by
@@ -336,7 +336,7 @@ theorem NatQuot.acts_as_L_of_linear {G : Type*} [Group G] {V : Type*} [AddCommGr
     have hcv : ρ c v = v := hcA v hv
     have hg_eq : g = (l0 : G) * c := by simp [c]
     calc ρ g v = ρ ((l0 : G) * c) v := by rw [hg_eq]
-      _ = ρ (l0 : G) (ρ c v) := by simp only [map_mul, Module.End.mul_apply]
+      _ = ρ (l0 : G) (ρ c v) := by simp only [map_mul, mul_apply_eq_comp]
       _ = ρ (l0 : G) v := by rw [hcv]
   · intro x hx
     have h := congrArg Subtype.val (hconj ⟨x, hx⟩)

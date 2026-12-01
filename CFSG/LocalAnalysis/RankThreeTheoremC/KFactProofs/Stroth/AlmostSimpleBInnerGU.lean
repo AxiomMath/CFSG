@@ -31,7 +31,7 @@ private theorem eq_one_of_apply_smul_char_two [CharP E 2] (g : LinearMap.General
   have h1 : ((g ^ 2 : LinearMap.GeneralLinearGroup E W) : Module.End E W) w = w := by
     rw [hg]
     rfl
-  rw [pow_two, Units.val_mul, Module.End.mul_apply, hcw, hcw, smul_smul] at h1
+  rw [pow_two, Units.val_mul, mul_apply_eq_comp, hcw, hcw, smul_smul] at h1
   have h2 : c * c = 1 := smul_left_injective E hw (by simpa using h1)
   have h3 : c = 1 := by
     have h2' : (2 : E) = 0 := by exact_mod_cast CharP.cast_eq_zero E 2

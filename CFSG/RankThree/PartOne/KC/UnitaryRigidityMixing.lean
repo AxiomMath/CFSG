@@ -88,7 +88,7 @@ theorem pow_apply_mem {T : Module.End K V} {S : Submodule K V} (hS : ∀ s ∈ S
   induction n with
   | zero => simpa using hs
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hS _ ih
 
 omit [FiniteDimensional K V] in
@@ -112,7 +112,7 @@ theorem aeval_apply_eq_of_agree {T₁ T₂ : Module.End K V} {S : Submodule K V}
     | zero => intro s _; rfl
     | succ n ih =>
       intro s hs
-      rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih s hs,
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih s hs,
         hag _ (pow_apply_mem h₂ n hs)]
   induction q using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, hp, hq]
@@ -145,7 +145,7 @@ theorem mem_primaryFactors_of_apply_eq_zero {T : Module.End K V} {a : K[X]} (ha 
   have h1 : aeval T (u * a + r * minpoly K T) v = v := by
     rw [hur, map_one]
     rfl
-  rw [map_add, map_mul, map_mul, minpoly.aeval, mul_zero, add_zero, Module.End.mul_apply, hv,
+  rw [map_add, map_mul, map_mul, minpoly.aeval, mul_zero, add_zero, mul_apply_eq_comp, hv,
     map_zero] at h1
   exact hv0 h1.symm
 
@@ -255,7 +255,7 @@ theorem lineSpace_stable (S : PlaneSetup h n p Ahat) (y : ↥Ahat) {L : Subgroup
   have hcomm : ∀ z : ↥Ahat, z * y = y * z := fun z => Subtype.ext (S.commute z.2 y.2)
   refine ⟨fun z hz => ?_, fun u hu => ?_⟩
   · have h1 : act ρ z s = s := hs.1 z hz
-    rw [← Module.End.mul_apply, ← act_mul, hcomm z, act_mul, Module.End.mul_apply, h1]
+    rw [← mul_apply_eq_comp, ← act_mul, hcomm z, act_mul, mul_apply_eq_comp, h1]
   · have hu' : act ρ y⁻¹ u = u := hu y⁻¹ (Subgroup.mem_top _)
     have h1 : idForm h n (act ρ y (act ρ y⁻¹ u)) (act ρ y s) = idForm h n (act ρ y⁻¹ u) s :=
       planeRep_mem Ahat y _ _
@@ -314,7 +314,7 @@ theorem eq_zero_of_fixed_lineSpace (S : PlaneSetup h n p Ahat)
     { carrier := {y | act ρ y v = v}
       mul_mem' := fun {a b} (ha : act ρ a v = v) (hb : act ρ b v = v) => by
         show act ρ (a * b) v = v
-        rw [act_mul, Module.End.mul_apply, hb, ha]
+        rw [act_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by
         show act ρ 1 v = v
         rw [act_one]
@@ -322,7 +322,7 @@ theorem eq_zero_of_fixed_lineSpace (S : PlaneSetup h n p Ahat)
       inv_mem' := fun {a} (ha : act ρ a v = v) => by
         show act ρ a⁻¹ v = v
         calc act ρ a⁻¹ v = act ρ a⁻¹ (act ρ a v) := by rw [ha]
-          _ = v := by rw [← Module.End.mul_apply, ← act_mul, inv_mul_cancel, act_one]; rfl }
+          _ = v := by rw [← mul_apply_eq_comp, ← act_mul, inv_mul_cancel, act_one]; rfl }
   have hLle : L ≤ Stab := fun y hy => hv.1 y hy
   have hMle : M ≤ Stab := by
     rw [← hP.zpowers_eq hM htM ht1, Subgroup.zpowers_le]
@@ -403,11 +403,11 @@ theorem exists_mixing_factor (S : PlaneSetup h n p Ahat)
   have hTL : ∀ s ∈ lineSpace ρ (idForm h n) L, T s = act ρ tM s := by
     intro s hs
     have hs' := lineSpace_stable S tM hs
-    rw [hT, ha, act_mul, Module.End.mul_apply]
+    rw [hT, ha, act_mul, mul_apply_eq_comp]
     exact hs'.1 (tL ^ j) (pow_mem htL j)
   have hTM : ∀ s ∈ lineSpace ρ (idForm h n) M, T s = (act ρ tL ^ j) s := by
     intro s hs
-    rw [hT, ha, act_mul, Module.End.mul_apply, hs.1 tM htM, act_pow]
+    rw [hT, ha, act_mul, mul_apply_eq_comp, hs.1 tM htM, act_pow]
   have hUstab : ∀ s ∈ lineSpace ρ (idForm h n) M,
       (act ρ tL ^ j) s ∈ lineSpace ρ (idForm h n) M := by
     intro s hs
@@ -421,7 +421,7 @@ theorem exists_mixing_factor (S : PlaneSetup h n p Ahat)
     have hcomp : aeval (act ρ tL) (fL.comp (X ^ j)) = aeval (act ρ tL ^ j) fL := by
       rw [Polynomial.aeval_comp, aeval_X_pow]
     obtain ⟨q, hq⟩ := hdvd
-    rw [← hcomp, hq, mul_comm, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hwg,
+    rw [← hcomp, hq, mul_comm, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hwg,
       map_zero]
   have hmem : fL ∈ primaryFactors T := mem_primaryFactors_of_apply_eq_zero hfirr hfmon hfv hv0
   have : Fact (Irreducible fL) := ⟨hfirr⟩

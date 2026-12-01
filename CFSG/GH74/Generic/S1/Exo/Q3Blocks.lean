@@ -29,12 +29,12 @@ theorem blkA3_comm_blkB3 : ∀ a ∈ blkA3 D, ∀ b ∈ blkB3 D, a * b = b * a :
 omit [Finite F] in
 theorem blkA3_le_cent (hDc : D.ι (linZ0 F) = c) : blkA3 D ≤ centralizer ({c} : Set G) := by
   rintro _ ⟨a, ha, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← hDc, ← map_mul, ← map_mul, linZ0_comm a ha]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hDc, ← map_mul, ← map_mul, linZ0_comm a ha]
 
 omit [Finite F] in
 theorem blkB3_le_cent (hDc : D.ι (linZ0 F) = c) : blkB3 D ≤ centralizer ({c} : Set G) := by
   rintro _ ⟨b, hb, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← hDc, ← map_mul, ← map_mul,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hDc, ← map_mul, ← map_mul,
     blkLin_commute 2 3 0 1 (by decide) (by decide) (by decide) (by decide) b hb (linZ0 F) linZ0_mem_blkLin]
 
 omit [Finite F] in

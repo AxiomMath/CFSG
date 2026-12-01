@@ -134,7 +134,7 @@ theorem concl_of_charP (hD : L4U4PartialCoverFact) (hGA : TBLit.GriessMultiplier
             Odd (Blueprint.Multiplier.exceptionalOrders .PSL 2 p k').2 := by
           unfold Blueprint.Multiplier.exceptionalOrders
           split <;> simp_all
-          all_goals decide
+          decide
         exact hexc.1.mul hexc.2
       have hgcd : Nat.gcd (2 * 1) (p ^ k' - 1) = 2 := by
         obtain ⟨i, hi⟩ : Odd (p ^ k') := (h.prime.odd_of_ne_two hp2).pow

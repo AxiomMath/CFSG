@@ -103,7 +103,7 @@ theorem nilp_hyperplane {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
     induction i with
     | zero => simpa using hsum.symm
     | succ i ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_add, map_smul, map_smul, h0 a₀ ha₀,
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, map_smul, h0 a₀ ha₀,
         smul_zero, zero_add, ← hsum, smul_add, smul_smul, ← pow_succ]
   have hzero : (N ^ (j + 1)) w = 0 := by
     rw [pow_succ, hN, zero_mul]

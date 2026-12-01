@@ -17,7 +17,7 @@ theorem index_eq_two_pow_rkIdx (hV : IsPGroup 2 V) (U : Subgroup V) :
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card (p := 2)).mp hV
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (hm ▸ U.index_dvd_card)
   unfold rkIdx
-  rw [hk, padicValNat.prime_pow]
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem isFOneOffender_of_card_le (hV : IsPGroup 2 V) {X A : Subgroup (MulAut V)} (hAX : A ≤ X)
     (hA1 : A ≠ ⊥) (hAel : IsElemAbelian2 A)

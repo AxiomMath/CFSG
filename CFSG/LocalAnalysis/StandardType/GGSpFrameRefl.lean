@@ -41,14 +41,14 @@ theorem IsRefl.eigenspace_neg_eq_span {g : Module.End k V} (hg : IsRefl g) {b : 
 theorem IsRefl.conj {g : Module.End k V} (hg : IsRefl g) {u u' : Module.End k V}
     (h1 : u * u' = 1) (h2 : u' * u = 1) : IsRefl (u * g * u') := by
   have hu'u : ∀ v, u' (u v) = v := fun v => by
-    rw [← Module.End.mul_apply u' u v, h2, Module.End.one_apply]
+    rw [← mul_apply_eq_comp u' u v, h2, one_apply_eq_self]
   have huu' : ∀ v, u (u' v) = v := fun v => by
-    rw [← Module.End.mul_apply u u' v, h1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp u u' v, h1, one_apply_eq_self]
   have hgg : ∀ v, g (g v) = v := fun v => by
-    rw [← Module.End.mul_apply g g v, hg.1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp g g v, hg.1, one_apply_eq_self]
   have hsq : (u * g * u') * (u * g * u') = 1 := by
     ext v
-    simp only [Module.End.mul_apply, Module.End.one_apply]
+    simp only [mul_apply_eq_comp, one_apply_eq_self]
     rw [hu'u, hgg, huu']
   have hmap : Module.End.eigenspace (u * g * u') (-1)
       = (Module.End.eigenspace g (-1)).map u := by
@@ -58,7 +58,7 @@ theorem IsRefl.conj {g : Module.End k V} (hg : IsRefl g) {u u' : Module.End k V}
       refine Submodule.mem_map.mpr ⟨u' v, ?_, huu' v⟩
       rw [Module.End.mem_eigenspace_iff]
       have huv : u (g (u' v)) = (-1 : k) • v := by
-        simpa only [Module.End.mul_apply] using hv
+        simpa only [mul_apply_eq_comp] using hv
       calc g (u' v) = u' (u (g (u' v))) := (hu'u (g (u' v))).symm
         _ = u' ((-1 : k) • v) := by rw [huv]
         _ = (-1 : k) • u' v := map_smul u' (-1) v
@@ -67,15 +67,15 @@ theorem IsRefl.conj {g : Module.End k V} (hg : IsRefl g) {u u' : Module.End k V}
       have hw' : g w = (-1 : k) • w := Module.End.mem_eigenspace_iff.mp hw
       rw [Module.End.mem_eigenspace_iff]
       calc (u * g * u') (u w) = u (g (u' (u w))) := by
-              simp only [Module.End.mul_apply]
+              simp only [mul_apply_eq_comp]
         _ = u (g w) := by rw [hu'u]
         _ = u ((-1 : k) • w) := by rw [hw']
         _ = (-1 : k) • u w := map_smul u (-1) w
   have hu_inj : Function.Injective u := by
     intro a b hab
     have h : (u' * u) a = (u' * u) b := by
-      rw [Module.End.mul_apply, Module.End.mul_apply, hab]
-    rwa [h2, Module.End.one_apply, Module.End.one_apply] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hab]
+    rwa [h2, one_apply_eq_self, one_apply_eq_self] at h
   refine ⟨hsq, ?_⟩
   rw [hmap, ← (Submodule.equivMapOfInjective u hu_inj (Module.End.eigenspace g (-1))).finrank_eq,
     hg.2]
@@ -87,11 +87,11 @@ theorem IsRefl.apply_eq_self_of_commute (h2 : (2 : k) ≠ 0) {g h : Module.End k
   · subst hb0
     simp
   have hg_inv : ∀ v, g (g v) = v := fun v => by
-    rw [← Module.End.mul_apply g g v, hg.1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp g g v, hg.1, one_apply_eq_self]
   have hh_inv : ∀ v, h (h v) = v := fun v => by
-    rw [← Module.End.mul_apply h h v, hh.1, Module.End.one_apply]
+    rw [← mul_apply_eq_comp h h v, hh.1, one_apply_eq_self]
   have hcomm_apply : ∀ v, h (g v) = g (h v) := fun v => by
-    rw [← Module.End.mul_apply h g v, ← hcomm, Module.End.mul_apply g h v]
+    rw [← mul_apply_eq_comp h g v, ← hcomm, mul_apply_eq_comp g h v]
   have hgb_mem : g b ∈ Module.End.eigenspace h (-1) := by
     rw [Module.End.mem_eigenspace_iff]
     rw [hcomm_apply b, hb, map_neg, neg_one_smul]
@@ -123,10 +123,10 @@ theorem IsRefl.apply_eq_self_of_commute (h2 : (2 : k) ≠ 0) {g h : Module.End k
       have h1' := hgv_sub_mem (h v)
       have h2' := hhv_sub_mem v
       have heq : g (h v) - v = (g (h v) - h v) + (h v - v) := by abel
-      rw [Module.End.mul_apply, heq]
+      rw [mul_apply_eq_comp, heq]
       exact Submodule.add_mem _ h1' h2'
     have hPb : (g * h) b = b := by
-      rw [Module.End.mul_apply, hb, map_neg, hgb_neg, neg_neg]
+      rw [mul_apply_eq_comp, hb, map_neg, hgb_neg, neg_neg]
     have hPsmul : ∀ (c' : k), (g * h) (c' • b) = c' • b := by
       intro c'
       rw [map_smul, hPb]
@@ -143,7 +143,7 @@ theorem IsRefl.apply_eq_self_of_commute (h2 : (2 : k) ≠ 0) {g h : Module.End k
         _ = g * g := by rw [mul_one]
         _ = 1 := hg.1
     have hPid : ∀ v, (g * h) ((g * h) v) = v := fun v => by
-      rw [← Module.End.mul_apply (g * h) (g * h) v, hPP, Module.End.one_apply]
+      rw [← mul_apply_eq_comp (g * h) (g * h) v, hPP, one_apply_eq_self]
     have h2w : ∀ v, (g * h) v - v = 0 := by
       intro v
       have hkey : v = v + (2 : k) • ((g * h) v - v) := by
@@ -162,7 +162,7 @@ theorem IsRefl.apply_eq_self_of_commute (h2 : (2 : k) ≠ 0) {g h : Module.End k
       exact (smul_eq_zero.mp h2w0).resolve_left h2
     have hP_eq_one : g * h = 1 := by
       ext v
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact sub_eq_zero.mp (h2w v)
     have hgh : g = h := by
       calc g = g * 1 := (mul_one g).symm
@@ -175,7 +175,7 @@ theorem IsRefl.apply_eq_self_of_commute (h2 : (2 : k) ≠ 0) {g h : Module.End k
 theorem isCompl_eigenspace_one_neg_one (h2 : (2 : k) ≠ 0) {g : Module.End k V} (hg : g * g = 1) :
     IsCompl (Module.End.eigenspace g 1) (Module.End.eigenspace g (-1)) := by
   have hg_inv : ∀ v, g (g v) = v := fun v => by
-    rw [← Module.End.mul_apply g g v, hg, Module.End.one_apply]
+    rw [← mul_apply_eq_comp g g v, hg, one_apply_eq_self]
   apply IsCompl.of_eq
   · rw [Submodule.eq_bot_iff]
     intro v hv

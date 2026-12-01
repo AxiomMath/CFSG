@@ -198,15 +198,23 @@ theorem ruR0Gen_mem_stab {i : ℕ} (hi : i < 4) :
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem ruR0Gen_mem_R0
-    {i : ℕ} (hi : i < 4) : ruR0Gen i ∈ ruR0 :=
-  Subgroup.mem_inf.mpr ⟨ruR0Gen_mem hi, ruR0Gen_mem_stab hi⟩
+    {i : ℕ} (hi : i < 4) : ruR0Gen i ∈ ruR0 := by
+  -- Rewrite with the definition of ruR0 first: matching membership in ruR0 directly against
+  -- Subgroup.mem_inf sends the Lean v4.36 kernel into deep recursion.
+  have e : ruR0 = ruP ⊓ MulAction.stabilizer (Equiv.Perm (Fin 4060)) (0 : Fin 4060) := rfl
+  rw [e]
+  exact Subgroup.mem_inf.mpr ⟨ruR0Gen_mem hi, ruR0Gen_mem_stab hi⟩
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem ruQ_le_R0
     : ruQ ≤ ruR0 := by
   rw [ruQ, Subgroup.closure_le]
-  rintro _ ⟨i, rfl⟩
+  -- Substitute the generator as `ruR0Gen (i : ℕ)`: a beta-redex left in the goal sends the
+  -- Lean v4.36 kernel into deep recursion.
+  rintro x ⟨i, hi⟩
+  have hx : ruR0Gen (i : ℕ) = x := hi
+  subst hx
   exact ruR0Gen_mem_R0 i.2
 
 set_option maxRecDepth 100000 in
@@ -214,7 +222,9 @@ set_option maxHeartbeats 0 in
 theorem ruQ_le_DStab :
     ruQ ≤ ruDStab := by
   rw [ruQ, Subgroup.closure_le]
-  rintro _ ⟨i, rfl⟩
+  rintro x ⟨i, hi⟩
+  have hx : ruR0Gen (i : ℕ) = x := hi
+  subst hx
   exact ruR0Gen_mem_DStab i.2
 
 set_option maxRecDepth 100000 in
@@ -224,8 +234,13 @@ theorem ruResD_mem_titsA
     ruResD ⟨g, hD⟩ ∈ titsA := by
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
-    obtain ⟨i, rfl⟩ := hx
-    rw [ruResD_ruR0Gen i.2]
+    obtain ⟨i, hi⟩ := hx
+    have hxi : ruR0Gen (i : ℕ) = x := hi
+    subst hxi
+    -- State the membership proof explicitly before rewriting: matching hD against
+    -- ruR0Gen_mem_DStab inside the rewrite also sends the v4.36 kernel into deep recursion.
+    have e : (⟨ruR0Gen (i : ℕ), hD⟩ : ruDStab) = ⟨ruR0Gen (i : ℕ), ruR0Gen_mem_DStab i.2⟩ := rfl
+    rw [e, ruResD_ruR0Gen i.2]
     exact titsGen_mem_titsA i.2
   | one =>
     have : (⟨1, hD⟩ : ruDStab) = 1 := rfl

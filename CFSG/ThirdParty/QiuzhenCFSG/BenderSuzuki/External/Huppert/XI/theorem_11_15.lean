@@ -3179,7 +3179,7 @@ private theorem xi1115_odd_twoPointStabilizer_cyclic_and_commutator_eq
   let : CommGroup (T ⧸ Dsub) := IsCyclic.commGroup
   have hcommLe : commutator T ≤ Dsub := by
     simpa using
-      (Abelianization.commutator_subset_ker (QuotientGroup.mk' Dsub))
+      (Group.Abelianization.commutator_le_ker (QuotientGroup.mk' Dsub))
   have hnoOddPrime :
       ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ q ∣ (commutator T).index := by
     intro q hq hqne hqindex
@@ -3857,7 +3857,7 @@ private theorem xi1115_involution_uniqueFixedPoint
   have hmod : Fintype.card Omega ≡
       Fintype.card (Function.fixedPoints sigma) [MOD 2] := by
     apply Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1)
-    simpa using hsigmasq
+    exact hsigmasq
   have hcardEq : Fintype.card (Function.fixedPoints sigma) = 1 := by
     have hoddmod : Fintype.card Omega % 2 = 1 := Nat.odd_iff.mp hdegreeOdd
     change Fintype.card Omega % 2 =
@@ -4011,7 +4011,7 @@ private theorem xi1115_frobenius_normal_subgroup_le_kernel_or_kernel_le
     have hFsolv : Group.IsSolvable F := by
       let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       let : Group.IsNilpotent F := IsPGroup.isNilpotent hF2
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     exact lemma_3_2_a F D N hFrob hFsolv hFN
 
 private theorem xi1115_frobeniusKernel_uniqueFixedPoint
@@ -4113,7 +4113,7 @@ private theorem xi1115_frobenius_not_mem_kernel_conjugate_mem_complement
     have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
       refine ⟨c.2, ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c, rD] using hcomm)
+        (by simpa [c, rD, Commute, SemiconjBy] using hcomm)
     have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
       simpa [hcent] using hcCent
     have hc_eq : (c : H) = 1 := by simpa using hcBot
@@ -5254,7 +5254,7 @@ private theorem xi1115_derangement_mem_normal
     push Not at h
     have htwoDvd : 2 ∣ σ.cycleType.sum :=
       Multiset.dvd_sum (fun k hk =>
-        even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp (h k hk)))
+        even_iff_two_dvd.mp (h k hk))
     apply hdegreeOdd.not_two_dvd_nat
     rw [hsum] at htwoDvd
     exact htwoDvd
@@ -6576,7 +6576,7 @@ private theorem xi1115_involution_centralizer_card_eq_kernel
     let yF : F := ⟨y, hy⟩
     have hyzF : yF * zF = zF * yF :=
       Subgroup.mem_center_iff.mp zc.property yF
-    simpa [zG, zF, yF] using
+    simpa [zG, zF, yF, Commute, SemiconjBy] using
       congrArg (fun q : F => (((q : F) : H) : G)) hyzF
   have hCzEq :
       Subgroup.centralizer ({zG} : Set G) = F.map H.subtype :=
@@ -6649,7 +6649,7 @@ private theorem xi1115_stronglyReal_centralizer_card_odd
     exact IsPGroup.iff_card.mpr ⟨k, hCyCard.trans hk⟩
   have hycommx : yG * x = x * yG := by
     simpa [yG] using
-      (Subgroup.mem_centralizer_singleton_iff.mp y.property)
+      (Subgroup.mem_centralizer_singleton_iff.mp y.property).eq
   let xCy : Subgroup.centralizer ({yG} : Set G) :=
     ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr hycommx.symm⟩
   have hxCyOdd : Odd (orderOf xCy) := by
@@ -6936,7 +6936,7 @@ private theorem xi1115_stronglyReal_centralizer_nontrivial
     have hyz : yCx * zCx = zCx * yCx :=
       (@IsMulCommutative.is_comm Cx _ hCxComm).comm yCx zCx
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [yCx, zCx] using congrArg Subtype.val hyz)
+      (by simpa [yCx, zCx, Commute, SemiconjBy] using congrArg Subtype.val hyz)
   have hxmemCz : x ∈ Subgroup.centralizer ({z} : Set G) := by
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_singleton_iff.mp hzmem).symm
@@ -6947,7 +6947,7 @@ private theorem xi1115_stronglyReal_centralizer_nontrivial
     have hyx : yCz * xCz = xCz * yCz :=
       (@IsMulCommutative.is_comm _ _ hCzComm).comm yCz xCz
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [Cx, yCz, xCz] using congrArg Subtype.val hyx)
+      (by simpa [Cx, yCz, xCz, Commute, SemiconjBy] using congrArg Subtype.val hyx)
   exact ⟨hzStrong, le_antisymm hCzLeCx hCxLeCz⟩
 
 private theorem xi1115_square_surjective_of_odd_card
@@ -11739,7 +11739,7 @@ private theorem xi1115_nonsplit_centralizer_eq
           apply Subgroup.mem_centralizer_singleton_iff.mpr
           have hcommR : r0 * u = u * r0 :=
             (Subgroup.mem_center_iff.mp hr0center u).symm
-          simpa [rG] using congrArg
+          simpa [rG, Commute, SemiconjBy] using congrArg
             (fun z : R => (((z : R) : N) : G)) hcommR.symm⟩
         map_one' := by apply Subtype.ext; rfl
         map_mul' := by intro x y; apply Subtype.ext; rfl }
@@ -12602,7 +12602,7 @@ private theorem xi1115_alpha_bruhat_coordinates
               ((((coord x).2.1 : D) : H) : G)) *
                 (((((coord x).2.1 : D) : H) : G)⁻¹ * s *
                   (((x.1 : F) : H) : G))) := by group
-    all_goals group
+    group
   have hcandEq : candidate = coord ax := hunique ax candidate hcandidate
   constructor
   · simpa [candidate, ax] using
@@ -14239,7 +14239,7 @@ private theorem xi1115_structure_swap
     · simpa only [mul_one, add_comm, c, n, t] using hscalars.1
     · calc
         0 + t * theta t * 1 + 1 * theta (t * 1) =
-            theta t * (t + 1) := by ring
+            theta t * (t + 1) := by ring_nf
         _ = d := by simpa only [d, c, n, t] using hscalars.2.1
   have hgamma : r⁻¹ * r⁻¹ * (h * h) =
       eD.symm (Units.mk0 uval
@@ -14283,7 +14283,7 @@ private theorem xi1115_structure_swap
       calc
         kappa * theta kappa * 0 + lambda⁻¹ * theta lambda⁻¹ * 1 +
               kappa * 1 * theta (lambda⁻¹ * 1) =
-            lambda⁻¹ * theta lambda⁻¹ + kappa * theta lambda⁻¹ := by ring
+            lambda⁻¹ * theta lambda⁻¹ + kappa * theta lambda⁻¹ := by ring_nf
         _ = f := by simpa only [f, n] using hscalars.2.2.2.2
   have hxpair : x.1 = pair (1 + lambda) z := by
     dsimp only [x]

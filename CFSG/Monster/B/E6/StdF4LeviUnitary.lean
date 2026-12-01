@@ -105,10 +105,10 @@ theorem finrank_range_conj_sub_one (c g : ModGL Tag.E6 K) :
     rw [← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp, Units.val_mul, Units.val_mul, sub_mul,
       one_mul, mul_sub, hCD, ← mul_assoc]
   have hD : LinearMap.range D = ⊤ := LinearMap.range_eq_top.2 fun v =>
-    ⟨C v, by rw [← Module.End.mul_apply, hDC, Module.End.one_apply]⟩
+    ⟨C v, by rw [← mul_apply_eq_comp, hDC, one_apply_eq_self]⟩
   have hC : Function.Injective C := fun v w h => by
     have := congrArg D h
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, hDC] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, hDC] at this
   rw [e, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ hD]
   exact (Submodule.equivMapOfInjective C hC _).finrank_eq.symm
 

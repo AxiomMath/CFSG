@@ -33,7 +33,7 @@ theorem rigid_pos {Ω : Type} [Field Ω] (τ : Ω ≃+* Ω) (k₂ : Subfield Ω)
     Matrix.SpecialLinearGroup.toGL.comp (Matrix.SpecialLinearGroup.map k₂.subtype)
   have hf := eq_of_central_discrepancy f₁ f₂ _ scalar_range_le_center (fun A => by
     obtain ⟨z, hzZ, hz⟩ := h' A
-    exact ⟨z, hzZ, by simpa [f₁, f₂, MulAut.conj_apply] using hz⟩)
+    exact ⟨z, hzZ, by simpa only [f₁, f₂, MulAut.conj_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using hz⟩)
   obtain ⟨-, hfix⟩ := scalar_and_eq_of_conj_map_naturalSL k₂ (le_refl 3) τ M₀ (fun X hX => by
     obtain ⟨A, rfl⟩ := hX
     have h1 := congrArg (fun g : GL (Fin 3) Ω => (g : Matrix (Fin 3) (Fin 3) Ω))
@@ -65,7 +65,7 @@ theorem rigid_neg {Ω : Type} [Field Ω] (τ : Ω ≃+* Ω) (k₂ : Subfield Ω)
     Matrix.SpecialLinearGroup.toGL.comp (Matrix.SpecialLinearGroup.map k₂.subtype)
   have hf := eq_of_central_discrepancy f₁ f₂ _ scalar_range_le_center (fun A => by
     obtain ⟨z, hzZ, hz⟩ := h' A
-    exact ⟨z, hzZ, by simpa [f₁, f₂, MulAut.conj_apply] using hz⟩)
+    exact ⟨z, hzZ, by simpa only [f₁, f₂, MulAut.conj_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] using hz⟩)
   refine not_exists_conj_map_inv_transpose_naturalSL k₂ (le_refl 3) τ ⟨M₀, fun X hX => ?_⟩
   obtain ⟨A, rfl⟩ := hX
   have h1 := congrArg (fun g : GL (Fin 3) Ω => (g : Matrix (Fin 3) (Fin 3) Ω))

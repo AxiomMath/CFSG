@@ -122,10 +122,10 @@ theorem odd_card_pointwiseFixingAut_of_realization {G : Type*} [Group G] [Finite
     apply Units.ext
     apply LinearMap.ext
     intro v
-    rw [Units.val_mul, Units.val_mul, Representation.asGroupHom_apply, Module.End.mul_apply,
-      Module.End.mul_apply, ha'v, ha'v]
+    rw [Units.val_mul, Units.val_mul, Representation.asGroupHom_apply, mul_apply_eq_comp,
+      mul_apply_eq_comp, ha'v, ha'v]
     have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) (hcomm g g.2)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   set c : Subgroup.centralizer (Set.range ρ.asGroupHom) := ⟨a', hmem⟩
   have hc2 : c * c = 1 := by
@@ -134,7 +134,7 @@ theorem odd_card_pointwiseFixingAut_of_realization {G : Type*} [Group G] [Finite
     apply LinearMap.ext
     intro v
     show (a' : V →ₗ[ZMod 2] V) ((a' : V →ₗ[ZMod 2] V) v) = v
-    rw [ha'v, ha'v, ← LinearEquiv.mul_apply, ha2]
+    rw [ha'v, ha'v, ← mul_apply_eq_comp, ha2]
     rfl
   have hk : (((e c).2 : (centralImageAlgebra ρ z)ˣ) : centralImageAlgebra ρ z) = 1 := by
     refine eq_one_of_mul_self_eq_one_of_isField hfield ?_
@@ -146,7 +146,7 @@ theorem odd_card_pointwiseFixingAut_of_realization {G : Type*} [Group G] [Finite
     intro w hw
     have h := (he c).2 ⟨w, hw⟩
     rw [hk] at h
-    simp only [OneMemClass.coe_one, Module.End.one_apply] at h
+    simp only [OneMemClass.coe_one, one_apply_eq_self] at h
     rw [← ha'v]
     exact h.symm
   have haU : ∀ u ∈ centralFixed ρ z, a u ∈ centralFixed ρ z := by
@@ -169,7 +169,7 @@ theorem odd_card_pointwiseFixingAut_of_realization {G : Type*} [Group G] [Finite
     exact (centralFixed ρ z).sub_mem (haU u hu) hu
   have hNN : ∀ v, N (N v) = 0 := by
     intro v
-    have e1 : a (a v) = v := by rw [← LinearEquiv.mul_apply, ha2]; rfl
+    have e1 : a (a v) = v := by rw [← mul_apply_eq_comp, ha2]; rfl
     rw [hN, LinearMap.sub_apply, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.id_apply]
     simp only [LinearEquiv.coe_coe]
     rw [map_sub, e1]

@@ -111,14 +111,14 @@ theorem commutator_GL32 :
 
 theorem derivedSeries_sup_eq {G : Type} [Group G] {Y M : Subgroup G}
     (φ : ↥Y →* GL (Fin 3) (ZMod 2)) (hφ : Function.Surjective φ) (hker : φ.ker = M.subgroupOf Y)
-    (n : ℕ) : (derivedSeries ↥Y n).map Y.subtype ⊔ (M ⊓ Y) = Y := by
-  have hperf : ∀ m, derivedSeries (GL (Fin 3) (ZMod 2)) m = ⊤ := by
+    (n : ℕ) : (Subgroup.derivedSeries ↥Y n).map Y.subtype ⊔ (M ⊓ Y) = Y := by
+  have hperf : ∀ m, Subgroup.derivedSeries (GL (Fin 3) (ZMod 2)) m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero _
-    | succ m ih => rw [derivedSeries_succ, ih, commutator_GL32]
-  have hmap : (derivedSeries ↥Y n).map φ = ⊤ := by rw [map_derivedSeries_eq hφ, hperf]
-  have hsup : derivedSeries ↥Y n ⊔ M.subgroupOf Y = ⊤ := by
+    | zero => exact Subgroup.derivedSeries_zero _
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, commutator_GL32]
+  have hmap : (Subgroup.derivedSeries ↥Y n).map φ = ⊤ := by rw [Subgroup.map_derivedSeries_eq hφ, hperf]
+  have hsup : Subgroup.derivedSeries ↥Y n ⊔ M.subgroupOf Y = ⊤ := by
     have := congrArg (Subgroup.comap φ) hmap
     rwa [comap_map_eq, comap_top, hker] at this
   have := congrArg (Subgroup.map Y.subtype) hsup
@@ -131,7 +131,7 @@ variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {E F S₁ Q 
 
 theorem derived_acts_nontrivially (h47 : Step47) (hQ : Sec4Q G A R g E F S₁ Q z) :
     ∀ B : Subgroup G, zpowers z ≤ B → B < Q → iX z E ⊔ iX z F ≤ normalizer (B : Set G) →
-      ∀ n : ℕ, ∃ k ∈ (derivedSeries ↥(iX z E ⊔ iX z F) n).map (iX z E ⊔ iX z F).subtype,
+      ∀ n : ℕ, ∃ k ∈ (Subgroup.derivedSeries ↥(iX z E ⊔ iX z F) n).map (iX z E ⊔ iX z F).subtype,
         ∃ x ∈ Q, k⁻¹ * x * k * x⁻¹ ∉ B := by
   intro B hzB hBQ hYB n
   obtain ⟨⟨-, φ, hφs, hφk⟩, ⟨V₁, V₂, hV₁Q, hV₂Q, hV₁e, hV₂e, hV₁c, hV₂c, hV12, hV12', hYV₁,
@@ -164,7 +164,7 @@ theorem derived_acts_nontrivially (h47 : Step47) (hQ : Sec4Q G A R g E F S₁ Q 
         have e : a⁻¹ * (a * x * a⁻¹) * a * (a * x * a⁻¹)⁻¹ = (a⁻¹⁻¹ * x * a⁻¹ * x⁻¹)⁻¹ := by group
         rw [e] at h1
         exact inv_mem_iff.mp h1 }
-  have hDK : (derivedSeries ↥(iX z E ⊔ iX z F) n).map (iX z E ⊔ iX z F).subtype ≤ K := by
+  have hDK : (Subgroup.derivedSeries ↥(iX z E ⊔ iX z F) n).map (iX z E ⊔ iX z F).subtype ≤ K := by
     intro k hk
     obtain ⟨y, hy, rfl⟩ := hk
     exact ⟨hYQ y.2, hYB y.2, fun x hx => hcon _ ⟨y, hy, rfl⟩ x hx⟩

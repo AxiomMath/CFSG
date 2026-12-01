@@ -23,9 +23,9 @@ theorem padicValNat_ordSp4_two_pow {n : ℕ} (hn : 1 ≤ n) :
   have h1 : Odd ((2 ^ n) ^ 2 - 1) := CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)
   have h2 : Odd ((2 ^ n) ^ 4 - 1) := CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)
   have hodd := h1.mul h2
-  rw [padicValNat.mul (by positivity) hodd.pos.ne',
-    padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
-    padicValNat.prime_pow, mul_comm]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hodd.pos.ne',
+    multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero, ← pow_mul,
+    Nat.multiplicity_prime_pow, mul_comm]
 
 theorem charP_fixedField_of_card {F : Type} [Field F] [Finite F] (φ : F ≃+* F) {m : ℕ}
     (hm : Nat.card (fixedField φ) = 2 ^ m) (_hm1 : 1 ≤ m) : CharP (fixedField φ) 2 := by
@@ -52,7 +52,9 @@ theorem false_of_sp4_cover (k : Type) [Field k] [Finite k] [CharP k 2] {n : ℕ}
   ·
     have h := hdU.trans hdY
     rw [hcardC] at h
-    have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := hU ▸ pow_padicValNat_dvd
+    have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := by
+      rw [← hU, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     have hm3 : 3 ≤ m := by
       obtain ⟨j, rfl⟩ := hmo
       omega

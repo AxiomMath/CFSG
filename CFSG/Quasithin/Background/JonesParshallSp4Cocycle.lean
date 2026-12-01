@@ -25,7 +25,7 @@ theorem sp_rows_apply {M : Matrix Ix Ix F} (hM : Mᵀ * spJ F * M = spJ F) (j k 
     bil (M j) (M k) = spJ F j k := by
   have h := congrFun (congrFun (sp_rows hM) j) k
   rw [← h]
-  simp [bil, spJ, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks, one_apply]
+  simp [bil, spJ, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks]
   ring
 
 @[expose] def muSp : ↥(sp4 F) →* AddMonoid.End (Ix → F) :=
@@ -72,8 +72,8 @@ theorem spF0_mem : spF0 ∈ Z1A (muSp (F := F)) := by
   have h24 := hH (.inl 1) (.inr 1)
   have h34 := hH (.inr 0) (.inr 1)
   simp only [bil, spJ, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₂,
-    Matrix.zero_apply, one_apply, Fin.isValue] at h12 h13 h14 h23 h24 h34
-  simp only [quadQ, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
+    Matrix.zero_apply, Fin.isValue] at h12 h13 h14 h23 h24 h34
+  simp only [quadQ, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
   norm_num at h12 h13 h14 h23 h24 h34
   linear_combination (G i (.inl 0) * G i (.inl 1)) * h12 + (G i (.inl 0) * G i (.inr 0)) * h13 +
     (G i (.inl 0) * G i (.inr 1)) * h14 + (G i (.inl 1) * G i (.inr 0)) * h23 +
@@ -115,7 +115,7 @@ theorem iotaElt_smul (M : SL2 F) (x y z w : F) :
     rw [Subgroup.coe_mul, mul_smul, iotaElt_smul, iotaElt_smul, iotaElt_smul]
     have hMN : ((M * N : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
         (M : Matrix (Fin 2) (Fin 2) F) * (N : Matrix (Fin 2) (Fin 2) F) := rfl
-    simp only [hMN, mul_apply, Fin.sum_univ_two]
+    simp only [hMN, Matrix.mul_apply, Fin.sum_univ_two]
     congr 1 <;> ring
 
 omit [Fintype F] in

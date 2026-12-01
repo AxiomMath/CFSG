@@ -44,7 +44,7 @@ theorem orderOf_reflection_mul_dvd_of_eq_zero {a b : U}
   have hM2 : (M ^ 2 - (1 : Module.End (ZMod p) U)) *
       (M ^ 2 - (1 : Module.End (ZMod p) U)) = 0 := by
     ext z
-    rw [Module.End.mul_apply, hN z, hN ((ψ a * φ z) • b), LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, hN z, hN ((ψ a * φ z) • b), LinearMap.zero_apply]
     simp [map_smul, smul_eq_mul, h0]
   have hEnd : ((M ^ 2) ^ p) = 1 := by
     have h := one_add_pow_prime_of_square_zero (M := M ^ 2 - (1 : Module.End (ZMod p) U)) hM2

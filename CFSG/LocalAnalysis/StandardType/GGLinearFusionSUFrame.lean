@@ -417,7 +417,7 @@ theorem permGL_swap_mem_glBlock {I : Finset (Fin (m + 1))} {i j : Fin (m + 1)} (
   rw [mem_glBlock]
   intro a b hab
   simp only [coe_permGL, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
-    Option.mem_def, Option.some_inj, one_apply]
+    Option.mem_def, Option.some_inj, Matrix.one_apply]
   rcases hab with ha | hb
   · simp only [Equiv.swap_apply_of_ne_of_ne (fun h : a = i => ha (h ▸ hi))
       (fun h : a = j => ha (h ▸ hj))]

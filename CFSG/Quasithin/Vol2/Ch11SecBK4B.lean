@@ -140,7 +140,7 @@ theorem index_eq_two_pow [Finite G] (hV : IsElemAbelian 2 V) (C : Subgroup ↥V)
   have hP : IsPGroup 2 ↥V := fun w => ⟨1, Subtype.ext (by simpa using hV.2 w w.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (hk ▸ C.index_dvd_card)
-  rw [rkIdx, hj, padicValNat.prime_pow]
+  rw [rkIdx, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 section Coord
 

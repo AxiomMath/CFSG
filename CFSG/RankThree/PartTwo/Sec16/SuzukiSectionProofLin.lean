@@ -54,7 +54,7 @@ theorem eq_bot_of_invariant (J : Subgroup (GL (Fin 3) K))
     have h1 := Sec6.BThreeCensus.eq_one_of_finrank_le_two hQdim hJp hJ3 baseQ.toHomUnits ⟨g, hg⟩
     have h2 := congrArg (fun u : (Module.End K ((Fin 3 → K) ⧸ W))ˣ =>
       ((u : Module.End K ((Fin 3 → K) ⧸ W)) (W.mkQ v))) h1
-    simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, Module.End.one_apply] at h2
+    simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h2
     change W.mkQ (Matrix.toLin' ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) v) = W.mkQ v at h2
     rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
       Matrix.toLin'_apply] at h2
@@ -250,7 +250,7 @@ theorem eq_bot_of_commute_of_not_scalar (J : Subgroup (GL (Fin 3) K))
         simp only [map_add, LinearMap.add_apply, Matrix.mulVec_add, hp, hq]
       | monomial n c h =>
         intro v
-        rw [pow_succ, ← mul_assoc, map_mul, aeval_X, Module.End.mul_apply, Module.End.mul_apply,
+        rw [pow_succ, ← mul_assoc, map_mul, aeval_X, mul_apply_eq_comp, mul_apply_eq_comp,
           h, hgT g hg]
     let lin : J → (Fin 3 → K) →ₗ[AdjoinRoot μ] (Fin 3 → K) := fun g =>
       { toFun := fun v => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v

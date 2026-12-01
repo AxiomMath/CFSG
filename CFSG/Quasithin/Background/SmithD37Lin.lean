@@ -116,15 +116,15 @@ omit [Finite U] in
     one_mem' := fun w => by simp
     mul_mem' := fun {a b} ha hb w => by
       show f (autLin hU (a * b) w) = autLin hU (a * b) (f w)
-      rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hb]
+      rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
     inv_mem' := fun {a} ha w => by
       show f (autLin hU a⁻¹ w) = autLin hU a⁻¹ (f w)
       have h1 := ha (autLin hU a⁻¹ w)
       have h2 : autLin hU a (autLin hU a⁻¹ w) = w := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
       rw [h2] at h1
-      rw [h1, ← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [h1, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl }
 
 include hU in

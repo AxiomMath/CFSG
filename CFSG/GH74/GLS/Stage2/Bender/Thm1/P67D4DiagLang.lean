@@ -160,13 +160,13 @@ theorem values_d4FixedTorusCurve :
     have hadj : torusGroup TwistTag.D4.tag K ≤ adjointGroup TwistTag.D4.tag K :=
       (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
     refine Subgroup.mem_inf.2 ⟨hmem, Subgroup.mem_inf.2 ⟨hadj hmem, ?_⟩⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, diagramMap_mul_rootDiagUnit]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, diagramMap_mul_rootDiagUnit]
     simp only [orbitIndex_perm_symm_d4]
   · intro hg
     rw [SetLike.mem_coe, Subgroup.mem_inf, Subgroup.mem_inf] at hg
     obtain ⟨hgT, -, hgc⟩ := hg
     obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hgT
-    rw [Subgroup.mem_centralizer_singleton_iff, diagramMap_mul_rootDiagUnit] at hgc
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, diagramMap_mul_rootDiagUnit] at hgc
     have ha := rootDiagUnit_injective (mul_right_cancel hgc)
     have hc : ∀ i, a (TwistTag.D4.perm i) = Units.map (RingHom.id K).toMonoidHom (a i) :=
       fun i => by

@@ -84,8 +84,8 @@ theorem isSolvable_centralizer_of_mulEquiv {K B : Type*} [Group K] [Group B] (e 
     Group.IsSolvable (centralizer ({x} : Set K)) := by
   let f : centralizer ({x} : Set K) →* centralizer ({e x} : Set B) :=
     { toFun := fun c => ⟨e c, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          mem_centralizer_singleton_iff.mp c.2]⟩
+        rw [mem_centralizer_singleton_iff]
+        exact (mem_centralizer_singleton_iff.mp c.2).map e⟩
       map_one' := by ext; simp
       map_mul' := fun a b => by ext; simp }
   exact Group.isSolvable_of_isSolvable_injective (f := f)

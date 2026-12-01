@@ -13,7 +13,7 @@ open scoped Pointwise commutatorElement
   ⟨fun k => (if k = i then 1 else 0) + (if k = j then 1 else 0), by
     simp only [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply, Finset.sum_add_distrib]
     simp
-    try decide⟩
+    decide⟩
 
 theorem a7_nodup_six_iff {a b c d e f : Fin 7} (hnd : [a, b, c, d, e, f].Nodup) :
     a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ a ≠ e ∧ a ≠ f ∧ b ≠ c ∧ b ≠ d ∧ b ≠ e ∧ b ≠ f ∧ c ≠ d ∧ c ≠ e ∧

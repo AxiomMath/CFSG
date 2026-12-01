@@ -787,7 +787,7 @@ theorem closing_moving
       Matrix.SpecialLinearGroup.map (algebraMap (fixedField σ.toRingHom) K) M := by
     refine Subtype.ext ?_
     ext i c
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     exact (M i c).2
   have hsj : slShort σ.toRingHom hσ3 j ∈ H₁ := by

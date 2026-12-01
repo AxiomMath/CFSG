@@ -3,8 +3,6 @@ module
 public import CFSG.RankThree.PartOne.K159H.O3Rot
 public import CFSG.RankThree.PartOne.K159H.O3Phi
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.RankThree.PartOne.K159H
@@ -55,7 +53,7 @@ theorem conj_torH_mono {n : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕
     congr 1
     have := (hππ c).2
     linear_combination (↑(wt d (π c)) : K) * this
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, torH_snd_zero]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, torH_snd_zero]
     have h1 : torH K A r d (n ((0 : Fin r ⊕ Fin r → K), a)) = n ((0 : Fin r ⊕ Fin r → K), a) :=
       torH_eq_of_fst_zero d (htail a)
     rw [h1, hnn]
@@ -231,6 +229,7 @@ theorem mW_inr (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) (k : Fin 
   rw [quadTail_tail, CharTwo.neg_eq] at this
   exact this
 
+omit [CharP K 2] in
 theorem mW_other (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) {k : Fin r} {c : Fin r ⊕ Fin r}
     (hc : coordIdx c ≠ k) : mW qA k a₀ (hypVec K A c) = hypVec K A c := by
   have hperp : hypVec K A c ∈ (hypPairT r qA k).perp := by
@@ -250,6 +249,7 @@ theorem mW_other (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) {k : Fi
   rw [this, polar_hypVec_tail]
   simp
 
+omit [CharP K 2] in
 theorem mW_tail (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) (k : Fin r) (z : A) :
     (mW qA k a₀ ((0 : Fin r ⊕ Fin r → K), z)).1 = 0 := by
   have := shortWeyl_perp (hypPairT r qA k) (tail_mem_perp_hypPairT k a₀) (mW_data hani ha₀)
@@ -258,6 +258,7 @@ theorem mW_tail (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) (k : Fin
   rw [this]
   simp
 
+omit [CharP K 2] in
 theorem mW_mul_self (hani : qA.Anisotropic) {a₀ : A} (ha₀ : a₀ ≠ 0) (k : Fin r) :
     mW qA k a₀ * mW qA k a₀ = 1 :=
   shortWeyl_mul_self (hypPairT r qA k) (tail_mem_perp_hypPairT k a₀) (mW_data hani ha₀)

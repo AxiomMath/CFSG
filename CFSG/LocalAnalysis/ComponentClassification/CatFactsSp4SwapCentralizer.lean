@@ -75,7 +75,9 @@ theorem swapSp_mul_T1 :
 
 theorem proj_swapSp_mem_centralizer_u1 :
     proj 2 K (swapSp K) ∈ centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K))) := by
-  rw [mem_centralizer_singleton_iff, u1, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, u1]
+  change proj 2 K (swapSp K) * proj 2 K (T1 K) = proj 2 K (T1 K) * proj 2 K (swapSp K)
+  rw [← map_mul, ← map_mul]
   calc proj 2 K (swapSp K * T1 K)
       = proj 2 K (swapCentralizerNegOne * (T1 K * swapSp K)) := by rw [swapSp_mul_T1]
     _ = proj 2 K (swapCentralizerNegOne) * proj 2 K (T1 K * swapSp K) := by rw [map_mul]

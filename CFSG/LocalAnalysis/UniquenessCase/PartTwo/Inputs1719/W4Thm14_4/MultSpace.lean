@@ -462,7 +462,7 @@ theorem exists_iSupIndep_finrank_two_of_iSup {K : Type} [Field K] [Finite K]
   have : CharP K 2 := charP_of_card_eq_prime_pow (f := 2) (by
     rw [← Nat.card_eq_fintype_card, hK])
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hK4
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hK4
   obtain ⟨-, hω3, hω4⟩ := scalar_facts hω
   have hωsum : ω + ω ^ 2 = 1 := by
     have h : (ω + ω ^ 2) + 1 = 0 := by rw [← hω]; ring

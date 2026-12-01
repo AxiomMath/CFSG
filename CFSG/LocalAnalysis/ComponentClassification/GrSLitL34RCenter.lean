@@ -178,7 +178,7 @@ theorem exists_involution_dvd_card_centralizer
     exact one_mem _
   have hrange : f₁.range ≤ centralizer ({w} : Set (Q ⧸ center Q)) := by
     rintro _ ⟨h, rfl⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have hh : (h : ↥P) * p₀ = p₀ * (h : ↥P) := mem_centralizer_singleton_iff.mp h.2
     have hh' : ((h : ↥P) : Q) * e = e * ((h : ↥P) : Q) := by
       have := congrArg (fun x : ↥P => (x : Q)) hh

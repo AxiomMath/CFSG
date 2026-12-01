@@ -53,7 +53,7 @@ theorem eq_zero_of_apply_eq_of_sub_eq {V : Type*} [AddCommGroup V] [Module (ZMod
     induction i with
     | zero => simp
     | succ i ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_smul, hv, hhw]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, hv, hhw]
       push_cast
       rw [add_smul, one_smul]
       abel

@@ -57,7 +57,7 @@ theorem shift_Y {Y : Subgroup G} (hY : Item812Res4.IsYQuot Y)
     exact mem_subgroupOf.mp hx
   have hKu' : imageModTheta Y K ≤ centralizer {π u'} := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hKu (mem_subgroupOf.mp hk)))
   have hbar := kF812E27PerfShift_holds _ hY _ _ _ _ _ _ hEbar hE27'

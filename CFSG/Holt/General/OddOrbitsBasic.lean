@@ -25,7 +25,7 @@ theorem sq_mem (hz : z ^ 2 = 1) (hG : B ⊔ zpowers z = ⊤) (g : G) : g ^ 2 ∈
   have hsq : (b * z ^ k) ^ 2 = b * (z ^ k * b * (z ^ k)⁻¹) * (z ^ k * z ^ k) := by
     rw [pow_two]; group
   rw [hsq, hw2, mul_one]
-  exact B.mul_mem hb (Normal.conj_mem inferInstance b hb _)
+  exact B.mul_mem hb (Normal.conj_mem b hb _)
 
 theorem pPrimeCore_le [Finite G] (hz : z ^ 2 = 1) (hG : B ⊔ zpowers z = ⊤) :
     CFSG.pPrimeCore 2 G ≤ B := by

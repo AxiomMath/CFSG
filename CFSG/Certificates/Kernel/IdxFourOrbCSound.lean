@@ -49,7 +49,7 @@ theorem ncard_orbit_of_orbCOK {G D L : Nat} {K : Subgroup (V12 ≃ₗ[ZMod 2] V1
     obtain ⟨m, hm, rfl⟩ := Finset.mem_image.1 hu
     obtain ⟨W, hW, hWm⟩ := hreach m (hlt m hm) (Finset.mem_filter.1 hm).2
     refine ⟨W * U₀⁻¹, mul_mem hW (inv_mem hU₀), ?_⟩
-    rw [LinearEquiv.mul_apply, ← hU₀v, ← hWm]
+    rw [mul_apply_eq_comp, ← hU₀v, ← hWm]
     simp
   calc 64 ≤ S.card := hS
     _ = (S.image vecOf).card := (Finset.card_image_of_injOn hinj).symm

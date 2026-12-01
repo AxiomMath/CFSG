@@ -219,7 +219,7 @@ theorem six_le_twoLocalRank_of_projOrth_field [Finite K] [FiniteDimensional K V]
     obtain ⟨a, w, rfl⟩ := exists_add_of_isCompl hUW v
     have e1 : g₀ ((a : V) + w) = (a : V) + ((⟨g₀ w, hg₀W w w.2⟩ : W) : V) := by
       rw [map_add, hg₀U a a.2]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, orthExtend_apply, orthExtend_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, orthExtend_apply, orthExtend_apply,
       map_add, hg₀U _ (Subtype.prop _)]
   have hJt : ∀ x, Ψ x * t = t * Ψ x := by
     intro x

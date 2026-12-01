@@ -14,7 +14,7 @@ open CFSG.Assembly
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem cs6_axes_facts
-    {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {B Bs L D J K : Subgroup G} {x y : G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hxBs : x ∈ Bs) (hyBs : y ∈ Bs)
     {Λ : Type} {S : Finset Λ} {Λa : Type}
     {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ}

@@ -137,11 +137,11 @@ theorem exists_unit_unitaryInvolution_eq_neg [Finite F] {p f : ℕ} [Fact p.Prim
     have hroots : (Finset.univ : Finset F).val ⊆
         (Polynomial.X ^ (p ^ f) - Polynomial.X : Polynomial F).roots := by
       intro a _
-      rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero F hq), Polynomial.IsRoot,
+      rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero hq), Polynomial.IsRoot,
         Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, ← unitaryInvolution_apply,
         h a, sub_self]
     have hle := Polynomial.card_le_degree_of_subset_roots hroots
-    rw [FiniteField.X_pow_card_sub_X_natDegree_eq F hq, Finset.card_univ,
+    rw [Polynomial.natDegree_X_pow_sub_X hq, Finset.card_univ,
       ← Nat.card_eq_fintype_card, hF] at hle
     nlinarith
   have hy0 : c - unitaryInvolution F p f c ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)

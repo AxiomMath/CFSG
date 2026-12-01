@@ -94,7 +94,7 @@ theorem false_of_graph_form_rankOne {k : Type} [Field k] [Finite k] [CharP k 2]
     have h := hfixq
     change (SpecialLinearGroup.toLinearEquiv (α t * t⁻¹)) ((1 : k), (0 : k), (0 : k)) =
       ((1 : k), (0 : k), (0 : k)) at h
-    rw [map_mul, LinearEquiv.mul_apply] at h
+    rw [map_mul, mul_apply_eq_comp] at h
     exact h
   have h2 : (SpecialLinearGroup.toLinearEquiv (α t))
       ((s⁻¹ : k) • ((1 : k), (0 : k), (0 : k))) = ((1 : k), (0 : k), (0 : k)) := by

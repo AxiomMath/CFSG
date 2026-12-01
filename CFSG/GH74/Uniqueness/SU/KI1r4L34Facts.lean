@@ -179,7 +179,7 @@ theorem l34_facts
       obtain ⟨p, hp, rfl⟩ := hs
       refine ⟨x * p * x⁻¹, ⟨(T : Subgroup H).mul_mem ((T : Subgroup H).mul_mem hxT hp.1)
         ((T : Subgroup H).inv_mem hxT), ?_⟩, ?_⟩
-      · exact Subgroup.Normal.conj_mem inferInstance p hp.2 x
+      · exact (inferInstance : K.Normal).conj_mem p hp.2 x
       · rw [hgdef, map_mul, map_mul, map_inv]
     have hcentcard : Nat.card ↥(centralizer ({x} : Set H) ⊓ K) =
         Nat.card ↥(QP.originalSubgroup ⊓ centralizer ({g} : Set (Equiv.Perm (Fin 42)))) := by
@@ -190,16 +190,17 @@ theorem l34_facts
         · rintro ⟨c, hc, rfl⟩
           refine Subgroup.mem_inf.2 ⟨hψK c hc.2, ?_⟩
           rw [Subgroup.mem_centralizer_singleton_iff]
-          have := Subgroup.mem_centralizer_singleton_iff.1 hc.1
-          rw [hgdef, ← map_mul, ← map_mul, this]
+          have hcomm : Commute c x := Subgroup.mem_centralizer_singleton_iff.1 hc.1
+          rw [hgdef]
+          exact hcomm.map ψ
         · intro hy
           obtain ⟨hyP, hyC⟩ := Subgroup.mem_inf.1 hy
           obtain ⟨k, hkK, hk⟩ := hψsurj y hyP
           refine ⟨k, Subgroup.mem_inf.2 ⟨?_, hkK⟩, hk⟩
           rw [Subgroup.mem_centralizer_singleton_iff]
-          have := Subgroup.mem_centralizer_singleton_iff.1 hyC
-          rw [← hk, hgdef, ← map_mul, ← map_mul] at this
-          exact hψinj this
+          have hcomm : Commute y g := Subgroup.mem_centralizer_singleton_iff.1 hyC
+          refine Commute.of_map hψinj ?_
+          simpa [hk, hgdef] using hcomm
       rw [← hmap, Subgroup.card_map_of_injective hψinj]
     have h9' : 9 ∣ Nat.card ↥(QP.originalSubgroup ⊓
         centralizer ({g} : Set (Equiv.Perm (Fin 42)))) := by

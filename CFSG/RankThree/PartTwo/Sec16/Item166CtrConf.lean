@@ -76,7 +76,7 @@ private theorem pCore_le_theta (_hC : Conf166A5 A c L Y₀ X J) :
 private theorem theta_le_pCore (hC : Conf166A5 A c L Y₀ X J) :
     aschbacherSolvableCore 3 ↥J ≤ CFSG.pCore 2 ↥J := by
   obtain ⟨e⟩ := hC.quot_a5
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   set θ := aschbacherSolvableCore 3 ↥J
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥J)
   have hθsol : Group.IsSolvable ↥θ :=

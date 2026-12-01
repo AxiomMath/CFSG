@@ -107,13 +107,13 @@ theorem hfixed_of_mem_range_proj (hU : Nat.card U = p ^ n) (hH : IsHyp p U H) {x
   have cH := card_cast_ne_zero_of_le hpF hU hH.1
   have : proj ρ U H = avg ρ H * (1 - avg ρ U) := by
     rw [proj_def, mul_sub, mul_one, avg_mul_avg_of_le ρ hH.1 cH]
-  rw [this, ← Module.End.mul_apply, ← mul_assoc, mul_avg_of_mem ρ hh]
+  rw [this, ← mul_apply_eq_comp, ← mul_assoc, mul_avg_of_mem ρ hh]
 
 include hpF in
 theorem hproj_apply_of_mem_range (hU : Nat.card U = p ^ n) (hH : IsHyp p U H) {x : V}
     (hx : x ∈ LinearMap.range (proj ρ U H)) : proj ρ U H x = x := by
   obtain ⟨y, rfl⟩ := hx
-  rw [← Module.End.mul_apply, hproj_mul_self hpF ρ hU hH]
+  rw [← mul_apply_eq_comp, hproj_mul_self hpF ρ hU hH]
 
 include hpF in
 theorem hproj_ne_zero_of_fixed (hU : Nat.card U = p ^ n) (hH : IsHyp p U H) {v : V}
@@ -220,7 +220,7 @@ theorem linearIndependent_of_orthogonal {ι : Type*} [Fintype ι] [DecidableEq �
     rw [map_smul]
     have : e i (v j) = 0 := by
       have h2 := congrArg (fun T : Module.End F V => T (v j)) (he i j (Ne.symm hji))
-      simpa [Module.End.mul_apply, hv j] using h2
+      simpa [mul_apply_eq_comp, hv j] using h2
     rw [this, smul_zero]
   · intro hi
     exact absurd (Finset.mem_univ i) hi

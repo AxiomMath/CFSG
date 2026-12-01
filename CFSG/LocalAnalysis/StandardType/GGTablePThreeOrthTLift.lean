@@ -249,8 +249,7 @@ private theorem orthTLift_centralizer {K : Type} [Field K] [Finite K] [CharP K 2
   · rintro g ⟨y, hy, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
     have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-    simpa only [map_mul] using congrArg
-      (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q))) hy'
+    exact Commute.map hy' (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q)))
 
 private theorem orthTLift_comp_iff {K : Type} [Field K] [Finite K]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}

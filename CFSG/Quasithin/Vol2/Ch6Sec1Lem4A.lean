@@ -188,8 +188,8 @@ theorem false_of_orth_six_ch6 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (hE63 : Ch6I
     obtain ⟨h1, -, -⟩ := hH _ (Subgroup.zpowers_le.mpr ht) hA1 hAe
     have hrk : rk ↥(Subgroup.zpowers t) = 1 := by
       unfold rk
-      rw [Nat.card_zpowers, hot]
-      simp
+      rw [Nat.card_zpowers, hot, Nat.padicValNat_def]
+      exact Nat.multiplicity_self (by norm_num)
     omega
   have hm : 2 < mParam (autI hV M) := by
     obtain ⟨t₀, ht₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥(autI hV M)) 2

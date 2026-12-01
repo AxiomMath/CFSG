@@ -164,7 +164,7 @@ theorem r2_of_param (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutative ↥V]
   refine ⟨le_antisymm (sup_le hcomm_le hfl.cV_le) hle_sup, ?_, ?_⟩
   swap
   · unfold E3.mQuot
-    rw [hCA, hidx₁₂, padicValNat.prime_pow]
+    rw [hCA, hidx₁₂, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   choose φ hφs using fun a : ↥A => hφ a a.2
   have hφmul : ∀ a b : ↥A, φ (a * b) = φ a + φ b := by
     intro a b
@@ -200,8 +200,9 @@ theorem r2_of_param (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutative ↥V]
     E3.relIndex_ne_zero' A _
   apply le_antisymm
   · unfold E3.mQuot
-    have h1 : 2 ^ padicValNat 2 ((A ⊓ Subgroup.centralizer (V₂ : Set G)).relIndex A) ≤ 2 ^ n :=
-      (Nat.le_of_dvd (Nat.pos_of_ne_zero hne0) pow_padicValNat_dvd).trans hup
+    have h1 : 2 ^ padicValNat 2 ((A ⊓ Subgroup.centralizer (V₂ : Set G)).relIndex A) ≤ 2 ^ n := by
+      rw [Nat.padicValNat_def]
+      exact (Nat.le_of_dvd (Nat.pos_of_ne_zero hne0) (pow_multiplicity_dvd 2 _)).trans hup
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
   · by_contra hlt
     push Not at hlt
@@ -211,8 +212,9 @@ theorem r2_of_param (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutative ↥V]
     have hmq : E3.mQuot (autOn A V) (autOn (A ⊓ Subgroup.centralizer (V₂ : Set G)) V) < n := by
       refine lt_of_le_of_lt ?_ hlt
       unfold E3.mQuot
-      rw [← padicValNat_dvd_iff_le hne0]
-      exact pow_padicValNat_dvd.trans hdvd
+      simp only [Nat.padicValNat_def]
+      rw [← multiplicity_dvd_iff_le hne0]
+      exact (pow_multiplicity_dvd 2 _).trans hdvd
     have hfixeq := hA'.2.2.2 _ (autOn_mono hDA) hmq
     have hw₁B' : ∀ b ∈ autOn (A ⊓ Subgroup.centralizer (V₂ : Set G)) V, b w₁ = w₁ := by
       intro b hb

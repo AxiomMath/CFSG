@@ -180,8 +180,8 @@ theorem suz_card_dvd_of_le_centralizer {S : Type} [Group S] (e : S ≃* NativeSp
     (by rintro _ ⟨k, -, rfl⟩; exact ((e.trans suzEquivM) k).2)
     (by
       rintro _ ⟨k, hk, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        mem_centralizer_singleton_iff.mp (hKy hk)])
+      rw [mem_centralizer_singleton_iff]
+      exact (mem_centralizer_singleton_iff.mp (hKy hk)).map f)
   rwa [card_map_of_injective hinj] at hK
 
 theorem suz_not_lieModel_psl_three_two {S : Type} [Group S] [Finite S]

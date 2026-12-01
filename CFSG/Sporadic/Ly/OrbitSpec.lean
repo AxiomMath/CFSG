@@ -123,7 +123,7 @@ theorem orbitOK_facts {MA MB : Array (Array ℕ)} {k₀ : ByteArray} {O : KOrbit
     simp only [orbitCheckAt, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
       beq_iff_eq] at this
     obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := this
-    exact ⟨h1, h2, h3, option_byteArray_eq_of_beq h4, option_byteArray_eq_of_beq h5, h6⟩
+    exact ⟨h1, h2, h3, h4, h5, h6⟩
   refine ⟨hpos, hlt, byteArray_eq_of_beq hroot, ?_, ?_, ?_, ?_⟩
   · intro i hi j hj hij
     rw [← (hk i hi).1, ← (hk j hj).1, hij]

@@ -8,7 +8,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import CFSG.LocalAnalysis.StandardType.ZS.ThroughRefl
 import CFSG.LocalAnalysis.StandardType.ZS.NFourRelations
 import Mathlib.RingTheory.ZMod.UnitsCyclic
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -183,9 +183,9 @@ private theorem liftProp_mul {X : Subgroup (W ≃ₗ[ZMod p] W)}
   obtain ⟨l₂, hl₂, hc₂, hv₂⟩ := hz
   refine ⟨l₁ * l₂, Subgroup.mul_mem L hl₁ hl₂, ?_, ?_⟩
   · intro c hc
-    rw [LinearEquiv.mul_apply, hc₂ c hc, hc₁ c hc]
+    rw [mul_apply_eq_comp, hc₂ c hc, hc₁ c hc]
   · intro v
-    rw [LinearEquiv.mul_apply, hv₂ v, hv₁ (z v), LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hv₂ v, hv₁ (z v), mul_apply_eq_comp]
 
 private theorem liftProp_inv {X : Subgroup (W ≃ₗ[ZMod p] W)}
     (L : Subgroup (W ≃ₗ[ZMod p] W))
@@ -327,7 +327,7 @@ private theorem centerScalar_mul {A : Subgroup (W ≃ₗ[ZMod p] W)}
         (((z₂ : Subgroup.center A) : A) : W ≃ₗ[ZMod p] W) := rfl
   rw [hmul, LinearEquiv.coe_toLinearMap_mul, centerScalar_spec hA z₁, centerScalar_spec hA z₂]
   ext w
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul]
 
 private noncomputable def centerHom {A : Subgroup (W ≃ₗ[ZMod p] W)}
     (hA : AbsIrred p A) {v : W} (hv : v ≠ 0) : Subgroup.center A →* (ZMod p)ˣ where
@@ -405,7 +405,7 @@ theorem exists_orderOf_eq_card_center_of_absIrred [Module.Finite (ZMod p) W]
     have hcyc : IsCyclic (Subgroup.center A) :=
       @isCyclic_of_injective (↥(Subgroup.center A)) ((ZMod p)ˣ) _ _ hcycUnits
         (centerHom hA hv) (centerHom_injective hA hv)
-    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (Subgroup.center A)).mp hcyc
+    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (Subgroup.center A)).mp hcyc
     have hgmem : g ∈ Subgroup.center A := by
       rw [← hg]
       exact Subgroup.mem_zpowers g

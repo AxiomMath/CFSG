@@ -133,7 +133,7 @@ public theorem secondCase_a7_base_involutions_card
       have hy' : y * q tE = q tE * y :=
         (Subgroup.mem_centralizer_singleton_iff.mp hy)
       apply Subgroup.mem_centralizer_singleton_iff.mpr
-      simpa [qtA] using congrArg eQ hy'
+      exact (commute_iff_eq _ _).mpr (by simpa [qtA] using congrArg eQ hy')
     · intro hx
       change x ∈ Subgroup.centralizer ({qtA} : Set A7) at hx
       have hx' : x * qtA = qtA * x :=

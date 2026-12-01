@@ -376,10 +376,9 @@ private theorem ggHalfInnerLocalR1_le_centralizer_T1 :
   intro r hr
   unfold ggHalfInnerLocalR1 at hr
   obtain ⟨rz, hrz, rfl⟩ := Subgroup.mem_map.mp hr
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  rw [← ggHalfInnerLocalTheta_T1, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp
-      (ggHalfInnerLocalRz1_le_centralizer_T1z hrz)]
+  rw [Subgroup.mem_centralizer_singleton_iff, ← ggHalfInnerLocalTheta_T1]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp
+      (ggHalfInnerLocalRz1_le_centralizer_T1z hrz)).map (ggHalfInnerLocalTheta 4)
 
 private theorem ggHalfInnerLocalR1_omega_mem :
     omegaBlock 3 ⟨2, by omega⟩ ∈
@@ -400,10 +399,9 @@ private theorem ggHalfInnerLocalR2_le_centralizer_T2 :
   intro r hr
   unfold ggHalfInnerLocalR2 at hr
   obtain ⟨rz, hrz, rfl⟩ := Subgroup.mem_map.mp hr
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  rw [← ggHalfInnerLocalTheta_T2, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp
-      (ggHalfInnerLocalRz2_le_centralizer_T2z hrz)]
+  rw [Subgroup.mem_centralizer_singleton_iff, ← ggHalfInnerLocalTheta_T2]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp
+      (ggHalfInnerLocalRz2_le_centralizer_T2z hrz)).map (ggHalfInnerLocalTheta 4)
 
 private theorem ggHalfInnerLocalR2_omega_mem :
     omegaBlock 3 ⟨2, by omega⟩ ∈

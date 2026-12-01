@@ -1227,7 +1227,7 @@ private lemma nbrPSUx_block_scalar {ι F : Type} [Fintype ι] [DecidableEq ι] [
     intro h
     exact he.2.2.1 (by simpa using congrArg Subtype.val h)
   have haM : a * e ∈ M := ⟨a, ha, by rw [LinearMap.mulRight_apply]⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨e, heM⟩ : M) hene).mp hMdeg
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨e, heM⟩ : M) hene).mp hMdeg
     (⟨a * e, haM⟩ : M)
   exact ⟨c, by simpa using congrArg Subtype.val hc.symm⟩
 

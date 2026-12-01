@@ -119,7 +119,8 @@ theorem eq_of_isComponentOf_of_le {H : Type*} [Group H] [Finite H] {C E J : Subg
       rw [hKbot] at hmem
       exact Subtype.ext_iff.mp (Subgroup.mem_bot.mp hmem)
     have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hJq.2
-    exact not_subsingleton (↥J ⧸ Subgroup.center ↥J) (by rw [hJbot]; infer_instance)
+    exact not_subsingleton (↥J ⧸ Subgroup.center ↥J)
+      (by rw [hJbot]; exact Quotient.instSubsingletonQuotient _)
   · refine le_antisymm hJE ?_
     intro e he
     have hmem : (⟨e, he⟩ : ↥E) ∈ J.subgroupOf E := by

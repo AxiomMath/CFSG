@@ -89,7 +89,7 @@ private theorem normal_two_eq_bot_sl2 (N : Subgroup (Matrix.SpecialLinearGroup (
         rw [Subgroup.mem_center_iff]
         intro g
         have hmem : g * (x : Matrix.SpecialLinearGroup (Fin 2) k) * g⁻¹ ∈ N :=
-          Subgroup.Normal.conj_mem ‹N.Normal› _ x.2 g
+          (inferInstance : N.Normal).conj_mem _ x.2 g
         have hne : (⟨g * (x : Matrix.SpecialLinearGroup (Fin 2) k) * g⁻¹, hmem⟩ : ↥N) ≠ 1 := by
           intro h
           apply hx1

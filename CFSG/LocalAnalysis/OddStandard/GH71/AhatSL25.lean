@@ -136,6 +136,7 @@ theorem specB4 : SpecB4 := by
     subst hxinv
     obtain ⟨h, h1', h2'⟩ := sl25_of_t3 C hx₀ hx0'
     refine ⟨h, ?_⟩
+    open scoped Pointwise in
     have e : ({x₀⁻¹, h * x₀⁻¹ * h⁻¹} : Set K) = ({x₀, h * x₀ * h⁻¹} : Set K)⁻¹ := by
       rw [Set.inv_insert, Set.inv_singleton, show (h * x₀ * h⁻¹)⁻¹ = h * x₀⁻¹ * h⁻¹ by group]
     rw [e, Subgroup.closure_inv]

@@ -32,7 +32,7 @@ theorem map_subtype_transvection (F₀ : Subfield K) {n : ℕ} {i j : Fin n} (hi
     (a : F₀) : SpecialLinearGroup.map F₀.subtype (SpecialLinearGroup.transvection hij a) =
       SpecialLinearGroup.transvection hij (a : K) := by
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
   ext r c
   simp only [Matrix.map_apply, SpecialLinearGroup.transvection_coe, Matrix.add_apply,
     Matrix.one_apply, Matrix.single_apply]

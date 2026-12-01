@@ -92,7 +92,7 @@ omit hρ in
 @[expose] def fixGL (W : Submodule K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ w ∈ W, g w = w}
   one_mem' := fun _ _ => rfl
-  mul_mem' := fun {g h} hg hh w hw => by rw [LinearEquiv.mul_apply, hh w hw, hg w hw]
+  mul_mem' := fun {g h} hg hh w hw => by rw [mul_apply_eq_comp, hh w hw, hg w hw]
   inv_mem' := fun {g} hg w hw => by
     rw [LinearEquiv.coe_inv]
     exact (LinearEquiv.symm_apply_eq g).mpr (hg w hw).symm

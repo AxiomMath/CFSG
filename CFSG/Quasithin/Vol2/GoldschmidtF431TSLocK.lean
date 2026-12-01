@@ -36,7 +36,9 @@ theorem cent_le_P1_of_Mb1 {w : D}
     Subgroup.centralizer ({w} : Set D) ≤ A.P1 := by
   intro d hd
   have hd' : iK A hgen d ∈ Subgroup.centralizer ({iK A hgen w} : Set ↥A.K) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show iK A hgen d * iK A hgen w = iK A hgen w * iK A hgen d
+    rw [← map_mul, ← map_mul]
     exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.mp hd)
   exact (iK_mem_Mb1_iff A hgen d).mp (h hd')
 
@@ -45,7 +47,9 @@ theorem cent_le_P2_of_Mb2 {w : D}
     Subgroup.centralizer ({w} : Set D) ≤ A.P2 := by
   intro d hd
   have hd' : iK A hgen d ∈ Subgroup.centralizer ({iK A hgen w} : Set ↥A.K) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show iK A hgen d * iK A hgen w = iK A hgen w * iK A hgen d
+    rw [← map_mul, ← map_mul]
     exact congrArg _ (Subgroup.mem_centralizer_singleton_iff.mp hd)
   exact (iK_mem_Mb2_iff A hgen d).mp (h hd')
 
@@ -76,7 +80,7 @@ theorem iK_mem_centralizer_iff (hcen : Subgroup.center D = ⊥) (w d : D) :
     iK A hgen d ∈ Subgroup.centralizer ({iK A hgen w} : Set ↥A.K) ↔
       d ∈ Subgroup.centralizer ({w} : Set D) := by
   rw [mem_centralizer_iK_iff A hgen hcen, iK_coe, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 omit [Finite D] in
 theorem centralizer_inf_range (hcen : Subgroup.center D = ⊥) (w : D) :

@@ -45,11 +45,11 @@ theorem centralizer_mk_eq {w v : G} (hv : v ∈ centralizer ({w} : Set G)) :
   constructor
   · intro h
     refine ⟨x.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simpa using congrArg Subtype.val h
   · intro h
     apply Subtype.ext
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp h.2)
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp h.2).eq
 
 theorem mem_fusionZStar_map_subgroupOf {w : G} {K : Subgroup G} (hwK : w ∈ K)
     (hKX : K ≤ centralizer ({w} : Set G)) :

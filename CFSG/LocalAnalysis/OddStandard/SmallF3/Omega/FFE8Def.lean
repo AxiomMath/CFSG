@@ -220,7 +220,7 @@ theorem PFrame.ffSimMap_signChange {ι : Type} [Fintype ι] [DecidableEq ι] {c 
   intro i
   rw [(fr.ffSimMap γ μ hγ).signChange_basis J i]
   rw [show (fr.ffSimMap γ μ hγ).b = fr.b.map γ from rfl, Module.Basis.map_apply]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [LinearEquiv.coe_inv]
   rw [LinearEquiv.symm_apply_apply, fr.signChange_basis J i]
   by_cases h : i ∈ J

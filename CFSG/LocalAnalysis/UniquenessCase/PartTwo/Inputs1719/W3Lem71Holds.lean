@@ -118,11 +118,11 @@ theorem w3Lem71_holds : W3Lem71 G := by
   have hmQ : ∀ n : ℕ, (nVSub V g).relIndex V = 2 ^ n → E3.mQuot V (nVSub V g) = n := by
     intro n h
     show padicValNat 2 ((nVSub V g).relIndex V) = n
-    rw [h, padicValNat.prime_pow]
+    rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hmQ1 : (nVSub V g).relIndex V = 2 → E3.mQuot V (nVSub V g) = 1 := by
     intro h
     show padicValNat 2 ((nVSub V g).relIndex V) = 1
-    rw [h, padicValNat_self]
+    rw [h, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   refine ⟨hO, nVSub_inf_bSub_eq_bot hTI hgV, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro u hu

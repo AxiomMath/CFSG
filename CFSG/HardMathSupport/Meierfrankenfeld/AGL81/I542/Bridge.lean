@@ -46,9 +46,9 @@ theorem mem_normalizer_gnV (g : X) :
   intro h
   constructor
   · intro hh
-    exact Subgroup.Normal.conj_mem inferInstance h hh g
+    exact (inferInstance : (gnV T).Normal).conj_mem h hh g
   · intro hh
-    have h1 := Subgroup.Normal.conj_mem (inferInstance : (gnV T).Normal) _ hh g⁻¹
+    have h1 := (inferInstance : (gnV T).Normal).conj_mem _ hh g⁻¹
     have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
     rwa [e] at h1
 

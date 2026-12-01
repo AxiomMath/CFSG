@@ -127,7 +127,7 @@ theorem index_pCore_eq_three {L : Subgroup G} (hL : CFSG.QuasithinUnique.IsShort
     obtain ⟨hperf, _, a, b, hab⟩ := hq
     have hsolv : Group.IsSolvable (L ⧸ CFSG.pCore 2 L) := inferInstance
     obtain ⟨n, hn⟩ := hsolv.solvable
-    have htop : derivedSeries (L ⧸ CFSG.pCore 2 L) n = ⊤ :=
+    have htop : Subgroup.derivedSeries (L ⧸ CFSG.pCore 2 L) n = ⊤ :=
       Group.IsPerfect.derivedSeries_eq_top (L ⧸ CFSG.pCore 2 L) n
     have hbt : (⊥ : Subgroup (L ⧸ CFSG.pCore 2 L)) = ⊤ := hn.symm.trans htop
     have hsub : ∀ x y : L ⧸ CFSG.pCore 2 L, x = y := by

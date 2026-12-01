@@ -55,7 +55,7 @@ theorem ggQ2_caseI_deg_of_lin {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
       rw [Submodule.mem_span_singleton] at hmeminv ⊢
       obtain ⟨c, hc⟩ := hmeminv
       refine ⟨c, ?_⟩
-      rw [← LinearEquiv.map_smul, hc, ← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← LinearEquiv.map_smul, hc, ← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     change Submodule.span (ZMod p) {φ M.xV} = Submodule.span (ZMod p) {M.xV}
     exact le_antisymm ((Submodule.span_singleton_le_iff_mem _ _).mpr hmemφ)

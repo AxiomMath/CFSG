@@ -234,7 +234,7 @@ theorem ivk73_l34 :
     have hK'cent : K' ≤ S42 ⊓ Subgroup.centralizer ({ι e} : Set (Equiv.Perm (Fin 42))) := by
       rintro _ ⟨k, hk, rfl⟩
       refine Subgroup.mem_inf.2 ⟨hιLmem k (h.K_le hk), ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
         Subgroup.mem_centralizer_iff.1 heC k hk]
     have hdvd : Nat.card ↥K ∣ Nat.card ↥(S42 ⊓
         Subgroup.centralizer ({ι e} : Set (Equiv.Perm (Fin 42)))) := by
@@ -253,7 +253,7 @@ theorem ivk73_l34 :
       rw [hKK', hKcard, hz, hN0, hnN, mul_one]
     have hpair : K' = S42 ⊓ Subgroup.centralizer ({ι e} : Set (Equiv.Perm (Fin 42))) →
         ∀ y, y ∈ K' ↔ (y ∈ S42 ∧ y * ι e = ι e * y) := fun hK'eq y => by
-      rw [hK'eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+      rw [hK'eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rcases l34_inv_cases (hιR e) hιe2 with ⟨c, hc, hce, hcard⟩ | ⟨c, hc, hce, hcard⟩ |
       ⟨c, hc, hce, hcard⟩ | ⟨c, hc, hce, hcard⟩
     · exfalso
@@ -313,9 +313,9 @@ theorem ivk73_l34 :
   rcases hcl₁ with ⟨c, hc, hce⟩ | ⟨c, hc, hce⟩
   · exact finish r₂ C₂ (fun y => by
       rw [show C₂ = Subgroup.centralizer {r₂} ⊓ S42 from rfl, Subgroup.mem_inf,
-        Subgroup.mem_centralizer_singleton_iff, and_comm]) hT2 c hc hce
+        Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, and_comm]) hT2 c hc hce
   · exact finish r₃ C₃ (fun y => by
       rw [show C₃ = Subgroup.centralizer {r₃} ⊓ S42 from rfl, Subgroup.mem_inf,
-        Subgroup.mem_centralizer_singleton_iff, and_comm]) hT3 c hc hce
+        Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, and_comm]) hT3 c hc hce
 
 end CFSG.GH74.GLS.IVK

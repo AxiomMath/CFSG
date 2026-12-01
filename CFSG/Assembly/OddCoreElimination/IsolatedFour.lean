@@ -301,7 +301,9 @@ theorem isolated_four_centralizer_structure {S A V : Subgroup G} (hS : IsPGroup 
     by_cases hxS₀ : x ∈ S₀
     · exact Or.inl (Subgroup.mem_inf.mpr ⟨hxS₀, hx.2⟩)
     · refine Or.inr (Subgroup.mem_inf.mpr ⟨(hpar v hvS x hx.1).mpr (iff_of_false hvS₀ hxS₀), ?_⟩)
-      rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, hxv]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show (v * x) * v = v * (v * x)
+      rw [mul_assoc, hxv]
   have hRuniq : ∀ u ∈ R ⊓ Subgroup.centralizer ({z} : Set G), orderOf u = 2 → u = z := by
     intro u hu hu2
     by_contra huz

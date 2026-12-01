@@ -72,7 +72,7 @@ theorem bcv_single (i : Idx) : bcv (K := K) k (Pi.single i 1) = Pi.single i 1 :=
 theorem exists_smul_of_finrank_eq_one {V : Type*} [AddCommGroup V] [Module k V]
     (S : Submodule k V) (hS : Module.finrank k S = 1) {v : V} (hv : v ∈ S) (hv0 : v ≠ 0) {x : V}
     (hx : x ∈ S) : ∃ c : k, x = c • v := by
-  have h := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : S) (fun h => hv0 (congrArg Subtype.val h))).1 hS
+  have h := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : S) (fun h => hv0 (congrArg Subtype.val h))).1 hS
     ⟨x, hx⟩
   obtain ⟨c, hc⟩ := h
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
@@ -146,7 +146,7 @@ theorem isSimpleRep_bcRep {ρ : Representation K (adjointGroup τ K) (Idx → K)
     · intro h u
       simpa [T, LinearMap.toMatrix'_mulVec] using h u.1 u.2
   have h1 : Module.finrank K (fixF T) = 1 := by
-    rw [finrank_eq_one_iff_of_nonzero' (⟨y, (hfixF y).2 ht.1⟩ : fixF T)
+    rw [finrank_eq_one_iff_of_ne_zero' (⟨y, (hfixF y).2 ht.1⟩ : fixF T)
       (fun h => hy0 (congrArg Subtype.val h))]
     intro w
     obtain ⟨c, hc⟩ := hfixK w ((hfixF w).1 w.2)

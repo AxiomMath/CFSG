@@ -148,7 +148,7 @@ theorem excPlus_statedSp_of_fixed [Finite K] (h2 : (2 : K) ≠ 0) (h3 : (3 : K) 
   have hΨCd : ∀ a : SL(2, K), framePhi hS (a, 1) ∈ Cd := by
     intro a
     refine Subgroup.mem_inf.mpr ⟨⟨_, (framePhi_apply hS (a, 1)).symm⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hdΦ, ha₀1, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hdΦ, ha₀1, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     ext1 <;> simp
   intro x hx

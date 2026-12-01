@@ -42,7 +42,7 @@ theorem mem_P_of_mem_L (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38For
     (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hv2.1)) a ha
   refine ⟨Subgroup.mem_sup_left (SecA.le_fsuL0 T L ha),
     Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [← mul_assoc, hav, mul_assoc, hav2, mul_assoc]
+  rw [commute_iff_eq, ← mul_assoc, hav, mul_assoc, hav2, mul_assoc]
 
 omit [Finite G] in
 theorem coord_conj [IsMulCommutative ↥(fsuUL T L I)]

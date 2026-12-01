@@ -141,7 +141,7 @@ theorem wAct_alphaWord_wvec :
   | l :: w, hw, x => by
     have e : (⟨alphaWord (l :: w), alphaWord_mem (l :: w)⟩ : Kstab v0) =
         ⟨alphaLetter l, alphaLetter_mem l⟩ * ⟨alphaWord w, alphaWord_mem w⟩ := rfl
-    rw [e, wAct_mul, Module.End.mul_apply, wAct_alphaLetter_wvec (hw l List.mem_cons_self),
+    rw [e, wAct_mul, mul_apply_eq_comp, wAct_alphaLetter_wvec (hw l List.mem_cons_self),
       wAct_alphaWord_wvec w (fun l' h => hw l' (List.mem_cons_of_mem _ h)), pairWordPerm,
       Equiv.Perm.mul_apply]
 

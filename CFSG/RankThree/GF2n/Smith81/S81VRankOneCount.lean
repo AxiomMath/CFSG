@@ -36,7 +36,7 @@ theorem twist_mem_map_Psi [FiniteDimensional K V] (hfix : finrank K D.fix = 1) {
       calc (D.a h)⁻¹ (D.a h u) = ((D.a h)⁻¹ * D.a h) u := rfl
         _ = (1 : V ≃ₗ[K] V) u := by rw [inv_mul_cancel]
         _ = u := rfl
-    rw [e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h3]
+    rw [e, mul_apply_eq_comp, mul_apply_eq_comp, h3]
   have hclaim : ∀ h : D.Pg,
       (fun n => (D.τ (D.Ad (h⁻¹) n)) ^ (2 ^ r)) ∈ Submodule.map (D.Psi c) (D.V1 β) := by
     intro h

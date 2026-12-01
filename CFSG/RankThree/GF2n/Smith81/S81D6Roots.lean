@@ -55,7 +55,7 @@ private theorem xuWUnit_mul_self [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (
   apply Units.ext
   apply LinearMap.ext
   intro w
-  rw [Units.val_mul, Units.val_one, Module.End.mul_apply, Module.End.one_apply]
+  rw [Units.val_mul, Units.val_one, mul_apply_eq_comp, one_apply_eq_self]
   simp only [xuWUnit_apply, map_add, map_smul, EW_mul_self_apply hβ, smul_zero, add_zero]
   rw [add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
 

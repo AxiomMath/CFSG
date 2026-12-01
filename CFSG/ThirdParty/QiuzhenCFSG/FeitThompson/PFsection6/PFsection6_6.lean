@@ -1571,7 +1571,7 @@ theorem theorem_6_6_coherent_of_pair_extension_steps
   have hQ : ∀ n, Q n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro S1 hcard hS0S1 hS1S hS1closed hS1coherent
         by_cases hS1eq : S1 = S
         · simpa [hS1eq] using hS1coherent

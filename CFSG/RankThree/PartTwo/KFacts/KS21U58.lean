@@ -62,7 +62,7 @@ theorem mat_x1 (t : K) :
   ext a b
   rcases a with a | a | a <;> rcases b with b | b | b <;> fin_cases a <;> fin_cases b <;>
     simp [blockMat, embMat, quadIdx, rho4Mat, coe_uSL, Matrix.mul_apply, Fintype.sum_sum_type,
-      Fin.sum_univ_two, one_apply, adjugate_fin_two]
+      Fin.sum_univ_two, adjugate_fin_two, Function.swap_def]
 
 theorem bar_eq (c : K) : hK.bar c = CFSG.LieType.BorelTits.unitaryInvolution K 2 3 c := by
   rw [UnitaryFieldData.bar_apply, CFSG.LieType.BorelTits.unitaryInvolution_apply]
@@ -89,7 +89,8 @@ theorem mat_x2 : mat x2 = 1 + single iE2 iZ 1 + single iE2 iF2 vElt +
   rw [mat, x2, coe_kappaU, coe_heisU]
   ext a b
   rcases a with a | a | a <;> rcases b with b | b | b <;> fin_cases a <;> fin_cases b <;>
-    simp [blockMat, embMat, tripIdx, heisUMat, Matrix.mul_apply, Fin.sum_univ_three, one_apply]
+    simp [blockMat, embMat, tripIdx, heisUMat, Matrix.mul_apply, Fin.sum_univ_three,
+      Function.swap_def]
 
 theorem exists_bar_ne : ∃ t : K, hK.bar t ≠ t := by
   by_contra h
@@ -302,7 +303,7 @@ theorem one_add_single_eq_blockMat (c : K) :
     (1 + single iE1 iF1 c : Mat5) = blockMat (pairIdx (ε := 1) 0) !![1, c; 0, 1] := by
   ext a b
   rcases a with a | a | a <;> rcases b with b | b | b <;> fin_cases a <;> fin_cases b <;>
-    simp [blockMat, embMat, pairIdx, Matrix.mul_apply, Fin.sum_univ_two, one_apply]
+    simp [blockMat, embMat, pairIdx, Matrix.mul_apply, Fin.sum_univ_two, Function.swap_def]
 
 theorem trace_one : (1 : K) ∈ hK.traceZero := by
   rw [UnitaryFieldData.mem_traceZero, UnitaryFieldData.trace, bar_one, ← two_mul, mul_one]

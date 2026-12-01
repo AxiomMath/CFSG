@@ -355,7 +355,7 @@ private lemma exists_mem_centralizer_specialBlock_not_mem_zpowers_aux2 {p m : �
     induction n with
     | zero => simp
     | succ n ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hd.1 i, map_smul, ih, smul_smul,
+        rw [pow_succ, mul_apply_eq_comp, hd.1 i, map_smul, ih, smul_smul,
           ← Units.val_mul, mul_comm, ← pow_succ]
   have hpow_f : ∀ (n : ℕ) (i : Fin m),
       (g ^ n) (f i) = ((((c i)⁻¹) ^ n : Fˣ) : F) • f i := by
@@ -363,7 +363,7 @@ private lemma exists_mem_centralizer_specialBlock_not_mem_zpowers_aux2 {p m : �
     induction n with
     | zero => simp
     | succ n ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hd.2.1 i, map_smul, ih, smul_smul,
+        rw [pow_succ, mul_apply_eq_comp, hd.2.1 i, map_smul, ih, smul_smul,
           ← Units.val_mul, mul_comm, ← pow_succ]
   have hdiag : IsHypDiag Q e f (fun _ => 1) (g ^ p) := by
     refine ⟨fun i => ?_, fun i => ?_, fun v hv1 hv2 => ?_⟩
@@ -374,7 +374,7 @@ private lemma exists_mem_centralizer_specialBlock_not_mem_zpowers_aux2 {p m : �
         intro n
         induction n with
         | zero => rfl
-        | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hd.2.2 v hv1 hv2, ih]
+        | succ n ih => rw [pow_succ, mul_apply_eq_comp, hd.2.2 v hv1 hv2, ih]
       exact hfix p
   exact eq_one_of_isHypDiag_one hef hdiag
 
@@ -462,12 +462,12 @@ private lemma exists_mem_centralizer_specialBlock_not_mem_zpowers_aux8 {T : V �
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, h, ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
   have hneg : ∀ k : ℕ, ((T⁻¹) ^ k) v = v := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, hinv, ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hinv, ih]
   rcases n with k | k
   · simpa using hnat k
   · rw [zpow_negSucc, ← inv_pow]

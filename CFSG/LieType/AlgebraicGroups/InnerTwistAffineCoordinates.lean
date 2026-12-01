@@ -148,12 +148,12 @@ theorem exists_finite_innerTwist_defining_coordinates [IsAlgClosed k] [IsReduced
     map_innerTwist_subcoalgebra σ W hWσ y, hEW, ?_, ?_⟩
   · apply top_unique
     rw [← E.generates]
-    exact Algebra.adjoin_mono (TauCeti.Subcoalgebra.le_def.mp hEW)
+    exact Algebra.adjoin_mono (IsConcreteLE.le_iff.mp hEW)
   · rw [← hspan]
     apply Ideal.span_mono
     intro x hx
     have hDW : D ≤ W := le_sup_right.trans hW
-    have hxW : x ∈ W := (TauCeti.Subcoalgebra.le_def.mp hDW) (hsD hx)
+    have hxW : x ∈ W := (IsConcreteLE.le_iff.mp hDW) (hsD hx)
     have hxI : x ∈ I.toIdeal := hspan ▸ Submodule.subset_span hx
     exact ⟨hxW, hxI⟩
 
@@ -189,7 +189,7 @@ theorem coordinateActorEquivOfBijective_symm_intertwines (τ : H →ₐc[k] H)
     (coordinateActorEquivOfBijective τ D hD hτ).symm.toLinearMap ∘ₗ
         TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g =
       TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-          (TauCeti.AlgHom.mapDomain τ g) ∘ₗ
+          (BialgHom.mapDomain τ g) ∘ₗ
         (coordinateActorEquivOfBijective τ D hD hτ).symm.toLinearMap := by
   let e := coordinateActorEquivOfBijective τ D hD hτ
   apply LinearMap.ext
@@ -199,13 +199,13 @@ theorem coordinateActorEquivOfBijective_symm_intertwines (τ : H →ₐc[k] H)
   rw [← coordinateActorEquivOfBijective_toLinearMap τ D hD hτ] at h
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h
   change e (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-    (TauCeti.AlgHom.mapDomain τ g) (e.symm x)) =
+    (BialgHom.mapDomain τ g) (e.symm x)) =
       TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g (e (e.symm x)) at h
   rw [e.apply_symm_apply] at h
   change e (e.symm (TauCeti.Comodule.basePointsRepresentation (H := H)
       D.toRegularSubcomodule g x)) =
     e (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-      (TauCeti.AlgHom.mapDomain τ g) (e.symm x))
+      (BialgHom.mapDomain τ g) (e.symm x))
   exact (e.apply_symm_apply _).trans h.symm
 
 theorem exists_line_coordinates_of_invariant_defining_subcoalgebra
@@ -223,7 +223,7 @@ theorem exists_line_coordinates_of_invariant_defining_subcoalgebra
         F (TauCeti.Comodule.basePointsRepresentation (H := H)
             (ExteriorAlgebra k D.toRegularSubcomodule) g w) =
           TauCeti.Comodule.basePointsRepresentation (H := H)
-            (ExteriorAlgebra k D.toRegularSubcomodule) (TauCeti.AlgHom.mapDomain τ g) (F w)) ∧
+            (ExteriorAlgebra k D.toRegularSubcomodule) (BialgHom.mapDomain τ g) (F w)) ∧
       (∀ g : WithConv (H →ₐ[k] k),
         g ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) ↔
           TauCeti.Comodule.basePointsRepresentation (H := H)
@@ -276,7 +276,7 @@ theorem SemisimpleAffineCoordinatesThree.exists_innerTwist_line_coordinates
           F (TauCeti.Comodule.basePointsRepresentation (H := H)
               (ExteriorAlgebra k D.toRegularSubcomodule) g w) =
             TauCeti.Comodule.basePointsRepresentation (H := H)
-              (ExteriorAlgebra k D.toRegularSubcomodule) (TauCeti.AlgHom.mapDomain τ g) (F w)) ∧
+              (ExteriorAlgebra k D.toRegularSubcomodule) (BialgHom.mapDomain τ g) (F w)) ∧
         (∀ g : WithConv (H →ₐ[k] k),
           g ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) ↔
             TauCeti.Comodule.basePointsRepresentation (H := H)

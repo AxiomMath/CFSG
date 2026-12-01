@@ -17,7 +17,7 @@ theorem sum_block_perm (t : Fin 2 → ZMod 3) (d : Fin 6 → ZMod 3) :
       (u6Perm t 0 = 0 ∧ u6Perm t 1 = 1 ∧ u6Perm t 2 = 2) ∨
       (u6Perm t 0 = 1 ∧ u6Perm t 1 = 2 ∧ u6Perm t 2 = 0) ∨
       (u6Perm t 0 = 2 ∧ u6Perm t 1 = 0 ∧ u6Perm t 2 = 1) := by decide
-  rcases key t with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ <;> rw [h0, h1, h2] <;> try ring
+  rcases key t with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩ <;> rw [h0, h1, h2] <;> ring
 
 theorem blk_mul (x y : U6Mon) : (x.mul y).blk = x.blk + y.blk := by
   have h := sum_block_perm (-x.t) y.d

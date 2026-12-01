@@ -80,10 +80,10 @@ theorem inverted_card_le_of_representation (ρ : Representation (ZMod 2) G W) {p
       have hyu : y * u = u * y⁻¹ := s763R_mul_eq_mul_inv hu (hinv y (B.2.1 hy))
       have h1 : ρ y (ρ u w) = ρ u w := by
         have hw' : ρ y⁻¹ w = w := (mem_fixSub.mp hw) y⁻¹ ((B : Subgroup G).inv_mem hy)
-        rw [← Module.End.mul_apply, ← map_mul, hyu, map_mul, Module.End.mul_apply, hw']
+        rw [← mul_apply_eq_comp, ← map_mul, hyu, map_mul, mul_apply_eq_comp, hw']
       have h2 : ρ y w = w := (mem_fixSub.mp hw) y hy
       change ρ y ((ρ u - 1) w) = (ρ u - 1) w
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, h2]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, h2]
     have hy1 : ∀ y ∈ (B : Subgroup G), y = 1 := by
       intro y hy
       obtain ⟨t, ht, ht0⟩ := (Submodule.ne_bot_iff _).mp hBne
@@ -158,15 +158,15 @@ theorem central_card_le_of_representation (ρ : Representation (ZMod 2) G W) {p 
       intro x hx w hw
       rw [mem_fixSub] at hw ⊢
       intro b hb
-      rw [← Module.End.mul_apply, ← map_mul, hcent b (B.2.1 hb) x hx, map_mul,
-        Module.End.mul_apply, hw b hb]
+      rw [← mul_apply_eq_comp, ← map_mul, hcent b (B.2.1 hb) x hx, map_mul,
+        mul_apply_eq_comp, hw b hb]
     have hInvu : ∀ w ∈ fixSub ρ (B : Subgroup G),
         ρ u w ∈ fixSub ρ (B : Subgroup G) := by
       intro w hw
       rw [mem_fixSub] at hw ⊢
       intro b hb
-      rw [← Module.End.mul_apply, ← map_mul, (hSu b (B.2.1 hb)).symm, map_mul,
-        Module.End.mul_apply, hw b hb]
+      rw [← mul_apply_eq_comp, ← map_mul, (hSu b (B.2.1 hb)).symm, map_mul,
+        mul_apply_eq_comp, hw b hb]
     rcases hirr (fixSub ρ (B : Subgroup G)) hInvQ hInvu with hbot | htop
     · exact absurd hbot hBne
     · have hb1 : ∀ b ∈ (B : Subgroup G), b = 1 := by

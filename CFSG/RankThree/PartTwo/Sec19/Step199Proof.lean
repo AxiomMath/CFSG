@@ -942,7 +942,7 @@ theorem step199_of
     apply hND _ ((Subgroup.zpowers_le).mpr hd₀) hX
     apply Sec12.mem_normalizer_zpowers_of_commute
     have hx' : x * (g⁻¹ * d₀ * g) = (g⁻¹ * d₀ * g) * x := by
-      have := Subgroup.mem_centralizer_singleton_iff.mp hx
+      have := (Subgroup.mem_centralizer_singleton_iff.mp hx).eq
       simpa [MulAut.conj_apply] using this
     calc g * x * g⁻¹ * d₀ = g * (x * (g⁻¹ * d₀ * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * d₀ * g) * x) * g⁻¹ := by rw [hx']

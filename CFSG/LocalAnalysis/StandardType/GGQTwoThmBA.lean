@@ -601,7 +601,7 @@ private lemma ggQ2xFA_perm_swap_mem_lam1 (n : ℕ) (i j : Fin (n + 1)) (hi : i �
       a ≠ 0 → b ≠ 0 → ggPermHom (n + 1) (Equiv.swap a b) ∈ ggQ2xFA_parabT n := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro a b hle hk ha hb
       have ha1 : 1 ≤ a.val := Nat.pos_of_ne_zero (fun h => ha (Fin.ext h))
       have hb1 : 1 ≤ b.val := Nat.pos_of_ne_zero (fun h => hb (Fin.ext h))
@@ -857,7 +857,7 @@ private lemma ggQ2xFA_HL_coord (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 
       mul_mem' := by
         intro a b ha hb
         simp only [Set.mem_ofPred_eq] at ha hb ⊢
-        rw [LinearEquiv.mul_apply, hb, ha]
+        rw [mul_apply_eq_comp, hb, ha]
       one_mem' := by simp
       inv_mem' := by
         intro a ha
@@ -989,7 +989,7 @@ private lemma ggQ2xFA_conj_reflection {m : ℕ} (P : GGBCV m ≃ₗ[ZMod 3] GGBC
     (hP : ∀ u v, (P u) ⬝ᵥ (P v) = u ⬝ᵥ v) :
     P * ggBCRefl c hc * P.symm = ggBCRefl (P c) (by rw [hP c c]; exact hc) := by
   apply LinearEquiv.ext; intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xFA_ggBCRefl_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xFA_ggBCRefl_apply,
     ggQ2xFA_ggBCRefl_apply, map_sub, map_smul, LinearEquiv.apply_symm_apply]
   rw [← hP c (P.symm v), LinearEquiv.apply_symm_apply, hP c c]
 

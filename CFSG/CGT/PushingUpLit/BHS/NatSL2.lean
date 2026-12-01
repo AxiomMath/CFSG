@@ -852,9 +852,9 @@ theorem ncard_sylows :
   let f : Projectivization F (Fin 2 → F) → Subgroup (MulAut V) := fun p => D.stab p.rep
   have hf : Function.Injective f := by
     intro p p' hpp
-    obtain ⟨c, hc⟩ := (D.stab_eq_iff p.rep_nonzero p'.rep_nonzero).1 hpp.symm
-    have h1 : Projectivization.mk F p'.rep p'.rep_nonzero =
-        Projectivization.mk F p.rep p.rep_nonzero :=
+    obtain ⟨c, hc⟩ := (D.stab_eq_iff p.rep_ne_zero p'.rep_ne_zero).1 hpp.symm
+    have h1 : Projectivization.mk F p'.rep p'.rep_ne_zero =
+        Projectivization.mk F p.rep p.rep_ne_zero :=
       (Projectivization.mk_eq_mk_iff' F _ _ _ _).2 ⟨c, hc.symm⟩
     rw [Projectivization.mk_rep, Projectivization.mk_rep] at h1
     exact h1.symm
@@ -865,10 +865,10 @@ theorem ncard_sylows :
       obtain ⟨w, hw, rfl⟩ := D.exists_stab_of_sylow hS
       refine ⟨Projectivization.mk F w hw, ?_⟩
       obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep F w hw
-      exact (D.stab_eq_iff hw (Projectivization.rep_nonzero _)).2
+      exact (D.stab_eq_iff hw (Projectivization.rep_ne_zero _)).2
         ⟨(a : F), ha.symm.trans (Units.smul_def a w)⟩
     · rintro ⟨p, rfl⟩
-      exact D.isSylow_stab p.rep_nonzero
+      exact D.isSylow_stab p.rep_ne_zero
   rw [hrange, Set.ncard_range_of_injective hf]
   have hcard := Projectivization.card F (Fin 2 → F)
   rw [Nat.card_fun, Nat.card_fin, D.card_F] at hcard

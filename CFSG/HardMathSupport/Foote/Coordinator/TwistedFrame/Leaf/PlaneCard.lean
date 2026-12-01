@@ -51,7 +51,7 @@ theorem TwClass.factorization_card_adjointGroup (c : TwClass) (K : Type) [Field 
     (hord : orderOf ((Nat.card K : ℕ) : ZMod p) = c.e) :
     (Nat.card ↥(adjointGroup c.tag K)).factorization p =
       2 * padicValNat p (Nat.card K ^ c.e - 1) := by
-  rw [Nat.factorization_def _ hp]
+  rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def]
   cases c
   · rw [show TwClass.tag .f4Six = Tag.F4 from rfl, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4]
     exact PlaneCard.padicValNat_ordF4_of_orderOf_eq_six hp hp5 hq hord
@@ -151,10 +151,10 @@ theorem twPlaneCard_of_card (c : TwClass) (K : Type) [Field K] [Finite K]
   have hq : 2 ≤ Nat.card K := (c.two_le_minQ).trans hK
   have hdvd := PlaneCard.card_inf_dvd_card_center (TwCardAux.frame_commute c D)
   refine twPlaneCard_of_dvd c K hK D hp hp5 hord ?_ ?_ (fun h => hZ (h.trans hdvd))
-  · rw [h₁, ← c.padicValNat_ord₁ hp hq hord]
-    exact pow_padicValNat_dvd
-  · rw [h₂, ← c.padicValNat_ord₂ hp hq hord]
-    exact pow_padicValNat_dvd
+  · rw [h₁, ← c.padicValNat_ord₁ hp hq hord, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd _ _
+  · rw [h₂, ← c.padicValNat_ord₂ hp hq hord, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd _ _
 
 theorem twPlaneCard (c : TwClass) (K : Type) [Field K] [Finite K] (hK : c.minQ ≤ Nat.card K)
     (D : LangLevi c.tag K c.w) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -180,11 +180,11 @@ theorem twPlaneCard (c : TwClass) (K : Type) [Field K] [Finite K] (hK : c.minQ �
         omega
     have hdvd := PlaneCard.card_inf_dvd_card_center (TwCardAux.frame_commute TwClass.e6Six D)
     refine twPlaneCard_of_dvd TwClass.e6Six K hK D hp hp5 hord ?_ ?_ (fun h => hZp (h.trans hdvd))
-    · rw [h₁, ← TwClass.e6Six.padicValNat_ord₁ hp hq hord]
-      exact pow_padicValNat_dvd
+    · rw [h₁, ← TwClass.e6Six.padicValNat_ord₁ hp hq hord, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd _ _
     · refine TwCardAux.e6Six_X₂_dvd K D hp hp5 ?_
-      rw [← TwClass.e6Six.padicValNat_ord₂ hp hq hord]
-      exact pow_padicValNat_dvd
+      rw [← TwClass.e6Six.padicValNat_ord₂ hp hq hord, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd _ _
   | e8Ten =>
     obtain ⟨h₁, h₂, hZ⟩ := TwCardAux.e8Ten_frames K D
     refine twPlaneCard_of_card TwClass.e8Ten K hK D hp hp5 hord h₁ h₂ ?_

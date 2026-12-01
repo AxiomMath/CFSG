@@ -231,13 +231,13 @@ theorem exists_eq_conj_of_fix [Finite F] (hF : 2 < Nat.card F)
       · have e : SpecialLinearGroup.transvection hij c = unipotent c := by
           ext a b
           fin_cases a <;> fin_cases b <;>
-            simp [SpecialLinearGroup.transvection_coe, coe_unipotent, one_apply]
+            simp [SpecialLinearGroup.transvection_coe, coe_unipotent]
         rw [e, hα'u]
       · have e : SpecialLinearGroup.transvection hij c = wSL * unipotent c * wSL := by
           ext a b
           rw [wSL_mul_unipotent_mul_wSL]
           fin_cases a <;> fin_cases b <;>
-            simp [SpecialLinearGroup.transvection_coe, one_apply]
+            simp [SpecialLinearGroup.transvection_coe]
         rw [e, map_mul, map_mul, hα'w, hα'u]
       · exact absurd rfl hij
     · intro A B hA hB

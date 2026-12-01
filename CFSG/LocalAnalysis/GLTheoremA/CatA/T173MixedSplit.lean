@@ -42,7 +42,7 @@ private theorem inf_sup_le_sup_inf_of_fix_aux1 {g : V ≃ₗ[F] V} {n : ℕ} (hn
     intro m
     induction m with
     | zero => simp
-    | succ m ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hX x hx]
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, hX x hx]
   have hcongr : (∑ m ∈ Finset.range n, (g ^ m) x) = ∑ m ∈ Finset.range n, x :=
     Finset.sum_congr rfl fun m _ => htermX m
   have hnF : (n : F) = 1 := by
@@ -58,14 +58,14 @@ private theorem inf_sup_le_sup_inf_of_fix_aux2 {g : V ≃ₗ[F] V} {n : ℕ} (hg
     intro m
     induction m with
     | zero => simpa using hy
-    | succ m ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hY _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hY _ ih
   have htY : (∑ m ∈ Finset.range n, (g ^ m) y) ∈ Y :=
     Submodule.sum_mem _ fun m _ => htermY m
   refine hYfree _ htY ?_
   rw [map_sum]
   have hcongr : (∑ m ∈ Finset.range n, g ((g ^ m) y))
       = ∑ m ∈ Finset.range n, (g ^ (m + 1)) y :=
-    Finset.sum_congr rfl fun m _ => by rw [pow_succ', LinearEquiv.mul_apply]
+    Finset.sum_congr rfl fun m _ => by rw [pow_succ', mul_apply_eq_comp]
   rw [hcongr]
   have h1 : (∑ m ∈ Finset.range (n + 1), (g ^ m) y)
       = (∑ m ∈ Finset.range n, (g ^ m) y) + y := by
@@ -87,7 +87,7 @@ private theorem inf_sup_le_sup_inf_of_fix_aux3 {g : V ≃ₗ[F] V} {n : ℕ} {W 
     intro m
     induction m with
     | zero => simpa using hw
-    | succ m ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hW _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hW _ ih
   exact Submodule.sum_mem _ fun m _ => htermW m
 
 omit [Finite F] [FiniteDimensional F V] in
@@ -210,7 +210,7 @@ private theorem eq_bot_of_separated_aux4 {m : ℕ} {U : Fin m → Submodule F V}
     intro m
     induction m with
     | zero => simpa using hx
-    | succ m ih => rw [pow_succ', LinearEquiv.mul_apply]; exact hF.maps_to k _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hF.maps_to k _ ih
   rw [hn x hx]
   exact hpow n
 

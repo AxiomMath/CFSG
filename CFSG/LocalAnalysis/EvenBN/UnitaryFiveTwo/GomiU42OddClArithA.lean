@@ -95,7 +95,7 @@ theorem u42_arith_psl_split {f r s ε e C₀ : ℕ} (hf : 1 ≤ f) (hr : 1 ≤ r
     rw [hkey] at h1
     exact Nat.le_of_dvd (by norm_num) h1
   interval_cases r <;> interval_cases s <;> interval_cases f <;> (try omega) <;>
-    (try norm_num [u42GL, Finset.prod_range_succ] at h he_le) <;>
+    norm_num [u42GL, Finset.prod_range_succ] at h he_le <;>
     rcases hC₀ with rfl | rfl <;> rcases hε with rfl | rfl <;> omega
 
 theorem u42_arith_psl_quad {f m ε e C₀ : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m)
@@ -139,7 +139,7 @@ theorem u42_arith_psl_quad {f m ε e C₀ : ℕ} (hf : 1 ≤ f) (hm : 1 ≤ m)
     have h2 := Nat.le_of_dvd (by norm_num) h1
     omega
   interval_cases m <;> interval_cases f <;> (try omega);
-    (try norm_num [u42GL, Finset.prod_range_succ] at h he_le);
+    norm_num [u42GL, Finset.prod_range_succ] at h he_le;
     rcases hC₀ with rfl | rfl <;> rcases hε with rfl | rfl <;> omega
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

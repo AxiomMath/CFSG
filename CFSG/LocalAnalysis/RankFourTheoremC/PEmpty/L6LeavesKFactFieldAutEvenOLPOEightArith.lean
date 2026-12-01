@@ -29,10 +29,11 @@ theorem padicValNat_three_sub_one_two {X : ℕ} (hX : 1 ≤ X) (h : X % 27 = 10 
     padicValNat 3 (X - 1) = 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hne : X - 1 ≠ 0 := by omega
-  have h1 : 2 ≤ padicValNat 3 (X - 1) :=
-    (padicValNat_dvd_iff_le hne).mp (by norm_num; omega)
-  have h2 : ¬ 3 ≤ padicValNat 3 (X - 1) := fun h2 => by
-    have := (padicValNat_dvd_iff_le hne).mpr h2
+  rw [Nat.padicValNat_def]
+  have h1 : 2 ≤ multiplicity 3 (X - 1) :=
+    (multiplicity_dvd_iff_le hne).mp (by norm_num; omega)
+  have h2 : ¬ 3 ≤ multiplicity 3 (X - 1) := fun h2 => by
+    have := (multiplicity_dvd_iff_le hne).mpr h2
     norm_num at this
     omega
   omega
@@ -75,9 +76,9 @@ theorem padicValNat_three_prod_gl_le_six {p : ℕ} (hp : p % 6 = 1 ∨ p % 6 = 5
       if a - (i : ℕ) = 6 then 2 else (a - (i : ℕ) + 1) % 2 := fun i => by
     have hi1 : 1 ≤ a - (i : ℕ) := by have := i.2; omega
     have hi6 : a - (i : ℕ) ≤ 6 := by omega
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) (hne1 i),
-      padicValNat.eq_zero_of_not_dvd (OLThreeAdic.not_three_dvd_two_pow _), zero_add,
-      padicValNat_three_two_pow_mul_sub_one_le_six hp hi1 hi6]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) (hne1 i),
+      multiplicity_eq_zero_of_not_dvd (OLThreeAdic.not_three_dvd_two_pow _), zero_add,
+      ← Nat.padicValNat_def, padicValNat_three_two_pow_mul_sub_one_le_six hp hi1 hi6]
   simp only [hterm]
   interval_cases a <;> simp [Fin.sum_univ_succ]
 
@@ -117,7 +118,8 @@ theorem five_le_padicValNat_numerator_POmegaPlus_four :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h : lieOrderNumerator .POmegaPlus 4 (2 ^ 1) = 2 ^ 12 * 15 * (3 * 15 * 63) := by decide
   have hne : lieOrderNumerator .POmegaPlus 4 (2 ^ 1) ≠ 0 := by rw [h]; norm_num
-  exact (padicValNat_dvd_iff_le hne).mp (by rw [h]; norm_num)
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hne).mp (by rw [h]; norm_num)
 
 end OLEight
 

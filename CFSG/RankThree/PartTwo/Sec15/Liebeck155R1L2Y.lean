@@ -24,8 +24,8 @@ variable {G : Type*} [Group G]
 
 private theorem mem_centralizer_singleton_map (φ : Y ≃* G) (x y : Y) :
     y ∈ Subgroup.centralizer ({x} : Set Y) ↔ φ y ∈ Subgroup.centralizer ({φ x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul, φ.injective.eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact (commute_map_iff φ.injective).symm
 
 private theorem map_centralizer_singleton_eq (φ : Y ≃* G) (x : Y) :
     (Subgroup.centralizer ({x} : Set Y)).map φ.toMonoidHom =

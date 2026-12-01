@@ -346,7 +346,7 @@ private theorem kd1913InnBound {S M : Type} [Group S] [Finite S] [Group M] [IsSi
       exact hc
     · rintro ⟨t, ht, rfl⟩
       refine ⟨MonoidHom.mem_range.2 ⟨t, rfl⟩, ?_⟩
-      rw [← map_mul, ← map_mul, ht]
+      exact ht.map (MulAut.conj : S →* MulAut S)
   have hcard : Nat.card ↥(innerAut S ⊓ Subgroup.centralizer ({MulAut.conj s} : Set (MulAut S))) =
       Nat.card ↥(Subgroup.centralizer ({s} : Set S)) := by
     rw [hid]
@@ -716,6 +716,7 @@ section CoreCard
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
+set_option maxHeartbeats 1600000 in
 theorem core_card_le_four {H₀ : Subgroup (Equiv.Perm α)} (hA : alternatingGroup α ≤ H₀)
     {σ : Equiv.Perm α} (hσ : σ ^ 3 = 1) (hσ1 : σ ≠ 1)
     (hcard : Fintype.card α = 7 ∨ Fintype.card α = 10) :
@@ -839,11 +840,10 @@ theorem map_centralizer_singleton_equiv {G H : Type*} [Group G] [Group H] (θ : 
   ext y
   constructor
   · rintro ⟨z, hz, rfl⟩
-    have hz' : z * x = x * z := Subgroup.mem_centralizer_singleton_iff.1 hz
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, ← map_mul, hz']
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      (Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hz) θ.toMonoidHom)
   · intro hy
-    have hy' : y * θ x = θ x * y := Subgroup.mem_centralizer_singleton_iff.1 hy
+    have hy' : Commute y (θ x) := Subgroup.mem_centralizer_singleton_iff.1 hy
     refine ⟨θ.symm y, ?_, by simp⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     apply θ.injective

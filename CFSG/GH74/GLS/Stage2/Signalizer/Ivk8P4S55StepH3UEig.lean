@@ -63,7 +63,7 @@ theorem linearIndependent_orbit {A : Matrix (Fin n) (Fin n) K} {c : K}
   set g : K[X] := C (a 0) + C (a 1) * X + C (a 2) * X ^ 2 with hgdef
   set q : K[X] := X ^ 3 - C c with hqdef
   have hqm : q.Monic := Polynomial.monic_X_pow_sub_C c (by norm_num)
-  have hqd : q.natDegree = 3 := Polynomial.natDegree_X_pow_sub_C
+  have hqd : q.natDegree = 3 := by rw [hqdef]; exact Polynomial.natDegree_X_pow_sub_C c
   have hirr : Irreducible q := by
     rw [hqm.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)]
     refine Multiset.eq_zero_of_forall_notMem fun μ hμ => ?_
@@ -181,10 +181,10 @@ theorem exists_cube_root_unity (h : UnitaryFieldData p f K) (hp3 : p ≠ 3) :
       hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three h.prime).mp h3).symm
     omega
   have hp2 : p ^ 2 % 3 = 1 := by
-    rcases hp' with h1 | h1 <;> (rw [Nat.pow_mod, h1])
+    rcases hp' with h1 | h1 <;> rw [Nat.pow_mod, h1]
   have hmod : p ^ (2 * f) % 3 = 1 := by
     rw [pow_mul, Nat.pow_mod, hp2, one_pow]
-    try decide
+    decide
   have hcard : 3 ∣ Fintype.card Kˣ := by
     rw [Fintype.card_units, ← Nat.card_eq_fintype_card, h.card]
     omega

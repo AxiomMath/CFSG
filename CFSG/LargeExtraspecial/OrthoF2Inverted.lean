@@ -34,7 +34,7 @@ theorem apply_eq_self_of_mem_commSpace_of_conj_eq_inv {ρ β : V ≃ₗ[ZMod 2] 
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hw
     have hβρ : β (ρ v) = ρ⁻¹ (β v) := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e (β v)) hinv
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [map_sub, hβρ]
     have hmem : ρ⁻¹ (β v) - β v ∈ commSpace ρ⁻¹ := sub_mem_commSpace _ _
     rwa [AS35QCo.commSpace_inv] at hmem
@@ -70,7 +70,7 @@ theorem eq_one_of_conj_eq_inv_of_apply_eq {ρ β : V ≃ₗ[ZMod 2] V}
     have hinvW : ρ⁻¹ w = ρ w := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e w) hinv
       have h' : β (ρ (β⁻¹ w)) = ρ⁻¹ w := by
-        simpa [LinearEquiv.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       rw [hβinvW w hw, hβfix (ρ w) (hρW w hw)] at h'
       exact h'.symm
     have h2 : w = ρ (ρ w) := by
@@ -80,11 +80,11 @@ theorem eq_one_of_conj_eq_inv_of_apply_eq {ρ β : V ≃ₗ[ZMod 2] V}
   have hρfix : ∀ w ∈ commSpace ρ, ρ w = w := by
     intro w hw
     have hsq : (ρ ^ 2) w = w := by
-      simpa [pow_two, LinearEquiv.mul_apply] using hρsq w hw
+      simpa [pow_two, mul_apply_eq_comp] using hρsq w hw
     obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (x := ρ) (n := 2)
       (Odd.coprime_two_left hodd)
     have hpow : ((ρ ^ 2) ^ m) w = w := by
-      rw [LinearEquiv.pow_apply]
+      rw [pow_apply_eq_iterate]
       exact Function.iterate_fixed hsq m
     rw [← hm]
     exact hpow

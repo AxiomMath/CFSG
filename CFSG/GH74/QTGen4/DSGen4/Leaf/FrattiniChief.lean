@@ -55,18 +55,20 @@ theorem frattiniChief_isElemSec {G : Type} [Group G] [Finite G] (Q : Subgroup G)
   · exact Subgroup.map_subtype_le _
   · exact Subgroup.commutator_le.2 fun g₁ hg₁ g₂ hg₂ => frattiniChief_comm_mem Q hQ hg₁ hg₂
 
-theorem leafFrattiniChief [DSLeaf LeafFaithfulA5] [DSLeaf LeafRankBounds] [DSLeaf LeafFrattiniFaithful] :
+theorem leafFrattiniChief (hFaithfulA5 : DSLeaf LeafFaithfulA5) (hRankBounds : DSLeaf LeafRankBounds)
+    (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) :
     LeafFrattiniChief := by
   intro G _ _ L P h
   have hQ : IsPGroup 2 (pCoreOf 2 P) := CFSG.RankThree.PartOne.SectionalRank.isPGroup_pCoreOf 2 P
   have hEP : pCoreOf 2 P ≤ P := Subgroup.map_subtype_le _
   have hcard : (dsFrattini (pCoreOf 2 P)).relIndex (pCoreOf 2 P) ≤ 16 :=
-    (CFSG.GH74.QTGen4.DSGen4.rank_bounds (G := G)).1 _ hQ
+    (CFSG.GH74.QTGen4.DSGen4.rank_bounds hRankBounds (G := G)).1 _ hQ
   have hnt : ∃ l ∈ L, ∃ e ∈ pCoreOf 2 P, ⁅l, e⁆ ∉ dsFrattini (pCoreOf 2 P) := by
     by_contra hcon
     push Not at hcon
     have hLQ : L ≤ pCoreOf 2 P := fun l hl =>
-      CFSG.GH74.QTGen4.DSGen4.frattini_faithful h.charTwo l (h.le hl) (fun q hq => hcon l hl q hq)
+      CFSG.GH74.QTGen4.DSGen4.frattini_faithful hFrattiniFaithful h.charTwo l (h.le hl)
+        (fun q hq => hcon l hl q hq)
     have hL2 : IsPGroup 2 L := hQ.to_le hLQ
     have htop : (⊤ : Subgroup ↥L) ≤ CFSG.pCore 2 ↥L :=
       le_sSup (show (⊤ : Subgroup ↥L).Normal ∧ IsPGroup 2 (⊤ : Subgroup ↥L) from
@@ -78,7 +80,7 @@ theorem leafFrattiniChief [DSLeaf LeafFaithfulA5] [DSLeaf LeafRankBounds] [DSLea
     have h60 := h.quot.card (by norm_num : 1 ≤ 2)
     rw [h1] at h60
     norm_num at h60
-  exact CFSG.GH74.QTGen4.DSGen4.faithful_a5 h.le h.norm hEP
+  exact CFSG.GH74.QTGen4.DSGen4.faithful_a5 hFaithfulA5 h.le h.norm hEP
     (CFSG.RankThree.PartOne.SectionalRank.le_normalizer_pCoreOf 2 P)
     (fun g hg => frattiniChief_mem_normalizer _ (CFSG.RankThree.PartOne.SectionalRank.le_normalizer_pCoreOf 2 P hg))
     (frattiniChief_isElemSec (pCoreOf 2 P) hQ) hcard h.quot

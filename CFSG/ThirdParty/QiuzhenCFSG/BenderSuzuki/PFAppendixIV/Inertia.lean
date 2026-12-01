@@ -43,13 +43,13 @@ public noncomputable def conjugateRep_equiv_mul_left
   intro h
   ext x
   change e (rho ⟨g * h * g⁻¹,
-    Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⟩ x) =
+    Subgroup.Normal.conj_mem (h : G) h.prop g⟩ x) =
       rho ⟨(a * g) * h * (a * g)⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop (a * g)⟩ (e x)
+        Subgroup.Normal.conj_mem (h : G) h.prop (a * g)⟩ (e x)
   simpa only [Theory.Representation.conjugateRep_apply, mul_inv_rev, mul_assoc] using
     Theory.Representation.RepEquiv.isIntertwining e
       ⟨g * h * g⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⟩ x
+        Subgroup.Normal.conj_mem (h : G) h.prop g⟩ x
 
 /-- Move an equivalence between two conjugates back to the original representation. -/
 public noncomputable def conjugateRep_diff_equiv

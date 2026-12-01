@@ -179,13 +179,13 @@ theorem map_nonabelian {Q Γ : Type*} [Group Q] [Group Γ] (f : Q →* Γ)
   simpa using h3
 
 theorem factorization_two_720 : Nat.factorization 720 2 = 4 := by
-  rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+  decide +kernel
 
 theorem factorization_two_360 : Nat.factorization 360 2 = 3 := by
-  rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+  decide +kernel
 
 theorem factorization_two_2160 : Nat.factorization 2160 2 = 4 := by
-  rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+  decide +kernel
 
 theorem card_le_eight_of_S3S5 {Γ : Type*} [Group Γ] [Finite Γ]
     (e : Γ ≃* Perm (Fin 3) × Perm (Fin 5)) {X : Subgroup Γ} (hX2 : ∀ x ∈ X, x * x = 1)

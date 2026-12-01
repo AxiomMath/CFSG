@@ -27,22 +27,22 @@ theorem fix_of_fix_sub {ρ : Representation (ZMod 2) G V} (hG : commutator G = �
   let H : Subgroup G :=
     { carrier := {g | ∀ v ∈ U', ρ g v = v}
       mul_mem' := fun {a b} ha hb v hv => by
-        rw [map_mul, Module.End.mul_apply, hb v hv, ha v hv]
-      one_mem' := fun v _ => by rw [map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
+      one_mem' := fun v _ => by rw [map_one, one_apply_eq_self]
       inv_mem' := fun {a} ha v hv => by
         have h3 := ha (ρ a⁻¹ v) (hinv _ v hv)
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply] at h3
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self] at h3
         exact h3.symm }
   have hcomm : commutator G ≤ H := by
     rw [commutator_def, Subgroup.commutator_le]
     intro g _ h _ v hv
     show ρ (g * h * g⁻¹ * h⁻¹) v = v
     have hw : ρ g⁻¹ (ρ h⁻¹ v) ∈ U' := hinv _ _ (hinv _ _ hv)
-    rw [map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      Module.End.mul_apply, key g h _ hw, ← Module.End.mul_apply (ρ g), ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply, ← Module.End.mul_apply, ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp, key g h _ hw, ← mul_apply_eq_comp (ρ g), ← map_mul,
+      mul_inv_cancel, map_one, one_apply_eq_self, ← mul_apply_eq_comp, ← map_mul,
+      mul_inv_cancel, map_one, one_apply_eq_self]
   intro g
   have : g ∈ H := hcomm (hG ▸ Subgroup.mem_top g)
   exact this

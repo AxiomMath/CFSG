@@ -114,7 +114,7 @@ theorem odd_centralizer_core_survives_centralized_prime_core {K : Type*} [Group 
   set C := Cbar.comap (QuotientGroup.mk' P) with hC
   have hmemC : ∀ x : K, x ∈ C ↔ QuotientGroup.mk' P x * QuotientGroup.mk' P y =
       QuotientGroup.mk' P y * QuotientGroup.mk' P x :=
-    fun x => by rw [hC, mem_comap, hCbar, mem_centralizer_singleton_iff]
+    fun x => by rw [hC, mem_comap, hCbar, mem_centralizer_singleton_iff]; exact Iff.rfl
   have hCyC : Cy ≤ C := fun x hx => by
     rw [hmemC, ← map_mul, ← map_mul, (hmemCy x).mp hx]
   set N := Q ⊓ Cy with hN

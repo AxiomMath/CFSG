@@ -71,7 +71,7 @@ theorem embMat_six_smul_one (u : K) :
   · rcases hj : SLnThreeLocal.blkEquiv six_eq j with q | q
     · have hpq : p = q ↔ i = j := by
         rw [← (SLnThreeLocal.blkEquiv six_eq).injective.eq_iff, hi, hj, Sum.inl.injEq]
-      simp only [fromBlocks_apply₁₁, Matrix.smul_apply, one_apply, hpq]
+      simp only [fromBlocks_apply₁₁, Matrix.smul_apply, Matrix.one_apply, hpq]
     · exact Fin.elim0 q
   · exact Fin.elim0 p
 

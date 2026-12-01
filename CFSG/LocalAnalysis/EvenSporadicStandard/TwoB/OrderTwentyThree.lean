@@ -61,7 +61,7 @@ theorem no_order_23_isometry {K : Type} [CommRing K] [CharP K 2] {V : Type} [Add
     | zero => intro x y; simp
     | succ i ih =>
       intro x y
-      rw [pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ih, hpol]
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hpol]
   have hself : ∀ x, QuadraticMap.polar q x x = 0 := by
     intro x
     have hxx : x + x = 0 := by
@@ -82,7 +82,7 @@ theorem no_order_23_isometry {K : Type} [CommRing K] [CharP K 2] {V : Type} [Add
     intro v hv i
     induction i with
     | zero => simp
-    | succ i ih => rw [pow_succ, LinearEquiv.mul_apply, (hF v).1 hv, ih]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, (hF v).1 hv, ih]
   have hH : IsPGroup 23 (Subgroup.zpowers g) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hg, pow_one])
   have hfixiff : ∀ v, v ∈ fixedPoints (Subgroup.zpowers g) V ↔ v ∈ F := by
@@ -129,7 +129,7 @@ theorem no_order_23_isometry {K : Type} [CommRing K] [CharP K 2] {V : Type} [Add
         have h1 : g y' = ∑ i ∈ Finset.range 23, (g ^ (i + 1)) y := by
           rw [hy', map_sum]
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [pow_succ' g i, LinearEquiv.mul_apply]
+          rw [pow_succ' g i, mul_apply_eq_comp]
         have h2 := Finset.sum_range_succ' (fun i => (g ^ i) y) 23
         have h3 := Finset.sum_range_succ (fun i => (g ^ i) y) 23
         rw [h1]

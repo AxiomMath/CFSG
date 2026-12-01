@@ -23,7 +23,7 @@ theorem exists_algebraMap_of_pow_card_eq {K L : Type} [Field K] [Finite K] [Fiel
   rw [Nat.card_eq_fintype_card] at hc
   have hq1 : 1 < Fintype.card K := Fintype.one_lt_card
   set P : L[X] := X ^ Fintype.card K - X with hP
-  have hdeg : P.natDegree = Fintype.card K := FiniteField.X_pow_card_sub_X_natDegree_eq L hq1
+  have hdeg : P.natDegree = Fintype.card K := Polynomial.natDegree_X_pow_sub_X hq1
   have hP0 : P ≠ 0 := by
     intro h
     rw [h, natDegree_zero] at hdeg

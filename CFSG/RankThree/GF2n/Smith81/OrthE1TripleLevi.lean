@@ -70,7 +70,7 @@ theorem apply_iotaL (g : CC (K := K)) (x : V4 K) :
   apply eq_iotaL_of_fixed
   have hc := (mem_CC.1 g.2).2 (act2E (unipSL 1)) ⟨unipSL 1, rfl⟩
   have h := LinearEquiv.congr_fun hc (iotaL x)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, act2E_apply, act2E_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, act2E_apply, act2E_apply,
     tensor3Act2_unip_iotaL] at h
   exact h
 
@@ -87,7 +87,7 @@ theorem apply_iotaL' (g : CC (K := K)) (x : V4 K) :
 theorem resL_one (x : V4 K) : resL (1 : CC (K := K)) x = x := piL_iotaL x
 
 theorem resL_mul (g h : CC (K := K)) (x : V4 K) : resL (g * h) x = resL g (resL h x) := by
-  rw [resL_apply, Subgroup.coe_mul, LinearEquiv.mul_apply, apply_iotaL' h, apply_iotaL' g,
+  rw [resL_apply, Subgroup.coe_mul, mul_apply_eq_comp, apply_iotaL' h, apply_iotaL' g,
     piL_iotaL]
 
 @[expose] def lamE : V4 K ≃ₗ[K] (Fin 2 ⊕ Fin 2 → K) where
@@ -148,7 +148,7 @@ theorem tensor3_decomp (T : Tensor3 K) :
 theorem swap_comm (g : CC (K := K)) (T : Tensor3 K) :
     act2E swapSL ((g : T3E K) T) = (g : T3E K) (act2E swapSL T) := by
   have hw := (mem_CC.1 g.2).2 (act2E swapSL) ⟨swapSL, rfl⟩
-  rw [← LinearEquiv.mul_apply, hw, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, hw, mul_apply_eq_comp]
 
 theorem eq_one_of_resL {g : CC (K := K)} (h : ∀ x, resL g x = x) : g = 1 := by
   have hg : ∀ x, (g : T3E K) (iotaL x) = iotaL x := fun x => by rw [apply_iotaL', h]

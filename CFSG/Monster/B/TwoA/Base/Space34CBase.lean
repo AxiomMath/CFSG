@@ -114,11 +114,11 @@ abbrev Usharp (U : Submodule (ZMod 2) (Wv v0)) : Type := {x : Wv v0 // x ∈ U �
       rw [← wAct_apply_inv (k : Kstab v0) x, h, map_zero])⟩
   one_smul x := Subtype.ext (by
     change wAct v0 ((1 : wSetStab U) : Kstab v0)⁻¹ x = x
-    rw [OneMemClass.coe_one, inv_one, wAct_one, Module.End.one_apply])
+    rw [OneMemClass.coe_one, inv_one, wAct_one, one_apply_eq_self])
   mul_smul k k' x := Subtype.ext (by
     change wAct v0 ((k * k' : wSetStab U) : Kstab v0)⁻¹ x =
       wAct v0 ((k : Kstab v0)⁻¹) (wAct v0 ((k' : Kstab v0)⁻¹) x)
-    rw [Subgroup.coe_mul, mul_inv_rev, wAct_mul, Module.End.mul_apply])
+    rw [Subgroup.coe_mul, mul_inv_rev, wAct_mul, mul_apply_eq_comp])
 
 attribute [local instance] usharpAction
 

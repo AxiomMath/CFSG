@@ -84,7 +84,7 @@ theorem apply_mem_spanOrbitX12 {g : G} {x : S.O} (hx : x ∈ S.Xbar12 g) {v : S.
   | mem w hw =>
     obtain ⟨y, rfl⟩ := hw
     have := orbit_mem_spanOrbitX12 (S := S) ((S.Xbar12 g).mul_mem hx y.2)
-    rwa [Subgroup.coe_mul, LinearEquiv.mul_apply] at this
+    rwa [Subgroup.coe_mul, mul_apply_eq_comp] at this
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
   | smul c a _ ha => rw [map_smul]; exact Submodule.smul_mem _ c ha
@@ -144,13 +144,13 @@ theorem case1_gammaL_structure {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
       refine Submodule.mem_map.mpr ⟨((σ⁻¹ * x * σ⁻¹⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w,
         apply_mem_spanOrbitX12 hx' hw, ?_⟩
       change ((σ * (σ⁻¹ * x * σ⁻¹⁻¹) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = _
-      rw [show σ * (σ⁻¹ * x * σ⁻¹⁻¹) = x * σ by group, Subgroup.coe_mul, LinearEquiv.mul_apply]
+      rw [show σ * (σ⁻¹ * x * σ⁻¹⁻¹) = x * σ by group, Subgroup.coe_mul, mul_apply_eq_comp]
       rfl
     obtain ⟨x, hx, hxa⟩ := htrans u huA hu0
     have haAB : a ∈ A ⊓ B := by
       have h1 := apply_mem_spanOrbitX12 ((S.Xbar12 g).inv_mem hx) huA
       have h2 := hXB _ ((S.Xbar12 g).inv_mem hx) u huB
-      rw [← hxa, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel] at h1 h2
+      rw [← hxa, ← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel] at h1 h2
       exact ⟨h1, h2⟩
     have hAB : A ≤ B := by
       rw [hA, spanOrbitX12, Submodule.span_le]
@@ -173,7 +173,7 @@ theorem case1_gammaL_structure {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
         have hvB : v ∈ B := hBA ▸ hv
         obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hvB
         have := apply_mem_spanOrbitX12 hmσ hw
-        rwa [Subgroup.coe_mul, LinearEquiv.mul_apply] at this
+        rwa [Subgroup.coe_mul, mul_apply_eq_comp] at this
   refine ⟨hinf, ?_⟩
   have h := Submodule.finrank_sup_add_finrank_inf_eq A B
   rw [hinf, finrank_bot, add_zero, hBdim, hdim, ← hnm] at h

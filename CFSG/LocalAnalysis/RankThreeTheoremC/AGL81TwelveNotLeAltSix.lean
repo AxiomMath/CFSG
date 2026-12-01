@@ -23,7 +23,8 @@ theorem card_centralizer_le_nine (e : K ≃* alternatingGroup (Fin 6)) {a : K}
   rw [← h9]
   refine Nat.card_le_card_of_injective
     (fun x => ⟨e x.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩) ?_
-  · rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2]
+  · show e ↑x * e a = e a * e ↑x
+    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2]
   · intro x y hxy
     exact Subtype.ext (e.injective (congrArg Subtype.val hxy))
 

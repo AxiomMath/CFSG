@@ -43,12 +43,12 @@ theorem intMat_mulVec (w : W8) (v : L8) : intMat w *ᵥ v = w • v := by
 
 theorem intMat_mul (w w' : W8) : intMat (w * w') = intMat w * intMat w' := by
   ext i j
-  rw [intMat, mul_smul, ← intMat_mulVec w, mul_apply, mulVec, dotProduct]
+  rw [intMat, mul_smul, ← intMat_mulVec w, Matrix.mul_apply, mulVec, dotProduct]
   rfl
 
 theorem intMat_one : intMat 1 = 1 := by
   ext i j
-  simp only [intMat, one_smul, eb, one_apply, Pi.single_apply]
+  simp only [intMat, one_smul, eb, Matrix.one_apply, Pi.single_apply]
 
 @[expose] def realAct (w : W8) : V8 →ₗ[ℝ] V8 := ((intMat w).map (Int.castRingHom ℝ)).mulVecLin
 

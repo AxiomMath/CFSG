@@ -32,6 +32,7 @@ theorem centralizer_innDiag_equiv (A : PGL2 F) :
     · rintro ⟨B, hB, rfl⟩
       refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, B, rfl⟩
       have hB' := Subgroup.mem_centralizer_singleton_iff.mp hB
+      rw [commute_iff_eq] at hB' ⊢
       rw [← map_mul, ← map_mul, hB']
   exact ⟨(MulEquiv.subgroupCongr hmap).trans
     ((centralizer ({A} : Set (PGL2 F))).equivMapOfInjective (innDiagHom e)

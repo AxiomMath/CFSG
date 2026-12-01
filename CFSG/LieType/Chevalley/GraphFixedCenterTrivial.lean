@@ -45,7 +45,7 @@ theorem exists_torus_characters
     refine ⟨l * m, fun α hα => ⟨?_, fun c => ?_⟩⟩
     · have e : (∏ j, (l * m) j ^ α j : Kˣ) = (∏ j, l j ^ α j) * ∏ j, m j ^ α j := by
         simp only [Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-      rw [Units.val_mul, Module.End.mul_apply, (hm α hα).1, map_smul, (hl α hα).1, smul_smul, e,
+      rw [Units.val_mul, mul_apply_eq_comp, (hm α hα).1, map_smul, (hl α hα).1, smul_smul, e,
         Units.val_mul, mul_comm]
     · have e : (∏ j, (l * m) j ^ α j : Kˣ) = (∏ j, l j ^ α j) * ∏ j, m j ^ α j := by
         simp only [Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
@@ -60,8 +60,8 @@ theorem exists_torus_characters
       have h1 := (hl α hα).1
       have h2 : ((x⁻¹ : ModGL τ K) : Module.End K (RootModule τ K))
           ((x : Module.End K (RootModule τ K)) (rootVec τ K α)) = rootVec τ K α := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]
       rw [h1, map_smul] at h2
       rw [e, Units.val_inv_eq_inv_val]
       calc ((x⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K α) =
@@ -164,9 +164,9 @@ theorem center_graphFixedRootGroup_eq_bot
   have hchar : ∀ α : Fin t.tag.rank → ℤ, (∏ j, l j ^ α j : Kˣ) = 1 := fun α => by
     simp [hl1]
   refine Subtype.ext (Units.ext (end_ext_of_hVec_rootVec (fun j => ?_) fun α hα => ?_))
-  · rw [Subgroup.coe_one, Units.val_one, Module.End.one_apply]
+  · rw [Subgroup.coe_one, Units.val_one, one_apply_eq_self]
     exact ((triangular_borel_structure.{0, 0} t.tag K).2.1 _ hzT).1 j
-  · rw [Subgroup.coe_one, Units.val_one, Module.End.one_apply, (hl α hα).1, hchar, Units.val_one,
+  · rw [Subgroup.coe_one, Units.val_one, one_apply_eq_self, (hl α hα).1, hchar, Units.val_one,
       one_smul]
 
 theorem exceptional_fixed_center_trivial

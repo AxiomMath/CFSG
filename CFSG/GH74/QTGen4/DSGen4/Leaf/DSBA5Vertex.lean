@@ -152,19 +152,22 @@ theorem le_of_sup_dsFrattini_eq {G : Type} [Group G] [Finite G] {Q M : Subgroup 
 
 end DSBA5
 
-theorem leafDSBA5Vertex [DSLeaf LeafSylowS] [DSLeaf LeafM2] [DSLeaf LeafFrattiniChief] [DSLeaf LeafRankBounds] : LeafDSBA5Vertex := by
+theorem leafDSBA5Vertex (hSylowS : DSLeaf LeafSylowS) (hM2 : DSLeaf LeafM2)
+    (hFrattiniChief : DSLeaf LeafFrattiniChief) (hRankBounds : DSLeaf LeafRankBounds) :
+    LeafDSBA5Vertex := by
+  have := hRankBounds
   intro G _ _ L1 L2 S h
   have hA : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1
-  have hsyl : IsSylowTwoOf S (L1 ⊔ bigB L1 L2 S) := (sylow_s h.hyp).2.1
-  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s h.hyp).2.2
+  have hsyl : IsSylowTwoOf S (L1 ⊔ bigB L1 L2 S) := (sylow_s hSylowS h.hyp).2.1
+  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s hSylowS h.hyp).2.2
   obtain ⟨⟨d, hdB, hd3⟩, hcardS1⟩ := DSBA5.three_and_card h.hyp.hyp.h1.sylow hA.quot
   have hdN : d ∈ Subgroup.normalizer (S : Set G) :=
     DSBHyp.bnorm h ((le_sup_left.trans le_sup_left : borelOf L1 S ≤ bigB L1 L2 S) hdB)
   have hdL : d ∈ L1 := (Subgroup.mem_inf.mp hdB).1
   have hdP : d ∈ L1 ⊔ bigB L1 L2 S := Subgroup.mem_sup_left hdL
   have hrel : (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)).relIndex S = 4 :=
-    (m2 hA hsyl hQS).2.2 d ⟨hdP, hdN⟩ hd3
-  have hchief := frattini_chief hA
+    (m2 hM2 hA hsyl hQS).2.2 d ⟨hdP, hdN⟩ hd3
+  have hchief := frattini_chief hFrattiniChief hA
   set P := L1 ⊔ bigB L1 L2 S with hPdef
   set Q := pCoreOf 2 P with hQdef
   have hQN : P ≤ Subgroup.normalizer (Q : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P

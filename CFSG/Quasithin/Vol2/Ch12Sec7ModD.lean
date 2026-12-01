@@ -355,7 +355,7 @@ theorem exists_trans3 (hcard : Nat.card Γ = 1080) (hsc : scalars ≤ Γ) (hsimp
   have key : ∀ i : Fin 3, actP γ (u i) = v i := by
     intro i
     have h1 := congrArg (fun f : Fin 3 ↪ ↥(pts Γ x₀) => ((f i : ↥(pts Γ x₀)) : ℕ)) hσ
-    simp only [Function.Embedding.smul_apply] at h1
+    simp only [smul_apply] at h1
     rw [← h1, ← piP_apply h0, hγ]
     rfl
   exact ⟨γ, γ.2, key 0, key 1, key 2⟩

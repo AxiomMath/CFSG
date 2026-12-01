@@ -15,12 +15,12 @@ namespace P211
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem derivedSeries_three_le_projectiveSL {k : Type*} [Field k] [Finite k] :
-    derivedSeries (MulAut (projectiveSL 3 k)) 3 ≤
+    Subgroup.derivedSeries (MulAut (projectiveSL 3 k)) 3 ≤
       (MulAut.conj : projectiveSL 3 k →* MulAut (projectiveSL 3 k)).range := by
   have hR := (automorphism_generation (K := k) (n := 3) le_rfl).1
   have h := (standard_outer_quotients (K := k) (n := 3)).2.2.2.2.2.2.2.2.2
   rw [hR] at h
-  simpa only [derivedSeries_succ, derivedSeries_zero] using h
+  simpa only [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero] using h
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem exists_equiv_projectiveSL {G : Type} [Group G] {p f : ℕ}

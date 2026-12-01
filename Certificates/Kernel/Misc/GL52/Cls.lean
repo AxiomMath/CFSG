@@ -50,8 +50,7 @@ theorem count_ord_fix (k m : ℕ) :
 
 theorem centralizer_eq (x : G) : Nat.card (Subgroup.centralizer {x}) = centCard (⊤ : Subgroup G) x :=
   Nat.card_congr (Equiv.subtypeEquivRight fun g => by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simp)
+    simp [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy])
 
 theorem conj_r0 :
     Nat.card {g : G // (∃ r ∈ r0Elts, g * glTau2 = r * g) ∧ ∃ r ∈ r0Elts, g * glTauB = r * g} =

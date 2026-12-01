@@ -18,7 +18,7 @@ variable {K : Type} [Field K]
 
 theorem uMat_zero : uMat (0 : K) 0 0 0 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uMat, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [uMat]
 
 theorem uMat_apply_zero_one (a b c d : K) : uMat a b c d 0 1 = a := rfl
 theorem uMat_apply_zero_two (a b c d : K) : uMat a b c d 0 2 = b := rfl
@@ -37,7 +37,7 @@ variable [CharP K 2]
 theorem uMat_mem (a b c d : K) : (uMat a b c d)ᵀ * minorJ K * uMat a b c d = minorJ K := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uMat, mul_apply, Fin.sum_univ_four, minorJ_apply]
+  fin_cases i <;> fin_cases j <;> simp [uMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
   all_goals first
     | linear_combination (d) * h2
     | linear_combination (a) * h2
@@ -52,7 +52,7 @@ theorem uMat_mul (a b c d A B C D : K) :
       uMat (a + A) (b + B + a * D) (c + C + a * B + a * A * D + b * A) (d + D) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [uMat, mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [uMat, Matrix.mul_apply, Fin.sum_univ_four]
   all_goals first
     | ring1
     | linear_combination (D*a) * h2
@@ -225,7 +225,7 @@ theorem centerEquiv_apply (b c : K) :
   map_one' := by
     change Multiplicative.ofAdd ((1 : Matrix (Fin 4) (Fin 4) K) 0 1,
       (1 : Matrix (Fin 4) (Fin 4) K) 1 2) = 1
-    simp [one_apply]
+    simp
   map_mul' g h := by
     obtain ⟨a, b, c, d, hg⟩ := g.2
     obtain ⟨A, B, C, D, hh⟩ := h.2

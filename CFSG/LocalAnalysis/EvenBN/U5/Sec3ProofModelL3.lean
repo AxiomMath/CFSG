@@ -58,14 +58,15 @@ theorem l3ao_h1_padicValNat_two_card_GL {K : Type} [Field K] [Finite K] {e : ℕ
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ e := Nat.pow_le_pow_right two_pos he
   obtain ⟨u, hu, hcard⟩ := l3ao_h1_card_GL_eq_pow_mul_odd hK hQ hQ2 d
-  rw [hcard, ← pow_mul, padicValNat.mul (by positivity) hu.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)),
+  rw [hcard, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hu.pos.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)),
     add_zero]
 
 theorem l3ao_v2_card_GL {F : Type} [Field F] [Finite F] {e : ℕ} (hF : Nat.card F = 2 ^ e)
     (he : 1 ≤ e) (d : ℕ) :
     (Nat.card (GL (Fin d) F)).factorization 2 = e * (d * (d - 1) / 2) := by
-  rw [Nat.factorization_def _ Nat.prime_two]
+  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
   exact l3ao_h1_padicValNat_two_card_GL hF he d
 
 theorem l3ao_linearEquiv_mulEquiv_GL {F : Type} [Field F] [Finite F] (U : Type) [AddCommGroup U]

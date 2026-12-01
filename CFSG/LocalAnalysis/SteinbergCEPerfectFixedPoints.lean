@@ -21,8 +21,8 @@ theorem eq_one_of_commute_of_fixes_invariants (hR : IsPGroup p R)
   have hW : ∀ r, ∀ w ∈ LinearMap.range N, σ r w ∈ LinearMap.range N := by
     rintro r _ ⟨v, rfl⟩
     refine ⟨σ r v, ?_⟩
-    rw [hN, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
-      map_sub, ← Module.End.mul_apply, (hgσ r).eq, Module.End.mul_apply]
+    rw [hN, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
+      map_sub, ← mul_apply_eq_comp, (hgσ r).eq, mul_apply_eq_comp]
   set S : Module.End (ZMod p) V := ∑ i ∈ Finset.range m, g ^ i with hS
   have hSN : S * N = 0 := by
     have h := Commute.geom_sum₂_mul (Commute.one_right g) m
@@ -41,13 +41,13 @@ theorem eq_one_of_commute_of_fixes_invariants (hR : IsPGroup p R)
     intro i
     induction i with
     | zero => rfl
-    | succ i ih => rw [pow_succ, Module.End.mul_apply, hgw, ih]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hgw, ih]
   have hSw : S (N v) = (m : ZMod p) • N v := by
     rw [hS, LinearMap.sum_apply]
     simp only [hpow, Finset.sum_const, Finset.card_range]
     rw [Nat.cast_smul_eq_nsmul]
   have h0 : (m : ZMod p) • N v = 0 := by
-    rw [← hSw, ← Module.End.mul_apply, hSN, LinearMap.zero_apply]
+    rw [← hSw, ← mul_apply_eq_comp, hSN, LinearMap.zero_apply]
   have hm0 : (m : ZMod p) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff (ZMod p) p]
     intro hdvd
@@ -60,7 +60,7 @@ theorem perfect_action_detected_on_p_fixed_points {X : Type*} [Group X] [Finite 
     (∀ x, ρ x = 1) ↔ ∀ x, ∀ v ∈ σ.invariants, ρ x v = v := by
   constructor
   · intro h x v _
-    rw [h x, Module.End.one_apply]
+    rw [h x, one_apply_eq_self]
   intro hfix
   have hpow : ∀ x : X, ∃ a : ℕ, ρ (x ^ p ^ a) = 1 := by
     intro x

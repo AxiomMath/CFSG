@@ -22,7 +22,7 @@ theorem slMap_transvection (σ : L →+* L) {a b : Fin ν} (hab : a ≠ b) (t : 
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
     Matrix.SpecialLinearGroup.transvection_coe]
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   split_ifs <;> simp
 
@@ -39,15 +39,14 @@ theorem coe_stdUnitary (σ : L →+* L) (X : SL(ν, L)) :
     ((stdUnitary σ X : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L) =
       (((X : Matrix (Fin ν) (Fin ν) L).map σ)⁻¹)ᵀ := by
   rw [stdUnitary, MonoidHom.comp_apply, coe_invTransposeSL, coe_inv_eq_nonsing_inv,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem slMap_invTransposeSL (σ : L →+* L) (Y : SL(ν, L)) :
     Matrix.SpecialLinearGroup.map σ (invTransposeSL Y) =
       invTransposeSL (Matrix.SpecialLinearGroup.map σ Y) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_invTransposeSL, coe_invTransposeSL, ← map_inv,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
-    Matrix.transpose_map]
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.transpose_map]
 
 @[expose] noncomputable def stdUnitaryEquiv (σ : L ≃+* L) : SL(ν, L) ≃* SL(ν, L) :=
   MulEquiv.ofBijective (stdUnitary σ.toRingHom) (by
@@ -59,8 +58,7 @@ theorem slMap_invTransposeSL (σ : L →+* L) (Y : SL(ν, L)) :
       apply Subtype.ext
       ext i j
       have h2 := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) h1
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.map_apply] at h2
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h2
       exact σ.injective h2
     · refine ⟨Matrix.SpecialLinearGroup.map σ.symm.toRingHom (invTransposeSL Y), ?_⟩
       rw [stdUnitary, MonoidHom.comp_apply]
@@ -108,7 +106,7 @@ theorem mem_fixSubgroup_stdUnitaryEquiv_iff {ℓ f : ℕ} (σ : L ≃+* L)
         (Matrix.SpecialLinearGroup.map σ.toRingHom X) = X := by
       rw [hmap, slMap_invTransposeSL, ← MonoidHom.comp_apply invTransposeSL, ← stdUnitary, hstd]
     have h3 := congrArg (fun Y : SL(ν, L) => (Y : Matrix (Fin ν) (Fin ν) L) i j) h2
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ] at h3
     rw [← pow_mul, ← sq] at h3
     exact h3
@@ -209,7 +207,7 @@ theorem mem_center_SL_of_commute (hν : 3 ≤ ν) {G : Type*} [Group G] (ψ : SL
     have hX : X ∈ commutator SL(ν, L) := by
       rw [Group.isPerfect_def.1 hQ.1]
       exact Subgroup.mem_top X
-    exact Abelianization.commutator_subset_ker f hX
+    exact Group.Abelianization.commutator_le_ker f hX
   rw [Subgroup.mem_center_iff]
   intro X
   have h1 := congrArg Subtype.val (hf X)

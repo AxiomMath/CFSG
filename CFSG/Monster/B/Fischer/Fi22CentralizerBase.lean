@@ -17,7 +17,7 @@ theorem centralizer_mk_eq {G : Type*} [Group G] {H : Subgroup G} {x : G} (hx : x
     Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
   rfl
 
 theorem card_inf_eq_card_subgroupOf {G : Type*} [Group G] (H K : Subgroup G) :

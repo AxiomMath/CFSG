@@ -25,8 +25,14 @@ theorem wcOn_three_of_lemma45 {G : Type} [Group G] [Finite G] {x : G} (T : Sylow
   rw [hcent, hE] at hR
   norm_num at hR
 
-theorem wcOn_Ly_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.Ly] : WCOn 3 CFSG.Blueprint.NativeSporadic.Ly := by
+/-- `Finite (Carrier .Ly)`, obtained from the global instance of `Finite Ly`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no longer
+assume it. -/
+instance finite_carrier_Ly : Finite (Carrier .Ly) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Ly)
+
+theorem wcOn_Ly_three_aux : WCOn 3 CFSG.Blueprint.NativeSporadic.Ly := by
   obtain ⟨t, ρ, D⟩ := exists_lyData_of_oneClassDoubleCover
     (CFSG.GH74.GLS.Stage2.Bender.Thm1.LyMult.oneClassDoubleCover_of_ly
       (T := CFSG.Blueprint.NativeSporadic.Ly) ⟨MulEquiv.refl _⟩)
@@ -34,12 +40,10 @@ theorem wcOn_Ly_three_aux
   obtain ⟨T⟩ : Nonempty (Sylow 3 CFSG.Blueprint.NativeSporadic.Ly) := inferInstance
   exact wcOn_three_of_lemma45 T (lemma45_of_certificate D St T)
 
-theorem wcOn_Ly_three
-    [Finite (Carrier .Ly)] : WCOn 3 (Carrier .Ly) :=
+theorem wcOn_Ly_three : WCOn 3 (Carrier .Ly) :=
   wcOn_Ly_three_aux
 
-theorem wcSporadicAt_Ly
-    [Finite (Carrier .Ly)] : WCSporadicAt .Ly := by
+theorem wcSporadicAt_Ly : WCSporadicAt .Ly := by
   refine wcSporadicAt_of_card .Ly (N := 51765179004000000) CFSG.Sporadic.Ly.card_Ly ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 51765179004000000 = {2, 3, 5, 7, 11, 31, 37, 67} := by

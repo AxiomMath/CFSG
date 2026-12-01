@@ -30,19 +30,19 @@ theorem exists_charHom (ρ : G →* LinearMap.GeneralLinearGroup K V) {v : V} (h
     rw [h0, zero_smul] at h1
     have h2 : (((ρ g)⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
         ((ρ g : Module.End K V) v) = v := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
       rfl
     rw [h1, map_zero] at h2
     exact hv h2.symm
   refine ⟨{ toFun := fun g => Units.mk0 (c g) (hc0 g), map_one' := ?_, map_mul' := ?_ },
     fun g => hc g⟩
   · have h1 := hc 1
-    rw [map_one, Units.val_one, Module.End.one_apply] at h1
+    rw [map_one, Units.val_one, one_apply_eq_self] at h1
     apply Units.ext
     exact smul_left_injective K hv (show c 1 • v = (1 : K) • v by rw [one_smul]; exact h1.symm)
   · intro g g'
     have h1 := hc (g * g')
-    rw [map_mul, Units.val_mul, Module.End.mul_apply, hc g', map_smul, hc g, smul_smul] at h1
+    rw [map_mul, Units.val_mul, mul_apply_eq_comp, hc g', map_smul, hc g, smul_smul] at h1
     apply Units.ext
     exact smul_left_injective K hv
       (show c (g * g') • v = (c g * c g') • v by rw [← h1, mul_comm])

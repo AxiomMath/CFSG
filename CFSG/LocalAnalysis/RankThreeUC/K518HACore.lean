@@ -126,7 +126,7 @@ theorem lambda_pRank {G H : Type} [Group G] [Finite G] [Group H] [Finite H] {p :
       rw [← hg, Sylow.coe_subgroup_smul]
       exact Subgroup.smul_mem_pointwise_smul w₀ (MulAut.conj g) _
         (hw₀Q₁ (Subgroup.mem_zpowers w₀))
-    have hx'R : g * w₀ * g⁻¹ ∈ R := Subgroup.Normal.conj_mem ‹R.Normal› w₀ hw₀R g
+    have hx'R : g * w₀ * g⁻¹ ∈ R := ‹R.Normal›.conj_mem w₀ hw₀R g
     have hx'z := mem_zpowers_pow_of_mem_inf hp Q.isPGroup hQc ⟨k, hk⟩
       (hrQ (Subgroup.mem_zpowers r)) hrR hx'Q hx'R
     have hmem : φ (g * w₀ * g⁻¹) ∈ Subgroup.zpowers (φ r ^ p) := by

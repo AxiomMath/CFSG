@@ -120,7 +120,7 @@ theorem ggQ2TN6_le (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) V]
   · exact key _ h hux
   · exact key _ h hwx
   · refine key _ h ?_
-    rw [LinearEquiv.mul_apply, hwx, hux]
+    rw [mul_apply_eq_comp, hwx, hux]
 
 end CFSG.StandardType
 

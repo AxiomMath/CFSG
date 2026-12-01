@@ -52,12 +52,12 @@ variable {C : Type*} [Group C] {A : Type*} [Group A]
     have h1 : ⁅a * b, y⁆ = a * ⁅b, y⁆ * a⁻¹ * ⁅a, y⁆ := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    exact O.mul_mem (Subgroup.Normal.conj_mem inferInstance _ (hb y hy) a) (ha y hy)
+    exact O.mul_mem ((inferInstance : O.Normal).conj_mem _ (hb y hy) a) (ha y hy)
   inv_mem' {a} ha y hy := by
     have h1 : ⁅a⁻¹, y⁆ = a⁻¹ * (⁅a, y⁆)⁻¹ * a := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    have h2 := Subgroup.Normal.conj_mem (inferInstance : O.Normal) _ (O.inv_mem (ha y hy)) a⁻¹
+    have h2 := (inferInstance : O.Normal).conj_mem _ (O.inv_mem (ha y hy)) a⁻¹
     simpa using h2
 
 theorem mem_centModO {ρ : C →* A} {O : Subgroup C} [O.Normal] {w : C} :
@@ -79,7 +79,7 @@ theorem exists_centModO_of_inner (ρ : C →* A) (O : Subgroup C) [O.Normal] {x 
     have h1 : ⁅dd⁻¹ * x, y⁆ = dd⁻¹ * (x * y * x⁻¹ * (dd * y * dd⁻¹)⁻¹) * dd := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    have := Subgroup.Normal.conj_mem (inferInstance : O.Normal) _ (hy y hy') dd⁻¹
+    have := (inferInstance : O.Normal).conj_mem _ (hy y hy') dd⁻¹
     simpa using this
   have hρw : ρ (dd⁻¹ * x) = ρ x := by
     rw [map_mul, map_inv, MonoidHom.mem_ker.mp hdd, inv_one, one_mul]
@@ -143,7 +143,7 @@ theorem exists_inner_of_centModO (ρ : C →* A) (O : Subgroup C) [O.Normal]
     have h1 : ⁅c * x' * c⁻¹, y⁆ = c * ⁅x', c⁻¹ * y * c⁆ * c⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [h1]
-    exact Subgroup.Normal.conj_mem (inferInstance : O.Normal) _ (hW _ hy') c
+    exact (inferInstance : O.Normal).conj_mem _ (hW _ hy') c
   have hx₀ : (c * x' * c⁻¹) ^ e ∈ centModO ρ O := Subgroup.pow_mem _ hy₀ e
   have hd : ((c * x' * c⁻¹) ^ e)⁻¹ * x ∈ ρ.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, he, inv_mul_cancel]

@@ -61,13 +61,13 @@ theorem card_centralizer_singleton_equiv {X : Type} [Group X] (e : G ≃* X) (x 
       invFun := fun w => ⟨e w, ?_⟩
       left_inv := fun z => ?_
       right_inv := fun w => ?_ }
-  · have := Subgroup.mem_centralizer_singleton_iff.1 z.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := congrArg e.symm this
-    simpa using h
-  · have := Subgroup.mem_centralizer_singleton_iff.1 w.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg e this
+  · have hz : Commute (z : X) (e x) := Subgroup.mem_centralizer_singleton_iff.1 z.2
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    have h := congrArg e.symm hz
+    simpa only [map_mul, MulEquiv.symm_apply_apply] using h
+  · have hw : Commute (w : G) x := Subgroup.mem_centralizer_singleton_iff.1 w.2
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    simpa using congrArg e hw
   · exact Subtype.ext (by simp)
   · exact Subtype.ext (by simp)
 

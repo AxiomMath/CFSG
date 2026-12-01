@@ -131,7 +131,8 @@ theorem false_of_pure3B_plain {G : Type} [Group G] [Finite G] {L : Subgroup G}
   have hsub : Subsingleton ↥L := ⟨fun a b => Subtype.ext
     ((Subgroup.mem_bot.1 (hL0 ▸ a.2)).trans (Subgroup.mem_bot.1 (hL0 ▸ b.2)).symm)⟩
   obtain ⟨-, -, a, b, hab⟩ := hq
-  exact hab (by rw [Subsingleton.elim a b])
+  have hqsub : Subsingleton (↥L ⧸ center ↥L) := Quot.Subsingleton
+  exact hab (by rw [hqsub.elim a b])
 
 end PureThreeB
 

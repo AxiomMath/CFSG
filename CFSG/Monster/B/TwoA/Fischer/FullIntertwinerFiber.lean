@@ -74,7 +74,7 @@ theorem wF_smul_zMk_one
       Sum.inr (Sum.inr (zMk 1 (q + U₀.mkQ r))) := by
   have h := wF_mul_kF_smul_zMk_one r 1 q
   rw [show kF 1 = 1 from map_one SemidirectProduct.inr, mul_one] at h
-  rw [h, inv_one, map_one, Module.End.one_apply]
+  rw [h, inv_one, map_one, one_apply_eq_self]
 
 theorem kF_smul_zMk_one
     {g : CFSG.Blueprint.NativeSporadic.M22} (hg : g ∈ KB) (q : Q₀) :

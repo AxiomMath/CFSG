@@ -186,8 +186,8 @@ theorem altSix_sylow {L : Type} [Group L] [Finite L]
   have hcard : Nat.card (TL : Subgroup L) = 9 := by
     rw [Sylow.card_eq_multiplicity, h360, Nat.factorization_def _ Nat.prime_three]
     have : (360 : ℕ) = 3 ^ 2 * 40 := by norm_num
-    rw [this, padicValNat.mul (by norm_num) (by norm_num)]
-    rw [padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num)]
+    rw [Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     norm_num
   refine ⟨hcard, ⟨IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)
     (G := (TL : Subgroup L)) (by rw [hcard]; norm_num), fun x hx => ?_⟩⟩

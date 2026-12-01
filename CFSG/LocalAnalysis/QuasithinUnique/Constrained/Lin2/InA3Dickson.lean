@@ -71,7 +71,7 @@ theorem conj_slUpper_of_apply_one_zero (A : SL(2, F)) (hA : (A : Matrix (Fin 2) 
   fin_cases i <;> fin_cases j
   all_goals simp [slUpper_val, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two,
     Matrix.mul_apply, Fin.sum_univ_two, hA, hdet, hdet', pow_two]
-  all_goals ring
+  ring
 
 theorem mem_normalizer_slUni_of_apply_one_zero (A : SL(2, F))
     (hA : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) :
@@ -124,7 +124,7 @@ theorem slWeyl_mul_slUpper_mul_inv (c : F) (hc : c ≠ 0) (t : F) :
   fin_cases i <;> fin_cases j
   all_goals simp [slUpper_val, slLower_val, slWeyl_val, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, hc]
-  all_goals field_simp
+  field_simp
 
 theorem eq_top_of_slUni_le {K : Subgroup SL(2, F)} (hUK : slUni F ≤ K)
     (hK : ¬ K ≤ Subgroup.normalizer (slUni F : Set SL(2, F))) : K = ⊤ := by

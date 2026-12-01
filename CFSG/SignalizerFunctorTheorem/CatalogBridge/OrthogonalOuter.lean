@@ -71,7 +71,7 @@ theorem outerPrimeTwoTrivial_of_mulEquiv {S S' : Type} [Group S] [Group S'] (φ 
 
 theorem outerPrimeTwoTrivial_matrixProjectiveDerived {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) :
     OuterPrimeTwoTrivial (matrixProjectiveDerived Q) := by
   intro r P R hr hr3 hP _ _ hcomm
@@ -118,10 +118,10 @@ theorem outerPrimeTwoTrivial_matrixProjectiveDerived {K : Type} [Field K] [Finit
     change π (matrixProjectiveConjugationHom Q (matrixIsometryInclusion Q A')) = _
     rw [hA', map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
     rfl
-  have hA0 : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
+  have hA0 : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
   have hO4 : Nat.card (((isometryConjugationHom Q).range).map π) ≤ 4 := by
     have h1 : Nat.card (((isometryConjugationHom Q).range).map π) ∣
-        Nat.card (Abelianization (matrixIsometries Q)) := by
+        Nat.card (Group.Abelianization (matrixIsometries Q)) := by
       rw [← Subgroup.relIndex_bot_left, ← hIbot]
       exact (relIndex_map_dvd_relIndex π _ _).trans (relIndex_inner_dvd Q)
     exact (Nat.le_of_dvd hA0 h1).trans hab

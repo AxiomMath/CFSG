@@ -276,6 +276,7 @@ theorem centralizer_x0_eq : centralizer {xG 0} = zpowers (xG 0) ⊔ K0G ∧ Nat.
   have hle : zpowers (xG 0) ⊔ K0G ≤ centralizer {xG 0} := by
     refine sup_le ?_ K0G_le_centralizer
     rw [zpowers_le, mem_centralizer_singleton_iff]
+    exact Commute.refl _
   let f : zpowers (xG 0) × K0G → (zpowers (xG 0) ⊔ K0G : Subgroup GM) := fun p =>
     ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
   have hf : Function.Injective f := by

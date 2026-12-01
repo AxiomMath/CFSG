@@ -44,7 +44,7 @@ theorem weylAction_hexPos_four
       ((coxeterMatrix (twistedDatum σ.toRingHom).isFiniteType).toCoxeterSystem.simple i * w)
         (hexPos 4) = reflection cartanG2 i (hexPos k) := by
     rw [map_mul]
-    erw [Module.End.mul_apply]
+    erw [mul_apply_eq_comp]
     erw [hw]
     erw [weylAction_simple]
     rfl

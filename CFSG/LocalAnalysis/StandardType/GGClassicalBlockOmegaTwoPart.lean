@@ -120,17 +120,17 @@ private lemma ggOmW2_eigDimOn_add {ι K : Type} [Fintype ι] [DecidableEq ι] [F
   have hpmap : ∀ v ∈ E, p v ∈ E := by
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    calc T (p v) = (T * p) v := (Module.End.mul_apply T p v).symm
+    calc T (p v) = (T * p) v := (mul_apply_eq_comp T p v).symm
       _ = (p * T) v := by rw [hpT]
-      _ = p (T v) := Module.End.mul_apply p T v
+      _ = p (T v) := mul_apply_eq_comp p T v
       _ = p (l • v) := by rw [hv]
       _ = l • p v := p.map_smul l v
   have hqmap : ∀ v ∈ E, q v ∈ E := by
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    calc T (q v) = (T * q) v := (Module.End.mul_apply T q v).symm
+    calc T (q v) = (T * q) v := (mul_apply_eq_comp T q v).symm
       _ = (q * T) v := by rw [hqT]
-      _ = q (T v) := Module.End.mul_apply q T v
+      _ = q (T v) := mul_apply_eq_comp q T v
       _ = q (l • v) := by rw [hv]
       _ = l • q v := q.map_smul l v
   have hmain : E ⊓ LinearMap.range (p + q) =
@@ -140,9 +140,9 @@ private lemma ggOmW2_eigDimOn_add {ι K : Type} [Fintype ι] [DecidableEq ι] [F
       obtain ⟨hvE, hvr⟩ := hv
       obtain ⟨w, rfl⟩ := hvr
       have hpw : p ((p + q) w) = p w := by
-        rw [← Module.End.mul_apply, mul_add, hp, hpq, add_zero]
+        rw [← mul_apply_eq_comp, mul_add, hp, hpq, add_zero]
       have hqw : q ((p + q) w) = q w := by
-        rw [← Module.End.mul_apply, mul_add, hqp, hq, zero_add]
+        rw [← mul_apply_eq_comp, mul_add, hqp, hq, zero_add]
       have hsplit : (p + q) w = p ((p + q) w) + q ((p + q) w) := by
         rw [hpw, hqw, LinearMap.add_apply]
       rw [hsplit]
@@ -153,13 +153,13 @@ private lemma ggOmW2_eigDimOn_add {ι K : Type} [Fintype ι] [DecidableEq ι] [F
     · have hrp : LinearMap.range p ≤ LinearMap.range (p + q) := by
         rintro v ⟨w, rfl⟩
         exact ⟨p w, by
-          rw [LinearMap.add_apply, ← Module.End.mul_apply q p w, hqp, LinearMap.zero_apply,
-            add_zero, ← Module.End.mul_apply p p w, hp]⟩
+          rw [LinearMap.add_apply, ← mul_apply_eq_comp q p w, hqp, LinearMap.zero_apply,
+            add_zero, ← mul_apply_eq_comp p p w, hp]⟩
       have hrq : LinearMap.range q ≤ LinearMap.range (p + q) := by
         rintro v ⟨w, rfl⟩
         exact ⟨q w, by
-          rw [LinearMap.add_apply, ← Module.End.mul_apply p q w, hpq, LinearMap.zero_apply,
-            zero_add, ← Module.End.mul_apply q q w, hq]⟩
+          rw [LinearMap.add_apply, ← mul_apply_eq_comp p q w, hpq, LinearMap.zero_apply,
+            zero_add, ← mul_apply_eq_comp q q w, hq]⟩
       exact sup_le (le_inf inf_le_left (inf_le_right.trans hrp))
         (le_inf inf_le_left (inf_le_right.trans hrq))
   have hdisj : Disjoint (E ⊓ LinearMap.range p) (E ⊓ LinearMap.range q) := by
@@ -172,9 +172,9 @@ private lemma ggOmW2_eigDimOn_add {ι K : Type} [Fintype ι] [DecidableEq ι] [F
     rw [Submodule.mem_bot, ← hx]
     have h1 : q (p x) = p x := by
       have hpx : p x = q y := by rw [hx, ← hy]
-      rw [hpx, ← Module.End.mul_apply, hq]
+      rw [hpx, ← mul_apply_eq_comp, hq]
     have h2 : q (p x) = 0 := by
-      rw [← Module.End.mul_apply, hqp, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, hqp, LinearMap.zero_apply]
     rw [← h1, h2]
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq (E ⊓ LinearMap.range p)
     (E ⊓ LinearMap.range q)
@@ -202,12 +202,12 @@ private lemma ggOmW2_finrank_range_add {k V : Type} [Field k] [AddCommGroup V] [
     · apply sup_le
       · rintro v ⟨w, rfl⟩
         refine ⟨p w, ?_⟩
-        rw [LinearMap.add_apply, ← Module.End.mul_apply q p w, hqp, LinearMap.zero_apply,
-          add_zero, ← Module.End.mul_apply p p w, hp]
+        rw [LinearMap.add_apply, ← mul_apply_eq_comp q p w, hqp, LinearMap.zero_apply,
+          add_zero, ← mul_apply_eq_comp p p w, hp]
       · rintro v ⟨w, rfl⟩
         refine ⟨q w, ?_⟩
-        rw [LinearMap.add_apply, ← Module.End.mul_apply p q w, hpq, LinearMap.zero_apply,
-          zero_add, ← Module.End.mul_apply q q w, hq]
+        rw [LinearMap.add_apply, ← mul_apply_eq_comp p q w, hpq, LinearMap.zero_apply,
+          zero_add, ← mul_apply_eq_comp q q w, hq]
   have hbot : LinearMap.range p ⊓ LinearMap.range q = ⊥ := by
     rw [eq_bot_iff]
     intro v hv
@@ -216,9 +216,9 @@ private lemma ggOmW2_finrank_range_add {k V : Type} [Field k] [AddCommGroup V] [
     obtain ⟨y, hy⟩ := hv.2
     have h1 : q (p x) = p x := by
       have hpx : p x = q y := by rw [hx, ← hy]
-      rw [hpx, ← Module.End.mul_apply, hq]
+      rw [hpx, ← mul_apply_eq_comp, hq]
     have h2 : q (p x) = 0 := by
-      rw [← Module.End.mul_apply, hqp, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, hqp, LinearMap.zero_apply]
     rw [← hx, ← h1, h2]
   rw [hrange]
   have h := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range p) (LinearMap.range q)

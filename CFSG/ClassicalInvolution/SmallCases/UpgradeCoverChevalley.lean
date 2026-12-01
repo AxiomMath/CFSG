@@ -53,9 +53,9 @@ theorem entrywiseCongr_mul (φ : K →+* L) (A B : Module.End K (RootModule τ K
   apply Finsupp.lhom_ext'
   intro b
   ext l
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp]
   rw [entrywiseCongr_single, entrywiseCongr_single, entrywiseCongr_apply_mapRange,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
 
 theorem entrywiseCongr_comp (φ : K →+* L) (ψ : L →+* M) (A : Module.End K (RootModule τ K)) :
     entrywiseCongr ψ (entrywiseCongr φ A) = entrywiseCongr (ψ.comp φ) A := by

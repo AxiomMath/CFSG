@@ -21,7 +21,7 @@ private theorem Sec108Data.phiMat_eq_zero_of_mem_Q (D : Sec108Data hc t Y)
     D.phiMat AM ⟨q, hc.Q_le_H0 hq⟩ = 0 := by
   have h1 : AM.φ ⟨q, hc.Q_le_H0 hq⟩ = 1 := (AM.φ_ker _).mpr hq
   ext i j
-  rw [D.phiMat_apply, h1, LinearEquiv.coe_one, id_eq, sub_self, map_zero, Matrix.zero_apply]
+  rw [D.phiMat_apply, h1, FunLike.coe_one_eq_id, id_eq, sub_self, map_zero, Matrix.zero_apply]
 
 private theorem Sec108Data.matV_phiMat_conj_eq_of_comm (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {l n : G} (hl : l ∈ LB M Q B)

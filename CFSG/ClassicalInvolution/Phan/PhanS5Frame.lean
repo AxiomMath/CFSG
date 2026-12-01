@@ -87,7 +87,7 @@ theorem polar_vB (h2 : (2 : K) ≠ 0) (hc : c₂ * D.τ c₂ = -1 / 4) (s t : Fi
     (try fin_cases i) <;> (try fin_cases j) <;>
     simp [vB, polar_mk7, Std.bf, Pi.single_apply, stdModel,
       CFSG.ClassicalInvolution.PhanB3.H.quad_mk7, QuadraticMap.map_smul] <;> field_simp <;>
-    ring_nf <;> (try simp [hθ, hc]) <;> (try ring_nf)
+    ring_nf <;> simp [hθ, hc] <;> ring_nf
   all_goals first
     | exact inv_mul_cancel₀ h4
     | linear_combination (-1) * hc'
@@ -114,8 +114,7 @@ theorem conjV_vB (s : Fin 3 ⊕ Fin 3 ⊕ Unit) :
   funext r
   rcases s with i | i | u <;> rcases r with k | k | w <;> (try fin_cases i) <;>
     (try fin_cases k) <;>
-    simp [conjV, mapV, vB, mk7, swapIdx, D.tau_theta, D.tau_tau, h2, map_div₀] <;>
-    (try ring)
+    simp [conjV, mapV, vB, mk7, swapIdx, D.tau_theta, D.tau_tau, h2, map_div₀] <;> ring
 
 @[expose] noncomputable def ΘM : Matrix (Fin 3 ⊕ Fin 3 ⊕ Unit) (Fin 3 ⊕ Fin 3 ⊕ Unit) K :=
   Matrix.of fun r s => vB D c₂ s r

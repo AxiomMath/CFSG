@@ -184,7 +184,7 @@ theorem isAltNaturalSection_of_case5 {ψ : ↥H →* Perm (Fin 7)} (hψ : Functi
     intro l
     have hperf := commutator_altPre_eq_top (by norm_num) hψ hA
     have h1 : l ∈ (Perm.sign.comp α₀).ker :=
-      Abelianization.commutator_subset_ker _ (hperf ▸ Subgroup.mem_top l)
+      Group.Abelianization.commutator_le_ker _ (hperf ▸ Subgroup.mem_top l)
     exact Perm.mem_alternatingGroup.2 (MonoidHom.mem_ker.1 h1)
   let α : ↥L →* alternatingGroup (Fin 7) := α₀.codRestrict _ hα₀A
   have hαinj : Function.Injective α := fun a b hab =>

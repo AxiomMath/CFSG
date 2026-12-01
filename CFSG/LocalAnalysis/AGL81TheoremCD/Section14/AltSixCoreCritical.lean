@@ -80,7 +80,7 @@ private theorem isPGroup_range_conjAct {p : ℕ} [Fact p.Prime] {R Y : Subgroup 
   have hdvd : orderOf ((conjAct hYR) y) ∣ p ^ (orderOf (y : G)).factorization p := by
     rw [hφeq]
     refine (orderOf_map_dvd (conjAct hYR) yp).trans ?_
-    rw [Subgroup.orderOf_mk, TauCeti.orderOf_pPart Fact.out hy0]
+    rw [Subgroup.orderOf_mk, TauCeti.orderOf_pPart]
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Fact.out).mp hdvd
   exact ⟨k, (Subgroup.orderOf_mk ((conjAct hYR) y) hz).trans hk⟩
 

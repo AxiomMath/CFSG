@@ -40,8 +40,9 @@ theorem autRankLe_j1
     unfold rk
     rw [Nat.card_congr e'.toEquiv, CFSG.Sporadic.J1.card_J1]
     have h8 : (175560 : ℕ) = 2 ^ 3 * 21945 := by norm_num
-    rw [h8, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    simp only [Nat.padicValNat_def]
+    rw [h8, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   exact (rk_le_rk_of_forall_inner (forall_inner_of_isSporadic_j1 h) E).trans hrk.le
 
 end CFSG.Quasithin

@@ -14,11 +14,11 @@ open scoped Matrix
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 abbrev isometryGroup (B : BilinForm K V) : Subgroup (V ≃ₗ[K] V) :=
-  TauCeti.BilinForm.isometryGroup B
+  LinearMap.BilinForm.isometryGroup B
 
 theorem mem_isometryGroup_iff (B : BilinForm K V) (g : V ≃ₗ[K] V) :
     g ∈ isometryGroup B ↔ ∀ x y, B (g x) (g y) = B x y :=
-  TauCeti.BilinForm.mem_isometryGroup_iff
+  LinearMap.BilinForm.mem_isometryGroup_iff
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -41,7 +41,7 @@ theorem isometry_iff_matrix (b : Module.Basis ι K V) (B : BilinForm K V)
       (basisMatrixEquiv b g).valᵀ * BilinForm.toMatrix b B *
         (basisMatrixEquiv b g).val = BilinForm.toMatrix b B := by
   rw [basisMatrixEquiv_val]
-  rw [TauCeti.BilinForm.mem_isometryGroup]
+  rw [LinearMap.BilinForm.mem_isometryGroup]
   exact TauCeti.BilinForm.isIsometry_iff_toMatrix b
 
 theorem isometry_iff_symplectic {m : ℕ} (b : Module.Basis (Fin m ⊕ Fin m) K V)
@@ -142,7 +142,7 @@ theorem exists_symplectic_basis_prescribed_pair (B : BilinForm K V) (hB : B.IsAl
   have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin m) K x y := fun x y => by
     rw [← hc, BilinForm.toMatrix_apply, BilinForm.restrict_apply, LinearMap.domRestrict_apply]
   obtain ⟨d, hd, hfun⟩ :=
-    hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hab c hc'
+    hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hab c hc'
   refine ⟨m, d.reindex (Equiv.sumComm _ _), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Module.finrank_eq_card_basis d, Fintype.card_sum, Fintype.card_fin, two_mul]
   · intro i j

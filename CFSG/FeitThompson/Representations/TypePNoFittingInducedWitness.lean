@@ -912,7 +912,7 @@ private theorem field_identification_aux
     intro g s hs n
     induction n with
     | zero => intro v; simp
-    | succ n ih => intro v; rw [pow_succ, LinearEquiv.mul_apply, ih, hs, pow_succ]; ring
+    | succ n ih => intro v; rw [pow_succ, mul_apply_eq_comp, ih, hs, pow_succ]; ring
   have hroot : ∀ g ∈ (U.subgroupOf M).map ρ, ∀ s : E', (∀ v, φ (g v) = s * φ v) → s ^ u = 1 := by
     intro g hg s hs
     have h1 : g ^ u = 1 := by

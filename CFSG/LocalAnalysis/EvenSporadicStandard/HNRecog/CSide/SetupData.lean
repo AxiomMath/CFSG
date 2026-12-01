@@ -12,7 +12,7 @@ open Subgroup CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.HNRecog
   CFSG.EvenSporadicStandard.HNRecog
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 private theorem setupData_mem_commutator_iff {Γ : Type*} [Group Γ] (e : Γ ≃* A5WrTwo) (u : Γ) :
     u ∈ commutator Γ ↔ e u ∈ commutator A5WrTwo := by

@@ -55,6 +55,7 @@ theorem card_K₀ : Nat.card K₀ = 330301440 := by
     rw [MulAction.mem_stabilizer_iff, mem_K₀, Subgroup.smul_def, smul_eq_self_iff,
       mem_centralizer_singleton_iff, coe_repV_zero, ← Subtype.coe_inj, Subgroup.coe_mul,
       Subgroup.coe_mul]
+    exact commute_iff_eq _ _
   have h1 := MulAction.index_stabilizer CA (repV 0)
   have h2 := (MulAction.stabilizer CA (repV 0)).card_mul_index
   rw [horb, ncard_cOrb_z] at h1

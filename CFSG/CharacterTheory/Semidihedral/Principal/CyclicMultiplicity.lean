@@ -521,7 +521,9 @@ theorem signed_residue_column_identity {M K : ℕ} [NeZero M] (hMK : M = 4 * K) 
 theorem two_pow_dvd_sign_mul_sub_one {q m : ℕ} (hq3 : 3 ≤ q) (hq : Odd q) (hm : 2 ≤ m)
     (hval : 2 ^ padicValNat 2 (q ^ 2 - 1) = 2 ^ m) {ε : ℤ} (hε1 : q % 4 = 1 → ε = 1)
     (hε3 : q % 4 = 3 → ε = -1) : ((2 ^ (m - 1) : ℕ) : ℤ) ∣ ε * q - 1 := by
-  have hdvd : 2 ^ m ∣ q ^ 2 - 1 := hval ▸ pow_padicValNat_dvd
+  have hdvd : 2 ^ m ∣ q ^ 2 - 1 := by
+    rw [← hval, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (q ^ 2 - 1)
   have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
     obtain ⟨k, rfl⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
     rw [Nat.add_sub_cancel]

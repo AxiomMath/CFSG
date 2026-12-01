@@ -34,8 +34,8 @@ theorem order_identity_five : (126000 : ℕ) = 2 * (5 ^ 1) ^ 3 * (5 ^ 1 - 1) * (
 theorem factorization_five_126000 : (126000 : ℕ).factorization 5 = 3 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five,
-    show (126000 : ℕ) = 5 ^ 3 * 1008 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    show (126000 : ℕ) = 5 ^ 3 * 1008 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem basis_character_mem_blocksIrr {X : Type} [Group X] [Fintype X]
     (basis : FiniteIrreducibleCharacterBasis X) (l : basis.index) :

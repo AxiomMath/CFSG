@@ -91,7 +91,7 @@ theorem babyTableIV_of_labels {H V : Type*} [Group H] (ρ : B ≃* H) (lab : V �
     obtain ⟨u', rfl⟩ := hs s' hs0'
     obtain ⟨h, hc, he⟩ := htrans k v u u' ((key k u).1 hk) ((key k u').1 hk')
     refine ⟨ρ.symm h⁻¹, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg ρ.symm (Commute.inv_left (show Commute h (lab v) from hc)).eq
     · rw [← map_inv, ← map_mul, ← map_mul, inv_inv, he]
   · have himg : {s | BabyInv 0 s ∧ BabyOrbit k (ρ.symm (lab v)) s} =

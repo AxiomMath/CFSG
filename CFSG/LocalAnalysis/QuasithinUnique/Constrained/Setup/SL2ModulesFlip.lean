@@ -33,7 +33,7 @@ theorem commutant_scalar {n : ℕ} (hF : Fintype.card F = 2 ^ n) (e : ι → ℕ
   set K := LinearMap.ker (c - μ • (1 : Module.End k ((ι → Fin 2) → k))) with hK
   have hKinv : ∀ g, ∀ u ∈ K, tensorRep F k e g u ∈ K := by
     intro g u hu
-    simp only [hK, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [hK, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       sub_eq_zero] at hu ⊢
     have := congrArg (fun T : Module.End k ((ι → Fin 2) → k) => T u) (hc g)
     simp only [LinearMap.comp_apply] at this
@@ -144,7 +144,7 @@ theorem finrank_ker_funLeft_sub_one (k : Type*) [Field k] [Finite X] :
         rcases hab with rfl | rfl
         · rfl
         · have := f.2
-          simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+          simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
             sub_eq_zero] at this
           exact (congrFun this a).symm) q
       map_add' := fun f g => by
@@ -152,7 +152,7 @@ theorem finrank_ker_funLeft_sub_one (k : Type*) [Field k] [Finite X] :
       map_smul' := fun c f => by
         funext q; obtain ⟨x, rfl⟩ := Quotient.exists_rep q; rfl
       invFun := fun g => ⟨g ∘ Quotient.mk _, by
-        simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+        simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         funext x
         exact congrArg g ((invQuot_mk_eq τ hτ).mpr (Or.inr rfl)).symm⟩
       left_inv := fun f => by
@@ -398,7 +398,7 @@ theorem frobTensor_field_involution {s : ℕ} (hs : 1 ≤ s) (hF : Fintype.card 
   have ha' : ∀ g v, a (frobTensor F k J g v) = tensorRep F k e₁ g (a v) := by
     intro g v
     have := congrArg (fun T : Module.End k ((J → Fin 2) → k) => T v) (hconj g)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [frobTensor_fieldAut hF] at this
     exact this
   have hu : ∀ g : SL(2, F),
@@ -411,7 +411,7 @@ theorem frobTensor_field_involution {s : ℕ} (hs : 1 ≤ s) (hF : Fintype.card 
   have har : ∀ v, a v = r • flipOp k σ v := by
     intro v
     have h1 := congrArg (fun T : Module.End k ((J → Fin 2) → k) => T v) hr
-    simp only [LinearMap.comp_apply, LinearMap.smul_apply, Module.End.one_apply] at h1
+    simp only [LinearMap.comp_apply, LinearMap.smul_apply, one_apply_eq_self] at h1
     calc a v = flipOp k σ (flipOp k σ (a v)) := (hPP _).symm
       _ = flipOp k σ (r • v) := by rw [h1]
       _ = r • flipOp k σ v := map_smul _ _ _

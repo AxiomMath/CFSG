@@ -57,7 +57,7 @@ theorem exists_inner_of_blocks_aut {G : Type} [Group G] [Finite G] {X J : Subgro
     (hJ : GLAPComponent 3 X J) {ι : Type*} (N : ι → Subgroup G) (hNX : ∀ i, N i ≤ X)
     (hNn : ∀ i, ∀ c ∈ X, ∀ n ∈ N i, c * n * c⁻¹ ∈ N i)
     (hNq : ∀ i, CFSG.IsQuasisimple (N i))
-    (hk : ∃ k : ℕ, ∀ x ∈ derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i)
+    (hk : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : G) ∈ ⨆ i, N i)
     {φ : MulAut G} (hφX : ∀ x, φ x ∈ X ↔ x ∈ X)
     (hφ : ∀ i, barX 3 X (N i) = barX 3 X J →
       ∃ n ∈ N i, ∀ m ∈ N i, φ m = n * m * n⁻¹) :

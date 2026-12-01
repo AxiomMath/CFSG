@@ -70,7 +70,7 @@ variable (σ)
 theorem antidiag_mul_single {n : ℕ} (i j : Fin n) (c : F) :
     antidiag n * single i j c = single (Fin.rev i) j c := by
   ext a b
-  simp only [antidiag, mul_apply, of_apply, single_apply]
+  simp only [antidiag, Matrix.mul_apply, single_apply]
   rw [Finset.sum_eq_single i]
   · by_cases ha : a = Fin.rev i
     · subst ha; simp
@@ -84,7 +84,7 @@ theorem antidiag_mul_single {n : ℕ} (i j : Fin n) (c : F) :
 theorem single_mul_antidiag {n : ℕ} (i j : Fin n) (c : F) :
     single i j c * antidiag n = single i (Fin.rev j) c := by
   ext a b
-  simp only [antidiag, mul_apply, of_apply, single_apply]
+  simp only [antidiag, Matrix.mul_apply, single_apply]
   rw [Finset.sum_eq_single j]
   · by_cases hb : b = Fin.rev j
     · subst hb; simp

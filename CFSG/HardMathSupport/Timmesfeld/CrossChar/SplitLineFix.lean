@@ -15,8 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups
 
-set_option linter.unusedSectionVars false
-
 
 section Coeffs
 
@@ -55,6 +53,7 @@ section Fix
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
 
+omit [IsAlgClosed L] in
 theorem langDatum_step_injective (D : LangDatum τ L) : Function.Injective D.step := by
   obtain ⟨Fr, -, P, -, hΦ⟩ := D.steinberg
   intro x y hxy
@@ -100,13 +99,13 @@ theorem splitLine_spec {k : Type} [Field k] [Algebra k L] [IsAlgClosure k L]
   rw [← hperf]
   exact Subgroup.commutator_mono hM hM
 
+omit [IsAlgClosed L] in
 theorem splitLine_map_injective {k : Type} [Field k] [Algebra k L] :
     Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 3) (algebraMap k L)) := by
   intro A B hAB
   ext i j
   have h := congrArg (fun M : SL(3, L) => (M : Matrix (Fin 3) (Fin 3) L) i j) hAB
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at h
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h
   exact (algebraMap k L).injective h
 
 theorem splitLine_dvd_card_SL {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
@@ -159,15 +158,14 @@ theorem splitLine_exists_orderOf {k : Type} [Field k] [Finite k] [Algebra k L]
   refine ⟨φ Y₀, ⟨⟨_, rfl⟩, (hH _).2 ⟨Y₀, rfl⟩⟩, ?_⟩
   rw [orderOf_injective φ hφinj Y₀, hY₀]
 
+omit [IsAlgClosed L] in
 theorem splitLine_map_transvection {k : Type} [Field k] [Algebra k L] {i j : Fin 3}
     (hij : i ≠ j) (t : k) :
     Matrix.SpecialLinearGroup.map (algebraMap k L) (Matrix.SpecialLinearGroup.transvection hij t) =
-      Matrix.SpecialLinearGroup.transvection hij (algebraMap k L t) := by
-  ext a b
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    CFSG.LinearGroups.coe_transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
-  split_ifs <;> simp
+      Matrix.SpecialLinearGroup.transvection hij (algebraMap k L t) :=
+  Matrix.SpecialLinearGroup.map_transvection (algebraMap k L) hij t
 
+omit [IsAlgClosed L] in
 theorem splitLine_commute_range (hτ : τ ≠ .G2) {k : Type} [Field k] [Algebra k L]
     {ρ : SL(3, L) →* ModGL τ L} {σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ} (h : IsSLFrame ρ σ)
     {H : SL(3, L)} (hk3 : ∃ t : k, t ≠ 0 ∧ t ≠ 1) {g : ModGL τ L}

@@ -38,6 +38,7 @@ theorem mem_centralizer_conj_iff {t c x : X} :
       calc c * (x * t) * c⁻¹ = c * x * c⁻¹ * (c * t * c⁻¹) := by group
         _ = c * t * c⁻¹ * (c * x * c⁻¹) := hx
         _ = c * (t * x) * c⁻¹ := by group
+    rw [commute_iff_eq]
     simpa using h1
 
 theorem isAltTwoComponent_conj [Finite X] {t : X} {J : Subgroup X} {n : ℕ}

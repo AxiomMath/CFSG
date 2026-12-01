@@ -46,7 +46,7 @@ private theorem frameHom_mem_zeroBlock {K : Type} [Field K] {g : K[X]}
     (nsSL_mem_zeroBlock (β := β) (ε := ε) (hC := hC) (k := k) hk)
 
 private theorem aligned_meets {K : Type} [Field K] [Finite K] [CharP K 2]
-    {g : K[X]} [Fact (Irreducible g)] {n s r : ℕ} [Fact (Nat.Prime 3)]
+    {g : K[X]} [Fact (Irreducible g)] {n s r : ℕ}
     {ε : Fin n ≃ (Fin (rootPB g).dim × Fin s) ⊕ Fin r}
     {A : SpecialLinearGroup (Fin n) K} {hC : (rootMat g).det = 1} {hCp : rootMat g ^ 3 = 1}
     (hζ : AdjoinRoot.root g ^ 3 = 1) (hprim : IsPrimitiveRoot (AdjoinRoot.root g) 3)
@@ -215,7 +215,6 @@ theorem component_meets_of_maxRank {d : ℕ} {K : Type} [Field K] [Finite K] (hK
     ∃ y ∈ J, y ∈ E ∧ y ≠ 1 := by
   classical
   have : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
     TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
   have hnsplit : ¬ 3 ∣ Nat.card K - 1 := by rw [hK]; decide

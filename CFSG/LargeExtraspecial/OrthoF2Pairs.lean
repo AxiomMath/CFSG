@@ -119,11 +119,11 @@ theorem exists_pair_scalar [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Non
   obtain ⟨b1, b2, -, -, -, -, -, hb⟩ := exists_sub_apply_of_isTypeA hq hβ
   refine ⟨polar q a1 b1 * polar q a2 b2 + polar q a1 b2 * polar q a2 b1, ?_, ?_⟩
   · refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.smul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.smul_apply]
     exact comp_comp_eq_smul (q := q) (φ := (α : V →ₗ[ZMod 2] V) - 1)
       (ψ := (β : V →ₗ[ZMod 2] V) - 1) (fun v => ha v) (fun v => hb v) v
   · refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.smul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.smul_apply]
     have h := comp_comp_eq_smul (q := q) (φ := (β : V →ₗ[ZMod 2] V) - 1)
       (ψ := (α : V →ₗ[ZMod 2] V) - 1) (fun v => hb v) (fun v => ha v) v
     rw [polar_comm q b1 a1, polar_comm q b2 a2, polar_comm q b1 a2, polar_comm q b2 a1,
@@ -218,7 +218,7 @@ theorem isTypeA_mul_sq_of_scalar_zero [FiniteDimensional (ZMod 2) V]
     have h := LinearMap.congr_fun (coe_mul_sq_of_scalar_zero hαα hββ h1 h2) v
     rw [LinearEquiv.coe_coe] at h
     rw [h]
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, sub_one_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, sub_one_apply]
     abel
   have hle : commSpace ((α * β) ^ 2) ≤ commSpace α ⊔ commSpace β := by
     intro x hx
@@ -232,7 +232,7 @@ theorem isTypeA_mul_sq_of_scalar_zero [FiniteDimensional (ZMod 2) V]
       hβ.2.2.2.2 _ (sub_mem_commSpace β _), zero_add, zero_add,
       ← polar_sub_eq_polar_sub hβO hββ]
     have h := LinearMap.congr_fun h2 v
-    simp only [Module.End.mul_apply, sub_one_apply, LinearMap.zero_apply] at h
+    simp only [mul_apply_eq_comp, sub_one_apply, LinearMap.zero_apply] at h
     rw [h, polar_zero_left]
   have hev := even_finrank_commSpace_of_forall_eq_zero hq hγO hγγ hzero
   have hpos := one_le_finrank_commSpace hne

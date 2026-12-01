@@ -56,7 +56,8 @@ theorem exists_complement_of_abelian_sylow {p : ℕ} [hp : Fact p.Prime] (S : Sy
   have hfocal : (S : Subgroup G) ⊓ commutator G = ⁅(S : Subgroup G), H⁆ := by
     refine le_antisymm ?_ (le_inf (Subgroup.le_normalizer_iff_commutator_le_left.mp hHN) ?_)
     · have h := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup p S
-      rw [CFSG.derivedSubgroup, derivedSeries_one] at h
+      rw [CFSG.derivedSubgroup,
+        show Subgroup.derivedSeries G 1 = _root_.commutator G from Subgroup.derivedSeries_one G] at h
       rw [h, Subgroup.closure_le]
       rintro z ⟨x, hx, y, hy, hxy, rfl⟩
       obtain ⟨c, hc⟩ := isConj_iff.mp hxy

@@ -61,12 +61,12 @@ theorem S_inf_centralizer_m (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3
     · rfl
     · exfalso
       have heq := Subgroup.eq_of_le_of_card_ge (inf_le_left : fr.S ⊓ centralizer ({m} : Set G) ≤
-        fr.S) (by rw [hk', h.card_S]; all_goals norm_num)
+        fr.S) (by rw [hk', h.card_S]; norm_num)
       have hm1 := h.eq_one_of_le_centralizer hmK (heq ▸ inf_le_right)
       rw [hm1, orderOf_one] at hm3
       exact absurd hm3 (by norm_num)
   subst hk1
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hk', h.p11.card_P3bar]; all_goals norm_num)).symm
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hk', h.p11.card_P3bar]; norm_num)).symm
 
 theorem center_R (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3)
     (hmP : m ∈ centralizer (fr.P3bar : Set G)) :

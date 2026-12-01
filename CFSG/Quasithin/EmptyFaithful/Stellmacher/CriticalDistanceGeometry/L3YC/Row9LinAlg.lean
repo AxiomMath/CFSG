@@ -29,7 +29,7 @@ theorem isCompl_eig (Z : Module.End F V) (hZ : Z * Z = 1) :
   constructor
   · rw [Submodule.disjoint_def]
     intro v h1 h2'
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, one_apply_eq_self,
       sub_eq_zero] at h1 h2'
     have : (2 : F) • v = 0 := by
       rw [two_smul]
@@ -40,11 +40,11 @@ theorem isCompl_eig (Z : Module.End F V) (hZ : Z * Z = 1) :
     intro v
     rw [Submodule.mem_sup]
     refine ⟨(2 : F)⁻¹ • (Z v + v), ?_, (2 : F)⁻¹ • (v - Z v), ?_, ?_⟩
-    · simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add,
+    · simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add,
         hZv]
       convert smul_zero ((2 : F)⁻¹) using 2
       abel
-    · simp only [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub,
+    · simp only [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub,
         hZv]
       convert smul_zero ((2 : F)⁻¹) using 2
       abel
@@ -87,10 +87,10 @@ theorem det_of_eig (Z : Module.End F V) (hZ : Z * Z = 1) (a μ : F) (T : Module.
 theorem det_eq_neg_one_pow (Z : Module.End F V) (hZ : Z * Z = 1) :
     LinearMap.det Z = (-1 : F) ^ Module.finrank F (LinearMap.ker (Z + 1)) := by
   have hZp : ∀ x ∈ LinearMap.ker (Z - 1), Z x = (1 : F) • x := fun x hx => by
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
     simpa using hx
   have hZm : ∀ y ∈ LinearMap.ker (Z + 1), Z y = (-1 : F) • y := fun y hy => by
-    simp only [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hy
+    simp only [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hy
     rw [neg_one_smul]
     exact eq_neg_of_add_eq_zero_left hy
   rw [det_of_eig Z hZ (-1) 1 Z hZm hZp, one_pow, one_mul]
@@ -114,7 +114,7 @@ theorem finrank_eig (hV : Module.finrank F V = 3) (Z : Module.End F V) (hZ : Z *
     apply hZ1
     refine LinearMap.ext fun v => ?_
     have : v ∈ LinearMap.ker (Z - 1) := by rw [htop]; trivial
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     simpa using this
   obtain ⟨k, hk⟩ := heven
   have : Module.finrank F (LinearMap.ker (Z + 1)) = 2 := by omega
@@ -216,7 +216,7 @@ theorem scalar_on_plane (W : Submodule F V) [FiniteDimensional F W] (hW : Module
       simp [hCv v hv]
     | succ j ih =>
       intro v hv
-      rw [pow_succ, Module.End.mul_apply, hCv v hv, map_add, map_smul, map_smul,
+      rw [pow_succ, mul_apply_eq_comp, hCv v hv, map_add, map_smul, map_smul,
         ih v hv, ih (N v) (hN v hv), hN2 v hv]
       push_cast
       module
@@ -240,17 +240,17 @@ theorem scalar_on_plane (W : Submodule F V) [FiniteDimensional F W] (hW : Module
 theorem ker_plus_inv (Z T : Module.End F V) (hT : Z * T = T * Z) :
     ∀ v ∈ LinearMap.ker (Z + 1), T v ∈ LinearMap.ker (Z + 1) := by
   intro v hv
-  simp only [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hv ⊢
+  simp only [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hv ⊢
   have h := congrArg (fun f : Module.End F V => f v) hT
-  simp only [Module.End.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [h, ← map_add, hv, map_zero]
 
 theorem ker_minus_inv (Z T : Module.End F V) (hT : Z * T = T * Z) :
     ∀ v ∈ LinearMap.ker (Z - 1), T v ∈ LinearMap.ker (Z - 1) := by
   intro v hv
-  simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hv ⊢
+  simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hv ⊢
   have h := congrArg (fun f : Module.End F V => f v) hT
-  simp only [Module.End.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [h, ← map_sub, hv, map_zero]
 
 omit [CharP F 7] [FiniteDimensional F V] in
@@ -296,11 +296,11 @@ theorem elt_form (hV : Module.finrank F V = 3) (Z G C : Module.End F V) (hZ : Z 
     | zero => intro v hv; simp
     | succ k ih =>
       intro v hv
-      rw [pow_succ, Module.End.mul_apply, hl0 v hv, map_smul, ih v hv, smul_smul, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hl0 v hv, map_smul, ih v hv, smul_smul, pow_succ]
       ring_nf
   have hl7 : l0 ^ 7 = 1 := by
     have h1 := hGpow 7 x hx
-    rw [hG7, Module.End.one_apply] at h1
+    rw [hG7, one_apply_eq_self] at h1
     have h2 : (l0 ^ 7 - 1) • x = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hx0)
   have hl1 : l0 = 1 := by
@@ -331,7 +331,7 @@ theorem elt_form (hV : Module.finrank F V = 3) (Z G C : Module.End F V) (hZ : Z 
   have hcast : ((m + 1 : ℕ) : F) ≠ 0 := by
     rw [← hm]; push_cast; exact pow_ne_zero _ two_ne_zero'
   have hCk : ∀ v ∈ LinearMap.ker (Z + 1), (C ^ (m + 1)) v = v := fun v _ => by
-    rw [← hm, hC, Module.End.one_apply]
+    rw [← hm, hC, one_apply_eq_self]
   obtain ⟨α, hα, hCα⟩ := scalar_on_plane (LinearMap.ker (Z + 1)) hdm N C hNm hCm hNC hN2 w hw hNw m
     hcast hCk
   rw [← hm] at hα
@@ -363,7 +363,7 @@ theorem eq_of_eig (Z C : Module.End F V) (hZ : Z * Z = 1) (α μ : F)
     have : Z q + q = 0 := by simpa using hq
     exact eq_neg_of_add_eq_zero_left this
   rw [map_add, hp p hp', hm q hq]
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self,
     map_add, hZp, hZq]
   match_scalars <;> field_simp <;> ring
 

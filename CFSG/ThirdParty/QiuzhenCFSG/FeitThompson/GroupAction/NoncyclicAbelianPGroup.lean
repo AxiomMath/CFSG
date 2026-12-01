@@ -204,7 +204,7 @@ theorem CFSG.proposition_1_16_b_qgroup
     rw [hn]
     exact hAq.pow_right n
   have hsolv : Group.IsSolvable G := by
-    exact @IsNilpotent.to_isSolvable G inferInstance ((Fact.out : IsPGroup q G).isNilpotent)
+    exact @Group.IsNilpotent.to_isSolvable G inferInstance ((Fact.out : IsPGroup q G).isNilpotent)
   let hfrattini_inv : IsInvariant A G (frattini G) :=
     isInvariant_of_characteristic (A := A) (G := G) (frattini G)
   let _ : MulAction.QuotientAction A (frattini G) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Sp2
 import TauCeti.RepresentationTheory.Unipotent.PowerOrder
+import Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -123,7 +124,7 @@ private theorem eq_zero_of_mem_isotropic_of_mem_blockSpace (hpF : ((3 : ℕ) : F
     omega
   have hxS : (x : V ≃ₗ[F] V) u ∈ W ⊓ blockSpace A D.1 :=
     Submodule.mem_inf.mpr ⟨hWA _ x.2 u huW, blockSpace_invariant A Nat.prime_three hpF hA huD⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨u, huS⟩ : ↥(W ⊓ blockSpace A D.1))
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨u, huS⟩ : ↥(W ⊓ blockSpace A D.1))
     fun h => hu0 (congrArg Subtype.val h)).mp hS1 ⟨_, hxS⟩
   have hxu : (x : V ≃ₗ[F] V) u = c • u := (congrArg Subtype.val hc).symm
   have hpow : ∀ n : ℕ, ((x : V ≃ₗ[F] V) ^ n) u = c ^ n • u := by
@@ -131,7 +132,7 @@ private theorem eq_zero_of_mem_isotropic_of_mem_blockSpace (hpF : ((3 : ℕ) : F
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ' (x : V ≃ₗ[F] V) n, LinearEquiv.mul_apply, ih, map_smul, hxu, smul_smul,
+      rw [pow_succ' (x : V ≃ₗ[F] V) n, mul_apply_eq_comp, ih, map_smul, hxu, smul_smul,
         ← pow_succ c n]
   have hc3 : c ^ 3 = 1 := by
     have h := hpow 3
@@ -193,13 +194,13 @@ theorem eq_bot_of_normalized_two_subgroup [CharP F 2] (hF : ∀ x : F, x ^ 3 = 1
   have hUA : ∀ a ∈ A, ∀ u ∈ U, a u ∈ U := fun a ha u hu => by
     rw [hmemU] at hu ⊢
     intro t ht
-    have h2 : (a * (a⁻¹ * t * a)) u = a u := by rw [LinearEquiv.mul_apply, hu _ (hconj a ha t ht)]
-    rwa [mul_assoc a⁻¹ t a, mul_inv_cancel_left, LinearEquiv.mul_apply] at h2
+    have h2 : (a * (a⁻¹ * t * a)) u = a u := by rw [mul_apply_eq_comp, hu _ (hconj a ha t ht)]
+    rwa [mul_assoc a⁻¹ t a, mul_inv_cancel_left, mul_apply_eq_comp] at h2
   have hUperpA : ∀ a ∈ A, ∀ m ∈ B.orthogonal U, a m ∈ B.orthogonal U := fun a ha m hm => by
     rw [LinearMap.BilinForm.mem_orthogonal_iff] at hm ⊢
     intro n hn
     have h2 : B (a (a⁻¹ n)) (a m) = B (a⁻¹ n) m := hB ⟨a, ha⟩ (a⁻¹ n) m
-    have h3 : a (a⁻¹ n) = n := by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+    have h3 : a (a⁻¹ n) = n := by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     rw [h3] at h2
     rw [h2]
     exact hm _ (hUA _ (A.inv_mem ha) n hn)
@@ -228,7 +229,7 @@ theorem eq_bot_of_normalized_two_subgroup [CharP F 2] (hF : ∀ x : F, x ^ 3 = 1
     let ρ : Representation F ↥T ↥(B.orthogonal U) :=
       LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp
         (restrictAction T.subtype (B.orthogonal U) hUperpT)
-    obtain ⟨w, hw0, hwfix⟩ := Representation.exists_common_fixed_vector_of_isPGroup 2 hT ρ
+    obtain ⟨w, hw0, hwfix⟩ := Representation.exists_common_fixed_vector_of_isPGroup hT ρ
     refine hw0 (Subtype.ext ?_)
     have hwU : (w : V) ∈ U := (hmemU w).mpr fun t ht => by
       have h : ((restrictAction T.subtype (B.orthogonal U) hUperpT ⟨t, ht⟩ w :

@@ -74,12 +74,12 @@ theorem exists_mem_spRadGen_apply_eq_pair (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hgS := spRadGen_le_spFix F hg
   have hgp₁F : g p₁ ∈ spPerp f F := apply_mem_spPerp hgS.1 hgS.2 hp₁F
   have hp'gp₁ : f p' (g p₁) = 1 := by
-    rw [← hgp, TauCeti.BilinForm.mem_isometryGroup_iff.mp hgS.1, hpp₁]
+    rw [← hgp, LinearMap.BilinForm.mem_isometryGroup_iff.mp hgS.1, hpp₁]
   obtain ⟨t, ht, htp⟩ := exists_mem_spRadFix_apply_eq hf hp'F hgp₁F hp₁'F hp'gp₁ hpp₁'
   refine ⟨t * g, mul_mem (spRadFix_le_spRadGen hp'F hp'0 ht) hg, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hgp]
+  · rw [mul_apply_eq_comp, hgp]
     exact ht.1.2.1
-  · rw [LinearEquiv.mul_apply, htp]
+  · rw [mul_apply_eq_comp, htp]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_mem_spRadFix_inv_mul_mem (hf : f.IsAlt) {F : Submodule (ZMod 2) V} {p p₁ : V}
@@ -88,14 +88,14 @@ theorem exists_mem_spRadFix_inv_mul_mem (hf : f.IsAlt) {F : Submodule (ZMod 2) V
     ∃ t ∈ spRadFix f F p, t⁻¹ * g ∈ spFix f (F ⊔ Submodule.span (ZMod 2) {p, p₁}) := by
   have hgp₁F : g p₁ ∈ spPerp f F := apply_mem_spPerp hg.1 hg.2 hp₁F
   have hpgp₁ : f p (g p₁) = 1 := by
-    rw [← hgp, TauCeti.BilinForm.mem_isometryGroup_iff.mp hg.1, hpp₁]
+    rw [← hgp, LinearMap.BilinForm.mem_isometryGroup_iff.mp hg.1, hpp₁]
   obtain ⟨t, ht, htp₁⟩ := exists_mem_spRadFix_apply_eq hf hpF hp₁F hgp₁F hpp₁ hpgp₁
   have htS := spRadFix_le_spFix F p ht
   refine ⟨t, ht, mem_spFix_sup_span_pair.mpr ⟨mul_mem (inv_mem htS) hg, ?_, ?_⟩⟩
-  · rw [LinearEquiv.mul_apply, hgp]
+  · rw [mul_apply_eq_comp, hgp]
     conv_lhs => rw [← ht.1.2.1]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t p
-  · rw [LinearEquiv.mul_apply, ← htp₁]
+  · rw [mul_apply_eq_comp, ← htp₁]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t p₁
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -140,7 +140,7 @@ theorem spFix_le_spRadGen (hf : f.IsAlt) (hnd : f.Nondegenerate) :
     obtain ⟨e, he, hep⟩ := exists_mem_spRadGen_apply_eq hf hnd hF hgpF hpF hgp0 hp0
     have heg : e * g ∈ spFix f F := mul_mem (spRadGen_le_spFix F he) hg
     obtain ⟨t, ht, hty⟩ := exists_mem_spRadFix_inv_mul_mem hf hpF hp₁F hpp₁ heg
-      (by rw [LinearEquiv.mul_apply, hep])
+      (by rw [mul_apply_eq_comp, hep])
     have hK := sup_span_pair_inf_spPerp_eq_bot hf hF hpF hp₁F hpp₁
     have hKdim := finrank_spPerp_sup_span_pair hf hnd hF hpF hp₁F hpp₁
     have hy : t⁻¹ * (e * g) ∈ spRadGen f F :=

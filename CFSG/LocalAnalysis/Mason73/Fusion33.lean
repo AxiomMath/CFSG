@@ -39,7 +39,8 @@ theorem aT_mul_aT (hn : 3 ≤ n) : aT n * aT n = x1T (by omega) := by
   rw [key i, key j]
 
 theorem aT_mem_centralizer_tT (hn : 2 ≤ n) : aT n ∈ centralizer {tT (n := n) (by omega)} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, aT, tT, eq_comm, el_comm_diag_iff hn]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, aT, tT, eq_comm,
+    el_comm_diag_iff hn]
   have : pv ((tP : Fin81.R0) : Perm (Fin 4)) ![ss n, -ss n, ss n, -ss n] =
       ![ss n, -ss n, ss n, -ss n] := by
     funext i
@@ -101,14 +102,13 @@ theorem not_conj_tT_x1T_of_central (hn : 3 ≤ n) {ι : L4Model n →* G}
     (isSylowOf_x1T hn hι hS hxz) (u := ι (tT (by omega))) (h := g) (by rw [← hg]; group)
   have hca : ι (aT n) ∈ (ι.range ⊓ centralizer {ι (tT (by omega))} : Subgroup G) := by
     refine Subgroup.mem_inf.2 ⟨⟨_, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (aT_mem_centralizer_tT (by omega))]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (aT_mem_centralizer_tT (by omega))).map ι
   obtain ⟨⟨b, hb⟩, hbc⟩ := Subgroup.mem_inf.1 (hk _ hca)
   have hbx : b ∈ centralizer {x1T (n := n) (by omega)} := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     apply hι
     rw [map_mul, map_mul, hb]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hbc
+    exact Commute.eq (Subgroup.mem_centralizer_singleton_iff.1 hbc)
   have he : k⁻¹ * ι (x1T (by omega)) * k = ι (b * b) := by
     rw [map_mul, hb, ← aT_mul_aT hn, map_mul]
     group
@@ -163,7 +163,7 @@ theorem not_conj_tT_x1T_of_central (hn : 3 ≤ n) {ι : L4Model n →* G}
 @[expose] def restrictCentralizer (ι : L4Model n →* G) (hn : 2 ≤ n) :
     L4Model n →* centralizer {ι (zT (n := n) (by omega))} :=
   ι.codRestrict _ fun t => Subgroup.mem_centralizer_singleton_iff.2 (by
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 (zT_mem_center hn) t])
+    rw [commute_iff_eq, ← map_mul, ← map_mul, Subgroup.mem_center_iff.1 (zT_mem_center hn) t])
 
 omit [Finite G] in
 theorem restrictCentralizer_injective {ι : L4Model n →* G} (hι : Function.Injective ι)

@@ -57,7 +57,7 @@ private lemma r925_range_le_toGL {K : Type} [Group K] (hK : commutator K = ⊤)
   have hker : ((Matrix.GeneralLinearGroup.det :
       GL (Fin 2) (ZMod p) →* (ZMod p)ˣ).comp ψ).ker = ⊤ := by
     rw [eq_top_iff, ← hK]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have h1 : (Matrix.GeneralLinearGroup.det (ψ k) : ZMod p) = 1 := by
     have hmem : k ∈ ((Matrix.GeneralLinearGroup.det :
         GL (Fin 2) (ZMod p) →* (ZMod p)ˣ).comp ψ).ker := by
@@ -292,7 +292,7 @@ private lemma r925_card_of_isL3Five {X : Type} [Group X] (h : IsL3Five X) :
 private lemma r925_isSimpleGroup_of_isAlt {X : Type} [Group X] (h : IsAlt X 5) :
     IsSimpleGroup X := by
   obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   exact e.isSimpleGroup
 
 private lemma r925_card_of_isAlt {X : Type} [Group X] (h : IsAlt X 5) :

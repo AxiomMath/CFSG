@@ -47,7 +47,7 @@ theorem normal_borel_saturation
     exact m.2
   have hnorm : ∀ g ∈ adjointGroup τ K, ∀ x ∈ M', g * x * g⁻¹ ∈ M' := by
     rintro g hg _ ⟨m, hm, rfl⟩
-    exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance m hm ⟨g, hg⟩, rfl⟩
+    exact ⟨⟨g, hg⟩ * m * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem (H := M) m hm ⟨g, hg⟩, rfl⟩
   have hBN : borelGroup τ K ≤ Subgroup.normalizer (M' : Set (ModGL τ K)) := fun b hb =>
     Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => hnorm b (hBC hb) x hx, fun hx => by
       have := hnorm b⁻¹ (inv_mem (hBC hb)) _ hx

@@ -155,9 +155,9 @@ theorem fixedSpace_invariant {U : Subgroup (LinearMap.GeneralLinearGroup k V)}
   have h := hv _ hu'
   have : (u : V →ₗ[k] V) ((m : V →ₗ[k] V) v) =
       (m : V →ₗ[k] V) (((m⁻¹ * u * m : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) v) := by
-    simp only [Units.val_mul, Module.End.mul_apply]
-    rw [← Module.End.mul_apply (m : V →ₗ[k] V), ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
+    rw [← mul_apply_eq_comp (m : V →ₗ[k] V), ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   rw [this, h]
 
 theorem exists_fixed_ne_zero [Finite k] [FiniteDimensional k V] {p : ℕ} [hp : Fact p.Prime]
@@ -533,7 +533,7 @@ theorem eq_of_nonquasisimple_finrank_three {p : ℕ} [Fact p.Prime] [CharP k p]
       have := congrArg Units.val (MonoidHom.mem_ker.mp hx)
       rwa [hρ, MonoidHom.coe_toHomUnits, Units.val_one] at this
     have := LinearMap.congr_fun hx' (Submodule.Quotient.mk ⟨v, Submodule.mem_top⟩)
-    rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, Module.End.one_apply,
+    rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, one_apply_eq_self,
       Submodule.Quotient.eq] at this
     exact this
   ·
@@ -557,7 +557,7 @@ theorem eq_of_nonquasisimple_finrank_three {p : ℕ} [Fact p.Prime] [CharP k p]
       have := congrArg Units.val (MonoidHom.mem_ker.mp hx)
       rwa [hρ, MonoidHom.coe_toHomUnits, Units.val_one] at this
     have := LinearMap.congr_fun hx' (Submodule.Quotient.mk ⟨w, hw⟩)
-    rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, Module.End.one_apply,
+    rw [CFSG.LinearAlgebra.SteinbergBQ.segRep_mk, one_apply_eq_self,
       Submodule.Quotient.eq] at this
     have h0 : ((x : LinearMap.GeneralLinearGroup k V) : V →ₗ[k] V) w - w ∈
         (⊥ : Submodule k V) := this

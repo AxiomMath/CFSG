@@ -55,7 +55,7 @@ variable (qA : QuadraticForm K A)
   mul_mem' := by
     rintro g h ⟨hg, hgf⟩ ⟨hh, hhf⟩
     refine ⟨mul_mem hg hh, fun c hc => ?_⟩
-    rw [LinearEquiv.mul_apply, hhf c hc, hgf c hc]
+    rw [mul_apply_eq_comp, hhf c hc, hgf c hc]
   one_mem' := ⟨one_mem _, fun c _ => rfl⟩
   inv_mem' := by
     rintro g ⟨hg, hgf⟩
@@ -117,7 +117,7 @@ theorem Bshort_comm_torH [Finite K] [CharP K 2] [FiniteDimensional K A] (hK : �
     · have : ¬ TrivOn (Sk K r k) c := fun h => hc ((trivOn_Sk_iff hK c).1 h)
       rw [hv c this, mul_zero]
   refine ext_frame_tail (fun c => ?_) (fun a => ?_)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp]
     by_cases hc : coordIdx c = k
     · have hcW : hypVec K A c ∈ Wsub (K := K) (A := A) (Sk K r k) :=
         hypVec_mem_Wsub ((trivOn_Sk_iff hK c).2 hc)
@@ -125,7 +125,7 @@ theorem Bshort_comm_torH [Finite K] [CharP K 2] [FiniteDimensional K A] (hK : �
       have hgW := ((supp_Wsub (S := Sk K r k) hgO (Bshort_fix_Sk hK hg)) (hypVec K A c)).1 hcW
       rw [hW _ hgW]
     · rw [hg.2 c hc, torH_hypVec, map_smul, hg.2 c hc]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, torH_snd_zero]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, torH_snd_zero]
     have hgW := ((supp_Wsub (S := Sk K r k) hgO (Bshort_fix_Sk hK hg)) ((0 : Fin r ⊕ Fin r → K), a)).1
       (tail_mem_Wsub a)
     rw [hW _ hgW]

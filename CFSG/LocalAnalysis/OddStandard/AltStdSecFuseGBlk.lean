@@ -162,8 +162,12 @@ theorem tabB_trSum_eq_sum {D : Type*} [Group D] [Fintype D] {R : Type*} [CommSem
 theorem tabB_W1_cases (x : W 1) : x = 1 ∨ x = cc 1 :=
   eq_one_or_cc 1 le_rfl x (fun b => W_one_comm b x) (W_one_sq x)
 
+/-- `W 1` is the wreath product `Z2 wr Z2`, a finite group, hence a `Fintype`; this
+instance is used by `tabB_W1_univ` and its consequences. -/
+noncomputable instance AltStdSecFuseGBlk_fintypeW1 : Fintype (W 1) := Fintype.ofFinite _
+
 open scoped Classical in
-theorem tabB_W1_univ [Fintype (W 1)] : (Finset.univ : Finset (W 1)) = {1, cc 1} := by
+theorem tabB_W1_univ : (Finset.univ : Finset (W 1)) = {1, cc 1} := by
   ext x
   simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
   exact tabB_W1_cases x
@@ -177,7 +181,6 @@ theorem wtB_one_cc (j : Fin 3) : wtB 1 j (cc 1) = 1 :=
 theorem tabB_one_one :
     tabB 1 1 = eR 0 + eR 1 + eR 2 + eR 0 * eR 1 * eR 2 := by
   classical
-  have : Fintype (W 1) := Fintype.ofFinite _
   rw [tabB, tabB_trSum_eq_sum, tabB_W1_univ]
   have h1 : (1 : W 1) ≠ cc 1 := (cc_ne_one 1 le_rfl).symm
   have h2 : cc 1 ≠ (1 : W 1) := cc_ne_one 1 le_rfl
@@ -188,7 +191,6 @@ theorem tabB_one_one :
 
 theorem tabB_one_cc : tabB 1 (cc 1) = 1 + sigR := by
   classical
-  have : Fintype (W 1) := Fintype.ofFinite _
   rw [tabB, tabB_trSum_eq_sum, tabB_W1_univ]
   have h1 : (1 : W 1) ≠ cc 1 := (cc_ne_one 1 le_rfl).symm
   have h3 : cc 1 * cc 1 = (1 : W 1) := cc_sq 1 le_rfl

@@ -26,22 +26,24 @@ omit [Finite G] in
 theorem T_le_kuN (h : KuHyp G T M H P z) : T ≤ kuN P H :=
   h.tH.trans h.H_le_kuN
 
-theorem M_inf_normalizer_V2_le_kuN [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) :
+theorem M_inf_normalizer_V2_le_kuN (h : KuHyp G T M H P z)
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) :
     M ⊓ Subgroup.normalizer (kuV2 T M : Set G) ≤ kuN P H :=
-  h.M_inf_normalizer_V2_le_normalizer_kuA
+  h.M_inf_normalizer_V2_le_normalizer_kuA hCard hComm hEq hTC hV2W
 
-theorem kuA_comm [KuLeaf LeafIsMulCommutativeKuA]
-    (h : KuHyp G T M H P z) {x y : G} (hx : x ∈ kuA P H) (hy : y ∈ kuA P H) :
+theorem kuA_comm (h : KuHyp G T M H P z) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    {x y : G} (hx : x ∈ kuA P H) (hy : y ∈ kuA P H) :
     x * y = y * x := by
   have hc : ∀ a b : ↥(kuA P H), a * b = b * a :=
-    fun a b => h.isMulCommutative_kuA.is_comm.comm a b
+    fun a b => (h.isMulCommutative_kuA hComm).is_comm.comm a b
   exact congrArg Subtype.val (hc ⟨x, hx⟩ ⟨y, hy⟩)
 
-theorem M_inf_kuN_eq [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) :
+theorem M_inf_kuN_eq (h : KuHyp G T M H P z)
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) :
     M ⊓ kuN P H = M ⊓ Subgroup.normalizer (kuV2 T M : Set G) := by
   apply le_antisymm
   · rintro g ⟨hgM, hgN⟩
@@ -51,15 +53,15 @@ theorem M_inf_kuN_eq [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
       rw [h.mNorm] at this
       exact this
     refine ⟨hgM, Subgroup.mem_normalizer_iff.mpr fun x => ?_⟩
-    rw [← h.kuA_inf_pCore_M]
+    rw [← h.kuA_inf_pCore_M hEq hTC hV2W]
     simp only [Subgroup.mem_inf]
     exact and_congr (Subgroup.mem_normalizer_iff.mp hgN' x)
       (Subgroup.mem_normalizer_iff.mp hgV x)
   · intro g hg
-    exact ⟨hg.1, h.M_inf_normalizer_V2_le_kuN hg⟩
+    exact ⟨hg.1, h.M_inf_normalizer_V2_le_kuN hCard hComm hEq hTC hV2W hg⟩
 
-theorem centralizer_kuA_eq [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCentralizerKuA]
-    (h : KuHyp G T M H P z) :
+theorem centralizer_kuA_eq (h : KuHyp G T M H P z) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) :
     Subgroup.centralizer (kuA P H : Set G) = kuA P H := by
   apply le_antisymm
   · intro g hg
@@ -69,11 +71,11 @@ theorem centralizer_kuA_eq [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCent
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp hg z hzA).symm)
     have hmem : g ∈ H ⊓ Subgroup.centralizer (kuA P H : Set G) := ⟨hgz, hg⟩
-    rwa [h.H_inf_centralizer_kuA] at hmem
+    rwa [h.H_inf_centralizer_kuA hHC] at hmem
   · intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact (h.kuA_comm hy hx)
+    exact h.kuA_comm hComm hy hx
 
 end KuHyp
 

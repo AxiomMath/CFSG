@@ -52,7 +52,7 @@ theorem commutator_sl2_eq : commutator SL2F2 = sl2A3 := by
 
 instance : Group.IsSolvable SL2F2 := by
   refine ⟨⟨2, ?_⟩⟩
-  rw [derivedSeries_succ, derivedSeries_one, commutator_sl2_eq]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, commutator_sl2_eq]
   rw [eq_bot_iff, Subgroup.commutator_le]
   have key : ∀ x y : SL2F2, x ^ 3 = 1 → y ^ 3 = 1 → ⁅x, y⁆ = 1 := by decide
   exact fun x hx y hy => (Subgroup.mem_bot).2 (key x y hx hy)

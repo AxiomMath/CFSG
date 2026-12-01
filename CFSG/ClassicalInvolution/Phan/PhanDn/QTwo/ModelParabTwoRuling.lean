@@ -188,18 +188,18 @@ theorem qTwo_isometry_coordinate_correction (hK : Nat.card K = 4)
     · refine ⟨false, true, fun a w => ?_⟩
       ext i
       fin_cases i <;>
-        simp only [h01, Fin.mk_zero, Fin.mk_one, Fin.isValue, Bool.false_eq_true, ↓reduceIte, one_mul, LinearEquiv.mul_apply, hfu, hfv, tauAt_apply, Pi.smul_apply,
+        simp only [h01, Fin.mk_zero, Fin.mk_one, Fin.isValue, Bool.false_eq_true, ↓reduceIte, one_mul, mul_apply_eq_comp, hfu, hfv, tauAt_apply, Pi.smul_apply,
           E.isUnitary.invol] <;> ring
     · refine ⟨true, false, fun a w => ?_⟩
       ext i
       fin_cases i <;>
         simp only [h10, Fin.mk_zero, Fin.mk_one, Fin.isValue, Bool.false_eq_true, ↓reduceIte, mul_one,
-          LinearEquiv.mul_apply, hfu, hfv, tauAt_apply, Pi.smul_apply,
+          mul_apply_eq_comp, hfu, hfv, tauAt_apply, Pi.smul_apply,
           E.isUnitary.invol] <;> ring
     · refine ⟨true, true, fun a w => ?_⟩
       ext i
       fin_cases i <;>
-        simp only [h01, h10, Fin.mk_zero, Fin.mk_one, Fin.isValue, ↓reduceIte, LinearEquiv.mul_apply, hfu, hfv, tauAt_apply, Pi.smul_apply,
+        simp only [h01, h10, Fin.mk_zero, Fin.mk_one, Fin.isValue, ↓reduceIte, mul_apply_eq_comp, hfu, hfv, tauAt_apply, Pi.smul_apply,
           E.isUnitary.invol] <;> ring
   rcases qTwo_isometry_permutes_axes E hK hg with h | h
   · exact axis hg h.1 h.2
@@ -215,9 +215,9 @@ theorem qTwo_isometry_coordinate_correction (hK : Nat.card K = 4)
     intro w
     simp [Qn_apply, Fin.sum_univ_two, hs0, hs1, add_comm]
   have hf0 (a : K) : (s * g) (Pi.single 0 a) 1 = 0 := by
-    simpa only [LinearEquiv.mul_apply, hs1] using h.1 a
+    simpa only [mul_apply_eq_comp, hs1] using h.1 a
   have hf1 (a : K) : (s * g) (Pi.single 1 a) 0 = 0 := by
-    simpa only [LinearEquiv.mul_apply, hs0] using h.2 a
+    simpa only [mul_apply_eq_comp, hs0] using h.2 a
   obtain ⟨b₀, b₁, hcorr⟩ := axis
     ((TauCeti.QuadraticMap.orthogonalGroup (Qn E 2)).mul_mem hsO hg) hf0 hf1
   refine ⟨b₀, b₁, fun a w => ?_⟩

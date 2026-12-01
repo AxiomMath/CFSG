@@ -186,7 +186,7 @@ theorem exists_psi5
     have h1 : Nat.card S = Nat.card φ.range :=
       Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv
     have h2 := hφsyl.card_eq
-    rw [Subgroup.card_top, card_A9, Nat.factorization_def _ Nat.prime_two] at h2
+    rw [Subgroup.card_top, card_A9] at h2
     rw [h1, h2]
     decide +kernel
   have hidx : (T.subgroupOf S).index = 2 := by

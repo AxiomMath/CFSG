@@ -18,7 +18,7 @@ variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm
 
 private theorem oma2_t3 (ht3 : t ^ 3 = 1) (v : V) : t (t (t v)) = v := by
   have h : (t ^ 3) v = v := LinearEquiv.congr_fun ht3 v
-  rwa [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at h
 
 private theorem oma2_tt [CharP F 2] (ht3 : t ^ 3 = 1) (htU : ∀ u ∈ U, t u ∈ U)
     (htfix : ∀ u ∈ U, t u = u → u = 0) {u : V} (hu : u ∈ U) : t (t u) = u + t u := by

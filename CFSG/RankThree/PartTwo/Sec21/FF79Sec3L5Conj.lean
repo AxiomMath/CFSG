@@ -34,9 +34,11 @@ theorem map_cen_mulEquiv (φ : G ≃* G') (x : G) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
+    rw [commute_iff_eq]
     have := congrArg φ h
     simpa using this
   · intro h
+    rw [commute_iff_eq] at h
     apply φ.injective
     simpa using h
 

@@ -106,7 +106,7 @@ theorem sl2Diag_mul_sl2Up_mul_inv (a : Fˣ) (c : F) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals simp [sl2Diag, sl2Up, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
+  field_simp
 
 theorem sl2Diag_mul_sl2Lo_mul_inv (a : Fˣ) (c : F) :
     sl2Diag a * sl2Lo c * (sl2Diag a)⁻¹ = sl2Lo (((a⁻¹ : Fˣ) : F) ^ 2 * c) := by
@@ -121,7 +121,7 @@ theorem sl2Diag_mul_sl2Lo_mul_inv (a : Fˣ) (c : F) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals simp [sl2Diag, sl2Lo, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
+  field_simp
 
 theorem sl2Diag_conj_mem_sl2U (a : Fˣ) {g : SpecialLinearGroup (Fin 2) F} (hg : g ∈ sl2U F) :
     sl2Diag a * g * (sl2Diag a)⁻¹ ∈ sl2U F := by

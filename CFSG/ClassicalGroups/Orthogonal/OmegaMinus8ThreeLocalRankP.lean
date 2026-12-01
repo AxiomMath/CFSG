@@ -14,7 +14,7 @@ variable {K : Type} [Field K] {b c : K}
 theorem planeExtend_commute_planeExtend_of_ne {i j : Fin 3} (hij : i ≠ j)
     (g h : (K × K) ≃ₗ[K] (K × K)) : Commute (planeExtend K i g) (planeExtend K j h) := by
   refine LinearEquiv.ext fun x => Prod.ext (funext fun k => ?_) rfl
-  simp only [LinearEquiv.mul_apply, planeExtend_apply]
+  simp only [mul_apply_eq_comp, planeExtend_apply]
   by_cases hki : k = i
   · subst hki
     simp [Function.update_of_ne hij]

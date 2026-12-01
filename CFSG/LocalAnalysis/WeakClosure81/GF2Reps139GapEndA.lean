@@ -15,7 +15,8 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 theorem gapEndSp62_holds : GapEndSp62 := by
   intro W _ _ hW L hL hirr hcard
   have hrk : rk ↥(⊤ : Subgroup W) = 8 := by
-    rw [rk, Subgroup.card_top, hcard, padicValNat.prime_pow]
+    rw [rk, Subgroup.card_top, hcard]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   refine (Subgroup.eq_bot_iff_forall _).2 fun c hc => ?_
   rw [Subgroup.mem_centralizer_iff] at hc
   exact rSp6SpinCent_holds rSp6SpinUnique_holds W hW L hL hrk hirr c fun h hh => (hc h hh).symm

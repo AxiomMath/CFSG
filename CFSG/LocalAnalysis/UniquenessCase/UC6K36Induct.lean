@@ -62,8 +62,8 @@ theorem false_of_commutative_perfect {H : Subgroup G} (hP : Group.IsPerfect H) [
     (hc : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) : False := by
   have : Group.IsPerfect H := hP
   have : IsMulCommutative H := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
-  have : Subsingleton H := inferInstance
-  exact (not_subsingleton H) inferInstance
+  have hsub : Subsingleton H := Group.IsPerfect.subsingleton_of_isMulCommutative
+  exact (not_subsingleton H) hsub
 
 omit [Finite G] in
 theorem false_of_isQuasisimple_sup {K L₁ L₂ : Subgroup G} (hq : CFSG.IsQuasisimple K) (hsup : K = L₁ ⊔ L₂)

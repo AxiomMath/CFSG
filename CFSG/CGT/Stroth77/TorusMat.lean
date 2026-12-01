@@ -55,14 +55,14 @@ theorem entryHom_intCast (M : IntMat) (hM : Compat k M) (i j : Fin 3) (z : ℤ) 
   simp [entryHom, ZMod.lift_coe, zmultiplesHom_apply, zsmul_eq_mul]
 
 @[expose] def matAct (k : Fin 3 → ℕ) (M : IntMat) (hM : Compat k M) : Torus k →+ Torus k :=
-  _root_.AddMonoidHom.pi fun i =>
+  AddMonoidHom.pi fun i =>
     ∑ j, (entryHom k M hM i j).comp (Pi.evalAddMonoidHom (fun j => ZMod (2 ^ k j)) j)
 
 theorem matAct_apply (M : IntMat) (hM : Compat k M) (x : Torus k) (i : Fin 3) :
     matAct k M hM x i = ∑ j, entryHom k M hM i j (x j) := by
   show (∑ j, (entryHom k M hM i j).comp
     (Pi.evalAddMonoidHom (fun j => ZMod (2 ^ k j)) j)) x = _
-  simp
+  simp [AddMonoidHom.finsetSum_apply]
 
 theorem torus_hom_ext {A : Type*} [AddCommMonoid A] (f g : Torus k →+ A)
     (h : ∀ (j : Fin 3) (z : ℤ), f (Pi.single j (z : ZMod (2 ^ k j))) =

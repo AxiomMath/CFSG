@@ -29,7 +29,7 @@ private theorem znn_pow_apply_of_smul_id {z : U ≃ₗ[ZMod p] U} {ζ : ZMod p}
         simpa using congrArg (fun f : U →ₗ[ZMod p] U => f w) hz
       calc
         (z ^ (n + 1)) w = z ((z ^ n) w) := by
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
         _ = z ((ζ ^ n) • w) := by rw [ih]
         _ = (ζ ^ n) • z w := by rw [LinearEquiv.map_smul]
         _ = (ζ ^ n) • (ζ • w) := by rw [hz_apply]
@@ -257,11 +257,11 @@ private theorem znn_zeta_data (hn : 4 ≤ Module.finrank (ZMod p) U) (hirr : Abs
         f ((g : U ≃ₗ[ZMod p] U) ((h : U ≃ₗ[ZMod p] U) v))) hζ
     calc (h : U ≃ₗ[ZMod p] U) ((g : U ≃ₗ[ZMod p] U) v)
         = ((h * g * h⁻¹ : A) : U ≃ₗ[ZMod p] U) ((h : U ≃ₗ[ZMod p] U) v) := by
-          simp [Subgroup.coe_mul, LinearEquiv.mul_apply]
+          simp [Subgroup.coe_mul]
       _ = ((z * g : A) : U ≃ₗ[ZMod p] U) ((h : U ≃ₗ[ZMod p] U) v) := by
           rw [hzconj]
       _ = ζ • (g : U ≃ₗ[ZMod p] U) ((h : U ≃ₗ[ZMod p] U) v) := by
-          rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+          rw [Subgroup.coe_mul, mul_apply_eq_comp]
           exact hzlin
   exact ⟨ζ, hζ1, hζpow, hconj⟩
 
@@ -342,7 +342,7 @@ private theorem znn_case_order_two (hp : p ≠ 2) (hn : 4 ≤ Module.finrank (ZM
     have hneg : (-1 : ZMod p) • ((t' * tA : A) : U ≃ₗ[ZMod p] U)
         ((h : U ≃ₗ[ZMod p] U) v) = -((t' * tA : A) : U ≃ₗ[ZMod p] U)
         ((h : U ≃ₗ[ZMod p] U) v) := neg_one_smul (ZMod p) _
-    rw [hneg, Subgroup.coe_mul, LinearEquiv.mul_apply] at hh
+    rw [hneg, Subgroup.coe_mul, mul_apply_eq_comp] at hh
     simpa using hh
   have hne_lin : (tA : U ≃ₗ[ZMod p] U) ≠ (t' : U ≃ₗ[ZMod p] U) :=
     fun h => hne (Subtype.ext h)
@@ -370,7 +370,7 @@ private theorem znn_case_order_three (hp : p ≠ 2) (hn : 4 ≤ Module.finrank (
     intro v
     have hh := hconj v
     rw [hg_eq] at hh
-    simpa [LinearEquiv.mul_apply] using hh
+    simpa [mul_apply_eq_comp] using hh
   have hle := finrank_le_three_of_apply_mul_eq_smul hp ht ht' hζ1 hζ2 hconj'
   omega
 

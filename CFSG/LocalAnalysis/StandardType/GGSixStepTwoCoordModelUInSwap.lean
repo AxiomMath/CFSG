@@ -109,7 +109,7 @@ theorem exists_swapEnd {U₁ U₂ : Submodule K (Fin n → K)} (hnd₁ : NondegO
   refine ⟨σ, ?_, hσ₁, hσθ, hσ₀, fun v w => ?_⟩
   · refine LinearMap.ext fun v => ?_
     obtain ⟨v₁, hv₁, v₂, hv₂, z, hz₁, hz₂, rfl⟩ := exists_decomp₃ hnd₁ hnd₂ horth v
-    rw [Module.End.mul_apply, Module.End.one_apply, map_add, map_add, map_add, map_add, hσ₁ v₁ hv₁,
+    rw [mul_apply_eq_comp, one_apply_eq_self, map_add, map_add, map_add, map_add, hσ₁ v₁ hv₁,
       hσθ v₁ hv₁, hσσ₂ v₂ hv₂, hσ₀ z hz₁ hz₂, hσ₀ z hz₁ hz₂]
   · obtain ⟨v₁, hv₁, v₂, hv₂, z, hz₁, hz₂, rfl⟩ := exists_decomp₃ hnd₁ hnd₂ horth v
     obtain ⟨w₁, hw₁, w₂, hw₂, z', hz₁', hz₂', rfl⟩ := exists_decomp₃ hnd₁ hnd₂ horth w
@@ -192,15 +192,15 @@ theorem exists_classSwap (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {i j 
   have hbjm : ∀ w ∈ U₂, lin (F.b j ^ m) w ∈ U₂ :=
     rng_inv hA (F.y_mem j) (A.pow_mem (F.b_mem j) m)
   have hxU₁ : ∀ u ∈ U₁, lin x u = lin (F.b i) u := fun u hu => by
-    rw [hx, lin_mul, Module.End.mul_apply, hbjU₁ u hu]
+    rw [hx, lin_mul, mul_apply_eq_comp, hbjU₁ u hu]
   have hxU₂ : ∀ w ∈ U₂, lin x w = lin (F.b j ^ m) w := fun w hw => by
-    rw [hx, lin_mul, Module.End.mul_apply, hbiU₂ _ (hbjm w hw)]
+    rw [hx, lin_mul, mul_apply_eq_comp, hbiU₂ _ (hbjm w hw)]
   have hinv₁ : ∀ u ∈ U₁, lin x u ∈ U₁ := rng_inv hA (F.y_mem i) hxA
   have hinv₂ : ∀ u ∈ U₂, lin x u ∈ U₂ := rng_inv hA (F.y_mem j) hxA
   have hxW : ∀ z ∈ U₁.orthogonalBilin (stdHermForm h n),
       z ∈ U₂.orthogonalBilin (stdHermForm h n) → lin x z = z := by
     intro z hz₁ hz₂
-    rw [hx, lin_mul, Module.End.mul_apply, lin_pow_apply_of_fix (F.b_off j z hz₂) m,
+    rw [hx, lin_mul, mul_apply_eq_comp, lin_pow_apply_of_fix (F.b_off j z hz₂) m,
       F.b_off i z hz₁]
   have hmin₁ : ∀ W : Submodule K (Fin n → K), W ≤ U₁ → W ≠ ⊥ →
       NondegOn (stdHermForm h n) W → (∀ w ∈ W, lin x w ∈ W) → W = U₁ := by
@@ -243,18 +243,18 @@ theorem exists_classSwap (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {i j 
   · apply lin_injective
     rw [lin_mul, hσ, hσσ, lin_one]
   · refine hext _ _ (fun u hu => ?_) (fun u hu => ?_) fun z hz₁ hz₂ => ?_
-    · rw [lin_mul σ x, lin_mul x σ, Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul σ x, lin_mul x σ, mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσ₁ _ (hinv₁ u hu), hθx' u hu, hσ₁ u hu]
-    · rw [lin_mul σ x, lin_mul x σ, Module.End.mul_apply, Module.End.mul_apply, hσ, ← hθx' u hu,
+    · rw [lin_mul σ x, lin_mul x σ, mul_apply_eq_comp, mul_apply_eq_comp, hσ, ← hθx' u hu,
         hσθ _ (hinv₁ u hu), hσθ u hu]
-    · rw [lin_mul σ x, lin_mul x σ, Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul σ x, lin_mul x σ, mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hxW z hz₁ hz₂, hσ₀ z hz₁ hz₂, hxW z hz₁ hz₂]
   · refine hext _ _ (fun u hu => ?_) (fun u hu => ?_) fun z hz₁ hz₂ => ?_
-    · rw [lin_mul (σ * F.b i) σ, lin_mul σ (F.b i), Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul (σ * F.b i) σ, lin_mul σ (F.b i), mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσ₁ u hu, hbiU₂ _ (hθU u hu), hσθ u hu, hbjU₁ u hu]
-    · rw [lin_mul (σ * F.b i) σ, lin_mul σ (F.b i), Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul (σ * F.b i) σ, lin_mul σ (F.b i), mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσθ u hu, ← hxU₁ u hu, hσ₁ _ (hinv₁ u hu), hθx' u hu, hxU₂ _ (hθU u hu)]
-    · rw [lin_mul (σ * F.b i) σ, lin_mul σ (F.b i), Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul (σ * F.b i) σ, lin_mul σ (F.b i), mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσ₀ z hz₁ hz₂, F.b_off i z hz₁, hσ₀ z hz₁ hz₂, lin_pow_apply_of_fix (F.b_off j z hz₂) m]
   · have hbkW : ∀ z ∈ U₁.orthogonalBilin (stdHermForm h n),
         z ∈ U₂.orthogonalBilin (stdHermForm h n) →
@@ -269,11 +269,11 @@ theorem exists_classSwap (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {i j 
         rw [← lin_b_apply_of_ne F hkj ha, isometry_lin h]
         exact (Submodule.mem_orthogonalBilin.mp hz₂) a ha
     refine hext _ _ (fun u hu => ?_) (fun u hu => ?_) fun z hz₁ hz₂ => ?_
-    · rw [lin_mul (σ * F.b k) σ, lin_mul σ (F.b k), Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul (σ * F.b k) σ, lin_mul σ (F.b k), mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσ₁ u hu, lin_b_apply_of_ne F hkj (hθU u hu), hσθ u hu, lin_b_apply_of_ne F hki hu]
-    · rw [lin_mul (σ * F.b k) σ, lin_mul σ (F.b k), Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul (σ * F.b k) σ, lin_mul σ (F.b k), mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσθ u hu, lin_b_apply_of_ne F hki hu, hσ₁ u hu, lin_b_apply_of_ne F hkj (hθU u hu)]
-    · rw [lin_mul (σ * F.b k) σ, lin_mul σ (F.b k), Module.End.mul_apply, Module.End.mul_apply, hσ,
+    · rw [lin_mul (σ * F.b k) σ, lin_mul σ (F.b k), mul_apply_eq_comp, mul_apply_eq_comp, hσ,
         hσ₀ z hz₁ hz₂, hσ₀ _ (hbkW z hz₁ hz₂).1 (hbkW z hz₁ hz₂).2]
 
 theorem classSwap_b_right (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {i j : Fin F.r}

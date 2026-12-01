@@ -110,13 +110,13 @@ lemma recover_A :
 
 lemma c_normal_generates (N : Subgroup H0) [N.Normal] (hc : c ∈ N) : N = ⊤ := by
   have hU1 : U1 * c * U1⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem (H := N) (inferInstance : N.Normal) c hc U1
+    Subgroup.Normal.conj_mem (H := N) c hc U1
   have hU2 : U2 * c * U2⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem (H := N) (inferInstance : N.Normal) c hc U2
+    Subgroup.Normal.conj_mem (H := N) c hc U2
   have hU3 : U3 * c * U3⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem (H := N) (inferInstance : N.Normal) c hc U3
+    Subgroup.Normal.conj_mem (H := N) c hc U3
   have hU4 : U4 * c * U4⁻¹ ∈ N :=
-    Subgroup.Normal.conj_mem (H := N) (inferInstance : N.Normal) c hc U4
+    Subgroup.Normal.conj_mem (H := N) c hc U4
   have hA : A ∈ N := by
     rw [recover_A]
     exact N.mul_mem (N.mul_mem (N.mul_mem hU1 hU2) hU3) hU4
@@ -136,8 +136,8 @@ lemma factorization_card_M23_at_23 :
   have : Fact (Nat.Prime 23) := ⟨by norm_num⟩
   rw [Nat.factorization_def _ (by norm_num : Nat.Prime 23)]
   rw [show (10200960 : ℕ) = 23 * 443520 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat_self,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.Prime.multiplicity_self,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem isSimpleGroup_H0 : IsSimpleGroup H0 := by
   let : Fact (Nat.Prime 23) := ⟨by norm_num⟩

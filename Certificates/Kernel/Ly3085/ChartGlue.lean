@@ -195,14 +195,14 @@ theorem chart_tree {KX PT WT GT WC PI PJ SG : ℕ → ℕ} {n nc : ℕ} {G0 G1 :
   refine ⟨hcan, fun i hi hi0 => ⟨((hs i hi).2.2.2.2 hi0).1, ((hs i hi).2.2.2.2 hi0).2.1,
     h1 i hi hi0⟩, h2⟩
 
-theorem root_space [LySeed]
-    {KX PT PI PJ : ℕ → ℕ} {nc UT : ℕ} {g : J}
+theorem root_space (hseed : LySeed)
+    {KX PT PI PJ : ℕ → ℕ} {nc UT : ℕ} {g : J hseed}
     (hcan0 : LCanon 12 7 111 (getRec KX 9324 0) ∧ chartOf (getRec PT 32 0) < nc)
     (hpi : tabPI CFSG.KD.LyOm.BC PI PJ nc = true) (hnc : nc ≤ 8)
-    (cUT : LCanon 12 7 111 UT) (eUT : blkM UT = (mat g * lyU)ᵀ)
+    (cUT : LCanon 12 7 111 UT) (eUT : blkM UT = (mat hseed g * lyU)ᵀ)
     (h : rootOK CFSG.KD.LyOm.BC KX PT PI (bMul CFSG.KD.LyOm.BC UT CFSG.KD.LyOm.T) = true) :
     rs (blkM (getRec KX 9324 0) * bigM (PJ (chartOf (getRec PT 32 0))) * TIm) =
-      rs (mat g * lyU)ᵀ := by
+      rs (mat hseed g * lyU)ᵀ := by
   unfold rootOK at h
   set c := chartOf (getRec PT 32 0)
   have hP := tabPI_sound hpi c (by omega) hcan0.2
@@ -216,25 +216,25 @@ theorem root_space [LySeed]
   have hs := sameSpanL_sound hBC hcan0.1 b2.1 h
   rw [b2.2, b1.2, eUT] at hs
   set N := blkM (getRec KX 9324 0)
-  have e : (mat g * lyU)ᵀ = lastCols ((mat g * lyU)ᵀ * Tm * bigM (PI c)) *
+  have e : (mat hseed g * lyU)ᵀ = lastCols ((mat hseed g * lyU)ᵀ * Tm * bigM (PI c)) *
       (N * bigM (PJ c) * TIm) := by
-    calc (mat g * lyU)ᵀ = (mat g * lyU)ᵀ * Tm * (bigM (PI c) * bigM (PJ c)) * TIm := by
+    calc (mat hseed g * lyU)ᵀ = (mat hseed g * lyU)ᵀ * Tm * (bigM (PI c) * bigM (PJ c)) * TIm := by
           rw [eP, Matrix.mul_one, Matrix.mul_assoc, t_facts.1, Matrix.mul_one]
-      _ = ((mat g * lyU)ᵀ * Tm * bigM (PI c)) * bigM (PJ c) * TIm := by
+      _ = ((mat hseed g * lyU)ᵀ * Tm * bigM (PI c)) * bigM (PJ c) * TIm := by
           simp only [Matrix.mul_assoc]
       _ = _ := by
           rw [show Tm = bigM CFSG.KD.LyOm.T from rfl]
           nth_rewrite 1 [hs]
           simp only [Matrix.mul_assoc]
-  exact (rs_eq_of_right_inv (rowU_rinv g) e).symm
+  exact (rs_eq_of_right_inv (rowU_rinv hseed g) e).symm
 
-theorem imOp_smulS [LySeed] (S : Subgroup J) (h : S) (x : LyOperator) :
+theorem imOp_smulS (hseed : LySeed) (S : Subgroup (J hseed)) (h : S) (x : LyOperator) :
     imOp (h • x) = h • imOp x := by
   rw [Subgroup.smul_def, Subgroup.smul_def]
-  exact imOp_smul _ _
+  exact imOp_smul hseed _ _
 
-theorem step_smul [LySeed] {m : Type*} {X : Matrix m (Fin 111) (ZMod 5)}
-    {G : Matrix (Fin 111) (Fin 111) (ZMod 5)} {h : J} (hG : Tm * G * TIm = (mat h)ᵀ) :
+theorem step_smul (hseed : LySeed) {m : Type*} {X : Matrix m (Fin 111) (ZMod 5)}
+    {G : Matrix (Fin 111) (Fin 111) (ZMod 5)} {h : J hseed} (hG : Tm * G * TIm = (mat hseed h)ᵀ) :
     (⟨(rs X).map (Matrix.vecMulLinear (Tm * G * TIm))⟩ : LySp) = h • ⟨rs X⟩ := by
   rw [hG, vecMulLinear_transpose]
   rfl

@@ -37,8 +37,9 @@ private theorem kpack_relIndex_inf_le_relIndex_sup (A B : Subgroup G) :
     (Subgroup.quotientSubgroupOfEmbeddingOfLE (α := G) B (le_sup_left : A ≤ A ⊔ B))
 
 private theorem kpack_padicValNat_two_lt_of_lt_pow {n j : ℕ} (hn0 : n ≠ 0)
-    (hn : n < 2 ^ j) : padicValNat 2 n < j :=
-  (padicValNat_le_nat_log n).trans_lt (Nat.log_lt_of_lt_pow hn0 hn)
+    (hn : n < 2 ^ j) : padicValNat 2 n < j := by
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_le_nat_log n).trans_lt (Nat.log_lt_of_lt_pow hn0 hn)
 
 omit [Finite G] in
 private theorem kpack_mem_sup_of_le_normalizer {A C : Subgroup G}

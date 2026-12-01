@@ -620,7 +620,7 @@ theorem barX_derivedInf_eq {p : ℕ} {N J : Subgroup G} (hJN : J ≤ N)
   apply le_antisymm
   · have h1 : derivedInf J ≤ ⁅J, J⁆ := by
       refine (iInf_le _ 1).trans ?_
-      rw [derivedSeries_one, Lemma137.map_commutator_subtype]
+      exact (Lemma137.map_commutator_subtype J).le
     calc barX p N (derivedInf J) ≤ barX p N ⁅J, J⁆ := barX_mono p h1
       _ = S := hQ
   ·

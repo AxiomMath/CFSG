@@ -38,7 +38,7 @@ theorem injective_of_natural {G : Type*} [Group G] {W : Type*} [AddCommGroup W]
     intro l l' v
     apply Subtype.ext
     show ρ (l.1 * l'.1) v.1 = ρ l.1 (ρ l'.1 v.1)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have τ_ker : ∀ (l : L) (z : ↥p.ker), τ l (z : I) = (z : I) := by
     intro l z
     apply Subtype.ext
@@ -99,7 +99,7 @@ theorem injective_of_natural {G : Type*} [Group G] {W : Type*} [AddCommGroup W]
       rw [map_mul]
       rfl
     rw [hmul, LinearEquiv.symm_apply_eq]
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   have hc : ∀ l l' : L, c (l * l') = c l + homAct (ψ l) (c l') := by
     intro l l'
     refine AddMonoidHom.ext fun x => ?_

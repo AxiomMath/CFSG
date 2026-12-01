@@ -117,7 +117,7 @@ theorem pPrimeCore_of_le_centralizer {s : StatedSp 4 (ZMod 2)} (hs3 : s ^ 3 = 1)
       have h2 : x ∈ commutator X := by
         rw [commutator_def]
         exact Subgroup.commutator_mono le_top le_top h1
-      exact Abelianization.commutator_subset_ker ρ h2
+      exact Group.Abelianization.commutator_le_ker ρ h2
     have hLa : ∀ x ∈ L, a x = ι x := by
       intro x hx
       have h1 : b x = 1 := congrArg Subtype.val (hLρ x hx)

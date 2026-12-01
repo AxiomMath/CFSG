@@ -398,7 +398,7 @@ theorem alt8_two_factor_false [Finite G] (hGs : IsSimpleGroup G)
               (centralizer ({(u : G)} : Set G)).subgroupOf X := by
             ext y
             rw [mem_centralizer_singleton_iff, mem_subgroupOf, mem_centralizer_singleton_iff,
-              Subtype.ext_iff]
+              Commute, Commute, SemiconjBy, SemiconjBy, Subtype.ext_iff]
             rfl
           rw [heq, ← inf_subgroupOf_left]
           exact Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv

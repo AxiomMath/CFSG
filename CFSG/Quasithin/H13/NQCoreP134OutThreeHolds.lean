@@ -44,7 +44,7 @@ theorem le_zpowers_sup_comap (φ : X →* Y) {N : Subgroup Y} (hN : N.Normal) {U
 theorem outThreeSplit_of_isCyclic (h : ∀ V : Subgroup X, IsPGroup 3 V → IsCyclic V) :
     OutThreeSplit X := by
   refine ⟨⊥, Subgroup.normal_bot, fun V hV => ?_, fun V hV _ => ?_⟩
-  · obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top V).mp (h V hV)
+  · obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq V).mp (h V hV)
     have hgV : g ∈ V := by
       have := hg ▸ Subgroup.mem_zpowers g
       exact this
@@ -94,7 +94,7 @@ theorem outThreeSplit_of_hom {Z : Type*} [Group Z] [IsCyclic Z] (F : X →* Z)
     (hker : ∀ V : Subgroup X, V ≤ F.ker → IsPGroup 3 V → IsCyclic V) : OutThreeSplit X := by
   refine ⟨F.ker, F.normal_ker, fun V _ => ?_, hker⟩
   have hc : IsCyclic (V.map F) := inferInstance
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (V.map F)).mp hc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (V.map F)).mp hc
   obtain ⟨v, hv, rfl⟩ : g ∈ V.map F := hg ▸ Subgroup.mem_zpowers g
   have h1 := le_zpowers_sup_comap F Subgroup.normal_bot (U := V) (u := v)
     (by rw [hg]; exact le_sup_left)
@@ -127,7 +127,7 @@ theorem outThreeSplit_of_section [Finite X] {N M : Subgroup X} (hMn : M.Normal)
   set V' : Subgroup M := V.subgroupOf M with hV'
   set q := QuotientGroup.mk' (N.subgroupOf M) with hq
   have hc : IsCyclic (V'.map q) := inferInstance
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (V'.map q)).mp hc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (V'.map q)).mp hc
   obtain ⟨w, hw, rfl⟩ : g ∈ V'.map q := hg ▸ Subgroup.mem_zpowers g
   have h1 := le_zpowers_sup_comap q Subgroup.normal_bot (U := V') (u := w)
     (by rw [hg]; exact le_sup_left)
@@ -375,7 +375,7 @@ theorem outThreeFact_holds :
     obtain ⟨u, hu, rfl⟩ := hw
     exact ⟨u, hu, le_zpowers_sup_comap φ hN hle⟩
   · have hc := h2 (U.map φ) (Subgroup.map_le_iff_le_comap.mpr hUD) (hU.map φ)
-    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (U.map φ)).mp hc
+    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (U.map φ)).mp hc
     obtain ⟨u, hu, rfl⟩ : g ∈ U.map φ := hg ▸ Subgroup.mem_zpowers g
     have hle := le_zpowers_sup_comap φ Subgroup.normal_bot (U := U) (u := u)
       (by rw [hg]; exact le_sup_left)

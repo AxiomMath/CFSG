@@ -70,7 +70,7 @@ theorem cycSL_mul_conjP1 (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2 + ω + 1 = 0) :
     !![1, 1, 1; 1, ω ^ 2, ω; 1, ω, ω ^ 2] * !![1, 0, 0; 0, ω, 0; 0, 0, ω ^ 2]
   simp only [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> (try simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff]) <;> first
+  fin_cases i <;> fin_cases j <;> simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff] <;> first
     | ring1
     | linear_combination (1 - ω) * hω2
     | linear_combination (-(1 - ω)) * hω2
@@ -85,7 +85,7 @@ theorem torusDiag_cycSL_mul_conjP2 (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2 + ω + 1 =
     !![ω ^ 2, 1, 1; 1, 1, ω ^ 2; ω ^ 2, ω, ω ^ 2] * !![1, 0, 0; 0, ω, 0; 0, 0, ω ^ 2]
   simp only [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> (try simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff]) <;> first
+  fin_cases i <;> fin_cases j <;> simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff] <;> first
     | ring1
     | linear_combination (ω - 1) * hω2
     | linear_combination (-(ω - 1)) * hω2
@@ -101,7 +101,7 @@ theorem torusDiag_sq_cycSL_mul_conjP3 (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2 + ω + 
     !![ω, 1, 1; 1, ω, 1; ω, ω, ω ^ 2] * !![1, 0, 0; 0, ω, 0; 0, 0, ω ^ 2]
   simp only [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> (try simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff]) <;> first
+  fin_cases i <;> fin_cases j <;> simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff] <;> first
     | ring1
     | linear_combination (ω - 1) * hω2
     | linear_combination (-(ω - 1)) * hω2
@@ -138,7 +138,7 @@ theorem cycSL_mul_torusDiag (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2 + ω + 1 = 0) :
   rw [Matrix.scalar_apply]
   simp only [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> (try simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff]) <;> first
+  fin_cases i <;> fin_cases j <;> simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff] <;> first
     | linear_combination (1 - ω) * hω2
     | linear_combination (-(1 - ω)) * hω2
     | linear_combination (-ω^2 + ω) * hω2
@@ -155,7 +155,7 @@ theorem torusDiag_rad_conj (hω3 : ω ^ 3 = 1) (hω2 : ω ^ 2 + ω + 1 = 0) (b c
     !![1, 0, 0; 0, ω ^ 2, 0; 0, 0, (ω ^ 2) ^ 2] = !![1, b * ω ^ 2, c * ω; 0, 1, 0; 0, 0, 1]
   simp only [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> (try simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff]) <;> first
+  fin_cases i <;> fin_cases j <;> simp [-mul_eq_mul_left_iff, -mul_eq_mul_right_iff] <;> first
     | linear_combination (c*ω^2 - c*ω) * hω2
     | linear_combination (-(c*ω^2 - c*ω)) * hω2
     | linear_combination (ω - 1) * hω2

@@ -43,13 +43,13 @@ theorem kernelRoots_joint_subset_of_closure
     have h := rootDiagUnit_conj_pinnedX (coord ⟨x, hxD⟩) hγroot 1
     rw [hxchar, Units.val_one, one_mul] at h
     have h' := mul_inv_eq_iff_eq_mul.1 h
-    simpa only [ΘD, MonoidHom.comp_apply, hcoord ⟨x, hxD⟩] using h'
+    simpa only [ΘD, MonoidHom.comp_apply, hcoord ⟨x, hxD⟩, commute_iff_eq] using h'
   have hdP : (⟨d, hdD⟩ : D) ∈ P := by
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     have h := rootDiagUnit_conj_pinnedX (coord ⟨d, hdD⟩) hγroot 1
     rw [hdchar, Units.val_one, one_mul] at h
     have h' := mul_inv_eq_iff_eq_mul.1 h
-    simpa only [ΘD, MonoidHom.comp_apply, hcoord ⟨d, hdD⟩] using h'
+    simpa only [ΘD, MonoidHom.comp_apply, hcoord ⟨d, hdD⟩, commute_iff_eq] using h'
   have hsub : ({x, d} : Set X) ⊆ (P.map D.subtype : Subgroup X) := by
     intro y hy
     rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
@@ -68,7 +68,7 @@ theorem kernelRoots_joint_subset_of_closure
   have hcomm : Θ (Subgroup.inclusion hDB e) * pinnedX .F4 Ω γ 1 =
       pinnedX .F4 Ω γ 1 * Θ (Subgroup.inclusion hDB e) := by
     have h := Subgroup.mem_centralizer_singleton_iff.mp heMem
-    simpa only [ΘD, MonoidHom.comp_apply] using h
+    simpa only [ΘD, MonoidHom.comp_apply] using h.eq
   have hstep : rootDiagUnit .F4 (coord e) * pinnedX .F4 Ω γ 1 *
       (rootDiagUnit .F4 (coord e))⁻¹ = pinnedX .F4 Ω γ 1 := by
     rw [← hcoord e, hcomm, mul_assoc, mul_inv_cancel, mul_one]

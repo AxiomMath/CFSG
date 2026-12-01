@@ -281,7 +281,7 @@ theorem res1U3_pow_eq_one (h : UnitaryFieldData 2 n K) {W g : Matrix (Fin 3) (Fi
     | succ m ih =>
       rw [pow_succ, Matrix.mul_assoc, hWg, ← Matrix.mul_assoc, ih, Matrix.mul_assoc,
         Matrix.diagonal_mul_diagonal, pow_succ]
-      try rfl
+      rfl
   have hδq : δ ^ (2 ^ n + 1) = 1 := by
     ext i
     rw [Pi.pow_apply, Pi.one_apply, pow_succ, ← h.bar_apply, mul_comm]

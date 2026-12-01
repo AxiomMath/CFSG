@@ -143,7 +143,7 @@ theorem isCentralInvolution_of_lift (hFull : ∀ x : G, IsNonCentralInvolution x
   set VG : Subgroup G := V'.map H₀.subtype with hVG
   set XG : Subgroup G := X'.map H₀.subtype with hXG
   have hmemC : ∀ a : ↥H₀, a * s' = s' * a → (a : G) ∈ C := fun a ha => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     simpa using congrArg Subtype.val ha
   have hXO : ∀ x ∈ X', (x : G) ∈ O2Of C := by
     intro x hx

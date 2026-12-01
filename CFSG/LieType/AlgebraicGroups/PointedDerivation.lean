@@ -56,7 +56,7 @@ def compCounit (f : H →ₐ[R] A)
   toFun := compCounitAux f hf
   map_add' d e := by
     ext a
-    simp only [compCounitAux_apply, Derivation.add_apply, map_add]
+    simp only [compCounitAux_apply, add_apply, map_add]
   map_smul' r d := by
     ext a
     apply (Bialgebra.CounitAlgebra.algEquivSelf R H R).injective
@@ -162,7 +162,7 @@ private theorem scalar_derivation_comp_convMul (f g : H →ₐ[R] A)
   rw [h2, LinearMap.add_comp]
   simp only [LinearMap.comp_assoc]
   rw [h3, h3, hone]
-  simp
+  simp only [toConv_ofConv, mul_one, one_mul]
 
 theorem compCounit_convMul (f g : H →ₐ[R] A)
     (hf : (_root_.Bialgebra.counitAlgHom R A).comp f =
@@ -173,7 +173,7 @@ theorem compCounit_convMul (f g : H →ₐ[R] A)
       compCounit f hf + compCounit g hg := by
   ext d a
   apply (Bialgebra.CounitAlgebra.algEquivSelf R H R).injective
-  simp only [compCounit_apply, LinearMap.add_apply, Derivation.add_apply, map_add,
+  simp only [compCounit_apply, LinearMap.add_apply, add_apply, map_add,
     AlgEquiv.apply_symm_apply]
   exact DFunLike.congr_fun (scalar_derivation_comp_convMul f g hf hg d) a
 
@@ -189,7 +189,7 @@ theorem compCounit_convOne :
   ext d a
   apply (Bialgebra.CounitAlgebra.algEquivSelf R H R).injective
   simp only [compCounit_apply, AlgEquiv.apply_symm_apply, LinearMap.zero_apply,
-    Derivation.zero_apply, map_zero]
+    zero_apply, map_zero]
   rw [AlgHom.convOne_def, ofConv_toConv, AlgHom.comp_apply, Algebra.ofId_apply,
     Algebra.algebraMap_eq_smul_one, map_smul, d.map_one_eq_zero, smul_zero, map_zero]
 
@@ -220,10 +220,10 @@ theorem compCounit_convInv (f : H →ₐ[R] A)
   apply (Bialgebra.CounitAlgebra.algEquivSelf R H R).injective
   have he := congrArg
     (fun L => Bialgebra.CounitAlgebra.algEquivSelf R H R (L d a)) h
-  simp only [LinearMap.zero_apply, Derivation.zero_apply, map_zero,
-    LinearMap.add_apply, Derivation.add_apply, map_add] at he
+  simp only [LinearMap.zero_apply, zero_apply, map_zero,
+    LinearMap.add_apply, add_apply, map_add] at he
   have hn := eq_neg_of_add_eq_zero_right he.symm
-  simpa only [LinearMap.neg_apply, Derivation.neg_apply, map_neg] using hn
+  simpa only [LinearMap.neg_apply, neg_apply, map_neg] using hn
 
 theorem counit_comp_convMul_convInv (f g h : H →ₐ[R] A)
     (hf : (_root_.Bialgebra.counitAlgHom R A).comp f =

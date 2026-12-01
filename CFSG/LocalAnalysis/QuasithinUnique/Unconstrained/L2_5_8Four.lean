@@ -221,8 +221,10 @@ theorem perm_four_of_klein [Finite N] (F : Subgroup N) [F.Normal] (hFcard : Nat.
   have hT : Nat.card T = 3 := by
     rw [Sylow.card_eq_multiplicity T, hN]
     have : (24 : ℕ).factorization 3 = 1 := by
-      rw [Nat.factorization_def _ Nat.prime_three]
-      decide +kernel
+      have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_self Nat.prime_three]
+      simp
     rw [this]; norm_num
   have hTpow : ∀ x ∈ (T : Subgroup N), x ^ 3 = 1 := by
     intro x hx

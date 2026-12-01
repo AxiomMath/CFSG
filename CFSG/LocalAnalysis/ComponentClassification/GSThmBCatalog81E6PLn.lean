@@ -34,7 +34,7 @@ theorem card_dvd_of_nonsquare [Finite F] (A : GL (Fin 4) F) (ν : Fˣ)
   have hφinj : Function.Injective φ := hρ.comp hιinj
   have hker : (commutator C).map φ ≤ (GeneralLinearGroup.det : GL (Fin 2) E →* Eˣ).ker := by
     rintro _ ⟨x, hx, rfl⟩
-    have h1 := Abelianization.commutator_subset_ker ((GeneralLinearGroup.det).comp φ) hx
+    have h1 := Group.Abelianization.commutator_le_ker ((GeneralLinearGroup.det).comp φ) hx
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h1
     rw [MonoidHom.mem_ker]
     exact h1

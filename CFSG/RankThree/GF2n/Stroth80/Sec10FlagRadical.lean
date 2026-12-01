@@ -159,7 +159,7 @@ private lemma opm_mul_apply_eq_add {Vb W : Submodule K E} {x y : E ≃ₗ[K] E}
     (hx : ∀ v ∈ Vb, x v = v) (hy : ∀ w ∈ W, y w - w ∈ Vb) (w : E) (hw : w ∈ W) :
     (x * y) w - w = (x w - w) + (y w - w) := by
   have hyw : y w - w ∈ Vb := hy w hw
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   have hxy : x (y w) - w = x (y w - w) + (x w - w) := by
     rw [map_sub]
     abel
@@ -196,14 +196,14 @@ omit [FiniteDimensional K E] in
 private lemma fixes_mul {Vb : Submodule K E} {x y : E ≃ₗ[K] E}
     (hx : ∀ v ∈ Vb, x v = v) (hy : ∀ v ∈ Vb, y v = v) : ∀ v ∈ Vb, (x * y) v = v := by
   intro v hv
-  rw [LinearEquiv.mul_apply, hy v hv, hx v hv]
+  rw [mul_apply_eq_comp, hy v hv, hx v hv]
 
 omit [FiniteDimensional K E] in
 private lemma isometry_mul {B : LinearMap.BilinForm K E} {x y : E ≃ₗ[K] E}
     (hx : ∀ e f, B (x e) (x f) = B e f) (hy : ∀ e f, B (y e) (y f) = B e f) :
     ∀ e f, B ((x * y) e) ((x * y) f) = B e f := by
   intro e f
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx, hy]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hx, hy]
 
 omit [FiniteDimensional K E] in
 private lemma exists_flag_coefficient_hom {Γ : Type*} [Group Γ] {B : LinearMap.BilinForm K E}
@@ -229,7 +229,7 @@ private lemma exists_flag_coefficient_hom {Γ : Type*} [Group Γ] {B : LinearMap
       have hop : opm (ρ (γ * δ)) (e1 : E) =
           opm (ρ γ) (opm (ρ δ) (e1 : E)) + opm (ρ δ) (e1 : E) +
             opm (ρ γ) (e1 : E) := by
-        simp only [opm_apply, map_mul, LinearEquiv.mul_apply, map_sub]
+        simp only [opm_apply, map_mul, mul_apply_eq_comp, map_sub]
         abel
       have hfirst : B (opm (ρ γ) (opm (ρ δ) (e1 : E))) (e2 : E) = 0 := by
         have hmem : opm (ρ δ) (e1 : E) ∈ B.orthogonal Ub := hUorth (hΔW δ (e1 : E) e1.2)

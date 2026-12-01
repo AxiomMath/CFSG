@@ -68,7 +68,7 @@ private theorem walkFold_getD_succ {α : Type*} (G : GenData) (one : α) (step :
 private theorem walkFold_getD_le {α : Type*} (G : GenData) (one : α) (step : α → ℕ → α)
     {k k' : ℕ} (hk : k ≤ k') {p : ℕ} (hp : p < k) :
     (walkFold G one step k').getD p one = (walkFold G one step k).getD p one := by
-  refine Nat.le_induction (P := fun n _ => (walkFold G one step n).getD p one =
+  refine Nat.le_induction (motive := fun n _ => (walkFold G one step n).getD p one =
     (walkFold G one step k).getD p one) rfl ?_ k' hk
   intro n hmn ih
   rw [walkFold_getD_succ G one step n p (lt_of_lt_of_le hp hmn), ih]

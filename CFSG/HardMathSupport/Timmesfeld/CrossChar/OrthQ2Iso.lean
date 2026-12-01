@@ -129,7 +129,7 @@ theorem act_e0 (ρ : Multiplicative Z3 →* Module.End K V) (y : Z3) (v : V) :
     act ρ y (e0 ρ v) = e0 ρ v := by
   simp only [e0, LinearMap.sum_apply, map_sum]
   refine Finset.sum_equiv (Equiv.addLeft y) (fun _ => by simp) fun z _ => ?_
-  rw [← Module.End.mul_apply, ← act_add]
+  rw [← mul_apply_eq_comp, ← act_add]
   rfl
 
 theorem e0_mem_fixOf (ρ : Multiplicative Z3 →* Module.End K V) (S : Set Z3) (v : V) :
@@ -151,7 +151,7 @@ theorem e0_act (ρ : Multiplicative Z3 →* Module.End K V) (y : Z3) (v : V) :
     e0 ρ (act ρ y v) = e0 ρ v := by
   simp only [e0, LinearMap.sum_apply]
   refine Finset.sum_equiv (Equiv.addRight y) (fun _ => by simp) fun z _ => ?_
-  rw [← Module.End.mul_apply, ← act_add]
+  rw [← mul_apply_eq_comp, ← act_add]
   rfl
 
 theorem e0_eN [CharP K 2] (ρ : Multiplicative Z3 →* Module.End K V) (φ : Z3) (hφ : φ ∈ Rset)
@@ -180,8 +180,8 @@ theorem eCyc_apply_eq_sum (ρ : Multiplicative Z3 →* Module.End K V) (x : Z3) 
   intro s
   rw [map_sum]
   refine Finset.sum_congr rfl fun z _ => ?_
-  simp only [eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply]
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← act_add, ← act_add]
+  simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← act_add, ← act_add]
 
 theorem eCyc_eN_of_ne (ρ : Multiplicative Z3 →* Module.End K V) {φ x : Z3} (hx : dot φ x ≠ 0)
     (v : V) : eCyc ρ x (eN ρ φ v) = e0 ρ v := by
@@ -217,8 +217,8 @@ theorem eN_eN_of_ne [CharP K 2] (ρ : Multiplicative Z3 →* Module.End K V) {φ
       act ρ k w + act ρ (x + k) w + act ρ (x + x + k) w = eCyc ρ x w := by
     intro k hk
     have hk0 := (Finset.mem_filter.1 hk).2.2
-    rw [act_add, act_add, Module.End.mul_apply, Module.End.mul_apply, hwfix k hk0]
-    simp only [eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply]
+    rw [act_add, act_add, mul_apply_eq_comp, mul_apply_eq_comp, hwfix k hk0]
+    simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self]
   rw [Finset.sum_congr rfl h2, Finset.sum_const, card_ker_inf_ker φ hφ ψ hψ hne,
     odd_smul (K := K) (by decide), hw, eCyc_eN_of_ne ρ hxψ]
 

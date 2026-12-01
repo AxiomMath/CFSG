@@ -32,11 +32,11 @@ theorem invariants_comp_subtype_conj_eq_bot (ρ : Representation k A V)
     have hmem : u⁻¹ * w * u ∈ (MulAut.conj u⁻¹ • W : Subgroup A) := by
       simpa using Subgroup.smul_mem_pointwise_smul w (MulAut.conj u⁻¹) W hw
     calc ρ w (ρ u v) = ρ (u * (u⁻¹ * w * u)) v := by
-          rw [← Module.End.mul_apply, ← map_mul]; group
-      _ = ρ u (ρ (u⁻¹ * w * u) v) := by rw [map_mul, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, ← map_mul]; group
+      _ = ρ u (ρ (u⁻¹ * w * u) v) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ u v := by rw [hv _ hmem]
   have h2 := congrArg (ρ u⁻¹) hz
-  rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
     map_zero] at h2
 
 theorem invariants_comp_subtype_top_eq_bot (ρ : Representation k A V)
@@ -75,7 +75,7 @@ private theorem apply_repSum_indicator (ρ : Representation k A V) {B : Subgroup
       = repSum ρ ((B : Set A).indicator (1 : A → ℕ)) v := by
   rw [repSum_apply_apply, map_sum]
   refine Fintype.sum_equiv (Equiv.mulLeft b) _ _ fun a => ?_
-  rw [map_smul, Equiv.coe_mulLeft, indicator_mul_left hb, ← Module.End.mul_apply, ← map_mul]
+  rw [map_smul, Equiv.coe_mulLeft, indicator_mul_left hb, ← mul_apply_eq_comp, ← map_mul]
 
 private theorem repSum_indicator_eq_zero (ρ : Representation k A V) {B : Subgroup A}
     (h : Representation.invariants (ρ.comp B.subtype) = ⊥) :
@@ -135,7 +135,7 @@ theorem eq_one_of_invariants_comp_subtype_eq_bot (hU : U.Normal)
   ext v
   have h := apply_repSum_indicator ρ hu v
   rw [repSum_indicator_coe_eq_natCard_smul hU hUW hC ρ hV] at h
-  simp only [LinearMap.smul_apply, Module.End.one_apply] at h
+  simp only [LinearMap.smul_apply, one_apply_eq_self] at h
   rw [← Nat.cast_smul_eq_nsmul k, map_smul] at h
   exact smul_right_injective V hk h
 

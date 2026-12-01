@@ -137,6 +137,6 @@ theorem diagonal_eq_oddDiag (s : HypIndex 2 1 → K) (hfe : ∀ a, s (.inr (.inr
   ext r c
   rcases r with i | k | i <;> rcases c with j | l | j
   all_goals simp [oddDiag, hinv, Matrix.diagonal_apply, hfe]
-  all_goals first | done | (fin_cases k; fin_cases l; simp)
+  first | done | (fin_cases k; fin_cases l; simp)
 
 end CFSG.RankThree.PartOne.U5K.Kf

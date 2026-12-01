@@ -112,7 +112,7 @@ theorem scalarSigns_central (Q : QuadraticForm K V) :
     apply Subtype.ext
     apply LinearEquiv.ext
     intro x
-    simp [LinearEquiv.mul_apply, QuadraticMap.coe_negOrthogonal]
+    simp [QuadraticMap.coe_negOrthogonal]
 
 instance scalarSigns_normal (Q : QuadraticForm K V) : (scalarSigns Q).Normal :=
   Subgroup.normal_of_le_center (scalarSigns_central Q)
@@ -126,7 +126,7 @@ theorem similarityConjugation_scalarSigns (Q : QuadraticForm K V)
     apply Subtype.ext
     apply LinearEquiv.ext
     intro x
-    simp [similarityConjugation_val, LinearEquiv.mul_apply, QuadraticMap.coe_negOrthogonal]
+    simp [similarityConjugation_val]
 
 theorem scalarSigns_invariant (Q : QuadraticForm K V)
     (A : V ≃ₗ[K] V) (μ : Kˣ) (hsim : ∀ x : V, Q (A x) = (μ : K) * Q x) :

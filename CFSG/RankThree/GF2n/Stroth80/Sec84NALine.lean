@@ -103,7 +103,7 @@ theorem line_trivial (V₀ V : Submodule K E) (hV₀V : V₀ ≤ V)
     { toFun := fun ρ => ⟨cf ρ, cf ρ⁻¹, hunit ρ, by rw [mul_comm]; exact hunit ρ⟩
       map_one' := Units.ext hone
       map_mul' := fun ρ ρ' => Units.ext (hmul ρ ρ') }
-  have hcomm_ker : commutator Γ ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hcomm_ker : commutator Γ ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have hNker : N' ≤ χ.ker := by
     intro n hn
     rw [MonoidHom.mem_ker]

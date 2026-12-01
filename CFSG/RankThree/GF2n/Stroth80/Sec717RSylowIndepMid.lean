@@ -86,7 +86,7 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
     | zero => intro w _; simp
     | succ k ih =>
       intro w hw
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hcT w hw, ih w hw]
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hcT w hw, ih w hw]
   have hRcomm : ∀ (k : ℕ), ∀ r ∈ Rt M (LB M Q B) t, ⁅r, ((y ^ k : ↥M) : G)⁆ ∈ hc.CN t := by
     intro k r hr
     have hykN : ((y ^ k : ↥M) : G) ∈ NormH0 M Z Z0 := by
@@ -120,8 +120,8 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
       congr 1
     have hfix : ∀ w ∈ T, φ ⟨_, hbarc⟩ w = w := by
       intro w hw
-      rw [hbare, map_mul, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply]
+      rw [hbare, map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       have h1 : φ (c ^ k)⁻¹ w = w := by
         conv_lhs => rw [← hcpowT k w hw]
         exact phi_inv_apply_phi φ _ w

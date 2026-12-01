@@ -90,7 +90,7 @@ theorem transfer_center_commutator {X : Type*} [Group X] [Finite X] {p : ℕ} [h
   have : IsMulCommutative ↥P := ⟨⟨fun a b => Subtype.ext (hPab a a.2 b b.2)⟩⟩
   have : P.FiniteIndex := inferInstance
   let T : X →* ↥P := MonoidHom.transfer (MonoidHom.id ↥P)
-  have h1 : T g = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker T hgc)
+  have h1 : T g = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker T hgc)
   have hkey : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * g ^ k * g₀ ∈ P → g₀⁻¹ * g ^ k * g₀ = g ^ k := by
     intro k g₀ _
     have h := Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hgZ k) g₀⁻¹

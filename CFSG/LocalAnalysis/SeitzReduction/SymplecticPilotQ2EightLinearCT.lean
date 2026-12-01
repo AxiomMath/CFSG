@@ -361,7 +361,7 @@ theorem exists_injective_nsLinRow_four_of_agree [CharP K 2] (hε : ε ≤ 1)
       refine CFSG.Quasithin.le_perfectCore_of_perfect ?_ ?_
       · rw [nsTorusSp, centralizer_modelToG_zpowers]
         rintro _ ⟨z, hz, rfl⟩
-        rw [mem_centralizer_singleton_iff, ← hψc, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hψc, ← map_mul, ← map_mul]
         congr 1
         have hcb : q2Embed ε hK (nsElt k) ∈ blockSpecialLinear (planeCoordsQ2 ε {k}) := by
           rw [planeCoordsQ2_singleton, show nsElt (K := K) k = longBlock K 4 k zThreeSL from rfl,

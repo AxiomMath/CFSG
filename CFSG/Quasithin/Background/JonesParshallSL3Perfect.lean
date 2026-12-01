@@ -14,7 +14,7 @@ variable {F : Type} [Field F]
 theorem diag_mul_one_add_single_mul {d e : Fin 3 → F} (hde : ∀ k, d k * e k = 1) {i j : Fin 3}
     (b : F) : diagonal d * (1 + single i j b) * diagonal e = 1 + single i j (d i * b * e j) := by
   ext k l
-  simp only [mul_diagonal, diagonal_mul, Matrix.add_apply, one_apply, single_apply]
+  simp only [mul_diagonal, diagonal_mul, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs with h1 h2 h2
   · obtain ⟨rfl, rfl⟩ := h2
     subst h1
@@ -124,7 +124,7 @@ theorem sl3W01_mul {a b c : F} (h : a * b * c = 1) (h' : b * a * c = 1) :
   change !![(0 : F), -1, 0; 1, 0, 0; 0, 0, 1] * diagonal ![a, b, c] =
     diagonal ![b, a, c] * !![(0 : F), -1, 0; 1, 0, 0; 0, 0, 1]
   ext k l
-  fin_cases k <;> fin_cases l <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases k <;> fin_cases l <;> simp
 
 theorem sl3W12_mul {a b c : F} (h : a * b * c = 1) (h' : a * c * b = 1) :
     sl3W12 * diag3 a b c h = diag3 a c b h' * sl3W12 := by
@@ -132,7 +132,7 @@ theorem sl3W12_mul {a b c : F} (h : a * b * c = 1) (h' : a * c * b = 1) :
   change !![(1 : F), 0, 0; 0, 0, -1; 0, 1, 0] * diagonal ![a, b, c] =
     diagonal ![a, c, b] * !![(1 : F), 0, 0; 0, 0, -1; 0, 1, 0]
   ext k l
-  fin_cases k <;> fin_cases l <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases k <;> fin_cases l <;> simp
 
 theorem comm_w01_diag3 {x : F} (hx : x ≠ 0) :
     ⁅(sl3W01 : SL3 F), diag3 1 x x⁻¹ (by field_simp)⁆ = diag3 x x⁻¹ 1 (by field_simp) := by

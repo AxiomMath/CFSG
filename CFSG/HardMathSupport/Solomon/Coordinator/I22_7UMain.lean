@@ -34,8 +34,9 @@ omit [Finite K] in
 theorem i227um_gLBConj_normal (U : Subgroup K) [U.Normal] (k : K) : GLBConj k U = U := by
   ext y
   rw [mem_gLBConj]
-  refine ⟨fun h => ?_, fun h => Subgroup.Normal.conj_mem inferInstance y h k⟩
-  simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ h k⁻¹
+  have hUn : U.Normal := inferInstance
+  refine ⟨fun h => ?_, fun h => hUn.conj_mem y h k⟩
+  simpa [mul_assoc] using hUn.conj_mem _ h k⁻¹
 
 omit [Finite K] in
 theorem i227um_isElemAbelian_gLBConj {E : Subgroup K} (h : IsElemAbelian 3 E) (k : K) :

@@ -33,18 +33,18 @@ private theorem nbcb_not_solvable_of_isQuasisimple {Q : Type} [Group Q]
   intro hsol
   obtain ⟨hperf, hsimple⟩ := hQ
   obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, derivedSeries Q m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
     | succ m ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hperf
   rw [htop] at hn
   have hall : ∀ x : Q, x = 1 := fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)
   have : Subsingleton Q := ⟨fun a b => by rw [hall a, hall b]⟩
   have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hsimple
-  have : Subsingleton (Q ⧸ Subgroup.center Q) := inferInstance
+  have : Subsingleton (Q ⧸ Subgroup.center Q) := Quotient.instSubsingletonQuotient _
   exact not_subsingleton (Q ⧸ Subgroup.center Q) inferInstance
 
 

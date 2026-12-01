@@ -80,7 +80,7 @@ theorem exists_card_eq_le_gamma (h : K37Setting X K E S) (hZ : Subgroup.center �
   set F : Subgroup ↥K := (autIm E K).comap (MulAut.conj : ↥K →* MulAut ↥K) with hF
   have hF9 : Nat.card F = 3 ^ 2 := by
     rw [← h.card_autIm, ← Subgroup.map_comap_eq_self hin, Subgroup.card_map_of_injective hinj]
-  obtain ⟨R, hR, hFR⟩ := Sylow.exists_subgroup_card_pow_prime_le 3 h27 F hF9 (by norm_num)
+  obtain ⟨R, hR, hFR⟩ := Sylow.exists_subgroup_card_pow_prime_ge 3 h27 F hF9 (by norm_num)
   refine ⟨R, hR, ?_⟩
   have : Group.IsNilpotent ↥R := (IsPGroup.of_card hR).isNilpotent
   have hrel : (F.subgroupOf R).index = 3 := by

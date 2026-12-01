@@ -18,8 +18,7 @@ open CFSG.LieType.BorelTits (unitaryInvolution)
 
 namespace SURep
 
-variable {G : Type} [Group G] {n f : ℕ} {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)]
-  [CharP F 2]
+variable {G : Type} [Group G] {n f : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
 
 structure FrameCtxU (p : ℕ) (B Bs G₀ : Subgroup G) (hF : Nat.card F = (2 ^ f) ^ 2)
     (ψ : SU (unitaryInvolution F 2 f) n →* G) (P : GL (Fin n) F)
@@ -66,7 +65,7 @@ theorem norm_of_pow_eq_one {x : Fˣ} (hx : x ^ p = 1) : (x : F) ^ (2 ^ f + 1) = 
 
 end FrameCtxU
 
-omit [Finite F] [Fact (Nat.Prime 2)] [CharP F 2] in
+omit [Finite F] [CharP F 2] in
 theorem diagHom_mem_unitarySU' (h : UnitaryFieldData 2 f F) {δ : Fin n → Fˣ}
     (hδ : ∀ i, (δ i : F) ^ (2 ^ f + 1) = 1) (hprod : ∏ i, δ i = 1) :
     diagHom n δ ∈ unitarySU 2 f F n := by
@@ -74,7 +73,7 @@ theorem diagHom_mem_unitarySU' (h : UnitaryFieldData 2 f F) {δ : Fin n → Fˣ}
   refine ⟨?_, CFSG.RankThree.Classical2.diagHom_unitary h hδ⟩
   rw [det_diagHom, ← Units.coe_prod, hprod, Units.val_one]
 
-omit [Finite F] [Fact (Nat.Prime 2)] [CharP F 2] in
+omit [Finite F] [CharP F 2] in
 theorem frameActs_map (φ : ↥(unitarySU 2 f F n) →* G)
     {d : ↥(unitarySU 2 f F n)} {δ : Fin n → Fˣ} (hd : (d : GL (Fin n) F) = diagHom n δ)
     (hδ : ∀ i, (δ i : F) ^ (2 ^ f + 1) = 1) : GGFrameActs φ (φ d) δ := by
@@ -139,7 +138,7 @@ theorem ggRootFusionWitnessAlt_of_innerU (hc : FrameCtxU p B Bs G₀ hF ψ P hP)
   exact ggRootFusionWitnessAlt_of_frameElt hc hle hbBs hb1 hb hS hSc hcard hS4 hSc2 hi₁ hl ρ
     hpair
 
-omit [Finite F] [Fact (Nat.Prime 2)] [CharP F 2] in
+omit [Finite F] [CharP F 2] in
 theorem inv_pow_pow_eq_oneU {ζ : Fˣ} (hζp : ζ ^ p = 1) (a : ℕ) : (ζ⁻¹ ^ a) ^ p = 1 := by
   rw [← pow_mul, mul_comm, pow_mul, inv_pow, hζp, inv_one, one_pow]
 

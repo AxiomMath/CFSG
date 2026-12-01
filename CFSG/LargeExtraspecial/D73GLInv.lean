@@ -99,7 +99,7 @@ theorem mul_conj_apply (hsπ : ∀ w, π (s w) = w) {u : V ≃ₗ[K] V} {U : Mat
       U * (Units.val σ - 1) * (U + U * (Units.val σ⁻¹ - 1)) := by
     simp only [mul_sub, sub_mul, mul_one, one_mul, mul_add, ← mul_assoc, hU]
     abel
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, blockEquiv_symm_apply, blockEquiv_apply,
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, blockEquiv_symm_apply, blockEquiv_apply,
     blockEnd_apply, map_add, hus, hπu, hsπ, huu]
   rw [add_assoc, ← map_add]
   congr 2
@@ -111,7 +111,7 @@ theorem blockEnd_pow_apply (hsπ : ∀ w, π (s w) = w) {x : V ≃ₗ[K] V} {X :
     (hx : ∀ v, x v = blockEnd s π X v) (n : ℕ) (v : V) : (x ^ n) v = blockEnd s π (X ^ n) v := by
   induction n generalizing v with
   | zero => rw [pow_zero, pow_zero, blockEnd_one_apply]; rfl
-  | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hx, blockEnd_blockEnd hsπ, ← pow_succ']
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hx, blockEnd_blockEnd hsπ, ← pow_succ']
 
 theorem orderOf_eq_four_of_apply (hsπ : ∀ w, π (s w) = w) {x : V ≃ₗ[K] V} {X : Matrix m m K}
     (hx : ∀ v, x v = blockEnd s π X v) (h4 : X ^ 4 = 1) (h2 : X ^ 2 ≠ 1) : orderOf x = 4 := by
@@ -261,7 +261,7 @@ theorem exists_orderOf_mul_conj_eq_four_of_le_finrank [FiniteDimensional (ZMod 2
   have huu : ∀ v, u (u v) = v := fun v => by
     have h := pow_orderOf_eq_one u
     rw [hu, pow_two] at h
-    rw [← LinearEquiv.mul_apply, h]
+    rw [← mul_apply_eq_comp, h]
     rfl
   have hu1 : u ≠ 1 := fun h => by
     rw [h, orderOf_one] at hu

@@ -31,7 +31,7 @@ theorem td4_subnormal_eq_range (hK : (-1 : K0ˣ) ≠ 1) [Finite K0] (h4 : 4 ≤ 
   set C := Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) with hC
   set Q := (slB σ hσ).range with hQ
   have hBc : ∀ B : SL(2, K0), slB σ hσ B ∈ C := fun B => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← slB_neg_one hσ, ← map_mul, ← map_mul,
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul, ← map_mul,
       ← neg_one_mul_comm_SL2]
   have hQC : Q ≤ C := by
     rintro _ ⟨B, rfl⟩

@@ -27,7 +27,7 @@ theorem h165_offender22_card
   have hr := rkIdx_fixV_chainC22 hchain
   have hrk : rk ↥A = k := by
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h1 := (predHF22_spec hind hpred).1 (by omega) (by omega)
   have h5 : k = 5 := by omega
   rw [hk, h5]

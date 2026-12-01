@@ -163,8 +163,7 @@ noncomputable abbrev KS : Subgroup (MulAut (projectiveSL 3 F)) :=
   (blockSub (F := F)).map (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F))
 
 theorem toGL_bSL_mem_CenG (B : SL(2, F)) : SpecialLinearGroup.toGL (bSL B) ∈ CenG F := by
-  rw [mem_centralizer_singleton_iff]
-  rw [dG, ← map_mul, ← map_mul, bSL_mul_dNeg]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, dG, ← map_mul, ← map_mul, bSL_mul_dNeg]
 
 theorem piC_bSL (B : SL(2, F)) :
     (piC ⟨SpecialLinearGroup.toGL (bSL B), toGL_bSL_mem_CenG B⟩ : MulAut (projectiveSL 3 F)) =
@@ -233,10 +232,11 @@ theorem eq_one_of_mem_KS_ZS [Finite F] (h2 : (2 : F) ≠ 0) {x : MulAut (project
     exact (Nat.not_odd_iff_even.2 even_two) hodd
 
 theorem toGL_eSL_mem_CenG : SpecialLinearGroup.toGL (eSL : SL(3, F)) ∈ CenG F := by
-  rw [mem_centralizer_singleton_iff, dG, ← map_mul, ← map_mul, ← eSL_sq, sq, mul_assoc]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, dG, ← map_mul, ← map_mul, ← eSL_sq,
+    sq, mul_assoc]
 
 theorem toGL_rSL_mem_CenG : SpecialLinearGroup.toGL (rSL : SL(3, F)) ∈ CenG F := by
-  rw [mem_centralizer_singleton_iff, dG, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, dG, ← map_mul, ← map_mul]
   congr 1
   apply Matrix.SpecialLinearGroup.ext
   intro i j

@@ -134,7 +134,7 @@ private noncomputable def k328r8c_l2_fW (F : Type) [Field F]
   k328r8c_l2_restrictSub (F := F) (W := k328r8c_l2_W F z) (f := k328r8c_l2_fOf F z) (by
     intro w hw
     rw [k328r8c_l2_W, LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, k328r8c_l2_gz_comm F z z rfl, Module.End.mul_apply, hw, map_zero])
+    rw [← mul_apply_eq_comp, k328r8c_l2_gz_comm F z z rfl, mul_apply_eq_comp, hw, map_zero])
 
 private theorem k328r8c_l2_fW_rel (F : Type) [Field F] [CharP F 2]
     (z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) :
@@ -150,7 +150,7 @@ private theorem k328r8c_l2_fW_rel (F : Type) [Field F] [CharP F 2]
   rw [LinearMap.mem_ker] at hw
   have h' : (k328r8c_l2_fOf F z) ((k328r8c_l2_fOf F z) (w : k328r8c_l2_V F)) +
       ((k328r8c_l2_fOf F z) (w : k328r8c_l2_V F) + (w : k328r8c_l2_V F)) = 0 := by
-    simpa only [pow_two, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simpa only [pow_two, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       add_assoc] using hw
   have : CharP (k328r8c_l2_V F) 2 := inferInstance
   exact (CharTwo.add_eq_zero.mp h').trans (add_comm ((k328r8c_l2_fOf F z) (w : k328r8c_l2_V F))
@@ -202,7 +202,7 @@ private noncomputable def k328r8c_l2_xEnd (F : Type) [Field F]
   k328r8c_l2_restrictSub (F := F) (W := k328r8c_l2_W F z) (f := k328r8c_l2_fOf F x) (by
     intro w hw
     rw [k328r8c_l2_W, LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, k328r8c_l2_gz_comm F x z hxz, Module.End.mul_apply, hw, map_zero])
+    rw [← mul_apply_eq_comp, k328r8c_l2_gz_comm F x z hxz, mul_apply_eq_comp, hw, map_zero])
 
 private theorem k328r8c_l2_xEnd_fW (F : Type) [Field F]
     (x z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) (hxz : x * z = z * x) :
@@ -213,7 +213,7 @@ private theorem k328r8c_l2_xEnd_fW (F : Type) [Field F]
   apply Subtype.ext
   change (k328r8c_l2_fOf F x) ((k328r8c_l2_fOf F z) (w : k328r8c_l2_V F)) =
     (k328r8c_l2_fOf F z) ((k328r8c_l2_fOf F x) (w : k328r8c_l2_V F))
-  rw [← Module.End.mul_apply, k328r8c_l2_fOf_comm F x z hxz, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, k328r8c_l2_fOf_comm F x z hxz, mul_apply_eq_comp]
 
 private noncomputable def k328r8c_l2_xWmap (F : Type) [Field F] [CharP F 2]
     (x z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) (hxz : x * z = z * x) :
@@ -226,12 +226,12 @@ private noncomputable def k328r8c_l2_xWmap (F : Type) [Field F] [CharP F 2]
     change k328r8c_l2_xEnd F x z hxz ((k328r8c_l2_phi F z l) w) =
       (k328r8c_l2_phi F z l) (k328r8c_l2_xEnd F x z hxz w)
     rw [k328r8c_l2_hphi]
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     rw [map_add, map_smul, map_smul]
     congr 1
     have h := congrArg (fun g : k328r8c_l2_W F z →ₗ[F] k328r8c_l2_W F z => g w)
       (k328r8c_l2_xEnd_fW F x z hxz)
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [h]
 
 private theorem k328r8c_l2_fOf_one (F : Type) [Field F] :
@@ -254,7 +254,7 @@ private theorem k328r8c_l2_xWmap_mul_inv (F : Type) [Field F] [CharP F 2]
   intro w
   apply Subtype.ext
   change (k328r8c_l2_fOf F x) ((k328r8c_l2_fOf F x⁻¹) (w : k328r8c_l2_V F)) = (w : k328r8c_l2_V F)
-  rw [← Module.End.mul_apply, ← k328r8c_l2_fOf_mul, mul_inv_cancel, k328r8c_l2_fOf_one]
+  rw [← mul_apply_eq_comp, ← k328r8c_l2_fOf_mul, mul_inv_cancel, k328r8c_l2_fOf_one]
   rfl
 
 private theorem k328r8c_l2_xWmap_inv_mul (F : Type) [Field F] [CharP F 2]
@@ -264,7 +264,7 @@ private theorem k328r8c_l2_xWmap_inv_mul (F : Type) [Field F] [CharP F 2]
   intro w
   apply Subtype.ext
   change (k328r8c_l2_fOf F x⁻¹) ((k328r8c_l2_fOf F x) (w : k328r8c_l2_V F)) = (w : k328r8c_l2_V F)
-  rw [← Module.End.mul_apply, ← k328r8c_l2_fOf_mul, inv_mul_cancel, k328r8c_l2_fOf_one]
+  rw [← mul_apply_eq_comp, ← k328r8c_l2_fOf_mul, inv_mul_cancel, k328r8c_l2_fOf_one]
   rfl
 
 private noncomputable def k328r8c_l2_xWunit (F : Type) [Field F] [CharP F 2]
@@ -495,9 +495,9 @@ private theorem k328r8c_l2_W_ne_bot (F : Type) [Field F] [Fintype F] [CharP F 2]
     intro w
     obtain ⟨v, rfl⟩ := hsurj w
     have h0 : ((k328r8c_l2_fOf F z) - 1) (g v) = 0 := by
-      rw [← Module.End.mul_apply, hpoly, LinearMap.zero_apply]
+      rw [← mul_apply_eq_comp, hpoly, LinearMap.zero_apply]
     have h0' : (k328r8c_l2_fOf F z) (g v) - g v = 0 := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] using h0
+      simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] using h0
     exact sub_eq_zero.mp h0'
   have hz1 : z = 1 := k328r8c_l2_fOf_injective F (by rw [hfeq, k328r8c_l2_fOf_one])
   rw [hz1, orderOf_one] at hzord
@@ -641,7 +641,7 @@ private theorem k328r8c_l2_fW_sq {F : Type} [Field F] [CharP F 2]
     K328R8L2.k328r8c_l2_fW F z (K328R8L2.k328r8c_l2_fW F z x) =
       x + K328R8L2.k328r8c_l2_fW F z x := by
   have h := DFunLike.congr_fun (K328R8L2.k328r8c_l2_fW_rel F z) x
-  simpa only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply] using h
+  simpa only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self] using h
 
 private theorem k328r8c_l2_fW_coe {F : Type} [Field F] [CharP F 2]
     (z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) (w : K328R8L2.k328r8c_l2_W F z) :
@@ -694,12 +694,12 @@ private theorem k328r8c_polar_fix_W {F : Type} [Field F] [CharP F 2] (b c : F)
     change (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) ∈ LinearMap.ker
       (K328R8L2.k328r8c_l2_fOf F z ^ 2 + K328R8L2.k328r8c_l2_fOf F z + 1) at h
     rw [LinearMap.mem_ker] at h
-    simpa only [pow_two, Module.End.mul_apply, LinearMap.add_apply,
-      Module.End.one_apply] using h
+    simpa only [pow_two, mul_apply_eq_comp, LinearMap.add_apply,
+      one_apply_eq_self] using h
   have hm' : (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) =
       (K328R8L2.k328r8c_l2_fOf F z - 1)
         (K328R8L2.k328r8c_l2_fOf F z (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F)) := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg, CharTwo.neg_eq]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg, CharTwo.neg_eq]
     have h2 : (K328R8L2.k328r8c_l2_fOf F z (K328R8L2.k328r8c_l2_fOf F z
         (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F)) + K328R8L2.k328r8c_l2_fOf F z
           (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F)) + (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) = 0 := hm
@@ -720,7 +720,7 @@ private theorem k328r8c_polar_fix_W {F : Type} [Field F] [CharP F 2] (b c : F)
         (K328R8L2.k328r8c_l2_fOf F z (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F)) := by
     nth_rewrite 1 [← hc1]
     exact hzB cc (K328R8L2.k328r8c_l2_fOf F z (m : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F))
-  rw [LinearMap.sub_apply, Module.End.one_apply, polar_sub_right, hkey, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, polar_sub_right, hkey, sub_self]
 
 private theorem k328r8c_polarNondegOn_W {F : Type} [Field F] [Fintype F] [CharP F 2] (b c : F)
     (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -1763,10 +1763,10 @@ private theorem k328r8cz_zrow_triple (F : Type) [Field F] [Fintype F] [Decidable
   fin_cases r <;> simp [k328r8cz_zrow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
   all_goals (
     try rw [k328r8cz_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8cz_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
-    try ring_nf)
+    field_simp [hb]
+    ring_nf
+    simp only [k328r8cz_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
+    ring_nf)
 
 private theorem k328r8cz_zmat_cube (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F)
     [CharP F 2] (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -1866,7 +1866,7 @@ private theorem k328r8cz_ker_eq_span (F : Type) [Field F] [Fintype F] [Decidable
     have hzv : Matrix.mulVec (z₀ : Matrix _ _ F) v = v := by
       have h3 : K328R8L2.k328r8c_l2_fOf F z₀ v = v := by
         have := hv
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
         exact this
       rwa [k328r8cz_fOf_apply] at h3
     have hzv' : Matrix.mulVec (k328r8cz_zmat F b c α) v = v := by
@@ -1940,10 +1940,10 @@ private theorem k328r8cz_ker_eq_span (F : Type) [Field F] [Fintype F] [Decidable
   · rw [Submodule.span_le]
     rintro x (rfl | rfl)
     · change (K328R8L2.k328r8c_l2_fOf F z₀ - 1) (bv F (Sum.inl 2)) = 0
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, k328r8cz_fOf_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, k328r8cz_fOf_apply]
       exact k328r8cz_z0_fix_e2 F b c α z₀ hz
     · change (K328R8L2.k328r8c_l2_fOf F z₀ - 1) (bv F (Sum.inr (Sum.inl 2))) = 0
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, k328r8cz_fOf_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, k328r8cz_fOf_apply]
       exact k328r8cz_z0_fix_f2 F b c α z₀ hz
 
 private theorem k328r8c_z0_finrank_fix {F : Type} [Field F] [Fintype F] [DecidableEq F]

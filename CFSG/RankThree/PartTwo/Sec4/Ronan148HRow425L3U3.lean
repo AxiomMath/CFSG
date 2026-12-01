@@ -302,7 +302,7 @@ theorem false_of_quasisimple_le_centralizer {s : LinearFlag.projectiveSL 3 k} (h
   rfl
 
 omit [Field k] [Finite k] [CharP k 2] in
-theorem projSU_le_projSL (n : ℕ) [Fact (Nat.Prime 2)] :
+theorem projSU_le_projSL (n : ℕ) :
     projSU 3 2 n ≤ projSL 3 (GaloisField 2 (2 * n)) := by
   unfold CFSG.PGLModel.projSU CFSG.PGLModel.projSL CFSG.PGLModel.projImage
   apply Subgroup.map_mono
@@ -337,8 +337,7 @@ theorem rowOf425_projSU_three_two (n : ℕ) (_hn : 1 ≤ n) :
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (K.equivMapOfInjective f hf)
       hcc.isQuasisimple
   · rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hcc.le_centralizer hy)]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr ((Subgroup.mem_centralizer_singleton_iff.mp (hcc.le_centralizer hy)).map f)
 
 end Row
 

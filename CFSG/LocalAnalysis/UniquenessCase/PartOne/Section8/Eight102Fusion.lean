@@ -201,7 +201,8 @@ theorem le_commutator_of_control {M S : Subgroup G} {r : ℕ} (hr : r.Prime)
   obtain ⟨P, hP⟩ := exists_sylow_coe_eq_of_isSylowOf_top hS
   have hfocal := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup (G := G) r P
   have hder : CFSG.derivedSubgroup G = ⊤ := by
-    rw [show CFSG.derivedSubgroup G = derivedSeries G 1 from rfl, derivedSeries_one, hG]
+    rw [show CFSG.derivedSubgroup G = Subgroup.derivedSeries G 1 from rfl,
+      Subgroup.derivedSeries_one, hG]
   have hSder : S ⊓ CFSG.derivedSubgroup G = S := by rw [hder, inf_top_eq]
   rw [hP, hSder] at hfocal
   rw [hfocal, Subgroup.closure_le]

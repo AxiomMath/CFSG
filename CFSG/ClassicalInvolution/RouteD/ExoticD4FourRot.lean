@@ -147,11 +147,11 @@ theorem sigmaLin_mB : sigmaLin (K := F) (mB : Matrix (Fin 2) (Fin 2) F) = mB := 
 
 theorem uB_inl (horth : ∀ X Y, polar Q (F₁.incl X) (F₃.incl Y) = 0) (j : Fin 4) :
     uB F₃ (bV F₁ F₃ a b (Sum.inl j)) = bV F₁ F₃ a b (Sum.inl j) := by
-  rw [uB, LinearEquiv.mul_apply, swapLa₃_inl horth, La₃_inl horth]
+  rw [uB, mul_apply_eq_comp, swapLa₃_inl horth, La₃_inl horth]
 
 theorem uB_inr (j : Fin 4) :
     uB F₃ (bV F₁ F₃ a b (Sum.inr j)) = sgnB F j • bV F₁ F₃ a b (Sum.inr j) := by
-  rw [uB, LinearEquiv.mul_apply, bV_inr, swapLa_incl, Frame.La_apply_incl, ← map_smul]
+  rw [uB, mul_apply_eq_comp, bV_inr, swapLa_incl, Frame.La_apply_incl, ← map_smul]
   congr 1
   have : ((slB F : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = mB := rfl
   rw [this, sigmaLin_mB, ← mul_assoc]
@@ -289,32 +289,32 @@ theorem gRot_bV (i : Fin 4 ⊕ Fin 4) :
     gRot h2 hab horth (bV F₁ F₃ a b i) = bV F₁ F₃ a b (gIdx i) := by
   rcases i with j | j <;> fin_cases j
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inl 0)) = bV F₁ F₃ a b (gIdx (Sum.inl 0))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_of_ne h2 hab horth (by decide) (by decide),
+    rw [gRot, mul_apply_eq_comp, refl₃_of_ne h2 hab horth (by decide) (by decide),
       refl₂_of_ne h2 hab horth (by decide) (by decide)]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inl 1)) = bV F₁ F₃ a b (gIdx (Sum.inl 1))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_of_ne h2 hab horth (by decide) (by decide),
+    rw [gRot, mul_apply_eq_comp, refl₃_of_ne h2 hab horth (by decide) (by decide),
       refl₂_of_ne h2 hab horth (by decide) (by decide)]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inl 2)) = bV F₁ F₃ a b (gIdx (Sum.inl 2))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_of_ne h2 hab horth (by decide) (by decide), refl₂_inl]
+    rw [gRot, mul_apply_eq_comp, refl₃_of_ne h2 hab horth (by decide) (by decide), refl₂_inl]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inl 3)) = bV F₁ F₃ a b (gIdx (Sum.inl 3))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_inl, refl₂_of_ne h2 hab horth (by decide) (by decide)]
+    rw [gRot, mul_apply_eq_comp, refl₃_inl, refl₂_of_ne h2 hab horth (by decide) (by decide)]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inr 0)) = bV F₁ F₃ a b (gIdx (Sum.inr 0))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_of_ne h2 hab horth (by decide) (by decide),
+    rw [gRot, mul_apply_eq_comp, refl₃_of_ne h2 hab horth (by decide) (by decide),
       refl₂_of_ne h2 hab horth (by decide) (by decide)]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inr 1)) = bV F₁ F₃ a b (gIdx (Sum.inr 1))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_of_ne h2 hab horth (by decide) (by decide),
+    rw [gRot, mul_apply_eq_comp, refl₃_of_ne h2 hab horth (by decide) (by decide),
       refl₂_of_ne h2 hab horth (by decide) (by decide)]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inr 2)) = bV F₁ F₃ a b (gIdx (Sum.inr 2))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_of_ne h2 hab horth (by decide) (by decide), refl₂_inr]
+    rw [gRot, mul_apply_eq_comp, refl₃_of_ne h2 hab horth (by decide) (by decide), refl₂_inr]
     simp [gIdx]
   · show gRot h2 hab horth (bV F₁ F₃ a b (Sum.inr 3)) = bV F₁ F₃ a b (gIdx (Sum.inr 3))
-    rw [gRot, LinearEquiv.mul_apply, refl₃_inr, refl₂_of_ne h2 hab horth (by decide) (by decide)]
+    rw [gRot, mul_apply_eq_comp, refl₃_inr, refl₂_of_ne h2 hab horth (by decide) (by decide)]
     simp [gIdx]
 
 theorem gIdx_gIdx (i : Fin 4 ⊕ Fin 4) : gIdx (gIdx i) = i := by
@@ -323,7 +323,7 @@ theorem gIdx_gIdx (i : Fin 4 ⊕ Fin 4) : gIdx (gIdx i) = i := by
 theorem gRot_mul_self (hdim : Module.finrank F V = 8) :
     gRot h2 hab horth * gRot h2 hab horth = 1 := by
   refine ext_bV h2 hab horth hdim fun i => ?_
-  rw [LinearEquiv.mul_apply, gRot_bV h2 hab horth, gRot_bV h2 hab horth, gIdx_gIdx]
+  rw [mul_apply_eq_comp, gRot_bV h2 hab horth, gRot_bV h2 hab horth, gIdx_gIdx]
   rfl
 
 @[expose] def epsU (F : Type) [Field F] : Fin 4 ⊕ Fin 4 → F := Sum.elim (fun _ => 1) (sgnB F)
@@ -343,7 +343,7 @@ theorem epsU_gIdx (i : Fin 4 ⊕ Fin 4) : epsU F (gIdx i) = epsU F i := by
 theorem gRot_comm_uB (hdim : Module.finrank F V = 8) :
     gRot h2 hab horth * uB F₃ = uB F₃ * gRot h2 hab horth := by
   refine ext_bV h2 hab horth hdim fun i => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, uB_bV horth, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, uB_bV horth, map_smul,
     gRot_bV h2 hab horth, uB_bV horth, epsU_gIdx]
 
 theorem gRot_inv (hdim : Module.finrank F V = 8) : (gRot h2 hab horth)⁻¹ = gRot h2 hab horth :=
@@ -488,7 +488,7 @@ theorem eq_zero_of_neg_eq_self (h2 : (2 : F) ≠ 0) {v : V} (h : -v = v) : v = 0
 theorem iX_comm_i₁ (hdim : Module.finrank F V = 8) :
     iX h2 hab horth * F₁.La (-1) = F₁.La (-1) * iX h2 hab horth := by
   refine ext_bV h2 hab horth hdim fun i => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La₁_neg_one_bV horth, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, La₁_neg_one_bV horth, map_smul,
     iX_bV h2 hab horth hdim, map_smul, La₁_neg_one_bV horth, smul_smul, smul_smul, mul_comm]
 
 theorem iX_mul_i₁_ne_one (hdim : Module.finrank F V = 8) :
@@ -498,7 +498,7 @@ theorem iX_mul_i₁_ne_one (hdim : Module.finrank F V = 8) :
       bV F₁ F₃ a b (Sum.inl 0) := by
     rw [h]
     rfl
-  rw [LinearEquiv.mul_apply, La₁_neg_one_bV horth, map_smul, iX_bV h2 hab horth hdim] at h0
+  rw [mul_apply_eq_comp, La₁_neg_one_bV horth, map_smul, iX_bV h2 hab horth hdim] at h0
   simp only [eps₁, dX, Sum.elim_inl] at h0
   simp at h0
   exact bV_ne_zero hab (Sum.inl 0) (eq_zero_of_neg_eq_self h2 h0)
@@ -507,7 +507,7 @@ theorem iX_mul_i₁_ne_neg (hdim : Module.finrank F V = 8) :
     iX h2 hab horth * F₁.La (-1) ≠ LinearEquiv.neg F := by
   intro h
   have h0 := congrArg (fun T : V ≃ₗ[F] V => T (bV F₁ F₃ a b (Sum.inl 2))) h
-  simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply] at h0
+  simp only [mul_apply_eq_comp, LinearEquiv.neg_apply] at h0
   rw [La₁_neg_one_bV horth, map_smul, iX_bV h2 hab horth hdim] at h0
   simp only [eps₁, dX, Sum.elim_inl] at h0
   simp at h0

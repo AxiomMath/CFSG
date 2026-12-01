@@ -59,7 +59,7 @@ theorem det_one_add_of_range_le_ker [FiniteDimensional K V] (δ : Module.End K V
     LinearMap.det (1 + δ) = 1 := by
   have hW : W ≤ W.comap (1 + δ) := by
     intro w hw
-    simp only [Submodule.mem_comap, LinearMap.add_apply, Module.End.one_apply, h2 w hw, add_zero]
+    simp only [Submodule.mem_comap, LinearMap.add_apply, one_apply_eq_self, h2 w hw, add_zero]
     exact hw
   rw [LinearMap.det_eq_det_mul_det W (1 + δ) hW]
   have e1 : (1 + δ).restrict hW = LinearMap.id := by
@@ -69,7 +69,7 @@ theorem det_one_add_of_range_le_ker [FiniteDimensional K V] (δ : Module.End K V
     refine Submodule.linearMap_qext _ ?_
     ext v
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply,
-      LinearMap.add_apply, Module.End.one_apply, LinearMap.id_comp]
+      LinearMap.add_apply, one_apply_eq_self, LinearMap.id_comp]
     rw [Submodule.Quotient.eq]
     simpa using W.neg_mem (h1 v)
   rw [e1, e2, LinearMap.det_id, LinearMap.det_id, one_mul]
@@ -228,7 +228,7 @@ theorem liftPair_prodCongr_left_apply (he : e * e = e) (hf : f * f = f) (hef : e
       v - e v + (g ⟨e v, LinearMap.mem_range_self _ v⟩ : V) := by
   rw [liftPair_apply]
   simp only [LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self]
   abel
 
 theorem liftPair_prodCongr_right_apply (he : e * e = e) (hf : f * f = f) (hef : e * f = 0)
@@ -237,7 +237,7 @@ theorem liftPair_prodCongr_right_apply (he : e * e = e) (hf : f * f = f) (hef : 
       v - f v + (g ⟨f v, LinearMap.mem_range_self _ v⟩ : V) := by
   rw [liftPair_apply]
   simp only [LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self]
   abel
 
 end Idem
@@ -297,7 +297,7 @@ theorem liftPair_blockUpper_apply (he : e * e = e) (hf : f * f = f) (hef : e * f
     liftPair e f he hf hef hfe (blockUpper D) v =
       v + (D ⟨f v, LinearMap.mem_range_self _ v⟩ : V) := by
   rw [liftPair_apply, blockUpper_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, Submodule.coe_add]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_add]
   abel
 
 theorem liftPair_blockLower_apply (he : e * e = e) (hf : f * f = f) (hef : e * f = 0)
@@ -305,7 +305,7 @@ theorem liftPair_blockLower_apply (he : e * e = e) (hf : f * f = f) (hef : e * f
     liftPair e f he hf hef hfe (blockLower C) v =
       v + (C ⟨e v, LinearMap.mem_range_self _ v⟩ : V) := by
   rw [liftPair_apply, blockLower_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, Submodule.coe_add]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_add]
   abel
 
 end Pair
@@ -621,12 +621,12 @@ theorem generation_of_blocks (hidem : ∀ i, e i * e i = e i)
       simp [δ]
     have hδe : e a * δ = δ := by
       ext v
-      rw [Module.End.mul_apply, hδv, map_smul, e_blockBasis e hidem horth hsum a a k]
+      rw [mul_apply_eq_comp, hδv, map_smul, e_blockBasis e hidem horth hsum a a k]
       simp
       rfl
     have hδf : δ * e a' = δ := by
       ext v
-      rw [Module.End.mul_apply, hδv, hδv, coord_blockBasis_e e hidem horth hsum a' a' k' v]
+      rw [mul_apply_eq_comp, hδv, hδv, coord_blockBasis_e e hidem horth hsum a' a' k' v]
       simp
       rfl
     have hSe : suppGroup (e a) ≤ G := by

@@ -40,7 +40,7 @@ private lemma ggQTUa_psiS_range {n : ℕ} {K : Type} [Field K] [Finite K]
   rw [ggQTwoXInLU_blockCover, MonoidHom.range_comp, TableBUE.range_blockExtSU]
 
 @[expose] noncomputable def ggQTwoXInLU_suEquiv {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (S : Finset (Fin (n + 1))) :
     Su K 2 1 S.card ≃* ↥(unitarySU 2 1 K S.card) :=
   letI : Fact (Nat.Prime 2) := ⟨C.field.prime⟩
@@ -50,13 +50,13 @@ private lemma ggQTUa_psiS_range {n : ℕ} {K : Type} [Field K] [Finite K]
       (by rw [C.field.card]; norm_num) S.card)
 
 @[expose] noncomputable def ggQTwoXInLU_blockCoverSU {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (S : Finset (Fin (n + 1))) :
     Su K 2 1 S.card →* G :=
   (ggQTwoXInLU_blockCover C S).comp (ggQTwoXInLU_suEquiv C S).toMonoidHom
 
 theorem ggQTwoXInLU_blockCoverSU_range {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (S : Finset (Fin (n + 1))) :
     (ggQTwoXInLU_blockCoverSU C S).range = (TableBUE.blockSU (K := K) (n := 1) S).map C.φ := by
   unfold ggQTwoXInLU_blockCoverSU
@@ -77,7 +77,7 @@ private lemma ggQTUa_diagHom_isDiag {d : ℕ} {K : Type} [Field K] (t : Fin d �
   ⟨fun a => (t a : K), coe_diagHom t⟩
 
 private lemma ggQTUa_diagHom_isUnitary {d : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2] (ω : Kˣ) (hω3 : ω ^ 3 = 1) (v : Fin d → ZMod 3) :
+    [CharP K 2] (ω : Kˣ) (hω3 : ω ^ 3 = 1) (v : Fin d → ZMod 3) :
     ggIsUnitaryMat (p := 2) (f := 1) (diagHom d (fun a => ω ^ (v a).val)) := by
   have hω3K : (ω : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]
@@ -93,7 +93,7 @@ private lemma ggQTUa_diagHom_isUnitary {d : ℕ} {K : Type} [Field K] [Finite K]
   rw [hfun, Matrix.diagonal_one]
 
 theorem ggQTwoXInLU_blockCover_actsDiag {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (S : Finset (Fin (n + 1))) :
     GGActsDiagonally (p := 2) (f := 1) (ggQTwoXInLU_blockCoverSU C S) Bs := by
   classical
@@ -157,7 +157,7 @@ theorem ggQTwoXInLU_blockCover_actsDiag {n : ℕ} {K : Type} [Field K] [Finite K
     exact hconj
 
 private lemma ggQTUa_psiS_ker_eq_bot {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (c : Fin (n + 1)) :
     (ggQTwoXInLU_blockCover C (Finset.univ.erase c)).ker = ⊥ := by
   classical
@@ -205,7 +205,7 @@ private lemma ggQTUa_psiS_ker_eq_bot {n : ℕ} {K : Type} [Field K] [Finite K]
     rfl)
 
 private lemma ggQTUa_psiSU_ker_le_center {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (c : Fin (n + 1)) :
     (ggQTwoXInLU_blockCoverSU C (Finset.univ.erase c)).ker ≤
       Subgroup.center (Su K 2 1 (Finset.univ.erase c).card) := by
@@ -224,7 +224,7 @@ private lemma ggQTUa_psiSU_ker_le_center {n : ℕ} {K : Type} [Field K] [Finite 
   exact Subgroup.one_mem _
 
 theorem ggQTwoXInLU_blockCover_localHyp {n : ℕ} {K : Type} [Field K] [Finite K]
-    [Fact (Nat.Prime 2)] [CharP K 2]
+    [CharP K 2]
     (hS : GGQTwoSetting 3 B Bs x L D J)
     (C : GGQTwoXInLUCoord Bs (ggG0 3 B x L D J) L x n K) (c : Fin (n + 1))
     (hcent : Nat.card ↥(B ⊓ Subgroup.centralizer

@@ -113,7 +113,7 @@ theorem scalar_eq_one_of_isom [Finite ↥Aε] (hp : p.Prime) (hp2 : p ≠ 2)
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hc u hu, map_smul, ih, smul_smul,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hc u hu, map_smul, ih, smul_smul,
         ← pow_succ']
   have hcp : c ^ p = 1 := by
     have h := hpow p
@@ -317,7 +317,7 @@ theorem glaPLayer_blkI_inf_centralizer_ne_bot [Finite K] (hodd : Odd (Nat.card K
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply glEquiv.injective
     refine LinearEquiv.ext fun v => ?_
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     set w := projI ρ I' v with hw
     have hwW' : w ∈ wtW Aε I' := ⟨v, rfl⟩
     have hu' : v - w ∈ wtU Aε I' := by
@@ -344,7 +344,7 @@ theorem glaPLayer_blkI_inf_centralizer_ne_bot [Finite K] (hodd : Odd (Nat.card K
       Subgroup.mem_centralizer_singleton_iff.1 hm.2
     have hcomm : ∀ v, glEquiv m (glEquiv (a : GL ι K) v) =
         glEquiv (a : GL ι K) (glEquiv m v) := fun v => by
-      rw [← LinearEquiv.mul_apply, ← map_mul, hma, map_mul, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hma, map_mul, mul_apply_eq_comp]
     refine ⟨fun u hu => ?_, fun w hw => ?_⟩
     · refine hU'iff _ (hmB.2.1 u (wtU_anti hp hA hpK hII' hu)) ?_
       rw [← hcomm, haU' u hu]
@@ -371,12 +371,12 @@ theorem glaPLayer_blkI_inf_centralizer_ne_bot [Finite K] (hodd : Odd (Nat.card K
     obtain ⟨hU2, hW2⟩ := hpres m⁻¹ hmi
     refine ⟨?_, fun u hu => ?_, fun w hw => ?_⟩
     · exact (isomGL β).mul_mem ((isomGL β).mul_mem hmβ hg.1) ((isomGL β).inv_mem hmβ)
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, LinearEquiv.mul_apply]
+    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, mul_apply_eq_comp]
       exact hU1 _ (hg.2.1 _ (by simpa using hU2 u hu))
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, LinearEquiv.mul_apply]
+    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, mul_apply_eq_comp]
       have h1 : glEquiv m⁻¹ w ∈ wtW Aε I' := hW2 w hw
       rw [map_inv] at h1 ⊢
-      rw [hg.2.2 _ h1, ← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+      rw [hg.2.2 _ h1, ← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
   have hnormal : ((blkI β (wtU Aε I') (wtW Aε I')).subgroupOf M).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -386,7 +386,7 @@ theorem glaPLayer_blkI_inf_centralizer_ne_bot [Finite K] (hodd : Odd (Nat.card K
     rw [blkI, Subgroup.map_commutator] at h1
     have h2 := Subgroup.commutator_mono (hconj g g.2) (hconj g g.2) h1
     unfold blkI
-    simpa using h2
+    exact h2
   have hcomp := CFSG.HardMathSupport.Dickson.I271.glaPComponent_of_normal hp hq hpJ
     (le_inf hJle hJcent) hnormal
   intro hbot

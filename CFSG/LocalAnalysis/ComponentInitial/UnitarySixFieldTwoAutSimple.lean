@@ -53,7 +53,7 @@ theorem binMat_J : binMat h (fromBlocks 0 1 (-1) 0) = (sixJ h : Matrix (Fin 6) (
   ext i j
   rcases i with i | i <;> rcases j with j | j <;>
     simp only [map_apply, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-      fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, one_apply, map_zero,
+      fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, Matrix.one_apply, map_zero,
       apply_ite (binCast h), map_one]
   split_ifs
   · change binCast h 1 = 1

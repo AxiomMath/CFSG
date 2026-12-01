@@ -29,7 +29,7 @@ theorem pairMat_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (ha
     rw [mulVec, dotProduct, Fintype.sum_eq_add a x hab (fun y hy => by
       simp [pairMat_apply_snd hab, hy.1, hy.2])]
     simp [pairMat_apply_snd hab, hxa]
-  · simp [mulVec, dotProduct, pairMat_apply_of_ne hxa hxb, hxa, hxb, one_apply,
+  · simp [mulVec, dotProduct, pairMat_apply_of_ne hxa hxb, hxa, hxb, Matrix.one_apply,
       Finset.sum_ite_eq]
 
 theorem rho_mulVec_mem_isoFlag {m : ℕ} {i j : Fin r} (hij : i ≠ j)

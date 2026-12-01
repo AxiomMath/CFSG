@@ -25,9 +25,9 @@ private theorem linCore_basis_char {G E W : Type*} [Group G] [Finite G] [Field E
     fun j => smul_left_injective E (bs.ne_zero j)
   refine ⟨bs, fun j => ⟨⟨fun y => μ y j, hinj j ?_⟩, fun y z => hinj j ?_⟩, hμ'⟩
   · show μ 1 j • bs j = (1 : E) • bs j
-    rw [← hμ', map_one, one_smul, Module.End.one_apply]
+    rw [← hμ', map_one, one_smul, one_apply_eq_self]
   · show μ (y * z) j • bs j = (μ y j * μ z j) • bs j
-    rw [← hμ', map_mul, Module.End.mul_apply, hμ' z, map_smul, hμ' y, smul_smul, mul_comm]
+    rw [← hμ', map_mul, mul_apply_eq_comp, hμ' z, map_smul, hμ' y, smul_smul, mul_comm]
 
 private theorem linCore_embed {F : Type} [Field F] {n : ℕ}
     {g : Matrix.SpecialLinearGroup (Fin n) F}
@@ -134,7 +134,7 @@ theorem SG.exists_sl2_of_primaryBlock {F : Type} [Field F] [Finite F] [CharP F 2
     (hB3 g hg)
   have hcT : ∀ y ∈ Bt, Commute (Matrix.toLin' (y : Matrix (Fin n) (Fin n) F)) T := fun y hy =>
     (commute_iff_eq _ _).2 (LinearMap.ext fun v => by
-      simp only [hT, Module.End.mul_apply, ← Matrix.toLin'_mul_apply,
+      simp only [hT, mul_apply_eq_comp, ← Matrix.toLin'_mul_apply,
         ← Matrix.SpecialLinearGroup.coe_mul, hBc y hy g hg])
   let φ : Bt →* Module.End (AdjoinRoot a) W :=
     { toFun := fun y => commutantRestrict a ⟨_, (mem_commutant T).2 (hcT y y.2)⟩
@@ -198,7 +198,7 @@ theorem SG.exists_sl2_of_primaryBlock {F : Type} [Field F] [Finite F] [CharP F 2
   apply slGL_injective (n := n) (k := F)
   rw [map_mul, map_mul]
   refine Units.ext (ext_primaryComponent hsq fun b hb v hv => ?_)
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   change Matrix.toLin' (y : Matrix (Fin n) (Fin n) F) (Matrix.toLin' (σ N : Matrix _ _ F) v) =
     Matrix.toLin' (σ N : Matrix _ _ F) (Matrix.toLin' (y : Matrix (Fin n) (Fin n) F) v)
   by_cases hba : b = a

@@ -93,10 +93,10 @@ theorem qn_BD (hq : 7 ≤ M.q) (hBB : BBQuad M) {A B C D : FFPt M} (hab : (ffGra
       apply hBD
       have hl0 : l ≠ 0 := by
         rintro rfl
-        exact B.1.rep_nonzero (by simpa using hl)
+        exact B.1.rep_ne_zero (by simpa using hl)
       apply Subtype.ext
       rw [← Projectivization.mk_rep B.1, ← Projectivization.mk_rep D.1]
-      exact (Projectivization.mk_eq_mk_iff' K _ _ B.1.rep_nonzero D.1.rep_nonzero).2
+      exact (Projectivization.mk_eq_mk_iff' K _ _ B.1.rep_ne_zero D.1.rep_ne_zero).2
         ⟨l, hl.symm⟩
     obtain ⟨d', hd', h1, h2, h3, h4⟩ :=
       exists_move hq A.2 D.2 hab hbc hcd hda C.2 hac hbd hne

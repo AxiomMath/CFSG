@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1515S17
 import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Models.PGLOrders
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -49,7 +50,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 namespace Proof1515
 
-theorem card_projSU_three_five [Fact (Nat.Prime 5)] :
+theorem card_projSU_three_five :
     Nat.card (CFSG.Assembly.RankThreeEven.projSU 3 5 1) = 126000 :=
   CFSG.PGLModel.card_projSU_three_five
 

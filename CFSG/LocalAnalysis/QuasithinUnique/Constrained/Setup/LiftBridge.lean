@@ -34,7 +34,7 @@ theorem preimage_center_eq_center {G H : Type*} [Group G] [Group H] (hP : Group.
             exact (Subgroup.mem_center_iff.mp (hc b) a)
           calc ⁅x, a⁆ * a * ⁅x, b⁆ * a⁻¹ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by group
             _ = ⁅x, a⁆ * ⁅x, b⁆ := by rw [h2] }
-    have hf : commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+    have hf : commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
     rw [Group.isPerfect_def.mp hP] at hf
     rw [Subgroup.mem_center_iff]
     intro l

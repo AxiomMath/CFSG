@@ -70,7 +70,7 @@ theorem exists_fixed_of_sq [Nontrivial U] (h2 : (2 : F) = 0) (g : U ≃ₗ[F] U)
     ∃ u : U, u ≠ 0 ∧ g u = u := by
   have hgg : ∀ x : U, g (g x) = x := fun x => by
     have h := congrArg (fun k : U ≃ₗ[F] U => k x) hg2
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] using h
+    simpa only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
   obtain ⟨u₀, hu₀⟩ := exists_ne (0 : U)
   by_cases h : g u₀ + u₀ = 0
   · refine ⟨u₀, hu₀, ?_⟩

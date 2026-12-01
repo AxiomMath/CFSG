@@ -119,7 +119,7 @@ theorem normalForm_conj_conjAut (B U : GL (Fin m) k) (τ : k ≃+* k) :
 omit [Finite k] in
 theorem mem_centralizer_singleton_iff_conj {G : Type*} [Group G] (α β : G) :
     α ∈ centralizer {β} ↔ α * β * α⁻¹ = β := by
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 theorem conjAut_eq_conjAut_iff' (hm : 3 ≤ m) (A U : GL (Fin m) k) :
     conjAut m k A = conjAut m k U ↔ ∃ c : kˣ, A = GeneralLinearGroup.scalar (Fin m) c * U := by

@@ -123,10 +123,12 @@ private theorem centralizer_conj_mem_fixed
     (hx : x ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G)) :
     g⁻¹ * x * g ∈ Subgroup.centralizer ({t} : Set G) := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  have h' : g⁻¹ * (x * (g * t * g⁻¹)) * g =
-      g⁻¹ * ((g * t * g⁻¹) * x) * g :=
-    congrArg (fun z : G => g⁻¹ * z * g) hx
-  simpa [mul_assoc] using h'
+  have h' : (g⁻¹ * x * g) * t = t * (g⁻¹ * x * g) := by
+    calc
+      (g⁻¹ * x * g) * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
+      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx.eq]
+      _ = t * (g⁻¹ * x * g) := by group
+  exact h'
 
 /-- The reflected-torus core with a fixed Sylow subgroup: given a reflected
 cyclic torus `U` with involution `s₀` and reflecting involution `w`, the

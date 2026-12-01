@@ -610,7 +610,6 @@ theorem GGResHyp.five_le_twoLocalRank_of_row_L (hT : GGTBTorAll) (hLift : GGTBTo
 theorem GGResHyp.levi_typLE6_of_twE6_qplus_L
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hL : GGInnerDiagOnLabel
       (fun _ lab => lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n + 1) 3 Bs L)

@@ -20,10 +20,12 @@ theorem rAV_quarter_proved {A : Subgroup (MulAut Y)} {W M : Subgroup Y} (hAW : A
   have h2 := rkIdx_autSub_add hAM
   have hrW : rk ↥W = 4 * rk ↥M := by
     unfold rk
-    rw [hW, padicValNat.pow]
+    simp only [Nat.padicValNat_def]
+    rw [hW, Nat.multiplicity_pow]
   have hrC : rk ↥(W ⊓ fixV A) = 4 * rk ↥(M ⊓ fixV A) := by
     unfold rk
-    rw [hC, padicValNat.pow]
+    simp only [Nat.padicValNat_def]
+    rw [hC, Nat.multiplicity_pow]
   have hidx : rkIdx (fixV (autSub A W)) = 4 * rkIdx (fixV (autSub A M)) := by omega
   have hrk : rk (autSub A W) = rk (autSub A M) := by
     have a1 := rk_autSub_add_rk_inf hAW
@@ -54,7 +56,8 @@ theorem rk_fixV_le_autQuot_gen {A : Subgroup (MulAut V)} {U : Subgroup V} :
     Subgroup.card_dvd_of_le h2
   have h5 := padicValNat_two_le_of_dvd Nat.card_pos.ne' h4
   unfold rk
-  rw [← h1, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+  simp only [Nat.padicValNat_def] at h5 ⊢
+  rw [← h1, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne']
   exact Nat.add_le_add_right h5 _
 
 theorem rk_inf_fixV_le_autSec_gen {A : Subgroup (MulAut V)} {W U : Subgroup V} (hUW : U ≤ W)
@@ -73,7 +76,8 @@ theorem rk_inf_fixV_le_autSec_gen {A : Subgroup (MulAut V)} {W U : Subgroup V} (
 
 theorem rk_sec_add_gen {W U : Subgroup V} (hUW : U ≤ W) : rk (Sec W U) + rk U = rk W := by
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUW]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUW]
 
 theorem rkIdx_fixV_autSec_le {A : Subgroup (MulAut V)} {M I J : Subgroup V} (hJI : J ≤ I)
     (hIM : I ≤ M) (hAM : A ≤ stabSub M) (hAI : A ≤ stabSub I) :

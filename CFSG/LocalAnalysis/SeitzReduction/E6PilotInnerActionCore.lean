@@ -192,9 +192,10 @@ theorem forall_inner_of_forall_not_dvd (hset : StandardSetting G L) {C : Type*} 
     have hlt : (l : G) ∈ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC l.2
     have hlt' : (l : G) ∈ centralizer ({t'} : Set G) := by
       rw [mem_centralizer_singleton_iff]
+      change (l : G) * t' = t' * (l : G)
       rcases hgw with h | h
       · rw [h, hlw]
-      · rw [h, ← mul_assoc, (mem_centralizer_singleton_iff.1 hlt), mul_assoc, hlw, mul_assoc]
+      · rw [h, ← mul_assoc, (mem_centralizer_singleton_iff.1 hlt).eq, mul_assoc, hlw, mul_assoc]
     have hlY : (l : G) ∈ Y := mem_inf.2 ⟨hlt, hlt'⟩
     refine ⟨⟨l, hlY⟩, ?_⟩
     change normalizerAut e (Subgroup.inclusion hYN ⟨l, hlY⟩) = MulAut.conj c

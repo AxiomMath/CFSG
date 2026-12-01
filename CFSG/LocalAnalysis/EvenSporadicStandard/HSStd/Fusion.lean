@@ -144,7 +144,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.exists_conj_eq_mul_of_fusionData
   have htM : t ∈ M := mem_centralizer_singleton_iff.2 rfl
   have hMN : M ≤ normalizer (L : Set G) := h.centralizer_le_normalizer ht ht2
   have hLM : L ≤ M := fun l hl => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 ht l hl)
-  let ψ : M →* Abelianization M := Abelianization.of
+  let ψ : M →* Group.Abelianization M := Group.Abelianization.of
   have hψ : ψ ⟨t, htM⟩ ≠ 1 := by
     intro h1
     have h2 : (⟨t, htM⟩ : M) ∈ commutator M := (QuotientGroup.eq_one_iff _).mp h1

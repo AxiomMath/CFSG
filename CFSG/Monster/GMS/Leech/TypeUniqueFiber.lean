@@ -33,15 +33,15 @@ theorem exists_zmod_two_hom {A : Type*} [Group A] (n x : A) (hnn : n * n = 1)
     obtain ⟨a, b, h⟩ := hn
     rw [← h]
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-  have hof : ∀ a ∈ commutator A, Abelianization.of a = 1 := fun a ha => by
-    rw [← Abelianization.ker_of] at ha
+  have hof : ∀ a ∈ commutator A, Group.Abelianization.of a = 1 := fun a ha => by
+    rw [← Group.Abelianization.ker_of] at ha
     exact MonoidHom.mem_ker.1 ha
-  have h2 : ∀ v : Additive (Abelianization A), (2 : ℕ) • v = 0 := by
+  have h2 : ∀ v : Additive (Group.Abelianization A), (2 : ℕ) • v = 0 := by
     intro v
-    obtain ⟨a, rfl⟩ : ∃ a : A, Additive.ofMul (Abelianization.of a) = v := by
+    obtain ⟨a, rfl⟩ : ∃ a : A, Additive.ofMul (Group.Abelianization.of a) = v := by
       obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
       exact ⟨q, by
-        change Additive.ofMul (QuotientGroup.mk q : Abelianization A) = v
+        change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization A) = v
         rw [hq]
         rfl⟩
     rw [← ofMul_pow, ← map_pow, pow_two]
@@ -51,18 +51,18 @@ theorem exists_zmod_two_hom {A : Type*} [Group A] (n x : A) (hnn : n * n = 1)
       · rw [h]; exact hnmem
     rw [hof _ this]
     rfl
-  let _inst : Module (ZMod 2) (Additive (Abelianization A)) := AddCommGroup.zmodModule h2
-  have hxb : Additive.ofMul (Abelianization.of x) ≠ 0 := by
+  let _inst : Module (ZMod 2) (Additive (Group.Abelianization A)) := AddCommGroup.zmodModule h2
+  have hxb : Additive.ofMul (Group.Abelianization.of x) ≠ 0 := by
     intro h
-    have h' : Abelianization.of x = 1 := Additive.ofMul.injective h
+    have h' : Group.Abelianization.of x = 1 := Additive.ofMul.injective h
     have : x ∈ commutator A := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact h'
     rcases hcle this with h1 | h1
     · exact hx1 h1
     · exact hxn h1
   obtain ⟨f, hf⟩ := Module.Projective.exists_dual_eq_one (ZMod 2) hxb
-  refine ⟨fun a => f (Additive.ofMul (Abelianization.of a)), fun a b => ?_, hf, ?_⟩
+  refine ⟨fun a => f (Additive.ofMul (Group.Abelianization.of a)), fun a b => ?_, hf, ?_⟩
   · simp only [map_mul, ofMul_mul, map_add]
   · simp only [hof n hnmem]
     rw [ofMul_one]

@@ -122,7 +122,7 @@ private lemma exists_mul_mem_centralizer_d_inf (h : ElevenTwoHyp hC) (hF : Eleve
       Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp m.2).1
     have hle : Subgroup.zpowers hC.d ≤ Subgroup.centralizer ({(m : G)} : Set G) :=
       Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hm.symm)
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hle ha')).symm
+    simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hle ha')).symm.eq
   have : A.Normal := hAnorm
   have hsup : A ⊔ B = ⊤ := by
     have hsub := Subgroup.subgroupOf_sup (A := Subgroup.zpowers hC.d)

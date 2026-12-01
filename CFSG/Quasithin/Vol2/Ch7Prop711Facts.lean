@@ -391,8 +391,8 @@ theorem factLnPairFF_holds :
   set Φ : Matrix.SpecialLinearGroup (Fin n) K' ≃* Matrix.SpecialLinearGroup (Fin n) K :=
     MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map φ.toRingHom)
       (Matrix.SpecialLinearGroup.map φ.symm.toRingHom)
-      (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-      (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      (by ext A : 1; apply Subtype.ext; ext i j; simp)
+      (by ext A : 1; apply Subtype.ext; ext i j; simp)
     with hΦ
   set τ : MulAut (Matrix.SpecialLinearGroup (Fin n) K) := (ρU.trans ρW.symm).trans Φ with hτ
   obtain ⟨A, hA⟩ := aut_SL_of_card_two hK (by omega) τ
@@ -447,8 +447,7 @@ theorem factLnPairFF_holds :
       rw [h5]
       have h6 : (g' : Matrix (Fin n) (Fin n) K').map φ =
           ((Φ g' : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-        rw [hΦ, MonoidHom.toMulEquiv_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-          RingHom.mapMatrix_apply]
+        rw [hΦ, MonoidHom.toMulEquiv_apply, Matrix.SpecialLinearGroup.map_apply_coe]
         rfl
       rw [h6, ← hτg, hv g hg]
       simp

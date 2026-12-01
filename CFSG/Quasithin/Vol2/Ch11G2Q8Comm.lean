@@ -38,7 +38,7 @@ theorem adjugate_tv (i j : Fin 3) (hij : i ≠ j) (t : F) :
 omit [CharP F 2] in
 theorem transvection_entry (i j : Fin 3) (t : F) (a b : Fin 3) :
     transvection i j t a b = (if a = b then 1 else 0) + (if i = a ∧ j = b then t else 0) := by
-  simp [transvection, one_apply, single_apply]
+  simp [transvection, Matrix.one_apply, single_apply]
 
 theorem g2Act_tv (i j : Fin 3) (hij : i ≠ j) (t : F) (w : Ix3 → F) :
     g2Act (g2A (tv i j hij t)) w =

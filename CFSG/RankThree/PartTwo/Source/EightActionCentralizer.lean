@@ -116,7 +116,7 @@ theorem commute_of_eight_action {G : Type*} [Group G] [Finite G] {r : ℕ} [hr :
       intro y hy
       have h := congrArg (fun f : Module.End (ZMod r) (Additive Y) =>
         ((Additive.toMul (f (Additive.ofMul ⟨y, hy⟩)) : Y) : G)) ht
-      simp only [hρF, hconj, Module.End.one_apply, toMul_ofMul] at h
+      simp only [hρF, hconj, one_apply_eq_self, toMul_ofMul] at h
       calc y * (t : G) = (t : G) * y * (t : G)⁻¹ * t := by rw [h]
         _ = t * y := by group
     rw [hFfaith, Subgroup.mem_bot] at htC
@@ -253,7 +253,7 @@ theorem exists_large_fixed_of_eight_action_involution {G : Type*} [Group G] [Fin
       intro y hy
       have h := congrArg (fun f : Module.End (ZMod r) (Additive Y) =>
         ((Additive.toMul (f (Additive.ofMul ⟨y, hy⟩)) : Y) : G)) ht
-      simp only [hρF, hconj, Module.End.one_apply, toMul_ofMul] at h
+      simp only [hρF, hconj, one_apply_eq_self, toMul_ofMul] at h
       calc y * (t : G) = (t : G) * y * (t : G)⁻¹ * t := by rw [h]
         _ = t * y := by group
     rw [hFfaith, Subgroup.mem_bot] at htC

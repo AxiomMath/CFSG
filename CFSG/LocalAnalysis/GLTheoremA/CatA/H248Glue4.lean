@@ -58,7 +58,7 @@ theorem card_inf_normal {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.Prime)
   let e : (Q ⊓ W : Subgroup K) ≃ (Q' ⊓ W : Subgroup K) :=
     { toFun := fun y => ⟨g * y * g⁻¹, by
         refine ⟨(hset _).mpr ⟨y, y.2.1, rfl⟩, ?_⟩
-        exact Subgroup.Normal.conj_mem inferInstance _ y.2.2 g⟩
+        exact (inferInstance : W.Normal).conj_mem _ y.2.2 g⟩
       invFun := fun x => ⟨g⁻¹ * x * g, by
         obtain ⟨hx1, hx2⟩ := x.2
         obtain ⟨y, hy, hyx⟩ := (hset _).mp hx1
@@ -66,7 +66,7 @@ theorem card_inf_normal {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.Prime)
           rw [← hyx]; group
         refine ⟨?_, ?_⟩
         · rw [this]; exact hy
-        · have := Subgroup.Normal.conj_mem inferInstance _ hx2 g⁻¹
+        · have := (inferInstance : W.Normal).conj_mem _ hx2 g⁻¹
           simpa using this⟩
       left_inv := fun y => by
         apply Subtype.ext

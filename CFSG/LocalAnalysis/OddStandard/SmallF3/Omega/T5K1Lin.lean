@@ -31,9 +31,9 @@ private lemma aux_commSp_le {τ u : OGroup Q} (hτ : τ * τ = 1) (hu : u * u = 
     rw [mem_commSp_iff hτ]
     calc (τ : V ≃ₗ[ZMod 3] V) ((u : V ≃ₗ[ZMod 3] V) c)
         = ((τ : V ≃ₗ[ZMod 3] V) * (u : V ≃ₗ[ZMod 3] V)) c :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = ((u : V ≃ₗ[ZMod 3] V) * (τ : V ≃ₗ[ZMod 3] V)) c := by rw [hcomm']
-      _ = (u : V ≃ₗ[ZMod 3] V) ((τ : V ≃ₗ[ZMod 3] V) c) := LinearEquiv.mul_apply _ _ _
+      _ = (u : V ≃ₗ[ZMod 3] V) ((τ : V ≃ₗ[ZMod 3] V) c) := mul_apply_eq_comp _ _ _
       _ = (u : V ≃ₗ[ZMod 3] V) (-c) := by rw [(mem_commSp_iff hτ).mp hc]
       _ = -(u : V ≃ₗ[ZMod 3] V) c := map_neg _ _
   have hwc : (u : V ≃ₗ[ZMod 3] V) w = w := mem_fixSp_iff.mp (hfix hw)
@@ -116,7 +116,7 @@ theorem t5_k1_invType_prod (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
     have hvτ : (τ : V ≃ₗ[ZMod 3] V) v = -v := (mem_commSp_iff hτ).mp (hle hv)
     have hvu : (u : V ≃ₗ[ZMod 3] V) v = -v := (mem_commSp_iff hu).mp hv
     change ((u : V ≃ₗ[ZMod 3] V) * (τ : V ≃ₗ[ZMod 3] V)) v = v
-    rw [LinearEquiv.mul_apply, hvτ, map_neg, hvu, neg_neg]
+    rw [mul_apply_eq_comp, hvτ, map_neg, hvu, neg_neg]
   have horth : ∀ v ∈ commSp u, ∀ w ∈ commSp (u * τ), QuadraticMap.polar Q v w = 0 :=
     fun v hv w hw => polar_fixSp_commSp huτ (hle_fix hv) hw
   have hinv := invType_mul_of_orth hQ hu huτ horth

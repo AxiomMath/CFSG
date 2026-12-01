@@ -58,7 +58,7 @@ theorem aeval_restrict_apply (U : Submodule R M) (e : M →ₗ[R] M) (he : ∀ x
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hp, hq]
   | monomial j a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
       Submodule.coe_smul]
     rw [Module.End.pow_restrict j he, LinearMap.coe_restrict_apply]
 
@@ -71,7 +71,7 @@ theorem pow_apply_mem_cycSpan (e : M →ₗ[R] M) (x : M) (j : ℕ) : (e ^ j) x 
 theorem cycSpan_le_comap (e : M →ₗ[R] M) (x : M) : cycSpan e x ≤ (cycSpan e x).comap e := by
   rw [cycSpan, Submodule.span_le]
   rintro _ ⟨j, rfl⟩
-  rw [SetLike.mem_coe, Submodule.mem_comap, ← Module.End.mul_apply, ← pow_succ']
+  rw [SetLike.mem_coe, Submodule.mem_comap, ← mul_apply_eq_comp, ← pow_succ']
   exact Submodule.subset_span ⟨j + 1, rfl⟩
 
 theorem aeval_apply_eq_sum (e : M →ₗ[R] M) (x : M) {q : R[X]} {m : ℕ} (hq : q.natDegree < m) :
@@ -94,14 +94,14 @@ theorem cycSpan_eq_span_of_monic (e : M →ₗ[R] M) (x : M) {p : R[X]} (hp : p.
           have h1 := h
           rw [hp.as_sum, hk, map_add, map_sum] at h1
           simp only [map_pow, aeval_X, aeval_C, map_mul, LinearMap.add_apply,
-            LinearMap.sum_apply, Module.End.mul_apply, Module.algebraMap_end_apply] at h1
+            LinearMap.sum_apply, mul_apply_eq_comp, Module.algebraMap_end_apply] at h1
           exact eq_neg_of_add_eq_zero_left h1
         have hj' : j = (j - k) + k := by omega
         have hwj : (e ^ j) x = -∑ i ∈ Finset.range k, p.coeff i • (e ^ (j - k + i)) x := by
-          rw [hj', pow_add, Module.End.mul_apply, hrel, map_neg, map_sum, ← hj']
+          rw [hj', pow_add, mul_apply_eq_comp, hrel, map_neg, map_sum, ← hj']
           congr 1
           refine Finset.sum_congr rfl fun i _ => ?_
-          rw [map_smul, ← Module.End.mul_apply, ← pow_add]
+          rw [map_smul, ← mul_apply_eq_comp, ← pow_add]
         change (e ^ j) x ∈ S
         rw [hwj]
         refine Submodule.neg_mem _ (Submodule.sum_mem _ fun i hi => Submodule.smul_mem _ _ ?_)

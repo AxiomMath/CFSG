@@ -29,9 +29,9 @@ theorem tabBThree_card_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : 
   simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e
   · intro h
-    exact e.injective (by rw [map_mul, map_mul, h])
+    exact e.injective (by rw [map_mul, map_mul]; exact h.eq)
 
 theorem tabBThree_shapeRkAt_of_decomp {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {Good Rk : ∀ (T : Type) [Group T], Prop} {Q H : Subgroup G} {s : G} (hsp : s ^ p = 1)

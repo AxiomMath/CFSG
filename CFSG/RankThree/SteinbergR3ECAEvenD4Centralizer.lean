@@ -73,7 +73,7 @@ theorem reflect_commute_rankTwo {u v : V} (hu : Q u = 1) (hB : polar Q u v = 0)
   have huu : polar Q u u = 0 := polar_self_charTwo Q u
   have hvu : polar Q v u = 0 := by rw [polar_comm, hB]
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, reflect_apply_of_charTwo hu, hg, polar_add_left,
+  simp only [mul_apply_eq_comp, reflect_apply_of_charTwo hu, hg, polar_add_left,
     polar_smul_left, huu, hvu, hB, smul_eq_mul, mul_zero, add_zero]
   abel
 

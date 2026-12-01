@@ -70,6 +70,7 @@ theorem centralizer_card_eq_prime_of_not_alternating
       centMap hcentMapInjective
   have huC : u ∈ C := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl u
   have hZC : Subgroup.zpowers u ≤ C :=
     Subgroup.zpowers_le.mpr huC
   have hpdivC : p ∣ Nat.card C := by

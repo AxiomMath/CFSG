@@ -21,7 +21,7 @@ theorem MoveFrame.conj_mem_Nb (F : MoveFrame B φ V L Nb Rb Tt q) {r n : X} (hr 
   refine F.Rb_fix_Nb _ (Rb.mul_mem (Rb.mul_mem hr (F.Nb_le_Rb hn)) (Rb.inv_mem hr))
     fun w hw => ?_
   have hw' : φ r⁻¹ w ∈ Tt 1 := F.map_Tt_one_le (inv_mem (F.Rb_le_K r hr)) hw
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, F.Nb_fixes n hn _ hw',
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, F.Nb_fixes n hn _ hw',
     phi_apply_inv_apply φ r w]
 
 theorem MoveFrame.mem_normalizer_L (F : MoveFrame B φ V L Nb Rb Tt q) {k : X}

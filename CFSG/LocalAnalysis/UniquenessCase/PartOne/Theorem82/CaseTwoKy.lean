@@ -377,7 +377,7 @@ private theorem delta_range_le_image_H (t : CaseTwoTransitive c) :
     have hcyM := (Subgroup.mem_centralizer_iff.mp hcg) (yM t) (Subgroup.mem_zpowers (yM t))
     have hcyM' : (yM t : G) * (cg : G) = (cg : G) * (yM t : G) :=
       congrArg Subtype.val hcyM
-    simpa [yM] using hcyM'.symm
+    exact (commute_iff_eq _ _).mpr hcyM'.symm
   have hcgH : cg ∈ (c.L ⊓ Subgroup.centralizer ({t.y} : Set G)).subgroupOf (M t) :=
     Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mp hcgL, hcgy⟩)
   exact Subgroup.mem_map.mpr ⟨cg, hcgH, hqcg⟩

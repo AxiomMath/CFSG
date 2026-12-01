@@ -96,7 +96,7 @@ theorem commutator_mem_centralizer_of_inverts (R : Subgroup X) [R.Normal] {u : X
   have hg : ∀ r ∈ R, (a * u * a⁻¹) * r * (a * u * a⁻¹)⁻¹ = r⁻¹ := by
     intro r hr
     have hr' : a⁻¹ * r * a ∈ R := by
-      simpa using Normal.conj_mem ‹R.Normal› r hr a⁻¹
+      simpa using Normal.conj_mem r hr a⁻¹
     have := hinv _ hr'
     calc (a * u * a⁻¹) * r * (a * u * a⁻¹)⁻¹ = a * (u * (a⁻¹ * r * a) * u⁻¹) * a⁻¹ := by group
       _ = r⁻¹ := by rw [this]; group
@@ -148,14 +148,14 @@ theorem eq_bot_of_normal_odd [Finite X] (A R : Subgroup X) [R.Normal] (hAs : IsS
   have hinv : ∀ r ∈ R, u * r * u⁻¹ = r⁻¹ := by
     intro r hr
     have := aut_inv_of_fixed_point_free (MulAut.conj u) R
-      (fun n hn => by simpa [MulAut.conj_apply] using Normal.conj_mem ‹R.Normal› n hn u)
+      (fun n hn => by simpa [MulAut.conj_apply] using Normal.conj_mem n hn u)
       (conj_mul_self_eq_one hu) hfix r hr
     simpa [MulAut.conj_apply] using this
   have hN : ∀ a ∈ A, ∀ n ∈ centralizer (R : Set X), a * n * a⁻¹ ∈ centralizer (R : Set X) := by
     intro a _ n hn
     rw [mem_centralizer_iff] at hn ⊢
     intro r hr
-    have hr' : a⁻¹ * r * a ∈ R := by simpa using Normal.conj_mem ‹R.Normal› r hr a⁻¹
+    have hr' : a⁻¹ * r * a ∈ R := by simpa using Normal.conj_mem r hr a⁻¹
     have := hn _ hr'
     calc r * (a * n * a⁻¹) = a * ((a⁻¹ * r * a) * n) * a⁻¹ := by group
       _ = a * (n * (a⁻¹ * r * a)) * a⁻¹ := by rw [this]
@@ -201,7 +201,7 @@ theorem eq_bot_of_normal_two [Finite X] (A Q : Subgroup X) [Q.Normal] (hAs : IsS
   by_contra hne
   obtain ⟨k, hk⟩ := hQ.exists_card_eq
   rcases inf_eq_bot_or_le_of_simple A Q hAs
-      (fun a _ n hn => Normal.conj_mem ‹Q.Normal› n hn a) with h | h
+      (fun a _ n hn => Normal.conj_mem n hn a) with h | h
   · have hfix : ∀ n ∈ Q, τ n = n → n = 1 := by
       intro n hn hτn
       have : n ∈ Q ⊓ A := ⟨hn, hAτ n hτn⟩
@@ -604,7 +604,7 @@ theorem X5Hyp.single_case [Finite X] (H : X5Hyp X τ u) (hC : CatE16) (hτ1 : τ
     have hmem : x⁻¹ * τ x ∈ centralizer (K : Set X) := by
       rw [mem_centralizer_iff]
       intro k' hk'
-      have h1 : x * k' * x⁻¹ ∈ K := Normal.conj_mem ‹K.Normal› k' hk' x
+      have h1 : x * k' * x⁻¹ ∈ K := Normal.conj_mem k' hk' x
       have h2 := hKfix _ h1
       rw [map_mul, map_mul, hKfix k' hk', map_inv] at h2
       calc k' * (x⁻¹ * τ x) = x⁻¹ * ((x * k' * x⁻¹) * τ x) := by group

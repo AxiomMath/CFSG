@@ -41,13 +41,13 @@ theorem braid_of_disjoint_range {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
       refine ⟨(a * b + a + 1) u, ?_⟩
       rw [← hB]
       have h := congrArg (fun f : Module.End (ZMod 2) W => f u) hAB
-      simp only [LinearMap.add_apply, Module.End.mul_apply] at h
+      simp only [LinearMap.add_apply, mul_apply_eq_comp] at h
       exact h.symm
     have hw0 : A (B (A u)) + A u = 0 := hdisj _ hwA hwB
     have hneg : A (B (A u)) = -(A u) := eq_neg_of_add_eq_zero_left hw0
     simpa only [ZModModule.neg_eq_self] using hneg
   ext u
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   exact hkey u
 
 private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCommGroup W]
@@ -66,7 +66,7 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
     ext x
     have := congrArg (fun f : Module.End (ZMod 2) W => f x) h
     have h' : (ρ s) x - x = 0 := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] using this
+      simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] using this
     exact sub_eq_zero.mp h'
   obtain ⟨u, hu⟩ : ∃ u, (ρ s - 1) u ≠ 0 := by
     by_contra h
@@ -77,7 +77,7 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
   have hw₀ : w₀ ≠ 0 := hu
   have hw₀_eq : w₀ = ρ s u - u := by
     change (ρ s - 1) u = ρ s u - u
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
   let St : Subgroup X :=
     { carrier := {g : X | ρ g w₀ = w₀}
       one_mem' := by simp
@@ -86,13 +86,13 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
         change ρ a w₀ = w₀ at ha
         change ρ b w₀ = w₀ at hb
         change ρ (a * b) w₀ = w₀
-        rw [map_mul, Module.End.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       inv_mem' := by
         intro a ha
         change ρ a w₀ = w₀ at ha
         change ρ a⁻¹ w₀ = w₀
         have h1 : ρ a⁻¹ (ρ a w₀) = w₀ := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
         rwa [ha] at h1 }
   have hsubset : ({x : X | IsConj s x} ∩ (Subgroup.centralizer ({s} : Set X) : Set X)) ⊆ St := by
     rintro e ⟨heD, heC⟩
@@ -101,11 +101,11 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
     have hzero : (ρ e - 1) * (ρ s - 1) = 0 := hcomm e s heD (IsConj.refl s) hse.symm
     have h1 : (ρ e - 1) w₀ = 0 := by
       have := congrArg (fun f : Module.End (ZMod 2) W => f u) hzero
-      simp only [Module.End.mul_apply, LinearMap.zero_apply] at this
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply] at this
       exact this
     change ρ e w₀ = w₀
     have h2 : ρ e w₀ - w₀ = 0 := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply] using h1
+      simpa only [LinearMap.sub_apply, one_apply_eq_self] using h1
     exact sub_eq_zero.mp h2
   have hCs_le : Subgroup.centralizer ({s} : Set X) ≤ St := by
     rw [hcent s (IsConj.refl s), Subgroup.closure_le]
@@ -129,11 +129,11 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
       exact hsk
     have hfix : ρ (h⁻¹ * g) w₀ = w₀ := hCs_le hk
     have h1 : ρ h⁻¹ (ρ g w₀) = w₀ := by
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact hfix
     have h2 := congrArg (ρ h) h1
-    simpa only [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left, map_one,
-      Module.End.one_apply] using h2
+    simpa only [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left, map_one,
+      one_apply_eq_self] using h2
   let w : X → W :=
     fun d => if h : IsConj s d then ρ (Classical.choose (isConj_iff.mp h)) w₀ else 0
   have w_of_conj : ∀ {g d : X}, g * s * g⁻¹ = d → w d = ρ g w₀ := by
@@ -153,17 +153,17 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
       have hinj : Function.Injective (ρ g) := by
         intro x y hxy
         have h3 := congrArg (ρ g⁻¹) hxy
-        simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] using h3
+        simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] using h3
       exact hinj (by simpa using h0)
     · refine ⟨ρ g u, ?_⟩
       rw [w_of_conj hg]
-      rw [LinearMap.sub_apply, Module.End.one_apply]
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
+      rw [← mul_apply_eq_comp, ← map_mul]
       have hdg : d * g = g * s := by
         rw [← hg]
         simp only [mul_assoc, inv_mul_cancel, mul_one]
-      rw [hdg, map_mul, Module.End.mul_apply, ← map_sub, hw₀_eq]
+      rw [hdg, map_mul, mul_apply_eq_comp, ← map_sub, hw₀_eq]
   · intro x d hd
     obtain ⟨g, hg⟩ := isConj_iff.mp hd
     have hw_d : w d = ρ g w₀ := w_of_conj hg
@@ -172,7 +172,7 @@ private theorem exists_equivariant_family {X : Type} [Group X] {W : Type} [AddCo
       calc (x * g) * s * (g⁻¹ * x⁻¹)
           = x * (g * s * g⁻¹) * x⁻¹ := by simp only [mul_assoc]
         _ = x * d * x⁻¹ := by rw [hg]
-    rw [w_of_conj hxdx, hw_d, map_mul, Module.End.mul_apply]
+    rw [w_of_conj hxdx, hw_d, map_mul, mul_apply_eq_comp]
 
 private theorem apply_family_of_orderOf_eq_three {X : Type} [Group X] {W : Type} [AddCommGroup W]
     [Module (ZMod 2) W] (ρ : X →* Module.End (ZMod 2) W) (s : X) (hs2 : s ^ 2 = 1)
@@ -216,25 +216,25 @@ private theorem apply_family_of_orderOf_eq_three {X : Type} [Group X] {W : Type}
   have hwb : w b = ρ a (ρ b (w a)) := by
     have h := hequiv (a * b) a ha
     rw [hconj] at h
-    rw [map_mul, Module.End.mul_apply] at h
+    rw [map_mul, mul_apply_eq_comp] at h
     exact h
   obtain ⟨u, hu⟩ := hw a ha
   have hAwa : (ρ a - 1) (w a) = 0 := by
     rw [← hu]
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     rw [hcomm a a ha ha rfl, LinearMap.zero_apply]
   have hABA : (ρ a - 1) ((ρ b - 1) (w a)) = w a := by
     rw [← hu]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hbraid a b ha hb hab]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hbraid a b ha hb hab]
   have hX : ρ b (w a) = w a + (ρ b - 1) (w a) := by
     calc ρ b (w a) = (1 + (ρ b - 1)) (w a) := by rw [add_sub_cancel]
-      _ = w a + (ρ b - 1) (w a) := by rw [LinearMap.add_apply, Module.End.one_apply]
+      _ = w a + (ρ b - 1) (w a) := by rw [LinearMap.add_apply, one_apply_eq_self]
   have hAX : (ρ a - 1) (w a + (ρ b - 1) (w a)) = w a := by
     rw [map_add, hAwa, hABA, zero_add]
   have hwb' : (ρ b - 1) (w a) = w b := by
     rw [hwb]
     rw [show ρ a = 1 + (ρ a - 1) from (add_sub_cancel 1 (ρ a)).symm]
-    rw [LinearMap.add_apply, Module.End.one_apply, hX, hAX, add_assoc,
+    rw [LinearMap.add_apply, one_apply_eq_self, hX, hAX, add_assoc,
       add_comm ((ρ b - 1) (w a)) (w a)]
     exact (hadd_cancel (w a) ((ρ b - 1) (w a))).symm
   have hwbab : w (b * a * b⁻¹) = w a + w b := by

@@ -59,7 +59,7 @@ theorem pElementSubgroup_eq_self_of_isA5xA5 {Q : Type} [Group Q] [Finite Q]
       omega
     have hsimple : IsSimpleGroup (⊤ : Subgroup (alternatingGroup (Fin 5))) :=
       (Subgroup.topEquiv (G := alternatingGroup (Fin 5))).isSimpleGroup_congr.mpr
-        (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+        (alternatingGroup.isSimpleGroup (by simp))
     exact CFSG.RankThree.PartOne.KFU.pElementSubgroup_eq_of_simple hsimple
       (Subgroup.mem_top z) hz hz1
   have hProdTop : CFSG.RankThree.PartOne.pElementSubgroup 5

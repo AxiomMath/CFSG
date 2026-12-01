@@ -85,7 +85,7 @@ theorem op47_one_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (f g P P' : Module
     intro a ha
     obtain ⟨r', hr'⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by have := hr.pos; omega⟩
     have h1 : (f ^ r) a = a := by rw [hfr]; rfl
-    rw [hr', pow_succ, Module.End.mul_apply, ha, map_zero] at h1
+    rw [hr', pow_succ, mul_apply_eq_comp, ha, map_zero] at h1
     exact h1.symm
   have hffix : ∀ a, g a = a → f a = a := by
     intro a ha
@@ -94,7 +94,7 @@ theorem op47_one_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (f g P P' : Module
     · have hfa0 : f a ≠ 0 := fun h => ha0 (hfinj a h)
       have hgfa : g (f a) = f a := by
         have := congrArg (fun h : Module.End (ZMod 2) V => h a) hfg
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [← this, ha]
       exact hC _ _ hfa0 ha0 hgfa ha
   have hPfc : Commute P f := hPf
@@ -166,17 +166,17 @@ theorem op47_one_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (f g P P' : Module
       rfl
     have hcn : (∑ k ∈ Finset.range r, f ^ k) ((∑ j ∈ Finset.range r, g ^ j) w) = 0 := by
       have := congrArg (fun h : Module.End (ZMod 2) V => h w) hcommSN
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hSw, map_zero]
     have hev : (∑ i ∈ Finset.range r, (P ^ i * (∑ j ∈ Finset.range r, g ^ j) * P' ^ i)) w = w := by
-      rw [hop, LinearMap.add_apply, hr1, Module.End.mul_apply, LinearMap.sub_apply,
-        Module.End.one_apply, map_sub, hcn, hSw, sub_zero, add_zero]
+      rw [hop, LinearMap.add_apply, hr1, mul_apply_eq_comp, LinearMap.sub_apply,
+        one_apply_eq_self, map_sub, hcn, hSw, sub_zero, add_zero]
     have hfterm : ∀ i : ℕ, f ((P ^ i) ((∑ j ∈ Finset.range r, g ^ j) ((P' ^ i) w))) =
         (P ^ i) ((∑ j ∈ Finset.range r, g ^ j) ((P' ^ i) w)) := by
       intro i
       have h1 := congrArg (fun h : Module.End (ZMod 2) V => h
         ((∑ j ∈ Finset.range r, g ^ j) ((P' ^ i) w))) (hPi_f i)
-      simp only [Module.End.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       rw [← h1, hffix _ (hNgfix _)]
     have hfw : f w = w := by
       have h2 : f ((∑ i ∈ Finset.range r, (P ^ i * (∑ j ∈ Finset.range r, g ^ j) * P' ^ i)) w) =
@@ -188,7 +188,7 @@ theorem op47_one_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (f g P P' : Module
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [pow_succ, Module.End.mul_apply, hfw, ih]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, hfw, ih]
     have hSw' : (∑ k ∈ Finset.range r, f ^ k) w = w := by
       rw [LinearMap.sum_apply]
       simp only [hfk, Finset.sum_const, Finset.card_range]

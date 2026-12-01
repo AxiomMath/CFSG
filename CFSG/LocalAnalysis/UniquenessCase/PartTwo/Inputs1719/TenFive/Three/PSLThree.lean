@@ -132,7 +132,7 @@ private lemma isGenGood_conjAut_of_sq_one {K : Type*} [Field K] [Finite K]
         LinearMap.ker (toLin' (A : Matrix (Fin 3) (Fin 3) K) + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
-        Module.End.one_apply, Units.val_neg, neg_mulVec]
+        one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     have h2k' : 2 ≤ finrank K (LinearMap.ker (toLin' ((-A : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) - 1)) := by

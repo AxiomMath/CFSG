@@ -170,8 +170,8 @@ theorem qL_modTwoEnd (g : latticeO) (x : L2) : qL (modTwoEnd g x) = qL x := by
     rw [codeQuadForm_mk, codeQuadForm_mk, hInt_latHom]
 
 theorem modTwoEnd_inv_apply (g : latticeO) (x : L2) : modTwoEnd g⁻¹ (modTwoEnd g x) = x := by
-  rw [← Module.End.mul_apply, ← modTwoEnd_mul, mul_inv_cancel, modTwoEnd_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← modTwoEnd_mul, mul_inv_cancel, modTwoEnd_one,
+    one_apply_eq_self]
 
 theorem modTwoEnd_classOf (g : latticeO) {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) :
     modTwoEnd g (classOf u) = classOf (latVec (mat g) u) := by

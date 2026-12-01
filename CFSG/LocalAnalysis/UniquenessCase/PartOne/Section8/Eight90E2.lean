@@ -58,9 +58,9 @@ theorem cfg890_rank_five {G : Type} [Group G] [Finite G] {D : Data G}
       normalizer (Subgroup.zpowers (s : G) : Set G) := by
     rw [CFSG.Goldschmidt75.normalizer_zpowers_eq hse]
     rintro x ⟨y, hy, rfl⟩
-    have hy' : y * s = s * y := Subgroup.mem_centralizer_singleton_iff.mp hy
+    have hy' : Commute y s := Subgroup.mem_centralizer_singleton_iff.mp hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg (fun z : ↥(normalizer (Y : Set G)) => (z : G)) hy'
+    simpa using hy'.map (normalizer (Y : Set G)).subtype
   calc CFSG.Open.pRank 5 (centralizer ({s} : Set ↥(normalizer (Y : Set G))))
       ≤ CFSG.Open.pRank 5 ((centralizer ({s} : Set ↥(normalizer (Y : Set G)))).map
           (normalizer (Y : Set G)).subtype) :=

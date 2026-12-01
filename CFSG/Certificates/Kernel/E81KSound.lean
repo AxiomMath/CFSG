@@ -330,7 +330,6 @@ theorem e81Check_of_pins (X : E81Data) (hn : X.n = n) {mp : ℕ} (PG : ℕ → �
       rw [List.any_eq_true]
       refine ⟨_, Array.getElem_mem_toList (by rw [Array.size_map]; exact ht), ?_⟩
       rw [Array.getElem_map, ← getElem!_pos X.dW t ht]
-      try dsimp only
       obtain ⟨hdp, -, hdg⟩ := pin_facts (D t) (fuel := X.dFuel) (hd t ht).1 (hd t ht).2 psD
         (hDN t ht).2
       rw [hdp, Bool.and_eq_true, List.any_eq_true, List.any_eq_true]

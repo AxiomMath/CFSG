@@ -164,17 +164,17 @@ theorem two_ne_zero_of_odd (hF : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
 theorem derived_map_eq_one (hF : Odd (Nat.card F)) {τ : SL(2, F)}
     (hτ : ((τ * τ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1) {Q : Type*} [Group Q]
     (ρ : Q →* MulAut SL(2, F)) (hc : ∀ q, ρ q * MulAut.conj τ = MulAut.conj τ * ρ q) :
-    ∀ q ∈ derivedSeries Q 3, ρ q = 1 := by
+    ∀ q ∈ Subgroup.derivedSeries Q 3, ρ q = 1 := by
   have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hF
-  have hmap : ∀ n, (derivedSeries Q n).map ρ =
+  have hmap : ∀ n, (Subgroup.derivedSeries Q n).map ρ =
       Nat.rec (motive := fun _ => Subgroup (MulAut SL(2, F))) ρ.range
         (fun _ H => ⁅H, H⁆) n := by
     intro n
     induction n with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map]
+      rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map]
       rfl
-    | succ n ih => rw [derivedSeries_succ, Subgroup.map_commutator, ih]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ih]
   set I := ρ.range with hI
   set C := Subgroup.centralizer ({MulAut.conj τ} : Set (MulAut SL(2, F))) with hC
   have hIC : I ≤ C := by
@@ -214,11 +214,11 @@ theorem derived_map_eq_one (hF : Odd (Nat.card F)) {τ : SL(2, F)}
     rw [← map_mul, ← map_mul, sl2_commute_of_sq h2 hτ
       (Subgroup.mem_centralizer_singleton_iff.mp hc₂)
       (Subgroup.mem_centralizer_singleton_iff.mp hc₁)]
-  have hI₃ : (derivedSeries Q 3).map ρ = ⊥ := by
+  have hI₃ : (Subgroup.derivedSeries Q 3).map ρ = ⊥ := by
     rw [hmap 3]
     exact le_bot_iff.mp (hAc ▸ Subgroup.commutator_mono hI₂A hI₂A)
   intro q hq
-  have : ρ q ∈ (derivedSeries Q 3).map ρ := ⟨q, hq, rfl⟩
+  have : ρ q ∈ (Subgroup.derivedSeries Q 3).map ρ := ⟨q, hq, rfl⟩
   rw [hI₃, Subgroup.mem_bot] at this
   exact this
 

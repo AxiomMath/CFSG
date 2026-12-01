@@ -34,8 +34,8 @@ theorem thm5IH_isClassicalMember_map_normal {K Y : Type} [Group K] [Finite K] [G
       rintro _ ⟨x, hx, rfl⟩
       refine ⟨⟨x, rfl⟩, ?_⟩
       show θ x ∈ Subgroup.centralizer ({θ z} : Set Y)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hx]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hx).map θ
     have hcomm : ⁅B', B'⁆ ≤ A := commutator_le_map_centralizer θ hker z
     have hnormA : (A.subgroupOf B').Normal := by
       refine ⟨fun a ha x => ?_⟩

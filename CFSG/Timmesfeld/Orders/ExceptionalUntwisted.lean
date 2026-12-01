@@ -92,25 +92,21 @@ theorem one_le_card_field : 1 ≤ Nat.card K :=
 
 theorem card_adjointGroup_G2 : Nat.card (adjointGroup .G2 K) = ordG2 (Nat.card K) := by
   classical
-  have : Fintype (WeylGroup .G2) := Fintype.ofFinite _
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_G2, card_torusGroup_G2,
     ncard_posRoots_G2, ← ordG2_eq _ one_le_card_field]
 
 theorem card_adjointGroup_F4 : Nat.card (adjointGroup .F4 K) = ordF4 (Nat.card K) := by
   classical
-  have : Fintype (WeylGroup .F4) := Fintype.ofFinite _
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_F4, card_torusGroup_F4,
     ncard_posRoots_F4, ← ordF4_eq _ one_le_card_field]
 
 theorem card_adjointGroup_E8 : Nat.card (adjointGroup .E8 K) = ordE8 (Nat.card K) := by
   classical
-  have : Fintype (WeylGroup .E8) := Fintype.ofFinite _
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_E8, card_torusGroup_E8,
     ncard_posRoots_E8, ← ordE8_eq _ one_le_card_field]
 
 theorem card_adjointGroup_E6 : Nat.card (adjointGroup .E6 K) = ordE6 (Nat.card K) := by
   classical
-  have : Fintype (WeylGroup .E6) := Fintype.ofFinite _
   have hH := card_torusGroup_E6 (K := K)
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_E6, ncard_posRoots_E6, ordE6,
     ← ordE6_mul _ one_le_card_field, ← hH, Nat.gcd_comm]
@@ -119,7 +115,6 @@ theorem card_adjointGroup_E6 : Nat.card (adjointGroup .E6 K) = ordE6 (Nat.card K
 
 theorem card_adjointGroup_E7 : Nat.card (adjointGroup .E7 K) = ordE7 (Nat.card K) := by
   classical
-  have : Fintype (WeylGroup .E7) := Fintype.ofFinite _
   have hH := card_torusGroup_E7 (K := K)
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_E7, ncard_posRoots_E7, ordE7,
     ← ordE7_mul _ one_le_card_field, ← hH, Nat.gcd_comm]

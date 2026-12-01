@@ -56,7 +56,7 @@ private theorem false_of_simple_le_normalizer_twoGroup
     have hXP : IsPGroup 2 ↥X := hU2.to_le hXU'
     have hsol : Group.IsSolvable ↥X := by
       have : Group.IsNilpotent ↥X := IsPGroup.isNilpotent hXP
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     obtain ⟨a, b, hab⟩ := hXnab
     exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsol a b)
 
@@ -330,7 +330,7 @@ theorem asc80ThmBCase_u3 :
     have hL2 : IsPGroup 2 ↥L := (htop ▸ hQ2).of_equiv Subgroup.topEquiv
     have hsol : Group.IsSolvable ↥L := by
       have : Group.IsNilpotent ↥L := IsPGroup.isNilpotent hL2
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     have : IsSimpleGroup ↥L := hs
     obtain ⟨x, y, hxy⟩ := hnab
     exact hxy (IsSimpleGroup.comm_iff_isSolvable.mpr hsol x y)

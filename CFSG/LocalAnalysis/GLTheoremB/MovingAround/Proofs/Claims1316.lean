@@ -158,30 +158,30 @@ theorem centerOf_le_kLowInfty (P : Subgroup G) : centerOf P ≤ kLowInfty P :=
 theorem mem_commutator_of_oResidual_eq_top {X : Type*} [Group X] {p : ℕ}
     (htop : CFSG.GH74.GLS.oResidual p X = ⊤) {x : X} {k : ℕ} (hx : x ^ (p ^ k) = 1) :
     x ∈ commutator X := by
-  let S : Subgroup (Abelianization X) :=
+  let S : Subgroup (Group.Abelianization X) :=
     { carrier := {a | Nat.Coprime (orderOf a) p}
       mul_mem' := fun {a b} ha hb =>
         Nat.Coprime.coprime_dvd_left (Commute.all a b).orderOf_mul_dvd_mul_orderOf
           (Nat.coprime_mul_iff_left.2 ⟨ha, hb⟩)
       one_mem' := by
-        show Nat.Coprime (orderOf (1 : Abelianization X)) p
+        show Nat.Coprime (orderOf (1 : Group.Abelianization X)) p
         rw [orderOf_one]
         exact Nat.coprime_one_left p
       inv_mem' := fun {a} ha => by
         show Nat.Coprime (orderOf a⁻¹) p
         rw [orderOf_inv]
         exact ha }
-  have hle : CFSG.GH74.GLS.oResidual p X ≤ S.comap Abelianization.of := by
+  have hle : CFSG.GH74.GLS.oResidual p X ≤ S.comap Group.Abelianization.of := by
     show Subgroup.closure _ ≤ _
     rw [Subgroup.closure_le]
     intro y hy
-    exact Nat.Coprime.coprime_dvd_left (orderOf_map_dvd Abelianization.of y) hy
-  have hxS : Abelianization.of x ∈ S := hle (by rw [htop]; exact Subgroup.mem_top x)
-  have hdvd : orderOf (Abelianization.of x) ∣ p ^ k :=
+    exact Nat.Coprime.coprime_dvd_left (orderOf_map_dvd Group.Abelianization.of y) hy
+  have hxS : Group.Abelianization.of x ∈ S := hle (by rw [htop]; exact Subgroup.mem_top x)
+  have hdvd : orderOf (Group.Abelianization.of x) ∣ p ^ k :=
     orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx, map_one])
-  have hc : Nat.Coprime (orderOf (Abelianization.of x)) p := hxS
-  have h1 : orderOf (Abelianization.of x) = 1 := Nat.Coprime.eq_one_of_dvd (hc.pow_right k) hdvd
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  have hc : Nat.Coprime (orderOf (Group.Abelianization.of x)) p := hxS
+  have h1 : orderOf (Group.Abelianization.of x) = 1 := Nat.Coprime.eq_one_of_dvd (hc.pow_right k) hdvd
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   exact orderOf_eq_one_iff.1 h1
 
 theorem le_commutator_of_oResidual_eq_top {X : Type*} [Group X] {p : ℕ}

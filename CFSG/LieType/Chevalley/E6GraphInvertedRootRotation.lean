@@ -76,14 +76,14 @@ theorem nSL_mul_uSL (c : Kˣ) (z : K) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;>
     simp [nSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
+  field_simp
 
 theorem nSL_mul_vSL (c : Kˣ) (z : K) : nSL c * vSL z = uSL (-((c : K) ^ 2) * z) * nSL c := by
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;>
     simp [nSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
+  field_simp
 
 @[expose] def qSL (c ζ : Kˣ) (h2 : (2 : K) ≠ 0) : SL2 K :=
   ⟨!![1, -((c : K) / (2 * ζ)); (ζ : K) / c, 1 / 2], by
@@ -97,7 +97,7 @@ theorem nSL_mul_qSL (c ζ : Kˣ) (h2 : (2 : K) ≠ 0) (hζ : (ζ : K) ^ 2 = -1) 
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;>
     simp [nSL, qSL, HSL, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals try field_simp
+  all_goals field_simp
   all_goals first
     | exact hζ
     | exact hζ.symm

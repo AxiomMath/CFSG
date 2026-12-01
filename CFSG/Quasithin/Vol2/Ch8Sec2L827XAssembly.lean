@@ -205,7 +205,7 @@ theorem step827Xi_of (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (h825 : S
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (hVp.to_le hUV)
     have hrn : rk ↥U = n := by
       unfold rk
-      rw [hn, padicValNat.prime_pow]
+      rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hrk] at hrn
     rw [hn, ← hrn]
     norm_num

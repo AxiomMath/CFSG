@@ -33,6 +33,7 @@ theorem exists_mem_of_normal_of_ne_one {Y : Type*} [Group Y]
     {φ : Y →* alternatingGroup (Fin 5)} (hφs : Function.Surjective φ) {K : Subgroup Y}
     (hK : K.Normal) {y : Y} (hy : y ∈ K) (hφy : φ y ≠ 1) (x : Y) : ∃ c ∈ K, φ c = φ x := by
   have hN : (K.map φ).Normal := hK.map φ hφs
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map φ) with h0 | h0
   · have hmem : φ y ∈ K.map φ := ⟨y, hy, rfl⟩
     rw [h0, Subgroup.mem_bot] at hmem
@@ -60,7 +61,7 @@ theorem fix_Ut_of_pow_five {y : S.O} (hy : y ∈ S.Lbar k ⊔ S.Lbar k') (hy5 : 
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ]
       rfl
   have hf5 : f ^ 5 = 1 := by
     refine LinearEquiv.ext fun w => Subtype.ext ?_

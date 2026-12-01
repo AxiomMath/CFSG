@@ -337,7 +337,6 @@ theorem s0_sound_proved {S : Array (Array ℕ)} {U : ℕ → Array ℕ} {tr : Ar
     exact Nat.eq_of_beq_eq_true h1
   · intro i hi
     have h1 := allN_iff.1 htree i hi
-    try beta_reduce at h1
     rw [Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, Nat.succ_eq_add_one] at h1
     obtain ⟨hj, hk, he⟩ := h1
     have e7 : Nat.land (fget TR (i + 1) 9) 7 = fget TR (i + 1) 9 % 8 := Nat.and_two_pow_sub_one_eq_mod _ 3

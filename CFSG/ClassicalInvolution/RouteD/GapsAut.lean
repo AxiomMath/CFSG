@@ -84,7 +84,7 @@ theorem fixed_of_perfect_of_central {Y : Type*} [Group Y] (σ : Y →* Y) {N : S
           _ = ((a : Y)⁻¹ * σ a) * (b : Y)⁻¹ * σ b := by rw [ha ((b : Y)⁻¹)]
           _ = ((a : Y)⁻¹ * σ a) * ((b : Y)⁻¹ * σ b) := by group }
   intro n hn
-  have hker : commutator N ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator N ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   have hmem : (⟨n, hn⟩ : N) ∈ φ.ker := hker (by rw [hN.1]; exact Subgroup.mem_top _)
   have h1 : (n : Y)⁻¹ * σ n = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hmem)
   rw [inv_mul_eq_one] at h1

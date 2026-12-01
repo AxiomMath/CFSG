@@ -60,11 +60,11 @@ theorem finite_quotientPointsSubgroup_of_reductive_normal_unipotent
     calc q (TauCeti.HopfAlgebra.Point.semisimplePart k Q k x) =
           TauCeti.HopfAlgebra.Point.semisimplePart k M k (q x) :=
         (TauCeti.HopfAlgebra.Point.semisimplePart_mapDomain
-          (TauCeti.CommHopfAlgCat.mkQuotient M.obj J).hom x).symm
+          (CommHopfAlgCat.mkQuotient M.obj J).hom x).symm
       _ = 1 := (TauCeti.HopfAlgebra.Point.isUnipotentPoint_iff_semisimplePart_eq_one
         k M k (q x)).mp (hu (q x) (hJI (Set.mem_range_self x)))
-      _ = q 1 := (map_one (TauCeti.AlgHom.mapDomain (A := k)
-        (TauCeti.CommHopfAlgCat.mkQuotient M.obj J).hom)).symm
+      _ = q 1 := (map_one (BialgHom.mapDomain (A := k)
+        (CommHopfAlgCat.mkQuotient M.obj J).hom)).symm
   have hJaug := eq_augmentation_of_reductive_normal_unipotent M hM J hJn hJconn hJred huQ
   let W := TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k)
   let Y := TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj J (CommAlgCat.of k k)
@@ -132,12 +132,12 @@ theorem pointsHom_commute_of_mem_normal_unipotent
   let δ : WithConv (M →ₐ[k] LaurentPolynomial k) := z * c * z⁻¹ * c⁻¹
   have heval (p : LaurentPolynomial k →ₐ[k] k) :
       toConv (p.comp δ.ofConv) =
-        TauCeti.Cocharacter.pointsHom k μ (TauCeti.MultiplicativeGroup.unitOfPoint p) * g *
-          (TauCeti.Cocharacter.pointsHom k μ (TauCeti.MultiplicativeGroup.unitOfPoint p))⁻¹ * g⁻¹ := by
+        TauCeti.Cocharacter.pointsHom k μ (TauCeti.laurentEvalEquiv.symm p) * g *
+          (TauCeti.Cocharacter.pointsHom k μ (TauCeti.laurentEvalEquiv.symm p))⁻¹ * g⁻¹ := by
     have hz : AlgHom.mapValue p z =
-        TauCeti.Cocharacter.pointsHom k μ (TauCeti.MultiplicativeGroup.unitOfPoint p) := by
-      rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.MultiplicativeGroup.point_unitOfPoint]
-      rw [AlgHom.mapValue_apply, TauCeti.AlgHom.mapDomain_apply]
+        TauCeti.Cocharacter.pointsHom k μ (TauCeti.laurentEvalEquiv.symm p) := by
+      rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.laurentEval_laurentEvalEquiv_symm,
+        BialgHom.mapDomain_apply, AlgHom.mapValue_apply, WithConv.ofConv_toConv]
     have hc : AlgHom.mapValue p c = g := by
       apply WithConv.ofConv_injective
       ext a
@@ -145,25 +145,25 @@ theorem pointsHom_commute_of_mem_normal_unipotent
       exact (p.commutes (g.ofConv a)).trans (by simp)
     rw [← AlgHom.mapValue_apply]
     simp only [δ, map_mul, map_inv, hz, hc]
-  let p₀ := TauCeti.MultiplicativeGroup.point (R := k) (1 : kˣ)
+  let p₀ := TauCeti.laurentEval (R := k) (1 : kˣ)
   have hp₀ : toConv (p₀.comp δ.ofConv) = (1 : WithConv (M →ₐ[k] k)) := by
     rw [heval]
-    have hu0 : TauCeti.MultiplicativeGroup.unitOfPoint p₀ = (1 : kˣ) := by
+    have hu0 : TauCeti.laurentEvalEquiv.symm p₀ = (1 : kˣ) := by
       apply Units.ext
       simp [p₀]
     rw [hu0, map_one]
     simp
   have hd := eq_const_of_reductive_normal_unipotent_image M hM I hI hu
     (LaurentPolynomial k) δ.ofConv p₀ hp₀ (fun p => by rw [heval]; exact hcomm _ g)
-  have hδ1 : toConv ((TauCeti.MultiplicativeGroup.point (R := k) t).comp δ.ofConv) =
+  have hδ1 : toConv ((TauCeti.laurentEval (R := k) t).comp δ.ofConv) =
       (1 : WithConv (M →ₐ[k] k)) := by
     apply WithConv.ofConv_injective
     ext a
-    change TauCeti.MultiplicativeGroup.point (R := k) t (δ.ofConv a) = _
+    change TauCeti.laurentEval (R := k) t (δ.ofConv a) = _
     rw [hd]
     simp [AlgHom.convOne_apply]
-  have hu_t : TauCeti.MultiplicativeGroup.unitOfPoint
-      (TauCeti.MultiplicativeGroup.point (R := k) t) = t := by
+  have hu_t : TauCeti.laurentEvalEquiv.symm
+      (TauCeti.laurentEval (R := k) t) = t := by
     apply Units.ext
     simp
   rw [heval, hu_t] at hδ1

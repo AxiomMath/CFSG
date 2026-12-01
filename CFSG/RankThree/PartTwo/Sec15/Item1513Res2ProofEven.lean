@@ -41,10 +41,10 @@ theorem map_centralizer_singleton {X : Type*} [Group X] (α : X ≃* X) (z : X) 
   constructor
   · intro h
     have := congrArg α h
-    simpa using this
+    exact (commute_iff_eq _ _).mpr (by simpa using this)
   · intro h
     apply α.injective
-    simpa using h
+    simpa using (commute_iff_eq _ _).mp h
 
 theorem exists_two_subgroup_of_odd {U R : Subgroup G} (hR3 : IsPGroup 3 R)
     (hRU : R ≤ Subgroup.normalizer (U : Set G)) (hne : R ⊓ U ≠ ⊥) {π : Bool} {p f : ℕ}

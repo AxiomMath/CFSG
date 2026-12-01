@@ -31,7 +31,7 @@ theorem transportLin_apply (ι : V ≃* Multiplicative M) (σ : MulAut V) (m : M
 theorem transportLin_mul (ι : V ≃* Multiplicative M) (σ τ : MulAut V) :
     transportLin ι (σ * τ) = transportLin ι σ * transportLin ι τ := by
   ext m
-  simp [transportLin_apply, Module.End.mul_apply]
+  simp [transportLin_apply, mul_apply_eq_comp]
 
 theorem transportLin_one (ι : V ≃* Multiplicative M) : transportLin ι 1 = 1 := by
   ext m
@@ -62,7 +62,7 @@ theorem linAut_injective (ι : V ≃* Multiplicative M) : Function.Injective (li
   refine MulEquiv.ext fun v => ?_
   have h := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) M =>
     (g : M →ₗ[ZMod 2] M) (Multiplicative.toAdd (ι v))) hσ
-  simp only [linAut_apply_ι, Units.val_one, Module.End.one_apply] at h
+  simp only [linAut_apply_ι, Units.val_one, one_apply_eq_self] at h
   have h2 := congrArg (fun m => ι.symm (Multiplicative.ofAdd m)) h
   simpa using h2
 
@@ -205,12 +205,12 @@ theorem range_inf_ker_eq_bot (b : LinearMap.GeneralLinearGroup (ZMod 2) M) (hb :
     intro y
     have := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) M => (g : M →ₗ[ZMod 2] M) y)
       hb
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   rw [eq_bot_iff]
   intro v hv
   obtain ⟨⟨w, hw⟩, hker⟩ := Submodule.mem_inf.1 hv
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hker
-  rw [LinearMap.sub_apply, Module.End.one_apply] at hw
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hker
+  rw [LinearMap.sub_apply, one_apply_eq_self] at hw
   rw [Submodule.mem_bot]
   have h1 : (b : M →ₗ[ZMod 2] M) ((b : M →ₗ[ZMod 2] M) v) + (b : M →ₗ[ZMod 2] M) v + v = 0 := by
     rw [← hw]
@@ -263,7 +263,7 @@ theorem a3_linear_actor (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X)
       ((linAut ι σ : M →ₗ[ZMod 2] M) - 1) (Multiplicative.toAdd (ι v)) =
         Multiplicative.toAdd (ι (σ v * v⁻¹)) := by
     intro σ v
-    rw [LinearMap.sub_apply, Module.End.one_apply, linAut_apply_ι, map_mul, map_inv, toAdd_mul,
+    rw [LinearMap.sub_apply, one_apply_eq_self, linAut_apply_ι, map_mul, map_inv, toAdd_mul,
       toAdd_inv, sub_eq_add_neg]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [hR]
@@ -311,9 +311,9 @@ theorem a3_linear_actor (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X)
         refine ⟨(linAut ι (ρ' ⟨k', hk'X⟩) : M →ₗ[ZMod 2] M) y, ?_⟩
         have hc := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) M =>
           (g : M →ₗ[ZMod 2] M) y) (congrArg (linAut ι) (hBc ⟨k', hk'X⟩ hk'))
-        simp only [map_mul, Units.val_mul, Module.End.mul_apply] at hc
-        rw [hL, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply,
-          Module.End.one_apply, map_sub, hc]
+        simp only [map_mul, Units.val_mul, mul_apply_eq_comp] at hc
+        rw [hL, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
+          one_apply_eq_self, map_sub, hc]
       intro k' hk'
       exact mem_normalizer_of_conj (key k' hk') fun g hg => by
         simpa using key k'⁻¹ (inv_mem hk') g hg
@@ -329,7 +329,7 @@ theorem a3_linear_actor (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X)
         rw [hu1, map_one, toAdd_one] at hLy
         rw [MonoidHom.comp_apply]
         have h0 := hLy.symm
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
         exact h0
       · exact h
     have hiff : ∀ m, m ∈ LinearMap.range L ↔
@@ -384,7 +384,7 @@ theorem a3_linear_actor (hX : CharTwo X) (hT : IsSylowTwoOf T X) (hKX : K ≤ X)
         rcases hτm (Multiplicative.toAdd (ι v₀)) with h | h
         · exfalso
           apply hv₀
-          rw [LinearMap.sub_apply, Module.End.one_apply, linAut_apply_ι, sub_eq_zero] at h
+          rw [LinearMap.sub_apply, one_apply_eq_self, linAut_apply_ι, sub_eq_zero] at h
           exact ι.injective (Multiplicative.toAdd.injective h)
         · exact h
     have hwE : (w : G) ∈ E := by
@@ -494,12 +494,12 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
     intro y
     have h := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) W =>
       (g : W →ₗ[ZMod 2] W) y) hk3
-    simpa [pow_succ, Module.End.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have htW : ∀ y, (t : W →ₗ[ZMod 2] W) ((t : W →ₗ[ZMod 2] W) y) = y := by
     intro y
     have h := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) W =>
       (g : W →ₗ[ZMod 2] W) y) ha2
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have htb : ∀ y, (t : W →ₗ[ZMod 2] W) ((b : W →ₗ[ZMod 2] W) y) =
       (b : W →ₗ[ZMod 2] W) ((b : W →ₗ[ZMod 2] W) ((t : W →ₗ[ZMod 2] W) y)) := by
     intro y
@@ -507,7 +507,7 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
     have h1 : t * b = b * b * t := by rw [mul_inv_eq_iff_eq_mul.1 hak, hb2]
     have h := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) W =>
       (g : W →ₗ[ZMod 2] W) y) h1
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hb0 : b ∈ Ni i₀ := by
     refine ⟨hbN, fun j hj w hw => ?_⟩
     have htw : ∀ y ∈ Wi j, (t : W →ₗ[ZMod 2] W) y = y := fun y hy => ht0.2 j hj y hy
@@ -540,16 +540,16 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
       exact hk (Units.ext (LinearMap.ext fun y => sub_eq_zero.1 (hcon y)))
     have hmemP : ∀ y, (b : W →ₗ[ZMod 2] W) y - y ∈
         LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1) :=
-      fun y => ⟨y, by rw [LinearMap.sub_apply, Module.End.one_apply]⟩
+      fun y => ⟨y, by rw [LinearMap.sub_apply, one_apply_eq_self]⟩
     have hPW : ∀ v ∈ LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1), v ∈ Wi i₀ := by
       rintro _ ⟨y, rfl⟩
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       exact hbsub y
     have hTP : ∀ v ∈ LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1),
         (t : W →ₗ[ZMod 2] W) v ∈ LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1) := by
       rintro _ ⟨y, rfl⟩
       refine ⟨(b : W →ₗ[ZMod 2] W) ((t : W →ₗ[ZMod 2] W) y) + (t : W →ₗ[ZMod 2] W) y, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_add, map_sub, htb]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_add, map_sub, htb]
       abel
     have hPker : ∀ v ∈ LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1),
         (b : W →ₗ[ZMod 2] W) v = v → v = 0 := by
@@ -557,7 +557,7 @@ theorem conj_closure_irreducible [Finite G] {W : Type*} [AddCommGroup W] [Module
       have hv' : v ∈ LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1) ⊓
           LinearMap.ker ((b : W →ₗ[ZMod 2] W) - 1) :=
         Submodule.mem_inf.2 ⟨hv, by
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hfix, sub_self]⟩
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hfix, sub_self]⟩
       rw [range_inf_ker_eq_bot b hk3] at hv'
       exact hv'
     obtain ⟨p, hpP, hp0, htp⟩ : ∃ p ∈ LinearMap.range ((b : W →ₗ[ZMod 2] W) - 1), p ≠ 0 ∧
@@ -983,7 +983,7 @@ theorem actual_A3_three_rank_irreducible_transvection_normal_closure (hX : CharT
       have hm' : m ∈ LinearMap.range ((ρ k : M →ₗ[ZMod 2] M) - 1) ⊓
           LinearMap.ker ((ρ k : M →ₗ[ZMod 2] M) - 1) :=
         Submodule.mem_inf.2 ⟨hm, by
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hCk m hmC, sub_self]⟩
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hCk m hmC, sub_self]⟩
       rw [range_inf_ker_eq_bot (ρ k) (hB3' _ (mem_map_of_mem ρ hk))] at hm'
       exact hm'
     have hUM : {m | ∃ u : V, (u : G) ∈ U ∧ Multiplicative.toAdd (ι u) = m} =
@@ -993,7 +993,7 @@ theorem actual_A3_three_rank_irreducible_transvection_normal_closure (hX : CharT
     have hcomm : ∀ y : M, C.mkQ (((ρ k : M →ₗ[ZMod 2] M) - 1) y) =
         ((ρW b : (M ⧸ C) →ₗ[ZMod 2] (M ⧸ C)) - 1) (C.mkQ y) := by
       intro y
-      rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+      rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
         map_sub, hρW b y, ← hbk]
     have hrange : LinearMap.range ((ρW b : (M ⧸ C) →ₗ[ZMod 2] (M ⧸ C)) - 1) =
         (LinearMap.range ((ρ k : M →ₗ[ZMod 2] M) - 1)).map C.mkQ := by

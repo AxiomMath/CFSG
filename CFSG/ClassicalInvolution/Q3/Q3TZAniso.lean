@@ -74,10 +74,10 @@ theorem exists_stabE_reflect (hQ : (polarBilin Q).Nondegenerate) (h2 : (2 : F) �
   · have h1 : reflect Q w y ∈ wPlane fr := by
       rw [reflect_apply hQw0]
       exact (wPlane fr).sub_mem hy ((wPlane fr).smul_mem _ hwW)
-    rw [LinearEquiv.mul_apply, hrb _ (polar_perp_wPlane hb h1)]
+    rw [mul_apply_eq_comp, hrb _ (polar_perp_wPlane hb h1)]
     exact h1
-  · rw [LinearEquiv.mul_apply, hrw _ hwe₁, hrb _ hbe₁]
-  · rw [LinearEquiv.mul_apply, hrw a (polar_wPlane_perp ha hwW)]
+  · rw [mul_apply_eq_comp, hrw _ hwe₁, hrb _ hbe₁]
+  · rw [mul_apply_eq_comp, hrw a (polar_wPlane_perp ha hwW)]
 
 theorem mixMod_reflect (hQ : (polarBilin Q).Nondegenerate) (h2 : (2 : F) ≠ 0) (fr : OFrame Q)
     {H : Subgroup (V ≃ₗ[F] V)} (hH : stabE fr ≤ H) {b a : V} (hb : b ∈ fr.perp)

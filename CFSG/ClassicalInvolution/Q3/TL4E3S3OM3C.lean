@@ -64,7 +64,7 @@ private theorem commRQ8_of_La {F : Frame Q} {T : V ≃ₗ[K] V}
     CommRQ8 F T (a : Matrix (Fin 2) (Fin 2) K) := by
   intro x
   have h := LinearEquiv.congr_fun ha x
-  simp only [LinearEquiv.mul_apply, F.La_apply, map_add, map_sub, hP x] at h
+  simp only [mul_apply_eq_comp, F.La_apply, map_add, map_sub, hP x] at h
   exact sub_left_inj.mp (add_left_cancel h)
 
 theorem commute_La_of_commute_Q8 [Finite K] (hK : Nat.card K = 3) (F : Frame Q)
@@ -82,7 +82,7 @@ theorem commute_La_of_commute_Q8 [Finite K] (hK : Nat.card K = 3) (F : Frame Q)
   have hP : ∀ x : V, T (F.incl (F.coords x)) = F.incl (F.coords (T x)) := by
     intro x
     have h := LinearEquiv.congr_fun (hT (-1) hneg_mem) x
-    simp only [LinearEquiv.mul_apply, F.La_neg_one_apply, map_sub, map_smul] at h
+    simp only [mul_apply_eq_comp, F.La_neg_one_apply, map_sub, map_smul] at h
     exact smul_right_injective V h2 (sub_right_inj.mp h)
   have hone : CommRQ8 F T 1 := commRQ8_one hP
   have hI : CommRQ8 F T ((OrthQ8.sl2I : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) :=
@@ -98,7 +98,7 @@ theorem commute_La_of_commute_Q8 [Finite K] (hK : Nat.card K = 3) (F : Frame Q)
     exact commRQ8_add (commRQ8_add (commRQ8_add (commRQ8_smul _ hone) (commRQ8_smul _ hI))
       (commRQ8_smul _ hJ)) (commRQ8_smul _ hIJ)
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, F.La_apply, map_add, map_sub,
+  simp only [mul_apply_eq_comp, F.La_apply, map_add, map_sub,
     hall (A : Matrix (Fin 2) (Fin 2) K) x, hP x]
 
 theorem exists_mulRight_of_commute_Q8 [Finite K] (hK : Nat.card K = 3) (F : Frame Q)
@@ -139,8 +139,8 @@ theorem commute_swap_La_of_eqOn_La (F : Frame Q) {T : V ≃ₗ[K] V} (a : SL(2, 
     ⟨F.incl (F.coords x), ⟨_, rfl⟩, x - F.incl (F.coords x),
       by rw [Frame.mem_perp_iff, map_sub, Frame.coords_incl, sub_self], by abel⟩
   have hc := LinearEquiv.congr_fun (F.La_comm_La_swap a b) x₁
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hc
-  simp only [LinearEquiv.mul_apply, map_add, hfix x₂ hx₂, hspan _ (hstab x₁ hx₁),
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at hc
+  simp only [mul_apply_eq_comp, map_add, hfix x₂ hx₂, hspan _ (hstab x₁ hx₁),
     hfix (T x₂) (hperp x₂ hx₂), hspan x₁ hx₁, hc]
 
 theorem det_eq_one_of_mul_self_eq_neg_one [Finite K] (hK : Nat.card K = 3)

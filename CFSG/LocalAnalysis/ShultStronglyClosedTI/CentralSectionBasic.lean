@@ -34,7 +34,8 @@ theorem commutatorHom_apply (t a : P) : commutatorHom hc t a = a * t * a⁻¹ * 
 
 theorem commutatorHom_eq_one_iff {t a : P} :
     commutatorHom hc t a = 1 ↔ a ∈ centralizer {t} := by
-  rw [commutatorHom_apply, mul_inv_eq_one, mul_inv_eq_iff_eq_mul, mem_centralizer_singleton_iff]
+  rw [commutatorHom_apply, mul_inv_eq_one, mul_inv_eq_iff_eq_mul, mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 theorem ker_commutatorHom (t : P) : (commutatorHom hc t).ker = centralizer {t} := by
   ext a

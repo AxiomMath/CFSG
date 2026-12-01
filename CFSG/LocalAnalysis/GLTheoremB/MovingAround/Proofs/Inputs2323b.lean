@@ -516,7 +516,7 @@ theorem exists_two_lift_fixed {K : Subgroup X} {b : X} (hb : b ∈ Subgroup.norm
     have h := QuotientGroup.eq.1 hfix'.symm
     have h3 : t * (t⁻¹ * α t) * t⁻¹ = α t * t⁻¹ := by group
     rw [← h3]
-    exact Subgroup.Normal.conj_mem inferInstance _ h t
+    exact Subgroup.Normal.conj_mem (H := Subgroup.center ↥K) _ h t
   have hζc : ∀ y : ↥K, (α t * t⁻¹) * y = y * (α t * t⁻¹) := fun y => ((Subgroup.mem_center_iff.1 hζ) y).symm
   have hζ2 : (α t * t⁻¹) ^ (2 ^ M) = 1 := by
     have h1 : α t = (α t * t⁻¹) * t := by group

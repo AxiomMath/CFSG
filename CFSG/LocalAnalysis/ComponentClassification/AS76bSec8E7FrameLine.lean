@@ -121,8 +121,8 @@ theorem e7FrameLine_le_cent {F : List (Fin Tag.E7.rank → ℤ)} (hr : ∀ σ �
     e7FrameLine K F ≤ Exc.cent (e7FramePt K F) := by
   rw [e7FrameLine, closure_le]
   rintro _ ⟨d, rfl⟩
-  rw [SetLike.mem_coe, Exc.cent, mem_centralizer_singleton_iff, ← e7FrameElt_one,
-    ← e7FrameElt_add hr ho, ← e7FrameElt_add hr ho, add_comm]
+  rw [SetLike.mem_coe, Exc.cent, mem_centralizer_singleton_iff, Commute, SemiconjBy,
+    ← e7FrameElt_one, ← e7FrameElt_add hr ho, ← e7FrameElt_add hr ho, add_comm]
 
 theorem e7FrameElt_injective {F : List (Fin Tag.E7.rank → ℤ)} (hne : F ≠ []) (hnd : F.Nodup)
     (hF : ∀ σ ∈ F, IsRoot .E7 σ ∧ 0 < height σ) : Function.Injective (e7FrameElt K F) := by

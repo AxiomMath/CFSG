@@ -41,7 +41,7 @@ theorem exists_inv_mul_map_mul_eq_HSL_frob
     simpa only [Units.val_pow_eq_pow_val] using congrArg Units.val hζq
   have hFB : Matrix.SpecialLinearGroup.map Fr B = B := by
     ext i j
-    simp only [B, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [B, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     exact (FiniteField.Extension.frob K 2 2).commutes ((t : Matrix (Fin 2) (Fin 2) K) i j)
   have hFr : ∀ x : L, Fr (Fr x) = x := by
@@ -141,22 +141,22 @@ theorem exists_simultaneous_diagonalizer_order_five
       (Matrix.SpecialLinearGroup.map (algebraMap K L) t) =
       Matrix.SpecialLinearGroup.map (algebraMap K Ω) t := by
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact ι.commutes ((t : Matrix (Fin 2) (Fin 2) K) i j)
   have hH : Matrix.SpecialLinearGroup.map ι.toRingHom (HSL ζ) = HSL ζ' := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply, coe_HSL, ζ', Units.val_inv_eq_inv_val, map_inv₀]
   have hU : Matrix.SpecialLinearGroup.map ι.toRingHom (uSL (1 : L)) = uSL (1 : Ω) := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+      simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
         coe_uSL]
   have hV : Matrix.SpecialLinearGroup.map ι.toRingHom (vSL (1 : L)) = vSL (1 : Ω) := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+      simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
         coe_vSL]
   have hW : Matrix.SpecialLinearGroup.map ι.toRingHom (eqpW : SL2 L) = (eqpW : SL2 Ω) := by
     rw [eqpW_eq, eqpW_eq, map_mul, map_mul, hU, hV]
@@ -164,7 +164,7 @@ theorem exists_simultaneous_diagonalizer_order_five
       (Matrix.SpecialLinearGroup.map (iterateFrobenius L 2 2) P) =
       Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 2) A := by
     ext i j
-    simp [A, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp [A, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply, iterateFrobenius_def, map_pow]
   have hdiag' := congrArg (Matrix.SpecialLinearGroup.map ι.toRingHom) hdiag
   rw [map_mul, map_mul, map_inv, hT, hH] at hdiag'

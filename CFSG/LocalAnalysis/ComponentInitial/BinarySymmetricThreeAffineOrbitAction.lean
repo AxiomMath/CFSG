@@ -255,20 +255,20 @@ variable [R.Normal]
 noncomputable def conjAdd (m : G) :
     (binarySymMatrices 3 × ZMod 2) →+ (binarySymMatrices 3 × ZMod 2) where
   toFun x := Multiplicative.toAdd (θ ⟨m * θ.symm (.ofAdd x) * m⁻¹,
-    Subgroup.Normal.conj_mem inferInstance _ (θ.symm _).2 m⟩)
+    (inferInstance : R.Normal).conj_mem _ (θ.symm _).2 m⟩)
   map_zero' := by
     have h : (⟨m * θ.symm (.ofAdd 0) * m⁻¹,
-        Subgroup.Normal.conj_mem inferInstance _ (θ.symm _).2 m⟩ : R) = 1 := by
+        (inferInstance : R.Normal).conj_mem _ (θ.symm _).2 m⟩ : R) = 1 := by
       apply Subtype.ext
       change m * (θ.symm (.ofAdd 0) : G) * m⁻¹ = 1
       rw [ofAdd_zero, map_one, OneMemClass.coe_one, mul_one, mul_inv_cancel]
     rw [h, map_one, toAdd_one]
   map_add' x y := by
     have h : (⟨m * θ.symm (.ofAdd (x + y)) * m⁻¹,
-        Subgroup.Normal.conj_mem inferInstance _ (θ.symm _).2 m⟩ : R) =
-        ⟨m * θ.symm (.ofAdd x) * m⁻¹, Subgroup.Normal.conj_mem inferInstance _ (θ.symm _).2 m⟩ *
+        (inferInstance : R.Normal).conj_mem _ (θ.symm _).2 m⟩ : R) =
+        ⟨m * θ.symm (.ofAdd x) * m⁻¹, (inferInstance : R.Normal).conj_mem _ (θ.symm _).2 m⟩ *
           ⟨m * θ.symm (.ofAdd y) * m⁻¹,
-            Subgroup.Normal.conj_mem inferInstance _ (θ.symm _).2 m⟩ := by
+            (inferInstance : R.Normal).conj_mem _ (θ.symm _).2 m⟩ := by
       apply Subtype.ext
       change m * (θ.symm (.ofAdd (x + y)) : G) * m⁻¹ =
         m * (θ.symm (.ofAdd x) : G) * m⁻¹ * (m * (θ.symm (.ofAdd y) : G) * m⁻¹)

@@ -119,11 +119,10 @@ theorem exists_involution_transport [Finite K] (hK : Odd (Nat.card K)) {t : ModG
     constructor
     · rintro ⟨g, ⟨hg, hgc⟩, rfl⟩
       refine ⟨⟨g, hg, rfl⟩, ?_⟩
-      rw [← map_mul, ← map_mul, hgc]
+      exact hgc.map (baseChangeGL (algebraMap K L))
     · rintro ⟨⟨g, hg, rfl⟩, hgc⟩
       refine ⟨g, ⟨hg, ?_⟩, rfl⟩
-      rw [← map_mul, ← map_mul] at hgc
-      exact hinj hgc
+      exact Commute.of_map hinj hgc
   refine ⟨b, L, inferInstance, (MulAut.conj h).toMonoidHom.comp (baseChangeGL (algebraMap K L)),
     baseChangeGL (algebraMap K L), hb, ?_, (MulAut.conj h).injective.comp hinj, hinj, ?_, ?_⟩
   · intro hb1

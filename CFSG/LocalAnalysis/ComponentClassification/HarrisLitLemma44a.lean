@@ -238,7 +238,7 @@ theorem isPGroup_quot_centralizer_z (hI : AutPSL2InvolutionInput) (hσ : Setup42
   refine isPGroup_quot_of_le ?_ ((hσ.involutionInput hI).1 _ hz hz2)
   rintro _ ⟨⟨a, haH⟩, ha, rfl⟩
   refine ⟨⟨_, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [← map_mul, ← map_mul]
+  rw [commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (mem_centralizer_singleton_iff.mp ha.2)
 
@@ -263,7 +263,7 @@ theorem isPGroup_quot_centralizer_X (hI : AutPSL2InvolutionInput)
   refine isPGroup_quot_of_le ?_ ((hσ.involutionInput hI).1 _ hz hz2)
   rintro _ ⟨⟨a, haH⟩, ha, rfl⟩
   refine ⟨⟨_, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [← map_mul, ← map_mul]
+  rw [commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (mem_centralizer_iff.mp ha z hzX).symm
 

@@ -24,9 +24,9 @@ theorem burnsideF429_perfectCore_le_of_odd_index [Finite G] {P N : Subgroup G} (
     exact Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 hodd)
   have hsolv : Group.IsSolvable (↥P ⧸ N.subgroupOf P) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hcard
   obtain ⟨n, hn⟩ := (Group.isSolvable_def (G := ↥P ⧸ N.subgroupOf P)).1 hsolv
-  have hle : derivedSeries ↥P n ≤ N.subgroupOf P := by
+  have hle : Subgroup.derivedSeries ↥P n ≤ N.subgroupOf P := by
     intro x hx
-    have h1 := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (N.subgroupOf P)) n
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (N.subgroupOf P)) n
       ⟨x, hx, rfl⟩
     rw [hn, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact h1

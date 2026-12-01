@@ -192,7 +192,7 @@ theorem not_connected_of_two_blocks {G₀ : Subgroup (V ≃ₗ[F] V)} {U₀ U₁
     apply LinearEquiv.ext
     intro v
     obtain ⟨x₀, hx₀, x₁, hx₁, rfl⟩ := hsum v
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hb₀ x₀ hx₀, ha₁ x₁ hx₁, ha₁ _ ((hpres b hb).2 x₁ hx₁), hb₀ _ ((hpres a ha).1 x₀ hx₀)]
   have hdisjS : ∀ d ∈ S₀, d ∉ S₁ := by
     rintro d ⟨hd, hd₁⟩ ⟨-, hd₀⟩
@@ -208,9 +208,9 @@ theorem not_connected_of_two_blocks {G₀ : Subgroup (V ≃ₗ[F] V)} {U₀ U₁
   obtain ⟨⟨a, haD, ha₁⟩, ⟨b, hbD, hb₀⟩⟩ : S₀.Nonempty ∧ S₁.Nonempty := by
     rcases hcent d hd with h₀ | h₁
     · refine ⟨⟨g⁻¹ * d * g, hconj d hd, fun x hx => ?_⟩, ⟨d, hd, h₀⟩⟩
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h₀ _ (hg₁ x hx), inv_mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h₀ _ (hg₁ x hx), inv_mul_apply]
     · refine ⟨⟨d, hd, h₁⟩, ⟨g⁻¹ * d * g, hconj d hd, fun x hx => ?_⟩⟩
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h₁ _ (hg₀ x hx), inv_mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h₁ _ (hg₀ x hx), inv_mul_apply]
   intro hconn
   have key : ∀ y : ↥(transvSet G₀), (advGraph G₀).Reachable ⟨a, haD⟩ y →
       (y : V ≃ₗ[F] V) ∈ S₀ := by

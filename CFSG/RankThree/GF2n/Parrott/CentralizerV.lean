@@ -20,7 +20,8 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 omit [Finite G] in
 theorem mem_centralizerJ_iff {x : H z} {j : J z} :
     j ∈ centralizerJ x ↔ (j : G) * (x : G) = (x : G) * (j : G) := by
-  simp [centralizerJ, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  simp [centralizerJ, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 omit [Finite G] in
 theorem autFixedSubgroup_conjJ'_eq_centralizerJ (x : H z) :

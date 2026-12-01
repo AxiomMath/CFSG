@@ -97,11 +97,11 @@ private theorem theorem_9_7_commuting_image_of_quotient_kernel_commutative_sec9
   ext x
   calc
     (ρ g).comp (ρ h) x = ρ (g * h) x := by
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
     _ = ρ (h * g) x := by
       rw [hρ_eq]
     _ = (ρ h).comp (ρ g) x := by
-      simp [← Module.End.mul_apply, ← map_mul]
+      simp [← mul_apply_eq_comp, ← map_mul]
 
 private theorem theorem_9_7_finrank_eq_one_of_abs_irred_commuting_image_sec9
     {F G V : Type*} [Field F] [Group G]
@@ -162,7 +162,7 @@ private theorem theorem_9_7_finrank_eq_one_of_abs_irred_commuting_image_sec9
       (Submodule.span F ({v} : Set V) : Submodule F V) =
         (⊤ : Submodule F V) at hsub
     exact hsub
-  rw [finrank_eq_one_iff_of_nonzero' v hv]
+  rw [finrank_eq_one_iff_of_ne_zero' v hv]
   intro x
   have hxmem : x ∈ (Submodule.span F ({v} : Set V) : Submodule F V) := by
     rw [hspan_top]
@@ -1542,7 +1542,7 @@ public theorem theorem_9_7_fixedPointSubgroup_W1_barU_eq_bot_of_isInvariant_sec9
         hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hsecond, _hfitEq,
         _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
     let : Group.IsNilpotent U := hUnil
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hcop : Nat.Coprime (Nat.card W1) (Nat.card U) :=
     theorem_9_7_W1_card_coprime_U_card_of_hypothesis_9_2_sec9 h92
   have hfixU_bot : fixedPointSubgroup W1 U = ⊥ :=

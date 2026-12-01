@@ -250,7 +250,7 @@ theorem mem_of_pow_card_eq {F : Type} [Field F] [Finite F] (k : Subfield F) {a :
       Finset.card_univ, ← Nat.card_eq_fintype_card]
   have hne : (X ^ q - X : F[X]) ≠ 0 := by
     intro h0
-    have := FiniteField.X_pow_card_sub_X_natDegree_eq F hq1
+    have := Polynomial.natDegree_X_pow_sub_X (R := F) hq1
     rw [h0, natDegree_zero] at this
     omega
   have hsub : Z.val ⊆ (X ^ q - X : F[X]).roots := by
@@ -264,7 +264,7 @@ theorem mem_of_pow_card_eq {F : Type} [Field F] [Finite F] (k : Subfield F) {a :
       rw [Fintype.card_eq_nat_card] at this
       exact congrArg (Subtype.val : k → F) this
   have := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq F hq1, hZ] at this
+  rw [Polynomial.natDegree_X_pow_sub_X hq1, hZ] at this
   omega
 
 theorem mem_of_pow_nine {F : Type} [Field F] [Finite F] [CharP F 3] {k : Subfield F} {d : ℕ}

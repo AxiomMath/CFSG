@@ -59,7 +59,7 @@ theorem two_le_rParam_F4 (h311 : Theorem311Stmt) (h432 : Stmt4_3_2_F4) (h : Hyp6
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hrel
   have hm : mQuot V U = j := by
     unfold mQuot
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hm]
   by_contra hlt
   push Not at hlt

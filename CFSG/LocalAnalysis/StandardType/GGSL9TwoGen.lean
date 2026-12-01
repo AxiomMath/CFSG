@@ -405,7 +405,7 @@ private theorem psiSL_surjective : Function.Surjective psiSL := by
   have htoGL : Matrix.SpecialLinearGroup.toGL A = M := by
     apply Matrix.GeneralLinearGroup.ext
     intro a b
-    rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.SpecialLinearGroup.coe_mk]
+    rfl
   rw [htoGL]
   exact phiGL.apply_symm_apply g
 

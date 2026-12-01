@@ -151,6 +151,7 @@ theorem diag_mem_centralizer {A B : Subgroup G} {t : G} (ht2 : t * t = 1)
     calc t * (x * (t * x * t)) = t * ((t * x * t) * x) := by rw [hcomm]
       _ = (t * t) * x * t * x := by group
       _ = x * t * x := by rw [ht2]; group
+  show x * (t * x * t) * t = t * (x * (t * x * t))
   rw [e1, e2]
 
 theorem exists_diag {A B : Subgroup G} {t : G} (ht2 : t * t = 1) (hB : B = CFSG.conjugate A t)
@@ -410,7 +411,7 @@ theorem perfectResidualOf_of_perfect {D : Subgroup G} (hD : ⁅D, D⁆ = D) :
   have hP : Group.IsPerfect ↥D := Subgroup.isPerfect_iff.mpr hD
   unfold CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf
     CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual
-  have : (⨅ n, derivedSeries ↥D n) = ⊤ := by
+  have : (⨅ n, Subgroup.derivedSeries ↥D n) = ⊤ := by
     simp [Group.IsPerfect.derivedSeries_eq_top]
   rw [this, Subgroup.map_top, Subgroup.range_subtype]
 
@@ -522,14 +523,15 @@ theorem le_perfectResidualOf {P X : Subgroup G} (hP : ⁅P, P⁆ = P) (hPX : P �
   have hQperf : ⁅Q, Q⁆ = Q := by
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, hQmap, hP]
-  have hder : ∀ n : ℕ, Q ≤ derivedSeries ↥X n := by
+  have hder : ∀ n : ℕ, Q ≤ Subgroup.derivedSeries ↥X n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-        rw [derivedSeries_succ]
+        rw [Subgroup.derivedSeries_succ]
         calc Q = ⁅Q, Q⁆ := hQperf.symm
-          _ ≤ ⁅derivedSeries ↥X n, derivedSeries ↥X n⁆ := Subgroup.commutator_mono ih ih
+          _ ≤ ⁅Subgroup.derivedSeries ↥X n, Subgroup.derivedSeries ↥X n⁆ :=
+            Subgroup.commutator_mono ih ih
   have hle : Q ≤ perfectResidual ↥X := le_iInf hder
   calc P = Q.map X.subtype := hQmap.symm
     _ ≤ (perfectResidual ↥X).map X.subtype := Subgroup.map_mono hle

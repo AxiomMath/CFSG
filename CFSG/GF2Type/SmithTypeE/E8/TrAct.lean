@@ -55,7 +55,7 @@ theorem e7Rep56_listProd_apply (L : List (Fin (Tag.rank .E7) → ℤ)) (w : Fin 
   induction L with
   | nil => simp
   | cons β L ih =>
-    simp only [List.map_cons, List.prod_cons, map_mul, Module.End.mul_apply, actL_cons, ih]
+    simp only [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp, actL_cons, ih]
 
 theorem toWeight_neg (γ : Fin (Tag.rank .E7) → ℤ) :
     MinData.toWeight (-γ) = -MinData.toWeight γ := by
@@ -322,11 +322,11 @@ theorem exists_fixed_vec8 {H : Type*} [Group H] {S : Subgroup H} (hS : IsPGroup 
     { smul := fun s n => ⟨ρ s n, hinv s s.2 n n.2⟩
       one_smul := fun n => Subtype.ext (by
         show ρ ((1 : S) : H) (n : Fin e7Data.d →₀ ZMod 2) = n
-        rw [Subgroup.coe_one, map_one, Module.End.one_apply])
+        rw [Subgroup.coe_one, map_one, one_apply_eq_self])
       mul_smul := fun s t n => Subtype.ext (by
         show ρ ((s * t : S) : H) (n : Fin e7Data.d →₀ ZMod 2) =
           ρ (s : H) (ρ (t : H) (n : Fin e7Data.d →₀ ZMod 2))
-        rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]) }
+        rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]) }
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdvd : 2 ∣ Nat.card N := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := N), Nat.card_zmod]

@@ -2,7 +2,7 @@ module
 
 public import CFSG.LieType.RootSystem.Form
 
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 
@@ -68,13 +68,11 @@ theorem adj_iff_of_conj {w₀ : (coxeterMatrix hA).Group} {op : Fin n → Fin n}
     rw [← cs.orderOf_simple_mul_simple (op i) (op j), horder,
       cs.orderOf_simple_mul_simple i j]
   have h1 : A (op i) (op j) = 0 ↔ (coxeterMatrix hA) (op i) (op j) = 2 :=
-    (TauCeti.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
-      (fun _ _ h => hA.apply_mul_apply_mem_of_ne h) (fun _ _ h => hA.apply_eq_zero_symm h)
-      hop_ne).symm
+    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
+      (fun _ _ h => hA.apply_mul_apply_mem_of_ne h) (fun _ _ h => hA.apply_eq_zero_symm h)).symm
   have h2 : A i j = 0 ↔ (coxeterMatrix hA) i j = 2 :=
-    (TauCeti.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
-      (fun _ _ h => hA.apply_mul_apply_mem_of_ne h) (fun _ _ h => hA.apply_eq_zero_symm h)
-      hij).symm
+    (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
+      (fun _ _ h => hA.apply_mul_apply_mem_of_ne h) (fun _ _ h => hA.apply_eq_zero_symm h)).symm
   exact not_congr (by rw [h1, hM, ← h2])
 
 theorem adj_iff_pi {w₀ v : (coxeterMatrix hA).Group} {op π : Fin n → Fin n} {I : Set (Fin n)}

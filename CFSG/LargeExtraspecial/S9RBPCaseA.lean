@@ -42,7 +42,7 @@ theorem eq_one_of_forall_commute (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
       have hlR : resV haQ t ⟨l, Lbar_le_Rbar ht hl⟩ ∈ RmodN S g t := by
         rw [← range_resV haQ t]; exact ⟨_, rfl⟩
       have h1 := LinearEquiv.congr_fun (he _ hlR) (aV ht)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
       have hla : resV haQ t ⟨l, Lbar_le_Rbar ht hl⟩ (aV ht) = aV ht := by
         apply Subtype.ext
         rw [coe_resV_apply]
@@ -64,7 +64,7 @@ theorem eq_one_of_forall_commute (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
   · rw [hv0, map_zero, map_zero]
   obtain ⟨x, hx, hxa⟩ := htr v hv0
   have h1 := LinearEquiv.congr_fun (he x hx) (aV ht)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hea] at h1
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hea] at h1
   rw [← hxa, ← h1]
   rfl
 

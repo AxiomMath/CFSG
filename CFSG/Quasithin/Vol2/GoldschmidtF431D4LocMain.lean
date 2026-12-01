@@ -67,7 +67,7 @@ theorem d4_nf_apply {M : Type} [Group M] [Finite M] {b1 : ↥d4H →* M}
   have hcent : Subgroup.centralizer ({b1 zH} : Set M) = b1.range := by
     refine le_antisymm hb ?_
     rintro _ ⟨x, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg b1 (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 x.2))
   have hQcard : Nat.card (imgH b1 d4Q) = 512 := by rw [card_imgH hinj hQH, card_d4Q]
   have hQcomm : ∀ x ∈ imgH b1 d4Q, ∀ y ∈ imgH b1 d4Q,

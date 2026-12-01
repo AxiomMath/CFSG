@@ -223,7 +223,7 @@ variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
   mul_mem' := by
     rintro a b ⟨g, hg, hga⟩ ⟨h, hh, hhb⟩
     refine ⟨g * h, mul_mem hg hh, fun x => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhb, hga]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hhb, hga]
   one_mem' := ⟨1, one_mem G, fun x => rfl⟩
   inv_mem' := by
     rintro a ⟨g, hg, hga⟩
@@ -480,7 +480,7 @@ theorem commutator_eq_one_of_empty {f₁ f₂ : Vs K E ≃ₗ[K] Vs K E} (h₁ :
   obtain ⟨a₂, d₂, hf₂⟩ := exists_diag h₂
   rw [commutatorElement_eq_one_iff_mul_comm]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hf₂ v, hf₁ v, hf₁, hf₂]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hf₂ v, hf₁ v, hf₁, hf₂]
   refine Prod.ext rfl (Prod.ext ?_ ?_) <;> simp only <;> ring
 
 end Empty

@@ -68,7 +68,8 @@ theorem exists_orderOf_eq_three_not_mem {L : Type*} [Group L] [Finite L]
     exact congrArg Subtype.val this
   have hz1 : (z : L) ≠ 1 := fun h => hz (Subtype.ext h)
   have hzc : (z : L) ∈ Subgroup.center L := hZc z.2
-  let ϕ : ↥(P : Subgroup L) →* Abelianization ↥(P : Subgroup L) := Abelianization.of
+  let ϕ : ↥(P : Subgroup L) →* Group.Abelianization ↥(P : Subgroup L) :=
+    Group.Abelianization.of
   have hkey : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * (z : L) ^ k * g₀ ∈ (P : Subgroup L) →
       g₀⁻¹ * (z : L) ^ k * g₀ = (z : L) ^ k := by
     intro k g₀ _
@@ -78,13 +79,13 @@ theorem exists_orderOf_eq_three_not_mem {L : Type*} [Group L] [Finite L]
     MonoidHom.transfer_eq_pow_aux (z : L) hkey
   have htr := MonoidHom.transfer_eq_pow ϕ (z : L) hkey
   have hT1 : MonoidHom.transfer ϕ (z : L) = 1 := by
-    have hle := Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ)
+    have hle := Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ)
     have hcom : commutator L = ⊤ := by rw [commutator_def]; exact hperf
     exact hle (hcom ▸ Subgroup.mem_top (z : L))
   rw [htr] at hT1
   have hmem : (⟨(z : L) ^ (P : Subgroup L).index, hzi⟩ : ↥(P : Subgroup L)) ∈
       commutator ↥(P : Subgroup L) := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hT1
   let z' : ↥(P : Subgroup L) := ⟨z, hZP' z.2⟩
   have hz'3 : z' ^ 3 = 1 := Subtype.ext hz3

@@ -133,10 +133,10 @@ theorem exists_ne_zero_forall_eq {P : Type*} [Group P] [Finite P] (hP : IsPGroup
     { smul := fun g u => ⟨ρ g u, hρU g u u.2⟩
       one_smul := fun u => Subtype.ext (by
         change ρ 1 u = u
-        rw [map_one, Module.End.one_apply])
+        rw [map_one, one_apply_eq_self])
       mul_smul := fun g h u => Subtype.ext (by
         change ρ (g * h) u = ρ g (ρ h u)
-        rw [map_mul, Module.End.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   have : Finite V := Module.finite_of_finite K
   have : Fintype K := Fintype.ofFinite K
   have hK : 2 ∣ Nat.card K := by

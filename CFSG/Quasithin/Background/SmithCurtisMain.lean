@@ -64,7 +64,7 @@ theorem coeffMap_injective {ρ : Representation k G V} (hρ : IsSimpleRep ρ)
   · exfalso
     have hy : y ∈ LinearMap.ker (coeffMap ρ f) := hk ▸ Submodule.mem_top
     have h1 := congrFun (LinearMap.mem_ker.mp hy) 1
-    rw [coeffMap_apply, map_one, Module.End.one_apply, hfy, Pi.zero_apply] at h1
+    rw [coeffMap_apply, map_one, one_apply_eq_self, hfy, Pi.zero_apply] at h1
     exact one_ne_zero h1
 
 theorem range_coeffMap_le {V' : Type*} [AddCommGroup V'] [Module k V']
@@ -223,7 +223,7 @@ theorem nW_act_mem_augL {z : V} (hz : z ∈ D.fixU ρ) (hza : z ∈ augSub ρ D.
     ρ (D.nW w) z ∈ augSub ρ D.L := by
   obtain ⟨ω, hω, rfl⟩ := cs.exists_isReduced w
   induction ω with
-  | nil => rw [cs.wordProd_nil, D.nW_one, map_one, Module.End.one_apply]; exact hza
+  | nil => rw [cs.wordProd_nil, D.nW_one, map_one, one_apply_eq_self]; exact hza
   | cons s ω ih =>
     obtain ⟨hred, hlen⟩ := reduced_cons hω
     rw [cs.wordProd_cons, D.nW_simple_mul _ _ hlen, ← act_mul]
@@ -249,7 +249,7 @@ theorem coinvOp_nil : D.coinvOp ρ [] = 1 := rfl
 
 theorem coinvOp_cons (s : B) (ω : List B) (v : V) :
     D.coinvOp ρ (s :: ω) v = D.heckeT ρ s (D.coinvOp ρ ω v) - D.heckeD ρ s (D.coinvOp ρ ω v) := by
-  rw [coinvOp, List.map_cons, List.prod_cons, Module.End.mul_apply]
+  rw [coinvOp, List.map_cons, List.prod_cons, mul_apply_eq_comp]
   rfl
 
 theorem coinvOp_mem_fixU (ω : List B) {m : V} (hm : m ∈ D.fixU ρ) :
@@ -386,7 +386,7 @@ variable {D ρ} in
 theorem IsCurtisType.chi_mul {y : V} {χ : G → k} {μ : B → k} (ht : D.IsCurtisType ρ y χ μ)
     {h h' : G} (hh : h ∈ D.H) (hh' : h' ∈ D.H) : χ (h * h') = χ h * χ h' := by
   have e := ht.2.2.1 _ (mul_mem hh hh')
-  rw [map_mul, Module.End.mul_apply, ht.2.2.1 h' hh', map_smul, ht.2.2.1 h hh, smul_smul,
+  rw [map_mul, mul_apply_eq_comp, ht.2.2.1 h' hh', map_smul, ht.2.2.1 h hh, smul_smul,
     mul_comm] at e
   exact (smul_left_injective k ht.2.1 e).symm
 
@@ -394,7 +394,7 @@ variable {D ρ} in
 theorem IsCurtisType.chi_one {y : V} {χ : G → k} {μ : B → k} (ht : D.IsCurtisType ρ y χ μ) :
     χ 1 = 1 := by
   have e := ht.2.2.1 1 (one_mem _)
-  rw [map_one, Module.End.one_apply] at e
+  rw [map_one, one_apply_eq_self] at e
   exact (smul_left_injective k ht.2.1 (e.symm.trans (one_smul k y).symm) : _)
 
 variable {D ρ} in

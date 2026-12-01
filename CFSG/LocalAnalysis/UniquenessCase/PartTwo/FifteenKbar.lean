@@ -474,7 +474,9 @@ theorem s15_Kbar_exists_shape (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D
     have hCne : C ≠ ⊥ := by
       intro hCbot
       have : IsSimpleGroup (↥C ⧸ Subgroup.center ↥C) := hC.2.2.2
-      have : Subsingleton (↥C ⧸ Subgroup.center ↥C) := by rw [hCbot]; infer_instance
+      have : Subsingleton (↥C ⧸ Subgroup.center ↥C) := by
+        rw [hCbot]
+        exact Quotient.instSubsingletonQuotient _
       obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (↥C ⧸ Subgroup.center ↥C))
       exact hab (Subsingleton.elim a b)
     have hCM : CFSG.Open.IsComponentOf C (Mbar D.M V₀ V hV) := by

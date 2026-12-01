@@ -113,7 +113,7 @@ theorem isAPlane_wOf (h2 : (2 : K) ≠ 0) (hA2 : ∀ x, A (A x) = c • x)
 theorem reflect_mul_reflect_apply {v w : V} (hv : Q v ≠ 0) (hw : Q w ≠ 0)
     (hvw : polar Q v w = 0) (y : V) :
     (reflect Q v * reflect Q w) y = y - (polar Q w y / Q w) • w - (polar Q v y / Q v) • v := by
-  rw [LinearEquiv.mul_apply, reflect_apply hw, reflect_apply hv, polar_sub_right,
+  rw [mul_apply_eq_comp, reflect_apply hw, reflect_apply hv, polar_sub_right,
     polar_smul_right, hvw, smul_zero, sub_zero]
 
 theorem plane_commute (hadj : ∀ x y, polar Q (A x) y = polar Q x (A y)) {p : V × V}

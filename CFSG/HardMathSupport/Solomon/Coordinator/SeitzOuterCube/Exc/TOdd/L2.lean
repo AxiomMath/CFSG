@@ -175,9 +175,9 @@ theorem exists_g2_layer_subgroup_odd (P : D4ParOdd ℓ f X σ) {x : C0 σ} (hx :
       ((Subgroup.centralizer ({z₁} : Set (adjointGroup Tag.G2 (fixSubfield σ)))).equivMapOfInjective
         (trialityG2InclOdd P) (trialityG2InclOdd_injective P))⟩⟩
   · rintro _ ⟨g, hg, rfl⟩
-    have hg' : g ∈ Subgroup.centralizer ({z₁} : Set (adjointGroup Tag.G2 (fixSubfield σ))) := hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢
-    rw [← hxz, ← map_mul, ← map_mul, hg']
+    have hg' : Commute g z₁ := Subgroup.mem_centralizer_singleton_iff.mp hg
+    rw [← hxz, Subgroup.mem_centralizer_singleton_iff]
+    exact hg'.map (trialityG2InclOdd P)
   · rintro _ ⟨g, -, rfl⟩
     rw [← trialityG2InclOdd_range P]
     exact ⟨g, rfl⟩

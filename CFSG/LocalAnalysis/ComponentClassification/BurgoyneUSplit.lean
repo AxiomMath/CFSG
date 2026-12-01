@@ -238,9 +238,9 @@ theorem split_oddCoreIn (hp2 : p ≠ 2) (hn : 3 ≤ n)
         rw [hg, Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply]
         rcases hxz with hx | hz
         · rw [hvI x hx]
-          simp [one_apply]
+          simp [Matrix.one_apply]
         · rw [hvI z hz]
-          simp [one_apply]
+          simp [Matrix.one_apply]
       have e := hcomp hI h2I (Or.inr h5) g hgI
       rw [hg] at e
       have e' : (1 : Matrix (Fin n) (Fin n) K) + (c * η) • vecMulVec v (fun k => h.bar (v k)) =

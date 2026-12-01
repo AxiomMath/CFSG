@@ -113,7 +113,7 @@ theorem eq_one_of_mem_center_of_isCyclic_sylow {X : Type*} [Group X] [Finite X] 
     have hz' : z ∈ commutator X := by
       rw [hperf]
       exact Subgroup.mem_top z
-    exact Abelianization.commutator_subset_ker _ hz'
+    exact Group.Abelianization.commutator_le_ker _ hz'
   rw [h2] at h1
   have h3 : z ^ (Q : Subgroup X).index = 1 := by
     have := congrArg Subtype.val h1

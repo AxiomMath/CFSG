@@ -161,7 +161,7 @@ theorem exists_coxeterEquiv (hp2 : p ≠ 2) (hN : 4 ≤ N)
       change (ZS.permMap p (Pi.basisFun (ZMod p) (Fin N)) s *
         ZS.diagMap p (Pi.basisFun (ZMod p) (Fin N)) d)
         (Pi.basisFun (ZMod p) (Fin N) j) = _
-      rw [LinearEquiv.mul_apply, hdiag, map_smul, ZS.permMap, Module.Basis.equiv_apply]
+      rw [mul_apply_eq_comp, hdiag, map_smul, ZS.permMap, Module.Basis.equiv_apply]
       exact (hlin j).symm
   have hlin := (Pi.basisFun (ZMod p) (Fin N)).ext hb
   exact congrArg (fun f : (Fin N → ZMod p) →ₗ[ZMod p] (Fin N → ZMod p) => f v) hlin
@@ -309,7 +309,7 @@ theorem exists_markedAutomizer {G : Type} [Group G] (hp2 : p ≠ 2) (hN : 4 ≤ 
   have hρle : ρ.range ≤ ggAutomizer (⊤ : Subgroup G) τ.range := by
     have hgen : Subgroup.closure (Set.range (ggCoxeterMatrixD N).simple) = ⊤ := by
       simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-        (ggCoxeterMatrixD N).toCoxeterSystem.subgroup_closure_range_simple
+        (ggCoxeterMatrixD N).toCoxeterSystem.subgroupClosure_range_simple
     have hle : Subgroup.closure (Set.range (ggCoxeterMatrixD N).simple) ≤
         (ggAutomizer (⊤ : Subgroup G) τ.range).comap ρ := by
       rw [Subgroup.closure_le]

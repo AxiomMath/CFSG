@@ -48,7 +48,7 @@ theorem eichlerPairProd_apply_of_polar {P : ℕ → HypPair Q} {j k : ℕ} {x : 
     rw [eichlerPairProd_zero]
     rfl
   | succ k ih =>
-    rw [eichlerPairProd_succ, LinearEquiv.mul_apply,
+    rw [eichlerPairProd_succ, mul_apply_eq_comp,
       eichler_apply_of_polar_eq_zero (hx (j + 2 * k) (by omega) (by omega))
         (hx (j + 2 * k + 1) (by omega) (by omega)),
       ih fun i hi hi' => hx i hi (by omega)]
@@ -172,7 +172,7 @@ private theorem commSpace_mul_eichler_eq_sup {s : V ≃ₗ[K] V} {P P' : HypPair
       (s v - v) + (eichler Q P.e P'.e v - v) := fun v => by
     have h := apply_eq_of_mem_span_pair he he' (eichler_sub_mem_span (Q := Q) P.e P'.e v)
     rw [map_sub, sub_eq_iff_eq_add] at h
-    rw [LinearEquiv.mul_apply, h]
+    rw [mul_apply_eq_comp, h]
     abel
   have hEf : eichler Q P.e P'.e P.f - P.f = P'.e := by
     rw [eichler_apply P.Q_e hPP'.ee, P.polar_fe, hPP'.fe, P'.Q_e]
@@ -279,7 +279,7 @@ theorem commSpace_eichlerPairProd [FiniteDimensional K V] {P : ℕ → HypPair Q
       rw [eichlerPairProd_zero, eq_bot_iff]
       intro y hy
       obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-      rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+      rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
     refine ⟨by rw [h1, finrank_bot], fun x hx => ?_⟩
     rw [h1, Submodule.mem_bot] at hx
     rw [hx, map_zero]
@@ -331,10 +331,10 @@ theorem commSpace_eichler_mul_eichlerPairProd [FiniteDimensional K V]
       mul_mem (eichler_mem_orthogonalGroup Q _ _) (eichlerPairProd_mem_orthogonalGroup P 1 k)
     obtain ⟨h1, h2⟩ := finrank_commSpace_mul_eichler_of_fix hs
       (hP (1 + 2 * k) (1 + 2 * k + 1) (by omega) (by omega) (by omega))
-      ⟨by rw [LinearEquiv.mul_apply, hnext.1, (hfix _ (by omega) (by omega)).1],
-        by rw [LinearEquiv.mul_apply, hnext.2.1, (hfix _ (by omega) (by omega)).2],
-        by rw [LinearEquiv.mul_apply, hnext.2.2.1, (hfix _ (by omega) (by omega)).1],
-        by rw [LinearEquiv.mul_apply, hnext.2.2.2, (hfix _ (by omega) (by omega)).2]⟩
+      ⟨by rw [mul_apply_eq_comp, hnext.1, (hfix _ (by omega) (by omega)).1],
+        by rw [mul_apply_eq_comp, hnext.2.1, (hfix _ (by omega) (by omega)).2],
+        by rw [mul_apply_eq_comp, hnext.2.2.1, (hfix _ (by omega) (by omega)).1],
+        by rw [mul_apply_eq_comp, hnext.2.2.2, (hfix _ (by omega) (by omega)).2]⟩
     rw [eichlerPairProd_succ, ← mul_assoc]
     refine ⟨by rw [h1, ih1]; ring, ?_⟩
     by_contra hall

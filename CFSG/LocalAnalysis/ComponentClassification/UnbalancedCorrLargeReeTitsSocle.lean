@@ -61,6 +61,7 @@ theorem socle_action_facts {A : Type} [Group A] {W : Subgroup A} [W.Normal] [IsS
     simp only [mem_map, mem_subgroupOf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨w, hw, rfl⟩
+      show φ w * φ ⟨a, haW⟩ = φ ⟨a, haW⟩ * φ w
       rw [← map_mul, ← map_mul]
       exact congrArg φ (Subtype.ext hw)
     · intro hy

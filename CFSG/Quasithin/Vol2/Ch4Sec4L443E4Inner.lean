@@ -34,15 +34,15 @@ theorem le_sup_centralizer_of_outSolvable {K X : Subgroup H} (hOut : OutSolvable
   have htop : ⁅(⊤ : Subgroup ↥X), (⊤ : Subgroup ↥X)⁆ = (⊤ : Subgroup ↥X) := by
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hX]
-  have hDX : ∀ n : ℕ, derivedSeries ↥X n = ⊤ := by
+  have hDX : ∀ n : ℕ, Subgroup.derivedSeries ↥X n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, htop]
   intro x hx
   obtain ⟨n, hn⟩ := hOut
-  have hmem : ψ ⟨x, hx⟩ ∈ derivedSeries (MulAut ↥K) n := by
-    refine map_derivedSeries_le_derivedSeries ψ n ⟨⟨x, hx⟩, ?_, rfl⟩
+  have hmem : ψ ⟨x, hx⟩ ∈ Subgroup.derivedSeries (MulAut ↥K) n := by
+    refine Subgroup.map_derivedSeries_le_derivedSeries ψ n ⟨⟨x, hx⟩, ?_, rfl⟩
     rw [hDX n]
     exact Subgroup.mem_top _
   obtain ⟨k, hk⟩ := hn hmem

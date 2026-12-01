@@ -18,15 +18,15 @@ theorem fixedSub_map_conj (ρ : Representation k G V) (n : G) (P : Subgroup G) :
     refine ⟨ρ n⁻¹ w, fun u hu => ?_, ?_⟩
     · have h := hw (n * u * n⁻¹) ⟨u, hu, by simp [MulAut.conj_apply]⟩
       calc ρ u (ρ n⁻¹ w) = ρ n⁻¹ (ρ (n * u * n⁻¹) w) := by
-            rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+            rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
             congr 2
             group
         _ = ρ n⁻¹ w := by rw [h]
     · show ρ n (ρ n⁻¹ w) = w
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   · rintro ⟨v, hv, rfl⟩ _ ⟨u, hu, rfl⟩
     change ρ (n * u * n⁻¹) (ρ n v) = ρ n v
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
       hv u hu]
 
 theorem mem_fixedSub_map_conj (ρ : Representation k G V) (n : G) (P : Subgroup G) {w : V} :
@@ -35,11 +35,11 @@ theorem mem_fixedSub_map_conj (ρ : Representation k G V) (n : G) (P : Subgroup 
   constructor
   · rintro ⟨v, hv, rfl⟩
     have h : ρ n⁻¹ (ρ n v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [h]
   · intro hw
     exact ⟨ρ n⁻¹ w, hw, by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]⟩
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
 
 theorem natCard_fixedSub_map_conj (ρ : Representation k G V) (n : G) (P : Subgroup G) :
     Nat.card (fixedSub ρ (P.map (MulAut.conj n).toMonoidHom)) =
@@ -48,7 +48,7 @@ theorem natCard_fixedSub_map_conj (ρ : Representation k G V) (n : G) (P : Subgr
   have hinj : Function.Injective (ρ n : V →ₗ[k] V) := by
     refine LinearMap.injective_of_comp_eq_id (ρ n) (ρ n⁻¹) ?_
     ext v
-    rw [LinearMap.comp_apply, LinearMap.id_apply, ← Module.End.mul_apply, ← map_mul,
+    rw [LinearMap.comp_apply, LinearMap.id_apply, ← mul_apply_eq_comp, ← map_mul,
       inv_mul_cancel, map_one]
     rfl
   exact (Nat.card_congr
@@ -62,20 +62,20 @@ theorem mem_fixedSub_zpowers (ρ : Representation k G V) (x : G) (w : V) :
   · intro h
     have hg_inv : ρ x⁻¹ w = w := by
       have hleft : Function.LeftInverse (ρ (x⁻¹)) (ρ x) := fun y => by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       apply hleft.injective
       have hright : ρ x (ρ (x⁻¹) w) = w := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self]
       rw [hright, h]
     refine mem_fixedSub.mpr fun y hy => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     refine zpow_induction_right (g := x) (P := fun y => ρ y w = w) ?_ ?_ ?_ n
     · simp
     · intro a ha
-      rw [map_mul, Module.End.mul_apply, h, ha]
+      rw [map_mul, mul_apply_eq_comp, h, ha]
     · intro a ha
-      rw [map_mul, Module.End.mul_apply, hg_inv, ha]
+      rw [map_mul, mul_apply_eq_comp, hg_inv, ha]
 
 theorem fixedSub_inf_eq_map_conj_iff (ρ : Representation k G V) (n : G)
     (U V' W : Subgroup G) :
@@ -86,7 +86,7 @@ theorem fixedSub_inf_eq_map_conj_iff (ρ : Representation k G V) (n : G)
   have hinj : Function.Injective (ρ n : V →ₗ[k] V) := by
     refine LinearMap.injective_of_comp_eq_id (ρ n) (ρ n⁻¹) ?_
     ext v
-    rw [LinearMap.comp_apply, LinearMap.id_apply, ← Module.End.mul_apply, ← map_mul,
+    rw [LinearMap.comp_apply, LinearMap.id_apply, ← mul_apply_eq_comp, ← map_mul,
       inv_mul_cancel, map_one]
     rfl
   have hU : fixedSub ρ (U.map (MulAut.conj n).toMonoidHom) =
@@ -155,7 +155,7 @@ variable {G k V : Type*} [Group G] [Field k] [AddCommGroup V] [Module k V]
 theorem fixedSub_zpowers (ρ : Representation k G V) (x : G) :
     fixedSub ρ (Subgroup.zpowers x) = LinearMap.ker (ρ x - 1) := by
   ext w
-  rw [mem_fixedSub_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [mem_fixedSub_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero]
 
 end Cyclic
@@ -177,7 +177,7 @@ theorem conj_mul_sub (ρ : Representation k G V) (n p : G) :
 theorem conj_apply_sub (ρ : Representation k G V) (n p : G) (v : V) :
     ρ n ((ρ p - 1) v) = (ρ (n * p * n⁻¹) - 1) (ρ n v) := by
   have h := congrArg (fun f : Module.End k V => f v) (conj_mul_sub ρ n p)
-  simp [Module.End.mul_apply]
+  simp [mul_apply_eq_comp]
 
 theorem map_sub_image_conj (ρ : Representation k G V) (c x : G) (U : Submodule k V) :
     (U.map (ρ x - 1)).map (ρ c) = (U.map (ρ c)).map (ρ (c * x * c⁻¹) - 1) := by
@@ -186,12 +186,12 @@ theorem map_sub_image_conj (ρ : Representation k G V) (c x : G) (U : Submodule 
   · rintro ⟨_, ⟨v, hv, rfl⟩, rfl⟩
     refine ⟨ρ c v, Submodule.mem_map_of_mem hv, ?_⟩
     have h := congrArg (fun f : Module.End k V => f v) (conj_mul_sub ρ c x)
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
   · rintro ⟨v, hv, rfl⟩
     obtain ⟨u, hu, rfl⟩ := hv
     refine ⟨(ρ x - 1) u, ⟨u, hu, rfl⟩, ?_⟩
     have h := congrArg (fun f : Module.End k V => f u) (conj_mul_sub ρ c x)
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
 
 end Operators
 
@@ -223,7 +223,7 @@ theorem commSub_map_conj (ρ : Representation (ZMod 2) G V) (n : G) (P : Subgrou
             (ρ p - 1) (ρ (n⁻¹) v) := by
           have h := congrArg (fun f : Module.End (ZMod 2) V => f v)
             (conj_mul_sub ρ n⁻¹ (n * p * n⁻¹))
-          simp [Module.End.mul_apply, mul_assoc]
+          simp [mul_assoc]
         rw [h1]
         exact range_le_commSub hp ⟨ρ (n⁻¹) v, rfl⟩
       · simp
@@ -232,7 +232,7 @@ theorem commSub_map_conj (ρ : Representation (ZMod 2) G V) (n : G) (P : Subgrou
         exact (commSub ρ P).add_mem hx hy
     rw [Submodule.mem_map]
     exact ⟨ρ (n⁻¹) w, hmem, by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]⟩
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]⟩
   · rintro w ⟨u, hu, rfl⟩
     refine commSub_induction ρ P
       (P := fun x => ρ n x ∈ commSub ρ (P.map (MulAut.conj n).toMonoidHom)) ?_ ?_ ?_ hu
@@ -240,7 +240,7 @@ theorem commSub_map_conj (ρ : Representation (ZMod 2) G V) (n : G) (P : Subgrou
       have e : ρ n ((ρ p - 1) v) = (ρ (n * p * n⁻¹) - 1) (ρ n v) := by
         have h := congrArg (fun f : Module.End (ZMod 2) V => f v)
           (conj_mul_sub ρ n p)
-        simp [Module.End.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [e]
       exact range_le_commSub (Subgroup.mem_map_of_mem _ hp) ⟨ρ n v, rfl⟩
     · simp
@@ -255,7 +255,7 @@ theorem natCard_commSub_map_conj (ρ : Representation (ZMod 2) G V) (n : G) (P :
   have hinj : Function.Injective (ρ n : V →ₗ[ZMod 2] V) := by
     refine LinearMap.injective_of_comp_eq_id (ρ n) (ρ n⁻¹) ?_
     ext v
-    rw [LinearMap.comp_apply, LinearMap.id_apply, ← Module.End.mul_apply, ← map_mul,
+    rw [LinearMap.comp_apply, LinearMap.id_apply, ← mul_apply_eq_comp, ← map_mul,
       inv_mul_cancel, map_one]
     rfl
   exact (Nat.card_congr

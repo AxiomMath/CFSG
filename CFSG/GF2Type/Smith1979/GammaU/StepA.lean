@@ -31,7 +31,7 @@ theorem stepA {a : V12}
   · subst hrd
     obtain ⟨c, hc, hcL⟩ := comp_of_d0 h2 H₂
     refine ⟨g₂ * g₁, mul_mem hg₂ hg₁, ?_, ?_, c, hc, fun l => ?_⟩
-    · rw [LinearEquiv.mul_apply, hg₁a, hg₂a]
+    · rw [mul_apply_eq_comp, hg₁a, hg₂a]
     · rw [← hD₂]
       ext x
       simp only [Submodule.mem_map, LinearEquiv.coe_coe]

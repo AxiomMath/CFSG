@@ -33,7 +33,7 @@ theorem center_eq_bot_char2 {F : Type} [Field F] [CharP F 2] :
   · rintro rfl
     exact Subgroup.one_mem _
 
-theorem not_uniqueInvolution_char2 {e : ℕ} [Fact (Nat.Prime 2)] {Y : Type} [Group Y]
+theorem not_uniqueInvolution_char2 {e : ℕ} {Y : Type} [Group Y]
     (ψ : SL(4, GaloisField 2 e) →* Y)
     (hker : ψ.ker ≤ Subgroup.center SL(4, GaloisField 2 e))
     {R : Subgroup SL(4, GaloisField 2 e)}

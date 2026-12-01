@@ -68,7 +68,7 @@ theorem fix_of_inf_eq_bot_YL {D : Set (V ≃ₗ[ZMod 2] V)} {t : V ≃ₗ[ZMod 2
   have h0 : t (g⁻¹ w) - g⁻¹ w ∈ W ⊓ commSpace t :=
     ⟨W.sub_mem (hW t ht _ hgw) hgw, sub_mem_commSpace t _⟩
   rw [hbot, Submodule.mem_bot, sub_eq_zero] at h0
-  simp only [LinearEquiv.mul_apply, h0]
+  simp only [mul_apply_eq_comp, h0]
   exact g.apply_symm_apply w
 
 theorem eq_bot_of_inf_eq_bot_YL {D : Set (V ≃ₗ[ZMod 2] V)} {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ D)
@@ -92,7 +92,7 @@ theorem eq_top_of_le_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
     obtain ⟨g, hg, rfl⟩ := hconj d hd
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
     have e : (g * t * g⁻¹) v - v = g (t (g⁻¹ v) - g⁻¹ v) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       rw [show g (g⁻¹ v) = v from g.apply_symm_apply v]
     rw [e]
     exact mem_of_mem_closure_YL hinvol hW hg _ (hle (sub_mem_commSpace t _))
@@ -105,7 +105,7 @@ theorem eq_top_of_le_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
     have h0 : ∀ v, polar q (d u - u) v = 0 := by
       intro v
       have hdv : d (d v) = v := by
-        rw [← LinearEquiv.mul_apply, hdd, LinearEquiv.coe_one, id]
+        rw [← mul_apply_eq_comp, hdd, FunLike.coe_one_eq_id, id]
       have h1 : polar q (d u) v = polar q u (d v) := by
         rw [← polar_map_YL (hisom d hd) u (d v), hdv]
       have h2 : d v - v ∈ W := hcomm d hd (sub_mem_commSpace d v)
@@ -177,7 +177,7 @@ theorem exists_tv_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondegene
   refine hW0 (eq_bot_iff.mpr fun w hw => (Submodule.mem_bot _).mpr (hfix w fun d' hd' => ?_))
   obtain ⟨g, hg, rfl⟩ := hconj' d' hd'
   have hgw : g⁻¹ w ∈ W := mem_of_mem_closure_YL hinvol hW (inv_mem hg) w hw
-  simp only [LinearEquiv.mul_apply, htriv _ hgw]
+  simp only [mul_apply_eq_comp, htriv _ hgw]
   exact g.apply_symm_apply w
 
 theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondegenerate)
@@ -192,7 +192,7 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
       (∃ v ∈ W, g₁ v = v + a) ∧ ∃ u ∈ W, g₁ u = u ∧ g₂ u = u + a := by
   have hinvol : ∀ d ∈ D, d * d = 1 := fun d hd => (hA d hd).2.2.1
   have hsq1 : ∀ {g : V ≃ₗ[ZMod 2] V}, g ∈ D → ∀ v, g (g v) = v := fun {g} hg v => by
-    rw [← LinearEquiv.mul_apply, hinvol g hg]
+    rw [← mul_apply_eq_comp, hinvol g hg]
     rfl
   obtain ⟨a, haW, ha0, hda, hdval, v₁, hv₁W, hv₁⟩ := exists_tv_YL hq hA hconj hfix hW hW0 hWt hd
   obtain ⟨b, hbW, hb0, heb, heval, v₂, hv₂W, hv₂⟩ := exists_tv_YL hq hA hconj hfix hW hW0 hWt he
@@ -204,7 +204,7 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
     exists_tv_YL hq hA hconj hfix hW hW0 hWt (hsq d hd e he h4)
   have hne : d (e (d (e w₀))) ≠ w₀ := by
     intro h
-    simp only [pow_two, LinearEquiv.mul_apply] at hw₀
+    simp only [pow_two, mul_apply_eq_comp] at hw₀
     rw [h, sub_self] at hw₀
     exact hc0 hw₀.symm
   rcases he' a haW with hea | hea <;> rcases hd' b hbW with hdb | hdb
@@ -220,7 +220,7 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
     refine ⟨d, subset_closure hd, e * d * e, mul_mem (mul_mem (subset_closure he)
       (subset_closure hd)) (subset_closure he), a, haW, ha0, hd', fun w hw => ?_,
       ⟨v₁, hv₁W, sub_eq_iff_eq_add'.mp hv₁⟩, ?_⟩
-    · simp only [LinearEquiv.mul_apply]
+    · simp only [mul_apply_eq_comp]
       rcases hd' (e w) (hW e he w hw) with h1 | h1
       · left
         rw [h1, hsq1 he]
@@ -229,20 +229,20 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
     · have hw : e v₂ = v₂ + b := sub_eq_iff_eq_add'.mp hv₂
       rcases hd' v₂ hv₂W with h1 | h1
       · refine ⟨v₂, hv₂W, h1, ?_⟩
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         simp only [h1, hw, map_add, hdb, hea, heb, add_left_comm, add_comm,
           add_self_add_YL]
       · refine ⟨v₂ + b, W.add_mem hv₂W hbW, ?_, ?_⟩
         · simp only [h1, map_add, hdb, add_left_comm, add_comm, add_self_add_YL,
             ]
-        · simp only [LinearEquiv.mul_apply]
+        · simp only [mul_apply_eq_comp]
           simp only [h1, hw, map_add, hea, heb, add_comm,
             add_self_add_YL]
   ·
     refine ⟨e, subset_closure he, d * e * d, mul_mem (mul_mem (subset_closure hd)
       (subset_closure he)) (subset_closure hd), b, hbW, hb0, he', fun w hw => ?_,
       ⟨v₂, hv₂W, sub_eq_iff_eq_add'.mp hv₂⟩, ?_⟩
-    · simp only [LinearEquiv.mul_apply]
+    · simp only [mul_apply_eq_comp]
       rcases he' (d w) (hW d hd w hw) with h1 | h1
       · left
         rw [h1, hsq1 hd]
@@ -251,13 +251,13 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
     · have hw : d v₁ = v₁ + a := sub_eq_iff_eq_add'.mp hv₁
       rcases he' v₁ hv₁W with h1 | h1
       · refine ⟨v₁, hv₁W, h1, ?_⟩
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         simp only [h1, hw, map_add, hda, hdb, hea, add_left_comm, add_comm,
           add_self_add_YL]
       · refine ⟨v₁ + a, W.add_mem hv₁W haW, ?_, ?_⟩
         · simp only [h1, map_add, hea, add_left_comm, add_comm, 
             add_self_YL, add_zero]
-        · simp only [LinearEquiv.mul_apply]
+        · simp only [mul_apply_eq_comp]
           simp only [h1, hw, map_add, hda, hdb, add_left_comm, add_comm,
             add_self_add_YL]
   ·
@@ -275,7 +275,7 @@ theorem exists_tv_pair_YL [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nond
       intro v
       have h := LinearEquiv.congr_fun (pow_orderOf_eq_one (d * e)) v
       rw [h4] at h
-      simpa [pow_succ, LinearEquiv.mul_apply] using h
+      simpa [pow_succ, mul_apply_eq_comp] using h
     have h1 : ∀ w ∈ W, d (e w) = w := by
       intro w hw
       have h := h4' w
@@ -289,7 +289,7 @@ theorem map_inv_YL {D : Set (V ≃ₗ[ZMod 2] V)} {x : V ≃ₗ[ZMod 2] V}
     ∀ d ∈ D, ∀ w ∈ W.map (x : V →ₗ[ZMod 2] V), d w ∈ W.map (x : V →ₗ[ZMod 2] V) := by
   rintro d hd _ ⟨w, hw, rfl⟩
   refine ⟨(x⁻¹ * d * x) w, hW _ (hxD d hd) w hw, ?_⟩
-  simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+  simp only [LinearEquiv.coe_coe, mul_apply_eq_comp]
   exact x.apply_symm_apply _
 
 theorem point_map_YL {t x : V ≃ₗ[ZMod 2] V} (hxt : x * t = t * x) {W : Submodule (ZMod 2) V}
@@ -317,10 +317,10 @@ theorem apply_eq_of_apply_apply_eq_YL {x : V ≃ₗ[ZMod 2] V} {k : ℕ} (hxk : 
     induction i with
     | zero => simp
     | succ i ih =>
-      rw [show 2 * (i + 1) = 2 * i + 2 by ring, pow_add, LinearEquiv.mul_apply, pow_two,
-        LinearEquiv.mul_apply, h2, ih]
+      rw [show 2 * (i + 1) = 2 * i + 2 by ring, pow_add, mul_apply_eq_comp, pow_two,
+        mul_apply_eq_comp, h2, ih]
   have h := LinearEquiv.congr_fun hxk p
-  rw [hj, pow_succ', LinearEquiv.mul_apply, h2j j] at h
+  rw [hj, pow_succ', mul_apply_eq_comp, h2j j] at h
   exact h
 
 theorem compl_of_points_YL [FiniteDimensional (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}

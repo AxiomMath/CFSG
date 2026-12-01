@@ -189,11 +189,11 @@ theorem Hyp46.le_normalizer_of_odd [Finite H] (h : Hyp46 B T X) {Q : Subgroup H}
 theorem subsingleton_of_isSolvable_of_commutator_eq_top {G : Type*} [Group G] [Group.IsSolvable G]
     (h : commutator G = ⊤) : Subsingleton G := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := G)
-  have : ∀ m, derivedSeries G m = ⊤ := by
+  have : ∀ m, Subgroup.derivedSeries G m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, h]
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, h]
   rw [this n] at hn
   refine ⟨fun x y => ?_⟩
   have hx : x ∈ (⊥ : Subgroup G) := hn ▸ Subgroup.mem_top x

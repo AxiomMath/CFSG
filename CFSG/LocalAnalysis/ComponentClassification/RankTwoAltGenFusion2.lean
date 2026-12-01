@@ -113,7 +113,8 @@ theorem exists_isSylowOf_centralizer_le (hF : AltRootFusion) (hn : 9 ≤ n)
   obtain ⟨hρ2, hρ1⟩ := mul_self_of_cycleType_two_two hρ
   set Yp := Φ.range ⊔ centralizer (Φ.range : Set G) with hYp
   set H := centralizer ({Φ σ} : Set G) ⊓ Yp with hH
-  have huH : Φ ρ ∈ H := ⟨mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hρσ]),
+  have huH : Φ ρ ∈ H := ⟨mem_centralizer_singleton_iff.mpr
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hρσ]),
     mem_sup_left ⟨ρ, rfl⟩⟩
   have hu2 : IsPGroup 2 (zpowers (Φ ρ)) := by
     refine IsPGroup.of_card (n := 1) ?_

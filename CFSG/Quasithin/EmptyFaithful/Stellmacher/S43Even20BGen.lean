@@ -121,7 +121,7 @@ theorem relIndex_centralizer_dvd [Finite G] {K Z : Subgroup G} {v : G}
   have hker : (commHom hKZ hZ hv).ker = (Subgroup.centralizer ({v} : Set G)).subgroupOf K := by
     ext k
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      commHom_eq_one_iff]
+      commHom_eq_one_iff, commute_iff_eq]
   unfold Subgroup.relIndex
   rw [← hker, Subgroup.index_ker]
   exact Subgroup.card_subgroup_dvd_card _

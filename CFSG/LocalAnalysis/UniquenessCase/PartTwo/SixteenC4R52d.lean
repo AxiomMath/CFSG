@@ -47,7 +47,8 @@ theorem s16c4_r52_root_group (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G
       have h := Subgroup.relIndex_mul_card (H := Bbar) (K := barSub V₀ V hV A)
       rw [inf_eq_left.2 hBbarA, hBbar_card, hAc] at h
       omega
-    rw [hrel, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hrel, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hBΓ : B ∈ E3.gammaSet V 3 D.M :=
     ⟨hBA.trans hAM, g, by rw [← hA]; exact hBA, by rw [← hA]; exact hmq⟩
   have hi : ((3 + mSub V₀ : ℕ) : ℕ∞) < rMV D.M V := by
@@ -75,7 +76,7 @@ theorem s16c4_r52_root_group (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G
     have hidx : (fixV Bbar).index = 2 ^ 2 := by
       norm_num at hci ⊢
       omega
-    rw [hidx, padicValNat.prime_pow]
+    rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hd : A ⊓ centralizer (Z : Set G) = B := by
     apply le_antisymm
     · intro a ha

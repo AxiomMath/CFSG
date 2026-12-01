@@ -19,7 +19,7 @@ private theorem fix_of_finrank_one6 {L : Submodule (ZMod 2) W} (hL : Module.finr
     simp at hL)
   have hspan : ∀ w ∈ L, ∃ c : ZMod 2, c • v = w := by
     intro w hw
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hvL⟩ : L)
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hvL⟩ : L)
       (fun h => hv0 (congrArg Subtype.val h))).mp hL ⟨w, hw⟩
     exact ⟨c, congrArg Subtype.val hc⟩
   have key : ∀ d : ZMod 2, d ≠ 0 → d = 1 := by decide
@@ -60,9 +60,9 @@ private theorem scL6_algOf (S : Subgroup (W ≃ₗ[ZMod 2] W)) (P1 P2 : Submodul
     obtain ⟨c, hc1, hc2⟩ := hx
     obtain ⟨d, hd1, hd2⟩ := hy
     exact ⟨d * c, fun z hz => by
-        rw [Module.End.mul_apply, hd1 z hz, hc1 (d • z) (P1.smul_mem d hz), smul_smul, mul_comm],
+        rw [mul_apply_eq_comp, hd1 z hz, hc1 (d • z) (P1.smul_mem d hz), smul_smul, mul_comm],
       fun z hz => by
-        rw [Module.End.mul_apply, hd2 z hz, hc2 (d • z) (P2.smul_mem d hz), smul_smul, mul_comm]⟩
+        rw [mul_apply_eq_comp, hd2 z hz, hc2 (d • z) (P2.smul_mem d hz), smul_smul, mul_comm]⟩
 
 private theorem alin_of_sc6 {P1 P2 : Submodule (ZMod 2) W} (α : ↥P1 ≃ₗ[ZMod 2] ↥P2)
     (a : Module.End (ZMod 2) W) (hsc : ScL6 P1 P2 a) (x : ↥P1) (hax : a x.1 ∈ P1) :

@@ -131,7 +131,7 @@ theorem card_inf_centralizer_eq_card_filter (x : G) (K : Subgroup G) (L : Finset
     Nat.card ↥(K ⊓ centralizer ({x} : Set G)) = (L.filter fun g => g * x = x * g).card := by
   rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => by
-    rw [Subgroup.mem_inf, hL, Finset.mem_filter, mem_centralizer_singleton_iff])
+    rw [Subgroup.mem_inf, hL, Finset.mem_filter, mem_centralizer_singleton_iff, commute_iff_eq])
 
 end Centralizer
 

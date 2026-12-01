@@ -14,7 +14,7 @@ namespace CertificateChecks.KernelHe
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE TauCeti
 
 theorem gens_eq : Sporadic.hePresentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount, Sporadic.hePresentation_generatorNames]
+  simp [Sporadic.hePresentation_generatorCount]
 
 theorem bval_one {G : Type*} [Group G] (gen : ℕ → G) (c : ℕ) (hc : c < 256) :
     bval gen c 1 = letV gen c := by

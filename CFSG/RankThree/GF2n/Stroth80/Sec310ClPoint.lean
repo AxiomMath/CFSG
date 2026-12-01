@@ -91,7 +91,7 @@ theorem pointRad_om_mul (halt : F.IsAlt) {e f : V} (hef : F e f = 1) {g g' : V �
     (g * g') f - f = (g f - f) + (g' f - f) + F (g f - f) (g' f - f) • e := by
   have h1 := pointRad_apply_perp halt hef hg (g' f - f) (pointRad_om_perp hg')
   have h2 : g' f = f + (g' f - f) := by abel
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   conv_lhs => rw [h2, map_add, h1]
   abel
 
@@ -303,7 +303,7 @@ theorem conj_mem_pointRad {e : V} {g h : V ≃ₗ[K] V} (hg : g ∈ sympSubgroup
   refine ⟨?_, ?_, ?_⟩
   · exact (sympSubgroup F).mul_mem ((sympSubgroup F).mul_mem hg (pointRadSubgroup_le_symp e hh))
       ((sympSubgroup F).inv_mem hg)
-  · simp [LinearEquiv.mul_apply, h2]
+  · simp [h2]
   · intro v hv
     have hv' : F (g⁻¹ v) e = 0 := by
       have := hg' (g⁻¹ v) e
@@ -312,7 +312,7 @@ theorem conj_mem_pointRad {e : V} {g h : V ≃ₗ[K] V} (hg : g ∈ sympSubgroup
       exact hv
     obtain ⟨c, hc⟩ := h3 (g⁻¹ v) hv'
     refine ⟨c, ?_⟩
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hc, map_add, map_smul]
     simp
 
@@ -332,7 +332,7 @@ theorem elationFull_conj {H : Subgroup (V ≃ₗ[K] V)} (hH : H ≤ sympSubgroup
     rw [← this]
     exact hw
   have := hh (g⁻¹ w) hw'
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [this, map_add, map_smul]
   simp
 

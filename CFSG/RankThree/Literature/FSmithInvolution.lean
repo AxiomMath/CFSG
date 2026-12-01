@@ -18,11 +18,11 @@ section Center
 variable {H : Type*} [Group H] {Q : Subgroup H}
 
 theorem ofMul_of_inv (x : Q) :
-    Additive.ofMul (Abelianization.of x⁻¹) = -Additive.ofMul (Abelianization.of x) := by
+    Additive.ofMul (Group.Abelianization.of x⁻¹) = -Additive.ofMul (Group.Abelianization.of x) := by
   rw [map_inv, ofMul_inv]
 
 theorem ofMul_of_eq_iff (hQ : IsExtraspecialPGroup 2 Q) (x y : Q) :
-    Additive.ofMul (Abelianization.of x) = Additive.ofMul (Abelianization.of y) ↔
+    Additive.ofMul (Group.Abelianization.of x) = Additive.ofMul (Group.Abelianization.of y) ↔
       x * y⁻¹ ∈ center Q := by
   rw [← ofMul_of_eq_zero_iff hQ, ofMul_of_mul, ofMul_of_inv, ← sub_eq_add_neg, sub_eq_zero]
 
@@ -60,14 +60,14 @@ theorem zmod2_vec_add_self {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (u :
 section Construction
 
 variable {H : Type*} [Group H] {Q : Subgroup H} [Finite Q] (hQ : IsExtraspecialPGroup 2 Q)
-  (hQn : Q.Normal) [Module (ZMod 2) (Additive (Abelianization Q))]
+  (hQn : Q.Normal) [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 omit [Finite Q] in
 include hQ in
 theorem conjLinEquiv_of_mem {b : H} (hb : b ∈ Q) : conjLinEquiv hQn b = 1 := by
   ext u
   obtain ⟨x, rfl⟩ := exists_ofMul_of u
-  rw [conjLinEquiv_apply, LinearEquiv.coe_one, id]
+  rw [conjLinEquiv_apply, FunLike.coe_one_eq_id, id]
   have h : conjAut hQn b x = ⁅(⟨b, hb⟩ : Q), x⁆ * x := Subtype.ext (by
     rw [conjAut_apply]
     simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -77,17 +77,17 @@ theorem conjLinEquiv_of_mem {b : H} (hb : b ∈ Q) : conjLinEquiv hQn b = 1 := b
 
 theorem conjAut_mul_inv_mem_center {g : H} {d : Q}
     (hg : ∀ u, conjLinEquiv hQn g u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d))
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d))
     {y : Q} (hy : y * d = d * y) : conjAut hQn g y * y⁻¹ ∈ center Q := by
   rw [← ofMul_of_eq_iff hQ, ← conjLinEquiv_apply, hg,
     (polar_extraspecialQuadForm_eq_zero_iff hQ y d).mpr hy, zero_smul, add_zero]
 
 theorem conjAut_mul_inv_mem_center' {g : H} {d : Q}
     (hg : ∀ u, conjLinEquiv hQn g u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d))
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d))
     {y : Q} (hy : y * d ≠ d * y) : conjAut hQn g y * (y * d)⁻¹ ∈ center Q := by
-  have h1 : polar (extraspecialQuadForm hQ) (Additive.ofMul (Abelianization.of y))
-      (Additive.ofMul (Abelianization.of d)) = 1 :=
+  have h1 : polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of y))
+      (Additive.ofMul (Group.Abelianization.of d)) = 1 :=
     zmod2_eq_one_of_ne_zero fun h => hy ((polar_extraspecialQuadForm_eq_zero_iff hQ y d).mp h)
   rw [← ofMul_of_eq_iff hQ, ← conjLinEquiv_apply, hg, h1, one_smul, ofMul_of_mul]
 
@@ -97,7 +97,7 @@ section Central
 variable {z₀ : H} (hz₀ : ∀ g : H, g * z₀ = z₀ * g) (hz₀1 : z₀ ≠ 1) (hz₀Q : z₀ ∈ Q)
 include hQ hz₀ hz₀1 hz₀Q
 
-omit [Finite Q] [Module (ZMod 2) (Additive (Abelianization Q))] in
+omit [Finite Q] [Module (ZMod 2) (Additive (Group.Abelianization Q))] in
 theorem conjAut_of_mem_center {c : Q} (hc : c ∈ center Q) (g : H) : conjAut hQn g c = c := by
   apply Subtype.ext
   rw [conjAut_apply]
@@ -106,7 +106,7 @@ theorem conjAut_of_mem_center {c : Q} (hc : c ∈ center Q) (g : H) : conjAut hQ
   · rw [hz₀ g, mul_inv_cancel_right]
 
 theorem coe_mul_self_eq {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) :
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) :
     (d : H) * d = z₀ := by
   have h2 : d ^ 2 ≠ 1 := by
     intro h
@@ -132,9 +132,9 @@ theorem mem_center_or_of_forall_commute {d s : Q}
   exact zero_ne_one hx1
 
 theorem exists_not_commute {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) :
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) :
     ∃ b : Q, b * d ≠ d * b := by
-  have hd0 : Additive.ofMul (Abelianization.of d) ≠ 0 := fun h => by
+  have hd0 : Additive.ofMul (Group.Abelianization.of d) ≠ 0 := fun h => by
     rw [h, map_zero] at hd
     exact zero_ne_one hd
   obtain ⟨x, hx⟩ := exists_polar_ne_zero (extraspecialQuadForm_nondegenerate hQ) hd0
@@ -142,14 +142,14 @@ theorem exists_not_commute {d : Q}
   exact ⟨b, fun h => hx ((polar_extraspecialQuadForm_eq_zero_iff hQ d b).mpr h.symm)⟩
 
 theorem exists_commute_not_commute
-    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Abelianization Q))) {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) :
+    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Group.Abelianization Q))) {d : Q}
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) :
     ∃ y₁ y₂ : Q, y₁ * d = d * y₁ ∧ y₂ * d = d * y₂ ∧ y₁ * y₂ ≠ y₂ * y₁ := by
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
   obtain ⟨b, hb⟩ := exists_not_commute hQ hd
   obtain ⟨x, hx0, hxd, hxb⟩ := exists_ne_zero_polar_eq_zero (Q := extraspecialQuadForm hQ) h3
-    (Additive.ofMul (Abelianization.of d)) (Additive.ofMul (Abelianization.of b))
-  have hxd' : x ≠ Additive.ofMul (Abelianization.of d) := by
+    (Additive.ofMul (Group.Abelianization.of d)) (Additive.ofMul (Group.Abelianization.of b))
+  have hxd' : x ≠ Additive.ofMul (Group.Abelianization.of d) := by
     rintro rfl
     exact hb ((polar_extraspecialQuadForm_eq_zero_iff hQ d b).mp hxb).symm
   obtain ⟨x', hx'1, hx'd⟩ :=
@@ -168,10 +168,10 @@ variable {z₀ : H} (hz₀ : ∀ g : H, g * z₀ = z₀ * g) (hz₀1 : z₀ ≠ 
 include hz₀ hz₀1
 
 theorem exists_fixed_commutator
-    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Abelianization Q))) {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) {g : H}
+    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Group.Abelianization Q))) {d : Q}
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) {g : H}
     (hg : ∀ u, conjLinEquiv hQn g u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d))
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d))
     (hgd : conjAut hQn g d = d * ⟨z₀, hz₀Q⟩) :
     ∃ c₁ c₂ : Q, c₁ * d = d * c₁ ∧ c₂ * d = d * c₂ ∧ conjAut hQn g c₁ = c₁ ∧
       conjAut hQn g c₂ = c₂ ∧ ((⁅c₁, c₂⁆ : Q) : H) = z₀ := by
@@ -237,9 +237,9 @@ theorem exists_fixed_commutator
   · exact h
 
 theorem conjAut_eq_of_sq {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) {x : H}
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) {x : H}
     (hx : ∀ u, conjLinEquiv hQn x u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d))
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d))
     (hxx : x * x = 1 ∨ x * x = z₀) : conjAut hQn x d = d * ⟨z₀, hz₀Q⟩ := by
   obtain ⟨b, hb⟩ := exists_not_commute hQ hd
   have hμ := conjAut_mul_inv_mem_center' hQ hQn hx hb
@@ -271,12 +271,12 @@ theorem conjAut_eq_of_sq {d : Q}
 
 include hz₀Q in
 theorem exists_sq_mem_center (hCQ : centralizer (Q : Set H) ≤ Q) {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) {m : H}
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) {m : H}
     (hm : ∀ u, conjLinEquiv hQn m u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d)) :
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d)) :
     ∃ x : H, conjLinEquiv hQn x = conjLinEquiv hQn m ∧ (x * x = 1 ∨ x * x = z₀) := by
   have hrefl : conjLinEquiv hQn m =
-      reflect (extraspecialQuadForm hQ) (Additive.ofMul (Abelianization.of d)) :=
+      reflect (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of d)) :=
     eq_reflect_of_apply hd hm
   have hmm : extraspecialConjOrth hQ hQn (m * m) = 1 := by
     apply Subtype.ext
@@ -308,32 +308,32 @@ theorem exists_sq_mem_center (hCQ : centralizer (Q : Set H) ≤ Q) {d : Q}
       rw [htdef]
       simp only [Subgroup.coe_mul, conjAut_apply]
       group
-    have hcls1 : Additive.ofMul (Abelianization.of (conjAut hQn m b)) =
-        Additive.ofMul (Abelianization.of b) + Additive.ofMul (Abelianization.of d) := by
+    have hcls1 : Additive.ofMul (Group.Abelianization.of (conjAut hQn m b)) =
+        Additive.ofMul (Group.Abelianization.of b) + Additive.ofMul (Group.Abelianization.of d) := by
       rw [← ofMul_of_mul]
       exact (ofMul_of_eq_iff hQ _ _).mpr (conjAut_mul_inv_mem_center' hQ hQn hm hb)
-    have hcls2 : Additive.ofMul (Abelianization.of (⟨m * m, hsQ⟩ : Q)) =
-        Additive.ofMul (Abelianization.of d) := (ofMul_of_eq_iff hQ _ _).mpr h
+    have hcls2 : Additive.ofMul (Group.Abelianization.of (⟨m * m, hsQ⟩ : Q)) =
+        Additive.ofMul (Group.Abelianization.of d) := (ofMul_of_eq_iff hQ _ _).mpr h
     have htc : t ∈ center Q := by
       rw [← ofMul_of_eq_zero_iff hQ, htdef, ofMul_of_mul, ofMul_of_mul, hcls1, hcls2]
-      rw [show Additive.ofMul (Abelianization.of b) + (Additive.ofMul (Abelianization.of b) +
-          Additive.ofMul (Abelianization.of d)) + Additive.ofMul (Abelianization.of d) =
-          (Additive.ofMul (Abelianization.of b) + Additive.ofMul (Abelianization.of b)) +
-          (Additive.ofMul (Abelianization.of d) + Additive.ofMul (Abelianization.of d)) by abel,
+      rw [show Additive.ofMul (Group.Abelianization.of b) + (Additive.ofMul (Group.Abelianization.of b) +
+          Additive.ofMul (Group.Abelianization.of d)) + Additive.ofMul (Group.Abelianization.of d) =
+          (Additive.ofMul (Group.Abelianization.of b) + Additive.ofMul (Group.Abelianization.of b)) +
+          (Additive.ofMul (Group.Abelianization.of d) + Additive.ofMul (Group.Abelianization.of d)) by abel,
         zmod2_vec_add_self, zmod2_vec_add_self, add_zero]
     rw [← ht]
     exact (mem_center_iff_coe hQ hz₀ hz₀1 hz₀Q).mp htc
 
 theorem exists_involution (hCQ : centralizer (Q : Set H) ≤ Q)
-    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Abelianization Q))) {d : Q}
-    (hd : extraspecialQuadForm hQ (Additive.ofMul (Abelianization.of d)) = 1) {m : H}
+    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Group.Abelianization Q))) {d : Q}
+    (hd : extraspecialQuadForm hQ (Additive.ofMul (Group.Abelianization.of d)) = 1) {m : H}
     (hm : ∀ u, conjLinEquiv hQn m u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d)) :
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d)) :
     ∃ a : H, conjLinEquiv hQn a = conjLinEquiv hQn m ∧ a * a = 1 ∧
       conjAut hQn a d = d * ⟨z₀, hz₀Q⟩ := by
   obtain ⟨x, hxm, hxx⟩ := exists_sq_mem_center hQ hQn hz₀ hz₀1 hz₀Q hCQ hd hm
   have hx : ∀ u, conjLinEquiv hQn x u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d) := fun u => by
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d) := fun u => by
     rw [hxm]
     exact hm u
   have hxd := conjAut_eq_of_sq hQ hQn hz₀ hz₀1 hz₀Q hd hx hxx
@@ -391,8 +391,8 @@ theorem exists_involution (hCQ : centralizer (Q : Set H) ≤ Q)
 
 include hz₀Q in
 theorem exists_smith_subgroup (hCQ : centralizer (Q : Set H) ≤ Q)
-    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Abelianization Q)))
-    {v : Additive (Abelianization Q)} (hv : extraspecialQuadForm hQ v = 1) {m : H}
+    (h3 : 3 ≤ Module.finrank (ZMod 2) (Additive (Group.Abelianization Q)))
+    {v : Additive (Group.Abelianization Q)} (hv : extraspecialQuadForm hQ v = 1) {m : H}
     (hm : ∀ u, conjLinEquiv hQn m u = u + polar (extraspecialQuadForm hQ) u v • v) :
     ∃ a : H, ∃ F : Subgroup H,
       (∀ u, conjLinEquiv hQn a u = u + polar (extraspecialQuadForm hQ) u v • v) ∧
@@ -403,10 +403,10 @@ theorem exists_smith_subgroup (hCQ : centralizer (Q : Set H) ≤ Q)
   obtain ⟨d, rfl⟩ := exists_ofMul_of v
   obtain ⟨a, ham, haa, had⟩ := exists_involution hQ hQn hz₀ hz₀1 hz₀Q hCQ h3 hv hm
   have ha : ∀ u, conjLinEquiv hQn a u = u + polar (extraspecialQuadForm hQ) u
-      (Additive.ofMul (Abelianization.of d)) • Additive.ofMul (Abelianization.of d) := fun u => by
+      (Additive.ofMul (Group.Abelianization.of d)) • Additive.ofMul (Group.Abelianization.of d) := fun u => by
     rw [ham]
     exact hm u
-  have hd0 : Additive.ofMul (Abelianization.of d) ≠ 0 := fun h => by
+  have hd0 : Additive.ofMul (Group.Abelianization.of d) ≠ 0 := fun h => by
     rw [h, map_zero] at hv
     exact zero_ne_one hv
   have hzz : z₀ * z₀ = 1 := sq_eq_one_of_central hQ hz₀ hz₀Q
@@ -439,7 +439,7 @@ theorem exists_smith_subgroup (hCQ : centralizer (Q : Set H) ≤ Q)
     have hjD : ∀ y : Q, y * d = d * y → j * y = y * j := fun y hy => hj y (hDF (hmemD y hy))
     have hρj : conjLinEquiv hQn j = 1 ∨
         conjLinEquiv hQn j = reflect (extraspecialQuadForm hQ) (Additive.ofMul
-          (Abelianization.of d)) := by
+          (Group.Abelianization.of d)) := by
       refine eq_one_or_eq_reflect_of_fix (extraspecialQuadForm_nondegenerate hQ) hv
         (conjLinEquiv_mem hQ hQn j) fun u hu => ?_
       obtain ⟨y, rfl⟩ := exists_ofMul_of u
@@ -478,15 +478,15 @@ theorem exists_smith_subgroup (hCQ : centralizer (Q : Set H) ≤ Q)
         calc a * (j * a⁻¹) * a⁻¹ = (a * j) * a⁻¹ * a⁻¹ := by group
           _ = (j * a) * a⁻¹ * a⁻¹ := by rw [hja]
           _ = j * a⁻¹ := by group
-      have hfixq : conjLinEquiv hQn a (Additive.ofMul (Abelianization.of (⟨_, hqQ⟩ : Q))) =
-          Additive.ofMul (Abelianization.of (⟨_, hqQ⟩ : Q)) := by
+      have hfixq : conjLinEquiv hQn a (Additive.ofMul (Group.Abelianization.of (⟨_, hqQ⟩ : Q))) =
+          Additive.ofMul (Group.Abelianization.of (⟨_, hqQ⟩ : Q)) := by
         rw [conjLinEquiv_apply, show conjAut hQn a ⟨_, hqQ⟩ = ⟨_, hqQ⟩ from
           Subtype.ext (by rw [conjAut_apply]; exact hqa)]
       rw [ha] at hfixq
-      have hpol : polar (extraspecialQuadForm hQ) (Additive.ofMul (Abelianization.of
-          (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Abelianization.of d)) = 0 := by
+      have hpol : polar (extraspecialQuadForm hQ) (Additive.ofMul (Group.Abelianization.of
+          (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d)) = 0 := by
         rcases zmod2_eq_zero_or_eq_one (polar (extraspecialQuadForm hQ) (Additive.ofMul
-          (Abelianization.of (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Abelianization.of d))) with h | h
+          (Group.Abelianization.of (⟨_, hqQ⟩ : Q))) (Additive.ofMul (Group.Abelianization.of d))) with h | h
         · exact h
         · exfalso
           rw [h, one_smul, add_eq_left] at hfixq

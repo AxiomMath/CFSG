@@ -30,7 +30,7 @@ private theorem LeviDec.unique {P : HypPair Q} {g h₁ h₂ : N ≃ₗ[K] N} (h1
     conv_lhs => rw [← hf1]
     exact LinearEquiv.inv_apply_apply' h₁ P.f
   have hfix : (s₂⁻¹ * s₁) P.f = P.f := by
-    rw [heq, LinearEquiv.mul_apply, hf1', hf2]
+    rw [heq, mul_apply_eq_comp, hf1', hf2]
   have h1 := eq_one_of_mem_rootGroup_of_apply_eq P.Q_e
     (by rw [P.polar_ef]; exact one_ne_zero) hmem hfix
   have hss : s₁ = s₂ := by

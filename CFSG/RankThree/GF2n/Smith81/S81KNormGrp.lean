@@ -54,7 +54,7 @@ theorem TriV.mul {g h : Module.End K (V K)} (hg : TriV g) (hh : TriV h) : TriV (
         (h (Finsupp.single b 1) - Finsupp.single b 1) +
         (g (h (Finsupp.single b 1) - Finsupp.single b 1) -
           (h (Finsupp.single b 1) - Finsupp.single b 1)) := by
-    rw [Module.End.mul_apply, _root_.map_sub g]
+    rw [mul_apply_eq_comp, _root_.map_sub g]
     abel
   rw [e]
   exact add_mem (add_mem (hg b hb) (hh b hb)) (hg.map_sub hb (hh b hb))
@@ -190,7 +190,7 @@ theorem eq_self_of_normalizes {m : W K ≃ₗ[K] W K} {σ : Idx0 → Idx0} (hm :
     have hyv : (m * x * m⁻¹) (Finsupp.single (σ b) (1 : K) : W K) -
         (Finsupp.single (σ b) (1 : K) : W K) =
         ((d b)⁻¹ * d c) • (Finsupp.single (σ c) (1 : K) : W K) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv, hmi, map_smul, hxb,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv, hmi, map_smul, hxb,
         map_smul, map_add, hmd b, hmd c, smul_add, smul_smul, smul_smul, inv_mul_cancel₀ (hd0 b),
         one_smul, add_sub_cancel_left]
     have hcoef := tri_of_mem_UW hy (σ b) (σ c) (by
@@ -283,7 +283,7 @@ theorem exists_mon_bruhat {g : W K ≃ₗ[K] W K} (hg : g ∈ EAut0 K) :
     rintro x y hx hy b
     obtain ⟨c, hc⟩ := hy b
     obtain ⟨c', hc'⟩ := hx b
-    exact ⟨c' * c, by rw [LinearEquiv.mul_apply, hc, map_smul, hc', smul_smul, mul_comm]⟩
+    exact ⟨c' * c, by rw [mul_apply_eq_comp, hc, map_smul, hc', smul_smul, mul_comm]⟩
   one_mem' := fun b => ⟨1, by simp⟩
   inv_mem' := by
     rintro x hx b
@@ -503,7 +503,7 @@ theorem pow32_eq_zero_of_tri (N : Module.End K (W K))
     | succ j ih =>
       intro m w hw
       have h1 := step _ _ (ih m w hw)
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       have e : m + (j + 1) = m + j + 1 := by omega
       rw [e]
       exact h1
@@ -581,7 +581,7 @@ theorem monomial_of_normalizes [Finite K] (hK : 3 ≤ Nat.card K) {T : W K ≃�
       obtain ⟨l, hl⟩ := (hT' h hh).2 b
       refine ⟨l, ?_⟩
       have e1 : h w = T ((T⁻¹ * h * T) (Finsupp.single b (1 : K) : W K)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
           LinearEquiv.apply_symm_apply]
       rw [e1, hl, map_smul]
     obtain ⟨c, hc⟩ : ∃ c, w c ≠ 0 := by
@@ -638,7 +638,7 @@ theorem pow_card_sub_one_of_diag [Finite K] {h : W K ≃ₗ[K] W K} (hh : h ∈ 
     | zero => intro e; simp
     | succ n ih =>
       intro e
-      rw [pow_succ, LinearEquiv.mul_apply, hs e, map_smul, ih e, smul_smul, pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hs e, map_smul, ih e, smul_smul, pow_succ']
   have h1 : ∀ e : Idx0, (h ^ (Nat.card K - 1)) (Finsupp.single e (1 : K) : W K) =
       (Finsupp.single e (1 : K) : W K) := by
     intro e

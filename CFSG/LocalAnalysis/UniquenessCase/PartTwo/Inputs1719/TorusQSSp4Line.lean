@@ -17,7 +17,7 @@ private theorem sp4_eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] {H :
   have hx : x ∈ commutator ↥H := by
     rw [Group.IsPerfect.commutator_eq_top]
     exact Subgroup.mem_top x
-  exact (MonoidHom.mem_ker).1 (Abelianization.commutator_subset_ker f hx)
+  exact (MonoidHom.mem_ker).1 (Group.Abelianization.commutator_le_ker f hx)
 
 private def sp4ToSL {G : Type*} [Group G] (f : G →* Matrix (Fin 2) (Fin 2) K)
     (hf : ∀ g, (f g).det = 1) : G →* Matrix.SpecialLinearGroup (Fin 2) K where

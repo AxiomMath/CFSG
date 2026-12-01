@@ -54,7 +54,7 @@ theorem inf_le_wClos {g : G} (hAT : conjSubgroup V g ≤ T) {Rb : Subgroup X}
     exact hidx
   refine ⟨E3.le_wClos_of_mQuot_le c.elem g inf_le_left inf_le_right ?_ c.one_lt_rk, ?_⟩
   · show padicValNat 2 ((liftSub ψ Rb ⊓ conjSubgroup V g).relIndex (conjSubgroup V g)) ≤ 1
-    rw [Subgroup.inf_relIndex_right, hrel, padicValNat_self]
+    rw [Subgroup.inf_relIndex_right, hrel, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   · have hcard : 4 ≤ Nat.card ↥(liftSub ψ Rb ⊓ conjSubgroup V g) := by
       have h1 := Subgroup.relIndex_mul_card (liftSub ψ Rb) (conjSubgroup V g)
       rw [hrel] at h1

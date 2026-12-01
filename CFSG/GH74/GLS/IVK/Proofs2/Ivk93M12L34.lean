@@ -17,8 +17,8 @@ local notation "S42" => CFSG.ComponentClassification.PSL3Four.S
 theorem ivk93m12_factorization_20160 : (20160 : ℕ).factorization 2 = 6 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem ivk93m12_l34 :
     Ivk93M12Empty (fun X _ => LieModel X .PSL 3 2 2) := by

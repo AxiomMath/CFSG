@@ -270,7 +270,7 @@ private def IsStdOrbitB (e : Fin n → ℤ) : Prop :=
 
 private theorem isStdOrbitB_toStdB_single (k : Fin n) :
     IsStdOrbitB n (toStdB n (Pi.single k 1)) :=
-  ⟨1, k, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, k, by rw [map_one, one_apply_eq_self]⟩
 
 private theorem IsStdOrbitB.neg {e : Fin n → ℤ} (he : IsStdOrbitB n e) : IsStdOrbitB n (-e) := by
   obtain ⟨w, k, rfl⟩ := he

@@ -173,7 +173,7 @@ theorem conjTwist_eq_of_central (hZ : ∀ ζ ∈ Subgroup.center (spinGroup Q), 
 theorem conjTwist_mul_inv_mem_center (α : spinGroup Q ≃* spinGroup Q) (k y : spinGroup Q)
     (h : α (k * y * k⁻¹) * (k * y * k⁻¹)⁻¹ ∈ Subgroup.center (spinGroup Q)) :
     conjTwist α k y * y⁻¹ ∈ Subgroup.center (spinGroup Q) := by
-  have h1 := Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center (spinGroup Q)).Normal) _ h k⁻¹
+  have h1 := Subgroup.Normal.conj_mem (H := Subgroup.center (spinGroup Q)) _ h k⁻¹
   have h2 : conjTwist α k y * y⁻¹ = k⁻¹ * (α (k * y * k⁻¹) * (k * y * k⁻¹)⁻¹) * k⁻¹⁻¹ := by
     rw [conjTwist_apply]
     group

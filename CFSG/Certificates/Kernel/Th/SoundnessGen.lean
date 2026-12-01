@@ -51,14 +51,24 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Kernel CFSG.Sporadic.Bridge CFSG.Sporadic
   p.generatorCount = 8 ∧ (∀ r ∈ p.relatorLetters, r.length < 1024) ∧
     p.relatorLetters.map entN = Hsw.list
 
-theorem wordNatN_map (w : List (Fin 8 × Bool)) :
+/-- The encoding of a displayed word preserves `wordNatN`, for any generator count. -/
+private theorem wordNatN_map_gen {n : ℕ} (w : List (Fin n × Bool)) :
     wordNatN (w.map fun l => (l.1.val, l.2)) = Hsw.wordNat w := by
   induction w with
   | nil => rfl
   | cons l w ih => simp only [List.map_cons, wordNatN, Hsw.wordNat, ih, codeN, Hsw.code]
 
-theorem entN_map (w : List (Fin 8 × Bool)) : entN (w.map fun l => (l.1.val, l.2)) = Hsw.ent w := by
-  simp only [entN, Hsw.ent, List.length_map, wordNatN_map]
+theorem wordNatN_map (w : List (Fin 8 × Bool)) :
+    wordNatN (w.map fun l => (l.1.val, l.2)) = Hsw.wordNat w :=
+  wordNatN_map_gen w
+
+/-- The encoding of a displayed word preserves `entN`, for any generator count. -/
+private theorem entN_map_gen {n : ℕ} (w : List (Fin n × Bool)) :
+    entN (w.map fun l => (l.1.val, l.2)) = Hsw.ent w := by
+  simp only [entN, Hsw.ent, List.length_map, wordNatN_map_gen]
+
+theorem entN_map (w : List (Fin 8 × Bool)) : entN (w.map fun l => (l.1.val, l.2)) = Hsw.ent w :=
+  entN_map_gen w
 
 open TauCeti in
 theorem th_relator_lengths :
@@ -71,21 +81,60 @@ theorem th_relator_lengths :
     Relator.toWord_comm]
   decide
 
+/-- Transporting a relator expression along an equality of generator counts transports its compiled
+word letterwise. -/
+private theorem toWord_cast {n m : ℕ} (h : n = m) (r : TauCeti.Relator (Fin n)) :
+    (cast (congrArg (fun k => TauCeti.Relator (Fin k)) h) r : TauCeti.Relator (Fin m)).toWord =
+      r.toWord.map (Prod.map (Fin.cast h) id) := by
+  cases h
+  simp
+
+/-- Membership in a list transported along an equality of element types is membership of a
+transported element. -/
+private theorem mem_cast_iff {α β : Type} (h : α = β) (l : List α) (b : β) :
+    b ∈ cast (congrArg List h) l ↔ ∃ a ∈ l, cast h a = b := by
+  cases h
+  simp
+
+/-- The relators transcribed in `TauCeti.Sporadic.Thompson.presentation` have fewer than the
+`1024` letters allowed by `IsHsw`. -/
+private theorem relLen_transcribed :
+    ∀ t ∈ TauCeti.Sporadic.Thompson.presentation.transcribed, t.toWord.length < 1024 := by
+  -- `TauCeti.Sporadic.Thompson.presentation` is a sealed row, so its generator count is `8` only
+  -- propositionally, and its transcribed relators are the compiled words of `relatorList`
+  -- transported along that equality. The transport leaves the lengths unchanged.
+  have h8 : (8 : ℕ) = TauCeti.Sporadic.Thompson.presentation.generatorCount :=
+    TauCeti.Sporadic.Thompson.presentation_generatorCount.symm
+  have hq : TauCeti.Relator (Fin 8) =
+      TauCeti.Relator (Fin TauCeti.Sporadic.Thompson.presentation.generatorCount) :=
+    congrArg (fun k => TauCeti.Relator (Fin k)) h8
+  have key : ∀ e : List (TauCeti.Relator (Fin 8)) =
+      List (TauCeti.Relator (Fin TauCeti.Sporadic.Thompson.presentation.generatorCount)),
+      ∀ t ∈ (cast e TauCeti.Sporadic.Thompson.relatorList), t.toWord.length < 1024 := by
+    intro e
+    rw [show e = congrArg List hq from Subsingleton.elim _ _]
+    intro t ht
+    rw [mem_cast_iff hq] at ht
+    obtain ⟨a, ha, rfl⟩ := ht
+    rw [toWord_cast h8 a, List.length_map]
+    exact of_decide_eq_true (List.all_eq_true.mp th_relator_lengths _
+      (List.mem_map_of_mem (f := fun r => r.toWord.length) ha))
+  intro t ht
+  rw [TauCeti.Sporadic.Thompson.presentation_transcribed] at ht
+  exact key _ t ht
+
 theorem isHsw_th : IsHsw TauCeti.SporadicName.Th.presentation := by
   have hp : TauCeti.SporadicName.Th.presentation = TauCeti.Sporadic.Thompson.presentation := rfl
   rw [hp]
-  refine ⟨rfl, ?_, ?_⟩
+  refine ⟨TauCeti.Sporadic.Thompson.presentation_generatorCount, ?_, ?_⟩
   · intro r hr
     rw [TauCeti.GroupPresentation.relatorLetters_def, TauCeti.GroupPresentation.relators_def,
       List.map_map, List.mem_map] at hr
     obtain ⟨t, ht, rfl⟩ := hr
-    have h := List.all_eq_true.mp th_relator_lengths _
-      (List.mem_map_of_mem (f := fun r => r.toWord.length) ht)
-    simpa using h
+    have hlen := relLen_transcribed t ht
+    simpa [List.length_map] using hlen
   rw [TauCeti.GroupPresentation.relatorLetters_def, List.map_map, ← Hsw.relators_eq]
-  congr 1
-  funext w
-  exact entN_map w
+  exact List.map_congr_left fun w _ => entN_map_gen w
 
 private theorem entN_eq_enT : entN = CFSG.KC.Th.Spec.Dce.enT := by
   have hw : ∀ w : List (ℕ × Bool), wordNatN w = CFSG.KC.Th.Spec.Dce.wdN w := by

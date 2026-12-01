@@ -139,7 +139,7 @@ theorem odd_index_centralizer_of_conj_involutions {Y : Type*} [Group Y] [Finite 
     intro q hq
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := congrArg Subtype.val (Subgroup.mem_center_iff.1 z.2 ⟨q, hq⟩)
-    simpa [z'] using h
+    simpa [z', Commute, SemiconjBy] using h
   have hQodd : Odd (Q : Subgroup Y).index := by
     have := Q.not_dvd_index
     exact Nat.odd_iff.2 (by omega)

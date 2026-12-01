@@ -141,8 +141,8 @@ theorem card_dvd_of_isPGroup_of_normal_map {s : N} (hs : orderOf s = 2) {Lb : Su
     rw [← map_pow, sq, hs2, map_one]
   have hLs' : Lb.map π ≤ centralizer ({π s} : Set (N ⧸ oddCore N)) := by
     rintro _ ⟨l, hl, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (hLs hl)]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.1 (hLs hl)).map π
   have hCs' := centralizer_mk_le_sup_of_le_sup hs hCs
   obtain ⟨-, hsyl, -⟩ := inheritance_of_centralizer_le_sup hs hLs hLq hLZ hCs
   have htop := sup_zpowers_eq_top_of_normal hO hs' hnorm hLs' hCs' hsyl
@@ -316,8 +316,8 @@ theorem not_normal_seitzLeviHat_six_of_lt_card (hset : SeitzSetting G L) {K : Ty
       exact htW h1
   have hLs : seitzLeviBar e c W₁ ≤ centralizer ({s} : Set (seitzBar W₁)) := by
     rintro _ ⟨l, hl, rfl⟩
-    rw [mem_centralizer_singleton_iff, hs_def, ← map_mul, ← map_mul]
-    congr 1
+    rw [mem_centralizer_singleton_iff, hs_def]
+    refine Commute.map ?_ (QuotientGroup.mk' (W₁.subgroupOf (normalizer (W₁ : Set G))))
     apply Subtype.ext
     exact (mem_centralizer_iff.1 htC) _ (modelToG_le e _ (mem_subgroupOf.1 hl))
   obtain ⟨hsimp, hnonab⟩ := isSimpleGroup_seitzLeviBar hK e c hWc hLN

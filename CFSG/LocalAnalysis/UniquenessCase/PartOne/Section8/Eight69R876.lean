@@ -348,11 +348,11 @@ theorem r876_factorization {G : Type} [Group G] [Finite G] {L X : Subgroup G}
   have h1 : (20160 : ℕ).factorization 3 = 2 := by
     rw [Nat.factorization_def _ Nat.prime_three]
     rw [show 20160 = 3 ^ 2 * 2240 by norm_num,
-      padicValNat_base_pow_mul (p := 3) (n := 2240) (by norm_num) (by norm_num)]
-    rw [padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2240)]
+      multiplicity_base_pow_mul (p := 3) (n := 2240) (by norm_num) (by norm_num)]
+    rw [multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2240)]
   have h2 : (2 : ℕ).factorization 3 = 0 := by
     rw [Nat.factorization_def _ Nat.prime_three]
-    exact padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)
+    exact multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)
   rw [h1, h2]
   ring
 
@@ -532,8 +532,8 @@ private theorem r876out_two_le_pRank_centralizer {X : Type} [Group X] [Finite X]
       rw [CFSG.Blueprint.LieModel.card_psl_three_four hL]
       rw [Nat.factorization_def _ Nat.prime_three]
       have h : (20160 : ℕ) = 3 ^ 2 * 2240 := by norm_num
-      rw [h, padicValNat_base_pow_mul (by norm_num) (by norm_num)]
-      have hz : padicValNat 3 2240 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+      rw [h, multiplicity_base_pow_mul (by norm_num) (by norm_num)]
+      have hz : multiplicity 3 2240 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
       omega
     have hsyl : IsSylowOf 3 (Subgroup.centralizer ({q} : Set X)) (⊤ : Subgroup X) := by
       refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
@@ -1041,8 +1041,7 @@ private theorem r876a5_centralizer_conj_psl_three_four {B : Type} [Group B] [Fin
   have hIle : I ≤ Bc := by
     rintro x ⟨a, ha, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := Subgroup.mem_centralizer_iff.mp ha s (Set.mem_singleton s)
-    rw [← map_mul, ← map_mul, h]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp ha).map (MulAut.conj : B →* MulAut B)
   have hIcard : Nat.card I = 9 := by
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj : B →* MulAut B)) hcj]
     exact card_centralizer_of_orderOf_three_psl_three_four hL hs
@@ -1234,7 +1233,7 @@ theorem r876_a5 {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
   have hKnormal : K.Normal := MonoidHom.normal_ker Φ
   have hπK_normal : (K.map π).Normal := Subgroup.Normal.map inferInstance π hπ_surj
   have : (K.map π).Normal := hπK_normal
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hπK_dich : K.map π = ⊥ ∨ K.map π = ⊤ :=
     IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.map π)
   rcases hπK_dich with hbot | htop

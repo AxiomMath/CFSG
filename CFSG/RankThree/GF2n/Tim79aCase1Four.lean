@@ -60,7 +60,7 @@ theorem centralizes_of_isTI_of_kleinFour {K : Type*} [Group K] [Finite K] {P N :
   have hP1 : n * p * n⁻¹ * p⁻¹ ∈ P :=
     P.mul_mem ((Subgroup.mem_normalizer_iff.mp hnP p).mp hp) (P.inv_mem hp)
   have hN1 : n * p * n⁻¹ * p⁻¹ ∈ N := by
-    have h := N.mul_mem hnN (Subgroup.Normal.conj_mem ‹N.Normal› _ (N.inv_mem hnN) p)
+    have h := N.mul_mem hnN ((inferInstance : N.Normal).conj_mem _ (N.inv_mem hnN) p)
     simpa [mul_assoc] using h
   have h1 := eq_one_of_mem_of_mem_of_odd hN hP hP1 hN1
   have h2 : n * p * n⁻¹ = p := mul_inv_eq_one.mp h1

@@ -48,12 +48,12 @@ theorem not_solvable_sl2 [Finite F] (hK : ∃ s : Finset F, s.card = 4) :
   intro hsolv
   have hperf := CFSG.LinearGroups.special_linear_dimension_two_perfect (K := F) hK
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have hder : ∀ k, derivedSeries (Matrix.SpecialLinearGroup (Fin 2) F) k = ⊤ := by
+  have hder : ∀ k, Subgroup.derivedSeries (Matrix.SpecialLinearGroup (Fin 2) F) k = ⊤ := by
     intro k
     induction k with
-    | zero => exact derivedSeries_zero _
+    | zero => exact Subgroup.derivedSeries_zero _
     | succ k ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Group.isPerfect_def.mp hperf
   rw [hder n] at hn
   let t : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩

@@ -56,10 +56,10 @@ theorem mappedSignalizer_isSolvableSignalizerFunctor
     have hpreimageNe : preimage ≠ 1 := fun heq => hne (heq ▸ map_one homomorphism)
     rw [mappedSignalizer_apply_eq homomorphism actor signalizer hinjective preimage hpreimage]
     rintro other ⟨representative, hrepresentative, rfl⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    rw [← map_mul, ← map_mul]
-    exact congrArg homomorphism (Subgroup.mem_centralizer_singleton_iff.mp
-      (hsignalizer.le_centralizer preimage hpreimage hpreimageNe hrepresentative))
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp
+        (hsignalizer.le_centralizer preimage hpreimage hpreimageNe hrepresentative)).map
+          homomorphism)
   · intro element hmem hne
     obtain ⟨preimage, hpreimage, rfl⟩ := hmem
     have hpreimageNe : preimage ≠ 1 := fun heq => hne (heq ▸ map_one homomorphism)

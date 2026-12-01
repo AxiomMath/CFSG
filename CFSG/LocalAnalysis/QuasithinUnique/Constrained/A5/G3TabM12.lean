@@ -45,10 +45,11 @@ theorem card_eq_of_odd_index {M : Type*} [Group M] [Finite M] {U : Subgroup M} {
   rw [hj, hM] at h1
   have hm0 : m ≠ 0 := fun h => by simp [h] at hm
   have hi0 : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h2 := congrArg (padicValNat 2) h1
-  rw [padicValNat.mul (by positivity) hi0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hUi, padicValNat.mul (by positivity) hm0,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm] at h2
+  have h2 : multiplicity 2 (2 ^ j * U.index) = multiplicity 2 (2 ^ k * m) :=
+    congrArg (fun n => multiplicity 2 n) h1
+  rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hUi, Nat.multiplicity_mul (by positivity) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm] at h2
   simp only [add_zero] at h2
   rw [hj, h2]
 

@@ -203,7 +203,7 @@ theorem qtwoDB43_case_orth_big_of (hRig : GGLabelRigidInput) (hm : 6 ≤ m) {N J
         V ≃ₗ[ZMod 2] V) (((σ n : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) x) =
         ((σ n : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) x := by
       have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) hcommV
-      simp only [LinearEquiv.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hτ1x] at h
       exact h.symm
     exact hV₀all (βL (Additive.ofMul s₁)) hs₁ _ hfixσ
@@ -226,7 +226,7 @@ theorem qtwoDB43_case_orth_big_of (hRig : GGLabelRigidInput) (hm : 6 ≤ m) {N J
         (((σ n : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) x) =
         ((σ n : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) x := by
       have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f x) hcommV
-      simp only [LinearEquiv.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [hτ2x] at h
       exact h.symm
     exact hV₀all (βL (Additive.ofMul s₂)) hs₂ _ hfixσ

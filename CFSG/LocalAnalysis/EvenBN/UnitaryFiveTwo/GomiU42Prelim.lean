@@ -99,8 +99,8 @@ theorem centralizer_quotient_zpowers {B : Type*} [Group B] {e t : B} [(zpowers e
   · intro hz
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hz
     rw [mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply]
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hy]
+    rw [mem_centralizer_singleton_iff, QuotientGroup.mk'_apply, commute_iff_eq]
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hy.eq]
 
 theorem isPerfect_normalClosure_of_perfect {B : Type*} [Group B] {J : Subgroup B}
     (hJ : ⁅J, J⁆ = J) :

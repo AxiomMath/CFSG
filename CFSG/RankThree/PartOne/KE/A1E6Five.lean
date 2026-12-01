@@ -77,7 +77,7 @@ open Polynomial in
       rw [← E6_order_five_lattice_and_exact_A1_prime_root_kernel.2.2.1]
       exact pow_orderOf_eq_one _
     simp [h5]
-  hdet := Or.inr (by simp [Polynomial.coeff_sub, Polynomial.coeff_X_pow])
+  hdet := Or.inr (by simp [Polynomial.coeff_X_pow])
 
 theorem E6_five_data (K : Type) [Field K] [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)

@@ -145,7 +145,7 @@ theorem isQuasisimple_modO2Image
       · exact Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hKYN kb, hbK, rfl⟩
     have hJR : ∀ j ∈ autOn K U, ∀ r ∈ Rs, j * r = r * j := fun j hj r hr =>
       (hcen r hr j (InternalSec.autOn_le_autOn_of_le hlt.le hj)).symm
-    have hKYK := le_of_le_sup_of_perfect hperfA hJR IsNilpotent.to_isSolvable hsup
+    have hKYK := le_of_le_sup_of_perfect hperfA hJR Group.IsNilpotent.to_isSolvable hsup
     intro k hk
     have hx : conjAct U ⟨k, hKYN hk⟩ ∈ KYs := Setup.mem_autOn_iff.2 ⟨_, hk, rfl⟩
     obtain ⟨g, hgK, hg⟩ := Setup.mem_autOn_iff.1 (hKYK hx)

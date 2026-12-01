@@ -532,7 +532,7 @@ theorem GGSecFiveBPermOmKFrame.exists_overlap_calibration {G : Type} [Group G]
         ((F × F) × (Fin (k + 2) → K)) ≃ₗ[F] ((F × F) × (Fin (k + 2) → K)))) (g v) := by
       have h := congrArg (fun e : ((F × F) × (Fin (k + 2) → K)) ≃ₗ[F]
           ((F × F) × (Fin (k + 2) → K)) => e v) hcomm
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [← h1, h2, normPlaneTorus_apply]
   let ĝ : ((F × F) × (Fin (k + 3) → K)) ≃ₗ[F] ((F × F) × (Fin (k + 3) → K)) :=
     castEquiv (by omega : k + 2 ≤ k + 3) g

@@ -87,7 +87,7 @@ theorem card_le_of_babyInv_two {t : NativeSporadic.B} (ht : BabyInv 2 t)
     rw [mem_centralizer_singleton_iff]
     apply ε.injective
     simpa only [MulEquiv.coe_toMonoidHom, map_mul, MulEquiv.apply_symm_apply] using
-      mem_centralizer_singleton_iff.1 (hE' hy)
+      (mem_centralizer_singleton_iff.1 (hE' hy)).eq
   have hN6 := centralizer_t2DS_le_normalizer
   have hker : IsPGroup 2 (rhoPlus hN6).ker := by
     refine (isPGroup_centralizer_T9S.comap_subtype

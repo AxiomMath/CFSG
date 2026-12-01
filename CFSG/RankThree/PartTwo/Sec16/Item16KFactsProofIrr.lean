@@ -264,7 +264,7 @@ theorem isEig_of_line {L : Submodule K (Fin 3 → K)} (hL : IsInv N L)
     (h1 : Module.finrank K L = 1) {w : Fin 3 → K} (hwL : w ∈ L) (hw0 : w ≠ 0) : IsEig N w := by
   intro n hn
   have hnw : (n : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ L := hL n hn w hwL
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨w, hwL⟩ : L)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨w, hwL⟩ : L)
     (fun h => hw0 (congrArg Subtype.val h))).mp h1 ⟨_, hnw⟩
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 

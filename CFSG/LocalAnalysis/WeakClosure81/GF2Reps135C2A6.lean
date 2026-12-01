@@ -93,7 +93,7 @@ theorem a6SmallModules_holds :
   have hrkfin : CFSG.Quasithin.rk W = Module.finrank (ZMod 2) (Additive W) := by
     unfold CFSG.Quasithin.rk
     rw [hcardW]
-    exact padicValNat.prime_pow _
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hle15 : Module.finrank (ZMod 2) (Additive W) ≤ 15 := by
     rw [← hrkfin]
     exact hrk

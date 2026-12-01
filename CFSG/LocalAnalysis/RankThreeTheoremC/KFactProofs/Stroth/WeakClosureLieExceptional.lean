@@ -42,7 +42,7 @@ theorem wcE_xUnit_not_commute (h2 : (2 : K) ≠ 0) {i j : Fin τ.rank}
     mul_eq_left] at h1
   have hv := congrArg (fun g : (Module.End K (RootModule τ K))ˣ =>
     (g : Module.End K (RootModule τ K)) (hVec τ K j)) h1
-  simp only [coe_xUnit, Units.val_one, Module.End.one_apply] at hv
+  simp only [coe_xUnit, Units.val_one, one_apply_eq_self] at hv
   rw [CFSG.TauCetiBridge.Minuscule.xOp_hVec' K j j 1] at hv
   have key := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨Pi.single j 1, IsRoot.basis j⟩)) hv
   simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, hVec_coeff, rootVec_coeff,

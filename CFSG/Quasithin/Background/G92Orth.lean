@@ -147,7 +147,7 @@ private theorem inv_apply_cube {x : GLV V} (hx : x ^ 3 = 1) (v : V) : x⁻¹ v =
 
 private theorem comm_apply {f g : GLV V} (h : f * g = g * f) (v : V) : f (g v) = g (f v) := by
   have := congrArg (fun k : GLV V => k v) h
-  simpa only [LinearEquiv.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 private theorem sq_apply {x : GLV V} (hx : x ^ 3 = 1) {U : Submodule (ZMod 2) V}
     (hU : ∀ u ∈ U, x u ∈ U) (hfp : ∀ u ∈ U, x u = u → u = 0) {u : V} (hu : u ∈ U) :
@@ -384,9 +384,9 @@ private theorem closure_preserves (x₁ a₁ x₂ a₂ : GLV V) (U : Submodule (
     exact ⟨by simpa using hu, by simpa using hu⟩
   · intro g h _ _ hg hh u hu
     refine ⟨?_, ?_⟩
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       exact (hg _ (hh u hu).1).1
-    · rw [mul_inv_rev, LinearEquiv.mul_apply]
+    · rw [mul_inv_rev, mul_apply_eq_comp]
       exact (hh _ (hg u hu).2).2
   · intro g _ hg u hu
     exact ⟨(hg u hu).2, by simpa using (hg u hu).1⟩

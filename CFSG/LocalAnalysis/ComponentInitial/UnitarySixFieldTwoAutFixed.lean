@@ -94,7 +94,7 @@ theorem lOne_apply (v : Fin 6 → F) :
       h.bar (v 5)] := by
   rw [antiunitaryMap_apply, coe_t0Elt_eq]
   funext i
-  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_six, one_apply, single_apply]
+  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_six, Matrix.one_apply, single_apply]
 
 theorem lOne_lOne (v : Fin 6 → F) : lOne h (lOne h v) = v := by
   have := h.charP
@@ -224,7 +224,7 @@ theorem commute_t0Elt_of_twisted {g : sixS h} (hg : t0Elt h * sigmaS h g * (t0El
     Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
   congr 1
   ext a b
-  simp only [mul_apply, single_apply]
+  simp only [Matrix.mul_apply, single_apply]
   fin_cases a <;> fin_cases b <;> simp [hcol, hrow]
 
 theorem fixed_alphaOne_eq :

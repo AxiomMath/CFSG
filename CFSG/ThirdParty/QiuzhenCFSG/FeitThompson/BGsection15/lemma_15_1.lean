@@ -110,9 +110,9 @@ private theorem CFSG.section15_primeSet_diff_sigma_nonempty
   have hcomm_lt : commutator M < (⊤ : Subgroup M) :=
     Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M)
   have hcomm_top : commutator M = (⊤ : Subgroup M) := by
-    change derivedSeries M 1 = ⊤ at hDtop
-    rw [derivedSeries_one] at hDtop
-    exact hDtop
+    have hDtop' : Subgroup.derivedSeries M 1 = ⊤ := hDtop
+    rw [Subgroup.derivedSeries_one] at hDtop'
+    exact hDtop'
   exact hcomm_lt.ne hcomm_top
 
 private theorem CFSG.section15_exists_prime_outside_sigma_kappa_of_not_P1
@@ -2830,7 +2830,7 @@ public theorem CFSG.section15_ambientDerived_normalIn
     section10NormalIn (ambientDerivedSubgroup M) M := by
   refine ⟨section15_ambientDerived_le, ?_⟩
   rw [section15_ambientDerived_subgroupOf_eq]
-  infer_instance
+  exact Subgroup.derivedSeries_normal M 1
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section15_normal_of_derivedSubgroup_le
@@ -3011,7 +3011,7 @@ public theorem CFSG.section15_ambientDerived_le_centralizer_of_cyclic_normal
     change (d : M) ∈ derivedSubgroup M
     exact hd
   have hd_ker : (d : M) ∈ φ.ker :=
-    Abelianization.commutator_subset_ker φ hd_comm
+    Group.Abelianization.commutator_le_ker φ hd_comm
   have hφd : φ d = 1 := by
     simpa [MonoidHom.mem_ker] using hd_ker
   have hfix : φ d zZM = zZM := by
@@ -3043,9 +3043,11 @@ public theorem CFSG.section15_ambientDerived_eq_bot_of_isMulCommutative
   apply bot_unique
   intro x hx
   rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+  have hycomm : y ∈ _root_.commutator M := by
+    change y ∈ Subgroup.derivedSeries M 1 at hy
+    rwa [Subgroup.derivedSeries_one] at hy
   have hybot : y ∈ (⊥ : Subgroup M) := by
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def,
-      htop_comm_bot, hcomm_bot] using hy
+    rwa [hcomm_bot] at hycomm
   have hyone : y = 1 := by
     simpa using hybot
   simp [hyone]
@@ -3457,7 +3459,8 @@ private theorem CFSG.section15_derived_le_um_sigma_of_nontrivial_K
       simpa [Subgroup.mem_subgroupOf] using hx
     simpa [section15_ambientDerived_subgroupOf_eq] using hxsub'
   have hxcomm : (⟨x, hxM⟩ : M) ∈ _root_.commutator M := by
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using hxsub
+    change (⟨x, hxM⟩ : M) ∈ Subgroup.derivedSeries M 1 at hxsub
+    rwa [Subgroup.derivedSeries_one] at hxsub
   have hxNsub : (⟨x, hxM⟩ : M) ∈ N.subgroupOf M :=
     hcomm_le hxcomm
   simpa [N, Subgroup.mem_subgroupOf] using hxNsub

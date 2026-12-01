@@ -53,7 +53,7 @@ theorem IsHypFrame.pairSwap_conj_frameLin (h : IsHypFrame Q a b) {p p' : Fin m} 
     rw [frameLin_single_of_forall_ne t hA hB, hfix, frameLin_single_of_forall_ne t' hA hB]
   rw [mul_inv_eq_iff_eq_mul]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact LinearMap.congr_fun key v
 
 omit [CharP K 2] in

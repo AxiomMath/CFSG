@@ -88,11 +88,12 @@ theorem exists_mul_eq_mul_stdJ (hns : ¬ IsSquare (-1 : F)) {X : Matrix (Fin 4) 
     rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_col_iff_isUnit]
     rw [Fintype.linearIndependent_iff]
     intro g hg
+    have hPcol' : ∀ j, P.col j = col j := fun j => funext fun i => by
+      rw [Matrix.col_apply]
+      exact congrFun (hPcol j) i
     have hg' : g 0 • v₁ + g 1 • (X *ᵥ v₁) + (g 2 • v₂ + g 3 • (X *ᵥ v₂)) = 0 := by
-      rw [← hg]
-      ext i
-      simp [Fin.sum_univ_four, hP, hcol]
-      ring
+      rw [← hg, Fin.sum_univ_four, hPcol' 0, hPcol' 1, hPcol' 2, hPcol' 3, hcol]
+      simp [add_assoc]
     have hWX : ∀ w ∈ W, X *ᵥ w ∈ W := by
       intro w hw
       rw [hW] at hw ⊢

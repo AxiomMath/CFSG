@@ -54,7 +54,7 @@ theorem unitaryFactor_component_model {p f : ℕ} {E : Type} [Field E] (h : Unit
     have hS := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple C hC hnd hsig2 hsig1 hd
       (by rw [hfix]; omega) (by rw [hfix]; exact hq)
     have hNS := LocalAnalysis.ComponentInitial.CentralQuotientLift.eq_of_isComponent_of_quasisimple
-      hS (Abelianization.commutator_subset_ker _) hN
+      hS (Group.Abelianization.commutator_le_ker _) hN
     obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
       (CatalogueBUnitaryTwo.unitaryFieldConjugation p f h.card_eq_sq) C hC hnd hsig2 hsig1 hd
     have hadm : StatedLieAdmissible .PSL 2 p f :=

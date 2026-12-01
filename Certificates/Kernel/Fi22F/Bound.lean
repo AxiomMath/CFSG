@@ -147,7 +147,7 @@ theorem mk_eq_lift (x : FreeGroup (Fin 6)) :
   rw [h]
 
 theorem word_val (w : List (Fin 6 × Bool)) :
-    ((w.map code).map (letV gen)).prod = PresentedGroup.mk relsF (FreeGroup.mk w) := by
+    ((w.map CFSG.KC.Fi22F.Walks.code).map (letV gen)).prod = PresentedGroup.mk relsF (FreeGroup.mk w) := by
   rw [mk_eq_lift, FreeGroup.lift_mk, List.map_map]
   congr 1
   apply List.map_congr_left
@@ -155,7 +155,7 @@ theorem word_val (w : List (Fin 6 × Bool)) :
   exact letV_code p
 
 theorem rel_val {w : List (Fin 6 × Bool)} (hw : w ∈ wsF) :
-    ((w.map code).map (letV gen)).prod = 1 := by
+    ((w.map CFSG.KC.Fi22F.Walks.code).map (letV gen)).prod = 1 := by
   rw [word_val]
   exact PresentedGroup.one_of_mem (List.mem_map.2 ⟨w, hw, rfl⟩)
 

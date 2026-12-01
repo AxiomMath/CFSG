@@ -46,11 +46,11 @@ theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasi
   have hnt : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
   have hp : commutator Q = ⊤ := Group.isPerfect_def.mp hQ.1
   obtain ⟨n, hn⟩ := hs.solvable
-  have hall : ∀ k : ℕ, derivedSeries Q k = ⊤ := by
+  have hall : ∀ k : ℕ, Subgroup.derivedSeries Q k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih]; exact hp
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact hp
   rw [hall n] at hn
   obtain ⟨a, b, hab⟩ := exists_pair_ne Q
   exact hab (by

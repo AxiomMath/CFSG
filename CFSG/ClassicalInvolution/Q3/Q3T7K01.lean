@@ -68,7 +68,10 @@ theorem classical_quot (hΩ : HM Ω) (h62 : L6_2On Ω) (X : Subgroup G) [X.Norma
         (K.map (QuotientGroup.mk' X) ⊓ (conjSub g K).map (QuotientGroup.mk' X))
         (x := QuotientGroup.mk' X z) ⟨hz'.mem, hzJ⟩
       rwa [orderOf_eq_prime (by rw [pow_two]; exact hz'.sq) hz'.ne_one] at this
-    have h1 := one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+    have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K.map (QuotientGroup.mk' X) ⊓
+        (conjSub g K).map (QuotientGroup.mk' X))) := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
     exact (h4' (le_antisymm h4 h1)).trans inf_le_left
 
 private theorem isSylowOf_of_isSylow2In {V P : Subgroup G} (h : IsSylow2In V P) :

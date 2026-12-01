@@ -34,7 +34,7 @@ theorem list_prod_apply_eq {l : List (LinearMap.GeneralLinearGroup (ZMod 2) V)} 
   induction l with
   | nil => rfl
   | cons g l ih =>
-    rw [List.prod_cons, Units.val_mul, Module.End.mul_apply,
+    rw [List.prod_cons, Units.val_mul, mul_apply_eq_comp,
       ih fun g' hg' => h g' (List.mem_cons_of_mem _ hg'), h g List.mem_cons_self]
 
 theorem applyAt_congr {S T : Finset I} {g : LinearMap.GeneralLinearGroup (ZMod 2) V}

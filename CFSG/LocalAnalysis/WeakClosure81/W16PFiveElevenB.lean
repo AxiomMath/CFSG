@@ -39,7 +39,7 @@ theorem commutator_eq_bot_of_odd_of_fixSub_eq {W : Type} [AddCommGroup W] [Modul
       { carrier := {y | ∀ w ∈ fixSub D, y w = w}
         one_mem' := fun _ _ => rfl
         mul_mem' := fun {x y} hx hy w hw => by
-          rw [LinearEquiv.mul_apply, hy w hw, hx w hw]
+          rw [mul_apply_eq_comp, hy w hw, hx w hw]
         inv_mem' := fun {x} hx w hw => by
           simpa [hx w hw] using LinearEquiv.symm_apply_apply x w }
     have hfixDA : fixSub D = fixSub A :=
@@ -54,18 +54,18 @@ theorem commutator_eq_bot_of_odd_of_fixSub_eq {W : Type} [AddCommGroup W] [Modul
       have hcw : c w ∈ fixSub D := by
         intro d hd
         have hcomm : d * c = c * d := Subgroup.mem_centralizer_iff.mp hc.2 d hd
-        calc d (c w) = (d * c) w := (LinearEquiv.mul_apply d c w).symm
+        calc d (c w) = (d * c) w := (mul_apply_eq_comp d c w).symm
           _ = (c * d) w := by rw [hcomm]
-          _ = c (d w) := LinearEquiv.mul_apply c d w
+          _ = c (d w) := mul_apply_eq_comp c d w
           _ = c w := by rw [hw d hd]
       have hcinv : c⁻¹ w ∈ fixSub D := by
         intro d hd
         have hc2 : c⁻¹ ∈ Subgroup.centralizer (D : Set (LGL 2 W)) :=
           Subgroup.inv_mem _ hc.2
         have hcomm : d * c⁻¹ = c⁻¹ * d := Subgroup.mem_centralizer_iff.mp hc2 d hd
-        calc d (c⁻¹ w) = (d * c⁻¹) w := (LinearEquiv.mul_apply d c⁻¹ w).symm
+        calc d (c⁻¹ w) = (d * c⁻¹) w := (mul_apply_eq_comp d c⁻¹ w).symm
           _ = (c⁻¹ * d) w := by rw [hcomm]
-          _ = c⁻¹ (d w) := LinearEquiv.mul_apply c⁻¹ d w
+          _ = c⁻¹ (d w) := mul_apply_eq_comp c⁻¹ d w
           _ = c⁻¹ w := by rw [hw d hd]
       have haw : a w = w := (hfixDA ▸ hw) a ha
       have ha'w : a⁻¹ w = w := by

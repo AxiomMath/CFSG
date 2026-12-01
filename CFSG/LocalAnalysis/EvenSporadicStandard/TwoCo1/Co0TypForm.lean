@@ -51,6 +51,7 @@ theorem centralizer_negOneO_mul_typ (z : latticeO) :
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   have h1 : g * (negOneO * z) = negOneO * (g * z) := by
     rw [← mul_assoc, ← negOneO_mul_comm g, mul_assoc]
+  show g * (negOneO * z) = negOneO * z * g ↔ g * z = z * g
   rw [h1, mul_assoc, mul_right_inj]
 
 theorem negOneO_mul_conj (c g : latticeO) :

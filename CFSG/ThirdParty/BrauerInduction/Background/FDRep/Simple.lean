@@ -42,7 +42,7 @@ lemma linearMap_id_ne_zero_of_simple
     (ρ : FDRep k G) [Simple ρ] :
     (LinearMap.id : ρ →ₗ[k] ρ) ≠ 0 := by
   have hid_cat : (𝟙 ρ : ρ ⟶ ρ) ≠ 0 := by
-    exact id_nonzero ρ
+    exact id_ne_zero ρ
   intro h0
   apply hid_cat
   apply FDRep.hom_ext
@@ -108,7 +108,7 @@ lemma end_eq_smul_id_of_simple
   have hfin : Module.finrank k (ρ ⟶ ρ) = 1 := by
     simpa using
       (CategoryTheory.finrank_endomorphism_simple_eq_one (C := FDRep k G) (𝕜 := k) ρ)
-  have hid : (𝟙 ρ : ρ ⟶ ρ) ≠ 0 := by exact id_nonzero ρ
+  have hid : (𝟙 ρ : ρ ⟶ ρ) ≠ 0 := by exact id_ne_zero ρ
   have hspan : (Submodule.span k ({(𝟙 ρ)} : Set (ρ ⟶ ρ))) = ⊤ := by
     have hspan_fin :
         Module.finrank k (Submodule.span k ({(𝟙 ρ)} : Set (ρ ⟶ ρ))) = 1 :=

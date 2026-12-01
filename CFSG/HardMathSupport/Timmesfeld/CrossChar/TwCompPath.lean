@@ -239,7 +239,7 @@ theorem mem_frameRoots_of_isRoot
     refine Finset.sum_congr rfl fun c _ => ?_
     rw [hkc]
     by_cases h1 : (c : ℕ) < j <;> by_cases h2 : (c : ℕ) < i <;> simp [h1, h2]
-    all_goals omega
+    omega
   have hne : (⟨i, by omega⟩ : Fin (m + 1)) ≠ ⟨j, by omega⟩ := fun h => by
     have := congrArg Fin.val h
     simp at this
@@ -261,7 +261,7 @@ theorem exists_coeff_of_mem_frameRoots {β : Fin m → Fin τ.rank → ℤ} {γ 
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun c _ => ?_
     by_cases h1 : (c : ℕ) < b <;> by_cases h2 : (c : ℕ) < a <;> simp [h1, h2]
-    all_goals omega
+    omega
   rcases le_total a b with h | h
   · exact ⟨_, Or.inl (key a b h)⟩
   · exact ⟨_, Or.inr (by rw [chainσ_neg, key b a h])⟩

@@ -149,7 +149,7 @@ private theorem tbjO_reflection_mul_comm_of_apply_eq
     TauCeti.QuadraticMap.reflection Q v * e =
       e * TauCeti.QuadraticMap.reflection Q v := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     TauCeti.QuadraticMap.reflection_apply, TauCeti.QuadraticMap.reflection_apply,
     map_sub, map_smul, hev]
   have h1 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup heO v x
@@ -193,7 +193,7 @@ private theorem tbjO_reflection_conj_gen_self [Fact p.Prime]
       exact neg_mem (Submodule.smul_mem _ _ hv)
     have h2 : ea y - y ∈ Δ.F.U a := tbjO_gen_apply_sub_mem Δ a y
     have h3 : (ρ * ea) y - y = (ρ (ea y) - ea y) + (ea y - y) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [h3]
     exact add_mem h1 h2
@@ -383,7 +383,7 @@ private theorem tbjO_endomorphism_eq_one (Δ : TBJOmData Q p A r)
   have hN2 : ∀ d, (tj - 1) ((tj - 1) d) = 0 := by
     intro d
     have h1 : tj (tj d) = d := hsq d
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [map_sub, h1]
     have h2 : d - tj d - (tj d - d) = (d - tj d) + (d - tj d) := by abel
     rw [h2]
@@ -407,12 +407,12 @@ private theorem tbjO_endomorphism_eq_one (Δ : TBJOmData Q p A r)
   have hv0' : (v : Δ.D) ≠ 0 := fun h => hv0 (Subtype.ext h)
   have hvker : (tj - 1) (v : Δ.D) = 0 := LinearMap.mem_ker.mp v.2
   have htjv : tj (v : Δ.D) = (v : Δ.D) := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hvker
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hvker
     exact hvker
   have hcvker : Δ.c (v : Δ.D) ∈ LinearMap.ker (tj - 1) := by
     rw [LinearMap.mem_ker]
     have h : (tj - 1) (Δ.c (v : Δ.D)) = Δ.c ((tj - 1) (v : Δ.D)) := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hc (v : Δ.D)]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hc (v : Δ.D)]
     rw [h, hvker, map_zero]
   obtain ⟨lam, hlam⟩ := hvspan ⟨Δ.c (v : Δ.D), hcvker⟩
   have hcv : Δ.c (v : Δ.D) = lam • (v : Δ.D) := (congrArg Subtype.val hlam).symm
@@ -429,7 +429,7 @@ private theorem tbjO_endomorphism_eq_one (Δ : TBJOmData Q p A r)
       _ = Δ.c⁻¹ * T := by rw [hT]
   have h1 : T (Δ.c (v : Δ.D)) = Δ.c⁻¹ (T (v : Δ.D)) := by
     have := congrArg (fun f : Δ.D ≃ₗ[K] Δ.D => f (v : Δ.D)) hT'
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h1' : lam • T (v : Δ.D) = Δ.c⁻¹ (T (v : Δ.D)) := by
     rw [← h1, hcv, map_smul]
   have hcTv : Δ.c (T (v : Δ.D)) = lam⁻¹ • T (v : Δ.D) := by
@@ -465,7 +465,7 @@ private theorem tbjO_endomorphism_eq_one (Δ : TBJOmData Q p A r)
   have hcN : Δ.c ((tj - 1) (T (v : Δ.D))) = lam⁻¹ • ((tj - 1) (T (v : Δ.D))) := by
     calc Δ.c ((tj - 1) (T (v : Δ.D)))
         = Δ.c (tj (T (v : Δ.D))) - Δ.c (T (v : Δ.D)) := by
-          rw [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+          rw [LinearMap.sub_apply, one_apply_eq_self, map_sub]
       _ = tj (Δ.c (T (v : Δ.D))) - Δ.c (T (v : Δ.D)) := by rw [hc (T (v : Δ.D))]
       _ = tj (lam⁻¹ • T (v : Δ.D)) - lam⁻¹ • T (v : Δ.D) := by rw [hcTv]
       _ = lam⁻¹ • tj (T (v : Δ.D)) - lam⁻¹ • T (v : Δ.D) := by rw [map_smul]
@@ -562,7 +562,7 @@ private theorem tbjO_eq_self_on_piece [Fact p.Prime] (Δ : TBJOmData Q p A r) (j
   have htt' : ∀ y, t (t y) = y := by
     intro y
     have := congrArg (fun u : V ≃ₗ[K] V => u y) htt
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have htj_sq : ∀ d, tj (tj d) = d := by
     intro d
     apply θe.injective
@@ -585,7 +585,7 @@ private theorem tbjO_eq_self_on_piece [Fact p.Prime] (Δ : TBJOmData Q p A r) (j
     apply Subtype.ext
     rw [htj_apply (Δ.c d), hθc d, hθc (tj d), htj_apply d]
     have h := congrArg (fun u : V ≃ₗ[K] V => u (θe d : V)) hcomm
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have htj1 : tj = 1 := tbjO_endomorphism_eq_one Δ htj_sq htj_comm
   intro x hx
   obtain ⟨d, hd⟩ := hθj_surj ⟨x, hx⟩

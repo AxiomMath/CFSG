@@ -27,22 +27,22 @@ variable {K : Type} [Field K] [CharP K 2]
 omit [CharP K 2] in
 theorem wSMat_mul_self : (wSMat : Matrix (Fin 4) (Fin 4) K) * wSMat = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [wSMat, mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [wSMat, Matrix.mul_apply, Fin.sum_univ_four]
 
 omit [CharP K 2] in
 theorem wTMat_mul_self : (wTMat : Matrix (Fin 4) (Fin 4) K) * wTMat = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [wTMat, mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [wTMat, Matrix.mul_apply, Fin.sum_univ_four]
 
 omit [CharP K 2] in
 theorem wSMat_mem : (wSMat : Matrix (Fin 4) (Fin 4) K)ᵀ * minorJ K * wSMat = minorJ K := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [wSMat, mul_apply, Fin.sum_univ_four, minorJ_apply]
+  fin_cases i <;> fin_cases j <;> simp [wSMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
 
 omit [CharP K 2] in
 theorem wTMat_mem : (wTMat : Matrix (Fin 4) (Fin 4) K)ᵀ * minorJ K * wTMat = minorJ K := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [wTMat, mul_apply, Fin.sum_univ_four, minorJ_apply]
+  fin_cases i <;> fin_cases j <;> simp [wTMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]
 
 @[expose] def wS : antiSp K := ⟨⟨wSMat, wSMat, wSMat_mul_self, wSMat_mul_self⟩, wSMat_mem⟩
 
@@ -75,7 +75,7 @@ theorem glMat_wS_conj (a b c d : K) :
       !![1, 0, b + a * d, d; a, 1, c, b; 0, 0, 1, 0; 0, 0, a, 1] := by
   rw [wS_inv, glMat_mul, glMat_mul, glMat_uElt, glMat_wS]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [wSMat, uMat, mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [wSMat, uMat, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem wS_conj_uElt_zero (b c d : K) :
     (wS * uElt 0 b c d * (wS : antiSp K)⁻¹ : antiSp K) = uElt 0 b d c := by
@@ -89,7 +89,7 @@ theorem glMat_wT_conj (a b c d : K) :
       !![1, b, a, c; 0, 1, 0, a; 0, d, 1, b + a * d; 0, 0, 0, 1] := by
   rw [wT_inv, glMat_mul, glMat_mul, glMat_uElt, glMat_wT]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [wTMat, uMat, mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;> simp [wTMat, uMat, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem wT_conj_uElt_zero (a b c : K) :
     (wT * uElt a b c 0 * (wT : antiSp K)⁻¹ : antiSp K) = uElt b a c 0 := by
@@ -347,39 +347,39 @@ theorem mem_antiUnipotent_of_comm {g : antiSp K}
   set M := glMat (g : GL (Fin 4) K) with hM
   have m10 : M 1 0 = 0 := by
     have := congrFun (congrFun e2 1) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have m20 : M 2 0 = 0 := by
     have := congrFun (congrFun e2 2) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have m30 : M 3 0 = 0 := by
     have := congrFun (congrFun e2 3) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have m32 : M 3 2 = 0 := by
     have := congrFun (congrFun e2 0) 2
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have d03 : M 0 0 = M 3 3 := by
     have := congrFun (congrFun e2 0) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have m21 : M 2 1 = 0 := by
     have := congrFun (congrFun e1 2) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have m31 : M 3 1 = 0 := by
     have := congrFun (congrFun e1 3) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have d02 : M 0 0 = M 2 2 := by
     have := congrFun (congrFun e1 0) 2
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have d13 : M 1 1 = M 3 3 := by
     have := congrFun (congrFun e1 1) 3
-    simp [uMat, mul_apply, Fin.sum_univ_four] at this
+    simp [uMat, Matrix.mul_apply, Fin.sum_univ_four] at this
     linear_combination this
   have hsq : M 0 0 * M 0 0 = 1 := by
     have e03' : M 0 0 * M 3 3 + M 1 0 * M 2 3 + M 2 0 * M 1 3 + M 3 0 * M 0 3 = 1 := by
@@ -458,14 +458,14 @@ theorem dSpMat_mul (s t s' t' : Kˣ) :
 omit [CharP K 2] in
 theorem dSpMat_one : (dSpMat 1 1 : Matrix (Fin 4) (Fin 4) K) = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [dSpMat, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [dSpMat]
 
 omit [CharP K 2] in
 theorem dSpMat_mem (s t : Kˣ) :
     (dSpMat s t : Matrix (Fin 4) (Fin 4) K)ᵀ * minorJ K * dSpMat s t = minorJ K := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [dSpMat, mul_apply, Fin.sum_univ_four, minorJ_apply, Matrix.diagonal_apply]
+    simp [dSpMat, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply, Matrix.diagonal_apply]
 
 @[expose] def dSp (s t : Kˣ) : antiSp K :=
   ⟨⟨dSpMat s t, dSpMat s⁻¹ t⁻¹, by rw [dSpMat_mul, mul_inv_cancel, mul_inv_cancel, dSpMat_one],
@@ -506,7 +506,7 @@ theorem dSp_conj_uElt (s t : Kˣ) (a b c d : K) :
   rw [dSp_inv, glMat_mul, glMat_mul, glMat_uElt, glMat_uElt, glMat_dSp, glMat_dSp]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [dSpMat, uMat, mul_apply, Matrix.diagonal_apply] <;>
+    simp [dSpMat, uMat, Matrix.mul_apply, Matrix.diagonal_apply] <;>
     field_simp
 
 theorem dSp_mem_normalizer (s t : Kˣ) :

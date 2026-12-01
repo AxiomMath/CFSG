@@ -22,7 +22,7 @@ variable {K : Type} [Field K] {n : ℕ}
 theorem torus4Nat_mul (a b : Fin 4 → Kˣ) (j : ℕ) :
     torus4Nat (a * b) j = torus4Nat a j * torus4Nat b j := by
   simp only [torus4Nat, Pi.mul_apply]
-  split_ifs <;> (try simp only [mul_inv, one_mul]) <;> (try ac_rfl)
+  split_ifs <;> simp only [mul_inv, one_mul] <;> ac_rfl
 
 theorem torus4Nat_mem {μ : Subgroup Kˣ} {x : Fin 4 → Kˣ} (hx : ∀ i, x i ∈ μ) (j : ℕ) :
     torus4Nat x j ∈ μ := by

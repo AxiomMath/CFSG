@@ -67,7 +67,7 @@ theorem exists_kernel (d : ThreeLocalData X) :
   have htb2 : ρ d.t * ρ d.t = 1 := by rw [← map_mul, ht2, map_one]
   have htbinv : (ρ d.t)⁻¹ = ρ d.t := inv_eq_of_mul_eq_one_right htb2
   have hA : ∀ a ∈ Ob, ρ d.t * a * (ρ d.t)⁻¹ ∈ Ob := fun a ha =>
-    Subgroup.Normal.conj_mem inferInstance a ha (ρ d.t)
+    Subgroup.Normal.conj_mem a ha (ρ d.t)
   have hfix : ∀ a ∈ Ob, ρ d.t * a * (ρ d.t)⁻¹ = a → a = 1 := by
     rintro _ ⟨o, ho, rfl⟩ h
     have h1 : ρ (d.t * o * d.t⁻¹) = ρ o := by simpa [map_mul, map_inv] using h
@@ -101,7 +101,7 @@ theorem exists_kernel (d : ThreeLocalData X) :
     have key : ∀ a ∈ Ob, ρ ⁅c, d.t⁆ * a * (ρ ⁅c, d.t⁆)⁻¹ = a := by
       intro a ha
       have hb' : (ρ c)⁻¹ * a⁻¹ * (ρ c) ∈ Ob := by
-        have := Subgroup.Normal.conj_mem (inferInstance : Ob.Normal) a⁻¹ (Ob.inv_mem ha) (ρ c)⁻¹
+        have := Subgroup.Normal.conj_mem a⁻¹ (Ob.inv_mem ha) (ρ c)⁻¹
         simpa using this
       have h1 : ρ d.t * a * ρ d.t = a⁻¹ := by
         have := hinv a ha

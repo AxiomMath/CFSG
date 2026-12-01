@@ -264,7 +264,7 @@ theorem FF81Sec5.ff81_5_7a :
     obtain ⟨d, hdu, hdg⟩ := S57.frattini ρ hkerp (u := ⟨b₂ * b₃, hDs h5.u_mem_D⟩)
       (by rw [Subgroup.orderOf_mk, h5.orderOf_u]) hc
     refine ⟨⟨d, Subgroup.mem_inf.mpr ⟨d.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa using congrArg Subtype.val hdu)⟩⟩, ?_⟩
+      (by rw [commute_iff_eq]; simpa using congrArg Subtype.val hdu)⟩⟩, ?_⟩
     exact hdg
   have hφX : φ.range ≤ X := by
     rintro _ ⟨σ, rfl⟩
@@ -272,7 +272,7 @@ theorem FF81Sec5.ff81_5_7a :
   have hu'X : u' ∈ X := ⟨⟨b₂ * b₃, h5.u_mem_M⟩, rfl⟩
   have hψc : ψ.range ≤ Subgroup.centralizer {u'} := by
     rintro _ ⟨d, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hu', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hu', ← map_mul, ← map_mul]
     exact congrArg ψ (Subtype.ext
       (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp d.2).2))
   have hXc : X ⊓ Subgroup.centralizer {u'} = φ.range ⊔ Subgroup.zpowers u' := by

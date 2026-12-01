@@ -123,7 +123,7 @@ theorem exists_quadratic_specialBlock_paired (H : UnitaryPrimaryData hK.bar B x)
     exact congrArg Units.val τ.2
   ·
     refine ext_primaryComponent H.squarefree fun c hc v hv => ?_
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     set G := ((g : LinearMap.GeneralLinearGroup K V) : Module.End K V) with hG
     by_cases hca : c = a
@@ -280,7 +280,7 @@ theorem exists_quadratic_specialBlock_selfDual (H : UnitaryPrimaryData hK.bar B 
     rw [← LinearEquiv.coe_det, hτ, LinearEquiv.transvection.det_eq_one, Units.val_one]
   ·
     refine ext_primaryComponent H.squarefree fun c hc v hv => ?_
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     set G := ((g : LinearMap.GeneralLinearGroup K V) : Module.End K V) with hG
     by_cases hca : c = a

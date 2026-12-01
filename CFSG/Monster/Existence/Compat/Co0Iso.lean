@@ -76,7 +76,7 @@ theorem dot_vecMul_vecMul {M : Matrix (Fin 24) (Fin 24) ℚ} (hM : M * Mᵀ = 1)
     (x y : Fin 24 → ℚ) : (x ᵥ* M) ⬝ᵥ (y ᵥ* M) = x ⬝ᵥ y := by
   have h := codeForm_vecMul_vecMul hM x y
   rw [codeForm_eq_dotProduct, codeForm_eq_dotProduct] at h
-  exact (div_left_inj' (by norm_num : (8 : ℚ) ≠ 0)).1 h
+  exact (div_left_inj₀ (by norm_num : (8 : ℚ) ≠ 0)).1 h
 
 theorem ratVec_dot (a b : Fin 24 → ℤ) : ratVec a ⬝ᵥ ratVec b = (ipZ a b : ℚ) := by
   simp [ipZ, dotProduct, ratVec]
@@ -144,7 +144,7 @@ theorem eq_one_of_mulVec_eight {M : Matrix (Fin 24) (Fin 24) ℚ}
   rw [ratVec_eight, mulVec_smul, Pi.smul_apply, mulVec_single_one, Pi.smul_apply] at hj
   have h8 : (M i j) = (Pi.single j 1 : Fin 24 → ℚ) i := by
     simpa [Matrix.col_apply] using hj
-  rw [h8, Pi.single_apply, one_apply]
+  rw [h8, Pi.single_apply, Matrix.one_apply]
 
 theorem co0Hom_injective : Function.Injective co0Hom := by
   rw [injective_iff_map_eq_one]
@@ -260,7 +260,7 @@ theorem matOf_transpose_mul
   have h := ext8_dot hdot (Pi.single j 1) (Pi.single k 1)
   rw [ipZ_single] at h
   simp only [Int.cast_ite, Int.cast_one, Int.cast_zero] at h
-  rw [Matrix.mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [transpose_apply, matOf, of_apply]
   exact h
 

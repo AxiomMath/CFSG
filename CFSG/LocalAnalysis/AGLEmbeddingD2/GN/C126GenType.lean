@@ -13,10 +13,11 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.B2F CFSG.Quasi
 theorem padicValNat_factorial_two_pow (m : ℕ) :
     padicValNat 2 (2 ^ m).factorial = 2 ^ m - 1 := by
   induction m with
-  | zero => simp
+  | zero => rw [Nat.padicValNat_def]; simp
   | succ k ih =>
     have e : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
-    rw [e, padicValNat_factorial_mul, ih]
+    rw [e, Nat.padicValNat_def, multiplicity_factorial_mul (n := 2 ^ k),
+      ← Nat.padicValNat_def, ih]
     have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
     omega
 
@@ -25,8 +26,10 @@ theorem padicValNat_factorial_two_pow_succ {m : ℕ} (hm : 1 ≤ m) :
   have hodd : ¬ 2 ∣ 2 ^ m + 1 := by
     have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
     omega
-  rw [Nat.factorial_succ, padicValNat.mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _),
-    padicValNat_factorial_two_pow, padicValNat.eq_zero_of_not_dvd hodd, zero_add]
+  rw [Nat.factorial_succ, Nat.padicValNat_def,
+    Nat.multiplicity_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _),
+    multiplicity_eq_zero_of_not_dvd hodd, zero_add, ← Nat.padicValNat_def,
+    padicValNat_factorial_two_pow]
 
 theorem two_pow_mul_ne_factorial {n m : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) :
     2 ^ n * (4 ^ n - 1) ≠ (2 ^ m + 1).factorial := by
@@ -39,9 +42,10 @@ theorem two_pow_mul_ne_factorial {n m : ℕ} (hn : 1 ≤ n) (hm : 2 ≤ m) :
   have hodd : ¬ 2 ∣ 4 ^ n - 1 := by omega
   have hv : n = 2 ^ m - 1 := by
     have hv1 := congrArg (padicValNat 2) h
-    rw [padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hodd, add_zero,
-      padicValNat_factorial_two_pow_succ (by omega)] at hv1
+    have hlhs : padicValNat 2 (2 ^ n * (4 ^ n - 1)) = n := by
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (by omega),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd, add_zero]
+    rw [hlhs, padicValNat_factorial_two_pow_succ (by omega)] at hv1
     exact hv1
   have hnodd : n % 2 = 1 := by
     have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)

@@ -77,7 +77,7 @@ theorem GGDReflRoot.conj {k : ℕ} {t : ggWeylD k} {γ : Fin k → ℤ} (h : GGD
 theorem ggDReflRoot_simple (k : ℕ) (i : Fin k) :
     GGDReflRoot k ((coxeterMatrix (isFiniteType_cartanD k)).simple i)
       (toStdD k (Pi.single i 1)) :=
-  ⟨1, i, by group, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, i, by group, by rw [map_one, one_apply_eq_self]⟩
 
 theorem GGDReflRoot.mem {k : ℕ} (hk : k ≠ 1) {t : ggWeylD k} {γ : Fin k → ℤ}
     (h : GGDReflRoot k t γ) : γ ∈ ggDRootSet k := by
@@ -100,7 +100,7 @@ theorem ggD_exists_perm {k : ℕ} (hk : 2 ≤ k) (π : Equiv.Perm (Fin k)) :
     ∃ g : ggWeylD k, ∀ v, toStdD k (weylAction (isFiniteType_cartanD k) g v) =
       toStdD k v ∘ π := by
   induction π using Equiv.Perm.swap_induction_on with
-  | one => exact ⟨1, fun v => by rw [map_one, Module.End.one_apply]; rfl⟩
+  | one => exact ⟨1, fun v => by rw [map_one, one_apply_eq_self]; rfl⟩
   | swap_mul f x y hxy ih =>
     obtain ⟨g, hg⟩ := ih
     obtain ⟨t, ht⟩ :=

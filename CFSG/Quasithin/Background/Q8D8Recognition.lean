@@ -342,6 +342,7 @@ theorem q8d8_isQ8D8 {Bg : Type} [Group Bg] [Finite Bg] (V : Subgroup Bg) [V.Norm
   have hS : CFSG.IsExtraspecialPGroup 2 ↥V := CFSG.isExtraspecialPGroup_iff_isExtraspecial.mpr hVe
   have hs : IsSimpleGroup (Bg ⧸ V) := by
     obtain ⟨e⟩ := hA
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   obtain ⟨z, hz1, hz, hZ⟩ := q8d8_center_two hS.natCard_center
   have hzc : z ∈ Subgroup.center ↥V := hz ▸ Subgroup.mem_zpowers z

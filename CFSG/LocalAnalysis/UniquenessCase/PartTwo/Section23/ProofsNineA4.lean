@@ -6,7 +6,7 @@ public import CFSG.GroupTheory.OrderThreeFixedPoints
 public import CFSG.GroupTheory.BarImageConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineAdjRoot
 public import CFSG.GroupTheory.PerfectTwoQuotient
-public import TauCeti.GroupTheory.Sylow
+public import TauCeti.GroupTheory.Sylow.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ua
 
 public section

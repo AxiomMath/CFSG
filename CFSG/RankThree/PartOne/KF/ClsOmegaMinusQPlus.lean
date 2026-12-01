@@ -151,16 +151,16 @@ theorem aX_apply (g : Matrix (Fin 2) (Fin 2) K) (x : XS K) : aX g x = (x.1, g *á
   toFun := aX
   map_one' := LinearMap.ext fun x => by simp [aX_apply]
   map_mul' g h := LinearMap.ext fun x => by
-    simp only [aX_apply, Module.End.mul_apply, Matrix.mulVec_mulVec]
+    simp only [aX_apply, mul_apply_eq_comp, Matrix.mulVec_mulVec]
 
 theorem commute_lX_rX (g h : Matrix (Fin 2) (Fin 2) K) : Commute (lX g) (rX h) :=
-  LinearMap.ext fun x => by simp [lX_apply, rX_apply, Module.End.mul_apply, Matrix.mul_assoc]
+  LinearMap.ext fun x => by simp [lX_apply, rX_apply, Matrix.mul_assoc]
 
 theorem commute_lX_aX (g h : Matrix (Fin 2) (Fin 2) K) : Commute (lX g) (aX h) :=
-  LinearMap.ext fun x => by simp [lX_apply, aX_apply, Module.End.mul_apply]
+  LinearMap.ext fun x => by simp [lX_apply, aX_apply]
 
 theorem commute_rX_aX (g h : Matrix (Fin 2) (Fin 2) K) : Commute (rX g) (aX h) :=
-  LinearMap.ext fun x => by simp [rX_apply, aX_apply, Module.End.mul_apply]
+  LinearMap.ext fun x => by simp [rX_apply, aX_apply]
 
 theorem Q_lX {g : Matrix (Fin 2) (Fin 2) K} (hg : g.det = 1) (x : XS K) :
     (space b c h2).Q (lX g x) = (space b c h2).Q x := by

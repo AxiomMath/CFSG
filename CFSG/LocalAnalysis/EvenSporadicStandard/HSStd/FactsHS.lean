@@ -27,7 +27,7 @@ theorem hs_perfect_H
   · have hq' : (q : Equiv.Perm (Fin 3850)) ∈ centralizer ({hsT1} : Set (Equiv.Perm (Fin 3850))) :=
       (mem_inf.1 (hC1 hq)).2
     rw [mem_centralizer_singleton_iff]
-    exact Subtype.ext (by simpa [hτ] using mem_centralizer_singleton_iff.1 hq')
+    exact Subtype.ext (by simpa [hτ] using (mem_centralizer_singleton_iff.1 hq').eq)
   · apply Subgroup.map_injective (f := hsP.subtype) hsP.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self (by rwa [range_subtype]), hperf]
 
@@ -40,7 +40,7 @@ theorem layerZero_t1
   have hx2 := hs_u1 (x : Equiv.Perm (Fin 3850)) x.2 fun c hc => by
     have hcτ : (⟨c, (mem_inf.1 hc).1⟩ : ↥hsP) ∈ centralizer ({τ} : Set ↥hsP) := by
       rw [mem_centralizer_singleton_iff]
-      exact Subtype.ext (by simpa [hτ] using mem_centralizer_singleton_iff.1 (mem_inf.1 hc).2)
+      exact Subtype.ext (by simpa [hτ] using (mem_centralizer_singleton_iff.1 (mem_inf.1 hc).2).eq)
     exact (aut_apply_eq_iff he x ⟨c, (mem_inf.1 hc).1⟩).1 (hφ _ hcτ)
   rw [← map_mul, show x * x = 1 from Subtype.ext hx2, map_one]
 
@@ -57,7 +57,7 @@ theorem layerZero_t2
       intro a n ha han hn
       have haτ : (⟨a, (mem_inf.1 ha).1⟩ : ↥hsP) ∈ centralizer ({τ} : Set ↥hsP) := by
         rw [mem_centralizer_singleton_iff]
-        exact Subtype.ext (by simpa [hτ] using mem_centralizer_singleton_iff.1 (mem_inf.1 ha).2)
+        exact Subtype.ext (by simpa [hτ] using (mem_centralizer_singleton_iff.1 (mem_inf.1 ha).2).eq)
       have hord : Odd (orderOf (⟨a, (mem_inf.1 ha).1⟩ : ↥hsP)) := by
         rw [← Subgroup.orderOf_coe]
         exact hn.of_dvd_nat (orderOf_dvd_of_pow_eq_one han)

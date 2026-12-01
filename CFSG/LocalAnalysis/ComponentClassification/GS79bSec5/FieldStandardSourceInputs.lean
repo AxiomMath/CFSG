@@ -60,9 +60,11 @@ theorem isCyclic_sylow_centralizer_of_l34_field
       have hle : 12 ≤ padicValNat 2 (Nat.card (A ⧸ Subgroup.center A)) := by
         rw [hval]
         omega
+      have hle' : 12 ≤ multiplicity 2 (Nat.card (A ⧸ Subgroup.center A)) := by
+        rwa [Nat.padicValNat_def] at hle
       have h :=
-        (padicValNat_dvd_iff_le (p := 2) (a := Nat.card (A ⧸ Subgroup.center A))
-          (n := 12) Nat.card_pos.ne').mpr hle
+        (multiplicity_dvd_iff_le (p := 2) (a := Nat.card (A ⧸ Subgroup.center A))
+          (n := 12) Nat.card_pos.ne').mpr hle'
       simpa using h
     have hCIT :
         CFSG.ComponentClassification.StandardRecognition.ClassicalInvolutionTheoremModels :=

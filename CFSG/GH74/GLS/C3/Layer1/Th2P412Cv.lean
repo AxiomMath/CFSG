@@ -167,7 +167,7 @@ theorem card_CS_le [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁1 : s�
       refine ⟨mem_conjugate_iff'.1 hq, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have e1 : (a * q * a⁻¹) * s₁ = a * (q * s₁') * a⁻¹ := by rw [hs₁'def]; group
       have e2 : s₁ * (a * q * a⁻¹) = a * (s₁' * q) * a⁻¹ := by rw [hs₁'def]; group
-      rw [e1, e2, hqc]
+      rw [commute_iff_eq, e1, e2, hqc]
     rw [hpq]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hpA) (Subgroup.mem_sup_right hqA)
   exact (Subgroup.card_le_of_le hle).trans hAA

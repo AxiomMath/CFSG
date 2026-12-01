@@ -172,11 +172,12 @@ theorem lemma2_center_three {N : Subgroup K} [N.Normal]
   by_contra hxN
   have hx : x ^ 3 = 1 := by rw [← hx3]; exact pow_orderOf_eq_one x
   have hxz : x * z * x⁻¹ = z := by
-    have hwN : x * z * x⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance z hzN x
+    have hwN : x * z * x⁻¹ ∈ N :=
+      (inferInstance : N.Normal).conj_mem z hzN x
     have hwc : ∀ a ∈ N, (x * z * x⁻¹) * a = a * (x * z * x⁻¹) := by
       intro a ha
       have ha' : x⁻¹ * a * x ∈ N := by
-        have := Subgroup.Normal.conj_mem (inferInstance : N.Normal) a ha x⁻¹
+        have := (inferInstance : N.Normal).conj_mem' a ha x
         simpa using this
       have h1 := hzc _ ha'
       calc (x * z * x⁻¹) * a = x * (z * (x⁻¹ * a * x)) * x⁻¹ := by group

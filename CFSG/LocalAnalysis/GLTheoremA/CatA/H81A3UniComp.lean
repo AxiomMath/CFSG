@@ -244,7 +244,7 @@ theorem projU_zU_not_mem_zpowers :
       (blockU_le_centralizer (yd_const_blockJ) hwJ)
   have hyC : projU h (yU h hp hμ hpq) ∈
       Subgroup.centralizer ({projU h (swapU h hab)} : Set (PS h)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hwy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hwy]
   intro hmem
   have hzC := (Subgroup.zpowers_le.2 hyC) hmem
   rw [Subgroup.mem_centralizer_singleton_iff] at hzC

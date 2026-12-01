@@ -63,7 +63,7 @@ theorem perfect_le_of_solvable_commute {D P T : Subgroup G} (hD : ⁅D, D⁆ = D
     (hdec : ∀ x ∈ D, ∃ y ∈ P, ∃ τ ∈ T, y * τ = x) (hPT : ∀ y ∈ P, ∀ τ ∈ T, y * τ = τ * y)
     (hP : Group.IsSolvable ↥P) : D ≤ T := by
   obtain ⟨m, hm⟩ := (Group.isSolvable_def ↥P).1 hP
-  have key : ∀ n : ℕ, ∀ x ∈ D, ∃ y ∈ (derivedSeries ↥P n).map P.subtype, ∃ τ ∈ T, y * τ = x := by
+  have key : ∀ n : ℕ, ∀ x ∈ D, ∃ y ∈ (Subgroup.derivedSeries ↥P n).map P.subtype, ∃ τ ∈ T, y * τ = x := by
     intro n
     induction n with
     | zero =>
@@ -73,7 +73,7 @@ theorem perfect_le_of_solvable_commute {D P T : Subgroup G} (hD : ⁅D, D⁆ = D
     | succ n ih =>
       intro x hx
       have hx' : x ∈ ⁅D, D⁆ := by rw [hD]; exact hx
-      refine commutator_induction (C := fun x => ∃ y ∈ (derivedSeries ↥P (n + 1)).map P.subtype,
+      refine commutator_induction (C := fun x => ∃ y ∈ (Subgroup.derivedSeries ↥P (n + 1)).map P.subtype,
         ∃ τ ∈ T, y * τ = x) hx' ?_ ⟨1, one_mem _, 1, one_mem _, by simp⟩ ?_ ?_
       · intro a ha b hb
         obtain ⟨y₁, ⟨ŷ₁, hŷ₁, rfl⟩, τ₁, hτ₁, rfl⟩ := ih a ha
@@ -83,7 +83,7 @@ theorem perfect_le_of_solvable_commute {D P T : Subgroup G} (hD : ⁅D, D⁆ = D
         rw [commutator_mul_mul_of_commute (hcm ŷ₁ τ₁ hτ₁) (hcm ŷ₁ τ₂ hτ₂) (hcm ŷ₂ τ₁ hτ₁)
           (hcm ŷ₂ τ₂ hτ₂)]
         refine ⟨⁅(ŷ₁ : G), ŷ₂⁆, ⟨⁅ŷ₁, ŷ₂⁆, ?_, rfl⟩, ⁅τ₁, τ₂⁆, ?_, rfl⟩
-        · rw [derivedSeries_succ]
+        · rw [Subgroup.derivedSeries_succ]
           exact Subgroup.commutator_mem_commutator hŷ₁ hŷ₂
         · rw [commutatorElement_def]
           exact mul_mem (mul_mem (mul_mem hτ₁ hτ₂) (inv_mem hτ₁)) (inv_mem hτ₂)

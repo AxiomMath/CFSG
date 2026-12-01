@@ -64,7 +64,7 @@ theorem semidihedral_derived_order_four_conjugate [Finite G] (n : ℕ) (hn : 4 �
     have hyG : (y : G) ∈ commutator G := by
       obtain ⟨c, hc⟩ := isConj_iff.mp hty
       rw [← hc]
-      exact Subgroup.Normal.conj_mem inferInstance t htD c
+      exact Subgroup.Normal.conj_mem t htD c
     have hexists : ∃ (g : G) (h : g⁻¹ * (y : G) * g ∈ (S : Subgroup G)),
         (⟨g⁻¹ * (y : G) * g, h⟩ : S) ∈ D := by
       by_contra hnone
@@ -129,7 +129,7 @@ theorem semidihedral_derived_order_four_conjugate [Finite G] (n : ℕ) (hn : 4 �
           · intro h'
             exact absurd h' hyD
       obtain ⟨-, hTy, -⟩ := power_fusion_transfer_detection S D y hyD hfus
-      exact hTy (Abelianization.commutator_subset_ker _ hyG)
+      exact hTy (Group.Abelianization.commutator_le_ker _ hyG)
     obtain ⟨g, hgS, hgD⟩ := hexists
     have hconj : IsConj (y : G) (g⁻¹ * (y : G) * g) :=
       isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩

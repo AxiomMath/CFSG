@@ -153,7 +153,7 @@ theorem ff81_4_11 : FF81_4_11 := by
         Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [e3, e2, hf] at e1
-    rw [← Nat.factorization_def _ Nat.prime_three]
+    rw [Nat.padicValNat_def, ← Nat.factorization_def (Nat.card G) Nat.prime_three]
     exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) e1).symm
   refine ⟨h3, hBY, hNY, ?_⟩
   intro β hβY hβ3 g hgY

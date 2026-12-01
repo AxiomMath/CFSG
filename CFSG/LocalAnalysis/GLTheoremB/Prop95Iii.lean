@@ -85,6 +85,10 @@ theorem prop95iii_of_two : Prop95iii := by
         CFSG.LieType.BorelTits.pCoreOf_le 2 _ ((Subgroup.mem_subgroupOf).1 hw)
       have h1 : (w : G) * d = d * w := Subgroup.mem_centralizer_singleton_iff.1 hwc
       have h2 : w * (⟨d, hdM⟩ : ↥M) = ⟨d, hdM⟩ * w := Subtype.ext h1
+      show (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) w *
+            (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) ⟨d, hdM⟩ =
+          (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) ⟨d, hdM⟩ *
+            (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) w
       rw [← map_mul, ← map_mul, h2]
     have hHP : IsPGroup 2 (barX p M (pCoreOf 2 (Subgroup.centralizer ({d} : Set G)))) :=
       isPGroup_barX (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hHM

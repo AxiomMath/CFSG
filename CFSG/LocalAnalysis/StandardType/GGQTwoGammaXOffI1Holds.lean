@@ -93,7 +93,7 @@ theorem ggQ2_pmW_heartA {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
         rw [M.simple_apply, hroot k, zero_smul, sub_zero]
       · simp
       · intro a c _ _ iha ihc
-        rw [map_mul, LinearEquiv.mul_apply, ihc, iha]
+        rw [map_mul, mul_apply_eq_comp, ihc, iha]
       · intro a _ iha
         rw [map_inv]
         change (ggLin (p := 3) M.model a).symm v = v

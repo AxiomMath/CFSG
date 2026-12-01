@@ -14,32 +14,39 @@ open Equiv MulAction Subgroup
 open scoped Pointwise
 
 theorem pow_dvd_pow_padicValNat {p k N : ℕ} [Fact p.Prime] (hN : N ≠ 0) (h : p ^ k ∣ N) :
-    p ^ k ∣ p ^ padicValNat p N :=
-  pow_dvd_pow p ((padicValNat_dvd_iff_le hN).mp h)
+    p ^ k ∣ p ^ padicValNat p N := by
+  rw [Nat.padicValNat_def]
+  exact pow_dvd_pow p ((multiplicity_dvd_iff_le hN).mp h)
 
 theorem padicValNat_prod {p : ℕ} [Fact p.Prime] {ι : Type*} (s : Finset ι) {g : ι → ℕ}
     (hg : ∀ i ∈ s, g i ≠ 0) :
     padicValNat p (s.prod g) = s.sum fun i => padicValNat p (g i) := by
   classical
+  simp only [Nat.padicValNat_def]
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha,
-        padicValNat.mul (hg a (Finset.mem_insert_self a s))
+        Nat.multiplicity_mul (hg a (Finset.mem_insert_self a s))
           (Finset.prod_ne_zero_iff.mpr fun i hi => hg i (Finset.mem_insert_of_mem hi)),
         ih fun i hi => hg i (Finset.mem_insert_of_mem hi)]
 
 theorem padicValNat_two_factorial_le {m : ℕ} (hm : m ≠ 0) :
     padicValNat 2 m.factorial ≤ m - 1 := by
-  have h := padicValNat_factorial_lt_of_ne_zero 2 hm
+  rw [Nat.padicValNat_def]
+  have h := multiplicity_factorial_lt_of_ne_zero (p := 2) hm
   omega
 
 theorem padicValNat_two_factorial_two_pow (a : ℕ) :
     padicValNat 2 (2 ^ a).factorial = 2 ^ a - 1 := by
   induction a with
-  | zero => simp
+  | zero => simp [Nat.padicValNat_def]
   | succ a ih =>
-      rw [pow_succ, Nat.mul_comm (2 ^ a) 2, padicValNat_factorial_mul (n := 2 ^ a), ih]
+      have ih' : multiplicity 2 (2 ^ a).factorial = 2 ^ a - 1 := by
+        rw [← Nat.padicValNat_def]
+        exact ih
+      rw [Nat.padicValNat_def, pow_succ, Nat.mul_comm (2 ^ a) 2,
+        multiplicity_factorial_mul (p := 2) (n := 2 ^ a), ih']
       have h : 1 ≤ 2 ^ a := Nat.one_le_two_pow
       omega
 
@@ -48,11 +55,15 @@ theorem padicValNat_two_factorial_add_le (x y : ℕ) :
   have hdvd : x.factorial * y.factorial ∣ (x + y).factorial :=
     Nat.factorial_mul_factorial_dvd_factorial_add x y
   have hxy : (x + y).factorial ≠ 0 := Nat.factorial_ne_zero (x + y)
-  have h2 : 2 ^ (padicValNat 2 x.factorial + padicValNat 2 y.factorial) ∣
+  have h2 : 2 ^ (multiplicity 2 x.factorial + multiplicity 2 y.factorial) ∣
       (x + y).factorial := by
     rw [pow_add]
-    exact dvd_trans (mul_dvd_mul pow_padicValNat_dvd pow_padicValNat_dvd) hdvd
-  exact (padicValNat_dvd_iff_le hxy).mp h2
+    exact dvd_trans
+      (mul_dvd_mul (pow_multiplicity_dvd 2 x.factorial) (pow_multiplicity_dvd 2 y.factorial))
+      hdvd
+  have h := (multiplicity_dvd_iff_le hxy).mp h2
+  simp only [Nat.padicValNat_def]
+  exact h
 
 theorem two_mul_padicValNat_two_factorial_lt {m : ℕ} (hm : m ≠ 0) :
     2 * padicValNat 2 m.factorial < padicValNat 2 (2 * m).factorial := by
@@ -63,13 +74,14 @@ theorem two_mul_padicValNat_two_factorial_lt {m : ℕ} (hm : m ≠ 0) :
     have h := Nat.choose_mul_factorial_mul_factorial (n := 2 * m) (k := m) (by omega)
     have h2m : 2 * m - m = m := by omega
     rwa [h2m] at h
-  have hval : padicValNat 2 (2 * m).factorial =
-      padicValNat 2 ((2 * m).choose m) + padicValNat 2 m.factorial +
-        padicValNat 2 m.factorial := by
+  have hval : multiplicity 2 (2 * m).factorial =
+      multiplicity 2 ((2 * m).choose m) + multiplicity 2 m.factorial +
+        multiplicity 2 m.factorial := by
     rw [← hchoose]
-    rw [padicValNat.mul (Nat.mul_ne_zero hchne hmf) hmf, padicValNat.mul hchne hmf]
-  have hc : 1 ≤ padicValNat 2 ((2 * m).choose m) :=
-    one_le_padicValNat_of_dvd hchne (Nat.two_dvd_centralBinom_of_one_le hmpos)
+    rw [Nat.multiplicity_mul (Nat.mul_ne_zero hchne hmf) hmf, Nat.multiplicity_mul hchne hmf]
+  have hc : 1 ≤ multiplicity 2 ((2 * m).choose m) :=
+    one_le_multiplicity_of_dvd hchne (Nat.two_dvd_centralBinom_of_one_le hmpos)
+  simp only [Nat.padicValNat_def]
   rw [hval]
   omega
 
@@ -95,8 +107,9 @@ theorem card_eq_of_not_two_dvd_index {R : Subgroup (Perm Ω)} (hR : IsPGroup 2 R
     rw [h, mul_zero] at hcard
     exact Nat.factorial_ne_zero _ hcard.symm
   have hval : padicValNat 2 (Nat.card Ω).factorial = k := by
-    rw [← hcard, hk, padicValNat.mul (pow_ne_zero k (by norm_num)) hindex,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hRi, add_zero]
+    rw [Nat.padicValNat_def, ← hcard, hk,
+      Nat.multiplicity_mul (pow_ne_zero k (by norm_num)) hindex,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hRi, add_zero]
   rw [hk, hval]
 
 omit [DecidableEq Ω] in
@@ -112,7 +125,8 @@ theorem not_two_dvd_index_of_dvd_card {R : Subgroup (Perm Ω)} (hR : IsPGroup 2 
       rw [pow_succ]
       exact Nat.mul_dvd_mul (by rw [heq]) h2dvd
     rwa [hcard] at h1
-  exact pow_succ_padicValNat_not_dvd (Nat.factorial_ne_zero _) hcontra
+  rw [Nat.padicValNat_def] at hcontra
+  exact pow_succ_multiplicity_not_dvd (Nat.factorial_ne_zero _) hcontra
 
 theorem two_mul_card_dvd_of_le_alternatingGroup (h2 : 2 ≤ Nat.card Ω)
     {R : Subgroup (Perm Ω)} (hRA : R ≤ alternatingGroup Ω) (hR : IsPGroup 2 R) :
@@ -145,10 +159,11 @@ theorem two_mul_card_eq_of_not_two_dvd_relIndex (h2 : 2 ≤ Nat.card Ω)
     rw [h, mul_zero] at h2card
     exact Nat.factorial_ne_zero _ h2card.symm
   have hval : padicValNat 2 (Nat.card Ω).factorial = k + 1 := by
-    rw [← h2card, hk,
-      padicValNat.mul (Nat.mul_ne_zero (by norm_num) (pow_ne_zero k (by norm_num))) hrel,
-      padicValNat.mul (by norm_num) (pow_ne_zero k (by norm_num)), padicValNat_self,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hRi]
+    rw [Nat.padicValNat_def, ← h2card, hk,
+      Nat.multiplicity_mul (Nat.mul_ne_zero (by norm_num) (pow_ne_zero k (by norm_num))) hrel,
+      Nat.multiplicity_mul (by norm_num) (pow_ne_zero k (by norm_num)),
+      Nat.multiplicity_self (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hRi]
     omega
   have h2k : 2 * 2 ^ k = 2 ^ (k + 1) := by rw [pow_succ, mul_comm]
   rw [hk, hval, h2k]
@@ -174,7 +189,8 @@ theorem not_two_dvd_relIndex_of_dvd_two_mul_card (h2 : 2 ≤ Nat.card Ω)
       rw [pow_succ]
       exact Nat.mul_dvd_mul (by rw [heq]) hrel2
     rwa [h2card] at h1
-  exact pow_succ_padicValNat_not_dvd (Nat.factorial_ne_zero _) hcontra
+  rw [Nat.padicValNat_def] at hcontra
+  exact pow_succ_multiplicity_not_dvd (Nat.factorial_ne_zero _) hcontra
 
 omit [DecidableEq Ω] in
 theorem card_fiberSubgroup {ι : Type*} [Fintype ι] (f : Ω → ι) :

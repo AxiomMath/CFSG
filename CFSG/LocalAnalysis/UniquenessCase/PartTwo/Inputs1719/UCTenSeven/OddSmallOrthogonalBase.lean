@@ -306,7 +306,7 @@ private lemma smallOrth_pow_apply_smul {f : W ≃ₗ[K] W} {u : W} {c : K}
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, LinearEquiv.map_smul, h, smul_smul, pow_succ]
+    rw [pow_succ', mul_apply_eq_comp, ih, LinearEquiv.map_smul, h, smul_smul, pow_succ]
 
 theorem apply_eq_self_of_central_reflection (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}
     (hdim : finrank K W ≤ 4) (T : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q)) (u : W)
@@ -427,7 +427,7 @@ theorem apply_eq_self_of_central_reflection (hodd : Odd (Nat.card K)) {Q : Quadr
                 W ≃ₗ[K] W) u)
             = ((g ^ (j : ℕ) : TauCeti.QuadraticMap.orthogonalGroup Q) :
                 W ≃ₗ[K] W) u := by
-                rw [hsplit, Subgroup.coe_mul, LinearEquiv.mul_apply]
+                rw [hsplit, Subgroup.coe_mul, mul_apply_eq_comp]
           _ = c • (((g ^ (i : ℕ) : TauCeti.QuadraticMap.orthogonalGroup Q) :
                 W ≃ₗ[K] W) u) := by simpa [v] using hc
       have h2 : ((g ^ ((j : ℕ) - (i : ℕ)) : TauCeti.QuadraticMap.orthogonalGroup Q) :
@@ -515,9 +515,9 @@ private lemma smallOrth_stab_ker_polar_of_central (h2 : (2 : K) ≠ 0) {Q : Quad
     have hdu_neg : (ru : W ≃ₗ[K] W) ((d : W ≃ₗ[K] W) u) =
         -((d : W ≃ₗ[K] W) u) := by
       calc (ru : W ≃ₗ[K] W) ((d : W ≃ₗ[K] W) u)
-          = ((ru : W ≃ₗ[K] W) * (d : W ≃ₗ[K] W)) u := by rw [LinearEquiv.mul_apply]
+          = ((ru : W ≃ₗ[K] W) * (d : W ≃ₗ[K] W)) u := by rw [mul_apply_eq_comp]
         _ = ((d : W ≃ₗ[K] W) * (ru : W ≃ₗ[K] W)) u := by rw [hdcomm_lin]
-        _ = (d : W ≃ₗ[K] W) ((ru : W ≃ₗ[K] W) u) := by rw [LinearEquiv.mul_apply]
+        _ = (d : W ≃ₗ[K] W) ((ru : W ≃ₗ[K] W) u) := by rw [mul_apply_eq_comp]
         _ = (d : W ≃ₗ[K] W) (-u) := by
               rw [TauCeti.QuadraticMap.coe_reflectionOrthogonal,
                 TauCeti.QuadraticMap.reflection_apply_self]
@@ -592,7 +592,7 @@ private lemma smallOrth_orthExtend_comm_reflection {Q : QuadraticForm K W}
     rw [orthExtend_apply hc (φ : U ≃ₗ[K] U) xU xL]
     rw [map_add, hUfix_phi, hLneg]
     rw [sub_eq_add_neg]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hleft, hright]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hleft, hright]
 
 theorem eq_one_of_central_reflection (hodd : Odd (Nat.card K)) {Q : QuadraticForm K W}
     (hQ : (polarBilin Q).Nondegenerate) (T : Sylow 2 (TauCeti.QuadraticMap.orthogonalGroup Q))

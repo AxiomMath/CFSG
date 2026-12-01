@@ -271,8 +271,8 @@ theorem t5BaseAtC_nt_of_hybrid {t : StatedLieTag} {k e : ℕ} (hG2 : t ≠ .G2)
           intro c hcF hc1 hc
           have hcen : R''.map π ≤ Subgroup.centralizer ({π c} : Set ↥(inducedAutOn L)) := by
             rintro _ ⟨r, hr, rfl⟩
-            refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-            rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp (hc hr)]
+            exact Subgroup.mem_centralizer_singleton_iff.mpr
+              ((Subgroup.mem_centralizer_singleton_iff.mp (hc hr)).map π)
           exact (hlayer R'' hR'' (π c) hcF hc1 hcen).trans
             (le_iSup₂_of_le (π c) hcF (le_iSup_of_le hc1 le_rfl))
         rcases hP with hP | hP | hP

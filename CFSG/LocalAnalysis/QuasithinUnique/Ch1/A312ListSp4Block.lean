@@ -251,7 +251,7 @@ theorem det_blkSp_eq_one (H : Subgroup (StatedSp 2 K)) {m : ℕ} (σ : Fin m →
     (Matrix.detMonoidHom).comp ((blkSp H σ hσ h).comp (Subgroup.inclusion hNH))
   have hker : (φ.toHomUnits).ker = ⊤ := by
     rw [eq_top_iff, ← hN.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have hg : φ.toHomUnits g = 1 := by
     have : g ∈ (φ.toHomUnits).ker := by rw [hker]; exact Subgroup.mem_top g
     exact this

@@ -460,10 +460,10 @@ theorem fusionIsTI_of_main_726 (hc : Ctx726 G T L V H D)
     have hconj : ∀ a b : G, g⁻¹ * a * g = b → a = g * b * g⁻¹ := fun a b h => by
       rw [← h]; group
     rcases hD4 x hx with hx' | hx' | hx' | hx' <;> rcases hD4 y hy with hy' | hy' | hy' | hy' <;>
-      rw [hx', hy'] at hg <;> rw [hx', hy'] <;> (try rw [hx'] at hx1) <;> (try rw [hy'] at hy1)
+      rw [hx', hy'] at hg <;> rw [hx', hy']
     all_goals first
-      | exact absurd rfl hx1
-      | exact absurd rfl hy1
+      | exact absurd hx' hx1
+      | exact absurd hy' hy1
       | (refine ⟨1, Subgroup.one_mem _, ?_⟩; group; done)
       | exact absurd hg (hz_not g).1
       | exact absurd hg (hz_not g).2

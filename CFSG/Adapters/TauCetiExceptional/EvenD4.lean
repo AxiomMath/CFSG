@@ -4,7 +4,7 @@ public import CFSG.Adapters.TauCetiExceptional.EvenBlockEndgame
 public import CFSG.Adapters.TauCetiExceptional.EvenMono
 public import CFSG.Adapters.TauCetiExceptional.EvenInterface
 public import CFSG.Adapters.TauCetiExceptional.TwistedD4Push
-import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight
+import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight.Basic
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 

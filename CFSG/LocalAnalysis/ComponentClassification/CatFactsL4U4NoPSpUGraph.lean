@@ -288,16 +288,16 @@ theorem false_of_graph_symm (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4)
   obtain ⟨B, -, hBs, hBnd, Φ, -⟩ := hsymm rfl
   have : Module.Finite h.fixedField (conjFixed h (((1 : Kˣ) : K) • τ₀)) := finite_conjFixed
   set Q := LinearMap.BilinMap.toQuadraticMap B with hQ
-  have hle : TauCeti.BilinForm.isometryGroup B ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
+  have hle : LinearMap.BilinForm.isometryGroup B ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
     intro e he
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro x
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff] at he
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at he
     rw [hQ, LinearMap.BilinMap.toQuadraticMap_apply, LinearMap.BilinMap.toQuadraticMap_apply, he]
   have hc1 := card_eqLocus_le h hp2 hq ψ hψ
   have hc2 := card_eqLocus_le_commutingUnitary h ψ hψv
   have hc3 : Nat.card (commutingUnitary (stdHermForm h 4) τ₀) =
-      Nat.card (TauCeti.BilinForm.isometryGroup B) := Nat.card_congr Φ.toEquiv
+      Nat.card (LinearMap.BilinForm.isometryGroup B) := Nat.card_congr Φ.toEquiv
   have : Finite (conjFixed h (((1 : Kˣ) : K) • τ₀)) := Module.finite_of_finite h.fixedField
   have : Finite (conjFixed h (((1 : Kˣ) : K) • τ₀) ≃ₗ[h.fixedField]
       conjFixed h (((1 : Kˣ) : K) • τ₀)) :=

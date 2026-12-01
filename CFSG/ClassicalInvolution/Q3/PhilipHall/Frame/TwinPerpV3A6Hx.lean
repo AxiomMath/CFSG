@@ -74,7 +74,8 @@ theorem normalizes_and_comm_of_commutator {Y : Type} [Group Y] {D : Subgroup Y} 
       · right
         rw [hm, zpow_add, zpow_mul, hxo, one_zpow, one_mul, zpow_one]
     rcases hk with hk | hk
-    · rw [hk, commutatorElement_one_right, mul_one, one_mul]
+    · rw [hk, commutatorElement_one_right]
+      exact Commute.one_left x
     · rw [hk, commutatorElement_def, hxinv]
       have hd' : x * d * x ∈ D := by simpa [hxinv] using hnorm d hd
       have hsq' := hD _ (D.mul_mem hd' (D.inv_mem hd))
@@ -263,7 +264,7 @@ theorem ae6E3_elemAb_le (hE : V3AE6E n) (hC : V3AE6EComm n) {h : Y}
   · obtain ⟨htP, hτP⟩ := t_tau_mem_ae6P H fr
     have hhc : h * t * h⁻¹ = t := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hhC
-      rw [hhC, mul_inv_cancel_right]
+      rw [Commute.eq hhC, mul_inv_cancel_right]
     have hxP : x ∈ ae6P Ω[R] t := conj_mem_ae6P hinv hhc hτP
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ (rfl | rfl | rfl)

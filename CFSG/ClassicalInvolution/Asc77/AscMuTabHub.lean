@@ -338,7 +338,7 @@ theorem La_neg_one_comm (h2 : (2 : K) ≠ 0) {a b q h : K} (hab : a * a + b * b 
     (S.hubFrame h2 hab hq).La (-1) * (S.stdFrame h2 hh).La (-1) =
       (S.stdFrame h2 hh).La (-1) * (S.hubFrame h2 hab hq).La (-1) := by
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, hub_La_neg_one, std_La_neg_one, D_comm]
+  simp only [mul_apply_eq_comp, hub_La_neg_one, std_La_neg_one, D_comm]
 
 end Sys
 

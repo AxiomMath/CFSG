@@ -80,7 +80,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 private theorem exists_sub_one {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (e : M ≃ₗ[ZMod 2] M) : ∃ N : M →ₗ[ZMod 2] M, ∀ u, N u = e u - u :=
   ⟨(e : M →ₗ[ZMod 2] M) - 1, fun u => by
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]⟩
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]⟩
 
 private theorem finrank_map_le_add_one [FiniteDimensional (ZMod 2) V] (f : V →ₗ[ZMod 2] V)
     {W W' : Submodule (ZMod 2) V} (hW : W ≤ W')
@@ -344,8 +344,8 @@ private theorem mem_Cbar_and_fix {y : S.O} (hy : y ∈ S.Mbar) {c : D.Cbar}
   have hkaC : ((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
       ((D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (a : S.Qt)) =
       (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (a : S.Qt) := by
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hck, Subgroup.coe_mul,
-      LinearEquiv.mul_apply, haC]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hck, Subgroup.coe_mul,
+      mul_apply_eq_comp, haC]
   have hcs_le : ∀ p' : Vt S D.g D.t, D.cs ((ZMod 2) ∙ p') ≤
       Submodule.span (ZMod 2)
         ({(p' : S.Qt), (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (p' : S.Qt)} : Set S.Qt) := by
@@ -401,8 +401,8 @@ private theorem mem_Cbar_and_fix {y : S.O} (hy : y ∈ S.Mbar) {c : D.Cbar}
       have hkpC : ((c : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (p : S.Qt)) =
           (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (p : S.Qt) := by
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hck, Subgroup.coe_mul,
-          LinearEquiv.mul_apply, hpC]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hck, Subgroup.coe_mul,
+          mul_apply_eq_comp, hpC]
       have hya : ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) (p : S.Qt)) ∈
           Submodule.span (ZMod 2)
             ({(p : S.Qt), (D.k : S.Qt ≃ₗ[ZMod 2] S.Qt) (p : S.Qt)} : Set S.Qt) := by

@@ -263,7 +263,7 @@ theorem ftc7_comm_swap3 {R : Subgroup (Perm β)} {E : Subgroup (Perm β)}
     refine ⟨?_, fun z hz => ?_⟩
     · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
         Equiv.Perm.sign_swap had]
-      all_goals first | exact Int.units_mul_self _
+      exact Int.units_mul_self _
     · have hza : z ≠ a := by
         rintro rfl
         exact hz ha

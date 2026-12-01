@@ -166,8 +166,7 @@ theorem not_m11_of_twoQuasisimple
   have hz' : orderOf (π z) = 2 := orderOf_mk_eq_two (odd_card_pPrimeCore_two K) hz
   have hH : J.map π ≤ centralizer {π z} := by
     rintro _ ⟨j, hj, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp
-      (hJz hj)]
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp (hJz hj)).map π)
   let φ : ↥J →* ↥(J.map π) := (π.comp J.subtype).codRestrict _ (fun j => ⟨j, j.2, rfl⟩)
   have hφ : Function.Surjective φ := by
     rintro ⟨_, ⟨j, hj, rfl⟩⟩

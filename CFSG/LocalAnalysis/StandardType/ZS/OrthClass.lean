@@ -18,7 +18,7 @@ variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U
 private theorem zs_isIsom_mul {Q : QuadraticForm (ZMod p) U} {g h : U ≃ₗ[ZMod p] U}
     (hg : IsIsom p Q g) (hh : IsIsom p Q h) : IsIsom p Q (g * h) := by
   intro v
-  rw [LinearEquiv.mul_apply, hg, hh]
+  rw [mul_apply_eq_comp, hg, hh]
 
 private theorem zs_isIsom_inv {Q : QuadraticForm (ZMod p) U} {g : U ≃ₗ[ZMod p] U}
     (hg : IsIsom p Q g) : IsIsom p Q g⁻¹ := by

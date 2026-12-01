@@ -52,11 +52,13 @@ theorem e81InvAt_of_mulEquiv (φ : X ≃* Y) (h : E81InvAt Y) : E81InvAt X := by
     constructor
     · rintro ⟨x, ⟨hxB, hxc⟩, rfl⟩
       refine ⟨⟨x, hxB, rfl⟩, ?_⟩
-      rw [← hφt, ← map_mul, ← map_mul, hxc]
+      rw [← hφt]
+      exact hxc.map φ.toMonoidHom
     · rintro ⟨⟨x, hxB, rfl⟩, hxc⟩
       refine ⟨x, ⟨hxB, ?_⟩, rfl⟩
       apply φ.injective
-      rw [map_mul, map_mul, hφt, hxc]
+      rw [map_mul, map_mul, hφt]
+      exact hxc.eq
 
 theorem exists_inv_of_map_conj {D : Subgroup X} (g : X) {t : X}
     (htN : t ∈ Subgroup.normalizer (D : Set X)) (ht1 : t ≠ 1) (ht2 : t ^ 2 = 1)
@@ -92,7 +94,7 @@ theorem exists_inv_of_map_conj {D : Subgroup X} (g : X) {t : X}
       rw [map_mul, map_mul, hxc]
     · rintro ⟨x, ⟨hxD, hxc⟩, rfl⟩
       refine ⟨⟨x, hxD, rfl⟩, ?_⟩
-      rw [← map_mul, ← map_mul, hxc]
+      exact hxc.map φ.toMonoidHom
 
 end General
 

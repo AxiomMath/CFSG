@@ -31,7 +31,7 @@ theorem Good429.of_map {C : Subgroup S} (f : S →* G') (hf : Function.Injective
   have hmap := hKs.map hsurj
   have heq : (K.subgroupOf C).map (eC : C →* C.map f) = (K.map f).subgroupOf (C.map f) := by
     ext ⟨y, hy⟩
-    simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, _root_.MonoidHom.coe_ofClass]
+    simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MonoidHom.coe_ofClass]
     constructor
     · rintro ⟨x, hxK, hxy⟩
       refine ⟨x, hxK, ?_⟩
@@ -49,7 +49,7 @@ theorem map_centralizer_singleton (f : S →* G') (hf : Function.Injective f) (s
     MonoidHom.mem_range]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨by rw [← map_mul, ← map_mul, hx], x, rfl⟩
+    exact ⟨hx.map f, x, rfl⟩
   · rintro ⟨hy, x, rfl⟩
     refine ⟨x, hf ?_, rfl⟩
     rw [map_mul, map_mul]

@@ -214,7 +214,7 @@ theorem false_of_ff_res (h11 : C25_11 p f) (hres : RES25 p f) {G : Type} [Group 
   let _ : CommGroup (GaloisField p f ≃+* GaloisField p f) := ringAutCommGroup _
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have ht'z : t' * z = z * t' := t'_comm_z h
   have ht'C : t' ∈ C := (hmemC t').mpr ht'z
   have hSC : (S : Subgroup G) ≤ C := fun s hs => (hmemC s).mpr (hyp.hzS s hs)

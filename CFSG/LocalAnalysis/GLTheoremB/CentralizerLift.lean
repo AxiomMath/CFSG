@@ -116,12 +116,16 @@ theorem barX_inf_centralizer {p : ℕ} (hp : p.Prime) {M L : Subgroup G} {d : G}
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨hxL, hxd⟩ := (Subgroup.mem_subgroupOf).1 hx
     refine ⟨⟨x, (Subgroup.mem_subgroupOf).2 hxL, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have h1 : (x : G) * d = d * x := Subgroup.mem_centralizer_singleton_iff.1 hxd
+    have h1 : (x : G) * d = d * x := (Subgroup.mem_centralizer_singleton_iff.1 hxd).eq
     have h2 : x * (⟨d, hdM⟩ : ↥M) = ⟨d, hdM⟩ * x := Subtype.ext h1
+    show (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) x *
+        (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) ⟨d, hdM⟩ =
+      (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) ⟨d, hdM⟩ *
+        (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) x
     rw [← map_mul, ← map_mul, h2]
   · rintro z ⟨⟨y, hy, rfl⟩, hz⟩
     have hylL : (y : G) ∈ L := (Subgroup.mem_subgroupOf).1 hy
-    have hz' := Subgroup.mem_centralizer_singleton_iff.1 hz
+    have hz' := (Subgroup.mem_centralizer_singleton_iff.1 hz).eq
     set N : Subgroup G := GLAPPrimeCoreOf p M with hN
     have hcomm : d * (y : G) * d⁻¹ * (y : G)⁻¹ ∈ N := by
       have h1 : (⟨d, hdM⟩ : ↥M) * y * (⟨d, hdM⟩ : ↥M)⁻¹ * y⁻¹ ∈ GLAPPrimeCore p ↥M := by

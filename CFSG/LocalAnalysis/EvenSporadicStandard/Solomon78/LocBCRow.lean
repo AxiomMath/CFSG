@@ -116,7 +116,7 @@ theorem co1_outModel : Nonempty (OutRowModel (GA : Subgroup GL24) co1E co1Phi tw
     z_not_conj := hnc
     D_fuse := twoCentralFused_of_sylow hSD hS hSfuse }⟩
   · intro y
-    rw [co1E, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [co1E, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   · exact Odd.of_dvd_nat (by decide : Odd 5) (orderOf_dvd_of_pow_eq_one
       (Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact co1A_pow')))
   · exact Odd.of_dvd_nat (by decide : Odd 5) (orderOf_dvd_of_pow_eq_one

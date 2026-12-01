@@ -171,7 +171,7 @@ theorem ggOrth_caseA4
     intro i w
     have hc := hkerC φ hφ _ (ε ((CoxeterMatrix.A 4).simple i)).property
     have h := congrArg (fun φ' => ggLin (p := 3) ι φ' w) hc
-    simp only [map_mul, LinearEquiv.mul_apply] at h
+    simp only [map_mul, mul_apply_eq_comp] at h
     exact h.symm
   have hfix0 : ∀ φ : ↥St, ggLin (p := 3) ι (φ : MulAut ↥Bs) w0 = w0 := fun φ =>
     (ggLin_fix_iff (p := 3) ι (φ : MulAut ↥Bs) ⟨x, hx⟩).mp ((hStmem _).mp φ.2).2

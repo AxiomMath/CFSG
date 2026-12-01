@@ -20,7 +20,7 @@ theorem ggF4_map_centralizer_singleton (hψ : Function.Injective ψ) (b : U) :
   constructor
   · rintro ⟨u, hu, rfl⟩
     refine ⟨⟨u, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hu]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hu).map ψ
   · rintro ⟨⟨u, rfl⟩, hx⟩
     refine ⟨u, Subgroup.mem_centralizer_singleton_iff.mpr (hψ ?_), rfl⟩
     rw [map_mul, map_mul]

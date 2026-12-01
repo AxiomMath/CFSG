@@ -36,7 +36,7 @@ private theorem ggSmallD2_hdisp {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
   · intro v
     simp
   · rintro x y hx hy hpx hpy v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h1 : x (y v) - y v ∈ T := hpx (y v)
     have h2 : y v - v ∈ T := hpy v
     have h3 : x (y v) - v = (x (y v) - y v) + (y v - v) := by abel

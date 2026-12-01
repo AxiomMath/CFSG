@@ -241,7 +241,7 @@ theorem map_lvlU_top_eq_rootRad7 :
 theorem rootRad7_apply_w0 [CharP K 2] {u : V K ≃ₗ[K] V K} (hu : u ∈ rootRad7 K) :
     u (w0 : V K) = w0 := by
   refine Subgroup.closure_induction (p := fun u _ => u (w0 : V K) = w0) ?_ rfl
-    (fun x y _ _ hx hy => by rw [LinearEquiv.mul_apply, hy, hx])
+    (fun x y _ _ hx hy => by rw [mul_apply_eq_comp, hy, hx])
     (fun x _ hx => by
       rw [LinearEquiv.coe_inv]
       conv_lhs => rw [← hx]

@@ -117,8 +117,9 @@ theorem kFactFieldAutEven_of_props
         have hvle : padicValNat r (lieOrderNumerator t n (2 ^ f₀)) ≤
             padicValNat r (lieOrderDivisor t n (2 ^ f₀)) +
               padicValNat r (Nat.card (fixedSubgroup α)) := by
-          rw [← padicValNat.mul hD0 hCne]
-          exact padicValNat_le_of_dvd' hr (mul_ne_zero hD0 hCne) hLBt
+          have h := padicValNat_le_of_dvd' hr (mul_ne_zero hD0 hCne) hLBt
+          simp only [Nat.padicValNat_def] at h ⊢
+          rwa [Nat.multiplicity_mul hD0 hCne] at h
         exact closure_eq_top_of_overgroupPrime α T hr (fun Y hTY hY => by
           have := hrloc T Y hT hTY hY
           omega)

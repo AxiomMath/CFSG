@@ -413,7 +413,7 @@ theorem mem_statedSp_glDiag {a b c e : K} (hac : a * c = 1) (hbe : b * e = 1)
   ext i j
   rw [mul_diagonal, diagonal_mul]
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [fromBlocks, one_apply, hac, hbe, mul_comm c a, mul_comm e b]
+    simp [fromBlocks, hac, hbe, mul_comm c a, mul_comm e b]
 
 theorem exists_scalar_of_mk_eq_pow_sp {x y : StatedSp 2 K} {k : ℕ}
     (h : (QuotientGroup.mk y : StatedProj (StatedSp 2 K)) =

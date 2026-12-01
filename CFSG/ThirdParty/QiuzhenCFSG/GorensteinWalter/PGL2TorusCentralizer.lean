@@ -301,7 +301,7 @@ public theorem pgl2_split_torus_centralizer_data
           simp [a, b, c, d, wGL, diagGL, ha0, hd0,
             Matrix.GeneralLinearGroup.scalar, Matrix.mul_apply,
             Matrix.vecMul, Fin.sum_univ_two, div_eq_mul_inv]
-        all_goals field_simp [b, hb_ne]
+        field_simp [b, hb_ne]
       let k : Kˣ := Units.mk0 (c / b) (div_ne_zero hc_ne hb_ne)
       have hmk' : Matrix.ProjGenLinGroup.mk A =
           w * torus k := by
@@ -438,7 +438,7 @@ public theorem pgl2_nonsplit_torus_centralizer_data
     subst h
     exact hlam IsSquare.zero
   let _ : Fact (Irreducible (X ^ 2 - C lam : K[X])) := ⟨
-    (X_pow_sub_C_irreducible_iff_of_prime (K := K) Nat.prime_two).2 (by
+    (irreducible_X_pow_sub_C_iff_of_prime (K := K) Nat.prime_two).2 (by
       intro b hb
       exact hlam ⟨b, by simpa [pow_two] using hb.symm⟩)⟩
   let f : K[X] := X ^ 2 - C lam

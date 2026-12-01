@@ -204,8 +204,8 @@ theorem F_eq_top_of_mem {N : Subgroup FJ} [hN : N.Normal]
   exact F_eq_top_of ((hmem a).mpr ha) ((hmem b).mpr hb) ((hmem c).mpr hc)
 
 theorem F_perfect : commutator FJ = ⊤ := by
-  rw [← Abelianization.ker_of]
-  have hcomm : ∀ y z : Abelianization FJ, y * z = z * y := fun y z => mul_comm y z
+  rw [← Group.Abelianization.ker_of]
+  have hcomm : ∀ y z : Group.Abelianization FJ, y * z = z * y := fun y z => mul_comm y z
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := rels_F
   set c : FJ := ⟨uJ, mem_F.2.2⟩
   set b : FJ := ⟨x'J, mem_F.2.1⟩
@@ -215,9 +215,9 @@ theorem F_perfect : commutator FJ = ⊤ := by
   apply F_eq_top_of_mem
   right; right; right; left
   rw [MonoidHom.mem_ker, map_mul]
-  have kb : Abelianization.of b * Abelianization.of b = 1 := by rw [← map_mul, hb, map_one]
-  have kc : Abelianization.of c * Abelianization.of c = 1 := by rw [← map_mul, hc, map_one]
-  have k3 : (Abelianization.of c * Abelianization.of b) ^ 3 = 1 := by
+  have kb : Group.Abelianization.of b * Group.Abelianization.of b = 1 := by rw [← map_mul, hb, map_one]
+  have kc : Group.Abelianization.of c * Group.Abelianization.of c = 1 := by rw [← map_mul, hc, map_one]
+  have k3 : (Group.Abelianization.of c * Group.Abelianization.of b) ^ 3 = 1 := by
     rw [← map_mul, ← map_pow, hcb, map_one]
   rwa [mul_pow, eq_self_of_pow_odd kc 1, eq_self_of_pow_odd kb 1] at k3
 

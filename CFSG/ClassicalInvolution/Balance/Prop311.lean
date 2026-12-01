@@ -197,7 +197,7 @@ theorem exists_index_two_normal_of_lt [Finite X] {B P : Subgroup X} (hP : IsPGro
     constructor
     · intro hh
       obtain ⟨q, hq, rfl⟩ := (hmem h).mp hh
-      exact (hmem _).mpr ⟨b' * q * b'⁻¹, Subgroup.Normal.conj_mem inferInstance q hq b', rfl⟩
+      exact (hmem _).mpr ⟨b' * q * b'⁻¹, Subgroup.Normal.conj_mem q hq b', rfl⟩
     · intro hh
       obtain ⟨q, hq, hqh⟩ := (hmem _).mp hh
       have hh' : h = ((b'⁻¹ * q * b' : P) : X) := by
@@ -206,7 +206,7 @@ theorem exists_index_two_normal_of_lt [Finite X] {B P : Subgroup X} (hP : IsPGro
           _ = ((b'⁻¹ * q * b' : P) : X) := by rw [this]; rfl
       rw [hh']
       exact (hmem _).mpr ⟨b'⁻¹ * q * b', by
-        simpa using Subgroup.Normal.conj_mem inferInstance q hq b'⁻¹, rfl⟩
+        simpa using Subgroup.Normal.conj_mem q hq b'⁻¹, rfl⟩
   · have h2 : b' ^ 2 ∈ Q := by
       have := Subgroup.pow_index_mem Q b'
       rwa [hidx] at this

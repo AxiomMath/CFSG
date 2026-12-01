@@ -53,7 +53,7 @@ theorem centralizer_map_equiv {Q Y : Type} [Group Q] [Group Y] (ψ : Q ≃* Y) (
     exact h
   · rintro ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hx]
+    exact hx.map ψ
 
 theorem inf_normalizer_map {P Y : Type} [Group P] [Group Y] (φ : P →* Y) (hφ : Function.Injective φ)
     {C V : Subgroup P} {D : Subgroup Y} (hD : D = C.map φ) :

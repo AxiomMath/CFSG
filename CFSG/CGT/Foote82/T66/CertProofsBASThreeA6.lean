@@ -203,7 +203,7 @@ theorem basThreeA6_of_cases (hA6 : InvolAutA6Cases) :
           calc (x * y)⁻¹ * (δ x * δ y) = y⁻¹ * (x⁻¹ * δ x) * δ y := by group
             _ = (x⁻¹ * δ x) * y⁻¹ * δ y := by rw [← hc y⁻¹]
             _ = x⁻¹ * δ x * (y⁻¹ * δ y) := by group) }
-    have hker := Abelianization.commutator_subset_ker f
+    have hker := Group.Abelianization.commutator_le_ker f
     rw [show commutator Y = ⊤ from hperf] at hker
     obtain ⟨y, hy⟩ := hδ1
     have h1 := hker (Subgroup.mem_top y)
@@ -271,7 +271,7 @@ theorem basThreeA6_of_cases (hA6 : InvolAutA6Cases) :
       have hT := MonoidHom.transfer_eq_pow (A := ↥P) (MonoidHom.id ↥P) z₀ (fun k g₀ _ => by
         rw [mul_assoc, ((hcentral hz₀ g₀).pow_left k).eq, ← mul_assoc, inv_mul_cancel, one_mul])
       have hT1 : MonoidHom.transfer (A := ↥P) (MonoidHom.id ↥P) z₀ = 1 := by
-        have h := Abelianization.commutator_subset_ker
+        have h := Group.Abelianization.commutator_le_ker
           (MonoidHom.transfer (A := ↥P) (MonoidHom.id ↥P))
         rw [show commutator Y = ⊤ from hperf] at h
         exact h (Subgroup.mem_top z₀)

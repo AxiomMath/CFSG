@@ -224,7 +224,7 @@ theorem false_of_alternating_twelve_le {J : Type} [Group J] [Finite J] {m : ℕ}
       (Subgroup.card_dvd_of_le hF)
   obtain ⟨Q, hQ⟩ := Sylow.exists_subgroup_card_pow_prime 2 h7
   have hbound := card_le_of_isPGroup_fixedSubgroup hD hDm h2 (IsPGroup.of_card hQ)
-  rw [hQ, padicValNat.self (by norm_num : 1 < 2)] at hbound
+  rw [hQ, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)] at hbound
   norm_num at hbound
 
 theorem catSL2AlternatingBound (n : ℕ) : CatSL2AlternatingBound n := by

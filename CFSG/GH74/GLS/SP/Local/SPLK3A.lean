@@ -199,14 +199,13 @@ theorem k3_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
   have hmap : (centralizer ({a} : Set A)).map e.toMonoidHom = centralizer ({e a} : Set B) := by
     ext y
     rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
     constructor
     · intro h
       have := congrArg e h
       simpa using this
     · intro h
-      apply e.injective
-      simpa using h
+      exact e.injective (by simpa using h)
   exact ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
     (MulEquiv.subgroupCongr hmap)⟩
 

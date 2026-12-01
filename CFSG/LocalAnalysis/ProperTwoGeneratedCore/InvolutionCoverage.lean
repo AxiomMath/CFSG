@@ -59,7 +59,7 @@ theorem coset_involution_sign_obstruction
       rw [MonoidHom.mem_ker, map_mul, hminus, hnegative]
       norm_num
   have hqUsed : 0 < H.index := by rw [hindex]; omega
-  have hcommutator := Abelianization.commutator_subset_ker sign
+  have hcommutator := Group.Abelianization.commutator_le_ker sign
   exact ⟨sign, hnegative, inferInstance, hkernelIndex, hcommutator, hexcluded⟩
 
 theorem derived_involution_sylow_maximal_transfer

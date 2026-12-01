@@ -130,7 +130,7 @@ theorem autOn_eq_top_F4 (s : F8Setup T V L H γ γ' g)
   have hlt : F8.Dγ V (fsuV1 T V) H (g : G) < F8.Uγ V H (g : G) := by
     refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun he => ?_
     rw [he] at hmγ
-    simp [mIdx] at hmγ
+    simp [mIdx, padicValNat] at hmγ
   obtain ⟨δ, δ', k, y, sk, hyγ, -, hUδ, hUH, hDHk, hDδk⟩ :=
     C.h98.exists_symmetric_setup s (C.h98.not_Vγ_le_ballStab_of_lt s hlt)
   have hmγk : mIdx (F8.Uγ V H (k : G)) (F8.Dγ V (fsuV1 T V) H (k : G)) = 1 := by

@@ -25,7 +25,8 @@ theorem card_comap_centralizer_eq (κ : T →* X) (y : T) :
     intro g hg
     rw [hD, mem_centralizer_singleton_iff] at hg
     show κ g ∈ centralizer ({κ y} : Set X)
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [mem_centralizer_singleton_iff]
+    exact hg.map κ
   set D' : Subgroup ↥Γ := D.subgroupOf Γ with hD'
   let f : ↥Γ → T := fun g => (g : T) * y * (g : T)⁻¹
   have hf : ∀ a b : ↥Γ, f a = f b ↔ a⁻¹ * b ∈ D' := by

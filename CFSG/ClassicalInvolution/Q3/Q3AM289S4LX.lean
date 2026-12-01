@@ -48,7 +48,7 @@ theorem map_centralizer_le (ψ : K →* X) (a : K) :
     (Subgroup.centralizer ({a} : Set K)).map ψ ≤ Subgroup.centralizer ({ψ a} : Set X) := by
   rintro _ ⟨y, hy, rfl⟩
   have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy']
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hy'.map ψ)
 
 theorem sup_centralizer_eq_top_of_map (ψ : K →* X) (hψ : Function.Surjective ψ) {a b c : K}
     (h : Subgroup.centralizer ({a} : Set K) ⊔ Subgroup.centralizer ({b} : Set K) ⊔
@@ -187,7 +187,7 @@ theorem psi_z₀_eq [Finite K] (ψ : K →* X) (hψk : ψ.ker ≤ Subgroup.cente
   have hθgg : θ (r * r') * θ (r * r') = 1 := by rw [← map_mul, hgg, map_one]
   have hcc : c * c = 1 := by
     have h1 := LinearEquiv.congr_fun hθgg Fr.P.e
-    rw [LinearEquiv.mul_apply, hc, hc, smul_smul] at h1
+    rw [mul_apply_eq_comp, hc, hc, smul_smul] at h1
     have h2 : (c * c) • Fr.P.e = (1 : 𝔽₃) • Fr.P.e := by rw [one_smul]; exact h1
     exact smul_left_injective 𝔽₃ Fr.P.e_ne_zero h2
   rcases mul_self_eq_one_iff.mp hcc with h1 | h1
@@ -202,7 +202,7 @@ theorem psi_z₀_eq [Finite K] (ψ : K →* X) (hψk : ψ.ker ≤ Subgroup.cente
   · exfalso
     have e1 : ∀ v, Fr.La (-1) (Fr'.La (-1) v) = (-1 : 𝔽₃) • v := fun v => by
       have := hc v
-      rwa [map_mul, hθr, hθr', h1, LinearEquiv.mul_apply] at this
+      rwa [map_mul, hθr, hθr', h1, mul_apply_eq_comp] at this
     have e2 : ∀ w, Fr.La (-1) (Fr.La (-1) w) = w := fun w =>
       LinearEquiv.congr_fun (Frame.La_neg_one_mul_self Fr) w
     refine hopp Fr Fr' (LinearEquiv.ext fun v => ?_)

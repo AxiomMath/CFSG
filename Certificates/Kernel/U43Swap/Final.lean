@@ -80,7 +80,7 @@ theorem map_cent (y : X₀) : (SwC ⊓ Subgroup.centralizer ({y} : Set X₀)).ma
   · rintro ⟨z, hz, rfl⟩
     obtain ⟨hzC, hzy⟩ := Subgroup.mem_inf.1 hz
     refine Subgroup.mem_inf.2 ⟨psi_mem_H4 hzC, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hzy]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hzy).map psi
   · intro hx
     obtain ⟨hxH, hxy⟩ := Subgroup.mem_inf.1 hx
     obtain ⟨z, hz, rfl⟩ := exists_of_mem_H4 hxH

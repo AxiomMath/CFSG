@@ -75,7 +75,7 @@ private theorem conj_esc2 (π : Perm (Fin 6)) : π⁻¹ * esc2 π * π = esc2 1 
 private theorem mem_alt_of_eq {π a b : Perm (Fin 6)} (h : a = π * b * π⁻¹)
     (hb : b ∈ alternatingGroup (Fin 6)) : a ∈ alternatingGroup (Fin 6) := by
   rw [h]
-  exact Subgroup.Normal.conj_mem inferInstance b hb π
+  exact Subgroup.Normal.conj_mem b hb π
 
 theorem sig1_mem_alternatingGroup (π : Perm (Fin 6)) : sig1 π ∈ alternatingGroup (Fin 6) :=
   mem_alt_of_eq (sig1_eq π) (by rw [mem_alternatingGroup]; decide +kernel)
@@ -247,7 +247,7 @@ theorem eq_of_mem_cent1 (π : Perm (Fin 6)) {σ : ↥(alternatingGroup (Fin 6))}
     congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hσ)
   have hs : sign (π⁻¹ * (σ : Perm (Fin 6)) * π) = 1 := by
     rw [← mem_alternatingGroup]
-    have := Subgroup.Normal.conj_mem inferInstance (σ : Perm (Fin 6)) σ.2 π⁻¹
+    have := Subgroup.Normal.conj_mem (σ : Perm (Fin 6)) σ.2 π⁻¹
     rwa [inv_inv] at this
   have hc' : π⁻¹ * (σ : Perm (Fin 6)) * π * sig1 1 =
       sig1 1 * (π⁻¹ * (σ : Perm (Fin 6)) * π) := by

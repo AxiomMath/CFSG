@@ -56,7 +56,7 @@ theorem comm_mem_of_mem_thetaQuotCentralizer {Λ : Subgroup Y} (hΛ : Λ.IsSubno
   rw [aschbacherSolvableCore_eq_subgroupOf Nat.prime_three hΛ, Subgroup.mem_subgroupOf] at h2
   change (x * m * x⁻¹)⁻¹ * m ∈ aschbacherSolvableCore 3 Y at h2
   have h4 : m * ((x * m * x⁻¹)⁻¹ * m)⁻¹ * m⁻¹ ∈ aschbacherSolvableCore 3 Y :=
-    Subgroup.Normal.conj_mem inferInstance _ ((aschbacherSolvableCore 3 Y).inv_mem h2) m
+    Subgroup.Normal.conj_mem _ ((aschbacherSolvableCore 3 Y).inv_mem h2) m
   have h5 : m * ((x * m * x⁻¹)⁻¹ * m)⁻¹ * m⁻¹ = x * m * x⁻¹ * m⁻¹ := by group
   rwa [h5] at h4
 
@@ -152,7 +152,7 @@ theorem false_of_acts {J : Type} [Group J] (hJ : J2Facts J) (hK9 : K9For J)
     (solvable_prime_complement_core_characterization (H := Y) Nat.prime_three).1
   have hker0 : θY.subgroupOf M ≤ φ.ker :=
     hJ.le_ker_of_normalizes M θY hθsol
-      (fun m _ k hk => Subgroup.Normal.conj_mem inferInstance k hk m) φ hφ
+      (fun m _ k hk => Subgroup.Normal.conj_mem k hk m) φ hφ
   let φ' : ↥(M.subgroupOf Λ) →* J := φ.comp (Subgroup.subgroupOfEquivOfLe hMΛ).toMonoidHom
   have hφ' : Function.Surjective φ' := hφ.comp (Subgroup.subgroupOfEquivOfLe hMΛ).surjective
   have hker : ((QuotientGroup.mk' θΛ).subgroupMap (M.subgroupOf Λ)).ker ≤ φ'.ker := by
@@ -196,7 +196,7 @@ theorem false_of_two_points {J : Type} [Group J] (hJ : J2Facts J) (hK9 : K9For J
   have crit : (∀ m : M, (d : Y) * m * (d : Y)⁻¹ * (m : Y)⁻¹ ∈ aschbacherSolvableCore 3 Y) →
       False := fun hcomm =>
     hφd (hJ.eq_one_of_commutators_mem M (aschbacherSolvableCore 3 Y) hθsol
-      (fun m _ k hk => Subgroup.Normal.conj_mem inferInstance k hk m) φ hφ ⟨d, hdM⟩ hcomm)
+      (fun m _ k hk => Subgroup.Normal.conj_mem k hk m) φ hφ ⟨d, hdM⟩ hcomm)
   have hΛeq : Λ₁ = Λ₂ := by
     by_contra hne
     exact crit fun m => comm_mem_of_ne Nat.prime_three hΛ₂ hΛ₁ (Ne.symm hne) (hMΛ₂ hdM')

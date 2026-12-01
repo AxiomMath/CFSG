@@ -63,9 +63,9 @@ theorem pCore_range_eq_bot_of_irreducible {V : Type*} [AddCommGroup V] [Module (
       have := (pCore_normal (p := 2) (G := ρ.range)).conj_mem g hg (⟨ρ g', g', rfl⟩ : ρ.range)⁻¹
       simpa using this
     have h := hw _ hconj
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply] at h
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp] at h
     have h' := congrArg (ρ g') h
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel] at h'
+    rw [← mul_apply_eq_comp, mul_inv_cancel] at h'
     exact h'
   have hWne : W ≠ ⊥ := by
     have hmod := IsPGroup.card_modEq_card_fixedPoints (pCore_isPGroup (p := 2) (G := ρ.range)) V
@@ -168,16 +168,16 @@ theorem commutator_le_of_chief_factor [Finite H] [Group.IsSolvable H] (h3 : ¬ 3
       clear hb
       have hinv : (ρ a)⁻¹ v = v := by
         conv_lhs => rw [← h]
-        rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, inv_mul_cancel]
         rfl
       show (ρ a ^ n) v = v
       induction n using Int.induction_on with
       | zero => rfl
       | succ n ih =>
-        rw [zpow_add_one, LinearEquiv.mul_apply, h]
+        rw [zpow_add_one, mul_apply_eq_comp, h]
         exact ih
       | pred n ih =>
-        rw [zpow_sub_one, LinearEquiv.mul_apply, hinv]
+        rw [zpow_sub_one, mul_apply_eq_comp, hinv]
         exact ih
     have hle2 : Nat.card (Additive (GroupTheory.SteinbergBK.chiefQuot X Y)) ≤ 2 * Nat.card F := by
       by_cases hallF : ∀ v, v ∈ F

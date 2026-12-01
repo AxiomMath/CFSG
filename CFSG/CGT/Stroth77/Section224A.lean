@@ -799,11 +799,11 @@ theorem action_rho_a_of_family_one_two (Z : StrothDatum X)
       simpa using Type111.rho_a 0
   | _ =>
       exfalso
-      simp [StrothTypeIndex.k, Type120.k,
+      dsimp [StrothTypeIndex.k, Type120.k,
         Type121.k, Type130.k, Type131.k, Type200.k, Type201.k, Type210.k, Type211.k,
         Type220.k, Type221.k, Type230.k, Type231.k, Type300.k, Type310.k, Type32x.k,
-        Type321.k, Type331.k] at hk0 hk1
-      try omega
+        Type320.k, Type330.k, Type321.k, Type331.k] at hk0 hk1
+      omega
 
 theorem action_rho_b_of_family_one_two (Z : StrothDatum X)
     (hrel : Z.τ.m + 1 = Z.τ.n) (hm : Z.τ.m = 2) :
@@ -841,11 +841,11 @@ theorem action_rho_b_of_family_one_two (Z : StrothDatum X)
       exact Type111.rho_b 0
   | _ =>
       exfalso
-      simp [StrothTypeIndex.k, Type120.k,
+      dsimp [StrothTypeIndex.k, Type120.k,
         Type121.k, Type130.k, Type131.k, Type200.k, Type201.k, Type210.k, Type211.k,
         Type220.k, Type221.k, Type230.k, Type231.k, Type300.k, Type310.k, Type32x.k,
-        Type321.k, Type331.k] at hk0 hk1
-      try omega
+        Type320.k, Type330.k, Type321.k, Type331.k] at hk0 hk1
+      omega
 
 theorem mhoOne_eq_closure_sq_of_two (Z : StrothDatum X) :
     mhoOne Z.D = Subgroup.closure
@@ -916,11 +916,11 @@ theorem action_u_a_of_family_one_two (Z : StrothDatum X)
       simpa using Type111.u_a 0
   | _ =>
       exfalso
-      simp [StrothTypeIndex.k, Type120.k,
+      dsimp [StrothTypeIndex.k, Type120.k,
         Type121.k, Type130.k, Type131.k, Type200.k, Type201.k, Type210.k, Type211.k,
         Type220.k, Type221.k, Type230.k, Type231.k, Type300.k, Type310.k, Type32x.k,
-        Type321.k, Type331.k] at hk0 hk1
-      try omega
+        Type320.k, Type330.k, Type321.k, Type331.k] at hk0 hk1
+      omega
 
 
 theorem A_eq_mhoOne_of_two (Z : StrothDatum X) (hk : ∀ i, 2 ≤ Z.τ.k i)

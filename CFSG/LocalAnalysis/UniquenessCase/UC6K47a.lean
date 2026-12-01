@@ -210,7 +210,7 @@ theorem exists_fixed_vector_uc6 (σ : E →* Module.End (ZMod 2) V) (hE : Odd (N
     | zero => intro v hv; simpa using hv
     | succ i ih =>
       intro v hv
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hWT _ (ih v hv)
   have hNDW : ∀ v ∈ W, ND v ∈ W := by
     intro v hv
@@ -224,7 +224,7 @@ theorem exists_fixed_vector_uc6 (σ : E →* Module.End (ZMod 2) V) (hE : Odd (N
   have hid := congrArg (fun f : Module.End (ZMod 2) V => f w)
     (frobenius_identity_uc6 σ hE T α r hr hTα hfix)
   rw [← hND] at hid
-  simp only [LinearMap.sum_apply, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp only [LinearMap.sum_apply, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.sub_apply] at hid
   have hzero : nrmAll σ (ND w - w) = 0 := hW0 _ (W.sub_mem (hNDW w hwW) hwW)
   rw [hzero, add_zero] at hid
@@ -275,13 +275,13 @@ theorem nrmOp_eq_zero_of_fixed_uc6 (σ : E →* Module.End (ZMod 2) V) {q : ℕ}
     induction n using Int.induction_on with
     | zero => simp
     | succ i ih =>
-      rw [zpow_add_one, map_mul, Module.End.mul_apply, hyu, ih]
+      rw [zpow_add_one, map_mul, mul_apply_eq_comp, hyu, ih]
     | pred i ih =>
       have hinv : σ y⁻¹ u = u := by
         have := congrArg (σ y⁻¹) hyu
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
         simpa using this.symm
-      rw [zpow_sub_one, map_mul, Module.End.mul_apply, hinv, ih]
+      rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hinv, ih]
   have : Fintype ↥K := Fintype.ofFinite _
   have : Fintype ↥(Subgroup.zpowers y) := Fintype.ofFinite _
   have h1 : nrmAll σ u = q • nrmOp σ K u := by
@@ -289,7 +289,7 @@ theorem nrmOp_eq_zero_of_fixed_uc6 (σ : E →* Module.End (ZMod 2) V) {q : ℕ}
       ← Function.Bijective.sum_comp hbij (fun e => σ e u)]
     have hx : ∀ x : ↥K × ↥(Subgroup.zpowers y), σ ((x.1 : E) * (x.2 : E)) u = σ (x.1 : E) u := by
       intro x
-      rw [map_mul, Module.End.mul_apply, hfixY x.2 x.2.2]
+      rw [map_mul, mul_apply_eq_comp, hfixY x.2 x.2.2]
     simp only [hx]
     rw [Fintype.sum_prod_type, nrmOp_eq_sum_uc6, LinearMap.sum_apply]
     simp only [Finset.sum_const, Finset.card_univ]

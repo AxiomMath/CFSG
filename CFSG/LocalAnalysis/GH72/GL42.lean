@@ -1031,7 +1031,9 @@ theorem exists_apply_eq_of_card_eq_fifteen {Q : Subgroup (MulAut V)} (hQ : Nat.c
       · exact h
       all_goals
         exfalso
-        have h5 : 5 ∣ orderOf (q : MulAut V) := by rw [Subgroup.orderOf_coe, h]; try norm_num
+        have h5 : 5 ∣ orderOf (q : MulAut V) := by
+          rw [Subgroup.orderOf_coe]
+          norm_num [h]
         have hm := orderOf_pow_orderOf_div (orderOf_pos (q : MulAut V)).ne' h5
         have hfix : v ∈ fixedBy V ((q : MulAut V) ^ (orderOf (q : MulAut V) / 5)) :=
           fixedBy_subset_fixedBy_npow _ _ hqv

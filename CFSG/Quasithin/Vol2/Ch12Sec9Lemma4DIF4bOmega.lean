@@ -115,7 +115,7 @@ theorem omega_sing_transitive (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 
     · rw [Ne, QuotientGroup.eq_one_iff]
       exact hg'ne
   have hx : γ'⁻¹ * g' ∈ Ω' := QuotientGroup.eq.1 hpair
-  have hconj : g' * (γ'⁻¹ * g') * g'⁻¹ ∈ Ω' := Subgroup.Normal.conj_mem inferInstance _ hx g'
+  have hconj : g' * (γ'⁻¹ * g') * g'⁻¹ ∈ Ω' := Subgroup.Normal.conj_mem _ hx g'
   have hω : γ' * g'⁻¹ ∈ Ω' := by
     have heq : γ' * g'⁻¹ = (g' * (γ'⁻¹ * g') * g'⁻¹)⁻¹ := by group
     rw [heq]

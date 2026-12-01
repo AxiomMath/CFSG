@@ -116,7 +116,7 @@ theorem card_le_sq_of_nondegenerate [Finite G] [Nontrivial W]
     have hξζ : ∀ z ∈ Zs, ξ z = ζ z := by
       intro z hz
       have h1 := hw z hz
-      rw [hζ z hz, LinearMap.smul_apply, Module.End.one_apply] at h1
+      rw [hζ z hz, LinearMap.smul_apply, one_apply_eq_self] at h1
       exact (smul_left_injective F hw0 h1).symm
     by_contra hcon
     push Not at hcon

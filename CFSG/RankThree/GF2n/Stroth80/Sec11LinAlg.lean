@@ -226,8 +226,8 @@ theorem linearMap_pow_eq_one_of_equiv_pow_eq_one {K V : Type*} [Field K] [AddCom
     [Module K V] {T : V ≃ₗ[K] V} {r : ℕ} (h : T ^ r = 1) : (T : V →ₗ[K] V) ^ r = 1 := by
   ext e
   have h1 : (T ^ r) e = e := by rw [h]; rfl
-  rw [LinearEquiv.coe_pow] at h1
-  rw [Module.End.coe_pow]
+  rw [FunLike.coe_pow_eq_iterate] at h1
+  rw [FunLike.coe_pow_eq_iterate]
   exact h1
 
 end CFSG.RankThree.GF2n.Stroth80

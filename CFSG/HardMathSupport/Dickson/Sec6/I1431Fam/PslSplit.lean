@@ -27,7 +27,9 @@ theorem sl_block_split (hpk : (3 : K) ≠ 0) (hap : a ^ 3 = 1) {h : K[X]}
   have hsq := squarefree_minpoly_slGL hpk hap
   have hgc : slGL n K β ∈ gl_centralizer (slGL n K a) := by
     show slGL n K β ∈ Subgroup.centralizer ({slGL n K a} : Set _)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hβa]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show (slGL n K) β * (slGL n K) a = (slGL n K) a * (slGL n K) β
+    rw [← map_mul, ← map_mul, hβa]
   have hg3 : slGL n K β ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   obtain ⟨sg, hsg, cg, hcg, hcomm, hgsc⟩ := exists_block_split hsq hh hm2 hgc hg3
   obtain ⟨s, hs⟩ := linearSpecialBlock_le_range_slGL hsq hh hsg
@@ -36,10 +38,11 @@ theorem sl_block_split (hpk : (3 : K) ≠ 0) (hap : a ^ 3 = 1) {h : K[X]}
     group
   refine ⟨s, by rw [Subgroup.mem_comap, hs]; exact hsg, s⁻¹ * β, ?_, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff]
+    show (s⁻¹ * β) * a = a * (s⁻¹ * β)
     apply slGL_injective
     rw [map_mul (slGL n K) (s⁻¹ * β) a, map_mul (slGL n K) a (s⁻¹ * β), hcgs]
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hcg : cg ∈ Subgroup.centralizer
-      ({slGL n K a} : Set (LinearMap.GeneralLinearGroup K (Fin n → K))))
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hcg : cg ∈ Subgroup.centralizer
+      ({slGL n K a} : Set (LinearMap.GeneralLinearGroup K (Fin n → K))))).eq
   · intro m hm
     apply slGL_injective
     rw [map_mul (slGL n K) (s⁻¹ * β) m, map_mul (slGL n K) m (s⁻¹ * β), hcgs]

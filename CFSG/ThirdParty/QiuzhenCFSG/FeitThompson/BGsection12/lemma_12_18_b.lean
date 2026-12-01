@@ -153,7 +153,7 @@ public theorem CFSG.lemma_12_18_b
     have hcomm_le_D : ⁅Q, P⁆ ≤ ambientDerivedSubgroup M := by
       have hcomm_le : ⁅Q, P⁆ ≤ ⁅M, M⁆ :=
         Subgroup.commutator_mono hQle hP_M
-      rw [ambientDerivedSubgroup, derivedSubgroup, derivedSeries_one]
+      rw [ambientDerivedSubgroup, derivedSubgroup]
       change ⁅Q, P⁆ ≤ (_root_.commutator M).map M.subtype
       rw [Subgroup.map_subtype_commutator]
       exact hcomm_le
@@ -279,7 +279,9 @@ public theorem CFSG.lemma_12_18_b
     have hSDchar : (SD : Subgroup D).Characteristic :=
       Sylow.characteristic_of_normal SD hSDnormal
     have hSQchar : (SQ : Subgroup M).Characteristic := by
-      have : D.Characteristic := by infer_instance
+      have : D.Characteristic := by
+        change (derivedSubgroup M).Characteristic
+        exact Subgroup.derivedSeries_characteristic M 1
       have hmap_char : ((SD : Subgroup D).map D.subtype).Characteristic := by
         let : (SD : Subgroup D).Characteristic := hSDchar
         simpa [D] using

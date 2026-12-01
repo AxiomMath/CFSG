@@ -63,6 +63,7 @@ theorem point_unique_containment_iff {H : Subgroup G} {z : G} (hz : z ∈ H) :
           _ = z := by simp [rightConjugateElem, mul_assoc]
       have hag : a * g ∈ Subgroup.centralizer ({z} : Set G) := by
         apply Subgroup.mem_centralizer_singleton_iff.mpr
+        rw [commute_iff_eq]
         have hh := congrArg (fun t : G => (a * g) * t) hfix
         simpa only [rightConjugateElem, mul_assoc, mul_inv_cancel_left] using hh.symm
       have hh := H.mul_mem (H.inv_mem ha) (hcentral hag)

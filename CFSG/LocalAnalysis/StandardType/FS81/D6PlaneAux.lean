@@ -241,13 +241,13 @@ theorem d6PlaneNle_apply_inv (A : d6PlaneSL) (x : Fin 4 → ZMod 2) :
     d6PlaneNle A (d6PlaneNle A⁻¹ x) = x := by
   have h := congrArg (fun e : (Fin 4 → ZMod 2) ≃ₗ[ZMod 2] (Fin 4 → ZMod 2) => e x)
     (d6PlaneNle_mul_inv A)
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 theorem d6PlaneFle_apply_inv (A : d6PlaneSL) (x : Fin 4 → ZMod 2) :
     d6PlaneFle A (d6PlaneFle A⁻¹ x) = x := by
   have h := congrArg (fun e : (Fin 4 → ZMod 2) ≃ₗ[ZMod 2] (Fin 4 → ZMod 2) => e x)
     (d6PlaneFle_mul_inv A)
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 theorem d6PlaneNode_apply_emb (A : d6PlaneSL) (x : Fin 4 → ZMod 2) :
     lin (siegelParam (ZMod 2) {2,3} ∅ A) (d6PlaneEmb x) = d6PlaneEmb (d6PlaneNle A x) := by
@@ -271,13 +271,13 @@ theorem d6PlaneFlip_apply_emb (A : d6PlaneSL) (x : Fin 4 → ZMod 2) :
 theorem d6PlaneMap_apply_emb (A B : d6PlaneSL) (x : Fin 4 → ZMod 2) :
     (lin (siegelParam (ZMod 2) {2,3} ∅ B) * lin (siegelParam (ZMod 2) {2,3} {3} A))
         (d6PlaneEmb x) = d6PlaneEmb ((d6PlaneNle B * d6PlaneFle A) x) := by
-  rw [LinearEquiv.mul_apply, d6PlaneFlip_apply_emb, d6PlaneNode_apply_emb,
-    LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, d6PlaneFlip_apply_emb, d6PlaneNode_apply_emb,
+    mul_apply_eq_comp]
 
 theorem d6PlaneMap_inv_apply (A B : d6PlaneSL) (x : Fin 4 → ZMod 2) :
     (lin (siegelParam (ZMod 2) {2,3} ∅ B) * lin (siegelParam (ZMod 2) {2,3} {3} A))
         (d6PlaneEmb ((d6PlaneFle A⁻¹ * d6PlaneNle B⁻¹) x)) = d6PlaneEmb x := by
-  rw [d6PlaneMap_apply_emb, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [d6PlaneMap_apply_emb, mul_apply_eq_comp, mul_apply_eq_comp,
     d6PlaneFle_apply_inv, d6PlaneNle_apply_inv]
 
 theorem d6PlaneNode_inv_apply (B : d6PlaneSL) (x : Fin 4 → ZMod 2) :

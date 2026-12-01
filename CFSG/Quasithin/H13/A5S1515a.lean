@@ -45,7 +45,7 @@ theorem perm3_normal_pgroup_eq_bot (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal
   have hsq : ∀ τ ∈ N, τ ^ 2 = 1 := fun τ hτ => by
     obtain ⟨k, hk⟩ := hN ⟨τ, hτ⟩
     exact perm3_sq_of_two_pow (k := k) (by simpa using congrArg Subtype.val hk)
-  have hc : finRotate 3 * σ * (finRotate 3)⁻¹ ∈ N := Subgroup.Normal.conj_mem ‹_› σ hσ _
+  have hc : finRotate 3 * σ * (finRotate 3)⁻¹ ∈ N := Subgroup.Normal.conj_mem σ hσ (finRotate 3)
   have hprod := hsq _ (N.mul_mem hσ hc)
   exact (perm3_inv_conj σ (hsq σ hσ) h1).1 hprod
 

@@ -41,7 +41,7 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
     obtain ⟨n, hn⟩ := hβ
     exact ⟨n, Subtype.ext (by simpa [hβ'] using hn)⟩
   have hγZ : β' ^ 2 ∈ center X₀ := mem_center_iff.mpr fun y => Subtype.ext (by
-    simpa [hβ'] using mem_centralizer_singleton_iff.mp (hX₀γ y.2))
+    simpa [hβ'] using (mem_centralizer_singleton_iff.mp (hX₀γ y.2)).eq)
   have hAt : ∀ L₀ : Subgroup (X₀ ⧸ pPrimeCore 2 X₀), IsComponent L₀ →
       QuotientGroup.mk' (pPrimeCore 2 X₀) β' ∈ normalizer (L₀ : Set (X₀ ⧸ pPrimeCore 2 X₀)) →
         CF516PumpUpAt (X₀ ⧸ pPrimeCore 2 X₀) L₀ (QuotientGroup.mk' (pPrimeCore 2 X₀) β') := by
@@ -50,7 +50,7 @@ theorem pumpUpAt_of_sq (hS : SchreierFor Blueprint.Catalog) (hInv : CF516PumpUpI
     refine hInv _ (hX₀K.quotient _) L₀ hL₀ _ ⟨n, by rw [← map_pow, hn, map_one]⟩ hN₀ ?_
     intro y _
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 X₀) y
-    rw [mem_centralizer_singleton_iff, ← map_pow, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_pow, ← map_mul, ← map_mul,
       mem_center_iff.mp hγZ x]
   have hLβX : L ⊓ centralizer ({β} : Set Y) ≤ X₀ ⊓ centralizer ({β} : Set Y) :=
     le_inf (hLβM.trans hMX) inf_le_right
@@ -203,7 +203,7 @@ theorem Pump516.pumpUpAt_of_inv (hS : SchreierFor Blueprint.Catalog) (hInv : CF5
     have hβ1 : β = 1 := by simpa using hβ
     refine hInv Z hZ L hL β ⟨0, hβ⟩ hN fun x _ => ?_
     rw [hβ1, one_pow]
-    exact mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul])
+    exact mem_centralizer_singleton_iff.mpr (Commute.one_right x)
   | succ n ih =>
     intro Z _ _ hZ L hL β hβ hN
     exact Pump516.pumpUpAt_of_sq hS hInv hZ hL ⟨n + 1, hβ⟩ hN (ih Z hZ L hL (β ^ 2)

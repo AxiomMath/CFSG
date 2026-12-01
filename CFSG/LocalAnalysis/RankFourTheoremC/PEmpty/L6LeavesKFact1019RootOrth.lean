@@ -181,15 +181,15 @@ theorem t_mul_self : D.t * D.t = 1 := by
 
 theorem t_apply_v_ne (j : FIdx) (hj : j ≠ .inr (.inr 2)) : D.t (D.v j) = -D.v j := by
   rcases j with i | ⟨⟩ | i
-  · fin_cases i <;> simp [t, LinearEquiv.mul_apply, R_apply_v, sgn]
-  · simp [t, LinearEquiv.mul_apply, R_apply_v, sgn]
+  · fin_cases i <;> simp [t, R_apply_v, sgn]
+  · simp [t, R_apply_v, sgn]
   · fin_cases i
-    · simp [t, LinearEquiv.mul_apply, R_apply_v, sgn]
-    · simp [t, LinearEquiv.mul_apply, R_apply_v, sgn]
+    · simp [t, R_apply_v, sgn]
+    · simp [t, R_apply_v, sgn]
     · exact absurd rfl hj
 
 theorem t_apply_v_b2 : D.t (D.v (.inr (.inr 2))) = D.v (.inr (.inr 2)) := by
-  simp [t, LinearEquiv.mul_apply, R_apply_v, sgn]
+  simp [t, R_apply_v, sgn]
 
 theorem t_not_mem_scalars (h2 : (2 : K) ≠ 0) : D.t ∉ scalars K V := by
   intro hmem
@@ -288,7 +288,7 @@ theorem eichHom_injective {p : ℕ} [Fact p.Prime] [CharP K p] (h2 : (2 : K) ≠
   intro c hc
   apply D.yvec_eq_zero h2
   have h := congrArg (fun g : V ≃ₗ[K] V => g (D.v (.inl 0))) hc
-  simp only [eichHom_apply, LinearEquiv.coe_one, id_eq] at h
+  simp only [eichHom_apply, FunLike.coe_one_eq_id, id_eq] at h
   rw [eichler_apply D.Q_e (D.polar_e_yvec c), D.polar_a0_e, D.polar_a0_yvec] at h
   have h0 : (2 : K) • D.yvec c - (0 + Q (D.yvec c) * 2) • D.e = 0 := by
     rw [add_sub_assoc] at h

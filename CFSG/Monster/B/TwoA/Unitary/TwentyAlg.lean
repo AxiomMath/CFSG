@@ -68,7 +68,7 @@ theorem getElem!_ofFn20 (f : ℕ → ℕ) (t : Fin 20) :
 
 theorem endOf_rowsMul (A B : Array ℕ) : endOf b (rowsMul A B) = endOf b B * endOf b A := by
   refine b.ext fun t => ?_
-  rw [endOf_basis, Module.End.mul_apply, endOf_basis, endOf_decB, rowsMul, getElem!_ofFn20]
+  rw [endOf_basis, mul_apply_eq_comp, endOf_basis, endOf_decB, rowsMul, getElem!_ofFn20]
 
 theorem endOf_rowsXor (A B : Array ℕ) : endOf b (rowsXor A B) = endOf b A + endOf b B := by
   refine b.ext fun t => ?_
@@ -95,7 +95,7 @@ theorem decB_one_shiftLeft (t : Fin 20) : decB b (1 <<< (t : ℕ)) = b t := by
 
 theorem endOf_idRows : endOf b idRows = 1 := by
   refine b.ext fun t => ?_
-  rw [endOf_basis, idRows, getElem!_ofFn20, decB_one_shiftLeft, Module.End.one_apply]
+  rw [endOf_basis, idRows, getElem!_ofFn20, decB_one_shiftLeft, one_apply_eq_self]
 
 theorem endOf_foldl (s : ℕ) (l : List ℕ) (acc : Array ℕ) :
     endOf b (l.foldl (fun acc j => if s.testBit j then rowsXor acc u20RecRows[j]! else acc) acc) =

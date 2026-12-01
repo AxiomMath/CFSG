@@ -85,7 +85,7 @@ theorem conj_eq_inv_of_fixed_point_free {X : Type*} [Group X] (M : Subgroup X) [
   classical
   have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
   let ψ : M → M := fun m => ⟨(m : X)⁻¹ * (w * m * w⁻¹),
-    mul_mem (inv_mem m.2) (Subgroup.Normal.conj_mem inferInstance _ m.2 w)⟩
+    mul_mem (inv_mem m.2) (Subgroup.Normal.conj_mem _ m.2 w)⟩
   have hψ : Function.Injective ψ := by
     intro m m' h
     have h' : (m : X)⁻¹ * (w * m * w⁻¹) = (m' : X)⁻¹ * (w * m' * w⁻¹) := congrArg Subtype.val h

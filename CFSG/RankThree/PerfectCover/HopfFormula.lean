@@ -221,7 +221,7 @@ omit [Group S] in
 omit [Group S] in
 theorem freeAbel_eq_one_of_mem_commutator {w : FreeGroup S}
     (hw : w ∈ commutator (FreeGroup S)) : freeAbel w = 1 :=
-  Abelianization.commutator_subset_ker freeAbel hw
+  Group.Abelianization.commutator_le_ker freeAbel hw
 
 theorem inv_eq_mul_of_mem_center {a b c : E} (hc : c ∈ center E) :
     b⁻¹ = (a * b * c⁻¹)⁻¹ * c⁻¹ * a := by

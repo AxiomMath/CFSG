@@ -22,7 +22,7 @@ private theorem l05nTR_refl_mul_comm {p : ℕ} [Fact p.Prime] {V : Type} [AddCom
   have h1 : rc ha = ha := by rw [hc' ha, h0c, zero_smul, sub_zero]
   have h2 : ra hc = hc := by rw [ha' hc, h0a, zero_smul, sub_zero]
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have hl : rc (ra v) = v - αc v • hc - αa v • ha := by
     calc rc (ra v) = rc (v - αa v • ha) := by rw [ha' v]
       _ = rc v - rc (αa v • ha) := by rw [map_sub]
@@ -69,7 +69,7 @@ private theorem l05nTT_root_form {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V :
   have hrax : ∀ c, α c (ra x) = 0 := fun c => by
     have hfixc : r c (ra x) = ra x := by
       have hh := congrArg (fun e : V ≃ₗ[ZMod p] V => e x) (hcomm c)
-      simp only [LinearEquiv.mul_apply] at hh
+      simp only [mul_apply_eq_comp] at hh
       rw [hh, hx_fix c]
     have hsub : ra x - α c (ra x) • h c = ra x := by
       rw [← hr c (ra x)]
@@ -120,7 +120,7 @@ private theorem l05nTT_root_prod {p : ℕ} [Fact p.Prime] {V : Type}
     exact hsub_ne (LinearMap.ext fun w => not_not.mp (not_exists.mp h w))
   have hform : ∀ w, (ra * rb) w = w - (f - g) w • x := by
     intro w
-    rw [LinearEquiv.mul_apply, hrb w, hra]
+    rw [mul_apply_eq_comp, hrb w, hra]
     simp only [map_sub, map_smul, hf, LinearMap.sub_apply, smul_eq_mul]
     module
   have hker : (f - g) x = 0 := by rw [LinearMap.sub_apply, hf, hg, sub_self]
@@ -254,7 +254,7 @@ private theorem l05nTK1_moves {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Fin
         ggLin (p := p) ι a (ggLin (p := p) ι b w - w) + (ggLin (p := p) ι a w - w) := by
       rw [map_sub]
       abel_nf
-    rw [map_mul, LinearEquiv.mul_apply, hmul]
+    rw [map_mul, mul_apply_eq_comp, hmul]
     exact Submodule.add_mem _ h3 h4
   have hinvQ : ∀ a : MulAut ↥Bs, Q a → Q a⁻¹ := by
     intro a ha w
@@ -864,7 +864,7 @@ private theorem l05nTKS_core
       have hconj_form : ∀ w, (u * ggLin (p := p) ι (φK b) * u.symm) w =
           w - g w • ι (Additive.ofMul ⟨x, hx⟩) := by
         intro w
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hra_form (u.symm w), map_sub, map_smul,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hra_form (u.symm w), map_sub, map_smul,
           LinearEquiv.apply_symm_apply, hu_x']
         rfl
       by_cases hfg : f = g
@@ -876,8 +876,8 @@ private theorem l05nTKS_core
             ggLin (p := p) ι (φK b) * u := by
           ext w
           have h := congrArg (fun z : V ≃ₗ[ZMod p] V => z (u w)) hconj_eq
-          simp only [LinearEquiv.mul_apply, LinearEquiv.symm_apply_apply] at h
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          simp only [mul_apply_eq_comp, LinearEquiv.symm_apply_apply] at h
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
           exact h
         apply hnoncomm
         have hlin : ggLin (p := p) ι (φK b' * φK b) =

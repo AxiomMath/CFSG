@@ -28,7 +28,9 @@ private theorem gomiTA_centralizer_subgroupOf {g : G} (hg : g ∈ Bs) :
     centralizer ({(⟨g, hg⟩ : ↥Bs)} : Set ↥Bs) =
       (centralizer ({g} : Set G)).subgroupOf Bs := by
   ext x
-  simp [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subtype.ext_iff]
+  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf]
+  exact ⟨fun h => by simpa using h.map (Subgroup.subtype Bs),
+    fun h => Subtype.ext (by simpa using h.eq)⟩
 
 theorem lieModel_subgroupOf_PSU (hJ : J₀ ≤ Bs) (h : CFSG.Blueprint.LieModel ↥J₀ .PSU 4 2 1) :
     CFSG.Blueprint.LieModel ↥(J₀.subgroupOf Bs) .PSU 4 2 1 :=

@@ -243,7 +243,7 @@ theorem fixed_perfect_of_mulEquiv {G H : Type} [Group G] [Group H] [Finite G] [F
     have hpcent : p * φ g = φ g * p :=
       Subgroup.mem_centralizer_singleton_iff.1 (hPcent hp)
     rw [← MulEquiv.symm_apply_apply φ g]
-    simpa using congrArg φ.symm hpcent
+    exact (commute_iff_eq (φ.symm p) (φ.symm (φ g))).2 (by simpa only [map_mul] using congrArg φ.symm hpcent)
   · rw [← Subgroup.map_commutator, hPperf]
   · rw [Subgroup.card_map_of_injective φ.symm.injective]
     exact hP3

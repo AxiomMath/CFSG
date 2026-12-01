@@ -23,7 +23,7 @@ def actSub (L : Subgroup (V ≃ₗ[ZMod 2] V)) (I : Submodule (ZMod 2) V)
   mul_mem' := by
     rintro y₁ y₂ ⟨l₁, hl₁, h₁⟩ ⟨l₂, hl₂, h₂⟩
     refine ⟨l₁ * l₂, L.mul_mem hl₁ hl₂, fun u hu => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h₂ u hu, h₁ _ (hI l₂ hl₂ u hu)]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h₂ u hu, h₁ _ (hI l₂ hl₂ u hu)]
   inv_mem' := by
     rintro y ⟨l, hl, h⟩
     refine ⟨l⁻¹, L.inv_mem hl, fun u hu => ?_⟩

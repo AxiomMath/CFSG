@@ -142,7 +142,7 @@ theorem pow_two_mem_uRad [CharP K 2] {W : Submodule K (Fin 3 → K)} (hW0 : W �
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, ih, hfv, mulVec_mulVec, ← pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih, hfv, mulVec_mulVec, ← pow_succ]
   have hWle : Module.finrank K W ≤ 2 := by
     have := Submodule.finrank_lt hW1
     rw [Module.finrank_fin_fun] at this
@@ -154,7 +154,7 @@ theorem pow_two_mem_uRad [CharP K 2] {W : Submodule K (Fin 3 → K)} (hW0 : W �
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply, hfWdef,
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp, hfWdef,
         LinearMap.coe_restrict_apply]
   have hfWnil : IsNilpotent fW := by
     refine ⟨2 ^ a, LinearMap.ext fun w => Subtype.ext ?_⟩
@@ -176,8 +176,8 @@ theorem pow_two_mem_uRad [CharP K 2] {W : Submodule K (Fin 3 → K)} (hW0 : W �
     | zero => intro v; simp
     | succ k ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, hfQdef, Submodule.mapQ_apply, ← hfQdef, ih, pow_succ,
-        Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, hfQdef, Submodule.mapQ_apply, ← hfQdef, ih, pow_succ,
+        mul_apply_eq_comp]
   have hfQnil : IsNilpotent fQ := by
     refine ⟨2 ^ a, LinearMap.ext fun x => ?_⟩
     obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective W x
@@ -187,11 +187,11 @@ theorem pow_two_mem_uRad [CharP K 2] {W : Submodule K (Fin 3 → K)} (hW0 : W �
   refine ⟨fun v => ?_, fun w hw => ?_⟩
   · rw [hN2, ← mulVec_mulVec, ← hfv, ← hfv]
     have h := congrArg (fun φ : Module.End K ((Fin 3 → K) ⧸ W) => φ (Submodule.Quotient.mk v)) hfQ2
-    simp only [sq, Module.End.mul_apply, hfQdef, Submodule.mapQ_apply, LinearMap.zero_apply] at h
+    simp only [sq, mul_apply_eq_comp, hfQdef, Submodule.mapQ_apply, LinearMap.zero_apply] at h
     exact (Submodule.Quotient.mk_eq_zero W).mp h
   · rw [hN2, ← mulVec_mulVec, ← hfv, ← hfv]
     have h := congrArg (fun φ : Module.End K W => ((φ ⟨w, hw⟩ : W) : Fin 3 → K)) hfW2
-    simpa only [sq, Module.End.mul_apply, hfWdef, _root_.LinearMap.coe_restrict_apply,
+    simpa only [sq, mul_apply_eq_comp, hfWdef, _root_.LinearMap.coe_restrict_apply,
       LinearMap.zero_apply, Submodule.coe_zero] using h
 
 theorem not_two_dvd_card_ker_proj [Finite K] : ¬ 2 ∣ Nat.card (proj 3 K).ker := by

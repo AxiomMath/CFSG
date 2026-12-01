@@ -81,7 +81,7 @@ theorem q1Tr_of_mem_center {a : ℕ} (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ 2
   rw [q1Tr_apply, inv_eq_iff_mul_eq_one]
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_transpose,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, ← hr,
+    Matrix.SpecialLinearGroup.map_apply_coe, ← hr,
     Matrix.SpecialLinearGroup.coe_one, Matrix.scalar_apply, Matrix.diagonal_map (map_zero Fr),
     Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
   congr 1
@@ -187,12 +187,12 @@ theorem exists_eq_of_pow_card_eq [Finite K'] (ι : K' →+* L) {c : L}
   have hq : 1 < Fintype.card K' := Fintype.one_lt_card
   set P : Polynomial K' := Polynomial.X ^ Fintype.card K' - Polynomial.X with hP
   have hroots : P.roots = Finset.univ.val := FiniteField.roots_X_pow_card_sub_X K'
-  have hdeg : P.natDegree = Fintype.card K' := FiniteField.X_pow_card_sub_X_natDegree_eq K' hq
+  have hdeg : P.natDegree = Fintype.card K' := Polynomial.natDegree_X_pow_sub_X hq
   have hcard : Multiset.card P.roots = P.natDegree := by
     rw [hroots, hdeg, Finset.card_val, Finset.card_univ]
   have hmap := Polynomial.roots_map_of_injective_of_card_eq_natDegree ι.injective hcard
   have hP0 : P.map ι ≠ 0 :=
-    (Polynomial.map_ne_zero_iff ι.injective).2 (FiniteField.X_pow_card_sub_X_ne_zero K' hq)
+    (Polynomial.map_ne_zero_iff ι.injective).2 (Polynomial.X_pow_sub_X_ne_zero hq)
   have hc' : c ∈ (P.map ι).roots := by
     rw [Polynomial.mem_roots hP0, Polynomial.IsRoot.def, hP, Polynomial.map_sub,
       Polynomial.map_pow, Polynomial.map_X, Polynomial.eval_sub, Polynomial.eval_pow,

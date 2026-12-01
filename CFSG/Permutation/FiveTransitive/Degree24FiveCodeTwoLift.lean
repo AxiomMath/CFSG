@@ -58,7 +58,7 @@ private theorem five_submodule_card_twenty_five_weight_distribution
             Fintype.card_fin]
     interval_cases Module.finrank (ZMod 5) W
     all_goals norm_num at hWpow
-    all_goals omega
+    omega
   let b : Module.Basis (Fin 2) (ZMod 5) W :=
     Module.finBasisOfFinrankEq (ZMod 5) W hWfinrank
   let e : (Fin 2 → ZMod 5) ≃ₗ[ZMod 5] W :=

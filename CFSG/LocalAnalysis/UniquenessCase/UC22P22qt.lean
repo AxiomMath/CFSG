@@ -71,7 +71,7 @@ theorem uc22p22q_inftyOf_conj {K : Subgroup G} {n x : G} (hn : n ∈ normalizer 
     (hx : x ∈ UC6.inftyOf K) : n * x * n⁻¹ ∈ UC6.inftyOf K := by
   obtain ⟨y, hy, rfl⟩ := hx
   refine ⟨UC6.conjOn K hn y, ?_, rfl⟩
-  have h := map_derivedSeries_le_derivedSeries (UC6.conjOn K hn).toMonoidHom (Nat.card K)
+  have h := Subgroup.map_derivedSeries_le_derivedSeries (UC6.conjOn K hn).toMonoidHom (Nat.card K)
   exact h ⟨y, hy, rfl⟩
 
 omit [Finite G] in

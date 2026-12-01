@@ -67,7 +67,7 @@ theorem ncard_cE3 :
 attribute [local instance] kAction rAction
 
 theorem stabilizer_iff (n : Dfull) : n * cQ * n⁻¹ = cQ ↔ n ∈ Subgroup.centralizer {cQ} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, Commute, SemiconjBy]
 
 theorem pCore_quotient_eq_bot {G : Type*} [Group G] {p : ℕ} (N : Subgroup G) [N.Normal]
     (hN : N = CFSG.pCore p G) : CFSG.pCore p (G ⧸ N) = ⊥ := by

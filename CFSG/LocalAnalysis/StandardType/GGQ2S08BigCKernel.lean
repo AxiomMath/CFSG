@@ -23,7 +23,7 @@ private lemma ggQ2s08ck_gen_diff {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   | mul a b _ _ iha ihb =>
       intro v
       have h : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [h]
       exact H.add_mem (iha (b v)) (ihb v)
   | inv a _ iha =>
@@ -84,7 +84,7 @@ private lemma ggQ2s08ck_gen_fix {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       rw [hkw, hwz]
       abel
     calc (s * k * s⁻¹) w = s (k (s⁻¹ w)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = s (k z) := rfl
       _ = s (z + (k w - w)) := by rw [hkz]
       _ = s z + s (k w - w) := by rw [map_add]
@@ -92,21 +92,21 @@ private lemma ggQ2s08ck_gen_fix {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hTfix : ∀ u ∈ H, (s * k * s⁻¹) u = u := by
     intro u hu
     calc (s * k * s⁻¹) u = s (k (s⁻¹ u)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = s (s⁻¹ u) := by rw [hkfix _ (hsinvpres u hu)]
       _ = u := by simp
   have hkinvH : ∀ u ∈ H, k⁻¹ u = u := ggQ2s08ck_inv_fix H k hkfix
   have hmfixH : ∀ u ∈ H, (s * k * s⁻¹ * k⁻¹) u = u := by
     intro u hu
     calc (s * k * s⁻¹ * k⁻¹) u = (s * k * s⁻¹) (k⁻¹ u) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
       _ = (s * k * s⁻¹) u := by rw [hkinvH u hu]
       _ = u := hTfix u hu
   have hmap : ∀ v, (s * k * s⁻¹ * k⁻¹) v = v + (s (k v - v) - (k v - v)) := by
     intro v
     have hcd : k v - v ∈ H := hkd v
     calc (s * k * s⁻¹ * k⁻¹) v = (s * k * s⁻¹) (k⁻¹ v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
       _ = (s * k * s⁻¹) (v - (k v - v)) := by rw [hkinv v]
       _ = (s * k * s⁻¹) v - (s * k * s⁻¹) (k v - v) := by rw [map_sub]
       _ = (v + s (k v - v)) - (k v - v) := by rw [hTapply v, hTfix _ hcd]
@@ -199,7 +199,7 @@ theorem ggQ2s08_bigC_kernel {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ℓ
           obtain ⟨i, rfl⟩ := hx
           exact hgenfix i v
       | one => simp
-      | mul a b _ _ ha hb => rw [LinearEquiv.mul_apply, hb, ha]
+      | mul a b _ _ ha hb => rw [mul_apply_eq_comp, hb, ha]
       | inv a _ ha =>
           apply a.injective
           rw [ha]
@@ -228,7 +228,7 @@ theorem ggQ2s08_bigC_kernel {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ℓ
       have h1 : w⁻¹ u ∈ H :=
         ggQ2s08ck_inv_pres H w (fun v => hWdiff w hw v) u hu
       calc k' u = w (k (w⁻¹ u)) := by
-            rw [hk'def, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+            rw [hk'def, mul_apply_eq_comp, mul_apply_eq_comp]
         _ = w (w⁻¹ u) := by rw [hkfix _ h1]
         _ = u := by simp
     have hk'diff : ∀ v, k v - k' v ∈ H := by
@@ -239,7 +239,7 @@ theorem ggQ2s08_bigC_kernel {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ℓ
         rw [hsplit, map_add, hkfix _ h1]
         abel
       have h' : k' v = w (k v) + w (w⁻¹ v - v) := by
-        rw [hk'def, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hk1, map_add]
+        rw [hk'def, mul_apply_eq_comp, mul_apply_eq_comp, hk1, map_add]
       have h2 : w (k v) - k v ∈ H := hWdiff w hw (k v)
       have h3 : w (w⁻¹ v - v) ∈ H := hpres w hwR _ h1
       have h4 : k v - k' v = -(w (k v) - k v) - w (w⁻¹ v - v) := by rw [h']; abel
@@ -248,14 +248,14 @@ theorem ggQ2s08_bigC_kernel {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ℓ
     have hmR : k'⁻¹ * k ∈ R := R.mul_mem (R.inv_mem hk'R) hkR
     have hmfix : ∀ u ∈ H, (k'⁻¹ * k) u = u := by
       intro u hu
-      rw [LinearEquiv.mul_apply, hkfix u hu]
+      rw [mul_apply_eq_comp, hkfix u hu]
       exact ggQ2s08ck_inv_fix H k' hk'fix u hu
     have hmdiff : ∀ v, (k'⁻¹ * k) v - v ∈ H := by
       intro v
       have hsub : k v - k' v ∈ H := hk'diff v
       have hcalc : (k'⁻¹ * k) v - v = k'⁻¹ (k v - k' v) := by
         have hinv : k'⁻¹ (k' v) = v := LinearEquiv.symm_apply_apply k' v
-        calc (k'⁻¹ * k) v - v = k'⁻¹ (k v) - v := by rw [LinearEquiv.mul_apply]
+        calc (k'⁻¹ * k) v - v = k'⁻¹ (k v) - v := by rw [mul_apply_eq_comp]
           _ = k'⁻¹ (k v) - k'⁻¹ (k' v) := by rw [hinv]
           _ = k'⁻¹ (k v - k' v) := by rw [map_sub]
       rw [hcalc, ggQ2s08ck_inv_fix H k' hk'fix _ hsub]
@@ -278,9 +278,9 @@ theorem ggQ2s08_bigC_kernel {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ℓ
       intro w hw
       have hwxv : w xv = xv :=
         (hWfix xv).mpr (Submodule.mem_span_singleton_self xv) w hw
-      calc w (k xv) = (w * k) xv := by rw [LinearEquiv.mul_apply]
+      calc w (k xv) = (w * k) xv := by rw [mul_apply_eq_comp]
         _ = (k * w) xv := by rw [hcomm w hw]
-        _ = k (w xv) := by rw [LinearEquiv.mul_apply]
+        _ = k (w xv) := by rw [mul_apply_eq_comp]
         _ = k xv := by rw [hwxv]
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ((hWfix (k xv)).mp hfix)
     exact ⟨c, hc.symm⟩
@@ -291,15 +291,15 @@ theorem ggQ2s08_bigC_kernel {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ℓ
   have hkfix : ∀ u ∈ H, (g * w⁻¹) u = u := by
     intro u hu
     have h1 : w⁻¹ u ∈ H := ggQ2s08ck_inv_pres H w (fun v => hWdiff w hwW v) u hu
-    rw [LinearEquiv.mul_apply, hgweq (w⁻¹ u) h1]
+    rw [mul_apply_eq_comp, hgweq (w⁻¹ u) h1]
     simp
   obtain ⟨c, hc⟩ := hKstab (g * w⁻¹) hkR hkfix
   refine ⟨c, ?_⟩
   have hwxv : w xv = xv := (hWfix xv).mpr (Submodule.mem_span_singleton_self xv) w hwW
   have hg : (g * w⁻¹) (w xv) = g xv := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have hinv : w⁻¹ (w xv) = xv := by
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     rw [hinv]
   rw [hwxv] at hg

@@ -27,7 +27,7 @@ theorem ordQ_dvd_finrank_of_fpf {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓK : (ℓ : K
   by_cases hT1 : T = 1
   · have hbot : (⊤ : Submodule K W) = ⊥ := by
       refine (Submodule.eq_bot_iff _).mpr fun w _ => hfix w ?_
-      rw [hT1, Module.End.one_apply]
+      rw [hT1, one_apply_eq_self]
     rw [← hn, ← finrank_top K W, hbot, finrank_bot]
     exact dvd_zero _
   obtain ⟨g, hg, hgd, hker⟩ := OrdPNS.exists_irreducible_ker_ne_bot hℓ hT hT1
@@ -248,7 +248,7 @@ theorem lcm_dvd_finrank_grng (hB : B.IsSymm) (hBalt : ∀ v, B v v = 0)
   have hinv : ∀ u ∈ grng y, glin y u ∈ grng y := by
     rintro _ ⟨v, rfl⟩
     refine ⟨glin y v, ?_⟩
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, mul_sub, sub_mul, mul_one, one_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_sub, sub_mul, mul_one, one_mul]
   refine Nat.lcm_dvd (even_iff_two_dvd.mp (even_finrank_of_nondegOn hB hBalt hnd)) ?_
   refine ordQ_dvd_finrank_of_fpf hp hpK (grng y) ((glin y).restrict hinv)
     (OrdPNS.restrict_pow_eq_one hlinp hinv) ?_
@@ -347,23 +347,23 @@ theorem finrank_le_lcm_of_minimal (hB : B.IsSymm) (hBsep : ∀ v, (∀ w, B v w 
         have h1 := congrArg (x : Module.End K (Fin d → K)) (hkey v hv)
         have h2 : (x : Module.End K (Fin d → K)) (((x : Module.End K (Fin d → K)) ^ (p - 1)) v) =
             v := by
-          rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp1, hxp,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp1, hxp,
+            one_apply_eq_self]
         rw [h2] at h1
-        rw [sq, Module.End.mul_apply]
+        rw [sq, mul_apply_eq_comp]
         exact h1
       have hev : ∀ k : ℕ, ∀ v ∈ Wg, ((x : Module.End K (Fin d → K)) ^ (2 * k)) v = v := by
         intro k
         induction k with
-        | zero => intro v _; rw [Nat.mul_zero, pow_zero, Module.End.one_apply]
+        | zero => intro v _; rw [Nat.mul_zero, pow_zero, one_apply_eq_self]
         | succ k ih =>
           intro v hv
-          rw [Nat.mul_succ, pow_add, Module.End.mul_apply, hsq v hv, ih v hv]
+          rw [Nat.mul_succ, pow_add, mul_apply_eq_comp, hsq v hv, ih v hv]
       obtain ⟨k, hk⟩ := (hp.odd_of_ne_two hp2)
       have hxw : (x : Module.End K (Fin d → K)) w = w := by
         have h1 := hev (k + 1) w hwW
-        rw [show 2 * (k + 1) = p + 1 by omega, pow_succ, Module.End.mul_apply, hxp,
-          Module.End.one_apply] at h1
+        rw [show 2 * (k + 1) = p + 1 by omega, pow_succ, mul_apply_eq_comp, hxp,
+          one_apply_eq_self] at h1
         exact h1
       exact hw0 (hfix w hwU (by rw [← hX]; exact hxw))
     have hug : aeval (x : Module.End K (Fin d → K)) g u = 0 := mem_primaryComponent.mp huW.1
@@ -387,8 +387,8 @@ theorem finrank_le_lcm_of_minimal (hB : B.IsSymm) (hBsep : ∀ v, (∀ w, B v w 
       refine hRmem _ (hxinv u z (hRZle hz)) fun z' hz' => ?_
       have h1 : (x : Module.End K (Fin d → K)) (((x : Module.End K (Fin d → K)) ^ (p - 1)) z') =
           z' := by
-        rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp1, hxp,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp1, hxp,
+          one_apply_eq_self]
       rw [← h1, hxB]
       exact hRo z hz _ (invariant_pow (hxinv u) (p - 1) z' hz')
     have hR0 : R = ⊥ := by

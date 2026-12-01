@@ -136,7 +136,7 @@ theorem binary_reflection_normalizer_small_rank_obstruction [FiniteDimensional (
       change g (g.symm x) = x
       exact g.apply_symm_apply x
     have h2 : g (g⁻¹ x) = x := g.apply_symm_apply x
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hainv, ha' (g⁻¹ x), map_add, map_smul, h1, h2, ha', polar_add_left, polar_smul_left,
       smul_eq_mul]
   have hpv : ∀ x, polar q ((a * g * a⁻¹ * g⁻¹) x) v = polar q x v + polar q x (g v) * s := by
@@ -172,14 +172,14 @@ theorem binary_reflection_normalizer_small_rank_obstruction [FiniteDimensional (
     rcases hs01 with h0 | h1
     · left
       ext x
-      rw [pow_two, LinearEquiv.mul_apply, LinearEquiv.coe_one, id, hc ((a * g * a⁻¹ * g⁻¹) x),
+      rw [pow_two, mul_apply_eq_comp, FunLike.coe_one_eq_id, id, hc ((a * g * a⁻¹ * g⁻¹) x),
         hpv, hpw, hc x, h0]
       generalize polar q x v = α
       generalize polar q x (g v) = β
       match_scalars <;> (revert α β; decide)
     · right
       ext x
-      rw [pow_succ, pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_one, id,
+      rw [pow_succ, pow_two, mul_apply_eq_comp, mul_apply_eq_comp, FunLike.coe_one_eq_id, id,
         hc ((a * g * a⁻¹ * g⁻¹) ((a * g * a⁻¹ * g⁻¹) x)), hpv ((a * g * a⁻¹ * g⁻¹) x),
         hpw ((a * g * a⁻¹ * g⁻¹) x), hc ((a * g * a⁻¹ * g⁻¹) x), hpv x, hpw x, hc x, h1]
       generalize polar q x v = α

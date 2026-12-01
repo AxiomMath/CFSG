@@ -35,11 +35,11 @@ theorem tableVII_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A �
             right_inv := fun v => Subtype.ext (e.apply_symm_apply (v : B))
             map_mul' := fun u v => Subtype.ext (map_mul e (u : A) (v : A)) }⟩
   · have hu := Subgroup.mem_centralizer_singleton_iff.1 u.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hu]
+    exact Subgroup.mem_centralizer_singleton_iff.2 (hu.map e)
   · have hv := Subgroup.mem_centralizer_singleton_iff.1 v.2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hv]
+    simpa using hv.map e.symm
+
 
 theorem tableVII_eq_closure_of_top {H : Type*} [Group H] (K : Subgroup H) (P : H → Prop)
     (hC : Subgroup.closure {y : ↥K | P (y : H)} = ⊤) :

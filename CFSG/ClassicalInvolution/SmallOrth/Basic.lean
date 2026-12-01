@@ -99,7 +99,7 @@ theorem weyl_mem (a : V) (s t : K) : weyl Q P a s t ∈ elementaryGroup Q :=
 theorem weyl_apply_e (ha : a ∈ P.perp) {s t : K} (h : Q a * s * t = 1) :
     weyl Q P a s t P.e = (-(t ^ 2 * Q a)) • P.f := by
   unfold weyl
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_e_apply_e, eichler_f_apply_e P ha,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_e_apply_e, eichler_f_apply_e P ha,
     map_sub, map_add, map_smul, map_smul, eichler_e_apply_e, eichler_e_apply_a P ha,
     eichler_e_apply_f P ha]
   match_scalars
@@ -110,7 +110,7 @@ theorem weyl_apply_e (ha : a ∈ P.perp) {s t : K} (h : Q a * s * t = 1) :
 theorem weyl_apply_f (ha : a ∈ P.perp) {s t : K} (h : Q a * s * t = 1) :
     weyl Q P a s t P.f = (-(s ^ 2 * Q a)) • P.e := by
   unfold weyl
-  simp only [LinearEquiv.mul_apply, map_sub, map_add, map_smul, eichler_e_apply_e,
+  simp only [mul_apply_eq_comp, map_sub, map_add, map_smul, eichler_e_apply_e,
     eichler_e_apply_f P ha, eichler_e_apply_a P ha, eichler_f_apply_f, eichler_f_apply_a P ha,
     eichler_f_apply_e P ha]
   match_scalars
@@ -121,7 +121,7 @@ theorem weyl_apply_f (ha : a ∈ P.perp) {s t : K} (h : Q a * s * t = 1) :
 theorem weyl_apply_a (ha : a ∈ P.perp) {s t : K} (h : Q a * s * t = 1) :
     weyl Q P a s t a = -a := by
   unfold weyl
-  simp only [LinearEquiv.mul_apply, map_sub, map_add, map_smul, eichler_e_apply_e,
+  simp only [mul_apply_eq_comp, map_sub, map_add, map_smul, eichler_e_apply_e,
     eichler_e_apply_f P ha, eichler_e_apply_a P ha, eichler_f_apply_a P ha,
     eichler_f_apply_e P ha]
   match_scalars
@@ -139,7 +139,7 @@ theorem weyl_apply_of_perp {z : V} (hz : z ∈ P.perp) (hza : polar Q z a = 0) (
   have hB : eichler Q P.f (t • a) z = z :=
     eichler_apply_of_polar_eq_zero (by rw [polar_comm, hz'.2])
       (by rw [polar_smul_right_eq, hza, mul_zero])
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hA, hB, hA]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hA, hB, hA]
 
 theorem weyl_inv_apply_e (ha : a ∈ P.perp) {s t : K} (h : Q a * s * t = 1) :
     (weyl Q P a s t)⁻¹ P.e = (-(s ^ 2 * Q a)⁻¹) • P.f := by
@@ -182,7 +182,7 @@ theorem mul_mul_inv_eq_one {c s : K} (hc : c ≠ 0) (hs : s ≠ 0) : c * s * (c 
 theorem torus_apply_e (ha : a ∈ P.perp) (hc : Q a ≠ 0) {s₁ s₂ : K} (h₁ : s₁ ≠ 0) (h₂ : s₂ ≠ 0) :
     torus Q P a s₁ s₂ P.e = (s₁ ^ 2 / s₂ ^ 2) • P.e := by
   unfold torus
-  rw [LinearEquiv.mul_apply, weyl_inv_apply_e P ha (mul_mul_inv_eq_one hc h₂), map_smul,
+  rw [mul_apply_eq_comp, weyl_inv_apply_e P ha (mul_mul_inv_eq_one hc h₂), map_smul,
     weyl_apply_f P ha (mul_mul_inv_eq_one hc h₁), smul_smul]
   congr 1
   field_simp
@@ -198,7 +198,7 @@ theorem torus_apply_of_mem_perp (h2 : (2 : K) ≠ 0) (ha : a ∈ P.perp) (hc : Q
     ring
   have hw' : w = α • a + z := by rw [hz]; abel
   unfold torus
-  rw [hw', LinearEquiv.mul_apply, map_add, map_smul,
+  rw [hw', mul_apply_eq_comp, map_add, map_smul,
     weyl_inv_apply_a P ha (mul_mul_inv_eq_one hc h₂),
     weyl_inv_apply_of_perp P hzP hza, map_add, map_smul, map_neg,
     weyl_apply_a P ha (mul_mul_inv_eq_one hc h₁), weyl_apply_of_perp P hzP hza]
@@ -278,7 +278,7 @@ theorem exists_mem_elementaryGroup_apply_eq_smul (hQ : (polarBilin Q).Nondegener
   obtain ⟨g₂, hg₂, c₂, hc₂, h₂⟩ :=
     exists_mem_elementaryGroup_apply_eq_smul_of_polar_ne_zero hA hz hy hzy
   refine ⟨g₂ * g₁, mul_mem hg₂ hg₁, c₁ * c₂, mul_ne_zero hc₁ hc₂, ?_⟩
-  rw [LinearEquiv.mul_apply, h₁, map_smul, h₂, smul_smul]
+  rw [mul_apply_eq_comp, h₁, map_smul, h₂, smul_smul]
 
 end Transitive
 

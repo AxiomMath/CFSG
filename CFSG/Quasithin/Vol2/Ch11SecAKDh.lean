@@ -129,7 +129,7 @@ theorem gAFun_compM (t r u₀ u₁ u₂ v₀ v₁ v₂ s : K) :
   simp only [gAFun, zmk, Prod.mk.injEq, true_and, and_true]
   refine ⟨?_, ?_⟩ <;> funext i <;> fin_cases i <;>
     simp [compM, Matrix.adjugate_fin_three, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem zornConj_g2A_comp (σ : K ≃+* K) (t : K) :
     zornConj σ ((g2A (compSL t) : ↥(cayleyGroup K)) : quasithinZorn K ≃ₗ[K] quasithinZorn K) =

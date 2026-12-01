@@ -15,7 +15,7 @@ theorem quadratic_linear_square_apply {field : Type u} {space : Type v}
     (hquadratic : ((automorphism : Module.End field space) - LinearMap.id) ^ 2 = 0)
     (member : space) : automorphism (automorphism member) = automorphism member + automorphism member - member := by
   have heq := DFunLike.congr_fun hquadratic member
-  rw [pow_two, Module.End.mul_apply] at heq
+  rw [pow_two, mul_apply_eq_comp] at heq
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply, map_sub] at heq
   have hfirst := sub_eq_zero.mp heq
   have hsecond := (sub_eq_iff_eq_add).mp hfirst
@@ -41,7 +41,7 @@ theorem quadratic_linear_power_apply {field : Type u} {space : Type v}
   induction exponent with
   | zero => simp
   | succ exponent ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, map_sub,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, map_sub,
       quadratic_linear_square_apply automorphism hquadratic member, succ_nsmul]
     have hdifference : automorphism member + automorphism member - member - automorphism member =
         automorphism member - member := by abel
@@ -68,7 +68,7 @@ theorem quadratic_linear_conjugate {field : Type u} {space : Type v}
     (((conjugator⁻¹ * automorphism * conjugator) : Module.End field space) - LinearMap.id) ^ 2 = 0 := by
   apply LinearMap.ext
   intro member
-  rw [pow_two, Module.End.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply]
   apply sub_eq_zero.mpr
   change conjugator.symm (automorphism (conjugator

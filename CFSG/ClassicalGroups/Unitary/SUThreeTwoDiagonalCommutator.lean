@@ -34,7 +34,7 @@ private theorem suThree_two_S_diag (K : Type) [Field K] (o : OmegaData K) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [mS, mD, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
-  all_goals grind
+  grind
 
 theorem diagGLHom_mem_normalizer_unitarySU_two {K : Type} [Field K]
     (h : UnitaryFieldData 2 1 K) {d : ℕ} (t : Fin d → Kˣ) :

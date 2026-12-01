@@ -326,7 +326,7 @@ private theorem grcPSU_OrbLast_two_smul_single {n : ℕ} (he : Even n) (b : Fin 
     exact ⟨(coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple k * w, l, hl, by
       rw [weylAction_mul_apply, weylAction_simple, toStd_reflection, hw]⟩
   · intro k hk
-    exact ⟨1, k, hk, by rw [map_one, Module.End.one_apply, toStd_single_of_even he hk]⟩
+    exact ⟨1, k, hk, by rw [map_one, one_apply_eq_self, toStd_single_of_even he hk]⟩
 
 private theorem grcPSU_OrbLast_of_two_weight {n : ℕ} (he : Even n)
     {i : Fin n} (hi : i ≠ Fin.rev i) : grcPSU_OrbLast n (2 • weight n i) := by

@@ -155,12 +155,12 @@ private theorem part_two
     exact card_S
   have hfac3 : (Nat.card K).factorization 3 = 2 := by
     rw [hKcard, Nat.factorization_def _ Nat.prime_three,
-      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hfac2 : (Nat.card K).factorization 2 = 6 := by
     rw [hKcard, Nat.factorization_def _ Nat.prime_two,
-      show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   let ι : ↥K →* Equiv.Perm (Fin 42) := S.subtype.comp ε.toMonoidHom
   have hιinj : Function.Injective ι := Subtype.val_injective.comp ε.injective
   have hιψ : ∀ k : ↥K, ψ (k : X) = ι k := hψK

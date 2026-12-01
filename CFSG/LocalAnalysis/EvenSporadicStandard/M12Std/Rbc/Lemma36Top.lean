@@ -123,6 +123,8 @@ theorem exists_jstar (hC : InCG G n U T s) (hn : 2 ≤ n) (hOu : Out G (U (n - 1
     intro h
     rw [h] at hQq
     obtain ⟨-, -, a, b, hab⟩ := hQq
+    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim _ _)
   obtain ⟨x₀, hx₀X, hx₀2, hx₀240⟩ := exists_twoA hOu.m12
   obtain ⟨-, hR₀⟩ :=

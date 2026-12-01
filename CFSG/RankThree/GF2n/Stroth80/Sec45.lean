@@ -66,7 +66,7 @@ theorem stroth45_layer_ne_bot (h34 : Stroth34Statement) (h44 : Stroth44Statement
     intro f hf h hh
     have hF1 : f * h * f⁻¹ * h⁻¹ ∈ fittingSubgroup (Mbar M Q) := by
       have := (fittingSubgroup (Mbar M Q)).mul_mem hf
-        (Subgroup.Normal.conj_mem inferInstance f⁻¹ ((fittingSubgroup (Mbar M Q)).inv_mem hf) h)
+        (hFn.conj_mem f⁻¹ ((fittingSubgroup (Mbar M Q)).inv_mem hf) h)
       simpa [mul_assoc] using this
     have hH1 : f * h * f⁻¹ * h⁻¹ ∈ bar M Q (H0 M Z) :=
       (bar M Q (H0 M Z)).mul_mem (hHn.conj_mem h hh f) ((bar M Q (H0 M Z)).inv_mem hh)

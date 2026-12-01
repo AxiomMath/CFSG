@@ -60,12 +60,12 @@ theorem card_centralizer_involution_of_mulEquiv_M12
         right_inv := fun y => Subtype.ext (e'.apply_symm_apply y) }
     · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map e'
     · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
       rw [Subgroup.mem_centralizer_singleton_iff]
-      apply e'.injective
-      rw [map_mul, map_mul, e'.apply_symm_apply]
-      exact hy
+      have h := hy.map e'.symm
+      rw [show e'.symm v = u from e'.symm_apply_apply u] at h
+      exact h
   have h2 : Nat.card (Subgroup.centralizer ({v} : Set NativeSporadic.M12)) =
       Nat.card (centralizerIn NativeSporadic.M12 (v : Equiv.Perm (Fin 12))) := by
     rw [← map_centralizer_subtype, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]

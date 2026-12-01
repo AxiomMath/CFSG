@@ -71,16 +71,17 @@ theorem quotE_zInOTwo (hO : ∀ t ∈ S.QG, orderOf t = 2 → S.ZInOTwo t)
   set P : Subgroup (GQ E) := ((oTwoCent (d : G)).comap (Cx E).subtype).map (mkQ E) with hP
   refine (S.quotE hE hx3 hfix hcent hO2).zInOTwo_of_le (P := P) ?_ ?_ ?_ ?_
   · rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (oTwoCent_le_centralizer _ hc))
   · intro g₁ hg₁ p hp
     obtain ⟨c', rfl⟩ := mkQ_surjective E g₁
     obtain ⟨c, hc, rfl⟩ := hp
     rw [mem_centralizer_singleton_iff] at hg₁
-    have h1 := commute_of_mkQ_commute (m := 1) (by rw [pow_one]; exact hd2) hg₁
+    have h1 := commute_of_mkQ_commute (m := 1) (by rw [pow_one]; exact hd2) hg₁.eq
     have h2 : (c' : G) ∈ centralizer ({(d : G)} : Set G) :=
-      mem_centralizer_singleton_iff.mpr (congrArg (fun w : Cx E => (w : G)) h1)
+      mem_centralizer_singleton_iff.mpr
+        ((commute_iff_eq _ _).mpr (congrArg (fun w : Cx E => (w : G)) h1))
     refine ⟨c' * c * c'⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
     change ((c' * c * c'⁻¹ : Cx E) : G) ∈ oTwoCent (d : G)
     rw [coe_mul, coe_mul, coe_inv]

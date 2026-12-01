@@ -83,7 +83,7 @@ theorem ggFixLine_central_complement {p N : ℕ} [Fact p.Prime] {V : Type} [AddC
     have hval := congrArg Subtype.val hcenter
     have hval' : (a * c.val) w = (c.val * a) w := by
       simpa only [Subgroup.coe_mul] using congrArg (fun e : ↥T ≃ₗ[ZMod p] ↥T => e w) hval
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hval'
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hval'
     calc c.val (a w) = a (c.val w) := hval'.symm
       _ = a w := by rw [hw]
   have hWbot : W = ⊥ := by
@@ -119,7 +119,7 @@ theorem ggFixLine_central_complement {p N : ℕ} [Fact p.Prime] {V : Type} [AddC
     have hstep : ∀ i ∈ Finset.range m,
         (ĉ : V ≃ₗ[ZMod p] V) (f i) = f (i + 1) := by
       intro i hi
-      simp only [f, pow_succ', LinearEquiv.mul_apply]
+      simp only [f, pow_succ', mul_apply_eq_comp]
     have hshift : ∑ i ∈ Finset.range m, f (i + 1) = ∑ i ∈ Finset.range m, f i := by
       have htel := Finset.sum_range_sub f m
       rw [Finset.sum_sub_distrib] at htel
@@ -173,7 +173,7 @@ theorem ggFixLine_central_complement {p N : ℕ} [Fact p.Prime] {V : Type} [AddC
       have haw : (ĉ : V ≃ₗ[ZMod p] V) ((a : V ≃ₗ[ZMod p] V) w)
           = (a : V ≃ₗ[ZMod p] V) w := by
         have := congrArg (fun e : V ≃ₗ[ZMod p] V => e w) hcoe
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+        rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
         rw [this, hwfix]
       rw [map_sub, hwfix, haw]
     exact sub_eq_zero.mp (hUdisj _ h1 h2)

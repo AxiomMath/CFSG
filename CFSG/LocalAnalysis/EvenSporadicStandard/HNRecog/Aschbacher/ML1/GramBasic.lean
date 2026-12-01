@@ -22,12 +22,12 @@ structure FormHyp (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (B : LinearMap.Bilin
 variable (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (B : LinearMap.BilinForm (ZMod 2) V) (v : V)
 
 private lemma σ_mul_w (a b : A5) : σ (a, 1) (σ (b, 1) v) = σ (a * b, 1) v := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, Prod.mk_mul_mk, one_mul]
+  rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, one_mul]
 
 private lemma σ_comm_apply' (g h : A5 × A5) (hgh : g * h = h * g) (u : V) :
     σ g (σ h u) = σ h (σ g u) := by
   have h1 : σ g * σ h = σ h * σ g := by rw [← map_mul, ← map_mul, hgh]
-  rw [← LinearEquiv.mul_apply, h1, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
 
 private lemma σ_one_apply : σ (1, 1) v = v := by
   change σ (1 : A5 × A5) v = v
@@ -57,14 +57,14 @@ theorem σ_inr_w (hv : ∀ x : A5, σ (x, x) v = v) (y g : A5) :
   have h1 : σ (1, y) v = σ (y⁻¹, 1) v := by
     have heq : ((1, y) : A5 × A5) = (y⁻¹, 1) * (y, y) := by
       ext <;> simp [Prod.mk_mul_mk]
-    rw [heq, map_mul, LinearEquiv.mul_apply, hv y]
+    rw [heq, map_mul, mul_apply_eq_comp, hv y]
   rw [h1, σ_mul_w σ v g y⁻¹]
 
 theorem σ_diag_w (hv : ∀ x : A5, σ (x, x) v = v) (x g : A5) :
     σ (x, x) (σ (g, 1) v) = σ (x * g * x⁻¹, 1) v := by
   have heq : ((x, x) : A5 × A5) = (x, 1) * (1, x) := by
     ext <;> simp [Prod.mk_mul_mk]
-  rw [heq, map_mul, LinearEquiv.mul_apply, σ_inr_w σ v hv x g,
+  rw [heq, map_mul, mul_apply_eq_comp, σ_inr_w σ v hv x g,
     σ_inl_w σ v x (g * x⁻¹), mul_assoc]
 
 theorem gramF_conj (hF : FormHyp σ B) (hv : ∀ x : A5, σ (x, x) v = v) (x y : A5) :
@@ -85,7 +85,7 @@ theorem span_w (hS : Swap.StdHyp σ) (hv : ∀ x : A5, σ (x, x) v = v) (hv0 : v
       intro h
       have heq : ((x, y) : A5 × A5) = (x, 1) * (1, y) := by
         ext <;> simp [Prod.mk_mul_mk]
-      rw [heq, map_mul, LinearEquiv.mul_apply, σ_inr_w σ v hv y h,
+      rw [heq, map_mul, mul_apply_eq_comp, σ_inr_w σ v hv y h,
         σ_inl_w σ v x (h * y⁻¹)]
       exact Submodule.subset_span ⟨x * (h * y⁻¹), rfl⟩
     intro u hu

@@ -89,7 +89,7 @@ theorem exists_involution_pow_mul_conj {G : Type} [Group G] [Finite G] {L : Subg
         rcases (by omega : orderOf (t * (l * t * l⁻¹)) = 1 ∨ orderOf (t * (l * t * l⁻¹)) = 2)
           with h | h
         · exact h
-        · exact absurd (h ▸ even_two) hodd
+        · exact absurd (h ▸ even_two) (Nat.not_even_iff_odd.mpr hodd)
       rw [orderOf_eq_one_iff] at h1
       have heq : l * t * l⁻¹ = t := by
         calc l * t * l⁻¹ = t⁻¹ * (t * (l * t * l⁻¹)) := by group

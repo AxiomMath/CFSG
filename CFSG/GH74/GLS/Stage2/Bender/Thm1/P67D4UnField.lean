@@ -19,7 +19,7 @@ theorem rootSet_frobFixField {n : ℕ} (hn : 1 ≤ n) :
     ((frobFixField p L n : Subfield L) : Set L) = (X ^ p ^ n - X : L[X]).rootSet L := by
   ext x
   simp [mem_frobFixField, Polynomial.mem_rootSet, sub_eq_zero,
-    FiniteField.X_pow_card_pow_sub_X_ne_zero L (by omega : n ≠ 0) hp.out.one_lt]
+    Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow (by omega : n ≠ 0) hp.out.one_lt)]
 
 section Alg
 
@@ -31,7 +31,7 @@ theorem card_frobFixField {n : ℕ} (hn : 1 ≤ n) : Nat.card (frobFixField p L 
     galois_poly_separable p (p ^ n) (dvd_pow_self p (by omega))
   have hsplit : (X ^ p ^ n - X : L[X]).Splits := IsAlgClosed.splits _
   have hdeg : (X ^ p ^ n - X : L[X]).natDegree = p ^ n :=
-    FiniteField.X_pow_card_pow_sub_X_natDegree_eq L (by omega : n ≠ 0) hp.out.one_lt
+    Polynomial.natDegree_X_pow_sub_X (Nat.one_lt_pow (by omega : n ≠ 0) hp.out.one_lt)
   have hsplit' : (Polynomial.map (algebraMap L L) (X ^ p ^ n - X : L[X])).Splits := by
     simpa using hsplit
   have key := card_rootSet_eq_natDegree (K := L) hsep hsplit'

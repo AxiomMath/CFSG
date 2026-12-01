@@ -40,7 +40,7 @@ theorem twistedLine_exists_field (hAlg : S.IsAlgebraic) :
   refine ⟨fixSubfield σ₀, by rw [hcard, hq], ⟨inferInstance, ⟨fun x => ?_⟩⟩⟩
   obtain ⟨n, hn, hx⟩ := hAlg x
   refine ⟨Polynomial.X ^ (S.D.q ^ n) - Polynomial.X,
-    FiniteField.X_pow_card_sub_X_ne_zero _ (Nat.one_lt_pow hn.ne' hq1), ?_⟩
+    Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hn.ne' hq1), ?_⟩
   simp [hx]
 
 theorem twistedLine_spec (hAlg : S.IsAlgebraic) (hq3 : 3 ≤ S.D.q)

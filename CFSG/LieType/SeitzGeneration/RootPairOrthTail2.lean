@@ -275,7 +275,7 @@ variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} (S :
 theorem inv_apply_of_apply_eq (E : (Fin d → K) ≃ₗ[K] (Fin d → K)) {v w : Fin d → K}
     (h : E v = w) : E⁻¹ w = v := by
   calc E⁻¹ w = E⁻¹ (E v) := by rw [h]
-    _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+    _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem HypCoord.eichler_fix {c : Fin d} (hc : c ∈ S.hyp) {w v : Fin d → K}
     (hcw : polar Q (Pi.single c 1 : Fin d → K) w = 0) (hv : v (S.star c) = 0)

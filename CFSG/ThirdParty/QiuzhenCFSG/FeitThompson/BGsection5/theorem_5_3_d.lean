@@ -181,8 +181,8 @@ public theorem CFSG.theorem_5_3_d
       infer_instance
     have hcomm_le : _root_.commutator R ≤ T :=
       (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := T)).1 hquot_comm
-    change derivedSeries R 1 ≤ T
-    rw [derivedSeries_one]
+    change Subgroup.derivedSeries R 1 ≤ T
+    rw [Subgroup.derivedSeries_one]
     exact hcomm_le
   have hsup_le : S ⊔ subgroupCentralizerIn T S ≤ C := by
     refine sup_le hS_le_C ?_

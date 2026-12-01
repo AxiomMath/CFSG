@@ -160,8 +160,8 @@ theorem asc512POmegaNatStmt : Asc512POmegaNatStmt := by
     refine Setting.conj_mem_PbarL_YR hS hidx ht htM F hFt hmem
       (even_finrank_commSpace_refl1_mul S.q_nondegenerate hv hw)
       (F.comm_t_of_fix S.q_nondegenerate hmem ?_ ?_) p hp
-    · rw [LinearEquiv.mul_apply, ha', ha]
-    · rw [LinearEquiv.mul_apply, hb', hb]
+    · rw [mul_apply_eq_comp, ha', ha]
+    · rw [mul_apply_eq_comp, hb', hb]
   · intro u huX w hwX hu hw huw p hp
     obtain ⟨ha, hb, -, -⟩ := Frame.siegel_fix huX hwX hu hw huw
     have hmem := eichler_mem_orthogonalGroup S.q u w

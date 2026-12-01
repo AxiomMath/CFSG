@@ -58,7 +58,7 @@ private def zlEnd (ι : k →+* E) (d : ℕ) :
     simp [zlEndFun_single]
   map_mul' f g := by
     refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_
-    simp only [Module.End.mul_apply, zlEndFun_single, zlEndFun_mapRange]
+    simp only [mul_apply_eq_comp, zlEndFun_single, zlEndFun_mapRange]
   map_zero' := by
     refine CFSG.LieType.Steinberg.Minuscule.ext_single fun a => ?_
     simp [zlEndFun_single]

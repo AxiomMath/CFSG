@@ -155,14 +155,14 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem ker_sub_one_sup_ker_add_one (h2 : (2 : K) ≠ 0) {S : Module.End K V} (hS : S * S = 1) :
     LinearMap.ker (S - 1) ⊔ LinearMap.ker (S + 1) = ⊤ := by
   have hSS : ∀ v, S (S v) = v := fun v => by
-    rw [← Module.End.mul_apply, hS, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hS, one_apply_eq_self]
   rw [eq_top_iff]
   intro v _
   have h1 : v + S v ∈ LinearMap.ker (S - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_add, hSS]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_add, hSS]
     abel
   have h3 : v - S v ∈ LinearMap.ker (S + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_sub, hSS]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_sub, hSS]
     abel
   have hv : v = (2 : K)⁻¹ • (v + S v) + (2 : K)⁻¹ • (v - S v) := by
     rw [← smul_add, add_add_sub_cancel, ← two_smul K v, smul_smul, inv_mul_cancel₀ h2, one_smul]
@@ -201,35 +201,35 @@ theorem finrank_le_two_mul_ker_add [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) 
       rw [hψ, LinearMap.sub_apply, sub_eq_zero] at hv
       exact hv
     have hB2 : (B * B) v = v := by
-      rw [Module.End.mul_apply, hBv, ← Module.End.mul_apply, hBBi, Module.End.one_apply]
+      rw [mul_apply_eq_comp, hBv, ← mul_apply_eq_comp, hBBi, one_apply_eq_self]
     have hpow : ∀ k : ℕ, ((B * B) ^ k) v = v := by
       intro k
       induction k with
-      | zero => rw [pow_zero, Module.End.one_apply]
-      | succ k ih => rw [pow_succ, Module.End.mul_apply, hB2, ih]
+      | zero => rw [pow_zero, one_apply_eq_self]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, hB2, ih]
     have hBe : B = (B * B) ^ (m + 1) := by
       calc B = B ^ (2 * m + 1) * B := by rw [hB, one_mul]
         _ = B ^ (2 * m + 1 + 1) := (pow_succ B (2 * m + 1)).symm
         _ = (B * B) ^ (m + 1) := by
           rw [← sq, ← pow_mul]
           exact congrArg (B ^ ·) (by ring)
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     conv_lhs => rw [hBe]
     exact hpow _
   set Vp := LinearMap.ker (S - 1) with hVp
   set Vm := LinearMap.ker (S + 1) with hVm
   have hSm : ∀ v ∈ Vm, S v = -v := by
     intro v hv
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hv
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hv
     exact eq_neg_of_add_eq_zero_left hv
   set φ : ↥Vm →ₗ[K] V := ψ.comp Vm.subtype with hφ
   have hrange : LinearMap.range φ ≤ Vp := by
     rintro _ ⟨⟨v, hv⟩, rfl⟩
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     change S (ψ v) = ψ v
     have h1 : S (ψ v) = -(ψ (S v)) := by
       have := LinearMap.congr_fun hψS v
-      rw [Module.End.mul_apply, LinearMap.neg_apply, Module.End.mul_apply] at this
+      rw [mul_apply_eq_comp, LinearMap.neg_apply, mul_apply_eq_comp] at this
       exact this
     rw [h1, hSm v hv, map_neg, neg_neg]
   have hkerle : Submodule.map Vm.subtype (LinearMap.ker φ) ≤ LinearMap.ker (B - 1) := by
@@ -265,13 +265,13 @@ theorem six_add_finrank_ker_le {p ℓ : ℕ} [Fact p.Prime] [Fact ℓ.Prime] (h�
     funext v
     rw [pow_one]
     have h := LinearMap.congr_fun hB v
-    rw [Module.End.pow_apply, Module.End.one_apply] at h
+    rw [pow_apply_eq_iterate, one_apply_eq_self] at h
     exact h
   have hmod := Equiv.Perm.card_fixedPoints_modEq hfℓ
   have hfix : Function.fixedPoints f = (LinearMap.ker (B - 1) : Set V) := by
     ext v
     rw [Function.mem_fixedPoints_iff, SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hcardV : Fintype.card V = p ^ Module.finrank (ZMod p) V := by
     rw [← Nat.card_eq_fintype_card, Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod]
   have hcardK : Fintype.card ↑(Function.fixedPoints f) =

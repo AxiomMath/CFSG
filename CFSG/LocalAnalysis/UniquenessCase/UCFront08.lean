@@ -17,7 +17,7 @@ variable {G : Type} [Group G] [Finite G]
   ∀ p : ℕ, p.Prime → p ≠ 2 → Open.pRank p L ≤ 1
 
 @[expose] noncomputable def DerInf8 (X : Subgroup G) : Subgroup G :=
-  (⨅ n : ℕ, derivedSeries ↥X n).map X.subtype
+  (⨅ n : ℕ, Subgroup.derivedSeries ↥X n).map X.subtype
 
 @[expose] def CentOverO2 (X L : Subgroup G) : Subgroup G :=
   Subgroup.closure {x : G | x ∈ X ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L}

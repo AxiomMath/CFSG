@@ -462,8 +462,8 @@ theorem odd_centralizer_semisimple_layer_faithful_standard_quotient {ι : Type*}
         refine ⟨k * f, hkf, ?_⟩
         have hk' : k ∈ η.ker := by rw [hker]; exact hk
         rw [map_mul, MonoidHom.mem_ker.mp hk', one_mul]
-      · rw [mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          (mem_centralizer_singleton_iff.mp hx)]
+      · rw [mem_comap, mem_centralizer_singleton_iff]
+        exact (mem_centralizer_singleton_iff.mp hx).map η
     refine ⟨hηa, hCa, ?_⟩
     set Ca := centralizer ({a} : Set F) with hCa'
     set φ : Ca →* centralizer ({η a} : Set (F ⧸ K)) :=

@@ -17,7 +17,7 @@ open CFSG.StandardType CFSG.Assembly
   one_mem' := ⟨one_mem _, rfl⟩
   inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by
     have h := congrArg (⇑a⁻¹) ha.2
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel] at h
+    rw [← mul_apply_eq_comp, inv_mul_cancel] at h
     exact h.symm⟩
 
 @[expose] def dIsRefl {m : ℕ} (g : DVec m ≃ₗ[ZMod 3] DVec m) : Prop :=

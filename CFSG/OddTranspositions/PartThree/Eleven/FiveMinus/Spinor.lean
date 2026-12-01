@@ -187,7 +187,7 @@ private def two5 : (ZMod 5)ˣ := Units.mk0 (2 : ZMod 5) (by decide)
 private theorem squareClassHom_eq_one_of_isSquare_val {u : (ZMod 5)ˣ}
     (hu : IsSquare (u : ZMod 5)) : TauCeti.squareClassHom u = 1 := by
   rw [← MonoidHom.mem_ker, TauCeti.ker_squareClassHom, Subgroup.mem_square]
-  exact TauCeti.isSquare_units_val_iff.mp hu
+  exact Units.isSquare_coe_iff.mp hu
 
 private theorem squareClassHom_unitOfInvertible_eq_one {x : ZMod 5} [Invertible x]
     (hx : IsSquare x) : TauCeti.squareClassHom (unitOfInvertible x) = 1 :=
@@ -220,7 +220,7 @@ private theorem isSquare_map_f : IsSquare ((bl.map f).prod) := by
     apply List.map_congr_left
     intro v hv
     simp [Function.comp_apply, f, bl_ne_zero v hv]
-  rw [← TauCeti.isSquare_units_val_iff, hval]
+  rw [← Units.isSquare_coe_iff, hval]
   exact ⟨2, by decide⟩
 
 private theorem detSpinorNorm_negOrthogonal (hQ : Qplus.Nondegenerate) :
@@ -290,15 +290,14 @@ private theorem negOnePair_notMem_H :
         TauCeti.squareClassHom two5 := congrArg Prod.snd h
     have hsc : TauCeti.squareClassHom two5 = 1 := h2.symm
     rw [← MonoidHom.mem_ker, TauCeti.ker_squareClassHom, Subgroup.mem_square,
-      ← TauCeti.isSquare_units_val_iff, two5, Units.val_mk0] at hsc
+      ← Units.isSquare_coe_iff, two5, Units.val_mk0] at hsc
     exact absurd hsc (by decide)
 
 private theorem squareClassHom_unitOfInvertible_of_nonsquare {x : ZMod 5} [Invertible x]
     (hx : ¬ IsSquare x) :
     TauCeti.squareClassHom (unitOfInvertible x) = TauCeti.squareClassHom two5 := by
-  rw [TauCeti.squareClassHom_apply, TauCeti.squareClassHom_apply,
-    Multiplicative.ofAdd.injective.eq_iff]
-  rw [TauCeti.squareClass_eq_iff_isSquare_mul, ← TauCeti.isSquare_units_val_iff,
+  rw [TauCeti.squareClassHom_eq_iff, TauCeti.squareClass_eq_iff_isSquare_mul,
+    ← Units.isSquare_coe_iff,
     Units.val_mul, val_unitOfInvertible, two5, Units.val_mk0]
   fin_cases x
   · exact absurd (⟨0, by decide⟩ : IsSquare (0 : ZMod 5)) hx

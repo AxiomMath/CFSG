@@ -28,7 +28,7 @@ theorem coverX0_McL
     (hs : IsSimpleGroup (CFSGIndex.sporadic .McL).Group) :
     CoverX0 (CFSGIndex.sporadic .McL).Group 3 := by
   have : IsSimpleGroup SporadicName.McL.Group := hs
-  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL
+  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_McL this
   exact coverX0_of_mulEquiv b.symm (coverX0_of_coverPointDatumA (Y := NativeSporadic.McL)
     Nat.prime_three (by norm_num)
     (coverPointDatumA_of_check (spec3 21) (D := cpSpec) Nat.prime_three

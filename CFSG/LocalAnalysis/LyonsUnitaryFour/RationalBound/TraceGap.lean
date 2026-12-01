@@ -294,7 +294,7 @@ theorem pow_eq_one_of_mem_roots_charpoly {f : Module.End ℂ V} {N : ℕ} (hf : 
   have hev : f.HasEigenvalue x := (Module.End.hasEigenvalue_iff_isRoot_charpoly f x).mpr hroot
   obtain ⟨v, hv⟩ := hev.exists_hasEigenvector
   have h := hv.pow_apply N
-  rw [hf, Module.End.one_apply] at h
+  rw [hf, one_apply_eq_self] at h
   have h' : (1 - x ^ N) • v = 0 := by rw [sub_smul, one_smul, ← h, sub_self]
   rcases smul_eq_zero.mp h' with h0 | h0
   · exact (sub_eq_zero.mp h0).symm
@@ -316,7 +316,7 @@ theorem eq_one_of_pow_eq_one_of_roots {f : Module.End ℂ V} {N : ℕ} (hN : N �
     obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
     have hfv : f v = (μ + 1) • v := by
       have := hv.apply_eq_smul
-      rw [LinearMap.sub_apply, Module.End.one_apply] at this
+      rw [LinearMap.sub_apply, one_apply_eq_self] at this
       rw [add_smul, one_smul, ← this, sub_add_cancel]
     have hev : f.HasEigenvalue (μ + 1) :=
       Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hfv, hv.2⟩

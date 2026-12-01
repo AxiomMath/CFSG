@@ -38,7 +38,7 @@ theorem s16ae_exists_index_two_ge {W : Type*} [CommGroup W] [Finite W]
     have : (⟨h, hHA.le hh⟩ : ↥A) ∈ M := hHM (by simpa [Subgroup.mem_subgroupOf] using hh)
     exact ⟨_, this, rfl⟩
   · unfold E3.mQuot Subgroup.relIndex Subgroup.subgroupOf
-    rw [Subgroup.comap_map_eq_self_of_injective A.subtype_injective, hidx]
-    simp
+    rw [Subgroup.comap_map_eq_self_of_injective A.subtype_injective, hidx,
+      Nat.padicValNat_def, Nat.Prime.multiplicity_self]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

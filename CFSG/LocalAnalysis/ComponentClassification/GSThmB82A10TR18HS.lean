@@ -139,7 +139,8 @@ private theorem exists_commuting_five_three :
     have htop : C = ⊤ := by
       rw [eq_top_iff]
       intro z _
-      rw [mem_centralizer_singleton_iff, one_mul, mul_one]
+      rw [mem_centralizer_singleton_iff]
+      exact Commute.one_right z
     rw [htop, Subgroup.card_top, hE] at hC
     norm_num at hC
   have hmem : ∀ z : ↥outerE, (z : Equiv.Perm (Fin 3850)) ∈ outerE := fun z => z.2
@@ -148,7 +149,7 @@ private theorem exists_commuting_five_three :
   obtain ⟨n, hn⟩ : ∃ n, orderOf y = n := ⟨_, rfl⟩
   have hn15 : n ≤ 15 := Nat.le_of_dvd (by norm_num) (hn ▸ hdvd)
   rw [hn] at hdvd
-  interval_cases n <;> try norm_num at hdvd
+  interval_cases n <;> norm_num at hdvd
   · exact absurd (orderOf_eq_one_iff.mp hn) hy1
   ·
     obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := C) 5 (by rw [hC]; norm_num)
@@ -225,6 +226,7 @@ private theorem card_hsP_inf_centralizer_outerE_le :
     have hmem : (y3 : Equiv.Perm (Fin 100)) ∈
         centralizer ({(y5 : Equiv.Perm (Fin 100))} : Set _) ⊓ RankThree.Native.hs100R := by
       refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_, y3.2⟩
+      refine (commute_iff_eq _ _).mpr ?_
       rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, hc]
     have h := Subgroup.orderOf_dvd_natCard _ hmem
     rwa [Subgroup.orderOf_coe, hy3] at h

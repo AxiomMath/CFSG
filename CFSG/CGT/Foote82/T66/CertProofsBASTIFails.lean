@@ -83,7 +83,7 @@ theorem ti_of_comm {L : Subgroup (GLV V)} {d l : GLV V}
   ·
     rw [h]
     have hddw : d (d w) = w := by
-      rw [← LinearEquiv.mul_apply, hdd]
+      rw [← mul_apply_eq_comp, hdd]
       rfl
     rw [map_sub, hddw]
     calc w - d w - (d w - w) = (w - d w) + (w - d w) := by abel

@@ -111,7 +111,8 @@ private theorem s16b_mem_calO_one (D : Data G) {V : Subgroup G} (h : Hyp125 D �
     have hn0 : (gammaOneBar V A).relIndex V ≠ 0 := E3.relIndex_ne_zero' V _
     generalize (gammaOneBar V A).relIndex V = n at hn0 hidx ⊢
     have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.2 hn0
-    interval_cases n <;> simp
+    interval_cases n <;>
+      simp [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
   have hm1 : E3.mQuot (conjSubgroup V g) A = 1 := mQuot_eq_of_mem_gammaSet hA hAg
   have hq' : E3.mQuot (conjSubgroup V g) D.M ≤ 1 := hm1 ▸ E3.mQuot_mono hAM
   exact ⟨g, rfl, ⟨hgM, hq, fun h0 => absurd rfl h0⟩, ⟨hgM', hq', fun h0 => absurd rfl h0⟩⟩

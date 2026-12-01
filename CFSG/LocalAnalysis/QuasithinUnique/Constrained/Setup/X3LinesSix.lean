@@ -54,7 +54,7 @@ theorem normT_of_conj_mem [Nontrivial U] {σ : H →* (U ≃ₗ[ZMod 2] U)} {c :
   have hrel : ∀ m, σ c (σ h m) = σ h (((σ c) ^ k) m) := by
     intro m
     have := congrArg (fun x : U ≃ₗ[ZMod 2] U => (σ h) (x m)) hconj
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     simpa using this
   rw [zpow_eq_zpow_emod k h3] at hrel
   have hk3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
@@ -73,7 +73,7 @@ theorem normT_of_conj_mem [Nontrivial U] {σ : H →* (U ≃ₗ[ZMod 2] U)} {c :
     intro m
     rw [hrel m, h2]
     show σ h (((σ c) ^ (2 : ℤ)) m) = σ h (σ c (σ c m))
-    rw [zpow_two, LinearEquiv.mul_apply]
+    rw [zpow_two, mul_apply_eq_comp]
 
 theorem map_eq_of_forall_mem' {W : Submodule (ZMod 2) U} {g : U ≃ₗ[ZMod 2] U}
     (hg : ∀ w ∈ W, g w ∈ W) : W.map (g : U →ₗ[ZMod 2] U) = W := by
@@ -129,7 +129,7 @@ theorem six_point_of_lines (σ : H →* (U ≃ₗ[ZMod 2] U)) (L : Subgroup H) [
     rcases hk3 with h0 | h1 | h2
     · rw [h0, zpow_zero]; exact hw
     · rw [h1, zpow_one]; exact hW.2 w hw
-    · rw [h2, zpow_two, LinearEquiv.mul_apply]; exact hW.2 _ (hW.2 w hw)
+    · rw [h2, zpow_two, mul_apply_eq_comp]; exact hW.2 _ (hW.2 w hw)
   let ρ : H →* Equiv.Perm (Lines (σ c)) := linesAct σ hNorm
   have hZtriv : ∀ z ∈ (Subgroup.center ↥L).map L.subtype, ρ z = 1 := by
     intro z hz

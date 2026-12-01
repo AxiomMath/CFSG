@@ -90,9 +90,10 @@ theorem burnsideC31_mem_map_centralizer {c y x : J}
       (MulAut.conj c).toMonoidHom (c⁻¹ * x * c) = x := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
   refine ⟨?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-  have h2 : c⁻¹ * (x * (c * y * c⁻¹)) * c = c⁻¹ * ((c * y * c⁻¹) * x) * c := by rw [hx]
-  simpa only [mul_assoc, mul_inv_cancel_left, inv_mul_cancel_left, inv_mul_cancel,
-    mul_one] using h2
+  calc (c⁻¹ * x * c) * y
+      = c⁻¹ * (x * (c * y * c⁻¹)) * c := by group
+    _ = c⁻¹ * ((c * y * c⁻¹) * x) * c := by rw [hx]
+    _ = y * (c⁻¹ * x * c) := by group
 
 theorem burnsideC31_centralizer_involution
     {a : J} (hsq : a * a = 1) (hne : a ≠ 1) :

@@ -56,7 +56,7 @@ theorem rckD_twistInner {τ : Tag} {L : Type} [Field L] {ρ : Equiv.Perm (Fin τ
   by_contra hno
   simp only [twistKind, hno, ite_false] at hkind
   split_ifs at hkind
-  all_goals simp_all
+  simp_all
 
 private theorem rckD_labelled_of_data
     {τ : Tag} (K : KacData τ) (hK : K.Facts) {E : List (ℕ × ℕ)} {tp : ℕ → ℕ → List ℕ}

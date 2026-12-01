@@ -118,7 +118,7 @@ theorem eq_one_of_quotientAutOfMapEq_eq_self [E.Normal]
   | _ g =>
     obtain ⟨e, he, u, hu, rfl⟩ : g ∈ (E : Set K) * (U : Set K) := by rw [hEU.mul_eq]; trivial
     have hconj : u⁻¹ * (e * u) ∈ E := by
-      have h2 := (Subgroup.Normal.conj_mem (inferInstance : E.Normal)) e he u⁻¹
+      have h2 := (inferInstance : E.Normal).conj_mem e he u⁻¹
       simpa [mul_assoc] using h2
     have hmk : (QuotientGroup.mk (e * u) : K ⧸ E) = QuotientGroup.mk u :=
       (QuotientGroup.eq.2 hconj).symm

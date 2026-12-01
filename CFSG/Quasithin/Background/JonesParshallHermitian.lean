@@ -172,7 +172,7 @@ omit [CharP F 2] in
 theorem triple_apply (A X B : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :
     (A * X * Bᵀ) i j = A i 0 * X 0 0 * B j 0 + A i 0 * X 0 1 * B j 1 +
       A i 1 * X 1 0 * B j 0 + A i 1 * X 1 1 * B j 1 := by
-  simp only [mul_apply, Fin.sum_univ_two, transpose_apply]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
   ring
 
 theorem frobPow_uMat (t : F) :

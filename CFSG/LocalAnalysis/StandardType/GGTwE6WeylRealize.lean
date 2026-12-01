@@ -177,7 +177,7 @@ theorem exists_langFrame_weyl {f p : ℕ} (hf : 1 ≤ f) [NeZero p]
     rw [hj, pow_succ, pow_mul, hy2, one_pow, one_mul] at hpow
     exact hpow
   have htop : H = ⊤ := by
-    rw [eq_top_iff, ← (coxeterSystem TwistTag.E6.tag).subgroup_closure_range_simple,
+    rw [eq_top_iff, ← (coxeterSystem TwistTag.E6.tag).subgroupClosure_range_simple,
       Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact hsimple i

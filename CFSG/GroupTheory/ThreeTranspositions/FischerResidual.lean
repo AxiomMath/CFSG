@@ -158,7 +158,7 @@ theorem pResidualOf_three_commutator_le_of_map_quotient {Y : Type} [Group Y]
   obtain ⟨P, hPn, hP3, hPcomm⟩ :=
     exists_threeNormal_of_pair hPq (cube_map_quotient hP hZ hNn hNs hNbot)
   have hmapcomm : (commutator Y).map (QuotientGroup.mk' N) = commutator (Y ⧸ N) :=
-    TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective N)
+    map_commutator_of_surjective (QuotientGroup.mk'_surjective N)
   have hkey : ∀ x ∈ commutator Y, ∃ k : ℕ, x ^ 3 ^ k ∈ N := by
     intro x hx
     have hx' : (QuotientGroup.mk' N) x ∈ commutator (Y ⧸ N) := by
@@ -215,7 +215,7 @@ theorem threeResidualQuot_eq_Kgrp [Finite X] {E : Set X}
   unfold threeResidualQuot threeResidualJoin
   rw [Subgroup.map_sup,
     pResidualOf_map_of_surjective (p := 3) _ (QuotientGroup.mk'_surjective _) (commutator X),
-    TauCeti.Subgroup.map_commutator_eq_commutator (QuotientGroup.mk'_surjective _),
+    map_commutator_of_surjective (QuotientGroup.mk'_surjective _),
     MonoidHom.map_zpowers, hOeq, ← hKsup]
 
 theorem image_threeResidualClass {E : Set X}

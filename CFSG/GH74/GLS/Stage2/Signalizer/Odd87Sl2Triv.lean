@@ -35,7 +35,7 @@ theorem centralizes_of_frattiniRepOf_eq_one {F : Type} [Field F] [Finite F]
     intro x
     have h1 := congrArg (fun f : Module.End (ZMod p) (Additive (↥X ⧸ frattini ↥X)) =>
       f (Additive.ofMul (x : ↥X ⧸ frattini ↥X))) hρ
-    simp only [Module.End.one_apply] at h1
+    simp only [one_apply_eq_self] at h1
     rw [frattiniRepOf_apply_mk] at h1
     exact Additive.ofMul.injective h1
   have h1 : ψ e = 1 := eq_one_of_trivial_mod_frattini (Fact.out : IsPGroup p ↥X) hτ hcop htriv
@@ -60,7 +60,9 @@ theorem sl2_centralizes_or_large (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F]
     rw [Nat.card_zmod, Nat.card_congr (Additive.toMul : Additive (↥X ⧸ frattini ↥X) ≃ _)] at hcard
     have hdvd : p ^ Module.finrank (ZMod p) (Additive (↥X ⧸ frattini ↥X)) ∣ Nat.card X :=
       hcard ▸ Subgroup.card_quotient_dvd_card (frattini ↥X)
-    exact h1.trans ((padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd)
+    refine h1.trans ?_
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').1 hdvd
   · left
     push Not at hU
     have hL : ∀ c : F, frattiniRepOf (p := p) ι X hnorm (sl2L c) = 1 := by

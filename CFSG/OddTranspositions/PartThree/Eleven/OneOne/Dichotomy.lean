@@ -753,7 +753,7 @@ private theorem s11y_exists_y (h : ElevenOneHyp hC) {S : Sylow 2 G} {v : Fin 4 �
 private theorem s11y_card_closure_le_comm {X : Type*} [CommGroup X] {ι : Type*}
     (s : Finset ι) (f : ι → X) (hsq : ∀ i ∈ s, f i ^ 2 = 1) :
     Nat.card (Subgroup.closure (f '' (↑s : Set ι))) ≤ 2 ^ s.card := by
-  have hset := TauCeti.closure_image_eq_image_powerset s f hsq
+  have hset := Finset.closure_image_eq_image_powerset s f hsq
   have hmain : ((fun S : Finset ι => ∏ i ∈ S, f i) '' (↑s.powerset : Set (Finset ι))).ncard
       ≤ 2 ^ s.card := by
     calc ((fun S : Finset ι => ∏ i ∈ S, f i) '' (↑s.powerset : Set (Finset ι))).ncard

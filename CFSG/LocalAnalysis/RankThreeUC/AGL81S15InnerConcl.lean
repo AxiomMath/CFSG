@@ -124,15 +124,15 @@ theorem inner_four_lt_card {K : Type*} [Group K] {Z : Type*} [AddCommGroup Z]
         Subrepresentation (κ.comp L.subtype)).toRepresentation)
   have hφ : ∀ x : ↥L, φ x = 1 := by
     intro x
-    have hP : ∀ k, derivedSeries ↥L k = ⊤ := by
+    have hP : ∀ k, Subgroup.derivedSeries ↥L k = ⊤ := by
       intro k
       induction k with
-      | zero => exact derivedSeries_zero _
+      | zero => exact Subgroup.derivedSeries_zero _
       | succ k ih =>
-        rw [derivedSeries_succ, ih]
+        rw [Subgroup.derivedSeries_succ, ih]
         exact Group.IsPerfect.commutator_eq_top
     obtain ⟨m, hm⟩ := (inferInstance : Group.IsSolvable (Equiv.Perm ↥Y)).solvable
-    have h1 := map_derivedSeries_le_derivedSeries φ m
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries φ m
     rw [hP m, hm, Subgroup.map_top, le_bot_iff] at h1
     exact Subgroup.mem_bot.mp (h1 ▸ MonoidHom.mem_range.mpr ⟨x, rfl⟩)
   obtain ⟨l, hl, y, hy, hne⟩ := hnt

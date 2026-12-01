@@ -47,6 +47,7 @@ theorem ggK1Dd_dvd_of_zpowers {L G : Type*} [Group L] [Finite L] [Group G] [Fini
       refine Subgroup.mem_inf.mpr ⟨⟨u, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h := Subgroup.mem_centralizer_iff.mp hu t (by rw [hA]; exact Subgroup.mem_zpowers t)
+      show ψ u * ψ t = ψ t * ψ u
       rw [← map_mul, ← map_mul, h]
   obtain ⟨β, S, hS, hdvd⟩ := hcore A ht
   rw [hH] at hK

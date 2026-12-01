@@ -84,11 +84,13 @@ private lemma exists_pow_div_two_ne_self {F : Type*} [Field F] [Finite F] {p f :
     rw [hr]
     exact pow_lt_pow_right₀ hp.one_lt (by omega)
   have hdeg : (Polynomial.X ^ r - Polynomial.X : Polynomial F).natDegree = r := by
-    have := FiniteField.X_pow_card_pow_sub_X_natDegree_eq F (by omega : f / 2 ≠ 0) hp.one_lt
-    simpa [hr] using this
+    rw [hr]
+    exact Polynomial.natDegree_X_pow_sub_X (R := F)
+      (one_lt_pow' hp.one_lt (by omega : f / 2 ≠ 0))
   have hne : (Polynomial.X ^ r - Polynomial.X : Polynomial F) ≠ 0 := by
-    have := FiniteField.X_pow_card_pow_sub_X_ne_zero F (by omega : f / 2 ≠ 0) hp.one_lt
-    simpa [hr] using this
+    rw [hr]
+    exact Polynomial.X_pow_sub_X_ne_zero (R := F)
+      (one_lt_pow' hp.one_lt (by omega : f / 2 ≠ 0))
   by_contra h
   push Not at h
   have hsub : (Finset.univ : Finset F).val ⊆

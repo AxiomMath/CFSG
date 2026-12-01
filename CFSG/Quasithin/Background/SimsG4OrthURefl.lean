@@ -113,7 +113,7 @@ theorem reflK_mul_eq (Q : QuadraticForm K W) (r s : W) :
         ((QuadraticMap.polarBilin Q).flip r).smulRight r +
           (QuadraticMap.polar Q s r • (QuadraticMap.polarBilin Q).flip s).smulRight r := by
   ext x
-  simp only [LinearEquiv.coe_toLinearMap_mul, Module.End.mul_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.coe_toLinearMap_mul, mul_apply_eq_comp, LinearEquiv.coe_coe,
     reflK_apply, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply,
     LinearMap.flip_apply, QuadraticMap.polarBilin_apply_apply, LinearMap.smul_apply,
     QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left, smul_eq_mul, add_smul, mul_smul]

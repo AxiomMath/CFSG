@@ -46,7 +46,7 @@ theorem not_seven_dvd_card_Rbar (h4 : finrank (ZMod 2) (Vt S g t) = 4) :
     simpa using this
   obtain ⟨a, ha⟩ := hPk.exists_card_eq
   have hrange : Nat.card (resV haQ t).range = 720 := by
-    have e1 : (resV haQ t).range = (TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) := by
+    have e1 : (resV haQ t).range = (LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) := by
       rw [range_resV, hSp.eq_sp]
     obtain ⟨e⟩ := S45Q.nonempty_isometryGroup_equiv_perm (beta_isAlt H C ht ht1 hVQ)
       (beta_nondegenerate H C ht ht1 hVQ) h4
@@ -61,7 +61,7 @@ theorem not_seven_dvd_card_Rbar (h4 : finrank (ZMod 2) (Vt S g t) = 4) :
   · exact absurd h (by norm_num)
 
 omit hCE hNo in
-theorem exists_Rbar_normalizer_of_fix {e : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)}
+theorem exists_Rbar_normalizer_of_fix {e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)}
     (he : (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) (aV ht) = aV ht) :
     ∃ r : Rbar S g t, (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t r ∧
       (r : S.O) ∈ normalizer (S.Lbar g : Set S.O) := by
@@ -98,7 +98,7 @@ theorem nqSub_Fbar_le_fixOf [hN : NQHyp S g t] {h : S.M} (hh : S.ρ h ∈ Rbar S
 
 omit hCE hNo in
 theorem nqRep_mem_nqSub_Fbar [hN : NQHyp S g t]
-    {e : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)}
+    {e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)}
     (he : (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) (aV ht) = aV ht) {u : NQ S g t}
     (hu : u ∈ nqSub S g t (Fbar S g t)) :
     nqRep S g t hSp.eq_sp e u ∈ nqSub S g t (Fbar S g t) := by
@@ -143,7 +143,7 @@ theorem finrank_nqSub_Fbar [hN : NQHyp S g t] {h : S.M} (hh : S.ρ h ∈ Rbar S 
   have hry' := exists_Rbar_normalizer_of_fix H C ht ht1 hVQ hSp (e := ey) hey
   obtain ⟨rx, hrx, hrxN⟩ := hrx'
   obtain ⟨ry, hry, hryN⟩ := hry'
-  have hinvF : ∀ (e : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (r : Rbar S g t),
+  have hinvF : ∀ (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (r : Rbar S g t),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV haQ t r →
       (r : S.O) ∈ normalizer (S.Lbar g : Set S.O) → ∀ u ∈ nqSub S g t (Fbar S g t),
         nqRep S g t hSp.eq_sp e u ∈ nqSub S g t (Fbar S g t) := by
@@ -160,7 +160,7 @@ theorem finrank_nqSub_Fbar [hN : NQHyp S g t] {h : S.M} (hh : S.ρ h ∈ Rbar S 
     exact hlevi u (hUfix hu) (hx u hu) (hy u hu)
   by_contra hcon
   push Not at hcon
-  have hfixall : ∀ (e : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (r' : Rbar S g t),
+  have hfixall : ∀ (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) (r' : Rbar S g t),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV haQ t r' →
       (r' : S.O) ∈ normalizer (S.Lbar g : Set S.O) →
       ∀ u ∈ nqSub S g t (Fbar S g t), nqRep S g t hSp.eq_sp e u = u := by

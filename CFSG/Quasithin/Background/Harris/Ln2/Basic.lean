@@ -72,7 +72,7 @@ theorem commutes_scalar (τ : Representation (ZMod 2) G W) (hτ : IsSimpleRep τ
       simpa using this
   · right
     have hN : LinearMap.ker (f - 1) = ⊤ := eq_top_of_stable hτ _ (fun g w hw => by
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hw ⊢
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hw ⊢
       rw [hf, sub_eq_zero.mp hw]; exact sub_self _) hy (by simp [h])
     exact LinearMap.ext fun w => by
       have : w ∈ LinearMap.ker (f - 1) := by rw [hN]; trivial

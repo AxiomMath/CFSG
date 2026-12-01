@@ -165,7 +165,8 @@ theorem SecTwoHyp.quotient {t u : X} (h : SecTwoHyp X t u) :
     · change secTwoR (π t) (π u) ≤ centralizer ({π t} : Set (X ⧸ K))
       rw [hRbar]
       rintro _ ⟨r, hr, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h.commute_t_of_mem_R hr]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+        h.commute_t_of_mem_R hr]
     · change IsPGroup 2 (secTwoR (π t) (π u))
       rw [hRbar]; exact hR2.map π
     · intro P hPC hP2 hRP

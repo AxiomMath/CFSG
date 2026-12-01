@@ -10,7 +10,7 @@ open Matrix
 
 theorem map_eq_one_of_isPerfect {Y A : Type*} [Group Y] [Group A] [IsMulCommutative A]
     (hY : Group.IsPerfect Y) (f : Y →* A) (y : Y) : f y = 1 := by
-  have h := Abelianization.commutator_subset_ker f
+  have h := Group.Abelianization.commutator_le_ker f
   rw [hY.commutator_eq_top] at h
   exact h (Subgroup.mem_top y)
 

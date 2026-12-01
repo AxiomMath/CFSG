@@ -184,13 +184,13 @@ theorem kFactKlingenLocal_inSitu_sp62 :
 
 theorem kFactKlingenThreeLocal_sp62 :
     ∀ (d : TauCeti.ValidLieTypeIndex), IsSpSixTwoIndex d → ∀ (Y : Type) [Group Y] [Finite Y]
-      [Fact (Nat.Prime 3)] (K : Subgroup Y), K.Normal → Nonempty (K ≃* CatGroup d) →
+      (K : Subgroup Y), K.Normal → Nonempty (K ≃* CatGroup d) →
       Subgroup.centralizer (K : Set Y) = ⊥ → ∀ (T : Sylow 3 Y) (B Y₀ : Subgroup Y),
         B ≤ T → IsElemAbelian 3 B → Nat.card B = 3 ^ 3 → GLBWeakCore 3 (T : Subgroup Y) ≤ Y₀ →
         Y₀ ≠ ⊤ → HasKlingenData 3 T Y₀ →
         A9InSitu (T : Subgroup Y) B Y₀ ∧ Nat.card (T : Subgroup Y) = 3 ^ 4 ∧
           Nat.card (centerOf (T : Subgroup Y)) = 3 := by
-  intro d hd Y _ _ _ K hKn ⟨e⟩ hC T B Y₀ hBT hBe hBc hW hY₀ hKl
+  intro d hd Y _ _ K hKn ⟨e⟩ hC T B Y₀ hBT hBe hBc hW hY₀ hKl
   obtain ⟨Ψ, hT⟩ := exists_equiv_H6_sylow K d hd e hC T
   have hBΨ := map_eq_B0 Ψ hT hBT hBe hBc
   have hN := N0_le_map_of_weakCore Ψ hT hW

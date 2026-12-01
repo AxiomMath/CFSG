@@ -76,7 +76,7 @@ theorem alternating_isotropic_pair_extension (hB : B.IsAlt) (hnd : B.Nondegenera
     (hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd) ha₂0
   have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin (m + 1)) K x y := fun x y => by
     rw [← hc x y, BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-  obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hfe c hc'
+  obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hfe c hc'
   refine ⟨m, symplecticOfJ b, isSymplecticBasis_symplecticOfJ b hb, ?_, ?_, ?_⟩
   · rw [symplecticOfJ_inl, hbd]
     simp
@@ -444,8 +444,7 @@ theorem symplectic_projective_primitivity (hr : 1 ≤ r) :
       rw [map_neg, LinearMap.neg_apply, pairedSympForm_isAlt.neg_eq, huv]
     have hZ : finrank K ((pairedSympForm K r).orthogonal (span K {u, -v})) + 2 = 2 * r := by
       rw [← finrank_standard (r := r) (K := K)]
-      exact pairedSympForm_isAlt.finrank_orthogonal_span_pair_add_two
-        SymplecticFlag.pairedSympForm_nondegenerate hfe
+      exact pairedSympForm_isAlt.finrank_orthogonal_span_pair_add_two hfe
     obtain ⟨n, hnZ, hn0⟩ : ∃ n ∈ (pairedSympForm K r).orthogonal (span K {u, -v}), n ≠ 0 :=
       Submodule.exists_mem_ne_zero_of_ne_bot (fun h => by
         rw [h, finrank_bot] at hZ

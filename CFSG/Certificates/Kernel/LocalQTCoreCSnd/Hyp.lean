@@ -273,7 +273,7 @@ theorem cmLK_eq (hn : n ≤ 32) {B : List (Perm (Fin n))} (h : EFacts B) (σ : P
   rw [kpw_fold_four, e0, e1, e2, e3, kpw_V_eq w0 w1 w2 w3]
   obtain rfl | rfl | rfl | rfl : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
   all_goals simp only [Nat.shiftRight_eq_div_pow]
-  all_goals (try norm_num)
+  all_goals norm_num
   all_goals omega
 
 private theorem kpw_bitK_iff (m i : ℕ) : Syl.bitK m i = true ↔ m.testBit i = true := by

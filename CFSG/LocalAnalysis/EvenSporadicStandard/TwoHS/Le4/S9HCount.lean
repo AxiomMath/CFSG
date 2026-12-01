@@ -54,6 +54,7 @@ theorem count_normalizer [Finite G] (C : ECoord G) {t : G}
   set 𝒩 : Subgroup G := centralizer ({t} : Set G) ⊓ normalizer (C.E : Set G) with h𝒩
   have hmemN : ∀ x : G, x ∈ 𝒩 ↔ x * t = t * x ∧ x ∈ normalizer (C.E : Set G) := fun x => by
     rw [h𝒩, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hEN : C.E ≤ 𝒩 := fun e he => (hmemN e).2 ⟨C.comm he htE, Subgroup.le_normalizer he⟩
   set K : Subgroup G := 𝒩 ⊓ centralizer (C.E : Set G)
   have hEK : C.E ≤ K := fun e he => ⟨hEN he, mem_centralizer_iff.2 fun h hh => C.comm hh he⟩

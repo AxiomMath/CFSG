@@ -20,7 +20,7 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge.Asc72 CFSG.Timmesfeld.Bridge.OddTran
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
 theorem not_almostSimpleCase_of_derivedSeries (hS : Setup G D)
-    (hder : derivedSeries G 1 = derivedSeries G 2) : ¬ AlmostSimpleCase G D := by
+    (hder : Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G 2) : ¬ AlmostSimpleCase G D := by
   rintro ⟨M, hMn, -, -, -, -, hidx, hW, -⟩
   have := hMn
   have hne : ∀ x ∈ D, QuotientGroup.mk' M x ≠ 1 := by
@@ -55,23 +55,23 @@ theorem not_almostSimpleCase_of_derivedSeries (hS : Setup G D)
     Group.isSolvable_of_ker_le_range (CFSG.oddCore (G ⧸ M)).subtype
       (QuotientGroup.mk' (CFSG.oddCore (G ⧸ M)))
       (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-  have hQder : derivedSeries (G ⧸ M) 1 = derivedSeries (G ⧸ M) 2 := by
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective M) 1,
-      ← map_derivedSeries_eq (QuotientGroup.mk'_surjective M) 2, hder]
-  have hbot : derivedSeries (G ⧸ M) 1 = ⊥ := by
+  have hQder : Subgroup.derivedSeries (G ⧸ M) 1 = Subgroup.derivedSeries (G ⧸ M) 2 := by
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective M) 1,
+      ← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective M) 2, hder]
+  have hbot : Subgroup.derivedSeries (G ⧸ M) 1 = ⊥ := by
     obtain ⟨n, hn⟩ := hQsolv.solvable
-    have key : ∀ k, derivedSeries (G ⧸ M) (k + 1) = derivedSeries (G ⧸ M) 1 := by
+    have key : ∀ k, Subgroup.derivedSeries (G ⧸ M) (k + 1) = Subgroup.derivedSeries (G ⧸ M) 1 := by
       intro k
       induction k with
       | zero => rfl
       | succ k ih =>
-        rw [derivedSeries_succ (G ⧸ M) (k + 1), ih]
+        rw [Subgroup.derivedSeries_succ (G ⧸ M) (k + 1), ih]
         exact hQder.symm
-    rw [← key n, derivedSeries_succ, hn, Subgroup.commutator_bot_left]
+    rw [← key n, Subgroup.derivedSeries_succ, hn, Subgroup.commutator_bot_left]
   have hcomm : ∀ x y : G ⧸ M, x * y = y * x := by
     intro x y
     have h : (⊤ : Subgroup (G ⧸ M)) ≤ Subgroup.centralizer (⊤ : Subgroup (G ⧸ M)) := by
-      rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, ← commutator_def, ← derivedSeries_one,
+      rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, ← commutator_def, ← Subgroup.derivedSeries_one,
         hbot]
     exact Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_top y)) x (Subgroup.mem_top x)
   have hsub : QuotientGroup.mk' M '' D ⊆ {QuotientGroup.mk' M d₀} := by
@@ -94,7 +94,7 @@ theorem not_almostSimpleCase_of_derivedSeries (hS : Setup G D)
 theorem ascList_of_disconnected (h1 : TheoremOne) (hS : Setup G D)
     (hdis : CFSG.Timmesfeld.Connectivity.Disconnected D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
-    (hder : derivedSeries G 1 = derivedSeries G 2) : AscList G D := by
+    (hder : Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G 2) : AscList G D := by
   rcases h1 G D hS.isClass hS.oddT.1 hS.oddT.2 hS.gen hrad
       (exists_subgroup_of_disconnected hS hdis) with hB | ⟨f, n, hf, -, he⟩ | hA
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hB)))))

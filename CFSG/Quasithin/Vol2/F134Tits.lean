@@ -22,7 +22,7 @@ theorem three_dvd_card_commutator_of_sup {G : Type*} [Group G] [Finite G] {A B :
     (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) (h3 : 3 ∣ Nat.card (A ⊔ B : Subgroup G)) :
     3 ∣ Nat.card (commutator G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let φ : G →* Abelianization G := Abelianization.of
+  let φ : G →* Group.Abelianization G := Group.Abelianization.of
   have hAB : IsPGroup 2 ((A ⊔ B).map φ) := by
     rw [Subgroup.map_sup]
     exact (hA.map φ).to_sup_of_normal_right (hB.map φ)
@@ -39,7 +39,7 @@ theorem three_dvd_card_commutator_of_sup {G : Type*} [Group G] [Finite G] {A B :
   refine hker.trans ?_
   have hle : ψ.ker.map (A ⊔ B).subtype ≤ commutator G := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hx
   calc Nat.card ψ.ker = Nat.card (ψ.ker.map (A ⊔ B).subtype) :=
         Nat.card_congr (ψ.ker.equivMapOfInjective _ (A ⊔ B).subtype_injective).toEquiv

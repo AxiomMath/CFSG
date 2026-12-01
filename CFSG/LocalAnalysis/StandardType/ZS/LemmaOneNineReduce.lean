@@ -63,13 +63,13 @@ private theorem mc_invariant {M Y₃ : Submodule (ZMod p) U}
   · intro x y hx hy px py
     refine ⟨?_, ?_, ?_⟩
     · intro m hm
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact px.1 (y m) (py.1 m hm)
     · intro m hm
-      rw [mul_inv_rev, LinearEquiv.mul_apply]
+      rw [mul_inv_rev, mul_apply_eq_comp]
       exact py.2.1 (x⁻¹ m) (px.2.1 m hm)
     · intro z hz
-      rw [LinearEquiv.mul_apply, py.2.2 z hz, px.2.2 z hz]
+      rw [mul_apply_eq_comp, py.2.2 z hz, px.2.2 z hz]
   · intro x hx px
     refine ⟨px.2.1, by simpa using px.1, ?_⟩
     intro z hz
@@ -321,9 +321,9 @@ theorem false_of_mixed_centre_of_apply_ne_zero (htv : QTwoLin.TransvectionFree H
       have h1 : ((αM * βM) ⟨m, hm⟩ : M) = ((βM * αM) ⟨m, hm⟩ : M) :=
         congrArg (fun e : M ≃ₗ[ZMod p] M => e ⟨m, hm⟩) h
       have h2 := congrArg (fun x : M => (x : U)) h1
-      simpa [αM, βM, LinearEquiv.mul_apply, ZS.restrictHom_apply] using h2
+      simpa [αM, βM, mul_apply_eq_comp, ZS.restrictHom_apply] using h2
     · intro z hz
-      simp [LinearEquiv.mul_apply, hYfix β hβS z hz, hYfix α hαS z hz]
+      simp [hYfix β hβS z hz, hYfix α hαS z hz]
   exact false_of_mixed_centre htvR hτ hαR hβR hθR hγR h₁M h₂M hθh hγM hcommM
     hy₁M hy₂M hχ₁ hχ₂ hwinspanM hφwM hφyM
 

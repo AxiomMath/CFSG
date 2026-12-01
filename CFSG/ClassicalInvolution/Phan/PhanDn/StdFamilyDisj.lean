@@ -187,7 +187,7 @@ theorem stdForkTheta_single_of_not_mem {m : ℕ} (hm : 3 ≤ m) (a : Su K 2 f 3)
   change MulAut.conj (stdTau E m)
       (stdChainTheta (F := F) (f := f) m ⟨m - 2, by omega⟩ hk a)
       (Pi.single c (1 : K)) = Pi.single c (1 : K)
-  rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   have hτ : stdTau E m (Pi.single c (1 : K)) = Pi.single c (1 : K) :=
     stdTau_single_of_ne_last E hc_last
   have hτinv : (stdTau E m)⁻¹ (Pi.single c (1 : K)) = Pi.single c (1 : K) := by
@@ -204,7 +204,7 @@ theorem stdForkIota_apply {m : ℕ} (hm : 3 ≤ m) (b : Su K 2 f 2)
   rw [MonoidHom.comp_apply]
   change MulAut.conj (stdTau E m)
       (stdChainIota (F := F) (f := f) m ⟨m - 1, by omega⟩ b) v = _
-  rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   have hτ : (stdTau E m)⁻¹ = stdTau E m := by
     unfold stdTau
     exact inv_eq_of_mul_eq_one_right (tauAt_mul_self E (Fin.last m))

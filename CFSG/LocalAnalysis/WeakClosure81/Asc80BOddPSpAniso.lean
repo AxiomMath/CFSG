@@ -25,7 +25,7 @@ theorem mem_cGen_of_commute {E : Subgroup (StatedProj (StatedSp r K))} {g h : St
       ⨆ a ∈ E, ⨆ (_ : a ≠ 1), (⊤ : Subgroup _) ⊓ centralizer ({a} : Set _) :=
     le_iSup₂_of_le (proj r K g) hg (le_iSup_of_le hg1 le_rfl)
   refine hsub ⟨mem_top _, ?_⟩
-  exact mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hc])
+  exact mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (by rw [← map_mul, ← map_mul, hc]))
 
 theorem transCenter_of_eig {E : Subgroup (StatedProj (StatedSp r K))} {g : StatedSp r K}
     (hg : proj r K g ∈ E) (hg1 : proj r K g ≠ 1) {v : Fin r ⊕ Fin r → K}
@@ -133,7 +133,7 @@ theorem eq_eig_sup_eig {W : Type*} [AddCommGroup W] [Module K W] (h2K : (2 : K) 
     {T : Module.End K W} (hT : T * T = 1) (X : Submodule K W) (hX : ∀ x ∈ X, T x ∈ X) :
     X = (X ⊓ T.eigenspace 1) ⊔ (X ⊓ T.eigenspace (-1)) := by
   refine le_antisymm (fun x hx => ?_) (sup_le inf_le_left inf_le_left)
-  have hTT : T (T x) = x := by rw [← Module.End.mul_apply, hT, Module.End.one_apply]
+  have hTT : T (T x) = x := by rw [← mul_apply_eq_comp, hT, one_apply_eq_self]
   have hx2 : x = (2 : K)⁻¹ • (x + T x) + (2 : K)⁻¹ • (x - T x) := by
     rw [← smul_add, show x + T x + (x - T x) = (2 : K) • x by rw [two_smul]; abel, smul_smul,
       inv_mul_cancel₀ h2K, one_smul]
@@ -227,7 +227,7 @@ theorem exists_eig_ne_zero {a : StatedSp r K}
     (haa : spEnd a * spEnd a = 1) (ha1 : proj r K a ≠ 1) :
     (∃ p, p ≠ 0 ∧ spEnd a p = p) ∧ ∃ p, p ≠ 0 ∧ spEnd a p = -p := by
   have hAA : ∀ v, spEnd a (spEnd a v) = v := fun v => by
-    rw [← Module.End.mul_apply, haa, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, one_apply_eq_self]
   constructor
   · by_contra hcon
     push Not at hcon
@@ -268,7 +268,7 @@ theorem transCenter_of_comm_inv (h2K : (2 : K) ≠ 0) {E : Subgroup (StatedProj 
     A.eigenspace (sg ij.1) ⊓ B.eigenspace (sg ij.2)
   have hBst : ∀ c : K, ∀ x ∈ A.eigenspace c, B x ∈ A.eigenspace c := fun c x hx => by
     rw [Module.End.mem_eigenspace_iff] at hx ⊢
-    rw [← Module.End.mul_apply, hc, Module.End.mul_apply, hx, map_smul]
+    rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp, hx, map_smul]
   have hspan : ⨆ ij, Vs ij = ⊤ := by
     rw [iSup_prod, iSup_bool_eq, iSup_bool_eq, iSup_bool_eq]
     have h1 := eq_eig_sup_eig h2K hbb (A.eigenspace 1) (hBst 1)
@@ -314,9 +314,9 @@ theorem transCenter_of_comm_inv (h2K : (2 : K) ≠ 0) {E : Subgroup (StatedProj 
       (Module.End.mem_eigenspace_iff.mp hy'.2))
   · refine transCenter_of_eig hab hab1 (heig (c := sg i * sg j) ?_ ?_ ?_)
     · rcases hsg i with h | h <;> rcases hsg j with h' | h' <;> rw [h, h'] <;> simp
-    · rw [spEnd_mul, Module.End.mul_apply, Module.End.mem_eigenspace_iff.mp hy.2, map_smul,
+    · rw [spEnd_mul, mul_apply_eq_comp, Module.End.mem_eigenspace_iff.mp hy.2, map_smul,
         Module.End.mem_eigenspace_iff.mp hy.1, smul_smul, mul_comm]
-    · rw [spEnd_mul, Module.End.mul_apply, Module.End.mem_eigenspace_iff.mp hy'.2, map_smul,
+    · rw [spEnd_mul, mul_apply_eq_comp, Module.End.mem_eigenspace_iff.mp hy'.2, map_smul,
         Module.End.mem_eigenspace_iff.mp hy'.1, smul_smul, hsgn i k hik, hsgn j l hjl]
       ring_nf
 
@@ -326,9 +326,9 @@ theorem transCenter_of_anti_inv (h2K : (2 : K) ≠ 0) {E : Subgroup (StatedProj 
     (hc : spEnd a * spEnd b = -(spEnd b * spEnd a)) : ∀ v, TransCenter (cGen E) v := by
   obtain ⟨⟨p, hp0, hp⟩, -⟩ := exists_eig_ne_zero haa ha1
   have hBB : ∀ v, spEnd b (spEnd b v) = v := fun v => by
-    rw [← Module.End.mul_apply, hbb, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, one_apply_eq_self]
   have hBp : spEnd a (spEnd b p) = -spEnd b p := by
-    rw [← Module.End.mul_apply, hc, LinearMap.neg_apply, Module.End.mul_apply, hp]
+    rw [← mul_apply_eq_comp, hc, LinearMap.neg_apply, mul_apply_eq_comp, hp]
   have hBp0 : spEnd b p ≠ 0 := fun h => hp0 (by rw [← hBB p, h, map_zero])
   refine transCenter_of_mix h2K haa (fun v hv => transCenter_of_eig ha ha1 hv) hp hBp hp0 hBp0 ?_
   exact transCenter_of_eig hb hb1 (Or.inl (by rw [map_add, hBB, add_comm]))
@@ -338,7 +338,7 @@ theorem spForm_comb {T : Module.End K (Fin r ⊕ Fin r → K)} (hT : T * T = -1)
     spForm r K (s • x + t • T x) (T (s • x + t • T x)) =
       (s ^ 2 + t ^ 2) * spForm r K x (T x) := by
   have hTT : T (T x) = -x := by
-    rw [← Module.End.mul_apply, hT, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hT, LinearMap.neg_apply, one_apply_eq_self]
   have h1 := spForm_isAlt.self_eq_zero x
   have h2 := spForm_isAlt.self_eq_zero (T x)
   have h3 := spForm_swap x (T x)
@@ -356,7 +356,7 @@ theorem exists_form_ne_zero_of_sq_neg_one (h2K : (2 : K) ≠ 0) {g : StatedSp r 
   by_contra hcon
   push Not at hcon
   have hTT : ∀ x, spEnd g (spEnd g x) = -x := fun x => by
-    rw [← Module.End.mul_apply, hT, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hT, LinearMap.neg_apply, one_apply_eq_self]
   have hpol : ∀ p ∈ X, ∀ q ∈ X, spForm r K p (spEnd g q) = 0 := by
     intro p hp q hq
     have h1 := hcon (p + q) (X.add_mem hp hq)
@@ -395,11 +395,11 @@ theorem transCenter_of_comm_neg [Finite K] (h2K : (2 : K) ≠ 0)
     intro i x hx
     cases i
     · rw [mem_eigB_false] at hx ⊢
-      rw [← Module.End.mul_apply, hc, Module.End.mul_apply, hx, map_neg]
+      rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp, hx, map_neg]
     · rw [mem_eigB_true] at hx ⊢
-      rw [← Module.End.mul_apply, hc, Module.End.mul_apply, hx]
+      rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp, hx]
   have hBB : ∀ x, spEnd b (spEnd b x) = -x := fun x => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   obtain ⟨⟨p₀, hp₀0, hp₀⟩, ⟨q₀, hq₀0, hq₀⟩⟩ := exists_eig_ne_zero haa ha1
   obtain ⟨p, hpX, hβ⟩ := exists_form_ne_zero_of_sq_neg_one h2K hbb (hBst true) (hnd true)
     (mem_eigB_true.mpr hp₀) hp₀0
@@ -453,7 +453,7 @@ theorem transCenter_of_comm_neg [Finite K] (h2K : (2 : K) ≠ 0)
     rw [spEnd_spTransvection, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hpw,
       hwB, smul_zero, add_zero, mul_zero, zero_smul, add_zero]
   have hup : spEnd u p = (p + β • spEnd b p) + β • spEnd b p'' := by
-    rw [hu, spEnd_mul, Module.End.mul_apply, s1, s2, hw, map_add, smul_add, add_assoc]
+    rw [hu, spEnd_mul, mul_apply_eq_comp, s1, s2, hw, map_add, smul_add, add_assoc]
   rw [hup] at hcen
   have hAp : spEnd a (p + β • spEnd b p) = p + β • spEnd b p := by
     rw [map_add, map_smul, mem_eigB_true.mp hpX, mem_eigB_true.mp hBpX]
@@ -488,18 +488,18 @@ theorem transCenter_of_inv_lift [Finite K] (hr : 1 ≤ r) (h2K : (2 : K) ≠ 0)
   · exact transCenter_of_comm_neg h2K ha ha1 hb hb1 haa hbb hc
   · have hBA : spEnd b * spEnd a = -(spEnd a * spEnd b) := by rw [hc, neg_neg]
     have hAA' : ∀ v, spEnd a (spEnd a v) = v := fun v => by
-      rw [← Module.End.mul_apply, haa, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, haa, one_apply_eq_self]
     have hBB' : ∀ v, spEnd b (spEnd b v) = -v := fun v => by
-      rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
     have hBA' : ∀ v, spEnd b (spEnd a v) = -(spEnd a (spEnd b v)) := fun v => by
-      rw [← Module.End.mul_apply, hBA, LinearMap.neg_apply, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, hBA, LinearMap.neg_apply, mul_apply_eq_comp]
     refine transCenter_of_anti_inv h2K ha ha1 hab hab1 haa ?_ ?_
     · rw [spEnd_mul]
       exact LinearMap.ext fun v => by
-        simp only [Module.End.mul_apply, Module.End.one_apply, hBA', hBB', map_neg, neg_neg, hAA']
+        simp only [mul_apply_eq_comp, one_apply_eq_self, hBA', hBB', map_neg, neg_neg, hAA']
     · rw [spEnd_mul]
       exact LinearMap.ext fun v => by
-        simp only [Module.End.mul_apply, LinearMap.neg_apply, hBA', map_neg, neg_neg, hAA']
+        simp only [mul_apply_eq_comp, LinearMap.neg_apply, hBA', map_neg, neg_neg, hAA']
 
 theorem mem_four {G : Type*} [Group G] {E : Subgroup G} (hE : IsElemAbelian 2 E)
     (h4 : Nat.card E = 4) {x y z : G} (hx : x ∈ E) (hy : y ∈ E) (hz : z ∈ E) (hx1 : x ≠ 1)
@@ -581,14 +581,14 @@ theorem exists_isotropic_of_quat [Finite K] (hr : 3 ≤ r) (h2K : (2 : K) ≠ 0)
   set A := spEnd a with hAdef
   set B := spEnd b with hBdef
   set C := spEnd (a * b) with hCdef
-  have hCv : ∀ v, C v = A (B v) := fun v => by rw [hCdef, spEnd_mul, Module.End.mul_apply]
+  have hCv : ∀ v, C v = A (B v) := fun v => by rw [hCdef, spEnd_mul, mul_apply_eq_comp]
   have hAA : ∀ v, A (A v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, B (B v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   have hBA : ∀ v, B (A v) = -(A (B v)) := fun v => by
-    rw [← Module.End.mul_apply, show B * A = -(A * B) by rw [hc, neg_neg],
-      LinearMap.neg_apply, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, show B * A = -(A * B) by rw [hc, neg_neg],
+      LinearMap.neg_apply, mul_apply_eq_comp]
   have hCC : ∀ v, C (C v) = -v := fun v => by
     simp only [hCv, hBA, hBB, hAA, map_neg, neg_neg]
   obtain ⟨x₀, y₀, hxy⟩ := exists_sq_add_sq h2K one_ne_zero one_ne_zero (1 : K)
@@ -596,7 +596,7 @@ theorem exists_isotropic_of_quat [Finite K] (hr : 3 ≤ r) (h2K : (2 : K) ≠ 0)
   have hSv : ∀ v, S v = x₀ • A v + y₀ • B v := fun v => by
     rw [hSdef, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply]
   have hSS : S * S = 1 := LinearMap.ext fun v => by
-    rw [Module.End.mul_apply, Module.End.one_apply, hSv, hSv, map_add, map_add, map_smul,
+    rw [mul_apply_eq_comp, one_apply_eq_self, hSv, hSv, map_add, map_add, map_smul,
       map_smul, map_smul, map_smul, hAA, hBB, hBA]
     linear_combination (norm := module) (-hxy) • v
   have hSC : ∀ v, S (C v) = -(C (S v)) := fun v => by
@@ -797,19 +797,19 @@ theorem seitzFourSpAniso_of_sp4Q8 (hQ : SeitzFourSp4Q8) : SeitzFourSpAniso := by
   · exact key (transCenter_of_inv_lift hr1 h2K hE hyE hy1 hxE hx1
       (by rw [map_mul, ← hcomm]; exact hxy1) hbb)
   have hAA : ∀ v, spEnd a (spEnd a v) = -v := fun v => by
-    rw [← Module.End.mul_apply, haa, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, haa, LinearMap.neg_apply, one_apply_eq_self]
   have hBB : ∀ v, spEnd b (spEnd b v) = -v := fun v => by
-    rw [← Module.End.mul_apply, hbb, LinearMap.neg_apply, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hbb, LinearMap.neg_apply, one_apply_eq_self]
   rcases spEnd_comm_of_proj hr1 hcomm with hc | hc
   · have hBA : ∀ v, spEnd b (spEnd a v) = spEnd a (spEnd b v) := fun v => by
-      rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp]
     refine key (transCenter_of_inv_lift (a := a * b) (b := a) hr1 h2K hE
       (by rw [map_mul]; exact E.mul_mem hxE hyE) (by rwa [map_mul]) hxE hx1 ?_ ?_)
     · rw [map_mul, map_mul, mul_assoc, ← hcomm, ← mul_assoc, hxx, one_mul]
       exact hy1
     · rw [spEnd_mul]
       exact LinearMap.ext fun v => by
-        simp only [Module.End.mul_apply, Module.End.one_apply, hBA, hAA, hBB, map_neg, neg_neg]
+        simp only [mul_apply_eq_comp, one_apply_eq_self, hBA, hAA, hBB, map_neg, neg_neg]
   · by_cases hr3 : 3 ≤ r
     · exfalso
       obtain ⟨W, hW0, hWi, hWs⟩ := exists_isotropic_of_quat hr3 h2K hE h4 hxE hyE hx1 hy1 hxy haa

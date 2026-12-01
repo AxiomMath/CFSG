@@ -161,7 +161,7 @@ theorem h1b_step3 (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Sec4.Item4_5)
     intro y hy
     rw [hNdef] at hy
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hsc : s * (c' * d') = (c' * d') * s := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, hc', hd']

@@ -89,7 +89,7 @@ theorem two_pow_le_card_imgT_of_heisCfg_of_inv_seven_of_three
     intro t ht
     have h0 : Additive.ofMul t = 0 := by
       have := congrArg (fun E => E (Additive.ofMul t)) (bezout_end Z)
-      simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply] at this
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self] at this
       rw [← this, ht.1.2, ht.2.2]
       simp
     exact Subgroup.mem_bot.2 (ofMul_eq_zero.mp h0)

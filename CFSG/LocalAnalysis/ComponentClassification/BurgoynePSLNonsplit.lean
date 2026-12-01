@@ -36,7 +36,7 @@ theorem isQuasisimple_SL_quadExt [Finite K] (hl : ¬ IsSquare l) (hm : 2 ≤ m) 
     have h1 := Module.card_eq_pow_finrank (K := K) (V := QuadExt l)
     have h2 : Module.finrank K (QuadExt l) = 2 := by
       rw [(AdjoinRoot.powerBasis' (monic_X_pow_sub_C l two_ne_zero)).finrank]
-      exact natDegree_X_pow_sub_C
+      exact natDegree_X_pow_sub_C (n := 2) l
     have h3 : 2 ≤ Fintype.card K := by
       rw [← Nat.card_eq_fintype_card]
       exact Finite.one_lt_card
@@ -51,7 +51,7 @@ theorem blockDet_eq_one [Finite K] (hl : ¬ IsSquare l) (hm : 2 ≤ m)
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin m) (QuadExt l)) = ⊤ :=
     hq.1.commutator_eq_top
   have hle : commutator (Matrix.SpecialLinearGroup (Fin m) (QuadExt l)) ≤ (blockDet l m).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   exact hle (hperf ▸ mem_top g)
 
 variable [Finite K]
@@ -114,7 +114,7 @@ theorem quadGL_sq (hl : ¬ IsSquare l) :
   refine ⟨Units.mk0 l (l_ne_zero_of_not_isSquare hl), Units.ext ?_⟩
   rw [Units.val_mul, coe_quadGL, quadMat_mul_self]
   ext i j
-  simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+  simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
 
 omit [Finite K] in
 theorem blockRep_commute_quadMat (Y : Matrix (Fin m) (Fin m) (QuadExt l)) :
@@ -161,7 +161,7 @@ theorem blockRep_single_apply (i j : Fin m) (x y : Fin m × Fin 2) :
   rw [blockRep_apply, single_apply]
   by_cases h : i = i' ∧ j = j'
   · obtain ⟨rfl, rfl⟩ := h
-    simp [one_apply]
+    simp [Matrix.one_apply]
   · simp only [h, ↓reduceIte, map_zero, Matrix.zero_apply]
     have : ¬ (i' = i ∧ j' = j ∧ a = b) := fun h' => h ⟨h'.1.symm, h'.2.1.symm⟩
     simp only [this, ↓reduceIte]
@@ -227,12 +227,12 @@ theorem eq_one_and_commute_of_fix_unipotents {n : ℕ} {p : ℕ} [Fact p.Prime] 
   have hmap : ∀ c, Matrix.SpecialLinearGroup.map τ.toRingHom (g c) = g (τ c) := by
     intro c
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, hg, hg, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hg, hg]
     ext x y
     have hxy := congrFun (congrFun (hNmap τ) x) y
     rw [Matrix.map_apply] at hxy
     have e : ∀ z, τ.toRingHom z = τ z := fun z => rfl
-    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, one_apply, e]
+    simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply, e]
     rw [map_add, map_mul, hxy]
     split_ifs <;> simp
   have key : ∀ c : K, M * (τ c • N) * Mi = c • N := by
@@ -447,7 +447,7 @@ theorem nonsplit_propAConclusionIn (hK : ringChar K ≠ 2) (hl : ¬ IsSquare l) 
       · refine ⟨-1, Units.ext ?_⟩
         rw [hpow, h, map_neg, map_one, map_neg, map_one]
         ext i j
-        simp [GeneralLinearGroup.scalar, one_apply]
+        simp [GeneralLinearGroup.scalar, Matrix.one_apply]
     obtain ⟨c, hc⟩ := hD4
     have h1 : conjAut (m * 2) K D ^ 4 = 1 := by rw [← map_pow, hc, conjAut_scalar]
     have hodd := odd_orderOf_of_mem_oddCoreIn (hYO hy)
@@ -533,7 +533,7 @@ theorem nonsplit_propAConclusionIn (hK : ringChar K ≠ 2) (hl : ¬ IsSquare l) 
       apply Units.ext
       rw [hDs]
       ext i j
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
     rw [this, conjAut_scalar]
 
 end CFSG.ComponentClassification.Burgoyne.PSL

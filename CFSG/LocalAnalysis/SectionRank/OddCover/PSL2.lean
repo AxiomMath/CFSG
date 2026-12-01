@@ -201,7 +201,7 @@ section Cover
 variable {E : Type*} [Group E] [Finite E]
 
 theorem sylow_two_eq_bot_of_odd {G : Type*} [Group G] [Finite G] (hodd : Odd (Nat.card G))
-    [Fact (Nat.Prime 2)] (P : Sylow 2 G) : (P : Subgroup G) = ⊥ := by
+    (P : Sylow 2 G) : (P : Subgroup G) = ⊥ := by
   have h := Sylow.card_eq_multiplicity P
   rw [Nat.factorization_eq_zero_of_not_dvd (by rwa [← even_iff_two_dvd, Nat.not_even_iff_odd]),
     pow_zero] at h

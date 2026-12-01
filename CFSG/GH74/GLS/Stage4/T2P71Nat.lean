@@ -30,7 +30,7 @@ theorem nat_rep' {H : Type} [Group H] {p m : ℕ} (hp : p.Prime) {F : Type} [Fie
   have f2 : ∀ a b, f (a * b) = f a * f b := by
     intro a b
     ext v : 1
-    rw [Module.End.mul_apply, hf, hf, hf, map_mul, Matrix.SpecialLinearGroup.coe_mul,
+    rw [mul_apply_eq_comp, hf, hf, hf, map_mul, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.mulVec_mulVec]
   let ρ' : Representation (ZMod p) H (Fin 2 → F) := MonoidHom.mk ⟨f, f1⟩ f2
   have hρ' : ∀ h v, ρ' h v = (e h : Matrix (Fin 2) (Fin 2) F).mulVec v := fun h v => rfl

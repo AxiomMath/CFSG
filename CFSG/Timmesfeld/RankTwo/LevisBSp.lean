@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.RankTwo.LevisBPar
 public import CFSG.Timmesfeld.RankTwo.LevisBWords
 public import CFSG.Timmesfeld.LieEmbed.C3Roots
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
 
 public section
 

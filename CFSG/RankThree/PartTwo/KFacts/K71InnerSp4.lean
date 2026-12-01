@@ -194,7 +194,7 @@ theorem planeEntries_eq_zero (h3 : (3 : F) ≠ 0) {X : Matrix (Fin 2 ⊕ Fin 2) 
 
 theorem block0_one : block0 (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [block0, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [block0]
 
 theorem block0_mul {X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
     (hX : X (.inl 0) (.inl 1) = 0 ∧ X (.inl 0) (.inr 1) = 0 ∧ X (.inr 0) (.inl 1) = 0 ∧
@@ -357,8 +357,8 @@ theorem imageModTheta_mulEquiv_projSL_of_sp4 {F : Type} [Field F] [Finite F] [Ch
     exact (Nat.pow_le_pow_right (by norm_num) hf : 2 ^ 2 ≤ 2 ^ f)
   obtain ⟨ι⟩ := nonempty_imageModTheta_perfectResidual_mulEquiv hd hd3 e
     (Subgroup.centralizer {φ (sp4T F)}) fun z => by
-      rw [hdt, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul,
-        eq_comm]
+      rw [hdt, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        mul_inv_eq_iff_eq_mul, eq_comm]
   obtain ⟨κ⟩ := nonempty_perfectResidual_centralizer_mulEquiv_sl2 h3 hF4 φ
   obtain ⟨μ⟩ := nonempty_sl2_mulEquiv_projSL hF
   have := nontrivial_sl2 F

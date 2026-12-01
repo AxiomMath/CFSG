@@ -452,8 +452,8 @@ private theorem restriction_pow [Finite F] [CharP F 2] [FiniteDimensional F K]
       obtain ⟨z, hz, hrz⟩ := ih x
       obtain ⟨y, hy⟩ := hmaps z
       refine ⟨y, ?_, ?_⟩
-      · rw [pow_succ', LinearEquiv.mul_apply, hz, hy]
-      · rw [pow_succ', Module.End.mul_apply, hrz, hr]
+      · rw [pow_succ', mul_apply_eq_comp, hz, hy]
+      · rw [pow_succ', mul_apply_eq_comp, hrz, hr]
         simpa using congrArg (fun w => w.2 j) hy
   refine LinearMap.ext fun x => ?_
   obtain ⟨z, hz, hrz⟩ := hiter p x
@@ -482,7 +482,7 @@ private theorem scalar_mul_case [Finite F] [CharP F 2] [FiniteDimensional F K]
       intro k
       induction k with
       | zero => simp
-      | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, hscalar, pow_succ']
+      | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, hscalar, pow_succ']
     have h1 := hu1 p
     rw [hrp] at h1
     simpa using h1.symm

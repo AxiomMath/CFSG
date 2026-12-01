@@ -90,7 +90,7 @@ theorem good427_threeA_four
   have hcard : Nat.card φ.range = 60480 := by
     rw [← Nat.card_congr eR.toEquiv, ← CFSG.Open.StatedAPI.card_statedSL,
       CFSG.Open.StatedAPI.card_statedSL_three, card_F4]
-    try norm_num
+    norm_num
   have hle : ∀ K : Subgroup (adjointGroup .G2 F4),
       K ≤ Subgroup.centralizer ({x} : Set (adjointGroup .G2 F4)) → Group.IsPerfect K →
         K ≤ φ.range := fun K hKC hKp =>

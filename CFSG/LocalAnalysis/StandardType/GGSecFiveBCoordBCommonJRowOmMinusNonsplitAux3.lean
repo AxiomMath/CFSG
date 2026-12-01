@@ -48,9 +48,9 @@ private theorem aeval_apply_of_intertwines {K V W : Type} [Field K] [AddCommGrou
         induction n generalizing w with
         | zero => simp
         | succ n ih =>
-            rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ih w,
+            rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ih w,
               h ((g.toLinearMap ^ n) w)]
-      rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply, hpow]
+      rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp, hpow]
       show (algebraMap K (Module.End K V) a) (φ (((g.toLinearMap) ^ n) w)) =
         φ ((algebraMap K (Module.End K W) a) (((g.toLinearMap) ^ n) w))
       rw [Module.algebraMap_end_apply, Module.algebraMap_end_apply, map_smul]
@@ -195,7 +195,7 @@ private theorem block_minpoly_natDegree {K D : Type} [Field K] [Finite K] [CharP
       induction n with
       | zero => rfl
       | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ih]
           rfl
     have hcap : (caL ^ p) v = v := by
       rw [hcoe_pow p, show ca = c ^ a.val from rfl, ← pow_mul, Nat.mul_comm a.val p,
@@ -235,7 +235,7 @@ private theorem block_minpoly_natDegree {K D : Type} [Field K] [Finite K] [CharP
       induction n with
       | zero => rfl
       | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ih]
           rfl
     have hca_fix : ca v = v := by
       change caL v = v
@@ -244,7 +244,7 @@ private theorem block_minpoly_natDegree {K D : Type} [Field K] [Finite K] [CharP
       intro n
       induction n with
       | zero => rfl
-      | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hca_fix]
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hca_fix]
     have hcam_ca : (ca ^ m) v = v := hcam_all m
     have hcam : (caL ^ m) v = v := by rw [hcoe_pow m, hcam_ca]
     rw [← hm]

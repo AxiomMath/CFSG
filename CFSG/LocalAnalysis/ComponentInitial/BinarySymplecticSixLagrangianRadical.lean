@@ -52,7 +52,7 @@ theorem fixes_lagrangianZero_iff (g : StatedSp n (ZMod 2)) :
     · ext i j
       have := congrFun (hcol j) (Sum.inl i)
       rw [mulVec_single_one, col_apply] at this
-      rw [toBlocks₁₁, of_apply, this, one_apply]
+      rw [toBlocks₁₁, of_apply, this, Matrix.one_apply]
       by_cases hij : i = j
       · subst hij
         simp
@@ -180,7 +180,7 @@ theorem toBlocks₁₁_mul_of_toBlocks₂₁_eq_zero {M N : Matrix (Fin n ⊕ Fi
 theorem toBlocks₁₁_one_sum :
     (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)).toBlocks₁₁ = 1 := by
   ext i j
-  simp [toBlocks₁₁, one_apply]
+  simp [toBlocks₁₁, Matrix.one_apply]
 
 variable (n) in
 @[expose] def lagrangianLevi : stabilizer n (ZMod 2) (lagrangianZero n) →* GL (Fin n) (ZMod 2)
@@ -290,7 +290,7 @@ theorem eq_one_of_forall_congr {A : Matrix (Fin n) (Fin n) (ZMod 2)}
     · intro h
       exact absurd (Finset.mem_univ k) h
   rw [h1, zmod_two_mul_self, single_apply] at h
-  rw [h, one_apply]
+  rw [h, Matrix.one_apply]
   by_cases hik : i = k
   · subst hik
     simp

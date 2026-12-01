@@ -20,7 +20,7 @@ theorem labelRaises_pinnedX_sub_one_gradeBy
     (hε : 0 ≤ ε) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hm : ε ≤ φ α) (c : K) :
     LabelRaises (gradeBy φ) ε ((pinnedX τ K α c : Module.End K (RootModule τ K)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hab'⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
   simp only [gradeBy]

@@ -46,7 +46,7 @@ theorem card_outer_projectiveSL_two {K : Type} [Field K] [Finite K] (hK : Nat.ca
     refine ⟨⟨ε, by omega⟩, ?_⟩
     simp only
     rw [hσ σ, map_one, mul_one, QuotientGroup.eq]
-    have h := Subgroup.Normal.conj_mem inferInstance (conjAut n K A) (hc A)
+    have h := Subgroup.Normal.conj_mem (conjAut n K A) (hc A)
       ((dualAut n K ^ ε)⁻¹)
     simpa [mul_assoc] using h
   exact (Nat.card_le_card_of_surjective _ hsurj).trans (by simp)

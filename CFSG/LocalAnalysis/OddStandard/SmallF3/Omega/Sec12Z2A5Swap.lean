@@ -54,6 +54,7 @@ theorem z2a5_swap_index [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZSta
     (e : ↥(centralizer ({τ} : Set Y)) ≃* Multiplicative (ZMod 2) × ↥(alternatingGroup (Fin 5)))
     {S₁ S₂ : Subgroup Y} (hs : SwapData Y τ (embA e).range S₁ S₂) :
     (CFSG.layer Y).index = 2 := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hB := setting_of_equiv sec128_A5_noncomm h.1 hZ e
   have hne : τ ≠ 1 := hB.z_ne
   have hinj := embA_injective e
@@ -84,6 +85,7 @@ theorem z2a5_swap_index [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZSta
 theorem z2a5_swap [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZStar Y = ⊥)
     (e : ↥(centralizer ({τ} : Set Y)) ≃* Multiplicative (ZMod 2) × ↥(alternatingGroup (Fin 5)))
     {S₁ S₂ : Subgroup Y} (hs : SwapData Y τ (embA e).range S₁ S₂) : IsO4Plus4 Y := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hB := setting_of_equiv sec128_A5_noncomm h.1 hZ e
   have hidx : (CFSG.layer Y).index = 2 := z2a5_swap_index h hZ e hs
   have hτ2 : τ * τ = 1 := z2a5_mul_self h

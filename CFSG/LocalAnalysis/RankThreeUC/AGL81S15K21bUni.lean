@@ -148,7 +148,8 @@ theorem tauFun_uSL (a b c : F) : tauFun (uSL a b c) = uSL c (a * c - b) a := by
   rw [coe_tauFun, uSL_inv]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_uSL, uMat, wMat, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct]
+    simp [coe_uSL, uMat, wMat, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecHead,
+      Matrix.vecTail, Function.swap]
 
 theorem tau_map_U0 : (U0 F).map (tau F).toMonoidHom = U0 F := by
   ext g

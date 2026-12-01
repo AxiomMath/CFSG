@@ -46,7 +46,7 @@ private lemma rootLine_map_eq_neg {x : GeneralLinearGroup n K} (hx2 : x * x = 1)
     rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, ← coe_mul, hx2, coe_one,
       Matrix.toLin'_one]
     rfl
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, hcomp]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, hcomp]
   abel
 
 private lemma mem_rootLine_of_map_eq_neg {x : GeneralLinearGroup n K}
@@ -596,7 +596,7 @@ private lemma mul_sub_one_sq_eq_zero {G : Subgroup (GeneralLinearGroup n K)} [Fi
     apply LinearMap.ext
     intro v
     simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply,
-      Module.End.one_apply, map_sub]
+      one_apply_eq_self, map_sub]
     abel
   have hNrange : N.range ≤ L := by
     rw [hNdecomp]
@@ -616,9 +616,9 @@ private lemma mul_sub_one_sq_eq_zero {G : Subgroup (GeneralLinearGroup n K)} [Fi
       rw [← hroot]
       exact hv
     have hCsub : (C - 1) v = -v - v := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hCv]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hCv]
     have hSsub : (S - 1) v = -v - v := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hSv]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hSv]
     have hneg : -v - v = -(v + v) := by
       rw [sub_eq_add_neg, neg_add_rev]
     have hScomp : S ((C - 1) v) = v + v := by

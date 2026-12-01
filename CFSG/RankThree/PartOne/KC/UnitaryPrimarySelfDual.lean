@@ -129,7 +129,7 @@ theorem smul_adjoint
         primaryComponent (x : Module.End K V) a) : V) = (w : V) := by
       rw [smul_inv_smul₀ hρ]
     rw [coe_root_smul_primaryComponent] at h2
-    rw [← h2, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← h2, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have hP_add : ∀ e e', P e → P e' → P (e + e') := by
     intro e e' he he' v w

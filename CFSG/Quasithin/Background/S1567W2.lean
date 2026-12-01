@@ -97,7 +97,7 @@ private theorem le_normalizer_map_subtype {G : Type*} [Group G] {H : Subgroup G}
   have key : ∀ g' ∈ H, ∀ y ∈ K.map H.subtype, g' * y * g'⁻¹ ∈ K.map H.subtype := by
     intro g' hg' y hy
     obtain ⟨y', hy', rfl⟩ := hy
-    exact ⟨⟨g', hg'⟩ * y' * ⟨g', hg'⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y' hy' _, by simp⟩
+    exact ⟨⟨g', hg'⟩ * y' * ⟨g', hg'⟩⁻¹, Subgroup.Normal.conj_mem y' hy' _, by simp⟩
   intro g hg
   exact B6.mem_normalizer_of_forall_mem (key g hg) (fun y hy => by
     simpa using key g⁻¹ (H.inv_mem hg) y hy)

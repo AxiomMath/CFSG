@@ -48,8 +48,8 @@ end Witness
 
 theorem orthogonal_geometry_plus_classical_model_Schreier
     (h : StatedClassicalModel G .POmegaPlus n p f) :
-    (5 ≤ n → derivedSeries (OuterAutomorphisms.Outer G) 3 = ⊥) ∧
-    (n = 4 → derivedSeries (OuterAutomorphisms.Outer G) 5 = ⊥) ∧
+    (5 ≤ n → Subgroup.derivedSeries (OuterAutomorphisms.Outer G) 3 = ⊥) ∧
+    (n = 4 → Subgroup.derivedSeries (OuterAutomorphisms.Outer G) 5 = ⊥) ∧
     Group.IsSolvable (OuterAutomorphisms.Outer G) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id h
   have hn : 4 ≤ n := h.1.2.2
@@ -63,7 +63,7 @@ theorem orthogonal_geometry_plus_classical_model_Schreier
       conjugacyFamily (pointStabilizer (plusWitnessAction K e) x) := (hG.2.2 x).1
   have hd := CatalogueBOrthogonalPointData.coordinate_plus_familyOuter_witness_thirdDerived
     h K hK e
-  have h5 : 5 ≤ n → derivedSeries (OuterAutomorphisms.Outer G) 3 = ⊥ := by
+  have h5 : 5 ≤ n → Subgroup.derivedSeries (OuterAutomorphisms.Outer G) 3 = ⊥ := by
     intro h5
     refine CatalogueBOrthogonalPointData.outer_derived_eq_bot_of_point_family_top
       (plusWitnessAction K e) x hfamily 3 hd ?_
@@ -76,7 +76,7 @@ theorem orthogonal_geometry_plus_classical_model_Schreier
       rw [htop]
       exact Subgroup.mem_top _
     exact hmem
-  have h4 : n = 4 → derivedSeries (OuterAutomorphisms.Outer G) 5 = ⊥ := by
+  have h4 : n = 4 → Subgroup.derivedSeries (OuterAutomorphisms.Outer G) 5 = ⊥ := by
     intro h4
     refine CatalogueBOrthogonalPointData.outer_derived_eq_bot_of_small_point_family
       (plusWitnessAction K e) x hfamily 3 hd ?_

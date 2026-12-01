@@ -65,14 +65,14 @@ theorem sub_mem_filt_of_prod {s : ℤ} (hs : 0 ≤ s) :
     ∀ (l : List (Module.End k (Fin d →₀ k))),
       (∀ g ∈ l, ∀ m (w : Fin d →₀ k), w ∈ filt dg m → g w - w ∈ filt dg (m + s)) →
       ∀ m (w : Fin d →₀ k), w ∈ filt dg m → l.prod w - w ∈ filt dg (m + s)
-  | [], _, m, w, _ => by rw [List.prod_nil, Module.End.one_apply, sub_self]; exact zero_mem _
+  | [], _, m, w, _ => by rw [List.prod_nil, one_apply_eq_self, sub_self]; exact zero_mem _
   | g :: l, hl, m, w, hw => by
     have h1 := sub_mem_filt_of_prod hs l (fun g hg => hl g (List.mem_cons_of_mem _ hg)) m w hw
     have h2 : l.prod w ∈ filt dg m := by
       have := add_mem (filt_mono (by omega) h1) hw
       rwa [sub_add_cancel] at this
     have h3 := hl g List.mem_cons_self m _ h2
-    rw [List.prod_cons, Module.End.mul_apply]
+    rw [List.prod_cons, mul_apply_eq_comp]
     have := add_mem h3 h1
     rwa [sub_add_sub_cancel] at this
 
@@ -80,7 +80,7 @@ theorem sub_mem_filt_of_prod {s : ℤ} (hs : 0 ≤ s) :
   ∀ m (w : Fin d →₀ k), w ∈ filt dg m → g w - w ∈ filt dg (m + 1)
 
 theorem isUni_one (dg : Fin d → ℤ) : IsUni dg (1 : Module.End k (Fin d →₀ k)) := fun m w _ => by
-  rw [Module.End.one_apply, sub_self]
+  rw [one_apply_eq_self, sub_self]
   exact zero_mem _
 
 theorem IsUni.mul {g h : Module.End k (Fin d →₀ k)} (hg : IsUni dg g) (hh : IsUni dg h) :
@@ -90,7 +90,7 @@ theorem IsUni.mul {g h : Module.End k (Fin d →₀ k)} (hg : IsUni dg g) (hh : 
     have := add_mem (filt_mono (by omega) h1) hw
     rwa [sub_add_cancel] at this
   have := add_mem (hg m _ h2) h1
-  rwa [sub_add_sub_cancel, ← Module.End.mul_apply] at this
+  rwa [sub_add_sub_cancel, ← mul_apply_eq_comp] at this
 
 end Filtration
 
@@ -166,7 +166,7 @@ theorem xm_sub_mem_filt {F : Fin D.d → ℤ} {f : (Fin τ.rank → ℤ) → ℤ
     (hF : D.IsGrading F f c) {δ γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (u : k) {m : ℤ}
     {w : Fin D.d →₀ k} (hw : w ∈ filt (D.lead F δ) m) :
     hV.endo k (hV.xm k γ u) w - w ∈ filt (D.lead F δ) (m + (3 * c * f γ - toWeight γ ⬝ᵥ δ)) := by
-  rw [endo_xm, LinearMap.add_apply, Module.End.one_apply, add_sub_cancel_left,
+  rw [endo_xm, LinearMap.add_apply, one_apply_eq_self, add_sub_cancel_left,
     LinearMap.smul_apply]
   exact Submodule.smul_mem _ u ((hV.isSignedMap_rootOp hγ).mem_filt
     (fun a b h => (lead_eq_add hF h).ge) hw)
@@ -205,7 +205,7 @@ theorem leading_coeff {F : Fin D.d → ℤ} {f : (Fin τ.rank → ℤ) → ℤ} 
   have hEr : D.rootOp k δ r ∈ filt (D.lead F δ) (D.lead F δ a + (s + 1) + s) :=
     (hV.isSignedMap_rootOp hδ).mem_filt (fun a' b' h => by rw [lead_eq_add hF h, hsδ]) hP
   have hEr0 : D.rootOp k δ r b = 0 := apply_eq_zero_of_mem_filt hEr (by omega)
-  rw [endo_mul, Module.End.mul_apply, endo_xm, LinearMap.add_apply, Module.End.one_apply,
+  rw [endo_mul, mul_apply_eq_comp, endo_xm, LinearMap.add_apply, one_apply_eq_self,
     LinearMap.smul_apply, hPa, map_add, hab]
   simp [hab', hr, hEr0]
 
@@ -285,7 +285,7 @@ variable (k)
 
 theorem isUni_xm {η : ℤ} {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hpos : 0 < η * ht γ) (c : k) :
     IsUni (D.sdeg η) (hV.endo k (hV.xm k γ c)) := fun m w hw => by
-  rw [endo_xm, LinearMap.add_apply, Module.End.one_apply, add_sub_cancel_left,
+  rw [endo_xm, LinearMap.add_apply, one_apply_eq_self, add_sub_cancel_left,
     LinearMap.smul_apply]
   refine Submodule.smul_mem _ c ((hV.isSignedMap_rootOp hγ).mem_filt (fun a b h => ?_) hw)
   have hscale : (1 : ℤ) ≤ D.scale := by exact_mod_cast hV.scale_pos
@@ -307,7 +307,7 @@ omit hV in
 theorem eq_one_of_isUni {g : Module.End k (Fin D.d →₀ k)} (hp : IsUni (D.sdeg 1) g)
     (hn : IsUni (D.sdeg (-1)) g) : g = 1 := by
   refine ext_single fun a => ?_
-  rw [Module.End.one_apply, ← sub_eq_zero]
+  rw [one_apply_eq_self, ← sub_eq_zero]
   refine Finsupp.ext fun b => ?_
   have h1 := hp _ _ (single_mem_filt (dg := D.sdeg 1) (a := a) le_rfl)
   have h2 := hn _ _ (single_mem_filt (dg := D.sdeg (-1)) (a := a) le_rfl)

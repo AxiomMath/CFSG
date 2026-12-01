@@ -64,7 +64,7 @@ theorem exists_fieldAut_of_not_mem_innDiag (hF : L2Field F) (e : K ≃* L2 F) {�
         rw [← this, hρ2]
       have h2 : g ^ 2 = (d * (g * d * g⁻¹))⁻¹ := eq_inv_of_mul_eq_one_right h1
       rw [h2]
-      exact Subgroup.inv_mem _ (Subgroup.mul_mem _ hd (Subgroup.Normal.conj_mem this d hd g))
+      exact Subgroup.inv_mem _ (Subgroup.mul_mem _ hd (this.conj_mem d hd g))
     have hmem2 : g ^ 2 ∈ fieldAutSub e := Subgroup.pow_mem _ hg 2
     have : g ^ 2 ∈ innDiagSub e ⊓ fieldAutSub e := ⟨hmem, hmem2⟩
     rwa [innDiagSub_inf_fieldAutSub e, Subgroup.mem_bot] at this

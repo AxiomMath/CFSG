@@ -511,6 +511,7 @@ theorem card_normalizer_torus :
   have hsinv : s * torusT * s⁻¹ = torusT⁻¹ := proj_weylS2_inv_torus
   have hmemC : ∀ x : L34, x ∈ C ↔ x * torusT * x⁻¹ = torusT := fun x => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    exact Iff.rfl
   have htinv : torusT ^ 2 ≠ 1 := by
     intro h2
     apply hne

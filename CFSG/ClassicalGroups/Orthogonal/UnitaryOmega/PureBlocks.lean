@@ -88,7 +88,7 @@ theorem omegaGroup_le_orthDerived_of_finrank_two
         (u : V ≃ₗ[k] V) y - y
       have hvv : (u : V ≃ₗ[k] V) ((u : V ≃ₗ[k] V) y) = y := by
         have h := congrArg (fun e : V ≃ₗ[k] V => e y) hu2'
-        simpa [pow_two, LinearEquiv.mul_apply] using h
+        simpa [pow_two, mul_apply_eq_comp] using h
       rw [map_sub, hvv, sub_eq_add_neg, sub_eq_add_neg, hneg, hneg, add_comm]
     have hfr : finrank k (commSpace (u : V ≃ₗ[k] V)) ≤
         finrank k (fixSpace (u : V ≃ₗ[k] V)) := Submodule.finrank_mono hlefix

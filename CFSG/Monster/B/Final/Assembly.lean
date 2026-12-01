@@ -277,7 +277,7 @@ theorem betaRow_inj {β : Cbar →* GL (Fin 4370) (ZMod 2)} (hβ : Function.Inje
 
 theorem mem_Jbar_iff_comm
     {y : Cbar} : y ∈ Jbar ↔ xbar * y = y * xbar := by
-  rw [← centralizer_xbar, Subgroup.mem_centralizer_singleton_iff, eq_comm]
+  rw [← centralizer_xbar, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm]
 
 include hg hg0 hgJ in
 theorem op_xbar_eq : op xbar = xS g :=

@@ -36,13 +36,13 @@ theorem apply_apply_of_mul_self {a : End K V} (ha : a * a = 1) (v : V) : a (a v)
 omit [FiniteDimensional K V] in
 theorem sub_one_apply_sub_one_apply {a : End K V} (ha : a * a = 1) (v : V) :
     (a - 1) ((a - 1) v) = 0 := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, apply_apply_of_mul_self ha]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, apply_apply_of_mul_self ha]
   calc v - a v - (a v - v) = (v + v) - (a v + a v) := by abel
     _ = 0 := by rw [add_self_eq_zero_of_charTwo K, add_self_eq_zero_of_charTwo K, sub_zero]
 
 omit [FiniteDimensional K V] [CharP K 2] in
 theorem mem_ker_sub_one {a : End K V} {v : V} : v ∈ LinearMap.ker (a - 1) ↔ a v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem finrank_le_two_mul_finrank_inf_ker {a : End K V} (ha : a * a = 1) {P : Submodule K V}
     (hP : P ≤ P.comap a) : finrank K P ≤ 2 * finrank K ↥(P ⊓ LinearMap.ker (a - 1)) := by
@@ -51,7 +51,7 @@ theorem finrank_le_two_mul_finrank_inf_ker {a : End K V} (ha : a * a = 1) {P : S
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨?_, ?_⟩
     · show (a - 1) v ∈ P
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       exact P.sub_mem (hP hv) hv
     · exact sub_one_apply_sub_one_apply ha v
   have := Submodule.finrank_mono hle
@@ -118,7 +118,7 @@ theorem exists_isCompl_of_dihedral {a b : End K V} (ha : a * a = 1) (hb : b * b 
     have h0 : Lb.map (b - 1) = ⊥ := le_antisymm
       (by
         rintro _ ⟨v, hv, rfl⟩
-        rw [LinearMap.sub_apply, Module.End.one_apply, (hmLb v).mp hv, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, (hmLb v).mp hv, sub_self]
         exact Submodule.zero_mem _) bot_le
     rw [← hrange, LinearMap.range_eq_map, ← hV3, Submodule.map_sup, h0, sup_bot_eq]
   have hcba : (a * b) * (b * a) = 1 := by
@@ -135,8 +135,8 @@ theorem exists_isCompl_of_dihedral {a b : End K V} (ha : a * a = 1) (hb : b * b 
   have hdL : ∀ x ∈ La, d x = (a - 1) ((b - 1) x) := by
     intro x hx
     have hax : a x = x := (hmLa x).mp hx
-    simp only [hd, LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_sub, hax]
+    simp only [hd, LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, map_sub, hax]
     calc a (b x) + b x = a (b x) - b x + (b x + b x) := by abel
       _ = a (b x) - b x := by rw [add_self_eq_zero_of_charTwo K, add_zero]
       _ = a (b x) - b x - (x - x) := by rw [sub_self, sub_zero]
@@ -166,9 +166,9 @@ theorem exists_isCompl_of_dihedral {a b : End K V} (ha : a * a = 1) (hb : b * b 
   have hW₁W : W₁ ≤ W := hW ▸ le_sup_left
   have hβW : ∀ w ∈ W₁, (b - 1) w ∈ W := fun w hw => hW ▸ Submodule.mem_sup_right ⟨w, hw, rfl⟩
   have hβ : ∀ v, b v = v + (b - 1) v := fun v => by
-    rw [LinearMap.sub_apply, Module.End.one_apply]; abel
+    rw [LinearMap.sub_apply, one_apply_eq_self]; abel
   have hα : ∀ v, a v = v + (a - 1) v := fun v => by
-    rw [LinearMap.sub_apply, Module.End.one_apply]; abel
+    rw [LinearMap.sub_apply, one_apply_eq_self]; abel
   have hWa : W ≤ W.comap a := by
     rw [hW]
     refine sup_le (fun w hw => ?_) ?_
@@ -194,7 +194,7 @@ theorem exists_isCompl_of_dihedral {a b : End K V} (ha : a * a = 1) (hb : b * b 
     · rw [← hβL, ← hU₁W₁, Submodule.map_sup]
       refine sup_le_sup ?_ ?_
       · rintro _ ⟨u, hu, rfl⟩
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         exact U.sub_mem (hUb hu.1) hu.1
       · rintro _ ⟨w, hw, rfl⟩
         exact hβW w hw

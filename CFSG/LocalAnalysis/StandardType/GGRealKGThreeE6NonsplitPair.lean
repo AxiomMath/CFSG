@@ -25,7 +25,7 @@ theorem WSL_mul_mapFr_eq_negFrobSL {K L : Type} [Field K] [Fintype K] [Field L] 
   have hB : (B : Matrix (Fin 2) (Fin 2) L) =
       (A : Matrix (Fin 2) (Fin 2) L).map (· ^ Fintype.card K) := by
     ext i j
-    simp only [B, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [B, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     rw [hFr]
   have hA : (WSL : SL2 L) * Matrix.SpecialLinearGroup.map Fr A * WSL =

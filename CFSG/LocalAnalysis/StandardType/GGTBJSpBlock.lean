@@ -44,8 +44,14 @@ theorem ggTBJ_sp_blockData {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 
   have hcent : Subgroup.centralizer ({diagSp K m t} : Set (StatedSp m K)) =
       (Subgroup.centralizer ({b} : Set (GL (Fin m ⊕ Fin m) K))).comap
         (StatedSp m K).subtype := by
-    ext g; simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype, Subtype.ext_iff, Subgroup.coe_mul]; rfl
+    ext g
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
+    constructor
+    · intro h
+      simpa [b] using congrArg Subtype.val h
+    · intro h
+      exact Subtype.ext (by simpa [b] using h)
   have hC : IsComponentOf J (⨆ ε ∈ Pset, Gb ε) := by
     change IsComponentOf J (⨆ ε ∈ Pset, glBlockCentralizer (StatedSp m K).subtype {b} ε)
     rw [hPsup, ← hcent]; exact hJ

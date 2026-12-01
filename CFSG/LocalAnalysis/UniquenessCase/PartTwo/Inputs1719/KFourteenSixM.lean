@@ -211,7 +211,7 @@ theorem commutator_action_eq_one [Finite G] (hU : U3EvenCentPerfect)
     rfl
   have : Group.IsPerfect B := Group.isPerfect_def.mpr hY.1.1
   have hXZ : Subgroup.center X = ⊥ := by
-    simpa [X, B] using Group.IsPerfect.center_quotient_center_eq_bot B
+    simp [X, B]
   have hOut : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) :=
     CFSG.SeitzReduction.UnitaryPilot.isSolvable_outer_of_lieModel hY.2
   have : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) := hOut

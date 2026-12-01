@@ -76,8 +76,7 @@ theorem false_of_noninner_narrowScope (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.
   have hxσ : Matrix.SpecialLinearGroup.map σ.toRingHom x = x := by
     apply Subtype.ext
     ext i j
-    simp only [hxdef, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply]
+    simp only [hxdef, Matrix.SpecialLinearGroup.map_apply_coe]
     exact (mem_fixedField_iff σ _).1 (x₀ i j).2
   have := finite_modGL (τ := .G2) (K := K)
   have hinj : Function.Injective

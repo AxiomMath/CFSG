@@ -67,7 +67,7 @@ theorem exists_conj_of_norm [Finite K] [FiniteDimensional K V] (hK : Nat.card K 
   · rw [← hx.act ⟨F₁.La b, hLb⟩]
     exact hθ.symm
   · have hperp : g⁻¹ v₀ ∈ F₁.perp := Frame.map_mem_perp h2 (Frame.inv_commute_La hg₁) hv₀
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       F₁.La_apply_of_coords_eq_zero b ((Frame.mem_perp_iff F₁).mp hperp),
       F₁.La_apply_of_coords_eq_zero b' ((Frame.mem_perp_iff F₁).mp hv₀)]
     simp
@@ -227,7 +227,7 @@ theorem mu_eq_neg_one_of_swap [Finite K] [FiniteDimensional K V] (hK : Nat.card 
     refine ⟨b', hb', ?_, ?_⟩
     · have h1 : g * F.swap.La b = F.swap.La b' * g := mul_inv_eq_iff_eq_mul.mp hconj
       have h2 := LinearEquiv.congr_fun h1 (F.incl 1)
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_swap_incl, hP, hg1, La_swap_incl,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, La_swap_incl, hP, hg1, La_swap_incl,
         Matrix.one_mul] at h2
       exact F.incl_injective h2
     · intro hbb

@@ -47,7 +47,7 @@ theorem fieldAut_proj_onSL7 : fieldAut 3 F4 frob (proj 3 F4 onSL7) = proj 3 F4 o
   have h : onMat7.map frob = onMat7 := by decide
   have h1 : SpecialLinearGroup.map frob.toRingHom onSL7 = onSL7 :=
     Matrix.SpecialLinearGroup.ext _ _ fun i j => by
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       exact congrFun (congrFun h i) j
   rw [fieldAut_proj, h1]
 

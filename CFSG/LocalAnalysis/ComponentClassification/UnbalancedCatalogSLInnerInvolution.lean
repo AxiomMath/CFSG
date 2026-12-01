@@ -223,7 +223,7 @@ theorem even_linear_higher_inner_involution_full_centralizer_odd_core {n f : ℕ
   have hιX : (flagKernelInner W L hWL).range ≤ H ⊓ centralizer {t} := by
     rintro _ ⟨u, rfl⟩
     refine mem_inf.mpr ⟨hH (hιI ⟨u, rfl⟩), ?_⟩
-    rw [mem_centralizer_singleton_iff, hιapp, ← hst, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, hιapp, ← hst, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Units.ext (hus u u.2)
   have hnormT : ∀ (A : GL (Fin n) K) (φ : K ≃+* K),

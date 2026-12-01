@@ -41,9 +41,9 @@ private theorem padicVal_pow_sub_one_le
       have heq : r - (r - 1) = 1 := by omega
       have hpone : p ∣ 1 := heq ▸ hd
       exact hp.ne_one (Nat.dvd_one.mp hpone)
-    have hv := padicValNat.pow_sub_pow hpodd (x := r) (y := 1)
+    have hv := Nat.multiplicity_pow_sub_pow hpodd (x := r) (y := 1)
       (by omega) hbase hpr hp.ne_zero
-    simpa [padicValNat.self hp.one_lt] using hv.le
+    simpa [Nat.padicValNat_def, Nat.multiplicity_self hp.one_lt] using hv.le
   · have hpow : ¬ p ∣ r ^ p - 1 := by
       intro h
       have hfermat : p ∣ r ^ p - r := prime_dvd_pow_self_sub_nat p r hp
@@ -52,7 +52,7 @@ private theorem padicVal_pow_sub_one_le
         have := Nat.le_pow hp.pos (a := r)
         omega
       exact hbase (heq ▸ hd)
-    rw [padicValNat.eq_zero_of_not_dvd hpow]
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hpow]
     omega
 
 private theorem padicVal_pow_add_one_le
@@ -65,9 +65,9 @@ private theorem padicVal_pow_add_one_le
       have hpone : p ∣ 1 := by
         simpa using Nat.dvd_sub hbase hpr
       exact hp.ne_one (Nat.dvd_one.mp hpone)
-    have hv := padicValNat.pow_add_pow hpodd (x := r) (y := 1)
+    have hv := Nat.multiplicity_pow_add_pow hpodd (x := r) (y := 1)
       hbase hpr hpodd
-    simpa [padicValNat.self hp.one_lt] using hv.le
+    simpa [Nat.padicValNat_def, Nat.multiplicity_self hp.one_lt] using hv.le
   · have hpow : ¬ p ∣ r ^ p + 1 := by
       intro h
       have hfermat : p ∣ r ^ p - r := prime_dvd_pow_self_sub_nat p r hp
@@ -76,7 +76,7 @@ private theorem padicVal_pow_add_one_le
         have := Nat.le_pow hp.pos (a := r)
         omega
       exact hbase (heq ▸ hd)
-    rw [padicValNat.eq_zero_of_not_dvd hpow]
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd hpow]
     omega
 
 private theorem le_prime_mul_of_divMaxPow_dvd
@@ -84,10 +84,11 @@ private theorem le_prime_mul_of_divMaxPow_dvd
     (hval : padicValNat p n ≤ padicValNat p m + 1)
     (hdiv : n.divMaxPow p ∣ m.divMaxPow p) :
     n ≤ p * m := by
-  have hpow : p ^ padicValNat p n ≤ p ^ (padicValNat p m + 1) :=
+  rw [Nat.padicValNat_def, Nat.padicValNat_def] at hval
+  have hpow : p ^ multiplicity p n ≤ p ^ (multiplicity p m + 1) :=
     Nat.pow_le_pow_right hp.pos hval
   have hm0pos : 0 < m.divMaxPow p := by
-    have hmdecomp := Nat.pow_padicValNat_mul_divMaxPow p m
+    have hmdecomp := Nat.pow_multiplicity_mul_divMaxPow p m
     by_contra h
     have hm0 : m.divMaxPow p = 0 := by omega
     rw [hm0, mul_zero] at hmdecomp
@@ -95,12 +96,12 @@ private theorem le_prime_mul_of_divMaxPow_dvd
   have hpart : n.divMaxPow p ≤ m.divMaxPow p :=
     Nat.le_of_dvd hm0pos hdiv
   calc
-    n = p ^ padicValNat p n * n.divMaxPow p :=
-      (Nat.pow_padicValNat_mul_divMaxPow p n).symm
-    _ ≤ p ^ (padicValNat p m + 1) * m.divMaxPow p :=
+    n = p ^ multiplicity p n * n.divMaxPow p :=
+      (Nat.pow_multiplicity_mul_divMaxPow p n).symm
+    _ ≤ p ^ (multiplicity p m + 1) * m.divMaxPow p :=
       Nat.mul_le_mul hpow hpart
-    _ = p * (p ^ padicValNat p m * m.divMaxPow p) := by ring
-    _ = p * m := by rw [Nat.pow_padicValNat_mul_divMaxPow]
+    _ = p * (p ^ multiplicity p m * m.divMaxPow p) := by ring
+    _ = p * m := by rw [Nat.pow_multiplicity_mul_divMaxPow]
 
 /-- For `r ≥ 3` and an odd prime `p`, divisibility of the `p`-free part of
 one of the two field-torus orders by the corresponding fixed-field part

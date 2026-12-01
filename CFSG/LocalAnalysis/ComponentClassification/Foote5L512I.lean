@@ -229,7 +229,7 @@ theorem conj_z_mem_S_of_lemmas (hD : Foote5AutData 𝕊 Lin) (hL24 : Foote5Lemma
         (x * (a * b) * x⁻¹) * (x * (t * z) * x⁻¹) by group, hxc₁, hxc₂])
     · rw [hv₁]; exact hxc _ hxc₁
     · rw [hv₂]; exact hxc _ hxc₂
-    · rw [one_mul, mul_one]
+    · exact Commute.one_left z
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
     rcases hVmem v hv with h1 | h1 | h1 | h1 <;> rw [h1]
     · rw [show v₁ * v₂ * (v₁ * v₂) = v₁ * (v₂ * v₁) * v₂ by group, ← hv₁₂,

@@ -24,7 +24,7 @@ theorem exists_centralizer_conj_of_mk_eq {v s u : M} (hs : orderOf s = 2) (hu : 
   have hWn : ∀ c ∈ (⊤ : Subgroup ↥Cv), ∀ w ∈ W, c * w * c⁻¹ ∈ W := by
     intro c _ w hw
     rw [Subgroup.mem_subgroupOf] at hw ⊢
-    exact Subgroup.Normal.conj_mem inferInstance (w : M) hw (c : M)
+    exact (CFSG.pPrimeCore_normal (p := 2) (G := M)).conj_mem (w : M) hw (c : M)
   have hWodd : Odd (Nat.card W) := by
     have h1 : Nat.card W ∣ Nat.card (pPrimeCore 2 M) := by
       have := Subgroup.card_dvd_of_le (show W.map Cv.subtype ≤ pPrimeCore 2 M from

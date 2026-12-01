@@ -244,7 +244,7 @@ theorem burnside_central {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {a g : G}
     rw [hS', mem_cj_iff, inv_inv]
   have hS'C : S' ≤ centralizer ({b} : Set G) := by
     intro z hz
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have hs : g * z * g⁻¹ ∈ S := (hmemS' z).1 hz
     have h1 := ha _ hs
     have e1 : b * z = g⁻¹ * (a * (g * z * g⁻¹)) * g := by simp only [hbdef]; group

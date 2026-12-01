@@ -62,8 +62,7 @@ section Monster
 
 open CFSG.Monster CFSG.Monster.Visible CFSG.Monster.Generated
 
-theorem four_le_pRank_Gmat
-    [Finite Gmat] : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Gmat) := by
+theorem four_le_pRank_Gmat : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Gmat) := by
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Finite Gvis :=
     Finite.of_injective (Subgroup.inclusion Hmat_le_Gmat) (Subgroup.inclusion_injective _)

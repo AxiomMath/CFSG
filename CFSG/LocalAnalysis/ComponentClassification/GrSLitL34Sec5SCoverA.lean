@@ -60,8 +60,8 @@ theorem exists_inner_cover
     intro y hy
     obtain ⟨g, hg, rfl⟩ := ρ.mem_img.1 hy
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_, ρ.mem_R g⟩
-    rw [← hρt, ← map_mul, ← map_mul]
-    exact congrArg ρ.φ (Subtype.ext (mem_centralizer_singleton_iff.mp (hXC hg)))
+    rw [commute_iff_eq, ← hρt, ← map_mul, ← map_mul]
+    exact congrArg ρ.φ (Subtype.ext (mem_centralizer_singleton_iff.mp (hXC hg)).eq)
   obtain ⟨d, hdC, hd⟩ := exists_conj_mem_of_card W_le_CR4
     (by rw [card_W, card_CR4, factorization_864]; norm_num) hXR (ρ.img_isPGroup hX2)
   have hdR : d ∈ R := (mem_inf.mp hdC).2

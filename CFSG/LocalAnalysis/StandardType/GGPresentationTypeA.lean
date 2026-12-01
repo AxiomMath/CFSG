@@ -24,7 +24,7 @@ theorem exists_weyl_toStd (π : Equiv.Perm (Fin (m + 1))) :
     rw [weylAction_simple, toStd_reflection]
     funext a
     simp
-  | one => exact ⟨1, fun γ => by rw [map_one, Module.End.one_apply]; rfl⟩
+  | one => exact ⟨1, fun γ => by rw [map_one, one_apply_eq_self]; rfl⟩
   | mul x y _ _ ihx ihy =>
     obtain ⟨w₁, h₁⟩ := ihx
     obtain ⟨w₂, h₂⟩ := ihy
@@ -87,7 +87,7 @@ theorem typeA_orbit (hm : 4 ≤ m) :
   ∀ γ, toStd m (weylAction (isFiniteType_A m) w γ) = fun a => toStd m γ (π.symm a)
 
 theorem typeARealizes_one : TypeARealizes m 1 1 := fun γ => by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   rfl
 
 theorem typeARealizes_mul {w₁ w₂ : (coxeterMatrix (isFiniteType_A m)).Group}

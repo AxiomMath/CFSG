@@ -94,7 +94,7 @@ theorem hdRo7SUReduceUAux_finrank_aug {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
     have h1 : g (h v) - h v ∈ U := hg (h v)
     have h2 : h v - v ∈ U := hh v
     have heq : (g * h) v - v = (g (h v) - h v) + (h v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [heq]; exact U.add_mem h1 h2
   one_mem' := by
     intro v

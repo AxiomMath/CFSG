@@ -135,7 +135,7 @@ private theorem k328r8f_matP_iso (F : Type) [Field F] [Fintype F] [DecidableEq F
     ite_true, ite_false]
   rw [k328r8f_hc F b c α hα hb]
   ring_nf
-  try rw [show b⁻¹ ^ 2 = (b ^ 2)⁻¹ from inv_pow b 2]
+  rw [show b⁻¹ ^ 2 = (b ^ 2)⁻¹ from inv_pow b 2]
   field_simp [hb]
   ring_nf
   simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
@@ -187,7 +187,7 @@ private theorem k328r8f_matB_row (F : Type) [Field F] [Fintype F] [DecidableEq F
       Fintype.sum_sum_type, Fin.sum_univ_three, Fin.sum_univ_two, Matrix.of_apply, bv,
       Sum.elim_inl, Sum.elim_inr, Pi.add_apply, Pi.smul_apply, 
       Matrix.cons_val, Sum.inl.injEq, Sum.inr.injEq, Sum.inl_ne_inr, Sum.inr_ne_inl]
-  all_goals ring
+  ring
 
 private theorem k328r8f_Prow_triple (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2] (hb : b ≠ 0) (x : k328r8f_Ix → F) :
     k328r8f_Prow F b c α (k328r8f_Prow F b c α (k328r8f_Prow F b c α x)) = x := by
@@ -204,12 +204,10 @@ private theorem k328r8f_Brow_triple (F : Type) [Field F] [Fintype F] [DecidableE
     k328r8f_Brow F b c α (k328r8f_Brow F b c α (k328r8f_Brow F b c α x)) = x := by
   funext r
   fin_cases r <;> simp [k328r8f_Brow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
-  all_goals (
-    try rw [k328r8f_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
-    try ring_nf)
+  all_goals
+    first
+      | (rw [k328r8f_hc F b c α hα hb]; field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
+      | (field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
 
 private theorem k328r8f_matP_mulVec_inj (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2] (hb : b ≠ 0) :
     Function.Injective fun x : k328r8f_Ix → F => k328r8f_matP F b c α *ᵥ x := by
@@ -359,12 +357,10 @@ private theorem k328r8f_zrow_triple (F : Type) [Field F] [Fintype F] [DecidableE
     k328r8f_zrow F b c α (k328r8f_zrow F b c α (k328r8f_zrow F b c α x)) = x := by
   funext r
   fin_cases r <;> simp [k328r8f_zrow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
-  all_goals (
-    try rw [k328r8f_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
-    try ring_nf)
+  all_goals
+    first
+      | (rw [k328r8f_hc F b c α hα hb]; field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
+      | (field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
 
 private theorem k328r8f_zmat_cube (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -419,8 +415,7 @@ private theorem k328r8f_ZT_comm (F : Type) [Field F] [Fintype F] [DecidableEq F]
   funext r
   fin_cases r <;>
     simp [k328r8f_zrow, k328r8f_Trow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
-  all_goals (
-    try ring_nf)
+  all_goals ring_nf
 
 private theorem k328r8f_ZB_comm (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -432,12 +427,10 @@ private theorem k328r8f_ZB_comm (F : Type) [Field F] [Fintype F] [DecidableEq F]
   funext r
   fin_cases r <;>
     simp [k328r8f_zrow, k328r8f_Brow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
-  all_goals (
-    try rw [k328r8f_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]
-    try ring_nf)
+  all_goals
+    first
+      | (rw [k328r8f_hc F b c α hα hb]; field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]; ring_nf)
+      | (ring_nf)
 
 private theorem k328r8f_ZP_comm (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -449,12 +442,11 @@ private theorem k328r8f_ZP_comm (F : Type) [Field F] [Fintype F] [DecidableEq F]
   funext r
   fin_cases r <;>
     simp [k328r8f_zrow, k328r8f_Prow, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val]
-  all_goals (
-    try rw [k328r8f_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
-    try ring_nf)
+  all_goals
+    first
+      | (rw [k328r8f_hc F b c α hα hb]; field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
+      | (field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]; ring_nf)
+      | (field_simp [hb]; ring_nf)
 
 private theorem k328r8f_TP_eq (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -467,12 +459,12 @@ private theorem k328r8f_TP_eq (F : Type) [Field F] [Fintype F] [DecidableEq F] (
   fin_cases r <;>
     simp [k328r8f_Trow, k328r8f_Prow, k328r8f_zrow, Sum.elim_inl, Sum.elim_inr,
       Matrix.cons_val]
-  all_goals (
-    try rw [k328r8f_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
-    try ring_nf)
+  all_goals
+    first
+      | (rw [k328r8f_hc F b c α hα hb]; field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
+      | (field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
+      | (ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]; ring_nf)
+      | (field_simp [hb]; ring_nf)
 
 private theorem k328r8f_BP_eq (F : Type) [Field F] [Fintype F] [DecidableEq F] (b c α : F) [CharP F 2]
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (hb : b ≠ 0) :
@@ -485,12 +477,10 @@ private theorem k328r8f_BP_eq (F : Type) [Field F] [Fintype F] [DecidableEq F] (
   fin_cases r <;>
     simp [k328r8f_Brow, k328r8f_Prow, k328r8f_Trow, Sum.elim_inl, Sum.elim_inr,
       Matrix.cons_val]
-  all_goals (
-    try rw [k328r8f_hc F b c α hα hb]
-    try field_simp [hb]
-    try ring_nf
-    try simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
-    try ring_nf)
+  all_goals
+    first
+      | (rw [k328r8f_hc F b c α hα hb]; field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
+      | (field_simp [hb]; ring_nf; simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]; ring_nf)
 
 private theorem k328r8f_mem_statedOmega_of_iso_of_cube (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (b c : F)

@@ -50,8 +50,8 @@ theorem eq_zero_or_exists_of_mem_linearCentralizer {P : Subgroup (V ≃ₗ[ZMod 
     by_cases hv : v = 0
     · simp [hv]
     obtain ⟨y, hy, rfl⟩ := hPtrans v hv
-    rw [happ y hy, ← hxz, LinearEquiv.coe_coe, ← LinearEquiv.mul_apply, hPcomm y hy x hx,
-      LinearEquiv.mul_apply]
+    rw [happ y hy, ← hxz, LinearEquiv.coe_coe, ← mul_apply_eq_comp, hPcomm y hy x hx,
+      mul_apply_eq_comp]
 
 theorem card_stabilizer_le_finrank [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hPcomm : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a) (hPnorm : ∀ g ∈ Y, ∀ a ∈ P, g * a * g⁻¹ ∈ P)
@@ -86,7 +86,7 @@ theorem card_stabilizer_le_finrank [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod 2] 
     apply Subtype.ext
     ext v
     have h := congrArg (fun e : E => (e : Module.End (ZMod 2) V) v) hab
-    simp only [Subalgebra.coe_mul, ha, Module.End.mul_apply, LinearEquiv.coe_coe,
+    simp only [Subalgebra.coe_mul, ha, mul_apply_eq_comp, LinearEquiv.coe_coe,
       ZeroMemClass.coe_zero, LinearMap.zero_apply] at h
     simpa using x.injective (h.trans (map_zero x).symm)
   have : IsDomain E := NoZeroDivisors.to_isDomain E
@@ -138,7 +138,7 @@ theorem card_stabilizer_le_finrank [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod 2] 
     have hcz : c z = z := by
       have h₁ : ((y₁ : Y) : V ≃ₗ[ZMod 2] V) z = z := y₁.2
       have h₂ : ((y₂ : Y) : V ≃ₗ[ZMod 2] V) z = z := y₂.2
-      rw [hc, LinearEquiv.mul_apply, h₁, LinearEquiv.coe_inv, LinearEquiv.symm_apply_eq, h₂]
+      rw [hc, mul_apply_eq_comp, h₁, LinearEquiv.coe_inv, LinearEquiv.symm_apply_eq, h₂]
     have hc1 : c = 1 := by
       ext v
       by_cases hv : v = 0
@@ -151,7 +151,7 @@ theorem card_stabilizer_le_finrank [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod 2] 
         rw [hxk]
         exact (Commute.zpow_right hcg k).eq
       change c (x z) = x z
-      rw [← LinearEquiv.mul_apply, hcx, LinearEquiv.mul_apply, hcz]
+      rw [← mul_apply_eq_comp, hcx, mul_apply_eq_comp, hcz]
     have : ((y₁ : Y) : V ≃ₗ[ZMod 2] V) = ((y₂ : Y) : V ≃ₗ[ZMod 2] V) := by
       rw [hc, inv_mul_eq_one] at hc1
       exact hc1.symm

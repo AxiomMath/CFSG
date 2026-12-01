@@ -267,7 +267,7 @@ theorem minimal_parabolic_reduced_module_Frattini_kernel_production
         (oddOrderSubgroup (⊤ : Subgroup H)).subtype =
           pCoreOf 2 (oddOrderSubgroup (⊤ : Subgroup H)) := by
       unfold pCoreOf
-      try with_reducible rfl
+      with_reducible rfl
     rw [h3]
     exact le_antisymm (le_inf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _) h1) h2
   have hL2 : ∀ x : H ⧸ oddOrderSubgroup (⊤ : Subgroup H), ∃ k : ℕ, x ^ 2 ^ k = 1 := by

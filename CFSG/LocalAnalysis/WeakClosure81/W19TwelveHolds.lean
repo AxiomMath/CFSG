@@ -510,7 +510,7 @@ private theorem conj_u_mem_M_of_relIndex (c : MinCex193 D V₀ V p X)
       have hu2' : (U ⊓ O).relIndex U ≤ 2 := hu2
       have hpos : 0 < (U ⊓ O).relIndex U := Nat.pos_of_ne_zero (E3.relIndex_ne_zero' U _)
       have hcases : (U ⊓ O).relIndex U = 1 ∨ (U ⊓ O).relIndex U = 2 := by omega
-      rcases hcases with h1 | h1 <;> simp [E3.mQuot, h1]
+      rcases hcases with h1 | h1 <;> simp [E3.mQuot, h1, Nat.padicValNat_def]
     exact E3.le_wClos_of_mQuot_le c.setting.isElemAbelian (g := g * h) hBhT hBhV hm
       (by have := c.three_le_rk; omega)
   have hBleC : conjSubgroup (U ⊓ O) h ≤ Subgroup.centralizer ({u} : Set G) :=
@@ -533,7 +533,7 @@ private theorem conj_u_mem_M_of_relIndex (c : MinCex193 D V₀ V p X)
     have hu2' : (U ⊓ O).relIndex U ≤ 2 := hu2
     have hpos : 0 < (U ⊓ O).relIndex U := Nat.pos_of_ne_zero (E3.relIndex_ne_zero' U _)
     have hcases : (U ⊓ O).relIndex U = 1 ∨ (U ⊓ O).relIndex U = 2 := by omega
-    rcases hcases with h2' | h2' <;> simp [E3.mQuot, h2']
+    rcases hcases with h2' | h2' <;> simp [E3.mQuot, h2', Nat.padicValNat_def]
   have hC0M : Subgroup.centralizer (B0 : Set G) ≤ D.M := by
     have hH := Hyp15.of_setting c.setting c.ne_bot
     exact FourteenTwo.fourteen_three hH.h6.elemAbelian hH.h6.le h2

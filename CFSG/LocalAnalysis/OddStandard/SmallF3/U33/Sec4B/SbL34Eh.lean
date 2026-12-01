@@ -114,7 +114,7 @@ theorem exists_rep {G : Type} [Group G] [Finite G] (H N V : Subgroup G) {k : ℕ
   have hmul : ∀ g h : ↥H, ψfun (g * h) = ψfun g * ψfun h := by
     intro g h
     ext v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     apply Additive.toMul.injective
     change φ (g * h) (Additive.toMul v) = φ g (φ h (Additive.toMul v))
     rw [hmulQ, MulAut.mul_apply]

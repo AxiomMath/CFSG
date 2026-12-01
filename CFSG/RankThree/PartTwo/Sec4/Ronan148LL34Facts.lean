@@ -106,8 +106,8 @@ theorem l34_card_centralizer {y : X} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
   have hC := L34.centralizer_eq_of_card_eq_nine hk hQ9 (hQ (Subgroup.mem_zpowers _)) hy1'
   rw [← hQ9, ← hC]
   refine Nat.card_congr (χ.toEquiv.subtypeEquiv fun c => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, ← map_mul, ← map_mul, χ.injective.eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact (commute_map_iff χ.injective).symm
 
 theorem l34_mulAut_finite : Finite (MulAut X) :=
   Nat.finite_of_card_ne_zero (by rw [l34_mulAut_card hk χ]; norm_num)

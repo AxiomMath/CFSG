@@ -123,8 +123,7 @@ theorem heisC_mul_diagonal (β a b c : K) :
     heisC β * diagonal ![a, b, c] = diagonal ![c, a, b] * heisC β := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [heisC, Matrix.mul_apply, Matrix.diagonal_apply]
-  all_goals ring
+    simp [heisC, Matrix.mul_apply, Matrix.diagonal_apply] ; ring
 
 theorem conj_torusHom_heisC {β : K} {cβ : GL (Fin 3) K}
     (hcβm : (cβ : Matrix (Fin 3) (Fin 3) K) = heisC β) (a b : Kˣ) :

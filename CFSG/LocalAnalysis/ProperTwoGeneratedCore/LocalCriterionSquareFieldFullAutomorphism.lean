@@ -55,7 +55,8 @@ theorem gammaToMulAut_mulVec_semilinearApply (a : Gamma F) (g : SL(2, F)) (v : F
     funext fun i => a.right.toRingHom.map_mulVec (g : Matrix (Fin 2) (Fin 2) F) v i
   rw [gammaToMulAut_apply, semilinearApply, semilinearApply, hmap, Matrix.mulVec_mulVec,
     Matrix.mulVec_mulVec, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.mul_assoc, hinv, Matrix.mul_one, Matrix.SpecialLinearGroup.map_apply_coe]
+    Matrix.mul_assoc, hinv, Matrix.mul_one, Matrix.SpecialLinearGroup.map_apply_coe,
+    RingHom.mapMatrix_apply]
 
 theorem linearKernel_map_gammaToMulAut :
     (linearKernel F).map (gammaToMulAut F) =

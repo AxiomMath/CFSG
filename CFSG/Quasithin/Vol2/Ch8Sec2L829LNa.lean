@@ -185,7 +185,7 @@ theorem rk1_dih [Finite Y] [X.Normal] {E : Subgroup Y} {h : Y} {N : Subgroup Y} 
     intro e he
     refine hR.rigidity hC fun b hb => ?_
     have h1 : e * b * e⁻¹ * b⁻¹ ∈ E ⊓ X := by
-      refine ⟨?_, X.mul_mem (Subgroup.Normal.conj_mem inferInstance b hb.1 e) (X.inv_mem hb.1)⟩
+      refine ⟨?_, X.mul_mem (Subgroup.Normal.conj_mem b hb.1 e) (X.inv_mem hb.1)⟩
       have : b * e⁻¹ * b⁻¹ ∈ E :=
         (Subgroup.mem_normalizer_iff.mp (hEB hb) e⁻¹).mp (E.inv_mem he)
       have h2 := E.mul_mem he this

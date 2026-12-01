@@ -401,7 +401,7 @@ theorem exists_tinv_of_card_two {X B : Subgroup (MulAut V)} {r : ℚ}
   obtain ⟨t, htB, ht1, htz, htord⟩ := exists_generator_of_prime_card hcard
   have hrk : rk B = 1 := by
     have : rk B = padicValNat 2 (Nat.card B) := rfl
-    rw [this, hcard]; simp
+    rw [this, hcard]; simp [Nat.padicValNat_def]
   have hcomm : (rk (commV (Subgroup.zpowers t)) : ℚ) = r' := by
     have h := hrAV
     unfold rAV at h
@@ -636,7 +636,7 @@ theorem D2_24 (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} {r : ℚ} (h
   have : Fact p.Prime := ⟨hp⟩
   have hrk : rk A = 1 := by
     have : rk A = padicValNat 2 (Nat.card A) := rfl
-    rw [this, hcyc A hA]; simp
+    rw [this, hcyc A hA]; simp [Nat.padicValNat_def]
   obtain ⟨-, -, h3, -⟩ := D2_13 hV h.qhat hA hp2 rfl hne
   obtain ⟨hp3, -⟩ := (h3 hrk).2 hr
   subst hp3

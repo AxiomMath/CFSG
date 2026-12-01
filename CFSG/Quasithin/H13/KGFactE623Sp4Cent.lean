@@ -22,7 +22,7 @@ theorem submatrix_mul_of_rowBlock {ι : Type} [Fintype ι] [DecidableEq ι] {m :
     (hA : ∀ i, ∀ w, w ∉ Set.range f → A (f i) w = 0) :
     (A * B).submatrix f f = A.submatrix f f * B.submatrix f f := by
   ext i j
-  simp only [submatrix_apply, mul_apply]
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
   rw [← Finset.sum_image (s := Finset.univ) (g := f)
     (fun k _ l _ hkl => hf hkl) (f := fun w => A (f i) w * B w (f j))]
   symm
@@ -57,7 +57,7 @@ theorem eq_one_of_block₁ {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (h
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at h11 h12 h21 h22
   have hsq00 := congrFun (congrFun hsq (Sum.inl 0)) (Sum.inl 0)
   have hsq20 := congrFun (congrFun hsq (Sum.inr 0)) (Sum.inr 0)
-  simp only [mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply_eq] at hsq00 hsq20
+  simp only [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply_eq] at hsq00 hsq20
   rw [hz (Sum.inl 0) (Sum.inl 1) (by decide) (by simp), hz (Sum.inl 0) (Sum.inr 0) (by decide)
     (by simp), hz (Sum.inl 0) (Sum.inr 1) (by decide) (by simp)] at hsq00
   rw [hz (Sum.inr 0) (Sum.inl 0) (by decide) (by simp), hz (Sum.inr 0) (Sum.inl 1) (by decide)
@@ -93,7 +93,7 @@ theorem eq_one_of_block₀ {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (h
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at h11 h12 h21 h22
   have hsq00 := congrFun (congrFun hsq (Sum.inl 1)) (Sum.inl 1)
   have hsq20 := congrFun (congrFun hsq (Sum.inr 1)) (Sum.inr 1)
-  simp only [mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply_eq] at hsq00 hsq20
+  simp only [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply_eq] at hsq00 hsq20
   rw [hz (Sum.inl 1) (Sum.inl 0) (by decide) (by simp), hz (Sum.inl 1) (Sum.inr 0) (by decide)
     (by simp), hz (Sum.inl 1) (Sum.inr 1) (by decide) (by simp)] at hsq00
   rw [hz (Sum.inr 1) (Sum.inl 0) (by decide) (by simp), hz (Sum.inr 1) (Sum.inl 1) (by decide)
@@ -161,7 +161,7 @@ theorem eq_one_of_symp_cross {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
   have e2 := congrFun (congrFun hJ (Sum.inl 0)) (Sum.inl 1)
   have e3 := congrFun (congrFun hJ (Sum.inr 1)) (Sum.inl 1)
   have e4 := congrFun (congrFun hJ (Sum.inr 1)) (Sum.inr 0)
-  simp only [mul_apply, transpose_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks_apply₁₁,
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks_apply₁₁,
     fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, a00, a01, a10, a11, z1, z2, z3, z4,
     z5, z6, z7, z8, Matrix.zero_apply, Matrix.one_apply_eq, Matrix.neg_apply,
     Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),

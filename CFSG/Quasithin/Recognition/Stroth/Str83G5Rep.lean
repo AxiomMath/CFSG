@@ -313,7 +313,7 @@ private theorem eq_bot_or_top_of_repInvariant [Finite G] {d₁ d₂ : G}
     obtain ⟨hkS, hkP⟩ := mem_repPreim.mp hk
     have hsk : s * k * s⁻¹ ∈ S := S.mul_mem (S.mul_mem hs hkS) (S.inv_mem hs)
     refine mem_repPreim.mpr ⟨hsk, ?_⟩
-    exact Normal.conj_mem ‹P.Normal› _ hkP (QuotientGroup.mk ⟨s, hs⟩)
+    exact ‹P.Normal›.conj_mem _ hkP (QuotientGroup.mk ⟨s, hs⟩)
   have hCJ : C ≤ repPreim P := by
     intro c hc
     refine mem_repPreim.mpr ⟨hY.1.le hc, ?_⟩

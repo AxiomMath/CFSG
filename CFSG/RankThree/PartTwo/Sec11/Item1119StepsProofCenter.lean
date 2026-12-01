@@ -42,7 +42,7 @@ theorem center_quotient_center_eq_bot_of_isPerfect {M : Type*} [Group M]
           _ = (z * g * z⁻¹ * g⁻¹) * (z * h * z⁻¹ * h⁻¹) := by
               rw [hcomm g h]
               group }
-  have hker1 : commutator M ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker1 : commutator M ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hker2 : Subgroup.center M ≤ f.ker := by
     intro w hw
     rw [MonoidHom.mem_ker]
@@ -123,8 +123,10 @@ theorem center_eq_bot_of_isLThreePi {X : Type} [Group X] (hX : IsQuasisimple X)
       have : Nontrivial X := by
         by_contra hnt
         rw [not_nontrivial_iff_subsingleton] at hnt
+        have hsub : Subsingleton (X ⧸ Subgroup.center X) :=
+          Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center X))
         obtain ⟨u, v, huv⟩ := hX.2.2
-        exact huv (Subsingleton.elim _ _)
+        exact huv (hsub.elim _ _)
       exact Group.IsPerfect.not_isSolvable X hsol
     · have hq2 : 2 < p ^ e := by
         have h1 : 2 ≤ p ^ e := hp.out.two_le.trans (Nat.le_self_pow (by omega) p)

@@ -122,7 +122,7 @@ theorem injective_subRep_sup_zpowers (hρ : Function.Injective ρ) {N : Subgroup
       rw [hcod]
       exact Submodule.mem_top
     obtain ⟨x, hx, e, he, rfl⟩ := Submodule.mem_sup.1 hv
-    rw [map_one, Module.End.one_apply, map_add, hcK.2 x hx, glRep_mul_apply, hcE e he, hcE e he]
+    rw [map_one, one_apply_eq_self, map_add, hcK.2 x hx, glRep_mul_apply, hcE e he, hcE e he]
   have hCn : (cenOn ρ ⊤ (fixSub ρ N)).Normal := ⟨fun k hk g => ⟨Subgroup.mem_top _, fun x hx => by
     rw [glRep_mul_apply, glRep_mul_apply, hk.2 _ (hW g⁻¹ x hx), glRep_apply_inv]⟩⟩
   set C := (cenOn ρ ⊤ (fixSub ρ N)).comap K₀.subtype

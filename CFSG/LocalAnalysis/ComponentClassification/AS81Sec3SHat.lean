@@ -70,22 +70,22 @@ theorem conj_mem_pointRadical {g t : V ≃ₗ[ZMod 2] V}
     (ht : t ∈ pointRadical q a) : g * t * g⁻¹ ∈ pointRadical q a := by
   obtain ⟨htO, hta, h1, h2⟩ := ht
   have hginv : ∀ v, g (g⁻¹ v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have hga' : g⁻¹ a = a := by
     calc g⁻¹ a = g⁻¹ (g a) := by rw [hga]
-      _ = a := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      _ = a := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
   refine ⟨mul_mem (mul_mem hg htO) (inv_mem hg), ?_, fun x hx => ?_, fun v => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hga', hta, hga]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hga', hta, hga]
   · have hx' : polar q a (g⁻¹ x) = 0 := by
       rw [← hga', TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (inv_mem hg), hx]
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (h1 _ hx')
     refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     calc c • a = g (c • a) := by rw [map_smul, hga]
       _ = g (t (g⁻¹ x) - g⁻¹ x) := by rw [hc]
       _ = g (t (g⁻¹ x)) - x := by rw [map_sub, hginv]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have e : g (t (g⁻¹ v)) - v = g (t (g⁻¹ v) - g⁻¹ v) := by rw [map_sub, hginv]
     rw [e, ← hga, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg, h2]
 

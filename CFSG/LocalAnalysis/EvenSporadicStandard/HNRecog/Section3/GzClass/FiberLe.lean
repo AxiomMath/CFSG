@@ -28,11 +28,11 @@ private lemma fiberLe_centerOf_eq_map_center {C : Type*} [Group C] (Q : Subgroup
 private lemma fiberLe_conj_mem_centerOf {C : Type*} [Group C] {Q : Subgroup C} [Q.Normal]
     {x : C} (hx : x ∈ centerOf Q) (t : C) : t * x * t⁻¹ ∈ centerOf Q := by
   obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
-  refine Subgroup.mem_inf.mpr ⟨Subgroup.Normal.conj_mem inferInstance x hxQ t, ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨Subgroup.Normal.conj_mem x hxQ t, ?_⟩
   rw [Subgroup.mem_centralizer_iff] at hxc ⊢
   intro h hh
   have hh' : t⁻¹ * h * t ∈ Q := by
-    have := Subgroup.Normal.conj_mem (inferInstance : Q.Normal) h hh t⁻¹
+    have := Subgroup.Normal.conj_mem h hh t⁻¹
     simpa using this
   have h1 := hxc _ hh'
   calc h * (t * x * t⁻¹) = t * ((t⁻¹ * h * t) * x) * t⁻¹ := by group

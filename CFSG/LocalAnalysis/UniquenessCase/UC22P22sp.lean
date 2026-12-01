@@ -119,7 +119,7 @@ theorem relIndex_mul_card_le (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D Ch
     rw [Subgroup.mem_subgroupOf, mem_centralizer_iff_fix D e ρ hc (d.le i) (hAM a.2)]
     intro v hv
     have h := hθact a v hv
-    rw [MonoidHom.mem_ker.1 ha, OneMemClass.coe_one, map_one, Module.End.one_apply] at h
+    rw [MonoidHom.mem_ker.1 ha, OneMemClass.coe_one, map_one, one_apply_eq_self] at h
     exact h
   have hrange : Nat.card θ.range ≤ Nat.card (d.proj i (mbarImage D.M D.U A)) := by
     have hle : θ.range.map (Nb i).subtype ≤ d.proj i (mbarImage D.M D.U A) := by

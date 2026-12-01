@@ -934,7 +934,8 @@ theorem yamadaW₁_inf_conj_le_C9 :
       _ ≤ centralizer ({x} : Set G)) hy)
   rintro _ ⟨w, hw, rfl⟩
   obtain ⟨x', hx', rfl⟩ := hx2
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hW₁c w hw x' hx']
+  rw [mem_centralizer_singleton_iff]
+  exact Commute.map (hW₁c w hw x' hx') (MulEquiv.toMonoidHom (MulAut.conj ((d.u : L) : G)))
 
 include h hNH h561 h562 h591 h592 h593 h5101 h5102 h520 h521 in
 theorem yamadaW₃_inf_conj_eq_C9 :

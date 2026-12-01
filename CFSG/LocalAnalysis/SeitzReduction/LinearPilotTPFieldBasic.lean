@@ -105,10 +105,9 @@ theorem linearSubfieldInclusion_xab (k : Subfield K) {a b : Fin n} (hab : a ≠ 
   congr 1
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
-    Matrix.SpecialLinearGroup.transvection_coe, map_add, map_one]
-  congr 1
+    Matrix.SpecialLinearGroup.transvection_coe]
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, single_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp
 
 theorem isInvolutionClass_one_linearSubfieldInclusion [Finite K] [CharP K 2] (hn : 2 ≤ n)

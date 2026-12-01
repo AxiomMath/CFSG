@@ -67,7 +67,8 @@ theorem centralizer_map_mk [Finite E] {O : Subgroup E} [O.Normal] (hO : Odd (Nat
   apply le_antisymm
   · rintro _ ⟨x, hx, rfl⟩
     have hx' : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hx'])
+    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hx']
   · intro y hy
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective O y
     rw [Subgroup.mem_centralizer_singleton_iff] at hy

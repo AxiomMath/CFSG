@@ -198,9 +198,9 @@ theorem exists_involution_gsFixedLayer_on
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
-      exact Subtype.ext (by simpa using h)
+      exact Subtype.ext h
     · intro h
-      simpa using congrArg (fun z : ↥P => (z : G)) h
+      exact congrArg Subtype.val h
   have hCA : Subgroup.centralizer ({xbar} : Set ((↥P) ⧸ U))
       = ((Subgroup.centralizer ({x} : Set G)).subgroupOf P).map (QuotientGroup.mk' U) := by
     rw [hCx]

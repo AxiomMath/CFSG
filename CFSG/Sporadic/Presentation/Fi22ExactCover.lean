@@ -430,7 +430,7 @@ theorem signHom_g2 :
   rw [signHom_mk, len_g2w]; decide
 
 theorem twelve_mul_card_le
-    [Finite (PG 6 wsF)]
+    (hF : Finite (PG 6 wsF))
     (h6 : 6 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin 6) | r ∈ wsF.map FreeGroup.mk}
       (FreeGroup.mk g1w)))
     (h2 : 2 ∣ orderOf (PresentedGroup.mk {r : FreeGroup (Fin 6) | r ∈ wsF.map FreeGroup.mk}

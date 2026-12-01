@@ -49,7 +49,7 @@ theorem mapsTo_blockSpace_of_commute (A : Subgroup (V ≃ₗ[F] V)) [Fintype A] 
   refine ⟨k x, ?_⟩
   have h : k (gD x) = gD (k x) := by
     have h' := congrArg (fun f : V ≃ₗ[F] V => f x) hk
-    simpa only [LinearEquiv.mul_apply, hgD] using h'
+    simpa only [mul_apply_eq_comp, hgD] using h'
   have hstep1 : k (((gD : V →ₗ[F] V) - 1) x) = k (gD x) - k x := by
     rw [LinearMap.sub_apply]
     simp
@@ -239,7 +239,7 @@ theorem normal_Jsub [Fintype F] (A : Subgroup (V ≃ₗ[F] V)) [Fintype A] (hp :
     have hkUinv : (k : V ≃ₗ[F] V)⁻¹ u ∈ HypBlocks.blockSpace A D.1 :=
       mapsTo_blockSpace_of_commute A hp hpF hA t ht hk_inv u hu
     change ((k : V ≃ₗ[F] V) * (h : V ≃ₗ[F] V) * (k : V ≃ₗ[F] V)⁻¹) u = u
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hh.1 _ hkUinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hh.1 _ hkUinv]
     exact (k : V ≃ₗ[F] V).apply_symm_apply u
   · intro s hs
     rw [Set.mem_singleton_iff] at hs
@@ -334,7 +334,7 @@ theorem normal_Lsub [Fintype F] (A : Subgroup (V ≃ₗ[F] V)) [Fintype A] (hp :
     have hku : (k : V ≃ₗ[F] V)⁻¹ u ∈
         HypBlocks.blockSpace A D.1 ⊔ HypBlocks.blockSpace A E.1 := hkUinv u hu
     change ((k : V ≃ₗ[F] V) * (h : V ≃ₗ[F] V) * (k : V ≃ₗ[F] V)⁻¹) u = u
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hhfix _ hku]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hhfix _ hku]
     exact (k : V ≃ₗ[F] V).apply_symm_apply u
   · intro s hs
     rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hs

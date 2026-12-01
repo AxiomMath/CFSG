@@ -695,7 +695,7 @@ private theorem linearAction_mul {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D 
   have hproof : c.N.mul_mem (haN a) (haN b) = haN (a * b) := Subsingleton.elim _ _
   have hmul := B2Data.phiAdd_mul X (a : G) (b : G) (haN a) (haN b)
   rw [hproof] at hmul
-  rw [linearAction_apply X h4 h23 h1930 haN haNL haZ (a * b) v, LinearEquiv.mul_apply,
+  rw [linearAction_apply X h4 h23 h1930 haN haNL haZ (a * b) v, mul_apply_eq_comp,
     linearAction_apply X h4 h23 h1930 haN haNL haZ a
       (linearAction X h4 h23 h1930 haN haNL haZ b v),
     linearAction_apply X h4 h23 h1930 haN haNL haZ b v]

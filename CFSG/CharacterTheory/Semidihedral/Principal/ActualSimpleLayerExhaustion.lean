@@ -279,7 +279,7 @@ theorem actual_simple_layer_principal_block_exhaustion_and_values {G : Type} [Gr
   have h2part : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
     rw [hdata.field_card, ← hcard, Nat.factorization_def _ Nat.prime_two] at h
-    rw [h]
+    rw [Nat.padicValNat_def, h]
     rfl
   have hXt : ∀ c ∈ B, (basis.representation c).character ((fS (r n) : G) ^ (modulus n / 2)) =
       ((U c 0 + (1 + e * (Nat.card F : ℤ)) * U c 1 : ℤ) : ℂ) := fun c hc => by
@@ -465,7 +465,7 @@ theorem actual_simple_layer_principal_block_exhaustion_and_values {G : Type} [Gr
       exact_mod_cast h
     have hd := hkkd _ (basis_character_one basis c).1
     have h2 : (2 : ℤ) ∣ (1 + e * (Nat.card F : ℤ)) * U c 1 := Dvd.dvd.mul_right heven1 _
-    rw [← Int.odd_coe_nat, Int.odd_iff, Int.odd_iff]
+    rw [← Int.odd_natCast, Int.odd_iff, Int.odd_iff]
     generalize (1 + e * (Nat.card F : ℤ)) * U c 1 = w at hkk' h2
     omega
   have hsumB : ∀ g : basis.index → ℂ, ∑ c ∈ B, g c = g principal + g c₁ + g y₂ + g y₃ + g x₄ +

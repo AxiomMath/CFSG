@@ -130,7 +130,7 @@ theorem five_le_rkIdx_of_inverts (_hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card 
     simp
   have hrkV : rk V = 10 := by
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkmap : rk ↥(C.map (l : V →* V)) = rk C := by
     unfold rk
     rw [Subgroup.card_map_of_injective (f := (l : V →* V)) l.injective]

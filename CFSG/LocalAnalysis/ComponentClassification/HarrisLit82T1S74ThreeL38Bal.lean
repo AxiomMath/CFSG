@@ -175,9 +175,10 @@ theorem oddCoreOf_inf_cen_le_odd {z : G} {p f : ℕ} (hp : p.Prime) (hp2 : p ≠
     with hEdef
   have hEC : E ≤ cen (π x₀) := by
     rintro _ ⟨d, hd, rfl⟩
-    have hdx : (d : G) * x = x * d := mem_centralizer_singleton_iff.mp (oddCoreOf_le _ hd.1)
-    have hdx₀ : d * x₀ = x₀ * d := Subtype.ext hdx
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hdx₀]
+    have hdx : Commute (d : G) x := mem_centralizer_singleton_iff.mp (oddCoreOf_le _ hd.1)
+    have hdx₀ : Commute d x₀ := Subtype.ext hdx
+    rw [mem_centralizer_singleton_iff]
+    exact hdx₀.map π
   have hEodd : Odd (Nat.card E) := by
     refine (odd_card_oddCoreOf (cen x)).of_dvd_nat ((card_map_dvd _ _).trans ?_)
     rw [Nat.card_congr (subgroupOfEquivOfLe (inf_le_right :

@@ -18,22 +18,22 @@ theorem exists_perfect_residual' {B S : Type*} [Group B] [Finite B] [Group S] (�
     (hρ : Function.Surjective ρ) (hS : commutator S = ⊤) :
     ∃ P : Subgroup B, ⁅P, P⁆ = P ∧ P.map ρ = ⊤ ∧ (∀ f : B ≃* B, P.map f.toMonoidHom = P) ∧
       ∀ Q : Subgroup B, ⁅Q, Q⁆ = Q → Q ≤ P := by
-  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (derivedSeries_antitone B)
-  refine ⟨derivedSeries B n, ?_, ?_, ?_, ?_⟩
-  · rw [← derivedSeries_succ]
+  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (Subgroup.derivedSeries_antitone B)
+  refine ⟨Subgroup.derivedSeries B n, ?_, ?_, ?_, ?_⟩
+  · rw [← Subgroup.derivedSeries_succ]
     exact (hn (n + 1) (Nat.le_succ n)).symm
-  · rw [map_derivedSeries_eq hρ n]
+  · rw [Subgroup.map_derivedSeries_eq hρ n]
     exact derivedSeries_eq_top_of_commutator_eq_top hS n
-  · exact characteristic_iff_map_eq.mp (derivedSeries_characteristic B n)
+  · exact characteristic_iff_map_eq.mp (Subgroup.derivedSeries_characteristic B n)
   · intro Q hQ
-    have key : ∀ k : ℕ, Q ≤ derivedSeries B k := by
+    have key : ∀ k : ℕ, Q ≤ Subgroup.derivedSeries B k := by
       intro k
       induction k with
       | zero => exact le_top
       | succ k ih =>
-        rw [derivedSeries_succ]
+        rw [Subgroup.derivedSeries_succ]
         calc Q = ⁅Q, Q⁆ := hQ.symm
-          _ ≤ ⁅derivedSeries B k, derivedSeries B k⁆ := Subgroup.commutator_mono ih ih
+          _ ≤ ⁅Subgroup.derivedSeries B k, Subgroup.derivedSeries B k⁆ := Subgroup.commutator_mono ih ih
     exact key n
 
 namespace Setup27

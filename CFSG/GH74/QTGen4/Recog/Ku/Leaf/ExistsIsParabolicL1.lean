@@ -116,35 +116,36 @@ theorem parL1_exists_complement_of_elemAbelian {F C : Subgroup G} (hF : IsElemAb
       rw [← hx']
       exact Subgroup.mul_mem _ h1 h2
 
-theorem parL1_exists_complement_kuR [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) :
+theorem parL1_exists_complement_kuR (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
     ∃ K : Subgroup G, K ≤ kuR T M ∧ pCoreOf 2 M ⊓ K = ⊥ ∧ pCoreOf 2 M ⊔ K = kuR T M := by
   have hV2E : kuV2 T M ≤ kuA P H := by
-    rw [← h.kuA_inf_pCore_M]; exact inf_le_left
+    rw [← h.kuA_inf_pCore_M hEq hTC hV2W]; exact inf_le_left
   obtain ⟨K, hKE, hKd, hKs⟩ :=
-    parL1_exists_complement_of_elemAbelian h.isElemAbelian_kuA hV2E
-  have hER : kuA P H ≤ kuR T M := h.kuA_le_kuR
+    parL1_exists_complement_of_elemAbelian (h.isElemAbelian_kuA hCard hComm hEq hTC hV2W) hV2E
+  have hER : kuA P H ≤ kuR T M := h.kuA_le_kuR hComm hV2W
   refine ⟨K, hKE.trans hER, ?_, ?_⟩
   · refine (Subgroup.eq_bot_iff_forall _).mpr fun x hx => ?_
     obtain ⟨hxV, hxK⟩ := Subgroup.mem_inf.mp hx
     have hx2 : x ∈ kuA P H ⊓ pCoreOf 2 M := ⟨hKE hxK, hxV⟩
-    rw [h.kuA_inf_pCore_M] at hx2
+    rw [h.kuA_inf_pCore_M hEq hTC hV2W] at hx2
     have hx3 : x ∈ kuV2 T M ⊓ K := ⟨hx2, hxK⟩
     rw [hKd, Subgroup.mem_bot] at hx3
     exact hx3
   · refine le_antisymm (sup_le h.pCore_le_kuR (hKE.trans hER)) ?_
-    rw [← h.E_sup_pCore ⟨hER, h.isElemAbelian_kuA, h.card_kuA, h.kuA_inf_pCore_M⟩]
+    rw [← h.E_sup_pCore ⟨hER, h.isElemAbelian_kuA hCard hComm hEq hTC hV2W,
+      h.card_kuA hCard, h.kuA_inf_pCore_M hEq hTC hV2W⟩]
     refine sup_le ?_ le_sup_left
     rw [← hKs]
     exact sup_le (inf_le_left.trans le_sup_left) le_sup_right
 
-theorem parL1_exists_complement_L1 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) :
+theorem parL1_exists_complement_L1 (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
     ∃ C : Subgroup G, C ≤ oTwoUpper M ∧ pCoreOf 2 M ⊓ C = ⊥ ∧ Nat.card C = 60 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨K, hKR, hKd, hKs⟩ := h.parL1_exists_complement_kuR
+  obtain ⟨K, hKR, hKd, hKs⟩ := h.parL1_exists_complement_kuR hCard hComm hEq hTC hV2W
   have hVL : pCoreOf 2 M ≤ oTwoUpper M := h.pCore_le_oTwoUpper
   have hRL : kuR T M ≤ oTwoUpper M := inf_le_right
   have hKL : K ≤ oTwoUpper M := hKR.trans hRL
@@ -206,11 +207,11 @@ theorem parL1_exists_complement_L1 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommuta
     rw [Subgroup.card_map_of_injective (oTwoUpper M).subtype_injective]
     omega
 
-theorem parL1_exists_isParabolic [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) :
+theorem parL1_exists_isParabolic (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
     ∃ a b : G, IsParabolic (oTwoUpper M) (pCoreOf 2 M) a b := by
-  obtain ⟨C, hCL, hVC, hCc⟩ := h.parL1_exists_complement_L1
+  obtain ⟨C, hCL, hVC, hCc⟩ := h.parL1_exists_complement_L1 hCard hComm hEq hTC hV2W
   obtain ⟨φ, -, hker⟩ := h.mQuot
   have hCM : C ≤ M := hCL.trans (oTwoUpper_le M)
   set ψ : ↥C →* Equiv.Perm (Fin 5) := φ.comp (Subgroup.inclusion hCM) with hψdef
@@ -290,11 +291,11 @@ theorem parL1_exists_isParabolic [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutati
 
 end KuHyp
 
-theorem leafExistsIsParabolicL1
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    : LeafExistsIsParabolicL1 := by
+theorem leafExistsIsParabolicL1 (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
+    LeafExistsIsParabolicL1 := by
   intro G _ _ T M H P z h
-  exact h.parL1_exists_isParabolic
+  exact h.parL1_exists_isParabolic hCard hComm hEq hTC hV2W
 
 end CFSG.GH74.QTGen4.Ku

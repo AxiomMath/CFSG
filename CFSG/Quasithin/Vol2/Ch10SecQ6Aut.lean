@@ -23,7 +23,7 @@ theorem scalars_zmod_two_eq_bot : scalars n (ZMod 2) = ⊥ := by
   rw [Subgroup.mem_bot]
   ext i j
   rw [hA, units_zmod_two_eq_one c, Units.val_one, scalar_apply, diagonal_apply]
-  simp [one_apply]
+  rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply]
 
 theorem proj_bijective : Function.Bijective (proj n (ZMod 2)) := by
   refine ⟨?_, proj_surjective n (ZMod 2)⟩

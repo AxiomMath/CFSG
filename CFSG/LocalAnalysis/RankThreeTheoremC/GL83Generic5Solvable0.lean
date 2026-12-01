@@ -93,7 +93,7 @@ theorem gen5_normalizer_sylow_le_normalizer (hG : Gen5Global G) (hl : Gen5Local 
     rw [Subgroup.mem_normalizer_iff]
     intro c
     conv_rhs => rw [← hCC]
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
     have e1 : g * c * g⁻¹ * (g * x * g⁻¹) = g * (c * x) * g⁻¹ := by group
     have e2 : g * x * g⁻¹ * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by group
     rw [e1, e2, mul_left_inj, mul_right_inj]

@@ -185,7 +185,7 @@ theorem card_le_27_of_triality (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
     have h' : (toLinEquiv (Fin 4 ⊕ Fin 4) K x.1.1) ^ 3 = 1 := by
       rw [← map_pow, ← Subgroup.coe_pow, h, OneMemClass.coe_one, map_one]
     have := congrArg (fun g : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K) => g v) h'
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have heven : ∀ x : E, Even (finrank K (LinearMap.ker (ρ x - 1))) := fun x =>
     even_finrank_ker_sub_one h2 h3 (hO x) (hcube x)
   obtain ⟨x, hx1, hx6⟩ := exists_fixDim_six h3 finrank_V8 ρ hρinj
@@ -195,7 +195,7 @@ theorem card_le_27_of_triality (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0)
   exact card_maximal_ne_two_mul_card_lines h2 h3 (hO x) (hcube x) hx6 heq
 
 theorem pRank_mulAut_le_of_trialityBound27 {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
-    (hQ : Q ≠ 0) (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hQ : Q ≠ 0) (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hidx : (matrixProjectiveImage Q).index ≤ 3)
     (hcen : Subgroup.center (matrixProjectiveDerived Q) = ⊥)
     (hKL : ∀ t : MulAut (matrixProjectiveDerived Q), t ^ 3 = 1 → t ∉ matrixProjectiveImage Q →

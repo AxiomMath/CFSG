@@ -27,14 +27,14 @@ theorem exists_nonzero_fixed {R A : Type*} [Semiring R] [AddCommGroup A] [Module
       exact hs
     | mul x y _ _ hx hy =>
       intro s hs
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       exact hx _ (hy s hs)
     | inv x hx ih =>
       intro s hs
       have e : x * (x * (x * x)) = x ^ 4 := by
         simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       have hxinv : x⁻¹ = x * (x * x) := inv_eq_of_mul_eq_one_right (e.trans (hY x hx))
-      rw [hxinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [hxinv, mul_apply_eq_comp, mul_apply_eq_comp]
       exact ih _ (ih _ (ih _ hs))
   have hG : IsPGroup 2 (Subgroup.closure Y) := by
     refine isPGroup_iff_pow_pow_eq_one.2 fun g => ⟨2, ?_⟩

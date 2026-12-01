@@ -72,7 +72,7 @@ theorem card_centralizer_le [Finite E] [Finite Q] (φ : E →* Q) (hker : φ.ker
     rw [mem_centralizer_singleton_iff]
     have hc := mem_centralizer_singleton_iff.1 c.2
     simp only [hf, MonoidHom.comp_apply, coe_subtype]
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map φ
   have hkerle : Nat.card f.ker ≤ 2 := by
     rw [← hZ]
     refine Nat.card_le_card_of_injective
@@ -95,7 +95,7 @@ theorem card_centralizer_subtype_le {M : Type*} [Group M] [Finite M] (P : Subgro
   refine Nat.card_le_card_of_injective
     (fun c => ⟨((c : P) : M), Subgroup.mem_inf.2 ⟨?_, (c : P).2⟩⟩) ?_
   · rw [mem_centralizer_singleton_iff]
-    exact congrArg Subtype.val (mem_centralizer_singleton_iff.1 c.2)
+    exact (mem_centralizer_singleton_iff.1 c.2).map P.subtype
   · intro c d h
     have h' := congrArg (fun z : ↥(centralizer ({(x : M)} : Set M) ⊓ P) => (z : M)) h
     exact Subtype.ext (Subtype.ext h')

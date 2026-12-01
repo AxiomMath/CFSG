@@ -128,7 +128,8 @@ theorem Setup.Q_le_P (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) : Qsub fL g t�
 theorem Setup.thetaM_mem_cen_t₀ (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) {x : K3} (hx : x ∈ P3) :
     thetaM fL g x ∈ Cen t₀ := by
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-  rw [← hs.thetaM_tM, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hx]
+  rw [Commute, SemiconjBy, ← hs.thetaM_tM, ← map_mul, ← map_mul,
+    (Subgroup.mem_centralizer_singleton_iff.mp hx).eq]
 
 theorem Setup.Q_normal (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) {x : K3} (hx : x ∈ P3) {q : K3}
     (hq : q ∈ Qsub fL g t₀ b₃) : x * q * x⁻¹ ∈ Qsub fL g t₀ b₃ := by
@@ -202,7 +203,8 @@ theorem Setup.transv
     constructor
     · rintro ⟨y, hy, rfl⟩
       refine ⟨hs.fL_mem y, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hy]
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul,
+        (Subgroup.mem_centralizer_singleton_iff.mp hy).eq]
     · rintro ⟨hxL, hxc⟩
       rw [← hs.range] at hxL
       obtain ⟨y, rfl⟩ := hxL
@@ -397,7 +399,7 @@ theorem Setup.Phi2_mem_cen (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) (T : Thet
     exact (commute_of_mem_longRootSp2_of_mem_complSp (k := (0 : Fin 4)) (x := nsElt 0)
       ⟨zThreeSL, rfl⟩ hmem).eq.symm
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-  rw [Phi2_apply, ← hs.e0, ← T.init, ← map_mul, ← map_mul, hcomm]
+  rw [Commute, SemiconjBy, Phi2_apply, ← hs.e0, ← T.init, ← map_mul, ← map_mul, hcomm]
 
 theorem Setup.exists_Q
     (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) (T : ThetaData t₀ fL) {q : K3}

@@ -80,7 +80,7 @@ theorem u42Layer_of_equiv_projImage {p f : ℕ} {K : Type} [Field K] [Fact p.Pri
   have hsol : Group.IsSolvable (↥(projImage (glPi π 3 (p ^ f) K)) ⧸ S) := by
     refine isSolvable_quotient_of_eq' hSc ?_
     exact (inferInstance : Group.IsSolvable
-      (Abelianization ↥(projImage (glPi π 3 (p ^ f) K))))
+      (Group.Abelianization ↥(projImage (glPi π 3 (p ^ f) K))))
   have eS : ↥S ≃* ↥(projImage (slPi π 3 (p ^ f) K)) := Subgroup.subgroupOfEquivOfLe hSP
   have hs0 := Item8KFacts2Proof.isSimpleGroup_projImage_slPi hK hq2
   have hs : IsSimpleGroup ↥S := eS.isSimpleGroup

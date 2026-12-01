@@ -22,7 +22,8 @@ theorem cenOne_le_cenGTwo : cenOne K ≤ cenGTwo K := by
   refine mem_inf.mpr ⟨hO, mem_centralizer_singleton_iff.mpr ?_⟩
   have h2 := mem_centralizer_singleton_iff.mp hc2
   have h1 := mem_centralizer_singleton_iff.mp hc1
-  rw [gTwo, ← mul_assoc, h2, mul_assoc, h1, ← mul_assoc]
+  rw [gTwo]
+  exact h2.mul_right h1
 
 theorem card_cenGTwo_le [Finite K] (h2 : (2 : K) ≠ 0) :
     Nat.card (cenGTwo K) ≤ Nat.card K ^ 2 * Nat.card (cenOne K) := by

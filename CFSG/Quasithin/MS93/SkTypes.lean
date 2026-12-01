@@ -189,6 +189,9 @@ theorem pCore_le_ker_of_surjective_statedSL {L : Type*} [Group L] [Finite F]
     have : Nontrivial ↥(StatedSL 3 F) := by
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
+      have : Subsingleton ↥(StatedSL 3 F) := hnt
+      have : Subsingleton (↥(StatedSL 3 F) ⧸ Subgroup.center ↥(StatedSL 3 F)) :=
+        Quotient.instSubsingletonQuotient _
       obtain ⟨-, -, a, b, hab⟩ := hq
       exact hab (Subsingleton.elim _ _)
     exact Group.IsPerfect.not_isNilpotent _ h2.isNilpotent

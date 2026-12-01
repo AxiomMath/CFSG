@@ -109,7 +109,7 @@ theorem mem_of_memK {g v : Nat} (hg : PP 100 7 g) (hv : PP 100 7 v) (h : memK g 
   refine Subgroup.mem_inf.2 ⟨?_, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
   · rw [closure_pG]
     exact mem_hs100P_of_sift (rep_toPerm hg) (CertificateChecks.KernelHS100.siftP rfl h.1)
-  · rw [← toPerm_mul hv hg, ← toPerm_mul hg hv, h.2]
+  · rw [commute_iff_eq, ← toPerm_mul hv hg, ← toPerm_mul hg hv, h.2]
 
 theorem commK_eq (x y : Nat) : commK x y = commP 100 7 x y := rfl
 

@@ -545,7 +545,9 @@ private theorem w16q_odd_div_pow_padicValNat {n : ℕ} (hn : n ≠ 0) :
   rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
   intro h
   obtain ⟨k, hk⟩ := h
-  have hdvd : 2 ^ padicValNat 2 n ∣ n := pow_padicValNat_dvd
+  have hdvd : 2 ^ padicValNat 2 n ∣ n := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 n
   have hn_eq : n = 2 ^ padicValNat 2 n * (n / 2 ^ padicValNat 2 n) :=
     (Nat.mul_div_cancel' hdvd).symm
   have h2dvd : 2 ^ (padicValNat 2 n + 1) ∣ n := by
@@ -553,8 +555,10 @@ private theorem w16q_odd_div_pow_padicValNat {n : ℕ} (hn : n ≠ 0) :
     conv_lhs => rw [hn_eq, hk]
     rw [pow_succ]
     ring
-  have hle := (padicValNat_dvd_iff_le (p := 2) (a := n)
-    (n := padicValNat 2 n + 1) hn).1 h2dvd
+  have hle : padicValNat 2 n + 1 ≤ padicValNat 2 n := by
+    have h := (multiplicity_dvd_iff_le (p := 2) (a := n)
+      (n := padicValNat 2 n + 1) hn).1 h2dvd
+    rwa [← Nat.padicValNat_def] at h
   omega
 
 theorem exists_psl_of_dihedral [Finite X] (d : DichCfg M V₀ V U S H φ)
@@ -599,7 +603,10 @@ theorem exists_psl_of_dihedral [Finite X] (d : DichCfg M V₀ V U S H φ)
   let e : ℕ := 2 ^ padicValNat 2 (orderOf (yk : G))
   let y0k : ↥(conjClosure V H) := yk ^ e
   let y0 : G := y0k
-  have he_dvd : e ∣ orderOf (yk : G) := pow_padicValNat_dvd
+  have he_dvd : e ∣ orderOf (yk : G) := by
+    dsimp only [e]
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   have he_ne : e ≠ 0 := by dsimp only [e]; exact pow_ne_zero _ (by norm_num)
   have horder_y0 : orderOf y0 = orderOf (yk : G) / e := by
     have h := orderOf_pow' (yk : G) he_ne

@@ -667,7 +667,7 @@ theorem ae8b2_ite_zmod_iff (p q : Prop) [Decidable p] [Decidable q] :
 
 theorem ae8b2_ite_zmod_add_one (p q : Prop) [Decidable p] [Decidable q] :
     (if p then (1 : ZMod 2) else 0) = (if q then 1 else 0) + 1 ↔ (p ↔ ¬ q) := by
-  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]; (try decide)
+  by_cases hp : p <;> by_cases hq : q <;> simp [hp, hq]; decide
 
 theorem ae8b2_not_complement (σ : Equiv.Perm (Fin 6)) (S : Finset (Fin 6))
     (hS : ∑ j, (if j ∈ S then (1:ℕ) else 0) = 2)

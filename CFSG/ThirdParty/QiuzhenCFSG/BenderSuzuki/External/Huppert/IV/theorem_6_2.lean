@@ -3173,7 +3173,7 @@ private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
         have : IsElementaryAbelian r R := hR_elem
         have hR_p : IsPGroup r R := IsElementaryAbelian.isPGroup r R
         have : Group.IsNilpotent R := hR_p.isNilpotent
-        exact IsNilpotent.to_isSolvable
+        exact Group.IsNilpotent.to_isSolvable
       have : Group.IsSolvable R := hR_solv
       have hquot_solv' : Group.IsSolvable (K ⧸ HK) := by
         exact hkt_isSolvable_of_mulEquiv eR.symm
@@ -3186,7 +3186,7 @@ private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
       have hquot_nil : Group.IsNilpotent ((Q ⧸ pCore q Q) ⧸ Kbar) :=
         hquot_q.isNilpotent
       have : Group.IsNilpotent ((Q ⧸ pCore q Q) ⧸ Kbar) := hquot_nil
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     have hquot_solv : Group.IsSolvable (Q ⧸ pCore q Q) :=
       Group.isSolvable_of_ker_le_range Kbar.subtype
         (QuotientGroup.mk' Kbar) (by
@@ -3201,7 +3201,7 @@ private theorem hkt_iv62_f_reduced_nonburnside_isSolvable_core
     have hp : IsPGroup q (pCore q Q) := pCore_isPGroup (G := Q) (p := q)
     have : Group.IsNilpotent (pCore q Q) :=
       IsPGroup.isNilpotent (p := q) (G := pCore q Q) hp
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have : Group.IsSolvable (Q ⧸ pCore q Q) := hquot_solv
   have hQ_solv : Group.IsSolvable Q :=
     Group.isSolvable_of_ker_le_range (pCore q Q).subtype
@@ -4090,7 +4090,7 @@ private theorem hkt_GL2_zmod_scalarExtension_pow_apply
   | succ n ih =>
       intro v
       rw [pow_succ, pow_succ]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hfF, ih]
 
 private theorem hkt_GL2_zmod_scalarExtension_pow_eq_one_iff
@@ -12056,7 +12056,7 @@ private theorem hkt_thompson_iv62_pPrimeCore_eq_bot_isPGroup_of_local_p_nilpoten
 
 termination_by Nat.card Q
 decreasing_by
-  all_goals assumption
+  assumption
 /--
 Proper non-Burnside core of Thompson IV.6.2, reduced to the canonical
 `q'`-core quotient. The local hypotheses must force `Q / O_{q'}(Q)` to be a

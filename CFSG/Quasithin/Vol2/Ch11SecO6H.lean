@@ -30,7 +30,7 @@ theorem mem_range_conj_of_trivial [Finite X] (hX : ⁅(⊤ : Subgroup X), (⊤ :
   have hts : τ s = s * m := by rw [hm, mul_inv_cancel_left]
   have hmC : ∀ f ∈ F, m * f = f * m := by
     intro f hf
-    have h2 := hτF _ (Subgroup.Normal.conj_mem ‹_› f hf s)
+    have h2 := hτF _ (Subgroup.Normal.conj_mem f hf s)
     rw [map_mul, map_mul, map_inv, hτF f hf, hts] at h2
     have h3 : m * f * m⁻¹ = f :=
       calc m * f * m⁻¹ = s⁻¹ * (s * m * f * (s * m)⁻¹) * s := by group
@@ -70,7 +70,7 @@ theorem mem_range_conj_of_trivial [Finite X] (hX : ⁅(⊤ : Subgroup X), (⊤ :
     have e : y⁻¹ * (t⁻¹ * τ y * t) = (y⁻¹ * t⁻¹ * y) * (y⁻¹ * τ y) * t := by group
     rw [e]
     refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ (hτ y)) htF
-    have := Subgroup.Normal.conj_mem ‹_› _ (Subgroup.inv_mem _ htF) y⁻¹
+    have := Subgroup.Normal.conj_mem _ (Subgroup.inv_mem _ htF) y⁻¹
     rwa [inv_inv] at this
   have hδ : ∀ y : X, y⁻¹ * τ' y ∈ Subgroup.center X := by
     intro y
@@ -78,7 +78,7 @@ theorem mem_range_conj_of_trivial [Finite X] (hX : ⁅(⊤ : Subgroup X), (⊤ :
     have hτ'eq : τ' y = y * δ := by rw [hδdef, mul_inv_cancel_left]
     have hδC : ∀ f ∈ F, δ * f = f * δ := by
       intro f hf
-      have h1 := hτ'F _ (Subgroup.Normal.conj_mem ‹_› f hf y)
+      have h1 := hτ'F _ (Subgroup.Normal.conj_mem f hf y)
       rw [map_mul, map_mul, map_inv, hτ'F f hf, hτ'eq] at h1
       have h2 : δ * f * δ⁻¹ = f :=
         calc δ * f * δ⁻¹ = y⁻¹ * (y * δ * f * (y * δ)⁻¹) * y := by group

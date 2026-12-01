@@ -32,7 +32,7 @@ theorem wAct_wordElt_decW (w : List ℕ) (hw : ∀ k ∈ w, k < 17) (c : ℕ) :
   | nil => simp [wordElt_nil, wAct_one, wordAct]
   | cons k w ih =>
     have hk : k < 17 := hw k (List.mem_cons_self ..)
-    rw [wordElt_cons, Subgroup.coe_mul, wAct_mul, Module.End.mul_apply, wordAct_cons,
+    rw [wordElt_cons, Subgroup.coe_mul, wAct_mul, mul_apply_eq_comp, wordAct_cons,
       ← ih (fun k' hk' => hw k' (List.mem_cons_of_mem _ hk'))]
     congr 1
     rw [genN, dite_eq_left hk]

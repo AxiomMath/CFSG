@@ -15,13 +15,13 @@ open scoped Pointwise
 variable {S V : Type*} [Group S] {act : S →* Equiv.Perm V} {lab : V → S} {Y : Set V}
 
 theorem iterate_commutator_eq_map {G : Type*} [Group G] (R : Subgroup G) (n : ℕ) :
-    (fun K : Subgroup G => ⁅K, K⁆)^[n] R = (derivedSeries R n).map R.subtype := by
+    (fun K : Subgroup G => ⁅K, K⁆)^[n] R = (Subgroup.derivedSeries R n).map R.subtype := by
   induction n with
   | zero =>
-    rw [Function.iterate_zero_apply, derivedSeries_zero, ← MonoidHom.range_eq_map,
+    rw [Function.iterate_zero_apply, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, derivedSeries_succ, Subgroup.map_commutator]
+    rw [Function.iterate_succ_apply', ih, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
 
 namespace IsFischerSlice
 

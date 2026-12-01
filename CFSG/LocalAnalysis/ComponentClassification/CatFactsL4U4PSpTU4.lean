@@ -95,7 +95,7 @@ theorem innerPSpAt_t_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (X : unitarySU p f 
   set φ := θ.comp (bdHomU h hR) with hφ
   have hSC : φ.range ≤ centralizer {θ X} := by
     rintro _ ⟨x, rfl⟩
-    rw [mem_centralizer_singleton_iff, hφ, MonoidHom.comp_apply, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hφ, MonoidHom.comp_apply, ← map_mul, ← map_mul,
       bdHomU_comm h hR hXR x]
   have hNS := centralizerCore516_le_tU h hp2 hq3 ht0 hR hXR
   have hker : ∀ x ∈ φ.ker, x.1 ∈ center (SpecialLinearGroup (Fin 2) h.fixedField) ∧

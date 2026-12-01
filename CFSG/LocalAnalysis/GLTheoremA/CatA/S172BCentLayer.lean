@@ -19,18 +19,18 @@ private theorem layerIs_of_normal_solvable_aux1 {G : Type} [Group G] (X H : Subg
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEX,
       I142N.comm_self_eq_of_commutator_top hE.2.2.1]
-  have hds : ∀ n : ℕ, E.subgroupOf X ≤ derivedSeries ↥X n := by
+  have hds : ∀ n : ℕ, E.subgroupOf X ≤ Subgroup.derivedSeries ↥X n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc E.subgroupOf X = ⁅E.subgroupOf X, E.subgroupOf X⁆ := hperf.symm
-        _ ≤ ⁅derivedSeries ↥X n, derivedSeries ↥X n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥X n, Subgroup.derivedSeries ↥X n⁆ := Subgroup.commutator_mono ih ih
   have hsub : E.subgroupOf X ≤ H.subgroupOf X := by
     obtain ⟨n, hn⟩ := hsol.solvable
     intro y hy
-    have h1 := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (H.subgroupOf X)) n
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' (H.subgroupOf X)) n
     rw [hn] at h1
     have h2 : (QuotientGroup.mk' (H.subgroupOf X)) y = 1 := by
       have := h1 ⟨y, hds n hy, rfl⟩

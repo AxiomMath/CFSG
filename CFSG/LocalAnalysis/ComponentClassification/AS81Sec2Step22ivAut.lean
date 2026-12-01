@@ -21,7 +21,7 @@ theorem fieldAut_proj_unipU_transpose (σ : F ≃+* F) (a c : F) :
   rw [fieldAut_proj]
   congr 1
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     SpecialLinearGroup.coe_transpose, SpecialLinearGroup.coe_transpose, coe_unipU, coe_unipU]
   fin_cases i <;> fin_cases j <;> simp
 
@@ -30,19 +30,19 @@ theorem mul_unipU_zero_transpose_apply (M : Matrix (Fin 3) (Fin 3) F) (a c : F) 
       M i j + if j = 0 then a * M i 1 + c * M i 2 else 0 := by
   rw [SpecialLinearGroup.coe_transpose, coe_unipU]
   fin_cases i <;> fin_cases j <;>
-    (simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]; try ring)
+    simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem unipU_zero_mul_apply' (M : Matrix (Fin 3) (Fin 3) F) (a c : F) (i j : Fin 3) :
     ((unipU F a 0 c : Matrix (Fin 3) (Fin 3) F) * M) i j =
       M i j + if i = 0 then a * M 1 j + c * M 2 j else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem mul_unipU_zero_apply' (M : Matrix (Fin 3) (Fin 3) F) (a c : F) (i j : Fin 3) :
     (M * (unipU F a 0 c : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + (if j = 1 then a * M i 0 else 0) + if j = 2 then c * M i 0 else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 variable [CharP F 2]
 
@@ -248,8 +248,8 @@ theorem fieldAut_proj_leviOne (σ : F ≃+* F) (B : SL2 F) :
   rw [fieldAut_proj]
   congr 1
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_leviOne, coe_leviOne,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_leviOne, coe_leviOne,
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp
 
 omit [CharP F 2] [Finite F] in
@@ -257,7 +257,7 @@ theorem map_uSL (σ : F ≃+* F) (t : F) :
     SpecialLinearGroup.map σ.toRingHom (uSL t) =
       uSL (σ t) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     coe_uSL, coe_uSL]
   fin_cases i <;> fin_cases j <;> simp
 
@@ -266,7 +266,7 @@ theorem map_vSL (σ : F ≃+* F) (t : F) :
     SpecialLinearGroup.map σ.toRingHom (vSL t) =
       vSL (σ t) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     coe_vSL, coe_vSL]
   fin_cases i <;> fin_cases j <;> simp
 
@@ -306,14 +306,14 @@ theorem mul_leviOne_uSL_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 
     (M * ((leviOne F (uSL s) : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + if j = 2 then s * M i 1 else 0 := by
   rw [coe_leviOne, coe_uSL]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 omit [CharP F 2] [Finite F] in
 theorem mul_leviOne_vSL_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3) :
     (M * ((leviOne F (vSL s) : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + if j = 1 then s * M i 2 else 0 := by
   rw [coe_leviOne, coe_vSL]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 omit [CharP F 2] [Finite F] in
 theorem unipU_mul_leviOne_uSL_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (a c t : F) (i j : Fin 3) :
@@ -324,7 +324,7 @@ theorem unipU_mul_leviOne_uSL_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (a c t : 
   show ((unipU F a 0 c : Matrix (Fin 3) (Fin 3) F) *
     (leviOne F (uSL t) : Matrix (Fin 3) (Fin 3) F) * M) i j = _
   rw [coe_unipU, coe_leviOne, coe_uSL]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 omit [CharP F 2] [Finite F] in
 theorem unipU_mul_leviOne_vSL_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (a c t : F) (i j : Fin 3) :
@@ -335,7 +335,7 @@ theorem unipU_mul_leviOne_vSL_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (a c t : 
   show ((unipU F a 0 c : Matrix (Fin 3) (Fin 3) F) *
     (leviOne F (vSL t) : Matrix (Fin 3) (Fin 3) F) * M) i j = _
   rw [coe_unipU, coe_leviOne, coe_vSL]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem fix_projRad_zero_of_levi (hF : Nat.card F = 4) {α : MulAut (projectiveSL 3 F)}
     (hR : ∀ x ∈ projRad F 0, α x ∈ projRad F 0)

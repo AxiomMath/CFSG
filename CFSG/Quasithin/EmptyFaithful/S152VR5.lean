@@ -32,7 +32,7 @@ theorem center_eq_pCore {L : Subgroup G} (h : centerOf L = pCoreOf 2 L) :
         Subtype.ext (Subgroup.mem_centralizer_iff.1 hxc g g.2)
   rw [h1, h]
   unfold CFSG.Open.pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem normalizer_of_involution {L : Subgroup G} {z : G} (hz2 : z ^ 2 = 1)
     (h : ∀ x ∈ L, z⁻¹ * x * z ∈ L) : z ∈ Subgroup.normalizer (L : Set G) := by

@@ -149,7 +149,7 @@ theorem Sp48Setup.comap_ne_bot [Finite Y] (S : Sp48Setup e T y)
       have : (emb e s * w * (emb e s)⁻¹) * w⁻¹ = emb e s * (w * (emb e s)⁻¹ * w⁻¹) := by group
       rw [this]
       exact K.mul_mem (emb_mem e s)
-        (Subgroup.Normal.conj_mem (inferInstance : K.Normal) _ (K.inv_mem (emb_mem e s)) w)
+        ((inferInstance : K.Normal).conj_mem _ (K.inv_mem (emb_mem e s)) w)
     obtain ⟨k, hk⟩ := exists_emb e h3
     have hk1 : k ∈ W.comap (emb e) := by
       show emb e k ∈ W

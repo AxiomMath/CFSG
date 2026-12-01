@@ -220,7 +220,7 @@ theorem exists_inv_mod_core (hFld : KFactFieldAutInvert) (hKc : IsCaseTwoGroup p
     exact hp.one_lt.ne hc'o
   have hbc' : bb * c' = c' * bb := Subtype.ext hbc
   have hcφ : ψ c' ∈ Subgroup.centralizer ({ψ bb} : Set (MulAut ↥KH)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hbc']
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hbc']
   obtain ⟨τ, ⟨⟨k, rfl⟩, hτφ⟩, -, hτc⟩ := hFld p (MulAut ↥KH) _ conj_range_normal
     (centralizer_conj_range_eq_bot hZ) (caseTwo_conj_range hZ hKc) (ψ bb) hψo hψI (ψ c')
     ⟨hcI, hcφ⟩ hψc

@@ -131,23 +131,23 @@ theorem blk_eqF {lo : Nat} (hlo : lo + 448 ≤ M23F.cnt) : blk lo = blkF lo := b
   exact allBlk_congr lo 448 fun l hl => fourAt_eqF (by simp only [Nat.add_eq]; omega)
 
 theorem b0 : blk 0 = true := by
-  rw [blk_eqF (lo := 0) (by rw [hcnt]; try omega)]
+  rw [blk_eqF (lo := 0) (by rw [hcnt]; omega)]
   exact f0
 
 theorem b1 : blk 448 = true := by
-  rw [blk_eqF (lo := 448) (by rw [hcnt]; try omega)]
+  rw [blk_eqF (lo := 448) (by rw [hcnt]; omega)]
   exact f1
 
 theorem b2 : blk 896 = true := by
-  rw [blk_eqF (lo := 896) (by rw [hcnt]; try omega)]
+  rw [blk_eqF (lo := 896) (by rw [hcnt]; omega)]
   exact f2
 
 theorem b3 : blk 1344 = true := by
-  rw [blk_eqF (lo := 1344) (by rw [hcnt]; try omega)]
+  rw [blk_eqF (lo := 1344) (by rw [hcnt]; omega)]
   exact f3
 
 theorem b4 : blk 1792 = true := by
-  rw [blk_eqF (lo := 1792) (by rw [hcnt]; try omega)]
+  rw [blk_eqF (lo := 1792) (by rw [hcnt]; omega)]
   exact f4
 
 theorem b5 : blk 2240 = true := by

@@ -38,8 +38,10 @@ private theorem s16c6_ne_bot_of_isL2 {H : Subgroup (hypSU h 2 0)} {k : ℕ} (hk 
   have hnt : Nontrivial (Bar2 H) := Finite.one_lt_card_iff_nontrivial.mp hgt
   intro hbot
   rw [hbot] at hnt
+  have hsub : Subsingleton (Bar2 ⊥) :=
+    (QuotientGroup.mk'_surjective (N := CFSG.pCore 2 ↥(⊥ : Subgroup (hypSU h 2 0)))).subsingleton
   obtain ⟨a, b, hab⟩ := hnt
-  exact hab (Subsingleton.elim a b)
+  exact hab (hsub.elim a b)
 
 private theorem s16c6_core (hm : 2 ≤ m) {R : Subgroup (hypSU h 2 0)}
     (hR : perfectCore (parP2 h) ≤ R) : R = ⊤ ∨ R ≤ parP2 h := by

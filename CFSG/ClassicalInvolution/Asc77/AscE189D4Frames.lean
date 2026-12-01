@@ -161,7 +161,7 @@ theorem commute_La_of_incl_mul (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup
     {J J' : Matrix (Fin 2) (Fin 2) K} (hJ : J' * J = 1) (hg : ∀ Y, g (F.incl Y) = F.incl (Y * J))
     (A : SL(2, K)) : g * F.La A = F.La A * g := by
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Frame.La_apply, Frame.La_apply, map_add, hg,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Frame.La_apply, Frame.La_apply, map_add, hg,
     coords_apply_of_incl_mul hgO hJ hg x, Matrix.sub_mul, Matrix.mul_assoc]
 
 end Commute

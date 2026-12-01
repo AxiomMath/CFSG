@@ -404,7 +404,7 @@ private theorem c2Conjugator_apply_e {P : ℕ → HypPair Q} (hP : (P 0).Orth (P
     rw [polar_add_left, polar_add_left, hP.ef, polar_comm Q a₁, h1f1, hP.ff, add_zero, add_zero]
   have h2 : polar Q ((P 0).e + a₁ + (P 0).f) a₂ = 1 := by
     rw [polar_add_left, polar_add_left, h0e2, ha₁₂, h0f2, zero_add, add_zero]
-  rw [c2Conjugator, LinearEquiv.mul_apply, hk0, eichler_apply (P 1).Q_f h1f2, h1, h2,
+  rw [c2Conjugator, mul_apply_eq_comp, hk0, eichler_apply (P 1).Q_f h1f2, h1, h2,
     sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
   module
 
@@ -418,7 +418,7 @@ private theorem c2Conjugator_apply_a {P : ℕ → HypPair Q} {a₁ a₂ : V} (ha
     rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
   have hk0 : eichler Q (P 0).f a₁ a₁ = a₁ :=
     eichler_apply_of_polar_eq_zero (by rw [polar_comm, h0f1]) haa
-  rw [c2Conjugator, LinearEquiv.mul_apply, hk0, eichler_apply (P 1).Q_f h1f2,
+  rw [c2Conjugator, mul_apply_eq_comp, hk0, eichler_apply (P 1).Q_f h1f2,
     polar_comm Q a₁ (P 1).f, h1f1, ha₁₂, sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
   module
 

@@ -235,7 +235,8 @@ theorem relIndex_le_sq_of_qOf {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 T
     have : (rk ↥Abar : ℚ) ≤ 2 * (rkIdx (fixV Abar) : ℚ) := by linarith
     exact_mod_cast this
   have hpow : 2 ^ rkIdx (fixV Abar) ≤ (fixV Abar).index :=
-    Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) pow_padicValNat_dvd
+    Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
+      (by rw [rkIdx, Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 _)
   have hmono : (fixV Abar).index ≤ ((CB.subgroupOf I).map f).index :=
     Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
       (Subgroup.index_dvd_of_le hfix)

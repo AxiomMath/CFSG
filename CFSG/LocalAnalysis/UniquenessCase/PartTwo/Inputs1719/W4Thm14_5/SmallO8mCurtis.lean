@@ -472,7 +472,7 @@ theorem naturalRep_heckeT_highestVec [CharP k 2] (hK : 4 ≤ Nat.card K) (i : Fi
         naturalRep 4 b c φ (x : spinGroup _)
           (naturalRep 4 b c φ (D.n i) highestVec) := by
     intro x
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hsum : (∑ x : D.X i,
       naturalRep 4 b c φ ((x : spinGroup _) * D.n i) highestVec) =
       ∑ x : D.X i, naturalRep 4 b c φ (x : spinGroup _)

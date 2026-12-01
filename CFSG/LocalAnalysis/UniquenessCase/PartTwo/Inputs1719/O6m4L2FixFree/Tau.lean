@@ -66,13 +66,13 @@ theorem exists_tauEnd {K V H : Type} [Field K] [AddCommGroup V] [Module K V] [Gr
   let Tfun : ↥J → Module.End K ↥A := fun g => π.comp ((ρ ↑g).comp A.subtype)
   have hTone : Tfun 1 = 1 := by
     ext a
-    simp only [Tfun, LinearMap.comp_apply, Module.End.one_apply, Subgroup.coe_one, map_one]
+    simp only [Tfun, LinearMap.comp_apply, one_apply_eq_self, Subgroup.coe_one, map_one]
     exact congrArg Subtype.val (hπa a)
   have hTmul : ∀ g h : ↥J, Tfun (g * h) = Tfun g * Tfun h := by
     intro g h
     apply LinearMap.ext
     intro a
-    simp only [Tfun, LinearMap.comp_apply, Module.End.mul_apply]
+    simp only [Tfun, LinearMap.comp_apply, mul_apply_eq_comp]
     show π (ρ ↑(g * h) ↑a) = π (ρ ↑g ↑(π (ρ ↑h ↑a)))
     have hh : ρ ↑h ↑a - ↑(π (ρ ↑h ↑a)) ∈ W :=
       sub_projection_mem_W_F08 Φ ρ hQ hs J hJW π hπ ↑h h.2 a

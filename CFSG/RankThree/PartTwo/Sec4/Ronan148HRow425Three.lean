@@ -83,7 +83,7 @@ theorem exists_model_component {L : Subgroup G} {c : G} (hcL : c ∈ L)
     ψ.injective.comp (Subgroup.inclusion_injective _)
   have hθC : ∀ x : (L ⊓ Subgroup.centralizer {c} : Subgroup G), θ x ∈ CZ := by
     intro x
-    rw [hCZ, Subgroup.mem_centralizer_singleton_iff, hθ, hz, ← map_mul, ← map_mul]
+    rw [hCZ, Subgroup.mem_centralizer_singleton_iff, hθ, hz, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp x.2.2

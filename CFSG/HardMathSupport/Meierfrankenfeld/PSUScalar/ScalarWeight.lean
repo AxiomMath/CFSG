@@ -53,7 +53,7 @@ theorem orderOf_dvd_of_suRep_scalar_eq_one (φ₀ : K →+* k) {m : ℕ} (ε : F
     (h1 : suRep φ₀ m ε ⟨_, hc⟩ = 1) :
     orderOf c ∣ ∑ i : Fin f, 2 ^ (i : ℕ) * ∑ j ∈ ε i, (j : ℕ) := by
   have h := suRep_scalar_bTop φ₀ ε hc
-  rw [h1, Module.End.one_apply] at h
+  rw [h1, one_apply_eq_self] at h
   have hpow : φ₀ (c : K) ^ (∑ i : Fin f, 2 ^ (i : ℕ) * ∑ j ∈ ε i, (j : ℕ)) = 1 := by
     have h0 : (φ₀ (c : K) ^ (∑ i : Fin f, 2 ^ (i : ℕ) * ∑ j ∈ ε i, (j : ℕ)) - 1) • bTop (k := k) ε = 0 := by
       rw [sub_smul, one_smul, ← h, sub_self]

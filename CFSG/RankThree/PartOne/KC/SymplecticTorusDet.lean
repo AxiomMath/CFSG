@@ -74,7 +74,7 @@ theorem conj_mem_supportedUnitary_of_similitude {S : Set K[X]}
   have hmi : m⁻¹ ∈ gl_centralizer x := inv_mem hm
   have hmm : ∀ u : V, (m : Module.End K V) (((m⁻¹ : LinearMap.GeneralLinearGroup K V) :
       Module.End K V) u) = u := fun u => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
     rfl
   refine ⟨⟨?_, mul_mem (mul_mem hm hgC) hmi⟩, fun b hb hbS v hv => ?_⟩
   · show m * g * m⁻¹ ∈ sesqUnitaryGroup B

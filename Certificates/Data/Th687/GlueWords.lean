@@ -28,7 +28,7 @@ instance : Fintype Twist :=
 abbrev Config := Twist × Fin 2
 
 @[expose] def R0' : List (List (Fin 8 × Bool)) :=
-  (TauCeti.Sporadic.Thompson.presentation.relators : List (List (Fin 8 × Bool)))
+  TauCeti.Sporadic.Thompson.relatorList.map TauCeti.Relator.toWord
 
 @[expose] def wY : Twist → Fin 6 → List (Fin 8 × Bool)
   | .id, 0 => [(0, false)]

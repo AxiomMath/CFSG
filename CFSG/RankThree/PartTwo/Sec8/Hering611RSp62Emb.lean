@@ -146,8 +146,8 @@ theorem exists_emb_of_fixes {M : Matrix (Fin 6) (Fin 6) (ZMod 2)} (hM : IsoMat M
   · ext a b
     have := I (![1, 2, 5, 4] a) (![1, 2, 5, 4] b)
     fin_cases a <;> fin_cases b <;>
-      simp [antidiagGram, Matrix.mul_apply, Fin.sum_univ_four, KGCert.g22Form, r01, r02, r04,
-        r05, r31, r32, r34, r35] at this ⊢ <;> linear_combination this
+      simp [antidiagGram, Matrix.mul_apply, Fin.sum_univ_four, KGCert.g22Form, Function.swap,
+        r01, r02, r04, r05, r31, r32, r34, r35] at this ⊢ <;> linear_combination this
   · ext i j
     fin_cases i <;> fin_cases j <;>
       simp [emb, c00, c10, c20, c30, c40, c50, c03, c13, c23, c33, c43, c53, r01, r02, r04, r05,

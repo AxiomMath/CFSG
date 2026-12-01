@@ -1476,7 +1476,7 @@ theorem conjField_proj (B : GL (Fin p) F) (σ : F ≃+* F) (u : SpecialLinearGro
   refine ⟨CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation p F B
     (SpecialLinearGroup.map σ.toRingHom u), ?_, ?_⟩
   · rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj]
-  · rw [coe_slConjugation, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  · rw [coe_slConjugation, SpecialLinearGroup.map_apply_coe]
     rfl
 
 theorem conjFieldDual_proj (B : GL (Fin p) F) (σ : F ≃+* F) (u : SpecialLinearGroup (Fin p) F) :
@@ -1488,8 +1488,7 @@ theorem conjFieldDual_proj (B : GL (Fin p) F) (σ : F ≃+* F) (u : SpecialLinea
   refine ⟨CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation p F B
     (SpecialLinearGroup.map σ.toRingHom (u⁻¹).transpose), ?_, ?_⟩
   · rw [MulAut.mul_apply, MulAut.mul_apply, dualAut_proj, fieldAut_proj, conjAut_proj]
-  · rw [coe_slConjugation, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      SpecialLinearGroup.coe_transpose]
+  · rw [coe_slConjugation, SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.coe_transpose]
     rfl
 
 theorem prod_last {p : ℕ} (hp : 0 < p) {G : Type*} [CommGroup G] (s : G) :

@@ -157,7 +157,7 @@ private theorem ggQ2d4_diag_of_check {n : ℕ} (C : Matrix (Fin n) (Fin n) ℤ)
   calc T (h i) = (((u.map s).prod)⁻¹ * ((u.map s).prod * T)) (h i) := by
         rw [inv_mul_cancel_left]
     _ = (1 : ZMod 3) • (((u.map s).prod)⁻¹ * (q.2.map s).prod) (h (π i)) := by
-        rw [one_smul, LinearEquiv.mul_apply, h1, LinearEquiv.mul_apply]
+        rw [one_smul, mul_apply_eq_comp, h1, mul_apply_eq_comp]
 
 private def ggQ2d4Cols (c₀ c₁ c₂ c₃ : Fin 4 → ZMod 3) : Matrix (Fin 4) (Fin 4) (ZMod 3) :=
   Matrix.of fun i j => ![c₀, c₁, c₂, c₃] j i

@@ -46,11 +46,11 @@ theorem exists_prime_dvd_pow_sub_one_not_dvd {r q₀ : ℕ} (hr : r.Prime) (hr2 
   have hrq : ¬ r ∣ q₀ := fun hrq => hr.one_lt.ne' (Nat.dvd_one.mp (by
     have h' := Nat.dvd_sub hrq hr1
     rwa [Nat.sub_sub_self (by omega)] at h'))
-  have hlte := padicValNat.pow_sub_pow (hr.odd_of_ne_two hr2) (show 1 < q₀ by omega) hr1 hrq
-    hr.ne_zero
-  rw [one_pow, ← hmul, padicValNat.mul hL0 hq1, padicValNat_self] at hlte
-  have hv : padicValNat r L = 1 := by omega
-  rw [hLeq, padicValNat.prime_pow] at hv
+  have hlte := Nat.multiplicity_pow_sub_pow (p := r) (x := q₀) (y := 1)
+    (hr.odd_of_ne_two hr2) (show 1 < q₀ by omega) hr1 hrq hr.ne_zero
+  rw [one_pow, ← hmul, Nat.multiplicity_mul hL0 hq1, Nat.Prime.multiplicity_self] at hlte
+  have hv : multiplicity r L = 1 := by omega
+  rw [hLeq, Nat.multiplicity_prime_pow] at hv
   rw [hLeq, hv, pow_one] at hrL
   exact lt_irrefl _ hrL
 

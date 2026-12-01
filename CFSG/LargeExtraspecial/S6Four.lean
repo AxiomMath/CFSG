@@ -158,16 +158,16 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
     rw [MonoidHom.mem_ker, resW_eq_one_iff]
     exact hNW _ hx
   set β := beta H C ht ht1 hVQ with hβ
-  have hrange : (resV H.conj_mem t).range = TauCeti.BilinForm.isometryGroup β :=
+  have hrange : (resV H.conj_mem t).range = LinearMap.BilinForm.isometryGroup β :=
     (range_resV H.conj_mem t).trans hSp.eq_sp
-  set ρ : TauCeti.BilinForm.isometryGroup β →* (Wt S g t ≃ₗ[ZMod 2] Wt S g t) :=
+  set ρ : LinearMap.BilinForm.isometryGroup β →* (Wt S g t ≃ₗ[ZMod 2] Wt S g t) :=
     (descend (resV H.conj_mem t) (resW S g H t) hker).comp
       (MulEquiv.subgroupCongr hrange.symm).toMonoidHom with hρdef
-  have hρ : ∀ (e : TauCeti.BilinForm.isometryGroup β) (x : Rbar S g t),
+  have hρ : ∀ (e : LinearMap.BilinForm.isometryGroup β) (x : Rbar S g t),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x → ρ e = resW S g H t x :=
     fun e x hex => descend_apply' (resV H.conj_mem t) (resW S g H t) hker
       (e := (MulEquiv.subgroupCongr hrange.symm).toMonoidHom e) hex
-  have hρe : ∀ e : TauCeti.BilinForm.isometryGroup β,
+  have hρe : ∀ e : LinearMap.BilinForm.isometryGroup β,
       ∃ x : Rbar S g t, (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV H.conj_mem t x := by
     intro e
     have : (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) ∈ (resV H.conj_mem t).range := by
@@ -177,13 +177,13 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
     exact ⟨x, hx.symm⟩
   set ι : Vt S g t →ₗ[ZMod 2] Wt S g t := Submodule.inclusion (Vt_le_Wt H ht1) with hι
   have hιinj : Function.Injective ι := Submodule.inclusion_injective _
-  have hιρ : ∀ (e : TauCeti.BilinForm.isometryGroup β) (v : Vt S g t),
+  have hιρ : ∀ (e : LinearMap.BilinForm.isometryGroup β) (v : Vt S g t),
       ρ e (ι v) = ι ((e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) v) := by
     intro e v
     obtain ⟨x, hx⟩ := hρe e
     rw [hρ e x hx, hx]
     rfl
-  have hcomm : ∀ (e : TauCeti.BilinForm.isometryGroup β) (w : Wt S g t),
+  have hcomm : ∀ (e : LinearMap.BilinForm.isometryGroup β) (w : Wt S g t),
       ρ e w - w ∈ LinearMap.range ι := by
     intro e w
     obtain ⟨x, hx⟩ := hρe e
@@ -201,7 +201,7 @@ theorem timmesfeld_6_4_width : finrank (ZMod 2) (Vt S g t) + 1 < S.width := by
           (l : S.Qt ≃ₗ[ZMod 2] S.Qt) u ∈ D.map (Wt S g t).subtype := by
         rintro l hl _ ⟨d, hd, rfl⟩
         have hxR : l ∈ Rbar S g t := Lbar_le_Rbar ht hl
-        have hxe : resV H.conj_mem t ⟨l, hxR⟩ ∈ TauCeti.BilinForm.isometryGroup β := by
+        have hxe : resV H.conj_mem t ⟨l, hxR⟩ ∈ LinearMap.BilinForm.isometryGroup β := by
           rw [← hrange]
           exact ⟨_, rfl⟩
         have h1 := hD ⟨_, hxe⟩ d hd

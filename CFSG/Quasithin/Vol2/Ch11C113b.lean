@@ -664,7 +664,7 @@ theorem Q_centralizes_blockU [Finite G] (hL : IsShort2 L)
   have key : blockU L ≤ Subgroup.centralizer ({q} : Set G) := by
     rw [blockU_eq_commutator hL, Subgroup.commutator_le]
     intro v hv l hl
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hlv : l * v⁻¹ * l⁻¹ ∈ blockU L :=
       (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) v⁻¹).mp
         (Subgroup.inv_mem _ hv)
@@ -681,7 +681,7 @@ theorem Q_centralizes_blockU [Finite G] (hL : IsShort2 L)
     have := congrArg (· * (⁅v, l⁆ * q)) hd
     simp only [mul_assoc, inv_mul_cancel_left, one_mul] at this
     simpa [mul_assoc] using this.symm
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (key hu)).symm
+  exact (Subgroup.mem_centralizer_singleton_iff.mp (key hu)).symm.eq
 
 end QCent
 
@@ -779,7 +779,7 @@ theorem centralizes_of_comm_mem_blockZ [Finite G] {L : Subgroup G} (hL : IsShort
   let N : Subgroup ↥L := (Subgroup.centralizer ({x} : Set G)).subgroupOf L
   have hmemN : ∀ a : ↥L, a ∈ N ↔ (a : G) * x = x * a := by
     intro a
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hNn : N.Normal := by
     refine ⟨fun a ha b => ?_⟩
     rw [hmemN] at ha ⊢

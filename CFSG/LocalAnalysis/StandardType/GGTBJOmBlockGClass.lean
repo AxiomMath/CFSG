@@ -53,7 +53,7 @@ theorem exists_ker_pow_neg_of_reciprocal (c : D ≃ₗ[K] D) (hcp : c ^ p = 1) {
     (isometryUnit (c ^ e.val : D ≃ₗ[K] D)) h
   rw [isometryUnit_val, isometryUnit_inv_val] at hrec
   rw [hrec] at hker
-  simp only [LinearMap.smul_apply, Module.End.mul_apply, smul_eq_zero, inv_eq_zero, h0,
+  simp only [LinearMap.smul_apply, mul_apply_eq_comp, smul_eq_zero, inv_eq_zero, h0,
     false_or] at hker
   have hinj : Function.Injective ((c ^ e.val : D ≃ₗ[K] D).toLinearMap ^ h.natDegree) := by
     rw [← CFSG.RankThree.PartOne.KCOrthogonal.toLinearMap_pow]

@@ -31,7 +31,7 @@ theorem eq_one_of_pow_three_of_finrank_le_one (hω : ∀ c : K, c ^ 2 + c + 1 �
       | zero => intro w; simp
       | succ k ih =>
         intro w
-        rw [pow_succ, LinearEquiv.mul_apply, hgv, map_smul, ih, smul_smul, pow_succ']
+        rw [pow_succ, mul_apply_eq_comp, hgv, map_smul, ih, smul_smul, pow_succ']
     obtain ⟨w, hw⟩ := Module.finrank_pos_iff_exists_ne_zero.mp (by omega : 0 < finrank K V)
     have hc3 : c ^ 3 = 1 := by
       have h := hpow 3 w

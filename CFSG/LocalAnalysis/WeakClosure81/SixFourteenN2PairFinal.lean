@@ -19,7 +19,7 @@ private lemma permActLin_mul' : ∀ (σ τ : Equiv.Perm (Fin 3)),
     permActLin 3 (σ * τ) = permActLin 3 σ * permActLin 3 τ := by
   intro σ τ
   ext x
-  rw [LinearEquiv.mul_apply, permActLin_apply, permActLin_apply, permActLin_apply,
+  rw [mul_apply_eq_comp, permActLin_apply, permActLin_apply, permActLin_apply,
     permActCore_mul]
 
 private lemma tensorAction_one' : tensorAction (1 : Equiv.Perm (Fin 3))
@@ -124,7 +124,7 @@ private theorem compat_of_surjective_generators {W : Type} [CommGroup W] [Finite
     intro a b ha hb v
     change e (autAddHom ((a : MulAut W) * (b : MulAut W)) v) =
       tensorAction (φ (a * b)).1 (φ (a * b)).2 (e v)
-    rw [autAddHom_mul, ha (autAddHom (b : MulAut W) v), hb v, ← LinearEquiv.mul_apply,
+    rw [autAddHom_mul, ha (autAddHom (b : MulAut W) v), hb v, ← mul_apply_eq_comp,
       tensorAction_mul', map_mul]
     rfl
   have P_inv : ∀ a : ↥G, P a → P a⁻¹ := by

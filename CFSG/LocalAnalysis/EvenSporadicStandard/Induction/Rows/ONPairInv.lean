@@ -21,7 +21,7 @@ theorem on_pair_of_involution (H : Type) [Group H] (L K : Subgroup H) (hcov : Od
   have hqt : orderOf (q ↥L ⟨(t : H), t.2⟩) = 2 := hcov.orderOf_q_involution t.2 ht2'
   have hle : (K.subgroupOf L).map (q ↥L) ≤ centralizer ({q ↥L ⟨(t : H), t.2⟩} : Set _) := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hKt k (Subgroup.mem_subgroupOf.1 hk))
   have hdvd := Subgroup.card_dvd_of_le hle

@@ -100,7 +100,7 @@ theorem exists_mulEquiv_extending_of_outer_involution (hi₁ : E₁.index = 2) (
     · have hxy : x * y ∉ E₁ := fun h => hx (by simpa using E₁.mul_mem h (E₁.inv_mem hy))
       have hdec : x * y * v⁻¹ = (x * v⁻¹) * (v * y * v⁻¹) := by group
       rw [hψout hx, hψin hy, hψout hxy, hdec, hΦmul _ _ (hxv hx)
-        (Subgroup.Normal.conj_mem inferInstance y hy v), hΦconj y hy]
+        (Subgroup.Normal.conj_mem y hy v), hΦconj y hy]
       exact (by group : Φ (x * v⁻¹) * (g * Φ y * g⁻¹) * g = Φ (x * v⁻¹) * g * Φ y)
     · have hxy : x * y ∈ E₁ := by
         have := mul_inv_mem_of_index_eq_two hi₁ hx (a := y⁻¹) (fun h => hy (by simpa using h))
@@ -113,7 +113,7 @@ theorem exists_mulEquiv_extending_of_outer_involution (hi₁ : E₁.index = 2) (
           _ = (x * v⁻¹) * (v * (y * v⁻¹) * v⁻¹) * (v * v) := by group
           _ = (x * v⁻¹) * (v * (y * v⁻¹) * v⁻¹) := by rw [← pow_two, hv2, mul_one]
       rw [hψout hx, hψout hy, hψin hxy, hdec, hΦmul _ _ (hxv hx)
-        (Subgroup.Normal.conj_mem inferInstance _ (hxv hy) v), hΦconj _ (hxv hy)]
+        (Subgroup.Normal.conj_mem _ (hxv hy) v), hΦconj _ (hxv hy)]
       have hgi : g⁻¹ = g := inv_eq_of_mul_eq_one_right hgg
       rw [hgi]
       exact (by group : Φ (x * v⁻¹) * (g * Φ (y * v⁻¹) * g) = Φ (x * v⁻¹) * g * (Φ (y * v⁻¹) * g))

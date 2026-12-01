@@ -31,7 +31,7 @@ theorem le_of_index_three {H : Type*} [Group H] [Finite H] {Q : Subgroup H} [Q.N
   obtain ⟨⟨x, hx⟩⟩ := (Nat.card_pos_iff.1 hpos).1
   obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
   intro q hq
-  have hq' : h * q⁻¹ * h⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance q⁻¹ (Q.inv_mem hq) h
+  have hq' : h * q⁻¹ * h⁻¹ ∈ Q := Subgroup.Normal.conj_mem q⁻¹ (Q.inv_mem hq) h
   have h1 := hx ⟨h * q⁻¹ * h⁻¹, hq'⟩
   have h2 : (QuotientGroup.mk ((h * q⁻¹ * h⁻¹) * h) : H ⧸ N) = QuotientGroup.mk h := h1
   rw [QuotientGroup.eq] at h2

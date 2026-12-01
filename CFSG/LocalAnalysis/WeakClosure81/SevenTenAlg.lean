@@ -73,10 +73,10 @@ theorem SwapDisjoint.sub_one_mul_sub_one_eq_zero (hS : SwapDisjoint ε ρ) {g h 
       _ = (ρ h - 1) * (ρ g - 1) := by noncomm_ring
   refine LinearMap.ext fun m => ?_
   have hmemg : ((ρ g - 1) * (ρ h - 1)) m ∈ LinearMap.range (ρ g - 1) :=
-    ⟨(ρ h - 1) m, by rw [Module.End.mul_apply]⟩
+    ⟨(ρ h - 1) m, by rw [mul_apply_eq_comp]⟩
   have hmemh : ((ρ g - 1) * (ρ h - 1)) m ∈ LinearMap.range (ρ h - 1) := by
     rw [hcomm]
-    exact ⟨(ρ g - 1) m, by rw [Module.End.mul_apply]⟩
+    exact ⟨(ρ g - 1) m, by rw [mul_apply_eq_comp]⟩
   have hmem : ((ρ g - 1) * (ρ h - 1)) m ∈
       LinearMap.range (ρ g - 1) ⊓ LinearMap.range (ρ h - 1) :=
     Submodule.mem_inf.mpr ⟨hmemg, hmemh⟩
@@ -99,7 +99,7 @@ theorem SwapDisjoint.apply_eq_self_of_mem_range (hS : SwapDisjoint ε ρ) {g : �
     exact seven_ten_alg_add_self_eq_zero (1 : M →ₗ[ZMod 2] M)
   have hzero : ρ g ((ρ g - 1) m) - ((ρ g - 1) m) = 0 := by
     have := congrArg (fun f : M →ₗ[ZMod 2] M => f m) hsq
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   exact sub_eq_zero.mp hzero
 
 theorem SwapDisjoint.apply_eq_of_fixes (hS : SwapDisjoint ε ρ) (hε : Function.Surjective ε)
@@ -150,7 +150,7 @@ theorem SwapDisjoint.apply_eq_of_fixes (hS : SwapDisjoint ε ρ) (hε : Function
       have hop := hS.sub_one_mul_sub_one_eq_zero hτ_swap hs_swap hcomm hne
       have hzero : (ρ g' - 1) ((ρ s - 1) m) = 0 := by
         have := congrArg (fun f : M →ₗ[ZMod 2] M => f m) hop
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       exact sub_eq_zero.mp hzero
     · intro g' hg'
       rw [hS.ker_trivial g' hg']
@@ -168,7 +168,7 @@ theorem SwapDisjoint.apply_eq_of_fixes (hS : SwapDisjoint ε ρ) (hε : Function
         _ = (ρ (g₁ * g₂) * ρ k) ((ρ s - 1) m) := by rw [map_mul]
         _ = (ρ (g₁ * g₂) * 1) ((ρ s - 1) m) := by rw [hS.ker_trivial k hεk]
         _ = ρ (g₁ * g₂) ((ρ s - 1) m) := by rw [mul_one]
-        _ = ρ g₁ (ρ g₂ ((ρ s - 1) m)) := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ g₁ (ρ g₂ ((ρ s - 1) m)) := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ g₁ ((ρ s - 1) m) := by rw [h2 g₂ hg₂]
         _ = (ρ s - 1) m := h1 g₁ hg₁
     · intro σ _ h1 g' hg'
@@ -178,7 +178,7 @@ theorem SwapDisjoint.apply_eq_of_fixes (hS : SwapDisjoint ε ρ) (hε : Function
       have hgg : ρ g' * ρ g₁ = 1 := by
         rw [← map_mul, hS.ker_trivial (g' * g₁) hg'g₁]
       calc ρ g' ((ρ s - 1) m) = ρ g' (ρ g₁ ((ρ s - 1) m)) := by rw [h1 g₁ hg₁]
-        _ = (ρ g' * ρ g₁) ((ρ s - 1) m) := (Module.End.mul_apply _ _ _).symm
+        _ = (ρ g' * ρ g₁) ((ρ s - 1) m) := (mul_apply_eq_comp _ _ _).symm
         _ = (1 : M →ₗ[ZMod 2] M) ((ρ s - 1) m) := by rw [hgg]
         _ = (ρ s - 1) m := rfl
   exact hPg g rfl
@@ -297,10 +297,10 @@ theorem SwapDisjoint.sum_threeCycle_eq_zero (hS : SwapDisjoint ε ρ) {s c : Γ}
       _ = (1 + ρ c + ρ c * ρ c) * ρ s := by noncomm_ring
   have hce_m : ∀ x : M, ρ c (e x) = e x := fun x => by
     have := congrArg (fun f : M →ₗ[ZMod 2] M => f x) hce
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hse_m : ∀ x : M, ρ s (e x) = e (ρ s x) := fun x => by
     have := congrArg (fun f : M →ₗ[ZMod 2] M => f x) hse
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have ht : ε (c * s * c⁻¹) = swap b d := by
     rw [map_mul, map_mul, map_inv, hs, hc0]
     exact hc0_τ
@@ -325,14 +325,14 @@ theorem SwapDisjoint.sum_threeCycle_eq_zero (hS : SwapDisjoint ε ρ) {s c : Γ}
       have hm : ρ (c⁻¹) * ρ c = 1 := by
         rw [← map_mul ρ (c⁻¹) c, inv_mul_cancel, map_one]
       calc ρ (c⁻¹) m' = ρ (c⁻¹) (ρ c m') := by rw [hcm]
-        _ = (ρ (c⁻¹) * ρ c) m' := (Module.End.mul_apply _ _ _).symm
+        _ = (ρ (c⁻¹) * ρ c) m' := (mul_apply_eq_comp _ _ _).symm
         _ = (1 : M →ₗ[ZMod 2] M) m' := by rw [hm]
-        _ = m' := Module.End.one_apply m'
+        _ = m' := one_apply_eq_self m'
     have htm : ρ (c * s * c⁻¹) m' = ρ s m' := by
       calc ρ (c * s * c⁻¹) m' = (ρ c * ρ s * ρ (c⁻¹)) m' := by
               rw [map_mul, map_mul]
         _ = ρ c (ρ s (ρ (c⁻¹) m')) := by
-              simp only [Module.End.mul_apply]
+              simp only [mul_apply_eq_comp]
         _ = ρ c (ρ s m') := by rw [hcinv]
         _ = ρ s m' := hcs
     have hmem : (ρ s - 1) m' ∈
@@ -348,15 +348,15 @@ theorem SwapDisjoint.sum_threeCycle_eq_zero (hS : SwapDisjoint ε ρ) {s c : Γ}
       _ = ρ s * e - e := by rw [h1, mul_one]
       _ = (ρ s - 1) * e := by rw [sub_mul, one_mul]
   have heX : e ((ρ s - 1) m) = 0 := by
-    calc e ((ρ s - 1) m) = (e * (ρ s - 1)) m := (Module.End.mul_apply e (ρ s - 1) m).symm
+    calc e ((ρ s - 1) m) = (e * (ρ s - 1)) m := (mul_apply_eq_comp e (ρ s - 1) m).symm
       _ = ((ρ s - 1) * e) m := by rw [he_sub]
-      _ = (ρ s - 1) (e m) := Module.End.mul_apply (ρ s - 1) e m
+      _ = (ρ s - 1) (e m) := mul_apply_eq_comp (ρ s - 1) e m
       _ = 0 := hfix m
   have heXexpand : e ((ρ s - 1) m) =
       (ρ s - 1) m + ρ c ((ρ s - 1) m) + ρ c (ρ c ((ρ s - 1) m)) := by
     change (1 + ρ c + ρ c * ρ c) ((ρ s - 1) m) =
       (ρ s - 1) m + ρ c ((ρ s - 1) m) + ρ c (ρ c ((ρ s - 1) m))
-    simp only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self]
   rw [← heXexpand, heX]
 
 private noncomputable def seven_ten_alg_W2 {Γ : Type} [Group Γ] {n : ℕ} {M : Type}
@@ -399,7 +399,7 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
       _ = ρ (g₀ * (g₀⁻¹ * h)) w := by simp only [map_mul]
       _ = ρ h w := by rw [show g₀ * (g₀⁻¹ * h) = h by group]
   have W₂_ab : W₂ a b = w := by
-    rw [W₂_eq 1 a b (by simp) (by simp) hab, map_one, Module.End.one_apply]
+    rw [W₂_eq 1 a b (by simp) (by simp) hab, map_one, one_apply_eq_self]
   have W₂_aa : ∀ i : Fin n, W₂ i i = 0 := by
     intro i
     change seven_ten_alg_W2 ε ρ hε hab w i i = 0
@@ -478,7 +478,7 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
   have hbase : W₂ a b + W₂ b d + W₂ a d = 0 := by
     have hsum := hS.sum_threeCycle_eq_zero hab hbd had hs hc hw
     rw [W₂_ab, hWbd, hWad, map_mul]
-    simpa only [Module.End.mul_apply] using hsum
+    simpa only [mul_apply_eq_comp] using hsum
   have W₂_triple : ∀ i j k : Fin n, i ≠ j → j ≠ k → i ≠ k →
       W₂ i j + W₂ j k + W₂ i k = 0 := by
     intro i j k hij hjk hik

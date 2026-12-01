@@ -158,11 +158,11 @@ theorem isComponent_map_starQuot {L : Subgroup G} (hL : L ∈ thetaComponents 3 
 omit [Finite G] in
 theorem map_derivedSeries_eq_of_isPerfect {Z : Type*} [Group Z] (f : G →* Z) {C : Subgroup G}
     {J : Subgroup Z} [hJ : Group.IsPerfect J] (hCJ : C.map f = J) (n : ℕ) :
-    ((derivedSeries C n).map C.subtype).map f = J := by
+    ((Subgroup.derivedSeries C n).map C.subtype).map f = J := by
   induction n with
-  | zero => rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hCJ]
+  | zero => rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hCJ]
   | succ n ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator, Subgroup.map_commutator, ih,
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, Subgroup.map_commutator, ih,
       Subgroup.commutator_eq_self]
 
 theorem exists_perfect_isSubnormal_map_eq {J : Subgroup (G ⧸ CFSG.pPrimeCore 3 G)}

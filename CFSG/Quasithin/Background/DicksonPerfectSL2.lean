@@ -129,7 +129,7 @@ theorem map_pslMap_ne_bot {K : Subgroup (SL(2, ZMod p))} (hK : ⁅K, K⁆ = K) (
     ker_pslMap (p := p) ▸ hle ha
   have : IsMulCommutative K := ⟨⟨fun a b =>
     Subtype.ext (Subgroup.mem_center_iff.1 (hc a a.2) b).symm⟩⟩
-  have : Subsingleton K := inferInstance
+  have : Subsingleton K := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact Subgroup.eq_bot_of_subsingleton K
 
 theorem eq_top_of_map_pslMap_eq_top (hp5 : 5 ≤ p) {K : Subgroup (SL(2, ZMod p))}

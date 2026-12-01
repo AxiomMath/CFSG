@@ -60,8 +60,8 @@ theorem card_centralizer_centeredReflection {G : Type} [Group G] [Fintype G] {n 
       (Subgroup.centralizer ({(e' (s n) : G)} : Set G)).subgroupOf (C t) := by
     ext x
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.coe_mul,
-      Subgroup.coe_mul, coe_centeredReflection]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+      Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul, coe_centeredReflection]
   rw [h, inf_comm, ← Subgroup.card_subtype (C t), Subgroup.subgroupOf_map_subtype]
 
 

@@ -36,7 +36,7 @@ theorem matRep_quad {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) M) {x y : �
         (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b y - 1)).mulVec (b.equivFun w) = 0 := by
     intro w
     have hz : (ρ x - 1) ((ρ y - 1) w) = 0 := by
-      rw [← Module.End.mul_apply, h]
+      rw [← mul_apply_eq_comp, h]
       rfl
     exact (((Matrix.mulVec_mulVec (b.equivFun w) _ _).symm.trans
       (congrArg (fun c => (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b x - 1).mulVec c)

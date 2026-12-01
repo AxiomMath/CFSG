@@ -432,7 +432,7 @@ theorem centralizer_singleton_inf_range {φ : A →* B} (hφ : Function.Injectiv
     refine ⟨?_, ⟨z, rfl⟩⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hz
     rw [mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map φ
 
 theorem card_centralizer_singleton_inf_range {φ : A →* B} (hφ : Function.Injective φ) (a : A) :
     Nat.card (centralizer ({φ a} : Set B) ⊓ φ.range : Subgroup B) =

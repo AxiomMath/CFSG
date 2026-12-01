@@ -197,7 +197,7 @@ private theorem zs4d_twist_apply (f : Module.Basis (Fin l) (ZMod p) U) (a b k : 
     (c : (ZMod p)ˣ) :
     (diagMap p f (pairUnit p a b c) * permMap p f (Equiv.swap a b)) (f k) =
       (pairUnit p a b c (Equiv.swap a b k) : ZMod p) • f (Equiv.swap a b k) := by
-  rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+  rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
 
 private theorem zs4d_twist_apply_of_ne (f : Module.Basis (Fin l) (ZMod p) U) {a b k : Fin l}
     (hka : k ≠ a) (hkb : k ≠ b) (c : (ZMod p)ˣ) :
@@ -255,7 +255,7 @@ private theorem zs4d_monomial (f : Module.Basis (Fin l) (ZMod p) U) (d : Fin l �
     ∃ (σ' : Equiv.Perm (Fin l)) (c : Fin l → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, (diagMap p f d * permMap p f σ) (f i) = c i • f (σ' i) :=
   ⟨σ, fun i => (d (σ i) : ZMod p), fun _ => Units.ne_zero _, fun i => by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]⟩
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
 
 private theorem zs4d_shape_gmmn (hp : p ≠ 2) (f : Module.Basis (Fin l) (ZMod p) U)
     {j₀ j₁ : Fin l} (hi : j₀ ≠ j₁) {ζ : (ZMod p)ˣ} {x : U ≃ₗ[ZMod p] U}
@@ -453,7 +453,7 @@ private theorem zs4d_commutatorSpace_stab_le (f : Module.Basis (Fin l) (ZMod p) 
   obtain ⟨d, σ, rfl⟩ := zs4d_exists_diag_perm f hi hA hbA
   have hbi' : (diagMap p f d * permMap p f σ) (f i) = f i := hbi
   have happ : ∀ j, (diagMap p f d * permMap p f σ) (f j) = (d (σ j) : ZMod p) • f (σ j) :=
-    fun j => by rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    fun j => by rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
   have hσ : σ i = i := zs4d_eq_of_smul_eq f (Units.ne_zero _) ((happ i).symm.trans hbi')
   refine zs4d_sub_mem_of_basis f _ fun j => ?_
   by_cases hj : j = i
@@ -688,7 +688,7 @@ private theorem zs4d_restrict_eq {i : Fin l}
   refine g.ext' fun k => Subtype.ext ?_
   change t (g k : U) = _
   rw [hg k, hr (s k)]
-  simp only [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis,
+  simp only [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis,
     Submodule.coe_smul, Function.comp_apply]
   rw [hg (τ k), hτ k]
 
@@ -704,7 +704,7 @@ private theorem zs4d_lift_mem {i : Fin l}
     rw [← hr]
     rfl
   have hfix : t (e i : U) = e i := by
-    rw [hact, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis, hσ, hδ,
+    rw [hact, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, hσ, hδ,
       Units.val_one, one_smul]
   have ht : t ∈ basisStab X e i := Subgroup.mem_inf.mpr ⟨htX, hfix⟩
   exact ⟨⟨t, ht⟩, zs4d_restrict_eq hg ht hτ hact⟩
@@ -942,7 +942,7 @@ private theorem zs4d_dmax_basisStab (hp : p ≠ 2) (hs : SplitSupport X l) (hi :
   have hmem : ∀ z ∈ X, z (e k : U) = e k → w * z * w⁻¹ ∈ basisStab X e i := fun z hz hzk =>
     Subgroup.mem_inf.mpr ⟨X.mul_mem (X.mul_mem hwX hz) (X.inv_mem hwX), by
       show (w * z * w⁻¹) (e i : U) = e i
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hwi, hzk, hwk]⟩
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hwi, hzk, hwk]⟩
   refine ⟨_, hmem x hx hxk, _, hmem y hy hyk, hxr.conj w, hyr.conj w, ?_⟩
   rw [show w * x * w⁻¹ * (w * y * w⁻¹) = w * (x * y) * w⁻¹ by group, ← hxy]
   exact (SemiconjBy.orderOf_eq w (by simp [SemiconjBy, mul_assoc])).symm
@@ -1006,7 +1006,7 @@ private theorem zs4d_mem_of_conj {K : Subgroup (U ≃ₗ[ZMod p] U)} {i m : Fin 
   have hc : w * t * w⁻¹ ∈ K := hK (Subgroup.mem_inf.mpr ⟨X.mul_mem (X.mul_mem hwX htX)
     (X.inv_mem hwX), by
       show (w * t * w⁻¹) (e i : U) = e i
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hwi, ht, hw]⟩)
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hwi, ht, hw]⟩)
   rw [show t = w⁻¹ * (w * t * w⁻¹) * w by group]
   exact K.mul_mem (K.mul_mem (K.inv_mem hwK) hc) hwK
 
@@ -1036,7 +1036,7 @@ private theorem zs4d_commutatorSpace_sup_le {A B : Subgroup (U ≃ₗ[ZMod p] U)
     { carrier := {g | ∀ v, g v - v ∈ W}
       mul_mem' := by
         intro x y hx hy v
-        rw [LinearEquiv.mul_apply, ← sub_add_sub_cancel _ (y v)]
+        rw [mul_apply_eq_comp, ← sub_add_sub_cancel _ (y v)]
         exact W.add_mem (hx (y v)) (hy v)
       one_mem' := by
         intro v
@@ -1549,7 +1549,7 @@ private theorem zs4d_frame (hp : p ≠ 2) (S : ImpExtStd G H d e j₀ j₁ ζ)
   obtain ⟨t, rfl⟩ := σ.surjective m
   rcases (by decide : ∀ t : Fin 3, t = 0 ∨ t = 1 ∨ t = 2) t with rfl | rfl | rfl
   · refine ⟨a₃ * a₁, H.mul_mem h₃ h₁, K.mul_mem h₃K h₁K, ?_⟩
-    rw [← hσ, ← hf, ← hf, LinearEquiv.mul_apply, h₁0, map_smul, h₃0]
+    rw [← hσ, ← hf, ← hf, mul_apply_eq_comp, h₁0, map_smul, h₃0]
     simp
   · refine ⟨a₃, h₃, h₃K, ?_⟩
     rw [← hσ, ← hf, ← hf, h₃0]

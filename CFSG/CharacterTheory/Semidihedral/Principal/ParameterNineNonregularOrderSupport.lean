@@ -59,7 +59,7 @@ theorem character_eq_one_of_finrank_eq_one {G : Type*} [Group G] [Group.IsPerfec
           LinearMap.trace ℂ U (σ x) * LinearMap.trace ℂ U (σ y)
         rw [map_mul, trace_mul_of_finrank_eq_one h] }
   funext g
-  have hg : g ∈ ψ.toHomUnits.ker := Abelianization.commutator_subset_ker ψ.toHomUnits
+  have hg : g ∈ ψ.toHomUnits.ker := Group.Abelianization.commutator_le_ker ψ.toHomUnits
     (by rw [Group.IsPerfect.commutator_eq_top]; exact Subgroup.mem_top g)
   have h1 := congrArg Units.val (MonoidHom.mem_ker.mp hg)
   rw [Pi.one_apply]
@@ -101,8 +101,8 @@ theorem padicValNat_eq_of_eq_pow_mul {N p k a : ℕ} (hp : p.Prime) (hN : N = p 
   have ha0 : a ≠ 0 := by
     rintro rfl
     exact ha (dvd_zero p)
-  rw [hN, padicValNat.mul (pow_ne_zero _ hp.ne_zero) ha0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd ha, add_zero]
+  rw [Nat.padicValNat_def, hN, Nat.multiplicity_mul (pow_ne_zero _ hp.ne_zero) ha0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd ha, add_zero]
 
 theorem le_of_order_identity {N f k δ : ℤ} (hN : 0 ≤ N) (hk0 : 0 ≤ k) (hkf : k ≤ f)
     (hf : 2 ≤ f) (hδ : δ = 1 ∨ δ = -1) (h : 16 * N * (f - k) ^ 2 = 279936000 * f * (f + δ)) :

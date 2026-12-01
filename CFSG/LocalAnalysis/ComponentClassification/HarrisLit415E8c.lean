@@ -146,7 +146,7 @@ theorem false_of_tβ_mem (hKC : AutPSL2CentralizerInput) {𝒱 : Subgroup X} (hW
   have hzC : z ∈ Y ⊓ centralizer {t} := mem_inf.mpr ⟨hzY, mem_centralizer_singleton_iff.mpr
     htz.symm⟩
   have htβC : t * β ∈ Y ⊓ centralizer {t} := mem_inf.mpr ⟨htβY,
-    mem_centralizer_singleton_iff.mpr (by rw [mul_assoc, ← htβ, ← mul_assoc])⟩
+    mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, mul_assoc, ← htβ])⟩
   have htβz : t * β ∉ zpowers z := by
     intro h1
     apply hc.conj_t_not_mem (one_mem W)

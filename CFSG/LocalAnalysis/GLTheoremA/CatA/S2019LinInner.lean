@@ -116,7 +116,7 @@ theorem exists_quadratic_linearSpecialBlock (hsq : Squarefree (minpoly k (x : Mo
   refine ⟨g.1, g.2, g'.1, g'.2, ?_, ?_⟩
   ·
     refine ext_primaryComponent hsq fun a ha v hv => ?_
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     by_cases hah : a = h
     · subst hah
@@ -143,7 +143,7 @@ theorem exists_quadratic_linearSpecialBlock (hsq : Squarefree (minpoly k (x : Mo
         ((b i0 + b i1 + (0 + b i0) : W) : V) := by
       rw [hgW, hτ, map_add, hN0, hN1]
     have e1 := LinearMap.congr_fun hc (b i0 : V)
-    simp only [Module.End.mul_apply, LinearMap.smul_apply] at e1
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply] at e1
     rw [hg'b0, hgb01, hgb0, hg'b0] at e1
     have e2 : (b i0 + b i1 + (0 + b i0) : W) =
         (algebraMap k (AdjoinRoot h) c) • (b i0 + b i1) := by

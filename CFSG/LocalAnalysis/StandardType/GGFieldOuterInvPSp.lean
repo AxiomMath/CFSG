@@ -149,7 +149,7 @@ theorem ggFieldOuterInvModel_statedSp {n : ℕ} (K : Type) [Field K] [Finite K] 
           show (x.1 : GL (Fin n ⊕ Fin n) K) ∈
             Subgroup.centralizer ({(b : GL (Fin n ⊕ Fin n) K)} : Set _)
           rw [Subgroup.mem_centralizer_singleton_iff]
-          simpa only [Subgroup.coe_mul] using
+          simpa only [Subgroup.coe_mul, Commute, SemiconjBy] using
             congrArg (fun z : StatedSp n K => (z : GL (Fin n ⊕ Fin n) K))
               (Subgroup.mem_centralizer_singleton_iff.mp x.2)⟩
         map_one' := Subtype.ext rfl

@@ -52,7 +52,7 @@ theorem fieldAut_diagSL20 (σ : F ≃+* F) (w : Fin 3 → F) (hw : w 0 * w 1 * w
   rw [fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_diagSL20, coe_diagSL20,
+  rw [SpecialLinearGroup.map_apply_coe, coe_diagSL20, coe_diagSL20,
     diagonal_map (map_zero _)]
   rfl
 
@@ -159,10 +159,8 @@ theorem fieldAut_mem20 (σ : F ≃+* F) {u : projectiveSL 3 F} (hu : u ∈ projU
   refine ⟨_, ?_, rfl⟩
   obtain ⟨hlow, hdiag⟩ := mem_unitriangular.1 hU
   refine mem_unitriangular.2 ⟨fun i j hij => ?_, fun i => ?_⟩
-  · rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      hlow i j hij, map_zero]
-  · rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hdiag i,
-      map_one]
+  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hlow i j hij, map_zero]
+  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hdiag i, map_one]
 
 theorem mem_of_conj_mem20 {G : Type*} [Group G] {U : Subgroup G} {h t d : G}
     (hh : h ∈ Subgroup.normalizer (U : Set G)) (htd : t * d * t⁻¹ * d⁻¹ ∈ U)

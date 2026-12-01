@@ -31,7 +31,6 @@ theorem card_union_eq_card_inter_add {ι : Type*} [DecidableEq ι] (s t : Finset
     (s ∪ t).card = (s ∩ t).card + (symmDiff s t).card := by
   have h := symmDiff_sup_inf (a := s) (b := t)
   have hd := disjoint_symmDiff_inf (a := s) (b := t)
-  simp only [Finset.sup_eq_union, Finset.inf_eq_inter] at h hd
   rw [← h, Finset.card_union_of_disjoint hd, add_comm]
 
 variable [Finite G] {T L I : Subgroup G} {hyp : Hyp10 G T L I} {t : G} (D : Case2Data hyp t)

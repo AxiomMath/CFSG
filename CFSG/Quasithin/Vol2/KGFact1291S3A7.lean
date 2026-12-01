@@ -15,7 +15,7 @@ theorem D7_le_centralizer : D7 ≤ Subgroup.centralizer ({a7sig} : Set P7) := by
   rw [D7, Subgroup.closure_le]
   intro g hg
   simp only [dGens, List.mem_cons, List.not_mem_nil, or_false, Set.mem_ofPred_eq] at hg
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rcases hg with rfl | rfl <;> decide
 
 theorem a7g3_not_mem_normalizer : KG1297.a7g3 ∉ Subgroup.normalizer (D7 : Set P7) := by
@@ -23,7 +23,7 @@ theorem a7g3_not_mem_normalizer : KG1297.a7g3 ∉ Subgroup.normalizer (D7 : Set 
   have hd : KG1297.a7d2 ∈ D7 := Subgroup.subset_closure (by simp [dGens])
   have hmem := (Subgroup.mem_normalizer_iff.1 h KG1297.a7d2).1 hd
   have := D7_le_centralizer hmem
-  rw [Subgroup.mem_centralizer_singleton_iff] at this
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at this
   revert this
   decide
 

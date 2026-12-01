@@ -22,7 +22,7 @@ theorem tauSp_tauS [CharP F 2] (b c d : F) :
   fin_cases i <;> fin_cases j <;>
     simp [tauMat, tauPair, sym2, unitri, Matrix.fromBlocks, Matrix.one_apply, Matrix.mul_apply,
       Fintype.sum_sum_type, Fin.sum_univ_two, CharTwo.neg_eq, CharTwo.sub_eq_add]
-  all_goals ring
+  ring
 
 theorem tauSp_lam [CharP F 2] (a : F) : tauSp (lam a) = tauS 0 0 (a ^ 2) := by
   apply SymplecticTorusWeyl.statedSp_ext
@@ -30,7 +30,7 @@ theorem tauSp_lam [CharP F 2] (a : F) : tauSp (lam a) = tauS 0 0 (a ^ 2) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [tauMat, tauPair, sym2, unitri, Matrix.fromBlocks, CharTwo.neg_eq, CharTwo.sub_eq_add]
-  all_goals ring
+  ring
 
 theorem tauSp_tauS_zero [CharP F 2] (b c : F) : tauSp (tauS b c 0) = tauS (c ^ 2) b 0 := by
   rw [tauSp_tauS, lam_zero, one_mul]

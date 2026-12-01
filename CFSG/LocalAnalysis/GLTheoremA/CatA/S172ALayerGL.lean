@@ -152,7 +152,7 @@ theorem pointwise_ker_le_cent {d : V ≃ₗ[ZMod 2] V} (h3 : d ^ 3 = 1)
   apply LinearEquiv.ext
   intro v
   obtain ⟨u, u', rfl⟩ := exists_decomp hc v
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hg _ (hh.2 _ u.2), hh.1 _ u'.2, hg _ u.2, hh.1 _ (cent_com hgd u'.2)]
 
 end Count
@@ -184,7 +184,7 @@ theorem conj_glue (h3 : e ^ 3 = 1) (g : Subgroup.centralizer ({e} : Set (V ≃�
   apply LinearEquiv.ext
   intro v
   obtain ⟨u, u', rfl⟩ := exists_decomp hc v
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   have hu : ((g : V ≃ₗ[ZMod 2] V)⁻¹ (u : V)) ∈ fixSp e := cent_fix hgi u.2
   have hu' : ((g : V ≃ₗ[ZMod 2] V)⁻¹ (u' : V)) ∈ comSp e := cent_com hgi u'.2
   rw [show ((g : V ≃ₗ[ZMod 2] V)⁻¹ (u : V)) = (((⟨_, hu⟩ : fixSp e)) : V) from rfl,
@@ -195,7 +195,7 @@ theorem conj_glue (h3 : e ^ 3 = 1) (g : Subgroup.centralizer ({e} : Set (V ≃�
     apply Subtype.ext
     rfl
   rw [glue_apply_left, glue_apply_right]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, resFix_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, resFix_apply]
   congr 1
   exact apply_inv_apply (g : V ≃ₗ[ZMod 2] V) (u' : V)
 
@@ -209,14 +209,14 @@ theorem glue_comm_of_comm (h3 : e ^ 3 = 1) {d : V ≃ₗ[ZMod 2] V}
   apply LinearEquiv.ext
   intro v
   obtain ⟨u, u', rfl⟩ := exists_decomp hc v
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   have hdu : d (u : V) ∈ fixSp e := cent_fix hde u.2
   have hdu' : d (u' : V) ∈ comSp e := cent_com hde u'.2
   rw [show d (u : V) = ((⟨_, hdu⟩ : fixSp e) : V) from rfl,
     show d (u' : V) = ((⟨_, hdu'⟩ : comSp e) : V) from rfl, glue_apply_left, glue_apply_right,
     glue_apply_left, glue_apply_right]
   have h1 := congrArg (fun φ : fixSp e ≃ₗ[ZMod 2] fixSp e => ((φ u : fixSp e) : V)) hf
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   have e1 : (resFix e ⟨d, hd⟩) u = ⟨d (u : V), hdu⟩ := rfl
   rw [e1] at h1
   have e2 : (((resFix e ⟨d, hd⟩) (f u) : fixSp e) : V) = d ((f u : fixSp e) : V) := rfl
@@ -258,7 +258,7 @@ theorem ext_layer (h3 : e ^ 3 = 1) (hfr : Module.finrank (ZMod 2) (comSp e) = 2)
       Subgroup.centralizer ({d} : Set (V ≃ₗ[ZMod 2] V))),
       resFix e ⟨k, hk.1⟩ ∈ Cd := by
     intro k hk
-    rw [hCd, Subgroup.mem_centralizer_singleton_iff]
+    rw [hCd, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hkd : k * d = d * k := Subgroup.mem_centralizer_singleton_iff.1 hk.2
     have : (⟨k, hk.1⟩ : Subgroup.centralizer ({e} : Set (V ≃ₗ[ZMod 2] V))) * ⟨d, hd⟩ =
         ⟨d, hd⟩ * ⟨k, hk.1⟩ := Subtype.ext hkd

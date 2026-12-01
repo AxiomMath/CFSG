@@ -55,7 +55,7 @@ theorem commute_subtype (h : LocalPair τ D S eD eS) (d : D) (s : S) :
 theorem centralizer_eq_range (h : LocalPair τ D S eD eS) :
     centralizer {τ} = (D.subtype.noncommCoprod S.subtype (commute_subtype h)).range := by
   ext x
-  rw [mem_centralizer_singleton_iff, MonoidHom.mem_range, h.cent]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.mem_range, h.cent x]
   constructor
   · rintro ⟨d, hd, s, hs, rfl⟩
     exact ⟨(⟨d, hd⟩, ⟨s, hs⟩), rfl⟩

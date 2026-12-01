@@ -10,7 +10,7 @@ theorem perm3_perfect_eq_bot {P : Subgroup (Equiv.Perm (Fin 3))} (hP : ⁅P, P�
   have hA : P ≤ alternatingGroup (Fin 3) := by
     rw [← hP]
     calc ⁅P, P⁆ ≤ commutator (Equiv.Perm (Fin 3)) := Subgroup.commutator_mono le_top le_top
-      _ ≤ Equiv.Perm.sign.ker := Abelianization.commutator_subset_ker _
+      _ ≤ Equiv.Perm.sign.ker := Group.Abelianization.commutator_le_ker _
       _ = alternatingGroup (Fin 3) := rfl
   have hcard : Nat.card (alternatingGroup (Fin 3)) = 3 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]

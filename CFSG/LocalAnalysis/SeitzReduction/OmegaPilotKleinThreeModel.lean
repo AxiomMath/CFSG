@@ -215,7 +215,7 @@ theorem kleinEquivOf_fieldAut (E : Q.IsometryEquiv (quadPlus 3 K)) (σ : K ≃+*
   apply EquivLike.injective E
   change E (kleinRep E _ _) = E (coordinateFieldMap d σ (kleinRep E g v))
   rw [kleinRep_apply, hE, hE, kleinRep_apply]
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   exact cong_map σ.toRingHom _ _
 
 theorem kleinEquivOf_graphField (E : Q.IsometryEquiv (quadPlus 3 K)) (σ : K ≃+* K)
@@ -232,7 +232,7 @@ theorem kleinEquivOf_graphField (E : Q.IsometryEquiv (quadPlus 3 K)) (σ : K ≃
   apply EquivLike.injective E
   change E (kleinRep E _ _) = E (coordinateFieldMap d σ (kleinRep E g v))
   rw [kleinRep_apply, hE, hE, kleinRep_apply]
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.SpecialLinearGroup.coe_transpose]
   have h1 := cong_map σ.toRingHom
     (((g⁻¹ : SpecialLinearGroup (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)ᵀ) (fun s => E v s.swap)

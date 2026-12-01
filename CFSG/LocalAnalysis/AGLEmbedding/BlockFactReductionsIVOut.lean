@@ -92,7 +92,7 @@ theorem card_outer_le_two_of_omegaPlus_two_of_five_le {T : Type} [Group T] {m : 
   have hidx : (matrixProjectiveImage (coordinateQuadPlus m K)).index = 1 := by
     rw [← hEA, horbit.2.2.2.2.1 hm5, Subgroup.index_top]
   have ha := relIndex_inner_dvd (coordinateQuadPlus m K)
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus m K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus m K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hb := relIndex_isometryRange_dvd (coordinateQuadPlus m K) hQ
@@ -111,7 +111,7 @@ theorem card_outer_le_two_of_omegaPlus_two_of_five_le {T : Type} [Group T] {m : 
   have hpos := Nat.card_pos (α := Outer (matrixProjectiveDerived (coordinateQuadPlus m K)))
   rw [hout, card_outer_eq, hb, hc', hidx, mul_one, mul_one, mul_one]
   rw [card_outer_eq, hb, hc', hidx, mul_one, mul_one, mul_one] at hpos
-  have hA0 := Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadPlus m K)))
+  have hA0 := Nat.card_pos (α := Group.Abelianization (matrixIsometries (coordinateQuadPlus m K)))
   exact ⟨hpos, (Nat.le_of_dvd hA0 ha).trans hA⟩
 
 end Orthogonal

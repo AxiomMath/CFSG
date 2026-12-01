@@ -32,7 +32,8 @@ theorem card_tSub15_inf_kHull15_eq_eight
     Nat.card ↥(tSub15 M V₀ V U P ⊓ kHull15 V₀ H) = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h3 : (Nat.factorization 24) 2 = 3 := by
-    rw [Nat.factorization_def 24 Nat.prime_two]; decide +kernel
+    rw [Nat.factorization_def 24 Nat.prime_two]
+    exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
   rw [c.tSub15_inf_kHull15, c.isSylowIn_two_sup.card_eq,
     card_eq_twentyFour_of_equiv_perm_fin_four hK, h3]
   norm_num

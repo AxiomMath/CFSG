@@ -65,7 +65,7 @@ theorem u37_outer_in_gu2 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 49)
     have hxcomm : (⟨x, hx⟩ : ↥E₀) ∈ commutator ↥E₀ := by
       rw [hperf.commutator_eq_top]
       trivial
-    have hker := Abelianization.commutator_subset_ker (δ.comp E₀.subtype) hxcomm
+    have hker := Group.Abelianization.commutator_le_ker (δ.comp E₀.subtype) hxcomm
     simpa [K, MonoidHom.mem_ker] using hker
   have hcardG : Nat.card ↥G = 2688 := by
     have h := CFSG.GH74.GLS.IVK.Proofs2.Ivk41RU3.natCard_GU2Stated (q := 7) (F := F)

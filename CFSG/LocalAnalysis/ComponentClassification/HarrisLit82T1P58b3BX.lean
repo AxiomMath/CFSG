@@ -34,7 +34,7 @@ theorem map_isSubnormal_centralizer {S : Type*} [Group S] (π : X →* S)
   have hcent : ∀ {x : X}, x ∈ centralizer ({t} : Set X) → π x ∈ centralizer ({π t} : Set S) :=
     fun {x} hx => by
       rw [mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, hx, map_mul]
+      exact hx.map π
   have hRv : Q.map π ≤ centralizer {π t} := by
     rintro _ ⟨x, hx, rfl⟩
     exact hcent (hQt hx)

@@ -36,7 +36,7 @@ theorem ff_k4iv_simConj_reflOf {ρ : V ≃ₗ[ZMod 3] V} (hρ : IsSimilitude Q �
   apply Subtype.ext
   apply LinearEquiv.ext
   intro x
-  rw [coe_simConj, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+  rw [coe_simConj, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
     coe_reflOf_apply, coe_reflOf_apply]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
   congr 1

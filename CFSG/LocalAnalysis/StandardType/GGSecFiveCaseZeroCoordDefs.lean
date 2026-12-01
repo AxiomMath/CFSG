@@ -90,7 +90,7 @@ theorem ggCZWB_fix {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V} {g 
     · rw [hr, hv i, hv j]; simp
     · rw [hr, hv i]; simp
   | one => rfl
-  | mul g h _ _ hg hh => rw [LinearEquiv.mul_apply, hh, hg]
+  | mul g h _ _ hg hh => rw [mul_apply_eq_comp, hh, hg]
   | inv g _ hg =>
     change g.symm v = v
     rw [LinearEquiv.symm_apply_eq]
@@ -117,7 +117,7 @@ theorem ggCZWF4_fix {e : Fin 4 → V} {φ : Fin 4 → Module.Dual (ZMod p) V} {g
     obtain ⟨i, hi⟩ := hr
     fin_cases i <;> simp only [GGCZGensF4] at hi <;> simp [hi, hv]
   | one => rfl
-  | mul g h _ _ hg hh => rw [LinearEquiv.mul_apply, hh, hg]
+  | mul g h _ _ hg hh => rw [mul_apply_eq_comp, hh, hg]
   | inv g _ hg =>
     change g.symm v = v
     rw [LinearEquiv.symm_apply_eq]

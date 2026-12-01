@@ -54,7 +54,7 @@ theorem rk_eq_finrank_additive (U : Type) [CommGroup U] [ExpTwo U] [Finite U] :
     rw [← hcard]
     simpa [ZMod.card] using Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive U)
   unfold rk
-  rw [hpow, padicValNat.prime_pow]
+  rw [hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem false_of_obstruction
     {U : Type} [CommGroup U] [ExpTwo U]

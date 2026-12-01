@@ -51,11 +51,11 @@ theorem diagAct_one : DiagAct (1 : spinGroup (quadMinus n K b c)) 1 :=
 theorem DiagAct.mul {g g' : spinGroup (quadMinus n K b c)} {χ χ' : Fin (n - 1) → Kˣ}
     (h : DiagAct g χ) (h' : DiagAct g' χ') : DiagAct (g * g') (χ * χ') := by
   refine ⟨fun l => ?_, fun l => ?_, fun p => ?_⟩
-  · rw [map_mul, LinearEquiv.mul_apply, h'.1, map_smul, h.1, smul_smul, Pi.mul_apply,
+  · rw [map_mul, mul_apply_eq_comp, h'.1, map_smul, h.1, smul_smul, Pi.mul_apply,
       Units.val_mul, mul_comm]
-  · rw [map_mul, LinearEquiv.mul_apply, h'.2.1, map_smul, h.2.1, smul_smul, Pi.mul_apply,
+  · rw [map_mul, mul_apply_eq_comp, h'.2.1, map_smul, h.2.1, smul_smul, Pi.mul_apply,
       mul_inv, Units.val_mul, mul_comm]
-  · rw [map_mul, LinearEquiv.mul_apply, h'.2.2, h.2.2]
+  · rw [map_mul, mul_apply_eq_comp, h'.2.2, h.2.2]
 
 theorem DiagAct.congr {g : spinGroup (quadMinus n K b c)} {χ χ' : Fin (n - 1) → Kˣ}
     (h : DiagAct g χ) (hχ : χ = χ') : DiagAct g χ' :=

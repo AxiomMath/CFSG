@@ -41,7 +41,7 @@ private noncomputable def plhPsi (E : QuadExt F K (unitaryInvolution K 2 1))
     change plhPsiLinear E m a ha (h₁ * h₂) v =
       plhPsiLinear E m a ha h₁ (plhPsiLinear E m a ha h₂ v)
     rw [plhPsiLinear_apply, plhPsiLinear_apply, plhPsiLinear_apply, Subgroup.coe_mul,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     rw [show plhRes (F := F) (K := K) m a ha (plhExt (F := F) (K := K) m a ha
         (h₂.1 (plhRes (F := F) (K := K) m a ha v)) +
         (v - plhExt (F := F) (K := K) m a ha (plhRes (F := F) (K := K) m a ha v))) =

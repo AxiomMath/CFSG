@@ -12,13 +12,13 @@ open Subgroup CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-private abbrev abOf (q : Q) : Additive (Abelianization Q) :=
-  Additive.ofMul (Abelianization.of q)
+private abbrev abOf (q : Q) : Additive (Group.Abelianization Q) :=
+  Additive.ofMul (Group.Abelianization.of q)
 
 theorem cSide_orbit_partition [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
-    (O : Fin 2 → Set (Additive (Abelianization Q)))
+    (O : Fin 2 → Set (Additive (Group.Abelianization Q)))
     (hcover : ∀ v, (v ≠ 0 ∧ extraspecialQuadForm hE v = 0) ↔ ∃ i, v ∈ O i)
     (hdisj : ∀ i j, i ≠ j → Disjoint (O i) (O j)) (hne : ∀ i, (O i).Nonempty)
     (hinv : ∀ i, ∀ c : C, ∀ v ∈ O i, conjLinEquiv hQn c v ∈ O i)
@@ -29,14 +29,14 @@ theorem cSide_orbit_partition [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
   classical
   have h_mul : ∀ u v : Q, abOf (u * v) = abOf u + abOf v := fun u v => ofMul_of_mul u v
   have h_inv : ∀ u : Q, abOf u⁻¹ = -abOf u := fun u => by
-    show Additive.ofMul (Abelianization.of u⁻¹) = -Additive.ofMul (Abelianization.of u)
+    show Additive.ofMul (Group.Abelianization.of u⁻¹) = -Additive.ofMul (Group.Abelianization.of u)
     rw [map_inv, ofMul_inv]
   have h_zero : ∀ u : Q, abOf u = 0 ↔ u ∈ Subgroup.center Q := fun u =>
     ofMul_of_eq_zero_iff hE u
   have h_qform : ∀ u : Q, extraspecialQuadForm hE (abOf u) = 0 ↔ u ^ 2 = 1 := by
     intro u
     have h := extraspecialQuadForm_apply hE u
-    show extraspecialQuadForm hE (Additive.ofMul (Abelianization.of u)) = 0 ↔ u ^ 2 = 1
+    show extraspecialQuadForm hE (Additive.ofMul (Group.Abelianization.of u)) = 0 ↔ u ^ 2 = 1
     rw [h]
     by_cases h2 : u ^ 2 = 1
     · rw [ite_eq_left h2]; simp [h2]
@@ -62,7 +62,7 @@ theorem cSide_orbit_partition [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
   have hcardT : ∀ i, Nat.card ↥(T i) =
       Nat.card ↥(O i) * Nat.card ↥(Subgroup.center Q) := by
     intro i
-    let c0 : Additive (Abelianization Q) → Q := fun v => Classical.choose (exists_ofMul_of v)
+    let c0 : Additive (Group.Abelianization Q) → Q := fun v => Classical.choose (exists_ofMul_of v)
     have c0_spec : ∀ v, abOf (c0 v) = v := fun v => Classical.choose_spec (exists_ofMul_of v)
     let e : ↥(T i) ≃ ↥(O i) × ↥(Subgroup.center Q) :=
       { toFun := fun q =>
@@ -70,11 +70,11 @@ theorem cSide_orbit_partition [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
            ⟨(c0 (abOf q.1))⁻¹ * q.1,
             (h_zero _).mp (by rw [h_mul, h_inv, c0_spec]; abel)⟩)
         invFun := fun p =>
-          ⟨c0 (p.1 : Additive (Abelianization Q)) * (p.2 : Q),
+          ⟨c0 (p.1 : Additive (Group.Abelianization Q)) * (p.2 : Q),
            (by
-             show abOf (c0 (p.1 : Additive (Abelianization Q)) * (p.2 : Q)) ∈ O i
-             have hφ : abOf (c0 (p.1 : Additive (Abelianization Q)) * (p.2 : Q)) =
-                 (p.1 : Additive (Abelianization Q)) := by
+             show abOf (c0 (p.1 : Additive (Group.Abelianization Q)) * (p.2 : Q)) ∈ O i
+             have hφ : abOf (c0 (p.1 : Additive (Group.Abelianization Q)) * (p.2 : Q)) =
+                 (p.1 : Additive (Group.Abelianization Q)) := by
                rw [h_mul, c0_spec, (h_zero _).mpr p.2.2, add_zero]
              rw [hφ]
              exact p.1.2)⟩
@@ -85,14 +85,14 @@ theorem cSide_orbit_partition [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
           group
         right_inv := by
           intro p
-          have hφ : abOf (c0 (p.1 : Additive (Abelianization Q)) * (p.2 : Q)) =
-              (p.1 : Additive (Abelianization Q)) := by
+          have hφ : abOf (c0 (p.1 : Additive (Group.Abelianization Q)) * (p.2 : Q)) =
+              (p.1 : Additive (Group.Abelianization Q)) := by
             rw [h_mul, c0_spec, (h_zero _).mpr p.2.2, add_zero]
           refine Prod.ext ?_ ?_
           · exact Subtype.ext hφ
           · apply Subtype.ext
-            show (c0 (abOf (c0 (p.1 : Additive (Abelianization Q)) * (p.2 : Q))))⁻¹ *
-                (c0 (p.1 : Additive (Abelianization Q)) * (p.2 : Q)) = (p.2 : Q)
+            show (c0 (abOf (c0 (p.1 : Additive (Group.Abelianization Q)) * (p.2 : Q))))⁻¹ *
+                (c0 (p.1 : Additive (Group.Abelianization Q)) * (p.2 : Q)) = (p.2 : Q)
             rw [hφ]
             group }
     rw [Nat.card_congr e, Nat.card_prod]

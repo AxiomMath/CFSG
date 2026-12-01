@@ -55,7 +55,7 @@ theorem omegaInvNil_eq_zero_iff_apply {s : V ≃ₗ[K] V} {x : V} :
 
 theorem omegaInv_apply_apply_of_mul_self {s : V ≃ₗ[K] V} (hss : s * s = 1) (x : V) :
     s (s x) = x := by
-  rw [← LinearEquiv.mul_apply, hss]
+  rw [← mul_apply_eq_comp s s x, hss]
   rfl
 
 section Involution
@@ -166,9 +166,9 @@ end Involution
   mul_mem' := by
     rintro g g' ⟨hg, hgW, hgf⟩ ⟨hg', hg'W, hg'f⟩
     refine ⟨Subgroup.mul_mem _ hg hg', fun x => ?_, fun x hx => ?_⟩
-    · rw [LinearEquiv.mul_apply, show g (g' x) - x = (g (g' x) - g' x) + (g' x - x) by abel]
+    · rw [mul_apply_eq_comp g g' x, show g (g' x) - x = (g (g' x) - g' x) + (g' x - x) by abel]
       exact W.add_mem (hgW _) (hg'W _)
-    · rw [LinearEquiv.mul_apply, hg'f x hx, hgf x hx]
+    · rw [mul_apply_eq_comp g g' x, hg'f x hx, hgf x hx]
   inv_mem' := by
     rintro g ⟨hg, hgW, hgf⟩
     refine ⟨Subgroup.inv_mem _ hg, fun x => ?_, fun x hx => ?_⟩

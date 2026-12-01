@@ -48,7 +48,7 @@ theorem eq_one_of_trivial_on_pieces [CharP K 2] {B : V →ₛₗ[σ] V →ₗ[K]
     | zero => intro v hv; simpa using hv
     | succ n ih =>
       intro v hv
-      rw [pow_succ, Units.val_mul, Module.End.mul_apply]
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp]
       exact ih _ (hst j hj1 hjs v hv)
   have hinv : ∀ j, 1 ≤ j → j ≤ s → ∀ v ∈ W j, ((g⁻¹ : LinearMap.GeneralLinearGroup K V) :
       Module.End K V) v ∈ W j := by
@@ -73,7 +73,7 @@ theorem eq_one_of_trivial_on_pieces [CharP K 2] {B : V →ₛₗ[σ] V →ₗ[K]
       · have := hiso (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) u) v
         have e : (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) :
             Module.End K V) u) = u := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one]
           rfl
         rw [e] at this
         rw [this]

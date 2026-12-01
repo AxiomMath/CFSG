@@ -213,7 +213,7 @@ theorem elt_posVec_general (α : Root Tag.E6) (t : K) {c : ℕ} (hc : c < 78) :
     LinearMap.smul_apply, dataD]
   simp only [ite_true, show (1 : ℕ) ≠ 0 by decide, show (2 : ℕ) ≠ 0 by decide,
     show (3 : ℕ) ≠ 0 by decide, ite_false, show (1 : ℕ) ≤ 3 by decide, show (2 : ℕ) ≤ 3 by decide,
-    le_refl, Module.End.one_apply, entriesOp_posVec _ hc', pow_zero, one_smul, pow_one]
+    le_refl, one_apply_eq_self, entriesOp_posVec _ hc', pow_zero, one_smul, pow_one]
 
 @[expose] def mk (a k c : ℕ) : ℕ :=
   maskOf (colOf (entries Tag.E6 a k) c)

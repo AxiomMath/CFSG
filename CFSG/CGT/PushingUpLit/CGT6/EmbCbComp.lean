@@ -267,7 +267,7 @@ private theorem cbc_exists_inner {Y Z : Subgroup (MulAut V)} {m : ℕ} (hm : 7 �
     exact congrArg (fun u : ↥Y => ((θ u : alternatingGroup (Fin m)) : Perm (Fin m)))
       (Subtype.ext (by simp))
   have hsgn : Equiv.Perm.sign (ρ ⟨z, hz⟩) = 1 := by
-    have h1 := Abelianization.commutator_subset_ker
+    have h1 := Group.Abelianization.commutator_le_ker
       ((Equiv.Perm.sign : Perm (Fin m) →* ℤˣ).comp ρ)
     rw [hperf] at h1
     simpa using h1 (Subgroup.mem_top (⟨z, hz⟩ : ↥Z))

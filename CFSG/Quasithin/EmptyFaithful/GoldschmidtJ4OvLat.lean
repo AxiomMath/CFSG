@@ -32,16 +32,16 @@ open CFSG.Quasithin.A312M24
 
 theorem memIdx_not_dvd : ∀ j < 13, ¬ 11 ∣ memIdx[j]! ∧ ¬ 23 ∣ memIdx[j]! := by decide
 
-theorem g24_top_of_dvd [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem g24_top_of_dvd (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {T K : Subgroup G24} (hT : IsSylowTwoOf T ⊤) (hTK : T ≤ K)
     {p : ℕ} (hp : p = 11 ∨ p = 23) (hdvd : p ∣ Nat.card K) : K = ⊤ := by
   by_contra hne
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf m24_S_sylow' hT
+  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf (m24_S_sylow' hM24Lat) hT
   let e : G24 ≃* G24 := (MulAut.conj g).symm
-  have hT' : T.map e.toMonoidHom = m24CtxE.S := by
+  have hT' : T.map e.toMonoidHom = (m24CtxE hM24Lat).S := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) m24CtxE.S
-  have hK : m24CtxE.S ≤ K.map e.toMonoidHom := by
+    exact map_map_symm (MulAut.conj g) (m24CtxE hM24Lat).S
+  have hK : (m24CtxE hM24Lat).S ≤ K.map e.toMonoidHom := by
     rw [← hT']
     exact Subgroup.map_mono hTK
   have hKne : K.map e.toMonoidHom ≠ ⊤ := by
@@ -50,7 +50,7 @@ theorem g24_top_of_dvd [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
     rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
-  obtain ⟨j, hj, -, hcard⟩ := overgroup_member hK hKne
+  obtain ⟨j, hj, -, hcard⟩ := overgroup_member hM24Lat hK hKne
   have hc : Nat.card (K.map e.toMonoidHom) = Nat.card K := Nat.card_congr (mapEquiv e K).toEquiv
   rw [hc] at hcard
   rw [hcard] at hdvd
@@ -66,7 +66,7 @@ theorem g24_top_of_dvd [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
 section Hj
 
 
-theorem Hj_le_of_elt [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {D : Subgroup J} (hP : P0 ≤ D) {s : J} (hsD : s ∈ D) (hsH : s ∈ Hj)
+theorem Hj_le_of_elt (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {D : Subgroup J} (hP : P0 ≤ D) {s : J} (hsD : s ∈ D) (hsH : s ∈ Hj)
     (hsE : s ∉ Eg uJ 11) {p : ℕ} (hp : p = 11 ∨ p = 23) (hpE : s ^ p ∈ Eg uJ 11) :
     Hj ≤ D := by
   have hprime : Nat.Prime p := by rcases hp with rfl | rfl <;> norm_num
@@ -93,7 +93,7 @@ theorem Hj_le_of_elt [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {D : Subgroup
   have hdvd : p ∣ Nat.card K := by
     rw [← hord]
     exact Subgroup.orderOf_dvd_natCard K hxK
-  have htop : K = ⊤ := g24_top_of_dvd hTf hTK hp hdvd
+  have htop : K = ⊤ := g24_top_of_dvd hM24Lat hTf hTK hp hdvd
   intro g hg
   have hmem : fHj ⟨g, hg⟩ ∈ K := htop ▸ Subgroup.mem_top _
   obtain ⟨y, hyD, hy⟩ := hmem

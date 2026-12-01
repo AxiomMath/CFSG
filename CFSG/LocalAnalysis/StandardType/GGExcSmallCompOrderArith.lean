@@ -73,7 +73,7 @@ theorem ggNotExcThreeOrder_of_counts {q N d m : ℕ} (c : ℕ → ℕ) (hq : q =
       have := Nat.mul_le_mul_left m hP1
       omega
     interval_cases m <;> try omega
-    all_goals exact hno 5 (by norm_num) (by norm_num) (by norm_num)
+    exact hno 5 (by norm_num) (by norm_num) (by norm_num)
   ·
     simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hP
     norm_num at hP h'
@@ -99,7 +99,7 @@ theorem ggNotExcThreeOrder_of_counts {q N d m : ℕ} (c : ℕ → ℕ) (hq : q =
       have := Nat.mul_le_mul_left m hP1
       omega
     interval_cases m <;> try omega
-    all_goals exact hno 5 (by norm_num) (by norm_num) (by norm_num)
+    exact hno 5 (by norm_num) (by norm_num) (by norm_num)
   ·
     simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hP
     norm_num at hP h'
@@ -110,7 +110,7 @@ theorem ggNotExcThreeOrder_of_counts {q N d m : ℕ} (c : ℕ → ℕ) (hq : q =
       have := Nat.mul_le_mul_left m hP1
       omega
     interval_cases m <;> try omega
-    all_goals exact hno 5 (by norm_num) (by norm_num) (by norm_num)
+    exact hno 5 (by norm_num) (by norm_num) (by norm_num)
   ·
     simp only [Finset.sum_range_succ, Finset.sum_range_zero] at hP
     norm_num at hP h'
@@ -121,7 +121,7 @@ theorem ggNotExcThreeOrder_of_counts {q N d m : ℕ} (c : ℕ → ℕ) (hq : q =
       have := Nat.mul_le_mul_left m hP1
       omega
     interval_cases m <;> try omega
-    all_goals exact hno 5 (by norm_num) (by norm_num) (by norm_num)
+    exact hno 5 (by norm_num) (by norm_num) (by norm_num)
 
 end SmallCompOrder
 

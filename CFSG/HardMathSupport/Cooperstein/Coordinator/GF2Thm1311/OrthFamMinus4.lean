@@ -24,7 +24,7 @@ theorem kleinBigInv_POmegaMinus_four {X : Type} [Group X] {n : ℕ}
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaMinus
     (.inr (.inr rfl)) n 2 2 h K hK b c hirr (quadMinus n K b c) (coe_quadMinus n K b c) e
   have hab' :
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
     rw [show coordinateQuadMinus n K hn1 b c =
       reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c) from rfl,
       card_abelianization_matrixIsometries_reindex]

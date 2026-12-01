@@ -47,14 +47,14 @@ theorem S_le_W : h.S ≤ centralizer ({h.a} : Set H) ⊓ centralizer ({h.a * d.z
   have hsa : s ∈ centralizer ({h.a} : Set H) := (mem_inf.mp (h.S_le hs)).1
   refine mem_inf.mpr ⟨hsa, mem_centralizer_singleton_iff.mpr ?_⟩
   have h1 := mem_centralizer_singleton_iff.mp hsa
-  have h2 : s * d.z = d.z * s := mem_centralizer_iff.mp d.z_S s hs
-  rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+  have h2 : Commute s d.z := mem_centralizer_iff.mp d.z_S s hs
+  exact h1.mul_right h2
 
 theorem comm_z_of_mem_W {x : H}
     (hx : x ∈ centralizer ({h.a} : Set H) ⊓ centralizer ({h.a * d.z} : Set H)) :
     x * d.z = d.z * x := by
-  have h1 := mem_centralizer_singleton_iff.mp (mem_inf.mp hx).1
-  have h2 := mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2
+  have h1 := (mem_centralizer_singleton_iff.mp (mem_inf.mp hx).1).eq
+  have h2 := (mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2).eq
   have h1' : x * h.a⁻¹ = h.a⁻¹ * x := by
     rw [mul_inv_eq_iff_eq_mul, mul_assoc, h1, inv_mul_cancel_left]
   calc x * d.z = (x * h.a⁻¹) * (h.a * d.z) := by group

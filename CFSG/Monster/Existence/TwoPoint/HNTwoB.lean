@@ -58,7 +58,7 @@ theorem exists_hn_two_point' :
     exact CFSG.Sporadic.Bridge.HN.relatorLetters_eq
   have hgen : TauCeti.SporadicName.HN.presentation.generatorCount = 5 := by
     rw [hP]
-    simp [TauCeti.GroupPresentation.generatorCount]
+    exact TauCeti.Sporadic.hnPresentation_generatorCount
   have : IsSimpleGroup TauCeti.SporadicName.HN.Group :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HN.isSimpleGroup_HN ψ.symm
   exact ⟨hnAlpha, hnBeta, hnW, isConj_alpha, isConj_beta, orderOf_alpha_mul_beta,

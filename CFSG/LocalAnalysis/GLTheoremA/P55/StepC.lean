@@ -208,7 +208,7 @@ private theorem stepC_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q R B N
     obtain ⟨x, rfl⟩ := hπs y
     obtain ⟨q, hq, r, hr, b, hb, rfl⟩ := hdec x
     have hqr : r⁻¹ * q * r ∈ Q := by
-      have := Subgroup.Normal.conj_mem inferInstance q hq r⁻¹
+      have := Subgroup.Normal.conj_mem q hq r⁻¹
       simpa using this
     refine ⟨π r, Subgroup.mem_map_of_mem π hr, π (r⁻¹ * q * r) * π b,
       Subgroup.mul_mem _ ((le_sup_left : Qb ≤ Qb ⊔ Bb) (Subgroup.mem_map_of_mem π hqr))
@@ -339,7 +339,7 @@ private theorem stepC_conj_mem_oPPrimeP {p : ℕ} {X : Subgroup G} {x h : G} (hx
   · rw [Subgroup.mem_comap] at hm ⊢
     rw [map_mul, map_mul, map_inv]
     have : (CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)).Normal := CFSG.pCore_normal
-    exact Subgroup.Normal.conj_mem inferInstance _ hm _
+    exact Subgroup.Normal.conj_mem _ hm _
   · simp
 
 omit [Finite G] in

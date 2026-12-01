@@ -95,9 +95,9 @@ theorem card_centralizer_zbar :
     S.centralizer_zbar_le hx
   have hge : S.Dbar ≤ Subgroup.centralizer ({S.zbar} : Set S.Nbar) := by
     rintro _ ⟨d, hd, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hdz : (d : G) * z = z * (d : G) :=
-      Subgroup.mem_centralizer_singleton_iff.mp (S.Dg_le_Hz hd)
+      (Subgroup.mem_centralizer_singleton_iff.mp (S.Dg_le_Hz hd)).eq
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hdz

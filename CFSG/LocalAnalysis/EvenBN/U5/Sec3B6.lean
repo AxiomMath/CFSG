@@ -187,7 +187,9 @@ theorem Hyp.t_not_mem_FA₃ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     rw [← hd.F_inf_centralizer_t hGMS]
     refine ⟨hy, mem_centralizer_singleton_iff.2 ?_⟩
     have hy' : y = d.t * a⁻¹ := by rw [e, mul_inv_cancel_right]
-    rw [hy', mul_assoc, hd.comm_t (inv_mem haL)]
+    rw [hy']
+    show (d.t * a⁻¹) * d.t = d.t * (d.t * a⁻¹)
+    rw [mul_assoc, hd.comm_t (inv_mem haL)]
   exact hd.t_not_mem_L (e ▸ mul_mem (d.A₁_le_P.trans d.P_le_L hyA) haL)
 
 theorem Hyp.FB₃_inf_centralizer_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :

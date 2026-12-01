@@ -15,8 +15,8 @@ namespace CertificateChecks.KernelJ3
 open CFSG.KC CFSG.KC.LceS CFSG.Certificates CFSG.Certificates.LCE TauCeti
 open CertificateChecks.KernelHe CertificateChecks.KernelRu
 
-theorem gens_eq : Sporadic.j3Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount, Sporadic.j3Presentation_generatorNames]
+theorem gens_eq : Sporadic.j3Presentation.generatorCount = 2 :=
+  Sporadic.j3Presentation_generatorCount
 
 theorem bval_one' {G : Type*} [Group G] (g : ℕ → G) (c : ℕ) (hc : c < 256) :
     bval g c 1 = letV g c := by

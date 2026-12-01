@@ -75,7 +75,8 @@ theorem normOf_cross {y z : MulAut V} (hz3 : z ^ 3 = 1)
   all_goals
     obtain ⟨h0, h1, h2⟩ := hyk'
     simp only [normOf_apply, pow_zero, pow_one, pow_two, mul_one, MulAut.mul_apply, hy', hz,
-      h0, h1, h2]; try ac_rfl
+      h0, h1, h2]
+  all_goals ac_rfl
 
 @[expose] def Cj (W : Subgroup V) (y z : MulAut V) (j : ℕ) : Subgroup V := W ⊓ fixOf (y * z ^ j)
 

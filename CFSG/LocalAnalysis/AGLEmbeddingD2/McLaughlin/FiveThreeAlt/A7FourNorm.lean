@@ -17,12 +17,12 @@ def vecStab (ρ : Representation (ZMod 2) Γ Q) (v : Q) : Subgroup Γ where
     have hx' : ρ x v = v := hx
     have hy' : ρ y v = v := hy
     show ρ (x * y) v = v
-    rw [map_mul, Module.End.mul_apply, hy', hx']
+    rw [map_mul, mul_apply_eq_comp, hy', hx']
   inv_mem' := fun {x} hx => by
     have hx' : ρ x v = v := hx
     show ρ x⁻¹ v = v
     have := congrArg (fun w => ρ x⁻¹ w) hx'
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
     exact this.symm
 
 theorem card_ker_of_order_seven [Finite Q] (ρ : Representation (ZMod 2) Γ Q) {g : Γ}
@@ -40,10 +40,10 @@ theorem card_ker_of_order_seven [Finite Q] (ρ : Representation (ZMod 2) Γ Q) {
     constructor
     · intro h
       have h1 : ρ g v = v := h ⟨g, Subgroup.mem_zpowers g⟩
-      rw [LinearMap.sub_apply, h1, Module.End.one_apply, sub_self]
+      rw [LinearMap.sub_apply, h1, one_apply_eq_self, sub_self]
     · intro h
       have h1 : ρ g v = v := by
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
         exact h
       have h2 : K ≤ vecStab ρ v := (Subgroup.zpowers_le (H := vecStab ρ v)).2 h1
       intro u
@@ -157,17 +157,17 @@ theorem a7_four_centralizer_trivial [Finite Q] (ρ : Representation (ZMod 2) Γ 
   have hcinj : ∀ w : Q, ρ c w = 0 → w = 0 := by
     intro w hw
     have := congrArg (fun u => ρ c⁻¹ u) hw
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   have hvker : (v : Q) ∈ LinearMap.ker (ρ (x : Γ) - 1) := v.2
   have hcv : ρ c (v : Q) ∈ LinearMap.ker (ρ (x : Γ) - 1) := by
     rw [LinearMap.mem_ker] at hvker ⊢
     have h1 : ρ (x : Γ) (v : Q) = v := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hvker
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hvker
       exact hvker
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     calc ρ (x : Γ) (ρ c (v : Q)) = (ρ (x : Γ) * ρ c) (v : Q) := rfl
       _ = (ρ c * ρ (x : Γ)) (v : Q) := by rw [hcx]
-      _ = ρ c (v : Q) := by rw [Module.End.mul_apply, h1]
+      _ = ρ c (v : Q) := by rw [mul_apply_eq_comp, h1]
   have hcvv : ρ c (v : Q) = v := by
     rcases hvall ⟨ρ c (v : Q), hcv⟩ with h | h
     · exfalso
@@ -177,21 +177,21 @@ theorem a7_four_centralizer_trivial [Finite Q] (ρ : Representation (ZMod 2) Γ 
     · exact congrArg Subtype.val h
   have hinv : ∀ l ∈ L, ∀ q ∈ LinearMap.ker (ρ c - 1), ρ l q ∈ LinearMap.ker (ρ c - 1) := by
     intro l hl q hq
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hq ⊢
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hq ⊢
     calc ρ c (ρ l q) = (ρ c * ρ l) q := rfl
       _ = (ρ l * ρ c) q := by rw [← map_mul, ← map_mul, hc l hl]
-      _ = ρ l q := by rw [Module.End.mul_apply, hq]
+      _ = ρ l q := by rw [mul_apply_eq_comp, hq]
   rcases hirr _ hinv with h | h
   · exfalso
     apply hv0
     have : (v : Q) ∈ LinearMap.ker (ρ c - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hcvv
     rw [h] at this
     exact Subtype.ext ((Submodule.mem_bot _).1 this)
   · ext w
     have : w ∈ LinearMap.ker (ρ c - 1) := h ▸ Submodule.mem_top
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     simpa using this
 
 theorem card_modEq_inf_ker [Finite Q] (ρ : Representation (ZMod 2) Γ Q) {p : ℕ} [Fact p.Prime]
@@ -208,7 +208,7 @@ theorem card_modEq_inf_ker [Finite Q] (ρ : Representation (ZMod 2) Γ Q) {p : �
         simp)
       mul_smul := fun a b v => Subtype.ext (by
         show ρ ((a * b : K) : Γ) (v : Q) = ρ (a : Γ) (ρ (b : Γ) (v : Q))
-        simp [Module.End.mul_apply]) }
+        simp [mul_apply_eq_comp]) }
   have hmod := hK.card_modEq_card_fixedPoints C
   have hfixy : ∀ v : Q, ρ y v = v → ∀ k ∈ K, ρ k v = v := by
     intro v hv k hk
@@ -217,12 +217,12 @@ theorem card_modEq_inf_ker [Finite Q] (ρ : Representation (ZMod 2) Γ Q) {p : �
   have hcard : Nat.card (MulAction.fixedPoints K C) = Nat.card ↥(C ⊓ LinearMap.ker (ρ y - 1)) := by
     refine Nat.card_congr
       { toFun := fun v => ⟨(v.1 : Q), v.1.2, by
-          rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+          rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
           exact congrArg Subtype.val (v.2 ⟨y, Subgroup.mem_zpowers y⟩)⟩
         invFun := fun v => ⟨⟨(v.1 : Q), v.2.1⟩, fun k => Subtype.ext (by
           have h1 : ρ y (v.1 : Q) = v.1 := by
             have := v.2.2
-            rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+            rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
               sub_eq_zero] at this
             exact this
           exact hfixy _ h1 k k.2)⟩
@@ -275,10 +275,10 @@ theorem four_involution_trivial [Finite Q] (ρ : Representation (ZMod 2) Γ Q)
     exact Subgroup.mem_centralizer_iff.1 (h2 hk) t (Set.mem_singleton t)
   have hCinv : ∀ k ∈ Subgroup.zpowers y, ∀ v ∈ C, ρ k v ∈ C := by
     intro k hk v hv
-    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
     calc ρ t (ρ k v) = (ρ t * ρ k) v := rfl
       _ = (ρ k * ρ t) v := by rw [← map_mul, ← map_mul, hcomm k hk]
-      _ = ρ k v := by rw [Module.End.mul_apply, hv]
+      _ = ρ k v := by rw [mul_apply_eq_comp, hv]
   have hmod := card_modEq_inf_ker ρ hord C hCinv
   have hinf : C ⊓ LinearMap.ker (ρ y - 1) = ⊥ := by rw [hker, inf_bot_eq]
   rw [hinf, hpow, hpow] at hmod
@@ -289,10 +289,10 @@ theorem four_involution_trivial [Finite Q] (ρ : Representation (ZMod 2) Γ Q)
   have htwo : ∀ u : Q, u + u = 0 := fun u => by
     rw [← two_smul (ZMod 2) u, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have hw : v + ρ t v ∈ C := by
-    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, map_add]
+    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, map_add]
     have : ρ t (ρ t v) = v := by
       have := congrArg (fun m => m v) ht
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [this, add_comm]
   have hw0 : v + ρ t v ≠ 0 := fun h => hv (by
     have := neg_eq_of_add_eq_zero_right h
@@ -310,7 +310,7 @@ theorem four_involution_trivial [Finite Q] (ρ : Representation (ZMod 2) Γ Q)
   have : C = ⊤ := Submodule.eq_top_of_finrank_eq (by rw [h4, hdim])
   apply hv
   have : v ∈ C := this ▸ Submodule.mem_top
-  rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+  rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
   exact this
 
 open Equiv Equiv.Perm in

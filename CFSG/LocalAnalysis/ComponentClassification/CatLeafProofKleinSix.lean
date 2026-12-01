@@ -205,7 +205,7 @@ theorem rho_transv_30 (c : K) :
     simp [transv, coordsOf, skewOf, antiMat, Matrix.transvection, Matrix.mul_apply,
       Fin.sum_univ_four, polar_smul_right, polar_quadPlus_single_inr,
       QuadraticMap.map_smul, quadPlus_single_inr]
-  all_goals ring
+  ring
 
 theorem rho_transv_12 (c : K) :
     rhoGL (transv 1 2 (by decide) c) =
@@ -218,7 +218,7 @@ theorem rho_transv_12 (c : K) :
     simp [transv, coordsOf, skewOf, antiMat, Matrix.transvection, Matrix.mul_apply,
       Fin.sum_univ_four, polar_smul_right, polar_quadPlus_single_inl, polar_quadPlus_single_inr,
       QuadraticMap.map_smul, quadPlus_single_inl]
-  all_goals ring
+  ring
 
 theorem rho_transv_21 (c : K) :
     rhoGL (transv 2 1 (by decide) c) =
@@ -244,7 +244,7 @@ theorem rho_transv_13 (c : K) :
     simp [transv, coordsOf, skewOf, antiMat, Matrix.transvection, Matrix.mul_apply,
       Fin.sum_univ_four, polar_smul_right, polar_quadPlus_single_inl, polar_quadPlus_single_inr,
       QuadraticMap.map_smul, quadPlus_single_inl]
-  all_goals ring
+  ring
 
 theorem rho_transv_31 (c : K) :
     rhoGL (transv 3 1 (by decide) c) =
@@ -270,7 +270,7 @@ theorem rho_transv_23 (c : K) :
     simp [transv, coordsOf, skewOf, antiMat, Matrix.transvection, Matrix.mul_apply,
       Fin.sum_univ_four, polar_smul_right, polar_quadPlus_single_inl, polar_quadPlus_single_inr,
       QuadraticMap.map_smul, quadPlus_single_inl]
-  all_goals ring
+  ring
 
 theorem rho_transv_32 (c : K) :
     rhoGL (transv 3 2 (by decide) c) =

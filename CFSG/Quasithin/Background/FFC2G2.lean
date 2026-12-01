@@ -55,7 +55,8 @@ theorem zornAuto_eq_one {g : quasithinZorn K ≃ₗ[K] quasithinZorn K} (hg : Is
     set b : quasithinZorn K := (0, 0, ![1, 0, 0], 0) with hb
     have hab : quasithinZornMul a b = ((1, 0, 0, 0) : quasithinZorn K) := by
       simp [ha, hb, quasithinZornMul, quasithinCross, Fin.sum_univ_three]
-      all_goals (funext i; fin_cases i <;> simp)
+      funext i
+      fin_cases i <;> simp
     have hga : g a = a := h1 a (by simp [ha])
     have hgb : g b = b := h1 b (by simp [hb])
     rw [← hab, hg, hga, hgb]

@@ -31,7 +31,7 @@ theorem fix_eq_zero {Γ : Subgroup (V ≃ₗ[ZMod 2] V)}
       rw [LinearEquiv.apply_symm_apply]
     rcases hnorm γ hγ with h | h
     · rw [key, h, hv]
-    · rw [key, h, LinearEquiv.mul_apply, hv, hv]
+    · rw [key, h, mul_apply_eq_comp, hv, hv]
   rcases hirr F hinv with h | h
   · intro v hv
     have hv' := (hmem v).mpr hv
@@ -142,7 +142,7 @@ theorem exists_coordsS3 [Finite V] (hdim : Module.finrank (ZMod 2) V = 8)
       abel
     rw [h, he, he, map_add, g5s0_app]
   · obtain ⟨p, rfl⟩ := hsurj v
-    rw [LinearEquiv.mul_apply, htsΦ, he, he, g5s1_app]
+    rw [mul_apply_eq_comp, htsΦ, he, he, g5s1_app]
 
 @[expose] noncomputable def unitOf {a b : List ℕ} (ha : Valid8 a) (hb : Valid8 b)
     (hab : mul8 a b = one8) (hba : mul8 b a = one8) : GL (Fin 8) (ZMod 2) where

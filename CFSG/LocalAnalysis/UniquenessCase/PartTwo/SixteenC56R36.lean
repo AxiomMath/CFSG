@@ -216,7 +216,7 @@ theorem r16_36_holds (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D) (h5 : R1
     have h0 : mSub (⊥ : Subgroup G) = 0 := rk_bot
     rw [h0] at h1
     have h2 : padicValNat 2 ((2 ^ 2) ^ 4) = 8 := by
-      rw [← pow_mul, padicValNat.prime_pow]
+      rw [Nat.padicValNat_def, ← pow_mul, Nat.multiplicity_prime_pow]
     omega
   have h5le : ((5 : ℕ) : ℕ∞) ≤ rMV D.M V :=
     le_rMV_of_forall_rk_imgTil_le D hH125 (b := 3) (c := 5) (by omega) hb

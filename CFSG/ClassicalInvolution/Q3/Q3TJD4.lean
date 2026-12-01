@@ -56,7 +56,10 @@ theorem exists_eq_conj_of_centralizes_d4 {X : Type} [Group X] (hZ : Subgroup.cen
             g * (d4Six (GaloisField 3 1) i * (g⁻¹ * r * g)) * g⁻¹ := by group
           _ = g * ((g⁻¹ * r * g) * d4Six (GaloisField 3 1) i) * g⁻¹ := by rw [hc]
           _ = r * (g * d4Six (GaloisField 3 1) i * g⁻¹) := by group
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hrz, ← map_mul, ← map_mul, hcomm]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      change f (g * d4Six (GaloisField 3 1) i * g⁻¹) * z =
+        z * f (g * d4Six (GaloisField 3 1) i * g⁻¹)
+      rw [← hrz, ← map_mul, ← map_mul, hcomm]
   have hβ : ∀ i, MulAut.congr e α (d4Proj (GaloisField 3 1) g *
       d4Proj (GaloisField 3 1) (d4Six (GaloisField 3 1) i) * (d4Proj (GaloisField 3 1) g)⁻¹) =
       d4Proj (GaloisField 3 1) g * d4Proj (GaloisField 3 1) (d4Six (GaloisField 3 1) i) *

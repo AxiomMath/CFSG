@@ -404,12 +404,13 @@ private theorem ex3_A2_facts (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInde
   refine ⟨hlow, ?_⟩
   have hpv := CFSG.HardMathSupport.Foote.Coordinator.padicValNat_card_typeA_two q hv
     (by omega) (by omega)
+  rw [Nat.padicValNat_def] at hpv
   have hne : Nat.card (TauCeti.CFSGIndex.lie ⟨.A 2 q, hv⟩).Group ≠ 0 := by omega
   intro h27
   have h33 : 3 ^ 3 ∣ Nat.card (TauCeti.CFSGIndex.lie ⟨.A 2 q, hv⟩).Group := by
     norm_num
     exact h27
-  have := (padicValNat_dvd_iff_le hne).1 h33
+  have := (multiplicity_dvd_iff_le hne).1 h33
   omega
 
 private theorem ex3_U2_facts (q : TauCeti.PrimePower)
@@ -435,12 +436,13 @@ private theorem ex3_U2_facts (q : TauCeti.PrimePower)
   refine ⟨hlow, ?_⟩
   have hpv := CFSG.HardMathSupport.Foote.Coordinator.padicValNat_card_twistedA_two q hv
     (by omega) (by omega)
+  rw [Nat.padicValNat_def] at hpv
   have hne : Nat.card (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group ≠ 0 := by omega
   intro h27
   have h33 : 3 ^ 3 ∣ Nat.card (TauCeti.CFSGIndex.lie ⟨.twistedA 2 q, hv⟩).Group := by
     norm_num
     exact h27
-  have := (padicValNat_dvd_iff_le hne).1 h33
+  have := (multiplicity_dvd_iff_le hne).1 h33
   omega
 
 

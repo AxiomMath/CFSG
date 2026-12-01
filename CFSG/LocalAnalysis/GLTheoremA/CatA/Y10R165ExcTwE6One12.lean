@@ -499,7 +499,7 @@ theorem concl165Avoid_twE6_model {f p q : ℕ} {k : Type} [Field k] [Finite k] [
     ext i j
     have h := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) k =>
       (M : Matrix (Fin 2) (Fin 2) k) i j) hAB
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply] at h
     exact e.symm.injective h
   exact concl165Avoid_twE6_model_of_orderOf hf hk hj hp hp2 hq h hζ hζbar ht g hg hA hAmap

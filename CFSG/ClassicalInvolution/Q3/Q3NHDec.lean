@@ -155,7 +155,8 @@ theorem component_cases_exact {Φ : Set (Subgroup G)} (hΦ : SecData3 c Φ)
       by_contra hcon
       rw [not_nontrivial_iff_subsingleton] at hcon
       have : Subsingleton (↥((sectionQuotientHom hN).comp (D.hom i)).range ⧸
-          Subgroup.center ↥((sectionQuotientHom hN).comp (D.hom i)).range) := inferInstance
+          Subgroup.center ↥((sectionQuotientHom hN).comp (D.hom i)).range) :=
+        Quotient.instSubsingletonQuotient _
       exact (not_nontrivial_iff_subsingleton.mpr this) hsimple.toNontrivial
     exact (Group.IsSolvable.commutator_lt_top_of_nontrivial _).ne hq.1
   · exact absurd (hcomm y hy x hx).symm hxy

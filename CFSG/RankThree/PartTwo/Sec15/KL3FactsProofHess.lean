@@ -53,7 +53,7 @@ theorem inner_inf_centralizer_conj {X : Type*} [Group X] (hZ : Subgroup.center X
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map (MulAut.conj : X →* MulAut X)
 
 theorem card_centralizer_conj_dvd {X : Type*} [Group X] [Finite X]
     (hZ : Subgroup.center X = ⊥) (x : X) :

@@ -192,7 +192,7 @@ theorem eq_of_mulEquiv_sl2 [Finite F] {K : Type} [Field K] [Fintype K] [CharP K 
     refine ⟨θ.symm a, fun h1 => ha ?_⟩
     have hv : ∀ v, ((a : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v := fun v => by
       have := LinearMap.congr_fun h1 v
-      rwa [hρ, MulEquiv.apply_symm_apply, Module.End.one_apply] at this
+      rwa [hρ, MulEquiv.apply_symm_apply, one_apply_eq_self] at this
     have hM : ((a : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 :=
       Matrix.ext_of_mulVec_single fun i => by rw [hv, Matrix.one_mulVec]
     exact Subtype.ext (Units.ext hM)

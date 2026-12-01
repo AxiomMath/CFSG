@@ -133,7 +133,9 @@ theorem exists_card_eq_card_inf_centralizer_mul (hclass : commutator G ≤ Subgr
   have hker : f.ker = (Subgroup.centralizer {x}).subgroupOf H := by
     ext h
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      ← Subtype.val_inj, hf, Subgroup.coe_one, commutatorElement_eq_one_iff_mul_comm, eq_comm]
+      ← Subtype.val_inj, hf, Subgroup.coe_one, commutatorElement_eq_one_iff_mul_comm,
+      commute_iff_eq]
+    exact eq_comm
   have h1 := Subgroup.relIndex_mul_card (H := Subgroup.centralizer {x}) (K := H)
   rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, inf_comm] at h1
   refine ⟨f.range.map (Subgroup.center G).subtype, ?_, ?_, ?_, ?_⟩

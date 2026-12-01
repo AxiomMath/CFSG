@@ -34,7 +34,7 @@ theorem code_one : code 1 = 3 := by decide
 theorem code_zero : code 0 = 0 := by decide
 
 theorem code_uncode {c : Nat} (h : c < 9) : code (uncode c) = c := by
-  unfold code uncode
+  unfold CFSG.LieType.Multipliers.U43.code uncode
   simp only [ZMod.val_natCast]
   omega
 

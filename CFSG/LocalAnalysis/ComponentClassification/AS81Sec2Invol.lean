@@ -136,7 +136,8 @@ theorem θ_fst_H {h : G} (hh : h ∈ H) : (θ ⟨h, H_le_K hh⟩).1 = 1 := by
     rw [this]
     rfl
   have hnorm : (ρ.ker.map C.φ).Normal := (MonoidHom.normal_ker ρ).map C.φ C.surj
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (ρ.ker.map C.φ) with h0 | h0
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  rcases hnorm.eq_bot_or_eq_top with h0 | h0
   · exfalso
     rw [Subgroup.map_eq_bot_iff] at h0
     have h1 := Subgroup.index_dvd_of_le h0

@@ -203,7 +203,7 @@ private theorem commOf_le_bot_of_perfect {L : Subgroup (MulAut W)} (hL : commuta
           _ = (h : MulAut W) u * u⁻¹ * ((g : MulAut W) u * u⁻¹) := by
               rw [map_mul, e]; group
           _ = (g : MulAut W) u * u⁻¹ * ((h : MulAut W) u * u⁻¹) := mul_comm _ _ }
-  have hker : commutator ↥L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hL] at hker
   have : f ⟨l, hl⟩ = 1 := hker (Subgroup.mem_top _)
   exact Subgroup.mem_bot.mpr this

@@ -47,7 +47,7 @@ private theorem T_phi (hc : Ctx M Q Z B) (AM : Smith81.Smith23E1.ActionModel M Q
       ⁅x, (m : G)⁆ * ((m : G) * (x * v * x⁻¹) * (m : G)⁻¹) * ⁅x, (m : G)⁆⁻¹ := by
     rw [commutatorElement_def]; group
   rw [← AM.φ_π m v hv, ← hπ _ hmvQ, e, AM.φ_π ⟨⁅x, (m : G)⁆, hc.Q_le_H0 h⟩ _ hmxvQ, hq1,
-    LinearEquiv.coe_one, id_eq, AM.φ_π m _ hxvQ, hπ v hv]
+    FunLike.coe_one_eq_id, id_eq, AM.φ_π m _ hxvQ, hπ v hv]
 
 private theorem sigma_eq (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
     {x : G} (hx : x ∈ M) {σ : AM.K ≃+* AM.K} {T : AM.M₀.E ≃+ AM.M₀.E}
@@ -111,7 +111,7 @@ theorem Sec108Data.exists_root_of_twoElt (D : Sec108Data hc t Y) {x : G} (hx : x
     | zero => intro u _; simp
     | succ j ih =>
       intro u hu
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hcU u hu, map_smul, ih u hu, smul_smul,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hcU u hu, map_smul, ih u hu, smul_smul,
         pow_succ, mul_comm]
   obtain ⟨e₀, he₀⟩ : ∃ e₀, D.nu AM e₀ ≠ 0 := by
     by_contra h
@@ -120,7 +120,7 @@ theorem Sec108Data.exists_root_of_twoElt (D : Sec108Data hc t Y) {x : G} (hx : x
   have hc1 : c = 1 := by
     have h1 : AM.φ (m ^ 2 ^ k) = 1 := (AM.φ_ker _).mpr (by simpa [hm] using h2)
     have h2' := hpow (2 ^ k) (D.nu AM e₀) (LinearMap.mem_range_self _ _)
-    rw [h1, LinearEquiv.coe_one, id_eq] at h2'
+    rw [h1, FunLike.coe_one_eq_id, id_eq] at h2'
     refine eq_one_of_pow_two_pow (k := k) (smul_left_injective AM.K he₀ ?_)
     simp only [one_smul]
     exact h2'.symm

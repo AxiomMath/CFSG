@@ -200,7 +200,7 @@ theorem blockSpecialLinear_free_le_centralizer :
   rw [mem_centralizer_mat_iff]
   refine ⟨P.blockDiag_le_parabolic (P.blockSpecialLinear_free_le_blockDiag hB), fun x y => ?_⟩
   rw [hB _ _ (Or.inl (P.w_not_mem_free x)), hB _ _ (Or.inl (P.u_not_mem_free x))]
-  simp only [one_apply, P.w_injective.eq_iff, P.u_injective.eq_iff]
+  simp only [Matrix.one_apply, P.w_injective.eq_iff, P.u_injective.eq_iff]
 
 theorem submatrix_u_leviOneHom (a : SpecialLinearGroup (Fin k) K) :
     (P.leviOneHom K a : Matrix (Fin n) (Fin n) K).submatrix P.u P.u = a := by

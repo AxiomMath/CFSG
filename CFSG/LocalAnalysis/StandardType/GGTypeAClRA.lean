@@ -196,7 +196,7 @@ private theorem tara_map_primaryComponent_le {N : ℕ} {K : Type} [Field K]
   have hPx' : (↑P : Module.End K (Fin N → K)) (x v) =
       (c : K) • (x ((↑P : Module.End K (Fin N → K)) v)) := by
     have := congrArg (fun T : Module.End K (Fin N → K) => T v) hPx
-    simpa only [Module.End.mul_apply, LinearMap.smul_apply] using this
+    simpa only [mul_apply_eq_comp, LinearMap.smul_apply] using this
   have hxPv : x ((↑P : Module.End K (Fin N → K)) v) =
       (c : K)⁻¹ • ((↑P : Module.End K (Fin N → K)) (x v)) := by
     rw [hPx', smul_smul, inv_mul_cancel₀ c.ne_zero, one_smul]
@@ -209,7 +209,7 @@ private theorem tara_map_primaryComponent_le {N : ℕ} {K : Type} [Field K]
           ((c : K)⁻¹ * ε) • ((↑P : Module.End K (Fin N → K)) v) := by
         simp only [Polynomial.aeval_X, Polynomial.aeval_C, map_sub, map_mul,
           Algebra.algebraMap_eq_smul_one, LinearMap.sub_apply, LinearMap.smul_apply,
-          Module.End.one_apply, smul_mul_assoc, one_mul, smul_smul]
+          one_apply_eq_self, smul_mul_assoc, one_mul, smul_smul]
     _ = (c : K)⁻¹ • ((↑P : Module.End K (Fin N → K)) (x v)) -
           ((c : K)⁻¹ * ε) • ((↑P : Module.End K (Fin N → K)) v) := by rw [hxPv]
     _ = (c : K)⁻¹ • ((↑P : Module.End K (Fin N → K)) (ε • v)) -
@@ -253,8 +253,8 @@ private theorem tara_c_eq_one {N : ℕ} {K : Type} [Field K] [Finite K]
           (glA B : Module.End K (Fin N → K)) w.1 := congrArg Subtype.val h
       have h3 : v.1 = w.1 := by
         have h4 := congrArg (fun z => (↑((glA B)⁻¹) : Module.End K (Fin N → K)) z) h2
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, Units.inv_mul,
-          Module.End.one_apply, Module.End.one_apply] at h4
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Units.inv_mul,
+          one_apply_eq_self, one_apply_eq_self] at h4
         exact h4
       exact Subtype.ext h3
     exact LinearMap.finrank_le_finrank_of_injective (f := φ) hφinj
@@ -543,13 +543,13 @@ private theorem tara_primaryCount_of_core : GGRAPrimaryCount := by
             ((glA ((scalarElement c hc : SpecialLinearGroup (Fin N) K) : GL (Fin N) K) :
               Module.End K (Fin N → K)) v) := by
         rw [hτ'eq]
-        simp only [map_mul, Units.val_mul, Module.End.mul_apply]
+        simp only [map_mul, Units.val_mul, mul_apply_eq_comp]
       have hinj : Function.Injective (glA (τ : GL (Fin N) K) : Module.End K (Fin N → K)) := by
         intro a b hab
         have h := congrArg (fun w => (↑((glA (τ : GL (Fin N) K))⁻¹) :
           Module.End K (Fin N → K)) w) hab
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, Units.inv_mul,
-          Module.End.one_apply, Module.End.one_apply] at h
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Units.inv_mul,
+          one_apply_eq_self, one_apply_eq_self] at h
         exact h
       rw [h2] at h1
       exact hinj (h1.trans (hUgood τ τ.2 v hv).symm)

@@ -188,7 +188,7 @@ theorem even_F4_canonical_exceptional_full_centralizer
       (F4_Ree_fixed_group_odd_core_including_field_two m K hK).1
   have hcentη : ∀ (g : C) (k : ℕ), MulAut.conj g * φ ^ k ∈ Subgroup.centralizer {η} ↔ g ∈ Γ := by
     intro g k
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hmemΓ]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hmemΓ]
     have hφη : φ ^ k * η = η * φ ^ k := by rw [hη, ← pow_add, ← pow_add, add_comm]
     constructor
     · intro h
@@ -221,7 +221,7 @@ theorem even_F4_canonical_exceptional_full_centralizer
   have hαΓ : ∀ α ∈ Subgroup.centralizer {η}, ∀ g ∈ Γ, α g ∈ Γ := by
     intro α hα g hg
     rw [← hmemΓ] at hg ⊢
-    have h := Subgroup.mem_centralizer_singleton_iff.1 hα
+    have h := (Subgroup.mem_centralizer_singleton_iff.1 hα).eq
     rw [← MulAut.mul_apply, ← h, MulAut.mul_apply, hg]
   have hNn : (N.subgroupOf (Subgroup.centralizer {η})).Normal := by
     refine ⟨fun n hn α => ?_⟩
@@ -233,7 +233,7 @@ theorem even_F4_canonical_exceptional_full_centralizer
   have hηN : η ∈ Subgroup.centralizer (N : Set (MulAut C)) := by
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨g, hg, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hNle ⟨g, hg, rfl⟩)
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hNle ⟨g, hg, rfl⟩)).eq
   have hcent : Subgroup.centralizer (N : Set (MulAut C)) ⊓ Subgroup.centralizer {η} =
       Subgroup.zpowers η := by
     refine le_antisymm (fun α hα => ?_) ?_
@@ -336,7 +336,7 @@ theorem even_F4_canonical_exceptional_full_centralizer
       · rw [h0]
         exact Subgroup.mem_zpowers η
     · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_inf.2 ⟨hηN, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
+      exact Subgroup.mem_inf.2 ⟨hηN, Subgroup.mem_centralizer_singleton_iff.2 (Commute.refl η)⟩
   exact ⟨fun g => hmemΓ g, rfl, ⟨e, he⟩, hoddN, hexpr, hNle, hNn, hcent⟩
 
 end CFSG.LieType.Ree.ReeTag

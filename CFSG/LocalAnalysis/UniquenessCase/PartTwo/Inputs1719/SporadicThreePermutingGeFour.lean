@@ -288,7 +288,7 @@ theorem k_SporadicThreePermutingGe_four_holds : K_SporadicThreePermutingGe 4 := 
     have h1 : Nat.card (Subgroup.center ↥K) ∣ 1 := hdvd
     exact exists_permutes_of_indexNinePackage CFSG.Sporadic.Ly.ly_index_nine_package
         ((((QuotientGroup.quotientMulEquivOfEq (hZ1 (Nat.dvd_one.mp h1))).trans QuotientGroup.quotientBot).symm.trans e).trans
-            CFSG.Sporadic.Ly.lyEquivJ) hSyl
+            (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)) hSyl
   by_cases hB : s = .B
   · subst hB
     have h2 : Nat.card (Subgroup.center ↥K) ∣ 2 := hdvd

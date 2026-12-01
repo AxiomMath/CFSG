@@ -113,7 +113,7 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
   have hfix : ∀ x ∈ P, (x : W →ₗ[F] W) e = e := by
     intro x hx
     have h1 := LinearMap.congr_fun (congrArg Units.val (congrArg Subtype.val (htc ⟨x, hx⟩))) f
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply] at h1
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp] at h1
     rw [htz, htz, map_add, map_smul, hef, one_smul] at h1
     have hxe : (x : W →ₗ[F] W) e = B e ((x : W →ₗ[F] W) f) • e := add_left_cancel h1
     set c := B e ((x : W →ₗ[F] W) f) with hc
@@ -123,13 +123,13 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ x k, Units.val_mul, Module.End.mul_apply, hxe, map_smul, ih, smul_smul,
+        rw [pow_succ x k, Units.val_mul, mul_apply_eq_comp, hxe, map_smul, ih, smul_smul,
           ← pow_succ' c k]
     obtain ⟨k, hk⟩ := hP.1 ⟨x, hx⟩
     have hk' : x ^ (2 ^ k) = 1 := congrArg Subtype.val hk
     have hc2 : c ^ (2 ^ k) = 1 := by
       have h2 := hpow (2 ^ k)
-      rw [hk', Units.val_one, Module.End.one_apply] at h2
+      rw [hk', Units.val_one, one_apply_eq_self] at h2
       have h3 : (c ^ (2 ^ k) - 1) • e = 0 := by rw [sub_smul, one_smul, ← h2, sub_self]
       exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right he0)
     have hc0 : c ≠ 0 := by
@@ -138,8 +138,8 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
       apply he0
       have h2 : ((x⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W)
           ((x : W →ₗ[F] W) e) = e := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]
       rw [hxe, map_zero] at h2
       exact h2.symm
     have hc1 : c = 1 := by
@@ -169,14 +169,14 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
         exact h2
       have hxinv : x⁻¹ = x * (t : LinearMap.GeneralLinearGroup F W) :=
         inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, h1', htt])
-      rw [hxinv, Units.val_mul, Module.End.mul_apply, htz, mem_axisPerp.1 hY, zero_smul,
+      rw [hxinv, Units.val_mul, mul_apply_eq_comp, htz, mem_axisPerp.1 hY, zero_smul,
         add_zero]
   have hD : ∀ x : P, ((x : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f - f ∈ axisPerp B e :=
     fun x => sub_mem_axisPerp (hstab x x.2) f
   have hmul_t : ∀ a : P, (((a * t : P) : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f =
       ((a : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f + e := by
     intro a
-    rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, htz, map_add, map_smul, hef,
+    rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, htz, map_add, map_smul, hef,
       one_smul, hfix _ a.2]
   let δ : P ⧸ center P → axisQuot B e :=
     Quotient.lift (fun x : P => displacement B e f ⟨x, hstab x x.2⟩) (by
@@ -225,7 +225,7 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
       group
     have hxyf : a (c f) = c (a f) + (b.val : F) • e := by
       have h1 := LinearMap.congr_fun (congrArg Units.val (congrArg Subtype.val hxy)) f
-      simp only [Subgroup.coe_mul, Subgroup.coe_pow, Units.val_mul, Module.End.mul_apply] at h1
+      simp only [Subgroup.coe_mul, Subgroup.coe_pow, Units.val_mul, mul_apply_eq_comp] at h1
       rw [← ha, ← hc] at h1
       rw [h1, ht, transvection_pow_apply he b, B_e_apply (hstab _ y.2),
         B_e_apply (hstab _ x.2), hef, mul_one]
@@ -320,7 +320,7 @@ theorem unitary_extraspecial_central_transvection_width_and_equality {F : Type*}
           ((x : W →ₗ[F] W) f - f +
             (((y : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f - f)) := by
       rw [hz', map_sub, map_sub, map_smul, hfix x hx, Subgroup.coe_mul, Units.val_mul,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
       abel
     rw [hval]
     exact hxy

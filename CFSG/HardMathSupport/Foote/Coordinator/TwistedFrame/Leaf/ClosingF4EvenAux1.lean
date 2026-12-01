@@ -133,9 +133,8 @@ variable {L : Type} [Field L] [CharP L 2]
 theorem w_smul_deg1 : ∀ β ∈ rootFinset Tag.F4, β 0 = 1 → wF4 • β ∈ rootFinset Tag.F4 ∧
     (wF4 • β) 0 = 1 := by
   intro β hβ h1
-  have e : wF4 • β = TwClass.wordF4.foldr (reflect Tag.F4) β :=
-    wordProd_smul_eq_foldr Tag.F4 TwClass.wordF4 β
-  rw [e]
+  rw [show wF4 • β = TwClass.wordF4.foldr (reflect Tag.F4) β from
+    wordProd_smul_eq_foldr Tag.F4 TwClass.wordF4 β]
   revert β
   decide +kernel
 

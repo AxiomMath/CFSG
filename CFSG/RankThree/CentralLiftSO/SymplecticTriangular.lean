@@ -31,13 +31,13 @@ theorem conj_apply_of_isLinePerm {ι : Type*} [Fintype ι] [DecidableEq ι] {g :
   have h1 : ((g⁻¹ : GL ι k) : Matrix ι ι k) b (σ b) = ((g : Matrix ι ι k) (σ b) b)⁻¹ := by
     have hmul : (((g⁻¹ : GL ι k) : Matrix ι ι k) * (g : Matrix ι ι k)) b b = 1 := by
       rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
-    rw [mul_apply, Finset.sum_eq_single (σ b)] at hmul
+    rw [Matrix.mul_apply, Finset.sum_eq_single (σ b)] at hmul
     · exact eq_inv_of_mul_eq_one_left hmul
     · intro c _ hc
       rw [hg.apply_eq_zero (x := b) (y := c) hc, mul_zero]
     · simp
-  rw [mul_apply, Finset.sum_eq_single b]
-  · rw [mul_apply, Finset.sum_eq_single a, h1]
+  rw [Matrix.mul_apply, Finset.sum_eq_single b]
+  · rw [Matrix.mul_apply, Finset.sum_eq_single a, h1]
     · intro c _ hca
       rw [hg.apply_eq_zero (x := c) (y := σ a) (fun h => hca (σ.injective h).symm), zero_mul]
     · simp
@@ -142,7 +142,7 @@ theorem mul_apply_of_adjacent {g h : StatedSp r k} (hg : g ∈ unipotent r k)
   obtain ⟨hg1, hg2⟩ := mem_unipotent_iff_flag.1 hg
   obtain ⟨hh1, hh2⟩ := mem_unipotent_iff_flag.1 hh
   have hne : a ≠ b := fun e => by rw [e] at hab; omega
-  rw [Subgroup.coe_mul, Units.val_mul, mul_apply, Finset.sum_eq_add a b hne]
+  rw [Subgroup.coe_mul, Units.val_mul, Matrix.mul_apply, Finset.sum_eq_add a b hne]
   · rw [hg2, one_mul, hh2, mul_one, add_comm]
   · intro c _ hc
     have hfo : (flagOrder r c : ℕ) ≠ flagOrder r a := fun e => hc.1 (flagOrder_injective_val e)
@@ -165,7 +165,7 @@ theorem inv_apply_of_adjacent {g : StatedSp r k} (hg : g ∈ unipotent r k) {a b
 
 theorem mul_apply_last {A : Matrix (Fin r) (Fin r) k} (hA : IsUnitriangular A)
     (C : Matrix (Fin r) (Fin r) k) {i : Fin r} (h : ¬i.val + 1 < r) : (A * C) i i = C i i := by
-  rw [mul_apply, Finset.sum_eq_single i]
+  rw [Matrix.mul_apply, Finset.sum_eq_single i]
   · rw [hA.2 i, one_mul]
   · intro j _ hji
     have hlt : j < i := by
@@ -252,7 +252,7 @@ theorem etaS_of_not_lt {i : Fin r} (h : ¬i.val + 1 < r) : etaS k i = lam i :=
 theorem vSL_add (a b : k) : vSL (a + b) = vSL a * vSL b := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem vSL_zero : vSL (0 : k) = 1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
@@ -279,7 +279,7 @@ theorem fromBlocks_one_add_single (i j i' j' : Fin r) (c d : k) :
     fromBlocks (1 + single i j c) 0 0 (1 + single i' j' d) =
       (1 + single (Sum.inl i) (Sum.inl j) c + single (Sum.inr i') (Sum.inr j') d :
         Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) := by
-  ext (x | x) (y | y) <;> simp [single_apply, one_apply]
+  ext (x | x) (y | y) <;> simp [Matrix.single_apply, Matrix.one_apply, Fin.ext_iff]
 
 theorem coe_etaS_uSL_of_lt {i : Fin r} (h : i.val + 1 < r) (t : k) :
     (((etaS k i (uSL t) : StatedSp r k) : GL (Fin r ⊕ Fin r) k) :
@@ -421,7 +421,7 @@ theorem apply_inr_succ_inr {X : StatedSp r k} (hX : X ∈ unipotent r k) {i : Fi
   have hinv := hA.inv
   have hmul : (A * A⁻¹) i j = 0 := by
     rw [mul_nonsing_inv A hA.isUnit_det, one_apply_ne (succ_ne h)]
-  rw [mul_apply, Finset.sum_eq_add i j hij.ne] at hmul
+  rw [Matrix.mul_apply, Finset.sum_eq_add i j hij.ne] at hmul
   · rw [hA.2 i, one_mul, hinv.2 j, mul_one] at hmul
     linear_combination hmul
   · intro l _ hl
@@ -719,7 +719,7 @@ theorem xPlus_mul_sLift (i : Fin r) {t : k} (ht : t ≠ 0) :
     refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
     simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_sl2W, coe_sl2Diag,
       Units.val_mk0, Units.val_inv_eq_inv_val]
-    fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, ht]
+    fin_cases x <;> fin_cases y <;> simp [ht]
   rw [sLift_eq_etaSLift, xPlus, xMinus, dLift, xPlus, ← map_mul, h2, map_mul, map_mul]
 
 end LiftDefs

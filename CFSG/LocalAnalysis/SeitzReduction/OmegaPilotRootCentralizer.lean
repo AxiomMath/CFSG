@@ -69,7 +69,7 @@ theorem centralizer_rootPairElt [Finite K] [CharP K 2] (hQ : (polarBilin Q).Nond
   apply le_antisymm
   · intro x hx
     obtain ⟨X, rfl⟩ := projHom_surjective Q x
-    have hc := mem_centralizer_singleton_iff.mp hx
+    have hc := (mem_centralizer_singleton_iff.mp hx).eq
     rw [rootPairElt, ← map_mul, ← map_mul] at hc
     have hc' := congrArg Subtype.val (projHom_injective hQ' hc)
     simp only [Subgroup.coe_mul] at hc'
@@ -82,13 +82,15 @@ theorem centralizer_rootPairElt [Finite K] [CharP K 2] (hQ : (polarBilin Q).Nond
     exact mem_map_of_mem _ hmem'
   · refine sup_le ?_ ?_
     · rintro _ ⟨Y, hY, rfl⟩
-      have h := mem_centralizer_singleton_iff.mp (rootRadical_le_centralizer (mem_subgroupOf.mp hY))
-      rw [mem_centralizer_singleton_iff, rootPairElt, ← map_mul, ← map_mul]
+      have h :=
+        (mem_centralizer_singleton_iff.mp (rootRadical_le_centralizer (mem_subgroupOf.mp hY))).eq
+      rw [mem_centralizer_singleton_iff, rootPairElt, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext h
     · rintro _ ⟨Y, hY, rfl⟩
-      have h := mem_centralizer_singleton_iff.mp (rootLevi_le_centralizer (mem_subgroupOf.mp hY))
-      rw [mem_centralizer_singleton_iff, rootPairElt, ← map_mul, ← map_mul]
+      have h :=
+        (mem_centralizer_singleton_iff.mp (rootLevi_le_centralizer (mem_subgroupOf.mp hY))).eq
+      rw [mem_centralizer_singleton_iff, rootPairElt, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext h
 

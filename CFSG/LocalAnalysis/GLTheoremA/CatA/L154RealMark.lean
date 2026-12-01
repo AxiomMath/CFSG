@@ -150,8 +150,8 @@ theorem l154_realizedMarking_of_split {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f) 
       A ∈ Subgroup.normalizer ((LargeEvenSLGroup (Fin (m + 1)) ↥K : Subgroup _) :
         Set (GL (Fin (m + 1)) ↥K)) := fun A _ => by
     rw [Subgroup.mem_normalizer_iff]
-    exact fun h => ⟨fun hh => Subgroup.Normal.conj_mem inferInstance h hh A, fun hh => by
-      simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ hh A⁻¹⟩
+    exact fun h => ⟨fun hh => Subgroup.Normal.conj_mem h hh A, fun hh => by
+      simpa [mul_assoc] using Subgroup.Normal.conj_mem _ hh A⁻¹⟩
   obtain ⟨hcomm, hsimple, hnonab, θ, hθ⟩ := l154_exists_realized_of_cover (by omega) hnorm
     (slSubfieldIncl K (m + 1)) (fun h => rfl) W hR (largeEvenSL_isPerfect (by omega))
     (largeEvenSL_center_eq (by omega)) hker hqs

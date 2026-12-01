@@ -1,5 +1,6 @@
 module
 
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -17,10 +18,10 @@ theorem ker_sup_eq_of_normalizer
   intro x hx
   obtain ⟨hx_sup, hx_ker⟩ := Subgroup.mem_inf.mp hx
   obtain ⟨p, hp, q, hq, hxpq⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (Subgroup.mem_sup_of_right_le_normalizer_left
       (H := P) (K := Q) hnorm).1 hx_sup
   have hxker : f x = 1 := MonoidHom.mem_ker.mp hx_ker
-  rw [hxpq] at hxker ⊢
+  rw [← hxpq] at hxker ⊢
   rw [map_mul] at hxker
   have hpP : f p ∈ P.map f := ⟨p, hp, rfl⟩
   have hqQ : f q ∈ Q.map f := ⟨q, hq, rfl⟩

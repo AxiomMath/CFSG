@@ -32,11 +32,11 @@ theorem firstRowFix_stable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     have h := embedSucc_conj_mem_firstRow m F a⁻¹ hs
     simpa [map_inv] using h
   calc ρ s (ρ (embedSucc m F a) w)
-        = ρ (s * embedSucc m F a) w := by rw [map_mul, Module.End.mul_apply]
+        = ρ (s * embedSucc m F a) w := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ ((embedSucc m F a) * ((embedSucc m F a)⁻¹ * s * embedSucc m F a)) w := by
           group
     _ = ρ (embedSucc m F a) (ρ ((embedSucc m F a)⁻¹ * s * embedSucc m F a) w) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
     _ = ρ (embedSucc m F a) w := by rw [hw _ hnorm]
 
 omit [Finite F] in
@@ -58,13 +58,13 @@ theorem lastColFix_stable {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     have h := embedCastSucc_conj_mem_lastCol m F a⁻¹ hs
     simpa [map_inv] using h
   calc ρ s (ρ (embedCastSucc m F a) w)
-        = ρ (s * embedCastSucc m F a) w := by rw [map_mul, Module.End.mul_apply]
+        = ρ (s * embedCastSucc m F a) w := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ ((embedCastSucc m F a) *
           ((embedCastSucc m F a)⁻¹ * s * embedCastSucc m F a)) w := by
           group
     _ = ρ (embedCastSucc m F a)
           (ρ ((embedCastSucc m F a)⁻¹ * s * embedCastSucc m F a) w) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
     _ = ρ (embedCastSucc m F a) w := by rw [hw _ hnorm]
 
 omit [Finite F] in

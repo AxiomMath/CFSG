@@ -22,7 +22,8 @@ theorem isSimpleGroup_of_isAlt {B : Subgroup G} (h : IsAlt 5 ↥B) : IsSimpleGro
   have : Nontrivial ↥B := Finite.one_lt_card_iff_nontrivial.mp (by
     rw [card_eq_sixty ⟨a⟩]
     norm_num)
-  exact IsSimpleGroup.isSimpleGroup_of_surjective a.symm.toMonoidHom a.symm.surjective
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  exact a.isSimpleGroup
 
 theorem eq_of_card_sup_eq [Finite G] {B₁ B₂ : Subgroup G}
     (h₁ : Nat.card ↥(B₁ ⊔ B₂) = Nat.card B₁) (h₂ : Nat.card ↥(B₁ ⊔ B₂) = Nat.card B₂) :

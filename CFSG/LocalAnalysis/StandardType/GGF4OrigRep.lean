@@ -24,7 +24,7 @@ theorem exists_f4Rep {W : Type} [Group W] (cs : CoxeterSystem CoxeterMatrix.F₄
            ρ := rho4.comp Φ.toMonoidHom
            inj := hinj
            hs := hs
-           gen := cs.subgroup_closure_range_simple }, fun _ => rfl⟩
+           gen := cs.subgroupClosure_range_simple }, fun _ => rfl⟩
 
 theorem F4Rep.isRefl_iff {W : Type} [Group W] {cs : CoxeterSystem CoxeterMatrix.F₄ W}
     {R : F4Rep W} (hRs : ∀ i, R.s i = cs.simple i) {t : W} : R.IsRefl t ↔ cs.IsReflection t := by

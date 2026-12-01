@@ -16,7 +16,7 @@ include h
 
 omit [Finite G] h in
 theorem mem_centralizer_iff_conj {x : G} : x ∈ centralizer ({t} : Set G) ↔ x * t * x⁻¹ = t := by
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, mul_inv_eq_iff_eq_mul]
 
 omit [Finite G] in
 theorem conj_z_of_normalizer {g : G} (hg : g ∈ normalizer (secTwoR t u : Set G)) :

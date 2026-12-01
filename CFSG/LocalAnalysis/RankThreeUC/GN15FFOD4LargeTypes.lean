@@ -64,12 +64,12 @@ theorem chi_eq_of_dC {k W W' : Type*} [Field k] [AddCommGroup W] [Module k W] [A
     ∀ x ∈ (chevDatum τ K 2 hw).H, χ x = χ' x := by
   have hχ1 : χ 1 = 1 := by
     have h1 : ρ (1 : adjointGroup τ K) y = χ 1 • y := ht.2.2.1 1 (Subgroup.one_mem _)
-    rw [map_one, Module.End.one_apply] at h1
+    rw [map_one, one_apply_eq_self] at h1
     have h2 : (1 : k) • y = χ 1 • y := by rw [one_smul, ← h1]
     exact (smul_left_injective k ht.2.1 h2).symm
   have hχ1' : χ' 1 = 1 := by
     have h1 : ρ' (1 : adjointGroup τ K) y' = χ' 1 • y' := ht'.2.2.1 1 (Subgroup.one_mem _)
-    rw [map_one, Module.End.one_apply] at h1
+    rw [map_one, one_apply_eq_self] at h1
     have h2 : (1 : k) • y' = χ' 1 • y' := by rw [one_smul, ← h1]
     exact (smul_left_injective k ht'.2.1 h2).symm
   have hχmul : ∀ a ∈ (chevDatum τ K 2 hw).H, ∀ b ∈ (chevDatum τ K 2 hw).H,
@@ -77,7 +77,7 @@ theorem chi_eq_of_dC {k W W' : Type*} [Field k] [AddCommGroup W] [Module k W] [A
     intro a ha b hb
     have h1 : ρ (a * b) y = χ (a * b) • y := ht.2.2.1 _ (mul_mem ha hb)
     have h2 : ρ (a * b) y = (χ a * χ b) • y := by
-      rw [map_mul, Module.End.mul_apply, ht.2.2.1 b hb, map_smul,
+      rw [map_mul, mul_apply_eq_comp, ht.2.2.1 b hb, map_smul,
         ht.2.2.1 a ha, smul_smul, mul_comm]
     exact smul_left_injective k ht.2.1 (h1.symm.trans h2)
   have hχmul' : ∀ a ∈ (chevDatum τ K 2 hw).H, ∀ b ∈ (chevDatum τ K 2 hw).H,
@@ -85,7 +85,7 @@ theorem chi_eq_of_dC {k W W' : Type*} [Field k] [AddCommGroup W] [Module k W] [A
     intro a ha b hb
     have h1 : ρ' (a * b) y' = χ' (a * b) • y' := ht'.2.2.1 _ (mul_mem ha hb)
     have h2 : ρ' (a * b) y' = (χ' a * χ' b) • y' := by
-      rw [map_mul, Module.End.mul_apply, ht'.2.2.1 b hb, map_smul,
+      rw [map_mul, mul_apply_eq_comp, ht'.2.2.1 b hb, map_smul,
         ht'.2.2.1 a ha, smul_smul, mul_comm]
     exact smul_left_injective k ht'.2.1 (h1.symm.trans h2)
   have hχinv : ∀ a ∈ (chevDatum τ K 2 hw).H, χ a⁻¹ = (χ a)⁻¹ := by
@@ -119,7 +119,7 @@ private theorem chi_eq_one_of_dC {k W : Type*} [Field k] [AddCommGroup W] [Modul
     ∀ x ∈ (chevDatum τ K 2 hw).H, χ x = 1 := by
   have hχ1 : χ 1 = 1 := by
     have h1 : ρ (1 : adjointGroup τ K) y = χ 1 • y := ht.2.2.1 1 (Subgroup.one_mem _)
-    rw [map_one, Module.End.one_apply] at h1
+    rw [map_one, one_apply_eq_self] at h1
     have h2 : (1 : k) • y = χ 1 • y := by rw [one_smul, ← h1]
     exact (smul_left_injective k ht.2.1 h2).symm
   have hχmul : ∀ a ∈ (chevDatum τ K 2 hw).H, ∀ b ∈ (chevDatum τ K 2 hw).H,
@@ -127,7 +127,7 @@ private theorem chi_eq_one_of_dC {k W : Type*} [Field k] [AddCommGroup W] [Modul
     intro a ha b hb
     have h1 : ρ (a * b) y = χ (a * b) • y := ht.2.2.1 _ (mul_mem ha hb)
     have h2 : ρ (a * b) y = (χ a * χ b) • y := by
-      rw [map_mul, Module.End.mul_apply, ht.2.2.1 b hb, map_smul,
+      rw [map_mul, mul_apply_eq_comp, ht.2.2.1 b hb, map_smul,
         ht.2.2.1 a ha, smul_smul, mul_comm]
     exact smul_left_injective k ht.2.1 (h1.symm.trans h2)
   have hχinv : ∀ a ∈ (chevDatum τ K 2 hw).H, χ a⁻¹ = (χ a)⁻¹ := by
@@ -583,7 +583,7 @@ theorem d4_type_bound [Module.Finite k V] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.car
     have hne : xC .D4 K (0 : Fin 4) (1 : Kˣ) ≠ 1 := xC_ne_one (τ := .D4) (0 : Fin 4) 1
     refine hne (hinj ?_)
     ext w
-    rw [map_one, Module.End.one_apply, htriv]
+    rw [map_one, one_apply_eq_self, htriv]
   by_cases hJe : ∃ e ∈ ({0, 1, 3} : Finset (Fin 4)), J = Finset.univ.erase e
   · obtain ⟨e, he, hJ⟩ := hJe
     have htJ : IsChevType .D4 K 2 hw ρ y χ (Finset.univ.erase e) := hJ ▸ ht

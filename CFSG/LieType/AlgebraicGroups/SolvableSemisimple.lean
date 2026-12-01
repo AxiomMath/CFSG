@@ -20,14 +20,13 @@ theorem exists_unipotentRadical_conj_of_pow_eq_one_of_torus_section
     {n : ℕ} (hn : (n : k) ≠ 0) (s : WithConv (H →ₐ[k] k)) (hs : s ^ n = 1) :
     ∃ u : WithConv (FiniteTypeCommHopfAlgCat.unipotentRadical H →ₐ[k] k),
       unipotentRadicalPointsHom H u * s * (unipotentRadicalPointsHom H u)⁻¹ =
-        AlgHom.mapDomain j (AlgHom.mapDomain p s) := by
+        BialgHom.mapDomain j (BialgHom.mapDomain p s) := by
   let U := CommHopfAlgCat.quotientPointsSubgroup H.obj
     (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal H) (CommAlgCat.of k k)
-  let π := AlgHom.mapDomain (A := k) p
-  let σ := AlgHom.mapDomain (A := k) j
+  let π := BialgHom.mapDomain (A := k) p
+  let σ := BialgHom.mapDomain (A := k) j
   have hsec : π.comp σ = MonoidHom.id _ := by
-    rw [← AlgHom.mapDomain_comp, hj]
-    rfl
+    rw [← BialgHom.mapDomain_comp, hj, BialgHom.mapDomain_id]
   have hker : U = π.ker := by
     have h := CommHopfAlgCat.quotientPointsSubgroup_kernelHopfIdeal_eq_ker_mapPointsFunctor
       (_root_.CommHopfAlgCat.ofHom p) (CommAlgCat.of k k)
@@ -75,12 +74,13 @@ theorem exists_unipotentRadical_conj_of_pow_eq_one_of_torus_section
   obtain ⟨u, hu⟩ := CFSG.GroupTheory.exists_conj_of_mul_inv_mem_of_finite_actor U hpow φ ψ hcong
   have h := hu ⟨s, Subgroup.mem_zpowers s⟩
   change (u : WithConv (H →ₐ[k] k)) * s * (u : WithConv (H →ₐ[k] k))⁻¹ =
-    AlgHom.mapDomain j (AlgHom.mapDomain p s) at h
+    BialgHom.mapDomain j (BialgHom.mapDomain p s) at h
   obtain ⟨q,hq⟩ := u.2
   have hiq : CommHopfAlgCat.quotientPointsHom H.obj
       (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal H) (CommAlgCat.of k k) q =
       unipotentRadicalPointsHom H q := by
-    rw [unipotentRadicalPointsHom, FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap_def]
+    rw [unipotentRadicalPointsHom, BialgHom.mapDomain_apply,
+      FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap_def]
     exact CommHopfAlgCat.quotientPointsHom_apply _ _ _ q
   exact ⟨q,by simpa only [← hq, hiq] using h⟩
 
@@ -93,14 +93,14 @@ theorem exists_unipotentRadical_conj_of_pow_eq_one_of_solvable
       ∃ (u : WithConv (FiniteTypeCommHopfAlgCat.unipotentRadical H →ₐ[k] k))
         (t : WithConv (T →ₐ[k] k)),
         unipotentRadicalPointsHom H u * s * (unipotentRadicalPointsHom H u)⁻¹ =
-          AlgHom.mapDomain j t := by
+          BialgHom.mapDomain j t := by
   obtain ⟨T,p,j,hT,hp,hker,hj,-⟩ := exists_torus_quotient_section_of_solvable H
   have hjs : Function.Surjective j := by
     intro t
     refine ⟨p t, ?_⟩
     exact congrArg (fun f : T →ₐc[k] T => f t) hj
   obtain ⟨u,hu⟩ := exists_unipotentRadical_conj_of_pow_eq_one_of_torus_section H T p j hker hj hn s hs
-  exact ⟨T,j,hT,hjs,u,AlgHom.mapDomain p s,hu⟩
+  exact ⟨T,j,hT,hjs,u,BialgHom.mapDomain p s,hu⟩
 
 theorem exists_isMaximalTorus_of_pow_eq_one_of_solvable
     (H : FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced H]
@@ -112,30 +112,29 @@ theorem exists_isMaximalTorus_of_pow_eq_one_of_solvable
   obtain ⟨T,j,hT,hjs,u,t,hu⟩ := exists_unipotentRadical_conj_of_pow_eq_one_of_solvable H hn s hs
   let I := HopfIdeal.kerOfSurjective j hjs
   have hI : torusCommHopfAlgProperty k (FiniteTypeCommHopfAlgCat.quotient H I) := by
-    let e := CommHopfAlgCat.quotientKerOfSurjectiveIso (_root_.CommHopfAlgCat.ofHom j) hjs
+    let e := CommHopfAlgCat.Hom.quotientKerOfSurjectiveIso (_root_.CommHopfAlgCat.ofHom j) hjs
     exact (torusCommHopfAlgProperty k).prop_of_iso
       (ObjectProperty.isoMk (finiteTypeCommHopfAlgProperty k) e.symm) hT
-  have htI : AlgHom.mapDomain j t ∈
+  have htI : BialgHom.mapDomain j t ∈
       CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) := by
     rw [CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
     intro x hx
     have hxj : j x = 0 := (HopfIdeal.mem_kerOfSurjective j hjs).mp hx
-    change t.ofConv (j x) = 0
-    rw [hxj, map_zero]
+    rw [BialgHom.mapDomain_apply_apply, hxj, map_zero]
   let v := unipotentRadicalPointsHom H u
   obtain ⟨J,hJI,hJ⟩ := HopfIdeal.exists_isMaximalTorus_le H hI
-  have htJ : AlgHom.mapDomain j t ∈
+  have htJ : BialgHom.mapDomain j t ∈
       CommHopfAlgCat.quotientPointsSubgroup H.obj J (CommAlgCat.of k k) := by
     rw [CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at htI ⊢
     exact fun x hx => htI x (hJI hx)
   refine ⟨J.conjugate v⁻¹,hJ.conjugate v⁻¹,?_⟩
   have hconj := (CommHopfAlgCat.pointConjugation_mem_conjugate_iff J v⁻¹
-    (CommAlgCat.of k k) (AlgHom.mapDomain j t)).mpr htJ
+    (CommAlgCat.of k k) (BialgHom.mapDomain j t)).mpr htJ
   have hmv (x : WithConv (H →ₐ[k] k)) : AlgHom.mapValue (H := H) (Algebra.ofId k k) x = x := by
     ext a
     simp
   simp only [hmv, inv_inv] at hconj
-  have heq : v⁻¹ * AlgHom.mapDomain j t * v = s := by
+  have heq : v⁻¹ * BialgHom.mapDomain j t * v = s := by
     rw [← hu]
     dsimp only [v]
     group

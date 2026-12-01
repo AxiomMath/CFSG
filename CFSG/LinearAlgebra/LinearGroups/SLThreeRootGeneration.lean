@@ -313,7 +313,7 @@ private lemma diagonal_mul_unitriMat_mul (s a b : K) (hs : s ≠ 0) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [unitriMat, Matrix.mul_apply, Matrix.diagonal_apply, hs]
-  all_goals ring
+  ring
 
 private lemma diag3_mul_unitri_mul_inv (s a b : K) (hs : s ≠ 0) :
     diag3 s hs * unitri a b 0 * (diag3 s hs)⁻¹ = unitri (s * a) (s * b) 0 := by

@@ -143,7 +143,7 @@ theorem ys07_elemAb_lt_81_of_pts {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.
   have hC_ge : 81 ≤ Nat.card C := hlt.trans hEC'
   have hC81 : Nat.card C = 81 := by
     rw [hCk] at hC_lt hC_ge ⊢
-    interval_cases k <;> (try norm_num at hC_ge) <;> (try norm_num at hC_lt); norm_num
+    interval_cases k <;> norm_num at hC_ge <;> norm_num at hC_lt; norm_num
   have hEeq : E = C := Subgroup.eq_of_le_of_card_ge hEC (by omega)
   have hlen : (cenOf pts i).length = 81 := by
     rw [← ys07_card_cen hval hmem hcard hi]
@@ -179,7 +179,7 @@ theorem ys07_elemAb_le_27_of_pts {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.
   rw [show (729 : ℕ) = 3 ^ 6 by norm_num] at hdvd
   obtain ⟨k, hk, hEk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
   rw [hEk] at h81 ⊢
-  interval_cases k <;> (try norm_num at h81) <;> norm_num
+  interval_cases k <;> norm_num at h81 <;> norm_num
 
 theorem u38_elemAb_le_27
     (E : Subgroup U38G) (hE : IsElemAbelian 3 E) :

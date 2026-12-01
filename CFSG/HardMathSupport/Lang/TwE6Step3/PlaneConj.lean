@@ -66,7 +66,7 @@ theorem exists_plane_le_cube_inf {G : Type*} [Group G] [Finite G] {p : ℕ} [hp 
   classical
   set C : Subgroup G := Subgroup.centralizer ({y} : Set G) with hC
   have hmemC : ∀ x : G, x ∈ C ↔ x * y = y * x := fun x => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hEC : E ≤ C := fun x hx => (hmemC x).2 (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩ |> fun h =>
     congrArg Subtype.val h)
   have hFC : F ≤ C := fun x hx => (hmemC x).2 (hYy x (hFY hx))

@@ -162,7 +162,7 @@ theorem zU_mem_P : C.zU ∈ borelP M L :=
 theorem rawP_zU : X.rawP ⟨C.zU, X.zU_mem_P⟩ = zraw := by
   have h : X.rawP ⟨C.zU, X.zU_mem_P⟩ = X.raw (C.iV StdCfg.z0V) := rfl
   rw [h, X.raw_iV]
-  try rfl
+  rfl
 
 @[expose] noncomputable def thG
     : ↥(borelP M L) →* Multiplicative V4 where
@@ -352,7 +352,7 @@ theorem rho_eq
       show (m : G) * p * (m : G)⁻¹ = (h : G) * p * (h : G)⁻¹
       rw [hmh]
     rw [hy, X.raw_mul, X.raw_mul, hg, hg']
-    try rfl
+    rfl
   ext i j
   have := congrFun (key (Pi.single j 1)) i
   simpa [Matrix.mulVec_single_one] using this

@@ -199,7 +199,7 @@ theorem exists_linear_of_mem_primaryFactors {f N : ℕ} {K : Type} [Field K]
       (CFSG.RankThree.PartOne.KCUnitaryScalar.mem_primaryComponent_X_sub_C).mp hv
     have h1 : ((x : Module.End K (Fin N → K)) ^ 3) v = (μ ^ 3) • v := by
       rw [pow_three]
-      simp only [Module.End.mul_apply, map_smul, hxv, smul_smul]
+      simp only [mul_apply_eq_comp, map_smul, hxv, smul_smul]
       ring_nf
     have h2 : ((x : Module.End K (Fin N → K)) ^ 3) v = (c : K) • v := by
       rw [hx3]
@@ -329,7 +329,7 @@ theorem commute_of_conjHom_commute {f N : ℕ} {K : Type} [Field K]
     have hxu : x u = μ • u :=
       (CFSG.RankThree.PartOne.KCUnitaryScalar.mem_primaryComponent_X_sub_C).mp hu
     have h' := congrArg (fun T : Module.End K (Fin N → K) => T u) hrelEnd'
-    simp only [Module.End.mul_apply, LinearMap.smul_apply] at h'
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply] at h'
     rw [hxu, map_smul] at h'
     have h'' := congrArg (fun w : Fin N → K => (lam : K)⁻¹ • w) h'
     simpa [smul_smul, mul_assoc, mul_comm, mul_left_comm] using h''.symm
@@ -531,7 +531,7 @@ theorem commute_of_commute_of_commute {f N : ℕ} {K : Type} [Field K]
     (primaryComponent_ne_bot H.squarefree b.2)
   let v' : primaryComponent x (b : K[X]) := ⟨v, hv⟩
   have hv'ne : v' ≠ 0 := fun h => hvne (congrArg Subtype.val h)
-  have hspan : K ∙ v' = ⊤ := (finrank_eq_one_iff_of_nonzero v' hv'ne).mp hdim
+  have hspan : K ∙ v' = ⊤ := (finrank_eq_one_iff_of_ne_zero v' hv'ne).mp hdim
   have hy1v : y₁ v ∈ primaryComponent x (b : K[X]) := apply_mem_primaryComponent hxy1 hv
   have hy2v : y₂ v ∈ primaryComponent x (b : K[X]) := apply_mem_primaryComponent hxy2 hv
   have hy1mem : (⟨y₁ v, hy1v⟩ : primaryComponent x (b : K[X])) ∈ K ∙ v' := by
@@ -584,7 +584,7 @@ theorem commute_of_commute_of_commute {f N : ℕ} {K : Type} [Field K]
       _ = ((lam : K) • y₁) * y₂ := by rw [hrelEnd]
       _ = (lam : K) • (y₁ * y₂) := by rw [smul_mul_assoc]
   have heval := congrArg (fun T : Module.End K (Fin N → K) => T v) hrelEnd'
-  simp only [Module.End.mul_apply, LinearMap.smul_apply] at heval
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply] at heval
   have heval' : s₁ • (s₂ • v) = (lam : K) • (s₂ • (s₁ • v)) := by
     calc s₁ • (s₂ • v) = y₂ (y₁ v) := by rw [← hs₁, map_smul, ← hs₂]
       _ = (lam : K) • (y₁ (y₂ v)) := heval
@@ -658,7 +658,7 @@ theorem pow_three_eq_of_mem_primaryFactors {f N : ℕ} {K : Type} [Field K]
     (CFSG.RankThree.PartOne.KCUnitaryScalar.mem_primaryComponent_X_sub_C).mp hv
   have h1 : ((x : Module.End K (Fin N → K)) ^ 3) v = (μ ^ 3) • v := by
     rw [pow_three]
-    simp only [Module.End.mul_apply, map_smul, hxv, smul_smul]
+    simp only [mul_apply_eq_comp, map_smul, hxv, smul_smul]
     ring_nf
   have hx3 := toLin_pow_three_eq_smul_one (n := N) hA
   have h2 : ((x : Module.End K (Fin N → K)) ^ 3) v = (c : K) • v := by
@@ -781,7 +781,7 @@ theorem exists_scalar_of_commute {f N : ℕ} {K : Type} [Field K]
     (primaryComponent_ne_bot H.squarefree b.2)
   let v' : primaryComponent x (b : K[X]) := ⟨v, hv⟩
   have hv'ne : v' ≠ 0 := fun h => hvne (congrArg Subtype.val h)
-  have hspan : K ∙ v' = ⊤ := (finrank_eq_one_iff_of_nonzero v' hv'ne).mp hdim
+  have hspan : K ∙ v' = ⊤ := (finrank_eq_one_iff_of_ne_zero v' hv'ne).mp hdim
   have hyv : y v ∈ primaryComponent x (b : K[X]) := apply_mem_primaryComponent hxy hv
   have hymem : (⟨y v, hyv⟩ : primaryComponent x (b : K[X])) ∈ K ∙ v' := by
     rw [hspan]
@@ -795,7 +795,7 @@ theorem exists_scalar_of_commute {f N : ℕ} {K : Type} [Field K]
   have hs3 : s ^ 3 = (cB : K) := by
     have h1 : ((y : Module.End K (Fin N → K)) ^ 3) v = (s ^ 3) • v := by
       rw [pow_three]
-      simp only [Module.End.mul_apply, map_smul, hyv', smul_smul]
+      simp only [mul_apply_eq_comp, map_smul, hyv', smul_smul]
       ring_nf
     have h2 : ((y : Module.End K (Fin N → K)) ^ 3) v = (cB : K) • v := by
       rw [hy3]

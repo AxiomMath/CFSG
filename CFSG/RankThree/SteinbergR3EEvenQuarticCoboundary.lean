@@ -197,7 +197,8 @@ theorem even_quartic_symplectic_four_cycle_coboundary [CharP K 2] [FiniteDimensi
     · refine ⟨rowMatrix σ ![0, 3, 1, 2] x, ?_, ?_⟩
       · ext j l
         rw [← hpair j l]
-        simp [rowMatrix, Matrix.mul_apply, Fin.sum_univ_four, antiJ_apply, hit2, hit3]
+        simp [rowMatrix, Matrix.mul_apply, Fin.sum_univ_four, antiJ_apply, hit2, hit3,
+          Function.swap_def]
         ring
       · ext i l
         fin_cases i <;>
@@ -206,7 +207,8 @@ theorem even_quartic_symplectic_four_cycle_coboundary [CharP K 2] [FiniteDimensi
     · refine ⟨rowMatrix σ ![0, 1, 3, 2] x, ?_, ?_⟩
       · ext j l
         rw [← hpair j l]
-        simp [rowMatrix, Matrix.mul_apply, Fin.sum_univ_four, antiJ_apply, hit2, hit3]
+        simp [rowMatrix, Matrix.mul_apply, Fin.sum_univ_four, antiJ_apply, hit2, hit3,
+          Function.swap_def]
         ring
       · ext i l
         fin_cases i <;>

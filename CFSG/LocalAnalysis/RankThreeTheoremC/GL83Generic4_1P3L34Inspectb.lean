@@ -28,7 +28,7 @@ theorem l34insp_exists_fixed {S B : Subgroup G} {u : G} (hSB : S ≤ B) (hB : Is
   have hcent := CFSG.GH74.centralizer_singleton_quotient_eq_map 3 S' hcop ht
   have hb' : QuotientGroup.mk' S' (⟨b, hBS hb⟩ : N) ∈
       centralizer ({QuotientGroup.mk' S' (⟨u, hu⟩ : N)} : Set (N ⧸ S')) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
       QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
     have h := S.inv_mem (hcomm b hb)
     have h1 : ((((⟨b, hBS hb⟩ : N) * ⟨u, hu⟩)⁻¹ * (⟨u, hu⟩ * ⟨b, hBS hb⟩) : N) : G) =
@@ -43,7 +43,7 @@ theorem l34insp_exists_fixed {S B : Subgroup G} {u : G} (hSB : S ≤ B) (hB : Is
     Subgroup.mem_subgroupOf] at hcb
   have hcb' : (c : G)⁻¹ * b ∈ S := by simpa using hcb
   have hcu : (c : G) * u = u * (c : G) := by
-    have h := mem_centralizer_singleton_iff.mp hc
+    have h := (mem_centralizer_singleton_iff.mp hc).eq
     simpa using congrArg Subtype.val h
   have hcB : (c : G) ∈ B := by
     have h : (c : G) = b * ((c : G)⁻¹ * b)⁻¹ := by group

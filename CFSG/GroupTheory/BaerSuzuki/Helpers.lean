@@ -445,7 +445,7 @@ theorem mem_pCore_of_pairwise_conjugates
   have hP : ∀ n : ℕ, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       dsimp [P]
       intro A _instGroup _instFinite y hcard hy
       let N : Subgroup A := Subgroup.normalClosure ({y} : Set A)

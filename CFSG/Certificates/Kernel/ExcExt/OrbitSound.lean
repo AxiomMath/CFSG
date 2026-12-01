@@ -82,7 +82,7 @@ theorem reflK_eq (hK : TabsOK m K fx hx fx' hx') (u : Root m) (c : ℕ) :
     unfold reflK reflA
     rw [sumN_eq]
     rfl
-  rw [e0, hK.hd, ofDigK_eq, code]
+  rw [e0, hK.hd, ofDigK_eq, ExcRaw.code]
   refine Finset.sum_congr rfl fun k _ => ?_
   congr 1
   rw [← ZMod.val_natCast (n := 3)]

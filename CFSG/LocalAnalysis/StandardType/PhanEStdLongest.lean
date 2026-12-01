@@ -26,7 +26,7 @@ theorem weylAction_wordProd (ω : List (Fin n)) (v : Fin n → ℤ) :
   induction ω with
   | nil => simp [CoxeterSystem.wordProd_nil]
   | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply, ih, weylAction_simple,
+    rw [CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp, ih, weylAction_simple,
       reflection_eq_reflFn]
     rfl
 
@@ -45,8 +45,8 @@ theorem mul_self_of_table : w₀ * w₀ = 1 := by
   apply weylAction_injective hA
   rw [map_mul, map_one]
   refine (Pi.basisFun ℤ (Fin n)).ext fun i => ?_
-  rw [Pi.basisFun_apply, Module.End.mul_apply, htab, map_neg, htab, hρ, neg_neg,
-    Module.End.one_apply]
+  rw [Pi.basisFun_apply, mul_apply_eq_comp, htab, map_neg, htab, hρ, neg_neg,
+    one_apply_eq_self]
 
 theorem isLongest_of_table :
     IsLongest (coxeterMatrix hA).toCoxeterSystem Set.univ w₀ := by
@@ -74,7 +74,7 @@ theorem hop_of_table (i : Fin n) :
   apply weylAction_injective hA
   rw [map_mul, map_mul, weylAction_simple, weylAction_simple]
   refine (Pi.basisFun ℤ (Fin n)).ext fun k => ?_
-  rw [Pi.basisFun_apply, Module.End.mul_apply, Module.End.mul_apply, htab,
+  rw [Pi.basisFun_apply, mul_apply_eq_comp, mul_apply_eq_comp, htab,
     reflection_apply, reflection_apply]
   have hk : A i (ρ k) = A (ρ i) k := by
     rw [← hAρ i (ρ k), hρ]

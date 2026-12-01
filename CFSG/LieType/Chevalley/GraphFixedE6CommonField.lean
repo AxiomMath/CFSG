@@ -108,7 +108,7 @@ theorem not_commute_xUnit_E6
   intro h
   have e := congrArg (fun g : (Module.End R (RootModule Tag.E6 R))ˣ =>
     (g : Module.End R (RootModule Tag.E6 R)) (posVec Tag.E6 R 0)) h.eq
-  simp only [Units.val_mul, Module.End.mul_apply] at e
+  simp only [Units.val_mul, mul_apply_eq_comp] at e
   simp only [coe_xUnit] at e
   rw [posVec_eq_vecOf_single] at e
   have hv0 : ValidVec .E6 [(0, 1)] := validVec_single (by decide)

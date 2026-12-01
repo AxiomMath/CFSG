@@ -22,7 +22,7 @@ theorem okRows_rowsOf (U : V12 ≃ₗ[ZMod 2] V12) : okRows (rowsOf U) = true :=
 
 theorem rowsOf_mul (U V : V12 ≃ₗ[ZMod 2] V12) : rowsOf (U * V) = mulR (rowsOf U) (rowsOf V) :=
   rowsOf_eq (okRows_mulR (okRows_rowsOf U) (okRows_rowsOf V)) fun v => by
-    rw [LinearEquiv.mul_apply, linOfRows_mulR, linOfRows_rowsOf, linOfRows_rowsOf]
+    rw [mul_apply_eq_comp, linOfRows_mulR, linOfRows_rowsOf, linOfRows_rowsOf]
 
 theorem rowsOf_injective : Function.Injective rowsOf := fun U V h =>
   LinearEquiv.ext fun v => by rw [← linOfRows_rowsOf U v, h, linOfRows_rowsOf]

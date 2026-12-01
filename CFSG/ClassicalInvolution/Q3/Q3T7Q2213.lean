@@ -64,21 +64,21 @@ theorem hyp51At_B
     exact congrArg Subtype.val this
   exact hyp51At_of_zStar hzB h.hz.ne_one h.hz.sq hcc hcomm (Ne.symm hcz) hzs
 
-theorem zStar_pair [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 :
-    Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
+theorem zStar_pair (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
     (hv : Q3T8.Asc77.S16.V3Ab Ω K) :
     z ∈ zStarOf (Subgroup.centralizer ({u₁ * u₂} : Set G)) ∧
       z ∈ zStarOf (Subgroup.centralizer ({u₁ * u₂ * z} : Set G)) := by
-  refine ⟨Q3T8.Asc77.S16.layer_zStar hR1 h (hv.hV3 h) hv.2, ?_⟩
+  refine ⟨Q3T8.Asc77.S16.layer_zStar hM11 hR1 h (hv.hV3 h) hv.2, ?_⟩
   have h' := Q3T8.Asc77.S16.invert₂ h
   have hv' : Q3T8.Asc77.S16.V3Ab Ω K := hv
-  have := Q3T8.Asc77.S16.layer_zStar hR1 h' (hv'.hV3 h') hv'.2
+  have := Q3T8.Asc77.S16.layer_zStar hM11 hR1 h' (hv'.hV3 h') hv'.2
   have e : u₁ * u₂⁻¹ = u₁ * u₂ * z := by
     rw [inv_eq_mul_of_sq h.sq₂ h.hz.sq, mul_assoc]
   rwa [e] at this
 
-theorem hyp51u_of_V3 [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 :
-    Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
+theorem hyp51u_of_V3 (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃)
     (hv : Q3T8.Asc77.S16.V3Ab Ω K) :
     ∀ c ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G), c ≠ 1 → c ≠ z →
       Hyp51At (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) c := by
@@ -87,13 +87,13 @@ theorem hyp51u_of_V3 [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInver
     ⟨h.sq₁, h.sq₂, h.sq₃, h.hz.sq, h.comm₁₂, Q3T8.Asc77.T7J.comm₁₃ h, h.comm₂₃⟩
   have hcm := T7J.mem_closure_three cm.commute_xz cm.commute_xw cm.commute_wz.symm cm.sq_pair
     cm.z2 cm.rot.sq_pair hc
-  have hB1 := Q3T8.Asc77.S16.zStar_pair hR1 h hv
+  have hB1 := Q3T8.Asc77.S16.zStar_pair hM11 hR1 h hv
   have h2 := Q3T8.Asc77.S22.rotate h
   have hv2 : Q3T8.Asc77.S16.V3Ab Ω K' := hv.of_twin h.hz h.hK'
-  have hB2 := Q3T8.Asc77.S16.zStar_pair hR1 h2 hv2
+  have hB2 := Q3T8.Asc77.S16.zStar_pair hM11 hR1 h2 hv2
   have h3 := Q3T8.Asc77.S22.rotate h2
   have hv3 : Q3T8.Asc77.S16.V3Ab Ω K₃ := hv.of_twin h.hz h.hK₃
-  have hB3 := Q3T8.Asc77.S16.zStar_pair hR1 h3 hv3
+  have hB3 := Q3T8.Asc77.S16.zStar_pair hM11 hR1 h3 hv3
   rcases hcm with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
   · exact absurd h1 hc1
   · subst h1
@@ -130,8 +130,9 @@ section Statement
 end Statement
 section C22Thm
 
-theorem c22_2V [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 : Q3T8.Asc77.S16.Z2NoD8) :
+theorem c22_2V (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) :
     Q3T8.Asc77.S16.C22_2V := by
   intro G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h hv
   have hB : Hyp51 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) := by
@@ -139,8 +140,8 @@ theorem c22_2V [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
         ?_⟩
     by_cases hcz : c = z
     · rw [hcz]
-      exact Q3T8.Asc77.hyp22Hyp51z G Ω K K' K₃ z u₁ u₂ u₃ h
-    · exact Q3T8.Asc77.S16.hyp51u_of_V3 hR1 h hv c hc hc1 hcz
+      exact h51z G Ω K K' K₃ z u₁ u₂ u₃ h
+    · exact Q3T8.Asc77.S16.hyp51u_of_V3 hM11 hR1 h hv c hc hc1 hcz
   exact lemma54_odd_and_eq hB (Q3T8.Asc77.S22.closure_12_le h)
       (Q3T8.Asc77.S22.isElemAbelian2_closure h)
 end C22Thm
@@ -595,9 +596,10 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
     CFSG.ClassicalInvolution.Disconnected
 section Final
 
-theorem hyp22FourthTwinAb_of_z2 [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 : Q3T8.Asc77.S16.Z2NoD8) :
+theorem hyp22FourthTwinAb_of_z2 (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) :
     Q3T8.Asc77.S22.Hyp22FourthTwinAb := by
   intro G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h heq
   by_contra hcon
@@ -611,12 +613,12 @@ theorem hyp22FourthTwinAb_of_z2 [Fact Q3T7E.ThmEWithSylow3] [Fact
   have hv : Q3T8.Asc77.S16.V3Ab Ω K := ⟨hnb, hAall⟩
   have hNT : CFSG.ClassicalInvolution.G2D4Models.G2NonToralGenerate 3 :=
     CFSG.ClassicalInvolution.G2D4Models.g2NonToralGenerate_all
-  have hE : Q3T7E.ThmEWithSylow3 := Q3T8.Asc77.thmEWithSylow_of_nonToral hNT
-  refine Q3T8.Asc77.S16.false_of_abelianV hE (Q3T8.Asc77.S16.c22_2V hR1) h hv hsig ?_
+  have hE' : Q3T7E.ThmEWithSylow3 := Q3T8.Asc77.thmEWithSylow_of_nonToral hE hNT
+  refine Q3T8.Asc77.S16.false_of_abelianV hE' (Q3T8.Asc77.S16.c22_2V h51z hM11 hR1) h hv hsig ?_
   intro L L' L₃ x y w hd
   have hLV : L ∈ twinSet Ω K := ⟨hd.stand.mem, z, h.hz, hd.hz⟩
   have hv' : Q3T8.Asc77.S16.V3Ab Ω L := hv.of_twin h.hz hLV
-  exact Q3T8.Asc77.S22.cent_of_zstar hd (Q3T8.Asc77.S16.layer_zStar hR1 hd (hv'.hV3 hd) hv'.2)
+  exact Q3T8.Asc77.S22.cent_of_zstar hd (Q3T8.Asc77.S16.layer_zStar hM11 hR1 hd (hv'.hV3 hd) hv'.2)
 end Final
 end S16
 end Asc77
@@ -636,10 +638,11 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic CFSG.LieType.Univ
     CFSG.ClassicalInvolution.Disconnected.AschTight
 section Final
 
-theorem hyp22FourthTwinAb_proved [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] : Q3T8.Asc77.S22.Hyp22FourthTwinAb :=
-  Q3T8.Asc77.S16.hyp22FourthTwinAb_of_z2 Q3T8.Asc77.S16.z2NoD8
+theorem hyp22FourthTwinAb_proved (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) :
+    Q3T8.Asc77.S22.Hyp22FourthTwinAb :=
+  Q3T8.Asc77.S16.hyp22FourthTwinAb_of_z2 hE h51z hM11 Q3T8.Asc77.S16.z2NoD8
 end Final
 end S16
 end Asc77
@@ -654,18 +657,19 @@ namespace C22G
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Asc77.C22G
 
-theorem c22_8Gen_of_alpha [Fact Q3T7E.ThmEWithSylow3] (h4 : Q3T8.Asc77.Hyp22FourTwins) (hF :
-    Q3T8.Asc77.Hyp22Fuse) (h7 : Q3T8.Asc77.C22_7) :
+theorem c22_8Gen_of_alpha (hE : Q3T7E.ThmEWithSylow3) (h4 : Q3T8.Asc77.Hyp22FourTwins)
+    (hF : Q3T8.Asc77.Hyp22Fuse) (h7 : Q3T8.Asc77.C22_7) :
     Q3T8.Asc77.C22_8Gen :=
-  Q3T8.Asc77.C22G.c22_8Gen_of_layerStar (Q3T8.Asc77.C22G.c22_layerStar_of_alpha h4 hF h7)
+  Q3T8.Asc77.C22G.c22_8Gen_of_layerStar hE (Q3T8.Asc77.C22G.c22_layerStar_of_alpha h4 hF h7)
 
-theorem c22_8Gen_of_c22_7 [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (h7 : Q3T8.Asc77.C22_7) :
+theorem c22_8Gen_of_c22_7 (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (h7 : Q3T8.Asc77.C22_7) :
     Q3T8.Asc77.C22_8Gen :=
-  let hW := Q3T8.Asc77.S22.hyp22SettingWyl_of_ab (Q3T8.Asc77.S16.hyp22FourthTwinAb_proved)
-  Q3T8.Asc77.C22G.c22_8Gen_of_alpha (Q3T8.Asc77.T7V.hyp22FourTwins_of_wyl hW)
+  let hW := Q3T8.Asc77.S22.hyp22SettingWyl_of_ab hE h51z h51u
+    (Q3T8.Asc77.S16.hyp22FourthTwinAb_proved hE h51z hM11)
+  Q3T8.Asc77.C22G.c22_8Gen_of_alpha hE (Q3T8.Asc77.T7V.hyp22FourTwins_of_wyl hW)
       (Q3T8.Asc77.T7V.hyp22Fuse_of_wyl hW) h7
 end C22G
 end Asc77
@@ -688,9 +692,9 @@ section Norm
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem normY_of_hyp22 [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hq1 : 3 % 4 = 1) (_h :
+theorem normY_of_hyp22 (_h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (_h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (_hE : Q3T7E.ThmEWithSylow3)
+    (_hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) (hq1 : 3 % 4 = 1) (_h :
     Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :
     rLayer Ω (u₁ * u₂) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) : Set G) :=
@@ -710,31 +714,33 @@ open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Asc77.C22G
 set_option linter.unusedSectionVars false
 
-theorem c22_2_proved [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (h4 : Q3T8.Asc77.Hyp22FourTwins) :
+theorem c22_2_proved (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (h4 : Q3T8.Asc77.Hyp22FourTwins) :
     Q3T8.Asc77.C22_2 :=
-  Q3T8.Asc77.c22_2_of (Q3T8.Asc77.hyp22Hyp51z)
-    (Q3T8.Asc77.hyp22Hyp51u_of_fourthTwin (twinSqAlphaRows_of_orth 3 (twinSqOrth_proved 3))
+  Q3T8.Asc77.c22_2_of h51z
+    (Q3T8.Asc77.hyp22Hyp51u_of_fourthTwin h51u (twinSqAlphaRows_of_orth 3 (twinSqOrth_proved 3))
       (Q3T8.Asc77.hyp22FourthTwin_of_fourTwins h4))
 
-theorem c22_7_of_layerNormAlpha_proved [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hY :
+theorem c22_7_of_layerNormAlpha_proved (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) (hY :
     Q3T8.Asc77.C22G.C22_layerNormAlpha) : Q3T8.Asc77.C22_7 :=
-  let hW := Q3T8.Asc77.S22.hyp22SettingWyl_of_ab (Q3T8.Asc77.S16.hyp22FourthTwinAb_proved)
+  let hW := Q3T8.Asc77.S22.hyp22SettingWyl_of_ab hE h51z h51u
+    (Q3T8.Asc77.S16.hyp22FourthTwinAb_proved hE h51z hM11)
   let h4 := Q3T8.Asc77.T7V.hyp22FourTwins_of_wyl hW
   Q3T8.Asc77.C22G.c22_7_of_layerNormAlpha
-    (Q3T8.Asc77.thmEWithSylow_of_nonToral G2D4Models.g2NonToralGenerate_all) h4
-    (Q3T8.Asc77.T7V.hyp22Fuse_of_wyl hW) (Q3T8.Asc77.C22G.c22_2_proved h4)
+    (Q3T8.Asc77.thmEWithSylow_of_nonToral hE G2D4Models.g2NonToralGenerate_all) h4
+    (Q3T8.Asc77.T7V.hyp22Fuse_of_wyl hW) (Q3T8.Asc77.C22G.c22_2_proved h51z h51u h4)
     (fun G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h => hW G Ω K K' K₃ z u₁ u₂ u₃ h.setting) hY
 
-theorem c22_8Gen_of_layerNormAlpha [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hY :
+theorem c22_8Gen_of_layerNormAlpha (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) (hY :
     Q3T8.Asc77.C22G.C22_layerNormAlpha) : Q3T8.Asc77.C22_8Gen :=
-  Q3T8.Asc77.C22G.c22_8Gen_of_c22_7 (Q3T8.Asc77.C22G.c22_7_of_layerNormAlpha_proved hY)
+  Q3T8.Asc77.C22G.c22_8Gen_of_c22_7 hE h51z hM11 h51u
+    (Q3T8.Asc77.C22G.c22_7_of_layerNormAlpha_proved hE h51z h51u hM11 hY)
 end C22G
 end Asc77
 
@@ -756,8 +762,8 @@ section Norm
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem c22_gen_frame_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] (hq3 : 3
-    % 4 = 3)
+theorem c22_gen_frame_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3)
+    (hq3 : 3 % 4 = 3)
     (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) (hW : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W)
     (hK₄ : K₄ ∈ twinSet Ω K) (h41 : K₄ ≠ K) (h42 : K₄ ≠ K') (h43 : K₄ ≠ K₃)
     {R R' : Subgroup G} {b b' y : G} (hF : Q3T8.Asc77.C22P.FrameData Ω K₃ K₄ z (u₁ * u₂) R R' b b'
@@ -854,27 +860,27 @@ theorem c22_gen_frame_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuL
       hperp hperp' htJ hF.hzt hF.htz hex₃ hex₄ hF.hRR' (hex₃.1 hF.hbR) (hex₄.1 hF.hb'R') hF.hbz
       hF.hb'z rfl
     rwa [hπ] at h
-  have hgen := Q3T8.Asc77.C22G.layer_gen_psu hΩ hu2 hLay hK₃t hK₄t hJt hJ't hzK₃ hzK₄ hperp htJ
+  have hgen := Q3T8.Asc77.C22G.layer_gen_psu hapi hΩ hu2 hLay hK₃t hK₄t hJt hJ't hzK₃ hzK₄ hperp htJ
       htJ' hF.hzt
     hF.htz hex₃ hex₄ hF.hRR' (hex₃.1 hF.hbR) (hex₄.1 hF.hb'R') hF.hbz rfl hF.hy rfl rfl
   exact hgen.trans (sup_le_sup_right le_sup_left _)
 
-theorem normY_of_hyp22Setting_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3]
-    [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hq3 : 3 % 4 = 3)
+theorem normY_of_hyp22Setting_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (hE : Q3T7E.ThmEWithSylow3)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) (hq3 : 3 % 4 = 3)
     (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) :
     rLayer Ω (u₁ * u₂) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) : Set G) := by
   have hΩ : Q3T7M.HM Ω := hs.stand.modU
   have hW : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W :=
-    Q3T8.Asc77.S22.hyp22SettingWyl_of_ab (Q3T8.Asc77.S16.hyp22FourthTwinAb_proved) G Ω K K' K₃ z u₁
-        u₂ u₃ hs
+    Q3T8.Asc77.S22.hyp22SettingWyl_of_ab hE h51z h51u
+      (Q3T8.Asc77.S16.hyp22FourthTwinAb_proved hE h51z hM11) G Ω K K' K₃ z u₁ u₂ u₃ hs
   obtain ⟨K₄, hK₄, h41, h42, h43, -⟩ := Q3T8.Asc77.C22P.fourTwins_S hs hW
   have hbig : S22.Big Ω K := Q3T8.Asc77.S22.Big.of_four hs hK₄ h41 h42 h43
-  obtain ⟨R, R', b, b', y, hF, hyα⟩ := Q3T8.Asc77.C22P.frame_at_alpha hs hK₄ h41 h42 h43 hW
-  have hgen := Q3T8.Asc77.C22G.c22_gen_frame_psu hq3 hs hW hK₄ h41 h42 h43 hF
-  have h2 := Q3T8.Asc77.S22.c22_2S
+  obtain ⟨R, R', b, b', y, hF, hyα⟩ := Q3T8.Asc77.C22P.frame_at_alpha h51z h51u hs hK₄ h41 h42 h43 hW
+  have hgen := Q3T8.Asc77.C22G.c22_gen_frame_psu hapi hq3 hs hW hK₄ h41 h42 h43 hF
+  have h2 := Q3T8.Asc77.S22.c22_2S h51z h51u
   set α₀ := alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) with hα₀
   have hK₃N : K₃ ≤ Subgroup.normalizer (α₀ : Set G) :=
     Q3T8.Asc77.S22.twin_le_normalizer_alpha h2 hs hbig hs.hK₃
@@ -900,18 +906,18 @@ theorem normY_of_hyp22Setting_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C
     rw [← Q3T8.Asc77.ExactLayer.exactLayer_conj hΩ.conjInvariant c (u₁ * u₂), hcu]
   have hO : oddCoreOf (Q3T8.Asc77.ExactLayer.exactLayer Ω (u₁ * u₂)) ≤ Subgroup.normalizer (α₀ :
       Set G) :=
-    hOle.trans (Q3T8.Asc77.C22P.oddCore_centralizer_le_normalizer_alpha hs hbig)
+    hOle.trans (Q3T8.Asc77.C22P.oddCore_centralizer_le_normalizer_alpha h51z h51u hs hbig)
   exact (Q3T8.Asc77.rLayer_le_exactLayer hΩ hu2).trans
     (hgen.trans (sup_le (sup_le (sup_le (sup_le (hconjN hK₄N) hK₃N) (hconjN hK₃N)) hK₄N) hO))
 
-theorem normY_of_hyp22_psu [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hq3 : 3 % 4 = 3) (h :
+theorem normY_of_hyp22_psu (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (hE : Q3T7E.ThmEWithSylow3)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) (hq3 : 3 % 4 = 3) (h :
     Q3T8.Asc77.Hyp22 Ω K K' K₃ z u₁ u₂ u₃) :
     rLayer Ω (u₁ * u₂) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) : Set G) :=
-  Q3T8.Asc77.C22G.normY_of_hyp22Setting_psu hq3 h.setting
+  Q3T8.Asc77.C22G.normY_of_hyp22Setting_psu hapi h51z h51u hE hM11 hq3 h.setting
 end Norm
 end C22G
 end Asc77
@@ -928,25 +934,25 @@ open CFSG.ClassicalInvolution.Asc77.C22G
 set_option linter.unusedSectionVars false
 section Final
 
-theorem c22_layerNormAlpha_proved [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3]
-    [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] : Q3T8.Asc77.C22G.C22_layerNormAlpha
-    := by
+theorem c22_layerNormAlpha_proved (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (hE : Q3T7E.ThmEWithSylow3)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3) : Q3T8.Asc77.C22G.C22_layerNormAlpha := by
   intro G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h
   have hp2 : 3 % 2 = 1 := by norm_num
   have hodd : 3 % 2 = 1 := by norm_num
   have h4 : 3 % 4 = 1 ∨ 3 % 4 = 3 := by omega
   rcases h4 with h1 | h3
-  · exact Q3T8.Asc77.C22P.normY_of_hyp22 h1 h
-  · exact Q3T8.Asc77.C22G.normY_of_hyp22_psu h3 h
+  · exact Q3T8.Asc77.C22P.normY_of_hyp22 h51z h51u hE hM11 h1 h
+  · exact Q3T8.Asc77.C22G.normY_of_hyp22_psu hapi h51z h51u hE hM11 h3 h
 
-theorem c22_8Gen_proved [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3] : Q3T8.Asc77.C22_8Gen :=
-    Q3T8.Asc77.C22G.c22_8Gen_of_layerNormAlpha Q3T8.Asc77.C22G.c22_layerNormAlpha_proved
+theorem c22_8Gen_proved (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
+    (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hapi : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C22G.PsuLayerApi3) : Q3T8.Asc77.C22_8Gen :=
+  Q3T8.Asc77.C22G.c22_8Gen_of_layerNormAlpha hE h51z h51u hM11
+    (Q3T8.Asc77.C22G.c22_layerNormAlpha_proved hapi h51z h51u hE hM11)
 end Final
 end C22G
 end Asc77

@@ -133,10 +133,9 @@ theorem exists_mul_of_mem_cen (p : Fin 3) {y : H6} (hy : y ∈ Cen (zH p)) :
     rw [hφ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
   have hle : Subgroup.zpowers (zH p) ⊔ levJ p ≤ Cen (zH p) := by
     refine sup_le ?_ ?_
-    · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    · exact Subgroup.zpowers_le_centralizer_singleton (zH p)
     · intro j hj
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact ((commute_zH_of_mem_levJ p hj).eq).symm
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_zH_of_mem_levJ p hj).symm
   have hcard : Nat.card φ.range = 2160 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod, hPcard, card_levJ]
   have heq : φ.range = Cen (zH p) :=

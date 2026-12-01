@@ -32,7 +32,7 @@ theorem SG.exists_sl2_split {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ
     (Polynomial.separable_X_pow_sub_C (1 : F) h3 one_ne_zero).squarefree hX3
   have hdeg : (minpoly F T).natDegree ≤ 3 :=
     (natDegree_le_of_dvd (minpoly.dvd F T hX3) (X_pow_sub_C_ne_zero (by norm_num) 1)).trans
-      natDegree_X_pow_sub_C.le
+      (natDegree_X_pow_sub_C (1 : F)).le
   obtain ⟨a, ha, hm⟩ : ∃ a ∈ primaryFactors T, 2 ≤ primaryMultiplicity T a := by
     by_contra! hne
     have hsum := finrank_eq_sum_degree_mul_multiplicity hsq

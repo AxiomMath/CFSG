@@ -199,7 +199,7 @@ theorem p6_dichotomy' (c : Ctx82E3 D) {P A : Subgroup G} {a : G}
   have hNR2 : IsPGroup 2 ↥NR := hR2.comap_subtype.map ψ
   have hNRsolv : Group.IsSolvable ↥NR := by
     have : Group.IsNilpotent ↥NR := hNR2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hNnormal : N.Normal := hKnormal.map ψ hψsurj
   have hNRnormal : NR.Normal := hRnormal.map ψ hψsurj
   have hNRcenter : NR ≤ Subgroup.center (↥J ⧸ θ) := by

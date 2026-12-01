@@ -64,7 +64,7 @@ private lemma ker_eq_bot_of_commute
   refine (hirr _ fun g y hy => ?_).resolve_right fun h => ha (LinearMap.ker_eq_top.mp h)
   rw [LinearMap.mem_ker] at hy ⊢
   have := congrArg (· y) (hc g).eq
-  simp only [Module.End.mul_apply, hy, map_zero] at this
+  simp only [mul_apply_eq_comp, hy, map_zero] at this
   exact this.symm
 
 private lemma isDomain_adjoin [Nontrivial V]

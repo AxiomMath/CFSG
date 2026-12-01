@@ -27,7 +27,9 @@ theorem odd_eq_bot_of_hom_two_kernel {G Q : Type*} [Group G] [Finite G] [Group Q
   have hM : K₀.map F = ⊥ := by
     refine hQ _ ?_ (hodd.of_dvd_nat hdvd) fun hp => hKp (hp.trans hdvd)
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show F k * F ⟨x, hxt⟩ = F ⟨x, hxt⟩ * F k
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hkx : (k : G) ∈ Subgroup.centralizer ({x} : Set G) :=

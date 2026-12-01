@@ -26,7 +26,7 @@ theorem not_isCalL0_of_isCompositionFactor_of_normal_isPGroup_odd_index
   obtain ⟨hLfin, hrank, a, b, hab⟩ := hL0 L hcal
   rcases isCompositionFactor_of_normal A hcf with hA | hQ
   · have hAsolv : Group.IsSolvable ↥A :=
-      @IsNilpotent.to_isSolvable ↥A _ hA2.isNilpotent
+      @Group.IsNilpotent.to_isSolvable ↥A _ hA2.isNilpotent
     exact hab (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_abelian_of_compositionFactor
       (X := ↥A) (L := L) hAsolv hA a b)
   · have hoddQ : Odd (Nat.card (Y ⧸ A)) := by
@@ -94,7 +94,7 @@ theorem pRank_perfectCore_lGen_of_pRank_normalizer
           exact CFSG.Quasithin.A4.isPGroup_subgroupOf_of_le inf_le_right hSylL.isPGroup
         exact htopP.of_equiv Subgroup.topEquiv
       have hLsolv : Group.IsSolvable ↥L :=
-        @IsNilpotent.to_isSolvable ↥L _ hLp.isNilpotent
+        @Group.IsNilpotent.to_isSolvable ↥L _ hLp.isNilpotent
       obtain ⟨a, b, hab⟩ := hLnab
       exact hab (@CFSG.LocalAnalysis.ComponentInitial.solvable_simple_abelian ↥L _ hLs
         hLsolv a b)

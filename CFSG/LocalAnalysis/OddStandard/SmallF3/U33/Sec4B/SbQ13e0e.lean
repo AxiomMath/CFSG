@@ -31,6 +31,9 @@ private theorem q13e_mem_zpowers_tau (h : Q13Om t L S x₁ x₂ lam rho tau om) 
     rw [hm', zpow_one]
 
 omit [Finite G] in
+private lemma q13e_commute_of_eq {a lam : G} (halam : a = lam * a * lam⁻¹) : Commute a lam :=
+  (commute_iff_eq a lam).mpr (by nth_rewrite 1 [halam]; group)
+omit [Finite G] in
 private lemma q13e_rotate {x y z : G} (hxy : x * y = y * x) (hxz : x * z = z * x) :
     x * y * z = y * z * x := by
   calc x * y * z = (x * y) * z := rfl
@@ -192,7 +195,7 @@ theorem q13e_Z1_AN (h : Q13Om t L S x₁ x₂ lam rho tau om) :
       exact h1
     have halam : a = lam * a * lam⁻¹ := mul_inv_eq_one.mp ha1
     have haAp : a ∈ q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G) :=
-      ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr (by nth_rewrite 1 [halam]; group)⟩
+      ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr (q13e_commute_of_eq halam)⟩
     rw [hp_eq, q13H1]
     exact Subgroup.mem_sup_right haAp
   · have hfa : (t * lam) * a * (t * lam)⁻¹ = (lam * a * lam⁻¹)⁻¹ := q13e_f_A h a ha
@@ -211,7 +214,7 @@ theorem q13e_Z1_AN (h : Q13Om t L S x₁ x₂ lam rho tau om) :
       exact h1
     have halam : a = lam * a * lam⁻¹ := mul_inv_eq_one.mp ha1
     have haAp : a ∈ q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G) :=
-      ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr (by nth_rewrite 1 [halam]; group)⟩
+      ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr (q13e_commute_of_eq halam)⟩
     rw [hp_eq, q13H1, q13d_A_cent_tau h a ha]
     exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers tau) haAp
 
@@ -228,7 +231,7 @@ theorem q13e_Z1_P (h : Q13Om t L S x₁ x₂ lam rho tau om) (hC : Q13C t x₁ x
     exact h1
   have halam : a = lam * a * lam⁻¹ := mul_inv_eq_one.mp ha1
   have haAp : a ∈ q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G) :=
-    ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr (by nth_rewrite 1 [halam]; group)⟩
+    ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr (q13e_commute_of_eq halam)⟩
   rcases Int.even_or_odd' k with ⟨m, hk | hk⟩
   · left
     have hg2 : (t * om) ^ (2 : ℤ) = (t * om) ^ 2 := zpow_natCast (t * om) 2

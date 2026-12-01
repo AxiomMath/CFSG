@@ -13,7 +13,7 @@ private theorem lna_sq {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Mod
     (hs : ∀ i v, s i v = v - α i v • h i) (hα : ∀ i, α i (h i) = 2) (i : Λ) :
     s i * s i = 1 := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, hs i (s i v), hs i v, map_sub, map_smul, hα]
+  rw [mul_apply_eq_comp, hs i (s i v), hs i v, map_sub, map_smul, hα]
   change _ = v
   simp only [smul_eq_mul]
   module
@@ -33,7 +33,7 @@ theorem ggNormalizer_coroot_mem_orbit {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V
     (Subgroup.mem_normalizer_iff.mp hT (s j)).mp (Subgroup.subset_closure ⟨j, rfl⟩)
   have hr0app : ∀ w, r0 w = w - α j (T.symm w) • T (h j) := by
     intro w
-    rw [hr0, LinearEquiv.mul_apply, LinearEquiv.mul_apply, show T⁻¹ = T.symm from rfl, hs,
+    rw [hr0, mul_apply_eq_comp, mul_apply_eq_comp, show T⁻¹ = T.symm from rfl, hs,
       map_sub, map_smul, LinearEquiv.apply_symm_apply]
   have hr02 : r0 ^ 2 = 1 := by
     rw [hr0, pow_two]
@@ -56,7 +56,7 @@ theorem ggNormalizer_coroot_mem_orbit {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V
     ⟨T (h j), (α j).comp T.symm.toLinearMap, fun w => by rw [hr0app]; rfl⟩
   obtain ⟨u, hu, m, hum⟩ := hRC r0 hr0W hr02 hr01 hform
   have hev : r0 (T (h j)) = T (h j) - α m (u.symm (T (h j))) • u (h m) := by
-    rw [hum, LinearEquiv.mul_apply, LinearEquiv.mul_apply, show u⁻¹ = u.symm from rfl, hs,
+    rw [hum, mul_apply_eq_comp, mul_apply_eq_comp, show u⁻¹ = u.symm from rfl, hs,
       map_sub, map_smul, LinearEquiv.apply_symm_apply]
   rw [hr0v] at hev
   have hmain : T (h j) = ((2 : ZMod p)⁻¹ * α m (u.symm (T (h j)))) • u (h m) := by
@@ -83,7 +83,7 @@ theorem ggNormalizer_orbit_mem {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Type
     (Subgroup.mem_normalizer_iff.mp hT u₀).mp hu₀
   refine ⟨(T * u₀ * T⁻¹) * u, Subgroup.mul_mem _ h1 hu, m, r, hr, ?_⟩
   have h2 : T (u₀ (h j)) = (T * u₀ * T⁻¹) (T (h j)) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, show T⁻¹ = T.symm from rfl,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, show T⁻¹ = T.symm from rfl,
       LinearEquiv.symm_apply_apply]
   rw [h2, hTh, map_smul]
   rfl

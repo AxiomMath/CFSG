@@ -81,12 +81,12 @@ theorem mem_of_card_eq_eight {P : Subgroup (SL(2, ZMod 3))} (hP : Nat.card P = 8
 theorem eq_bot_of_perfect {T : Type*} [Group T] [hT : Group.IsSolvable T] (P : Subgroup T)
     (hP : ⁅P, P⁆ = P) : P = ⊥ := by
   obtain ⟨n, hn⟩ := hT.solvable
-  have key : ∀ k : ℕ, P ≤ derivedSeries T k := by
+  have key : ∀ k : ℕ, P ≤ Subgroup.derivedSeries T k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hP]
+      rw [Subgroup.derivedSeries_succ, ← hP]
       exact commutator_mono ih ih
   exact eq_bot_iff.mpr (hn ▸ key n)
 

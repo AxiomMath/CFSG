@@ -79,7 +79,7 @@ theorem kgfniSp_selfDualBlock_coord {K : Type} [Field K] [Fintype K] [CharP K 2]
       have hX1 : (X - 1 : K[X]) ∈ primaryFactors (spEnd β) := ha1 ▸ ha
       have hv := primaryProjection_mem H.squarefree hX1 v
       rw [mem_primaryComponent_X_sub_one] at hv
-      rw [ha1, Module.End.mul_apply]
+      rw [ha1, mul_apply_eq_comp]
       exact hv
     have hbε : (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) * ε = ε := by
       apply (Matrix.toLinAlgEquiv' (R := K) (n := Fin n ⊕ Fin n)).injective

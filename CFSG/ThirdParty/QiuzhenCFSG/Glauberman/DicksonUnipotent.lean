@@ -72,7 +72,7 @@ public theorem unipotentSLAddChar_conj_of_lowerLeft_eq_zero
   all_goals simp [unipotentSLAddChar_coe,
     Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two,
     Matrix.mul_apply, Fin.sum_univ_two, hA10, hdet, hdet', pow_two]
-  all_goals ring
+  ring
 
 /-- The upper-unitriangular additive character in `PSL(2,F)`. -/
 @[expose] public def projectiveUnipotentAddChar

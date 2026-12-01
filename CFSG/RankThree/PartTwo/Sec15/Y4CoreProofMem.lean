@@ -69,10 +69,10 @@ theorem eq_delta_of_not_isSolvable {A : Subgroup G} {LB : Subgroup G → Subgrou
   have hNΔ : N ≤ delta A LB J := oPrimeResidualOf_le_self 3 _
   have hNJ : N ≤ J := hNΔ.trans (delta_le J)
   obtain ⟨⟨n, hn, -⟩, -, hperf, -, -, hbot⟩ := CFSG.perfect_residual_characterization (G := ↥N)
-  have hPp : Group.IsPerfect ↥((derivedSeries ↥N n).map N.subtype) := by
+  have hPp : Group.IsPerfect ↥((Subgroup.derivedSeries ↥N n).map N.subtype) := by
     rw [hn] at hperf
-    exact Group.IsPerfect.map N.subtype
-  have hP1 : (derivedSeries ↥N n).map N.subtype ≠ ⊥ := by
+    exact hperf.map N.subtype
+  have hP1 : (Subgroup.derivedSeries ↥N n).map N.subtype ≠ ⊥ := by
     intro h0
     apply hs
     rw [← hbot, hn]

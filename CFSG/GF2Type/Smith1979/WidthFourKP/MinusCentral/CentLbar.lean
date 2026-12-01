@@ -48,7 +48,7 @@ theorem mem_Lbar_of_centralizes_w4 (hCE : CentralExtInput.{0}) (hw : S.width = 4
       rw [mul_inv_eq_iff_eq_mul]
       exact hc x hx
     refine LinearEquiv.ext fun v => Subtype.ext ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hφapp, hux, hφinv, hux v]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hφapp, hux, hφinv, hux v]
     change ((c * x * c⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = _
     rw [e]
   have hφL := Case25.mem_pointRadical_of_commute hQ ha0 ha hφO hφa hcomm

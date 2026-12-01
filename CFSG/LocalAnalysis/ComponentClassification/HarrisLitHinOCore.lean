@@ -69,7 +69,7 @@ theorem orth_rank_of_component {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
     rw [← hc, hσ1, map_one, MulAut.one_apply]
   have hsquare : ∀ x, Aₗ (Aₗ x) = (c : K) • x := by
     intro x
-    rw [← LinearEquiv.mul_apply, hAₗ, ← matrixLinearEquiv_mul, hAA]
+    rw [← mul_apply_eq_comp, hAₗ, ← matrixLinearEquiv_mul, hAA]
     exact LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar c x
   set μ := multiplier Q g with hμdef
   have hQA : ∀ v, Q (Aₗ v) = (μ : K) * Q v := by
@@ -121,7 +121,7 @@ theorem orth_rank_of_component {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
           Aₗ m = b0 • m := by
         intro m hm
         have h0 := LinearMap.mem_ker.mp hm
-        rw [Units.val_mk0, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+        rw [Units.val_mk0, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
           sub_eq_zero] at h0
         calc Aₗ m = b0 • (b0⁻¹ • Aₗ m) := by rw [smul_smul, mul_inv_cancel₀ hb1, one_smul]
           _ = b0 • m := by rw [show b0⁻¹ • Aₗ m = m from h0]
@@ -129,7 +129,7 @@ theorem orth_rank_of_component {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
           Aₗ f = -b0 • f := by
         intro f hf
         have h0 := LinearMap.mem_ker.mp hf
-        rw [Units.val_mk0, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+        rw [Units.val_mk0, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
           add_eq_zero_iff_eq_neg] at h0
         calc Aₗ f = b0 • (b0⁻¹ • Aₗ f) := by rw [smul_smul, mul_inv_cancel₀ hb1, one_smul]
           _ = -b0 • f := by rw [show b0⁻¹ • Aₗ f = -f from h0, smul_neg, neg_smul]

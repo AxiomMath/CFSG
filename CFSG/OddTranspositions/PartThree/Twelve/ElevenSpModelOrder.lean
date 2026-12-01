@@ -57,7 +57,7 @@ private lemma mRefl_mul_apply_mem_span {Y : MSpace k F} (hY : mForm Q₀ Y = 1)
       Submodule.span F {mU, Y} := by
   change ((mRefl Q₀ mU : MSpace k F ≃ₗ[F] MSpace k F) *
     (mRefl Q₀ Y : MSpace k F ≃ₗ[F] MSpace k F)) x ∈ _
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   exact mRefl_apply_mem_span mForm_mU (Submodule.subset_span (by simp))
     (mRefl_apply_mem_span hY (Submodule.subset_span (by simp)) hx)
 
@@ -80,7 +80,7 @@ private lemma mRefl_mul_inv_apply_mem_span {Y : MSpace k F} (hY : mForm Q₀ Y =
       inv_eq_of_mul_eq_one_left
         (CFSG.ClassicalGroups.Orthogonal.reflect_mul_self (mForm Q₀) mU)]
     rfl
-  rw [hinv, LinearEquiv.mul_apply]
+  rw [hinv, mul_apply_eq_comp]
   exact mRefl_apply_mem_span hY hYX (mRefl_apply_mem_span mForm_mU hUX hx)
 
 omit [Fintype F] [DecidableEq F] in
@@ -133,7 +133,7 @@ private lemma pow_apply_eq_self_of_apply_eq_self {g : MSpace k F ≃ₗ[F] MSpac
     {w : MSpace k F} (hw : g w = w) (m : ℕ) : (g ^ m) w = w := by
   induction m with
   | zero => rfl
-  | succ m ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hw]
+  | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, hw]
 
 omit [DecidableEq F] in
 private lemma exists_sq_add_mul_add_one_eq_zero_of_mem_artinSchreier {Y : MSpace k F}
@@ -265,7 +265,7 @@ private lemma pow_apply_eq_smul_of_apply_eq_smul {g : MSpace k F ≃ₗ[F] MSpac
     rw [pow_zero, pow_zero, one_smul]
     rfl
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hx, smul_smul, pow_succ]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hx, smul_smul, pow_succ]
 
 omit [DecidableEq F] [CharP F 2] in
 private lemma pow_apply_eq_self_of_apply_eq_smul {g : MSpace k F ≃ₗ[F] MSpace k F}

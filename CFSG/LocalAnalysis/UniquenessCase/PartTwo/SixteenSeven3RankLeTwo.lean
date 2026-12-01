@@ -15,7 +15,8 @@ private theorem s16c167_padic_le_two_of_le_four {n : ℕ} (hpos : 0 < n) (h4 : n
     padicValNat 2 n ≤ 2 := by
   by_contra h
   have h3 : 3 ≤ padicValNat 2 n := not_le.1 h
-  have hdvd : 2 ^ 3 ∣ n := (padicValNat_dvd_iff_le (p := 2) hpos.ne').mpr h3
+  have h3' : 3 ≤ multiplicity 2 n := by rwa [Nat.padicValNat_def] at h3
+  have hdvd : 2 ^ 3 ∣ n := (multiplicity_dvd_iff_le (p := 2) hpos.ne').mpr h3'
   have h8 : 8 ≤ n := by simpa using Nat.le_of_dvd hpos hdvd
   omega
 
@@ -157,7 +158,8 @@ theorem s16c167_rk_le_two_of_case168_3 (D : Data G) {V L : Subgroup G}
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn] at h6
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   have h4 := s16c167_card_le_four_of_le_normalizer_lbar hWsq hWcard h3.1 hEn hX
   rw [rk]

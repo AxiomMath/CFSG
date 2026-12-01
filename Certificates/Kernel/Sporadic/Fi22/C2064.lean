@@ -681,7 +681,7 @@ theorem cl2
     (sepP hXn (fi22P.mul_mem (QP_P hk) hXi) fun t ht => ?_)
   rw [E_base hn hrn, ← kd_eq hn ht, hb t ht, kd_eq hi ht, Equiv.Perm.mul_apply,
     perm_val (rep_Q hk).1, E_base' hi hri, Fin.val_mk]
-  all_goals rfl
+  rfl
 
 theorem closure_ok :
     closureOK 3510 ctiQArr EE ctiPar ctiLab ctiNxt = true := by
@@ -816,7 +816,7 @@ theorem inCoset_ok
       (sepP hXP (fi22P.mul_mem hXr ZP_P) fun t ht => ?_))
     rw [hf t ht, h t ht, Equiv.Perm.mul_apply, E_base' hr hrr, perm_val rep_Z20,
       Fin.val_mk]
-    all_goals rfl
+    rfl
 
 theorem coset_ok
     {i : Nat} (hi : i < 1024) :
@@ -831,7 +831,7 @@ theorem coset_ok
     (sepP hXy (fi22P.mul_mem hXi ZP_P) fun t ht => ?_), hcz, ?_⟩
   · rw [E_base hz hry, ← kd_eq hz ht, hzb t ht, Equiv.Perm.mul_apply, E_base' hi hri,
       perm_val rep_Z20, Fin.val_mk]
-    all_goals rfl
+    rfl
   · exact inCoset_ok hri hXi (rep_parts hc).1 (f := kd i)
       (fun t ht => by rw [E_base hi hri, kd_eq hi ht]) hin
 
@@ -849,19 +849,19 @@ theorem qcomm_ok
   have hl : ∀ t (ht : t < 6), ((QP j * Xr) ⟨bp t, bp_lt ht⟩ : Nat) = pq j (kd (RP c) t) := by
     intro t ht
     rw [Equiv.Perm.mul_apply, perm_val (rep_Q hj).1, E_base' hr hrr, Fin.val_mk, kd_eq hr ht]
-    all_goals rfl
+    rfl
   rcases hq j hj with h | h
   · refine Or.inl ((eqA_iff (rep_compA hqj hrr) (rep_compA hrr hqj)).2
       (sepP (fi22P.mul_mem (QP_P hj) hXr) (fi22P.mul_mem hXr (QP_P hj)) fun t ht => ?_))
     rw [hl t ht, h t ht, Equiv.Perm.mul_apply, E_base' hr hrr, perm_val (rep_Q hj).1,
       Fin.val_mk]
-    all_goals rfl
+    rfl
   · refine Or.inr ((eqA_iff (rep_compA hqj hrr) (rep_compA (rep_compA hrr rep_Z) hqj)).2
       (sepP (fi22P.mul_mem (QP_P hj) hXr)
         (fi22P.mul_mem (fi22P.mul_mem hXr ZP_P) (QP_P hj)) fun t ht => ?_))
     rw [hl t ht, h t ht, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, E_base' hr hrr,
       perm_val rep_Z20, perm_val (rep_Q hj).1, Fin.val_mk]
-    all_goals rfl
+    rfl
 
 end Conj
 

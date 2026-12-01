@@ -98,7 +98,7 @@ theorem pow_apply_eigen {E : Type} [AddCommGroup E] [Module K E] (T : E →ₗ[K
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [pow_succ, Module.End.mul_apply, hv, map_smul, ih, smul_smul, ← pow_succ']
+    rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, ← pow_succ']
 
 section Fpf
 
@@ -140,7 +140,7 @@ theorem stroth123Fpf_holds : Stroth123FixedPointFreeStatement := by
       intro x hx
       have e : y ^ (j + 1) * x * (y ^ (j + 1))⁻¹ = y * (y ^ j * x * (y ^ j)⁻¹) * y⁻¹ := by
         rw [pow_succ']; group
-      rw [e, hTπ _ (hQmem j x hx), ih x hx, pow_succ', Module.End.mul_apply]
+      rw [e, hTπ _ (hQmem j x hx), ih x hx, pow_succ', mul_apply_eq_comp]
       rfl
   have hα0 : (a : K) ≠ 0 := a.ne_zero
   obtain ⟨v₀, hv₀Z, hv₀⟩ : ∃ v ∈ Z, v ≠ 1 := by

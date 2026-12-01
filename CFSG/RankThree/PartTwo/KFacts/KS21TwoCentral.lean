@@ -25,10 +25,10 @@ theorem map_centralizer_singleton {X Y : Type} [Group X] [Group Y] (φ : X ≃* 
   constructor
   · intro h
     have := congrArg φ h
-    simpa using this
+    simpa [Commute, SemiconjBy] using this
   · intro h
     apply φ.injective
-    simpa using h
+    simpa [Commute, SemiconjBy] using h
 
 theorem IsGoodInvolution.map {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (φ : X ≃* Y)
     {z : X} (h : IsGoodInvolution z) : IsGoodInvolution (φ z) := by

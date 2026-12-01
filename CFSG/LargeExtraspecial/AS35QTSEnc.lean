@@ -61,8 +61,8 @@ theorem encV_mulVec (A : Matrix (Fin 3) (Fin 3) K) (v : Fin 3 → K) :
 
 theorem encM_mul (A B : Matrix (Fin 3) (Fin 3) K) :
     encM (A * B) = mm (encM A) (encM B) := by
-  simp only [encM, mm, rowMul, dot, col0, col1, col2, mul_apply, Fin.sum_univ_three, ef_add,
-    ef_mul]
+  simp only [encM, mm, rowMul, dot, col0, col1, col2, Matrix.mul_apply, Fin.sum_univ_three,
+    ef_add, ef_mul]
 
 theorem ef_herm (a b : Fin 3 → K) : ef (herm frob a b) = hermC (encV a) (encV b) := by
   rw [herm_def, Fin.sum_univ_three, ef_add, ef_add, ef_mul, ef_mul, ef_mul, ef_frob, ef_frob,
@@ -106,7 +106,7 @@ theorem herm_colOf_encM (A : Matrix (Fin 3) (Fin 3) K) (i j : Fin 3) :
     hermC (colOf (encM A) i) (colOf (encM A) j) = ef ((conjTr frob A * A) i j) := by
   have e : (conjTr frob A * A) i j =
       frob (A 0 i) * A 0 j + frob (A 1 i) * A 1 j + frob (A 2 i) * A 2 j := by
-    simp only [conjTr, mul_apply, Fin.sum_univ_three, transpose_apply, map_apply]
+    simp only [conjTr, Matrix.mul_apply, Fin.sum_univ_three, transpose_apply, map_apply]
   rw [e, ef_add, ef_add, ef_mul, ef_mul, ef_mul, ef_frob, ef_frob, ef_frob]
   fin_cases i <;> fin_cases j <;> rfl
 
@@ -135,7 +135,7 @@ theorem unitB_encM {A : Matrix (Fin 3) (Fin 3) K} (hA : conjTr frob A * A = 1) :
     unitB (encM A) = true := by
   rw [unitB_iff]
   intro i j
-  rw [herm_colOf_encM, hA, one_apply]
+  rw [herm_colOf_encM, hA, Matrix.one_apply]
   split_ifs <;> simp
 
 @[expose] def compOf (v : V3) : Fin 3 → F4 := ![v.x0, v.x1, v.x2]
@@ -156,7 +156,7 @@ theorem conjTr_decM {B : M3} (hB : unitB B = true) : conjTr frob (decM B) * decM
   have := hB i j
   rw [← encM_decM B, herm_colOf_encM] at this
   change ef _ = ef _
-  rw [this, one_apply]
+  rw [this, Matrix.one_apply]
   split_ifs
   · exact ef_one.symm
   · exact ef_zero.symm

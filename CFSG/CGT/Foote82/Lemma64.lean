@@ -82,7 +82,7 @@ private theorem apply_mem_commSpace_conj {x g : GLV V} {w : V}
     have hconj : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
       have := conj_zpow (a := g⁻¹) (b := x) (i := n)
       simpa using this
-    simp only [Submodule.mem_comap, LinearEquiv.coe_coe, map_sub, hconj, LinearEquiv.mul_apply,
+    simp only [Submodule.mem_comap, LinearEquiv.coe_coe, map_sub, hconj, mul_apply_eq_comp,
       LinearEquiv.apply_symm_apply, LinearEquiv.coe_inv]
     exact sub_mem_commSpace (Subgroup.zpow_mem_zpowers x n) Submodule.mem_top
   exact hle hw
@@ -113,12 +113,12 @@ private theorem Lemma64Hyp.key {G D : Subgroup (GLV V)} (H : Lemma64Hyp G D) {x 
   have fixes₁ : ∀ e : GLV V, g₁ * e * g₁⁻¹ ∈ D → e v = v := by
     intro e he
     have h1 := H.fix x hx hxo (g₁ v) hw₁ _ he
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h1
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h1
     exact g₁.injective h1
   have fixes₂ : ∀ e : GLV V, g₂ * e * g₂⁻¹ ∈ D → e v = v := by
     intro e he
     have h1 := H.fix y hy hyo (g₂ v) hw₂ _ he
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h1
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h1
     exact g₂.injective h1
   have normalizes₁ : ∀ e ∈ G, e v = v → g₁ * e * g₁⁻¹ ∈ Subgroup.normalizer (D : Set (GLV V)) := by
     intro e heG he
@@ -190,7 +190,7 @@ private theorem eq_zero_of_fixed_of_odd {x : GLV V} {n : ℕ} (hn : Odd n) (hx :
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hw, hxw, add_nsmul,
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hw, hxw, add_nsmul,
         one_nsmul]
       abel
   have h := key n
@@ -207,12 +207,12 @@ private theorem exists_apply_ne_of_sq_ne_one {t : GLV V} {m : ℕ} (ht : t ^ 2 ^
   let φ : GLV V →* Module.End (ZMod 2) V := LinearEquiv.automorphismGroup.toLinearMapMonoidHom
   have hf : (φ t) ^ 2 ^ m = 1 := by rw [← map_pow, ht, map_one]
   have hnil : IsNilpotent (φ t - 1) :=
-    Module.End.isNilpotent_sub_one_of_pow_expChar_pow_eq_one 2 m hf
+    Module.End.isNilpotent_sub_one_of_pow_expChar_pow_eq_one (p := 2) (n := m) hf
   have hN : ∀ v, (φ t - 1) v = t v - v := fun v => by simp [φ]
   have hsq : ∀ v : V, ((φ t - 1 : Module.End (ZMod 2) V) ^ 2) v = (t ^ 2) v + v := by
     intro v
-    rw [pow_two, Module.End.mul_apply, hN v, hN (t v - v), map_sub]
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp, hN v, hN (t v - v), map_sub]
+    rw [pow_two, mul_apply_eq_comp]
     calc t (t v) - t v - (t v - v) = t (t v) + v - (t v + t v) := by abel
       _ = t (t v) + v := by rw [add_self_eq_zero', sub_zero]
   have hker : LinearMap.ker ((φ t - 1) ^ 2) ≤ LinearMap.ker (φ t - 1) := by
@@ -228,7 +228,7 @@ private theorem exists_apply_ne_of_sq_ne_one {t : GLV V} {m : ℕ} (ht : t ^ 2 ^
     refine le_antisymm ?_ ?_
     · intro v hv
       rw [LinearMap.mem_ker, pow_one] at hv
-      rw [LinearMap.mem_ker, Nat.succ_eq_add_one, pow_two, Module.End.mul_apply, hv, map_zero]
+      rw [LinearMap.mem_ker, Nat.succ_eq_add_one, pow_two, mul_apply_eq_comp, hv, map_zero]
     · intro v hv
       rw [pow_one]
       exact hker hv
@@ -349,7 +349,7 @@ private theorem part1 {G D : Subgroup (GLV V)} (H : Lemma64Hyp G D) {z₁ z₂ h
       exact sub_mem_commSpace (Subgroup.mem_zpowers z₁) Submodule.mem_top
     have hv₂ : v ∈ commSpace (Subgroup.zpowers (t⁻¹ * z₁ * t)) ⊤ := by
       have : (t⁻¹ * z₁ * t) u - u = v := by
-        rw [hid_a, hv, LinearEquiv.mul_apply, hu2]
+        rw [hid_a, hv, mul_apply_eq_comp, hu2]
       rw [← this]
       exact sub_mem_commSpace (Subgroup.mem_zpowers _) Submodule.mem_top
     have := H.key hz₁ hz₁o hz₁ hz₁o G.one_mem htG hv0 hv₁ hv₂
@@ -374,7 +374,7 @@ private theorem part1 {G D : Subgroup (GLV V)} (H : Lemma64Hyp G D) {z₁ z₂ h
         rw [← hid_b, hb]
         group
       have : (t ^ 2 * b) u - u = v := by
-        rw [LinearEquiv.mul_apply, hbfix]
+        rw [mul_apply_eq_comp, hbfix]
       rw [e1, ← this]
       exact sub_mem_commSpace (Subgroup.mem_zpowers _) Submodule.mem_top
     have hhtG : h * t⁻¹ ∈ G := G.mul_mem hh (G.inv_mem htG)
@@ -446,11 +446,11 @@ private theorem exists_moved {a x t₀ : GLV V} {n : ℕ} (hn : Odd n) (hxn : x 
     induction i with
     | zero => simp
     | succ i ih =>
-      rw [show 2 * (i + 1) = 2 * i + 1 + 1 by ring, pow_succ, pow_succ, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, h1, ih]
+      rw [show 2 * (i + 1) = 2 * i + 1 + 1 by ring, pow_succ, pow_succ, mul_apply_eq_comp,
+        mul_apply_eq_comp, h1, ih]
   have hxu1 : x u = u := by
     have h2 : (x ^ n) u = u := by rw [hxn]; rfl
-    rw [hj, pow_succ', LinearEquiv.mul_apply, hpow j] at h2
+    rw [hj, pow_succ', mul_apply_eq_comp, hpow j] at h2
     exact h2
   obtain ⟨y, hy⟩ := huR
   have hy' : x y - y = u := hy
@@ -583,7 +583,7 @@ private theorem part2 {G D : Subgroup (GLV V)} (H : Lemma64Hyp G D) {z₁ z₂ h
     simp only [inv_one, one_mul, mul_one]
     exact sub_mem_commSpace (Subgroup.mem_zpowers z₁) Submodule.mem_top
   have hv₂ : v ∈ commSpace (Subgroup.zpowers ((h * x₁)⁻¹ * z₂ * (h * x₁))) ⊤ := by
-    have : (z₁ * t₀) u - u = v := by rw [LinearEquiv.mul_apply, hut]
+    have : (z₁ * t₀) u - u = v := by rw [mul_apply_eq_comp, hut]
     rw [he1, ← this]
     exact sub_mem_commSpace (Subgroup.mem_zpowers _) Submodule.mem_top
   have hkey := H.key hz₁ hz₁o hz₂ hz₂o G.one_mem hhx₁G hv0 hv₁ hv₂

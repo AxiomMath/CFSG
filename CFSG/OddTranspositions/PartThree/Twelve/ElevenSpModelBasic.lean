@@ -63,7 +63,7 @@ include hQ₀ in
 omit [Fintype F] [DecidableEq F] [CharP F 2] in
 theorem mStabForm_apply (Y : MSpace k F) (x : Fin k ⊕ Fin k → F) :
     mStabForm Q₀ Y x = Q₀ x + spForm k F ((Y.1.2)⁻¹ • Y.2) x ^ 2 := by
-  rw [mStabForm, _root_.add_apply, QuadraticMap.linMulLin_apply,
+  rw [mStabForm, add_apply, QuadraticMap.linMulLin_apply,
     polarBilin_apply_apply, hQ₀]
   ring
 
@@ -405,9 +405,14 @@ theorem setup_mClass (hk : 2 ≤ k) : Asc72.Setup (MGroup Q₀) (mClass Q₀) :=
         exact ⟨v, hv, rfl⟩
     have hgen :=
       CFSG.ClassicalGroups.Orthogonal.orthogonalGroup_eq_closure_reflect_of_finite hQ h6
-    rw [← hpre,
-      Subgroup.closure_coe_preimage_of_subset
-        (K := TauCeti.QuadraticMap.orthogonalGroup (mForm Q₀)) hs,
+    rw [← hpre]
+    change Subgroup.closure ((TauCeti.QuadraticMap.orthogonalGroup (mForm Q₀)).subtype ⁻¹'
+      (Set.image (CFSG.ClassicalGroups.Orthogonal.reflect (mForm Q₀))
+        {v : MSpace k F | mForm Q₀ v = 1})) = ⊤
+    rw [MonoidHom.closure_preimage_eq_of_injective
+        (TauCeti.QuadraticMap.orthogonalGroup (mForm Q₀)).subtype
+        (TauCeti.QuadraticMap.orthogonalGroup (mForm Q₀)).subtype_injective
+        (fun x hx => ⟨⟨x, hs hx⟩, rfl⟩),
       ← hgen, Subgroup.comap_subtype, Subgroup.subgroupOf_self]
 
 include hQ₀ in

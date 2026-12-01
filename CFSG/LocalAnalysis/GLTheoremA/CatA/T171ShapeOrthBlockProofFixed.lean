@@ -64,12 +64,12 @@ theorem blockComponent_fixed_pow {K V : Type} [Field K] [Finite K] [AddCommGroup
       intro a ha v hv
       have hyk : (y ^ k) v ∈ primaryComponent x.toLinearMap a :=
         apply_mem_primaryComponent_of_mem_centralizer (Subgroup.pow_mem _ hyc k) hv
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       by_cases haX : a = X - 1
-      · rw [pow_succ', LinearEquiv.mul_apply, ih a ha v hv, ite_eq_left haX,
+      · rw [pow_succ', mul_apply_eq_comp, ih a ha v hv, ite_eq_left haX,
           hyW_apply a ha ((y ^ k) v) hyk]
         simp [haX]
-      · rw [pow_succ', LinearEquiv.mul_apply, ih a ha v hv, ite_eq_right haX,
+      · rw [pow_succ', mul_apply_eq_comp, ih a ha v hv, ite_eq_right haX,
           hyW_apply a ha v hv]
         simp [haX]
   have hmap : ((yW ^ n : V ≃ₗ[K] V) : V →ₗ[K] V) = 1 := by

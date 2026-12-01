@@ -82,7 +82,7 @@ theorem mem_A2roots_of_mem_closure {β β' : Fin τ.rank → ℤ} (hβ : IsRoot 
   obtain ⟨hm1, hm2⟩ := hm'
   interval_cases n <;> interval_cases m <;> simp at h1 <;>
     simp [A2roots]
-  all_goals (iterate 5 right); abel
+  (iterate 5 right); abel
 
 theorem isRoot_A2roots {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hβ' : IsRoot τ β')
     (hab : iform β β' = -1) {α : Fin τ.rank → ℤ} (hα : α ∈ A2roots β β') : IsRoot τ α := by

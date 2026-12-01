@@ -246,7 +246,7 @@ theorem fieldAut_symTorusHom (h2 : (2 : K) ≠ 0) (σ : K ≃+* K) (lam : Kˣ) :
   rw [symTorusHom_apply, fieldAut_proj, symTorusHom_apply]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe,
     coe_symTorusMatHom h2, coe_symTorusMatHom h2]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -268,7 +268,7 @@ theorem fieldAut_d0Hom (σ : K ≃+* K) (δ : Kˣ) :
   rw [fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe,
     coe_d0Hom, coe_d0Hom]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [map_inv₀]

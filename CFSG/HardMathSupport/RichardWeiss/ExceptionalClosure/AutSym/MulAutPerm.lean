@@ -144,11 +144,9 @@ theorem card_centralizer_map {G : Type*} [Group G] (φ : G ≃* G) (g : G) :
       right_inv := fun y => Subtype.ext (by simp) }
   · have := Subgroup.mem_centralizer_singleton_iff.mp x.2
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    apply φ.injective
-    simpa using this
-  · have := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, this]
+    simpa using this.map φ.symm
+  · exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp y.2).map φ)
 
 theorem isSwap_map {α : Type*} [Fintype α] [DecidableEq α] (hn : 7 ≤ Fintype.card α)
     (φ : Perm α ≃* Perm α) {τ : Perm α} (hτ : τ.IsSwap) : (φ τ).IsSwap := by

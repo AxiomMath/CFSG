@@ -303,7 +303,7 @@ private theorem claim_11_prime_card_subgroup_eq_closure_of_mem_ne_one
     A = Subgroup.closure ({x} : Set G) := by
   have : Fact p.Prime := ⟨hp⟩
   have hAcard' : Nat.card A = p := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hAcard
+    simpa using hAcard
   apply le_antisymm
   · intro y hyA
     let xA : A := ⟨x, hxA⟩
@@ -386,7 +386,7 @@ private theorem claim_11_order_p_subgroup_graph_generator_exists
       simpa [hu1] using htu.symm
     exact haT (by simpa [ha_eq_t] using htT)
   have hPcard' : Nat.card P = p := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hPcard
+    simpa using hPcard
   let uP : P := ⟨u, huP⟩
   let yP : P := ⟨y, hyP⟩
   have huP_ne : uP ≠ 1 := by

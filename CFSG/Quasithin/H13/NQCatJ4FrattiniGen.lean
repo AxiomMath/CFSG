@@ -40,20 +40,20 @@ theorem eq_bot_of_isPerfect {G : Type*} [Group G] [Group.IsSolvable G] (K : Subg
 theorem isSolvable_of_forall_isPerfect {G : Type*} [Group G] [Finite G]
     (h : ∀ K : Subgroup G, Group.IsPerfect K → K = ⊥) : Group.IsSolvable G := by
   by_contra hns
-  have hstep : ∀ n, derivedSeries G (n + 1) < derivedSeries G n := by
+  have hstep : ∀ n, Subgroup.derivedSeries G (n + 1) < Subgroup.derivedSeries G n := by
     intro n
-    refine lt_of_le_of_ne (derivedSeries_antitone G (Nat.le_succ n)) fun heq => hns ?_
+    refine lt_of_le_of_ne (Subgroup.derivedSeries_antitone G (Nat.le_succ n)) fun heq => hns ?_
     refine ⟨n, h _ ?_⟩
-    rw [Subgroup.isPerfect_iff, ← derivedSeries_succ, heq]
-  have hcard : ∀ n, Nat.card (derivedSeries G n) + n ≤ Nat.card G := by
+    rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_succ, heq]
+  have hcard : ∀ n, Nat.card (Subgroup.derivedSeries G n) + n ≤ Nat.card G := by
     intro n
     induction n with
-    | zero => rw [derivedSeries_zero, Subgroup.card_top, add_zero]
+    | zero => rw [Subgroup.derivedSeries_zero, Subgroup.card_top, add_zero]
     | succ n ih =>
       have := Subgroup.card_lt_of_lt (hstep n)
       omega
   have h1 := hcard (Nat.card G + 1)
-  have h2 := Nat.card_pos (α := ↥(derivedSeries G (Nat.card G + 1)))
+  have h2 := Nat.card_pos (α := ↥(Subgroup.derivedSeries G (Nat.card G + 1)))
   omega
 
 theorem mulAut_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C] (α β : MulAut C) :
@@ -142,12 +142,12 @@ theorem isSolvable_of_stabilizes {E : Type*} [Group E] (hE : ∀ a b : E, a * b 
       have h2 := inv_mem h1
       rw [mul_inv_rev, inv_inv] at h2
       exact h2
-  have hD1 : (derivedSeries Γ 1).map Γ.subtype ≤ K := by
-    rw [derivedSeries_one, _root_.commutator_def, Subgroup.map_commutator,
+  have hD1 : (Subgroup.derivedSeries Γ 1).map Γ.subtype ≤ K := by
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def, Subgroup.map_commutator,
       ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     exact Subgroup.commutator_le.2 hcomm
-  have hD2 : (derivedSeries Γ 2).map Γ.subtype = ⊥ := by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ, Subgroup.map_commutator]
+  have hD2 : (Subgroup.derivedSeries Γ 2).map Γ.subtype = ⊥ := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
     refine le_bot_iff.1 (Subgroup.commutator_le.2 fun a ha b hb => ?_)
     rw [commutatorElement_eq_one_iff_mul_comm.2 (hK a (hD1 ha) b (hD1 hb))]
     exact one_mem _

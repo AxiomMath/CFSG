@@ -184,7 +184,7 @@ theorem refl_pair {T T' : V ≃ₗ[ZMod 5] V} {r r' : V} {φ φ' : V →ₗ[ZMod
         simp
       | succ k ih =>
         intro x
-        rw [pow_succ', LinearEquiv.mul_apply, ih x, hU, map_sub, map_smul, hψr]
+        rw [pow_succ', mul_apply_eq_comp, ih x, hU, map_sub, map_smul, hψr]
         simp only [smul_eq_mul, mul_zero, sub_zero, Nat.cast_succ]
         module
     have hk : ∀ k : ℕ, (T * T') ^ k = 1 → (k : ZMod 5) ≠ 0 → T * T' = 1 := by
@@ -244,7 +244,7 @@ theorem refl_pair {T T' : V ≃ₗ[ZMod 5] V} {r r' : V} {φ φ' : V →ₗ[ZMod
         simp
       | succ k ih =>
         intro x y
-        rw [pow_succ', LinearEquiv.mul_apply, ih, hstep, ← Function.iterate_succ_apply' (step a b)]
+        rw [pow_succ', mul_apply_eq_comp, ih, hstep, ← Function.iterate_succ_apply' (step a b)]
     have hcoef : ∀ k : ℕ, (T * T') ^ k = 1 → (step a b)^[k] (1, 0) = (1, 0) ∧
         (step a b)^[k] (0, 1) = (0, 1) := by
       intro k hk1
@@ -592,10 +592,10 @@ theorem part_one_core {ρ : Perm (Fin 5) →* (V ≃ₗ[ZMod 5] V)} (hρ : SwapR
   refine ⟨fun a b hab => ?_, fun a b hab x => ?_, fun σ => ?_⟩
   · have hτ := hS.refl_all hab
     ext x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have e1 := hs.mul_apply hτ x
     have e2 := hτ.mul_apply hs x
-    rw [LinearEquiv.mul_apply] at e1 e2
+    rw [mul_apply_eq_comp] at e1 e2
     rw [e1, e2, hz1 a b, hz2 a b]
     module
   · have hτ := hS.refl_all hab
@@ -607,7 +607,7 @@ theorem part_one_core {ρ : Perm (Fin 5) →* (V ≃ₗ[ZMod 5] V)} (hρ : SwapR
       rfl
     | swap_mul f x y hxy ih =>
       have hτ := hS.refl_all hxy
-      rw [map_mul, LinearEquiv.mul_apply, ih, hτ.apply rs, hz2 x y]
+      rw [map_mul, mul_apply_eq_comp, ih, hτ.apply rs, hz2 x y]
       simp
 
 end Star

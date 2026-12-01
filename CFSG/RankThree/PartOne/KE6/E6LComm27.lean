@@ -68,7 +68,7 @@ theorem coef_commute_E {X : Module.End L (Fin e6Data.d →₀ L)} {j : Fin Tag.E
     (if e6Data.wt a j = -1 then X (Finsupp.single (e6Data_valid.sRefl j a) 1) b else 0) =
       if e6Data.wt b j = 1 then X (Finsupp.single a 1) (e6Data_valid.sRefl j b) else 0 := by
   have h1 := congrArg (fun Y : Module.End L (Fin e6Data.d →₀ L) => Y (Finsupp.single a 1) b) h.eq
-  simp only [Module.End.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [e6Data_valid.rootOp_single_apply, rootOp_single_coord] at h1
   by_cases ha : e6Data.wt a j = -1
   · simpa [ha] using h1
@@ -79,7 +79,7 @@ theorem coef_commute_F {X : Module.End L (Fin e6Data.d →₀ L)} {j : Fin Tag.E
     (if e6Data.wt a j = 1 then X (Finsupp.single (e6Data_valid.sRefl j a) 1) b else 0) =
       if e6Data.wt b j = -1 then X (Finsupp.single a 1) (e6Data_valid.sRefl j b) else 0 := by
   have h1 := congrArg (fun Y : Module.End L (Fin e6Data.d →₀ L) => Y (Finsupp.single a 1) b) h.eq
-  simp only [Module.End.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [e6Data_valid.rootOp_neg_single_apply, rootOp_neg_single_coord] at h1
   by_cases ha : e6Data.wt a j = 1
   · simpa [ha] using h1
@@ -194,7 +194,7 @@ theorem eq_smul_one_of_commute :
       exact hconst a.val a rfl
     · rw [coef_eq_zero_of_ne hx hy hab, Finsupp.smul_apply, Finsupp.single_eq_of_ne (Ne.symm hab),
         smul_zero]
-  rw [e, map_smul, hXa, LinearMap.smul_apply, Module.End.one_apply, smul_comm]
+  rw [e, map_smul, hXa, LinearMap.smul_apply, one_apply_eq_self, smul_comm]
 
 end Coordinates
 

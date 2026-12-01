@@ -56,9 +56,10 @@ theorem exists_conj_of_oracle {H : Type*} [Group H] {L : Subgroup H} {M : Type*}
   have hu2 : e ⟨ι, hι⟩ ^ 2 = 1 := by rw [← map_pow, sq, hιι, map_one]
   have hJC' : J' ≤ centralizer {e ⟨ι, hι⟩} := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hJC (mem_subgroupOf.mp hx)))
+    have hcx : Commute ((⟨x, hJL (mem_subgroupOf.mp hx)⟩ : L)) ⟨ι, hι⟩ :=
+      Commute.of_map (f := L.subtype) L.subtype_injective
+        (mem_centralizer_singleton_iff.mp (hJC (mem_subgroupOf.mp hx)))
+    exact mem_centralizer_singleton_iff.mpr (hcx.map e.toMonoidHom)
   have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, subgroupOf_perfect hJL hJp]
   have hmem : ∀ x (hx : x ∈ J₁), e ⟨x, hJL hx⟩ ∈ J' := fun x hx =>
     ⟨⟨x, hJL hx⟩, mem_subgroupOf.mpr hx, rfl⟩
@@ -109,9 +110,9 @@ theorem exists_conj_A10 {H : Type*} [Group H] {L : Subgroup H}
   have hperf : ⁅J'', J''⁆ = J'' := by rw [hJ'', ← map_commutator, subgroupOf_perfect hJL hJp]
   have hc : ∀ l ∈ J'', l * τ = τ * l := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [hτ, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hJC (mem_subgroupOf.mp hx)))
+    rw [hτ]
+    exact (Commute.of_map (f := L.subtype) L.subtype_injective
+      (mem_centralizer_singleton_iff.mp (hJC (mem_subgroupOf.mp hx)))).map φ
   have hσJ : σ ∈ J'' := ⟨⟨z, hJL hz⟩, mem_subgroupOf.mpr hz, rfl⟩
   rcases support_card_of_alt_involution hτA hτ2 hτ1 with h4 | h8
   · have hfix := CatFactsSmall.fix_support_of_perfect hτ2 h4.le hperf hc

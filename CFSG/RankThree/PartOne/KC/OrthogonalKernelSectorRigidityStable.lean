@@ -21,7 +21,7 @@ theorem stable_lineSpace (hcomm : ∀ x y : Ã, x * y = y * x) (M : Subgroup Ã)
     show orthRep Ã a v ∈ lineFixSpace M
     rw [lineFixSpace_eq_fixSub, mem_fixSub]
     intro m hm
-    rw [← Module.End.mul_apply, ← map_mul, hcomm m a, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, hcomm m a, map_mul, mul_apply_eq_comp,
       hv1 m hm]
   · rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro u hu

@@ -33,7 +33,7 @@ theorem sq_trivial_on_flag {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     have h1 : γU ^ 2 + γU + 1 = 0 := by
       refine LinearMap.ext fun u => Subtype.ext ?_
       have := LinearMap.congr_fun hγ (u : V)
-      simpa [pow_two, γU, Module.End.mul_apply] using this
+      simpa [pow_two, γU, mul_apply_eq_comp] using this
     have h2 : IsNilpotent NU := by
       refine ⟨2 ^ a, ?_⟩
       rw [Module.End.pow_restrict]
@@ -42,11 +42,11 @@ theorem sq_trivial_on_flag {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     have h3 : Commute NU γU := by
       refine LinearMap.ext fun u => Subtype.ext ?_
       have := LinearMap.congr_fun hNγ.eq (u : V)
-      simpa [NU, γU, Module.End.mul_apply] using this
+      simpa [NU, γU, mul_apply_eq_comp] using this
     have h4 := sq_eq_zero_of_commute_nilpotent hirr γU h1 hU4 NU h3 h2
     intro u hu
     have := LinearMap.congr_fun h4 ⟨u, hu⟩
-    simpa [pow_two, NU, Module.End.mul_apply] using congrArg Subtype.val this
+    simpa [pow_two, NU, mul_apply_eq_comp] using congrArg Subtype.val this
   have hsqQ : ∀ v, N (N v) ∈ U := by
     have hγQ : U ≤ U.comap γ := fun u hu => hUγ u hu
     have hNQ : U ≤ U.comap N := fun u hu => hUN u hu
@@ -56,7 +56,7 @@ theorem sq_trivial_on_flag {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       refine LinearMap.ext fun q => ?_
       obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective U q
       have := LinearMap.congr_fun hγ v
-      simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply,
+      simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp,
         LinearMap.zero_apply] at this ⊢
       show Submodule.Quotient.mk (γ (γ v)) + Submodule.Quotient.mk (γ v) + Submodule.Quotient.mk v = 0
       rw [← Submodule.Quotient.mk_add, ← Submodule.Quotient.mk_add, this]
@@ -73,14 +73,14 @@ theorem sq_trivial_on_flag {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       refine LinearMap.ext fun q => ?_
       obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective U q
       have := LinearMap.congr_fun hNγ.eq v
-      simp only [Module.End.mul_apply] at this ⊢
+      simp only [mul_apply_eq_comp] at this ⊢
       show Submodule.Quotient.mk (N (γ v)) = Submodule.Quotient.mk (γ (N v))
       rw [this]
     have h4 := sq_eq_zero_of_commute_nilpotent hirr γQ h1 hQ4 NQ h3 h2
     intro v
     have := LinearMap.congr_fun h4 (Submodule.Quotient.mk v)
     have h5 : (Submodule.Quotient.mk (N (N v)) : V ⧸ U) = 0 := by
-      simpa [pow_two, NQ, Module.End.mul_apply] using this
+      simpa [pow_two, NQ, mul_apply_eq_comp] using this
     exact (Submodule.Quotient.mk_eq_zero U).mp h5
   have hNN : ∀ v, N (N v) = T (T v) + v := fun v => by
     have h1 := add_self_eq_zero (T v)
@@ -100,7 +100,7 @@ theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (
     ∃ K : Subgroup G, K.Normal ∧ (∀ k ∈ K, k ^ 2 = 1) ∧
       ∀ g : G, (∀ u ∈ U, ρ g (ρ g u) = u) → (∀ v, ρ g (ρ g v) - v ∈ U) → g ^ 2 ∈ K := by
   have hinv : ∀ g w, ρ g (ρ g⁻¹ w) = w := fun g w => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hinv' : ∀ g w, ρ g⁻¹ (ρ g w) = w := fun g w => by
     simpa using hinv g⁻¹ w
@@ -111,8 +111,8 @@ theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (
       mul_mem' := by
         rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
         refine ⟨fun u hu => ?_, fun v => ?_⟩
-        · rw [map_mul, Module.End.mul_apply, hb1 u hu, ha1 u hu]
-        · rw [map_mul, Module.End.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp, hb1 u hu, ha1 u hu]
+        · rw [map_mul, mul_apply_eq_comp]
           have := U.add_mem (ha2 (ρ b v)) (hb2 v)
           simpa using this
       inv_mem' := by
@@ -133,9 +133,9 @@ theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (
   have hnormal : K.Normal := ⟨fun k hk g => by
     obtain ⟨hk1, hk2⟩ := (hmem k).1 hk
     refine (hmem _).2 ⟨fun u hu => ?_, fun v => ?_⟩
-    · rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hk1 _ (hU g⁻¹ u hu),
+    · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hk1 _ (hU g⁻¹ u hu),
         hinv]
-    · rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+    · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       have := hU g _ (hk2 (ρ g⁻¹ v))
       rwa [map_sub, hinv] at this⟩
   refine ⟨K, hnormal, fun k hk => ?_, fun g hg1 hg2 => ?_⟩
@@ -143,7 +143,7 @@ theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (
     apply hρ
     rw [pow_two, map_mul, map_one]
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     have ht := hk2 v
     have h1 := hk1 _ ht
     rw [map_sub] at h1
@@ -155,9 +155,9 @@ theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (
     calc ρ k v + v + ρ k v = v + (ρ k v + ρ k v) := by abel
       _ = v := by rw [h3, add_zero]
   · refine (hmem _).2 ⟨fun u hu => ?_, fun v => ?_⟩
-    · rw [pow_two, map_mul, Module.End.mul_apply]
+    · rw [pow_two, map_mul, mul_apply_eq_comp]
       exact hg1 u hu
-    · rw [pow_two, map_mul, Module.End.mul_apply]
+    · rw [pow_two, map_mul, mul_apply_eq_comp]
       exact hg2 v
 
 end CFSG.LocalAnalysis.GLTheoremA.I2016Sp

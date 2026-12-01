@@ -122,7 +122,7 @@ theorem end_comm_of_finrank_one {F X : Type} [Field F] [AddCommGroup X] [Module 
     rw [map_smul, ← ha, smul_smul]
   have hg : ∀ x : F, g (x • v) = (x * b) • v := fun x => by
     rw [map_smul, ← hb, smul_smul]
-  simp only [Module.End.mul_apply, hf, hg, mul_assoc, mul_comm a b]
+  simp only [mul_apply_eq_comp, hf, hg, mul_assoc, mul_comm a b]
 
 theorem not_isQuasisimple_of_comm {G : Type*} [Group G] (hc : ∀ x y : G, x * y = y * x) :
     ¬ CFSG.Open.IsQuasisimple G := by
@@ -236,7 +236,7 @@ theorem Setting.half_module {Γ A L L₂ : Subgroup (GLV V)} {m : ℕ}
     refine LinearEquiv.ext fun w => ?_
     have := LinearMap.congr_fun (end_comm_of_finrank_one h1 (ρ₁ x : Module.End F V₁)
       (ρ₁ y : Module.End F V₁)) w
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hq : 1 < Nat.card F := Finite.one_lt_card
   have hV : Nat.card V = Nat.card F ^ (Module.finrank F V₀ * Module.finrank F V₁) := by
     rw [Nat.card_congr e.toEquiv, Module.natCard_eq_pow_finrank (K := F),

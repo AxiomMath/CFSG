@@ -42,7 +42,7 @@ theorem La_comm_of_orth (h : ∀ X Y, polar Q (F.incl X) (F'.incl Y) = 0) (A B :
     rw [polar_comm]
     exact h Y X
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, La_apply, map_add, coords_incl_eq_zero_of_orth h,
+  simp only [mul_apply_eq_comp, La_apply, map_add, coords_incl_eq_zero_of_orth h,
     coords_incl_eq_zero_of_orth h']
   simp
   abel
@@ -212,7 +212,7 @@ theorem commute_of_transport_eq_smul (h2 : (2 : K) ≠ 0) (hg : g * F.La (-1) = 
       change c • ((A : Matrix (Fin 2) (Fin 2) K) * (c • Y)) = (A : Matrix (Fin 2) (Fin 2) K) * Y
       rw [Matrix.mul_smul, smul_smul, hc2, one_smul]
     rw [hT] at hx
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact hx
   calc g * F.La A = g * F.La A * g⁻¹ * g := by group
     _ = F.La A * g := by rw [h1]

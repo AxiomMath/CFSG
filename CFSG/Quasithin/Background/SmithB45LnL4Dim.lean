@@ -30,7 +30,7 @@ theorem form_allW {f : Module.Dual (ZMod 2) W} (hf : ∀ z ∈ augSub ρ L4, f z
     (i j : Fin 24) :
     f (ρ (nW4 (cs4.wordProd (allW j)))⁻¹ (ρ (nW4 (cs4.wordProd (allW i))) y)) =
       if i = j then 1 else 0 := by
-  rw [← map_inv, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+  rw [← map_inv, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
   obtain ⟨ω, hω, hw⟩ := cs4.exists_isReduced
     ((cs4.wordProd (allW j))⁻¹ * cs4.wordProd (allW i))
   rw [hw, form_nW4 ρ hf ht hfy hω]

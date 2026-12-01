@@ -65,7 +65,7 @@ theorem centralizes {p : ℕ} {P T B : Subgroup G} {e : ℕ}
       simpa using this
     have h1 := hw _ hx'
     calc ρ x (ρ n w) = ρ n (ρ (n⁻¹ * x * n) w) := by
-          rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
           congr 2; group
       _ = ρ n w := by rw [h1]
   let σ : N →* (W ≃ₗ[ZMod 2] W) :=
@@ -75,11 +75,11 @@ theorem centralizes {p : ℕ} {P T B : Subgroup G} {e : ℕ}
         (by
           ext w
           change ρ n.1 (ρ n.1⁻¹ w) = w
-          rw [← Module.End.mul_apply, ← map_mul]; simp)
+          rw [← mul_apply_eq_comp, ← map_mul]; simp)
         (by
           ext w
           change ρ n.1⁻¹ (ρ n.1 w) = w
-          rw [← Module.End.mul_apply, ← map_mul]; simp)
+          rw [← mul_apply_eq_comp, ← map_mul]; simp)
       map_one' := by ext w; simp
       map_mul' := fun a b => by ext w; simp }
   have hσ : ∀ (n : N) (w : W), ((σ n w : W) : V) = ρ n.1 w := fun n w => rfl

@@ -73,7 +73,7 @@ theorem exists_su3Hom_of_triple (h : UnitaryFieldData p f K) (hn : 4 ≤ 2 * r +
   have hG : (E.map h.bar)ᵀ * hypGram r ε K * E = 1 := by
     rw [hE, gram_colMat_eq_hypForm]
     ext i j
-    rw [of_apply, one_apply, hvv]
+    rw [of_apply, Matrix.one_apply, hvv]
   have hGiG : (1 : Matrix (Fin 3) (Fin 3) K) * ((E.map h.bar)ᵀ * hypGram r ε K * E) = 1 := by
     rw [hG, Matrix.one_mul]
   have hGGi : ((E.map h.bar)ᵀ * hypGram r ε K * E) * (1 : Matrix (Fin 3) (Fin 3) K) = 1 := by

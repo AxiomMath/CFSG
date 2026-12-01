@@ -27,7 +27,8 @@ theorem cq_glaPComponent_ne_bot {G : Type*} [Group G] {p : ℕ} {X L : Subgroup 
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 @[expose] def CentCompQuasi (S : Type) [Group S] [Finite S] (x : S) (r : ℕ) : Prop :=

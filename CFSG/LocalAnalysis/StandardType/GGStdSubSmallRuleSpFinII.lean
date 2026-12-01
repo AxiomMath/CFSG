@@ -89,8 +89,8 @@ theorem primaryComponent_h3 (hK : Nat.card K = 2) {x : StatedSp m K} (hx3 : x ^ 
     have hx3' : spEnd x ^ 3 = 1 := spEnd_pow hx3
     have hA3 : ∀ v, spEnd x (spEnd x (spEnd x v)) = v := fun v => by
       have := congrArg (fun f => f v) hx3'
-      simpa [pow_succ, Module.End.mul_apply] using this
-    simp only [LinearMap.add_apply, pow_two, Module.End.mul_apply, Module.End.one_apply,
+      simpa [pow_succ, mul_apply_eq_comp] using this
+    simp only [LinearMap.add_apply, pow_two, mul_apply_eq_comp, one_apply_eq_self,
       LinearMap.sub_apply, map_sub]
     rw [hA3 u]
     abel
@@ -237,7 +237,7 @@ theorem commute_of_fix_pull (hK : Nat.card K = 2) {x b q : StatedSp m K} (hx3 : 
     rw [LinearMap.mem_ker, sub_one_apply_comm hxb, LinearMap.mem_ker.mp hv₁, map_zero]
   have hqw : spEnd q ((spEnd x - 1) u) ∈ LinearMap.range (spEnd x - 1) :=
     ⟨spEnd q u, by rw [sub_one_apply_comm hxq]⟩
-  simp only [Module.End.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [pull_fix_ker hK blocks hq v₁ hv₁, hb _ (LinearMap.mem_range_self _ u),
     pull_fix_ker hK blocks hq _ hbv₁, hb _ hqw]
 

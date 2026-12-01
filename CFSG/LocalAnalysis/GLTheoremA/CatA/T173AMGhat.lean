@@ -189,7 +189,7 @@ private theorem hom_eq_of_inv_mul_mem_center {H X : Type*} [Group H] [Group X]
             = (f₁ b)⁻¹ * ((f₁ a)⁻¹ * f₂ a) * f₂ b := by group
           _ = ((f₁ a)⁻¹ * f₂ a) * (f₁ b)⁻¹ * f₂ b := by rw [hc ((f₁ b)⁻¹)]
           _ = ((f₁ a)⁻¹ * f₂ a) * ((f₁ b)⁻¹ * f₂ b) := by group }
-  have hker : ⁅(⊤ : Subgroup H), ⊤⁆ ≤ χ.ker := Abelianization.commutator_subset_ker χ
+  have hker : ⁅(⊤ : Subgroup H), ⊤⁆ ≤ χ.ker := Group.Abelianization.commutator_le_ker χ
   have htop : ⁅(⊤ : Subgroup H), ⊤⁆ = ⊤ := hH.commutator_eq_top
   rw [htop] at hker
   refine MonoidHom.ext fun g => ?_

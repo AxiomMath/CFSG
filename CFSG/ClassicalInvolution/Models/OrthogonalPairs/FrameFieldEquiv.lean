@@ -72,7 +72,7 @@ private theorem sl2Map_surjective_of_ringEquiv :
   refine ⟨Matrix.SpecialLinearGroup.map (e.symm : K →+* K₀) A, ?_⟩
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
 
 theorem fieldFrame_La_range (F : Frame Q) :
     ((fieldFrame e hsmul F).La.range).map (restrictScalarsHom e hsmul) = F.La.range := by

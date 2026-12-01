@@ -32,7 +32,7 @@ theorem Star5Data.map {H : Type*} [Group H] {x y : G} (hS : Star5Data x y) (φ :
   · intro v hv
     have := hVx hv
     rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-    exact φ.injective (by simpa using this)
+    exact Commute.of_map φ.injective this
   · refine Subgroup.mem_normalizer_iff.2 fun v => ?_
     have := Subgroup.mem_normalizer_iff.1 hVy (φ v)
     simpa using this

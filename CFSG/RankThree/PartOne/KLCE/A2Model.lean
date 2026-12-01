@@ -179,7 +179,7 @@ theorem invTransposeSL_map {S : Type} [Field S] (f : L →+* S) (A : SL(3, L)) :
     ((SpecialLinearGroup.map f (invTransposeSL A) : SL(3, S)) : Matrix (Fin 3) (Fin 3) S)
   rw [coe_invTransposeSL, ← map_inv, SpecialLinearGroup.map_apply_coe,
     SpecialLinearGroup.map_apply_coe, coe_invTransposeSL]
-  simp [RingHom.mapMatrix_apply, Matrix.transpose_map]
+  simp [Matrix.transpose_map]
 
 theorem invTransposeSL_transvection_charTwo [CharP L 2] {i j : Fin 3} (hij : i ≠ j) (t : L) :
     invTransposeSL (SpecialLinearGroup.transvection hij t) =

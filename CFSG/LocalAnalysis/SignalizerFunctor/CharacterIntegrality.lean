@@ -52,7 +52,7 @@ theorem finite_order_eigenvalue_pow_eq_one
   rw [finite_order] at equal
   have vector_ne : vector ≠ 0 := vector_eigen.2
   have smul_equal : eigenvalue ^ order • vector = (1 : ℂ) • vector := by
-    simpa only [one_smul, Module.End.one_apply] using equal.symm
+    simpa only [one_smul, one_apply_eq_self] using equal.symm
   exact (smul_left_injective ℂ vector_ne) smul_equal
 
 theorem finite_order_operator_trace_integral

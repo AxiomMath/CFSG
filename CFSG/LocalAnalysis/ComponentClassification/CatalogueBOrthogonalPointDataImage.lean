@@ -92,8 +92,8 @@ theorem pointFamilyOuter_thirdDerived [Finite K] (Q : QuadraticForm K (Fin d →
     (hQ : Q ≠ 0) (hρ : Function.Injective (projectivePointAction Q))
     (hs : Function.Injective (projectivePointStabilizer Q))
     (hN : projectivePointNormalizer Q = similarityPointImage Q) :
-    derivedSeries (familyOuter (projectivePointAction Q)) 3 = ⊥ := by
-  have h := map_derivedSeries_eq (pointFamilyMatrixOuterEquiv Q hρ hs hN).symm.surjective 3
+    Subgroup.derivedSeries (familyOuter (projectivePointAction Q)) 3 = ⊥ := by
+  have h := Subgroup.map_derivedSeries_eq (pointFamilyMatrixOuterEquiv Q hρ hs hN).symm.surjective 3
   rw [matrixImageInnerQuotient_thirdDerived Q hQ, Subgroup.map_bot] at h
   exact h.symm
 

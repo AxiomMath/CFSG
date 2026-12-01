@@ -86,8 +86,7 @@ theorem ovlEmbed_map (p : Fin 3) (σ : K →+* K) (A : SpecialLinearGroup (Fin 4
   ext x y
   have h1 := ovlEmbed_apply p (Matrix.SpecialLinearGroup.map σ A) x y
   have h2 := ovlEmbed_apply p A x y
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at h1 ⊢
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h1 ⊢
   rw [h1, h2]
   split_ifs
   · rfl
@@ -164,11 +163,11 @@ theorem twist4_slConjugation {f : ℕ} (h : UnitaryFieldData 2 f K) {σ : K →+
   apply Subtype.ext
   change antidiag 4 * (((Matrix.SpecialLinearGroup.map σ (slConjugation 4 K P⁻¹ B))⁻¹ :
     SpecialLinearGroup (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)ᵀ * antidiag 4 = _
-  rw [← map_inv, ← map_inv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [← map_inv, ← map_inv, Matrix.SpecialLinearGroup.map_apply_coe,
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix,
     CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix, inv_inv,
     UnitaryPilot.graphFieldSL_apply, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, Matrix.map_mul, Matrix.map_mul, Matrix.transpose_mul,
+    Matrix.map_mul, Matrix.map_mul, Matrix.transpose_mul,
     Matrix.transpose_mul]
   have hb : (barRingEquiv h).toRingHom = σ := by
     ext c

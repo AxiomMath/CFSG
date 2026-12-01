@@ -131,8 +131,8 @@ theorem isSolvable_sup_of_le_normalizer {A B : Subgroup Q} (hA : Group.IsSolvabl
 omit [Finite Q] in
 theorem isNilpotent_of_commutator_central {K : Subgroup Q}
     (h : ∀ a ∈ K, ∀ b ∈ K, ∀ c ∈ K, c * ⁅a, b⁆ = ⁅a, b⁆ * c) : Group.IsNilpotent ↥K := by
-  refine Subgroup.isNilpotent_of_ker_le_center (Abelianization.of : ↥K →* Abelianization ↥K) ?_
-  rw [Abelianization.ker_of]
+  refine Subgroup.isNilpotent_of_ker_le_center (Group.Abelianization.of : ↥K →* Group.Abelianization ↥K) ?_
+  rw [Group.Abelianization.ker_of]
   show ⁅(⊤ : Subgroup ↥K), ⊤⁆ ≤ _
   rw [Subgroup.commutator_le]
   intro a _ b _

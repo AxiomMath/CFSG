@@ -369,7 +369,8 @@ theorem degree64_next_quotient [Finite G] {D₂ C₂ V₁ X : Subgroup G}
   have hrange : f.range = centralizer {(QuotientGroup.mk ⟨z, hzX⟩ : X ⧸ C₂.subgroupOf X)} := by
     apply le_antisymm
     · rintro _ ⟨p, rfl⟩
-      rw [mem_centralizer_singleton_iff, hf, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, hf, ← QuotientGroup.mk_mul,
+        ← QuotientGroup.mk_mul]
       congr 1
       exact Subtype.ext (hΛz p)
     · rw [hcen]

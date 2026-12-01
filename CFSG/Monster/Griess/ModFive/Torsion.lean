@@ -69,7 +69,7 @@ theorem pow_mem_L5 {g : SpaceB ≃ₗ[ℚ] SpaceB} (hL : ∀ v ∈ L5, g v ∈ L
   | zero => exact fun v hv => hv
   | succ n ih =>
     intro v hv
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih _ (hL v hv)
 
 theorem eq_one_of_sub_mem_M5 {g : SpaceB ≃ₗ[ℚ] SpaceB} (hfin : IsOfFinOrder g)

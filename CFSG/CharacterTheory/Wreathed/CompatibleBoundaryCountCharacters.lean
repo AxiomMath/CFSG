@@ -94,7 +94,7 @@ theorem exists_hom_of_family [IsSimpleGroup G] (hnonab : ∃ x y : G, x * y ≠ 
       change _ ∈ lam.ker
       rw [MonoidHom.mem_ker, map_mul, map_inv, hval, inv_mul_cancel]
     · apply Subgroup.map_mono
-      exact Abelianization.commutator_subset_ker lam
+      exact Group.Abelianization.commutator_le_ker lam
   refine ⟨lam.comp (Subgroup.inclusion hEN), fun y => h1 _ y rfl, ?_⟩
   intro y hy
   obtain ⟨v, hv, hvy⟩ := hD hy.2

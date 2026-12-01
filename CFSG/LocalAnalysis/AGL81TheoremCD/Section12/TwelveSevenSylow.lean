@@ -552,7 +552,7 @@ theorem eq_of_isTwoPrimeComponent (hd : TwelveFiveData M H d L₁ L₂ L₃ n₁
   have hnt : Nontrivial (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=
     hL.component.2.2.2.toNontrivial
   have hsubq : Subsingleton (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=
-    inferInstance
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.mpr hnt) hsubq
 
 theorem weakBlockSet_eq (hd : TwelveFiveData M H d L₁ L₂ L₃ n₁ n₂ n₃) :

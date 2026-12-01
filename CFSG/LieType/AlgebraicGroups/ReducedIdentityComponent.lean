@@ -26,21 +26,21 @@ theorem map_identityComponentHopfIdeal_eq_self
       (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := R)).toIdeal := by
   let _ : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing k R
   let _ : LocallyConnectedSpace (PrimeSpectrum R) := inferInstance
-  let z : PrimeSpectrum R := TauCeti.AlgHom.kernelPoint (Bialgebra.counitAlgHom k R)
+  let z : PrimeSpectrum R := AlgHom.kernelPoint (Bialgebra.counitAlgHom k R)
   rw [TauCeti.HopfAlgebra.identityComponentHopfIdeal_toIdeal]
   change Ideal.map (E.toAlgEquiv.toRingEquiv : R →+* R)
       (PrimeSpectrum.connectedComponentIdeal z) =
     PrimeSpectrum.connectedComponentIdeal z
   have hfix : PrimeSpectrum.comap (E.symm.toAlgEquiv.toRingEquiv : R →+* R) z = z := by
-    have h := TauCeti.AlgHom.comap_kernelPoint (Bialgebra.counitAlgHom k R)
+    have h := AlgHom.comap_kernelPoint (Bialgebra.counitAlgHom k R)
       (E.symm.toAlgEquiv : R →ₐ[k] R)
     have hcomp : (Bialgebra.counitAlgHom k R).comp (E.symm.toAlgEquiv : R →ₐ[k] R) =
         Bialgebra.counitAlgHom k R := by
       ext x
       exact CoalgHomClass.counit_comp_apply E.symm x
     have hfix' : PrimeSpectrum.comap (E.symm.toAlgEquiv.toRingEquiv : R →+* R)
-        (TauCeti.AlgHom.kernelPoint (Bialgebra.counitAlgHom k R)) =
-        TauCeti.AlgHom.kernelPoint (Bialgebra.counitAlgHom k R) :=
+        (AlgHom.kernelPoint (Bialgebra.counitAlgHom k R)) =
+        AlgHom.kernelPoint (Bialgebra.counitAlgHom k R) :=
       h.trans (congrArg _ hcomp)
     exact hfix'
   calc Ideal.map (E.toAlgEquiv.toRingEquiv : R →+* R)
@@ -145,7 +145,7 @@ theorem exists_reduced_identityComponent_of_isReduced
   let JQ : TauCeti.HopfIdeal k Q := TauCeti.HopfIdeal.vanishingIdeal S
   let q₀ : P ⟶ Q := TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient P J₀
   have hq₀ : Function.Surjective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom q₀) :=
-    TauCeti.CommHopfAlgCat.mkQuotient_surjective P.obj J₀
+    CommHopfAlgCat.mkQuotient_surjective P.obj J₀
   let J : TauCeti.HopfIdeal k P := JQ.comapOfSurjective
     (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom q₀) hq₀
   have hker : TauCeti.HopfIdeal.kerOfSurjective
@@ -164,9 +164,9 @@ theorem exists_reduced_identityComponent_of_isReduced
   have hle : IC ≤ JQ := (TauCeti.HopfIdeal.le_vanishingIdeal_iff S IC).mpr le_rfl
   have hQred : IsReduced (Q ⧸ JQ.toIdeal) :=
     TauCeti.HopfIdeal.isReduced_quotient_vanishingIdeal S
-  let e : TauCeti.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k P) J ≅
-      TauCeti.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k Q) JQ :=
-    TauCeti.CommHopfAlgCat.quotientIsoOfSurjective
+  let e : CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k P) J ≅
+      CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k Q) JQ :=
+    CommHopfAlgCat.Hom.quotientIsoOfSurjective
       (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient P J₀).hom hq₀ JQ
   have hPred : IsReduced (P ⧸ J.toIdeal) := by
     let E := _root_.CommHopfAlgCat.isoEquivBialgEquiv e
@@ -174,9 +174,9 @@ theorem exists_reduced_identityComponent_of_isReduced
       (E.toAlgEquiv.toRingEquiv : (P ⧸ J.toIdeal) →+* (Q ⧸ JQ.toIdeal))
       E.toAlgEquiv.injective
   have hJnorm : J.IsNormal := by
-    have hchar : ∀ e' : TauCeti.CommHopfAlgCat.quotient
+    have hchar : ∀ e' : CommHopfAlgCat.quotient
         (_root_.CommHopfAlgCat.of k P) J₀ ≅
-        TauCeti.CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k P) J₀,
+        CommHopfAlgCat.quotient (_root_.CommHopfAlgCat.of k P) J₀,
         JQ.comapOfSurjective e'.hom.hom
           (ConcreteCategory.bijective_of_isIso e'.hom).2 = JQ := by
       intro e'
@@ -187,8 +187,8 @@ theorem exists_reduced_identityComponent_of_isReduced
       exact (rfl : CommHopfAlgCat.Hom.hom e'.hom = E.toBialgHom)
     have : IsReduced ((P : Type u) ⧸
         (JQ.comapOfSurjective
-          (TauCeti.CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k P) J₀).hom
-          (TauCeti.CommHopfAlgCat.mkQuotient_surjective _ _)).toIdeal) := hPred
+          (CommHopfAlgCat.mkQuotient (_root_.CommHopfAlgCat.of k P) J₀).hom
+          (CommHopfAlgCat.mkQuotient_surjective _ _)).toIdeal) := hPred
     exact CFSG.ThirdParty.TauCeti.HopfIdeal.IsNormal.comapOfSurjective_of_forall_iso
       (H := (P : Type u)) (I := J₀) hJ₀ JQ hchar
   have hconnQ : ConnectedSpace (PrimeSpectrum (Q ⧸ JQ.toIdeal)) := by
@@ -261,6 +261,11 @@ theorem exists_reduced_identityComponent_of_isReduced
     have hq_inj : Function.Injective q :=
       TauCeti.CommHopfAlgCat.quotientPointsHom_injective P.obj J₀ (CommAlgCat.of k k)
     let e' : WithConv (Q →ₐ[k] k) ≃* W := MonoidHom.ofInjective hq_inj
+    have hq_apply : ∀ (s : WithConv (Q →ₐ[k] k)) (x : P),
+        (q s).ofConv x = s.ofConv (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom q₀ x) := by
+      intro s x
+      rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply_apply]
+      rfl
     have hqs : ∀ s : WithConv (Q →ₐ[k] k), q s ∈ Y ↔ s ∈ S := by
       intro s
       rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff,
@@ -268,8 +273,10 @@ theorem exists_reduced_identityComponent_of_isReduced
       constructor
       · intro h y hy
         obtain ⟨x, rfl⟩ := hq₀ y
-        exact h x (TauCeti.HopfIdeal.mem_comapOfSurjective.mpr (hle hy))
+        have h' := h x (TauCeti.HopfIdeal.mem_comapOfSurjective.mpr (hle hy))
+        rwa [hq_apply s x] at h'
       · intro h x hx
+        rw [hq_apply s x]
         exact (TauCeti.HopfIdeal.mem_vanishingIdeal S _).mp
           (TauCeti.HopfIdeal.mem_comapOfSurjective.mp hx)
           ⟨s, (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff

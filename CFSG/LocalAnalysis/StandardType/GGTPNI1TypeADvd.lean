@@ -324,7 +324,7 @@ private theorem tptd_blockScalar_mul
       (map_mul (Matrix.GeneralLinearGroup.toLin : GL (Fin d) K ≃*
         LinearMap.GeneralLinearGroup K (Fin d → K)) B₁ B₂)
   intro w
-  rw [hgl, Module.End.mul_apply, h₂ w, h₁ (c₂ • w)]
+  rw [hgl, mul_apply_eq_comp, h₂ w, h₁ (c₂ • w)]
   exact congrArg Subtype.val (smul_smul c₁ c₂ w)
 
 private theorem tptd_glA_scalar {K : Type} [Field K] {d : ℕ} (u : Kˣ) :
@@ -348,8 +348,8 @@ private theorem tptd_blockScalar_scalar_mul
     tptd_IsBlockScalar g h (Matrix.GeneralLinearGroup.scalar (Fin d) u * B)
       (algebraMap K (AdjoinRoot h) (u : K) * c) := by
   intro w
-  rw [tptd_glA_mul, Module.End.mul_apply, tptd_glA_scalar, LinearMap.smul_apply,
-    Module.End.one_apply, hb w]
+  rw [tptd_glA_mul, mul_apply_eq_comp, tptd_glA_scalar, LinearMap.smul_apply,
+    one_apply_eq_self, hb w]
   have hcoe := CFSG.RankThree.PartOne.KCPrimary.coe_algebraMap_smul_primaryComponent
     (glA g : Module.End K (Fin d → K)) h (u : K) (c • w)
   rw [← hcoe, smul_smul]
@@ -400,7 +400,7 @@ private theorem tptd_quotientScalar_exists
     exact hv0 hker
   obtain ⟨δ, hδ0⟩ := exists_smul_eq_of_finrank_eq_one hfrQ hw0 (fB w0)
   have hspan : Submodule.span K ({w0} : Set ((Fin d → K) ⧸ Vh)) = ⊤ :=
-    (finrank_eq_one_iff_of_nonzero w0 hw0).mp hfrQ
+    (finrank_eq_one_iff_of_ne_zero w0 hw0).mp hfrQ
   have hfB : ∀ y : (Fin d → K) ⧸ Vh, fB y = δ • y := by
     intro y
     have hy : y ∈ Submodule.span K ({w0} : Set ((Fin d → K) ⧸ Vh)) := by
@@ -459,7 +459,7 @@ private theorem tptd_quotientScalar_mul
   have hgoal : (glA (B₁ * B₂) : Module.End K (Fin d → K)) v - (δ₁ * δ₂) • v =
       δ₂ • ((glA B₁ : Module.End K (Fin d → K)) v - δ₁ • v) +
         (glA B₁ : Module.End K (Fin d → K)) ((glA B₂ : Module.End K (Fin d → K)) v - δ₂ • v) := by
-    rw [tptd_glA_mul, Module.End.mul_apply]
+    rw [tptd_glA_mul, mul_apply_eq_comp]
     simp only [map_sub, map_smul, smul_sub, smul_smul]
     module
   rw [hgoal]
@@ -475,8 +475,8 @@ private theorem tptd_quotientScalar_scalar_mul
   have hgoal : (glA (Matrix.GeneralLinearGroup.scalar (Fin d) u * B) :
         Module.End K (Fin d → K)) v - ((u : K) * δ) • v =
       (u : K) • ((glA B : Module.End K (Fin d → K)) v - δ • v) := by
-    rw [tptd_glA_mul, Module.End.mul_apply, tptd_glA_scalar]
-    simp only [LinearMap.smul_apply, Module.End.one_apply]
+    rw [tptd_glA_mul, mul_apply_eq_comp, tptd_glA_scalar]
+    simp only [LinearMap.smul_apply, one_apply_eq_self]
     module
   rw [hgoal]
   exact Submodule.smul_mem _ _ (hb v)
@@ -543,7 +543,7 @@ private theorem tptd_eq_scalar_of_scalars_eq
     have h1 : N ((slGL d K A : Module.End K (Fin d → K)) v) =
         (slGL d K A : Module.End K (Fin d → K)) (N v) := by
       have := congrArg (fun M : Module.End K (Fin d → K) => M v) (hNcomm A hA)
-      simpa only [Module.End.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     calc (slGL d K A : Module.End K (Fin d → K)) (N v)
         = N ((slGL d K A : Module.End K (Fin d → K)) v) := h1.symm
       _ = N (((slGL d K A : Module.End K (Fin d → K)) v - v) + v) := by
@@ -652,7 +652,7 @@ private theorem tptd_cyclic_centralizer
       rfl
     have hinv : (glA ((lift a)⁻¹) : Module.End K (Fin d → K))
         ((glA (lift a) : Module.End K (Fin d → K)) (w : Fin d → K)) = (w : Fin d → K) := by
-      rw [← Module.End.mul_apply, ← tptd_glA_mul]
+      rw [← mul_apply_eq_comp, ← tptd_glA_mul]
       simp
     rw [h1, map_zero] at hinv
     exact hwco hinv.symm
@@ -668,7 +668,7 @@ private theorem tptd_cyclic_centralizer
       rwa [h0, zero_smul, sub_zero] at h
     have h2 : (glA (lift a) : Module.End K (Fin d → K))
         ((glA ((lift a)⁻¹) : Module.End K (Fin d → K)) v) = v := by
-      rw [← Module.End.mul_apply, ← tptd_glA_mul]
+      rw [← mul_apply_eq_comp, ← tptd_glA_mul]
       simp
     rwa [h2] at h1
   have scalar_rel : ∀ a b : H, ∃ u : Kˣ,

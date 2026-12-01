@@ -45,7 +45,11 @@ theorem det_diagVec (u : Kˣ × Kˣ) : (diagonal (diagVec u)).det = 1 := by
     rw [diagonal_mul_diagonal]
     congr 1
     funext i
-    fin_cases i <;> (simp [diagVec]; try ring)
+    fin_cases i
+    · simp [diagVec]
+    · simp [diagVec]
+    · simp [diagVec]
+      ring
 
 theorem coe_diagSL (u : Kˣ × Kˣ) :
     ((diagSL u : SL3) : Matrix (Fin 3) (Fin 3) K) = diagonal (diagVec u) := rfl
@@ -293,8 +297,7 @@ theorem map_fieldAut_fourPSL (σ : K ≃+* K) :
   congr 1
   obtain ⟨u, hu, rfl⟩ := hg
   apply sl_ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_diagSL, RingHom.mapMatrix_apply,
-    diagonal_map (map_zero _)]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_diagSL, diagonal_map (map_zero _)]
   congr 1
   funext i
   have hw : (u.1 * u.2)⁻¹ ∈ rootsOfUnity 2 K :=

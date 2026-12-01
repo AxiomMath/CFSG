@@ -109,10 +109,12 @@ theorem ronOdd5_extremal (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {s : E} (_hsM : s 
       · intro h
         have := congrArg (fun w => m⁻¹ * w * m) h
         simp only [hfb]
+        rw [commute_iff_eq]
         simpa [mul_assoc] using this
       · intro h
         have := congrArg (fun w => m * w * m⁻¹) h
         simp only [hfb] at this
+        rw [commute_iff_eq]
         simpa [mul_assoc] using this
     have hRC : IsSylowTwoOf (conjSub m⁻¹ R) (Subgroup.centralizer ({fb} : Set E)) := by
       have := F7.isSylowTwoOf_conj hR m⁻¹

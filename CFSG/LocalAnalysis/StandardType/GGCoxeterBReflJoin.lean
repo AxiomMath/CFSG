@@ -561,7 +561,7 @@ private theorem IsLinRefl.conj {g T : V ≃ₗ[ZMod p] V} (h : IsLinRefl T) :
   obtain ⟨x, f, hfx, hT⟩ := h
   refine ⟨g x, f.comp g.symm.toLinearMap, ?_, fun v => ?_⟩
   · simpa using hfx
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hT, map_sub, map_smul,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hT, map_sub, map_smul,
       show (g⁻¹ : V ≃ₗ[ZMod p] V) = g.symm from rfl, LinearEquiv.apply_symm_apply]
     rfl
 

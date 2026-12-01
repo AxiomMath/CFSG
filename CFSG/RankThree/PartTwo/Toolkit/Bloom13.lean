@@ -22,14 +22,14 @@ noncomputable def cGL : GL33 := glOf cR (by decide)
 
 theorem ofMat_cGL : ofMat (cGL : Matrix (Fin 3) (Fin 3) (ZMod 3)) = cR := ofMat_glOf _ _
 
-theorem cover13Codes_eq : cover13Codes = cover13.map code := by
+theorem cover13Codes_eq : cover13Codes = cover13.map Raw.code := by
   have key : ∀ (F : List R9) (N : List (R9 × R9)) (Rs : List R9),
-      (F.map code).filter (fun c => c != 6643) ++ N.flatMap (fun p => Rs.flatMap fun r =>
-        (List.range 12).map fun k => nmul (nmul (code p.1) (npow (code r) (k + 1))) (code p.2)) =
+      (F.map Raw.code).filter (fun c => c != 6643) ++ N.flatMap (fun p => Rs.flatMap fun r =>
+        (List.range 12).map fun k => nmul (nmul (Raw.code p.1) (npow (Raw.code r) (k + 1))) (Raw.code p.2)) =
       (F.filter (fun r => r != rone) ++ N.flatMap fun p => Rs.flatMap fun r =>
-        (List.range 12).map fun k => rmul (rmul p.1 (rpowR r (k + 1))) p.2).map code := by
+        (List.range 12).map fun k => rmul (rmul p.1 (rpowR r (k + 1))) p.2).map Raw.code := by
     intro F N Rs
-    have hf : (F.map code).filter (fun c => c != 6643) = (F.filter fun r => r != rone).map code
+    have hf : (F.map Raw.code).filter (fun c => c != 6643) = (F.filter fun r => r != rone).map Raw.code
         := by
       rw [List.filter_map]
       refine congrArg _ (List.filter_congr fun r _ => ?_)
@@ -50,14 +50,14 @@ theorem bloom13_parts :
     (nf0Pairs.map Prod.fst).Nodup ∧
     (∀ r ∈ allR9, rdet r ≠ 0 → (∃ k < 13, rmul r cR = rmul (rpowR cR k) r) →
       r ∈ nf0Pairs.map Prod.fst) ∧
-    (∀ x : R9, rpowR x 13 = rone → x ≠ rone → code x ∈ cover13.map code) ∧
+    (∀ x : R9, rpowR x 13 = rone → x ≠ rone → Raw.code x ∈ cover13.map Raw.code) ∧
     (∀ r ∈ reps13, rdet r ≠ 0 ∧ rpowR r 13 = rone ∧
-      ∃ C P L : ℕ, slCoverP [code cR, code r] C P L 5616 = true) := by
+      ∃ C P L : ℕ, slCoverP [Raw.code cR, Raw.code r] C P L 5616 = true) := by
   have h := bloom13_check
   simp only [bloom13Check, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, List.all_eq_true,
     List.contains_iff_mem, decide_eq_true_eq, List.mem_range] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
-  have hAt : ∀ x : R9, bloom13At (code cR) f0Codes nfMask coverMask (code x) = true :=
+  have hAt : ∀ x : R9, bloom13At (Raw.code cR) f0Codes nfMask coverMask (Raw.code x) = true :=
     fun x => h5 _ (code_lt x)
   simp only [bloom13At, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true',
     ndet_code, npow_code, ← code_rone] at hAt
@@ -66,8 +66,8 @@ theorem bloom13_parts :
     rcases (hAt r).1 with (h | h) | h
     · exact absurd ((ZMod.val_eq_zero _).1 h) hdet
     · obtain ⟨k, hk1, hk2⟩ := hk
-      have : (f0Codes.any fun p => nmul (code r) (code cR) == nmul p (code r)) = true := by
-        refine List.any_eq_true.2 ⟨code (rpowR cR k), ?_, ?_⟩
+      have : (f0Codes.any fun p => nmul (Raw.code r) (Raw.code cR) == nmul p (Raw.code r)) = true := by
+        refine List.any_eq_true.2 ⟨Raw.code (rpowR cR k), ?_, ?_⟩
         · exact List.mem_map_of_mem (List.mem_map_of_mem (List.mem_range.2 hk1))
         · rw [nmul_code, nmul_code, hk2, beq_self_eq_true]
       rw [this] at h
@@ -193,7 +193,7 @@ theorem exists_conj_rep
     {x : GL33} (hx13 : x ^ 13 = 1) (hx1 : x ≠ 1) (hxF0 : x ∉ F0) :
     ∃ c ∈ normalizer (F0 : Set GL33), ∃ r ∈ reps13, ∃ xr : GL33,
       ofMat (xr : Matrix (Fin 3) (Fin 3) (ZMod 3)) = r ∧ ∃ k < 12, x = c * xr ^ (k + 1) * c⁻¹ := by
-  have hcode : code (ofMat (x : Matrix (Fin 3) (Fin 3) (ZMod 3))) ∈ cover13.map code := by
+  have hcode : Raw.code (ofMat (x : Matrix (Fin 3) (Fin 3) (ZMod 3))) ∈ cover13.map Raw.code := by
     refine bloom13_parts.2.2.2.2.1 _ ?_ ?_
     · rw [← ofMat_glPow, hx13, ofMat_glOne]
     · exact fun h => hx1 (gl_eq_iff.2 (h.trans ofMat_glOne.symm))

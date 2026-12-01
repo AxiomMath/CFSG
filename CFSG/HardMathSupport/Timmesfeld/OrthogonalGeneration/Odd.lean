@@ -130,7 +130,7 @@ theorem eq_one_of_commute_elementaryGroup (hQ : (polarBilin Q).Nondegenerate)
     refine exists_smul_of_fixed_by_rootGroup hQ (by omega) hu hu0 fun w hw => ?_
     have h1 := hc (eichler Q u w) (eichler_mem_elementaryGroup Q u w)
     have h2 := congrArg (fun z => z u) h1
-    simp only [LinearEquiv.mul_apply, eichler_apply_self] at h2
+    simp only [mul_apply_eq_comp, eichler_apply_self] at h2
     exact h2.symm
   have hsc := mem_scalars_of_forall_singular hPP' hg hfix
   obtain ⟨c, hcs⟩ := mem_scalars.mp hsc

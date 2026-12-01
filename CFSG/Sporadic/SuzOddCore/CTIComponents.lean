@@ -47,8 +47,9 @@ theorem centralizer_map_equiv {S : Type*} [Group S] (f : S ≃* suzM) (a : S) :
   constructor
   · rintro ⟨x, hx, rfl⟩
     refine ⟨(f x).2, ?_⟩
-    have := congrArg (fun w => ((f w : suzM) : Equiv.Perm (Fin 1782))) hx
-    simpa using this
+    have hxe : x * a = a * x := hx
+    have := congrArg (fun w => ((f w : suzM) : Equiv.Perm (Fin 1782))) hxe
+    simpa only [Subgroup.coe_mul, map_mul, commute_iff_eq] using this
   · rintro ⟨hyM, hyc⟩
     refine ⟨f.symm ⟨y, hyM⟩, ?_, by simp⟩
     apply f.injective

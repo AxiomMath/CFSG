@@ -235,7 +235,8 @@ theorem center_quotient_center_eq_bot_of_coprime {Y : Type*} [Group Y] [Finite Y
   have hcent' : Subgroup.centralizer ({x₀} : Set Y) = ⊤ := by
     rw [← top_le_iff, ← hgen]
     refine (Subgroup.closure_le _).mpr fun t ht => ?_
-    simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hcent t ht
+    simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      using hcent t ht
   have hy : y ∈ Subgroup.centralizer ({x₀} : Set Y) := by rw [hcent']; exact Subgroup.mem_top y
   rwa [Subgroup.mem_centralizer_singleton_iff] at hy
 

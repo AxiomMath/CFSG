@@ -209,7 +209,7 @@ theorem suzuki_two_A_automorphism_solvable [Finite K] {n : ℕ} (hn : 1 ≤ n)
     CFSG.IsElementaryAbelian 2 (suzukiQuotAction (K := K) (φ := φ)).ker ∧
     Nat.card (suzukiQuotAction (K := K) (φ := φ)).ker = 2 ^ (n ^ 2) ∧
     Nat.card (MulAut (SuzukiA K φ)) = 2 ^ (n ^ 2) * (2 ^ n - 1) * n ∧
-    derivedSeries (MulAut (SuzukiA K φ)) 3 = ⊥ ∧
+    Subgroup.derivedSeries (MulAut (SuzukiA K φ)) 3 = ⊥ ∧
     Group.IsSolvable (MulAut (SuzukiA K φ)) := by
   classical
   obtain ⟨s, hs, hφs, hφpow⟩ := exists_frobenius_pow_eq hn hK φ
@@ -423,27 +423,27 @@ theorem suzuki_two_A_automorphism_solvable [Finite K] {n : ℕ} (hn : 1 ≤ n)
     obtain ⟨x, rfl⟩ : ∃ x, ((Ψ β * Ψ α : LinearMap.GeneralLinearGroup (ZMod 2) K) :
         K →ₗ[ZMod 2] K) x = y :=
       ⟨(((Ψ β * Ψ α)⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) K) : K →ₗ[ZMod 2] K) y, by
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply]⟩
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self]⟩
     have hgrp : ⁅Ψ α, Ψ β⁆ * (Ψ β * Ψ α) = Ψ α * Ψ β := by
       rw [commutatorElement_def]
       group
-    rw [← Module.End.mul_apply, ← Units.val_mul, hgrp]
-    simp only [Units.val_mul, Module.End.mul_apply, hfa, hfb]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, hgrp]
+    simp only [Units.val_mul, mul_apply_eq_comp, hfa, hfb]
     rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm (2 ^ j) (2 ^ i)]
     field_simp
-  have hD1 : derivedSeries (MulAut (SuzukiA K φ)) 1 ≤ Zs.comap Ψ := by
-    rw [derivedSeries_one, _root_.commutator_def, Subgroup.commutator_le]
+  have hD1 : Subgroup.derivedSeries (MulAut (SuzukiA K φ)) 1 ≤ Zs.comap Ψ := by
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def, Subgroup.commutator_le]
     intro α _ β _
     rw [Subgroup.mem_comap, map_commutatorElement]
     exact hcomm1 α β
-  have hD2 : derivedSeries (MulAut (SuzukiA K φ)) 2 ≤ Ψ.ker := by
-    rw [derivedSeries_succ, Subgroup.commutator_le]
+  have hD2 : Subgroup.derivedSeries (MulAut (SuzukiA K φ)) 2 ≤ Ψ.ker := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.commutator_le]
     intro α hα β hβ
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact hcommZ _ (hD1 hα) _ (hD1 hβ)
-  have hD3 : derivedSeries (MulAut (SuzukiA K φ)) 3 = ⊥ := by
-    rw [eq_bot_iff, derivedSeries_succ, Subgroup.commutator_le]
+  have hD3 : Subgroup.derivedSeries (MulAut (SuzukiA K φ)) 3 = ⊥ := by
+    rw [eq_bot_iff, Subgroup.derivedSeries_succ, Subgroup.commutator_le]
     intro α hα β hβ
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     exact congrArg Subtype.val (hkercomm ⟨α, hD2 hα⟩ ⟨β, hD2 hβ⟩)

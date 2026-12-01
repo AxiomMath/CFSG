@@ -69,7 +69,7 @@ theorem exists_sim_of_pres (α : MulAut (spinGroup Q₄)) (hα2 : α * α = 1)
     hsim hcomm
   rcases ha2 with ha2 | ha2
   · refine ⟨a, μ, 1, hμ1, Or.inl rfl, hsim, fun v => ?_, hαa⟩
-    rw [← LinearEquiv.mul_apply, ha2, one_smul]
+    rw [← mul_apply_eq_comp, ha2, one_smul]
     rfl
   · exact ⟨a, μ, -1, hμ1, Or.inr rfl, hsim, fun v => by rw [ha2, neg_one_smul], hαa⟩
 

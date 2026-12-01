@@ -27,7 +27,7 @@ theorem exists_fixed_of_sum_pow_ne_zero {R W : Type*} [CommRing R] [AddCommGroup
     ∃ w : W, w ≠ 0 ∧ f w = w := by
   obtain ⟨w₀, hw₀⟩ := DFunLike.ne_iff.mp hP
   refine ⟨(∑ m ∈ Finset.range 5, f ^ m) w₀, hw₀, ?_⟩
-  rw [← Module.End.mul_apply, k91fix_mul_sum f h5]
+  rw [← mul_apply_eq_comp, k91fix_mul_sum f h5]
 
 private theorem k91tr3_fix_of_mem_zpowers {K R W : Type*} [Group K] [CommRing R] [AddCommGroup W]
     [Module R W] (ρ : K →* Module.End R W) {z z₀ : K} (hz : z ∈ Subgroup.zpowers z₀) {u : W}
@@ -36,20 +36,20 @@ private theorem k91tr3_fix_of_mem_zpowers {K R W : Type*} [Group K] [CommRing R]
   clear hz
   have hinv : ρ z₀⁻¹ u = u := by
     calc ρ z₀⁻¹ u = ρ z₀⁻¹ (ρ z₀ u) := by rw [hu]
-      _ = u := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply]
+      _ = u := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self]
   induction k with
   | zero => simp
-  | succ i ih => rw [zpow_add_one, map_mul, Module.End.mul_apply, hu, ih]
-  | pred i ih => rw [zpow_sub_one, map_mul, Module.End.mul_apply, hinv, ih]
+  | succ i ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hu, ih]
+  | pred i ih => rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hinv, ih]
 
 private theorem k91tr3_apply_fix {R W : Type*} [CommRing R] [AddCommGroup W] [Module R W]
     (g : Module.End R W) (hg3 : g ^ 3 = 1) (w : W) :
     g ((1 + g + g ^ 2 : Module.End R W) w) = (1 + g + g ^ 2 : Module.End R W) w := by
   have h3 : g (g (g w)) = w := by
     have := congrArg (fun T : Module.End R W => T w) hg3
-    simpa [pow_succ, Module.End.mul_apply] using this
-  simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply, map_add, h3]
+    simpa [pow_succ, mul_apply_eq_comp] using this
+  simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, map_add, h3]
   exact (add_rotate _ _ _).symm
 
 theorem one_add_add_sq_eq_zero {K R W : Type*} [Group K] [CommRing R] [AddCommGroup W]

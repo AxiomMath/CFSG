@@ -20,7 +20,7 @@ theorem sec12S8Mod_lin_decomp (c : W ≃ₗ[ZMod 2] W) (hc3 : c ^ 3 = 1) (e : W)
   have hc3e : ∀ u : W, c (c (c u)) = u := by
     intro u
     have h := congrArg (fun f : W ≃ₗ[ZMod 2] W => f u) hc3'
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   refine ⟨c (c e) + c e + e, c (c e) + c e, ?_, ?_, ?_⟩
   · simp only [map_add]
     rw [hc3e]
@@ -52,7 +52,7 @@ theorem sec12S8Mod_lin_card_D (hW : Nat.card W = 2 ^ 8) (c : W ≃ₗ[ZMod 2] W)
     intro z
     rw [hC]
     change ((c : Module.End (ZMod 2) W) + 1) z = 0 ↔ (c : Module.End (ZMod 2) W) z = z
-    simp only [LinearMap.add_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self]
     constructor
     · intro h
       calc (c : Module.End (ZMod 2) W) z = (c : Module.End (ZMod 2) W) z + 0 :=
@@ -70,7 +70,7 @@ theorem sec12S8Mod_lin_card_D (hW : Nat.card W = 2 ^ 8) (c : W ≃ₗ[ZMod 2] W)
         + (c : Module.End (ZMod 2) W) + 1) z = 0 ↔
       (c : Module.End (ZMod 2) W) ((c : Module.End (ZMod 2) W) z)
         + (c : Module.End (ZMod 2) W) z + z = 0
-    simp only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self]
   have hcompl : IsCompl C D := by
     constructor
     · rw [disjoint_iff, Submodule.eq_bot_iff]
@@ -165,11 +165,11 @@ theorem sec12S8Mod_lin_cyclic (hW : Nat.card W = 2 ^ 8) (g c : W ≃ₗ[ZMod 2] 
         + (c : Module.End (ZMod 2) W) + 1) z = 0 ↔
       (c : Module.End (ZMod 2) W) ((c : Module.End (ZMod 2) W) z)
         + (c : Module.End (ZMod 2) W) z + z = 0
-    simp only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self]
   have hcg : ∀ v : W, c (g v) = g (c v) := by
     intro v
     have h := congrArg (fun e : W ≃ₗ[ZMod 2] W => e v) hgc
-    simpa [LinearEquiv.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   have hDg : ∀ y : W, c (c y) + c y + y = 0 → c (c (g y)) + c (g y) + g y = 0 := by
     intro y hy
     have hgy : c (g y) = g (c y) := hcg y
@@ -185,7 +185,7 @@ theorem sec12S8Mod_lin_cyclic (hW : Nat.card W = 2 ^ 8) (g c : W ≃ₗ[ZMod 2] 
     | zero => simpa [G] using hd
     | succ m ih =>
         have hstep : (G ^ (m + 1)) d = g ((G ^ m) d) := by
-          simp [G, pow_succ', Module.End.mul_apply]
+          simp [G, pow_succ']
         rw [hstep]
         exact hDg _ ih
   have hSD : S ≤ D := by
@@ -198,7 +198,7 @@ theorem sec12S8Mod_lin_cyclic (hW : Nat.card W = 2 ^ 8) (g c : W ≃ₗ[ZMod 2] 
     apply Submodule.span_le.mpr
     rintro x ⟨y, hy, rfl⟩
     obtain ⟨n, rfl⟩ := hy
-    exact Submodule.subset_span ⟨n + 1, by simp [G, pow_succ', Module.End.mul_apply]⟩
+    exact Submodule.subset_span ⟨n + 1, by simp [G, pow_succ']⟩
   have hSstab : ∀ v ∈ S, g v ∈ S := fun v hv =>
     hSmap (Submodule.mem_map.mpr ⟨v, hv, rfl⟩)
   have hdS : d ∈ S := by
@@ -276,7 +276,7 @@ theorem sec12S8Mod_lin (hW : Nat.card W = 2 ^ 8) (g c w : W ≃ₗ[ZMod 2] W) (h
   let G : Module.End (ZMod 2) W := g
   have hgcE : (c : Module.End (ZMod 2) W) * G = G * (c : Module.End (ZMod 2) W) := by
     ext v
-    simpa [G, Module.End.mul_apply, LinearEquiv.mul_apply] using
+    simpa [G, mul_apply_eq_comp, mul_apply_eq_comp] using
       (congrArg (fun e : W ≃ₗ[ZMod 2] W => e v) hgc).symm
   have hc3e : ∀ u : W, c (c (c u)) = u := by
     intro u
@@ -284,7 +284,7 @@ theorem sec12S8Mod_lin (hW : Nat.card W = 2 ^ 8) (g c w : W ≃ₗ[ZMod 2] W) (h
       have hh := hc3
       rwa [pow_three'] at hh
     have hh := congrArg (fun f : W ≃ₗ[ZMod 2] W => f u) h
-    simpa [LinearEquiv.mul_apply] using hh
+    simpa [mul_apply_eq_comp] using hh
   have hc_inv : c⁻¹ = c ^ 2 := by
     apply inv_eq_of_mul_eq_one_right
     rw [← pow_succ' c 2]
@@ -312,23 +312,23 @@ theorem sec12S8Mod_lin (hW : Nat.card W = 2 ^ 8) (g c w : W ≃ₗ[ZMod 2] W) (h
     intro p u
     have h := congrArg (fun f : Module.End (ZMod 2) W => f u)
       (sec12S8Mod_commute_aeval G (c : Module.End (ZMod 2) W) hgcE p)
-    simpa [Module.End.mul_apply, LinearEquiv.coe_toLinearMap] using h
+    simpa [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using h
   have hA : ∀ x : W, c (c x) + c x + x = 0 → c x = (aeval G q) x := by
     intro x hx
     obtain ⟨p, hp⟩ := sec12S8Mod_lin_cyclic hW g c hg5 hgfix hc3 hc16 hgc hd hd0 hx
     calc c x = c ((aeval G p) d) := by rw [hp]
       _ = (aeval G p) (c d) := hcomm_apply p d
       _ = (aeval G p) ((aeval G q) d) := by rw [hq]
-      _ = (aeval G p * aeval G q) d := by rw [Module.End.mul_apply]
+      _ = (aeval G p * aeval G q) d := by rw [mul_apply_eq_comp]
       _ = (aeval G (p * q)) d := by rw [map_mul]
       _ = (aeval G (q * p)) d := by rw [mul_comm]
       _ = (aeval G q * aeval G p) d := by rw [map_mul]
-      _ = (aeval G q) ((aeval G p) d) := by rw [Module.End.mul_apply]
+      _ = (aeval G q) ((aeval G p) d) := by rw [mul_apply_eq_comp]
       _ = (aeval G q) x := by rw [hp]
   have hwc_apply : ∀ z : W, c (w⁻¹ z) = w⁻¹ (c⁻¹ z) := by
     intro z
     have h := congrArg (fun e : W ≃ₗ[ZMod 2] W => e z) hwc
-    have h' : w (c (w⁻¹ z)) = c⁻¹ z := by simpa [LinearEquiv.mul_apply] using h
+    have h' : w (c (w⁻¹ z)) = c⁻¹ z := by simpa [mul_apply_eq_comp] using h
     calc c (w⁻¹ z) = w⁻¹ (w (c (w⁻¹ z))) := by simp
       _ = w⁻¹ (c⁻¹ z) := by rw [h']
   have hDwinv : ∀ y : W, c (c y) + c y + y = 0 → c (c (w⁻¹ y)) + c (w⁻¹ y) + w⁻¹ y = 0 := by
@@ -336,16 +336,16 @@ theorem sec12S8Mod_lin (hW : Nat.card W = 2 ^ 8) (g c w : W ≃ₗ[ZMod 2] W) (h
     have h1 : c (w⁻¹ y) = w⁻¹ (c⁻¹ y) := hwc_apply y
     have h2 : c (c (w⁻¹ y)) = w⁻¹ (c y) := by
       rw [h1, hwc_apply (c⁻¹ y)]
-      rw [show c⁻¹ (c⁻¹ y) = c y from by rw [← LinearEquiv.mul_apply, hc_inv_inv]]
+      rw [show c⁻¹ (c⁻¹ y) = c y from by rw [← mul_apply_eq_comp, hc_inv_inv]]
     rw [h2, h1, ← map_add, ← map_add]
     rw [show c y + c⁻¹ y + y = 0 from by
-      rw [show c⁻¹ y = c (c y) from by rw [hc_inv, pow_two, LinearEquiv.mul_apply]]
+      rw [show c⁻¹ y = c (c y) from by rw [hc_inv, pow_two, mul_apply_eq_comp]]
       rw [show c y + c (c y) + y = c (c y) + c y + y from by abel, hy]]
     simp
   have hwgE : (w : Module.End (ZMod 2) W) * G * (w.symm : Module.End (ZMod 2) W)
       = ((g⁻¹ : W ≃ₗ[ZMod 2] W) : Module.End (ZMod 2) W) := by
     ext v
-    simpa [G, Module.End.mul_apply, LinearEquiv.mul_apply] using
+    simpa [G, mul_apply_eq_comp, mul_apply_eq_comp] using
       congrArg (fun e : W ≃ₗ[ZMod 2] W => e v) hwg
   have hg4E : ((g⁻¹ : W ≃ₗ[ZMod 2] W) : Module.End (ZMod 2) W) = G ^ 4 := by
     have hmul : g * g ^ 4 = 1 := by
@@ -384,16 +384,16 @@ theorem sec12S8Mod_lin (hW : Nat.card W = 2 ^ 8) (g c w : W ≃ₗ[ZMod 2] W) (h
       induction j with
       | zero => simp
       | succ k ih =>
-          rw [pow_succ', Module.End.mul_apply, ih]
+          rw [pow_succ', mul_apply_eq_comp, ih]
           rw [← hA ((c ^ k) x) (hDcpow k)]
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
     have h4 : c⁻¹ x = c x := by
       calc c⁻¹ x = aeval (G ^ 4) q x := hstep
         _ = ((aeval G q) ^ 4) x := by rw [← hfrob]
         _ = (c ^ 4) x := hfe 4
         _ = c x := by rw [hc4]
     have hcc : c (c x) = c x := by
-      rw [show c (c x) = (c ^ 2) x from by rw [pow_two, LinearEquiv.mul_apply]]
+      rw [show c (c x) = (c ^ 2) x from by rw [pow_two, mul_apply_eq_comp]]
       rw [← hc_inv]
       exact h4
     have hP0 : c (c x) + c x + x = 0 := hx

@@ -17,18 +17,18 @@ theorem exists_abelian_normal {X : Type*} [Group X] [Finite X] [Nontrivial X]
     (hs : Group.IsSolvable X) :
     ∃ Z : Subgroup X, Z.Normal ∧ Z ≠ ⊥ ∧ ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := by
   classical
-  have hex : ∃ n : ℕ, derivedSeries X n = ⊥ := hs.solvable
+  have hex : ∃ n : ℕ, Subgroup.derivedSeries X n = ⊥ := hs.solvable
   let m := Nat.find hex
-  have hm : derivedSeries X m = ⊥ := Nat.find_spec hex
+  have hm : Subgroup.derivedSeries X m = ⊥ := Nat.find_spec hex
   have hm0 : m ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hm
+    rw [h0, Subgroup.derivedSeries_zero] at hm
     exact (top_ne_bot (α := Subgroup X)) hm
   obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := Nat.exists_eq_succ_of_ne_zero hm0
-  have hne : derivedSeries X j ≠ ⊥ := Nat.find_min hex (by omega)
-  refine ⟨derivedSeries X j, inferInstance, hne, fun a ha b hb => ?_⟩
+  have hne : Subgroup.derivedSeries X j ≠ ⊥ := Nat.find_min hex (by omega)
+  refine ⟨Subgroup.derivedSeries X j, inferInstance, hne, fun a ha b hb => ?_⟩
   have hc := Subgroup.commutator_mem_commutator ha hb
-  rw [← derivedSeries_succ, ← hj, hm] at hc
+  rw [← Subgroup.derivedSeries_succ, ← hj, hm] at hc
   have h1 : a * b * a⁻¹ * b⁻¹ = 1 := Subgroup.mem_bot.1 hc
   calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [h1, one_mul]

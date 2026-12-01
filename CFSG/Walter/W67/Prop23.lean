@@ -119,7 +119,7 @@ theorem case1_of_sup : ∀ (G : Type) [Group G] [Finite G] (h : Hyp G), h.H ⊔ 
     exact (h.K ⊔ fr.E).mul_mem hy (Subgroup.mem_sup_right (fr.F_le_E hF))
   have hMC : M ≤ Subgroup.centralizer ({π h.J} : Set (G ⧸ O)) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       h.commute_J (sup_le h.K_le_H fr.E_le_H hy)]
   have hsup : Subgroup.zpowers (π h.J) ⊔ M = ⊤ := by
     rw [← MonoidHom.map_zpowers, ← Subgroup.map_sup, fr.isInternalDirectProduct_H.1, hHtop]

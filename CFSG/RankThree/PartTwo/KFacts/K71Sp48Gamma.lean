@@ -96,6 +96,7 @@ theorem imageModTheta_mulEquiv_projSL_of_projSp {n : ℕ} (hn : 2 ≤ n)
     (Subgroup.centralizer {y}) fun z => by
       rw [hdy, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul,
         eq_comm]
+      exact commute_iff_eq _ _
   obtain ⟨κ⟩ := nonempty_perfectResidual_centralizer_mulEquiv_sl2_of_pow_three hF4 ψ hy3 hy1
   obtain ⟨μ⟩ := nonempty_sl2_mulEquiv_projSL hF
   have := nontrivial_sl2 (GaloisField 2 n)

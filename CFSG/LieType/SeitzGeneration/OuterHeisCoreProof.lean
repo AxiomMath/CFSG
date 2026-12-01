@@ -50,7 +50,7 @@ theorem invTransposeSL_shiftSL :
   ext i j
   rw [invTransposeSL_coe]
   fin_cases i <;> fin_cases j <;>
-    simp [shiftSL, adjugate_fin_three, Matrix.transpose_apply]
+    simp [shiftSL, adjugate_fin_three]
 
 theorem invTransposeSL_diagSL (a b d : F) (h : a * b * d = 1) :
     invTransposeSL (diagSL a b d h) = diagSL (b * d) (a * d) (a * b)
@@ -58,7 +58,7 @@ theorem invTransposeSL_diagSL (a b d : F) (h : a * b * d = 1) :
   ext i j
   rw [invTransposeSL_coe]
   fin_cases i <;> fin_cases j <;>
-    simp [diagSL, adjugate_fin_three, Matrix.transpose_apply]
+    simp [diagSL, adjugate_fin_three]
 
 theorem invTranspose_conj_shift (c : F) (T₀ : SpecialLinearGroup (Fin 3) F)
     (hT₀ : (T₀ : Matrix (Fin 3) (Fin 3) F) = 1 + vecMulVec ![1, 1, 1] ![3 * c, 0, -(3 * c)]) :
@@ -71,7 +71,7 @@ theorem invTranspose_conj_shift (c : F) (T₀ : SpecialLinearGroup (Fin 3) F)
     ext i j
     fin_cases i <;> fin_cases j
     all_goals simp
-    all_goals ring
+    ring
   have hS : ((shiftSL : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       !![0, 0, 1; 1, 0, 0; 0, 1, 0] := rfl
   have hSi : adjugate ((shiftSL : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
@@ -91,7 +91,7 @@ theorem invTranspose_conj_shift (c : F) (T₀ : SpecialLinearGroup (Fin 3) F)
     simp
   rw [invTransposeSL_coe, h1]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [adjugate_fin_three, Matrix.transpose_apply] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [adjugate_fin_three] <;> ring
 
 theorem outerHeisCore : OuterHeisCore := by
   intro F _ _ hF3 h4 ω α hω hω1 hα hαc

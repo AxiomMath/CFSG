@@ -96,7 +96,7 @@ theorem c8h_cent_layer
   have hcommker : _root_.commutator Γ ≤ K := by
     have : IsMulCommutative (Equiv.Perm ↥𝒞) :=
       Equiv.Perm.isMulCommutative_iff_card_le_two.2 hcard
-    exact Abelianization.commutator_subset_ker π
+    exact Group.Abelianization.commutator_le_ker π
   have hdK : d ∈ K := by
     rw [MonoidHom.mem_ker]
     apply Equiv.ext
@@ -197,7 +197,7 @@ theorem c8h_cent_layer
   let ψ : ↥N →* CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥J :=
     (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥J)).comp
       (Subgroup.normalizerMonoidHom J)
-  have hcommψ : _root_.commutator ↥N ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hcommψ : _root_.commutator ↥N ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   have hcψ : ∀ (c : Γ) (hc : c ∈ (⁅K, K⁆ : Subgroup Γ)) (hcN : c ∈ N),
       ψ ⟨c, hcN⟩ = 1 := by
     intro c hc hcN

@@ -386,7 +386,7 @@ theorem cent_two27 : padicValNat 2 (Nat.card ↥(centralizer ({H.ttilde27} :
     have hlt' : 2 ≤ (Nat.card Z).factorization 2 := by omega
     have : 2 ^ 2 ≤ 2 ^ (Nat.card Z).factorization 2 := Nat.pow_le_pow_right (by norm_num) hlt'
     omega
-  rw [← Nat.factorization_def (Nat.card Z) Nat.prime_two]
+  rw [Nat.padicValNat_def, Nat.multiplicity_eq_factorization Nat.prime_two]
   omega
 
 theorem not_sylow27 : padicValNat 2 (Nat.card ↥(centralizer ({H.ttilde27} :

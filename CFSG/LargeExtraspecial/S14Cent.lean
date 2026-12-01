@@ -16,7 +16,7 @@ open CFSG.RankThree.OrthogonalInvolutions
 theorem eq_smul_id_of_commute_isometryGroup {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     {φ : V →ₗ[ZMod 2] V}
-    (hcomm : ∀ e ∈ TauCeti.BilinForm.isometryGroup β, ∀ v, φ (e v) = e (φ v)) :
+    (hcomm : ∀ e ∈ LinearMap.BilinForm.isometryGroup β, ∀ v, φ (e v) = e (φ v)) :
     ∃ c : ZMod 2, φ = c • (1 : Module.End (ZMod 2) V) := by
   refine LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent fun a => ?_
   by_cases ha : a = 0

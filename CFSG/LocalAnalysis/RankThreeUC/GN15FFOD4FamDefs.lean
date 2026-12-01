@@ -35,18 +35,18 @@ variable (ρ : Representation (ZMod 2) G W) (L : Subgroup G)
       invFun := ρ ((l : G)⁻¹)
       left_inv := fun v => by
         change (ρ ((l : G)⁻¹) * ρ (l : G)) v = v
-        rw [← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       right_inv := fun v => by
         change (ρ (l : G) * ρ ((l : G)⁻¹)) v = v
-        rw [← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] }
+        rw [← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] }
   map_one' := by
     ext v
     change ρ ((1 : L) : G) v = v
-    rw [OneMemClass.coe_one, map_one, Module.End.one_apply]
+    rw [OneMemClass.coe_one, map_one, one_apply_eq_self]
   map_mul' a b := by
     ext v
     change ρ ((a * b : L) : G) v = ρ (a : G) (ρ (b : G) v)
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
 
 @[expose] def IsInv (S : Submodule (ZMod 2) W) : Prop :=
   ∀ l ∈ L, ∀ v ∈ S, ρ l v ∈ S

@@ -126,7 +126,7 @@ theorem le_ker_uniLeviHom_of_normal_isPGroup (h : UnitaryFieldData 2 f K) (hε :
         rw [Pi.mulSingle_eq_same] at this
         exact this
       obtain ⟨r', hr', rfl⟩ := Subgroup.mem_map.mp ht'
-      refine ⟨x * r' * x⁻¹, Subgroup.Normal.conj_mem inferInstance r' hr' x, ?_⟩
+      refine ⟨x * r' * x⁻¹, Subgroup.Normal.conj_mem r' hr' x, ?_⟩
       rw [map_mul, map_mul, map_inv, hxB]
     have : resBlockHom h hε (Finset.mem_coe.mpr hI.mem) r ∈
         R.map (resBlockHom h hε (Finset.mem_coe.mpr hI.mem)) := ⟨r, hr, rfl⟩
@@ -152,7 +152,7 @@ theorem le_ker_uniLeviHom_of_normal_isPGroup (h : UnitaryFieldData 2 f K) (hε :
         have := congrFun hx (some b)
         rw [Pi.mulSingle_eq_same] at this
         exact this
-      refine ⟨x * r' * x⁻¹, Subgroup.Normal.conj_mem inferInstance r' hr' x, ?_⟩
+      refine ⟨x * r' * x⁻¹, Subgroup.Normal.conj_mem r' hr' x, ?_⟩
       rw [map_mul, map_mul, map_inv, hxB]
     have : eBlockHom h hε b.2 hb1 hbr r ∈ R.map (eBlockHom h hε b.2 hb1 hbr) := ⟨r, hr, rfl⟩
     rw [hT] at this

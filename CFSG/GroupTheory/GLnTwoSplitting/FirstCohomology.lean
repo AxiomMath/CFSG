@@ -119,7 +119,7 @@ theorem exists_eq_of_isCocycle [FiniteDimensional (ZMod 2) E] (hE : 4 ≤ finran
   refine ⟨w, ?_⟩
   let δ' : L → E := fun g => δ g + ρ g w + w
   have hδ' : ∀ g h, δ' (g * h) = δ' g + ρ g (δ' h) := fun g h => by
-    simp only [δ', hδ, map_mul, LinearEquiv.mul_apply, map_add]
+    simp only [δ', hδ, map_mul, mul_apply_eq_comp, map_add]
     calc δ g + ρ g (δ h) + ρ g (ρ h w) + w
         = δ g + ρ g (δ h) + ρ g (ρ h w) + w + (ρ g w + ρ g w) := by
           rw [two_add_self (ρ g w), add_zero]

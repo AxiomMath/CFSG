@@ -354,7 +354,7 @@ private theorem normalizerOrbitHom_ker_isSolvable
     hcycleKerP.of_injective rotateMap hrotateInjective
   let : Group.IsNilpotent D := hDP.isNilpotent
   let : Group.IsSolvable D :=
-    IsNilpotent.to_isSolvable
+    Group.IsNilpotent.to_isSolvable
   let : Group.IsSolvable (MulAut R) := by
     exact
       Group.isSolvable_of_isSolvable_injective

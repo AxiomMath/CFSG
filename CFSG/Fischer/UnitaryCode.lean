@@ -82,7 +82,7 @@ theorem leadC_codeOf (w : Fin 6 → F4) : leadC (codeOf w) = (lead w).code.val :
   simp only [List.range_succ, List.range_zero, List.nil_append, List.foldr_append,
     List.foldr_cons, List.foldr_nil, e0, e1, e2, e3, e4, e5, bne_iff_ne, ne_eq,
     code_eq_zero_iff]
-  split_ifs <;> (simp_all; try rfl)
+  split_ifs <;> simp_all; rfl
 
 @[expose] def normV (w : Fin 6 → F4) : Fin 6 → F4 := (lead w * lead w) • w
 

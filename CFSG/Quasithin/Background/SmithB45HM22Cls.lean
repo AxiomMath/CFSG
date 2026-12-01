@@ -28,9 +28,9 @@ theorem equivariant_of_gens (Ψ : (Fin 6 → FieldFour) ≃ₗ[FieldFour] W)
     ∀ g v, Ψ (gmat g *ᵥ v) = ρ g (Ψ v) := by
   refine forall_of_gens (fun g => ∀ v, Ψ (gmat g *ᵥ v) = ρ g (Ψ v)) ?_ h ?_
   · intro v
-    rw [gmat_one, Matrix.one_mulVec, map_one, Module.End.one_apply]
+    rw [gmat_one, Matrix.one_mulVec, map_one, one_apply_eq_self]
   · intro g k hg hk v
-    rw [gmat_mul, ← Matrix.mulVec_mulVec, hg, hk, map_mul, Module.End.mul_apply]
+    rw [gmat_mul, ← Matrix.mulVec_mulVec, hg, hk, map_mul, mul_apply_eq_comp]
 
 theorem false_of_equiv_dim {n : ℕ} (Ψ : (Fin n → FieldFour) ≃ₗ[FieldFour] W)
     (hdim : finrank FieldFour W ≤ 14) (hn : 14 < n) : False := by

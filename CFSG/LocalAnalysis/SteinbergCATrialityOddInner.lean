@@ -265,7 +265,7 @@ theorem triality_odd_inner_fixed_no_even_simple
     have hy : t * (y : graphFixedRootGroup TwistTag.D4 F σ.toRingHom) * t⁻¹ = y := y.2
     have hty : t * (y : graphFixedRootGroup TwistTag.D4 F σ.toRingHom) = y * t :=
       mul_inv_eq_iff_eq_mul.1 hy
-    rw [hx, ← map_mul, ← map_mul, ← Subgroup.coe_mul, ← Subgroup.coe_mul, hty]
+    rw [commute_iff_eq, hx, ← map_mul, ← map_mul, ← Subgroup.coe_mul, ← Subgroup.coe_mul, hty]
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : (MulAut.conj t).toMonoidHom.eqLocus
       (MonoidHom.id (graphFixedRootGroup TwistTag.D4 F σ.toRingHom)) →* N,
       ∀ y, ((Φ y : N) : ModGL TwistTag.D4.tag (AlgebraicClosure F)) =

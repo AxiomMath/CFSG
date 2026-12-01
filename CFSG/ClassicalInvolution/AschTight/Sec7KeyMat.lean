@@ -63,7 +63,7 @@ theorem matrix_commute_of_commute_nonscalar {A B C : Matrix (Fin 2) (Fin 2) F}
   have hC00 := congrFun (congrFun hC 0) 0
   have hC01 := congrFun (congrFun hC 0) 1
   have hC10 := congrFun (congrFun hC 1) 0
-  simp only [mul_apply, Fin.sum_univ_two] at hB00 hB01 hB10 hC00 hC01 hC10
+  simp only [Matrix.mul_apply, Fin.sum_univ_two] at hB00 hB01 hB10 hC00 hC01 hC10
   have hx12 : B 0 1 * A 1 0 = B 1 0 * A 0 1 := by linear_combination hB00
   have hx13 : B 0 1 * (A 0 0 - A 1 1) = (B 0 0 - B 1 1) * A 0 1 := by linear_combination -hB01
   have hx23 : B 1 0 * (A 0 0 - A 1 1) = (B 0 0 - B 1 1) * A 1 0 := by linear_combination hB10
@@ -89,7 +89,7 @@ theorem matrix_commute_of_commute_nonscalar {A B C : Matrix (Fin 2) (Fin 2) F}
   obtain ⟨k1, k2, k3⟩ := key
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [mul_apply, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Fin.isValue]
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Fin.isValue]
   · linear_combination k1
   · linear_combination -k2
   · linear_combination k3
@@ -105,7 +105,8 @@ theorem sl2_commute_of_commute {x y y' : SpecialLinearGroup (Fin 2) F} (hx : x *
     rw [det_fin_two, h01, h10, ← h00] at hdet
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_two, h01, h10, ← h00] <;>
+      rw [SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_one] <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, h01, h10, ← h00] <;>
       linear_combination hdet
   have hy₀ : (y : Matrix (Fin 2) (Fin 2) F) * x = x * y := by
     have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hy

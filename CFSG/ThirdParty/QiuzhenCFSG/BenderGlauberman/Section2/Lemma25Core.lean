@@ -1643,7 +1643,7 @@ private lemma two_dvd_of_two_dvd_mul_sq {A : ℕ} {y : ℤ} (hAodd : Odd A)
   have hEven : Even ((A : ℤ) * y ^ 2) := even_iff_two_dvd.mpr h
   rcases (Int.even_mul.mp hEven) with hA | hy
   · exact False.elim ((Nat.not_even_iff_odd.mpr hAodd)
-      ((Int.even_coe_nat (n := A)).mp hA))
+      ((Int.even_natCast (n := A)).mp hA))
   · exact (even_iff_two_dvd (a := y)).mp (Int.even_pow.mp hy).1
 
 /-- From `2^(2n) | A·y²` with `A` odd, get `2^n | y`. -/

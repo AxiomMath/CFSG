@@ -94,7 +94,7 @@ private theorem res1U3Cent_pow_eq_one {W g : Matrix (Fin 3) (Fin 3) K} (hg : IsU
     | succ m ih =>
       rw [pow_succ, Matrix.mul_assoc, hWg, ← Matrix.mul_assoc, ih, Matrix.mul_assoc,
         Matrix.diagonal_mul_diagonal, pow_succ]
-      try rfl
+      rfl
   have hδN : δ ^ N = 1 := funext fun i => by rw [Pi.pow_apply, Pi.one_apply]; exact hδ i
   have hd1 : diagonal (1 : Fin 3 → K) = 1 := Matrix.diagonal_one
   have e := hpow N

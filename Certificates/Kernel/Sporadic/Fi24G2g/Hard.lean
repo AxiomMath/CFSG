@@ -121,26 +121,26 @@ attribute [local irreducible] nodeE nodeD
 
 theorem nodeE_mem {G : Type*} [Group G] (L : ℕ → G) (node : List ℕ)
     (hch : ∀ t < 15, node.getD (2 * t) 0 < t + 6 ∧ node.getD (2 * t + 1) 0 < t + 6) :
-    ∀ k < 21, nodeE L node k ∈ derivedSeries G (nodeD node k) := by
+    ∀ k < 21, nodeE L node k ∈ Subgroup.derivedSeries G (nodeD node k) := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
     intro hk
     by_cases h6 : k < 6
-    · rw [nodeD_leaf node h6, derivedSeries_zero]
+    · rw [nodeD_leaf node h6, Subgroup.derivedSeries_zero]
       exact Subgroup.mem_top _
     · obtain ⟨t, rfl⟩ : ∃ t, k = t + 6 := ⟨k - 6, by omega⟩
       obtain ⟨ha, hb⟩ := hch t (by omega)
       rw [nodeE_node L node (by omega) ha hb, nodeD_node node (by omega) ha hb,
-        derivedSeries_succ]
+        Subgroup.derivedSeries_succ]
       have h1 := ih (node.getD (2 * t + 1) 0) (by omega) (by omega)
       have h2 := ih (node.getD (2 * t) 0) (by omega) (by omega)
-      have m1 : (nodeE L node (node.getD (2 * t + 1) 0))⁻¹ ∈ derivedSeries G
+      have m1 : (nodeE L node (node.getD (2 * t + 1) 0))⁻¹ ∈ Subgroup.derivedSeries G
           (min (nodeD node (node.getD (2 * t + 1) 0)) (nodeD node (node.getD (2 * t) 0))) :=
-        derivedSeries_antitone G (min_le_left _ _) (Subgroup.inv_mem _ h1)
-      have m2 : (nodeE L node (node.getD (2 * t) 0))⁻¹ ∈ derivedSeries G
+        Subgroup.derivedSeries_antitone G (min_le_left _ _) (Subgroup.inv_mem _ h1)
+      have m2 : (nodeE L node (node.getD (2 * t) 0))⁻¹ ∈ Subgroup.derivedSeries G
           (min (nodeD node (node.getD (2 * t + 1) 0)) (nodeD node (node.getD (2 * t) 0))) :=
-        derivedSeries_antitone G (min_le_right _ _) (Subgroup.inv_mem _ h2)
+        Subgroup.derivedSeries_antitone G (min_le_right _ _) (Subgroup.inv_mem _ h2)
       exact Subgroup.commutator_mem_commutator m1 m2
 
 theorem nodeE_act {G X : Type*} [Group G] [MulAction G X] (L : ℕ → G) (node : List ℕ) (n : ℕ)
@@ -254,7 +254,7 @@ theorem hard_of {w own : List ℕ} {n m : ℕ} {FL : ℕ → ℕ} {LW : ℕ → 
     (hdep : 4 ≤ nodeD node 20)
     (hcnt : ((Finset.range n).filter fun i => TB 20 i = i).card = 2 ^ m) :
     ∃ W : Subgroup.centralizer ({ρ (wp w)} : Set R),
-      W ∈ derivedSeries (Subgroup.centralizer ({ρ (wp w)} : Set R)) 4 ∧
+      W ∈ Subgroup.derivedSeries (Subgroup.centralizer ({ρ (wp w)} : Set R)) 4 ∧
       Nat.card {x : D24 // ρ (wp w) * x * (ρ (wp w))⁻¹ = x ∧
         ∀ _i : Fin 1, (W : R) * x * (W : R)⁻¹ = x} = 2 ^ m := by
   set r := ρ (wp w)
@@ -296,7 +296,7 @@ theorem hard_of {w own : List ℕ} {n m : ℕ} {FL : ℕ → ℕ} {LW : ℕ → 
     rw [pkT_eq (hFL i hi), hL j hj, pkT_eq (hFL _ (hleaf j hj i hi).1)]
     exact pk_congr _ _ (hleaf j hj i hi).2
   have hact := nodeE_act (X := Fin 306936) L' node n (fun i => pkT (FL i)) TB TI hch hleaf' hinv hnode
-  refine ⟨nodeE L' node 20, derivedSeries_antitone C hdep (nodeE_mem L' node hch 20 (by norm_num)),
+  refine ⟨nodeE L' node 20, Subgroup.derivedSeries_antitone C hdep (nodeE_mem L' node hch 20 (by norm_num)),
     ?_⟩
   set W := nodeE L' node 20
   have hW : ∀ i < n, (W : R) • pkT (FL i) = pkT (FL (TB 20 i)) := fun i hi => by

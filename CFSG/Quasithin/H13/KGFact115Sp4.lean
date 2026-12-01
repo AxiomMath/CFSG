@@ -309,7 +309,7 @@ theorem lam_comm_long (c : K) (A : SpecialLinearGroup (Fin 2) K) :
   simp only [Subgroup.coe_mul, Units.val_mul, coe_lam, coe_zElt]
   have hz : IsSupp ({Sum.inl 0, Sum.inr 0} : Set (Fin 2 ⊕ Fin 2))
       (fromBlocks 1 !![c, 0; 0, 0] 0 1 : M₄) := by
-    rintro (i | i) (j | j) h <;> fin_cases i <;> fin_cases j <;> simp_all [one_apply]
+    rintro (i | i) (j | j) h <;> fin_cases i <;> fin_cases j <;> simp_all
   have hdisj : Disjoint ({Sum.inl 1, Sum.inr 1} : Set (Fin 2 ⊕ Fin 2)) {Sum.inl 0, Sum.inr 0} := by
     rw [Set.disjoint_left]
     rintro x hx hy

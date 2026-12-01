@@ -263,8 +263,8 @@ theorem t_not_mem_T₀ : D.t ∉ D.T₀ := by
     refine sup_le (fun u hu => ?_) (zpowers_le.2 ?_)
     · rw [mem_centralizer_singleton_iff]
       exact D.A_comm_B u hu y hy
-    · rw [mem_centralizer_singleton_iff, hxy, mul_assoc, ← mul_assoc y, ← D.A_comm_B x hx y hy,
-        mul_assoc]
+    · rw [mem_centralizer_singleton_iff, commute_iff_eq, hxy, mul_assoc, ← mul_assoc y,
+        ← D.A_comm_B x hx y hy, mul_assoc]
   rcases D.eq_one_or_a_of_comm_At hyAt (fun u hu => mem_centralizer_singleton_iff.1 (hcy hu))
     with h1 | ha
   · rw [h1, mul_one] at hxy

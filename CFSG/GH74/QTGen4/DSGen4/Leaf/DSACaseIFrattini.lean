@@ -44,19 +44,20 @@ theorem dsaCaseI_comm_mem {G : Type} [Group G] {Q Z : Subgroup G} {z q : G}
     rw [commutatorElement_def]
     exact Q.mul_mem h2 (Q.inv_mem hq)
 
-theorem dsaCaseI_half {G : Type} [Group G] [Finite4 G]
-    [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafFrattiniChief]
-    [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS]
+theorem dsaCaseI_half (hDSANoField : DSLeaf LeafDSANoField)
+    (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender) (hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) (hZiStructure : DSLeaf LeafZiStructure)
+    (hSylowS : DSLeaf LeafSylowS) {G : Type} [Group G] [Finite4 G]
     {La Lb S : Subgroup G} (h : DSAHyp La Lb S)
     (ca : ⁅dsZi La S, La⁆ ≠ ⊥) (cb : ⁅dsZi Lb S, Lb⁆ ≠ ⊥) :
     dsQ La Lb S = dsZi La S := by
-  have hZS : ZSetting La Lb S := ⟨h.hyp, (dsa_no_field h).2.2⟩
-  obtain ⟨-, -, hZa_Om, -, -, hZa_N, -⟩ := zi_structure hZS
-  obtain ⟨-, -, hZb_Om, -, -, hZb_N, -⟩ := zi_structure hZS.symm
-  obtain ⟨-, hNoff2, -, -, hint_eq, -, -⟩ := dsa_case_i_offender h ca cb
+  have hZS : ZSetting La Lb S := ⟨h.hyp, (dsa_no_field hDSANoField h).2.2⟩
+  obtain ⟨-, -, hZa_Om, -, -, hZa_N, -⟩ := zi_structure hZiStructure hZS
+  obtain ⟨-, -, hZb_Om, -, -, hZb_N, -⟩ := zi_structure hZiStructure hZS.symm
+  obtain ⟨-, hNoff2, -, -, hint_eq, -, -⟩ := dsa_case_i_offender hDSACaseIOffender h ca cb
   have hZa_Q : dsZi La S ≤ dsQ La Lb S := hZa_Om.trans (dsaCaseI_omega1_centerOf_le _)
-  have hQa_S : dsQ La Lb S ≤ S := (sylow_s h.hyp).2.2
-  have hQb_S : dsQ Lb La S ≤ S := (sylow_s h.hyp.symm).2.2
+  have hQa_S : dsQ La Lb S ≤ S := (sylow_s hSylowS h.hyp).2.2
+  have hQb_S : dsQ Lb La S ≤ S := (sylow_s hSylowS h.hyp.symm).2.2
   have hZb_S : dsZi Lb S ≤ S := (hZb_Om.trans (dsaCaseI_omega1_centerOf_le _)).trans hQb_S
   have hS_B : S ≤ bigB La Lb S := le_sup_right
   have hS_Pa : S ≤ La ⊔ bigB La Lb S := hS_B.trans le_sup_right
@@ -66,7 +67,7 @@ theorem dsaCaseI_half {G : Type} [Group G] [Finite4 G]
   have hS_Qa : S ≤ Subgroup.normalizer (dsQ La Lb S : Set G) := hS_Pa.trans hPa_Qa
   have hS_Zb : S ≤ Subgroup.normalizer (dsZi Lb S : Set G) := hS_Pb.trans hZb_N
   have hA5 : A5Par La (La ⊔ bigB La Lb S) := A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1
-  have hC := frattini_chief hA5
+  have hC := frattini_chief hFrattiniChief hA5
   have hΦ_Q : dsFrattini (dsQ La Lb S) ≤ dsQ La Lb S := Subgroup.map_subtype_le _
   have hX := hC.irred (dsFrattini (dsQ La Lb S) ⊔ dsZi La S) le_sup_left (sup_le hΦ_Q hZa_Q)
     (CFSG.Quasithin.F1.le_normalizer_sup hC.norm_K hZa_N)
@@ -77,15 +78,21 @@ theorem dsaCaseI_half {G : Type} [Group G] [Finite4 G]
     have hint : dsZi Lb S ⊓ dsQ La Lb S ≤ dsZi La S := by
       rw [← hint_eq]; exact inf_le_left
     have hZbQ : dsZi Lb S ≤ dsQ La Lb S := fun z hz =>
-      CFSG.GH74.QTGen4.DSGen4.frattini_faithful hA5.charTwo z (hS_Pa (hZb_S hz))
+      CFSG.GH74.QTGen4.DSGen4.frattini_faithful hFrattiniFaithful hA5.charTwo z (hS_Pa (hZb_S hz))
         (fun q hq => hZΦ (hint (dsaCaseI_comm_mem (hS_Qa (hZb_S hz)) (hS_Zb (hQa_S hq)) hz hq)))
     exact hNoff2 hZbQ
   ·
     have hsup : dsZi La S ⊔ dsFrattini (dsQ La Lb S) = dsQ La Lb S := (sup_comm _ _).trans hX
     exact (le_antisymm hZa_Q (dsaCaseI_le_of_sup_frattini hZa_Q hsup)).symm
 
-theorem leafDSACaseIFrattini [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIOffender] [DSLeaf LeafFrattiniChief] [DSLeaf LeafFrattiniFaithful] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafSylowS] : LeafDSACaseIFrattini := by
+theorem leafDSACaseIFrattini (hDSANoField : DSLeaf LeafDSANoField)
+    (hDSACaseIOffender : DSLeaf LeafDSACaseIOffender) (hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (hFrattiniFaithful : DSLeaf LeafFrattiniFaithful) (hZiStructure : DSLeaf LeafZiStructure)
+    (_hZiChief : DSLeaf LeafZiChief) (hSylowS : DSLeaf LeafSylowS) : LeafDSACaseIFrattini := by
   intro G _ _ L1 L2 S h c1 c2
-  exact ⟨dsaCaseI_half h c1 c2, dsaCaseI_half h.symm c2 c1⟩
+  exact ⟨dsaCaseI_half hDSANoField hDSACaseIOffender hFrattiniChief hFrattiniFaithful
+      hZiStructure hSylowS h c1 c2,
+    dsaCaseI_half hDSANoField hDSACaseIOffender hFrattiniChief hFrattiniFaithful
+      hZiStructure hSylowS h.symm c2 c1⟩
 
 end CFSG.GH74.QTGen4.DSGen4

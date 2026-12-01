@@ -59,7 +59,7 @@ theorem transpose_mul_wNeg (c x y : K) :
 abbrev sqPoly (c : K) : K[X] := X ^ 2 - C c
 
 theorem irreducible_sqPoly {c : K} (hc : ¬ IsSquare c) : Irreducible (sqPoly c) :=
-  X_pow_sub_C_irreducible_of_prime Nat.prime_two fun μ hμ => hc ⟨μ, by rw [← hμ, sq]⟩
+  irreducible_X_pow_sub_C_of_prime Nat.prime_two fun μ hμ => hc ⟨μ, by rw [← hμ, sq]⟩
 
 abbrev EAlg (c : K) : Type := AdjoinRoot (sqPoly c)
 
@@ -214,8 +214,8 @@ theorem phiS_injective (h2 : (2 : K) ≠ 0) {s : K} (hs : s ≠ 0) :
   have e1 := congrFun (congrFun h 1) 0
   simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val',
     cons_val_fin_one] at e0 e1
-  have e0' := (div_left_inj' h2).1 e0
-  have e1' := (div_left_inj' (mul_ne_zero h2 hs)).1 e1
+  have e0' := (div_left_inj₀ h2).1 e0
+  have e1' := (div_left_inj₀ (mul_ne_zero h2 hs)).1 e1
   refine Prod.ext ?_ ?_
   · apply mul_left_cancel₀ h2
     linear_combination e0' + e1'

@@ -172,10 +172,11 @@ private theorem dszu_le_normalizer_zpowers {G : Type} [Group G] {g z : G} (hg : 
     rw [e]
     exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
 
-theorem leafDSBZSU [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure] [DSLeaf LeafRankBounds] : LeafDSBZSU := by
+theorem leafDSBZSU (hSylowS : DSLeaf LeafSylowS) (_hZiStructure : DSLeaf LeafZiStructure)
+    (hRankBounds : DSLeaf LeafRankBounds) : LeafDSBZSU := by
   intro G _ _ L1 L2 S h _ hsp hZ
   have hRS : pCoreOf 2 L2 ≤ S :=
-    (F1.pCoreOf_le_pCoreOf_parabolic h.symm).trans (sylow_s h.symm).2.2
+    (F1.pCoreOf_le_pCoreOf_parabolic h.symm).trans (sylow_s hSylowS h.symm).2.2
   have hSpg : IsPGroup 2 ↥S := h.hyp.h1.pgroup
   obtain ⟨hspg, hcR, hcZ⟩ := hsp
   unfold IsSpecialPGroup at hspg
@@ -309,7 +310,7 @@ theorem leafDSBZSU [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure] [DSLeaf LeafRank
       Subgroup.relIndex_le_of_le_left hFT (by
         unfold Subgroup.relIndex
         exact Subgroup.index_ne_zero_of_finite)
-    have hbound : (dsFrattini T).relIndex T ≤ 16 := (rank_bounds (G := G)).1 T hT2
+    have hbound : (dsFrattini T).relIndex T ≤ 16 := (rank_bounds hRankBounds (G := G)).1 T hT2
     rw [hrel] at hmul
     omega
   have hzL2 : ∀ g ∈ L2, g * z = z * g := by

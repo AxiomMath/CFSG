@@ -36,7 +36,7 @@ variable {r : Q} {v : L2}
 
 theorem mem_centralizer_iff_bL (r q : Q) :
     q ∈ Subgroup.centralizer {r} ↔ bL (phi0 (coordOf r)) (phi0 (coordOf q)) = 0 := by
-  rw [Subgroup.mem_centralizer_singleton_iff, eq_comm, commute_iff_bL, bL_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm, commute_iff_bL, bL_comm]
 
 theorem phi0_mem_vPerpL (hv : phi0 (coordOf r) = v) {q : Q} (hq : q ∈ Subgroup.centralizer {r}) :
     phi0 (coordOf q) ∈ vPerpL v := by
@@ -129,7 +129,7 @@ theorem wAct_eq_one_of {k : OLq} (hk : k ∈ Kstab v)
   intro y
   induction y using Submodule.Quotient.induction_on with
   | H x =>
-    rw [wAct_mk, Module.End.one_apply, Submodule.Quotient.eq]
+    rw [wAct_mk, one_apply_eq_self, Submodule.Quotient.eq]
     rcases h x x.2 with h1 | h1
     · have : (⟨kOp k x, kOp_mem_vPerpL hk x.2⟩ : vPerpL v) - x = 0 :=
         sub_eq_zero.2 (Subtype.ext h1)

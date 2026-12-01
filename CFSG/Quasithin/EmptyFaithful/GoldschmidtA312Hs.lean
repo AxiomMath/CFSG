@@ -93,42 +93,44 @@ end Abstract
 
 theorem hs_case_one
     {B : Subgroup (J hsData)}
-    (hB : B ∈ lFamily hsCtx.S) (hY : B ⊔ hsCtx.S = hsCtx.Y 1) :
+    (hB : B ∈ lFamily (hsCtx hsLat_of_cert).S)
+    (hY : B ⊔ (hsCtx hsLat_of_cert).S = (hsCtx hsLat_of_cert).Y 1) :
     IsExt ↥B (fun V _ => IsZ4StarExtra2 V) (fun Z _ => IsAlt 5 Z) := by
-  have hle : hsCtx.Y 4 ≤ hsCtx.Y 1 := (hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
-  have hc : Nat.card (hsCtx.Y 1) = 2 ^ 9 * 3 * 5 := by
-    rw [hs_member_card 1 (by norm_num)]
+  have hle : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 1 := (hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+  have hc : Nat.card ((hsCtx hsLat_of_cert).Y 1) = 2 ^ 9 * 3 * 5 := by
+    rw [hs_member_card hsLat_of_cert 1 (by norm_num)]
     rfl
-  have hc₄ : Nat.card (hsCtx.Y 4) = 2 ^ 9 * 3 := by
-    rw [hs_member_card 4 (by norm_num)]
+  have hc₄ : Nat.card ((hsCtx hsLat_of_cert).Y 4) = 2 ^ 9 * 3 := by
+    rw [hs_member_card hsLat_of_cert 4 (by norm_num)]
     rfl
   obtain ⟨hP, hq⟩ := hs_row_one
   exact case_one_abstract hB hY hle hc hc₄ hP hq hs_V1_struct
 
 theorem hs_case_two
     {B : Subgroup (J hsData)}
-    (hB : B ∈ lFamily hsCtx.S) (hY : B ⊔ hsCtx.S = hsCtx.Y 2) :
+    (hB : B ∈ lFamily (hsCtx hsLat_of_cert).S)
+    (hY : B ⊔ (hsCtx hsLat_of_cert).S = (hsCtx hsLat_of_cert).Y 2) :
     IsExt ↥B (fun V _ => IsZ4Cubed V) (fun Z _ => IsPSL 3 2 1 Z) := by
-  have hle : hsCtx.Y 3 ≤ hsCtx.Y 2 := (hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
-  have hc : Nat.card (hsCtx.Y 2) = 2 ^ 9 * 3 * 7 := by
-    rw [hs_member_card 2 (by norm_num)]
+  have hle : (hsCtx hsLat_of_cert).Y 3 ≤ (hsCtx hsLat_of_cert).Y 2 := (hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+  have hc : Nat.card ((hsCtx hsLat_of_cert).Y 2) = 2 ^ 9 * 3 * 7 := by
+    rw [hs_member_card hsLat_of_cert 2 (by norm_num)]
     rfl
-  have hc₃ : Nat.card (hsCtx.Y 3) = 2 ^ 9 * 3 := by
-    rw [hs_member_card 3 (by norm_num)]
+  have hc₃ : Nat.card ((hsCtx hsLat_of_cert).Y 3) = 2 ^ 9 * 3 := by
+    rw [hs_member_card hsLat_of_cert 3 (by norm_num)]
     rfl
   exact case_two_abstract hB hY hle hc hc₃ hs_row_two (fun N _ hp => hs_Y2_quot N hp)
     hs_V2_struct
 
 theorem a312For_hs
     (hq : CFSG.IsQuasisimple (J hsData)) : A312For (J hsData) := by
-  refine CFSG.Quasithin.A312S.a312For_of_members hq hs_S_sylow (L := #[1, 15, 21, 3, 3])
-    (Y := hsCtx.Y) hs_complete ?_
+  refine CFSG.Quasithin.A312S.a312For_of_members hq (hs_S_sylow hsLat_of_cert) (L := #[1, 15, 21, 3, 3])
+    (Y := (hsCtx hsLat_of_cert).Y) (hs_complete hsLat_of_cert) ?_
   intro j hj B hB hY
   have hj5 : j < 5 := by simpa using hj
-  have hc := hs_member_card j hj5
+  have hc := hs_member_card hsLat_of_cert j hj5
   have hHS : IsSporadic .HS ↥(⊤ : Subgroup (J hsData)) :=
     ⟨Subgroup.topEquiv.trans (seedEquiv hs_facts.toBaseFacts).symm⟩
-  have hsolv : ∀ {a b : ℕ}, Nat.card (hsCtx.Y j) = 2 ^ a * 3 ^ b → False := fun h =>
+  have hsolv : ∀ {a b : ℕ}, Nat.card ((hsCtx hsLat_of_cert).Y j) = 2 ^ a * 3 ^ b → False := fun h =>
     CFSG.Quasithin.A312S.not_isSolvable_sup hB
       (hY ▸ CFSG.Quasithin.A312S.isSolvable_of_card_pq Nat.prime_two Nat.prime_three
         (by norm_num) h)

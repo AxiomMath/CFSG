@@ -43,7 +43,7 @@ theorem smul (h : TrIn H c f) (s : ZMod p) : TrIn H c (s • f) := by
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, htx (x + ((n : ZMod p) * f x) • c)]
+      rw [pow_succ', mul_apply_eq_comp, ih, htx (x + ((n : ZMod p) * f x) • c)]
       simp only [map_add, map_smul, hfc, smul_eq_mul]
       push_cast
       module
@@ -54,7 +54,7 @@ theorem add (h : TrIn H c f) (h' : TrIn H c f') : TrIn H c (f + f') := by
   obtain ⟨hfc, t, ht, htx⟩ := h
   obtain ⟨hfc', t', ht', htx'⟩ := h'
   refine ⟨by simp [hfc, hfc'], t * t', H.mul_mem ht ht', fun x => ?_⟩
-  rw [LinearEquiv.mul_apply, htx', htx (x + f' x • c)]
+  rw [mul_apply_eq_comp, htx', htx (x + f' x • c)]
   simp only [map_add, map_smul, hfc, smul_zero, LinearMap.add_apply, add_smul, add_zero]
   abel
 
@@ -89,7 +89,7 @@ theorem add_center (h : TrIn H c f) (h' : TrIn H c' f) : TrIn H (c + c') f := by
   obtain ⟨hfc, t, ht, htx⟩ := h
   obtain ⟨hfc', t', ht', htx'⟩ := h'
   refine ⟨by simp [hfc, hfc'], t * t', H.mul_mem ht ht', fun x => ?_⟩
-  rw [LinearEquiv.mul_apply, htx', htx (x + f x • c')]
+  rw [mul_apply_eq_comp, htx', htx (x + f x • c')]
   simp only [map_add, map_smul, hfc', smul_eq_mul, mul_zero, add_zero, smul_add]
   abel
 
@@ -99,7 +99,7 @@ theorem rule_R (h₁ : TrIn H c f) (h₂ : TrIn H d g) (hgc : g c = 0) : TrIn H 
   refine ⟨by simp [LinearMap.smul_apply, hgc],
     t₁ * t₂ * t₁⁻¹ * t₂⁻¹,
     H.mul_mem (H.mul_mem (H.mul_mem ht₁ ht₂) (H.inv_mem ht₁)) (H.inv_mem ht₂), fun x => ?_⟩
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [inv_apply hgd htx₂, inv_apply hfc htx₁, htx₂, htx₁]
   simp only [map_sub, map_add, map_smul, hgc, hfc, hgd, smul_eq_mul, mul_zero, sub_zero,
     LinearMap.smul_apply]

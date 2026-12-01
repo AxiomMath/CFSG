@@ -74,20 +74,20 @@ theorem derived_three_in_ipart {I : Subgroup G} {γ : MulAut SU4}
       rw [hψ'app, hChdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
       refine ⟨?_, (ψ x).2⟩
       have h3 := congrArg (fun t : ↥(fixSub γ) => (t : SU4)) h2
-      simpa [hzdef] using h3
+      exact (commute_iff_eq _ _).2 (by simpa [hzdef] using h3)
     · rintro m hm
       rw [hChdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hm
       have hmF : m ∈ fixSub γ := hm.2
       have hrange : (⟨m, hmF⟩ : ↥(fixSub γ)) ∈ ψ.range := hψs _ |> fun ⟨x, hx⟩ => ⟨x, hx⟩
       have hc : (⟨m, hmF⟩ : ↥(fixSub γ)) * ψ yI = ψ yI * (⟨m, hmF⟩ : ↥(fixSub γ)) := by
         apply Subtype.ext
-        simpa [hzdef] using hm.1
+        simpa [hzdef] using hm.1.eq
       obtain ⟨h, hh, hψh⟩ := exists_mem_centralizer_lift Nat.prime_three ψ hψk hyI3 hrange hc
       refine ⟨h, ?_, ?_⟩
       · rw [hHI, SetLike.mem_coe, Subgroup.mem_subgroupOf]
         refine ⟨h.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
         have := congrArg (fun t : ↥I => (t : G)) hh
-        simpa using this
+        exact (commute_iff_eq _ _).2 (by simpa using this)
       · rw [hψ'app, hψh]
   set D : Subgroup ↥I := ⁅HI, HI⁆ with hD
   set π : ↥D →* SU4 := ψ'.comp D.subtype with hπ

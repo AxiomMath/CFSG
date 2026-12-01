@@ -13,11 +13,11 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsAlt)
 private theorem k328dax_hom_trivial {G H : Type*} [Group G] [Group H] [Group.IsSolvable H]
     (hG : commutator G = ⊤) (f : G →* H) : f = 1 := by
   obtain ⟨m, hm⟩ := Group.IsSolvable.solvable (G := H)
-  have hder : ∀ j, derivedSeries G j = ⊤ := fun j => by
+  have hder : ∀ j, Subgroup.derivedSeries G j = ⊤ := fun j => by
     induction j with
-    | zero => exact derivedSeries_zero G
-    | succ j ih => rw [derivedSeries_succ, ih]; exact hG
-  have h1 := map_derivedSeries_le_derivedSeries f m
+    | zero => exact Subgroup.derivedSeries_zero G
+    | succ j ih => rw [Subgroup.derivedSeries_succ, ih]; exact hG
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries f m
   rw [hder m, hm] at h1
   ext g
   simpa using h1 ⟨g, Subgroup.mem_top g, rfl⟩
@@ -118,8 +118,8 @@ private theorem k328dax_false {G : Type*} [Group G] {n : ℕ} (hn : n ≤ 11)
   have hσ : orderOf (ι z) = 3 := by rw [orderOf_injective ι hι z]; exact hz
   have hQC : X.map ι ≤ Subgroup.centralizer ({ι z} : Set (Equiv.Perm (Fin n))) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 (hXz hx)]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hXz hx)).map ι)
   have hQ : ⁅X.map ι, X.map ι⁆ = X.map ι := by rw [← Subgroup.map_commutator, hX]
   have h1 := k328dax_fix hn hσ hQC hQ (ι z) (Subgroup.mem_map_of_mem ι hzX)
   have hne : (ι z).support ≠ ∅ := by

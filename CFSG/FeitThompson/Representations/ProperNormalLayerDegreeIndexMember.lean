@@ -41,13 +41,13 @@ theorem exists_monoidHom_units_apply_ne_one (Q : Type*) [Group Q] [Finite Q]
     [Group.IsSolvable Q] [Nontrivial Q] : ∃ (ψ : Q →* ℂˣ) (x : Q), ψ x ≠ 1 := by
   have hcomm : _root_.commutator Q ≠ ⊤ :=
     (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := Q)).ne
-  have : Nontrivial (Abelianization Q) := QuotientGroup.nontrivial_iff.2 hcomm
-  have : Finite (Abelianization Q) := Quotient.finite _
-  have : NeZero (Monoid.exponent (Abelianization Q)) := ⟨Monoid.exponent_ne_zero_of_finite⟩
-  obtain ⟨a, ha⟩ := exists_ne (1 : Abelianization Q)
-  obtain ⟨φ, hφ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Abelianization Q) ℂ ha
-  obtain ⟨x, hx⟩ : ∃ x : Q, Abelianization.of x = a := Quot.exists_rep a
-  exact ⟨φ.comp Abelianization.of, x, by rw [MonoidHom.comp_apply, hx]; exact hφ⟩
+  have : Nontrivial (Group.Abelianization Q) := QuotientGroup.nontrivial_iff.2 hcomm
+  have : Finite (Group.Abelianization Q) := Quotient.finite _
+  have : NeZero (Monoid.exponent (Group.Abelianization Q)) := ⟨Monoid.exponent_ne_zero_of_finite⟩
+  obtain ⟨a, ha⟩ := exists_ne (1 : Group.Abelianization Q)
+  obtain ⟨φ, hφ⟩ := CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity (Group.Abelianization Q) ℂ ha
+  obtain ⟨x, hx⟩ : ∃ x : Q, Group.Abelianization.of x = a := Quot.exists_rep a
+  exact ⟨φ.comp Group.Abelianization.of, x, by rw [MonoidHom.comp_apply, hx]; exact hφ⟩
 
 theorem indClassFun_one_eq_index {L : Type*} [Group L] [Fintype L] (K : Subgroup L)
     {θ : K → ℂ} (hθ : θ 1 = 1) : indClassFun K θ 1 = (K.index : ℂ) := by

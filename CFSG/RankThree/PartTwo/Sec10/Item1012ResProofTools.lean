@@ -52,7 +52,7 @@ theorem eq_one_of_mem_center_of_mem_sylow {F : Type*} [Group F] [Finite F]
     rw [mul_assoc, ← hc, inv_mul_cancel_left]
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id (R : Subgroup F)) z key
   have h2 : MonoidHom.transfer (MonoidHom.id (R : Subgroup F)) z = 1 :=
-    Abelianization.commutator_subset_ker _ Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker _ Group.IsPerfect.mem_commutator
   rw [h2] at h1
   have h3 : z ^ (R : Subgroup F).index = 1 := by
     have := congrArg Subtype.val h1

@@ -59,7 +59,7 @@ private theorem exists_subgroup_lt_card_mul_pow {r : ℕ} [Fact r.Prime] {D : Ty
     exact Nat.pow_dvd_pow r (by omega)
   have hZsubcard : Nat.card (Z.subgroupOf B) = r ^ z := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZB).toEquiv, hz]
-  obtain ⟨K', hK'card, hZK'⟩ := Sylow.exists_subgroup_card_pow_prime_le (p := r)
+  obtain ⟨K', hK'card, hZK'⟩ := Sylow.exists_subgroup_card_pow_prime_ge (p := r) (G := ↥B)
     (n := z) (m := b - 1) hdvd (Z.subgroupOf B) hZsubcard hzle
   let K : Subgroup D := K'.map B.subtype
   have hKB : K ≤ B := Subgroup.map_subtype_le K'

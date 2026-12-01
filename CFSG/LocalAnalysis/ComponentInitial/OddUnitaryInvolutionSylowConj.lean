@@ -190,7 +190,7 @@ theorem exists_ternHom (hp : p ≠ 2) (d : Fin 3 → h.fixedField) (hd : ∀ i, 
       change ι ((ζ' q) i j) = (c • (1 : Matrix (Fin 3) (Fin 3) K)) i j at hij
       change ι ((ζ' q) i j) = ι (((ζ' q) 0 0 • (1 : Matrix (Fin 3) (Fin 3) h.fixedField)) i j)
       rw [hij, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul, map_mul, h00,
-        one_apply, one_apply]
+        Matrix.one_apply, Matrix.one_apply]
       split_ifs <;> simp
     obtain ⟨s₀, hs₀⟩ : ∃ s₀, s₀ = (ζ' q) 0 0 := ⟨_, rfl⟩
     rw [← hs₀] at hζq

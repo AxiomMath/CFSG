@@ -27,25 +27,25 @@ end Conj
 
 section Model
 
-variable {Q : Type*} [Group Q] [Module (ZMod 2) (Additive (Abelianization Q))]
+variable {Q : Type*} [Group Q] [Module (ZMod 2) (Additive (Group.Abelianization Q))]
   {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
 @[expose] def abelianizationEquiv (ψ : Q →* Multiplicative W) (hψ : Function.Surjective ψ)
-    (hker : ψ.ker = commutator Q) : Additive (Abelianization Q) ≃ₗ[ZMod 2] W :=
-  (MulEquiv.toAdditiveLeft (MulEquiv.ofBijective (Abelianization.lift ψ) ⟨by
+    (hker : ψ.ker = commutator Q) : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] W :=
+  (MulEquiv.toAdditiveLeft (MulEquiv.ofBijective (Group.Abelianization.lift ψ) ⟨by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       intro v hv
       obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective v
       have hq : q ∈ ψ.ker := hv
-      rw [hker, ← Abelianization.ker_of] at hq
+      rw [hker, ← Group.Abelianization.ker_of] at hq
       exact hq, fun w => by
         obtain ⟨q, hq⟩ := hψ w
-        exact ⟨Abelianization.of q, by rw [Abelianization.lift_apply_of, hq]⟩⟩)).toLinearEquiv
+        exact ⟨Group.Abelianization.of q, by rw [Group.Abelianization.lift_apply_of, hq]⟩⟩)).toLinearEquiv
     fun c x => ZMod.map_smul _ c x
 
 theorem abelianizationEquiv_apply (ψ : Q →* Multiplicative W) (hψ : Function.Surjective ψ)
     (hker : ψ.ker = commutator Q) (q : Q) :
-    abelianizationEquiv ψ hψ hker (Additive.ofMul (Abelianization.of q)) =
+    abelianizationEquiv ψ hψ hker (Additive.ofMul (Group.Abelianization.of q)) =
       Multiplicative.toAdd (ψ q) := rfl
 
 end Model
@@ -56,16 +56,16 @@ variable {H : Type*} [Group H] {Q : Subgroup H} [Q.Normal]
 
 omit [Q.Normal] in
 theorem natCard_abelianization_mul_two (hQ : IsExtraspecialPGroup 2 Q) :
-    Nat.card (Abelianization Q) * 2 = Nat.card Q := by
+    Nat.card (Group.Abelianization Q) * 2 = Nat.card Q := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator Q)
   rw [show Nat.card (commutator Q) = 2 by rw [hQ.2.1]; exact hQ.2.2.2] at h
   exact h.symm
 
 theorem conjGL_eq_one_iff (hQ : IsExtraspecialPGroup 2 Q)
-    [Module (ZMod 2) (Additive (Abelianization Q))] (h : H) :
+    [Module (ZMod 2) (Additive (Group.Abelianization Q))] (h : H) :
     conjGL (Q := Q) h = 1 ↔
       ∀ q ∈ Q, h * q * h⁻¹ * q⁻¹ ∈ (center Q).map Q.subtype := by
-  have key : ∀ q : Q, Abelianization.of (MulAut.conjNormal h q) = Abelianization.of q ↔
+  have key : ∀ q : Q, Group.Abelianization.of (MulAut.conjNormal h q) = Group.Abelianization.of q ↔
       h * (q : H) * h⁻¹ * (q : H)⁻¹ ∈ (center Q).map Q.subtype := by
     intro q
     rw [← hQ.2.1]
@@ -89,14 +89,14 @@ theorem conjGL_eq_one_iff (hQ : IsExtraspecialPGroup 2 Q)
   constructor
   · intro h1 q hq
     have h2 := congrArg (fun f : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q)) => (f : Additive (Abelianization Q) →ₗ[ZMod 2]
-        Additive (Abelianization Q)) (Additive.ofMul (Abelianization.of ⟨q, hq⟩))) h1
-    simp only [conjGL_apply, Units.val_one, Module.End.one_apply] at h2
+      (Additive (Group.Abelianization Q)) => (f : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+        Additive (Group.Abelianization Q)) (Additive.ofMul (Group.Abelianization.of ⟨q, hq⟩))) h1
+    simp only [conjGL_apply, Units.val_one, one_apply_eq_self] at h2
     exact (key ⟨q, hq⟩).1 (Additive.ofMul.injective h2)
   · intro h1
     refine Units.ext (LinearMap.ext fun v => ?_)
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
-    simp only [conjGL_apply, Units.val_one, Module.End.one_apply]
+    simp only [conjGL_apply, Units.val_one, one_apply_eq_self]
     exact congrArg Additive.ofMul ((key q).2 (h1 q q.2))
 
 theorem perfect_and_inner_of_model [Finite H] (hQ : IsExtraspecialPGroup 2 Q)
@@ -119,9 +119,9 @@ theorem perfect_and_inner_of_model [Finite H] (hQ : IsExtraspecialPGroup 2 Q)
   classical
   let _ := CFSG.GroupTheory.extraspecialQuotientModule hQ
   have hc : commutator Q ≤ center Q := hQ.2.1.le
-  set V := Additive (Abelianization Q) with hVdef
+  set V := Additive (Group.Abelianization Q) with hVdef
   set e : V ≃ₗ[ZMod 2] W := abelianizationEquiv ψ hψ (hψker.trans hQ.2.1.symm) with he
-  have he_of : ∀ q : Q, e (Additive.ofMul (Abelianization.of q)) = Multiplicative.toAdd (ψ q) :=
+  have he_of : ∀ q : Q, e (Additive.ofMul (Group.Abelianization.of q)) = Multiplicative.toAdd (ψ q) :=
     fun q => rfl
   have hKconj : ∀ k ∈ K, ∃ h : H, glConj e (conjGL h) = k := by
     intro k hk
@@ -133,7 +133,7 @@ theorem perfect_and_inner_of_model [Finite H] (hQ : IsExtraspecialPGroup 2 Q)
     rfl
   have hfin : Module.finrank (ZMod 2) V = 22 ∨ Module.finrank (ZMod 2) V = 24 := by
     have h1 := FiniteField.pow_finrank_eq_natCard 2 V
-    have h2 : Nat.card V = Nat.card (Abelianization Q) := Nat.card_congr Additive.toMul
+    have h2 : Nat.card V = Nat.card (Group.Abelianization Q) := Nat.card_congr Additive.toMul
     have h3 := natCard_abelianization_mul_two hQ
     rcases hcard with h | h
     · left

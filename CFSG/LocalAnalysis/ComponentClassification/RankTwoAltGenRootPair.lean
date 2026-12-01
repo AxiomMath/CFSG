@@ -357,7 +357,9 @@ theorem false_of_conj_mem_of_six_le (h7 : 7 ≤ n) {m : ℕ} (hm6 : 6 ≤ m) (hm
   have hcomm : ∀ y : alternatingGroup (Fin m × Fin 2), y * zAlt hm = zAlt hm * y →
       Θ y ∈ centralizer ({u} : Set G) := by
     intro y hy
-    rw [mem_centralizer_singleton_iff, hu, ← map_mul, ← map_mul, hy]
+    rw [mem_centralizer_singleton_iff, hu]
+    show Θ y * Θ (zAlt hm) = Θ (zAlt hm) * Θ y
+    rw [← map_mul, ← map_mul, hy]
   have hS₁u : S₁ ≤ centralizer ({u} : Set G) := by
     rintro _ ⟨σ, rfl⟩
     exact hcomm _ (diagAlt_mul_zAlt hm σ)

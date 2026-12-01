@@ -91,7 +91,7 @@ theorem fixes_anchor_of_commute_normBlock {n : ℕ} (hn : 2 ≤ n) {S : Finset (
       intro y
       have h := ha _ (eichler_mem_normBlock E hn hS hvS hxS)
       have h' := congrArg (fun g : normOmega E n => (g : V ≃ₗ[F] V) y) h.eq
-      simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using h'
+      simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using h'
     exact (CFSG.StandardType.RCKC1.rckSOmM1_commute_fixes
       (normHypForm_polarBilin_nondegenerate E n) hQv hvx hQx
       (by simpa using hv0) hO hcomm).1

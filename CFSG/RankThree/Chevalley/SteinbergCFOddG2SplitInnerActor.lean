@@ -32,7 +32,7 @@ theorem apply_eq_of_commute_conj (hinj : Function.Injective (MulAut.conj : C →
 theorem apply_mem_centralizer_of_apply_eq {η : MulAut C} {x : C} (hη : η x = x) {y : C}
     (hy : y ∈ centralizer ({x} : Set C)) : η y ∈ centralizer ({x} : Set C) := by
   rw [mem_centralizer_singleton_iff] at hy ⊢
-  rw [← hη, ← map_mul, ← map_mul, hy]
+  simpa only [hη] using hy.map η
 
 theorem apply_mem_commutator_centralizer_of_apply_eq {η : MulAut C} {x : C} (hη : η x = x)
     {r : C} (hr : r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆) :

@@ -13,14 +13,13 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.LieType.AlgebraicGroups CFSG.RankThree.Classical CFSG.RankThree.PartOne.KE
 open scoped MatrixGroups
 
-set_option linter.unusedSectionVars false
 
 theorem f4Three_map_HSL {K₀ L : Type} [Field K₀] [Field L] (ι : K₀ →+* L) (t : K₀ˣ) :
     Matrix.SpecialLinearGroup.map ι (HSL t) = HSL (Units.map ι.toMonoidHom t) := by
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [HSL]
 
 theorem f4Three_map_map_fixed {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
     (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ Nat.card K) (A : SL2 K) :
@@ -31,8 +30,8 @@ theorem f4Three_map_map_fixed {K L : Type} [Field K] [Finite K] [Field L] [Algeb
   refine Subtype.ext ?_
   simp only [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, RingEquiv.toRingHom_eq_coe,
-    RingHom.coe_coe, hσ, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
+  simp only [Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, ← map_pow,
+    Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 
 section Family
@@ -45,6 +44,7 @@ variable (K : Type) [Field K] [Finite K] {Fr : AlgebraicClosure K →+* Algebrai
   (S : LangSetup Tag.F4 (AlgebraicClosure K) 3)
   (hSD : S.D = LangDatum.ofFrobenius Fr (Nat.card K) hFr w hg0C hg0)
 
+omit [Finite K] in
 include hSD in
 theorem f4Three_q_eq : S.D.q = Nat.card K := by
   rw [hSD]
@@ -58,6 +58,7 @@ theorem f4Three_rho_eq : ∀ γ, IsRoot Tag.F4 γ → S.ρ γ = w • γ := by
   intro γ hγ
   exact frobRootMap_ofFrobenius_apply Nat.card_pos hFr hg0C hg0 hfrob hγ
 
+omit [Finite K] in
 theorem f4Three_rootSL2_mem_component {a : Fin Tag.F4.rank → (AlgebraicClosure K)ˣ}
     (i : KernelComponent (rootCharHom a)) {γ : Fin Tag.F4.rank → ℤ}
     (hγ : γ ∈ componentRoots (rootCharHom a) i) (B : SL2 (AlgebraicClosure K)) :

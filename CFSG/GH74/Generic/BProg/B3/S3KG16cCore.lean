@@ -30,7 +30,7 @@ theorem isSolvable_centralizer {u : Kt} {S : Subgroup Kt} (huS : u ∈ S)
     exact Subtype.ext (mem_centralizer_iff.mp c.2 _ hab).symm
   rw [Group.isSolvable_def]
   refine ⟨2, ?_⟩
-  rw [derivedSeries_succ, derivedSeries_one, eq_bot_iff, Subgroup.commutator_le]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff, Subgroup.commutator_le]
   intro x hx y _
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact (Subgroup.mem_center_iff.mp (hle hx) y).symm

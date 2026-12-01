@@ -49,7 +49,7 @@ theorem pow_succ_le_card_range_ggGamma_of_not_i1 {G : Type} [Group G] [Finite G]
   exact Nat.le_of_mul_le_mul_right h2 hp.pos
 
 theorem exists_ggQ2LDatum_of_frameW {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} [Fact (Nat.Prime 3)] (hHyp : GGCorFiveTwentyHyp 3 B Bs x L D J)
+    {L D J : Subgroup G} (hHyp : GGCorFiveTwentyHyp 3 B Bs x L D J)
     (hL : commutator L = ⊤) {R : Type} [Group R] {I : Set (MulAut R)}
     (θ : L ⧸ Subgroup.center L ≃* R) (hBsN : Bs ≤ Subgroup.normalizer (L : Set G))
     (hBsI : ∀ (b : G) (hb : b ∈ Bs), ggLAut L θ ⟨b, hBsN hb⟩ ∈ I) (hcp : GGCenterPrime 3 R)

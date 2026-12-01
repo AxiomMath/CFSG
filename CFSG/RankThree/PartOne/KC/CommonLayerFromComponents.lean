@@ -21,7 +21,7 @@ theorem isComponent_subgroupOf_of_normal_le {M : Type*} [Group M] {H D : Subgrou
     refine ⟨fun n hn g => ?_⟩
     have hn' : (n : M) ∈ X := hn
     have hg : (g : M) ∈ Subgroup.centralizer ({a} : Set M) := g.2.2
-    exact ⟨Subgroup.Normal.conj_mem inferInstance _ hn'.1 _,
+    exact ⟨Subgroup.Normal.conj_mem (self := inferInstance) _ hn'.1 _,
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hn'.2) (Subgroup.inv_mem _ hg)⟩
   let f : ↥(X.subgroupOf Y) →* ↥X :=
     { toFun := fun z => ⟨(z : Y), z.2⟩

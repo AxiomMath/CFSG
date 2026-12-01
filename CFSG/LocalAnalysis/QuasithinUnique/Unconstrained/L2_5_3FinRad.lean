@@ -477,7 +477,7 @@ theorem charTwo_inf_normalizer_of_radData {K R : Subgroup G} (hD : RadData ↥K)
     refine ⟨hzK, mem_normalizer_of_conj_mem fun f hf => ?_⟩
     have hzt : z * t = t * z := by
       rcases hz with h | h | h
-      · rw [h, one_mul, mul_one]
+      · rw [h]; exact Commute.one_left t
       · rw [h]
       · exact (comm_of_sq h).symm
     have hzf : z * f = f * z := by
@@ -531,7 +531,7 @@ theorem normalizer_le_normalizer_pCoreOf_of_radData {K R : Subgroup G} {t : G} (
   by_cases ht1 : t = 1
   ·
     have hKN : K ≤ N₀ := fun g hg =>
-      Subgroup.mem_inf.mpr ⟨hg, by rw [Subgroup.mem_centralizer_singleton_iff, ht1, mul_one, one_mul]⟩
+      Subgroup.mem_inf.mpr ⟨hg, by rw [Subgroup.mem_centralizer_singleton_iff, ht1]; exact Commute.one_right g⟩
     have hMK : pCoreOf 2 N₀ ≤ K := hMN.trans hN₀K
     have hnormal : ((pCoreOf 2 N₀).subgroupOf K).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hMK).mpr (hKN.trans hNn)
@@ -553,7 +553,7 @@ theorem normalizer_le_normalizer_pCoreOf_of_radData {K R : Subgroup G} {t : G} (
       refine Subgroup.mem_inf.mpr ⟨hzK, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       rcases hz with h | h | h
-      · rw [h, one_mul, mul_one]
+      · rw [h]; exact Commute.one_left t
       · rw [h]
       · exact (comm_of_sq h).symm
     have hN₀t : ∀ g ∈ N₀, g * t * g⁻¹ = t := by

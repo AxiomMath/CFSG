@@ -37,7 +37,7 @@ private theorem s16c1610_n3_false_of_isQuasisimple_of_comm {X : Type*} [Group X]
     exact ⟨fun a b => (htopbot a trivial).trans (htopbot b trivial).symm⟩
   have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
   obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (X ⧸ Subgroup.center X)).exists_pair_ne
-  exact hab (Subsingleton.elim a b)
+  exact hab (@Subsingleton.elim _ Quot.Subsingleton a b)
 
 private theorem s16c1610_n3_rk_commSub_eq_eight_of_conc4133 {W : Type} [CommGroup W] [Finite W]
     {A L : Subgroup (MulAut W)} {t : MulAut W}

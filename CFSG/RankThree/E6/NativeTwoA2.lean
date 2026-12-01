@@ -633,7 +633,7 @@ theorem e6TorusPair_apply_rootVec_single (i j k : Fin Tag.E6.rank) (a b : Kˣ) :
         (rootVec Tag.E6 K (Pi.single k 1)) =
       ((a ^ Tag.E6.cartan i k * b ^ Tag.E6.cartan j k : Kˣ) : K) •
         rootVec Tag.E6 K (Pi.single k 1) := by
-  rw [e6TorusPair, Units.val_mul, Module.End.mul_apply, torusElt_apply_rootVec_single, map_smul,
+  rw [e6TorusPair, Units.val_mul, mul_apply_eq_comp, torusElt_apply_rootVec_single, map_smul,
     torusElt_apply_rootVec_single, smul_smul]
   congr 1
   rw [Units.val_mul, mul_comm]
@@ -664,7 +664,7 @@ theorem smul_eq_one_of_apply_eq {g : ModGL Tag.E6 K} {u : Kˣ} {k : Fin Tag.E6.r
     (hu : (g : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (Pi.single k 1)) =
       (u : K) • rootVec Tag.E6 K (Pi.single k 1)) (hg : g = 1) : u = 1 := by
   subst hg
-  rw [Units.val_one, Module.End.one_apply] at hu
+  rw [Units.val_one, one_apply_eq_self] at hu
   exact Units.ext (smul_left_injective K (rootVec_single_ne_zero k)
     ((one_smul K _).trans hu)).symm
 
@@ -718,7 +718,7 @@ theorem e6TorusPair_center_mul {u : Kˣ} (hu : u ^ 3 = 1) :
       1 := by
   refine eq_one_of_mem_torusGroup_of_fix_single (mul_mem (e6TorusPair_mem_torusGroup _ _ _ _)
     (e6TorusPair_mem_torusGroup _ _ _ _)) fun k => ?_
-  rw [Units.val_mul, Module.End.mul_apply, e6TorusPair_apply_rootVec_single, map_smul,
+  rw [Units.val_mul, mul_apply_eq_comp, e6TorusPair_apply_rootVec_single, map_smul,
     e6TorusPair_apply_rootVec_single, smul_smul, ← Units.val_mul, mul_comm,
     zpow_center_aux hu _ _ _ _ _ (cartan_center_sum k), Units.val_one, one_smul]
 
@@ -730,7 +730,7 @@ theorem eq_of_e6TorusPair_center_mul {a b : Kˣ} (ha : a ^ 3 = 1)
       e6TorusPair (e6Index 4) (e6Index 5) b (b ^ 2) : ModGL Tag.E6 K) :
         Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (Pi.single (e6Index 3) 1)) =
       ((b⁻¹ * (a ^ 2)⁻¹ : Kˣ) : K) • rootVec Tag.E6 K (Pi.single (e6Index 3) 1) := by
-    rw [Units.val_mul, Module.End.mul_apply, e6TorusPair_apply_rootVec_single, map_smul,
+    rw [Units.val_mul, mul_apply_eq_comp, e6TorusPair_apply_rootVec_single, map_smul,
       e6TorusPair_apply_rootVec_single, smul_smul, ← Units.val_mul, c0, c2, c4, c5]
     simp
   have h1 := smul_eq_one_of_apply_eq hv h

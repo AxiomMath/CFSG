@@ -72,6 +72,7 @@ theorem evalWord_replicate_pair (m a b : ℕ) :
       ih, pow_succ']
     simp [evalWord, mul_assoc]
 
+set_option synthInstance.maxSize 1000 in
 theorem pairWord_mem : ∀ a < 7, ∀ b < 7, a < b → CFSG.YGroups.pairWord 3 2 1 a b ∈ yRels 3 2 1 := by
   decide
 

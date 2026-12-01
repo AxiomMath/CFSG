@@ -28,11 +28,11 @@ theorem conj_map_fixedSubgroup_eq_inner {P : Type*} [Group P]
   · rintro ⟨x, hx, rfl⟩
     refine ⟨⟨x, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
     have hx' : β x = x := hx
-    rw [RankThree.CASymplecticSubfield.mul_conj_eq β x, hx']
+    rw [commute_iff_eq, RankThree.CASymplecticSubfield.mul_conj_eq β x, hx']
   · rintro ⟨⟨x, rfl⟩, hx⟩
     refine ⟨x, ?_, rfl⟩
     have h := mem_centralizer_singleton_iff.mp hx
-    rw [RankThree.CASymplecticSubfield.mul_conj_eq β x] at h
+    rw [commute_iff_eq, RankThree.CASymplecticSubfield.mul_conj_eq β x] at h
     exact (hcj (mul_right_cancel h)).symm
 
 @[expose] def fixedInnerEquiv {P : Type*} [Group P]

@@ -117,7 +117,7 @@ theorem false_of_nonToral_datum {K : Type} [Field K] [Finite K] [CharP K 2]
     (hNT : ¬ ExcFramesHalf.IsToralSubgroup .E8 (AlgebraicClosure K)
       (E.map ((baseChangeGL (algebraMap K (AlgebraicClosure K))).comp
         (adjointGroup .E8 K).subtype)))
-    [Fact (Nat.Prime 5)] {Λ' V : Type} [Fintype Λ'] [DecidableEq Λ'] [AddCommGroup V]
+    {Λ' V : Type} [Fintype Λ'] [DecidableEq Λ'] [AddCommGroup V]
     [Module (ZMod 5) V] (ι : Additive ↥A ≃+ V) (φ : Λ' → MulAut ↥A) (h : Λ' → V)
     (α : Λ' → Module.Dual (ZMod 5) V) (M : CoxeterMatrix Λ') (C : Matrix Λ' Λ' ℤ)
     (hM : GGIsWeylMatrix M) (hC : GGIntCartan M C) (hpair : ∀ i j, α i (h j) = (C i j : ZMod 5))
@@ -179,7 +179,7 @@ theorem false_of_nonToral_datum {K : Type} [Field K] [Finite K] [CharP K 2]
   have hdE : ∀ n, dE (E'.normalizerMonoidHom n) = 1 := by
     intro n
     let P := E'.normalizerMonoidHom.range
-    have hker : commutator ↥P ≤ (dE.comp P.subtype).ker := Abelianization.commutator_subset_ker _
+    have hker : commutator ↥P ≤ (dE.comp P.subtype).ker := Group.Abelianization.commutator_le_ker _
     rw [Group.isPerfect_def.mp hperf] at hker
     exact hker (Subgroup.mem_top ⟨_, n, rfl⟩)
   have hgenA : ∀ ψ ∈ ggInduced (MulAut.conj : L →* MulAut L).range A, dA ψ = 1 := by

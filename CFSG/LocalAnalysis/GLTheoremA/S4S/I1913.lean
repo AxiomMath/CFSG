@@ -61,8 +61,8 @@ theorem i1913At_of (h : KD1913) : I1913At := by
       obtain ⟨hh', hC⟩ := Subgroup.mem_inf.1 hmem
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_map_of_mem _ hh',
         Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      have hC' := Subgroup.mem_centralizer_singleton_iff.1 hC
-      rw [← map_mul, ← map_mul, hC']
+      have hC' := (Subgroup.mem_centralizer_singleton_iff.1 hC).eq
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hC']
   have key := h (K ⧸ Subgroup.center K) hcat _ hinner _ hxφ hord
   rw [hY, gla_i1913_primeCoreOf_map 3 _ hinj, Subgroup.card_map_of_injective hinj] at key
   exact key

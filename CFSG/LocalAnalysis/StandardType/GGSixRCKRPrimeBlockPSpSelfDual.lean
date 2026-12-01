@@ -200,7 +200,7 @@ private lemma rckRPb1_PSp_one_P0
   obtain ⟨β₀, hβ₀, hmax₀⟩ :=
     CFSG.StandardType.exists_maxHeight (D := (ggU .PSp 1 f).D) (by rw [hrank1]; omega)
   have hlong₀ : GGLongRoot (ggU .PSp 1 f).D β₀ :=
-    ⟨1, β₀, hβ₀, hmax₀, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, β₀, hβ₀, hmax₀, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨v, hv, hX₀⟩ := (hroot β₀ 1 hβ₀).1 hlong₀
   let P₀ : Subgroup ↥(CFSG.Open.StatedSp n (GaloisField 2 f)) :=
     Subgroup.map ι ((ggU .PSp 1 f).D.rootGroup β₀)

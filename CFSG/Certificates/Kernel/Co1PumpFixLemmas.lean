@@ -92,7 +92,7 @@ theorem pf_selK {M v : ℕ} (c : ℕ) (hv : actK M v = v) : pfPar (selK M c) v =
       (fun i s => if c.testBit i = true then s ^^^ nrowK M i else s) 0 := by
     refine (MatL.foldN_eq _ _).trans ?_
     simp only [MatL.nIf_eq, MatL.hasBit_eq]
-    try rfl
+    rfl
   rw [e]
   suffices h : ∀ l : List ℕ, (∀ i ∈ l, i < 24) → pfPar (l.foldr
       (fun i s => if c.testBit i = true then s ^^^ nrowK M i else s) 0) v = false from

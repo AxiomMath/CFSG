@@ -110,7 +110,7 @@ private theorem w183_m22_finrank_range_norm_congr {Q Q' : Type} [AddCommGroup Q]
     | zero => intro x; simp
     | succ i ih =>
         intro x
-        rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih (A x), key x]
+        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih (A x), key x]
   have hcomp : ∀ x : Q, (L : Q →ₗ[ZMod 2] Q') ((∑ i ∈ Finset.range n, A ^ i) x) =
       (∑ i ∈ Finset.range n, B ^ i) ((L : Q →ₗ[ZMod 2] Q') x) := by
     intro x

@@ -110,7 +110,7 @@ theorem exists_pow_inv_mul_mem_centralizer {X : Subgroup G} {a c s : G}
         Int.mul_emod, hj2, mul_one, Int.emod_emod_of_dvd _ (dvd_refl 3)]
     rw [zpow_eq_zpow_emod _ hc3', hmod, ← zpow_eq_zpow_emod _ hc3']
   refine ⟨n, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
   have e1 : (s ^ n)⁻¹ * x * a = (s ^ n)⁻¹ * (x * a * x⁻¹) * x := by group
   rw [e1, hi, ← hcn, ← hsn]
   group

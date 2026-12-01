@@ -15,19 +15,19 @@ section Layer
 variable {X : Type} [Group X]
 
 theorem ggExists_derivedSeries_le_of_isSolvable (N : Subgroup X) [N.Normal]
-    (hsolv : Group.IsSolvable (X ⧸ N)) : ∃ k : ℕ, derivedSeries X k ≤ N := by
+    (hsolv : Group.IsSolvable (X ⧸ N)) : ∃ k : ℕ, Subgroup.derivedSeries X k ≤ N := by
   obtain ⟨k, hk⟩ := (Group.isSolvable_def (X ⧸ N)).mp hsolv
   refine ⟨k, ?_⟩
-  have h := map_derivedSeries_eq (QuotientGroup.mk'_surjective N) k
+  have h := Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) k
   rw [hk, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
   exact h
 
 theorem ggLe_derivedSeries_of_perfect {Y : Type} [Group Y] {C : Subgroup Y} (hC : ⁅C, C⁆ = C)
-    (k : ℕ) : C ≤ derivedSeries Y k := by
+    (k : ℕ) : C ≤ Subgroup.derivedSeries Y k := by
   induction k with
   | zero => exact le_top
   | succ k ih =>
-    rw [derivedSeries_succ, ← hC]
+    rw [Subgroup.derivedSeries_succ, ← hC]
     exact Subgroup.commutator_mono ih ih
 
 theorem ggLayer_quot_pCore_two_eq_bot [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup X)
@@ -49,7 +49,7 @@ theorem ggLayer_quot_pCore_two_eq_bot [Finite X] {p : ℕ} (hp : p.Prime) (hp2 :
   obtain ⟨k, hk⟩ := ggExists_derivedSeries_le_of_isSolvable N hsolv
   have hCN : C ≤ N.map π := by
     have h1 := ggLe_derivedSeries_of_perfect (ggComponent_perfect hC) k
-    rw [← map_derivedSeries_eq hπs k] at h1
+    rw [← Subgroup.map_derivedSeries_eq hπs k] at h1
     exact h1.trans (Subgroup.map_mono hk)
   have hPbar : Group.IsSolvable ↥(P.map π) := by
     have : Group.IsNilpotent ↥(P.map π) := (hPp.map π).isNilpotent

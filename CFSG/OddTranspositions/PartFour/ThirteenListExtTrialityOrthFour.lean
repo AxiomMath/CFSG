@@ -91,7 +91,7 @@ theorem extTrialityOrthPlusFour_holds : ExtTrialityOrthPlusFour := by
     rw [hx] at key
     have hm : MulAut.conjNormal t (h.derivedEquiv φ d) =
         h.derivedEquiv φ ⟨Λ T * d * (Λ T)⁻¹,
-          (derivedSeries_normal _ 1).conj_mem _ d.2 (Λ T)⟩ :=
+          (Subgroup.derivedSeries_normal _ 1).conj_mem _ d.2 (Λ T)⟩ :=
       Subtype.ext (by rw [MulAut.conjNormal_apply, key])
     have hψs : ψ.symm y = h.derivedEquiv φ d := rfl
     change ((ψ (MulAut.conjNormal t (ψ.symm y)) : Om8 F) : GL (Fin (2 * 4)) F) = _

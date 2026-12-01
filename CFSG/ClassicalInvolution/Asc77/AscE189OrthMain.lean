@@ -139,8 +139,8 @@ theorem e189_commute_or_proj (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
     intro u
     have h5 := hs (π t₁ u)
     rw [hπc] at h5
-    simp only [LinearEquiv.mul_apply, h6] at h5
-    simpa only [LinearEquiv.mul_apply] using h5
+    simp only [mul_apply_eq_comp, h6] at h5
+    simpa only [mul_apply_eq_comp] using h5
   have hBB : (π z₁ * π t₁ * π z₁) * (π z₁ * π t₁ * π z₁) = 1 := by
     calc (π z₁ * π t₁ * π z₁) * (π z₁ * π t₁ * π z₁)
         = π z₁ * π t₁ * (π z₁ * π z₁) * π t₁ * π z₁ := by group
@@ -149,7 +149,7 @@ theorem e189_commute_or_proj (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
   obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
   have hss : s * s = 1 := by
     have h5 := LinearEquiv.congr_fun hBB v₀
-    rw [LinearEquiv.mul_apply, hB v₀, map_smul, hB (π t₁ v₀), h6, smul_smul] at h5
+    rw [mul_apply_eq_comp, hB v₀, map_smul, hB (π t₁ v₀), h6, smul_smul] at h5
     have h7 : (s * s - 1) • v₀ = 0 := by
       rw [sub_smul, one_smul]
       exact sub_eq_zero.mpr (by simpa using h5)
@@ -316,7 +316,7 @@ theorem e189_orth_commuting (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nonde
       π a * fr₀.swap.La A = fr₀.swap.La A * π a := by
     intro A
     refine commute_La_of_scalar_on_span h2 (spinAction_mem_orthogonalGroup a) hc2 (fun x hx => ?_) A
-    rw [hπa, LinearEquiv.mul_apply]
+    rw [hπa, mul_apply_eq_comp]
     exact hfr₀ x hx
   have hPperf : Group.IsPerfect ↥(conjSub y F₁ ⊔ conjSub (y * t₁) F₁) := by
     apply isPerfect_of_le_commutator
@@ -398,7 +398,7 @@ theorem e189AtFam_spin_of_noOrth (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).
       rw [hπz₁]
       exact (Frame.mem_span_iff_inv fr₁ h2).mp hx
     have e2 := LinearEquiv.congr_fun hB1 (fr₁.incl X)
-    simp only [LinearEquiv.mul_apply, e1, map_neg, LinearEquiv.neg_apply] at e2
+    simp only [mul_apply_eq_comp, e1, map_neg, LinearEquiv.neg_apply] at e2
     exact neg_injective e2
 
 end CFSG.ClassicalInvolution.Asc77

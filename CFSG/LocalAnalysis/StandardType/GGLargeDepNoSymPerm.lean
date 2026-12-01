@@ -116,10 +116,10 @@ theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤
     · rintro a b ha hb ⟨h1a, h1b⟩ ⟨h2a, h2b⟩
       refine ⟨?_, ?_⟩
       · intro v hv
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact h1a (b v) (h2a v hv)
       · intro v hv
-        rw [mul_inv_rev, LinearEquiv.mul_apply]
+        rw [mul_inv_rev, mul_apply_eq_comp]
         exact h2b (a⁻¹ v) (h1b v hv)
     · rintro a ha ⟨h1a, h1b⟩
       exact ⟨h1b, fun v hv => by simpa using h1a v hv⟩
@@ -138,11 +138,11 @@ theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤
       one_mem' := by intro i; rw [map_one]; rfl
       mul_mem' := by
         intro a b ha hb i
-        rw [map_mul, LinearEquiv.mul_apply, hb i, ha i]
+        rw [map_mul, mul_apply_eq_comp, hb i, ha i]
       inv_mem' := by
         intro a ha i
         rw [map_inv]
-        have h2 : (ρ a)⁻¹ ((ρ a) (h i)) = h i := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+        have h2 : (ρ a)⁻¹ ((ρ a) (h i)) = h i := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
         rw [ha i] at h2
         exact h2 }
   have hKnormal : K.Normal := ⟨fun n hn σ => by
@@ -150,8 +150,8 @@ theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤
     rw [map_mul, map_mul, map_inv]
     have h1 : (ρ σ)⁻¹ (h i) ∈ H := (hRpres (ρ σ) (hρmem σ)).2 (h i) (hsub i)
     have h2 : ρ n ((ρ σ)⁻¹ (h i)) = (ρ σ)⁻¹ (h i) := hKmem_H n hn _ h1
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2]
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl⟩
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h2]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl⟩
   have hKbot : K = ⊥ := by
     by_contra hne
     have hnt : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot K).mpr hne
@@ -169,7 +169,7 @@ theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤
     have hc0K : Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ ∈ K := hAle hc0A
     have hc0K' : ∀ i, ρ (Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ) (h i) = h i := hc0K
     have hc0val : ρ (Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ) (h a) = h b := by
-      rw [map_mul, LinearEquiv.mul_apply, hρsimple a, hρsimple b]
+      rw [map_mul, mul_apply_eq_comp, hρsimple a, hρsimple b]
       exact l04fD5_swap_mul_apply (i := a) (j := b) r hr hpair hab1
     have heq_ab : h a = h b := (hc0K' a).symm.trans hc0val
     have hc1A : Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ ∈
@@ -179,7 +179,7 @@ theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤
     have hc1K : Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ ∈ K := hAle hc1A
     have hc1K' : ∀ i, ρ (Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ) (h i) = h i := hc1K
     have hc1val : ρ (Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ) (h b) = h d := by
-      rw [map_mul, LinearEquiv.mul_apply, hρsimple b, hρsimple d]
+      rw [map_mul, mul_apply_eq_comp, hρsimple b, hρsimple d]
       exact l04fD5_swap_mul_apply (i := b) (j := d) r hr hpair hbd1
     have heq_bd : h b = h d := (hc1K' b).symm.trans hc1val
     have heq_ad : h a = h d := heq_ab.trans heq_bd

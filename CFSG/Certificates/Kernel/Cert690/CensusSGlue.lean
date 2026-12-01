@@ -404,7 +404,7 @@ theorem vec_foldr {gens : List ℕ} (hR : GRel D G) (hgens : ∀ c ∈ gens, InO
     rw [List.foldr_nil, List.map_nil, List.prod_nil]
     rfl
   | j :: js, hjs => by
-    rw [List.foldr_cons, List.map_cons, List.prod_cons, LinearEquiv.mul_apply,
+    rw [List.foldr_cons, List.map_cons, List.prod_cons, mul_apply_eq_comp,
       ← vec_foldr hR hgens p js (fun j' hj' => hjs j' (List.mem_cons_of_mem _ hj')),
       cd_vec (cd_eltC hD hR (hgens _ (getD_mem_of_lt (hjs j List.mem_cons_self) 0))).1]
 

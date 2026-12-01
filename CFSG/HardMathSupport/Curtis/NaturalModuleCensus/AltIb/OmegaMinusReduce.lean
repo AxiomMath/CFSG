@@ -80,7 +80,7 @@ theorem mem_eSpanM_iff_of_mem_stabEM {g : spinGroup (quadMinus n K b c)}
   rw [spinMatrix_mulVec]
   refine ⟨hg v, fun h => ?_⟩
   have := (inv_mem hg) _ h
-  rwa [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
 
 variable (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
 

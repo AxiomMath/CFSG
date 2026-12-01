@@ -8,8 +8,6 @@ public import CFSG.RankThree.PartOne.KLR.TwistPerm
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.RankThree.PartTwo.Sec8.ReeF4Conj2Proof
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
@@ -329,20 +327,23 @@ variable (L : Type) [Field L]
 @[expose] noncomputable def nU : ModGL ReeTag.F4.tag L :=
   canonicalRep (coxeterSystem ReeTag.F4.tag) L trElem
 
-variable {L} [CharP L 2] [IsAlgClosed L] [Fact (Nat.Prime 2)] {a : ℕ}
+variable {L} [CharP L 2] [IsAlgClosed L] {a : ℕ}
   {F : MulAut (adjointGroup ReeTag.F4.tag L)}
 
+omit [IsAlgClosed L] in
 theorem negRep_comm (w : WeylGroup ReeTag.F4.tag) :
     canonicalRep (coxeterSystem ReeTag.F4.tag) L w * negRep L =
       negRep L * canonicalRep (coxeterSystem ReeTag.F4.tag) L w :=
   qpRep_comm w
 
+omit [IsAlgClosed L] in
 theorem nW_mul_fext (hF : IsReeFrob a F) :
     canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2 *
         Fext F (canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2) = negRep L := by
   rw [hF.fext_canonicalRep, ← qplus_canonicalRep_mul, wPhi2_mul_weylPerm]
   rfl
 
+omit [IsAlgClosed L] in
 theorem twistMap_twistMap (hF : IsReeFrob a F)
     (hsq : ∀ y : adjointGroup ReeTag.F4.tag L, ((F (F y) : adjointGroup ReeTag.F4.tag L) :
       ModGL ReeTag.F4.tag L) = entrywiseFrobGL ReeTag.F4.tag L 2 (2 * a + 1) y)
@@ -364,11 +365,13 @@ theorem twistMap_twistMap (hF : IsReeFrob a F)
     ← nW_mul_fext hF]
   group
 
+omit [IsAlgClosed L] in
 theorem entrywiseFrobGL_canonicalRep (e : ℕ) (w : WeylGroup ReeTag.F4.tag) :
     entrywiseFrobGL ReeTag.F4.tag L 2 e (canonicalRep (coxeterSystem ReeTag.F4.tag) L w) =
       canonicalRep (coxeterSystem ReeTag.F4.tag) L w :=
   CFSG.LieType.Chevalley.baseChangeGL_canonicalRep (iterateFrobenius L 2 e) w
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem qpRep_mem_normalizer :
     qpRep L ∈ Subgroup.normalizer
       ((subsystemGroup Tag.F4 L f4LongSupport : Subgroup (ModGL Tag.F4 L)) :
@@ -417,6 +420,7 @@ theorem exists_lang_qJ {y : ModGL ReeTag.F4.tag L} (hy : y ∈ qJ L) :
   obtain ⟨-, -, hl, -⟩ := hlang 2 (2 * a + 1) (by omega) (qpRep L) qpRep_mem_normalizer
   exact hl y hy
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem qJ_le_adjointGroup : qJ L ≤ adjointGroup ReeTag.F4.tag L := by
   intro g hg
   have hg' : g ∈ rootSpan ReeTag.F4.tag L {r | ∃ i j : Fin 3, i ≠ j ∧
@@ -426,6 +430,7 @@ theorem qJ_le_adjointGroup : qJ L ≤ adjointGroup ReeTag.F4.tag L := by
     exact h ▸ hg
   exact rootSpan_le_adjointGroup L _ hg'
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem exists_of_mem_xOf {v : WeylGroup ReeTag.F4.tag} {x : ModGL ReeTag.F4.tag L}
     (hx : x ∈ xOf L (canonicalRep (coxeterSystem ReeTag.F4.tag) L v)) :
     ∃ q ∈ qJ L, x = canonicalRep (coxeterSystem ReeTag.F4.tag) L v * (nU L * q * (nU L)⁻¹) *
@@ -433,6 +438,7 @@ theorem exists_of_mem_xOf {v : WeylGroup ReeTag.F4.tag} {x : ModGL ReeTag.F4.tag
   obtain ⟨x', ⟨M, rfl⟩, rfl⟩ := hx
   exact ⟨f4rhoLong L M, f4rhoLong_mem M, rfl⟩
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem mem_xOf_of {v : WeylGroup ReeTag.F4.tag} {q : ModGL ReeTag.F4.tag L} (hq : q ∈ qJ L) :
     canonicalRep (coxeterSystem ReeTag.F4.tag) L v * (nU L * q * (nU L)⁻¹) *
         (canonicalRep (coxeterSystem ReeTag.F4.tag) L v)⁻¹ ∈
@@ -491,25 +497,29 @@ section Exchange
 
 open CFSG.LieType.AlgebraicGroups
 
-variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L] [Fact (Nat.Prime 2)] {a : ℕ}
+variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L] {a : ℕ}
   {F : MulAut (adjointGroup ReeTag.F4.tag L)} {ζ : Lˣ}
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem xOf_le_adjointGroup (v : WeylGroup ReeTag.F4.tag) :
     xOf L (canonicalRep (coxeterSystem ReeTag.F4.tag) L v) ≤ adjointGroup ReeTag.F4.tag L := by
   rw [xOf_canonicalRep]
   exact rootSpan_le_adjointGroup L _
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem yOf_le_adjointGroup (v : WeylGroup ReeTag.F4.tag) :
     yOf L (canonicalRep (coxeterSystem ReeTag.F4.tag) L v) ≤ adjointGroup ReeTag.F4.tag L := by
   rw [yOf_canonicalRep]
   exact rootSpan_le_adjointGroup L _
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem twistMap_pow {n g : ModGL ReeTag.F4.tag L} (hg : g ∈ adjointGroup ReeTag.F4.tag L)
     (k : ℕ) : twistMap F n (g ^ k) = twistMap F n g ^ k := by
   induction k with
   | zero => rw [pow_zero, pow_zero, twistMap_one]
   | succ k ih => rw [pow_succ, twistMap_mul n (pow_mem hg k) hg, ih, pow_succ]
 
+omit [IsAlgClosed L] in
 theorem twistMap_mem_torusGroup (hF : IsReeFrob a F) {t : ModGL ReeTag.F4.tag L}
     (ht : t ∈ torusGroup ReeTag.F4.tag L) :
     twistMap F (canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2) t ∈
@@ -524,6 +534,7 @@ theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
   rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
   norm_num
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem pow_two_pow_odd_of_pow_three {u : Lˣ} (hu : u ^ 3 = 1) (a : ℕ) :
     u ^ (2 ^ (2 * a + 1)) = u⁻¹ := by
   have h := Nat.div_add_mod (2 ^ (2 * a + 1)) 3
@@ -625,6 +636,7 @@ theorem exists_lang_cent (hF : IsReeFrob a F)
         rw [hlang, hc2]
         group
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem exists_torsion_tuple {t : ModGL ReeTag.F4.tag L} (ht : t ∈ torusGroup ReeTag.F4.tag L)
     (ht3 : t ^ 3 = 1) :
     ∃ c : Fin ReeTag.F4.tag.rank → Lˣ, (∀ i, c i ^ 3 = 1) ∧ t = rootDiagUnit ReeTag.F4.tag c := by
@@ -635,12 +647,14 @@ theorem exists_torsion_tuple {t : ModGL ReeTag.F4.tag L} (ht : t ∈ torusGroup 
     exact (rootDiagUnit_pow' c 3).symm
   exact congrFun (rootDiagUnit_injective h1) i
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem torus_comm {s t : ModGL ReeTag.F4.tag L} (hs : s ∈ torusGroup ReeTag.F4.tag L)
     (ht : t ∈ torusGroup ReeTag.F4.tag L) : s * t = t * s := by
   obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hs
   obtain ⟨d, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
+omit [CharP L 2] [IsAlgClosed L] in
 theorem rootDiagUnit_pow_three {b : Fin ReeTag.F4.tag.rank → Lˣ} (hb3 : ∀ i, b i ^ 3 = 1) :
     rootDiagUnit ReeTag.F4.tag b ^ 3 = 1 := by
   have h : b ^ 3 = 1 := funext hb3

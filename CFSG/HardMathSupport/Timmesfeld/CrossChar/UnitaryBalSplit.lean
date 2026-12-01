@@ -78,7 +78,7 @@ theorem pow_apply_of_eigen' {V : Type*} [AddCommGroup V] [Module K V] {T : Modul
     {μ : K} {v : V} (hv : T v = μ • v) (k : ℕ) : (T ^ k) v = μ ^ k • v := by
   induction k with
   | zero => simp
-  | succ k ih => rw [pow_succ, Module.End.mul_apply, hv, map_smul, ih, smul_smul, pow_succ]; ring_nf
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ]; ring_nf
 
 theorem eigenvalue_pow_eq_one {x : primeFormUnitary h (idGram K n)} (hx : x ^ p = 1) {μ : K}
     {v : Fin n → K} (hv0 : v ≠ 0)
@@ -89,7 +89,7 @@ theorem eigenvalue_pow_eq_one {x : primeFormUnitary h (idGram K n)} (hx : x ^ p 
     (g : Module.End K (Fin n → K))) h1
   simp only [Units.val_pow_eq_pow_val, Units.val_one] at h2
   have h3 := pow_apply_of_eigen' hv p
-  rw [h2, Module.End.one_apply] at h3
+  rw [h2, one_apply_eq_self] at h3
   have h4 : (μ ^ p - 1) • v = 0 := by rw [sub_smul, one_smul, ← h3, sub_self]
   rcases smul_eq_zero.mp h4 with h5 | h5
   · exact sub_eq_zero.mp h5
@@ -103,7 +103,7 @@ theorem toLinU_mul_apply_of_eigen {A B : primeFormUnitary h (idGram K n)} {v : F
       Module.End K (Fin n → K)) v = μB • v) (k : ℕ) :
     ((toLinU h n (A ^ k * B) : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) v = (μA ^ k * μB) • v := by
-  rw [map_mul, map_pow, Units.val_mul, Units.val_pow_eq_pow_val, Module.End.mul_apply, hB,
+  rw [map_mul, map_pow, Units.val_mul, Units.val_pow_eq_pow_val, mul_apply_eq_comp, hB,
     map_smul, pow_apply_of_eigen' hA, smul_smul, mul_comm]
 
 theorem exists_split_pair_element (hp : p.Prime) {A B : primeFormUnitary h (idGram K n)}
@@ -281,8 +281,8 @@ theorem localDeltaIn_eq_bot_of_unitary_split (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ 
       obtain ⟨d, hd⟩ := hdiag l
       have e1 : ((toLinU h n M' : LinearMap.GeneralLinearGroup K (Fin n → K)) :
           Module.End K (Fin n → K)) (b l) = d • b l := by rw [toLinU_apply_eq]; exact hd
-      rw [map_mul, map_mul, Units.val_mul, Units.val_mul, Module.End.mul_apply,
-        Module.End.mul_apply, hMe, e1, map_smul, map_smul, hMe, e1, smul_smul, smul_smul,
+      rw [map_mul, map_mul, Units.val_mul, Units.val_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp, hMe, e1, map_smul, map_smul, hMe, e1, smul_smul, smul_smul,
         mul_comm]
     have hF : Group.IsPerfect (gBlock h M (X - C (lam i))) :=
       (isQuasisimple_gBlock hq2 H0 ⟨X - C (lam i), hmem⟩ hgood).1

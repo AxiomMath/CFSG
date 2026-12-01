@@ -21,7 +21,7 @@ theorem not_dvd_card_of_perfect {Q : Type*} [Group Q] [Finite Q] (hQ : commutato
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hpow : x ^ (Subgroup.center Q).index = 1 := by
     have hker : x ∈ (MonoidHom.transferCenterPow Q).ker :=
-      Abelianization.commutator_subset_ker _ (hQ ▸ Subgroup.mem_top x)
+      Group.Abelianization.commutator_le_ker _ (hQ ▸ Subgroup.mem_top x)
     have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hker)
     rwa [MonoidHom.transferCenterPow_apply] at h1
   have h2 := orderOf_dvd_of_pow_eq_one hpow

@@ -426,7 +426,7 @@ theorem exists_ggTorusTorWit_of_rootCoordinates_columns_mod
     exact congrArg (fun f : MulAut G => f x) (hρsimple k a)
   have hgenM : Subgroup.closure (Set.range M.simple) = ⊤ := by
     simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-      M.toCoxeterSystem.subgroup_closure_range_simple
+      M.toCoxeterSystem.subgroupClosure_range_simple
   have hgenρ : ρ.range = Subgroup.closure (Set.range fun k => ρ (M.simple k)) := by
     rw [MonoidHom.range_eq_map, ← hgenM, MonoidHom.map_closure]
     congr 1

@@ -27,7 +27,7 @@ theorem apply_eigenSum (hf : f ^ (Fintype.card K - 1) = 1) (a : Kˣ) (v : V) :
     rw [inv_pow, FiniteField.pow_card_sub_one_eq_one (a : K) a.ne_zero, inv_one]
   set g : ℕ → V := fun j => b ^ j • (f ^ j) v
   have hgN : g N = g 0 := by
-    simp only [g, hb, hf, pow_zero, one_smul, Module.End.one_apply]
+    simp only [g, hb, hf, pow_zero, one_smul, one_apply_eq_self]
   have hshift : ∑ j ∈ Finset.range N, g (j + 1) = ∑ j ∈ Finset.range N, g j := by
     have h1 := Finset.sum_range_succ' g N
     have h2 := Finset.sum_range_succ g N
@@ -35,7 +35,7 @@ theorem apply_eigenSum (hf : f ^ (Fintype.card K - 1) = 1) (a : Kˣ) (v : V) :
     exact add_right_cancel (h1.symm.trans h2)
   have hab : (a : K) * b = 1 := mul_inv_cancel₀ a.ne_zero
   calc f (eigenSum f a v) = ∑ j ∈ Finset.range N, b ^ j • (f ^ (j + 1)) v := by
-        simp only [eigenSum, map_sum, map_smul, pow_succ', Module.End.mul_apply]
+        simp only [eigenSum, map_sum, map_smul, pow_succ', mul_apply_eq_comp]
         rfl
     _ = (a : K) • ∑ j ∈ Finset.range N, g (j + 1) := by
         rw [Finset.smul_sum]
@@ -101,7 +101,7 @@ theorem exists_eigen_not_mem (hf : f ^ (Fintype.card K - 1) = 1) {S T : Submodul
     induction j with
     | zero => simpa using hvS
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hfS _ ih
   have hmem : ∀ a : Kˣ, eigenSum f a v ∈ S := fun a =>
     Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hpow j)

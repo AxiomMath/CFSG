@@ -65,6 +65,7 @@ theorem uc22s21rk_two_ne_zero {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) : (2 : ZM
 theorem uc22s21rk_map_eq_one_of_perfect {G : Type*} [Group G] [Group.IsPerfect G] {A : Type*}
     [CommGroup A] (f : G →* A) (g : G) : f g = 1 := by
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact congrArg Subtype.val (Subsingleton.elim (⟨f g, g, rfl⟩ : f.range) 1)
 
 theorem uc22s21rk_isSolvable_of_cyclic_sylow {K : Type*} [Group K] [Finite K] (P : Sylow 2 K)
@@ -162,11 +163,11 @@ theorem uc22s21rk_perfect_le_ker {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {V : T
   let Φ : MulAut V ≃* GL (Fin 2) (ZMod q) := (MulAut.congr e).trans (ruMulAutEquivGL 2)
   have hK' := uc22s21rk_perfect_le_ker_gl hq2 (Φ.toMonoidHom.comp ρ) S
     (fun s hs t ht => by
-      simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
+      simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
       rw [← map_mul Φ (ρ s) (ρ t), ← map_mul Φ (ρ t) (ρ s), hS s hs t ht]) hK
   intro k hk
   have h1 := MonoidHom.mem_ker.mp (hK' hk)
-  simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass] at h1
+  simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass] at h1
   exact MonoidHom.mem_ker.mpr (Φ.injective (h1.trans (map_one Φ).symm))
 
 theorem uc22s21rk_comm_of_two_lines {V : Type*} [CommGroup V] {V₁ V₂ : Subgroup V}

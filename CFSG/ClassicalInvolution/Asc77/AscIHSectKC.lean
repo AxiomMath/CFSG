@@ -179,7 +179,7 @@ theorem hub_comm (hn : 3 ≤ 4) (a b w : F) (hab : a * a + b * b = -1) (hw : 4 *
     (hubFrame a b w hab hw).La (-1) * ((plusFrame 4 F hn).toFrame hij s t).La (-1) =
       ((plusFrame 4 F hn).toFrame hij s t).La (-1) * (hubFrame a b w hab hw).La (-1) := by
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, hubFrame_La_neg_one, stdFrame_La_neg_one, blockFlip_tauMap]
+  simp only [mul_apply_eq_comp, hubFrame_La_neg_one, stdFrame_La_neg_one, blockFlip_tauMap]
 
 theorem exists_fin_four_ne_ne (i j : Fin 4) : ∃ k : Fin 4, k ≠ i ∧ k ≠ j := by
   revert i j

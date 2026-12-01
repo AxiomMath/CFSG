@@ -116,7 +116,7 @@ private theorem mem_commSub_zpowers_of_repSec_apply {H : Subgroup G} {c x y : G}
       _ = 0 + d := by rw [h2]
       _ = d := zero_add d
   have hdfix : d ∈ fixedSub (repSec hs hs.comm SL(2, F) ψ) (Subgroup.zpowers t) := by
-    rw [fixedSub_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, h3,
+    rw [fixedSub_zpowers, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h3,
       sub_self]
   have hpair := hS.map_imgK_conj_sylow h ψ hcH
   have hfin := Sec2.IsNatSumModule.fixedSub_zpowers_eq hσ hpair.1 hpair.2 htA ht1
@@ -144,7 +144,7 @@ private theorem exists_mem_kOf_commutator_congr_of_mem_commSub {H : Subgroup G} 
   obtain ⟨a₀, rfl⟩ := SecMod.mk_surjective hs v
   have hv' : SecMod.mk hs ⟨y * (a₀ : G) * y⁻¹, hs.conj yH hyH a₀ a₀.2⟩ -
       SecMod.mk hs a₀ = SecMod.mk hs ⟨⁅y, x⁆, hxy⟩ := by
-    simpa only [ht, yH, LinearMap.sub_apply, Module.End.one_apply,
+    simpa only [ht, yH, LinearMap.sub_apply, one_apply_eq_self,
       repSec_apply_piK_mk hs hs.comm SL(2, F) ψ yH a₀] using hv
   have hbmem : y * (a₀ : G) * y⁻¹ * (a₀ : G)⁻¹ ∈ kOf V H :=
     (kOf V H).mul_mem (hs.conj yH hyH a₀ a₀.2) ((kOf V H).inv_mem a₀.2)
@@ -550,7 +550,7 @@ private theorem mem_subSec_secCent_of_mem_inf_Pc_commutator {H : Subgroup G} {c 
       (Subgroup.mem_map_of_mem (ψ : HBar V H →* SL(2, F))
         (mem_imgK_iff.mpr ⟨⟨c', hS.Pc_le hc'P⟩, hc'P, rfl⟩)) ?_
     refine ⟨SecMod.mk hs ⟨(a : G), a.2.2⟩, ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, repSec_apply_piK_mk, hA1, SecMod.mk_mul,
+    rw [LinearMap.sub_apply, one_apply_eq_self, repSec_apply_piK_mk, hA1, SecMod.mk_mul,
       SecMod.mk_inv, sub_eq_add_neg]
   have hfix : SecMod.mk hs ⟨⁅c', (a : G)⁆, hbK⟩ ∈
       fixedSub (repSec hs hs.comm SL(2, F) ψ)

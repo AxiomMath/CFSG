@@ -101,7 +101,7 @@ theorem exists_rep_ext (h : Setting M₀ L V s) (hV2 : ∀ v ∈ V, v * v = 1)
     have hMT : M₀ ≤ normalizer ((T.map M₀.subtype : Subgroup G) : Set G) := by
       apply le_normalizer_of_conj_mem
       rintro g hg _ ⟨k, hk, rfl⟩
-      exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem ‹T.Normal› k hk _, rfl⟩
+      exact ⟨⟨g, hg⟩ * k * ⟨g, hg⟩⁻¹, ‹T.Normal›.conj_mem k hk ⟨g, hg⟩, rfl⟩
     have hCT' : M₀ ⊓ centralizer (V : Set G) ≤ T.map M₀.subtype := by
       rintro c ⟨hcM, hcV⟩
       exact ⟨⟨c, hcM⟩, hCT ⟨c, hcM⟩ hcV, rfl⟩

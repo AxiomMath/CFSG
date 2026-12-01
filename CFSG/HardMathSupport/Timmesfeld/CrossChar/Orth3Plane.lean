@@ -150,7 +150,7 @@ theorem orth3_componentImage_le_fixSub (hinj : Function.Injective
     ?_ hcomp (not_coprime_card_of_orderOf_orth hp hmem hρ)
   rintro _ ⟨t, ht, rfl⟩
   refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hle ht)]
+  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle ht)).map MulAut.conj
 
 include hQ hT hp hp2 hK4 hpl in
 theorem orth3_fixedComponentImage_le_fixSub (hinj : Function.Injective
@@ -212,7 +212,7 @@ theorem orth3_fixedComponentImage_le_fixSub (hinj : Function.Injective
     intro S hS
     rintro _ ⟨t, ht, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hS ht)]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hS ht)).map MulAut.conj
   by_cases hs4 : finrank K (fixedSpace (x : V ≃ₗ[K] V)) = 4 ∧
       ∃ S : Submodule K (fixedSpace (x : V ≃ₗ[K] V)), finrank K S = 2 ∧
         ∀ s ∈ S, (Q.comp (fixedSpace (x : V ≃ₗ[K] V)).subtype) s = 0

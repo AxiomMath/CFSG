@@ -164,7 +164,7 @@ theorem ordRee_le {q : ℕ} (hq : 1 ≤ q) : ordRee q ≤ 2 * q ^ 7 := by
     omega
   calc q ^ 3 * (q ^ 3 + 1) * (q - 1) ≤ q ^ 3 * (2 * q ^ 3) * q := by
         gcongr
-        all_goals omega
+        omega
     _ = 2 * q ^ 7 := by ring
 
 theorem size_L4 {q q' : ℕ} (hq : 5 ≤ q) (hq' : 2 ≤ q') (h : q' ^ 6 ≤ q ^ 3) :

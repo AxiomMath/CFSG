@@ -32,7 +32,7 @@ theorem permLE_mul_cmEquiv_mul_inv (σ : Equiv.Perm (Fin 3)) (v : Fin 3 → ZMod
     permLE K σ * cmEquiv K v * (permLE K σ)⁻¹ = cmEquiv K (fun i => v (σ i)) := by
   have key : permLE K σ * cmEquiv K v = cmEquiv K (fun i => v (σ i)) * permLE K σ := by
     refine LinearEquiv.ext fun x => ?_
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     refine Prod.ext (funext fun i => ?_) ?_
     · simp [permLE_apply, cmEquiv_apply]
     · simp [permLE_apply, cmEquiv_apply]
@@ -120,14 +120,14 @@ theorem signLE_mul_cmEquiv_mul_inv (ε : Fin 3 → ZMod 3) (hε : ∀ i, ε i �
   have key : signLE K ε * cmEquiv K v = cmEquiv K (fun i => ε i * v i) * signLE K ε := by
     refine LinearEquiv.ext fun x => ?_
     refine Prod.ext (funext fun i => ?_) ?_
-    · simp only [LinearEquiv.mul_apply, signLE_apply, cmEquiv_apply]
+    · simp only [mul_apply_eq_comp, signLE_apply, cmEquiv_apply]
       by_cases h : ε i = 1
       · simp [h]
       · have hε2 : ε i = 2 := zmod_eq_two_of_ne_zero_ne_one (hε i) h
         have hmul : ε i * v i = -(v i) := by rw [hε2]; exact zmod_two_mul_eq_neg (v i)
         simp only [ite_eq_right h]
-        rw [← LinearEquiv.mul_apply, flipPlane_mul_rotPow, LinearEquiv.mul_apply, hmul]
-    · simp [LinearEquiv.mul_apply, signLE_apply, cmEquiv_apply]
+        rw [← mul_apply_eq_comp, flipPlane_mul_rotPow, mul_apply_eq_comp, hmul]
+    · simp [signLE_apply, cmEquiv_apply]
   rw [key, mul_assoc, mul_inv_cancel, mul_one]
 
 @[expose] noncomputable def wReflections (b c : K) :

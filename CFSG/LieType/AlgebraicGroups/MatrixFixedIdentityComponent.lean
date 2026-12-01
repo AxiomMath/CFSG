@@ -48,7 +48,7 @@ theorem matrixFixedBialgHom_eq_zero_of_mem (M : Subgroup (ModGL τ k))
     change (e (matrixFixedPointsHom M hM a ha (toConv z) : ModGL τ k)).ofConv = _
     dsimp only [e]
     rw [matrixFixedPointsHom_apply, MatrixComponents.coordinatePointsMulEquiv_coe,
-      MulEquiv.apply_symm_apply, ofConv_toConv]
+      MulEquiv.apply_symm_apply, ofConv_toConv, BialgHom.mapDomain_apply]
     rfl
   intro b hb
   exact map_eq_zero_of_comp_mem (transportPoints e (N : Set (ModGL τ k)))
@@ -76,7 +76,7 @@ theorem matrixFixedCoordinatePointMap_on_points
       (CommAlgCat.of k k)) :
     MatrixComponents.coordinatePointsMulEquiv (M ⊓ Subgroup.centralizer {a})
         (isPointClosed_inf hM (isPointClosed_centralizer {a}))
-        (TauCeti.AlgHom.mapDomain (matrixFixedCoordinatePointMap M hM a ha h3 ha3) x) =
+        (BialgHom.mapDomain (matrixFixedCoordinatePointMap M hM a ha h3 ha3) x) =
       matrixFixedPointsHom M hM a ha x := by
   let F := fixedCoordinate (MatrixComponents.coordinateHopf M) (matrixInnerCoordinate M a ha)
   let N := M ⊓ Subgroup.centralizer {a}
@@ -86,7 +86,7 @@ theorem matrixFixedCoordinatePointMap_on_points
   let hkill := matrixFixedBialgHom_eq_zero_of_mem M hM a ha h3 ha3
   change MatrixComponents.coordinatePointsMulEquiv N
       (isPointClosed_inf hM (isPointClosed_centralizer {a}))
-      (TauCeti.AlgHom.mapDomain (bialgHomQuotientLift I fB hkill) x) = _
+      (BialgHom.mapDomain (bialgHomQuotientLift I fB hkill) x) = _
   apply Subtype.ext
   rw [MatrixComponents.coordinatePointsMulEquiv_coe, matrixFixedPointsHom_apply,
     MatrixComponents.coordinatePointsMulEquiv_coe]
@@ -94,6 +94,7 @@ theorem matrixFixedCoordinatePointMap_on_points
   apply WithConv.ofConv_injective
   apply AlgHom.ext
   intro b
+  simp only [AlgHom.comp_apply, BialgHom.mapDomain_apply_apply]
   change x.ofConv (bialgHomQuotientLift I fB hkill (Ideal.Quotient.mk I b)) = x.ofConv (fB b)
   rw [bialgHomQuotientLift_mk]
 
@@ -156,15 +157,15 @@ theorem matrixFixedCoordinatePointMap_bijective
         apply Subtype.ext
         rw [MatrixComponents.coordinatePointsMulEquiv_coe]
         congr 1
-      have hzeq : z = TauCeti.AlgHom.mapDomain
+      have hzeq : z = BialgHom.mapDomain
           (matrixFixedCoordinatePointMap M hM a ha h3 ha3) x := by
         apply (MatrixComponents.coordinatePointsMulEquiv N hN).injective
         rw [hz, hθ, hx']
       have h1 : z (Ideal.Quotient.mk I c) = y c := rfl
-      have h2 : (TauCeti.AlgHom.mapDomain
+      have h2 : (BialgHom.mapDomain
           (matrixFixedCoordinatePointMap M hM a ha h3 ha3) x)
           (Ideal.Quotient.mk I c) = 0 := by
-        rw [TauCeti.AlgHom.mapDomain_apply_apply]
+        rw [BialgHom.mapDomain_apply_apply]
         change x.ofConv (bialgHomQuotientLift I fB hkill (Ideal.Quotient.mk I c)) = 0
         rw [bialgHomQuotientLift_mk, hc0]
         exact map_zero x.ofConv
@@ -403,18 +404,18 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
   let φZc := MatrixComponents.coordinatePointsMulEquiv Zc hZc
   have hkey : ∀ g'' : TauCeti.HopfAlgebra.points
       (H := (MatrixComponents.coordinateHopf Zc).obj) A,
-      ((φZ (TauCeti.AlgHom.mapDomain q g'')) : ModGL τ k) = (φZc g'' : ModGL τ k) := by
+      ((φZ (BialgHom.mapDomain q g'')) : ModGL τ k) = (φZc g'' : ModGL τ k) := by
     intro g''
     rw [MatrixComponents.coordinatePointsMulEquiv_coe,
       MatrixComponents.coordinatePointsMulEquiv_coe]
-    have h1 : (TauCeti.AlgHom.mapDomain q g'').ofConv.comp (Ideal.Quotient.mkₐ k I) =
+    have h1 : (BialgHom.mapDomain q g'').ofConv.comp (Ideal.Quotient.mkₐ k I) =
         g''.ofConv.comp (Ideal.Quotient.mkₐ k Ic) := by
-      rw [TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_assoc, hq_comp, hq0eq]
+      rw [BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_assoc, hq_comp, hq0eq]
     exact congrArg (fun x => e.symm (WithConv.toConv x)) h1
   have hfactor : ∀ g : TauCeti.HopfAlgebra.points (H := Hz) A,
       (∀ b, q b = 0 → g.ofConv b = 0) →
       ∃ g'' : TauCeti.HopfAlgebra.points (H := (MatrixComponents.coordinateHopf Zc).obj) A,
-        TauCeti.AlgHom.mapDomain q g'' = g := by
+        BialgHom.mapDomain q g'' = g := by
     intro g hg
     let f : Hz →ₐ[k] A := g.ofConv
     have hf : ∀ x ∈ RingHom.ker (q : Hz →ₐ[k]
@@ -428,6 +429,7 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
     apply WithConv.ofConv_injective
     apply AlgHom.ext
     intro b
+    simp only [BialgHom.mapDomain_apply_apply]
     change ((Ideal.Quotient.liftₐ (RingHom.ker (q : Hz →ₐ[k]
         (MatrixComponents.coordinateHopf Zc).obj)) f hf).comp
       (Ideal.quotientKerAlgEquivOfSurjective (f := (q : Hz →ₐ[k]
@@ -467,15 +469,15 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
     · intro hx
       let g'' : TauCeti.HopfAlgebra.points (H := (MatrixComponents.coordinateHopf Zc).obj) A :=
         φZc.symm ⟨(φZ g : ModGL τ k), hx⟩
-      have hval : TauCeti.AlgHom.mapDomain q g'' = g := by
+      have hval : BialgHom.mapDomain q g'' = g := by
         apply φZ.injective
         apply Subtype.ext
         rw [hkey]
         exact congrArg Subtype.val (φZc.apply_symm_apply ⟨(φZ g : ModGL τ k), hx⟩)
       rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
       intro b hb
-      rw [show g = TauCeti.AlgHom.mapDomain q g'' from hval.symm,
-        TauCeti.AlgHom.mapDomain_apply_apply]
+      rw [show g = BialgHom.mapDomain q g'' from hval.symm,
+        BialgHom.mapDomain_apply_apply]
       rw [show q b = 0 from by rwa [TauCeti.HopfIdeal.mem_kerOfSurjective] at hb]
       exact map_zero g''.ofConv
   have hpoints : TauCeti.CommHopfAlgCat.quotientPointsSubgroup Hz I_id A =
@@ -484,11 +486,11 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
       (TauCeti.CommHopfAlgCat.quotientPointsSubgroup Hz I_id A)
       (TauCeti.CommHopfAlgCat.quotientPointsSubgroup Hz J A)
       (fun g => (hImem g).trans (hJmem g).symm)
-  have hredI : IsReduced (TauCeti.CommHopfAlgCat.quotient Hz I_id) := by
+  have hredI : IsReduced (CommHopfAlgCat.quotient Hz I_id) := by
     have : Algebra.Smooth k (TauCeti.FiniteTypeCommHopfAlgCat.identityComponent H) :=
       TauCeti.FiniteTypeCommHopfAlgCat.smooth_identityComponent H
     exact TauCeti.isReduced_of_smooth k _
-  have hredJ : IsReduced (TauCeti.CommHopfAlgCat.quotient Hz J) := by
+  have hredJ : IsReduced (CommHopfAlgCat.quotient Hz J) := by
     have : IsReduced (MatrixComponents.coordinateHopf Zc).obj := by
       change IsReduced (GLCoord k (Label τ) ⧸ subgroupIdeal (Zc.map e.toMonoidHom))
       exact (Ideal.isRadical_iff_quotient_reduced _).1 (isRadical_pointsIdeal _)
@@ -497,9 +499,9 @@ def identityComponentCoordinateHopfIsoClosedIdentityComponent
     symm
     exact TauCeti.HopfIdeal.eq_of_quotientPointsSubgroup_eq (H := Hz)
       (I := I_id) (J := J) (K := k) hpoints
-  let eJ : TauCeti.CommHopfAlgCat.quotient Hz J ≅
+  let eJ : CommHopfAlgCat.quotient Hz J ≅
       (MatrixComponents.coordinateHopf Zc).obj :=
-    TauCeti.CommHopfAlgCat.quotientIsoOfKerOfSurjectiveEq
+    CommHopfAlgCat.Hom.quotientIsoOfKerOfSurjectiveEq
       (_root_.CommHopfAlgCat.ofHom q) hq rfl
   exact (CategoryTheory.eqToIso (congrArg
       (TauCeti.FiniteTypeCommHopfAlgCat.quotient H) hJ)).symm ≪≫

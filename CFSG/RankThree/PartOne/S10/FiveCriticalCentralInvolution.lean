@@ -63,7 +63,7 @@ theorem five_faithful_and_central_involution_inverts {q : ℕ} (hq : q.Prime) (h
       intro v
       obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
       have hv : v = Additive.ofMul (x : ↥D ⧸ frattini ↥D) := by rw [hx]; rfl
-      rw [hv, frattiniRep_apply, Module.End.one_apply]
+      rw [hv, frattiniRep_apply, one_apply_eq_self]
       congr 1
       rw [frattini_class_eq_iff]
       exact h x x.2
@@ -85,7 +85,7 @@ theorem five_faithful_and_central_involution_inverts {q : ℕ} (hq : q.Prime) (h
     rw [← hzeq] at hρz
     have h := congrArg (fun f : Module.End (ZMod q) (Additive (↥D ⧸ frattini ↥D)) =>
       f (Additive.ofMul ((⟨d, hd⟩ : ↥D) : ↥D ⧸ frattini ↥D))) hρz
-    simp only [frattiniRep_apply, LinearMap.neg_apply, Module.End.one_apply] at h
+    simp only [frattiniRep_apply, LinearMap.neg_apply, one_apply_eq_self] at h
     have h' : ((ρ ⟨z, hzR⟩ ⟨d, hd⟩ : ↥D) : ↥D ⧸ frattini ↥D) =
         ((⟨d, hd⟩ : ↥D) : ↥D ⧸ frattini ↥D)⁻¹ := by
       have := congrArg Additive.toMul h

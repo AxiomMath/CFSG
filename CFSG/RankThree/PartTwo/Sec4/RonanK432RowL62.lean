@@ -241,18 +241,18 @@ theorem l62_flip :
 
 end Wreath
 
-theorem listRow_sl6 [Finite (Matrix.SpecialLinearGroup (Fin 6) (GaloisField 2 1))] :
+theorem listRow_sl6 :
     ListRow (Matrix.SpecialLinearGroup (Fin 6) (GaloisField 2 1)) :=
   listRow_of_wreath3 l62_wreathFacts l62_card_wreathW
     (by rw [Item434SmallTwoOther.L62.card_SL6]; norm_num) l62_flip
 
-theorem listRow_l62 [Finite (projSL 6 (GaloisField 2 1))] :
+theorem listRow_l62 :
     ListRow (projSL 6 (GaloisField 2 1)) := by
   have : Finite (Matrix.SpecialLinearGroup (Fin 6) (GaloisField 2 1)) :=
     Finite.of_injective _ Subtype.val_injective
   exact ListRow.of_mulEquiv (Item434SmallTwoOther.slEquivProjSL (by norm_num)) listRow_sl6
 
-theorem outerRow_l62 [Finite (projSL 6 (GaloisField 2 1))] :
+theorem outerRow_l62 :
     OuterRow (projSL 6 (GaloisField 2 1)) :=
   outerRow_of_not_three_dvd_outer
     (Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (by norm_num))

@@ -294,10 +294,11 @@ theorem s16h_e3_l3_rank_outer (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut 
   obtain ⟨D⟩ := BinaryNaturalSL.toL3Coord hI₀nat
   have hI₀card : Nat.card I₀ = 8 * Nat.card Z := D.card_U
   have hrank : rk ↥A + rk ↥(I₀ ⊓ φ.ker) = rk ↥Z + 3 := by
-    unfold rk
-    rw [← padicValNat.mul (card_subgroup_pos A).ne' (card_subgroup_pos (I₀ ⊓ φ.ker)).ne',
+    simp only [rk, Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul (card_subgroup_pos A).ne' (card_subgroup_pos (I₀ ⊓ φ.ker)).ne',
       hcard', hI₀card, show (8 : ℕ) = 2 ^ 3 by norm_num,
-      padicValNat.mul (by norm_num) (card_subgroup_pos Z).ne', padicValNat.prime_pow]
+      Nat.multiplicity_mul (by norm_num) (card_subgroup_pos Z).ne',
+      Nat.multiplicity_prime_pow]
     omega
   have hrkA : 4 ≤ rk ↥A := by omega
   exact hrkA.trans (rk_mono hA_le)

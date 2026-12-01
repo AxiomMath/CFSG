@@ -72,7 +72,7 @@ theorem data_core (ρ : N →* (W ≃ₗ[ZMod 2] W)) (hρ : Function.Injective �
     · exact hle.trans (le_of_eq hZ)
   ·
     rintro _ ⟨a, ha, rfl⟩ l
-    refine ⟨⟨a * (l : N) * a⁻¹, Subgroup.Normal.conj_mem inferInstance _ l.2 a⟩, ?_⟩
+    refine ⟨⟨a * (l : N) * a⁻¹, (inferInstance : L.Normal).conj_mem (l : N) l.2 a⟩, ?_⟩
     show bN a * bN (l : N) * (bN a)⁻¹ = bN (a * (l : N) * a⁻¹)
     rw [map_mul, map_mul, map_inv]
   ·

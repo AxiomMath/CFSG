@@ -134,7 +134,7 @@ theorem mulC_code (A B : SL23) : mulC (code A) (code B) = code (A * B) := by
   obtain ⟨a1, a2, a3, a4⟩ := digits (hv (A.1 0 0)) (hv (A.1 0 1)) (hv (A.1 1 0)) (hv (A.1 1 1))
   obtain ⟨b1, b2, b3, b4⟩ := digits (hv (B.1 0 0)) (hv (B.1 0 1)) (hv (B.1 1 0)) (hv (B.1 1 1))
   unfold mulC
-  simp only [PK.strictN_eq, nd, nm, nml, na, code, a1, a2, a3, a4, b1, b2, b3, b4,
+  simp only [PK.strictN_eq, nd, nm, nml, na, Certificates.OmegaPk.code, a1, a2, a3, a4, b1, b2, b3, b4,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, ZMod.val_add,
     ZMod.val_mul]
   omega

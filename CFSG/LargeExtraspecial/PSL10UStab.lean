@@ -66,12 +66,12 @@ theorem mem_stabEF [FiniteDimensional F W] (hB : B.IsSymm) {e f : W}
     have hgi : g⁻¹ ∈ sesqSpecialUnitaryGroup B := inv_mem hg
     have hgie : ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) e = e := by
       conv_lhs => rw [← hge]
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have hgif : ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f = f := by
       conv_lhs => rw [← hgf]
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     obtain ⟨g', hg', hg'p⟩ := exists_extGL_eq hc g
       (fun u hu => apply_eq_of_mem_span_pair hge hgf hu)
       (fun p hp => apply_mem_partnerPerp hgU hge hgf hp)
@@ -88,12 +88,12 @@ theorem commute_hermTransvection_of_apply_eq {g : LinearMap.GeneralLinearGroup F
     (hg : g ∈ sesqUnitaryGroup B) {e : W} (hge : (g : W →ₗ[F] W) e = e) :
     (g : W →ₗ[F] W) * hermTransvection B e 1 = hermTransvection B e 1 * (g : W →ₗ[F] W) := by
   ext x
-  rw [Module.End.mul_apply, Module.End.mul_apply, hermTransvection_apply, hermTransvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hermTransvection_apply, hermTransvection_apply,
     map_add, map_smul, hge, ← mem_sesqUnitaryGroup.mp hg e x, hge]
 
 theorem inv_apply_apply_of_GL (g : LinearMap.GeneralLinearGroup F W) (x : W) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) ((g : W →ₗ[F] W) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 theorem card_eq_mul_card_inf_stabEF [FiniteDimensional F W] (hB : B.IsSymm) {e f : W}
     (hff : B f f = 0) (hef : B e f = 1)
@@ -121,10 +121,10 @@ theorem card_eq_mul_card_inf_stabEF [FiniteDimensional F W] (hB : B.IsSymm) {e f
       (k : LinearMap.GeneralLinearGroup F W) ∈ K' ⊓ stabEF hc := fun k => by
     refine ⟨K'.mul_mem (K'.inv_mem (hRK (r k).2)) k.2,
       (mem_stabEF hB hc).mpr ⟨mul_mem (inv_mem (hRle (r k).2)) (hKSU k.2), ?_, ?_⟩⟩
-    · rw [Units.val_mul, Module.End.mul_apply, hKe k k.2]
+    · rw [Units.val_mul, mul_apply_eq_comp, hKe k k.2]
       have h := inv_apply_apply_of_GL ((r k : axisKernel B e) : LinearMap.GeneralLinearGroup F W) e
       rwa [hre (r k)] at h
-    · rw [Units.val_mul, Module.End.mul_apply, ← hr k]
+    · rw [Units.val_mul, mul_apply_eq_comp, ← hr k]
       exact inv_apply_apply_of_GL _ f
   have hlf : ∀ l : ↥(K' ⊓ stabEF hc),
       ((l : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f = f :=

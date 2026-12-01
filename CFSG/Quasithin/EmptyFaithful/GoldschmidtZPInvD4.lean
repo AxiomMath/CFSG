@@ -22,8 +22,8 @@ theorem d4_card_sylow {P : Subgroup trialityGroup8}
     Sylow.card_eq_multiplicity (hP.toSylow hPi)
   rw [card_trialityGroup8] at h
   have e : (211341312 : ℕ) = 2 ^ 12 * 51597 := by norm_num
-  rw [e, Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)] at h
+  rw [e, Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)] at h
   simpa using h
 
 theorem d4_conj_z0

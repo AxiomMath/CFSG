@@ -59,7 +59,7 @@ theorem commutator_eq_top_of_relators {d₁ d₂ : J} (h1 : d₁ ^ 2 = 1) (h2 : 
   have hb4 : b ^ 4 = 1 := Subtype.ext (by simpa [b] using h2)
   have hab5 : (a * b) ^ 5 = 1 := Subtype.ext (by simpa [a, b] using h3)
   have hab25 : (a * b ^ 2) ^ 5 = 1 := Subtype.ext (by simpa [a, b] using h4)
-  let φ : D →* Abelianization D := Abelianization.of
+  let φ : D →* Group.Abelianization D := Group.Abelianization.of
   have e2 : φ a ^ 2 = 1 := by rw [← map_pow, ha2, map_one]
   have e4 : φ b ^ 4 = 1 := by rw [← map_pow, hb4, map_one]
   have e5 : φ a ^ 5 * φ b ^ 5 = 1 := by
@@ -89,7 +89,7 @@ theorem commutator_eq_top_of_relators {d₁ d₂ : J} (h1 : d₁ ^ 2 = 1) (h2 : 
       rw [this, hb]; rfl
   rw [eq_top_iff]
   intro g _
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, show Abelianization.of g = φ g from rfl, hφ]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, show Group.Abelianization.of g = φ g from rfl, hφ]
   rfl
 
 theorem commutator_self_eq {d₁ d₂ : J} (h1 : d₁ ^ 2 = 1) (h2 : d₂ ^ 4 = 1)

@@ -269,7 +269,7 @@ theorem linearLift_of_torus_fixed (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2
       have h5 : suMat (α (α ⟨y, hy'⟩)) = H * (y : Matrix (Fin 4) (Fin 4) K) * Hi := by
         rw [hαmat (α ⟨y, hy'⟩), hαmat ⟨y, hy'⟩, hH, hHi]
         simp only [map_mul, hσm, Matrix.mul_assoc]
-        try rfl
+        rfl
       rw [hα2 ⟨y, hy'⟩] at h5
       calc H * (y : Matrix (Fin 4) (Fin 4) K)
           = (H * (y : Matrix (Fin 4) (Fin 4) K) * Hi) * H := by

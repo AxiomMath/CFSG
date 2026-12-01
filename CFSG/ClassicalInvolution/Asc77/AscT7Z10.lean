@@ -57,8 +57,7 @@ theorem ySide_core {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ Nat.card F)
   · rintro _ ⟨s, hs, rfl⟩
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hS hs)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h' := congrArg ψ h
-    simpa only [map_mul] using h'
+    exact h.map ψ
   · have hφ : ((shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1)).range.map
         (MulAut.conj c⁻¹).toMonoidHom).map ψ =
         (ψ.comp ((MulAut.conj c⁻¹).toMonoidHom.comp

@@ -175,9 +175,10 @@ theorem upper_conj_map {h x : SL(2, F)} (σ : RingAut F)
         Matrix (Fin 2) (Fin 2) F) 0 0 = σ ((x : Matrix (Fin 2) (Fin 2) F) 0 0) := by
   set y := Matrix.SpecialLinearGroup.map σ.toRingHom x with hy
   have hy10 : (y : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-    simp [hy, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hx]
+    simp only [hy, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hx, map_zero]
   have hy00 : (y : Matrix (Fin 2) (Fin 2) F) 0 0 = σ ((x : Matrix (Fin 2) (Fin 2) F) 0 0) := by
-    simp [hy, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp only [hy, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
+    rfl
   obtain ⟨e1, e2⟩ := upper_mul hh hy10
   obtain ⟨e3, e4⟩ := upper_inv hh
   obtain ⟨e5, e6⟩ := upper_mul e1 e3
@@ -198,7 +199,7 @@ theorem exists_upper_ringAut [Finite F] {n : ℕ} (hn : 1 ≤ n) (hcard : Nat.ca
       unipSL 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [coe_unipSL, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      simp [coe_unipSL, Matrix.SpecialLinearGroup.map_apply_coe]
   rw [gammaToMulAut_apply, hmap1] at hb
   refine ⟨a.left, a.right, lower_left_eq_zero hb, fun x => gammaToMulAut_apply a x,
     fun N hN => ?_⟩

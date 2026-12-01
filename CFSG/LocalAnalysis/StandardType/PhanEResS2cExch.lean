@@ -81,7 +81,7 @@ private theorem pls2x_toGL_map_apply {n : ℕ} (B : SpecialLinearGroup (Fin n) K
       sg K f (((SpecialLinearGroup.toGL B : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K) i j) := by
   rw [SpecialLinearGroup.coe_GL_coe_matrix, SpecialLinearGroup.coe_GL_coe_matrix,
-    SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rfl
 
 theorem flagSg_stdFlag (hK : Nat.card K = (2 ^ f) ^ 2) (n : ℕ) :

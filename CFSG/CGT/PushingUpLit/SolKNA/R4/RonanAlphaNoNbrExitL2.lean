@@ -167,7 +167,7 @@ theorem two_elt_mem_of_sylow {X : Type} [Group X] [Finite X] {R : Subgroup X} {S
     rw [← hk']
     exact Subgroup.mem_map_of_mem R.subtype hmem2
   have hsH := hS _ hs
-  have h3 := Subgroup.Normal.conj_mem ‹H.Normal› _ hsH (g : X)
+  have h3 := Subgroup.Normal.conj_mem _ hsH (g : X)
   rwa [show (g : X) * ((g : X)⁻¹ * k * (g : X)) * (g : X)⁻¹ = k by group] at h3
 
 theorem exitL2_index (hr : 4 ≤ r) {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
@@ -213,7 +213,7 @@ theorem exitL2_index (hr : 4 ≤ r) {X : Type} [Group X] [Finite X] {Φ : Set (S
     refine iSup_le fun g => ?_
     intro y hy
     have hy' : g⁻¹ * y * g ∈ A := mem_conjSub_iff.mp hy
-    have h5 := Subgroup.Normal.conj_mem hHn _ (hAH hy') g
+    have h5 := hHn.conj_mem _ (hAH hy') g
     rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h5
   have hb2 : b * b ∈ L := by
     rw [hbb]
@@ -237,7 +237,7 @@ theorem exitL2_index (hr : 4 ≤ r) {X : Type} [Group X] [Finite X] {Φ : Set (S
       have h5 : b⁻¹ * x = (b⁻¹ * k * b⁻¹⁻¹) * (b * b) ^ (m / 2) := by
         rw [← hkl, hbm]; group
       rw [h5]
-      exact L.mul_mem (Subgroup.Normal.conj_mem ‹L.Normal› k hk b⁻¹) hq
+      exact L.mul_mem (Subgroup.Normal.conj_mem k hk b⁻¹) hq
   have hsurj' : Function.Surjective
       (fun c : Bool => (QuotientGroup.mk (cond c b 1) : X ⧸ L)) := by
     intro q

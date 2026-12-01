@@ -23,7 +23,7 @@ theorem exists_index_two_ge {K H : Subgroup G} [Finite K] (hp : IsPGroup 2 K) (h
     refine hne (Subgroup.eq_of_le_of_card_ge hHK ?_)
     rw [hn, ← e1, ha]
     exact Nat.pow_le_pow_right (by decide) (by omega)
-  obtain ⟨M', hM', hle⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := K) 2 (n := a) (m := n - 1)
+  obtain ⟨M', hM', hle⟩ := Sylow.exists_subgroup_card_pow_prime_ge (G := K) 2 (n := a) (m := n - 1)
     (by rw [hn]; exact pow_dvd_pow 2 (Nat.sub_le n 1)) (H.subgroupOf K) ha (by omega)
   refine ⟨M'.map K.subtype, fun h hh => ⟨⟨h, hHK hh⟩, hle (by rwa [mem_subgroupOf]), rfl⟩,
     map_subtype_le M', ?_⟩

@@ -121,14 +121,14 @@ theorem reflection_zero_apply (v : Fin 2 → ℤ) :
     reflection cartanG2 0 v = ![v 1 - v 0, v 1] := by
   refine CFSG.GH74.GLS.SP.ext_fin_two ?_ ?_
   all_goals simp [reflection_apply, cartanG2, Fin.sum_univ_two]
-  all_goals ring
+  ring
 
 open CFSG.LieType.RootSystem in
 theorem reflection_one_apply (v : Fin 2 → ℤ) :
     reflection cartanG2 1 v = ![v 0, 3 * v 0 - v 1] := by
   refine CFSG.GH74.GLS.SP.ext_fin_two ?_ ?_
   all_goals simp [reflection_apply, cartanG2, Fin.sum_univ_two]
-  all_goals ring
+  ring
 
 open CFSG.LieType.RootSystem in
 theorem reflection_one_hexPos {i : ℤ} (h2 : 2 ≤ i) (h6 : i ≤ 6) :

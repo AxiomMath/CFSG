@@ -68,7 +68,6 @@ theorem ker_commutatorHom {Z : Subgroup R} (hZc : Z ≤ center R) {t : R}
   ext r
   rw [MonoidHom.mem_ker, commutatorHom_apply, commutatorElement_eq_one_iff_commute,
     mem_centralizer_singleton_iff]
-  exact Iff.rfl
 
 theorem index_centralizer_singleton_dvd {Z : Subgroup R} (hZc : Z ≤ center R) {t : R}
     (ht : ∀ r : R, ⁅r, t⁆ ∈ Z) : (centralizer {t}).index ∣ Nat.card Z := by

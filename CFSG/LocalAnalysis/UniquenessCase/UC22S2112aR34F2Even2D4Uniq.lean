@@ -222,14 +222,14 @@ theorem uc22d4_fund_eq_or_rank_of_short {X : Type} [Group X] [Finite X] [IsSimpl
         rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
         have h := congrArg (fun z => Θ.symm z) ha
         rw [map_mul, map_mul, MulEquiv.symm_apply_apply] at h
-        simpa only [MulEquiv.coe_toMonoidHom] using h
+        exact (commute_iff_eq _ _).mpr (by simpa only [MulEquiv.coe_toMonoidHom] using h)
       · intro hy
         rw [Subgroup.mem_map]
         refine ⟨Θ y, ?_, ?_⟩
         · rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
           have h := congrArg (fun z => Θ z) hy
           rw [map_mul, map_mul] at h
-          simpa only [MulEquiv.coe_toMonoidHom] using h
+          exact (commute_iff_eq _ _).mpr (by simpa only [MulEquiv.coe_toMonoidHom] using h)
         · rw [MulEquiv.coe_toMonoidHom]
           exact Θ.symm_apply_apply y
     have hle := CFSG.SectionRank.pRank_le_map (p := p) hp.one_lt Θ.symm.toMonoidHom

@@ -77,7 +77,7 @@ theorem Wbar_isPGroup : IsPGroup 2 ↥(Wbar S x) := by
 
 theorem Wbar_isSolvable : Group.IsSolvable (Wbar S x) := by
   have : Group.IsNilpotent (Wbar S x) := (Wbar_isPGroup (S := S) (x := x)).isNilpotent
-  exact IsNilpotent.to_isSolvable
+  exact Group.IsNilpotent.to_isSolvable
 
 theorem commute_Wbar_K (T : ThompsonInput S g x K Y) :
     ∀ u (hu : u ∈ UCore S x ⊓ S.M) (k : S.O), k ∈ K →
@@ -465,7 +465,7 @@ theorem six_le_finrank_clSub (hchar : IsCharTwoType G) (T : ThompsonInput S g x 
       exact mem_fixSpace.mp hv'
     · rfl
     · intro x y _ _ hx hy
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hx, hy]
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp, hx, hy]
     · intro x _ hx
       have := congrArg
         (fun w => (((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt))⁻¹ w) hx

@@ -50,7 +50,7 @@ theorem act_apply (g : MulAut V) (φ : Additive V →ₗ[ZMod 2] K) (v : Additiv
     simp [act_apply, autLin_one]
   map_mul' g h := by
     ext φ v
-    simp only [Module.End.mul_apply, act_apply, mul_inv_rev, autLin_mul, LinearMap.comp_apply]
+    simp only [mul_apply_eq_comp, act_apply, mul_inv_rev, autLin_mul, LinearMap.comp_apply]
 
 theorem actHom_apply (g : MulAut V) (φ : Additive V →ₗ[ZMod 2] K) (v : Additive V) :
     actHom K g φ v = φ (autLin g⁻¹ v) := rfl

@@ -234,10 +234,10 @@ variable {k : Type*} [Field k] {G : Type*} [Group G] {W : Type*} [AddCommGroup W
 
 theorem rep_mul_apply (ρ : Representation k G W) (g h : G) (w : W) :
     ρ (g * h) w = ρ g (ρ h w) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem rep_one_apply (ρ : Representation k G W) (w : W) : ρ 1 w = w := by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 theorem natCard_fixed_conj (ρ : Representation k G W) (A U : Subgroup G) (x : G)
     (h : ∀ g, g ∈ A ↔ x⁻¹ * g * x ∈ U) :
@@ -288,7 +288,7 @@ theorem natCard_fixW_rootGroup {n : ℕ} (hF : Fintype.card F = 2 ^ n) {m : ℕ}
         ↥(⨅ t : F, LinearMap.ker (tensorRep F E (fun i : J => (i : ℕ)) (uElt t) - 1)) :=
       Equiv.subtypeEquivRight (fun y => by
         simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-          Module.End.one_apply, sub_eq_zero]
+          one_apply_eq_self, sub_eq_zero]
         rfl)
     rw [Nat.card_congr h2, Module.natCard_eq_pow_finrank (K := E),
       finrank_fixed_rootGroup hF (fun i : J => (i : ℕ)) Subtype.val_injective

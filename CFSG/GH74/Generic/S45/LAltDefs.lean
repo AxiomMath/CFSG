@@ -15,7 +15,7 @@ variable {n : ℕ}
 
 theorem mem_centAlt {σ g : Perm (Fin n)} :
     g ∈ centAlt σ ↔ g ∈ alternatingGroup (Fin n) ∧ g * σ = σ * g := by
-  rw [centAlt, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [centAlt, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem sigma_sq_apply {σ : Perm (Fin n)} (hσ : σ * σ = 1) (x : Fin n) : σ (σ x) = x := by
   simpa using congrArg (fun p : Perm (Fin n) => p x) hσ

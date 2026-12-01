@@ -32,7 +32,7 @@ theorem cj_thompsonJ_eq [Finite G] {D : Subgroup G} {a : G} (hD : cj D a = D) :
 theorem exists_ne_zero_mem_submodule {k : Type*} [Field k] (p : ℙ k (Fin 2 → k)) :
     ∃ w ∈ p.submodule, w ≠ 0 := by
   obtain ⟨v, hv, rfl⟩ : ∃ v : Fin 2 → k, ∃ hv : v ≠ 0, p = Projectivization.mk k v hv :=
-    ⟨p.rep, p.rep_nonzero, (Projectivization.mk_rep _).symm⟩
+    ⟨p.rep, p.rep_ne_zero, (Projectivization.mk_rep _).symm⟩
   exact ⟨v, by rw [Projectivization.submodule_mk]; exact Submodule.mem_span_singleton_self v, hv⟩
 
 theorem smul_point_eq_of_mem {k : Type*} [Field k] {p : ℙ k (Fin 2 → k)}

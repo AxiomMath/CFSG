@@ -37,12 +37,12 @@ theorem mem_of_two_pow_of_odd_index {X : Type*} [Group X] (N : Subgroup X) [N.No
 theorem subsingleton_of_isPerfect_of_isSolvable {X : Type*} [Group X] [Group.IsPerfect X]
     [Group.IsSolvable X] : Subsingleton X := by
   obtain ⟨n, hn⟩ := (Group.isSolvable_def X).mp inferInstance
-  have htop : ∀ k, derivedSeries X k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries X k = ⊤ := by
     intro k
     induction k with
-    | zero => rfl
+    | zero => exact Subgroup.derivedSeries_zero X
     | succ k ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact Group.IsPerfect.commutator_eq_top
   rw [htop n] at hn
   refine ⟨fun a b => ?_⟩

@@ -56,7 +56,7 @@ theorem finrank_le_two_pow_mul_finrank_iInf [FiniteDimensional (ZMod 2) N]
       simp only [Submodule.mem_iInf, mem_fixSpace] at hw ⊢
       intro s hs
       have hc := hcomm a (Finset.mem_insert_self a T) s (Finset.mem_insert_of_mem hs)
-      rw [← LinearEquiv.mul_apply, ← hc, LinearEquiv.mul_apply, hw s hs]
+      rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp, hw s hs]
     have h := finrank_le_two_mul_finrank_inf_fixSpace (hinv a (Finset.mem_insert_self a T)) hW
     rw [Finset.iInf_insert, Finset.card_insert_of_notMem haT, pow_succ, inf_comm]
     calc finrank (ZMod 2) N
@@ -97,8 +97,7 @@ theorem exists_finset_iInf_fixSpace_eq (A : Subgroup (N ≃ₗ[ZMod 2] N))
         { carrier := {y | (y : N ≃ₗ[ZMod 2] N) v = v}
           mul_mem' := fun {y z} hy hz => by
             change ((y : N ≃ₗ[ZMod 2] N) * z) v = v
-            rw [LinearEquiv.mul_apply]
-            change (y : N ≃ₗ[ZMod 2] N) ((z : N ≃ₗ[ZMod 2] N) v) = v
+            rw [mul_apply_eq_comp]
             rw [show (z : N ≃ₗ[ZMod 2] N) v = v from hz]
             exact hy
           one_mem' := rfl
@@ -145,7 +144,7 @@ theorem timmesfeld_3_1_two [FiniteDimensional (ZMod 2) N] (A : Subgroup (N ≃�
     intro a ha v
     by_cases h1 : a = 1
     · subst h1
-      rw [LinearEquiv.coe_one, id, sub_self]
+      rw [FunLike.coe_one_eq_id, id, sub_self]
       exact Submodule.zero_mem _
     · rw [← htv a ha h1]
       exact sub_mem_commSpace a v
@@ -208,13 +207,13 @@ theorem timmesfeld_3_1_two [FiniteDimensional (ZMod 2) N] (A : Subgroup (N ≃�
         (a : N ≃ₗ[ZMod 2] N) v - v := by
       rw [hb, map_add, map_smul, hax a a.2]
       abel
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp,
       show (a : N ≃ₗ[ZMod 2] N) ((b : N ≃ₗ[ZMod 2] N) v) - v =
         ((a : N ≃ₗ[ZMod 2] N) ((b : N ≃ₗ[ZMod 2] N) v) - (b : N ≃ₗ[ZMod 2] N) v) +
           ((b : N ≃ₗ[ZMod 2] N) v - v) by abel, map_add, key]
   have hφone : φ 1 = 0 := by
     ext v
-    rw [hφapp, OneMemClass.coe_one, LinearEquiv.coe_one, id, sub_self, map_zero,
+    rw [hφapp, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, sub_self, map_zero,
       LinearMap.zero_apply]
   have hφinj : Function.Injective φ := by
     intro a b hab

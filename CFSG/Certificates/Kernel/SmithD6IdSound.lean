@@ -62,7 +62,6 @@ theorem fB_eq_fBK (s d : ℕ) : fB s d = fBK s (rev32 d) := by
     hb 20 (by norm_num), hb 21 (by norm_num), hb 22 (by norm_num), hb 23 (by norm_num),
     hb 24 (by norm_num), hb 25 (by norm_num), hb 26 (by norm_num), hb 27 (by norm_num),
     hb 28 (by norm_num), hb 29 (by norm_num), hb 30 (by norm_num), hb 31 (by norm_num)]
-  try simp only [Nat.reduceSub]
   ring
 
 theorem fB_congr {a b : ℕ} (h : decode32 a = decode32 b) (w : ℕ) : fB w a = fB w b := by
@@ -112,7 +111,7 @@ theorem id7Vec_decode {k u w x v : ℕ} (hl : linePair k = (u, w))
   apply exL_injective
   rw [← decode64_exC, hv, rhoK_eq, rhoK_eq, decode64_rhoC, decode64_rhoC, decode64_exC,
     decode32_xor, decode32_applyCols (tvCols_size k), map_add, exL_colsLin_tvCols, hl]
-  simp only [tlift, LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply]
+  simp only [tlift, LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp]
   rw [add_right_comm, w64_add_self, zero_add]
 
 theorem id7VecOK_sound {u w x : ℕ} (h : id7VecOK u w x = true) :

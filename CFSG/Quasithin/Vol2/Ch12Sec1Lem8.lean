@@ -220,7 +220,7 @@ theorem lem1218_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
           rw [e] at h1
           exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
         have hq : mQuot (autI hV A) (Subgroup.zpowers (convI hV ⟨b, hbN⟩)) ≤ n - 2 := by
-          rw [mQuot, h8, padicValNat.prime_pow]
+          rw [mQuot, h8, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         exact hUmem w (fixV_le_gammaCheck hzle hq hw.1)
       · intro w hw
         rw [mem_subI, Subgroup.mem_inf] at hw

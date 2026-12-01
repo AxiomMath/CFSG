@@ -64,8 +64,7 @@ theorem toL3_injective (hF : Fintype.card F = 2) : Function.Injective (toL3 hF) 
   apply Subtype.ext
   ext i j
   have := congrArg (fun k : L3.Γ => (k : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j) hgh
-  simp only [toL3, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [toL3, Matrix.SpecialLinearGroup.map_apply_coe] at this
   exact (toZ2 hF).injective this
 
 theorem card_eq_two {n : ℕ} (hFc : Fintype.card F = 2 ^ n)

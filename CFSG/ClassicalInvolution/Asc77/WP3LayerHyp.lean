@@ -34,14 +34,11 @@ theorem map_centralizer_singleton_equiv (θ : X ≃* X') (a : X) :
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map θ.toMonoidHom
   · intro hy
     refine ⟨θ.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    apply θ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
+    simpa using hy.map θ.symm
 
 theorem alphaOf_map_equiv (θ : X ≃* X') (A : Subgroup X) :
     alphaOf (A.map θ.toMonoidHom) = (alphaOf A).map θ.toMonoidHom := by

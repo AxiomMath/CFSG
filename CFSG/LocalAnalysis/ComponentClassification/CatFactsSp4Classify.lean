@@ -374,13 +374,13 @@ theorem exists_mul_eq_negJ [Finite K] (h2 : (2 : K) ≠ 0) (T : StatedSp 2 K)
   · have hJ : (fun s => (-formJ 2 K) s (Sum.inl k)) = Pi.single (Sum.inr k) (1 : K) := by
       ext s
       rcases s with (s | s) <;> by_cases hsk : s = k <;>
-        simp [formJ, hsk, one_apply]
+        simp [formJ, hsk]
     rw [hJ, mulVec_frameMat_single, one_smul]
     fin_cases k <;> simp [e, f]
   · have hJ : (fun s => (-formJ 2 K) s (Sum.inr k)) = Pi.single (Sum.inl k) (-1 : K) := by
       ext s
       rcases s with (s | s) <;> by_cases hsk : s = k <;>
-        simp [formJ, hsk, one_apply]
+        simp [formJ, hsk]
     rw [hJ, mulVec_frameMat_single, neg_one_smul]
     fin_cases k <;> simp [e, f, hAA]
 

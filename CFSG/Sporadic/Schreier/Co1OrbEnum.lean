@@ -8,6 +8,8 @@ public section
 
 namespace CFSG.Sporadic.Co1Schreier
 
+open scoped Pointwise
+
 open CFSG.Sporadic.SmallF2 (toVecD toVecD_injective)
 open CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Matrix
 

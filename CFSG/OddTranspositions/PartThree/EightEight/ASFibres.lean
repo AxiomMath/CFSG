@@ -36,7 +36,7 @@ theorem mul_mul_pow_mem_Halpha (hC : HypothesisC D) {x w y : G}
 theorem odd_ncard_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     Odd (conjOrbit (localGroup D ((x * y * w) ^ n)) x).ncard := by
@@ -71,7 +71,7 @@ theorem odd_ncard_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypothesis
 theorem seven_le_ncard_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     7 ≤ (conjOrbit (localGroup D ((x * y * w) ^ n)) x).ncard := by
@@ -122,7 +122,7 @@ theorem seven_le_ncard_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypot
   omega
 
 theorem closure_conjOrbit_le_Halpha (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
@@ -135,7 +135,7 @@ theorem closure_conjOrbit_le_Halpha (hC : HypothesisC D)
 theorem subgroupOf_solvableRadical_le_center (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
@@ -185,7 +185,7 @@ theorem subgroupOf_solvableRadical_le_center (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem injOn_mk_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
@@ -224,7 +224,7 @@ theorem injOn_mk_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC
 theorem commute_mk_iff_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p q : Halpha D hC.alpha}
@@ -294,7 +294,7 @@ theorem commute_of_commute_mk_of_ne_mk (hC : HypothesisC D)
 theorem exists_conjOrbit_pair_pow_eq (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     ∃ a' ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x,
@@ -331,7 +331,7 @@ theorem exists_conjOrbit_pair_pow_eq (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : H
 theorem commute_pow_of_mk_eq_of_commute (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p : Halpha D hC.alpha} (hp : p ∈ DstarH hC)
@@ -378,7 +378,7 @@ theorem commute_pow_of_mk_eq_of_commute (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem eq_of_mk_eq_of_commute (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p : Halpha D hC.alpha} (hp : p ∈ DstarH hC)
@@ -427,7 +427,7 @@ theorem eq_of_mk_eq_of_commute (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypothe
 theorem not_commute_of_mk_eq (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p q : Halpha D hC.alpha} (hp : p ∈ DstarH hC)
@@ -468,7 +468,7 @@ theorem not_commute_of_mk_eq (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypothesi
 theorem fibresAnticlique_of_isStarTriangle (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsStarTriangle hC x w y) : FibresAnticlique D hC.alpha := by
   obtain ⟨htri, ⟨n, hn, -, hord⟩, hx, hw, hy, -⟩ := ht
   intro a b ha hb hab heq
@@ -477,7 +477,7 @@ theorem fibresAnticlique_of_isStarTriangle (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem mk_ne_of_forall_commute_barImage (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p b : Halpha D hC.alpha}
@@ -521,7 +521,7 @@ theorem mk_ne_of_forall_commute_barImage (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem mem_starSigma_of_forall_commute_barImage (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p : Halpha D hC.alpha}
@@ -554,7 +554,7 @@ theorem mem_starSigma_of_forall_commute_barImage (h86 : Lemma8_6) (h87 : Theorem
 theorem mem_starN_iff_commute_mk (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) (hx : x ∈ DalphaStar D hC.alpha)
     (hw : w ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {p : Halpha D hC.alpha}

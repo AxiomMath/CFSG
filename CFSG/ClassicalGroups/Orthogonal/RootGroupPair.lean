@@ -97,10 +97,10 @@ theorem exists_mem_rootGroup_mul_eq {u u' : V} (hu : Q u = 0) (_hu' : Q u' = 0)
   have hsO : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q := eichler_mem_orthogonalGroup Q _ _
   have hsu : s u = u := eichler_apply_self u _
   refine ⟨s, eichler_mem_rootGroup hw, s⁻¹ * g, mul_mem (inv_mem hsO) hg, ?_, ?_, by group⟩
-  · rw [LinearEquiv.mul_apply, hgu]
+  · rw [mul_apply_eq_comp, hgu]
     conv_lhs => rw [← hsu]
     exact LinearEquiv.inv_apply_apply' s u
-  · rw [LinearEquiv.mul_apply, ← hsu']
+  · rw [mul_apply_eq_comp, ← hsu']
     exact LinearEquiv.inv_apply_apply' s u'
 
 end CFSG.ClassicalGroups.Orthogonal

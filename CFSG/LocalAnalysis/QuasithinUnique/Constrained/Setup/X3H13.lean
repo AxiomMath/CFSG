@@ -53,7 +53,7 @@ theorem fix_of_commute_involution {V' : Type*} [AddCommGroup V'] [Module k V']
     (ha2 : a * a = 1) (hcomm : a ∈ Subgroup.centralizer (L : Set N))
     (haU : ∀ u ∈ U, σ a u ∈ U) : ∀ u ∈ U, σ a u = u := by
   have haa : ∀ x, σ a (σ a x) = x := fun x => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ha2, map_one]; rfl
+    rw [← mul_apply_eq_comp, ← map_mul, ha2, map_one]; rfl
   let K : Submodule k V' := U ⊓ LinearMap.ker ((σ a : V' →ₗ[k] V') - LinearMap.id)
   have hK : Offender.IsInvariant σ L K := by
     intro l hl u hu
@@ -62,7 +62,7 @@ theorem fix_of_commute_involution {V' : Type*} [AddCommGroup V'] [Module k V']
       rw [LinearMap.sub_apply] at h0
       exact sub_eq_zero.1 h0
     have hc : σ l (σ a u) = σ a (σ l u) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       have := (Subgroup.mem_centralizer_iff.1 hcomm) l hl
       rw [this]
     refine ⟨hU.1 l hl u hu.1, LinearMap.mem_ker.2 ?_⟩

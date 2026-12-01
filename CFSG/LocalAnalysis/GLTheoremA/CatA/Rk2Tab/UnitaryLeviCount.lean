@@ -65,14 +65,14 @@ theorem eq_one_of_fixes_flag_of_odd {K : Type} [Field K] [CharP K 2] {V : Type}
     intro w hw
     calc ρ g⁻¹ w = ρ g⁻¹ (ρ g w) := by rw [hW w hw]
       _ = w := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hPres : ∀ k : ℕ, ∀ v ∈ F.perp W, ρ (g ^ k) v ∈ F.perp W := by
     intro k
     induction k with
     | zero => intro v hv; simpa using hv
     | succ k ih =>
         intro v hv
-        rw [pow_succ', map_mul, Module.End.mul_apply]
+        rw [pow_succ', map_mul, mul_apply_eq_comp]
         exact hρ.apply_mem_perp_of_forall (fun w hw => by rw [hWinv w hw]; exact hw) (ih v hv)
   have hfix : ∀ k : ℕ, (∀ w ∈ W, ρ (g ^ k) w = w) ∧
       (∀ v ∈ F.perp W, ρ (g ^ k) v - v ∈ W) := by
@@ -82,12 +82,12 @@ theorem eq_one_of_fixes_flag_of_odd {K : Type} [Field K] [CharP K 2] {V : Type}
     | succ k ih =>
         constructor
         · intro w hw
-          rw [pow_succ', map_mul, Module.End.mul_apply, ih.1 w hw, hW w hw]
+          rw [pow_succ', map_mul, mul_apply_eq_comp, ih.1 w hw, hW w hw]
         · intro v hv
           have hkv : ρ (g ^ k) v ∈ F.perp W := hPres k v hv
           have h1 : ρ g (ρ (g ^ k) v) - ρ (g ^ k) v ∈ W := hM _ hkv
           have h2 : ρ (g ^ k) v - v ∈ W := ih.2 v hv
-          rw [pow_succ', map_mul, Module.End.mul_apply]
+          rw [pow_succ', map_mul, mul_apply_eq_comp]
           have h3 : ρ g (ρ (g ^ k) v) - v ∈ W := by
             have := W.add_mem h1 h2
             convert this using 1
@@ -275,7 +275,7 @@ theorem perpEnd_eq_smul_one {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCo
         exact h4
       rw [CFSG.HardMathSupport.Curtis.UnitaryLevi.perpEnd_mk ⟨g, hg⟩ v
         ⟨(g : Module.End K V) (v : V), hgv⟩ rfl]
-      rw [LinearMap.smul_apply, Module.End.one_apply, ← Submodule.Quotient.mk_smul]
+      rw [LinearMap.smul_apply, one_apply_eq_self, ← Submodule.Quotient.mk_smul]
       rw [Submodule.Quotient.eq]
       exact hμ (v:V) hv
 
@@ -297,7 +297,7 @@ theorem det_scalar_action {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddComm
       μ ^ finrank K (CFSG.HardMathSupport.Curtis.UnitaryLevi.perpQuot F.toDual W) := by
     rw [hperp]
     exact CFSG.HardMathSupport.Curtis.UnitaryLevi.det_eq_pow_of_forall _ μ
-      (fun m => by rw [LinearMap.smul_apply, Module.End.one_apply])
+      (fun m => by rw [LinearMap.smul_apply, one_apply_eq_self])
   have hmain := CFSG.HardMathSupport.Curtis.UnitaryLevi.det_eq_of_isoStab
     ((F.σ : K →+* K)).surjective (fun u h => F.nondeg u h) hWiso ⟨g, hg⟩ lam hlam
   rw [hdet, hdetperp] at hmain

@@ -62,7 +62,7 @@ theorem conj_mem_cplxS {A g : V ≃ₗ[F] V} (hg : g ∈ TauCeti.QuadraticMap.or
       rw [hxu] at this
       rw [this, map_smul]
       exact congrArg (c • ·) (LinearEquiv.symm_apply_apply g (A u))
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
     change g (d ((g⁻¹ : V ≃ₗ[F] V) (A x))) = A (g (d ((g⁻¹ : V ≃ₗ[F] V) x)))
     rw [h1, ← hu, map_smul, map_smul, hdA u, hc (d u)]
   have hmap : ⁅cplxD Q A, cplxD Q A⁆.map (MulAut.conj g).toMonoidHom ≤ cplxS Q A := by
@@ -181,7 +181,7 @@ theorem layerData_of_outer (e : ↥(elementaryGroup Q) →* X) (hker : KerScalar
       have hcoe : ((h * g⁻¹ : ↥(elementaryGroup Q)) : V ≃ₗ[F] V) =
           A * (g : V ≃ₗ[F] V) * A⁻¹ * (g : V ≃ₗ[F] V)⁻¹ := rfl
       rw [hcoe] at h7
-      simp only [LinearEquiv.mul_apply] at h7
+      simp only [mul_apply_eq_comp] at h7
       rw [show ((g : V ≃ₗ[F] V)⁻¹ : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V) (A z)) = A z from
         LinearEquiv.symm_apply_apply _ (A z)] at h7
       rw [show ((A⁻¹ : V ≃ₗ[F] V)) (A z) = z from LinearEquiv.symm_apply_apply A z] at h7

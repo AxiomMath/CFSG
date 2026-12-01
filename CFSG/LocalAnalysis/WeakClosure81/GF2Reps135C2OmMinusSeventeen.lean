@@ -72,7 +72,7 @@ private theorem o8mSV_spinAction_mul {K : Type*} [Field K] [CharP K 2]
     spinAction (quadMinus 4 K 1 1)
         (o8mWordElt (rows.getD r []) * o8mWordElt (cols.getD c [])) (o8mVec x) =
       o8mVec (o8mWordBit (rows.getD r [] ++ cols.getD c []) x) := by
-  rw [map_mul, LinearEquiv.mul_apply, spinAction_o8mWordElt (hcols c) x,
+  rw [map_mul, mul_apply_eq_comp, spinAction_o8mWordElt (hcols c) x,
     spinAction_o8mWordElt (hrows r) (o8mWordBit (cols.getD c []) x), o8mWordBit_append]
 
 private theorem o8mSV_minor {K : Type*} [Field K] [CharP K 2]

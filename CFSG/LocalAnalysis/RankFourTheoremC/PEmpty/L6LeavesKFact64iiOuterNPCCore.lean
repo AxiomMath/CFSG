@@ -90,7 +90,7 @@ theorem exists_centralizing_normalizing
   have hSnorm : ∀ s ∈ (S : Subgroup G), ∀ z ∈ P, s * z * s⁻¹ ∈ P := by
     intro s hs z hz
     exact ⟨S.mul_mem (S.mul_mem hs hz.1) (S.inv_mem hs),
-      Subgroup.Normal.conj_mem inferInstance z hz.2 s⟩
+      (inferInstance : Kn.Normal).conj_mem z hz.2 s⟩
   have hScomm : ∀ s ∈ (S : Subgroup G), s * r₀ = r₀ * s := by
     intro s hs
     obtain ⟨c, hc⟩ := S.isPGroup ⟨s, hs⟩
@@ -142,7 +142,7 @@ theorem exists_centralizing_normalizing
     rw [hf₂k]
     have : k₀ * f * k₀⁻¹ * f⁻¹ = k₀ * (f * k₀⁻¹ * f⁻¹) := by group
     rw [this]
-    exact Kn.mul_mem hk₀K (Subgroup.Normal.conj_mem inferInstance _ (Kn.inv_mem hk₀K) f)
+    exact Kn.mul_mem hk₀K ((inferInstance : Kn.Normal).conj_mem _ (Kn.inv_mem hk₀K) f)
   have htP : ((d * y₀) * f * (d * y₀)⁻¹) * f⁻¹ ∈ P := ⟨htS, htK⟩
   have htf : ((((d * y₀) * f * (d * y₀)⁻¹) * f⁻¹) * f) ^ p = 1 := by
     rw [inv_mul_cancel_right, conj_pow, hf]

@@ -147,8 +147,8 @@ theorem zpowers_eq_of_central_of_quot_j2 (h415 : Sec4.Item4_15)
       exact Subgroup.mem_map_of_mem π hxS
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp (hSx hy)]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp (hSx hy)).map π)
   have hbar := Sec14.j2_zpowers_eq_of_mem h415 hJ2 hE'
     (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr h₁E))
     (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr h₂E))

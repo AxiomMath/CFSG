@@ -123,14 +123,14 @@ variable {X : Type} [Group X] [Finite X]
 
 theorem fz3 : (660 : ℕ).factorization 3 = 1 := by
   rw [Nat.factorization_def _ Nat.prime_three]
-  rw [show (660 : ℕ) = 3 ^ 1 * 220 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [show (660 : ℕ) = 3 ^ 1 * 220 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem fz5 : (660 : ℕ).factorization 5 = 1 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5)]
-  rw [show (660 : ℕ) = 5 ^ 1 * 132 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [show (660 : ℕ) = 5 ^ 1 * 132 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_pow {r : ℕ} [Fact r.Prime] (hr : (Nat.card X).factorization r = 1)
     {x x₀ : X} (hx : orderOf x = r) (hx₀ : orderOf x₀ = r) :
@@ -648,9 +648,9 @@ theorem factL211Loc12626_holds : FactL211Loc12626 := by
     have hxk' : e x * e k = e k * e x := by rw [← map_mul, ← map_mul, hxk]
     have h := clause5 (e k) (e x) (hesq k hk2) (fun h => hk1 ((he1 k).mp h))
       (by rw [hord]; exact hx) hxk' _ hY2' hYk' hxY' ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-    apply e.injective
-    simpa using h
+    have h' : e y * e x = e x * e y := (Subgroup.mem_centralizer_singleton_iff.mp h).eq
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact e.injective (by rw [map_mul, map_mul]; exact h')
   ·
     intro k x y hk2 hk1 hx hy hxk hyk
     have h := clause6 (e k) (e x) (e y) (hesq k hk2) (fun h => hk1 ((he1 k).mp h))

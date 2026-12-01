@@ -100,7 +100,7 @@ theorem exists_map_vec_eq_of_commute_longRoot {K : Type} [Field K] {V : Type*} [
       spinAction Q (F.longRoot hij s t (.ofAdd 1)) * g) :
     ∃ a b : K, g (F.vec i s) = a • F.vec i s + b • F.vec j t := by
   have h2 := DFunLike.congr_fun hg (F.vec j (!t))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, F.spinAction_longRoot_vec_not_right hij s t 1,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, F.spinAction_longRoot_vec_not_right hij s t 1,
     map_add, one_smul, F.spinAction_longRoot hij s t 1] at h2
   refine ⟨1 * polar Q (g (F.vec j (!t))) (F.vec j t),
     -(1 * polar Q (g (F.vec j (!t))) (F.vec i s)), ?_⟩
@@ -113,7 +113,7 @@ theorem kgcDiag_eq_of_commute_of_apply_ne_zero {n : ℕ} {K : Type} [Field K] (h
     (r : Bool) {m : Fin n ⊕ Fin n} (hm : g ((plusFrame n K hn).vec i r) m ≠ 0) :
     kgcDiag σ m = kgcDiag σ (kgcIdx i r) := by
   have h := DFunLike.congr_fun hg ((plusFrame n K hn).vec i r)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, spinAction_vec_eq_kgcDiag_smul hn hσ,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, spinAction_vec_eq_kgcDiag_smul hn hσ,
     map_smul] at h
   have h' := congrFun h m
   rw [Pi.smul_apply, smul_eq_mul, spinAction_apply_eq_kgcDiag_mul hn hσ] at h'

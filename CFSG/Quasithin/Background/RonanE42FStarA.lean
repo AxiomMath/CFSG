@@ -71,7 +71,7 @@ theorem generalizedFitting_le_of_normal (hO2 : CFSG.pCore 2 Q = ⊥)
           one_mem' := ⟨Y.one_mem, by rw [one_pow]⟩
           inv_mem' := fun {a} ha => ⟨Y.inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
       have hPn : P.Normal := by
-        refine ⟨fun z hz g => ⟨Subgroup.Normal.conj_mem inferInstance z hz.1 g, ?_⟩⟩
+        refine ⟨fun z hz g => ⟨Subgroup.Normal.conj_mem z hz.1 g, ?_⟩⟩
         rw [conj_pow, hz.2, mul_one, mul_inv_cancel]
       have hPp : IsPGroup 2 P := by
         intro g

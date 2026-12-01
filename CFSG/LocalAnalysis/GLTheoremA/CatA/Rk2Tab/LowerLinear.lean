@@ -1592,7 +1592,7 @@ omit [CharP K 2] in
 theorem kYMat_mul_kYMat (k : ℕ) [NeZero k] (hk : 2 ≤ k) (X X' : Matrix (Fin 2) (Fin 2) K) :
     kYMat (K := K) k X * kYMat k X' = 0 := by
   ext ib jb
-  simp only [mul_apply, kYMat, of_apply, Matrix.zero_apply]
+  simp only [Matrix.mul_apply, kYMat, of_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun kc _ => ?_
   by_cases h : kc.2 = 1
   · have : ¬ (kc.2 = 0 ∧ jb.2 = 1) := by
@@ -1660,11 +1660,12 @@ theorem kBlockMat_mul_kYMat {k : ℕ} [NeZero k] (_hk : 2 ≤ k) (a : Fin k → 
     rw [hX', mul_assoc _ (threeCycleMat K ^ (-(a 1)).val), ← threeCycleMat_pow_val_add,
       show -(a 1) + a 1 = 0 from neg_add_cancel _, ZMod.val_zero, pow_zero, mul_one]
   ext ⟨i, b⟩ ⟨j, b'⟩
-  simp only [mul_apply, Fintype.sum_prod_type, kBlockMat, blockDiagonal_apply, kYMat, of_apply]
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, kBlockMat, blockDiagonal_apply, kYMat,
+    of_apply]
   by_cases h : b = 0 ∧ b' = 1
   · obtain ⟨rfl, rfl⟩ := h
     have := congrFun (congrFun key i) j
-    simp only [mul_apply] at this
+    simp only [Matrix.mul_apply] at this
     simpa [ite_mul, mul_ite, Finset.sum_ite_eq, Finset.sum_ite_eq'] using this
   · have h1 : ∀ kk c, (if b = c then (threeCycleMat K ^ (a b).val) i kk else 0) *
         (if c = 0 ∧ b' = 1 then X kk j else 0) = 0 := by

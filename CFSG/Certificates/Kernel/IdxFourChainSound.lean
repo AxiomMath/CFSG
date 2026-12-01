@@ -193,7 +193,7 @@ theorem linP_idP (v : V12) : linP idP v = v := by
 
 theorem IsP.mul {U V : V12 ≃ₗ[ZMod 2] V12} {g h : Nat} (hU : IsP U g) (hV : IsP V h) :
     IsP (U * V) (mulP g h) := fun v => by
-  rw [LinearEquiv.mul_apply, hV, hU, linP_mulP]
+  rw [mul_apply_eq_comp, hV, hU, linP_mulP]
 
 theorem IsP.one : IsP 1 idP := fun v => (linP_idP v).symm
 

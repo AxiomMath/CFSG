@@ -292,14 +292,14 @@ theorem TBJOmData.mixedFrame_power_eq_one_or_neg_one (Δ : TBJOmData Q p A r)
         Polynomial.aeval (a : V ≃ₗ[K] V).toLinearMap
           (Polynomial.X ^ 2 - Polynomial.C t * Polynomial.X - 1) v = 0 := by
       intro v hv
-      simpa [pow_two, Module.End.mul_apply, sub_eq_zero] using
+      simpa [pow_two, mul_apply_eq_comp, sub_eq_zero] using
         (show (a : V ≃ₗ[K] V) ((a : V ≃ₗ[K] V) v) - t • (a : V ≃ₗ[K] V) v = v from
           sub_eq_iff_eq_add.mpr (by rw [add_comm]; exact hrel v hv))
     have hj := (hM.aeval_eq_zero_iff hp hp2 hpq haH
       (Polynomial.X ^ 2 - Polynomial.C t * Polynomial.X - 1)).mp hi
     intro v hv
     have h := hj v hv
-    simpa [pow_two, Module.End.mul_apply, sub_eq_zero, sub_eq_iff_eq_add, add_comm] using h
+    simpa [pow_two, mul_apply_eq_comp, sub_eq_zero, sub_eq_iff_eq_add, add_comm] using h
   have hDrel : ∀ d, Δ.c (Δ.c d) = t • Δ.c d + d := by
     intro d
     apply Δ.θ_inj i

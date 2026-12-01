@@ -192,7 +192,7 @@ theorem rho_panel
     have hc₀ : c₀ ∈ panel ncs stdDistance i a := mem_panel_of_dist hac₀
     have hc₀a : c₀ ≠ a := fun h => by
       rw [h, (hδ.eq_one_iff a a).2 rfl] at hac₀
-      exact ncs.simple_ne_one i hac₀.symm
+      exact CosetBuilding.simple_ne_one (cs := ncs) i hac₀.symm
     have hlγ : ncs.length w = plen γ := by rw [hlw, hγw]
     have hfar : ¬(E6Folded.gidx i γ = γ) ∧ plen (E6Folded.gidx i γ) + 1 = plen γ := by
       rcases E6Folded.gen_mul_tElt i γ.2 with ⟨h1, -⟩ | ⟨h2, -⟩

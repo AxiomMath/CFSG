@@ -120,8 +120,7 @@ theorem ggQ2_refl_movesLine_of_weylGroup {G : Type} [Group G] [Finite G] {Bs : S
   have : Fintype ι := Fintype.ofFinite ι
   have : DecidableEq ι := Classical.decEq ι
   have hgenM : Subgroup.closure (Set.range M.simple) = ⊤ := by
-    simpa [CoxeterMatrix.toCoxeterSystem_simple] using
-      (CoxeterSystem.subgroup_closure_range_simple (cs := M.toCoxeterSystem))
+    simp
   have hclosureW : Subgroup.closure (Set.range (fun k => f (M.simple k))) =
       (⊤ : Subgroup ↥W) := by
     rw [show Set.range (fun k => f (M.simple k)) =

@@ -107,17 +107,15 @@ theorem pgl_centralizer_outer (hF : PGLFactsProp) (hK : mbarModel S L = KPGL) :
     refine le_antisymm ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
       obtain ⟨hyM, hyC⟩ := hy
-      have hyu : y * u = u * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
-      exact ⟨hmem hyM, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        rw [← map_mul, ← map_mul, hyu])⟩
+      have hyu : Commute y u := Subgroup.mem_centralizer_singleton_iff.mp hyC
+      exact ⟨hmem hyM, Subgroup.mem_centralizer_singleton_iff.mpr (hyu.map ψ)⟩
     · rintro x ⟨hxK, hxC⟩
       have hxK' : x ∈ S.Mbar.map ψ := by rw [← hmodel, hK]; exact hxK
       obtain ⟨y, hyM, rfl⟩ := Subgroup.mem_map.mp hxK'
-      have hxu : ψ y * ψ u = ψ u * ψ y :=
+      have hxu : Commute (ψ y) (ψ u) :=
         Subgroup.mem_centralizer_singleton_iff.mp hxC
       exact Subgroup.mem_map_of_mem ψ ⟨hyM,
-        Subgroup.mem_centralizer_singleton_iff.mpr (hψinj (by
-          rw [map_mul, map_mul]; exact hxu))⟩
+        Subgroup.mem_centralizer_singleton_iff.mpr (Commute.of_map hψinj hxu)⟩
   intro u huM hu0 hu2
   have hKu : ψ u ∈ KPGL := hmem huM
   have hK0 : ψ u ∉ KPGL0 := by
@@ -169,17 +167,15 @@ theorem pgl_centralizer_inner (hF : PGLFactsProp) (hK : mbarModel S L = KPGL) :
     refine le_antisymm ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
       obtain ⟨hyM, hyC⟩ := hy
-      have hyu : y * u = u * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
-      exact ⟨hmem hyM, Subgroup.mem_centralizer_singleton_iff.mpr (by
-        rw [← map_mul, ← map_mul, hyu])⟩
+      have hyu : Commute y u := Subgroup.mem_centralizer_singleton_iff.mp hyC
+      exact ⟨hmem hyM, Subgroup.mem_centralizer_singleton_iff.mpr (hyu.map ψ)⟩
     · rintro x ⟨hxK, hxC⟩
       have hxK' : x ∈ S.Mbar.map ψ := by rw [← hmodel, hK]; exact hxK
       obtain ⟨y, hyM, rfl⟩ := Subgroup.mem_map.mp hxK'
-      have hxu : ψ y * ψ u = ψ u * ψ y :=
+      have hxu : Commute (ψ y) (ψ u) :=
         Subgroup.mem_centralizer_singleton_iff.mp hxC
       exact Subgroup.mem_map_of_mem ψ ⟨hyM,
-        Subgroup.mem_centralizer_singleton_iff.mpr (hψinj (by
-          rw [map_mul, map_mul]; exact hxu))⟩
+        Subgroup.mem_centralizer_singleton_iff.mpr (Commute.of_map hψinj hxu)⟩
   intro w hw hw1 hw2
   obtain ⟨-, hwK0⟩ := (mem_pglM0_iff S L).mp hw
   have hw'1 : ψ w ≠ 1 := fun h => hw1 (hψinj (by rw [h, map_one]))

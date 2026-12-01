@@ -66,15 +66,18 @@ theorem l154_padicVal_quot_unitarySU {f : ℕ} (hf : 2 ≤ f) {F : Type} [Field 
   have hZ3 := (CFSG.RankThree.PartTwo.Sec8.Item87Proof.isQuasisimple_statedSU_three hF hf).2
   have hmul := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 f F 3))
-  have hz : padicValNat 2 (Nat.card ↥(Subgroup.center
+  have hz : multiplicity 2 (Nat.card ↥(Subgroup.center
       ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 f F 3))) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have := h.trans hZ3
     omega
-  have h1 : padicValNat 2 (Nat.card ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 f F 3)) =
-      3 * f := hv
-  rw [hmul, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hz, add_zero] at h1
+  have h1 : multiplicity 2 (Nat.card ↥(CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 f F 3)) =
+      3 * f := by
+    rw [Nat.padicValNat_def] at hv
+    exact hv
+  rw [hmul, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hz, add_zero] at h1
+  rw [Nat.padicValNat_def]
   exact h1
 
 section Quot

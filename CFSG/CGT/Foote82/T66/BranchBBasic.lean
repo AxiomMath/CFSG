@@ -83,7 +83,7 @@ theorem conj_mem_layerIn {H : Subgroup (GLV V)} {g : GLV V} (hg : g ∈ H) {e : 
     (he : e ∈ layerIn H) : g * e * g⁻¹ ∈ layerIn H := by
   have : (CFSG.layer ↥H).Characteristic := CFSG.LocalCores.layer_characteristic
   obtain ⟨e₀, he₀, rfl⟩ := he
-  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance e₀ he₀ ⟨g, hg⟩,
+  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem e₀ he₀ ⟨g, hg⟩,
     by simp⟩
 
 theorem commutator_subgroupOf_self {Γ : Type*} [Group Γ] {H L : Subgroup Γ} (hLH : L ≤ H)
@@ -391,7 +391,7 @@ theorem eq_one_of_odd_of_series {x : GLV V} (hodd : Odd (orderOf x))
     ext u
     have e : (N ^ 2 ^ 2) u = N (N (N (N u))) := by
       simp only [show (2 : ℕ) ^ 2 = 4 from rfl, pow_succ, pow_zero, one_mul,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
     rw [e, LinearMap.zero_apply]
     have hw₁ : N u ∈ W₁ := by rw [hNu]; exact h₂ u
     have hw₀ : N (N u) ∈ W₀ := by rw [hNu]; exact h₁ _ hw₁

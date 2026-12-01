@@ -67,6 +67,7 @@ theorem exists_twelve_root_centralizer_of_nontoral_three
   have hcent : ∀ z, z * x = x * z → θ z ∈ toralCentralizer .F4 (AlgebraicClosure K) a := by
     intro z hzx
     refine ⟨hadj z, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    show θ z * rootDiagUnit .F4 a = rootDiagUnit .F4 a * θ z
     rw [← hxθ, ← map_mul, ← map_mul, hzx]
   have hEcent : E.map θ ≤ toralCentralizer .F4 (AlgebraicClosure K) a := by
     rintro _ ⟨z, hz, rfl⟩

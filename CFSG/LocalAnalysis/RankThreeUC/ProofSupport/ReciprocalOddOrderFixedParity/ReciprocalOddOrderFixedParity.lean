@@ -25,7 +25,7 @@ theorem even_moved {F W : Type*} [Field F] [AddCommGroup W] [Module F W] [Finite
   rw [hfin]
   have hj1 : ∀ x, j (t x) = t⁻¹ (j x) := fun x => by
     have := congrArg (fun g : W ≃ₗ[F] W => g (j x)) hj
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hj2 : ∀ x, j (t⁻¹ x) = t (j x) := fun x => by
     have h : j x = t⁻¹ (j (t⁻¹ x)) := by
       have := hj1 (t⁻¹ x)

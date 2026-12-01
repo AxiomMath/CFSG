@@ -74,12 +74,12 @@ theorem prime_dvd_card_quotient_commutator_sub_one_and_add_one_le' [Nontrivial K
 
 theorem prime_dvd_card_abelianization_sub_one (hp : p.Prime) (hcard : Nat.card A = p)
     (ha : Subgroup.zpowers a = ⊤) (hfree : MonoidHom.FixedPointFree (ρ a : K → K)) :
-    p ∣ Nat.card (Abelianization K) - 1 :=
+    p ∣ Nat.card (Group.Abelianization K) - 1 :=
   prime_dvd_card_quotient_commutator_sub_one hp hcard ha hfree
 
 theorem add_one_le_card_abelianization [Nontrivial K] (hp : p.Prime) (hcard : Nat.card A = p)
     (ha : Subgroup.zpowers a = ⊤) (hfree : MonoidHom.FixedPointFree (ρ a : K → K)) :
-    p + 1 ≤ Nat.card (Abelianization K) :=
+    p + 1 ≤ Nat.card (Group.Abelianization K) :=
   add_one_le_card_quotient_commutator hp hcard ha hfree
 
 end Main

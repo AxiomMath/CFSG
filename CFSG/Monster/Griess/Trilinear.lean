@@ -194,7 +194,7 @@ theorem trace_transpose_mul_mul_symm {A : Matrix (Fin 24) (Fin 24) ℚ} (hA : A�
   rw [← trace_transpose, transpose_mul, transpose_mul, transpose_transpose, hA]
 
 theorem sum_sum_mul_eq_trace (N N' : SpaceW) : ∑ j, ∑ i, N j i * N' j i = trace (Nᵀ * N') := by
-  simp only [trace, diag, mul_apply, transpose_apply]
+  simp only [trace, diag]
   exact Finset.sum_comm
 
 theorem fAWW_comm (A : Matrix (Fin 24) (Fin 24) ℚ) (hA : Aᵀ = A) (N N' : SpaceW) :

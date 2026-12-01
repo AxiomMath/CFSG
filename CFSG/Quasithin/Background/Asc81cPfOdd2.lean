@@ -38,9 +38,9 @@ theorem eq_one_of_pow_add_one_eq_two_pow {p m n : ℕ} (hp : Odd p) (hp1 : 1 < p
     have h1 : S % 2 = (∑ i ∈ Finset.range m, (-(p : ℤ)) ^ i % 2) % 2 :=
       Finset.sum_int_mod _ _ _
     have h2 : ∀ i ∈ Finset.range m, (-(p : ℤ)) ^ i % 2 = 1 := fun i _ =>
-      Int.odd_iff.1 ((Int.odd_coe_nat p |>.2 hp).neg.pow)
+      Int.odd_iff.1 ((Int.odd_natCast p |>.2 hp).neg.pow)
     rw [h1, Finset.sum_congr rfl h2, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    exact Int.odd_iff.1 (Int.odd_coe_nat m |>.2 hmodd)
+    exact Int.odd_iff.1 (Int.odd_natCast m |>.2 hmodd)
   have hSpos : 0 < S := by
     have h1 : (0 : ℤ) < (p : ℤ) ^ m + 1 := by positivity
     rw [← hS] at h1

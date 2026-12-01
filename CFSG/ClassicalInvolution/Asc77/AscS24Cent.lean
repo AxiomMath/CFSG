@@ -75,7 +75,7 @@ theorem le_centralizer_of_normalizes {F : Type*} [Field F] [Finite F] (h4 : 4 �
     exact Subgroup.mem_subgroupOf.mp this
   all_goals
     exfalso
-    have hTc : T ≤ Subgroup.center ↥L := by rw [h]; try exact bot_le
+    have hTc : T ≤ Subgroup.center ↥L := by simp [h]
     have hcen : ∀ ℓ ∈ L, ∀ m ∈ L, (ℓ * w * ℓ⁻¹ * w⁻¹) * m = m * (ℓ * w * ℓ⁻¹ * w⁻¹) := by
       intro ℓ hℓ m hm
       obtain ⟨h1, h2⟩ := hcomm ℓ hℓ

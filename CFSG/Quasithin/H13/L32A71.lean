@@ -97,7 +97,7 @@ theorem uα_ne (N : Not1471 T L V H γ γ' g h) (hF : HypF98 T V L (fsuV1 T V) V
     exact one_mem _
   have := N.pos
   rw [hD] at this
-  simp [mIdx] at this
+  simp [mIdx, Nat.padicValNat_def] at this
 
 theorem lemma14_7_12_two (N : Not1471 T L V H γ γ' g h) (hF : HypF98 T V L (fsuV1 T V) V H)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hb : F8.b T V L H = 3) :

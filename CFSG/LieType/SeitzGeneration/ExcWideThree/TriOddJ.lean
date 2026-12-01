@@ -215,7 +215,7 @@ theorem triOdd_exists_comm_not_mem_sl2Range (h3 : Module.finrank F K = 3)
   have hdet : (L : Matrix (Fin 2) (Fin 2) K).det = 1 := L.2
   have hent : ∀ i j, (L : Matrix (Fin 2) (Fin 2) K) i j = algebraMap F K (L' i j) := by
     intro i j
-    rw [← hL', SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [← hL', SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   obtain ⟨m, hm⟩ : ∃ m : K, m ∉ (algebraMap F K).range := by
     by_contra hcon
     push Not at hcon
@@ -278,7 +278,7 @@ theorem triOdd_exists_comm_not_mem_sl2Range (h3 : Module.finrank F K = 3)
         algebraMap F K (t' i j) := by
       intro i j
       have := congrArg (fun M : SpecialLinearGroup (Fin 2) K => (M : Matrix (Fin 2) (Fin 2) K) i j) ht'
-      simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+      simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
       exact this.symm
     apply hy_not
     have e01 := htent 0 1
@@ -370,7 +370,7 @@ theorem triOdd_centralizer_sup_fixedSub_of_slShort (hK2 : ringChar K ≠ 2)
     intro M''
     refine Subtype.ext ?_
     ext i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (M''.1 i j).2
   have hHM : sl2Range (fixedField σ.toRingHom) K ≤ N.comap (slShort σ.toRingHom hσ3) := by
     rintro M' ⟨M'', rfl⟩
@@ -380,7 +380,8 @@ theorem triOdd_centralizer_sup_fixedSub_of_slShort (hK2 : ringChar K ≠ 2)
   have ht : t ∈ N.comap (slShort σ.toRingHom hσ3) := by
     show slShort σ.toRingHom hσ3 t ∈ N
     refine Subgroup.mem_sup_left ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, htL]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (show Commute t L from htL).map (slShort σ.toRingHom hσ3)
   have htop := sl2_range_maximal h3 hK2 hF5 (N.comap (slShort σ.toRingHom hσ3)) hHM ht htn
   have hrange : (slShort σ.toRingHom hσ3).range ≤ N := by
     rintro _ ⟨A, rfl⟩

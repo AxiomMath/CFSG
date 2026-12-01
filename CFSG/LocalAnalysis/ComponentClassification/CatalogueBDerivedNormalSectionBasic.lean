@@ -67,28 +67,28 @@ theorem sectionProjection_kernel (N Z : Subgroup E) [Z.Normal] :
   QuotientGroup.ker_mk' (sectionDenominator N Z)
 
 theorem derivedSeries_range_transport {G : Type v} [Group G] (f : E →* G) (r : ℕ) :
-    (derivedSeries E r).map f =
-      (derivedSeries f.range r).map f.range.subtype := by
+    (Subgroup.derivedSeries E r).map f =
+      (Subgroup.derivedSeries f.range r).map f.range.subtype := by
   have h := congrArg (Subgroup.map f.range.subtype)
-    (map_derivedSeries_eq (MonoidHom.rangeRestrict_surjective f) r)
+    (Subgroup.map_derivedSeries_eq (MonoidHom.rangeRestrict_surjective f) r)
   simpa only [Subgroup.map_map, MonoidHom.subtype_comp_rangeRestrict] using h
 
 theorem derivedSeries_subgroup_le (A : Subgroup E) (r : ℕ) :
-    (derivedSeries A r).map A.subtype ≤ derivedSeries E r :=
-  map_derivedSeries_le_derivedSeries A.subtype r
+    (Subgroup.derivedSeries A r).map A.subtype ≤ Subgroup.derivedSeries E r :=
+  Subgroup.map_derivedSeries_le_derivedSeries A.subtype r
 
 theorem derivedSeries_le_normal_of_quotient (N : Subgroup E) [N.Normal] (r : ℕ)
-    (hquotient : derivedSeries (E ⧸ N) r = ⊥) :
-    derivedSeries E r ≤ N := by
-  have hmap : (derivedSeries E r).map (QuotientGroup.mk' N) = ⊥ := by
-    rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective N) r, hquotient]
+    (hquotient : Subgroup.derivedSeries (E ⧸ N) r = ⊥) :
+    Subgroup.derivedSeries E r ≤ N := by
+  have hmap : (Subgroup.derivedSeries E r).map (QuotientGroup.mk' N) = ⊥ := by
+    rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective N) r, hquotient]
   simpa only [QuotientGroup.ker_mk'] using
-    (Subgroup.map_eq_bot_iff (derivedSeries E r)).mp hmap
+    (Subgroup.map_eq_bot_iff (Subgroup.derivedSeries E r)).mp hmap
 
 theorem derivedSeries_succ_le_derivedNormalSubgroup (N : Subgroup E) [N.Normal] (r : ℕ)
-    (hquotient : derivedSeries (E ⧸ N) r = ⊥) :
-    derivedSeries E (r + 1) ≤ derivedNormalSubgroup N := by
-  rw [derivedSeries_succ, derivedNormalSubgroup_eq]
+    (hquotient : Subgroup.derivedSeries (E ⧸ N) r = ⊥) :
+    Subgroup.derivedSeries E (r + 1) ≤ derivedNormalSubgroup N := by
+  rw [Subgroup.derivedSeries_succ, derivedNormalSubgroup_eq]
   exact Subgroup.commutator_mono
     (derivedSeries_le_normal_of_quotient N r hquotient)
     (derivedSeries_le_normal_of_quotient N r hquotient)

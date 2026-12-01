@@ -124,7 +124,8 @@ theorem map_centralizer_singleton_equiv {X Y : Type*} [Group X] [Group Y] (ψ : 
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.map hx ψ.toMonoidHom
   · intro hy
     refine ⟨ψ.symm y, ?_, MulEquiv.apply_symm_apply ψ y⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]

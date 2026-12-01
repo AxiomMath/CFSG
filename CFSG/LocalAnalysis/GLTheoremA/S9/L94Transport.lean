@@ -51,7 +51,7 @@ theorem l94t_conj_mem_O {p : ℕ} {X : Subgroup G} {g o : G} (hg : g ∈ X)
     (ho : o ∈ GLAPPrimeCoreOf p X) : g * o * g⁻¹ ∈ GLAPPrimeCoreOf p X := by
   obtain ⟨z, hz, hzo⟩ := Subgroup.mem_map.1 ho
   refine Subgroup.mem_map.2 ⟨(⟨g, hg⟩ : ↥X) * z * (⟨g, hg⟩ : ↥X)⁻¹,
-    Subgroup.Normal.conj_mem inferInstance z hz _, ?_⟩
+    (GLAPPrimeCore.normal p ↥X).conj_mem z hz (⟨g, hg⟩ : ↥X), ?_⟩
   rw [← hzo]
   simp
 

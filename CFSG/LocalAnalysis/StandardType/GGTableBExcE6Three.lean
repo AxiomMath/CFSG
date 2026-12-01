@@ -91,7 +91,7 @@ theorem cartan_sum_eq_zero_of_chevTorus_eq_one {p : ℕ} [NeZero p] {ζ : Kˣ} (
     have := congrArg Subtype.val ha
     exact Subtype.ext this
   have h := torusCoordHom_apply_rootVec_single (R := K) (chevTorusExp τ ζ hζ a) j
-  rw [ht, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+  rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
     rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
   have h' := congrArg (fun v : RootModule τ K =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h

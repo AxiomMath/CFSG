@@ -30,7 +30,7 @@ theorem hNO : thcDceData.ThB_NO ≤ 2048 * 9 := by
   rw [thcDce_NO]
   decide
 
-theorem class_T [Finite P] (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
+theorem class_T (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
     {R H1 : ℕ → ℕ} {w FL CS CM : List ℕ} {o r i1 j1 Hi N1 m1 : ℕ}
     {OR1 OR2 OR3 OR4 OR5 OR6 OR7 OR8 OR9 OR10 : List ℕ}
     (hmisc : classMisc ThB.LT ThA.CB ThB.HB ThB.GB ThB.OB SV ThB.osh ThB.owd ThB.om ThB.NO

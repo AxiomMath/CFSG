@@ -46,7 +46,7 @@ theorem exists_subfield_card {ℓ n : ℕ} [Fact ℓ.Prime] (hn : n ≠ 0) {K : 
       exact congrArg Subtype.val h
     have hN : 1 < Fintype.card (IntermediateField.adjoin K {x}) := Fintype.one_lt_card
     refine ⟨Polynomial.X ^ Fintype.card (IntermediateField.adjoin K {x}) - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero S hN, ?_⟩
+      Polynomial.X_pow_sub_X_ne_zero hN, ?_⟩
     simp [hpow]
   exact ⟨S, inferInstance, hfin, inferInstance, ⟨inferInstance, hS⟩, hcard⟩
 

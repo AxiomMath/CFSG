@@ -30,8 +30,8 @@ variable (ρ : Representation (ZMod 2) Γ M) (ρQ : Representation (ZMod 2) Γ Q
 
 private theorem q_extTwist (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x) (γ : Γ) (x : Q) :
     q (extTwist ρ ρQ s γ x) = 0 := by
-  rw [extTwist_apply, map_sub, hqρ, hs, hs, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel,
-    map_one, Module.End.one_apply, sub_self]
+  rw [extTwist_apply, map_sub, hqρ, hs, hs, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
+    map_one, one_apply_eq_self, sub_self]
 
 private theorem extTwist_mul (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
     (hZ : ∀ γ, ∀ m, q m = 0 → ρ γ m = m) (γ δ : Γ) (x : Q) :
@@ -41,8 +41,8 @@ private theorem extTwist_mul (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs :
   rw [extTwist_apply] at h2
   simp only [extTwist_apply]
   have e1 : ρQ (γ * δ)⁻¹ x = ρQ δ⁻¹ (ρQ γ⁻¹ x) := by
-    rw [mul_inv_rev, map_mul, Module.End.mul_apply]
-  rw [e1, map_mul, Module.End.mul_apply]
+    rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
+  rw [e1, map_mul, mul_apply_eq_comp]
   have e2 : ρ γ (ρ δ (s (ρQ δ⁻¹ (ρQ γ⁻¹ x)))) =
       ρ γ (ρ δ (s (ρQ δ⁻¹ (ρQ γ⁻¹ x))) - s (ρQ γ⁻¹ x)) + ρ γ (s (ρQ γ⁻¹ x)) := by
     rw [map_sub]
@@ -74,7 +74,7 @@ private theorem extCocycle_smul (c : ZMod 2) (ψ : M →ₗ[ZMod 2] ZMod 2) (γ 
 
 private theorem rep_inv_apply (ρQ : Representation (ZMod 2) Γ Q) (γ : Γ) (y : Q) :
     ρQ γ⁻¹ (ρQ γ y) = y := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 private theorem extCocycle_mem_B1 (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
     (hZ : ∀ γ, ∀ m, q m = 0 → ρ γ m = m)

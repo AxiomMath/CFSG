@@ -236,7 +236,7 @@ lemma e6_pair_action
     ggLin (p := 3) ι (e6RootRefl φL 0 (rootPath m1) * e6RootRefl φL 0 (rootPath m2)) w
         = ggLin (p := 3) ι (e6RootRefl φL 0 (rootPath m1))
             (ggLin (p := 3) ι (e6RootRefl φL 0 (rootPath m2)) w) := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
     _ = ggLin (p := 3) ι (e6RootRefl φL 0 (rootPath m1)) (w - Bform v2 w • v2) := by rw [hR2]
     _ = (w - Bform v2 w • v2) - Bform v1 (w - Bform v2 w • v2) • v1 := by rw [hR1]
     _ = w - Bform v1 w • v1 - Bform v2 w • v2 := by
@@ -264,7 +264,7 @@ lemma e6_pair_isometry
     ∀ u v, Bform (ggLin (p := 3) ι (e6RootRefl φL 0 (rootPath m1) * e6RootRefl φL 0 (rootPath m2)) u)
       (ggLin (p := 3) ι (e6RootRefl φL 0 (rootPath m1) * e6RootRefl φL 0 (rootPath m2)) v) = Bform u v := by
   intro u v
-  rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [e6_rootRefl_isometry Bform h α hpair hB hlin hgenB hinv hBsymm m1]
   rw [e6_rootRefl_isometry Bform h α hpair hB hlin hgenB hinv hBsymm m2]
 
@@ -482,7 +482,7 @@ lemma e6_reflection_inv_eq_self
   apply inv_eq_of_mul_eq_one_right
   apply ggLin_injective (p := 3) ι
   ext v
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   have h2 : ggLin (p := 3) ι F (ggLin (p := 3) ι F v) = v := by
     rw [hFlin, hFlin, map_sub, map_smul, hself]
     module
@@ -502,7 +502,7 @@ lemma e6_conj_reflection_apply
       v - (aa.comp ((ggLin (p := 3) ι hU).symm : V →ₗ[ZMod 3] V)) v •
         ggLin (p := 3) ι hU w := by
   intro v
-  rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
   have hinv : (ggLin (p := 3) ι hU)⁻¹ v = (ggLin (p := 3) ι hU).symm v := rfl
   rw [hinv, hFlin]
   simp [map_sub, map_smul]
@@ -521,7 +521,7 @@ lemma e6_norm1_conj_coroot
     (hBgww : Bform (ggLin (p := 3) ι g w) w = 2)
     (hha : Hcomb h s = ggLin (p := 3) ι g w - w) :
     ggLin (p := 3) ι (F * g) w = Hcomb h s := by
-  rw [map_mul, LinearEquiv.mul_apply, hFlin]
+  rw [map_mul, mul_apply_eq_comp, hFlin]
   have hA : aa (ggLin (p := 3) ι g w) = 1 := by
     rw [haa, hBsymm w (ggLin (p := 3) ι g w), hBgww]
     decide
@@ -556,7 +556,7 @@ lemma e6_norm1_conj_restriction
       ggLin (p := 3) ι g⁻¹ (ggLin (p := 3) ι F v)
     rw [← map_inv]
     rw [show (F * g)⁻¹ = g⁻¹ * F by simp [hFinv]]
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   change aa ((ggLin (p := 3) ι (F * g)).symm v) = 2 * e6dot (Cmul s) u
   rw [hInvApply, hFlin v]
   rw [map_sub, map_smul]
@@ -1982,7 +1982,7 @@ theorem e6_conj_reflection_action
   have hHinv : H⁻¹ = H := by
     exact inv_eq_of_mul_eq_one_right hH2
   rw [hHinv]
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hHlin, hFlin, hHlin]
   simp only [map_sub, map_smul, smul_eq_mul]
   rw [hHself]

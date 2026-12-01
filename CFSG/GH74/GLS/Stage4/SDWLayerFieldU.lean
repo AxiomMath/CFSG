@@ -167,7 +167,7 @@ theorem sdwU_inf_eq_bot [Finite Γ] (S N : Subgroup Γ) [N.Normal]
     (hS : Nat.card N < Nat.card S) (hN3 : ∀ x ∈ N, x ^ 3 = 1)
     (hcen : ∀ x ∈ S, (∀ s ∈ S, x * s = s * x) → x ^ 2 = 1) : N ⊓ S = ⊥ := by
   rcases hq (N ⊓ S) inf_le_right (fun s hs t ht =>
-      ⟨Subgroup.Normal.conj_mem inferInstance t ht.1 s,
+      ⟨Subgroup.Normal.conj_mem (H := N) t ht.1 s,
         S.mul_mem (S.mul_mem hs ht.2) (S.inv_mem hs)⟩) with hc | heq
   · rw [eq_bot_iff]
     intro x hx

@@ -135,7 +135,7 @@ theorem four_pow_three_le_nu [Finite G] {L O Y : Subgroup G} (hLp : ⁅L, L⁆ =
   have hcommN : ∀ n : ↥N, ρ n * ρ ⟨c, hcN⟩ = ρ ⟨c, hcN⟩ * ρ n := by
     set C' : Subgroup ↥N := (Subgroup.centralizer {ρ ⟨c, hcN⟩}).comap ρ with hC'
     have hmem : ∀ n : ↥N, n ∈ C' ↔ ρ n * ρ ⟨c, hcN⟩ = ρ ⟨c, hcN⟩ * ρ n := fun n => by
-      rw [hC', mem_comap, mem_centralizer_singleton_iff]
+      rw [hC', mem_comap, mem_centralizer_singleton_iff, commute_iff_eq]
     have hle : N ≤ C'.map N.subtype := by
       refine sup_le (fun l hl => ⟨⟨l, mem_sup_left hl⟩, (hmem _).2 (hcomm _ hl), rfl⟩)
         (fun y hy => ⟨⟨y, mem_sup_right hy⟩, (hmem _).2 ?_, rfl⟩)

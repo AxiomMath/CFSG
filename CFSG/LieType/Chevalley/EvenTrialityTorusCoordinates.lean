@@ -383,9 +383,9 @@ theorem trialityTorusHom_mem_graphFixedTorus
     · rw [trialityTorusHom_apply, trialityOuter_mul_middle_eq, twistHom_rootDiagUnit_eq,
         twist_d4Tuple]
       refine congrArg _ (vec4_eq ?_ ?_ ?_ ?_)
-      all_goals try simp only [map_mul, map_inv, map_pow, units_map_three hσ,
+      all_goals simp only [map_mul, map_inv, map_pow, units_map_three hσ,
         units_map_trialityFixedUnit]
-      all_goals unit_arith
+      unit_arith
 
 theorem trialityTorusHom_injective
     [CharP K 2] :

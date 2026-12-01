@@ -75,6 +75,7 @@ theorem overgroup_involution_centralizer_rank
     rintro x ⟨y, ⟨hyS, hyC⟩, rfl⟩
     refine ⟨H.mul_mem (H.mul_mem haH (hSH hyS)) (H.inv_mem haH), ?_⟩
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [commute_iff_eq]
     have h := congrArg (fun x : G => a * x * a⁻¹)
       (Subgroup.mem_centralizer_singleton_iff.mp hyC)
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_assoc,

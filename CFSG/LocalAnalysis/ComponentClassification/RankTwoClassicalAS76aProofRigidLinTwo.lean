@@ -183,7 +183,7 @@ theorem fieldAut_eq_one_of_fix_traces (B : GL (Fin (2 + 2)) K) (σ : K ≃+* K)
   have h2 := congrArg (fun M : SpecialLinearGroup (Fin (2 + 2)) K =>
     (M : Matrix (Fin (2 + 2)) (Fin (2 + 2)) K).trace) (eq_of_proj_eq_four h1)
   rw [coe_slConjugation, Matrix.trace_mul_comm, ← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, ← AddMonoidHom.map_trace,
+    Matrix.SpecialLinearGroup.map_apply_coe, ← AddMonoidHom.map_trace,
     trace_eq_trace_stdRhoMat (le_rfl : 2 ≤ 2) (hS g hg), hgt] at h2
   exact h2
 
@@ -211,8 +211,8 @@ theorem sub_one_sq_apply_of_fixesStdEnds (hk : 2 ≤ k) {M : Matrix (Fin (2 + k)
   have hmid : ∀ a b : StdMid hk, (M - 1) a.1 b.1 = 0 := by
     intro a b
     have := congrFun (congrFun hρ a) b
-    rw [stdRhoMat, submatrix_apply, one_apply] at this
-    rw [Matrix.sub_apply, this, one_apply]
+    rw [stdRhoMat, submatrix_apply, Matrix.one_apply] at this
+    rw [Matrix.sub_apply, this, Matrix.one_apply]
     split_ifs with h1 h2 h2
     · exact sub_self _
     · exact absurd (congrArg Subtype.val h1) h2
@@ -818,9 +818,9 @@ theorem commute_stdT_of_mem_stdX {k : ℕ} (hk : 2 ≤ k) {g : SpecialLinearGrou
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_trSL,
     Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul,
-    mul_single_uv_of_col hk fun x => by rw [stdX_apply_u hk hg, one_apply, Pi.single_apply],
+    mul_single_uv_of_col hk fun x => by rw [stdX_apply_u hk hg, Matrix.one_apply, Pi.single_apply],
     single_uv_mul_of_row hk fun y => by
-      rw [stdX_apply_v hk hg, one_apply, Pi.single_apply]
+      rw [stdX_apply_v hk hg, Matrix.one_apply, Pi.single_apply]
       by_cases h : y = idxV hk
       · subst h
         simp

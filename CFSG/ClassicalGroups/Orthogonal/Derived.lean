@@ -65,7 +65,7 @@ theorem reflect_conj {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthog
       mul_inv_cancel]
   · have hgv : Q (g v) ≠ 0 := by rwa [map_of_mem hg]
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_apply hv, reflect_apply hgv,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply hv, reflect_apply hgv,
       map_sub, map_smul, LinearEquiv.apply_inv_apply', map_of_mem hg, ← polar_map_of_mem hg v,
       LinearEquiv.apply_inv_apply']
 

@@ -96,7 +96,7 @@ theorem nilpotent_generation {G : Type*} [Group G] [Finite G] [Group.IsNilpotent
     FixedCommutingProduct.fixedSubgroup first ⊔ FixedCommutingProduct.fixedSubgroup second ⊔
       FixedCommutingProduct.fixedSubgroup (first * second) = ⊤ := by
   induction hclass : Group.nilpotencyClass G using Nat.strong_induction_on generalizing G with
-  | h complexity hinduction =>
+  | ind complexity hinduction =>
       by_cases hzero : Group.nilpotencyClass G = 0
       · let : Subsingleton G := Group.nilpotencyClass_zero_iff_subsingleton.mp hzero
         exact Subsingleton.elim _ _

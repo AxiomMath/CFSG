@@ -195,14 +195,13 @@ theorem natCard_centralizer_psi {Ψ : H →* G} (hinj : Function.Injective Ψ) (
       have hy'' : y' ∈ centralizer ({x} : Set H) := hy'
       refine Subgroup.mem_inf.2 ⟨⟨y', rfl⟩, ?_⟩
       rw [mem_centralizer_singleton_iff] at hy'' ⊢
-      rw [← map_mul, ← map_mul, hy'']
+      exact hy''.map Ψ
     · intro hy
       obtain ⟨⟨y', rfl⟩, hy⟩ := Subgroup.mem_inf.1 hy
       refine ⟨y', ?_, rfl⟩
       show y' ∈ centralizer ({x} : Set H)
       rw [mem_centralizer_singleton_iff] at hy ⊢
-      apply hinj
-      rw [map_mul, map_mul, hy]
+      exact Commute.of_map hinj hy
   rw [← e, card_map_of_injective hinj]
 
 theorem natCard_inf_centralizer_conj {T : Subgroup G} {y : G} (hy : y ∈ normalizer (T : Set G))
@@ -473,15 +472,15 @@ theorem false_of_two
   have htm : Ψ Z4M.tm = z := Psi.psi_t hd Z4M.tm (by funext i; fin_cases i <;> rfl) rfl tvOf_zero
   rcases Z4M.conj_or_exp (cardN_expo L n z) p hpM hpA hp2 hpC with ⟨k, hk⟩ | ⟨y, hy, hye⟩
   · apply hnc (Ψ k) (hmemT k)
-    have := mem_centralizer_singleton_iff.1 hk
-    rw [mem_centralizer_singleton_iff, ← htm, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
-      ← map_mul, this]
+    have hk' := mem_centralizer_singleton_iff.1 hk
+    rw [mem_centralizer_singleton_iff, ← htm, ← map_inv, ← map_mul, ← map_mul]
+    exact hk'.map Ψ
   · apply hye
     apply hinj
     rw [map_pow, map_one]
     refine hexp (Ψ y) (Subgroup.mem_inf.2 ⟨hmemT y, ?_⟩)
     rw [mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map Ψ
 
 theorem false_of_three
     (c : Config G L Q n θ z) (h : LevelDatum θ c.hn8 z 3 A)
@@ -529,15 +528,15 @@ theorem false_of_three
   have htm : Ψ (Z8M.tm u) = z := Psi.psi_t hd (Z8M.tm u) Z8M.vec_tm rfl tvOf_zero
   rcases Z8M.conj_or_exp hu p hpM hpA hp2 hpC with ⟨k, hk⟩ | ⟨y, hy, hye⟩
   · apply hnc (Ψ k) (hmemT k)
-    have := mem_centralizer_singleton_iff.1 hk
-    rw [mem_centralizer_singleton_iff, ← htm, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
-      ← map_mul, this]
+    have hk' := mem_centralizer_singleton_iff.1 hk
+    rw [mem_centralizer_singleton_iff, ← htm, ← map_inv, ← map_mul, ← map_mul]
+    exact hk'.map Ψ
   · apply hye
     apply hinj
     rw [map_pow, map_one, ← he]
     refine hexp (Ψ y) (Subgroup.mem_inf.2 ⟨hmemT y, ?_⟩)
     rw [mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map Ψ
 
 end Final
 

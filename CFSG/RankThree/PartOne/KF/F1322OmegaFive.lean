@@ -48,7 +48,7 @@ theorem neg_ne_one_of_refl {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {t : GL (F
     linear_combination (-1 : K) * htr
   exact mul_self_eq_zero.mp h4
 
-theorem five_case [Fact (Nat.Prime 5)] {M : Matrix (Fin 3) (Fin 3) (ZMod 5)} (hMt : Mᵀ = M)
+theorem five_case {M : Matrix (Fin 3) (Fin 3) (ZMod 5)} (hMt : Mᵀ = M)
     (hdet : M.det ≠ 0) (hirr : IsIrreducibleMatrixRep (omegaGL M).subtype)
     {D : Set (GL (Fin 3) (ZMod 5))} (hDrefl : ∀ g ∈ D, N1322.IsRefl g)
     (hDconj : ∀ x ∈ omegaGL M, ∀ g ∈ D, x * g * x⁻¹ ∈ D)

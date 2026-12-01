@@ -234,13 +234,13 @@ public theorem CFSG.section9_normalizer_map_subtype_eq_of_maximal_of_normal_ne_b
     · intro hx
       rcases hx with ⟨n, hn, rfl⟩
       refine ⟨(⟨m, hm⟩ : M) * n * (⟨m, hm⟩ : M)⁻¹, ?_, ?_⟩
-      · exact Subgroup.Normal.conj_mem inferInstance n hn ⟨m, hm⟩
+      · exact Subgroup.Normal.conj_mem n hn ⟨m, hm⟩
       · rfl
     · intro hx
       rcases hx with ⟨n, hn, hnx⟩
       refine ⟨(⟨m, hm⟩ : M)⁻¹ * n * (⟨m, hm⟩ : M), ?_, ?_⟩
       · simpa using
-          Subgroup.Normal.conj_mem inferInstance n hn ((⟨m, hm⟩ : M)⁻¹)
+          Subgroup.Normal.conj_mem n hn ((⟨m, hm⟩ : M)⁻¹)
       · have hnx' : (n : G) = m * x * m⁻¹ := by
           simpa using hnx
         change m⁻¹ * (n : G) * m = x
@@ -970,8 +970,8 @@ private theorem CFSG.section9_t91_normal_of_derivedSubgroup_le
   refine Subgroup.Normal.mk ?_
   intro n hn g
   have hcomm : ⁅g, n⁆ ∈ derivedSubgroup R := by
-    change ⁅g, n⁆ ∈ derivedSeries R 1
-    rw [derivedSeries_one, _root_.commutator_def]
+    change ⁅g, n⁆ ∈ Subgroup.derivedSeries R 1
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def]
     exact
       Subgroup.commutator_mem_commutator
         (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R))
@@ -1129,8 +1129,8 @@ private theorem CFSG.section9_t91_omega1_card_eq_card_quotient_frattini_of_commu
         (Subgroup.commutator_eq_bot_iff_le_centralizer).2 hcomm_top
       simpa [_root_.commutator_def] using htop_comm_bot
     have hderived_bot : derivedSubgroup R = ⊥ := by
-      change derivedSeries R 1 = ⊥
-      rw [derivedSeries_one]
+      change Subgroup.derivedSeries R 1 = ⊥
+      rw [Subgroup.derivedSeries_one]
       exact hcomm_bot
     have hrange :
         Set.range (fun x : R => x ^ p) = ((φ.range : Subgroup R) : Set R) := by
@@ -1769,7 +1769,7 @@ public theorem CFSG.theorem_9_1
   have hDerived_nil : Group.IsNilpotent (derivedSubgroup H) :=
     theorem_4_20_a (G := H) hHsolv hHodd (Or.inr hFittingRank_le_two)
   have hDerived_le_fitting : derivedSubgroup H ≤ fittingSubgroup H :=
-    le_sSup ⟨(inferInstance : (derivedSubgroup H).Normal), hDerived_nil⟩
+    le_sSup ⟨Subgroup.derivedSeries_normal H 1, hDerived_nil⟩
   let N_H : Subgroup H := (R_H : Subgroup H) ⊔ pPrimeCore p H
   have hFitting_le_NH : fittingSubgroup H ≤ N_H := by
     calc

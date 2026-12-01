@@ -25,14 +25,14 @@ theorem finrank_ker_involution_eq_four {W : Type*} [AddCommGroup W] [Module (ZMo
     intro x
     change (σ : W →ₗ[ZMod 2] W) ((σ : W →ₗ[ZMod 2] W) x) = x
     have h := congrArg (fun e : W ≃ₗ[ZMod 2] W => e x) hσ
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hfL5 : fL ^ 5 = LinearMap.id := by
     apply LinearMap.ext
     intro x
     change ((f : W →ₗ[ZMod 2] W) ^ 5) x = x
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     have h := congrArg (fun e : W ≃ₗ[ZMod 2] W => e x) hf5
-    rw [LinearEquiv.pow_apply] at h
+    rw [pow_apply_eq_iterate] at h
     simpa using h
   have hfσL : fL * σL = σL * fL := by
     have h := congrArg
@@ -41,7 +41,7 @@ theorem finrank_ker_involution_eq_four {W : Type*} [AddCommGroup W] [Module (ZMo
   have hσsq : ∀ x : W, σL (σL x) = x := by
     intro x
     have h := congrArg (fun g : W →ₗ[ZMod 2] W => g x) hσL
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hD0 : D * D = 0 := by
     apply LinearMap.ext
     intro x
@@ -73,7 +73,7 @@ theorem finrank_ker_involution_eq_four {W : Type*} [AddCommGroup W] [Module (ZMo
     change σL (fL x) - fL x = 0
     have hcomm : fL (σL x) = σL (fL x) := by
       have h := congrArg (fun g : W →ₗ[ZMod 2] W => g x) hfσL
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [← hcomm, ← map_sub]
     have hx' : σL x - x = 0 := hx
     rw [hx']

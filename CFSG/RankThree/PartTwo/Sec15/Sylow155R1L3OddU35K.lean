@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFact12614U35a
 public import CFSG.Models.PGLOrders
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg.Matrix
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -220,7 +221,7 @@ theorem model_eq_one_of_fix_card_nine (h : UnitaryFieldData 5 1 K)
 
 end Model
 
-theorem eq_one_of_pow_two_pow_of_fix_card_nine [Fact (Nat.Prime 5)] {L : Type} [Group L]
+theorem eq_one_of_pow_two_pow_of_fix_card_nine {L : Type} [Group L]
     [Finite L] (φ : L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1) (σ : MulAut L)
     (hσ : ∃ k : ℕ, σ ^ 2 ^ k = 1) {E : Subgroup L} (hE : Nat.card E = 9)
     (hfix : ∀ x ∈ E, σ x = x) : σ = 1 := by

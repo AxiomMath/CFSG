@@ -52,7 +52,7 @@ private lemma plh_dTau_action (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b
     · rw [Finset.prod_mul_distrib, hprod₂, Equiv.prod_comp σ₂ c₁, hprod₁]
       simp
     · intro i
-      rw [LinearEquiv.mul_apply, hact₂ i, map_smul, hact₁ (σ₂ i), smul_smul]
+      rw [mul_apply_eq_comp, hact₂ i, map_smul, hact₁ (σ₂ i), smul_smul]
       rfl
   one_mem' := by
     refine ⟨1, fun _ => 1, ?_, ?_, ?_⟩

@@ -30,7 +30,7 @@ theorem specialLinearGroupMap_rootElt (σ : K →+* K) (i j : Fin n) (c : K) :
     change (rootElt i j c : Matrix (Fin n) (Fin n) K).map σ = _
     rw [coe_rootElt_of_ne hij, coe_rootElt_of_ne hij]
     ext a b
-    simp only [transvection, Matrix.map_apply, Matrix.add_apply, one_apply, single_apply,
+    simp only [transvection, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, single_apply,
       map_add, apply_ite σ, map_one, map_zero]
 
 theorem rootElt_neg_eq_inv (i j : Fin n) (c : K) : rootElt i j (-c) = (rootElt i j c)⁻¹ := by
@@ -65,7 +65,7 @@ theorem perfectTwistedFusionIn_fieldAut [Finite K] [CharP K 2] {e : ℕ}
     fun p hp => (mem_fixingSubgroup_iff _).mp hσmem p hp⟩
   refine mem_range_linearSubfieldInclusion.mpr ⟨rootElt a b 1, fun i j => ?_, rfl⟩
   rw [coe_rootElt_of_ne hab]
-  simp only [transvection, Matrix.add_apply, one_apply, single_apply]
+  simp only [transvection, Matrix.add_apply, Matrix.one_apply, single_apply]
   refine add_mem ?_ ?_ <;> split_ifs <;> simp
 
 theorem perfectTwistedFusionIn_conjAut_mul_fieldAut [Finite K] {f : ℕ} (hf : 1 ≤ f)

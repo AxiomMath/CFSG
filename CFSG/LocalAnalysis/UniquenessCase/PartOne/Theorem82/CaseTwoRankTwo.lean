@@ -194,7 +194,7 @@ theorem centralizer_y_le_of_two_le_pRank {p : ℕ}
         · rwa [hs] at hconj
         · rw [hs] at hconj
           have hc : Commute (s * q * s⁻¹) t.y⁻¹ := hconj
-          simpa using hc.inv_right.eq
+          simpa using hc.inv_right
       have hq'bot : s * q * s⁻¹ = 1 := by
         have hmem : s * q * s⁻¹ ∈ (⊥ : Subgroup G) := by
           simpa [hQH] using (show s * q * s⁻¹ ∈ Q ⊓ H from ⟨hqQ', hCy⟩)

@@ -54,7 +54,8 @@ theorem mQuot_eq_one_of_card (hSV : S ≤ V) (hScard : Nat.card V = 2 * Nat.card
     exact Nat.eq_of_mul_eq_mul_right hpos this
   unfold E3.mQuot
   rw [h2]
-  exact padicValNat_self (p := 2)
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_self (by norm_num)
 
 theorem sup_eq_of_card (hSV : S ≤ V) (hAV : A ≤ V) (hScard : Nat.card V = 2 * Nat.card S)
     (hAS : ¬ A ≤ S) : S ⊔ A = V := by

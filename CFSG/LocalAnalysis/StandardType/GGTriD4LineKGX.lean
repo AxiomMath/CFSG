@@ -391,6 +391,7 @@ theorem triD4Line_kgX
     { toFun := fun y => ⟨e y, by
         have hy : y.1 * z0 = z0 * y.1 := Subgroup.mem_centralizer_singleton_iff.mp y.2
         rw [Subgroup.mem_centralizer_singleton_iff]
+        change e y.1 * z0' = z0' * e y.1
         rw [← hz0, ← map_mul, ← map_mul, hy]⟩
       invFun := fun y => ⟨e.symm y, by
         have hy : y.1 * z0' = z0' * y.1 := Subgroup.mem_centralizer_singleton_iff.mp y.2

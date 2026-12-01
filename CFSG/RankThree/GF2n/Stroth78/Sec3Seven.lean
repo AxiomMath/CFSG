@@ -82,7 +82,7 @@ theorem Sec3Hyp.exists_mem_Tset_of_fix {S : Setting z E F} {a : G} {w : ℕ}
       g ∈ QaOf (a * z) ∧ g * a * g⁻¹ = z ∧
       (t : G) = g * (r : G) * g⁻¹ ∧
       (QuotientGroup.mk t : Hbar z) ∈ Tset S a := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   obtain ⟨g, hgQaz, hga⟩ :=
     exists_conj_eq_z_of_mem_QaOf_mul_z S h.mem_Q h.isConj h.not_mem_ZQ h.mem_Qa
   have hgz : g * z * g⁻¹ = a :=
@@ -195,7 +195,7 @@ theorem Sec3Hyp.not_forall_Lbar_fix_commSpace {S : Setting z E F} {a : G} {w : �
     {α : Hbar z} (hα : IsA2Hbar S α) :
     ¬ ∀ ℓ ∈ Lbar S a, ∀ v ∈ commSpace (rhoLin S α), rhoLin S ℓ v = v := by
   intro hall
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have htype : CFSG.LargeExtraspecial.IsTypeA (qS S) (rhoLin S α) 2 := by
     simpa [rhoLin] using isTypeA_rhoBar_of_isA2Hbar S hα
   have hle : commSpace (rhoLin S α) ≤ (ZMod 2) ∙ aVec S h.mem_Q := by

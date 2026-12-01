@@ -118,7 +118,7 @@ theorem ncard_conjOrbit_mul_card_cent {G : Type*} [Group G] (P : Subgroup G) [Fi
   have hstab : MulAction.stabilizer P g = (centralizer {g}).subgroupOf P := by
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul]
+      commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have h := (MulAction.stabilizer P g).index_mul_card
   rw [MulAction.index_stabilizer, horb, hstab, ← inf_subgroupOf_left,
     Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv] at h

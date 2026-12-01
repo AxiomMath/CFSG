@@ -22,7 +22,7 @@ theorem TwinAt.map {G H : Type*} [Group G] [Group H] (e : G ≃* H) {t : G} (h :
     TwinAt (e t) := by
   intro a' ha' ha2
   have ha : e.symm a' ∈ Subgroup.centralizer ({t} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff] at ha' ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at ha' ⊢
     apply e.injective
     simpa using ha'
   have ha2' : (e.symm a') ^ 2 = t := by
@@ -30,7 +30,7 @@ theorem TwinAt.map {G H : Type*} [Group G] [Group H] (e : G ≃* H) {t : G} (h :
     rw [map_pow, MulEquiv.apply_symm_apply, ha2]
   obtain ⟨g, hg, h2, h1, ht⟩ := h _ ha ha2'
   refine ⟨e g, ?_, ?_, ?_, ?_⟩
-  · rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg ⊢
     simpa using congrArg e hg
   · have key : e ((e.symm a' * (g * e.symm a' * g⁻¹)) ^ 2) = e 1 := congrArg e h2
     simp only [map_pow, map_mul, map_inv, map_one, MulEquiv.apply_symm_apply] at key
@@ -103,7 +103,7 @@ theorem twinAt_subgroup_of_perm {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))}
         a * (g * a * g⁻¹) ≠ 1 ∧ a * (g * a * g⁻¹) ≠ t) :
     TwinAt (⟨t, ht⟩ : ↥P) := by
   intro a ha ha2
-  rw [Subgroup.mem_centralizer_singleton_iff] at ha
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at ha
   have ha' : (a : Equiv.Perm (Fin n)) * t = t * a := by
     simpa using congrArg Subtype.val ha
   have ha2' : (a : Equiv.Perm (Fin n)) ^ 2 = t := by

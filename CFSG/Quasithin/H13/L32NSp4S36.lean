@@ -24,98 +24,99 @@ theorem closed_of_closedB {l : List (List ℕ)} (h : closedB l = true) :
 
 section Facts
 
-variable [Sp4Data]
+variable (hSp : Sp4Data)
+include hSp
 
 theorem a36_one : oneC4 ∈ specK.a36.1 :=
-  mem_of_contains (specialOk_get (c := specK.a36.1.contains oneC4) (by simp [specialChecks]))
+  mem_of_contains (specialOk_get hSp (c := specK.a36.1.contains oneC4) (by simp [specialChecks]))
 
 theorem b36_one : oneC4 ∈ specK.b36.1 :=
-  mem_of_contains (specialOk_get (c := specK.b36.1.contains oneC4) (by simp [specialChecks]))
+  mem_of_contains (specialOk_get hSp (c := specK.b36.1.contains oneC4) (by simp [specialChecks]))
 
 theorem p9_one : oneC4 ∈ p9C.1 :=
-  mem_of_contains (specialOk_get (c := p9C.1.contains oneC4) (by simp [specialChecks]))
+  mem_of_contains (specialOk_get hSp (c := p9C.1.contains oneC4) (by simp [specialChecks]))
 
 theorem a36_mul : ∀ x ∈ specK.a36.1, ∀ y ∈ specK.a36.1, mulC x y ∈ specK.a36.1 :=
-  closed_of_closedB (specialOk_get (c := closedB specK.a36.1) (by simp [specialChecks]))
+  closed_of_closedB (specialOk_get hSp (c := closedB specK.a36.1) (by simp [specialChecks]))
 
 theorem b36_mul : ∀ x ∈ specK.b36.1, ∀ y ∈ specK.b36.1, mulC x y ∈ specK.b36.1 :=
-  closed_of_closedB (specialOk_get (c := closedB specK.b36.1) (by simp [specialChecks]))
+  closed_of_closedB (specialOk_get hSp (c := closedB specK.b36.1) (by simp [specialChecks]))
 
 theorem p9_mul : ∀ x ∈ p9C.1, ∀ y ∈ p9C.1, mulC x y ∈ p9C.1 :=
-  closed_of_closedB (specialOk_get (c := closedB p9C.1) (by simp [specialChecks]))
+  closed_of_closedB (specialOk_get hSp (c := closedB p9C.1) (by simp [specialChecks]))
 
 theorem a36_nodup : specK.a36.1.Nodup := by
-  simpa using specialOk_get (c := decide specK.a36.1.Nodup) (by simp [specialChecks])
+  simpa using specialOk_get hSp (c := decide specK.a36.1.Nodup) (by simp [specialChecks])
 
 theorem b36_nodup : specK.b36.1.Nodup := by
-  simpa using specialOk_get (c := decide specK.b36.1.Nodup) (by simp [specialChecks])
+  simpa using specialOk_get hSp (c := decide specK.b36.1.Nodup) (by simp [specialChecks])
 
 theorem p9_nodup : p9C.1.Nodup := by
-  simpa using specialOk_get (c := decide p9C.1.Nodup) (by simp [specialChecks])
+  simpa using specialOk_get hSp (c := decide p9C.1.Nodup) (by simp [specialChecks])
 
 theorem a36_len : specK.a36.1.length = 6 := by
-  simpa using specialOk_get (c := specK.a36.1.length == 6) (by simp [specialChecks])
+  simpa using specialOk_get hSp (c := specK.a36.1.length == 6) (by simp [specialChecks])
 
 theorem b36_len : specK.b36.1.length = 6 := by
-  simpa using specialOk_get (c := specK.b36.1.length == 6) (by simp [specialChecks])
+  simpa using specialOk_get hSp (c := specK.b36.1.length == 6) (by simp [specialChecks])
 
 theorem p9_len : p9C.1.length = 9 := by
-  simpa using specialOk_get (c := p9C.1.length == 9) (by simp [specialChecks])
+  simpa using specialOk_get hSp (c := p9C.1.length == 9) (by simp [specialChecks])
 
 theorem sub_s36_of_memM {l : List (List ℕ)} (hv : ∀ x ∈ l, ValidC4 x)
     (h : l.all (memM specK.s36.2) = true) : ∀ x ∈ l, x ∈ specK.s36.1 := by
   intro x hx
   have := List.all_eq_true.mp h x hx
-  rw [specK_s36_mask] at this
-  exact mem_of_memM_maskOf specK_s36_valid (hv x hx) this
+  rw [specK_s36_mask hSp] at this
+  exact mem_of_memM_maskOf (specK_s36_valid hSp) (hv x hx) this
 
 theorem a36_sub : ∀ x ∈ specK.a36.1, x ∈ specK.s36.1 :=
-  sub_s36_of_memM specK_a36_valid
-    (specialOk_get (c := specK.a36.1.all (memM specK.s36.2)) (by simp [specialChecks]))
+  sub_s36_of_memM hSp (specK_a36_valid hSp)
+    (specialOk_get hSp (c := specK.a36.1.all (memM specK.s36.2)) (by simp [specialChecks]))
 
 theorem b36_sub : ∀ x ∈ specK.b36.1, x ∈ specK.s36.1 :=
-  sub_s36_of_memM specK_b36_valid
-    (specialOk_get (c := specK.b36.1.all (memM specK.s36.2)) (by simp [specialChecks]))
+  sub_s36_of_memM hSp (specK_b36_valid hSp)
+    (specialOk_get hSp (c := specK.b36.1.all (memM specK.s36.2)) (by simp [specialChecks]))
 
 theorem p9_sub : ∀ x ∈ p9C.1, x ∈ specK.s36.1 := by
   intro x hx
-  have := specialOk_get (c := p9C.1.all (fun x => specK.s36.1.contains x)) (by simp [specialChecks])
+  have := specialOk_get hSp (c := p9C.1.all (fun x => specK.s36.1.contains x)) (by simp [specialChecks])
   exact mem_of_contains (List.all_eq_true.mp this x hx)
 
 theorem a36_nonab : ∃ x ∈ specK.a36.1, ∃ y ∈ specK.a36.1, mulC x y ≠ mulC y x := by
-  have := specialOk_get
+  have := specialOk_get hSp
     (c := specK.a36.1.any (fun x => specK.a36.1.any fun y => mulC x y != mulC y x))
     (by simp [specialChecks])
   simpa using this
 
 theorem b36_nonab : ∃ x ∈ specK.b36.1, ∃ y ∈ specK.b36.1, mulC x y ≠ mulC y x := by
-  have := specialOk_get
+  have := specialOk_get hSp
     (c := specK.b36.1.any (fun x => specK.b36.1.any fun y => mulC x y != mulC y x))
     (by simp [specialChecks])
   simpa using this
 
 theorem ab_comm : ∀ x ∈ specK.a36.1, ∀ y ∈ specK.b36.1, mulC x y = mulC y x := by
-  have := specialOk_get
+  have := specialOk_get hSp
     (c := specK.a36.1.all (fun x => specK.b36.1.all fun y => mulC x y == mulC y x))
     (by simp [specialChecks])
   simpa using this
 
 theorem ab_meet : ∀ x ∈ specK.a36.1, x ∈ specK.b36.1 → x = oneC4 := by
-  have := specialOk_get (c := specK.a36.1.all (fun x => !memM specK.b36.2 x || x == oneC4))
+  have := specialOk_get hSp (c := specK.a36.1.all (fun x => !memM specK.b36.2 x || x == oneC4))
     (by simp [specialChecks])
   intro x hx hxb
   have h := List.all_eq_true.mp this x hx
-  rw [specK_b36_mask, memM_maskOf_of_mem hxb] at h
+  rw [specK_b36_mask hSp, memM_maskOf_of_mem hxb] at h
   simpa using h
 
 theorem p9_norm : ∀ g ∈ specK.s36.1, ∀ x ∈ p9C.1, ∃ y ∈ p9C.1, mulC g x = mulC y g := by
-  have := specialOk_get
+  have := specialOk_get hSp
     (c := specK.s36.1.all (fun g => p9C.1.all fun x => p9C.1.any fun y => mulC g x == mulC y g))
     (by simp [specialChecks])
   simpa using this
 
 theorem p9_ord3 : ∀ x ∈ specK.s36.1, ord3 x = true → x ∈ p9C.1 := by
-  have := specialOk_get (c := specK.s36.1.all (fun x => !(ord3 x) || p9C.1.contains x))
+  have := specialOk_get hSp (c := specK.s36.1.all (fun x => !(ord3 x) || p9C.1.contains x))
     (by simp [specialChecks])
   intro x hx h3
   have h := List.all_eq_true.mp this x hx
@@ -123,17 +124,17 @@ theorem p9_ord3 : ∀ x ∈ specK.s36.1, ord3 x = true → x ∈ p9C.1 := by
   simpa using h
 
 theorem p9C_comm : ∀ x ∈ p9C.1, ∀ y ∈ p9C.1, mulC x y = mulC y x := by
-  have := specialOk_get (c := p9C.1.all (fun x => p9C.1.all fun y => mulC x y == mulC y x))
+  have := specialOk_get hSp (c := p9C.1.all (fun x => p9C.1.all fun y => mulC x y == mulC y x))
     (by simp [specialChecks])
   simpa using this
 
 theorem p9_cube : ∀ x ∈ p9C.1, mulC x (mulC x x) = oneC4 := by
-  have := specialOk_get (c := p9C.1.all (fun x => mulC x (mulC x x) == oneC4))
+  have := specialOk_get hSp (c := p9C.1.all (fun x => mulC x (mulC x x) == oneC4))
     (by simp [specialChecks])
   simpa using this
 
 theorem sp_no9 : ∀ x ∈ spElsC, powC x 9 = oneC4 → mulC x (mulC x x) = oneC4 := by
-  have := specialOk_get
+  have := specialOk_get hSp
     (c := spElsC.all (fun x => powC x 9 != oneC4 || mulC x (mulC x x) == oneC4))
     (by simp [specialChecks])
   intro x hx h9
@@ -204,71 +205,79 @@ theorem card_listSub (h : IsNodeOf b Γ s) {l : List (List ℕ)} {h1 : oneC4 ∈
 
 section S36
 
-variable [Sp4Data]
+variable (hSp : Sp4Data)
+include hSp
 
 @[expose] def factA (b : Module.Basis (Fin 4) (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) :=
-  listSub b specK.a36.1 a36_one a36_mul
+  listSub b specK.a36.1 (a36_one hSp) (a36_mul hSp)
 
 @[expose] def factB (b : Module.Basis (Fin 4) (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) :=
-  listSub b specK.b36.1 b36_one b36_mul
+  listSub b specK.b36.1 (b36_one hSp) (b36_mul hSp)
 
 @[expose] def p9Sub (b : Module.Basis (Fin 4) (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) :=
-  listSub b p9C.1 p9_one p9_mul
+  listSub b p9C.1 (p9_one hSp) (p9_mul hSp)
 
 variable (h : IsNodeOf b Γ s) (h36 : ∀ x, x ∈ s.els ↔ x ∈ specK.s36.1)
 include h h36
 
-theorem S36.factA_le : factA b ≤ Γ := listSub_le h fun x hx => (h36 x).mpr (a36_sub x hx)
+theorem S36.factA_le : factA hSp b ≤ Γ :=
+  listSub_le h fun x hx => (h36 x).mpr (a36_sub hSp x hx)
 
-theorem S36.factB_le : factB b ≤ Γ := listSub_le h fun x hx => (h36 x).mpr (b36_sub x hx)
+theorem S36.factB_le : factB hSp b ≤ Γ :=
+  listSub_le h fun x hx => (h36 x).mpr (b36_sub hSp x hx)
 
-theorem S36.p9_le : p9Sub b ≤ Γ := listSub_le h fun x hx => (h36 x).mpr (p9_sub x hx)
+theorem S36.p9_le : p9Sub hSp b ≤ Γ :=
+  listSub_le h fun x hx => (h36 x).mpr (p9_sub hSp x hx)
 
-theorem S36.card_factA : Nat.card (factA b) = 6 :=
-  (card_listSub h a36_nodup fun x hx => (h36 x).mpr (a36_sub x hx)).trans a36_len
+theorem S36.card_factA : Nat.card (factA hSp b) = 6 :=
+  (card_listSub h (a36_nodup hSp) fun x hx => (h36 x).mpr (a36_sub hSp x hx)).trans
+    (a36_len hSp)
 
-theorem S36.card_factB : Nat.card (factB b) = 6 :=
-  (card_listSub h b36_nodup fun x hx => (h36 x).mpr (b36_sub x hx)).trans b36_len
+theorem S36.card_factB : Nat.card (factB hSp b) = 6 :=
+  (card_listSub h (b36_nodup hSp) fun x hx => (h36 x).mpr (b36_sub hSp x hx)).trans
+    (b36_len hSp)
 
-theorem S36.card_p9 : Nat.card (p9Sub b) = 9 :=
-  (card_listSub h p9_nodup fun x hx => (h36 x).mpr (p9_sub x hx)).trans p9_len
+theorem S36.card_p9 : Nat.card (p9Sub hSp b) = 9 :=
+  (card_listSub h (p9_nodup hSp) fun x hx => (h36 x).mpr (p9_sub hSp x hx)).trans
+    (p9_len hSp)
 
 omit h h36 in
-theorem S36.comm {α β : V ≃ₗ[ZMod 2] V} (hα : α ∈ factA b) (hβ : β ∈ factB b) :
+theorem S36.comm {α β : V ≃ₗ[ZMod 2] V} (hα : α ∈ factA hSp b)
+    (hβ : β ∈ factB hSp b) :
     α * β = β * α := by
   apply cf_injective b
   rw [cf_mul, cf_mul]
-  exact ab_comm _ hα _ hβ
+  exact ab_comm hSp _ hα _ hβ
 
 omit h h36 in
-theorem S36.inf_eq : factA b ⊓ factB b = ⊥ := by
+theorem S36.inf_eq : factA hSp b ⊓ factB hSp b = ⊥ := by
   rw [eq_bot_iff]
   intro γ hγ
   rw [Subgroup.mem_bot, ← cf_eq_oneC4_iff b]
-  exact ab_meet _ hγ.1 hγ.2
+  exact ab_meet hSp _ hγ.1 hγ.2
 
-theorem S36.nonab_A : ∃ α ∈ factA b, ∃ β ∈ factA b, α * β ≠ β * α := by
-  obtain ⟨x, hx, y, hy, hxy⟩ := a36_nonab
-  obtain ⟨α, -, rfl⟩ := h.surj x ((h36 x).mpr (a36_sub x hx))
-  obtain ⟨β, -, rfl⟩ := h.surj y ((h36 y).mpr (a36_sub y hy))
+theorem S36.nonab_A : ∃ α ∈ factA hSp b, ∃ β ∈ factA hSp b, α * β ≠ β * α := by
+  obtain ⟨x, hx, y, hy, hxy⟩ := a36_nonab hSp
+  obtain ⟨α, -, rfl⟩ := h.surj x ((h36 x).mpr (a36_sub hSp x hx))
+  obtain ⟨β, -, rfl⟩ := h.surj y ((h36 y).mpr (a36_sub hSp y hy))
   refine ⟨α, hx, β, hy, fun he => hxy ?_⟩
   rw [← cf_mul, ← cf_mul, he]
 
-theorem S36.nonab_B : ∃ α ∈ factB b, ∃ β ∈ factB b, α * β ≠ β * α := by
-  obtain ⟨x, hx, y, hy, hxy⟩ := b36_nonab
-  obtain ⟨α, -, rfl⟩ := h.surj x ((h36 x).mpr (b36_sub x hx))
-  obtain ⟨β, -, rfl⟩ := h.surj y ((h36 y).mpr (b36_sub y hy))
+theorem S36.nonab_B : ∃ α ∈ factB hSp b, ∃ β ∈ factB hSp b, α * β ≠ β * α := by
+  obtain ⟨x, hx, y, hy, hxy⟩ := b36_nonab hSp
+  obtain ⟨α, -, rfl⟩ := h.surj x ((h36 x).mpr (b36_sub hSp x hx))
+  obtain ⟨β, -, rfl⟩ := h.surj y ((h36 y).mpr (b36_sub hSp y hy))
   refine ⟨α, hx, β, hy, fun he => hxy ?_⟩
   rw [← cf_mul, ← cf_mul, he]
 
 omit [Finite V] in
 theorem S36.card_eq : Nat.card Γ = 36 := by
   rw [h.card_eq]
-  have := specialOk_get (c := specK.s36.1.length == 36) (by simp [specialChecks])
+  have := specialOk_get hSp (c := specK.s36.1.length == 36) (by simp [specialChecks])
   have hl : specK.s36.1.length = 36 := by simpa using this
   rw [← hl]
   have hnd : specK.s36.1.Nodup := by
-    simpa using specialOk_get (c := decide specK.s36.1.Nodup) (by simp [specialChecks])
+    simpa using specialOk_get hSp (c := decide specK.s36.1.Nodup) (by simp [specialChecks])
   rw [← List.toFinset_card_of_nodup h.nodup, ← List.toFinset_card_of_nodup hnd]
   congr 1
   ext x
@@ -276,46 +285,50 @@ theorem S36.card_eq : Nat.card Γ = 36 := by
   exact h36 x
 
 omit h h36 in
-@[expose] noncomputable def S36.mulHom : factA b × factB b →* V ≃ₗ[ZMod 2] V :=
-  MonoidHom.noncommCoprod (factA b).subtype (factB b).subtype fun a c =>
-    S36.comm a.2 c.2
+@[expose] noncomputable def S36.mulHom :
+    factA hSp b × factB hSp b →* V ≃ₗ[ZMod 2] V :=
+  MonoidHom.noncommCoprod (factA hSp b).subtype (factB hSp b).subtype fun a c =>
+    S36.comm hSp a.2 c.2
 
 omit h h36 in
-theorem S36.mulHom_injective : Function.Injective (S36.mulHom (b := b)) := by
+theorem S36.mulHom_injective : Function.Injective (S36.mulHom hSp (b := b)) := by
   rw [injective_iff_map_eq_one]
   rintro ⟨a, c⟩ he
   have he' : (a : V ≃ₗ[ZMod 2] V) * c = 1 := he
   have ha : (a : V ≃ₗ[ZMod 2] V) = (c : V ≃ₗ[ZMod 2] V)⁻¹ := eq_inv_of_mul_eq_one_left he'
-  have hab : (a : V ≃ₗ[ZMod 2] V) ∈ factA b ⊓ factB b := ⟨a.2, by rw [ha]; exact (factB b).inv_mem c.2⟩
-  rw [S36.inf_eq, Subgroup.mem_bot] at hab
+  have hab : (a : V ≃ₗ[ZMod 2] V) ∈ factA hSp b ⊓ factB hSp b :=
+    ⟨a.2, by rw [ha]; exact (factB hSp b).inv_mem c.2⟩
+  rw [S36.inf_eq hSp, Subgroup.mem_bot] at hab
   have hc : (c : V ≃ₗ[ZMod 2] V) = 1 := by
     rw [hab, one_mul] at he'
     exact he'
   exact Prod.ext (Subtype.ext hab) (Subtype.ext hc)
 
-theorem S36.mulHom_mem (x : factA b × factB b) : S36.mulHom (b := b) x ∈ Γ :=
-  Γ.mul_mem (S36.factA_le h h36 x.1.2) (S36.factB_le h h36 x.2.2)
+theorem S36.mulHom_mem (x : factA hSp b × factB hSp b) : S36.mulHom hSp (b := b) x ∈ Γ :=
+  Γ.mul_mem (S36.factA_le hSp h h36 x.1.2) (S36.factB_le hSp h h36 x.2.2)
 
 theorem S36.codRestrict_bijective :
-    Function.Bijective ((S36.mulHom (b := b)).codRestrict Γ (S36.mulHom_mem h h36)) := by
+    Function.Bijective ((S36.mulHom hSp (b := b)).codRestrict Γ (S36.mulHom_mem hSp h h36)) := by
   have := finite_gl (V := V)
-  have hinj : Function.Injective ((S36.mulHom (b := b)).codRestrict Γ (S36.mulHom_mem h h36)) :=
-    fun x y hxy => S36.mulHom_injective (congrArg Subtype.val hxy)
+  have hinj : Function.Injective
+      ((S36.mulHom hSp (b := b)).codRestrict Γ (S36.mulHom_mem hSp h h36)) :=
+    fun x y hxy => S36.mulHom_injective hSp (congrArg Subtype.val hxy)
   refine hinj.bijective_of_nat_card_le ?_
-  rw [S36.card_eq h h36, Nat.card_prod, S36.card_factA h h36, S36.card_factB h h36]
+  rw [S36.card_eq hSp h h36, Nat.card_prod, S36.card_factA hSp h h36,
+    S36.card_factB hSp h h36]
 
 theorem S36.exists_mul {γ : V ≃ₗ[ZMod 2] V} (hγ : γ ∈ Γ) :
-    ∃ α ∈ factA b, ∃ β ∈ factB b, α * β = γ := by
-  obtain ⟨⟨α, β⟩, he⟩ := (S36.codRestrict_bijective h h36).2 ⟨γ, hγ⟩
+    ∃ α ∈ factA hSp b, ∃ β ∈ factB hSp b, α * β = γ := by
+  obtain ⟨⟨α, β⟩, he⟩ := (S36.codRestrict_bijective hSp h h36).2 ⟨γ, hγ⟩
   exact ⟨α, α.2, β, β.2, congrArg Subtype.val he⟩
 
-theorem S36.normal_A : Γ ≤ Subgroup.normalizer (factA b : Set (V ≃ₗ[ZMod 2] V)) := by
-  have hconj : ∀ γ ∈ Γ, ∀ a ∈ factA b, γ * a * γ⁻¹ ∈ factA b := by
+theorem S36.normal_A : Γ ≤ Subgroup.normalizer (factA hSp b : Set (V ≃ₗ[ZMod 2] V)) := by
+  have hconj : ∀ γ ∈ Γ, ∀ a ∈ factA hSp b, γ * a * γ⁻¹ ∈ factA hSp b := by
     intro γ hγ a ha
-    obtain ⟨α, hα, β, hβ, rfl⟩ := S36.exists_mul h h36 hγ
-    have hc : β * a * β⁻¹ = a := by rw [← S36.comm ha hβ, mul_inv_cancel_right]
+    obtain ⟨α, hα, β, hβ, rfl⟩ := S36.exists_mul hSp h h36 hγ
+    have hc : β * a * β⁻¹ = a := by rw [← S36.comm hSp ha hβ, mul_inv_cancel_right]
     rw [show α * β * a * (α * β)⁻¹ = α * (β * a * β⁻¹) * α⁻¹ by group, hc]
-    exact (factA b).mul_mem ((factA b).mul_mem hα ha) ((factA b).inv_mem hα)
+    exact (factA hSp b).mul_mem ((factA hSp b).mul_mem hα ha) ((factA hSp b).inv_mem hα)
   intro γ hγ
   rw [Subgroup.mem_normalizer_iff]
   intro a
@@ -324,16 +337,16 @@ theorem S36.normal_A : Γ ≤ Subgroup.normalizer (factA b : Set (V ≃ₗ[ZMod 
   rwa [inv_inv, ← mul_assoc, ← mul_assoc, inv_mul_cancel, one_mul, mul_assoc, inv_mul_cancel,
     mul_one] at this
 
-theorem S36.normal_B : Γ ≤ Subgroup.normalizer (factB b : Set (V ≃ₗ[ZMod 2] V)) := by
-  have hconj : ∀ γ ∈ Γ, ∀ c ∈ factB b, γ * c * γ⁻¹ ∈ factB b := by
+theorem S36.normal_B : Γ ≤ Subgroup.normalizer (factB hSp b : Set (V ≃ₗ[ZMod 2] V)) := by
+  have hconj : ∀ γ ∈ Γ, ∀ c ∈ factB hSp b, γ * c * γ⁻¹ ∈ factB hSp b := by
     intro γ hγ c hc
-    obtain ⟨α, hα, β, hβ, rfl⟩ := S36.exists_mul h h36 hγ
-    have hc' : α * c * α⁻¹ = c := by rw [S36.comm hα hc, mul_inv_cancel_right]
+    obtain ⟨α, hα, β, hβ, rfl⟩ := S36.exists_mul hSp h h36 hγ
+    have hc' : α * c * α⁻¹ = c := by rw [S36.comm hSp hα hc, mul_inv_cancel_right]
     rw [show α * β * c * (α * β)⁻¹ = α * (β * c * β⁻¹) * α⁻¹ by group]
-    have hβc : β * c * β⁻¹ ∈ factB b :=
-      (factB b).mul_mem ((factB b).mul_mem hβ hc) ((factB b).inv_mem hβ)
+    have hβc : β * c * β⁻¹ ∈ factB hSp b :=
+      (factB hSp b).mul_mem ((factB hSp b).mul_mem hβ hc) ((factB hSp b).inv_mem hβ)
     rw [show α * (β * c * β⁻¹) * α⁻¹ = β * c * β⁻¹ by
-      rw [S36.comm hα hβc, mul_inv_cancel_right]]
+      rw [S36.comm hSp hα hβc, mul_inv_cancel_right]]
     exact hβc
   intro γ hγ
   rw [Subgroup.mem_normalizer_iff]
@@ -345,21 +358,22 @@ theorem S36.normal_B : Γ ≤ Subgroup.normalizer (factB b : Set (V ≃ₗ[ZMod 
 
 theorem S36.mulEquiv : Nonempty (↥Γ ≃* Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) := by
   have := finite_gl (V := V)
-  let f := (S36.mulHom (b := b)).codRestrict Γ (S36.mulHom_mem h h36)
-  have hf : Function.Bijective f := S36.codRestrict_bijective h h36
-  obtain ⟨eA⟩ := SBd.nonempty_mulEquiv_perm_three_of_card_six (S36.card_factA h h36) (by
-    obtain ⟨α, hα, β, hβ, hne⟩ := S36.nonab_A h h36
+  let f := (S36.mulHom hSp (b := b)).codRestrict Γ (S36.mulHom_mem hSp h h36)
+  have hf : Function.Bijective f := S36.codRestrict_bijective hSp h h36
+  obtain ⟨eA⟩ := SBd.nonempty_mulEquiv_perm_three_of_card_six (S36.card_factA hSp h h36) (by
+    obtain ⟨α, hα, β, hβ, hne⟩ := S36.nonab_A hSp h h36
     exact ⟨⟨α, hα⟩, ⟨β, hβ⟩, fun he => hne (congrArg Subtype.val he)⟩)
-  obtain ⟨eB⟩ := SBd.nonempty_mulEquiv_perm_three_of_card_six (S36.card_factB h h36) (by
-    obtain ⟨α, hα, β, hβ, hne⟩ := S36.nonab_B h h36
+  obtain ⟨eB⟩ := SBd.nonempty_mulEquiv_perm_three_of_card_six (S36.card_factB hSp h h36) (by
+    obtain ⟨α, hα, β, hβ, hne⟩ := S36.nonab_B hSp h h36
     exact ⟨⟨α, hα⟩, ⟨β, hβ⟩, fun he => hne (congrArg Subtype.val he)⟩)
   exact ⟨(MulEquiv.ofBijective f hf).symm.trans (MulEquiv.prodCongr eA eB)⟩
 
-theorem S36.p9_normal : Γ ≤ Subgroup.normalizer (p9Sub b : Set (V ≃ₗ[ZMod 2] V)) := by
-  have hconj : ∀ γ ∈ Γ, ∀ π ∈ p9Sub b, γ * π * γ⁻¹ ∈ p9Sub b := by
+theorem S36.p9_normal : Γ ≤ Subgroup.normalizer (p9Sub hSp b : Set (V ≃ₗ[ZMod 2] V)) := by
+  have hconj : ∀ γ ∈ Γ, ∀ π ∈ p9Sub hSp b, γ * π * γ⁻¹ ∈ p9Sub hSp b := by
     intro γ hγ π hπ
-    obtain ⟨y, hy, hyx⟩ := p9_norm (cf b γ) ((h36 _).mp (h.mem_els hγ)) (cf b π) hπ
-    obtain ⟨ρ, -, rfl⟩ := h.surj y ((h36 y).mpr (p9_sub y hy))
+    obtain ⟨y, hy, hyx⟩ :=
+      p9_norm hSp (cf b γ) ((h36 _).mp (h.mem_els hγ)) (cf b π) hπ
+    obtain ⟨ρ, -, rfl⟩ := h.surj y ((h36 y).mpr (p9_sub hSp y hy))
     have he : γ * π = ρ * γ := by
       apply cf_injective b
       rw [cf_mul, cf_mul]
@@ -377,15 +391,16 @@ theorem S36.p9_normal : Γ ≤ Subgroup.normalizer (p9Sub b : Set (V ≃ₗ[ZMod
       mul_one] at this
 
 omit h h36 in
-theorem S36.p9_comm {π ρ : V ≃ₗ[ZMod 2] V} (hπ : π ∈ p9Sub b) (hρ : ρ ∈ p9Sub b) :
+theorem S36.p9_comm {π ρ : V ≃ₗ[ZMod 2] V} (hπ : π ∈ p9Sub hSp b)
+    (hρ : ρ ∈ p9Sub hSp b) :
     π * ρ = ρ * π := by
   apply cf_injective b
   rw [cf_mul, cf_mul]
-  exact p9C_comm _ hπ _ hρ
+  exact p9C_comm hSp _ hπ _ hρ
 
 theorem S36.mem_p9 {γ : V ≃ₗ[ZMod 2] V} (hγ : γ ∈ Γ) (h1 : γ ≠ 1) (h3 : γ ^ 3 = 1) :
-    γ ∈ p9Sub b :=
-  p9_ord3 _ ((h36 _).mp (h.mem_els hγ)) ((ord3_cf b γ).mpr ⟨h1, h3⟩)
+    γ ∈ p9Sub hSp b :=
+  p9_ord3 hSp _ ((h36 _).mp (h.mem_els hγ)) ((ord3_cf b γ).mpr ⟨h1, h3⟩)
 
 end S36
 

@@ -121,7 +121,7 @@ theorem wAct_eq_one_of_fix
     wAct v0 u = 1 := by
   obtain ⟨z₀, hz₀⟩ := exists_bW_sigmaW_eq_one
   refine LinearMap.ext fun z => ?_
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   set d := wAct v0 u z - z with hd
   have horth : ∀ y ∈ sigmaPerp, bW d y = 0 := by
     intro y hy

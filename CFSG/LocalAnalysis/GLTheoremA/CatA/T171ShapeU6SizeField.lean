@@ -45,7 +45,7 @@ theorem commutator_eq_one_of_fieldType {K : Type} [Field K]
   have hfin : Module.finrank K (primaryComponent x a) = 6 := by
     rw [htop, finrank_top]
     simp
-  have hdeg : a.natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : a.natDegree = 3 := by rw [ha]; exact natDegree_X_pow_sub_C (l : K)
   have hm : Module.finrank (AdjoinRoot a) (primaryComponent x a) = 2 := by
     have h := finrank_primaryComponent x a
     rw [hfin, hdeg] at h

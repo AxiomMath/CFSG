@@ -40,10 +40,10 @@ theorem isSylowTwoOf_conjSub_cs5 [Finite Y] {X S : Subgroup Y} [X.Normal] (hS : 
     rw [Subgroup.mem_map]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance z hz y
+      exact Subgroup.Normal.conj_mem z hz y
     · intro hx
       refine ⟨y⁻¹ * x * y, ?_, by simp [mul_assoc]⟩
-      have := Subgroup.Normal.conj_mem (inferInstance : X.Normal) x hx y⁻¹
+      have := Subgroup.Normal.conj_mem x hx y⁻¹
       simpa using this
   have hconj : B6.conjSub y S = S.map (MulAut.conj y).toMonoidHom := rfl
   refine ⟨?_, ?_, ?_⟩
@@ -99,7 +99,7 @@ theorem conjSub_le_of_normal_cs5 {X P : Subgroup Y} [X.Normal] (hPX : P ≤ X) (
     B6.conjSub y P ≤ X := by
   intro z hz
   rw [B6.mem_conjSub] at hz
-  have := Subgroup.Normal.conj_mem inferInstance _ (hPX hz) y
+  have := Subgroup.Normal.conj_mem _ (hPX hz) y
   simpa [mul_assoc] using this
 
 theorem le_normalizer_inf_cs5 {W N Z : Subgroup Y} (hZW : Z ≤ W)
@@ -146,7 +146,7 @@ theorem rk1_main [Finite Y] [X.Normal] {E : Subgroup Y} {h : Y} {N : Subgroup Y}
       intro e he
       refine hR.rigidity hC fun b hb => ?_
       have h1 : e * b * e⁻¹ * b⁻¹ ∈ E ⊓ X := by
-        refine ⟨?_, X.mul_mem (Subgroup.Normal.conj_mem inferInstance b hb.1 e) (X.inv_mem hb.1)⟩
+        refine ⟨?_, X.mul_mem (Subgroup.Normal.conj_mem b hb.1 e) (X.inv_mem hb.1)⟩
         have : b * e⁻¹ * b⁻¹ ∈ E :=
           (Subgroup.mem_normalizer_iff.mp (hEB hb) e⁻¹).mp (E.inv_mem he)
         have h2 := E.mul_mem he this

@@ -48,7 +48,7 @@ theorem slFieldAut_mem_radical (σ : K ≃+* K) {A : Submodule K (Fin 3 → K)}
     ext i j
     change σ ((g : Matrix (Fin 3) (Fin 3) K) i j) - (1 : Matrix (Fin 3) (Fin 3) K) i j =
       σ ((g : Matrix (Fin 3) (Fin 3) K) i j - (1 : Matrix (Fin 3) (Fin 3) K) i j)
-    rw [map_sub, one_apply]
+    rw [map_sub, Matrix.one_apply]
     split_ifs <;> simp
   have hkey : ∀ v, N.map σ *ᵥ v = fun i => σ ((N *ᵥ fun j => σ.symm (v j)) i) := by
     intro v

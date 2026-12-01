@@ -25,7 +25,7 @@ theorem card_autOn_mQuot_sd4 {G : Type} [Group G] [Finite G] {A V : Subgroup G}
   rw [hk] at hdvd
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   unfold E3.mQuot at hm
-  rw [hi, padicValNat.prime_pow] at hm
+  rw [hi, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
   rw [hi, ← hm]
 
 theorem card_U_eq_16_sd4 {G : Type} [Group G] [Finite G] {V U : Subgroup G}
@@ -37,7 +37,7 @@ theorem card_U_eq_16_sd4 {G : Type} [Group G] [Finite G] {V U : Subgroup G}
     ((Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUV).toEquiv).symm).trans hk
   have hk4 : k = 4 := by
     unfold rk at hrk
-    rw [hc, padicValNat.prime_pow] at hrk
+    rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrk
     exact hrk
   rw [hc, hk4]
 
@@ -152,7 +152,7 @@ theorem d4_core_sd4 {G : Type} [Group G] [Finite G] {V L U B : Subgroup G} [IsMu
       omega
     rw [hB1]
     unfold E3.mQuot
-    rw [hrel, padicValNat.prime_pow]
+    rw [hrel, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ·
     obtain ⟨p, hp, q, hq, n, hn, hne⟩ := hnab
     rw [← hLUaut] at hp hq

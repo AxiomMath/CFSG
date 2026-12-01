@@ -28,8 +28,8 @@ private lemma w183_dual_heq {Γ : Type} [Group Γ] {N : Type} [AddCommGroup N]
   show Φ x (ρ g⁻¹ y) = Φ (ρ g x) y
   rw [hΦ, hΦ]
   have h := hinv g (ρ g⁻¹ y) x
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-    Module.End.one_apply] at h
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+    one_apply_eq_self] at h
   exact h.symm
 
 private lemma w183_z1_map {Γ : Type} [Group Γ] {N : Type} [AddCommGroup N]

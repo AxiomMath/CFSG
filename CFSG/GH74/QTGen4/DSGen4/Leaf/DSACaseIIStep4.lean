@@ -838,19 +838,24 @@ private theorem dss24_endgame {G : Type} [Group G] [Finite G]
   exact hne (hVcomm e (hZ1V he) f (hWV hf))
 
 
-theorem leafDSACaseIIStep4 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [DSLeaf LeafDSACaseIIQQ] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafM3] [DSLeaf LeafM4] [DSLeaf LeafBruhat] [DSLeaf LeafRankBounds] [DSLeaf LeafSylowS] : LeafDSACaseIIStep4 := by
+theorem leafDSACaseIIStep4 (hDSANoField : DSLeaf LeafDSANoField)
+    (_hDSACaseIIOmega : DSLeaf LeafDSACaseIIOmega) (_hDSACaseIIQQ : DSLeaf LeafDSACaseIIQQ)
+    (hZiStructure : DSLeaf LeafZiStructure) (hZiChief : DSLeaf LeafZiChief)
+    (hM3 : DSLeaf LeafM3) (hM4 : DSLeaf LeafM4) (hBruhat : DSLeaf LeafBruhat)
+    (hRankBounds : DSLeaf LeafRankBounds) (hSylowS : DSLeaf LeafSylowS) :
+    LeafDSACaseIIStep4 := by
   intro G _ _ L1 L2 S h c2 c1 hZle
   have hG := (Finite4.gen4 (G := G))
   have hqL1 : IsL2Quot 2 (oTwoQuot ↥L1) :=
     CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 hG h.hyp.hyp.h1 h.ns1
   have hqL2 : IsL2Quot 2 (oTwoQuot ↥L2) :=
     CFSG.GH74.QTGen4.U42.VertexGen4.isL2Quot_two_of_gen4 hG h.hyp.hyp.h2 h.ns2
-  obtain ⟨hS1eq, -, hBS⟩ := dsa_no_field h
+  obtain ⟨hS1eq, -, hBS⟩ := dsa_no_field hDSANoField h
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, hBS⟩
-  obtain ⟨-, hZZ1, hZ1Om, hZ1Oel, -, hP1Z1, -⟩ := zi_structure hZS
-  obtain ⟨hA5, hZ1eq, hZeq, hfaithZ⟩ := zi_chief hZS hqL1 c1
-  obtain ⟨hSylB, hSylP1, hQ1S⟩ := sylow_s h.hyp
-  obtain ⟨hRF, hR⟩ := rank_bounds (G := G)
+  obtain ⟨-, hZZ1, hZ1Om, hZ1Oel, -, hP1Z1, -⟩ := zi_structure hZiStructure hZS
+  obtain ⟨hA5, hZ1eq, hZeq, hfaithZ⟩ := zi_chief hZiChief hZS hqL1 c1
+  obtain ⟨hSylB, hSylP1, hQ1S⟩ := sylow_s hSylowS h.hyp
+  obtain ⟨hRF, hR⟩ := rank_bounds hRankBounds (G := G)
   have hBN2 : bigB L1 L2 S ≤ Subgroup.normalizer (L2 : Set G) :=
     (F1.bigB_le_normalizer_left h.hyp).2
   have hP1N1 : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (L1 : Set G) :=
@@ -858,15 +863,15 @@ theorem leafDSACaseIIStep4 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [
   have hZ2 : dsZi L2 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot c2
   have hBr2 : ∀ s ∈ L2 ⊔ bigB L1 L2 S, s ∉ bigB L1 L2 S → ∀ g ∈ L2 ⊔ bigB L1 L2 S,
       g ∈ bigB L1 L2 S ∨ ∃ b₁ ∈ bigB L1 L2 S, ∃ b₂ ∈ bigB L1 L2 S, g = b₁ * s * b₂ := by
-    have hb := bruhat h.hyp.symm (Or.inl hqL2)
+    have hb := bruhat hBruhat h.hyp.symm (Or.inl hqL2)
     rw [bigB_comm] at hb
     exact hb
   have hSylP2 : IsSylowTwoOf S (L2 ⊔ bigB L1 L2 S) := by
-    have := (sylow_s h.hyp.symm).2.1
+    have := (sylow_s hSylowS h.hyp.symm).2.1
     rw [bigB_comm] at this
     exact this
   have hQ2S : pCoreOf 2 (L2 ⊔ bigB L1 L2 S) ≤ S := by
-    have := (sylow_s h.hyp.symm).2.2
+    have := (sylow_s hSylowS h.hyp.symm).2.2
     rw [bigB_comm] at this
     exact this
   have hQ2eq : dsQ L2 L1 S = pCoreOf 2 (L2 ⊔ bigB L1 L2 S) := by
@@ -1179,7 +1184,7 @@ theorem leafDSACaseIIStep4 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [
     have hcardY : Y.relIndex Z1 ≤ (X ⊓ Q1).relIndex X := by
       rw [inf_eq_right.mpr hQ1X]
       exact hOff.trans hAx
-    obtain ⟨-, -, hY4⟩ := m4 hA5 hS1Syl hXS1 hq hnt hfaith bot_le hYZ1 hYc hcardY
+    obtain ⟨-, -, hY4⟩ := m4 hM4 hA5 hS1Syl hXS1 hq hnt hfaith bot_le hYZ1 hYc hcardY
     omega
   ·
     have hXeq : X = S := by
@@ -1215,7 +1220,7 @@ theorem leafDSACaseIIStep4 [DSLeaf LeafDSANoField] [DSLeaf LeafDSACaseIIOmega] [
       push Not at hlt
       have := Nat.mul_le_mul hrel (show Nat.card Y ≤ 3 by omega)
       omega
-    obtain ⟨hM3N, hM3nN⟩ := m3 hA5 hS1Syl
+    obtain ⟨hM3N, hM3nN⟩ := m3 hM3 hA5 hS1Syl
     by_cases hNat : NatSec L1 ⊥ Z1
     · obtain ⟨-, hrel4, hcomm1, hfix1, -⟩ := hM3N hNat
       rw [sup_bot_eq, Subgroup.relIndex_bot_left] at hrel4

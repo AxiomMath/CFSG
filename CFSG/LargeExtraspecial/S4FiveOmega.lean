@@ -40,19 +40,19 @@ theorem conj_mem_pointRadical {x w : U ≃ₗ[ZMod 2] U}
       show x (x⁻¹ v) = v from x.apply_symm_apply v]
   obtain ⟨hw1, hw2, hw3, hw4⟩ := hw
   refine ⟨mul_mem (mul_mem hx hw1) (inv_mem hx), ?_, fun y hy => ?_, fun v => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, show x⁻¹ (x p) = p from x.symm_apply_apply p,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, show x⁻¹ (x p) = p from x.symm_apply_apply p,
       hw2]
   · have hy' : polar q p (x⁻¹ y) = 0 := by
       rw [polar_comm, e1, polar_comm, hy]
     obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (hw3 _ hy')
     rw [Submodule.mem_span_singleton]
     refine ⟨k, ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show w (x⁻¹ y) = x⁻¹ y + k • p by rw [hk]; abel, map_add, map_smul,
       show x (x⁻¹ y) = y from x.apply_symm_apply y]
     abel
   · have h := hw4 (x⁻¹ v)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have e2 : x (w (x⁻¹ v)) - v = x (w (x⁻¹ v) - x⁻¹ v) := by
       rw [map_sub, show x (x⁻¹ v) = v from x.apply_symm_apply v]
     rw [e2, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hx, h]

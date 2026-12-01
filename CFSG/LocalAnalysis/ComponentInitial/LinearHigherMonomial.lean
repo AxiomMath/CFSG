@@ -59,7 +59,7 @@ theorem transvection_mul_transvection_mul_transvection {a b : Fin n} (hab : a �
   simp only [add_mul, mul_add, one_mul, mul_one, single_mul_single_same,
     single_mul_single_of_ne _ _ _ _ (Ne.symm hab), add_zero]
   ext r s
-  simp only [Matrix.add_apply, Matrix.sub_apply, single_apply, one_apply]
+  simp only [Matrix.add_apply, Matrix.sub_apply, single_apply, Matrix.one_apply]
   split_ifs <;> simp_all [sub_eq_add_neg]
 
 theorem reflectionMatrix_eq_single (i : ℕ) (hi : 1 ≤ i) (hin : i < n) :
@@ -68,7 +68,7 @@ theorem reflectionMatrix_eq_single (i : ℕ) (hi : 1 ≤ i) (hin : i < n) :
         single ⟨i - 1, by omega⟩ ⟨i, hin⟩ 1 + single ⟨i, hin⟩ ⟨i - 1, by omega⟩ 1 := by
   ext r s
   simp only [reflectionMatrix, of_apply, Matrix.add_apply, Matrix.sub_apply, single_apply,
-    one_apply, Fin.ext_iff]
+    Matrix.one_apply, Fin.ext_iff]
   split_ifs <;> first | (exfalso; omega) | norm_num
 
 theorem monomial_root_transport :

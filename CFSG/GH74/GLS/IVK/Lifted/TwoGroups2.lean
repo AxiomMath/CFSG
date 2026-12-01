@@ -95,7 +95,7 @@ theorem quat_centr_C (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) (u' : QuaternionGroup 
     have hC : Subgroup.centralizer ({a i} : Set (QuaternionGroup N)) = Subgroup.zpowers (a 1) := by
       apply le_antisymm
       · intro g hg
-        rw [Subgroup.mem_centralizer_singleton_iff] at hg
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
         rcases quat_cases' g with ⟨j, rfl⟩ | ⟨j, rfl⟩
         · refine ⟨(j.val : ℤ), ?_⟩
           simp only [zpow_natCast]
@@ -106,7 +106,8 @@ theorem quat_centr_C (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) (u' : QuaternionGroup 
           apply hN0
           rw [← hi]
           linear_combination h
-      · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff, a_mul_a, a_mul_a, add_comm]
+      · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, a_mul_a,
+          a_mul_a, add_comm]
     rw [hC]
     refine ⟨inferInstance, ?_⟩
     have h1 := Subgroup.card_mul_index (Subgroup.zpowers (a 1 : QuaternionGroup N))
@@ -138,7 +139,7 @@ theorem quat_centr_C (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) (u' : QuaternionGroup 
     have hC : Subgroup.centralizer ({xa i} : Set (QuaternionGroup N)) = Subgroup.zpowers (xa i) := by
       apply le_antisymm
       · intro g hg
-        rw [Subgroup.mem_centralizer_singleton_iff] at hg
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
         rcases quat_cases' g with ⟨j, rfl⟩ | ⟨j, rfl⟩
         · rw [a_mul_xa, xa_mul_a] at hg
           have h := QuaternionGroup.xa.inj hg
@@ -214,16 +215,17 @@ theorem quat_centr_core (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) {G : Type} [Group G
     ext x
     rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_inf, hC,
       Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    rw [commute_iff_eq]
     constructor
     · rintro ⟨-, h⟩
       have h1 : ι.symm x * ⟨u, hu⟩ = ⟨u, hu⟩ * ι.symm x := Subtype.ext h
       have := congrArg ι h1
-      simpa [hu'] using this
+      simpa [hu', commute_iff_eq] using this
     · intro h
       refine ⟨(ι.symm x).2, ?_⟩
       have h1 : ι.symm x * ⟨u, hu⟩ = ⟨u, hu⟩ * ι.symm x := by
         apply ι.injective
-        simpa [hu'] using h
+        simpa [hu', commute_iff_eq] using h
       exact congrArg Subtype.val h1
   refine ⟨?_, ?_⟩
   · have e1 : ↥(P ⊓ centralizer ({u} : Set G)) ≃* ↥C :=

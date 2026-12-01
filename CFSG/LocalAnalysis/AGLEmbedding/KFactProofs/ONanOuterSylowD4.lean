@@ -128,18 +128,21 @@ theorem numerator_trialityD4_factorization_lt (hp2 : p ≠ 2) {q : ℕ} (hq : 2 
     rw [h0, zero_mul] at iden'
     exact hR.2.1 iden'.symm
   have h1 := hR.2.2.1
-  rw [← iden', padicValNat.mul hb0 (by omega), ← iden, padicValNat.mul ha0 (by omega)] at h1
+  simp only [Nat.padicValNat_def] at h1
+  rw [← iden', Nat.multiplicity_mul hb0 (by omega), ← iden,
+    Nat.multiplicity_mul ha0 (by omega)] at h1
   have h2 := hE.2.2.1
+  simp only [Nat.padicValNat_def] at h2
   by_cases hpq : p ∣ q
-  · have hv := one_le_padicValNat_of_dvd (by omega : q ≠ 0) hpq
-    have hk : 2 ≤ 12 * (p - 1) * padicValNat p q := by
+  · have hv := one_le_multiplicity_of_dvd (by omega : q ≠ 0) hpq
+    have hk : 2 ≤ 12 * (p - 1) * multiplicity p q := by
       calc 2 ≤ 12 * 2 * 1 := by norm_num
-        _ ≤ 12 * (p - 1) * padicValNat p q := by
+        _ ≤ 12 * (p - 1) * multiplicity p q := by
           gcongr
           omega
     split_ifs at h1 h2 <;> omega
-  · have hkQ : 12 * (p - 1) * padicValNat p q = 0 := by
-      rw [padicValNat.eq_zero_of_not_dvd hpq]
+  · have hkQ : 12 * (p - 1) * multiplicity p q = 0 := by
+      rw [multiplicity_eq_zero_of_not_dvd hpq]
       simp
     have hcases := dvd_factor_of_dvd_numerator_trialityD4 hodd hq hpq h
     by_cases hBd : p ∣ q ^ 6 - 1

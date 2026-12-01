@@ -258,8 +258,8 @@ theorem q2_orthogonalPlus_high_of_blockChoice (hsel : Q2OmegaPlusBlockChoice)
   let AΩ : Subgroup ↥(LargeEvenOmega ⇑Φ) := σ.range
   have hcent_eq : Subgroup.centralizer ({s} : Set ↥(LargeEvenOmega ⇑Φ)) = Cc := by
     ext g
-    simp only [Cc, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype, Subtype.ext_iff, Subgroup.coe_mul]
+    simp only [Cc, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Commute,
+      SemiconjBy, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_subtype]
   have hAΩCc : AΩ ≤ Cc := by
     intro x hx
     change x ∈ σ.range at hx

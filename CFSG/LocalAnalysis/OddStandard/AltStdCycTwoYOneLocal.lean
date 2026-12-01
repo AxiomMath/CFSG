@@ -600,7 +600,8 @@ variable {G : Type*} [Group G]
 
 theorem mem_centralizer_mk_iff {H : Subgroup G} {g : G} (hg : g ∈ H) {x : H} :
     x ∈ centralizer ({⟨g, hg⟩} : Set H) ↔ (x : G) ∈ centralizer ({g} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, Subtype.ext_iff]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+    commute_iff_eq, Subtype.ext_iff]
   rfl
 
 theorem mem_centralizer_subgroupOf_iff {H M : Subgroup G} (hMH : M ≤ H) {x : H} :

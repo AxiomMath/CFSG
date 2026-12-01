@@ -40,7 +40,7 @@ theorem nonabelian_quotient_of_not_centralizes {G : Type} [Group G] {L : Subgrou
   have hcomm' : ∀ x y : L, x * y = y * x := fun x y =>
     (Subgroup.mem_center_iff.mp (hle (Subgroup.mem_top x)) y).symm
   have : IsMulCommutative L := ⟨⟨hcomm'⟩⟩
-  have : Subsingleton L := inferInstance
+  have : Subsingleton L := Group.IsPerfect.subsingleton_of_isMulCommutative
   intro y hy
   have : (⟨y, hy⟩ : L) = 1 := Subsingleton.elim _ _
   have hy1 : y = 1 := congrArg Subtype.val this

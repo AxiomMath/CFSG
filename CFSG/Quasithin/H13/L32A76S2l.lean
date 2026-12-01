@@ -33,7 +33,7 @@ theorem aut_eq_one_of_quasisimple {X : Type*} [Group X] (hX : CFSG.IsQuasisimple
         calc α (x * y) * (x * y)⁻¹ = α x * ((α y * y⁻¹) * x⁻¹) := by rw [map_mul]; group
           _ = α x * (x⁻¹ * (α y * y⁻¹)) := by rw [h1]
           _ = (α x * x⁻¹) * (α y * y⁻¹) := by group) }
-  have hker : commutator X ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator X ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   have hperf : commutator X = ⊤ := Group.isPerfect_def.mp hX.1
   refine MulEquiv.ext fun x => ?_
   have hx : x ∈ δ.ker := hker (hperf ▸ Subgroup.mem_top x)

@@ -325,7 +325,9 @@ theorem false_of_commute_of_orderOf [CharP K 3] (hK : Nat.card K = 3 ^ 13) {s g 
   obtain ⟨φ, hφ, hrange⟩ := CFSG.GH74.GLS.IVK.Proofs2.Lemma41aL3.exists_phi h2
     (CFSG.Open.StatedSL 3 K) (fun A => CFSG.Open.StatedAPI.mem_statedSL_iff) ha ha1
   have hb : ι G' ∈ φ.range := by
-    rw [hrange, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hSG]
+    rw [hrange, Subgroup.mem_centralizer_singleton_iff]
+    show ι G' * ι S' = ι S' * ι G'
+    rw [← map_mul, ← map_mul, hSG]
   obtain ⟨c, hc⟩ := hb
   have hco : orderOf c = 13 := by
     rw [← orderOf_injective φ hφ c, hc, orderOf_injective ι hι, hG']

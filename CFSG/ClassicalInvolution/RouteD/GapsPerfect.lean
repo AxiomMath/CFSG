@@ -50,12 +50,13 @@ namespace CFSG.ClassicalInvolution.RouteD.Gaps
 theorem hom_eq_one_of_perfect_of_solvable {L M : Type*} [Group L] [Group M] [Group.IsSolvable M]
     [hL : Group.IsPerfect L] (f : L →* M) : f = 1 := by
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable M).solvable
-  have hd : ∀ k, derivedSeries L k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries L k = ⊤ := by
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [derivedSeries_succ, ih]; exact hL.commutator_eq_top
-  have h1 : (derivedSeries L n).map f ≤ derivedSeries M n := map_derivedSeries_le_derivedSeries f n
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact hL.commutator_eq_top
+  have h1 : (Subgroup.derivedSeries L n).map f ≤ Subgroup.derivedSeries M n :=
+    Subgroup.map_derivedSeries_le_derivedSeries f n
   rw [hd n, hn] at h1
   ext x
   have hx : f x ∈ (⊥ : Subgroup M) := h1 ⟨x, Subgroup.mem_top x, rfl⟩

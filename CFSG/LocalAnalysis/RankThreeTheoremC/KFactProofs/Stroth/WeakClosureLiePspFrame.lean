@@ -34,7 +34,9 @@ theorem nonempty_spFrame {p : ℕ} [Fact p.Prime] (K : Type) [Field K] [Fintype 
   have hLdim : finrank K L = e := FiniteField.finrank_extension K _ e
   have hdvdL : p ^ a ∣ Nat.card L - 1 := by
     rw [hLcard]
-    exact pow_padicValNat_dvd
+    show p ^ padicValNat p (q ^ e - 1) ∣ q ^ e - 1
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd _ _
   by_cases hev : Even e
   ·
     rw [ite_eq_left hev]
@@ -60,7 +62,9 @@ theorem nonempty_spFrame {p : ℕ} [Fact p.Prime] (K : Type) [Field K] [Fintype 
         rw [hfe, pow_mul']
         ring
       rw [hfac]
-      exact pow_padicValNat_dvd
+      show p ^ padicValNat p (q ^ e - 1) ∣ q ^ e - 1
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd _ _
     obtain ⟨S₀, ρ, J₀, hS₀, hS₀dim, hρ, hJ⟩ :=
       exists_spBlock_aniso K (L := L) (f := f) hf0 (hLdim.trans hfe) (m := p ^ a) hdvd
     have hS₀e : finrank K S₀.V = e := hS₀dim.trans hLdim

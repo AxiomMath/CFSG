@@ -93,7 +93,7 @@ theorem burnsideF429_c2ab_L3 {f : ℕ} (hyp : HypF_4_4 .L3 2 f Gp M₁ M₂) (hf
   obtain ⟨φ, -, -, hzp, -⟩ := finite_field_automorphism_fixed_field_cardinality Nat.prime_two
     (le_trans (by norm_num) hf) hFcard
   have : IsCyclic (F ≃+* F) := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨φ, hzp⟩
-  obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (T.map fp)).mp inferInstance
+  obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (T.map fp)).mp inferInstance
   obtain ⟨t₀, ht₀T, rfl⟩ : σ₀ ∈ T.map fp := by rw [← hσ₀]; exact Subgroup.mem_zpowers σ₀
   have hTN : t₀ ∈ Subgroup.normalizer (((projUnitriangular 3 F).map Φ : Subgroup E) : Set E) := by
     rw [← hNp.1]
@@ -221,7 +221,7 @@ theorem burnsideF429_c2ab_Sp4 {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) (
       (QuotientGroup.eq_one_iff (MulAut.conj g)).mpr ⟨g, rfl⟩
     rw [hgk, map_mul, hg1, one_mul, map_pow, zpow_natCast]
   have : IsCyclic (T.map π) := Subgroup.isCyclic_of_le hTle
-  obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (T.map π)).mp inferInstance
+  obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (T.map π)).mp inferInstance
   obtain ⟨t₀, ht₀T, rfl⟩ : σ₀ ∈ T.map π := by rw [← hσ₀]; exact Subgroup.mem_zpowers σ₀
   obtain ⟨g, hg, k, hgk⟩ := hπform t₀ (hT.1 ht₀T)
   obtain ⟨s, t, A, B, C, D, rfl⟩ := burnsideF429_Sp_bor_decomp hg

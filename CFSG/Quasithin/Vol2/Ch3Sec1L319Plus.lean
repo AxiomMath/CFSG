@@ -57,8 +57,14 @@ theorem not_quotIso_perm_three {H U L N A : Subgroup G} (hAH : A ≤ H) (hAe : �
   have hle2 : (A ⊓ pCoreOf 2 H).relIndex A ≤ 2 :=
     (Nat.le_of_dvd Nat.card_pos hdvd).trans hrange
   have hpos : 0 < (A ⊓ pCoreOf 2 H).relIndex A := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have h4 : 2 ^ 2 ∣ (A ⊓ pCoreOf 2 H).relIndex A :=
-    (pow_dvd_pow 2 hrk).trans (pow_padicValNat_dvd (p := 2) (n := (A ⊓ pCoreOf 2 H).relIndex A))
+  have hsec : secRank A (A ⊓ pCoreOf 2 H) =
+      multiplicity 2 ((A ⊓ pCoreOf 2 H).relIndex A) := by
+    rw [show secRank A (A ⊓ pCoreOf 2 H) =
+        padicValNat 2 ((A ⊓ pCoreOf 2 H).relIndex A) from rfl, Nat.padicValNat_def]
+  have h4 : 2 ^ 2 ∣ (A ⊓ pCoreOf 2 H).relIndex A := by
+    have hp : 2 ^ 2 ∣ 2 ^ secRank A (A ⊓ pCoreOf 2 H) := pow_dvd_pow 2 hrk
+    rw [hsec] at hp
+    exact hp.trans (pow_multiplicity_dvd 2 ((A ⊓ pCoreOf 2 H).relIndex A))
   have := Nat.le_of_dvd hpos h4
   omega
 

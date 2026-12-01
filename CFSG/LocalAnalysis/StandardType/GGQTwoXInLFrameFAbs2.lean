@@ -22,7 +22,7 @@ lemma ggLin_relabel {E : Type*} [Group E] {n : ℕ}
     (P : (Fin n → ZMod 3) ≃ₗ[ZMod 3] (Fin n → ZMod 3)) (φ : MulAut E) :
     ggLin (p := 3) (ι.trans P.toAddEquiv) φ = P * ggLin (p := 3) ι φ * P⁻¹ := by
   ext v
-  simp only [ggLin_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+  simp only [ggLin_apply, mul_apply_eq_comp, LinearEquiv.coe_inv,
     LinearEquiv.coe_toAddEquiv, AddEquiv.trans_apply]
   rfl
 

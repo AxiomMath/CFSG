@@ -217,7 +217,7 @@ private lemma rho_mul_apply (ρY : Representation (ZMod 2) G Y) (a b : G) (w : Y
 private lemma rhoEquiv_one (ρY : Representation (ZMod 2) G Y) :
     (rhoEquiv ρY (1 : G) : Y →ₗ[ZMod 2] Y) = LinearMap.id := by
   ext y
-  rw [rhoEquiv_apply, map_one, Module.End.one_apply, LinearMap.id_apply]
+  rw [rhoEquiv_apply, map_one, one_apply_eq_self, LinearMap.id_apply]
 
 private lemma rhoEquiv_comp (ρY : Representation (ZMod 2) G Y) (a b : G) :
     ((rhoEquiv ρY a : Y →ₗ[ZMod 2] Y).comp (rhoEquiv ρY b : Y →ₗ[ZMod 2] Y))

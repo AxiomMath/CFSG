@@ -278,7 +278,7 @@ theorem J2Config.g1 (hG1 : KG1) {G : Type} [Group G] [Finite G] {L LB : Subgroup
       apply Subtype.ext
       simpa [d'] using hcommG
     have hh := congrArg f hcommL
-    simpa [map_mul] using hh
+    simpa [map_mul, Commute, SemiconjBy] using hh
   obtain ⟨htrans, hinv⟩ := hG1 (f d') (S'.map f) hcardmap hfdne hfdmem hcentral
   have hD' : Subgroup.zpowers d' ≤ S' := Subgroup.zpowers_le.mpr hd'S
   have hDmap : Subgroup.zpowers d' = (Subgroup.zpowers d).subgroupOf L := by

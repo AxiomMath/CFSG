@@ -108,15 +108,15 @@ theorem longRankOne_of_finrank_le (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
         exact hTx d
       · obtain ⟨d, rfl⟩ := hYconj m hm
         intro v hv
-        rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
         exact hTn _ (hTx d _ (hTn' v hv))
     | one =>
       intro v hv
-      rw [map_one, Module.End.one_apply]
+      rw [map_one, one_apply_eq_self]
       exact hv
     | mul m m' _ _ hm hm' =>
       intro v hv
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact hm _ (hm' v hv)
     | inv m _ hm =>
       intro v hv
@@ -270,7 +270,7 @@ theorem exists_longString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     refine D.fixU_eq_smul hσ ⟨hyU, hy0, hχ, hμ⟩ ?_
     intro u hu
     obtain ⟨x, hx, v, hv, rfl⟩ := D.U_eq i u hu
-    rw [map_mul, Module.End.mul_apply, hf v hv]
+    rw [map_mul, mul_apply_eq_comp, hf v hv]
     obtain ⟨d, rfl⟩ := (hXi x).mp hx
     have h := hfu d
     rwa [show σ' (uElt d) = σ (Λ (upperSL2 d)) from rfl, hΛU] at h
@@ -352,8 +352,8 @@ theorem exists_longString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
         rw [← hconj g]
         group
       change σ h (σ (Λ g) y₀) = _ • σ (Λ (dElt z)) (σ (Λ g) y₀)
-      rw [← Module.End.mul_apply, ← map_mul, e1, hdinv]
-      simp only [map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, e1, hdinv]
+      simp only [map_mul, mul_apply_eq_comp]
       rw [hχ h hh, map_smul, hχ _ (hhH z⁻¹)]
       simp only [map_smul, smul_smul]
     | zero => rw [map_zero, map_zero, smul_zero]

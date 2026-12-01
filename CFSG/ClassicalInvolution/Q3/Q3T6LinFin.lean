@@ -77,7 +77,7 @@ theorem sl2Three_derived₃_eq_bot :
 
 theorem sl2Three_isSolvable : Group.IsSolvable SL(2, ZMod 3) := by
   refine ⟨⟨3, ?_⟩⟩
-  rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_succ, derivedSeries_zero,
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero,
     ← commutator_def]
   exact sl2Three_derived₃_eq_bot
 

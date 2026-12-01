@@ -73,8 +73,8 @@ theorem isSolvable_centralizer_tor_neg_one [Finite F] (h2 : (2 : F) ≠ 0) :
     change (x : PGammaL2 F) * y = y * x
     simp only [Subgroup.coe_subtype] at hc hd
     rw [← hc, ← hd, ← map_mul, ← map_mul, mul_comm]
-  have hD1 : derivedSeries C 1 ≤ A := by
-    rw [derivedSeries_one, _root_.commutator_def, commutator_le]
+  have hD1 : Subgroup.derivedSeries C 1 ≤ A := by
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def, commutator_le]
     intro x _ y _
     obtain ⟨a, ε, hx⟩ := hmem x
     obtain ⟨b, ε', hy⟩ := hmem y
@@ -90,7 +90,7 @@ theorem isSolvable_centralizer_tor_neg_one [Finite F] (h2 : (2 : F) ≠ 0) :
       Subgroup.coe_inv, Subgroup.coe_inv, key]
     exact ⟨c, by rw [MonoidHom.comp_apply, inl_tor]⟩
   refine ⟨⟨2, ?_⟩⟩
-  rw [derivedSeries_succ, eq_bot_iff, commutator_le]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff, commutator_le]
   intro x hx y hy
   rw [mem_bot, commutatorElement_def, hA x y (hD1 hx) (hD1 hy), mul_inv_cancel_right,
     mul_inv_cancel]

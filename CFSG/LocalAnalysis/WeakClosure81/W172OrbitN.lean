@@ -32,7 +32,7 @@ theorem w172_relIndex_uOf (h : Hyp64 1 M V₀ V x) : (UOf M V x).relIndex V = 2 
     exact hne (by simpa using hbeq)
   have hb1 : b ≤ 1 := by
     unfold E3.mQuot at hmq
-    rw [hbeq, padicValNat.prime_pow] at hmq
+    rw [hbeq, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hmq
     exact hmq
   rw [hbeq, show b = 1 by omega, pow_one]
 
@@ -113,7 +113,7 @@ theorem w172_mBar_sub_one_le_rk_nOf (h : Hyp64 1 M V₀ V x) :
     change rkIdx ((UOf M V x).subgroupOf V) = 1
     rw [← E3.mQuot_eq_rkIdx]
     unfold E3.mQuot
-    rw [hindex, padicValNat_self]
+    rw [hindex, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hrkU' : rk U' + 1 = rk ↥V := by
     have := rk_add_rkIdx U'
     omega

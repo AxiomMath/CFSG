@@ -138,7 +138,7 @@ theorem short_not_commute_involution (hodd : Odd (Nat.card F)) (Fr : OddFrame Q 
     rw [e1, e2, QuadraticMap.map_smul, Fr.map_z]
     simp
   have h' := LinearEquiv.congr_fun h (Fr.vec j false)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hι_f, map_neg, hEf, map_sub, map_add, hι_f,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hι_f, map_neg, hEf, map_sub, map_add, hι_f,
     hι_z, hι_e] at h'
   have h3 : (2 : F) • Fr.z = 0 := by
     have e : (2 : F) • Fr.z = -((-(Fr.vec j false + Fr.z - Fr.vec j true)) -

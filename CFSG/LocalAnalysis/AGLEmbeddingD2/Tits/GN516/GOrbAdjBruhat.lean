@@ -267,7 +267,7 @@ theorem simple_mul_simple_ne_one {j k : Fin D.rank} (hjk : j ≠ k) :
   intro h
   have h1 : weylAction D.isFiniteType ((cs).simple k * (cs).simple j) (Pi.single j 1) =
       Pi.single j 1 := by
-    rw [h, map_one, Module.End.one_apply]
+    rw [h, map_one, one_apply_eq_self]
   rw [weylAction_mul_apply, weylAction_simple_single D.isFiniteType, map_neg,
     weylAction_simple_single_eq k j] at h1
   have h2 := congrFun h1 j
@@ -309,9 +309,11 @@ theorem cartan_eq_zero_of_mul_mem {j k : Fin D.rank} (hjk : j ≠ k)
   rcases hU with ((h | h) | h) | h
   · exact absurd (eq_of_mem_bruhatCell hct hext hC h) (simple_mul_simple_ne_one hjk)
   · have e := eq_of_mem_bruhatCell hct hext hC h
-    exact absurd (mul_right_cancel (e.trans (one_mul _).symm)) ((cs).simple_ne_one k)
+    exact absurd (mul_right_cancel (e.trans (one_mul _).symm))
+      (fun h1 => by simpa [h1] using (cs).length_simple k)
   · have e := eq_of_mem_bruhatCell hct hext hC h
-    exact absurd (mul_left_cancel (e.trans (mul_one _).symm)) ((cs).simple_ne_one j)
+    exact absurd (mul_left_cancel (e.trans (mul_one _).symm))
+      (fun h1 => by simpa [h1] using (cs).length_simple j)
   · exact cartan_eq_zero_of_simple_comm hjk (eq_of_mem_bruhatCell hct hext hC h)
 
 include hct in

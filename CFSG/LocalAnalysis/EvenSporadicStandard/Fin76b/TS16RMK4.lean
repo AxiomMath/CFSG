@@ -73,7 +73,8 @@ theorem OG_normal_conj [Finite G] {β k o : G} (hk : k ∈ centralizer ({β} : S
   unfold OG at ho ⊢
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ho
   let g : centralizer ({β} : Set G) := ⟨k, hk⟩
-  refine Subgroup.mem_map.2 ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem inferInstance x hx g, ?_⟩
+  refine Subgroup.mem_map.2 ⟨g * x * g⁻¹,
+    Subgroup.Normal.conj_mem (H := fusionOddCore ↥(centralizer ({β} : Set G))) x hx g, ?_⟩
   rfl
 
 theorem conj_mem_OG [Finite G] {β u o : G}

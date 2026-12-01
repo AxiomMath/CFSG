@@ -37,7 +37,7 @@ theorem relIndex_inf_centralizer_eq_two {G : Type*} [Group G] {S : Subgroup G} {
   obtain ⟨a, haS, hau⟩ := hex
   have hmem : ∀ s ∈ S, (s ∈ centralizer ({u} : Set G) ↔ s * u * s⁻¹ = u) := by
     intro s _
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have hconj : ∀ s ∈ S, s * z * s⁻¹ = z := by
     intro s hs
     rw [hzc s hs]
@@ -409,7 +409,7 @@ theorem l79_of_ivk412 (hII : II4_4_4_center) (h44 : Thm2.Recip.II4_44) (h412 : I
     have hfg : f g ∈ (S' : Subgroup Gs) ⊓ centralizer ({f u} : Set Gs) := by
       have hgu := Subgroup.mem_centralizer_singleton_iff.1 hg.2
       refine ⟨hfS g hg.1, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [← hf.mul g hg.1 u huS, ← hf.mul u huS g hg.1, hgu]
+      rw [commute_iff_eq, ← hf.mul g hg.1 u huS, ← hf.mul u huS g hg.1, Commute.eq hgu]
     rw [hsup] at hfg
     obtain ⟨d₁, hd₁, d₂, hd₂, hfd⟩ := mem_sup_of_commute hcomm hfg
     obtain ⟨s₁, hs₁, hfs₁⟩ := hD₁S d₁ hd₁

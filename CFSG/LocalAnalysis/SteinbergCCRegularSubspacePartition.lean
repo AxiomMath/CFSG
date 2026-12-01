@@ -28,7 +28,7 @@ theorem exists_smul_eq_of_finrank_eq_one {L : Submodule (ZMod 2) V}
     ∀ w ∈ L, ∃ c : ZMod 2, c • y = w := by
   intro w hw
   have hy0' : (⟨y, hy⟩ : L) ≠ 0 := fun h => hy0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨y, hy⟩ : L) hy0').mp hL ⟨w, hw⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨y, hy⟩ : L) hy0').mp hL ⟨w, hw⟩
   exact ⟨c, congrArg Subtype.val hc⟩
 
 theorem le_iff_mem_of_finrank_eq_one {L W : Submodule (ZMod 2) V}

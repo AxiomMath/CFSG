@@ -64,7 +64,7 @@ theorem false_of_pair (hbot : Ebar S g K ⊓ Ebar S g₁ K = ⊥) {s s' : S.O} (
       obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
       refine mem_commSpace.mpr ⟨(y : S.Qt ≃ₗ[ZMod 2] S.Qt) u, ?_⟩
       have e := congrArg (fun z : S.O => (z : S.Qt ≃ₗ[ZMod 2] S.Qt) u) hyc
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at e
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp] at e
       rw [map_sub, ← e]
     have hperpv : ∀ f ∈ Fbar S g₁ K, polar S.q v f = 0 := by
       intro f hf

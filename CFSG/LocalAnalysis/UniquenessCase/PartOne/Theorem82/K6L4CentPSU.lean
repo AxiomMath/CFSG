@@ -168,6 +168,7 @@ private lemma cent1_centralizer_eq {r : ℕ} (ζ : CubeRoot K) (h2k : (2 : K) �
       Subgroup.centralizer ({y} : Set (StatedSU 4 r K)) := by
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [commute_iff_eq, commute_iff_eq]
   rw [Subtype.ext_iff, Subtype.ext_iff]
   simp only [Subgroup.coe_mul]
   rw [hd, hy]
@@ -690,6 +691,7 @@ theorem cent2_card_su {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat.card K =
   have hcen : Subgroup.centralizer ({d} : Set (StatedSU 4 r K)) = cent2C (r := r) ζ := by
     ext g
     rw [Subgroup.mem_centralizer_singleton_iff, mem_cent2C]
+    rw [commute_iff_eq]
     rw [Subtype.ext_iff]
     simp only [Subgroup.coe_mul]
     rw [hd]
@@ -1694,6 +1696,7 @@ theorem cent4_su {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat.card K = r ^ 
   have hcen : Subgroup.centralizer ({d} : Set (StatedSU 4 r K)) = cent2C (r := r) ζ := by
     ext g
     rw [Subgroup.mem_centralizer_singleton_iff, mem_cent2C]
+    rw [commute_iff_eq]
     rw [Subtype.ext_iff]
     simp only [Subgroup.coe_mul]
     rw [hd]

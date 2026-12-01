@@ -17,21 +17,21 @@ theorem surjective_identityComponent_of_surjective_torus
     (H T : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (hT : TauCeti.torusCommHopfAlgProperty k T)
     (p : T →ₐc[k] H)
-    (hsur : Function.Surjective (TauCeti.AlgHom.mapDomain (A := k) p)) :
-    Function.Surjective (TauCeti.AlgHom.mapDomain (A := k)
+    (hsur : Function.Surjective (BialgHom.mapDomain (A := k) p)) :
+    Function.Surjective (BialgHom.mapDomain (A := k)
       ((TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H
         (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := H))).hom.hom.comp p)) := by
   classical
   let I := TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := H)
   let q : H →ₐc[k] TauCeti.FiniteTypeCommHopfAlgCat.identityComponent H :=
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom
-  change Function.Surjective (TauCeti.AlgHom.mapDomain (A := k) (q.comp p))
+  change Function.Surjective (BialgHom.mapDomain (A := k) (q.comp p))
   intro t
   let n := Nat.card (TauCeti.FiniteTypeCommHopfAlgCat.componentGroupPoints H)
   have hn : 0 < n := Nat.card_pos
   obtain ⟨d, ⟨e⟩⟩ := exists_coordinateEquiv_of_torus T hT
   let ψ : WithConv (T →ₐ[k] k) ≃* (Fin d → kˣ) :=
-    (TauCeti.AlgHom.mapDomainMulEquiv (A := k) e).trans
+    (BialgEquiv.mapDomainMulEquiv (A := k) e).trans
       (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k) (σ := Fin d))
   have hroot : ∀ i : Fin d, ∃ u : kˣ, u ^ n = ψ t i := by
     intro i
@@ -65,25 +65,25 @@ theorem surjective_identityComponent_of_surjective_torus
     exact hmem
   obtain ⟨h0, hh0⟩ := MonoidHom.mem_range.mp hrange
   refine ⟨h0, ?_⟩
-  have hq : TauCeti.AlgHom.mapDomain (A := k) q h0 = h ^ n := by
+  have hq : BialgHom.mapDomain (A := k) q h0 = h ^ n := by
     rw [← hh0]
     apply WithConv.ofConv_injective
     ext x
-    rw [TauCeti.AlgHom.mapDomain_apply_apply,
+    rw [BialgHom.mapDomain_apply_apply,
       TauCeti.CommHopfAlgCat.quotientPointsHom_apply_apply]
     have hqx : q x = (Ideal.Quotient.mkₐ k I.toIdeal) x := by
-      change (TauCeti.CommHopfAlgCat.mkQuotient H.obj I).hom x =
+      change (CommHopfAlgCat.mkQuotient H.obj I).hom x =
         (Ideal.Quotient.mkₐ k I.toIdeal) x
-      exact TauCeti.CommHopfAlgCat.mkQuotient_apply H.obj I x
+      exact CommHopfAlgCat.mkQuotient_apply H.obj I x
     rw [hqx]
   calc
-    TauCeti.AlgHom.mapDomain (A := k) (q.comp p) h0 =
-        TauCeti.AlgHom.mapDomain (A := k) p
-          (TauCeti.AlgHom.mapDomain (A := k) q h0) := by
-      rw [TauCeti.AlgHom.mapDomain_comp]
+    BialgHom.mapDomain (A := k) (q.comp p) h0 =
+        BialgHom.mapDomain (A := k) p
+          (BialgHom.mapDomain (A := k) q h0) := by
+      rw [BialgHom.mapDomain_comp]
       rfl
-    _ = TauCeti.AlgHom.mapDomain (A := k) p (h ^ n) := by rw [hq]
-    _ = (TauCeti.AlgHom.mapDomain (A := k) p h) ^ n := by rw [map_pow]
+    _ = BialgHom.mapDomain (A := k) p (h ^ n) := by rw [hq]
+    _ = (BialgHom.mapDomain (A := k) p h) ^ n := by rw [map_pow]
     _ = rt ^ n := by rw [hh]
     _ = t := hrt
 

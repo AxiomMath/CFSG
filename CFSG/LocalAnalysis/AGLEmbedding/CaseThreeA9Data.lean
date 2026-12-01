@@ -69,7 +69,7 @@ theorem mem_normalizer_closure_pair {a b g : Y}
 end Helpers
 
 theorem exists_a9DataCore_of (hL : KFactA9Local) {G : Type} [Group G] [Finite G]
-    [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R : Subgroup G}
+    {P : Sylow 3 G} {M H R : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hglob : CFSG.AGLEmbeddingD2.AGLGlobal G) (hext : D1Extremal 3 P M H R)
     (hrbar : (Rbar : Subgroup _) = (R.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore 3)))
@@ -127,11 +127,11 @@ theorem exists_a9DataCore_of (hL : KFactA9Local) {G : Type} [Group G] [Finite G]
     refine Subgroup.mem_centralizer_singleton_iff.mp ((sup_le ?_ ?_ : _ ≤
       Subgroup.centralizer {θ a9z}) hq)
     · rintro _ ⟨b, hb, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg θ (congrArg Subtype.val
         ((isMulCommutative_iff.mp isElemAbelian_a9Base.1) ⟨b, hb⟩ ⟨a9z, a9z_mem⟩))
-    · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        commute_a9σ_a9z.eq]
+    · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        ← map_mul, ← map_mul, commute_a9σ_a9z.eq]
   have hBQ' := hBQ
   rw [hrbar] at hBQ' hσQ
   obtain ⟨E₁, hE₁R, hE₁map, hE₁, hE₁card⟩ := exists_isElemAbelian_lift hp _ hO hRp hBel hBQ'

@@ -214,7 +214,7 @@ theorem le_sup_longRootGroup_of_perfect (h2 : (2 : F) ≠ 0) (hD : D * D = 1)
             (commute_plusProj hy), det_mul] }
   have hδ : ∀ x : ↥L, δ₀ x = 1 := by
     intro x
-    have hker : commutator ↥L ≤ (δ₀.toHomUnits).ker := Abelianization.commutator_subset_ker _
+    have hker : commutator ↥L ≤ (δ₀.toHomUnits).ker := Group.Abelianization.commutator_le_ker _
     rw [hL.commutator_eq_top] at hker
     have h1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top x))
     have h2' : ((δ₀.toHomUnits x : Fˣ) : F) = 1 := by rw [h1]; rfl

@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
 theorem Hyp.sec39i_A₃_le_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
-    d.A₃ ≤ d.B₆ := fun _b hb => hd.FB₃_le_B₆ hGMS (mem_sup_right (d.A₃_le_B₃ hb))
+    d.A₃ ≤ d.B₆ := fun _ hb => hd.FB₃_le_B₆ hGMS (mem_sup_right (d.A₃_le_B₃ hb))
 
 theorem Hyp.sec39i_A₃_le_D (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hF : d.F ≤ d.D) : d.A₃ ≤ d.D := by
@@ -88,7 +88,7 @@ theorem Hyp.sec39i_conj_N₁ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
   have htN : d.t ∈ normalizer (d.F : Set G) := hd.t_mem_normalizer_F
   have hx : proj d.F ⟨c, hcF⟩ ∈ HB d ⊓ centralizer ({hd.tB} : Set (Bar d.F)) := by
     refine mem_inf.2 ⟨proj_mem_bar hcFB, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hct)
   have hg : proj d.F ⟨n, hnF⟩ ∈ AB d := proj_mem_bar hn
   obtain ⟨g', hg', hact⟩ := hd.normalizes_AB hGMS _ hx _ hg
@@ -223,7 +223,7 @@ theorem Hyp.sec39i_mem_FB₃_of_two (hGMS : GMSK.GMSUnitarySharpKRankOneStatemen
             proj d.F ⟨c, hcF⟩ := by rw [this]
         _ = proj d.F ⟨c, hcF⟩ * w := by group
     · refine mem_centralizer_singleton_iff.2 ?_
-      rw [← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.1 hc.2))
   exact (mem_bar_iff le_sup_left ⟨c, hcF⟩).1 hcBB
 

@@ -285,7 +285,7 @@ theorem chain_up_id (c m ρ p q0 q1 : F) (hm : m ≠ 0) (h2p : 2 * p ^ 2 - 1 ≠
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Uc, G1, G2, Td, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first | ring1 | linear_combination (-(2 * p)) * hQ
 
 theorem chain_low_id (c m ρ p q0 q1 : F) (hm : m ≠ 0) (h2p : 2 * p ^ 2 - 1 ≠ 0) (hρ : ρ ≠ 0)
@@ -296,7 +296,7 @@ theorem chain_low_id (c m ρ p q0 q1 : F) (hm : m ≠ 0) (h2p : 2 * p ^ 2 - 1 �
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Lc, G1, G2', Td, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals first | ring1 | linear_combination (-(2 * p)) * hQ
 
 theorem mem_of_conj {G : Type*} [Group G] (Γ : Subgroup G) {D h u : G} (hD : D ∈ Γ) (hh : h ∈ Γ)
@@ -322,7 +322,7 @@ theorem upper_closure [Finite F] (hF4 : Nat.card F % 4 = 3) (c : F)
         !![s + s', c * (t + t'); t + t', s + s'] := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp
-      all_goals ring
+      ring
     rw [← e, ← Uel_add]
     exact Γ.mul_mem h h'
   · obtain ⟨d, hd⟩ : ∃ d : F, (α * (d * d) = 1 ∨ α * (d * d) = -1) := by
@@ -375,7 +375,7 @@ theorem lower_closure [Finite F] (hF4 : Nat.card F % 4 = 3) (c : F)
         !![s + s', c * (t + t'); t + t', s + s'] := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp
-      all_goals ring
+      ring
     rw [← e, ← Lel_add]
     exact Γ.mul_mem h h'
   · obtain ⟨d, hd⟩ : ∃ d : F, (α * (d * d) = 1 ∨ α * (d * d) = -1) := by

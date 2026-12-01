@@ -28,14 +28,14 @@ theorem perpCoords_perpEmbLin (b : Module.End K (Fin 1 ⊕ Fin 1 ⊕ Unit → K)
 
 theorem perpEmbLin_one : perpEmbLin (1 : Module.End K (Fin 1 ⊕ Fin 1 ⊕ Unit → K)) = 1 := by
   refine LinearMap.ext fun x => ?_
-  rw [perpEmbLin_apply, Module.End.one_apply, sub_self, map_zero, add_zero]
+  rw [perpEmbLin_apply, one_apply_eq_self, sub_self, map_zero, add_zero]
   rfl
 
 theorem perpEmbLin_mul (b b' : Module.End K (Fin 1 ⊕ Fin 1 ⊕ Unit → K)) :
     perpEmbLin (b * b') = perpEmbLin b * perpEmbLin b' := by
   refine LinearMap.ext fun x => ?_
-  rw [Module.End.mul_apply, perpEmbLin_apply b, perpCoords_perpEmbLin, perpEmbLin_apply,
-    perpEmbLin_apply, Module.End.mul_apply, add_assoc, ← map_add]
+  rw [mul_apply_eq_comp, perpEmbLin_apply b, perpCoords_perpEmbLin, perpEmbLin_apply,
+    perpEmbLin_apply, mul_apply_eq_comp, add_assoc, ← map_add]
   congr 2
   abel
 
@@ -214,21 +214,24 @@ theorem four_mul_card_ker_detSpinorNorm_le :
       orthogonalSpinorNorm_reflectionOrthogonal, orthogonalSpinorNorm_reflectionOrthogonal]
     have hu₁ : unitOfInvertible (quadOdd 1 K w₁) = 1 :=
       Units.ext (by rw [val_unitOfInvertible, hw₁, Units.val_one])
-    rw [hu₁, map_one, one_mul, TauCeti.squareClassHom_apply]
+    rw [hu₁, map_one, one_mul]
     intro h
-    have h' : TauCeti.squareClass (unitOfInvertible (quadOdd 1 K wν)) = 0 := by
-      simpa using congrArg Multiplicative.toAdd h
-    rw [TauCeti.squareClass_eq_zero_iff] at h'
-    apply hν
-    have := h'.map (Units.coeHom K)
-    rwa [Units.coeHom_apply, val_unitOfInvertible, hwν] at this
+    have h' : IsSquare (unitOfInvertible (quadOdd 1 K wν)) :=
+      (TauCeti.squareClassHom_eq_one_iff _).mp h
+    exact hν (by
+      have := h'.map (Units.coeHom K)
+      rwa [Units.coeHom_apply, val_unitOfInvertible, hwν] at this)
   have hB := two_mul_card_ker_le (θ.comp d.ker.subtype) hθ
   have hC : Nat.card (detSpinorNorm (nondegenerate_quadOdd 1 K)).ker =
       Nat.card (θ.comp d.ker.subtype).ker := by
     have hmap : (θ.comp d.ker.subtype).ker.map d.ker.subtype =
         (detSpinorNorm (nondegenerate_quadOdd 1 K)).ker := by
       ext g
-      rw [mem_map, MonoidHom.mem_ker, detSpinorNorm_apply, Prod.mk_eq_one]
+      rw [mem_map, MonoidHom.mem_ker, detSpinorNorm_apply]
+      change _ ↔ (((QuadraticMap.orthogonalDet (quadOdd 1 K) g,
+        CliffordAlgebra.orthogonalSpinorNorm (quadOdd 1 K) (nondegenerate_quadOdd 1 K) g) :
+          Kˣ × (Kˣ ⧸ Subgroup.square Kˣ)) = 1)
+      rw [Prod.mk_eq_one]
       constructor
       · rintro ⟨g', hg', rfl⟩
         exact ⟨g'.2, hg'⟩

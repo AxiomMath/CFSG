@@ -43,7 +43,7 @@ theorem eq_zero_of_diagonal_of_sq {d : ℕ} {y Δ : Module.End F (Fin d →₀ F
         ring
   have hd : ∀ a, Δ (Finsupp.single a 1) a = 0 := fun a => by
     have h1 : y (y (Finsupp.single a 1)) a = 0 := by
-      rw [← Module.End.mul_apply, hy, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
+      rw [← mul_apply_eq_comp, hy, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
     have h2 : y (Δ (Finsupp.single a 1)) a = 0 := by
       rw [hdiag a, map_smul, Finsupp.smul_apply, hyd, smul_zero]
     have h3 : Δ (y (Finsupp.single a 1)) a = 0 := by rw [happ, hyd, mul_zero]
@@ -51,7 +51,7 @@ theorem eq_zero_of_diagonal_of_sq {d : ℕ} {y Δ : Module.End F (Fin d →₀ F
         Δ (Finsupp.single a 1) a * Δ (Finsupp.single a 1) a := happ _ a
     have key : ((y + Δ) * (y + Δ)) (Finsupp.single a 1) a = 0 := by
       rw [hsq, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
-    simp only [Module.End.mul_apply, LinearMap.add_apply, map_add, Finsupp.add_apply, h1, h2, h3,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, map_add, Finsupp.add_apply, h1, h2, h3,
       h4, zero_add] at key
     exact mul_self_eq_zero.1 key
   refine LinearMap.ext fun u => Finsupp.ext fun a => ?_
@@ -165,7 +165,7 @@ theorem commute_of_conj_eq_adjMap {G Gi y : Module.End F (M F)} {s : F} (hss : s
     rw [map_sub, ← hY, ← hy]
   have hvan : ∀ z, InBlock z → adjMap F d4tSigns d4tData (s • w - s • w') z = 0 :=
     fun z hz => by
-      rw [← hΔ, LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply, hfix' z hz,
+      rw [← hΔ, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, hfix' z hz,
         hfix _ (hyb z hz), sub_self]
   have hdiag : ∀ a b, a ≠ b → (G * y * Gi - y) (Finsupp.single a 1) b = 0 := fun a b hab => by
     rw [hΔ]

@@ -44,7 +44,7 @@ theorem exists_support_of_diagonal [Finite X] {Y N L₀ F : Subgroup X} {x : X} 
   have hA : ∀ l : ↥L₀, ρ (inclusion hL₀NN l) ∈ alternatingGroup (Fin 7) := by
     intro l
     have hperf : Group.IsPerfect ↥L₀ := (Subgroup.isPerfect_iff).mpr hL₀perf
-    have h1 := Abelianization.commutator_subset_ker
+    have h1 := Group.Abelianization.commutator_le_ker
       (Perm.sign.comp (ρ.comp (inclusion hL₀NN)))
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact h1 (mem_top l)

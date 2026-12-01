@@ -192,7 +192,8 @@ theorem smul_coset_centralizer_eq_iff (t y g : G) :
     y • ((g : G) : G ⧸ centralizer ({t} : Set G)) = (g : G ⧸ centralizer ({t} : Set G)) ↔
       y ∈ centralizer ({g * t * g⁻¹} : Set G) := by
   rw [MulAction.Quotient.smul_coe, smul_eq_mul, QuotientGroup.eq, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff, show (y * g)⁻¹ * g = g⁻¹ * y⁻¹ * g by group, commute_conj_iff]
+    mem_centralizer_singleton_iff, show (y * g)⁻¹ * g = g⁻¹ * y⁻¹ * g by group,
+    commute_iff_eq, commute_conj_iff]
   constructor
   · intro h
     calc y * (g * t * g⁻¹) = y * ((g * t * g⁻¹) * y⁻¹) * y := by group

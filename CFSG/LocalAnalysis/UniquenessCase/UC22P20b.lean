@@ -114,19 +114,19 @@ theorem uc22p20b_isSolvable_quotient {X : Type} [Group X] [Finite X] (W : Subgro
   have : Finite (Subgroup X) := Finite.of_injective _ SetLike.coe_injective
   have : WellFoundedLT (Subgroup X) := Finite.to_wellFoundedLT
   obtain ⟨y, ⟨N, rfl⟩, hy⟩ := (wellFounded_lt (α := Subgroup X)).has_min
-    (Set.range fun n => derivedSeries X n) ⟨derivedSeries X 0, 0, rfl⟩
-  have hN : derivedSeries X N ≤ W := by
+    (Set.range fun n => Subgroup.derivedSeries X n) ⟨Subgroup.derivedSeries X 0, 0, rfl⟩
+  have hN : Subgroup.derivedSeries X N ≤ W := by
     refine le_trans ?_ h
     refine le_iInf fun m => ?_
-    have h1 : derivedSeries X (max m N) ≤ derivedSeries X N :=
-      derivedSeries_antitone X (le_max_right m N)
-    have h2 : derivedSeries X (max m N) ≤ derivedSeries X m :=
-      derivedSeries_antitone X (le_max_left m N)
-    have h3 : ¬ derivedSeries X (max m N) < derivedSeries X N :=
+    have h1 : Subgroup.derivedSeries X (max m N) ≤ Subgroup.derivedSeries X N :=
+      Subgroup.derivedSeries_antitone X (le_max_right m N)
+    have h2 : Subgroup.derivedSeries X (max m N) ≤ Subgroup.derivedSeries X m :=
+      Subgroup.derivedSeries_antitone X (le_max_left m N)
+    have h3 : ¬ Subgroup.derivedSeries X (max m N) < Subgroup.derivedSeries X N :=
       hy _ ⟨max m N, rfl⟩
     exact (eq_of_le_of_not_lt h1 h3).symm.le.trans h2
   refine ⟨⟨N, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective W) N]
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective W) N]
   rw [eq_bot_iff]
   rintro _ ⟨x, hx, rfl⟩
   simpa using (QuotientGroup.eq_one_iff x).2 (hN hx)

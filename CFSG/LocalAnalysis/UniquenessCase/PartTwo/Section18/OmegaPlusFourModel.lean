@@ -435,7 +435,8 @@ private theorem card_fixV_of_rkIdx_two {K : Type} [Field K] [Finite K] [CharP K 
     exact Subgroup.index_dvd_card _
   obtain ⟨k, hk_le, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hidx_dvd
   have hk2 : k = 2 := by
-    have hp : padicValNat 2 (2 ^ k) = k := padicValNat.prime_pow (p := 2) k
+    have hp : padicValNat 2 (2 ^ k) = k := by
+      rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hrk' : padicValNat 2 (fixV (Subgroup.zpowers a)).index = 2 := hrk
     rw [← hk, hrk'] at hp
     omega
@@ -483,7 +484,7 @@ theorem exists_reflection_of_rkIdx_two {K : Type} [Field K] [Finite K] [CharP K 
       simp [fixV]
     rw [htop] at hrk
     have h0 : rkIdx (⊤ : Subgroup (StdMod (Fin 2 ⊕ Fin 2) K)) = 0 := by
-      simp [rkIdx]
+      simp [rkIdx, Nat.padicValNat_def]
     rw [h0] at hrk
     exact absurd hrk (by norm_num)
   have ha2' : a * a = 1 := by rwa [pow_two] at ha2
@@ -726,20 +727,20 @@ theorem exists_orderOf_five_fix {K : Type} [Field K] [Finite K] [CharP K 2]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, hωsq]
-    all_goals try linear_combination h2
+    linear_combination h2
   have hm2b : (!![(1 : K), ω; ω, ω] : Matrix (Fin 2) (Fin 2) K) *
       !![(0 : K), 1; 1, ω] = !![ω, ω; ω, 1] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, hωsq]
     all_goals try linear_combination h2
-    all_goals try linear_combination ω * h2
+    linear_combination ω * h2
   have ha2b : (!![ω, ω; ω, (1 : K)] : Matrix (Fin 2) (Fin 2) K) *
       !![(0 : K), 1; 1, ω] = !![ω, 1; 1, (0 : K)] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, hωsq, hadd]
-    all_goals try linear_combination ω * h2
+    linear_combination ω * h2
   have hhab : (!![ω, 1; 1, (0 : K)] : Matrix (Fin 2) (Fin 2) K) *
       !![(0 : K), 1; 1, ω] = 1 := by
     ext i j
@@ -755,14 +756,14 @@ theorem exists_orderOf_five_fix {K : Type} [Field K] [Finite K] [CharP K 2]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, hωsq]
-    all_goals try linear_combination h2
+    linear_combination h2
   have ha2a2 : (!![ω, ω; ω, (1 : K)] : Matrix (Fin 2) (Fin 2) K) *
       !![ω, ω; ω, 1] = !![(0 : K), 1; 1, ω] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, hωsq, hadd]
     all_goals try linear_combination h2
-    all_goals try linear_combination ω * h2
+    all_goals linear_combination ω * h2
   have haT : (!![ω, 1; 1, (0 : K)] : Matrix (Fin 2) (Fin 2) K)ᵀ =
       !![ω, 1; 1, (0 : K)] := by
     ext i j

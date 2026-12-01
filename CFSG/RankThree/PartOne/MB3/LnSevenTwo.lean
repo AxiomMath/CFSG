@@ -91,7 +91,7 @@ theorem coe_β₃ : ((β₃ κ : SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (
 theorem mem_T₃ {A : SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2)} :
     A ∈ (T₃ : Subgroup (SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2))) ↔
       A * β₃ κ = β₃ κ * A := by
-  rw [T₃, Subgroup.mem_centralizer_singleton_iff]
+  rw [T₃, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem exists_pow_of_commute_β₃ (hκ : ∀ T : Matrix κ κ (ZMod 2), T.det = 1 → T = 1)
     {A : SpecialLinearGroup ((Fin 3 ⊕ Fin 3) ⊕ κ) (ZMod 2)} (h : A * β₃ κ = β₃ κ * A) :

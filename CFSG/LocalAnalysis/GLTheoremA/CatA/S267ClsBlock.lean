@@ -26,9 +26,9 @@ theorem conj_mem_blkSub {g : GL ι K} (hg : g ∈ isomGL β) (hgU : ∀ u ∈ U,
   obtain ⟨hhβ, hhU, hhW⟩ := hh
   refine ⟨(isomGL β).mul_mem ((isomGL β).mul_mem hg hhβ) ((isomGL β).inv_mem hg), fun u hu => ?_,
     fun w hw => ?_⟩
-  · rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hgU _ (hhU _ (symm_mem_of_forall_mem (glEquiv g) hgU hu))
-  · rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
     have hw' : (glEquiv g)⁻¹ w ∈ W := symm_mem_of_forall_mem (glEquiv g) hgW hw
     rw [hhW _ hw']
     show glEquiv g ((glEquiv g).symm w) = w
@@ -111,9 +111,9 @@ theorem comm_of_scalar_of_block (hUW : IsCompl U W) {y j : GL ι K} {c : K}
   have hv : v ∈ U ⊔ W := by rw [hUW.sup_eq_top]; exact Submodule.mem_top
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
   have e1 : glEquiv (y * j) (u + w) = c • glEquiv j u + glEquiv y w := by
-    rw [map_mul, LinearEquiv.mul_apply, map_add, hjW w hw, map_add, hy _ (hjU u hu)]
+    rw [map_mul, mul_apply_eq_comp, map_add, hjW w hw, map_add, hy _ (hjU u hu)]
   have e2 : glEquiv (j * y) (u + w) = c • glEquiv j u + glEquiv y w := by
-    rw [map_mul, LinearEquiv.mul_apply, map_add, hy u hu, map_add, map_smul,
+    rw [map_mul, mul_apply_eq_comp, map_add, hy u hu, map_add, map_smul,
       hjW _ (hyW w hw)]
   rw [e1, e2]
 
@@ -125,10 +125,10 @@ theorem comm_of_two_scalars (hUW : IsCompl U W) {z g : GL ι K} {ε₁ ε₂ : K
   have hv : v ∈ U ⊔ W := by rw [hUW.sup_eq_top]; exact Submodule.mem_top
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
   have e1 : glEquiv (g * z) (u + w) = ε₁ • glEquiv g u + ε₂ • glEquiv g w := by
-    rw [map_mul, LinearEquiv.mul_apply, map_add, hzU u hu, hzW w hw, map_add, map_smul,
+    rw [map_mul, mul_apply_eq_comp, map_add, hzU u hu, hzW w hw, map_add, map_smul,
       map_smul]
   have e2 : glEquiv (z * g) (u + w) = ε₁ • glEquiv g u + ε₂ • glEquiv g w := by
-    rw [map_mul, LinearEquiv.mul_apply, map_add, map_add, hzU _ (hgU u hu), hzW _ (hgW w hw)]
+    rw [map_mul, mul_apply_eq_comp, map_add, map_add, hzU _ (hgU u hu), hzW _ (hgW w hw)]
   rw [e1, e2]
 
 end Normalize

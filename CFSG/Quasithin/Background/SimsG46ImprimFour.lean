@@ -39,16 +39,16 @@ theorem IsTranspOn.conj (hW : Function.Injective W)
     rwa [sumPerm_inv_sumPerm hW hmap hh] at h1
   refine ⟨fun e => hd.ne (sumPerm_injective hW hmap hh e), fun x hx => ?_, fun x hx => ?_,
     fun t htp htq x hx => ?_⟩
-  · simpa only [LinearEquiv.mul_apply] using
+  · simpa only [mul_apply_eq_comp] using
       apply_mem_sumPerm hmap hh (hd.map_left _ (back hx))
-  · simpa only [LinearEquiv.mul_apply] using
+  · simpa only [mul_apply_eq_comp] using
       apply_mem_sumPerm hmap hh (hd.map_right _ (back hx))
   · have h1 : h⁻¹ x ∈ W (sumPerm W h⁻¹ t) := apply_mem_sumPerm hmap hinv hx
     have hne1 : sumPerm W h⁻¹ t ≠ p := fun e =>
       htp (by rw [← e, sumPerm_sumPerm_inv hW hmap hh])
     have hne2 : sumPerm W h⁻¹ t ≠ q := fun e =>
       htq (by rw [← e, sumPerm_sumPerm_inv hW hmap hh])
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hd.fix _ hne1 hne2 _ h1, mul_inv_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hd.fix _ hne1 hne2 _ h1, mul_inv_apply]
 
 theorem IsTranspOn.sumPerm_left (hne : ∀ i, W i ≠ ⊥) (hind : iSupIndep W)
     (hmap : ∀ g ∈ G₀, ∀ i, ∃ j, (W i).map (g : V →ₗ[F] V) = W j) (hdG : d ∈ G₀)

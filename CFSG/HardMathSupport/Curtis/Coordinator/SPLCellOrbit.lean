@@ -126,7 +126,7 @@ theorem noZeroDivisors_adjoin [Nontrivial M] {T : Set (Module.End K M)} (hT : T.
   have hb : (b : Module.End K M) = 0 := by
     ext v
     have h1 := congrArg (fun x : Algebra.adjoin K T => (x : Module.End K M) v) hab
-    simp only [Subalgebra.coe_mul, Module.End.mul_apply, Subalgebra.coe_zero,
+    simp only [Subalgebra.coe_mul, mul_apply_eq_comp, Subalgebra.coe_zero,
       LinearMap.zero_apply] at h1
     exact hinj (by rw [h1]; simp)
   exact hcon.2 (Subtype.ext hb)
@@ -180,7 +180,7 @@ variable {G : Type*} [CommGroup G]
   carrier := {g | ∀ v ∈ M, ρ g v = v}
   mul_mem' := by
     intro a b ha hb v hv
-    rw [map_mul, LinearEquiv.mul_apply, hb v hv, ha v hv]
+    rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
   one_mem' := by
     intro v hv
     simp
@@ -188,7 +188,7 @@ variable {G : Type*} [CommGroup G]
     intro a ha v hv
     have := ha v hv
     calc ρ a⁻¹ v = ρ a⁻¹ (ρ a v) := by rw [this]
-      _ = v := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+      _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 theorem mem_stabOn {ρ : G →* (V ≃ₗ[K] V)} {M : Submodule K V} {g : G} :
     g ∈ stabOn ρ M ↔ ∀ v ∈ M, ρ g v = v := Iff.rfl
@@ -285,7 +285,7 @@ theorem exists_piece (ρ : G →* (V ≃ₗ[K] V)) (z : Module.End K V)
       | zero => intro v; rfl
       | succ n ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
         rfl
     have hev : ∀ (q : K[X]) (v : M), (((aeval zM q) v : M) : V) = (aeval z q) v := by
       intro q
@@ -295,7 +295,7 @@ theorem exists_piece (ρ : G →* (V ≃ₗ[K] V)) (z : Module.End K V)
         simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hp, hq]
       | monomial n a =>
         intro v
-        simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+        simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
           Submodule.coe_smul, hpow]
     refine ⟨minpoly K zM, hirrz, minpoly.monic hint, fun v hv => ?_, fun q hq => ?_⟩
     · have := hev (minpoly K zM) ⟨v, hv⟩
@@ -438,7 +438,7 @@ theorem ρ_sumOver (ρ : G →* (V ≃ₗ[K] V)) (D : Subgroup G) {d : G} (hd : 
   refine Fintype.sum_equiv (Equiv.mulLeft d) _ _ (fun x => ?_)
   by_cases hx : x ∈ D
   · have : d * x ∈ D := D.mul_mem hd hx
-    simp [hx, this, ← LinearEquiv.mul_apply, ← map_mul]
+    simp [hx, this, ← mul_apply_eq_comp, ← map_mul]
   · have : d * x ∉ D := fun h => hx ((Subgroup.mul_mem_cancel_left D hd).1 h)
     simp [hx, this]
 
@@ -449,7 +449,7 @@ theorem ρ_sumOver_comm (ρ : G →* (V ≃ₗ[K] V)) (D : Subgroup G) (h : G) (
   refine Finset.sum_congr rfl fun g _ => ?_
   by_cases hg : g ∈ D
   · simp only [hg, ↓reduceIte]
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, mul_comm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
   · simp [hg]
 
 theorem sumOver_of_fixed (ρ : G →* (V ≃ₗ[K] V)) (D : Subgroup G) {w : V}
@@ -470,7 +470,7 @@ theorem sumOver_of_fixed (ρ : G →* (V ≃ₗ[K] V)) (D : Subgroup G) {w : V}
 theorem sum_absorb (ρ : G →* (V ≃ₗ[K] V)) (h : G) (v : V) :
     ∑ g : G, ρ g (ρ h v) = ∑ g : G, ρ g v := by
   refine Fintype.sum_equiv (Equiv.mulRight h) _ _ (fun g => ?_)
-  simp [← LinearEquiv.mul_apply, ← map_mul]
+  simp [← mul_apply_eq_comp, ← map_mul]
 
 theorem sumOver_eq_zero_of_sup (ρ : G →* (V ≃ₗ[K] V)) {D D' : Subgroup G} (hsup : D ⊔ D' = ⊤)
     {w : V} (hw' : ∀ d ∈ D', ρ d w = w) (hw : ∑ g : G, ρ g w = 0)
@@ -481,7 +481,7 @@ theorem sumOver_eq_zero_of_sup (ρ : G →* (V ≃ₗ[K] V)) {D D' : Subgroup G}
     intro g
     have hg : g ∈ D ⊔ D' := hsup ▸ Subgroup.mem_top g
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hg
-    rw [map_mul, LinearEquiv.mul_apply, hu_def, ρ_sumOver_comm, hw' z hz]
+    rw [map_mul, mul_apply_eq_comp, hu_def, ρ_sumOver_comm, hw' z hz]
     exact ρ_sumOver ρ D hy w
   have h1 : ∑ g : G, ρ g u = (Fintype.card G : K) • u := by
     simp only [hu, Finset.sum_const, Finset.card_univ, Nat.cast_smul_eq_nsmul]
@@ -528,7 +528,7 @@ theorem aeval_semilinear (σ : K →+* K) (f : V →ₛₗ[σ] V) (z : Module.En
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, ih, hz]
+      rw [pow_succ, mul_apply_eq_comp, ih, hz]
       rfl
   induction q using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, hp, hq, Polynomial.map_add]
@@ -621,7 +621,7 @@ theorem fam_comm (ρ : G →* (V ≃ₗ[K] V)) (z : Module.End K V)
   rcases hF with rfl | ⟨h, rfl⟩
   · exact (congrArg (fun F : Module.End K V => F v) (hz g).eq).symm
   · change ρ g (ρ h v) = ρ h (ρ g v)
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, mul_comm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 theorem exists_five_pieces {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr5 : 5 ≤ r)
     (hrp : ¬ r ∣ p - 1) (hpK : (p : K) ≠ 0) (hGp : ∀ g : G, g ^ p = 1)
@@ -661,7 +661,7 @@ theorem exists_five_pieces {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr5 : 5 �
       rw [LinearMap.mem_ker, hNa_apply]
       have : ∀ i : ℕ, ρ (a ^ i) (ρ a w - w) = ρ (a ^ (i + 1)) w - ρ (a ^ i) w := by
         intro i
-        rw [map_sub, ← LinearEquiv.mul_apply, ← map_mul, ← pow_succ]
+        rw [map_sub, ← mul_apply_eq_comp, ← map_mul, ← pow_succ]
       simp only [this]
       rw [Finset.sum_range_sub (fun i => ρ (a ^ i) w) p, hGp a, pow_zero, map_one]
       simp

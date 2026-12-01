@@ -46,7 +46,7 @@ theorem card_le_of_fst_mem_fixed {R₀ : Subgroup (ProjectiveSpecialUnitaryMatri
     simp only [F, Prod.mk.injEq, Subtype.mk.injEq] at hxy
     obtain ⟨h1, h2⟩ := hxy
     have h1' : (zf x).1.1 = (zf y).1.1 := by
-      rw [div_left_inj' ha] at h1
+      rw [div_left_inj₀ ha] at h1
       exact h1
     have h2' : hermitianUnipotentPSU J hJ (zf x * (w (zf x).1.1)⁻¹) =
         hermitianUnipotentPSU J hJ (zf y * (w (zf y).1.1)⁻¹) := congrArg Subtype.val h2

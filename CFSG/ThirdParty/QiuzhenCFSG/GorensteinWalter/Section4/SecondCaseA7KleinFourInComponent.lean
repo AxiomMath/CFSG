@@ -75,7 +75,7 @@ public theorem secondCase_a7_exists_kleinFour_centralizing_U_inter_E
       apply Subtype.ext
       exact Subgroup.mem_centralizer_singleton_iff.mp hxH
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg q hxcomm
+    exact (commute_iff_eq _ _).mpr (by simpa using congrArg q hxcomm)
   let eQ : (E ⧸ Z) ≃* A7 := hA7.some
   let t7 : A7 := eQ (q tE)
   have ht7 : IsInvolution t7 := by
@@ -91,9 +91,10 @@ public theorem secondCase_a7_exists_kleinFour_centralizing_U_inter_E
   have hU7cent : U7 ≤ Subgroup.centralizer ({t7} : Set A7) := by
     intro y hy
     rcases Subgroup.mem_map.mp hy with ⟨x, hx, rfl⟩
-    have hcomm := Subgroup.mem_centralizer_singleton_iff.mp (hUEbarcent hx)
+    have hcomm : Commute x (q tE) :=
+      Subgroup.mem_centralizer_singleton_iff.mp (hUEbarcent hx)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa [t7] using congrArg eQ hcomm
+    exact (commute_iff_eq _ _).mpr (by simpa [t7] using congrArg eQ hcomm.eq)
   obtain ⟨V7, hV7K, hV7cent, hV7centT⟩ :=
     aSeven_exists_kleinFour_centralizing_card_three_of_centralizes_involution
       t7 ht7 U7 hU7card hU7cent
@@ -124,7 +125,7 @@ public theorem secondCase_a7_exists_kleinFour_centralizing_U_inter_E
     change eQ (eQ.symm v) * eQ (q tE) =
       eQ (q tE) * eQ (eQ.symm v)
     rw [eQ.apply_symm_apply]
-    simpa [t7] using hvcomm
+    exact hvcomm.eq
   let T : Subgroup E := Subgroup.zpowers tE
   let A : Subgroup E := UE ⊔ T
   have hTmap : T.map q = Subgroup.zpowers (q tE) := by

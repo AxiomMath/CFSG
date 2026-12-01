@@ -509,11 +509,9 @@ theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* 
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨u, hu, rfl⟩
-      rw [← map_mul, hu, map_mul]
+      exact hu.map e.toMonoidHom
     · intro hz
-      refine ⟨e.symm z, ?_, by simp⟩
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz]
+      exact ⟨e.symm z, by simpa using hz.map e.symm.toMonoidHom, by simp⟩
   rw [← hmap, Subgroup.card_map_of_injective e.injective]
 
 variable {S : Type} [Group S] [Finite S]

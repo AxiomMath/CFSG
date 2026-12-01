@@ -70,7 +70,7 @@ theorem unpackC_eq (m : Nat) : unpackC m = unpackK m := by
   unfold unpackC unpackK
   have s : ∀ a n : Nat, Nat.shiftRight a n = a / 2 ^ n := fun a n =>
     Nat.shiftRight_eq_div_pow a n
-  rw [land15, land15, land15, land15, s, s, s] <;> rfl
+  rw [land15, land15, land15, land15, s, s, s]; rfl
 
 
 @[expose] noncomputable def cjK (P Pi A : Cols) : Cols := compK (compK Pi A) P

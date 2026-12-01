@@ -40,6 +40,19 @@ open Section1 Section5 Section6
 
 universe u
 
+private instance instDerivedSubgroupNormal {G : Type u} [Group G] :
+    (derivedSubgroup G).Normal := Subgroup.derivedSeries_normal G 1
+
+private instance instDerivedSubgroupCharacteristic {G : Type u} [Group G] :
+    (derivedSubgroup G).Characteristic := Subgroup.derivedSeries_characteristic G 1
+
+/-- `derivedSubgroup` is the first term of the derived series, i.e. the commutator subgroup.
+Recorded here so that rewriting does not have to unfold the abbreviation. -/
+private theorem derivedSubgroup_eq_commutator (G : Type u) [Group G] :
+    derivedSubgroup G = commutator G := by
+  show Subgroup.derivedSeries G 1 = commutator G
+  exact Subgroup.derivedSeries_one G
+
 private def correctionLinear
     {G : Type u} [Group G] [Finite G] (R : Subgroup G) :
     ClassFunction R →ₗ[ℂ] ClassFunction G where
@@ -497,13 +510,14 @@ private theorem map_derivedSubgroup_internalDirectProduct_eq_sup
   have hder_e :
       Subgroup.map e.toMonoidHom (derivedSubgroup (W1 × W2)) =
         derivedSubgroup W := by
-    change (derivedSeries (W1 × W2) 1).map e.toMonoidHom =
-      derivedSeries W 1
-    exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+    change (Subgroup.derivedSeries (W1 × W2) 1).map e.toMonoidHom =
+      Subgroup.derivedSeries W 1
+    exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
   have hder_prod :
       derivedSubgroup (W1 × W2) =
         (derivedSubgroup W1).prod (derivedSubgroup W2) := by
-    simpa [derivedSubgroup, derivedSeries_one] using
+    simpa only [derivedSubgroup_eq_commutator, _root_.commutator_def,
+      Subgroup.top_prod_top] using
       (Subgroup.commutator_prod_prod
         (⊤ : Subgroup W1) (⊤ : Subgroup W1)
         (⊤ : Subgroup W2) (⊤ : Subgroup W2))
@@ -637,7 +651,7 @@ private theorem FeitSibleyData.exists_exceptional_mem_derived_kernel
       exact a.property
     have hker :
         Section3.internalDirectProductLinearCharacter hprod 1 eta (a : d.Q) = 1 :=
-      Abelianization.commutator_subset_ker
+      Group.Abelianization.commutator_le_ker
         (Section3.internalDirectProductLinearCharacter hprod 1 eta) ha
     have hkerC := congrArg (fun z : ℂˣ => (z : ℂ)) hker
     simpa [phi, Section3.linearCharacterProductOverInternalDirectProduct,
@@ -758,7 +772,7 @@ private theorem
       _ = (rho g1 * rho g1⁻¹) * (rho g2 * rho g2⁻¹) := by
         simp [mul_assoc]
       _ = 1 := by simp [hg1, hg2]
-  simpa [commutator, derivedSubgroup, derivedSeries_one] using hcomm
+  simpa only [derivedSubgroup_eq_commutator] using hcomm
 
 set_option maxHeartbeats 800000 in
 private theorem FeitSibleyData.map_derivedSubgroup_Q_eq_S_of_Q1_commutative
@@ -866,12 +880,12 @@ private theorem FeitSibleyData.map_derivedSubgroup_Q_eq_S_of_Q1_commutative
     · exact Subgroup.commutator_mono d.S_le_Q d.S_le_Q
   calc
     Subgroup.map d.Q.subtype (derivedSubgroup d.Q) = ⁅d.Q, d.Q⁆ := by
-      simpa [derivedSubgroup, commutator] using
+      simpa only [derivedSubgroup_eq_commutator] using
         Subgroup.map_subtype_commutator d.Q
     _ = ⁅d.S, d.S⁆ := hcomm
     _ = Subgroup.map d.S.subtype (derivedSubgroup d.S) := by
       symm
-      simpa [derivedSubgroup, commutator] using
+      simpa only [derivedSubgroup_eq_commutator] using
         Subgroup.map_subtype_commutator d.S
 private theorem FeitSibleyData.degree_eq_relIndex_of_exceptional_derived_kernel
     {G : Type u} [Group G] [Finite G]
@@ -1986,7 +2000,7 @@ private theorem feitSibley_step1_strict_center_core
     let : C.Normal := by dsimp [C]; infer_instance
     let qAb : d.Q1 ⧸ N →* d.Q1 ⧸ C :=
       QuotientGroup.map N C (MonoidHom.id d.Q1) (by
-        simpa [C] using hNleDerived)
+        simpa [C, derivedSubgroup_eq_commutator] using hNleDerived)
     have hqAbSurj : Function.Surjective qAb := by
       intro xbar
       rcases QuotientGroup.mk'_surjective C xbar with ⟨x, rfl⟩
@@ -2077,7 +2091,7 @@ private theorem feitSibley_step1_regular_index_contradiction_core
   have hZ3leQ1 : Z3 ≤ d.Q1 := hZlt'.le
   have hQ2leQ1 : Q2 ≤ d.Q1 := hQ2leZ3.trans hZ3leQ1
   let : Group.IsNilpotent d.Q1 := d.isNilpotent_Q1_of_D_ne_bot hD
-  let : Group.IsSolvable d.Q1 := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable d.Q1 := Group.IsNilpotent.to_isSolvable
 
   let : MulDistribMulAction d.D Z3 :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer (G := d.H) d.D Z3
@@ -2857,7 +2871,7 @@ private theorem feitSibley_step2_chief_factor_contradiction_core
   let : d.Q1.Normal := d.Q1_normal
   let : Group.IsNilpotent d.S := d.S_nilpotent
   let : Group.IsNilpotent d.Q1 := d.isNilpotent_Q1_of_D_ne_bot hD
-  let : Group.IsSolvable d.Q1 := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable d.Q1 := Group.IsNilpotent.to_isSolvable
   have hSderivedLeS : feitSibleySderivedH d ≤ d.S := by
     simpa [feitSibleySderivedH] using
       Subgroup.map_subtype_le (derivedSubgroup d.S)
@@ -3117,7 +3131,7 @@ private theorem feitSibley_step2_chief_factor_contradiction_core
     simpa [hyx'] using hy
   have hderivedLt : derivedSubgroup d.S < ⊤ := by
     change commutator d.S < ⊤
-    let : Group.IsSolvable d.S := IsNilpotent.to_isSolvable
+    let : Group.IsSolvable d.S := Group.IsNilpotent.to_isSolvable
     exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := d.S)
   have hR1Slt : R1S < ⊤ := hR1SleDerived.trans_lt hderivedLt
   have hsTwo : 2 ≤ R1S.index := by
@@ -3528,7 +3542,7 @@ private theorem coherent_of_prime_power_degree_prefix_dvd_appendixIV
   have hQ : ∀ n, Q n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro S hcard hS0S hSX hScoherent
         by_cases hSXeq : S = X
         · simpa [hSXeq] using hScoherent
@@ -4596,7 +4610,7 @@ private theorem feitSibley_step3_chief_factor_contradiction_core
   let : R.Normal := hRnormal
   let : Group.IsNilpotent d.S := d.S_nilpotent
   let : Group.IsNilpotent d.Q1 := d.isNilpotent_Q1_of_D_ne_bot hD_ne_bot
-  let : Group.IsSolvable d.Q1 := IsNilpotent.to_isSolvable
+  let : Group.IsSolvable d.Q1 := Group.IsNilpotent.to_isSolvable
   have hSderivedLeS : feitSibleySderivedH d ≤ d.S := by
     simpa [feitSibleySderivedH] using
       Subgroup.map_subtype_le (derivedSubgroup d.S)
@@ -5014,7 +5028,7 @@ private theorem feitSibley_step3_chief_factor_contradiction_core
     simpa [hyx'] using hy
   have hderivedLt : derivedSubgroup d.S < ⊤ := by
     change commutator d.S < ⊤
-    let : Group.IsSolvable d.S := IsNilpotent.to_isSolvable
+    let : Group.IsSolvable d.S := Group.IsNilpotent.to_isSolvable
     exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := d.S)
   have hR1Slt : R1S < ⊤ :=
     hR1SleDerived.trans_lt hderivedLt
@@ -9580,7 +9594,7 @@ public theorem feitSibley_theorem
         infer_instance
       · let : Group.IsNilpotent d.Q1 :=
           d.isNilpotent_Q1_of_D_ne_bot hD
-        exact IsNilpotent.to_isSolvable
+        exact Group.IsNilpotent.to_isSolvable
     obtain ⟨chi, hchiChars, hchiKernel⟩ :=
       d.exists_exceptional_mem_derived_kernel chars hchars hsolvQ1
         d.internalDirectProduct_Q
@@ -9824,7 +9838,7 @@ public theorem feitSibley_theorem
           intro x
           exact hchiKernel ⟨x, hsup_le x.property⟩
         have hsolvQ1 : Group.IsSolvable d.Q1 :=
-          IsNilpotent.to_isSolvable
+          Group.IsNilpotent.to_isSolvable
         obtain ⟨chi0, hchi0Chars, hchi0KernelQderived⟩ :=
           d.exists_exceptional_mem_derived_kernel
             chars hchars hsolvQ1 d.internalDirectProduct_Q
@@ -9992,7 +10006,7 @@ public theorem feitSibley_theorem
             n ^ 2 ≤
               (Subgroup.comap (QuotientGroup.mk' N)
                 (Subgroup.center (d.Q1 ⧸ N))).index := by
-          simpa [N, e, derivedSubgroup, derivedSeries_one] using
+          simpa [N, e, derivedSubgroup, Subgroup.derivedSeries_one] using
             (irreducible_finrank_sq_le_index_prod_centerModulo_appendixIV
               e N rho hker)
         have hpsiDegree :

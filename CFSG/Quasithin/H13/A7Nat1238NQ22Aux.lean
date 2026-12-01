@@ -22,8 +22,8 @@ theorem commSub_inv (σ : Hg →* (E ≃ₗ[ZMod 2] E)) {N : Subgroup Hg} {g : H
     have h1 : σ g (σ n f - f) = σ (g * n * g⁻¹) (σ g f) - σ g f := by
       rw [map_sub]
       congr 1
-      rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        ← LinearEquiv.mul_apply (σ g⁻¹), ← map_mul, inv_mul_cancel, map_one]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp (σ g⁻¹), ← map_mul, inv_mul_cancel, map_one]
       rfl
     rw [h1]
     exact Submodule.subset_span ⟨_, hg n hn, σ g f, rfl⟩

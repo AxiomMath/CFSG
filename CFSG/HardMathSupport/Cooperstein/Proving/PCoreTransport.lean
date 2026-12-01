@@ -19,7 +19,7 @@ theorem subgroupOf_pCoreOf {p : ℕ} {A B : Subgroup Q} (hAB : A ≤ B) :
     (CFSG.pCore_map_iso p (Subgroup.subgroupOfEquivOfLe hAB)).symm
   have hpc : pCoreOf p A = (CFSG.pCore p ↥A).map A.subtype := by
     unfold pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   ext ⟨y, hy⟩
   rw [Subgroup.mem_subgroupOf, hpc, Subgroup.mem_map]
   constructor

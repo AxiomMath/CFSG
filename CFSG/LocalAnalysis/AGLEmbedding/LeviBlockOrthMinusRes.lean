@@ -120,8 +120,8 @@ theorem orthResMat_mul (ht : t ≤ r)
   refine LinearMap.ext fun u => ?_
   have hv := hh _ (isResPerp_orthResIncl ht u)
   have hw := sub_orthResIncl_mem ht hv
-  rw [Module.End.mul_apply, orthResMat_apply, orthResMat_apply, orthResMat_apply,
-    LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, orthResMat_apply, orthResMat_apply, orthResMat_apply,
+    mul_apply_eq_comp]
   set v := h (orthResIncl K A ht u)
   have hsplit : g v = g (v - orthResIncl K A ht (orthResProj K A ht v)) +
       g (orthResIncl K A ht (orthResProj K A ht v)) := by
@@ -194,7 +194,7 @@ theorem sub_mem_tailFlag_of_orthResHom_eq_one (hd : OrthCuts r d) {x : ↥(orthP
       have h2 := isResPerp_orthResIncl (K := K) (A := A) hd.last u i
       rw [Prod.fst_sub, Pi.sub_apply, h1, h2, sub_zero]
     · have h2 : orthResMat hd.last g u = u := by
-        rw [← orthResHom_apply hd x u, h1, LinearEquiv.coe_one, id]
+        rw [← orthResHom_apply hd x u, h1, FunLike.coe_one_eq_id, id]
       rw [map_sub, ← orthResMat_apply, h2, orthResProj_orthResIncl, sub_self]
   have hgw : g w - w ∈ tailFlag K A r (d (Fin.last s)) :=
     Submodule.sub_mem _ (mapsTo_of_mem_orthParab x.2 (Fin.last s) w hw) hw

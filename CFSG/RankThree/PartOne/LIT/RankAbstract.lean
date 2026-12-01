@@ -137,7 +137,7 @@ theorem mem_commSpace {x : V ≃ₗ[K] V} {w : V} : w ∈ commSpace x ↔ ∃ y,
 theorem coe_pow_eq (x : V ≃ₗ[K] V) (n : ℕ) :
     ((x ^ n : V ≃ₗ[K] V) : V →ₗ[K] V) = (x : V →ₗ[K] V) ^ n := by
   ext v
-  simp [Module.End.pow_apply, LinearEquiv.coe_pow]
+  simp [pow_apply_eq_iterate]
 
 theorem isCompl_fixedSpace_commSpace [FiniteDimensional K V] {r : ℕ} (hrK : (r : K) ≠ 0)
     {x : V ≃ₗ[K] V} (hx : x ^ r = 1) : IsCompl (fixedSpace x) (commSpace x) := by
@@ -161,7 +161,7 @@ theorem isCompl_fixedSpace_commSpace [FiniteDimensional K V] {r : ℕ} (hrK : (r
     intro i
     induction i with
     | zero => rfl
-    | succ i ih => rw [pow_succ, Module.End.mul_apply]; simpa [hfix] using ih
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp]; simpa [hfix] using ih
   have hN' : (∑ i ∈ Finset.range r, (x : V →ₗ[K] V) ^ i) v = (r : K) • v := by
     rw [LinearMap.sum_apply]
     simp [hpow, Nat.cast_smul_eq_nsmul K]
@@ -176,7 +176,7 @@ theorem map_mem_fixedSpace {x g : V ≃ₗ[K] V} (hxg : g * x = x * g) {u : V}
     (hu : u ∈ fixedSpace x) : g u ∈ fixedSpace x := by
   rw [mem_fixedSpace] at hu ⊢
   have h := LinearEquiv.congr_fun hxg u
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [← h, hu]
 
 theorem map_mem_commSpace {x g : V ≃ₗ[K] V} (hxg : g * x = x * g) {w : V}
@@ -184,7 +184,7 @@ theorem map_mem_commSpace {x g : V ≃ₗ[K] V} (hxg : g * x = x * g) {w : V}
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hw
   refine mem_commSpace.mpr ⟨g y, ?_⟩
   have h := LinearEquiv.congr_fun hxg y
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [map_sub, ← h]
 
 @[expose] def restrictAction {G : Type*} [Group G] (ρ : G →* (V ≃ₗ[K] V)) (S : Submodule K V)
@@ -354,7 +354,7 @@ theorem card_le_pow_half_of_alt {r : ℕ} (hr : r.Prime) (hrK : (r : K) ≠ 0) :
     · exfalso
       have hpos : 0 < finrank K X := by omega
       obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hpos
-      have hall := (finrank_eq_one_iff_of_nonzero' v hv).mp hn
+      have hall := (finrank_eq_one_iff_of_ne_zero' v hv).mp hn
       apply hv
       apply hB
       intro w

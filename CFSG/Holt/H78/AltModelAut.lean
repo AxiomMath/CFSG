@@ -82,7 +82,7 @@ theorem exists_eq_alternatingGroup_inf_stabilizer_of_relIndex_eq (h5 : 5 ≤ Fin
   have hrange : ψ.range = A := by
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨a, rfl⟩
-      have hc := Abelianization.commutator_subset_ker (Perm.sign.comp ψ)
+      have hc := Group.Abelianization.commutator_le_ker (Perm.sign.comp ψ)
       rw [commutator_alternatingGroup_eq_top (by rwa [Nat.card_eq_fintype_card])] at hc
       exact hc (Subgroup.mem_top a)
     · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]

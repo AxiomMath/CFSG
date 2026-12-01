@@ -33,7 +33,7 @@ theorem adFixedTangent_singleton (M : Subgroup (WithConv (A →ₐ[k] k)))
     adFixedTangent M {g} = LinearMap.ker (adTangent M hg - 1) := by
   ext D
   rw [mem_adFixedTangent_iff M (Set.singleton_subset_iff.2 hg), LinearMap.mem_ker,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · intro h
     exact h g rfl

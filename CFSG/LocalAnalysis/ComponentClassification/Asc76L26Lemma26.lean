@@ -79,7 +79,7 @@ theorem concl26_main (IH : Statement26 (Nat.card G - 1)) (h : Hyp26 S 𝒯 R) : 
     intro v hv
     rw [mem_centralizer_singleton_iff]
     rcases mem_commutingPairSubgroup.mp hv with rfl | rfl | rfl | rfl
-    · rw [one_mul, mul_one]
+    · exact Commute.one_left a
     · rfl
     · exact hat.eq.symm
     · calc a * t * a = a * (t * a) := by group

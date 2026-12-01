@@ -204,8 +204,8 @@ theorem eq_one_of_mem_cg_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (h4 : S.wid
         have e1 : ((m * c * m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w =
             (m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((c : S.Qt ≃ₗ[ZMod 2] S.Qt)
               ((m : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ w)) := by
-          rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-            LinearEquiv.mul_apply]
+          rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+            mul_apply_eq_comp]
         have e2 : (m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ w) = w :=
           (m : S.Qt ≃ₗ[ZMod 2] S.Qt).apply_symm_apply w
         calc a • v = a • (m : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by rw [hmv]

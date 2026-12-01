@@ -108,7 +108,7 @@ theorem map_transvection5 (σ : L →+* L) {i j : Fin 5} (hij : i ≠ j) (t : L)
       Matrix.SpecialLinearGroup.transvection hij (σ t) := by
   apply Subtype.ext
   ext a b
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     CFSG.LinearGroups.coe_transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply,
     map_add]
   split_ifs <;> simp
@@ -416,7 +416,7 @@ theorem eHom_ker_trivial (D : PairDatum ww) (σ : L →+* L) {q : ℕ} (hσ : �
     simp
   have hA' : ((Matrix.SpecialLinearGroup.map σ A : SL(5, L)) : Matrix (Fin 5) (Fin 5) L) =
       Matrix.scalar (Fin 5) (((u ^ q : Lˣ)) : L) := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hscalar, hσu]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hscalar, hσu]
     ext i j
     by_cases hij : i = j
     · subst hij; simp

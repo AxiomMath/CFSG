@@ -128,7 +128,7 @@ theorem eichler_pair_sq_apply (v : V) :
   have hbb := CFSG.RankThree.Literature.FSmith.polar_self_zmod2 (Q := Q) b
   have huu := CFSG.RankThree.Literature.FSmith.polar_self_zmod2 (Q := Q) u
   have hww := CFSG.RankThree.Literature.FSmith.polar_self_zmod2 (Q := Q) w
-  simp only [_root_.sq, LinearEquiv.mul_apply, CFSG.LargeExtraspecial.eichler_apply_zmod2 ha hau,
+  simp only [_root_.sq, mul_apply_eq_comp, CFSG.LargeExtraspecial.eichler_apply_zmod2 ha hau,
     CFSG.LargeExtraspecial.eichler_apply_zmod2 hb hbw, polar_add_left, polar_smul_left,
     smul_eq_mul, hba, hua, hwa, hub, hwb, hwu, haa, hbb, huu, hww, hab, hau, haw, hbu, hbw, huw]
   match_scalars <;> ring_nf <;> reduce_mod_char
@@ -169,7 +169,7 @@ theorem nonabelianSylowTwo_omegaGroup (hQ : (polarBilin Q).Nondegenerate)
     (S2.eichler_mem_omegaGroup hQ _ _) hxx hyy (k := 2) ?_ ?_
   · rw [show (2 : ℕ) ^ 2 = 2 * 2 by norm_num, pow_mul]
     ext v
-    rw [_root_.sq ((x * y) ^ 2), LinearEquiv.mul_apply, hsq, hsq]
+    rw [_root_.sq ((x * y) ^ 2), mul_apply_eq_comp, hsq, hsq]
     have hba : polar Q P₂.e P₁.e = 0 := by rw [polar_comm, hab]
     simp only [polar_add_left, polar_smul_left, smul_eq_mul, hab, hba,
       CFSG.RankThree.Literature.FSmith.polar_self_zmod2]

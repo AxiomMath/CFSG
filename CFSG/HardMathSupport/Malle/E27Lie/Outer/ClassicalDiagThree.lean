@@ -108,7 +108,7 @@ theorem det_eq_of_minpoly_three {y : GL (Fin 3) F} (c : Fˣ)
     LinearMap.det_toLin' _
   rw [hdy, hch, Module.finrank_fin_fun] at hdet
   rw [hdet]
-  simp [coeff_sub, coeff_X_pow, coeff_C]
+  simp [coeff_X_pow, coeff_C]
   ring
 
 theorem conjAut_inner_of_det_cube {A : GL (Fin 3) F} (b : F) (hb : b ≠ 0)

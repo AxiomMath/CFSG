@@ -79,6 +79,7 @@ theorem delta_normalizer_mem_scriptY3 (h : Sec17Std G A c L Y₀) {S X : Subgrou
   rw [eq_bot_iff, ← hbot]
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hSD hDN hS2
 
+omit [Finite G] in
 theorem false_of_mem_thetaComponentsIn_le {X K N : Subgroup G} (hK : K ∈ thetaComponentsIn X)
     (hKN : K ≤ N) (hN : Group.IsSolvable N) : False := by
   obtain ⟨hKX, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
@@ -94,11 +95,13 @@ theorem false_of_mem_thetaComponentsIn_le {X K N : Subgroup G} (hK : K ∈ theta
     have hQ : Nontrivial (↥(K.subgroupOf X) ⧸ aschbacherSolvableCore 3 ↥(K.subgroupOf X)) := by
       by_contra hcon
       rw [not_nontrivial_iff_subsingleton] at hcon
-      exact not_nontrivial_iff_subsingleton.mpr inferInstance hsimp.toNontrivial
+      exact (not_nontrivial_iff_subsingleton.mpr
+        (@Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel _) hcon)) hsimp.toNontrivial
     have : Nontrivial ↥(K.subgroupOf X) := by
       by_contra hcon
       rw [not_nontrivial_iff_subsingleton] at hcon
-      exact not_nontrivial_iff_subsingleton.mpr inferInstance hQ
+      exact (not_nontrivial_iff_subsingleton.mpr
+        (@Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel _) hcon)) hQ
     exact eK.symm.toEquiv.nontrivial
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := K)).ne
     hKperf.commutator_eq_top

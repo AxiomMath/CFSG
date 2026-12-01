@@ -86,7 +86,7 @@ theorem reflection_not_mem_pCore (hp : p.Prime) (M : ModData p E)
       rw [hθu, map_mul, map_mul, map_inv, hθ, MulEquiv.apply_symm_apply, ← Equiv.swap_apply_apply,
         hσa, hσb]
     rw [hconj]
-    exact Subgroup.Normal.conj_mem inferInstance _ hy _
+    exact Subgroup.Normal.conj_mem _ hy _
   obtain ⟨u₁, hu₁, hθ₁, hc₁⟩ := hall 0 1 (by decide)
   obtain ⟨u₂, hu₂, hθ₂, hc₂⟩ := hall 1 2 (by decide)
   have hprod := Subgroup.mul_mem _ hc₁ hc₂

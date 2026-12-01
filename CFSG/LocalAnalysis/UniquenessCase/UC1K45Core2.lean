@@ -159,7 +159,7 @@ theorem core2_of (hAbs : K22p.K22pAbs) (hSz1 : SimpleThreePrimeIsSz) (hSz2 : SzO
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨d, hd⟩ : ∃ d : Γ, Dbar = Subgroup.zpowers d := by
     have hcyc : IsCyclic ↥Dbar := isCyclic_of_prime_card hD
-    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Dbar).mp hcyc
+    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Dbar).mp hcyc
     exact ⟨g, hg.symm⟩
   have hdmem : d ∈ Dbar := hd ▸ Subgroup.mem_zpowers d
   have horder : orderOf d = 3 := by

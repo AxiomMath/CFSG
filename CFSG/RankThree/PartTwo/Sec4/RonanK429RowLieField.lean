@@ -166,7 +166,7 @@ theorem ker_linFix (φ : K ≃+* K) : (linFix φ).ker = scalars 3 (fixedField φ
     refine ⟨Units.map (fixedField φ).subtype.toMonoidHom c, ?_, ?_⟩
     · rw [← map_pow, hc, map_one]
     · ext i j
-      rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hgc]
+      rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hgc]
       simp only [Matrix.scalar_apply, Matrix.diagonal_apply, Units.coe_map]
       split_ifs <;> simp
 

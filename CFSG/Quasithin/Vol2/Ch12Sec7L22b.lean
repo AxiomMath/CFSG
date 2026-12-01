@@ -139,7 +139,7 @@ theorem lemma12_7_22_of (h1222 : Stmt12_2_2) (h331 : Stmt3_3_1) (h3228 : Stmt3_2
   have hM := isUniqueM_centralizer h331 h3228 h1222 hS.hyp
   have hw := (h11 G T L V t hS.toSetting1273).2.1
   have hr2 := (h10 G T L V t hS.toSetting1273).2.1.1
-  have hrk : rk ↥V = 6 := by rw [rk, hV64, padicValNat.prime_pow]
+  have hrk : rk ↥V = 6 := by rw [rk, hV64, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hV2M := centralizer_V2_le h4 hS
   suffices h234 : (wClos V 1 T ≤ Subgroup.centralizer (V : Set G) ∨
       (autOn (wClos V 1 T) V = autOn (R2 T L V) V ∧ rParam V = 3)) ∧

@@ -27,8 +27,8 @@ namespace CertificateChecks.KernelLy
 
 open CFSG.Sporadic.Ly
 
-theorem J_eq_JS [LySeed] : J = JS := by
-  change Subgroup.closure {gA, gB} = Subgroup.closure _
+theorem J_eq_JS (hseed : LySeed) : J hseed = JS := by
+  change Subgroup.closure {gA hseed, gB hseed} = Subgroup.closure _
   congr 1
   ext g
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]

@@ -53,7 +53,7 @@ theorem extLin_symm' (hπι : ∀ w, π (ι w) = w) (g : W ≃ₗ[R] W) :
     simp [extLin_apply]
   map_mul' g h := LinearEquiv.ext fun v => by
     show extLin ι π _ v = extLin ι π g (extLin ι π h v)
-    simp only [extLin_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_add, map_sub, hπι,
+    simp only [extLin_apply, LinearEquiv.coe_coe, mul_apply_eq_comp, map_add, map_sub, hπι,
       add_sub_cancel]
     abel
 
@@ -338,7 +338,7 @@ theorem tor_commute_of_mem_supp {a : Fin 3 → ZMod p} (ha : a i = 0) {g : Vs K 
     (hg : g ∈ Supp S.D {i}) : g * tor S a = tor S a * g := by
   obtain ⟨h, -, rfl⟩ := exists_extS_of_mem_supp S.D i hg
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, extS_apply, extS_apply, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, extS_apply, extS_apply, map_add,
     tor_inclS S i ha, projS_tor S i ha]
 
 variable [Module.Finite K E]

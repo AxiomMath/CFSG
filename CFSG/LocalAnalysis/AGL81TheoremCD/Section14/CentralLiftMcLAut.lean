@@ -120,7 +120,7 @@ theorem exists_conj_of_pow_three_mcl {L : Type} [Group L] [Finite L]
         ({y} : Set CFSG.Blueprint.NativeSporadic.McL)) := by
     refine Nat.card_congr (Equiv.subtypeEquiv f.toEquiv ?_)
     intro z
-    simp only [Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro h
       simpa using congrArg f h

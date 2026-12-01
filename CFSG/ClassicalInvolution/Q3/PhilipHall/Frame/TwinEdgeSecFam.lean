@@ -226,13 +226,16 @@ theorem clauses_secFamily {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (C : Su
     have hpos' : Nat.card ↥(J₁ ⊓ J₂) ≠ 0 := Nat.card_pos.ne'
     have hval : padicValNat 2 (Nat.card ↥(tightCore (J₁ ⊓ C) ⊓ tightCore (J₂ ⊓ C))) ≤
         padicValNat 2 (Nat.card ↥(J₁ ⊓ J₂)) := by
-      rw [← padicValNat_dvd_iff_le hpos']
-      exact (pow_padicValNat_dvd).trans hdvd
+      rw [Nat.padicValNat_def, Nat.padicValNat_def, ← multiplicity_dvd_iff_le hpos']
+      exact (pow_multiplicity_dvd 2 _).trans hdvd
     refine ⟨hval.trans h1, fun heq => ?_⟩
-    have h2dvd : 2 ∣ Nat.card ↥(tightCore (J₁ ⊓ C) ⊓ tightCore (J₂ ⊓ C)) :=
-      dvd_of_one_le_padicValNat heq.ge
+    have h2dvd : 2 ∣ Nat.card ↥(tightCore (J₁ ⊓ C) ⊓ tightCore (J₂ ⊓ C)) := by
+      rw [Nat.padicValNat_def] at heq
+      exact dvd_of_one_le_multiplicity heq.ge
     have hJJ1 : padicValNat 2 (Nat.card ↥(J₁ ⊓ J₂)) = 1 :=
-      le_antisymm h1 (one_le_padicValNat_of_dvd hpos' (h2dvd.trans hdvd))
+      le_antisymm h1 (by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd hpos' (h2dvd.trans hdvd))
     have hcomm := h2 hJJ1
     have hc12 : ⁅J₁, J₂⁆ ≤ J₂ := hcomm.trans (inf_le_right.trans (oddCoreOf_le_self J₂))
     have hc21 : ⁅J₂, J₁⁆ ≤ J₁ := by

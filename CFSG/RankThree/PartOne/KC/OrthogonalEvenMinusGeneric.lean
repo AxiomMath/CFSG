@@ -57,7 +57,7 @@ variable {K : Type} [Field K] {W W' : Type*} [AddCommGroup W] [Module K W] [AddC
 
 theorem transportHom_apply (e : Q.IsometryEquiv Q') (ρ' : H₀ →* (W' ≃ₗ[K] W')) (g : H₀)
     (w : W) : e.toLinearEquiv (transportHom e ρ' g w) = ρ' g (e.toLinearEquiv w) := by
-  simp [transportHom, LinearEquiv.autCongr_symm_apply_apply]
+  simp [transportHom]
 
 theorem transportHom_injective (e : Q.IsometryEquiv Q') (ρ' : H₀ →* (W' ≃ₗ[K] W'))
     (hρ : Function.Injective ρ') : Function.Injective (transportHom e ρ') := by

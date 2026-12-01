@@ -403,13 +403,13 @@ theorem finU4_fourteen_normalizer_matrix
       have hBlin1 : Blin - 1 = Matrix.toLin' (B σ - 1) := by
         apply LinearMap.ext
         intro v
-        simp only [Blin, LinearMap.sub_apply, Module.End.one_apply, Matrix.toLin'_apply,
+        simp only [Blin, LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply,
           Matrix.sub_mulVec, Matrix.one_mulVec]
       have hNlin1 : Nlin - 1 = Φs.comp ((Blin - 1).comp Φl) := by
         apply LinearMap.ext
         intro v
         show Φs (Blin (Φl v)) - v = Φs ((Blin - 1) (Φl v))
-        rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, hΦsΦl v]
+        rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, hΦsΦl v]
       rw [hNsub]
       show (LinearMap.toMatrix' (Nlin - 1)).rank = (B σ - 1).rank
       rw [show (LinearMap.toMatrix' (Nlin - 1)).rank =

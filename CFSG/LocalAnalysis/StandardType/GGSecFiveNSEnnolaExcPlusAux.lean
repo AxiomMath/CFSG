@@ -85,14 +85,14 @@ theorem ggNEE_torusAct_simple_mul_single_orth_ne (τ : Tag) {p : ℕ} [hp : Fact
 theorem ggNEE_coxeterMatrix_eq_three_of_cartan {τ : Tag} {i j : Fin τ.rank} (_hij : i ≠ j)
     (hi : τ.cartan i j = -1) (hj : τ.cartan j i = -1) :
     (coxeterMatrix (isFiniteType_cartan τ)) i j = 3 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     hi, hj]
   norm_num
 
 theorem ggNEE_coxeterMatrix_eq_two_of_cartan {τ : Tag} {i j : Fin τ.rank} (_hij : i ≠ j)
     (hi : τ.cartan i j = 0) (hj : τ.cartan j i = 0) :
     (coxeterMatrix (isFiniteType_cartan τ)) i j = 2 := by
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply,
+  simp only [CFSG.LieType.RootSystem.coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply,
     hi, hj]
   norm_num
 

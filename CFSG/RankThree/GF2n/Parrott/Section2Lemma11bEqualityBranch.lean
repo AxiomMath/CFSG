@@ -220,7 +220,7 @@ private theorem eqData_of_equalityBranch
         exact ⟨(mem_CJ.mp hx).2, Subgroup.mem_centralizer_singleton_iff.mp (mem_CJ.mp hx).1⟩
       have h1 := hJ0n.conj_mem _ hx' ⟨k, hk⟩
       rw [mem_J0sub_iff'] at h1
-      exact mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using h1.2),
+      exact mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [Commute, SemiconjBy] using h1.2),
         by simpa using h1.1⟩
     intro x
     constructor
@@ -1287,7 +1287,7 @@ private theorem no_conj_z_eq (d : EqData z σ J₀ J₁)
       calc g * (x * z) * g⁻¹ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
         _ = g * z * g⁻¹ * (g * x * g⁻¹) := h1
         _ = g * (z * x) * g⁻¹ := by group
-    simpa using h2
+    simpa [Commute, SemiconjBy] using h2
   have hB'card : Nat.card B' = 5 := by
     rw [hB'def, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hBcard]
   have hB'syl : IsSylowOf 5 B' (H z) := isSylowOf_of_card hB'H (by rw [hB'card, hH5, pow_one])

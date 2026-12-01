@@ -40,7 +40,7 @@ theorem sq_eq_kron {n : ℕ} (π : Equiv.Perm (Fin n)) (hππ : π * π = 1)
     (h : Fin n → Matrix (Fin 2) (Fin 2) K) (T : Cube n K ≃ₗ[K] Cube n K)
     (hTh : ∀ v, T v = kronMap h (permMap π v)) (v : Cube n K) :
     (T * T) v = kronMap (fun i => h i * h (π i)) v := by
-  rw [LinearEquiv.mul_apply, hTh, hTh, permMap_kron π hππ, permMap_sq π hππ]
+  rw [mul_apply_eq_comp, hTh, hTh, permMap_kron π hππ, permMap_sq π hππ]
   have : (fun i => h i * h (π i)) = h * (fun i => h (π i)) := rfl
   rw [this, kronMap_mul]
   rfl

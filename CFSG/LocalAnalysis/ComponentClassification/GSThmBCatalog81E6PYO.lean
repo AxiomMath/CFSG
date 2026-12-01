@@ -70,10 +70,11 @@ theorem p211For_Ly :
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly
   obtain ⟨-, -, hFv⟩ := p211_two_adic hp hp2 hf hJt hDJ hDsyl hbound hKt
   have h8 : 8 ≤ padicValNat 2 (Nat.card (generalizedFitting X)) := by
-    rw [hcard]
-    exact (padicValNat_dvd_iff_le (by norm_num)).1 (by norm_num)
+    rw [hcard, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (by norm_num)).1 (by norm_num)
   have h16 : 2 ^ 4 ∣ (p ^ f) ^ 2 - 1 :=
-    (pow_dvd_pow 2 (by omega : 4 ≤ padicValNat 2 ((p ^ f) ^ 2 - 1))).trans pow_padicValNat_dvd
+    (pow_dvd_pow 2 (by omega : 4 ≤ padicValNat 2 ((p ^ f) ^ 2 - 1))).trans
+      (by rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 _)
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have h1 := ordA_dvd_card_fstar hJt hJF
   rw [hcard] at h1

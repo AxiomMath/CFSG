@@ -43,9 +43,9 @@ theorem sec9t_scalar_of_commute {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V}
     have hgw : (g : V ≃ₗ[ZMod 3] V) (σ (b i)) = -σ (b i) := by
       have hcomm : σ * (g : V ≃ₗ[ZMod 3] V) = (g : V ≃ₗ[ZMod 3] V) * σ := hσ g hg
       calc (g : V ≃ₗ[ZMod 3] V) (σ (b i))
-          = ((g : V ≃ₗ[ZMod 3] V) * σ) (b i) := by rw [LinearEquiv.mul_apply]
+          = ((g : V ≃ₗ[ZMod 3] V) * σ) (b i) := by rw [mul_apply_eq_comp]
         _ = (σ * (g : V ≃ₗ[ZMod 3] V)) (b i) := by rw [hcomm]
-        _ = σ ((g : V ≃ₗ[ZMod 3] V) (b i)) := by rw [LinearEquiv.mul_apply]
+        _ = σ ((g : V ≃ₗ[ZMod 3] V) (b i)) := by rw [mul_apply_eq_comp]
         _ = σ (-(b i)) := by rw [hgi]
         _ = -σ (b i) := map_neg (σ : V →ₗ[ZMod 3] V) (b i)
     have hεj : ε j = 1 := by

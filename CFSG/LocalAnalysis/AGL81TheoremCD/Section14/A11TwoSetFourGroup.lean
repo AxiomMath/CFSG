@@ -339,11 +339,11 @@ private theorem vv2_mem_stab : vv2 ∈ a11TwoSetStab 9 10 := by
   right; constructor <;> decide
 
 private theorem vv1_cent : vv1 ∈ Subgroup.centralizer ({s0} : Set A11) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem vv2_cent : vv2 ∈ Subgroup.centralizer ({s0} : Set A11) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem conj_mem_stab {g x : A11} (hg : g ∈ a11TwoSetStab 9 10)
@@ -504,13 +504,13 @@ private theorem conj_v_data {g σ v1 v2 c1 c3 : A11}
     have h := (show Commute vv1 s0 from
       Subgroup.mem_centralizer_singleton_iff.mp vv1_cent).conj g⁻¹
     rw [hσeq]
-    simpa [MulAut.conj_apply] using h.eq
+    simpa [MulAut.conj_apply] using h
   have hv2cent : MulAut.conj g⁻¹ vv2 ∈ Subgroup.centralizer ({σ} : Set A11) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := (show Commute vv2 s0 from
       Subgroup.mem_centralizer_singleton_iff.mp vv2_cent).conj g⁻¹
     rw [hσeq]
-    simpa [MulAut.conj_apply] using h.eq
+    simpa [MulAut.conj_apply] using h
   have hv1c1 : MulAut.conj g⁻¹ vv1 * MulAut.conj g⁻¹ a0 *
       (MulAut.conj g⁻¹ vv1)⁻¹ = MulAut.conj g⁻¹ a0 := by
     have h := congrArg (MulAut.conj g⁻¹) (show vv1 * a0 * vv1⁻¹ = a0 by decide)

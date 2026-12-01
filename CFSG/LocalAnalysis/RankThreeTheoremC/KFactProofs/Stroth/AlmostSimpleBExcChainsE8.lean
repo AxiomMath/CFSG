@@ -460,8 +460,6 @@ theorem chainFactors_excE8Coat7 : chainFactors excE8Coat7 = [(2, 5), (2, 9), (14
 theorem excE8Mask_cover : ∀ i k : Fin Tag.E8.rank, k ≠ i → k ∈ maskSet .E8 (excE8Mask i) := by
   decide
 
-variable [Fintype (WeylGroup .E8)]
-
 theorem parabolicSum_E8_univ_eq (q : ℕ) :
     parabolicSum .E8 Set.univ q = (excE8Full.map fun f => geomSum f.1 f.2 q).prod := by
   rw [parabolicSum_univ, sum_length_E8]

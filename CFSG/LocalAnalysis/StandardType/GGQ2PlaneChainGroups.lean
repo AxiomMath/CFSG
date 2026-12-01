@@ -71,13 +71,13 @@ private theorem pcg_funCongrLeft_mul (t : ℕ) (σ τ : Equiv.Perm (Fin t)) :
     LinearEquiv.funCongrLeft F F (σ * τ) =
       LinearEquiv.funCongrLeft F F τ * LinearEquiv.funCongrLeft F F σ := by
   ext v i
-  simp [LinearEquiv.mul_apply, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
+  simp [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
 
 theorem swapTwist_apply {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠ 0) (hj : e j ≠ 0)
     (v : V t) (k : Fin t) :
     swapTwist t e i j v k =
       if k = i then e i * e j * v j else if k = j then e i * e j * v i else v k := by
-  rw [swapTwist, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+  rw [swapTwist, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv]
   rw [pcg_orientEquiv_symm_apply, swapEquiv_apply, pcg_orientEquiv_apply]
   by_cases hki : k = i
   · subst k
@@ -100,7 +100,7 @@ theorem forkTwist_apply {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠ 0) (hj :
     (hij : i ≠ j) (v : V t) (k : Fin t) :
     forkTwist t e i j v k =
       if k = i then -(e i * e j * v j) else if k = j then -(e i * e j * v i) else v k := by
-  simp only [forkTwist, LinearEquiv.mul_apply, negEquiv_apply, swapTwist_apply hi hj]
+  simp only [forkTwist, mul_apply_eq_comp, negEquiv_apply, swapTwist_apply hi hj]
   by_cases hki : k = i
   · subst k
     simp [hij]
@@ -126,7 +126,7 @@ private theorem pcg_swapTwist_eq {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠
       · rw [ite_eq_right hri, ite_eq_right hrj, Equiv.swap_apply_of_ne_of_ne hri hrj]
   · rw [ite_eq_right h]
     ext v r
-    simp only [LinearEquiv.mul_apply, negEquiv_apply, swapTwist_apply hi hj,
+    simp only [mul_apply_eq_comp, negEquiv_apply, swapTwist_apply hi hj,
       swapEquiv_apply]
     by_cases hri : r = i
     · subst r
@@ -189,7 +189,7 @@ theorem forkTwist_eq_swapTwist_update {t : ℕ} {e : V t} {i j : Fin t} (hi : e 
 private theorem pcg_neg_mul_neg_comm (t : ℕ) (i j : Fin t) :
     negEquiv t i * negEquiv t j = negEquiv t j * negEquiv t i := by
   ext v r
-  simp only [LinearEquiv.mul_apply, negEquiv_apply]
+  simp only [mul_apply_eq_comp, negEquiv_apply]
   by_cases hri : r = i
   · subst r
     by_cases hij : i = j
@@ -207,7 +207,7 @@ private theorem pcg_neg_mul_neg_comm (t : ℕ) (i j : Fin t) :
 theorem negEquiv_mul_self (t : ℕ) (i : Fin t) :
     negEquiv t i * negEquiv t i = 1 := by
   ext v r
-  simp only [LinearEquiv.mul_apply, negEquiv_apply]
+  simp only [mul_apply_eq_comp, negEquiv_apply]
   by_cases hri : r = i <;> simp [*]
 
 private theorem pcg_neg_pairs_mul (t : ℕ) (p q r : Fin t) :
@@ -224,7 +224,7 @@ private theorem pcg_swapTwist_mul_neg_mul {t : ℕ} {e : V t} {i j : Fin t}
     (hi : e i ≠ 0) (hj : e j ≠ 0) (hij : i ≠ j) :
     swapTwist t e i j * negEquiv t j * swapTwist t e i j = negEquiv t i := by
   ext v r
-  simp only [LinearEquiv.mul_apply, negEquiv_apply, swapTwist_apply hi hj]
+  simp only [mul_apply_eq_comp, negEquiv_apply, swapTwist_apply hi hj]
   by_cases hri : r = i
   · subst r
     simp [Ne.symm hij]
@@ -243,7 +243,7 @@ private theorem pcg_swapTwist_comm_neg {t : ℕ} {e : V t} {i j k : Fin t}
     (hi : e i ≠ 0) (hj : e j ≠ 0) (_hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j) :
     swapTwist t e i j * negEquiv t k = negEquiv t k * swapTwist t e i j := by
   ext v r
-  simp only [LinearEquiv.mul_apply, negEquiv_apply, swapTwist_apply hi hj]
+  simp only [mul_apply_eq_comp, negEquiv_apply, swapTwist_apply hi hj]
   by_cases hri : r = i
   · subst r
     simp [Ne.symm hki, Ne.symm hkj]

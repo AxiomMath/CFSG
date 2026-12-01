@@ -545,8 +545,8 @@ private theorem exists_elemAbelian_sq_of_isPGroup_exp {p : ℕ} (hp : p.Prime) {
     have hk2 : 2 ≤ k := (Nat.pow_le_pow_iff_right hp.one_lt).1 (by rw [← hk]; exact hcard)
     rw [hk]
     exact pow_dvd_pow p hk2
-  obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥H) p (n := 0) (m := 2)
-    hdvd ⊥ (by simp) (by norm_num)
+  obtain ⟨K, hKcard, -⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥H) hp (n := 2)
+    ⊤ (by simpa using hdvd)
   refine ⟨K.map H.subtype, Subgroup.map_subtype_le K, ?_, ?_⟩
   · have hKel : CFSG.Open.IsElemAbelian p K := by
       refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩

@@ -32,11 +32,11 @@ theorem map_centralizer_singleton_eq {Y : Type*} [Group Y] (e : X ≃* Y) (s : X
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map e.toMonoidHom
   · intro hz
     refine ⟨e.symm z, ?_, e.apply_symm_apply z⟩
     apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz]
+    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz.eq]
 
 theorem eq_one_of_mem_of_conj_odd {Q : Subgroup (MulAut X)} (hQ : IsPGroup 2 Q)
     {D : Subgroup X} [Finite D] (hD : Odd (Nat.card D)) {z : X} (hz : z ∈ D)

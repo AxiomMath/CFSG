@@ -276,7 +276,7 @@ theorem mem_Lgen_of_permHom_eq_one (m : ↥(H0 M Z)) (hm : permHom F m = 1) (hm2
     refine LinearMap.ext fun v => ?_
     have := LinearEquiv.congr_fun (map_mul (rhoC F) m m) v
     rw [hm2, map_one] at this
-    simp only [LinearEquiv.mul_apply, hh, LinearEquiv.coe_one, id] at this
+    simp only [mul_apply_eq_comp, hh, FunLike.coe_one_eq_id, id] at this
     simpa using this.symm
   obtain ⟨s, hs, hks⟩ := exists_sl_of_involution h hu hsq
   have hs3 : ![s 0, s 1, s 2] = s := by

@@ -37,7 +37,7 @@ theorem swapEquiv_mem_sup_even {t : ℕ} (ht : 3 ≤ t) {a c : Fin t} (hac : a �
       Finset.mem_erase.mpr ⟨hxc, Finset.mem_univ x⟩, rfl⟩)
   have heq : swapEquiv t c a = swapEquiv t c x * swapEquiv t a x * swapEquiv t c x := by
     ext v k
-    simp only [swapEquiv, LinearEquiv.mul_apply, LinearEquiv.funCongrLeft_apply,
+    simp only [swapEquiv, mul_apply_eq_comp, LinearEquiv.funCongrLeft_apply,
       LinearMap.funLeft_apply, Equiv.swap_apply_def]
     split_ifs <;> simp_all
   rw [heq]

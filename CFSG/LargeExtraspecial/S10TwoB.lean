@@ -26,7 +26,7 @@ variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
     have e : ((r * s : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w =
         (r : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) +
           ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w) := by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, map_sub]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, map_sub]
       abel
     rw [e]
     exact add_mem (apply_mem_Vt_of_mem_Rbar X.haQ hr (hsw w hw)) (hrw w hw)
@@ -53,8 +53,8 @@ theorem conj_mem_fixWstar (X : Hyp10 S g t) {r x : S.O} (hr : r ∈ Rbar S g t)
   have e : ((r * x * r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w =
       (r : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt)
         (((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) - ((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
-    rw [map_sub, apply_inv_apply_O, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [map_sub, apply_inv_apply_O, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
   rw [e]
   exact apply_mem_Vt_of_mem_Rbar X.haQ hr (hx.2 _ hw')
 

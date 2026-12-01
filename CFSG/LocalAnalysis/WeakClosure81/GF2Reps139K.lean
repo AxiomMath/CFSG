@@ -90,7 +90,7 @@ theorem Std139.lemmaK (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
   have hnt : Nontrivial (↥K' ⧸ Subgroup.center ↥K') := hK'comp.2.2.2.toNontrivial
   have hsub : Subsingleton (↥K' ⧸ Subgroup.center ↥K') := by
     rw [hK'bot]
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   exact (not_subsingleton (↥K' ⧸ Subgroup.center ↥K')) hsub
 
 theorem Std139.exists_comp139 (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1)

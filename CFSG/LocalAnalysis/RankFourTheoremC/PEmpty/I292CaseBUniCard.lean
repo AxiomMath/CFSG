@@ -78,15 +78,15 @@ theorem factorization_uFactor {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 2
       rw [hfac]
       exact Dvd.dvd.mul_left hpq _
     have hnq2 : ¬ p ∣ q ^ 2 := fun h1 => hpq0 (hp.dvd_of_dvd_pow h1)
-    have hlte := padicValNat.pow_sub_pow (p := p) hodd (x := q ^ 2) (y := 1) hq2 hdvd hnq2 hm0
+    have hlte := Nat.multiplicity_pow_sub_pow (p := p) hodd (x := q ^ 2) (y := 1) hq2 hdvd hnq2 hm0
     rw [one_pow, ← pow_mul, ← h2m] at hlte
-    rw [hlte, hfac, padicValNat.mul (by omega) (by omega),
-      padicValNat.eq_zero_of_not_dvd hpq1, zero_add, h2m,
-      padicValNat.mul (by norm_num) hm0, padicValNat.eq_zero_of_not_dvd
+    rw [hlte, hfac, Nat.multiplicity_mul (by omega) (by omega),
+      multiplicity_eq_zero_of_not_dvd hpq1, zero_add, h2m,
+      Nat.multiplicity_mul (by norm_num) hm0, multiplicity_eq_zero_of_not_dvd
         (fun h1 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h1)), zero_add]
   · rw [ite_eq_right hev]
     have hio : Odd i := Nat.not_even_iff_odd.1 hev
-    have hlte := padicValNat.pow_add_pow (p := p) hodd (x := q) (y := 1) hpq hpq0 hio
+    have hlte := Nat.multiplicity_pow_add_pow (p := p) hodd (x := q) (y := 1) hpq hpq0 hio
     rwa [one_pow] at hlte
 
 theorem sum_factorization_Icc {p : ℕ} (hp : p.Prime) (a : ℕ) :

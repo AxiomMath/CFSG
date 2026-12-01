@@ -26,11 +26,13 @@ theorem le_inSubgroup_perfectResidual_of_le {G : Type} [Group G] {P N : Subgroup
   have hP' : P.subgroupOf N ≤ ⁅P.subgroupOf N, P.subgroupOf N⁆ := by
     rw [← Subgroup.map_le_map_iff_of_injective N.subtype_injective, Subgroup.map_commutator, hmap]
     exact hP
-  have key : ∀ n, P.subgroupOf N ≤ derivedSeries N n := by
+  have key : ∀ n, P.subgroupOf N ≤ Subgroup.derivedSeries N n := by
     intro n
     induction n with
     | zero => exact le_top
-    | succ n ih => rw [derivedSeries_succ]; exact hP'.trans (Subgroup.commutator_mono ih ih)
+    | succ n ih =>
+      rw [Subgroup.derivedSeries_succ]
+      exact hP'.trans (Subgroup.commutator_mono ih ih)
   intro x hx
   exact ⟨⟨x, hPN hx⟩, (le_iInf key : P.subgroupOf N ≤ CFSG.perfectResidual N)
     (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
@@ -229,122 +231,122 @@ theorem eq_top_of_m24
   have := K₀.mul_mem k.2 (hC hc)
   simpa using this
 
-theorem om_size [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem om_size (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {j : ℕ} (hj : j < 13) :
     m24LatK.Om[j]!.lbl.size = [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 := by
-  rw [m24_Om_size j hj]
+  rw [m24_Om_size hM24Lat j hj]
   interval_cases j <;> rfl
 
-noncomputable def kgCtx [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+noncomputable def kgCtx (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     LatCtx Γ 24 (List ℕ) :=
-  m24Ctx
+  m24Ctx hM24Lat
 
-theorem kgCtx_J [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    kgCtx.J = 13 := m24_J
+theorem kgCtx_J (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (kgCtx hM24Lat).J = 13 := m24_J hM24Lat
 
 theorem orderOf_elt' {w w' : List ℕ} {p : ℕ} [Fact p.Prime] (hpow : elt w ^ p = elt w')
     (h1 : elt w' = 1) (h2 : elt w ≠ 1) : orderOf (elt w) = p :=
   orderOf_eq_prime (by rw [hpow]; exact h1) h2
 
-theorem member_lt [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem member_lt (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {j : ℕ} (hj : j < 13) :
-    memberOrTop 13 kgCtx.Y j = kgCtx.Y j :=
+    memberOrTop 13 (kgCtx hM24Lat).Y j = (kgCtx hM24Lat).Y j :=
   ite_eq_left hj
 
-theorem member_top [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    memberOrTop 13 kgCtx.Y 13 = ⊤ :=
+theorem member_top (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    memberOrTop 13 (kgCtx hM24Lat).Y 13 = ⊤ :=
   ite_eq_right (lt_irrefl 13)
 
-theorem card_member [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem card_member (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {j : ℕ} (hj : j ≤ 13) :
-    Nat.card (memberOrTop 13 kgCtx.Y j) =
+    Nat.card (memberOrTop 13 (kgCtx hM24Lat).Y j) =
       [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 * 1024 := by
-  have h := kgCtx.member_card (j := j)
-  rw [kgCtx_J] at h
+  have h := (kgCtx hM24Lat).member_card (j := j)
+  rw [kgCtx_J hM24Lat] at h
   rw [h]
-  change (if j < 13 then m24LatK.Om[j]!.lbl.size else m24Ctx.D.O.lbl.size) * 1024 = _
+  change (if j < 13 then m24LatK.Om[j]!.lbl.size else (m24Ctx hM24Lat).D.O.lbl.size) * 1024 = _
   by_cases hj' : j < 13
-  · rw [ite_eq_left hj', om_size hj']
-  · rw [ite_eq_right hj', m24_O_size]
+  · rw [ite_eq_left hj', om_size hM24Lat hj']
+  · rw [ite_eq_right hj', m24_O_size hM24Lat]
     obtain rfl : j = 13 := by omega
     rfl
 
-theorem kgCtx_S_card [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Nat.card kgCtx.S = 1024 :=
-  kgCtx.S_card
+theorem kgCtx_S_card (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Nat.card (kgCtx hM24Lat).S = 1024 :=
+  (kgCtx hM24Lat).S_card
 
-theorem kgCtx_S_sylow [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    IsSylowTwoOf kgCtx.S ⊤ := by
-  refine K1.isSylowTwoOf_top_iff.mpr ⟨kgCtx.S_isPGroup, ?_⟩
-  have h1 := Subgroup.card_mul_index kgCtx.S
-  rw [kgCtx_S_card, m24_card] at h1
-  have h2 : kgCtx.S.index = 239085 := by omega
+theorem kgCtx_S_sylow (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    IsSylowTwoOf (kgCtx hM24Lat).S ⊤ := by
+  refine K1.isSylowTwoOf_top_iff.mpr ⟨(kgCtx hM24Lat).S_isPGroup, ?_⟩
+  have h1 := Subgroup.card_mul_index (kgCtx hM24Lat).S
+  rw [kgCtx_S_card hM24Lat, m24_card] at h1
+  have h2 : (kgCtx hM24Lat).S.index = 239085 := by omega
   rw [h2]
   norm_num
 
 variable {X : Type} [Group X]
 
-theorem exists_equiv [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem exists_equiv (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (hX : Nonempty (X ≃* Γ)) {S : Subgroup X}
-    (hS : IsSylowTwoOf S ⊤) : ∃ ψ : X ≃* Γ, S.map ψ.toMonoidHom = kgCtx.S := by
+    (hS : IsSylowTwoOf S ⊤) : ∃ ψ : X ≃* Γ, S.map ψ.toMonoidHom = (kgCtx hM24Lat).S := by
   obtain ⟨e⟩ := hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp (isSylowTwoOf_map e hS)
-  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp kgCtx_S_sylow
+  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp (kgCtx_S_sylow hM24Lat)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
-  have hST : kgCtx.S = (S.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom :=
+  have hST : (kgCtx hM24Lat).S = (S.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom :=
     (congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg).symm
   refine ⟨e.trans (MulAut.conj g), ?_⟩
   rw [hST, Subgroup.map_map]
   rfl
 
-theorem card_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem card_S (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (ψ : X ≃* Γ) {S : Subgroup X}
-    (hψ : S.map ψ.toMonoidHom = kgCtx.S) : Nat.card S = 1024 := by
-  rw [← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hψ, kgCtx_S_card]
+    (hψ : S.map ψ.toMonoidHom = (kgCtx hM24Lat).S) : Nat.card S = 1024 := by
+  rw [← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hψ, kgCtx_S_card hM24Lat]
 
-theorem exists_member_map [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem exists_member_map (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (ψ : X ≃* Γ) {S Z : Subgroup X}
-    (hψ : S.map ψ.toMonoidHom = kgCtx.S) (hSZ : S ≤ Z) :
-    ∃ j ≤ 13, Z.map ψ.toMonoidHom = memberOrTop 13 kgCtx.Y j ∧
+    (hψ : S.map ψ.toMonoidHom = (kgCtx hM24Lat).S) (hSZ : S ≤ Z) :
+    ∃ j ≤ 13, Z.map ψ.toMonoidHom = memberOrTop 13 (kgCtx hM24Lat).Y j ∧
       Nat.card Z = [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 * 1024 := by
-  obtain ⟨j, hj, h⟩ := kgCtx.complete (Z.map ψ.toMonoidHom) (by
+  obtain ⟨j, hj, h⟩ := (kgCtx hM24Lat).complete (Z.map ψ.toMonoidHom) (by
     rw [← hψ]; exact Subgroup.map_mono hSZ)
-  rw [kgCtx_J] at hj h
+  rw [kgCtx_J hM24Lat] at hj h
   refine ⟨j, hj, h, ?_⟩
-  rw [← card_member hj, ← h]
+  rw [← card_member hM24Lat hj, ← h]
   exact (Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective).symm
 
-theorem map_N [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem map_N (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (ψ : X ≃* Γ) {S N D : Subgroup X}
-    (hψ : S.map ψ.toMonoidHom = kgCtx.S) (hc : Config63 S N D) :
-    N.map ψ.toMonoidHom = kgCtx.Y 2 := by
+    (hψ : S.map ψ.toMonoidHom = (kgCtx hM24Lat).S) (hc : Config63 S N D) :
+    N.map ψ.toMonoidHom = (kgCtx hM24Lat).Y 2 := by
   obtain ⟨hSD, hDN, hNc, -, -⟩ := hc
-  obtain ⟨j, hj, h, hcard⟩ := exists_member_map ψ hψ (hSD.trans hDN)
-  rw [hNc, card_S ψ hψ] at hcard
+  obtain ⟨j, hj, h, hcard⟩ := exists_member_map hM24Lat ψ hψ (hSD.trans hDN)
+  rw [hNc, card_S hM24Lat ψ hψ] at hcard
   rw [h]
-  interval_cases j <;> first | (simp at hcard; done) | exact member_lt (by norm_num)
+  interval_cases j <;> first | (simp at hcard; done) | exact member_lt hM24Lat (by norm_num)
 
-theorem pCoreOf_eq [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem pCoreOf_eq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     [Finite X] (ψ : X ≃* Γ)
-    {S N D : Subgroup X} (hS : IsSylowTwoOf S ⊤) (hψ : S.map ψ.toMonoidHom = kgCtx.S)
-    (hc : Config63 S N D) {Q : Subgroup Γ} (hQc : Nat.card Q = 64) (hQY : Q ≤ kgCtx.Y 2)
-    (hQN : kgCtx.Y 2 ≤ Subgroup.normalizer (Q : Set Γ)) :
+    {S N D : Subgroup X} (hS : IsSylowTwoOf S ⊤) (hψ : S.map ψ.toMonoidHom = (kgCtx hM24Lat).S)
+    (hc : Config63 S N D) {Q : Subgroup Γ} (hQc : Nat.card Q = 64) (hQY : Q ≤ (kgCtx hM24Lat).Y 2)
+    (hQN : (kgCtx hM24Lat).Y 2 ≤ Subgroup.normalizer (Q : Set Γ)) :
     pCoreOf 2 N = Q.comap ψ.toMonoidHom := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN2 := map_N ψ hψ hc
+  have hN2 := map_N hM24Lat ψ hψ hc
   have hSN : S ≤ N := hc.1.trans hc.2.1
-  have hNc : Nat.card N = 64512 := by rw [hc.2.2.1, card_S ψ hψ]
+  have hNc : Nat.card N = 64512 := by rw [hc.2.2.1, card_S hM24Lat ψ hψ]
   have hcard : Nat.card (Q.comap ψ.toMonoidHom) = 64 := by
     rw [card_comap_mulEquiv, hQc]
   have hQN' : Q.comap ψ.toMonoidHom ≤ N := by
     intro x hx
-    have h1 : ψ x ∈ kgCtx.Y 2 := hQY hx
+    have h1 : ψ x ∈ (kgCtx hM24Lat).Y 2 := hQY hx
     rw [← hN2] at h1
     exact (Subgroup.mem_map_iff_mem (f := ψ.toMonoidHom) ψ.injective).mp h1
   have hnorm : N ≤ Subgroup.normalizer (Q.comap ψ.toMonoidHom : Set X) := by
     intro n hn
-    have h1 : ψ n ∈ kgCtx.Y 2 := by
+    have h1 : ψ n ∈ (kgCtx hM24Lat).Y 2 := by
       rw [← hN2]
       exact Subgroup.mem_map_of_mem _ hn
     have h2 := hQN h1
@@ -356,7 +358,7 @@ theorem pCoreOf_eq [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     IsPGroup.of_card (n := 6) (hcard.trans (by norm_num))
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQN' hnorm hp
   have h64 : Nat.card (pCoreOf 2 N) = 64 := by
-    rcases m24_overgroups (X := X) ⟨ψ⟩ hS hSN with h | ⟨m, hm, h1, h2, -⟩
+    rcases m24_overgroups hM24Lat (X := X) ⟨ψ⟩ hS hSN with h | ⟨m, hm, h1, h2, -⟩
     · exfalso
       have h3 : Nat.card N = Nat.card X := by rw [h, Subgroup.card_top]
       rw [hNc, Nat.card_congr ψ.toEquiv, m24_card] at h3

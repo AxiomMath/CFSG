@@ -19,7 +19,7 @@ private theorem pow_apply_of_mem_eigenspace (g : End K W) {μ : K} {w : W} (hw :
   induction j with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, map_smul, hw, smul_smul, pow_succ]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hw, smul_smul, pow_succ]
 
 omit [Fintype K] [CharP K 2] in
 private theorem restrict_pow_apply (g : End K W) (W₁ : Submodule K W)
@@ -28,7 +28,7 @@ private theorem restrict_pow_apply (g : End K W) (W₁ : Submodule K W)
   induction j generalizing w with
   | zero => simp
   | succ j ih =>
-    rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih]
     rfl
 
 theorem eigen_frobenius [Module.Finite K W] (hW : Module.finrank K W = 3)

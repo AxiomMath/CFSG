@@ -61,8 +61,8 @@ theorem l3YCCommNotCentral_of
     · exact Row13.row13_false h113 h37 h38 c hq c12 hV hYY hSL ht'T ht'S hswap h4 hlabel hcQ hc₀Vc
         hc1 hu₀Vn hu₀1 hu₀S hsw hc2 rfl hSyl hLL₁ hnorm hQ.2.2 h13
     · rcases h14 with ⟨h64 | hex, hM24⟩
-      · exact row14_false h113 h37 h38 c hq c12 hV hYY hSL ht'T ht'S hswap h4 hcQ hc1 hSyl hLL₁
-          hnorm ⟨h64, hM24⟩
+      · exact row14_false CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert h113 h37 h38 c hq
+          c12 hV hYY hSL ht'T ht'S hswap h4 hcQ hc1 hSyl hLL₁ hnorm ⟨h64, hM24⟩
       · exact Stellmacher.PU.L3YC.classII_row_false_of_ctx c hq hSL h4 hLc hex
     · exact row17_false h113 h37 h38 c hq c12 hV hYY hSL ht'T ht'S hswap h4 hcQ hc1 hSyl hLL₁ hnorm
         h17

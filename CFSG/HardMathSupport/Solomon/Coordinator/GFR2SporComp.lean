@@ -27,7 +27,7 @@ theorem false_of_perfect_of_central_mem_abelian {J : Type*} [Group J] [Finite J]
     group
   have h1 := MonoidHom.transfer_eq_pow ϕ z key
   have h2 : (MonoidHom.transfer ϕ) z = 1 := by
-    have := Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ)
+    have := Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ)
     rw [hperf] at this
     exact this (Subgroup.mem_top z)
   rw [h2] at h1
@@ -469,7 +469,7 @@ private theorem centralizer_ne_top {Y S : Type*} [Group Y] [Group S]
     apply e.injective
     have h1 : e g ∈ Subgroup.centralizer ({t} : Set S) := htop ▸ Subgroup.mem_top _
     rw [Subgroup.mem_centralizer_singleton_iff] at h1
-    simpa using h1
+    simpa using h1.eq
   rw [hcen, Subgroup.mem_bot] at hmem
   exact ht (by simpa using congrArg e hmem)
 

@@ -196,12 +196,12 @@ public theorem CFSG.section12_map_subtype_le_normalizer_of_normal_pre
   · intro hx
     rcases hx with ⟨h, hhH, rfl⟩
     exact Subgroup.mem_map_of_mem K.subtype
-      (Subgroup.Normal.conj_mem inferInstance h hhH ⟨k, hk⟩)
+      (Subgroup.Normal.conj_mem h hhH ⟨k, hk⟩)
   · intro hx
     rcases hx with ⟨h, hhH, hhx⟩
     refine ⟨(⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩, ?_, ?_⟩
     · simpa using
-        Subgroup.Normal.conj_mem inferInstance h hhH ((⟨k, hk⟩ : K)⁻¹)
+        Subgroup.Normal.conj_mem h hhH ((⟨k, hk⟩ : K)⁻¹)
     · calc
         ((((⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩ : K) : G)) =
             k⁻¹ * ((h : K) : G) * k := by rfl
@@ -519,9 +519,10 @@ public theorem CFSG.section12_commutator_le_malpha_of_sigma_rankTwo_pre
     infer_instance
   let qM : M →* M ⧸ α := QuotientGroup.mk' α
   let Dbar : Subgroup (M ⧸ α) := D.map qM
+  have hD_normal : D.Normal := Subgroup.derivedSeries_normal M 1
   have hDbar_norm : Dbar.Normal := by
     dsimp [Dbar]
-    exact Subgroup.Normal.map (H := D) inferInstance qM (QuotientGroup.mk'_surjective α)
+    exact Subgroup.Normal.map hD_normal qM (QuotientGroup.mk'_surjective α)
   have : Dbar.Normal := hDbar_norm
   have hDbar_nil : Group.IsNilpotent Dbar := by
     let e : D ⧸ α.subgroupOf D ≃* Dbar := quotientSubgroupRangeEquiv D α

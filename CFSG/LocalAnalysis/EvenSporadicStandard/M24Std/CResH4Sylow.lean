@@ -120,7 +120,7 @@ theorem conj_eq_of_normal {X : Type*} [Group X] [Finite X] (K : Subgroup X) [K.N
     (hX : ∀ N : Subgroup X, N.Normal → Odd (Nat.card N) → N = ⊥) (x : X) :
     x * ζ * x⁻¹ = ζ := by
   have hK := normal_eq_zpowers K hζK hζ2 hζ1 hU hX
-  have hmem : x * ζ * x⁻¹ ∈ zpowers ζ := hK ▸ Normal.conj_mem inferInstance ζ hζK x
+  have hmem : x * ζ * x⁻¹ ∈ zpowers ζ := hK ▸ Normal.conj_mem ζ hζK x
   rcases eq_one_or_eq_of_mem_zpowers hζ2 hζ1 hmem with h | h
   · exact absurd (by simpa using h) hζ1
   · exact h

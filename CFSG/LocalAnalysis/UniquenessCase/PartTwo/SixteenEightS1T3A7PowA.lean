@@ -86,9 +86,9 @@ theorem s16t3_pow_three_of_central {Q : Type*} [Group Q] [Finite Q] (Z : Subgrou
   have hPab : ∀ a b : (P : Subgroup Q), a * b = b * a :=
     (MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center f.rangeRestrict hker).is_comm.comm
   have : (P : Subgroup Q).FiniteIndex := Subgroup.finiteIndex_of_finite
-  let ϕ : (P : Subgroup Q) →* Abelianization (P : Subgroup Q) := Abelianization.of
+  let ϕ : (P : Subgroup Q) →* Group.Abelianization (P : Subgroup Q) := Group.Abelianization.of
   have hϕinj : Function.Injective ϕ := by
-    rw [← MonoidHom.ker_eq_bot_iff, Abelianization.ker_of, _root_.commutator,
+    rw [← MonoidHom.ker_eq_bot_iff, Group.Abelianization.ker_of, _root_.commutator,
       Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a _ b _
     exact hPab b a
@@ -106,7 +106,7 @@ theorem s16t3_pow_three_of_central {Q : Type*} [Group Q] [Finite Q] (Z : Subgrou
   set z' := c⁻¹ * u with hz'
   have hz'Z : z' ∈ Z := by
     rw [hz', ← QuotientGroup.eq]; exact hcu
-  have hVc : ϕ.transfer c = 1 := Abelianization.commutator_subset_ker (ϕ.transfer) hc
+  have hVc : ϕ.transfer c = 1 := Group.Abelianization.commutator_le_ker (ϕ.transfer) hc
   have hVu : ϕ.transfer u = ϕ.transfer z' := by
     rw [hz', map_mul, map_inv, hVc, inv_one, one_mul]
   have hz'P : z' ^ (P : Subgroup Q).index ∈ (P : Subgroup Q) :=

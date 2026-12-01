@@ -18,8 +18,8 @@ theorem isSplit_map {X X' : Type*} [Group X] [Group X'] (ι : X →* X') (hι : 
   refine ⟨?_, ?_, ?_, ?_, e.symm.isSimpleGroup, ?_, ?_, h.even⟩
   · rw [orderOf_injective ι hι u]; exact h.ord
   · rintro _ ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg ι (Subgroup.mem_centralizer_singleton_iff.1 (h.le_cent hl))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (h.le_cent hl)).map ι
   · intro hu
     exact h.not_mem ((Subgroup.mem_map_iff_mem hι).1 hu)
   · rw [h.eq_sup, Subgroup.map_sup, MonoidHom.map_zpowers]
@@ -35,7 +35,7 @@ theorem map_centralizer_singleton_eq_inf_range {J X : Type*} [Group J] [Group X]
     MonoidHom.mem_range]
   constructor
   · rintro ⟨c, hc, rfl⟩
-    exact ⟨by rw [← map_mul, ← map_mul, hc], c, rfl⟩
+    exact ⟨hc.map ι, c, rfl⟩
   · rintro ⟨hy, c, rfl⟩
     refine ⟨c, ?_, rfl⟩
     apply hι

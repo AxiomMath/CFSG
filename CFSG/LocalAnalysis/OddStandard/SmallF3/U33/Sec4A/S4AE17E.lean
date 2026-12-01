@@ -19,7 +19,7 @@ private theorem centralizer_card_eq_filter (g : WMod) :
     Nat.card ↥(centralizer ({g} : Set WMod)) =
       (Finset.univ.filter (fun x : WMod => x * g = g * x)).card := by
   refine (Nat.card_congr (Equiv.subtypeEquivRight
-    (fun x : WMod => Subgroup.mem_centralizer_singleton_iff))).trans ?_
+    (fun x : WMod => Subgroup.mem_centralizer_singleton_iff.trans (commute_iff_eq x g)))).trans ?_
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 private theorem wmod_threshold : ∀ g : WMod,
@@ -48,12 +48,12 @@ theorem z18_Tcent_lemma {x₁ x₂ lam : G} (h : WreathRel x₁ x₂ lam) {w : G
     constructor
     · rintro ⟨y, hy, rfl⟩
       refine ⟨⟨y, rfl⟩, ?_⟩
-      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hy]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp hy).map φ)
     · rintro ⟨⟨y, rfl⟩, hx⟩
       refine ⟨y, ?_, rfl⟩
-      refine Subgroup.mem_centralizer_singleton_iff.mpr (hφinj ?_)
-      rw [map_mul, map_mul, Subgroup.mem_centralizer_singleton_iff.mp hx]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        (Commute.of_map hφinj (Subgroup.mem_centralizer_singleton_iff.mp hx))
   have hcard : Nat.card ↥(centralizer ({g} : Set WMod)) =
       Nat.card ↥(wreathGrp x₁ x₂ lam ⊓ centralizer ({φ g} : Set G)) := by
     rw [← hmap]

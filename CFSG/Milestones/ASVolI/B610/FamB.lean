@@ -14,7 +14,8 @@ variable {G : Type} [Group G]
 theorem burnsideB610_rk_of_card_eq_mul {A B C : Type*} [Group A] [Group B] [Group C] [Finite B]
     [Finite C] (h : Nat.card A = Nat.card B * Nat.card C) : rk A = rk B + rk C := by
   unfold rk
-  rw [h, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
+    Nat.padicValNat_def, Nat.padicValNat_def]
 
 theorem burnsideB610_rk_le_of_card_le {A B C : Type*} [Group A] [Group B] [Group C] [Finite A]
     [Finite B] [Finite C] (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) (hC : IsPGroup 2 C)

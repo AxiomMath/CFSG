@@ -24,8 +24,8 @@ theorem dispRank_mul_le (s t : M ≃ₗ[ZMod 2] M) : dispRank (s * t) ≤ dispRa
     rintro _ ⟨v, rfl⟩
     have e : ((s * t).toLinearMap - 1) v = (s.toLinearMap - 1) (t v) +
         (t.toLinearMap - 1) v := by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply,
-        Module.End.one_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, mul_apply_eq_comp,
+        one_apply_eq_self]
       abel
     rw [e]
     exact Submodule.add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩

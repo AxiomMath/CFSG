@@ -47,7 +47,7 @@ theorem image_subnormal_in_resCent {Y : Type} [Group Y] [Finite Y] (N : Subgroup
   set CQ := Subgroup.centralizer ({π t} : Set (Y ⧸ N)) with hCQ
   have hCCQ : ∀ y ∈ C, π y ∈ CQ := fun y hy => by
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map π
   let ψ : ↥C →* ↥CQ := (π.comp C.subtype).codRestrict CQ (fun y => hCCQ y.1 y.2)
   have hCQmap : C.map π = CQ := Hering129HLift.map_centralizer_eq N hN ht
   have hψ : Function.Surjective ψ := by

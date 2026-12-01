@@ -30,7 +30,7 @@ theorem card_eqLocusField_sq_le {σ : K ≃+* K} (hσ : σ ≠ 1) :
     have h1 : Module.finrank S K = 1 := by omega
     apply hσ
     ext x
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : K) one_ne_zero).mp h1 x
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (1 : K) one_ne_zero).mp h1 x
     have hcS : σ (c : K) = (c : K) := RingHom.mem_eqLocusField.mp c.2
     rw [← hc, Algebra.smul_def, mul_one]
     exact hcS

@@ -69,7 +69,8 @@ private theorem false_of_centralizing_eleven
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
     rfl
   have hmF := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 11) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by show a ^ 11 = 1
+        exact ha)
   change Fintype.card F % 11 = Fintype.card (Function.fixedPoints (rho g)) % 11 at hmF
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmF
   let b : Function.End X := g.val.val.toFun
@@ -79,7 +80,8 @@ private theorem false_of_centralizing_eleven
     rw [← hg,pow_orderOf_eq_one]
     rfl
   have hmX := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 11) (n := 1)
-    (by simpa only [pow_one] using hb)
+    (by show b ^ 11 = 1
+        exact hb)
   change Fintype.card X % 11 = Fintype.card (Function.fixedPoints g.val.val) % 11 at hmX
   rw [hcard,← Nat.card_eq_fintype_card] at hmX
   omega

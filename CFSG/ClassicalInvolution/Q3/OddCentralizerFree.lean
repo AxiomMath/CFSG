@@ -419,7 +419,8 @@ theorem oddCoreIn_centralizer_le_of_quotient (Z : Subgroup X) [Z.Normal]
   have hCC' : C.map π ≤ C' := by
     rintro _ ⟨c, hc, rfl⟩
     have hct : c * t = t * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hct])
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hct])
   have hS : (oddCoreIn C).map π ≤ oddCoreIn C' := by
     refine le_oddCoreIn_of_normalizes ((Subgroup.map_mono (oddCoreIn_le C)).trans hCC') ?_
       ((odd_card_oddCoreIn C).of_dvd_nat (Subgroup.card_map_dvd _ π))

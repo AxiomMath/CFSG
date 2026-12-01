@@ -196,7 +196,7 @@ theorem not_mem_of_not_forall_commute_sylow {L : Subgroup G} {t : G}
       ¬ ∀ u ∈ (U : Subgroup L), (u : G) * (g⁻¹ * t * g) = (g⁻¹ * t * g) * u) : t ∉ L := by
   obtain ⟨U₀⟩ : Nonempty (Sylow 2 L) := inferInstance
   exact fun htL => hnot U₀ 1 (by simpa using htL) fun u _ => by
-    simpa using (mem_centralizer_singleton_iff.1 (hLt u.2))
+    simpa using (mem_centralizer_singleton_iff.1 (hLt u.2)).eq
 
 theorem exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2 (hperf : commutator G = ⊤)
     {L : Subgroup G} {t : G} (ht : orderOf t = 2) (hLt : L ≤ centralizer ({t} : Set G))

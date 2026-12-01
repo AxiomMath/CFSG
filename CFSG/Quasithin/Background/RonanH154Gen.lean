@@ -122,15 +122,15 @@ theorem card_X10 : Nat.card ↥(maskSub 10 w10) = 2 ^ 10 :=
 
 theorem rk_X1 : rk ↥X1 = 1 := by
   unfold rk
-  rw [card_X1, padicValNat.prime_pow]
+  rw [card_X1, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_X2 : rk ↥X2 = 2 := by
   unfold rk
-  rw [card_X2, padicValNat.prime_pow]
+  rw [card_X2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_X6 : rk ↥X6 = 6 := by
   unfold rk
-  rw [card_X6, padicValNat.prime_pow]
+  rw [card_X6, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem X1_le_X2 : X1 ≤ X2 := by
   intro v hv

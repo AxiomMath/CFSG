@@ -174,10 +174,12 @@ theorem exists_mul_eq_mul_kZero {l : F} (hns : ¬ IsSquare l) {X : Matrix (Fin 4
     rw [Fintype.linearIndependent_iff]
     intro g hg
     have hg' : g 0 • v₁ + g 1 • (X *ᵥ v₁) + (g 2 • v₂ + g 3 • (X *ᵥ v₂)) = 0 := by
-      rw [← hg]
-      ext i
-      simp [Fin.sum_univ_four, hP, hcol]
-      ring
+      have hc0 : P.col 0 = v₁ := by rw [hP]; ext i; simp [hcol]
+      have hc1 : P.col 1 = X *ᵥ v₁ := by rw [hP]; ext i; simp [hcol]
+      have hc2 : P.col 2 = v₂ := by rw [hP]; ext i; simp [hcol]
+      have hc3 : P.col 3 = X *ᵥ v₂ := by rw [hP]; ext i; simp [hcol]
+      rw [Fin.sum_univ_four, hc0, hc1, hc2, hc3] at hg
+      simpa only [add_assoc] using hg
     have hWX : ∀ w ∈ W, X *ᵥ w ∈ W := by
       intro w hw
       rw [hW] at hw ⊢

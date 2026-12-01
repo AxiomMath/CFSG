@@ -97,10 +97,12 @@ private theorem card_le_of_invCentModel {X : Type} [Group X] {F₀ : Type} [Fiel
   obtain ⟨ι, -, -, hCC, hschur⟩ := hM (e z) hw
   have hcomm : ∀ c ∈ C₀, ∀ x ∈ P, x * c = c * x := fun c hc => mem_centralizer_iff.mp (hC₀P hc)
   have hzP : ∀ x ∈ P, e x ∈ centralizer ({e z} : Set X) := fun x hx =>
-    mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hcomm z z.2 x hx])
+    mem_centralizer_singleton_iff.mpr (by
+      rw [commute_iff_eq, ← map_mul, ← map_mul, hcomm z z.2 x hx])
   have hzC : ∀ c ∈ C₀, e c ∈ centralizer ({e z} : Set X) := fun c hc =>
     mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, mem_centralizer_iff.mp (le_centralizer C₀ hc) z z.2])
+      rw [commute_iff_eq, ← map_mul, ← map_mul,
+        mem_centralizer_iff.mp (le_centralizer C₀ hc) z z.2])
   have hPι : P.map e.toMonoidHom ≤ ι.range := by
     have hPC : P.map e.toMonoidHom ≤ centralizer ({e z} : Set X) := by
       rintro _ ⟨x, hx, rfl⟩

@@ -15,8 +15,7 @@ theorem commutatorElement_P_Q (h3 : (3 : F) = 0) :
     ⁅⁅uSL (1 : F), vSL (1 : F)⁆, ⁅uSL (1 : F), vSL (-1 : F)⁆⁆ = -1 := by
   apply SL2_ext <;>
     simp [commutatorElement_def, coe_uSL, coe_vSL, SpecialLinearGroup.coe_mul,
-      SpecialLinearGroup.coe_inv, SpecialLinearGroup.coe_neg, adjugate_fin_two, mul_apply,
-      Fin.sum_univ_two] <;>
+      SpecialLinearGroup.coe_inv, SpecialLinearGroup.coe_neg, adjugate_fin_two] <;>
     first
       | linear_combination (2 : F) * h3
       | linear_combination (-2 : F) * h3

@@ -406,6 +406,7 @@ private theorem ii1Theorem26_quotient_centralizer
     intro ybar hybar
     rcases Subgroup.mem_map.mp hybar with ⟨y, hyK, hyq⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [commute_iff_eq]
     rw [← hxq, ← hyq, ← map_mul, ← map_mul]
     exact congrArg q
       (congrArg Subtype.val
@@ -701,8 +702,9 @@ private theorem ii1Theorem26_frobenius_not_mem_kernel_conjugate_mem_complement
       ⟨(b : H)⁻¹ * (a : H), F.mul_mem (F.inv_mem b.2) a.2⟩
     have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
       refine ⟨c.2, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c, rD] using hcomm)
+      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      change (c : H) * (rD : H) = (rD : H) * (c : H)
+      simpa [c, rD] using hcomm
     have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
       simpa [hcent] using hcCent
     have hc_eq : (c : H) = 1 := by simpa using hcBot

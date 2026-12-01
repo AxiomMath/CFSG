@@ -82,7 +82,7 @@ variable {H : Type u} [Group H]
 
 theorem inn_conj {χ ψ : MulAut H} (h : ψ ∈ (MulAut.conj : H →* MulAut H).range) :
     χ * ψ * χ⁻¹ ∈ (MulAut.conj : H →* MulAut H).range :=
-  Subgroup.Normal.conj_mem inferInstance ψ h χ
+  Subgroup.Normal.conj_mem ψ h χ
 
 @[expose] def IsB (π : MulAut H →* Equiv.Perm (Fin 5)) (φ : MulAut H) : Prop :=
   φ * φ = 1 ∧ π φ ∈ alternatingGroup (Fin 5) ∧ φ ∉ (MulAut.conj : H →* MulAut H).range
@@ -95,7 +95,7 @@ theorem isB_conj {π : MulAut H →* Equiv.Perm (Fin 5)} {χ ρ φ : MulAut H} (
   refine ⟨?_, ?_, fun hm => h3 ?_⟩
   · calc χ⁻¹ * φ * χ * (χ⁻¹ * φ * χ) = χ⁻¹ * (φ * φ) * χ := by group
       _ = 1 := by rw [h1, mul_one, inv_mul_cancel]
-  · have := Subgroup.Normal.conj_mem inferInstance (π φ) h2 (π χ)⁻¹
+  · have := Subgroup.Normal.conj_mem (π φ) h2 (π χ)⁻¹
     rwa [inv_inv, ← map_inv, ← map_mul, ← map_mul] at this
   · have e : χ * (χ⁻¹ * φ * χ) * χ⁻¹ = φ := by group
     rw [← e]

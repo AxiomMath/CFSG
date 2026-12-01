@@ -40,7 +40,7 @@ theorem false_of_slpm (X : GGNineDepCtx h α r s x)
   let σ : ↥(ggFixLineT r s) ≃ₗ[ZMod p] ↥(ggFixLineT r s) := LinearEquiv.neg (ZMod p)
   have hσ2 : σ * σ = 1 := by
     ext v
-    simp [σ, LinearEquiv.mul_apply]
+    simp [σ]
   have hσdet : LinearEquiv.det σ = 1 ∨ LinearEquiv.det σ = -1 := by
     have h2 : ((LinearEquiv.det σ : ZMod p)) ^ 2 = 1 := by
       have h1 : LinearEquiv.det σ * LinearEquiv.det σ = 1 := by
@@ -268,7 +268,7 @@ theorem false_of_exc (X : GGNineDepCtx h α r s x)
         (zg : Module.End (ZMod p) ↥(ggFixLineT r s)) = LinearMap.id := by
       ext x
       have h := congrArg (fun g : ↥(ggFixLineT r s) ≃ₗ[ZMod p] ↥(ggFixLineT r s) => g x) hz2
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hc] at hzz
     let i : Fin (Module.finrank (ZMod p) ↥(ggFixLineT r s)) :=
       ⟨0, by have h1 := X.d_ge; have h2 := X.case.lin.N_ge; omega⟩
@@ -276,7 +276,7 @@ theorem false_of_exc (X : GGNineDepCtx h α r s x)
         ↥(ggFixLineT r s) := Module.finBasis (ZMod p) _
     have hcv : (c * c) • b i = b i := by
       have h := congrArg (fun e : Module.End (ZMod p) ↥(ggFixLineT r s) => e (b i)) hzz
-      simpa [Module.End.mul_apply, smul_smul] using h
+      simpa [mul_apply_eq_comp, smul_smul] using h
     have hbi : b.coord i (b i) = 1 := by simp
     have h := congrArg (b.coord i) hcv
     rw [map_smul, hbi] at h

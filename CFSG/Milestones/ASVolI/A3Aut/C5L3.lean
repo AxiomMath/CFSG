@@ -24,9 +24,9 @@ theorem burnsideAut_c5L3_fieldAut_mem_U {m : ℕ} (σ : K ≃+* K) {u : LinearFl
   refine ⟨_, ?_, rfl⟩
   obtain ⟨hlow, hdiag⟩ := LinearFlag.mem_unitriangular.1 hU
   refine LinearFlag.mem_unitriangular.2 ⟨fun i j hij => ?_, fun i => ?_⟩
-  · rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  · rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       hlow i j hij, map_zero]
-  · rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  · rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       hdiag i, map_one]
 
 theorem burnsideAut_c5L3_map_fieldAut_U {m : ℕ} (σ : K ≃+* K) :

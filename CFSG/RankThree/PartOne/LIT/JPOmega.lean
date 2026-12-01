@@ -90,7 +90,7 @@ theorem jp_omega_cocycle (hp : 7 ≤ p) {V : Type*} [AddCommGroup V] [Module (ZM
     have h1 : ρ (ũ (s + r)) v₁ - v₁ =
         (ρ (ũ s) v₁ - v₁) + ρ (ũ s) (ρ (ũ r) v₁ - v₁) := by
       rw [hadd_mul, map_mul]
-      simp [LinearEquiv.mul_apply, map_sub]
+      simp [map_sub]
     have h2' : δ (s + r) = δ s + θ.symm (adU s *ᵥ θ (δ r)) := by
       apply Subtype.ext
       show ρ (ũ (s + r)) v₁ - v₁ = _
@@ -104,7 +104,7 @@ theorem jp_omega_cocycle (hp : 7 ≤ p) {V : Type*} [AddCommGroup V] [Module (ZM
     intro s
     have h1 : ρ t (ρ (ũ s) v₁) = ρ (ũ (4 * s)) v₁ := by
       have := congrArg (fun g => ρ g v₁) (htor_mul s)
-      simp only [map_mul, LinearEquiv.mul_apply] at this
+      simp only [map_mul, mul_apply_eq_comp] at this
       rw [ht] at this
       exact this
     have h2' : δ (4 * s) = θ.symm (adD 4 *ᵥ θ (δ s)) := by
@@ -282,10 +282,10 @@ theorem jp_omega_standard (hp : 7 ≤ p)
       · exact hv₂u s
     · simp
     · intro g h _ _ hg hh
-      rw [map_mul, LinearEquiv.mul_apply, hh, hg]
+      rw [map_mul, mul_apply_eq_comp, hh, hg]
     · intro g _ hg
       calc ρ g⁻¹ v₂ = ρ g⁻¹ (ρ g v₂) := by rw [hg]
-        _ = v₂ := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+        _ = v₂ := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
   have hindex : ((H₀.index : ℕ) : ZMod p) ≠ 0 := by
     have hΩdvd : Nat.card Ω ∣ p * (p ^ 2 - 1) := by
       rw [← hcard]

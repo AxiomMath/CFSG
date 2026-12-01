@@ -113,7 +113,7 @@ abbrev closureMap (S : Subgroup (WithConv (H →ₐ[k] k))) :
   TauCeti.HopfIdeal.comapOfSurjective
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
       (H := TauCeti.FiniteTypeCommHopfAlgCat.quotient H (TauCeti.HopfIdeal.vanishingIdeal S)))
-    (closureMap H S) (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj _)
+    (closureMap H S) (_root_.CommHopfAlgCat.mkQuotient_surjective H.obj _)
 
 theorem isDomain_quotient_closureIdentityComponent (S : Subgroup (WithConv (H →ₐ[k] k))) :
     IsDomain (TauCeti.FiniteTypeCommHopfAlgCat.quotient H (closureIdentityComponent H S)) := by
@@ -133,12 +133,12 @@ theorem isDomain_quotient_closureIdentityComponent (S : Subgroup (WithConv (H �
     exact PrimeSpectrum.connectedSpace_quotient_connectedComponentIdeal _
   have hdom : IsDomain (Q ⧸ IC.toIdeal) :=
     @isDomain_of_isReduced_of_connectedSpace k _ _ (Q ⧸ IC.toIdeal) _ _ _ hred hconn
-  let e : TauCeti.CommHopfAlgCat.quotient H.obj (closureIdentityComponent H S) ≅
-      TauCeti.CommHopfAlgCat.quotient Q.obj IC :=
-    TauCeti.CommHopfAlgCat.quotientIsoOfSurjective
+  let e : _root_.CommHopfAlgCat.quotient H.obj (closureIdentityComponent H S) ≅
+      _root_.CommHopfAlgCat.quotient Q.obj IC :=
+    _root_.CommHopfAlgCat.Hom.quotientIsoOfSurjective
       (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H
         (TauCeti.HopfIdeal.vanishingIdeal S)).hom
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj
+      (_root_.CommHopfAlgCat.mkQuotient_surjective H.obj
         (TauCeti.HopfIdeal.vanishingIdeal S)) IC
   let E := _root_.CommHopfAlgCat.isoEquivBialgEquiv e
   exact @MulEquiv.isDomain _ (Q ⧸ IC.toIdeal) _ _ hdom E.toAlgEquiv.toRingEquiv.toMulEquiv
@@ -153,7 +153,7 @@ theorem quotientPointsSubgroup_closureIdentityComponent_le
       (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
         (H := TauCeti.FiniteTypeCommHopfAlgCat.quotient H
           (TauCeti.HopfIdeal.vanishingIdeal S))).comapOfSurjective
-        (closureMap H S) (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
+        (closureMap H S) (_root_.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
   have hle : TauCeti.HopfIdeal.vanishingIdeal S ≤ closureIdentityComponent H S := by
     intro x hx
     have h0 : closureMap H S x = 0 := by
@@ -178,24 +178,24 @@ theorem closureIdentityComponent_le_of_vanishingIdeal_le {S : Subgroup (WithConv
     TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := Q)
   have hdef : closureIdentityComponent H S =
       IC.comapOfSurjective (closureMap H S)
-        (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
+        (_root_.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
   have hker : IC.toIdeal ≤
-      RingHom.ker (TauCeti.CommHopfAlgCat.quotientMapOfLe H.obj hv).hom.toAlgHom.toRingHom :=
+      RingHom.ker (_root_.CommHopfAlgCat.quotientMapOfLe H.obj hv).hom.toAlgHom.toRingHom :=
     TauCeti.CommHopfAlgCat.identityComponentHopfIdeal_toIdeal_le_ker_of_connected
-      (TauCeti.CommHopfAlgCat.quotientMapOfLe H.obj hv)
+      (_root_.CommHopfAlgCat.quotientMapOfLe H.obj hv)
   intro x hx
   have hx' : closureMap H S x ∈ IC :=
     TauCeti.HopfIdeal.mem_comapOfSurjective.mp (hdef ▸ hx)
-  have hz : (TauCeti.CommHopfAlgCat.quotientMapOfLe H.obj hv).hom (closureMap H S x) = 0 :=
+  have hz : (_root_.CommHopfAlgCat.quotientMapOfLe H.obj hv).hom (closureMap H S x) = 0 :=
     RingHom.mem_ker.mp (hker hx')
   have hcl : closureMap H S x =
       Ideal.Quotient.mkₐ k (TauCeti.HopfIdeal.vanishingIdeal S).toIdeal x :=
-    TauCeti.CommHopfAlgCat.mkQuotient_apply H.obj
+    _root_.CommHopfAlgCat.mkQuotient_apply H.obj
       (TauCeti.HopfIdeal.vanishingIdeal S) x
-  rw [hcl, TauCeti.CommHopfAlgCat.quotientMapOfLe_mk] at hz
+  rw [hcl, _root_.CommHopfAlgCat.quotientMapOfLe_mk] at hz
   exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff H I x).mp (by
     rw [← hz]
-    exact TauCeti.CommHopfAlgCat.mkQuotient_apply H.obj I x)
+    exact _root_.CommHopfAlgCat.mkQuotient_apply H.obj I x)
 
 theorem closureIdentityComponent_le {S : Subgroup (WithConv (H →ₐ[k] k))}
     {I : TauCeti.HopfIdeal k H}
@@ -231,7 +231,7 @@ theorem vanishingIdeal_le_closureIdentityComponent (S : Subgroup (WithConv (H �
       (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
         (H := TauCeti.FiniteTypeCommHopfAlgCat.quotient H
           (TauCeti.HopfIdeal.vanishingIdeal S))).comapOfSurjective
-        (closureMap H S) (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
+        (closureMap H S) (_root_.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
   intro x hx
   have h0 : closureMap H S x = 0 := by
     rw [TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff H
@@ -252,7 +252,7 @@ theorem isDomain_quotient_conjugate (I : TauCeti.HopfIdeal k H)
       EquivLike.surjective (TauCeti.HopfAlgebra.pointConjugationBialgEquiv g)
   have hconj : I.conjugate g = I.comapOfSurjective f.hom hf :=
     TauCeti.HopfIdeal.conjugate_eq_comapOfSurjective I g
-  let e := TauCeti.CommHopfAlgCat.quotientIsoOfSurjective f hf I
+  let e := _root_.CommHopfAlgCat.Hom.quotientIsoOfSurjective f hf I
   let E := _root_.CommHopfAlgCat.isoEquivBialgEquiv e
   rw [hconj]
   exact @MulEquiv.isDomain _ (TauCeti.FiniteTypeCommHopfAlgCat.quotient H I) _ _ ‹_›
@@ -358,9 +358,9 @@ theorem relIndex_closureIdentityComponent_ne_zero (S : Subgroup (WithConv (H →
     TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj J (CommAlgCat.of k k)
   have hdef : closureIdentityComponent H S =
       IC.comapOfSurjective (closureMap H S)
-        (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
+        (_root_.CommHopfAlgCat.mkQuotient_surjective H.obj _) := rfl
   have hcl : ∀ x, closureMap H S x = Ideal.Quotient.mkₐ k J.toIdeal x := fun x =>
-    TauCeti.CommHopfAlgCat.mkQuotient_apply H.obj J x
+    _root_.CommHopfAlgCat.mkQuotient_apply H.obj J x
   have hmap : TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj (closureIdentityComponent H S)
       (CommAlgCat.of k k) =
       (TauCeti.CommHopfAlgCat.quotientPointsSubgroup Q.obj IC (CommAlgCat.of k k)).map ψ := by
@@ -372,7 +372,7 @@ theorem relIndex_closureIdentityComponent_ne_zero (S : Subgroup (WithConv (H →
       rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at hg
       rw [SetLike.mem_coe, TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
       intro y hy
-      obtain ⟨x, rfl⟩ := TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj J y
+      obtain ⟨x, rfl⟩ := _root_.CommHopfAlgCat.mkQuotient_surjective H.obj J y
       have hx : x ∈ closureIdentityComponent H S := by
         rw [hdef, TauCeti.HopfIdeal.mem_comapOfSurjective]
         exact hy
@@ -409,12 +409,12 @@ theorem relIndex_closureIdentityComponent_ne_zero (S : Subgroup (WithConv (H →
 theorem range_mapDomain_le_of_relIndex_ne_zero {Z : Type u} [CommRing Z] [HopfAlgebra k Z]
     [Algebra.FiniteType k Z] [IsDomain Z] (φ : H →ₐc[k] Z) (I : TauCeti.HopfIdeal k H)
     (h : (TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k)).relIndex
-      (TauCeti.AlgHom.mapDomain (A := k) φ).range ≠ 0) :
-    (TauCeti.AlgHom.mapDomain (A := k) φ).range ≤
+      (BialgHom.mapDomain (A := k) φ).range ≠ 0) :
+    (BialgHom.mapDomain (A := k) φ).range ≤
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) := by
   classical
   let T := TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k)
-  let ι := TauCeti.AlgHom.mapDomain (A := k) φ
+  let ι := BialgHom.mapDomain (A := k) φ
   have hindex : (T.comap ι).index ≠ 0 := by
     rw [Subgroup.index_comap]
     exact h
@@ -443,9 +443,9 @@ theorem range_mapDomain_le_of_relIndex_ne_zero {Z : Type u} [CommRing Z] [HopfAl
     refine eq_zero_of_forall_mem_of_forall_exists_mul_inv_mem hdense F hcover fun z' hz' => ?_
     have hz'' : ι z' ∈ T := hz'
     rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at hz''
-    rw [← TauCeti.AlgHom.mapDomain_apply_apply]
+    rw [← BialgHom.mapDomain_apply_apply]
     exact hz'' a ha
-  rw [TauCeti.AlgHom.mapDomain_apply_apply, h0, map_zero]
+  rw [BialgHom.mapDomain_apply_apply, h0, map_zero]
 
 end Component
 

@@ -65,9 +65,11 @@ theorem nbhdSemisimple_of_nonsolvAdm (hB2 : B_B2_g4) (hyp : Hyp2 G) {F : Type} [
       rintro _ hg'
       rw [← hIb] at hg'
       obtain ⟨g, hg, rfl⟩ := hg'
-      rw [Subgroup.mem_centralizer_singleton_iff, bar_of_mem heC, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, bar_of_mem heC]
+      show proj x g * proj x ⟨e, heC⟩ = proj x ⟨e, heC⟩ * proj x g
+      rw [← map_mul, ← map_mul]
       exact congrArg (proj x) (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1
-        (hIe (Subgroup.mem_subgroupOf.1 hg))))
+        (hIe (Subgroup.mem_subgroupOf.1 hg))).eq)
     refine (le_of_eq hI2.symm).trans (oPrimeResidualOf_le_liftAt
       (le_inf (hIc x (mem_sup_left (subset_closure (by simp)))) hIe) fun g hg _ hgx => hIbL ?_)
     rw [← hIb]

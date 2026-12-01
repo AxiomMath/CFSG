@@ -406,7 +406,7 @@ private theorem rowMap_apply_eq_zero {a : Fin 6 → K} {i k : Fin N}
 
 private theorem rowMap_mul (a b : Fin 6 → K) : rowMap N K a * rowMap N K b = 0 := by
   ext i k
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun l _ => ?_
   by_cases hl : l.val = 0
   · rw [rowMap_apply_eq_zero (i := i) (k := l) (by omega), zero_mul]

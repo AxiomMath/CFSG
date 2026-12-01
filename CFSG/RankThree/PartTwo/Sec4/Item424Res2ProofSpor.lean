@@ -107,7 +107,7 @@ theorem isSolvable_centralizer_of_mulEquiv {Y : Type*} [Group Y] (e : X ≃* Y) 
     intro x
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hx : (x : X) * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [← map_mul, ← map_mul, hx]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hx]
   let φ : Subgroup.centralizer ({c} : Set X) →* Subgroup.centralizer ({e c} : Set Y) :=
     (e.toMonoidHom.comp (Subgroup.centralizer ({c} : Set X)).subtype).codRestrict _ hmemC
   have hφ : Function.Injective φ := fun a b hab =>

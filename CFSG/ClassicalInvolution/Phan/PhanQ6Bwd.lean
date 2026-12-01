@@ -97,7 +97,7 @@ theorem exists_normal_core {ε : F} (hε : ε ≠ 0) (h4 : (4 : F) ≠ 0) (h2 : 
   have hb0 : jOp ε (vecA1 F) ∈ planeA ε hε h4 := jOp_mem_planeA h2 ha0
   have hinvapp : ∀ z : V8 F, spinAction (quadPlus 4 F) y⁻¹ (spinAction (quadPlus 4 F) y z) = z := by
     intro z
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   have hyinv : ∀ a ∈ planeA ε hε h4, spinAction (quadPlus 4 F) y⁻¹ a = a := by
     intro a ha

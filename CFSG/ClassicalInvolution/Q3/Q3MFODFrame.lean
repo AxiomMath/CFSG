@@ -56,7 +56,7 @@ theorem exists_mul_of_commute_La (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃�
     intro A X
     apply hinj
     have h := congrArg (fun g : V ≃ₗ[F] V => g (fr.incl X)) (hLa A)
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [Frame.La_apply_incl, hT, hT, Frame.La_apply_incl] at h
     exact h
   have e12 : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) = 1 + !![0, 1; 0, 0] := by

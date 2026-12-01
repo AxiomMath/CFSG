@@ -24,13 +24,13 @@ theorem exists_lift_of_simplyConnected
   let : Algebra.Smooth k S.obj := S.property.smooth
   let : IsReduced S.obj := TauCeti.isReduced_of_smooth k _
   let : ConnectedSpace (PrimeSpectrum S.obj) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k S.obj.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace
       S.property.geometricallyConnected
   let P := pullbackCoordinate D S.obj q σ
   let R := TauCeti.FiniteTypeCommHopfAlgCat.quotient P (TauCeti.HopfIdeal.reduction k P)
   let X := TauCeti.FiniteTypeCommHopfAlgCat.identityComponent R
-  let r := TauCeti.CommHopfAlgCat.mkQuotient P.obj (TauCeti.HopfIdeal.reduction k P)
-  let j := TauCeti.CommHopfAlgCat.mkQuotient R.obj
+  let r := _root_.CommHopfAlgCat.mkQuotient P.obj (TauCeti.HopfIdeal.reduction k P)
+  let j := _root_.CommHopfAlgCat.mkQuotient R.obj
     (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := R))
   let l : S.obj.obj ⟶ X.obj := firstProjection D S.obj q σ ≫ r ≫ j
   let t : S.obj.obj ⟶ X.obj := secondProjection D S.obj q σ ≫ r ≫ j
@@ -68,31 +68,32 @@ omit [IsAlgClosed k] in
 theorem comp_pointConjugation_of_fixed
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (F : M →ₐc[k] M)
     (x : TauCeti.HopfAlgebra.points (H := M) (CommAlgCat.of k k))
-    (hx : TauCeti.AlgHom.mapDomain F x = x) :
+    (hx : BialgHom.mapDomain F x = x) :
     F.comp (TauCeti.HopfAlgebra.pointConjugationBialgEquiv x).toBialgHom =
       (TauCeti.HopfAlgebra.pointConjugationBialgEquiv x).toBialgHom.comp F := by
   let σ := (TauCeti.HopfAlgebra.pointConjugationBialgEquiv x).toBialgHom
   let y : WithConv (M →ₐ[k] M) := toConv (AlgHom.id k M)
   let c := AlgHom.mapValue (H := M) (Algebra.ofId k M) x
-  have hc : TauCeti.AlgHom.mapDomain F c = c := by
+  have hc : BialgHom.mapDomain F c = c := by
     have h := congrArg (fun f => f x)
-      (TauCeti.AlgHom.mapValue_mapDomain F (Algebra.ofId k M))
-    change TauCeti.AlgHom.mapDomain F c =
-      AlgHom.mapValue (Algebra.ofId k M) (TauCeti.AlgHom.mapDomain F x) at h
+      (BialgHom.mapValue_mapDomain F (Algebra.ofId k M))
+    change BialgHom.mapDomain F c =
+      AlgHom.mapValue (Algebra.ofId k M) (BialgHom.mapDomain F x) at h
     rw [hx] at h
     exact h
-  have heq : TauCeti.AlgHom.mapDomain (F.comp σ) y =
-      TauCeti.AlgHom.mapDomain (σ.comp F) y := by
-    rw [TauCeti.AlgHom.mapDomain_comp, TauCeti.AlgHom.mapDomain_comp,
+  have heq : BialgHom.mapDomain (F.comp σ) y =
+      BialgHom.mapDomain (σ.comp F) y := by
+    rw [BialgHom.mapDomain_comp, BialgHom.mapDomain_comp,
       MonoidHom.comp_apply, MonoidHom.comp_apply]
-    change TauCeti.AlgHom.mapDomain σ (TauCeti.AlgHom.mapDomain F y) =
-      TauCeti.AlgHom.mapDomain F (TauCeti.AlgHom.mapDomain σ y)
+    change BialgHom.mapDomain σ (BialgHom.mapDomain F y) =
+      BialgHom.mapDomain F (BialgHom.mapDomain σ y)
     rw [TauCeti.HopfAlgebra.mapDomain_pointConjugationBialgEquiv,
       TauCeti.HopfAlgebra.mapDomain_pointConjugationBialgEquiv,
       map_mul, map_mul, map_inv, hc]
   apply BialgHom.ext
   intro a
   have h := congrArg (fun z : WithConv (M →ₐ[k] M) => z.ofConv a) heq
+  rw [BialgHom.mapDomain_apply_apply, BialgHom.mapDomain_apply_apply] at h
   exact h
 
 theorem isIsogeny_of_lift
@@ -152,7 +153,7 @@ theorem exists_isogeny_lift_of_simplyConnected
   obtain ⟨FS, heq⟩ := exists_lift_of_simplyConnected D S hS q hq F
   let : Algebra.Smooth k S.obj := S.property.smooth
   let : ConnectedSpace (PrimeSpectrum S.obj) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k S.obj.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace
       S.property.geometricallyConnected
   exact ⟨FS,heq.symm,isIsogeny_of_lift_of_smooth_of_connected D S.obj q hq.isIsogeny
     F hF FS heq.symm⟩

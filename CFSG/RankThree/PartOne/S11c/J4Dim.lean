@@ -219,9 +219,9 @@ theorem finrank_centralFixed_le_twelve (hρz : ρ z ≠ 1) (hV : finrank (ZMod 2
     obtain ⟨m, hm⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hzβ)
     have hle : centralFixed ρ β ≤ centralFixed ρ z := by
       intro v hv
-      simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero] at hv ⊢
-      rw [← hm, map_pow, Module.End.pow_apply]
+      rw [← hm, map_pow, pow_apply_eq_iterate]
       exact Function.iterate_fixed hv m
     have := Submodule.finrank_mono hle
     omega

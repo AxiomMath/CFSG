@@ -149,7 +149,7 @@ theorem f4Gen_posVec
     rw [f4NilCol_eq_normalize_actual g hg q (by rw [dim_F4] at hq; omega),
       vecOf_normalize]
   rw [f4Gen_eq_sum, LinearMap.sum_apply, Finset.sum_range_succ', coeffOp_zero_f4,
-      Module.End.one_apply,
+      one_apply_eq_self,
     add_comm, hnorm, f4NilColActual, vecOf_flatMap_range]
   congr 1
   refine Finset.sum_congr rfl fun k hk => ?_
@@ -255,7 +255,7 @@ theorem formEval_f4Form
     ring
   have hcomm := congrArg (fun A : Module.End L (RootModule Tag.F4 L) =>
     posCoord Tag.F4 L p (A (posVec Tag.F4 L q))) hM.eq
-  simp only [Module.End.mul_apply] at hcomm
+  simp only [mul_apply_eq_comp] at hcomm
   rw [hL, hR] at hcomm
   rw [f4Form, formEval_append, h2]
   linear_combination hcomm

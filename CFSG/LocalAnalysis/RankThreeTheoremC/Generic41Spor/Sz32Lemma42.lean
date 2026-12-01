@@ -190,7 +190,9 @@ theorem sz32_lemma42 (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G
     have hmt : MulAut.conj m t ∈ T₀ := (mem_normalizer_iff.1 (hMT₀ hmM) t).1 ht
     have hX := a10_cor47 hS hD1 hU0 hA10 hc' (zpowers (MulAut.conj m t))
       (hT₀2.to_le (zpowers_le.2 hmt)) ((zpowers_le.2 hmt).trans hO2R)
-      (zpowers_le.2 (mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hcomm])))
+      (zpowers_le.2 (mem_centralizer_singleton_iff.2 (by
+        change (MulAut.conj m) t * (MulAut.conj m) w = (MulAut.conj m) w * (MulAut.conj m) t
+        rw [← map_mul, ← map_mul, hcomm])))
     have h1 : MulAut.conj m t = 1 := by
       have := mem_zpowers (MulAut.conj m t)
       rw [hX] at this

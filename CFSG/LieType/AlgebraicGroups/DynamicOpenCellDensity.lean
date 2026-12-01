@@ -261,7 +261,7 @@ theorem exists_add_mem_lieSubalgebra_parabolic
       (CFSG.ThirdParty.TauCeti.Cocharacter.parabolicDefiningHopfIdeal_toIdeal
         (CFSG.ThirdParty.TauCeti.BialgHom.oppositeCocharacter l))]
     rintro _ ⟨h, n, hn, rfl⟩
-    rw [coeff_conjugationAlgHom_oppositeCocharacter, Derivation.sub_apply]
+    rw [coeff_conjugationAlgHom_oppositeCocharacter, sub_apply]
     apply (TauCeti.Bialgebra.CounitAlgebra.algEquivSelf k M k).injective
     rw [map_sub, algEquivSelf_nonnegDerivation_apply, nonnegPart_coeff_conjugationAlgHom,
       ite_eq_left (by omega), map_zero, sub_eq_zero]

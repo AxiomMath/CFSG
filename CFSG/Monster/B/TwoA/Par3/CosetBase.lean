@@ -259,7 +259,7 @@ theorem good_mul
     Good (k * k') := by
   have e : wAct v0 k sig = (wAct v0 k sig + sig) + sig := by
     rw [add_assoc, two_add_self, add_zero]
-  rw [Good, wAct_mul, Module.End.mul_apply, e, map_add,
+  rw [Good, wAct_mul, mul_apply_eq_comp, e, map_add,
     show wAct v0 k' (wAct v0 k sig + sig) + wAct v0 k' sig + sig =
       wAct v0 k' (wAct v0 k sig + sig) + (wAct v0 k' sig + sig) by abel]
   exact Uplane.add_mem (hN _ hk) hk'

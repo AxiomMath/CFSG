@@ -76,9 +76,9 @@ theorem card_centralizer_conj (g x : X) :
       right_inv := fun c => ?_ }
   · exact mem_centralizer_singleton_iff.2
       ((conj_comm_iff g x c).1 (mem_centralizer_singleton_iff.1 c.2))
-  · rw [mem_centralizer_singleton_iff, conj_comm_iff]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, conj_comm_iff]
     have := mem_centralizer_singleton_iff.1 c.2
-    simpa [mul_assoc] using this
+    simpa [mul_assoc] using this.eq
   · exact Subtype.ext (by simp [mul_assoc])
   · exact Subtype.ext (by simp [mul_assoc])
 
@@ -93,9 +93,9 @@ theorem card_inf_centralizer_conj (M : Subgroup X) {g : X} (hg : g ∈ M) (x : X
   · exact mem_centralizer_singleton_iff.2
       ((conj_comm_iff g x c).1 (mem_centralizer_singleton_iff.1 c.2.2))
   · refine mem_centralizer_singleton_iff.2 ?_
-    rw [conj_comm_iff]
+    rw [commute_iff_eq, conj_comm_iff]
     have := mem_centralizer_singleton_iff.1 c.2.2
-    simpa [mul_assoc] using this
+    simpa [mul_assoc] using this.eq
   · exact Subtype.ext (by simp [mul_assoc])
   · exact Subtype.ext (by simp [mul_assoc])
 
@@ -130,8 +130,8 @@ theorem map_conj_inf_centralizer (M : Subgroup X) {g : X} (hg : g ∈ M) (x : X)
     exact ⟨M.mul_mem (M.mul_mem (M.inv_mem hg) hcM) hg, (conj_comm_iff g x c).1 hcC⟩
   · rintro ⟨hzM, hzC⟩
     refine ⟨g * z * g⁻¹, ⟨M.mul_mem (M.mul_mem hg hzM) (M.inv_mem hg), ?_⟩, by group⟩
-    rw [conj_comm_iff]
-    simpa [mul_assoc] using hzC
+    rw [commute_iff_eq, conj_comm_iff]
+    simpa [mul_assoc] using hzC.eq
 
 theorem map_centralizer_equiv {Y : Type*} [Group Y] (φ : X ≃* Y) (x : X) :
     (centralizer ({x} : Set X)).map φ.toMonoidHom = centralizer ({φ x} : Set Y) := by
@@ -139,7 +139,7 @@ theorem map_centralizer_equiv {Y : Type*} [Group Y] (φ : X ≃* Y) (x : X) :
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    rw [← map_mul, ← map_mul, ha]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, ha.eq]
   · intro hy
     refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
     apply φ.injective

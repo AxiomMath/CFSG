@@ -108,8 +108,8 @@ theorem AutModel.embed_injective (hC : centralizer (S : Set X) = ⊥) :
 theorem AutModel.mem_centralizer_iff (hC : centralizer (S : Set X) = ⊥) (t : X) (s : S) :
     (s : X) ∈ centralizer ({t} : Set X) ↔
       ((θ s : P) : M) ∈ centralizer ({h.embed S θ t} : Set M) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← h.embed_coe S θ s,
-    ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+    ← h.embed_coe S θ s, ← map_mul, ← map_mul]
   exact (h.embed_injective S θ hC).eq_iff.symm
 
 @[expose] noncomputable def AutModel.centralizerEquiv (hC : centralizer (S : Set X) = ⊥) (t : X) :

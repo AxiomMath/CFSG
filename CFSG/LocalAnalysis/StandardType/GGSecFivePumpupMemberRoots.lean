@@ -6,7 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePumpupRoots
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.LocalAnalysis.StandardType.GGKGPosTagWeyl
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
-import TauCeti.GroupTheory.Coxeter.Geometric
+import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 
 public section
 

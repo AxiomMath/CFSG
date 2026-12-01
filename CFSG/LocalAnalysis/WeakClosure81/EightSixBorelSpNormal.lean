@@ -50,7 +50,7 @@ theorem borel86_spn_spTransvection_param_zero (a : Fin k ⊕ Fin k → F) :
     spTransvection a (0 : F) = 1 := by
   apply borel86_spn_ext
   intro y
-  rw [spEnd_spTransvection, spEnd_one, Module.End.one_apply]
+  rw [spEnd_spTransvection, spEnd_one, one_apply_eq_self]
   simp
 
 theorem borel86_spn_exists_smul_of_spTransvection_eq {a b : Fin k ⊕ Fin k → F} {s t : F}
@@ -100,7 +100,7 @@ private theorem borel86_spn_mul_iff (y : ↥(StatedSp k F)) (a : Fin k ⊕ Fin k
   constructor
   · intro h z
     have h1 := congrArg (fun g => spEnd g z) h
-    rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul] at h1
     have h2 : (c * spForm k F z a) • spEnd y a =
         (c * spForm k F (spEnd y z) a) • a := add_left_cancel h1
@@ -109,7 +109,7 @@ private theorem borel86_spn_mul_iff (y : ↥(StatedSp k F)) (a : Fin k ⊕ Fin k
   · intro h
     apply borel86_spn_ext
     intro z
-    rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, mul_smul, mul_smul, h z]
 
 theorem borel86_spn_commute_spTransvection_iff {a : Fin k ⊕ Fin k → F} {c s : F} (hc : c ≠ 0)

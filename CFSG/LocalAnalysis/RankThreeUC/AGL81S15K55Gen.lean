@@ -77,14 +77,14 @@ theorem exists_sylow_generation [Finite X] (hT : IsSylowTwoOf T ⊤)
         exact hs
       have h1 := hfix _ hy.1
       calc gnRep hV s c = gnRep hV (l⁻¹ * (l * s * l⁻¹)) w₀ := by
-            rw [hc, ← Module.End.mul_apply, ← map_mul]
+            rw [hc, ← mul_apply_eq_comp, ← map_mul]
             congr 2
             group
         _ = gnRep hV l⁻¹ (gnRep hV (l * s * l⁻¹) w₀) := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
         _ = c := by rw [h1]
     refine Submodule.subset_span ⟨l, hlL, c, hcfix, ?_⟩
-    rw [hc, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [hc, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hwK : elt hV w ∈ subOf hV Sp := hgn (elt_mem hV w)
   obtain ⟨w', hw', hww'⟩ := hwK

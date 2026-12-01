@@ -160,7 +160,7 @@ theorem Hyp.exists_adj_embedding (hyp : Hyp Γ V Z L X F α P) [Fact (IsElem V Z
           from Units.ext rfl]
         group
       show ρG (Matrix.SpecialLinearGroup.toGL s) (ρG g u) = ρG g u
-      rw [← Module.End.mul_apply, ← map_mul, hss, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hss, map_mul, mul_apply_eq_comp]
       exact congrArg _ (hu s')
     have hU₀Fx : U₀ ≤ Fx := fun u hu s => by
       have h := congrArg (fun f => (f ⟨u, hu⟩ : SecU V Z)) (hcon s)

@@ -17,9 +17,9 @@ theorem eq_one_of_mem_diagonalGroup_of_sq_eq_one {g : (Module.End R (RootModule 
   obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hg b
   have hp : ((g ^ 2 : (Module.End R (RootModule τ R))ˣ) : Module.End R (RootModule τ R))
       (Finsupp.single b 1) = (c : R) ^ 2 • Finsupp.single b 1 := by
-    rw [pow_two, Units.val_mul, Module.End.mul_apply, hc, map_smul, hc, smul_smul, pow_two]
+    rw [pow_two, Units.val_mul, mul_apply_eq_comp, hc, map_smul, hc, smul_smul, pow_two]
   have hc2 : (c : R) ^ 2 = 1 := by
-    rw [hg2, Units.val_one, Module.End.one_apply] at hp
+    rw [hg2, Units.val_one, one_apply_eq_self] at hp
     simpa using (congrArg (fun v : RootModule τ R => v b) hp).symm
   have hc1 : (c : R) = 1 := CharTwo.sq_inj.mp (hc2.trans (one_pow 2).symm)
   rw [hc, hc1, one_smul]

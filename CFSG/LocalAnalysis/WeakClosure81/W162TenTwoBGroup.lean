@@ -147,30 +147,30 @@ private lemma w162_grp_pow_closure_ne_top {N : Type*} [Group N] [Finite N] {p : 
   have : Group.IsNilpotent N := hN.isNilpotent
   have hcommlt : commutator N < (⊤ : Subgroup N) :=
     Group.IsSolvable.commutator_lt_top_of_nontrivial N
-  have hAnontr : Nontrivial (Abelianization N) :=
+  have hAnontr : Nontrivial (Group.Abelianization N) :=
     QuotientGroup.nontrivial_iff.mpr hcommlt.ne
-  have hApg : IsPGroup p (Abelianization N) := hN.to_quotient (commutator N)
-  have hπsurj : Function.Surjective (Abelianization.of (G := N)) := by
+  have hApg : IsPGroup p (Group.Abelianization N) := hN.to_quotient (commutator N)
+  have hπsurj : Function.Surjective (Group.Abelianization.of (G := N)) := by
     intro a
     obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (commutator N) a
     exact ⟨x, by rw [← hx]; rfl⟩
-  have hmap : Subgroup.map (Abelianization.of (G := N))
+  have hmap : Subgroup.map (Group.Abelianization.of (G := N))
       (Subgroup.closure (Set.range (fun x : N => x ^ p))) = ⊤ := by
     rw [htop, Subgroup.map_top_of_surjective _ hπsurj]
-  have hset : Abelianization.of (G := N) '' Set.range (fun x : N => x ^ p) =
-      Set.range (fun a : Abelianization N => a ^ p) := by
+  have hset : Group.Abelianization.of (G := N) '' Set.range (fun x : N => x ^ p) =
+      Set.range (fun a : Group.Abelianization N => a ^ p) := by
     ext y
     constructor
     · rintro ⟨x, ⟨z, rfl⟩, rfl⟩
-      exact ⟨Abelianization.of z, by rw [map_pow]⟩
+      exact ⟨Group.Abelianization.of z, by rw [map_pow]⟩
     · rintro ⟨b, rfl⟩
       obtain ⟨x, rfl⟩ := hπsurj b
       exact ⟨x ^ p, ⟨x, rfl⟩, by rw [map_pow]⟩
-  have hpowtop : Subgroup.closure (Set.range (fun a : Abelianization N => a ^ p)) = ⊤ := by
+  have hpowtop : Subgroup.closure (Set.range (fun a : Group.Abelianization N => a ^ p)) = ⊤ := by
     rw [MonoidHom.map_closure, hset] at hmap
     exact hmap
-  let P : Subgroup (Abelianization N) :=
-    { carrier := Set.range (fun a : Abelianization N => a ^ p)
+  let P : Subgroup (Group.Abelianization N) :=
+    { carrier := Set.range (fun a : Group.Abelianization N => a ^ p)
       one_mem' := ⟨1, one_pow p⟩
       mul_mem' := by rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩; exact ⟨a * b, mul_pow a b p⟩
       inv_mem' := by rintro _ ⟨a, rfl⟩; exact ⟨a⁻¹, inv_pow a p⟩ }
@@ -179,16 +179,16 @@ private lemma w162_grp_pow_closure_ne_top {N : Type*} [Group N] [Finite N] {p : 
     apply le_antisymm
     · exact Subgroup.subset_closure
     · rw [Subgroup.closure_le]; intro x hx; exact hx
-  have hsurj : Function.Surjective (fun a : Abelianization N => a ^ p) := by
+  have hsurj : Function.Surjective (fun a : Group.Abelianization N => a ^ p) := by
     intro a
     have : a ∈ P := by rw [hPtop]; exact Subgroup.mem_top a
     exact this
-  have hinj : Function.Injective (fun a : Abelianization N => a ^ p) :=
-    (Finite.injective_iff_surjective (α := Abelianization N)).mpr hsurj
+  have hinj : Function.Injective (fun a : Group.Abelianization N => a ^ p) :=
+    (Finite.injective_iff_surjective (α := Group.Abelianization N)).mpr hsurj
   obtain ⟨n, hnpos, hncard⟩ := hApg.nontrivial_iff_card.mp hAnontr
-  have hpdvd : p ∣ Nat.card (Abelianization N) := by
+  have hpdvd : p ∣ Nat.card (Group.Abelianization N) := by
     rw [hncard]; exact dvd_pow_self p hnpos.ne'
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := Abelianization N) p hpdvd
+  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := Group.Abelianization N) p hpdvd
   have hy1 : y ≠ 1 := by
     intro h; rw [h, orderOf_one] at hy; exact (Fact.out : p.Prime).ne_one hy.symm
   have hyk : y ^ p = 1 := by

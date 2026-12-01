@@ -101,7 +101,7 @@ public theorem CFSG.section10_prime_not_dvd_derived_quotient_msigma_of_mem_sigma
   have hDerQ_nil : Group.IsNilpotent (derivedSubgroup Q) :=
     theorem_4_20_a (G := Q) hQsolv hQodd (Or.inr hF_rank)
   have hDerQ_le_F : derivedSubgroup Q ≤ fittingSubgroup Q :=
-    le_sSup ⟨inferInstance, hDerQ_nil⟩
+    le_sSup ⟨Subgroup.derivedSeries_normal (G := Q) 1, hDerQ_nil⟩
   have hcard_eq :
       Nat.card (derivedSubgroup M ⧸ K.subgroupOf (derivedSubgroup M)) =
         Nat.card (derivedSubgroup Q) := by

@@ -25,7 +25,7 @@ theorem map_centralizer (hφ : Function.Injective φ) (a : ↥Ω) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨y, rfl⟩, by rw [← map_mul, ← map_mul, hy]⟩
+    exact ⟨⟨y, rfl⟩, hy.map φ⟩
   · rintro ⟨⟨y, rfl⟩, hy⟩
     exact ⟨y, hφ (by rw [map_mul, map_mul]; exact hy), rfl⟩
 

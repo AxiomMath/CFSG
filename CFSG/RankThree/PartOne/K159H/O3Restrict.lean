@@ -133,8 +133,8 @@ theorem comm_of_resAut_comm [FiniteDimensional K V] (hS : (polarBilin (Q.restric
   refine eq_of_agree_on' hS (fun x hx => ?_) (fun z hz => ?_) (fun z hz => ?_)
   · have := congrArg (fun e : S ≃ₗ[K] S => ((e ⟨x, hx⟩ : S) : V)) hcomm
     exact this
-  · rw [LinearEquiv.mul_apply, hkfix z hz, hgfix z hz]
-  · rw [LinearEquiv.mul_apply, hgfix z hz, hkfix z hz]
+  · rw [mul_apply_eq_comp, hkfix z hz, hgfix z hz]
+  · rw [mul_apply_eq_comp, hgfix z hz, hkfix z hz]
 
 theorem coe_eichler_restrict {u w : V} (hu : Q u = 0) (hw : polar Q u w = 0) (huS : u ∈ S) (hwS : w ∈ S)
     (x : S) :

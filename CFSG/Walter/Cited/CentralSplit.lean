@@ -19,8 +19,8 @@ theorem pow_index_eq_one_of_mem_center {G : Type*} [Group G] {H : Subgroup G} [H
     have hk : z ^ k ∈ Subgroup.center G := pow_mem hzc k
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp hk g₀, ← mul_assoc, inv_mul_cancel, one_mul]
   have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id H) z key
-  have h2 : (MonoidHom.id H).transfer z = 1 :=
-    Abelianization.commutator_subset_ker ((MonoidHom.id H).transfer) hz
+  have h2 : (MonoidHom.id H).transfer z = 1 := by
+    simpa using Group.Abelianization.commutator_le_ker ((MonoidHom.id H).transfer) hz
   rw [h2] at h1
   exact (congrArg Subtype.val h1).symm
 

@@ -10,6 +10,7 @@ namespace CFSG.GH74.Generic.S1
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.ClassicalInvolution CFSG.Sporadic.Ly
   CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.Proofs2.Ivk94
+open Certificates.certificate3085 (lySeed)
 
 theorem kl5_pow_three_mul_not_dvd_fact_eleven {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) :
     ¬ p ^ (3 * f) ∣ 39916800 := by
@@ -44,11 +45,11 @@ theorem kl5_card_centralizer_ly {S : Type} [Group S] (hS : NativeSporadic.IsSpor
   obtain ⟨hSp, hidx⟩ := LyProof.S_sylow
   obtain ⟨-, hcover⟩ := LyProof.S_facts
   obtain ⟨e⟩ := hS
-  let e' : S ≃* ↥J := e.trans lyEquivJ
+  let e' : S ≃* ↥(J lySeed) := e.trans (lyEquivJ lySeed)
   have hord : orderOf (e' y) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact hy
-  have hSr : ∀ s ∈ LyProof.SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup J), s = c * LyProof.zJ * c⁻¹ := by
+  have hSr : ∀ s ∈ LyProof.SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup (J lySeed)), s = c * LyProof.zJ * c⁻¹ := by
     intro s hs hso
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s
@@ -59,12 +60,12 @@ theorem kl5_card_centralizer_ly {S : Type} [Group S] (hS : NativeSporadic.IsSpor
       exact absurd hso (by norm_num)
     obtain ⟨C, hC⟩ := hcover s hs hss hs1
     exact ⟨C, Subgroup.mem_top C, hC⟩
-  obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup J) LyProof.SJ hSp hidx LyProof.zJ hSr (e' y)
+  obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup (J lySeed)) LyProof.SJ hSp hidx LyProof.zJ hSr (e' y)
     (Subgroup.mem_top _) hord
-  have eqv := (GHInv.centralizerEquivConj (J : Subgroup (GL (Fin 111) (ZMod 5))) e' y
-    (t := ((LyProof.zJ : J) : GL (Fin 111) (ZMod 5))) (g := (c : GL (Fin 111) (ZMod 5))) c.2
+  have eqv := (GHInv.centralizerEquivConj (J lySeed : Subgroup (GL (Fin 111) (ZMod 5))) e' y
+    (t := ((LyProof.zJ : J lySeed) : GL (Fin 111) (ZMod 5))) (g := (c : GL (Fin 111) (ZMod 5))) c.2
     (by rw [hc]; simp)).trans
-    ((GHInv.centralizerSubtypeEquiv J LyProof.zJ).symm.trans (MulEquiv.subgroupCongr hkey))
+    ((GHInv.centralizerSubtypeEquiv (J lySeed) LyProof.zJ).symm.trans (MulEquiv.subgroupCongr hkey))
   rw [Nat.card_congr eqv.toEquiv]
   exact hK
 

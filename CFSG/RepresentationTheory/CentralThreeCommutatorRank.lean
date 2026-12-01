@@ -57,13 +57,13 @@ theorem orderOf_omega : orderOf LinearAlgebra.omega = 3 := by
       val_inv := LinearMap.ext fun w => Subtype.ext (by
         change (f.1 : V →ₗ[ZMod 2] V)
           (((f.1⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self])
       inv_val := LinearMap.ext fun w => Subtype.ext (by
         change ((f.1⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V)
           ((f.1 : V →ₗ[ZMod 2] V) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]) }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]) }
   map_one' := Units.ext (LinearMap.ext fun _ => rfl)
   map_mul' _ _ := Units.ext (LinearMap.ext fun _ => rfl)
 
@@ -87,15 +87,15 @@ theorem three_dvd_finrank_of_commutator_eq_omega {W : Type*} [AddCommGroup W]
   have hval : ∀ (g : LinearMap.GeneralLinearGroup (ZMod 2) W) (w : W),
       (g : W →ₗ[ZMod 2] W) (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) W) :
         W →ₗ[ZMod 2] W) w) = w := fun g w => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have ha1 : aF * aiF = 1 := LinearMap.ext fun w => by
-    rw [Module.End.mul_apply, haiF, haF, hval, Module.End.one_apply]
+    rw [mul_apply_eq_comp, haiF, haF, hval, one_apply_eq_self]
   have hb1 : bF * biF = 1 := LinearMap.ext fun w => by
-    rw [Module.End.mul_apply, hbiF, hbF, hval, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hbiF, hbF, hval, one_apply_eq_self]
   have hcomm : aF * bF * aiF * biF = LinearAlgebra.omega • (1 : W →ₗ[OmegaField] W) := LinearMap.ext fun w => by
-    rw [LinearMap.smul_apply, Module.End.one_apply, hω, hz]
-    simp only [Module.End.mul_apply, haF, hbF, haiF, hbiF, Units.val_mul]
+    rw [LinearMap.smul_apply, one_apply_eq_self, hω, hz]
+    simp only [mul_apply_eq_comp, haF, hbF, haiF, hbiF, Units.val_mul]
   have hdet : LinearAlgebra.omega ^ Module.finrank OmegaField W = 1 := by
     have h := congrArg LinearMap.det hcomm
     rw [LinearMap.det_smul, map_one, mul_one] at h
@@ -126,7 +126,7 @@ theorem six_dvd_rank_central_three_commutator [FiniteDimensional (ZMod 2) V]
       have := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) V =>
         (g : V →ₗ[ZMod 2] V) v) hf
       exact this
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hfz]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hfz]
   have hmem : ∀ f : LinearMap.GeneralLinearGroup (ZMod 2) V, f * z = z * f →
       f ∈ submoduleStabGL W := by
     intro f hf w hw
@@ -149,8 +149,8 @@ theorem six_dvd_rank_central_three_commutator [FiniteDimensional (ZMod 2) V]
     intro v
     have := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) V =>
       (g : V →ₗ[ZMod 2] V) v) hz3
-    simpa only [Units.val_pow_eq_pow_val, pow_succ, pow_zero, one_mul, Module.End.mul_apply,
-      Units.val_one, Module.End.one_apply, Units.val_mul] using this
+    simpa only [Units.val_pow_eq_pow_val, pow_succ, pow_zero, one_mul, mul_apply_eq_comp,
+      Units.val_one, one_apply_eq_self, Units.val_mul] using this
   have hfixW : ∀ w : W, ((ρ zS : LinearMap.GeneralLinearGroup (ZMod 2) W) : W →ₗ[ZMod 2] W) w = w →
       w = 0 := by
     rintro ⟨_, v, rfl⟩ hw
@@ -158,7 +158,7 @@ theorem six_dvd_rank_central_three_commutator [FiniteDimensional (ZMod 2) V]
     have hw' := congrArg Subtype.val hw
     change (z : V →ₗ[ZMod 2] V) (((z : Module.End (ZMod 2) V) - 1) v) =
       ((z : Module.End (ZMod 2) V) - 1) v at hw'
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub] at hw'
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub] at hw'
     have hzz : (z : V →ₗ[ZMod 2] V) ((z : V →ₗ[ZMod 2] V) v) = v := by
       have e1 : (z : V →ₗ[ZMod 2] V) ((z : V →ₗ[ZMod 2] V) v) =
           ((z : V →ₗ[ZMod 2] V) v - v) + (z : V →ₗ[ZMod 2] V) v := by
@@ -170,7 +170,7 @@ theorem six_dvd_rank_central_three_commutator [FiniteDimensional (ZMod 2) V]
       have := hz3v v
       rwa [hzz] at this
     change ((z : Module.End (ZMod 2) V) - 1) v = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, hzv, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hzv, sub_self]
   have hzW3 : ρ zS ^ 3 = 1 := by
     rw [← map_pow]
     have : zS ^ 3 = 1 := Subtype.ext hz3

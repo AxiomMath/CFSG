@@ -268,7 +268,7 @@ private def ggQ2x_Mon (n : ℕ) : Subgroup (GGBCV n ≃ₗ[ZMod 3] GGBCV n) wher
     rintro t u ⟨σt, εt, hεt, ht⟩ ⟨σu, εu, hεu, hu⟩
     refine ⟨σu.trans σt, fun i => εu i * εt (σu i),
       fun i => mul_ne_zero (hεu i) (hεt (σu i)), fun i => ?_⟩
-    rw [LinearEquiv.mul_apply, hu, map_smul, ht, smul_smul, Equiv.trans_apply]
+    rw [mul_apply_eq_comp, hu, map_smul, ht, smul_smul, Equiv.trans_apply]
   inv_mem' := by
     rintro t ⟨σ, ε, hε, ht⟩
     refine ⟨σ.symm, fun j => (ε (σ.symm j))⁻¹, fun j => inv_ne_zero (hε _), fun j => ?_⟩
@@ -342,7 +342,7 @@ private def ggQ2x_Orth (n : ℕ) : Subgroup (GGBCV n ≃ₗ[ZMod 3] GGBCV n) whe
   one_mem' := fun v w => rfl
   mul_mem' := by
     rintro t u ht hu v w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht, hu]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ht, hu]
   inv_mem' := by
     rintro t ht v w
     have h := ht (t.symm v) (t.symm w)
@@ -473,7 +473,7 @@ private def ggQ2x_Fix0 (n : ℕ) [NeZero n] : Subgroup (GGBCV n ≃ₗ[ZMod 3] G
   mul_mem' := by
     rintro u v hu hv
     change (u * v) (Pi.single 0 1) = Pi.single 0 1
-    rw [LinearEquiv.mul_apply, hv, hu]
+    rw [mul_apply_eq_comp, hv, hu]
   inv_mem' := by
     rintro u hu
     change u⁻¹ (Pi.single 0 1) = Pi.single 0 1
@@ -525,7 +525,7 @@ private def ggQ2x_Perm (n : ℕ) : Subgroup (GGBCV n ≃ₗ[ZMod 3] GGBCV n) whe
   mul_mem' := by
     rintro u v ⟨σ, hσ⟩ ⟨τ, hτ⟩
     refine ⟨τ.trans σ, fun i => ?_⟩
-    rw [LinearEquiv.mul_apply, hτ, hσ, Equiv.trans_apply]
+    rw [mul_apply_eq_comp, hτ, hσ, Equiv.trans_apply]
   inv_mem' := by
     rintro u ⟨σ, hσ⟩
     refine ⟨σ.symm, fun j => ?_⟩

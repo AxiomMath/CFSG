@@ -218,6 +218,7 @@ theorem s16h_H5_rowSt8_sec_centralizer_eq_bot [Finite W]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hmq : E3.mQuot U Z = 8 := h.2
     unfold E3.mQuot at hmq
+    rw [Nat.padicValNat_def] at hmq
     have h1 : Nat.card (Additive (Sec U Z)) = Z.relIndex U := by
       rw [← Nat.card_congr (Additive.ofMul (α := Sec U Z))]
       rfl
@@ -266,7 +267,7 @@ theorem s16h_H5_rowSt8_sec_centralizer_eq_bot [Finite W]
     intro g X
     have h1 := hf g X
     have h2 := LinearEquiv.congr_fun (hΦ g) (f X)
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     show f.symm (Φ (f (repA g X))) = repA g (f.symm (Φ (f X)))
     rw [h1, h2, hkey g (Φ (f X))]
   have hN1 : N = 1 := endS_traceZero N hN

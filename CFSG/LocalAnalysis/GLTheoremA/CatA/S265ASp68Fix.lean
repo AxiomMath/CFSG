@@ -129,7 +129,7 @@ theorem QUNL.map_eq_one_of_sp68 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subg
         Subgroup.centralizer ({a} : Set (StatedProj (StatedSp 3 K))) := by
       ext y
       rw [mem_fixSubgroup, hca, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff,
-        mul_inv_eq_iff_eq_mul, eq_comm]
+        commute_iff_eq, mul_inv_eq_iff_eq_mul, eq_comm]
     have h1 := map_inf_fixSubgroup f hf hαf (fixSubgroup (fieldAut 3 K σ)) c
     rw [hfixa, ← hIpart] at h1
     have hnl : GLAPLayer 3 ((fixSubgroup (fieldAut 3 K σ) ⊓

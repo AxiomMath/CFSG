@@ -79,7 +79,7 @@ theorem triality_three_six_singular_fixed_centralizers_gen {ℓ f : ℕ} (hℓ :
     rw [ringChar.eq Ω ℓ]
     exact hpℓ
   have hdodd : Odd d := by
-    rw [← Int.odd_coe_nat]
+    rw [← Int.odd_natCast]
     rcases hε with rfl | rfl
     · obtain ⟨r, hr⟩ := Int.even_mul_succ_self ((ℓ ^ f : ℕ) : ℤ)
       exact ⟨r, by rw [hd]; linear_combination hr⟩

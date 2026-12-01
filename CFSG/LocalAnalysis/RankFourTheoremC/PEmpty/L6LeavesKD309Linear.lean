@@ -29,7 +29,7 @@ theorem odd_nsmul_eq_self {n : ℕ} (hn : Odd n) (v : V) : n • v = v := by
 theorem mem_fixSub {ρ : Representation (ZMod 2) Y V} {H : Subgroup Y} {v : V} :
     v ∈ fixSub ρ H ↔ ∀ h ∈ H, ρ h v = v := by
   simp only [fixSub, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
 
 @[expose] def commSub (ρ : Representation (ZMod 2) Y V) (H : Subgroup Y) : Submodule (ZMod 2) V :=
   ⨆ h ∈ H, LinearMap.range (ρ h - 1)
@@ -58,7 +58,7 @@ theorem eSum_apply_sub_one {ρ : Representation (ZMod 2) Y V} {H : Subgroup Y} [
   rw [eSum_apply]
   have h1 : ∀ h : H, ρ h ((ρ h₀ - 1) w) = ρ ((h * ⟨h₀, hh₀⟩ : H) : Y) w - ρ h w := by
     intro h
-    simp [map_sub, ← Module.End.mul_apply, ← map_mul]
+    simp [map_sub, ← mul_apply_eq_comp, ← map_mul]
   simp only [h1, Finset.sum_sub_distrib]
   have h2 : ∑ h : H, ρ ((h * ⟨h₀, hh₀⟩ : H) : Y) w = ∑ h : H, ρ (h : Y) w :=
     Fintype.sum_equiv (Equiv.mulRight (⟨h₀, hh₀⟩ : H)) _ _ (fun h => rfl)

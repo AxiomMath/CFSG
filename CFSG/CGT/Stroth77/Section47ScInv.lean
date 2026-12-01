@@ -80,8 +80,8 @@ theorem stroth_4_7_inv_conj_notMem :
   have hc_conj : e⁻¹ * (dD.c : G) * e = (dD.c : G)⁻¹ := by
     rcases hrel with hrel | hrel <;> exact hrel.c_conj
   have heX : e ∈ X := by
-    rw [hX]
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← he_sq, mul_assoc])
+    rw [hX, Subgroup.mem_centralizer_singleton_iff, ← he_sq]
+    exact (Commute.refl e).mul_right (Commute.refl e)
   obtain ⟨T, hT⟩ := Stroth43Gold.exists_sylow_centralizer_eq F.S (w := z)
     fun {Q} hQ hQz => H47SylowControl_of_h9 H47H9_proved F hm dD h hN hnc e he hS hrel Q hQ hQz
   set a : ↥X := ⟨c₂, hDX hc₂D⟩ with ha
@@ -105,7 +105,7 @@ theorem stroth_4_7_inv_conj_notMem :
     intro x
     apply Subtype.ext
     have hx := Subgroup.mem_centralizer_singleton_iff.1 x.2
-    simpa [ha, hc₂sq'] using hx
+    simpa [ha, hc₂sq'] using hx.eq
   have hsc : ∀ g' : ↥X, g'⁻¹ * a * g' ∈ (T : Subgroup ↥X) →
       g'⁻¹ * a * g' ∈ Subgroup.zpowers a := by
     intro g' hg'T

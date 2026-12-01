@@ -287,8 +287,7 @@ theorem thompson_le_E {A : Subgroup G} {c : G} {L E : Subgroup G} (h : Sec12Hyp 
       have hyX : y ∈ X := hFX hyF
       have heP : (e : G) ∈ P := hEP e.2
       have hconj : (e : G) * y * (e : G)⁻¹ ∈ X := by
-        have := Subgroup.Normal.conj_mem hXn ⟨y, hXP hyX⟩ (Subgroup.mem_subgroupOf.2 hyX)
-          ⟨e, heP⟩
+        have := hXn.conj_mem ⟨y, hXP hyX⟩ (Subgroup.mem_subgroupOf.2 hyX) ⟨e, heP⟩
         exact Subgroup.mem_subgroupOf.1 this
       have hval : ((ψ e : ↥E) : G) = ((e : G) * y * (e : G)⁻¹) * y⁻¹ := by
         rw [hψ]

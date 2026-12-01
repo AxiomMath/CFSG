@@ -30,8 +30,8 @@ theorem Jbar_le_centralizer_xbar : Jbar ≤ Subgroup.centralizer {xbar} := by
     exact this.2
   have hc' : (g : SpaceB ≃ₗ[ℚ] SpaceB) * xmat = xmat * (g : SpaceB ≃ₗ[ℚ] SpaceB) :=
     Subgroup.mem_centralizer_singleton_iff.1 hc
-  have hC : g * xC = xC * g := Subtype.ext hc'
-  rw [xbar, ← map_mul, ← map_mul, hC]
+  have hC : Commute g xC := Subtype.ext hc'
+  exact hC.map kappa
 
 theorem centralizer_xbar_le_Jbar :
     Subgroup.centralizer {xbar} ≤ Jbar := by

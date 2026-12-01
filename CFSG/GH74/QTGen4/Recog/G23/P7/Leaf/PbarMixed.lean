@@ -562,7 +562,7 @@ theorem zOf_facts [Finite G] {T H H₁ H₂ M : Subgroup G} {e : Fin 6 → G}
       exact (hg (zOf e) hzinf).symm
   exact ⟨hord, hzinf, hCz⟩
 
-theorem leafPbarMixed [G23Leaf LeafSylow2Cent] : LeafPbarMixed := by
+theorem leafPbarMixed (hS : G23Leaf LeafSylow2Cent) : LeafPbarMixed := by
   intro G _ _ T H H₁ H₂ M e h hF hO
   obtain ⟨hz2, hzinf, hCz⟩ := zOf_facts h hF
   have hH : G23One H H₁ H₂ := h.ctx.one
@@ -595,7 +595,7 @@ theorem leafPbarMixed [G23Leaf LeafSylow2Cent] : LeafPbarMixed := by
       Y ⊓ Subgroup.centralizer {zOf e} = Psub e ⊔ Subgroup.zpowers (zOf e) →
       ∀ R : Subgroup G, IsPGroup 2 R → R ≤ Y → Nat.card R ≤ 2 := by
     intro Y hzY hYH R hR hRY
-    refine sylow2_le_two_of_cent hz2 hzY ?_ R hR hRY
+    refine sylow2_le_two_of_cent hS hz2 hzY ?_ R hR hRY
     intro R' hR' hR'le
     exact card_two_le_of_le_sup hPz hz2 hP3 hR' (hR'le.trans hYH.le)
   have hYH_P : Subgroup.centralizer (Psub e : Set G) ⊓ Subgroup.centralizer {zOf e} =

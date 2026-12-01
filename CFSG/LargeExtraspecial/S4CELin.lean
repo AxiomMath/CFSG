@@ -70,7 +70,7 @@ theorem centreGroup_map_conj (g : W ≃ₗ[ZMod 2] W) (c : W) :
     intro f c x hx u
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (hx (f⁻¹ u))
     have e1 : (f * x * f⁻¹) u - u = f (x (f⁻¹ u) - f⁻¹ u) := by
-      rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, apply_inv_self']
+      rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, apply_inv_self']
     rw [e1, ← hr, map_smul]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
   apply le_antisymm
@@ -125,7 +125,7 @@ theorem centreGroup_le_closure (b : Basis ι (ZMod 2) W) (i : ι) :
         abel
     have heT : ∀ k, (e * T) (b k) = if k = j then b k else e (b k) := by
       intro k
-      rw [LinearEquiv.mul_apply, hT, Basis.repr_self, Finsupp.single_apply]
+      rw [mul_apply_eq_comp, hT, Basis.repr_self, Finsupp.single_apply]
       by_cases hkj : k = j
       · subst hkj
         rw [ite_eq_left rfl, ite_eq_left rfl, one_smul, map_add, hej,

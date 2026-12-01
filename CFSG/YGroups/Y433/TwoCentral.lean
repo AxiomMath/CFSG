@@ -47,6 +47,7 @@ theorem graph_adj {i j : Fin (ngen 4 3 3)} :
 
 @[expose] def parent (c : ℕ) : ℕ := [0, 0, 1, 2, 3, 0, 5, 6, 0, 8, 9].getD c 0
 
+set_option synthInstance.maxSize 1024 in
 theorem parent_spec : ∀ c < 11, 0 < c → parent c < c ∧ (parent c, c) ∈ yEdges 4 3 3 := by decide
 
 theorem edges_lt : ∀ p ∈ yEdges 4 3 3, p.1 < p.2 ∧ p.2 < 11 := by decide
@@ -117,7 +118,7 @@ theorem gen_mul_gen_mem_commutator (i j : Fin (ngen 4 3 3)) :
 theorem sgn_A : sgn A = Multiplicative.ofAdd 1 := sgn_yGen (by decide)
 
 theorem commutator_le_ker_sgn : commutator U433 ≤ sgn.ker :=
-  Abelianization.commutator_subset_ker sgn
+  Group.Abelianization.commutator_le_ker sgn
 
 theorem top_le_commutator_sup : (⊤ : Subgroup U433) ≤ commutator U433 ⊔ Subgroup.zpowers A := by
   refine le_trans (le_of_eq (closure_yGen 4 3 3).symm) ?_

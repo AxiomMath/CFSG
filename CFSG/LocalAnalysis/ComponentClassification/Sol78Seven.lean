@@ -268,7 +268,7 @@ theorem mem_center_of_orderOf_eq_two_of_alternating_seven [Group.IsPerfect E]
   have hz315 : z ^ P.index = z := by
     rw [hPidx, show 315 = 2 * 157 + 1 by norm_num, pow_succ, pow_mul, hz2, one_pow, one_mul]
   have htriv : ϕ.transfer z = 1 := by
-    have hcomm := Abelianization.commutator_subset_ker (ϕ.transfer)
+    have hcomm := Group.Abelianization.commutator_le_ker (ϕ.transfer)
     have hzc : z ∈ commutator E := by
       rw [Group.IsPerfect.commutator_eq_top]
       exact mem_top z

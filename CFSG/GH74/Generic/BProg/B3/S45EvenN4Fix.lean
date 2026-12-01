@@ -57,7 +57,7 @@ theorem dd_sq : (dd : Matrix (Fin 4) (Fin 4) F) * dd = -1 := by
 
 theorem dd_m1 : (dd : Matrix (Fin 4) (Fin 4) F) * m1 * (dd : Matrix (Fin 4) (Fin 4) F)ᵀ = m1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [dd, m1, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply]
+  fin_cases i <;> fin_cases j <;> simp [dd, m1, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem exists_isometry_skew [Finite F] (hF4 : Nat.card F % 4 = 3) {B : GL (Fin 4) F}
     (hB : (B : Matrix (Fin 4) (Fin 4) F)ᵀ = -(B : Matrix (Fin 4) (Fin 4) F)) :

@@ -38,8 +38,9 @@ private theorem CFSG.section12_derived_card_conjBy_local
   let e : H ≃* H.conjBy g := (MulAut.conj g).subgroupMap H
   have hmap :
       (derivedSubgroup H).map e.toMonoidHom = derivedSubgroup (H.conjBy g) := by
-    change (derivedSeries H 1).map e.toMonoidHom = derivedSeries (H.conjBy g) 1
-    exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+    change (Subgroup.derivedSeries H 1).map e.toMonoidHom =
+      Subgroup.derivedSeries (H.conjBy g) 1
+    exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
   calc
     Nat.card (derivedSubgroup (H.conjBy g)) =
         Nat.card ((derivedSubgroup H).map e.toMonoidHom) := by

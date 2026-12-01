@@ -31,7 +31,8 @@ theorem evenCoverExcl_M (hM : MonsterNoCover) : EvenCoverExclHered .M := by
 theorem map_centralizer_singleton {A B : Type} [Group A] [Group B] (e : A ≃* B) (t : A) :
     (centralizer ({t} : Set A)).map e.toMonoidHom = centralizer ({e t} : Set B) := by
   ext z
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     apply e.symm.injective

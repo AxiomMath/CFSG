@@ -323,7 +323,7 @@ theorem mem_commutator_fiveReflectionGroup_four_true_false_iff
     Matrix.GeneralLinearGroup.det.comp (fiveReflectionGroup 4 true false).subtype
   constructor
   · intro hg
-    exact MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker detHom hg)
+    exact MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker detHom hg)
   · intro hg
     have hg_sup : g ∈ commutator (fiveReflectionGroup 4 true false) ⊔
         Subgroup.zpowers r0 := by
@@ -336,7 +336,7 @@ theorem mem_commutator_fiveReflectionGroup_four_true_false_iff
       rwa [← hnz]
     · exfalso
       have hn_det : detHom n = 1 :=
-        MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker detHom hn)
+        MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker detHom hn)
       have hr0_det : detHom r0 = -1 := by
         change Matrix.GeneralLinearGroup.det (fiveReflOf 4 true (bb 0)) = -1
         exact det_fiveReflOf (by rw [Qbb 0]; decide)

@@ -79,7 +79,7 @@ theorem comm_of_conj_comm_of_inf_eq_bot [A.Normal] (hL : IsWC L) (hAL : A ⊓ L 
     have := L.mul_mem (L.inv_mem hy) hy'
     simpa [mul_assoc] using this
   have hwA : y⁻¹ * a⁻¹ * y * a ∈ A := by
-    have h1 : y⁻¹ * a⁻¹ * y⁻¹⁻¹ ∈ A := Subgroup.Normal.conj_mem inferInstance a⁻¹ (A.inv_mem ha) y⁻¹
+    have h1 : y⁻¹ * a⁻¹ * y⁻¹⁻¹ ∈ A := Subgroup.Normal.conj_mem a⁻¹ (A.inv_mem ha) y⁻¹
     have := A.mul_mem h1 ha
     simpa [mul_assoc] using this
   have hw1 : y⁻¹ * a⁻¹ * y * a = 1 := by
@@ -117,7 +117,7 @@ theorem IsWC.comm_of_inf_eq_bot [A.Normal]
     intro x hx r hr
     refine Subgroup.closure_induction (p := fun r _ => x * r * x⁻¹ ∈ N) ?_ ?_ ?_ ?_ hr
     · rintro _ ⟨m, hm, rfl⟩
-      refine Subgroup.subset_closure ⟨x * m * x⁻¹, Subgroup.Normal.conj_mem inferInstance m hm x, ?_⟩
+      refine Subgroup.subset_closure ⟨x * m * x⁻¹, Subgroup.Normal.conj_mem m hm x, ?_⟩
       have e1 : x * y * x⁻¹ = y := by rw [hLc x hx y hy]; group
       have e2 : x * y⁻¹ * x⁻¹ = y⁻¹ := by
         have : x * y⁻¹ * x⁻¹ = (x * y * x⁻¹)⁻¹ := by group

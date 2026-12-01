@@ -229,12 +229,12 @@ omit [Finite G] in
 theorem eq_bot_of_isPerfect_of_isSolvable {J : Subgroup G} (hJ : Group.IsPerfect J)
     (hs : Group.IsSolvable J) : J = ⊥ := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have htop : ∀ k : ℕ, derivedSeries J k = ⊤ := by
+  have htop : ∀ k : ℕ, Subgroup.derivedSeries J k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [derivedSeries_succ, ih, ← commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
       exact hJ.commutator_eq_top
   rw [htop n] at hn
   have hsub : Subsingleton J := by

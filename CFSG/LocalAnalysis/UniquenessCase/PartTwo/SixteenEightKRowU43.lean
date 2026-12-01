@@ -41,7 +41,7 @@ theorem s16k_false_of_u43 (h : S16gRowCtx D V₀ V L hV) (hU43 : S16kU43Noncycli
     have hrk12 : rk ↥(⊤ : Subgroup Q) = 12 := by
       rw [CFSG.Quasithin.rk_top]
       unfold CFSG.Quasithin.rk
-      rw [hcard12, padicValNat.prime_pow]
+      rw [hcard12, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hSrange : ∃ S : Type, ∃ _ : Group S, CFSG.Blueprint.LieModel S .PSU 4 3 1 ∧
         IsHat ↥(ρ.range) S :=
       ⟨S, hGrp, hLie, IsHat.of_mulEquiv (MonoidHom.ofInjective hρ) hHat⟩

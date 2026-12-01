@@ -5,7 +5,7 @@ import CFSG.Mathlib.FieldTheory.Finite.QuadraticZero
 import TauCeti.LinearAlgebra.Matrix.OneSubVecMulVec
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.FieldTheory.Finite.GaloisField
-import TauCeti.Algebra.QuadraticAlgebra.NormTrace
+import Mathlib.RingTheory.QuadraticAlgebra
 
 public section
 
@@ -43,7 +43,7 @@ private theorem exists_sq_add_sq_of_finite_field (hk : ringChar k ≠ 2) (μ : k
       (inferInstance : Field k) hfield
       (inferInstance : Algebra k (QuadraticAlgebra k (-1 : k) 0)) hfin μ
     refine ⟨y.re, y.im, ?_⟩
-    rw [QuadraticAlgebra.algebraNorm_eq_norm, QuadraticAlgebra.norm_def] at hy
+    rw [Algebra.norm_quadraticAlgebra_apply, QuadraticAlgebra.norm_def] at hy
     simpa [pow_two] using hy
 
 omit [Finite k] in

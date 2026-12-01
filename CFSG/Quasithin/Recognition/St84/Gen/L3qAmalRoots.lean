@@ -443,7 +443,7 @@ private theorem exists_unit_cube_ne_one (hq : 8 ≤ Nat.card F) :
   push Not at h
   let p : Polynomial F := Polynomial.X ^ 3 - 1
   have hdeg : p.natDegree = 3 := by
-    simpa [p] using (Polynomial.natDegree_X_pow_sub_C (n := 3) (r := (1 : F)))
+    simpa [p] using (Polynomial.natDegree_X_pow_sub_C (n := 3) (a := (1 : F)))
   have hp0 : p ≠ 0 := by
     intro hp
     rw [hp, Polynomial.natDegree_zero] at hdeg
@@ -775,7 +775,7 @@ theorem exists_rootData_of_mulAut (hq : 8 ≤ Nat.card F)
   have hUB_solv : Group.IsSolvable ↥UB := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent ↥UB := hUp.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hHBcomm : IsMulCommutative ↥HB := IsMulCommutative.of_comm (fun a b => by
     apply Subtype.ext
     apply Subtype.ext

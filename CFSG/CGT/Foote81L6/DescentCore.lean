@@ -47,7 +47,7 @@ theorem T_inf_eq_bot_of_odd {O : Subgroup G} (hO : Odd (Nat.card O)) : T ⊓ O =
   have hcop : Nat.Coprime (Nat.card T) (Nat.card O) := by
     rw [D.card_T]
     exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hO)
-  exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
+  exact Disjoint.eq_bot (Subgroup.disjoint_of_coprime_natCard hcop)
 
 omit [Finite G] in
 theorem T_inf_descM {O : Subgroup G} [O.Normal] (hO : Odd (Nat.card O)) :
@@ -307,19 +307,19 @@ theorem map_B_inf_centralizer :
   apply le_antisymm
   · rintro _ ⟨⟨y, hy, rfl⟩, hc⟩
     refine ⟨y, mem_inf.2 ⟨hy, mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
-    have hc' := mem_centralizer_singleton_iff.1 hc
-    rw [← map_mul, ← map_mul] at hc'
+    have hc' : ρ y * ρ D.t = ρ D.t * ρ y := (mem_centralizer_singleton_iff.1 hc).eq
     have hm : y * D.t * (D.t * y)⁻¹ ∈ D.B := by
       have : y * D.t * (D.t * y)⁻¹ = y * (D.t * y⁻¹ * D.t⁻¹) := by group
       rw [this]
       exact mul_mem hy (D.conj_t_B _ (inv_mem hy))
-    have h1 : ρ (y * D.t * (D.t * y)⁻¹) = 1 := by rw [map_mul, map_inv, hc', mul_inv_cancel]
+    have h1 : ρ (y * D.t * (D.t * y)⁻¹) = 1 := by
+      rw [map_mul, map_mul, map_inv, map_mul, ← hc', mul_inv_cancel]
     have := D.mk_eq_one_of_mem_B hO hm h1
     exact mul_inv_eq_one.1 this
   · rintro _ ⟨y, hy, rfl⟩
     obtain ⟨hyB, hyc⟩ := mem_inf.1 hy
     refine mem_inf.2 ⟨⟨y, hyB, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hyc]
+    exact (mem_centralizer_singleton_iff.1 hyc).map ρ
 
 @[expose] noncomputable def descent :
     FooteCore (G ⧸ D.descM O) (T.map (QuotientGroup.mk' (D.descM O))) (k + 2) n where

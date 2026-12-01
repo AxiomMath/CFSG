@@ -26,8 +26,9 @@ theorem isConj_of_orderOf_eleven (hI : TwoHSInterface) (hS : SuborbitFacts) {G :
     have hk : 2 ^ 14 * 3 ^ 6 * 5 ^ 6 * 7 * 19 ≠ 0 := by norm_num
     rw [hcard, show 2 ^ 14 * 3 ^ 6 * 5 ^ 6 * 7 * 11 * 19
         = 11 * (2 ^ 14 * 3 ^ 6 * 5 ^ 6 * 7 * 19) by ring,
-      padicValNat.mul (p := 11) (show (11 : ℕ) ≠ 0 by norm_num) hk, padicValNat_self,
-      padicValNat.eq_zero_of_not_dvd (p := 11)
+      Nat.padicValNat_def, Nat.multiplicity_mul (show (11 : ℕ) ≠ 0 by norm_num) hk,
+      Nat.Prime.multiplicity_self,
+      multiplicity_eq_zero_of_not_dvd
         (by norm_num : ¬ 11 ∣ 2 ^ 14 * 3 ^ 6 * 5 ^ 6 * 7 * 19), add_zero]
   obtain ⟨ω₀, hω₀a, hω₀⟩ := exists_orderOf_eleven hI h
   have hT₀le : Subgroup.zpowers ω₀ ≤ Gx a := Subgroup.zpowers_le.mpr hω₀a

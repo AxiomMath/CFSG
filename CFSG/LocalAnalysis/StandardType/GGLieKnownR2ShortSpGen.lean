@@ -107,7 +107,7 @@ private theorem allTrans_zero {n : ℕ} {F : Type} [Field F] [CharP F 2]
     apply natRep_injective (StatedSp n F)
     refine LinearMap.ext fun w => ?_
     rw [ht w, (spForm n F).β_zero_left, mul_zero, zero_smul, add_zero, map_one,
-      Module.End.one_apply]
+      one_apply_eq_self]
   rw [ht1]
   exact H.one_mem
 
@@ -118,7 +118,7 @@ private theorem allTrans_smul {n : ℕ} {F : Type} [Field F] [CharP F 2]
   refine hx (l * l * c) t fun w => ?_
   rw [ht w, spForm_β_smul_left, smul_smul]
   congr 1
-  ring
+  ring_nf
 
 private theorem allTrans_conj {n : ℕ} {F : Type} [Field F] [CharP F 2]
     {H : Subgroup (StatedSp n F)} {q : StatedSp n F} (hq : q ∈ H)

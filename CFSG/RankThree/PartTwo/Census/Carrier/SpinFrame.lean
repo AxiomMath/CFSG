@@ -667,7 +667,7 @@ theorem sympMat_rootUnit_cr_an {j k : Fin m} (hjk : j ≠ k) (u : K) :
     emb_injective.eq_iff, Matrix.single_apply]
   rcases p with a | a <;> rcases q with b | b
   all_goals simp [emb, apply_ite (Int.cast : ℤ → K), ite_and, eq_comm]
-  all_goals split_ifs <;> simp_all
+  split_ifs <;> simp_all
 
 theorem sympMat_rootUnit_cr_zeta (k : Fin m) (u : K) :
     F.sympMat (F.rootUnit K (bmB_cr_zeta k) (qdB_cr_mul_qdB_zeta k) u) =
@@ -677,7 +677,7 @@ theorem sympMat_rootUnit_cr_zeta (k : Fin m) (u : K) :
     emb_injective.eq_iff, Matrix.single_apply]
   rcases p with a | a <;> rcases q with b | b
   all_goals simp [emb, apply_ite (Int.cast : ℤ → K), ite_and, eq_comm]
-  all_goals split_ifs <;> simp_all
+  split_ifs <;> simp_all
 
 theorem sympMat_rootUnit_zeta_an (k : Fin m) (u : K) :
     F.sympMat (F.rootUnit K (bmB_zeta_an k) (qdB_zeta_mul_qdB_an k) u) =
@@ -687,7 +687,7 @@ theorem sympMat_rootUnit_zeta_an (k : Fin m) (u : K) :
     emb_injective.eq_iff, Matrix.single_apply]
   rcases p with a | a <;> rcases q with b | b
   all_goals simp [emb, apply_ite (Int.cast : ℤ → K), ite_and, eq_comm]
-  all_goals split_ifs <;> simp_all
+  split_ifs <;> simp_all
 
 end Frame
 

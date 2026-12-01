@@ -132,8 +132,8 @@ private theorem mem_fixedSub_ltri_iff (X : ↥(hermA l F)) :
       · simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
           Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
         rw [hermA_10, h01, map_zero]
-    · rw [← Module.End.mul_apply, ← map_mul, wMat_mul_self, map_one,
-        Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, ← map_mul, wMat_mul_self, map_one,
+        one_apply_eq_self]
 
 omit [Algebra (ZMod 2) F] in
 private theorem hermAct_uMat_sub_hermDiag11 (t a : F) (ha : a ^ 2 ^ l = a) :
@@ -208,7 +208,7 @@ private theorem hermRep_uMat_sub_hermDiag11 (t a : F) (ha : a ^ 2 ^ l = a) :
     (((hermRep l hF (uMat t) - 1) (hermDiag11 l hF a ha) : ↥(hermA l F)) :
         Matrix (Fin 2) (Fin 2) F) =
       !![t ^ 2 ^ l * t * a, t * a; t ^ 2 ^ l * a, 0] := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, hermRep_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, hermRep_apply]
   exact hermAct_uMat_sub_hermDiag11 (hF := hF) t a ha
 
 private theorem exists_eq_hermDiag_add_sub_of_mem_fixedSub_zpowers_uMat (t : F) (ht : t ≠ 0)

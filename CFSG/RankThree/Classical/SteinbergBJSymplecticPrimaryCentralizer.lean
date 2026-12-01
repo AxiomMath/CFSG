@@ -328,15 +328,15 @@ theorem unitaryCentralizer_le_iSup {orbits : Set (Set K[X])}
         intro c hc hcF v hv
         have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
             ((gO : Module.End K V) u) = u := fun u => by
-          rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
           rfl
         by_cases hcO : c ∈ O
-        · rw [Units.val_mul, Module.End.mul_apply, ← hgOeq c hc hcO v hv, hinv]
+        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
         · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
           have hcb : c ∉ insert b F := by
             simp only [Finset.mem_insert, not_or]
             exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, Module.End.mul_apply, h c hc hcb v hv]
+          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv]
           rw [← hgo, hinv, hgo]
       have := ih _ hg' h'
       have hg_eq : g = gO * (gO⁻¹ * g) := by simp

@@ -42,7 +42,7 @@ theorem repOfHom_nontrivial {G : Type*} [Monoid G] {L : Subgroup (GLV V)} (π : 
   apply LinearEquiv.ext
   intro v
   have := congrArg (fun f : Module.End (ZMod 2) V => f v) h
-  simp only [repOfHom_apply, hg, Module.End.one_apply] at this
+  simp only [repOfHom_apply, hg, one_apply_eq_self] at this
   exact this
 
 theorem exists_cover_famL3 {X : Type} [Group X] (h : FamL3 X) :

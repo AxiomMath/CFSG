@@ -308,9 +308,9 @@ theorem not_two_dvd_relIndex_of_sylow {z : G}
   have hle : S.subgroupOf (normalizer (L : Set G)) ≤
       (centralizer ({φ ⟨z, hzL (mem_centralizer_singleton_iff.mpr rfl)⟩} : Set Ω)).comap φ := by
     intro n hn
-    rw [mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_comap, mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hSz (mem_subgroupOf.mp hn)))
+    exact Subtype.ext (mem_centralizer_singleton_iff.mp (hSz (mem_subgroupOf.mp hn))).eq
   have h1 := hS.of_le hSN le_top
   rw [isSylowOf_iff] at h1
   exact h1.2.2 (h2.trans (index_dvd_of_le hle))
@@ -388,9 +388,9 @@ theorem rightConjugate_eq_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T
       refine hdvd.trans (card_dvd_of_le ?_)
       rintro _ ⟨n, hn, rfl⟩
       refine ⟨hφT ⟨n, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul]
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_subgroupOf.mp hn))
+      exact Subtype.ext (mem_centralizer_singleton_iff.mp (mem_subgroupOf.mp hn)).eq
     ·
       rw [hct]
       intro N' hN'le hN'n hN'o huN'
@@ -399,9 +399,9 @@ theorem rightConjugate_eq_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T
       · rintro _ ⟨n, hn, rfl⟩
         replace hn : (n : G) ∈ N' := hn
         refine ⟨hφ.map_mem _ (hN'le hn).1, mem_centralizer_singleton_iff.mpr ?_⟩
-        rw [← map_mul, ← map_mul]
+        rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (mem_centralizer_singleton_iff.mp (hN'le hn).2)
+        exact Subtype.ext (mem_centralizer_singleton_iff.mp (hN'le hn).2).eq
       · intro y hy
         obtain ⟨k', hk'L, hk'y, hk't⟩ := exists_lift_commute hφ hZodd (t := tN) htsq hy.1
           (mem_centralizer_singleton_iff.mp hy.2)
@@ -458,10 +458,10 @@ theorem rightConjugate_eq_of_fusionModel {T : Subgroup Ω} (hD : FusionModel M T
     intro x hx
     rw [mem_rightConjugate_iff] at hx
     have h1 := mem_centralizer_singleton_iff.mp (hPt' hx)
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have e : x * z = g⁻¹ * ((g * x * g⁻¹) * t) * g := by rw [ht]; group
     have e' : z * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [ht]; group
-    rw [e, e', h1]
+    rw [e, e', h1.eq]
   have hS'L : rightConjugate P g ≤ normalizer (rightConjugate L g : Set G) :=
     rightConjugate_le_normalizer_rightConjugate hPN.le g
   exact rightConjugate_eq_of_sylow_le hz hzL

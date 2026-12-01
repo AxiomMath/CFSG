@@ -88,8 +88,8 @@ theorem phiImg_le_cx {p : ℕ} (hp : p.Prime) {X J H : Subgroup G} {y : G}
   have hM : (X ⊓ cx y) ⊔ GLAPPrimeCoreOf p X ≤ M := by
     refine sup_le (fun g hg => ⟨⟨g, hXN hg.1⟩, ?_, rfl⟩) (fun g hg => ⟨⟨g, hXN (hOX hg)⟩, ?_, rfl⟩)
     · show _ ∈ cx _
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      exact congrArg _ (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hg.2))
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.map (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hg.2).eq) (L62.phiC p J)
     · show _ ∈ cx _
       rw [(L62.phiC_eq_one_iff hp hJ (hXN (hOX hg))).2 (centMod_of_mem_core hp hJ hXN hg)]
       exact Subgroup.one_mem _

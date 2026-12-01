@@ -80,7 +80,7 @@ theorem psl2CQ_unitary_two {E W : Type} [Field E] [Finite E] [AddCommGroup W] [M
       sigma h hsym hnd hsigma hne hW
     have hadm : StatedLieAdmissible .PSL 2 ℓ e :=
       OddInner.admissible_PSL hℓ he le_rfl (Or.inr (by omega)) (Or.inr h3)
-    exact psl2CQ_of_commutator_le hquasi (Abelianization.commutator_subset_ker _)
+    exact psl2CQ_of_commutator_le hquasi (Group.Abelianization.commutator_le_ker _)
       (Psl2CQ.of_mulEquiv eSL (psl2CQ_SL_two hadm hfix)) hL
 
 theorem psl2CQ_similitudeCentralizer_sq_plus {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)

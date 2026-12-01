@@ -38,8 +38,8 @@ theorem alphaPrimeInvolutionBound_holds :
     have hodd := hS.odd
     rw [h] at hodd
     exact absurd hodd (by decide)
-  have : FiniteDimensional (ZMod 2) V :=
-    hc.faithfulBinaryIrreducibleAction.irreducible.finiteDimensional
+  have : ρ.IsIrreducible := hc.faithfulBinaryIrreducibleAction.irreducible
+  have : FiniteDimensional (ZMod 2) V := Module.Finite.equiv ρ.asModuleEquiv
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht]; exact pow_orderOf_eq_one t
   obtain ⟨Q, hQn, hPQ, hQP, hQexp, hQcb, hQQP, hcenter, y₀, hy₀Q, hy₀⟩ :=

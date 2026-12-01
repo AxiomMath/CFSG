@@ -91,7 +91,7 @@ theorem ls_alt_data
   have hsign : ∀ x, Equiv.Perm.sign (lsAct x) = 1 := by
     intro x
     have h1 : x ∈ (Equiv.Perm.sign.comp lsAct).ker := by
-      have := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp lsAct)
+      have := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp lsAct)
       rw [hcommK] at this
       exact this (Subgroup.mem_top x)
     exact h1

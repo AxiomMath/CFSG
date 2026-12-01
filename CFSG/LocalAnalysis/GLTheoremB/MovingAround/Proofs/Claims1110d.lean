@@ -189,6 +189,7 @@ theorem mem_core_of_mem_iSup {p : ℕ} (hp : p.Prime) {X : Subgroup G} (𝒥 : F
     have huv : u * v ∈ N' ⊔ O := Subgroup.mul_mem _ hu (Subgroup.mem_sup_right hvO)
     exact ih h𝒥' hZ' (u * v) huv fun J' hJ' => hc J' (Finset.mem_insert_of_mem hJ')
 
+omit [Finite G] in
 theorem glaPComponent_ne_bot' {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) : L ≠ ⊥ := by
   intro hL
   have h3 := h.2.2.1
@@ -199,7 +200,8 @@ theorem glaPComponent_ne_bot' {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p 
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem eq_one_of_mem_core {p : ℕ} [Fact p.Prime] {X : Subgroup G} {x : G}
@@ -270,6 +272,7 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
   have hkbo : orderOf kb = 5 := orderOf_eq_prime hkb5 hkb1
   obtain ⟨ψ⟩ := hI1421 (barOf 5 K) hfi kb hkbo
   set Lb : Subgroup (↥K ⧸ O') := GLAPLayer 5 (Subgroup.centralizer ({kb} : Set (↥K ⧸ O'))) with hLb
+  have hA5s : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hLbs : IsSimpleGroup ↥Lb := ψ.isSimpleGroup
   have hLc : Nat.card ↥Lb = 60 := by
     rw [Nat.card_congr ψ.toEquiv]
@@ -510,6 +513,7 @@ theorem isSylowIn_of_top {p : ℕ} {X R : Subgroup G} (hR : IsSylowIn p ⊤ R) (
     IsSylowIn p X R :=
   ⟨hRX, hR.2.1, fun R' _ hR'p hle => hR.2.2 R' le_top hR'p hle⟩
 
+omit [Finite G] in
 theorem barX_ne_bot_of_glaPComponent {p : ℕ} {X J : Subgroup G} (hJ : GLAPComponent p X J) :
     (J.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) ≠ ⊥ := by
   intro hbot
@@ -518,7 +522,8 @@ theorem barX_ne_bot_of_glaPComponent {p : ℕ} {X J : Subgroup G} (hJ : GLAPComp
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem prime_dvd_card_of_glaPComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup G}

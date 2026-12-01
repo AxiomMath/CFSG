@@ -94,7 +94,7 @@ theorem rootLevi_exists_alpha (hi : IsHypCoord Q a a') (hj : IsHypCoord Q b b')
     | zero => intro x; rfl
     | succ k ih =>
       intro x
-      rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hTq : T ^ Fintype.card K = T := by
     refine LinearMap.ext fun x => Subtype.ext ?_
@@ -469,7 +469,7 @@ theorem card_rootRadical_inf_centralizer_le_eigen (hi : IsHypCoord Q a a')
     intro x v
     have h := mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).2
     have := congrArg (fun z : orthDerived Q => (z : (Fin d → K) ≃ₗ[K] (Fin d → K)) v) h
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using this
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using this
   have hmem : ∀ x : A, ∀ (q : Fin d → K) (β : K),
       (g : (Fin d → K) ≃ₗ[K] (Fin d → K)) q = β • q →
       piW a a' b b' (((x : orthDerived Q) : (Fin d → K) ≃ₗ[K] (Fin d → K)) q) ∈

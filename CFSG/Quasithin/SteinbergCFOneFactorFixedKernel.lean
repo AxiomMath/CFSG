@@ -50,11 +50,11 @@ theorem sub_mem_of_isPerfect (ρ : Representation k E V) {L : Subgroup E}
         rw [Submodule.Quotient.eq]
         have h := hU a a.2 (ρ b x - x) (hx b b.2)
         convert h using 1
-        simp only [Subgroup.coe_mul, map_mul, Module.End.mul_apply, map_sub]
+        simp only [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, map_sub]
         abel }
   intro l hl
   have hker : (⟨l, hl⟩ : L) ∈ δ.ker := by
-    have h := Abelianization.commutator_subset_ker δ
+    have h := Group.Abelianization.commutator_le_ker δ
     rw [hLp.commutator_eq_top] at h
     exact h (Subgroup.mem_top _)
   have h := MonoidHom.mem_ker.mp hker

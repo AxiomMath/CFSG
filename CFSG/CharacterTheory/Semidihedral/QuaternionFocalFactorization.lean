@@ -365,10 +365,9 @@ theorem originalInvolution_central_mod_oddCore [Finite H]
       (originalInvolution_commutes_with_oddGenerated_mod_core n hn S f hfocal x hx)
   have hS : (S : Subgroup H) ≤ (Subgroup.centralizer {q (originalInvolution n S f)}).comap q := by
     intro x hx
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    rw [← map_mul, ← map_mul]
-    exact congrArg q (Subgroup.mem_centralizer_singleton_iff.mp
-      (originalSylow_le_centralizer n hn S f hx))
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      (Commute.map (Subgroup.mem_centralizer_singleton_iff.mp
+        (originalSylow_le_centralizer n hn S f hx)) (q : H →* H ⧸ oddCore H))
   have hall := sup_le hK hS
   rw [oddGenerated_sup_originalSylow n hn S f hfocal] at hall
   apply Subgroup.mem_center_iff.mpr

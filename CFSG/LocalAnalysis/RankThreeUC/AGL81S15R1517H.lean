@@ -30,10 +30,10 @@ theorem not_isUFourOdd_of_bad_aux_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd 
   have hw0 : w ≠ 0 := hw.pos.ne'
   have h2u : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hu
   have h2w : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hw
-  have := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hu0, padicValNat.mul (by positivity) hw0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd h2u,
-    padicValNat.eq_zero_of_not_dvd h2w] at this
+  have := congrArg (fun n => multiplicity 2 n) h
+  rw [Nat.multiplicity_mul (by positivity) hu0, Nat.multiplicity_mul (by positivity) hw0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd h2u,
+    multiplicity_eq_zero_of_not_dvd h2w] at this
   simpa using this
 
 theorem not_isUFourOdd_of_bad_aux_toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :

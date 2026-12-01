@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zYFOUnit
 public import CFSG.Quasithin.EmptyFaithful.S146zYFOCount
 public import CFSG.Quasithin.EmptyFaithful.S146zYFOOrd
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -13,7 +14,7 @@ namespace FiveOdd
 open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.Assembly.LowTwoRank
 
 open CFSG.LieType.BorelTits in
-theorem card_proj_suid_five {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 5)] [CharP K 5]
+theorem card_proj_suid_five {K : Type} [Field K] [Finite K] [CharP K 5]
     (hK : Nat.card K = (5 ^ 1) ^ 2) :
     Nat.card (StatedProj (SUid (unitaryInvolution K 5 1) 3)) = 126000 := by
   rw [SUid_eq_statedSU hK 3, pow_one, card_statedProj_statedSU_three Nat.prime_five

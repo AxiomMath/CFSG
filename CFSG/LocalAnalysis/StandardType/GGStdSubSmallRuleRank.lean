@@ -25,11 +25,11 @@ theorem exists_fixed_ne_zero (hK : Nat.card K = 2) {G : Type*} [Group G]
     { smul := fun p w => ⟨(ρ p : Module.End K V) w, hW p p.2 w w.2⟩
       one_smul := fun w => Subtype.ext (by
         change (ρ ((1 : P) : G) : Module.End K V) w = w
-        rw [Subgroup.coe_one, map_one, Units.val_one, Module.End.one_apply])
+        rw [Subgroup.coe_one, map_one, Units.val_one, one_apply_eq_self])
       mul_smul := fun p q w => Subtype.ext (by
         change (ρ ((p * q : P) : G) : Module.End K V) w =
           (ρ (p : G) : Module.End K V) ((ρ (q : G) : Module.End K V) w)
-        rw [Subgroup.coe_mul, map_mul, Units.val_mul, Module.End.mul_apply]) }
+        rw [Subgroup.coe_mul, map_mul, Units.val_mul, mul_apply_eq_comp]) }
   have hdvd : 2 ∣ Nat.card W := by
     rw [Module.natCard_eq_pow_finrank (K := K), hK]
     have : finrank K W ≠ 0 := fun h => hW0 (Submodule.finrank_eq_zero.mp h)
@@ -56,8 +56,8 @@ theorem card_sq_le_of_isotropic (hK : Nat.card K = 2) (B : LinearMap.BilinForm K
       hTX x⁻¹ (X.inv_mem hx) t ht
     have h2 := hinv x hx (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) t) s
     have h3 : (x : Module.End K V) (((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) t) = t := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [h3] at h2
     rw [h2]
     exact hs _ h1
@@ -72,12 +72,12 @@ theorem card_sq_le_of_isotropic (hK : Nat.card K = 2) (B : LinearMap.BilinForm K
       intro s hs
       have h1 := hinv g hgX s v
       rw [hgS s hs] at h1
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, sub_self]
     have hg2 : ((g : Module.End K V) - 1) * ((g : Module.End K V) - 1) = 0 := by
       ext v
-      rw [Module.End.mul_apply, LinearMap.zero_apply]
+      rw [mul_apply_eq_comp, LinearMap.zero_apply]
       have h1 := hgS _ (hTS (hg1 v))
-      rw [LinearMap.sub_apply, Module.End.one_apply, h1, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, h1, sub_self]
     have hsq : g * g = 1 := by
       apply Units.ext
       rw [Units.val_mul, Units.val_one]
@@ -112,7 +112,7 @@ theorem mem_fixSpaceOf {G : Type*} [Group G] {ρ : G →* (Module.End K V)ˣ} {U
 omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
 theorem rho_mul_apply {G : Type*} [Group G] (ρ : G →* (Module.End K V)ˣ) (g h : G) (v : V) :
     (ρ (g * h) : Module.End K V) v = (ρ g : Module.End K V) ((ρ h : Module.End K V) v) := by
-  rw [map_mul, Units.val_mul, Module.End.mul_apply]
+  rw [map_mul, Units.val_mul, mul_apply_eq_comp]
 
 omit [CharP K 2] in
 theorem exists_isotropic_of_normalizes_two (hK : Nat.card K = 2) {G : Type*} [Group G]
@@ -128,7 +128,7 @@ theorem exists_isotropic_of_normalizes_two (hK : Nat.card K = 2) {G : Type*} [Gr
   set W := B.orthogonal C with hW
   have hrinv : ∀ g : G, ∀ v : V, (ρ g : Module.End K V) ((ρ g⁻¹ : Module.End K V) v) = v := by
     intro g v
-    rw [← rho_mul_apply, mul_inv_cancel, map_one, Units.val_one, Module.End.one_apply]
+    rw [← rho_mul_apply, mul_inv_cancel, map_one, Units.val_one, one_apply_eq_self]
   have hCA : ∀ a ∈ A, ∀ c ∈ C, (ρ a : Module.End K V) c ∈ C := by
     intro a ha c hc u hu
     have hu' : a⁻¹ * u * a⁻¹⁻¹ ∈ U := hAU a⁻¹ (A.inv_mem ha) u hu
@@ -155,7 +155,7 @@ theorem exists_isotropic_of_normalizes_two (hK : Nat.card K = 2) {G : Type*} [Gr
     apply Units.ext
     apply LinearMap.ext
     intro v
-    rw [Subgroup.coe_one, map_one, Units.val_one, Module.End.one_apply]
+    rw [Subgroup.coe_one, map_one, Units.val_one, one_apply_eq_self]
     exact (htop ▸ Submodule.mem_top : v ∈ C) u hu
   have hW0 : W ≠ ⊥ := by
     intro hbot

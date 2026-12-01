@@ -106,11 +106,11 @@ theorem le_normalizer_map_of_normal {C : Subgroup G} (N : Subgroup ↥C) [N.Norm
   intro y
   constructor
   · rintro ⟨y', hy', rfl⟩
-    exact ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y' hy' ⟨c, hc⟩,
+    exact ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem y' hy' ⟨c, hc⟩,
       by simp⟩
   · rintro ⟨y', hy', hyy⟩
     refine ⟨⟨c, hc⟩⁻¹ * y' * ⟨c, hc⟩⁻¹⁻¹,
-      Subgroup.Normal.conj_mem inferInstance y' hy' ⟨c, hc⟩⁻¹, ?_⟩
+      Subgroup.Normal.conj_mem y' hy' ⟨c, hc⟩⁻¹, ?_⟩
     simp only [subtype_apply, coe_mul, coe_inv, inv_inv] at hyy ⊢
     rw [hyy]
     group

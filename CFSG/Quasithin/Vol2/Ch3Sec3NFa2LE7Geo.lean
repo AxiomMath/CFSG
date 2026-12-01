@@ -177,7 +177,7 @@ omit [Finite G] in
 theorem lt_of_mIdx_pos {X Y : Subgroup G} (hYX : Y ≤ X) (hpos : 0 < mIdx X Y) : Y < X := by
   refine lt_of_le_of_ne hYX fun heq => ?_
   subst heq
-  simp [mIdx] at hpos
+  simp [mIdx, padicValNat] at hpos
 
 theorem CaseAFacts.e7Pair (facts : CaseAFacts G T M L D H K q) (h36 : A36ForSQTK)
     (hLS1 : a2G1 L T ⊓ a2G2 K T = H) (hcard : Nat.card (a2Z T) = 2)

@@ -459,9 +459,10 @@ theorem exists_torus_mul_ne_zero [Finite F] (h2 : (2 : F) ≠ 0) (hq : 5 < Nat.c
   have h1 : (1 : SpecialLinearGroup (Fin 2) F) ∈ Subgroup.centralizer {weyl F} :=
     Subgroup.one_mem _
   have hm1 : (-1 : SpecialLinearGroup (Fin 2) F) ∈ Subgroup.centralizer {weyl F} :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [neg_one_mul, mul_neg_one])
+    Subgroup.mem_centralizer_singleton_iff.mpr (Commute.neg_one_left (weyl F))
   have hmw : -weyl F ∈ Subgroup.centralizer {weyl F} :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (by rw [neg_mul, mul_neg])
+    Subgroup.mem_centralizer_singleton_iff.mpr
+    (Commute.neg_left (Subgroup.mem_centralizer_singleton_iff.mp hw))
   have hsub : ((Subgroup.centralizer {weyl F} : Subgroup (SpecialLinearGroup (Fin 2) F)) :
       Set (SpecialLinearGroup (Fin 2) F)) ⊆
         (({1, -1, weyl F, -weyl F} : Finset (SpecialLinearGroup (Fin 2) F)) :

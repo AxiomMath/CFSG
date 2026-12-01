@@ -20,11 +20,13 @@ private theorem card_centralizer_conj (g t : X) :
         have hc := Subgroup.mem_centralizer_singleton_iff.mp c.2
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := congrArg (fun y => g⁻¹ * y * g) hc
+        rw [commute_iff_eq]
         simpa [mul_assoc] using this⟩
       invFun := fun d => ⟨g * d * g⁻¹, by
         have hd := Subgroup.mem_centralizer_singleton_iff.mp d.2
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := congrArg (fun y => g * y * g⁻¹) hd
+        rw [commute_iff_eq]
         simpa [mul_assoc] using this⟩
       left_inv := fun c => by ext; simp [mul_assoc]
       right_inv := fun d => by ext; simp [mul_assoc] }

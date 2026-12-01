@@ -53,7 +53,7 @@ private theorem exists_ne_zero_mem_commonFixed {T : Subgroup ↥(StatedSp ℓ F)
       mul_smul := fun a b v => by
         change spEnd (((a * b : ↥T) : ↥(StatedSp ℓ F))) v =
           spEnd ((a : ↥T) : ↥(StatedSp ℓ F)) (spEnd ((b : ↥T) : ↥(StatedSp ℓ F)) v)
-        rw [Subgroup.coe_mul, spEnd_mul, Module.End.mul_apply] }
+        rw [Subgroup.coe_mul, spEnd_mul, mul_apply_eq_comp] }
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcardα : Nat.card (Fin ℓ ⊕ Fin ℓ) = 2 * ℓ := by
     rw [Nat.card_eq_fintype_card, Fintype.card_sum, Fintype.card_fin]

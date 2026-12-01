@@ -15,7 +15,7 @@ section Coord
 variable {F : Type} [Field F] {V : Fin 2 → Type} [∀ i, AddCommGroup (V i)]
   [∀ i, Module F (V i)] {kk : Fin 2 → ℕ} (b : ∀ i, Module.Basis (Fin (kk i)) F (V i))
 
-@[expose] noncomputable def coordML : MultilinearMap F V (Matrix (Fin (kk 0)) (Fin (kk 1)) F) where
+@[expose] noncomputable def coordML : MultilinearMap (RingHom.id F) V (Matrix (Fin (kk 0)) (Fin (kk 1)) F) where
   toFun m := Matrix.vecMulVec ((b 0).repr (m 0)) ((b 1).repr (m 1))
   map_update_add' m i x y := by
     fin_cases i

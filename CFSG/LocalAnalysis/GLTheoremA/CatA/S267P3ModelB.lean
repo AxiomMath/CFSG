@@ -361,8 +361,8 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     · rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.2 hb't
     · rintro _ ⟨a, ha, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.1 (hAt ha)]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 (hAt ha)).map φ
   have htφ1 : φ t ≠ 1 := fun h => ht1 (hφ (h.trans (map_one φ).symm))
   have htφ2 : φ t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
   have hT2 : IsPGroup 2 (Subgroup.zpowers (φ t)) := by

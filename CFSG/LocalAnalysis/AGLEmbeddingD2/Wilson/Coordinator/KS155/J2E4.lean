@@ -198,6 +198,7 @@ theorem exists_conj_E0 {E : Subgroup GJ} (h4 : Nat.card E = 4) {K : Subgroup GJ}
       rw [← hfo, ← Nat.card_zpowers]
       apply Subgroup.card_dvd_of_le
       rw [zpowers_le, mem_centralizer_singleton_iff]
+      exact Commute.refl _
     have hpos : 0 < Nat.card (centralizer ({(f : GJ)} : Set GJ)) := Nat.card_pos
     have h7' : Nat.card (centralizer ({(f : GJ)} : Set GJ)) = 7 := by
       obtain ⟨m, hm⟩ := h7

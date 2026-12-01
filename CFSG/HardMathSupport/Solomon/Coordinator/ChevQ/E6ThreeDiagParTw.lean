@@ -248,7 +248,7 @@ theorem exists_radical_pair_twE6Inndiag (K : Type) [Field K] [Finite K] (σ : K 
     have hs_symm : ∀ v, s.symm v =
         ((t₀⁻¹ : ModGL (TwTag K σ hσ) K) : Module.End K (RootModule (TwTag K σ hσ) K)) v := by
       intro v
-      rw [LinearEquiv.symm_apply_eq, hs_apply, ← Module.End.mul_apply, ← Units.val_mul,
+      rw [LinearEquiv.symm_apply_eq, hs_apply, ← mul_apply_eq_comp, ← Units.val_mul,
         mul_inv_cancel, Units.val_one, Module.End.one_eq_id, LinearMap.id_apply]
     have hs_eq : ∀ g : ModGL (TwTag K σ hσ) K, semilinearConjUnit s g = t₀ * g * t₀⁻¹ := by
       intro g
@@ -256,7 +256,7 @@ theorem exists_radical_pair_twE6Inndiag (K : Type) [Field K] [Finite K] (σ : K 
       apply LinearMap.ext
       intro v
       rw [coe_semilinearConjUnit, semilinearConj_apply, hs_symm, hs_apply, Units.val_mul,
-        Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+        Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hsC : ∀ g : ModGL (TwTag K σ hσ) K,
         semilinearConjUnit s g ∈
             (RootWeightDatum.fixed TwistTag.E6 σ hσ : RootWeightDatum K).group ↔

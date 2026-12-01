@@ -53,7 +53,7 @@ private noncomputable def natTau (hσ : ∀ y, σ y ∈ commOn ρ L ⊤ ∧ ψ (
         rw [h, map_add, map_add] }
   map_one' := toAddMap_injective fun y => by
     show ψ (ρ 1 (σ y)) = y
-    rw [map_one, Module.End.one_apply, (hσ y).2]
+    rw [map_one, one_apply_eq_self, (hσ y).2]
   map_mul' g h := toAddMap_injective fun y => by
     show ψ (ρ ((g : G) * h) (σ y)) = ψ (ρ (g : G) (σ (ψ (ρ (h : G) (σ y)))))
     rw [psi_apply_sec hσ hψ g.2 (commOn_top_mapsTo h.2 (hσ y).1), glRep_mul_apply]

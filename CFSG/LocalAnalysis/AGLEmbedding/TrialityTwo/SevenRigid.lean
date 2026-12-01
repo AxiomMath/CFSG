@@ -53,9 +53,9 @@ theorem endo_pow_eq_one {g : StatedOmega (StatedQuadPlus 4 K)} (hg : orderOf g =
   have hl : lin g ^ 7 = 1 := by
     rw [← map_pow, ← Subgroup.coe_pow, hg7, Subgroup.coe_one, map_one]
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.pow_apply, Module.End.one_apply]
+  rw [pow_apply_eq_iterate, one_apply_eq_self]
   change (⇑(lin g))^[7] v = v
-  rw [← LinearEquiv.coe_pow, hl, LinearEquiv.coe_one, id]
+  rw [← FunLike.coe_pow_eq_iterate, hl, FunLike.coe_one_eq_id, id]
 
 theorem endo_ne_one {g : StatedOmega (StatedQuadPlus 4 K)} (hg : orderOf g = 7) : endo g ≠ 1 := by
   intro h

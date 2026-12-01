@@ -248,7 +248,7 @@ theorem exists_word1411_L2_25_normalForms [Finite K] (hK : Nat.card K = 25) :
       exact one_ne_zero (α := K) (by linear_combination h5 - 2 * hz)
     · apply Subtype.ext
       simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        Matrix.SpecialLinearGroup.map_apply_coe]
       change (!![z, -1; 1, 0] : Matrix (Fin 2) (Fin 2) K).map σ *
           adjugate !![z, -1; 1, 0] * (!![-1, 0; -z, -1] *
           (adjugate !![-1, 0; -z, -1] * !![0, -1 - z; -1 + z, 0]).map σ *
@@ -457,7 +457,7 @@ theorem exists_word1411_L2_49_normalForms [Finite K] (hK : Nat.card K = 49) :
       exact one_ne_zero (α := K) (by linear_combination -2 * (2 * z - 3) * h0 + 8 * hz + h7)
     · apply Subtype.ext
       simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        Matrix.SpecialLinearGroup.map_apply_coe]
       change (!![z, 1; 2, z] : Matrix (Fin 2) (Fin 2) K).map σ *
           adjugate !![z, 1; 2, z] * (!![z, 1; 2 + z, 1 + z] *
           (adjugate !![z, 1; 2 + z, 1 + z] * !![z, 2; 1, z]).map σ *

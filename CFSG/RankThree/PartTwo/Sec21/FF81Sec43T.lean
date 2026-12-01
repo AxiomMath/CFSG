@@ -678,7 +678,7 @@ theorem ff81_4_3 :
   have hb21 : b₂ ≠ 1 := fun h => by
     have e := h2160
     have hL : L ⊓ Cen b₂ = L :=
-      inf_eq_left.mpr fun x _ => Subgroup.mem_centralizer_singleton_iff.mpr (by rw [h]; group)
+      inf_eq_left.mpr fun x _ => Subgroup.mem_centralizer_singleton_iff.mpr (by rw [h]; exact Commute.one_right x)
     rw [hL, hB.card_L] at e
     exact absurd e (by norm_num)
   have hb2 : orderOf b₂ = 3 := orderOf_eq_prime hB.b_facts.2.1 hb21

@@ -85,7 +85,7 @@ lemma l04fD4_coxeter_relation {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
       have hbraid : r i * r j * r i = r j * r i * r j := by
         apply LinearEquiv.ext
         intro v
-        simp only [LinearEquiv.mul_apply, L.refl_form, map_sub, map_smul]
+        simp only [mul_apply_eq_comp, L.refl_form, map_sub, map_smul]
         rw [hpij, hpji, hpii, hpjj]
         module
       have hsq_i := l04fD4_rsq L i
@@ -120,7 +120,7 @@ lemma l04fD4_coxeter_relation {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
       have hcomm : r i * r j = r j * r i := by
         apply LinearEquiv.ext
         intro v
-        simp only [LinearEquiv.mul_apply, L.refl_form, map_sub, map_smul]
+        simp only [mul_apply_eq_comp, L.refl_form, map_sub, map_smul]
         rw [hpij, hpji]
         module
       have hsi := l04fD4_rsq L i

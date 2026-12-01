@@ -111,12 +111,12 @@ theorem fixV_inf_movV (t : StatedSp 4 (ZMod 2)) : fixV t ⊓ movV t = ⊥ := by
   obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.mp hv
   have ht : spEnd t v = v := by
     rw [fixV_eq_ker, LinearMap.mem_ker] at hv1
-    simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hv1
+    simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hv1
   have hq : (aeval (spEnd t) (X ^ 2 + X + 1 : (ZMod 2)[X])) v = 0 := by
     rw [movV, primaryComponent, LinearMap.mem_ker] at hv2
     rwa [q2_eq] at hv2
   have hsum : spEnd t (spEnd t v) + spEnd t v + v = 0 := by
-    simpa [pow_two, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply] using hq
+    simpa [pow_two, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self] using hq
   simp only [ht] at hsum
   have hvv : v + v = 0 := by
     rw [add_eq_zero_iff_eq_neg]
@@ -135,14 +135,14 @@ theorem movV_le_range (_ht3 : t ^ 3 = 1) : movV t ≤ LinearMap.range (spEnd t -
     rw [movV, primaryComponent, LinearMap.mem_ker] at hv
     rwa [q2_eq] at hv
   have hsum : spEnd t (spEnd t v) + spEnd t v + v = 0 := by
-    simpa [pow_two, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply] using hq
+    simpa [pow_two, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self] using hq
   have hvv : v + v = 0 := by
     rw [add_eq_zero_iff_eq_neg]
     exact (neg_eq_self_of_two_eq_zero (K := ZMod 2) (by decide) v).symm
   have hAB : spEnd t (spEnd t v) + spEnd t v = v := by
     have h4 : (spEnd t (spEnd t v) + spEnd t v + v) + v = 0 + v := by rw [hsum]
     simpa [add_assoc, hvv] using h4
-  rw [LinearMap.sub_apply, Module.End.one_apply,
+  rw [LinearMap.sub_apply, one_apply_eq_self,
     show spEnd t (spEnd t v) - spEnd t v = spEnd t (spEnd t v) + spEnd t v from by
       rw [sub_eq_add_neg, neg_eq_self_of_two_eq_zero (K := ZMod 2) (by decide)]]
   exact hAB

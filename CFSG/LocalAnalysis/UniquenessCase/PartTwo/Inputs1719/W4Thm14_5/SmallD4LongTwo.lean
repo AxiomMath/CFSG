@@ -57,8 +57,8 @@ theorem factorization_ordTrialityD4_two_seven : (ordTrialityD4 (2 ^ 1)).factoriz
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   rw [Nat.factorization_def _ (by norm_num),
     show ordTrialityD4 (2 ^ 1) = (2 ^ 12 * 3 ^ 4 * 13) * 7 ^ 2 by norm_num [ordTrialityD4],
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num), zero_add]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num), zero_add]
 
 section LongTwo
 

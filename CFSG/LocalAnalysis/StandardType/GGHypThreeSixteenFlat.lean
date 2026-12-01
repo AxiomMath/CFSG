@@ -20,7 +20,7 @@ variable {W : Type} [Group W]
         ∀ e ∈ ggHypImage H E, ∃ φ ∈ I,
           LargeEvenInduces θ (fun l l' => (l' : GGHypQuot H) = e⁻¹ * l * e) φ)) ∧
   (commutator ↥(ggHypLayer H) = ⊤ ∨ LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) = ⊥) ∧
-  (∃ k : ℕ, derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H) ∧
+  (∃ k : ℕ, Subgroup.derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H) ∧
   (LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) = ⊥ →
     pRank p (⊤ : Subgroup ↥(CFSG.generalizedFitting W)) = 1 ∨
       ∃ (Kh : Type) (_ : Group Kh) (_ : Finite Kh) (π : Kh →* ↥(CFSG.generalizedFitting W)),
@@ -42,7 +42,7 @@ variable {W : Type} [Group W]
         ∀ e ∈ ggHypImage H E, ∃ φ ∈ I,
           LargeEvenInduces θ (fun l l' => (l' : GGHypQuot H) = e⁻¹ * l * e) φ)) ∧
   (commutator ↥(ggHypLayer H) = ⊤ ∨ LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) = ⊥) ∧
-  (∃ k : ℕ, derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H) ∧
+  (∃ k : ℕ, Subgroup.derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H) ∧
   (LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) = ⊥ →
     pRank p (⊤ : Subgroup ↥(CFSG.generalizedFitting W)) = 1 ∨
       ∃ (Kh : Type) (_ : Group Kh) (_ : Finite Kh) (π : Kh →* ↥(CFSG.generalizedFitting W)),

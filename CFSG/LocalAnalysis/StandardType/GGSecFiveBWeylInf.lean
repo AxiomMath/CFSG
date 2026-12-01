@@ -198,7 +198,7 @@ private theorem exists_signed_twist {U : Type} [AddCommGroup U] [Module (ZMod p)
           exact Or.inr (by simp [ZS.pairUnit, hc1, Ne.symm hij])
         · exact Or.inl (by simp [ZS.pairUnit, hki, hkj])
   · intro k
-    rw [LinearEquiv.mul_apply, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]
+    rw [mul_apply_eq_comp, ZS.permMap_apply_basis, ZS.diagMap_apply_basis]
 
 omit [Finite G] in
 private theorem false_of_ggLin_eq_sign [Fact p.Prime] {n : ℕ}
@@ -897,7 +897,7 @@ private theorem exists_fixed_basis_of_refl_form {U : Type} [AddCommGroup U] [Mod
       omega
     obtain ⟨k, hki, hkj⟩ := hk
     exact ⟨k, by
-      rw [LinearEquiv.mul_apply, ZS.permMap_apply_basis,
+      rw [mul_apply_eq_comp, ZS.permMap_apply_basis,
         Equiv.swap_apply_of_ne_of_ne hki hkj, ZS.diagMap_apply_basis]
       simp [ZS.pairUnit, hki, hkj]⟩
 

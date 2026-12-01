@@ -9,7 +9,6 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 
 public section
 
-set_option linter.unusedSectionVars false
 
 namespace CFSG.ClassicalInvolution.ModelFacts.TG3
 
@@ -108,7 +107,7 @@ theorem sp_twin_gen (hn : 2 ≤ n) {R₁ R₂ : Subgroup (StatedSp n 𝔽₃)} (
       _ = sl2Inv e₁ * sl2Inv e₂ := by rw [hr₁sq, hr₂sq]
   have hJ : ∀ v, spEnd (r₁ * r₂) (spEnd (r₁ * r₂) v) = -v := by
     intro v
-    rw [← Module.End.mul_apply, ← spEnd_mul, hJJ, spEnd_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, hJJ, spEnd_mul, mul_apply_eq_comp]
     change (mat n 𝔽₃ (sl2Inv e₁)) *ᵥ ((mat n 𝔽₃ (sl2Inv e₂)) *ᵥ v) = -v
     rw [hmat, Matrix.mulVec_neg, Matrix.mulVec_mulVec, ← map_mul, hsq₁, map_one,
       Matrix.one_mulVec]

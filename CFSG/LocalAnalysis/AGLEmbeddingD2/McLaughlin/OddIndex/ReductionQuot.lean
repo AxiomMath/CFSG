@@ -110,7 +110,7 @@ theorem red_isSimple {X A : Subgroup N} [X.Normal]
       have hCX : A.map (MulAut.conj g).toMonoidHom ≤ X := by
         rintro _ hy
         obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy
-        exact Subgroup.Normal.conj_mem inferInstance z (hAX hz) g
+        exact Subgroup.Normal.conj_mem z (hAX hz) g
       have hCc : Nat.card (A.map (MulAut.conj g).toMonoidHom) = 3 := by
         rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hA]
       obtain ⟨x, hx, hxB⟩ := exists_conj_mem_of_card_eq (p := 3) hcyc hAX hBX hA hBc

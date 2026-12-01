@@ -50,7 +50,7 @@ theorem d321p_le_fixV_of_comm_le {L : Subgroup (MulAut W)} (hL : Group.IsPerfect
   have hmem : (⟨l, hl⟩ : ↥L) ∈ commutator ↥L := by
     rw [hL.commutator_eq_top]
     exact Subgroup.mem_top _
-  have h1 := Abelianization.commutator_subset_ker f hmem
+  have h1 := Group.Abelianization.commutator_le_ker f hmem
   rw [MonoidHom.mem_ker] at h1
   exact mul_inv_eq_one.mp h1
 

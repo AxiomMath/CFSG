@@ -147,7 +147,7 @@ theorem qEnd_one : Q.qEnd (1 : StatedSp n F) = 1 := by
   refine LinearMap.ext fun x => ?_
   apply Q.e.φ.injective
   apply Subtype.ext
-  rw [Q.φ_qEnd, spEnd_one, Module.End.one_apply, Q.pr_of_mem (Q.e.φ x).2]
+  rw [Q.φ_qEnd, spEnd_one, one_apply_eq_self, Q.pr_of_mem (Q.e.φ x).2]
   rfl
 
 theorem qEnd_mul {g h : StatedSp n F} (hg : g ∈ spFix Q.a) (hh : h ∈ spFix Q.a) :
@@ -155,7 +155,7 @@ theorem qEnd_mul {g h : StatedSp n F} (hg : g ∈ spFix Q.a) (hh : h ∈ spFix Q
   refine LinearMap.ext fun x => ?_
   apply Q.e.φ.injective
   apply Subtype.ext
-  rw [Module.End.mul_apply, Q.φ_qEnd, Q.φ_qEnd, Q.φ_qEnd, spEnd_mul, Module.End.mul_apply,
+  rw [mul_apply_eq_comp, Q.φ_qEnd, Q.φ_qEnd, Q.φ_qEnd, spEnd_mul, mul_apply_eq_comp,
     Q.pr_spEnd hh (Q.form_a_of_mem (Q.e.φ x).2), map_sub, map_smul, Q.spEnd_a hg]
   simp [Q.pr_a]
 
@@ -212,7 +212,7 @@ theorem qHom_eq_one_iff (g : spFix Q.a) : Q.qHom g = 1 ↔ (g : StatedSp n F) �
       obtain ⟨x, rfl⟩ : ∃ x, (Q.e.φ x : Fin n ⊕ Fin n → F) = u :=
         ⟨Q.e.φ.symm ⟨u, hu⟩, by simp⟩
       have h1 := Q.spEnd_qHom g x
-      rw [h, spEnd_one, Module.End.one_apply] at h1
+      rw [h, spEnd_one, one_apply_eq_self] at h1
       rw [← Q.φ_qEnd, ← h1]
     refine ⟨g.2, fun v hv => ?_⟩
     have hv' : spQuotB n F Q.a v = 0 := by rw [spQuotB_eq]; exact hv

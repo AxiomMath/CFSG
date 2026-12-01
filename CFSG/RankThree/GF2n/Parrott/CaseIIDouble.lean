@@ -32,7 +32,7 @@ theorem H_zz (z : G) : H (zz z) = (H z).prod ⊤ := by
     rw [H, Subgroup.mem_centralizer_singleton_iff] at hx1
     rw [H, Subgroup.mem_centralizer_singleton_iff]
     refine Prod.ext ?_ ?_
-    · simpa [zz] using hx1
+    · simpa [zz] using hx1.eq
     · simp [zz]
 
 omit [Finite G] in

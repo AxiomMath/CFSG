@@ -30,7 +30,7 @@ theorem card_ge_of_le_spPointRadical (hβ : β.IsAlt) (hnd : β.Nondegenerate) {
     intro e u hu
     have h1 := hEU e.2
     rw [LinearMap.mem_ker] at hu ⊢
-    rw [← h1.2.1, coe_subtype, TauCeti.BilinForm.mem_isometryGroup_iff.mp h1.1]
+    rw [← h1.2.1, coe_subtype, LinearMap.BilinForm.mem_isometryGroup_iff.mp h1.1]
     exact hu
   set ψ := restrictHom E.subtype A hAinv with hψ
   have hbA : b ∈ A := LinearMap.mem_ker.mpr (hβ.self_eq_zero b)
@@ -77,7 +77,7 @@ variable (S) in
   mul_mem' := by
     rintro e f ⟨x, hx, hex⟩ ⟨y, hy, hfy⟩
     refine ⟨x * y, mul_mem hx hy, fun v => ?_⟩
-    rw [LinearEquiv.mul_apply, hex, hfy]
+    rw [mul_apply_eq_comp, hex, hfy]
     rfl
   one_mem' := ⟨1, one_mem _, fun v => rfl⟩
   inv_mem' := by
@@ -138,7 +138,7 @@ theorem LhmodN_eq_map_conj (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) {h : S
     refine ⟨e⁻¹ * f * e, ⟨y', hy', fun v => ?_⟩, by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, coe_inv_apply_of_forall hex, hfy, hex]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, coe_inv_apply_of_forall hex, hfy, hex]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [coe_mul_apply, coe_mul_apply, ← coe_mul_apply (S.ρ k)⁻¹, inv_mul_cancel,
       inv_apply_apply_O]
@@ -148,7 +148,7 @@ theorem LhmodN_eq_map_conj (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) {h : S
     · rw [hL]
       exact ⟨y', hy', rfl⟩
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hex, hfy', coe_inv_apply_of_forall hex,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hex, hfy', coe_inv_apply_of_forall hex,
         coe_mul_apply, coe_mul_apply]
 
 theorem RmodN_le_closure_conj (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
@@ -162,7 +162,7 @@ theorem RmodN_le_closure_conj (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
       mul_mem' := by
         rintro r s ⟨hr, e, he, hre⟩ ⟨hs, f, hf, hsf⟩
         refine ⟨mul_mem hr hs, e * f, mul_mem he hf, fun v => ?_⟩
-        rw [LinearEquiv.mul_apply, hre, hsf]
+        rw [mul_apply_eq_comp, hre, hsf]
         rfl
       one_mem' := ⟨one_mem _, 1, one_mem _, fun v => rfl⟩
       inv_mem' := by
@@ -221,7 +221,7 @@ theorem LhmodN_le_spPointRadical {h : S.M} (hth : t ∈ S.Lbar ((h : G) * g)) :
     change ((e x : Vt S g t) : S.Qt) - x ∈ _
     rw [hes]
     exact this
-  · have h1 := TauCeti.BilinForm.mem_isometryGroup_iff.mp hiso (bV hth) v
+  · have h1 := LinearMap.BilinForm.mem_isometryGroup_iff.mp hiso (bV hth) v
     rw [hea] at h1
     rw [map_sub, h1, sub_self]
 

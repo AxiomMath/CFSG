@@ -35,14 +35,15 @@ theorem card_centralizer_ge_of_base_involution {u : A5WrTwo} (hu : u ∈ commuta
         ↥(Subgroup.centralizer ({u} : Set A5WrTwo)) := fun cd =>
       ⟨A5WrTwo.baseEmb (cd.1, (cd.2 : alternatingGroup (Fin 5))), by
         rw [Subgroup.mem_centralizer_singleton_iff]
+        change A5WrTwo.baseEmb (cd.1, (cd.2 : alternatingGroup (Fin 5))) * u =
+          u * A5WrTwo.baseEmb (cd.1, (cd.2 : alternatingGroup (Fin 5)))
         rw [← hu_eq, ha1]
         rw [← map_mul, ← map_mul]
         apply congrArg A5WrTwo.baseEmb
         rw [Prod.mk_mul_mk, Prod.mk_mul_mk]
         refine Prod.ext ?_ ?_
         · simp
-        · simpa using (Subgroup.mem_centralizer_singleton_iff.mp cd.2.2 :
-            (cd.2 : alternatingGroup (Fin 5)) * b = b * (cd.2 : alternatingGroup (Fin 5)))⟩
+        · simpa using (Subgroup.mem_centralizer_singleton_iff.mp cd.2.2).eq⟩
     have hg_inj : Function.Injective g := by
       intro x y hxy
       have hbase : A5WrTwo.baseEmb (x.1, (x.2 : alternatingGroup (Fin 5))) =
@@ -63,13 +64,14 @@ theorem card_centralizer_ge_of_base_involution {u : A5WrTwo} (hu : u ∈ commuta
           alternatingGroup (Fin 5) → ↥(Subgroup.centralizer ({u} : Set A5WrTwo)) := fun cd =>
         ⟨A5WrTwo.baseEmb ((cd.1 : alternatingGroup (Fin 5)), cd.2), by
           rw [Subgroup.mem_centralizer_singleton_iff]
+          change A5WrTwo.baseEmb ((cd.1 : alternatingGroup (Fin 5)), cd.2) * u =
+            u * A5WrTwo.baseEmb ((cd.1 : alternatingGroup (Fin 5)), cd.2)
           rw [← hu_eq, hb1]
           rw [← map_mul, ← map_mul]
           apply congrArg A5WrTwo.baseEmb
           rw [Prod.mk_mul_mk, Prod.mk_mul_mk]
           refine Prod.ext ?_ ?_
-          · simpa using (Subgroup.mem_centralizer_singleton_iff.mp cd.1.2 :
-              (cd.1 : alternatingGroup (Fin 5)) * a = a * (cd.1 : alternatingGroup (Fin 5)))
+          · simpa using (Subgroup.mem_centralizer_singleton_iff.mp cd.1.2).eq
           · simp⟩
       have hg_inj : Function.Injective g := by
         intro x y hxy

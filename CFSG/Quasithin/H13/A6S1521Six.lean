@@ -103,6 +103,7 @@ theorem commSubOf_L1_eq_top_of_rows
       f k ∈ Subgroup.centralizer {ψ vb} := by
     intro k hk
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    change f k * ψ vb = ψ vb * f k
     have hkb : (Subgroup.inclusion le_sup_left k : ↥(P.K ⊔ Subgroup.zpowers P.b)) * vb =
         vb * Subgroup.inclusion le_sup_left k := Subtype.ext hk
     rw [hf, MonoidHom.comp_apply, ← map_mul, hkb, map_mul]

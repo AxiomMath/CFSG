@@ -86,7 +86,7 @@ theorem weyl_inv_beta_weyl_inv :
   rw [Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals field_simp
+  field_simp
 
 theorem weyl_inv_diag_comm (c : Fˣ) :
     (weyl F)⁻¹ * diagSL F c⁻¹ = diagSL F c * (weyl F)⁻¹ := by
@@ -117,7 +117,7 @@ theorem diag_upper_diag_inv (c : Fˣ) (t : F) :
     Matrix.mul_fin_two, Matrix.mul_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
-  all_goals field_simp
+  field_simp
 
 theorem weyl_inv_lower_weyl (t : F) :
     (weyl F)⁻¹ * lowerSL F t * weyl F = upperSL F (-t) := by

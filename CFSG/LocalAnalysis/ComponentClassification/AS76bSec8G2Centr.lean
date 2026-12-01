@@ -477,7 +477,7 @@ theorem g2Centralizer_g2LongCent :
     subst hql
     have hid : radActionHom ⟨l, hl⟩ = 1 := by
       refine Units.ext (LinearMap.ext fun v => ?_)
-      rw [coe_radActionHom, Units.val_one, Module.End.one_apply]
+      rw [coe_radActionHom, Units.val_one, one_apply_eq_self]
       exact radAction_eq_of_commute hq hl v (hx' _ (hmem _ _ _ _ _))
     have hl1 : l = 1 := by
       have h := congrArg Subtype.val (radActionHom_injective (hid.trans (map_one _).symm))

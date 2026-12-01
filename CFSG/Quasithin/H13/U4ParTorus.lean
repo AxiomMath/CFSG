@@ -48,7 +48,7 @@ theorem torMat_gram {a : K} (ha : h.bar a * a = 1) :
   have ha0 := ne_zero_of_bar_mul h ha
   have hb : h.bar a = a⁻¹ := bar_eq_inv_of_bar_mul h ha
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [torMat, torDiag, hypGram_apply, hypPartner, ie1, ie2, if1, if2, hb, map_inv₀, ha0]
@@ -79,7 +79,7 @@ theorem torMat_mul_sMat {a : K} (ha : h.bar a * a = 1) (x y c : K) :
   ext i j
   rw [torMat, diagonal_mul, mul_diagonal]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, torDiag, ie1, ie2, if1, if2, map_mul, map_inv₀, hb] <;>
+    simp [sMat_apply, torDiag, ie1, ie2, if1, if2, map_mul, map_inv₀, hb] <;>
     field_simp
 
 theorem coe_conj_torElt {a : K} (ha : h.bar a * a = 1) {g : hypSU h 2 0} {x y c : K}

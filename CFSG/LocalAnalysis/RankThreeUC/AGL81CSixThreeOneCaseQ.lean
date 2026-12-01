@@ -75,7 +75,7 @@ private theorem fittingSubgroup_le_center {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ 
     have : M.Normal := hMn
     have hMp : IsPGroup (q : ℕ) ↥M := CFSG.pCore_isPGroup
     have hMsolv : Group.IsSolvable ↥M :=
-      @IsNilpotent.to_isSolvable _ _ hMp.isNilpotent
+      @Group.IsNilpotent.to_isSolvable _ _ hMp.isNilpotent
     have hcardM : Odd (Nat.card ↥M) := by
       obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := (q : ℕ)) (G := ↥M)).mp hMp
       rw [hn]

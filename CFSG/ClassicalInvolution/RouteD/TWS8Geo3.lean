@@ -155,7 +155,7 @@ theorem exists_fix_of_singular_kernel (hQ : (polarBilin Q).Nondegenerate) (fr : 
   obtain ⟨g₁, hg₁, hg₁e⟩ := exists_stabE_apply_eq hQ fr hhs₀ (e₁_mem_wPlane fr) hx₁0
     (e₁_ne_zero fr) (by rw [map_of_mem hO, hs₀Q, fr.Q_e₁])
   refine ⟨g₁ * h * g₀, H.mul_mem (H.mul_mem (hH hg₁) hh) (hH hg₀), ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg₀e, hg₁e]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg₀e, hg₁e]
   · intro hall
     apply hhW
     intro y hy
@@ -164,7 +164,7 @@ theorem exists_fix_of_singular_kernel (hQ : (polarBilin Q).Nondegenerate) (fr : 
       rw [LinearEquiv.apply_inv_apply'] at this
       exact this.mpr hy
     have h2 := hall _ hy'
-    simp only [LinearEquiv.mul_apply, LinearEquiv.apply_inv_apply'] at h2
+    simp only [mul_apply_eq_comp, LinearEquiv.apply_inv_apply'] at h2
     exact ((mem_stabE.mp hg₁).2 (h y)).mpr h2
 
 omit [FiniteDimensional F V] in

@@ -130,14 +130,16 @@ theorem isPerfect_M :
     Group.IsPerfect ↥M := by
   refine ⟨eq_top_iff.2 fun m _ => ?_⟩
   have hMQ := isPerfect_MQ.commutator_eq_top
-  have himg : (commutator ↥M).map AltQuot.proj = commutator AltQuot.MQ := by
+  have himg : (commutator ↥M).map (AltQuot.proj instNormalQSubgroupOfM) =
+      commutator AltQuot.MQ := by
     rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ AltQuot.proj_surjective]
-  have hm : AltQuot.proj m ∈ (commutator ↥M).map AltQuot.proj := by
+      Subgroup.map_top_of_surjective _ (AltQuot.proj_surjective instNormalQSubgroupOfM)]
+  have hm : AltQuot.proj instNormalQSubgroupOfM m ∈
+      (commutator ↥M).map (AltQuot.proj instNormalQSubgroupOfM) := by
     rw [himg, hMQ]
     exact Subgroup.mem_top _
   obtain ⟨d, hdD, hdm⟩ := hm
-  have hq : (d : J)⁻¹ * m ∈ Q := AltQuot.proj_eq_proj_iff.1 hdm
+  have hq : (d : J)⁻¹ * m ∈ Q := (AltQuot.proj_eq_proj_iff instNormalQSubgroupOfM).1 hdm
   have : d⁻¹ * m ∈ commM := mem_commM_of_mem_Q hq
   have e : m = d * (d⁻¹ * m) := by group
   rw [e]

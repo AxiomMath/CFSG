@@ -161,6 +161,7 @@ instance instDecidableEqT8 : DecidableEq T8 := inferInstance
 
 @[expose] def e8Tuples : List T8 := e8PosTuples ++ e8PosTuples.map negT
 
+set_option synthInstance.maxSize 1024 in
 theorem coords_mem : ∀ v ∈ rootFinset .E8, coords v ∈ e8Tuples := by decide +kernel
 
 theorem ofCoords_mem : ∀ t ∈ e8Tuples, ofCoords t ∈ rootFinset .E8 := by decide +kernel

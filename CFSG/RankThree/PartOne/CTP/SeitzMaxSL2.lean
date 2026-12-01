@@ -181,7 +181,7 @@ theorem mem_of_sq_eq_one_of_sup {G : Type*} [Group G] {N C : Subgroup G} [N.Norm
       rw [inv_eq_of_mul_eq_one_right hnc, pow_two]
       group
     rw [h2]
-    exact N.mul_mem (N.inv_mem (Subgroup.Normal.conj_mem inferInstance n hn c)) (N.inv_mem hn)
+    exact N.mul_mem (N.inv_mem (Subgroup.Normal.conj_mem n hn c)) (N.inv_mem hn)
   have hc2' : c ^ 2 = 1 := Subgroup.disjoint_def.mp hdisj hc2 (C.pow_mem hc 2)
   have hord : orderOf c = 1 := by
     have h1 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one hc2'

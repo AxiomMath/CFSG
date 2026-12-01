@@ -20,7 +20,7 @@ theorem geometry (a b c d e f : ℕ)
   all_goals
     have hb : b ≤ 2 := by omega
     interval_cases b <;> norm_num at *
-    all_goals omega
+    omega
 end FiveTransitive.Degree79TwoFiveNumeric
 
 end CFSG

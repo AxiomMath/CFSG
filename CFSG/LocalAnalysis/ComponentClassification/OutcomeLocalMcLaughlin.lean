@@ -27,7 +27,7 @@ theorem eq_one_of_finrank_eq_one [FiniteDimensional (ZMod 2) V] (h1 : finrank (Z
     (g : LinearMap.GeneralLinearGroup (ZMod 2) V) : g = 1 := by
   obtain ⟨v, hv⟩ : ∃ v : V, v ≠ 0 :=
     (Module.finrank_pos_iff_exists_ne_zero (R := ZMod 2)).mp (by omega)
-  have hspan := (finrank_eq_one_iff_of_nonzero' v hv).mp h1
+  have hspan := (finrank_eq_one_iff_of_ne_zero' v hv).mp h1
   obtain ⟨c, hc⟩ := hspan ((g : V →ₗ[ZMod 2] V) v)
   have hc1 : c = 1 := by
     rcases zmod2_eq_zero_or_one c with rfl | rfl

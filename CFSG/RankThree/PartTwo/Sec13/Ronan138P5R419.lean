@@ -203,7 +203,8 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have hjc : (j : G) * c = c * j := Subgroup.mem_centralizer_singleton_iff.mp (hJc j.2)
     have : Subgroup.inclusion hJN j * c' = c' * Subgroup.inclusion hJN j := Subtype.ext hjc
-    rw [hχ, MonoidHom.comp_apply, ha, ← map_mul, ← map_mul, this]
+    rw [hχ, MonoidHom.comp_apply, ha]
+    exact (commute_iff_eq _ _).mpr (by rw [← map_mul, ← map_mul, this])
   have hYperf : Group.IsPerfect Y := by
     have := hJperf
     exact Group.IsPerfect.range χ
@@ -228,7 +229,8 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have hkc : (k : G) * c = c * k := Subgroup.mem_centralizer_singleton_iff.mp k.2.2
     have : Subgroup.inclusion hKN k * c' = c' * Subgroup.inclusion hKN k := Subtype.ext hkc
-    rw [MonoidHom.comp_apply, ha, ← map_mul, ← map_mul, this]
+    rw [MonoidHom.comp_apply, ha]
+    exact (commute_iff_eq _ _).mpr (by rw [← map_mul, ← map_mul, this])
   set ψ : K →* ↥(L' ⊓ Subgroup.centralizer ({a} : Set (N ⧸ T))) :=
     (φ.comp (Subgroup.inclusion hKN)).codRestrict _ hψmem with hψ
   have hψs : Function.Surjective ψ := by

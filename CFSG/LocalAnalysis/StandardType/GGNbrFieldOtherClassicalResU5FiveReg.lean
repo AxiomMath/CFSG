@@ -227,7 +227,7 @@ theorem isSolvable_ggFix_of_regular_U5Five {n : ℕ} {K : Type} [Field K] {A : G
       ((hmemC y).mp hy).symm
   have hTsol : Group.IsSolvable T := by
     refine ⟨⟨2, ?_⟩⟩
-    rw [derivedSeries_succ, derivedSeries_one]
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
     exact eq_bot_iff.mpr ((Subgroup.commutator_mono hcommC hcommC).trans hCab.le)
   let f : T →* ggFix φ :=
     ((LargeEvenProjMk (LargeEvenSUGroup (Fin 5) K (2 ^ n))).comp T.subtype).codRestrict

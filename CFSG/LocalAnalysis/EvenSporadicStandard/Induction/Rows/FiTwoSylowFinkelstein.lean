@@ -29,7 +29,7 @@ private theorem le_of_perfect_of_index_le_two_fin [N.Normal] (hidx : N.index ≤
     have : IsMulCommutative (H ⧸ N) := IsCyclic.isMulCommutative
     let f : L →* H ⧸ N := (QuotientGroup.mk' N).comp L.subtype
     have : Group.IsPerfect f.range := Group.IsPerfect.range f
-    have : Subsingleton f.range := inferInstance
+    have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     intro x hx
     have hfx : f ⟨x, hx⟩ = 1 :=
       congrArg Subtype.val (Subsingleton.elim (f.rangeRestrict ⟨x, hx⟩) 1)

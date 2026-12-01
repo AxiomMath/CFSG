@@ -103,7 +103,7 @@ theorem exists_trialityRep (h : Hyp711 V H E) {X : Type} [Group X]
         apply LinearMap.ext
         intro x
         obtain ⟨y, rfl⟩ := Additive.ofMul.surjective x
-        rw [Module.End.mul_apply]
+        rw [mul_apply_eq_comp]
         change Additive.ofMul (conjMulEquiv (k * l) y) =
           Additive.ofMul (conjMulEquiv k (conjMulEquiv l y))
         apply congrArg Additive.ofMul
@@ -119,7 +119,7 @@ theorem exists_trialityRep (h : Hyp711 V H E) {X : Type} [Group X]
       (ρ k - 1) (Additive.ofMul y) = Additive.ofMul
         ⟨⁅(k : G), (y : G)⁆, triaBr_commutator_mem hKN k y⟩ := by
     intro k y
-    rw [LinearMap.sub_apply, Module.End.one_apply, hρ_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hρ_apply]
     rw [triaBr_ofMul_sub]
     have hval : (conjMulEquiv k y : ↥(iSub V H E)) * y⁻¹ =
         ⟨⁅(k : G), (y : G)⁆, triaBr_commutator_mem hKN k y⟩ := by
@@ -136,7 +136,7 @@ theorem exists_trialityRep (h : Hyp711 V H E) {X : Type} [Group X]
     apply LinearMap.ext
     intro x
     obtain ⟨y, rfl⟩ := Additive.ofMul.surjective x
-    rw [Module.End.mul_apply, hρsub e, hρsub d, LinearMap.zero_apply, ofMul_eq_zero]
+    rw [mul_apply_eq_comp, hρsub e, hρsub d, LinearMap.zero_apply, ofMul_eq_zero]
     apply Subtype.ext
     exact commutatorElement_eq_one_iff_mul_comm.mpr
       (hcu (d : G) hdU ⁅(e : G), (y : G)⁆

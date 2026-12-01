@@ -68,7 +68,7 @@ theorem le_coreActionKernel_of_le_sup {X V V' P T : Subgroup G} (hV : IsTwoCompo
     obtain ⟨o, ho, hoe⟩ := h2
     have h3 : o = u⁻¹ * ⟨t, hTX ht⟩⁻¹ * u * ⟨t, hTX ht⟩ := Subtype.ext (by simpa using hoe)
     rw [h3] at ho
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     refine (QuotientGroup.eq (s := pPrimeCore 2 ↥X)).mpr ?_
     have e : (u * ⟨t, hTX ht⟩)⁻¹ * (⟨t, hTX ht⟩ * u) =
         (u⁻¹ * ⟨t, hTX ht⟩⁻¹ * u * ⟨t, hTX ht⟩)⁻¹ := by group

@@ -53,7 +53,7 @@ theorem stageRestrict_mul_self (δ : Representation (ZMod 2) D X)
   intro d
   ext x
   have h := congrArg (fun f : X →ₗ[ZMod 2] X => f (x : X)) (hD2 d)
-  simpa only [Module.End.mul_apply, coe_stageRestrict_apply, Module.End.one_apply] using h
+  simpa only [mul_apply_eq_comp, coe_stageRestrict_apply, one_apply_eq_self] using h
 
 theorem stageRestrict_quad (δ : Representation (ZMod 2) D X)
     (hquad : ∀ a b x, δ b (δ a x - x) = δ a x - x) (X' : Submodule E X)

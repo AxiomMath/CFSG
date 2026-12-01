@@ -19,7 +19,7 @@ omit [Finite U] [Fintype F] [CharP F 2] in
 theorem rk_top_eq {d n : ℕ} (Mm : MatModel L₁ L₂ F d) (hF : Nat.card F = 2 ^ n) :
     rk U = d * d * n := by
   unfold rk
-  rw [natCard_eq_of_matModel Mm, hF, ← pow_mul, padicValNat.prime_pow]
+  rw [natCard_eq_of_matModel Mm, hF, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ring
 
 theorem card_fixV_eq (hU : ∀ u : U, u ^ 2 = 1) (B : Subgroup (MulAut U)) :

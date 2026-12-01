@@ -131,7 +131,7 @@ theorem eq_one_of_comm_lev2 {c : K} (hc0 : c ≠ 0) (hc1 : c * h.bar c ≠ 1) (h
   have e12 := congrFun (congrFun hM ie1) if2
   have e21 := congrFun (congrFun hM ie2) if1
   have e22 := congrFun (congrFun hM ie2) if2
-  rw [mul_apply, mul_apply, sum_ix, sum_ix] at e11 e12 e21 e22
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at e11 e12 e21 e22
   simp [lev2Mat_apply, hd, a1, a2, a3, a4, a7, a8, a11, a12, hbi] at e11 e12 e21 e22
   have n11 : (h.bar c)⁻¹ ≠ c := fun e => hc1 (by
     calc c * h.bar c = (h.bar c)⁻¹ * h.bar c := by rw [e]
@@ -145,7 +145,7 @@ theorem eq_one_of_comm_lev2 {c : K} (hc0 : c ≠ 0) (hc1 : c * h.bar c ≠ 1) (h
   apply hypSU_ext
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, z11, z12, z21, z22, one_apply]
+    simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, z11, z12, z21, z22]
 
 theorem radQ2_le_perfectCore_parP2 (hm : 2 ≤ m) : radQ2 h ≤ perfectCore (parP2 h) := by
   have := U4Par.finite_hypSU h

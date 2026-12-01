@@ -52,15 +52,15 @@ theorem exists_mul_of_two_fix {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {
       rcases hcase l₀ hl₀ u' (hu' l₀ hl₀) with h4 | h4
     · exact absurd (by rw [map_add, h3, h4]) hmove
     · refine ⟨l * l₀, mul_mem hl hl₀, ?_, ?_⟩
-      · rw [map_mul, LinearEquiv.mul_apply, h3, hlu]
-      · rw [map_mul, LinearEquiv.mul_apply, h4, map_add, hlu', hc l hl, add_assoc, h2c,
+      · rw [map_mul, mul_apply_eq_comp, h3, hlu]
+      · rw [map_mul, mul_apply_eq_comp, h4, map_add, hlu', hc l hl, add_assoc, h2c,
           add_zero]
     · exact ⟨l₀, hl₀, h3, h4⟩
     · exact absurd (by
         rw [map_add, h3, h4, show u + c + (u' + c) = u + u' + (c + c) by abel, h2c,
           add_zero]) hmove
   refine ⟨l * s, mul_mem hl hs, s⁻¹, inv_mem hs, by group, ?_, ?_⟩
-  · rw [map_mul, LinearEquiv.mul_apply, hsu, map_add, hlu, hc l hl, add_assoc, h2c, add_zero]
+  · rw [map_mul, mul_apply_eq_comp, hsu, map_add, hlu, hc l hl, add_assoc, h2c, add_zero]
   · rw [map_inv, LinearEquiv.coe_inv, LinearEquiv.symm_apply_eq, hsu']
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}

@@ -71,13 +71,14 @@ theorem padicValNat_lt_padicValNat_two_pow_sub_one {p n : ℕ} [hp : Fact p.Prim
     push_cast [h4]
     rw [h2d, sub_self]
   have hlt : 1 < 2 ^ d := Nat.one_lt_two_pow hd0
-  have hLTE := padicValNat.pow_sub_pow (p := p) (x := 2 ^ d) (y := 1) hp1 hlt hpd2
+  have hLTE := Nat.multiplicity_pow_sub_pow (p := p) (x := 2 ^ d) (y := 1) hp1 hlt hpd2
     (fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp
       (hp.out.dvd_of_dvd_pow h))) hm0
   rw [one_pow, ← pow_mul] at hLTE
-  rw [hLTE, padicValNat.mul hd0 hm0, padicValNat.eq_zero_of_not_dvd hpd', zero_add]
-  have : 0 < padicValNat p (2 ^ d - 1) :=
-    one_le_padicValNat_of_dvd (by omega) hpd2
+  simp only [Nat.padicValNat_def] at *
+  rw [hLTE, Nat.multiplicity_mul hd0 hm0, multiplicity_eq_zero_of_not_dvd hpd', zero_add]
+  have : 0 < multiplicity p (2 ^ d - 1) :=
+    one_le_multiplicity_of_dvd (by omega) hpd2
   omega
 
 theorem pow_ne_one_of_orderOf {M : Type*} [Monoid M] {p n c : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
@@ -89,8 +90,11 @@ theorem pow_ne_one_of_orderOf {M : Type*} [Monoid M] {p n c : ℕ} [Fact p.Prime
   have hcop : Nat.Coprime (p ^ padicValNat p (2 ^ n - 1)) c :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd (Fact.out)).mpr hc)
   have hd' := hcop.dvd_of_dvd_mul_left hd
-  have hle := (padicValNat_dvd_iff_le hn).mp hd'
-  have hlt := padicValNat_lt_padicValNat_two_pow_sub_one hp2 hn hpd
+  have hle : multiplicity p (2 ^ n - 1) ≤ multiplicity p n :=
+    (multiplicity_dvd_iff_le hn).mp (by simpa only [Nat.padicValNat_def] using hd')
+  have hlt : multiplicity p n < multiplicity p (2 ^ n - 1) := by
+    have h := padicValNat_lt_padicValNat_two_pow_sub_one hp2 hn hpd
+    simpa only [Nat.padicValNat_def] using h
   omega
 
 theorem exists_pow_orderOf_eq {G H : Type*} [Group G] [Group H] [Finite G] (φ : G →* H) {p a : ℕ}

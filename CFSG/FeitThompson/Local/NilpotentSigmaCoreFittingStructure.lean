@@ -171,7 +171,7 @@ private theorem nonempty_mulEquiv_quotient_of_complement {K : Type*} [Group K] {
     refine ⟨⟨y, hy⟩, ?_⟩
     change (QuotientGroup.mk' A) y = QuotientGroup.mk (a * y)
     rw [QuotientGroup.mk'_apply, eq_comm, QuotientGroup.eq]
-    have : y⁻¹ * a⁻¹ * (y⁻¹)⁻¹ ∈ A := Subgroup.Normal.conj_mem ‹A.Normal› a⁻¹ (A.inv_mem ha) y⁻¹
+    have : y⁻¹ * a⁻¹ * (y⁻¹)⁻¹ ∈ A := ‹A.Normal›.conj_mem a⁻¹ (A.inv_mem ha) y⁻¹
     simpa [mul_assoc] using this
   exact ⟨MulEquiv.ofBijective f ⟨(MonoidHom.ker_eq_bot_iff f).1 hker, hsurj⟩⟩
 

@@ -105,7 +105,10 @@ theorem v2_cube_add_one {q : ℕ} (hq : Odd q) :
     have : 2 * k + 1 ≤ (2 * k + 1) ^ 2 := Nat.le_self_pow (by norm_num) _
     zify [this]
     ring
-  rw [h1, padicValNat.mul (by omega) (by omega), v2_odd hodd, add_zero]
+  have hv : multiplicity 2 (q ^ 2 - q + 1) = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hodd
+  simp only [Nat.padicValNat_def]
+  rw [h1, Nat.multiplicity_mul (p := 2) (by omega) (by omega), hv, add_zero]
 
 theorem v2_ordTwistedA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 ≠ 7) :
     padicValNat 2 (Open.ordTwistedA 3 q) = 2 * padicValNat 2 (q ^ 2 - 1) + 1 := by
@@ -125,11 +128,18 @@ theorem v2_ordTwistedA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 
     intro h
     rw [h, zero_mul] at hx
     exact Nat.mul_ne_zero (by positivity) (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4) hx.symm
-  have hv := congrArg (padicValNat 2) hx
-  rw [padicValNat.mul hx0 hg0, padicValNat.mul (by positivity)
-      (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4), padicValNat.pow, v2_odd hq, mul_zero,
-    zero_add, padicValNat.mul (Nat.mul_ne_zero h2 h3) h4, padicValNat.mul h2 h3,
-    v2_cube_add_one hq, v2_four hq hq3] at hv
+  have hvq : multiplicity 2 q = 0 := by
+    simpa only [Nat.padicValNat_def] using v2_odd hq
+  have hv3 : multiplicity 2 (q ^ 3 + 1) = multiplicity 2 (q + 1) := by
+    simpa only [Nat.padicValNat_def] using v2_cube_add_one hq
+  have hv4 : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by
+    simpa only [Nat.padicValNat_def] using v2_four hq hq3
+  have hv := congrArg (multiplicity 2) hx
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (p := 2) hx0 hg0, Nat.multiplicity_mul (p := 2) (by positivity)
+      (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4), Nat.multiplicity_pow, hvq, mul_zero,
+    zero_add, Nat.multiplicity_mul (p := 2) (Nat.mul_ne_zero h2 h3) h4,
+    Nat.multiplicity_mul (p := 2) h2 h3, hv3, hv4] at hv
   obtain ⟨k, rfl⟩ := hq
   rcases (show k % 2 = 0 ∨ k % 4 = 1 by omega) with hk | hk
   ·
@@ -138,21 +148,25 @@ theorem v2_ordTwistedA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 
     have hg : Nat.gcd 4 (2 * (2 * j) + 1 + 1) = 2 := by
       rw [hq1, show (4 : ℕ) = 2 * 2 by rfl, Nat.gcd_mul_left,
         Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr ⟨j, rfl⟩)]
-    have hv1 : padicValNat 2 (2 * (2 * j) + 1 + 1) = 1 := by
-      rw [hq1, padicValNat.mul (by norm_num) (by omega), padicValNat.self (by norm_num),
-        v2_odd ⟨j, rfl⟩]
-    rw [hg, hv1, padicValNat.self (by norm_num)] at hv
+    have hvj : multiplicity 2 (2 * j + 1) = 0 := by
+      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+    have hv1 : multiplicity 2 (2 * (2 * j) + 1 + 1) = 1 := by
+      rw [hq1, Nat.multiplicity_mul (p := 2) (by norm_num) (by omega),
+        Nat.multiplicity_self (p := 2) (by norm_num), hvj]
+    rw [hg, hv1, Nat.multiplicity_self (p := 2) (by norm_num)] at hv
     omega
   ·
     obtain ⟨j, rfl⟩ : ∃ j, k = 4 * j + 1 := ⟨k / 4, by omega⟩
-    have h4' : padicValNat 2 4 = 2 := by
-      rw [show (4 : ℕ) = 2 ^ 2 by rfl, padicValNat.prime_pow]
+    have h4' : multiplicity 2 4 = 2 := by
+      rw [show (4 : ℕ) = 2 ^ 2 by rfl, Nat.multiplicity_prime_pow]
     have hq1 : 2 * (4 * j + 1) + 1 + 1 = 4 * (2 * j + 1) := by ring
     have hg : Nat.gcd 4 (2 * (4 * j + 1) + 1 + 1) = 4 := by
       rw [hq1]
       exact Nat.gcd_mul_right_right _ 4
-    have hv1 : padicValNat 2 (2 * (4 * j + 1) + 1 + 1) = 2 := by
-      rw [hq1, padicValNat.mul (by norm_num) (by omega), v2_odd ⟨j, rfl⟩, h4']
+    have hvj : multiplicity 2 (2 * j + 1) = 0 := by
+      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+    have hv1 : multiplicity 2 (2 * (4 * j + 1) + 1 + 1) = 2 := by
+      rw [hq1, Nat.multiplicity_mul (p := 2) (by norm_num) (by omega), hvj, h4']
     rw [hg, hv1, h4'] at hv
     omega
 

@@ -172,7 +172,7 @@ lemma linearEquiv_cancel_of_isUnit_fst
         intro x y
         ext
         all_goals simp
-        all_goals abel
+        abel
       map_smul' := by intro s x; ext <;> simp [smul_sub]
       left_inv := by intro x; ext <;> simp
       right_inv := by intro x; ext <;> simp }
@@ -183,7 +183,7 @@ lemma linearEquiv_cancel_of_isUnit_fst
         intro x y
         ext
         all_goals simp
-        all_goals abel
+        abel
       map_smul' := by intro s x; ext <;> simp [smul_sub]
       left_inv := by intro x; ext <;> simp
       right_inv := by intro x; ext <;> simp }
@@ -273,7 +273,7 @@ lemma linearEquiv_cancel_of_isUnit_cross
         intro x y
         ext
         all_goals simp
-        all_goals abel
+        abel
       map_smul' := by intro r x; ext <;> simp [smul_sub]
       left_inv := by intro x; ext <;> simp
       right_inv := by intro x; ext <;> simp }
@@ -571,7 +571,7 @@ public lemma linearEquiv_of_fin_copies_linearEquiv
     (n : ℕ) (hn : n ≠ 0)
     (e : (Fin n → M) ≃ₗ[R] (Fin n → N)) : Nonempty (M ≃ₗ[R] N) := by
   induction hdim : finrank F M using Nat.strong_induction_on generalizing M N with
-  | h d ih =>
+  | ind d ih =>
       by_cases hM : Nontrivial M
       · let : Nontrivial M := hM
         obtain ⟨U, C, hUC, hU⟩ :=

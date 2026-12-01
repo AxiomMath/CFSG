@@ -646,7 +646,7 @@ theorem sylow_five_normalizer_card_eq_one_twenty
     have hrLe : C.relIndex N ≤ 4 :=
       Nat.le_of_dvd (by norm_num) hrDvd
     interval_cases C.relIndex N
-    all_goals try norm_num at hrDvd
+    all_goals norm_num at hrDvd
     all_goals omega
   have hfourDvd : 4 ∣ Nat.card N := by
     rw [hNcardEq, hrFour]

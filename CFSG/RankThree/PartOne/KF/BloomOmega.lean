@@ -34,7 +34,7 @@ theorem adMat_orth (a b c d : K) (h : a * d - b * c = 1) :
       !![0, 0, 1; 0, 2, 0; 1, 0, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [adMat, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply] <;>
+    simp [adMat, Matrix.mul_apply, Fin.sum_univ_three] <;>
     first | ring1 | linear_combination (a * d - b * c + 1) * h |
       linear_combination 2 * (a * d - b * c + 1) * h
 

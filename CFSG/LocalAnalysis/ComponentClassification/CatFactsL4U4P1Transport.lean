@@ -28,7 +28,7 @@ theorem map_centralizer_singleton (e : S ≃* S') (s : S) :
   · rintro ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
     rw [mem_centralizer_singleton_iff]
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hx]
+    exact hx.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [mem_centralizer_singleton_iff] at hy

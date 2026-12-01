@@ -23,7 +23,7 @@ theorem compType_mem (D : K0Diag) (nodes : List ℕ) :
   dsimp only
   split
   · split <;> (try split_ifs) <;> simp
-  · (try split_ifs) <;> simp
+  · split_ifs <;> simp
 
 theorem markedModel_of_label
     {X : Type} [Group X] {lab : LargeEvenLabel}

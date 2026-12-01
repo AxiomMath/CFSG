@@ -183,7 +183,7 @@ theorem eq_one_of_commute (h : PbarFacts S τ P) {i : S.O} (hi3 : i ^ 3 = 1) (hi
     rintro _ ⟨v, hv, rfl⟩
     refine mem_fixSpace.mpr ?_
     change Pl (I v) = I v
-    rw [← LinearEquiv.mul_apply, hPI, LinearEquiv.mul_apply, mem_fixSpace.mp (hcT hv)]
+    rw [← mul_apply_eq_comp, hPI, mul_apply_eq_comp, mem_fixSpace.mp (hcT hv)]
   have hcI : commSpace I ≤ fixSpace Pl := by
     rw [hcomm]
     exact sup_le hcT hcS
@@ -197,7 +197,7 @@ theorem eq_one_of_commute (h : PbarFacts S τ P) {i : S.O} (hi3 : i ^ 3 = 1) (hi
       exact Submodule.mem_sup_left (h.trivial_fix p hp w hwT)
     have h2 : Pl w - w ∈ fixSpace I := by
       refine Submodule.sub_mem _ (mem_fixSpace.mpr ?_) hw
-      rw [← LinearEquiv.mul_apply, ← hPI, LinearEquiv.mul_apply, mem_fixSpace.mp hw]
+      rw [← mul_apply_eq_comp, ← hPI, mul_apply_eq_comp, mem_fixSpace.mp hw]
     have h3 : Pl w - w = 0 := by
       have := OrthoF2.commSpace_inf_fixSpace_eq_bot_of_pow_three hI3
       rw [eq_bot_iff] at this

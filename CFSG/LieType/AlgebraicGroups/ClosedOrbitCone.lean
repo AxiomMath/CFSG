@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LieType.AlgebraicGroups.ImagePointsOpen
-public import TauCeti.Algebra.AlgebraicGroup.Representation.PointsAction
+public import TauCeti.Algebra.AlgebraicGroup.Representation.PointsAction.Basic
 public import CFSG.LieType.AlgebraicGroups.ClosedCone
 
 public noncomputable section
@@ -121,7 +121,7 @@ theorem basePointsRepresentation_mem_orbitClosure {n : ℕ} (b : Module.Basis (F
     refine orbitClosure_subset b v ((isZariskiClosed_orbitClosure b v).preimage _) ?_
     rintro _ ⟨g, c, rfl⟩
     refine orbitCone_subset_orbitClosure b v ⟨h * g, c, ?_⟩
-    simp [map_mul, Module.End.mul_apply]
+    simp [map_mul]
   exact hsub hw
 
 theorem isCone_orbitClosure {n : ℕ} (b : Module.Basis (Fin n) k M) (v : M) :
@@ -196,9 +196,9 @@ theorem exists_isZariskiClosed_orbitCone [FiniteDimensional k M] {C : Set M}
   obtain ⟨g₂, c₂, hgc⟩ := (mem_orbitCone_iff b v w').mpr ⟨z₂, hz₂⟩
   refine ⟨g'⁻¹ * g₂, c'⁻¹ * c₂, ?_⟩
   have h1 : basePointsRepresentation (H := H) M g'⁻¹ w' = c' • w := by
-    simp only [w', map_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply]
-  rw [hgc, map_smul, ← Module.End.mul_apply, ← map_mul] at h1
+    simp only [w', map_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self]
+  rw [hgc, map_smul, ← mul_apply_eq_comp, ← map_mul] at h1
   rw [mul_smul, h1, smul_smul, inv_mul_cancel₀ hzX, one_smul]
 
 end Domain

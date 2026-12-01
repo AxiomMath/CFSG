@@ -71,7 +71,9 @@ theorem A5p_comm_x2p {σ : Perm (Fin 11)} (h : σ ∈ A5p) : σ * x2p = x2p * σ
 noncomputable def A5pEquiv : alternatingGroup (Fin 5) ≃* ↥A5p :=
   (alternatingGroup (Fin 5)).equivMapOfInjective ι5 ι5_injective
 
-instance : IsSimpleGroup ↥A5p := A5pEquiv.symm.isSimpleGroup
+instance : IsSimpleGroup ↥A5p := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  exact A5pEquiv.symm.isSimpleGroup
 
 theorem A5p_eq_bot_of_odd {J : Subgroup (Perm (Fin 11))} (hJ : J ≤ A5p)
     (hn : ∀ g ∈ A5p, ∀ j ∈ J, g * j * g⁻¹ ∈ J) (hodd : Odd (Nat.card ↥J)) : J = ⊥ := by

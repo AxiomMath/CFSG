@@ -383,10 +383,10 @@ theorem exists_A0 :
   have hidx : (fixV A).index = 2 ^ 3 := by omega
   have hrk : rk A = 2 := by
     unfold rk
-    rw [hA4, show (4 : ℕ) = 2 ^ 2 from rfl, padicValNat.prime_pow]
+    rw [hA4, show (4 : ℕ) = 2 ^ 2 from rfl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkI : rkIdx (fixV A) = 3 := by
     unfold rkIdx
-    rw [hidx, padicValNat.prime_pow]
+    rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   unfold rAV
   rw [hrk, hrkI]
   norm_num

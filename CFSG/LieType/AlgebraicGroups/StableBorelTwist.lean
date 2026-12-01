@@ -22,7 +22,7 @@ theorem exists_stableBorel_of_innerTwist_factor
       (σ.comp (TauCeti.HopfAlgebra.pointConjugationBialgEquiv y).toBialgHom) a ∈ B)
     (x b : WithConv (H →ₐ[k] k))
     (hb : b ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k))
-    (hfactor : TauCeti.AlgHom.mapDomain σ x = x * b * y) :
+    (hfactor : BialgHom.mapDomain σ x = x * b * y) :
     ∃ J : TauCeti.HopfIdeal k H,
       TauCeti.HopfIdeal.IsBorelOverAlgClosed k H J ∧ ∀ a ∈ J, σ a ∈ J := by
   let τ := σ.comp (TauCeti.HopfAlgebra.pointConjugationBialgEquiv y).toBialgHom
@@ -39,16 +39,16 @@ theorem exists_stableBorel_of_innerTwist_factor
     ext a
     simp
   have hτpoint (g : WithConv (H →ₐ[k] k)) :
-      TauCeti.AlgHom.mapDomain τ g = y * TauCeti.AlgHom.mapDomain σ g * y⁻¹ := by
-    rw [TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply,
+      BialgHom.mapDomain τ g = y * BialgHom.mapDomain σ g * y⁻¹ := by
+    rw [BialgHom.mapDomain_comp, MonoidHom.comp_apply,
       TauCeti.HopfAlgebra.mapDomain_pointConjugationBialgEquiv, hself]
   have hτB : ∀ z ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k),
-      TauCeti.AlgHom.mapDomain τ z ∈
+      BialgHom.mapDomain τ z ∈
         TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k) := by
     intro z hz
     rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at hz ⊢
     intro a ha
-    change z.ofConv (τ a) = 0
+    rw [BialgHom.mapDomain_apply_apply]
     exact hz _ (hstable a ha)
   refine ⟨J, hJ, mem_ideal_map_of_points_stable H J σ ?_⟩
   intro z hz
@@ -62,12 +62,12 @@ theorem exists_stableBorel_of_innerTwist_factor
   have hw := (TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k)).mul_mem
     ((TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k)).mul_mem hb (hτB u hu))
     ((TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj B (CommAlgCat.of k k)).inv_mem hb)
-  have hσz : TauCeti.AlgHom.mapDomain σ z =
-      x * (b * TauCeti.AlgHom.mapDomain τ u * b⁻¹) * x⁻¹ := by
+  have hσz : BialgHom.mapDomain σ z =
+      x * (b * BialgHom.mapDomain τ u * b⁻¹) * x⁻¹ := by
     rw [← hzu, map_mul, map_mul, map_inv, hfactor, hτpoint]
     group
   have h := (TauCeti.CommHopfAlgCat.pointConjugation_mem_conjugate_iff B x
-    (CommAlgCat.of k k) (b * TauCeti.AlgHom.mapDomain τ u * b⁻¹)).mpr hw
+    (CommAlgCat.of k k) (b * BialgHom.mapDomain τ u * b⁻¹)).mpr hw
   rw [hself, ← hσz] at h
   exact h
 

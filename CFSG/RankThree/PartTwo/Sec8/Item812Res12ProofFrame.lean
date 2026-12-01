@@ -125,7 +125,7 @@ theorem frameProp_A9 : FrameProp Item812Res5.zA9 := by
     rintro _ ⟨y, hy, rfl⟩
     have h1 := hKu hy
     rw [mem_centralizer_singleton_iff] at h1 ⊢
-    rw [← hfv, ← map_mul, ← map_mul, h1]
+    simpa only [hfv] using h1.map f
   obtain ⟨k, hk, hxk, hSk⟩ := frame_perm9 hSA' hS9' huS' hK' (map_mono hSK) hKu'
   exact ⟨k, hk, hxk, fun w hw => hSk w ⟨_, hw, hfv w⟩⟩
 
@@ -260,7 +260,7 @@ theorem shift_of_frame [Finite H] (hf : WreathFacts z t₀)
     rintro _ ⟨y, hy, rfl⟩
     have h1 := hKu hy
     rw [mem_centralizer_singleton_iff] at h1 ⊢
-    rw [hx, ← map_mul, ← map_mul, h1]
+    simpa only [hx] using h1.map c
   obtain ⟨k, hk, hxk, hSk⟩ := hfr _ _ x hSA hS9' huS' hK' (map_mono hSK) hKu'
   have hxs : x = Pi.single k (x k) := by
     funext i

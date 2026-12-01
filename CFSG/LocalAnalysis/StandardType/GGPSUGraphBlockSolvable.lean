@@ -1007,7 +1007,7 @@ private noncomputable def psuC2dE_conjEquiv {k : ℕ} {F : Type} [Field F] {V : 
     simp only [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
   map_mul' L L' := by
     ext x
-    simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply]
+    simp only [LinearEquiv.trans_apply, mul_apply_eq_comp]
     rw [LinearEquiv.apply_symm_apply]
 
 private noncomputable def psuC2dE_gA {k : ℕ} {F : Type} [Field F] {V : Type}
@@ -3100,7 +3100,7 @@ private lemma psuK_solvable_of_finrank_one {f n : ℕ} {K : Type} [Field K] [Fin
         apply LinearEquiv.ext
         intro w
         apply Subtype.ext
-        rw [Classical.choose_spec (hφ (x * y)) w, LinearEquiv.mul_apply,
+        rw [Classical.choose_spec (hφ (x * y)) w, mul_apply_eq_comp,
           Classical.choose_spec (hφ x) (Classical.choose (hφ y) w),
           Classical.choose_spec (hφ y) w, Matrix.mulVec_mulVec]
         rfl }
@@ -5495,7 +5495,7 @@ private noncomputable def psuCKAg1_chi {f n : ℕ} {K : Type} [Field K] [Finite 
       apply LinearEquiv.ext
       intro w
       apply Subtype.ext
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, psuCKAg1_res_apply, Units.val_mul,
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp, psuCKAg1_res_apply, Units.val_mul,
         Matrix.mulVec_mulVec] }
 
 private lemma psuCKAg1_chi_inj {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]

@@ -51,7 +51,7 @@ theorem ggResSideDatum_of_standard_parabolic
       exact ⟨x, congrArg Subtype.val hx⟩
   have hgenX : Subgroup.closure (Set.range M.simple) = ⊤ := by
     simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-      M.toCoxeterSystem.subgroup_closure_range_simple
+      M.toCoxeterSystem.subgroupClosure_range_simple
   have hclosX : ggAutomizer X Bs = Subgroup.closure (Set.range φ) := by
     rw [← hgXrange, MonoidHom.range_eq_map, ← hgenX, MonoidHom.map_closure, ← Set.range_comp]
     rfl
@@ -66,7 +66,7 @@ theorem ggResSideDatum_of_standard_parabolic
       (f.injective.comp (parToGroup_injective M.toCoxeterSystem S))
   have hgenJ : Subgroup.closure (Set.range MJ.simple) = ⊤ := by
     simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-      MJ.toCoxeterSystem.subgroup_closure_range_simple
+      MJ.toCoxeterSystem.subgroupClosure_range_simple
   have hg_range : g.range = ggAutomizer J Bs := by
     rw [MonoidHom.range_eq_map, ← hgenJ, MonoidHom.map_closure, hJ]
     congr 1

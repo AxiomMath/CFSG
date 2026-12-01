@@ -21,7 +21,7 @@ theorem eq_zero_of_isOmegaTwisted_one {e : K}
   unfold IsOmegaTwisted at h
   have h1 := LinearMap.congr_fun h (Pi.single 0 1)
   have h2 := congrFun h1 0
-  simp only [Module.End.one_eq_id, Module.End.mul_apply,
+  simp only [Module.End.one_eq_id, mul_apply_eq_comp,
     LinearMap.add_apply, LinearMap.smul_apply, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, LinearMap.id_apply] at h2
   simpa using h2
@@ -81,8 +81,8 @@ theorem plane_isOmegaTwisted_zero (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {N
     | zero => intro a; simp
     | succ n ih =>
       intro a
-      rw [pow_succ ψ n, LinearEquiv.mul_apply, hψ, map_smul, ih, pow_succ g n,
-        LinearEquiv.mul_apply, smul_smul, pow_succ' ν⁻¹ n]
+      rw [pow_succ ψ n, mul_apply_eq_comp, hψ, map_smul, ih, pow_succ g n,
+        mul_apply_eq_comp, smul_smul, pow_succ' ν⁻¹ n]
   have hscal : ψ ^ N ∈ scalars K (Fin 2 → K) :=
     mem_scalars.2 ⟨ν⁻¹ ^ N * s, fun a => by rw [hpowψ, hs, smul_smul]⟩
   have hone : ψ ^ N = 1 :=
@@ -117,7 +117,7 @@ local notation "𝕍" => (Fin r ⊕ Fin r → K) × (Fin 2 → K)
   one_mem' := ⟨fun v => Iff.rfl, fun v => Iff.rfl⟩
   inv_mem' := fun {g} hg => by
     have e : ∀ v : 𝕍, g (g⁻¹ v) = v := fun v => by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     refine ⟨fun v => ?_, fun v => ?_⟩
     · have := hg.1 (g⁻¹ v)
@@ -158,7 +158,7 @@ omit [Finite K] [CharP K 2] in
 theorem pmL_mul {g g' : 𝕍 ≃ₗ[K] 𝕍} (hg : g ∈ G0 (K := K) (r := r) ht)
     (hg' : g' ∈ G0 (K := K) (r := r) ht) (a : Fin 2 → K) :
     pmL (g * g') a = pmL g (pmL g' a) := by
-  rw [pmL_apply, pmL_apply, pmL_apply, LinearEquiv.mul_apply]
+  rw [pmL_apply, pmL_apply, pmL_apply, mul_apply_eq_comp]
   have hperp : IsResPerp ht (g' ((0 : Fin r ⊕ Fin r → K), a)) :=
     (hg'.2 _).2 (fun i => by simp)
   have hF := fst_mem_tailFlag_of_isResPerp ht hm0 hperp
@@ -201,7 +201,7 @@ theorem pmEquiv_apply (g : ↥(G0 (K := K) (r := r) ht)) (a : Fin 2 → K) :
 
 @[expose] noncomputable def pmHom : ↥(G0 (K := K) (r := r) ht) →* ((Fin 2 → K) ≃ₗ[K] (Fin 2 → K)) :=
   MonoidHom.mk' (pmEquiv ht hm0) fun g g' => LinearEquiv.ext fun a => by
-    rw [pmEquiv_apply, LinearEquiv.mul_apply, pmEquiv_apply, pmEquiv_apply]
+    rw [pmEquiv_apply, mul_apply_eq_comp, pmEquiv_apply, pmEquiv_apply]
     exact pmL_mul ht hm0 g.2 g'.2 a
 
 omit [Finite K] [CharP K 2] in

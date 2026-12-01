@@ -140,7 +140,7 @@ theorem exists_move_perp
           (spRho_mem_spPointRadical hβ had 0) with h | h
       · exact ⟨_, h, hρ⟩
       · refine ⟨_, h, ?_⟩
-        rw [LinearEquiv.mul_apply, spTransvection_apply, hca, zero_smul, add_zero, hρ]
+        rw [mul_apply_eq_comp, spTransvection_apply, hca, zero_smul, add_zero, hρ]
   obtain ⟨l, hl, hle⟩ := exists_Lbar_of_mem_LmodN he
   refine exists_move_of hl ?_
   have := hle c

@@ -169,8 +169,8 @@ theorem exists_pow_proj : ∃ a : ℕ, ∀ z ∈ W₁ ⊔ W₂, z ^ a ∈ W₁ �
   exact mem_bot.1 hb
 
 theorem exists_zpowers_eq_sup : ∃ c : L, zpowers c = W₁ ⊔ W₂ := by
-  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top W₁).1 h.isCyclic_left
-  obtain ⟨b, hb⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top W₂).1 h.isCyclic_right
+  obtain ⟨a, ha⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq W₁).1 h.isCyclic_left
+  obtain ⟨b, hb⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq W₂).1 h.isCyclic_right
   have haW : a ∈ W₁ := ha ▸ mem_zpowers a
   have hbW : b ∈ W₂ := hb ▸ mem_zpowers b
   have hcomm : Commute a b := h.commute_left_right a haW b hbW
@@ -189,7 +189,7 @@ theorem exists_zpowers_eq_sup : ∃ c : L, zpowers c = W₁ ⊔ W₂ := by
       pow_eq_pow_iff_modEq.2 (hm2.of_dvd hdb), pow_one, pow_zero, one_mul]
 
 theorem isCyclic_sup : IsCyclic (W₁ ⊔ W₂ : Subgroup L) :=
-  (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).2 h.exists_zpowers_eq_sup
+  (Subgroup.isCyclic_iff_exists_zpowers_eq _).2 h.exists_zpowers_eq_sup
 
 theorem commute_of_mem_sup {u v : L} (hu : u ∈ W₁ ⊔ W₂) (hv : v ∈ W₁ ⊔ W₂) : Commute u v := by
   obtain ⟨c, hc⟩ := h.exists_zpowers_eq_sup

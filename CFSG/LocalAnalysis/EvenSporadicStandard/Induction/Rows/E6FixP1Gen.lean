@@ -133,11 +133,10 @@ theorem e6fix_card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G
       right_inv := fun x => Subtype.ext (by simp) }
   · have h1 := mem_centralizer_singleton_iff.1 y.2
     refine mem_centralizer_singleton_iff.2 ?_
-    apply e.injective
-    simpa using h1
+    simpa using h1.map e.symm
   · have h1 := mem_centralizer_singleton_iff.1 x.2
     refine mem_centralizer_singleton_iff.2 ?_
-    rw [← map_mul, ← map_mul, h1]
+    simpa using h1.map e
 
 end Centralizer
 

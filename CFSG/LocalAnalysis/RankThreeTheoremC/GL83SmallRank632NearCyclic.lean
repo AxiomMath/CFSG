@@ -167,7 +167,7 @@ private theorem nearCyclic_eq_of_card_four {α : Type*} [Finite α] (hα : Nat.c
   classical
   have := Fintype.ofFinite α
   let g : Function.End α := f
-  have hg : g ^ 3 = 1 := by
+  have hg : g^[3] = id := by
     funext w
     exact h3 w
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := g) (by simpa using hg)

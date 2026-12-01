@@ -75,8 +75,8 @@ theorem M0_card_cen (f : ↥L ≃* alternatingGroup (Fin 8)) (y : ↥L) :
       have hwy' : (w : G) * (y : G) = (y : G) * (w : G) := Subgroup.mem_centralizer_singleton_iff.1 hwy
       have hwy'' : w * y = y * w := Subtype.ext hwy'
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, (f w).2⟩
-      have h' := congrArg (fun t => ((f t : alternatingGroup (Fin 8)) : P8)) hwy''
-      simpa [map_mul] using h'
+      rw [commute_iff_eq]
+      simpa [map_mul] using congrArg (fun t => ((f t : alternatingGroup (Fin 8)) : P8)) hwy''
     · rintro ⟨hz2, hz1⟩
       set w : ↥L := f.symm ⟨z, hz1⟩ with hw_def
       have hzw : ((f w : alternatingGroup (Fin 8)) : P8) = z := by

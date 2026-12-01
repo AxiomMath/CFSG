@@ -18,12 +18,12 @@ theorem fixedSpace_eq_bot {F E V : Type*} [Field F] [Group E] [AddCommGroup V] [
       rw [Representation.mem_invariants] at hv ⊢
       intro n
       have hn : g⁻¹ * (n : E) * g ∈ N := by
-        simpa using (Subgroup.Normal.conj_mem ‹N.Normal› (n : E) n.2 g⁻¹)
+        simpa using (‹N.Normal›.conj_mem (n : E) n.2 g⁻¹)
       have h1 := hv ⟨g⁻¹ * (n : E) * g, hn⟩
       simp only [MonoidHom.coe_comp, Subgroup.coe_subtype, Function.comp_apply] at h1 ⊢
       have h2 := congrArg (ρ g) h1
-      rw [← Module.End.mul_apply, ← map_mul] at h2
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul] at h2
+      rw [← mul_apply_eq_comp, ← map_mul]
       simpa [mul_assoc] using h2⟩
   rcases hirr.eq_bot_or_eq_top S with h | h
   · have := congrArg Subrepresentation.toSubmodule h

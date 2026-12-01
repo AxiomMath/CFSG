@@ -121,7 +121,7 @@ theorem centralizer_eq_comap_of_odd {x : J} (hx : Odd (orderOf x)) :
       (centralizer ({proj e x} : Set (alternatingGroup (Fin 9)))).comap (proj e) := by
   ext u
   rw [mem_comap, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun h => by rw [← map_mul, h, map_mul], fun h => hJ.commute_of_odd_orderOf e hx h⟩
+  exact ⟨fun h => h.map (proj e), fun h => hJ.commute_of_odd_orderOf e hx h⟩
 
 theorem card_centralizer_of_odd {x : J} (hx : Odd (orderOf x)) :
     Nat.card (centralizer ({x} : Set J)) =

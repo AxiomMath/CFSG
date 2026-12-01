@@ -58,7 +58,8 @@ theorem mem_centralizer_iff_of_inner {E : Subgroup X} (hZ : Odd (Nat.card (Subgr
       ((x : E) : E ⧸ Subgroup.center E) ∈ Subgroup.centralizer
         ({((⟨k, hk⟩ : E) : E ⧸ Subgroup.center E)} : Set (E ⧸ Subgroup.center E)) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
+    commute_iff_eq, commute_iff_eq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
+    QuotientGroup.eq]
   have hax := hak x x.2
   constructor
   · intro h

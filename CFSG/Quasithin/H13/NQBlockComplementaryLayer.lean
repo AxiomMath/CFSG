@@ -80,7 +80,7 @@ theorem originalKComplementaryLayerControl_of (h39 : SQTKCLayerPerfectResidual)
       (CFSG.pCore 2 ↥Y)
     have e : (CFSG.pCore 2 ↥Y).map Y.subtype = pCoreOf 2 Y := by
       unfold pCoreOf
-      try with_reducible rfl
+      with_reducible rfl
     rw [e] at h1
     exact hHY.trans h1
   have hAC : ∀ C ∈ cComp H, C ≠ A → ⁅A, C⁆ ≤ pCoreOf 2 Y := by

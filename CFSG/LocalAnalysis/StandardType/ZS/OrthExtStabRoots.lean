@@ -98,15 +98,15 @@ private theorem pow_two_ne_one_reflect_mul_reflect_add (h2 : (2 : K) ≠ 0) {a z
   have hrz_a : reflect Q (a + z) a = -z := reflect_add_apply_left h2 ha hz haz
   have hrz_z : reflect Q (a + z) z = -a := reflect_add_apply_right h2 ha hz haz
   have hga : (reflect Q a * reflect Q (a + z)) a = -z := by
-    rw [LinearEquiv.mul_apply, hrz_a, map_neg, hra_z]
+    rw [mul_apply_eq_comp, hrz_a, map_neg, hra_z]
   have hgz : (reflect Q a * reflect Q (a + z)) z = a := by
-    rw [LinearEquiv.mul_apply, hrz_z, map_neg, hra_a, neg_neg]
+    rw [mul_apply_eq_comp, hrz_z, map_neg, hra_a, neg_neg]
   have hg2a : (reflect Q a * reflect Q (a + z)) ((reflect Q a * reflect Q (a + z)) a) = -a := by
     rw [hga, map_neg, hgz]
   intro h1
   have hzero : a = 0 := by
     refine CFSG.StandardType.ZS.eq_zero_of_eq_neg h2 ?_
-    rw [← hg2a, ← LinearEquiv.mul_apply, ← pow_two, h1]
+    rw [← hg2a, ← mul_apply_eq_comp, ← pow_two, h1]
     rfl
   exact ha (by rw [hzero]; exact map_zero Q)
 
@@ -368,11 +368,11 @@ private theorem exists_swap_of_roots (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   refine ⟨ClassicalGroups.Orthogonal.reflect Q (e₀ - e₁) *
     ClassicalGroups.Orthogonal.reflect Q (e₁ - e₂),
     reflect_sub_mul_mem hp hQ hs hc hX hQe₀ hQe₁ hQe₂ h01 h12 he₀V he₁V he₂V h3, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, reflect_sub_apply_of_polar_eq_zero h10 h20,
+  · rw [mul_apply_eq_comp, reflect_sub_apply_of_polar_eq_zero h10 h20,
       reflect_sub_apply_left h2 hQe₀0 (hQe₁.trans hQe₀.symm) h01]
-  · rw [LinearEquiv.mul_apply, reflect_sub_apply_left h2 hQe₁0 (hQe₂.trans hQe₁.symm) h12,
+  · rw [mul_apply_eq_comp, reflect_sub_apply_left h2 hQe₁0 (hQe₂.trans hQe₁.symm) h12,
       reflect_sub_apply_of_polar_eq_zero h02 h12]
-  · rw [LinearEquiv.mul_apply, reflect_sub_apply_right h2 hQe₁0 (hQe₂.trans hQe₁.symm) h12,
+  · rw [mul_apply_eq_comp, reflect_sub_apply_right h2 hQe₁0 (hQe₂.trans hQe₁.symm) h12,
       reflect_sub_apply_right h2 hQe₀0 (hQe₁.trans hQe₀.symm) h01]
 
 private theorem isCyclicRootTriple_of_data {e₀ e₁ e₂ : U} {h x y : U ≃ₗ[ZMod p] U}

@@ -64,7 +64,7 @@ private theorem nj_derived_le {C J K₀ : Subgroup G} {A : Type*} [Group A] [Gro
     [Group.IsSolvable ↥K₀] (hJC : J ≤ C) (hCJ : C ≤ Subgroup.normalizer (J : Set G)) (hKC : K₀ ≤ C)
     (φ : ↥C →* A) (hφJ : ∀ (j : G) (hj : j ∈ J), φ ⟨j, hJC hj⟩ = 1)
     (hker : ∀ c : ↥C, φ c = 1 → ∃ k ∈ K₀, ∃ j ∈ J, (c : G) = k * j) :
-    ∃ m, (derivedSeries ↥C m).map C.subtype ≤ J := by
+    ∃ m, (Subgroup.derivedSeries ↥C m).map C.subtype ≤ J := by
   have hJn : (J.subgroupOf C).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hJC]; exact hCJ
   let f : ↥K₀ →* ↥C ⧸ J.subgroupOf C :=
@@ -83,9 +83,9 @@ private theorem nj_derived_le {C J K₀ : Subgroup G} {A : Type*} [Group A] [Gro
     simpa [hcj] using hj
   obtain ⟨m, hm⟩ := (Group.isSolvable_def _).mp hsolv
   refine ⟨m, ?_⟩
-  have h1 : (derivedSeries ↥C m).map (QuotientGroup.mk' (J.subgroupOf C)) = ⊥ := by
-    rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _)]; exact hm
-  have h2 : derivedSeries ↥C m ≤ J.subgroupOf C := by
+  have h1 : (Subgroup.derivedSeries ↥C m).map (QuotientGroup.mk' (J.subgroupOf C)) = ⊥ := by
+    rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _)]; exact hm
+  have h2 : Subgroup.derivedSeries ↥C m ≤ J.subgroupOf C := by
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1; exact h1
   rintro _ ⟨c, hc, rfl⟩
   exact h2 hc
@@ -93,30 +93,30 @@ private theorem nj_derived_le {C J K₀ : Subgroup G} {A : Type*} [Group A] [Gro
 omit [Finite G] in
 private theorem nj_normalizes {C J : Subgroup G} [Group.IsPerfect J] (hJC : J ≤ C) {n : G}
     (hn : C.map (MulAut.conj n).toMonoidHom = C)
-    (hres : ∃ m, (derivedSeries ↥C m).map C.subtype ≤ J) :
+    (hres : ∃ m, (Subgroup.derivedSeries ↥C m).map C.subtype ≤ J) :
     n ∈ Subgroup.normalizer (J : Set G) := by
   obtain ⟨m, hm⟩ := hres
   have hCtop : (⊤ : Subgroup ↥C).map C.subtype = C := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hJD : ∀ k, J ≤ (derivedSeries ↥C k).map C.subtype := by
+  have hJD : ∀ k, J ≤ (Subgroup.derivedSeries ↥C k).map C.subtype := by
     intro k
     induction k with
-    | zero => rw [derivedSeries_zero, hCtop]; exact hJC
+    | zero => rw [Subgroup.derivedSeries_zero, hCtop]; exact hJC
     | succ k ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
       calc J = ⁅J, J⁆ := Subgroup.commutator_eq_self.symm
         _ ≤ _ := Subgroup.commutator_mono ih ih
-  have hDinv : ∀ k, ((derivedSeries ↥C k).map C.subtype).map (MulAut.conj n).toMonoidHom =
-      (derivedSeries ↥C k).map C.subtype := by
+  have hDinv : ∀ k, ((Subgroup.derivedSeries ↥C k).map C.subtype).map (MulAut.conj n).toMonoidHom =
+      (Subgroup.derivedSeries ↥C k).map C.subtype := by
     intro k
     induction k with
-    | zero => rw [derivedSeries_zero, hCtop]; exact hn
-    | succ k ih => rw [derivedSeries_succ, Subgroup.map_commutator, Subgroup.map_commutator, ih]
-  have hJeq : (derivedSeries ↥C m).map C.subtype = J := le_antisymm hm (hJD m)
+    | zero => rw [Subgroup.derivedSeries_zero, hCtop]; exact hn
+    | succ k ih => rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, Subgroup.map_commutator, ih]
+  have hJeq : (Subgroup.derivedSeries ↥C m).map C.subtype = J := le_antisymm hm (hJD m)
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   calc J.map (MulAut.conj n).toMonoidHom
-      = ((derivedSeries ↥C m).map C.subtype).map (MulAut.conj n).toMonoidHom := by rw [hJeq]
-    _ = (derivedSeries ↥C m).map C.subtype := hDinv m
+      = ((Subgroup.derivedSeries ↥C m).map C.subtype).map (MulAut.conj n).toMonoidHom := by rw [hJeq]
+    _ = (Subgroup.derivedSeries ↥C m).map C.subtype := hDinv m
     _ = J := hJeq
 
 omit [Finite G] in

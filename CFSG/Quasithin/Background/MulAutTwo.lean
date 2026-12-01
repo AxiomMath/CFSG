@@ -44,7 +44,7 @@ theorem center_SL_eq_bot {n : ℕ} (hn : 1 ≤ n) :
   invFun f := e.trans (f.trans e.symm)
   left_inv f := LinearEquiv.ext fun v => by simp
   right_inv f := LinearEquiv.ext fun v => by simp
-  map_mul' f g := LinearEquiv.ext fun v => by simp [LinearEquiv.mul_apply]
+  map_mul' f g := LinearEquiv.ext fun v => by simp [mul_apply_eq_comp]
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
 

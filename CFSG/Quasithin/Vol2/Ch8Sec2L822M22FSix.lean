@@ -50,7 +50,8 @@ theorem rk_eq_of_sylowTwo_m22f [Finite G] {T : Subgroup G} (hT : quasithinIsSylo
   have h := CFSG.Quasithin.rk_add_rkIdx T
   have h0 : CFSG.Quasithin.rkIdx T = 0 := by
     unfold CFSG.Quasithin.rkIdx
-    exact padicValNat.eq_zero_of_not_dvd hT.2
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd hT.2
   omega
 
 end Images

@@ -96,7 +96,7 @@ theorem map_transvection_eq {R S : Type*} [Field R] [Field S] (f : R â†’+* S) {Î
     Matrix.SpecialLinearGroup.map f (Matrix.SpecialLinearGroup.transvection hij x) =
       Matrix.SpecialLinearGroup.transvection hij (f x) := by
   ext a a'
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.map_apply, Matrix.add_apply,
     Matrix.one_apply, Matrix.single_apply]
   rw [map_add]

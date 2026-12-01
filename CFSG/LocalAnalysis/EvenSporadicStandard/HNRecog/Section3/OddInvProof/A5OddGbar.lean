@@ -18,7 +18,7 @@ private theorem a5Gbar_card_centralizer {Γ : Type*} [Group Γ] (e : Γ ≃* A5W
   have hmap : (Subgroup.centralizer ({u} : Set Γ)).map e.toMonoidHom =
       Subgroup.centralizer ({e u} : Set A5WrTwo) := by
     ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
+    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
       MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, hz, rfl⟩

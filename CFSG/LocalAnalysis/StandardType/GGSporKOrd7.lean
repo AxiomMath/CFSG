@@ -41,7 +41,12 @@ theorem bSevenOrd_of_rows
     exact (Subgroup.card_subgroup_dvd_card L).trans hK
   exact hrows lab hlab hdvd ↥L hLs hmodelL
 
-theorem bSevenOrd_B [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance GGSporKOrd7_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
+theorem bSevenOrd_B :
     BSevenOrd (TauCeti.CFSGIndex.sporadic .B).Group :=
   bSevenOrd_of_rows 4154781481226426191177580544000000 (by rw [ggSporK_card_sporadicB]) fun _ hlab hd => ord7Row_of_dvd hlab hd
 

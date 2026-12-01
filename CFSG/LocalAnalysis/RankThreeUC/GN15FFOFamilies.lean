@@ -78,7 +78,7 @@ theorem ffOffenderInvertsOdd_of_families
     have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := hL.2.2.2
     have := hs.toNontrivial
     have : Subsingleton ↥(⊥ : Subgroup G) := inferInstance
-    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := inferInstance
+    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := Quot.Subsingleton
     exact not_subsingleton _ ‹_›
   have hLne : ⁅L, A⁆ ≠ ⊥ := by rw [hLA]; exact hLbot
   have hFFc := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.ffConclusion_of_component hFF G W ρ

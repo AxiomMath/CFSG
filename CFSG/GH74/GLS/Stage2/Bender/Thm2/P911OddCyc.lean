@@ -121,7 +121,7 @@ theorem oddCoreCyclic_of_outCyc [Finite Γ] (hZ : Subgroup.center Γ = ⊥)
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       have hds : (d : Γ) * s = s * (d : Γ) := Subgroup.mem_centralizer_singleton_iff.mp d.2
       have hdcen : MulAut.conj (d : Γ) ∈ centralizer ({MulAut.conj s} : Set (MulAut Γ)) := by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hds]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hds]
       have hdc : (MulAut.conj (d : Γ)) ∈ C := ⟨hB ⟨d, rfl⟩, hdcen⟩
       have := hWnorm _ hdc _ hn
       show MulAut.conj ((d : Γ) * n * (d : Γ)⁻¹) ∈ W

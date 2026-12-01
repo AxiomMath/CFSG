@@ -71,7 +71,7 @@ theorem prime_frobenius_quotient [Finite G] {K R : Subgroup G} [K.Normal]
     rintro _ ⟨k, hk, rfl⟩ hy
     let α : R →* MulAut G := MulAut.conj.comp R.subtype
     have hNinv : ∀ a : R, ∀ n ∈ N, α a n ∈ N := fun a n hn =>
-      Subgroup.Normal.conj_mem inferInstance n hn a
+      Subgroup.Normal.conj_mem (H := N) n hn a
     have hRp : IsPGroup r R := IsPGroup.of_card (n := 1) (by rw [hR, pow_one])
     have hmem : QuotientGroup.mk' N k ∈
         (QuotientGroup.mk' N) '' {c : G | ∀ a : R, α a c = c} := by

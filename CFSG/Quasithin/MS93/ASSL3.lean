@@ -47,7 +47,9 @@ theorem statedSL3_normal_isPGroup_eq_bot (K : Type) [Field K] [Finite K]
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
       obtain ⟨-, -, a, b, hab⟩ := hq
-      exact hab (Subsingleton.elim _ _)
+      have hsub : Subsingleton (↥(StatedSL 3 K) ⧸ Subgroup.center ↥(StatedSL 3 K)) :=
+        Quot.Subsingleton
+      exact hab (hsub.elim _ _)
     exact Group.IsPerfect.not_isNilpotent ↥(StatedSL 3 K) h2'.isNilpotent
 
 variable [Finite G]

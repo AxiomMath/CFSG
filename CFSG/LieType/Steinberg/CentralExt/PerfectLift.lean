@@ -33,7 +33,7 @@ theorem eq_of_comp_eq_of_isPerfect [Group.IsPerfect H] (hcen : π.ker ≤ Subgro
     have hx : x ∈ commutator H := by
       rw [Group.IsPerfect.commutator_eq_top]
       trivial
-    exact Abelianization.commutator_subset_ker γ hx
+    exact Group.Abelianization.commutator_le_ker γ hx
   ext x
   have := congrArg Subtype.val (hγ x)
   simp only [γ, MonoidHom.coe_mk, OneHom.coe_mk, OneMemClass.coe_one] at this

@@ -263,7 +263,8 @@ theorem nf_mul_self_mem (dD : StrothWeakTypeData D (.t100 m))
 omit [Finite G] in
 theorem e_mem_centralizer (he : e * e = (dD.c : G) ^ 2 ^ (m - 1)) :
     e ∈ Subgroup.centralizer {(dD.c : G) ^ 2 ^ (m - 1)} :=
-  Subgroup.mem_centralizer_singleton_iff.2 (by rw [← he, mul_assoc])
+  Subgroup.mem_centralizer_singleton_iff.2
+    (he ▸ (Commute.refl e).mul_right (Commute.refl e))
 
 omit [Finite G] in
 theorem rho_mul_c (dD : StrothWeakTypeData D (.t100 m)) :

@@ -14,7 +14,9 @@ theorem exists_opposite_of_conj_mem [Finite Y] {D : Set Y}
     (hO2 : CFSG.pCore 2 Y = ⊥) {d : Y} (hd : d ∈ D) :
     ∃ e ∈ D, 1 < orderOf (d * e) ∧ Odd (orderOf (d * e)) := by
   by_contra hne
-  push Not at hne
+  have hne' : ∀ e ∈ D, 1 < orderOf (d * e) → Odd (orderOf (d * e)) → False := by
+    intro e he h1 hodd
+    exact hne ⟨e, he, h1, hodd⟩
   have hpow : ∀ e ∈ D, (d * e) ^ 2 ^ 2 = 1 := by
     intro e he
     rcases hD.orderOf_mul hd he with h | h | h
@@ -23,7 +25,7 @@ theorem exists_opposite_of_conj_mem [Finite Y] {D : Set Y}
     · have h1 : orderOf (d * e) = 1 := by
         have := orderOf_pos (d * e)
         by_contra h1
-        exact hne e he (by omega) h
+        exact hne' e he (by omega) h
       rw [orderOf_eq_one_iff.mp h1, one_pow]
   have hmem : d ∈ CFSG.pCore 2 Y := by
     rw [CFSG.BaerSuzuki.baer_suzuki_iff]

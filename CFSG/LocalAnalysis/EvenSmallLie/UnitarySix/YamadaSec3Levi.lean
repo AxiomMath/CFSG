@@ -41,8 +41,8 @@ theorem fieldAutSL_transvectionN (ψ : K ≃+* K) {d : ℕ} {i j : Fin d} (h : i
       SpecialLinearGroup.transvection h (ψ c) := by
   ext a b
   rw [coe_fieldAutSL, Matrix.map_apply, SpecialLinearGroup.transvection_coe,
-    SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.add_apply, map_add, one_apply,
-    single_apply, single_apply]
+    SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.add_apply, map_add,
+    Matrix.one_apply, Matrix.single_apply, Matrix.single_apply]
   split_ifs <;> simp
 
 theorem invTransposeSL_transvectionN {d : ℕ} {i j : Fin d} (h : i ≠ j) (c : K) :
@@ -67,7 +67,7 @@ theorem conjSL_antiDiagN_transvection {d : ℕ} {i j : Fin d} (h : i ≠ j) (c :
   ext a b
   rw [coe_conjSL, antiDiagN, permMatrix_conj_apply,
     SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe]
-  simp [one_apply, single_apply, Fin.rev_eq_iff]
+  simp [Matrix.one_apply, Matrix.single_apply, Fin.rev_eq_iff]
 
 variable [CharP K 2] [Finite K]
 

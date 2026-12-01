@@ -27,7 +27,7 @@ theorem La1_mk7 (A : SL(2, F)) (x0 x1 x2 y0 y1 y2 z : F) :
     all_goals simp [Frame.incl_apply, Frame.coords_apply, HypFrame.toFrame, Frame.e₁, Frame.f₁,
       Frame.e₂, Frame.f₂, hyp1, polar_mk7, Matrix.mul_apply, Fin.sum_univ_two]
     all_goals field_simp
-    all_goals ring
+    ring
   · fin_cases i
     all_goals simp [Frame.incl_apply, Frame.coords_apply, HypFrame.toFrame, Frame.e₁, Frame.f₁,
       Frame.e₂, Frame.f₂, hyp1, polar_mk7, Matrix.mul_apply, Fin.sum_univ_two]
@@ -86,7 +86,7 @@ theorem extK_La1_mk7 (A : SL(2, F)) (x0 x1 x2 y0 y1 y2 z : K) :
   rcases s with i | i | ⟨⟩
   · fin_cases i
     all_goals simp [La1_apply, map_ofNat]
-    all_goals ring
+    ring
   · fin_cases i
     all_goals simp [La1_apply, map_ofNat]
     all_goals ring

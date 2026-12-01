@@ -16,27 +16,27 @@ variable {K : Type*} [Group K] [Finite K]
 theorem exists_perfect_normal_sup_oddCore_eq_top
     (hperf : commutator (K ⧸ classicalInvolutionOddCore K) = ⊤) :
     ∃ P : Subgroup K, P.Normal ∧ ⁅P, P⁆ = P ∧ P ⊔ classicalInvolutionOddCore K = ⊤ := by
-  obtain ⟨n, hn⟩ : ∃ n, derivedSeries K (n + 1) = derivedSeries K n := by
-    obtain ⟨a, b, hab, h⟩ := Finite.exists_ne_map_eq_of_infinite (derivedSeries K)
+  obtain ⟨n, hn⟩ : ∃ n, Subgroup.derivedSeries K (n + 1) = Subgroup.derivedSeries K n := by
+    obtain ⟨a, b, hab, h⟩ := Finite.exists_ne_map_eq_of_infinite (Subgroup.derivedSeries K)
     rcases lt_or_gt_of_ne hab with h1 | h1
-    · exact ⟨a, le_antisymm (derivedSeries_antitone K (Nat.le_succ a))
-        (h ▸ derivedSeries_antitone K (Nat.succ_le_of_lt h1))⟩
-    · exact ⟨b, le_antisymm (derivedSeries_antitone K (Nat.le_succ b))
-        (h.symm ▸ derivedSeries_antitone K (Nat.succ_le_of_lt h1))⟩
-  have hnormal : (derivedSeries K n).Normal := derivedSeries_normal K n
-  refine ⟨derivedSeries K n, hnormal, ?_, ?_⟩
-  · rw [← derivedSeries_succ, hn]
+    · exact ⟨a, le_antisymm (Subgroup.derivedSeries_antitone K (Nat.le_succ a))
+        (h ▸ Subgroup.derivedSeries_antitone K (Nat.succ_le_of_lt h1))⟩
+    · exact ⟨b, le_antisymm (Subgroup.derivedSeries_antitone K (Nat.le_succ b))
+        (h.symm ▸ Subgroup.derivedSeries_antitone K (Nat.succ_le_of_lt h1))⟩
+  have hnormal : (Subgroup.derivedSeries K n).Normal := Subgroup.derivedSeries_normal K n
+  refine ⟨Subgroup.derivedSeries K n, hnormal, ?_, ?_⟩
+  · rw [← Subgroup.derivedSeries_succ, hn]
   · have hπ : Function.Surjective (QuotientGroup.mk' (classicalInvolutionOddCore K)) :=
       QuotientGroup.mk'_surjective _
-    have htop : ∀ m, derivedSeries (K ⧸ classicalInvolutionOddCore K) m = ⊤ := by
+    have htop : ∀ m, Subgroup.derivedSeries (K ⧸ classicalInvolutionOddCore K) m = ⊤ := by
       intro m
       induction m with
-      | zero => exact derivedSeries_zero _
-      | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def]; exact hperf
-    have hmap := map_derivedSeries_eq hπ n
+      | zero => exact Subgroup.derivedSeries_zero _
+      | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]; exact hperf
+    have hmap := Subgroup.map_derivedSeries_eq hπ n
     rw [htop n] at hmap
     have := Subgroup.comap_map_eq (QuotientGroup.mk' (classicalInvolutionOddCore K))
-      (derivedSeries K n)
+      (Subgroup.derivedSeries K n)
     rw [hmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
     exact this.symm
 

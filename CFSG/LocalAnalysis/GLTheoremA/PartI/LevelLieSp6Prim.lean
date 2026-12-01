@@ -67,13 +67,13 @@ theorem reciprocal_X_sub_one [Finite K] (hK : Nat.card K = 2) :
   ext n
   rw [coeff_reverse, hd]
   rcases (show n = 0 ∨ n = 1 ∨ 2 ≤ n by omega) with rfl | rfl | h2'
-  · simp [revAt_le, coeff_X, coeff_one, coeff_sub, h2]
-  · simp [revAt_le, coeff_X, coeff_one, coeff_sub, h2]
+  · simp [revAt_le, coeff_X, coeff_one, h2]
+  · simp [revAt_le, coeff_X, coeff_one, h2]
   · rw [revAt_eq_self_of_lt (by omega)]
 
 theorem reciprocal_X2K : reciprocalPolynomial (X2K : K[X]) = X2K := by
   have hd : (X2K : K[X]).natDegree = 2 := by unfold X2K; compute_degree!
-  have hc0 : (X2K : K[X]).coeff 0 = 1 := by unfold X2K; simp [coeff_X, coeff_one]
+  have hc0 : (X2K : K[X]).coeff 0 = 1 := by unfold X2K; simp [coeff_X]
   unfold reciprocalPolynomial
   rw [hc0, inv_one, C_1, one_mul]
   ext n
@@ -130,7 +130,7 @@ theorem eq_one_of_fixed_finrank_six [Finite K] (hK : Nat.card K = 2) (x : Stated
     intro v
     have hv : v ∈ primaryComponent (spEnd x) (X - 1 : K[X]) := by rw [htop]; trivial
     rw [mem_primaryComponent] at hv
-    simp only [map_sub, aeval_X, aeval_one, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [map_sub, aeval_X, aeval_one, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] at hv
     exact hv
   apply spLin_injective

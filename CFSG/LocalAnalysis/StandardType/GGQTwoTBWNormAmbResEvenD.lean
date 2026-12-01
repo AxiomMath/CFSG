@@ -45,7 +45,7 @@ private lemma ggQ2rl_fixed_of_root_zero {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p)
     obtain ⟨j, hj, rfl⟩ := ht
     rw [GGQ2Lin.simpleRefl, Module.reflection_apply, hv j hj, zero_smul, sub_zero]
   | one => rfl
-  | mul g₁ g₂ _ _ h₁ h₂ => rw [LinearEquiv.mul_apply, h₂, h₁]
+  | mul g₁ g₂ _ _ h₁ h₂ => rw [mul_apply_eq_comp, h₂, h₁]
   | inv g₁ _ h₁ =>
     nth_rewrite 1 [← h₁]
     exact g₁.symm_apply_apply v

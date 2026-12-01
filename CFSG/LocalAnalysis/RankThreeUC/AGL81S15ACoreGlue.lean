@@ -34,7 +34,8 @@ theorem sylow_le_iff_card {U : Type*} [CommGroup U] [Finite U] [IsCyclic U] {r :
         rw [hn, pow_succ]
         exact mul_dvd_mul h1 hrn
       have h3 : r ^ (a + 1) ∣ Nat.card U := h2.trans (Subgroup.card_subgroup_dvd_card Du)
-      have h4 := (padicValNat_dvd_iff_le (p := r) (Nat.card_pos (α := U)).ne').1 h3
+      have h4 := (multiplicity_dvd_iff_le (p := r) (Nat.card_pos (α := U)).ne').1 h3
+      rw [← Nat.padicValNat_def] at h4
       omega
     ·
       have : IsCyclic μ := Subgroup.isCyclic μ
@@ -44,9 +45,11 @@ theorem sylow_le_iff_card {U : Type*} [CommGroup U] [Finite U] [IsCyclic U] {r :
       have hgm : (g : U) ^ m = 1 := hDm _ (hμD g.2)
       have hgm' : g ^ m = 1 := Subtype.ext hgm
       have h1 : r ^ a ∣ m := hord ▸ orderOf_dvd_of_pow_eq_one hgm'
-      exact (padicValNat_dvd_iff_le (p := r) hm.ne').1 h1
+      simpa only [Nat.padicValNat_def] using
+        (multiplicity_dvd_iff_le (p := r) hm.ne').1 h1
   · rintro ⟨hrn, hav⟩
-    have h1 : r ^ a ∣ m := (padicValNat_dvd_iff_le (p := r) hm.ne').2 hav
+    have hav' : a ≤ multiplicity r m := by simpa only [Nat.padicValNat_def] using hav
+    have h1 : r ^ a ∣ m := (multiplicity_dvd_iff_le (p := r) hm.ne').2 hav'
     have hμD : μ ≤ Du := by
       intro u hu
       apply hDu u hu

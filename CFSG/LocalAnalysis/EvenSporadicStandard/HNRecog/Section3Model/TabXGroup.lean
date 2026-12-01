@@ -205,7 +205,7 @@ theorem derivedOf_le_of_quotShape {X D : Subgroup G} (hDX : D ≤ X)
       rw [h1, map_one]
     exact (QuotientGroup.eq_one_iff x).mp h2
   have hcomm : _root_.commutator ↥X ≤ D.subgroupOf X :=
-    (Abelianization.commutator_subset_ker χ).trans hker
+    (Group.Abelianization.commutator_le_ker χ).trans hker
   calc derivedOf X = (_root_.commutator ↥X).map X.subtype := rfl
     _ ≤ (D.subgroupOf X).map X.subtype := Subgroup.map_mono hcomm
     _ = D := Subgroup.map_subgroupOf_eq_of_le hDX

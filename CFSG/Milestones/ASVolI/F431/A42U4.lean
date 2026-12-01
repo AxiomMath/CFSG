@@ -166,7 +166,7 @@ theorem burnsideF4m_A42_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
     have hgc : ψ (g * c * g⁻¹) ∈ Subgroup.centralizer ({w} : Set ↥Gp) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have e1 : w = ψ (g * z₀ * g⁻¹) := by rw [hgz, MulEquiv.apply_symm_apply]
-      rw [e1, ← map_mul, ← map_mul]
+      rw [e1, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       calc g * c * g⁻¹ * (g * z₀ * g⁻¹) = g * (c * z₀) * g⁻¹ := by group
         _ = g * (z₀ * c) * g⁻¹ := by rw [hc']

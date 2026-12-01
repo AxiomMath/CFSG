@@ -363,11 +363,11 @@ theorem ggQ2_d6_finrank {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
         rw [N.simple_apply, hv0 i, zero_smul, sub_zero]
       · simp
       · intro a b _ _ ha hb
-        rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       · intro a _ ha
         rw [map_inv]
         have h1 : (ggLin (p := 3) N.model a)⁻¹ ((ggLin (p := 3) N.model a) v) = v := by
-          rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+          rw [← mul_apply_eq_comp, inv_mul_cancel]
           rfl
         rw [ha] at h1
         exact h1

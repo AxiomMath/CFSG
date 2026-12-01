@@ -89,7 +89,6 @@ private theorem stepH_bad (hj : Nat.beq j N = false)
     stepH d n w N F ch ih j e t v acc = false := by
   unfold stepH
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
 
@@ -99,10 +98,8 @@ private theorem stepH_dig (hj : Nat.beq j N = false)
       ih j e (Nat.succ t) (Nat.add (Nat.mul v 16) (hexL (Char.toNat ch))) acc := by
   unfold stepH
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
 
@@ -112,13 +109,10 @@ private theorem stepH_big (hj : Nat.beq j N = false)
     stepH d n w N F ch ih j e t v acc = false := by
   unfold stepH
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
-  try dsimp only
   rw [hv]
 
 private theorem stepH_ent (hj : Nat.beq j N = false)
@@ -130,15 +124,11 @@ private theorem stepH_ent (hj : Nat.beq j N = false)
         (Nat.lor acc (Nat.shiftLeft (Nat.add (Nat.mul v 16) (hexL (Char.toNat ch))) (Nat.mul w e))) := by
   unfold stepH
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
-  try dsimp only
   rw [hv]
-  try dsimp only
   rw [strictB_eqP]
   rw [he]
 
@@ -151,15 +141,11 @@ private theorem stepH_tab (hj : Nat.beq j N = false)
         (Nat.mul w e))) (F j), ih (Nat.succ j) 0 0 0 0) := by
   unfold stepH
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
-  try dsimp only
   rw [hv]
-  try dsimp only
   rw [strictB_eqP]
   rw [he]
 

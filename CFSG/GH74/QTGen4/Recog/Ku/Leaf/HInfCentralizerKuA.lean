@@ -16,7 +16,7 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G]
 
 theorem leafHInfCentralizerKuA
-    [KuLeaf LeafIsMulCommutativeKuA]
+    (hComm : KuLeaf LeafIsMulCommutativeKuA)
     : LeafHInfCentralizerKuA := by
   intro G _ _ T M H P z h
   apply le_antisymm
@@ -29,6 +29,6 @@ theorem leafHInfCentralizerKuA
     show a ∈ Subgroup.centralizer (kuA P H : Set G)
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact congrArg Subtype.val (h.isMulCommutative_kuA.is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
+    exact congrArg Subtype.val ((h.isMulCommutative_kuA hComm).is_comm.comm ⟨b, hb⟩ ⟨a, ha⟩)
 
 end CFSG.GH74.QTGen4.Ku

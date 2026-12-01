@@ -24,7 +24,7 @@ theorem s12_mem_fixSpace_pow {y : V ≃ₗ[ZMod 2] V} {v : V} (hv : y v = v) (a 
     (y ^ a) v = v := by
   induction a with
   | zero => rfl
-  | succ a ih => rw [pow_succ, LinearEquiv.mul_apply, hv, ih]
+  | succ a ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem s12_fixSpace_mul_eq_bot {i j : V ≃ₗ[ZMod 2] V} (hi3 : i ^ 3 = 1) (hj3 : j ^ 3 = 1)
@@ -38,7 +38,7 @@ theorem s12_fixSpace_mul_eq_bot {i j : V ≃ₗ[ZMod 2] V} (hi3 : i ^ 3 = 1) (hj
     rcases hc with rfl | rfl
     · simpa using hv
     · have e3 : (y ^ 3) v = v := by rw [hy3]; rfl
-      rw [pow_succ', LinearEquiv.mul_apply, hv] at e3
+      rw [pow_succ', mul_apply_eq_comp, hv] at e3
       exact e3
   rw [eq_bot_iff]
   intro v hv
@@ -53,12 +53,12 @@ theorem s12_fixSpace_mul_eq_bot {i j : V ≃ₗ[ZMod 2] V} (hi3 : i ^ 3 = 1) (hj
     intro y w hw c
     induction c with
     | zero => simpa using hw
-    | succ c ih => rw [pow_succ', LinearEquiv.mul_apply]; exact s12_apply_mem_commSpace_self y ih
+    | succ c ih => rw [pow_succ', mul_apply_eq_comp]; exact s12_apply_mem_commSpace_self y ih
   have hcomm : ∀ c d : ℕ, (i ^ c * j ^ d) vB = (j ^ d) vB := by
     intro c d
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact s12_mem_fixSpace_pow (mem_fixSpace.mp (hfi ▸ hpowmem hvB d)) c
-  rw [map_add, LinearEquiv.mul_apply, hjA, hcomm] at hv
+  rw [map_add, mul_apply_eq_comp, hjA, hcomm] at hv
   have hiA := hpowmem hvA a
   have hjB := hpowmem hvB b
   have hd : (i ^ a) vA - vA = -((j ^ b) vB - vB) := by
@@ -89,8 +89,8 @@ theorem s12_fixSpace_le_commSpace {x y : V ≃ₗ[ZMod 2] V} (hxy : x * y = y * 
   have hinv : ∀ v ∈ fixSpace x, ((y : V →ₗ[ZMod 2] V) - 1) v ∈ fixSpace x := by
     intro v hv
     rw [mem_fixSpace] at hv ⊢
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub]
-    rw [hv, ← LinearEquiv.mul_apply, hxy, LinearEquiv.mul_apply, hv]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
+    rw [hv, ← mul_apply_eq_comp, hxy, mul_apply_eq_comp, hv]
   set ψ := ((y : V →ₗ[ZMod 2] V) - 1).restrict hinv
   have hψinj : Function.Injective ψ := by
     rw [← LinearMap.ker_eq_bot, eq_bot_iff]
@@ -99,7 +99,7 @@ theorem s12_fixSpace_le_commSpace {x y : V ≃ₗ[ZMod 2] V} (hxy : x * y = y * 
     have h1 : y v = v := by
       have := congrArg Subtype.val hv
       simp only [ψ, LinearMap.coe_restrict_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
-        Module.End.one_apply, ZeroMemClass.coe_zero] at this
+        one_apply_eq_self, ZeroMemClass.coe_zero] at this
       exact sub_eq_zero.mp this
     have h2 : (v : V) ∈ fixSpace x ⊓ fixSpace y := ⟨v.2, mem_fixSpace.mpr h1⟩
     rw [hxy0, Submodule.mem_bot] at h2
@@ -127,7 +127,7 @@ theorem s12_fixSpace_sup_commSpace {x : V ≃ₗ[ZMod 2] V} (hx3 : x ^ 3 = 1) :
       calc x w + (x w - w) = w + (x w - w + (x w - w)) := by abel
         _ = w := by rw [this, add_zero]
     have h3 : (x ^ 3) w = x w := by
-      rw [pow_succ, LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply, h2]
+      rw [pow_succ, mul_apply_eq_comp, pow_two, mul_apply_eq_comp, h2]
     rw [hx3] at h3
     have h4 : x w - w = 0 := by
       rw [show (1 : V ≃ₗ[ZMod 2] V) w = w from rfl] at h3

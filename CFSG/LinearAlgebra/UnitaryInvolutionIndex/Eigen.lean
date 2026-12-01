@@ -23,7 +23,7 @@ theorem iSup_eigenspace_eq_top_of_pow_eq_one [IsAlgClosed k] [FiniteDimensional 
 theorem pow_eq_one_of_hasEigenvector {f : End k V} {n : ℕ} (hf : f ^ n = 1) {μ : k} {v : V}
     (hv : f.HasEigenvector μ v) : μ ^ n = 1 := by
   have h := hv.pow_apply n
-  rw [hf, one_apply] at h
+  rw [hf, one_apply_eq_self] at h
   have h0 : (μ ^ n - 1) • v = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h0).resolve_right hv.2)
 
@@ -81,7 +81,7 @@ theorem exists_eq_of_hasEigenvector {ν : k} {u : V} (hu : f.HasEigenvector ν u
 theorem exists_apply_eq_smul_of_commute {g : End k V} (hg : Commute g f) (i : ι) :
     ∃ a : k, g (v i) = a • v i := by
   refine exists_eq_smul_of_apply_eq_smul hμ hv hcard i ?_
-  rw [← mul_apply, ← hg.eq, mul_apply, (hv i).apply_eq_smul, map_smul]
+  rw [← mul_apply_eq_comp, ← hg.eq, mul_apply_eq_comp, (hv i).apply_eq_smul, map_smul]
 
 theorem commute_of_commute_of_card_eq_finrank {g h : End k V} (hg : Commute g f)
     (hh : Commute h f) : Commute g h := by
@@ -90,7 +90,7 @@ theorem commute_of_commute_of_card_eq_finrank {g h : End k V} (hg : Commute g f)
   refine b.ext fun i => ?_
   obtain ⟨a, ha⟩ := exists_apply_eq_smul_of_commute hμ hv hcard hg i
   obtain ⟨c, hc⟩ := exists_apply_eq_smul_of_commute hμ hv hcard hh i
-  simp only [b, coe_basisOfLinearIndependentOfCardEqFinrank', mul_apply, ha, hc, map_smul,
+  simp only [b, coe_basisOfLinearIndependentOfCardEqFinrank', mul_apply_eq_comp, ha, hc, map_smul,
     smul_smul, mul_comm a c]
 
 end Eigenbasis

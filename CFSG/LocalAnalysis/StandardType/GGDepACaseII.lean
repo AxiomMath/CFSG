@@ -494,7 +494,7 @@ private theorem l05nDA2_end {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 5 �
     have hlin : αa' (w - β w • t) = αa' w - (β w * 2) := by
       rw [map_sub, map_smul, hαa't]
       rfl
-    calc g w = ra (ρ (Equiv.swap a b) w) := by rw [hgdef, LinearEquiv.mul_apply]
+    calc g w = ra (ρ (Equiv.swap a b) w) := by rw [hgdef, mul_apply_eq_comp]
       _ = ra (w - β w • t) := by rw [hβ w]
       _ = (w - β w • t) - αa' (w - β w • t) • t := hra' _
       _ = w + d w • t := by
@@ -562,7 +562,7 @@ private theorem l05nDA2_end {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hN : 5 �
     simpa using this
   have hrax : ra x = x := by
     have hgx : g x = x := by rw [hg1]; rfl
-    rw [hgdef, LinearEquiv.mul_apply, hρx (Equiv.swap a b)] at hgx
+    rw [hgdef, mul_apply_eq_comp, hρx (Equiv.swap a b)] at hgx
     exact hgx
   have hz : αa x • ha = 0 := by
     have hx : x - αa x • ha = x := by rw [← hra x, hrax]

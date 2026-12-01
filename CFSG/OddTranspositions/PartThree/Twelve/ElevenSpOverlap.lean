@@ -351,10 +351,10 @@ private theorem spEnd_fieldSp_conj [CharP F 2] {σ : F ≃+* F}
     (g : ↥(StatedSp k F)) (x : Fin k ⊕ Fin k → F) :
     spEnd ((fieldSp k F σ).trans (MulAut.conj m) g) (A x) = A (spEnd g x) := by
   have hinv : spEnd m⁻¹ (spEnd m (coordTwist σ x)) = coordTwist σ x := by
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
   have hβ : (fieldSp k F σ).trans (MulAut.conj m) g = m * fieldSp k F σ g * m⁻¹ := rfl
   rw [hβ, hAm x, hAm (spEnd g x), spEnd_mul, spEnd_mul]
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   change spEnd m (spEnd (fieldSp k F σ g) (spEnd m⁻¹ (spEnd m (coordTwist σ x)))) =
     spEnd m (coordTwist σ (spEnd g x))
   rw [hinv, coordTwist_eq_comp, spEnd_fieldSp]
@@ -587,7 +587,7 @@ private theorem exists_markedCenter_eq_mul_three [Fintype F] [CharP F 2]
     rw [spTransvection_smul b y 1, spTransvection_smul (1 + b) y 1,
       spConf_transvection_mul, spConf_transvection_mul]
     refine eq_of_spEnd_eq fun z => ?_
-    rw [spEnd_spTransvection, spEnd_one, Module.End.one_apply]
+    rw [spEnd_spTransvection, spEnd_one, one_apply_eq_self]
     simp only [mul_one, h3, zero_mul, zero_smul, add_zero]
   have hε : (Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 * Multiplicative.ofAdd 1 :
       Multiplicative (ZMod 2)) = Multiplicative.ofAdd 1 := by decide

@@ -43,7 +43,7 @@ theorem commutator_le_pCoreOf_of_asc83CComponent {M L X : Subgroup G}
     exact hne (by rw [← hlmap, ← hxmap, h])
   have hK2 : IsPGroup 2 K := CFSG.pCore_isPGroup
   have : Group.IsNilpotent ↥K := hK2.isNilpotent
-  have hKsolv : Group.IsSolvable ↥K := IsNilpotent.to_isSolvable
+  have hKsolv : Group.IsSolvable ↥K := Group.IsNilpotent.to_isSolvable
   have hbij := CFSG.Quasithin.cComp_quotient_bijOn K hKsolv
   have hlRmem : l.map π ∈ CFSG.Quasithin.cComp (⊤ : Subgroup (↥M ⧸ K)) := hbij.mapsTo hlc
   have hxRmem : x.map π ∈ CFSG.Quasithin.cComp (⊤ : Subgroup (↥M ⧸ K)) := hbij.mapsTo hxc
@@ -59,7 +59,7 @@ theorem commutator_le_pCoreOf_of_asc83CComponent {M L X : Subgroup G}
     rw [QuotientGroup.ker_mk' K] at hle
     have hl2 : IsPGroup 2 ↥l := hK2.to_le hle
     have : Group.IsNilpotent ↥l := hl2.isNilpotent
-    have : Group.IsSolvable ↥l := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable ↥l := Group.IsNilpotent.to_isSolvable
     exact CFSG.Quasithin.not_isSolvable_of_mem_cComp hlc inferInstance
   have hlRq : CFSG.IsQuasisimple ↥(l.map π) := by
     refine CFSG.Quasithin.RonanD33.isQuasisimple_map_of_pCore_le_ker (L := l) (ρ := π) ?_ hqc hnt
@@ -78,7 +78,7 @@ theorem commutator_le_pCoreOf_of_asc83CComponent {M L X : Subgroup G}
     rw [QuotientGroup.ker_mk' K] at hle
     have hx2 : IsPGroup 2 ↥x := hK2.to_le hle
     have : Group.IsNilpotent ↥x := hx2.isNilpotent
-    have : Group.IsSolvable ↥x := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable ↥x := Group.IsNilpotent.to_isSolvable
     exact CFSG.Quasithin.not_isSolvable_of_mem_cComp hxc inferInstance
   have hxRq : CFSG.IsQuasisimple ↥(x.map π) := by
     refine CFSG.Quasithin.RonanD33.isQuasisimple_map_of_pCore_le_ker (L := x) (ρ := π) ?_ hxc' hnt'

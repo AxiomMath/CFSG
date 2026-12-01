@@ -339,7 +339,7 @@ theorem s15_LP_exists_stable_hyperplane {W : Type*} [CommGroup W] [Finite W]
   refine ⟨H, hHU, ?_, hAH⟩
   unfold E3.mQuot
   rw [hidxU]
-  simp
+  simp [Nat.padicValNat_def]
 
 theorem s15_LP_mul_inv_mem_of_mQuot_le_one {W : Type*} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)} {U N : Subgroup W} (hNU : N ≤ U)
@@ -513,11 +513,12 @@ theorem s15_LP_rk_autSub_le_rk_of_trivial {W : Type*} [CommGroup W] [Finite W]
           _ = ((resHom U g' x : U) : W) := by rw [resHom_apply]
     have hcard : Nat.card ↥(autSub A U) ≤ Nat.card ↥N :=
       Nat.card_le_card_of_injective δ hδinj
-    have hdvd : 2 ^ rk ↥(autSub A U) ∣ Nat.card ↥(autSub A U) := pow_padicValNat_dvd
+    have hdvd : 2 ^ rk ↥(autSub A U) ∣ Nat.card ↥(autSub A U) := by
+      simp [rk, Nat.padicValNat_def]
     have hcard' : 2 ^ rk ↥(autSub A U) ≤ Nat.card ↥N :=
       (Nat.le_of_dvd Nat.card_pos hdvd).trans hcard
     rw [card_eq_two_pow hW N] at hcard'
-    exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hcard' 
+    exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hcard'
 
 omit [Finite G] in
 theorem s15_LP_preTil_mono {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -704,7 +705,7 @@ theorem fifteen_nine_lp (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
         rw [Subgroup.mem_bot.1 hu]
         exact map_one x
       rw [this]
-      simp [E3.mQuot]
+      simp [E3.mQuot, Nat.padicValNat_def]
     omega
   obtain ⟨U₀, hU₀U, hq1, hBU₀⟩ := s15_LP_exists_stable_hyperplane hsq hBb2 hU0 hUst
   have hlt : rk ↥(autSub Bb U₀) < γ := by
@@ -766,7 +767,7 @@ theorem fifteen_nine_lp (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
   by_cases hNU : imgTil V₁ V hV N = U
   · have h0 : rk ↥(autSub Bb U) = 0 := by
       rw [s15_LP_rk_autSub_eq_mQuot hUst, inf_eq_left.2 (hNU ▸ hcent)]
-      simp [E3.mQuot]
+      simp [E3.mQuot, Nat.padicValNat_def]
     omega
   · have hlt' : rk ↥(imgTil V₁ V hV N) < rk ↥U := by
       by_contra hge

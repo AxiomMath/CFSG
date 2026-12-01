@@ -34,7 +34,7 @@ open CFSG.ClassicalInvolution.Asc77.S24B
       R' ≤ (S₁ : Subgroup G) → H.a ∈ Subgroup.centralizer ((S₁ : Subgroup G) : Set G) →
       (∀ y ∈ MGrp Ω W, H.a * y * H.a⁻¹ * y⁻¹ ∈ OCW W) → H.TransH0
 
-theorem h3_of_transCentral [Fact P24.Sup23_2P] (hA : CentralizeH) (hB : TransCentral) : H3 := by
+theorem h3_of_transCentral (h23 : Fact P24.Sup23_2P) (hA : CentralizeH) (hB : TransCentral) : H3 := by
   intro G _ _ _ Ω K K' W S R R' z u hI hyp h8 D hK hK' hR hR' a ha2 haR haR' T₃ hT hTN hTa
   by_contra ha1
   have hs := hyp.std.setting
@@ -47,8 +47,8 @@ theorem h3_of_transCentral [Fact P24.Sup23_2P] (hA : CentralizeH) (hB : TransCen
       hyp := hyp }
   let H : HCtx Ω K K' W S R R' z u := ⟨C, a, T₃, ha2, ha1, haR, haR', hT, hTN, hTa⟩
   obtain ⟨H', S₁, hS₁W, hRS₁, hR'S₁, haS₁, haZ⟩ := hA G Ω K K' W S R R' z u H
-  have : Fact P24.Hyp51VertexP := ⟨P24.hyp51VertexP_proved⟩
-  exact H'.false_of_transH0 (hB G Ω K K' W S R R' z u H' S₁ hS₁W hRS₁ hR'S₁ haS₁ haZ)
+  have h51v : Fact P24.Hyp51VertexP := ⟨P24.hyp51VertexP_proved⟩
+  exact H'.false_of_transH0 h23 h51v (hB G Ω K K' W S R R' z u H' S₁ hS₁W hRS₁ hR'S₁ haS₁ haZ)
 
 end S24B
 end Asc77

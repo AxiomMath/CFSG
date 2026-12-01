@@ -268,7 +268,7 @@ variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E] {
 
 theorem apply_tor {g : Vs K E ≃ₗ[K] Vs K E} (hg : ∀ a ∈ A, g * tor S a = tor S a * g)
     {a : Fin 3 → ZMod p} (ha : a ∈ A) (v : Vs K E) : g (tor S a v) = tor S a (g v) := by
-  rw [← LinearEquiv.mul_apply, hg a ha, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, hg a ha, mul_apply_eq_comp]
 
 theorem compLin_rel {g : Vs K E ≃ₗ[K] Vs K E} (hg : ∀ a ∈ A, g * tor S a = tor S a * g)
     {s : Fin 3 → ZMod p} (hs : s ∈ A) (i j : Fin 3) (u : E) :
@@ -298,7 +298,7 @@ theorem mem_Ufix_of_comm {h : Vs K E ≃ₗ[K] Vs K E} (hh : ∀ a ∈ A, h * to
   intro j hj
   obtain ⟨a, ha, haj⟩ := exists_ne_zero_of_not_mem hj
   have h1 := congrArg (fun x => (x v).1 j) (hh a ha)
-  simp only [LinearEquiv.mul_apply, tor_eq_self ha hv, tor_apply] at h1
+  simp only [mul_apply_eq_comp, tor_eq_self ha hv, tor_apply] at h1
   have h2 : (S.rot (a j) - 1) * (h v).1 j = 0 := by linear_combination -h1
   exact (mul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 (rot_ne_one S haj))
 
@@ -438,7 +438,7 @@ theorem centralizer_decomp (A : AddSubgroup (Fin 3 → ZMod p)) (hA : Coherent A
     (Commute.inv_left (hg a ha) : _)
   have hSupp : g * (matToG K Mg)⁻¹ ∈ Supp S.D (fixedSet A) := by
     refine ⟨mul_mem hgO (inv_mem (matToG_mem_orth S.D hMg)), fun v => ?_, fun v hv hv2 => ?_⟩
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       constructor
       · intro hv
         rw [hmU' v hv]
@@ -451,7 +451,7 @@ theorem centralizer_decomp (A : AddSubgroup (Fin 3 → ZMod p)) (hA : Coherent A
         rw [show matToG K Mg ((matToG K Mg)⁻¹ v) = v by simp] at h2
         rw [h2]
         exact h1
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp]
       have hw1 : ∀ i ∈ fixedSet A, ((matToG K Mg)⁻¹ v).1 i = 0 := by
         intro i hi
         show (conjTr S.D.σ.toRingEquiv (mat g (fixedSet A)) *ᵥ v.1) i = 0
@@ -482,7 +482,7 @@ theorem supp_commute_matToG (A : AddSubgroup (Fin 3 → ZMod p)) {f : Vs K E ≃
       ∀ i ∈ fixedSet A, (matToG K M w).1 i = 0 := fun w hw i hi =>
     CDec.mulVec_apply_eq_zero (fun i hi k => CDec.row_eq_of_col S.D hMU (hcol i hi) k) hw hi
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   let u : Vs K E := (fun j => if j ∈ fixedSet A then v.1 j else 0, v.2)
   let w : Vs K E := (fun j => if j ∈ fixedSet A then 0 else v.1 j, 0)
   have hvuw : v = u + w := Prod.ext (funext fun j => by

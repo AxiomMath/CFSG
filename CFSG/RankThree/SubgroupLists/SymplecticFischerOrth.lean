@@ -15,7 +15,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem eq_one_of_isPerfect {G A : Type*} [Group G] [CommGroup A] (hG : Group.IsPerfect G)
     (φ : G →* A) (g : G) : φ g = 1 := by
-  have h := Abelianization.commutator_subset_ker φ
+  have h := Group.Abelianization.commutator_le_ker φ
   rw [hG.commutator_eq_top] at h
   exact h (Subgroup.mem_top g)
 

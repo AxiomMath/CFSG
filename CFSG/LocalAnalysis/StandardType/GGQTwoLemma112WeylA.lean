@@ -42,7 +42,7 @@ private lemma ggQ2xKDb_sq_of_isReflLin {U : Type} [AddCommGroup U] [Module (ZMod
     (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
   obtain ⟨c, φ, hφ, rfl⟩ := ht
   ext x
-  rw [pow_two, LinearEquiv.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
   simpa using Module.involutive_reflection hφ x
 
 private lemma ggQ2xKDb_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZMod 3) U]

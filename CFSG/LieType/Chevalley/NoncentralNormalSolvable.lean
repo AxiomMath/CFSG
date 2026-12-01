@@ -73,24 +73,24 @@ theorem commutator_borelGroup_le
 
 theorem map_derivedSeries_borelGroup_le
     (k : ℕ) :
-    (derivedSeries (borelGroup τ K) (k + 1)).map (borelGroup τ K).subtype ≤
+    (Subgroup.derivedSeries (borelGroup τ K) (k + 1)).map (borelGroup τ K).subtype ≤
       heightSeries τ K (2 ^ k) := by
   induction k with
   | zero =>
-    rw [derivedSeries_succ, derivedSeries_zero, Subgroup.map_commutator,
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, Subgroup.map_commutator,
       ← MonoidHom.range_eq_map, Subgroup.range_subtype, pow_zero, heightSeries_one]
     exact commutator_borelGroup_le
   | succ k ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator]
-    calc ⁅(derivedSeries (borelGroup τ K) (k + 1)).map (borelGroup τ K).subtype,
-          (derivedSeries (borelGroup τ K) (k + 1)).map (borelGroup τ K).subtype⁆ ≤
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
+    calc ⁅(Subgroup.derivedSeries (borelGroup τ K) (k + 1)).map (borelGroup τ K).subtype,
+          (Subgroup.derivedSeries (borelGroup τ K) (k + 1)).map (borelGroup τ K).subtype⁆ ≤
           ⁅heightSeries τ K (2 ^ k), heightSeries τ K (2 ^ k)⁆ :=
           Subgroup.commutator_mono ih ih
       _ ≤ heightSeries τ K (2 ^ k + 2 ^ k) := commutator_heightSeries_le K _ _
       _ = heightSeries τ K (2 ^ (k + 1)) := by rw [pow_succ, mul_two]
 
 theorem derivedSeries_borelGroup_eq_bot :
-    derivedSeries (borelGroup τ K) (solvableDegree τ + 1) = ⊥ := by
+    Subgroup.derivedSeries (borelGroup τ K) (solvableDegree τ + 1) = ⊥ := by
   have h := map_derivedSeries_borelGroup_le (τ := τ) (K := K) (solvableDegree τ)
   have hle : heightSeries τ K (2 ^ solvableDegree τ) ≤ heightSeries τ K (maxHeight τ + 1) :=
     heightSeries_antitone (Int.add_one_le_iff.2 (maxHeight_lt_two_pow_solvableDegree τ))
@@ -104,7 +104,7 @@ theorem noncentral_normal_solvable_quotient
     (hM : ¬M ≤ Subgroup.center (adjointGroup τ K)) :
     (maxHeight τ < 2 ^ solvableDegree τ ∧ ∀ d < solvableDegree τ, 2 ^ d ≤ maxHeight τ) ∧
       Group.IsSolvable (adjointGroup τ K ⧸ M) ∧
-      derivedSeries (adjointGroup τ K ⧸ M) (solvableDegree τ + 1) = ⊥ := by
+      Subgroup.derivedSeries (adjointGroup τ K ⧸ M) (solvableDegree τ + 1) = ⊥ := by
   have hBC : borelGroup τ K ≤ adjointGroup τ K :=
     ((triangular_borel_structure.{0, 0} τ K).2.2.2.2.2.2.2.2.2.2.2 K).1
   rcases normal_borel_saturation τ K M with hZ | ⟨hMB, hP⟩
@@ -124,8 +124,8 @@ theorem noncentral_normal_solvable_quotient
       Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_inclusion]; exact hmb.symm)
     rw [hgm, map_mul, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff m).2 hm, one_mul]
     rfl
-  have hbot : derivedSeries (adjointGroup τ K ⧸ M) (solvableDegree τ + 1) = ⊥ := by
-    rw [← map_derivedSeries_eq hψ, derivedSeries_borelGroup_eq_bot, Subgroup.map_bot]
+  have hbot : Subgroup.derivedSeries (adjointGroup τ K ⧸ M) (solvableDegree τ + 1) = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq hψ, derivedSeries_borelGroup_eq_bot, Subgroup.map_bot]
   exact ⟨⟨maxHeight_lt_two_pow_solvableDegree τ,
     fun d hd => two_pow_le_maxHeight_of_lt_solvableDegree τ hd⟩, ⟨⟨_, hbot⟩⟩, hbot⟩
 

@@ -369,7 +369,7 @@ theorem suzs_rank_A {K K' A : Subgroup (MulAut Y)}
   unfold rk
   calc padicValNat 2 (Nat.card ↥(autSub A M)) ≤ padicValNat 2 (2 ^ (1 + rk ψ.range)) :=
         padicValNat_two_le_of_dvd (by positivity) hdvd
-    _ = 1 + rk ψ.range := padicValNat.prime_pow _
+    _ = 1 + rk ψ.range := by rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     _ ≤ m + 1 := by omega
 
 
@@ -650,7 +650,7 @@ theorem suzs_rk_autSub_pos {A : Subgroup (MulAut Y)} {M : Subgroup Y} (hA : IsEl
   have hjz : j = 0 := by
     have : rk ↥(autSub A M) = j := by
       unfold rk
-      rw [hj, padicValNat.prime_pow]
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   rw [hjz, pow_zero] at hj
   have hbot : autSub A M = ⊥ := Subgroup.card_eq_one.1 hj
@@ -662,7 +662,7 @@ theorem suzs_rk_autSub_pos {A : Subgroup (MulAut Y)} {M : Subgroup Y} (hA : IsEl
     rfl
   have hidx0 : rkIdx (fixV (autSub A M)) = 0 := by
     unfold rkIdx
-    rw [hfixtop, Subgroup.index_top]
+    rw [hfixtop, Subgroup.index_top, Nat.padicValNat_def]
     simp
   omega
 

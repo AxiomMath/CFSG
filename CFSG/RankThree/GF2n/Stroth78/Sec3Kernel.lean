@@ -29,7 +29,7 @@ theorem commSpace_rhoLin_eq_sup_of_orderOf_mul_eq_three (S : Setting z E F) {β 
     (hβA2 : β ∈ A2set S) (hγA2 : γ ∈ A2set S) (hω : ω = β * γ)
     (h3 : orderOf (β * γ) = 3) :
     commSpace (rhoLin S ω) = commSpace (rhoLin S β) ⊔ commSpace (rhoLin S γ) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : Finite (Additive (QbarOf S)) := inferInstance
   have : Module.Finite (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have h3ρ : orderOf (rhoLin S β * rhoLin S γ) = 3 := by
@@ -269,7 +269,7 @@ theorem rhoLin_apply_eq_self_of_mem_oddOrderClosure_kernelTwo (S : Setting z E F
   | mul x y hx hy ihx ihy =>
       intro v hv
       rw [rhoLin_mul]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [ihy v hv, ihx v hv]
   | inv x hx ihx =>
       intro v hv

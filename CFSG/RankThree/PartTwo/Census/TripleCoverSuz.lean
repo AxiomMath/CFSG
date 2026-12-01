@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Open43
 public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 public import CFSG.Sporadic.Bridge.Common
+public import CFSG.Sporadic.Bridge.SuzSurj
 public import Certificates.Certificate8006
 import CFSG.RankThree.PartOne.Census3.Interface
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
@@ -151,8 +152,7 @@ theorem relatorLetters_eq :
   rfl
 
 theorem generatorCount_eq : SporadicName.Suz.presentation.generatorCount = 7 := by
-  rw [presentation_eq]
-  simp [GroupPresentation.generatorCount]
+  rw [presentation_eq, Sporadic.suzPresentation_generatorCount]
 
 theorem allRels_spec {vs : List (List (ℕ × Bool))} (h : allRels vs = true) :
     ∀ v ∈ vs, wordN v = pid := by
@@ -332,8 +332,11 @@ theorem toX_surjective : Function.Surjective toX := by
 theorem gplX_zero_ne_one : gplX 0 ≠ 1 := fun h =>
   gpl_zero_apply_ne (by rw [show gpl 0 = 1 from congrArg Subtype.val h]; rfl)
 
-theorem toX_injective [IsSimpleGroup SporadicName.Suz.Group] :
-    Function.Injective toX := by
+instance TripleCoverSuz_isSimpleGroupSuz : IsSimpleGroup SporadicName.Suz.Group :=
+  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Suz.isSimpleGroup_Suz
+    CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv.some.symm
+
+theorem toX_injective : Function.Injective toX := by
   rw [← MonoidHom.ker_eq_bot_iff]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal toX.ker with h | h
   · exact h
@@ -345,8 +348,7 @@ theorem toX_injective [IsSimpleGroup SporadicName.Suz.Group] :
       exact Subgroup.mem_top _
     exact MonoidHom.mem_ker.1 hk
 
-theorem nonempty_mulEquiv_suzX
-    [IsSimpleGroup SporadicName.Suz.Group] : Nonempty (SporadicName.Suz.Group ≃* suzX) :=
+theorem nonempty_mulEquiv_suzX : Nonempty (SporadicName.Suz.Group ≃* suzX) :=
   ⟨MulEquiv.ofBijective toX ⟨toX_injective, toX_surjective⟩⟩
 
 theorem suz_config_check : configOK = true :=
@@ -563,7 +565,6 @@ theorem tripleCoverSuzRankFour : TripleCoverSuzRankFour := by
   intro G _ _ hG
   obtain ⟨hq, h3, ⟨e⟩⟩ := hG
   have : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2.1
-  have : IsSimpleGroup SporadicName.Suz.Group := e.symm.isSimpleGroup
   obtain ⟨eX⟩ := nonempty_mulEquiv_suzX
   let φ : G →* suzX := (e.trans eX).toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center G))
   have hφ : Function.Surjective φ :=

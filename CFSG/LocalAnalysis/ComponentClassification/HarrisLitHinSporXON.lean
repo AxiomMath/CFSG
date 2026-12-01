@@ -338,7 +338,7 @@ theorem hinFor_spor_ON :
         exact h1.symm
       have hxL : x ∈ L := hxl ▸ hlL
       have hx₀ : eL ⟨x, hxL⟩ ∈ centralizer {eL a₀} := by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         exact congrArg eL (Subtype.ext hxa)
       have hdvd := (Subgroup.orderOf_dvd_natCard _ hx₀).trans hC32
       rw [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe] at hdvd

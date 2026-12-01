@@ -887,7 +887,7 @@ theorem gf2_fpf {n : ℕ} {A : GL (Fin n) k} (hsq : Squarefree (minpoly k (glA A
     have h1 : ∀ z, u.1 (u.1 (u.1 z)) = z := by
       intro z
       have h2 : (u ^ 3).1 z = z := by rw [hu3]; rfl
-      rw [SpecialLinearGroup.coe_pow, LinearEquiv.pow_apply] at h2
+      rw [SpecialLinearGroup.coe_pow, pow_apply_eq_iterate] at h2
       exact h2
     refine LinearMap.ext fun z => ?_
     show f (f (f z)) = z
@@ -937,7 +937,7 @@ theorem mem_primaryComponent_X_sub_one {V : Type*} [AddCommGroup V] [Module k V]
 omit [Fintype k] [CharP k 2] in
 theorem aeval_muPoly {V : Type*} [AddCommGroup V] [Module k V] (f : Module.End k V) (v : V) :
     aeval f (muPoly k) v = f (f v) + f v + v := by
-  simp [muPoly, pow_two, Module.End.mul_apply]
+  simp [muPoly, pow_two]
 
 omit [CharP k 2] [Fintype k] in
 theorem X_sub_one_ne_muPoly : (X - C (1 : k)) ≠ muPoly k := by
@@ -996,7 +996,7 @@ theorem gf2_Y_facts {n : ℕ} (hk : Fintype.card k = 2) {A : GL (Fin n) k} (hA :
         refine hfpf _ (Submodule.add_mem _ (Submodule.add_mem _ (hfW _ (hfW _ hw)) (hfW _ hw)) hw) ?_
         have h1 : f (f (f w)) = w := by
           have := congrArg (fun φ : Module.End k (Fin n → k) => φ w) hf3
-          simpa [pow_succ, Module.End.mul_apply] using this
+          simpa [pow_succ, mul_apply_eq_comp] using this
         rw [map_add, map_add, h1]
         abel
       rw [hw0, add_zero] at hv'
@@ -1014,7 +1014,7 @@ theorem gf2_Y_facts {n : ℕ} (hk : Fintype.card k = 2) {A : GL (Fin n) k} (hA :
       refine hfpf _ (Submodule.add_mem _ (Submodule.add_mem _ (hfW _ (hfW _ hw)) (hfW _ hw)) hw) ?_
       have h1 : f (f (f v)) = v := by
         have := congrArg (fun φ : Module.End k (Fin n → k) => φ v) hf3
-        simpa [pow_succ, Module.End.mul_apply] using this
+        simpa [pow_succ, mul_apply_eq_comp] using this
       rw [map_add, map_add, h1]
       abel
   obtain ⟨u₀, hu₀, hu₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU
@@ -1049,12 +1049,12 @@ omit [Fintype k] [CharP k 2] in
 theorem slGL_mul_apply {n : ℕ} (g h : Matrix.SpecialLinearGroup (Fin n) k) (v : Fin n → k) :
     (slGL n k (g * h) : Module.End k (Fin n → k)) v =
       (slGL n k g : Module.End k (Fin n → k)) ((slGL n k h : Module.End k (Fin n → k)) v) := by
-  rw [map_mul, Units.val_mul, Module.End.mul_apply]
+  rw [map_mul, Units.val_mul, mul_apply_eq_comp]
 
 omit [Fintype k] [CharP k 2] in
 theorem slGL_one_apply {n : ℕ} (v : Fin n → k) :
     (slGL n k 1 : Module.End k (Fin n → k)) v = v := by
-  rw [map_one, Units.val_one, Module.End.one_apply]
+  rw [map_one, Units.val_one, one_apply_eq_self]
 
 @[expose] def stabUW {n : ℕ} (U W : Submodule k (Fin n → k)) : Subgroup (Matrix.SpecialLinearGroup (Fin n) k) where
   carrier := {g | (∀ v ∈ U, (slGL n k g : Module.End k (Fin n → k)) v = v) ∧
@@ -1088,7 +1088,7 @@ theorem card_stabUW_dvd {n : ℕ} {U W : Submodule k (Fin n → k)} (hUW : ∀ v
   have hrmul : ∀ g h : stabUW U W, r (g * h) = r g * r h := by
     intro g h
     refine LinearMap.ext fun w => Subtype.ext ?_
-    rw [hr, Module.End.mul_apply, hr, hr]
+    rw [hr, mul_apply_eq_comp, hr, hr]
     exact slGL_mul_apply _ _ _
   have hrone : r 1 = 1 := LinearMap.ext fun w => Subtype.ext (slGL_one_apply _)
   let ρ : stabUW U W →* LinearMap.GeneralLinearGroup k W :=

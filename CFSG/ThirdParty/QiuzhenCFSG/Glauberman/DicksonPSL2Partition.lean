@@ -622,7 +622,7 @@ public theorem huppert_II_8_5_a_psl2_cover
             fin_cases j
             all_goals simp [Fin.sum_univ_two, c, eigenvector, hv1, hw1,
               mul_comm]
-            all_goals ring
+            ring
           have hc := hcoeff c hsum 1
           exact hv0 (by simpa [c] using neg_eq_zero.mp hc)
         · let c : Fin 2 → F := ![w 1, -v 1]

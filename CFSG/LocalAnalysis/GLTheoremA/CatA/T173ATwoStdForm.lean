@@ -77,7 +77,7 @@ private theorem prod_coe_fixes {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   | insert a s ha ih =>
       rw [Finset.prod_insert ha, Subgroup.coe_mul]
       intro y hy
-      rw [LinearEquiv.mul_apply, ih (fun q hq => h q (Finset.mem_insert_of_mem hq)) y hy]
+      rw [mul_apply_eq_comp, ih (fun q hq => h q (Finset.mem_insert_of_mem hq)) y hy]
       exact h a (Finset.mem_insert_self a s) y hy
 
 private theorem pow_apply_fixes {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
@@ -87,7 +87,7 @@ private theorem pow_apply_fixes {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   | zero => intro v _; simp
   | succ n ih =>
       intro v hv
-      rw [pow_succ, LinearEquiv.mul_apply, h v hv]
+      rw [pow_succ, mul_apply_eq_comp, h v hv]
       exact ih v hv
 
 private theorem pow_apply_of_eq {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
@@ -99,7 +99,7 @@ private theorem pow_apply_of_eq {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   | zero => intro v _; simp
   | succ n ih =>
       intro v hv
-      rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h v hv]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, h v hv]
       exact ih (g v) (hg v hv)
 
 theorem lin_two_std_form {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3 E)
@@ -252,7 +252,7 @@ theorem lin_two_std_form {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian
                       (xe q) ^ (kf q : ℕ) := by
                 conv_lhs => rw [← Finset.insert_erase (Finset.mem_univ q0)]
                 rw [Finset.prod_insert (Finset.notMem_erase q0 Finset.univ)]
-              rw [hsplit, Subgroup.coe_mul, LinearEquiv.mul_apply, Subgroup.coe_pow]
+              rw [hsplit, Subgroup.coe_mul, mul_apply_eq_comp, Subgroup.coe_pow]
               rw [hfix_rest w hw]
               exact pow_apply_of_eq hxgen0 hpres (kf q0 : ℕ) w hw
             rw [hg_eq, hQE_eq]

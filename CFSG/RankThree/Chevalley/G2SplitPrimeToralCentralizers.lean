@@ -450,7 +450,6 @@ theorem not_dvd_index_torusGroup_G2 [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3
     (hpq : p ∣ Nat.card K - 1) :
     ¬ p ∣ ((torusGroup .G2 K).subgroupOf (adjointGroup .G2 K)).index := by
   classical
-  have : Fintype (WeylGroup .G2) := Fintype.ofFinite _
   have hq1 : 1 ≤ Nat.card K := Nat.card_pos
   have hcard := (torusGroup .G2 K).subgroupOf (adjointGroup .G2 K) |>.card_mul_index
   have hTC : torusGroup .G2 K ≤ adjointGroup .G2 K := by

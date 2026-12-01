@@ -145,7 +145,7 @@ theorem validVec_g2NilCol
 theorem g2Gen_posVec
     (g : ℕ) {q : ℕ} (hq : q < dim Tag.G2) :
     g2Gen L g (posVec Tag.G2 L q) = posVec Tag.G2 L q + vecOf Tag.G2 L (g2NilCol g q) := by
-  rw [g2Gen_eq_sum, LinearMap.sum_apply, Finset.sum_range_succ', coeffOp_zero, Module.End.one_apply,
+  rw [g2Gen_eq_sum, LinearMap.sum_apply, Finset.sum_range_succ', coeffOp_zero, one_apply_eq_self,
     add_comm, g2NilCol, vecOf_flatMap_range]
   congr 1
   refine Finset.sum_congr rfl fun k hk => ?_
@@ -259,7 +259,7 @@ theorem formEval_g2Form
     ring
   have hcomm := congrArg (fun A : Module.End L (RootModule Tag.G2 L) =>
     posCoord Tag.G2 L p (A (posVec Tag.G2 L q))) hM.eq
-  simp only [Module.End.mul_apply] at hcomm
+  simp only [mul_apply_eq_comp] at hcomm
   rw [hL, hR] at hcomm
   rw [g2Form, formEval_append, h2]
   linear_combination hcomm
@@ -320,7 +320,7 @@ theorem eq_smul_one_of_commute_g2Gen
   refine ext_posVec fun q hq => ?_
   have hq' : q < 14 := hq
   rw [eq_sum_posCoord_smul_posVec (M (posVec Tag.G2 L q))]
-  rw [LinearMap.smul_apply, Module.End.one_apply]
+  rw [LinearMap.smul_apply, one_apply_eq_self]
   rw [Finset.sum_eq_single q]
   · have h := hsol (14 * q + q) (by omega)
     rw [g2Entries_apply M hq'] at h

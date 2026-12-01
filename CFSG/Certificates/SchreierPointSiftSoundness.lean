@@ -17,7 +17,7 @@ theorem strong_get_mem_originalSubgroup_of_point (hQ : ValidPointSchreier Q)
       j.val = a → Q.strong.get j ∈ Q.originalSubgroup := by
     intro a
     induction a using Nat.strong_induction_on with
-    | h a ih =>
+    | ind a ih =>
       intro j hja
       by_cases hj : j.val < Q.originalCount
       · let l : Fin Q.originalCount := ⟨j.val, hj⟩

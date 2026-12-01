@@ -37,6 +37,7 @@ private lemma isComponentOf_map_conj_of_mem_normalizer_M07 {L H : Subgroup G}
   have h := CFSG.Goldschmidt.G37.open_isComponentOf_map (MulAut.conj r) hL
   rwa [map_conj_eq_of_mem_normalizer_M07 hr] at h
 
+omit [Finite G] in
 private lemma ne_bot_of_isComponentOf_M07 {F H : Subgroup G} (h : IsComponentOf F H) :
     F ≠ ⊥ := by
   intro hF
@@ -46,8 +47,10 @@ private lemma ne_bot_of_isComponentOf_M07 {F H : Subgroup G} (h : IsComponentOf 
     have hy : (y : G) = 1 := by simpa only [hF, Subgroup.mem_bot] using y.2
     rw [hx, hy]
   have : IsSimpleGroup (↥F ⧸ Subgroup.center ↥F) := h.2.2.2
-  exact not_subsingleton _ (inferInstance : Subsingleton (↥F ⧸ Subgroup.center ↥F))
+  exact not_subsingleton _
+    (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥F)))
 
+omit [Finite G] in
 private lemma ne_top_of_isComponentOf_of_disjoint_M07 {F₁ F₂ H : Subgroup G}
     (_hH : F₁ ⊔ F₂ = H) (hd : Disjoint F₁ F₂) (h₂ : IsComponentOf F₂ H) : F₁ ≠ H := by
   intro hF
@@ -103,7 +106,8 @@ theorem eq_factor_of_isComponentOf {F₁ F₂ H K : Subgroup G} (hH : F₁ ⊔ F
       simpa only [Subgroup.mem_bot] using hy'
     rw [hx, hy]
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.2.2.2
-  exact not_subsingleton _ (inferInstance : Subsingleton (↥K ⧸ Subgroup.center ↥K))
+  exact not_subsingleton _
+    (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥K)))
 
 omit [Finite G] in
 private lemma not_le_of_iSup_map_conj_M07 {H K R X : Subgroup G}

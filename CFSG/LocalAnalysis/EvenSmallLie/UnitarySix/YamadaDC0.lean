@@ -376,7 +376,7 @@ theorem mul_inv_mem_zpowers_z [Finite G] {v w : G} (hv : v ∈ d.V₁) (hw : w �
   have hU : ∀ {y}, y ∈ d.V₁ → y ∈ d.U₄ := fun hy => h.D_le_U₄ (h.V₁_le_D hy)
   refine h.V₁_inf_H_le (mem_inf.mpr ⟨mul_mem hw (inv_mem hv), ?_⟩)
   change w * v⁻¹ ∈ centralizer ({d.t} : Set G)
-  rw [mem_centralizer_singleton_iff, ← crossed_eq_one_iff h.t_sq,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← crossed_eq_one_iff h.t_sq,
     h.crossed_U₄_mul (hU hw) (inv_mem (hU hv)), h.crossed_U₄_inv (hU hv),
     h.crossed_V₁_eq_z hw hwz, h.crossed_V₁_eq_z hv hvz, mul_inv_cancel]
 
@@ -409,7 +409,7 @@ theorem X_le_normalizer_V₁ [Finite G] : normalizer (d.ZR : Set G) ≤ normaliz
     have hsq1 : (x * v * x⁻¹) * (x * v * x⁻¹) = v * v := by
       have hvv : v * v ∈ zpowers d.z :=
         h.V₁_inf_H_le (mem_inf.mpr ⟨mul_mem hv hv, mem_centralizer_singleton_iff.mpr (by
-          rw [← crossed_eq_one_iff h.t_sq, h.crossed_U₄_mul (h.D_le_U₄ (h.V₁_le_D hv))
+          rw [commute_iff_eq, ← crossed_eq_one_iff h.t_sq, h.crossed_U₄_mul (h.D_le_U₄ (h.V₁_le_D hv))
             (h.D_le_U₄ (h.V₁_le_D hv)), h.crossed_V₁_eq_z hv hvz, h.z_sq])⟩)
       have hc : x * (v * v) * x⁻¹ = v * v := by
         rcases h.mem_zpowers_z_iff.mp hvv with h3 | h3

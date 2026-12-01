@@ -243,7 +243,7 @@ theorem fxv_zero {c : ℕ} (h : fxv c = 0) : c = 1 := by
   unfold fxv at h
   split_ifs at h with h0 h1; omega
 
-theorem mem_plK_of [hc : Fact (covK = true)] {p : ℕ × ℕ} (hp : p ∈ qdPairs) : p ∈ plK := by
+theorem mem_plK_of (hc : covK = true) {p : ℕ × ℕ} (hp : p ∈ qdPairs) : p ∈ plK := by
   unfold qdPairs at hp
   rw [List.mem_filter] at hp
   obtain ⟨hp1, hp2⟩ := hp
@@ -257,7 +257,7 @@ theorem mem_plK_of [hc : Fact (covK = true)] {p : ℕ × ℕ} (hp : p ∈ qdPair
   rw [fx_cls a ha'] at h1
   rw [fx_cls b hb'] at h2
   rw [fx_cls _ hab] at h3
-  have hcov := hc.out
+  have hcov := hc
   unfold covK at hcov
   rw [allN_iff] at hcov
   have := hcov a ha'
@@ -296,16 +296,15 @@ theorem enum_at {O : List (ℕ × ℕ)} (hE : enumK psiP psiIP O plK = true) {p1
 
 theorem qdEnum_of (h1 : enumK psiP psiIP plA plK = true) (h2 : enumK psiP psiIP plB plK = true)
     (hc : covK = true) : QdEnum := by
-  have : Fact (covK = true) := ⟨hc⟩
   intro p1 hp1 p2 hp2 p3 hp3
-  have q1 := mem_plK_of hp1
+  have q1 := mem_plK_of hc hp1
   have hsplit : plK = plA ++ plB := rfl
   rw [hsplit, List.mem_append] at q1
   rcases q1 with q1 | q1
   · exact enum_at h1 q1 (fun p hp => by rw [hsplit]; exact List.mem_append_left _ hp)
-      (mem_plK_of hp2) (mem_plK_of hp3)
+      (mem_plK_of hc hp2) (mem_plK_of hc hp3)
   · exact enum_at h2 q1 (fun p hp => by rw [hsplit]; exact List.mem_append_right _ hp)
-      (mem_plK_of hp2) (mem_plK_of hp3)
+      (mem_plK_of hc hp2) (mem_plK_of hc hp3)
 
 theorem allI_cons (x : ℕ) (L : List ℕ) (test : ℕ → ℕ → Bool) (k : ℕ) :
     allI (x :: L) test k = CFSG.KC.Ord.andB (test x k) (strictA (Nat.succ k) (allI L test)) := rfl

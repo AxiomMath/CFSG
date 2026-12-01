@@ -231,7 +231,7 @@ theorem exists_invariant_of_common_axis (hn : 3 ≤ n) (T : Subgroup (GL (Fin n)
     intro w hw
     obtain ⟨v, hv, rfl⟩ := hw
     rw [shiftEnd_conj]
-    simp [Module.End.mul_apply]
+    simp
     have hvt : shiftEnd t v = 0 := by
       have := haxis t ht hv
       rwa [LinearMap.mem_ker] at this

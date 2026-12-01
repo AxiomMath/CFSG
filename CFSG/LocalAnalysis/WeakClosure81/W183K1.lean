@@ -45,7 +45,7 @@ private theorem w183_center_eq_bot_of_simple_perfect {S : Type} [Group S]
   · exfalso
     have : IsMulCommutative S := Subgroup.center_eq_top_iff.mp h
     have : Group.IsPerfect S := hperf
-    have : Subsingleton S := inferInstance
+    have : Subsingleton S := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact (not_subsingleton S) inferInstance
 
 theorem Shape186OddTriv.exists_lieModel_table_dvd_two {S : Type} [Group S]

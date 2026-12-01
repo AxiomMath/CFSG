@@ -176,7 +176,7 @@ theorem hall_conj {N S Hh K : Subgroup X} [N.Normal] (hN : IsPGroup 2 N) (hNS : 
     ∃ n ∈ N, K = Hh.map (MulAut.conj n⁻¹).toMonoidHom := by
   have hN' : IsPGroup 2 (N.subgroupOf S) :=
     hN.comap_of_injective S.subtype Subtype.coe_injective
-  have : Group.IsSolvable (N.subgroupOf S) := @IsNilpotent.to_isSolvable _ _ hN'.isNilpotent
+  have : Group.IsSolvable (N.subgroupOf S) := @Group.IsNilpotent.to_isSolvable _ _ hN'.isNilpotent
   have key : ∀ (L : Subgroup X), L ≤ S → Odd (Nat.card L) →
       (∀ s ∈ S, ∃ n ∈ N, ∃ h ∈ L, s = n * h) →
       ((N.subgroupOf S : Subgroup S) : Set S) * ((L.subgroupOf S : Subgroup S) : Set S) = Set.univ ∧
@@ -237,7 +237,7 @@ theorem coprime_decomp {R A : Subgroup X} (hR : IsPGroup 2 R)
     obtain ⟨k, hk⟩ := hR.exists_card_eq
     rw [hk]
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hAodd)
-  have hsolvR : Group.IsSolvable R := @IsNilpotent.to_isSolvable _ _ hR.isNilpotent
+  have hsolvR : Group.IsSolvable R := @Group.IsNilpotent.to_isSolvable _ _ hR.isNilpotent
   have hsup : Cfix ⊔ Ccomm = ⊤ :=
     fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime hsolvR hcop
   have hcommMap : Ccomm.map R.subtype = ⁅R, A⁆ :=

@@ -18,10 +18,10 @@ theorem mem_range_sub_one_iff {T : M₀.E →ₗ[K] M₀.E} (hT : ∀ e f, M₀.
     intro x f hf
     have h := hT x f
     rw [hf] at h
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, LinearMap.sub_apply, h, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearMap.sub_apply, h, sub_self]
   have hker : ∀ f, f ∈ LinearMap.ker (T - 1) → T f = f := by
     intro f hf
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hf
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hf
     exact hf
   constructor
   · rintro ⟨x, rfl⟩
@@ -185,7 +185,7 @@ theorem Ctx.exists_comm_mul_inv_mem_Z (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB 
   refine ⟨x, hxQ, (M₀.π_ker _ (Q.mul_mem hcQ (Q.inv_mem huQ))).mp ?_⟩
   rw [M₀.π_mul _ hcQ _ (Q.inv_mem huQ), pi_comm_eq_sub (hc.conj_mem_Q_of_mem_M htM).1 hTπ hxQ,
     hx, M₀.pi_inv huQ, ← hw]
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_neg]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_neg]
   abel
 
 theorem Ctx.isChiIso_Q1_Ut (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
@@ -230,7 +230,7 @@ theorem Ctx.comm_mem_Tt_iff (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {V 
         refine AddSubgroup.mem_map.mpr ⟨-M₀.π w, (M₀.img (Wt Q V)).neg_mem
           (M₀.pi_mem_img hw hwQ), ?_⟩
         simp only [LinearMap.toAddMonoidHom_coe, LinearMap.sub_apply, LinearEquiv.coe_coe,
-          Module.End.one_apply, map_neg]
+          one_apply_eq_self, map_neg]
         abel
     · refine ⟨R.V_le hz, ?_⟩
       rw [(M₀.π_ker z (R.V_le hz)).mpr hz]
@@ -238,7 +238,7 @@ theorem Ctx.comm_mem_Tt_iff (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {V 
   obtain ⟨w, hwW, hw⟩ := AddSubgroup.mem_map.mp (hTS hxT).2
   rw [pi_comm_eq_sub htQ hTπ hx] at hw
   simp only [LinearMap.toAddMonoidHom_coe, LinearMap.sub_apply, LinearEquiv.coe_coe,
-    Module.End.one_apply] at hw
+    one_apply_eq_self] at hw
   obtain ⟨y, hyQ, hy⟩ := M₀.π_surj (M₀.π x + w)
   have hfix : T (M₀.π y) = M₀.π y := by
     have hTw : T w = w + (M₀.π x - T (M₀.π x)) := by rw [← hw]; abel

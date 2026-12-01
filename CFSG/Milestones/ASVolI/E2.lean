@@ -1413,13 +1413,14 @@ theorem e266_exists_sp4_frame [CharP F 2] {w₀ w₁ : Fin 4 → F} (h₀ : w₀
     rcases hy12 with h1 | h2
     · exact ⟨0, (y 1)⁻¹, by simp [mul_inv_cancel₀ h1]⟩
     · exact ⟨(y 2)⁻¹, 0, by simp [mul_inv_cancel₀ h2]⟩
+  have hcd' : c * y 2 + d * y 1 = 1 := by linear_combination hcd
   obtain ⟨h, hh, hh'⟩ := e266_gram_equiv
     ![Pi.single 0 1, ![0, y 1, y 2, 0], ![0, c, d, 0], Pi.single 3 1] (by
       intro i j
       fin_cases i <;> fin_cases j <;>
         first
         | rw [e266_sympForm4_self, e266_sympForm4_self]
-        | (simp [e266_sympForm4_apply]; try first | linear_combination hcd))
+        | simp [e266_sympForm4_apply, hcd, hcd'])
   refine ⟨h.trans g₁, ?_, ?_, -y 0, ?_⟩
   · intro a b
     simp only [LinearEquiv.trans_apply]

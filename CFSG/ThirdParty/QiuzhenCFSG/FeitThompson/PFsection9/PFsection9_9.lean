@@ -1863,7 +1863,8 @@ private theorem theorem_9_9_fixed_nonMF_HC_constituent_U_component_mem_C_sec9
         ((eBMF.symm x : B) : B ⧸ A.subgroupOf B) =
           ((1 : B) : B ⧸ A.subgroupOf B) := by
       exact (QuotientGroup.eq).2 (by
-        simpa using (A.subgroupOf B).inv_mem hxA)
+        rw [mul_one]
+        exact (A.subgroupOf B).inv_mem hxA)
     have hχmk :
         χ (((eBMF.symm x : B) : B ⧸ A.subgroupOf B)) =
           χ (((1 : B) : B ⧸ A.subgroupOf B)) :=

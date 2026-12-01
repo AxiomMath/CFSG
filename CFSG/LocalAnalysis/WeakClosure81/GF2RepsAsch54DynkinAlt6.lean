@@ -100,7 +100,8 @@ local instance : DecidablePred (· ∈ alternatingGroup (Fin 6) ⊓ centralizer 
     (Subgroup.mem_inf.trans (and_congr_right' Subgroup.mem_centralizer_singleton_iff)).symm
 
 theorem mem_p2 {g : A6} : g ∈ p2 ↔ (g : Perm (Fin 6)) * rho = rho * g := by
-  simp only [p2, Subgroup.mem_comap, Subgroup.coe_subtype, Subgroup.mem_centralizer_singleton_iff]
+  simp only [p2, Subgroup.mem_comap, Subgroup.coe_subtype, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 theorem card_A6 : Nat.card A6 = 360 := by
   rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]

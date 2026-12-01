@@ -34,10 +34,11 @@ theorem map_centralizer_singleton (φ : X ≃* Y) (x : X) :
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map φ.toMonoidHom
   · intro hy
-    refine ⟨φ.symm y, φ.injective ?_, φ.apply_symm_apply y⟩
-    rw [map_mul, map_mul, φ.apply_symm_apply, hy]
+    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
+    rw [← φ.apply_symm_apply y] at hy
+    exact hy.of_map φ.injective
 
 theorem SigHyp.map {E K : Subgroup X} (h : SigHyp E K) (φ : X ≃* Y) :
     SigHyp (E.map φ.toMonoidHom) (K.map φ.toMonoidHom) := by

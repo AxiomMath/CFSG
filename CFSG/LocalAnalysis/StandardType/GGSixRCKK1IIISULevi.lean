@@ -224,7 +224,7 @@ private theorem rckSUl_c1_one_sided (hk : 4 ≤ k) (a b bσ c : SUF) :
   intro i j
   simp only [rckSUl_M, rckSUl_K, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs
-  all_goals (try ring_nf)
+  all_goals ring_nf
   all_goals (repeat (first | rw [h2] | rw [h3] | rw [h4] | rw [h5] | rw [h6]))
   all_goals ring
 

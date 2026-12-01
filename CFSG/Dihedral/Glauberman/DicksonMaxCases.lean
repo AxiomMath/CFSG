@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxTrace
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -472,7 +473,7 @@ theorem card_pgl2_galoisField' {p m : ℕ} [Fact p.Prime] (hm : m ≠ 0) :
     Nat.card (Matrix.ProjGenLinGroup (Fin 2) (GaloisField p m)) = p ^ m * ((p ^ m) ^ 2 - 1) := by
   rw [card_pgl2_galoisField hm, ← pow_mul, mul_comm m 2]
 
-theorem nonempty_psl2_galoisField_five [Fact (Nat.Prime 5)] :
+theorem nonempty_psl2_galoisField_five :
     Nonempty (PSL2MatrixGroup (GaloisField 5 1) ≃* alternatingGroup (Fin 5)) := by
   have hK : Nat.card (GaloisField 5 1) = 5 := by rw [GaloisField.card 5 1 one_ne_zero, pow_one]
   have hΩ : Nat.card (ℙ (GaloisField 5 1) (Fin 2 → GaloisField 5 1)) = 6 := by

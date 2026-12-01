@@ -391,8 +391,8 @@ private theorem exists_right_mul_of_mem (hc : Ctx M Q Z B) {C₀ : Subgroup G}
       exact ((hC h).mp h.2).2 s s.2
     have hρc : ρH (h' * s') = ρH (s' * h') := by
       rw [show h' * s' = (h' * s' * h'⁻¹ * s'⁻¹) * (s' * h') by group, map_mul, hk, one_mul]
-    rw [hρdef, ← hh', ← hs', ← LinearEquiv.mul_apply, ← map_mul, hρc, map_mul,
-      LinearEquiv.mul_apply]
+    rw [hρdef, ← hh', ← hs', ← mul_apply_eq_comp, ← map_mul, hρc, map_mul,
+      mul_apply_eq_comp]
   let T' : Matrix (Fin 2) (Fin 2) TM.F →+ Matrix (Fin 2) (Fin 2) TM.F :=
     AddMonoidHom.mk' (fun X => TM.Φ (ρ h (TM.Φ.symm X))) (fun X Y => by simp only [map_add])
   have hT' : ∀ g : Matrix (Fin 2) (Fin 2) TM.F, g.det = 1 → ∀ X, T' (g * X) = g * T' X := by
@@ -446,9 +446,9 @@ theorem exists_hom_Gamma_inf_SL (hc : Ctx M Q Z B) {C₀ : Subgroup G} (hCH : C�
     exact hH e
   have hHm_mul : ∀ a b : ↥C₀, Hm (a * b) = Hm b * Hm a := by
     intro a b
-    rw [hHm, map_mul, LinearEquiv.mul_apply, hKP a, ← hHm]
+    rw [hHm, map_mul, mul_apply_eq_comp, hKP a, ← hHm]
   have hHm_one : Hm 1 = 1 := by
-    rw [hHm, map_one, LinearEquiv.coe_one, id, AddEquiv.apply_symm_apply]
+    rw [hHm, map_one, FunLike.coe_one_eq_id, id, AddEquiv.apply_symm_apply]
   have hHm_det : ∀ h, (Hm h).det = 1 := by
     intro h
     rw [hHm, ← TM.qf, hρQC, TM.qf, AddEquiv.apply_symm_apply, Matrix.det_one]
@@ -466,12 +466,12 @@ theorem exists_hom_Gamma_inf_SL (hc : Ctx M Q Z B) {C₀ : Subgroup G} (hCH : C�
     · intro h1
       have hρ : ρ h⁻¹ = 1 := by
         refine LinearEquiv.ext fun e => TM.Φ.injective ?_
-        rw [hKP, h1, Matrix.mul_one, LinearEquiv.coe_one, id]
+        rw [hKP, h1, Matrix.mul_one, FunLike.coe_one_eq_id, id]
       have h2 := Q.inv_mem ((hρ1C h⁻¹).mp hρ)
       rwa [Subgroup.coe_inv, inv_inv] at h2
     · intro hQ
       have hρ : ρ h⁻¹ = 1 := (hρ1C h⁻¹).mpr (by rw [Subgroup.coe_inv]; exact Q.inv_mem hQ)
-      rw [hHm, hρ, LinearEquiv.coe_one, id, AddEquiv.apply_symm_apply]
+      rw [hHm, hρ, FunLike.coe_one_eq_id, id, AddEquiv.apply_symm_apply]
   have hrange : ψ.range = TM.Gamma ⊓ StatedSL 2 TM.F := by
     ext H
     constructor

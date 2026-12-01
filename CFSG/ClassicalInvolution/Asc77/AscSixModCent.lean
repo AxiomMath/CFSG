@@ -141,7 +141,8 @@ theorem padicValNat_natCard_le_one_of_forall_isPGroup {H : Type*} [Group H] [Fin
     push Not at hgt
     have : 2 ^ 2 ≤ 2 ^ (Nat.card L).factorization 2 := Nat.pow_le_pow_right (by norm_num) hgt
     omega
-  rwa [Nat.factorization_def _ Nat.prime_two] at hv
+  rw [Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_two]
+  exact hv
 
 theorem le_of_forall_isSylow2In_of_isPerfect [Finite G] {J M : Subgroup G}
     (hperf : Group.IsPerfect ↥J) (hM : ∀ V : Subgroup G, IsSylow2In V J → V ≤ M) : J ≤ M := by

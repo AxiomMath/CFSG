@@ -58,14 +58,18 @@ theorem false_of_case5_big (hs : IsSimpleGroup T.zGen) (hC : centralizer (T.zGen
     set P : Subgroup (R3 f) := (T.QG.comap T.zGen.subtype).map ψ.toMonoidHom with hPdef
     have hPC : P ≤ centralizer {reflBar f v} := by
       rintro _ ⟨y, hy, rfl⟩
-      rw [mem_centralizer_singleton_iff, hvd, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, hvd]
+      change ψ y * ψ T.zL = ψ T.zL * ψ y
+      rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (T.z_comm_QG hy)
     have hPn : ∀ c ∈ centralizer {reflBar f v}, ∀ x ∈ P, c * x * c⁻¹ ∈ P := by
       intro c hc x hx
       obtain ⟨c', rfl⟩ := ψ.surjective c
       obtain ⟨y, hy, rfl⟩ := hx
-      rw [mem_centralizer_singleton_iff, hvd, ← map_mul, ← map_mul] at hc
+      rw [mem_centralizer_singleton_iff, hvd] at hc
+      change ψ c' * ψ T.zL = ψ T.zL * ψ c' at hc
+      rw [← map_mul, ← map_mul] at hc
       have hc' : ((c' : T.zGen) : H) ∈ T.M := by
         rw [T.mem_M_iff]
         exact congrArg Subtype.val (ψ.injective hc)

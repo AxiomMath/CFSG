@@ -62,7 +62,7 @@ theorem card_centralizer_tb :
 
 theorem sw_mem_centralizer_tb :
     sw m 0 1 ∈ Subgroup.centralizer ({tb m} : Set (Perm (Fin (m + 1)))) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   interval_cases m <;> decide
 
 theorem sign_sw01 : Perm.sign (sw m 0 1) = -1 := by

@@ -146,7 +146,7 @@ theorem isElemAbelian_commutator_zpowers_of_q_eq_zero (S : Setting z E F) {x : G
     (hxH : x ∈ H z) (hx2 : x ^ 2 ∈ Q z)
     (hq0 : ∀ v ∈ commSpace (conjQbar S ⟨x, hxH⟩), qS S v = 0) :
     IsElemAbelian 2 ⁅Q z, Subgroup.zpowers x⁆ := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   rw [Subgroup.commutator_def]
   refine IsElemAbelian.closure_of_commute ?_ ?_
   · rintro _ ⟨q₁, hq₁, y₁, hy₁, rfl⟩ _ ⟨q₂, hq₂, y₂, hy₂, rfl⟩
@@ -225,7 +225,7 @@ theorem isTypeA_rhoBar_of_isA2Hbar (S : Setting z E F) {α : Hbar z} (hα : IsA2
       (rhoBar S α : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S)) 2 := by
   obtain ⟨x, hxα, hxH, hxQ, hx2Q, hxcard, hxab⟩ := hα
   subst hxα
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have hρ : (rhoBar S (QuotientGroup.mk x) :
       Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S)) = conjQbar S ⟨x, hxH⟩ :=
     rhoBar_coe_eq_conjQbar S ⟨x, hxH⟩
@@ -273,7 +273,7 @@ theorem isA2Hbar_of_isTypeA_rhoBar (S : Setting z E F) {α : Hbar z}
       (rhoBar S α : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S)) 2) :
     IsA2Hbar S α := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective α
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have hρ : (rhoBar S (QuotientGroup.mk x) :
       Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S)) = conjQbar S ⟨x, x.2⟩ :=
     rhoBar_coe_eq_conjQbar S x
@@ -324,7 +324,7 @@ theorem orderOf_mul_of_isA2Hbar (S : Setting z E F) {α β : Hbar z}
     (hα : IsA2Hbar S α) (hβ : IsA2Hbar S β) :
     orderOf (α * β) ∈ ({1, 2, 3, 4} : Finset ℕ) ∧
       (orderOf (α * β) = 4 → IsA2Hbar S ((α * β) ^ 2)) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : Finite (Additive (QbarOf S)) := inferInstance
   have hα' := isTypeA_rhoBar_of_isA2Hbar S hα
   have hβ' := isTypeA_rhoBar_of_isA2Hbar S hβ

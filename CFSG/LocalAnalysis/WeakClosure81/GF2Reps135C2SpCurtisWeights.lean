@@ -143,10 +143,10 @@ theorem mem_weightSpace_of_inv_mul_mul {F V E G : Type*} [Field F] [AddCommGroup
     rw [← hθ e]
     group
   calc ρ (τ e) (ρ y v) = ρ (τ e * y) v := by
-        simp only [map_mul, Module.End.mul_apply]
+        simp only [map_mul, mul_apply_eq_comp]
     _ = ρ (y * τ (θ e)) v := by rw [h1]
     _ = ρ y (ρ (τ (θ e)) v) := by
-        simp only [map_mul, Module.End.mul_apply]
+        simp only [map_mul, mul_apply_eq_comp]
     _ = ρ y ((χ (θ e) : F) • v) := by
         rw [show ρ (τ (θ e)) v = (χ (θ e) : F) • v from by
           simpa only [MonoidHom.comp_apply] using hv (θ e)]
@@ -169,10 +169,10 @@ theorem sum_pow_smul_mem_weightSpace_of_conj {G E K k V : Type*} [Group G] [Grou
       rw [← hx e c]
       group
     calc ρ (τ e) (ρ (x c) z) = ρ (τ e * x c) z := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = ρ (x ((α e : K) * c) * τ e) z := by rw [h1]
       _ = ρ (x ((α e : K) * c)) (ρ (τ e) z) := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = ρ (x ((α e : K) * c)) ((ψ e : k) • z) := by
           rw [show ρ (τ e) z = (ψ e : k) • z from by
             simpa only [MonoidHom.comp_apply] using hz e]

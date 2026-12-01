@@ -40,24 +40,24 @@ theorem arith_class8 {z h a b i : ℕ} (hz : 0 < z) (hX : 2 ^ b * i = z * 443520
     (hi : ¬ 2 ∣ i) (hh : 2 ^ a ∣ h) (hhz : h ∣ z * 2880) : a + 3 ≤ b := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hi0 : i ≠ 0 := fun h0 => hi (h0 ▸ dvd_zero 2)
-  have h44 : padicValNat 2 44352000 = 9 := by
+  have h44 : multiplicity 2 44352000 = 9 := by
     have : (44352000 : ℕ) = 2 ^ 9 * 86625 := by norm_num
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have h2880 : padicValNat 2 2880 = 6 := by
+    rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  have h2880 : multiplicity 2 2880 = 6 := by
     have : (2880 : ℕ) = 2 ^ 6 * 45 := by norm_num
-    rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  have h1 : padicValNat 2 (2 ^ b * i) = b := by
-    rw [padicValNat.mul (by positivity) hi0, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hi, add_zero]
-  have h2 : padicValNat 2 (z * 44352000) = padicValNat 2 z + 9 := by
-    rw [padicValNat.mul hz.ne' (by norm_num), h44]
-  have h3 : a ≤ padicValNat 2 (z * 2880) := by
+    rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  have h1 : multiplicity 2 (2 ^ b * i) = b := by
+    rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hi, add_zero]
+  have h2 : multiplicity 2 (z * 44352000) = multiplicity 2 z + 9 := by
+    rw [Nat.multiplicity_mul hz.ne' (by norm_num), h44]
+  have h3 : a ≤ multiplicity 2 (z * 2880) := by
     have hdvd : 2 ^ a ∣ z * 2880 := hh.trans hhz
-    exact (padicValNat_dvd_iff_le (by positivity)).1 hdvd
-  have h4 : padicValNat 2 (z * 2880) = padicValNat 2 z + 6 := by
-    rw [padicValNat.mul hz.ne' (by norm_num), h2880]
+    exact (multiplicity_dvd_iff_le (by positivity)).1 hdvd
+  have h4 : multiplicity 2 (z * 2880) = multiplicity 2 z + 6 := by
+    rw [Nat.multiplicity_mul hz.ne' (by norm_num), h2880]
   rw [hX] at h1
   omega
 

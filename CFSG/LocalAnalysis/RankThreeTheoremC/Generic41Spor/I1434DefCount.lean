@@ -68,7 +68,7 @@ omit [FiniteDimensional F V] in
 theorem five_eq_zero_end : ((5 : ℕ) : Module.End F V) = 0 := by
   ext v
   have h5 : ((5 : ℕ) : F) = 0 := CharP.cast_eq_zero F 5
-  rw [Module.End.natCast_apply, Nat.cast_smul_eq_nsmul F 5 v |>.symm, h5, zero_smul]
+  rw [natCast_apply_eq_smul, Nat.cast_smul_eq_nsmul F 5 v |>.symm, h5, zero_smul]
   rfl
 
 theorem fiveExpLe_units_end {k : ℕ} (hk : Module.finrank F V ≤ 5 ^ k) :

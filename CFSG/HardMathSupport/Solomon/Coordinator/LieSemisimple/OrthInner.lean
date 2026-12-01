@@ -135,23 +135,23 @@ variable {G : Type*} [Group G]
 private theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {H : ι → Type*}
     [∀ i, Group (H i)] [∀ i, Group.IsSolvable (H i)] : Group.IsSolvable (∀ i, H i) := by
   cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, derivedSeries (∀ i, H i) m ≤
-      Subgroup.pi Set.univ (fun i => derivedSeries (H i) m) := by
+  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, H i) m ≤
+      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) m) := by
     intro m
     induction m with
     | zero =>
-      simp only [derivedSeries_zero]
+      simp only [Subgroup.derivedSeries_zero]
       rw [Subgroup.pi_top]
     | succ m ih =>
-      rw [derivedSeries_succ]
-      calc ⁅derivedSeries (∀ i, H i) m, derivedSeries (∀ i, H i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => derivedSeries (H i) m),
-              Subgroup.pi Set.univ (fun i => derivedSeries (H i) m)⁆ :=
+      rw [Subgroup.derivedSeries_succ]
+      calc ⁅Subgroup.derivedSeries (∀ i, H i) m, Subgroup.derivedSeries (∀ i, H i) m⁆
+          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) m),
+              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) m)⁆ :=
             Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅derivedSeries (H i) m, derivedSeries (H i) m⁆) :=
+        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (H i) m, Subgroup.derivedSeries (H i) m⁆) :=
             Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => derivedSeries (H i) (m + 1)) := by
-            simp_rw [derivedSeries_succ]
+        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (H i) (m + 1)) := by
+            simp_rw [Subgroup.derivedSeries_succ]
   choose d hd using fun i => (inferInstance : Group.IsSolvable (H i)).solvable
   refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
   rw [eq_bot_iff]
@@ -159,7 +159,8 @@ private theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {H : ι �
   rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
   intro i
   rw [eq_bot_iff, ← hd i]
-  exact derivedSeries_antitone (H i) (Finset.le_sup (f := d) (Finset.mem_univ i))
+  exact Subgroup.derivedSeries_antitone (H i)
+    (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 private theorem isSolvable_iSup_of_commute {ι : Type*} [Finite ι] (H : ι → Subgroup G)
     (hcomm : Pairwise fun i j : ι => ∀ x y : G, x ∈ H i → y ∈ H j → Commute x y)

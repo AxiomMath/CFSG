@@ -59,7 +59,7 @@ theorem eq_of_mk_eq (hperf : commutator Q = ⊤) (α : MulAut Q)
     (γ : Q) : α γ = γ := by
   have hc : ∀ γ : Q, α γ * γ⁻¹ ∈ Subgroup.center Q := fun γ => by
     have h1 : γ⁻¹ * α γ ∈ Subgroup.center Q := QuotientGroup.eq.mp (h γ).symm
-    have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 γ
+    have h2 := Subgroup.Normal.conj_mem (H := Subgroup.center Q) (γ⁻¹ * α γ) h1 γ
     convert h2 using 1
     group
   let c : Q →* ↥(Subgroup.center Q) :=
@@ -72,7 +72,7 @@ theorem eq_of_mk_eq (hperf : commutator Q = ⊤) (α : MulAut Q)
         calc α γ * α δ * (δ⁻¹ * γ⁻¹) = α γ * ((α δ * δ⁻¹) * γ⁻¹) := by group
           _ = α γ * (γ⁻¹ * (α δ * δ⁻¹)) := by rw [hz]
           _ = α γ * γ⁻¹ * (α δ * δ⁻¹) := by group) }
-  have hker := Abelianization.commutator_subset_ker c
+  have hker := Group.Abelianization.commutator_le_ker c
   rw [hperf] at hker
   have h1 : c γ = 1 := hker (Subgroup.mem_top γ)
   have h2 : α γ * γ⁻¹ = 1 := congrArg Subtype.val h1
@@ -96,7 +96,7 @@ theorem index_two_pow (hW : ∀ w : W, w ^ 2 = 1) (H : Subgroup W) : ∃ k, H.in
 
 omit [Finite W] in
 theorem rkIdx_of_index {H : Subgroup W} {k : ℕ} (h : H.index = 2 ^ k) : rkIdx H = k := by
-  rw [rkIdx, h, padicValNat.prime_pow]
+  rw [rkIdx, h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rkIdx_inf_le (hW : ∀ w : W, w ^ 2 = 1) (A B : Subgroup W) :
     rkIdx (A ⊓ B) ≤ rkIdx A + rkIdx B := by

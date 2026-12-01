@@ -105,6 +105,7 @@ theorem eq_bot_of_normal_of_two_power (K : Subgroup (A5 × A5)) [K.Normal]
     (hK : ∀ p ∈ K, ∃ k : ℕ, p ^ (2 ^ k) = 1) : K = ⊥ := by
   have hK1n : (N1 K).Normal := (inferInstance : K.Normal).comap (MonoidHom.inl A5 A5)
   have hK2n : (N2 K).Normal := (inferInstance : K.Normal).comap (MonoidHom.inr A5 A5)
+  have : IsSimpleGroup A5 := alternatingGroup.isSimpleGroup (by simp)
   have hK1 : N1 K ≠ ⊤ := by
     intro htop
     have hc : c₃ ∈ N1 K := by rw [htop]; trivial
@@ -135,6 +136,7 @@ theorem normal_card_sixty (N : Subgroup (A5 × A5)) [N.Normal] (hN : Nat.card N 
     (∀ p : A5 × A5, p ∈ N ↔ p.2 = 1) ∨ (∀ p : A5 × A5, p ∈ N ↔ p.1 = 1) := by
   have hN1n : (N1 N).Normal := (inferInstance : N.Normal).comap (MonoidHom.inl A5 A5)
   have hN2n : (N2 N).Normal := (inferInstance : N.Normal).comap (MonoidHom.inr A5 A5)
+  have : IsSimpleGroup A5 := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N1 N) with h1 | h1
   · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N2 N) with h2 | h2
     · exfalso

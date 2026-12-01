@@ -56,7 +56,7 @@ theorem bw2_end {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     rw [map_ofNat, map_zero,
       show (2 : Module.End (ZMod 2) V) = 1 + 1 from one_add_one_eq_two.symm]
     ext v
-    rw [LinearMap.add_apply, Module.End.one_apply, add_self_vec']
+    rw [LinearMap.add_apply, one_apply_eq_self, add_self_vec']
     rfl
   let A : Algebra.adjoin (ZMod 2) S := ⟨f, Algebra.subset_adjoin (by simp [S])⟩
   let B : Algebra.adjoin (ZMod 2) S := ⟨g, Algebra.subset_adjoin (by simp [S])⟩
@@ -264,18 +264,18 @@ theorem rk_triEnd_sq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have hx2 : (x ^ 2) ^ 3 = 1 := pow_three_pow hx 2
   have hker : LinearMap.ker (x ^ 2 - 1) = LinearMap.ker (x - 1) := by
     ext v
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro h
       have hpow : x ((x ^ 2) v) = (x ^ 3) v := by
         rw [pow_two, pow_three]
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
       have h' := congrArg (fun w => x w) h
       rw [hpow] at h'
-      rw [hx, Module.End.one_apply] at h'
+      rw [hx, one_apply_eq_self] at h'
       exact h'.symm
     · intro h
-      rw [pow_two, Module.End.mul_apply, h, h]
+      rw [pow_two, mul_apply_eq_comp, h, h]
   rw [rk, rk, range_triEnd hx2, range_triEnd hx, hker]
 
 lemma rk_triEnd_conj {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
@@ -298,10 +298,10 @@ lemma rk_triEnd_conj {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   have hy_inj : Function.Injective y := by
     intro u v huv
     have h := congrArg y' huv
-    simpa only [← Module.End.mul_apply, hy'y, Module.End.one_apply] using h
+    simpa only [← mul_apply_eq_comp, hy'y, one_apply_eq_self] using h
   have hy'_surj : Function.Surjective y' := by
     intro v
-    exact ⟨y v, by rw [← Module.End.mul_apply, hy'y, Module.End.one_apply]⟩
+    exact ⟨y v, by rw [← mul_apply_eq_comp, hy'y, one_apply_eq_self]⟩
   have hrange : LinearMap.range (y * triEnd z * y') = (LinearMap.range (triEnd z)).map y := by
     rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, LinearMap.range_comp,
       LinearMap.range_eq_top.mpr hy'_surj, Submodule.map_top, LinearMap.range_comp]
@@ -346,25 +346,25 @@ lemma even_finrank_sub_rk_triEnd {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
     intro u hu hfix
     obtain ⟨w, rfl⟩ := hu
     have h2 : (A - 1) ((A - 1) w) = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hfix, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hfix, sub_self]
     have h3 : A (A w) + w = 0 := by
       have hh := h2
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.sub_apply,
-        Module.End.one_apply, LinearMap.map_sub] at hh
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply,
+        one_apply_eq_self, LinearMap.map_sub] at hh
       have hcalc : A (A w) - A w - (A w - w) = A (A w) + w := by
         calc A (A w) - A w - (A w - w) = A (A w) - (A w + A w) + w := by abel
           _ = A (A w) - 0 + w := by rw [add_self_vec' (A w)]
           _ = A (A w) + w := by abel
       rwa [hcalc] at hh
     have h2' : (A * A) w + w = 0 := by
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact h3
     have h3' : A ((A * A) w + w) = 0 := by rw [h2', map_zero]
     rw [map_add] at h3'
     have h4 : A ((A * A) w) = (A ^ 3) w := by
       rw [pow_three]
-      simp only [Module.End.mul_apply]
-    rw [h4, hA, Module.End.one_apply] at h3'
+      simp only [mul_apply_eq_comp]
+    rw [h4, hA, one_apply_eq_self] at h3'
     have hAw : A w = w := by
       have h3'' : A w + w = 0 := by rw [add_comm]; exact h3'
       have hww : w + w = 0 := add_self_vec' w
@@ -373,14 +373,14 @@ lemma even_finrank_sub_rk_triEnd {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
         _ = (A w + w) + w := by abel
         _ = 0 + w := by rw [h3'']
         _ = w := by rw [zero_add]
-    rw [LinearMap.sub_apply, Module.End.one_apply, hAw, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hAw, sub_self]
   have heven := even_finrank_of_fpf (K := ZMod 2) (V := W) (by norm_num : Nat.card
     (ZMod 2) = 2) hA (x := A) (U := LinearMap.range (A - 1))
     (fun u hu => by
       obtain ⟨w, rfl⟩ := hu
       exact ⟨A w, by
-        rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.sub_apply,
-          Module.End.one_apply, LinearMap.map_sub]⟩) hfp
+        rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply,
+          one_apply_eq_self, LinearMap.map_sub]⟩) hfp
   have hsplit := LinearMap.finrank_range_add_finrank_ker (A - 1)
   have hker : finrank (ZMod 2) (LinearMap.ker (A - 1)) = rk (triEnd A) := by
     rw [rk, range_triEnd hA]
@@ -502,7 +502,7 @@ private lemma fpf_branch {X : Type} [Group X] [Finite X] {V : Type} [AddCommGrou
           from rfl, hrn, ← hn]
       have hv : v ∈ LinearMap.range (triEnd (ρ a)) := by rw [hrange]; exact Submodule.mem_top
       have hv' : v ∈ LinearMap.ker (ρ a - 1) := by rwa [range_triEnd hra3] at hv
-      simpa only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      simpa only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero] using hv'
     have ha_ne1 : a ≠ 1 := by
       rintro rfl
@@ -615,19 +615,19 @@ theorem k_L34Fix_holds : K_L34Fix := by
     rintro _ ⟨w, hw, rfl⟩
     have hw' : β w = w := by
       have h1 : (β - 1) w = 0 := hw
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     show (β - 1) (ρ x w) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have h := congrArg (fun f : Module.End (ZMod 2) V => f w) (hcomm_end x)
-    simp only [Module.End.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [← h, hw']
   have hβW : W.map β ≤ W := by
     rintro _ ⟨w, hw, rfl⟩
     have hw' : β w = w := by
       have h1 : (β - 1) w = 0 := hw
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     show (β - 1) (β w) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [hw', hw']
   have hu_eq : u = finrank (ZMod 2) W := by
     rw [hu, rk, range_triEnd hβ3]
@@ -644,7 +644,7 @@ theorem k_L34Fix_holds : K_L34Fix := by
       rw [← hu_eq, hun]
     ext v
     have hv : v ∈ W := by rw [hWtop]; exact Submodule.mem_top
-    simpa [W, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hv
+    simpa [W, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hv
   have hρab : ρ a * ρ b = ρ b * ρ a := by rw [← map_mul, ← map_mul, hcomm_ab]
   have hc_le : ∀ (x : Module.End (ZMod 2) V) (y : Module.End (ZMod 2) V),
       rk (triEnd x * triEnd y) ≤ rk (triEnd x) := by
@@ -682,7 +682,7 @@ theorem k_L34Fix_holds : K_L34Fix := by
       fin_cases d
       · exact absurd rfl hd0
       · rfl
-    rw [map_smul, Module.End.one_apply]
+    rw [map_smul, one_apply_eq_self]
     have hdv : ρ x v₀ = d • v₀ := hd.symm
     rw [hdv, hd1, one_smul]
   have hs2 : 2 ≤ s := by

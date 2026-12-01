@@ -171,7 +171,7 @@ theorem mem_normalizer_map_comap {N' : Subgroup (H ⧸ primeComplementCore (G :=
   intro x
   constructor
   · rintro ⟨x₀, hx₀, rfl⟩
-    exact ⟨(⟨h, hh⟩ : ↥H) * x₀ * (⟨h, hh⟩ : ↥H)⁻¹, Normal.conj_mem inferInstance _ hx₀ _, rfl⟩
+    exact ⟨(⟨h, hh⟩ : ↥H) * x₀ * (⟨h, hh⟩ : ↥H)⁻¹, Normal.conj_mem _ hx₀ _, rfl⟩
   · rintro ⟨y₀, hy₀, hy⟩
     set w : ↥H := (⟨h, hh⟩ : ↥H)⁻¹ * y₀ * (⟨h, hh⟩ : ↥H) with hw
     have hwx : (w : G) = x := by
@@ -179,9 +179,7 @@ theorem mem_normalizer_map_comap {N' : Subgroup (H ⧸ primeComplementCore (G :=
       rw [hw, coe_mul, coe_mul, coe_inv, h1]
       group
     refine ⟨w, ?_, hwx⟩
-    have h2 := Normal.conj_mem (inferInstance :
-      (N'.comap (QuotientGroup.mk' (primeComplementCore (G := H) 3))).Normal) _ hy₀
-      (⟨h, hh⟩ : ↥H)⁻¹
+    have h2 := Normal.conj_mem _ hy₀ (⟨h, hh⟩ : ↥H)⁻¹
     simpa [hw] using h2
 
 omit [Finite G] in

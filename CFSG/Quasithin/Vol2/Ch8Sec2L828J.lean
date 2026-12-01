@@ -373,7 +373,7 @@ theorem step828OneA_holds
     have hn4 : n = 4 := by
       rw [← hrk]
       unfold rk
-      rw [hn, padicValNat.prime_pow]
+      rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hn, hn4]
     norm_num
   have h9 : ¬ 9 ∣ Nat.card ↥ψ.range := by

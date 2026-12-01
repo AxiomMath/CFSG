@@ -94,10 +94,10 @@ theorem conjugateActor_intertwines (u : G) (a : W ≃ₗ[ZMod 2] W) (α : MulAut
   intro g w
   have hm : ∀ x y v, ρ (x * y) v = ρ x (ρ y v) := by
     intro x y v
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hac : ∀ v, conjugateActor ρ u a v = ρ u (a (ρ u⁻¹ v)) := by
     intro v
-    simp only [conjugateActor, LinearEquiv.mul_apply, ← repLinEquiv_inv, repLinEquiv_apply]
+    simp only [conjugateActor, mul_apply_eq_comp, ← repLinEquiv_inv, repLinEquiv_apply]
   rw [hac, hac]
   simp only [MulAut.mul_apply, MulAut.conj_apply, inv_inv]
   change ρ u (a (ρ u⁻¹ (ρ g w))) =
@@ -123,7 +123,7 @@ theorem fixed_of_perp_of_eigenvalue (σ : Representation k G V) {R S : Subgroup 
   intro s hs
   have h := LinearMap.congr_fun (hp r hr s hs) v
   have hrv : (σ r - 1) v = (c - 1) • v := by
-    rw [LinearMap.sub_apply, heig, Module.End.one_apply, sub_smul, one_smul]
+    rw [LinearMap.sub_apply, heig, one_apply_eq_self, sub_smul, one_smul]
   change (σ s - 1) ((σ r - 1) v) = 0 at h
   rw [hrv, map_smul] at h
   have hz : (σ s - 1) v = 0 := (smul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hc)
@@ -170,7 +170,7 @@ theorem shortTorus_scalar_mul {i j : Fin 3} (hij : i ≠ j) (a : Kˣ) :
         ((minusFrame 4 b c).vec l true) =
       spinAction (quadMinus 4 K b c) (((minusFrame 4 b c).longTorus hij true true a) ^ 2)
         ((minusFrame 4 b c).vec l true)
-    simp only [map_mul, pow_two, LinearEquiv.mul_apply]
+    simp only [map_mul, pow_two, mul_apply_eq_comp]
     rw [(minusFrame 4 b c).spinAction_shortTorus_vec,
       map_smul, (minusFrame 4 b c).spinAction_shortTorus_vec,
       (minusFrame 4 b c).spinAction_longTorus_vec,
@@ -182,7 +182,7 @@ theorem shortTorus_scalar_mul {i j : Fin 3} (hij : i ≠ j) (a : Kˣ) :
         ((minusFrame 4 b c).vec l false) =
       spinAction (quadMinus 4 K b c) (((minusFrame 4 b c).longTorus hij true true a) ^ 2)
         ((minusFrame 4 b c).vec l false)
-    simp only [map_mul, pow_two, LinearEquiv.mul_apply]
+    simp only [map_mul, pow_two, mul_apply_eq_comp]
     rw [(minusFrame 4 b c).spinAction_shortTorus_vec,
       map_smul, (minusFrame 4 b c).spinAction_shortTorus_vec,
       (minusFrame 4 b c).spinAction_longTorus_vec,
@@ -223,7 +223,7 @@ theorem shortTorus_scalar_mul_inv {i j : Fin 3} (hij : i ≠ j) (a : Kˣ) :
       spinAction (quadMinus 4 K b c) (((minusFrame 4 b c).longTorus hij true false a) ^ 2)
         ((minusFrame 4 b c).vec l true)
     rw [← map_inv]
-    simp only [map_mul, pow_two, LinearEquiv.mul_apply]
+    simp only [map_mul, pow_two, mul_apply_eq_comp]
     rw [(minusFrame 4 b c).spinAction_shortTorus_vec,
       map_smul, (minusFrame 4 b c).spinAction_shortTorus_vec,
       (minusFrame 4 b c).spinAction_longTorus_vec,
@@ -236,7 +236,7 @@ theorem shortTorus_scalar_mul_inv {i j : Fin 3} (hij : i ≠ j) (a : Kˣ) :
       spinAction (quadMinus 4 K b c) (((minusFrame 4 b c).longTorus hij true false a) ^ 2)
         ((minusFrame 4 b c).vec l false)
     rw [← map_inv]
-    simp only [map_mul, pow_two, LinearEquiv.mul_apply]
+    simp only [map_mul, pow_two, mul_apply_eq_comp]
     rw [(minusFrame 4 b c).spinAction_shortTorus_vec,
       map_smul, (minusFrame 4 b c).spinAction_shortTorus_vec,
       (minusFrame 4 b c).spinAction_longTorus_vec,
@@ -495,7 +495,7 @@ theorem line_invariant_of_highest_of_sup_eq_top
         intro g h hg hh
         change σ (g * h) y ∈ Submodule.span k {y}
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hh
-        rw [map_mul, Module.End.mul_apply, ← hc, map_smul]
+        rw [map_mul, mul_apply_eq_comp, ← hc, map_smul]
         exact Submodule.smul_mem _ _ hg
       inv_mem' := by
         intro g hg
@@ -505,12 +505,12 @@ theorem line_invariant_of_highest_of_sup_eq_top
           intro hc0
           rw [hc0, zero_smul] at hc
           have h := congrArg (σ g⁻¹) hc
-          rw [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-            map_one, Module.End.one_apply] at h
+          rw [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+            map_one, one_apply_eq_self] at h
           exact ht.2.1 h.symm
         have h := congrArg (σ g⁻¹) hc
-        rw [map_smul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-          map_one, Module.End.one_apply] at h
+        rw [map_smul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+          map_one, one_apply_eq_self] at h
         have hi : σ g⁻¹ y = c⁻¹ • y := by
           have ht := congrArg (fun w : V => c⁻¹ • w) h
           simpa only [smul_smul, inv_mul_cancel₀ hc0, one_smul] using ht
@@ -575,7 +575,7 @@ theorem eq_one_of_highest_of_sup_eq_top
   obtain ⟨d, hd⟩ := hscalar h
   apply LinearMap.ext
   intro v
-  simp only [hc, hd, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply,
+  simp only [hc, hd, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply,
     smul_smul]
   rw [mul_comm]
 
@@ -637,7 +637,7 @@ theorem naturalActor_mul_self
   intro v
   let E := coordinateMinusIsometry 4 K (by norm_num : 1 ≤ 4) b c
   change E.symm (matrixLinearIso s.val (E (E.symm (matrixLinearIso s.val (E v))))) = v
-  rw [E.apply_symm_apply, ← LinearEquiv.mul_apply, hS]
+  rw [E.apply_symm_apply, ← mul_apply_eq_comp, hS]
   exact E.symm_apply_apply v
 
 omit [Finite K] [CharP K 2] in
@@ -792,7 +792,7 @@ theorem exists_ne_one_extendScalars_endFieldRep :
     (CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.extendScalars_endFieldRep_eq_one_iff
       ρ k g).mp (hall g)
   exact ha1 (SmallO8mPerpPair.eq_one_of_commute_rep ρ a ha fun g w => by
-    rw [hρ, Module.End.one_apply, Module.End.one_apply])
+    rw [hρ, one_apply_eq_self, one_apply_eq_self])
 
 end Nontriviality
 

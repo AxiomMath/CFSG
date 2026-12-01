@@ -823,9 +823,10 @@ theorem CycCtx.rk_fixV_add_four_le (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (Mu
   have h2 := le_kq_iff.mp c.hyp.qhat.ge E hA hcub
   have hrkE : rk E = 2 := by
     unfold rk
+    simp only [Nat.padicValNat_def]
     rw [hcard]
     have : (4 : ℕ) = 2 ^ 2 := by norm_num
-    rw [this, padicValNat.prime_pow]
+    rw [this, Nat.multiplicity_prime_pow]
   unfold rAV at h2
   rw [hrkE] at h2
   have h3 : (4 : ℚ) ≤ (rkIdx (fixV E) : ℚ) := by

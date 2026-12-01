@@ -103,7 +103,7 @@ theorem odd_rank_one_catalog_quadratic_offender_forces_even_linear_natural_modul
   have hquad' : ∀ a ∈ B, ∀ b ∈ B, ∀ w, b.val (a.val w - w) = a.val w - w := by
     intro a ha b hb w
     have h := hquad a ha b hb w
-    simp only [LinearMap.sub_apply, Module.End.one_apply] at h
+    simp only [LinearMap.sub_apply, one_apply_eq_self] at h
     exact sub_eq_zero.mp h
   obtain ⟨hDT', hD3⟩ := not_le_sylow_two_of_card hp hp5 D hD T
   rcases CFSG.Quasithin.H13.NQTerm.odd_rank_one_catalog_three_free_sylow_product_model_restriction

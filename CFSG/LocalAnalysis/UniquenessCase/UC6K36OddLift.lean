@@ -36,9 +36,9 @@ omit [Finite G] in
 theorem conj_mem_centerOf {z : G} (hz : z ∈ centerOf L) (g : G) : g * z * g⁻¹ ∈ centerOf L := by
   rw [mem_centerOf] at hz ⊢
   obtain ⟨hzL, hzc⟩ := hz
-  refine ⟨Subgroup.Normal.conj_mem inferInstance z hzL g, fun y hy => ?_⟩
+  refine ⟨Subgroup.Normal.conj_mem z hzL g, fun y hy => ?_⟩
   have hy' : g⁻¹ * y * g ∈ L := by
-    simpa using Subgroup.Normal.conj_mem inferInstance y hy g⁻¹
+    simpa using Subgroup.Normal.conj_mem y hy g⁻¹
   have h1 := hzc _ hy'
   calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
     _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
@@ -48,7 +48,7 @@ instance centerOf_normal : (centerOf L).Normal := ⟨fun _ hz g => conj_mem_cent
 
 omit [Finite G] in
 theorem comm_mem {e y : G} (hy : y ∈ L) : e * y * e⁻¹ * y⁻¹ ∈ L :=
-  L.mul_mem (Subgroup.Normal.conj_mem inferInstance y hy e) (L.inv_mem hy)
+  L.mul_mem (Subgroup.Normal.conj_mem y hy e) (L.inv_mem hy)
 
 omit [L.Normal] [Finite G] in
 theorem comm_mul {e y y' : G} (hy : y ∈ L) (hy' : e * y' * e⁻¹ * y'⁻¹ ∈ centerOf L) :
@@ -117,7 +117,7 @@ theorem conj_mem_Kp {p : ℕ} {e e' y : G} (hee' : e * e' = e' * e) (hy : y ∈ 
               _ = e'⁻¹ * (e' * e⁻¹) := by rw [h1]
               _ = e⁻¹ := by group
           rw [h2]
-  refine ⟨Subgroup.Normal.conj_mem inferInstance y hyL e', ?_, n, ?_⟩
+  refine ⟨Subgroup.Normal.conj_mem y hyL e', ?_, n, ?_⟩
   · rw [hcomm]
     exact conj_mem_centerOf L hyZ e'
   · rw [hcomm, conj_pow, hn]
@@ -192,7 +192,7 @@ theorem nrm_conjHom (e : G) {x : G} (hx : x ∈ L) (hz : e * x * e⁻¹ * x⁻¹
   | zero => simp
   | succ n ih =>
     have hN : e * (e ^ n * x * (e ^ n)⁻¹ * x⁻¹) * e⁻¹ ∈ L :=
-      Subgroup.Normal.conj_mem inferInstance _ (comm_mem L (e := e ^ n) hx) e
+      Subgroup.Normal.conj_mem _ (comm_mem L (e := e ^ n) hx) e
     have hcN : (e * (e ^ n * x * (e ^ n)⁻¹ * x⁻¹) * e⁻¹) * (e * x * e⁻¹ * x⁻¹) =
         (e * x * e⁻¹ * x⁻¹) * (e * (e ^ n * x * (e ^ n)⁻¹ * x⁻¹) * e⁻¹) :=
       (mem_centerOf.1 hz).2 _ hN

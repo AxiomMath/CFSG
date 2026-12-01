@@ -377,7 +377,7 @@ private theorem repr_glRep_sub_one (g : adjointGroup τ K) (a b : Label τ) :
       ((g : ModGL τ K) : Module.End K (RootModule τ K)) (Finsupp.single b 1) a -
         (Finsupp.single b 1 : RootModule τ K) a := by
   simp only [Finsupp.coe_basisSingleOne, Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply,
-    LinearMap.sub_apply, Module.End.one_apply, glRep_apply, Finsupp.coe_sub, Pi.sub_apply]
+    LinearMap.sub_apply, one_apply_eq_self, glRep_apply, Finsupp.coe_sub, Pi.sub_apply]
 
 private theorem repr_glRep (g : adjointGroup τ K) (a b : Label τ) :
     Finsupp.basisSingleOne.repr (glRep (adjointGroup τ K) g (Finsupp.basisSingleOne b)) a =

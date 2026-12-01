@@ -346,7 +346,7 @@ public theorem pgl2_fullSplitTorus_centralizer_data
           simp [a, b, c, d, wGL, diagGL, ha0, hd0,
             Matrix.GeneralLinearGroup.scalar, Matrix.mul_apply,
             Matrix.vecMul, Fin.sum_univ_two, div_eq_mul_inv]
-        all_goals field_simp [b, hb_ne]
+        field_simp [b, hb_ne]
       let k : Kˣ := Units.mk0 (c / b) (div_ne_zero hc_ne hb_ne)
       have hmk' : Matrix.ProjGenLinGroup.mk A =
           w * torus k := by

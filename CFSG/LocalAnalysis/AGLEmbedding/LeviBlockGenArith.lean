@@ -17,8 +17,8 @@ open CFSG.ClassicalInvolution.RouteD.TWR (padicValNat_ordA padicValNat_ordTwiste
 theorem eq_of_padicValNat_two {x k e m : ℕ} (hk : padicValNat 2 x = k) (hx : x = 2 ^ e * m)
     (hm : m % 2 = 1) : k = e := by
   subst hx
-  rw [← hk, padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by omega), add_zero]
+  rw [← hk, Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (by positivity) (by omega),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by omega), add_zero]
 
 theorem two_le_two_pow_mul {e m : ℕ} (hm : m % 2 = 1) (he : 1 ≤ e) : 2 ≤ 2 ^ e * m :=
   calc 2 = 2 ^ 1 := rfl

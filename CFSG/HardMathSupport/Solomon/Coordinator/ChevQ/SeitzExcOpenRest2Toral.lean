@@ -225,7 +225,7 @@ theorem restrictE_pow_apply (hP : EStable E P) (x : E) (n : ℕ) (u : P) :
   induction n generalizing u with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, pow_succ, LinearEquiv.mul_apply, restrictE_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp, restrictE_apply]
 
 omit [FiniteDimensional K V] in
 theorem restrictE_commute (hP : EStable E P) (hcomm : ∀ x y : E, x * y = y * x) (x y : E) :
@@ -247,7 +247,7 @@ theorem isPiece_eq_zero_or_injective (hP : IsPiece Q E P) {f : Module.End K P}
     refine ⟨restrictE hP.eStable ⟨x, hx⟩ w, ?_, rfl⟩
     rw [SetLike.mem_coe, LinearMap.mem_ker] at hw ⊢
     have h2 := congrArg (fun g : Module.End K P => g w) (hf ⟨x, hx⟩).eq
-    simp only [Module.End.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [h2, hw, map_zero]
   rcases hP.minimal hNP hNst with h0 | h1
   · right
@@ -376,7 +376,7 @@ theorem isPiece_finrank_eq (hP : IsPiece Q E P) (hcomm : ∀ x y : E, x * y = y 
     | zero => intro s hs; simpa using hs
     | succ n ih =>
       intro s hs
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hS s hs)
   have hsimple : ∀ S : Submodule K P, (∀ s ∈ S, T s ∈ S) → S = ⊥ ∨ S = ⊤ := by
     intro S hS

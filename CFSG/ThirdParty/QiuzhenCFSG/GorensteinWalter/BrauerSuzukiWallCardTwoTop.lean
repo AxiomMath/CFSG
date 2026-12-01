@@ -64,9 +64,9 @@ public theorem
         rw [hGcard]
         rw [Nat.factorization_def _ Nat.prime_three]
         rw [show 12 = 4 * 3 by norm_num,
-          padicValNat.mul (by norm_num) (by norm_num),
-          padicValNat.eq_zero_of_not_dvd (by norm_num), padicValNat.self] <;>
-          norm_num
+          Nat.multiplicity_mul (by norm_num) (by norm_num),
+          multiplicity_eq_zero_of_not_dvd (by norm_num), Nat.multiplicity_self (by norm_num)]
+        norm_num
       let Osyl : Sylow 3 G := Sylow.ofCard O (by
         rw [hOthree, hfactor])
       let : Unique (Sylow 3 G) :=

@@ -89,7 +89,7 @@ public theorem pgl2_commutator_ne_bot_ne_top
     rintro _ ⟨g, hg, rfl⟩
     have hgdetUnit : Matrix.GeneralLinearGroup.det g = 1 :=
       MonoidHom.mem_ker.mp
-        (Abelianization.commutator_subset_ker Matrix.GeneralLinearGroup.det hg)
+        (Group.Abelianization.commutator_le_ker Matrix.GeneralLinearGroup.det hg)
     have hgdet : Matrix.det g.1 = 1 := by
       simpa using congrArg Units.val hgdetUnit
     let s : Matrix.SpecialLinearGroup (Fin 2) K := ⟨g.1, hgdet⟩

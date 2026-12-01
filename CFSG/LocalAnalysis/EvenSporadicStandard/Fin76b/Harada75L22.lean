@@ -191,7 +191,8 @@ theorem Cfg2.card_K_fix_le [Finite S] (hS : IsPGroup 2 S) (h : Cfg2 S E F z) {f 
     rfl
   have hDmem : ∀ k : S, k ∈ D ↔ (∀ e ∈ E, e * k = k * e) ∧ k * f = f * k := by
     intro k
-    rw [hD, Subgroup.mem_inf, hKmem, Subgroup.mem_centralizer_singleton_iff]
+    rw [hD, Subgroup.mem_inf, hKmem, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
   have hnormD : ∀ k ∈ D, f' * k * f'⁻¹ ∈ D := by
     intro k hk
     obtain ⟨hkK, hkf⟩ := (hDmem k).mp hk

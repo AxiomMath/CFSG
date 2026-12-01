@@ -54,7 +54,7 @@ theorem unLoc442Lie_of_std (hcen : Subgroup.center D = ⊥) {U : Subgroup C} {z 
   have hcentK : ∀ x : C, x ∈ Subgroup.centralizer ({t} : Set C) →
       lam x ∈ Subgroup.centralizer ({lam t} : Set ↥A.K) := fun x hx => by
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map lam
   have hfix : ∀ x ∈ Subgroup.centralizer ({lam t} : Set ↥A.K),
       MulAut.congr ε (x : MulAut D) t = t := fun x hx =>
     (lamK_mem_centralizer_iff hcen t x).1 hx
@@ -140,7 +140,8 @@ theorem unLoc442Lie_of_std (hcen : Subgroup.center D = ⊥) {U : Subgroup C} {z 
       rw [hlam, lamK_apply, ← map_mul, ← map_mul] at hy'
       have := iK_injective A hgen hcen hy'
       have h2 := congrArg ε this
-      simpa using h2
+      simp only [map_mul, MulEquiv.apply_symm_apply] at h2
+      exact h2
     exact hcommD (S.P_U (ε d) ⟨hmemU hd, hdt⟩ u hu)
 
 end Lift

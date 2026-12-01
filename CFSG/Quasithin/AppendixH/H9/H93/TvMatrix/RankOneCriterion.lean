@@ -43,7 +43,7 @@ theorem rk_commOn_V1n_zpowers_pairActN_eq_one_iff (A : GL (Fin n) (ZMod 2)) :
         exact pairN_sq x⟩
       obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (hG.to_subgroup W)
       unfold rk at hrk
-      rw [hm, padicValNat.prime_pow] at hrk
+      rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrk
       rw [hm, hrk]
       norm_num
     obtain ⟨y₀, hy₀, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥W)).mp hcard
@@ -115,7 +115,7 @@ theorem rk_commOn_V1n_zpowers_pairActN_eq_one_iff (A : GL (Fin n) (ZMod 2)) :
           exact pairVec_one.symm
         · rw [hsub, h, one_smul]
     unfold rk
-    rw [hcard]
-    exact padicValNat_self
+    rw [hcard, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
 
 end CFSG.ASVolI.ChH

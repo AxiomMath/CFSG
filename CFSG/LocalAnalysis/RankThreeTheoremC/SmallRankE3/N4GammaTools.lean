@@ -261,7 +261,7 @@ theorem n4_no_simple_section {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {X : Type}
       intro h k hh hk
       obtain ⟨hhD, hhY⟩ := Subgroup.mem_inf.mp hh
       exact Subgroup.mem_inf.mpr
-        ⟨Subgroup.Normal.conj_mem inferInstance h hhD k,
+        ⟨Subgroup.Normal.conj_mem h hhD k,
           Y.mul_mem (Y.mul_mem hk hhY) (Y.inv_mem hk)⟩
     have hKc : Nat.Coprime p (Nat.card (D ⊓ Y : Subgroup X)) :=
       n4_coprime_card_of_le_two hp2 hD inf_le_left

@@ -26,7 +26,7 @@ theorem eq_of_mul_inv_mem_center {L : Type} [Group L] (hL : commutator L = ⊤) 
           _ = σ a * a⁻¹ * (σ b * b⁻¹) := by
             have ha := Subgroup.mem_center_iff.mp (hσ b) (σ a * a⁻¹)
             rw [mul_assoc, ← ha]) }
-  have hker : commutator L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hL] at hker
   have h1 : f l = 1 := hker (Subgroup.mem_top l)
   have h2 : σ l * l⁻¹ = 1 := congrArg Subtype.val h1

@@ -60,7 +60,7 @@ theorem padicValNat_card_inf_le_one {F : Type*} [Field F] [Finite F] {K J : Subg
     have hdvd : Nat.card N' ∣ Nat.card O := Subgroup.card_dvd_of_le hle
     have : ¬ 2 ∣ Nat.card N' := fun h2 => (Nat.not_even_iff_odd.mpr hOodd)
       (even_iff_two_dvd.mpr (h2.trans hdvd))
-    rw [padicValNat.eq_zero_of_not_dvd this]
+    rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd this]
     exact Nat.zero_le _
   ·
     set φ : ↥N' →* ↥K ⧸ O := π.comp N'.subtype with hφ
@@ -87,8 +87,8 @@ theorem padicValNat_card_inf_le_one {F : Type*} [Field F] [Finite F] {K J : Subg
     have hmul := Subgroup.card_ker_mul_card_range φ
     have hker0 : Nat.card φ.ker ≠ 0 := Nat.card_pos.ne'
     have hrng0 : Nat.card φ.range ≠ 0 := Nat.card_pos.ne'
-    rw [← hmul, padicValNat.mul hker0 hrng0,
-      padicValNat.eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr hker |> fun h2 h3 =>
+    rw [← hmul, Nat.padicValNat_def, Nat.multiplicity_mul hker0 hrng0,
+      multiplicity_eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr hker |> fun h2 h3 =>
         h2 (even_iff_two_dvd.mpr h3)), zero_add]
     rcases (Nat.dvd_prime Nat.prime_two).mp hrng with h1 | h2
     · rw [h1]; simp

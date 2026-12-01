@@ -445,7 +445,7 @@ private theorem card_of_rk_two {A : Type} [CommGroup A] [Finite A] (hA : ∀ a :
   have hP : IsPGroup 2 W := fun w => ⟨1, Subtype.ext (by simpa using hA (w : A))⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hP
   unfold CFSG.Quasithin.rk at h
-  rw [hn, padicValNat.prime_pow] at h
+  rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   rw [hn, h]
   rfl
 
@@ -3461,7 +3461,7 @@ private theorem H52_T_rk (T : Subgroup (GL (Fin 3) (ZMod 2))) (p : V3)
     rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq, hset, Set.ncard_insert_of_notMem n1,
       Set.ncard_insert_of_notMem n2, Set.ncard_pair n3]
   unfold CFSG.Quasithin.rk
-  rw [hcard, show (4 : ℕ) = 2 ^ 2 from rfl, padicValNat.prime_pow]
+  rw [hcard, show (4 : ℕ) = 2 ^ 2 from rfl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem H52_part2 (T : Subgroup (GL (Fin 3) (ZMod 2))) (p : V3) (l : Submodule (ZMod 2) V3)
     (hyp : HypH5 T p l) : (Ucore ⊓ fixV (T.map gl3Act) =
@@ -4328,7 +4328,7 @@ private theorem H52seven_core (l : Submodule (ZMod 2) V3) (hl : IsLine l) (q : V
         · have hnA1 : v ∉ A1 := fun h => ((hmemA1 v).1 h).1 hvl
           have hnA2 : v ∉ A2 := fun h => ((hmemA2 v).1 h).2 hv0
           rw [ite_eq_right hvq, ite_eq_right hnA1, ite_eq_right hnA2, hv0, hf0]
-          all_goals simp
+          simp
         · have hvA2 : v ∈ A2 := (hmemA2 v).2 ⟨hvl, hv0⟩
           have hnA1 : v ∉ A1 := fun h => ((hmemA1 v).1 h).1 hvl
           rw [ite_eq_right hvq, ite_eq_right hnA1, ite_eq_left hvA2]
@@ -5178,7 +5178,7 @@ private theorem H52tr_M (c : GL (Fin 3) (ZMod 2)) (X : Subgroup (GL (Fin 3) (ZMo
 private theorem rk_eq_three_of_card {G : Type*} [Group G] {H : Subgroup G}
     (h : Nat.card H = 8) : CFSG.Quasithin.rk ↥H = 3 := by
   unfold CFSG.Quasithin.rk
-  rw [h, show (8 : ℕ) = 2 ^ 3 from rfl, padicValNat.prime_pow]
+  rw [h, show (8 : ℕ) = 2 ^ 3 from rfl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem hgl3c_inj (c : GL (Fin 3) (ZMod 2)) :
     Function.Injective (gl3Act c).toMonoidHom := fun _x _y h => (gl3Act c).injective h

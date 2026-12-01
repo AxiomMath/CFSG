@@ -359,7 +359,7 @@ theorem coordWt_weylPerm (i : Fin r) (c : Fin r ⊕ Fin r) :
 
 theorem weylPerm_mul_self (i : Fin r) : weylPerm (K := K) hr i * weylPerm (K := K) hr i = 1 := by
   refine Equiv.ext fun c => coordWt_injective ?_
-  rw [Equiv.Perm.mul_apply, coordWt_weylPerm, coordWt_weylPerm, ← LinearEquiv.mul_apply,
+  rw [Equiv.Perm.mul_apply, coordWt_weylPerm, coordWt_weylPerm, ← mul_apply_eq_comp,
     simpleRefl_mul_self hr]
   rfl
 

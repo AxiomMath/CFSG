@@ -54,10 +54,11 @@ theorem s6_three_elt (g : Wr2 (Equiv.Perm (Fin 5))) (h3 : g ^ 3 = 1) (h1 : g ≠
 
 theorem s6_card_perm_cent (c : Equiv.Perm (Fin 5)) (h3 : c ^ 3 = 1) (h1 : c ≠ 1) :
     Nat.card (centralizer ({c} : Set (Equiv.Perm (Fin 5)))) = 6 := by
+  classical
   have h := s6_cent3_card c h3 h1
   rw [Nat.card_congr (Equiv.subtypeEquivRight (fun p => mem_centralizer_singleton_iff)),
     Nat.card_eq_fintype_card, Fintype.card_subtype]
-  exact h
+  simpa only [commute_iff_eq] using h
 
 theorem s6_card_cent (c : Equiv.Perm (Fin 5)) (h3 : c ^ 3 = 1) (h1 : c ≠ 1) :
     Nat.card (centralizer ({base c c} : Set (Wr2 (Equiv.Perm (Fin 5))))) = 72 := by

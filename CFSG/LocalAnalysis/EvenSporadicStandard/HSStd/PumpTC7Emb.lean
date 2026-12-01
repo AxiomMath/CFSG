@@ -47,7 +47,7 @@ theorem card_centralizer_dvd {Γ H : Type*} [Group Γ] [Group H] (ρ : Γ →* H
     rintro _ ⟨c, hc, rfl⟩
     have hc' : c ∈ centralizer ({y} : Set Γ) := hc
     rw [mem_centralizer_singleton_iff] at hc' ⊢
-    rw [← map_mul, ← map_mul, hc']
+    exact hc'.map ρ
   rw [← Subgroup.card_map_of_injective hρ]
   exact Subgroup.card_dvd_of_le hle
 

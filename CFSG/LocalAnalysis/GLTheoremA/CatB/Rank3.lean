@@ -26,11 +26,11 @@ theorem add_self_vec (y : V) : y + y = 0 := by
     simp
   mul_mem' := by
     intro a b ha hb u hu
-    rw [map_mul, Module.End.mul_apply, hb u hu, ha u hu]
+    rw [map_mul, mul_apply_eq_comp, hb u hu, ha u hu]
   inv_mem' := by
     intro a ha u hu
     have h := congrArg (ρ a⁻¹) (ha u hu)
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h
     exact h.symm
 
 omit [Module.Finite (ZMod 2) V] in
@@ -48,7 +48,7 @@ omit [Module.Finite (ZMod 2) V] in
 theorem cube_apply (x : V) : ρ w (ρ w (ρ w x)) = x := by
   have h : ρ (w ^ 3) = 1 := by rw [hE3 w, map_one]
   have := congrArg (fun f : Module.End (ZMod 2) V => f x) h
-  simpa [pow_succ, map_mul, Module.End.mul_apply] using this
+  simpa [pow_succ, map_mul, mul_apply_eq_comp] using this
 
 @[expose] def Csub : Submodule (ZMod 2) V :=
   U ⊓ LinearMap.ker (ρ w - 1)
@@ -62,7 +62,7 @@ theorem mem_Csub {x : V} : x ∈ Csub ρ w U ↔ x ∈ U ∧ ρ w x = x := by
 
 omit [Module.Finite (ZMod 2) V] in
 theorem mem_Dsub {x : V} : x ∈ Dsub ρ w U ↔ x ∈ U ∧ ρ w (ρ w x) + ρ w x + x = 0 := by
-  simp [Dsub, Module.End.mul_apply]
+  simp [Dsub]
 
 include hE3 hU in
 omit [Module.Finite (ZMod 2) V] in
@@ -99,7 +99,7 @@ theorem Csub_add_Dsub : Csub ρ w U ⊔ Dsub ρ w U = U := by
 
 omit [Module.Finite (ZMod 2) V] in
 theorem comm_apply (e : E) (x : V) : ρ w (ρ e x) = ρ e (ρ w x) := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]
 
 include hU in
 omit [Module.Finite (ZMod 2) V] in
@@ -182,7 +182,7 @@ theorem eq_of_three (y z : E) (hy : Csub ρ y U = ⊥) (hz : Csub ρ z U = ⊥)
   have hBu : ρ z u ∈ U := hU z u hu
   have hBBu : ρ z (ρ z u) ∈ U := hU z _ hBu
   have h1 := sq_of_Csub_bot ρ hE3 (y * z) U hU hyz hu
-  simp only [map_mul, Module.End.mul_apply] at h1
+  simp only [map_mul, mul_apply_eq_comp] at h1
   have e1 : ρ y (ρ z (ρ y (ρ z u))) = ρ y (ρ y (ρ z (ρ z u))) := by
     rw [comm_apply ρ z y (ρ z u)]
   have e2 := sq_of_Csub_bot ρ hE3 y U hU hy hBBu
@@ -227,8 +227,8 @@ theorem index_fixSub_le [Finite E] (hE3 : ∀ e : E, e ^ 3 = 1)
         intro u hu
         have hzu : ρ z⁻¹ u ∈ U := hU z⁻¹ u hu
         have := h3 _ hzu
-        rw [map_mul, Module.End.mul_apply, this, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel,
-          map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, this, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
+          map_one, one_apply_eq_self]
       have hcard : Nat.card (E ⧸ fixSub ρ U) ≤ 3 := by
         have hsurj : Function.Surjective
             (fun i : Fin 3 => (QuotientGroup.mk (y ^ (i : ℕ)) : E ⧸ fixSub ρ U)) := by

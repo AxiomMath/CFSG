@@ -357,6 +357,7 @@ theorem card_centralizer_H_of_conj [Finite G] (h : HSSetting z V) {x : G} (hxH :
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
       have hcx : c * x' = x' * c :=
         Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hc))
+      show φ c * φ x' = φ x' * φ c
       rw [← map_mul, ← map_mul, hcx]
     · intro hπ
       obtain ⟨g, rfl⟩ := hφ π

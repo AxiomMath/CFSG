@@ -55,7 +55,7 @@ theorem dotBilin_transpose (M : Matrix κ κ k) (y x : κ → k) :
 
 theorem matRep_sub_one_apply (R : G →* Matrix κ κ k) (a : G) (y : κ → k) :
     ((matRep R a : Module.End k (κ → k)) - 1) y = (R a - 1).mulVec y := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, matRep_apply, Matrix.sub_mulVec,
+  rw [LinearMap.sub_apply, one_apply_eq_self, matRep_apply, Matrix.sub_mulVec,
     Matrix.one_mulVec]
 
 theorem dotBilin_sub_one (M : Matrix κ κ k) (y x : κ → k) :

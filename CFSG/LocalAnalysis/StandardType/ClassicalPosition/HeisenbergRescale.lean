@@ -31,10 +31,10 @@ theorem exists_rescaled_pair {F V : Type} [Field F] [IsAlgClosed F] [AddCommGrou
   have hcomm : (X : Module.End F V) * (Y : Module.End F V) =
       ζ • ((Y : Module.End F V) * (X : Module.End F V)) := by
     ext w
-    rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp]
     change X (Y w) = ζ • Y (X w)
     have h := hζ (Y (X w))
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply] at h
     exact h
   have hX0 : (X : Module.End F V) ≠ 0 := by
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
@@ -49,12 +49,12 @@ theorem exists_rescaled_pair {F V : Type} [Field F] [IsAlgClosed F] [AddCommGrou
   have hXpow : (X : Module.End F V) ^ p = c₀ • 1 := by
     rw [← heisRes_coe_pow X p]
     ext v
-    rw [LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.smul_apply, one_apply_eq_self]
     exact hc₀ v
   have hYpow : (Y : Module.End F V) ^ p = d₀ • 1 := by
     rw [← heisRes_coe_pow Y p]
     ext v
-    rw [LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.smul_apply, one_apply_eq_self]
     exact hd₀ v
   have hc₀ne : c₀ ≠ 0 := by
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
@@ -74,10 +74,10 @@ theorem exists_rescaled_pair {F V : Type} [Field F] [IsAlgClosed F] [AddCommGrou
     intro h1
     apply hnc
     ext w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have h := LinearMap.congr_fun hcomm w
     rw [h1, one_smul] at h
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     exact h
   have hsc : SemiconjBy (X : Module.End F V) (Y : Module.End F V)
       (ζ • (Y : Module.End F V)) := by

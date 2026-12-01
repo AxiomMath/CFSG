@@ -297,7 +297,7 @@ theorem three_torus_centralizer_quotient_of_data
       exact ⟨c, hcD, rfl⟩
     · intro q hq
       obtain ⟨v, hv, rfl⟩ := hq
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       have hvV : (v : G) ∈ V := hv

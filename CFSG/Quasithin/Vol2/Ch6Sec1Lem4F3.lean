@@ -248,7 +248,7 @@ theorem pgl2_inner_order_five614 (hK : IsOddPrimePower (Nat.card F)) (hcard : 3 
         exact Subgroup.zpow_mem_zpowers _ _
     rw [hN, Subgroup.mem_centralizer_singleton_iff] at hg₁N
     apply hCU _ _ hgy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg₁N]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hg₁N]
   refine ⟨fun e he hey => ?_, ?_⟩
   ·
     have hzez : e * z * e⁻¹ = z := by

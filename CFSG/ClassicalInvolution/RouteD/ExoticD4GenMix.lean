@@ -134,9 +134,9 @@ theorem eichler_mixed_mem (hY : fr₃.span = fr₁.perp) {G : Subgroup (V ≃ₗ
     Subgroup.mul_mem _ (omegaGrp_le_orthogonalGroup fr₁ hg₁Ω)
       (omegaGrp_le_orthogonalGroup fr₃ hg₃Ω)
   have e1 : (g₁ * g₃) s = s₁ := by
-    rw [LinearEquiv.mul_apply, omega_apply_of_mem_perp fr₃ hg₃Ω (mem_perp₃_of_mem_span₁ hY hs), hg₁]
+    rw [mul_apply_eq_comp, omega_apply_of_mem_perp fr₃ hg₃Ω (mem_perp₃_of_mem_span₁ hY hs), hg₁]
   have e2 : (g₁ * g₃) y = y₁ := by
-    rw [LinearEquiv.mul_apply, hg₃, omega_apply_of_mem_perp fr₁ hg₁Ω
+    rw [mul_apply_eq_comp, hg₃, omega_apply_of_mem_perp fr₁ hg₁Ω
       (mem_perp_of_mem_span₃ hY hy₁)]
   have h := eichler_conj hgO s y
   rw [e1, e2] at h

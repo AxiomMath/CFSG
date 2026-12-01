@@ -15,20 +15,21 @@ open CertificateChecks.KernelSporSch CFSG.Sporadic.He.Native
 open Matrix MulAction
 
 theorem lyt_mem_lyH
-    [LySeed] :
-    lyt ∈ lyH := by
-  rw [← F1.1]
-  exact lyt_fix
+    (hLySeed : LySeed) :
+    lyt hLySeed ∈ lyH hLySeed := by
+  have := hLySeed
+  rw [← (F1 hLySeed).1]
+  exact lyt_fix hLySeed
 
 theorem card_centralizer_t
-    [LySeed] :
-    Nat.card (Subgroup.centralizer ({⟨lyt, lyt_mem_lyH⟩} : Set lyH)) ≤ 14400 :=
-  card_centralizer_t_le F1.2.1.le lyt_mem_lyH
+    (hLySeed : LySeed) :
+    Nat.card (Subgroup.centralizer ({⟨lyt hLySeed, lyt_mem_lyH hLySeed⟩} : Set (lyH hLySeed))) ≤ 14400 :=
+  card_centralizer_t_le hLySeed (F1 hLySeed).2.1.le (lyt_mem_lyH hLySeed)
 
 theorem card_centralizer_yB
-    [LySeed] :
-    Nat.card (Subgroup.centralizer ({⟨lyYB, wordJ_mem _⟩} : Set lyH)) ≤ 720 :=
-  card_centralizer_yB_le F1.2.1.le lyt_mem_lyH
+    (hLySeed : LySeed) :
+    Nat.card (Subgroup.centralizer ({⟨lyYB hLySeed, wordJ_mem hLySeed _⟩} : Set (lyH hLySeed))) ≤ 720 :=
+  card_centralizer_yB_le hLySeed (F1 hLySeed).2.1.le (lyt_mem_lyH hLySeed)
 
 end CertificateChecks.KernelLy.Omega
 

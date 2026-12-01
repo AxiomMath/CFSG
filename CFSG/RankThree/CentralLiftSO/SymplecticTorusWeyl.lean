@@ -209,7 +209,7 @@ theorem ker_weylHom_le : (weylHom hS).ker ≤ (liftTorus π).subgroupOf (liftWey
     apply CFSG.LieType.RootSystem.weylAction_injective hA
     rw [map_one]
     refine LinearMap.ext fun v => CFSG.LieType.Universal.Symplectic.toStd_injective r ?_
-    rw [hact, hw, Module.End.one_apply]
+    rw [hact, hw, one_apply_eq_self]
     rfl
   have hsurj : Function.Surjective L := by
     have key : ∀ x (hx : x ∈ liftWeyl π),

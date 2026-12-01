@@ -41,43 +41,43 @@ theorem centralizer_le_torE (ht : t ∈ orthogonalGroup Q) (ht3 : t ^ 3 = 1) (h3
   have c₀_V₀ : ∀ v ∈ torV₀ t, c₀lm v = c v := by
     intro v hv
     change ((c : V →ₗ[k] V) * π + ((1 : V →ₗ[k] V) - π)) v = c v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₀ v hv, sub_self, add_zero]; rfl
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₀ v hv, sub_self, add_zero]; rfl
   have c₀_V₁ : ∀ v ∈ torV₁ t, c₀lm v = v := by
     intro v hv
     change ((c : V →ₗ[k] V) * π + ((1 : V →ₗ[k] V) - π)) v = v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₁ v hv, map_zero, zero_add, sub_zero]
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₁ v hv, map_zero, zero_add, sub_zero]
   have c₁_V₀ : ∀ v ∈ torV₀ t, c₁lm v = v := by
     intro v hv
     change (π + (c : V →ₗ[k] V) * ((1 : V →ₗ[k] V) - π)) v = v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₀ v hv, sub_self, map_zero, add_zero]
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₀ v hv, sub_self, map_zero, add_zero]
   have c₁_V₁ : ∀ v ∈ torV₁ t, c₁lm v = c v := by
     intro v hv
     change (π + (c : V →ₗ[k] V) * ((1 : V →ₗ[k] V) - π)) v = c v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₁ v hv, sub_zero, zero_add]; rfl
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₁ v hv, sub_zero, zero_add]; rfl
   have d₀_V₀ : ∀ v ∈ torV₀ t, d₀lm v = c⁻¹ v := by
     intro v hv
     change (((c⁻¹ : V ≃ₗ[k] V) : V →ₗ[k] V) * π + ((1 : V →ₗ[k] V) - π)) v = c⁻¹ v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₀ v hv, sub_self, add_zero]; rfl
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₀ v hv, sub_self, add_zero]; rfl
   have d₀_V₁ : ∀ v ∈ torV₁ t, d₀lm v = v := by
     intro v hv
     change (((c⁻¹ : V ≃ₗ[k] V) : V →ₗ[k] V) * π + ((1 : V →ₗ[k] V) - π)) v = v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₁ v hv, map_zero, zero_add, sub_zero]
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₁ v hv, map_zero, zero_add, sub_zero]
   have d₁_V₀ : ∀ v ∈ torV₀ t, d₁lm v = v := by
     intro v hv
     change (π + ((c⁻¹ : V ≃ₗ[k] V) : V →ₗ[k] V) * ((1 : V →ₗ[k] V) - π)) v = v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₀ v hv, sub_self, map_zero, add_zero]
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₀ v hv, sub_self, map_zero, add_zero]
   have d₁_V₁ : ∀ v ∈ torV₁ t, d₁lm v = c⁻¹ v := by
     intro v hv
     change (π + ((c⁻¹ : V ≃ₗ[k] V) : V →ₗ[k] V) * ((1 : V →ₗ[k] V) - π)) v = c⁻¹ v
-    rw [LinearMap.add_apply, Module.End.mul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hπ₁ v hv, sub_zero, zero_add]; rfl
+    rw [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply,
+      one_apply_eq_self, hπ₁ v hv, sub_zero, zero_add]; rfl
   have hcomp₀ : c₀lm.comp d₀lm = LinearMap.id := by
     apply LinearMap.ext_on_codisjoint hcompl.codisjoint
     · intro v hv
@@ -179,7 +179,7 @@ theorem centralizer_le_torE (ht : t ∈ orthogonalGroup Q) (ht3 : t ^ 3 = 1) (h3
         exact c₁_V₁ v hv
       have hctv : t (c v) = c (t v) := by
         have h := congrArg (fun e : V ≃ₗ[k] V => e v) hcomm
-        have h' : c (t v) = t (c v) := by simpa [LinearEquiv.mul_apply] using h
+        have h' : c (t v) = t (c v) := by simpa [mul_apply_eq_comp] using h
         exact h'.symm
       change c₁ (t v) = t (c₁ v)
       rw [hc₁tv, hc₁v, hctv]
@@ -344,7 +344,7 @@ theorem perfect_le_torP (ht : t ∈ orthogonalGroup Q) (ht3 : t ^ 3 = 1) (h3 : (
     have had : Commute a b' := torE₀_commute_torE₁ Q ht ht3 h3 hQ ha hb'
     have hcbd : Commute a' ⁅b, b'⁆ := torE₀_commute_torE₁ Q ht ht3 h3 hQ ha' hb'b
     have habd : Commute a ⁅b, b'⁆ := torE₀_commute_torE₁ Q ht ht3 h3 hQ ha hb'b
-    rw [TauCeti.commutatorElement_mul_mul_eq_mul_of_commute hbc had hcbd habd]
+    rw [TauCeti.commutatorElement_mul_mul_eq_mul_of_commute hbc had (hcbd.mul_left habd)]
     exact Subgroup.mul_mem_sup (Subgroup.commutator_mem_commutator ha ha')
       (Subgroup.commutator_mem_commutator hb hb')
   rwa [← hperf]

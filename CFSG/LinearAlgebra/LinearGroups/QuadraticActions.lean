@@ -18,8 +18,8 @@ section Quadratic
 
 theorem generalLinearGroup_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (x : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem generalLinearGroup_apply_inv_apply' (g : LinearMap.GeneralLinearGroup K V) (x : V) :
     (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x :=
@@ -115,11 +115,11 @@ theorem linear_p_extension (p : ℕ) [Fact p.Prime] [CharP K p] [FiniteDimension
   have hW2 : ∀ v, (u.1 : V →ₗ[K] V) v - v ∈ W := fun v => by
     have := congrArg (fun φ : LinearMap.GeneralLinearGroup K (V ⧸ W) =>
       (φ : (V ⧸ W) →ₗ[K] V ⧸ W) (Submodule.Quotient.mk v)) hk₂'
-    simp only [invariantQuotient_apply_mk, Units.val_one, Module.End.one_apply] at this
+    simp only [invariantQuotient_apply_mk, Units.val_one, one_apply_eq_self] at this
     exact (Submodule.Quotient.eq W).mp this
   have hsq : ((u.1 : V →ₗ[K] V) - 1) ^ 2 = 0 := by
     ext v
-    rw [sq, Module.End.mul_apply, LinearMap.zero_apply]
+    rw [sq, mul_apply_eq_comp, LinearMap.zero_apply]
     have := hW1 _ (hW2 v)
     simpa [sub_eq_zero] using this
   refine ⟨k₁ + k₂ + 1, Subtype.ext ?_⟩
@@ -153,13 +153,13 @@ theorem quadratic_elementary_quotient [Finite P] (α : MulAut P) (hα : N.map α
   have hstep : ∀ x : P, (quotientLinearMap p N α (le_comap_of_map_eq N hα) - 1)
       (Additive.ofMul (x : P ⧸ N)) = Additive.ofMul ((x⁻¹ * α x : P) : P ⧸ N) := by
     intro x
-    rw [LinearMap.sub_apply, Module.End.one_apply, quotientLinearMap_apply, ← ofMul_div]
+    rw [LinearMap.sub_apply, one_apply_eq_self, quotientLinearMap_apply, ← ofMul_div]
     congr 1
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, div_eq_mul_inv, mul_comm]
   ext v
   obtain ⟨u, hu⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   obtain rfl : v = Additive.ofMul (u : P ⧸ N) := by rw [hu]; rfl
-  rw [sq, Module.End.mul_apply, hstep, hstep, hfix, inv_mul_cancel, QuotientGroup.mk_one,
+  rw [sq, mul_apply_eq_comp, hstep, hstep, hfix, inv_mul_cancel, QuotientGroup.mk_one,
     ofMul_one, LinearMap.zero_apply]
 
 end ElementaryQuotient
@@ -194,7 +194,7 @@ omit [FiniteDimensional K V] in
 theorem apply_apply_of_quadratic {a : V →ₗ[K] V} (ha : (a - 1) ^ 2 = 0) (x : V) :
     a (a x) = (2 : K) • a x - x := by
   have := congrArg (fun φ : Module.End K V => φ x) ha
-  simp only [sq, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub,
+  simp only [sq, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, map_sub,
     LinearMap.zero_apply] at this
   linear_combination (norm := module) this
 
@@ -265,11 +265,11 @@ theorem exists_abelian_normalized_of_isSolvable {G : Type*} [Group G] (H : Subgr
     ∃ A : Subgroup G, A ≤ H ∧ A ≠ ⊥ ∧ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧
       ∀ g ∈ H, ∀ a ∈ A, g * a * g⁻¹ ∈ A := by
   classical
-  have hex : ∃ n, derivedSeries H n = ⊥ := Group.IsSolvable.solvable
+  have hex : ∃ n, Subgroup.derivedSeries H n = ⊥ := Group.IsSolvable.solvable
   have hm0 : Nat.find hex ≠ 0 := by
     intro h0
     have htop := Nat.find_spec hex
-    rw [h0, derivedSeries_zero] at htop
+    rw [h0, Subgroup.derivedSeries_zero] at htop
     apply hH
     rw [eq_bot_iff]
     intro g hg
@@ -277,18 +277,18 @@ theorem exists_abelian_normalized_of_isSolvable {G : Type*} [Group G] (H : Subgr
     rw [Subgroup.mem_bot] at this
     exact (Subgroup.mem_bot).mpr (congrArg Subtype.val this)
   obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hDk : derivedSeries H k ≠ ⊥ := Nat.find_min hex (by omega)
-  have hDk1 : derivedSeries H (k + 1) = ⊥ := by rw [← hk]; exact Nat.find_spec hex
-  refine ⟨(derivedSeries H k).map H.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
+  have hDk : Subgroup.derivedSeries H k ≠ ⊥ := Nat.find_min hex (by omega)
+  have hDk1 : Subgroup.derivedSeries H (k + 1) = ⊥ := by rw [← hk]; exact Nat.find_spec hex
+  refine ⟨(Subgroup.derivedSeries H k).map H.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective]
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    have hab : ⁅a, b⁆ ∈ derivedSeries H (k + 1) := by
-      rw [derivedSeries_succ]
+    have hab : ⁅a, b⁆ ∈ Subgroup.derivedSeries H (k + 1) := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_mem_commutator ha hb
     rw [hDk1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hab
     exact congrArg Subtype.val hab
   · rintro g hg _ ⟨a, ha, rfl⟩
-    exact ⟨⟨g, hg⟩ * a * ⟨g, hg⟩⁻¹, (derivedSeries_normal H k).conj_mem a ha ⟨g, hg⟩, rfl⟩
+    exact ⟨⟨g, hg⟩ * a * ⟨g, hg⟩⁻¹, (Subgroup.derivedSeries_normal H k).conj_mem a ha ⟨g, hg⟩, rfl⟩
 
 theorem perm_eq_one_of_pow_prime_pow {α : Type*} [Finite α] (hα : Nat.card α = 4) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) {σ : Equiv.Perm α} {k : ℕ} (hσ : σ ^ p ^ k = 1) : σ = 1 := by

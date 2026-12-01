@@ -19,7 +19,7 @@ theorem a5_card (e : ↥K ≃* alternatingGroup (Fin 5)) : Nat.card ↥K = 60 :=
   decide
 
 theorem a5_simple (e : ↥K ≃* alternatingGroup (Fin 5)) : IsSimpleGroup ↥K :=
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   MulEquiv.isSimpleGroup e
 
 theorem a5_nonab (e : ↥K ≃* alternatingGroup (Fin 5)) : ∃ a b : ↥K, a * b ≠ b * a := by

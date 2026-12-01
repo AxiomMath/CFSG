@@ -114,23 +114,23 @@ theorem le_of_oddCoreOf_le {M H : Subgroup G} (hMA : IsAStar M)
     rwa [Sylow.coe_mapSurjective] at h
   have hEb : componentLayerOf (⊤ : Subgroup (M ⧸ Q)) ≤ E'.map π := by
     obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq M
-    have : Group.IsPerfect (derivedSeries M n) :=
-      Subgroup.isPerfect_iff.mpr (by rw [← derivedSeries_succ, hn])
-    have hDE : derivedSeries M n ≤ E' := by
-      have h := le_ker_of_isPerfect (derivedSeries M n) (QuotientGroup.mk' E')
+    have : Group.IsPerfect (Subgroup.derivedSeries M n) :=
+      Subgroup.isPerfect_iff.mpr (by rw [← Subgroup.derivedSeries_succ, hn])
+    have hDE : Subgroup.derivedSeries M n ≤ E' := by
+      have h := le_ker_of_isPerfect (Subgroup.derivedSeries M n) (QuotientGroup.mk' E')
       rwa [QuotientGroup.ker_mk'] at h
     have : Group.IsPerfect (componentLayerOf (⊤ : Subgroup (M ⧸ Q))) :=
       componentLayerOf_isPerfect _
-    have hle : ∀ k, componentLayerOf (⊤ : Subgroup (M ⧸ Q)) ≤ derivedSeries (M ⧸ Q) k := by
+    have hle : ∀ k, componentLayerOf (⊤ : Subgroup (M ⧸ Q)) ≤ Subgroup.derivedSeries (M ⧸ Q) k := by
       intro k
       induction k with
       | zero => exact le_top
       | succ k ih =>
-        rw [derivedSeries_succ, ← Subgroup.commutator_eq_self
+        rw [Subgroup.derivedSeries_succ, ← Subgroup.commutator_eq_self
           (H := componentLayerOf (⊤ : Subgroup (M ⧸ Q)))]
         exact Subgroup.commutator_mono ih ih
-    calc componentLayerOf (⊤ : Subgroup (M ⧸ Q)) ≤ derivedSeries (M ⧸ Q) n := hle n
-      _ = (derivedSeries M n).map π := (map_derivedSeries_eq hπs n).symm
+    calc componentLayerOf (⊤ : Subgroup (M ⧸ Q)) ≤ Subgroup.derivedSeries (M ⧸ Q) n := hle n
+      _ = (Subgroup.derivedSeries M n).map π := (Subgroup.map_derivedSeries_eq hπs n).symm
       _ ≤ E'.map π := Subgroup.map_mono hDE
   have hOstar : oStar M ≤ ((T' : Subgroup M) ⊔ E') ⊔ Q := by
     have h1 : generalizedFittingSubgroupOf (⊤ : Subgroup (M ⧸ Q)) ≤

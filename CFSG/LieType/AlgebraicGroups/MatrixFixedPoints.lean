@@ -46,35 +46,35 @@ theorem matrixInnerCoordinate_cube (M : Subgroup (ModGL τ k)) (a : ModGL τ k)
     (fixedHopfIdeal (MatrixComponents.coordinateHopf M) σ)).hom.hom
   let e := MatrixComponents.coordinatePointsMulEquiv M hM
   refine ((M.subtype.comp e.toMonoidHom).comp
-    (TauCeti.AlgHom.mapDomain (A := k) q)).codRestrict
+    (BialgHom.mapDomain (A := k) q)).codRestrict
       (M ⊓ Subgroup.centralizer {a}) ?_
   intro x
   have hx := fixedCoordinate_point_fixed (MatrixComponents.coordinateHopf M) σ x
   have heval := innerCoordinate_on_points (M.map (modGLPoint τ k).toMonoidHom)
-    (modGLPoint τ k a) (matrixInnerCoordinate_mem M a ha) (TauCeti.AlgHom.mapDomain q x)
-  have hpoint : modGLPoint τ k (e (TauCeti.AlgHom.mapDomain q x) : ModGL τ k) =
-      toConv ((TauCeti.AlgHom.mapDomain q x).ofConv.comp
+    (modGLPoint τ k a) (matrixInnerCoordinate_mem M a ha) (BialgHom.mapDomain q x)
+  have hpoint : modGLPoint τ k (e (BialgHom.mapDomain q x) : ModGL τ k) =
+      toConv ((BialgHom.mapDomain q x).ofConv.comp
         (Ideal.Quotient.mkₐ k (subgroupIdeal (M.map (modGLPoint τ k).toMonoidHom)))) := by
     have he := coe_mapQuotientPointsEquiv (modGLPoint τ k) M
       (MatrixComponents.pointsZero_subgroupIdeal_map_modGLPoint M hM)
-      (TauCeti.AlgHom.mapDomain q x)
-    have he' : (e (TauCeti.AlgHom.mapDomain q x) : ModGL τ k) =
-        (modGLPoint τ k).symm (toConv ((TauCeti.AlgHom.mapDomain q x).ofConv.comp
+      (BialgHom.mapDomain q x)
+    have he' : (e (BialgHom.mapDomain q x) : ModGL τ k) =
+        (modGLPoint τ k).symm (toConv ((BialgHom.mapDomain q x).ofConv.comp
           (Ideal.Quotient.mkₐ k (subgroupIdeal (M.map (modGLPoint τ k).toMonoidHom))))) := by
       dsimp [e, MatrixComponents.coordinatePointsMulEquiv]
       exact he
     rw [he', MulEquiv.apply_symm_apply]
-  refine ⟨(e (TauCeti.AlgHom.mapDomain q x)).property, ?_⟩
-  change (e (TauCeti.AlgHom.mapDomain q x) : ModGL τ k) ∈ Subgroup.centralizer {a}
+  refine ⟨(e (BialgHom.mapDomain q x)).property, ?_⟩
+  change (e (BialgHom.mapDomain q x) : ModGL τ k) ∈ Subgroup.centralizer {a}
   rw [Subgroup.mem_centralizer_singleton_iff]
   apply (modGLPoint τ k).injective
   rw [map_mul, map_mul, hpoint]
   have h := congrArg (fun p => toConv (p.comp
       (Ideal.Quotient.mkₐ k (subgroupIdeal (M.map (modGLPoint τ k).toMonoidHom)))))
     (congrArg ofConv hx)
-  change toConv ((TauCeti.AlgHom.mapDomain
+  change toConv ((BialgHom.mapDomain
       (innerCoordinate (M.map (modGLPoint τ k).toMonoidHom) (modGLPoint τ k a)
-        (matrixInnerCoordinate_mem M a ha)) (TauCeti.AlgHom.mapDomain q x)).ofConv.comp
+        (matrixInnerCoordinate_mem M a ha)) (BialgHom.mapDomain q x)).ofConv.comp
       (Ideal.Quotient.mkₐ k (subgroupIdeal (M.map (modGLPoint τ k).toMonoidHom)))) = _ at h
   rw [heval, toConv_ofConv] at h
   have h' := congrArg (fun g => g * modGLPoint τ k a) h
@@ -88,7 +88,7 @@ theorem matrixFixedPointsHom_apply (M : Subgroup (ModGL τ k))
       (CommAlgCat.of k k)) :
     (matrixFixedPointsHom M hM a ha x : ModGL τ k) =
       MatrixComponents.coordinatePointsMulEquiv M hM
-        (TauCeti.AlgHom.mapDomain
+        (BialgHom.mapDomain
           (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient (MatrixComponents.coordinateHopf M)
             (fixedHopfIdeal (MatrixComponents.coordinateHopf M) (matrixInnerCoordinate M a ha))).hom.hom x) := rfl
 
@@ -105,7 +105,7 @@ theorem matrixFixedPointsHom_bijective (M : Subgroup (ModGL τ k))
     apply TauCeti.CommHopfAlgCat.quotientPointsHom_injective
       (MatrixComponents.coordinateHopf M).obj (fixedHopfIdeal (MatrixComponents.coordinateHopf M) σ)
       (CommAlgCat.of k k)
-    change TauCeti.AlgHom.mapDomain q x = TauCeti.AlgHom.mapDomain q y
+    change BialgHom.mapDomain q x = BialgHom.mapDomain q y
     apply e.injective
     apply Subtype.ext
     have h := congrArg Subtype.val hxy
@@ -115,8 +115,8 @@ theorem matrixFixedPointsHom_bijective (M : Subgroup (ModGL τ k))
   · intro g
     let gM : M := ⟨g, g.property.1⟩
     let x := e.symm gM
-    have hxrange : x ∈ (TauCeti.AlgHom.mapDomain q).range := by
-      change x ∈ (TauCeti.AlgHom.mapDomain
+    have hxrange : x ∈ (BialgHom.mapDomain q).range := by
+      change x ∈ (BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient (MatrixComponents.coordinateHopf M)
           (fixedHopfIdeal (MatrixComponents.coordinateHopf M) σ)).hom.hom).range
       change x ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup
@@ -124,7 +124,7 @@ theorem matrixFixedPointsHom_bijective (M : Subgroup (ModGL τ k))
         (fixedHopfIdeal (MatrixComponents.coordinateHopf M) σ) (CommAlgCat.of k k)
       apply (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff _ _ _ x).2
       intro h hh
-      have hfix : TauCeti.AlgHom.mapDomain σ x = x := by
+      have hfix : BialgHom.mapDomain σ x = x := by
         have hxe : e x = gM := e.apply_symm_apply gM
         apply e.injective
         apply Subtype.ext
@@ -135,14 +135,14 @@ theorem matrixFixedPointsHom_bijective (M : Subgroup (ModGL τ k))
               (subgroupIdeal (M.map (modGLPoint τ k).toMonoidHom)))) := by
           rw [MatrixComponents.coordinatePointsMulEquiv_coe,
             MulEquiv.apply_symm_apply]
-        have hyPoint : modGLPoint τ k (e (TauCeti.AlgHom.mapDomain σ x) : ModGL τ k) =
-            toConv ((TauCeti.AlgHom.mapDomain σ x).ofConv.comp
+        have hyPoint : modGLPoint τ k (e (BialgHom.mapDomain σ x) : ModGL τ k) =
+            toConv ((BialgHom.mapDomain σ x).ofConv.comp
               (Ideal.Quotient.mkₐ k (subgroupIdeal (M.map (modGLPoint τ k).toMonoidHom)))) := by
           rw [MatrixComponents.coordinatePointsMulEquiv_coe,
             MulEquiv.apply_symm_apply]
         apply (modGLPoint τ k).injective
         rw [hyPoint]
-        change toConv ((TauCeti.AlgHom.mapDomain (innerCoordinate
+        change toConv ((BialgHom.mapDomain (innerCoordinate
           (M.map (modGLPoint τ k).toMonoidHom) (modGLPoint τ k a)
           (matrixInnerCoordinate_mem M a ha)) x).ofConv.comp _) = _
         rw [heval, toConv_ofConv, ← hxpoint, hxe]
@@ -155,13 +155,16 @@ theorem matrixFixedPointsHom_bijective (M : Subgroup (ModGL τ k))
         change (TauCeti.HopfIdeal.equalizer σ (BialgHom.id k _)).toIdeal ≤ _
         apply (TauCeti.HopfIdeal.equalizer_le_ker_iff _).2
         intro a
-        exact congrArg (fun f => f.ofConv a) hfix
+        show x.ofConv (σ a) = x.ofConv a
+        have h := congrArg (fun f => f.ofConv a) hfix
+        rw [BialgHom.mapDomain_apply_apply] at h
+        simpa only [BialgHom.coe_id, id_eq] using h
       exact hkill (TauCeti.HopfIdeal.mem_toIdeal.mpr hh)
     obtain ⟨y, hy⟩ := hxrange
     refine ⟨y, ?_⟩
     apply Subtype.ext
     rw [matrixFixedPointsHom_apply]
-    change (e (TauCeti.AlgHom.mapDomain q y) : ModGL τ k) = g
+    change (e (BialgHom.mapDomain q y) : ModGL τ k) = g
     rw [hy]
     exact congrArg Subtype.val (e.apply_symm_apply gM)
 

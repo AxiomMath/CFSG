@@ -29,18 +29,18 @@ theorem coe_ctuEmbed_elt_difference {p p' : Fin N} (hpp : p ≠ p') (c : K) :
   ext a b
   obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a
   obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b
-  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.sub_apply, Matrix.add_apply, single_apply,
-    single_apply, one_apply]
+  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.sub_apply, Matrix.add_apply, Matrix.single_apply,
+    Matrix.single_apply, Matrix.one_apply]
   simp only [(ctuCoord N ε).injective.eq_iff]
   rcases w with u | i <;> rcases w' with v | j
-  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, one_apply]
-    simp only [E, Matrix.sub_apply, single_apply, Sum.inl.injEq, smul_eq_mul]
+  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
+    simp only [E, Matrix.sub_apply, Matrix.single_apply, Sum.inl.injEq, smul_eq_mul]
     split_ifs <;> simp_all [sub_eq_add_neg]
   · rw [fromBlocks_apply₁₂, Matrix.zero_apply]
     simp
   · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
     simp
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp
 
 theorem ctuEmbed_elt_difference_eq_rootHom (hσ : ∀ c, σ (σ c) = c) {p p' : Fin N}

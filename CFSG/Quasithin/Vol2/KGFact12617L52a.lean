@@ -82,7 +82,7 @@ theorem zpowers_stable {x : ↥SLF} (hx : orderOf x = 5) {W : Submodule F (Fin 5
     | zero => intro v hv; simpa using hv
     | succ n ih =>
       intro v hv
-      rw [pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, map_mul, mul_apply_eq_comp]
       exact ih _ (hW v hv)
   intro g hg v hv
   have hfin : IsOfFinOrder x := orderOf_pos_iff.1 (by rw [hx]; norm_num)
@@ -104,12 +104,12 @@ theorem mem_fix_zpowers_iff {x : ↥SLF} {v : Fin 5 → F} :
         intro n
         induction n with
         | zero => simp
-        | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, hv, ih]
+        | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hv, ih]
       rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
       · rw [zpow_natCast, h1]
       · rw [zpow_neg, zpow_natCast]
         conv_lhs => rw [← h1 n]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hk, sub_self, fixFlag_zero]
     exact Submodule.zero_mem _
 
@@ -131,7 +131,7 @@ theorem finrank_fix_orderOf_five [Finite F] (hF : Nat.card F = 2) {x : ↥SLF}
       refine LinearMap.ext fun v => ?_
       have hv : v ∈ fixFlag ρ (Subgroup.zpowers x) 1 := htop ▸ Submodule.mem_top
       rw [mem_fix_zpowers_iff] at hv
-      rw [hv, Module.End.one_apply]
+      rw [hv, one_apply_eq_self]
     rw [hx1, orderOf_one] at hx
     norm_num at hx
   unfold Nat.ModEq at h
@@ -182,15 +182,15 @@ theorem eq_one_of_commute_orderOf_five [Finite F] (hF : Nat.card F = 2) {x t : �
   have : CharP F 2 := charP_of_card_eq_prime (by rw [← hF, Nat.card_eq_fintype_card])
   set f : Module.End F (Fin 5 → F) := ρ t - 1 with hf
   have hxt : ∀ v, ρ x (ρ t v) = ρ t (ρ x v) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, hc, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hc, map_mul, mul_apply_eq_comp]
   have hDx : ∀ v ∈ LinearMap.ker f, ρ x v ∈ LinearMap.ker f := by
     intro v hv
-    rw [LinearMap.mem_ker, hf, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+    rw [LinearMap.mem_ker, hf, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
     rw [← hxt, hv]
   have hC1 := finrank_fix_orderOf_five hF hx
   have hCD : fixFlag ρ (Subgroup.zpowers x) 1 ≤ LinearMap.ker f := by
     intro v hv
-    rw [LinearMap.mem_ker, hf, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, hf, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     by_cases hv0 : v = 0
     · rw [hv0, map_zero]
     have htv : ρ t v ∈ fixFlag ρ (Subgroup.zpowers x) 1 := by
@@ -200,16 +200,16 @@ theorem eq_one_of_commute_orderOf_five [Finite F] (hF : Nat.card F = 2) {x t : �
       intro h0
       apply hv0
       have := congrArg (ρ t) h0
-      rwa [map_zero, ← Module.End.mul_apply, ← map_mul, ← sq, ht, map_one,
-        Module.End.one_apply] at this
+      rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, ← sq, ht, map_one,
+        one_apply_eq_self] at this
     exact eq_of_finrank_eq_one hF hC1 htv hv htv0 hv0
   have h2 : ∀ w : Fin 5 → F, w + w = 0 := fun w => by
     ext i
     exact CharTwo.add_self_eq_zero _
   have hff : ∀ v, f (f v) = 0 := by
     intro v
-    simp only [hf, LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    rw [← Module.End.mul_apply (ρ t) (ρ t), ← map_mul, ← sq, ht, map_one, Module.End.one_apply]
+    simp only [hf, LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    rw [← mul_apply_eq_comp (ρ t) (ρ t), ← map_mul, ← sq, ht, map_one, one_apply_eq_self]
     calc v - ρ t v - (ρ t v - v) = (v + v) - (ρ t v + ρ t v) := by abel
       _ = 0 := by rw [h2, h2, sub_self]
   have hrk : LinearMap.range f ≤ LinearMap.ker f := by
@@ -229,8 +229,8 @@ theorem eq_one_of_commute_orderOf_five [Finite F] (hF : Nat.card F = 2) {x t : �
     rw [map_one]
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ LinearMap.ker f := htop ▸ Submodule.mem_top
-    rw [LinearMap.mem_ker, hf, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-    rw [hv, Module.End.one_apply]
+    rw [LinearMap.mem_ker, hf, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+    rw [hv, one_apply_eq_self]
 
 theorem finrank_fix_cases [Finite F] (hF : Nat.card F = 2) {x : ↥SLF} (hx : orderOf x = 5)
     {U : Subgroup ↥SLF} (hU : U ≠ ⊥) (hU2 : IsPGroup 2 ↥U)
@@ -262,7 +262,7 @@ theorem finrank_fix_cases [Finite F] (hF : Nat.card F = 2) {x : ↥SLF} (hx : or
     have hv : v ∈ fixFlag ρ U 1 := htop ▸ Submodule.mem_top
     have h := (mem_fixFlag_succ ρ (k := 0)).1 hv u hu
     rw [fixFlag_zero, Submodule.mem_bot, sub_eq_zero] at h
-    rw [h, Module.End.one_apply]
+    rw [h, one_apply_eq_self]
   have h0 : finrank F ↥(fixFlag ρ U 1) ≠ 0 := fun h => hne (Submodule.finrank_eq_zero.1 h)
   have h5 : finrank F ↥(fixFlag ρ U 1) ≠ 5 := fun h =>
     htop (Submodule.eq_top_of_finrank_eq (h.trans finrank_v5.symm))
@@ -369,9 +369,9 @@ theorem commSp_stable {U : Subgroup ↥SLF} {g : ↥SLF} (hg : g ∈ Subgroup.no
     refine Submodule.subset_span ⟨g * u * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg u).mp hu,
       ρ g v, ?_⟩
     have hgg : ∀ y, ρ g⁻¹ (ρ g y) = y := fun y => by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     have h : ρ (g * u * g⁻¹) (ρ g v) = ρ g (ρ u v) := by
-      simp only [map_mul, Module.End.mul_apply, hgg]
+      simp only [map_mul, mul_apply_eq_comp, hgg]
     rw [map_sub, h]
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb

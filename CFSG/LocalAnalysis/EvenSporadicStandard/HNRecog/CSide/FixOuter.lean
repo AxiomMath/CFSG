@@ -15,20 +15,20 @@ namespace CFSG.EvenSporadicStandard.HNRecog.CSide
 open Subgroup Module CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.HNRecog
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem cSide_card_fix_outer [Finite C] (hC : AschbacherHyp C Q) {τ : C} (hτ : τ ∉ commutator C)
     (hτ2 : τ ^ 2 ∈ Q) :
-    Nat.card {v : Additive (Abelianization Q) // conjLinEquiv hQn τ v = v} = 2 ^ 4 := by
+    Nat.card {v : Additive (Group.Abelianization Q) // conjLinEquiv hQn τ v = v} = 2 ^ 4 := by
   classical
   have : Finite Q := hC.plus.finite
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
   have hb : conjLinEquiv hQn τ * conjLinEquiv hQn τ = 1 := by
     rw [← map_mul, ← pow_two]
     exact conjLinEquiv_eq_one_of_mem hτ2
-  have hV : finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+  have hV : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     simpa using hC.plus.finrank_quotient
   obtain ⟨t, ht⟩ := hC.exists_isOuterInvolution
   have hfree := hC.exists_free_involution ht
@@ -110,19 +110,19 @@ theorem cSide_card_fix_outer [Finite C] (hC : AschbacherHyp C Q) {τ : C} (hτ :
       Swap.transport (conjLinEquiv hQn (l : C)).symm (conjLinEquiv hQn t) := by
     rw [hC_eq]
     ext v
-    simp [Swap.transport_apply, LinearEquiv.mul_apply, LinearEquiv.symm_symm]
+    simp [Swap.transport_apply, LinearEquiv.symm_symm]
   have hfr : finrank (ZMod 2) (LinearMap.range
-        ((conjLinEquiv hQn τ : Additive (Abelianization Q) →ₗ[ZMod 2]
-          Additive (Abelianization Q)) + 1)) =
+        ((conjLinEquiv hQn τ : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+          Additive (Group.Abelianization Q)) + 1)) =
       finrank (ZMod 2) (LinearMap.range
-        ((conjLinEquiv hQn t : Additive (Abelianization Q) →ₗ[ZMod 2]
-          Additive (Abelianization Q)) + 1)) := by
-    have hB : (conjLinEquiv hQn τ : Additive (Abelianization Q) →ₗ[ZMod 2]
-          Additive (Abelianization Q)) =
+        ((conjLinEquiv hQn t : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+          Additive (Group.Abelianization Q)) + 1)) := by
+    have hB : (conjLinEquiv hQn τ : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+          Additive (Group.Abelianization Q)) =
         (Swap.transport (conjLinEquiv hQn (l : C)).symm (conjLinEquiv hQn t) :
-          Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q)) :=
-      congrArg (fun f : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q) =>
-        (f : Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q))) hEq
+          Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q)) :=
+      congrArg (fun f : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q) =>
+        (f : Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q))) hEq
     rw [hB]
     exact Swap.finrank_range_transport (conjLinEquiv hQn (l : C)).symm (conjLinEquiv hQn t)
   exact cSide_card_fix_of_free hV (conjLinEquiv hQn τ) hb (by rw [hfr]; exact hfree)

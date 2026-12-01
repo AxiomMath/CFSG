@@ -144,7 +144,7 @@ theorem commutator_eq_bot_of_card_prime {Y R : Subgroup Q} (hRY : R ≤ Y)
   let _ : CommGroup (MulAut N) := (IsCyclic.mulAutMulEquiv N).toMonoidHom.commGroupOfInjective
     (IsCyclic.mulAutMulEquiv N).injective
   have hker : commutator Y ≤ (MulAut.conjNormal (H := N)).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   rw [hYp.commutator_eq_top] at hker
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro r hr

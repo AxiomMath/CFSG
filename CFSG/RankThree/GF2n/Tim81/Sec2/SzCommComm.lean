@@ -56,11 +56,11 @@ private theorem mem_fixedSub_closure_three (ρ : Representation F G V) (x y z : 
       · exact hz
     · simp
     · intro p q _ _ hp hq
-      rw [map_mul, Module.End.mul_apply, hq, hp]
+      rw [map_mul, mul_apply_eq_comp, hq, hp]
     · intro p _ hp
       have h1 : ρ p⁻¹ (ρ p w) = ρ p⁻¹ w := by rw [hp]
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply] at h1
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self] at h1
       exact h1.symm
 
 private theorem fixedSub_top_eq_bot (ρ : Representation F G V) [Fact ρ.IsIrreducible]

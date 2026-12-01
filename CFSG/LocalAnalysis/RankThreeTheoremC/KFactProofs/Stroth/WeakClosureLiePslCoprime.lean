@@ -39,7 +39,7 @@ theorem wcOn_projSL_of_not_dvd_sub_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
   · subst hr0
     refine WCOn.of_factorization_le_one ?_
     rw [hord]
-    simp
+    simp [Nat.padicValNat_def]
   have hrpos : 0 < r := Nat.pos_of_ne_zero hr0
   have : NeZero e := ⟨he.ne'⟩
   have : Fact (ringChar F).Prime := ⟨CharP.char_is_prime F _⟩
@@ -65,7 +65,7 @@ theorem wcOn_projSL_of_not_dvd_sub_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     exact hNP.wcOn_statedProj
   · push Not at hrp
     have hv : (Nat.card (StatedProj (StatedSL n F))).factorization p = a * r := by
-      rw [hord, padicValNat.eq_zero_of_not_dvd, add_zero]
+      rw [hord, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd, add_zero]
       intro hdvd'
       have := (Nat.Prime.dvd_factorial hp).1 hdvd'
       omega

@@ -82,7 +82,7 @@ theorem t200_eAction_mem_CSc₁ (hE : dD.EAction e)
     ∃ (v : Torus (StrothTypeIndex.t200 m).k) (l k : Bool),
       y = dD.ofTorus v * dD.d8 false false l * bpow e k := by
   obtain ⟨hyS, hyC⟩ := Subgroup.mem_inf.mp hy
-  have hyc := Subgroup.mem_centralizer_singleton_iff.mp hyC
+  have hyc := (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
   obtain ⟨v, i, j, l, k, rfl⟩ := hE.mem_sup_zpowers_iff.mp hyS
   cases k
   · simp only [Stroth42Core.bpow, Bool.false_eq_true, ↓reduceIte, mul_one] at hyc

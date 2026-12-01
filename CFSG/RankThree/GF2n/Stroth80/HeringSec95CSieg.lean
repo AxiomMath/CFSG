@@ -68,7 +68,7 @@ theorem Siegel.form_mul (g h : Γ) {e e' : E} (he : B b₀ e = 0) (he' : B b₀ 
   have e1 : α (g * h) e' - e' = (α g e' - e') + (α h e' - e') +
       (α g (α h e' - e') - (α h e' - e')) := by
     rw [map_mul]
-    simp only [LinearEquiv.mul_apply, map_sub]
+    simp only [mul_apply_eq_comp, map_sub]
     abel
   have h1 : B e (α g (α h e' - e') - (α h e' - e')) = 0 := by
     rw [hS.form_symm hQ g e _]
@@ -263,7 +263,7 @@ theorem Siegel.sub_mul (g h : Γ) {u : E} (hu : u ∈ U) :
     α (g * h) u - u = (α g u - u) + (α h u - u) := by
   obtain ⟨c, hc⟩ := hS.act h u hu
   rw [map_mul]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hc, map_add, map_smul, hS.fix g]
   abel
 

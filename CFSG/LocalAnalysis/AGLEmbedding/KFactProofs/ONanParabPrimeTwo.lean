@@ -469,9 +469,11 @@ theorem openCone_pair_subset {i j : Fin D.rank} (hij : i ≠ j) (hAij : D.cartan
         ring)).1
       exact one_ne_zero this
     have hprop := (RootSystem.ofCartan D.isFiniteType D.divisible).proportional _ hεr _ hδ hnot
-    rcases hprop with h | h | h | h | h | h <;>
-    · have := congrFun h i
-      simp [pair_apply_left hij] at this; try omega
+    rcases hprop with h | h | h | h | h | h
+    all_goals
+      have := congrFun h i
+      simp [pair_apply_left hij] at this
+    all_goals omega
   · have : b = 1 ∨ b = 2 := by omega
     rcases this with rfl | rfl
     · exact Or.inl (by simp)

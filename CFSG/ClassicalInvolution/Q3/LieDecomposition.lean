@@ -296,7 +296,8 @@ theorem omegaFreeAt_or_isOddLieComponent3_or_isM11_le_join (h0 : ModelClauseZero
       have hnt : Nontrivial ↥(D.Q i) := by
         by_contra hcon
         rw [not_nontrivial_iff_subsingleton] at hcon
-        have : Subsingleton (↥(D.Q i) ⧸ Subgroup.center ↥(D.Q i)) := inferInstance
+        have : Subsingleton (↥(D.Q i) ⧸ Subgroup.center ↥(D.Q i)) :=
+          Quotient.instSubsingletonQuotient _
         exact (not_nontrivial_iff_subsingleton.mpr this) hsimple.toNontrivial
       have := hsolv
       exact (Group.IsSolvable.commutator_lt_top_of_nontrivial _).ne hq.1

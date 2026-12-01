@@ -46,8 +46,8 @@ theorem mem_orthogonalGroup_iff_codeForm (g : Matrix (Fin 24) (Fin 24) ℚ) :
   ext i j
   have hij := h (Pi.single i 1) (Pi.single j 1)
   rw [codeForm_eq_dotProduct, codeForm_eq_dotProduct, single_one_vecMul, single_one_vecMul,
-    div_left_inj' (by norm_num)] at hij
-  rw [mul_apply, one_apply]
+    div_left_inj₀ (by norm_num)] at hij
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [transpose_apply]
   rw [single_dotProduct, one_mul, Pi.single_apply] at hij
   rw [← hij]
@@ -189,12 +189,12 @@ theorem modTwoEnd_mk (g : latticeO) (u : codeLatticeSubgroup allOnes_mem_C) :
 theorem modTwoEnd_mul (g k : latticeO) : modTwoEnd (g * k) = modTwoEnd k * modTwoEnd g := by
   refine LinearMap.ext fun x => ?_
   induction x using Submodule.Quotient.induction_on with
-  | H u => rw [Module.End.mul_apply, modTwoEnd_mk, modTwoEnd_mk, modTwoEnd_mk, latHom_mul]
+  | H u => rw [mul_apply_eq_comp, modTwoEnd_mk, modTwoEnd_mk, modTwoEnd_mk, latHom_mul]
 
 theorem modTwoEnd_one : modTwoEnd 1 = 1 := by
   refine LinearMap.ext fun x => ?_
   induction x using Submodule.Quotient.induction_on with
-  | H u => rw [modTwoEnd_mk, latHom_one, Module.End.one_apply]
+  | H u => rw [modTwoEnd_mk, latHom_one, one_apply_eq_self]
 
 @[expose] def modTwoUnit (g : latticeO) :
     LinearMap.GeneralLinearGroup (ZMod 2) (codeLatticeModTwo C allOnes_mem_C) :=
@@ -279,9 +279,9 @@ theorem eq_smul_one_of_lam {g : Matrix (Fin 24) (Fin 24) ℚ} {c : ℚ}
       intro k
       rw [hN, hΛ, of_apply, of_apply, ratVec_lam]
       by_cases hi : i = k <;> by_cases hj : j = k <;> simp [hi, hj] <;> norm_num
-    rw [mul_apply, Finset.sum_congr rfl fun k _ => e k, Finset.sum_add_distrib,
+    rw [Matrix.mul_apply, Finset.sum_congr rfl fun k _ => e k, Finset.sum_add_distrib,
       Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-      Finset.sum_ite_eq, Finset.sum_ite_eq, Finset.sum_ite_eq, one_apply]
+      Finset.sum_ite_eq, Finset.sum_ite_eq, Finset.sum_ite_eq, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij
       simp
@@ -316,7 +316,7 @@ theorem mat_eq_one_or_neg_one_of_modTwoEnd {g : latticeO} (h : modTwoEnd g = 1) 
       rw [classOf_of_mem (latVec_spec g (lam_mem i)).1, classOf_of_mem (lam_mem i)]
       have := LinearMap.congr_fun h
         (Submodule.Quotient.mk (⟨lam i, lam_mem i⟩ : codeLatticeSubgroup allOnes_mem_C))
-      rw [modTwoEnd_mk, Module.End.one_apply] at this
+      rw [modTwoEnd_mk, one_apply_eq_self] at this
       exact this
     exact (classOf_eq_iff (lam_mem_minVecs i) (latVec_mem_minVecs g (lam_mem_minVecs i))).1
       hc.symm
@@ -358,7 +358,7 @@ theorem modTwoEnd_eq_one_of_mat {g : latticeO} (h : mat g = 1 ∨ mat g = -1) :
   refine LinearMap.ext fun x => ?_
   induction x using Submodule.Quotient.induction_on with
   | H u =>
-    rw [modTwoEnd_mk, Module.End.one_apply]
+    rw [modTwoEnd_mk, one_apply_eq_self]
     rcases h with h | h
     · congr 1
       apply Subtype.ext
@@ -409,7 +409,7 @@ theorem eq_one_or_eq_neg_one_of_classOf {g : Matrix (Fin 24) (Fin 24) ℚ} (hg :
   refine mat_eq_one_or_neg_one_of_modTwoEnd (g := mkO g hg hL) (LinearMap.ext fun x => ?_)
   induction x using Submodule.Quotient.induction_on with
   | H u =>
-    rw [modTwoEnd_mk, Module.End.one_apply]
+    rw [modTwoEnd_mk, one_apply_eq_self]
     have hs := latVec_spec (mkO g hg hL) u.2
     have h1 := htriv u _ u.2 hs.2
     rwa [classOf_of_mem hs.1, classOf_of_mem u.2] at h1

@@ -111,10 +111,12 @@ theorem ModelB.congr (e : X ≃* Y) {ψ : MulAut X} (hM : ModelB X ψ) :
   · rw [← map_pow, ht2, map_one]
   · rintro _ ⟨j, hj, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (htJ hj)
-    rw [Subgroup.mem_centralizer_singleton_iff, hfe, ← map_mul, ← map_mul, h1]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact h1.map e
   · rintro _ ⟨a, ha, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (htA ha)
-    rw [Subgroup.mem_centralizer_singleton_iff, hfe, ← map_mul, ← map_mul, h1]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact h1.map e
   · rw [hψ'e, hψt]
 
 end Congr

@@ -519,7 +519,7 @@ theorem ofLinearEquiv_transvection_pow_apply {f : Module.Dual R W} {v : W} (h : 
   induction m generalizing y with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Units.val_mul, Module.End.mul_apply, ih]
+    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, ih]
     change LinearEquiv.transvection h y + ((m : R) * f (LinearEquiv.transvection h y)) • v = _
     rw [LinearEquiv.transvection.apply, map_add, map_smul, h, smul_eq_mul, mul_zero, add_zero]
     push_cast
@@ -1214,7 +1214,7 @@ theorem transCenter_pair_uni (S : SpPlaneSetup ℓ f p r K Ahat) (D : SpPlaneDec
     have h2 : spEnd g₂ u₀ = u₀ := hg₂fix u₀ (fun c hc => horth u₀ hu₀ c hc)
     have h1 : spEnd g₁ y' = y' := hg₁fix y' (fun c hc => horth' y' hy' c hc)
     have := hmix.map ((spUniSpan Ahat).mul_mem hg₁ hg₂)
-    rwa [spEnd_mul, Module.End.mul_apply, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
+    rwa [spEnd_mul, mul_apply_eq_comp, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
 
 theorem uniClosure_spPlane_five (S : SpPlaneSetup ℓ f p r K Ahat) (hℓ2 : ℓ ≠ 2) :
     spUniSpan Ahat = ⊤ := by
@@ -5423,7 +5423,7 @@ theorem twE6InndiagUniGeneration_aux (K : Type) [Field K] [Finite K] (σ : K ≃
     have hs_symm : ∀ v, s.symm v =
         ((t₀⁻¹ : ModGL (TwTag K σ hσ) K) : Module.End K (RootModule (TwTag K σ hσ) K)) v := by
       intro v
-      rw [LinearEquiv.symm_apply_eq, hs_apply, ← Module.End.mul_apply, ← Units.val_mul,
+      rw [LinearEquiv.symm_apply_eq, hs_apply, ← mul_apply_eq_comp, ← Units.val_mul,
         mul_inv_cancel, Units.val_one, Module.End.one_eq_id, LinearMap.id_apply]
     have hs_eq : ∀ g : ModGL (TwTag K σ hσ) K, semilinearConjUnit s g = t₀ * g * t₀⁻¹ := by
       intro g
@@ -5431,7 +5431,7 @@ theorem twE6InndiagUniGeneration_aux (K : Type) [Field K] [Finite K] (σ : K ≃
       apply LinearMap.ext
       intro v
       rw [coe_semilinearConjUnit, semilinearConj_apply, hs_symm, hs_apply, Units.val_mul,
-        Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+        Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hsC : ∀ g : ModGL (TwTag K σ hσ) K,
         semilinearConjUnit s g ∈
             (RootWeightDatum.fixed TwistTag.E6 σ hσ : RootWeightDatum K).group ↔

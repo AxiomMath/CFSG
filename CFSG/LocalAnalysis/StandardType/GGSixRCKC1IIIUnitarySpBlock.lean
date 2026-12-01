@@ -70,12 +70,12 @@ theorem sp_pCore_centralizer_of_fix_kernel
   have hcore := CFSG.ClassicalGroups.AlternatingCentralizer.pCoreOf_centralizer_le_centralizer_of_fix_kernel
     B pairedSympForm_isAlt hnd (η r) hr' hAlt' (V.map η.toMonoidHom) hFix'
   have hmap : (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({r} : Set (StatedSp n F)))).map η.toMonoidHom =
-      CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (TauCeti.BilinForm.isometryGroup B))) := by
+      CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (LinearMap.BilinForm.isometryGroup B))) := by
     rw [← CFSG.GroupTheory.map_pCoreOf_mulEquiv, CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv,
       Set.image_singleton]
     simp only [MulEquiv.coe_toMonoidHom]
   intro y hy
-  have hy' : η y ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (TauCeti.BilinForm.isometryGroup B))) := by
+  have hy' : η y ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (LinearMap.BilinForm.isometryGroup B))) := by
     rw [← hmap]
     exact Subgroup.mem_map_of_mem η.toMonoidHom hy
   have hyc := hcore hy'
@@ -86,7 +86,7 @@ theorem sp_pCore_centralizer_of_fix_kernel
 
 theorem k2At_of_unitary_linear_embedding_sp
     {m n : ℕ} (hm : 4 ≤ m)
-    [Algebra (GaloisField 2 1) SUF]
+    (hA : Algebra (GaloisField 2 1) SUF)
     (ι : SUG m →* StatedSp n (GaloisField 2 1))
     (E : (Fin m → SUF) →ₗ[GaloisField 2 1] ((Fin n ⊕ Fin n) → GaloisField 2 1))
     (hE : Function.Injective E)
@@ -175,7 +175,7 @@ theorem k2At_of_shortAt_selfDualTwo_sp_block
   have hSub : (⟨r, hrJ⟩ : J) = rJ := Subtype.ext hr.symm
   have hRank' : (mat SUσ m (η ⟨r, hrJ⟩) - 1).rank = 2 := by
     simpa only [hSub] using hRank
-  have hK2 := k2At_of_unitary_linear_embedding_sp hm ι E hE C hAct hFix hSplit hAlt
+  have hK2 := k2At_of_unitary_linear_embedding_sp hm A ι E hE C hAct hFix hSplit hAlt
     hFour' hCore' hRank'
   have hV : ((V.subgroupOf J).map η.toMonoidHom).map ι = V := by
     rw [Subgroup.map_map]

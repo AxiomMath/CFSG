@@ -21,10 +21,9 @@ private theorem triD4Line_map_centralizer_singleton {G H : Type*} [Group G] [Gro
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    simpa using congrArg φ h
+    simpa using h.map φ
   · intro h
-    apply φ.injective
-    simpa using h
+    simpa using h.map φ.symm
 
 private theorem triD4Line_card_commutator_centralizer {G H : Type*} [Group G] [Group H]
     (φ : G ≃* H) (z : G) :

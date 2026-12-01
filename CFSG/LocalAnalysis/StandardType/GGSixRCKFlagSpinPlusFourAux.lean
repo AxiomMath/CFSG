@@ -58,7 +58,7 @@ private lemma rckSP4_E2_apply (h2 : (2 : K) = 0) (v : Fin 2 ⊕ Fin 2 → K) :
   rcases x with i | i <;> fin_cases i <;>
     simp [rckSP4_E2, rckSP4_E, rckSP4_vec, Spin.polar_quadPlus, Spin.quadPlus_apply,
       Fin.sum_univ_two]
-  all_goals try abel_nf
+  all_goals abel_nf
   · linear_combination - (v (Sum.inl 0) + v (Sum.inl 1) + v (Sum.inr 1)) * h2
 
 private lemma rckSP4_E3_apply (h2 : (2 : K) = 0) (v : Fin 2 ⊕ Fin 2 → K) :
@@ -81,7 +81,7 @@ private lemma rckSP4_coord_E1 (h2 : (2 : K) = 0) (v : Fin 2 ⊕ Fin 2 → K) :
     simp [rckSP4_coord, rckSP4_symm_zero, rckSP4_symm_one, rckSP4_symm_two,
       rckSP4_symm_three, rckSP4_E1_apply h2, rckSP4_vec, Matrix.mulVec, dotProduct,
       Fin.sum_univ_four]
-  all_goals abel_nf
+  abel_nf
 
 private lemma rckSP4_coord_E2 (h2 : (2 : K) = 0) (v : Fin 2 ⊕ Fin 2 → K) :
     rckSP4_coord (rckSP4_E2 v) = rckSP4_C2 *ᵥ rckSP4_coord v := by

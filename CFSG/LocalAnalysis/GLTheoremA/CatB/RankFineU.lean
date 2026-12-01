@@ -242,7 +242,7 @@ theorem rankFine_unitary (m : ℕ) (hm : 2 ≤ m) (hm3 : Nat.Coprime m 3)
       simp only [scalRep_apply]
       exact trForm_smul m a x y)
     (fun a g => LinearMap.ext fun x => by
-      simp [glRepZ_apply, scalRep_apply, Matrix.mulVec_smul, Module.End.mul_apply])
+      simp [glRepZ_apply, scalRep_apply, Matrix.mulVec_smul])
     hfaith hcomm (fun e he => hE.2 e he) hT hN hTne
   rw [finrank_pi_K4, K4_card_units] at h
   have h2 : 2 * m / 2 - 1 = (m - 2) + 1 := by omega

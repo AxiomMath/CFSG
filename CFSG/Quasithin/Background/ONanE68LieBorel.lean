@@ -80,9 +80,9 @@ theorem isSolvable_of_comm_le_pGroup {A N : Subgroup G} (hNA : N ≤ A) (hN : Is
     (hc : ∀ x ∈ A, ∀ y ∈ A, x * y * x⁻¹ * y⁻¹ ∈ N) : Group.IsSolvable ↥A := by
   have hN' : IsPGroup 2 (N.subgroupOf A) := hN.of_equiv (Subgroup.subgroupOfEquivOfLe hNA).symm
   have : Group.IsNilpotent (N.subgroupOf A) := hN'.isNilpotent
-  have hker : (Abelianization.of : ↥A →* Abelianization ↥A).ker ≤
+  have hker : (Group.Abelianization.of : ↥A →* Group.Abelianization ↥A).ker ≤
       (N.subgroupOf A).subtype.range := by
-    rw [Abelianization.ker_of, Subgroup.range_subtype, commutator_def, Subgroup.commutator_le]
+    rw [Group.Abelianization.ker_of, Subgroup.range_subtype, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     exact Subgroup.mem_subgroupOf.2 (hc x x.2 y y.2)
   exact Group.isSolvable_of_ker_le_range _ _ hker

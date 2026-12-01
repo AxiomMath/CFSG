@@ -83,7 +83,7 @@ theorem nrm_σL (c : K × K) : nrm (σL K c) = nrm c := by
   linear_combination (c.2 * c.2 + c.1 * c.2) * (add_self_K (1 : K))
 
 theorem zL_pow_three : (zL K) ^ 3 = 1 :=
-  LinearEquiv.ext fun c => by simpa [pow_succ, LinearEquiv.mul_apply] using zL_three c
+  LinearEquiv.ext fun c => by simpa [pow_succ, mul_apply_eq_comp] using zL_three c
 
 @[expose] def zpow (a : ZMod 3) : (K × K) ≃ₗ[K] (K × K) := (zL K) ^ a.val
 
@@ -105,21 +105,21 @@ theorem zpow_add (a b : ZMod 3) : (zpow (a + b) : (K × K) ≃ₗ[K] (K × K)) =
   rw [zpow, zpow, zpow, ← pow_add, ZMod.val_add, ← pow_eq_pow_mod _ zL_pow_three]
 
 theorem zpow_apply_add (a b : ZMod 3) (c : K × K) : zpow (a + b) c = zpow a (zpow b c) := by
-  rw [zpow_add, LinearEquiv.mul_apply]
+  rw [zpow_add, mul_apply_eq_comp]
 
 theorem nrm_zpow (a : ZMod 3) (c : K × K) : nrm (zpow a c) = nrm c := by
   rcases zpow_val_cases (K := K) a with ⟨-, h⟩ | h | h <;> rw [h]
   · rfl
   · exact nrm_zL c
-  · rw [LinearEquiv.mul_apply, nrm_zL, nrm_zL]
+  · rw [mul_apply_eq_comp, nrm_zL, nrm_zL]
 
 theorem σL_zL_pow (k : ℕ) (c : K × K) :
     σL K (((zL K) ^ k) c) = ((zL K) ^ (2 * k)) (σL K c) := by
   induction k generalizing c with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih, σL_zL, show 2 * (k + 1) = 2 * k + 1 + 1 by ring,
-      pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, σL_zL, show 2 * (k + 1) = 2 * k + 1 + 1 by ring,
+      pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem σL_zpow (a : ZMod 3) (c : K × K) : σL K (zpow a c) = zpow (-a) (σL K c) := by
   have key : (2 * a.val) % 3 = (-a).val % 3 := by
@@ -143,7 +143,7 @@ theorem eq_zero_of_zpow_eq (a : ZMod 3) (ha : a ≠ 0) (c : K × K) (h : zpow a 
     ext
     · exact hc1
     · exact hc2
-  · rw [h2, LinearEquiv.mul_apply, zL_apply, zL_apply] at h
+  · rw [h2, mul_apply_eq_comp, zL_apply, zL_apply] at h
     have e1 := congrArg Prod.fst h
     have e2 := congrArg Prod.snd h
     simp only at e1 e2
@@ -225,7 +225,7 @@ theorem pow_comb {y : V ≃ₗ[K] V} {u w : V} (hyu : y u = w) (hyw : y w = u + 
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, y_comb hyu hyw, pow_succ', LinearEquiv.mul_apply,
+    rw [pow_succ', mul_apply_eq_comp, ih, y_comb hyu hyw, pow_succ', mul_apply_eq_comp,
       zL_apply]
 
 theorem exists_coord (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)

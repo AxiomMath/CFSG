@@ -103,7 +103,7 @@ theorem cl24_odd_E6_explicit
       have hsolv : Group.IsSolvable (twistedFixedGroup TwistTag.E6 K σ.toRingHom ⧸
           (graphFixedRootGroup TwistTag.E6 K σ.toRingHom).subgroupOf
             (twistedFixedGroup TwistTag.E6 K σ.toRingHom)) := by
-        have : Group.IsSolvable (Abelianization (twistedFixedGroup TwistTag.E6 K σ.toRingHom)) :=
+        have : Group.IsSolvable (Group.Abelianization (twistedFixedGroup TwistTag.E6 K σ.toRingHom)) :=
           inferInstance
         exact Group.isSolvable_of_surjective
           (f := (QuotientGroup.quotientMulEquivOfEq hJsub.symm).toMonoidHom)

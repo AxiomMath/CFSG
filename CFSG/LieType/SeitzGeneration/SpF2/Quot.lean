@@ -61,16 +61,16 @@ theorem Frame.decomp (h : Frame e f r₀) {z : Fin r ⊕ Fin r → K} (hz : z �
 
 private theorem spEnd_inv_apply_spEnd (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
     spEnd g⁻¹ (spEnd g y) = y := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
 
 @[expose] noncomputable def tripleStab (e f r₀ : Fin r ⊕ Fin r → K) : Subgroup (StatedSp r K) where
   carrier := {g | spEnd g r₀ = r₀ ∧ (tripleSpan e f r₀).map (spEnd g) = tripleSpan e f r₀}
   mul_mem' := by
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
-    exact ⟨by rw [spEnd_mul, Module.End.mul_apply, hb, ha], by
+    exact ⟨by rw [spEnd_mul, mul_apply_eq_comp, hb, ha], by
       rw [spEnd_mul, Module.End.mul_eq_comp, Submodule.map_comp, hb', ha']⟩
   one_mem' := by
-    exact ⟨by rw [spEnd_one, Module.End.one_apply], by
+    exact ⟨by rw [spEnd_one, one_apply_eq_self], by
       rw [spEnd_one, Module.End.one_eq_id, Submodule.map_id]⟩
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
@@ -136,7 +136,7 @@ private theorem det_quotMat (h : Frame e f r₀) {g : StatedSp r K} (hg : g ∈ 
   linear_combination -key
 
 private theorem quotMat_one (h : Frame e f r₀) : quotMat e f 1 = 1 := by
-  rw [quotMat, spEnd_one, Module.End.one_apply, Module.End.one_apply, h.ef,
+  rw [quotMat, spEnd_one, one_apply_eq_self, one_apply_eq_self, h.ef,
     spForm_isAlt.self_eq_zero, spForm_isAlt.self_eq_zero, Matrix.one_fin_two]
 
 private theorem quotMat_mul (h : Frame e f r₀) {g g' : StatedSp r K}
@@ -144,7 +144,7 @@ private theorem quotMat_mul (h : Frame e f r₀) {g g' : StatedSp r K}
     quotMat e f (g * g') = quotMat e f g * quotMat e f g' := by
   have he := spEnd_mem_tripleSpan hg' left_mem_tripleSpan
   have hf := spEnd_mem_tripleSpan hg' mid_mem_tripleSpan
-  simp only [quotMat, spEnd_mul, Module.End.mul_apply]
+  simp only [quotMat, spEnd_mul, mul_apply_eq_comp]
   rw [Matrix.mul_fin_two, h.spForm_spEnd_f hg he, h.spForm_spEnd_f hg hf, h.spForm_e_spEnd hg he,
     h.spForm_e_spEnd hg hf]
 

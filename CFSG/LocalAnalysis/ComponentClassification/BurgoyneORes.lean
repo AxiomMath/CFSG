@@ -123,7 +123,8 @@ abbrev kronI (n : ℕ) : Matrix (Fin n) (Fin n) K →+* Matrix (Fin (2 * n)) (Fi
 
 theorem kronI_apply (n : ℕ) (X : Matrix (Fin n) (Fin n) K) (i k : Fin n) (j l : Fin 2) :
     kronI K n X (pairEquiv n (i, j)) (pairEquiv n (k, l)) = if j = l then X i k else 0 := by
-  rw [resMat_apply, Algebra.algebraMap_eq_smul_one, Matrix.smul_apply, one_apply, smul_eq_mul]
+  rw [resMat_apply, Algebra.algebraMap_eq_smul_one, Matrix.smul_apply, Matrix.one_apply,
+    smul_eq_mul]
   split_ifs <;> simp
 
 theorem resMat_map_algebraMap {R : Type*} [Semiring R] [Algebra K R]

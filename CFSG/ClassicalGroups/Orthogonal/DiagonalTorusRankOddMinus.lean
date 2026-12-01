@@ -106,11 +106,11 @@ theorem reflect_mul_reflect_eq_diagGL {Q : QuadraticForm F (ι → F)} {e f : ι
   have hcomp_e : (reflect Q (Pi.single e 1 + Pi.single f 1) *
         reflect Q (Pi.single e 1 + (t : F) • Pi.single f 1)) (Pi.single e 1) =
       (t : F) • Pi.single e 1 := by
-    rw [LinearEquiv.mul_apply, hbe, map_neg, map_smul, haf, smul_neg, neg_neg]
+    rw [mul_apply_eq_comp, hbe, map_neg, map_smul, haf, smul_neg, neg_neg]
   have hcomp_f : (reflect Q (Pi.single e 1 + Pi.single f 1) *
         reflect Q (Pi.single e 1 + (t : F) • Pi.single f 1)) (Pi.single f 1) =
       ((t⁻¹ : Fˣ) : F) • Pi.single f 1 := by
-    rw [LinearEquiv.mul_apply, hbf, map_neg, map_smul, hae, smul_neg, neg_neg, one_div,
+    rw [mul_apply_eq_comp, hbf, map_neg, map_smul, hae, smul_neg, neg_neg, one_div,
       Units.val_inv_eq_inv_val]
   have hcomp_other : ∀ k, k ≠ e → k ≠ f →
       (reflect Q (Pi.single e 1 + Pi.single f 1) *
@@ -121,7 +121,7 @@ theorem reflect_mul_reflect_eq_diagGL {Q : QuadraticForm F (ι → F)} {e f : ι
       rw [hp1 k, ite_eq_right hke, ite_eq_right hkf]
     have hp2k : polar Q (Pi.single e 1 + (t : F) • Pi.single f 1) (Pi.single k 1) = 0 := by
       rw [hp2 k, ite_eq_right hke, ite_eq_right hkf]
-    rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hp2k,
+    rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hp2k,
       reflect_apply_of_polar_eq_zero hp1k]
   have hrhs_e : toLinEquiv ι F (TauCeti.diagGL c) (Pi.single e 1) =
       (t : F) • Pi.single e 1 := by

@@ -116,7 +116,8 @@ theorem comm_Vn_zpowers_le_centralizer {δ : Geo H M} {a : G} (ha : a ∈ stab �
   · have h' : g * v⁻¹ * g⁻¹ = v⁻¹ := by
       have := congrArg (fun t => t⁻¹) h
       simpa [mul_assoc] using this
-    rw [e, h', mul_inv_cancel, one_mul, mul_one]
+    rw [e, h', mul_inv_cancel]
+    exact Commute.one_left a
   · have h' : g * v⁻¹ * g⁻¹ = (a * v * a⁻¹)⁻¹ := by
       rw [← h]; group
     rw [e, h', hinv _ hu]

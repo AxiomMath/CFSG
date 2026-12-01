@@ -150,14 +150,15 @@ theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2
   have hm0 : r - 1 ≠ 0 := by omega
   have hp0 : r + 1 ≠ 0 := by omega
   have h30 : r ^ 3 ≠ 0 := pow_ne_zero 3 hr0
-  set a := padicValNat 2 (r - 1) with ha
-  set b := padicValNat 2 (r + 1) with hb
-  have ha1 : 1 ≤ a := one_le_padicValNat_of_dvd hm0 hm2
-  have hb1 : 1 ≤ b := one_le_padicValNat_of_dvd hp0 hp2
-  have e1 : padicValNat 2 ((r - 1) * (r + 1)) = a + b := padicValNat.mul hm0 hp0
-  have hv : padicValNat 2 (r ^ 2 - 1) = a + b := by rw [sq_sub_one_eq, e1]
-  have hr3odd : padicValNat 2 (r ^ 3) = 0 :=
-    padicValNat.eq_zero_of_not_dvd fun h => by
+  set a := multiplicity 2 (r - 1) with ha
+  set b := multiplicity 2 (r + 1) with hb
+  have ha1 : 1 ≤ a := one_le_multiplicity_of_dvd hm0 hm2
+  have hb1 : 1 ≤ b := one_le_multiplicity_of_dvd hp0 hp2
+  have e1 : multiplicity 2 ((r - 1) * (r + 1)) = a + b := Nat.multiplicity_mul hm0 hp0
+  have hv : padicValNat 2 (r ^ 2 - 1) = a + b := by
+    rw [Nat.padicValNat_def, sq_sub_one_eq, e1]
+  have hr3odd : multiplicity 2 (r ^ 3) = 0 :=
+    multiplicity_eq_zero_of_not_dvd fun h => by
       have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_two h)
       omega
   have hpow : (4 : ℕ) ^ (a + b) = 2 ^ (2 * (a + b)) := by rw [pow_mul]; norm_num
@@ -178,16 +179,17 @@ theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2
       intro h
       exact absurd ((Nat.dvd_add_right h2).mp h) (by norm_num)
     have hq0 : r ^ 2 + r + 1 ≠ 0 := Nat.succ_ne_zero _
-    have e2 : padicValNat 2 ((r - 1) * (r ^ 2 + r + 1)) = a := by
-      rw [padicValNat.mul hm0 hq0, padicValNat.eq_zero_of_not_dvd hq, add_zero]
+    have e2 : multiplicity 2 ((r - 1) * (r ^ 2 + r + 1)) = a := by
+      rw [Nat.multiplicity_mul hm0 hq0, multiplicity_eq_zero_of_not_dvd hq, add_zero]
     have hX0 : (r - 1) * (r + 1) * ((r - 1) * (r ^ 2 + r + 1)) ≠ 0 :=
       mul_ne_zero (mul_ne_zero hm0 hp0) (mul_ne_zero hm0 hq0)
-    have hval : padicValNat 2 (r ^ 3 * ((r - 1) * (r + 1) * ((r - 1) * (r ^ 2 + r + 1)))) =
+    have hval : multiplicity 2 (r ^ 3 * ((r - 1) * (r + 1) * ((r - 1) * (r ^ 2 + r + 1)))) =
         2 * a + b := by
-      rw [padicValNat.mul h30 hX0, padicValNat.mul (mul_ne_zero hm0 hp0) (mul_ne_zero hm0 hq0),
+      rw [Nat.multiplicity_mul h30 hX0, Nat.multiplicity_mul (mul_ne_zero hm0 hp0) (mul_ne_zero hm0 hq0),
         e1, e2, hr3odd]
       ring
-    have := (padicValNat_dvd_iff_le (mul_ne_zero h30 hX0)).mp hN
+    have := (multiplicity_dvd_iff_le (mul_ne_zero h30 hX0)).mp hN
+    rw [hval] at this
     omega
   ·
     have hc := KFacts.KS14.card_projSU_three_mul_gcd r 1 le_rfl
@@ -205,16 +207,17 @@ theorem not_four_pow_dvd_card {M : Type} [Group M] {r : ℕ} [Fact r.Prime] (hr2
       intro h
       exact absurd ((Nat.dvd_add_right h2).mp h) (by norm_num)
     have hq0 : r ^ 2 - r + 1 ≠ 0 := Nat.succ_ne_zero _
-    have e2 : padicValNat 2 ((r + 1) * (r ^ 2 - r + 1)) = b := by
-      rw [padicValNat.mul hp0 hq0, padicValNat.eq_zero_of_not_dvd hq, add_zero]
+    have e2 : multiplicity 2 ((r + 1) * (r ^ 2 - r + 1)) = b := by
+      rw [Nat.multiplicity_mul hp0 hq0, multiplicity_eq_zero_of_not_dvd hq, add_zero]
     have hX0 : (r - 1) * (r + 1) * ((r + 1) * (r ^ 2 - r + 1)) ≠ 0 :=
       mul_ne_zero (mul_ne_zero hm0 hp0) (mul_ne_zero hp0 hq0)
-    have hval : padicValNat 2 (r ^ 3 * ((r - 1) * (r + 1) * ((r + 1) * (r ^ 2 - r + 1)))) =
+    have hval : multiplicity 2 (r ^ 3 * ((r - 1) * (r + 1) * ((r + 1) * (r ^ 2 - r + 1)))) =
         a + 2 * b := by
-      rw [padicValNat.mul h30 hX0, padicValNat.mul (mul_ne_zero hm0 hp0) (mul_ne_zero hp0 hq0),
+      rw [Nat.multiplicity_mul h30 hX0, Nat.multiplicity_mul (mul_ne_zero hm0 hp0) (mul_ne_zero hp0 hq0),
         e1, e2, hr3odd]
       ring
-    have := (padicValNat_dvd_iff_le (mul_ne_zero h30 hX0)).mp hN
+    have := (multiplicity_dvd_iff_le (mul_ne_zero h30 hX0)).mp hN
+    rw [hval] at this
     omega
 
 end Orders

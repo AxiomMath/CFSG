@@ -63,7 +63,7 @@ theorem t6psph_data_psp (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormu
       (∀ i, ∀ g ∈ Subgroup.centralizer ({a} : Set (StatedSp r K)), ∀ m ∈ N i,
         g * m * g⁻¹ ∈ N i) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set (StatedSp r K))) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set (StatedSp r K))) k,
         (g : StatedSp r K) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ b ∈ Subgroup.centralizer ({a} : Set (StatedSp r K)), b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, b * m * b⁻¹ = s * m * s⁻¹) := by

@@ -107,10 +107,10 @@ theorem w1369_mem_E_iff' (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Additive
   constructor
   · intro h k hk v
     have := congrArg (fun f : Module.End (ZMod 2) (Additive M) => f v) (h k hk)
-    simpa only [Module.End.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   · intro h k hk
     ext v
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact h k hk v
 
 omit [Finite M] in
@@ -193,7 +193,7 @@ omit [Finite M] in
     w1369LinHom hw2 d (w1369LinHom hw2 d v) = v := by
   have := congrArg (fun f : Module.End (ZMod 2) (Additive M) => f v)
     (w1369LinHom_mul_self hw2 hd2)
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 omit [Finite M] in
 theorem w1369LinHom_injective (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Additive M)] :
@@ -430,7 +430,7 @@ theorem w1369_range_sub_mem (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Addit
     e v ∈ LinearMap.range (w1369LinHom hw2 d - 1) := by
   obtain ⟨u, rfl⟩ := hv
   have hφeu : w1369LinHom hw2 d (e u) = e (w1369LinHom hw2 d u) := by
-    simpa [Module.End.mul_apply] using congrArg (fun f : Module.End (ZMod 2) (Additive M) =>
+    simpa [mul_apply_eq_comp] using congrArg (fun f : Module.End (ZMod 2) (Additive M) =>
       f u) hφe
   refine ⟨e u, ?_⟩
   show w1369LinHom hw2 d (e u) - e u = e (w1369LinHom hw2 d u - u)
@@ -508,7 +508,7 @@ theorem w1369_alpha_phi_apply (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Add
       w1369LinHom hw2 d ((e : Module.End (ZMod 2) (Additive M)) v) := by
   have h := congrArg (fun f : Module.End (ZMod 2) (Additive M) => f v)
     (w1369_alpha_mul_phi hw2 hd2 hdN e)
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 omit [Finite M] in
 theorem w1369_phi_alpha_apply (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Additive M)]
@@ -519,7 +519,7 @@ theorem w1369_phi_alpha_apply (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Add
       (e : Module.End (ZMod 2) (Additive M)) (w1369LinHom hw2 d v) := by
   have h := congrArg (fun f : Module.End (ZMod 2) (Additive M) => f v)
     (w1369_phi_alpha_mul hw2 hd2 hdN e)
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 omit [Finite M] in
 theorem w1369_add_self (hw2 : ∀ m : M, m ^ 2 = 1) (v : Additive M) : v + v = 0 := by
@@ -584,7 +584,7 @@ theorem w1369_card_eq_ker_sq (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Addi
   have hsum : ∀ v : Additive M, εe v + αε v = v := by
     intro v
     have h := congrArg (fun f : w1369E hw2 K => (f : Module.End (ZMod 2) (Additive M)) v) hε
-    simpa [εe, αε, Module.End.mul_apply] using h
+    simpa [εe, αε, mul_apply_eq_comp] using h
   let Θ : ↥V₀ × ↥V₀ → Additive M := fun p => αε p.1.1 + p.2.1
   have hsurj : Function.Surjective Θ := by
     intro v

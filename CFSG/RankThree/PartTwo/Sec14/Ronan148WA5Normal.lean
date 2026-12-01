@@ -5,6 +5,7 @@ import CFSG.Sporadic.ON
 import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VL37
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -232,7 +233,7 @@ theorem noNormal3_alternatingGroup_seven : NoNormal3 (alternatingGroup (Fin 7)) 
   rw [KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1]
   norm_num
 
-theorem noNormal3_projSL_three_seven [Fact (Nat.Prime 7)] :
+theorem noNormal3_projSL_three_seven :
     NoNormal3 (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) := by
   have := Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field (GaloisField 7 1)
   refine noNormal3_of_isSimpleGroup ?_

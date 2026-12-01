@@ -193,7 +193,7 @@ theorem isDyadicSpinNormalizer_zU : IsDyadicSpinNormalizer zU := by
   refine ⟨?_, fun i j => ?_, (image_conj_eq_Q_iff zU).2 fun r => by rw [zU_conj]⟩
   · rw [mem_orthogonalGroup_iff, coe_zU, zmat, transpose_neg, transpose_one, neg_mul_neg,
       Matrix.one_mul]
-  · rw [coe_zU, zmat, Matrix.neg_apply, one_apply]
+  · rw [coe_zU, zmat, Matrix.neg_apply, Matrix.one_apply]
     split_ifs
     · exact dyadic.neg_mem dyadic.one_mem
     · rw [neg_zero]
@@ -293,13 +293,13 @@ theorem eq_smul_one_of_entries {s : Matrix SpinIdx SpinIdx ℚ} {g : Matrix (Fin
   have hgj : ∀ j, g j j = (s 0 0)⁻¹ := fun j => eq_inv_of_mul_eq_one_right (hd 0 j)
   refine ⟨?_, ?_⟩
   · ext i k
-    rw [Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hik : i = k
     · subst hik
       rw [ite_eq_left rfl, mul_one, hsi]
     · rw [ite_eq_right hik, mul_zero, hs0 i k hik]
   · ext j l
-    rw [Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hjl : j = l
     · subst hjl
       rw [ite_eq_left rfl, mul_one, hgj]

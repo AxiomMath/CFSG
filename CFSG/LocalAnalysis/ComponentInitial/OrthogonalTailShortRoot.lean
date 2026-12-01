@@ -107,7 +107,7 @@ theorem shortWeyl_mul_self : shortWeyl P a * shortWeyl P a = 1 := by
     rw [shortWeyl_perp P ha hd hz, map_sub, map_smul, shortWeyl_perp P ha hd hz,
       shortWeyl_self P ha hd, smul_neg, sub_neg_eq_add, sub_add_cancel]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq]
+  rw [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq]
   conv_rhs => rw [P.eq_add_proj x]
   conv_lhs => rw [P.eq_add_proj x]
   rw [map_add, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul,

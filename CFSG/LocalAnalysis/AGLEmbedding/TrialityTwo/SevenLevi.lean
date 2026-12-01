@@ -185,7 +185,7 @@ theorem map_leviConj_spU₁ (A : GL (Fin 3) K) :
   · intro x hx
     refine ⟨leviConj F A⁻¹ x, leviConj_apply_mem_spU₁ F h7 h2 hQt A⁻¹ hx, ?_⟩
     change leviConj F A (leviConj F A⁻¹ x) = x
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id, id]
 
 theorem map_leviConj_spU₂ (A : GL (Fin 3) K) :
     (spU₂ t).map (leviConj F A : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = spU₂ t := by
@@ -195,7 +195,7 @@ theorem map_leviConj_spU₂ (A : GL (Fin 3) K) :
   · intro x hx
     refine ⟨leviConj F A⁻¹ x, leviConj_apply_mem_spU₂ F h7 h2 hQt A⁻¹ hx, ?_⟩
     change leviConj F A (leviConj F A⁻¹ x) = x
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id, id]
 
 theorem leviConj_mem_levStab (A : GL (Fin 3) K) : leviConj F A ∈ levStab (quadPlus 4 K) t F :=
   mem_levStab.2 ⟨leviConj_mem F A, leviConj_w₁ F A, leviConj_w₂ F A,

@@ -28,7 +28,8 @@ theorem φ_mem_zpowers_of_comm {g : G} (hg : g ∈ ruH M.T)
   have ht5 : orderOf (M.φ ⟨M.b5el, M.b5el_mem_H⟩) = 5 := orderOf_eq_prime hprops.1 hprops.2
   have hcard : Nat.card (Subgroup.centralizer
       ({M.φ ⟨M.b5el, M.b5el_mem_H⟩} : Set SigmaL2F4)) = 5 := by
-    rw [Nat.card_congr (Equiv.subtypeEquivRight fun g => Subgroup.mem_centralizer_singleton_iff)]
+    rw [Nat.card_congr (Equiv.subtypeEquivRight fun g =>
+      (Subgroup.mem_centralizer_singleton_iff).trans (commute_iff_eq g _))]
     exact (Nat.card_eq_fintype_card).trans (Sigma.card_centralizer_five _ hprops)
   have hle : Subgroup.zpowers (M.φ ⟨M.b5el, M.b5el_mem_H⟩) ≤
       Subgroup.centralizer ({M.φ ⟨M.b5el, M.b5el_mem_H⟩} : Set SigmaL2F4) := by

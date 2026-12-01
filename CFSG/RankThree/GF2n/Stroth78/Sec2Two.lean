@@ -35,7 +35,7 @@ theorem stroth78_2_2 (S : Setting z E F) {a r : G}
     (haQ : a ∈ Q z) (haZ : a ∉ ZQ z) (ha2 : a ^ 2 = 1) (hrH : r ∈ H z)
     (hcomm : ∀ u ∈ Q z, ⁅u, a⁆ = 1 → ⁅u, r⁆ = 1) : r ∈ Q z := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (QuotientGroup.mk (⟨a, haQ⟩ : ↥(Q z)))
   let B : LinearMap.BilinForm (ZMod 2) V := (q S).polarBilin

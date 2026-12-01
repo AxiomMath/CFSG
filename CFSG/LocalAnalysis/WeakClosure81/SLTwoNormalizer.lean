@@ -260,7 +260,7 @@ theorem exists_mem_rootGrp_of_normalizes_of_fix [Finite F] [CharP F 2]
     ∃ g ∈ rootGrp p, ∀ w, Φ w = g • w := by
   obtain ⟨σ, hσ⟩ := exists_ringHom_map_smul_of_normalizes Φ hΦ
   obtain ⟨v₀, hv₀ne, hv₀mem⟩ : ∃ v : Fin 2 → F, v ≠ 0 ∧ v ∈ p.submodule :=
-    ⟨p.rep, p.rep_nonzero, by
+    ⟨p.rep, p.rep_ne_zero, by
       rw [Projectivization.submodule_eq]
       exact Submodule.subset_span (Set.mem_singleton p.rep)⟩
   have hσid : ∀ a : F, σ a = a := by

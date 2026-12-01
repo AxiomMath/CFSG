@@ -186,7 +186,7 @@ theorem mQuot_fix (γ : SL32) :
       2 ^ (4 * cdM γ) := by
     apply Nat.eq_of_mul_eq_mul_right hpos
     rw [h1, mul_comm, h3]
-  rw [E3.mQuot, h4, padicValNat.prime_pow]
+  rw [E3.mQuot, h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 include c in
 theorem card_invariant {V : Subgroup W} (hVU : V ≤ U) (hV : ∀ l ∈ L, ∀ v ∈ V, l v ∈ V) :

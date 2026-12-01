@@ -99,7 +99,7 @@ theorem dicksonHom_apply_orthDerived_eq_one (hR : (polarBilin R).Nondegenerate)
     obtain ⟨g', hg', hgg'⟩ := hg2
     have : g' = ⟨g, orthDerived_le_orthogonalGroup_of_commutator R hg⟩ := Subtype.ext hgg'
     rwa [← this]
-  exact Abelianization.commutator_subset_ker _ hg'
+  exact Group.Abelianization.commutator_le_ker _ hg'
 
 theorem mem_orthDerived_of_dicksonHom_eq_one (hR : (polarBilin R).Nondegenerate) [Nontrivial X]
     (hidx : ((orthDerived R).subgroupOf (TauCeti.QuadraticMap.orthogonalGroup R)).index = 2)

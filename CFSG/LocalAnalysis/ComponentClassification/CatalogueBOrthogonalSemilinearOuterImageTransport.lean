@@ -33,9 +33,9 @@ theorem matrixInnerQuotientAction_equiv (Q : QuadraticForm K (Fin d → K))
 
 theorem matrixImageInnerQuotient_derivedSeries_iff (Q : QuadraticForm K (Fin d → K))
     (r : ℕ) :
-    derivedSeries (MatrixImageInnerQuotient Q) r = ⊥ ↔
-      derivedSeries (matrixOuterAction Q).range r = ⊥ := by
-  have hmap := map_derivedSeries_eq
+    Subgroup.derivedSeries (MatrixImageInnerQuotient Q) r = ⊥ ↔
+      Subgroup.derivedSeries (matrixOuterAction Q).range r = ⊥ := by
+  have hmap := Subgroup.map_derivedSeries_eq
     (f := (matrixImageInnerQuotientEquiv Q).toMonoidHom)
     (matrixImageInnerQuotientEquiv Q).surjective r
   constructor

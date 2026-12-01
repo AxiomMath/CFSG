@@ -152,7 +152,7 @@ private theorem filter_embeddingsInto_eq (j : ℕ) (S : Finset X)
   classical
   ext e
   simp only [embeddingsInto, overlapPreimage, Finset.mem_filter,
-    Finset.mem_univ, true_and, Function.Embedding.smul_apply,
+    Finset.mem_univ, true_and, smul_apply,
     Equiv.Perm.smul_def]
   constructor
   · rintro ⟨he, hqe⟩ i

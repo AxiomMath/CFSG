@@ -30,7 +30,7 @@ theorem ker_le_span_pure_of_isTransvec [Finite K] [CharP K 2] {g : GL (Fin 6) K}
   have hker : ∀ ξ, ξ ∈ LinearMap.ker (rho K g - 1) ↔
       rho K c ξ ∈ LinearMap.ker (rho K (tInv1 K) - 1) := by
     intro ξ
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [← hcg, ker_rho_conj]
     constructor
     · intro h; rw [h]

@@ -240,9 +240,9 @@ theorem exists_statedOmega_line (u w : Fin 4 ⊕ Fin 4 → K) (hli : LinearIndep
   obtain ⟨g₂, hg₂, hg₂e, hg₂x⟩ :=
     exists_fix_apply_eq_of_polar_eq_zero h₁₂ h₁₃ h₂₃ hnd hx hex hxe
   have hgu : (g₂ * g₁) u = (plusPair K (0 : Fin 4)).e := by
-    rw [LinearEquiv.mul_apply, hg₁u, hg₂e]
+    rw [mul_apply_eq_comp, hg₁u, hg₂e]
   have hgw : (g₂ * g₁) w = (plusPair K (1 : Fin 4)).e := by
-    rw [LinearEquiv.mul_apply, hg₂x]
+    rw [mul_apply_eq_comp, hg₂x]
   refine ⟨(statedOmegaPlusEquiv (m := 4) (by norm_num)).symm
     ⟨(g₂ * g₁)⁻¹, inv_mem (mul_mem hg₂ hg₁)⟩, ?_, ?_⟩
   · rw [statedOmegaPlusEquiv_symm_app]

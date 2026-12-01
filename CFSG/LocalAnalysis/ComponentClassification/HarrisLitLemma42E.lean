@@ -58,9 +58,9 @@ theorem card_le_of_field [Finite X] (hKC : AutPSL2CentralizerInput) (h : Standin
     _ hL.data (h.rho ⟨τ, hτ⟩) ⟨_, rfl⟩ hτf (((Q ⊔ zpowers t).subgroupOf _).map h.rho)
     (map_le_range _ _) (hQ'.comap_subtype.map _) (by
       rintro _ ⟨y, hy, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mem_centralizer_singleton_iff.mp (hQ'τ hy)))
+      exact Subtype.ext ((commute_iff_eq _ _).mp (mem_centralizer_singleton_iff.mp (hQ'τ hy))))
   calc Nat.card Q ≤ Nat.card (Q ⊔ zpowers t : Subgroup X) :=
         Subgroup.card_le_of_le le_sup_left
     _ = _ := hcard
@@ -83,9 +83,9 @@ theorem map_rho_T [Finite X] (hσ : Setup42 h hS w z) :
     have hxu : (x : X) ∈ S ⊓ centralizer {w ^ (orderOf w / 2)} := by
       rw [hσ.centralizer_u]
       exact hx
-    rw [mem_centralizer_singleton_iff, ← hσ.rho_u, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hσ.rho_u, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.mp hxu.2)
+    exact Subtype.ext ((commute_iff_eq _ _).mp (mem_centralizer_singleton_iff.mp hxu.2))
   · refine sup_le ?_ ?_
     · rw [hR]
       exact map_mono fun x hx => mem_sup_left (mem_sup_right hx)

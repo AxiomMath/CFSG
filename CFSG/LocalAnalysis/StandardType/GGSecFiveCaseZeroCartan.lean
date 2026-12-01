@@ -197,7 +197,7 @@ theorem ggCZ_coordsB (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {m : ℕ} (hm
       (if i = j then (1 : ZMod p) else 0) - (if i.val + 1 = j.val then 1 else 0) := by
     intro i j
     induction hk : (m - 1 - j.val) using Nat.strong_induction_on generalizing j with
-    | h n ih =>
+    | ind n ih =>
       by_cases hj : j.val + 1 = m
       · have hjeq : j = last := Fin.ext (by simp [last]; omega)
         rw [hjeq]
@@ -346,7 +346,7 @@ theorem ggCZ_coordsB (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {m : ℕ} (hm
         Subgroup.range_subtype]
     rw [← hrangeA, ← MonoidHom.range_comp]
     rw [MonoidHom.range_eq_map,
-      ← (CoxeterMatrix.B m).toCoxeterSystem.subgroup_closure_range_simple,
+      ← (CoxeterMatrix.B m).toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
     congr 1
   refine ⟨e, φ, hdual, ?_⟩
@@ -385,7 +385,8 @@ theorem ggCZ_coordsF4 (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {A : Subgrou
     fin_cases i <;> fin_cases j <;>
       simp [e, φ, e0, e1, e2, e3, p0, p1, p2, p3, c, CartanMatrix.F₄,
         map_add, map_smul, hP] <;>
-      try field_simp [zmod_two_ne_zero hp2]; try ring
+      field_simp [zmod_two_ne_zero hp2] <;>
+      ring
   have he12 : e 1 - e 2 = h 0 := by
     simp [e, e1, e2, e3]
   have he23 : e 2 - e 3 = h 1 := by
@@ -460,7 +461,7 @@ theorem ggCZ_coordsF4 (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) {A : Subgrou
         Subgroup.range_subtype]
     rw [← hrangeA, ← MonoidHom.range_comp]
     rw [MonoidHom.range_eq_map,
-      ← CoxeterMatrix.F₄.toCoxeterSystem.subgroup_closure_range_simple,
+      ← CoxeterMatrix.F₄.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
     congr 1
   refine ⟨e, φ, hdual, hgen, ?_⟩

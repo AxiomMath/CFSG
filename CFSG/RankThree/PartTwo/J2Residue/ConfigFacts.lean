@@ -413,7 +413,7 @@ theorem J2Config.eq_lB_of_dvd (h : J2Config L d LB) {N : Subgroup G} (hNLB : N �
     exact h1
   have : Group.IsNilpotent O :=
     IsPGroup.isNilpotent (p := 2) (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥LB) 2)
-  have hOsolv : Group.IsSolvable O := IsNilpotent.to_isSolvable (G := O)
+  have hOsolv : Group.IsSolvable O := Group.IsNilpotent.to_isSolvable (G := O)
   have : Group.IsSolvable O := hOsolv
   have hφsurj : Function.Surjective φ := by
     rw [← MonoidHom.range_eq_top]

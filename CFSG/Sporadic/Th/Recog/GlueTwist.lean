@@ -60,7 +60,8 @@ theorem ThCore.centralizer_t_split (C : ThCore G) (hMF : GlueMFacts) :
   have hC13 := exists_conj_le_Q C hψa hE.mem_Q he₀2 hE.ne_one hE.ne_z hE.card_centralizer
     hE.abelian hE.three
   have hj : (C.ψ e₀ : G) ∈ Subgroup.centralizer ({(C.ψ tLetter : G)} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      ← Subgroup.coe_mul, ← Subgroup.coe_mul,
       ← map_mul, ← map_mul, hE.comm_t e₀ hE.mem]
   have hj2 : orderOf (C.ψ e₀ : G) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
@@ -186,7 +187,7 @@ theorem iota_DJtoY
   have h : φ₁ = φ₂ := by
     apply DJ_hom_ext
     intro j
-    simp only [φ₁, φ₂, MonoidHom.comp_apply, _root_.MonoidHom.coe_ofClass]
+    simp only [φ₁, φ₂, MonoidHom.comp_apply, MonoidHom.coe_ofClass]
     by_cases h5 : j = 5
     · subst h5
       apply Subtype.ext
@@ -283,7 +284,8 @@ theorem ThCore.exists_glueAt (C : ThCore G)
     have hc : ((ψ'₁.symm (C.psiDY x) :
         ↥(Subgroup.normalizer (Subgroup.zpowers (hswJ 6) : Set ↥J))) : ↥J) ∈
         Subgroup.centralizer ({(a : ↥J)} : Set ↥J) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hswJ_zero, ← coe_lettersY 0 (by decide),
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hswJ_zero,
+        ← coe_lettersY 0 (by decide),
         ← Subgroup.coe_mul, ← Subgroup.coe_mul]
       refine congrArg Subtype.val (ψ'₁.injective ?_)
       apply Subtype.ext

@@ -5,8 +5,6 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis.E7Families
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8CaseI
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesWeyl
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis
@@ -19,7 +17,7 @@ theorem two_pow_ge_133 {t : ℕ} (h : 12 ≤ t) : 133 * t + 1 ≤ 2 ^ t := by
   omega
 
 theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (((2 ^ n - 1 : ℕ) : ℤ)) :=
-  (Int.odd_coe_nat _).2 (Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, by omega⟩)
+  (Int.odd_natCast _).2 (Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, by omega⟩)
     odd_one)
 
 theorem dvd_two_mul_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) :

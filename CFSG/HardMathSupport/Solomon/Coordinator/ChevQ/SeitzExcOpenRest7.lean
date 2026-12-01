@@ -317,10 +317,10 @@ noncomputable def QE7Sylow : Sylow 3 (WeylGroup Tag.E7) :=
   Sylow.ofCard QE7 (by
     rw [card_QE7, CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7',
       Nat.factorization_def _ Nat.prime_three]
-    have : padicValNat 3 2903040 = 4 := by
+    have : multiplicity 3 2903040 = 4 := by
       rw [show (2903040 : ℕ) = 3 ^ 4 * 35840 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [this])
 
 theorem exists_conj_mem_QE7 (x : WeylGroup Tag.E7) (hx : ∃ k : ℕ, x ^ 3 ^ k = 1) :

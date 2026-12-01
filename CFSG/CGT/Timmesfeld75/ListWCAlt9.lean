@@ -42,7 +42,7 @@ theorem IsWC.comap_of_injective {H G : Type*} [Group H] [Group G] {f : H →* G}
       rintro _ ⟨y, hy, rfl⟩
       have hyc := hh hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
-      rw [← map_mul, ← map_mul, hyc]
+      exact hyc.map f
     exact conjSubgroup_comap_eq hc
 
 noncomputable abbrev ext89 : Perm (Fin 8) →* Perm (Fin 9) :=

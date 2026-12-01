@@ -241,7 +241,8 @@ end Abstract
 
 theorem proj_mem_Cd {g : SL(4, ZMod 7)} :
     π g ∈ centralizer ({π dSL} : Set G4) ↔ (dSL * g)⁻¹ * (g * dSL) ∈ scalars 4 (ZMod 7) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, eq_comm, proj_eq_proj_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, eq_comm,
+    proj_eq_proj_iff]
 
 @[expose] noncomputable def X1 : Subgroup G4 := (centralizer ({dSL} : Set (SL(4, ZMod 7)))).map π
 
@@ -302,7 +303,7 @@ theorem blk_one_right_eq_one {a : SL(2, ZMod 7)} (h : blk a 1 ∈ scalars 4 (ZMo
   apply Subtype.ext
   rw [ha, hM]
   ext i j
-  simp [toBlocks₁₁, reindex_apply, one_apply]
+  simp [toBlocks₁₁, reindex_apply, Matrix.one_apply]
 
 theorem blk_one_left_eq_one {b : SL(2, ZMod 7)} (h : blk 1 b ∈ scalars 4 (ZMod 7)) : b = 1 := by
   obtain ⟨c, -, hA⟩ := mem_scalars.1 h
@@ -316,7 +317,7 @@ theorem blk_one_left_eq_one {b : SL(2, ZMod 7)} (h : blk 1 b ∈ scalars 4 (ZMod
   apply Subtype.ext
   rw [hb, hM]
   ext i j
-  simp [toBlocks₂₂, reindex_apply, one_apply]
+  simp [toBlocks₂₂, reindex_apply, Matrix.one_apply]
 
 theorem beta1_injective : Function.Injective beta1 := by
   rw [injective_iff_map_eq_one]
@@ -398,7 +399,7 @@ theorem blockImage_le_Cd : blockImage ≤ centralizer ({π dSL} : Set G4) := by
   rw [blockImage, closure_le]
   rintro _ ⟨⟨a, b⟩, rfl⟩
   show π (blk a b) ∈ centralizer ({π dSL} : Set G4)
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, blk_comm_dSL]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, blk_comm_dSL]
 
 theorem conj_mem_B1 {x b : G4} (hx : x ∈ blockImage) (hb : b ∈ B1) : x * b * x⁻¹ ∈ B1 := by
   obtain ⟨p, q, rfl⟩ := mem_blockImage.1 hx
@@ -591,7 +592,8 @@ theorem g1_layer :
 
 theorem proj_mem_cent {d g : SL(4, ZMod 7)} :
     π g ∈ centralizer ({π d} : Set G4) ↔ (d * g)⁻¹ * (g * d) ∈ scalars 4 (ZMod 7) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, eq_comm, proj_eq_proj_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, eq_comm,
+    proj_eq_proj_iff]
 
 theorem commutator_cent_le (d : SL(4, ZMod 7)) :
     ⁅centralizer ({π d} : Set G4), centralizer ({π d} : Set G4)⁆ ≤

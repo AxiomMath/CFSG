@@ -272,7 +272,7 @@ theorem sum_weight_le_codim (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     intro W _ _ ρ'
     ext v
     simp only [mem_repFixedSpace, Set.mem_singleton_iff, forall_eq, LinearMap.mem_ker,
-      LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, repLinEquiv_apply,
+      LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, repLinEquiv_apply,
       sub_eq_zero]
   have key := rep_induction (k := F) (G := ↥Γ)
     (fun {W} _ _ _ ρ' => ∑ C ∈ O, 3 * C.card *
@@ -286,11 +286,11 @@ theorem sum_weight_le_codim (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
       let s' : W ≃ₗ[F] W := repLinEquiv ρ' t
       have hs's' : ∀ w, s' (s' w) = w := fun w => by
         show ρ' t (ρ' t w) = w
-        rw [← Module.End.mul_apply, ← map_mul, htt, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, htt, map_one]
         rfl
       have hs'G : ∀ g w, s' ((ρ'.comp ι) g w) = (ρ'.comp ι) (τ g) (s' w) := fun g w => by
         show ρ' t (ρ' (ι g) w) = ρ' (ι (τ g)) (ρ' t w)
-        rw [← Module.End.mul_apply, ← map_mul, htι, map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, htι, map_mul]
         rfl
       have hGS : GSIrreducible (ρ'.comp ι) s' := by
         intro U hUG hUs

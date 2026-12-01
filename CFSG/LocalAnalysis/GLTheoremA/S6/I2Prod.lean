@@ -1330,7 +1330,7 @@ theorem i2_main {X M K J : Subgroup G} {x : G}
     obtain ⟨h0, h1, h2⟩ := hcen_to z hz
     show (μ0 z, μ1 z, μ2 z) = 1
     rw [h0, h1, h2]
-    all_goals rfl
+    rfl
   obtain ⟨eK, heK⟩ := i2_K_abstract (GLAPPrimeCore 3 ↥K) (barMap 3 hKX) (barMap_surjective hKX)
     (i2_ker_barMap_le_core hKX) hΛK (i2_prod3_centreless hcl) hcen_of' hcen_to' hNc
   have hDJK : barX 3 X J ≤ barX 3 X K := barX_mono 3 hJK
@@ -1412,7 +1412,7 @@ theorem i2_main {X M K J : Subgroup G} {x : G}
     (fun k hk k' => hker2J k hk k')
   refine ⟨eK, e0, e1, e2, fun j => ?_⟩
   rw [heK, he0 j, he1 j, he2 j]
-  all_goals rfl
+  rfl
 
 end Assembly
 

@@ -105,7 +105,7 @@ theorem ggFalse_of_perfect_of_center {H : Type*} [Group H] [Finite H] {p : ℕ} 
   have hcomp := MonoidHom.ker_transferSylow_isComplement' P hNC
   have hker : (MonoidHom.transferSylow P hNC).ker = ⊤ := by
     rw [eq_top_iff, ← hperf]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   rw [hker] at hcomp
   have hbot : (P : Subgroup H) = ⊥ := top_disjoint.mp hcomp.disjoint
   rw [hbot, Subgroup.mem_bot] at hxP

@@ -44,7 +44,7 @@ theorem ggQ2s08d_irr {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
             obtain ⟨i, rfl⟩ := hψ
             exact hgen i
         | one => exact map_one (ggLin (p := 3) M.model) ▸ rfl
-        | mul a b _ _ iha ihb => rw [map_mul, LinearEquiv.mul_apply, ihb, iha]
+        | mul a b _ _ iha ihb => rw [map_mul, mul_apply_eq_comp, ihb, iha]
         | inv a _ iha =>
             rw [map_inv]
             calc (ggLin (p := 3) M.model a)⁻¹ u

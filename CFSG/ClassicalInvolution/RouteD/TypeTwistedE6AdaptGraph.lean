@@ -234,10 +234,10 @@ theorem te6NotGraphField_of_partner (hMFZ : Gaps.FundNoncentral p) (hIH : LocalL
       rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
       refine ⟨hLmem, ?_⟩
       rintro _ ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0, ← map_mul, ← map_mul]
-      have := planeGroupU_le_centralizer hp2 hf hPnd hP2 hPle hx
-      rw [Subgroup.mem_centralizer_singleton_iff] at this
-      rw [this]
+      have hcent := planeGroupU_le_centralizer hp2 hf hPnd hP2 hPle hx
+      rw [Subgroup.mem_centralizer_singleton_iff] at hcent
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0]
+      exact hcent.map Θ
     have hnc : ¬ Commutes N (S.map Θ) := hF1 N hN pKN pNJ _ hLvis hLK
     have hLx : S.map Θ ∈ centralizingMembers Ω {z * nd.w 0} :=
       (mem_centralizingMembers_pair.mp hLvis).1

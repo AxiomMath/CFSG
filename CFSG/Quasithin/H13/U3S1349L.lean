@@ -42,11 +42,11 @@ theorem eq_bot_of_perfect_of_le_solvable {A P : Subgroup G} (hA : Group.IsSolvab
   have htop : commutator ↥P = ⊤ := by
     apply Subgroup.map_injective P.subtype_injective
     rw [Subgroup.map_subtype_commutator, hP, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, derivedSeries ↥P n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries ↥P n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥P)
   rw [hder] at hn
   rw [eq_bot_iff]

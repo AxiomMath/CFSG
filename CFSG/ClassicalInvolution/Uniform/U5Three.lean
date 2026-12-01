@@ -26,8 +26,8 @@ theorem two_pow_factorization_24 : (2 : ℕ) ^ (Nat.factorization 24) 2 = 8 := b
   have h : (Nat.factorization 24) 2 = 3 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h1 : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-    rw [h1, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    have h0 : padicValNat 2 3 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have h0 : multiplicity 2 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
     omega
   rw [h]
   norm_num
@@ -244,7 +244,8 @@ theorem false_of_omegaNbr_of_small (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exa
     have h4' : 2 ^ 2 ∣ Nat.card ↥(K ⊓ J) := by
       have := h4.trans hcdvdKJ
       simpa using this
-    have := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h4'
+    have hh := (multiplicity_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ J))).ne').mp h4'
+    rw [← Nat.padicValNat_def] at hh
     omega
   have hc12 : Nat.card ↥(K ⊓ R) = 1 ∨ Nat.card ↥(K ⊓ R) = 2 := by
     obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hcdvd8
@@ -283,8 +284,9 @@ theorem false_of_omegaNbr_of_small (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exa
       orderOf_eq_prime (by ext; simpa [pow_two] using hx2)
         (fun h => hx1' (by simpa using congrArg Subtype.val h))
     have h2 : 2 ∣ Nat.card ↥(K ⊓ J) := hord ▸ orderOf_dvd_natCard _
-    have h2' : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-      (padicValNat_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ J))).ne').mp
+    have h2' : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ J))).ne').mp
         (by simpa using h2 : 2 ^ 1 ∣ Nat.card ↥(K ⊓ J))
     omega
   obtain ⟨eK⟩ := hzK.nonempty_equiv_sl2_of_exact (hex K hK)

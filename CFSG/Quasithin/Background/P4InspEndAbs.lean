@@ -70,8 +70,8 @@ theorem p4inspend_card_sylow_five {K : Type*} [Group K] (e : K ≃* ↥(alternat
     simp [Nat.factorial]
   rw [Sylow.card_eq_multiplicity, hK, Nat.factorization_def _ Nat.prime_two]
   have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h60, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h60, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
 theorem p4inspend_alt_order4 {n : ℕ} (hn : n = 6 ∨ n = 8) :

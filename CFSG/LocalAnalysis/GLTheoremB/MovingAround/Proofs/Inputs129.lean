@@ -841,8 +841,7 @@ theorem alt_le_step {V : Type*} [CommGroup V] [Fintype V] [DecidableEq V] (hp : 
     have h2 : p ^ t = p * p ^ (t - 1) := by rw [← pow_succ']; congr 1; omega
     rw [h2] at h1
     exact Nat.eq_of_mul_eq_mul_right (pow_pos hp.pos _) h1
-  obtain ⟨H₀, hH₀c, -⟩ := Sylow.exists_subgroup_card_pow_prime_le p hdvd ⊥
-    (by rw [Subgroup.card_bot, pow_zero]) (Nat.zero_le _)
+  obtain ⟨H₀, hH₀c⟩ := Sylow.exists_subgroup_card_pow_prime (G := V) p hdvd
   have hH₀ := hidx H₀ hH₀c
   obtain ⟨u, hu₀⟩ : ∃ u : V, u ∉ H₀ := by
     by_contra hcon
@@ -851,8 +850,11 @@ theorem alt_le_step {V : Type*} [CommGroup V] [Fintype V] [DecidableEq V] (hp : 
     rw [h1, Subgroup.index_top] at hH₀
     exact hp.one_lt.ne hH₀
   have hu1 : u ≠ 1 := fun h => hu₀ (h ▸ H₀.one_mem)
-  obtain ⟨H₁, hH₁c, hH₁u⟩ := Sylow.exists_subgroup_card_pow_prime_le p hdvd (Subgroup.zpowers u)
-    (by rw [Nat.card_zpowers, orderOf_eq_prime (hexp u) hu1, pow_one]) (by omega : 1 ≤ t - 1)
+  obtain ⟨H₁, hH₁c, hH₁u, -⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp (n := t - 1)
+    (H := Subgroup.zpowers u) (L := ⊤)
+    (by rw [Nat.card_zpowers, orderOf_eq_prime (hexp u) hu1]
+        exact dvd_pow_self p (by omega : t - 1 ≠ 0))
+    (by rw [Subgroup.card_top, hcard]; exact pow_dvd_pow p (Nat.sub_le t 1)) le_top
   have hH₁ := hidx H₁ hH₁c
   have hu₁ : u ∈ H₁ := hH₁u (Subgroup.mem_zpowers u)
   have hp2le : p ^ 2 ≤ p ^ (t - 1) := Nat.pow_le_pow_right hp.pos (by omega)

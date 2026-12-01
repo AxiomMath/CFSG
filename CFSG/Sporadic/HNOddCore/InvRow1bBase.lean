@@ -79,6 +79,7 @@ theorem mem_centralizer_cR_iff
   · rintro (⟨g, hg, rfl⟩ | ⟨g, hg, rfl⟩)
     · exact (Subgroup.mem_centralizer_singleton_iff (g := cR) (k := jR g)).2 (mem_CJ.1 hg)
     · refine (Subgroup.mem_centralizer_singleton_iff (g := cR) (k := jR g * cR)).2 ?_
+      change (jR g * cR) * cR = cR * (jR g * cR)
       rw [mul_assoc, cR_mul_self, mul_one, ← mul_assoc, ← mem_CJ.1 hg, mul_assoc, cR_mul_self,
         mul_one]
 

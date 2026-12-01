@@ -98,9 +98,9 @@ theorem pairMap_comm_of_fixes {x : orthDerived Q} {p : ℕ} (hp : Odd p)
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ (x : (Fin d → K) ≃ₗ[K] (Fin d → K)) n, LinearEquiv.mul_apply, ih, hxz v,
+      rw [pow_succ (x : (Fin d → K) ≃ₗ[K] (Fin d → K)) n, mul_apply_eq_comp, ih, hxz v,
         map_smul, smul_smul, ← pow_succ z n, pow_succ (ω' : (Fin d → K) ≃ₗ[K] (Fin d → K)) n,
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
   have hv₀ne : v₀ ≠ 0 := by
     rintro rfl
     exact hv₀ (QuadraticMap.map_zero Q)

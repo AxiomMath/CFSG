@@ -221,9 +221,9 @@ theorem onPointwiseSeven_holds : ONPointwiseSeven := by
       refine congrArg List.prod (List.map_congr_left fun l _ => ?_)
       by_cases hl : l < 3
       · simp only [hl, ↓reduceIte]
-        try rfl
+        rfl
       · simp only [hl, ↓reduceIte]
-        try rfl
+        rfl
     have hWimg : ((α' Wv : Pv) : Equiv.Perm (Fin N)) =
         evalFP (fun j => L * E.liftImgP q j * L⁻¹) E.kpP wF := by
       have h1 : α' Wv = (wF.map fun l => α' (if l < 3 then hV l else kpV (l - 3))).prod := by
@@ -239,7 +239,7 @@ theorem onPointwiseSeven_holds : ONPointwiseSeven := by
         exact hα'h l hl3
       · simp only [hl3, ↓reduceIte]
         rw [hα'k (l - 3) (by omega)]
-        try rfl
+        rfl
     have hW8 : Wv ^ 8 = 1 := by
       apply Subtype.ext
       rw [Subgroup.coe_pow, hWcoe]

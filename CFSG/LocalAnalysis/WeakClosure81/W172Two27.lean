@@ -324,21 +324,21 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
     have heq : Y.lowerCentralSeries 1 = Y.lowerCentralSeries 2 := by
       refine le_antisymm ?_ ?_
       · rwa [w172_lcs_one]
-      · exact Subgroup.lowerCentralSeries_antitone (S := Y) (show 1 ≤ 2 from by norm_num)
+      · exact Subgroup.lowerCentralSeries_antitone Y (show 1 ≤ 2 from by norm_num)
     have hstab : ∀ n, Y.lowerCentralSeries (n + 1) = Y.lowerCentralSeries 1 := by
       intro n
       induction n with
       | zero => rfl
       | succ k ih =>
           rw [Subgroup.lowerCentralSeries_succ, ih,
-            ← Subgroup.lowerCentralSeries_succ (S := Y) 1]
+            ← Subgroup.lowerCentralSeries_succ (H := Y) 1]
           exact heq.symm
     obtain ⟨m, hm⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries Y).mp hYnil
     have hbot : Y.lowerCentralSeries 1 = ⊥ := by
       cases m with
       | zero =>
           have hle1 : Y.lowerCentralSeries 1 ≤ Y.lowerCentralSeries 0 :=
-            Subgroup.lowerCentralSeries_antitone (S := Y) (Nat.zero_le 1)
+            Subgroup.lowerCentralSeries_antitone Y (Nat.zero_le 1)
           exact le_bot_iff.mp (hm ▸ hle1)
       | succ k => exact (hstab k).symm.trans hm
     rw [hbot] at hc_g2
@@ -404,7 +404,7 @@ theorem w172_two27 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Γ} (h
   have hc'_fix : (e * f) * c' * (e * f)⁻¹ = c' := hn_fix
   have hc'_g2 : c' ∈ Y.lowerCentralSeries 1 := by
     have h2 : n ∈ Y.lowerCentralSeries 1 :=
-      Subgroup.lowerCentralSeries_antitone (S := Y) (show 1 ≤ 2 from by norm_num) hn_g3
+      Subgroup.lowerCentralSeries_antitone Y (show 1 ≤ 2 from by norm_num) hn_g3
     rw [show c' = c * n from rfl]
     exact (Y.lowerCentralSeries 1).mul_mem hc_g2 h2
   have hc'_Y : c' ∈ Y := Subgroup.lowerCentralSeries_le_self Y 1 hc'_g2

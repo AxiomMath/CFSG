@@ -70,7 +70,7 @@ variable {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Algebra (ZMod 2)
 @[expose] def scalarHom (ψ : V ≃ₗ[ZMod 2] (ι → K)) : K →ₐ[ZMod 2] Module.End (ZMod 2) V where
   toFun a := ψ.symm.toLinearMap ∘ₗ (Algebra.lsmul (ZMod 2) K (ι → K) a) ∘ₗ ψ.toLinearMap
   map_one' := by ext v; simp
-  map_mul' a b := by ext v; simp [smul_smul, mul_comm]
+  map_mul' a b := by ext v; simp [smul_smul]
   map_zero' := by ext v; simp
   map_add' a b := by ext v; simp
   commutes' c := by ext v; simp
@@ -101,7 +101,7 @@ lemma scalarHom_mem_endCommutant {Γ₀ : Subgroup (Matrix.GeneralLinearGroup ι
   rw [mem_endCommutant_iff]
   intro h hh
   refine LinearMap.ext fun v => ?_
-  simp only [Module.End.mul_apply, LinearEquiv.coe_coe]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
   apply ψ.injective
   rw [hψ' h hh (scalarHom ψ a v), psi_scalarHom, psi_scalarHom, hψ' h hh v, Matrix.mulVec_smul]
 

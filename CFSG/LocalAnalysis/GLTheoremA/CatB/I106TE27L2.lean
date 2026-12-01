@@ -63,9 +63,9 @@ theorem cubic3_root_indep {μ : K} (hμ : μ ^ 3 = μ + 1) {a b c : ℤ}
   have hp0 : (C (a : ZMod 3) + C (b : ZMod 3) * X + C (c : ZMod 3) * X ^ 2 : (ZMod 3)[X]) ≠ 0 := by
     intro hp
     apply hne
-    have h0 := congrArg (coeff · 0) hp
-    have h1 := congrArg (coeff · 1) hp
-    have h2 := congrArg (coeff · 2) hp
+    have h0 := congrArg (·.coeff 0) hp
+    have h1 := congrArg (·.coeff 1) hp
+    have h2 := congrArg (·.coeff 2) hp
     simp only [coeff_add, coeff_C_mul, coeff_C, coeff_X_pow, coeff_X, coeff_zero] at h0 h1 h2
     norm_num at h0 h1 h2
     exact ⟨h0, h1, h2⟩

@@ -50,7 +50,7 @@ theorem exists_moved_two_subgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have := congrArg Subtype.val hk
     simpa using this
   have hβc : MulAut.conj c ∈ Subgroup.centralizer ({MulAut.conj u} : Set (MulAut Q)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcu]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcu]
   have hβn := Subgroup.mem_normalizer_iff.1 (hnorm _ hβc)
   refine ⟨S, hS2, fun x => ?_, ?_⟩
   · have h1 : MulAut.conj (c * x * c⁻¹) = MulAut.conj c * MulAut.conj x * (MulAut.conj c)⁻¹ := by

@@ -50,7 +50,7 @@ theorem exists_centralizer_hom {K : Subgroup Mb} (bK : K →* M) (hbK : Function
     · intro hx
       obtain ⟨y, rfl⟩ := hcent hx
       have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-      rw [hφK w hwK', ← map_mul, ← map_mul] at hx'
+      rw [hφK w hwK', commute_iff_eq, ← map_mul, ← map_mul] at hx'
       have hy := hbK hx'
       have hy' : (y : Mb) * w = w * (y : Mb) := congrArg Subtype.val hy
       exact ⟨⟨y.1, Subgroup.mem_centralizer_singleton_iff.mpr hy'⟩, rfl⟩

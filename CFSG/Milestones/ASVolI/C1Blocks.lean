@@ -323,7 +323,9 @@ theorem burnsideC1h_block_eq {G : Type} [Group G] [Finite G] {X R L K : Subgroup
       exact QuotientGroup.subsingleton_quotient_top
     rcases hshort.2.2.2.1 with hqs | hcard
     · obtain ⟨-, -, a, b, hab⟩ := hqs
-      exact hab (Subsingleton.elim _ _)
+      have hsub' : Subsingleton ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) :=
+        @Quotient.instSubsingletonQuotient (↥K ⧸ CFSG.pCore 2 ↥K) _ hsub
+      exact hab (@Subsingleton.elim _ hsub' (a * b) (b * a))
     · rw [Nat.card_unique] at hcard
       omega
   ·

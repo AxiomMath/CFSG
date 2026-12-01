@@ -44,8 +44,8 @@ theorem not_conj_u2_of_mem_derived2 (h2 : (2 : K) ≠ 0) {t : StatedProj (Stated
     simp [hφ]
   have hYφ : Y.map φ ≤ centralizer {u2 K} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hφt, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hY hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hφt]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hY hy)).map φ
   refine not_mem_derived2_of_le_centralizer_u2 h2 hYφ ?_
   have e : ⁅⁅Y.map φ, Y.map φ⁆, ⁅Y.map φ, Y.map φ⁆⁆ = (⁅⁅Y, Y⁆, ⁅Y, Y⁆⁆).map φ := by
     rw [Subgroup.map_commutator, Subgroup.map_commutator, ← Subgroup.map_commutator,

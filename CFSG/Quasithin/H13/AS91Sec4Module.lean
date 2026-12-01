@@ -162,7 +162,7 @@ theorem kerTrace_ne_bot {θ : U ≃ₗ[ZMod 2] U} (h3 : θ ^ 3 = 1) (h1 : θ ≠
     exact h1 (LinearEquiv.ext h)
   have h3' : ∀ x, θ (θ (θ x)) = x := fun x => by
     have := LinearEquiv.congr_fun h3 x
-    simpa [pow_three, LinearEquiv.mul_apply] using this
+    simpa [pow_three, mul_apply_eq_comp] using this
   intro hbot
   have hmem : u + θ u ∈ kerTrace θ := by
     rw [mem_kerTrace, map_add, map_add, h3']
@@ -317,9 +317,9 @@ theorem center_fixedPointFree (hHat : HatM22SmallModules) (hU : finrank (ZMod 2)
       refine eq_zero_of_mem_kerTrace hw ?_
       have h2 : ((θ : ↥L) : U ≃ₗ[ZMod 2] U) (((θ : ↥L) : U ≃ₗ[ZMod 2] U) w) = w := by
         have := hfix
-        simpa [pow_two, LinearEquiv.mul_apply] using this
+        simpa [pow_two, mul_apply_eq_comp] using this
       have h3 := LinearEquiv.congr_fun hθ3' w
-      simp only [pow_three, LinearEquiv.mul_apply] at h3
+      simp only [pow_three, mul_apply_eq_comp] at h3
       change ((θ : ↥L) : U ≃ₗ[ZMod 2] U) (((θ : ↥L) : U ≃ₗ[ZMod 2] U)
         (((θ : ↥L) : U ≃ₗ[ZMod 2] U) w)) = w at h3
       rw [h2] at h3

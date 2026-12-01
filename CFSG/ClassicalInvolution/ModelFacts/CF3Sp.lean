@@ -164,7 +164,7 @@ theorem map_suppGroup_pair_le3 (hadm : StatedLieAdmissible .PSp n p e)
     rintro _ ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := (hx y hy).map (MulAut.conj g).toMonoidHom
-    simpa [MulAut.conj_apply, mul_assoc] using this.symm.eq
+    simpa [MulAut.conj_apply, mul_assoc] using this.symm
   have hstd : ∀ k : Fin n, k ≠ a → k ≠ b → ∀ y ∈ planeGroup
       (H : Submodule (GaloisField p e) (Fin n ⊕ Fin n → GaloisField p e)),
       Commute (longInv (GaloisField p e) n k) y := by

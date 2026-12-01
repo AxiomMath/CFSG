@@ -30,7 +30,8 @@ theorem exists_common_eigenvector_aux {G : Type*} [Group G] (Ē : Set G)
       have hσinv : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right hσσ
       have hfix : ∀ x : G, σ * x * σ⁻¹ = x ↔ x ∈ Subgroup.centralizer ({σ} : Set G) := by
         intro x
-        rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+        rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy,
+          mul_inv_eq_iff_eq_mul, eq_comm]
       set F : Subgroup G := N ⊓ Subgroup.centralizer ({σ} : Set G) with hF
       have hFN : F ≤ N := inf_le_left
       have : Finite F := Finite.of_injective (Subgroup.inclusion hFN)

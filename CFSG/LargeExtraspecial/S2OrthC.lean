@@ -31,7 +31,7 @@ theorem eichler_mul_eichler_pow_three {p p₁ c : V} (hp : q p = 0) (hp₁ : q p
   have hrv : ∀ v, r v = v + (polar q v p + polar q v p₁) • p + (polar q v p₁ + polar q v c) • p₁ +
       (polar q v p + polar q v c) • c := by
     intro v
-    rw [hr, LinearEquiv.mul_apply, eichler_apply_zmod2 hp₁ hp₁c, eichler_apply_zmod2 hp hpc, hc]
+    rw [hr, mul_apply_eq_comp, eichler_apply_zmod2 hp₁ hp₁c, eichler_apply_zmod2 hp hpc, hc]
     simp only [polar_add_left, polar_smul_left, smul_eq_mul, hcp, hp₁p, hcc, hp₁c, one_mul,
       mul_zero, mul_one, add_zero]
     refine eq_of_one_smul_eq ?_
@@ -42,10 +42,10 @@ theorem eichler_mul_eichler_pow_three {p p₁ c : V} (hp : q p = 0) (hp₁ : q p
     match_scalars <;> decide
   · ext v
     have h3 : (r ^ 3) v = r (r (r v)) := by
-      simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply]
+      simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp]
     rw [h3, hrv (r (r v)), hrv (r v), hrv v]
     simp only [polar_add_left, polar_smul_left, smul_eq_mul, hpp, hp₁p, hcp, hpp₁, hp₁p₁, hcp₁,
-      hpc, hp₁c, hcc, mul_zero, mul_one, add_zero, LinearEquiv.coe_one, id]
+      hpc, hp₁c, hcc, mul_zero, mul_one, add_zero, FunLike.coe_one_eq_id, id]
     refine eq_of_one_smul_eq ?_
     match_scalars <;> ring_nf <;> reduce_mod_char
 
@@ -207,7 +207,7 @@ theorem timmesfeld_2_1_c0 (hq : q.polarBilin.Nondegenerate) {F : Submodule (ZMod
     (eichler_isTypeC hq hp0 hp hpc hc).1, (eichler_isTypeC hq hp₁0 hp₁ hp₁c hc).1, ?_, hpow.1⟩
   refine orderOf_eq_prime hpow.2 fun h => ?_
   have := hpow.1
-  rw [h, LinearEquiv.coe_one, id] at this
+  rw [h, FunLike.coe_one_eq_id, id] at this
   rw [this, polar_self_eq_zero] at hpp₁
   exact zero_ne_one hpp₁
 
@@ -228,11 +228,11 @@ theorem sub_eq_of_pow_three {Y Z : M ≃ₗ[ZMod 2] M} (hY : Y * Y = 1) (hZ : Z 
     (h3 : (Y * Z) ^ 3 = 1) {N : Submodule (ZMod 2) M} (hYN : ∀ v ∈ N, Y v ∈ N)
     (hZN : ∀ v ∈ N, Z v ∈ N) (h0 : N ⊓ fixSpace Y ⊓ fixSpace Z = ⊥) {u : M} (huN : u ∈ N)
     (hu : Y u = u) : Z u - u = Y (Z u) := by
-  have hYY : ∀ v, Y (Y v) = v := fun v => by rw [← LinearEquiv.mul_apply, hY]; rfl
-  have hZZ : ∀ v, Z (Z v) = v := fun v => by rw [← LinearEquiv.mul_apply, hZ]; rfl
+  have hYY : ∀ v, Y (Y v) = v := fun v => by rw [← mul_apply_eq_comp, hY]; rfl
+  have hZZ : ∀ v, Z (Z v) = v := fun v => by rw [← mul_apply_eq_comp, hZ]; rfl
   have hZYZ : ∀ v, Z (Y (Z v)) = Y (Z (Y v)) := fun v => by
     have := LinearEquiv.congr_fun (mul_mul_eq_of_pow_three hY hZ h3) v
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   set w := u + Z u + Y (Z u) with hw
   have hYw : Y w = w := by
     rw [hw, map_add, map_add, hu, hYY]
@@ -285,12 +285,12 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
       rw [hkp, ← hgp]
       exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' _ p
     · change ρ g (ρ (g⁻¹ * k) u) = ρ k u
-      rw [map_mul, LinearEquiv.mul_apply, map_inv,
+      rw [map_mul, mul_apply_eq_comp, map_inv,
         CFSG.ClassicalGroups.Orthogonal.LinearEquiv.apply_inv_apply']
   have hmov' : ∀ k : omegaGroup q hq, (k : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
       (k : V ≃ₗ[ZMod 2] V) p₁ = p → ∀ u' ∈ U', ρ k u' ∈ U := by
     rintro k hkF hkp _ ⟨u, hu, rfl⟩
-    have : ρ k (ρ g u) = ρ (k * g) u := by rw [map_mul, LinearEquiv.mul_apply]
+    have : ρ k (ρ g u) = ρ (k * g) u := by rw [map_mul, mul_apply_eq_comp]
     change ρ k (ρ g u) ∈ U
     rw [this]
     refine hU _ (mul_mem hkF hgF) ?_ u hu
@@ -335,7 +335,7 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
     have hu' := hUW hu
     have e := sub_eq_of_pow_three (hsq p Y hp0 hp hyL) (hsq p₁ z hp₁0 hp₁ hz) h3
       (hN Y hyL.2) (hN z hz.2) (hcap Y z hyL hy1 hya hz hz1 hza) hu'.1 (hu'.2 Y hyL)
-    rw [e, ← LinearEquiv.mul_apply, ← map_mul]
+    rw [e, ← mul_apply_eq_comp, ← map_mul]
     exact hmov _ (mul_mem hyL.2 hz.2) hyzp u hu
   have key2 : ∀ y : omegaGroup q hq, (y : V ≃ₗ[ZMod 2] V) ∈ radFix q F p →
       (y : V ≃ₗ[ZMod 2] V) ≠ 1 → ¬ IsTypeA q y 2 → ∀ u' ∈ U', ρ y u' - u' ∈ U := by
@@ -345,10 +345,10 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
     set Z : omegaGroup q hq := ⟨z, hL₁Ω z hzL⟩ with hZdef
     have hzy : ((Z * y : omegaGroup q hq) : V ≃ₗ[ZMod 2] V) p₁ = p := by
       change z ((y : V ≃ₗ[ZMod 2] V) p₁) = p
-      rw [← hyzp, LinearEquiv.mul_apply]
+      rw [← hyzp, mul_apply_eq_comp]
       have h1 := LinearEquiv.congr_fun (mul_self_of_mem_radFix hq hp0 hp hy) (z p)
       have h2 := LinearEquiv.congr_fun (mul_self_of_mem_radFix hq hp₁0 hp₁ hzL) p
-      rw [LinearEquiv.mul_apply, LinearEquiv.coe_one, id] at h1 h2
+      rw [mul_apply_eq_comp, FunLike.coe_one_eq_id, id] at h1 h2
       rw [h1, h2]
     have h3 : (ρ Z * ρ y) ^ 3 = 1 := by
       have hyz : (ρ y * ρ Z) ^ 3 = 1 := by
@@ -364,7 +364,7 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
     have e := sub_eq_of_pow_three (hsq p₁ Z hp₁0 hp₁ hzL) (hsq p y hp0 hp hy) h3
       (hN Z hzL.2) (hN y hy.2) (by rw [inf_right_comm]; exact hcap y Z hy hy1 hya hzL hz1 hza)
       hu''.1 (hu''.2 Z hzL)
-    rw [e, ← LinearEquiv.mul_apply, ← map_mul]
+    rw [e, ← mul_apply_eq_comp, ← map_mul]
     exact hmov' _ (mul_mem hzL.2 hy.2) hzy u' hu'
   have hfixU' : ∀ v ∈ U', ∀ t : omegaGroup q hq, (t : V ≃ₗ[ZMod 2] V) ∈ radFix q F p₁ →
       ρ t v = v := fun v hv t ht => (hU'W hv).2 t ht
@@ -388,7 +388,7 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
     | mem x hx => exact fun hxΩ u hu => hkey ⟨x, hxΩ⟩ hx.1 hx.2.1 hx.2.2 u hu
     | one =>
       intro h1 u hu
-      rw [show (⟨1, h1⟩ : omegaGroup q hq) = 1 from rfl, map_one, LinearEquiv.coe_one, id,
+      rw [show (⟨1, h1⟩ : omegaGroup q hq) = 1 from rfl, map_one, FunLike.coe_one_eq_id, id,
         sub_self]
       exact W'.zero_mem
     | mul x y hx hy ihx ihy =>
@@ -398,7 +398,7 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
       have e : (⟨x * y, hxy⟩ : omegaGroup q hq) = ⟨x, hxΩ⟩ * ⟨y, hyΩ⟩ := rfl
       have h1 := ihy hyΩ u hu
       have h2 := hfix _ h1 ⟨x, hxΩ⟩ (hcle hx)
-      rw [e, map_mul, LinearEquiv.mul_apply,
+      rw [e, map_mul, mul_apply_eq_comp,
         show ρ ⟨x, hxΩ⟩ (ρ ⟨y, hyΩ⟩ u) - u = ρ ⟨x, hxΩ⟩ (ρ ⟨y, hyΩ⟩ u - u) + (ρ ⟨x, hxΩ⟩ u - u)
           by rw [map_sub]; abel, h2]
       exact W'.add_mem h1 (ihx hxΩ u hu)
@@ -453,12 +453,12 @@ theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) 
     · exact inv₁ ⟨x, hxΩ⟩ hx v hv
   | one =>
     intro h1 v hv
-    rw [show (⟨1, h1⟩ : omegaGroup q hq) = 1 from rfl, map_one, LinearEquiv.coe_one, id]
+    rw [show (⟨1, h1⟩ : omegaGroup q hq) = 1 from rfl, map_one, FunLike.coe_one_eq_id, id]
     exact hv
   | mul x y hx hy ihx ihy =>
     intro hxy v hv
     have e : (⟨x * y, hxy⟩ : omegaGroup q hq) = ⟨x, hclΩ hx⟩ * ⟨y, hclΩ hy⟩ := rfl
-    rw [e, map_mul, LinearEquiv.mul_apply]
+    rw [e, map_mul, mul_apply_eq_comp]
     exact ihx _ _ (ihy _ v hv)
   | inv x hx ihx =>
     intro hxi v hv

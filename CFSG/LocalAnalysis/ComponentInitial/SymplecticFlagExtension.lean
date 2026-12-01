@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingIsometryBasis
 public import CFSG.LocalAnalysis.ComponentInitial.LinearPairedSymplectic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+public import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 public noncomputable section
 
@@ -143,7 +144,7 @@ theorem exists_basis_J_of_flag : ∀ (r : ℕ) {V : Type*} [AddCommGroup V] [Mod
       rw [hf, map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hy]
     set Z := B.orthogonal (span K {a, f}) with hZdef
     have hZ : finrank K Z = 2 * r := by
-      have : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hnd hfe
+      have : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hfe
       omega
     have hWa : ∀ i, 1 ≤ i → i ≤ k → a ∈ W i := fun i hi hik => flag_le hmono hi hik ha
     have hiso' : ∀ i ≤ k, ∀ x ∈ W i, B a x = 0 := fun i hik x hx =>
@@ -175,7 +176,7 @@ theorem exists_basis_J_of_flag : ∀ (r : ℕ) {V : Type*} [AddCommGroup V] [Mod
       hmono' hiso''
     have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin r) K x y := fun x y => by
       rw [← hc x y, BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-    obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hfe c hc'
+    obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hfe c hc'
     refine ⟨b, hb, fun j hj => ?_⟩
     rw [hbd]
     induction j using Fin.cases with
@@ -191,8 +192,7 @@ theorem exists_isSymplecticBasis_of_J {r : ℕ} {B : BilinForm K V} (b : Basis (
       ∀ j, b' (Sum.inl j) = b (Sum.inl j) := by
   refine ⟨b.unitsSMul (Sum.elim 1 (-1)), ?_, fun j => by simp [Basis.unitsSMul_apply]⟩
   ext (x | x) (y | y) <;>
-    simp [BilinForm.toMatrix_apply, Basis.unitsSMul_apply, hb, Matrix.J, Units.smul_def,
-      one_apply]
+    simp [BilinForm.toMatrix_apply, Basis.unitsSMul_apply, hb, Matrix.J, Units.smul_def]
 
 theorem exists_symplecticBasis_of_flag [FiniteDimensional K V] {r : ℕ} {B : BilinForm K V}
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hV : finrank K V = 2 * r) {k : ℕ} (hk : k ≤ r)
@@ -274,7 +274,7 @@ theorem exists_statedSp_mulVec_basis {b b' : Basis (Fin r ⊕ Fin r) K (Fin r �
   set φ : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K) := e.toLinearEquiv
   have hφ : φ ∈ CFSG.ComponentClassification.CatalogueBAlternatingIsometry.isometryGroup
       (pairedSympForm K r) :=
-    TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => e.map_app y x
+    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => e.map_app y x
   set M := CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv
     (Pi.basisFun K (Fin r ⊕ Fin r)) φ
   have hM : M ∈ StatedSp r K := by

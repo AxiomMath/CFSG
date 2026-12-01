@@ -86,7 +86,7 @@ private theorem mapsTo_of_mem_frame (hF : IsPlaneFrame Q p U e E)
     | zero => intro v hv; simpa using hv
     | succ m ih =>
         intro v hv
-        rw [pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         exact ih _ (hF.maps_to j v hv)
   rw [hm v hv]
   exact hpow m v hv

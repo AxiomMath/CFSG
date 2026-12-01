@@ -62,7 +62,7 @@ theorem blk_mem_spTop (P : SpecialLinearGroup (Fin 2) K) (Y : SpecialLinearGroup
 theorem map_mem_spTop (σ : K ≃+* K) {g : SpecialLinearGroup (Kap (Fin 0)) K} (hg : g ∈ spTop) :
     Matrix.SpecialLinearGroup.map (σ : K →+* K) g ∈ spTop := by
   rw [mem_spTop] at hg ⊢
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, ← map_spGram σ,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, ← map_spGram σ,
     ← Matrix.transpose_map]
   change ((g : Matrix _ _ K)ᵀ).map σ * spGram.map σ * (g : Matrix _ _ K).map σ = spGram.map σ
   rw [← Matrix.map_mul, ← Matrix.map_mul, hg]

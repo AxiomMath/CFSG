@@ -65,11 +65,11 @@ theorem pow_two_eq_one_of_card_eq_two (h : Nat.card Q = 2) (a : Q) : a ^ 2 = 1 :
   rw [← h]
   exact pow_card_eq_one'
 
-theorem exists_ofMul_of (v : Additive (Abelianization Q)) :
-    ∃ q : Q, Additive.ofMul (Abelianization.of q) = v := by
+theorem exists_ofMul_of (v : Additive (Group.Abelianization Q)) :
+    ∃ q : Q, Additive.ofMul (Group.Abelianization.of q) = v := by
   obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
   refine ⟨q, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk q : Abelianization Q) = v
+  change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization Q) = v
   rw [hq]
   rfl
 
@@ -88,37 +88,37 @@ variable {Q : Type*} [Group Q] (hc : commutator Q ≤ center Q)
 theorem commRight_apply (x y : Q) : (commRight hc x y : Q) = ⁅x, y⁆ := rfl
 
 @[expose] def commPairing (χ : center Q →* Multiplicative (ZMod 2)) :
-    Abelianization Q →* Abelianization Q →* Multiplicative (ZMod 2) :=
-  Abelianization.lift
-    { toFun := fun x => Abelianization.lift (χ.comp (commRight hc x))
-      map_one' := Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
+    Group.Abelianization Q →* Group.Abelianization Q →* Multiplicative (ZMod 2) :=
+  Group.Abelianization.lift
+    { toFun := fun x => Group.Abelianization.lift (χ.comp (commRight hc x))
+      map_one' := Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
         change χ (commRight hc 1 y) = 1
         rw [show commRight hc 1 y = 1 from Subtype.ext (commutatorElement_one_left y), map_one])
-      map_mul' := fun x x' => Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
+      map_mul' := fun x x' => Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => by
         change χ (commRight hc (x * x') y) = χ (commRight hc x y) * χ (commRight hc x' y)
         rw [← map_mul]
         exact congrArg χ (Subtype.ext (commutatorElement_mul_left_of_mem_center
           (hc (commutatorElement_mem_commutator x' y))))) }
 
 theorem commPairing_of (χ : center Q →* Multiplicative (ZMod 2)) (x y : Q) :
-    commPairing hc χ (Abelianization.of x) (Abelianization.of y) = χ (commRight hc x y) := rfl
+    commPairing hc χ (Group.Abelianization.of x) (Group.Abelianization.of y) = χ (commRight hc x y) := rfl
 
 @[expose] def commFormLeft (χ : center Q →* Multiplicative (ZMod 2))
-    (w : Additive (Abelianization Q)) : Additive (Abelianization Q) →+ ZMod 2 :=
+    (w : Additive (Group.Abelianization Q)) : Additive (Group.Abelianization Q) →+ ZMod 2 :=
   AddMonoidHom.mk'
     (fun v => Multiplicative.toAdd (commPairing hc χ (Additive.toMul v) (Additive.toMul w)))
     fun v v' => by simp
 
 @[expose] def commFormRight (χ : center Q →* Multiplicative (ZMod 2))
-    (v : Additive (Abelianization Q)) : Additive (Abelianization Q) →+ ZMod 2 :=
+    (v : Additive (Group.Abelianization Q)) : Additive (Group.Abelianization Q) →+ ZMod 2 :=
   AddMonoidHom.mk'
     (fun w => Multiplicative.toAdd (commPairing hc χ (Additive.toMul v) (Additive.toMul w)))
     fun w w' => by simp
 
-variable [Module (ZMod 2) (Additive (Abelianization Q))]
+variable [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 @[expose] def commForm (χ : center Q →* Multiplicative (ZMod 2)) :
-    LinearMap.BilinForm (ZMod 2) (Additive (Abelianization Q)) :=
+    LinearMap.BilinForm (ZMod 2) (Additive (Group.Abelianization Q)) :=
   LinearMap.mk₂ (ZMod 2)
     (fun v w => Multiplicative.toAdd (commPairing hc χ (Additive.toMul v) (Additive.toMul w)))
     (fun v v' w => map_add (commFormLeft hc χ w) v v')
@@ -127,7 +127,7 @@ variable [Module (ZMod 2) (Additive (Abelianization Q))]
     (fun c v w => ZMod.map_smul (commFormRight hc χ v) c w)
 
 theorem commForm_apply (χ : center Q →* Multiplicative (ZMod 2)) (x y : Q) :
-    commForm hc χ (Additive.ofMul (Abelianization.of x)) (Additive.ofMul (Abelianization.of y)) =
+    commForm hc χ (Additive.ofMul (Group.Abelianization.of x)) (Additive.ofMul (Group.Abelianization.of y)) =
       Multiplicative.toAdd (χ (commRight hc x y)) := rfl
 
 theorem commForm_nondegenerate [Finite Q] (hcz : center Q ≤ commutator Q)
@@ -136,12 +136,12 @@ theorem commForm_nondegenerate [Finite Q] (hcz : center Q ≤ commutator Q)
   refine LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft fun v hv => ?_
   obtain ⟨x, rfl⟩ := exists_ofMul_of v
   have hx : x ∈ center Q := mem_center_iff.2 fun y => by
-    have h := hv (Additive.ofMul (Abelianization.of y))
+    have h := hv (Additive.ofMul (Group.Abelianization.of y))
     rw [commForm_apply, toAdd_eq_zero] at h
     have h1 : commRight hc x y = 1 := hχ (h.trans (map_one χ).symm)
     exact (commutatorElement_eq_one_iff_mul_comm.1 (congrArg Subtype.val h1)).symm
-  have hof : Abelianization.of x = 1 := by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+  have hof : Group.Abelianization.of x = 1 := by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
     exact hcz hx
   rw [hof]
   rfl
@@ -151,33 +151,33 @@ end Form
 section Conj
 
 variable {H : Type*} [Group H] {Q : Subgroup H} [Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-@[expose] def conjEnd : H →* Module.End (ZMod 2) (Additive (Abelianization Q)) where
+@[expose] def conjEnd : H →* Module.End (ZMod 2) (Additive (Group.Abelianization Q)) where
   toFun g := (MonoidHom.toAdditive
-    (Abelianization.map (MulAut.conjNormal g).toMonoidHom)).toZModLinearMap 2
+    (Group.Abelianization.map (MulAut.conjNormal g).toMonoidHom)).toZModLinearMap 2
   map_one' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
-    change Additive.ofMul (Abelianization.of (MulAut.conjNormal (1 : H) q)) = _
+    change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal (1 : H) q)) = _
     rw [map_one]
     rfl
   map_mul' g g' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
-    change Additive.ofMul (Abelianization.of (MulAut.conjNormal (g * g') q)) =
-      Additive.ofMul (Abelianization.of (MulAut.conjNormal g (MulAut.conjNormal g' q)))
+    change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal (g * g') q)) =
+      Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal g (MulAut.conjNormal g' q)))
     rw [map_mul]
     rfl
 
-@[expose] def conjGL : H →* LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Abelianization Q)) :=
+@[expose] def conjGL : H →* LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Group.Abelianization Q)) :=
   conjEnd.toHomUnits
 
 theorem conjGL_apply (g : H) (q : Q) :
-    ((conjGL g : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Abelianization Q))) :
-        Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q))
-        (Additive.ofMul (Abelianization.of q)) =
-      Additive.ofMul (Abelianization.of (MulAut.conjNormal g q)) := rfl
+    ((conjGL g : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Group.Abelianization Q))) :
+        Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q))
+        (Additive.ofMul (Group.Abelianization.of q)) =
+      Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal g q)) := rfl
 
 theorem conjGL_mem_bilinIsometryGroup (hc : commutator Q ≤ center Q)
     (hZ : ∀ z ∈ center Q, ∀ g : H, g * (z : H) * g⁻¹ = z)
@@ -251,14 +251,14 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
   have hc : commutator Q ≤ center Q := hcomm.le
   have hZ : ∀ z ∈ center Q, ∀ x : H, x * (z : H) * x⁻¹ = z :=
     fun z hz x => conj_eq_of_mem_center hQn hcard hz x
-  let _ : Module (ZMod 2) (Additive (Abelianization Q)) := AddCommGroup.zmodModule fun v => by
+  let _ : Module (ZMod 2) (Additive (Group.Abelianization Q)) := AddCommGroup.zmodModule fun v => by
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
     rw [← ofMul_pow, ← map_pow]
     have hx : x ^ 2 ∈ commutator Q :=
       hcomm ▸ sq_mem_center hc (fun z _ => by
         have := pow_two_eq_one_of_card_eq_two hcard ⟨z, ‹_›⟩
         exact congrArg Subtype.val this) x
-    rw [← Abelianization.ker_of] at hx
+    rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
     rfl
   let χ : center Q ≃* Multiplicative (ZMod 2) := mulEquivOfPrimeCardEq hcard (by simp)
@@ -266,13 +266,13 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
   have hb : b.Nondegenerate := commForm_nondegenerate hc hcomm.ge χ.injective
   have hiso : ∀ x : H, conjGL x ∈ bilinIsometryGroup b :=
     conjGL_mem_bilinIsometryGroup hc hZ χ.toMonoidHom
-  have ha2 : (conjGL h : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Abelianization Q))) ^ 2
+  have ha2 : (conjGL h : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Group.Abelianization Q))) ^ 2
       = 1 := by
     rw [← map_pow, hh, map_one]
   have hfixed : ∀ (k : H) (q : Q),
-      ((conjGL k : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Abelianization Q))) :
-        Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q))
-          (Additive.ofMul (Abelianization.of q)) = Additive.ofMul (Abelianization.of q) →
+      ((conjGL k : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Group.Abelianization Q))) :
+        Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q))
+          (Additive.ofMul (Group.Abelianization.of q)) = Additive.ofMul (Group.Abelianization.of q) →
         k * q * k⁻¹ * q⁻¹ ∈ (center Q).map Q.subtype := by
     intro k q hkq
     rw [conjGL_apply] at hkq
@@ -285,12 +285,12 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
     binary_symplectic_involution_fixed_space_pointwise_stabilizer hb (hiso h) ha2 rfl
   have hgW : (⟨conjGL g, hiso g⟩ : bilinIsometryGroup b) ∈ pointwiseStabilizer b
       (LinearMap.ker (((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
-        (Additive (Abelianization Q))) : Additive (Abelianization Q) →ₗ[ZMod 2]
-          Additive (Abelianization Q)) - 1)) := by
+        (Additive (Group.Abelianization Q))) : Additive (Group.Abelianization Q) →ₗ[ZMod 2]
+          Additive (Group.Abelianization Q)) - 1)) := by
     rw [mem_pointwiseStabilizer]
     intro w hw
     obtain ⟨q, rfl⟩ := exists_ofMul_of w
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
     have hqUZ := hfix q q.2 (hfixed h q hw)
     have hgq : g * (q : H) = q * g := by
       have hle : (Q ⊓ centralizer {h}) ⊔ (center Q).map Q.subtype ≤ centralizer {g} := by
@@ -304,7 +304,7 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
             _ = g * z := by group
       have := mem_centralizer_singleton_iff.1 (hle hqUZ)
       exact this.symm
-    change Additive.ofMul (Abelianization.of (MulAut.conjNormal g q)) = _
+    change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal g q)) = _
     congr 2
     apply Subtype.ext
     change g * (q : H) * g⁻¹ = q
@@ -313,11 +313,11 @@ theorem sq_mem_of_mem_centralizer (hQn : Q.Normal) (hQ : CFSG.IsExtraspecialPGro
   have hsq := (Monoid.exponent_dvd_iff_forall_pow_eq_one.1
     (@IsElementaryAbelian.exponent_dvd_p 2 _ _ hEA)) ⟨_, hgW⟩
   have hg2 : conjGL (g ^ 2) = (1 : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) := by
+      (Additive (Group.Abelianization Q))) := by
     rw [map_pow]
     have := congrArg (fun x : pointwiseStabilizer b _ =>
       ((x : bilinIsometryGroup b) : LinearMap.GeneralLinearGroup (ZMod 2)
-        (Additive (Abelianization Q)))) hsq
+        (Additive (Group.Abelianization Q)))) hsq
     simpa using this
   refine hfaith _ fun q hq => hfixed (g ^ 2) ⟨q, hq⟩ ?_
   rw [hg2]

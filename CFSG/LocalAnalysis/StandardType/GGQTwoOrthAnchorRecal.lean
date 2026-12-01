@@ -48,7 +48,7 @@ theorem GGSecFiveBPermOmKFrame.comp_normOmegaConj
       (T : ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) * g := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hT v,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hT v,
       hgT (fun i => eta b (π i.castSucc)) v, hT (g v)]
   have hTfix : normOmegaConj E hg T = T := by
     apply Subtype.ext

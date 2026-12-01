@@ -147,7 +147,7 @@ theorem eq_one_of_fix_isotropic [CharP K 3] (hG : HermGram h G) (hι : Fintype.c
       obtain ⟨c, hc⟩ : ∃ c : K, act b (((φ ^ k) x : U) : ι → K) =
           ((φ ((φ ^ k) x) : U) : ι → K) + c • w := ⟨_, hdec ((φ ^ k) x)⟩
       refine ⟨c + α, ?_⟩
-      rw [act_pow_succ, hα, act_add, act_smul, hbw, hc, pow_succ', Module.End.mul_apply, add_smul]
+      rw [act_pow_succ, hα, act_add, act_smul, hbw, hc, pow_succ', mul_apply_eq_comp, add_smul]
       abel
   have hφs : φ ^ s = 1 := by
     apply LinearMap.ext
@@ -166,7 +166,7 @@ theorem eq_one_of_fix_isotropic [CharP K 3] (hG : HermGram h G) (hι : Fintype.c
     have : (x : ι → K) = (((φ ^ s) x : U) : ι → K) := by
       rw [h0, add_zero] at hα
       exact hα
-    simp only [Module.End.one_apply]
+    simp only [one_apply_eq_self]
     exact this.symm
   have hφ1 : φ = 1 := by
     refine isom2_eq_one h (β := B.domRestrict₁₂ U U) ⟨fun x y => ?_⟩ hUsep (by omega) hs2 hs3 φ
@@ -303,7 +303,7 @@ theorem exists_fixed_isotropic [CharP K 3] (hG : HermGram h G) (hι : Fintype.ca
   have hdim1 : Module.finrank K W ≠ 1 := by
     intro hdim
     have hw0 : (⟨e, heW⟩ : W) ≠ 0 := fun h0 => he0 (congrArg Subtype.val h0)
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨e, heW⟩ : W) hw0).mp hdim
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨e, heW⟩ : W) hw0).mp hdim
       ⟨act b e, hbW e heW⟩
     have hce : act b e = c • e := (congrArg Subtype.val hc).symm
     have h1 := hpowb s c e hce
@@ -402,7 +402,7 @@ theorem exists_fixed_isotropic [CharP K 3] (hG : HermGram h G) (hι : Fintype.ca
     | zero => intro x; simp [act_one]
     | succ k ih =>
       intro x
-      rw [pow_succ', Module.End.mul_apply, hφ, ih, act_pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, hφ, ih, act_pow_succ]
   have hφs : φ ^ s = 1 := by
     apply LinearMap.ext
     intro x

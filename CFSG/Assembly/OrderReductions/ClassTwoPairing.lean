@@ -75,37 +75,37 @@ theorem commutator_mul_right {group : Type*} [Group group]
 
 @[expose] noncomputable def commutatorPairing {group : Type*} [Group group]
     (central : commutator group ≤ Subgroup.center group) :
-    Abelianization group →* Abelianization group →* Subgroup.center group :=
-  Abelianization.lift
-    { toFun := fun element => Abelianization.lift (centralCommutatorRightHom central element)
+    Group.Abelianization group →* Group.Abelianization group →* Subgroup.center group :=
+  Group.Abelianization.lift
+    { toFun := fun element => Group.Abelianization.lift (centralCommutatorRightHom central element)
       map_one' := by
-        apply Abelianization.hom_ext
+        apply Group.Abelianization.hom_ext
         ext element
-        rw [MonoidHom.comp_apply, Abelianization.lift_apply_of]
+        rw [MonoidHom.comp_apply, Group.Abelianization.lift_apply_of]
         change ⁅(1 : group), element⁆ = 1
         exact commutatorElement_one_left element
       map_mul' first second := by
-        apply Abelianization.hom_ext
+        apply Group.Abelianization.hom_ext
         ext element
-        simp only [MonoidHom.comp_apply, MonoidHom.mul_apply, Abelianization.lift_apply_of]
+        simp only [MonoidHom.comp_apply, MonoidHom.mul_apply, Group.Abelianization.lift_apply_of]
         change ⁅first * second, element⁆ = ⁅first, element⁆ * ⁅second, element⁆
         exact commutator_mul_left central first second element }
 
 theorem commutatorPairing_of {group : Type*} [Group group]
     (central : commutator group ≤ Subgroup.center group) (first second : group) :
-    commutatorPairing central (Abelianization.of first) (Abelianization.of second) = centralCommutator central first second := by
+    commutatorPairing central (Group.Abelianization.of first) (Group.Abelianization.of second) = centralCommutator central first second := by
   unfold commutatorPairing
-  rw [Abelianization.lift_apply_of]
-  change Abelianization.lift (centralCommutatorRightHom central first) (Abelianization.of second) = _
-  rw [Abelianization.lift_apply_of]
+  rw [Group.Abelianization.lift_apply_of]
+  change Group.Abelianization.lift (centralCommutatorRightHom central first) (Group.Abelianization.of second) = _
+  rw [Group.Abelianization.lift_apply_of]
   rfl
 
 theorem abelianization_surjective {group : Type*} [Group group] :
-    Function.Surjective (Abelianization.of (G := group)) :=
+    Function.Surjective (Group.Abelianization.of (G := group)) :=
   QuotientGroup.mk'_surjective (commutator group)
 
 theorem commutatorPairing_alternating {group : Type*} [Group group]
-    (central : commutator group ≤ Subgroup.center group) (element : Abelianization group) :
+    (central : commutator group ≤ Subgroup.center group) (element : Group.Abelianization group) :
     commutatorPairing central element element = 1 := by
   obtain ⟨original, equal⟩ := abelianization_surjective element
   rw [← equal, commutatorPairing_of]
@@ -114,12 +114,12 @@ theorem commutatorPairing_alternating {group : Type*} [Group group]
 theorem commutatorPairing_invariant {group : Type*} [Group group]
     (central : commutator group ≤ Subgroup.center group) (automorphism : MulAut group)
     (fixed_commutator : ∀ element : group, element ∈ commutator group → automorphism element = element)
-    (first second : Abelianization group) :
-    commutatorPairing central (Abelianization.map automorphism.toMonoidHom first)
-      (Abelianization.map automorphism.toMonoidHom second) = commutatorPairing central first second := by
+    (first second : Group.Abelianization group) :
+    commutatorPairing central (Group.Abelianization.map automorphism.toMonoidHom first)
+      (Group.Abelianization.map automorphism.toMonoidHom second) = commutatorPairing central first second := by
   obtain ⟨original_first, first_eq⟩ := abelianization_surjective first
   obtain ⟨original_second, second_eq⟩ := abelianization_surjective second
-  rw [← first_eq, ← second_eq, Abelianization.map_of, Abelianization.map_of,
+  rw [← first_eq, ← second_eq, Group.Abelianization.map_of, Group.Abelianization.map_of,
     commutatorPairing_of, commutatorPairing_of]
   apply Subtype.ext
   change ⁅automorphism original_first, automorphism original_second⁆ = ⁅original_first, original_second⁆
@@ -130,7 +130,7 @@ theorem commutatorPairing_invariant {group : Type*} [Group group]
 
 @[expose] noncomputable def additiveCommutatorPairing {group : Type*} [Group group]
     (central : commutator group ≤ Subgroup.center group) :
-    Additive (Abelianization group) →+ Additive (Abelianization group) →+ Additive (Subgroup.center group) where
+    Additive (Group.Abelianization group) →+ Additive (Group.Abelianization group) →+ Additive (Subgroup.center group) where
   toFun element := MonoidHom.toAdditive (commutatorPairing central (Additive.toMul element))
   map_zero' := by
     apply AddMonoidHom.ext
@@ -147,30 +147,30 @@ theorem commutatorPairing_invariant {group : Type*} [Group group]
     rw [map_mul, MonoidHom.mul_apply]
 
 theorem additiveCommutatorPairing_alternating {group : Type*} [Group group]
-    (central : commutator group ≤ Subgroup.center group) (element : Additive (Abelianization group)) :
+    (central : commutator group ≤ Subgroup.center group) (element : Additive (Group.Abelianization group)) :
     additiveCommutatorPairing central element element = 0 :=
   commutatorPairing_alternating central (Additive.toMul element)
 
 @[expose] def abelianizationAutomorphism {group : Type*} [Group group] (automorphism : MulAut group) :
-    MulAut (Abelianization group) where
-  toFun := Abelianization.map automorphism.toMonoidHom
-  invFun := Abelianization.map automorphism.symm.toMonoidHom
+    MulAut (Group.Abelianization group) where
+  toFun := Group.Abelianization.map automorphism.toMonoidHom
+  invFun := Group.Abelianization.map automorphism.symm.toMonoidHom
   left_inv element := by
     obtain ⟨original, equal⟩ := abelianization_surjective element
-    rw [← equal, Abelianization.map_of, Abelianization.map_of]
-    change Abelianization.of (automorphism.symm (automorphism original)) = Abelianization.of original
+    rw [← equal, Group.Abelianization.map_of, Group.Abelianization.map_of]
+    change Group.Abelianization.of (automorphism.symm (automorphism original)) = Group.Abelianization.of original
     rw [automorphism.symm_apply_apply]
   right_inv element := by
     obtain ⟨original, equal⟩ := abelianization_surjective element
-    rw [← equal, Abelianization.map_of, Abelianization.map_of]
-    change Abelianization.of (automorphism (automorphism.symm original)) = Abelianization.of original
+    rw [← equal, Group.Abelianization.map_of, Group.Abelianization.map_of]
+    change Group.Abelianization.of (automorphism (automorphism.symm original)) = Group.Abelianization.of original
     rw [automorphism.apply_symm_apply]
   map_mul' := map_mul _
 
 theorem additiveCommutatorPairing_invariant {group : Type*} [Group group]
     (central : commutator group ≤ Subgroup.center group) (automorphism : MulAut group)
     (fixed_commutator : ∀ element : group, element ∈ commutator group → automorphism element = element)
-    (first second : Additive (Abelianization group)) :
+    (first second : Additive (Group.Abelianization group)) :
     additiveCommutatorPairing central ((abelianizationAutomorphism automorphism).toAdditive first)
       ((abelianizationAutomorphism automorphism).toAdditive second) = additiveCommutatorPairing central first second :=
   commutatorPairing_invariant central automorphism fixed_commutator (Additive.toMul first) (Additive.toMul second)

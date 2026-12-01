@@ -57,7 +57,7 @@ theorem exists_ne_one_fixing {x : StatedSp m K} {G : Subgroup (StatedSp m K)}
     rw [← h1]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers y₀) k
   refine hcon _ hgG hg1 u huW hu0 ?_
-  rw [spEnd_mul, Module.End.mul_apply, hzu, spEnd_inv_spEnd]
+  rw [spEnd_mul, mul_apply_eq_comp, hzu, spEnd_inv_spEnd]
 
 omit [Finite K] in
 theorem spFixedDim_eq_six {x y₁ : StatedSp 4 K} (hx3 : x ^ 3 = 1) (hy₁3 : y₁ ^ 3 = 1)

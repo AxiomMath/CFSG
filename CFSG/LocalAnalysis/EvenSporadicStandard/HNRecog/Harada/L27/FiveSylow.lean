@@ -17,7 +17,7 @@ theorem perfect_commutator_cyclic_normal {M : Type*} [Group M] {P N : Subgroup M
   let ψ : P →* (ZMod (Nat.card N))ˣ := (IsCyclic.mulAutMulEquiv N).toMonoidHom.comp φ
   have hker : (⊤ : Subgroup P) ≤ ψ.ker := by
     rw [← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   rw [commutator_eq_bot_iff_le_centralizer]
   intro g hg
   rw [mem_centralizer_iff]

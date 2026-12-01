@@ -32,7 +32,7 @@ theorem isElemAbelian_subgroupOf {U : Subgroup G} (_hUF : U ≤ F)
     have := hU.2 (x : G) hx'
     simpa using this
 
-theorem bounds_F [Fact (Nat.Prime 2)] (hF : CData z F) (v : ℕ)
+theorem bounds_F (hF : CData z F) (v : ℕ)
     (hcard : Nat.card ↥F = 2 ^ (2 * v + 2)) (Zs : Subgroup G)
     (hZs : ∀ x : ↥F, x ∈ Subgroup.center ↥F ↔ (x : G) ∈ Zs)
     (hZcyc : IsCyclic ↥(Subgroup.center ↥F)) (hZcard : Nat.card ↥(Subgroup.center ↥F) = 4) :

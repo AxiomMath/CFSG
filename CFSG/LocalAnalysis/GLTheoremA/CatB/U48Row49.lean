@@ -243,7 +243,7 @@ theorem isCentralIn_of_surj {G : Type} [Group G] [Finite G] {L : Subgroup G} {M 
   refine ⟨y.2, W.map L.subtype, Subgroup.map_subtype_le W, hW3.map L.subtype,
     ⟨y, hyW', rfl⟩, ?_, ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have hwQ : φ w ∈ (Q : Subgroup M) := hWmap ▸ Subgroup.mem_map_of_mem φ hw
     have h := hWinj (a₁ := ⟨w * y, W.mul_mem hw hyW'⟩) (a₂ := ⟨y * w, W.mul_mem hyW' hw⟩)
       (by

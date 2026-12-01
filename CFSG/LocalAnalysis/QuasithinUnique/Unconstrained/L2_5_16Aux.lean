@@ -131,7 +131,8 @@ theorem card_centralizer_congr {K L : Type*} [Group K] [Group L] (e : K ≃* L) 
       left_inv := ?_
       right_inv := ?_ }
   · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hx.map e
   · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective

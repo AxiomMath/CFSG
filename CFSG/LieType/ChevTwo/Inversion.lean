@@ -189,26 +189,26 @@ theorem odd_inverted_of_offender {V : Type}
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, (hC c).mp hc]
+      rw [pow_succ', mul_apply_eq_comp, ih, (hC c).mp hc]
   have hWpow : ∀ k : ℕ, ∀ w ∈ W, (x ^ k) w ∈ W := by
     intro k
     induction k with
     | zero => intro w hw; simpa using hw
     | succ k ih =>
       intro w hw
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hWx _ (ih w hw)
   have hAxpow : ∀ (k : ℕ) (w : V), a ((x ^ k) w) = ((x⁻¹) ^ k) (a w) := by
     intro k w
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, hAX, ih, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, hAX, ih, pow_succ', mul_apply_eq_comp]
   have htel : ∀ v, ∑ i ∈ Finset.range (orderOf x), (x ^ i) (T v) = 0 := by
     intro v
     have h : ∀ i ∈ Finset.range (orderOf x), (x ^ i) (T v) = (x ^ (i + 1)) v - (x ^ i) v := by
       intro i _
-      rw [hTv, map_sub, pow_succ, LinearEquiv.mul_apply]
+      rw [hTv, map_sub, pow_succ, mul_apply_eq_comp]
     rw [Finset.sum_congr rfl h]
     have := Finset.sum_range_sub (fun i => (x ^ i) v) (orderOf x)
     rw [this, hxn]
@@ -256,7 +256,7 @@ theorem odd_inverted_of_offender {V : Type}
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ', LinearEquiv.mul_apply, hxW, ih, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, hxW, ih, pow_succ', mul_apply_eq_comp]
   have hpow : ∀ k : ℕ, xW ^ k = 1 ↔ x ^ k = 1 := by
     intro k
     constructor
@@ -335,7 +335,7 @@ theorem odd_inverted_of_offender {V : Type}
       rw [has] at h
       exact h.symm.trans hav
     have hs2 : (x ^ j) ((x⁻¹ ^ j) s) = s := by
-      rw [← LinearEquiv.mul_apply, inv_pow, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, inv_pow, mul_inv_cancel]
       rfl
     have hs3 : (x ^ j) ((x ^ j) s) = s := by
       rw [← h1, hs2]
@@ -345,7 +345,7 @@ theorem odd_inverted_of_offender {V : Type}
       ring
     have hsx : x s = s := by
       calc x s = x ((x ^ j) ((x ^ j) s)) := by rw [hs3]
-        _ = (x * (x ^ j * x ^ j)) s := by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        _ = (x * (x ^ j * x ^ j)) s := by rw [mul_apply_eq_comp, mul_apply_eq_comp]
         _ = (x ^ orderOf x) s := by rw [hpow2]
         _ = s := by rw [hxn]; rfl
     have hsCW : s ∈ C ⊓ W := ⟨(hC s).mpr hsx, hsW⟩
@@ -362,7 +362,7 @@ theorem odd_inverted_of_offender {V : Type}
     apply LinearEquiv.ext
     intro w
     apply Subtype.ext
-    simp only [pow_two, LinearEquiv.mul_apply, haW]
+    simp only [pow_two, mul_apply_eq_comp, haW]
     exact hA2 w
   have hainvW : aW⁻¹ = aW := by
     rw [inv_eq_iff_mul_eq_one, ← pow_two, hA2W]
@@ -379,7 +379,7 @@ theorem odd_inverted_of_offender {V : Type}
     apply LinearEquiv.ext
     intro w
     apply Subtype.ext
-    rw [hainvW, LinearEquiv.mul_apply, LinearEquiv.mul_apply, haW, hxW, haW, hxWinv, hAX, hA2]
+    rw [hainvW, mul_apply_eq_comp, mul_apply_eq_comp, haW, hxW, haW, hxWinv, hAX, hA2]
   have key := OffNative.orderOf_mem_of_finrank_le_four hWle4 xW aW hA2W hconj hodd
   rw [hordxW] at key
   exact key

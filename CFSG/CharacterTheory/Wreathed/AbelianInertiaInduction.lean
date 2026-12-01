@@ -260,7 +260,8 @@ theorem conjugateNormalCharacter_eq_iff (θ : N → ℂ) (h k : H) :
 
 theorem normalConj_surjective (h : H) : Function.Surjective (normalConj N h) := by
   intro n
-  refine ⟨⟨h * n * h⁻¹, Subgroup.Normal.conj_mem inferInstance _ n.2 h⟩, ?_⟩
+  refine ⟨⟨h * n * h⁻¹,
+    Subgroup.Normal.conj_mem (n := (n : H)) n.2 h⟩, ?_⟩
   apply Subtype.ext
   change h⁻¹ * (h * n * h⁻¹) * h = n
   group

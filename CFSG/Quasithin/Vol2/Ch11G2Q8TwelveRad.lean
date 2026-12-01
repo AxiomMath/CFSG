@@ -65,7 +65,8 @@ theorem factG2TwelveRad_holds : FactG2TwelveRad := by
         intro h0
         rw [h0, zero_mul] at h1
         exact Nat.card_pos.ne' h1.symm
-      exact (padicValNat_le_nat_log _).trans_lt (Nat.log_lt_of_lt_pow h0 hidx)
+      rw [E3.mQuot, Nat.padicValNat_def]
+      exact (multiplicity_le_nat_log _).trans_lt (Nat.log_lt_of_lt_pow h0 hidx)
     have h4 := hĀP B hB hm
     have h3 : v ∈ fixV (V := IntMod V hV) B := fun b hb => hv b hb
     rw [h4] at h3

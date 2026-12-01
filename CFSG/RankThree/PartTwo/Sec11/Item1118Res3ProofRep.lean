@@ -5,8 +5,6 @@ public import CFSG.RankThree.Chevalley.SteinbergBID4NativeA2
 
 public noncomputable section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.RankThree.PartTwo.Sec11.Item1118Res3Proof
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
@@ -22,12 +20,12 @@ variable (Ω) in
       ((g⁻¹ : ModGL Tag.D4 Ω) : Module.End Ω (RootModule Tag.D4 Ω)) m ∈ d4A2Module Ω}
   mul_mem' {g h} hg hh m hm := by
     refine ⟨?_, ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply]
+    · rw [Units.val_mul, mul_apply_eq_comp]
       exact (hg _ (hh m hm).1).1
-    · rw [_root_.mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+    · rw [_root_.mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
       exact (hh _ (hg m hm).2).2
   one_mem' m hm := by
-    rw [inv_one, Units.val_one, Module.End.one_apply]
+    rw [inv_one, Units.val_one, one_apply_eq_self]
     exact ⟨hm, hm⟩
   inv_mem' {g} hg m hm := by
     rw [inv_inv]
@@ -40,7 +38,7 @@ theorem apply_d4A2Vec_of_mem {g : ModGL Tag.D4 Ω} (hg : g ∈ v0Stab Ω) (j : F
 theorem d4A2Mat_mul_of_mem {g h : ModGL Tag.D4 Ω} (hh : h ∈ v0Stab Ω) :
     d4A2Mat (g * h) = d4A2Mat g * d4A2Mat h := by
   ext i j
-  rw [d4A2Mat, Matrix.of_apply, Units.val_mul, Module.End.mul_apply, apply_d4A2Vec_of_mem hh,
+  rw [d4A2Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_d4A2Vec_of_mem hh,
     map_sum, Finsupp.finsetSum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]

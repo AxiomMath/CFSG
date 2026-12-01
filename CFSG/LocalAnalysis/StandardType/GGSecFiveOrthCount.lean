@@ -764,10 +764,16 @@ noncomputable def orthogonalGroupStabilizerCongr {V V' : Type} [AddCommGroup V]
       {h : QuadraticMap.orthogonalGroup Q' //
         (h : V' ≃ₗ[ZMod 3] V') (e.toLinearEquiv x) = e.toLinearEquiv x} where
   toFun g := ⟨QuadraticMap.IsometryEquiv.orthogonalGroupCongr e g.1, by
-    rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply, LinearEquiv.symm_apply_apply]
+    rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_apply]
+    have hfix : e.symm (e.toLinearEquiv x) = x :=
+      QuadraticMap.IsometryEquiv.symm_apply_apply e x
+    rw [hfix]
     exact congrArg e.toLinearEquiv g.2⟩
   invFun h := ⟨(QuadraticMap.IsometryEquiv.orthogonalGroupCongr e).symm h.1, by
-    rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply, h.2, LinearEquiv.symm_apply_apply]⟩
+    rw [QuadraticMap.IsometryEquiv.coe_orthogonalGroupCongr_symm_apply]
+    have hfix : (h.1 : V' ≃ₗ[ZMod 3] V') (e x) = e x := h.2
+    rw [hfix]
+    exact QuadraticMap.IsometryEquiv.symm_apply_apply e x⟩
   left_inv g := Subtype.ext (by simp)
   right_inv h := Subtype.ext (by simp)
 
@@ -923,7 +929,7 @@ def fullVectorStabilizer {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   mul_mem' := by
     intro g h hg hh
     refine ⟨?_, (QuadraticMap.orthogonalGroup Q).mul_mem hg.2 hh.2⟩
-    rw [LinearEquiv.mul_apply, hh.1, hg.1]
+    rw [mul_apply_eq_comp, hh.1, hg.1]
   inv_mem' := by
     intro g hg
     refine ⟨?_, (QuadraticMap.orthogonalGroup Q).inv_mem hg.2⟩

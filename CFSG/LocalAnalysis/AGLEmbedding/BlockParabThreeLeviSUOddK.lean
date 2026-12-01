@@ -99,7 +99,7 @@ theorem rootElt3_mul_inv (hs : 1 + ω + ω ^ 2 = 0) :
     rootElt3 ω * rootElt3Inv ω = 1 ∧ rootElt3Inv ω * rootElt3 ω = 1 := by
   refine ⟨?_, ?_⟩ <;>
   · ext i j
-    fin_cases i <;> fin_cases j <;> simp [rootElt3, rootElt3Inv, mul_apply, Fin.sum_univ_three] <;>
+    fin_cases i <;> fin_cases j <;> simp [rootElt3, rootElt3Inv] <;>
       grind
 
 omit [Field F] [Finite F] [CharP F 2] in
@@ -119,7 +119,7 @@ theorem rootElt3_mem_SU (hs : 1 + ω + ω ^ 2 = 0)
     antidiag_three_eq_matrix]
   simp only [map_one, map_zero, hσ]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp <;> grind
 
 omit [Finite F] in
 theorem rootElt3_comm_cube_ne_one (hs : 1 + ω + ω ^ 2 = 0) :
@@ -129,11 +129,11 @@ theorem rootElt3_comm_cube_ne_one (hs : 1 + ω + ω ^ 2 = 0) :
       !![ω, 0, 0; 0, 1, 0; 0, 0, ω] = !![1, ω, ω ^ 2; 0, 1, ω ^ 2; 0, 0, 1] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [rootElt3, rootElt3Inv, mul_apply, Fin.sum_univ_three] <;> grind
+      simp [rootElt3, rootElt3Inv] <;> grind
   rw [hB, pow_three]
   intro h
   have := congrFun (congrFun h 0) 1
-  simp [mul_apply, Fin.sum_univ_three] at this
+  simp at this
   grind
 
 omit [Field F] [Finite F] [CharP F 2] in
@@ -245,7 +245,7 @@ theorem exists_torus_rankOne_commutator (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin
   have hD' : !![ω ^ 2, 0, 0; 0, 1, 0; 0, 0, ω ^ 2] * !![ω, 0, 0; 0, 1, 0; 0, 0, ω] =
       (1 : Matrix (Fin 3) (Fin 3) F) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+    fin_cases i <;> fin_cases j <;> simp <;> grind
   have hBe : (mat (unitaryInvolution F 2 1) n wl).submatrix e e =
       rootElt3 ω * !![ω ^ 2, 0, 0; 0, 1, 0; 0, 0, ω ^ 2] * rootElt3Inv ω *
         !![ω, 0, 0; 0, 1, 0; 0, 0, ω] := by

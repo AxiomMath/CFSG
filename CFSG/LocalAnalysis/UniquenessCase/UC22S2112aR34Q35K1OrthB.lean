@@ -150,7 +150,7 @@ private lemma uc22s2112r34q35_M73_mul_N73 [CharP K 3] :
   fin_cases i <;> fin_cases j <;>
     simp [uc22s2112r34q35_M73, uc22s2112r34q35_N73, Matrix.mul_apply,
       Fin.sum_univ_seven]
-  all_goals try ring_nf
+  all_goals ring_nf
   all_goals reduce_mod_char!
 
 set_option maxHeartbeats 400000 in
@@ -160,7 +160,7 @@ private lemma uc22s2112r34q35_N73_mul_M73 [CharP K 3] :
   fin_cases i <;> fin_cases j <;>
     simp [uc22s2112r34q35_M73, uc22s2112r34q35_N73, Matrix.mul_apply,
       Fin.sum_univ_seven]
-  all_goals try ring_nf
+  all_goals ring_nf
   all_goals reduce_mod_char!
 
 private noncomputable def uc22s2112r34q35_L73fin (K : Type) [Field K] [CharP K 3] :
@@ -272,7 +272,7 @@ private lemma uc22s2112r34q35_M83_mul_N83 [CharP K 3] (b : K) :
   fin_cases i <;> fin_cases j <;>
     simp [uc22s2112r34q35_M83, uc22s2112r34q35_N83, Matrix.mul_apply,
       Fin.sum_univ_eight]
-  all_goals try ring_nf
+  all_goals ring_nf
   all_goals reduce_mod_char!
 
 set_option maxHeartbeats 400000 in
@@ -282,7 +282,7 @@ private lemma uc22s2112r34q35_N83_mul_M83 [CharP K 3] (b : K) :
   fin_cases i <;> fin_cases j <;>
     simp [uc22s2112r34q35_M83, uc22s2112r34q35_N83, Matrix.mul_apply,
       Fin.sum_univ_eight]
-  all_goals try ring_nf
+  all_goals ring_nf
   all_goals reduce_mod_char!
 
 private noncomputable def uc22s2112r34q35_L83fin (K : Type) [Field K] [CharP K 3]

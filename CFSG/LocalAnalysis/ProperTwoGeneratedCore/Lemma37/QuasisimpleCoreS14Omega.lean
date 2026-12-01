@@ -128,6 +128,7 @@ theorem oddNormal_le (hz : FourGen Q z) (h : Setting J Q B) {w x : J} (hwB : w �
       have hnw := h.mul_comm_of_odd (hodd n hn) ((h.mem_normalizer_zpowers_iff hw).mp (hNX hn))
       refine h.centralizer_le_of_ne hswB hsw2 hswe
         (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
+      change n * (s * w) = (s * w) * n
       rw [← mul_assoc, hns, mul_assoc, hnw, mul_assoc]
     · exact h.centralizer_le_of_ne hzB hz.order (hz.ne_centralElt h)
         (Subgroup.mem_centralizer_singleton_iff.mpr (hcomm n hn z hyC))

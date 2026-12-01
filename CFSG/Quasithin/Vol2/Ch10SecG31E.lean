@@ -78,7 +78,7 @@ theorem false_of_isMaxFull (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (gen
     | one => exact fun d _ => rfl
     | mul a b _ _ ha hb =>
       intro d hd
-      rw [LinearEquiv.mul_apply, hb d hd, ha d hd]
+      rw [mul_apply_eq_comp, hb d hd, ha d hd]
     | inv a _ ha =>
       intro d hd
       show a.symm d = d

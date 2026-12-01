@@ -118,7 +118,7 @@ theorem owCr_refl_form {K : Type*} [Field K] {U : Type*} [AddCommGroup U] [Modul
   have hf_apply : ∀ v, f v = r v - v := fun v => rfl
   have hrr : ∀ y, r (r y) = y := by
     intro y
-    have h := LinearEquiv.mul_apply r r y
+    have h := mul_apply_eq_comp r r y
     rw [hr2] at h
     exact h.symm
   have hrk' : Module.finrank K f.range = 1 := hrk

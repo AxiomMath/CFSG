@@ -27,20 +27,20 @@ theorem aeval_apply_mem {D : Module.End k V} {E : Submodule k V} (hE : ∀ v ∈
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact E.add_mem hp hq
   | monomial m a =>
-    rw [Polynomial.aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [Polynomial.aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     refine E.smul_mem a ?_
     induction m with
     | zero => simpa using hv
-    | succ m ih => rw [pow_succ', Module.End.mul_apply]; exact hE _ ih
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hE _ ih
 
 theorem aeval_apply_comm {D A : Module.End k V} (h : Commute A D) (p : Polynomial k) (v : V) :
     A (Polynomial.aeval D p v) = Polynomial.aeval D p (A v) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, LinearMap.add_apply, LinearMap.add_apply, map_add, hp, hq]
   | monomial m a =>
-    rw [Polynomial.aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [Polynomial.aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, map_smul,
-      ← Module.End.mul_apply, ← Module.End.mul_apply, (h.pow_right m).eq]
+      ← mul_apply_eq_comp, ← mul_apply_eq_comp, (h.pow_right m).eq]
 
 end Lagrange
 
@@ -68,9 +68,11 @@ theorem exists_finsupp_mem_wt (v : W) :
 theorem basePointsRepresentation_mapDomain_of_mem_wt
     (σ : WithConv (MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) →ₐ[k] k))
     {χ : Multiplicative (ULift.{u} (Fin n) →₀ ℤ)} {v : W} (hv : v ∈ wt π χ) :
-    basePointsRepresentation (H := M) W (TauCeti.AlgHom.mapDomain (A := k) π σ) v =
+    basePointsRepresentation (H := M) W (BialgHom.mapDomain (A := k) π σ) v =
       σ.ofConv (MonoidAlgebra.single χ 1) • v :=
-  basePointsRepresentation_comp_pi_eq_smul π σ.ofConv hv
+  by
+    rw [BialgHom.mapDomain_apply]
+    exact basePointsRepresentation_comp_pi_eq_smul π σ.ofConv hv
 
 theorem basePointsRepresentation_pointsHom_of_mem_wt
     (ψ : (ULift.{u} (Fin n) →₀ ℤ) →+ ℤ) (t : kˣ)
@@ -162,7 +164,7 @@ theorem exists_dual_ne_zero_forall_apply_eq [Nontrivial V] (ρ : G →* Module.E
         simp
       map_mul' := fun g h => by
         ext ℓ v
-        simp [mul_inv_rev, map_mul, Module.End.mul_apply] }
+        simp [mul_inv_rev, map_mul] }
   have hpow : ∀ (f : Module.End k V) (m : ℕ), f.dualMap ^ m = (f ^ m).dualMap := by
     intro f m
     induction m with
@@ -172,7 +174,7 @@ theorem exists_dual_ne_zero_forall_apply_eq [Nontrivial V] (ρ : G →* Module.E
     | succ m ih =>
       rw [pow_succ, ih, pow_succ']
       ext ℓ v
-      simp [Module.End.mul_apply]
+      simp [mul_apply_eq_comp]
   have hnil : ∀ g, IsNilpotent (ρ' g - 1) := by
     intro g
     obtain ⟨m, hm⟩ := hρ g⁻¹
@@ -228,7 +230,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
   have hG : ∀ g : WithConv (M →ₐ[k] k), ∀ v ∈ orbitCone k M w,
       basePointsRepresentation (H := M) W g v ∈ orbitCone k M w := by
     rintro g _ ⟨h, d, rfl⟩
-    exact ⟨g * h, d, by rw [map_smul, map_mul, Module.End.mul_apply]⟩
+    exact ⟨g * h, d, by rw [map_smul, map_mul, mul_apply_eq_comp]⟩
   let E : Submodule k W := Submodule.span k (orbitCone k M w)
   have hEG : ∀ g : WithConv (M →ₐ[k] k), ∀ v ∈ E,
       basePointsRepresentation (H := M) W g v ∈ E := by
@@ -258,7 +260,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
           basePointsRepresentation (H := M) W (g * u * g⁻¹)
             (basePointsRepresentation (H := M) W g v) -
             basePointsRepresentation (H := M) W g v := by
-        rw [map_sub, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+        rw [map_sub, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
           show g * u * g⁻¹ * g = g * u by group]
       rw [h]
       exact hdisp _ (hg u hu) _ (hEG g v hv)
@@ -278,7 +280,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
   obtain ⟨n, π, hπ, hker⟩ :=
     exists_splitCoordinates M I ((TauCeti.HopfIdeal.isMaximalTorus_iff k M.obj I).mp hI).1
   have hTmem : ∀ s, s ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I
-      (CommAlgCat.of k k) ↔ ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = s :=
+      (CommAlgCat.of k k) ↔ ∃ σ, BialgHom.mapDomain (A := k) π σ = s :=
     mem_quotientPointsSubgroup_iff_exists_mapDomain M I π hπ hker
   have hSfin := TauCeti.DiagonalizableGroup.finite_setOf_weightSpace_ne_bot (V := W)
     (π := (π : M →ₗc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))))
@@ -400,7 +402,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
         simp
       map_mul' := fun u u' => by
         ext v
-        simp [Module.End.mul_apply] }
+        simp [mul_apply_eq_comp] }
   have hρ₀ : ∀ u, IsNilpotent (ρ₀ u - 1) := by
     intro u
     obtain ⟨m, hm⟩ := hJu u u.2
@@ -413,7 +415,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
       | zero => intro v; simp
       | succ j ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
         congr 1
     ext v
     rw [hpow, hm]
@@ -487,7 +489,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
       rw [this]
       exact N.smul_mem _ hz₀.2
     have h := hNN g⁻¹ (Subgroup.inv_mem _ hg) _ hgx
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h
     exact hx₀N h
   by_cases hy0 : y = 0
   · rw [hy0, map_zero]
@@ -519,9 +521,9 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
   let πJ : M →ₐc[k] Q := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient M J)
   let : TauCeti.Comodule k Q W := TauCeti.Comodule.Corestrict πJ.toCoalgHom
-  have hQU : ∀ g : WithConv (Q →ₐ[k] k), TauCeti.AlgHom.mapDomain (A := k) πJ g ∈
+  have hQU : ∀ g : WithConv (Q →ₐ[k] k), BialgHom.mapDomain (A := k) πJ g ∈
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj J (CommAlgCat.of k k) := fun g =>
-    ⟨g, by rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]; rfl⟩
+    ⟨g, by rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]; rfl⟩
   have hact : ∀ g : WithConv (Q →ₐ[k] k),
       ∀ v ∈ {v | v ∈ orbitCone k M w ∩ ((k ∙ y ⊔ N : Submodule k W) : Set W) ∧ ℓ v = 1},
         (g.ofConv 1)⁻¹ • basePointsRepresentation (H := Q) W g v ∈
@@ -530,8 +532,8 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
     rw [map_one, inv_one, one_smul,
       TauCeti.Comodule.basePointsRepresentation_corestrict (φ := πJ) (g := g)]
     have hd := hdisp _ (hQU g) v (Submodule.subset_span hv.1.1)
-    have hsplit : basePointsRepresentation (H := M) W (TauCeti.AlgHom.mapDomain (A := k) πJ g) v =
-        v + (basePointsRepresentation (H := M) W (TauCeti.AlgHom.mapDomain (A := k) πJ g) v -
+    have hsplit : basePointsRepresentation (H := M) W (BialgHom.mapDomain (A := k) πJ g) v =
+        v + (basePointsRepresentation (H := M) W (BialgHom.mapDomain (A := k) πJ g) v -
           v) := by abel
     refine ⟨⟨hG _ v hv.1.1, ?_⟩, ?_⟩
     · rw [hsplit]
@@ -544,7 +546,7 @@ theorem basePointsRepresentation_eq_self_of_mem_orbitCone
     (IsGroupLikeElem.one (R := k) (A := Q)) hAfin hact hyA g
   rw [map_one, one_smul,
     TauCeti.Comodule.basePointsRepresentation_corestrict (φ := πJ) (g := g)] at h
-  rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]
+  rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, ← BialgHom.mapDomain_apply]
   exact h
 
 end Main
@@ -587,12 +589,12 @@ theorem sub_mem_of_sub_smul_mem {V : Type u} [AddCommGroup V] [Module k V]
       | succ j ih =>
         have hstep : ((A - 1) ^ (j + 1)) w - (c - 1) ^ (j + 1) • w =
             (A - 1) (((A - 1) ^ j) w - (c - 1) ^ j • w) + (c - 1) ^ j • (A w - c • w) := by
-          rw [pow_succ', Module.End.mul_apply, map_sub, map_smul, pow_succ, mul_smul]
-          simp only [LinearMap.sub_apply, Module.End.one_apply, smul_sub, sub_smul, one_smul]
+          rw [pow_succ', mul_apply_eq_comp, map_sub, map_smul, pow_succ, mul_smul]
+          simp only [LinearMap.sub_apply, one_apply_eq_self, smul_sub, sub_smul, one_smul]
           abel
         rw [hstep]
         refine F₀.add_mem ?_ (F₀.smul_mem _ (hc w hw))
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         exact F₀.sub_mem (hA₀ _ ih) ih
     obtain ⟨N, hN⟩ := hA
     have h := hpow N
@@ -647,7 +649,7 @@ theorem basePointsRepresentation_eq_self_of_forall_eq_bot_or_eq_top
     induction hm using Submodule.span_induction with
     | mem m hm =>
       obtain ⟨h, d, rfl⟩ := hm
-      exact Submodule.subset_span ⟨g * h, d, by rw [map_smul, map_mul, Module.End.mul_apply]⟩
+      exact Submodule.subset_span ⟨g * h, d, by rw [map_smul, map_mul, mul_apply_eq_comp]⟩
     | zero => rw [map_zero]; exact E.zero_mem
     | add m m' _ _ h h' => rw [map_add]; exact E.add_mem h h'
     | smul a m _ h => rw [map_smul]; exact E.smul_mem a h
@@ -687,7 +689,7 @@ theorem eq_one_of_reductive
     x = 1 := by
   let : Algebra.Smooth k M := hM.smooth
   let : ConnectedSpace (PrimeSpectrum M) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k M.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (k := k)
       hM.geometricallyConnected
   let : IsDomain M := CFSG.isDomain_of_smooth_of_connected (k := k) M
   let : IsReduced M := inferInstance
@@ -728,9 +730,9 @@ theorem eq_one_of_reductive
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient M J
   let πJ : M →ₐc[k] Q := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient M J)
-  have hQU : ∀ g : WithConv (Q →ₐ[k] k), TauCeti.AlgHom.mapDomain (A := k) πJ g ∈
+  have hQU : ∀ g : WithConv (Q →ₐ[k] k), BialgHom.mapDomain (A := k) πJ g ∈
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj J (CommAlgCat.of k k) := fun g =>
-    ⟨g, by rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]; rfl⟩
+    ⟨g, by rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]; rfl⟩
   have : ConnectedSpace (PrimeSpectrum Q) :=
     connectedSpace_iff_univ.mpr (IrreducibleSpace.isIrreducible_univ _).isConnected
   have hconst := CanonicalReductive.eq_const_of_reductive_normal_unipotent_image M hM J'
@@ -740,7 +742,9 @@ theorem eq_one_of_reductive
       ext a
       change Bialgebra.counitAlgHom k Q (πJ a) = _
       simp [AlgHom.convOne_apply, CoalgHomClass.counit_comp_apply])
-    (fun p => hSJ' (hJS _ (hQU (toConv p))))
+    (fun p => hSJ' (hJS _ (by
+      rw [← BialgHom.mapDomain_apply]
+      exact hQU (toConv p))))
   obtain ⟨g, rfl⟩ := hx
   rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]
   apply WithConv.ofConv_injective

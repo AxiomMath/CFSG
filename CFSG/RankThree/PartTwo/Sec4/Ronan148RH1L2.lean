@@ -244,8 +244,10 @@ theorem row427_of_noCfg_cent
       have hmem : ∀ x ∈ Kb, e x ∈ Subgroup.centralizer ({e y} : Set S) := by
         intro x hx
         rw [Subgroup.mem_centralizer_singleton_iff]
-        have := Subgroup.mem_centralizer_singleton_iff.mp (hKbC hx)
-        rw [← map_mul, ← map_mul, this]
+        show e x * e y = e y * e x
+        have hxy : x * y = y * x :=
+          (Subgroup.mem_centralizer_singleton_iff.mp (hKbC hx)).eq
+        rw [← map_mul, ← map_mul, hxy]
       have h1 : e y ≠ 1 := by
         rw [Ne, map_eq_one_iff e e.injective]
         exact hy1
@@ -259,8 +261,9 @@ theorem row427_of_noCfg_cent
       eKL.symm.surjective
     have : Group.IsPerfect Kb := Group.IsPerfect.map _
     have : IsMulCommutative Kb := ⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩
+    have hsub : Subsingleton Kb := Group.IsPerfect.subsingleton_of_isMulCommutative (G := Kb)
     have hKb1 : ∀ x ∈ Kb, x = 1 := fun x hx =>
-      congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : Kb) 1)
+      congrArg Subtype.val (hsub.allEq (⟨x, hx⟩ : Kb) 1)
     have hK'Z : ∀ k ∈ K', ∀ l ∈ L, k * l = l * k := by
       intro k hk l hl
       have hkL : k ∈ L := hK'L hk

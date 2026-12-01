@@ -83,7 +83,7 @@ theorem ggWeylOfType_of_frame {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.
       rw [map_mul F, map_mul e]
       exact hx.mul hy
   have hFrange : F.range = Subgroup.closure (Set.range φ) := by
-    rw [MonoidHom.range_eq_map, ← (M.toCoxeterSystem).subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← (M.toCoxeterSystem).subgroupClosure_range_simple,
       MonoidHom.map_closure]
     apply congrArg Subgroup.closure
     ext x

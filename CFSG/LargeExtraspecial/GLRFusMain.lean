@@ -87,7 +87,7 @@ theorem not_le_rootGroup (hM : Mixed S X A B k α β) (hEX : S.Lbar k ≤ X)
   obtain ⟨p, hpX, hpα, hpβ⟩ := hM.pair.exists_fix_move (by omega) hM.mem_A hM.mem_B hM.ne_zero_B
   obtain ⟨m, hm⟩ := hM.le_Mbar hpX
   have hinv : ∀ v, ((p⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((p : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-    fun v => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
+    fun v => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]; rfl
   have hpα' : ((p⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) α = α := by
     conv_lhs => rw [← hpα]
     exact hinv α
@@ -123,7 +123,7 @@ theorem not_mem_outer (hM : Mixed S X A B k α β) (hidx : X.relIndex S.Mbar = 2
   set E₁ := (e₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) with hE₁
   have hmap := hσ e₁ (S.Lbar_le_Mbar k he₁) he₁X
   have hsq : ∀ v, E₁ (E₁ v) = v := fun v => by
-    rw [hE₁, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, Lbar_mul_self hM.conj_mem he₁]; rfl
+    rw [hE₁, ← mul_apply_eq_comp, ← Subgroup.coe_mul, Lbar_mul_self hM.conj_mem he₁]; rfl
   have hAB : ∀ a ∈ A, E₁ a ∈ B := fun a ha => hmap ▸ Submodule.mem_map_of_mem ha
   have hBA : ∀ b ∈ B, E₁ b ∈ A := by
     intro b hb
@@ -147,7 +147,7 @@ theorem not_mem_outer (hM : Mixed S X A B k α β) (hidx : X.relIndex S.Mbar = 2
       intro v
       have := congrArg (fun f : S.O => (f : S.Qt ≃ₗ[ZMod 2] S.Qt) v)
         (Lbar_comm hM.conj_mem he.1 he₁)
-      simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using this
+      simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using this
     have hspan : ∀ {γ δ : S.Qt}, E₁ γ = δ → ∀ v ∈ Submodule.span (ZMod 2) ({γ} : Set S.Qt),
         E₁ v ∈ Submodule.span (ZMod 2) ({δ} : Set S.Qt) := by
       intro γ δ hγ v hv

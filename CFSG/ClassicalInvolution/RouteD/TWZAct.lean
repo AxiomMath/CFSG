@@ -75,7 +75,7 @@ theorem eq_of_perfect_of_central {P : Subgroup X} (hP : P ≤ ⁅P, P⁆) (β : 
             = (y₂ : X)⁻¹ * ((y₁ : X)⁻¹ * β y₁) * β y₂ := by group
           _ = ((y₁ : X)⁻¹ * β y₁) * (y₂ : X)⁻¹ * β y₂ := by rw [← hc]
           _ = ((y₁ : X)⁻¹ * β y₁) * ((y₂ : X)⁻¹ * β y₂) := by group }
-  have hker : commutator ↥P ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro y hy
   have hmem : (⟨y, hy⟩ : ↥P) ∈ commutator ↥P := by
     rw [Group.IsPerfect.commutator_eq_top]; trivial

@@ -519,7 +519,7 @@ theorem img148_le_deltaZero_of_innerON (h142 : Concl142S14) {A L : Subgroup G} {
       apply Subtype.ext
       have h := Subgroup.mem_centralizer_singleton_iff.mp (hKC (Subgroup.mem_subgroupOf.mp hk))
       rw [hαa] at h
-      simpa using h
+      simpa [Commute, SemiconjBy] using h
     · have := hKp
       exact Group.IsPerfect.ofSurjective (f := eKK.symm.toMonoidHom) eKK.symm.surjective
     · rw [Nat.card_congr eKK.toEquiv, HJRes2.card_of_isTripleCover_six hKt]

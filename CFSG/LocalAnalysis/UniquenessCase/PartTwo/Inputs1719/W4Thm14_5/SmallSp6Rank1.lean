@@ -64,8 +64,8 @@ theorem mem_of_inv_stable [FiniteDimensional k V] (ρ : Representation k G V) (S
     {g : G} (hS : ∀ v ∈ S, ρ g v ∈ S) {v : V} (hv : v ∈ S) : ρ g⁻¹ v ∈ S := by
   have hinj : Function.Injective (ρ g) := fun a b hab => by
     have := congrArg (ρ g⁻¹) hab
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self, one_apply_eq_self] at this
   have hle : S.map (ρ g) ≤ S := by
     rintro _ ⟨u, hu, rfl⟩
     exact hS u hu
@@ -74,7 +74,7 @@ theorem mem_of_inv_stable [FiniteDimensional k V] (ρ : Representation k G V) (S
   have heq := Submodule.eq_of_le_of_finrank_eq hle hfr
   rw [← heq] at hv
   obtain ⟨u, hu, rfl⟩ := hv
-  rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem hecke_eq_zero_and_char (hK : 4 ≤ Fintype.card K) (ρ : Representation k G V)
     [FiniteDimensional k V] (S : Submodule k V) (hdim : finrank k S ≤ 2) (x : K → G)
@@ -93,8 +93,8 @@ theorem hecke_eq_zero_and_char (hK : 4 ≤ Fintype.card K) (ρ : Representation 
       ((∀ a, lam a = 1) ∨ ∃ φ : K →+* k, ∀ a : Kˣ, lam a = φ a) := by
   classical
   have hρmul : ∀ g g' v, ρ (g * g') v = ρ g (ρ g' v) := fun g g' v => by
-    rw [map_mul, Module.End.mul_apply]
-  have hρone : ∀ v, ρ 1 v = v := fun v => by rw [map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp]
+  have hρone : ∀ v, ρ 1 v = v := fun v => by rw [map_one, one_apply_eq_self]
   have hρinv : ∀ g v, ρ g⁻¹ (ρ g v) = v := fun g v => by
     rw [← hρmul, inv_mul_cancel, hρone]
   have hinj := smul_left_injective k hy₀

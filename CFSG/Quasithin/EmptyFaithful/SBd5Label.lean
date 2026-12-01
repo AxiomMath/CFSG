@@ -270,7 +270,9 @@ theorem card_autI_eq_three {V Y A M : Subgroup G} {hV : IsElemAbelian 2 V}
   have hA0 : Nat.card A ≠ 0 := Nat.card_pos.ne'
   have hk1 : k ≤ 1 := by
     rw [hk] at hdvd
-    have := (padicValNat_dvd_iff_le hA0).mp hdvd
+    have h1 := (multiplicity_dvd_iff_le hA0).mp hdvd
+    have hA3' : multiplicity 3 (Nat.card A) = 1 := by
+      rw [← Nat.padicValNat_def]; exact hA3
     omega
   have hk0 : k ≠ 0 := by
     rintro rfl

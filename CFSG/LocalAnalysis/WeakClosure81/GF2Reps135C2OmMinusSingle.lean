@@ -34,7 +34,7 @@ private theorem o8mSI_seventeen_le_of_single {K : Type} [Field K] [Finite K] [Ch
       φ (o8mMinor i (mat 4 (a r * h c))) := by
     intro r c
     rw [show ρ (a r) (ρ (h c) y) = ρ (a r * h c) y by
-      rw [map_mul, Module.End.mul_apply]]
+      rw [map_mul, mul_apply_eq_comp]]
     rw [o8mDatum_form_eq_minorProd hirrQ hK φ ht hχ hμi hf hfy (a r * h c), o8mMinorProd,
       Finset.prod_singleton]
   have hmat : (Matrix.of fun r c => (f.comp (ρ (a r))) (ρ (h c) y)) =

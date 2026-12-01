@@ -151,11 +151,11 @@ private theorem CFSG.section10_map_subtype_le_normalizer_of_normal
   · intro hx
     rcases hx with ⟨l, hlL, rfl⟩
     exact Subgroup.mem_map_of_mem K.subtype
-      (Subgroup.Normal.conj_mem inferInstance l hlL ⟨k, hk⟩)
+      (Subgroup.Normal.conj_mem l hlL ⟨k, hk⟩)
   · intro hx
     rcases hx with ⟨l, hlL, hlx⟩
     refine ⟨(⟨k, hk⟩ : K)⁻¹ * l * ⟨k, hk⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance l hlL ((⟨k, hk⟩ : K)⁻¹)
+    · simpa using Subgroup.Normal.conj_mem l hlL ((⟨k, hk⟩ : K)⁻¹)
     · calc
         (((⟨k, hk⟩ : K)⁻¹ * l * ⟨k, hk⟩ : K) : H) =
             k⁻¹ * ((l : K) : H) * k := by rfl

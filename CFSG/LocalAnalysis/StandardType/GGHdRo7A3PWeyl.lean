@@ -43,9 +43,9 @@ private theorem hdRo7A3PWeylAux_permFun_mul (hfr : A3Frame p m θ z) (hpm : p �
   have hτ := hdRo7A3PWeylAux_permFun_spec hfr hpm τ
   refine a3P_ext hfr (σ := σ * τ) hστ.1 hστ.2 ?_ ?_
   · intro u hu
-    rw [LinearEquiv.mul_apply, hτ.1 u hu, hσ.1 _ (a3Aug_perm hu τ.symm)]
+    rw [mul_apply_eq_comp, hτ.1 u hu, hσ.1 _ (a3Aug_perm hu τ.symm)]
     rfl
-  · rw [LinearEquiv.mul_apply, hτ.2, hσ.2]
+  · rw [mul_apply_eq_comp, hτ.2, hσ.2]
 
 private noncomputable def hdRo7A3PWeylAux_permHom (hfr : A3Frame p m θ z) (hpm : p ∣ m) :
     Equiv.Perm (Fin m) →* (V ≃ₗ[ZMod p] V) where

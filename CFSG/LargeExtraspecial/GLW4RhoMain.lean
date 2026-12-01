@@ -48,9 +48,9 @@ theorem card_le_of_sylowIn_N (e : Basis (Fin 4) (ZMod 2) C.At) {τ : G} (hτM : 
   have hrange : Nat.card f.range ≤ 32 := by
     have hT₀2 : IsPGroup 2 T₀ := (SylowIn.isPGroup hT).to_le inf_le_left
     have h2 : IsPGroup 2 f.range := hT₀2.of_surjective f.rangeRestrict f.rangeRestrict_surjective
-    have hiso : f.range ≤ TauCeti.BilinForm.isometryGroup (C.formOf s) := by
+    have hiso : f.range ≤ LinearMap.BilinForm.isometryGroup (C.formOf s) := by
       rintro _ ⟨x, rfl⟩
-      rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
       intro a a'
       have hxM := hTM (x : T₀).2.1
       have hxτ : S.ρ ⟨(x : G), hxM⟩ * s = s * S.ρ ⟨(x : G), hxM⟩ := by

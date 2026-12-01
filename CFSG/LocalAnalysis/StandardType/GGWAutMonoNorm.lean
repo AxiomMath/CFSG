@@ -293,7 +293,7 @@ private noncomputable def ggWAutN_phi {n : ℕ} (f : Module.Basis (Fin n) (ZMod 
             ggWAutN_monoPerm f (y : V ≃ₗ[ZMod 3] V)
               (ggWAutN_mono_of_htype f R htype y y.property)) i) := by
       intro i
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy i, map_smul,
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hy i, map_smul,
         hx (ggWAutN_monoPerm f (y : V ≃ₗ[ZMod 3] V)
           (ggWAutN_mono_of_htype f R htype y y.property) i)]
       rw [smul_smul, Equiv.Perm.mul_apply]
@@ -438,7 +438,7 @@ private lemma ggWAutN_Delta_sq {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
   obtain ⟨ε, hε, hact⟩ := ggWAutN_Delta_apply f R htype hx
   have hbasis : ∀ i, (x * x) (f i) = f i := by
     intro i
-    rw [LinearEquiv.mul_apply, hact i, map_smul, hact i, smul_smul,
+    rw [mul_apply_eq_comp, hact i, map_smul, hact i, smul_smul,
       ggWAutN_zmod3_mul_self_all (ε i) (hε i), one_smul]
   apply LinearEquiv.ext
   intro v
@@ -668,7 +668,7 @@ theorem ggWAut_monomial_normalizer {n : ℕ} (hn : 5 ≤ n) (f : Module.Basis (F
     obtain ⟨ε, -, hact⟩ := ggWAutN_Delta_apply f R htype hd'
     refine ⟨ε i, ?_⟩
     calc d (T (f i)) = T ((T⁻¹ * d * T) (f i)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
           exact (LinearEquiv.apply_symm_apply T (d (T (f i)))).symm
       _ = T (ε i • f i) := by rw [hact i]
       _ = ε i • T (f i) := by rw [map_smul]
@@ -751,7 +751,7 @@ theorem ggWAut_monomial_mem {n : ℕ} (f : Module.Basis (Fin n) (ZMod 3) V)
           rw [hcomp]
           decide
         · intro i
-          rw [show r = s * a from rfl, LinearEquiv.mul_apply, hact i, map_smul,
+          rw [show r = s * a from rfl, mul_apply_eq_comp, hact i, map_smul,
             hs_apply (σ i), smul_smul, Equiv.refl_apply]
       have hrR : r ∈ R := (hD r).mpr hr_even
       have hrA : r ∈ A := hRA hrR

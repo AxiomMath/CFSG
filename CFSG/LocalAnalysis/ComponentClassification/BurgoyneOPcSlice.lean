@@ -53,7 +53,7 @@ theorem blk4_smul {d : ℕ} (hd : 4 ≤ d) (r : K) (M : Matrix (Fin d) (Fin d) K
 
 theorem blk4_one {d : ℕ} (hd : 4 ≤ d) : blk4 hd (1 : Matrix (Fin d) (Fin d) K) = 1 := by
   ext i j
-  rw [blk4_apply, one_apply, one_apply]
+  rw [blk4_apply, Matrix.one_apply, Matrix.one_apply]
   simp only [Fin.mk.injEq, Fin.val_inj]
 
 theorem kappa_conj_oSlice [Finite K] (h2 : (2 : K) ≠ 0) (hK4 : 4 ≤ Nat.card K) {d : ℕ}

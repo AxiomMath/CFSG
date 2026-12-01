@@ -118,7 +118,7 @@ theorem swapPair_single_of_ne (i : Fin r) {c : Fin r ⊕ Fin r} (h1 : c ≠ Sum.
 
 theorem swapPair_mul_self (i : Fin r) : swapPair K i * swapPair K i = 1 := by
   refine LinearEquiv.ext fun v => funext fun c => ?_
-  rw [LinearEquiv.mul_apply, swapPair_apply, swapPair_apply, Equiv.swap_apply_self]
+  rw [mul_apply_eq_comp, swapPair_apply, swapPair_apply, Equiv.swap_apply_self]
   rfl
 
 theorem quadPlus_swapPair (i : Fin r) (v : Fin r ⊕ Fin r → K) :

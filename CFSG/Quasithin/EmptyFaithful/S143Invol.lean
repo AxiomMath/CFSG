@@ -18,18 +18,19 @@ theorem eq_of_two_pow_mul_odd_eq {a b i : ℕ} (hi : ¬ 2 ∣ i) (h : 2 ^ b * i 
     b = a := by
   have hi0 : i ≠ 0 := fun h0 => hi (h0 ▸ dvd_zero 2)
   have h3 : ¬ 2 ∣ 3 := by norm_num
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hv1 : padicValNat 2 (2 ^ b * i) = b := by
-    rw [padicValNat.mul (by positivity) hi0, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hi, add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero b (by norm_num)) hi0,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hi, add_zero]
   have hv2 : padicValNat 2 (2 ^ a * 3) = a := by
-    rw [padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd h3, add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero a (by norm_num)) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd h3, add_zero]
   rw [← hv1, ← hv2, h]
 
 theorem card_sylow_eq_two_mul {P T : Subgroup G} (hT : IsSylowTwoOf T P)
     (e : Nonempty (OTwoQuot P ≃* Equiv.Perm (Fin 3))) :
     Nat.card T = 2 * Nat.card (pCoreOf 2 P) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact (Nat.Prime 2) :=  ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := e
   have hq : Nat.card (OTwoQuot P) = 6 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -57,7 +58,7 @@ theorem exists_involution_mem_diff_RU {g : G} {A : Subgroup G} {t : G}
     (hc : Counter T M g) (c18 : Concl14318 T M g A t) (hW : Nat.card (wOf T M) = 16)
     (hidx : (rOf T M ⊔ uOfL22 T M).relIndex T = 2) :
     ∃ t ∈ T, t ∉ rOf T M ⊔ uOfL22 T M ∧ orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact (Nat.Prime 2) :=  ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1281 := hc.h1281
   set L := yOfL22 T M with hL

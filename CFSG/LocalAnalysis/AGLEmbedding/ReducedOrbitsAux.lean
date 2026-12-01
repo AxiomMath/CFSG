@@ -16,7 +16,7 @@ theorem pow_index_eq_one_of_mem_center (hG : commutator G = ⊤) (P : Subgroup G
     [IsMulCommutative P] {g : G} (hg : g ∈ Subgroup.center G) : g ^ P.index = 1 := by
   let _ : CommGroup P := IsMulCommutative.instCommGroup
   have hker : g ∈ (MonoidHom.transfer (MonoidHom.id P)).ker :=
-    Abelianization.commutator_subset_ker _ (hG ▸ Subgroup.mem_top g)
+    Group.Abelianization.commutator_le_ker _ (hG ▸ Subgroup.mem_top g)
   rw [MonoidHom.mem_ker, MonoidHom.transfer_eq_pow _ g fun k g₀ _ => ?_] at hker
   · exact congrArg Subtype.val hker
   · rw [mul_assoc, ← Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hg k) g₀,

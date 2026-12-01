@@ -210,6 +210,7 @@ theorem exists_mem_T_of_comm [Finite G] (h : HSSetting z V) {t : G} (htK : t ∈
   have hrange : φT.range ≤ Subgroup.centralizer ({t₅} : Set (Equiv.Perm (Fin 5))) := by
     rintro _ ⟨y, rfl⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    show φT y * t₅ = t₅ * φT y
     rw [hφT, ← hφt, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp y.2.2)

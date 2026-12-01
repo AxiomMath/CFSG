@@ -321,7 +321,7 @@ theorem mem_rankOneE6one_of_forall_commute
     exact eq_torusElt_neg_one hK e6one hφzQ (by rwa [Subgroup.orderOf_coe])
   have hxT : (φ x : ModGL .E6 k) ∈ toralCentralizer .E6 k (signTuple .E6 k e6one) := by
     refine (mem_toralCentralizer_iff_mem_centralizer hzC (φ x)).2
-      (Subgroup.mem_centralizer_singleton_iff.2 ?_)
+      (Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 ?_))
     rw [← map_mul, ← map_mul, hxz]
   have hφx3 : (φ x : ModGL .E6 k) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, ← map_pow, hx3, map_one]

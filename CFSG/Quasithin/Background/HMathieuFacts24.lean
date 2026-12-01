@@ -171,7 +171,7 @@ theorem cocode24_rk_le_three_off
   have hidx := (MaskCoords.ofEquiv (twistEquiv e rhoM24 g)).rkIdx_of_card hcardX
   have hrkA : rk A = l.length := by
     unfold rk
-    rw [hcl, padicValNat.prime_pow]
+    rw [hcl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hl1 : 1 ≤ l.length := by
     by_contra h0
     have h0' : l.length = 0 := by omega

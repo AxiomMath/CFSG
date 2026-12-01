@@ -18,6 +18,11 @@ namespace CFSG.StandardType.SporadicShape
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.Blueprint
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23
 
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance ggSporKB3K_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
 theorem ggSporK_bmPCentralF1F4_B_three_native
     :
     BMPCentralF1 3 NativeSporadic.B ∧ BMPCentralF4 3 NativeSporadic.B := by
@@ -63,8 +68,7 @@ theorem ggSporK_bmPCentralF1F4_B_three_native
         (hz14 hnoz)
   exact ⟨fun x hx hno => (key x hx hno).1, fun x hx hno => (key x hx hno).2⟩
 
-theorem ggSporK_bmPCentralF1F4_B_three
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+theorem ggSporK_bmPCentralF1F4_B_three :
     BMPCentralF1 3 (TauCeti.CFSGIndex.sporadic .B).Group ∧
       BMPCentralF4 3 (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
@@ -77,8 +81,7 @@ theorem ggSporK_bmPCentralF1F4_B_three
     @bmPCentralF4_of_mulEquiv CFSG.Blueprint.NativeSporadic.B
       (TauCeti.CFSGIndex.sporadic .B).Group _ _ _ _ 3 e' h.2⟩
 
-theorem ggSporK_bmCentreZ_B_three
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+theorem ggSporK_bmCentreZ_B_three :
     BMCentreZ 3 (TauCeti.CFSGIndex.sporadic .B).Group :=
   haveI : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   bmCentreZ_of_F1_F4 3 _ ggSporK_bmPCentralF1F4_B_three.1 ggSporK_bmPCentralF1F4_B_three.2

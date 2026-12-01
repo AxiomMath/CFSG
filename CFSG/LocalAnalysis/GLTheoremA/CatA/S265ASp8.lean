@@ -115,7 +115,7 @@ theorem false_of_sp8_big {X J B D : Subgroup Ω} (hN : NLAct 3 X J B D) (hB : Is
     have hfix : fixedByEnd (a : (Fin 4 ⊕ Fin 4 → ZMod 2) ≃ₗ[ZMod 2] (Fin 4 ⊕ Fin 4 → ZMod 2)) =
         LinearMap.ker (spEnd s - 1) := by
       ext v
-      rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      rw [mem_fixedByEnd, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero, ← hsa]
       exact Iff.rfl
     have h := finrank_eq_fixedByEnd_add_nOut (Ab.map φ) Nat.prime_three (by decide)

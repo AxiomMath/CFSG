@@ -166,7 +166,7 @@ private lemma cenUA_center_aeval (hp : p.Prime) (hK : Nat.card K = (2 ^ nf) ^ 2)
           primaryProjection (ggK1A_glEnd x) (a : K[X])
             (aeval (ggK1A_glEnd x) (g a) v) := by
       simp only [map_sum, LinearMap.coe_sum, Finset.sum_apply, map_mul,
-        Module.End.mul_apply, primaryProjection]
+        mul_apply_eq_comp, primaryProjection]
     rw [h1, Finset.sum_eq_single (⟨b, hb⟩ : primaryFactors (ggK1A_glEnd x))]
     · have hgb : aeval (ggK1A_glEnd x) (g ⟨b, hb⟩) v =
           (z : commutant (ggK1A_glEnd x)).1 v := (hg ⟨b, hb⟩ v hv).symm

@@ -89,7 +89,7 @@ public theorem huppert_IV_3_3_sylow_inf_abelian_residual_eq_sylow_inf_commutator
     hktPResidual_le (Q := Q) (q := q) V.ker inferInstance hquot_ker_p
   have hcomm_le_ker : commutator Q ≤ V.ker := by
     open scoped IsMulCommutative in
-    exact Abelianization.commutator_subset_ker (f := V)
+    exact Group.Abelianization.commutator_le_ker V
   have habResidual_le_ker : hktAbelianPResidual q Q ≤ V.ker :=
     hktAbelianPResidual_le (Q := Q) (q := q) (N := V.ker)
       hcomm_le_ker hpResidual_le_ker

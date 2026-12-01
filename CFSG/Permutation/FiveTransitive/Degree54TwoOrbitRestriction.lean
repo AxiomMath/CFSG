@@ -100,8 +100,9 @@ theorem fixed_card_cases
     change (a ^ 5) y = y
     rw [ha5]
     rfl
+  have hb5 : b^[5] = id := hb
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 5) (n := 1)
-    (by simpa only [pow_one] using hb)
+    (by simpa only [pow_one] using hb5)
   change Fintype.card O % 5 = Fintype.card (Function.fixedPoints a) % 5 at hm
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hcard] at hm
   have hc := Degree54TwoOrbitPreserved.orbit_card_cases hX Q hQ (Quotient.mk'' x)

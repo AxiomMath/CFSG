@@ -134,7 +134,7 @@ theorem exists_leviData_of_fieldModule [CharP F 2] (hF : Nat.card F = 4)
       apply Subtype.ext
       rw [hφ, Matrix.SpecialLinearGroup.coe_one]
       ext i j
-      rw [submatrix_apply, hxc.1, one_apply, one_apply]
+      rw [submatrix_apply, hxc.1, Matrix.one_apply, Matrix.one_apply]
       simp only [Fin.castSucc_inj]
   ·
     intro s hs

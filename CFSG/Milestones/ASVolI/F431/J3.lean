@@ -102,9 +102,10 @@ theorem burnsideF4j_subImg_cenIn_le {Mb G : Type} [Group Mb] [Group G] {N : Subg
     subImg b (cenIn X r) ≤ Subgroup.centralizer ({b ⟨r, hr⟩} : Set G) := by
   intro y hy
   obtain ⟨x, hxN, ⟨-, hxr⟩, rfl⟩ := mem_subImg.mp hy
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hxr)
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  have h : Commute (⟨x, hxN⟩ : ↥N) ⟨r, hr⟩ :=
+    Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hxr)
+  exact h.map b
 
 theorem burnsideF4j_F436_core {E : Type} [Group E] [Finite E] {M : Type} [Group M] [Finite M]
     {N N' : Subgroup E} (b : ↥N →* M) (b' : ↥N' →* M) (hb : Function.Injective b)

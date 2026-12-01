@@ -172,7 +172,7 @@ theorem s39a1_eq_bot_of_normalizes {X : Type*} [Group X] [Finite X] {D D₁ D₂
   have hyC : y ∈ centralizer (D : Set X) := by
     rw [mem_centralizer_iff]
     intro d hd
-    have hcD : y * d * y⁻¹ * d⁻¹ ∈ D := mul_mem (Subgroup.Normal.conj_mem inferInstance d hd y)
+    have hcD : y * d * y⁻¹ * d⁻¹ ∈ D := mul_mem (Subgroup.Normal.conj_mem d hd y)
       (inv_mem hd)
     have h1 := hW _ (hcY y hy d hd) hcD
     rw [← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm] at h1

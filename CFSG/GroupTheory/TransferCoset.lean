@@ -86,7 +86,7 @@ theorem not_mem_commutator_of_conj_mem_coset {p : ℕ} [Fact p.Prime]
     rw [hφord] at hdvd
     exact hPidx hdvd
   intro hycomm
-  have hker : y ∈ V.ker := Abelianization.commutator_subset_ker V hycomm
+  have hker : y ∈ V.ker := Group.Abelianization.commutator_le_ker V hycomm
   exact hVne (MonoidHom.mem_ker.mp hker)
 
 theorem false_of_isSimpleGroup_of_conj_mem_coset [IsSimpleGroup G]

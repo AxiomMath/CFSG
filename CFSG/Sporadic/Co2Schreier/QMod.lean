@@ -16,12 +16,12 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open scoped Matrix
 
 instance qcModule :
-    Module (ZMod 2) (Additive (Abelianization (locQ.subgroupOf locC))) :=
+    Module (ZMod 2) (Additive (Group.Abelianization (locQ.subgroupOf locC))) :=
   CFSG.GroupTheory.extraspecialQuotientModule qc_extraspecial
 
-abbrev QV : Type := Additive (Abelianization (locQ.subgroupOf locC))
+abbrev QV : Type := Additive (Group.Abelianization (locQ.subgroupOf locC))
 
-@[expose] def qπ (x : locQ.subgroupOf locC) : QV := Additive.ofMul (Abelianization.of x)
+@[expose] def qπ (x : locQ.subgroupOf locC) : QV := Additive.ofMul (Group.Abelianization.of x)
 
 theorem qπ_mul (x y : locQ.subgroupOf locC) : qπ (x * y) = qπ x + qπ y := by
   simp only [qπ, map_mul, ofMul_mul]
@@ -35,7 +35,7 @@ theorem qπ_inv (x : locQ.subgroupOf locC) : qπ x⁻¹ = -qπ x := by
 theorem qπ_eq_zero_iff
     (x : locQ.subgroupOf locC) :
     qπ x = 0 ↔ x ∈ Subgroup.center (locQ.subgroupOf locC) := by
-  rw [qπ, ofMul_eq_zero, ← MonoidHom.mem_ker, Abelianization.ker_of, commutator_qc]
+  rw [qπ, ofMul_eq_zero, ← MonoidHom.mem_ker, Group.Abelianization.ker_of, commutator_qc]
 
 theorem qπ_zQc :
     qπ zQc = 0 := (qπ_eq_zero_iff _).2 zQc_mem_center
@@ -319,7 +319,7 @@ theorem thetaV_qcCoord
     thetaV (qcCoord (toVecD 8 a)) = qcCoord (toVecD 8 (thetaN witRec a)) := by
   rw [thetaN, toVecD_xor, toVecD_xor, map_add, map_add, qcCoord_vecMulN (i := 0) (by norm_num),
     qcCoord_vecMulN (i := 1) (by norm_num), thetaV, LinearMap.add_apply, LinearMap.add_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 @[expose] def kV : QV := qcCoord (toVecD 8 218)
 
@@ -359,10 +359,10 @@ theorem eq_zero_of_commute_of_kV
       conjEnd (Q := locQ.subgroupOf locC) (cGen i) w ∈ LinearMap.ker Y := by
     intro i hi w hw
     rw [LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl
-    · rw [h0, Module.End.mul_apply, hw, map_zero]
-    · rw [h1, Module.End.mul_apply, hw, map_zero]
+    · rw [h0, mul_apply_eq_comp, hw, map_zero]
+    · rw [h1, mul_apply_eq_comp, hw, map_zero]
   rcases qmod_irreducible (LinearMap.ker Y) (hinv 0 (by norm_num)) (hinv 1 (by norm_num)) with
     h | h
   · exact absurd (h ▸ LinearMap.mem_ker.2 hk : kV ∈ (⊥ : Submodule (ZMod 2) QV))
@@ -378,14 +378,14 @@ theorem qmod_commutant
   have hθ : X * thetaV = thetaV * X := by
     rw [thetaV, mul_add, mul_add, add_mul, add_mul, h0, h1, mul_one, one_mul]
   have hXk : thetaV (X kV) = 0 := by
-    rw [← Module.End.mul_apply, ← hθ, Module.End.mul_apply, thetaV_kV, map_zero]
+    rw [← mul_apply_eq_comp, ← hθ, mul_apply_eq_comp, thetaV_kV, map_zero]
   rcases eq_of_thetaV_eq_zero hXk with h | h
   · exact Or.inl (eq_zero_of_commute_of_kV h0 h1 h)
   · right
     have hY := eq_zero_of_commute_of_kV (Y := X - 1)
       (by rw [sub_mul, mul_sub, h0, mul_one, one_mul])
       (by rw [sub_mul, mul_sub, h1, mul_one, one_mul])
-      (by rw [LinearMap.sub_apply, h, Module.End.one_apply, sub_self])
+      (by rw [LinearMap.sub_apply, h, one_apply_eq_self, sub_self])
     exact sub_eq_zero.1 hY
 
 theorem qπ_qcGen_zero : qπ (qcGen 0) = qcCoord (toVecD 8 1) := by
@@ -396,7 +396,7 @@ theorem conjEnd_conj (g c : locC) (v : QV) :
     conjEnd (Q := locQ.subgroupOf locC) g (conjEnd (Q := locQ.subgroupOf locC) c v) =
       conjEnd (Q := locQ.subgroupOf locC) (g * c * g⁻¹)
         (conjEnd (Q := locQ.subgroupOf locC) g v) := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, inv_mul_cancel_right]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, inv_mul_cancel_right]
 
 theorem qmod_commutator_span :
     Submodule.span (ZMod 2) {w : QV | ∃ (c : locC) (v : QV),

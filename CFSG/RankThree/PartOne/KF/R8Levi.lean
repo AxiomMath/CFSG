@@ -124,7 +124,7 @@ theorem smul_comm_of_commute {z : (Qext K)ˣ}
   obtain ⟨s, t, rfl⟩ := span_one_z hz a
   have hz' : g ((z : Qext K) • v) = (z : Qext K) • g v := by
     have := congrArg (fun h : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2) => h v) hg
-    simpa [LinearEquiv.mul_apply, torusEquiv_scalar_apply] using this
+    simpa [mul_apply_eq_comp, torusEquiv_scalar_apply] using this
   have e : ∀ w : QV K (Fin 2), (s • (1 : Qext K) + t • (z : Qext K)) • w =
       s • w + t • ((z : Qext K) • w) := by
     intro w

@@ -52,7 +52,7 @@ theorem not_complSp_le_centralizer_siegDiag {m : ℕ} {p k : Fin (m + 1)} (hkp :
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     apply Subtype.ext
     have h1 := mem_centralizer_singleton_iff.1 (h (complSpEquiv (K := K) k w).2)
-    simpa [z'] using h1
+    simpa [z'] using h1.eq
   rw [center_statedSp_eq_bot, mem_bot] at hzc
   apply siegDiag_one_ne_one (K := K) p
   have h2 := congrArg (fun y => ((complSpEquiv (K := K) k y : complSp K k) : StatedSp (m + 1) K))
@@ -97,8 +97,8 @@ theorem false_of_nsPartnerShape (hset : SeitzSetting G L) {m : ℕ} (hK : Nat.ca
   have hFle : fixedSubgroup θs ≤ centralizer ({x₀} : Set G₀) := by
     rw [hfix]
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, hx₀def, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 hc]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hx₀def, ← map_mul, ← map_mul,
+      (mem_centralizer_singleton_iff.1 hc).eq]
   have hFperf : ⁅fixedSubgroup θs, fixedSubgroup θs⁆ = fixedSubgroup θs := by
     rw [hfix, ← Subgroup.map_commutator, commutator_centralizer_siegDiag_two hK hm p]
   have hFcard : Nat.card (fixedSubgroup θs) =
@@ -362,7 +362,7 @@ theorem false_of_nsPartnerShape (hset : SeitzSetting G L) {m : ℕ} (hK : Nat.ca
         set w' : L := ⟨w, hwL⟩ with hw'
         have hw'x : w' * x' = x' * w' := Subtype.ext (mem_centralizer_singleton_iff.1 hwx)
         refine ⟨e (c * w' * c⁻¹), ?_, ?_⟩
-        · rw [SetLike.mem_coe, mem_centralizer_singleton_iff, hz, ← map_mul, ← map_mul]
+        · rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq, hz, ← map_mul, ← map_mul]
           congr 1
           calc c * w' * c⁻¹ * (c * x' * c⁻¹) = c * (w' * x') * c⁻¹ := by group
             _ = c * (x' * w') * c⁻¹ := by rw [hw'x]
@@ -445,7 +445,7 @@ theorem false_of_nsPartnerShape (hset : SeitzSetting G L) {m : ℕ} (hK : Nat.ca
     have hQ₀x : Q₀ ≤ centralizer ({x} : Set G) := hQ₀Λ.trans hΛx
     apply not_complSp_le_centralizer_siegDiag (K := K) hkp
     intro y hy
-    have h1 := mem_centralizer_singleton_iff.1 (hQ₀x ⟨_, ⟨y, hy, rfl⟩, rfl⟩)
+    have h1 := (mem_centralizer_singleton_iff.1 (hQ₀x ⟨_, ⟨y, hy, rfl⟩, rfl⟩)).eq
     have hxψ : x = ψJ (siegDiag K p 1) := by rw [hψJ_apply, hx, hx₀def]
     rw [hxψ, ← map_mul, ← map_mul] at h1
     have h2 := hψJinj h1

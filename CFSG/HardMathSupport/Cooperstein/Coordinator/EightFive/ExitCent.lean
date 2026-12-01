@@ -43,7 +43,7 @@ theorem exists_alt_mapsTo (Δ Δ' : Finset (Fin n)) (hcard : Δ'.card = Δ.card)
     exact hi
   obtain ⟨j, rfl⟩ := hi'
   have h1 := congrArg (fun f : Fin Δ.card ↪ Fin n => f j) hg
-  simp only [Function.Embedding.smul_apply] at h1
+  simp only [smul_apply] at h1
   have h2 : (g : Perm (Fin n)) ((Δ.orderEmbOfFin rfl) j) = (Δ'.orderEmbOfFin hcard) j := h1
   rw [h2]
   exact Finset.orderEmbOfFin_mem _ _ _
@@ -69,7 +69,7 @@ theorem exists_isThreeCycle_commute_commute_of_fix (Δ : Finset (Fin n)) (hn : �
     have hsub : ∀ x, x ∈ (swap a b * swap a c).support → x = a ∨ x = b ∨ x = c := by
       intro x hx
       have hx' := support_mul_le (swap a b) (swap a c) hx
-      rw [Finset.sup_eq_union, support_swap hab, support_swap hac] at hx'
+      rw [support_swap hab, support_swap hac] at hx'
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx'
       rcases hx' with (h | h) | (h | h) <;> simp [h]
     have hdσ : (swap a b * swap a c).Disjoint σ := by

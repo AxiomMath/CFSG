@@ -67,7 +67,7 @@ theorem corBA5_map (e : Y ≃* X) {t : Y}
     have hrc := mem_centralizer_singleton_iff.mp (hRt hr)
     rw [mem_centralizer_singleton_iff]
     apply e.injective
-    simpa using hrc
+    simpa using hrc.eq
   have hR'n : ∀ c : Y, c * t = t * c → ∀ r ∈ R', c * r * c⁻¹ ∈ R' := by
     rintro c hc _ ⟨r, hr, rfl⟩
     have hc' : e c * e t = e t * e c := by rw [← map_mul, hc, map_mul]
@@ -92,7 +92,7 @@ theorem corB_trichotomy_A5 (hCorB : TimmesfeldCorBInput) (hFacts : CorBListFacts
     (∀ x ∈ normalClosure ({t} : Set X), ∀ y ∈ normalClosure ({t} : Set X),
       x * y = y * x ∧ x * x = 1) ∨
     (IsSimpleGroup (↥(normalClosure ({t} : Set X)) ⧸ center ↥(normalClosure ({t} : Set X))) ∧
-      (∃ k, derivedSeries X k ≤
+      (∃ k, Subgroup.derivedSeries X k ≤
         normalClosure ({t} : Set X) ⊔ centralizer (normalClosure ({t} : Set X) : Set X)) ∧
       ∀ R N : Subgroup X, N ≤ R → R ≤ normalClosure ({t} : Set X) →
         R ≤ centralizer ({t} : Set X) → (∀ c : X, c * t = t * c → ∀ r ∈ R, c * r * c⁻¹ ∈ R) →
@@ -198,7 +198,7 @@ theorem le_normalClosure_of_perfect [Finite X] {t : X} (htt : t * t = 1) (ht1 : 
     (hB : centralizer (timmesfeldFStar X : Set X) ≤ timmesfeldFStar X)
     (hsimpU : IsSimpleGroup
       (↥(normalClosure ({t} : Set X)) ⧸ center ↥(normalClosure ({t} : Set X))))
-    (hder : ∃ k, derivedSeries X k ≤
+    (hder : ∃ k, Subgroup.derivedSeries X k ≤
       normalClosure ({t} : Set X) ⊔ centralizer (normalClosure ({t} : Set X) : Set X))
     {R : Subgroup X} (hR : ⁅R, R⁆ = R) : R ≤ normalClosure ({t} : Set X) := by
   set U := normalClosure ({t} : Set X) with hU
@@ -210,19 +210,19 @@ theorem le_normalClosure_of_perfect [Finite X] {t : X} (htt : t * t = 1) (ht1 : 
   rw [← hUE] at hCC
   obtain ⟨k, hk⟩ := hder
   set C := centralizer (U : Set X) with hC
-  have hXU : derivedSeries X (k + 2) ≤ U := by
-    have h1 : derivedSeries X (k + 1) ≤ U ⊔ ⁅C, C⁆ := by
-      rw [derivedSeries_succ]
+  have hXU : Subgroup.derivedSeries X (k + 2) ≤ U := by
+    have h1 : Subgroup.derivedSeries X (k + 1) ≤ U ⊔ ⁅C, C⁆ := by
+      rw [Subgroup.derivedSeries_succ]
       exact (commutator_mono hk hk).trans commutator_sup_le_sup_commutator
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     refine (commutator_mono h1 h1).trans (commutator_sup_le_sup_commutator.trans ?_)
     rw [hCC, sup_bot_eq]
-  have hRd : ∀ j, R ≤ derivedSeries X j := by
+  have hRd : ∀ j, R ≤ Subgroup.derivedSeries X j := by
     intro j
     induction j with
     | zero => exact le_top
     | succ j ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       exact hR.symm.le.trans (commutator_mono ih ih)
   exact (hRd (k + 2)).trans hXU
 
@@ -284,7 +284,7 @@ theorem false_of_list_A5 (hCE : CentralExtInput.{u}) (hIrr : S5.Irr S) (hNo : No
     (htX : (tX : S.O) = t)
     (hsimpU : IsSimpleGroup
       (↥(normalClosure ({tX} : Set S.Mbar)) ⧸ center ↥(normalClosure ({tX} : Set S.Mbar))))
-    (hder : ∃ k, derivedSeries S.Mbar k ≤ normalClosure ({tX} : Set S.Mbar) ⊔
+    (hder : ∃ k, Subgroup.derivedSeries S.Mbar k ≤ normalClosure ({tX} : Set S.Mbar) ⊔
       centralizer (normalClosure ({tX} : Set S.Mbar) : Set S.Mbar))
     (hA : ∀ R N : Subgroup S.Mbar, N ≤ R → R ≤ normalClosure ({tX} : Set S.Mbar) →
       R ≤ centralizer ({tX} : Set S.Mbar) →

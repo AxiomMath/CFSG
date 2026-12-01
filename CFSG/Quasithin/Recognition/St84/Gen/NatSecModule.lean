@@ -146,13 +146,13 @@ theorem IsNatSecOf.mem_of_forall_commutator_mem {L E N : Subgroup G} {α : ↥L 
     rw [hu_eq] at heq
     exact heq.symm
   have h1 : Multiplicative.toAdd (β xe) 1 = 0 := by
-    have hg := hfix ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
+    have hg := hfix (Matrix.SpecialLinearGroup.mk !![1, 1; 0, 1] (by simp [Matrix.det_fin_two_of]))
     rw [Matrix.SpecialLinearGroup.coe_mk, Matrix.mulVec_fin_two] at hg
     have h0 := congrFun hg 0
     simp at h0
     linear_combination h0
   have h0 : Multiplicative.toAdd (β xe) 0 = 0 := by
-    have hg := hfix ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩
+    have hg := hfix (Matrix.SpecialLinearGroup.mk !![1, 0; 1, 1] (by simp [Matrix.det_fin_two_of]))
     rw [Matrix.SpecialLinearGroup.coe_mk, Matrix.mulVec_fin_two] at hg
     have h0 := congrFun hg 1
     simp at h0

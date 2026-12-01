@@ -70,7 +70,7 @@ theorem card_eq_of_nonabelian {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p
       rw [hk]
       exact (pow_dvd_pow p (by omega : k ≤ 1)).trans (by rw [pow_one])
     have : IsCyclic E := isCyclic_of_card_dvd_prime hdvd
-    exact absurd (fun a b => _root_.IsCyclic.isMulCommutative.is_comm.comm a b) hcomm
+    exact absurd (fun a b => IsCyclic.isMulCommutative.is_comm.comm a b) hcomm
   · rcases Nat.lt_or_ge k 3 with hk2' | hk3'
     · have hk2'' : k = 2 := by omega
       subst hk2''

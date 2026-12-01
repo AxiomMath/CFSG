@@ -261,8 +261,8 @@ theorem outer_core (hk : Nat.card k = 4) {E S : Subgroup (MulAut (projectiveSL 3
         ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ g f = x ^ i * f ^ j := by
       intro g hg
       have hmem : g f ∈ Subgroup.centralizer ({x} : Set (projectiveSL 3 k)) := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        rw [← hg, ← map_mul, ← map_mul, hxf']
+        rw [Subgroup.mem_centralizer_singleton_iff, ← hg]
+        exact (hxf'.map g).symm
       rw [hcent] at hmem
       obtain ⟨i, j, hi, hj, h⟩ := B.exists_pow_mul_pow hmem
       exact ⟨i, j, hi, hj, h⟩

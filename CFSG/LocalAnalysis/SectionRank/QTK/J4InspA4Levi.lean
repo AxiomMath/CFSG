@@ -52,7 +52,7 @@ theorem char2_branch_false_of_u4Sq
     intro x h hh
     obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hh
     refine Subgroup.mem_map.mpr ⟨x * q * x⁻¹, ?_, ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance q hq x
+    · exact Subgroup.Normal.conj_mem q hq x
     · simp [map_mul, map_inv]
   have hY : j.range ≤ P := by
     rintro _ ⟨x, rfl⟩

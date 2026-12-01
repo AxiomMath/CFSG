@@ -24,12 +24,12 @@ theorem NM_B_pow (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) (k : ℕ) (x y : V) :
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, Φ.polar_map_of_Q hTQ, ih]
+    rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, Φ.polar_map_of_Q hTQ, ih]
 
 theorem NM_B_right_pow (hT5 : T ^ 5 = 1) (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {k : ℕ} (hk : k ≤ 5)
     (x y : V) : Φ.polar.β x ((T ^ k) y) = Φ.polar.β ((T ^ (5 - k)) x) y := by
   have h := NM_B_pow Φ T hTQ k ((T ^ (5 - k)) x) y
-  rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_cancel' hk, hT5, Module.End.one_apply] at h
+  rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hk, hT5, one_apply_eq_self] at h
   exact h
 
 end Basic

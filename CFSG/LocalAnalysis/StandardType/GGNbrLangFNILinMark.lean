@@ -292,7 +292,6 @@ private theorem l02qfnm_congr_fieldAut {d : ℕ} {K : Type} [Field K] {σ : K �
     rw [hh]; rfl
   rw [Matrix.SpecialLinearGroup.map_apply_coe, TypeA.coe_slKerEquiv]
   rw [CFSG.LocalAnalysis.GLTheoremA.YS09Field.coe_glMap, hcoe]
-  rfl
 
 private lemma l02qfnm_sigma_ne_one {N : ℕ} {K : Type} [Field K]
     {σ : K ≃+* K} {f : MulAut (LargeEvenProj (LargeEvenSLGroup (Fin N) K))}

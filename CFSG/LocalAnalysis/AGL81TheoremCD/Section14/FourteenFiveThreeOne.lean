@@ -19,15 +19,15 @@ variable {G : Type} [Group G] [Finite G] {M H E Q : Subgroup G}
 
 theorem le_map_derivedSeries_of_isPerfect {A B : Type} [Group A] [Group B] (f : A →* B)
     {P : Subgroup B} (hP : Group.IsPerfect ↥P) (hPrange : P ≤ f.range) (n : ℕ) :
-    P ≤ Subgroup.map f (derivedSeries A n) := by
+    P ≤ Subgroup.map f (Subgroup.derivedSeries A n) := by
   induction n with
   | zero =>
-      rw [derivedSeries_zero, Subgroup.map_top]
+      rw [Subgroup.derivedSeries_zero, Subgroup.map_top]
       exact hPrange
   | succ n ih =>
       have hcomm : ⁅P, P⁆ = P := (Subgroup.isPerfect_iff (H := P)).mp hP
-      rw [← hcomm, derivedSeries_succ,
-        Subgroup.map_commutator (H₁ := derivedSeries A n) (H₂ := derivedSeries A n) f]
+      rw [← hcomm, Subgroup.derivedSeries_succ,
+        Subgroup.map_commutator (H₁ := Subgroup.derivedSeries A n) (H₂ := Subgroup.derivedSeries A n) f]
       exact Subgroup.commutator_mono ih ih
 
 namespace Ctx
@@ -165,7 +165,7 @@ private lemma exists_map_derivedSeries_le_image_relPPrimeCore (c : Ctx G M H E Q
     (s : O1217.Setting1417 G M Q' (cent d) F' p)
     (hNsolv : Group.IsSolvable ↥(starImg p (cent d) (cent d ⊓ M))) :
     ∃ n : ℕ,
-      (derivedSeries ↥(KMC M H d) n).map
+      (Subgroup.derivedSeries ↥(KMC M H d) n).map
         (c.φ.comp (Subgroup.inclusion
           (show KMC M H d ≤ kSub 3 M H from inf_le_left.trans inf_le_left))) ≤
       ((KCO M H p d).subgroupOf (kSub 3 M H)).map c.φ := by
@@ -236,7 +236,7 @@ private lemma not_isSolvable_starImg (c : Ctx G M H E Q) {p : ℕ} {d : G}
     change (c.φ.comp (Subgroup.inclusion hTK)).range = _
     rw [MonoidHom.range_comp, Subgroup.inclusion_range]
     exact image_inf_centralizer_singleton c hd hd3
-  have hPmap : P ≤ (derivedSeries ↥T n).map α :=
+  have hPmap : P ≤ (Subgroup.derivedSeries ↥T n).map α :=
     le_map_derivedSeries_of_isPerfect α (Subgroup.isPerfect_iff.mpr hPperf)
       (by rw [hαrange]; exact hPle) n
   have hPR : P = ⊥ := by

@@ -27,11 +27,11 @@ theorem ρ_injective : Function.Injective (ρ (K := K)) := natRep_injective _
 
 omit [Finite K] in
 theorem ρ_mul_apply (g h : Γ) (v : V) : ρ (g * h) v = ρ g (ρ h v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 omit [Finite K] in
 theorem ρ_apply_inv_apply (g : Γ) (v : V) : ρ g (ρ g⁻¹ v) = v := by
-  rw [← ρ_mul_apply, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← ρ_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
 
 @[expose] def fixSpace (R : Subgroup Γ) : Submodule K V where
   carrier := {v | ∀ g ∈ R, ρ g v = v}
@@ -44,9 +44,9 @@ theorem ρ_apply_inv_apply (g : Γ) (v : V) : ρ g (ρ g⁻¹ v) = v := by
   one_mem' := fun w hw => by simpa using hw
   mul_mem' := fun {g h} hg hh w hw => by
     refine ⟨?_, ?_⟩
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact (hg _ (hh w hw).1).1
-    · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact (hh _ (hg w hw).2).2
   inv_mem' := fun {g} hg w hw => ⟨(hg w hw).2, by rw [inv_inv]; exact (hg w hw).1⟩
 
@@ -55,18 +55,18 @@ theorem ρ_apply_inv_apply (g : Γ) (v : V) : ρ g (ρ g⁻¹ v) = v := by
   one_mem' := ⟨fun w _ => by simp, fun v => by simp⟩
   mul_mem' := fun {g h} hg hh => by
     refine ⟨fun w hw => ?_, fun v => ?_⟩
-    · rw [map_mul, Module.End.mul_apply, hh.1 w hw, hg.1 w hw]
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp, hh.1 w hw, hg.1 w hw]
+    · rw [map_mul, mul_apply_eq_comp]
       have := W.add_mem (hg.2 (ρ h v)) (hh.2 v)
       rwa [sub_add_sub_cancel] at this
   inv_mem' := fun {g} hg => by
     have hgw : ∀ w ∈ W, ρ g⁻¹ w = w := fun w hw => by
       have h1 : ρ g⁻¹ (ρ g w) = w := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       rwa [hg.1 w hw] at h1
     refine ⟨hgw, fun v => ?_⟩
     have h1 := hg.2 (ρ g⁻¹ v)
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h1
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h1
     have := W.neg_mem h1
     rwa [neg_sub] at this
 
@@ -76,7 +76,7 @@ omit [Finite K] in
 theorem isElemAbelian_unip (W : Submodule K V) : Assembly.IsElemAbelian 2 (unip W) := by
   have key : ∀ g ∈ unip W, ∀ h ∈ unip W, ∀ v, ρ (g * h) v = v + (ρ g v - v) + (ρ h v - v) := by
     intro g hg h hh v
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     have e : ρ h v = v + (ρ h v - v) := by abel
     have h2 : ρ g (ρ h v - v) = ρ h v - v := hg.1 _ (hh.2 v)
     calc ρ g (ρ h v) = ρ g (v + (ρ h v - v)) := by rw [← e]
@@ -88,7 +88,7 @@ theorem isElemAbelian_unip (W : Submodule K V) : Assembly.IsElemAbelian 2 (unip 
     abel
   · apply ρ_injective
     refine LinearMap.ext fun v => ?_
-    rw [pow_two, key _ hg _ hg, map_one, Module.End.one_apply, add_assoc, ← two_smul ℕ,
+    rw [pow_two, key _ hg _ hg, map_one, one_apply_eq_self, add_assoc, ← two_smul ℕ,
       two_nsmul, CharTwo.add_self_eq_zero, add_zero]
 
 omit [Finite K] [CharP K 2] in
@@ -108,7 +108,7 @@ theorem exists_transvection_mem_stab {W : Submodule K V} {x : V} {φ : Module.Du
   have hfix : ∀ w ∈ W, ρ t w = w := fun w hw => by rw [ht, hφ w hw, zero_smul, add_zero]
   refine ⟨t, fun w hw => ⟨by rw [hfix w hw]; exact hw, ?_⟩, ht⟩
   have h1 : ρ t⁻¹ (ρ t w) = w := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [hfix w hw] at h1
   rw [h1]
   exact hw
@@ -148,7 +148,7 @@ theorem unip_ne_bot {W : Submodule K V} (hW : W ≠ ⊥) (hWtop : W ≠ ⊤) : u
   rw [← this]
   intro g hg
   rw [Subgroup.mem_bot] at hg
-  rw [hg, map_one, Module.End.one_apply]
+  rw [hg, map_one, one_apply_eq_self]
 
 omit [Finite K] [CharP K 2] in
 theorem conj_mem_unip {W : Submodule K V} {g : Γ} (hg : g ∈ stab W) {u : Γ} (hu : u ∈ unip W) :
@@ -189,7 +189,7 @@ theorem normalizer_le_stab_fixSpace (R : Subgroup Γ) :
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) r).mp hr
       rwa [inv_inv] at this
     calc ρ r (ρ g w) = ρ g (ρ (g⁻¹ * r * g) w) := by
-          rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
           congr 2
           group
       _ = ρ g w := by rw [hw _ hr']
@@ -209,7 +209,7 @@ theorem fixSpace_ne_bot_ne_top {R : Subgroup Γ} (hR : R ≠ ⊥) (hR2 : IsPGrou
     apply ρ_injective
     refine LinearMap.ext fun v => ?_
     have : v ∈ fixSpace R := htop ▸ Submodule.mem_top
-    rw [this g hg, map_one, Module.End.one_apply]
+    rw [this g hg, map_one, one_apply_eq_self]
 
 omit [Finite K] [CharP K 2] in
 theorem finrank_V : Module.finrank K V = 3 := Module.finrank_fin_fun K

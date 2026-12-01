@@ -201,7 +201,7 @@ private theorem exists_rootSet_specialBlock_aux1 (hM : IsMixedFrame Q p U ρ i j
       simpa using hx
     | succ n ih =>
       intro x hx
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hM.frame.maps_to k x hx)
   intro x hx
   rw [hn x hx]
@@ -242,7 +242,7 @@ private theorem exists_rootSet_specialBlock_aux3 {d : V ≃ₗ[F] V} (hp : p.Pri
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, hdcy, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ, mul_apply_eq_comp, hdcy, map_smul, ih, smul_smul, pow_succ, mul_comm]
   have hycp : y = c ^ p • y := by
     have h := hiter p
     rw [hdp] at h

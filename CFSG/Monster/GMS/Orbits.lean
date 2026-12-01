@@ -247,8 +247,8 @@ theorem TableV.ne_u {a b z u : G} (h : TableV a b z u) : u ≠ a := by
 theorem mem_centralizer_singleton_map_iff {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (a x : X) :
     e x ∈ Subgroup.centralizer ({e a} : Set Y) ↔ x ∈ Subgroup.centralizer ({a} : Set X) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul, e.injective.eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact commute_map_iff e.injective
 
 theorem TableV.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {a b z u : X}
     (h : TableV a b z u) : TableV (e a) (e b) (e z) (e u) := by

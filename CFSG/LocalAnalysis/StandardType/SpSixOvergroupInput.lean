@@ -54,7 +54,7 @@ theorem commutator_W0_eq :
       rw [← Subgroup.index_eq_card]
       exact relIndex_V0_W0
     have : IsCyclic (↥W0 ⧸ V0.subgroupOf W0) := isCyclic_of_prime_card hcard
-    have h := Abelianization.commutator_subset_ker (QuotientGroup.mk' (V0.subgroupOf W0))
+    have h := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (V0.subgroupOf W0))
     rwa [QuotientGroup.ker_mk'] at h
   · have h1 : (commutator ↥V0).map (Subgroup.inclusion V0_le_W0) ≤ commutator ↥W0 := by
       rw [commutator_def, Subgroup.map_commutator]

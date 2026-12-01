@@ -91,7 +91,7 @@ theorem eq_seven_of_card {p k : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hk1 : 1 ≤ k
   all_goals first
     | rfl
     | (exfalso; norm_num at hp; done)
-    | (exfalso; norm_num at h; try omega)
+    | (exfalso; norm_num at h; omega)
 
 theorem card_center_SL_two_le (p : ℕ) [Fact p.Prime] :
     Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod p))) ≤ 2 := by
@@ -271,7 +271,7 @@ theorem aut_eq_one_of_case3 {X : Type} [Group X] [Finite X] (h3 : A36Case3 X) (N
           _ = ψ (α x * x⁻¹) * ψ (α y * y⁻¹) := by
               rw [← h1, map_mul ψ (α x), map_inv]
               group) }
-  have hker : commutator X ≤ ε.ker := Abelianization.commutator_subset_ker ε
+  have hker : commutator X ≤ ε.ker := Group.Abelianization.commutator_le_ker ε
   have hd : ∀ x : X, α x * x⁻¹ ∈ CFSG.fittingSubgroup X := by
     intro x
     have hx : ψ x ∈ (commutator X).map ψ := by

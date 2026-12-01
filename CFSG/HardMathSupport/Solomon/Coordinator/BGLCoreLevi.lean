@@ -85,7 +85,7 @@ theorem top_le_of_dualLevi [Finite F] (hr : (orderOf σ).Prime) {y₀ y₁ : F}
     ext a b
     fin_cases a <;> fin_cases b <;>
       simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply]
-    all_goals ring
+    ring
   have h1 := mem_of_mul_eq (hA (transvection_mem_fixSL3 _ (map_one σ))) hy e1
   have h2 := mem_of_mul_eq (hA (transvection_mem_fixSL3 _ (map_one σ))) hy e2
   by_cases h0 : σ y₀ = y₀

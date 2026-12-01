@@ -250,7 +250,7 @@ theorem exists_twisted_rootSL2 [IsAlgClosed L] {K : Type} [Field K] [Finite K] [
     coe_diagUnitOne, coe_diagUnitOne_inv, Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [HSL, RingHom.mapMatrix_apply, Matrix.mul_apply, Fin.sum_univ_two, hFr, hq1, hq2,
+    simp [HSL, Matrix.mul_apply, Fin.sum_univ_two, hFr, hq1, hq2,
       Matrix.map_apply, Matrix.vecMul, dotProduct, hK0]
   field_simp
 

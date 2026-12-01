@@ -63,7 +63,7 @@ private lemma eq_mulLeft_of_finrank_eq_one (hd : Module.finrank k E = 1) (ψ : E
     ψ = LinearMap.mulLeft k (ψ 1) := by
   ext t
   obtain ⟨c, hc⟩ :=
-    (finrank_eq_one_iff_of_nonzero' (K := k) (V := E) (1 : E) one_ne_zero).mp hd t
+    (finrank_eq_one_iff_of_ne_zero' (K := k) (V := E) (1 : E) one_ne_zero).mp hd t
   rw [← hc, map_smul, LinearMap.mulLeft_apply, Algebra.mul_smul_comm, mul_one]
 
 variable [Finite k] [Finite E] [Module.Finite k X] [CharP k 2]

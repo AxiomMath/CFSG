@@ -207,7 +207,7 @@ theorem elt_mem_fixSub_Us (ρ : Representation k (StatedSp n K) V) (i : Fin n) (
   rw [inv_inv] at hu'
   calc ρ u (ρ (elt (simpleIdx i) c) v)
       = ρ (elt (simpleIdx i) c) (ρ ((elt (simpleIdx i) c)⁻¹ * u * elt (simpleIdx i) c) v) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
     _ = ρ (elt (simpleIdx i) c) v := by rw [hv _ hu']
@@ -222,7 +222,7 @@ theorem weylRep_mem_fixSub_Us (ρ : Representation k (StatedSp n K) V) (i : Fin 
   rw [spCurtisDatum_n] at hu'
   calc ρ u (ρ (weylRep n K i) v)
       = ρ (weylRep n K i) (ρ ((weylRep n K i)⁻¹ * u * weylRep n K i) v) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
     _ = ρ (weylRep n K i) v := by rw [hv _ hu']
@@ -259,15 +259,15 @@ theorem spRankOne_of_finrank_le (hK : 4 ≤ Nat.card K) [FiniteDimensional k V]
         intro v hv
         have e : m = weylRep n K i * elt (simpleIdx i) c * (weylRep n K i)⁻¹ := by
           rw [← hc]; group
-        rw [e, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+        rw [e, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
         exact hTn _ (hTx c _ (hTn' v hv))
     | one =>
       intro v hv
-      rw [map_one, Module.End.one_apply]
+      rw [map_one, one_apply_eq_self]
       exact hv
     | mul m m' _ _ hm hm' =>
       intro v hv
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact hm _ (hm' v hv)
     | inv m _ hm =>
       intro v hv

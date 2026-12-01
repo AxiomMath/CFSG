@@ -40,8 +40,7 @@ theorem noL2At_sp_fieldAut (hK : ringChar K ≠ 2) (hr : 2 ≤ r) (σ : K ≃+* 
     rw [pairMat_map]
     congr 1
     ext a b
-    rw [Matrix.map_apply, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply]
+    rw [Matrix.map_apply, SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact ((g : Matrix (Fin 2) (Fin 2) (fixField σ)) a b).2
   · have hφm : ((((lam (k := K) i₀).comp (SpecialLinearGroup.map (fixField σ).subtype)
         (-1 : SL(2, fixField σ)) : StatedSp r K) : GL (Fin r ⊕ Fin r) K) :

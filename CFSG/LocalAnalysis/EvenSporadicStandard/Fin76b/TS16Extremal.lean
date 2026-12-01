@@ -135,8 +135,8 @@ theorem not_dvd_index_of_odd_extremalClasses [Finite G] {M Q : Subgroup G} {z : 
         ⟨(n * n)⁻¹ * q * y * ((n * n)⁻¹ * q)⁻¹, ⟨(n * n)⁻¹ * q, hq', rfl⟩, rfl⟩, by group⟩
   have : Finite (extremalClasses M Q z c) := Set.finite_coe_iff.2 (Set.toFinite _)
   have : Fintype (extremalClasses M Q z c) := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 2) (n := 1)
-    (by simpa [pow_two] using hff)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1)
+    (f := (f : extremalClasses M Q z c → extremalClasses M Q z c)) hff
   have hodd' : Odd (Fintype.card (extremalClasses M Q z c)) := by
     rwa [← Nat.card_eq_fintype_card]
   have hfixodd : Odd (Fintype.card (Function.fixedPoints f)) := by

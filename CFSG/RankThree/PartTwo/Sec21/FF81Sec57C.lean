@@ -90,7 +90,9 @@ theorem S57.holt_mod (hH : KF_HoltThm1) {C Z M T : Subgroup G} (hZC : Z ≤ C) (
       exact ⟨zc, Subgroup.mem_subgroupOf.mpr hzT, rfl⟩
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨t, ht, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      change π t * π zc = π zc * π t
+      rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
         (hTz (Subgroup.mem_subgroupOf.mp ht)))

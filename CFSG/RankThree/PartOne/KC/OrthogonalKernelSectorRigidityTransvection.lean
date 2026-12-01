@@ -18,7 +18,7 @@ theorem det_one_add_of_range_le_ker (δ : Module.End E W) (U : Submodule E W)
     (h1 : ∀ v, δ v ∈ U) (h2 : ∀ u ∈ U, δ u = 0) : LinearMap.det (1 + δ) = 1 := by
   have hU : U ≤ U.comap (1 + δ) := by
     intro w hw
-    simp only [Submodule.mem_comap, LinearMap.add_apply, Module.End.one_apply, h2 w hw, add_zero]
+    simp only [Submodule.mem_comap, LinearMap.add_apply, one_apply_eq_self, h2 w hw, add_zero]
     exact hw
   rw [LinearMap.det_eq_det_mul_det U (1 + δ) hU]
   have e1 : (1 + δ).restrict hU = LinearMap.id := by
@@ -28,7 +28,7 @@ theorem det_one_add_of_range_le_ker (δ : Module.End E W) (U : Submodule E W)
     refine Submodule.linearMap_qext _ ?_
     ext v
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply,
-      LinearMap.add_apply, Module.End.one_apply, LinearMap.id_comp]
+      LinearMap.add_apply, one_apply_eq_self, LinearMap.id_comp]
     rw [Submodule.Quotient.eq]
     simpa using U.neg_mem (h1 v)
   rw [e1, e2, LinearMap.det_id, LinearMap.det_id, one_mul]
@@ -42,7 +42,7 @@ variable {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
 theorem smulRight_mul_self (φ : W →ₗ[E] E) (w : W) (hφ : φ w = 0) :
     φ.smulRight w * φ.smulRight w = 0 := by
   ext y
-  simp [Module.End.mul_apply, hφ]
+  simp [hφ]
 
 @[expose] def transvectionUnit (φ : W →ₗ[E] E) (w : W) (hφ : φ w = 0) : (Module.End E W)ˣ where
   val := 1 + φ.smulRight w

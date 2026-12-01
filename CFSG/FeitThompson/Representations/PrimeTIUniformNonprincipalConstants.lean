@@ -97,7 +97,7 @@ theorem primeTIirr_one_ne_one (h : IsPrimeCyclicTIHyp K W₁ W₂)
   obtain ⟨ν, hν⟩ := exists_monoidHom_units_eq_of_mem_Irr_of_apply_one_eq_one
     (h.primeTIirr_principal_left_mem_Irr hσ j) hone
   have hker : ∀ y : L, y ∈ W₂ → ν y = 1 :=
-    fun y hy => MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker ν (hW₂ hy))
+    fun y hy => MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ν (hW₂ hy))
   obtain hb | ⟨x, hx, hx1⟩ := W₁.bot_or_exists_ne_one
   · exact h.left_ne_bot hb
   have hxW₂ : x ∉ W₂ := by

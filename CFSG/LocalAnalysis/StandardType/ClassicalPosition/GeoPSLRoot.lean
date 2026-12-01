@@ -67,7 +67,7 @@ private theorem gSLr_exists_longRoot (m : ℕ) (F : Type) [Field F] (hm : 1 ≤ 
   refine ⟨β, hβ, ?_, hstd⟩
   refine ⟨1, β, hβ, hmax, ?_⟩
   rw [map_one]
-  exact (Module.End.one_apply β).symm
+  exact (one_apply_eq_self β).symm
 
 private def gSLr_dual {m : ℕ} {F : Type} [Field F] (φ : Fin (m + 1) → F) :
     gSLr_V m F →ₗ[F] F where

@@ -29,10 +29,10 @@ theorem exists_pow_eq_on_kernelRoots :
     simp only [f] at h1
     rw [(D.thetaPowVec_spec hα a).1, (D.thetaPowVec_spec hα b).1] at h1
     have h2 : (D.θ ^ b) (toReal α) = (D.θ ^ a) ((D.θ ^ (b - a)) (toReal α)) := by
-      rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_cancel' hab.le]
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' hab.le]
     rw [h2] at h1
     have hinj : Function.Injective (D.θ ^ a) := by
-      rw [Module.End.coe_pow]
+      rw [FunLike.coe_pow_eq_iterate]
       exact D.theta_injective.iterate a
     exact (hinj h1).symm
   obtain ⟨m₁, m₂, hne, heq⟩ := Finite.exists_ne_map_eq_of_infinite f
@@ -47,7 +47,7 @@ theorem mem_thetaOrbit_symm {α β : Fin τ.rank → ℤ} (hα : α ∈ kernelRo
   refine ⟨(n - 1) * m, ?_⟩
   have e : (n - 1) * m + m = n * m := by
     rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hn]
-  rw [← hm, ← Module.End.mul_apply, ← pow_add, e, pow_mul, Module.End.pow_apply]
+  rw [← hm, ← mul_apply_eq_comp, ← pow_add, e, pow_mul, pow_apply_eq_iterate]
   exact Function.iterate_fixed (hper α hα) m
 
 theorem thetaOrbit_eq_of_mem {α β : Fin τ.rank → ℤ} (hα : α ∈ kernelRoots D.χ)
@@ -64,7 +64,7 @@ theorem exists_theta_eq_of_mem_thetaOrbit {α β : Fin τ.rank → ℤ} (hα : �
   refine ⟨thetaPowVec D.θ (n - 1) β, by
     rw [← D.thetaOrbit_eq_of_mem hα hβ]
     exact hspec.2.1, ?_⟩
-  rw [hspec.1, ← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hn, hper β hβK]
+  rw [hspec.1, ← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hn, hper β hβK]
 
 theorem mapsTo_negRoots :
     Set.MapsTo D.θ (toReal '' negRoots D.roots) (toReal '' negRoots D.roots) := by
@@ -312,15 +312,15 @@ theorem pow_toReal_smul {w : WeylGroup τ} (hw : w ∈ D.fixedWeyl) {α : Fin τ
   obtain ⟨-, hc⟩ := D.mem_fixedWeyl_iff.1 hw
   induction m generalizing γ with
   | zero =>
-    rw [pow_zero, Module.End.one_apply] at hγ ⊢
+    rw [pow_zero, one_apply_eq_self] at hγ ⊢
     rw [toReal_injective hγ]
   | succ m ih =>
     have hspec := D.thetaPowVec_spec hα.1 m
     have hγ₀ : thetaPowVec D.θ m α ∈ D.roots := D.thetaOrbit_subset_roots hα hspec.2.1
     have hγΨ : γ ∈ D.roots := D.thetaOrbit_subset_roots hα ⟨m + 1, hγ.symm⟩
-    rw [pow_succ', Module.End.mul_apply, ih hspec.1]
+    rw [pow_succ', mul_apply_eq_comp, ih hspec.1]
     refine hc _ hγ₀ γ hγΨ ?_
-    rw [hspec.1, ← Module.End.mul_apply, ← pow_succ', hγ]
+    rw [hspec.1, ← mul_apply_eq_comp, ← pow_succ', hγ]
 
 theorem image_smul_thetaOrbit {w : WeylGroup τ} (hw : w ∈ D.fixedWeyl) {α : Fin τ.rank → ℤ}
     (hα : α ∈ D.roots) :
@@ -767,7 +767,7 @@ theorem mk_eq_of_pow {a b : kernelRoots D.χ} (hab : (⟦a⟧ : KernelComponent 
     (hb : (D.θ ^ m) (toReal b) = toReal b') : (⟦a'⟧ : KernelComponent D.χ) = ⟦b'⟧ := by
   induction m generalizing a' b' with
   | zero =>
-    rw [pow_zero, Module.End.one_apply] at ha hb
+    rw [pow_zero, one_apply_eq_self] at ha hb
     have e1 : a = a' := Subtype.ext (toReal_injective ha)
     have e2 : b = b' := Subtype.ext (toReal_injective hb)
     rw [← e1, ← e2]
@@ -778,10 +778,10 @@ theorem mk_eq_of_pow {a b : kernelRoots D.χ} (hab : (⟦a⟧ : KernelComponent 
     refine D.mk_eq_of_theta (ih (a' := ⟨_, hsa.2.2⟩) (b' := ⟨_, hsb.2.2⟩) hsa.1.symm hsb.1.symm)
       ?_ ?_
     · show D.θ (toReal (thetaPowVec D.θ m a)) = toReal a'
-      rw [hsa.1, ← Module.End.mul_apply, ← pow_succ']
+      rw [hsa.1, ← mul_apply_eq_comp, ← pow_succ']
       exact ha
     · show D.θ (toReal (thetaPowVec D.θ m b)) = toReal b'
-      rw [hsb.1, ← Module.End.mul_apply, ← pow_succ']
+      rw [hsb.1, ← mul_apply_eq_comp, ← pow_succ']
       exact hb
 
 theorem exists_eq_thetaOrbit_of_mem_orbits {i₀ : KernelComponent D.χ}
@@ -800,7 +800,7 @@ theorem exists_eq_thetaOrbit_of_mem_orbits {i₀ : KernelComponent D.χ}
   have hback : (D.θ ^ ((n - 1) * m)) (toReal α') = toReal α := by
     have e : (n - 1) * m + m = n * m := by
       rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hn]
-    rw [← hm, ← Module.End.mul_apply, ← pow_add, e, pow_mul, Module.End.pow_apply]
+    rw [← hm, ← mul_apply_eq_comp, ← pow_add, e, pow_mul, pow_apply_eq_iterate]
     exact Function.iterate_fixed (hper α hαK) m
   have hcls := D.mk_eq_of_pow (a := ⟨β, hβK⟩) (b := ⟨α', hα'K⟩) (hβi'.trans hα'i.symm)
     ((n - 1) * m) (a' := ⟨_, hspec.2.2⟩) (b' := ⟨α, hαK⟩) hspec.1.symm hback
@@ -832,7 +832,7 @@ theorem orbits_connected {O P : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
   have hi₀ : i₀ ∈ D.J := by
     obtain ⟨a, ha⟩ := Quotient.exists_rep i₀
     rw [hJ]
-    exact ⟨0, a, ⟨a.2, ha⟩, a, ⟨a.2, ha⟩, by rw [pow_zero, Module.End.one_apply]⟩
+    exact ⟨0, a, ⟨a.2, ha⟩, a, ⟨a.2, ha⟩, by rw [pow_zero, one_apply_eq_self]⟩
   obtain ⟨β₀, hβ₀, rfl⟩ := D.exists_eq_thetaOrbit_of_mem_orbits hJ hO
   obtain ⟨γ₀, hγ₀, rfl⟩ := D.exists_eq_thetaOrbit_of_mem_orbits hJ hP
   exact D.reflTransGen_thetaOrbit hi₀

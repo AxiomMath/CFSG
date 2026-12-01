@@ -86,7 +86,7 @@ theorem exists_conj_perm (S0 S : Subgroup (Equiv.Perm (Fin 8)))
         ((m⁻¹ : ↥(alternatingGroup (Fin 8))) : Equiv.Perm (Fin 8))⁻¹ ∉ alternatingGroup (Fin 8) := by
       intro h
       apply hx
-      have h' := Subgroup.Normal.conj_mem inferInstance _ h (m : Equiv.Perm (Fin 8))
+      have h' := Subgroup.Normal.conj_mem (self := inferInstance) _ h (m : Equiv.Perm (Fin 8))
       simpa [Subgroup.coe_inv, mul_assoc] using h'
     constructor
     · intro h

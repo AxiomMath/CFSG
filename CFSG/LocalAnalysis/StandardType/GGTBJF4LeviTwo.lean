@@ -149,7 +149,8 @@ theorem f4Two_leviFrame
       have hb : b ∈ (⊥ : Subgroup ↥Y) := htop ▸ Subgroup.mem_top b
       rw [Subgroup.mem_bot] at ha hb
       rw [ha, hb]
-    have : Subsingleton (↥Y ⧸ Subgroup.center ↥Y) := inferInstance
+    have : Subsingleton (↥Y ⧸ Subgroup.center ↥Y) :=
+      QuotientGroup.subsingleton_iff.mpr Subgroup.center_eq_top
     exact hsimp.toNontrivial.exists_pair_ne.elim fun a ⟨b, hab⟩ => hab (Subsingleton.elim a b)
   have h1 : rootDiagUnit .F4 (TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.frameCoord .F4 3 t)) ≠
       1 := by

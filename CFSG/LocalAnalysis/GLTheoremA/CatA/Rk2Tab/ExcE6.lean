@@ -95,13 +95,13 @@ private theorem sylowTorus_E6_one {K : Type} [Field K] [Finite K] {p : ℕ} (hp 
     · intro hdvd; have hle := Nat.le_of_dvd (by norm_num) hdvd; omega
     · intro hdvd; have hle := Nat.le_of_dvd (by norm_num : 0 < 8) hdvd
       interval_cases p
-      all_goals (try norm_num at hp; try norm_num at hdvd)
+      all_goals norm_num at *
     · intro hdvd; have hle := Nat.le_of_dvd (by norm_num : 0 < 9) hdvd
       interval_cases p
-      all_goals (try norm_num at hp; try norm_num at hdvd)
+      all_goals norm_num at *
     · intro hdvd; have hle := Nat.le_of_dvd (by norm_num : 0 < 12) hdvd
       interval_cases p
-      all_goals (try norm_num at hp; try norm_num at hdvd)
+      all_goals norm_num at *
   refine CFSG.HardMathSupport.Timmesfeld.CrossChar.sylowTorus_of_blocks_of_three_lt 3
     (Or.inl ⟨rfl, rfl⟩) K hp (by omega) hpq
     (CFSG.RankThree.PartOne.KE.IsWeylMatrix.of_word Tag.E6 e6OneWord) [1, 1, 1, 1, 1, 1]

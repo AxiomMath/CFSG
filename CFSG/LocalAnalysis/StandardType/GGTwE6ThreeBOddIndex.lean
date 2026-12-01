@@ -59,9 +59,9 @@ theorem exists_odd_pow_eq_one_of_mem_torusGroup_of_periodic
       induction N with
       | zero => simp
       | succ N ih =>
-        rw [pow_succ, Units.val_mul, Module.End.mul_apply, hc, map_smul, ih, smul_smul, pow_succ,
+        rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
           mul_comm]
-    rw [hp, key1, one_smul, Units.val_one, Module.End.one_apply]
+    rw [hp, key1, one_smul, Units.val_one, one_apply_eq_self]
 
 theorem mem_rootSpan_of_mem_toralCentralizer_of_two_pow
     {τ : Tag} {L : Type} [Field L]

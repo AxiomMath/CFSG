@@ -41,7 +41,7 @@ theorem s1614e3_row3_frame (D : Data G) {V L : Subgroup G} (hV : IsElemAbelian 2
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   have hrk6 : rk (Vtil ⊥ V hV) = 6 := by rw [← rk_top]; exact h3.2.1
   have hT : ∀ t : Vtil ⊥ V hV, t ^ 2 = 1 := fun x => by rw [pow_two]; exact hWsq x

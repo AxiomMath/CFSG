@@ -20,7 +20,7 @@ variable {K E : Type*} [Field K] [CharP K 2] [AddCommGroup E] [Module K E]
 omit [CharP K 2] in
 theorem rootEnd_apply (Q : QuadraticForm K E) (a b x : E) :
     rootEnd Q a b x = polar Q x b • a + polar Q x a • b := by
-  rw [rootEnd, LinearMap.sub_apply, siegelLin_apply, Module.End.one_apply, one_smul, one_smul]
+  rw [rootEnd, LinearMap.sub_apply, siegelLin_apply, one_apply_eq_self, one_smul, one_smul]
   abel
 
 omit [CharP K 2] in
@@ -147,7 +147,7 @@ theorem IsLongRootElement.conj {Q : QuadraticForm K E} {x g : E ≃ₗ[K] E}
       have h := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg (g⁻¹ v) a
       rw [show g (g⁻¹ v) = v by simp] at h
       exact h.symm
-    calc (g * x * g⁻¹) v = g (x (g⁻¹ v)) := by simp [LinearEquiv.mul_apply]
+    calc (g * x * g⁻¹) v = g (x (g⁻¹ v)) := by simp [mul_apply_eq_comp]
       _ = g (g⁻¹ v + polar Q (g⁻¹ v) b • a + polar Q (g⁻¹ v) a • b) := by rw [hxform]
       _ = v + polar Q v (g b) • g a + polar Q v (g a) • g b := by
         rw [map_add, map_add, map_smul, map_smul, h1, h2]
@@ -209,7 +209,7 @@ theorem not_isLongRootElement_one {Q : QuadraticForm K E}
     have hzero : polar Q v b • a + polar Q v a • b = 0 := by
       have h : v = v + (polar Q v b • a + polar Q v a • b) := by
         have h1 := hform v
-        rw [LinearEquiv.coe_one, add_assoc] at h1
+        rw [FunLike.coe_one_eq_id, add_assoc] at h1
         exact h1
       have h' : v + (polar Q v b • a + polar Q v a • b) - v = 0 := by
         rw [← h, sub_self]

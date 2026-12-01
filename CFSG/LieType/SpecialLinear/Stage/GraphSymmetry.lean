@@ -35,7 +35,7 @@ theorem stage_actor_intertwine
   have hf : Function.Involutive f := by
     intro x
     have h := congrArg (fun e : X →ₗ[ZMod 2] X => e x) (hD2 d)
-    simpa only [f, actorLin_apply, Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [f, actorLin_apply, mul_apply_eq_comp, one_apply_eq_self] using h
   let T : (k ⊗[E] X) ≃ₗ[k] (k ⊗[E] X) := (LinearEquiv.ofInvolutive f hf).baseChange E k
   refine ⟨T, ?_, ?_⟩
   · intro a x

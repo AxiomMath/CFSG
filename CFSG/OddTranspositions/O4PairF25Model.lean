@@ -20,7 +20,7 @@ theorem hns : ¬ IsSquare (3 : ZMod 5) := by
   exact h b (by simpa [pow_two] using hb.symm)
 
 instance : Fact (Irreducible poly25) :=
-  ⟨(X_pow_sub_C_irreducible_iff_of_prime (K := ZMod 5) Nat.prime_two).2 (by
+  ⟨(irreducible_X_pow_sub_C_iff_of_prime (K := ZMod 5) Nat.prime_two).2 (by
     intro b hb
     exact hns ⟨b, by simpa [pow_two] using hb.symm⟩)⟩
 

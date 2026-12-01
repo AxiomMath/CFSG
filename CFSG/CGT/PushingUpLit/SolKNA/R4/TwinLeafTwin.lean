@@ -100,8 +100,9 @@ theorem exists_q16Q16_of_perp {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] [F
     have := Subgroup.orderOf_dvd_natCard (K ⊓ K') (Subgroup.mem_inf.mpr ⟨hz.mem, hz'.mem⟩)
     rw [ht2] at this
     simpa using this
-  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) :=
-    (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ K')) := by
+    simpa only [Nat.padicValNat_def] using
+      (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   have hcomm : ⁅K, K'⁆ ≤ oddCoreOf K ⊓ oddCoreOf K' := h4.2 (le_antisymm h4.1 h1)
   have hKK' : ⁅K, K'⁆ ≤ K' := hcomm.trans (inf_le_right.trans (oddCoreOf_le' K'))
   have hK'K : ⁅K', K⁆ ≤ K := by

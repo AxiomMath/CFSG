@@ -40,7 +40,9 @@ theorem inr_mul_inl (u : E) (k : K) :
 
 theorem mem_centralizer_inr_iff (u : E) (k : K) :
     (inl k : K ⋊[φ] E) ∈ Subgroup.centralizer {(inr u : K ⋊[φ] E)} ↔ φ u k = k := by
-  rw [Subgroup.mem_centralizer_singleton_iff, inr_mul_inl]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show (inl k * inr u : K ⋊[φ] E) = inr u * inl k ↔ φ u k = k
+  rw [inr_mul_inl]
   exact ⟨fun h => (inl_injective (mul_right_cancel h)).symm, fun h => by rw [h]⟩
 
 theorem mem_map_inl_commutator_iff {x : K ⋊[φ] E} :

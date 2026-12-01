@@ -54,7 +54,7 @@ theorem bstarWit_of_planeMat {G : Type} [Group G] {K : Type} [Field K] [Finite K
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      exact ⟨⟨z, rfl⟩, by rw [← map_mul, ← map_mul, hz]⟩
+      exact ⟨⟨z, rfl⟩, hz.map ψS⟩
     · rintro ⟨⟨z, rfl⟩, hz⟩
       exact ⟨z, hψ ((map_mul ψS _ _).trans (hz.trans (map_mul ψS _ _).symm)), rfl⟩
   refine ⟨L₀.map ψS, ?_, Or.inl ?_⟩

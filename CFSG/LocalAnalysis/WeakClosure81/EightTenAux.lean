@@ -20,7 +20,7 @@ private theorem subsingleton_of_isPerfect_of_isSolvable {X : Type*} [Group X]
     (hperf : Group.IsPerfect X) (hsol : Group.IsSolvable X) : Subsingleton X := by
   obtain ⟨n, hn⟩ := hsol.solvable
   have : Group.IsPerfect X := hperf
-  have htop : derivedSeries X n = ⊤ := Group.IsPerfect.derivedSeries_eq_top X n
+  have htop : Subgroup.derivedSeries X n = ⊤ := Group.IsPerfect.derivedSeries_eq_top X n
   rw [htop] at hn
   refine ⟨fun a b => ?_⟩
   have ha : a ∈ (⊤ : Subgroup X) := Subgroup.mem_top a
@@ -55,7 +55,8 @@ private theorem not_isSolvable_of_isQuasisimple {X : Type*} [Group X]
   have : Nontrivial (X ⧸ Subgroup.center X) := hsimple.toNontrivial
   have hsub : Subsingleton X := subsingleton_of_isPerfect_of_isSolvable inferInstance hs
   have : Subsingleton X := hsub
-  exact not_subsingleton (X ⧸ Subgroup.center X) inferInstance
+  exact not_subsingleton (X ⧸ Subgroup.center X)
+    (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center X)))
 
 private theorem isQuasisimple_map_of_ker {A B X : Type*} [Group A] [Group B] [Group X]
     {K : Subgroup A} (π : A →* B) (ψ : ↥K →* X) (hψ : Function.Surjective ψ)
@@ -178,7 +179,8 @@ private theorem component_le_of_normal_of_sup_isPGroup {X : Type*} [Group X] [Fi
       have : IsMulCommutative K := isMulCommutative_iff.mpr hcommKK
       have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
       have : Group.IsPerfect K := hK.1.1
-      exact not_subsingleton K inferInstance
+      exact not_subsingleton K
+        (Group.IsPerfect.subsingleton_of_isMulCommutative (G := K))
     obtain ⟨g, hg⟩ := hex
     refine ⟨g, le_antisymm hg ?_⟩
     have hAg : CFSG.IsComponent (L.map (MulAut.conj g).toMonoidHom) :=

@@ -36,7 +36,7 @@ theorem mem_of_pow_three_mul_conj {G : Type*} [Group G] {H : Subgroup G}
       rw [commutatorElement_def]; group
     rwa [e] at h2
   have hconj : δ * ⁅φ, δ⁆ * δ⁻¹ ∈ H :=
-    Subgroup.Normal.conj_mem hH ⁅φ, δ⁆ hc δ
+    Subgroup.Normal.conj_mem ⁅φ, δ⁆ hc δ
   have h2H : δ ^ 2 ∈ H := by
     have h1 : δ ^ 2 = (δ * ⁅φ, δ⁆ * δ⁻¹)⁻¹ * (δ * (⁅φ, δ⁆ * δ)) := by group
     rw [h1]

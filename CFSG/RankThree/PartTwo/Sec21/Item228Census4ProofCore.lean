@@ -168,6 +168,7 @@ theorem centralizer_mul_scalar {n : ℕ} (x : GL (Fin n) K) {z : GL (Fin n) K}
       rw [mul_assoc, h, mul_assoc, ← hzc g, mul_assoc]
     exact mul_right_cancel this
   · intro h
+    show g * (x * z) = (x * z) * g
     rw [← mul_assoc, h, mul_assoc, hzc g, mul_assoc]
 
 theorem commutator_mem_of_mem_centMod {n : ℕ} {L : Subgroup (GL (Fin n) K)} {y a b : GL (Fin n) K}

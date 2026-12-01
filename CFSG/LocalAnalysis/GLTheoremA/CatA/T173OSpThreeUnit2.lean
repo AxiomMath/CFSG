@@ -27,9 +27,9 @@ theorem spForm_add_add_self [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 =
       spForm ℓ F u v + spForm ℓ F u (spEnd d v) := by
     have hd2u : spEnd (d ^ 2) (spEnd d u) = u := by
       have h : spEnd (d ^ 2) = spEnd d * spEnd d := by rw [pow_two, spEnd_mul]
-      rw [h, Module.End.mul_apply, spEnd_cube_apply hd3 u]
+      rw [h, mul_apply_eq_comp, spEnd_cube_apply hd3 u]
     have hd2v : spEnd (d ^ 2) v = spEnd d (spEnd d v) := by
-      rw [pow_two, spEnd_mul, Module.End.mul_apply]
+      rw [pow_two, spEnd_mul, mul_apply_eq_comp]
     have h := CFSG.RankThree.PartOne.CTP.spEnd_isometry (d ^ 2) v (spEnd d u)
     rw [hd2u, hd2v, spEnd_sq_apply_of_mem_primary hv] at h
     rw [map_add, LinearMap.add_apply, ← spForm_isAlt.neg_eq u v,
@@ -391,7 +391,7 @@ private lemma eigen_projection_mem {V : Type} [AddCommGroup V] [Module F V]
     have hAz : A z ∈ W := hAW z hz
     have hA2z : A (A z) ∈ W := hAW _ hAz
     have hz' : ((1 + A + A ^ 2 : Module.End F V)) z = z + A z + A (A z) := by
-      simp [pow_two, LinearMap.add_apply, Module.End.one_apply]
+      simp [pow_two, LinearMap.add_apply]
     rw [hz']
     exact W.add_mem (W.add_mem hz hAz) hA2z
   · intro z hz
@@ -402,7 +402,7 @@ private lemma eigen_projection_mem {V : Type} [AddCommGroup V] [Module F V]
     have hS1 : T (A (A z)) ∈ W := hTW _ hA2z
     have hz' : ((1 + T ^ 2 * A + T * A ^ 2 : Module.End F V)) z =
         z + T (T (A z)) + T (A (A z)) := by
-      simp [pow_two, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+      simp [pow_two, LinearMap.add_apply]
     rw [hz']
     exact W.add_mem (W.add_mem hz hT2) hS1
   · intro z hz
@@ -413,7 +413,7 @@ private lemma eigen_projection_mem {V : Type} [AddCommGroup V] [Module F V]
     have hS1 : T (A (A z)) ∈ W := hTW _ hA2z
     have hz' : ((1 + T * A + T ^ 2 * A ^ 2 : Module.End F V)) z =
         z + T (A z) + T (T (A (A z))) := by
-      simp [pow_two, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply]
+      simp [pow_two, LinearMap.add_apply]
     rw [hz']
     exact W.add_mem (W.add_mem hz hT1) (hTW _ (hTW _ hA2z))
 
@@ -429,11 +429,11 @@ private lemma eigen_projection_sum [CharP F 2] {V : Type} [AddCommGroup V] [Modu
   have hzA2 : A (A z) ∈ W := hAW _ hzA
   have h1 : A z + T (A z) + (T ^ 2) (A z) = 0 := by
     have h := hnormop (A z) hzA
-    simpa [LinearMap.add_apply, Module.End.one_apply] using h
+    simpa [LinearMap.add_apply, one_apply_eq_self] using h
   have h2 : (A ^ 2) z + T ((A ^ 2) z) + (T ^ 2) ((A ^ 2) z) = 0 := by
     have hz2 : (A ^ 2) z ∈ W := by simpa [pow_two] using hzA2
     have h := hnormop ((A ^ 2) z) hz2
-    simpa [LinearMap.add_apply, Module.End.one_apply] using h
+    simpa [LinearMap.add_apply, one_apply_eq_self] using h
   have h3op : (3 : Module.End F V) = 1 := by
     have h2 : (2 : Module.End F V) = 0 := by
       have h2F : (2 : F) = 0 := CharP.cast_eq_zero F 2
@@ -442,11 +442,11 @@ private lemma eigen_projection_sum [CharP F 2] {V : Type} [AddCommGroup V] [Modu
     rw [show (3 : Module.End F V) = 2 + 1 by norm_num, h2, zero_add]
   have h3 : ((3 : ℕ) • (1 : Module.End F V)) z = z := by
     rw [show ((3 : ℕ) • (1 : Module.End F V)) = (3 : Module.End F V) by simp]
-    rw [h3op, Module.End.one_apply]
+    rw [h3op, one_apply_eq_self]
   have h := congrArg (fun f : Module.End F V => f z) (proj_sum A T)
-  simp only [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply] at h
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self] at h
   rw [h1, h2, h3] at h
-  simpa only [add_zero, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply] using h
+  simpa only [add_zero, LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self] using h
 
 omit [Finite F] in
 private lemma eigen_projection_kernel {V : Type} [AddCommGroup V] [Module F V]
@@ -467,17 +467,17 @@ private lemma eigen_projection_kernel {V : Type} [AddCommGroup V] [Module F V]
     refine ⟨hP0W z hz, ?_⟩
     change (A - 1) (((1 + A + A ^ 2 : Module.End F V)) z) = 0
     have h := congrArg (fun f : Module.End F V => f z) hk0
-    simpa [Module.End.mul_apply, LinearMap.sub_apply] using h
+    simpa [mul_apply_eq_comp, LinearMap.sub_apply] using h
   · intro z hz
     refine ⟨hP1W z hz, ?_⟩
     change (A - T) (((1 + T ^ 2 * A + T * A ^ 2 : Module.End F V)) z) = 0
     have h := congrArg (fun f : Module.End F V => f z) hk1
-    simpa [Module.End.mul_apply, LinearMap.sub_apply] using h
+    simpa [mul_apply_eq_comp, LinearMap.sub_apply] using h
   · intro z hz
     refine ⟨hP2W z hz, ?_⟩
     change (A - T ^ 2) (((1 + T * A + T ^ 2 * A ^ 2 : Module.End F V)) z) = 0
     have h := congrArg (fun f : Module.End F V => f z) hk2
-    simpa [Module.End.mul_apply, LinearMap.sub_apply] using h
+    simpa [mul_apply_eq_comp, LinearMap.sub_apply] using h
 
 omit [Finite F] in
 private lemma eigen_primary_le_sup_abstract [CharP F 2] {V : Type} [AddCommGroup V]
@@ -531,7 +531,7 @@ private lemma eigen_primary_le_sup [CharP F 2] {d x : ↥(StatedSp ℓ F)} (hd3 
     have hz' : z ∈ primaryComponent (spEnd d) (X ^ 2 + X + 1) := by simpa [W] using hz
     rw [primaryComponent_quad_eq_normKer] at hz'
     rw [mem_normKer] at hz'
-    simpa [W, pow_two, LinearMap.add_apply, Module.End.one_apply] using hz'
+    simpa [W, pow_two, LinearMap.add_apply, one_apply_eq_self] using hz'
   have h := eigen_primary_le_sup_abstract A T W hA3 hT3 hcomm hAW hTW hnormop
   have hT2 : spEnd (d ^ 2) = T ^ 2 := by rw [pow_two, spEnd_mul]; rfl
   simpa [W, T, A, pow_zero, pow_one, spEnd_one, hT2] using h

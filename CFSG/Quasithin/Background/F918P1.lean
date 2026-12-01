@@ -99,7 +99,7 @@ theorem rAV_autSub_le_of_faithful [Finite W] (hexp : ∀ w : W, w ^ 2 = 1)
         ext w
         simp [mem_fixV]
       rw [this]
-      simp [rkIdx]
+      simp [rkIdx, Nat.padicValNat_def]
     omega
   rw [h1]
   exact div_le_div_of_nonneg_right (by exact_mod_cast h2) (by positivity)

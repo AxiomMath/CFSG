@@ -36,9 +36,9 @@ theorem commOn_top_mapsTo {K : Subgroup G} {g : G} (hg : g ∈ Subgroup.normaliz
   · rintro _ ⟨k, hk, u, -, rfl⟩
     have hk' : g * k * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hg k).mp hk
     have : ρ g (ρ k u - u) = ρ (g * k * g⁻¹) (ρ g u) - ρ g u := by
-      rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       have : ρ g⁻¹ (ρ g u) = u := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
       rw [this]
     rw [this]
     exact Submodule.subset_span ⟨_, hk', _, Submodule.mem_top, rfl⟩
@@ -91,8 +91,8 @@ theorem exists_strictMin_moving [Finite G] [Finite V] (K A : Subgroup G)
       have h1 : ρ a⁻¹ u = u := hA a⁻¹ (A.inv_mem ha) u hu
       have hu' : ρ k⁻¹ u ∈ U := hUK k⁻¹ (hKn (K.inv_mem hk)) u hu
       have h2 : ρ a (ρ k⁻¹ u) = ρ k⁻¹ u := hA a ha _ hu'
-      simp only [map_mul, Module.End.mul_apply, h1, h2]
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      simp only [map_mul, mul_apply_eq_comp, h1, h2]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     have hle : ⁅K, A⁆ ≤ cenOn ρ K U := by
       rw [Subgroup.commutator_le]

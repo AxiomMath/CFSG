@@ -132,7 +132,7 @@ variable {H : Type} [Group H] {F₁ F₂ : Type} [Field F₁] [Field F₂]
 abbrev cen (K : Subgroup H) (a : H) : Subgroup H := K ⊓ centralizer ({a} : Set H)
 
 theorem mem_cen {K : Subgroup H} {a x : H} : x ∈ cen K a ↔ x ∈ K ∧ x * a = a * x := by
-  rw [cen, mem_inf, mem_centralizer_singleton_iff]
+  rw [cen, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem cen_le_cen_sup₁ (K₁ K₂ : Subgroup H) (a : H) : cen K₁ a ≤ cen (K₁ ⊔ K₂) a :=
   inf_le_inf_right _ le_sup_left

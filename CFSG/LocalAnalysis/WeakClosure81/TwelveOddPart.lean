@@ -42,11 +42,11 @@ private theorem b12_TwelveOddPart_exists_fixMod_aux (k : ℕ) :
         exact hk
       have hW2 : ∀ v ∈ W, (w ^ 2) v ∈ W := by
         intro v hv
-        rw [pow_two, LinearEquiv.mul_apply]
+        rw [pow_two, mul_apply_eq_comp]
         exact hW (w v) (hW v hv)
       have hS2 : ∀ v ∈ S, (w ^ 2) v ∈ S := by
         intro v hv
-        rw [pow_two, LinearEquiv.mul_apply]
+        rw [pow_two, mul_apply_eq_comp]
         exact hS (w v) (hS v hv)
       obtain ⟨s, hsS, hsW, hs2⟩ := ih (w ^ 2) W S hWS hW2 hS2 hne hk2
       by_cases hws : w s - s ∈ W
@@ -54,7 +54,7 @@ private theorem b12_TwelveOddPart_exists_fixMod_aux (k : ℕ) :
       · refine ⟨w s - s, S.sub_mem (hS s hsS) hsS, hws, ?_⟩
         have key : w (w s - s) - (w s - s) =
             ((w ^ 2) s - s) - (w s + w s) + (s + s) := by
-          rw [map_sub, pow_two, LinearEquiv.mul_apply]
+          rw [map_sub, pow_two, mul_apply_eq_comp]
           abel
         rw [key, b12_TwelveOddPart_add_self_eq_zero (w s),
           b12_TwelveOddPart_add_self_eq_zero s, sub_zero, add_zero]
@@ -82,7 +82,7 @@ theorem fixMod_inf_commSub_le_of_two_part {G : Subgroup (LGL 2 V)} {c w y : LGL 
   have hyw : ∀ v : V, y (w v) = w (y v) := by
     intro v
     have h := congrArg (fun f : LGL 2 V => f v) hwy
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     exact h.symm
   intro s hs
   by_contra hscE
@@ -108,7 +108,7 @@ theorem fixMod_inf_commSub_le_of_two_part {G : Subgroup (LGL 2 V)} {c w y : LGL 
     exists_fixMod_of_two_element hw2 hWS hWinv hSinv hne
   have hcs : c t - t ∈ cE G := by
     have h2 : c t - t = (w t - t) + w (y t - t) := by
-      rw [hc, LinearEquiv.mul_apply, map_sub]
+      rw [hc, mul_apply_eq_comp, map_sub]
       abel
     rw [h2]
     exact (cE G).add_mem htw (map_mem_cE G hwG htS.1)
@@ -124,7 +124,7 @@ theorem fixMod_inf_commSub_le_conj {G : Subgroup (LGL 2 V)} {y x : LGL 2 V} (hx 
     show y (x v) - x v ∈ cE G
     have h1 : y (x v) - x v = x ((x⁻¹ * y * x) v - v) := by
       rw [map_sub]
-      rw [show (x⁻¹ * y * x) v = x⁻¹ (y (x v)) by simp only [LinearEquiv.mul_apply]]
+      rw [show (x⁻¹ * y * x) v = x⁻¹ (y (x v)) by simp only [mul_apply_eq_comp]]
       rw [apply_inv_apply']
     rw [h1]
     exact map_mem_cE G hx hv.1

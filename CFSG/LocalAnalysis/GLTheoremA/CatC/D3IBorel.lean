@@ -77,9 +77,9 @@ theorem torus_eq_one_of_char_eq_one {h : ModGL Tag.D4 K} (hh : h ∈ torusGroup 
     (h1 : ∀ v : D4Vec, IsRoot Tag.D4 v → 0 < height v → torusRootChar h v = 1) : h = 1 := by
   have hst := triangular_borel_structure.{0, 0} Tag.D4 K
   refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
-  · rw [Units.val_one, Module.End.one_apply]
+  · rw [Units.val_one, one_apply_eq_self]
     exact (hst.2.1 h hh).1 j
-  · rw [Units.val_one, Module.End.one_apply, apply_rootVec_of_mem_torusGroup hh hα]
+  · rw [Units.val_one, one_apply_eq_self, apply_rootVec_of_mem_torusGroup hh hα]
     have : torusRootChar h α = 1 := by
       rcases IsRoot.height_pos_or_neg hα with hp | hn
       · exact h1 α hα hp

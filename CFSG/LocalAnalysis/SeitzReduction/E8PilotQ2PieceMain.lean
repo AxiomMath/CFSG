@@ -159,18 +159,18 @@ theorem map_leviPiece_zero_eq_perfectCore_iInf [Finite G] (hK : Nat.card K = 2)
       refine Subgroup.mem_iInf.2 fun k => Subgroup.mem_iInf.2 fun hk => ?_
       have hgk : g ∈ centralizer (q2FrameG e A k : Set G) :=
         Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hgW k) hk
-      rw [hXk k, mem_centralizer_singleton_iff, ← hfz k hk] at hgk
+      rw [hXk k, mem_centralizer_singleton_iff, commute_iff_eq, ← hfz k hk] at hgk
       rw [← hgf, ← map_mul, ← map_mul] at hgk
       have hcomm := hfinj hgk
-      rw [mem_centralizer_singleton_iff, ← hψz k hk, ← map_mul, ← map_mul, hcomm]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hψz k hk, ← map_mul, ← map_mul, hcomm]
     · rintro ⟨u, hu, rfl⟩
       refine mem_inf.2 ⟨(h.Φ u).2, ?_⟩
       refine Subgroup.mem_iInf.2 fun k => Subgroup.mem_iInf.2 fun hk => ?_
       have hTk := Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1
         (mem_inf.1 (Subgroup.mem_comap.1 hu)).2 k) hk
-      rw [mem_centralizer_singleton_iff, ← hψz k hk, ← map_mul, ← map_mul] at hTk
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hψz k hk, ← map_mul, ← map_mul] at hTk
       have hcomm := hψinj hTk
-      rw [hXk k, mem_centralizer_singleton_iff, ← hfz k hk, ← map_mul, ← map_mul, hcomm]
+      rw [hXk k, mem_centralizer_singleton_iff, commute_iff_eq, ← hfz k hk, ← map_mul, ← map_mul, hcomm]
   have hsplit : ⨅ k : Fin 7, centralizer (q2FrameG e A k : Set G) =
       centralizer (q2NeighbourG e A N : Set G) ⊓
         ⨅ (k : Fin 7) (_ : k ≠ N.frameIdx), centralizer (q2FrameG e A k : Set G) := by

@@ -143,7 +143,7 @@ theorem eq_one_of_inv_mul_mem_center {Q : Type*} [Group Q] (hQ : Group.IsPerfect
         calc (σ y)⁻¹ * (σ x)⁻¹ * (x * y) = ((σ y)⁻¹ * ((σ x)⁻¹ * x)) * y := by group
           _ = ((σ x)⁻¹ * x) * (σ y)⁻¹ * y := by rw [hc]
           _ = (σ x)⁻¹ * x * ((σ y)⁻¹ * y) := by group) }
-  have hker : commutator Q ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator Q ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hQ.commutator_eq_top] at hker
   ext x
   have hx : f x = 1 := hker (Subgroup.mem_top x)

@@ -141,10 +141,12 @@ theorem l24Unique_hs
     (hQ : IsSporadic .HS Q) {S : Subgroup Q}
     (hS : IsSylowTwoOf S ⊤) : L24Unique S := by
   obtain ⟨e⟩ := hQ
-  refine l24Unique_of_equiv HS.hs_S_sylow ?_
+  refine l24Unique_of_equiv (HS.hs_S_sylow HS.hsLat_of_cert) ?_
     ⟨e.trans (CFSG.Sporadic.SmallF2.seedEquiv HS.hs_facts.toBaseFacts)⟩ hS
-  exact l24Unique_of_list (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9) HS.hsCtx.S_isPGroup
-    HS.hs_complete (fun j hj => by rw [HS.hs_member_card j hj]; norm_num)
+  exact l24Unique_of_list (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9)
+    (HS.hsCtx HS.hsLat_of_cert).S_isPGroup
+    (HS.hs_complete HS.hsLat_of_cert)
+    (fun j hj => by rw [HS.hs_member_card HS.hsLat_of_cert j hj]; norm_num)
     (by rw [HS.hs_card]; ring) (by decide +kernel) (by decide +kernel)
 
 theorem l24Unique_ru

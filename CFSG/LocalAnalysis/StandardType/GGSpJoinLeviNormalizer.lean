@@ -157,7 +157,7 @@ private theorem column_zero_of_mem_normalizer {m : ℕ} {w : StatedSp (m + 1) F}
       rw [mulVec_single_one_apply (mat (m + 1) F (w⁻¹ * y * w)) b r,
         hSupp r b (fun hh => hbS hh.2)]
       by_cases hr : r = b
-      · subst hr; simp [one_apply]
+      · subst hr; simp
       · rw [Pi.single_eq_of_ne hr, one_apply_ne hr]
     have hcomm : mat (m + 1) F y * mat (m + 1) F w
         = mat (m + 1) F w * mat (m + 1) F (w⁻¹ * y * w) := by
@@ -286,7 +286,7 @@ theorem exists_lam_mul_levi_of_entries_zero {m : ℕ} {u : StatedSp (m + 1) F}
         ← map_mul, inv_mul_cancel, map_one, Matrix.one_mulVec]
     rw [← mulVec_single_one_apply (mat (m + 1) F u₁) t r, hcol]
     by_cases hrt : r = t
-    · subst hrt; simp [one_apply]
+    · subst hrt; simp
     · rw [Pi.single_eq_of_ne hrt, one_apply_ne hrt]
   have hmem : u₁ ∈ (spEmbed (K := F) (σ := (Fin.succ : Fin m → Fin (m + 1)))
       (Fin.succ_injective m)).range := by

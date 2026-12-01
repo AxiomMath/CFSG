@@ -39,7 +39,7 @@ public theorem derived_eq_commutator_of_solvable_sup
   let K : Subgroup G := HH ⊔ C
   have hHnormal : H.Normal := by
     dsimp [H]
-    infer_instance
+    exact Subgroup.derivedSeries_normal G 1
   have hC_le_H : C ≤ H := by
     dsimp [C]
     exact Subgroup.commutator_le_left (H₁ := H) (H₂ := P)
@@ -137,7 +137,9 @@ public theorem derived_eq_commutator_of_solvable_sup
       exact this
     rcases Set.mem_mul.mp hprod with ⟨hh, hhh, c, hc, hmul⟩
     have hmapHH : (derivedSubgroup H).map H.subtype = HH := by
-      simpa [derivedSubgroup, HH] using Subgroup.map_subtype_commutator H
+      show Subgroup.map H.subtype (Subgroup.derivedSeries ↥H 1) = ⁅H, H⁆
+      rw [Subgroup.derivedSeries_one]
+      exact Subgroup.map_subtype_commutator H
     have hhh' : hh ∈ (derivedSubgroup H).map H.subtype := by
       rw [hmapHH]
       exact hhh
@@ -164,17 +166,17 @@ public theorem derived_eq_commutator_of_solvable_sup
     obtain ⟨d, rfl⟩ := hsurj z
     exact Subgroup.mem_map_of_mem qH d.property
   have hderQ : derivedSubgroup (H ⧸ C.subgroupOf H) = ⊤ := by
+    show Subgroup.derivedSeries (↥H ⧸ C.subgroupOf H) 1 = ⊤
     calc
-      derivedSubgroup (H ⧸ C.subgroupOf H) =
-          (derivedSubgroup H).map qH := by
+      Subgroup.derivedSeries (↥H ⧸ C.subgroupOf H) 1 =
+          Subgroup.map qH (Subgroup.derivedSeries ↥H 1) := by
         symm
-        simpa [derivedSubgroup] using
-          (map_derivedSeries_eq (f := qH)
-            (QuotientGroup.mk'_surjective (C.subgroupOf H)) 1)
+        exact Subgroup.map_derivedSeries_eq
+          (QuotientGroup.mk'_surjective (C.subgroupOf H)) 1
       _ = ⊤ := hmap_top
   have hperfect : Group.IsPerfect (H ⧸ C.subgroupOf H) := by
     refine ⟨?_⟩
-    simpa [derivedSubgroup] using hderQ
+    exact hderQ
   let : Group.IsPerfect (H ⧸ C.subgroupOf H) := hperfect
   have hsubsingle : Subsingleton (H ⧸ C.subgroupOf H) := by
     apply not_nontrivial_iff_subsingleton.mp

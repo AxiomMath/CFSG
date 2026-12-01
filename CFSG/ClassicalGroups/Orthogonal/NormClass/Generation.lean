@@ -197,7 +197,7 @@ private theorem exists_mem_apply_eq_of_map_sub_eq_zero
     rw [ha]
     exact CFSG.LieType.Universal.Spin.reflect_smul_of_ne_zero h2inv (e + u)
   refine ⟨reflect Q u * reflect Q a, hX u a haQ.symm, ?_⟩
-  rw [LinearEquiv.mul_apply, hra, hru, hru_neg]
+  rw [mul_apply_eq_comp, hra, hru, hru_neg]
 
 private theorem exists_mem_apply_eq_of_map_sub_ne_zero [Finite K] [FiniteDimensional K V]
     (h2 : (2 : K) ≠ 0) (hQ : (polarBilin Q).Nondegenerate)
@@ -227,7 +227,7 @@ private theorem exists_mem_apply_eq_of_map_sub_ne_zero [Finite K] [FiniteDimensi
   have hbu : polar Q b u = 0 := by rw [polar_comm]; exact hub
   have hrb : reflect Q b u = u := reflect_apply_of_polar_eq_zero hbu
   refine ⟨reflect Q b * reflect Q (e - u), hX b (e - u) hQb, ?_⟩
-  rw [LinearEquiv.mul_apply, hru, hrb]
+  rw [mul_apply_eq_comp, hru, hrb]
 
 theorem exists_mem_apply_eq_of_reflect_mul_reflect_mem [Finite K] [FiniteDimensional K V]
     (h2 : (2 : K) ≠ 0) (hQ : (polarBilin Q).Nondegenerate) (hdim : 3 ≤ Module.finrank K V)

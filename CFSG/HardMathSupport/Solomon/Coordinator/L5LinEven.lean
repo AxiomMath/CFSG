@@ -21,7 +21,7 @@ theorem diag_conj_transvection (v : Fin n → Kˣ) {i j : Fin n} (hij : i ≠ j)
       transvection i j ((v i : K) * c * (((v j)⁻¹ : Kˣ) : K)) := by
   ext a b
   rw [mul_diagonal, diagonal_mul]
-  simp only [transvection, Matrix.add_apply, one_apply, single_apply]
+  simp only [transvection, Matrix.add_apply, Matrix.one_apply, single_apply]
   by_cases hab : a = b
   · subst hab
     have hai : ¬(i = a ∧ j = a) := fun h => hij (h.1.trans h.2.symm)
@@ -222,7 +222,7 @@ theorem hasTorusFixed_three_projectiveSL_five_even_fix [CharP F 2] (hΓ : Functi
     show b (conjAut 5 F A (proj 5 F (rootSL (Multiplicative.toAdd c)))) = _
     refine conj_fieldAut_fix hbh (sl_map_eq_self _ ?_)
     ext i j
-    simp only [rootSL, Matrix.map_apply, transvection, Matrix.add_apply, one_apply,
+    simp only [rootSL, Matrix.map_apply, transvection, Matrix.add_apply, Matrix.one_apply,
       single_apply]
     have hc' : σ (Multiplicative.toAdd c) = Multiplicative.toAdd c := hc
     split_ifs <;> simp [hc']

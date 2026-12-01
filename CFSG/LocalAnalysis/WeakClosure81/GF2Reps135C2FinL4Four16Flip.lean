@@ -336,7 +336,7 @@ theorem exists_flip_involution_pair {K : Type} [Field K] [Fintype K] [CharP K 2]
   refine ⟨T, ?_, hinter, ?_⟩
   · apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change T (T v) = v
     dsimp only [T]
     simp only [LinearEquiv.trans_apply]
@@ -469,7 +469,7 @@ theorem exists_modelInvolution_of_fieldAut_involution {K : Type} [Field K] [Fint
   have hdd : ∀ w : W, d (d w) = w := by
     intro w
     have h := congrArg (fun e : W ≃ₗ[ZMod 2] W => e w) hd2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hδδ : ∀ x : ρ.asModule, δE (δE x) = x := by
     intro x
     change δ (δ x) = x
@@ -512,7 +512,7 @@ theorem exists_modelInvolution_of_fieldAut_involution {K : Type} [Field K] [Fint
       have hδe2 : δe * δe = 1 := by
         apply LinearEquiv.ext
         intro x
-        rw [LinearEquiv.mul_apply, hδe_coe, hδe_coe]
+        rw [mul_apply_eq_comp, hδe_coe, hδe_coe]
         exact hδδ x
       dsimp only [D0]
       rw [← LinearEquiv.baseChange_mul E k ρ.asModule δe δe, hδe2,
@@ -521,7 +521,7 @@ theorem exists_modelInvolution_of_fieldAut_involution {K : Type} [Field K] [Fint
     intro v
     change D (D v) = v
     simp only [D, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-    rw [← LinearEquiv.mul_apply, hD0D0]
+    rw [← mul_apply_eq_comp, hD0D0]
     simp
   have hD_int : ∀ (x : Matrix.SpecialLinearGroup (Fin (m + 1)) K) (v : BModel k ε),
       D (slModelRep (F := K) (k := k) ε x v) =

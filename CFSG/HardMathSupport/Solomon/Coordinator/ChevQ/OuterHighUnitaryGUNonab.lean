@@ -310,7 +310,7 @@ theorem exists_two_eigen_gu {X B r : primeFormUnitary h (idGram K n)} {ζ : K}
         Matrix.toLin' ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrB]
   have hdecU := eigenspace_le_iSup_inf hp hpK hζ hBr_lin hρ hrT (μ * ζ ^ (l : ℕ))
   by_contra hcon
@@ -592,7 +592,7 @@ theorem allCenters_eigen_nonab_gu (hp : p.Prime) (hp2 : p ≠ 2)
   have hBr_lin : Matrix.toLin' Bm * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Bm := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrB]
   obtain ⟨c₁, c₂, hc12, hJ₁, hJ₂⟩ := exists_two_eigen_gu h hζ hpK hp hrX hrB hBX hμ hBp hρ hrp
     (fun c hc => hr1 (hker' r ⟨c, hc⟩)) l hU0
@@ -799,7 +799,7 @@ theorem hyperGen_of_nonab_pth_gu (hp : p.Prime) (hp2 : p ≠ 2)
   have hYr_lin : Matrix.toLin' Ym * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Ym := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrY]
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
     W ij.1 ⊓ Module.End.eigenspace (Matrix.toLin' rm) (ρ * ζ ^ (ij.2 : ℕ)) with hJ

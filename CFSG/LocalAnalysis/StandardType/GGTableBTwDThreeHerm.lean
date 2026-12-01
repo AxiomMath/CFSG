@@ -20,14 +20,14 @@ theorem eq_one_of_finrank_eq_one {σ : K →+* K} {r : ℕ} (hr : Odd r)
     {g : X ≃ₗ[K] X} (hg : g ^ r = 1) (hpres : ∀ u w, B (g u) (g w) = B u w) : g = 1 := by
   have hpos : 0 < finrank K X := by omega
   obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hpos
-  have hall := (finrank_eq_one_iff_of_nonzero' v hv).mp hX
+  have hall := (finrank_eq_one_iff_of_ne_zero' v hv).mp hX
   obtain ⟨c, hc⟩ := hall (g v)
   have hk : ∀ k : ℕ, (g ^ k) v = c ^ k • v := by
     intro k
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, ← hc, smul_smul, ← pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, ← hc, smul_smul, ← pow_succ]
   have hcr : c ^ r = 1 := by
     have h1 : v = c ^ r • v := by
       rw [← hk r, hg]

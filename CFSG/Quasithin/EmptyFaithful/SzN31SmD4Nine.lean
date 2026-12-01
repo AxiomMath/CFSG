@@ -64,7 +64,7 @@ theorem exists_fix_pointwise {P : Subgroup (V ≃ₗ[ZMod 2] V)} (hP : Nat.card 
       exact hne (Subtype.ext (inv_mul_eq_one.1 h1))
     obtain ⟨w, hwW, hwne⟩ := hcon _ hmem hne1
     apply hwne
-    rw [LinearEquiv.mul_apply, ← hw w hwW, CntLin.inv_apply_apply]
+    rw [mul_apply_eq_comp, ← hw w hwW, CntLin.inv_apply_apply]
   have hc := Nat.card_le_card_of_injective f hinj
   rw [hP, card_linearEquiv_two hW] at hc
   omega
@@ -125,14 +125,14 @@ theorem exists_equiv_of_nine (hV : Module.finrank (ZMod 2) V = 4) {P : Subgroup 
     rw [CntLin.mem_fixSp] at hw ⊢
     refine ⟨trivial, ?_⟩
     have := DFunLike.congr_fun (hc h₀ hh₀ g hg) w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
     rw [this, hw.2]
   have hinv₂ : ∀ g ∈ P, ∀ w ∈ commSp V h₀ ⊤, g w ∈ commSp V h₀ ⊤ := by
     intro g hg w hw
     obtain ⟨s, -, rfl⟩ := CntLin.mem_commSp.1 hw
     refine CntLin.mem_commSp.2 ⟨g s, trivial, ?_⟩
     have := DFunLike.congr_fun (hc h₀ hh₀ g hg) s
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
     rw [map_sub, ← this]
   have hpar₁ := three_group_finrank_mod_two P hP3 _ hinv₁
   have hpar₂ := three_group_finrank_mod_two P hP3 _ hinv₂
@@ -219,7 +219,7 @@ theorem orthogonal_of_normalizes {P Γ : Subgroup (V ≃ₗ[ZMod 2] V)} {Ψ : V 
       have : γ⁻¹ * (γ * h * γ⁻¹) * γ = h := by group
       rw [← this, h1]
       group
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, CntLin.inv_apply_apply, hhv]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, CntLin.inv_apply_apply, hhv]
   intro γ hγ
   show ∀ v, q0 (Ψ (γ v)) = q0 (Ψ v)
   intro v

@@ -60,13 +60,13 @@ noncomputable def linearCharOfOneDim
       ext
       simp only [Units.val_mk0, χ]
       simp only [Units.val_one]
-      simp only [map_one, Module.End.one_apply, LinearEquiv.apply_symm_apply e 1, v0]
+      simp only [map_one, one_apply_eq_self, LinearEquiv.apply_symm_apply e 1, v0]
     map_mul' := by
       intro x y
       ext
       simp only [Units.val_mk0, Units.val_mul]
       dsimp [χ]
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
       rw [h_scale y, map_smul, h_scale x]
       rw [smul_smul, map_smul, mul_comm]
       have he : e v0 = 1 := by simp [v0]

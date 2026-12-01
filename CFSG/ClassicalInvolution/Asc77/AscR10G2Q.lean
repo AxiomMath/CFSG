@@ -32,8 +32,9 @@ theorem omega4_quot_odd_gen (hΩ : HypOmegaGen Ω)
   set mk := QuotientGroup.mk' N with hmk
   by_cases h2 : 2 ∣ Nat.card ↥(K.map mk ⊓ J.map mk)
   swap
-  · have : padicValNat 2 (Nat.card ↥(K.map mk ⊓ J.map mk)) = 0 :=
-      padicValNat.eq_zero_of_not_dvd h2
+  · have : padicValNat 2 (Nat.card ↥(K.map mk ⊓ J.map mk)) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd h2
     exact ⟨by omega, fun h => by omega⟩
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hK
   obtain ⟨t, ht⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJ
@@ -163,10 +164,10 @@ theorem eq_of_map_eq_of_twin_three (hΩ : HypOmegaModU (.sl2 3 1) Λ) {K K' : Su
     have hxm : ⁅x, m⁻¹⁆ ∈ classicalInvolutionOddCore Y := by
       have hm' : m⁻¹ ∈ classicalInvolutionOddCore Y := (classicalInvolutionOddCore Y).inv_mem hm
       have := (classicalInvolutionOddCore Y).mul_mem
-        (Subgroup.Normal.conj_mem inferInstance _ hm' x) hm
+        (Subgroup.Normal.conj_mem (H := classicalInvolutionOddCore Y) _ hm' x) hm
       simpa [commutatorElement_def, mul_assoc] using this
     have hw : y' * ⁅x, m⁻¹⁆ * y'⁻¹ ∈ classicalInvolutionOddCore Y :=
-      Subgroup.Normal.conj_mem inferInstance _ hxm y'
+      Subgroup.Normal.conj_mem (H := classicalInvolutionOddCore Y) _ hxm y'
     have hid : ⁅x, y⁆ = ⁅x, y'⁆ * (y' * ⁅x, m⁻¹⁆ * y'⁻¹) := by
       rw [hy_eq]
       simp only [commutatorElement_def]

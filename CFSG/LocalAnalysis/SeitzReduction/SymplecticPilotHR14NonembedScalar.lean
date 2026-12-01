@@ -14,10 +14,10 @@ variable {K : Type*} [Field K] {U : Type*} [AddCommGroup U] [Module K U]
 theorem exists_hasEigenvalue_of_pow_card [Fintype K] [FiniteDimensional K U] [Nontrivial U]
     (y : Module.End K U) (hy : y ^ Fintype.card K = y) : ∃ a : K, y.HasEigenvalue a := by
   have h1 : 1 < Fintype.card K := Fintype.one_lt_card
-  have hp0 : (X ^ Fintype.card K - X : K[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero K h1
+  have hp0 : (X ^ Fintype.card K - X : K[X]) ≠ 0 := X_pow_sub_X_ne_zero h1
   have hsplit : (X ^ Fintype.card K - X : K[X]).Splits := by
     rw [splits_iff_card_roots, FiniteField.roots_X_pow_card_sub_X, Finset.card_val,
-      Finset.card_univ, FiniteField.X_pow_card_sub_X_natDegree_eq K h1]
+      Finset.card_univ, natDegree_X_pow_sub_X h1]
   have haeval : aeval y (X ^ Fintype.card K - X : K[X]) = 0 := by
     rw [map_sub, map_pow, aeval_X, hy, sub_self]
   have hms : (minpoly K y).Splits := hsplit.of_dvd hp0 (minpoly.dvd K y haeval)
@@ -39,13 +39,13 @@ theorem exists_eq_smul_of_commute_of_irreducible [Finite K] [FiniteDimensional K
   set y' : Module.End K U := y.toLinearMap with hy'
   have hy'q : y' ^ Fintype.card K = y' := by
     refine LinearMap.ext fun u => ?_
-    rw [Module.End.coe_pow, hy', LinearEquiv.coe_coe, ← LinearEquiv.coe_pow, hyq]
+    rw [FunLike.coe_pow_eq_iterate, hy', LinearEquiv.coe_coe, ← FunLike.coe_pow_eq_iterate, hyq]
   obtain ⟨a, ha⟩ := exists_hasEigenvalue_of_pow_card y' hy'q
   rw [Module.End.hasEigenvalue_iff] at ha
   have hinv : ∀ w ∈ y'.eigenspace a, x w ∈ y'.eigenspace a := by
     intro w hw
     rw [Module.End.mem_eigenspace_iff] at hw ⊢
-    have e : y (x w) = x (y w) := by rw [← LinearEquiv.mul_apply, ← hxy, LinearEquiv.mul_apply]
+    have e : y (x w) = x (y w) := by rw [← mul_apply_eq_comp, ← hxy, mul_apply_eq_comp]
     have hw' : y w = a • w := hw
     change y (x w) = a • x w
     rw [e, hw', map_smul]
@@ -63,6 +63,6 @@ theorem mem_center_of_eq_smul {X : Type*} [Group X] (ψ : X →* (U ≃ₗ[K] U)
   intro z
   apply hψ
   refine LinearEquiv.ext fun u => ?_
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hy, hy, map_smul]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hy, hy, map_smul]
 
 end CFSG.SeitzReduction.SymplecticPilot

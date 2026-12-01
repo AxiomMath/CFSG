@@ -51,7 +51,7 @@ theorem exists_mulEquiv_of_reeTitsRelationModel_F4
         ((reeFixed ReeTag.F4 K a).equivMapOfInjective _ Subtype.val_injective).symm))⟩⟩
 
 theorem card_commutator_reeFixed_zmod_two_dvd
-    [CharP (ZMod 2) ReeTag.F4.prime] (a : ℕ)
+    (a : ℕ)
     (K : Type) [Field K] [Finite K] [CharP K ReeTag.F4.prime] :
     Nat.card (commutator (reeFixed ReeTag.F4 (ZMod 2) 0)) ∣
       Nat.card (reeFixed ReeTag.F4 K a ⧸ Subgroup.center (reeFixed ReeTag.F4 K a)) := by
@@ -120,7 +120,6 @@ theorem dvd_card_of_reeTitsModel_twistedF4
   let eΓ : commutator (reeFixed ReeTag.F4 K a) ≃* reeFixed ReeTag.F4 K a :=
     (MulEquiv.subgroupCongr hperf).trans Subgroup.topEquiv
   rw [Nat.card_congr (e.trans (QuotientGroup.congr _ _ eΓ (Subgroup.map_center_eq _))).toEquiv]
-  have : CharP (ZMod 2) ReeTag.F4.prime := ZMod.charP 2
   exact (dvd_card_commutator_reeFixed_two (Nat.card_zmod 2) hm hdvd).trans
     (card_commutator_reeFixed_zmod_two_dvd a K)
 

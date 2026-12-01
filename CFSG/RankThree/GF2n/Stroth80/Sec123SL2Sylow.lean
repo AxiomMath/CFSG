@@ -214,7 +214,7 @@ theorem sl2_exists_conj (K : Type) [Field K] [Finite K] [CharP K 2] (H : Subgrou
   rw [Sylow.coe_subgroup_smul, hS₀, hS₁] at h2
   ext x
   rw [← h2, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  all_goals exact Iff.rfl
+  exact Iff.rfl
 
 theorem two_sylow_generate {K : Type} [Field K] [Finite K] [CharP K 2]
     {P P' : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)} (hc : Nat.card P = Nat.card K)

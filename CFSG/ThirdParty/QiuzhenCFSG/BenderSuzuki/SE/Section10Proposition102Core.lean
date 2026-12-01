@@ -355,7 +355,7 @@ public theorem proposition102_derived_nilpotent
   have hHnormalE : (H.subgroupOf E).Normal := by
     change (((derivedSubgroup E).map E.subtype).subgroupOf E).Normal
     rw [subgroupOf_map_subtype_eq]
-    infer_instance
+    exact Subgroup.derivedSeries_normal E 1
   have hPnormH : P ≤ Subgroup.normalizer (H : Set X) :=
     hPE.trans
       ((Subgroup.normal_subgroupOf_iff_le_normalizer

@@ -570,7 +570,7 @@ private theorem q0_decomp {M : Matrix.SpecialLinearGroup (Fin 3) F} (hM : M ∈ 
       rw [hB, mul_zero] at hprod
       exact zero_ne_one hprod
     field_simp [hB0, hM00]
-    try exact hprod
+  exact hprod
 
 private theorem range_lev2_le_Ln : (lev2Hom (F := F)).range ≤ Ln F := by
   rintro _ ⟨A, rfl⟩

@@ -137,12 +137,11 @@ theorem sl2_aut_fixing_U [Finite F] (h5 : 5 ≤ Nat.card F)
     rw [hβapp, ← hg]
     apply sl2_ext
     ext i j
-    fin_cases i <;> fin_cases j <;>
-    · simp only [CFSG.GH74.GLS.IVK.L2Torus.mul_apply'] at *
-      simp [hc, ← hadef, ← hbdef, ← hedef]
-      all_goals first
-        | linear_combination hxb
-        | exact eq_inv_of_mul_eq_one_right hae
+    fin_cases i <;> fin_cases j <;> simp only [CFSG.GH74.GLS.IVK.L2Torus.mul_apply'] at *
+    all_goals simp [hc, ← hadef, ← hbdef, ← hedef]
+    all_goals first
+      | linear_combination hxb
+      | exact eq_inv_of_mul_eq_one_right hae
   have hμ2 : ((Units.mk0 a ha0 : Fˣ) : F) ^ 2 ≠ 1 := by simpa [ha] using hlam2
   have hswap : β (sl2W F) * sl2D (Units.mk0 a ha0) =
       sl2D (Units.mk0 a ha0)⁻¹ * β (sl2W F) := by

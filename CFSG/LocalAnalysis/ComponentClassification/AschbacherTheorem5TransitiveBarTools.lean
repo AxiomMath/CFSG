@@ -154,7 +154,7 @@ theorem bar_inf_centralizer {Y : Subgroup G} (hOY : aschbacherThm5Core D ≤ Y) 
   · refine le_inf (bar_mono D inf_le_left) ?_
     intro y hy
     obtain ⟨c, hc, rfl⟩ := (mem_bar_iff D _ y).mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
   · rintro y ⟨hyY, hyC⟩

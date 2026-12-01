@@ -33,7 +33,7 @@ theorem exists_complement_of_sub (ρ : Representation (ZMod 3) Y D) (W : Submodu
   have hcoc : IsCocycle σ c := by
     intro y z
     apply hf
-    rw [map_add, hfσ, hc, hc, hc, map_mul, Module.End.mul_apply, map_sub]
+    rw [map_add, hfσ, hc, hc, hc, map_mul, mul_apply_eq_comp, map_sub]
     abel
   obtain ⟨m, hm⟩ := hσ c hcoc
   set d₁ := d₀ - f m with hd₁
@@ -109,15 +109,15 @@ theorem exists_complement_of_quot (ρ : Representation (ZMod 3) Y D) (W : Submod
     rw [← LinearMap.mem_ker, hker]
     exact w.2
   have he : ∀ (y : Y) (v : Fin 3 → ZMod 3), s₀ v - ρ y (s₀ (σ y⁻¹ v)) ∈ W := fun y v => by
-    rw [← hker, LinearMap.mem_ker, map_sub, hqρ, hqs₀, hqs₀, ← Module.End.mul_apply, ← map_mul,
-      mul_inv_cancel, map_one, Module.End.one_apply, sub_self]
+    rw [← hker, LinearMap.mem_ker, map_sub, hqρ, hqs₀, hqs₀, ← mul_apply_eq_comp, ← map_mul,
+      mul_inv_cancel, map_one, one_apply_eq_self, sub_self]
   have hemul : ∀ (y z : Y) (v : Fin 3 → ZMod 3),
       s₀ v - ρ (y * z) (s₀ (σ (y * z)⁻¹ v)) =
         (s₀ v - ρ y (s₀ (σ y⁻¹ v))) + (s₀ (σ y⁻¹ v) - ρ z (s₀ (σ z⁻¹ (σ y⁻¹ v)))) := by
     intro y z v
     have hW := hWtriv y _ (he z (σ y⁻¹ v))
     rw [map_sub] at hW
-    rw [_root_.mul_inv_rev, map_mul σ, Module.End.mul_apply, map_mul, Module.End.mul_apply]
+    rw [_root_.mul_inv_rev, map_mul σ, mul_apply_eq_comp, map_mul, mul_apply_eq_comp]
     rw [← sub_eq_zero] at hW ⊢
     rw [← hW]
     abel
@@ -150,8 +150,8 @@ theorem exists_complement_of_quot (ρ : Representation (ZMod 3) Y D) (W : Submod
     rw [← sub_eq_zero, ← sub_eq_zero.2 h1]
     abel
   have hequiv : ∀ (y : Y) (v : Fin 3 → ZMod 3), s (σ y v) = ρ y (s v) := fun y v => by
-    rw [hsσ y (σ y v), ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply]
+    rw [hsσ y (σ y v), ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self]
   refine ⟨LinearMap.range s, fun y x hx => ?_, ?_⟩
   · obtain ⟨v, rfl⟩ := hx
     rw [← hequiv]

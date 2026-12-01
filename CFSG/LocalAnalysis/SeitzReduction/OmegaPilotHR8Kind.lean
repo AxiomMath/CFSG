@@ -226,8 +226,8 @@ theorem pairSwap_conj_mem_stabSub (h : IsHypCoord Q a b) (h' : IsHypCoord Q a' b
   have hb' : (pairSwap Q a b a' b')⁻¹ (Pi.single b' 1) = Pi.single b 1 := by
     rw [← hb, LinearEquiv.inv_apply_apply']
   refine mem_stabSub.2 ⟨?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha', hxa, ha]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hb', hxb, hb]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, ha', hxa, ha]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hb', hxb, hb]
 
 theorem map_conj_pairSwap_le (h : IsHypCoord Q a b) (h' : IsHypCoord Q a' b')
     (hd : PairDisjoint a b a' b') (hg : pairSwap Q a b a' b' ∈ orthDerived Q) :

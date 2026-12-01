@@ -344,7 +344,7 @@ theorem eichler_mul_ne (hn : 3 ≤ n) (hb : b ≠ 0) :
   intro h
   have hv := congrArg (fun g : (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) ≃ₗ[K]
     (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) => g f₀ (.inl i₁)) h
-  simp only [LinearEquiv.mul_apply] at hv
+  simp only [mul_apply_eq_comp] at hv
   rw [ha'f, ha, map_sub, map_add, ha'f, ha'u, ha'e] at hv
   simp [hf₀, htu, he₀, he₁, h01] at hv
   exact hb hv

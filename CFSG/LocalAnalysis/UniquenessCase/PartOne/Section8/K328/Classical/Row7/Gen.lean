@@ -422,14 +422,16 @@ private theorem k328r7g_D2_herm (F : Type) [Field F] [Fintype F] [DecidableEq F]
   simp only [k328r7g_D2_mulVec_eq F, herm]
   apply Finset.sum_congr rfl
   intro i _
-  fin_cases i <;>
-    · rw [map_mul, starRingAut_apply]
-      simp
-      try rw [k328r7g_star_omega]
-      try ring_nf
-      try rw [k328r7g_omega_pow6]
-      try rw [k328r7g_omega_cube]
-      try ring
+  fin_cases i
+  · rw [map_mul, starRingAut_apply]
+    simp
+    rw [k328r7g_star_omega, mul_mul_mul_comm, k328r7g_omega_sq_mul, one_mul]
+  · rw [map_mul, starRingAut_apply]
+    simp
+    rw [k328r7g_star_omega, mul_mul_mul_comm, ← pow_mul, ← pow_add,
+      show 2 * 2 + 2 = 6 by norm_num, k328r7g_omega_pow6, one_mul]
+  · rw [map_mul, starRingAut_apply]
+    simp
 
 private theorem k328r7g_rhoMat_preserves (F : Type) [Field F] [Fintype F] [DecidableEq F]
     [Fact (∀ r : F, r ^ 2 ≠ (1 : F) + 1 * r)] [CharP F 2]

@@ -24,11 +24,11 @@ theorem blockMatrix_transpose (I : Finset (Fin n)) (B : Matrix I I K) :
   rw [transpose_apply, blockMatrix_apply, blockMatrix_apply]
   by_cases hj : j ∈ I <;> by_cases hk : k ∈ I
   · rw [dite_eq_left ⟨hk, hj⟩, dite_eq_left ⟨hj, hk⟩, transpose_apply]
-  · rw [dite_eq_right (fun h => hk h.1), dite_eq_right (fun h => hk h.2), one_apply, one_apply]
+  · rw [dite_eq_right (fun h => hk h.1), dite_eq_right (fun h => hk h.2), Matrix.one_apply, Matrix.one_apply]
     simp only [eq_comm]
-  · rw [dite_eq_right (fun h => hj h.2), dite_eq_right (fun h => hj h.1), one_apply, one_apply]
+  · rw [dite_eq_right (fun h => hj h.2), dite_eq_right (fun h => hj h.1), Matrix.one_apply, Matrix.one_apply]
     simp only [eq_comm]
-  · rw [dite_eq_right (fun h => hk h.1), dite_eq_right (fun h => hk h.2), one_apply, one_apply]
+  · rw [dite_eq_right (fun h => hk h.1), dite_eq_right (fun h => hk h.2), Matrix.one_apply, Matrix.one_apply]
     simp only [eq_comm]
 
 theorem blockMatrix_injective (I : Finset (Fin n)) :
@@ -64,11 +64,11 @@ theorem levi0_eq_map (i : Fin n) :
       rcases hjk' with rfl | rfl
       · have h := congrFun hT k
         rw [mulVec_single_one, col_apply, transpose_apply] at h
-        rw [h, Pi.single_apply, one_apply]
+        rw [h, Pi.single_apply, Matrix.one_apply]
         simp only [eq_comm]
       · have h := congrFun hA.2 j
         rw [mulVec_single_one, col_apply] at h
-        rw [h, Pi.single_apply, one_apply]
+        rw [h, Pi.single_apply, Matrix.one_apply]
     rw [← range_blockEmbed] at hAI
     obtain ⟨B, rfl⟩ := hAI
     refine ⟨B, ?_, rfl⟩
@@ -82,7 +82,7 @@ theorem levi0_eq_map (i : Fin n) :
       rw [hB', blockMatrix_one]
     · ext j
       rw [coe_blockEmbed, mulVec_single_one, col_apply, blockMatrix_apply,
-        dite_eq_right (fun h => by simpa using h.2), Pi.single_apply, one_apply]
+        dite_eq_right (fun h => by simpa using h.2), Pi.single_apply, Matrix.one_apply]
 
 theorem levi_eq_map (i : Fin n) :
     levi (K := K) i = (orthSL K (Finset.univ.erase i)).map

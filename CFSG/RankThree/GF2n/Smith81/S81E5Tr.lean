@@ -150,11 +150,11 @@ theorem E5Act.changeFrame (h : E5Act hL M₀ ψ Θ) {a : (Module.End K (V K))ˣ}
     have hinv : ((a⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
         ((a : Module.End K (V K)) (ψ (M₀.π x))) = ψ (M₀.π x) := by
       have h1 := LinearMap.congr_fun (Units.inv_mul a) (ψ (M₀.π x))
-      simp only [Module.End.mul_apply, Module.End.one_apply] at h1
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at h1
       exact h1
     have e1 := h.equivariant m x hx
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      LinearEquiv.trans_apply, Units.val_mul, Module.End.mul_apply, vAut_apply]
+      LinearEquiv.trans_apply, Units.val_mul, mul_apply_eq_comp, vAut_apply]
     rw [hinv, e1]
   · intro m
     show MulAut.conj a (Θ m) = 1 ↔ _

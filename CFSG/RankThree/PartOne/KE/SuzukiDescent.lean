@@ -24,7 +24,7 @@ theorem mem_range_algebraMap_of_pow_card_eq {k L : Type} [Field k] [Finite k] [F
   rw [Nat.card_eq_fintype_card] at hc
   have hq1 : 1 < Fintype.card k := Fintype.one_lt_card
   have hP0 : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero L hq1
+    Polynomial.X_pow_sub_X_ne_zero (R := L) hq1
   have hroot : ∀ x : L, x ^ Fintype.card k = x →
       x ∈ (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset :=
     fun x hx => by
@@ -39,7 +39,7 @@ theorem mem_range_algebraMap_of_pow_card_eq {k L : Type} [Field k] [Finite k] [F
       (Finset.univ.image (algebraMap k L)).card := by
     rw [Finset.card_image_of_injective _ (algebraMap k L).injective, Finset.card_univ]
     exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
-      (FiniteField.X_pow_card_sub_X_natDegree_eq L hq1).le)
+      (Polynomial.natDegree_X_pow_sub_X (R := L) hq1).le)
   have hc' := hroot c hc
   rw [← Finset.eq_of_subset_of_card_le hS hcard] at hc'
   obtain ⟨a, -, ha⟩ := Finset.mem_image.1 hc'

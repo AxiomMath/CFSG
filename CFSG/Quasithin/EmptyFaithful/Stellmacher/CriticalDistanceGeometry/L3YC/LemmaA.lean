@@ -44,7 +44,7 @@ theorem eq_of_modO2Image_eq {H S L L₁ : Subgroup G} (hS : IsSylowTwoOf S H)
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le (fun x hx => Subgroup.le_normalizer hx) hPN)
   have hnil : Group.IsNilpotent ↥P := hP2.isNilpotent
-  have hsolv : Group.IsSolvable ↥P := @IsNilpotent.to_isSolvable _ _ hnil
+  have hsolv : Group.IsSolvable ↥P := @Group.IsNilpotent.to_isSolvable _ _ hnil
   have hcore : perfectCore (L ⊔ P) ≤ L :=
     perfectCore_le_of_sup_solvable le_sup_left hLnorm rfl hsolv
   exact le_antisymm ((le_perfectCore_of_perfect hL₁le hL₁perf).trans hcore) hLL₁

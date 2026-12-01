@@ -32,7 +32,7 @@ theorem separatingLeft_on_centralImage (ρ : Representation (ZMod 2) G V) (g : G
       simpa [centralFixed, sub_eq_zero] using hu
     have h1 := hbg t u
     rw [hu'] at h1
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [LinearMap.BilinForm.sub_left, h1, sub_self]
   refine hb.1 v fun x => ?_
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp (hUW.codisjoint.eq_top ▸
@@ -83,7 +83,7 @@ theorem centralizer_two_subgroup_eq_bot (ρ : Representation (ZMod 2) J V)
   have hcommβ : ∀ e ∈ E, ρQ e * ρQ β = ρQ β * ρQ e := fun e he => by
     rw [← map_mul, ← map_mul, hEcomm e he β hβE]
   have hρQ_E : ∀ e ∈ E, ∀ v : V, ρQ e (ρQ β v) = ρQ β (ρQ e v) := fun e he v => by
-    rw [← Module.End.mul_apply, hcommβ e he, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hcommβ e he, mul_apply_eq_comp]
   have hTpβ : ρQ β ^ 11 = 1 := by rw [← map_pow, hexp', map_one]
   have hUWβ := isCompl_centralFixed_centralImage (p := 11) (by norm_num) hTpβ
   set V' : Submodule (ZMod 2) V := centralImage ρQ β with hV'
@@ -92,7 +92,7 @@ theorem centralizer_two_subgroup_eq_bot (ρ : Representation (ZMod 2) J V)
   have hV'inv : ∀ e ∈ E, ∀ v ∈ V', ρQ e v ∈ V' := fun e he v hv => by
     obtain ⟨t, rfl⟩ := hv
     refine ⟨ρQ e t, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     rw [hρQ_E e he]
   have hbβ : ∀ x y, b (ρQ β x) (ρQ β y) = b x y := fun x y => hbρ (β : J) x y
   have hbV' := separatingLeft_on_centralImage ρQ β hUWβ hb hbβ
@@ -105,7 +105,7 @@ theorem centralizer_two_subgroup_eq_bot (ρ : Representation (ZMod 2) J V)
       exact hMβ i m hm
     · rintro e he _ ⟨m, hm, rfl⟩
       refine ⟨ρQ e m, hM i e he m hm, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
       rw [hρQ_E e he]
   let ι := {i : Fin 11 // (M i).map (ρQ β - 1) ≠ ⊥}
   have hMι : ∀ i : ι, (M i.1).map (ρQ β - 1) = M i.1 := fun i =>
@@ -124,7 +124,7 @@ theorem centralizer_two_subgroup_eq_bot (ρ : Representation (ZMod 2) J V)
       refine eq_bot_iff.mpr ?_
       rintro _ ⟨u, hu, rfl⟩
       rw [Submodule.mem_bot]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hUtriv β u hu
     have hWmap : (centralImage ρQ z).map (ρQ β - 1) = ⨆ i, (M i).map (ρQ β - 1) := by
       rw [← hsup, Submodule.map_iSup]
@@ -169,8 +169,8 @@ theorem centralizer_two_subgroup_eq_bot (ρ : Representation (ZMod 2) J V)
     have hgβ : ρ g * ρ (β : J) = ρ (β : J) * ρ g := by
       rw [← map_mul, ← map_mul, (hKcomm g hg).eq]
     have h1 : ρ g (ρ (β : J) t) = ρ (β : J) (ρ g t) := by
-      rw [← Module.End.mul_apply, hgβ, Module.End.mul_apply]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, repEquiv_apply, hρQapply, h1]
+      rw [← mul_apply_eq_comp, hgβ, mul_apply_eq_comp]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, repEquiv_apply, hρQapply, h1]
   have hRA : ∀ (a : E), ∀ r ∈ R, ∃ r' ∈ R, ∀ v : V, r' v = ρE a (r (ρE a⁻¹ v)) := by
     rintro a _ ⟨g, hg, rfl⟩
     obtain ⟨a', ha'⟩ : ∃ a' : J, a' = (((a : E) : Q) : J) := ⟨_, rfl⟩
@@ -207,7 +207,7 @@ theorem centralizer_two_subgroup_eq_bot (ρ : Representation (ZMod 2) J V)
   by_contra hg1
   have hfix : ∀ v ∈ V', ρ g v = v := fun v hv => hmain (repEquiv ρ g) ⟨g, hg, rfl⟩ v hv
   have hle : V' ≤ centralFixed ρ g := fun v hv => by
-    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero]
     exact hfix v hv
   have hpg : IsPGroup 2 (Subgroup.zpowers g) :=

@@ -136,7 +136,7 @@ theorem xp_mul (a b : K) : xp a * xp b = xp (a + b) := by
   apply e2_ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    (simp [e2_mul, e2_xp_00, e2_xp_01, e2_xp_10, e2_xp_11]; try ring)
+    (simp [e2_mul, e2_xp_00, e2_xp_01, e2_xp_10, e2_xp_11, add_comm])
 
 theorem xm_mul (a b : K) : xm a * xm b = xm (a + b) := by
   apply e2_ext
@@ -182,7 +182,7 @@ theorem hmat_mul (a b : Kˣ) : (hmat a : Matrix.SpecialLinearGroup (Fin 2) K) * 
   apply e2_ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    (simp [e2_mul, e2_hmat_00, e2_hmat_01, e2_hmat_10, e2_hmat_11, Units.val_mul]; try ring)
+    (simp [e2_mul, e2_hmat_00, e2_hmat_01, e2_hmat_10, e2_hmat_11, Units.val_mul, mul_comm])
 
 theorem hmat_pow (a : Kˣ) (j : ℕ) :
     (hmat a : Matrix.SpecialLinearGroup (Fin 2) K) ^ j = hmat (a ^ j) := by

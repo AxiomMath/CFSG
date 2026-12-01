@@ -70,6 +70,7 @@ theorem mem_fi24inK_iff {k : J} :
   rw [← jR_tJ, ← map_mul, ← map_mul]
   exact ⟨fun h => congrArg jR h, fun h => jR_injective h⟩
 
+set_option quotPrecheck false in
 local notation "W" => (LocalClass D24 tR ∩ LocalClass D24 xb)
 
 theorem fi24in_conj_mem_W {g : R} (hg : g * (tR * xb) = (tR * xb) * g) {w : R} (hw : w ∈ W) :

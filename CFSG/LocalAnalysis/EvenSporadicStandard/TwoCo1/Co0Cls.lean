@@ -227,6 +227,7 @@ theorem centralizer_negOneO_mul (x : latticeO) :
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   have h1 : z * (negOneO * x) = negOneO * (z * x) := by
     rw [← mul_assoc, ← negOneO_mul_comm z, mul_assoc]
+  show z * (negOneO * x) = negOneO * x * z ↔ z * x = x * z
   rw [h1, mul_assoc, mul_right_inj]
 
 end Co0Cls

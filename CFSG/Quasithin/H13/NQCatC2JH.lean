@@ -32,9 +32,8 @@ open CFSG.Walter.J1 CFSG.QuasithinUnique
   le_centralizer := by
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hx)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
+    have hc := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hx)
+    simpa only [MulEquiv.coe_toMonoidHom] using hc.map e.symm.toMonoidHom
   t_not_mem := by
     rintro ⟨x, hx, hxt⟩
     apply h.t_not_mem

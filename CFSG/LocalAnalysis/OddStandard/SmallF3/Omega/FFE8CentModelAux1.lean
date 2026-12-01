@@ -102,7 +102,7 @@ theorem ffOutFFE8CentModel_commute_cases (t : OGroup Q) (γ : simGroup Q)
       inv_mul_eq_iff_eq_mul.mp h3
     intro v
     have h5 := congrArg (fun g : simGroup Q => (g : V ≃ₗ[ZMod 3] V) v) h4
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_orthToSim, coe_piOrth_apply,
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, coe_orthToSim, coe_piOrth_apply,
       map_neg] at h5
     rw [h5, neg_neg]
 

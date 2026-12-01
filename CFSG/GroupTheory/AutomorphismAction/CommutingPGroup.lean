@@ -32,7 +32,7 @@ variable {p : ℕ} [Fact p.Prime] {G P U : Type*} [Group G] [Group P] [AddCommGr
   inv_mem' := fun {a} ha u hu => by
     have h1 := ha u hu
     have h2 : ((ρ a)⁻¹ * ρ a) u = u := by simp
-    rw [LinearEquiv.mul_apply, h1] at h2
+    rw [mul_apply_eq_comp, h1] at h2
     simpa only [map_inv] using h2
 
 theorem mem_fixedKernel {ρ : G →* (U ≃ₗ[ZMod p] U)} {σ : P →* (U ≃ₗ[ZMod p] U)} {g : G} :
@@ -72,7 +72,7 @@ theorem eq_of_coprime_of_mem_fixedKernel (hP : IsPGroup p P)
       ((ρ g) ^ i) (σ x v) = σ x (((ρ g) ^ i) v) := by
     induction i generalizing v with
     | zero => simp
-    | succ i ih => rw [pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcomm, ih]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hcomm, ih]
   set n := orderOf (ρ k) with hn
   let s : Module.End (ZMod p) U :=
     ∑ i ∈ range n, (((ρ k) ^ i : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U)
@@ -81,7 +81,7 @@ theorem eq_of_coprime_of_mem_fixedKernel (hP : IsPGroup p P)
   have hsk : ∀ v, s (ρ k v) = s v := fun v => by
     rw [hs, hs]
     have h1 : ∀ i, ((ρ k) ^ i) (ρ k v) = ((ρ k) ^ (i + 1)) v := fun i => by
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
     simp only [h1]
     have e1 := Finset.sum_range_succ (fun i => ((ρ k) ^ i) v) n
     have e2 := Finset.sum_range_succ' (fun i => ((ρ k) ^ i) v) n
@@ -103,7 +103,7 @@ theorem eq_of_coprime_of_mem_fixedKernel (hP : IsPGroup p P)
     have hpow : ∀ i : ℕ, ((ρ k) ^ i) v = v := fun i => by
       induction i with
       | zero => simp
-      | succ i ih => rw [pow_succ, LinearEquiv.mul_apply, hvk, ih]
+      | succ i ih => rw [pow_succ, mul_apply_eq_comp, hvk, ih]
     have hsv : s v = (n : ZMod p) • v := by
       rw [hs]
       simp [hpow, ← Nat.cast_smul_eq_nsmul (ZMod p)]

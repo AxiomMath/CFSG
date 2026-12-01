@@ -246,7 +246,7 @@ theorem finL28_four_le_finrank_range_involution {F : Type} [Field F] [Fintype F]
   have hsurj : LinearMap.range (T P⁻¹) = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro y
-    exact ⟨T P y, by rw [← Module.End.mul_apply, hC, Module.End.one_apply]⟩
+    exact ⟨T P y, by rw [← mul_apply_eq_comp, hC, one_apply_eq_self]⟩
   have hsub : T h - 1 = T P * (T (uElt (1 : F)) - 1) * T P⁻¹ := by
     rw [hP', map_mul, map_mul, mul_sub, sub_mul, mul_one, hC']
   have hrange : LinearMap.range (T h - 1) =

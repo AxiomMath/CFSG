@@ -26,7 +26,7 @@ variable {R A W : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGrou
     simp [hπι]
   map_mul' g h := by
     ext a
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.End.mul_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, mul_apply_eq_comp]
     rw [hZ h h.2 a]
     rfl
 
@@ -184,7 +184,7 @@ theorem endT_apply (hF : Spans F) (g : isoCent Q x) (z : Fin k → OmegaField) :
     rw [toOmegaLinear_apply, map_one]
     rfl
   map_mul' g h := LinearMap.ext fun z => by
-    rw [Module.End.mul_apply, toOmegaLinear_apply, toOmegaLinear_apply, toOmegaLinear_apply,
+    rw [mul_apply_eq_comp, toOmegaLinear_apply, toOmegaLinear_apply, toOmegaLinear_apply,
       map_mul]
     rfl
 

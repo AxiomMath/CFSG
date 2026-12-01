@@ -157,7 +157,7 @@ theorem comm_of_pRank_le_one {A C : Subgroup Q} (hC : IsPGroup 3 C) (hA : IsElem
   have := hA.1
   refine comm_of_sup hgen (fun a ha b hb => ?_) (fun a ha b hb => ?_) hcomm
   · exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : A) ⟨b, hb⟩)
-  · have hc : (⟨a, ha⟩ : C) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := _root_.IsCyclic.isMulCommutative.is_comm.comm _ _
+  · have hc : (⟨a, ha⟩ : C) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := mul_comm' _ _
     exact congrArg Subtype.val hc
 
 omit [Finite Q] in

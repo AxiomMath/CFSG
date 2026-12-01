@@ -43,7 +43,7 @@ theorem inv_of_gens {U : Submodule FieldFour W} (hU : ∀ b, ∀ u ∈ U, ρ (ge
     ∀ g, ∀ u ∈ U, ρ g u ∈ U := by
   refine forall_of_gens (fun g => ∀ u ∈ U, ρ g u ∈ U) (fun u hu => by simpa using hu) hU ?_
   intro g h hg hh u hu
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   exact hg _ (hh u hu)
 
 theorem irredFam_of_isIrreducible [hρ : ρ.IsIrreducible] :
@@ -80,7 +80,7 @@ theorem frobMap_surjective [hρ : ρ.IsIrreducible]
       · exact (if (finProdFinEquiv.symm j).1 = (0 : Fin 22) then y (finProdFinEquiv.symm j).2
           else 0)
       · rw [frobMap_block ρ ψ (s := 0) (by norm_num) _ y]
-        · rw [tΓ_zero, map_one, Module.End.one_apply]
+        · rw [tΓ_zero, map_one, one_apply_eq_self]
         · intro k c
           simp only [Equiv.symm_apply_apply]
           by_cases hk : k = 0

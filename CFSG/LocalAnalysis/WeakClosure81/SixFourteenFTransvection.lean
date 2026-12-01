@@ -82,7 +82,7 @@ theorem IsFTransvectionOn.involutive (h : IsFTransvectionOn F M t) (h2 : (2 : F)
   have hgg : g * g = 1 := by
     apply LinearEquiv.ext
     intro x
-    calc (g * g) x = g.toLinearMap (g.toLinearMap x) := LinearEquiv.mul_apply g g x
+    calc (g * g) x = g.toLinearMap (g.toLinearMap x) := mul_apply_eq_comp g g x
       _ = g.toLinearMap (x + u x) := by rw [hgx x]
       _ = g.toLinearMap x + g.toLinearMap (u x) := by rw [map_add]
       _ = (x + u x) + (u x + u (u x)) := by rw [hgx x, hgx (u x)]

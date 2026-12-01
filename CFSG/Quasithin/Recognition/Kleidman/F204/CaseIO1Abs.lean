@@ -76,7 +76,7 @@ theorem exists_central_of_acts_trivially {P : Type*} [Group P]
   by_contra hcon
   push Not at hcon
   have hconj : ∀ y ∈ A, ∀ g : P, g * y * g⁻¹ ∈ A := fun y hy g =>
-    Subgroup.Normal.conj_mem inferInstance y hy g
+    (inferInstance : A.Normal).conj_mem y hy g
   have hcomA : ∀ a ∈ A, ⁅a, r⁆ ∈ A := by
     intro a ha
     have : ⁅a, r⁆ = a * (r * a⁻¹ * r⁻¹) := by simp [commutatorElement_def]; group

@@ -118,13 +118,13 @@ theorem exists_lift_isometry3_aut {X : Type} [Group X] (ψ : spinGroup Q₄ →*
   have ha : w₀ = sm * w := by rw [hw, ← mul_assoc, hsm_inv, one_mul]
   have hwspan : ∀ x ∈ fr.span, w x = x := by
     intro x hx
-    rw [hw, LinearEquiv.mul_apply, hc x hx]
+    rw [hw, mul_apply_eq_comp, hc x hx]
     simp [sm', hc0]
   have hwO : w ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro x
     have h1 : w x = c⁻¹ • w₀ x := by
-      rw [hw, LinearEquiv.mul_apply]
+      rw [hw, mul_apply_eq_comp]
       simp [sm']
     rw [h1, QuadraticMap.map_smul, hw₀Q]
     simp only [smul_eq_mul]
@@ -272,7 +272,7 @@ theorem parity_core3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
   have hw₁u : w₁ = θ₄ n * u := by rw [hu]; group
   have hw₁t : ∀ t' ∈ fr₂.span, θ₄ n t' = -t' → w₁ t' = -(c • t') := by
     intro t' ht' hnt
-    rw [hw₁u, LinearEquiv.mul_apply, hc t' ht', map_smul, hnt, smul_neg]
+    rw [hw₁u, mul_apply_eq_comp, hc t' ht', map_smul, hnt, smul_neg]
   rcases hcpm with hc1 | hc1
   ·
     right
@@ -289,7 +289,7 @@ theorem parity_core3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
       have hi2t : θ₄ xC t' = -t' := by
         rw [hxCθ]
         exact (Frame.mem_span_iff_inv fr₂ h2).mp ht'
-      calc (w₁ * θ₄ xC) x = w₁ (θ₄ xC (s + t')) := by rw [LinearEquiv.mul_apply, hx']
+      calc (w₁ * θ₄ xC) x = w₁ (θ₄ xC (s + t')) := by rw [mul_apply_eq_comp, hx']
         _ = w₁ (s + -t') := by rw [map_add, hi2s, hi2t]
         _ = s + t' := by
           rw [map_add, map_neg, hw₁S s hs, hw₁t t' ht' hnt, hc1]

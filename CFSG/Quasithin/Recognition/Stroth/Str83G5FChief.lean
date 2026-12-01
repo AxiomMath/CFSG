@@ -95,7 +95,7 @@ theorem chief_dichotomy (hF : Hyp111 L1 L2 S)
     have hcomm : Additive.ofMul (Ch3z.chiefIota hNL ⟨g * n * g⁻¹, hgn⟩) =
         Additive.ofMul (Ch3z.chiefIota hNL ⟨n, hn⟩) := by
       rw [← h2]
-      rw [htriv' (e (QuotientGroup.mk (⟨g, hg⟩ : ↥(L1 ⊔ S)))), Module.End.one_apply]
+      rw [htriv' (e (QuotientGroup.mk (⟨g, hg⟩ : ↥(L1 ⊔ S)))), one_apply_eq_self]
     have hlt : Ch3z.chiefIota hNL (⟨g * n * g⁻¹, hgn⟩ * (⟨n, hn⟩ : ↥N)⁻¹) = 1 := by
       rw [map_mul, map_inv, mul_inv_eq_one]
       exact Additive.ofMul.injective hcomm

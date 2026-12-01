@@ -202,6 +202,7 @@ theorem x_alternative (hK2 : ringChar K ≠ 2) {θ : SpecialLinearGroup (Fin 4) 
   have hcw : ∀ n : SpecialLinearGroup (Fin 4) K, n * t = t * n → ((θ n : ↥Q) : G) ∈ CW := by
     intro n hn
     refine ⟨(θ n).2, mem_centralizer_singleton_iff.mpr ?_⟩
+    rw [commute_iff_eq]
     rw [hw, ← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hn]
   have hX₁N : X₁ ≤ N₀ := by
     rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩

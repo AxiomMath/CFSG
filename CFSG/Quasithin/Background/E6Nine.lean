@@ -120,7 +120,7 @@ theorem e6_9_two (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
         exact Nat.eq_of_mul_eq_mul_right hpos this
       unfold E3.mQuot
       rw [h2]
-      exact padicValNat_self (p := 2)
+      exact Nat.padicValNat_def.trans (Nat.Prime.multiplicity_self (p := 2))
     ·
       have hSU : S ⊔ U = V := by
         have hle : S ⊔ U ≤ V := sup_le hSV hUV

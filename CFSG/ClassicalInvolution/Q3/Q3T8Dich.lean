@@ -17,13 +17,12 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups
 
 private theorem factorization_two_24 : (24 : ℕ).factorization 2 = 3 := by
-  have hv : padicValNat 2 24 = 3 := by
+  have hv : multiplicity 2 24 = 3 := by
     have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-    have : padicValNat 2 3 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+    have : multiplicity 2 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
     omega
-  rw [Nat.factorization_def _ Nat.prime_two]
-  exact hv
+  rwa [Nat.factorization_def _ Nat.prime_two]
 
 theorem s26_dich_of_sysDataU {Y : Type} [Group Y] {Φ : Set (Subgroup Y)}
     (D : LieSystemDataU 3 1 (Fin 1) Y Φ)

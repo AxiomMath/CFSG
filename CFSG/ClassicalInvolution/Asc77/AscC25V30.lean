@@ -141,7 +141,8 @@ theorem gc25_of_gcs25 (hgcs : GCS25 p f) : GC25 p f := by
   let _ : CommGroup (GaloisField p f ≃+* GaloisField p f) := ringAutCommGroup _
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC]
+    exact Subgroup.mem_centralizer_singleton_iff
   have ht'z : t' * z = z * t' := t'_comm_z h
   have ht'C : t' ∈ C := (hmemC t').mpr ht'z
   have hSC : (S : Subgroup G) ≤ C := fun s hs => (hmemC s).mpr (hyp.hzS s hs)

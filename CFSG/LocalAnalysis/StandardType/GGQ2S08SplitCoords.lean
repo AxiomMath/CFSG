@@ -63,12 +63,12 @@ theorem ggQ2LDatum_rootCoords {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
         mul_mem' := by
           intro φ ψ hφ hψ
           simp only [Set.mem_ofPred_eq] at hφ hψ ⊢
-          rw [map_mul, LinearEquiv.mul_apply, hψ, hφ]
+          rw [map_mul, mul_apply_eq_comp, hψ, hφ]
         inv_mem' := by
           intro φ hφ
           simp only [Set.mem_ofPred_eq] at hφ ⊢
           apply (ggLin (p := 3) M.model φ).injective
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           rw [hφ]
           rfl }
     have hK : Subgroup.closure (Set.range M.simple) ≤ K := by

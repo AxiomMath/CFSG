@@ -57,7 +57,7 @@ theorem span_eq_top {F : Type u} [Field F] [IsAlgClosed F] {V E : Type*} [AddCom
       have : (χ (g * h) - χ g * χ h) • v = 0 := by
         rw [sub_smul, ← hv' (g * h), map_mul]
         show _ - _ = 0
-        rw [Module.End.mul_apply, hv' h, map_smul, hv' g, smul_smul, mul_comm, sub_self]
+        rw [mul_apply_eq_comp, hv' h, map_smul, hv' g, smul_smul, mul_comm, sub_self]
       rcases smul_eq_zero.1 this with h0 | h0
       · exact sub_eq_zero.1 h0
       · exact absurd h0 hv0

@@ -67,7 +67,7 @@ theorem g119_eq_top_of_normal_sup_zpowers {G : Type*} [Group G] [Group.IsPerfect
       at h1
     exact h1
   have : IsCyclic (G ⧸ N) := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨_, hcyc⟩
-  have hsub : Subsingleton (G ⧸ N) := inferInstance
+  have hsub : Subsingleton (G ⧸ N) := Group.IsPerfect.subsingleton_of_isMulCommutative
   refine (Subgroup.eq_top_iff' N).mpr fun g => ?_
   have : (QuotientGroup.mk g : G ⧸ N) = QuotientGroup.mk 1 := Subsingleton.elim _ _
   exact (QuotientGroup.eq_one_iff g).mp (by simpa using this)

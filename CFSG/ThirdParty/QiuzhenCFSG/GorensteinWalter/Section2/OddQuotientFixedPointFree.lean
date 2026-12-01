@@ -101,7 +101,7 @@ public theorem fixedPointFree_quotient_of_odd_solvable_and_fixedPoints_le
         Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
         hAnormK] using congrArg Subtype.val hcgen
     have h := congrArg (fun z : X => z * t) hcconj
-    simpa [mul_assoc] using h.symm
+    exact (commute_iff_eq (c : X) t).mpr (by simpa [mul_assoc] using h.symm)
   have hcD : (c : X) ∈ D := hfixed ⟨c.property, hcCent⟩
   have hcOne : QuotientGroup.mk' DK c = 1 :=
     (QuotientGroup.eq_one_iff c).mpr hcD

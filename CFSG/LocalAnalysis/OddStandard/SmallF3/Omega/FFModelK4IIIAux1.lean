@@ -51,7 +51,7 @@ theorem ff_fixSub_simAct_eq_orthogonalOperatorCentralizer (ρ : ↥(simGroup Q))
     have h := congrArg (fun f : OGroup Q => (f : V ≃ₗ[ZMod 3] V)) hg
     rw [coe_simAct] at h
     have hx := congrArg (fun f : V ≃ₗ[ZMod 3] V => f ((ρ : V ≃ₗ[ZMod 3] V) x)) h
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply] at hx
     exact hx.symm
   · intro hg
@@ -64,7 +64,7 @@ theorem ff_fixSub_simAct_eq_orthogonalOperatorCentralizer (ρ : ↥(simGroup Q))
     rw [coe_simAct]
     apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv]
     have h1 : (g : V ≃ₗ[ZMod 3] V) x = (ρ : V ≃ₗ[ZMod 3] V)
         ((g : V ≃ₗ[ZMod 3] V) ((ρ : V ≃ₗ[ZMod 3] V).symm x)) := by
       simpa using hg' ((ρ : V ≃ₗ[ZMod 3] V).symm x)

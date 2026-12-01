@@ -19,18 +19,18 @@ theorem aeval_apply_of_apply_eq {x : Module.End K V} {v : V} (hv : x v = v) (f :
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ, Module.End.mul_apply, hv, ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
   induction f using Polynomial.induction_on' with
   | add f g hf hg => rw [map_add, LinearMap.add_apply, hf, hg, eval_add, add_smul]
   | monomial k c =>
-    rw [aeval_monomial, Module.End.mul_apply, hk, eval_monomial, one_pow, mul_one,
+    rw [aeval_monomial, mul_apply_eq_comp, hk, eval_monomial, one_pow, mul_one,
       Module.algebraMap_end_apply]
 
 theorem aeval_mem_range_of_commute {e x : Module.End K V} (h : Commute e x) (f : K[X]) {u : V}
     (hu : u ∈ LinearMap.range e) : aeval x f u ∈ LinearMap.range e := by
   obtain ⟨z, rfl⟩ := hu
   refine ⟨aeval x f z, ?_⟩
-  rw [← Module.End.mul_apply, (commute_aeval h f).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, (commute_aeval h f).eq, mul_apply_eq_comp]
 
 end Generic
 
@@ -60,7 +60,7 @@ local notation "ρ₀" => planeRep E0
 
 theorem projLine_act_apply (e : ↥E0) (L : Subgroup ↥E0) (v : Fin n → K) :
     projLine ρ₀ L (act ρ₀ e v) = act ρ₀ e (projLine ρ₀ L v) := by
-  rw [← Module.End.mul_apply, ← (commute_act_projLine E0 e L).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← (commute_act_projLine E0 e L).eq, mul_apply_eq_comp]
 
 omit [IsMulCommutative ↥E0] in
 theorem commute_projLine_of_commute {r : Module.End K (Fin n → K)}
@@ -80,7 +80,7 @@ theorem commute_projLine_of_commute {r : Module.End K (Fin n → K)}
 omit [IsMulCommutative ↥E0] in
 theorem auxEnd_apply (c d : ↥E0) (L : Subgroup ↥E0) (v : Fin n → K) :
     auxEnd E0 c d L v = act ρ₀ c (projLine ρ₀ L v) + act ρ₀ d (v - projLine ρ₀ L v) := by
-  simp [auxEnd, Module.End.mul_apply]
+  simp [auxEnd]
 
 omit [IsMulCommutative E0] in
 theorem commute_auxEnd_of_commute {r : Module.End K (Fin n → K)}
@@ -133,14 +133,14 @@ theorem auxEnd_pow_apply {L : Subgroup ↥E0} (hL : L ∈ lines p E0) (c d : ↥
   induction k with
   | zero => simp [act_one]
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, auxEnd_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, auxEnd_apply]
     have h1 : projLine ρ₀ L (act ρ₀ (c ^ k) (projLine ρ₀ L v)) =
         act ρ₀ (c ^ k) (projLine ρ₀ L v) := by
       rw [projLine_act_apply, projLine_projLine hP hpK hL]
     have h2 : projLine ρ₀ L (act ρ₀ (d ^ k) (v - projLine ρ₀ L v)) = 0 := by
       rw [projLine_act_apply, map_sub, projLine_projLine hP hpK hL, sub_self, map_zero]
     have hc : ∀ (e : ↥E0) (y : Fin n → K), act ρ₀ e (act ρ₀ (e ^ k) y) = act ρ₀ (e ^ (k + 1)) y :=
-      fun e y => by rw [pow_succ' e k, act_mul, Module.End.mul_apply]
+      fun e y => by rw [pow_succ' e k, act_mul, mul_apply_eq_comp]
     rw [map_add, h1, h2, add_zero, add_sub_cancel_left, hc, hc]
 
 theorem auxEnd_pow_eq_one {L : Subgroup ↥E0} (hL : L ∈ lines p E0) (c d : ↥E0) :
@@ -158,7 +158,7 @@ theorem primaryComponent_auxEnd_X_sub_one {L : Subgroup ↥E0} (hL : L ∈ lines
     primaryComponent (auxEnd E0 c d L) (X - C 1) = LinearMap.range (projTop ρ₀) := by
   ext v
   rw [mem_primaryComponent]
-  simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · intro hv
     have h1 : act ρ₀ c (projLine ρ₀ L v) = projLine ρ₀ L v := by
@@ -200,7 +200,7 @@ theorem mem_range_projLine_of_mem_primaryComponent {L : Subgroup ↥E0} (hL : L 
   have hpiu : projLine ρ₀ L u = 0 := by
     rw [hu, map_sub, projLine_projLine hP hpK hL, sub_self]
   have hu2 : auxEnd E0 c 1 L u = u := by
-    rw [auxEnd_apply, hpiu, map_zero, zero_add, sub_zero, act_one, Module.End.one_apply]
+    rw [auxEnd_apply, hpiu, map_zero, zero_add, sub_zero, act_one, one_apply_eq_self]
   have hu3 : u ∈ primaryComponent (auxEnd E0 c 1 L) (X - C 1) := by
     rw [mem_primaryComponent]
     simp [hu2]
@@ -241,7 +241,7 @@ theorem exists_act_eq_auxEnd_pow {L : Subgroup ↥E0} (hL : L ∈ lines p E0) {c
   obtain ⟨l, hl, j, rfl⟩ := exists_mem_mul_pow hP hL hcL e
   refine ⟨j, fun y hy => ?_⟩
   rw [auxEnd_pow_apply hP hpK hL, projLine_apply_of_mem_range hP hpK hL hy, sub_self, map_zero,
-    add_zero, act_mul, Module.End.mul_apply]
+    add_zero, act_mul, mul_apply_eq_comp]
   exact fix_range_projLine E0 hl _ (stable_range_projLine E0 (c ^ j) L y hy)
 
 omit [IsMulCommutative ↥E0] in
@@ -257,7 +257,7 @@ theorem exists_active_not_mem {b : ↥E0} (hb : b ≠ 1) :
   refine LinearMap.ext fun v => ?_
   have hv : ∑ L ∈ lines p E0, projLine ρ₀ L v + projTop ρ₀ v = v := by
     simpa using LinearMap.congr_fun (sum_projLine_add_projTop ρ₀ hP hpK) v
-  rw [Module.End.one_apply, ← hv, map_add, map_sum]
+  rw [one_apply_eq_self, ← hv, map_add, map_sum]
   congr 1
   · refine Finset.sum_congr rfl fun L hL => ?_
     by_cases h0 : projLine ρ₀ L = 0
@@ -309,7 +309,7 @@ theorem exists_goodBlock_of_perfect [Finite K] {R : Subgroup (GL (Fin n) K)} [Gr
       commute_auxEnd_of_commute E0 (fun e => (commute_act_projLine E0 e L).symm) (cL L) 1 L
     have hsum : ∑ h ∈ primaryFactors w, primaryProjection w h u = u := by
       have := LinearMap.congr_fun (sum_primaryProjection hsq) u
-      rwa [LinearMap.sum_apply, Module.End.one_apply] at this
+      rwa [LinearMap.sum_apply, one_apply_eq_self] at this
     rw [← hsum, map_sum]
     refine Finset.sum_congr rfl fun h hh => ?_
     have h1 : primaryProjection w h u ∈ primaryComponent w h := primaryProjection_mem hsq hh u
@@ -321,7 +321,7 @@ theorem exists_goodBlock_of_perfect [Finite K] {R : Subgroup (GL (Fin n) K)} [Gr
         exact h1
       have h3 : w (primaryProjection w h u) = primaryProjection w h u := by
         have := mem_primaryComponent.mp h1'
-        simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply] at this
+        simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self] at this
         exact sub_eq_zero.mp this
       rw [eq_zero_of_mem_range_of_auxEnd_apply hP hpK hL (hcL L hL) 1 h2 h3, map_zero]
     · have := isSolvable_of_not_goodBlock (hnL L hL h hh hX)

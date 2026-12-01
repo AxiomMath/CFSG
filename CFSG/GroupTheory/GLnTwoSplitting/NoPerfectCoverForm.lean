@@ -167,7 +167,7 @@ theorem exists_invariant_form [FiniteDimensional (ZMod 2) E] (hE : 4 ≤ finrank
       have h0 : ∀ x, X.π (p g⁻¹) x = x := fun x => by
         refine sub_eq_zero.1 ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) _).1 fun f => ?_)
         have h2 := congrArg (fun F : Dual (ZMod 2) E ≃ₗ[ZMod 2] Dual (ZMod 2) E => F f x) hg
-        simp only [contragredient_apply, MonoidHom.comp_apply, LinearEquiv.coe_one, id_eq] at h2
+        simp only [contragredient_apply, MonoidHom.comp_apply, FunLike.coe_one_eq_id, id_eq] at h2
         rw [map_sub, h2, sub_self]
       have h1 : X.π (p g⁻¹) = 1 := LinearEquiv.ext h0
       rwa [map_inv, map_inv, inv_eq_one] at h1

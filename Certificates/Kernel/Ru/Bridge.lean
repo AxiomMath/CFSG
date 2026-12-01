@@ -16,7 +16,7 @@ open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop CFSG.Certificates CFSG.Certificates.LCE T
 open CertificateChecks.KernelHe
 
 theorem gens_eq : Sporadic.ruPresentation.generatorCount = 3 := by
-  simp [GroupPresentation.generatorCount, Sporadic.ruPresentation_generatorNames]
+  simp [Sporadic.ruPresentation_generatorCount]
 
 theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
   cases y <;> rfl

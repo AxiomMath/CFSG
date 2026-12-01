@@ -163,16 +163,16 @@ section Residual
 variable {H H' : Type} [Group H] [Group H']
 
 theorem exists_derivedSeries_succ_eq_of_finite [Finite H] :
-    ∃ N : ℕ, derivedSeries H (N + 1) = derivedSeries H N := by
+    ∃ N : ℕ, Subgroup.derivedSeries H (N + 1) = Subgroup.derivedSeries H N := by
   by_contra h
   push Not at h
-  have hlt : ∀ n, Nat.card (derivedSeries H (n + 1)) < Nat.card (derivedSeries H n) := by
+  have hlt : ∀ n, Nat.card (Subgroup.derivedSeries H (n + 1)) < Nat.card (Subgroup.derivedSeries H n) := by
     intro n
-    have hle : derivedSeries H (n + 1) ≤ derivedSeries H n := by
-      rw [derivedSeries_succ]
+    have hle : Subgroup.derivedSeries H (n + 1) ≤ Subgroup.derivedSeries H n := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_le_left _ _
     exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h n))
-  have hbound : ∀ n, Nat.card (derivedSeries H n) + n ≤ Nat.card H := by
+  have hbound : ∀ n, Nat.card (Subgroup.derivedSeries H n) + n ≤ Nat.card H := by
     intro n
     induction n with
     | zero => simp
@@ -180,19 +180,19 @@ theorem exists_derivedSeries_succ_eq_of_finite [Finite H] :
       have := hlt n
       omega
   have h1 := hbound (Nat.card H + 1)
-  have h2 : 0 < Nat.card (derivedSeries H (Nat.card H + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries H (Nat.card H + 1)) := Nat.card_pos
   omega
 
 theorem commutator_residual [Finite H] : ⁅residual H, residual H⁆ = residual H := by
   obtain ⟨N, hN⟩ := exists_derivedSeries_succ_eq_of_finite (H := H)
-  rw [residual_eq_of_stable hN, ← derivedSeries_succ, hN]
+  rw [residual_eq_of_stable hN, ← Subgroup.derivedSeries_succ, hN]
 
 theorem map_residual_eq [Finite H] (f : H →* H') (hf : Function.Surjective f) :
     (residual H).map f = residual H' := by
   obtain ⟨N, hN⟩ := exists_derivedSeries_succ_eq_of_finite (H := H)
-  have hN' : derivedSeries H' (N + 1) = derivedSeries H' N := by
-    rw [← map_derivedSeries_eq hf, ← map_derivedSeries_eq hf, hN]
-  rw [residual_eq_of_stable hN, residual_eq_of_stable hN', map_derivedSeries_eq hf]
+  have hN' : Subgroup.derivedSeries H' (N + 1) = Subgroup.derivedSeries H' N := by
+    rw [← Subgroup.map_derivedSeries_eq hf, ← Subgroup.map_derivedSeries_eq hf, hN]
+  rw [residual_eq_of_stable hN, residual_eq_of_stable hN', Subgroup.map_derivedSeries_eq hf]
 
 theorem card_eq_card_map_mul_card_inf_ker (f : H →* H') (S : Subgroup H) :
     Nat.card S = Nat.card (S.map f) * Nat.card (f.ker ⊓ S : Subgroup H) := by

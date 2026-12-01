@@ -100,7 +100,7 @@ private lemma hdRo7CFlipAux_signChange_mul_self {p : ℕ} {V : Type} [AddCommGro
   intro k
   change (hdRo7CFlipAux_signChange b F * hdRo7CFlipAux_signChange b F) (b k) =
     (1 : V ≃ₗ[ZMod p] V) (b k)
-  rw [LinearEquiv.mul_apply, hdRo7CFlipAux_signChange_apply_basis, map_smul,
+  rw [mul_apply_eq_comp, hdRo7CFlipAux_signChange_apply_basis, map_smul,
     hdRo7CFlipAux_signChange_apply_basis, ← smul_assoc, smul_eq_mul, hdRo7CFlipAux_w_mul_self,
     one_smul]
   rfl

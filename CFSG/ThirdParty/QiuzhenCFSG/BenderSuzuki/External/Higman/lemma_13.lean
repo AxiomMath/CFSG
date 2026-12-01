@@ -471,9 +471,9 @@ private theorem lemma13_irreducible_actor_layer_finrank_eq
     | succ j ih =>
         intro v
         rw [show T ^ (j + 1) = T * T ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply, hq_equivariant, ih]
+          mul_apply_eq_comp, hq_equivariant, ih]
         rw [show S ^ (j + 1) = S * S ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply]
+          mul_apply_eq_comp]
   obtain ⟨v0, hv0⟩ := hq_nonzero
   have hfix : (S ^ orderOf T) (q v0) = q v0 := by
     rw [← hq_pow, pow_orderOf_eq_one]
@@ -488,7 +488,7 @@ private theorem lemma13_irreducible_actor_layer_finrank_eq
       calc
         (S ^ orderOf T) w = (S ^ orderOf T) ((S ^ k) (q v0)) := by rw [hk]
         _ = (S ^ k) ((S ^ orderOf T) (q v0)) := by
-          rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
           congr 1
           rw [← pow_add, ← pow_add, Nat.add_comm]
         _ = w := by rw [hfix, hk]
@@ -565,7 +565,7 @@ private theorem lemma13_commutator_sup_right_le
 
 private theorem lemma13_frattini_le_of_sup_and_squares
     {Q : Type u} [Group Q] [Finite Q]
-    [Fact (Nat.Prime 2)] [Fact (IsPGroup 2 Q)]
+    [Fact (IsPGroup 2 Q)]
     (A Y C : Subgroup Q) [A.Normal] [C.Normal]
     (hsup : A ⊔ Y = ⊤)
     (hcomm_le_C : commutator Q ≤ C)
@@ -2540,7 +2540,7 @@ private theorem lemma13_jacobi_spectral_contradiction
       have hsumTwoPlus :
           Nat.ModEq n (2 * ((s : ℕ) + (t : ℕ)) + 2) 0 := by
         convert hs.add ht using 1
-        all_goals omega
+        omega
       have hsumTwoToTwo :
           Nat.ModEq n (2 * ((s : ℕ) + (t : ℕ)) + 2) 2 := by
         simpa using hsumTwo.add_right 2
@@ -2629,7 +2629,7 @@ private theorem lemma13_coordinate_action_pow
       simp
   | succ j ih =>
       intro a
-      rw [pow_succ, LinearEquiv.mul_apply, hAction, ih]
+      rw [pow_succ, mul_apply_eq_comp, hAction, ih]
       simp [pow_succ, mul_assoc]
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
@@ -3591,7 +3591,7 @@ public theorem lemma13_no_length_greater_than_three
             | succ j ih =>
                 intro v
                 rw [show T ^ (j + 1) = T * T ^ j by rw [pow_succ'],
-                  LinearEquiv.mul_apply, hT_val, ih]
+                  mul_apply_eq_comp, hT_val, ih]
                 simp [pow_succ', smul_smul]
           have hT_irreducible :
               ∀ W : Submodule (ZMod 2) (Additive U),
@@ -3611,7 +3611,7 @@ public theorem lemma13_no_length_greater_than_three
               | succ j ih =>
                   intro v hv
                   rw [show T ^ (j + 1) = T * T ^ j by rw [pow_succ'],
-                    LinearEquiv.mul_apply]
+                    mul_apply_eq_comp]
                   exact hW _ (ih v hv)
             have hL_le_U : L ≤ U := by
               rintro _ ⟨u, _hu, rfl⟩
@@ -5492,7 +5492,7 @@ public theorem lemma13_no_length_greater_than_three
         (∃ m : ℕ, 3 < m ∧ OmegaLength X Q m) → False := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro Q _ _ hQ hXcyclic hXfaithful hXregular hXtrans
           hXprimeSupport hQcard hlong
         rcases hlong with ⟨m, hm, hLen⟩

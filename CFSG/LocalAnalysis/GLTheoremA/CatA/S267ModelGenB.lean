@@ -325,8 +325,8 @@ theorem concA_of_modelBGen {n : ℕ} (hp : p.Prime) (hn : 2 ≤ n) (hSn : S.Norm
     · rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.2 hb't
     · rintro _ ⟨a, ha, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.1 (hAt ha)]
+      exact Subgroup.mem_centralizer_singleton_iff.2
+        ((Subgroup.mem_centralizer_singleton_iff.1 (hAt ha)).map φ)
   have htφ1 : φ t ≠ 1 := fun h => ht1 (hφ (h.trans (map_one φ).symm))
   have htφ2 : φ t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
   have hB'T : B' ≤ Subgroup.normalizer ((Subgroup.zpowers (φ t) : Subgroup Ω) : Set Ω) := by

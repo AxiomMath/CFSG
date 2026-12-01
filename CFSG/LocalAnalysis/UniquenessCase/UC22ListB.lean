@@ -187,7 +187,7 @@ theorem uc22lbM_transpose (u w : Fin m → K) (c d : K) :
     (uc22lbM u w c d)ᵀ = uc22lbM u w c d := by
   ext i j
   simp only [uc22lbM, transpose_apply, Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply,
-    smul_eq_mul, one_apply]
+    smul_eq_mul, Matrix.one_apply]
   rw [mul_comm (u j) (u i), mul_comm (w j) (w i)]
   simp only [eq_comm]
 
@@ -197,7 +197,7 @@ theorem uc22lbM_map_pow {f : ℕ} (u w : Fin m → K) (hu : ∀ i, u i ^ 2 ^ f =
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   ext i j
   simp only [uc22lbM, map_apply, Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply,
-    smul_eq_mul, one_apply, add_pow_char_pow, mul_pow, hu, hw]
+    smul_eq_mul, Matrix.one_apply, add_pow_char_pow, mul_pow, hu, hw]
   congr 2
   split_ifs <;> simp
 

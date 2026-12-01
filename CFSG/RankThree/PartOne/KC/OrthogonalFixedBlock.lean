@@ -33,7 +33,7 @@ theorem glue_mul (hc : IsCompl U R) (a a' : U ≃ₗ[K] U) (b b' : R ≃ₗ[K] R
     glue hc (a * a') (b * b') = glue hc a b * glue hc a' b' := by
   ext v
   obtain ⟨u, r, rfl⟩ := exists_coe_add_of_isCompl hc v
-  simp only [LinearEquiv.mul_apply, glue_apply]
+  simp only [mul_apply_eq_comp, glue_apply]
 
 theorem glue_one (hc : IsCompl U R) : glue hc 1 1 = 1 := by
   ext v
@@ -101,7 +101,7 @@ theorem OddOrderIsometry.fixed_others (hx : OddOrderIsometry Q p x) :
       intro v _
       have hsum := congrArg (fun f : Module.End K V => f v)
         (sum_primaryProjection (x := x.toLinearMap) hx.squarefree_minpoly)
-      simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+      simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
       rw [← hsum]
       refine Submodule.sum_mem _ fun k hk => ?_
       have hk1 : k ≠ X - 1 := fun e => hmem (e ▸ hk)

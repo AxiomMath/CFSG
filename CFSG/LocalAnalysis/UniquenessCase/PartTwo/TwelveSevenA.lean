@@ -23,7 +23,7 @@ theorem two_lt_rk_of_card {V : Subgroup G} (hV : IsElemAbelian 2 V) (h8 : 8 ≤ 
   obtain ⟨n, hn⟩ := (CFSG.Open.IsElemAbelian.isPGroup hV).exists_card_eq
   have hrk : rk ↥V = n := by
     unfold rk
-    rw [hn, padicValNat.prime_pow]
+    rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk]
   by_contra h
   have h2 : 2 ^ n ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)

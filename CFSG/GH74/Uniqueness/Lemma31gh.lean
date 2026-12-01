@@ -132,7 +132,7 @@ theorem IsProductDisconnected.conjugate_point (hZ : IsInvariantInvolutionSet Z)
         have e' : (g * y * g⁻¹) * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
         rw [e, e', hxy]
     have hmem : g * c * g⁻¹ ∈ centralizer ({g * (x * y) * g⁻¹} : Set X) := by
-      rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc' ⊢
       have e : g * c * g⁻¹ * (g * (x * y) * g⁻¹) = g * (c * (x * y)) * g⁻¹ := by group
       have e' : g * (x * y) * g⁻¹ * (g * c * g⁻¹) = g * ((x * y) * c) * g⁻¹ := by group
       rw [e, e', hc']

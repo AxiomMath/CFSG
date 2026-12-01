@@ -142,7 +142,7 @@ theorem mk_comp_bijective : Function.Bijective ((QuotientGroup.mk' W).comp E.sub
     refine ⟨⟨e, he⟩, ?_⟩
     change (QuotientGroup.mk e : H ⧸ W) = QuotientGroup.mk (w * e)
     rw [QuotientGroup.eq]
-    have h := Subgroup.Normal.conj_mem inferInstance w hw e⁻¹
+    have h := Subgroup.Normal.conj_mem w hw e⁻¹
     rwa [inv_inv, mul_assoc] at h
 
 @[expose] noncomputable def projE : H →* E :=
@@ -168,7 +168,7 @@ theorem projE_coe (e : E) : projE hWE hdisj e = e := (projE_eq_iff hWE hdisj _ e
 
 theorem projE_mul_of_mem {w : H} (hw : w ∈ W) (e : E) : projE hWE hdisj (w * e) = e := by
   rw [projE_eq_iff, QuotientGroup.eq]
-  have h := Subgroup.Normal.conj_mem inferInstance w hw (e : H)⁻¹
+  have h := Subgroup.Normal.conj_mem w hw (e : H)⁻¹
   rwa [inv_inv, mul_assoc] at h
 
 theorem projE_of_mem {w : H} (hw : w ∈ W) : projE hWE hdisj w = 1 := by
@@ -178,7 +178,7 @@ theorem projE_of_mem {w : H} (hw : w ∈ W) : projE hWE hdisj w = 1 := by
 theorem mul_inv_projE_mem (h : H) : h * (projE hWE hdisj h : H)⁻¹ ∈ W := by
   have h1 := mk_projE hWE hdisj h
   rw [QuotientGroup.eq] at h1
-  have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 (projE hWE hdisj h : H)
+  have h2 := Subgroup.Normal.conj_mem _ h1 (projE hWE hdisj h : H)
   rwa [mul_inv_cancel_left] at h2
 
 theorem eq_mul_projE (h : H) : h = (h * (projE hWE hdisj h : H)⁻¹) * projE hWE hdisj h := by

@@ -22,7 +22,7 @@ theorem W15Eight1.relIndex_eq_two {M V₀ V U S : Subgroup G} (hW : W15Eight1 G)
   rw [hn] at hdvd
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   unfold E3.mQuot at hq
-  rw [hk, padicValNat.prime_pow] at hq
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hq
   rw [hk, hq]
   norm_num
 

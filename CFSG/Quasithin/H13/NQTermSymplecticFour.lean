@@ -318,7 +318,7 @@ theorem isQuasisimple_of_le_stabilizer_line {A : Subgroup (StatedSp 2 k)} (hA : 
     (Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hA)).commutator_eq_top
   have hχ : ∀ x : A, lineChar (Subgroup.inclusion hAQ x) = 1 := by
     intro x
-    have h := Abelianization.commutator_subset_ker
+    have h := Group.Abelianization.commutator_le_ker
       (lineChar.toHomUnits.comp (Subgroup.inclusion hAQ)) (hperf ▸ Subgroup.mem_top x)
     exact congrArg Units.val (MonoidHom.mem_ker.mp h)
   refine isQuasisimple_pCore_quotient_of_GL_two (top_mem_cComp_top hA)

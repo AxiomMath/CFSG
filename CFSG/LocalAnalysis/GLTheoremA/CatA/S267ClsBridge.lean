@@ -53,12 +53,12 @@ theorem mem_isomGL {β : (ι → K) →ₗ[K] (ι → K) →ₛₗ[σ] K} {g : G
   carrier := {g | ∀ s ∈ 𝒮, ∀ v, glEquiv g (s v) = s (glEquiv g v)}
   one_mem' := fun s _ v => by simp
   mul_mem' := fun {g h} hg hh s hs v => by
-    rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hh s hs, hg s hs]
+    rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hh s hs, hg s hs]
   inv_mem' := fun {g} hg s hs v => by
     rw [map_inv]
     apply (glEquiv g).injective
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id, hg s hs,
-      ← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id, hg s hs,
+      ← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
 
 theorem mem_centGL {𝒮 : Set ((ι → K) →+ (ι → K))} {g : GL ι K} :
     g ∈ centGL 𝒮 ↔ ∀ s ∈ 𝒮, ∀ v, glEquiv g (s v) = s (glEquiv g v) :=
@@ -82,7 +82,7 @@ theorem isMaxElem_of_maximal {p : ℕ} (β : (ι → K) →ₗ[K] (ι → K) →
     intro a ha
     apply glEquiv.injective
     refine LinearEquiv.ext fun v => ?_
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgg']
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hgg']
     exact (hgA ⟨a, ha⟩ v).symm
   have hzel : IsElemAbelian p (Subgroup.zpowers g') := by
     refine CFSG.Open.IsElemAbelian.closure_of_commute (s := {g'}) (fun a ha b hb => ?_)
@@ -91,7 +91,7 @@ theorem isMaxElem_of_maximal {p : ℕ} (β : (ι → K) →ₗ[K] (ι → K) →
     · rw [Set.mem_singleton_iff.mp ha]
       apply glEquiv.injective
       refine LinearEquiv.ext fun v => ?_
-      rw [map_pow, hgg', map_one, LinearEquiv.coe_one, id]
+      rw [map_pow, hgg', map_one, FunLike.coe_one_eq_id, id]
       exact hgp v
   have hA' : IsElemAbelian p (A ⊔ Subgroup.zpowers g') :=
     CFSG.Open.IsElemAbelian.sup_of_commute hAel hzel (fun a ha b hb => by

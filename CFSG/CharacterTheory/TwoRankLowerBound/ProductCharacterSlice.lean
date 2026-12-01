@@ -24,7 +24,7 @@ theorem first_factor_preserves_second_invariants {left right vector : Type*} [Gr
       representation (element, 1) * representation (1, member) := by
     rw [← map_mul, ← map_mul]
     simp only [Prod.mul_def, one_mul, mul_one]
-  rw [← Module.End.mul_apply, hcommute, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, hcommute, mul_apply_eq_comp]
   have hfixed := ((secondFactorRepresentation representation).mem_invariants _).mp vectorValue.property member
   exact congrArg (representation (element, 1)) hfixed
 
@@ -47,7 +47,7 @@ noncomputable def productFixedRepresentation {left right vector : Type*} [Group 
     apply Subtype.ext
     change representation (first * second, 1) (vectorValue : vector) =
       representation (first, 1) (representation (second, 1) (vectorValue : vector))
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     simp only [Prod.mul_def, one_mul]
 
 noncomputable def secondFactorAverage {left right vector : Type*} [Group left] [Group right] [Fintype right]
@@ -65,7 +65,7 @@ theorem secondFactorAverage_mem {left right vector : Type*} [Group left] [Group 
   congr 1
   apply Fintype.sum_equiv (Equiv.mulLeft element)
   intro member
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   simp only [Prod.mul_def, one_mul]
   rfl
 

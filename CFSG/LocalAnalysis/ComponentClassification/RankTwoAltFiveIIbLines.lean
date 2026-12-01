@@ -308,7 +308,7 @@ theorem conj_ptOf_of_isConj (hS : Setting310 A R g T V₀) (hD : IIbData A R T V
     refine hkS _ ⟨?_, ?_⟩
     · rw [hS₁, ← hfrange]
       exact ⟨m, rfl⟩
-    · exact mem_centralizer_singleton_iff.mpr (by rw [← hfc, ← map_mul, ← map_mul, hm])
+    · exact mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← hfc, ← map_mul, ← map_mul, hm])
   let ψ : IIbSyl → IIbSyl := fun m =>
     if h : m * IIbSyl.c1 = IIbSyl.c1 * m then
       (MonoidHom.ofInjective hfinj).symm ⟨_, hmem m h⟩ else 1

@@ -65,7 +65,7 @@ theorem finrank_ker_sub_one_eq_sum [Fintype (Additive Γ →+ ZMod 2)] [FiniteDi
     rw [hEq]
   apply le_antisymm
   · intro v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [eq_sum_charIdem_apply Nat.prime_two hζ hexp hΓ v]
     refine Submodule.sum_mem _ fun χ _ => ?_
     by_cases hχ : χ (Additive.ofMul g) = 0
@@ -78,7 +78,7 @@ theorem finrank_ker_sub_one_eq_sum [Fintype (Additive Γ →+ ZMod 2)] [FiniteDi
       have h1 : charIdem ρ (-1) χ v = -charIdem ρ (-1) χ v := by
         calc charIdem ρ (-1) χ v = charIdem ρ (-1) χ (ρ g v) := by rw [hv]
           _ = (ρ g * charIdem ρ (-1) χ) v := by
-            rw [← charIdem_mul_eq_mul_charIdem, Module.End.mul_apply]
+            rw [← charIdem_mul_eq_mul_charIdem, mul_apply_eq_comp]
           _ = -charIdem ρ (-1) χ v := by
             rw [mul_charIdem hζ.pow_eq_one, LinearMap.smul_apply, hval, pow_one, neg_one_smul]
       have h0 : charIdem ρ (-1) χ v = 0 := by
@@ -92,7 +92,7 @@ theorem finrank_ker_sub_one_eq_sum [Fintype (Additive Γ →+ ZMod 2)] [FiniteDi
   · refine iSup₂_le fun χ hχ => ?_
     intro v hv
     rw [Finset.mem_filter] at hχ
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       mem_charSpace.mp hv g, hχ.2, ZMod.val_zero, pow_zero, one_smul]
 
 end FixedSpace

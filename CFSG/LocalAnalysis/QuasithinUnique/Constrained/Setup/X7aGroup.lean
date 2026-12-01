@@ -64,7 +64,7 @@ theorem u3Mat_mul (x y z X Y Z : F) :
     u3Mat x y z * u3Mat X Y Z = u3Mat (x + X) (y + Y + z * X) (z + Z) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [u3Mat, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals ring
+  ring
 
 theorem u3_mul (x y z X Y Z : F) :
     u3 x y z * u3 X Y Z = u3 (x + X) (y + Y + z * X) (z + Z) :=

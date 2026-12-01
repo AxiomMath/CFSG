@@ -106,7 +106,7 @@ theorem exists_spBlock_split (K : Type) [Field K] {L : Type} [Field L] [Algebra 
   have hJg : J * prodUnitsHom K L ζ * J⁻¹ = (prodUnitsHom K L ζ)⁻¹ := by
     rw [← map_inv (prodUnitsHom K L), mul_inv_eq_iff_eq_mul]
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, hJapp, prodUnitsHom_apply, inv_inv, mul_neg]
+    simp only [mul_apply_eq_comp, hJapp, prodUnitsHom_apply, inv_inv, mul_neg]
   refine ⟨S₀, ρ, ⟨J, hJS⟩, hS₀, ?_, hρ, fun c => Subtype.ext ?_⟩
   · show finrank K (L × L) = 2 * finrank K L
     rw [Module.finrank_prod, two_mul]
@@ -179,7 +179,7 @@ theorem exists_spBlock_aniso (K : Type) [Field K] [Fintype K] {L : Type} [Field 
       (DistribMulAction.toModuleAut K L ζ)⁻¹ := by
     rw [← map_inv (DistribMulAction.toModuleAut K L : Lˣ →* (L ≃ₗ[K] L)), mul_inv_eq_iff_eq_mul]
     refine LinearEquiv.ext fun x => ?_
-    simp only [LinearEquiv.mul_apply, hJlin, hJact, map_mul σ, hσζ]
+    simp only [mul_apply_eq_comp, hJlin, hJact, map_mul σ, hσζ]
     ring
   have hmem : DistribMulAction.toModuleAut K L ζ ∈ S₀.isom := fun x y =>
     toModuleAut_mem_twist mu σ hζσ x y

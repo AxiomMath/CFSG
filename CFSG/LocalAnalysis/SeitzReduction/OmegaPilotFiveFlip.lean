@@ -59,7 +59,7 @@ theorem pairSwap_mul_swapLin [CharP K 2] (h : IsHypCoord Q a b) (h' : IsHypCoord
   apply LinearEquiv.toLinearMap_injective
   apply (Pi.basisFun K (Fin d)).ext
   intro j
-  simp only [Pi.basisFun_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+  simp only [Pi.basisFun_apply, LinearEquiv.coe_coe, mul_apply_eq_comp]
   by_cases hja : j = a
   · subst hja
     rw [swapLin_single, Equiv.swap_apply_left, hgb, hga, swapLin_single, Equiv.swap_apply_left]
@@ -105,7 +105,7 @@ theorem doubleFlip_mem_orthDerived [CharP K 2] (h : IsHypCoord Q a b) (h' : IsHy
 theorem doubleFlip_mul_self (hd : PairDisjoint a b a' b') :
     doubleFlip (K := K) a b a' b' * doubleFlip a b a' b' = 1 := by
   ext v i
-  simp only [LinearEquiv.mul_apply, doubleFlip_apply]
+  simp only [mul_apply_eq_comp, doubleFlip_apply]
   rw [← swap_comm_of_pairDisjoint hd (Equiv.swap a b i), Equiv.swap_apply_self,
     Equiv.swap_apply_self]
   rfl
@@ -139,7 +139,7 @@ theorem doubleFlip_conj_torusLin (hab : a ≠ b) (hd : PairDisjoint a b a' b') (
       torusLin a b c⁻¹ := by
   rw [doubleFlip_inv hd]
   ext v i
-  simp only [LinearEquiv.mul_apply, doubleFlip_apply, torusLin_apply]
+  simp only [mul_apply_eq_comp, doubleFlip_apply, torusLin_apply]
   rw [torusEntry_swap_swap hab hd, ← swap_comm_of_pairDisjoint hd (Equiv.swap a b i),
     Equiv.swap_apply_self, Equiv.swap_apply_self]
 
@@ -150,8 +150,8 @@ theorem doubleFlip_conj_mem_stabSub (hd : PairDisjoint a b a' b')
   obtain ⟨hxa, hxb⟩ := mem_stabSub.1 hx
   rw [doubleFlip_inv hd]
   refine mem_stabSub.2 ⟨?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hwa, hxb, hwb]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hwb, hxa, hwa]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hwa, hxb, hwb]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hwb, hxa, hwa]
 
 end DoubleFlip
 
@@ -331,7 +331,7 @@ theorem pairPerpEquiv_conj_doubleFlip (hn : 4 ≤ n) (k : Fin n) (ℓ : Fin (n -
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hw, doubleFlip_inv hd]
   ext v x
   rw [pairPerpEquiv_apply_apply hn k _ hy' v x, hcoe]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [swapLin_apply, pairPerpEquiv_apply_apply hn k y hy, doubleFlip_extend, doubleFlip_apply,
     swap_swap_plusPerpCoord]
 
@@ -393,7 +393,7 @@ theorem plusFlipAut_projHom [CharP F 2] (hm : 1 ≤ m) (z : orthDerived (coordin
         swapLin (plusIndexEquiv m (.inl ⟨m - 1, by omega⟩))
           (plusIndexEquiv m (.inr ⟨m - 1, by omega⟩)) : (Fin (2 * m) → F) ≃ₗ[F] (Fin (2 * m) → F))
     (Pi.single (plusIndexEquiv m j) 1) (plusIndexEquiv m i))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, swapLin_single, swapLin_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, swapLin_single, swapLin_apply,
     (plusIndexEquiv m).injective.swap_apply, (plusIndexEquiv m).injective.swap_apply]
   simp only [plusSwapPerm, Equiv.symm_swap]
 

@@ -207,7 +207,7 @@ theorem class_b3_model_sign (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nonde
     have hg₁2 : g₁ * g₁ = 1 := by
       refine LinearEquiv.ext fun v => ?_
       have := LinearEquiv.congr_fun hg2 v
-      simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at this ⊢
+      simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at this ⊢
       rw [hg₁apply, hg₁apply, map_neg, neg_neg]
       exact this
     obtain ⟨π, ρ, horth, hsup, -, hperp⟩ := class_b3_model hodd hQ hnsq hd hg₁O hg₁2 hJ₁O FJ FN

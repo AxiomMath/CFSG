@@ -40,18 +40,18 @@ theorem card_le_two_pow_finrank_of_sq_eq_one {k : Type*} [Field k] (h2 : (2 : k)
   obtain ⟨T, hTS, hT1, hTm⟩ := hsc
   set t : V →ₗ[k] V := (T : V →ₗ[k] V) with ht
   have hsq' : ∀ s ∈ S, ∀ v, (s : V →ₗ[k] V) ((s : V →ₗ[k] V) v) = v := fun s hs v => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, hsq s hs, Units.val_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, hsq s hs, Units.val_one, one_apply_eq_self]
   have htt : ∀ v, t (t v) = v := hsq' T hTS
   have hcommT : ∀ s ∈ S, ∀ v, (s : V →ₗ[k] V) (t v) = t ((s : V →ₗ[k] V) v) := by
     intro s hs v
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ht, ← Units.val_mul, ← Units.val_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ht, ← Units.val_mul, ← Units.val_mul,
       hcomm s hs T hTS]
   set Wp : Submodule k V := LinearMap.ker (t - 1) with hWp
   set Wm : Submodule k V := LinearMap.ker (t + 1) with hWm
   have hWpmem : ∀ v, v ∈ Wp ↔ t v = v := fun v => by
-    rw [hWp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hWp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hWmmem : ∀ v, v ∈ Wm ↔ t v = -v := fun v => by
-    rw [hWm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [hWm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg]
   have hplus : ∀ v, v + t v ∈ Wp := fun v => (hWpmem _).mpr (by rw [map_add, htt, add_comm])
   have hminus : ∀ v, v - t v ∈ Wm := fun v => (hWmmem _).mpr (by rw [map_sub, htt, neg_sub])
@@ -82,7 +82,7 @@ theorem card_le_two_pow_finrank_of_sq_eq_one {k : Type*} [Field k] (h2 : (2 : k)
     ext v
     have h := hplus v
     rw [hbot, Submodule.mem_bot] at h
-    rw [Units.val_neg, Units.val_one, LinearMap.neg_apply, Module.End.one_apply]
+    rw [Units.val_neg, Units.val_one, LinearMap.neg_apply, one_apply_eq_self]
     exact (add_eq_zero_iff_neg_eq.mp h).symm
   have hWm_ne : Wm ≠ ⊥ := by
     intro hbot
@@ -91,7 +91,7 @@ theorem card_le_two_pow_finrank_of_sq_eq_one {k : Type*} [Field k] (h2 : (2 : k)
     ext v
     have h := hminus v
     rw [hbot, Submodule.mem_bot, sub_eq_zero] at h
-    rw [Units.val_one, Module.End.one_apply]
+    rw [Units.val_one, one_apply_eq_self]
     exact h.symm
   have hdim := Submodule.finrank_sup_add_finrank_inf_eq Wp Wm
   rw [hsup, hinf, finrank_bot, finrank_top, hn] at hdim

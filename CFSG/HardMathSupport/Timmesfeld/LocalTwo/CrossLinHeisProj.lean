@@ -141,7 +141,7 @@ theorem eigProj_apply_eigen {ψ : AddChar (ZMod p) K} {a : Module.End K V} (hpK 
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, smul_smul, ← pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, ← pow_succ]
   have h2 : ∀ k : ZMod p, ψ (-(j * k)) • (a ^ k.val) v = v := by
     intro k
     rw [h1, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_zmod_val, smul_smul,
@@ -172,7 +172,7 @@ theorem mem_range_eigProj_iff {ψ : AddChar (ZMod p) K} {a : Module.End K V}
   constructor
   · rintro ⟨w, rfl⟩
     have := congrArg (fun g : Module.End K V => g w) (eigProj_eigen (ψ := ψ) ha j)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   · intro hv
     exact ⟨v, eigProj_apply_eigen hpK hv⟩
 

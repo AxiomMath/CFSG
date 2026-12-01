@@ -44,9 +44,8 @@ theorem exists_invCore_lin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 �
       e' y ∈ Subgroup.centralizer ({tInv} : Set
         (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F)) := by
     intro y
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← he',
-      ← map_mul, ← map_mul]
-    exact ⟨fun h => by rw [h], fun h => e'.injective h⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← he']
+    exact ⟨fun h => h.map e', fun h => h.of_map e'.injective⟩
   have hmem : ∀ y : X, y ∈ blockSub.map e'.symm.toMonoidHom ↔ e' y ∈ blockSub := by
     intro y
     constructor

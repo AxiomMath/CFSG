@@ -162,7 +162,7 @@ private theorem sup_le_normalizer {J T : Subgroup G} {u : G}
 private theorem isLinearAction_lin (hZ : blockZ J = ⊥) :
     IsLinearAction (ZMod 2) (fun (x : ↥M) (z : Vec m) => S.lin hZ x z) :=
   { one := fun z => by simp
-    mul := fun x y z => by rw [map_mul, LinearEquiv.mul_apply]
+    mul := fun x y z => by rw [map_mul, mul_apply_eq_comp]
     add := fun x z w => map_add (S.lin hZ x) z w
     smul := fun x c z => map_smul (S.lin hZ x) c z }
 

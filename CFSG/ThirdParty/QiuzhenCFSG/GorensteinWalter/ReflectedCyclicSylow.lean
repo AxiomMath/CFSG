@@ -35,7 +35,7 @@ public theorem exists_dihedral_two_subgroup_of_cyclic_reflection
   obtain ⟨R, hRU, hRcyclic, hRcard⟩ :=
     exists_cyclic_sylow_subgroup_le 2 U hUcyclic
   obtain ⟨r, hrgen⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top R).mp hRcyclic
+    (Subgroup.isCyclic_iff_exists_zpowers_eq R).mp hRcyclic
   let D : Subgroup G := R ⊔ Subgroup.zpowers w
   have hrR : r ∈ R := by
     rw [← hrgen]

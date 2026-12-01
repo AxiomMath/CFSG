@@ -74,8 +74,8 @@ theorem q8TwinDatum_map (hd : TightDatum R S t) (hN2 : IsPGroup 2 ↥N) (htN : t
   have hcent : R.map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)).map (QuotientGroup.mk' N)
   refine ⟨?_, ?_, ?_, hcent, ?_⟩
   · obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
     exact ⟨r, hr, ⟨(TwistQ.sylowMapEquiv hRN S).symm.trans e⟩⟩

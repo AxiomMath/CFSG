@@ -33,12 +33,12 @@ theorem centralizes {H : Type*} [Group H] [Finite H]
       have := Subgroup.mem_centralizer_iff.1 (hRS g.2) x x.2
       exact this.symm
     show σ g (σ x u) = σ x (σ g u)
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← LinearEquiv.mul_apply, ← map_mul, ← hc]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, ← hc]
   have hSfix : IsPGroup 2 S := hS
   have hpres : ∀ (g : H), g ∈ R → ∀ v : V, (∀ s ∈ S, σ s v = v) → ∀ s ∈ S, σ s (σ g v) = σ g v := by
     intro g hg v hv s hs
     have hc : g * s = s * g := (Subgroup.mem_centralizer_iff.1 (hRS hg) s hs).symm
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← hc, map_mul, LinearEquiv.mul_apply, hv s hs]
+    rw [← mul_apply_eq_comp, ← map_mul, ← hc, map_mul, mul_apply_eq_comp, hv s hs]
   set k : H := r * (b * r⁻¹ * b⁻¹) with hkdef
   have hkfix : (⟨k, hk⟩ : R) ∈ CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.fixedKernel ρ σS := by
     rw [CFSG.GroupTheory.AutomorphismAction.CommutingPGroup.mem_fixedKernel]
@@ -48,12 +48,12 @@ theorem centralizes {H : Type*} [Group H] [Finite H]
     have step1 : σ b⁻¹ u = u := hB b⁻¹ hbi u hu'
     have step2 : σ r⁻¹ u ∈ {v : V | ∀ s ∈ S, σ s v = v} := hpres r⁻¹ (R.inv_mem hr) u hu'
     show σ (r * (b * r⁻¹ * b⁻¹)) u = u
-    simp only [map_mul, LinearEquiv.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [step1]
     have h3 : σ b (σ r⁻¹ u) = σ r⁻¹ u := hB b hb _ step2
     rw [h3]
     have : σ r (σ r⁻¹ u) = u := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]; simp
+      rw [← mul_apply_eq_comp, ← map_mul]; simp
     exact this
   have hord : Nat.Coprime (orderOf (ρ ⟨k, hk⟩)) 2 := by
     have hdvd : orderOf (ρ ⟨k, hk⟩) ∣ Nat.card R :=

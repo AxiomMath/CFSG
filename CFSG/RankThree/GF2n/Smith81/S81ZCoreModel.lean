@@ -114,13 +114,13 @@ theorem plane_stable {g : Gp K} (hg : g ∈ Hsl K) :
       refine ⟨key, fun v hv => ?_⟩
       rw [sN_inv]
       exact key v hv
-  · exact ⟨fun v hv => by rw [endoE_one, Module.End.one_apply]; exact hv,
-      fun v hv => by rw [inv_one, endoE_one, Module.End.one_apply]; exact hv⟩
+  · exact ⟨fun v hv => by rw [endoE_one, one_apply_eq_self]; exact hv,
+      fun v hv => by rw [inv_one, endoE_one, one_apply_eq_self]; exact hv⟩
   · rintro x y - - ⟨hx1, hx2⟩ ⟨hy1, hy2⟩
     refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-    · rw [endoE_mul, Module.End.mul_apply]
+    · rw [endoE_mul, mul_apply_eq_comp]
       exact hx1 _ (hy1 v hv)
-    · rw [mul_inv_rev, endoE_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, endoE_mul, mul_apply_eq_comp]
       exact hy2 _ (hx2 v hv)
   · rintro x - ⟨hx1, hx2⟩
     refine ⟨fun v hv => ?_, fun v hv => ?_⟩
@@ -185,7 +185,7 @@ theorem ptE_val (g : Gp K) : ((ptE g : ↥(ptsE K)) : Submodule K (V K)) = K ∙
 
 set_option maxRecDepth 20000 in
 theorem endoE_xE_sN_w0 (t : K) : endoE (xE alpha7 t * sN K) (w0 : V K) = sw0 K + t • (w0 : V K) := by
-  rw [endoE_mul, Module.End.mul_apply]
+  rw [endoE_mul, mul_apply_eq_comp]
   exact endoE_xE_alpha7_sw0 t
 
 theorem exists_g0 {u₁ u₂ : Submodule K (V K)} (h₁ : u₁ ∈ L0E K) (h₂ : u₂ ∈ L0E K) (hne : u₁ ≠ u₂) :
@@ -211,13 +211,13 @@ theorem exists_g0 {u₁ u₂ : Submodule K (V K)} (h₁ : u₁ ∈ L0E K) (h₂ 
         _ = c * u := (eq_sub_of_add_eq h5).symm
     refine ⟨xE alpha7 t * sN K * xE alpha7 c, (Hsl K).mul_mem ((Hsl K).mul_mem (xE_mem_Hsl t)
       sN_mem_Hsl) (xE_mem_Hsl c), ?_, ?_⟩
-    · rw [endoE_mul (xE alpha7 t * sN K) (xE alpha7 c), Module.End.mul_apply, endoE_xE_alpha7_w0,
+    · rw [endoE_mul (xE alpha7 t * sN K) (xE alpha7 c), mul_apply_eq_comp, endoE_xE_alpha7_w0,
         endoE_xE_sN_w0]
     · have hv : endoE (xE alpha7 t * sN K * xE alpha7 c * sN K) (w0 : V K) =
           c • (sw0 K + u • (w0 : V K)) := by
         have e1 : xE alpha7 t * sN K * xE alpha7 c * sN K =
             (xE alpha7 t * sN K) * (xE alpha7 c * sN K) := by group
-        rw [e1, endoE_mul, Module.End.mul_apply, endoE_xE_sN_w0 c, endoE_mul, Module.End.mul_apply]
+        rw [e1, endoE_mul, mul_apply_eq_comp, endoE_xE_sN_w0 c, endoE_mul, mul_apply_eq_comp]
         have h3 : sw0 K + c • (w0 : V K) = (1 : K) • sw0 K + c • (w0 : V K) := by rw [one_smul]
         rw [h3, endoE_sN_comb, endoE_xE_alpha7_comb, h4, smul_add, smul_smul]
       rw [hv]
@@ -245,7 +245,7 @@ theorem line_points {g₀ : Gp K} (hg₀ : g₀ ∈ Hsl K) {z : Submodule K (V K
     refine ⟨b / a, ?_⟩
     have h1 : endoE (g₀ * xE alpha7 (b / a) * sN K) (w0 : V K) =
         endoE g₀ (sw0 K) + (b / a) • endoE g₀ (w0 : V K) := by
-      rw [mul_assoc, endoE_mul, Module.End.mul_apply, endoE_xE_sN_w0, map_add, map_smul]
+      rw [mul_assoc, endoE_mul, mul_apply_eq_comp, endoE_xE_sN_w0, map_add, map_smul]
     rw [h1, hv]
     have h2 : a • endoE g₀ (sw0 K) + b • endoE g₀ (w0 : V K) =
         a • (endoE g₀ (sw0 K) + (b / a) • endoE g₀ (w0 : V K)) := by

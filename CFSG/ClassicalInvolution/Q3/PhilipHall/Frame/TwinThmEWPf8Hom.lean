@@ -4,8 +4,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf7Sec
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -23,6 +21,7 @@ variable [PrintedQuotOdd] [PrintedQuotCent]
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
   {S : Sylow 2 G} {R W H : Subgroup G}
 
+omit [PrintedQuotOdd] [PrintedQuotCent] in
 theorem MinCexQ8.section_le_H_hom (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBelow 3 (Nat.card G))
     {Y : Type} [Group Y] [Finite Y] (ι : Y →* G) (_hι : Function.Injective ι)
     (hY : Nat.card Y < Nat.card G) {Λ : Set (Subgroup Y)} (hΛ : HypOmegaGen Λ)
@@ -71,7 +70,7 @@ theorem MinCexQ8.section_le_H_hom (c : MinCexQ8 Ω K S R W H) (hT4 : Thm4RTwinBe
       fun h => hconn fun M hM => h _ (map_mem_quotFamily hK₁) M hM
     have hΛA : ∀ L ∈ Λ, AEmpty Λ L := hA3 hdis
     have hAΛ' := aEmpty_quot_odd hΛ hN₀odd hΛA
-    rcases dichotomy_of_thm4Twin hT4 hlt hΛ' hΛq8' hΛ2' hOq hAΛ'
+    rcases TwinThmE.dichotomy_of_thm4Twin hT4 hlt hΛ' hΛq8' hΛ2' hOq hAΛ'
       (map_mem_quotFamily hK₁) with hc' | horb
     · exact absurd hc' hconn
     have hall := E187C.section_hall_of hΛ.conjInvariant

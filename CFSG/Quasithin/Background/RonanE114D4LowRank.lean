@@ -165,23 +165,23 @@ theorem fix_of_isSolvable {J R E : Subgroup G} {Ω : Set V} {u : V} {e₁ e₂ :
     (hRΩ : ∀ r ∈ R, ∀ w ∈ Ω, r • w ∈ Ω) :
     ∀ r ∈ R, ∀ w ∈ Ω, r • w = w := by
   obtain ⟨N, hN⟩ := Group.IsSolvable.solvable (G := ↥R)
-  have hsucc : ∀ k, (derivedSeries ↥R (k + 1)).map R.subtype =
-      ⁅(derivedSeries ↥R k).map R.subtype, (derivedSeries ↥R k).map R.subtype⁆ := by
+  have hsucc : ∀ k, (Subgroup.derivedSeries ↥R (k + 1)).map R.subtype =
+      ⁅(Subgroup.derivedSeries ↥R k).map R.subtype, (Subgroup.derivedSeries ↥R k).map R.subtype⁆ := by
     intro k
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.map_commutator _ _ R.subtype
-  have hstep : ∀ k, (∀ g ∈ (derivedSeries ↥R (k + 1)).map R.subtype, ∀ w ∈ Ω, g • w = w) →
-      ∀ g ∈ (derivedSeries ↥R k).map R.subtype, ∀ w ∈ Ω, g • w = w := by
+  have hstep : ∀ k, (∀ g ∈ (Subgroup.derivedSeries ↥R (k + 1)).map R.subtype, ∀ w ∈ Ω, g • w = w) →
+      ∀ g ∈ (Subgroup.derivedSeries ↥R k).map R.subtype, ∀ w ∈ Ω, g • w = w := by
     intro k hk
-    exact fix_step (M := (derivedSeries ↥R k).map R.subtype) hu hJΩ hJtr hEJ hEu hEtr hEfree
+    exact fix_step (M := (Subgroup.derivedSeries ↥R k).map R.subtype) hu hJΩ hJtr hEJ hEu hEtr hEfree
       hE2 he₁ he₂ he₁1 he₂1 he₁₂ hΩ2
-      (fun j hj => normalizer_le_normalizer_map_of_characteristic (derivedSeries ↥R k) (hRJ hj))
+      (fun j hj => normalizer_le_normalizer_map_of_characteristic (Subgroup.derivedSeries ↥R k) (hRJ hj))
       (fun m hm w hw => hRΩ m (Subgroup.map_subtype_le _ hm) w hw)
       (fun g hg h hh w hw => hk (g * h * g⁻¹ * h⁻¹) (by
         rw [hsucc k]
         exact Subgroup.commutator_mem_commutator hg hh) w hw)
   have hall : ∀ d k, k + d = N →
-      ∀ g ∈ (derivedSeries ↥R k).map R.subtype, ∀ w ∈ Ω, g • w = w := by
+      ∀ g ∈ (Subgroup.derivedSeries ↥R k).map R.subtype, ∀ w ∈ Ω, g • w = w := by
     intro d
     induction d with
     | zero =>

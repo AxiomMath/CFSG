@@ -45,7 +45,7 @@ theorem gtwo_sq_eq_one_of_torusHom_eq_one
   have h2 : (torusElt .G2 F i t : Module.End F (RootModule .G2 F)) = 1 :=
     congrArg (fun g : adjointGroup .G2 F => ((g : ModGL .G2 F) : Module.End F (RootModule .G2 F)))
       ht
-  rw [h2, Module.End.one_apply] at h1
+  rw [h2, one_apply_eq_self] at h1
   have h4 := congrArg (fun x : RootModule .G2 F =>
     x (Sum.inr ⟨Pi.single i 1, isRoot_single .G2 i⟩)) h1
   simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h4

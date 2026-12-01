@@ -52,7 +52,7 @@ theorem exists_conj_of_pow_three_of_card_le (hZ : Subgroup.center Y = ⊥)
 theorem card_sylow_three_of_padicValNat {N : ℕ} (hY : Nat.card Y = N) (hN : padicValNat 3 N = 2)
     (P : Sylow 3 Y) : Nat.card P = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [P.card_eq_multiplicity, hY, Nat.factorization_def _ Nat.prime_three, hN]
+  rw [P.card_eq_multiplicity, hY, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def, hN]
   norm_num
 
 end AutBound

@@ -392,7 +392,6 @@ theorem normalizesRSubgroup_G2_of_dvd_sub_one (q : PrimePower)
     (hEp : IsPGroup p E) (hin : InnerPlane ⟨.G2 q, hv⟩ p E) :
     NormalizesRSubgroup ⟨.G2 q, hv⟩ E := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Fintype (WeylGroup .G2) := Fintype.ofFinite _
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ :=
     exists_catEquiv_adjointGroup CFSG.TauCetiBridge.Even.chevalleyBridgesAll.g2 q hv
   have hr : ∃ n, Nat.card K = q.p ^ n := ⟨q.exponent, by rw [hK, PrimePower.card_def]⟩
@@ -776,6 +775,7 @@ theorem f4ThreeUniNative_even (K : Type) [Field K] [Finite K] [CharP K 2] (hK4 :
   have hcard : (Nat.card (adjointGroup .F4 K)).factorization p =
       2 * (Nat.card SL(3, K)).factorization p := by
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4,
       padicValNat_ordF4_of_orderOf_eq_three hp hp5 hq2 hord,
       padicValNat_card_SL_of_orderOf_eq K hp (by norm_num)
@@ -818,6 +818,7 @@ theorem e8FiveUniNative_even (K : Type) [Field K] [Finite K] [CharP K 2]
   have hcard : (Nat.card (adjointGroup .E8 K)).factorization p =
       2 * (Nat.card SL(5, K)).factorization p := by
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E8,
       padicValNat_ordE8_of_orderOf_eq_five hp (by omega) hq2 hord,
       padicValNat_card_SL_of_orderOf_eq K hp (by norm_num)

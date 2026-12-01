@@ -71,7 +71,8 @@ theorem two_mul_rk_le_rkIdx_of_inv (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup (Mu
       rw [Subgroup.inf_relIndex_right]
     have hrkA : rk A = rk B + 1 := by
       unfold rk
-      rw [hcardB, padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self]
+      rw [hcardB, Nat.padicValNat_def, Nat.padicValNat_def,
+        Nat.multiplicity_mul (p := 2) (by norm_num) Nat.card_pos.ne', Nat.Prime.multiplicity_self]
       ring
     omega
   ·

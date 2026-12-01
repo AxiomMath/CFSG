@@ -142,7 +142,7 @@ private theorem uth_mul_mem_unitTorusAutH (h : UnitaryFieldData 2 1 K)
   obtain ⟨z, hz, hzreal⟩ := hψ
   refine ⟨y * z, X.mul_mem hy hz, ?_⟩
   intro w w' hD hD' hw hw' hww'
-  rw [LinearEquiv.mul_apply] at hww'
+  rw [mul_apply_eq_comp] at hww'
   obtain ⟨w'', hw'', hw''eq⟩ := uth_exists_rep_heart (N := N)
     (ψ ⟨(UnitRaw.oneLine N).mkQ w, hw⟩)
   have hD'' : diagOf ζ w'' ∈

@@ -248,11 +248,13 @@ theorem exists_opt_three (Mm : MatModel L₁ L₂ F 3)
         ≤ commSub (fixV (transvHom Mm).range) (transvHom Mm).range :=
           commSub_mono ((commSub_mono hW₁ le_rfl).trans hW₂) le_rfl
       _ = ⊥ := commSub_eq_bot_iff.mpr le_rfl
-  · rw [rk, hcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+  · rw [rk, hcard, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   · rw [rkIdx, ← ker_edgeHom Mm, Subgroup.index_ker,
       MonoidHom.range_eq_top_of_surjective _ (edgeHom_surjective Mm), Subgroup.card_top]
     show padicValNat 2 (Nat.card (F × F × F × F × F)) = 5
     rw [Nat.card_prod, Nat.card_prod, Nat.card_prod, Nat.card_prod, hF,
-      show (2 * (2 * (2 * (2 * 2))) : ℕ) = 2 ^ 5 by norm_num, padicValNat.prime_pow]
+      show (2 * (2 * (2 * (2 * 2))) : ℕ) = 2 ^ 5 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.RonanD37

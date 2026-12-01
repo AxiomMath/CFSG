@@ -57,7 +57,7 @@ theorem thompson_p_times_perfect
     ⁅B, Q⁆ = ⊥ := by
   classical
   induction hcard : Nat.card B using Nat.strong_induction_on generalizing B with
-  | h n ih =>
+  | ind n ih =>
       by_cases hBbot : B = ⊥
       · simp [hBbot]
       let U : Subgroup G := ⁅B, P⁆

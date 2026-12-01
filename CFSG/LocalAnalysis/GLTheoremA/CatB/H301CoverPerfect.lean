@@ -36,10 +36,10 @@ theorem perfect_comap_of_not_dvd_index {E S : Type*} [Group E] [Group S] [Finite
     have hz' : z ∈ commutator E := by
       rw [commutator_def, hE]
       exact Subgroup.mem_top z
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker,
-      ← MonoidHom.transfer_eq_pow (Abelianization.of : ↥(H.comap π) →* _) z hkey]
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker
-      (MonoidHom.transfer (Abelianization.of : ↥(H.comap π) →* _)) hz')
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker,
+      ← MonoidHom.transfer_eq_pow (Group.Abelianization.of : ↥(H.comap π) →* _) z hkey]
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker
+      (MonoidHom.transfer (Group.Abelianization.of : ↥(H.comap π) →* _)) hz')
   rw [Subgroup.index_comap_of_surjective H hπ] at hzn
   have hord : orderOf z ∣ p := by
     rw [← hkp]
@@ -94,7 +94,7 @@ theorem isTypeWithCenter_layer_cover_of_quasisimple {E S : Type} [Group E] [Grou
     · have hg' : g * dh = dh * g := Subgroup.mem_centralizer_singleton_iff.1 hg
       show π g ∈ C
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [← hdh, ← map_mul, hg', map_mul]
+      rw [commute_iff_eq, ← hdh, ← map_mul, hg', map_mul]
     · exact Subgroup.mem_centralizer_singleton_iff.2
         (congrArg Subtype.val (Subgroup.mem_center_iff.1 hdhZ ⟨g, hg⟩))
   have hC0 : 0 < C.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero

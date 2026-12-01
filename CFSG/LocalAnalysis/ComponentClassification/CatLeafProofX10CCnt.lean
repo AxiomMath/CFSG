@@ -119,15 +119,17 @@ theorem nu_sup_zpowers {E : Subgroup G} {t : G} (ht : t * t = 1) (htE : t ∉ E)
     · rw [zpow_mul, zpow_two, ht, one_zpow]
     · rw [zpow_add, zpow_mul, zpow_two, ht, one_zpow, one_mul, zpow_one] at hyE
       exact absurd hyE htE
-  rw [hinf, Subgroup.card_bot, padicValNat_one_right, Nat.card_zpowers, hord,
-    padicValNat_self] at h1
+  simp only [Nat.padicValNat_def] at h1 ⊢
+  rw [hinf, Subgroup.card_bot, multiplicity_one_right, Nat.card_zpowers, hord,
+    Nat.multiplicity_self (by norm_num : 1 < 2)] at h1
   omega
 
 theorem nu_eq_center_add (p : ℕ) [Fact p.Prime] (L : Subgroup G) :
     padicValNat p (Nat.card L) =
       padicValNat p (Nat.card (center L)) + padicValNat p (Nat.card (L ⧸ center L)) := by
-  rw [card_eq_card_quotient_mul_card_subgroup (center L),
-    padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', add_comm]
+  rw [card_eq_card_quotient_mul_card_subgroup (center L)]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', add_comm]
 
 theorem isPGroup_center_of_isComponent (hO : pPrimeCore 2 G = ⊥) {L : Subgroup G}
     (hL : IsComponent L) : pPrimeCore 2 L = ⊥ ∧ IsPGroup 2 (center L) := by

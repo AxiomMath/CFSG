@@ -37,7 +37,7 @@ theorem map_centralizer_singleton_subtype {I : Subgroup G} (z : ↥I) :
   · rintro ⟨x, hx, rfl⟩
     have hx' : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp (SetLike.mem_coe.mp hx)
     exact Subgroup.mem_inf.mpr ⟨x.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa using congrArg Subtype.val hx')⟩
+      (congrArg Subtype.val hx')⟩
   · intro hg
     obtain ⟨hgI, hgz⟩ := Subgroup.mem_inf.mp hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hgz

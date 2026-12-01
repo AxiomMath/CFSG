@@ -64,7 +64,7 @@ theorem exists_fixed_anisotropic (S : Matrix (Fin 5) (Fin 5) K) (hSS : S * S = 1
   push Not at hne
   obtain ⟨N, hN⟩ : ∃ N : Module.End K (Fin 5 → K), N = Matrix.toLin' S - 1 := ⟨_, rfl⟩
   have hmem : ∀ x, x ∈ LinearMap.ker N ↔ S *ᵥ x = x := fun x => by
-    rw [LinearMap.mem_ker, hN, LinearMap.sub_apply, Matrix.toLin'_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, hN, LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self,
       sub_eq_zero]
   have hW := totallyIsotropic_of_isotropic (LinearMap.ker N) fun x hx =>
     hne x ((hmem x).mp hx)
@@ -73,7 +73,7 @@ theorem exists_fixed_anisotropic (S : Matrix (Fin 5) (Fin 5) K) (hSS : S * S = 1
   have hNN : ∀ v, N (N v) = 0 := fun v => by
     have hS2 : ∀ w, S *ᵥ (S *ᵥ w) = w := fun w => by rw [mulVec_mulVec, hSS, one_mulVec]
     rw [hN]
-    simp only [LinearMap.sub_apply, Matrix.toLin'_apply, Module.End.one_apply, mulVec_sub, hS2]
+    simp only [LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self, mulVec_sub, hS2]
     have h : v - S *ᵥ v - (S *ᵥ v - v) = (2 : K) • (v - S *ᵥ v) := by module
     rw [h, show (2 : K) = 0 from CharTwo.two_eq_zero, zero_smul]
   have h3 : LinearMap.range N ≤ LinearMap.ker N := by
@@ -116,7 +116,7 @@ theorem β_yMap (hc : c * hF.β x x = 1) (v : Fin 5 → K) :
     show c * hF.β x v * hF.β x x = (c * hF.β x x) * hF.β x v by ring, hc]
   ring
 
-theorem yMap_cube [CharP K 2] (hω3 : ω ^ 3 = 1) (hωq : ω ^ 2 + ω + 1 = 0)
+theorem yMap_cube (hω3 : ω ^ 3 = 1) (hωq : ω ^ 2 + ω + 1 = 0)
     (hc : c * hF.β x x = 1) : yMap ω c x ^ 3 = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hY2 : ∀ v, yMap ω c x (yMap ω c x v) = ω ^ 2 • v + (c * hF.β x v) • x := fun v => by
@@ -127,8 +127,8 @@ theorem yMap_cube [CharP K 2] (hω3 : ω ^ 3 = 1) (hωq : ω ^ 2 + ω + 1 = 0)
         ω ^ 2 • v + (ω * (c * hF.β x v) + c * ((ω + 1) * hF.β x v)) • x := by module
       _ = ω ^ 2 • v + (c * hF.β x v) • x := by rw [h]
   refine LinearMap.ext fun v => ?_
-  rw [pow_three, Module.End.mul_apply, Module.End.mul_apply, hY2 v, map_add, map_smul, map_smul,
-    yMap_apply, yMap_x hc, Module.End.one_apply]
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hY2 v, map_add, map_smul, map_smul,
+    yMap_apply, yMap_x hc, one_apply_eq_self]
   have h : ω ^ 2 * (c * hF.β x v) + c * hF.β x v * (ω + 1) = 0 := by
     linear_combination (c * hF.β x v) * hωq
   have h' : ω ^ 2 * ω = 1 := by rw [← pow_succ, hω3]
@@ -139,7 +139,7 @@ theorem yMap_cube [CharP K 2] (hω3 : ω ^ 3 = 1) (hωq : ω ^ 2 + ω + 1 = 0)
 theorem yMap_ne_one (hω0 : ω ≠ 0) (hc : c * hF.β x x = 1) : yMap ω c x ≠ 1 := by
   intro h
   have h1 := yMap_x (ω := ω) hc
-  rw [h, Module.End.one_apply, add_smul, one_smul, eq_comm, add_eq_right, smul_eq_zero] at h1
+  rw [h, one_apply_eq_self, add_smul, one_smul, eq_comm, add_eq_right, smul_eq_zero] at h1
   rcases h1 with h1 | h1
   · exact hω0 h1
   · rw [h1, hF.β_zero_left, mul_zero] at hc
@@ -161,7 +161,7 @@ theorem toMatrix'_yMap :
     vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
   rfl
 
-theorem det_yMap [CharP K 2] (hω3 : ω ^ 3 = 1) (hωq : ω ^ 2 + ω + 1 = 0) (hω0 : ω ≠ 0)
+theorem det_yMap (hω3 : ω ^ 3 = 1) (hωq : ω ^ 2 + ω + 1 = 0) (hω0 : ω ≠ 0)
     (hc : c * hF.β x x = 1) : (LinearMap.toMatrix' (yMap ω c x)).det = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [toMatrix'_yMap]

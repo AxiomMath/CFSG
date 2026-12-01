@@ -96,7 +96,7 @@ theorem imgLeaf_sound {T U : Nat → Nat} {CM3 M W o b : Nat} (hc : constsOK CM3
       change 64 * b + j < 2 ^ 21
       rw [hnxC_eq] at hj
       split at hj <;> omega) hk]
-    try rfl
+    rfl
   have hIL : fldW (fldPack (U b) 76 o (hnxC b)) (21 * k) 21 =
       fldW (U b) (Nat.add (Nat.mul 76 k) o) 21 := by
     rw [fldPack_eq]
@@ -182,7 +182,7 @@ theorem cntSum_eq (U : Nat → Nat) (lo : Nat) : ∀ c,
   | c + 1 => by
     change CFSG.KC.Loop.strictN (cntSum U lo c) (fun a => Nat.add a (cntLeaf U (Nat.add lo c))) = _
     rw [loopStrictN_eq, cntSum_eq U lo c, Finset.sum_range_succ]
-    try rfl
+    rfl
 
 theorem digit21 (c : Nat → Nat) : ∀ m, (∀ j < m, c j < 2 ^ 21) →
     (∑ j ∈ range m, c j * 2 ^ (21 * j)) < 2 ^ (21 * m) ∧

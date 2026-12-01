@@ -247,7 +247,7 @@ noncomputable abbrev fix24 (g : G5) : Submodule (ZMod 2) (Fin 24 → ZMod 2) :=
   LinearMap.ker (rep24 g - 1)
 
 theorem mem_fix24 {g : G5} {v : Fin 24 → ZMod 2} : v ∈ fix24 g ↔ rep24 g v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem t0_sq : B42Ln.t0 * B42Ln.t0 = 1 := Subtype.ext B42Ln.t0M_mul_self
 
@@ -359,9 +359,9 @@ noncomputable def conjEquiv (c : G5) : (Fin 24 → ZMod 2) ≃ₗ[ZMod 2] (Fin 2
   map_add' := map_add _
   map_smul' := map_smul _
   left_inv v := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   right_inv v := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 noncomputable def isoConj (β : V ≃ₗ[ZMod 2] (Fin 24 → ZMod 2)) (c : G5) :
     V ≃ₗ[ZMod 2] (Fin 24 → ZMod 2) :=
@@ -370,7 +370,7 @@ noncomputable def isoConj (β : V ≃ₗ[ZMod 2] (Fin 24 → ZMod 2)) (c : G5) :
 theorem isoConj_act (hβ : ∀ g v, β (ρ g v) = rep24 g (β v)) (c g : G5) (v : V) :
     isoConj β c (ρ g v) = rep24 (c * g * c⁻¹) (isoConj β c v) := by
   change rep24 c (β (ρ g v)) = rep24 (c * g * c⁻¹) (rep24 c (β v))
-  rw [hβ, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+  rw [hβ, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul,
     inv_mul_cancel_right]
 
 theorem map_ker_eq (hβ : ∀ g v, β (ρ g v) = rep24 g (β v)) (c g : G5) :
@@ -378,14 +378,14 @@ theorem map_ker_eq (hβ : ∀ g v, β (ρ g v) = rep24 g (β v)) (c g : G5) :
   ext w
   constructor
   · rintro ⟨v, hv, rfl⟩
-    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] at hv
     rw [mem_fix24]
     change rep24 (c * g * c⁻¹) (isoConj β c v) = isoConj β c v
     rw [← isoConj_act hβ, hv]
   · intro hw
     refine ⟨(isoConj β c).symm w, ?_, (isoConj β c).apply_symm_apply w⟩
-    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero]
     apply (isoConj β c).injective
     rw [isoConj_act hβ, LinearEquiv.apply_symm_apply]

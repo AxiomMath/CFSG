@@ -118,7 +118,7 @@ theorem not_three_dvd_card_of_isPerfect {X : Type*} [Group X] [Finite X]
   intro h3
   have htr : ∀ g : X, g ^ (Subgroup.center X).index = 1 := by
     intro g
-    have hker := Abelianization.commutator_subset_ker (MonoidHom.transferCenterPow X)
+    have hker := Group.Abelianization.commutator_le_ker (MonoidHom.transferCenterPow X)
     rw [Group.isPerfect_def.mp hX] at hker
     have hg := hker (Subgroup.mem_top g)
     rw [MonoidHom.mem_ker] at hg

@@ -388,7 +388,7 @@ theorem noAutDatum_of_reeGamma [IsSimpleGroup S] {a : ℕ} {K : Type} [Field K] 
       simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
       constructor
       · rintro ⟨y, hy, rfl⟩
-        rw [← map_mul, ← map_mul, hy]
+        rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hy]
       · intro hx
         obtain ⟨y, rfl⟩ := MonoidHom.mem_range.mp ((hrange x).mpr (hφL x
           (Subgroup.mem_centralizer_singleton_iff.mpr hx)))

@@ -46,7 +46,7 @@ theorem two_mul_relIndex_inner_le [Finite K] (Q : QuadraticForm K (Fin d → K))
     (hneg : (⟨-1, neg_one_mem_matrixIsometries Q⟩ : matrixIsometries Q) ∉
       commutator (matrixIsometries Q)) :
     2 * (inner (matrixProjectiveDerived Q)).relIndex (isometryConjugationHom Q).range ≤
-      Nat.card (Abelianization (matrixIsometries Q)) := by
+      Nat.card (Group.Abelianization (matrixIsometries Q)) := by
   set N := (inner (matrixProjectiveDerived Q)).comap (isometryConjugationHom Q) with hN
   have hle : commutator (matrixIsometries Q) ≤ N := by
     rw [hN, ← Subgroup.map_le_iff_le_comap, inner_eq_map_commutator Q]
@@ -54,7 +54,7 @@ theorem two_mul_relIndex_inner_le [Finite K] (Q : QuadraticForm K (Fin d → K))
     rw [hN, Subgroup.mem_comap, isometryConjugationHom_neg_one]
     exact one_mem _
   have hidx : (commutator (matrixIsometries Q)).index =
-      Nat.card (Abelianization (matrixIsometries Q)) := rfl
+      Nat.card (Group.Abelianization (matrixIsometries Q)) := rfl
   have h0 : (commutator (matrixIsometries Q)).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hmul := Subgroup.relIndex_mul_index hle
   have hrel0 : (commutator (matrixIsometries Q)).relIndex N ≠ 0 := by

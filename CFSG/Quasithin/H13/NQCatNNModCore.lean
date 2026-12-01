@@ -152,7 +152,7 @@ theorem rowv_mul {g h : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hg : IsQ g) (hh : IsQ 
     rowv (g * h) = rowv h + rowv g ᵥ* blk h := by
   funext j
   have h4 : h 4 (mid j) = 0 := hh.row4 _ (by fin_cases j <;> decide)
-  simp only [rowv, blk, mul_apply, Fin.sum_univ_five, Pi.add_apply, vecMul, dotProduct,
+  simp only [rowv, blk, Matrix.mul_apply, Fin.sum_univ_five, Pi.add_apply, vecMul, dotProduct,
     Fin.sum_univ_three, submatrix_apply, hg.e00, h4, one_mul, mul_zero, add_zero]
   simp only [mid, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
@@ -162,7 +162,7 @@ theorem colv_mul {g h : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hg : IsQ g) (hh : IsQ 
     colv (g * h) = blk g *ᵥ colv h + colv g := by
   funext i
   have h0 : g (mid i) 0 = 0 := hg.col0 _ (by fin_cases i <;> decide)
-  simp only [colv, blk, mul_apply, Fin.sum_univ_five, Pi.add_apply, mulVec, dotProduct,
+  simp only [colv, blk, Matrix.mul_apply, Fin.sum_univ_five, Pi.add_apply, mulVec, dotProduct,
     Fin.sum_univ_three, submatrix_apply, hh.e44, h0, zero_mul, mul_one, zero_add]
   simp only [mid, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]
@@ -172,7 +172,7 @@ theorem blk_mul {g h : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hg : IsQ g) (hh : IsQ h
   ext i j
   have h0 : g (mid i) 0 = 0 := hg.col0 _ (by fin_cases i <;> decide)
   have h4 : h 4 (mid j) = 0 := hh.row4 _ (by fin_cases j <;> decide)
-  simp only [blk, mul_apply, Fin.sum_univ_five, Fin.sum_univ_three, submatrix_apply, h0, h4,
+  simp only [blk, Matrix.mul_apply, Fin.sum_univ_five, Fin.sum_univ_three, submatrix_apply, h0, h4,
     zero_mul, mul_zero, zero_add, add_zero]
   simp only [mid, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons]

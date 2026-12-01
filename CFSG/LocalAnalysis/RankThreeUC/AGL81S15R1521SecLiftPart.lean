@@ -64,8 +64,8 @@ private theorem kSecLift_exists_conj_mem {G : Type*} [Group G] [Finite G] {p : �
 private theorem kSecLift_top_le_normalizer {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     (⊤ : Subgroup G) ≤ Subgroup.normalizer (N : Set G) := fun g _ =>
   Subgroup.mem_normalizer_iff.2 fun h =>
-    ⟨fun hh => Subgroup.Normal.conj_mem inferInstance h hh g, fun hh => by
-      simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ hh g⁻¹⟩
+    ⟨fun hh => Subgroup.Normal.conj_mem h hh g, fun hh => by
+      simpa [mul_assoc] using Subgroup.Normal.conj_mem (g * h * g⁻¹) hh g⁻¹⟩
 
 private theorem kSecLift_mem_of_pElement {G : Type*} [Group G] {L H : Subgroup G} (_hLH : L ≤ H) [L.Normal]
     {r : ℕ} (hr : r.Prime) (hcop : ¬ r ∣ L.relIndex H) {n : G} (hn : n ∈ H)
@@ -155,7 +155,7 @@ theorem gnA_le_map_normalizer_two_of_odd_primes {T T₁ T₂ : Subgroup X} (hX :
         a ∈ (Subgroup.normalizer (T₂ : Set X) ⊓ L).map (toStar T)) :
     gnA T T₂ Ls ≤ (Subgroup.normalizer (T₂ : Set X) ⊓ L).map (toStar T) := by
   intro a ha
-  refine Subgroup.mem_of_forall_prime_exists_pow_mem fun r hr => ?_
+  refine TauCeti.mem_of_forall_prime_exists_pow_mem fun r hr => ?_
   have ho : 0 < orderOf a := orderOf_pos a
   refine ⟨ordCompl[r] (orderOf a), Nat.not_dvd_ordCompl hr ho.ne', ?_⟩
   have hpa : a ^ ordCompl[r] (orderOf a) ∈ gnA T T₂ Ls := Subgroup.pow_mem _ ha _

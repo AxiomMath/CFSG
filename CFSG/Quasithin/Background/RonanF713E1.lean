@@ -192,9 +192,10 @@ theorem exists_index_two_of_isE_loc {H T A K : Subgroup G} [Finite ↥K] (hAel :
           obtain ⟨a, b, hab⟩ := hL.1.2.2
           apply hab
           subst hL'
-          have hs : Subsingleton (↥(⊥ : Subgroup ↥K) ⧸ Subgroup.center ↥(⊥ : Subgroup ↥K)) := by
-            infer_instance
-          exact Subsingleton.elim _ _
+          have hs : Subsingleton (↥(⊥ : Subgroup (↥K ⧸ CFSG.solvableRadical ↥K)) ⧸
+              Subgroup.center ↥(⊥ : Subgroup (↥K ⧸ CFSG.solvableRadical ↥K))) :=
+            Quot.Subsingleton
+          exact hs.elim (a * b) (b * a)
         have h1' : Nat.card (E1.barRad ↥K (A.subgroupOf K)) ≠ 1 := fun h =>
           hne (Subgroup.card_eq_one.mp h)
         have h0 : 0 < Nat.card (E1.barRad ↥K (A.subgroupOf K)) := Nat.card_pos

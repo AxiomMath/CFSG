@@ -29,14 +29,14 @@ theorem mul_on_p1 {p₁ p₂ : Fin k} (_D : PieceData E X ρf) (hne : p₁ ≠ p
     {e₁ e₂ : V ≃ₗ[ZMod 2] V} (h₁ : ∀ x ∈ X p₁, e₁ x = ρf p₁ x)
     (h₂' : ∀ j, j ≠ p₂ → ∀ x ∈ X j, e₂ x = x) (x : V) (hx : x ∈ X p₁) :
     (e₁ * e₂) x = ρf p₁ x := by
-  rw [LinearEquiv.mul_apply, h₂' p₁ hne x hx, h₁ x hx]
+  rw [mul_apply_eq_comp, h₂' p₁ hne x hx, h₁ x hx]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem mul_on_p2 {p₁ p₂ : Fin k} (D : PieceData E X ρf) (hne : p₁ ≠ p₂)
     {e₁ e₂ : V ≃ₗ[ZMod 2] V} (h₂ : ∀ x ∈ X p₂, e₂ x = ρf p₂ x)
     (h₁' : ∀ j, j ≠ p₁ → ∀ x ∈ X j, e₁ x = x) (x : V) (hx : x ∈ X p₂) :
     (e₁ * e₂) x = ρf p₂ x := by
-  rw [LinearEquiv.mul_apply, h₂ x hx, h₁' p₂ (Ne.symm hne) _
+  rw [mul_apply_eq_comp, h₂ x hx, h₁' p₂ (Ne.symm hne) _
     (D.inv p₂ (ρf p₂) (D.gen_mem p₂) x hx)]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -164,7 +164,7 @@ theorem core_good (D : PieceData E X ρf) (hdual : DualData E X ρf)
         have hfE := ((mem_Fset D hp₁ hp₂).1 hf).1
         have hcomm' := (Subgroup.mem_centralizer_iff.1 hg) f hf
         show (f * g) x = g x
-        rw [hcomm', LinearEquiv.mul_apply, D.line_triv hpl f hfE x hx]
+        rw [hcomm', mul_apply_eq_comp, D.line_triv hpl f hfE x hx]
       exact fix_mem_Uc D hp₁ hp₂ hne hf1a hf1b (Fset D hp₁ hp₂ : Set (V ≃ₗ[ZMod 2] V)) hf1F
         (fun f hf => hFinv_U f hf) (fun f hf => by rw [← hUc]; exact hFinv_Uc f hf) (g x) hv
   have hcomm_glue : ∀ f ∈ Fset D hp₁ hp₂, ∀ A : Matrix.SpecialLinearGroup (Fin 2) Model.F4,
@@ -198,7 +198,7 @@ theorem core_good (D : PieceData E X ρf) (hdual : DualData E X ρf)
       exact phi_scalar hψ1 hψ2 c
     apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact glueA_comm_f hcU phiU (Matrix.SpecialLinearGroup.toGL A) f _ hf_scalar
       (hFinv_U f hf) (hFinv_Uc f hf) x
   have hL_le : (glueSL hcU phiU).range ≤

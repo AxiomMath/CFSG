@@ -379,7 +379,7 @@ private theorem centralizerPCore_le_normalizer (h : Sec17Std G A c L Y₀)
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₀
   have hQb2 : IsPGroup 2 Qb := hQ2.to_le inf_le_left
-  have hQbsolv : Group.IsSolvable ↥Qb := @IsNilpotent.to_isSolvable ↥Qb _ hQb2.isNilpotent
+  have hQbsolv : Group.IsSolvable ↥Qb := @Group.IsNilpotent.to_isSolvable ↥Qb _ hQb2.isNilpotent
   intro q hq
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   by_contra hne
@@ -514,7 +514,7 @@ theorem le_of_isPerfect_of_le_centralizer (h : Sec17Std G A c L Y₀)
     hQ2.to_le inf_le_left
   exact le_of_isPerfect_of_le_sup_of_normal
     (centralizerPCore_le_normalizer h hJ hdA hd1 hdc hb hX hXL)
-    (@IsNilpotent.to_isSolvable _ _ hQb2.isNilpotent) hI hIXQ
+    (@Group.IsNilpotent.to_isSolvable _ _ hQb2.isNilpotent) hI hIXQ
 
 theorem step166A5Data_of (h1523 : Item1523R) (hK3 : KFacts.KS166J2A5Three) :
     Step166A5Data := by

@@ -15,7 +15,7 @@ lemma endCommutant_apply_comm {H : Subgroup (GLV V)} {f : V →ₗ[ZMod 2] V}
     f (h v) = h (f v) := by
   have key := (Subalgebra.mem_centralizer_iff (ZMod 2)).mp hf (h : V →ₗ[ZMod 2] V) ⟨h, hh, rfl⟩
   have := congrArg (fun g : Module.End (ZMod 2) V => g v) key
-  simpa [Module.End.mul_apply] using this.symm
+  simpa [mul_apply_eq_comp] using this.symm
 
 lemma injective_of_mem_endCommutant {H : Subgroup (GLV V)} (hH : IsIrr H ⊤)
     {f : V →ₗ[ZMod 2] V} (hf : f ∈ endCommutant H) (hne : f ≠ 0) :
@@ -44,7 +44,7 @@ lemma endCommutant_noZeroDivisors {H : Subgroup (GLV V)} (hH : IsIrr H ⊤) :
     have hinj := injective_of_mem_endCommutant hH a.2 ha
     apply hinj
     have h := congrArg (fun g : Module.End (ZMod 2) V => g v) (congrArg Subtype.val hab)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
 
 lemma endCommutant_nontrivial {H : Subgroup (GLV V)} (hH : IsIrr H ⊤) :
     Nontrivial (endCommutant H) := by

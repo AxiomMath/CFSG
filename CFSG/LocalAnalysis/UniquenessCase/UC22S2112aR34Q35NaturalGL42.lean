@@ -128,9 +128,8 @@ private theorem card_centralizer_le [N.Normal] (hZN : Z ≤ N)
   have hPZ : ((P : Subgroup C).map C.subtype) ≤ Z := by
     rintro _ ⟨p, hp, rfl⟩
     have hpC : (p : Γ) ∈ C := p.2
-    have hpc : (p : Γ) * c = c * (p : Γ) := by
-      have h := Subgroup.mem_centralizer_singleton_iff.mp hpC
-      simpa using h
+    have hpc : (p : Γ) * c = c * (p : Γ) :=
+      (Subgroup.mem_centralizer_singleton_iff.mp hpC).eq
     obtain ⟨m, hm⟩ := P.isPGroup (⟨p, hp⟩ : P)
     have ht : ∃ m : ℕ, (p : Γ) ^ 2 ^ m = 1 :=
       ⟨m, by simpa using congrArg (fun x : P => (x : Γ)) hm⟩

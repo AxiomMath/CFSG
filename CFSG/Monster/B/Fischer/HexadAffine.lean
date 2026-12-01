@@ -58,11 +58,11 @@ theorem sub_Q (x y : Q₀) : x - y = x + y := by rw [sub_eq_add_neg, neg_Q]
 
 theorem rhoQ_inv_apply (k : KB)
     (q : Q₀) : rhoQ k⁻¹ (rhoQ k q) = q := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rhoQ_apply_inv (k : KB)
     (q : Q₀) : rhoQ k (rhoQ k⁻¹ q) = q := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 @[expose] noncomputable def affLin :
     KB →* Equiv.Perm Q₀ where
@@ -111,7 +111,7 @@ theorem isAffineAction_affA :
     simp
   · intro x y hx hy q v
     rw [map_mul, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hy, hx, map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   · intro x hx q v
     apply (affA x).injective
     rw [← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one, Equiv.Perm.one_apply, hx,
@@ -271,7 +271,7 @@ theorem linQ_comp_lt (i j : Fin 3) : ∀ m < 32, linQ i (linQ j m) < 32 :=
 theorem rhoQ_mul_qv (i j : Fin 3)
     {m : ℕ} (hm : m < 32) :
     rhoQ (gKB i * gKB j) (qv m) = qv (linQ i (linQ j m)) := by
-  rw [map_mul, Module.End.mul_apply, rhoQ_qv j hm, rhoQ_qv i (linQ_lt j j.2 m hm)]
+  rw [map_mul, mul_apply_eq_comp, rhoQ_qv j hm, rhoQ_qv i (linQ_lt j j.2 m hm)]
 
 section Cocycle
 
@@ -281,7 +281,7 @@ include hc
 
 theorem cocycle_one : c 1 = 0 := by
   have := hc 1 1
-  rw [mul_one, map_one, Module.End.one_apply] at this
+  rw [mul_one, map_one, one_apply_eq_self] at this
   exact (add_left_cancel (this.symm.trans (add_zero _).symm))
 
 theorem cocycle_pow {x : KB}

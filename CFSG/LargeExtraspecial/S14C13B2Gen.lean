@@ -56,8 +56,8 @@ omit [FiniteDimensional (ZMod 2) M] in
 theorem sub_one_comm_of_comm {f : Module.End (ZMod 2) M}
     (hf : ∀ g v, f (ρ g v) = ρ g (f v)) : ∀ g v, (f - 1) (ρ g v) = ρ g ((f - 1) v) := by
   intro g v
-  rw [LinearMap.sub_apply, LinearMap.sub_apply, hf, Module.End.one_apply,
-    Module.End.one_apply, map_sub]
+  rw [LinearMap.sub_apply, LinearMap.sub_apply, hf, one_apply_eq_self,
+    one_apply_eq_self, map_sub]
 
 omit [FiniteDimensional (ZMod 2) M] in
 theorem sub_one_pow_eq_zero {f : Module.End (ZMod 2) M} {k : ℕ} (hf : f ^ (2 ^ k) = 1) :

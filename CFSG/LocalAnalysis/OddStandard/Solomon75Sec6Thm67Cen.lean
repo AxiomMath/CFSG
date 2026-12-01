@@ -201,6 +201,12 @@ private theorem t67_Mt_ne_bot (hS : Sec6Setting X n t) : Sec6M X n (cen t) ≠ �
   have hMbot : M = ⊥ := le_bot_iff.1 (hbot ▸ le_sSup hM)
   subst hMbot
   obtain ⟨a, b, hab⟩ := hq.2.2.2
+  have : Subsingleton ↥(⊥ : Subgroup X) := inferInstance
+  have : Subsingleton (↥(⊥ : Subgroup X) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup X)) :=
+    Quotient.instSubsingletonQuotient _
+  have : Subsingleton ((↥(⊥ : Subgroup X) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup X)) ⧸
+      center (↥(⊥ : Subgroup X) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup X))) :=
+    Quotient.instSubsingletonQuotient _
   exact hab (Subsingleton.elim (a * b) (b * a))
 
 private theorem t67_not_top_le_cen (hS : Sec6Setting X n t) : ¬ (⊤ : Subgroup X) ≤ cen t := by

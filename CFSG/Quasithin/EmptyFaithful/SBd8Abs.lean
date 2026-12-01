@@ -93,7 +93,7 @@ theorem pow_mul_mem_of_normal {N : Subgroup A} [N.Normal] {n s : A} (hn : n ∈ 
   | zero => exact ⟨1, N.one_mem, by simp⟩
   | succ m ih =>
     obtain ⟨n', hn', h⟩ := ih
-    refine ⟨n' * (s ^ m * n * (s ^ m)⁻¹), N.mul_mem hn' (Subgroup.Normal.conj_mem ‹_› n hn _), ?_⟩
+    refine ⟨n' * (s ^ m * n * (s ^ m)⁻¹), N.mul_mem hn' (Subgroup.Normal.conj_mem (self := ‹N.Normal›) n hn (s ^ m)), ?_⟩
     rw [pow_succ, h]
     group
 

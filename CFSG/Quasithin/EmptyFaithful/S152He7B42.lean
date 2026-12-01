@@ -147,8 +147,8 @@ theorem b42_out_false (hB42 : AsB42) (hW : ∀ w : W, w * w = 1) {Λ : Subgroup 
   have hord : orderOf ζ = 2 := orderOf_eq_prime (by rw [sq]; exact hsq) hζ1
   have hrk : rk ↥(Subgroup.zpowers ζ) = 1 := by
     unfold rk
-    rw [hAcard]
-    exact padicValNat.self (by norm_num)
+    rw [hAcard, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have hffJ : ffJ Λ = Λ := by
     have hle : ffJ Λ ≤ Λ := EmptyFaithfulMultiple.FFL.ffJ_le Λ
     have hA' : Subgroup.zpowers ζ ≤ ffJ Λ := B19.le_ffJ hA

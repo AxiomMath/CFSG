@@ -296,7 +296,9 @@ theorem conjSub_eq_of_sq {r : S} (hsq : ∀ c ∈ Subgroup.centralizer ({r} : Se
       conjSub (c * c) A = A) {g ρ : G} (hρ : θ ρ = r) (hg3 : g ^ 3 = 1) (hgρ : g * ρ = ρ * g) :
     conjSub (θ g) A = A := by
   have hc : θ (g * g) ∈ Subgroup.centralizer ({r} : Set S) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hρ, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hρ]
+    change θ (g * g) * θ ρ = θ ρ * θ (g * g)
+    rw [← map_mul, ← map_mul]
     congr 1
     calc g * g * ρ = g * (g * ρ) := by rw [mul_assoc]
       _ = g * (ρ * g) := by rw [hgρ]

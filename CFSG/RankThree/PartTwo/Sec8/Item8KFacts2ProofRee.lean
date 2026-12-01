@@ -16,8 +16,9 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 namespace Item8KFacts2Proof
 
 theorem padicValNat_two_pow_mul_odd' {a r : ℕ} (hr : Odd r) : padicValNat 2 (2 ^ a * r) = a := by
-  rw [padicValNat.mul (pow_ne_zero _ (by norm_num)) hr.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hr)
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (pow_ne_zero _ (by norm_num)) hr.pos.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hr)
       (even_iff_two_dvd.mpr h2)), add_zero]
 
 

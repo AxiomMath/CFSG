@@ -9,7 +9,7 @@ namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupConj
 open scoped Pointwise
 
 theorem exists_conj_eq_of_card_three {K : Type*} [Group K] [Finite K]
-    (hcyc : ∀ X : Subgroup K, IsPGroup 3 X → IsCyclic X) [Fact (Nat.Prime 3)]
+    (hcyc : ∀ X : Subgroup K, IsPGroup 3 X → IsCyclic X)
     {A B : Subgroup K} (hA : Nat.card A = 3) (hB : Nat.card B = 3) :
     ∃ g : K, B.map (MulAut.conj g).toMonoidHom = A := by
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 1) (by rw [hA, pow_one])
@@ -37,7 +37,7 @@ theorem exists_conj_eq_of_card_three {K : Type*} [Group K] [Finite K]
   rwa [inf_eq_left.mpr hBgP, inf_eq_left.mpr hAP] at h
 
 theorem exists_conj_mem_centralizer {K : Type*} [Group K] [Finite K]
-    (hcyc : ∀ X : Subgroup K, IsPGroup 3 X → IsCyclic X) [Fact (Nat.Prime 3)]
+    (hcyc : ∀ X : Subgroup K, IsPGroup 3 X → IsCyclic X)
     {A : Subgroup K} (hA : Nat.card A = 3) {t : K} (ht : 3 ∣ orderOf t) :
     ∃ x : K, orderOf x = orderOf t ∧ x ∈ Subgroup.centralizer (A : Set K) := by
   have hn : orderOf t ≠ 0 := (orderOf_pos t).ne'

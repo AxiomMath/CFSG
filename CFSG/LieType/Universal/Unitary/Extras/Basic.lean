@@ -27,8 +27,8 @@ theorem conjTr_mat_mul (x : SU σ n) :
 theorem sum_mat_mul_mat (x : SU σ n) (a b : Fin n) :
     ∑ t, σ (mat σ n x t a) * mat σ n x (Fin.rev t) b = if b = Fin.rev a then 1 else 0 := by
   have h := congrFun (congrFun (conjTr_mat_mul x) a) b
-  simp only [mul_apply, conjTr, transpose_apply, map_apply, antidiag, of_apply,
-    Finset.sum_mul] at h
+  simp only [Matrix.mul_apply, conjTr, Matrix.transpose_apply, Matrix.map_apply, antidiag,
+    Matrix.of_apply, Finset.sum_mul] at h
   rw [Finset.sum_comm] at h
   rw [← h]
   refine Finset.sum_congr rfl fun t _ => ?_
@@ -44,7 +44,7 @@ theorem mat_rev_apply_of_col {x : SU σ n} {s : Fin n} (hs : ∀ a, mat σ n x a
   have h := sum_mat_mul_mat x s b
   rw [Finset.sum_eq_single s] at h
   · rw [hs, one_apply_eq, map_one, one_mul] at h
-    rw [h, one_apply]
+    rw [h, Matrix.one_apply]
     by_cases hb : b = Fin.rev s
     · simp [hb]
     · simp [hb, Ne.symm hb]
@@ -281,7 +281,7 @@ theorem HasWt.mul (hN : HasWt C N) (hM : HasWt D M)
     (h : ∀ a c b : Fin n, weight n a - weight n c ∈ C → weight n c - weight n b ∈ D →
       weight n a - weight n b ∈ E) : HasWt E (N * M) := by
   intro a b hab
-  rw [mul_apply] at hab
+  rw [Matrix.mul_apply] at hab
   obtain ⟨c, -, hc⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
   exact h a c b (hN a c (left_ne_zero_of_mul hc)) (hM c b (right_ne_zero_of_mul hc))
 

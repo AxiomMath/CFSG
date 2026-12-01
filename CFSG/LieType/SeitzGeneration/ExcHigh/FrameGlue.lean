@@ -66,7 +66,7 @@ theorem normal_central_or_top_of_isQuasisimple {Q : Type*} [Group Q]
     have e : ⁅n, m⁆ = n * (m * n⁻¹ * m⁻¹) := by
       simp only [commutatorElement_def, mul_assoc]
     rw [e]
-    exact N.mul_mem hn (Subgroup.Normal.conj_mem ‹N.Normal› _ (N.inv_mem hn) m)
+    exact N.mul_mem hn (Subgroup.Normal.conj_mem (n := n⁻¹) (N.inv_mem hn) m)
 
 theorem not_le_normalizer_of_isQuasisimple {G : Type*} [Group G] [Finite G] {P X : Subgroup G}
     (hQ : CFSG.Open.IsQuasisimple ↥P)

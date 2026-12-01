@@ -60,9 +60,9 @@ theorem s9c_ker_of_conj {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   intro m hm
   have hvum : v (u m) = m := by
     have := congrArg (fun f : Module.End (ZMod 2) W => f m) hvu
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have h1 : (u * X * v) (u m) = 0 := by
-    rw [Module.End.mul_apply, Module.End.mul_apply, hvum, hm, map_zero]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hvum, hm, map_zero]
   have h2 : u m = 0 := h (u m) h1
   calc m = v (u m) := hvum.symm
     _ = 0 := by rw [h2, map_zero]

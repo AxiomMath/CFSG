@@ -170,7 +170,7 @@ theorem mem_center_of_map_mem_center {E F : Type*} [Group E] [Group F] (ψ : E �
         have hy' := Subgroup.mem_center_iff.1 (hc y') y
         show ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆
         rw [e, show y * ⁅x, y'⁆ * y⁻¹ = ⁅x, y'⁆ by rw [hy']; group]) }
-  have hd : commutator E ≤ d.ker := Abelianization.commutator_subset_ker d
+  have hd : commutator E ≤ d.ker := Group.Abelianization.commutator_le_ker d
   rw [hperf] at hd
   refine Subgroup.mem_center_iff.2 fun y => ?_
   have h1 : ⁅x, y⁆ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 (hd (Subgroup.mem_top y)))

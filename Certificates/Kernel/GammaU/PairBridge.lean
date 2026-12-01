@@ -90,7 +90,7 @@ theorem rowsConj_mul {U C : GL} {a p c s0 : Nat} (hUa : ∀ v, linP a (U v) = U 
   have e := congrArg (fun m => linP m y) h
   simp only [linP_mulP] at e
   change linP s0 y = (U * C)⁻¹ (linP a ((U * C) y))
-  rw [LinearEquiv.mul_apply, hUa, hC y, e, ← hC]
+  rw [mul_apply_eq_comp, hUa, hC y, e, ← hC]
   exact (inv_apply_apply (U * C) (linP s0 y)).symm
 
 theorem ch16968a_um : ∀ r ∈ unitaryElts 0, ∃ a < 32, a ≠ 0 ∧

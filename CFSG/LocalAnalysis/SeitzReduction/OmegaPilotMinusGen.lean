@@ -190,16 +190,16 @@ theorem IsHypFrame.exists_conj_plane_zero (h : IsHypFrame Q a b) (hm : 3 ≤ m)
     refine ⟨i2, h02'.symm, by rw [hj1]; exact h12'.symm, s₁₂ * s₀₁ * s₁₂,
       mul_mem (mul_mem h12 h01) h12, mul_mem (mul_mem hO₁₂ hO₀₁) hO₁₂, fun r => ?_,
       fun r => ?_, fun v hv => ?_⟩
-    · simp only [LinearEquiv.mul_apply, s₀₁, s₁₂]
+    · simp only [mul_apply_eq_comp, s₀₁, s₁₂]
       rw [h.pairSwap_coordFrameVec h12', Equiv.swap_apply_right, h.pairSwap_coordFrameVec h01',
         Equiv.swap_apply_right, h.pairSwap_coordFrameVec h12',
         Equiv.swap_apply_of_ne_of_ne h01' h02']
     · subst hj1
-      simp only [LinearEquiv.mul_apply, s₀₁, s₁₂]
+      simp only [mul_apply_eq_comp, s₀₁, s₁₂]
       rw [h.pairSwap_coordFrameVec h12', Equiv.swap_apply_left, h.pairSwap_coordFrameVec h01',
         Equiv.swap_apply_of_ne_of_ne h02'.symm h12'.symm, h.pairSwap_coordFrameVec h12',
         Equiv.swap_apply_right]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hv₁₂ v hv, hv₀₁ v hv, hv₁₂ v hv]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hv₁₂ v hv, hv₀₁ v hv, hv₁₂ v hv]
   ·
     refine ⟨i1, h01'.symm, Ne.symm hj1, s₀₁, h01, hO₀₁, fun r => ?_, fun r => ?_, hv₀₁⟩
     · rw [h.pairSwap_coordFrameVec h01', Equiv.swap_apply_right]
@@ -445,7 +445,7 @@ theorem IsHypFrame.pairSwap_eq_frameRootElt [CharP K 2] (h : IsHypFrame Q a b) {
   have e2 : b p ≠ b q := fun e => hpq (h.right_injective e)
   have e3 : ∀ k l, a k ≠ b l := h.left_ne_right
   refine LinearEquiv.ext fun x => funext fun j => ?_
-  simp only [LinearEquiv.mul_apply, h.frameRootElt_apply_coord hpq,
+  simp only [mul_apply_eq_comp, h.frameRootElt_apply_coord hpq,
     h.frameRootElt_apply_coord (Ne.symm hpq), h.pairSwap_apply_coord hpq, one_mul]
   have e4 : ∀ k l, b l ≠ a k := fun k l => Ne.symm (e3 k l)
   simp only [e1, Ne.symm e1, e2, Ne.symm e2, e3, e4, ite_false, ite_true]

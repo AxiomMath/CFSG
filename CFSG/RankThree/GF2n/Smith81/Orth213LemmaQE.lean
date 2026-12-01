@@ -203,10 +203,10 @@ theorem mul_fix_iff {V : Type*} [AddCommGroup V] [Module K V] (X Y : V ≃ₗ[K]
     rw [map_sub, hX, ← neg_sub, neg_eq_self_mod K]
   constructor
   · intro h
-    have h' : X (Y (X w - w)) = X (X w - w) := by rw [← LinearEquiv.mul_apply, h, hXv]
+    have h' : X (Y (X w - w)) = X (X w - w) := by rw [← mul_apply_eq_comp, h, hXv]
     exact X.injective h'
   · intro h
-    rw [LinearEquiv.mul_apply, h, hXv]
+    rw [mul_apply_eq_comp, h, hXv]
 
 theorem ap_cubic {V : Type*} [AddCommGroup V] [Module K V] (X Y : V ≃ₗ[K] V)
     (hX : ∀ v, X (X v) = v) (hY : ∀ v, Y (Y v) = v) {t : K} {z : V}

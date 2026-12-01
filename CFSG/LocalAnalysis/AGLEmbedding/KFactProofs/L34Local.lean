@@ -55,8 +55,9 @@ theorem card_sylow_three {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 201
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hf : Nat.factorization (Nat.card G) 3 = 2 := by
     rw [hG, Nat.factorization_def _ Nat.prime_three]
-    rw [show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num,
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [Sylow.card_eq_multiplicity, hf]
   norm_num
 

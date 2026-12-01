@@ -108,7 +108,8 @@ theorem not_four_dvd_card_R (c : Local27 N X t) :
   have h4' : 2 ^ 2 ∣ Nat.card ↥(centralizer ({t} : Set N) ⊓ centralizer (X : Set N)) := by
     norm_num
     exact h4
-  have h := (padicValNat_dvd_iff_le (p := 2) (n := 2) Nat.card_pos.ne').1 h4'
+  have h := (multiplicity_dvd_iff_le (p := 2) (n := 2) Nat.card_pos.ne').1 h4'
+  rw [← Nat.padicValNat_def] at h
   rw [c.cent_two] at h
   omega
 
@@ -370,11 +371,11 @@ theorem conj_eq_or (n : N) :
   have hTE : S₁.map f ≤ layer N := by
     rintro _ ⟨x, hx, rfl⟩
     rw [hfx]
-    exact Normal.conj_mem inferInstance x (hT.le_layer₁ hx) n
+    exact Normal.conj_mem x (hT.le_layer₁ hx) n
   have hTnorm : ∀ e ∈ layer N, ∀ x ∈ S₁.map f, e * x * e⁻¹ ∈ S₁.map f := by
     rintro e he _ ⟨x, hx, rfl⟩
     have hu : n⁻¹ * e * n ∈ layer N := by
-      simpa using Normal.conj_mem inferInstance e he n⁻¹
+      simpa using Normal.conj_mem e he n⁻¹
     refine ⟨(n⁻¹ * e * n) * x * (n⁻¹ * e * n)⁻¹, hT.norm₁ _ hu x hx, ?_⟩
     simp only [hfx]
     group
@@ -594,7 +595,7 @@ theorem swap_case (c : Local27 N X t)
     intro x hx y hy
     have hxD := c.X_le_centralizer_t hx
     refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hxD hy.1) (Subgroup.inv_mem _ hxD),
-      Normal.conj_mem inferInstance y hy.2 x⟩
+      Normal.conj_mem y hy.2 x⟩
   have hXC : X ≤ C := by
     have := c.isSimpleGroup_X
     rcases simple_inf_or_le c.isSimpleGroup_X hXnormC with h | h

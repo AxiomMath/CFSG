@@ -20,16 +20,16 @@ open CFSG.Sporadic.HS.Native (hsData)
 
 theorem hs_Y_le_iff
     {j jj : ℕ} (hj : j < 5)
-    (hjj : jj < 5) : hsCtx.Y j ≤ hsCtx.Y jj ↔ jj ∈ hsIncl[j]! :=
+    (hjj : jj < 5) : (hsCtx hsLat_of_cert).Y j ≤ (hsCtx hsLat_of_cert).Y jj ↔ jj ∈ hsIncl[j]! :=
   hs_incl hj hjj
 
 theorem hs_row_one :
-    Nat.card (CFSG.pCore 2 ↥(hsCtx.Y 1)) = 2 ^ 6 ∧
-      ∀ (N : Subgroup ↥(hsCtx.Y 1)) [N.Normal], IsPGroup 2 (↥(hsCtx.Y 1) ⧸ N) →
-        Nat.card (↥(hsCtx.Y 1) ⧸ N) ≤ 2 := by
+    Nat.card (CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 1)) = 2 ^ 6 ∧
+      ∀ (N : Subgroup ↥((hsCtx hsLat_of_cert).Y 1)) [N.Normal], IsPGroup 2 (↥((hsCtx hsLat_of_cert).Y 1) ⧸ N) →
+        Nat.card (↥((hsCtx hsLat_of_cert).Y 1) ⧸ N) ≤ 2 := by
   obtain ⟨m, hm, h1, h2, h3⟩ := hs_row 1 (by norm_num)
-  have hc : Nat.card (hsCtx.Y 1) = 7680 := by
-    rw [hs_member_card 1 (by norm_num)]
+  have hc : Nat.card ((hsCtx hsLat_of_cert).Y 1) = 7680 := by
+    rw [hs_member_card hsLat_of_cert 1 (by norm_num)]
     rfl
   simp only [hsMems, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl
@@ -38,10 +38,10 @@ theorem hs_row_one :
     | exact ⟨card_pCore_of_card_pCoreOf (by simpa using h2), fun N _ hp => h3 N hp⟩
 
 theorem hs_row_two :
-    Nat.card (CFSG.pCore 2 ↥(hsCtx.Y 2)) = 2 ^ 6 := by
+    Nat.card (CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 2)) = 2 ^ 6 := by
   obtain ⟨m, hm, h1, h2, -⟩ := hs_row 2 (by norm_num)
-  have hc : Nat.card (hsCtx.Y 2) = 10752 := by
-    rw [hs_member_card 2 (by norm_num)]
+  have hc : Nat.card ((hsCtx hsLat_of_cert).Y 2) = 10752 := by
+    rw [hs_member_card hsLat_of_cert 2 (by norm_num)]
     rfl
   simp only [hsMems, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl
@@ -50,11 +50,11 @@ theorem hs_row_two :
     | exact card_pCore_of_card_pCoreOf (by simpa using h2)
 
 theorem hs_V1_struct :
-    IsZ4StarExtra2 ↥(CFSG.pCore 2 ↥(hsCtx.Y 1)) :=
+    IsZ4StarExtra2 ↥(CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 1)) :=
   (Certificates.certificate4102.2.2.2.1).1
 
 theorem hs_V2_struct :
-    IsZ4Cubed ↥(CFSG.pCore 2 ↥(hsCtx.Y 2)) :=
+    IsZ4Cubed ↥(CFSG.pCore 2 ↥((hsCtx hsLat_of_cert).Y 2)) :=
   (Certificates.certificate4102.2.2.2.1).2.1
 
 end CFSG.Quasithin.A312Hs

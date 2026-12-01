@@ -44,7 +44,7 @@ theorem s12_pow_six_apply {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 
     | zero => intro w; rfl
     | succ k ih =>
       intro w
-      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', Equiv.Perm.mul_apply, pow_succ', mul_apply_eq_comp]
       change x ((σ ^ k) w).1 = _
       rw [ih]
   have hσ6 : σ ^ 6 = 1 := by
@@ -72,11 +72,11 @@ theorem s12_no_fix_of_pow_three {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2
     · exact absurd h hcw
     · rw [h, add_comm]
   have hc2w : (c ^ 2) w = w := by
-    rw [pow_two, LinearEquiv.mul_apply, hcw', map_add, hcw', hcp, add_assoc,
+    rw [pow_two, mul_apply_eq_comp, hcw', map_add, hcw', hcp, add_assoc,
       OrthoF2.vec_add_self, add_zero]
   apply hcw
   have : (c ^ 3) w = w := by rw [hc3]; rfl
-  rw [pow_succ', LinearEquiv.mul_apply, hc2w] at this
+  rw [pow_succ', mul_apply_eq_comp, hc2w] at this
   exact this
 
 theorem s12_orbit_of_pow_three {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 2)
@@ -88,19 +88,19 @@ theorem s12_orbit_of_pow_three {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2)
   have hcpW := hcW p hp
   have hcp0 : c p ≠ 0 := fun e => hp0 (c.injective (by rw [e, map_zero]))
   refine ⟨hcp, ?_, fun w hw => s12_mem_of_span_pair hW hp hcpW hp0 hcp0 (Ne.symm hcp) hw⟩
-  have hc2W : (c ^ 2) p ∈ W := by rw [pow_two, LinearEquiv.mul_apply]; exact hcW _ hcpW
+  have hc2W : (c ^ 2) p ∈ W := by rw [pow_two, mul_apply_eq_comp]; exact hcW _ hcpW
   rcases s12_mem_of_span_pair hW hp hcpW hp0 hcp0 (Ne.symm hcp) hc2W with h | h | h | h
   · exfalso
     apply hp0
-    have : (c ^ 2) p = c (c p) := by rw [pow_two, LinearEquiv.mul_apply]
+    have : (c ^ 2) p = c (c p) := by rw [pow_two, mul_apply_eq_comp]
     rw [this] at h
     exact c.injective (c.injective (by rw [h, map_zero, map_zero]))
   · exfalso
     have e3 : (c ^ 3) p = p := by rw [hc3]; rfl
-    rw [pow_succ', LinearEquiv.mul_apply, h] at e3
+    rw [pow_succ', mul_apply_eq_comp, h] at e3
     exact hcp e3
   · exfalso
-    have : (c ^ 2) p = c (c p) := by rw [pow_two, LinearEquiv.mul_apply]
+    have : (c ^ 2) p = c (c p) := by rw [pow_two, mul_apply_eq_comp]
     rw [this] at h
     exact hcp (c.injective h)
   · exact h
@@ -130,18 +130,18 @@ theorem s12_eq_or_eq_sq_of_pow_three {W : Submodule (ZMod 2) V} (hW : finrank (Z
   · exact absurd h hc'p
   · left
     refine hext h ?_
-    rw [← h, ← LinearEquiv.mul_apply, ← pow_two, hc'2p, h, ← hc2p, pow_two,
-      LinearEquiv.mul_apply]
+    rw [← h, ← mul_apply_eq_comp, ← pow_two, hc'2p, h, ← hc2p, pow_two,
+      mul_apply_eq_comp]
   · right
     have hc4 : (c ^ 2) (c p) = p := by
       have e3 : (c ^ 3) p = p := by rw [hc3]; rfl
-      rw [pow_succ, LinearEquiv.mul_apply] at e3
+      rw [pow_succ, mul_apply_eq_comp] at e3
       exact e3
     refine hext (by rw [h, hc2p]) ?_
     rw [hc4]
     have e1 : c p = p + c' p := by rw [h, ← add_assoc, OrthoF2.vec_add_self, zero_add]
     calc c' (c p) = c' (p + c' p) := by rw [e1]
-      _ = c' p + (c' ^ 2) p := by rw [map_add, pow_two, LinearEquiv.mul_apply]
+      _ = c' p + (c' ^ 2) p := by rw [map_add, pow_two, mul_apply_eq_comp]
       _ = c' p + (p + c' p) := by rw [hc'2p]
       _ = p := by rw [add_comm p, ← add_assoc, OrthoF2.vec_add_self, zero_add]
 
@@ -182,7 +182,7 @@ theorem s12_two_mul_finrank_fixSpace_le {x z : V ≃ₗ[ZMod 2] V} (hz : fixSpac
     have hxu : x u = u := mem_fixSpace.mp huA
     have hxv : x (z u) = z u := mem_fixSpace.mp hvA
     have e : x (z u) = z (z (x u)) := by
-      rw [← LinearEquiv.mul_apply, hxz, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hxz, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [e, hxu] at hxv
     have hzu : z u = u := z.injective hxv
     have hu0 : u ∈ (⊥ : Submodule (ZMod 2) V) := hz ▸ mem_fixSpace.mpr hzu

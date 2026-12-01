@@ -82,7 +82,7 @@ public theorem huppert_IV_5_10_generatorRank_le_two_of_unique_order_two
       intro htop
       have : A.index = 1 := by simp [htop]
       omega
-    obtain ⟨b, _, hb⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hAne)
+    obtain ⟨b, _, hb⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hAne)
     exact huppert_IV_5_10_generatorRank_le_two_of_cyclic_index_two
       A a b haA hAindex hb
 
@@ -93,7 +93,7 @@ public theorem huppert_IV_5_10_generatorRank_le_two_of_isMetacyclic
   classical
   obtain ⟨N, hNnormal, hNcyclic, hquotcyclic⟩ := hmeta
   let : N.Normal := hNnormal
-  obtain ⟨a, ha⟩ := (N.isCyclic_iff_exists_zpowers_eq_top).1 hNcyclic
+  obtain ⟨a, ha⟩ := (N.isCyclic_iff_exists_zpowers_eq).1 hNcyclic
   obtain ⟨b, hb⟩ :=
     hkt_exists_zpowers_sup_top_of_cyclic_quotient N hquotcyclic
   let s : Fin 2 → G := fun i => if i = 0 then a else b
@@ -357,7 +357,7 @@ public theorem huppert_IV_5_11_hasNormalPComplement_of_rankTwo_twoSubgroups
   classical
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   induction hcard : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h n ih =>
+  | ind n ih =>
       by_cases htwo : 2 ∣ Nat.card G
       · by_contra hnot
         let P : Sylow 2 G := default

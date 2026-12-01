@@ -687,6 +687,6 @@ theorem evenSL3Irred_of_nondeg (hN : EvenSL3IrredNondeg) :
     refine evenSL3Irred_degenerate hF hdet hDq hZ3 hirr hcomm fun s t hs ht => ?_
     by_contra h
     push Not at h
-    exact hnd ⟨s, t, hs, ht, h.1, Nat.not_odd_iff_even.mp h.2⟩
+    exact hnd ⟨s, t, hs, ht, h.1, h.2⟩
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148T

@@ -118,7 +118,7 @@ theorem exists_kleinFour_perfect_of_layer {P : Subgroup G} (hperf : ⁅P, P⁆ =
       · intro h
         exact Subtype.ext h
       · intro h
-        simpa using congrArg (fun z : ↥P => (z : G)) h
+        simpa only [Commute, SemiconjBy, Subgroup.coe_mul] using congrArg (fun z : ↥P => (z : G)) h
     have hDmap : D.map π = Cbar := by
       rw [hD_eq]
       have h := GSThmB.OddQuot.map_inf_centralizer π hzp

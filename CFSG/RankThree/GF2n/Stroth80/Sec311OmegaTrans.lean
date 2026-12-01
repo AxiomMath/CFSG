@@ -57,7 +57,7 @@ theorem orbit_transitive_omega
     intro g hg v hv
     obtain ⟨c, h, hh, e, he, hc, rfl⟩ := (hS v).mp hv
     refine (hS _).mpr ⟨c, g * h, H.mul_mem hg hh, e, he, hc, ?_⟩
-    rw [map_smul, LinearEquiv.mul_apply]
+    rw [map_smul, mul_apply_eq_comp]
   have hSfull : ∀ v ∈ S, ElationFull F ((H : Set (V ≃ₗ[K] V)) ∩ pointRad F v) v := by
     intro v hv
     obtain ⟨c, g, hg, e, he, hc, rfl⟩ := (hS v).mp hv
@@ -80,7 +80,7 @@ theorem orbit_transitive_omega
     intro g hg v hv
     obtain ⟨h, hh, c, hc, rfl⟩ := (hO v).mp hv
     refine (hO _).mpr ⟨g * h, H.mul_mem hg hh, c, hc, ?_⟩
-    rw [map_smul, LinearEquiv.mul_apply]
+    rw [map_smul, mul_apply_eq_comp]
   have hOsmul : ∀ c : K, c ≠ 0 → ∀ v ∈ O, c • v ∈ O := by
     intro c hc v hv
     obtain ⟨g, hg, d, hd, rfl⟩ := (hO v).mp hv

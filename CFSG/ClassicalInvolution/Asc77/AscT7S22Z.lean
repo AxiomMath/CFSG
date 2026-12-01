@@ -108,8 +108,9 @@ theorem mul_ne_one_of_twins {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) {
       have := Subgroup.card_dvd_of_le hle
       rwa [Nat.card_zpowers, hb4] at this
     have hpos : Nat.card ↥(K₁ ⊓ K₂) ≠ 0 := Nat.card_pos.ne'
-    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K₁ ⊓ K₂)) :=
-      (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
+    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K₁ ⊓ K₂)) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
     have h1 := (hΩ.omega4 K₁ hK₁ K₂ hK₂ hne).1
     omega
   refine ⟨fun h1 => key ?_, fun h1 => key ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res2ProofJ2
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitAction
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.RankThree.PartTwo.Sec15.Gagen155R1HJX1D
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -99,7 +100,7 @@ theorem exists_centralizing_subgroup {A K : Subgroup G} (hA : Late.IsE27 A)
     have hba' : (b : G) = a := hba
     rwa [hba'] at h
 
-theorem not_surj_j2_projSL_seven [Fact (Nat.Prime 7)]
+theorem not_surj_j2_projSL_seven
     (H' : Subgroup CFSG.Blueprint.NativeSporadic.J2)
     (f' : ↥H' →* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) :
     ¬ Function.Surjective f' := by

@@ -125,7 +125,7 @@ theorem isotropic_span_orbit_Xbar12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
       ((x₂ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a := by
     have e1 : (x₁ : S.O) * y = (x₂ : S.O) := by
       rw [hy, ← Subgroup.coe_mul, mul_inv_cancel_left]
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, e1]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, e1]
   change polar S.q (((x₁ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a)
     (((x₁ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) _) = _ at hiso
   rw [e] at hiso
@@ -184,7 +184,7 @@ theorem isReducible12_of_case1 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
       have hmx : S.ρ m' * (x : S.O) ∈ S.Xbar12 g :=
         (S.Xbar12 g).mul_mem (hXM ▸ ⟨m', rfl⟩) x.2
       have := orbit_mem_spanOrbitX12 (S := S) hmx
-      rwa [Subgroup.coe_mul, LinearEquiv.mul_apply] at this
+      rwa [Subgroup.coe_mul, mul_apply_eq_comp] at this
     | zero => rw [map_zero]; exact Submodule.zero_mem _
     | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
     | smul c x _ hx => rw [map_smul]; exact Submodule.smul_mem _ c hx

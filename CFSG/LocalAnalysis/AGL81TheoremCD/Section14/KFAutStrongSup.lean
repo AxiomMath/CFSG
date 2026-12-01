@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.InputsSec15
 import CFSG.GroupTheory.CoprimeNormalizerSup
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -29,7 +30,7 @@ theorem sup_inf_eq_of_inf_normalizer_le {X : Type*} [Group X] {F Y R : Subgroup 
   refine le_antisymm ?_ (le_inf le_sup_left hYF)
   intro g hg
   obtain ⟨y, hy, r, hr, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := Y) (K := R) hRY).mp hg.1
+    (Subgroup.mem_sup_of_right_le_normalizer_left (H := Y) (K := R) hRY).mp hg.1
   have hrF : r ∈ F := by
     have h := F.mul_mem (F.inv_mem (hYF hy)) hg.2
     simpa using h
@@ -61,11 +62,11 @@ theorem isStronglyPEmbedded_sup_subgroupOf {X : Type} [Group X] [Finite X] {p : 
     exact hpY.trans (Subgroup.card_dvd_of_le le_sup_left)
   · rintro g hg hpdvd
     obtain ⟨k, hkF, r, hrR, hgr⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := F) (K := R) hRF).mp g.2
+      (Subgroup.mem_sup_of_right_le_normalizer_left (H := F) (K := R) hRF).mp g.2
     have hkY : k ∉ Y := by
       intro hkY
       exact hg (Subgroup.mem_subgroupOf.mpr (by
-        rw [hgr]
+        rw [← hgr]
         exact (Y ⊔ R).mul_mem (Subgroup.mem_sup_left hkY) (Subgroup.mem_sup_right hrR)))
     obtain ⟨z, hzord⟩ := exists_prime_orderOf_dvd_card' p hpdvd
     let zA : ↥(F ⊔ R) := z

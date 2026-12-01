@@ -33,7 +33,7 @@ theorem not_conjTo_of_comm {B' : Subgroup X} (hB' : ∀ a ∈ B', ∀ b ∈ B', 
   have hA'C : A' ≤ centralizer ({t} : Set X) := by
     rintro _ ⟨a, ha, rfl⟩
     obtain ⟨q', hq', hq'e⟩ := htA
-    rw [mem_centralizer_singleton_iff, ← hq'e]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hq'e]
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hB' a ha q' hq']
   have hcard' : Nat.card A' = 64 := by

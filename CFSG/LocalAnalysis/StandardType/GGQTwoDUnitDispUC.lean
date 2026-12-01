@@ -182,7 +182,7 @@ private lemma qtwoDB36_wBsFun_mul_apply {m : ℕ} (βL : Additive ↥Bs ≃+ DVe
     qtwoDB36_wBsFun βL (w₁ * w₂) s = qtwoDB36_wBsFun βL w₁ (qtwoDB36_wBsFun βL w₂ s) := by
   apply Additive.ofMul.injective
   apply βL.injective
-  rw [qtwoDB36_wBsFun_apply, LinearEquiv.mul_apply, qtwoDB36_wBsFun_apply,
+  rw [qtwoDB36_wBsFun_apply, mul_apply_eq_comp, qtwoDB36_wBsFun_apply,
     qtwoDB36_wBsFun_apply]
 
 omit [Finite G] in

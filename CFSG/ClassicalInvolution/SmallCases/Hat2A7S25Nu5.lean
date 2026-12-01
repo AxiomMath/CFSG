@@ -76,7 +76,7 @@ theorem a7_false_of_swap_data (h11 : A7C25_11) (h : Hyp25T Ω K K' W S R R' z t 
   obtain ⟨c₀, hcac, hcz'⟩ := hcz
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have ht₀C : t₀ ∈ C := (hmemC t₀).mpr hsw.comm
   set N' : Subgroup G := C ⊓ Subgroup.normalizer (K : Set G) with hN'
   have hconjN : ∀ m ∈ N', t₀ * m * t₀ ∈ N' := by

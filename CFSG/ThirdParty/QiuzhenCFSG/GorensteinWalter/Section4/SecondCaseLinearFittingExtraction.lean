@@ -53,10 +53,10 @@ private theorem fittingSubgroupOf_isNilpotent_local
 private theorem divMaxPow_dvd_of_coprime_dvd
     (p m n : ℕ) (hcop : Nat.Coprime p m) (h : m ∣ n) :
     m ∣ n.divMaxPow p := by
-  have hdecomp := Nat.pow_padicValNat_mul_divMaxPow p n
+  have hdecomp := Nat.pow_multiplicity_mul_divMaxPow p n
   rw [← hdecomp] at h
-  have hcop' : Nat.Coprime m (p ^ padicValNat p n) :=
-    hcop.symm.pow_right (padicValNat p n)
+  have hcop' : Nat.Coprime m (p ^ multiplicity p n) :=
+    hcop.symm.pow_right (multiplicity p n)
   rw [mul_comm] at h
   exact hcop'.dvd_of_dvd_mul_right h
 

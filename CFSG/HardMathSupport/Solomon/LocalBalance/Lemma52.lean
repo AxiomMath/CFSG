@@ -14,6 +14,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 
 variable {G : Type} [Group G] [Finite G]
 
+omit [Finite G] in
 theorem glaPComponent_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) : L ≠ ⊥ := by
   intro hL
   have h3 := h.2.2.1
@@ -24,7 +25,8 @@ theorem glaPComponent_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem lemma52_of_input (h : Input19_2_4) : Lemma52 := by

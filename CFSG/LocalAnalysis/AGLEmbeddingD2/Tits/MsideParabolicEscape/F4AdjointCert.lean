@@ -78,7 +78,7 @@ theorem sub_one_lvec {f : Module.End R (RootModule Tag.F4 R)} {fIdx : List ℕ �
   have hneg : -lvec R L = lvec R L := by
     ext l
     rw [Finsupp.neg_apply, CharTwo.neg_eq]
-  rw [LinearMap.sub_apply, hf, Module.End.one_apply, sub_eq_add_neg, hneg, lvec_append, add_comm]
+  rw [LinearMap.sub_apply, hf, one_apply_eq_self, sub_eq_add_neg, hneg, lvec_append, add_comm]
 
 @[expose] def certOK (fIdx : List ℕ → List ℕ) (piv : List ℕ) (pre : List (List ℕ))
     (zs : List ℕ) : Bool :=

@@ -151,7 +151,7 @@ theorem normal_eq_bot_of_coprime_three_graphFixedRootGroup_id {k : Type} [Field 
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion, ← hmb]
       rfl
     rw [e]
-    have h := Subgroup.Normal.conj_mem inferInstance m hm (Subgroup.inclusion hBC ⟨b, hb⟩)⁻¹
+    have h := Subgroup.Normal.conj_mem m hm (Subgroup.inclusion hBC ⟨b, hb⟩)⁻¹
     rwa [inv_inv] at h
   have hdvd : Nat.card (graphFixedRootGroup TwistTag.D4 k τ.toRingHom) ∣
       Nat.card (graphFixedRootBorel TwistTag.D4 k τ.toRingHom) * Nat.card M := by

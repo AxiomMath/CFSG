@@ -305,8 +305,8 @@ theorem s16c11_case5_Delta_le (hK : Nat.card K = 4) {A : Subgroup (MulAut (VM K)
       omega
     have hmB : E3.mQuot A (Subgroup.zpowers (s16c11_case5_sa a)) = 1 := by
       unfold E3.mQuot
-      rw [hrelB]
-      exact padicValNat_self
+      rw [hrelB, Nat.padicValNat_def]
+      exact Nat.Prime.multiplicity_self
     have hfix : fixV (Subgroup.zpowers (s16c11_case5_sa a)) = fixV A :=
       hA.2.2.2 (Subgroup.zpowers (s16c11_case5_sa a)) hBA (by rw [hmB]; norm_num)
     have hZ : Multiplicative.ofAdd (s16c11_case5_Z a) ∈

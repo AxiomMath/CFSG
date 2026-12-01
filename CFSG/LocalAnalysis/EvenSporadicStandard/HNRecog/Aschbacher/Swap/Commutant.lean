@@ -101,22 +101,22 @@ theorem eq_one_of_commute_of_isometry (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) 
   have hn_apply : ∀ (i : ℕ) (z : V), n ((α ^ i) z) = ((α⁻¹) ^ i) (n z) := by
     intro i z
     have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e z) (hnαi i)
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hnn : ∀ z : V, n (n z) = z := by
     intro z
     have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e z) hn2
-    rw [LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     simpa only [LinearEquiv.one_eq_refl, LinearEquiv.refl_apply] using h
   have hnFp : ∀ x ∈ Fp, n x ∈ Fp := by
     intro x hx
     have h2 : ν₂ x ∈ Fm := (hE.nu₂_mem).1 x hx
     have h1 : ν₁ (ν₂ x) ∈ Fp := (hE.nu₁_mem).2 (ν₂ x) h2
-    rwa [hn_eq, LinearEquiv.mul_apply]
+    rwa [hn_eq, mul_apply_eq_comp]
   have huFp : ∀ x ∈ Fp, u x ∈ Fp := by
     intro x hx
     rw [hE.mem_plus] at hx ⊢
     have happ := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) (hu (a₀ ^ (5 - c), a₀))
-    simp only [LinearEquiv.mul_apply] at happ
+    simp only [mul_apply_eq_comp] at happ
     rw [← happ, hx]
   have h_comm_lm : (↑u : V →ₗ[ZMod 2] V) * γ = γ * (↑u : V →ₗ[ZMod 2] V) := by
     change (↑u : V →ₗ[ZMod 2] V) * (↑α : V →ₗ[ZMod 2] V)
@@ -169,7 +169,7 @@ theorem eq_one_of_commute_of_isometry (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) 
     | zero => intro x y; simp
     | succ i ih =>
         intro x y
-        rw [pow_succ', Module.End.mul_apply, hadjbase, ih, pow_succ, Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, hadjbase, ih, pow_succ, mul_apply_eq_comp]
   have hadjp : ∀ x y : V, B (pfun x) y = B x (ptilde y) := by
     intro x y
     rw [hpfun_apply x, hptilde_apply y]
@@ -201,7 +201,7 @@ theorem eq_one_of_commute_of_isometry (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) 
     have hnx : n x ∈ Fp := hnFp x hx
     have hu_nx : u (n x) = n (u x) := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e x) (hu (n₀, n₀))
-      simpa only [LinearEquiv.mul_apply] using h
+      simpa only [mul_apply_eq_comp] using h
     calc pfun (n x) = u (n x) := (hcf' (n x) hnx).symm
       _ = n (u x) := hu_nx
       _ = n (pfun x) := by rw [hcf' x hx]
@@ -239,13 +239,13 @@ theorem eq_one_of_commute_of_isometry (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) 
   have hcN : ∀ v ∈ Fp, N (γ v) = γ (N v) := by
     intro v _
     have hcomm := congrArg (fun f : V →ₗ[ZMod 2] V => f v) h_comm_lm
-    simp only [Module.End.mul_apply] at hcomm
-    simp only [N, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [mul_apply_eq_comp] at hcomm
+    simp only [N, LinearMap.sub_apply, one_apply_eq_self]
     rw [hcomm, map_sub]
   have hN2 : ∀ v ∈ Fp, N (N v) = 0 := by
     intro v hv
     have hvv : u (u v) = v := huu v hv
-    simp only [N, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [N, LinearMap.sub_apply, one_apply_eq_self]
     change u (u v - v) - (u v - v) = 0
     rw [map_sub, hvv]
     exact sub_sub_self_sub_self v (u v)
@@ -255,18 +255,18 @@ theorem eq_one_of_commute_of_isometry (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) 
     intro v hv
     have h := hNzero v hv
     have h2 : (↑u : V →ₗ[ZMod 2] V) v - v = 0 := by
-      simpa only [N, LinearMap.sub_apply, Module.End.one_apply] using h
+      simpa only [N, LinearMap.sub_apply, one_apply_eq_self] using h
     exact sub_eq_zero.mp h2
   have huFm_id : ∀ y ∈ Fm, u y = y := by
     intro y hy
     have hνy : ν₁ y ∈ Fp := (hE.nu₁_mem).2 y hy
     have hν2 : ν₁ (ν₁ y) = y := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e y) hν12
-      rw [LinearEquiv.mul_apply] at h
+      rw [mul_apply_eq_comp] at h
       simpa only [LinearEquiv.one_eq_refl, LinearEquiv.refl_apply] using h
     have huν : u (ν₁ y) = ν₁ (u y) := by
       have h := congrArg (fun e : V ≃ₗ[ZMod 2] V => e y) (hu (n₀, 1))
-      simpa only [LinearEquiv.mul_apply, ν₁] using h
+      simpa only [mul_apply_eq_comp, ν₁] using h
     have hfix : ν₁ (u y) = ν₁ y := by
       rw [← huν, huFp_id (ν₁ y) hνy]
     exact ν₁.injective hfix

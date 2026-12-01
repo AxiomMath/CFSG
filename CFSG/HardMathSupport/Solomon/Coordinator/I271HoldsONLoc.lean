@@ -90,9 +90,8 @@ theorem i271on_local {S : Type} [Group S] [Finite S] (q : GM →* S) (hq : Funct
             (MulEquiv.subgroupCongr range_actK))))
   have hHC : K.map q ≤ Subgroup.centralizer ({q a} : Set S) := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    have := Subgroup.mem_centralizer_singleton_iff.1 (hKC hk)
-    rw [this]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hKC hk)).map q)
   have hcomm_ker : ∀ m : GM, q m ∈ Subgroup.centralizer ({q a} : Set S) → ⁅m, a⁆ ∈ zpowers zG := by
     intro m hm
     rw [← hker, MonoidHom.mem_ker, map_commutatorElement]

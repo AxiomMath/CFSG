@@ -142,7 +142,7 @@ theorem eq_bot_of_central_two_quotient {H Q : Type*} [Group H] [Group Q] [Finite
     (by
       rintro _ ⟨y, hy, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hYC hy)])
+      exact (Subgroup.mem_centralizer_singleton_iff.1 (hYC hy)).map ψ)
     (by
       rintro b hb _ ⟨y, hy, rfl⟩
       obtain ⟨g, rfl⟩ := hψ b
@@ -186,8 +186,7 @@ theorem OddCoreProp.of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* 
     (by
       rintro _ ⟨k, hk, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hKC hk)])
+      exact (Subgroup.mem_centralizer_singleton_iff.1 (hKC hk)).map e)
     (by
       rintro g hg _ ⟨k, hk, rfl⟩
       have hg' : e.symm g ∈ Subgroup.centralizer ({y} : Set Q) := by

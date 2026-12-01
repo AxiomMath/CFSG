@@ -104,12 +104,12 @@ theorem exists_equiv_projectiveSL5 {G : Type} [Group G] {p f : ℕ}
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem derivedSeries_three_le_projectiveSL5 {k : Type*} [Field k] [Finite k] :
-    derivedSeries (MulAut (projectiveSL 5 k)) 3 ≤
+    Subgroup.derivedSeries (MulAut (projectiveSL 5 k)) 3 ≤
       (MulAut.conj : projectiveSL 5 k →* MulAut (projectiveSL 5 k)).range := by
   have hR := (automorphism_generation (K := k) (n := 5) (by norm_num)).1
   have h := (standard_outer_quotients (K := k) (n := 5)).2.2.2.2.2.2.2.2.2
   rw [hR] at h
-  simpa only [derivedSeries_succ, derivedSeries_zero] using h
+  simpa only [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero] using h
 
 theorem p211For_L5 :
     P211For fun G _ => ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ p ^ f % 4 = 3 ∧

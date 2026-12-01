@@ -40,7 +40,7 @@ theorem commSpace_mul_le {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   intro w hw
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hw
   have e : (x * y) v - v = ((x * y * x⁻¹) (x v) - x v) + (x v - v) := by
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
     abel
   rw [e]
   exact Submodule.add_mem_sup (sub_mem_commSpace _ _) (sub_mem_commSpace _ _)

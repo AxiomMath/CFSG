@@ -386,6 +386,8 @@ theorem kt_block {I : Subgroup G} (h : Sec12Hyp G p A c L E) (hEI : E ≤ I)
       have := congrArg (Subgroup.map I.subtype) hbot
       rwa [Subgroup.map_subgroupOf_eq_of_le hKI, Subgroup.map_bot] at this
     have : Subsingleton ↥(kZero p E t) := by rw [hbot']; infer_instance
+    have : Subsingleton (↥(kZero p E t) ⧸ Subgroup.center ↥(kZero p E t)) :=
+      Quot.Subsingleton
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact hab (Subsingleton.elim _ _)
   have key : ∀ j : R.ι, (autFixedInG E t).subgroupOf I ≤ R.hyp j →
@@ -527,7 +529,7 @@ theorem involution_eq_inv {H : Type*} [Group H] {R : Subgroup H} {p : ℕ} (hp :
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hcyc : IsCyclic ↥R := isCyclic_of_prime_card hcard
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top R).1 hcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq R).1 hcyc
   have hgR : g ∈ R := hg ▸ Subgroup.mem_zpowers g
   have hRg : ∀ r ∈ R, ∃ k : ℤ, g ^ k = r := by
     intro r hr

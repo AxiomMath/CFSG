@@ -63,8 +63,8 @@ theorem actA_conj_apply {g h : GL (Fin 6) K} (hg : (g : Matrix (Fin 6) (Fin 6) K
     A.act (g * h * g⁻¹) (A.act g x) = A.act g (A.act h x) := by
   have hgh : ((g * h : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 := by
     rw [Units.val_mul, Matrix.det_mul, hg, hh, one_mul]
-  rw [A.act_mul (g * h) g⁻¹ hgh (det_inv_eq_one hg), A.act_mul g h hg hh, Module.End.mul_apply,
-    Module.End.mul_apply, A.act_inv_act hg]
+  rw [A.act_mul (g * h) g⁻¹ hgh (det_inv_eq_one hg), A.act_mul g h hg hh, mul_apply_eq_comp,
+    mul_apply_eq_comp, A.act_inv_act hg]
 
 theorem Fix_map {g : GL (Fin 6) K} (hg : (g : Matrix (Fin 6) (Fin 6) K).det = 1)
     (W : Submodule K (Fin 6 → K)) :
@@ -143,7 +143,7 @@ theorem act_invol_fix [CharP K 2] {p : GL (Fin 6) K}
   have hx0 : (v₀ : V) ≠ 0 := fun h => hv₀ (Subtype.ext h)
   have hx : (v₀ : V) ∈ A.Fix W := v₀.2
   have h2 : A.act p (A.act p (v₀ : V)) = (v₀ : V) := by
-    rw [← Module.End.mul_apply, ← A.act_mul p p hp hp, hpp, A.act_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← A.act_mul p p hp hp, hpp, A.act_one, one_apply_eq_self]
   have h3 : (c * c) • (v₀ : V) = (v₀ : V) := by
     rw [hc _ hx, map_smul, hc _ hx, smul_smul] at h2
     exact h2
@@ -172,7 +172,7 @@ private theorem actB_fix_mul {W : Submodule K (Fin 6 → K)} {g h : GL (Fin 6) K
     (Hg : ∀ v ∈ A.Fix W, A.act g v = v) (Hh : ∀ v ∈ A.Fix W, A.act h v = v) :
     ∀ v ∈ A.Fix W, A.act (g * h) v = v := by
   intro v hv
-  rw [A.act_mul g h hg hh, Module.End.mul_apply, Hh v hv, Hg v hv]
+  rw [A.act_mul g h hg hh, mul_apply_eq_comp, Hh v hv, Hg v hv]
 
 private theorem actB_det_mul {g h : GL (Fin 6) K}
     (hg : (g : Matrix (Fin 6) (Fin 6) K).det = 1) (hh : (h : Matrix (Fin 6) (Fin 6) K).det = 1) :
@@ -201,7 +201,7 @@ private theorem actB_factor (d : Fin 6 → Kˣ) (hd : ∏ i, d i = 1) :
   funext i
   apply Units.ext
   fin_cases i <;> simp [cOn, Pi.mul_apply] <;> field_simp
-  all_goals linear_combination hK
+  linear_combination hK
 
 theorem exists_xi [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) :
     ∃ ξ : Kˣ →* Kˣ, ∀ c : Kˣ, ∀ v ∈ A.Fix (Wc K I0),
@@ -222,14 +222,14 @@ theorem exists_xi [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) :
     refine smul_left_injective K hne ?_
     show s (c * c') • v₀ = (s c * s c') • v₀
     rw [← hs (c * c') v₀ hv₀, hcOn c c', dg_mul, A.act_mul _ _ (hdet c) (hdet c'),
-      Module.End.mul_apply, hs c' v₀ hv₀, map_smul, hs c v₀ hv₀, smul_smul, mul_comm]
+      mul_apply_eq_comp, hs c' v₀ hv₀, map_smul, hs c v₀ hv₀, smul_smul, mul_comm]
   have hs1 : s 1 = 1 := by
     have h1 := hs 1 v₀ hv₀
     have hc1 : cOn 0 3 (1 : Kˣ) = 1 := by
       funext i
       simp only [cOn, Pi.one_apply]
       split_ifs <;> simp
-    rw [hc1, dg_one, A.act_one, Module.End.one_apply] at h1
+    rw [hc1, dg_one, A.act_one, one_apply_eq_self] at h1
     refine smul_left_injective K hne ?_
     show s 1 • v₀ = (1 : K) • v₀
     rw [one_smul]
@@ -300,7 +300,7 @@ theorem weight_I0 [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {ξ : Kˣ �
   have q12 := actB_fix_mul A d1 d2 q1 q2
   have q123 := actB_fix_mul A d12 d3 q12 q3
   have q1234 := actB_fix_mul A d123 d4 q123 q4
-  rw [hdg, A.act_mul _ _ dP dQ, Module.End.mul_apply, q1234 v hv]
+  rw [hdg, A.act_mul _ _ dP dQ, mul_apply_eq_comp, q1234 v hv]
   exact hξ _ v hv
 
 theorem weight_I [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {ξ : Kˣ →* Kˣ}
@@ -338,8 +338,8 @@ theorem weight_I [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {ξ : Kˣ �
       Finset.prod_insert (show (1 : Fin 6) ∉ ({2} : Finset (Fin 6)) by decide),
       Finset.prod_singleton, mul_assoc]
   have e1 : A.act (dg d) (A.act (pm K σ) w) = A.act (dg d * pm K σ) w := by
-    rw [A.act_mul _ _ hdetd hdetp, Module.End.mul_apply]
-  rw [e1, key, A.act_mul _ _ hdetp hdetF, Module.End.mul_apply,
+    rw [A.act_mul _ _ hdetd hdetp, mul_apply_eq_comp]
+  rw [e1, key, A.act_mul _ _ hdetp hdetF, mul_apply_eq_comp,
     weight_I0 A h0 hξ F hFprod w hw, map_smul, hsum]
 
 end SLAct

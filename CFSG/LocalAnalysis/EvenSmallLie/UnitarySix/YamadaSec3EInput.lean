@@ -157,7 +157,7 @@ theorem centralizer_z_le (e : L ≃* T46) :
   rintro x ⟨hxL, hxz⟩
   obtain ⟨g, rfl⟩ := exists_iotaG (e := e) hxL
   have hc : (g : Equiv.Perm (Fin 693)) * gP 14 = gP 14 * g := by
-    have h1 := mem_centralizer_singleton_iff.1 hxz
+    have h1 := (mem_centralizer_singleton_iff.1 hxz).eq
     rw [show (sec3DData e t).z = iotaG e (tw [14] (by decide)) from gw_eq [14] (by decide),
       ← map_mul, ← map_mul] at h1
     have h2 := congrArg Subtype.val (iotaG_injective h1)

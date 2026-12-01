@@ -35,7 +35,7 @@ private theorem card_modEq_fixedSubmodule_of_pow_five {V : Type} [AddCommGroup V
     rw [pow_one]
     funext v
     change T^[5] v = v
-    rw [← Module.End.pow_apply T 5 v, hT, Module.End.one_apply]
+    rw [← pow_apply_eq_iterate T 5 v, hT, one_apply_eq_self]
   have hmod := Equiv.Perm.card_fixedPoints_modEq (α := V) (f := g) (p := 5) (n := 1) hg
   have hFmem : ∀ v : V, v ∈ LinearMap.ker (T - 1) ↔ T v = v := by
     intro v
@@ -203,7 +203,7 @@ private theorem four_le_finrank_invariants {B V : Type} [Group B] [Finite B] [Ad
     rw [CFSG.SolvableHall.mem_invariants_comp_subtype] at hw ⊢
     intro d hd
     have hbw : ρ d (ρ b w) = ρ b (ρ d w) := by
-      rw [← Module.End.mul_apply, ← map_mul, hcomm d b, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hcomm d b, map_mul, mul_apply_eq_comp]
     rw [hbw, hw d hd]
   let T : ↥(Representation.invariants (ρ.comp D.subtype)) →ₗ[ZMod 2]
       ↥(Representation.invariants (ρ.comp D.subtype)) := (ρ b).restrict hWinv
@@ -224,7 +224,7 @@ private theorem four_le_finrank_invariants {B V : Type} [Group B] [Finite B] [Ad
   · apply LinearMap.ext
     intro w
     apply Subtype.ext
-    rw [Module.End.pow_apply, hTiter 5 w, ← Module.End.pow_apply, hb5]
+    rw [pow_apply_eq_iterate, hTiter 5 w, ← pow_apply_eq_iterate, hb5]
     simp
   · intro hT1
     obtain ⟨v, hv, hbv⟩ := hbv
@@ -257,7 +257,7 @@ private theorem kernelRep_exists {B V : Type} [Group B] [Finite B] [AddCommGroup
             map_mul' := by
               intro a c
               ext x
-              simp [map_mul, Module.End.mul_apply] }, ?_⟩
+              simp [map_mul] }, ?_⟩
   intro c u
   rfl
 

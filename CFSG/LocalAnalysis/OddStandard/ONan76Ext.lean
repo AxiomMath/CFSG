@@ -351,7 +351,7 @@ theorem VK : V ≤ K := hX.VS.trans hX.SK
 
 omit hX in
 theorem mem_H {h : G} : h ∈ 𝐇 ↔ h ∈ W ∧ h * j = j * h := by
-  rw [mem_inf, mem_centralizer_singleton_iff]
+  rw [mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem H_le_V : 𝐇 ≤ V := fun _ hh => ((hX.mem_W _).1 (mem_inf.1 hh).1).1
 

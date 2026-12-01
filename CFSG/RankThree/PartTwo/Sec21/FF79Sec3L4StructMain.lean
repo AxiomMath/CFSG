@@ -18,6 +18,7 @@ theorem K_le_apFix : K ≤ apFix β (layer H) := fun k hk => ⟨K_le_L hd hk, hd
 
 theorem ap_K_comp : IsComponent (K.subgroupOf (apFix β (layer H))) := by
   obtain ⟨e⟩ := hd.K_a5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hq : IsQuasisimple (alternatingGroup (Fin 5)) :=
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup alt5_nonab).1
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv

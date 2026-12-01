@@ -107,7 +107,8 @@ theorem isCharacteristicP_centralizer_projectiveSL {f n : ℕ} (hf : 1 ≤ f) (h
     exact ⟨A, rfl, commute_of_proj_commute hs (mem_centralizer_singleton_iff.mp hc)⟩
   have hQC : Q ≤ centralizer ({proj n k s} : Set (projectiveSL n k)) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, commute_of_mem_flagKernel hs hu]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      commute_of_mem_flagKernel hs hu]
   have hQp : IsPGroup 2 Q := isPGroup_flagKernel.map (proj n k)
   have hnorm : ∀ c ∈ centralizer ({proj n k s} : Set (projectiveSL n k)), ∀ q ∈ Q,
       c * q * c⁻¹ ∈ Q := by
@@ -184,7 +185,8 @@ theorem isCharacteristicP_centralizer_statedSp {f r : ℕ} (hf : 1 ≤ f) (hr : 
     exact mem_centralizer_singleton_iff.mp hc
   have hQC : Q ≤ centralizer ({proj r k s} : Set (StatedProj (StatedSp r k))) := by
     rintro _ ⟨h, hh, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, commute_of_mem_flagKernel hs hh]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      commute_of_mem_flagKernel hs hh]
   have hQp : IsPGroup 2 Q := hRp.map (proj r k)
   have hconjR : ∀ g : StatedSp r k, g * s = s * g → ∀ h ∈ R, g * h * g⁻¹ ∈ R := by
     intro g hgs h hh

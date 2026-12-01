@@ -107,7 +107,7 @@ private theorem ggA6_SU_core_shape_aux {E : Type} [Field E] [Finite E] [CharP E 
     intro c
     refine le_inf (hS.1 c) ?_
     rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
-    exact (Subgroup.commutator_mono le_top le_top).trans (Abelianization.commutator_subset_ker _)
+    exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 : LayerCores.IsCoreFamily
       (adjCent P hadj ⊓ (Matrix.GeneralLinearGroup.det).ker) S := hS.mono inf_le_left hSdet
   have hunit : ∀ g : GL (Fin n) E, g ∈ unitaryOf hadj ↔

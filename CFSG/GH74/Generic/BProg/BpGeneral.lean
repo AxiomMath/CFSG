@@ -55,9 +55,7 @@ variable {X : Type} [Group X]
     ↥(centralizer ({d} : Set X)) →* ↥(centralizer ({QuotientGroup.mk' O d} : Set (X ⧸ O))) :=
   ((QuotientGroup.mk' O).comp (centralizer ({d} : Set X)).subtype).codRestrict _ (fun c => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-    rw [← map_mul, ← map_mul, h])
+    exact (Subgroup.mem_centralizer_singleton_iff.1 c.2).map (QuotientGroup.mk' O))
 
 theorem cenQuot_surjective [Finite X] (O : Subgroup X) [O.Normal]
     (hO : Nat.Coprime 2 (Nat.card O)) {d : X} (hd : d * d = 1) :

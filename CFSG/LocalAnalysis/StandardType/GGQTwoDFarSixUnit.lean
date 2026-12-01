@@ -56,7 +56,7 @@ theorem dEvenStab_zero_le_closure_nodes {n : ℕ} (hn : 4 ≤ n) :
       obtain ⟨u, hu⟩ := (e₁.trans (dLiftEquiv n)).surjective ⟨w, hw⟩
       exact ⟨u, congrArg Subtype.val hu⟩
   rw [← hrange, MonoidHom.range_eq_map,
-    ← (ggCoxeterMatrixD n).toCoxeterSystem.subgroup_closure_range_simple, MonoidHom.map_closure]
+    ← (ggCoxeterMatrixD n).toCoxeterSystem.subgroupClosure_range_simple, MonoidHom.map_closure]
   refine Subgroup.closure_mono ?_
   rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
   refine ⟨t.succ, Fin.succ_ne_zero t, ?_⟩
@@ -151,7 +151,7 @@ theorem qtwoFar_dEvenStab_le_of_frame {L Bs X : Subgroup G} {𝒦 : Finset (Subg
   have hconj : W₀⁻¹ * w * W₀ ∈ dEvenStab (n + 1) (dBasis (n + 1) 0) := by
     refine ⟨mul_mem (mul_mem (inv_mem hW₀mem) hw.1) hW₀mem, ?_⟩
     change W₀⁻¹ (w (W₀ (dBasis (n + 1) 0))) = dBasis (n + 1) 0
-    rw [hact 0, map_smul, hw2, ← hact 0, ← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [hact 0, map_smul, hw2, ← hact 0, ← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   obtain ⟨h, hh, hhw⟩ := hcl (dEvenStab_zero_le_closure_nodes hn hconj)
   have hhw' : W₀⁻¹ * h * W₀ = W₀⁻¹ * w * W₀ := by

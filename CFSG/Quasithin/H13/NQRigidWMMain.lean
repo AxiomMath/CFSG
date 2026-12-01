@@ -306,7 +306,7 @@ theorem fix_of_perfect {K : Subgroup (MulAut V)} (hKp : Group.IsPerfect ↥K) {W
         rw [h2, h1]
         rw [mul_comm ((a : MulAut V) w * w⁻¹)]
         group }
-  have hker : commutator ↥K ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥K ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hKp.commutator_eq_top] at hker
   have h1 : (⟨k, hk⟩ : ↥K) ∈ f.ker := hker (mem_top _)
   have h2 := congrArg Subtype.val (MonoidHom.mem_ker.mp h1)

@@ -82,9 +82,9 @@ theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {G : ι → Type*
   intro x hx
   rw [Subgroup.mem_bot]
   funext i
-  have h1 : x i ∈ derivedSeries (G i) (Finset.univ.sup n) :=
-    map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) _ ⟨x, hx, rfl⟩
-  have h2 := derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i)) h1
+  have h1 : x i ∈ Subgroup.derivedSeries (G i) (Finset.univ.sup n) :=
+    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) _ ⟨x, hx, rfl⟩
+  have h2 := Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i)) h1
   rw [hn i] at h2
   exact Subgroup.mem_bot.1 h2
 
@@ -248,7 +248,7 @@ theorem isSolvable_quotient_layer_of_card_components_le
   have : Group.IsSolvable (∀ K : {K : Subgroup X // IsComponentOf K ⊤}, Outer K.1) :=
     isSolvable_pi_of_finite_index
   let Ψ : π.ker →* ∀ K : {K : Subgroup X // IsComponentOf K ⊤}, Outer K.1 :=
-    _root_.MonoidHom.pi fun K => (QuotientGroup.mk' (inner K.1)).comp
+    MonoidHom.pi fun K => (QuotientGroup.mk' (inner K.1)).comp
       (K.1.normalizerMonoidHom.comp (Subgroup.inclusion (hker K.1 K.2)))
   have : (CFSG.layer X).Normal := layer_normal
   refine isSolvable_quotient_of_ker_le π Ψ (CFSG.layer X) hEker fun y hy => ?_

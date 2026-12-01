@@ -85,8 +85,8 @@ theorem nonResidual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {g
     have hz2 : z ^ 2 = invS p (gEnd gh 1) ^ 2 * (gEnd gh 1 - 1) ^ 2 := by
       rw [hzdef, zEnd, zOf, hc.mul_pow, (hc.pow_pow 2 2).eq]
     have h0 : (z ^ 2) w₀ = 0 := by
-      rw [hz2, Module.End.mul_apply, hG', hw₀, map_zero]
-    simpa [pow_two, Module.End.mul_apply] using h0
+      rw [hz2, mul_apply_eq_comp, hG', hw₀, map_zero]
+    simpa [pow_two, mul_apply_eq_comp] using h0
   obtain ⟨w, hzzw, hzw, hQw⟩ : ∃ w, z (z w) = 0 ∧ z w ≠ 0 ∧ Q₈ w ≠ 0 := by
     by_cases h0 : z w₀ = 0
     · obtain ⟨a, ha0, hza, w₁, rfl⟩ := exists_W hzp hz0

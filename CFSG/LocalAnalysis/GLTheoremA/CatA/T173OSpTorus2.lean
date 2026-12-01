@@ -139,7 +139,7 @@ omit [Finite F] [CharP F 2] in
 theorem isMonomial_mul {g h : ↥(StatedSp ℓ F)} {τ σ : Equiv.Perm (Fin ℓ ⊕ Fin ℓ)}
     (hg : IsMonomial g τ) (hh : IsMonomial h σ) : IsMonomial (g * h) (τ * σ) := by
   intro b
-  rw [spEnd_mul, Module.End.mul_apply, hh, hg]
+  rw [spEnd_mul, mul_apply_eq_comp, hh, hg]
   rfl
 
 omit [Finite F] [CharP F 2] in
@@ -258,9 +258,9 @@ theorem coordSpan_image_invariant {K : Subgroup ↥(StatedSp ℓ F)}
   · have hw₀' : w₀ ∈ W := by rwa [hW]
     simpa [inv_inv, hW] using hWK g⁻¹ (inv_mem hgN) k hk w₀ hw₀' 
   · calc spEnd g (spEnd (g⁻¹ * k * g) w₀)
-        = spEnd (g * (g⁻¹ * k * g)) w₀ := by rw [← Module.End.mul_apply, ← spEnd_mul]
+        = spEnd (g * (g⁻¹ * k * g)) w₀ := by rw [← mul_apply_eq_comp, ← spEnd_mul]
       _ = spEnd (k * g) w₀ := by rw [show g * (g⁻¹ * k * g) = k * g by group]
-      _ = spEnd k (spEnd g w₀) := by rw [spEnd_mul, Module.End.mul_apply]
+      _ = spEnd k (spEnd g w₀) := by rw [spEnd_mul, mul_apply_eq_comp]
 
 theorem CommutesPar.mul {τ σ : Equiv.Perm (Fin ℓ ⊕ Fin ℓ)} (hτ : CommutesPar τ)
     (hσ : CommutesPar σ) : CommutesPar (τ * σ) := by

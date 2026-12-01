@@ -30,7 +30,7 @@ theorem star_mixed (hSch : LBalance.SchreierSections Γ) {D : Subgroup Γ} {b c 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M := Subgroup.centralizer ({b * c} : Set Γ) with hM
   have hcM : c ∈ M := by
-    rw [hM, Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, ← hbc]
+    rw [hM, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_assoc, ← hbc]
   have hDM : D ≤ M := by
     intro d hd
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hDb hd)

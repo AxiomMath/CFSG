@@ -24,14 +24,17 @@ theorem eq_top_of_index_le_four {L : Type*} [Group L] [Finite L] [Group.IsPerfec
   have hsolv : Group.IsSolvable (Equiv.Perm (L ⧸ H)) := Equiv.Perm.isSolvable hcard
   let φ : L →* Equiv.Perm (L ⧸ H) := MulAction.toPermHom L (L ⧸ H)
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have h1 : (derivedSeries L n).map φ ≤ derivedSeries (Equiv.Perm (L ⧸ H)) n :=
-    map_derivedSeries_le_derivedSeries φ n
+  have h1 : (Subgroup.derivedSeries L n).map φ ≤
+      Subgroup.derivedSeries (Equiv.Perm (L ⧸ H)) n :=
+    Subgroup.map_derivedSeries_le_derivedSeries φ n
   rw [Group.IsPerfect.derivedSeries_eq_top, hn] at h1
+  have htop : ∀ g : L, φ g = 1 := by
+    intro g
+    have : φ g ∈ Subgroup.map φ (⊤ : Subgroup L) := ⟨g, Subgroup.mem_top g, rfl⟩
+    exact Subgroup.mem_bot.mp (h1 this)
   rw [eq_top_iff]
   intro g _
-  have hg : φ g = 1 := by
-    have : φ g ∈ (⊤ : Subgroup L).map φ := ⟨g, Subgroup.mem_top g, rfl⟩
-    exact Subgroup.mem_bot.mp (h1 this)
+  have hg : φ g = 1 := htop g
   have h2 : g • (((1 : L) : L ⧸ H)) = ((1 : L) : L ⧸ H) := by
     have := congrArg (fun π : Equiv.Perm (L ⧸ H) => π (((1 : L) : L ⧸ H))) hg
     simpa [φ] using this

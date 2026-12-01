@@ -106,7 +106,7 @@ noncomputable def centralizerEquivOfMulEquiv
       have hx :=
         Subgroup.mem_centralizer_singleton_iff.mp
           x.prop
-      simpa only [map_mul] using congrArg e hx⟩
+      simpa only [map_mul, Commute, SemiconjBy] using congrArg e hx⟩
   invFun x :=
     ⟨e.symm x.1, by
       apply
@@ -114,7 +114,7 @@ noncomputable def centralizerEquivOfMulEquiv
       have hx :=
         Subgroup.mem_centralizer_singleton_iff.mp
           x.prop
-      simpa only [map_mul, e.symm_apply_apply] using
+      simpa only [map_mul, e.symm_apply_apply, Commute, SemiconjBy] using
         congrArg e.symm hx⟩
   left_inv x := by
     apply Subtype.ext

@@ -144,7 +144,7 @@ theorem kx_pow (n : ℕ) (y : Fin 2 → K) :
     X.kx ((X.T₁ ^ n) y) = (X.x : Matrix (Fin 2) (Fin 2) K) ^ n * X.kx y := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', Module.End.mul_apply, kx_T₁, ih, ← Matrix.mul_assoc, ← pow_succ']
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, kx_T₁, ih, ← Matrix.mul_assoc, ← pow_succ']
 
 @[expose] def m : ℕ := (X.p + 1) / 2
 
@@ -396,7 +396,7 @@ theorem T₁_qM (y : Fin 2 → K) : X.C₂.qM (X.T₁ y) = X.C₂.qM y := by
 theorem T₁_pow_p : X.T₁ ^ X.p = 1 := by
   refine LinearMap.ext fun z => X.kx_injective ?_
   rw [kx_pow, ← Matrix.SpecialLinearGroup.coe_pow, X.hxp, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.one_mul, Module.End.one_apply]
+    Matrix.one_mul, one_apply_eq_self]
 
 theorem g₂_mem : X.g₂ ∈ TauCeti.QuadraticMap.orthogonalGroup (quadOdd 3 K) :=
   X.C₂.blkEquivOf_mem_orthogonalGroup _ _ _ _ X.T₁_qM
@@ -544,13 +544,13 @@ theorem sigma_mul_g₁ : X.σ * X.g₁ = X.g₁ * X.σ := by
   obtain ⟨w, r, hr, rfl⟩ := X.exists_decomp v
   have hg₁r : X.D.m (X.g₁ r) = 0 :=
     X.D_m_map_eq_zero X.g₁_mem X.g₁_ι_one X.g₁_ι_x X.g₁_zv X.g₁_v₂ hr
-  simp only [LinearEquiv.mul_apply, map_add, g₁_D_ι, σ_D_ι, X.σ_fix hg₁r, X.σ_fix hr]
+  simp only [mul_apply_eq_comp, map_add, g₁_D_ι, σ_D_ι, X.σ_fix hg₁r, X.σ_fix hr]
 
 theorem sigma_mul_g₀ : X.σ * X.g₀ = X.g₂ * X.σ := by
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨w, r, hr, rfl⟩ := X.exists_decomp v
   have hr2 : X.C₂.m r = 0 := ((X.D_m_eq_zero_iff r).mp hr).2
-  simp only [LinearEquiv.mul_apply, map_add, g₀_D_ι, X.g₀_fix_D hr, σ_D_ι, X.σ_fix hr, g₂_D_ι,
+  simp only [mul_apply_eq_comp, map_add, g₀_D_ι, X.g₀_fix_D hr, σ_D_ι, X.σ_fix hr, g₂_D_ι,
     X.g₂_fix hr2]
   rfl
 
@@ -562,7 +562,7 @@ theorem indep_master {i j k : ℤ} (h : (mB K).sand (X.x ^ i, X.x ^ j) * X.g₂ 
   have hk : (X.p : ℤ) ∣ k := by
     refine dvd_of_zpow_apply X.hp X.g₂_pow X.g₂_zv_ne ?_
     have := DFunLike.congr_fun h' (zv K)
-    rw [LinearEquiv.mul_apply, (mB K).sand_of_m_eq_zero _ mB_m_zv] at this
+    rw [mul_apply_eq_comp, (mB K).sand_of_m_eq_zero _ mB_m_zv] at this
     exact this
   have hg₂k : X.g₂ ^ k = 1 := by
     obtain ⟨t, rfl⟩ := hk
@@ -572,7 +572,7 @@ theorem indep_master {i j k : ℤ} (h : (mB K).sand (X.x ^ i, X.x ^ j) * X.g₂ 
       (↑(X.x ^ i) : Matrix (Fin 2) (Fin 2) K) * M * (↑(X.x ^ j)⁻¹ : Matrix (Fin 2) (Fin 2) K) =
         M := fun M => by
     have := DFunLike.congr_fun h ((mB K).ι M)
-    rw [(mB K).sand_ι, LinearEquiv.coe_one, id_eq] at this
+    rw [(mB K).sand_ι, FunLike.coe_one_eq_id, id_eq] at this
     exact mB_ι_injective this
   have hij : X.x ^ i = X.x ^ j := by
     have h1 := hM 1

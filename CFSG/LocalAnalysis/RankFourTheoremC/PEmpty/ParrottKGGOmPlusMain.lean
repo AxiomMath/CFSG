@@ -50,7 +50,7 @@ theorem kgConcl_coordinatePlus {F : Type} [Field F] [Finite F] [CharP F 2] {n f 
         rw [← hA2]
         exact hAQ v
     have hAA : A * A = 1 := LinearEquiv.ext fun v => by
-      rw [LinearEquiv.mul_apply, ← hA2, ← hA2]
+      rw [mul_apply_eq_comp, ← hA2, ← hA2]
       exact hAA' v
     have hAT : ∀ v, A (T v) = T (A v) := fun v => by
       rw [← hA2, ← hA2]

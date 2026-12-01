@@ -24,7 +24,7 @@ theorem normal_eq_top_of_cover {K : Subgroup M} {z : M} (reps : List M)
       intro c hc y hy
       obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
       exact Subgroup.mem_map.mpr
-        ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, Subgroup.Normal.conj_mem inferInstance _ hy' _, by simp⟩
+        ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, (inferInstance : N.Normal).conj_mem _ hy' _, by simp⟩
     have hxN' : (x : M) ∈ N' := Subgroup.mem_map.mpr ⟨x, hxN, rfl⟩
     have hrN' : r ∈ N' := by
       have := hN'n c⁻¹ (K.inv_mem hc) _ hxN'

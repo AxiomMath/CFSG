@@ -19,13 +19,13 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
   carrier := {g | IsIsom F g ∧ g e = e ∧ ∀ v, F v e = 0 → ∃ c : K, g v = v + c • e}
   mul_mem' := by
     rintro a b ⟨ha1, ha2, ha3⟩ ⟨hb1, hb2, hb3⟩
-    refine ⟨fun x y => by simp only [LinearEquiv.mul_apply]; rw [ha1, hb1], ?_, ?_⟩
-    · simp only [LinearEquiv.mul_apply]; rw [hb2, ha2]
+    refine ⟨fun x y => by simp only [mul_apply_eq_comp]; rw [ha1, hb1], ?_, ?_⟩
+    · simp only [mul_apply_eq_comp]; rw [hb2, ha2]
     · intro v hv
       obtain ⟨c, hc⟩ := hb3 v hv
       obtain ⟨d, hd⟩ := ha3 v hv
       refine ⟨c + d, ?_⟩
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hc, map_add, map_smul, ha2, hd, add_smul]
       abel
   one_mem' := ⟨fun x y => rfl, rfl, fun v _ => ⟨0, by simp⟩⟩
@@ -57,7 +57,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
 @[expose] def orthSubgroup (Qf : QuadraticForm K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ v, Qf (g v) = Qf v}
   mul_mem' := fun {a b} ha hb v => by
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [ha, hb]
   one_mem' := fun v => rfl
   inv_mem' := fun {g} hg v => by
@@ -69,7 +69,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
 @[expose] def sympSubgroup (F : LinearMap.BilinForm K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | IsIsom F g}
   mul_mem' := fun {a b} ha hb x y => by
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [ha, hb]
   one_mem' := fun x y => rfl
   inv_mem' := fun {g} hg x y => by

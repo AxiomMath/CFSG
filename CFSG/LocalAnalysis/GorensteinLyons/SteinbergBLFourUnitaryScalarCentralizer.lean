@@ -310,7 +310,7 @@ theorem four_element_special_unitary_binary_scalar_centralizer {F : Type*} [Fiel
       · rw [mem_sesqSpecialUnitaryGroup, mem_sesqUnitaryGroup, hgs, LinearMap.det_smul,
           LinearMap.det_id, mul_one]
         exact ⟨fun x y => smul_isometry hs0 x y, hsd⟩
-      · simp only [Units.val_mul, Module.End.mul_apply, hgs, LinearMap.smul_apply,
+      · simp only [Units.val_mul, mul_apply_eq_comp, hgs, LinearMap.smul_apply,
           LinearMap.id_apply, map_smul]
   refine ⟨hEnd, fun φ => ⟨fun hφ => ?_, ?_⟩, hZ, ?_⟩
   · obtain ⟨s, hs⟩ := (hEnd φ.toAddMonoidHom).1 hφ

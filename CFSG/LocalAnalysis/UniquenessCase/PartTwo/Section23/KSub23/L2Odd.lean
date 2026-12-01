@@ -45,7 +45,7 @@ theorem eq_bot_or_isSimpleGroup_of_isL2Odd {S : Type} [Group S]
       exact ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).isSimpleGroup_congr.mpr
         hSsimple
     · obtain ⟨e⟩ := hAlt
-      exact e.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+      exact e.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KS23
 

@@ -152,7 +152,8 @@ theorem perfect_commute_diag (σ : K ≃+* K) (hσσ : ∀ x, σ (σ x) = x) (hK
   apply hXn
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
-  have : (⟨x, hx⟩ : ↥X) = 1 := Subsingleton.elim _ _
+  have : (⟨x, hx⟩ : ↥X) = 1 :=
+    (Group.IsPerfect.subsingleton_of_isMulCommutative (G := ↥X)).elim _ _
   exact congrArg Subtype.val this
 
 end CFSG.RankThree.PartOne.U4F

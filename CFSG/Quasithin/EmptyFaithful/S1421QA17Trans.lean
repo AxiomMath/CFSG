@@ -39,10 +39,11 @@ theorem map_subgroupOf_centralizer (hψ : Function.Injective ψ) (A : Subgroup G
   · rintro ⟨x, ⟨hxA, hxc⟩, rfl⟩
     refine ⟨⟨x, hxA, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have hxj : x * j = j * x := Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxc)
+    show ψ x * ψ j = ψ j * ψ x
     rw [← map_mul, ← map_mul, hxj]
   · rintro ⟨⟨x, hxA, rfl⟩, hc⟩
     refine ⟨x, ⟨hxA, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, rfl⟩
-    have h1 := Subgroup.mem_centralizer_singleton_iff.mp hc
+    have h1 : ψ x * ψ j = ψ j * ψ x := Subgroup.mem_centralizer_singleton_iff.mp hc
     rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (hψ h1)
 
@@ -146,7 +147,9 @@ theorem false_of_residual (hR : AutJ2OuterInvolution) (hnc : ∃ a b : G, a * b 
     have hle : (P.subgroupOf Mc).map ψ ≤ Subgroup.centralizer ({jY} : Set Y) := by
       rintro _ ⟨x, hx, rfl⟩
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      rw [← hj', ← map_mul, ← map_mul]
+      rw [← hj']
+      show ψ x * ψ j' = ψ j' * ψ x
+      rw [← map_mul, ← map_mul]
       refine congrArg ψ (Subtype.ext ?_)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hPj hx)
     have h32 := hP _ hle (hP2'.map ψ)

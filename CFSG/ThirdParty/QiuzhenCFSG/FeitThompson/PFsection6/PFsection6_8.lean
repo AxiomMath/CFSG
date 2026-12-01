@@ -167,7 +167,7 @@ public theorem theorem_6_8_subgroupInKernel_commutator_of_irreducible_degree_one
   let lam : G →* ℂˣ := theorem_6_8_linearCharacterOfFinOneRepresentation ρ
   intro a
   have hlam : lam (a : G) = 1 :=
-    Abelianization.commutator_subset_ker lam a.2
+    Group.Abelianization.commutator_le_ker lam a.2
   have hchar : ρ.character (a : G) = 1 := by
     have hcoe := congrArg (fun z : ℂˣ => (z : ℂ)) hlam
     simpa [lam, theorem_6_8_linearCharacterOfFinOneRepresentation] using hcoe
@@ -2541,7 +2541,7 @@ theorem theorem_6_8_constantCentralizerOrderOnNonidentity_of_prime_card
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hcomm : Commute x (z1 : L) := hxcomm
       subst z2
-      simpa using (Commute.zpow_right hcomm n).eq
+      exact Commute.zpow_right hcomm n
     · intro hx
       rcases Subgroup.mem_zpowers_iff.mp hz1pow with ⟨n, hn⟩
       rw [Section2.centralizerIn, Section2.elementCentralizer] at hx ⊢
@@ -2554,7 +2554,7 @@ theorem theorem_6_8_constantCentralizerOrderOnNonidentity_of_prime_card
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hcomm : Commute x (z2 : L) := hxcomm
       subst z1
-      simpa using (Commute.zpow_right hcomm n).eq
+      exact Commute.zpow_right hcomm n
   rw [hcent_eq]
 
 
@@ -6857,7 +6857,8 @@ public theorem theorem_6_8_frobenius_complement_centralizerIn_eq_bot
     have hcCent : (c : L) ∈ Section2.centralizerIn K (rR : L) := by
       refine ⟨c.2, ?_⟩
       change (c : L) ∈ Subgroup.centralizer ({(rR : L)} : Set L)
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [c, rR] using hcomm)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        (show Commute ((b : L)⁻¹ * (a : L)) r from hcomm)
     have hcBot : (c : L) ∈ (⊥ : Subgroup L) := by
       simpa [hcent rR hrne] using hcCent
     have hc_eq : (c : L) = 1 := by simpa using hcBot
@@ -6879,9 +6880,8 @@ public theorem theorem_6_8_frobenius_complement_centralizerIn_eq_bot
   rw [Subgroup.eq_bot_iff_forall]
   intro y hy
   rcases hy with ⟨hyK, hycent⟩
-  have hycomm : y * x = x * y := by
-    simpa [Section2.elementCentralizer] using
-      Subgroup.mem_centralizer_singleton_iff.mp hycent
+  have hycomm : y * x = x * y :=
+    (Subgroup.mem_centralizer_singleton_iff.mp hycent).eq
   let z : K := ⟨(a : L)⁻¹ * y * (a : L), by
     simpa using (inferInstance : K.Normal).conj_mem y hyK (a : L)⁻¹⟩
   have hzComm : (z : L) * r = r * (z : L) := by
@@ -6897,7 +6897,8 @@ public theorem theorem_6_8_frobenius_complement_centralizerIn_eq_bot
   have hzCent : (z : L) ∈ Section2.centralizerIn K (rR : L) := by
     refine ⟨z.2, ?_⟩
     change (z : L) ∈ Subgroup.centralizer ({(rR : L)} : Set L)
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [rR] using hzComm)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      (show Commute (z : L) r from hzComm)
   have hzBot : (z : L) ∈ (⊥ : Subgroup L) := by
     simpa [hcent rR hrne] using hzCent
   have hz_eq : (z : L) = 1 := by simpa using hzBot
@@ -6930,9 +6931,8 @@ public theorem theorem_6_8_frobeniusWithKernel_centralizerIn_eq_bot_of_not_mem
     refine ⟨?_, ?_⟩
     · simpa [Hloc, yL, Subgroup.mem_subgroupOf] using hyH
     · change yL ∈ Subgroup.centralizer ({xL} : Set L0)
-      have hycomm : y * x = x * y := by
-        simpa [Section2.elementCentralizer] using
-          Subgroup.mem_centralizer_singleton_iff.mp hycent
+      have hycomm : y * x = x * y :=
+        (Subgroup.mem_centralizer_singleton_iff.mp hycent).eq
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
         apply Subtype.ext
         exact hycomm)

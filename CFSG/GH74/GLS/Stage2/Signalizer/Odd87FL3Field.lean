@@ -39,7 +39,7 @@ theorem exists_subfield_embedding (F : Type) [Field F] (σ : F ≃+* F) :
     · ext i j
       have := congrFun (congrFun hcm i) j
       rw [SpecialLinearGroup.map_apply_coe]
-      simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
+      simp only [Matrix.map_apply]
       rw [this]
       by_cases hij : i = j
       · subst hij; simp [Matrix.scalar_apply]

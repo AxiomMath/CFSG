@@ -116,7 +116,8 @@ theorem exists_L_k₀ (hF : Fintype.card K % 4 = 3) :
   refine ⟨φ.range, ?_, L4U4.isSimpleGroup_range_of_ker_eq_center h4 φ hker,
     L4U4.isPerfect_range_of_ker_eq_center h4 φ hker, ?_⟩
   · rintro _ ⟨x, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hφ, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hφ, MonoidHom.comp_apply,
+      ← map_mul, ← map_mul]
     congr 1
     apply Matrix.SpecialLinearGroup.toGL_injective
     rw [map_mul, map_mul, L4U4.toGL_rowSPiSL, ← hU]
@@ -153,9 +154,8 @@ theorem J₀_le_centralizer : J₀ K ≤ Subgroup.centralizer {proj 4 K k₀} :=
     have hle : S₀ K ≤ C₀ K := Subgroup.commutator_le.2 fun a ha b hb =>
       mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
     exact hle hx
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-  rw [C₀, Subgroup.mem_centralizer_singleton_iff] at hxC
-  rw [hxC]
+  rw [C₀, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hxC
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxC]
 
 theorem noOddNormal_J₀ (hF : Fintype.card K % 4 = 3) : NoOddNormal (J₀ K) := by
   obtain ⟨hs, hp⟩ := J₀_eq_L (K := K) hF

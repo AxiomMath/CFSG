@@ -241,7 +241,7 @@ theorem commutator_sup_le_sup_commutator {U A : Subgroup X} [U.Normal] :
   exact h2.trans (le_of_eq (sup_comm _ _))
 
 theorem derivedSeries_eq_top_of_simple {G : Type*} [Group G] (hsimp : IsSimpleGroup G)
-    (hnab : ∃ x y : G, x * y ≠ y * x) (n : ℕ) : derivedSeries G n = ⊤ := by
+    (hnab : ∃ x y : G, x * y ≠ y * x) (n : ℕ) : Subgroup.derivedSeries G n = ⊤ := by
   have hc : commutator G = ⊤ := by
     have hn : (commutator G).Normal := by rw [_root_.commutator_def]; infer_instance
     rcases @Subgroup.Normal.eq_bot_or_eq_top _ _ hsimp _ hn with h | h
@@ -253,7 +253,7 @@ theorem derivedSeries_eq_top_of_simple {G : Type*} [Group G] (hsimp : IsSimpleGr
     · exact h
   induction n with
   | zero => rfl
-  | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hc]
+  | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hc]
 
 theorem false_of_corB_list [Finite X] {t : X} (htt : t * t = 1) (ht1 : t ≠ 1)
     (hO2 : ∀ P : Subgroup X, CFSG.Open.IsSubnormal P ⊤ → IsPGroup 2 P → P = ⊥)
@@ -263,7 +263,7 @@ theorem false_of_corB_list [Finite X] {t : X} (htt : t * t = 1) (ht1 : t ≠ 1)
     (hB : centralizer (timmesfeldFStar X : Set X) ≤ timmesfeldFStar X)
     (hsimpU : IsSimpleGroup
       (↥(normalClosure ({t} : Set X)) ⧸ center ↥(normalClosure ({t} : Set X))))
-    (hder : ∃ k, derivedSeries X k ≤
+    (hder : ∃ k, Subgroup.derivedSeries X k ≤
       normalClosure ({t} : Set X) ⊔ centralizer (normalClosure ({t} : Set X) : Set X))
     (hsect : ∀ t' ∈ normalClosure ({t} : Set X), orderOf t' = 2 →
       (∃ u ∈ normalClosure ({t} : Set X), u * t' ≠ t' * u) →
@@ -313,17 +313,17 @@ theorem false_of_corB_list [Finite X] {t : X} (htt : t * t = 1) (ht1 : t ≠ 1)
   rw [← hUE] at hCC
   obtain ⟨k, hk⟩ := hder
   set C := centralizer (U : Set X) with hC
-  have hXU : derivedSeries X (k + 2) ≤ U := by
-    have h1 : derivedSeries X (k + 1) ≤ U ⊔ ⁅C, C⁆ := by
-      rw [derivedSeries_succ]
+  have hXU : Subgroup.derivedSeries X (k + 2) ≤ U := by
+    have h1 : Subgroup.derivedSeries X (k + 1) ≤ U ⊔ ⁅C, C⁆ := by
+      rw [Subgroup.derivedSeries_succ]
       exact (commutator_mono hk hk).trans commutator_sup_le_sup_commutator
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     refine (commutator_mono h1 h1).trans (commutator_sup_le_sup_commutator.trans ?_)
     rw [hCC, sup_bot_eq]
-  set R' := (derivedSeries ↥R (k + 2)).map R.subtype with hR'
+  set R' := (Subgroup.derivedSeries ↥R (k + 2)).map R.subtype with hR'
   have hR'R : R' ≤ R := map_subtype_le _
   have hR'U : R' ≤ U ⊓ centralizer ({t} : Set X) :=
-    le_inf ((map_derivedSeries_le_derivedSeries R.subtype (k + 2)).trans hXU)
+    le_inf ((Subgroup.map_derivedSeries_le_derivedSeries R.subtype (k + 2)).trans hXU)
       (hR'R.trans hRt)
   set N' := R' ⊓ N with hN'
   have hN'R' : N' ≤ R' := inf_le_left
@@ -339,8 +339,8 @@ theorem false_of_corB_list [Finite X] {t : X} (htt : t * t = 1) (ht1 : t ≠ 1)
     (QuotientGroup.mk' (N.subgroupOf R)).comp (Subgroup.inclusion hR'R) with hψ
   have hψs : Function.Surjective ψ := by
     intro q
-    have hq : q ∈ (derivedSeries ↥R (k + 2)).map (QuotientGroup.mk' (N.subgroupOf R)) := by
-      rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _), hperfRN]
+    have hq : q ∈ (Subgroup.derivedSeries ↥R (k + 2)).map (QuotientGroup.mk' (N.subgroupOf R)) := by
+      rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _), hperfRN]
       exact mem_top q
     obtain ⟨r, hr, rfl⟩ := hq
     exact ⟨⟨r, ⟨r, hr, rfl⟩⟩, rfl⟩

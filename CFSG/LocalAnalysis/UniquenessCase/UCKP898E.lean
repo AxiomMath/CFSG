@@ -113,7 +113,7 @@ theorem coe_uRot_zero_one {ν : ℕ} (h : UnitaryFieldData 2 ν K) :
   have := h.charP
   rw [coe_uRot]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply, CharTwo.neg_eq]
+  fin_cases i <;> fin_cases j <;> simp [CharTwo.neg_eq]
 
 theorem swap_mul_diagonal (a b c : K) :
     (!![0, 1, 0; 1, 0, 0; 0, 0, 1] : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] =

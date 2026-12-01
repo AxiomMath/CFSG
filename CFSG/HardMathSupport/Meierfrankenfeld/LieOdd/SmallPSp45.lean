@@ -272,7 +272,7 @@ theorem symM_tau (i : Fin 8) (x : X5) :
     symM φ (tauHom (Bs i) x) = (Bmat φ i)ᵀ * symM φ x * Bmat φ i := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [symM, Bmat, tauHom, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply,
+    simp [symM, Bmat, tauHom, Matrix.mul_apply, Fin.sum_univ_two, 
       map_ofNat] <;> ring
 
 theorem levGL_conj_psi0 (hφ : Function.Injective φ) (i : Fin 8) (x : Multiplicative X5) :

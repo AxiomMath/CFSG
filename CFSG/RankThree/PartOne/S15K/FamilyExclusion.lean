@@ -25,7 +25,7 @@ theorem apply_mem_fixedSub {S : Subgroup (V ≃ₗ[K] V)} {g : V ≃ₗ[K] V}
   have h1 : g⁻¹ * s * g⁻¹⁻¹ ∈ S := ((Subgroup.mem_normalizer_iff.mp hgi) s).mp hs
   have h2 := hv _ h1
   have h3 : g ((g⁻¹ * s * g⁻¹⁻¹) v) = s (g v) := by
-    rw [inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [inv_inv, mul_apply_eq_comp, mul_apply_eq_comp]
     exact g.apply_symm_apply _
   rw [← h3, h2]
 
@@ -54,13 +54,13 @@ theorem aeval_mem_of_stable {x : V ≃ₗ[K] V} {R : Submodule K V} (hR : ∀ r 
   induction f using Polynomial.induction_on' generalizing r with
   | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact R.add_mem (hp hr) (hq hr)
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     refine R.smul_mem _ ?_
     clear c
     induction n generalizing r with
     | zero => simpa using hr
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih (hR r hr)
 
 end Stable
@@ -191,14 +191,14 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
   have hcomm : ∀ e, Commute (g e).toLinearMap x.toLinearMap := fun e =>
     LinearMap.ext fun v => by
       have := congrArg (fun z : V ≃ₗ[K] V => z v) (hgx e)
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
   let T : Γ → Module.End (AdjoinRoot h) (primaryComponent x.toLinearMap h) := fun e =>
     commutantRestrictHom h ⟨(g e).toLinearMap, (mem_commutant x.toLinearMap).mpr (hcomm e)⟩
   have hTapp : ∀ e (u : primaryComponent x.toLinearMap h), ((T e u : primaryComponent x.toLinearMap h) : V) =
       g e (u : V) := fun e u => rfl
   have hTmul : ∀ e e', T (e * e') = T e * T e' := fun e e' => by
     ext u
-    simp only [hTapp, map_mul, Module.End.mul_apply, LinearEquiv.mul_apply]
+    simp only [hTapp, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hΓcomm : ∀ e e' : Γ, e * e' = e' * e := fun e e' =>
     hgi (by rw [map_mul, map_mul, hgc])
   have hTcomm : ∀ e e', Commute (T e) (T e') := fun e e' => by
@@ -211,7 +211,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
     | zero => intro u; rfl
     | succ n ih =>
       intro u
-      rw [pow_succ, pow_succ, Module.End.mul_apply, ih, hTapp, LinearEquiv.mul_apply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, ih, hTapp, mul_apply_eq_comp]
   have hTpow : ∀ e, T e ^ p = 1 := fun e => by
     ext u
     rw [hTpowapp, hgp]
@@ -275,7 +275,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
   have hsx : ∀ s ∈ S, Commute s.toLinearMap x.toLinearMap := fun s hs =>
     LinearMap.ext fun v => by
       have := (mem_isometryCentralizer.mp (hSO s hs)).2 v
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
   obtain hm | hm | hm : finrank (AdjoinRoot h) (primaryComponent x.toLinearMap h) = 2 ∨
       finrank (AdjoinRoot h) (primaryComponent x.toLinearMap h) = 3 ∨
       finrank (AdjoinRoot h) (primaryComponent x.toLinearMap h) = 4 := by omega
@@ -294,7 +294,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
       intro s hs e
       refine LinearEquiv.ext fun v => ?_
       obtain ⟨u, hu, o, ho, rfl⟩ := KCOrthogonal.exists_add_of_isCompl hcompl v
-      simp only [LinearEquiv.mul_apply, map_add]
+      simp only [mul_apply_eq_comp, map_add]
       congr 1
       · obtain ⟨f, hf⟩ := AdjoinRoot.mk_surjective (μ e j₁)
         have hsu : s u ∈ primaryComponent x.toLinearMap h := apply_mem_primaryComponent (hsx s hs) hu
@@ -341,17 +341,17 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
     have hμmul : ∀ e e' j, μ (e * e') j = μ e j * μ e' j := by
       intro e e' j
       have h1 : (μ (e * e') j) • b j = (μ e j * μ e' j) • b j := by
-        rw [← hbμ, hTmul, Module.End.mul_apply, hbμ, map_smul, hbμ, smul_smul, mul_comm]
+        rw [← hbμ, hTmul, mul_apply_eq_comp, hbμ, map_smul, hbμ, smul_smul, mul_comm]
       exact smul_left_injective (AdjoinRoot h) (hb0 j) h1
     have hμpow' : ∀ (n : ℕ) e j, (T e ^ n) (b j) = μ e j ^ n • b j := by
       intro n e j
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ, Module.End.mul_apply, hbμ, map_smul, ih, smul_smul, pow_succ']
+      | succ n ih => rw [pow_succ, mul_apply_eq_comp, hbμ, map_smul, ih, smul_smul, pow_succ']
     have hμpow : ∀ e j, μ e j ^ p = 1 := by
       intro e j
       have h1 := hμpow' p e j
-      rw [hTpow e, Module.End.one_apply] at h1
+      rw [hTpow e, one_apply_eq_self] at h1
       have h2 : (μ e j ^ p - 1) • b j = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
       rcases smul_eq_zero.mp h2 with h3 | h3
       · exact sub_eq_zero.mp h3

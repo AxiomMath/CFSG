@@ -161,7 +161,7 @@ lemma centralScalar_mul
   simp only [I]
   ext v
   simp only [Algebra.mul_smul_comm, Algebra.smul_mul_assoc, LinearMap.smul_apply,
-    Module.End.mul_apply, LinearMap.id_coe, id_eq]
+    mul_apply_eq_comp, LinearMap.id_coe, id_eq]
   rw [smul_smul, mul_comm]
 
 /--

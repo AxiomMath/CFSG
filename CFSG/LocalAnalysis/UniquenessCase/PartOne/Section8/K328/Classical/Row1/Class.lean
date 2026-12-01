@@ -81,7 +81,7 @@ private theorem k328r1c_pow_finrank {F V : Type*} [Field F] [AddCommGroup V] [Mo
     intro x v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have := LinearMap.congr_fun (hcomm x) v
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hv, map_smul]
   let δ : ↥X →* F :=
     { toFun := fun x => LinearMap.det ((ρ x).restrict (fun v hv => hmaps x v hv))

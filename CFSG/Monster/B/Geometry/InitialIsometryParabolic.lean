@@ -56,7 +56,8 @@ abbrev parSimpleSet : Set (cs.parabolic J) := Subtype.val ⁻¹' (cs.simple '' J
 
 theorem orderOf_parSimpleSet : ∀ s ∈ parSimpleSet cs J, orderOf s = 2 := by
   rintro s ⟨j, -, hj⟩
-  rw [← Subgroup.orderOf_coe, ← hj, cs.orderOf_simple]
+  rw [← Subgroup.orderOf_coe, ← hj]
+  exact orderOf_eq_prime (cs.simple_sq j) fun h => by simpa [h] using cs.length_simple j
 
 @[expose] def parLetter (j : J) : parSimpleSet cs J :=
   ⟨⟨cs.simple j, cs.simple_mem_parabolic j.2⟩, j, j.2, rfl⟩

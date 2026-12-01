@@ -79,7 +79,7 @@ theorem IsAnisoCoord.exists_mulAut_eq_map_anisoTorusOf (h : IsAnisoCoord Q a a' 
         rw [← hAe, polar_map_of_mem hA, polar_comm, h.polar_left, hw.2, mul_zero]
       have h3 : polar Q (A w) e' = 0 := by
         rw [← hAe', polar_map_of_mem hA, polar_comm, h.polar_right, hw.1, mul_zero]
-      rw [htg, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hY g hy _ h1 h3,
+      rw [htg, mul_apply_eq_comp, mul_apply_eq_comp, hY g hy _ h1 h3,
         LinearEquiv.inv_apply_apply']
     have htodd : Odd (orderOf (t : (Fin d → K) ≃ₗ[K] (Fin d → K))) := by
       have e1 : orderOf (t : (Fin d → K) ≃ₗ[K] (Fin d → K)) = orderOf g := by

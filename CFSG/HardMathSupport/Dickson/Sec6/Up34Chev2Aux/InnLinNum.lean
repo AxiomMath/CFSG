@@ -148,7 +148,7 @@ theorem not_isLThreeFour_sl_four_two {F : Type} [Group F]
     refine orderOf_eq_prime ?_ hg1
     rw [← map_pow, show sl4G ^ 3 = 1 from by rw [pow_succ, pow_two, sl4G_cube], map_one]
   have hmem : ι sl4G ∈ Subgroup.centralizer ({ι sl4T} : Set (F ⧸ Subgroup.center F)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, sl4_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, sl4_comm]
   have hdvd := orderOf_dvd_natCard (⟨ι sl4G, hmem⟩ :
     ↥(Subgroup.centralizer ({ι sl4T} : Set (F ⧸ Subgroup.center F))))
   rw [Subgroup.orderOf_mk, hg3, hcent _ ht2] at hdvd

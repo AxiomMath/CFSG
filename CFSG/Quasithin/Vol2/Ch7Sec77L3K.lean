@@ -125,8 +125,8 @@ noncomputable def slMapTwo {F : Type} [Field F] (σ : F ≃+* ZMod 2) :
     Matrix.SpecialLinearGroup (Fin 3) F ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map σ.toRingHom)
     (Matrix.SpecialLinearGroup.map σ.symm.toRingHom)
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
 
 theorem nonempty_equiv_sl_of_card_two {X : Type*} [Group X] {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 2) (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) :

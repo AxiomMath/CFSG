@@ -4,9 +4,6 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis.InvariantsT
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjPair
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.AdjDispIso
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6
@@ -43,7 +40,7 @@ theorem finrank_invariants_bc_le (ρ : Representation K G V) :
       ⨅ g : G, LinearMap.ker (Matrix.toLin' (LinearMap.toMatrix b b (ρ g)) - 1) := by
     ext x
     simp only [Submodule.mem_map, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero, Representation.mem_invariants]
+      one_apply_eq_self, sub_eq_zero, Representation.mem_invariants]
     constructor
     · rintro ⟨v, hv, rfl⟩ g
       show Matrix.toLin' (LinearMap.toMatrix b b (ρ g)) (b.equivFun v) = b.equivFun v

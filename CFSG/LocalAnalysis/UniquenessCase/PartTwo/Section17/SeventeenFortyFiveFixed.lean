@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySevenTorus
 public import CFSG.Quasithin.EmptyFaithful.S152TOpp
 public import TauCeti.GroupTheory.SemidirectProduct
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L2SzPairOuterRankHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L2SzFieldFixedFreeHolds
 import CFSG.GroupTheory.NormalizerSubgroupOfConj
@@ -346,7 +347,7 @@ theorem fixed_point_clause_of_components
   have hwodd : ¬ 2 ∣ orderOf w :=
     TauCeti.not_dvd_orderOf_pFreePart Nat.prime_two (orderOf_pos z).ne'
   have htord : orderOf t = 2 ^ (orderOf z).factorization 2 :=
-    TauCeti.orderOf_pPart Nat.prime_two (orderOf_pos z).ne'
+    TauCeti.orderOf_pPart 2 z
   have htP : t ∈ P := by
     have hV : CFSG.QuasithinUnique.IsSylowTwoOf (P.subgroupOf K0) ⊤ :=
       CFSG.Quasithin.isSylowTwoOf_top_subgroupOf hSylPK0
@@ -649,7 +650,10 @@ theorem centOverO2_le_normalizer_of_component {D : Data G} {X L K : Subgroup G}
     have hLne : barImage X L ≠ ⊥ := by
       intro hbot
       obtain ⟨-, -, a, b, hab⟩ := (uc22p22l_barImage_isComponent (L := X) (K := L) hLcal).1
-      have : Subsingleton ↥(barImage X L) := by rw [hbot]; infer_instance
+      have hsub : Subsingleton ↥(barImage X L) := by rw [hbot]; infer_instance
+      have hsubc : Subsingleton (↥(barImage X L) ⧸ Subgroup.center ↥(barImage X L)) := by
+        show Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥(barImage X L))))
+        infer_instance
       exact hab (Subsingleton.elim (a * b) (b * a))
     have hdisj : barImage X L ⊓ barImage X K = ⊥ :=
       barImage_inf_eq_bot_of_center_eq_bot hLcal hKcal hLKne hZ
@@ -727,13 +731,13 @@ theorem rhoL_mem_inner_of_mem_sup_centOverO2 {D : Data G} {X L K : Subgroup G}
   have hC_le_NX : F08.CentOverO2 D.M X ≤ Subgroup.normalizer (X : Set G) :=
     fun c hc => hMX (mem_centOverO2_iff.mp hc).1
   obtain ⟨x, hxX, c, hcC, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (Subgroup.mem_sup_of_right_le_normalizer_left
       (H := X) (K := F08.CentOverO2 D.M X) hC_le_NX).mp hn
   have hxX' : x ∈ L ⊔ K := by rwa [← hXeq]
   have hK_le_NL : K ≤ Subgroup.normalizer (L : Set G) :=
     uc22p22u_calC_normalizes hLcalX hKcalX hLKne
   obtain ⟨l, hl, k, hk, rfl⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+    (Subgroup.mem_sup_of_right_le_normalizer_left
       (H := L) (K := K) hK_le_NL).mp hxX'
   have hL_le_NK : L ≤ Subgroup.normalizer (K : Set G) :=
     uc22p22u_calC_normalizes hKcalX hLcalX hLKne.symm
@@ -1018,7 +1022,7 @@ theorem mem_sup_centOverO2_of_rhoL_mem_inner {D : Data G} {X : Subgroup G}
     fun c hc => hMX (mem_centOverO2_iff.mp hc).1
   have hconjX : (y * x⁻¹) * x * (y * x⁻¹)⁻¹ ∈ X :=
     (Subgroup.mem_normalizer_iff.mp (hcomm hmap) x).mp hxX
-  refine (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left
+  refine (Subgroup.mem_sup_of_right_le_normalizer_left
     (H := X) (K := F08.CentOverO2 D.M X) hcomm).mpr ?_
   refine ⟨(y * x⁻¹) * x * (y * x⁻¹)⁻¹, hconjX, y * x⁻¹, hmap, ?_⟩
   group

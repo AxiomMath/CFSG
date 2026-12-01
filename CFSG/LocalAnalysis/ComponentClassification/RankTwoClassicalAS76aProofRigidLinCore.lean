@@ -81,21 +81,21 @@ theorem blk_one_apply_of_not_blockOne (X : Matrix (Fin 2) (Fin 2) K) {x y : Fin 
   obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
   obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
   rw [blk, coe_reindexAlgEquiv, reindex_apply, submatrix_apply, Equiv.symm_apply_apply,
-    Equiv.symm_apply_apply, one_apply]
+    Equiv.symm_apply_apply, Matrix.one_apply]
   simp only [EmbeddingLike.apply_eq_iff_eq]
   rcases x with x | x <;> rcases y with y | y
   · exact absurd ⟨hB x, hB y⟩ hxy
   · simp
   · simp
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp
 
 theorem midBlockShape_blkSL₁ (hk : 2 ≤ k) (X : SpecialLinearGroup (Fin 2) K) :
     MidBlockShape hk (stdRhoMat hk ((blkSL₁ X : SpecialLinearGroup (Fin (2 + k)) K) :
       Matrix (Fin (2 + k)) (Fin (2 + k)) K)) := by
   intro a b hab
-  rw [stdRhoMat, submatrix_apply, coe_blkSL₁, blk_one_apply_of_not_blockOne _ hab, one_apply,
-    one_apply]
+  rw [stdRhoMat, submatrix_apply, coe_blkSL₁, blk_one_apply_of_not_blockOne _ hab, Matrix.one_apply,
+    Matrix.one_apply]
   simp only [Subtype.ext_iff]
 
 end Shapes

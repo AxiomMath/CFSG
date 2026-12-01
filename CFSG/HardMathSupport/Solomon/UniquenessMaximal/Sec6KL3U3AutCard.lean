@@ -95,7 +95,7 @@ theorem exists_conj_of_fixes (hVcard : Nat.card V = 9)
     have hq'Q : q' ∈ (Q : Subgroup Y) := hαQ q hq
     have hconjq : ∀ u ∈ V, q' * u * q'⁻¹ = q * u * q⁻¹ := by
       intro u hu
-      have hquV : q * u * q⁻¹ ∈ V := Subgroup.Normal.conj_mem inferInstance u hu q
+      have hquV : q * u * q⁻¹ ∈ V := Subgroup.Normal.conj_mem u hu q
       have e1 : α q * u * (α q)⁻¹ = q * u * q⁻¹ := by
         calc α q * u * (α q)⁻¹ = α q * α u * (α q)⁻¹ := by rw [hα u hu]
           _ = α (q * u * q⁻¹) := by rw [map_mul, map_mul, map_inv]

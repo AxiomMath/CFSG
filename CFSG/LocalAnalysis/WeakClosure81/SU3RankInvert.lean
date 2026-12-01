@@ -108,7 +108,7 @@ theorem finrank_range_sub_le_two_mul_modCommRank {F : Type} [AddCommGroup F]
       (mem_fixSub TY).mp hwfixTY (t * y)
         (by rw [hTYd]; exact Subgroup.mem_zpowers (t * y))
     have hyw : y w = w := by
-      have h1 : (t * (t * y)) w = t w := by rw [LinearEquiv.mul_apply, htyw]
+      have h1 : (t * (t * y)) w = t w := by rw [mul_apply_eq_comp, htyw]
       have h2 : t * (t * y) = y := by rw [← mul_assoc, ht, one_mul]
       rw [h2] at h1
       rw [h1, htw]

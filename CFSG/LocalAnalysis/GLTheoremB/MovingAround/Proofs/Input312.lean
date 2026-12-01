@@ -78,20 +78,20 @@ theorem card_hom (hP : Nat.card P = 3 ^ 5) (hexp : ∀ x : P, x ^ 3 = 1)
         isCyclic_of_surjective (toUnits : Subgroup.center P ≃* (Subgroup.center P)ˣ)
           toUnits.surjective
       infer_instance
-  have hA3 : ∀ a : Abelianization P, a ^ 3 = 1 := by
+  have hA3 : ∀ a : Group.Abelianization P, a ^ 3 = 1 := by
     intro a
     refine QuotientGroup.induction_on a (fun z => ?_)
-    show Abelianization.of z ^ 3 = 1
+    show Group.Abelianization.of z ^ 3 = 1
     rw [← map_pow, hexp, map_one]
-  have : HasEnoughRootsOfUnity (Subgroup.center P) (Monoid.exponent (Abelianization P)) :=
+  have : HasEnoughRootsOfUnity (Subgroup.center P) (Monoid.exponent (Group.Abelianization P)) :=
     HasEnoughRootsOfUnity.of_dvd _ (Monoid.exponent_dvd_of_forall_pow_eq_one hA3)
-  have h1 := CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (Abelianization P)
+  have h1 := CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (Group.Abelianization P)
     (Subgroup.center P)
   have h2 : Nat.card (P →* Subgroup.center P) =
-      Nat.card (Abelianization P →* (Subgroup.center P)ˣ) :=
-    Nat.card_congr ((MulEquiv.monoidHomCongrRightEquiv toUnits).trans Abelianization.lift)
-  have h4 : Nat.card (Abelianization P) = 81 := by
-    have h5 : Nat.card (Abelianization P) = (commutator P).index := rfl
+      Nat.card (Group.Abelianization P →* (Subgroup.center P)ˣ) :=
+    Nat.card_congr ((MulEquiv.monoidHomCongrRightEquiv toUnits).trans Group.Abelianization.lift)
+  have h4 : Nat.card (Group.Abelianization P) = 81 := by
+    have h5 : Nat.card (Group.Abelianization P) = (commutator P).index := rfl
     have h6 := Subgroup.card_mul_index (Subgroup.center P)
     rw [h5, hder]
     rw [hZ, hP] at h6

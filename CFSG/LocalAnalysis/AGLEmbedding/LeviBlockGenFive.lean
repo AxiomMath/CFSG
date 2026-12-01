@@ -119,6 +119,7 @@ theorem fiveSection_map (β : A →* H) (hker : IsPGroup 2 β.ker) {O J : Subgro
     refine ⟨e, Subtype.ext ?_⟩
     have h1 : φ (x ^ 2 ^ e) = 1 := (hφO _).mpr (by simpa using he)
     simpa [map_pow] using h1
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hMle := LeviBlock.le_ker_of_isPGroup_two (by rw [hA5]; norm_num) (MonoidHom.id _)
     Function.surjective_id hM2
   have hkill : ∀ x : ↥J, (x : A) ∈ O ⊔ β.ker → φ x = 1 := fun x hx =>

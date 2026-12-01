@@ -493,6 +493,8 @@ theorem kFactBlockAFive_one_of (h93 : Asc81bNineThree) (h85 : Asc81bEightFive)
           Subgroup.mem_center_iff.mpr fun b => hc b a
         rw [hz, Subgroup.mem_bot] at hac
         exact ha hac
+      have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+        alternatingGroup.isSimpleGroup (by rw [Nat.card_fin])
       obtain ⟨eA⟩ := CFSG.Quasithin.Vol2.Ch11.SecB.nonempty_mulEquiv_of_two_surjective
         (hnc 5 le_rfl) (hnc _ hA.1) CFSG.pCore_isPGroup hQ f hf ψ hψ
       have hcard := Nat.card_congr eA.toEquiv

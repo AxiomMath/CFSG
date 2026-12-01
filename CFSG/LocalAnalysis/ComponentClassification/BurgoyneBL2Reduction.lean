@@ -27,7 +27,7 @@ theorem eq_one_of_forall_mul_inv_mem_center {L : Type*} [Group L] [Group.IsPerfe
           _ = x⁻¹ * s x * (y⁻¹ * s y) := by group }
   have hker : f.ker = ⊤ := by
     rw [eq_top_iff, ← (inferInstance : Group.IsPerfect L).commutator_eq_top]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   ext x
   have hx : f x = 1 := by
     rw [← MonoidHom.mem_ker, hker]

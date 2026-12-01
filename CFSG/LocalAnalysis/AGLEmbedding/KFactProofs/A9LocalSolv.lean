@@ -98,10 +98,10 @@ theorem isSolvable_pi_finite {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i,
   intro x hx
   rw [Subgroup.mem_bot]
   funext i
-  have h1 : x i ∈ derivedSeries (G i) (Finset.univ.sup n) :=
-    map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) _ ⟨x, hx, rfl⟩
-  have h2 : derivedSeries (G i) (Finset.univ.sup n) ≤ derivedSeries (G i) (n i) :=
-    derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i))
+  have h1 : x i ∈ Subgroup.derivedSeries (G i) (Finset.univ.sup n) :=
+    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) _ ⟨x, hx, rfl⟩
+  have h2 : Subgroup.derivedSeries (G i) (Finset.univ.sup n) ≤ Subgroup.derivedSeries (G i) (n i) :=
+    Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (Finset.mem_univ i))
   have h3 := h2 h1
   rw [hn i] at h3
   exact Subgroup.mem_bot.1 h3

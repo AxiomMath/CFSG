@@ -272,7 +272,7 @@ theorem plusSemi_eichler [CharP K 2] (hn : 1 ≤ n) (ε : Bool) (τ : K ≃+* K)
     rw [hA, hA, hA, hA, plusSemi_false_eichler hn τ hu huw,
       ← eichler_conj (plusSemiReflection_mem hn) (plusSemi hn false τ u)
         (plusSemi hn false τ w)]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       show (plusSemiReflection hn)⁻¹ ((plusSemiReflection hn) (plusSemi hn false τ y)) =
         plusSemi hn false τ y from LinearEquiv.symm_apply_apply _ _]
 
@@ -406,7 +406,7 @@ theorem eq_self_of_plusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n 
     intro y
     have h1 : σ h (eichler Q P₁.e P₂.f y) = eichler Q P₁.e P₂.f (σ h y) := by
       have h := congrArg (fun e => e y) hcommE
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hE_apply, hE_apply, map_add] at h1
     exact add_left_cancel h1
   have hEb_apply : ∀ (b : K) (y : Fin n ⊕ Fin n → K),
@@ -424,7 +424,7 @@ theorem eq_self_of_plusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n 
       eichler Q P₁.e (b • P₂.f) * σ h := by
     intro b
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hEb_apply, hEb_apply, map_add, map_smul,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hEb_apply, hEb_apply, map_add, map_smul,
       hNcomm]
   have hτb : ∀ (b : K), τ b = b := by
     intro b
@@ -468,7 +468,7 @@ theorem eq_self_of_plusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n 
         rw [← hy]
         have h := hcA kk y
         rw [plusSemi_true_one_apply hn1 y, plusSemi_true_one_apply hn1 (σ kk y)] at h
-        rw [h, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [h, mul_apply_eq_comp, mul_apply_eq_comp,
           show r⁻¹ (r y) = y from LinearEquiv.symm_apply_apply _ _]
       have hr_e1 : r P₁.e = P₁.e := by
         simpa [r, P₁, F, framePair] using
@@ -494,16 +494,16 @@ theorem eq_self_of_plusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n 
         · rw [← hrange]
           exact ⟨c kk, rfl⟩
         · rw [hcA_r kk]
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+          rw [mul_apply_eq_comp, mul_apply_eq_comp,
             hrinv P₁.e hr_e1, hke1, hr_e1]
         · rw [hcA_r kk]
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+          rw [mul_apply_eq_comp, mul_apply_eq_comp,
             hrinv P₁.f hr_f1, hkf1, hr_f1]
         · rw [hcA_r kk]
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+          rw [mul_apply_eq_comp, mul_apply_eq_comp,
             hrinv P₂.e hr_e2, hke2, hr_e2]
         · rw [hcA_r kk]
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+          rw [mul_apply_eq_comp, mul_apply_eq_comp,
             hrinv P₂.f hr_f2, hkf2, hr_f2]
       have hL₁cent : L₁.comap σ ≤ Subgroup.centralizer (L₂.comap σ : Set (spinGroup Q)) := by
         intro x hx
@@ -539,16 +539,16 @@ theorem eq_self_of_plusLevi_conj {K : Type} [Field K] [Finite K] [CharP K 2] {n 
         mul_mem (elementaryGroup_le_orthogonalGroup Q hσh₂E) (plusSemiReflection_mem hn1)
       have hg₂_e1 : g₂ P₁.e = P₁.e := by
         dsimp only [g₂]
-        rw [LinearEquiv.mul_apply, hr_e1, (mem_omFix.mp hh₂').2.1]
+        rw [mul_apply_eq_comp, hr_e1, (mem_omFix.mp hh₂').2.1]
       have hg₂_f1 : g₂ P₁.f = P₁.f := by
         dsimp only [g₂]
-        rw [LinearEquiv.mul_apply, hr_f1, (mem_omFix.mp hh₂').2.2.1]
+        rw [mul_apply_eq_comp, hr_f1, (mem_omFix.mp hh₂').2.2.1]
       have hg₂_e2 : g₂ P₂.e = P₂.e := by
         dsimp only [g₂]
-        rw [LinearEquiv.mul_apply, hr_e2, (mem_omFix.mp hh₂').2.2.2.1]
+        rw [mul_apply_eq_comp, hr_e2, (mem_omFix.mp hh₂').2.2.2.1]
       have hg₂_f2 : g₂ P₂.f = P₂.f := by
         dsimp only [g₂]
-        rw [LinearEquiv.mul_apply, hr_f2, (mem_omFix.mp hh₂').2.2.2.2]
+        rw [mul_apply_eq_comp, hr_f2, (mem_omFix.mp hh₂').2.2.2.2]
       have hg₂inv : ∀ x, g₂ x = x → g₂⁻¹ x = x := by
         intro x hx
         have h := LinearEquiv.symm_apply_apply g₂ x

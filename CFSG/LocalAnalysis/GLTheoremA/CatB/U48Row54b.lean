@@ -267,24 +267,11 @@ theorem normalizer_cx_of_comm {G : Type} [Group G] {g y : G} (hgy : g * y = y * 
   intro h
   change h ∈ Subgroup.centralizer ({y} : Set G) ↔ g * h * g⁻¹ ∈ Subgroup.centralizer ({y} : Set G)
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have hgi : g⁻¹ * y = y * g⁻¹ := by
-    have e : g⁻¹ * y = g⁻¹ * (y * g) * g⁻¹ := by group
-    rw [e, hgy.symm]
-    group
-  have e1 : g * h * g⁻¹ * y = g * (h * y) * g⁻¹ := by
-    calc g * h * g⁻¹ * y = g * h * (g⁻¹ * y) := by group
-      _ = g * h * (y * g⁻¹) := by rw [hgi]
-      _ = g * (h * y) * g⁻¹ := by group
-  have e2 : y * (g * h * g⁻¹) = g * (y * h) * g⁻¹ := by
-    calc y * (g * h * g⁻¹) = (y * g) * h * g⁻¹ := by group
-      _ = (g * y) * h * g⁻¹ := by rw [hgy.symm]
-      _ = g * (y * h) * g⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro hc
-    rw [hc]
-  · intro hc
-    exact mul_left_cancel (mul_right_cancel hc)
+  have hy : y = g * y * g⁻¹ := by rw [hgy]; group
+  have hconj : Commute (g * h * g⁻¹) y ↔ Commute h y := by
+    conv_lhs => rw [hy]
+    exact Commute.conj_iff g
+  exact hconj.symm
 
 theorem exists_noncomm_of_commutator_top {G : Type*} [Group G] [Nontrivial G]
     (h : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
@@ -365,8 +352,7 @@ theorem statedProj_field_ne_one {φ' : K ≃+* K} (hφ'3 : φ' ^ 3 = 1) (hφ'1 :
   simp [ha, hb, Matrix.mul_diagonal] at e00 e11
   apply hζfix
   have hc1 : ((c : Kˣ) : K) = 1 := by
-    first
-    | exact e00.symm
+    exact e00.symm
   rw [hc1, mul_one] at e11
   exact e11.symm
 

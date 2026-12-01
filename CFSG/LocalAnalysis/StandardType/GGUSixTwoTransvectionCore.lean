@@ -1906,7 +1906,7 @@ theorem TvCore.eq_or_eq_of_le_pCoreOf_centralizer_tZero (hK : Nat.card K = 4)
     obtain ⟨x, hxX, rfl⟩ := Subgroup.mem_map.mp hx'
     have hxcent : x * tZero hK = tZero hK * x :=
       (Subgroup.mem_centralizer_singleton_iff.mp (hX hxX))
-    rw [TvCore.C, Subgroup.mem_centralizer_singleton_iff]
+    rw [TvCore.C, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simpa [huZ] using congrArg e.symm hxcent
   have hXc' : Nat.card X' = 25920 := by
     rw [Subgroup.card_map_of_injective e.symm.injective]
@@ -2220,7 +2220,7 @@ theorem TvCore.centralizer_inf_pCoreOf_centralizer_tZero (hK : Nat.card K = 4) :
   rw [← TvCore.map_centralizer_bijective (largeEvenProjEquiv hK)
     ((TvCore.torU hK ⊓ TvCore.C hK : Subgroup _) : Set _)]
   rw [Subgroup.coe_inf]
-  change Subgroup.map (largeEvenProjEquiv hK).toMonoidHom
+  show Subgroup.map (largeEvenProjEquiv hK).toMonoidHom
       (Subgroup.centralizer ((TvCore.torU hK : Set _) ⊓ (TvCore.C hK : Set _))) ⊓
     Subgroup.map (largeEvenProjEquiv hK).toMonoidHom (TvCore.Q hK) =
     Subgroup.zpowers (tZero hK)
@@ -2276,7 +2276,7 @@ theorem blockFourU_le_centralizer_threeA (hK : Nat.card K = 4) {ω : K}
       (LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) := hx
   rw [Subgroup.mem_map] at hx'
   obtain ⟨m, hm, rfl⟩ := hx'
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [threeA, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext

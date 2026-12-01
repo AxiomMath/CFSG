@@ -680,6 +680,6 @@ theorem rLayer_te_le_centralizer_ue (hE : TwinThmEW.ThmEQ8) (hcit : CIT3Below n)
     rwa [Subgroup.mem_subgroupOf] at hxY_N₁
   intro l hl
   rw [Subgroup.mem_centralizer_singleton_iff]
-  simpa [F.hxY] using Subgroup.mem_centralizer_iff.mp hxY_N₀.1 l hl
+  simpa [F.hxY, Commute, SemiconjBy] using Subgroup.mem_centralizer_iff.mp hxY_N₀.1 l hl
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.CaseB

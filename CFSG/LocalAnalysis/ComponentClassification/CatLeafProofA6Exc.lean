@@ -76,7 +76,7 @@ theorem a6_G2_ree_coset
     rw [hJsub]
     exact Subgroup.commutator_normal ⊤ ⊤
   have hsolv : Group.IsSolvable (Γ ⧸ ((commutator Γ).map Γ.subtype).subgroupOf Γ) := by
-    have : Group.IsSolvable (Abelianization Γ) := inferInstance
+    have : Group.IsSolvable (Group.Abelianization Γ) := inferInstance
     exact Group.isSolvable_of_surjective
       (f := (QuotientGroup.quotientMulEquivOfEq hJsub.symm).toMonoidHom)
       (QuotientGroup.quotientMulEquivOfEq hJsub.symm).surjective
@@ -198,7 +198,7 @@ theorem a6_E6_explicit
       have hsolv : Group.IsSolvable (twistedFixedGroup TwistTag.E6 K σ.toRingHom ⧸
           (graphFixedRootGroup TwistTag.E6 K σ.toRingHom).subgroupOf
             (twistedFixedGroup TwistTag.E6 K σ.toRingHom)) := by
-        have : Group.IsSolvable (Abelianization (twistedFixedGroup TwistTag.E6 K σ.toRingHom)) :=
+        have : Group.IsSolvable (Group.Abelianization (twistedFixedGroup TwistTag.E6 K σ.toRingHom)) :=
           inferInstance
         exact Group.isSolvable_of_surjective
           (f := (QuotientGroup.quotientMulEquivOfEq hJsub.symm).toMonoidHom)

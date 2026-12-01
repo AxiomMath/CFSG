@@ -320,7 +320,7 @@ theorem burnsideF42g_A42_U5two (hyp : HypF_4_31 .U5 1 Gp M₁ M₂ β ε z) (_hL
   have hCθmem : ∀ c : hypPSU h 2 1, θ c ∈ Subgroup.centralizer ({θ (Un.t5Y h)} : Set E) ↔
       c * Un.t5Y h = Un.t5Y h * c := by
     intro c
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact ⟨fun e => hθinj e, fun e => by rw [e]⟩
   have hVC : ∀ {Y : Matrix (Fin 2) (Fin 2) K} (hY : IsHerm h Y),
       θ (hypProj h 2 1 (vSU h Y hY)) ∈ Subgroup.centralizer ({θ (Un.t5Y h)} : Set E) :=

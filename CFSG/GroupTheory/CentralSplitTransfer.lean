@@ -22,7 +22,7 @@ theorem not_mem_commutator_of_mem_center {C : Type*} [Group C] [Finite C] {p : �
       _ = s ^ k := by group
   have htr := MonoidHom.transfer_eq_pow (MonoidHom.id ↥P) s key
   have hpow : s ^ (P : Subgroup C).index = 1 := by
-    have hker : tr s = 1 := Abelianization.commutator_subset_ker tr hscomm
+    have hker : tr s = 1 := Group.Abelianization.commutator_le_ker tr hscomm
     have h2 := htr.symm.trans hker
     have h3 := congrArg (fun y : ↥P => (y : C)) h2
     change s ^ (P : Subgroup C).index = 1 at h3
@@ -73,7 +73,7 @@ theorem not_mem_commutator_of_relIndex {X : Type*} [Group X] {C H : Subgroup X} 
       _ = (g₀ : X)⁻¹ * ((g₀ : X) * s ^ k) := by rw [hcomm.eq]
       _ = s ^ k := by group
   have htr := MonoidHom.transfer_eq_pow
-    (Abelianization.of : ↥H' →* Abelianization ↥H') s' key
+    (Group.Abelianization.of : ↥H' →* Group.Abelianization ↥H') s' key
   have hs'comm : s' ∈ commutator ↥C := by
     have h : s ∈ Subgroup.map C.subtype (commutator ↥C) := by
       rw [Subgroup.map_subtype_commutator]
@@ -81,13 +81,13 @@ theorem not_mem_commutator_of_relIndex {X : Type*} [Group X] {C H : Subgroup X} 
     obtain ⟨x, hx, hxeq⟩ := Subgroup.mem_map.mp h
     have hxs : x = s' := Subtype.ext hxeq
     simpa [hxs] using hx
-  have htriv : Abelianization.of.transfer s' = 1 :=
+  have htriv : Group.Abelianization.of.transfer s' = 1 :=
     MonoidHom.mem_ker.mp
-      (Abelianization.commutator_subset_ker
-        (MonoidHom.transfer (Abelianization.of : ↥H' →* Abelianization ↥H')) hs'comm)
+      (Group.Abelianization.commutator_le_ker
+        (MonoidHom.transfer (Group.Abelianization.of : ↥H' →* Group.Abelianization ↥H')) hs'comm)
   have hpow : (⟨s' ^ H'.index, MonoidHom.transfer_eq_pow_aux s' key⟩ : ↥H') ∈
       commutator ↥H' := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     rw [← htr, htriv]
   have hsn : s ^ H'.index ∈ ⁅H, H⁆ := by
     have h1 : ((⟨s' ^ H'.index, MonoidHom.transfer_eq_pow_aux s' key⟩ : ↥H') : ↥C) ∈

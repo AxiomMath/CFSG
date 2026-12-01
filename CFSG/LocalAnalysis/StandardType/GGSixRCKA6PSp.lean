@@ -59,12 +59,12 @@ private theorem rckPS_bilinIsometryGroup_map_generalLinearEquiv
     {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (B : BilinForm F V) :
     (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B).map
         (LinearMap.GeneralLinearGroup.generalLinearEquiv F V).toMonoidHom =
-      TauCeti.BilinForm.isometryGroup B := by
+      LinearMap.BilinForm.isometryGroup B := by
   ext g
   rw [Subgroup.mem_map]
   constructor
   · rintro ⟨u, hu, rfl⟩
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     change B (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V) u : V →ₗ[F] V) x)
         (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V) u : V →ₗ[F] V) y) = B x y
@@ -78,12 +78,12 @@ private theorem rckPS_bilinIsometryGroup_map_generalLinearEquiv
     refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv F V).symm g, ?_, ?_⟩
     · exact CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mpr (fun x y => by
         rw [hsymm]
-        exact (TauCeti.BilinForm.mem_isometryGroup_iff.mp h) x y)
+        exact (LinearMap.BilinForm.mem_isometryGroup_iff.mp h) x y)
     · exact MulEquiv.apply_symm_apply (LinearMap.GeneralLinearGroup.generalLinearEquiv F V) g
 
 private noncomputable def rckPS_gspIsometryGroupEquiv
     {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (B : BilinForm F V) :
-    CFSG.ClassicalGroups.Alternating.Gsp B ≃* TauCeti.BilinForm.isometryGroup B :=
+    CFSG.ClassicalGroups.Alternating.Gsp B ≃* LinearMap.BilinForm.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv F V).subgroupMap
       (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B)).trans
     (MulEquiv.subgroupCongr (rckPS_bilinIsometryGroup_map_generalLinearEquiv B))
@@ -434,7 +434,7 @@ private theorem rckPS_fixer_orthogonal_le_centralizer
     intro x hx
     have hxh : h x = x := hh.2 x hx
     have hiso : B (h x) (h u) = B x u :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.mp hh.1 x u
+      LinearMap.BilinForm.mem_isometryGroup_iff.mp hh.1 x u
     rw [hxh] at hiso
     rw [hiso]
     exact hB.eq_iff.mpr (hx u hu)
@@ -444,7 +444,7 @@ private theorem rckPS_fixer_orthogonal_le_centralizer
     intro u hu
     have hafix : a u = u := (hA ha).2 u hu
     have hiso : B (a u) (a x) = B u x :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.mp (hA ha).1 u x
+      LinearMap.BilinForm.mem_isometryGroup_iff.mp (hA ha).1 u x
     rw [hafix] at hiso
     rw [hiso]
     exact hx u hu
@@ -460,11 +460,11 @@ private theorem rckPS_fixer_orthogonal_le_centralizer
 private theorem rckPS_center_bot_of_component {F : Type} [Field F] {V : Type} [AddCommGroup V]
     [Module F V] [Finite F] [CharP F 2] [FiniteDimensional F V]
     (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    (P : Subgroup (V ≃ₗ[F] V)) (hPB : P ≤ TauCeti.BilinForm.isometryGroup B)
+    (P : Subgroup (V ≃ₗ[F] V)) (hPB : P ≤ LinearMap.BilinForm.isometryGroup B)
     (hodd : Odd (Nat.card P)) (hab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a)
     {f : ℕ} (hcard : Nat.card F = 2 ^ f)
     {J : Subgroup (V ≃ₗ[F] V)}
-    (hJ : IsComponentOf J (TauCeti.BilinForm.isometryGroup B ⊓
+    (hJ : IsComponentOf J (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer (P : Set (V ≃ₗ[F] V))))
     (hA6 : Nonempty (↥J ⧸ Subgroup.center ↥J ≃* alternatingGroup (Fin 6)))
     (hZ : Odd (Nat.card (Subgroup.center ↥J))) :
@@ -482,7 +482,7 @@ private theorem rckPS_center_bot_of_component {F : Type} [Field F] {V : Type} [A
     have hPfixW : P ≤ ggA6SpFixer B W := by
       intro p hp
       exact ⟨hPB hp, fun v hv => hv p hp⟩
-    have hFixer_le : ggA6SpFixer B W' ≤ TauCeti.BilinForm.isometryGroup B ⊓
+    have hFixer_le : ggA6SpFixer B W' ≤ LinearMap.BilinForm.isometryGroup B ⊓
         Subgroup.centralizer (P : Set (V ≃ₗ[F] V)) := by
       have hcent : ggA6SpFixer B W' ≤ Subgroup.centralizer (P : Set (V ≃ₗ[F] V)) :=
         rckPS_fixer_orthogonal_le_centralizer B hB hnd W hWnd P hPfixW
@@ -603,7 +603,7 @@ theorem rck_A6_PSp_center
   let F := GaloisField 2 f
   let V := Fin n ⊕ Fin n → F
   let B : BilinForm F V := CFSG.ClassicalGroups.Symplectic.spForm n F
-  let H₀ : Subgroup (V ≃ₗ[F] V) := TauCeti.BilinForm.isometryGroup B
+  let H₀ : Subgroup (V ≃ₗ[F] V) := LinearMap.BilinForm.isometryGroup B
   let φsp : (ggU .PSp n f).K ≃* H₀ :=
     (CFSG.ClassicalGroups.Symplectic.spEquiv (m := n) (K := F)).trans
       (rckPS_gspIsometryGroupEquiv B)
@@ -621,11 +621,11 @@ theorem rck_A6_PSp_center
       simp [ι]
   let Piso : Subgroup (V ≃ₗ[F] V) := Dhat.map ι
   let Jiso : Subgroup (V ≃ₗ[F] V) := Jg.map ι
-  have hPisoB : Piso ≤ TauCeti.BilinForm.isometryGroup B := by
+  have hPisoB : Piso ≤ LinearMap.BilinForm.isometryGroup B := by
     intro p hp
     rcases hp with ⟨q, -, rfl⟩
     exact (φe q).2
-  have hJiso : IsComponentOf Jiso (TauCeti.BilinForm.isometryGroup B ⊓
+  have hJiso : IsComponentOf Jiso (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer (Piso : Set (V ≃ₗ[F] V))) := by
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff (f := ι) hι_inj
       (Q := Jg) (K := Subgroup.centralizer (Dhat : Set ↥G₀))).mpr hJg

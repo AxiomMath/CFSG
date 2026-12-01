@@ -153,7 +153,7 @@ theorem ne_one_of_apply {g : H} {x y y' z : V} (hg : ∀ v, ρ g v = v + F.β x 
   rintro rfl
   apply hv
   have := hg v
-  rw [map_one, Module.End.one_apply, add_assoc, left_eq_add] at this
+  rw [map_one, one_apply_eq_self, add_assoc, left_eq_add] at this
   exact this
 
 end Kernel
@@ -256,7 +256,7 @@ theorem exists_isCompl_of_inf_eq_bot [FiniteDimensional K V]
     apply hdep
     refine ⟨-F.β y w, ?_⟩
     have h2 := hs w
-    rw [hs1, map_one, Module.End.one_apply, hw, one_smul, add_assoc, left_eq_add] at h2
+    rw [hs1, map_one, one_apply_eq_self, hw, one_smul, add_assoc, left_eq_add] at h2
     rw [neg_smul, eq_neg_iff_add_eq_zero]
     exact h2
   by_cases hj : 2 * j ≤ N'

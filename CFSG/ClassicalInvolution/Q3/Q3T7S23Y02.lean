@@ -208,8 +208,7 @@ theorem ySide_core_tw3 [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) = 0) (hF : 
   · rintro _ ⟨s, hs, rfl⟩
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hS hs)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h' := congrArg ψ h
-    simpa only [map_mul] using h'
+    exact h.map ψ
   · have hφ : ((twShort h2).range.map (MulAut.conj c⁻¹).toMonoidHom).map ψ =
         (ψ.comp ((MulAut.conj c⁻¹).toMonoidHom.comp (twShort h2))).range := by
       rw [MonoidHom.range_comp, MonoidHom.range_comp]

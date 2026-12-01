@@ -615,9 +615,9 @@ private theorem seven_dvd_stabilizer_candidates_reduced
     hcase | hcase | hcase | hcase | hcase | hcase |
     hcase | hcase | hcase | hcase | hcase | hcase |
     hcase | hcase | hcase | hcase | hcase | hcase
-  all_goals try norm_num [hcase] at hsevenH
-  all_goals try norm_num [hcase] at hFiveH
-  all_goals try norm_num [hcase] at hAltDvdP
+  all_goals norm_num [hcase] at hsevenH
+  all_goals norm_num [hcase] at hFiveH
+  all_goals norm_num [hcase] at hAltDvdP
 
 theorem seven_not_dvd_five_point_stabilizer
     (X : Type) [Fintype X] [DecidableEq X]

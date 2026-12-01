@@ -64,7 +64,7 @@ theorem pow_four_eq_one_of_weightedSumSquares (w : Fin 2 → (ZMod 3)ˣ)
     | zero => intro x; rfl
     | succ n ih =>
       intro x
-      rw [pow_succ, LinearEquiv.mul_apply, ih (g x), hstep x, Function.iterate_succ_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih (g x), hstep x, Function.iterate_succ_apply]
   apply LinearEquiv.ext
   intro x
   have h4 := hpow 4 x

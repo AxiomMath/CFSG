@@ -114,7 +114,7 @@ theorem sub_eq_add (a b : Fin 24 → ZMod 2) : a - b = a + b := by
 theorem co1Act_co1Act_of_mul_self_eq_one {g : Co1} (hg : g * g = 1) (v : Fin 24 → ZMod 2) :
     co1Act g (co1Act g v) = v := by
   have h := congrArg (fun m : Module.End (ZMod 2) (Fin 24 → ZMod 2) => m v) (map_mul co1Act g g)
-  simp only [Module.End.mul_apply, hg, map_one, Module.End.one_apply] at h
+  simp only [mul_apply_eq_comp, hg, map_one, one_apply_eq_self] at h
   exact h.symm
 
 theorem exists_add_eq_of_forall_bil₀_eq_zero
@@ -228,7 +228,7 @@ theorem range_co1Act_eq_co1Orbit {i : Fin 3} {v : Fin 24 → ZMod 2} (hv : v ∈
   · rintro ⟨g, rfl⟩
     exact ⟨g * a, by simp⟩
   · rintro ⟨b, rfl⟩
-    exact ⟨b * a⁻¹, by simp [← Module.End.mul_apply, ← map_mul]⟩
+    exact ⟨b * a⁻¹, by simp [← mul_apply_eq_comp, ← map_mul]⟩
 
 theorem card_co1Stab_mul_ncard_co1Orbit {i : Fin 3} {v : Fin 24 → ZMod 2} (hv : v ∈ co1Orbit i) :
     Nat.card (co1Stab v) * (co1Orbit i).ncard = Nat.card Co1 := by
@@ -256,7 +256,7 @@ theorem exists_co1Act_eq {i : Fin 3} {v w : Fin 24 → ZMod 2} (hv : v ∈ co1Or
     (hw : w ∈ co1Orbit i) : ∃ g : Co1, co1Act g v = w := by
   obtain ⟨a, rfl⟩ := hv
   obtain ⟨b, rfl⟩ := hw
-  exact ⟨b * a⁻¹, by simp [← Module.End.mul_apply, ← map_mul]⟩
+  exact ⟨b * a⁻¹, by simp [← mul_apply_eq_comp, ← map_mul]⟩
 
 theorem ne_zero_of_mem_co1Orbit {i : Fin 3} {v : Fin 24 → ZMod 2} (hv : v ∈ co1Orbit i) :
     v ≠ 0 := by
@@ -264,7 +264,7 @@ theorem ne_zero_of_mem_co1Orbit {i : Fin 3} {v : Fin 24 → ZMod 2} (hv : v ∈ 
   intro h
   have hr : CFSG.Sporadic.Co1.Module.reps i = 0 := by
     have h' := congrArg (co1Act a⁻¹) h
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at h'
     exact h'
   fin_cases i

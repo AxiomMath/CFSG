@@ -24,7 +24,9 @@ private theorem isComponent_eq_top_of_isSimpleGroup {X : Type} [Group X] [IsSimp
     have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.1.2.1
     have : Subsingleton (↥K ⧸ Subgroup.center ↥K) := by
       rw [h]
-      infer_instance
+      have hZ : Subgroup.center ↥(⊥ : Subgroup X) = ⊤ := Subsingleton.elim _ _
+      rw [hZ]
+      exact QuotientGroup.subsingleton_quotient_top
     exact false_of_nontrivial_of_subsingleton (↥K ⧸ Subgroup.center ↥K)
   · exact h
 

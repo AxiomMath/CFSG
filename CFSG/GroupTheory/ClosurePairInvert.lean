@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -47,7 +48,7 @@ theorem mem_closure_pair_of_conj_eq_inv {G : Type*} [Group G] {b k x : G}
     rw [hbk, Subgroup.zpowers_inv]
   have hnorm : Subgroup.zpowers k ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
     Subgroup.zpowers_le.mpr hk_mem
-  rw [hsup, TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := Subgroup.zpowers b)
+  rw [hsup, Subgroup.mem_sup_of_right_le_normalizer_left (H := Subgroup.zpowers b)
     (K := Subgroup.zpowers k) hnorm] at hx
   obtain ⟨y, hy, t, ht, rfl⟩ := hx
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

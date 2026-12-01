@@ -36,7 +36,7 @@ private lemma qtwoDB36_diag_perm_apply {m : ℕ} (T : Finset (Fin m))
     (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     (ZS.diagMap 3 (dBasis m) (qtwoDB36_signUnit T) * dPerm m σ) (dBasis m i) =
       qtwoDB36_sign T (σ i) • dBasis m (σ i) := by
-  rw [LinearEquiv.mul_apply, dPerm_apply, ZS.diagMap_apply_basis, qtwoDB36_signUnit_coe]
+  rw [mul_apply_eq_comp, dPerm_apply, ZS.diagMap_apply_basis, qtwoDB36_signUnit_coe]
 
 private lemma qtwoDB36_smul_basis_inj {m : ℕ} {x y : ZMod 3} {i j : Fin m} (hx : x ≠ 0)
     (h : x • dBasis m i = y • dBasis m j) : i = j := by

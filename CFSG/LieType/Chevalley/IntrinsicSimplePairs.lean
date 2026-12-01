@@ -309,7 +309,7 @@ theorem sl2RootY_rankOneRepL
 
 theorem derivedSeries_two_rankOnePairAut
     [Finite K] (i : Fin τ.rank) :
-    derivedSeries (pairAutSubgroup
+    Subgroup.derivedSeries (pairAutSubgroup
       ((simplePosSubgroup τ K i).subgroupOf (rankOneSubgroup (τ := τ) (K := K) i))
       ((simpleNegSubgroup τ K i).subgroupOf (rankOneSubgroup (τ := τ) (K := K) i))) 2 = ⊥ := by
   have h := exceptional_central_SL2_pair_stabilizer (rankOneRepL τ K i) (rankOneRepL_surjective i)
@@ -317,12 +317,12 @@ theorem derivedSeries_two_rankOnePairAut
   rwa [sl2RootX_rankOneRepL, sl2RootY_rankOneRepL] at h
 
 theorem derivedSeries_pi_eq_bot {ι : Type*} {G : ι → Type*} [∀ i, Group (G i)] (n : ℕ)
-    (h : ∀ i, derivedSeries (G i) n = ⊥) : derivedSeries ((i : ι) → G i) n = ⊥ := by
+    (h : ∀ i, Subgroup.derivedSeries (G i) n = ⊥) : Subgroup.derivedSeries ((i : ι) → G i) n = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
   rw [Subgroup.mem_bot]
   funext i
-  have := map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) n
+  have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom G i) n
     (Subgroup.mem_map_of_mem _ hg)
   rw [h i, Subgroup.mem_bot] at this
   exact this
@@ -348,7 +348,7 @@ theorem exceptional_ordinary_intrinsic_simple_pairs
             rankOneSubgroup (τ := τ) (K := K) i) :
             adjointGroup τ K) =
             ((α : unipotentPairAut τ K) : MulAut (adjointGroup τ K)) x) ∧
-        derivedSeries φ.ker 2 = ⊥ := by
+        Subgroup.derivedSeries φ.ker 2 = ⊥ := by
   refine ⟨fun α hα => exists_unique_perm_map_simple hα, simplePermHom τ K,
     fun α i => simplePerm_spec α i, ?_⟩
   have hX : ∀ (α : (simplePermHom τ K).ker) (i : Fin τ.rank),
@@ -391,7 +391,7 @@ theorem exceptional_ordinary_intrinsic_simple_pairs
     refine Subtype.ext (Subtype.ext (mulAut_eq_one_of_fix (fun i c => hfix i _
       (Subgroup.mem_sup_left ⟨c, rfl⟩)) fun i c => hfix i _ (Subgroup.mem_sup_right ⟨c, rfl⟩)))
   refine ⟨ψ, hinj, hψ, ?_⟩
-  have h := map_derivedSeries_le_derivedSeries ψ 2
+  have h := Subgroup.map_derivedSeries_le_derivedSeries ψ 2
   rwa [derivedSeries_pi_eq_bot 2 fun i => derivedSeries_two_rankOnePairAut i, le_bot_iff,
     Subgroup.map_eq_bot_iff_of_injective _ hinj] at h
 

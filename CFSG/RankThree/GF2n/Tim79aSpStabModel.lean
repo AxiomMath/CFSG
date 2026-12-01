@@ -76,8 +76,8 @@ theorem spStabGenModel_holds :
         (Fin n ⊕ Fin n → F) →ₗ[F] (Fin n ⊕ Fin n → F))
         ((u : (Fin n ⊕ Fin n → F) →ₗ[F] (Fin n ⊕ Fin n → F)) x) = x := by
     intro u x
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hkinva : ((k⁻¹ : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
       (Fin n ⊕ Fin n → F) →ₗ[F] (Fin n ⊕ Fin n → F)) a = a := by
     have h := hinvapp k a
@@ -89,11 +89,11 @@ theorem spStabGenModel_holds :
   have hqiso : k⁻¹ * ρ g ∈ bilinIsometryGroup β := mul_mem (inv_mem hkiso) (h1 g)
   have hqa : ((k⁻¹ * ρ g : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
       (Fin n ⊕ Fin n → F) →ₗ[F] (Fin n ⊕ Fin n → F)) a = a := by
-    rw [Units.val_mul, Module.End.mul_apply, hρ, hga]
+    rw [Units.val_mul, mul_apply_eq_comp, hρ, hga]
     exact hkinva
   have hqa' : ((k⁻¹ * ρ g : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
       (Fin n ⊕ Fin n → F) →ₗ[F] (Fin n ⊕ Fin n → F)) a' = a' := by
-    rw [Units.val_mul, Module.End.mul_apply, hρ]
+    rw [Units.val_mul, mul_apply_eq_comp, hρ]
     exact hkinva'
   have hmem := mem_closure_symplecticTransvection_of_apply_eq_of_apply_eq hβa hβn hx hqiso hqa hqa'
   have hmem2 : k⁻¹ * ρ g ∈ Subgroup.closure (ρ '' S) := by

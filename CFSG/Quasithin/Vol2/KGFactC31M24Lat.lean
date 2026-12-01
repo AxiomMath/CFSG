@@ -49,7 +49,8 @@ theorem card_normalizer_of_radical
   have hcA : Nat.card A = 244823040 := by
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Schreier.m24_card]
   obtain ⟨T, hT, hTX⟩ := exists_sylow_le hcA hX
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups ⟨e⟩ hT (hTX.trans hXN) with
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups (X := A)
+      CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ⟨e⟩ hT (hTX.trans hXN) with
     h | ⟨m, hm, hord, ho2, -⟩
   · exact absurd h htop
   · rw [hrad] at ho2

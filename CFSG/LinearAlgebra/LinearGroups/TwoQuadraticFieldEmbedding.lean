@@ -18,7 +18,7 @@ variable {V : Type*} [AddCommGroup V] [Module F V]
 theorem range_le_ker_of_mul_self_eq_zero {N : Module.End F V} (hN : N * N = 0) :
     LinearMap.range N ≤ LinearMap.ker N := by
   rintro _ ⟨v, rfl⟩
-  rw [LinearMap.mem_ker, ← Module.End.mul_apply, hN, LinearMap.zero_apply]
+  rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hN, LinearMap.zero_apply]
 
 @[expose] def quadCoord (N M : Module.End F V) :
     (LinearMap.ker M × LinearMap.ker M) →ₗ[F] V :=
@@ -88,7 +88,7 @@ theorem coe_quadOp_apply (hM : M * M = 0) (w : LinearMap.ker M) :
 
 theorem quadCoord_N (hN : N * N = 0) (w₁ w₂ : LinearMap.ker M) :
     N (quadCoord N M (w₁, w₂)) = quadCoord N M (w₂, 0) := by
-  rw [quadCoord_apply, quadCoord_apply, map_add, ← Module.End.mul_apply, hN]
+  rw [quadCoord_apply, quadCoord_apply, map_add, ← mul_apply_eq_comp, hN]
   simp
 
 theorem quadCoord_M (hM : M * M = 0) (w₁ w₂ : LinearMap.ker M) :
@@ -153,7 +153,7 @@ theorem ker_eq_bot_of_mem_adjoin_quadOp (hN : N * N = 0) (hM : M * M = 0)
   have hcomm : Commute (quadOp N M hM) s :=
     Algebra.commute_of_mem_adjoin_of_forall_mem_commute hs (by simp)
   rcases quadOp_irreducible hN hM hUW hirr (LinearMap.ker s) (fun w hw => by
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply,
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp,
       LinearMap.mem_ker.mp hw, map_zero]) with h | h
   · exact h
   · exfalso
@@ -196,21 +196,21 @@ variable (F) in
       inv := (Matrix.mulVecLin ((A⁻¹ : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K)).restrictScalars F
       val_inv := LinearMap.ext fun w => by
-        rw [Module.End.mul_apply, LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply,
+        rw [mul_apply_eq_comp, LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply,
           Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
           ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one,
-          Matrix.one_mulVec, Module.End.one_apply]
+          Matrix.one_mulVec, one_apply_eq_self]
       inv_val := LinearMap.ext fun w => by
-        rw [Module.End.mul_apply, LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply,
+        rw [mul_apply_eq_comp, LinearMap.restrictScalars_apply, LinearMap.restrictScalars_apply,
           Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
           ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one,
-          Matrix.one_mulVec, Module.End.one_apply] }
+          Matrix.one_mulVec, one_apply_eq_self] }
   map_one' := Units.ext (LinearMap.ext fun w => by
-    rw [Units.val_one, Module.End.one_apply]
+    rw [Units.val_one, one_apply_eq_self]
     change (((1 : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ w) = w
     rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec])
   map_mul' A B := Units.ext (LinearMap.ext fun w => by
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     change (((A * B : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ w) =
       (A : Matrix (Fin 2) (Fin 2) K) *ᵥ ((B : Matrix (Fin 2) (Fin 2) K) *ᵥ w)
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec])
@@ -228,7 +228,7 @@ theorem slToGL_injective (K : Type*) [CommRing K] [Algebra F K] :
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup F (Fin 2 → K) =>
     ((g : (Fin 2 → K) →ₗ[F] Fin 2 → K) (Pi.single j 1)) i) hA
-  simp only [slToGL_apply, Units.val_one, Module.End.one_apply, Matrix.mulVec_single_one] at h1
+  simp only [slToGL_apply, Units.val_one, one_apply_eq_self, Matrix.mulVec_single_one] at h1
   simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using h1
 
 theorem exists_closure_mulEquiv_of_conj {K : Type*} [CommRing K] [Algebra F K]
@@ -300,10 +300,10 @@ theorem irreducible_two_quadratic_generators_field_embedding {V : Type v} [AddCo
   have hN : N * N = 0 := by rw [hNdef, ← sq]; exact hX
   have hM : M * M = 0 := by rw [hMdef, ← sq]; exact hY
   have hXN : ∀ v, (X : V →ₗ[F] V) v = v + N v := fun v => by
-    rw [hNdef, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hNdef, LinearMap.sub_apply, one_apply_eq_self]
     abel
   have hYM : ∀ v, (Y : V →ₗ[F] V) v = v + M v := fun v => by
-    rw [hMdef, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hMdef, LinearMap.sub_apply, one_apply_eq_self]
     abel
   have hN0 : N ≠ 0 := by
     intro h0

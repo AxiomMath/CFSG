@@ -33,13 +33,13 @@ theorem solvable_fitting_centralizer_le [Group.IsSolvable GroupType] :
     Subgroup.centralizer (fittingSubgroup (GroupType := GroupType) : Set GroupType) ≤ fittingSubgroup := by
   let centralizer := Subgroup.centralizer (fittingSubgroup (GroupType := GroupType) : Set GroupType)
   let _characteristic : centralizer.Characteristic := fitting_centralizer_characteristic
-  have step : ∀ index : ℕ, derivedSeries centralizer (index + 1) ≤ Subgroup.center centralizer →
-      derivedSeries centralizer index ≤ Subgroup.center centralizer := by
+  have step : ∀ index : ℕ, Subgroup.derivedSeries centralizer (index + 1) ≤ Subgroup.center centralizer →
+      Subgroup.derivedSeries centralizer index ≤ Subgroup.center centralizer := by
     intro index next_central
-    let internal := derivedSeries centralizer index
+    let internal := Subgroup.derivedSeries centralizer index
     have nilpotent : Group.IsNilpotent internal := by
       apply nilpotent_subgroup_of_commutator_le_center
-      exact (derivedSeries_succ centralizer index).symm.le.trans next_central
+      exact (Subgroup.derivedSeries_succ centralizer index).symm.le.trans next_central
     let _internalCharacteristic : internal.Characteristic := inferInstance
     let embedded := internal.map centralizer.subtype
     let _embeddedCharacteristic : embedded.Characteristic := inferInstance
@@ -53,8 +53,8 @@ theorem solvable_fitting_centralizer_le [Group.IsSolvable GroupType] :
     exact (Subgroup.mem_centralizer_iff.mp other.property element.val
       (embedded_le (Subgroup.mem_map_of_mem centralizer.subtype member))).symm
   have descend : ∀ distance index : ℕ,
-      derivedSeries centralizer (index + distance) ≤ Subgroup.center centralizer →
-      derivedSeries centralizer index ≤ Subgroup.center centralizer := by
+      Subgroup.derivedSeries centralizer (index + distance) ≤ Subgroup.center centralizer →
+      Subgroup.derivedSeries centralizer index ≤ Subgroup.center centralizer := by
     intro distance
     induction distance with
     | zero =>
@@ -67,7 +67,7 @@ theorem solvable_fitting_centralizer_le [Group.IsSolvable GroupType] :
       simpa only [Nat.add_assoc, Nat.add_comm distance 1] using central
   obtain ⟨depth, trivial⟩ := Group.IsSolvable.solvable (G := centralizer)
   have whole_central : (⊤ : Subgroup centralizer) ≤ Subgroup.center centralizer := by
-    rw [← derivedSeries_zero centralizer]
+    rw [← Subgroup.derivedSeries_zero centralizer]
     apply descend depth 0
     rw [zero_add, trivial]
     exact bot_le

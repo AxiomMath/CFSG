@@ -27,11 +27,10 @@ theorem centralizer_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) (a : G)
   · intro h
     refine ⟨e.symm g, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    simpa using h
+    exact Commute.of_map e.injective (by simpa using h)
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    simpa using congrArg e hx
+    simpa using hx.map e
 
 theorem isConj_map_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) {a b : G} :
     IsConj (e a) (e b) ↔ IsConj a b := by

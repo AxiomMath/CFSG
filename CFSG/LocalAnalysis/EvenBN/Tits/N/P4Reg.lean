@@ -36,7 +36,7 @@ theorem normal_eq_bot_of_fixes {G : Type*} [Group G] {Ω : Type*} [MulAction G �
   intro β
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G α β
   have hconj : g⁻¹ * k * g ∈ K := by
-    have := Subgroup.Normal.conj_mem inferInstance k hk g⁻¹
+    have := Subgroup.Normal.conj_mem k hk g⁻¹
     simpa using this
   have e : g * (g⁻¹ * k * g) = k * g := by group
   calc k • g • α = (k * g) • α := (mul_smul k g α).symm
@@ -73,25 +73,25 @@ theorem normal_five_eq_bot {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω] [
 
 theorem twoTorsionSub_normal {G : Type*} [Group G] {A : Subgroup G} [A.Normal]
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : (twoTorsionSub A hA).Normal :=
-  ⟨fun n hn g => ⟨Subgroup.Normal.conj_mem inferInstance n hn.1 g, by
+  ⟨fun n hn g => ⟨Subgroup.Normal.conj_mem n hn.1 g, by
     calc g * n * g⁻¹ * (g * n * g⁻¹) = g * (n * n) * g⁻¹ := by group
       _ = 1 := by rw [hn.2]; group⟩⟩
 
 theorem exists_abelian_normal_of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G] [Nontrivial G] :
     ∃ A : Subgroup G, A.Normal ∧ A ≠ ⊥ ∧ ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
   classical
-  have hex : ∃ n, derivedSeries G n = ⊥ := Group.IsSolvable.solvable
-  have hm : derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := Group.IsSolvable.solvable
+  have hm : Subgroup.derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hm0 : Nat.find hex ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hm
+    rw [h0, Subgroup.derivedSeries_zero] at hm
     exact top_ne_bot hm
   obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := Nat.exists_eq_succ_of_ne_zero hm0
-  refine ⟨derivedSeries G k, derivedSeries_normal G k, ?_, ?_⟩
+  refine ⟨Subgroup.derivedSeries G k, Subgroup.derivedSeries_normal G k, ?_, ?_⟩
   · exact Nat.find_min hex (by omega : k < Nat.find hex)
   · intro a ha b hb
-    have h1 : ⁅a, b⁆ ∈ ⁅derivedSeries G k, derivedSeries G k⁆ := commutator_mem_commutator ha hb
-    rw [← derivedSeries_succ, ← hk, hm, Subgroup.mem_bot] at h1
+    have h1 : ⁅a, b⁆ ∈ ⁅Subgroup.derivedSeries G k, Subgroup.derivedSeries G k⁆ := commutator_mem_commutator ha hb
+    rw [← Subgroup.derivedSeries_succ, ← hk, hm, Subgroup.mem_bot] at h1
     exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 theorem card_eq_two_pow_mul_five {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
@@ -157,7 +157,7 @@ theorem normal_two_regular {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω] (
   have h2 : n * x * n⁻¹ * x⁻¹ ∈ M := by
     have : n * x * n⁻¹ * x⁻¹ = n * (x * n⁻¹ * x⁻¹) := by group
     rw [this]
-    exact M.mul_mem hnM (Subgroup.Normal.conj_mem inferInstance n⁻¹ (M.inv_mem hnM) x)
+    exact M.mul_mem hnM (Subgroup.Normal.conj_mem n⁻¹ (M.inv_mem hnM) x)
   have h3 : n * x * n⁻¹ * x⁻¹ = 1 := eq_one_of_mem_zpowers_of_isPGroup_two hM hx5 h2 h1
   have h4 : n * x = x * n :=
     calc n * x = (n * x * n⁻¹ * x⁻¹) * x * n := by group
@@ -175,7 +175,7 @@ theorem normal_two_transitive {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω
     intro α hα
     obtain ⟨m, rfl⟩ := MulAction.mem_orbit_iff.1 hα
     refine MulAction.mem_orbit_iff.2
-      ⟨⟨x * (m : G) * x⁻¹, Subgroup.Normal.conj_mem inferInstance (m : G) m.2 x⟩, ?_⟩
+      ⟨⟨x * (m : G) * x⁻¹, Subgroup.Normal.conj_mem (m : G) m.2 x⟩, ?_⟩
     show (x * (m : G) * x⁻¹) • ω = x • ((m : G) • ω)
     rw [mul_smul, mul_smul, inv_smul_eq_iff.2 hxω.symm]
   let f : MulAction.orbit M ω → MulAction.orbit M ω := fun b => ⟨x • (b : Ω), hxB _ b.2⟩

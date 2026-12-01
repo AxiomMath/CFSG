@@ -28,15 +28,15 @@ theorem finrank_range_conj_sub_one {G k V : Type*} [Group G] [Field k] [AddCommG
     [Module k V] [FiniteDimensional k V] (ρ : Representation k G V) (g a : G) :
     finrank k (LinearMap.range (ρ (g * a * g⁻¹) - 1)) = finrank k (LinearMap.range (ρ a - 1)) := by
   have hgg : ∀ v, ρ g (ρ g⁻¹ v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hgg' : ∀ v, ρ g⁻¹ (ρ g v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   let e : V ≃ₗ[k] V := LinearEquiv.ofLinearMap (ρ g) (ρ g⁻¹) (LinearMap.ext hgg) (LinearMap.ext hgg')
   have hcomp : ρ (g * a * g⁻¹) - 1 = e.toLinearMap ∘ₗ (ρ a - 1) ∘ₗ e.symm.toLinearMap := by
     refine LinearMap.ext fun v => ?_
-    simp only [e, LinearMap.sub_apply, Module.End.one_apply, LinearMap.coe_comp,
+    simp only [e, LinearMap.sub_apply, one_apply_eq_self, LinearMap.coe_comp,
       Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_ofLinearMap,
-      _root_.LinearEquiv.symm_ofLinearMap, _root_.LinearEquiv.coe_ofLinearMap, map_sub, map_mul, Module.End.mul_apply, hgg]
+      _root_.LinearEquiv.symm_ofLinearMap, _root_.LinearEquiv.coe_ofLinearMap, map_sub, map_mul, mul_apply_eq_comp, hgg]
   rw [hcomp, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ e.symm.range,
     LinearEquiv.finrank_map_eq]
 
@@ -80,7 +80,7 @@ theorem rep_eq_one_of_isCurtisType_one {ρ : Representation k (StatedSp 3 K) V}
       natCast_card_eq_zero_charTwo, zero_smul]
   obtain ⟨β, hβ⟩ := (spCurtisDatum 3 K).iso_of_isCurtisType hρ hτ ht htτ
   refine LinearMap.ext fun v => β.injective ?_
-  rw [hβ, Module.End.one_apply]
+  rw [hβ, one_apply_eq_self]
   rfl
 
 end Facts
@@ -179,7 +179,7 @@ theorem k14_5SmallFor_sp6_of (hbridge : BridgeStatement) (hplace : PlacementStat
   set a : W ≃ₗ[ZMod 2] W := binPsi θ t with hadef
   have htt : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
   have ha2 : ∀ w, a (a w) = w := fun w => by
-    rw [hadef, ← LinearEquiv.mul_apply, ← map_mul, htt, map_one]
+    rw [hadef, ← mul_apply_eq_comp, ← map_mul, htt, map_one]
     rfl
   have ha1 : a ≠ 1 := by
     intro h
@@ -323,7 +323,7 @@ theorem k14_5SmallFor_sp6_of (hbridge : BridgeStatement) (hplace : PlacementStat
         change π (φ (cL (φ.symm g))) w = _
         rw [hπφ]
         rfl
-      rw [e1, htinv, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρπ]
+      rw [e1, htinv, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hρπ]
       rfl
     rcases two_mul_le_or_inner_of_spin hKf (by omega) ρ hρinj k hsimp ht φ₁ h0 h1 h2 a ha2 α hα
       with hle | ⟨g₀, hg₀2, hg₀⟩

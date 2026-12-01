@@ -49,7 +49,9 @@ theorem rowU3_Tits {S : Type} [Group S] [Finite S] {f : ℕ} (hm : ReeTitsModel 
   have hdY : Nat.card Y ∣ Nat.card S := Subgroup.card_subgroup_dvd_card Y
   have h := hdU.trans hdY
   rw [hS] at h
-  have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := hU ▸ pow_padicValNat_dvd
+  have h2 : 2 ^ (3 * m) ∣ Nat.card (projSU 3 2 m) := by
+    rw [← hU, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   have hm3 : m = 3 := by
     by_contra hne
     have hm5 : 5 ≤ m := by

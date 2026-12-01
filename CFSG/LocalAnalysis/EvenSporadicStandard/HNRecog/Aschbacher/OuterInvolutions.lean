@@ -26,7 +26,7 @@ theorem AschbacherHyp.exists_conj_of_sq_mem_centerOf (hC : AschbacherHyp C Q) {�
     (h₂2 : τ₂ ^ 2 ∈ centerOf Q) : ∃ g : C, ∃ z ∈ centerOf Q, g * τ₁ * g⁻¹ = τ₂ * z := by
   have hE : IsExtraspecialPGroup 2 ↥Q := hC.plus.isExtraspecialPGroup
   have : Finite ↥Q := hC.plus.finite
-  let : Module (ZMod 2) (Additive (Abelianization ↥Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization ↥Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE
   have hQn : Q.Normal := inferInstance
   have hQcomm : Q ≤ commutator C := hC.le_commutator
@@ -149,10 +149,10 @@ theorem AschbacherHyp.exists_conj_of_sq_mem_centerOf (hC : AschbacherHyp C Q) {�
       group
     rw [hval]
     exact hcC
-  have hpi0 : Additive.ofMul (Abelianization.of (conjAut hQn τ⁻¹ xQ * xQ)) = 0 :=
+  have hpi0 : Additive.ofMul (Group.Abelianization.of (conjAut hQn τ⁻¹ xQ * xQ)) = 0 :=
     (ofMul_of_eq_zero_iff hE _).mpr hc_center
-  have hsum : conjLinEquiv hQn τ⁻¹ (Additive.ofMul (Abelianization.of xQ)) +
-      Additive.ofMul (Abelianization.of xQ) = 0 := by
+  have hsum : conjLinEquiv hQn τ⁻¹ (Additive.ofMul (Group.Abelianization.of xQ)) +
+      Additive.ofMul (Group.Abelianization.of xQ) = 0 := by
     have h1 := ofMul_of_mul (conjAut hQn τ⁻¹ xQ) xQ
     rw [hpi0] at h1
     rw [← conjLinEquiv_apply hQn τ⁻¹ xQ] at h1
@@ -165,32 +165,32 @@ theorem AschbacherHyp.exists_conj_of_sq_mem_centerOf (hC : AschbacherHyp C Q) {�
   have hρinv : conjLinEquiv hQn τ⁻¹ = conjLinEquiv hQn τ := by
     rw [map_inv]
     exact inv_eq_of_mul_eq_one_right hρsq
-  have hfix : conjLinEquiv hQn τ (Additive.ofMul (Abelianization.of xQ)) =
-      Additive.ofMul (Abelianization.of xQ) := by
-    have hA : conjLinEquiv hQn τ (Additive.ofMul (Abelianization.of xQ)) +
-        Additive.ofMul (Abelianization.of xQ) = 0 := by
+  have hfix : conjLinEquiv hQn τ (Additive.ofMul (Group.Abelianization.of xQ)) =
+      Additive.ofMul (Group.Abelianization.of xQ) := by
+    have hA : conjLinEquiv hQn τ (Additive.ofMul (Group.Abelianization.of xQ)) +
+        Additive.ofMul (Group.Abelianization.of xQ) = 0 := by
       simpa [hρinv] using hsum
-    have hxx : Additive.ofMul (Abelianization.of xQ) +
-        Additive.ofMul (Abelianization.of xQ) = 0 := by
-      have ht : (2 : ZMod 2) • (Additive.ofMul (Abelianization.of xQ)) = 0 := by
+    have hxx : Additive.ofMul (Group.Abelianization.of xQ) +
+        Additive.ofMul (Group.Abelianization.of xQ) = 0 := by
+      have ht : (2 : ZMod 2) • (Additive.ofMul (Group.Abelianization.of xQ)) = 0 := by
         rw [show (2 : ZMod 2) = 0 from by decide, zero_smul]
       simpa [two_smul] using ht
-    calc conjLinEquiv hQn τ (Additive.ofMul (Abelianization.of xQ))
-        = conjLinEquiv hQn τ (Additive.ofMul (Abelianization.of xQ)) + 0 := (add_zero _).symm
-      _ = conjLinEquiv hQn τ (Additive.ofMul (Abelianization.of xQ)) +
-            (Additive.ofMul (Abelianization.of xQ) +
-              Additive.ofMul (Abelianization.of xQ)) := by rw [hxx]
-      _ = (conjLinEquiv hQn τ (Additive.ofMul (Abelianization.of xQ)) +
-            Additive.ofMul (Abelianization.of xQ)) +
-              Additive.ofMul (Abelianization.of xQ) := by abel
-      _ = 0 + Additive.ofMul (Abelianization.of xQ) := by rw [hA]
-      _ = Additive.ofMul (Abelianization.of xQ) := zero_add _
+    calc conjLinEquiv hQn τ (Additive.ofMul (Group.Abelianization.of xQ))
+        = conjLinEquiv hQn τ (Additive.ofMul (Group.Abelianization.of xQ)) + 0 := (add_zero _).symm
+      _ = conjLinEquiv hQn τ (Additive.ofMul (Group.Abelianization.of xQ)) +
+            (Additive.ofMul (Group.Abelianization.of xQ) +
+              Additive.ofMul (Group.Abelianization.of xQ)) := by rw [hxx]
+      _ = (conjLinEquiv hQn τ (Additive.ofMul (Group.Abelianization.of xQ)) +
+            Additive.ofMul (Group.Abelianization.of xQ)) +
+              Additive.ofMul (Group.Abelianization.of xQ) := by abel
+      _ = 0 + Additive.ofMul (Group.Abelianization.of xQ) := by rw [hA]
+      _ = Additive.ofMul (Group.Abelianization.of xQ) := zero_add _
   obtain ⟨y, hy⟩ := AschbacherHyp.exists_eq_add_of_fixed hC hτ hτ2
-    (Additive.ofMul (Abelianization.of xQ)) hfix
+    (Additive.ofMul (Group.Abelianization.of xQ)) hfix
   obtain ⟨yQ, hyQ⟩ := exists_ofMul_of y
   let w : Q := conjAut hQn τ⁻¹ yQ * yQ⁻¹
-  have hpiw : Additive.ofMul (Abelianization.of w) =
-      Additive.ofMul (Abelianization.of xQ) := by
+  have hpiw : Additive.ofMul (Group.Abelianization.of w) =
+      Additive.ofMul (Group.Abelianization.of xQ) := by
     have h1 := ofMul_of_mul (conjAut hQn τ⁻¹ yQ) (yQ⁻¹)
     rw [← conjLinEquiv_apply hQn τ⁻¹ yQ] at h1
     rw [hρinv] at h1
@@ -198,7 +198,7 @@ theorem AschbacherHyp.exists_conj_of_sq_mem_centerOf (hC : AschbacherHyp C Q) {�
     rw [hyQ] at h1
     rw [neg_eq_self_of_zmod_two y] at h1
     rw [add_comm] at h1
-    have hy' : Additive.ofMul (Abelianization.of xQ) = y + conjLinEquiv hQn τ y := hy
+    have hy' : Additive.ofMul (Group.Abelianization.of xQ) = y + conjLinEquiv hQn τ y := hy
     exact h1.trans hy'.symm
   let z₀ : Q := w * xQ⁻¹
   have hz0_center : z₀ ∈ Subgroup.center Q := by

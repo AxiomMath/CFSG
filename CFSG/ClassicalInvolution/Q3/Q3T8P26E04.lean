@@ -39,8 +39,8 @@ theorem exists_xMem_of_mem_layerFam3 {x : G} (hc2 : IsPGroup 2 (Subgroup.zpowers
   exact ⟨hK.1, hK.2.1, R, hRK, fun r hr =>
     commute_of_normalizes_sylow hRK.2.1 hRK.1 hRx hK.2.2 hr⟩
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem layerImg_nbr_in_frame_z [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
+theorem layerImg_nbr_in_frame_z (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
+    [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hdisc : ¬ DConnected Ω) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (huni : ∀ M ∈ omegaNbr Ω K, ∀ s : G, IsUniqueInvolution M s →
       ¬ DConnected (Q3T7.layerFam3 Ω (z * s)))
@@ -77,12 +77,12 @@ theorem layerImg_nbr_in_frame_z [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     have h1 := omegaNbr_conj hΩ.conjInvariant hLnbr n
     rwa [hnK] at h1
   obtain ⟨i, hi0, hij, hLi⟩ :=
-    commonNbr_frame_eq hs hdisc hμ hne huni hα F hj hn2 hn1
+    commonNbr_frame_eq hAF hs hdisc hμ hne huni hα F hj hn2 hn1
   refine ⟨i, hi0, hij, ?_⟩
   rw [← Layer.layerImg3_conj_of_mem_oddCore (K := L) hn, hLi]
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem layerImg_frame_of_path [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
+theorem layerImg_frame_of_path (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
+    [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hdisc : ¬ DConnected Ω) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (huni : ∀ M ∈ omegaNbr Ω K, ∀ s : G, IsUniqueInvolution M s →
       ¬ DConnected (Q3T7.layerFam3 Ω (z * s)))
@@ -111,11 +111,11 @@ theorem layerImg_frame_of_path [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
       rw [hLc, ← hbi]
       exact hadj
     obtain ⟨i', hi'0, -, himg⟩ :=
-      layerImg_nbr_in_frame_z hs hdisc hμ hne huni hα F hi0 hL hLK hadj'
+      layerImg_nbr_in_frame_z hAF hs hdisc hμ hne huni hα F hi0 hL hLK hadj'
     exact ⟨i', hi'0, by rw [← hLc, himg]⟩
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
-theorem singleFrameFact0_proved : T8YY.SingleFrameFact0 := by
+theorem singleFrameFact0_proved (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) :
+    T8YY.SingleFrameFact0 := by
   intro G _ _ _ Ω K J S R T W z t hs hdisc hμ hne huni hα F M hM
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hz2 : z * z = 1 := hs.hz.sq
@@ -150,8 +150,8 @@ theorem singleFrameFact0_proved : T8YY.SingleFrameFact0 := by
     have hMk : Layer.layerImg3 Ω z M ∈ linkFam (Q3T7.layerFam3 Ω z) (Layer.layerImg3 Ω z K) :=
       ⟨Layer.layerImg3_mem (hXM.mem_tqMembers3 hΩ hz2), layerImg_nbr_ne_z hs hM⟩
     have hpath := link_path hLH.quot hk hconn (hBk 0) hMk
-    obtain ⟨i, hi0, himg⟩ := layerImg_frame_of_path hs hdisc hμ hne huni hα F hpath
-    exact ⟨i, eq_of_layerImg_eq_z hs hμ hne hα F hi0 hXM himg⟩
+    obtain ⟨i, hi0, himg⟩ := layerImg_frame_of_path hAF hs hdisc hμ hne huni hα F hpath
+    exact ⟨i, eq_of_layerImg_eq_z hAF hs hμ hne hα F hi0 hXM himg⟩
   ·
     exfalso
     have hC2 : ∀ i, C i = Layer.layerImg3 Ω z (F.ρ 2).K ∨ C i = Layer.layerImg3 Ω z (F.ρ 3).K := by
@@ -162,7 +162,7 @@ theorem singleFrameFact0_proved : T8YY.SingleFrameFact0 := by
           omegaNbr (Q3T7.layerFam3 Ω z) (Layer.layerImg3 Ω z (F.ρ 1).K) := by
         rw [hLC]
         exact hCadj i
-      obtain ⟨i', hi0, hi1, himg⟩ := layerImg_nbr_in_frame_z hs hdisc hμ hne huni hα F
+      obtain ⟨i', hi0, hi1, himg⟩ := layerImg_nbr_in_frame_z hAF hs hdisc hμ hne huni hα F
         (j := 1) (by decide) hL hLK (Or.inl hadj)
       rw [← hLC, himg]
       fin_cases i'

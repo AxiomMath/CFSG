@@ -127,7 +127,7 @@ theorem rowGoR_spec (EP : ℕ) (RB : List ℕ) (i T : ℕ) :
       have e2 : Nat.land R 1023 = R % 2 ^ 10 := Nat.and_two_pow_sub_one_eq_mod _ 10
       rw [e2, hR, segMod_R _ _ (by omega), lookK, ite_eq_left hj,
         show 10 * (1024 * (i % 32) + j) = 10240 * (i % 32) + 10 * j by ring, Nat.shiftRight_add]
-      try rfl
+      rfl
     rw [hlk, fld_eq, tmulR_eq] at e1
     have h2 : Nat.shiftRight R 10 =
         ((RB.getD (i / 32) 0 >>> (10240 * (i % 32))) % 2 ^ 10240) >>> (10 * (j + 1)) := by
@@ -182,7 +182,7 @@ theorem rowsAt_of_R {EP : ℕ} {RB IV K : List ℕ} {L : List (List ℕ)} (hiv :
     rw [ite_eq_left rfl]
     refine rowGoR_spec EP RB i _ K 0 _ ?_ (by omega) h
     rw [Nat.mul_zero, Nat.shiftRight_zero, mask10240R_eq]
-    try rfl
+    rfl
 
 theorem rows_of_rowCR (hiv : invsK D.LT = D.IV) (hK : D.KT.length ≤ 1024)
     (h : ∀ i < 1024, rowCR i = true) : ∀ i < 1024, rowsAt D.EP D.RB D.LT D.KT i = true :=

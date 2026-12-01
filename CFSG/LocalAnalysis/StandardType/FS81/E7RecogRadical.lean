@@ -46,7 +46,7 @@ private theorem fs81_radicalOdd_T1_le {X : Type} [Group X] [Finite X]
     exact le_inf inf_le_left Subgroup.le_normalizer
   have : Group.IsNilpotent ↥T₁ :=
     IsPGroup.isNilpotent (hT2.to_le (by rw [hT₁]; exact inf_le_left))
-  have hsol : Group.IsSolvable ↥T₁ := IsNilpotent.to_isSolvable
+  have hsol : Group.IsSolvable ↥T₁ := Group.IsNilpotent.to_isSolvable
   exact le_of_l3TwoFixedPointFree hT₁T₀ (by rw [hT₁]; exact inf_le_right)
     (hPY.trans hYNT₁) (hPY.trans hYNT₀) hP hb₀P hb₀3 hsol hfpf
 

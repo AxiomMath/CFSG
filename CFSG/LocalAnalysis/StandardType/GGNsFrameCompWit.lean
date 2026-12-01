@@ -115,7 +115,7 @@ theorem lin_pow_apply_of_fix {g : ↥(unitarySU 2 f K n)} {v : Fin n → K} (hv 
     (k : ℕ) : lin (g ^ k) v = v := by
   induction k with
   | zero => rw [pow_zero, lin_one]; rfl
-  | succ k ih => rw [pow_succ, lin_mul, Module.End.mul_apply, hv, ih]
+  | succ k ih => rw [pow_succ, lin_mul, mul_apply_eq_comp, hv, ih]
 
 theorem mem_sb_zero_of_fix (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (hxA : x ∈ A)
     (i₀ : Fin F.r) (hfix : ∀ u ∈ rng (F.y i₀), lin x u = u) : F.b i₀ ∈ sb h x (X - C 1) := by
@@ -126,7 +126,7 @@ theorem mem_sb_zero_of_fix (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (hx
   have hU := toUnitHom_mem_unitaryCentralizer (h := h) hbC
   have hUfix : ∀ u ∈ rng (F.y i₀), u ∈ primaryComponent (Xe x) (X - C 1) := by
     intro u hu
-    rw [primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    rw [primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero]
     exact hfix u hu
   have hmem : (X - C 1 : K[X]) ∈ primaryFactors (Xe x) := by
@@ -202,7 +202,7 @@ theorem exists_mem_sb_class (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (h
         change stdHermForm h n (m₁ + m₂) w = 0
         rw [map_add, LinearMap.add_apply, h1, h2, add_zero]
       change lin (F.ι (ofAdd t)) w = w
-      rw [hιt, lin_mul, Module.End.mul_apply, lin_pow_apply_of_fix (hj' w hwW),
+      rw [hιt, lin_mul, mul_apply_eq_comp, lin_pow_apply_of_fix (hj' w hwW),
         lin_pow_apply_of_fix (hj w hwW)]
     · have hsplit : (⟨toUnitHom (F.ι (ofAdd t)), hU.2⟩ : gl_centralizer (toUnitHom x)) =
           (⟨toUnitHom (F.b j), hgl _ (F.b_mem j)⟩ : gl_centralizer (toUnitHom x)) ^ u *
@@ -255,7 +255,7 @@ theorem not_dvd_card_sb_zero (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (
   have hfixV : ∀ v ∈ primaryComponent (Xe x) (X - C 1), lin x v = v := by
     intro v hv
     rw [primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero] at hv
+      one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   have hcommA : ∀ c ∈ A, (g : ↥(unitarySU 2 f K n)) * c = c * g := by
     intro c hc

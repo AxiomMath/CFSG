@@ -131,8 +131,8 @@ theorem model_twin_component {X : Type} [Group X] {c : CompData} (ψ : c.G →* 
   have h1 : (Subgroup.centralizer ({sl2Inv e₂} : Set _)).map ψ ≤
       Subgroup.centralizer ({ζ₂} : Set X) := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hζ₂i, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hm]
+    rw [Subgroup.mem_centralizer_singleton_iff, hζ₂i]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hm).map ψ
   have h2 : (Subgroup.centralizer ({τ₂ * τ₃} : Set _)).map ψ ≤
       Subgroup.centralizer ({θ₁ * θ₂ * θ₃} : Set X) := by
     rintro _ ⟨m, hm, rfl⟩

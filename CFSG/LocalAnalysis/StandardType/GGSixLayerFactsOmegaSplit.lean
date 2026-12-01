@@ -56,7 +56,7 @@ theorem commute_avg {g : V ≃ₗ[K] V} (hg : g ∈ Subgroup.centralizer (A : Se
   congr 1
   refine Finset.sum_congr rfl fun a _ => ?_
   have h := Subgroup.mem_centralizer_iff.mp hg a a.2
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, h]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, h]
 
 variable {Q : QuadraticForm K V}
 
@@ -71,7 +71,7 @@ theorem polar_avg (hAO : A ≤ TauCeti.QuadraticMap.orthogonalGroup Q) (v w : V)
   have ha := hAO a.2
   calc polar Q ((a : V ≃ₗ[K] V) v) w
       = polar Q ((a : V ≃ₗ[K] V) v) ((a : V ≃ₗ[K] V) (((a⁻¹ : A) : V ≃ₗ[K] V) w)) := by
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
         rfl
     _ = polar Q v (((Equiv.inv A a : A) : V ≃ₗ[K] V) w) := polar_map_of_mem ha _ _
 
@@ -138,7 +138,7 @@ variable (A : Subgroup (V ≃ₗ[K] V)) [Fintype A]
   carrier := {g | ∀ v, avg A (g v) = g (avg A v)}
   one_mem' _ := rfl
   mul_mem' {g h} hg hh v := by
-    simp only [Set.mem_ofPred_eq, LinearEquiv.mul_apply] at hg hh ⊢
+    simp only [Set.mem_ofPred_eq, mul_apply_eq_comp] at hg hh ⊢
     rw [hg, hh]
   inv_mem' {g} hg v := by
     simp only [Set.mem_ofPred_eq, LinearEquiv.coe_inv] at hg ⊢
@@ -162,7 +162,7 @@ theorem map_fixSp_eq {g : V ≃ₗ[K] V} (hg : g ∈ stab A) :
   · obtain ⟨u, rfl⟩ := hw
     refine ⟨avg A (g⁻¹ u), avg_mem_fixSp _, ?_⟩
     show g (avg A (g⁻¹ u)) = avg A u
-    rw [← hg, ← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id_eq]
+    rw [← hg, ← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id_eq]
 
 theorem map_freeSp_eq {g : V ≃ₗ[K] V} (hg : g ∈ stab A) :
     (freeSp A).map (g : V →ₗ[K] V) = freeSp A := by
@@ -173,7 +173,7 @@ theorem map_freeSp_eq {g : V ≃ₗ[K] V} (hg : g ∈ stab A) :
     exact hmem hg w hw
   · refine ⟨g⁻¹ w, hmem ((stab A).inv_mem hg) w hw, ?_⟩
     show g (g⁻¹ w) = w
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id_eq]
+    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id_eq]
 
 variable (A)
 
@@ -292,7 +292,7 @@ theorem centralizer_eq_map_split (hAO : A ≤ TauCeti.QuadraticMap.orthogonalGro
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_iff.mpr fun a ha => ?_,
       TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_⟩
     · refine LinearEquiv.ext fun v => ?_
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, split_apply, split_apply, map_add]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, split_apply, split_apply, map_add]
       have e0 : (⟨avg A (a v), avg_mem_fixSp (a v)⟩ : fixSp A) = ⟨avg A v, avg_mem_fixSp v⟩ :=
         Subtype.ext (avg_apply_apply ha v)
       have e1 : (⟨a v - avg A (a v), sub_avg_mem_freeSp hA (a v)⟩ : freeSp A) =
@@ -303,7 +303,7 @@ theorem centralizer_eq_map_split (hAO : A ≤ TauCeti.QuadraticMap.orthogonalGro
         rw [map_sub, avg_apply_apply ha, apply_avg ha]
       have hc := Subgroup.mem_centralizer_iff.mp hg₁c (restrFree A ⟨a, le_stab ha⟩)
         ⟨⟨a, le_stab ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
-      rw [e0, e1, ← LinearEquiv.mul_apply g₁, ← hc, LinearEquiv.mul_apply,
+      rw [e0, e1, ← mul_apply_eq_comp g₁, ← hc, mul_apply_eq_comp,
         coe_restrFree_apply, (mem_fixSp_iff hA).mp (g₀ _).2 a ha]
     · rw [split_apply, key, hQ0, hQ1, ← key]
       congr 1

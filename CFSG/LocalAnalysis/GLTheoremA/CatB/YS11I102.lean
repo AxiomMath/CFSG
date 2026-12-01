@@ -121,7 +121,7 @@ theorem card_le_81_sl5 (E : Subgroup (GL (Fin 5) K4)) (hE : IsElemAbelian 3 E)
     intro e a
     apply LinearMap.ext
     intro x
-    simp [ρE, glRepZ_apply, scalRep_apply, Matrix.mulVec_smul, Module.End.mul_apply]
+    simp [ρE, glRepZ_apply, scalRep_apply, Matrix.mulVec_smul]
   let ρP : (E × K4ˣ) →* Module.End (ZMod 2) (Fin 5 → K4) :=
     ρE.noncommCoprod (scalRep 5) hcomm
   have hρP : ∀ p : E × K4ˣ, ρP p = ρE p.1 * scalRep 5 p.2 := fun p => rfl

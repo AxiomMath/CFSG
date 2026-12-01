@@ -83,11 +83,11 @@ theorem commutator_ne_top_of_center [Finite E] {N H : Subgroup E} (hNc : N ≤ c
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, range_subtype, commutator_le]
     exact fun x hx y hy => hcomm x hx y hy
   have : Group.IsPerfect E := ⟨hperf⟩
-  let ϕ : H →* Abelianization H := Abelianization.of
+  let ϕ : H →* Group.Abelianization H := Group.Abelianization.of
   have hτ : ∀ g, MonoidHom.transfer ϕ g = 1 := by
     intro g
     have hg : g ∈ commutator E := by rw [hperf]; exact mem_top g
-    exact Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ) hg
+    exact Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ) hg
   have hNcomm : N ≤ (commutator H).map H.subtype := by
     intro n hn
     have hcen : n ∈ center E := hNc hn
@@ -98,7 +98,7 @@ theorem commutator_ne_top_of_center [Finite E] {N H : Subgroup E} (hNc : N ≤ c
     have h1 := MonoidHom.transfer_eq_pow ϕ n key
     rw [hτ] at h1
     have h2 : (⟨n ^ H.index, pow_mem (hNH hn) _⟩ : H) ∈ commutator H := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact h1.symm
     have h3 : n ^ H.index ∈ (commutator H).map H.subtype := ⟨_, h2, rfl⟩
     have hcop : Nat.Coprime H.index 3 :=

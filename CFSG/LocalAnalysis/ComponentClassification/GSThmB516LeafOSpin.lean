@@ -111,13 +111,18 @@ theorem detSpinorNorm_isoHom_signGL (hK : ringChar K ≠ 2)
         TauCeti.QuadraticMap.reflectionOrthogonal (oQ (diagGL hw)) (Pi.single i 1) := by
       apply Subtype.ext
       rw [isoHom_signGL_single hw h2 i, ClassicalInvolution.coe_reflectionOrthogonal_eq_reflect]
-    rw [e, map_mul, map_mul, ih, hrefl, ClassicalInvolution.detSpinorNorm_reflectionOrthogonal,
-      Prod.mk_mul_mk, Finset.card_insert_of_notMem hiT, Finset.prod_insert hiT, map_mul, pow_succ,
-      mul_comm ((-1 : Kˣ) ^ T.card)]
-    congr 2
-    congr 1
-    apply Units.ext
-    rw [val_unitOfInvertible, Units.val_mk0, oQ_diagGL_single hw]
+    rw [e, map_mul, map_mul, ih, hrefl, ClassicalInvolution.detSpinorNorm_reflectionOrthogonal]
+    refine Prod.ext ?_ ?_
+    · show (-1 : Kˣ) * (-1 : Kˣ) ^ T.card = (-1 : Kˣ) ^ (insert i T).card
+      rw [Finset.card_insert_of_notMem hiT, pow_succ, mul_comm]
+    · show squareClassHom (unitOfInvertible (oQ (diagGL hw) (Pi.single i 1))) *
+          squareClassHom (∏ i ∈ T, Units.mk0 (w i) (hw i)) =
+        squareClassHom (∏ i ∈ insert i T, Units.mk0 (w i) (hw i))
+      have hu : unitOfInvertible (oQ (diagGL hw) (Pi.single i 1)) =
+          Units.mk0 (w i) (hw i) := by
+        apply Units.ext
+        rw [val_unitOfInvertible, oQ_diagGL_single hw, Units.val_mk0]
+      rw [← map_mul, Finset.prod_insert hiT, hu]
 
 theorem isSquare_prod_of_signGL_mem (hK : ringChar K ≠ 2) {T : Finset (Fin d)}
     (hT : signGL K T ∈ matrixDerived (oQ (diagGL hw))) : IsSquare (∏ i ∈ T, w i) := by
@@ -141,7 +146,7 @@ theorem isSquare_prod_of_signGL_mem (hK : ringChar K ≠ 2) {T : Finset (Fin d)}
   have h1' := congrArg Prod.snd h1
   change squareClassHom _ = 1 at h1'
   rw [← MonoidHom.mem_ker, ker_squareClassHom, Subgroup.mem_square,
-    ← isSquare_units_val_iff] at h1'
+    ← Units.isSquare_coe_iff] at h1'
   simpa [Units.coe_prod] using h1'
 
 end CFSG.ComponentClassification.GSThmB.Orth516

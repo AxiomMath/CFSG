@@ -139,12 +139,12 @@ theorem KConfig.conclK_of_sixteen_a5
     have hU : blockU L = CFSG.Open.pCoreOf 2 L := blockU_eq_pCoreOf a5Facts a5Facts.groupO hpre M
     have hUV : blockU L = V := hU.trans hO
     have hZ : blockZ L = ⊥ := blockZ_eq_bot (fixZero_HO a5Facts) M hU
-    have : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
-    have : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5⟩
-    have : DSLeaf LeafM3 := ⟨leafM3⟩
-    have : DSLeaf LeafAlt5OfOrth := ⟨leafAlt5OfOrth⟩
-    have : DSLeaf LeafOmega4MinusOfOrth := ⟨leafOmega4MinusOfOrth⟩
-    have hIso : IsOmega4MinusType L 1 := omega4_minus_of_orth hq hc he hn hNotNatSec
+    have hFA5 : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
+    have hShA5 : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5 hFA5⟩
+    have hM3L : DSLeaf LeafM3 := ⟨leafM3⟩
+    have hAltO : DSLeaf LeafAlt5OfOrth := ⟨leafAlt5OfOrth⟩
+    have hO4 : DSLeaf LeafOmega4MinusOfOrth := ⟨leafOmega4MinusOfOrth hFA5 hShA5 hM3L hAltO⟩
+    have hIso : IsOmega4MinusType L 1 := omega4_minus_of_orth hO4 hq hc he hn hNotNatSec
     have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) := by
       rw [hU, hO]
       exact h.le_normalizer

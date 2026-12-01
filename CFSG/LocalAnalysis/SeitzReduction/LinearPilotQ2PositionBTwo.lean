@@ -54,8 +54,8 @@ theorem InvPlacement.exists_sylow_le_centralizer_elt [Finite K] [CharP K 2] (hn 
     apply Subtype.ext
     ext i j
     rw [hρ, coe_reindexSpecialLinear_apply, hT, Matrix.SpecialLinearGroup.transvection_coe,
-      InvPlacement.coe_mat, Matrix.add_apply, Matrix.add_apply, one_apply, one_apply,
-      single_apply]
+      InvPlacement.coe_mat, Matrix.add_apply, Matrix.add_apply, Matrix.one_apply,
+      Matrix.one_apply, single_apply]
     have h1 : σ.symm i = σ.symm j ↔ i = j := σ.symm.injective.eq_iff
     have h2 : (firstIdx hn = σ.symm i ∧ lastIdx hn = σ.symm j) ↔
         (∃ a : Fin 1, P.u a = i ∧ P.w a = j) := by
@@ -88,8 +88,8 @@ theorem InvPlacement.exists_sylow_le_centralizer_elt [Finite K] [CharP K 2] (hn 
   obtain ⟨v, hv, rfl⟩ := hu
   rw [Subgroup.mem_centralizer_singleton_iff, ← hβT]
   simp only [MulEquiv.coe_toMonoidHom]
-  rw [← map_mul, ← map_mul, ← map_mul, ← map_mul,
-    commute_transvection_first_last_of_mem_unitriangular hn hv]
+  have hcomm : Commute v T := commute_transvection_first_last_of_mem_unitriangular hn hv
+  exact (hcomm.map (LinearFlag.proj n K)).map β.toMonoidHom
 
 end Sylow
 

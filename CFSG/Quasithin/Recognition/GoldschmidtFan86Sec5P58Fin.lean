@@ -93,7 +93,7 @@ theorem final3 (F : FanTree Γ G) (h40 : Fan40 F) (h51a : Fan51a F) (ℓ : Line 
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
   have h1 : (α + ((1 : ℕ) : ℤ)) = α + 1 := by norm_num
   have h2 : (α + ((2 : ℕ) : ℤ)) = α + 2 := by norm_num
-  try rw [h1] at hx₁
+  rw [h1] at hx₁
   rw [h1] at hx₁o
   rw [h2] at hx₂o
   have hu_loc := P58.locTr_of_pow F hx₁.1 hx₁.2 hx₁o

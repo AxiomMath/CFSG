@@ -53,7 +53,7 @@ private theorem eq_one_of_chain {F V : Type*} [Field F] [AddCommGroup V] [Module
   have hneg : ∀ x : V, -x = x := fun x => by rw [neg_eq_iff_add_eq_zero, h2]
   have hg3 : ∀ v, g (g (g v)) = v := fun v => by
     have h := LinearEquiv.congr_fun hg v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hfix2 : ∀ a, g (g a) = a → g a = a := fun a ha => by
     have := hg3 a
     rw [ha] at this
@@ -96,7 +96,7 @@ private theorem apply_three
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     {x : V ≃ₗ[F] V} (hx : x ^ 3 = 1) (v : V) : x (x (x v)) = v := by
   have h := congrArg (fun g : V ≃ₗ[F] V => g v) hx
-  simpa only [pow_three, LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] using h
+  simpa only [pow_three, mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] using h
 
 private theorem fixed_pi
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
@@ -111,7 +111,7 @@ private theorem apply_mem_fixSp
     y v ∈ fixSp x := by
   rw [mem_fixSp] at hv ⊢
   have h := LinearEquiv.congr_fun hxy v
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [← h, hv]
 
 private theorem apply_mem_triSp
@@ -121,7 +121,7 @@ private theorem apply_mem_triSp
   rw [mem_triSp] at hv ⊢
   have h : ∀ u, y (x u) = x (y u) := fun u => by
     have := LinearEquiv.congr_fun hxy u
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   rw [← h v, ← h (x v), ← map_add, ← map_add, hv, map_zero]
 
 private theorem polarNondegOn_left
@@ -219,7 +219,7 @@ private theorem triSp_le_triSp
   have hπapp : ∀ u, π u = z (z u) + z u + u := fun u => rfl
   have hcomm : ∀ u, x (z u) = z (x u) := fun u => by
     have := LinearEquiv.congr_fun hxz u
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hπx : ∀ u, π (x u) = π u := fun u => by
     rw [hπapp, hπapp, ← hcomm u, ← hcomm (z u), ← map_add, ← map_add]
     exact hxC _ (fixed_pi hz u)
@@ -240,14 +240,14 @@ private theorem even_finrank
     Even (finrank F S) := by
   have hz3 : ∀ v, z (z (z v)) = v := fun v => by
     have h := LinearEquiv.congr_fun hz v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hmap : S.map (z : V →ₗ[F] V) = S := by
     refine le_antisymm ?_ fun v hv => ⟨z (z v), hS _ (hS _ hv), hz3 v⟩
     rintro _ ⟨v, hv, rfl⟩
     exact hS v hv
   let zS : S ≃ₗ[F] S := z.ofSubmodules S S hmap
   have hzS : zS ^ 3 = 1 := LinearEquiv.ext fun s => Subtype.ext (by
-    simpa [pow_succ, LinearEquiv.mul_apply, zS] using hz3 s)
+    simpa [pow_succ, mul_apply_eq_comp, zS] using hz3 s)
   let A := Subgroup.zpowers zS
   have hA : ∀ a : A, a ^ 3 = 1 := fun a => by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 a.2
@@ -443,7 +443,7 @@ private theorem exists_fixSp_four
   have hz3' : ∀ v, z (z (z v)) = v := apply_three hz3
   have hcz : ∀ u, w (z u) = z (w u) := fun u => by
     have := LinearEquiv.congr_fun hwz u
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hh3 : ∀ i : ℕ, (w * z ^ i) ^ 3 = 1 := fun i => by
     rw [(Commute.pow_right (hwz : Commute w z) i).mul_pow, hw3, ← pow_mul, mul_comm i 3, pow_mul,
       hz3, one_pow, one_mul]
@@ -452,7 +452,7 @@ private theorem exists_fixSp_four
   have hhWk : ∀ i : ℕ, ∀ x ∈ Wk, x * (w * z ^ i) = (w * z ^ i) * x := fun i x hx =>
     Commute.mul_right (hwWk x hx : Commute w x).symm (Commute.pow_right (hWkz x hx : Commute x z) i)
   have hhC : ∀ i : ℕ, ∀ v, z v = v → (w * z ^ i) v = v := fun i v hv => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.pow_apply, Function.iterate_fixed hv, hwC v hv]
+    rw [mul_apply_eq_comp, pow_apply_eq_iterate, Function.iterate_fixed hv, hwC v hv]
   have hh1 : ∀ i : ℕ, w * z ^ i ≠ 1 := fun i h1 => hwnz (by
     rw [eq_inv_of_mul_eq_one_left h1]
     exact Subgroup.inv_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers z) i))
@@ -495,7 +495,7 @@ private theorem exists_fixSp_four
     have hsum : (u + (w * z ^ 0) u + (w * z ^ 0) ((w * z ^ 0) u)) +
         ((u + (w * z ^ 1) u + (w * z ^ 1) ((w * z ^ 1) u)) +
           (u + (w * z ^ 2) u + (w * z ^ 2) ((w * z ^ 2) u))) = u := by
-      simp only [LinearEquiv.mul_apply, pow_zero, mul_one, pow_one, pow_two, ← hcz, hz3']
+      simp only [mul_apply_eq_comp, pow_zero, mul_one, pow_one, pow_two, ← hcz, hz3']
       calc _ = (u + u + u) + (w (z (z u)) + w (z u) + w u) +
             (w (w (z (z u))) + w (w (z u)) + w (w u)) := by abel
         _ = u := by rw [k1, k2, vadd_self F, zero_add, add_zero, add_zero]
@@ -504,8 +504,8 @@ private theorem exists_fixSp_four
   have hdisj12 : (fixSp (w * z ^ 1) ⊓ triSp z) ⊓ (fixSp (w * z ^ 2) ⊓ triSp z) = ⊥ := by
     rw [eq_bot_iff]
     rintro u ⟨⟨h1, hu⟩, h2, -⟩
-    rw [SetLike.mem_coe, mem_fixSp, LinearEquiv.mul_apply, pow_one] at h1
-    rw [SetLike.mem_coe, mem_fixSp, LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply] at h2
+    rw [SetLike.mem_coe, mem_fixSp, mul_apply_eq_comp, pow_one] at h1
+    rw [SetLike.mem_coe, mem_fixSp, mul_apply_eq_comp, pow_two, mul_apply_eq_comp] at h2
     have e : z (z u) = z u := w.injective (h2.trans h1.symm)
     rw [Submodule.mem_bot]
     exact eq_zero_of_mem_triSp hu (z.injective e)
@@ -515,8 +515,8 @@ private theorem exists_fixSp_four
     rintro u ⟨⟨h0, -⟩, h12⟩
     obtain ⟨a, ⟨ha1, haU⟩, b, ⟨hb2, hbU⟩, rfl⟩ := Submodule.mem_sup.mp h12
     rw [SetLike.mem_coe, mem_fixSp, pow_zero, mul_one] at h0
-    rw [SetLike.mem_coe, mem_fixSp, LinearEquiv.mul_apply, pow_one] at ha1
-    rw [SetLike.mem_coe, mem_fixSp, LinearEquiv.mul_apply, pow_two, LinearEquiv.mul_apply] at hb2
+    rw [SetLike.mem_coe, mem_fixSp, mul_apply_eq_comp, pow_one] at ha1
+    rw [SetLike.mem_coe, mem_fixSp, mul_apply_eq_comp, pow_two, mul_apply_eq_comp] at hb2
     have hwa : w a = z (z a) := by
       calc w a = w (z (z (z a))) := by rw [hz3']
         _ = z (z (w (z a))) := by rw [hcz, hcz]
@@ -633,7 +633,7 @@ private theorem fix_of_four
     by_contra hne
     have hzC' : ∀ v ∈ triSp h ⊓ FW, z v ∈ triSp h ⊓ FW := fun v hv => ⟨hzU' v hv.1, fun x hx => by
       have := LinearEquiv.congr_fun (hWkz x hx) v
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hv.2 x hx]⟩
     have hWkC' : ∀ x ∈ Wk, ∀ v ∈ triSp h ⊓ FW, x v ∈ triSp h ⊓ FW := fun x hx v hv => by
       rw [hv.2 x hx]
@@ -671,7 +671,7 @@ private theorem fix_of_four
     exact ha
   have hPY : ∀ p ∈ P, ∀ y ∈ fixSp h, p y ∈ fixSp h := fun p hp y hy => hFWY _ fun x hx => by
     have := LinearEquiv.congr_fun (hPWk p hp x hx) y
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hWkY x hx y hy]
   have hPU' : ∀ p ∈ P, ∀ u ∈ triSp h, p u ∈ triSp h := by
     intro p hp u hu
@@ -706,12 +706,12 @@ private theorem fix_of_four
     (Subgroup.mem_normalizer_iff.1 hzP _).2 (by simpa [mul_assoc] using hp)
   have hzM : ∀ v ∈ triSp h ⊓ FP, z v ∈ triSp h ⊓ FP := fun v hv =>
     ⟨hzU' v hv.1, fun p hp => by
-      have e : p (z v) = z ((z⁻¹ * p * z) v) := by simp [LinearEquiv.mul_apply]
+      have e : p (z v) = z ((z⁻¹ * p * z) v) := by simp [mul_apply_eq_comp]
       rw [e, hv.2 _ (hconj p hp)]⟩
   have hWkM : ∀ x ∈ Wk, ∀ v ∈ triSp h ⊓ FP, x v ∈ triSp h ⊓ FP := fun x hx v hv =>
     ⟨hWkU' x hx v hv.1, fun p hp => by
       have := LinearEquiv.congr_fun (hPWk p hp x hx) v
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hv.2 p hp]⟩
   have hMne : triSp h ⊓ FP ≠ ⊥ := fun h0 => hu₀0 (by
     have : u₀ ∈ triSp h ⊓ FP := ⟨hu₀, fun p hp => hu₀fix ⟨p, hp⟩⟩
@@ -747,17 +747,17 @@ private theorem zpow_eq_one {F V : Type*} [Field F] [CharP F 2] [AddCommGroup V]
   have hdec : ∀ v : V, v ∈ fixSp h ⊔ triSp h := fun v => hc.codisjoint.eq_top ▸ Submodule.mem_top
   have hsh : z ^ n * h = h * z ^ n := Commute.zpow_left (hhz : Commute h z).symm n
   have hsY : ∀ y ∈ fixSp h, (h * z ^ n) y = (z ^ n) y := fun y hy => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact mem_fixSp.mp (apply_mem_fixSp hsh hy)
   have hcomm : ∀ p ∈ P, z ^ n * p = p * z ^ n := by
     intro p hp
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp (hdec v)
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     congr 1
     · rw [← hsY _ (hPY p hp a ha), ← hsY a ha]
       have := LinearEquiv.congr_fun (hgP p hp) a
-      simpa only [LinearEquiv.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     · rw [hPU p hp b hb, hPU p hp _ (apply_mem_triSp hsh hb)]
   have hPbot : (∀ p ∈ P, z * p = p * z) → False := fun hzc => by
     have h1 : ∀ p ∈ P, p = 1 := fun p hp => hPfix p hp (by rw [hzc p hp, mul_inv_cancel_right])
@@ -820,7 +820,7 @@ private theorem twMinus_struct {F V : Type} [Field F] [Finite F] [AddCommGroup V
   have hhz : (w * z ^ b) * z = z * (w * z ^ b) :=
     Commute.mul_left (hwz : Commute w z) (Commute.pow_left (Commute.refl z) b)
   have hhC : ∀ v, z v = v → (w * z ^ b) v = v := fun v hv => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.pow_apply, Function.iterate_fixed hv, hwC v hv]
+    rw [mul_apply_eq_comp, pow_apply_eq_iterate, Function.iterate_fixed hv, hwC v hv]
   have hhWk : ∀ x ∈ Wk, x * (w * z ^ b) = (w * z ^ b) * x := fun x hx =>
     Commute.mul_right (hwWk x hx : Commute w x).symm (Commute.pow_right (hWkz x hx : Commute x z) b)
   obtain ⟨hPU, hPY⟩ := fix_of_four hF hV hQ hz3 hWk hWkz (fun p hp => hOD p (hPO hp)) hP4 hPWk
@@ -1043,7 +1043,7 @@ theorem false_of_twelve_omegaMinus_config {F V : Type} [Field F] [Finite F] [Add
   refine LinearEquiv.ext fun v => ?_
   have hv : v ∈ Y ⊔ U' := hYU.sup_eq_top ▸ Submodule.mem_top
   obtain ⟨y, hy, u, hu, rfl⟩ := Submodule.mem_sup.1 hv
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hgY y hy, htU u hu, hgY _ (htY y hy), htU _ (hgU u hu)]
 
 end CFSG.GGQ2Prime

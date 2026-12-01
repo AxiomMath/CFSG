@@ -32,7 +32,7 @@ theorem exists_orderOf_eq_prime_of_isCyclic_of_isPGroup {G : Type*} [Group G] [F
     (hQbot : Q ≠ ⊥) :
     ∃ t ∈ Q, orderOf t = r ∧ ∀ x ∈ Q, x ^ r = 1 → x ∈ Subgroup.zpowers t := by
   have := Fact.mk hr
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Q).1 hQcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Q).1 hQcyc
   obtain ⟨n, hn⟩ := hQp.exists_card_eq
   have hord : orderOf g = r ^ n := by rw [← Nat.card_zpowers, hg, hn]
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := by

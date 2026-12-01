@@ -22,10 +22,10 @@ theorem map_centralizer_singleton_mulAut (α : MulAut X) (x : X) :
   constructor
   · intro h
     have h' := congrArg α h
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h'
+    simpa only [Commute, SemiconjBy, map_mul, MulEquiv.apply_symm_apply] using h'
   · intro h
     have h' := congrArg α.symm h
-    simpa only [map_mul, MulEquiv.symm_apply_apply] using h'
+    simpa only [Commute, SemiconjBy, map_mul, MulEquiv.symm_apply_apply] using h'
 
 omit [Finite X] in
 theorem map_hessU_mulAut (α : MulAut X) (x : X) :

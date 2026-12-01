@@ -36,8 +36,8 @@ theorem factorization_twenty_five : (20 : ℕ).factorization 5 = 1 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def 20 Nat.prime_five]
   have h : (20 : ℕ) = 5 ^ 1 * 4 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-  have : padicValNat 5 4 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
+  have : multiplicity 5 4 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   omega
 
 theorem conj_dichotomy {X : Type*} [Group X] (p e : X) (k : ℤ) (he' : e * e = 1)

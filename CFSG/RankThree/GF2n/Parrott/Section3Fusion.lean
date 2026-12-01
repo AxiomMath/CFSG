@@ -96,7 +96,7 @@ theorem isConj_of_orderOf_eq_two_of_e16_alt5 {K : Type} [Group K] [Finite K] {B 
     have hle : S ≤ Subgroup.centralizer ({ι z} : Set K) := by
       intro x hx
       obtain ⟨u, rfl⟩ := hιsurj x hx
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hιmul, ← hιmul,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hιmul, ← hιmul,
         (T.mem_center_iff' z).2 ⟨hza, hzb⟩ u]
     refine (Subgroup.eq_of_le_of_card_ge hle (le_of_eq ?_)).symm
     rw [card_centralizer_eq_64 hDB hD16 hs hk hTrans hCent ((he z).2 hzb)
@@ -176,7 +176,7 @@ theorem isConj_of_orderOf_eq_two_of_e16_alt5 {K : Type} [Group K] [Finite K] {B 
       have hFC : F ≤ C := by
         intro x hx
         obtain ⟨w, hwa, rfl⟩ := (hmemF x).1 hx
-        rw [Subgroup.mem_centralizer_singleton_iff, ← hιmul, ← hιmul,
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hιmul, ← hιmul,
           commute_of_a_eq_zero hwa hva]
       have hZC : ∀ z : UT3 F4c, z.a = 0 → ι z ∈ C := fun z hz => hFC (hιF z hz)
       let F' : Subgroup ↥C := F.subgroupOf C

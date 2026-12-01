@@ -119,7 +119,7 @@ theorem eq_transvection_of_forall_fix [FiniteDimensional (ZMod 2) V] (hB : B.IsA
     exact (apply_eq_zero_of_mul_apply_eq hB huw hg).1
   have hle : LinearMap.range ((A : V →ₗ[ZMod 2] V) - 1) ≤ span (ZMod 2) {v₀} := by
     rintro _ ⟨x, rfl⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     rcases hcomm x with h0 | h0
     · rw [h0]
       exact zero_mem _

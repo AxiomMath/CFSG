@@ -37,7 +37,7 @@ theorem map_le_eigenspace {z : Om8 K} {N : Module.End K (Fin (2 * 4) → K)}
   intro y hy
   obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.1 hy
   rw [Module.End.mem_eigenspace_iff] at hw ⊢
-  rw [← Module.End.mul_apply, ← hNZ, Module.End.mul_apply, hw, map_smul]
+  rw [← mul_apply_eq_comp, ← hNZ, mul_apply_eq_comp, hw, map_smul]
 
 theorem finrank_eigenspace_le_four {z : Om8 K} {l : K} (hl : l * l ≠ 1) :
     finrank K ((omRep z).eigenspace l) ≤ 4 := by

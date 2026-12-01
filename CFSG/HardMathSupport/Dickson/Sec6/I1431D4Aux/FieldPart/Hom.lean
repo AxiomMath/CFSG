@@ -146,7 +146,7 @@ theorem fieldPart_eq_one_of_mem_commutator {η : MulAut (adjointGroup Tag.D4 K)}
     (hη : η ∈ commutator (MulAut (adjointGroup Tag.D4 K))) : fieldPart η = 1 := by
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic
   let : CommGroup (K ≃+* K) := IsCyclic.commGroup
-  have h := Abelianization.commutator_subset_ker (fieldPart : MulAut (adjointGroup Tag.D4 K) →*
+  have h := Group.Abelianization.commutator_le_ker (fieldPart : MulAut (adjointGroup Tag.D4 K) →*
     (K ≃+* K)) hη
   exact h
 

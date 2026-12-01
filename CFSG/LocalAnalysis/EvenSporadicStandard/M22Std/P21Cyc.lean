@@ -54,7 +54,7 @@ theorem exists_cyclic_subspace (f : V →ₗ[ZMod 2] V) {ℓ : ℕ} (hℓ : ℓ.
       | zero => intro v; simp
       | succ n ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ih]
+        rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih]
         rfl
     ext v
     rw [hpowrest, hf]

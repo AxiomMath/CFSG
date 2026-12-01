@@ -69,7 +69,7 @@ public theorem lemma115_inverter_mem_normalizer_centralizer_singleton
       calc
         t * (t * x * t) * t = (t * t) * x * (t * t) := by group
         _ = x := by rw [htt]; simp
-    simpa [hconjEq] using hback
+    simpa [hconjEq, commute_iff_eq] using hback
 
 /-- Peterfalvi `lemma_a`, rewritten as the two source-facing set
 factorizations `D = I_D(t) C_D(t) = C_D(t) I_D(t)`. -/

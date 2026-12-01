@@ -20,7 +20,7 @@ theorem eigenvalue_pow_eq_one {S : Module.End K V} {x : V} {c : K} (hx : x ≠ 0
   have h1 : (S ^ p) x = c ^ p • x :=
     Module.End.HasEigenvector.pow_apply (f := S) (μ := c) (v := x)
       ⟨Module.End.mem_eigenspace_iff.mpr hxc, hx⟩ p
-  rw [hS, Module.End.one_apply] at h1
+  rw [hS, one_apply_eq_self] at h1
   have h2 : (c ^ p - 1) • x = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hx)
 
@@ -66,7 +66,7 @@ theorem exists_hyperbolic_pair_of_ne_one {B : V →ₛₗ[h.bar] V →ₗ[K] K} 
     by_contra hcon
     push Not at hcon
     refine hi₀ (b.ext fun j => ?_)
-    rw [hb, hcon j, one_smul, Module.End.one_apply]
+    rw [hb, hcon j, one_smul, one_apply_eq_self]
   have hiso₀ : B (b j₀) (b j₀) = 0 :=
     isotropic_of_eigenvalue_ne_one h hp hp2 hpq (hiso i₀) (hpow i₀) (hb0 j₀) (hb i₀ j₀) hj₀
   obtain ⟨j₁, hj₁⟩ : ∃ j, B (b j₀) (b j) ≠ 0 := by
@@ -117,7 +117,7 @@ theorem exists_adapted_hypFamily (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ ℓ
     intro V _ _ _ B hB hBl hn S hcomm hpow hiso
     by_cases hall : ∀ i, S i = 1
     · obtain ⟨w, hw⟩ := exists_hypBasis h hB hBl hn
-      exact ⟨w, hw, fun i x => ⟨1, by rw [hall i, one_smul, Module.End.one_apply]⟩⟩
+      exact ⟨w, hw, fun i x => ⟨1, by rw [hall i, one_smul, one_apply_eq_self]⟩⟩
     · push Not at hall
       obtain ⟨i₀, hi₀⟩ := hall
       obtain ⟨a, b, ha0, haa, hbb, hab, hev⟩ :=

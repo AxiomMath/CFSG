@@ -73,7 +73,7 @@ theorem hypA_rep_ne_zero {p : IsoPt} (hp : p ∈ planePts W0) : hypA p.1.rep ≠
   rep_ne_zero p (by rw [eq_lift3_of_mem_W0 hp, h]; exact ofHyp_zero)
 
 theorem lift3_rep_ne_zero (q : ℙ F4 (Fin 3 → F4)) : lift3 q.rep ≠ 0 := fun h =>
-  q.rep_nonzero (lift3_eq_zero_iff.1 h)
+  q.rep_ne_zero (lift3_eq_zero_iff.1 h)
 
 theorem ne_zero_of_lift3 {w : Fin 3 → F4} (hw : lift3 w ≠ 0) : w ≠ 0 := fun h =>
   hw (by rw [h]; exact ofHyp_zero)

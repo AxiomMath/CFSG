@@ -85,7 +85,7 @@ theorem psl2_cover_of_griess (hGA : GriessMultipliersAllModels) {p f : ℕ} (hp 
   have hexc : Odd (exceptionalOrders .PSL 2 p f).1 ∧ Odd (exceptionalOrders .PSL 2 p f).2 := by
     unfold exceptionalOrders
     split <;> simp_all
-    all_goals decide
+    decide
   have hgen : (genericOrders .PSL 2 p f) = (2, 1) := by
     have h1 : Nat.gcd 2 (p ^ f - 1) = 2 := by
       obtain ⟨k, hk⟩ := hoddp

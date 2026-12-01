@@ -35,7 +35,7 @@ theorem rtv_mul_self (hs : ∀ a b, F.β a b = F.β b a) (halt : ∀ a, F.β a a
     (hu : F.β u (N u) = 0) : rtv F N u * rtv F N u = 0 := by
   have hNuu : F.β (N u) u = 0 := by rw [hs, hu]
   ext v
-  simp only [Module.End.mul_apply, rtv_apply, F.add_right, F.smul_right, hNuu, halt, hu,
+  simp only [mul_apply_eq_comp, rtv_apply, F.add_right, F.smul_right, hNuu, halt, hu,
     mul_zero, add_zero, zero_smul, LinearMap.zero_apply]
 
 theorem rtv_mul_rtv_mul_rtv (hs : ∀ a b, F.β a b = F.β b a)
@@ -49,13 +49,13 @@ theorem rtv_mul_rtv_mul_rtv (hs : ∀ a b, F.β a b = F.β b a)
   have hNuNu' : F.β (N u) (N u') = 0 := by rw [hadj, hNN, F.β_zero_right]
   have hNu'Nu : F.β (N u') (N u) = 0 := by rw [hadj, hNN, F.β_zero_right]
   ext v
-  simp only [Module.End.mul_apply, rtv_apply, F.add_right, F.smul_right, hNuu', hu'Nu, hNu'u,
+  simp only [mul_apply_eq_comp, rtv_apply, F.add_right, F.smul_right, hNuu', hu'Nu, hNu'u,
     hu'u, hNuNu', hNu'Nu, h1, h0, mul_one, mul_zero, add_zero, zero_add]
 
 theorem rtv_commute (hadj : ∀ a b, F.β (N a) b = F.β a (N b)) (hNN : ∀ a, N (N a) = 0)
     (u : V) : rtv F N u * N = N * rtv F N u := by
   ext v
-  rw [Module.End.mul_apply, Module.End.mul_apply, rtv_apply, rtv_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, rtv_apply, rtv_apply]
   have e1 : F.β (N u) (N v) = 0 := by rw [hadj, hNN, F.β_zero_right]
   rw [e1, ← hadj, zero_smul, zero_add, map_add, map_smul, map_smul, hNN, smul_zero, add_zero]
 
@@ -63,7 +63,7 @@ theorem rtv_isometry [CharP K 2] (hσ : ∀ c, F.σ c = c) (hs : ∀ a b, F.β a
     (halt : ∀ a, F.β a a = 0) {u : V} (hu : F.β u (N u) = 0) (v w : V) :
     F.β ((1 + rtv F N u) v) ((1 + rtv F N u) w) = F.β v w := by
   have hNuu : F.β (N u) u = 0 := by rw [hs, hu]
-  simp only [LinearMap.add_apply, Module.End.one_apply, rtv_apply, F.add_left, F.add_right,
+  simp only [LinearMap.add_apply, one_apply_eq_self, rtv_apply, F.add_left, F.add_right,
     F.smul_left, F.smul_right, hσ, halt, hu, hNuu, mul_zero, add_zero]
   rw [hs v u, hs v (N u)]
   linear_combination (F.β (N u) w * F.β u v + F.β (N u) v * F.β u w) *
@@ -86,7 +86,7 @@ theorem exists_isometric_matrixUnits [Finite K] [CharP K 2] [FiniteDimensional K
       (∀ v w, F.β ((1 + X) v) ((1 + X) w) = F.β v w) ∧
       (∀ v w, F.β ((1 + X') v) ((1 + X') w) = F.β v w) := by
   have hNN : ∀ a, N (N a) = 0 := fun a => by
-    rw [← Module.End.mul_apply, hN, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, hN, LinearMap.zero_apply]
   by_cases hA : ∃ e ∈ LinearMap.ker N, ∃ e₀ ∈ LinearMap.ker N, F.β e e₀ ≠ 0
   · obtain ⟨e, he, e₀, he₀, hee₀⟩ := hA
     set e' := (F.β e e₀)⁻¹ • e₀ with he'
@@ -151,7 +151,7 @@ theorem invCentThree_Sp {K : Type} [Field K] [Finite K] [CharP K 2] {r : ℕ} (h
   obtain ⟨T, hT⟩ : ∃ T, T = natRep (StatedSp r K) t := ⟨_, rfl⟩
   have hTT : T * T = 1 := by rw [hT, ← map_mul, ht, map_one]
   have hTTa : ∀ a, T (T a) = a := fun a => by
-    rw [← Module.End.mul_apply, hTT, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hTT, one_apply_eq_self]
   have hiso : ∀ a b, F.β (T a) (T b) = F.β a b := fun a b => by
     rw [hT]; exact isIsometric_natRep_statedSp r K t a b
   obtain ⟨N, hN⟩ : ∃ N : Module.End K (Fin r ⊕ Fin r → K), N = T - 1 := ⟨_, rfl⟩
@@ -164,7 +164,7 @@ theorem invCentThree_Sp {K : Type} [Field K] [Finite K] [CharP K 2] {r : ℕ} (h
       _ = 0 := by rw [hx, hx, sub_zero]
   have hadj : ∀ a b, F.β (N a) b = F.β a (N b) := by
     intro a b
-    rw [hN, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [hN, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       F.β_sub_left, F.β_sub_right]
     congr 1
     conv_lhs => rw [← hTTa b]
@@ -175,7 +175,7 @@ theorem invCentThree_Sp {K : Type} [Field K] [Finite K] [CharP K 2] {r : ℕ} (h
     exists_isometric_matrixUnits F N hr hV (fun c => rfl) spForm_comm (spForm_self r K) hadj hNN
   obtain ⟨Y, hY⟩ : ∃ Y : Module.End K (Fin r ⊕ Fin r → K), Y = (1 + X) * (1 + X') := ⟨_, rfl⟩
   obtain ⟨g, hg⟩ := exists_natRep_eq_of_isometry r K Y fun v w => by
-    rw [hY, Module.End.mul_apply, Module.End.mul_apply, hiX, hiX']
+    rw [hY, mul_apply_eq_comp, mul_apply_eq_comp, hiX, hiX']
   have hgY : natRep (StatedSp r K) g = Y := LinearMap.ext hg
   refine ⟨g, orderOf_eq_prime ?_ ?_, ?_⟩
   · apply natRep_injective (StatedSp r K)

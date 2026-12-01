@@ -200,7 +200,7 @@ theorem famU_sylow_PSU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hℓ : ℓ.Prim
         exact eq_neg_of_add_eq_zero_left h0
       have h2 : -((ℓ ^ f : ℕ) : ZMod p) = 1 := neg_eq_iff_eq_neg.2 h1
       rw [he', h2, orderOf_one]
-    have ha' : a = padicValNat p (ℓ ^ f + 1) := by
+    have ha' : a = multiplicity p (ℓ ^ f + 1) := by
       rw [ha, he, pow_one, padicValInt]
       congr 1
       rw [show -((ℓ ^ f : ℕ) : ℤ) - 1 = -(((ℓ ^ f + 1 : ℕ)) : ℤ) by push_cast; ring,
@@ -209,7 +209,7 @@ theorem famU_sylow_PSU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hℓ : ℓ.Prim
       rw [famU_card_range_det hL hn, ha', Nat.factorization_def _ hp]
     have ha1 : 1 ≤ a := by
       rw [ha']
-      exact one_le_padicValNat_of_dvd (by omega) hpq1
+      exact one_le_multiplicity_of_dvd (by omega) hpq1
     rw [he, Nat.div_one] at hGU
     have hT := heis_sylow_ker_data p ha1 hGU (famUDet n (ℓ ^ f) L) inferInstance hrange
     obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow p ↥(famUDet n (ℓ ^ f) L).ker))

@@ -80,7 +80,7 @@ theorem index_le_of_isotropic (hE3 : ∀ e : E, e ^ 3 = 1) (hB : B.Nondegenerate
     rw [hP, LinearMap.BilinForm.mem_orthogonal_iff] at hx ⊢
     intro r hr
     have h1 : ρ e (ρ e⁻¹ r) = r := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have h2 := hρ e (ρ e⁻¹ r) x
     rw [h1] at h2
     rw [h2]
@@ -115,7 +115,7 @@ theorem index_le_of_isotropic (hE3 : ∀ e : E, e ^ 3 = 1) (hB : B.Nondegenerate
       have h5 : ρ e (ρ e (ρ e v)) = v := by
         have h : ρ (e ^ 3) = 1 := by rw [hE3 e, map_one]
         have := congrArg (fun f : Module.End (ZMod 2) V => f v) h
-        simpa [pow_succ, map_mul, Module.End.mul_apply] using this
+        simpa [pow_succ, map_mul, mul_apply_eq_comp] using this
       rw [h4] at h5
       exact h5
     · exact fun e he => by
@@ -147,7 +147,7 @@ theorem orthogonal_invariant (ρ : E →* Module.End (ZMod 2) V)
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hx ⊢
   intro r hr
   have h1 : ρ e (ρ e⁻¹ r) = r := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2 := hρ e (ρ e⁻¹ r) x
   rw [h1] at h2
   rw [h2]
@@ -251,9 +251,9 @@ theorem eq_bot_of_full (hB : B.Nondegenerate) (hrefl : B.IsRefl)
     have ht' : (e : G₁)⁻¹ * (t : G₁) * (e : G₁)⁻¹⁻¹ ∈ T := hN _ (E.inv_mem e.2) _ t.2
     have h1 := hx ⟨_, ht'⟩
     show ρ (t : G₁) (ρ (e : G₁) x) = ρ (e : G₁) x
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     have : (t : G₁) * e = e * ((e : G₁)⁻¹ * t * (e : G₁)⁻¹⁻¹) := by group
-    rw [this, map_mul, Module.End.mul_apply]
+    rw [this, map_mul, mul_apply_eq_comp]
     have h2 : ρ ((e : G₁)⁻¹ * (t : G₁) * (e : G₁)⁻¹⁻¹) x = x := h1
     rw [h2]
   have hmain := fixed_eq_top_of_full (E := ↥E) B (fun e => Subtype.ext (hE3 e e.2)) hB hrefl ρE

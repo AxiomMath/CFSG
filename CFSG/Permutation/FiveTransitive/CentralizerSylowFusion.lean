@@ -24,7 +24,7 @@ private theorem eq_of_normalizer_centralizes
   have hc (x : G) : MulAction.stabilizer G x = Subgroup.centralizer ({x} : Set G) := by
     ext g
     change g * x * g⁻¹ = x ↔ g ∈ Subgroup.centralizer ({x} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
   revert P
   rw [← hc q, ← hc z]
   intro P hPz hNz

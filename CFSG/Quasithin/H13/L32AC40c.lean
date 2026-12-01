@@ -55,12 +55,13 @@ theorem card_eq_of_isSylowTwoOf {Γ : Type*} [Group Γ] [Finite Γ] {P X : Subgr
       omega
     · exact h0
   have hv1 : padicValNat 2 (P.relIndex X * 2 ^ k) = k := by
-    rw [padicValNat.mul hipos.ne' (by positivity), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hi, zero_add]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul hipos.ne' (by positivity),
+      multiplicity_eq_zero_of_not_dvd hi, Nat.multiplicity_prime_pow (p := 2), zero_add]
   have hmpos : 0 < m := hm.pos
   have hv2 : padicValNat 2 (2 ^ n * m) = n := by
-    rw [padicValNat.mul (by positivity) hmpos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hm; omega), add_zero]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hmpos.ne',
+      Nat.multiplicity_prime_pow (p := 2),
+      multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hm; omega), add_zero]
   rw [hk]
   congr 1
   rw [← hv1, h1, hX, hv2]

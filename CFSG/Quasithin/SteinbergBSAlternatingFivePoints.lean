@@ -201,6 +201,8 @@ theorem sup_sylow_eq_alternating {P P' : Subgroup (Perm (Fin 5))}
       rw [inf_eq_left.2 hLA, h, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five] at h1
       show (P ⊔ P').relIndex (alternatingGroup (Fin 5)) = 3
       omega
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     have hcore : ((P ⊔ P').subgroupOf (alternatingGroup (Fin 5))).normalCore = ⊥ := by
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
           ((P ⊔ P').subgroupOf (alternatingGroup (Fin 5))).normalCore with h1 | h1

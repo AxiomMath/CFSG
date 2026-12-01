@@ -61,13 +61,15 @@ theorem padicValNat_card_eq_quotient (L : Type) [Group L] [Finite L] :
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 L)
   have hodd : Odd (Nat.card (pPrimeCore 2 L)) :=
     Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := L))
-  have h0 : padicValNat 2 (Nat.card (pPrimeCore 2 L)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by
-      intro hd
-      obtain ⟨k, hk⟩ := hodd
-      obtain ⟨m, hm⟩ := hd
-      omega)
-  rw [h, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h0, add_zero]
+  have hnotdvd : ¬ 2 ∣ Nat.card (pPrimeCore 2 L) := by
+    intro hd
+    obtain ⟨k, hk⟩ := hodd
+    obtain ⟨m, hm⟩ := hd
+    omega
+  have h0 : multiplicity 2 (Nat.card (pPrimeCore 2 L)) = 0 :=
+    multiplicity_eq_zero_of_not_dvd hnotdvd
+  simp only [Nat.padicValNat_def]
+  rw [h, Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h0, add_zero]
 
 theorem isSimpleGroup_of_hK {K : Type} [Group K]
     (hK : (∃ (F : Type) (_ : Field F) (_ : Finite F), L2Field F ∧ Nonempty (K ≃* L2 F)) ∨

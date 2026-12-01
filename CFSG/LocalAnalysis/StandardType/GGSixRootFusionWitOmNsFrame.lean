@@ -219,7 +219,7 @@ theorem twoPlane_pow_apply (m : ℕ) (d : Fin s → L) (w : κ → K) :
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, twoPlane_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, twoPlane_apply]
     congr 2
     funext l
     ring
@@ -265,7 +265,7 @@ theorem twoPlane_fix {d : Fin s → L} (hi : d i = 0) (hj : d j = 0) (w : κ →
 theorem twoPlane_pow_eq_one {p : ℕ} (hζp : ζ ^ p = 1) : twoPlane Φ hζ i j ^ p = 1 := by
   refine LinearEquiv.ext fun v => ?_
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-  rw [twoPlane_pow_apply, LinearEquiv.coe_one, id_eq]
+  rw [twoPlane_pow_apply, FunLike.coe_one_eq_id, id_eq]
   congr 2
   funext l
   unfold tpScal
@@ -275,7 +275,7 @@ theorem twoPlane_ne_one (hζ1 : ζ ≠ 1) : twoPlane Φ hζ i j ≠ 1 := by
   classical
   intro h
   have h1 := congrArg (fun g : V ≃ₗ[K] V => Φ.symm (g (blk Φ i 1))) h
-  simp only [blk, twoPlane_apply, LinearEquiv.coe_one, id_eq, LinearEquiv.symm_apply_apply] at h1
+  simp only [blk, twoPlane_apply, FunLike.coe_one_eq_id, id_eq, LinearEquiv.symm_apply_apply] at h1
   have h2 := congrFun (congrArg Prod.fst h1) i
   simp only [Pi.single_eq_same, mul_one, tpScal, true_or, ite_true] at h2
   exact hζ1 h2

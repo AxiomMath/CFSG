@@ -21,10 +21,10 @@ theorem ggWeylTypeData_not_pow_rank_dvd {r n c p : ℕ} [Fact p.Prime] (h : GGWe
     omega
   have hfact : ∀ m k : ℕ, m ≠ 0 → m ≤ 2 * k → ¬ p ^ k ∣ m.factorial := by
     intro m k hm hmk hd
-    have hk := (padicValNat_dvd_iff_le (Nat.factorial_ne_zero m)).mp hd
-    have hlt := sub_one_mul_padicValNat_factorial_lt_of_ne_zero p hm
-    have : 2 * padicValNat p m.factorial ≤ (p - 1) * padicValNat p m.factorial :=
-      Nat.mul_le_mul_right _ (by omega)
+    have hk := (multiplicity_dvd_iff_le (Nat.factorial_ne_zero m)).mp hd
+    have hlt := sub_one_mul_multiplicity_factorial_lt_of_ne_zero p hm
+    have : 2 * multiplicity p m.factorial ≤ (p - 1) * multiplicity p m.factorial :=
+      Nat.mul_le_mul_right (multiplicity p m.factorial) (by omega)
     omega
   have hcop : ∀ k j : ℕ, Nat.Coprime (p ^ k) (2 ^ j) := fun k j =>
     Nat.Coprime.pow k j ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
@@ -135,7 +135,7 @@ theorem not_prime_pow_dvd_card_closure_of_span_lt
     rw [← CoxeterMatrix.toCoxeterSystem_simple]
     exact CoxeterSystem.lift_apply_simple _ _ _
   have hrange : F.range = Subgroup.closure (Set.range φ) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
     apply congrArg (fun t : I → MulAut E => Subgroup.closure (Set.range t))
     funext i
@@ -171,13 +171,15 @@ theorem not_prime_pow_dvd_card_closure_of_span_lt
         rw [hMe, Nat.card_congr ((CoxeterMatrix.A (m + 1)).reindexGroupEquiv e).toEquiv,
           l05nK3a_card_coxeterA]
       rw [hcard] at hW
-      have hk := (padicValNat_dvd_iff_le (Nat.factorial_ne_zero _)).mp hW
-      have hlt := sub_one_mul_padicValNat_factorial_lt_of_ne_zero p
+      have hk := (multiplicity_dvd_iff_le (Nat.factorial_ne_zero _)).mp hW
+      have hlt := sub_one_mul_multiplicity_factorial_lt_of_ne_zero p
         (show m + 1 + 1 ≠ 0 by omega)
-      have h2 : 2 * (a - 1) ≤ (p - 1) * padicValNat p (m + 1 + 1).factorial :=
-        (Nat.mul_le_mul_left 2 hk).trans (Nat.mul_le_mul_right _ (by
+      have h2 : 2 * (a - 1) ≤ (p - 1) * multiplicity p (m + 1 + 1).factorial := by
+        have hp3 : 3 ≤ p := by
           have := hp.two_le
-          omega))
+          omega
+        refine (Nat.mul_le_mul_left 2 hk).trans ?_
+        exact Nat.mul_le_mul_right _ (by omega)
       omega
     · subst hp3
       have hli := linearIndependent_coroots_E6_three e hMe hC h α hpair

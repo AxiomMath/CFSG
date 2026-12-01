@@ -117,7 +117,7 @@ theorem spinAction_negPair {j m : Fin n} (hjm : j ≠ m) (x : Fin n) (r : Bool) 
       F.vec j true := by
     have := F.spinAction_longWeyl_vec_right_not hjm true true
     simpa only [Bool.not_true] using this
-  rw [negPair, map_mul, LinearEquiv.mul_apply]
+  rw [negPair, map_mul, mul_apply_eq_comp]
   by_cases hxj : x = j
   · subst hxj
     cases r
@@ -161,7 +161,7 @@ theorem negPair_swap {i j m : Fin n} (hij : i ≠ j) (hmi : m ≠ i) (hmj : m �
   simp only [Equiv.refl_apply, hβi, hβj, Bool.not_not] at h1 h2
   have hg2 : ∀ x r, spinAction Q (negPair F hmj.symm * negPair F hmj.symm)
       (F.vec x r) = (1 : K) • F.vec x r := fun x r => by
-    rw [map_mul, LinearEquiv.mul_apply, hg, map_smul, hg, negBool_negBool, smul_smul]
+    rw [map_mul, mul_apply_eq_comp, hg, map_smul, hg, negBool_negBool, smul_smul]
     unfold negSign
     split_ifs <;> simp
   have hd := conj_rootElt_of_diag F _ (fun _ _ => (1 : K)) hg2 hij
@@ -216,7 +216,7 @@ theorem spinAction_swapPair {i j k l : Fin n} (hij : i ≠ j) (hik : i ≠ k) (h
     (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l) (τ₁ τ₂ : Bool) (m : Fin n) (r : Bool) :
     spinAction Q (swapPair F hik hjl τ₁ τ₂) (F.vec m r) =
       ((swapSign i j m r : ℤ) : K) • F.vec (swapPerm i j k l m) (swapBool i j k l τ₁ τ₂ m r) := by
-  simp only [swapPair, map_mul, LinearEquiv.mul_apply, swapPerm, Equiv.Perm.mul_apply, swapSign,
+  simp only [swapPair, map_mul, mul_apply_eq_comp, swapPerm, Equiv.Perm.mul_apply, swapSign,
     swapBool]
   rw [spinAction_longWeyl_true F hjl τ₂ m r, map_smul, spinAction_longWeyl_true F hik τ₁, smul_smul]
   by_cases hmi : m = i
@@ -277,7 +277,7 @@ theorem swapPair_swap {i j k l : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hil : i
   rw [hπk, hπl, hβk, hβl] at h2
   have hg2 : ∀ x r, spinAction Q (g * g) (F.vec x r) =
       ((if x = i ∨ x = j ∨ x = k ∨ x = l then -1 else 1 : K)) • F.vec x r := fun x r => by
-    rw [map_mul, LinearEquiv.mul_apply, hg, map_smul, hg, smul_smul]
+    rw [map_mul, mul_apply_eq_comp, hg, map_smul, hg, smul_smul]
     by_cases hxi : x = i
     · rw [hxi]
       simp [swapPerm, swapBool, swapSign, Equiv.swap_apply_def, hij, hik, hil, hkl, hik.symm, hjk.symm]

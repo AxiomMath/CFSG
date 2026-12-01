@@ -121,7 +121,7 @@ theorem factorization_eq_of_cast_eq {p f₀ : ℕ} (hp : p.Prime) {N a m : ℕ} 
   rw [Nat.factorization_def _ hp, ← padicValInt.of_nat, hN,
     padicValInt.mul (mul_ne_zero hu0 hpa0) hX0, padicValInt.mul hu0 hpa0,
     padicValInt.eq_zero_of_not_dvd hu, padicValInt.eq_zero_of_not_dvd hX, zero_add, add_zero, hpa,
-    padicValInt.of_nat, padicValNat.prime_pow]
+    padicValInt.of_nat, Nat.multiplicity_prime_pow]
 
 theorem factorization_card_orthogonalGroup {K V : Type} [Field K] [Finite K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (hK : ringChar K ≠ 2) {p f₀ : ℕ} (hp : p.Prime)

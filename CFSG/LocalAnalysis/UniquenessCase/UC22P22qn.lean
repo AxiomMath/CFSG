@@ -12,46 +12,46 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 theorem uc22p22qn_derivedSeries_eq_bot {Q : Type*} [Group Q] [Finite Q] [Group.IsSolvable Q] {n : ℕ}
-    (hn : Nat.card Q ≤ n) : derivedSeries Q n = ⊥ := by
-  have key : ∀ k : ℕ, derivedSeries Q k = ⊥ ∨ Nat.card (derivedSeries Q k) + k ≤ Nat.card Q := by
+    (hn : Nat.card Q ≤ n) : Subgroup.derivedSeries Q n = ⊥ := by
+  have key : ∀ k : ℕ, Subgroup.derivedSeries Q k = ⊥ ∨ Nat.card (Subgroup.derivedSeries Q k) + k ≤ Nat.card Q := by
     intro k
     induction k with
     | zero =>
       right
-      simp [derivedSeries_zero]
+      simp [Subgroup.derivedSeries_zero]
     | succ k ih =>
-      by_cases hbot : derivedSeries Q k = ⊥
+      by_cases hbot : Subgroup.derivedSeries Q k = ⊥
       · left
-        rw [derivedSeries_succ, hbot]
+        rw [Subgroup.derivedSeries_succ, hbot]
         simp
       · right
-        have hk : Nat.card (derivedSeries Q k) + k ≤ Nat.card Q := ih.resolve_left hbot
-        have hlt : derivedSeries Q (k + 1) < derivedSeries Q k := by
-          rw [derivedSeries_succ]
+        have hk : Nat.card (Subgroup.derivedSeries Q k) + k ≤ Nat.card Q := ih.resolve_left hbot
+        have hlt : Subgroup.derivedSeries Q (k + 1) < Subgroup.derivedSeries Q k := by
+          rw [Subgroup.derivedSeries_succ]
           exact Group.IsSolvable.commutator_lt_of_ne_bot hbot
         have := Subgroup.card_lt_of_lt hlt
         omega
-  have h1 : derivedSeries Q (Nat.card Q) = ⊥ := by
+  have h1 : Subgroup.derivedSeries Q (Nat.card Q) = ⊥ := by
     rcases key (Nat.card Q) with h | h
     · exact h
-    · have := Nat.card_pos (α := derivedSeries Q (Nat.card Q))
+    · have := Nat.card_pos (α := Subgroup.derivedSeries Q (Nat.card Q))
       omega
-  exact le_bot_iff.1 ((derivedSeries_antitone Q hn).trans h1.le)
+  exact le_bot_iff.1 ((Subgroup.derivedSeries_antitone Q hn).trans h1.le)
 
 theorem uc22p22qn_infty_le {X E : Subgroup G} [hn : (E.subgroupOf X).Normal]
     (hsolv : Group.IsSolvable (↥X ⧸ E.subgroupOf X)) : UC6.inftyOf X ≤ E := by
   let π : ↥X →* ↥X ⧸ E.subgroupOf X := QuotientGroup.mk' (E.subgroupOf X)
   have hcard : Nat.card (↥X ⧸ E.subgroupOf X) ≤ Nat.card ↥X :=
     Nat.card_le_card_of_surjective π (QuotientGroup.mk'_surjective _)
-  have hbot : derivedSeries (↥X ⧸ E.subgroupOf X) (Nat.card ↥X) = ⊥ :=
+  have hbot : Subgroup.derivedSeries (↥X ⧸ E.subgroupOf X) (Nat.card ↥X) = ⊥ :=
     uc22p22qn_derivedSeries_eq_bot hcard
-  have hle : derivedSeries ↥X (Nat.card ↥X) ≤ E.subgroupOf X := by
+  have hle : Subgroup.derivedSeries ↥X (Nat.card ↥X) ≤ E.subgroupOf X := by
     intro x hx
-    have h1 : π x ∈ derivedSeries (↥X ⧸ E.subgroupOf X) (Nat.card ↥X) :=
-      map_derivedSeries_le_derivedSeries π _ ⟨x, hx, rfl⟩
+    have h1 : π x ∈ Subgroup.derivedSeries (↥X ⧸ E.subgroupOf X) (Nat.card ↥X) :=
+      Subgroup.map_derivedSeries_le_derivedSeries π _ ⟨x, hx, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     exact (QuotientGroup.eq_one_iff (N := E.subgroupOf X) x).1 h1
-  calc UC6.inftyOf X = (derivedSeries ↥X (Nat.card ↥X)).map X.subtype := rfl
+  calc UC6.inftyOf X = (Subgroup.derivedSeries ↥X (Nat.card ↥X)).map X.subtype := rfl
     _ ≤ (E.subgroupOf X).map X.subtype := Subgroup.map_mono hle
     _ ≤ E := by
       rintro _ ⟨y, hy, rfl⟩
@@ -62,16 +62,16 @@ theorem uc22p22qn_le_infty {X E : Subgroup G} (hEX : E ≤ X) (hperf : ⁅E, E�
   have hcomm : ⁅E.subgroupOf X, E.subgroupOf X⁆ = E.subgroupOf X := by
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEX, hperf]
-  have key : ∀ k : ℕ, E.subgroupOf X ≤ derivedSeries ↥X k := by
+  have key : ∀ k : ℕ, E.subgroupOf X ≤ Subgroup.derivedSeries ↥X k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc E.subgroupOf X = ⁅E.subgroupOf X, E.subgroupOf X⁆ := hcomm.symm
-        _ ≤ ⁅derivedSeries ↥X k, derivedSeries ↥X k⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥X k, Subgroup.derivedSeries ↥X k⁆ := Subgroup.commutator_mono ih ih
   calc E = (E.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hEX).symm
-    _ ≤ (derivedSeries ↥X (Nat.card ↥X)).map X.subtype := Subgroup.map_mono (key _)
+    _ ≤ (Subgroup.derivedSeries ↥X (Nat.card ↥X)).map X.subtype := Subgroup.map_mono (key _)
     _ = UC6.inftyOf X := rfl
 
 theorem uc22p22qn_isPerfect_of_simple {K : Type*} [Group K] [IsSimpleGroup K] (hnc : ¬ IsMulCommutative K) :

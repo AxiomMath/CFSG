@@ -18,7 +18,7 @@ theorem odd_pGroup_normal_noncyclic_has_ambient_normal_elementary_rank_two
         ∃ elementary : Subgroup source, elementary ≤ normal ∧ elementary.Normal ∧
           IsElemAbelian prime elementary ∧ Nat.card elementary = prime ^ 2 := by
   induction cardinality using Nat.strong_induction_on with
-  | h cardinality hinduction =>
+  | ind cardinality hinduction =>
     intro source _ _ hsource normal hnormal hcardinality hnoncyclic
     let : normal.Normal := hnormal
     classical

@@ -33,7 +33,7 @@ theorem one_le_rParam {V : Subgroup G} (hV : IsPGroup 2 V) : 1 ≤ rParam V := b
     exact hC (Subgroup.centralizer_le_normalizer _)
   have hm : mQuot V U = j := by
     unfold mQuot
-    rw [hj, padicValNat.prime_pow]
+    rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hm]
   exact_mod_cast Nat.one_le_iff_ne_zero.mpr hj0
 

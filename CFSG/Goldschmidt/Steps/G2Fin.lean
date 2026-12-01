@@ -33,7 +33,7 @@ theorem eq_of_transitive
   have hWw : ∀ w ∈ fixSp η, w = 0 ∨ w = w₀ := by
     intro w hw
     have hw₀' : (⟨w₀, hw₀⟩ : fixSp η) ≠ 0 := fun h0 => hw₀0 (congrArg Subtype.val h0)
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hw₀').mp hk1 ⟨w, hw⟩
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hw₀').mp hk1 ⟨w, hw⟩
     have hc' : c • w₀ = w := congrArg Subtype.val hc
     rcases ONan.zmod_smul_eq c w₀ with h0 | h1
     · left
@@ -100,9 +100,9 @@ theorem eq_of_transitive
     refine ⟨fun ⟨x₀, hx₀, hx₀a, hx₀b⟩ => ?_, fun hb => ⟨x, hx, hxa, hb⟩⟩
     have hz : (x * x₀⁻¹) w₀ = w₀ := by
       have h1 : x₀⁻¹ w₀ = a := by rw [← hx₀a]; simp
-      rw [LinearEquiv.mul_apply, h1, hxa]
+      rw [mul_apply_eq_comp, h1, hxa]
     have := hstabD _ (X.mul_mem hx (X.inv_mem hx₀)) hz _ hx₀b
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hRadd : ∀ a, a ≠ 0 → ∀ b b', (R (b + b') a ↔ (R b a ↔ R b' a)) := by
     intro a ha b b'
     obtain ⟨x, hx, hxa⟩ := hex a ha
@@ -139,14 +139,14 @@ theorem eq_of_transitive
       fun i => X.mul_mem (X.mul_mem (X.inv_mem hx') (X.pow_mem h.mem i)) hx
     have hga : ∀ i : ℕ, (x'⁻¹ * η ^ i * x) a = b := by
       intro i
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxa, hηw₀, ← hx'b]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hxa, hηw₀, ← hx'b]
       simp
     rw [hRiff a b x hx hxa, hRiff b a x' hx' hx'b]
     constructor
     · intro hb' ha'
       obtain ⟨i, hi⟩ := h.trans (x b) hb' (x' a) ha' hxb0 hx'a0
       have hgb : (x'⁻¹ * η ^ i * x) b = a := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hi]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hi]
         simp
       exact hab (hnoswap _ (hgX i) a b (hga i) hgb)
     · intro hna
@@ -161,7 +161,7 @@ theorem eq_of_transitive
         have : (η ^ i) (x b) = x' a := by
           have := congrArg (· + w₀) hi
           simpa [add_assoc, add_self] using this
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, this]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, this]
         simp
       exact hab (hnoswap _ (hgX i) a b (hga i) hgb)
   set χ : V → V → ZMod 2 := fun a z => if R z a then 0 else 1 with hχdef
@@ -331,8 +331,8 @@ theorem eq_of_transitive
   · rw [hv, map_zero, map_zero]
   obtain ⟨x, hx, rfl⟩ := htr w₀ v hw₀0 hv
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f w₀) (hcomm η h.mem x hx)
-  simp only [LinearEquiv.mul_apply] at this
-  rw [this, mem_fixSp.mp hw₀, LinearEquiv.coe_one, id]
+  simp only [mul_apply_eq_comp] at this
+  rw [this, mem_fixSp.mp hw₀, FunLike.coe_one_eq_id, id]
 
 end LinHyp
 

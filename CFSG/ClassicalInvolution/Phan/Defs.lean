@@ -24,7 +24,7 @@ theorem blockSel_apply (a : Fin m) (j : Fin k) :
 theorem blockSel_transpose_mul_self (h : i + k ≤ m) :
     (blockSel F m k i)ᵀ * blockSel F m k i = 1 := by
   ext j j'
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   have hj : i + j.val < m := by have := j.isLt; omega
   rw [Finset.sum_eq_single (⟨i + j.val, hj⟩ : Fin m)]
   · simp only [transpose_apply, blockSel_apply, ite_true, one_mul]

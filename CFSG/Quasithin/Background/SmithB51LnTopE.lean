@@ -238,7 +238,7 @@ theorem le_L_of_sumNatDual (h : B51Hyp G L) (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ
     have e2 := card_sec_mul (bot_le : (⊥ : Subgroup V) ≤ X)
     rw [Subgroup.card_bot, mul_one, e1] at e2
     unfold rk
-    rw [← e2, padicValNat.prime_pow]
+    rw [← e2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkU₁ := hrkU hR1
   have hrkU₂ := hrkU hR2
   have hrkV : rk V = 2 * n := by

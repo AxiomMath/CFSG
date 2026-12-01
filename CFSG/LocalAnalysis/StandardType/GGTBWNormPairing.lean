@@ -40,14 +40,14 @@ theorem sub_mem_radical_of_mem_closure (hp2 : p ≠ 2) (ι : Additive E ≃+ V) 
     simp
   | one => simp
   | mul f g _ _ hf hg =>
-    rw [map_mul, LinearEquiv.mul_apply,
+    rw [map_mul, mul_apply_eq_comp,
       show (ggLin (p := p) ι f) ((ggLin (p := p) ι g) v) - v =
         ((ggLin (p := p) ι f) ((ggLin (p := p) ι g) v) - (ggLin (p := p) ι g) v) +
           ((ggLin (p := p) ι g) v - v) by abel,
       LinearMap.BilinForm.add_left, hf, hg, add_zero]
   | inv f _ hf =>
     have e := hf ((ggLin (p := p) ι f⁻¹) v) u
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one,
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id,
       id] at e
     rw [show (ggLin (p := p) ι f⁻¹) v - v = -(v - (ggLin (p := p) ι f⁻¹) v) by abel,
       LinearMap.BilinForm.neg_left, e]

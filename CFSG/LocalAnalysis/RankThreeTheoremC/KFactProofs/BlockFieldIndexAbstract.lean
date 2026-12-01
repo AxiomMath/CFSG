@@ -114,7 +114,7 @@ variable {Y : Type*} [Group Y] (L : Subgroup Y) [L.Normal]
 
 theorem convAut_apply_mk (y : Y) (l : ↥L) :
     convAut L y (l : ↥L ⧸ Subgroup.center ↥L) =
-      ((⟨y * l * y⁻¹, Subgroup.Normal.conj_mem inferInstance _ l.2 y⟩ : ↥L) :
+      ((⟨y * l * y⁻¹, Subgroup.Normal.conj_mem _ l.2 y⟩ : ↥L) :
         ↥L ⧸ Subgroup.center ↥L) :=
   rfl
 

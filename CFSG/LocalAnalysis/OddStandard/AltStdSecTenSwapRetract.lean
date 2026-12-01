@@ -16,8 +16,7 @@ variable {G : Type} [Group G] {z : G} {ι : Perm (Fin 10) →* G}
 theorem CentData.not_sq (hC : CentData z ι) (y : G) : y * y ≠ z := by
   intro hy
   have hyz : y ∈ centralizer ({z} : Set G) := by
-    rw [mem_centralizer_singleton_iff]
-    rw [← hy]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hy]
     group
   obtain ⟨σ, hσ | hσ⟩ := hC.cases y hyz
   · apply hC.ne_z (σ * σ)
@@ -305,7 +304,8 @@ theorem exists_complement [Finite G] (hC : CentData z ι) {x : G}
   let zC : ↥(centralizer ({x} : Set G)) := ⟨z, hzx⟩
   have hβmem : ∀ ρ : Perm (Fin 8), ι (liftS8 ρ) ∈ centralizer ({x} : Set G) := by
     intro ρ
-    rw [mem_centralizer_singleton_iff, hOS.eq, ← map_mul, ← map_mul, liftS8_mul_τ₀ ρ]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hOS.eq, ← map_mul, ← map_mul,
+      liftS8_mul_τ₀ ρ]
   let β : Perm (Fin 8) →* ↥(centralizer ({x} : Set G)) :=
     (ι.comp liftS8).codRestrict (centralizer ({x} : Set G)) hβmem
   have hβinj : Function.Injective β := by

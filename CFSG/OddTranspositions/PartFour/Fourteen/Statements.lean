@@ -33,7 +33,7 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge.Asc72 CFSG.Timmesfeld.Bridge.OddTran
 @[expose] def AscMainTheorem : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (D : Set G), Setup G D →
     (∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) →
-    derivedSeries G 1 = derivedSeries G 2 → AscList G D
+    Subgroup.derivedSeries G 1 = Subgroup.derivedSeries G 2 → AscList G D
 
 @[expose] def HypEShape (X : Type) [Group X] (E : Set X) : Prop :=
   (∃ s ∈ E, ∃ m f : ℕ, 2 ≤ m ∧ 2 ≤ f ∧

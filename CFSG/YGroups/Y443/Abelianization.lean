@@ -36,11 +36,11 @@ theorem y443Parity_surjective : Function.Surjective y443Parity := by
 namespace Y443
 
 theorem of_eq_of_gen (g : MonsterY443Gen) :
-    Abelianization.of (PresentedGroup.of g : MonsterY443) =
-      Abelianization.of (PresentedGroup.of none) := by
+    Group.Abelianization.of (PresentedGroup.of g : MonsterY443) =
+      Group.Abelianization.of (PresentedGroup.of none) := by
   have hadj : ∀ s t : MonsterY443Gen, MonsterY443Adj s t →
-      Abelianization.of (PresentedGroup.of s : MonsterY443) =
-        Abelianization.of (PresentedGroup.of t) := by
+      Group.Abelianization.of (PresentedGroup.of s : MonsterY443) =
+        Group.Abelianization.of (PresentedGroup.of t) := by
     intro s t h
     refine OddInvolutionDiagram.eq_of_pow_odd ?_ ?_ (by decide : Odd 3) ?_
     · rw [← map_mul, gen_mul_self, map_one]
@@ -53,9 +53,9 @@ theorem of_eq_of_gen (g : MonsterY443Gen) :
   | tail _ hb ih => exact (hadj _ _ hb).symm.trans ih
 
 theorem abelianization_form (g : MonsterY443) :
-    Abelianization.of g = 1 ∨ Abelianization.of g = Abelianization.of (PresentedGroup.of none) := by
-  have hsq : Abelianization.of (PresentedGroup.of none : MonsterY443) *
-      Abelianization.of (PresentedGroup.of none) = 1 := by
+    Group.Abelianization.of g = 1 ∨ Group.Abelianization.of g = Group.Abelianization.of (PresentedGroup.of none) := by
+  have hsq : Group.Abelianization.of (PresentedGroup.of none : MonsterY443) *
+      Group.Abelianization.of (PresentedGroup.of none) = 1 := by
     rw [← map_mul, gen_mul_self, map_one]
   have hg : g ∈ Subgroup.closure
       (Set.range (PresentedGroup.of : MonsterY443Gen → MonsterY443)) := by
@@ -82,14 +82,14 @@ theorem abelianization_form (g : MonsterY443) :
 end Y443
 
 theorem y443Parity_ker : y443Parity.ker = commutator MonsterY443 := by
-  refine le_antisymm ?_ (Abelianization.commutator_subset_ker y443Parity)
+  refine le_antisymm ?_ (Group.Abelianization.commutator_le_ker y443Parity)
   intro g hg
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   rcases Y443.abelianization_form g with h | h
   · exact h
   · exfalso
-    have h1 := congrArg (Abelianization.lift y443Parity) h
-    rw [Abelianization.lift_apply_of, Abelianization.lift_apply_of, MonoidHom.mem_ker.1 hg,
+    have h1 := congrArg (Group.Abelianization.lift y443Parity) h
+    rw [Group.Abelianization.lift_apply_of, Group.Abelianization.lift_apply_of, MonoidHom.mem_ker.1 hg,
       y443Parity_of] at h1
     exact absurd h1.symm (by decide)
 
@@ -99,22 +99,22 @@ theorem y443_commutator_index : (commutator MonsterY443).index = 2 := by
   rfl
 
 theorem y443_abelianization_equiv :
-    Nonempty (Abelianization MonsterY443 ≃* Multiplicative (ZMod 2)) := by
-  refine ⟨MulEquiv.ofBijective (Abelianization.lift y443Parity) ⟨?_, ?_⟩⟩
+    Nonempty (Group.Abelianization MonsterY443 ≃* Multiplicative (ZMod 2)) := by
+  refine ⟨MulEquiv.ofBijective (Group.Abelianization.lift y443Parity) ⟨?_, ?_⟩⟩
   · rw [injective_iff_map_eq_one]
     intro x hx
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
     have hg : g ∈ y443Parity.ker := hx
-    rw [y443Parity_ker, ← Abelianization.ker_of] at hg
+    rw [y443Parity_ker, ← Group.Abelianization.ker_of] at hg
     exact hg
   · intro y
     obtain ⟨g, rfl⟩ := y443Parity_surjective y
-    exact ⟨Abelianization.of g, Abelianization.lift_apply_of _ _⟩
+    exact ⟨Group.Abelianization.of g, Group.Abelianization.lift_apply_of _ _⟩
 
 theorem y443_abelianization :
     Function.Surjective y443Parity ∧ y443Parity.ker = commutator MonsterY443 ∧
       (commutator MonsterY443).index = 2 ∧
-      Nonempty (Abelianization MonsterY443 ≃* Multiplicative (ZMod 2)) :=
+      Nonempty (Group.Abelianization MonsterY443 ≃* Multiplicative (ZMod 2)) :=
   ⟨y443Parity_surjective, y443Parity_ker, y443_commutator_index, y443_abelianization_equiv⟩
 
 end CFSG.YGroups

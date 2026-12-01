@@ -19,20 +19,11 @@ theorem stmtKuM22_of_leaves
     (hPar : LeafExistsIsParabolicL1) (hL2 : LeafOTwoUpperInfL2) (hL2c : LeafCardOTwoUpperInfL2)
     (hDC : LeafKuNEqL2DoubleCoset) (hA6 : LeafExistsA6Model) (hClose : LeafKuCloseHolds) :
     StmtKuM22 := by
-  have : KuLeaf LeafCardKuA := ⟨hCard⟩
-  have : KuLeaf LeafIsMulCommutativeKuA := ⟨hComm⟩
-  have : KuLeaf LeafHInfCentralizerKuA := ⟨hHC⟩
-  have : KuLeaf LeafEqKuAOfElemAbelian := ⟨hEq⟩
-  have : KuLeaf LeafTInfCentralizerKuWLeKuA := ⟨hTC⟩
-  have : KuLeaf LeafKuV2LeKuW := ⟨hV2W⟩
-  have : KuLeaf LeafExistsIsParabolicL1 := ⟨hPar⟩
-  have : KuLeaf LeafOTwoUpperInfL2 := ⟨hL2⟩
-  have : KuLeaf LeafCardOTwoUpperInfL2 := ⟨hL2c⟩
-  have : KuLeaf LeafKuNEqL2DoubleCoset := ⟨hDC⟩
   rw [stmtKuM22_iff_of_hyp]
   intro G _ _ T M H P z hK
   obtain ⟨Ψ⟩ := hA6 hK
-  exact hK.nonempty_mulEquiv_m22_of_close Ψ (hClose hK Ψ)
+  exact hK.nonempty_mulEquiv_m22_of_close ⟨hCard⟩ ⟨hComm⟩ ⟨hHC⟩ ⟨hEq⟩ ⟨hTC⟩ ⟨hV2W⟩
+    ⟨hPar⟩ ⟨hL2⟩ ⟨hL2c⟩ ⟨hDC⟩ Ψ (hClose hK Ψ)
 
 theorem stmtKuM22_F4_of_leaves
     (hCard : LeafCardKuA) (hComm : LeafIsMulCommutativeKuA) (hHC : LeafHInfCentralizerKuA)

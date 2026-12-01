@@ -96,7 +96,7 @@ theorem eichler_eq_reflect_mul_reflect {u a : V} (hu : Q u = 0) (hua : polar Q u
   have haa : polar Q a a = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
   have h2a : (2 : K) • a = 0 := by rw [h2, zero_smul]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, eichler_apply hu hua, reflect_apply (by rw [ha]; exact one_ne_zero),
+  rw [mul_apply_eq_comp, eichler_apply hu hua, reflect_apply (by rw [ha]; exact one_ne_zero),
     reflect_apply (by rw [hQau]; exact one_ne_zero), hQau, ha, div_one, div_one, polar_sub_right,
     polar_smul_right_eq, polar_add_right Q a a u, haa, hau, polar_add_left Q a u x,
     polar_comm Q a x, polar_comm Q u x]

@@ -42,7 +42,7 @@ theorem core_good_c (D : PieceData E X ρf)
   have hf1b : ∀ x ∈ X p₂, (e₁ * e₂) x = ρf p₂ x := fun x hx => mul_on_p2 D hne he₂a he₁b x hx
   have hf1c : ∀ j, j ≠ p₁ → j ≠ p₂ → ∀ x ∈ X j, (e₁ * e₂) x = x := by
     intro j hj1 hj2 x hx
-    rw [LinearEquiv.mul_apply, he₂b j hj2 x hx, he₁b j hj1 x hx]
+    rw [mul_apply_eq_comp, he₂b j hj2 x hx, he₁b j hj1 x hx]
   have hrange1 : LinearMap.range (((e₁ * e₂ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) - LinearMap.id) =
       X p₁ ⊔ X p₂ := range_pair D hp₁ hp₂ hne he₁a he₁b he₂a he₂b
   have hf1ne : (e₁ * e₂) ≠ 1 := by
@@ -122,7 +122,7 @@ theorem core_good_c (D : PieceData E X ρf)
       rw [Set.mem_singleton_iff] at hf
       subst hf
       show ((e₁ * e₂) * g) x = g x
-      rw [← hcomm1, LinearEquiv.mul_apply, hfixUc x hx]
+      rw [← hcomm1, mul_apply_eq_comp, hfixUc x hx]
     have := fix_mem_Uc D hp₁ hp₂ hne hf1a hf1b ({e₁ * e₂} : Set (V ≃ₗ[ZMod 2] V))
       (Set.mem_singleton _) (fun f hf => by rw [Set.mem_singleton_iff] at hf; subst hf; exact hf1U)
       (fun f hf => by
@@ -134,7 +134,7 @@ theorem core_good_c (D : PieceData E X ρf)
     intro A
     apply LinearEquiv.ext
     intro x
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact glueA_comm_f hcU phiU (Matrix.SpecialLinearGroup.toGL A) (e₁ * e₂) Model.omega
       hf1phi hf1U hf1Uc x
   have hL_le : (glueSL hcU phiU).range ≤

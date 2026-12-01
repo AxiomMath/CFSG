@@ -24,7 +24,7 @@ private theorem pdc_mulVec_refl (M : Matrix (Fin 4) (Fin 4) (ZMod 3)) (i : Fin 4
   rw [hsingle]
 
 theorem ggPD_coords {Q : Type} [Group Q] {A : Subgroup Q} (hcard : Nat.card A = 3 ^ 4)
-    [Fact (Nat.Prime 3)] {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
+    {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Additive ↥A ≃+ V}
     {φ : Γ → MulAut ↥A} {h : Γ → V} {α : Γ → Module.Dual (ZMod 3) V}
     (hD : GGExtDatum ι C φ h α) (e : Fin 4 ≃ Γ) :

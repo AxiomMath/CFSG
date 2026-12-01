@@ -26,7 +26,8 @@ theorem fix_centralizer_of_fix {t : X} (ht : orderOf t = 2) {E : Subgroup X}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hEC).mp hEn
   have hβc : β c ∈ Subgroup.centralizer ({t} : Set X) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← hβt, ← map_mul, hc, map_mul]
+    show β c * t = t * β c
+    rw [← hβt, ← map_mul, hc.eq, map_mul]
   have hτ : c⁻¹ * β c ∈ Subgroup.centralizer ({t} : Set X) ⊓
       Subgroup.centralizer (E : Set X) := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hc) hβc, ?_⟩
@@ -81,7 +82,8 @@ theorem mem_of_fix_of_mem [Finite X] {t : X} (ht : orderOf t = 2) {E : Subgroup 
       β c ∈ Subgroup.centralizer ({t} : Set X) := by
     intro β hβ c hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← hβ, ← map_mul, hc, map_mul]
+    show β c * t = t * β c
+    rw [← hβ, ← map_mul, hc.eq, map_mul]
   set E' := E.map θ.toMonoidHom with hE'
   have hE'C : E' ≤ Subgroup.centralizer ({t} : Set X) := by
     rintro _ ⟨x, hx, rfl⟩

@@ -32,7 +32,7 @@ private theorem tfwe_f4P_mul_inv (hp : p ≠ 2) :
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [tfwe_f4P, tfwe_f4Pinv, Matrix.mul_apply, Fin.sum_univ_four, div_eq_mul_inv] <;>
-    (try field_simp [h2]) <;> ring
+    field_simp [h2] <;> ring
 
 private def tfwe_f4M (i : Fin 4) : Matrix (Fin 4) (Fin 4) (ZMod p) :=
   1 - Matrix.vecMulVec (Pi.single i 1) (fun j => (CartanMatrix.F₄ i j : ZMod p))
@@ -51,7 +51,7 @@ private theorem tfwe_f4M_mul_P (hp : p ≠ 2) (i : Fin 4) :
     simp [tfwe_f4M, tfwe_f4N, tfwe_f4P, halfOnesMat, pijMat, diagSignMat, Matrix.mul_apply,
       Matrix.vecMulVec_apply, Matrix.sub_apply, Matrix.one_apply,
       Matrix.of_apply, Fin.sum_univ_four, CartanMatrix.F₄] <;>
-    (try field_simp [h2]) <;> ring_nf
+    field_simp [h2] <;> ring_nf
 
 private theorem tfwe_f4N_mem (i : Fin 4) :
     (tfwe_f4N i : Matrix (Fin 4) (Fin 4) (ZMod p)) ∈ weylF4Mats := by
@@ -791,7 +791,7 @@ private theorem tfwe_mapsTo_frame0_of_mem_g2mmn (f : Module.Basis (Fin 4) (ZMod 
   have hcol (j : Fin 4) : (LinearMap.toMatrix f f
       ((diagMap p f d * permMap p f σ : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V)).mulVec
         (Pi.single j 1) ∈ (weylF4Frame 0 : Set (Fin 4 → ZMod p)) := by
-    rw [tfwe_mulVec_single, LinearEquiv.coe_coe, LinearEquiv.mul_apply, permMap_apply_basis,
+    rw [tfwe_mulVec_single, LinearEquiv.coe_coe, mul_apply_eq_comp, permMap_apply_basis,
       diagMap_apply_basis, map_smul, f.repr_self, Finsupp.coe_smul, Finsupp.single_eq_pi_single]
     rcases tfwe_sign_of_mem_closure (hd (σ j)) with h | h <;> rw [h]
     · exact tfwe_mem_frame0_iff.mpr ⟨σ j, Or.inl (by simp)⟩
@@ -1025,7 +1025,7 @@ private theorem tfwe_mem_of_isIsom_three (hp3 : p = 3) (f : Module.Basis (Fin 4)
   obtain ⟨w, hw, hwk⟩ := tfwe_exists_to_frame0 hp f k
   have hwg : IsIsom p (basisDiagForm f 1) (w * g) := by
     intro v
-    rw [LinearEquiv.mul_apply, isIsom_basisDiagForm_of_mem_basisClosure f 1
+    rw [mul_apply_eq_comp, isIsom_basisDiagForm_of_mem_basisClosure f 1
       (weylF4Mats_orthogonal hp) hw (g v), hg v]
   have h0 : (LinearMap.toMatrix f f ((w * g : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V)).mulVec
       (Pi.single 0 1) ∈ (weylF4Frame 0 : Set (Fin 4 → ZMod p)) := by

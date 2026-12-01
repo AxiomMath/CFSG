@@ -192,7 +192,7 @@ theorem mem_unitarySUV {B : (Fin s → E) → (Fin s → E) → K} {g : SLV K E 
     calc B ((Y * (g : GLV K E s) * Y⁻¹) x) ((Y * (g : GLV K E s) * Y⁻¹) y)
         = B (Y ((g : GLV K E s) ((Y⁻¹ : GLV K E s) x)))
             (Y ((g : GLV K E s) ((Y⁻¹ : GLV K E s) y))) := by
-          simp [LinearEquiv.mul_apply]
+          simp [mul_apply_eq_comp]
       _ = B ((g : GLV K E s) ((Y⁻¹ : GLV K E s) x))
             ((g : GLV K E s) ((Y⁻¹ : GLV K E s) y)) := hY _ _
       _ = B ((Y⁻¹ : GLV K E s) x) ((Y⁻¹ : GLV K E s) y) := g.2 _ _
@@ -436,7 +436,6 @@ open CFSG CFSG.Assembly CFSG.StandardType.LineU CFSG.LocalAnalysis.ComponentInit
 theorem GGResHyp.exists_lineJLabel_A3_of_compatible_unitary_marking_coprime
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Ksub : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Ksub)
     (hD : GGResLineJDatum 3 Bs J .A3)
     (hMark : GGInnerDiagOnLabel
@@ -1283,7 +1282,6 @@ noncomputable section
 
 
 theorem GGResHyp.lineJDatum_red
-    [Fact (Nat.Prime 3)]
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G} {T : GGResLineJType}
     (hH : GGResHyp 3 B Bs x L D J y K) (hD : GGResLineJDatum 3 Bs J T) :
@@ -1352,7 +1350,6 @@ theorem GGResHyp.lineJDatum_red
   exact hres
 
 theorem GGResHyp.lineJDatum_A3_red
-    [Fact (Nat.Prime 3)]
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hD : GGResLineJDatum 3 Bs J .A3) :
@@ -1361,7 +1358,6 @@ theorem GGResHyp.lineJDatum_A3_red
   GGResHyp.lineJDatum_red hH hD
 
 theorem GGResHyp.card_automizer_red_A3
-    [Fact (Nat.Prime 3)]
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hD : GGResLineJDatum 3 Bs J .A3) :

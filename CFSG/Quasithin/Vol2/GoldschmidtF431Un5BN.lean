@@ -17,7 +17,7 @@ theorem card_coxeterMatrix_cartan_five :
   have h01 : Unitary.cartan 5 0 1 = -1 := by decide
   have h10 : Unitary.cartan 5 1 0 = -2 := by decide
   have hM : (coxeterMatrix (isFiniteType_cartan 5)).M 0 1 = 4 := by
-    simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, h01, h10]
+    simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h01, h10]
     norm_num
   have h := card_coxeterGroup_fin_two (coxeterMatrix (isFiniteType_cartan 5))
   omega

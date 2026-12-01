@@ -230,7 +230,7 @@ theorem exists_U (h2 : (2 : F) ≠ 0) {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) (h
       ext i' k
       fin_cases i' <;> fin_cases k <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
       all_goals
-        try rw [hai]
+        rw [hai]
         first | ring1 | linear_combination (-b) * hi | linear_combination b * hi
     have hM2 : conjAut 4 F (Matrix.SpecialLinearGroup.toGL (blockSL F 4 2 0 (by norm_num) r0) *
         A) * conjAut 4 F U = conjAut 4 F U * conjAut 4 F (dGL 1) := by

@@ -1,7 +1,7 @@
 module
 
 import CFSG.GroupTheory.Frattini.PSubgroupLift
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
 

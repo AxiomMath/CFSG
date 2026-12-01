@@ -15,8 +15,8 @@ theorem u43_exists_sylow_of_card_nine {H : Type} [Group H] [Finite H] (hH : Nat.
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hf : (Nat.card H).factorization 3 = 2 := by
     rw [hH, Nat.factorization_def _ Nat.prime_three,
-      show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   exact ⟨Sylow.ofCard A (by rw [hA, hf]; norm_num), rfl⟩
 
 namespace JWSetup

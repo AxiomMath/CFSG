@@ -70,8 +70,7 @@ theorem roots_proj_of_check {τ : Tag} {d : ℕ} (σ : Fin d → Fin τ.rank)
 theorem pSat_D4_3 {Y : Set (Fin Tag.D4.rank → ℤ)}
     (hY : ∀ y ∈ Y, IsRoot Tag.D4 y) : PSat 3 (AddSubgroup.closure Y) :=
   pSat_of_sylow Nat.prime_three
-    (by have h := CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.not_nine_dvd_card_weylGroup_D4
-        norm_num at h ⊢; exact h)
+    CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.not_nine_dvd_card_weylGroup_D4
     (orderOf_chain Nat.prime_three chain_D4_3 (by decide +kernel) ⟨⟨0, by decide⟩, by decide +kernel⟩)
     (fun Y hY hw => pSat_case Nat.prime_three chain_D4_3 sigma_D4_3 U_D4_3 (by decide +kernel) S_D4_3
       (roots_proj_of_check sigma_D4_3 S_D4_3 (by decide +kernel))
@@ -409,7 +408,7 @@ theorem card_weylGroup_G2' : Nat.card (WeylGroup Tag.G2) = 12 := by
   have h := CFSG.GH74.GLS.SP.card_coxeterGroup_fin_two
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.G2))
   simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-    TauCeti.coxeterMatrixOfCartanMatrix_apply, Tag.cartan] at h
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, Tag.cartan] at h
   norm_num at h
   exact h
 

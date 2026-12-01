@@ -50,7 +50,8 @@ theorem Hyp319.qMin_le_of_concl (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M�
       (qMinC_relIndex_mul_card (inf_le_left : conjClosure V H ⊓ Subgroup.centralizer (A : Set G) ≤ conjClosure V H))
       (qMinC_relIndex_mul_card (inf_le_left : A ⊓ pCoreOf 2 H ≤ A)) (hconcl.count_one A hA)
       Nat.card_pos Nat.card_pos
-    rw [qMinC_secRank_eq A, qMinC_secRank_eq (conjClosure V H), hr, padicValNat.pow]
+    rw [qMinC_secRank_eq A, qMinC_secRank_eq (conjClosure V H), hr]
+    simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
   have e2 : secRank (conjClosure V H) (conjClosure V H ⊓ Subgroup.centralizer (A : Set G)) =
       2 * secRank (A ⊓ pCoreOf 2 H)
         (A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjClosure V H : Set G)) := by
@@ -64,7 +65,8 @@ theorem Hyp319.qMin_le_of_concl (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M�
       (qMinC_relIndex_mul_card (inf_le_left :
         A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjClosure V H : Set G) ≤ A ⊓ pCoreOf 2 H))
       hc2 Nat.card_pos Nat.card_pos
-    rw [qMinC_secRank_eq (conjClosure V H), qMinC_secRank_eq (A ⊓ pCoreOf 2 H), hr, padicValNat.pow]
+    rw [qMinC_secRank_eq (conjClosure V H), qMinC_secRank_eq (A ⊓ pCoreOf 2 H), hr]
+    simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
   have hBA : A ⊓ pCoreOf 2 H ≤ A := inf_le_left
   have h1 : 1 ≤ secRank A (A ⊓ pCoreOf 2 H) :=
     one_le_secRank_of_not_le (B6.isPGroup_of_isElemAbelian hAel)
@@ -90,7 +92,8 @@ theorem Hyp319.qMin_le_of_concl (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M�
       (qMinC_relIndex_mul_card (inf_le_left :
         A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjSubgroup V g : Set G) ≤ A ⊓ pCoreOf 2 H))
       (hconcl.count_three A hA g hgH hg') Nat.card_pos Nat.card_pos
-    rw [qMinC_secRank_eq (conjSubgroup V g), qMinC_secRank_eq (A ⊓ pCoreOf 2 H), hr, padicValNat.pow]
+    rw [qMinC_secRank_eq (conjSubgroup V g), qMinC_secRank_eq (A ⊓ pCoreOf 2 H), hr]
+    simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
   have hB'H : B6.conjSub g (A ⊓ pCoreOf 2 H) ≤ pCoreOf 2 H := by
     intro x hx
     rw [B6.mem_conjSub] at hx

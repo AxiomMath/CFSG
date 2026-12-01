@@ -158,7 +158,6 @@ theorem modelCheck_of_modelK {k n : ℕ} {gens : Array (Array ℕ)}
       rw [ew, ek]
       unfold compA
       rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-      try dsimp only
       rw [e]
       generalize walk (gens.toList.map Array.toList) I (encW w) x = y at hlt ⊢
       cases s

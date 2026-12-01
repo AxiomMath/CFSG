@@ -41,7 +41,9 @@ theorem two_pow_le_of_catSL2Hyp {J : Type} [Group J] [Finite J] {τ : MulAut J} 
   obtain ⟨Q, hQ⟩ := Sylow.exists_subgroup_card_pow_prime 2 hk
   have hQp : IsPGroup 2 Q := IsPGroup.of_card hQ
   have h1 := card_le_of_isPGroup_fixedSubgroup hD hDm h2 hQp
-  have h3 : 2 ^ padicValNat 2 n ≤ n := Nat.le_of_dvd (by omega) pow_padicValNat_dvd
+  have h3 : 2 ^ padicValNat 2 n ≤ n := by
+    rw [Nat.padicValNat_def]
+    exact Nat.le_of_dvd (by omega) (pow_multiplicity_dvd 2 n)
   rw [hQ] at h1
   calc 2 ^ k ≤ 2 * (2 ^ n * 2 ^ padicValNat 2 n) := h1
     _ ≤ 2 * (2 ^ n * n) := Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left _ h3)

@@ -22,12 +22,12 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.Ma
 
 theorem rk_octVz : rk ↥octVz = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, octVz, card_maskSub vz0Basis_lt vz0_nodup, padicValNat.prime_pow]
+  rw [rk, octVz, card_maskSub vz0Basis_lt vz0_nodup, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rfl
 
 theorem rk_octZ8 : rk ↥octZ8 = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, octZ8, card_maskSub z8Basis_lt z8_nodup, padicValNat.prime_pow]
+  rw [rk, octZ8, card_maskSub z8Basis_lt z8_nodup, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rfl
 
 theorem card_octVz : Nat.card ↥octVz = 16 := by

@@ -114,8 +114,8 @@ theorem centralizer_le_normalizer_td4
     Ring.neg_one_ne_one_of_char_ne_two hK (by simpa using congrArg Units.val h)
   have hga : td4Incl σ g ∈
       Subgroup.centralizer ({rootDiagUnit d4 (aLongTD4 K)} : Set (ModGL d4 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← td4Incl_eq_of_mem hK hz h2, ← map_mul,
-      ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hg]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← td4Incl_eq_of_mem hK hz h2,
+      ← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.1 hg).eq]
   have h := mem_normalizer_nodeGroup_long σ hσ hK1 (hgF g) hga
   rw [← map_td4Incl_rankOne_long] at h
   exact mem_normalizer_of_map_injective' (td4Incl_injective σ) h

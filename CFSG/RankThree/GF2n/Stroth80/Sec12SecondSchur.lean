@@ -33,7 +33,7 @@ theorem schur_commute {K E : Type} [Field K] [Finite K] [AddCommGroup E] [Module
     have hker : ∀ i, ∀ w ∈ LinearMap.ker x, Φ i w ∈ LinearMap.ker x := by
       intro i w hw
       have := congrArg (fun T : Module.End K E => T w) ((hmemD x).mp hx i)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [LinearMap.mem_ker] at hw ⊢
       rw [← this, hw, map_zero]
     rcases hirr _ hker with h | h

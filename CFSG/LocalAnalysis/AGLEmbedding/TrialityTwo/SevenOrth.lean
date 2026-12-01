@@ -18,8 +18,8 @@ include hQt
 
 theorem map_pow_apply (n : ℕ) (v : V) : Q ((t ^ n) v) = Q v := by
   induction n with
-  | zero => rw [pow_zero, Module.End.one_apply]
-  | succ n ih => rw [pow_succ', Module.End.mul_apply, hQt, ih]
+  | zero => rw [pow_zero, one_apply_eq_self]
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, hQt, ih]
 
 theorem polar_pow_apply_apply (n : ℕ) (x y : V) :
     polar Q ((t ^ n) x) ((t ^ n) y) = polar Q x y := by
@@ -35,7 +35,7 @@ include h7
 theorem polar_pow_left {a : ℕ} (ha : a ≤ 7) (x y : V) :
     polar Q ((t ^ a) x) y = polar Q x ((t ^ (7 - a)) y) := by
   have hy : (t ^ a) ((t ^ (7 - a)) y) = y := by
-    rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_cancel' ha, h7, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' ha, h7, one_apply_eq_self]
   conv_lhs => rw [← hy]
   exact polar_pow_apply_apply hQt a x _
 
@@ -45,7 +45,7 @@ theorem polar_projU₁_left (x y : V) : polar Q (projU₁ t x) y = polar Q x (pr
   have e2 := polar_pow_left hQt h7 (a := 2) (by norm_num) x y
   have e4 := polar_pow_left hQt h7 (a := 4) (by norm_num) x y
   norm_num at e2 e4
-  simp only [projU₁, projU₂, LinearMap.add_apply, Module.End.one_apply, polar_add_left,
+  simp only [projU₁, projU₂, LinearMap.add_apply, one_apply_eq_self, polar_add_left,
     polar_add_right, e1, e2, e4]
   abel
 
@@ -61,7 +61,7 @@ theorem polar_projC_left (x y : V) : polar Q (projC t x) y = polar Q x (projC t 
   have e5 := polar_pow_left hQt h7 (a := 5) (by norm_num) x y
   have e6 := polar_pow_left hQt h7 (a := 6) (by norm_num) x y
   norm_num at e2 e3 e4 e5 e6
-  simp only [projC, LinearMap.add_apply, Module.End.one_apply, polar_add_left, polar_add_right,
+  simp only [projC, LinearMap.add_apply, one_apply_eq_self, polar_add_left, polar_add_right,
     e1, e2, e3, e4, e5, e6]
   abel
 

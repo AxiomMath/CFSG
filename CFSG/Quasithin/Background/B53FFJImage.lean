@@ -155,7 +155,7 @@ theorem eq_bot_of_commV_le_fixV {K : Subgroup (MulAut V)} (hK : Group.IsPerfect 
                 ((a : MulAut V) v * v⁻¹) := by group
           _ = ((b : MulAut V) v * v⁻¹) * ((a : MulAut V) v * v⁻¹) := by rw [h1]
           _ = _ := mul_comm _ _ }
-  have h1 := Abelianization.commutator_subset_ker ψ
+  have h1 := Group.Abelianization.commutator_le_ker ψ
   rw [Group.IsPerfect.commutator_eq_top] at h1
   have h2 : ψ ⟨g, hg⟩ = 1 := h1 (Subgroup.mem_top _)
   exact mul_inv_eq_one.1 h2

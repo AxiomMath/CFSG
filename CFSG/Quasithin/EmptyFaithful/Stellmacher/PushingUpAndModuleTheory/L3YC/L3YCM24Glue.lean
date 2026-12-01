@@ -70,13 +70,13 @@ theorem isExt_e2_psl_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X ≃* 
   · exact IsPSL.of_mulEquiv (QuotientGroup.congr V (V.map e.toMonoidHom) e rfl) hVQ
 
 
-theorem row14_M24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {Y : Type} [Group Y] [Finite Y] {K B S₀ : Subgroup Y}
+theorem row14_M24 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {Y : Type} [Group Y] [Finite Y] {K B S₀ : Subgroup Y}
     (hK : Nonempty (↥K ≃* ↥CFSG.Blueprint.NativeSporadic.M24)) (hBK : B ≤ K)
     (hS₀ : IsSylowTwoOf S₀ K) (hS₀N : S₀ ≤ Subgroup.normalizer (B : Set Y)) (hperf : ⁅B, B⁆ = B)
     (hext : IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsPSL 3 2 1 Y)) :
     ∃ x ∈ K, Row14Conc B x := by
   obtain ⟨e⟩ := hK
-  obtain ⟨φ, hφ⟩ := CFSG.Quasithin.E2P.SporB.exists_equiv_sylow e hS₀ m24_S_sylow'
+  obtain ⟨φ, hφ⟩ := CFSG.Quasithin.E2P.SporB.exists_equiv_sylow e hS₀ (m24_S_sylow' hM24Lat)
   set Bk : Subgroup ↥K := B.subgroupOf K with hBk
   set B' : Subgroup G24 := Bk.map φ.toMonoidHom with hB'
   have hBkB : Bk.map K.subtype = B := Subgroup.map_subgroupOf_eq_of_le hBK
@@ -91,7 +91,7 @@ theorem row14_M24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {Y : Type} [Grou
     intro h
     have := Subgroup.mem_normalizer_iff.mp (hS₀N (Subgroup.mem_subgroupOf.mp hs)) (h : Y)
     simpa [hBk, Subgroup.mem_subgroupOf] using this
-  have hN' : m24CtxE.S ≤ Subgroup.normalizer (B' : Set G24) := by
+  have hN' : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B' : Set G24) := by
     rw [← hφ]
     rintro _ ⟨s, hs, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
@@ -110,7 +110,7 @@ theorem row14_M24 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {Y : Type} [Grou
     refine isExt_e2_psl_of_mulEquiv
       (((Subgroup.subgroupOfEquivOfLe hBK).symm).trans
         (Subgroup.equivMapOfInjective Bk φ.toMonoidHom φ.injective)) hext
-  obtain ⟨ω', hω'⟩ := m24_row14_native hperf' hN' hext'
+  obtain ⟨ω', hω'⟩ := m24_row14_native hM24Lat hperf' hN' hext'
   have h1 := Row14Conc.map φ.symm.toMonoidHom φ.symm.injective hω'
   have hmap1 : B'.map φ.symm.toMonoidHom = Bk := by
     rw [hB', Subgroup.map_map]

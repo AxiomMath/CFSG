@@ -84,7 +84,7 @@ theorem CTUC_Fi22_almost_simple_involution_centralizer_odd_core_trivial
       refine ⟨?_, ?_⟩
       · rw [show f x = f ((⟨x, hxS⟩ : S) : X) from rfl, fi22Embed_of_mem]
         exact (θ _).2
-      · rw [← map_mul, hxt, map_mul]
+      · exact hxt.map f
     · rintro ⟨hpP, hpt⟩
       have hs : f (θ.symm ⟨p, hpP⟩ : X) = p := by
         rw [fi22Embed_of_mem, MulEquiv.apply_symm_apply]

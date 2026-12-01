@@ -26,12 +26,12 @@ private theorem g2AdjFixDim_inv {L : Type} [Field L] (x : ModGL .G2 L) :
     constructor
     · intro hv
       have hc := congrArg (fun w => (x : Module.End L (RootModule .G2 L)) w) hv
-      rw [← Module.End.mul_apply, Units.mul_inv x] at hc
+      rw [← mul_apply_eq_comp, Units.mul_inv x] at hc
       exact hc.symm
     · intro hv
       have hc := congrArg
         (fun w => ((x⁻¹ : ModGL .G2 L) : Module.End L (RootModule .G2 L)) w) hv
-      rw [← Module.End.mul_apply, Units.inv_mul x] at hc
+      rw [← mul_apply_eq_comp, Units.inv_mul x] at hc
       exact hc.symm
   rw [h]
 
@@ -53,7 +53,7 @@ private theorem tz_hVec {L : Type} [Field L]
     (s t : Lˣ) (j : Fin Tag.G2.rank) :
     ((tz s t : ModGL .G2 L) : Module.End L (RootModule .G2 L)) (hVec .G2 L j)
       = hVec .G2 L j := by
-  simp only [tz, Units.val_mul, Module.End.mul_apply, torusElt_hVec]
+  simp only [tz, Units.val_mul, mul_apply_eq_comp, torusElt_hVec]
 
 private theorem tz_rootVec {L : Type} [Field L]
     (s t : Lˣ) {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot .G2 α) :
@@ -64,7 +64,7 @@ private theorem tz_rootVec {L : Type} [Field L]
     s ^ (∑ j, Tag.G2.cartan ia j * α j) : Lˣ) : L), ?_, ?_⟩
   · exact (t ^ _ * s ^ _ : Lˣ).ne_zero
   · simp only [tz]
-    rw [Units.val_mul, Module.End.mul_apply, torusElt_rootVec ir t hα, map_smul,
+    rw [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec ir t hα, map_smul,
       torusElt_rootVec ia s hα, smul_smul, ← Units.val_mul]
 
 private theorem weyl1_rootVec {L : Type} [Field L]
@@ -89,7 +89,7 @@ private theorem yq_rootVec {L : Type} [Field L]
   obtain ⟨c3, hc3, e3, hr3⟩ := weyl1_rootVec (L := L) ia hr2
   exact ⟨((c0 * c1) * c2) * c3,
     mul_ne_zero (mul_ne_zero (mul_ne_zero hc0 hc1) hc2) hc3, by
-      simp only [yq, n0, n1, Units.val_mul, Module.End.mul_apply, e0, e1, e2, e3, map_smul,
+      simp only [yq, n0, n1, Units.val_mul, mul_apply_eq_comp, e0, e1, e2, e3, map_smul,
         smul_smul]
       ring_nf
       rfl,
@@ -107,7 +107,7 @@ private theorem single_inr_eq_rootVec {L : Type} [Field L] {α : Fin Tag.G2.rank
 private theorem yq_hVec_ia {L : Type} [Field L] :
     ((yq : ModGL .G2 L) : Module.End L (RootModule .G2 L)) (hVec .G2 L ia)
       = hVec .G2 L ia - hVec .G2 L ir := by
-  simp only [yq, n0, n1, Units.val_mul, Module.End.mul_apply, map_sub, map_smul, weylElt_hVec,
+  simp only [yq, n0, n1, Units.val_mul, mul_apply_eq_comp, map_sub, map_smul, weylElt_hVec,
     cartan_ia_ia, cartan_ia_ir, cartan_ir_ia, cartan_ir_ir]
   norm_num
   module
@@ -115,7 +115,7 @@ private theorem yq_hVec_ia {L : Type} [Field L] :
 private theorem yq_hVec_ir {L : Type} [Field L] :
     ((yq : ModGL .G2 L) : Module.End L (RootModule .G2 L)) (hVec .G2 L ir)
       = (3 : L) • hVec .G2 L ia - (2 : L) • hVec .G2 L ir := by
-  simp only [yq, n0, n1, Units.val_mul, Module.End.mul_apply, map_sub, map_smul, weylElt_hVec,
+  simp only [yq, n0, n1, Units.val_mul, mul_apply_eq_comp, map_sub, map_smul, weylElt_hVec,
     cartan_ia_ia, cartan_ia_ir, cartan_ir_ia, cartan_ir_ir]
   norm_num
   module
@@ -123,12 +123,12 @@ private theorem yq_hVec_ir {L : Type} [Field L] :
 private theorem xEnd_hVec_ia {L : Type} [Field L]
     (s t : Lˣ) :
     xEnd s t (hVec .G2 L ia) = hVec .G2 L ia - hVec .G2 L ir := by
-  simp only [xEnd, Units.val_mul, Module.End.mul_apply, yq_hVec_ia, map_sub, tz_hVec]
+  simp only [xEnd, Units.val_mul, mul_apply_eq_comp, yq_hVec_ia, map_sub, tz_hVec]
 
 private theorem xEnd_hVec_ir {L : Type} [Field L]
     (s t : Lˣ) :
     xEnd s t (hVec .G2 L ir) = (3 : L) • hVec .G2 L ia - (2 : L) • hVec .G2 L ir := by
-  simp only [xEnd, Units.val_mul, Module.End.mul_apply, yq_hVec_ir, map_sub, map_smul,
+  simp only [xEnd, Units.val_mul, mul_apply_eq_comp, yq_hVec_ir, map_sub, map_smul,
     tz_hVec]
 
 private theorem xEnd_rootVec {L : Type} [Field L]
@@ -138,7 +138,7 @@ private theorem xEnd_rootVec {L : Type} [Field L]
   obtain ⟨c, hc, he, hσ⟩ := yq_rootVec (L := L) hα
   obtain ⟨χ, hχ, htz⟩ := tz_rootVec (L := L) s t hσ
   refine ⟨c * χ, mul_ne_zero hc hχ, ?_, hσ⟩
-  simp only [xEnd, Units.val_mul, Module.End.mul_apply, he, map_smul, htz, smul_smul]
+  simp only [xEnd, Units.val_mul, mul_apply_eq_comp, he, map_smul, htz, smul_smul]
 
 private theorem sigma_injective : Function.Injective sigma := by
   have hia : Function.Injective (reflect .G2 ia) := fun x y h => by

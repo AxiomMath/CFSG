@@ -79,10 +79,9 @@ theorem isSolvable_centralizer_statedProj_three {K : Type} [Field K] [Finite K] 
   have := isSolvable_centralizer_sl_three_of_pow_eq_one hq hK hιq hι1
   let φ : ↥(centralizer ({u} : Set ↥H₀)) →*
       ↥(centralizer ({ι u} : Set (Matrix.SpecialLinearGroup (Fin 3) K))) :=
-    (ι.comp (centralizer ({u} : Set ↥H₀)).subtype).codRestrict _ fun c => by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-      simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, ← map_mul, h]
+    (ι.comp (centralizer ({u} : Set ↥H₀)).subtype).codRestrict _ fun c =>
+      Subgroup.mem_centralizer_singleton_iff.2
+        ((Subgroup.mem_centralizer_singleton_iff.1 c.2).map ι)
   have : Group.IsSolvable ↥(centralizer ({u} : Set ↥H₀)) :=
     Group.isSolvable_of_isSolvable_injective (f := φ) fun a b hab =>
       Subtype.ext (hι (congrArg Subtype.val hab))

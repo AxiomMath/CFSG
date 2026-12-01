@@ -32,14 +32,14 @@ theorem PlaneData.piecesOf_stable (S : Set (Fin n)) (g : W ≃ₗ[ZMod 2] W) (hg
   mul_mem' := by
     rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     refine ⟨E.mul_mem ha hb, fun u hu => ?_⟩
-    rw [LinearEquiv.mul_apply, hb' u hu, ha' u hu]
+    rw [mul_apply_eq_comp, hb' u hu, ha' u hu]
   one_mem' := ⟨E.one_mem, fun u _ => rfl⟩
   inv_mem' := by
     rintro a ⟨ha, ha'⟩
     refine ⟨E.inv_mem ha, fun u hu => ?_⟩
     have h := ha' u hu
     calc a⁻¹ u = a⁻¹ (a u) := by rw [h]
-      _ = u := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      _ = u := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem PlaneData.e_mem_fixU (i : Fin n) (hi : 2 ≤ i.val) : D.e i ∈ D.fixU := by
   refine ⟨D.emem i, fun u hu => ?_⟩

@@ -277,7 +277,7 @@ theorem exists_elementary_unitaryPSU_four (hp2 : p ≠ 2) :
       change (-1 : Matrix (Fin 4) (Fin 4) K) = _
       rw [GeneralLinearGroup.coe_scalar]
       ext i j
-      simp only [scalar_apply, diagonal_apply, Matrix.neg_apply, one_apply]
+      simp only [scalar_apply, diagonal_apply, Matrix.neg_apply, Matrix.one_apply]
       split_ifs <;> simp
   have hm : ∀ g g' : unitarySU p f K 4, (((g * g' : unitarySU p f K 4) : GL (Fin 4) K) :
       Matrix (Fin 4) (Fin 4) K) = (g : GL (Fin 4) K) * (g' : GL (Fin 4) K) := fun _ _ => rfl

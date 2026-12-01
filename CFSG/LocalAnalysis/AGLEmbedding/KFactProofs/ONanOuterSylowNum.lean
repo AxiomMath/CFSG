@@ -108,6 +108,6 @@ theorem numerator_factorization_lt {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t :
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨k, hk⟩ := exists_stp_numerator (p := p) (hp.odd_of_ne_two hp2) ht ht3 hN hq
   rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
-  exact hk.valuation_lt h
+  simpa only [Nat.padicValNat_def] using hk.valuation_lt h
 
 end CFSG.AGLEmbedding.OuterSylow

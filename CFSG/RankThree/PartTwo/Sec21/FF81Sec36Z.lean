@@ -110,7 +110,7 @@ theorem le_cen_of_comm_mem {Y : Subgroup G} (hY : IsPGroup 2 Y) {t t₀ x : G}
       simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf, SetLike.coe_mem,
         true_and]
       change f y = 1 ↔ _
-      rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff]
       change (y : G) * t * (y : G)⁻¹ * t⁻¹ = 1 ↔ _
       rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
     rw [this, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]

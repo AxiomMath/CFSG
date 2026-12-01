@@ -71,7 +71,9 @@ theorem isComponentOf_zeroBlk {n s r : ℕ}
     rw [hC₀] at hu
     have hu' : u * SLNS.nsSL ε det_rootMat_phi3 (fun i => ((k i : ZMod 3)).val) =
         SLNS.nsSL ε det_rootMat_phi3 (fun i => ((k i : ZMod 3)).val) * u := by
-      simpa [hYeq] using (Subgroup.mem_centralizer_singleton_iff.mp hu)
+      have h := (Subgroup.mem_centralizer_singleton_iff.mp hu).eq
+      rw [hYeq] at h
+      exact h
     exact conj_mem_zeroBlock hprim hal hu' hh
   have hQs : CFSG.Assembly.IsQuasisimple (zeroBlk ε k) := by
     refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native
@@ -135,7 +137,9 @@ theorem isComponentOf_classBlk {n s r : ℕ}
     obtain ⟨N, hN, rfl⟩ := hh
     have hu' : u * SLNS.nsSL ε det_rootMat_phi3 (fun i => ((k i : ZMod 3)).val) =
         SLNS.nsSL ε det_rootMat_phi3 (fun i => ((k i : ZMod 3)).val) * u := by
-      simpa [hYeq] using (Subgroup.mem_centralizer_singleton_iff.mp hu)
+      have h := (Subgroup.mem_centralizer_singleton_iff.mp hu).eq
+      rw [hYeq] at h
+      exact h
     exact conj_mem_classBlock hprim hal one_ne_zero hu' hN
   have hQs : CFSG.Assembly.IsQuasisimple (classBlk ε k) := by
     refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native

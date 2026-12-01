@@ -85,7 +85,7 @@ theorem exists_mem_elementaryGroup_fix_e_neg (P : HypPair Q) {v w : V} (hv : v �
     have hB : eichler Q (w + h) (a⁻¹ • v) (P.e + w + (v + h)) = P.e := by
       rw [eichler_apply hu₂ hx₂, hQx₂, hp1, hp2]
       linear_combination (norm := module) h1' • (w + h) - h1 • v
-    rw [LinearEquiv.mul_apply, hA, hB]
+    rw [mul_apply_eq_comp, hA, hB]
   · have hC : eichler Q (v + h) (-a⁻¹ • w) v = -v - (2 : K) • w - (2 : K) • h := by
       rw [eichler_apply hu₁ hx₁, hQx₁, polar_add_right, hvv, hvh, polar_smul_right_eq, hvw]
       linear_combination (norm := module) (-2 : K) • (h1 • w) + (-2 : K) • (h1' • (v + h))
@@ -99,7 +99,7 @@ theorem exists_mem_elementaryGroup_fix_e_neg (P : HypPair Q) {v w : V} (hv : v �
     have hD : eichler Q (w + h) (a⁻¹ • v) (-v - (2 : K) • w - (2 : K) • h) = -v := by
       rw [eichler_apply hu₂ hx₂, hQx₂, hp3, hp4]
       module
-    rw [LinearEquiv.mul_apply, hC, hD]
+    rw [mul_apply_eq_comp, hC, hD]
 
 theorem eichler_mem_commutator_of_partner (h2 : (2 : K) ≠ 0) (P : HypPair Q) {v w : V}
     (hv : v ∈ P.perp) (hw : w ∈ P.perp) (hvw : polar Q v w = 0) (hQw : Q w = Q v)

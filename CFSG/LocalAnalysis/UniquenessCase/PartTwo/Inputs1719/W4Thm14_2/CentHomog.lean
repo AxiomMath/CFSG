@@ -156,7 +156,7 @@ theorem false_of_isGraphType_of_homogeneous {W : Type} [CommGroup W] [Finite W]
       map_mul' := by
         intro s t
         ext u
-        simp only [map_mul, LinearEquiv.coe_toLinearMap, Module.End.mul_apply]
+        simp only [map_mul, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
         rfl }
   have ρ_apply : ∀ (s : SL(3, K)) (w : W),
       ρ s (Additive.ofMul w) = Additive.ofMul (((α s : ↥L) : MulAut W) w) := by
@@ -199,7 +199,7 @@ theorem false_of_isGraphType_of_homogeneous {W : Type} [CommGroup W] [Finite W]
       map_mul' := by
         intro s t
         ext u
-        simp only [map_mul, LinearEquiv.coe_toLinearMap, Module.End.mul_apply,
+        simp only [map_mul, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp,
           LinearMap.comp_apply, LinearMap.codRestrict_apply]
         rfl }
   have ρ₁_apply : ∀ (s : SL(3, K)) (u : Additive W) (hu : u ∈ U₁),
@@ -295,7 +295,8 @@ theorem false_of_isGraphType_of_homogeneous {W : Type} [CommGroup W] [Finite W]
     have := hsimple
     obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (↥L ⧸ Subgroup.center ↥L)).exists_pair_ne
     have hsub : Subsingleton ↥L := by rw [hLbot]; infer_instance
-    have hsubq : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+    have hsubq : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥L))
     exact hab (hsubq.elim a b)
   obtain ⟨f, hf0, hcard⟩ := CFSG.CGT.Timmesfeld75.exists_natCard_eq_two_pow (F := K)
   have hf1 : 1 ≤ f := Nat.succ_le_of_lt hf0
@@ -422,12 +423,12 @@ theorem false_of_isGraphType_of_homogeneous {W : Type} [CommGroup W] [Finite W]
       group
     calc X (ρ s u) = lin (x * ((α s : ↥L) : MulAut W)) u := by
           show lin x (lin ((α s : ↥L) : MulAut W) u) = _
-          rw [← LinearEquiv.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
       _ = lin (((α (ν s) : ↥L) : MulAut W) * x) u := by rw [hrel]
       _ = ρ (ν s) (X u) := by
           show lin (((α (ν s) : ↥L) : MulAut W) * x) u =
             lin ((α (ν s) : ↥L) : MulAut W) (lin x u)
-          rw [← LinearEquiv.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
   have hNinv : ∀ (s : SL(3, K)) (u : Additive W), u ∈ N → ρ s u ∈ N := by
     rintro s u ⟨v, hv, rfl⟩
     refine ⟨ρ (ν⁻¹ s) v, hU₁ρ (ν⁻¹ s) v hv, ?_⟩
@@ -466,9 +467,9 @@ theorem false_of_isGraphType_of_homogeneous {W : Type} [CommGroup W] [Finite W]
         (lin ((α t : ↥L) : MulAut W)) * (lin c) := by
       rw [← map_mul, ← map_mul, hc ((α t : ↥L) : MulAut W) (α t).2]
     calc (lin c) ((lin ((α t : ↥L) : MulAut W)) w) =
-          ((lin c) * (lin ((α t : ↥L) : MulAut W))) w := (LinearEquiv.mul_apply ..).symm
+          ((lin c) * (lin ((α t : ↥L) : MulAut W))) w := (mul_apply_eq_comp ..).symm
       _ = ((lin ((α t : ↥L) : MulAut W)) * (lin c)) w := by rw [h1]
-      _ = (lin ((α t : ↥L) : MulAut W)) ((lin c) w) := LinearEquiv.mul_apply ..
+      _ = (lin ((α t : ↥L) : MulAut W)) ((lin c) w) := mul_apply_eq_comp ..
   have hcomm : ∀ (t : SL(3, K)) (w : Additive W),
       Cc.symm ((lin ((α t : ↥L) : MulAut W)) w) = (lin ((α t : ↥L) : MulAut W)) (Cc.symm w) := by
     intro t w

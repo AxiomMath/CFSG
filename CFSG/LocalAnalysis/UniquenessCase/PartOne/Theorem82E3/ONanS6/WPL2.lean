@@ -297,6 +297,7 @@ theorem card_inf_centralizer_PL_wPL2
     · rintro ⟨q, hq, rfl⟩
       refine ⟨q.2, (Subgroup.mem_centralizer_singleton_iff (G := c.Lbar)
         (g := π ⟨a, ha.2⟩) (k := (q : c.Lbar))).mpr ?_⟩
+      rw [commute_iff_eq]
       simpa using congrArg Subtype.val
         ((Subgroup.mem_centralizer_singleton_iff (G := ↥Q) (g := aQ) (k := q)).mp hq)
     · intro hg
@@ -348,7 +349,7 @@ theorem card_inf_centralizer_PL_wPL2
         have hcomm : x * ⟨a, ha.2⟩ = ⟨a, ha.2⟩ * x :=
           Subgroup.mem_centralizer_singleton_iff.mp hxcent
         exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-          rw [← map_mul, ← map_mul, hcomm])
+          rw [commute_iff_eq, ← map_mul, ← map_mul, hcomm])
     · intro hy
       rw [hQcoe] at hy
       obtain ⟨x, hxPL, rfl⟩ := Subgroup.mem_map.mp hy.1

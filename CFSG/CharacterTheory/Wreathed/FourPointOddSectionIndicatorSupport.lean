@@ -81,7 +81,7 @@ theorem model_weyl_mem_fourPointQ (hn : 2 ≤ 2) (S : Sylow 2 G) (e : S ≃* Wre
     (Perm.sign.comp (alpha.toMonoidHom.comp τ)).comp Φ'.toMonoidHom with hf
   have hsignJ : Perm.sign (alpha (τ (Φ (specialInclusion (ZMod 3) twoUnit 4 _ _
       (CFSG.Wreathed.CentralSL2Abelianization.weyl (ZMod 3)))))) = 1 := by
-    have h1 := Abelianization.commutator_subset_ker f hJ
+    have h1 := Group.Abelianization.commutator_le_ker f hJ
     rw [MonoidHom.mem_ker] at h1
     rw [← hΦ'inl]
     exact h1

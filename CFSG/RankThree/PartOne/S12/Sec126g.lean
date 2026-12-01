@@ -30,7 +30,7 @@ theorem fixedSpace_invariant {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod
   intro y hy
   have hy' : g⁻¹ * y * g ∈ Y := by simpa using hYn g⁻¹ (inv_mem hg) y hy
   have h := hx _ hy'
-  calc y (g x) = g ((g⁻¹ * y * g) x) := by simp [LinearEquiv.mul_apply]
+  calc y (g x) = g ((g⁻¹ * y * g) x) := by simp [mul_apply_eq_comp]
     _ = g x := by rw [h]
 
 theorem exists_line_of_fixed {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -81,7 +81,7 @@ theorem eq_neg_of_central_involution {p : ℕ} {V : Type} [AddCommGroup V] [Modu
     have h0 := Submodule.mem_inf.mp hb
     have h1 : s b = b := h0.1
     have h2 := congrArg (fun t : V ≃ₗ[ZMod p] V => t b) (hcent l hl)
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     refine Submodule.mem_inf.mpr ⟨?_, hUinv l (hΛΓ hl) b h0.2⟩
     show s (l b) = l b
     rw [← h2, h1]
@@ -106,7 +106,7 @@ theorem central_of_neg {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     apply hfaith _ (Γ.mul_mem (Γ.mul_mem (Γ.mul_mem hg hsΓ) (Γ.inv_mem hg)) (Γ.inv_mem hsΓ))
     intro b hb
     have hgb : g⁻¹ b ∈ U := hUinv g⁻¹ (Γ.inv_mem hg) b hb
-    calc (g * s * g⁻¹ * s⁻¹) b = g (s (g⁻¹ (s b))) := by simp [LinearEquiv.mul_apply, hsinv]
+    calc (g * s * g⁻¹ * s⁻¹) b = g (s (g⁻¹ (s b))) := by simp [hsinv]
       _ = b := by rw [hneg b hb, map_neg, map_neg, hneg _ hgb, neg_neg]; simp
   calc g * s = (g * s * g⁻¹ * s⁻¹) * (s * g) := by group
     _ = s * g := by rw [h1, one_mul]
@@ -122,7 +122,7 @@ theorem mem_span_of_central {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
   have h1 : s (g v) = g v := by
     have := congrArg (fun t : V ≃ₗ[ZMod p] V => t v) hcomm
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hsv]
   rw [← hyb, map_add, map_smul, hsv, hneg b hb] at h1
   have hb0 : b = 0 := by

@@ -90,7 +90,7 @@ theorem not_simple_projSp_two_two {S : Type} [Group S] [Finite S] (hS : IsSimple
     change Equiv.Perm.sign (omegaPerm (sp4Hom (ε.symm (e y)))) = -1
     rw [hy, MulEquiv.symm_apply_apply, sp4Hom_transvection, sign_omegaPerm_t03]
   have hker : y ∈ χ.ker :=
-    Abelianization.commutator_subset_ker χ (Group.IsPerfect.mem_commutator (g := y))
+    Group.Abelianization.commutator_le_ker χ (Group.IsPerfect.mem_commutator (g := y))
   rw [MonoidHom.mem_ker, hχ] at hker
   exact absurd hker (by decide)
 

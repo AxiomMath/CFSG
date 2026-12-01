@@ -82,8 +82,8 @@ theorem not_isSporType_He_of_card {Y : Type} [Group Y] (hY : Nat.card Y = 9828) 
   have hP : Nat.card (PresentedGroup TauCeti.Sporadic.hePresentation.relatorSet) = 9828 := by
     rw [← hY]
     exact (Nat.card_congr f.toEquiv).symm
-  have hgc : TauCeti.Sporadic.hePresentation.generatorCount = 2 := by
-    simp [TauCeti.GroupPresentation.generatorCount]
+  have hgc : TauCeti.Sporadic.hePresentation.generatorCount = 2 :=
+    TauCeti.Sporadic.hePresentation_generatorCount
   let i0 : Fin TauCeti.Sporadic.hePresentation.generatorCount := ⟨0, by rw [hgc]; norm_num⟩
   let i1 : Fin TauCeti.Sporadic.hePresentation.generatorCount := ⟨1, by rw [hgc]; norm_num⟩
   have hrel : ∀ t ∈ TauCeti.Sporadic.hePresentation.transcribed,
@@ -313,7 +313,7 @@ theorem three_dvd_card_altOn {s : Finset α} (h5 : 5 ≤ s.card) : 3 ∣ Nat.car
   alternatingGroup α ⊓ Subgroup.centralizer ({σ} : Set (Perm α))
 
 theorem mem_cA {σ g : Perm α} : g ∈ cA σ ↔ g ∈ alternatingGroup α ∧ g * σ = σ * g := by
-  rw [cA, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [cA, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 @[expose] def uSub (σ : Perm α) : Subgroup (Perm α) where
   carrier := {u | u * σ = σ * u ∧ ∀ x, ∃ k : ℕ, u x = (σ ^ k) x}
@@ -671,7 +671,7 @@ theorem swap_mul_swap_mem_kleinOn {s : Finset α} (h4 : s.card = 4) {a b c d : �
   · intro z hz
     have h1 := Perm.support_mul_le (Equiv.swap a b) (Equiv.swap c d) hz
     rw [Perm.support_swap hab, Perm.support_swap hcd] at h1
-    simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert,
+    simp only [Finset.mem_union, Finset.mem_insert,
       Finset.mem_singleton] at h1
     rcases h1 with (h | h) | (h | h) <;> (subst h; assumption)
 
@@ -721,7 +721,7 @@ theorem altOn_le_sup_erase {T : Finset α} (h5 : 5 ≤ T.card) {y f : α} (hyf :
           intro z hz
           have h1 := Perm.support_mul_le (Equiv.swap y v) (Equiv.swap y w) hz
           rw [Perm.support_swap hvy.symm, Perm.support_swap hwy.symm] at h1
-          simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert,
+          simp only [Finset.mem_union, Finset.mem_insert,
             Finset.mem_singleton] at h1
           rw [Finset.mem_erase]
           rcases h1 with (h1 | h1) | (h1 | h1) <;> subst h1
@@ -938,7 +938,7 @@ theorem perm_key {σa σb : Perm α} (hb : σb ^ 3 = 1) (ha : σa ^ 3 = 1) (hab 
       intro z hz
       have h1 := Perm.support_mul_le (Equiv.swap f (σa x)) (Equiv.swap f x) hz
       rw [Perm.support_swap hfx1, Perm.support_swap hfx] at h1
-      simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert,
+      simp only [Finset.mem_union, Finset.mem_insert,
         Finset.mem_singleton] at h1
       rcases h1 with (h | h) | (h | h) <;> (subst h; assumption)
     · refine altOn_insert_le hF4 hfF hx1F ?_ ?_

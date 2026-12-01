@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicFivePowerDefectColumnSupport
 public import CFSG.CharacterTheory.TwoRankLowerBound.CharacterProjectionPairing
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.TwoRankLowerBound.Helpers FivePowerColumn
 universe u
 
 theorem cyclic_five_power_alternating_five_centralizer_generator_supported_defect_column
-    {G : Type u} [Group G] [Fintype G] [Fact (Nat.Prime 5)]
+    {G : Type u} [Group G] [Fintype G]
     (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
     [ideal.IsMaximal] [CharP (ComplexAlgebraicIntegers ⧸ ideal) 5] (a : ℕ) (_ha : 1 ≤ a)
     (W : Subgroup G) [IsCyclic W] (hWcard : Nat.card W = 5 ^ a) (J : Subgroup G)

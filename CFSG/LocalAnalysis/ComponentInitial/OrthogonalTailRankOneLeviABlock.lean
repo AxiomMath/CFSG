@@ -104,7 +104,7 @@ theorem tailABlock_mul {i : Fin r} (hi : i.val + 1 < r) {g h : TailModel K A r}
     refine Prod.ext ?_ ?_ <;> simp
   calc tailABlock (g * h) a
       = (g (h ((0 : Fin r ⊕ Fin r → K), a))).2 := by
-          rw [tailABlock_apply, LinearEquiv.mul_apply]
+          rw [tailABlock_apply, mul_apply_eq_comp]
     _ = (g y).2 := by rw [← hy]
     _ = (g ((y.1, 0) + ((0 : Fin r ⊕ Fin r → K), y.2))).2 := by
           conv_lhs => rw [hdecomp]
@@ -113,6 +113,6 @@ theorem tailABlock_mul {i : Fin r} (hi : i.val + 1 < r) {g h : TailModel K A r}
     _ = (g ((0 : Fin r ⊕ Fin r → K), y.2)).2 := by rw [hg2, zero_add]
     _ = tailABlock g y.2 := by rw [← tailABlock_apply]
     _ = tailABlock g (tailABlock h a) := by rw [hy, ← tailABlock_apply]
-    _ = (tailABlock g * tailABlock h) a := by rw [Module.End.mul_apply]
+    _ = (tailABlock g * tailABlock h) a := by rw [mul_apply_eq_comp]
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail

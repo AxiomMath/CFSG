@@ -521,11 +521,11 @@ theorem two_lt_qhatInt [Finite G] [Finite F] [CharP F 2] (hW : IsElemAbelian 2 W
     omega
   have hrk : rk ↥A = 1 := by
     unfold rk
-    rw [hcardA]
-    exact padicValNat_self
+    rw [hcardA, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have hrkIdx : rkIdx (fixV A) = j := by
     unfold rkIdx
-    rw [hidx, hj, padicValNat.prime_pow]
+    rw [hidx, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   unfold rAV
   rw [hrk, hrkIdx]
   have : (3 : ℚ) ≤ (j : ℚ) := by exact_mod_cast hj3

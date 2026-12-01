@@ -33,34 +33,34 @@ theorem card_le_of_isSpecialPow_ch615 {P : Type} [Group P] [Finite P]
       rw [htop, Subgroup.card_top, h512] at hZc
       omega
     · exact ⟨hcomm.symm, fun x => hfr ▸ CFSG.pth_power_mem_frattini_of_isPGroup (p := 2) x⟩
-  have hexp : ∀ v : Additive (Abelianization P), 2 • v = 0 := by
+  have hexp : ∀ v : Additive (Group.Abelianization P), 2 • v = 0 := by
     intro v
     obtain ⟨u, rfl⟩ : ∃ u, Additive.ofMul u = v := ⟨Additive.toMul v, rfl⟩
     induction u using QuotientGroup.induction_on with
     | H x =>
-      change 2 • Additive.ofMul (Abelianization.of x) = 0
+      change 2 • Additive.ofMul (Group.Abelianization.of x) = 0
       rw [← ofMul_pow, ← map_pow]
-      have hx2 : x ^ 2 ∈ (Abelianization.of : P →* Abelianization P).ker := by
-        rw [Abelianization.ker_of, ← hZ]
+      have hx2 : x ^ 2 ∈ (Group.Abelianization.of : P →* Group.Abelianization P).ker := by
+        rw [Group.Abelianization.ker_of, ← hZ]
         exact hsq x
       rw [MonoidHom.mem_ker.1 hx2]
       rfl
-  let _ : Module (ZMod 2) (Additive (Abelianization P)) := AddCommGroup.zmodModule hexp
+  let _ : Module (ZMod 2) (Additive (Group.Abelianization P)) := AddCommGroup.zmodModule hexp
   obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hZc
   obtain ⟨B, hBa, hBn, hB⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε
-  have hfin : Finite (Additive (Abelianization P)) :=
-    Finite.of_surjective (fun x : P => Additive.ofMul (Abelianization.of x))
+  have hfin : Finite (Additive (Group.Abelianization P)) :=
+    Finite.of_surjective (fun x : P => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod 2) (Additive (Abelianization P)) := Module.Finite.of_finite
-  have hcardV : Nat.card (Additive (Abelianization P)) = 2 ^ 8 := by
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization P)) := Module.Finite.of_finite
+  have hcardV : Nat.card (Additive (Group.Abelianization P)) = 2 ^ 8 := by
     have h := CFSG.OddSolvableUnitary.card_eq_card_abelianization_mul hZ hZc
     rw [h512] at h
-    have h2 : Nat.card (Abelianization P) = 2 ^ 8 := by omega
+    have h2 : Nat.card (Group.Abelianization P) = 2 ^ 8 := by omega
     rw [← h2]
     exact Nat.card_congr Additive.toMul
-  set g : P → Additive (Abelianization P) := fun x => Additive.ofMul (Abelianization.of x)
+  set g : P → Additive (Group.Abelianization P) := fun x => Additive.ofMul (Group.Abelianization.of x)
     with hg
-  set W : Submodule (ZMod 2) (Additive (Abelianization P)) :=
+  set W : Submodule (ZMod 2) (Additive (Group.Abelianization P)) :=
     Submodule.span (ZMod 2) (g '' (E : Set P)) with hW
   have hBE : ∀ a ∈ E, ∀ b ∈ E, B (g a) (g b) = 0 := by
     intro a ha b hb
@@ -96,8 +96,8 @@ theorem card_le_of_isSpecialPow_ch615 {P : Type} [Group P] [Finite P]
     refine hBn.2 v fun w => ?_
     exact hv w Submodule.mem_top
   rw [htop, inf_bot_eq, finrank_bot, add_zero] at hdim
-  have hfr8 : Module.finrank (ZMod 2) (Additive (Abelianization P)) = 8 := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (Abelianization P))
+  have hfr8 : Module.finrank (ZMod 2) (Additive (Group.Abelianization P)) = 8 := by
+    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (Group.Abelianization P))
     rw [hcardV, Nat.card_zmod] at h
     exact (Nat.pow_right_injective le_rfl h).symm
   have hle := Submodule.finrank_mono hWW
@@ -105,10 +105,10 @@ theorem card_le_of_isSpecialPow_ch615 {P : Type} [Group P] [Finite P]
   have hcardW : Nat.card W ≤ 2 ^ 4 := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
     exact Nat.pow_le_pow_right (by norm_num) hW4
-  set φ : E →* Abelianization P := (Abelianization.of : P →* Abelianization P).comp E.subtype
+  set φ : E →* Group.Abelianization P := (Group.Abelianization.of : P →* Group.Abelianization P).comp E.subtype
     with hφ
   have hrange : Nat.card φ.range ≤ Nat.card W := by
-    refine Nat.card_le_card_of_injective (fun x => (⟨Additive.ofMul (x : Abelianization P),
+    refine Nat.card_le_card_of_injective (fun x => (⟨Additive.ofMul (x : Group.Abelianization P),
       ?_⟩ : W)) ?_
     · obtain ⟨e, he⟩ := x.2
       rw [← he]
@@ -120,7 +120,7 @@ theorem card_le_of_isSpecialPow_ch615 {P : Type} [Group P] [Finite P]
   have hker : Nat.card φ.ker ≤ 2 := by
     have hle : φ.ker.map E.subtype ≤ Subgroup.center P := by
       rintro _ ⟨x, hx, rfl⟩
-      rw [hZ, ← Abelianization.ker_of]
+      rw [hZ, ← Group.Abelianization.ker_of]
       exact hx
     calc Nat.card φ.ker = Nat.card (φ.ker.map E.subtype) :=
           (Subgroup.card_map_of_injective E.subtype_injective).symm

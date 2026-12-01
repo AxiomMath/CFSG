@@ -67,7 +67,7 @@ theorem naturalThree_exists_dual_cocycle_not_coboundary
       rw [← map_mul]
       simp
     have h2 := congrArg (fun y => SLCover.natRepQ 3 (ZMod 2) ((eSL (θ b))⁻¹) y) h
-    rw [← Module.End.mul_apply, hmul, Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, hmul, one_apply_eq_self] at h2
     exact h2.symm
   have hcomp : ∀ (b : B) (f : Module.Dual (ZMod 2) Q),
       ((Representation.dual ρQ) b f).comp eQ.symm.toLinearMap =

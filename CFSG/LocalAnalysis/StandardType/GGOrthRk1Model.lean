@@ -56,7 +56,7 @@ noncomputable def rk1ModelAct :
     intro g h
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change rk1MatAct ((g * h : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) v = rk1MatAct (g : Matrix (Fin 2) (Fin 2) K)
           (rk1MatAct (h : Matrix (Fin 2) (Fin 2) K) v)

@@ -176,7 +176,7 @@ theorem i1016At89_fi22
   have : IsSimpleGroup (PSimple 3 J) := hq.2
   have : IsSimpleGroup TauCeti.SporadicName.Fi22.Group :=
     (e.symm : TauCeti.SporadicName.Fi22.Group ≃* PSimple 3 J).isSimpleGroup
-  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22
+  obtain ⟨b⟩ := CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22 inferInstance
   let ψ₁ : NativeSporadic.Carrier .Fi22 ≃* NativeSporadic.Fi22 := MulEquiv.refl _
   let ψ₂ : NativeSporadic.Fi22 ≃*
       (NativeSporadic.seedMonoid 3 77 1 fi22Lift.base.seedA fi22Lift.base.seedB)ˣ := MulEquiv.refl _

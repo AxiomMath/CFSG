@@ -26,7 +26,7 @@ theorem conjAut'_zpow_apply [Finite G] (K : Subgroup G) {y : G} (hy : y ∈ Subg
   have hpow : (conjAut' K y hy) ^ k = conjAut' K (y ^ k) hyk := by
     unfold conjAut'
     rw [← map_zpow]
-    all_goals rfl
+    rfl
   rw [hpow, coe_conjAut']
 
 theorem i1419Rel_conjAut'_zpow [Finite G] (K : Subgroup G) {y : G} (hy : y ∈ Subgroup.normalizer (K : Set G)) (k : ℤ) :

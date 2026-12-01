@@ -307,7 +307,7 @@ theorem torData_aligned {K L : Type} [Field K] [Finite K] [CharP K 2]
       · intro hx
         obtain ⟨v, hv⟩ := eA'.surjective ⟨x, hx⟩
         exact ⟨v, congrArg Subtype.val hv⟩
-    rw [← hf, MonoidHom.range_eq_map, ← CoxeterMatrix.E₆.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [← hf, MonoidHom.range_eq_map, ← CoxeterMatrix.E₆.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure]
     congr 1
     ext x

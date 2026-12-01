@@ -29,7 +29,7 @@ theorem exists_invariant_isotropic_of_normalizes_two_group (hF : Nat.card F = 2)
     have hat : a⁻¹ * t * a ∈ T := by
       simpa using (Subgroup.mem_normalizer_iff.1 (hAT (A.inv_mem ha)) t).1 ht
     have h1 : t * a = a * (a⁻¹ * t * a) := by group
-    rw [← LinearEquiv.mul_apply, h1, LinearEquiv.mul_apply, hc _ hat]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, hc _ hat]
   have hCperp : ∀ t ∈ T, ∀ x ∈ f.orthogonal C, t x ∈ f.orthogonal C := by
     intro t ht x hx c hc
     have h := hTf t ht c x
@@ -40,7 +40,7 @@ theorem exists_invariant_isotropic_of_normalizes_two_group (hF : Nat.card F = 2)
     intro a ha x hx c hc
     have hc' : a⁻¹ c ∈ C := hCA _ (A.inv_mem ha) c hc
     have h := hAf a ha (a⁻¹ c) x
-    have hac : a (a⁻¹ c) = c := by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+    have hac : a (a⁻¹ c) = c := by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     rw [hac] at h
     rw [h]
     exact hx _ hc'

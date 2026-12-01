@@ -27,6 +27,7 @@ private theorem open_isQuasisimple' {Q : Type} [Group Q] (h : CFSG.IsQuasisimple
     CFSG.Open.IsQuasisimple Q :=
   ⟨h.1.commutator_eq_top, h.2.1⟩
 
+omit [Finite G] in
 private theorem barX_ne_bot_of_glaPComponent' {X J : Subgroup G}
     (hJ : GLAPComponent p X J) :
     (J.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) ≠ ⊥ := by
@@ -36,7 +37,7 @@ private theorem barX_ne_bot_of_glaPComponent' {X J : Subgroup G}
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := Quot.Subsingleton
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 private theorem prime_dvd_card_of_glaPComponent' {X J : Subgroup G} (hp : p.Prime)
@@ -125,7 +126,7 @@ private theorem map_centralizer_singleton {A B : Type} [Group A] [Group B] (f : 
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hx]
+    simpa using hx.map f.toMonoidHom
   · intro hy
     refine ⟨f.symm y, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

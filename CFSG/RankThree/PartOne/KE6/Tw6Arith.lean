@@ -35,8 +35,9 @@ theorem padicValNat_twistedE6_order_six {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     linear_combination hx)
   have hle2 : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) q
   have hle3 : q ^ 3 ≤ q ^ 6 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have nd : ∀ x : ℕ, (x : ZMod p) ≠ 0 → padicValNat p x = 0 := fun x hx =>
-    padicValNat.eq_zero_of_not_dvd fun h => hx ((ZMod.natCast_eq_zero_iff x p).mpr h)
+  have nd : ∀ x : ℕ, (x : ZMod p) ≠ 0 → padicValNat p x = 0 := fun x hx => by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h => hx ((ZMod.natCast_eq_zero_iff x p).mpr h)
   have hcast : ∀ n : ℕ, 1 ≤ n → (((q ^ n - 1 : ℕ)) : ZMod p) = Q ^ n - 1 := fun n hn => by
     rw [Nat.cast_sub (Nat.one_le_pow _ _ (by omega)), Nat.cast_pow, Nat.cast_one]
   have e6 : q ^ 6 - 1 = (q - 1) * (q + 1) * (q ^ 2 + q + 1) * (q ^ 2 - q + 1) := by
@@ -53,7 +54,9 @@ theorem padicValNat_twistedE6_order_six {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   have hq2' : 0 < q ^ 2 + q + 1 := Nat.succ_pos _
   have hB : 0 < q ^ 6 - q ^ 3 + 1 := Nat.succ_pos _
   have hm : ∀ a b : ℕ, 0 < a → 0 < b → padicValNat p (a * b) = padicValNat p a + padicValNat p b :=
-    fun a b ha hb => padicValNat.mul ha.ne' hb.ne'
+    fun a b ha hb => by
+      rw [Nat.padicValNat_def (n := a * b), Nat.multiplicity_mul ha.ne' hb.ne',
+        Nat.padicValNat_def (n := a), Nat.padicValNat_def (n := b)]
   have v36 : padicValNat p (q ^ 36) = 0 := nd _ (by push_cast; exact pow_ne_zero _ hQ0)
   have vq1 : padicValNat p (q - 1) = 0 := nd _ (by
     rw [Nat.cast_sub (by omega), Nat.cast_one]

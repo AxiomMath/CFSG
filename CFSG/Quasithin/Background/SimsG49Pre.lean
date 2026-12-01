@@ -131,7 +131,7 @@ theorem nonempty_sl2_mulEquiv {R S : Type*} [CommRing R] [CommRing S] (σ : R �
     Nonempty (Matrix.SpecialLinearGroup (Fin 2) R ≃* Matrix.SpecialLinearGroup (Fin 2) S) :=
   ⟨MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map σ.toRingHom)
     (Matrix.SpecialLinearGroup.map σ.symm.toRingHom)
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])⟩
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)⟩
 
 end CFSG.Quasithin.SimsG4.G49

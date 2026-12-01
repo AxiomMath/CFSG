@@ -456,8 +456,8 @@ public theorem CFSG.section10_derivedSubgroup_map_subtype_eq_center_map_subtype_
     have hder_ne_bot : derivedSubgroup S ≠ ⊥ := by
       intro hder_bot
       have hcomm_le_bot : commutator S ≤ (⊥ : Subgroup S) := by
-        change derivedSeries S 1 = ⊥ at hder_bot
-        rw [derivedSeries_one] at hder_bot
+        change Subgroup.derivedSeries S 1 = ⊥ at hder_bot
+        rw [Subgroup.derivedSeries_one] at hder_bot
         exact le_of_eq hder_bot
       have hcommS : IsMulCommutative S := by
         refine ⟨⟨?_⟩⟩

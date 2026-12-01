@@ -86,13 +86,13 @@ theorem coe_resV2048_apply
 theorem resE_mul_resE_inv (e : Ehat) : resE e * resE e⁻¹ = 1 := by
   refine LinearMap.ext fun v => Subtype.ext ?_
   change rhoV (ehatS e) (rhoV (ehatS e⁻¹) (v : Vst)) = v
-  rw [← LinearEquiv.mul_apply, ← map_mul, ← ehatS_mul, mul_inv_cancel, ehatS_one, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, ← ehatS_mul, mul_inv_cancel, ehatS_one, map_one]
   rfl
 
 theorem resE_inv_mul_resE (e : Ehat) : resE e⁻¹ * resE e = 1 := by
   refine LinearMap.ext fun v => Subtype.ext ?_
   change rhoV (ehatS e⁻¹) (rhoV (ehatS e) (v : Vst)) = v
-  rw [← LinearEquiv.mul_apply, ← map_mul, ← ehatS_mul, inv_mul_cancel, ehatS_one, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, ← ehatS_mul, inv_mul_cancel, ehatS_one, map_one]
   rfl
 
 set_option maxHeartbeats 121679 in
@@ -114,9 +114,9 @@ theorem trace_resV2048_eq_zero_of_conj
           simp only [rhoV_xhat_V2048 v.2, map_smul, smul_smul]
           norm_num
       _ = (-1 : ℚ) • rhoV (h * ehatS e * ehatS xhatE) (v : Vst) := by
-          simp only [map_mul, LinearEquiv.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = (-1 : ℚ) • rhoV (ehatS e) (rhoV h (v : Vst)) := by
-          rw [← e1, map_mul, LinearEquiv.mul_apply]
+          rw [← e1, map_mul, mul_apply_eq_comp]
   have hS1 : S * resE e * resE e⁻¹ = S := by
     rw [mul_assoc, resE_mul_resE_inv, mul_one]
   have h2 : resE e⁻¹ * (S * resE e) = (-1 : ℚ) • S := by

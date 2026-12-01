@@ -34,7 +34,7 @@ theorem pumpupTwoA7_of_noTwoA7 {H : Type} [Group H] (L I : Subgroup H) (s : H) {
   have hcomm : ∀ x ∈ I.subgroupOf L, x * s' = s' * x := fun x hx => by
     have hx' : (x : H) ∈ I := hx
     have := Subgroup.mem_centralizer_singleton_iff.mp (hIC hx')
-    exact Subtype.ext (by simpa using this)
+    exact Subtype.ext (by simpa using this.eq)
   have hs'2 : orderOf s' = 2 := by
     rw [hs', Subgroup.orderOf_mk]
     exact hs

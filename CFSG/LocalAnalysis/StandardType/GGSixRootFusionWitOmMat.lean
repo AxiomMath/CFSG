@@ -135,8 +135,8 @@ theorem exists_omega_conj_stable [Finite K] [CharP K 2] {QF : QuadraticForm K (�
     exact h1
   have hginv : ∀ j, g⁻¹ (e j) = Pi.single (a j) 1 ∧ g⁻¹ (f j) = Pi.single (b j) 1 := fun j => by
     constructor
-    · rw [← (hge j).1, ← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
-    · rw [← (hge j).2, ← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+    · rw [← (hge j).1, ← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
+    · rw [← (hge j).2, ← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
   have hmap : ∀ x, ((h⁻¹ * v * h : GL ι K) : Matrix ι ι K) *ᵥ x = g⁻¹ (t (g x)) := fun x => by
     rw [← toLinEquiv_apply, map_mul, map_mul, map_inv, hh, MulEquiv.apply_symm_apply, ← ht]
     rfl

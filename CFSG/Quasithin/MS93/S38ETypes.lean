@@ -118,8 +118,10 @@ theorem card_lstar_of_nat (h : PUHyp M T L) {F : Type} [Field F] [Finite F] {n :
   have hnt : Nontrivial ↥(StatedSL 3 F) := by
     by_contra hcon
     rw [not_nontrivial_iff_subsingleton] at hcon
-    have h1 : Nat.card (↥(StatedSL 3 F) ⧸ Subgroup.center ↥(StatedSL 3 F)) = 1 :=
-      Nat.card_unique
+    have h1 : Nat.card (↥(StatedSL 3 F) ⧸ Subgroup.center ↥(StatedSL 3 F)) = 1 := by
+      have : Subsingleton (↥(StatedSL 3 F) ⧸ Subgroup.center ↥(StatedSL 3 F)) :=
+        Quotient.instSubsingletonQuotient _
+      exact Nat.card_unique
     have h3 : 8 ≤ CFSG.Open.ordA 2 (2 ^ n) := by
       obtain ⟨r, hr, hr'⟩ := two_part_ordA_two hn
       rw [hr']

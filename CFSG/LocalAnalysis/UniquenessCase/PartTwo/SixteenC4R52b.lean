@@ -81,7 +81,7 @@ theorem s16c4_r52_mQuot_cent (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G
     exact Nat.mul_left_cancel (by norm_num) h'
   rw [← hpre]
   unfold preCTilde
-  rw [mQuot_preTil, rkIdx, hidx, padicValNat.prime_pow]
+  rw [mQuot_preTil, rkIdx, hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem s16c4_r52_card_barSub (D : Data G) (h22 : R1622 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) {g : G} (hg : g ∉ D.M)

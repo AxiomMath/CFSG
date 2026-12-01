@@ -27,7 +27,7 @@ variable (K₀ : Subfield F)
       rw [← map_pow, hω, map_one], ?_⟩
     rw [Matrix.SpecialLinearGroup.map_apply_coe, ← hωA]
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.scalar_apply,
+    simp only [Matrix.map_apply, Matrix.scalar_apply,
       Matrix.diagonal_apply]
     split_ifs <;> simp)
 

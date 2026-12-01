@@ -73,10 +73,10 @@ theorem map_conjNormal_subgroupOf (g : G) :
   · rintro ⟨⟨x, hxW⟩, hx, hxw⟩
     have h1 : g * x * g⁻¹ = w := congrArg Subtype.val hxw
     rw [← h1]
-    exact Subgroup.Normal.conj_mem inferInstance x hx g
+    exact Subgroup.Normal.conj_mem x hx g
   · intro hw'
-    refine ⟨⟨g⁻¹ * w * g⁻¹⁻¹, Subgroup.Normal.conj_mem inferInstance w hw g⁻¹⟩, ?_, ?_⟩
-    · exact Subgroup.Normal.conj_mem inferInstance w hw' g⁻¹
+    refine ⟨⟨g⁻¹ * w * g⁻¹⁻¹, Subgroup.Normal.conj_mem w hw g⁻¹⟩, ?_, ?_⟩
+    · exact Subgroup.Normal.conj_mem w hw' g⁻¹
     · apply Subtype.ext
       change g * (g⁻¹ * w * g⁻¹⁻¹) * g⁻¹ = w
       group
@@ -117,7 +117,7 @@ theorem sectionAction_eq_one {g : G} (hg : ∀ w ∈ W, g * w * g⁻¹ * w⁻¹ 
     have h2 : (g * w * g⁻¹)⁻¹ * w =
         (w : G)⁻¹ * (g * w * g⁻¹ * (w : G)⁻¹)⁻¹ * (w : G)⁻¹⁻¹ := by group
     rw [h2]
-    exact Subgroup.Normal.conj_mem inferInstance _ (W'.inv_mem this) _
+    exact Subgroup.Normal.conj_mem _ (W'.inv_mem this) _
 
 end Section
 
@@ -128,7 +128,7 @@ end Section
   map_mul' a b := by
     apply Subtype.ext
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.conjNormal_apply]
-    have ha' : t * (a : G) * t⁻¹ ∈ W := Subgroup.Normal.conj_mem inferInstance _ a.2 t
+    have ha' : t * (a : G) * t⁻¹ ∈ W := Subgroup.Normal.conj_mem _ a.2 t
     have hcomm : (b : G)⁻¹ * ((a : G)⁻¹ * (t * a * t⁻¹)) = (a : G)⁻¹ * (t * a * t⁻¹) * (b : G)⁻¹ :=
       hWc _ (W.inv_mem b.2) _ (W.mul_mem (W.inv_mem a.2) ha')
     calc ((a : G) * b)⁻¹ * (t * (a * b) * t⁻¹)
@@ -273,7 +273,7 @@ theorem bounds_of_section {W : Subgroup G} [W.Normal] (hWc : ∀ a ∈ W, ∀ b 
     have h2 : b₀ * w₀ * b₀⁻¹ * w₀⁻¹ =
         (b₀ * w₀ * b₀⁻¹) * ((b₀ * w₀ * b₀⁻¹)⁻¹ * w₀)⁻¹ * (b₀ * w₀ * b₀⁻¹)⁻¹ := by group
     rw [h2]
-    exact Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ h) _
+    exact Subgroup.Normal.conj_mem _ (Subgroup.inv_mem _ h) _
   have htr' : ∀ d d' : B, d ≠ 1 → d' ≠ 1 → ∃ (ν : MulAut (W ⧸ N)) (σ : MulAut B),
       σ d = d' ∧ ∀ b, ν * β b * ν⁻¹ = β (σ b) := by
     intro d d' hd hd'

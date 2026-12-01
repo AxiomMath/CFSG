@@ -298,8 +298,8 @@ theorem vertexRoot_vertexSmul
 theorem vertexSmul_eq_iff
     (γ : GStar) (R : typeOneVertex) :
     vertexSmul γ R = R ↔ γ ∈ Subgroup.centralizer {SemidirectProduct.inl (vertexRoot R)} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul, ← vertexRoot_vertexSmul,
-    inl_injective.eq_iff, vertexRoot_injective.eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul,
+    ← vertexRoot_vertexSmul, inl_injective.eq_iff, vertexRoot_injective.eq_iff]
 
 theorem commute_iff_sq_eq_one {M : Type*} [Group M] {a b : M} (ha : a * a = 1) (hb : b * b = 1) :
     Commute a b ↔ (a * b) ^ 2 = 1 := by

@@ -40,15 +40,16 @@ variable [Finite G] {T M H P : Subgroup G} {z : G}
 section Certs
 
 
-theorem gen_of_close [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafExistsIsParabolicL1]
-    [KuLeaf LeafOTwoUpperInfL2] [KuLeaf LeafCardOTwoUpperInfL2] [KuLeaf LeafKuNEqL2DoubleCoset]
-    (h : KuHyp G T M H P z)
+theorem gen_of_close (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hPar : KuLeaf LeafExistsIsParabolicL1)
+    (hL2 : KuLeaf LeafOTwoUpperInfL2) (hL2c : KuLeaf LeafCardOTwoUpperInfL2)
+    (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) (hc : KuClose' T M H P z Ψ) :
     oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H = ⊤ := by
   have : IsSimpleGroup G := h.simple
-  obtain ⟨Φ⟩ := h.exists_J_iso_of_close Ψ hc
+  obtain ⟨Φ⟩ := h.exists_J_iso_of_close hCard hComm hHC hEq hTC hV2W hPar hL2 hL2c hDC Ψ hc
   set J : Subgroup G := oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H with hJ
   have hzo : orderOf z = 2 := h.orderOf_z
   have hz1 : z ≠ 1 := by
@@ -176,15 +177,16 @@ theorem gen_of_close [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
     · exact hdz
   exact top_of_conj_z hz2 hz1 hsyl hcomm hHM hconj
 
-theorem nonempty_mulEquiv_m22_of_close [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafExistsIsParabolicL1]
-    [KuLeaf LeafOTwoUpperInfL2] [KuLeaf LeafCardOTwoUpperInfL2] [KuLeaf LeafKuNEqL2DoubleCoset]
-    (h : KuHyp G T M H P z)
+theorem nonempty_mulEquiv_m22_of_close (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hPar : KuLeaf LeafExistsIsParabolicL1)
+    (hL2 : KuLeaf LeafOTwoUpperInfL2) (hL2c : KuLeaf LeafCardOTwoUpperInfL2)
+    (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) (hc : KuClose' T M H P z Ψ) :
     Nonempty (G ≃* NativeSporadic.M22) := by
-  obtain ⟨Φ⟩ := h.exists_J_iso_of_close Ψ hc
-  have hJ := h.gen_of_close Ψ hc
+  obtain ⟨Φ⟩ := h.exists_J_iso_of_close hCard hComm hHC hEq hTC hV2W hPar hL2 hL2c hDC Ψ hc
+  have hJ := h.gen_of_close hCard hComm hHC hEq hTC hV2W hPar hL2 hL2c hDC Ψ hc
   exact ⟨Subgroup.topEquiv.symm.trans ((MulEquiv.subgroupCongr hJ.symm).trans Φ)⟩
 
 end Certs

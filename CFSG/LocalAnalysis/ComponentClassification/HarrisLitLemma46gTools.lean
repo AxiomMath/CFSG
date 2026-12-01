@@ -84,7 +84,9 @@ theorem solvableRadical_le_centralizer_layer [Finite G] :
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
       apply hab
-      exact Subsingleton.elim _ _
+      have hsub : Subsingleton (↥J ⧸ center ↥J) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (center ↥J))
+      exact hsub.elim _ _
     exact Group.IsPerfect.not_isSolvable _ hsolv
   · intro x hx
     rw [mem_centralizer_iff]

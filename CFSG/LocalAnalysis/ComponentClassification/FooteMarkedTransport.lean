@@ -788,9 +788,8 @@ theorem not_le_of_full_oddCoreQuotient_of_involution_centralizes
       rw [hmapJ]
       exact Subgroup.mem_top z
     obtain ⟨j, hj, rfl⟩ := hz
-    have hcomm : j * xK = xK * j := by
-      refine Subtype.ext ?_
-      simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hJx hj))
+    have hcomm : j * xK = xK * j :=
+      Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hJx hj)).eq
     rw [← map_mul, ← map_mul, hcomm]
   obtain ⟨e⟩ := hKq
   have hZ : Subgroup.center T = ⊥ :=

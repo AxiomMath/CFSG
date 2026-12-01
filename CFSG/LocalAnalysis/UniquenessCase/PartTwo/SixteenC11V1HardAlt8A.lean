@@ -130,7 +130,8 @@ theorem s16c11_v1_alt_eight_exists_B (D : Data G) (hin : In10 D) (h1217 : R1217 
     unfold rk
     rw [hcard]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact padicValNat.prime_pow 6
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow 6
   rw [hBbar]
   exact hrk
 

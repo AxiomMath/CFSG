@@ -127,8 +127,8 @@ theorem coord_gamEquiv (hb : IsFrame q b) (g : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2]
     change v + vec b (coord q b v) - vec b (coord q b v) = v
     rw [add_sub_cancel_right]
   map_mul' g h := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, gamEquiv_apply, gamEquiv_apply, coord_gamEquiv hb,
-      gamEquiv_apply hb h, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, gamEquiv_apply, gamEquiv_apply, coord_gamEquiv hb,
+      gamEquiv_apply hb h, mul_apply_eq_comp]
     abel
 
 theorem gam_apply (hb : IsFrame q b) (g : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2))
@@ -402,7 +402,7 @@ theorem exists_frame (hZQ : Zs ≤ Q) (hz₂ : z₂ ∈ Zs) (hz₂z : z₂ ∉ z
     have h := H.ρx_pow_three
     rw [← hρx] at h
     have e : (ρx ^ 3) w = ρx (ρx (ρx w)) := by
-      rw [pow_succ, pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [pow_succ, pow_two, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [← e, h]
     rfl
   have huu' : polar H.xsub.q (ρx w) (ρx (ρx w)) = 1 := by

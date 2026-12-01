@@ -666,10 +666,11 @@ theorem u4OddInnerEps : U4OddInnerEps := by
         calc x * y = x * y * x⁻¹ * x := by group
           _ = y * x := by rw [h1]
       refine ⟨hρU y, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+      show ρ y * ρ x = ρ x * ρ y
       rw [← map_mul, ← map_mul, hxy]
     · rintro ⟨hgU, hgC⟩
       obtain ⟨y, rfl⟩ := hρsurj _ hgU
-      have hgC' := Subgroup.mem_centralizer_singleton_iff.mp hgC
+      have hgC' := (Subgroup.mem_centralizer_singleton_iff.mp hgC).eq
       rw [← map_mul, ← map_mul] at hgC'
       have hxy : x * y = y * x := (hρinj hgC').symm
       refine ⟨y, ?_, rfl⟩
@@ -683,7 +684,9 @@ theorem u4OddInnerEps : U4OddInnerEps := by
     exact hρU k
   have hK₂C : K₂ ≤ Subgroup.centralizer {ρ x} := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxK k hk]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show ρ k * ρ x = ρ x * ρ k
+    rw [← map_mul, ← map_mul, hxK k hk]
   have hK₂p : ⁅K₂, K₂⁆ = K₂ := by
     rw [hK₂, ← Subgroup.map_commutator, Subgroup.commutator_eq_self]
   have hsK₂ : (K₂.subgroupOf (unitarySU 2 n Lf 4 ⊓ Subgroup.centralizer {ρ x})).IsSubnormal := by

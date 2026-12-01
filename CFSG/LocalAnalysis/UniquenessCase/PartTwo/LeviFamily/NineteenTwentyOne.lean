@@ -61,7 +61,7 @@ private theorem subsingleton_of_isPGroup_two_of_commutator_eq_top {H : Type} [Gr
   by_contra h
   have : Nontrivial H := not_subsingleton_iff_nontrivial.mp h
   have : Group.IsNilpotent H := hp.isNilpotent
-  have : Group.IsSolvable H := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable H := Group.IsNilpotent.to_isSolvable
   have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial H
   rw [hperf] at hlt
   exact lt_irrefl _ hlt
@@ -638,7 +638,7 @@ private theorem mem_normalizer_of_odd {M Dsub : Subgroup Q} {d d' : ℕ}
     interval_cases d
     · exact Subsingleton.elim _ _
     · exact Subsingleton.elim _ _
-    · rcases TauCeti.perm_fin_two_eq_one_or_swap τ with h | h
+    · rcases Equiv.Perm.eq_one_or_swap_fin_two τ with h | h
       · rw [h]; simp
       · rw [h]; exact Equiv.swap_mul_self 0 1
   have hτ1 : τ = 1 := (pow_eq_one_iff_of_coprime hodd.coprime_two_right).mp ⟨hτm, hτ2⟩

@@ -22,7 +22,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f s y n : G} {S₀ : 
 
 theorem mem_M0 {x : G} : x ∈ M0 C f ↔ x * f ^ 2 = f ^ 2 * x ∧ x ∈ normalizer (C.E : Set G) := by
   unfold M0
-  rw [Subgroup.mem_inf, mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 @[expose] def IsW (C : ECoord G) (f : G) (L : Subgroup G) (y u : G) : Prop :=
   u ∈ M0 C f ∧ (∀ e ∈ C.E, u * e * u⁻¹ = e⁻¹) ∧ u ∈ L ⊔ zpowers y

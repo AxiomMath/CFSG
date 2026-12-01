@@ -24,7 +24,7 @@ theorem character_eq_one_of_finrank_one {G : Type*} [Group G] [IsSimpleGroup G]
       (ρ.representation h)
     rw [hc, hd]
     ext v
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
       mul_comm c d]
   have htop : ρ.representation.ker = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ρ.representation.ker with hbot | htop

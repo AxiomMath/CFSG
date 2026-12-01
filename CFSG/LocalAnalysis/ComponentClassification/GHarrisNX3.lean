@@ -28,7 +28,7 @@ theorem x_mem_X : D.x ∈ D.X :=
 omit [Finite G]
   in
 theorem y_mem_X : D.y ∈ D.X := ⟨D.toG_mem _, mem_centralizer_singleton_iff.mpr (by
-  rw [← map_mul, ← map_mul, show SE.invRep 6 * SE.gen 6 = SE.gen 6 * SE.invRep 6 by decide])⟩
+  rw [commute_iff_eq, ← map_mul, ← map_mul, show SE.invRep 6 * SE.gen 6 = SE.gen 6 * SE.invRep 6 by decide])⟩
 
 theorem V_x_y (hP : ∀ i < 9, D.FusN i ([0, 0, 0, 0, 0, 5, 6, 0, 5].getD i i))
     (h6 : D.FusN 6 5) :
@@ -89,7 +89,7 @@ theorem mem_L_of_LZX (hP : ∀ i < 9, D.FusN i ([0, 0, 0, 0, 0, 5, 6, 0, 5].getD
     (h6 : D.FusN 6 5) {s : SE} (hs : s ∈ SE.LZX) :
     ∃ hX : D.toG s ∈ D.X, (⟨D.toG s, D.X_le_N hX⟩ : ↥D.Nx) ∈ D.Lx := by
   have hX : D.toG s ∈ D.X := ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg D.toG (SE.mem_Xlist_comm s (SE.LZX_sub s hs)))⟩
   have hs2 : s * s = 1 := SE.LZX_inv s hs
   have hs1 : s ≠ 1 := fun h => by subst h; exact absurd hs (by decide)

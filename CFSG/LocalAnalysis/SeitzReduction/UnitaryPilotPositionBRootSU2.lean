@@ -32,7 +32,7 @@ theorem map_agrees_one {m : ℕ} {I : Finset (Fin m)} (φ : K →+* K) {M : Matr
     (hM : ∀ i j, (i ∉ I ∨ j ∉ I) → M i j = (1 : Matrix (Fin m) (Fin m) K) i j) :
     ∀ i j, (i ∉ I ∨ j ∉ I) → (M.map φ) i j = (1 : Matrix (Fin m) (Fin m) K) i j := by
   intro i j hij
-  rw [Matrix.map_apply, hM i j hij, one_apply]
+  rw [Matrix.map_apply, hM i j hij, Matrix.one_apply]
   split_ifs <;> simp
 
 section Perfect
@@ -259,7 +259,7 @@ theorem unitaryBlockEmbed_mem_unitaryBlock_pair_iff (I : Finset (Fin n)) (r s : 
   have hone : ∀ t u : Fin I.card, (1 : Matrix (Fin n) (Fin n) K) (I.equivFin.symm t)
       (I.equivFin.symm u) = (1 : Matrix (Fin I.card) (Fin I.card) K) t u := by
     intro t u
-    rw [one_apply, one_apply]
+    rw [Matrix.one_apply, Matrix.one_apply]
     congr 1
     exact propext ⟨fun h1 => I.equivFin.symm.injective (Subtype.ext h1),
       fun h1 => by rw [h1]⟩

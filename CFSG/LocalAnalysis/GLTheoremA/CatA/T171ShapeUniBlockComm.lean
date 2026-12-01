@@ -37,10 +37,10 @@ theorem l154BlockExt_conj (hsq : Squarefree (minpoly K (x : Module.End K V)))
     change (((ξ : LinearMap.GeneralLinearGroup K V) : Module.End K V) *
       ((l154BlockExt hsq a γ : LinearMap.GeneralLinearGroup K V) : Module.End K V) *
       ((ξ⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)) v = v
-    rw [Module.End.mul_apply, Module.End.mul_apply, hL]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hL]
     have hξξ : ((ξ : Module.End K V) * ((ξ⁻¹ : LinearMap.GeneralLinearGroup K V) :
         Module.End K V)) v = v := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one, Module.End.one_apply]
+      rw [← Units.val_mul, mul_inv_cancel, Units.val_one, one_apply_eq_self]
     exact hξξ
   ·
     have hLmem : l154BlockExt hsq a γ ∈ gl_centralizer x := l154BlockExt_mem_centralizer hsq a γ
@@ -171,7 +171,7 @@ theorem l154_selfDual_model_block (H : UnitaryPrimaryData hK.bar B x)
       intro w
       apply Subtype.ext
       have h2 := congrArg (fun S : Module.End K V => S (w : V)) hz
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
       rw [coe_algebraMap_smul_primaryComponent, ← h2]
       exact (hιapp P (w : V) w.2).symm
     ext i j
@@ -318,7 +318,7 @@ theorem l154_paired_model_block (H : UnitaryPrimaryData hK.bar B x)
       intro w
       apply Subtype.ext
       have h2 := congrArg (fun S : Module.End K V => S (w : V)) hz
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
       rw [coe_algebraMap_smul_primaryComponent, ← h2]
       exact (hιapp P (w : V) w.2).symm
     ext i j
@@ -392,8 +392,8 @@ theorem l154_paired_model_block (H : UnitaryPrimaryData hK.bar B x)
             Module.End (AdjoinRoot (a : K[X]))
               (primaryComponent (x : Module.End K V) (a : K[X]))))
           ⟨v, hv⟩
-      rw [Module.End.mul_apply, Module.End.mul_apply]
-      rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
+      rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       have e1 : (↑(β⁻¹ : blockGL (x : Module.End K V) (a : K[X])) :
             Module.End (AdjoinRoot (a : K[X]))
               (primaryComponent (x : Module.End K V) (a : K[X]))) ⟨v, hv⟩ =

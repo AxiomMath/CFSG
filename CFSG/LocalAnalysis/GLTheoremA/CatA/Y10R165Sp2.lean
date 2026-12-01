@@ -109,12 +109,12 @@ def pointwiseStab (H : Subgroup (V ≃ₗ[F] V)) (U : Submodule F V) : Subgroup 
   mul_mem' := by
     intro g h hg hh u hu
     change (((g : ↥H) : V ≃ₗ[F] V) * ((h : ↥H) : V ≃ₗ[F] V)) u = u
-    rw [LinearEquiv.mul_apply, hh u hu, hg u hu]
+    rw [mul_apply_eq_comp, hh u hu, hg u hu]
   inv_mem' := by
     intro g hg u hu
     have h1 : ((g : ↥H) : V ≃ₗ[F] V) (((g⁻¹ : ↥H) : V ≃ₗ[F] V) u) =
         ((g : ↥H) : V ≃ₗ[F] V) u := by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
       simpa using (hg u hu).symm
     exact ((g : ↥H) : V ≃ₗ[F] V).injective h1
 
@@ -134,7 +134,7 @@ theorem conj_pointwiseStab_mem {U : Submodule F V} {A₀ : Subgroup (V ≃ₗ[F]
     ∀ u ∈ U, (a * g * a⁻¹) u = u := by
   intro u hu
   have hU : a⁻¹ u ∈ U := hAU a⁻¹ (Subgroup.inv_mem (H := A₀) ha) u hu
-  simp only [LinearEquiv.mul_apply, hg _ hU]
+  simp only [mul_apply_eq_comp, hg _ hU]
   simp
 
 omit [FiniteDimensional F V] in
@@ -175,7 +175,7 @@ theorem pointwiseStab_le_centralizer_blockEnd (hp : p.Prime) (hpF : (p : F) ≠ 
   refine Subtype.ext ?_
   simp only [Subgroup.coe_mul]
   refine LinearEquiv.ext fun v => ?_
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   obtain ⟨u, r, -, rfl⟩ :=
     exists_coe_add_of_isCompl (isCompl_blockSpace_ker A hp hpF hA D) v
   have hr : (r : V) ∈ LinearMap.ker (projBlock A hp hpF hA D) := by

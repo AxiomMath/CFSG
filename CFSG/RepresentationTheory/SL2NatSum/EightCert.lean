@@ -42,7 +42,7 @@ private theorem rho_uMat_mul_apply {K : Type} [Field K] [CharP K 2]
     {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (ρ : Representation (ZMod 2) SL(2, K) V) (x y : K) (v : V) :
     ρ (uMat y) (ρ (uMat x) v) = ρ (uMat x * uMat y) v := by
-  rw [← Module.End.mul_apply, ← map_mul, uMat_mul, uMat_mul, add_comm]
+  rw [← mul_apply_eq_comp, ← map_mul, uMat_mul, uMat_mul, add_comm]
 
 private theorem rho_uMat_sub_apply {K : Type} [Field K] [CharP K 2]
     {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -85,7 +85,7 @@ private theorem P_apply_eq_zero_iff {K : Type} [Field K] [CharP K 2]
     {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (ρ : Representation (ZMod 2) SL(2, K) V) (x y : K) (v : V) :
     P ρ y (P ρ x v) = 0 ↔ ρ (uMat y) (ρ (uMat x) v - v) = ρ (uMat x) v - v := by
-  rw [P, P, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply]
+  rw [P, P, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self]
   exact sub_eq_zero
 
 private theorem Q_iff_Qo {K : Type} [Field K] [CharP K 2]
@@ -97,7 +97,7 @@ private theorem Q_iff_Qo {K : Type} [Field K] [CharP K 2]
     exact (P_apply_eq_zero_iff ρ x y v).symm
   unfold Q Qo
   rw [LinearMap.ext_iff]
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   exact forall_congr' fun v => hiff v
 
 private theorem P_add {K : Type} [Field K] [CharP K 2]
@@ -410,9 +410,9 @@ private theorem rho_triple_eq_zero {K : Type} [Field K] [CharP K 2]
     ρ z w + ρ (c * z) w + ρ (c * c * z) w = 0 := by
   have h := hfpf c hc3 hcne (ρ z w)
   have h1 : ρ (c * z) w = ρ c (ρ z w) := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have h2 : ρ (c * c * z) w = ρ c (ρ c (ρ z w)) := by
-    rw [map_mul, Module.End.mul_apply, map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp]
   rw [h1, h2]
   simpa [add_comm, add_left_comm, add_assoc] using h
 
@@ -468,7 +468,7 @@ private theorem sum_lock_eq {K : Type} [Field K] [CharP K 2]
   simp only [lock, List.map_append, List.sum_append, List.map_cons, List.sum_cons,
     List.map_nil, List.sum_nil]
   rw [hflat, htail, add_zero]
-  simp only [UtoSL_one, UtoSL_uOf, UtoSL_mul, map_one, Module.End.one_apply]
+  simp only [UtoSL_one, UtoSL_uOf, UtoSL_mul, map_one, one_apply_eq_self]
   abel
 
 private theorem sum_lock_eq_zero {K : Type} [Field K] [CharP K 2]

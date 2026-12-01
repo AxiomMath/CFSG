@@ -359,8 +359,9 @@ theorem case_three_false {g f δ : ℤ} (hg : 16 ∣ g) (h8 : 8 ∣ f + δ) (hδ
 
 theorem padicValNat_two_eleven_sq_sub_one : padicValNat 2 ((11 ^ 1) ^ 2 - 1) = 3 := by
   have h : (11 ^ 1) ^ 2 - 1 = 2 ^ 3 * 15 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
 
 theorem alternating_four_branch_false
     {G : Type} [Group G] [Fintype G] [Group.IsPerfect G]

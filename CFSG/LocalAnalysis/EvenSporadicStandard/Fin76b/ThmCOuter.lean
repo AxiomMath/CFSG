@@ -155,7 +155,7 @@ theorem normalizer_dichotomy {x : G} (hx : x ∈ normalizer (T : Set G)) :
   · exact Or.inl ⟨e1, e2⟩
   · exfalso
     have hxc : x ∈ centralizer ({z} : Set G) := by
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       have : x * z = (x * z * x⁻¹) * x := by group
       rw [this, e1]
     have hat : x * t * x⁻¹ ∈ A := (mem_normalizer_iff.1 (h.cent_le hxc) t).1 h.t_mem_A

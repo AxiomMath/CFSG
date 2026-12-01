@@ -54,7 +54,7 @@ theorem mem_fixV_of_map [Group.IsPerfect ↥X] (hXY : ∀ x ∈ X, ∃ y ∈ Y, 
         exact mul_comm _ _ }
   intro x hx
   have hmem : (⟨x, hx⟩ : ↥X) ∈ δ.ker :=
-    Abelianization.commutator_subset_ker δ
+    Group.Abelianization.commutator_le_ker δ
       (by rw [Group.IsPerfect.commutator_eq_top]; exact Subgroup.mem_top _)
   rw [MonoidHom.mem_ker] at hmem
   have h1 : x c * c⁻¹ = 1 := congrArg Subtype.val hmem

@@ -85,10 +85,10 @@ theorem le_normalizer_map_subtype {G : Type} [Group G] {X : Subgroup G} {N : Sub
   intro y
   constructor
   · rintro ⟨n, hn, rfl⟩
-    exact ⟨⟨g, hg⟩ * n * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem ‹N.Normal› n hn _, by simp⟩
+    exact ⟨⟨g, hg⟩ * n * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem n hn _, by simp⟩
   · rintro ⟨n, hn, hny⟩
     refine ⟨⟨g, hg⟩⁻¹ * n * ⟨g, hg⟩, by
-      simpa using Subgroup.Normal.conj_mem ‹N.Normal› n hn ⟨g, hg⟩⁻¹, ?_⟩
+      simpa using Subgroup.Normal.conj_mem n hn ⟨g, hg⟩⁻¹, ?_⟩
     have : (n : G) = g * y * g⁻¹ := hny
     simp [this, mul_assoc]
 

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeAFarPerm
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarActsVec
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrCoordDefs
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -565,7 +566,7 @@ private theorem a8lm_perm_zero_cases (σ : Equiv.Perm (Fin 4)) (h : σ 0 = 0) :
   revert σ h
   decide
 
-theorem ggA8Nbr_lModel [Fact (Nat.Prime 7)] {G : Type} [Group G]
+theorem ggA8Nbr_lModel {G : Type} [Group G]
     {Bs L J : Subgroup G} {x : G} (hBs : IsElemAbelian 7 Bs)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 7 = 1 → g ∈ Bs)
     (hz : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x) (hx : x ≠ 1)

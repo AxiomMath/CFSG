@@ -383,15 +383,15 @@ omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_map_derived_quotient_local
     {R : Type*} [Group R] {N : Subgroup R} [N.Normal] :
     (derivedSubgroup R).map (QuotientGroup.mk' N) = derivedSubgroup (R ⧸ N) := by
-  change (derivedSeries R 1).map (QuotientGroup.mk' N) = derivedSeries (R ⧸ N) 1
-  exact map_derivedSeries_eq (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) 1
+  change (Subgroup.derivedSeries R 1).map (QuotientGroup.mk' N) = Subgroup.derivedSeries (R ⧸ N) 1
+  exact Subgroup.map_derivedSeries_eq (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) 1
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_map_derived_mulEquiv_local
     {R S : Type*} [Group R] [Group S] (e : R ≃* S) :
     (derivedSubgroup R).map e.toMonoidHom = derivedSubgroup S := by
-  change (derivedSeries R 1).map e.toMonoidHom = derivedSeries S 1
-  exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+  change (Subgroup.derivedSeries R 1).map e.toMonoidHom = Subgroup.derivedSeries S 1
+  exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_complement_inf_derived_eq_local
@@ -427,7 +427,7 @@ private theorem CFSG.section12_complement_inf_derived_eq_local
     rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
     constructor
     · exact (y : K).property
-    · exact (map_derivedSeries_le_derivedSeries K.subtype 1)
+    · exact (Subgroup.map_derivedSeries_le_derivedSeries K.subtype 1)
         (Subgroup.mem_map_of_mem K.subtype hy)
 
 omit [Finite G] [IsMinCE G] in
@@ -486,7 +486,9 @@ private theorem CFSG.section12_ambientDerivedSubgroup_eq_bot_of_isMulCommutative
   have hcomm_bot : ⁅(⊤ : Subgroup P), (⊤ : Subgroup P)⁆ = ⊥ :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer).2 htop_cent
   have hder_bot : derivedSubgroup P = ⊥ := by
-    simpa [derivedSubgroup, derivedSeries_one] using hcomm_bot
+    change Subgroup.derivedSeries P 1 = ⊥
+    rw [Subgroup.derivedSeries_one]
+    exact hcomm_bot
   ext x
   constructor
   · intro hx
@@ -925,7 +927,7 @@ private theorem CFSG.section12_le_ambientDerived_sylow_of_le_ambientDerived_of_h
   let e : (S : Subgroup K) ≃* Pamb :=
     Subgroup.equivMapOfInjective (f := K.subtype) (S : Subgroup K) K.subtype_injective
   have hes_der : e s ∈ derivedSubgroup Pamb := by
-    exact (map_derivedSeries_le_derivedSeries e.toMonoidHom 1)
+    exact (Subgroup.map_derivedSeries_le_derivedSeries e.toMonoidHom 1)
       (Subgroup.mem_map_of_mem e.toMonoidHom hsder)
   refine Subgroup.mem_map.mpr ⟨e s, hes_der, ?_⟩
   have hsG : ((s : K) : G) = x := by

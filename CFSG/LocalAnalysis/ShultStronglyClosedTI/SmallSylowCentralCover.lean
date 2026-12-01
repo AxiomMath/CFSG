@@ -135,7 +135,7 @@ theorem central_two_generator_derived_eq_zpowers {H K : Type*} [Group H] [Group 
     (hcentral : f.ker ≤ Subgroup.center H) (x y : H)
     (hgen : Subgroup.closure ({f x, f y} : Set K) = ⊤) :
     commutator H = Subgroup.zpowers ⁅x, y⁆ := by
-  have hderived : commutator H ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hderived : commutator H ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hz : ⁅x, y⁆ ∈ commutator H :=
     Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
   let N := Subgroup.zpowers ⁅x, y⁆
@@ -172,7 +172,7 @@ theorem central_two_generator_derived_bound {H K : Type*} [Group H] [Group K]
     (hcentral : f.ker ≤ Subgroup.center H) (hpow : ∀ a : K, a ^ p = 1)
     (x y : H) (hgen : Subgroup.closure ({f x, f y} : Set K) = ⊤) :
     IsCyclic (commutator H) ∧ Nat.card (commutator H) ≤ p := by
-  have hderived : commutator H ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hderived : commutator H ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hz : ⁅x, y⁆ ∈ Subgroup.center H := hcentral (hderived
     (Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)))
   have hx : x ^ p ∈ Subgroup.center H := by
@@ -258,7 +258,7 @@ theorem central_cover_elementary_rank_two_sylow_kernel_bound {E J : Type*}
   have hbound := central_two_generator_derived_bound r hrcentral hrpow x y hgen
   have hrderived : r.ker = commutator (P : Subgroup E) := le_antisymm
     (central_kernel_sylow_restriction_le_derived f hcentral C P)
-    (Abelianization.commutator_subset_ker r)
+    (Group.Abelianization.commutator_le_ker r)
   let A : Subgroup E := (C : Subgroup f.ker).map f.ker.subtype
   have hAP : A ≤ (P : Subgroup E) := central_pSubgroup_le_sylow P A
     ((Subgroup.map_subtype_le (C : Subgroup f.ker)).trans hcentral)

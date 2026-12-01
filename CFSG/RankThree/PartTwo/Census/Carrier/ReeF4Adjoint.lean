@@ -167,13 +167,13 @@ theorem adConj_one : adConj (1 : Matrix.GeneralLinearGroup (Fin 26) A) = 1 := by
   refine rootModule_ext fun s => ?_
   rw [adOp_posVec]
   simp only [inv_one, Units.val_one, Matrix.one_mul, Matrix.mul_one]
-  rw [sum_coord_bMatR_smul, Module.End.one_apply]
+  rw [sum_coord_bMatR_smul, one_apply_eq_self]
 
 theorem adConj_mul (g : Matrix.GeneralLinearGroup (Fin 26) A)
     {h : Matrix.GeneralLinearGroup (Fin 26) A} (hh : h ∈ normGroup A) :
     adConj (g * h) = adConj g * adConj h := by
   refine rootModule_ext fun s => ?_
-  rw [Module.End.mul_apply, adOp_posVec (h : Matrix (Fin 26) (Fin 26) A), map_sum]
+  rw [mul_apply_eq_comp, adOp_posVec (h : Matrix (Fin 26) (Fin 26) A), map_sum]
   simp only [map_smul, adOp_posVec]
   set c : Fin 52 → A := fun u => coord u ((h : Matrix (Fin 26) (Fin 26) A) * bMatR A s *
     ((h⁻¹ : Matrix.GeneralLinearGroup (Fin 26) A) : Matrix (Fin 26) (Fin 26) A)) with hc
@@ -269,7 +269,7 @@ theorem adConj_rootPoint_inl (i : Fin 4) (t : A) :
     rfl
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, LinearMap.add_apply,
     LinearMap.smul_apply, zero_add, pow_zero, one_smul, pow_one, xCoeff_zero,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [hx 1 le_rfl (by norm_num), hx 2 (by norm_num) (by norm_num), hx 3 (by norm_num) le_rfl]
 
 theorem adConj_rootPoint_inr (i : Fin 4) (t : A) :
@@ -283,7 +283,7 @@ theorem adConj_rootPoint_inr (i : Fin 4) (t : A) :
     rfl
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, LinearMap.add_apply,
     LinearMap.smul_apply, zero_add, pow_zero, one_smul, pow_one, yCoeff_zero,
-    Module.End.one_apply]
+    one_apply_eq_self]
   rw [hy 1 le_rfl (by norm_num), hy 2 (by norm_num) (by norm_num), hy 3 (by norm_num) le_rfl]
 
 end CFSG.TauCetiBridge.ReeF4

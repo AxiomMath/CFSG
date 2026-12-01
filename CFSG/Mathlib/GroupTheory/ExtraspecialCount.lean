@@ -2,6 +2,7 @@ module
 
 import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -127,15 +128,15 @@ omit [Finite G] [Fact (Nat.Prime p)] in
 private lemma zmod_nsmul_zero_of_pow_mem_center
     (hcenter : Subgroup.center ↥Q = commutator ↥Q)
     (hpow : ∀ x : ↥Q, x ^ p ∈ Subgroup.center ↥Q) :
-    ∀ v : Additive (Abelianization ↥Q), p • v = 0 := by
+    ∀ v : Additive (Group.Abelianization ↥Q), p • v = 0 := by
   intro v
   obtain ⟨u, rfl⟩ : ∃ u, Additive.ofMul u = v := ⟨Additive.toMul v, rfl⟩
   induction u using QuotientGroup.induction_on with
   | H x =>
-    change Additive.ofMul ((Abelianization.of x) ^ p) = 0
+    change Additive.ofMul ((Group.Abelianization.of x) ^ p) = 0
     have hx : x ^ p ∈ commutator ↥Q := hcenter ▸ hpow x
-    have hx1 : Abelianization.of (x ^ p) = 1 :=
-      MonoidHom.mem_ker.mp (by rwa [Abelianization.ker_of])
+    have hx1 : Group.Abelianization.of (x ^ p) = 1 :=
+      MonoidHom.mem_ker.mp (by rwa [Group.Abelianization.ker_of])
     rw [← map_pow, hx1]
     rfl
 
@@ -149,21 +150,21 @@ private lemma exists_card_eq_pow_two_mul_add_one_of_not_commutative [Finite ↥Q
   obtain ⟨hcenter, hc⟩ := center_eq_commutator_and_card_of_not_commutative hz hQQ hZ hcomm
   have hpow := pow_mem_center_of_not_commutative hz hQQ hZ
   have hnsmul := zmod_nsmul_zero_of_pow_mem_center hcenter hpow
-  let : Module (ZMod p) (Additive (Abelianization ↥Q)) := AddCommGroup.zmodModule hnsmul
+  let : Module (ZMod p) (Additive (Group.Abelianization ↥Q)) := AddCommGroup.zmodModule hnsmul
   obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv (D := ↥Q) (r := p) hc
   obtain ⟨B, hBa, hBn, -⟩ := CFSG.OddSolvableUnitary.exists_commForm hcenter ε
-  have : Finite (Additive (Abelianization ↥Q)) :=
-    Finite.of_surjective (fun x : ↥Q => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization ↥Q)) :=
+    Finite.of_surjective (fun x : ↥Q => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have hFD : FiniteDimensional (ZMod p) (Additive (Abelianization ↥Q)) := Module.Finite.of_finite
+  have hFD : FiniteDimensional (ZMod p) (Additive (Group.Abelianization ↥Q)) := Module.Finite.of_finite
   obtain ⟨a, ha⟩ := @LinearMap.BilinForm.IsAlt.even_finrank (ZMod p)
-    (Additive (Abelianization ↥Q))
-    (inferInstance : Field (ZMod p)) (inferInstance : AddCommGroup (Additive (Abelianization ↥Q)))
-    (inferInstance : Module (ZMod p) (Additive (Abelianization ↥Q))) hFD B hBa hBn
-  have hcardAb : Nat.card (Abelianization ↥Q) = p ^ (2 * a) := by
+    (Additive (Group.Abelianization ↥Q))
+    (inferInstance : Field (ZMod p)) (inferInstance : AddCommGroup (Additive (Group.Abelianization ↥Q)))
+    (inferInstance : Module (ZMod p) (Additive (Group.Abelianization ↥Q))) hFD B hBa hBn
+  have hcardAb : Nat.card (Group.Abelianization ↥Q) = p ^ (2 * a) := by
     have : Fintype (ZMod p) := Fintype.ofFinite _
-    have : Fintype (Additive (Abelianization ↥Q)) := Fintype.ofFinite _
-    have h1 : Nat.card (Additive (Abelianization ↥Q)) = p ^ (a + a) := by
+    have : Fintype (Additive (Group.Abelianization ↥Q)) := Fintype.ofFinite _
+    have h1 : Nat.card (Additive (Group.Abelianization ↥Q)) = p ^ (a + a) := by
       rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod p), ZMod.card, ha]
     rw [← two_mul] at h1
     exact h1

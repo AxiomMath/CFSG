@@ -66,10 +66,11 @@ theorem centralizer_z_le_gamma2 :
   exact T7K.le_gamma2 H.closure_jz_le_B H.closure_jz
     ⟨hc₀, T7B.mem_centralizer_closure_pair hcomm.symm hcz⟩
 
-theorem alphaOf_eq_bot [h23 : Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
+theorem alphaOf_eq_bot (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
     ∀ A : Subgroup G, A ≤ H.B → IsElemAbelian2 A 2 → alphaOf A = ⊥ := by
-  exact (toHFrame H).alphaOf_eq_bot H.hyp51 H.centralizer_z_le_gamma2 (h23.out H.C.hs H.C.hd) (fun
+  exact (toHFrame H).alphaOf_eq_bot (H.hyp51 h51v h51i) H.centralizer_z_le_gamma2
+    (h23.out H.C.hs H.C.hd) (fun
     hodd hN => T7B.eq_bot_of_normalizer_eq_top hodd hN (T7B.two_dvd_natCard H.C.hs.hz))
 end HCtx
 end S24B
@@ -93,41 +94,47 @@ open CFSG.ClassicalInvolution.Asc77.S24B.HCtx
 variable {K K' W : Subgroup G} {S : Sylow 2 G} {R R' : Subgroup G} {z u : G}
   (H : Asc77.S24B.HCtx Ω K K' W S R R' z u)
 
-theorem a_mem_centralizer_Oz [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
+theorem a_mem_centralizer_Oz (h23 : Fact Q3T7P24.Sup23_2Three)
+    (h51v : Fact Q3T7P24.Hyp51VertexThree) (h51i : Fact Q3T7P24.Hyp51TwinInnerThree)
+    [IsSimpleGroup G] :
     H.a ∈ Subgroup.centralizer
       ((oddCoreOf (Subgroup.centralizer ({z} : Set G)) : Subgroup G) : Set G) :=
-  (toHFrame H).a_mem_centralizer_Oz H.alphaOf_eq_bot
+  (toHFrame H).a_mem_centralizer_Oz (H.alphaOf_eq_bot h23 h51v h51i)
 
-theorem a_mem_centralizer_Oj [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
+theorem a_mem_centralizer_Oj (h23 : Fact Q3T7P24.Sup23_2Three)
+    (h51v : Fact Q3T7P24.Hyp51VertexThree) (h51i : Fact Q3T7P24.Hyp51TwinInnerThree)
+    [IsSimpleGroup G] :
     H.a ∈ Subgroup.centralizer
       ((oddCoreOf (Subgroup.centralizer ({H.C.D.F.j} : Set G)) : Subgroup G) : Set G) :=
-  (toHFrame H).a_mem_centralizer_Oj H.alphaOf_eq_bot
+  (toHFrame H).a_mem_centralizer_Oj (H.alphaOf_eq_bot h23 h51v h51i)
 
-theorem le_of_member [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] {M : Subgroup G} (hM : M ∈ Ω) {b : G}
-    (hb : IsUniqueInvolution M b) (hbzj : b = z ∨ b = H.C.D.F.j)
+theorem le_of_member (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] {M : Subgroup G}
+    (hM : M ∈ Ω) {b : G} (hb : IsUniqueInvolution M b) (hbzj : b = z ∨ b = H.C.D.F.j)
     (haM : H.a ∈ trivialOnQuot M) : M ≤ Subgroup.centralizer ({H.a} : Set G) := by
   exact (toHFrame H).le_of_member (fun M hM b hb => T7A.isSubnormal_centralizer H.C.hs.stand.modU hM
-    hb) H.a_mem_centralizer_Oz H.a_mem_centralizer_Oj hM hb hbzj haM
+    hb) (H.a_mem_centralizer_Oz h23 h51v h51i) (H.a_mem_centralizer_Oj h23 h51v h51i) hM hb hbzj
+    haM
 
-theorem K_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : K ≤ Subgroup.centralizer ({H.a} : Set G) :=
-  H.le_of_member H.C.hs.stand.mem H.C.hzK (Or.inl rfl) (H.K_tq H.a H.ha2 H.haR).2
+theorem K_le (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
+    K ≤ Subgroup.centralizer ({H.a} : Set G) :=
+  H.le_of_member h23 h51v h51i H.C.hs.stand.mem H.C.hzK (Or.inl rfl) (H.K_tq H.a H.ha2 H.haR).2
 
-theorem K'_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : K' ≤ Subgroup.centralizer ({H.a} : Set G) :=
-  H.le_of_member H.C.hs.hK'.1 H.C.hzK' (Or.inl rfl) (H.K'_tq H.a H.ha2 H.haR').2
+theorem K'_le (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
+    K' ≤ Subgroup.centralizer ({H.a} : Set G) :=
+  H.le_of_member h23 h51v h51i H.C.hs.hK'.1 H.C.hzK' (Or.inl rfl) (H.K'_tq H.a H.ha2 H.haR').2
 
-theorem J_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : H.C.D.F.ρ₃.K ≤ Subgroup.centralizer ({H.a} :
-    Set G) :=
-  H.le_of_member H.C.D.F.ρ₃.hK H.C.hjJ (Or.inr rfl) (H.J_tq H.a H.ha2 H.hTa).2
+theorem J_le (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
+    H.C.D.F.ρ₃.K ≤ Subgroup.centralizer ({H.a} : Set G) :=
+  H.le_of_member h23 h51v h51i H.C.D.F.ρ₃.hK H.C.hjJ (Or.inr rfl) (H.J_tq H.a H.ha2 H.hTa).2
 
-theorem Js_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : H.Js ≤ Subgroup.centralizer ({H.a} : Set G) :=
-  H.le_of_member H.Js_mem H.hjJs (Or.inr rfl) (H.Js_tq H.a H.ha2 H.Ts_le).2
+theorem Js_le (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
+    H.Js ≤ Subgroup.centralizer ({H.a} : Set G) :=
+  H.le_of_member h23 h51v h51i H.Js_mem H.hjJs (Or.inr rfl) (H.Js_tq H.a H.ha2 H.Ts_le).2
 end HCtx
 end S24B
 end Asc77
@@ -167,25 +174,25 @@ theorem kPerp_J : KPerp Ω H.C.D.F.ρ₃.K = {H.C.D.F.ρ₃.K, H.Js} := by
   · exact absurd h H.Js_ne
   · rw [h1, h]
 
-theorem exists_L [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] {u₁ : G} (hu : u₁ ∈ K ⊔ K') (hu1 : u₁ ≠ 1) (huz
-    : u₁ ≠ z)
-    (hu2 : u₁ * u₁ = 1) :
+theorem exists_L (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] {u₁ : G} (hu : u₁ ∈ K ⊔ K')
+    (hu1 : u₁ ≠ 1) (huz : u₁ ≠ z) (hu2 : u₁ * u₁ = 1) :
     ∃ L ∈ Ω, IsUniqueInvolution L u₁ ∧
       ∀ M ∈ KPerp Ω L, M ≤ Subgroup.centralizer ({H.a} : Set G) := by
   have hΩ : HypOmegaModT Ω := H.C.hs.stand.modU
   obtain ⟨c, hc, hcu⟩ := T7K.exists_conj_of_involution H.C.hs H.C.j_mem_sup H.C.hjJ.ne_one
     H.C.z_ne_j.symm H.C.hjJ.sq hu hu1 huz hu2
   have hca : c * H.a = H.a * c :=
-    Subgroup.mem_centralizer_singleton_iff.mp ((sup_le H.K_le H.K'_le) hc)
+    Subgroup.mem_centralizer_singleton_iff.mp ((sup_le (H.K_le h23 h51v h51i) (H.K'_le h23 h51v
+      h51i)) hc)
   refine ⟨conjSub c H.C.D.F.ρ₃.K, hΩ.conjInvariant c _ H.C.D.F.ρ₃.hK, ?_, ?_⟩
   · have h := H.C.hjJ.conj c
     rwa [hcu] at h
   · intro M hM
     rw [T7L.kPerp_conj_pair hΩ.conjInvariant H.kPerp_J c] at hM
     rcases hM with h | h <;> rw [h]
-    · exact conjSub_le_centralizer H.J_le hca
-    · exact conjSub_le_centralizer H.Js_le hca
+    · exact conjSub_le_centralizer (H.J_le h23 h51v h51i) hca
+    · exact conjSub_le_centralizer (H.Js_le h23 h51v h51i) hca
 include H in
 
 theorem not_mem_K' {y : G} (hy : y ∈ K) (oy : orderOf y = 4) : y ∉ K' := by
@@ -196,8 +203,9 @@ theorem not_mem_K' {y : G} (hy : y ∈ K) (oy : orderOf y = 4) : y ∉ K' := by
   exact H.C.hs.hne (hΩ.eq_of_le_of_le H.C.hs.stand.mem H.C.hs.hK'.1 h2 h4
     (Subgroup.zpowers_le.mpr hy) (Subgroup.zpowers_le.mpr hy')).symm
 
-theorem third_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] {W₁ : Subgroup G} (c : Q3CL.Thompson.Ctx Ω W₁)
+theorem third_le (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] {W₁ : Subgroup G}
+    (c : Q3CL.Thompson.Ctx Ω W₁)
     {e : ↥(muGroup Ω W₁) ≃* Equiv.Perm (Fin 4)}
     (he : ∀ x, x ∈ Thompson.muDelta Ω W₁ ↔ (e x).IsSwap) (F : T7E.Frame4 Ω W₁)
     (hFK : F.ρ.K = K) (hFK' : F.ρ'.K = K') (hFz : F.z = z)
@@ -245,7 +253,8 @@ theorem third_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fa
     have e : x₂ ^ m = y⁻¹ * v := by rw [← h]; group
     have hK : x₂ ^ m ∈ K := by rw [e]; exact K.mul_mem (K.inv_mem hyK) hv
     exact H.not_mem_K' hK ob' hb'KK
-  obtain ⟨L, hLΩ, hLu, hLperp⟩ := H.exists_L (Subgroup.mul_mem _ (Subgroup.mem_sup_left hyK)
+  obtain ⟨L, hLΩ, hLu, hLperp⟩ := H.exists_L h23 h51v h51i (Subgroup.mul_mem _
+    (Subgroup.mem_sup_left hyK)
     (Subgroup.mem_sup_right hb'KK)) (hnot 1 K.one_mem) (hnot z H.C.hzK.mem) hu2
   have hT : F.ρ₃.R ≤ Subgroup.centralizer ({y * x₂ ^ m} : Set G) := by
     have huW : y * x₂ ^ m ∈ W₁ := W₁.mul_mem hyW hb'K.2
@@ -272,11 +281,11 @@ theorem third_le [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fa
       exact Set.mem_insert_of_mem _ ⟨F.ρ₃.hK, hJL, F.ρ₃.R, F.ρ₃.hR.1, F.ρ₃.hRK.1, hN⟩
   exact hLperp _ hJ₁ (F.ρ₃.hRK.1 F.ρ₃.hr)
 
-theorem exists_conj_K' [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
+theorem exists_conj_K' (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
     ∃ h ∈ Subgroup.centralizer ({H.a} : Set G), conjSub h K = K' := by
   have hs : H.C.D.F.ρ₃.r ∈ Subgroup.centralizer ({H.a} : Set G) :=
-    H.J_le (H.C.D.F.ρ₃.hRK.1 H.C.D.F.ρ₃.hr)
+    H.J_le h23 h51v h51i (H.C.D.F.ρ₃.hRK.1 H.C.D.F.ρ₃.hr)
   have hr : H.C.D.F.ρ.r ∈ Subgroup.centralizer ({H.a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr H.comm_r
   have ht : H.C.D.F.ρ'.r ∈ Subgroup.centralizer ({H.a} : Set G) :=
@@ -285,10 +294,10 @@ theorem exists_conj_K' [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThre
     H.C.D.hac hr ht hs H.C.D.F.ρ'
   exact ⟨h, hh, (congrArg (conjSub h) H.C.hK).symm.trans (hK.trans H.C.hK')⟩
 
-theorem key [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] (W₁ : Subgroup G) (hW₁ : W₁ ∈ WSet Ω) (hzW₁ : z
-    ∈ W₁)
-    (J' : Subgroup G) (hJ' : J' ∈ Ω) (hT : ∃ T ∈ DSet Ω W₁, IsSylow2In T J') :
+theorem key (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] (W₁ : Subgroup G)
+    (hW₁ : W₁ ∈ WSet Ω) (hzW₁ : z ∈ W₁) (J' : Subgroup G) (hJ' : J' ∈ Ω)
+    (hT : ∃ T ∈ DSet Ω W₁, IsSylow2In T J') :
     ∃ h ∈ Subgroup.centralizer ({H.a} : Set G), conjSub h K = J' := by
   obtain ⟨T, hTD, hTJ'⟩ := hT
   have hst := H.C.hs.stand
@@ -300,21 +309,21 @@ theorem key [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
   rcases T7E.rep_dichotomy H.C.hs hW₁ ρ ρ' hab hcomm with hall | ⟨e, he, σ₃, hac, hbc⟩
   · rcases hall σ with h | h
     · exact ⟨1, Subgroup.one_mem _, by rw [conjSub_one, ← hσK, h, hρK]⟩
-    · obtain ⟨g, hg, hgK⟩ := H.exists_conj_K'
+    · obtain ⟨g, hg, hgK⟩ := H.exists_conj_K' h23 h51v h51i
       exact ⟨g, hg, by rw [hgK, ← hσK, h, hρ'K]⟩
   · obtain ⟨F, hFρ, hFρ', hFρ₃, hFz⟩ :=
       T7E.frame4_of_twin_reps H.C.hs hW₁ hρK hρ'K hnbr hnbr' hac hbc
     subst hFρ hFρ' hFρ₃
-    have hs₁ := H.third_le c he F hρK hρ'K hFz hab hcomm hac
+    have hs₁ := H.third_le h23 h51v h51i c he F hρK hρ'K hFz hab hcomm hac
     have hr₁ : F.ρ.r ∈ Subgroup.centralizer ({H.a} : Set G) :=
-      H.K_le (hρK ▸ F.ρ.hRK.1 F.ρ.hr)
+      H.K_le h23 h51v h51i (hρK ▸ F.ρ.hRK.1 F.ρ.hr)
     have hr₁' : F.ρ'.r ∈ Subgroup.centralizer ({H.a} : Set G) :=
-      H.K'_le (hρ'K ▸ F.ρ'.hRK.1 F.ρ'.hr)
+      H.K'_le h23 h51v h51i (hρ'K ▸ F.ρ'.hRK.1 F.ρ'.hr)
     obtain ⟨h, hh, hK⟩ := exists_conj_of_frame c he F hab hcomm hac hr₁ hr₁' hs₁ σ
     exact ⟨h, hh, by rw [← hρK, hK, hσK]⟩
 
-theorem trans [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
+theorem trans (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] :
     ∀ J ∈ dstarComp Ω K, ∃ h ∈ Subgroup.centralizer ({H.a} : Set G), conjSub h K = J := by
   have hst := H.C.hs.stand
   have hΩ : HypOmegaModT Ω := hst.modU
@@ -327,11 +336,11 @@ theorem trans [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
         Thompson.exists_W_of_mem_omegaStarNbr hΩ hK h
       have hzW₁ : z ∈ W₁ :=
         (Q3CL.Thompson.uniqueInvolution_mem_W hΩ hW₁ hK hR₁ hR₁K H.C.hzK).2
-      exact H.key W₁ hW₁ hzW₁ J' hJ'Ω ⟨T, hT, hTJ'⟩
+      exact H.key h23 h51v h51i W₁ hW₁ hzW₁ J' hJ'Ω ⟨T, hT, hTJ'⟩
     · obtain ⟨W₁, hW₁, R₁, hR₁, T, hT, hR₁J', hTK⟩ :=
         Thompson.exists_W_of_mem_omegaStarNbr hΩ hJ'Ω h
       have hzW₁ : z ∈ W₁ := (Q3CL.Thompson.uniqueInvolution_mem_W hΩ hW₁ hK hT hTK H.C.hzK).2
-      exact H.key W₁ hW₁ hzW₁ J' hJ'Ω ⟨R₁, hR₁, hR₁J'⟩
+      exact H.key h23 h51v h51i W₁ hW₁ hzW₁ J' hJ'Ω ⟨R₁, hR₁, hR₁J'⟩
   intro J hJ
   have hJ' : Relation.ReflTransGen (dstarAdj Ω) K J := hJ
   clear hJ
@@ -387,8 +396,8 @@ theorem centralizer_u_le_sigma :
   exact (toHFrame H).centralizer_u_le_sigma H.centralizer_z_le_sigma H.J_mem_dstarComp
 include H in
 
-theorem false_of [h23 : Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : False := by
+theorem false_of (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] : False := by
   have hst := H.C.hs.stand
   have hN : sigmaStarNorm Ω K = ⊤ := by
     refine eq_top_iff.mpr ?_
@@ -401,9 +410,10 @@ theorem false_of [h23 : Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThre
     have hMS : M ∈ dstarComp Ω K := by
       rw [← hg]
       exact (mem_sigmaStarNorm_iff.mp hgN K).mp Relation.ReflTransGen.refl
-    obtain ⟨h, hh, hK⟩ := H.trans M hMS
+    obtain ⟨h, hh, hK⟩ := H.trans h23 h51v h51i M hMS
     rw [← hK]
-    exact conjSub_le_centralizer H.K_le (Subgroup.mem_centralizer_singleton_iff.mp hh)
+    exact conjSub_le_centralizer (H.K_le h23 h51v h51i)
+      (Subgroup.mem_centralizer_singleton_iff.mp hh)
   have htop : (⨆ J ∈ Ω, J) ≤ Subgroup.centralizer ({H.a} : Set G) := iSup₂_le hall
   rw [hst.gen] at htop
   apply H.ha1
@@ -411,13 +421,13 @@ theorem false_of [h23 : Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThre
   exact Subgroup.mem_centralizer_singleton_iff.mp (htop (Subgroup.mem_top g))
 end HCtx
 
-theorem h3_proved [Fact Q3T7P24.Sup23_2Three] [Fact Q3T7P24.Hyp51VertexThree] [Fact
-    Q3T7P24.Hyp51TwinInnerThree] : H3 := by
+theorem h3_proved (h23 : Fact Q3T7P24.Sup23_2Three) (h51v : Fact Q3T7P24.Hyp51VertexThree)
+    (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) : H3 := by
   intro G _ _ _ Ω K K' W S R R' z u hs hd h8 D hK hK' hR hR' a ha2 haR haR' T₃ hT hTN hTa
   by_contra ha1
   have hz : D.F.z = z := (hs.hz.eq (hK ▸ D.F.hz)).symm
   exact (⟨⟨hs, hd, h8, D, hK, hK', hR, hR', hz⟩, a, T₃, ha2, ha1, haR, haR', hT, hTN, hTa⟩ :
-    HCtx Ω K K' W S R R' z u).false_of
+    HCtx Ω K K' W S R R' z u).false_of h23 h51v h51i
 end S24B
 end Asc77
 

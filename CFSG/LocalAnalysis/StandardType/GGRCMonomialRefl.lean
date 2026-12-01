@@ -20,7 +20,7 @@ theorem ggRC_monomial_refl_shape {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {V : 
   have hr2 : ∀ v : V, r (r v) = v := by
     intro v
     have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr.1
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hu : ∀ m, u m = c m • b (σ m) - b m := by
     intro m
     change r (b m) - b m = c m • b (σ m) - b m

@@ -124,7 +124,7 @@ theorem commute_of_mem_torus_sup_kernel {z : ModGL Tag.F4 L}
     rootDiagUnit Tag.F4 a * z = z * rootDiagUnit Tag.F4 a := by
   have hT : torusGroup Tag.F4 L ≤ Subgroup.centralizer {rootDiagUnit Tag.F4 a} := by
     intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
     rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
   have hR : rootSpan Tag.F4 L (kernelRoots (rootCharHom a)) ≤
@@ -254,7 +254,7 @@ theorem glaPComponent_of_rational {C : Type} [Group C] [Finite C] (S : LangSetup
       refine ⟨?_, ?_⟩
       · have : ι c ∈ ι.range := ⟨c, rfl⟩
         rwa [hrange] at this
-      · rw [← hx, ← map_mul, ← map_mul, h]
+      · rw [commute_iff_eq, ← hx, ← map_mul, ← map_mul, h]
   have hcomp := isComponentOf_comap_of_injective ι hι hRrange hCdrange hcompR
   rw [hcomapC] at hcomp
   obtain ⟨hle', hsn', hq'⟩ := hcomp

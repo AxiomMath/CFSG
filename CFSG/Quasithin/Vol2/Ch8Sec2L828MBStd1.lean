@@ -259,8 +259,8 @@ theorem mbMB0_std_mb : mQuot ⊤ BStd_mb = 1 := by
     apply Nat.eq_of_mul_eq_mul_right (show 0 < 2 ^ 8 by positivity)
     rw [h]
     norm_num
-  rw [h2]
-  exact padicValNat_self
+  rw [h2, Nat.padicValNat_def]
+  norm_num
 
 theorem mbMB3_std_mb : ∀ x ∈ QW9, ∀ b ∈ BStd_mb, x b * b⁻¹ ∈ U0 := by
   have key : ∀ m ∈ combos mbL8_mb, ∀ x ∈ QW9, x (toW 9 m) * (toW 9 m)⁻¹ ∈ U0 := by

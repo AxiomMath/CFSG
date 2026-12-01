@@ -53,7 +53,7 @@ theorem mem_pointRadical_of_width_eq_three (hTI : WeaklyClosedTITransitive.{u})
   have hDfix : ∀ v, t (t v - v) = t v - v := by
     intro v
     have h1 : t (t v) = v := by
-      rw [← LinearEquiv.mul_apply, htt]
+      rw [← mul_apply_eq_comp, htt]
       rfl
     rw [map_sub, h1, vec_sub, vec_sub, add_comm]
   have hDpolar : ∀ v, polar S.q a' v = 0 → polar S.q v (t v - v) = 0 := by

@@ -258,7 +258,7 @@ theorem commute_spEmbed_eps (i : Fin 3) {a : Fin 3 → ZMod 3} (ha : ∀ j, j �
       simp [tPow]
     rcases r with x | x <;> rcases t with y | y <;>
       simp only [planeMat, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-        fromBlocks_apply₂₂, diagonal_apply, one_apply, Sum.inl.injEq, Sum.inr.injEq,
+        fromBlocks_apply₂₂, diagonal_apply, Matrix.one_apply, Sum.inl.injEq, Sum.inr.injEq,
         reduceCtorEq, ite_false] <;>
       by_cases hxy : x = y <;> simp only [hxy, ite_true, ite_false]
     all_goals

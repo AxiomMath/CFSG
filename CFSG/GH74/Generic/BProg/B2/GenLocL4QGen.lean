@@ -37,7 +37,7 @@ theorem Yr_mul_Yr (m : F) : Yr m * Yr m = m • (1 : Matrix (Fin 4) (Fin 4) F) :
 theorem Xr_mul_Yr (c m : F) : Xr c * Yr m = -(Yr m * Xr c) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Xr, Yr, Matrix.mul_apply, Fin.sum_univ_four]
-  all_goals ring
+  ring
 
 @[expose] def a1 (s : F) : Matrix.SpecialLinearGroup (Fin 4) F := tv 0 2 (by decide) s * tv 1 3 (by decide) s
 
@@ -62,7 +62,7 @@ theorem a1_comm (c s : F) : ((a1 s : Matrix.SpecialLinearGroup (Fin 4) F) : Matr
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Xr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem a2_comm (c t : F) : ((a2 c t : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Xr c =
     Xr c * (a2 c t : Matrix.SpecialLinearGroup (Fin 4) F) := by
@@ -72,7 +72,7 @@ theorem a2_comm (c t : F) : ((a2 c t : Matrix.SpecialLinearGroup (Fin 4) F) : Ma
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Xr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem l1_comm (c s : F) : ((l1 s : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Xr c =
     Xr c * (l1 s : Matrix.SpecialLinearGroup (Fin 4) F) := by
@@ -82,7 +82,7 @@ theorem l1_comm (c s : F) : ((l1 s : Matrix.SpecialLinearGroup (Fin 4) F) : Matr
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Xr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem l2_comm (c t : F) : ((l2 c t : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Xr c =
     Xr c * (l2 c t : Matrix.SpecialLinearGroup (Fin 4) F) := by
@@ -92,7 +92,7 @@ theorem l2_comm (c t : F) : ((l2 c t : Matrix.SpecialLinearGroup (Fin 4) F) : Ma
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Xr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem b1_comm (m a : F) : ((b1 a : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Yr m =
     Yr m * (b1 a : Matrix.SpecialLinearGroup (Fin 4) F) := by
@@ -102,7 +102,7 @@ theorem b1_comm (m a : F) : ((b1 a : Matrix.SpecialLinearGroup (Fin 4) F) : Matr
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Yr, Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem b2_comm (c m a : F) (hc : c ≠ 0) :
     ((b2 c a : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (Xr c * Yr m) =
@@ -123,7 +123,7 @@ theorem b1_a1 (a s : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem b2_a1 (c a s : F) (hc : c ≠ 0) :
     b2 c a * a1 s = (tv 0 3 (by decide) (s * a) * tv 1 2 (by decide) (s * a / c) *
@@ -134,7 +134,7 @@ theorem b2_a1 (c a s : F) (hc : c ≠ 0) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals (try field_simp)
+  all_goals field_simp
   all_goals ring
 
 theorem b1_l1 (a s : F) :
@@ -145,7 +145,7 @@ theorem b1_l1 (a s : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals ring
+  ring
 
 theorem b2_l1 (c a s : F) (hc : c ≠ 0) :
     b2 c a * l1 s = (tv 2 1 (by decide) (-(s * a)) * tv 3 0 (by decide) (-(s * a / c)) *
@@ -156,8 +156,8 @@ theorem b2_l1 (c a s : F) (hc : c ≠ 0) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.single_apply, Matrix.add_apply]
-  all_goals (try field_simp)
-  all_goals ring
+  all_goals field_simp
+  ring
 
 theorem mem_of_mul_eq {G : Type*} [Group G] (Γ : Subgroup G) {g h u : G} (hg : g ∈ Γ) (hh : h ∈ Γ)
     (e : g * h = u * (h * g)) : u ∈ Γ := by

@@ -35,7 +35,7 @@ theorem mul_krylov {B M : Matrix (Fin 3) (Fin 3) F} (hM : Commute M B) (v : Fin 
     M * krylov B v = krylov B (M *ᵥ v) := by
   ext i j
   have h1 : (M * krylov B v) i j = (M *ᵥ (B ^ (j : ℕ) *ᵥ v)) i := by
-    simp only [mul_apply, krylov_apply, mulVec, dotProduct]
+    simp only [Matrix.mul_apply, krylov_apply, mulVec, dotProduct]
   rw [h1, krylov_apply, mulVec_mulVec, mulVec_mulVec, ((hM.pow_right (j : ℕ)).eq)]
 
 theorem IsReg.eq_sum_pow {B M : Matrix (Fin 3) (Fin 3) F} (hB : IsReg B) (hM : Commute M B) :
@@ -87,7 +87,7 @@ theorem IsReg.conj {B : Matrix (Fin 3) (Fin 3) F} (hB : IsReg B) (P : GL (Fin 3)
     ext i j
     have h1 : ((P : Matrix (Fin 3) (Fin 3) F) * krylov B v) i j =
         ((P : Matrix (Fin 3) (Fin 3) F) *ᵥ (B ^ (j : ℕ) *ᵥ v)) i := by
-      simp only [mul_apply, krylov_apply, mulVec, dotProduct]
+      simp only [Matrix.mul_apply, krylov_apply, mulVec, dotProduct]
     rw [h1, krylov_apply, Units.conj_pow, mulVec_mulVec, mulVec_mulVec,
       mul_assoc ((P : Matrix (Fin 3) (Fin 3) F) * B ^ (j : ℕ)), Units.inv_mul, mul_one]
   rw [hk, det_mul]
@@ -122,7 +122,7 @@ theorem isReg_of_pow_three_eq {B : Matrix (Fin 3) (Fin 3) F} {l : F}
   set q : F[X] := X ^ 3 - C l with hq
   have hqdeg : q.natDegree = 3 := by
     rw [hq]
-    exact natDegree_X_pow_sub_C
+    exact natDegree_X_pow_sub_C (R := F) l
   have hqirr : Irreducible q := by
     refine irreducible_of_degree_le_three_of_not_isRoot (by rw [hqdeg]; decide) fun x hx => ?_
     rw [hq, IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hx

@@ -367,7 +367,8 @@ theorem exists_twin_q8 (h : PerpHypS n Y R S t) {φ : QuaternionGroup 2 →* Y}
       rw [hord] at this
       simpa using this
     have h4 := (hΩ.omega4 K hKΩ K' hK'Ω (Ne.symm hne)).1
-    have h3 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+    rw [Nat.padicValNat_def] at h4
+    have h3 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
     omega
 
 theorem false_of_rank (h : PerpHypS n Y R S t) (hcyc : TwinCyc4 ↥(genFittingFStar Y))

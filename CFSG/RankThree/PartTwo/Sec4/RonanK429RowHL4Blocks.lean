@@ -14,7 +14,7 @@ open Matrix
 
 theorem l4_map_eq_one_of_isPerfect {X A : Type*} [Group X] [CommGroup A] [Group.IsPerfect X]
     (φ : X →* A) (x : X) : φ x = 1 := by
-  have h : commutator X ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have h : commutator X ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [Group.IsPerfect.commutator_eq_top] at h
   exact h (Subgroup.mem_top x)
 
@@ -28,7 +28,7 @@ theorem l4_submatrix_mul {A B : Matrix ι ι K} (f : κ → ι) (hf : Function.I
     (hA : ∀ i k, (∀ l, f l ≠ k) → A (f i) k = 0) :
     (A * B).submatrix f f = A.submatrix f f * B.submatrix f f := by
   ext i j
-  simp only [submatrix_apply, mul_apply]
+  simp only [submatrix_apply]
   exact (Fintype.sum_of_injective f hf (fun l => A (f i) (f l) * B (f l) (f j))
     (fun k => A (f i) k * B k (f j))
     (fun k hk => by rw [hA i k (fun l hl => hk ⟨l, hl⟩), zero_mul]) (fun l => rfl)).symm

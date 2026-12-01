@@ -124,8 +124,8 @@ private theorem lre6bsb_factorization_of {N p k m : ℕ} (hN : N = p ^ k * m)
   have : Fact p.Prime := ⟨hp⟩
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero p)
   rw [hN, Nat.factorization_def (p ^ k * m) hp,
-    padicValNat.mul (pow_ne_zero k hp.ne_zero) hm0,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hm, add_zero]
+    Nat.multiplicity_mul (pow_ne_zero k hp.ne_zero) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero]
 
 private theorem lre6bsb_labOrd_twF4_eq {lab : LargeEvenLabel} (h : lab.tag = .twF4) :
     labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := by

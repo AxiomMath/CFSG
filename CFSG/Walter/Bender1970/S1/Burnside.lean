@@ -33,7 +33,7 @@ theorem eq_one_of_mem_sylow_of_commute_normalizer {p : ℕ} [Fact p.Prime] (T : 
       _ = n⁻¹ * (n * z ^ k) := by rw [hc]
       _ = z ^ k := by rw [inv_mul_cancel_left]
   have htr := ϕ.transfer_eq_pow z key
-  have hker : ϕ.transfer z = 1 := Abelianization.commutator_subset_ker ϕ.transfer hzG
+  have hker : ϕ.transfer z = 1 := Group.Abelianization.commutator_le_ker ϕ.transfer hzG
   rw [hker] at htr
   have hpow : z ^ (T : Subgroup G).index = 1 := by
     have h := congrArg (fun x : A => ((x : (T : Subgroup G)) : G)) htr

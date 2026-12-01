@@ -199,7 +199,7 @@ theorem l154s_kline_spTransvection {r : ℕ} {K : Type} [Field K] {D : Subgroup 
     simp only [hN, LinearMap.zero_apply] at this
     exact hy ((smul_eq_zero.1 this).resolve_right hu)
   · refine LinearMap.ext fun y => ?_
-    rw [spEnd_spTransvection, LinearMap.add_apply, LinearMap.smul_apply, hN, Module.End.one_apply,
+    rw [spEnd_spTransvection, LinearMap.add_apply, LinearMap.smul_apply, hN, one_apply_eq_self,
       smul_smul]
 
 theorem l154s_gspSet_decomp {s : ℕ} {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0)
@@ -534,7 +534,7 @@ theorem l154s_paired_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK : 
     intro c
     refine ext_primaryComponent hsq fun a ha v hv => ?_
     rw [LinearMap.add_apply, LinearMap.smul_apply, hMdef, LinearMap.sub_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     by_cases hah : a = h
     · subst hah
       rw [hact c ⟨v, hv⟩, hact 1 ⟨v, hv⟩, one_smul, add_sub_cancel_left]
@@ -583,7 +583,7 @@ theorem l154s_paired_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK : 
     intro h0
     have h1 := congrArg (fun f : Module.End K (Fin r ⊕ Fin r → K) => f ((b i1 : W) :
       Fin r ⊕ Fin r → K)) h0
-    simp only [hMdef, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] at h1
+    simp only [hMdef, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] at h1
     rw [hact 1 (b i1), one_smul, add_sub_cancel_left, hNV, hNW, Module.Basis.repr_self,
       Finsupp.single_eq_same, one_smul] at h1
     exact b.ne_zero i0 (Subtype.ext h1)
@@ -618,12 +618,12 @@ theorem l154s_unitary_transvection {E : Type*} [Field E] {W : Type*} [AddCommGro
   have hNv : ∀ v, N v = Hf u v • u := fun v => rfl
   have hinv : (1 + a • N) * (1 + a • N) = 1 := by
     refine LinearMap.ext fun v => ?_
-    simp only [Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self,
       LinearMap.smul_apply, hNv, map_add, map_smul, huu, zero_smul,
       smul_zero, add_zero]
     rw [add_assoc, ← add_smul, ← two_mul, h2, zero_mul, zero_smul, add_zero]
   refine ⟨hinv, fun v w => ?_, ?_⟩
-  · simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, hNv, map_add,
+  · simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, hNv, map_add,
       map_smulₛₗ, LinearMap.add_apply, LinearMap.smul_apply, huu, smul_eq_mul, ha]
     have hs : σ (Hf u v) = Hf v u := hHf.eq u v
     rw [hs]
@@ -858,7 +858,7 @@ theorem l154s_selfDual_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK 
     intro c v
     rw [← hφ (tg c) v v.2, hφtg]
     change ((tv c v : W) : Fin r ⊕ Fin r → K) = _
-    simp only [tv, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+    simp only [tv, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
       LinearMap.smulRight_apply, Submodule.coe_add]
     rw [CFSG.RankThree.PartOne.KCPrimary.coe_algebraMap_smul_primaryComponent]
   set M : Module.End K (Fin r ⊕ Fin r → K) := spEnd ((tg 1 : ↥A) : StatedSp r K) - 1 with hMdef
@@ -866,7 +866,7 @@ theorem l154s_selfDual_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK 
     intro c
     refine ext_primaryComponent hsq fun a ha v hv => ?_
     rw [LinearMap.add_apply, LinearMap.smul_apply, hMdef, LinearMap.sub_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
     by_cases hah : a = h
     · subst hah
       rw [hact c ⟨v, hv⟩, hact 1 ⟨v, hv⟩, one_smul, add_sub_cancel_left]
@@ -877,7 +877,7 @@ theorem l154s_selfDual_block {r n p : ℕ} {K : Type} [Field K] [Finite K] (_hK 
     intro h0
     have h1 := congrArg (fun f : Module.End K (Fin r ⊕ Fin r → K) => f ((e i1 : W) :
       Fin r ⊕ Fin r → K)) h0
-    simp only [hMdef, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] at h1
+    simp only [hMdef, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] at h1
     rw [hact 1 (e i1), one_smul, add_sub_cancel_left] at h1
     have hHu : Hf u (e i1) = 1 := by
       rw [hu, map_add, LinearMap.add_apply, he, he, ite_eq_right h01, ite_eq_left rfl, zero_add]

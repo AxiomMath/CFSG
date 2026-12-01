@@ -13,13 +13,13 @@ open Subgroup
 open scoped commutatorElement MatrixGroups
 
 theorem derivedSeries_two_semidirectProduct {N G : Type*} [CommGroup N] [Group G]
-    (φ : G →* MulAut N) (hG : ∀ a b : G, a * b = b * a) : derivedSeries (N ⋊[φ] G) 2 = ⊥ := by
-  have h1 : derivedSeries (N ⋊[φ] G) 1 ≤ SemidirectProduct.inl.range := by
-    rw [derivedSeries_one, _root_.commutator_def, SemidirectProduct.range_inl_eq_ker_rightHom]
+    (φ : G →* MulAut N) (hG : ∀ a b : G, a * b = b * a) : Subgroup.derivedSeries (N ⋊[φ] G) 2 = ⊥ := by
+  have h1 : Subgroup.derivedSeries (N ⋊[φ] G) 1 ≤ SemidirectProduct.inl.range := by
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def, SemidirectProduct.range_inl_eq_ker_rightHom]
     exact Subgroup.commutator_le.2 fun x _ y _ => by
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact hG _ _
-  rw [derivedSeries_succ, eq_bot_iff]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
   refine (Subgroup.commutator_mono h1 h1).trans (Subgroup.commutator_le.2 ?_)
   rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm, ← map_mul, ← map_mul, mul_comm]
@@ -53,22 +53,22 @@ theorem ringAut_mul_comm [Finite K] (σ τ : RingAut K) : σ * τ = τ * σ := b
   exact hcyc.commGroup.mul_comm σ τ
 
 theorem derivedSeries_two_scalarSemilinearPerm [Finite K] :
-    derivedSeries (scalarSemilinearPerm K) 2 = ⊥ := by
+    Subgroup.derivedSeries (scalarSemilinearPerm K) 2 = ⊥ := by
   let f := (scalarSemilinearHom K).codRestrict (scalarSemilinearPerm K)
     fun x => ⟨x.left, x.right, fun _ => rfl⟩
   have hf : Function.Surjective f := by
     rintro ⟨π, a, σ, h⟩
     exact ⟨⟨a, σ⟩, Subtype.ext (Equiv.ext fun c => (h c).symm)⟩
-  rw [← map_derivedSeries_eq hf, derivedSeries_two_semidirectProduct _ (ringAut_mul_comm K),
+  rw [← Subgroup.map_derivedSeries_eq hf, derivedSeries_two_semidirectProduct _ (ringAut_mul_comm K),
     Subgroup.map_bot]
 
 theorem exceptional_central_SL2_pair_stabilizer {K : Type*} [Field K] [Finite K]
     {L : Type*} [Group L] (ρ : SL(2, K) →* L) (hρ : Function.Surjective ρ)
     (hker : ∀ g : SL(2, K), ρ g = 1 → ∃ l : Kˣ, l ^ 2 = 1 ∧
       (g : Matrix (Fin 2) (Fin 2) K) = (l : K) • (1 : Matrix (Fin 2) (Fin 2) K)) :
-    derivedSeries (pairAutSubgroup (sl2RootX ρ) (sl2RootY ρ)) 2 = ⊥ := by
+    Subgroup.derivedSeries (pairAutSubgroup (sl2RootX ρ) (sl2RootY ρ)) 2 = ⊥ := by
   obtain ⟨-, Φ, hΦ, -⟩ := central_SL2_root_pair_semilinear_parameters ρ hρ hker
-  have h := map_derivedSeries_le_derivedSeries Φ 2
+  have h := Subgroup.map_derivedSeries_le_derivedSeries Φ 2
   rwa [derivedSeries_two_scalarSemilinearPerm, le_bot_iff,
     Subgroup.map_eq_bot_iff_of_injective _ hΦ] at h
 
@@ -155,7 +155,7 @@ theorem small_Ree_additive_scalar_normalizer (p n : ℕ) (hp : p.Prime) (_hn : 1
     (∀ f : Multiplicative (AddAut K),
       f ∈ Subgroup.normalizer (scalarAddAut K : Set (Multiplicative (AddAut K))) ↔
         ∃ (a : Kˣ) (σ : K ≃+* K), ∀ x, f.toAdd x = a * σ x) ∧
-    derivedSeries (Subgroup.normalizer (scalarAddAut K : Set (Multiplicative (AddAut K)))) 2 =
+    Subgroup.derivedSeries (Subgroup.normalizer (scalarAddAut K : Set (Multiplicative (AddAut K)))) 2 =
       ⊥ := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact pow_ne_zero n hp.ne_zero)
   refine ⟨mem_normalizer_scalarAddAut_iff, ?_⟩
@@ -169,7 +169,7 @@ theorem small_Ree_additive_scalar_normalizer (p n : ℕ) (hp : p.Prime) (_hn : 1
   have hΨ : Function.Injective Ψ := fun f g h => Subtype.ext (by
     have h' := congrArg (fun π : scalarSemilinearPerm K => ((π : Equiv.Perm K) : K → K)) h
     exact congrArg Multiplicative.ofAdd (AddEquiv.ext fun x => congrFun h' x))
-  have h := map_derivedSeries_le_derivedSeries Ψ 2
+  have h := Subgroup.map_derivedSeries_le_derivedSeries Ψ 2
   rwa [derivedSeries_two_scalarSemilinearPerm, le_bot_iff,
     Subgroup.map_eq_bot_iff_of_injective _ hΨ] at h
 
@@ -234,9 +234,8 @@ theorem isCyclic_and_card_dvd_of_isPGroup_two_semidirectProduct
   have hcop : Nat.Coprime (Nat.card f.ker) (Nat.card H) := by
     rw [hker_card, Nat.card_units, hcard, hm]
     exact Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hOdd)
-  have hdisj : Disjoint f.ker H := by
-    rw [disjoint_iff]
-    exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
+  have hdisj : Disjoint f.ker H :=
+    Subgroup.disjoint_of_coprime_natCard hcop
   have hker_bot : f.ker.subgroupOf H = ⊥ :=
     Subgroup.subgroupOf_eq_bot.mpr hdisj
   have hg_inj : Function.Injective (f.domRestrict H) := by

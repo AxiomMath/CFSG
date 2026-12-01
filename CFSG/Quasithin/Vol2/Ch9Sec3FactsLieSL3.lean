@@ -177,12 +177,12 @@ theorem mem_center_of_commute' {K : Type} [Field K] [Finite K] (hK : Nat.card K 
         ext A : 1
         apply Subtype.ext
         refine Matrix.ext fun i j => ?_
-        simp [Matrix.SpecialLinearGroup.map_apply_coe])
+        simp)
       (by
         ext A : 1
         apply Subtype.ext
         refine Matrix.ext fun i j => ?_
-        simp [Matrix.SpecialLinearGroup.map_apply_coe])
+        simp)
     with hΦ
   have hcen := mem_center_of_commute (Φ g) (Φ h) (by rw [← map_pow, h3, map_one])
     (by rw [MulEquiv.orderOf_eq, hh]) (by rw [← map_mul, hc, map_mul])

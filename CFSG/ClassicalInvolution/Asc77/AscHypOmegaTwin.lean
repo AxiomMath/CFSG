@@ -99,7 +99,7 @@ theorem omega4_of_classical (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassic
     have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
     exact padicValNat_card_inf_le_one hKa.perfect hKJ hne
       (by rw [natCard_conjSub, natCard_conjSub]) hodd (four_le_natCard_galoisField hq) e
-  · rw [padicValNat.eq_zero_of_not_dvd h2]
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h2]
     exact ⟨Nat.zero_le _, fun h => absurd h (by norm_num)⟩
 
 theorem normalizer_of_twins (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalMember p f K₀ z₀)
@@ -133,7 +133,9 @@ theorem eq_of_mem_of_mem (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (h₀ : IsClassicalM
       exact (pow_dvd_pow 2 hn2 : 2 ^ 2 ∣ 2 ^ n)
     exact h4.trans (Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.mpr ⟨hkK, hkJ⟩))
   have hpos : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have := (padicValNat_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using hdvd)
+  have h2le : 2 ≤ multiplicity 2 (Nat.card ↥(K ⊓ J)) :=
+    (multiplicity_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using hdvd)
+  rw [Nat.padicValNat_def] at h1
   omega
 
 theorem centralizer_le_normalizer_of_mem (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)

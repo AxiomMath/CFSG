@@ -40,11 +40,11 @@ private lemma finrank_ker_endFieldRep_eq {p : ℕ} [Fact p.Prime] {Γ : Type} [G
   let K : Submodule (ZMod p) F := LinearMap.ker (ρ g - 1)
   have hmemW : ∀ y : ρ.asModule, y ∈ W ↔ (CFSG.endFieldRep ρ) g y = y := by
     intro y
-    simp only [W, T, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [W, T, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     exact sub_eq_zero
   have hmemK : ∀ x : F, x ∈ K ↔ ρ g x = x := by
     intro x
-    simp only [K, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [K, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     exact sub_eq_zero
   have hmap : (W.restrictScalars (ZMod p)).map ρ.asModuleEquiv.toLinearMap = K := by
     ext x

@@ -673,7 +673,7 @@ theorem prime_cases (hV : ∀ v : V, v ^ 2 = 1) {X U P : Subgroup (MulAut V)} (h
   have hrk1 : rk (Subgroup.zpowers u) = 1 := by
     unfold rk
     rw [Nat.card_zpowers, hord]
-    simp
+    simp [Nat.padicValNat_def]
   have hrk2 : rk (commV (Subgroup.zpowers u)) = 2 := by
     rw [rAV, hrk1, rkIdx_fixV_zpowers, hrr, hr2'] at hur
     exact_mod_cast (by simpa using hur : (rk (commV (Subgroup.zpowers u)) : ℚ) = 2)

@@ -61,7 +61,7 @@ theorem noDoubleA8_core
   have hrangeC : ∀ z ∈ center K, f.range ≤ centralizer ({f z} : Set (M ⧸ center M)) := by
     intro z hz
     rintro _ ⟨k, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz k]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz k]
   have hprime : ∀ p : ℕ, p.Prime → p ∣ Nat.card (center K) → p = 2 := by
     intro p hp hpd
     by_contra hp2

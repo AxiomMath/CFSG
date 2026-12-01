@@ -69,7 +69,7 @@ theorem commOn_mono_left {ρ : Representation (ZMod 2) G V} {A B : Subgroup G}
 
 theorem rep_conj_apply (ρ : Representation (ZMod 2) G V) (g b : G) (u : V) :
     ρ (g * b * g⁻¹) (ρ g u) = ρ g (ρ b u) := by
-  simp [map_mul, Module.End.mul_apply]
+  simp [map_mul]
 
 theorem rep_mem_commOn {ρ : Representation (ZMod 2) G V} {B : Subgroup G} {g : G}
     (hg : ∀ b ∈ B, g * b * g⁻¹ ∈ B) {U : Submodule (ZMod 2) V}
@@ -89,8 +89,8 @@ def stabSub (ρ : Representation (ZMod 2) G V) (W : Submodule (ZMod 2) V) : Subg
   carrier := {g | (∀ w ∈ W, ρ g w ∈ W) ∧ ∀ w ∈ W, ρ g⁻¹ w ∈ W}
   mul_mem' {g h} hg hh := by
     refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-    · rw [map_mul, Module.End.mul_apply]; exact hg.1 _ (hh.1 w hw)
-    · rw [mul_inv_rev, map_mul, Module.End.mul_apply]; exact hh.2 _ (hg.2 w hw)
+    · rw [map_mul, mul_apply_eq_comp]; exact hg.1 _ (hh.1 w hw)
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]; exact hh.2 _ (hg.2 w hw)
   one_mem' := ⟨fun w hw => by simpa using hw, fun w hw => by simpa using hw⟩
   inv_mem' {g} hg := ⟨hg.2, by simpa using hg.1⟩
 
@@ -153,8 +153,8 @@ theorem commOn_commOn_eq [Finite V] {ρ : Representation (ZMod 2) G V} {A L : Su
     intro x
     induction x using Submodule.Quotient.induction_on with
     | H v =>
-      simp only [Units.val_mul, Module.End.mul_apply, hτk, Units.val_one,
-        Module.End.one_apply]
+      simp only [Units.val_mul, mul_apply_eq_comp, hτk, Units.val_one,
+        one_apply_eq_self]
       rw [Submodule.Quotient.eq]
       have hw : ρ l v - v ∈ V₁ := sub_mem_commOn hl Submodule.mem_top
       have h2 : ρ l (ρ l v - v) - (ρ l v - v) ∈ V₂ := sub_mem_commOn hl hw
@@ -196,7 +196,7 @@ theorem commOn_commOn_eq [Finite V] {ρ : Representation (ZMod 2) G V} {A L : Su
   rw [hbot, Subgroup.mem_bot] at hmem
   have := congrArg (fun f : (Module.End (ZMod 2) (V ⧸ V₂))ˣ =>
     (f : Module.End (ZMod 2) (V ⧸ V₂)) (Submodule.Quotient.mk v)) hmem
-  simp only [hτk, Units.val_one, Module.End.one_apply] at this
+  simp only [hτk, Units.val_one, one_apply_eq_self] at this
   exact (Submodule.Quotient.eq V₂).1 this
 
 theorem ms1_two_nine [Finite V] {ρ : Representation (ZMod 2) G V} {A L : Subgroup G}
@@ -232,9 +232,9 @@ theorem ms1_two_nine [Finite V] {ρ : Representation (ZMod 2) G V} {A L : Subgro
       have hu' : ρ l⁻¹ u ∈ V₁ := hinvL l⁻¹ (L.inv_mem hl) u hu
       have hw : ρ a' (ρ l⁻¹ u) - ρ l⁻¹ u ∈ commOn ρ A V₁ := sub_mem_commOn ha' hu'
       have e : ρ (l * a' * l⁻¹) u - u = ρ l (ρ a' (ρ l⁻¹ u) - ρ l⁻¹ u) := by
-        rw [map_sub, ← Module.End.mul_apply (ρ l) (ρ l⁻¹), ← map_mul, mul_inv_cancel,
-          map_one, Module.End.one_apply, map_mul, map_mul, Module.End.mul_apply,
-          Module.End.mul_apply]
+        rw [map_sub, ← mul_apply_eq_comp (ρ l) (ρ l⁻¹), ← map_mul, mul_inv_cancel,
+          map_one, one_apply_eq_self, map_mul, map_mul, mul_apply_eq_comp,
+          mul_apply_eq_comp]
       have hw1 : ρ a' (ρ l⁻¹ u) - ρ l⁻¹ u ∈ V₁ := V₁.sub_mem (hinvA a' ha' _ hu') hu'
       rw [e, hcomm l hl _ hw1, hfixw _ hw]
     | one => intro u hu; simp
@@ -242,13 +242,13 @@ theorem ms1_two_nine [Finite V] {ρ : Representation (ZMod 2) G V} {A L : Subgro
       intro u hu
       have hyu : ρ y u ∈ V₁ := (hYS hy).1 u hu
       have e : ρ (x * y) u - u = (ρ x (ρ y u) - ρ y u) + (ρ y u - u) := by
-        rw [map_mul, Module.End.mul_apply]; abel
+        rw [map_mul, mul_apply_eq_comp]; abel
       rw [e, map_add, hx' _ hyu, hy' u hu]
     | inv x hx hx' =>
       intro u hu
       have hu' : ρ x⁻¹ u ∈ V₁ := (hYS hx).2 u hu
       have e : ρ x⁻¹ u - u = -(ρ x (ρ x⁻¹ u) - ρ x⁻¹ u) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         abel
       rw [e, map_neg, hx' _ hu']
   intro w hw

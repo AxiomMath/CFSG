@@ -98,10 +98,10 @@ theorem beta_apply_resV (r : Rbar S g t) (x y : Vt S g t) :
     TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (r : S.O).2]
 
 theorem RmodN_le_isometryGroup :
-    RmodN S g t ≤ TauCeti.BilinForm.isometryGroup (beta H H11 ht ht1 hVQ) := by
+    RmodN S g t ≤ LinearMap.BilinForm.isometryGroup (beta H H11 ht ht1 hVQ) := by
   rw [← range_resV H.conj_mem t]
   rintro _ ⟨r, rfl⟩
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   exact beta_apply_resV H H11 ht ht1 hVQ r
 
 theorem even_finrank_Vt : Even (finrank (ZMod 2) (Vt S g t)) :=

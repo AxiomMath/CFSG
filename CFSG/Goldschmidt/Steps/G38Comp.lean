@@ -245,11 +245,11 @@ theorem le_centralizer_of_isComponentOf
     rw [hW, Subgroup.closure_le]
     intro g hg
     rcases hg with rfl | hg
-    · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← map_mul e, ← map_mul e,
-        hw₁]
+    · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul e,
+        ← map_mul e, hw₁]
     · rw [Set.mem_singleton_iff] at hg
-      rw [hg, SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← map_mul e,
-        ← map_mul e, hw₂]
+      rw [hg, SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+        ← map_mul e, ← map_mul e, hw₂]
   have hwC : e (π w) ∈ Subgroup.centralizer (W : Set PSL(2, GaloisField p' f)) := by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg

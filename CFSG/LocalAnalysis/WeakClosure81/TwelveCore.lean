@@ -39,13 +39,13 @@ theorem isElemAbelian_of_quadratic {A : Subgroup (LGL 2 V)}
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
     ext v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       hstep a ha b hb v, hstep b hb a ha v]
     abel
   have hsq : ∀ a ∈ A, a * a = 1 := by
     intro a ha
     ext v
-    rw [LinearEquiv.mul_apply, hstep a ha a ha v,
+    rw [mul_apply_eq_comp, hstep a ha a ha v,
       b12_TwelveCore_add_self_eq_zero, zero_sub, b12_TwelveCore_neg_eq_self]
     rfl
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
@@ -65,7 +65,7 @@ theorem fixMod_of_closure {G : Subgroup (LGL 2 V)} {S : Set (LGL 2 V)}
         have hs' : s v - v ∈ cE G := hs.2
         have ht' : t v - v ∈ cE G := ht.2
         have h1 : (s * t) v - v = s (t v - v) + (s v - v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           have h2 : t v = (t v - v) + v := by abel
           rw [h2, map_add]; abel
         rw [h1, (cE_le_fixSub G ht') s hs.1]
@@ -146,7 +146,7 @@ theorem twelveOneK_map_inf {G A : Subgroup (LGL 2 V)} {g : LGL 2 V} (h : Hyp121K
           have hs' : s x = x := hs
           have ht' : t x = x := ht
           change (s * t) x = x
-          rw [LinearEquiv.mul_apply, ht', hs']
+          rw [mul_apply_eq_comp, ht', hs']
         inv_mem' := fun {s} hs => by
           have hs' : s x = x := hs
           change s⁻¹ x = x

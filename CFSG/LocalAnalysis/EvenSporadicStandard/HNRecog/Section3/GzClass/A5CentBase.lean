@@ -101,7 +101,8 @@ private theorem baseEmb_mem_centralizer_baseEmb
   constructor
   · intro h
     rw [Subgroup.mem_centralizer_singleton_iff] at h
-    have h' : p * q = q * p := A5WrTwo.baseEmb_injective (by simpa only [map_mul] using h)
+    have h' : p * q = q * p :=
+      A5WrTwo.baseEmb_injective (by simpa only [map_mul] using h.eq)
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Prod.fst h'),
       Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Prod.snd h')⟩
   · rintro ⟨h1, h2⟩

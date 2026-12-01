@@ -90,7 +90,7 @@ theorem exists_central_of_normal_card_two {H : Type} [Group H] (N : Subgroup H) 
     omega
   · rw [Subgroup.mem_center_iff]
     intro g
-    have hmem : g * (u : H) * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance _ u.2 g
+    have hmem : g * (u : H) * g⁻¹ ∈ N := Subgroup.Normal.conj_mem (u : H) u.2 g
     have h1 : zpowers (u : H) = N := by
       apply Subgroup.eq_of_le_of_card_ge (zpowers_le.2 u.2)
       rw [Nat.card_zpowers, hu', hN]

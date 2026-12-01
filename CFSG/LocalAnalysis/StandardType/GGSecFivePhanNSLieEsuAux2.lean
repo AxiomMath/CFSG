@@ -39,7 +39,7 @@ private theorem ggNSLieN3A_coe_scalar {K : Type} [Field K] {m : ℕ} {c : K} (hc
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal,
     Units.val_mk0]
 
-theorem ggNSLieN3A_gu_rescale {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)]
+theorem ggNSLieN3A_gu_rescale {K : Type} [Field K] [Finite K]
     [CharP K 2] {m f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) {A : GL (Fin m) K}
     (hA : A ∈ LargeEvenGUSet (Fin m) K (2 ^ f)) :
     ∃ g : GL (Fin m) K, ggIsUnitaryMat (p := 2) (f := f) g ∧

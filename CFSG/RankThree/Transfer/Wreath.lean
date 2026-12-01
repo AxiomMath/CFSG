@@ -87,7 +87,7 @@ theorem shift_pow_apply (n : ℕ) (f : ZMod p → ZMod p) (x : ZMod p) :
   induction n generalizing f with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, shift_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, shift_apply]
     push_cast
     ring_nf
 
@@ -135,7 +135,7 @@ theorem submodule_eq_top_of_shift_mem (hp : p.Prime)
     {f : ZMod p → ZMod p} (hf : f ∈ S) (hsum : ∑ y, f y ≠ 0) : S = ⊤ := by
   set T : Module.End (ZMod p) (ZMod p → ZMod p) := shift - 1 with hT
   have hTS : ∀ g ∈ S, T g ∈ S := fun g hg => by
-    rw [hT, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hT, LinearMap.sub_apply, one_apply_eq_self]
     exact S.sub_mem (hS g hg) hg
   have hTpow : ∀ n, ∀ g ∈ S, (T ^ n) g ∈ S := by
     intro n
@@ -143,14 +143,14 @@ theorem submodule_eq_top_of_shift_mem (hp : p.Prime)
     | zero => intro g hg; simpa using hg
     | succ n ih =>
       intro g hg
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hTS _ (ih g hg)
   have hnorm : ∀ g : ZMod p → ZMod p, (T ^ (p - 1)) g = fun _ => ∑ y, g y :=
     fun g => funext (shift_sub_one_pow_pred_apply hp g)
   have hconst : ∀ g : ZMod p → ZMod p, T g = 0 → g = fun _ => g 0 := by
     intro g hg
     have : shift g = g := by
-      rw [hT, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hg
+      rw [hT, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hg
       exact hg
     exact funext (eq_const_of_shift_eq g this)
   have hTconst : ∀ d : ZMod p, T (fun _ => d) = 0 := by
@@ -162,13 +162,13 @@ theorem submodule_eq_top_of_shift_mem (hp : p.Prime)
     induction m with
     | zero =>
       intro _ g hg
-      rw [pow_zero, Module.End.one_apply] at hg
+      rw [pow_zero, one_apply_eq_self] at hg
       rw [hg]
       exact S.zero_mem
     | succ m ih =>
       intro hm g hg
       have hTh : T ((T ^ m) g) = 0 := by
-        rw [← Module.End.mul_apply, ← pow_succ']
+        rw [← mul_apply_eq_comp, ← pow_succ']
         exact hg
       set d := (T ^ m) g 0
       have hh : (T ^ m) g = fun _ => d := hconst _ hTh
@@ -176,7 +176,7 @@ theorem submodule_eq_top_of_shift_mem (hp : p.Prime)
       set w := (T ^ (p - 1 - m)) f
       have hw : w ∈ S := hTpow _ f hf
       have hTw : (T ^ m) w = fun _ => c := by
-        rw [← Module.End.mul_apply, ← pow_add, show m + (p - 1 - m) = p - 1 by omega, hnorm]
+        rw [← mul_apply_eq_comp, ← pow_add, show m + (p - 1 - m) = p - 1 by omega, hnorm]
       have hg' : g - (d * c⁻¹) • w ∈ S := by
         refine ih (by omega) _ ?_
         rw [map_sub, map_smul, hh, hTw]
@@ -188,7 +188,7 @@ theorem submodule_eq_top_of_shift_mem (hp : p.Prime)
       simpa using this
   refine eq_top_iff.mpr fun g _ => key p le_rfl g ?_
   have h : (T ^ p) g = T ((T ^ (p - 1)) g) := by
-    rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp.one_lt.le]
+    rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp.one_lt.le]
   rw [h, hnorm]
   exact hTconst _
 

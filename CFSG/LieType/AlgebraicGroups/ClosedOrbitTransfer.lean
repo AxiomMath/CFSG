@@ -24,8 +24,8 @@ theorem orbitCone_eq_setOf_tmul_mem {w₀ : W} (hw₀ : w₀ ≠ 0) (f : F) :
     intro g h0
     apply hw₀
     have := congrArg (basePointsRepresentation (H := H) W g⁻¹) h0
-    rwa [map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at this
+    rwa [map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at this
   ext v
   constructor
   · rintro ⟨g, c, rfl⟩
@@ -115,12 +115,12 @@ theorem finite_lines_of_relIndex_ne_zero {w₀ : W} {f : F} (B P : Subgroup (Wit
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hBf _ hpq)
     have hq : basePointsRepresentation (H := H) F q f =
         c • basePointsRepresentation (H := H) F p f := by
-      rw [← map_smul, hc, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+      rw [← map_smul, hc, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
     by_cases hc0 : c = 0
     · have hf : f = 0 := by
         have h1 := congrArg (basePointsRepresentation (H := H) F q⁻¹) hq
-        rw [hc0, zero_smul, map_zero, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] at h1
+        rw [hc0, zero_smul, map_zero, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] at h1
         exact h1
       simp [hf]
     · rw [hq, Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc0)]

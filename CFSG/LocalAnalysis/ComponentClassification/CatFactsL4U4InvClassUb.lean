@@ -149,7 +149,7 @@ theorem not_inner_D1 (hp : p ≠ 2) (hq : p ^ f % 4 = 1) {d : K} (hd : h.norm d 
   intro hy
   obtain ⟨-, c, hc, hdet⟩ := inner_det h hx hA hy
   have hdA : (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K).det = -d ^ 4 := by
-    rw [det_of_eigen h (by simp) (G := 1) (Gi := 1) (by ext i j; simp [hv, one_apply])
+    rw [det_of_eigen h (by simp) (G := 1) (Gi := 1) (by ext i j; simp [hv, Matrix.one_apply])
       (Matrix.one_mul 1) hAv]
     simp [Fintype.prod_sum_type]
     ring
@@ -178,7 +178,7 @@ theorem not_inner_pair (hp : p ≠ 2) (hq : p ^ f % 4 = 3) {l : K} (hl : h.norm 
     · simp [hij, Ne.symm hij]
   have hG : (Matrix.of fun i j => hypForm h 2 0 (Sum.elim e g i) (Sum.elim e g j)) =
       (fromBlocks 0 1 1 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
-    ext (i | i) (j | j) <;> simp [hee, hgg, heg, hge, one_apply]
+    ext (i | i) (j | j) <;> simp [hee, hgg, heg, hge, Matrix.one_apply]
   have hGG : (fromBlocks 0 1 1 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
       fromBlocks 0 1 1 0 = 1 := by
     rw [fromBlocks_multiply]

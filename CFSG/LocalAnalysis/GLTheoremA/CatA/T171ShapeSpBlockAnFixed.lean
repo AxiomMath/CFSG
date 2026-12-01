@@ -62,13 +62,13 @@ noncomputable def fixedRestrict {m : ℕ} {K : Type} [Field K] {x y : StatedSp m
   left_inv v := by
     apply Subtype.ext
     show spEnd y⁻¹ (spEnd y (v : Fin m ⊕ Fin m → K)) = (v : Fin m ⊕ Fin m → K)
-    rw [← Module.End.mul_apply, ← CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, inv_mul_cancel,
+    rw [← mul_apply_eq_comp, ← CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, inv_mul_cancel,
       CFSG.RankThree.PartOne.KCSpFull.spEnd_one]
     rfl
   right_inv v := by
     apply Subtype.ext
     show spEnd y (spEnd y⁻¹ (v : Fin m ⊕ Fin m → K)) = (v : Fin m ⊕ Fin m → K)
-    rw [← Module.End.mul_apply, ← CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, mul_inv_cancel,
+    rw [← mul_apply_eq_comp, ← CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, mul_inv_cancel,
       CFSG.RankThree.PartOne.KCSpFull.spEnd_one]
     rfl
   map_add' u v := by
@@ -93,8 +93,8 @@ theorem fixedRestrict_pow_apply {m : ℕ} {K : Type} [Field K] {x y : StatedSp m
     rw [pow_zero y, CFSG.RankThree.PartOne.KCSpFull.spEnd_one]
     rfl
   | succ k ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih (fixedRestrict h v), pow_succ,
-      CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih (fixedRestrict h v), pow_succ,
+      CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, mul_apply_eq_comp]
     rfl
 
 theorem ofLinearEquiv_pow {K V : Type} [Field K] [AddCommGroup V] [Module K V]
@@ -354,7 +354,7 @@ theorem exists_fixed_lift {m n p : ℕ} {K : Type} [Field K] [Finite K]
           CFSG.RankThree.PartOne.KCSpFull.spEnd_mul,
           CFSG.RankThree.PartOne.KCSpFull.spEnd_mul,
           CFSG.RankThree.PartOne.KCSpFull.spEnd_mul,
-          Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply,
+          mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
           huV w hw]
         exact huinvV _ (spEnd_mapsTo_primaryComponent hgC (X - 1)
           (spEnd_mapsTo_primaryComponent hcomm (X - 1) hw))

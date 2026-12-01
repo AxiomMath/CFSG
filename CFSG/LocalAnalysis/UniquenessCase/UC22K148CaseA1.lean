@@ -85,7 +85,7 @@ theorem commOn_top_le_commOn_of_odd [Finite V] {K X : Subgroup G} (hXK : X ≤ K
   rintro _ ⟨x, hx, v, -, rfl⟩
   set T : Module.End (ZMod 2) V := ρ x - 1 with hT
   have hTv : ∀ z, T z = ρ x z - z := fun z => by
-    rw [hT, LinearMap.sub_apply, Module.End.one_apply]
+    rw [hT, LinearMap.sub_apply, one_apply_eq_self]
   let f : LinearMap.range T → LinearMap.range T := fun w => ⟨T w, LinearMap.mem_range_self T w⟩
   have hf : Function.Injective f := by
     intro w₁ w₂ h

@@ -147,6 +147,7 @@ theorem not_conjTo_w₁ : ¬ ConjTo t (K.ι MC.w₁) := by
   · rintro _ ⟨a, ha, rfl⟩
     have ha' : a * MC.w₁ = MC.w₁ * a := mem_centralizer_singleton_iff.mp ha
     refine mem_centralizer_singleton_iff.mpr ?_
+    show K.ι a * K.ι MC.w₁ = K.ι MC.w₁ * K.ι a
     rw [← map_mul, ha', map_mul]
   · rw [card_map_of_injective K.ι_injective, card_centralizer_MC, ccount_w₁]
   · rintro _ ⟨a, ha, rfl⟩

@@ -17,7 +17,9 @@ theorem card_norm_le (δ : K) :
     (Finset.univ.filter fun m : K => m * D.τ m = δ).card ≤ Nat.card F + 1 := by
   classical
   set P : K[X] := X ^ (Nat.card F + 1) - C δ with hP
-  have hdeg : P.natDegree = Nat.card F + 1 := natDegree_X_pow_sub_C
+  have hdeg : P.natDegree = Nat.card F + 1 := by
+    rw [hP]
+    exact natDegree_X_pow_sub_C (n := Nat.card F + 1) δ
   have hP0 : P ≠ 0 := by
     intro h
     rw [h, natDegree_zero] at hdeg

@@ -59,12 +59,12 @@ theorem eq_smul_one_of_commute
     by_cases ha : (a : ℕ) = 0
     · have e : a = ⟨0, hd⟩ := Fin.ext ha
       subst e
-      rw [hz', LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [hz', LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
         ← hc, sub_self, Finsupp.coe_zero, Pi.zero_apply]
     · obtain ⟨i, hi⟩ := hhw a ha
       rw [← rootOp_single_apply_sRefl hV (z' (Finsupp.single ⟨0, hd⟩ 1)) hi,
-        ← Module.End.mul_apply, ← (hE' i).eq, Module.End.mul_apply, hV.rootOp_single_apply,
+        ← mul_apply_eq_comp, ← (hE' i).eq, mul_apply_eq_comp, hV.rootOp_single_apply,
         ite_eq_right (h0 i), map_zero]
       rfl
   have key : ∀ m (a : Fin D.d), (a : ℕ) = m → z' (Finsupp.single a 1) = 0 := by
@@ -81,7 +81,7 @@ theorem eq_smul_one_of_commute
         have e : Finsupp.single a (1 : R) =
             D.rootOp R (-Pi.single i 1) (Finsupp.single (hV.sRefl i a) 1) := by
           rw [hV.rootOp_neg_single_apply, ite_eq_left hb, hV.sRefl_sRefl]
-        rw [e, ← Module.End.mul_apply, (hF' i).eq, Module.End.mul_apply, ih _ hlt _ rfl,
+        rw [e, ← mul_apply_eq_comp, (hF' i).eq, mul_apply_eq_comp, ih _ hlt _ rfl,
           map_zero]
   have hz0 : z' = 0 := ext_single fun a => by rw [key _ a rfl, LinearMap.zero_apply]
   rw [hz', sub_eq_zero] at hz0
@@ -115,7 +115,7 @@ theorem exists_eq_smul_one_of_adCarrier_eq_one
   refine ⟨c, ?_⟩
   ext r s
   conv_lhs => rw [← (toMat lab L).apply_symm_apply (z : Matrix.GeneralLinearGroup (Fin n) L)]
-  rw [toMat_apply, hc, LinearMap.smul_apply, Module.End.one_apply, Finsupp.smul_apply,
+  rw [toMat_apply, hc, LinearMap.smul_apply, one_apply_eq_self, Finsupp.smul_apply,
     Matrix.smul_apply, Matrix.one_apply, Finsupp.single_apply]
   by_cases hrs : r = s
   · subst hrs

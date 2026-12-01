@@ -184,7 +184,7 @@ theorem SemiFrame.minpoly_ne_of_ne [Finite F] {P : Type} [CommGroup P]
     rfl
   have hSg : S * ρ g = ρ g * S := by
     ext v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hS (ρ g v), hS v, map_add, hTcomm v]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hS (ρ g v), hS v, map_add, hTcomm v]
   have hScomm : Commute S (ρ g) := by
     rw [commute_iff_eq]
     exact hSg

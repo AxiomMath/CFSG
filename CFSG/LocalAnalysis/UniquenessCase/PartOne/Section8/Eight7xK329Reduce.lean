@@ -318,7 +318,7 @@ private theorem k329ud_Pprime_le_centralizer {G : Type*} [Group G]
     have h : (p : G) ∈ X ⊓ Subgroup.centralizer ({u} : Set G) := by
       rw [hCu]; exact hpP
     exact h.2
-  simpa using Subgroup.mem_centralizer_singleton_iff.mp hpC
+  simpa using (Subgroup.mem_centralizer_singleton_iff.mp hpC).eq
 
 private theorem k329ud_Pprime_normal_centralizer {G : Type*} [Group G]
     {K X P : Subgroup G} {u : G} (huK : u ∈ K) (hPX : P ≤ X)
@@ -337,8 +337,9 @@ private theorem k329ud_Pprime_normal_centralizer {G : Type*} [Group G]
       rw [hCu]; exact hpP
     exact h.2
   have hcC : (c : G) ∈ Subgroup.centralizer ({u} : Set G) := by
-    have := Subgroup.mem_centralizer_singleton_iff.mp hc
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using congrArg Subtype.val this)
+    have this : ((c : ↥K) : G) * u = u * ((c : ↥K) : G) :=
+      congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
+    exact Subgroup.mem_centralizer_singleton_iff.mpr this
   have hcN : (c : G) ∈ Subgroup.normalizer (X : Set G) := hN hcC
   have hconjX : (c : G) * (p : G) * (c : G)⁻¹ ∈ X :=
     (Subgroup.mem_normalizer_iff.mp hcN (p : G)).mp hpX

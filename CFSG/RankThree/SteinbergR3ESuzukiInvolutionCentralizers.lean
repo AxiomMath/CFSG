@@ -229,7 +229,7 @@ theorem Suzuki_involution_centralizers_and_inner_odd_centralizers (ha : 1 ≤ a)
     change orderOf (MulAut.conj z) = 2
     rw [hz, hα2]
   have hzx : z * x = x * z := by
-    have h := Subgroup.mem_centralizer_singleton_iff.1 α.2
+    have h := (Subgroup.mem_centralizer_singleton_iff.1 α.2).eq
     rw [← hz, ← map_mul, ← map_mul] at h
     exact hconj h
   have hzC : z ∈ Subgroup.centralizer {x} := Subgroup.mem_centralizer_singleton_iff.2 hzx

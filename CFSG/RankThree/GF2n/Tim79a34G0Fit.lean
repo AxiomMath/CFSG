@@ -126,7 +126,7 @@ theorem not_weaklyClosedIn_subgroupOf_residual [Finite G] {M V Q P H : Subgroup 
   have hVgG : conjSubgroup g₀ V ≤ G₀ := by
     intro x hx
     obtain ⟨v, hv, rfl⟩ := hx
-    exact Subgroup.Normal.conj_mem ‹G₀.Normal› v (hV hv) g₀
+    exact Subgroup.Normal.conj_mem v (hV hv) g₀
   let V₀ : Subgroup ↥G₀ := V.subgroupOf G₀
   let M₀ : Subgroup ↥G₀ := M.subgroupOf G₀
   let g₀' : ↥G₀ := ⟨g₀, hg₀⟩

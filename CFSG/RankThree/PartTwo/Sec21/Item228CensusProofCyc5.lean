@@ -115,14 +115,14 @@ theorem apply_eq_zero_of_cyc5 (hP1 : ∀ t : K, cyc5 t ≠ 0)
   have hcomm : Commute N (cyc5 c) := commute_cyc5 hNc
   obtain ⟨y', hy', hz, hNz⟩ := exists_last_ne_zero hN3 hNy
   have hNcv : ∀ w, N (c w) = c (N w) := fun w => by
-    rw [← Module.End.mul_apply, hNc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hNc, mul_apply_eq_comp]
   have hy'0 : (cyc5 c) y' = 0 := by
     rcases hy' with rfl | rfl
     · exact hy
-    · rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply, hy, map_zero]
+    · rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp, hy, map_zero]
   set z := N y'
   have hz0 : (cyc5 c) z = 0 := by
-    rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply, hy'0, map_zero]
+    rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp, hy'0, map_zero]
   rcases hdim with h3 | ⟨h4, hP2⟩
   · have hli : LinearIndependent K ![y', c y', z, c z] := by
       rw [Fintype.linearIndependent_iff]
@@ -160,7 +160,7 @@ theorem apply_eq_zero_of_fixed5 (h5 : (5 : K) ≠ 0) (hP1 : ∀ t : K, cyc5 t �
   by_contra hNy
   obtain ⟨y', hy', hz, hNz⟩ := exists_last_ne_zero hN3 hNy
   have hNcv : ∀ w, N (c w) = c (N w) := fun w => by
-    rw [← Module.End.mul_apply, hNc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hNc, mul_apply_eq_comp]
   have hcy' : c y' = y' := by
     rcases hy' with rfl | rfl
     · exact hy
@@ -169,7 +169,7 @@ theorem apply_eq_zero_of_fixed5 (h5 : (5 : K) ≠ 0) (hP1 : ∀ t : K, cyc5 t �
   have hcz : c z = z := by rw [← hNcv, hcy']
   have hcomm : Commute c (cyc5 c) := commute_cyc5 (Commute.refl c)
   have hcv : ∀ w, (cyc5 c) (c w) = c ((cyc5 c) w) := fun w => by
-    rw [← Module.End.mul_apply, ← hcomm.eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← hcomm.eq, mul_apply_eq_comp]
   have hpair : ∀ g₀ g₁ : K, g₀ • y' + g₁ • z = 0 → g₀ = 0 ∧ g₁ = 0 := by
     intro g₀ g₁ hyz
     have hN := congrArg N hyz
@@ -226,18 +226,18 @@ theorem eq_zero_of_commute_cyc5 (h5 : (5 : K) ≠ 0) (hP1 : ∀ t : K, cyc5 t �
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, c x₀ ≠ x₀ := by
     by_contra h
     push Not at h
-    exact hc1 (LinearMap.ext fun x => by rw [h x, Module.End.one_apply])
+    exact hc1 (LinearMap.ext fun x => by rw [h x, one_apply_eq_self])
   set v₀ := c x₀ - x₀
   have hv₀0 : v₀ ≠ 0 := sub_ne_zero.mpr hx₀
   have hcyc : cyc5 c * (c - 1) = 0 := by rw [cyc5_mul_sub_one, hc5, sub_self]
   have hv₀ : (cyc5 c) v₀ = 0 := by
     have h1 : (cyc5 c * (c - 1)) x₀ = 0 := by rw [hcyc, LinearMap.zero_apply]
-    rwa [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    rwa [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
   have hfix : ∀ x, c ((cyc5 c) x) = (cyc5 c) x := by
     intro x
     have h1 : ((c - 1) * cyc5 c) x = 0 := by
       rw [sub_one_mul_cyc5, hc5, sub_self, LinearMap.zero_apply]
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
     exact sub_eq_zero.mp h1
   refine LinearMap.ext fun x => ?_
   rw [LinearMap.zero_apply]

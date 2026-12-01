@@ -28,7 +28,7 @@ theorem coe_negEquiv (i : Fin t) :
 theorem coe_negEquiv_mul_negEquiv {i j : Fin t} (hij : i ≠ j) :
     ⇑(negEquiv t i * negEquiv t j) = ChoiceTwo.moveExp 1 fun k => decide (k = i ∨ k = j) := by
   funext u k
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [negEquiv, LinearEquiv.piCongrRight_apply, ChoiceTwo.moveExp_apply,
     ChoiceTwo.sgnZ]
   by_cases hki : k = i
@@ -136,7 +136,7 @@ private theorem pme_orientEquiv_pair {t : ℕ} (a b : Fin t) (A : Finset (Fin t)
       negEquiv t a *
         (negEquiv t b * orientEquiv t (fun j => if j ∈ A then (-1 : F) else 1)) := by
   ext u k
-  simp only [negEquiv, orientEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.mul_apply]
+  simp only [negEquiv, orientEquiv, LinearEquiv.piCongrRight_apply, mul_apply_eq_comp]
   by_cases hka : k = a
   · rw [hka]
     have hab : a ≠ b := fun h => ha (by rw [h]; exact Finset.mem_insert_self b A)
@@ -236,7 +236,7 @@ theorem mem_evenSignedPermGroupOn_of_coe_eq_moveExp (S : Finset (Fin t)) {φ : V
   have hφeq : φ = orientEquiv t ε * LinearEquiv.funCongrLeft F F π := by
     ext u i
     rw [hφ]
-    simp only [ChoiceTwo.moveExp_apply, hεdef, ChoiceTwo.sgnZ, LinearEquiv.mul_apply,
+    simp only [ChoiceTwo.moveExp_apply, hεdef, ChoiceTwo.sgnZ, mul_apply_eq_comp,
       orientEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.funCongrLeft_apply,
       LinearMap.funLeft_apply]
     by_cases h : η i <;> simp [h, hne1]

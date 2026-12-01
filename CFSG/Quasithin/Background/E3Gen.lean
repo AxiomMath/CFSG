@@ -31,7 +31,7 @@ theorem exists_mem_le_mQuot_eq {B : Subgroup G} (hB : IsElemAbelian 2 B) {c : �
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_dvd_of_pow_eq_one hx2
   obtain ⟨n, hn1, hn⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
-  obtain ⟨K, hK, hxK⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := ↥B) 2 (n := n)
+  obtain ⟨K, hK, hxK⟩ := Sylow.exists_subgroup_card_pow_prime_ge (G := ↥B) 2 (n := n)
     (m := rk ↥B - c) (by rw [hcard]; exact pow_dvd_pow 2 (Nat.sub_le _ _)) (Subgroup.zpowers x)
     hn (by omega)
   refine ⟨K.map B.subtype, Subgroup.map_subtype_le K, ⟨x, hxK (Subgroup.mem_zpowers x), rfl⟩, ?_⟩

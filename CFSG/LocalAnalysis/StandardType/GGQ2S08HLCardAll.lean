@@ -18,7 +18,7 @@ private lemma ggQ2s08y_conj_gen {p : ℕ} [Fact p.Prime] {E : Type*} [Group E] {
   obtain ⟨π, hπ⟩ := hg
   refine ⟨π, fun i => ?_⟩
   ext v
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
   rw [hsimple i (g.symm v), hsimple (π i) v]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply, (hπ i).1]
   have hscalar : α i (g.symm v) = α (π i) v := by
@@ -36,9 +36,9 @@ private def ggQ2s08y_diagramSubgroup {p : ℕ} [Fact p.Prime] {V : Type*} [AddCo
   mul_mem' := by
     rintro g g' ⟨π, hπ⟩ ⟨π', hπ'⟩
     refine ⟨π * π', fun i => ⟨?_, ?_⟩⟩
-    · rw [LinearEquiv.mul_apply, (hπ' i).1, (hπ (π' i)).1, Equiv.Perm.mul_apply]
+    · rw [mul_apply_eq_comp, (hπ' i).1, (hπ (π' i)).1, Equiv.Perm.mul_apply]
     · intro v
-      rw [LinearEquiv.mul_apply, Equiv.Perm.mul_apply, (hπ (π' i)).2 (g' v), (hπ' i).2 v]
+      rw [mul_apply_eq_comp g g' v, Equiv.Perm.mul_apply, (hπ (π' i)).2 (g' v), (hπ' i).2 v]
   inv_mem' := by
     rintro g ⟨π, hπ⟩
     refine ⟨π.symm, fun i => ⟨?_, ?_⟩⟩
@@ -96,7 +96,7 @@ private lemma ggQ2s08y_neg_central {p : ℕ} [Fact p.Prime] {V : Type*} [AddComm
     [Module (ZMod p) V] (w : V ≃ₗ[ZMod p] V) :
     LinearEquiv.neg (ZMod p) * w = w * LinearEquiv.neg (ZMod p) := by
   ext v
-  simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply, map_neg]
+  simp only [mul_apply_eq_comp, LinearEquiv.neg_apply, map_neg]
 
 private lemma ggQ2s08y_neg_conj {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGroup V]
     [Module (ZMod p) V] (w : V ≃ₗ[ZMod p] V) :
@@ -109,7 +109,7 @@ private lemma ggQ2s08y_card_neg_le {p : ℕ} [Fact p.Prime] {V : Type*} [AddComm
   rw [← Subgroup.zpowers_eq_closure (LinearEquiv.neg (ZMod p)), Nat.card_zpowers]
   have h2 : (LinearEquiv.neg (ZMod p) : V ≃ₗ[ZMod p] V) ^ 2 = 1 := by
     ext v
-    simp [pow_two, LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+    simp [pow_two, LinearEquiv.neg_apply]
   exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_iff_pow_eq_one.mpr h2)
 
 private lemma ggQ2s08y_card_le_card_of_le {G : Type*} [Group G] [Finite G] {H K : Subgroup G}

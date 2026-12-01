@@ -87,6 +87,7 @@ theorem isSimpleGroup_of_cases {F : Type} [Field F] [Finite F] {p : ℕ} (h5 : 5
       BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by omega)) (Or.inr (by omega))
     exact (Subgroup.topEquiv : (⊤ : Subgroup (PSL2 F)) ≃* PSL2 F).isSimpleGroup
   · obtain ⟨eB⟩ := hB
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact eB.isSimpleGroup
 
 end CFSG.Quasithin.Vol2.Ch11.O5

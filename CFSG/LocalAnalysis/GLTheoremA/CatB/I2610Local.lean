@@ -49,12 +49,12 @@ instance Np.normal (p : ℕ) (L : Subgroup G) : (Np p L).Normal where
 omit [Finite G] in
 theorem Np_conj {p : ℕ} {L : Subgroup G} {n : NL L} (hn : n ∈ Np p L) (g : NL L) :
     g * n * g⁻¹ ∈ Np p L :=
-  Subgroup.Normal.conj_mem (Np.normal p L) n hn g
+  Subgroup.Normal.conj_mem n hn g
 
 omit [Finite G] in
 theorem Lv_conj {L : Subgroup G} {n : NL L} (hn : n ∈ Lv L) (g : NL L) :
     g * n * g⁻¹ ∈ Lv L :=
-  Subgroup.Normal.conj_mem (Lv.normal L) n hn g
+  Subgroup.Normal.conj_mem n hn g
 
 abbrev Gam (p : ℕ) (L : Subgroup G) : Type := NL L ⧸ Np p L
 

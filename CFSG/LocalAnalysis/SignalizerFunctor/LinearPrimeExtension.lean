@@ -52,7 +52,7 @@ theorem quadratic_linear_automorphism_prime_power (prime : ℕ) [CharP FieldType
   have one_add : 1 + (automorphism.toLinearMap - 1) = automorphism.toLinearMap := by noncomm_ring
   have cast_zero : (prime : Module.End FieldType VectorType) = 0 := by
     ext vector
-    simp only [Module.End.natCast_apply, ← Nat.cast_smul_eq_nsmul FieldType,
+    simp only [natCast_apply_eq_smul, ← Nat.cast_smul_eq_nsmul FieldType,
       CharP.cast_eq_zero FieldType prime, zero_smul, LinearMap.zero_apply]
   rw [one_add, cast_zero, zero_mul, add_zero] at power
   let homomorphism := LinearEquiv.automorphismGroup.toLinearMapMonoidHom
@@ -76,14 +76,14 @@ theorem invariant_linear_joint_kernel_quadratic
     intro vector
     apply (Submodule.Quotient.eq subspace).mp
     have identity := congrArg (fun automorphism => automorphism (subspace.mkQ vector)) quotient_identity
-    rwa [invariant_linear_quotient_apply, LinearEquiv.coe_one, id_eq] at identity
+    rwa [invariant_linear_quotient_apply, FunLike.coe_one_eq_id, id_eq] at identity
   have fixes_subspace : ∀ vector ∈ subspace, action actor vector = vector := by
     intro vector vector_mem
     have identity := congrArg (fun automorphism => (automorphism ⟨vector, vector_mem⟩).val)
       restriction_identity
-    rwa [invariant_linear_restriction_apply, LinearEquiv.coe_one, id_eq] at identity
+    rwa [invariant_linear_restriction_apply, FunLike.coe_one_eq_id, id_eq] at identity
   ext vector
-  simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   exact sub_eq_zero.mpr (fixes_subspace _ (differences_mem vector))
 

@@ -40,7 +40,7 @@ private lemma ggHAP_refl_braid {H : Type} [AddCommGroup H] [Module (ZMod 3) H]
     Module.reflection hfx * Module.reflection hgy * Module.reflection hfx =
       Module.reflection hgy * Module.reflection hfx * Module.reflection hgy := by
   ext v
-  simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
     hfx, hgy, hfy, hgx]
   module
 
@@ -48,7 +48,7 @@ private lemma ggHAP_refl_braid_apply {H : Type} [AddCommGroup H] [Module (ZMod 3
     {x y : H} {f g : Module.Dual (ZMod 3) H}
     (hfx : f x = 2) (hgy : g y = 2) (hfy : f y = -1) (hgx : g x = -1) :
     (Module.reflection hfx * Module.reflection hgy) x = y := by
-  simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
     hfx, hfy, hgx]
   module
 
@@ -58,7 +58,7 @@ private lemma ggHAP_refl_comm {H : Type} [AddCommGroup H] [Module (ZMod 3) H]
     Module.reflection hfx * Module.reflection hgy =
       Module.reflection hgy * Module.reflection hfx := by
   ext v
-  simp only [LinearEquiv.mul_apply, Module.reflection_apply, map_sub, map_smul,
+  simp only [mul_apply_eq_comp, Module.reflection_apply, map_sub, map_smul,
     hfy, hgx]
   module
 

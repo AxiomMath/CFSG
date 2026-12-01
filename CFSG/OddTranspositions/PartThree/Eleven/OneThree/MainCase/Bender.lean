@@ -58,7 +58,7 @@ theorem isBenderGroup_quotient_of_disconnected
   let X := Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)
   have hradX : ∀ N : Subgroup X, N.Normal → Group.IsSolvable N → N = ⊥ :=
     fun N hN hNs => eq_bot_of_quotient_solvableRadical N hN hNs
-  have hder : derivedSeries X 1 = derivedSeries X 2 := by
+  have hder : Subgroup.derivedSeries X 1 = Subgroup.derivedSeries X 2 := by
     rcases h88 G D hC hrad h3 hns with h | h
     · exact h
     · exact absurd h hW

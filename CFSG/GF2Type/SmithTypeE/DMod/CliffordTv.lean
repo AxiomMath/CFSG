@@ -324,7 +324,7 @@ theorem exL_colsLin_tvCols (k : ℕ) (v : V) :
     unfold psiC at hb
     have hS : decode64 (2 ^ evens[c.val]!) = Pi.single (evF c) 1 := decode64_two_pow (evF c)
     rw [hb, decode32_two_pow, exL_single]
-    simp only [tlift, LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply]
+    simp only [tlift, LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp]
     rw [← hS, ← decode64_rhoC, ← decode64_rhoC, add_comm]
   rw [colsLin_apply, exL_apply v, map_sum, map_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
@@ -358,6 +358,6 @@ theorem colsLin_tvCols_conj {g p v : ℕ}
     colsLin (tvCols v) x = colsLin (tvCols g) (colsLin (tvCols p) (colsLin (tvCols g) x)) := by
   apply exL_injective
   rw [exL_colsLin_tvCols, exL_colsLin_tvCols, exL_colsLin_tvCols, exL_colsLin_tvCols, h,
-    Module.End.mul_apply, Module.End.mul_apply]
+    mul_apply_eq_comp, mul_apply_eq_comp]
 
 end CFSG.GF2Type.SmithTypeE.DMod

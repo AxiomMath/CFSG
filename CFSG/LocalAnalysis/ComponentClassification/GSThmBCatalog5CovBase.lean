@@ -63,6 +63,10 @@ theorem false_of_component_top {G : Type} [Group G] [IsSimpleGroup G]
       obtain ⟨-, -, a, b, hab⟩ := hMq
       apply hab
       have : Subsingleton ↥M := by rw [hbot]; infer_instance
+      have : IsMulCommutative ↥M :=
+        IsMulCommutative.of_comm fun x y => Subsingleton.elim (x * y) (y * x)
+      have : Subsingleton (↥M ⧸ center ↥M) :=
+        QuotientGroup.subsingleton_iff.mpr Subgroup.center_eq_top
       exact Subsingleton.elim _ _
   subst hMtop
   have hcard : Nat.card (↥(⊤ : Subgroup G) ⧸ center ↥(⊤ : Subgroup G)) = Nat.card G :=

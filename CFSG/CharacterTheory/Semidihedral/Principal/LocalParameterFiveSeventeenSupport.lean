@@ -643,20 +643,32 @@ theorem local_parameter_five_seventeen_excluded_of_family {G : Type} [Group G] [
     have := h3.trans hschur
     norm_num at this
   have h85680 : padicValNat 17 85680 = 1 := by
-    rw [show (85680 : ℕ) = 17 ^ 1 * 5040 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [Nat.padicValNat_def, show (85680 : ℕ) = 17 ^ 1 * 5040 by norm_num,
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  have h85680m : multiplicity 17 85680 = 1 := by
+    rw [← Nat.padicValNat_def]
+    exact h85680
   have hval : (Nat.card G).factorization 17 =
       1 + padicValNat 17 a₀ + 3 * padicValNat 17 b₀ := by
-    rw [Nat.factorization_def _ (by norm_num), hGcard,
-      padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by norm_num) ha.ne',
-      padicValNat.pow, h85680]
+    have h : (Nat.card G).factorization 17 =
+        1 + multiplicity 17 a₀ + 3 * multiplicity 17 b₀ := by
+      rw [Nat.factorization_def _ (by norm_num), hGcard,
+        Nat.multiplicity_mul (by positivity) (by positivity),
+        Nat.multiplicity_mul (by norm_num) ha.ne', Nat.multiplicity_pow, h85680m]
+    simpa only [Nat.padicValNat_def] using h
+  have hpadic_zero : ∀ n : ℕ, ¬ 17 ∣ n → padicValNat 17 n = 0 := fun n hn => by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd hn
   have h17b : ¬ 17 ∣ b₀ := fun h => by
-    have := one_le_padicValNat_of_dvd hb.ne' h
+    have h1 : 1 ≤ padicValNat 17 b₀ := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd hb.ne' h
     omega
   have h17a : ¬ 17 ∣ a₀ := seventeen_not_dvd_card_oddCore_centralizer hn fS ht hfus
     (basis.representation χ₁) hf₁ hrat hfaith htval hNval hDt
   have hfac1 : (Nat.card G).factorization 17 = 1 := by
-    rw [hval, padicValNat.eq_zero_of_not_dvd h17a, padicValNat.eq_zero_of_not_dvd h17b]
+    rw [hval, hpadic_zero a₀ h17a, hpadic_zero b₀ h17b]
   have hP17 : Nat.card P17 = 17 := by rw [hcardP, hfac1, pow_one]
   have h17C : ¬ 17 ∣ Nat.card (C t) := by
     rw [hCt]

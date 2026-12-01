@@ -187,9 +187,9 @@ theorem F431LieI.lemma_F434 (D : F431LieI T M1 M2 z t) (C : F431Comp M1 M2 b1 b2
     rw [Subgroup.mem_centralizer_singleton_iff, amalgamMap_of_mem₁ b1 b2 hzM1]
     have hy : (y : Mb) ∈ Subgroup.centralizer ({z} : Set Mb) := by rw [D.cent_z]; exact y.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext hy
+    exact Subtype.ext (Commute.eq hy)
   have hord := D.orderOf_amalgamMap₁ C
   refine ⟨hcent, ?_, fun g h => zpowers_involution_ti hord g h⟩
   rw [normalizer_zpowers_eq_centralizer hord, hcent]
@@ -316,7 +316,7 @@ theorem F431LieI.lemma_F443 (D : F431LieI T M1 M2 z t) (C : F431Comp M1 M2 b1 b2
     · intro hx
       obtain ⟨y, rfl⟩ := h442 hx
       have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-      rw [hφt, ← map_mul, ← map_mul] at hx'
+      rw [commute_iff_eq, hφt, ← map_mul, ← map_mul] at hx'
       have hy := C.inj₂ hx'
       have hy' : (y : Mb) * t = t * (y : Mb) := congrArg Subtype.val hy
       exact ⟨⟨y.1, Subgroup.mem_centralizer_singleton_iff.mpr hy'⟩, rfl⟩

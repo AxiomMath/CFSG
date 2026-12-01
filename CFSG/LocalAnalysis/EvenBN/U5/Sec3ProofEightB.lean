@@ -473,7 +473,7 @@ theorem sec38b_comm_of_mem_centralizer (hp : d.CaseHyp)
   have htt : d.t * d.t = 1 := by
     have := pow_orderOf_eq_one d.t
     rwa [hp.hyp.t_two, pow_two] at this
-  have h1 := mem_centralizer_singleton_iff.1 hγ
+  have h1 := (mem_centralizer_singleton_iff.1 hγ).eq
   rw [← map_mul, ← map_mul, proj_eq_proj_iff] at h1
   have e : ((γ * ⟨d.t, ht⟩ : normalizer (d.E : Set G)) : G)⁻¹ *
       ((⟨d.t, ht⟩ * γ : normalizer (d.E : Set G)) : G) = d.t * (γ : G)⁻¹ * d.t * (γ : G) := by

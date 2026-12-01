@@ -84,7 +84,7 @@ theorem repCentSL_mul_apply (h₁ h₂ : repCentSL ρ) (v : V) :
     ((h₁ * h₂ : repCentSL ρ) : V ≃ₗ[F] V) v =
       (h₁ : V ≃ₗ[F] V) ((h₂ : V ≃ₗ[F] V) v) := by
   rw [show ((h₁ * h₂ : repCentSL ρ) : V ≃ₗ[F] V) =
-    (h₁ : V ≃ₗ[F] V) * (h₂ : V ≃ₗ[F] V) from rfl, LinearEquiv.mul_apply]
+    (h₁ : V ≃ₗ[F] V) * (h₂ : V ≃ₗ[F] V) from rfl, mul_apply_eq_comp]
 
 theorem blockLin_inv_comp (h : repCentSL ρ) (j : Fin fr.r) (x) :
     blockLin fr h⁻¹ j (blockLin fr h j x) = x := by

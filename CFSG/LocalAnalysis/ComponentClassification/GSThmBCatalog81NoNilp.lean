@@ -24,12 +24,12 @@ theorem not_hasNormalPComplement {G : Type*} [Group G] [Finite G] {F X : Subgrou
   set Y := X'.map (QuotientGroup.mk' N) with hY
   have hYp : ⁅Y, Y⁆ = Y := by rw [hY, ← Subgroup.map_commutator, hX'p]
   have : Group.IsNilpotent (↥F ⧸ N) := hq.isNilpotent
-  have hle : ∀ n, Y ≤ derivedSeries (↥F ⧸ N) n := by
+  have hle : ∀ n, Y ≤ Subgroup.derivedSeries (↥F ⧸ N) n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hYp]
+      rw [Subgroup.derivedSeries_succ, ← hYp]
       exact commutator_mono ih ih
   obtain ⟨n, hn⟩ := (Group.isSolvable_def (↥F ⧸ N)).mp inferInstance
   have hYbot : Y = ⊥ := le_bot_iff.mp (hn ▸ hle n)

@@ -147,7 +147,7 @@ theorem exists_lam_mul_lam (h2 : (2 : F) ≠ 0) {h : StatedSp 2 F}
   ext x y
   rcases x with x | x <;> rcases y with y | y <;> fin_cases x <;> fin_cases y <;>
     simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, pairMat, pairBlock,
-      one_apply, z1, z2, z3, z4, z5, z6, z7, z8]
+      z1, z2, z3, z4, z5, z6, z7, z8]
 
 theorem lam_zero_eq_lam_one {A B : SL(2, F)} (h : lam (k := F) (0 : Fin 2) A = lam 1 B) :
     A = 1 := by
@@ -226,7 +226,7 @@ theorem false_of_sp4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
       _ = H * lam 0 A * H⁻¹ * (H * lam 1 B * H⁻¹) := by group
   have hR : ∀ i, (ρ i).range ≤ centralizer ({α g} : Set X) := by
     rintro i _ ⟨A, rfl⟩
-    rw [mem_centralizer_singleton_iff, hρapp, ← map_mul, ← map_mul, hg]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hρapp, ← map_mul, ← map_mul, hg]
     congr 1
     calc H * lam i A * H⁻¹ * (H * lrInv F 0 * H⁻¹) = H * (lam i A * lrInv F 0) * H⁻¹ := by
           group

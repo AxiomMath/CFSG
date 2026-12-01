@@ -50,7 +50,8 @@ theorem false_of_hom [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) (
     orderOf_eq_prime (by rw [pow_two]; exact h.z_mul_self) h.z_ne_one
   have hZ := h.exists_fused hnonab
   have hMeq : M = Subgroup.centralizer ({t} : Set G) :=
-    Subgroup.ext fun g => by rw [hM, Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.ext fun g => by
+      rw [hM, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hodd : Odd M.index := by rw [hMeq]; exact h.odd_index_centralizer hZ
   let zM : M := ⟨z, hzt⟩
   have hzM2 : orderOf zM = 2 := by rw [Subgroup.orderOf_mk]; exact hz2

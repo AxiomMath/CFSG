@@ -121,7 +121,7 @@ theorem cFAutInFGroup_one_of_component_A6 (h410 : W4Lem4_10) {K S : Subgroup Q}
       hnot (by simpa [π, QuotientGroup.ker_mk'] using (Subgroup.map_eq_bot_iff L).mp hbot)
     have : Nontrivial ↥(L.map π) := (Subgroup.nontrivial_iff_ne_bot _).mpr hmapne
     have hsol : Group.IsSolvable ↥(L.map π) :=
-      @IsNilpotent.to_isSolvable _ _ (hQF2.to_subgroup (L.map π)).isNilpotent
+      @Group.IsNilpotent.to_isSolvable _ _ (hQF2.to_subgroup (L.map π)).isNilpotent
     have hperf : Group.IsPerfect ↥(L.map π) := by
       have : Group.IsPerfect ↥L := hLcomp.1.1
       exact Group.IsPerfect.map π

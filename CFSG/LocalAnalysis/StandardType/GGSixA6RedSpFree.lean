@@ -15,9 +15,9 @@ open LinearMap (BilinForm)
 
 theorem ggA6_sp_freeShape {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] [Finite F]
     [CharP F 2] [FiniteDimensional F V] (B : BilinForm F V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ TauCeti.BilinForm.isometryGroup B) (hodd : Odd (Nat.card A))
+    (A : Subgroup (V ≃ₗ[F] V)) (hAB : A ≤ LinearMap.BilinForm.isometryGroup B) (hodd : Odd (Nat.card A))
     (hnil : Group.IsNilpotent ↥A) {J : Subgroup (V ≃ₗ[F] V)}
-    (hJ : IsComponentOf J (TauCeti.BilinForm.isometryGroup B ⊓
+    (hJ : IsComponentOf J (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer (A : Set (V ≃ₗ[F] V))))
     (hfix : ∀ j ∈ J, ∀ v ∈ ggA6SpFixed A, j v = v) : GGA6CharTwoLie ↥J := by
   classical
@@ -33,7 +33,7 @@ theorem ggA6_sp_freeShape {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
     (LinearMap.BilinForm.restrict_nondegenerate_iff_isCompl_orthogonal (B := B) (W := V₁)
       hB.isRefl).mpr hcompl₁
   let K : Subgroup (V ≃ₗ[F] V) := ggA6SpFixer B (B.orthogonal V₁)
-  let L : Subgroup (V₁ ≃ₗ[F] V₁) := TauCeti.BilinForm.isometryGroup (B.restrict V₁)
+  let L : Subgroup (V₁ ≃ₗ[F] V₁) := LinearMap.BilinForm.isometryGroup (B.restrict V₁)
   obtain ⟨e, he⟩ := ggA6_sp_restr_equiv B hB hnd V₁ hV₁reg
   have hAK : A ≤ K := by
     intro a ha
@@ -62,7 +62,7 @@ theorem ggA6_sp_freeShape {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
     exact hodd
   have : Group.IsNilpotent ↥A := hnil
   have hnil₁ : Group.IsNilpotent ↥A₁ := Group.nilpotent_of_mulEquiv eA
-  have hA₁le : A₁ ≤ TauCeti.BilinForm.isometryGroup (B.restrict V₁) :=
+  have hA₁le : A₁ ≤ LinearMap.BilinForm.isometryGroup (B.restrict V₁) :=
     Subgroup.map_subtype_le A_L
   have hfree₁ : ∀ v : V₁, (∀ a ∈ A₁, a v = v) → v = 0 := by
     intro v hv
@@ -137,7 +137,7 @@ theorem ggA6_sp_freeShape {F : Type} [Field F] {V : Type} [AddCommGroup V] [Modu
       intro b hb
       exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxcent) (L.subtype b) ⟨b, hb, rfl⟩)
   have hJ₁ : IsComponentOf J₁
-      (TauCeti.BilinForm.isometryGroup (B.restrict V₁) ⊓
+      (LinearMap.BilinForm.isometryGroup (B.restrict V₁) ⊓
         Subgroup.centralizer (A₁ : Set (V₁ ≃ₗ[F] V₁))) := by
     have h1 : IsComponentOf J₁ ((Subgroup.centralizer (A_L : Set ↥L)).map L.subtype) :=
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff (f := L.subtype)

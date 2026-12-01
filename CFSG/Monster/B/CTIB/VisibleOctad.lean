@@ -93,7 +93,7 @@ theorem conjNormal_cosetRep_one
 
 theorem mem_ker_sub_one_iff {R M : Type*} [Semiring R] [AddCommGroup M] [Module R M]
     (f : M →ₗ[R] M) (v : M) : v ∈ LinearMap.ker (f - 1) ↔ f v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem finrank_range_sub_one_eq {K M : Type*} [Field K] [Finite K] [AddCommGroup M]
     [Module K M] [Finite M] (f : M →ₗ[K] M) {n k : ℕ} (hM : Module.finrank K M = n)

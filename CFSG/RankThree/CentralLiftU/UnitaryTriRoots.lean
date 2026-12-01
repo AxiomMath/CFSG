@@ -316,7 +316,7 @@ theorem iotaU_uSL_mem (k : Fin r) (t : h.fixedField) :
     obtain ⟨a, b, hab, rfl, rfl, hM⟩ := blockMat_offdiag (pairIdx_injective k) hxy h0
     have hk := k.isLt
     fin_cases a <;> fin_cases b <;> simp_all [pairIdx]
-    all_goals omega
+    omega
 
 theorem coe_iotaU_uSL_apply (k : Fin r) (t : h.fixedField) :
     ((iotaU (ε := ε) h hc hc0 k (uSL t) : GL (HypIndex r ε) K) :
@@ -373,7 +373,7 @@ theorem conj_iotaU_or (hε : ε ≤ 1) {g : hypSU h r ε} {w : Equiv.Perm (Fin r
     · rw [coe_iotaU_uSL] at h0
       obtain ⟨a, b, hab, rfl, rfl, hM⟩ := blockMat_offdiag (pairIdx_injective k) hxy h0
       fin_cases a <;> fin_cases b <;> simp_all [pairIdx]
-      all_goals omega
+      omega
   · right
     intro t
     have hA : fullPos (weylPerm (ε := ε) w (.inl k)) = 2 * r + ε - 1 - j := by
@@ -385,7 +385,7 @@ theorem conj_iotaU_or (hε : ε ≤ 1) {g : hypSU h r ε} {w : Equiv.Perm (Fin r
     · rw [coe_iotaU_vSL] at h0
       obtain ⟨a, b, hab, rfl, rfl, hM⟩ := blockMat_offdiag (pairIdx_injective k) hxy h0
       fin_cases a <;> fin_cases b <;> simp_all [pairIdx]
-      all_goals omega
+      omega
 
 end Iota
 

@@ -48,7 +48,7 @@ theorem mcltf_facts_orthogonalGroup [Finite V] (Q : QuadraticForm (ZMod 2) V)
   have hle : ⁅O, O⁆ ≤ O := Subgroup.commutator_le_self O
   let e : ↥(⁅O, O⁆.subgroupOf O) ≃* ↥⁅O, O⁆ := Subgroup.subgroupOfEquivOfLe hle
   refine mcltf_facts_of_derived_index_two (⁅O, O⁆.subgroupOf O) 1 ?_ e.isSimpleGroup ?_ hidx
-  · rw [derivedSeries_one, mcltf_commutator_subgroupOf_self]
+  · rw [Subgroup.derivedSeries_one, mcltf_commutator_subgroupOf_self]
   · obtain ⟨a, b, hab⟩ := hna
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 

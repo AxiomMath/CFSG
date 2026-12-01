@@ -158,7 +158,8 @@ public theorem normalPSL2_involutionCentralizer_oddFitting_image_le_pslRange
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply hfinj
       rw [map_mul, map_mul, hfl]
-      have hxcomm := Subgroup.mem_centralizer_singleton_iff.mp hx.1
+      have hxcomm : x * f t = f t * x :=
+        (Subgroup.mem_centralizer_singleton_iff.mp hx.1).eq
       simpa [tau] using hxcomm
     exact Subgroup.mem_map.mpr ⟨(l : R), hlC, hfl⟩
   obtain ⟨T, s, hTcyc, htT, hsI, hsT, hsInv, hCT, hTeven, hTcard⟩ :=
@@ -197,9 +198,9 @@ public theorem normalPSL2_involutionCentralizer_oddFitting_image_le_pslRange
       calc
         (⟨x, hx⟩ : U) * (⟨tau, htauU⟩ : U) = a ^ m * a ^ n := by
           simp [hm, hn]
-        _ = a ^ (m + n) := by rw [zpow_add]
+        _ = a ^ (m + n) := by rw [zpow_add a]
         _ = a ^ (n + m) := by rw [add_comm]
-        _ = a ^ n * a ^ m := by rw [zpow_add]
+        _ = a ^ n * a ^ m := by rw [zpow_add a]
         _ = (⟨tau, htauU⟩ : U) * (⟨x, hx⟩ : U) := by
           simp [← hn, ← hm]
     exact congrArg Subtype.val hc
@@ -236,12 +237,12 @@ public theorem normalPSL2_involutionCentralizer_oddFitting_image_le_pslRange
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨v, hv, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have hvcomm : v * tauP = tauP * v := by
-        rw [← Subgroup.mem_centralizer_singleton_iff]
-        rw [hCT]
-        exact (show T ≤ T ⊔ Subgroup.zpowers s from le_sup_left) hv
+      have hvcomm : v * tauP = tauP * v :=
+        (show Commute v tauP from by
+          rw [← Subgroup.mem_centralizer_singleton_iff, hCT]
+          exact (show T ≤ T ⊔ Subgroup.zpowers s from le_sup_left) hv).eq
       have h := congrArg alphaP hvcomm
-      simpa [map_mul, halpha_t] using h
+      simpa [map_mul, halpha_t, Commute, SemiconjBy] using h
     have hXleT : X ≤ T :=
       cyclic_subgroup_containing_involution_le_reflected_torus
         htauPinv T s hTcyc htT hsI hsT hsInv hCT hXcyc hXcent htX

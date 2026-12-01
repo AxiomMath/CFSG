@@ -421,11 +421,11 @@ private theorem blockDiagonalData_of_repeated
     have hL : (Φ c * x) (ψ.symm (r, w)) =
         ψ.symm (xR r, CFSG.RankThree.CentralCover.piAut K W m (signAut c)
           (fun i => h0 (w i))) := by
-      rw [LinearEquiv.mul_apply, hx_apply_model, hΦ_apply]
+      rw [mul_apply_eq_comp, hx_apply_model, hΦ_apply]
     have hR : (x * Φ c) (ψ.symm (r, w)) =
         ψ.symm (xR r, fun i =>
           h0 ((CFSG.RankThree.CentralCover.piAut K W m (signAut c) w) i)) := by
-      rw [LinearEquiv.mul_apply, hΦ_apply, hx_apply_model]
+      rw [mul_apply_eq_comp, hΦ_apply, hx_apply_model]
     rw [hL, hR]
     congr 1
     refine Prod.ext rfl ?_
@@ -439,7 +439,7 @@ private theorem blockDiagonalData_of_repeated
     refine mem_isometryCentralizer.mpr ⟨fun v => ?_, fun v => ?_⟩
     · exact (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hΦO c)) v
     · have := congrArg (fun e : V ≃ₗ[K] V => e v) (hΦ_comm c)
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
   let σOf (τ : Equiv.Perm (Fin m)) : V ≃ₗ[K] V :=
     CFSG.RankThree.CentralCover.coordAut ψ
       (CFSG.RankThree.CentralCover.permAut K W m τ)
@@ -479,7 +479,7 @@ private theorem blockDiagonalData_of_repeated
     · exact (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
         (CFSG.RankThree.CentralCover.coordAut_permAut_mem hQsum τ)) v
     · have := congrArg (fun e : V ≃ₗ[K] V => e v) (hσOf_comm τ)
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
   have hσOf_conj (τ : Equiv.Perm (Fin m)) (c : Fin m → ℤˣ) :
       σOf τ * Φ c * (σOf τ)⁻¹ = Φ (fun k => c (τ.symm k)) := by
     calc σOf τ * Φ c * (σOf τ)⁻¹
@@ -809,7 +809,7 @@ private theorem blockDiagonalData_of_repeated
         intro i j hij
         have hcomm : dAut i j (s' v) = s' (dAut i j v) := by
           have := congrArg (fun e : V ≃ₗ[K] V => e v) (hcent s' hs' _ (hdAut_mem i j hij))
-          simpa [LinearEquiv.mul_apply] using this.symm
+          simpa [mul_apply_eq_comp] using this.symm
         rw [hcomm, hv i j hij]
     | some i =>
         intro v hv
@@ -818,7 +818,7 @@ private theorem blockDiagonalData_of_repeated
         intro j hji
         have hcomm : dAut i j (s' v) = s' (dAut i j v) := by
           have := congrArg (fun e : V ≃ₗ[K] V => e v) (hcent s' hs' _ (hdAut_mem i j hji.symm))
-          simpa [LinearEquiv.mul_apply] using this.symm
+          simpa [mul_apply_eq_comp] using this.symm
         rw [hcomm, hv j hji, map_neg]
   have hdim_eq : Module.finrank K V = Module.finrank K R + m * Module.finrank K W := by
     rw [LinearEquiv.finrank_eq ψ, Module.finrank_prod, Module.finrank_pi_fintype]

@@ -109,7 +109,7 @@ theorem borel_fixed_vector (hk : Fintype.card k = 4)
     rw [hξ, hw]
   refine ⟨w₁, hw₁ne, fun g hg => ?_⟩
   have ha := borel_a_ne_zero g hg
-  rw [borel_eq_mul g hg ha, map_mul, Module.End.mul_apply, htorus, hw₁fix]
+  rw [borel_eq_mul g hg ha, map_mul, mul_apply_eq_comp, htorus, hw₁fix]
 
 end BorelFixed
 

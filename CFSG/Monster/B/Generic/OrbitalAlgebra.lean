@@ -151,7 +151,7 @@ private lemma mul_invariant [Fintype Ω] {M N : Matrix Ω Ω ℝ}
     (hN : ∀ (g : K) (x y : Ω), N (g • x) (g • y) = N x y) :
     ∀ (g : K) (x y : Ω), (M * N) (g • x) (g • y) = (M * N) x y := by
   intro g x y
-  simp only [mul_apply]
+  simp only [Matrix.mul_apply]
   calc ∑ z, M (g • x) z * N z (g • y) = ∑ z, M (g • x) (g • z) * N (g • z) (g • y) :=
         (Equiv.sum_comp (MulAction.toPerm g) (fun z => M (g • x) z * N z (g • y))).symm
     _ = ∑ z, M x z * N z y := by simp only [hM, hN]
@@ -275,7 +275,7 @@ private lemma trace_mul_orbitalMatrix [Fintype Ω] [IsPretransitive K Ω]
       rw [hE]
     · rw [orbitalMatrix_apply_of_ne h, mul_zero, mul_zero]
   calc (E * orbitalMatrix O).trace = ∑ x, ∑ y, E x y * orbitalMatrix O y x := by
-        simp only [trace, diag, mul_apply]
+        simp only [trace, diag, Matrix.mul_apply]
     _ = ∑ x, E a b * (orbitalValency O x₀ : ℝ) := by
         refine Finset.sum_congr rfl fun x _ => ?_
         simp only [key, ← Finset.mul_sum, sum_orbitalMatrix_row, orbitalValency_eq O x x₀]

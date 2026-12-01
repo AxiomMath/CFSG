@@ -15,6 +15,8 @@ namespace CFSG.Sporadic.Co1Schreier
 
 open ElemThree Matrix CFSG.Sporadic.Mathieu CFSG.Blueprint
 
+open scoped Pointwise
+
 theorem isMono_σ : ∀ i, IsMono (σMat i) ∧ IsMono (σInvMat i) := by decide +kernel
 
 theorem isMono_neg_one : IsMono (-1 : Mat12) ∧ ∀ j, lineMap (-1 : Mat12) j = j := by

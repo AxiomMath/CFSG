@@ -16,7 +16,7 @@ theorem det_symm_eq_one {G : Type*} [Group G] (A : GL (Fin n) K)
     (x : N) : ((e.symm x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
   let ψ : N →* Kˣ := GeneralLinearGroup.det.comp
     ((centralizer ({A} : Set (GL (Fin n) K))).subtype.comp (e.symm.toMonoidHom.comp N.subtype))
-  have h1 : x ∈ ψ.ker := Abelianization.commutator_subset_ker ψ (by simp)
+  have h1 : x ∈ ψ.ker := Group.Abelianization.commutator_le_ker ψ (by simp)
   have h2 : ψ x = 1 := h1
   simpa [ψ] using congrArg Units.val h2
 
@@ -94,8 +94,8 @@ theorem conj_mem_pullSL [N.Normal] {a : SpecialLinearGroup (Fin n) K}
     y * m * y⁻¹ ∈ pullSL A e N := by
   obtain ⟨hm, hmN⟩ := (mem_pullSL e N).mp hm
   have hY : Matrix.SpecialLinearGroup.toGL y ∈ centralizer ({A} : Set (GL (Fin n) K)) := by
-    rw [mem_centralizer_singleton_iff, ← ha, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp hy]
+    rw [mem_centralizer_singleton_iff, ← ha]
+    exact (mem_centralizer_singleton_iff.mp hy).map Matrix.SpecialLinearGroup.toGL
   have hmem : Matrix.SpecialLinearGroup.toGL (y * m * y⁻¹) ∈
       centralizer ({A} : Set (GL (Fin n) K)) := by
     rw [map_mul, map_mul, map_inv]
@@ -105,7 +105,7 @@ theorem conj_mem_pullSL [N.Normal] {a : SpecialLinearGroup (Fin n) K}
     Subtype.ext (by simp)
   refine (mem_pullSL e N).mpr ⟨hmem, ?_⟩
   rw [← hconj, map_mul, map_mul, map_inv]
-  exact Normal.conj_mem inferInstance _ hmN _
+  exact Normal.conj_mem _ hmN _
 
 theorem pullSL_eq_range [Group.IsPerfect N] : pullSL A e N = (liftSL A e N).range := by
   ext m

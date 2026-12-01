@@ -24,15 +24,15 @@ theorem dvd_sub_one_of_pow_dvd_pow_sub_one {p s e : ℕ} [hp : Fact p.Prime] (hp
       have := Nat.dvd_sub hd h1
       rw [Nat.sub_sub_self he] at this
       exact hp.out.one_lt.ne' (Nat.dvd_one.mp this)
-    have hlte := padicValNat.pow_sub_pow (hp.out.odd_of_ne_two hp2) he1 h1 hne
+    have hlte := Nat.multiplicity_pow_sub_pow (hp.out.odd_of_ne_two hp2) he1 h1 hne
       (n := p) hp.out.ne_zero
-    rw [one_pow, padicValNat_self] at hlte
+    rw [one_pow, Nat.Prime.multiplicity_self] at hlte
     have hne0 : e ^ p - 1 ≠ 0 := by
       have : 1 < e ^ p := Nat.one_lt_pow hp.out.ne_zero he1
       omega
-    have hle := (padicValNat_dvd_iff_le hne0).mp h
+    have hle := (multiplicity_dvd_iff_le hne0).mp h
     rw [hlte] at hle
-    exact (padicValNat_dvd_iff_le (by omega)).mpr (by omega)
+    exact (multiplicity_dvd_iff_le (by omega)).mpr (by omega)
   · simp
 
 theorem one_add_pow_modEq (N j : ℕ) : (1 + N) ^ j ≡ 1 + j * N [MOD N ^ 2] := by

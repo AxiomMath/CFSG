@@ -55,7 +55,7 @@ theorem single_vecMul_of_mem_blockSpecialLinear {c : Fin 5}
   funext j
   have h1 : (X : Matrix (Fin 5) (Fin 5) K) c j = (1 : Matrix (Fin 5) (Fin 5) K) c j :=
     hX c j (Or.inl hc)
-  rw [single_vecMul, Pi.smul_apply, Matrix.row_apply, h1, one_apply, Pi.single_apply, smul_eq_mul]
+  rw [single_vecMul, Pi.smul_apply, Matrix.row_apply, h1, Matrix.one_apply, Pi.single_apply, smul_eq_mul]
   by_cases hj : j = c
   · subst hj
     simp
@@ -231,7 +231,7 @@ theorem exists_leviStab_le_normalizer (hset : SeitzSetting G L) {K : Type} [Fiel
           vecMul_one]
       have h5 := congrFun h4 i
       rw [single_one_vecMul, Matrix.row_apply] at h5
-      rw [h3, h5, Pi.single_apply, one_apply]
+      rw [h3, h5, Pi.single_apply, Matrix.one_apply]
     obtain ⟨A, hA, r, hAr⟩ := exists_mem_blockSpecialLinear_mul_pointRadElem hrow
     have hmem : e ⟨d⁻¹ * x * d, hyL⟩ ∈ pointRadical (K := K) c ⊔
         blockSL (K := K) ({c}ᶜ : Finset (Fin 5)) := by

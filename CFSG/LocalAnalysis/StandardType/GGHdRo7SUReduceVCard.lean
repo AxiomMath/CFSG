@@ -11,7 +11,7 @@ open CFSG.StandardType.HdRo7C
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem hdRo7SUReduceVAux_card_le {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [Fact (Nat.Prime 3)] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
+    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
     (H A : Subgroup (V ≃ₗ[ZMod 3] V)) (hP3 : SUStabCardLeaf) (hN : SUNormalizerLeaf)
     (hD : SULinData 3 m V b H A) :
     Nat.card H ≤ 2 * 3 ^ m * (m + 1).factorial := by

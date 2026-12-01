@@ -62,7 +62,6 @@ theorem twoLocalWhen_E8
     let θ : K ≃* adjointGroup Tag.E8 F := e.trans
       ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
         QuotientGroup.quotientBot)
-    have : Fintype (WeylGroup .E8) := Fintype.ofFinite _
     obtain ⟨r, hr, hrdvd, hrq, hrN⟩ :=
       OLExc.exists_ppd_prime_not_dvd_normalizer .E8 hf hf₀ hFcard θ hp
       (by norm_num) (fun h => by omega) hpe

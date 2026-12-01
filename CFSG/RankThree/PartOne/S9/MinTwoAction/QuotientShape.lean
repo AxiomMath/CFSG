@@ -19,17 +19,17 @@ section Extraspecial
 theorem exists_card_eq_pow_extraspecial {S : Type*} [Group S] [Finite S]
     (hS : IsExtraspecialPGroup 2 S) : ∃ n : ℕ, 1 ≤ n ∧ Nat.card S = 2 ^ (1 + 2 * n) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Module (ZMod 2) (Additive (Abelianization S)) :=
+  have : Module (ZMod 2) (Additive (Group.Abelianization S)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hS
   obtain ⟨ε⟩ := CFSG.OddSolvableUnitary.nonempty_center_mulEquiv (D := S) (r := 2) hS.2.2.2
   obtain ⟨B, hBa, hBn, -⟩ := CFSG.OddSolvableUnitary.exists_commForm hS.2.1.symm ε
-  have : Finite (Additive (Abelianization S)) :=
-    Finite.of_surjective (fun x : S => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization S)) :=
+    Finite.of_surjective (fun x : S => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod 2) (Additive (Abelianization S)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization S)) := Module.Finite.of_finite
   obtain ⟨a, ha⟩ := LinearMap.BilinForm.IsAlt.even_finrank (K := ZMod 2) hBa hBn
-  have hab : Nat.card (Abelianization S) = 2 ^ (2 * a) := by
-    have : Nat.card (Additive (Abelianization S)) = 2 ^ (a + a) := by
+  have hab : Nat.card (Group.Abelianization S) = 2 ^ (2 * a) := by
+    have : Nat.card (Additive (Group.Abelianization S)) = 2 ^ (a + a) := by
       rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod, ha]
     rw [← two_mul] at this
     exact this

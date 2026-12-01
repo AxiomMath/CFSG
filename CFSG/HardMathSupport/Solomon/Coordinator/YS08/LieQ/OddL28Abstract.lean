@@ -17,8 +17,8 @@ theorem card_sylow_three_of_card_504 (hcard : Nat.card G = 504) (T : Sylow 3 G) 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Sylow.card_eq_multiplicity, hcard]
   have h : (504 : ℕ) = 3 ^ 2 * 56 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_three, h, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.factorization_def _ Nat.prime_three, h, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
 omit [Finite G] in
@@ -53,6 +53,7 @@ theorem exists_sylow_three_centralizer (hcard : Nat.card G = 504)
     Subgroup.eq_of_le_of_card_ge hCT (by rw [hTcard, hCcard])
   have hCmem : ∀ x : G, x ∈ C ↔ x * y = y * x := fun x => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_iff_eq x y
   obtain ⟨T'', hUT''⟩ := hU.exists_le_sylow
   have hT''card := card_sylow_three_of_card_504 hcard T''
   have hcomm'' := (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3)

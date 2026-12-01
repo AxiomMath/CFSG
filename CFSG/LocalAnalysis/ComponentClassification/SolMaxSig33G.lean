@@ -128,8 +128,8 @@ theorem exists_involution_centralizer_disjoint [Finite X] {J : Subgroup X} {n : 
       have h1 : x = (⟨y, hyK.1⟩ : ↥N) ^ k := Subtype.ext (by
         rw [Subgroup.coe_zpow]
         exact hk.symm)
-      rw [h1, map_zpow, hρ.eq_one_of_mem_coreActionKernel (by omega) hyK, one_zpow, one_mul,
-        mul_one]
+      rw [h1, map_zpow, hρ.eq_one_of_mem_coreActionKernel (by omega) hyK, one_zpow]
+      exact Commute.one_left σ
     intro x hx
     rw [mem_subgroupOf] at hx
     have h1 : B.subgroupOf N = E.subgroupOf N ⊔ (zpowers y).subgroupOf N := by

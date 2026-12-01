@@ -57,14 +57,14 @@ theorem isQuasisimple_of_rankOne_subgroup {D B U : Subgroup Γ} {n : Γ} (hn : n
     rw [h, Subgroup.mem_bot] at this
     exact hu₀1 (congrArg Subtype.val this)
 
-theorem isPerfect_commutator_of_le {S : Subgroup Γ} (hS : S ≤ derivedSeries Γ 2)
+theorem isPerfect_commutator_of_le {S : Subgroup Γ} (hS : S ≤ Subgroup.derivedSeries Γ 2)
     (hX : commutator Γ ≤ Subgroup.normalClosure (S : Set Γ)) : Group.IsPerfect (commutator Γ) := by
   rw [Subgroup.isPerfect_iff]
   refine le_antisymm (Subgroup.commutator_le_left _ _) ?_
-  have h2 : Subgroup.normalClosure (S : Set Γ) ≤ derivedSeries Γ 2 :=
+  have h2 : Subgroup.normalClosure (S : Set Γ) ≤ Subgroup.derivedSeries Γ 2 :=
     Subgroup.normalClosure_le_normal hS
   have := hX.trans h2
-  rwa [derivedSeries_succ, derivedSeries_one] at this
+  rwa [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one] at this
 
 theorem bruhat_of_le {B S A D : Subgroup Γ} {n n' a₀ : Γ}
     (hbruhat : ∀ g, g ∈ B ∨ ∃ b₁ ∈ B, ∃ b₂ ∈ B, g = b₁ * n * b₂) (hSD : S ≤ D) (hSB : S ≤ B)

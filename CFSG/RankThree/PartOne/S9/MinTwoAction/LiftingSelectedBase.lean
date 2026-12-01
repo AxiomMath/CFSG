@@ -447,7 +447,7 @@ theorem scalar_conclusions {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq5 : q ≠
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, hρb, map_smul, ih, smul_smul, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, hρb, map_smul, ih, smul_smul, pow_succ]
       ring_nf
   have hcp : (c : ZMod q) ^ 5 = 1 := by
     have hT : ρ bE ^ 5 = 1 := by rw [← map_pow, hbE5, map_one]
@@ -455,7 +455,7 @@ theorem scalar_conclusions {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq5 : q ≠
       Module.nontrivial_of_finrank_pos (R := ZMod q) (by rw [hdim]; norm_num)
     obtain ⟨v, hv⟩ := exists_ne (0 : Additive (↥D ⧸ frattini ↥D))
     have h1 := hpow 5 v
-    rw [hT, Module.End.one_apply] at h1
+    rw [hT, one_apply_eq_self] at h1
     exact smul_left_injective (ZMod q) hv (by simpa using h1.symm)
   have hqmod : q % 5 = 1 := by
     have hc0 : (c : ZMod q) ≠ 0 := c.ne_zero

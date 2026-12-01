@@ -34,7 +34,7 @@ theorem autMAt_of_d2HeisLocalAt {i : TauCeti.CFSGIndex} {p : ℕ} [Fact p.Prime]
   autMAt_of_pRank_le_one p
     (KFTwo.isSolvable_and_pRank_three_self_le_one_of_d2HeisLocalAt hp H hO hN e).2
 
-theorem autMAt_of_d2TorusLocalAt {i : TauCeti.CFSGIndex} [Fact (Nat.Prime 5)]
+theorem autMAt_of_d2TorusLocalAt {i : TauCeti.CFSGIndex}
     (H : CFSG.AGLEmbeddingD2.D2TorusLocalAt i fun q => q = 5)
     {X : Type} [Group X] [Finite X] (hO : CFSG.pPrimeCore 5 X = ⊥) {N : Subgroup X}
     (hN : CFSG.RankThree.PartOne.IsStronglyPEmbedded 5 N)

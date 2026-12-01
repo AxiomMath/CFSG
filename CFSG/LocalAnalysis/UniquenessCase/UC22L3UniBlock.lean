@@ -63,7 +63,7 @@ abbrev C : Subgroup (MulAut (primeFormP h 𝟙)) :=
 theorem conjHom_mem_C {A : primeFormUnitary h 𝟙} (hA : A ∈ CenU h) :
     primeFormConjHom h 𝟙 A ∈ C h := by
   refine Subgroup.mem_inf.2 ⟨⟨A, rfl⟩, ?_⟩
-  rw [mem_centralizer_singleton_iff, e_sq, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, e_sq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact mem_centralizer_singleton_iff.1 hA
@@ -134,8 +134,8 @@ theorem rho_piC (h2 : (2 : F) ≠ 0) (A : ↥(CenU h)) :
 theorem Kb_le (hq : Odd (p ^ f)) : Kb h hq ≤ C h := by
   rintro _ ⟨x, hx, rfl⟩
   refine Subgroup.mem_inf.2 ⟨I_le_P h ⟨x, rfl⟩, ?_⟩
-  rw [mem_centralizer_singleton_iff, e, ← map_pow, ← QuotientGroup.mk_pow, ← map_mul,
-    ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, e, ← map_pow, ← QuotientGroup.mk_pow,
+    ← map_mul, ← map_mul]
   have hxC := Uni.levS_le_centralizer (θ := proj h) hq hx
   rw [mem_centralizer_singleton_iff, proj_dU] at hxC
   exact congrArg MulAut.conj hxC

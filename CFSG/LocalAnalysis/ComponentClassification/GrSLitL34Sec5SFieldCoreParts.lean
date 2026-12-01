@@ -148,22 +148,22 @@ theorem finrank_ker_conj_sub_one {k V : Type*} [Field k] [AddCommGroup V] [Modul
   have hmap : (LinearMap.ker (ρ x - 1)).map (eg : V →ₗ[k] V) =
       LinearMap.ker (ρ (g * x * g⁻¹) - 1) := by
     ext v
-    simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [Submodule.mem_map, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero]
     constructor
     · rintro ⟨w, hw, rfl⟩
       change ρ (g * x * g⁻¹) (ρ g w) = ρ g w
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ← Module.End.mul_apply
-        (ρ g⁻¹), ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply, hw]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp
+        (ρ g⁻¹), ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self, hw]
     · intro hv
       refine ⟨ρ g⁻¹ v, ?_, ?_⟩
       · have := congrArg (ρ g⁻¹) hv
-        rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-          ← Module.End.mul_apply (ρ g⁻¹) (ρ g), ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] at this
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          ← mul_apply_eq_comp (ρ g⁻¹) (ρ g), ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] at this
         exact this
       · change ρ g (ρ g⁻¹ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   rw [← hmap, LinearEquiv.finrank_map_eq]
 
 theorem l3TwoPowChiefFixedPoints_of_griess (hGA : Open.GriessAllModelsStatement) :
@@ -285,7 +285,8 @@ theorem l3TwoPowChiefFixedPoints_of_griess (hGA : Open.GriessAllModelsStatement)
     rw [hcard]
     have hne0 : Nat.card ↥(⁅U, (⊤ : Subgroup ↥P)⁆ ⊓ centralizer ({e} : Set ↥P)) ≠ 0 :=
       Nat.card_pos.ne'
-    have hv := (padicValNat_dvd_iff_le hne0).mp hcnt
+    have hv := (multiplicity_dvd_iff_le hne0).mp hcnt
+    rw [← Nat.padicValNat_def] at hv
     rw [hE₂card] at hA
     have h2 : 2 ^ (2 * m) / 2 = 2 ^ (2 * m - 1) := by
       rw [show 2 * m = (2 * m - 1) + 1 by omega, pow_succ, Nat.mul_div_cancel _ (by norm_num)]
@@ -564,7 +565,11 @@ theorem l34FieldCoreOfSignalizer_of_parts
   have hne1 : N1.relIndex (N0 ⊓ Y) ≠ 0 := fun h => hY0 (by rw [hY, h, zero_mul])
   have hne0 : N0.relIndex Y ≠ 0 := fun h => hY0 (by rw [hY, h, mul_zero])
   have hval : padicValNat p (Nat.card Y) ≤ 6 * (3 * m + 4) := by
-    rw [hY, padicValNat.mul hne1 hne0]
+    have hmul : padicValNat p (N1.relIndex (N0 ⊓ Y) * N0.relIndex Y) =
+        padicValNat p (N1.relIndex (N0 ⊓ Y)) + padicValNat p (N0.relIndex Y) := by
+      simp only [Nat.padicValNat_def]
+      rw [Nat.multiplicity_mul hne1 hne0]
+    rw [hY, hmul]
     have := hmono u
     have := hmono (t * u)
     omega

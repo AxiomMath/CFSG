@@ -112,7 +112,7 @@ theorem odd_card_centralizer_Xsub (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
     intro x hx v
     have hsplit : rhoLin S (ρ * ρ) v - v =
         (rhoLin S (ρ * r * ρ⁻¹) (rhoLin S r v) - rhoLin S r v) + (rhoLin S r v - v) := by
-      rw [hρρ, rhoLin_mul, LinearEquiv.mul_apply]
+      rw [hρρ, rhoLin_mul, mul_apply_eq_comp]
       abel
     rw [hsplit, map_add,
       hfixT _ hr'C hr'r' x hx _ (sub_mem_commSpace (rhoLin S (ρ * r * ρ⁻¹)) (rhoLin S r v)),
@@ -143,7 +143,7 @@ theorem odd_card_centralizer_Xsub (S : Setting z E F) {a : G} {w : ℕ} (h : Sec
       _ = ρ := by rw [hρ3, one_mul]
   have hpqs : aVec S h.mem_Q = rhoLin S (ρ * ρ) (rhoLin S (ρ * ρ) (aVec S h.mem_Q)) -
       rhoLin S (ρ * ρ) (aVec S h.mem_Q) := by
-    rw [← LinearEquiv.mul_apply, ← rhoLin_mul, hρ4, sub_eq_add_vec (ZMod 2)]
+    rw [← mul_apply_eq_comp, ← rhoLin_mul, hρ4, sub_eq_add_vec (ZMod 2)]
     rw [add_assoc] at hsum
     exact (eq_neg_of_add_eq_zero_left hsum).trans (neg_vec_eq (ZMod 2) _)
   obtain ⟨x, hx, hxa⟩ := exists_rhoLin_aVec_ne S h h217 h3 hα hpsu

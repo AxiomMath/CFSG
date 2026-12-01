@@ -71,7 +71,7 @@ theorem secTrivial_trans {ρ : Representation (ZMod 2) G W} {K : Subgroup G} (hK
     have h2 : ρ g (ρ h v - v) - (ρ h v - v) ∈ Z₀ := h₀ g hg _ h1
     have e : ρ (g * h) v - v =
         (ρ g v - v) + (ρ h v - v) + (ρ g (ρ h v - v) - (ρ h v - v)) := by
-      simp only [map_mul, Module.End.mul_apply, map_sub]; abel
+      simp only [map_mul, mul_apply_eq_comp, map_sub]; abel
     rw [e, Submodule.Quotient.mk_add, Submodule.Quotient.mk_add,
       (Submodule.Quotient.mk_eq_zero Z₀).2 h2, add_zero]
   have hinv : ∀ g ∈ K, ∀ v ∈ Z₂,
@@ -80,7 +80,7 @@ theorem secTrivial_trans {ρ : Representation (ZMod 2) G W} {K : Subgroup G} (hK
     intro g hg v hv
     have := hmul g hg g⁻¹ (K.inv_mem hg) v hv
     rw [mul_inv_cancel, map_one] at this
-    simp only [Module.End.one_apply, sub_self, Submodule.Quotient.mk_zero] at this
+    simp only [one_apply_eq_self, sub_self, Submodule.Quotient.mk_zero] at this
     exact eq_neg_of_add_eq_zero_right this.symm
   let S : Subgroup G :=
     { carrier := {g | g ∈ K ∧ ∀ v ∈ Z₂, (Submodule.Quotient.mk (ρ g v - v) : W ⧸ Z₀) = 0}

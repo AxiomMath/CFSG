@@ -80,7 +80,7 @@ private theorem mem_supportedBlock_of_weightOne_aux (hQ : (QuadraticMap.polarBil
   · exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
       (orthDerived_le_orthogonalGroup (e i).2) v
   · have hv := congrFun (congrArg (fun z : V ≃ₗ[F] V => (z : V → V)) hcomm) v
-    simpa only [LinearEquiv.mul_apply] using hv
+    simpa only [mul_apply_eq_comp] using hv
 
 theorem mem_supportedFixedDerived_of_weightOne (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     {n : ℕ} (hdim : Module.finrank F V = 2 * n) (hn : 4 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)

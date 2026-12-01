@@ -15,7 +15,7 @@ section Helpers
 
 private theorem irreducible_X_pow_three_sub_C {K : Type*} [Field K] {c : K}
     (hc : ∀ d : K, d ^ 3 ≠ c) : Irreducible (X ^ 3 - C c : K[X]) := by
-  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C c
   refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
     fun μ hμ => ?_
   rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ
@@ -46,7 +46,7 @@ private theorem coe_aeval_restrict_apply {K M : Type*} [Field K] [AddCommGroup M
   | add p q hp hq => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
       Submodule.coe_add, hp, hq]
   | monomial n a =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, Module.End.pow_restrict,
       Submodule.coe_smul, LinearMap.restrict_apply]
 
@@ -68,7 +68,7 @@ theorem three_dvd_finrank_of_invariant {M : Module.End K V} {l : K} (hl : ∀ c 
     rw [coe_aeval_restrict_apply, hMpoly]
     simp
   have hdvd := natDegree_dvd_finrank_of_aeval_eq_zero hirr (M.restrict hW) hT
-  have hdeg : (X ^ 3 - C l : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg : (X ^ 3 - C l : K[X]).natDegree = 3 := natDegree_X_pow_sub_C l
   rwa [hdeg] at hdvd
 
 end Invariant
@@ -156,7 +156,7 @@ theorem false_of_cyclic_partner {M g X : GL (Fin 6) K} {l ζ : Kˣ} (hl : ∀ c 
       rw [map_sub, aeval_X, aeval_C, Algebra.algebraMap_eq_smul_one]
     rw [Module.End.eigenspace_def, h]
   have hgML_apply : ∀ v : Fin 6 → K, gL (ML v) = ML (gL v) := fun v => by
-    rw [← Module.End.mul_apply, hgML, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hgML, mul_apply_eq_comp]
   have h3V1 : 3 ∣ Module.finrank K (gL.eigenspace (1 : K)) := by
     refine three_dvd_finrank_of_invariant (M := ML) (l := (l : K)) ?_ hM_lin
       (gL.eigenspace (1 : K)) ?_
@@ -262,7 +262,7 @@ theorem false_of_cyclic_partner {M g X : GL (Fin 6) K} {l ζ : Kˣ} (hl : ∀ c 
   have hXgL_apply : ∀ v : Fin 6 → K, XL (gL v) = (ζ : K) • gL (XL v) := by
     intro v
     have h := congrArg (fun f : Module.End K (Fin 6 → K) => f v) hXgL
-    simpa [Module.End.mul_apply, Module.algebraMap_end_apply] using h
+    simpa [mul_apply_eq_comp, Module.algebraMap_end_apply] using h
   have hgL_XL : ∀ v : Fin 6 → K, gL (XL v) = (ζ : K)⁻¹ • XL (gL v) := by
     intro v
     rw [hXgL_apply v, smul_smul, inv_mul_cancel₀ hζne0K, one_smul]

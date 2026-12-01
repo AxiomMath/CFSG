@@ -30,10 +30,10 @@ lemma adj_pow (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2) (g : V ≃ₗ[ZMod 
     intro x y
     have hL : ((g.symm : V →ₗ[ZMod 2] V) ^ (n + 1)) x
         = (g.symm : V →ₗ[ZMod 2] V) (((g.symm : V →ₗ[ZMod 2] V) ^ n) x) := by
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
     have hR : ((g : V →ₗ[ZMod 2] V) ^ (n + 1)) y
         = ((g : V →ₗ[ZMod 2] V) ^ n) ((g : V →ₗ[ZMod 2] V) y) := by
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
     rw [hL, hR, adj_step B g hgB, ih]
 
 lemma adj_aeval (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2) (g : V ≃ₗ[ZMod 2] V)
@@ -44,7 +44,7 @@ lemma adj_aeval (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2) (g : V ≃ₗ[ZMo
   | add p q hp hq =>
     simp only [map_add, LinearMap.add_apply, hp, hq, map_add]
   | monomial n a =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, map_smul, map_smul,
       LinearMap.smul_apply, adj_pow B g hgB n]
 
@@ -298,7 +298,7 @@ lemma linearEquiv_pow_apply (g : V ≃ₗ[ZMod 2] V) (n : ℕ) (v : V) :
   induction n generalizing v with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, pow_succ, Module.End.mul_apply]
+    rw [pow_succ, pow_succ, mul_apply_eq_comp]
     exact ih (g v)
 
 theorem orderOf_ne_fifteen [FiniteDimensional (ZMod 2) V] (hfin : Module.finrank (ZMod 2) V = 4)

@@ -28,7 +28,7 @@ theorem sec415b_conj_le_normalClosure (A : Subgroup G) (g : G) :
     conjSubgroup g A ≤ Subgroup.normalClosure (A : Set G) := by
   intro x hx
   rw [mem_conjSubgroup] at hx
-  have h := Subgroup.Normal.conj_mem inferInstance _
+  have h := (Subgroup.normalClosure_normal (s := (A : Set G))).conj_mem _
     (Subgroup.subset_normalClosure (s := (A : Set G)) hx) g
   rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h
 

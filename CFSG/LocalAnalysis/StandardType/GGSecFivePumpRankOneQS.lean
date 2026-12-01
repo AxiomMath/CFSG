@@ -83,7 +83,7 @@ theorem ggRankOneIn_isQuasisimple_of_kgPos
   have hlevi : ggRankOneIn X Bs ((ε ((coxeterMatrix (ggU t n f).D.isFiniteType).simple i) :
       ↥(ggAutomizer X Bs)) : MulAut ↥Bs) = (ggRootLevi (ggU t n f).D (Pi.single i 1)).map ψ := by
     have h := hεlevi 1 i
-    simp only [one_mul, inv_one, mul_one, map_one, Module.End.one_apply] at h
+    simp only [one_mul, inv_one, mul_one, map_one, one_apply_eq_self] at h
     exact h
   have hr' : ((ε w : ↥(ggAutomizer X Bs)) : MulAut ↥Bs) *
       ((ε ((coxeterMatrix (ggU t n f).D.isFiniteType).simple i) : ↥(ggAutomizer X Bs)) :

@@ -31,7 +31,7 @@ theorem exists_rotation_group [FiniteDimensional (ZMod 2) V] (hQ : (polarBilin Q
       ∃ t : ℕ, 5 ≤ t ∧ Nat.card Y = 3 ^ t := by
   have hx3' : ∀ v, x (x (x v)) = v := fun v => by
     have h := congrArg (fun g : V ≃ₗ[ZMod 2] V => g v) hx3
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   obtain ⟨Ps, hpw, hcomm, hcases⟩ := exists_pairs_commuting hQ hx hx3' hdim
   have h5 : 5 ≤ Ps.length := by
     rcases hcases with h | ⟨h, e, he0, heQ, heP⟩

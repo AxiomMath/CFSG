@@ -15,7 +15,7 @@ private theorem transvection_pow_apply_two {t : U ≃ₗ[ZMod p] U} {u : U}
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, htu]
+    rw [pow_succ', mul_apply_eq_comp, ih, htu]
     simp only [map_add, map_smul, hψu, smul_zero, add_zero]
     module
 
@@ -145,12 +145,12 @@ private theorem mul_self_eq_neg_of_actions {x y : U ≃ₗ[ZMod p] U} {u u' : U}
   let z : U ≃ₗ[ZMod p] U := x * y * x
   have hzu : z u = -u' := by
     change (x * y * x) u = -u'
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxu, hyu]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hxu, hyu]
     rw [map_sub, hxu, hxu']
     abel
   have hzu' : z u' = u := by
     change (x * y * x) u' = u
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxu']
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hxu']
     rw [map_add, hyu', hyu]
     rw [show u' + (u - u') = u by abel, hxu]
   have hz : z * z = (LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) := by
@@ -158,9 +158,9 @@ private theorem mul_self_eq_neg_of_actions {x y : U ≃ₗ[ZMod p] U} {u u' : U}
     intro i
     fin_cases i
     · show (z * z) (b 0) = (LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) (b 0)
-      rw [hb0, LinearEquiv.mul_apply, hzu, map_neg, hzu', LinearEquiv.neg_apply]
+      rw [hb0, mul_apply_eq_comp, hzu, map_neg, hzu', LinearEquiv.neg_apply]
     · show (z * z) (b 1) = (LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) (b 1)
-      rw [hb1, LinearEquiv.mul_apply, hzu', hzu, LinearEquiv.neg_apply]
+      rw [hb1, mul_apply_eq_comp, hzu', hzu, LinearEquiv.neg_apply]
   simpa only [z] using hz
 
 private theorem exists_z_mul_self_eq_neg_one [Module.Finite (ZMod p) U]

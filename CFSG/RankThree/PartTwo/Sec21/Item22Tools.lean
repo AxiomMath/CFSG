@@ -18,11 +18,12 @@ variable {G : Type} [Group G]
 theorem subsingleton_of_isPerfect_of_isSolvable {X : Type*} [Group X] (hp : Group.IsPerfect X)
     (hs : Group.IsSolvable X) : Subsingleton X := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have htop : ∀ k : ℕ, derivedSeries X k = ⊤ := by
+  have htop : ∀ k : ℕ, Subgroup.derivedSeries X k = ⊤ := by
     intro k
     induction k with
-    | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hp.commutator_eq_top]
+    | zero => exact Subgroup.derivedSeries_zero X
+    | succ k ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hp.commutator_eq_top]
   rw [htop n] at hn
   exact ⟨fun a b => by
     have ha : a ∈ (⊤ : Subgroup X) := Subgroup.mem_top a

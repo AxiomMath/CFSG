@@ -126,7 +126,8 @@ theorem isCyclic_center_sylow (hN : Nat.card F % 3 = 1) {X : Type} [Group X] [Fi
   obtain ⟨φ⟩ := K421RProof.sylow_statedSp hN (P.mapSurjective (f := ε.toMonoidHom) ε.surjective)
   have hk : 1 ≤ padicValNat 3 (Nat.card F - 1) := by
     have hpos : 1 < Nat.card F := Finite.one_lt_card
-    exact one_le_padicValNat_of_dvd (by omega) (by omega)
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) (by omega)
   exact K421SpWrProof.isCyclic_center_of_mulEquiv
     ((Subgroup.equivMapOfInjective (P : Subgroup X) ε.toMonoidHom ε.injective).trans φ)
     (K421SpWrProof.isCyclic_center_wreath_zmod hk)
@@ -139,7 +140,8 @@ theorem three_le_pRank_sylow (hN : Nat.card F % 3 = 1) {X : Type} [Group X] [Fin
   obtain ⟨φ⟩ := K421RProof.sylow_statedSp hN (P.mapSurjective (f := ε.toMonoidHom) ε.surjective)
   have hk : 1 ≤ padicValNat 3 (Nat.card F - 1) := by
     have hpos : 1 < Nat.card F := Finite.one_lt_card
-    exact one_le_padicValNat_of_dvd (by omega) (by omega)
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) (by omega)
   exact K421SpWrProof.three_le_pRank_of_mulEquiv_wreath_zmod hk
     ((Subgroup.equivMapOfInjective (P : Subgroup X) ε.toMonoidHom ε.injective).trans φ)
 

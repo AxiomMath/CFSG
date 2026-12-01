@@ -185,7 +185,7 @@ theorem false_of_spinOdd (hI : C3Inputs) (h58 : Harris82Lemma58b) [IsSimpleGroup
     exact mem_map_of_mem Lh.subtype (mem_of_map_center_eq_zpowers hc₁))
   have huzz : u * z ∈ centralizer ({z} : Set G) := mul_mem huz hzH
   have huzu : u * z ∈ centralizer ({u} : Set G) := by
-    rw [mem_centralizer_singleton_iff, mul_assoc, ← hcomm, ← mul_assoc]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, ← hcomm, ← mul_assoc]
   have huz2 : orderOf (u * z) = 2 := orderOf_mul_of_commute hu hz hcomm hzu
   have huzK₂ : u * z ∈ K₂ := hK₂mem (u * z) huzz huzu ⟨1, by rw [pow_one]; exact huz2⟩ (by
     have hprod : (QuotientGroup.mk ⟨u * z, huzz⟩ : MBar z) =

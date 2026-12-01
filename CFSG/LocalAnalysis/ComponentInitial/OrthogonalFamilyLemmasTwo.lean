@@ -120,7 +120,7 @@ theorem orthogonal_coordinate_singular_lines {P₁ P₂ : HypPair Q} (h : P₁.O
   ·
     refine ⟨orthHypWeyl Q P₁ P₂ 1 * orthHypWeyl Q P₁ (hypPairSwap P₂) 1,
       Subgroup.mul_mem _ hw hw', ?_⟩
-    rw [hmap, LinearEquiv.mul_apply, we₁']
+    rw [hmap, mul_apply_eq_comp, we₁']
     change Submodule.span K {orthHypWeyl Q P₁ P₂ 1 (-(1 : K)⁻¹ • P₂.f)} = _
     rw [map_smul, wf₂, smul_smul, span_singleton_smul_of_ne_zero (by simp)]
   · exact ⟨orthHypWeyl Q P₁ P₂ 1, hw, by rw [hmap, we₁, span_singleton_smul_of_ne_zero hneg]⟩
@@ -276,7 +276,7 @@ theorem orthogonal_reflection_vector_correction (hK : ringChar K ≠ 2) {x y : V
         rw [map_neg, reflect_apply hxa, polar_self_eq_two_mul, mul_div_assoc, div_self hxa]
         module
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
-        LinearEquiv.mul_apply, h1, h2']
+        mul_apply_eq_comp, h1, h2']
   ·
     refine ⟨[x - y], by simp, ?_, ?_⟩
     · intro v hv

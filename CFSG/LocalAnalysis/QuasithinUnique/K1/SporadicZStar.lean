@@ -90,7 +90,7 @@ theorem eq_bot_of_stronglyClosed_complement {K : Type} [Group K] [Finite K]
     have h4 : (j⁻¹ * z * j) * z⁻¹ ∈ J := by
       have : (j⁻¹ * z * j) * z⁻¹ = j⁻¹ * (z * j * z⁻¹) := by group
       rw [this]
-      exact J.mul_mem (J.inv_mem hj) (Subgroup.Normal.conj_mem inferInstance j hj z)
+      exact J.mul_mem (J.inv_mem hj) ((inferInstance : J.Normal).conj_mem j hj z)
     have h5 : (j⁻¹ * z * j) * z⁻¹ ∈ B ⊓ J := ⟨h3, h4⟩
     rw [hBJ, Subgroup.mem_bot, mul_inv_eq_one] at h5
     have h6 : (j * r)⁻¹ * z * (j * r) = r⁻¹ * (j⁻¹ * z * j) * r := by group
@@ -163,7 +163,7 @@ theorem eq_bot_of_stronglyClosed_complement {K : Type} [Group K] [Finite K]
     have h2 : j * z * j⁻¹ * z⁻¹ ∈ J := by
       have : j * z * j⁻¹ * z⁻¹ = j * (z * j⁻¹ * z⁻¹) := by group
       rw [this]
-      exact J.mul_mem hj (Subgroup.Normal.conj_mem inferInstance j⁻¹ (J.inv_mem hj) z)
+      exact J.mul_mem hj ((inferInstance : J.Normal).conj_mem j⁻¹ (J.inv_mem hj) z)
     have h3 : j * z * j⁻¹ * z⁻¹ ∈ NK ⊓ J := ⟨h1, h2⟩
     rw [hMbot, Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h3
     exact h3.symm

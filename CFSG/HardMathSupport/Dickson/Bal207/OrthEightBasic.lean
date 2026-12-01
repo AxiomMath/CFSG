@@ -69,7 +69,7 @@ theorem exists_algebraMap_eq_of_pow_eight {E : Type*} [Field E] [Algebra K E]
   have hroots : S.val ⊆ (X ^ 8 - X : E[X]).roots := by
     intro z hz
     have hz' : z ∈ S := Finset.mem_val.mp hz
-    rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero E (by norm_num : 1 < 8)),
+    rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero (R := E) (n := 8) (by norm_num : 1 < 8)),
       IsRoot, eval_sub, eval_pow, eval_X, sub_eq_zero]
     rw [hS, Finset.mem_insert, Finset.mem_image] at hz'
     rcases hz' with rfl | ⟨l, -, rfl⟩
@@ -79,7 +79,7 @@ theorem exists_algebraMap_eq_of_pow_eight {E : Type*} [Field E] [Algebra K E]
         rwa [← Nat.card_eq_fintype_card, hK] at this
       rw [← map_pow, hl]
   have := Polynomial.card_le_degree_of_subset_roots hroots
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq E (by norm_num : 1 < 8), hcard] at this
+  rw [Polynomial.natDegree_X_pow_sub_X (R := E) (n := 8) (by norm_num : 1 < 8), hcard] at this
   omega
 
 omit [Finite K] in
@@ -301,7 +301,7 @@ theorem fixes_cyc3 (hK : Nat.card K = 8) (hx : OddOrderIsometry Q 3 x) {G : V �
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', LinearEquiv.mul_apply, ih w, pow_succ', mul_smul, hc]
+      rw [pow_succ', mul_apply_eq_comp, ih w, pow_succ', mul_smul, hc]
   obtain ⟨w₀, hw₀, hw₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hw₀' : (⟨w₀, hw₀⟩ : Vh) ≠ 0 := fun h0 => hw₀0 (congrArg Subtype.val h0)
   have hck : c ^ k = 1 := by

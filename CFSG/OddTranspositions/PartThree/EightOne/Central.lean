@@ -143,10 +143,10 @@ theorem eq_mul_of_mk_eq {X : Type} [Group X] {D : Set X} (hS : Setup X D) {E : S
       rw [map_mul, map_inv, hπ, mul_inv_cancel]
     exact (QuotientGroup.eq_one_iff (u * (d1 * d2 * d3)⁻¹)).mp h1
   have heC : u * (d1 * d2 * d3)⁻¹ ∈ commutator X := by
-    rw [← Abelianization.ker_of X, MonoidHom.mem_ker]
-    have hcc : Abelianization.of u * Abelianization.of u = 1 := by
+    rw [← Group.Abelianization.ker_of X, MonoidHom.mem_ker]
+    have hcc : Group.Abelianization.of u * Group.Abelianization.of u = 1 := by
       rw [← map_mul, hS.oddT.mul_self_eq_one hu, map_one]
-    have huw : Abelianization.of (d1 * d2 * d3) = Abelianization.of u := by
+    have huw : Group.Abelianization.of (d1 * d2 * d3) = Group.Abelianization.of u := by
       rw [map_mul, map_mul, hS.abelianization_eq hd1 hu, hS.abelianization_eq hd2 hu,
         hS.abelianization_eq hd3 hu, hcc, one_mul]
     rw [map_mul, map_inv, huw, mul_inv_cancel]

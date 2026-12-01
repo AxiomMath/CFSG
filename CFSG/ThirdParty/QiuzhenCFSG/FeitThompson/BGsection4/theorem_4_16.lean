@@ -319,8 +319,8 @@ public theorem CFSG.derivedSubgroup_map_subtype_eq_center_map_subtype_of_isExtra
     have hder_ne_bot : derivedSubgroup S ≠ ⊥ := by
       intro hder_bot
       have hcomm_le_bot : commutator S ≤ (⊥ : Subgroup S) := by
-        change derivedSeries S 1 = ⊥ at hder_bot
-        change derivedSeries S 1 ≤ ⊥
+        change Subgroup.derivedSeries S 1 = ⊥ at hder_bot
+        change Subgroup.derivedSeries S 1 ≤ ⊥
         exact hder_bot.le
       have hcommS : IsMulCommutative S := by
         refine ⟨⟨?_⟩⟩
@@ -550,7 +550,8 @@ private theorem CFSG.theorem_4_16_noncentral_commutator_card
       exact Subgroup.commutator_mono le_rfl (show S ≤ (⊤ : Subgroup R) by exact le_top)
     have hD_eq : D = ⁅S, S⁆ := by
       change (derivedSubgroup S).map S.subtype = ⁅S, S⁆
-      rw [derivedSubgroup, derivedSeries_one, Subgroup.map_subtype_commutator]
+      rw [show derivedSubgroup S = Subgroup.derivedSeries S 1 from rfl,
+            Subgroup.derivedSeries_one, Subgroup.map_subtype_commutator]
     simpa [hD_eq, T] using hSS_le_T
   have hD_eq_ZS :
       D = (Subgroup.center S).map S.subtype := by
@@ -1016,7 +1017,8 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
       let : D.Normal := hD_normal
       have hD_eq_comm : D = ⁅S, S⁆ := by
         change (derivedSubgroup S).map S.subtype = ⁅S, S⁆
-        rw [derivedSubgroup, derivedSeries_one, Subgroup.map_subtype_commutator]
+        rw [show derivedSubgroup S = Subgroup.derivedSeries S 1 from rfl,
+            Subgroup.derivedSeries_one, Subgroup.map_subtype_commutator]
       have hD_inv : IsInvariant A R D := by
         rw [hD_eq_comm]
         simpa using isInvariant_commutator (A := A) S S
@@ -1568,7 +1570,8 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
         have hSS_le_D : ⁅S, S⁆ ≤ D := by
           have hD_eq_comm : D = ⁅S, S⁆ := by
             change (derivedSubgroup S).map S.subtype = ⁅S, S⁆
-            rw [derivedSubgroup, derivedSeries_one, Subgroup.map_subtype_commutator]
+            rw [show derivedSubgroup S = Subgroup.derivedSeries S 1 from rfl,
+            Subgroup.derivedSeries_one, Subgroup.map_subtype_commutator]
           rw [hD_eq_comm]
         have hT_le_D : T ≤ D := by
           change ⁅S, (⊤ : Subgroup R)⁆ ≤ D
@@ -1715,7 +1718,8 @@ public theorem CFSG.theorem_4_16 {R A : Type*} [Group R] [Finite R] [Nontrivial 
       have hyz_mem_D : ⁅y, z⁆ ∈ D := by
         have hD_eq_comm : D = ⁅S, S⁆ := by
           change (derivedSubgroup S).map S.subtype = ⁅S, S⁆
-          rw [derivedSubgroup, derivedSeries_one, Subgroup.map_subtype_commutator]
+          rw [show derivedSubgroup S = Subgroup.derivedSeries S 1 from rfl,
+            Subgroup.derivedSeries_one, Subgroup.map_subtype_commutator]
         rw [hD_eq_comm]
         exact Subgroup.commutator_mem_commutator hyS (hT_le_S hzT)
       have hyz_ne_one : ⁅y, z⁆ ≠ 1 := by

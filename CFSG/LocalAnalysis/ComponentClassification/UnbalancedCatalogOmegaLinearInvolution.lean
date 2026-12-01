@@ -25,7 +25,7 @@ theorem exists_symmetry_of_rank_le_one [Finite K] [CharP K 2] {Q : QuadraticForm
   set T := matrixLinearEquiv s with hTdef
   have hTT : ∀ x, T (T x) = x := fun x => by
     have h := congrArg (fun A : GL (Fin d) K => matrixLinearEquiv A x) hss
-    simp only [matrixLinearEquiv_mul, LinearEquiv.mul_apply] at h
+    simp only [matrixLinearEquiv_mul, mul_apply_eq_comp] at h
     rw [h]
     exact Matrix.one_mulVec x
   have hiso : ∀ x, Q (T x) = Q x := (mem_matrixIsometries_iff Q s).mp hs

@@ -16,8 +16,8 @@ theorem factorization_144 : (144 : ℕ).factorization 3 = 2 := by
   have : Fact (Nat.Prime 3) := ⟨h3⟩
   rw [Nat.factorization_def _ h3]
   have e : (144 : ℕ) = 3 ^ 2 * 16 := by norm_num
-  rw [e, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [e, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_of_trivial_on_quotient {X : Type*} [Group X] [Finite X] (N : Subgroup X)
     [N.Normal] (hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (hN : Nat.card N = 16)
@@ -40,8 +40,8 @@ theorem exists_conj_of_trivial_on_quotient {X : Type*} [Group X] [Finite X] (N :
     intro p _
     rw [Subgroup.mem_normalizer_iff]
     intro m
-    refine ⟨fun hm => Subgroup.Normal.conj_mem inferInstance m hm p, fun hm => ?_⟩
-    have := Subgroup.Normal.conj_mem inferInstance _ hm p⁻¹
+    refine ⟨fun hm => Subgroup.Normal.conj_mem m hm p, fun hm => ?_⟩
+    have := Subgroup.Normal.conj_mem _ hm p⁻¹
     simpa [mul_assoc] using this
   have htop : (P : Subgroup X) ⊔ N = ⊤ := by
     have := C5.card_sup_mul_card_inf_of_le_normalizer hPnorm
@@ -66,7 +66,7 @@ theorem exists_conj_of_trivial_on_quotient {X : Type*} [Group X] [Finite X] (N :
     exact ⟨y, hy, by simpa using hy'⟩
   obtain ⟨p₀, hp₀, m₀, hm₀, hgeq⟩ := hprod g
   set n : X := p₀ * m₀ * p₀⁻¹ with hn
-  have hnN : n ∈ N := Subgroup.Normal.conj_mem inferInstance m₀ hm₀ p₀
+  have hnN : n ∈ N := Subgroup.Normal.conj_mem m₀ hm₀ p₀
   have hg2 : g = n * p₀ := by rw [hgeq, hn]; group
   refine ⟨n, hnN, fun x => ?_⟩
   have hψP : ∀ p ∈ (P : Subgroup X), n⁻¹ * φ p * n = p := by
@@ -79,7 +79,7 @@ theorem exists_conj_of_trivial_on_quotient {X : Type*} [Group X] [Finite X] (N :
     have hmemN : (n⁻¹ * φ p * n) * p⁻¹ ∈ N := by
       have e2 : (n⁻¹ * φ p * n) * p⁻¹ = n⁻¹ * (φ p * p⁻¹) * (p * n * p⁻¹) := by group
       rw [e2]
-      exact mul_mem (mul_mem (inv_mem hnN) (h2 p)) (Subgroup.Normal.conj_mem inferInstance n hnN p)
+      exact mul_mem (mul_mem (inv_mem hnN) (h2 p)) (Subgroup.Normal.conj_mem n hnN p)
     have hmemP2 : (n⁻¹ * φ p * n) * p⁻¹ ∈ (P : Subgroup X) := mul_mem hmemP (inv_mem hp)
     have : (n⁻¹ * φ p * n) * p⁻¹ ∈ (P : Subgroup X) ⊓ N := ⟨hmemP2, hmemN⟩
     rw [hPN, Subgroup.mem_bot] at this

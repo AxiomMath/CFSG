@@ -376,10 +376,12 @@ theorem image_inf_centralizer_singleton (H : Subgroup (ModGL .G2 K)) (g : adjoin
   constructor
   · rintro ⟨k, ⟨hk, hkg⟩, rfl⟩
     refine ⟨⟨k, hk, rfl⟩, ?_⟩
+    rw [commute_iff_eq] at hkg ⊢
     rw [← map_mul, ← map_mul]
     exact congrArg d.emb (Subtype.ext hkg)
   · rintro ⟨⟨k, hk, rfl⟩, hc⟩
     refine ⟨k, ⟨hk, ?_⟩, rfl⟩
+    rw [commute_iff_eq] at hc
     rw [← map_mul, ← map_mul] at hc
     exact congrArg Subtype.val (d.emb_injective hc)
 

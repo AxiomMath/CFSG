@@ -65,7 +65,7 @@ theorem exists_involution_lift {α : spinGroup Q ≃* spinGroup Q} {g : SemiSim 
     field_simp
   have hsq : g₀ * g₀ = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, hg₀, spinAction_inv_apply, hDD, spinAction_apply_inv]
+    simp only [mul_apply_eq_comp, hg₀, spinAction_inv_apply, hDD, spinAction_apply_inv]
     rfl
   have hconj : ∀ y z, spinAction Q (α y) (g₀ z) = g₀ (spinAction Q y z) := by
     intro y z

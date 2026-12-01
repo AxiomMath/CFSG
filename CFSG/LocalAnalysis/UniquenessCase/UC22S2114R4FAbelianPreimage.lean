@@ -64,7 +64,7 @@ theorem exists_fpf_subgroup_of_abelian_preimage
     rw [hfπ, hβE, hequiv, ← hfπ, hθι]
   obtain ⟨Q⟩ : Nonempty (Sylow q ↥E) := inferInstance
   have hQchar : (Q : Subgroup ↥E).Characteristic :=
-    Sylow.characteristic_of_normal Q (normal_of_isMulCommutative _)
+    Sylow.characteristic_of_normal Q (Subgroup.normal_of_isMulCommutative _)
   have hQβ : (Q : Subgroup ↥E).map βE.toMonoidHom = Q :=
     Subgroup.characteristic_iff_map_eq.1 hQchar βE
   let βQ : MulAut ↥(Q : Subgroup ↥E) :=

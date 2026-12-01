@@ -177,8 +177,8 @@ theorem LieModel.factorization_card_psl3 {X : Type} [Group X] {p f : ℕ}
   have hf : 1 ≤ f := h.admissible.2.1
   have : Fact p.Prime := ⟨hp⟩
   rw [Nat.factorization_def _ hp, h.card_eq_lieOrd (by norm_num)]
-  change padicValNat p (ordA 2 (p ^ f)) = 3 * f
-  rw [CFSG.ClassicalInvolution.RouteD.TWR.v_ordA2 (by omega)]
+  change multiplicity p (ordA 2 (p ^ f)) = 3 * f
+  rw [← Nat.padicValNat_def, CFSG.ClassicalInvolution.RouteD.TWR.v_ordA2 (by omega)]
   omega
 
 theorem LieModel.factorization_card_psu3 {X : Type} [Group X] {p f : ℕ}
@@ -187,8 +187,8 @@ theorem LieModel.factorization_card_psu3 {X : Type} [Group X] {p f : ℕ}
   have hf : 1 ≤ f := h.admissible.2.1
   have : Fact p.Prime := ⟨hp⟩
   rw [Nat.factorization_def _ hp, h.card_eq_lieOrd (by norm_num)]
-  change padicValNat p (ordTwistedA 2 (p ^ f)) = 3 * f
-  rw [CFSG.ClassicalInvolution.RouteD.TWR.v_ordTA2 (by omega)]
+  change multiplicity p (ordTwistedA 2 (p ^ f)) = 3 * f
+  rw [← Nat.padicValNat_def, CFSG.ClassicalInvolution.RouteD.TWR.v_ordTA2 (by omega)]
   omega
 
 end CFSG.Blueprint

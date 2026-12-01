@@ -70,10 +70,10 @@ instance instFiniteQsub (h : Setting25 G t z z₁ ι zv R0 F) : Finite (Qsub h) 
   (isPlusExtraspecial_Qsub h).finite
 
 noncomputable instance instModuleWsp (h : Setting25 G t z z₁ ι zv R0 F) :
-    Module (ZMod 2) (Additive (Abelianization (Qsub h))) :=
+    Module (ZMod 2) (Additive (Group.Abelianization (Qsub h))) :=
   CFSG.GroupTheory.extraspecialQuotientModule (isPlusExtraspecial_Qsub h).isExtraspecialPGroup
 
-abbrev Wsp (h : Setting25 G t z z₁ ι zv R0 F) : Type := Additive (Abelianization (Qsub h))
+abbrev Wsp (h : Setting25 G t z z₁ ι zv R0 F) : Type := Additive (Group.Abelianization (Qsub h))
 
 instance instFiniteWsp (h : Setting25 G t z z₁ ι zv R0 F) : Finite (Wsp h) := by
   change Finite (Qsub h ⧸ _root_.commutator (Qsub h))
@@ -97,7 +97,7 @@ noncomputable abbrev Xgrp (h : Setting25 G t z z₁ ι zv R0 F) :
 
 @[expose] noncomputable def toW (h : Setting25 G t z z₁ ι zv R0 F) (x : G) (hx : x ∈ Rgrp h) :
     Wsp h :=
-  Additive.ofMul (Abelianization.of
+  Additive.ofMul (Group.Abelianization.of
     (⟨⟨x, Rgrp_le_Ngrp h hx⟩, (Subgroup.mem_subgroupOf).2 hx⟩ : Qsub h))
 
 @[expose] noncomputable def wvec (h : Setting25 G t z z₁ ι zv R0 F) : Wsp h :=

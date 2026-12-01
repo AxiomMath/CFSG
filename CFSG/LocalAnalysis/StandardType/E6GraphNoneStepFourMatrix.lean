@@ -7,7 +7,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import TauCeti.Algebra.BigOperators.ZPow
-public import TauCeti.LinearAlgebra.Matrix.CharpolyFinTwo
+public import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 public import TauCeti.LinearAlgebra.Matrix.Trace.FinTwo
 import CFSG.LinearAlgebra.IntegralTwoFiniteOrder
 import CFSG.LinearAlgebra.IntegralCongruenceTorsionFree

@@ -135,7 +135,7 @@ theorem isEA_quot (hF : CData z F) : CFSG.IsElementaryAbelian 2 (↥F ⧸ Subgro
 
 section Bil
 
-variable [Fact (Nat.Prime 2)] [CFSG.IsElementaryAbelian 2 (↥F ⧸ Subgroup.center ↥F)]
+variable [CFSG.IsElementaryAbelian 2 (↥F ⧸ Subgroup.center ↥F)]
 
 theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
   fin_cases c
@@ -166,7 +166,7 @@ theorem bil_apply (hF : CData z F) (m n : Additive (↥F ⧸ Subgroup.center ↥
   unfold bil
   rw [LinearMap.mk₂_apply]
 
-omit [Finite G] [Fact (Nat.Prime 2)] in
+omit [Finite G] in
 theorem cbit_comm (x y : G) : cbit z x y = cbit z y x := by
   have hiff : ⁅x, y⁆ = 1 ↔ ⁅y, x⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm, commutatorElement_eq_one_iff_mul_comm]

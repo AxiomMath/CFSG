@@ -210,9 +210,8 @@ private theorem CFSG.section10_malpha_hasPLengthOne_of_high_primeRank
     exact lt_of_le_of_ne (Nat.succ_le_of_lt (Nat.card_pos (α := M)))
       (Ne.symm hcardM_ne_one)
   let : Nontrivial M := (Finite.one_lt_card_iff_nontrivial (α := M)).1 hcardM_gt_one
-  have hDlt : derivedSubgroup M < ⊤ := by
-    simpa [derivedSubgroup] using
-      (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M))
+  have hDlt : derivedSubgroup M < ⊤ :=
+    Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M)
   have hDneTop : derivedSubgroup M ≠ ⊤ := hDlt.ne
   let : Nontrivial (M ⧸ derivedSubgroup M) :=
     (QuotientGroup.nontrivial_iff (G := M) (N := derivedSubgroup M)).2 hDneTop

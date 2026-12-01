@@ -55,7 +55,8 @@ theorem exists_mQuot_eq_two {V : Subgroup G} (hV : IsPGroup 2 ↥V) (h3 : 3 ≤ 
   · have hm := mQuot_add_rk (A := V) (B := K.map V.subtype) (Subgroup.map_subtype_le K)
     have hrk : rk ↥(K.map V.subtype) = rk ↥V - 2 := by
       show padicValNat 2 (Nat.card ↥(K.map V.subtype)) = rk ↥V - 2
-      rw [Subgroup.card_map_of_injective V.subtype_injective, hK, padicValNat.prime_pow]
+      rw [Subgroup.card_map_of_injective V.subtype_injective, hK, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
     omega
 
 theorem stmt8_3_1_of (hmod : StmtFSUModule) (huniq : Input7_0_2_unique) (hQ : Input8_3_Q)

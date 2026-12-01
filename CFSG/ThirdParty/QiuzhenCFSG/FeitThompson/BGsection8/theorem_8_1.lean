@@ -1396,7 +1396,7 @@ public theorem CFSG.section8_isSubnormal_of_normalizerCondition
       ∀ n : ℕ, ∀ H : Subgroup G, Nat.card G - Nat.card H = n → H.IsSubnormal := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro H hmeasure
       by_cases htop : H = ⊤
       · simp [htop]
@@ -1463,7 +1463,7 @@ public theorem CFSG.section8_isSubnormalIn_of_subgroupOf_isSubnormal
       change yP ∈ H0
       exact hyP
     have hconjSub : xH1 * yH1 * xH1⁻¹ ∈ H0.subgroupOf H1 :=
-      Subgroup.Normal.conj_mem hnorm01 yH1 hySub xH1
+      hnorm01.conj_mem yH1 hySub xH1
     have hconjP : (xP * yP * xP⁻¹ : P) ∈ H0 := by
       change ((xH1 * yH1 * xH1⁻¹ : H1) : P) ∈ H0 at hconjSub
       simpa [xH1, yH1, mul_assoc] using hconjSub
@@ -4623,7 +4623,7 @@ public theorem CFSG.section8_element_actsTrivially_of_centralizes_fitting_of_cop
     intro f hf
     have hf_fix : r • f = f := hr_fitting ⟨f, hf⟩
     have hconj : k * f * k⁻¹ ∈ fittingSubgroup K :=
-      Subgroup.Normal.conj_mem (inferInstance : (fittingSubgroup K).Normal) f hf k
+      (inferInstance : (fittingSubgroup K).Normal).conj_mem f hf k
     have hconj_fix : r • (k * f * k⁻¹) = k * f * k⁻¹ :=
       hr_fitting ⟨k * f * k⁻¹, hconj⟩
     have hconj_eq : k * f * k⁻¹ = (r • k) * f * (r • k)⁻¹ := by

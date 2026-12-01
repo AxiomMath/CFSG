@@ -87,7 +87,7 @@ theorem exists_mem_elementaryGroup_apply_eq_of_polar_ne_zero {P P' : HypPair Q} 
     ring
   refine ⟨eichler Q P'.e (c⁻¹ • (y - z)) * eichler Q P.e (s⁻¹ • (z - x)),
     mul_mem (eichler_mem_elementaryGroup Q _ _) (eichler_mem_elementaryGroup Q _ _), ?_⟩
-  rw [LinearEquiv.mul_apply, eichler_apply_eq_of_polar_eq P.Q_e hQz.symm rfl hez hx,
+  rw [mul_apply_eq_comp, eichler_apply_eq_of_polar_eq P.Q_e hQz.symm rfl hez hx,
     eichler_apply_eq_of_polar_eq P'.Q_e (hQz.trans hxy) he'z rfl hy]
 
 theorem exists_mem_elementaryGroup_apply_eq (hQ : (polarBilin Q).Nondegenerate)
@@ -101,6 +101,6 @@ theorem exists_mem_elementaryGroup_apply_eq (hQ : (polarBilin Q).Nondegenerate)
   obtain ⟨c, hc, hcxy⟩ := exists_mem_elementaryGroup_apply_eq_of_polar_ne_zero h hQ'
     (by rwa [polar_comm]) (by rwa [polar_comm])
   refine ⟨b⁻¹ * c * a, mul_mem (mul_mem (inv_mem hb) hc) ha, ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcxy, LinearEquiv.inv_apply_apply']
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hcxy, LinearEquiv.inv_apply_apply']
 
 end CFSG.ClassicalGroups.Orthogonal

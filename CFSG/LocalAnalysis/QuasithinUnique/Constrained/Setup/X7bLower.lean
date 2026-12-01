@@ -43,7 +43,7 @@ theorem lowU_symp [CharP K 2] (a b c d : K) :
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [lowU, minorJ_apply, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four] <;>
+    simp [lowU, minorJ_apply, Matrix.mul_apply, Fin.sum_univ_four] <;>
     (ring_nf; simp [h2])
 
 theorem lowUGL_mem [CharP K 2] (a b c d : K) : lowUGL a b c d ∈ antiSp K := by

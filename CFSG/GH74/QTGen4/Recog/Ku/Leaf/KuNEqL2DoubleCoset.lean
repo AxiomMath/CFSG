@@ -19,9 +19,9 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem L2_inf_M1_le_oTwoUpper
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+theorem L2_inf_M1_le_oTwoUpper (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     Ψ.L2 ⊓ (M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) ≤ oTwoUpper M := by
@@ -41,7 +41,8 @@ theorem L2_inf_M1_le_oTwoUpper
   obtain ⟨y, hyX, hy3⟩ := h.exists_order_three_X
   obtain ⟨hyL, hyV⟩ := Subgroup.mem_inf.mp hyX
   have hyN : y ∈ kuN P H :=
-    h.M_inf_normalizer_V2_le_kuN (Subgroup.mem_inf.mpr ⟨oTwoUpper_le M hyL, hyV⟩)
+    h.M_inf_normalizer_V2_le_kuN hCard hComm hEq hTC hV2W
+      (Subgroup.mem_inf.mpr ⟨oTwoUpper_le M hyL, hyV⟩)
   have hstab := pi_mem_stabS_of_normalizer Ψ hyN hyV
   have hy3' : y ^ 3 = 1 := by
     rw [← hy3]
@@ -54,7 +55,7 @@ theorem L2_inf_M1_le_oTwoUpper
     intro h1
     have hyE : y ∈ kuA P H := (Ψ.ker ⟨y, hyN⟩).mp h1
     have hd := orderOf_dvd_natCard (⟨y, hyE⟩ : ↥(kuA P H))
-    rw [Subgroup.orderOf_mk, hy3, h.card_kuA] at hd
+    rw [Subgroup.orderOf_mk, hy3, h.card_kuA hCard] at hd
     norm_num at hd
   have htauord : orderOf (Ψ.π ⟨y, hyN⟩) = 3 := orderOf_eq_prime hcube htau1
   have htauX : Ψ.π ⟨y, hyN⟩ ∈ X :=
@@ -93,7 +94,7 @@ theorem L2_inf_M1_le_oTwoUpper
   have hw1 : Ψ.π (a⁻¹ * ⟨g, hgN⟩) = 1 := by
     rw [map_mul, map_inv, hapi, inv_mul_cancel]
   have hwL : ((a⁻¹ * ⟨g, hgN⟩ : ↥(kuN P H)) : G) ∈ oTwoUpper M :=
-    (h.kuA_le_kuR.trans (inf_le_right : kuR T M ≤ oTwoUpper M)) ((Ψ.ker _).mp hw1)
+    (h.kuA_le_kuR hComm hV2W).trans (inf_le_right : kuR T M ≤ oTwoUpper M) ((Ψ.ker _).mp hw1)
   have hgeq : g = (a : G) * ((a⁻¹ * ⟨g, hgN⟩ : ↥(kuN P H)) : G) := by
     simp
   rw [hgeq]
@@ -101,12 +102,13 @@ theorem L2_inf_M1_le_oTwoUpper
 
 end KuHyp
 
-theorem leafKuNEqL2DoubleCoset
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    : LeafKuNEqL2DoubleCoset := by
+theorem leafKuNEqL2DoubleCoset (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW) :
+    LeafKuNEqL2DoubleCoset := by
   intro G _ _ T M H P z h Ψ t ht htL g hg
-  exact h.kuN_eq_L2_doubleCoset_of_inf_le Ψ (h.L2_inf_M1_le_oTwoUpper Ψ) ht htL g hg
+  exact h.kuN_eq_L2_doubleCoset_of_inf_le hCard hComm hEq hTC hV2W Ψ
+    (h.L2_inf_M1_le_oTwoUpper hCard hComm hEq hTC hV2W Ψ) ht htL g hg
 
 
 end CFSG.GH74.QTGen4.Ku

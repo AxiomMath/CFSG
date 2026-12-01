@@ -103,7 +103,7 @@ theorem fixed_of_zpowers {G : Type} [Group G] {V : Type} [AddCommGroup V] [Modul
         change ρ (a * b) w = w
         change ρ a w = w at ha
         change ρ b w = w at hb
-        rw [map_mul, Module.End.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by
         change ρ 1 w = w
         simp
@@ -111,7 +111,7 @@ theorem fixed_of_zpowers {G : Type} [Group G] {V : Type} [AddCommGroup V] [Modul
         change ρ a⁻¹ w = w
         change ρ a w = w at ha
         have h2 : ρ a⁻¹ (ρ a w) = w := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
         rwa [ha] at h2 }
   have hH : Subgroup.zpowers d ≤ H := (Subgroup.zpowers_le).2 hw
   intro a ha
@@ -134,7 +134,7 @@ theorem exists_natural_of_fixSub_eq_bot {G : Type} [Group G] {n : ℕ} (hL : Lie
     intro v
     have h3 : ρ d (ρ d (ρ d v)) = v := by
       have h : ρ (d ^ 3) v = v := by rw [hd3]; simp
-      rw [pow_succ, pow_two, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply] at h
+      rw [pow_succ, pow_two, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h
       exact h
     have hw : ρ d (ρ d (ρ d v) + ρ d v + v) = ρ d (ρ d v) + ρ d v + v := by
       rw [map_add, map_add, h3]

@@ -79,7 +79,7 @@ private theorem commutator_generalLinear_eq_statedSL {L : Type} [Field L] {n : �
     rw [hD]
     exact hq.1
   have hcomm : commutator (GL (Fin n) L) = D.ker := by
-    refine le_antisymm (Abelianization.commutator_subset_ker D) ?_
+    refine le_antisymm (Group.Abelianization.commutator_le_ker D) ?_
     calc D.ker = ⁅D.ker, D.ker⁆ := (Subgroup.isPerfect_iff.mp hperf).symm
       _ ≤ ⁅(⊤ : Subgroup (GL (Fin n) L)), ⊤⁆ := Subgroup.commutator_mono le_top le_top
       _ = commutator (GL (Fin n) L) := (_root_.commutator_def _).symm

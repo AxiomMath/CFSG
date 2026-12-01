@@ -30,8 +30,8 @@ private theorem aor_l12_comm_iff [Finite S] {t u : S} (h : L12Main S t u)
   constructor
   · intro hx
     have hx' : (x : S ⧸ Subgroup.zpowers u) * (t : S ⧸ Subgroup.zpowers u) =
-        (t : S ⧸ Subgroup.zpowers u) * (x : S ⧸ Subgroup.zpowers u) := by
-      simpa only [QuotientGroup.mk'_apply] using hx
+        (t : S ⧸ Subgroup.zpowers u) * (x : S ⧸ Subgroup.zpowers u) :=
+      Commute.eq hx
     apply h.mem_N
     have h1 : QuotientGroup.mk' (Subgroup.zpowers u) (x * t * x⁻¹ * t⁻¹) = 1 := by
       simp only [map_mul, map_inv, QuotientGroup.mk'_apply]

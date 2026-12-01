@@ -46,7 +46,7 @@ theorem nonabelianCommutator_threeResidualQuot (hP : Pair X E)
 theorem commutator_perm_three_comm :
     ∀ a b : ↥(commutator (Perm (Fin 3))), a * b = b * a := by
   have hle : ∀ x ∈ commutator (Perm (Fin 3)), Perm.sign x = 1 := fun x hx =>
-    MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker Perm.sign hx)
+    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker Perm.sign hx)
   have hdec : ∀ x y : Perm (Fin 3), Perm.sign x = 1 → Perm.sign y = 1 → x * y = y * x := by
     decide +kernel
   intro a b

@@ -25,7 +25,7 @@ theorem exists_isotropic_of_normalized_two_group {ψ : G →* (V ≃ₗ[ZMod 2] 
     ⟨fun h w hw => h ⟨w, hw⟩, fun h w => h w w.2⟩
   have hadj : ∀ x f v, B f (ψ x v) = B (ψ x⁻¹ f) v := fun x f v => by
     have h1 : ψ x (ψ x⁻¹ f) = f := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     calc B f (ψ x v) = B (ψ x (ψ x⁻¹ f)) (ψ x v) := by rw [h1]
       _ = B (ψ x⁻¹ f) v := hiso x _ _
@@ -41,7 +41,7 @@ theorem exists_isotropic_of_normalized_two_group {ψ : G →* (V ≃ₗ[ZMod 2] 
       congr 1
       group
     have h2 := congrArg (fun e : V ≃ₗ[ZMod 2] V => e v) hcomm
-    simp only [LinearEquiv.mul_apply, hv _ hmem] at h2
+    simp only [mul_apply_eq_comp, hv _ hmem] at h2
     exact h2.symm
   have hF'b : ∀ b ∈ Bb, ∀ v ∈ B.orthogonal F, ψ b v ∈ B.orthogonal F := by
     intro b hb v hv f hf

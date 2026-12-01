@@ -120,7 +120,7 @@ theorem u4Q2Mat_mul_self (X : Matrix (Fin 2) (Fin 2) K) : u4Q2Mat X * u4Q2Mat X 
   ext i j
   rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4Q2Mat_apply, one_apply, CharTwo.add_self_eq_zero]
+    simp [u4Q2Mat_apply, CharTwo.add_self_eq_zero]
 
 theorem u4Q2Mat_gram {X : Matrix (Fin 2) (Fin 2) K} (hX : X ∈ u4Herm h) :
     ((u4Q2Mat X).map h.bar)ᵀ * hypGram 2 0 K * u4Q2Mat X = hypGram 2 0 K := by
@@ -130,7 +130,7 @@ theorem u4Q2Mat_gram {X : Matrix (Fin 2) (Fin 2) K} (hX : X ∈ u4Herm h) :
   rw [Matrix.mul_apply, sum_ix]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4Q2Mat_apply, one_apply, hypGram_apply, hXe, CharTwo.add_self_eq_zero]
+    simp [u4Q2Mat_apply, hypGram_apply, hXe, CharTwo.add_self_eq_zero]
 
 theorem det_u4Q2Mat (X : Matrix (Fin 2) (Fin 2) K) : (u4Q2Mat X).det = 1 := by
   rw [det_eq_of_fe_eq_zero (by simp [u4Q2Mat_apply]) (by simp [u4Q2Mat_apply])
@@ -149,13 +149,13 @@ theorem coe_u4Q2Elt (X : ↥(u4Herm h)) :
 
 theorem u4Q2Elt_mem_radQ2 (X : ↥(u4Herm h)) : u4Q2Elt h X ∈ radQ2 h := by
   change IsQ2Mat (u4Q2Mat (X : Matrix (Fin 2) (Fin 2) K))
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [u4Q2Mat_apply, one_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [u4Q2Mat_apply]
 
 theorem u4LineBlk_u4Q2Elt (X : ↥(u4Herm h)) :
     u4LineBlk h (u4Q2Elt h X) = (X : Matrix (Fin 2) (Fin 2) K) := by
   ext i j
   rw [u4LineBlk_apply, coe_u4Q2Elt, u4Q2Mat_apply]
-  fin_cases i <;> fin_cases j <;> simp [one_apply]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply]
 
 @[expose] noncomputable def u4RadQ2CoordHom :
     ↥(radQ2 h) →* Multiplicative (Fin 4 → h.fixedField) where
@@ -292,7 +292,7 @@ private theorem hypGram_eq_submatrix :
       ixEF ixEF := by
   ext a b
   rcases ix_cases a with rfl | rfl | rfl | rfl <;> rcases ix_cases b with rfl | rfl | rfl | rfl <;>
-    simp [hypGram_apply, ixEF, one_apply]
+    simp [hypGram_apply, ixEF]
 
 theorem u4LeviMat_gram {A D : Matrix (Fin 2) (Fin 2) K} (hAD : (A.map h.bar)ᵀ * D = 1)
     (hDA : (D.map h.bar)ᵀ * A = 1) :

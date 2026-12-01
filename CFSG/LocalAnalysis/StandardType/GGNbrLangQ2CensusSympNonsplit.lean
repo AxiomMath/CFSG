@@ -179,8 +179,8 @@ theorem q2cSp_statedSp_nonsplit_component_psl {F : Type} [Field F] [Finite F] [C
       (Subgroup.centralizer {((s : GL (Fin ℓ ⊕ Fin ℓ) F))}).comap
         (StatedSp ℓ F).subtype
     ext g
-    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+    simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      Subgroup.coe_subtype, Subtype.ext_iff, Subgroup.coe_mul]
   rw [hcent, ← hPsup] at hCa
   obtain ⟨ε, hε, hCε⟩ := exists_isComponentOf_block P
     (fun ε => glBlockCentralizer (StatedSp ℓ F).subtype {b} ε) hPcomm hCa

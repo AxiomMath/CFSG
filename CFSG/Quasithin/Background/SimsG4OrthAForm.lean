@@ -61,7 +61,7 @@ theorem apply_mem_centreSet {Q : QuadraticForm F V} {G₀ : Subgroup (V ≃ₗ[F
   refine ⟨by rw [hQ g hg, hQr], g * d * g⁻¹, conj_mem_transvSet hg hd, fun x => ?_⟩
   have e := polar_apply_apply (hQ g hg) (g⁻¹ x) r
   rw [mul_inv_apply] at e
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdr, map_add, map_smul, mul_inv_apply, e]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hdr, map_add, map_smul, mul_inv_apply, e]
 
 theorem isIrredOnV_of_le {H G : Subgroup (V ≃ₗ[F] V)} (hHG : H ≤ G) (hH : IsIrredOnV H) :
     IsIrredOnV G :=

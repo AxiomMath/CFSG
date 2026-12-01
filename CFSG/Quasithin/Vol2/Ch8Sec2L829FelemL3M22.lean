@@ -60,6 +60,7 @@ theorem exists_mem_orderOf_of_alternatingNatural {W : Type} [CommGroup W]
     intro b hb
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val (hcon ⟨b, hb⟩)
+  have _ : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   let π' : ↥(alternatingGroup (Fin 5)) →* ↥H := π
   have hπ's : Function.Surjective π' := hπs
   obtain ⟨τ, -, hτ1, hτp⟩ :=

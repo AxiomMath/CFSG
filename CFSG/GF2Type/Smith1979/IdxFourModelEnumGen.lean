@@ -34,7 +34,7 @@ theorem conj_mem_of_gen {gsN gsH : List (Array ℕ)} (hN : GensOK gsN) {g : Arra
     obtain ⟨-, U, hU, hUx⟩ := h r hr
     have : G * y * G⁻¹ = U := LinearEquiv.ext fun v => by
       rw [hUx v]
-      simp only [LinearEquiv.mul_apply, hG, eqvOf_apply, eqvOf_inv_apply, hyr, linOfRows_mulR]
+      simp only [mul_apply_eq_comp, hG, eqvOf_apply, eqvOf_inv_apply, hyr, linOfRows_mulR]
     rw [this]
     exact hU
   | one => simp

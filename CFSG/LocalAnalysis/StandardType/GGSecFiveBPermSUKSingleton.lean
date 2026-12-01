@@ -165,14 +165,14 @@ private theorem SepOn.mul {T : Set ι} {M N : Matrix ι ι F} (hM : SepOn T M) (
     SepOn T (M * N) ∧ ∀ x, x ∉ T → (M * N) x x = M x x * N x x := by
   have key : ∀ x x', x ∉ T → (M * N) x x' = M x x * N x x' := by
     intro x x' hx
-    rw [mul_apply, Finset.sum_eq_single x]
+    rw [Matrix.mul_apply, Finset.sum_eq_single x]
     · intro z _ hz
       rw [hM x z (Ne.symm hz) (Or.inl hx), zero_mul]
     · intro hx'
       exact absurd (Finset.mem_univ x) hx'
   have key' : ∀ x x', x' ∉ T → (M * N) x x' = M x x' * N x' x' := by
     intro x x' hx'
-    rw [mul_apply, Finset.sum_eq_single x']
+    rw [Matrix.mul_apply, Finset.sum_eq_single x']
     · intro z _ hz
       rw [hN z x' hz (Or.inr hx'), mul_zero]
     · intro hx

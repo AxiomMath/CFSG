@@ -148,7 +148,7 @@ theorem mul_weylElt_not_mem_negUnipotent
     change height (-Pi.single i 1 : Fin τ.rank → ℤ) < height (Pi.single i 1 : Fin τ.rank → ℤ)
     rw [height_neg, height_single]
     omega
-  rw [Units.val_mul, Module.End.mul_apply, hn, hu b₀ b₁ hprec] at h1
+  rw [Units.val_mul, mul_apply_eq_comp, hn, hu b₀ b₁ hprec] at h1
   exact zero_ne_one h1
 
 theorem yUnit_mem_parabolicSubgroup

@@ -142,7 +142,9 @@ theorem od_linear_false {p n : ℕ} [hpp : Fact p.Prime] (hp5 : 5 ≤ p) {X : Ty
     rcases Nat.eq_zero_or_pos n with rfl | hn0
     · obtain ⟨a, b, hab⟩ := hnab
       have : Nontrivial L := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-      have : Subsingleton (StatedProj (StatedSL 0 K)) := inferInstance
+      have : Subsingleton (StatedProj (StatedSL 0 K)) :=
+        Quotient.instSubsingletonQuotient
+          (QuotientGroup.leftRel ((StatedScalars (Fin 0) K).subgroupOf (StatedSL 0 K)))
       exact absurd e.injective.subsingleton (not_subsingleton _)
     · exact hn0
   let e' : L ≃* projectiveSL n K := e.trans (l212in_projectiveSLEquivStated n K).symm

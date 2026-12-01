@@ -786,12 +786,12 @@ private def centralizerSingletonMulEquiv
     Subgroup.centralizer ({x} : Set G) ≃*
       Subgroup.centralizer ({e x} : Set H) where
   toFun y := ⟨e y.1, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hy :=
       congrArg e (Subgroup.mem_centralizer_singleton_iff.mp y.property)
     simpa using hy⟩
   invFun z := ⟨e.symm z.1, by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hz :=
       congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp z.property)
     simpa using hz⟩
@@ -916,9 +916,9 @@ private theorem psl28_binary3_orderThree_centralizer_card
   have hfac : Nat.factorization 504 3 = 2 := by
     rw [Nat.factorization_def 504 Nat.prime_three]
     rw [show 504 = 3 ^ 2 * 56 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hPcard : Nat.card P = 9 := by
     rw [P.card_eq_multiplicity, psl28_binary3_card, hfac]
     norm_num

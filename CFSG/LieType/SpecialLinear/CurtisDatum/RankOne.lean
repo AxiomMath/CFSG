@@ -149,7 +149,7 @@ private theorem sl2_upper_identity (c : F) (hc : c ≠ 0) :
     simp [SpecialLinearGroup.transvection_coe, SpecialLinearGroup.diag2_coe',
       Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply]
   all_goals field_simp
-  all_goals ring
+  ring
 
 private theorem sl2_conj_identity (c : F) (hc : c ≠ 0) :
     (SpecialLinearGroup.transvection (zero_ne_one : (0 : Fin 2) ≠ 1) 1 *
@@ -172,7 +172,7 @@ private theorem sl2_conj_identity (c : F) (hc : c ≠ 0) :
     simp [SpecialLinearGroup.transvection_coe, SpecialLinearGroup.diag2_coe',
       Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply]
   all_goals field_simp
-  all_goals ring
+  ring
 
 theorem rankOne_upper (k : Fin m) (c : F) (hc : c ≠ 0) :
     SpecialLinearGroup.transvection ((Fin.castSucc_lt_succ (i := k)).ne) c * weylRep m F k =

@@ -39,7 +39,8 @@ theorem exists_symp_basis (S : AddSubgroup (Fin 4 → F.K)) (hcard : Nat.card S 
       (by rw [hcard2, Finset.card_univ, Fintype.card_eq_nat_card, F.card_K]; norm_num)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
     exact ⟨ω, hω.1, hω.2⟩
-  have hω : ω ^ 2 + ω + 1 = 0 := TauCeti.sq_add_self_add_one_eq_zero F.card_K hω0 hω1
+  have hω : ω ^ 2 + ω + 1 = 0 :=
+    (TauCeti.sq_add_self_add_one_eq_zero_iff_of_natCard_eq_four F.card_K).mpr ⟨hω0, hω1⟩
   have hωsq : ω ^ 2 = ω + 1 := by
     have h : ω ^ 2 + (ω + 1) = 0 := by rw [← add_assoc]; exact hω
     rw [eq_neg_of_add_eq_zero_left h, CharTwo.neg_eq]

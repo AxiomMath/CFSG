@@ -64,7 +64,9 @@ theorem exists_lift_of_twoSec {x : G} (hx2 : x * x = 1) (hx1 : x ≠ 1) {y : G}
     exact c.2
   · rintro _ ⟨c, hc, rfl⟩
     have hc' : (QuotientGroup.mk c : TwoSec x) ∈ T := hc
-    have h1 := mem_centralizer_singleton_iff.1 (hTy hc')
+    have h1 : (QuotientGroup.mk c : TwoSec x) * QuotientGroup.mk ⟨y, hy⟩ =
+        QuotientGroup.mk ⟨y, hy⟩ * QuotientGroup.mk c :=
+      (mem_centralizer_singleton_iff.1 (hTy hc')).eq
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at h1
     have h2 := QuotientGroup.eq.1 h1
     have hyx : y * x = x * y := mem_centralizer_singleton_iff.1 hy
@@ -153,8 +155,9 @@ theorem exists_two_subgroup_of_wreath {t : X} {A : Subgroup X} {m : ℕ} (hm : 4
   have hD₁r : ∀ d ∈ D₁, (d : X) * kr = kr * d := by
     intro d hd
     have hd' : ψ d ∈ D := hd
-    have h1 := mem_centralizer_singleton_iff.1 (hDr hd')
-    rw [← hkr, ← map_mul, ← map_mul] at h1
+    have h1 := (mem_centralizer_singleton_iff.1 (hDr hd')).eq
+    rw [← hkr] at h1
+    rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (hψinj h1)
   have hcommr1 : ∀ d ∈ D₁, (d : X) * r = r * d := by
     intro d hd

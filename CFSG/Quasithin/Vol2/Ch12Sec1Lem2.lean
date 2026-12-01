@@ -688,7 +688,7 @@ theorem two_le_rkIdx {W : Type*} [Group W] [Finite W] {k : ℕ} (hW : Nat.card W
   have h := C.card_mul_index
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (hW ▸ C.index_dvd_card)
   unfold rkIdx
-  rw [hj, padicValNat.prime_pow]
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   by_contra hlt
   have h2 : 2 ^ j ≤ 2 := by
     calc 2 ^ j ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -702,7 +702,7 @@ theorem rkIdx_le_two {W : Type*} [Group W] [Finite W] {k : ℕ} (hW : Nat.card W
   have h := C.card_mul_index
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (hW ▸ C.index_dvd_card)
   unfold rkIdx
-  rw [hj, padicValNat.prime_pow]
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   by_contra hlt
   have h8 : 8 ≤ 2 ^ j := by
     calc 8 = 2 ^ 3 := by norm_num

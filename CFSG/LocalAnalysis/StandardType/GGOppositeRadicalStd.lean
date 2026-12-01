@@ -25,7 +25,7 @@ theorem mem_flagStab_of_forall {K V : Type*} [Field K] [AddCommGroup V] [Module 
     | zero => intro k v hv; simpa using hv
     | succ m ih =>
       intro k v hv
-      rw [pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, map_mul, mul_apply_eq_comp]
       exact ih k _ (hg k v hv)
   have hinv : g⁻¹ = g ^ (Nat.card H - 1) := by
     refine (eq_inv_of_mul_eq_one_left (a := g ^ (Nat.card H - 1)) (b := g) ?_).symm

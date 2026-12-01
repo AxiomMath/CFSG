@@ -840,7 +840,7 @@ theorem inn_inf_centralizer_fieldAut_pow (H : Subgroup (ModGL .G2 K)) (k : ℕ) 
   constructor
   · rintro ⟨hα₁, hα₂⟩
     obtain ⟨g, hg, rfl⟩ := mem_inn.1 hα₁
-    have h1 := mem_centralizer_singleton_iff.1 hα₂
+    have h1 := (mem_centralizer_singleton_iff.1 hα₂).eq
     rw [mulAut_mul_conj] at h1
     have h2 : (fieldAut K ^ k) g = g := conj_injective (mul_right_cancel h1).symm
     refine conj_mem_inn ⟨hg, mem_entrywiseFixedGroup.2 ⟨g.2, ?_⟩⟩
@@ -851,7 +851,7 @@ theorem inn_inf_centralizer_fieldAut_pow (H : Subgroup (ModGL .G2 K)) (k : ℕ) 
     have h2 : (fieldAut K ^ k) g = g := Subtype.ext (by
       rw [coe_fieldAut_pow_apply]
       exact (mem_entrywiseFixedGroup.1 hgΓ).2)
-    rw [mulAut_mul_conj, h2]
+    rw [commute_iff_eq, mulAut_mul_conj, h2]
 
 omit
   [CharP K 2] in
@@ -913,9 +913,9 @@ theorem centralizer_fieldAut_half_mulEquiv {e : ℕ} (hK : Nat.card K = 2 ^ (2 *
       have hg' : (fieldAut K ^ e) g = g := by
         rw [hδ]
         exact hg
-      rw [mulAut_mul_conj, hg']
+      rw [commute_iff_eq, mulAut_mul_conj, hg']
     · rintro ⟨⟨g, rfl⟩, hc⟩
-      have h2 := mem_centralizer_singleton_iff.1 hc
+      have h2 := (mem_centralizer_singleton_iff.1 hc).eq
       rw [mulAut_mul_conj] at h2
       have h3 : (fieldAut K ^ e) g = g := conj_injective (mul_right_cancel h2).symm
       refine ⟨g, ?_, rfl⟩

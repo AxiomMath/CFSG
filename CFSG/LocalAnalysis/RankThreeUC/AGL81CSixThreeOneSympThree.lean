@@ -24,7 +24,7 @@ theorem isometry_of_similitude_of_orderOf_three {W : Type} [AddCommGroup W] [Mod
         intro u v
         have hstep : B ((f ^ (m + 1)) u) ((f ^ (m + 1)) v) =
             B ((f ^ m) (f u)) ((f ^ m) (f v)) := by
-          rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
         rw [hstep, ih (f u) (f v), hc u v, pow_succ]
         ring
   have hfix : f ^ (3 ^ k) = 1 := by
@@ -35,7 +35,7 @@ theorem isometry_of_similitude_of_orderOf_three {W : Type} [AddCommGroup W] [Mod
     apply hB
     refine BilinForm.ext fun u v => ?_
     have h := hfpow (3 ^ k) u v
-    rw [hfix, Module.End.one_apply] at h
+    rw [hfix, one_apply_eq_self] at h
     have hzero : (c ^ (3 ^ k) - 1) * B u v = 0 := by
       rw [sub_mul, one_mul]
       exact sub_eq_zero.mpr h.symm

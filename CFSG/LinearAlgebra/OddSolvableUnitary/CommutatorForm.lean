@@ -55,45 +55,45 @@ theorem commRight_apply (x y : D) :
     commRight hZ ε x y = ε ⟨⁅x, y⁆, commutatorElement_mem_center hZ x y⟩ :=
   rfl
 
-@[expose] def commPairing : Abelianization D →* Abelianization D →* Multiplicative (ZMod r) :=
-  Abelianization.lift
-    { toFun := fun x => Abelianization.lift (commRight hZ ε x)
+@[expose] def commPairing : Group.Abelianization D →* Group.Abelianization D →* Multiplicative (ZMod r) :=
+  Group.Abelianization.lift
+    { toFun := fun x => Group.Abelianization.lift (commRight hZ ε x)
       map_one' := by
-        refine Abelianization.hom_ext _ _ (MonoidHom.ext fun y => ?_)
-        simp only [MonoidHom.comp_apply, Abelianization.lift_apply_of, commRight_apply,
+        refine Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => ?_)
+        simp only [MonoidHom.comp_apply, Group.Abelianization.lift_apply_of, commRight_apply,
           MonoidHom.one_apply]
         rw [← map_one ε]
         exact congrArg ε (Subtype.ext (commutatorElement_one_left y))
       map_mul' := fun x x' => by
-        refine Abelianization.hom_ext _ _ (MonoidHom.ext fun y => ?_)
-        simp only [MonoidHom.comp_apply, Abelianization.lift_apply_of, commRight_apply,
+        refine Group.Abelianization.hom_ext _ _ (MonoidHom.ext fun y => ?_)
+        simp only [MonoidHom.comp_apply, Group.Abelianization.lift_apply_of, commRight_apply,
           MonoidHom.mul_apply]
         rw [mul_comm, ← map_mul]
         exact congrArg ε (Subtype.ext (commutatorElement_mul_left_of_center hZ x x' y)) }
 
 theorem commPairing_of (x y : D) :
-    commPairing hZ ε (Abelianization.of x) (Abelianization.of y) =
+    commPairing hZ ε (Group.Abelianization.of x) (Group.Abelianization.of y) =
       ε ⟨⁅x, y⁆, commutatorElement_mem_center hZ x y⟩ :=
   rfl
 
 end Pairing
 
 theorem nsmul_abelianization_eq_zero {r : ℕ} (hD : ∀ x : D, x ^ r = 1)
-    (v : Additive (Abelianization D)) : r • v = 0 := by
+    (v : Additive (Group.Abelianization D)) : r • v = 0 := by
   obtain ⟨u, rfl⟩ : ∃ u, Additive.ofMul u = v := ⟨Additive.toMul v, rfl⟩
   induction u using QuotientGroup.induction_on with
   | H x =>
-    change r • Additive.ofMul (Abelianization.of x) = 0
+    change r • Additive.ofMul (Group.Abelianization.of x) = 0
     rw [← ofMul_pow, ← map_pow, hD, map_one]
     rfl
 
-theorem exists_commForm {r : ℕ} [Module (ZMod r) (Additive (Abelianization D))]
+theorem exists_commForm {r : ℕ} [Module (ZMod r) (Additive (Group.Abelianization D))]
     (hZ : center D = commutator D) (ε : center D ≃* Multiplicative (ZMod r)) :
-    ∃ B : LinearMap.BilinForm (ZMod r) (Additive (Abelianization D)),
+    ∃ B : LinearMap.BilinForm (ZMod r) (Additive (Group.Abelianization D)),
       LinearMap.BilinForm.IsAlt B ∧ LinearMap.BilinForm.Nondegenerate B ∧ ∀ x y : D,
-        B (Additive.ofMul (Abelianization.of x)) (Additive.ofMul (Abelianization.of y)) =
+        B (Additive.ofMul (Group.Abelianization.of x)) (Additive.ofMul (Group.Abelianization.of y)) =
           Multiplicative.toAdd (ε ⟨⁅x, y⁆, commutatorElement_mem_center hZ x y⟩) := by
-  let β : Additive (Abelianization D) →+ Additive (Abelianization D) →+ ZMod r :=
+  let β : Additive (Group.Abelianization D) →+ Additive (Group.Abelianization D) →+ ZMod r :=
     { toFun := fun u =>
         { toFun := fun v => Multiplicative.toAdd
             (commPairing hZ ε (Additive.toMul u) (Additive.toMul v))
@@ -114,25 +114,25 @@ theorem exists_commForm {r : ℕ} [Module (ZMod r) (Additive (Abelianization D))
           (Additive.toMul v)) = _
         rw [map_mul, MonoidHom.mul_apply, toAdd_mul]
         rfl }
-  let B : LinearMap.BilinForm (ZMod r) (Additive (Abelianization D)) :=
+  let B : LinearMap.BilinForm (ZMod r) (Additive (Group.Abelianization D)) :=
     AddMonoidHom.toZModLinearMap r
       { toFun := fun u => AddMonoidHom.toZModLinearMap r (β u)
         map_zero' := by ext v; simp
         map_add' := fun u u' => by ext v; simp }
-  have hB : ∀ x y : D, B (Additive.ofMul (Abelianization.of x))
-      (Additive.ofMul (Abelianization.of y)) =
+  have hB : ∀ x y : D, B (Additive.ofMul (Group.Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of y)) =
         Multiplicative.toAdd (ε ⟨⁅x, y⁆, commutatorElement_mem_center hZ x y⟩) := fun x y => rfl
-  have hof : ∀ v : Additive (Abelianization D), ∃ x : D,
-      Additive.ofMul (Abelianization.of x) = v := by
+  have hof : ∀ v : Additive (Group.Abelianization D), ∃ x : D,
+      Additive.ofMul (Group.Abelianization.of x) = v := by
     intro v
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
     exact ⟨x, hx⟩
-  have hzero : ∀ x : D, Additive.ofMul (Abelianization.of x) = 0 ↔ x ∈ center D := by
+  have hzero : ∀ x : D, Additive.ofMul (Group.Abelianization.of x) = 0 ↔ x ∈ center D := by
     intro x
-    rw [hZ, ← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [hZ, ← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact Additive.ofMul.injective.eq_iff' rfl
-  have hval : ∀ x y : D, B (Additive.ofMul (Abelianization.of x))
-      (Additive.ofMul (Abelianization.of y)) = 0 ↔ ⁅x, y⁆ = 1 := by
+  have hval : ∀ x y : D, B (Additive.ofMul (Group.Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of y)) = 0 ↔ ⁅x, y⁆ = 1 := by
     intro x y
     rw [hB, ← toAdd_one, Multiplicative.toAdd.injective.eq_iff, ← map_one ε,
       ε.injective.eq_iff, Subtype.ext_iff, OneMemClass.coe_one]
@@ -153,23 +153,23 @@ theorem nonempty_center_mulEquiv {r : ℕ} [Fact r.Prime] (hc : Nat.card (center
     (AddEquiv.toMultiplicative (ZMod.ringEquivCongr hc).toAddEquiv)⟩
 
 theorem card_eq_card_abelianization_mul {r : ℕ} (hZ : center D = commutator D)
-    (hc : Nat.card (center D) = r) : Nat.card D = Nat.card (Abelianization D) * r := by
+    (hc : Nat.card (center D) = r) : Nat.card D = Nat.card (Group.Abelianization D) * r := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator D), ← hc, hZ]
   rfl
 
 theorem card_abelianization_eq_pow [Finite D] {r : ℕ} [Fact r.Prime] (hD : ∀ x : D, x ^ r = 1)
     (hZ : center D = commutator D) (hc : Nat.card (center D) = r) :
-    ∃ a : ℕ, Nat.card (Abelianization D) = r ^ (2 * a) := by
+    ∃ a : ℕ, Nat.card (Group.Abelianization D) = r ^ (2 * a) := by
   obtain ⟨ε⟩ := nonempty_center_mulEquiv hc
   have := AddCommGroup.zmodModule (nsmul_abelianization_eq_zero hD)
   obtain ⟨B, hBa, hBn, -⟩ := exists_commForm hZ ε
-  have : Finite (Additive (Abelianization D)) :=
-    Finite.of_surjective (fun x : D => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization D)) :=
+    Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod r) (Additive (Abelianization D)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod r) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
   obtain ⟨a, ha⟩ := LinearMap.BilinForm.IsAlt.even_finrank (K := ZMod r) hBa hBn
   refine ⟨a, ?_⟩
-  change Nat.card (Additive (Abelianization D)) = _
+  change Nat.card (Additive (Group.Abelianization D)) = _
   rw [Module.natCard_eq_pow_finrank (K := ZMod r), Nat.card_zmod, ha, two_mul]
 
 theorem card_eq_pow_one_add_two_mul [Finite D] {r : ℕ} [Fact r.Prime] (hD : ∀ x : D, x ^ r = 1)
@@ -191,30 +191,30 @@ theorem exists_symplectic_lifts [Finite D] {r a : ℕ} [Fact r.Prime] (hD : ∀ 
   obtain ⟨ε⟩ := nonempty_center_mulEquiv hc
   have := AddCommGroup.zmodModule (nsmul_abelianization_eq_zero hD)
   obtain ⟨B, hBa, hBn, hB⟩ := exists_commForm hZ ε
-  have : Finite (Additive (Abelianization D)) :=
-    Finite.of_surjective (fun x : D => Additive.ofMul (Abelianization.of x))
+  have : Finite (Additive (Group.Abelianization D)) :=
+    Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
       fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-  have : Module.Finite (ZMod r) (Additive (Abelianization D)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod r) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
   obtain ⟨m, bs, hbs⟩ := LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J (K := ZMod r) hBa hBn
   have hr : 2 ≤ r := (Fact.out : r.Prime).two_le
   have hm : m = a := by
-    have h1 : Nat.card (Additive (Abelianization D)) = r ^ (2 * m) := by
+    have h1 : Nat.card (Additive (Group.Abelianization D)) = r ^ (2 * m) := by
       rw [Module.natCard_eq_pow_finrank (K := ZMod r), Nat.card_zmod,
         Module.finrank_eq_card_basis bs, Fintype.card_sum, Fintype.card_fin, two_mul]
     have h2 := card_eq_card_abelianization_mul hZ hc
-    change Nat.card (Abelianization D) = _ at h1
+    change Nat.card (Group.Abelianization D) = _ at h1
     rw [h1, hcard, ← pow_succ, add_comm] at h2
     have := Nat.pow_right_injective hr h2
     omega
   subst hm
-  have hof : ∀ v : Additive (Abelianization D), ∃ x : D,
-      Additive.ofMul (Abelianization.of x) = v := by
+  have hof : ∀ v : Additive (Group.Abelianization D), ∃ x : D,
+      Additive.ofMul (Group.Abelianization.of x) = v := by
     intro v
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
     exact ⟨x, hx⟩
   choose lift hlift using hof
-  have hval : ∀ x y : D, ⁅x, y⁆ = 1 ↔ B (Additive.ofMul (Abelianization.of x))
-      (Additive.ofMul (Abelianization.of y)) = 0 := by
+  have hval : ∀ x y : D, ⁅x, y⁆ = 1 ↔ B (Additive.ofMul (Group.Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of y)) = 0 := by
     intro x y
     rw [hB, ← toAdd_one, Multiplicative.toAdd.injective.eq_iff, ← map_one ε,
       ε.injective.eq_iff, Subtype.ext_iff, OneMemClass.coe_one]

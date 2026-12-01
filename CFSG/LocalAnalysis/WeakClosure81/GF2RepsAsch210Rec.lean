@@ -71,7 +71,7 @@ theorem rec_commuting_three_elements (hB : SimpleFactors B)
         ∀ j ∈ F, ∀ l ∈ F, y j * y l = y l * y j := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro F hcard hF R hR hRF
       by_cases hC : ∀ r ∈ R, (∀ q ∈ R ⊓ θ.ker, r * q = q * r) → r ∈ θ.ker
       · by_cases h2 : 2 ≤ F.card

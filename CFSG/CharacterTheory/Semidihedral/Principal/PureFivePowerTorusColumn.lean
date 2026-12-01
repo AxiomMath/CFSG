@@ -258,9 +258,12 @@ theorem perfect_pure_five_power_alternating_five_torus_column_aligns_two_odd_pri
   have hidx : padicValNat 5 D.index + a = padicValNat 5 (Nat.card G) := by
     have h := Subgroup.index_mul_card D
     rw [hDcard'] at h
-    rw [← h, padicValNat.mul Subgroup.index_ne_zero_of_finite (by positivity),
-      padicValNat.mul (by norm_num) (by positivity), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (show ¬ 5 ∣ 4 by norm_num), zero_add]
+    rw [← h]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul Subgroup.index_ne_zero_of_finite (by positivity),
+      Nat.multiplicity_mul (by norm_num) (by positivity), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (show ¬ 5 ∣ 4 by norm_num)]
+    omega
   obtain ⟨g₀, hg₀⟩ := IsCyclic.exists_generator (α := W)
   have hg₀W : Subgroup.zpowers (g₀ : G) = W := by
     apply le_antisymm
@@ -349,9 +352,11 @@ theorem perfect_pure_five_power_alternating_five_torus_column_aligns_two_odd_pri
   have hf₂0 : f₂ ≠ 0 := by omega
   have hf₃0 : f₃ ≠ 0 := by omega
   have hv₃ : padicValNat 5 f₃ = padicValNat 5 f₂ := by
-    have h := congrArg (padicValNat 5) hprod
-    rw [padicValNat.mul hf₁0 hf₂0, padicValNat.mul (by positivity) hf₃0, padicValNat.pow,
-      padicValNat.eq_zero_of_not_dvd hnot1, padicValNat.eq_zero_of_not_dvd hq5] at h
+    have h := congrArg (fun n : ℕ => multiplicity 5 n) hprod
+    rw [Nat.multiplicity_mul hf₁0 hf₂0, Nat.multiplicity_mul (by positivity) hf₃0,
+      Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hnot1,
+      multiplicity_eq_zero_of_not_dvd hq5] at h
+    simp only [Nat.padicValNat_def]
     omega
   have hdef3 := hdefect χ₃ (-δ₃) (by rcases hδ₃s with rfl | rfl <;> norm_num)
     (by rw [hχ₃gen g₀ hg₀W]; push_cast; ring) (by rw [← hf₃def, hv₃]; exact hv₂)

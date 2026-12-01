@@ -45,7 +45,7 @@ theorem IsRep.exists_supp_dot_eq_one (hR : IsRep R) (h2 : (2 : F) ≠ 0)
   refine hx (hinj ?_)
   rw [hR.rep_zero]
   ext v
-  rw [hR.apply_eq_sum h2 x v, Module.End.one_apply]
+  rw [hR.apply_eq_sum h2 x v, one_apply_eq_self]
   conv_rhs => rw [← hR.sum_proj_apply h2 v]
   refine Finset.sum_congr rfl fun l _ => ?_
   by_cases hl : l ∈ supp R
@@ -55,7 +55,7 @@ theorem IsRep.exists_supp_dot_eq_one (hR : IsRep R) (h2 : (2 : F) ≠ 0)
 theorem IsRep.eq_neg_one_of_supp (hR : IsRep R) (h2 : (2 : F) ≠ 0) {x : Fin n → ZMod 2}
     (h : ∀ l ∈ supp R, l ⬝ᵥ x = 1) : R x = -1 := by
   ext v
-  rw [hR.apply_eq_sum h2 x v, LinearMap.neg_apply, Module.End.one_apply]
+  rw [hR.apply_eq_sum h2 x v, LinearMap.neg_apply, one_apply_eq_self]
   conv_rhs => rw [← hR.sum_proj_apply h2 v]
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun l _ => ?_
@@ -79,7 +79,7 @@ theorem IsRep.card_supp_filter_le [FiniteDimensional F V] (hR : IsRep R) (h2 : (
       (fun i => hR.isWeight_proj i.1 (v i.1))
   have hmem : ∀ i : T, proj R i.1 (v i.1) ∈ LinearMap.ker (R x - 1) := fun i => by
     rw [LinearMap.mem_ker, LinearMap.sub_apply, hR.isWeight_proj i.1 (v i.1) x,
-      chi_eq_one (hdot i), one_smul, Module.End.one_apply, sub_self]
+      chi_eq_one (hdot i), one_smul, one_apply_eq_self, sub_self]
   have hind' : LinearIndependent F fun i : T => (⟨_, hmem i⟩ : LinearMap.ker (R x - 1)) :=
     LinearIndependent.of_comp (LinearMap.ker (R x - 1)).subtype hind
   have hcard := hind'.fintype_card_le_finrank

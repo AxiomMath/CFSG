@@ -101,7 +101,7 @@ theorem fiveList_center_eq_bot (e : A ≃* Ks) (hq : CFSG.IsQuasisimple A)
     · exact (CFSG.LieType.Simplicity.fam_2b2_simplicity Ks 2 n
         (LieModel.twistedB2_iff.1 h).2).2
     · obtain ⟨e''⟩ := e'
-      have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+      have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       exact e''.isSimpleGroup
     · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity Ks 3 2 1
         ((LieModel.classical_iff (by decide)).1 h)).2

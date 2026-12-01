@@ -28,7 +28,7 @@ theorem map_ggLin_eq_e6Weyl (ι : Additive ↥Bs ≃+ V) (e : CoxeterMatrix.E₆
     intro w
     have hw : w ∈ Subgroup.closure (Set.range CoxeterMatrix.E₆.simple) := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple]
-      rw [CoxeterSystem.subgroup_closure_range_simple]
+      rw [CoxeterSystem.subgroupClosure_range_simple]
       exact Subgroup.mem_top w
     refine Subgroup.closure_induction (k := Set.range CoxeterMatrix.E₆.simple)
       (p := fun g _ => Φ g ∈ e6Weyl hα) ?_ ?_ ?_ ?_ hw
@@ -80,7 +80,7 @@ theorem bilinForm_apply_e6Weyl (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j
     · intro u v
       simp
     · intro x y _ _ hx hy u v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx, hy]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hx, hy]
     · intro x _ hx u v
       have h := hx (x⁻¹ u) (x⁻¹ v)
       simpa using h.symm

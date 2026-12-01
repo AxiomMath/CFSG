@@ -141,7 +141,7 @@ theorem ebGrp_fix {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ ebGrp)
     rw [hx, ← vecOf_codeOf v, ← vecOf_appN, ebOK46_spec.2.1 r hr _ (mem_W1_iff.mp hv)]
   · rfl
   · intro x y _ _ hx hy
-    rw [LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, hy, hx]
 
 theorem ebGrp_theta0 {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ ebGrp)
     (v : V12) : U (theta0 v) = theta0 (U v) := by
@@ -156,7 +156,7 @@ theorem ebGrp_theta0 {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ ebGrp)
   · intro v
     rfl
   · intro x y _ _ hx hy v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hy, hx]
 
 theorem ebGrp_comm {x y : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ ebGrp)
     (hy : y ∈ ebGrp) : x * y = y * x := by
@@ -164,7 +164,7 @@ theorem ebGrp_comm {x y : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ ebGrp)
   obtain ⟨rx, hrx, hxr⟩ := complete hid hc x hx
   obtain ⟨ry, hry, hyr⟩ := complete hid hc y hy
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxr, hyr, hxr, hyr, ← linOfRows_mulR,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hxr, hyr, hxr, hyr, ← linOfRows_mulR,
     ← linOfRows_mulR, hcomm rx hrx ry hry]
 
 theorem ebGrp_sq {x : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ ebGrp) :
@@ -172,7 +172,7 @@ theorem ebGrp_sq {x : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ ebGrp) :
   obtain ⟨-, -, -, -, hid, hc, -, -, -, -, hsq⟩ := ebOK46_spec
   obtain ⟨rx, hrx, hxr⟩ := complete hid hc x hx
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, hxr, hxr, ← linOfRows_mulR, hsq rx hrx, linOfRows_idR]
+  rw [mul_apply_eq_comp, hxr, hxr, ← linOfRows_mulR, hsq rx hrx, linOfRows_idR]
   rfl
 
 theorem stab1_enum :
@@ -243,7 +243,7 @@ theorem exists_conj_eb {x : V12 ≃ₗ[ZMod 2] V12} (hx : x ∈ ebGrp)
       show linOfRows (mulR g (mulR o (invR g))) v = _
       rw [linOfRows_mulR, linOfRows_mulR, hoU]
       have hGi : ∀ w, G⁻¹ w = linOfRows (invR g) w := fun w => eqvOf_inv_apply g (invR g) h1 h2 w
-      simp only [LinearEquiv.mul_apply, mul_inv_rev]
+      simp only [mul_apply_eq_comp, mul_inv_rev]
       rw [hGi]
       rfl
     · simp only [List.mem_singleton, forall_eq]
@@ -515,7 +515,7 @@ theorem card_mul_le
           refine rows_eq (by simp [size_mulR, rowsOf_size]) (by simp [size_mulR, rowsOf_size])
             (lt_of_mem_mulR (rowsOf_lt U)) (lt_of_mem_mulR (rowsOf_lt V)) fun v => ?_
           rw [linOfRows_mulR, linOfRows_mulR, linOfRows_rowsOf, linOfRows_rowsOf,
-            linOfRows_rowsOf, linOfRows_rowsOf, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply,
+            linOfRows_rowsOf, linOfRows_rowsOf, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
             hab U hU V hV]
       have hdvd : Nat.card X ∣ 2 ^ 8 := by
         have := Subgroup.card_dvd_of_le hX

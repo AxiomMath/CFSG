@@ -17,8 +17,8 @@ namespace OutAux
 theorem mem_fixSub_iSup {ι : Sort*} {Hs : ι → Subgroup G} {x : V}
     (h : ∀ j, x ∈ fixSub ρ (Hs j)) : x ∈ fixSub ρ (⨆ j, Hs j) :=
   mem_fixSub.2 fun _ ha => Subgroup.iSup_induction Hs (C := fun g => ρ g x = x) ha
-    (fun j g hg => h j g hg) (by rw [map_one, Module.End.one_apply])
-    fun g g' hg hg' => by rw [map_mul, Module.End.mul_apply, hg', hg]
+    (fun j g hg => h j g hg) (by rw [map_one, one_apply_eq_self])
+    fun g g' hg hg' => by rw [map_mul, mul_apply_eq_comp, hg', hg]
 
 end OutAux
 

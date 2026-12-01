@@ -153,7 +153,7 @@ private theorem conj_eq_inv_of_fpf {X : Type*} [Group X] (M : Subgroup X) [M.Nor
   classical
   have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
   let ψ : M → M := fun m => ⟨(m : X)⁻¹ * (w * m * w⁻¹),
-    mul_mem (inv_mem m.2) (Subgroup.Normal.conj_mem inferInstance _ m.2 w)⟩
+    mul_mem (inv_mem m.2) (Subgroup.Normal.conj_mem _ m.2 w)⟩
   have hψ : Function.Injective ψ := by
     intro m m' h
     have h' : (m : X)⁻¹ * (w * m * w⁻¹) = (m' : X)⁻¹ * (w * m' * w⁻¹) := congrArg Subtype.val h
@@ -444,11 +444,11 @@ theorem kgBenderSubSz_holds :
       rw [Nat.card_zpowers, hz', pow_one]
     have hcent := CFSG.RankThree.centralizer_eq_sylow hcard hz' Q (hQ (Subgroup.mem_zpowers _))
     have hx : e ⟨(x : G), (x.2 : (x : G) ∈ K ⊓ _).1⟩ ∈ Subgroup.centralizer {z'} := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp (x.2 : (x : G) ∈ K ⊓ _).2
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext h1
+      exact Subtype.ext h1.eq
     rw [hcent] at hx
     obtain ⟨n, hn⟩ := Q.isPGroup ⟨_, hx⟩
     refine ⟨n, Subtype.ext ?_⟩

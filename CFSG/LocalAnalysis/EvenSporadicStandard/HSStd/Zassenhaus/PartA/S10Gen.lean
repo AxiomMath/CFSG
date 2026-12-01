@@ -253,8 +253,8 @@ theorem fibre_class_count {P : Subgroup G} (ρ : ↥P →* Wr2 A) (a c z : ↥P)
       rintro _ ⟨x, rfl⟩
       refine ⟨?_, ⟨x, rfl⟩⟩
       show ρ x ∈ centralizer ({ρ c} : Set (Wr2 A))
-      rw [mem_centralizer_singleton_iff]
-      have hx : (x : ↥P) * c = c * x := mem_centralizer_singleton_iff.1 x.2
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
+      have hx : (x : ↥P) * c = c * x := (mem_centralizer_singleton_iff.1 x.2).eq
       rw [← map_mul, ← map_mul, hx]
     have hRm : Nat.card (centralizer ({ρ c} : Set (Wr2 A)) ⊓ ρ.range : Subgroup (Wr2 A)) ≤ m :=
       (Subgroup.card_le_of_le inf_le_left).trans hm

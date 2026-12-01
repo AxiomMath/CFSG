@@ -147,7 +147,7 @@ theorem covQB_comm_mem {G : Type} [Group G] [Finite G] {Lz : Subgroup G} {y : G}
     simpa using hcomm (l : G) l.2
   have h2 : (l * ⟨y, hyL⟩) * ((⟨y, hyL⟩ : ↥Lz)⁻¹ * l⁻¹ * ⟨y, hyL⟩ * l)⁻¹ * (l * ⟨y, hyL⟩)⁻¹ ∈
       CFSG.pCore 2 ↥Lz :=
-    Subgroup.Normal.conj_mem inferInstance _ ((CFSG.pCore 2 ↥Lz).inv_mem hx) _
+    Subgroup.Normal.conj_mem _ ((CFSG.pCore 2 ↥Lz).inv_mem hx) _
   have e : l * ⟨y, hyL⟩ * l⁻¹ * ⟨y, hyL⟩⁻¹ =
       (l * ⟨y, hyL⟩) * ((⟨y, hyL⟩ : ↥Lz)⁻¹ * l⁻¹ * ⟨y, hyL⟩ * l)⁻¹ * (l * ⟨y, hyL⟩)⁻¹ := by
     group

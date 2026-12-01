@@ -265,7 +265,7 @@ private theorem exists_mem_ker_eq_of_eq_sup {G' : Type*} [Group G'] {f : H →* 
     rw [e]
     exact P.mul_mem (P.inv_mem c'.2) p.2
   refine ⟨⟨k, hkP⟩, hk, ?_⟩
-  have hθc : θ c' = 1 := MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker θ hc')
+  have hθc : θ c' = 1 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker θ hc')
   have e : p = c' * ⟨k, hkP⟩ := Subtype.ext hck.symm
   rw [e, map_mul, hθc, one_mul]
 

@@ -125,7 +125,7 @@ private theorem om6_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddCommG
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 private theorem om6_exists_pair {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ}
@@ -404,7 +404,7 @@ private theorem om6_frame_perp_swap {K : Type} [Field K] [Finite K] [CharP K 2] 
   set t := s ∘ Equiv.swap i j with ht
   have hsplit : F.ι (ofAdd s) = F.ι (ofAdd t) * F.ι (ofAdd (s - t)) := by
     rw [← map_mul, ← ofAdd_add, add_sub_cancel]
-  rw [hsplit, LinearEquiv.mul_apply]
+  rw [hsplit, mul_apply_eq_comp]
   congr 1
   refine (F.fix (ofAdd (s - t)) z).mpr fun k hk u hu => ?_
   obtain ⟨h1, h2, h3, h4⟩ := hz
@@ -450,7 +450,7 @@ private theorem om6_tau_conj_group {K : Type} [Field K] [Finite K] [CharP K 2] {
     rw [inv_eq_iff_mul_eq_one]
     exact om6_siegel_mul_self (P.om6_polar_ef hij)
   refine LinearEquiv.ext fun x => ?_
-  rw [hinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, P.om6_tau_conj hAΩ hij s x]
+  rw [hinv, mul_apply_eq_comp, mul_apply_eq_comp, P.om6_tau_conj hAΩ hij s x]
   exact om6_siegelLin_involutive (P.om6_polar_ef hij) _
 
 end om6_Pairs

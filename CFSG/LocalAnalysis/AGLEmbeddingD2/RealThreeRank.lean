@@ -31,7 +31,7 @@ theorem commute_of_mem_commutator {P : Subgroup G} {b : G}
             (hz (s * b * (s : G)⁻¹ * b⁻¹)).symm }
   rw [← Subgroup.map_subtype_commutator] at ht
   obtain ⟨t', ht', rfl⟩ := ht
-  have hk : f t' = 1 := Abelianization.commutator_subset_ker f ht'
+  have hk : f t' = 1 := Group.Abelianization.commutator_le_ker f ht'
   have h1 : (t' : G) * b * (t' : G)⁻¹ * b⁻¹ = 1 := congrArg Subtype.val hk
   change (t' : G) * b = b * t'
   calc (t' : G) * b = ((t' : G) * b * (t' : G)⁻¹ * b⁻¹) * (b * t') := by group

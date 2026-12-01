@@ -150,7 +150,7 @@ theorem isPGroup_inf_centralizer
   have hC := isPGroup_centralizer_of_sz_one eS hπa
   rintro ⟨x, hxL, hxa⟩
   obtain ⟨k, hk⟩ := hC ⟨π ⟨x, hxL⟩, by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp hxa)⟩
   refine ⟨k, Subtype.ext ?_⟩

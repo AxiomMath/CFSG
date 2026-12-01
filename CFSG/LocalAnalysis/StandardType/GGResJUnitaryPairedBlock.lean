@@ -81,10 +81,10 @@ theorem finrank_rng_eq_two_of_three_dvd_sub_one {f n : ℕ} {K : Type} [Field K]
     have hiter : ∀ k : ℕ, ∀ w ∈ W, lin (F.y i ^ k) w ∈ W := by
       intro k
       induction k with
-      | zero => intro w hw; rw [pow_zero, lin_one, Module.End.one_apply]; exact hw
+      | zero => intro w hw; rw [pow_zero, lin_one, one_apply_eq_self]; exact hw
       | succ k ih =>
           intro w hw
-          rw [pow_succ', lin_mul, Module.End.mul_apply]
+          rw [pow_succ', lin_mul, mul_apply_eq_comp]
           exact hWy _ (ih w hw)
     rw [hk w (hWle hw)]
     exact hiter k w hw

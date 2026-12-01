@@ -132,8 +132,8 @@ theorem not_two_dvd_relIndex_core (hSz : KFactCoprimeThreeTwoPart) {X : Type} [G
     exact OrdinaryProofs.PSolvableClosure.isPSolvable_of_le
       (OrdinaryProofs.PSolvableClosure.isPSolvable_map _ h) hle
   obtain ⟨k, hk⟩ := exists_isPerfect_derivedSeries ↥N₀
-  set L₀ := (derivedSeries ↥N₀ k).map N₀.subtype with hL₀
-  have eL : ↥(derivedSeries ↥N₀ k) ≃* ↥L₀ :=
+  set L₀ := (Subgroup.derivedSeries ↥N₀ k).map N₀.subtype with hL₀
+  have eL : ↥(Subgroup.derivedSeries ↥N₀ k) ≃* ↥L₀ :=
     Subgroup.equivMapOfInjective _ N₀.subtype N₀.subtype_injective
   have : Group.IsPerfect ↥L₀ := Group.IsPerfect.ofSurjective (f := eL.toMonoidHom) eL.surjective
   have hL₀N : L₀ ≤ N₀ := Subgroup.map_subtype_le _

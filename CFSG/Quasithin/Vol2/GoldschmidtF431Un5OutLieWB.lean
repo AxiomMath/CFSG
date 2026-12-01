@@ -121,8 +121,8 @@ theorem un5w_mat_comm {s t : K} (hs : hK.bar s = s) (ht : hK.bar t = t) :
   congr 1
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_two, vecMulVec, Matrix.vecMul, dotProduct, Matrix.vecHead,
-      Matrix.vecTail] <;> first | ring1 | linear_combination t * h3
+    simp [Matrix.vecHead, Matrix.vecTail] <;>
+      first | ring1 | linear_combination t * h3
 
 theorem un5w_comm_prod {s₁ t₁ s₂ t₂ : K} (hs₁ : hK.bar s₁ = s₁) (ht₁ : hK.bar t₁ = t₁)
     (hs₂ : hK.bar s₂ = s₂) (ht₂ : hK.bar t₂ = t₂) (h1 : s₁ ^ 2 * t₁ + s₂ ^ 2 * t₂ = 1)

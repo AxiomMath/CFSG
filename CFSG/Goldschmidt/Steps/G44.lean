@@ -169,7 +169,7 @@ theorem g44
       rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
       have e1 : n * z * n⁻¹ * (n * v.1 * n⁻¹) = n * (z * v.1) * n⁻¹ := by group
       have e2 : n * v.1 * n⁻¹ * (n * z * n⁻¹) = n * (v.1 * z) * n⁻¹ := by group
-      simp only at hz ⊢
+      rw [commute_iff_eq] at hz ⊢
       rw [e1, e2, hz]
     · simp
     · intro x y hx hy
@@ -212,9 +212,9 @@ theorem g44
       N5a G S A H hAS hA hAcl hNAH (g * u * g⁻¹) g hxH (by rw [hgu]; exact huH) h2
     rw [hgu] at hhx
     intro c hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc
     have hc' : h⁻¹ * c * h ∈ Subgroup.centralizer ({u} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hhx]
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hhx, commute_iff_eq]
       have e1 : h⁻¹ * c * h * (h⁻¹ * (g * u * g⁻¹) * h) =
           h⁻¹ * (c * (g * u * g⁻¹)) * h := by group
       have e2 : h⁻¹ * (g * u * g⁻¹) * h * (h⁻¹ * c * h) =

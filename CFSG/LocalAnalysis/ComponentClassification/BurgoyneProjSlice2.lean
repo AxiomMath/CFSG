@@ -54,7 +54,8 @@ theorem slice_isPComponent₂ [Finite (StatedProj H)] [Finite F]
   have hC₁C₂ : C₁ ≤ Inn ⊓ Hc := by
     rintro _ ⟨h, hh, rfl⟩
     refine ⟨⟨_, rfl⟩, hB ⟨_, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hu, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hh]
+    show (conjProjH H) h * (conjProjH H) u₀ = (conjProjH H) u₀ * (conjProjH H) h
+    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hh]
   have hnC₁ : ∀ c ∈ Inn ⊓ Hc, ∀ x ∈ C₁, c * x * c⁻¹ ∈ C₁ := by
     rintro c ⟨⟨y, rfl⟩, -, hcu⟩ _ ⟨h, hh, rfl⟩
     obtain ⟨h₁, rfl⟩ := projH_surjective y

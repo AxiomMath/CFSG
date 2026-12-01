@@ -14,7 +14,7 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 
 open CFSG.HardMathSupport.Dickson.I271
 
-theorem kdSporC_balance_of_sevenModel {X : Type} [Group X] [Finite X] [Fact (Nat.Prime 7)]
+theorem kdSporC_balance_of_sevenModel {X : Type} [Group X] [Finite X]
     {Q : Subgroup X} {z : X} {gens : Set X} (D : SevenModel X 7 Q z gens)
     (hcen : Subgroup.center X = ⊥)
     (hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) ≤ 2) :

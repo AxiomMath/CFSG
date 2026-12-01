@@ -124,7 +124,7 @@ theorem orderIs_eq_orderIsP {M : Type*} [Monoid M] [DecidableEq M] (g : M) {m : 
     · rw [h]
       exact Nat.div_lt_self hm hpr.one_lt
   · rintro ⟨h1, h2⟩
-    exact orderOf_eq_of_pow_and_pow_div_prime hm h1 fun p hp hpd => h2 p (hps p hp hpd)
+    exact orderOf_eq_of_pow_and_pow_div_prime h1 fun p hp hpd => h2 p (hps p hp hpd)
 
 omit hs in
 theorem beq_cv (a b : CV n) : (a == b) = decide (a = b) := by

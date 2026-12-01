@@ -351,9 +351,9 @@ theorem large_Ree_fixed_group_Schreier
           F4.reeLocalBlock K a ⟨1, by decide⟩) : ModGL F4.tag K) =
           (((α : MulAut (F4.reeGamma K a)) ⟨m, reeLocalBlock_le_reeGamma _ m.2⟩ :
             F4.reeGamma K a) : ModGL F4.tag K))) ∧
-    derivedSeries (pairAutSubgroup ((F4.reeFixedPosUnipotent K a).subgroupOf (F4.reeGamma K a))
+    Subgroup.derivedSeries (pairAutSubgroup ((F4.reeFixedPosUnipotent K a).subgroupOf (F4.reeGamma K a))
       ((F4.reeFixedNegUnipotent K a).subgroupOf (F4.reeGamma K a))) 3 = ⊥ ∧
-    derivedSeries (Outer (F4.reeGamma K a)) 3 = ⊥ := by
+    Subgroup.derivedSeries (Outer (F4.reeGamma K a)) 3 = ⊥ := by
   classical
   let j₀ : Fin F4.fixedOrbitCount := ⟨0, by decide⟩
   let j₁ : Fin F4.fixedOrbitCount := ⟨1, by decide⟩
@@ -440,13 +440,13 @@ theorem large_Ree_fixed_group_Schreier
       exact ⟨fun x hx => hfix0 ⟨x, hx⟩, fun x hx => hfix1 ⟨x, hx⟩⟩
     rw [← large_Ree_simple_pair_generation a K hK, Subgroup.subgroupOf_self] at hle
     exact Subtype.ext (MulEquiv.ext fun g => hle (Subgroup.mem_top g))
-  have hC0 : derivedSeries (pairAutSubgroup
+  have hC0 : Subgroup.derivedSeries (pairAutSubgroup
       ((F4.reeFixedOrbitUnipotent K a j₀).subgroupOf
         (F4.reeLocalBlock K a j₀))
       ((F4.reeFixedOrbitNegUnipotent K a j₀).subgroupOf
         (F4.reeLocalBlock K a j₀))) 2 = ⊥ :=
     (large_Ree_A1_pair_automorphism_bound a K hK).2.2.2.2
-  have hC1 : derivedSeries (pairAutSubgroup
+  have hC1 : Subgroup.derivedSeries (pairAutSubgroup
       ((F4.reeFixedOrbitUnipotent K a j₁).subgroupOf
         (F4.reeLocalBlock K a j₁))
       ((F4.reeFixedOrbitNegUnipotent K a j₁).subgroupOf
@@ -456,12 +456,12 @@ theorem large_Ree_fixed_group_Schreier
     obtain ⟨-, σ, -, hσ, -, -, -, -⟩ := large_Ree_field_powers a K hK
     exact (large_Ree_B2_pair_automorphism_bound a ha K hK σ fun c => by
       rw [hσ, pow_succ']).2.2
-  have hA3 : derivedSeries A 3 = ⊥ := by
+  have hA3 : Subgroup.derivedSeries A 3 = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    have h1 := map_derivedSeries_le_derivedSeries ((MonoidHom.fst _ _).comp φ) 3 ⟨x, hx, rfl⟩
-    have h2 := map_derivedSeries_le_derivedSeries ((MonoidHom.snd _ _).comp φ) 3 ⟨x, hx, rfl⟩
-    have h1' := derivedSeries_antitone _ (by norm_num : 2 ≤ 3) h1
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries ((MonoidHom.fst _ _).comp φ) 3 ⟨x, hx, rfl⟩
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries ((MonoidHom.snd _ _).comp φ) 3 ⟨x, hx, rfl⟩
+    have h1' := Subgroup.derivedSeries_antitone _ (by norm_num : 2 ≤ 3) h1
     rw [hC0, Subgroup.mem_bot] at h1'
     rw [hC1, Subgroup.mem_bot] at h2
     rw [Subgroup.mem_bot]
@@ -480,7 +480,7 @@ theorem large_Ree_fixed_group_Schreier
     rw [map_mul, QuotientGroup.mk'_apply _ (MulAut.conj c), (QuotientGroup.eq_one_iff _).2 hc,
       one_mul]
   refine ⟨fun α hα j => map_blocks_eq hK hw₀ hα j, ⟨φ, hφinj, hψ₀, hψ₁⟩, hA3, ?_⟩
-  rw [← map_derivedSeries_eq hsurj, hA3, Subgroup.map_bot]
+  rw [← Subgroup.map_derivedSeries_eq hsurj, hA3, Subgroup.map_bot]
 
 end ReeTag
 

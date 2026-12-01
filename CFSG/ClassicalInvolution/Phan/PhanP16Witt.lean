@@ -81,7 +81,7 @@ theorem exists_spin_extend [Finite F] (hodd : Odd (Nat.card F)) [Nontrivial V]
   obtain ⟨y, hy⟩ := exists_spinAction_eq hQnd g' hd hs
   refine ⟨y, fun e => ?_⟩
   have hfix : (h : V ≃ₗ[F] V) (α e) = α e := hhfix _ ⟨e, rfl⟩
-  rw [hy, hg', Subgroup.coe_mul, LinearEquiv.mul_apply, hfix]
+  rw [hy, hg', Subgroup.coe_mul, mul_apply_eq_comp, hfix]
   have := hΘ ⟨α e, e, rfl⟩
   rw [rangeIsometry_apply α β hα hβ e] at this
   exact this

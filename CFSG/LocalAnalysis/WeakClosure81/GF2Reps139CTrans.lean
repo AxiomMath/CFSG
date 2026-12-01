@@ -283,7 +283,7 @@ theorem Std139.moved_transvection (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D
     rw [h1]
     have h2 : εe (εx (ψ.symm X)) = εx (εe (ψ.symm X)) := by
       have h := congrArg (fun f : GLV (Additive ↥U) => f (ψ.symm X)) hee
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [h2, hc]
   have hUne : U ≠ ⊥ := by
     intro hbot
@@ -362,7 +362,7 @@ theorem Std139.moved_transvection (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D
     intro X
     have h2 : εe (εe (ψ.symm X)) = ψ.symm X := by
       have h := congrArg (fun f : GLV (Additive ↥U) => f (ψ.symm X)) hee2
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     change ψ (εe (ψ.symm (ψ (εe (ψ.symm X))))) = X
     rw [LinearEquiv.symm_apply_apply, h2, LinearEquiv.apply_symm_apply]
   have hne : commSub U (Subgroup.zpowers e) ≠ ⊥ := by

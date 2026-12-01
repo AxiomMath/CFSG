@@ -35,7 +35,7 @@ theorem span_orbit_eq_top_or {v : S.Qt} (hv : v ≠ 0) :
   | mem x hx =>
     obtain ⟨m', rfl⟩ := hx
     refine Submodule.subset_span ⟨m * m', ?_⟩
-    simp only [map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [map_mul, Subgroup.coe_mul, mul_apply_eq_comp]
   | zero => rw [map_zero]; exact W.zero_mem
   | add x y _ _ hx hy => rw [map_add]; exact W.add_mem hx hy
   | smul c x _ hx => rw [map_smul]; exact W.smul_mem c hx
@@ -89,7 +89,7 @@ theorem rho_cl_ne_zero {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z 
 theorem rho_inv_mul_apply (h h' : S.M) (v : S.Qt) :
     ((S.ρ (h⁻¹ * h') : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
       ((S.ρ h : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt).symm (((S.ρ h' : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
-  rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+  rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
   rfl
 
 theorem orbit_mem_clSub_of_rank {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)

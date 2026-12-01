@@ -372,7 +372,7 @@ theorem s16nt_row_sp6 [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mul
   rcases rSp6SmallMod_holds (show S16SmSpinH1 from finrank_H1_irreducible_eight) W hW2 L
     (commSub ⊤ L) hSpn hU0 hirr.1 (le_of_eq hdim8) with ⟨-, hZbot, -⟩ | ⟨hq6, -⟩
   · rw [hZbot]
-    simp [rk]
+    simp [rk, Nat.padicValNat_def]
   · omega
 
 theorem s16nt_row_l52

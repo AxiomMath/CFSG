@@ -27,7 +27,7 @@ theorem apply_eq_of_mem_closure_pair {t₁ t₂ : V ≃ₗ[F] V} {v w : V} {f g 
   | one => intro y; rfl
   | mul x z _ _ ihx ihz =>
     intro y
-    rw [LinearEquiv.mul_apply, ihx, ihz]
+    rw [mul_apply_eq_comp, ihx, ihz]
   | inv x _ ih =>
     intro y
     have hxy : x (x⁻¹ y) = y := by
@@ -77,11 +77,11 @@ theorem mul_comm_of_neg_pair {t₁ t₂ z : V ≃ₗ[ZMod 3] V} {v w : V} {f g :
   · have hT : t₁ p ∈ Submodule.span (ZMod 3) {v, w} := by
       rw [h₁.2.2.2]
       exact Submodule.add_mem _ hp (Submodule.smul_mem _ _ hvP)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hzP _ hT, hzP p hp, map_neg]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hzP _ hT, hzP p hp, map_neg]
   · have hfl : f l = 0 := LinearMap.mem_ker.mp (Submodule.mem_inf.mp hl).1
     have htl : t₁ l = l := by
       rw [h₁.2.2.2, hfl, zero_smul, add_zero]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htl, hzL l hl, htl]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, htl, hzL l hl, htl]
 
 theorem mem_span_of_eigen {t₁ t₂ z τ : V ≃ₗ[ZMod 3] V} {v w u : V} {f g : Dual (ZMod 3) V}
     (h₁ : IsTransvectionWith t₁ v f) (h₂ : IsTransvectionWith t₂ w g) (hfw : f w ≠ 0)
@@ -99,7 +99,7 @@ theorem mem_span_of_eigen {t₁ t₂ z τ : V ≃ₗ[ZMod 3] V} {v w u : V} {f g
     | one => intro x _; rfl
     | mul a b _ _ iha ihb =>
       intro x hx
-      rw [LinearEquiv.mul_apply, ihb x hx, iha x hx]
+      rw [mul_apply_eq_comp, ihb x hx, iha x hx]
     | inv a _ iha =>
       intro x hx
       have h := a.symm_apply_apply x
@@ -125,7 +125,7 @@ theorem mem_span_of_eigen {t₁ t₂ z τ : V ≃ₗ[ZMod 3] V} {v w u : V} {f g
     decide
   have hτzu : τ (z u) = z u := hfix τ hτ (z u) hfzu
   have hμ' : z u = μ • u := by
-    rw [← hμ, LinearEquiv.mul_apply, hτzu]
+    rw [← hμ, mul_apply_eq_comp, hτzu]
   rw [hzu, ← hpl, smul_add] at hμ'
   have hab : -p - μ • p = μ • l - l := by
     calc -p - μ • p = (-p + l) - (μ • p + μ • l) + (μ • l - l) := by module

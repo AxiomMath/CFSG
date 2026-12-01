@@ -748,7 +748,7 @@ private theorem range_mul_eq_map {k W : Type*} [Field k] [AddCommGroup W] [Modul
     (f g : Module.End k W) :
     LinearMap.range (f * g) = (LinearMap.range g).map f := by
   ext x
-  simp only [LinearMap.mem_range, Module.End.mul_apply, Submodule.mem_map]
+  simp only [LinearMap.mem_range, mul_apply_eq_comp, Submodule.mem_map]
   constructor
   · rintro ⟨y, rfl⟩
     exact ⟨g y, ⟨y, rfl⟩, rfl⟩
@@ -761,7 +761,7 @@ private theorem range_sub_one_conj {k W G : Type*} [Field k] [AddCommGroup W] [M
   have hgg : ρ g * ρ g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
   have hgg' : ρ g⁻¹ * ρ g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have hsurj : Function.Surjective (ρ g) := fun x => ⟨ρ g⁻¹ x, by
-    rw [← Module.End.mul_apply, hgg]; rfl⟩
+    rw [← mul_apply_eq_comp, hgg]; rfl⟩
   have hmul : (ρ (g * t * g⁻¹) - 1) * ρ g = ρ g * (ρ t - 1) := by
     rw [map_mul, map_mul, sub_mul, mul_sub, mul_one, one_mul]
     rw [mul_assoc, hgg', mul_one]
@@ -772,7 +772,7 @@ private theorem range_sub_one_conj {k W G : Type*} [Field k] [AddCommGroup W] [M
       exact ⟨ρ g y, rfl⟩
     · rintro x ⟨y, rfl⟩
       obtain ⟨z, hz⟩ := hsurj y
-      exact ⟨z, by rw [Module.End.mul_apply, hz]⟩
+      exact ⟨z, by rw [mul_apply_eq_comp, hz]⟩
   rw [← hrange, hmul, range_mul_eq_map]
 
 section Chev
@@ -813,9 +813,9 @@ theorem nine_le_finrank_range_of_sq_eq_one
   obtain ⟨i, g, hconj⟩ := exists_conj_eq_nW_invWord (hw := hw) t ht2 ht1
   have hgg' : ρ g⁻¹ * ρ g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
   have hinj : Function.Injective (ρ g : W →ₗ[k] W) := fun u v huv => by
-    calc u = ρ g⁻¹ (ρ g u) := by rw [← Module.End.mul_apply, hgg']; rfl
+    calc u = ρ g⁻¹ (ρ g u) := by rw [← mul_apply_eq_comp, hgg']; rfl
       _ = ρ g⁻¹ (ρ g v) := by rw [huv]
-      _ = v := by rw [← Module.End.mul_apply, hgg']; rfl
+      _ = v := by rw [← mul_apply_eq_comp, hgg']; rfl
   have hrange : LinearMap.range (ρ ((chevDatum .D4 K 2 hw).nW
         ((coxeterSystem .D4).wordProd (invWord i))) - 1) =
       (LinearMap.range (ρ t - 1)).map (ρ g) := by

@@ -93,7 +93,7 @@ theorem q15_cent_tbar_iff (h : L41GPh10 t L S x₁ x₂ lam rho) (q : ↥(l41Q t
   have htbar : q15Tbar h.toL41GPh8 = (QuotientGroup.mk' N tQ : ↥(l41Q t x₁ x₂ rho) ⧸ N) := rfl
   have hmk : (QuotientGroup.mk q : q15T t x₁ x₂ rho) = (QuotientGroup.mk' N q : _) := rfl
   rw [Subgroup.mem_centralizer_singleton_iff, hmk, htbar,
-    ← commutatorElement_eq_one_iff_mul_comm]
+    ← commutatorElement_eq_one_iff_commute]
   constructor
   · intro h1
     rw [← map_commutatorElement (QuotientGroup.mk' N)] at h1
@@ -167,8 +167,9 @@ theorem q15_cent_tbar_E8 (h : L41GPh10 t L S x₁ x₂ lam rho) :
     have hbF : (q₂ : G) ∈ l41F t x₁ x₂ rho := (q15_cent_tbar_iff h q₂).mp hbV
     apply Subtype.ext
     change a.1 * b.1 = b.1 * a.1
-    rw [← hq₁, ← hq₂, ← commutatorElement_eq_one_iff_mul_comm]
-    change ⁅(QuotientGroup.mk' N q₁ : q15T t x₁ x₂ rho), QuotientGroup.mk' N q₂⁆ = 1
+    rw [← hq₁, ← hq₂]
+    change Commute ((QuotientGroup.mk' N) q₁) ((QuotientGroup.mk' N) q₂)
+    rw [← commutatorElement_eq_one_iff_commute]
     rw [← map_commutatorElement (QuotientGroup.mk' N)]
     apply (QuotientGroup.eq_one_iff ⁅q₁, q₂⁆).mpr
     rw [Subgroup.mem_subgroupOf]

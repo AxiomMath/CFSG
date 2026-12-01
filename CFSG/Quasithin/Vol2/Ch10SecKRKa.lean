@@ -120,7 +120,7 @@ theorem commute_of_conj_mul_inv_mem_center {J : Subgroup Γ} (hJ : ⁅J, J⁆ = 
         Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hc x x.2 y y.2).symm⟩
       map_one' := Subtype.ext (Subtype.ext (by simp))
       map_mul' := fun x y => Subtype.ext (Subtype.ext (hcomm x x.2 y y.2)) }
-  have hker : commutator ↥J ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥J ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   have htop : commutator ↥J = ⊤ := by
     apply Subgroup.map_injective J.subtype_injective
     rw [Subgroup.map_subtype_commutator, hJ, ← MonoidHom.range_eq_map, Subgroup.range_subtype]

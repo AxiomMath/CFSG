@@ -155,11 +155,10 @@ theorem false_of_constrainedShape (hp : p.Prime) (hBr : SporadicBridges) {name :
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, ← map_mul, hz]
+      exact hz.map σ.toMonoidHom
     · intro hy
       refine ⟨σ.symm y, ?_, σ.apply_symm_apply y⟩
-      apply σ.injective
-      rw [map_mul, map_mul, σ.apply_symm_apply, hy]
+      simpa using hy.map σ.symm.toMonoidHom
   rw [hmap] at hI'
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier name) := Finite.of_equiv _ σ.toEquiv
   have hσ1 : σ s ≠ 1 := fun h => hs1 (σ.injective (h.trans (map_one σ).symm))

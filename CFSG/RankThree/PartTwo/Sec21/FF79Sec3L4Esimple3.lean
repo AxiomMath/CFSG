@@ -35,11 +35,14 @@ theorem e34_layer_inv (β : MulAut H) {x : H} (hx : x ∈ layer H) : β x ∈ la
   rw [← h]
   exact ⟨x, hx, rfl⟩
 
+omit [Finite H] in
 theorem e34_comp_ne_bot {C : Subgroup H} (hC : IsComponent C) : C ≠ ⊥ := by
   intro h
   obtain ⟨a, b, hab⟩ := hC.1.2.2
   apply hab
   subst h
+  have : Subsingleton (↥(⊥ : Subgroup H) ⧸ Subgroup.center ↥(⊥ : Subgroup H)) :=
+    Quotient.instSubsingletonQuotient _
   exact Subsingleton.elim _ _
 
 theorem e34_center_layer_trivial (hO : pPrimeCore 3 H = ⊥)

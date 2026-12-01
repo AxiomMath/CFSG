@@ -35,9 +35,9 @@ theorem eq_one_of_commute_order_seven_gf16 (hK : Fintype.card K = 16)
     intro A B hAB v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have h1 : (B - 1) (A v) = A ((B - 1) v) := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
       have := congrArg (fun T => T v) hAB.symm
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this]
     rw [h1, hv, map_zero]
   have key7 : ∀ a : ℕ, a ≤ 3 → 16 ^ a % 7 = 1 → a = 0 ∨ a = 3 := by
@@ -80,7 +80,7 @@ theorem eq_one_of_commute_order_seven_gf16 (hK : Fintype.card K = 16)
     have hYY : Y (Y v) = v := by
       have := congrArg (fun T => T v) hY
       simpa [sq] using this
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub, hYY,
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self, map_sub, hYY,
       LinearMap.zero_apply]
     have := hdd v
     have h' := hdd (Y v)

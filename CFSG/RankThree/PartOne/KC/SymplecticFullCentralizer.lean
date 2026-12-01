@@ -34,9 +34,8 @@ theorem centralizes_of_spListedFacts {B : Subgroup (MulAut (StatedProj (StatedSp
         ({MulAut.conj a₀} : Set (MulAut (StatedProj (StatedSp r K)))) := by
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨hB ⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hJN hy)
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hJN hy)).map
+      (MulAut.conj : StatedProj (StatedSp r K) →* MulAut (StatedProj (StatedSp r K)))
   exact (hα _ hL hcomp (MulAut.conj t) (Subgroup.mem_map_of_mem _ ht)).symm
 
 theorem comap_conj_plane {T : Type} [Group T]

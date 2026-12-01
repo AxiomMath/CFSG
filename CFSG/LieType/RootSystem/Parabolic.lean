@@ -152,7 +152,7 @@ private theorem exists_parabolic_of_nonneg (J : Set I) (n : ℕ) :
     have hge := one_le_sum_of_nonneg h0 hne
     by_cases h1 : n ≤ 1
     · obtain ⟨m, hm⟩ := eq_single_of_sum_eq_one h0 (by omega)
-      refine ⟨1, one_mem _, m, by_contra fun hmJ => ?_, by rw [map_one, Module.End.one_apply, hm]⟩
+      refine ⟨1, one_mem _, m, by_contra fun hmJ => ?_, by rw [map_one, one_apply_eq_self, hm]⟩
       have := hsupp m hmJ
       rw [hm] at this
       simp at this

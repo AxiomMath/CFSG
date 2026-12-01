@@ -37,7 +37,7 @@ theorem not_dvd_card_outer_POmegaOdd {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ
     h K hK (quadOdd n K) (coe_quadOdd n K) e
   obtain ⟨a, ha⟩ := CFSG.RankThree.Classical.SteinbergBY.exists_card_abelianization_eq_two_pow
     (oddIndexEquiv n) (quadOdd n K) hab.1
-  have ha' : Nat.card (Abelianization (matrixIsometries (coordinateQuadOdd n K))) = 2 ^ a := ha
+  have ha' : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadOdd n K))) = 2 ^ a := ha
   have htop := CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_odd K n hn
     (by rw [hchar]; exact hr2)
   have h1 := relIndex_inner_dvd (coordinateQuadOdd n K)

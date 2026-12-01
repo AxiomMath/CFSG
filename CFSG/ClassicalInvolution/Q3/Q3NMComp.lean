@@ -149,7 +149,7 @@ theorem ker_comp_eq_center {i : ι} (hF : CompFacts (D.kind i)) :
       rw [Subgroup.mem_centralizer_singleton_iff]
       by_cases hli : l = i
       · subst hli
-        rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hg y]
+        exact Commute.map (Subgroup.mem_center_iff.mp hg y) (D.hom l)
       · exact D.commute l i hli y g
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
 

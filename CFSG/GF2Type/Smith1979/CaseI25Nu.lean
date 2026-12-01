@@ -34,7 +34,7 @@ theorem eps_mul (ψ : N →* (V ≃ₗ[ZMod 2] V)) {a : V} (ε : V →ₗ[ZMod 2
   have hεc : ε (ψ m p - p) = c := by rw [← hc, map_smul, hε, smul_eq_mul, mul_one]
   have h2 : ψ m p = p + c • a := by rw [hc]; abel
   have h4 : ψ (n * m) p - p = (ψ n p - p) + c • a := by
-    rw [map_mul, LinearEquiv.mul_apply, h2, map_add, map_smul, hNa n]
+    rw [map_mul, mul_apply_eq_comp, h2, map_add, map_smul, hNa n]
     abel
   rw [h4, map_add, map_smul, hε, smul_eq_mul, mul_one, hεc]
 
@@ -117,9 +117,9 @@ theorem exists_extension_of_invariant (ψ : N →* (V ≃ₗ[ZMod 2] V)) (ι : L
       rw [hp₀f, hf] at h
       exact sub_eq_iff_eq_add'.mp h
     have h1 : ψ (ι l) (ψ n p₀) = ψ n p₀ + Multiplicative.toAdd (f l) • a := by
-      calc ψ (ι l) (ψ n p₀) = ψ (ι l * n) p₀ := by rw [map_mul, LinearEquiv.mul_apply]
+      calc ψ (ι l) (ψ n p₀) = ψ (ι l * n) p₀ := by rw [map_mul, mul_apply_eq_comp]
         _ = ψ (n * ι (cj n⁻¹ l)) p₀ := by rw [hnl]
-        _ = ψ n (ψ (ι (cj n⁻¹ l)) p₀) := by rw [map_mul, LinearEquiv.mul_apply]
+        _ = ψ n (ψ (ι (cj n⁻¹ l)) p₀) := by rw [map_mul, mul_apply_eq_comp]
         _ = ψ n p₀ + Multiplicative.toAdd (f l) • a := by
           rw [hdl', map_add, map_smul, hNa n]
     rw [map_sub, h1, hdl]

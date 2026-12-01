@@ -125,7 +125,7 @@ theorem Inner.centralizer_sec_le (c : Inner G L Q n z) {R B : Subgroup G} {m : �
     rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext hkb
-  · rw [mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext hkz
 

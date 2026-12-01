@@ -47,7 +47,7 @@ theorem perfectCore_top_le_of_two_quotient [Finite Q] (N : Subgroup Q) [N.Normal
     rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact hk
   have : Group.IsNilpotent (Q ⧸ N) := hP.isNilpotent
-  have : Group.IsSolvable (Q ⧸ N) := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable (Q ⧸ N) := Group.IsNilpotent.to_isSolvable
   have hbot : perfectCore (⊤ : Subgroup (Q ⧸ N)) = ⊥ :=
     (isSolvable_iff_perfectCore_eq_bot _).mp inferInstance
   have hmap := map_perfectCore (QuotientGroup.mk' N) (⊤ : Subgroup Q)
@@ -149,12 +149,12 @@ theorem D_le_commutator_sup {T₀ D Y A : Subgroup Q} {𝒟 : Set (Subgroup Q)} 
         group
       show MulAut.conj t ⁅d, a⁆ ∈ ⁅D, A⁆
       rw [map_commutatorElement, hta]
-      exact Subgroup.commutator_mem_commutator (Subgroup.Normal.conj_mem ‹D.Normal› d hd t) ha
+      exact Subgroup.commutator_mem_commutator (‹D.Normal›.conj_mem d hd t) ha
     intro c hc
     exact key hc
   have hMconj : ∀ t ∈ T₀, ∀ c ∈ ⁅D, A⁆ ⊔ Y, t * c * t⁻¹ ∈ ⁅D, A⁆ ⊔ Y := fun t ht c hc =>
     conj_mem_sup_of (x := t) (fun c' hc' => Subgroup.mem_sup_left (hconjT t ht c' hc'))
-      (fun y hy => Subgroup.mem_sup_right (Subgroup.Normal.conj_mem ‹Y.Normal› y hy t)) hc
+      (fun y hy => Subgroup.mem_sup_right (‹Y.Normal›.conj_mem y hy t)) hc
   obtain ⟨S₀, hS₀, hS₀nc⟩ := hmove
   have hS₀D : S₀ ≤ D := hSM.le_D S₀ hS₀
   have hYS₀ : Y ≤ S₀ := hSM.Y_le S₀ hS₀
@@ -175,7 +175,7 @@ theorem D_le_commutator_sup {T₀ D Y A : Subgroup Q} {𝒟 : Set (Subgroup Q)} 
         refine normal_subgroupOf_of_conj hN fun s hs n hn => ?_
         exact conj_mem_sup_of (x := s)
           (fun c hc => Subgroup.mem_sup_left (commutator_conj_mem_of_mem hs hc))
-          (fun y hy => Subgroup.mem_sup_right (Subgroup.Normal.conj_mem ‹Y.Normal› y hy s)) hn
+          (fun y hy => Subgroup.mem_sup_right (‹Y.Normal›.conj_mem y hy s)) hn
       rcases hSM.simple S₀ hS₀ (⁅S₀, A⁆ ⊔ Y) le_sup_right hN hNn with hY | hS
       ·
         exfalso
@@ -247,7 +247,7 @@ theorem eq_commutator_of_le_sup [Finite Q] {D Y A : Subgroup Q} [Y.Normal] [D.No
   have hCD : ⁅D, A⁆ ≤ D := by
     refine Subgroup.commutator_le.mpr fun d hd a _ => ?_
     rw [commutatorElement_def]
-    have h1 : a * d⁻¹ * a⁻¹ ∈ D := Subgroup.Normal.conj_mem ‹D.Normal› d⁻¹ (D.inv_mem hd) a
+    have h1 : a * d⁻¹ * a⁻¹ ∈ D := ‹D.Normal›.conj_mem d⁻¹ (D.inv_mem hd) a
     simpa [mul_assoc] using D.mul_mem hd h1
   have hnorm : ((⁅D, A⁆).subgroupOf D).Normal :=
     normal_subgroupOf_of_conj hCD fun s hs n hn => commutator_conj_mem_of_mem hs hn
@@ -277,10 +277,10 @@ theorem twoResidual_top_of_perfect [Finite Q] {D T₀ : Subgroup Q} [D.Normal]
     refine le_antisymm ?_ (le_perfectCore_of_perfect le_top hDperf)
     have hBs : Group.IsSolvable ↥T₀ := by
       have : Group.IsNilpotent ↥T₀ := hT₀.isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     exact perfectCore_le_of_sup_solvable (A := D) (B := T₀) (Y := ⊤) le_top
       (normal_subgroupOf_of_conj le_top fun s _ n hn =>
-        Subgroup.Normal.conj_mem ‹D.Normal› n hn s)
+        ‹D.Normal›.conj_mem n hn s)
       hDT₀.symm hBs
   have hle : twoResidual (⊤ : Subgroup Q) ≤ D := by
     refine twoResidual_le_of_isTwoQuotient le_top ?_ (fun y _ => hexp y)

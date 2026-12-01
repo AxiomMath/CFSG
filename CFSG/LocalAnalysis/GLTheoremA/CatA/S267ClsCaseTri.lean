@@ -40,7 +40,7 @@ theorem exists_clsInner_d4_three (Q : TauCeti.PrimePower)
     Subgroup.center ↥S = ⊥ ∧
       ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = Q.p ^ Q.exponent ∧
         (polarBilin (coordinateQuadPlus 4 K)).Nondegenerate ∧
-        (∃ k : ℕ, Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ k) ∧
+        (∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ k) ∧
         Nonempty (ClsInner 3 S B (matrixDerived (coordinateQuadPlus 4 K))
           (polarBilin (coordinateQuadPlus 4 K))) := by
   classical
@@ -120,7 +120,7 @@ theorem concl_d4_three_of_orth
       ∀ {K : Type} [Field K] [Fintype K] [DecidableEq K] {m : ℕ} (Q : QuadraticForm K (Fin m → K)),
       (polarBilin Q).Nondegenerate → ∀ {Q₀ : TauCeti.PrimePower}, Q₀.p = q →
       Nat.card K = Q₀.card →
-      (∃ k : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ k) →
+      (∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k) →
       ((∃ n, 3 ≤ n ∧ d.1 = .B n Q₀ ∧ m = 2 * n + 1) ∨
         (∃ n, 4 ≤ n ∧ d.1 = .D n Q₀ ∧ m = 2 * n ∧ CFSG.GroupTheory.WeirSylow.IsPlusType Q) ∨
         (∃ n, 4 ≤ n ∧ d.1 = .twistedD n Q₀ ∧ m = 2 * n ∧

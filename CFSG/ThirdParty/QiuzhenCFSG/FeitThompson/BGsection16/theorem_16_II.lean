@@ -1242,7 +1242,7 @@ public theorem CFSG.section16_AZeroSet_conj_mem_of_mem_M
       have hzcomm : zG * x = x * zG :=
         Subgroup.mem_centralizer_singleton_iff.mp z.property.2
       have h := congrArg (fun t : G => m * t * m⁻¹) hzcomm
-      simpa [zG, mul_assoc] using h
+      simpa [zG, mul_assoc, Commute, SemiconjBy] using h
     have hz_conj_ne : m * zG * m⁻¹ ≠ 1 := by
       intro hconj
       apply hz_ne
@@ -1312,7 +1312,7 @@ private theorem CFSG.section16_theoremII_D_conj_mem_of_mem_M
           Subgroup.centralizer ({m * x * m⁻¹} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
       have h := congrArg (fun t : G => m * t * m⁻¹) hc
-      simpa [mul_assoc] using h
+      simpa [mul_assoc, Commute, SemiconjBy] using h
     have hmcM : m * c * m⁻¹ ∈ M := hCyM hc_conj
     have hback : m⁻¹ * (m * c * m⁻¹) * m ∈ M :=
       M.mul_mem (M.mul_mem (M.inv_mem hm) hmcM) hm
@@ -1380,7 +1380,7 @@ private theorem CFSG.section16_section14N_conjBy_of_theoremII_D
     apply hNxcont.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
     have h := congrArg (fun t : G => m⁻¹ * t * m) hc
-    simpa [y, mul_assoc] using h
+    simpa [y, mul_assoc, Commute, SemiconjBy] using h
   obtain ⟨N0, _hN0, huniqN0⟩ :=
     theorem_14_4_unique_N (G := G) (x := y) hyne hσy hcardy
   have hNy_eq : section14N y = N0 := huniqN0 (section14N y) hNycont

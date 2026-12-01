@@ -146,7 +146,7 @@ theorem not_isTwoCover_projSp_two_two {J : Type} [Group J] [Finite J] :
     rw [hy, MulEquiv.apply_symm_apply, MulEquiv.symm_apply_apply, sp4Hom_transvection,
       sign_omegaPerm_t03]
   have hker : y ∈ χ.ker :=
-    Abelianization.commutator_subset_ker χ (Group.IsPerfect.mem_commutator (g := y))
+    Group.Abelianization.commutator_le_ker χ (Group.IsPerfect.mem_commutator (g := y))
   rw [MonoidHom.mem_ker, hχ] at hker
   exact absurd hker (by decide)
 

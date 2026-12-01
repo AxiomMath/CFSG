@@ -23,7 +23,7 @@ private theorem ndcF_eq_zero_of_smul_eq_zero_isUnit [Nontrivial V] {w : V →ₗ
   have h2 : c • (1 : V →ₗ[F] V) = 0 := hw.mul_right_cancel h1
   obtain ⟨x, hx⟩ := exists_ne (0 : V)
   have h3 := congrArg (fun f : V →ₗ[F] V => f x) h2
-  simp only [LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply] at h3
+  simp only [LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply] at h3
   exact (smul_eq_zero.mp h3).resolve_right hx
 
 theorem commutant_anticomm_scalar [Module.Finite F V] (h2 : (2 : F) ≠ 0)
@@ -64,7 +64,7 @@ theorem commutant_anticomm_scalar [Module.Finite F V] (h2 : (2 : F) ≠ 0)
   have hφum : φ (u m) = a • u m + b • u (u m) := by
     have h1 : φ (u m) = u (φ m) := by
       have h := congrArg (fun f : V →ₗ[F] V => f m) hφu
-      simpa only [Module.End.mul_apply] using h
+      simpa only [mul_apply_eq_comp] using h
     rw [h1, hφm, map_add, map_smul, map_smul]
   have hφeq : φ = a • (1 : V →ₗ[F] V) + b • u := by
     apply B.ext
@@ -329,7 +329,7 @@ private def nab2_conj (ρ : Representation F G V) (B : Subgroup G) [B.Normal] (g
     (s : nab2_ClsSet ρ B) : nab2_ClsSet ρ B :=
   ⟨(fun t => ρ g * t * ρ g⁻¹) '' s.1, by
     obtain ⟨b, hb, hns, hC⟩ := s.2
-    refine ⟨g * b * g⁻¹, Subgroup.Normal.conj_mem inferInstance b hb g, ?_, ?_⟩
+    refine ⟨g * b * g⁻¹, (inferInstance : B.Normal).conj_mem b hb g, ?_, ?_⟩
     · rintro ⟨c, hc⟩
       apply hns
       refine ⟨c, ?_⟩

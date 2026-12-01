@@ -149,7 +149,7 @@ theorem alphaOf_outer (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
   have hspan_ne : fr.span ≠ ⊥ := T7O.span_ne_bot fr
   have hspan₁ : fr.span ≤ plusSp w := fun y hy => mem_plusSp.mpr (hwspan y hy)
   have hspan₂ : fr.span ≤ minusSp (fr.La (-1) * w) := fun y hy => mem_minusSp.mpr (by
-    rw [LinearEquiv.mul_apply, hwspan y hy, La_neg_one_of_mem_span fr hy])
+    rw [mul_apply_eq_comp, hwspan y hy, La_neg_one_of_mem_span fr hy])
   have hS₁ : minusSp w ≠ ⊥ := by
     intro hbot
     have h1 : w = 1 := eq_one_of_minusSp_eq_bot h2 hw2 hbot
@@ -164,7 +164,7 @@ theorem alphaOf_outer (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       rw [eq_bot_iff]
       rintro y ⟨hy₁, hy₂⟩
       have hy : y ∈ plusSp (fr.La (-1) * w) := mem_plusSp.mpr (by
-        rw [LinearEquiv.mul_apply, mem_plusSp.mp hy₁, La_neg_one_of_mem_perp fr hy₂])
+        rw [mul_apply_eq_comp, mem_plusSp.mp hy₁, La_neg_one_of_mem_perp fr hy₂])
       rw [hbot] at hy
       exact hy
     have hneg := mul_La_neg_one_eq_neg h2 fr hwiso hw2 hwspan hbot'

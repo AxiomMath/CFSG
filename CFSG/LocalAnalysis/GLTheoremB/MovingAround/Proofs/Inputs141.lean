@@ -124,7 +124,7 @@ theorem mem_center_of_commutator_mem_center {Q : Type} [Group Q] (hq : CFSG.Open
             = x * y₁ * x⁻¹ * ((x * y₂ * x⁻¹ * y₂⁻¹) * y₁⁻¹) := by group
           _ = x * y₁ * x⁻¹ * (y₁⁻¹ * (x * y₂ * x⁻¹ * y₂⁻¹)) := by rw [hc]
           _ = x * y₁ * x⁻¹ * y₁⁻¹ * (x * y₂ * x⁻¹ * y₂⁻¹) := by group }
-  have hker : commutator Q ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hq.1] at hker
   refine Subgroup.mem_center_iff.2 fun y => ?_
   have h1 : φ y = 1 := hker (Subgroup.mem_top y)

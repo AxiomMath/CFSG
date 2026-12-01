@@ -37,7 +37,8 @@ theorem eP_two_pow_three (n : ℕ) : eP (2 ^ n) 3 = if Even n then 1 else 2 := b
   rw [hc]
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · rw [ite_eq_left (even_two_mul k), hev k, orderOf_one]
-  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k)), pow_succ, hev k, one_mul]
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k)), pow_succ, hev k,
+      one_mul]
     exact orderOf_eq_prime (by decide) (by decide)
 
 theorem eM_two_pow_three (n : ℕ) : eM (2 ^ n) 3 = if Even n then 2 else 1 := by
@@ -49,7 +50,8 @@ theorem eM_two_pow_three (n : ℕ) : eM (2 ^ n) 3 = if Even n then 2 else 1 := b
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · rw [ite_eq_left (even_two_mul k), hev k]
     exact orderOf_eq_prime (by decide) (by decide)
-  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k)), pow_succ, hev k, one_mul]
+  · rw [ite_eq_right (Nat.not_even_iff_odd.mpr (odd_two_mul_add_one k)), pow_succ, hev k,
+      one_mul]
     exact orderOf_eq_one_iff.mpr (by decide)
 
 theorem eS_two_pow_three (n : ℕ) : eS (2 ^ n) 3 = 1 := by
@@ -68,11 +70,13 @@ theorem eM_2_3 : eM 2 3 = 1 :=
   eM_eq_one_iff.mpr (by norm_num)
 
 theorem padicValNat_three_three : padicValNat 3 3 = 1 :=
-  padicValNat_self
+  Nat.padicValNat_def.trans (Nat.multiplicity_self (by norm_num))
 
 theorem padicValNat_three_six : padicValNat 3 6 = 1 := by
-  have h := padicValNat.mul (p := 3) (a := 3) (b := 2) (by norm_num) (by norm_num)
-  rw [padicValNat_three_three, padicValNat.eq_zero_of_not_dvd (p := 3) (n := 2) (by norm_num)] at h
+  have h := Nat.multiplicity_mul (p := 3) (a := 3) (b := 2) (by norm_num) (by norm_num)
+  rw [Nat.multiplicity_self (by norm_num),
+    multiplicity_eq_zero_of_not_dvd (a := 3) (b := 2) (by norm_num)] at h
+  rw [Nat.padicValNat_def, show (6 : ℕ) = 3 * 2 from rfl]
   simpa using h
 
 theorem rkLin_SL6_4_r3_z1 : rkLin 6 true 4 3 1 = 4 := by

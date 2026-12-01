@@ -292,7 +292,7 @@ theorem exists_mem_trace_eq (h : UnitaryFieldData 2 m K) {v : Fin 3 → K}
     simp [B, hermTransvection_apply, smul_eq_mul, mul_assoc]
   have hAB : A * B = (t • stdHermForm h 3 f).smulRight e := by
     ext x
-    simp [A, B, Module.End.mul_apply, LinearMap.smulRight_apply, hef, smul_eq_mul, mul_assoc]
+    simp [A, B, hef, smul_eq_mul, mul_assoc]
   have hexp : hermTransvection (stdHermForm h 3) e 1 * hermTransvection (stdHermForm h 3) f t =
       1 + A + B + A * B := by
     rw [hTe, hTf]

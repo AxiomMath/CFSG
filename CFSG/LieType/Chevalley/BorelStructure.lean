@@ -36,24 +36,24 @@ variable {τ R}
       (c : R) • rootVec τ R α}
   one_mem' := ⟨fun _ => rfl, fun _ _ => ⟨1, by simp⟩⟩
   mul_mem' {g g'} hg hg' := ⟨fun j => by
-      rw [Units.val_mul, Module.End.mul_apply, hg'.1, hg.1],
+      rw [Units.val_mul, mul_apply_eq_comp, hg'.1, hg.1],
     fun α hα => by
       obtain ⟨c, hc⟩ := hg.2 α hα
       obtain ⟨c', hc'⟩ := hg'.2 α hα
       refine ⟨c * c', ?_⟩
-      rw [Units.val_mul, Module.End.mul_apply, hc', map_smul, hc, smul_smul, Units.val_mul,
+      rw [Units.val_mul, mul_apply_eq_comp, hc', map_smul, hc, smul_smul, Units.val_mul,
         mul_comm]⟩
   inv_mem' {g} hg := ⟨fun j => by
       conv_lhs => rw [← hg.1 j]
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply],
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self],
     fun α hα => by
       obtain ⟨c, hc⟩ := hg.2 α hα
       refine ⟨c⁻¹, ?_⟩
       have h := congrArg (fun v => ((c⁻¹ : Rˣ) : R) • ((g⁻¹ : (Module.End R (RootModule τ R))ˣ) :
         Module.End R (RootModule τ R)) v) hc
-      simp only [map_smul, smul_smul, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-        Units.val_one, Module.End.one_apply, one_smul] at h
+      simp only [map_smul, smul_smul, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+        Units.val_one, one_apply_eq_self, one_smul] at h
       exact h.symm⟩
 
 theorem torusGroup_le_diagonalGroup
@@ -98,11 +98,11 @@ theorem mul_comm_of_mem_diagonalGroup
     {g g' : (Module.End R (RootModule τ R))ˣ}
     (hg : g ∈ diagonalGroup) (hg' : g' ∈ diagonalGroup) : g * g' = g' * g := by
   refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
-  · rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hg.1, hg'.1,
+  · rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg.1, hg'.1,
       hg.1]
   · obtain ⟨c, hc⟩ := hg.2 α hα
     obtain ⟨c', hc'⟩ := hg'.2 α hα
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hc', map_smul,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hc', map_smul,
       hc, map_smul, hc', smul_smul, smul_smul, mul_comm]
 
 theorem torusElt_mem_torusGroup
@@ -150,7 +150,7 @@ theorem torusGroup_inf_posUnipotent
     rw [hc, h1, one_smul]
   refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
   · exact hone (Sum.inl j)
-  · rw [Units.val_one, Module.End.one_apply, rootVec_eq_single_of_isRoot hα]
+  · rw [Units.val_one, one_apply_eq_self, rootVec_eq_single_of_isRoot hα]
     exact hone _
 
 theorem triangular_borel_structure
@@ -217,7 +217,7 @@ theorem triangular_borel_structure
     intro a c hca
     have hd := torusGroup_le_diagonalGroup hh
     obtain ⟨e, he⟩ := exists_apply_single_of_mem_diagonalGroup hd a
-    rw [Units.val_mul, Module.End.mul_apply, apply_apply_of_mem_diagonalGroup hd a he,
+    rw [Units.val_mul, mul_apply_eq_comp, apply_apply_of_mem_diagonalGroup hd a he,
       (isUpperUnitriangular_of_mem (posUnipotent_le_posFiltration τ R hu)).2 a c hca, mul_zero]
   · refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
       (sup_le Subgroup.le_normalizer ((Subgroup.closure_le _).2 ?_))

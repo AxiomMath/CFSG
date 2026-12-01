@@ -160,7 +160,7 @@ public theorem lemma5_irreducible_finrank_dvd_of_order_dvd
         simp
     | succ k ih =>
         intro alpha
-        simpa only [pow_succ, LinearEquiv.mul_apply, Units.val_mul] using
+        simpa only [pow_succ, mul_apply_eq_comp, Units.val_mul] using
           (calc
             (T ^ k) (T (coordinates alpha)) =
                 (T ^ k) (coordinates (lambda * alpha)) := by
@@ -286,7 +286,7 @@ public theorem lemma5_irreducible_card_of_order
         simp
     | succ k ih =>
         intro alpha
-        simpa only [pow_succ, LinearEquiv.mul_apply, Units.val_mul] using
+        simpa only [pow_succ, mul_apply_eq_comp, Units.val_mul] using
           (calc
             (T ^ k) (T (coordinates alpha)) =
                 (T ^ k) (coordinates (lambda * alpha)) := by rw [hT]

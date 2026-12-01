@@ -87,7 +87,7 @@ theorem maskOfK_eq (e : ℕ) : maskOfK e = maskOf e := by
     rfl
 
 theorem codeK_eq (codes a b : ℕ) : codeK codes a b = code codes a b := by
-  unfold codeK code
+  unfold codeK Native.code
   change (codes >>> (8 * (78 * a + b))) &&& (2 ^ 8 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod]
 

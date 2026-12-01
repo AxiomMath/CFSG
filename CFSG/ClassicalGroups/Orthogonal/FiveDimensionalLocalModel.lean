@@ -442,7 +442,7 @@ omit [FiniteDimensional K V] in
 theorem reflect_e_zero_two_two : reflect Q (F.e 0 - F.e 2) (F.e 2) = F.e 0 := by
   have h := congrArg (fun g : V ≃ₗ[K] V => g (F.e 0))
     (CFSG.ClassicalGroups.Orthogonal.reflect_mul_self Q (F.e 0 - F.e 2))
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at h
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at h
   rw [F.reflect_e_zero_two_zero] at h
   exact h
 
@@ -466,7 +466,7 @@ omit [FiniteDimensional K V] in
 theorem reflect_e_one_three_three : reflect Q (F.e 1 - F.e 3) (F.e 3) = F.e 1 := by
   have h := congrArg (fun g : V ≃ₗ[K] V => g (F.e 1))
     (CFSG.ClassicalGroups.Orthogonal.reflect_mul_self Q (F.e 1 - F.e 3))
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at h
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at h
   rw [F.reflect_e_one_three_one] at h
   exact h
 
@@ -486,7 +486,7 @@ theorem t_eq_reflect_mul : F.t = reflect Q (F.e 0) * reflect Q (F.e 1) := by
     apply F.e.ext
     intro i
     change F.t (F.e i) = (reflect Q (F.e 0) * reflect Q (F.e 1)) (F.e i)
-    rw [F.t_e, LinearEquiv.mul_apply]
+    rw [F.t_e, mul_apply_eq_comp]
     fin_cases i <;>
       simp [F.reflect_e_self, F.reflect_e_of_ne]
   exact LinearMap.congr_fun h x
@@ -502,7 +502,7 @@ theorem s_eq_reflect_mul :
     intro i
     change F.s (F.e i) =
       (reflect Q (F.e 0 - F.e 2) * reflect Q (F.e 1 - F.e 3)) (F.e i)
-    rw [F.s_e, LinearEquiv.mul_apply]
+    rw [F.s_e, mul_apply_eq_comp]
     fin_cases i <;>
       simp [F.reflect_e_zero_two_zero, F.reflect_e_zero_two_two,
         F.reflect_e_zero_two_of_ne, F.reflect_e_one_three_one, F.reflect_e_one_three_three,
@@ -540,7 +540,7 @@ theorem z_eq_mul_conj : F.z = F.t * (F.s * F.t * F.s) := by
     intro i
     change F.z (F.e i) = (F.t * (F.s * F.t * F.s)) (F.e i)
     rw [F.z_e]
-    fin_cases i <;> simp [F.t_e, F.s_e, LinearEquiv.mul_apply]
+    fin_cases i <;> simp [F.t_e, F.s_e]
   exact LinearMap.congr_fun h x
 
 theorem z_det : LinearEquiv.det F.z = 1 := by
@@ -1090,7 +1090,7 @@ theorem s_beta_s (d1 d2 : O2 K) :
     fin_cases i <;>
       simp [F.s_e, F.beta_e_zero, F.beta_e_one, F.beta_e_two, F.beta_e_three,
         F.beta_e_four, map_add, map_smul]
-    all_goals module
+    module
   exact LinearMap.congr_fun h x
 
 omit [FiniteDimensional K V] in

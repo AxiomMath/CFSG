@@ -73,8 +73,7 @@ theorem map_conj_centralizer {Y : Type*} [Group Y]
   simp only [mem_map, mem_inf, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, ?_⟩
-    rw [← map_mul, ← map_mul, hc]
+    exact ⟨⟨c, rfl⟩, hc.map (MulAut.conj : Y →* MulAut Y)⟩
   · rintro ⟨⟨c, rfl⟩, hc⟩
     refine ⟨c, ?_, rfl⟩
     apply hinj

@@ -92,7 +92,7 @@ theorem bgll_range_normal {k : Subfield F} {σ : F ≃+* F} (hk : ∀ x, x ∈ k
   have hmapS : SpecialLinearGroup.map σ.toRingHom S = S := by
     apply Subtype.ext
     ext i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe]
     exact (hk _).1 (hS i j)
   have hSw : S * w = w * S := Subgroup.mem_center_iff.1 hwc S
   obtain ⟨T, hTdef⟩ : ∃ T, T = G * S * G⁻¹ := ⟨_, rfl⟩

@@ -292,7 +292,7 @@ theorem exists_mul_eq_of_pow_scalar_irreducible (hn : 1 ≤ n) {p : ℕ} (hp : p
       Module.End K (Fin n → K)) = X ^ p - C (c : K) := by
     rw [hX]
     exact SPLCell.Uni.minpoly_eq_of_pow_scalar_irreducible hp hc hyp
-  have hirr : Irreducible (X ^ p - C (c : K)) := X_pow_sub_C_irreducible_of_prime hp hc
+  have hirr : Irreducible (X ^ p - C (c : K)) := irreducible_X_pow_sub_C_of_prime hp hc
   have hmem : (X ^ p - C (c : K)) ∈ primaryFactors ((toLinU h n y :
       LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K)) :=
     mem_primaryFactors.mpr ⟨hirr, monic_X_pow_sub_C _ hp.ne_zero, by rw [hmin]⟩

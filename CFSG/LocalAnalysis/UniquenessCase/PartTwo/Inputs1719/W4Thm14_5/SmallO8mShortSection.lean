@@ -129,7 +129,7 @@ theorem exists_shortString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     refine D.fixU_eq_smul hσ ⟨hyU, hy0, hχ, hμ⟩ ?_
     intro u hu
     obtain ⟨x, hx, v, hv, rfl⟩ := D.U_eq 2 u hu
-    rw [map_mul, Module.End.mul_apply, hf v hv]
+    rw [map_mul, mul_apply_eq_comp, hf v hv]
     obtain ⟨a, rfl⟩ := (hXi x).mp hx
     have h := hfu a
     change σ (Λ (uElt a)) f = f at h
@@ -184,7 +184,7 @@ theorem exists_shortString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
           have hg : Λ g ∈ S := hΛS ▸ (show Λ g ∈ Λ.range from ⟨g, rfl⟩)
           exact (Subgroup.mem_centralizer_iff.mp hcentral _ hg).symm
         change σ c₀ (σ (Λ g) y₀) = _
-        rw [← Module.End.mul_apply, ← map_mul, hcomm, map_mul, Module.End.mul_apply,
+        rw [← mul_apply_eq_comp, ← map_mul, hcomm, map_mul, mul_apply_eq_comp,
           hχ _ hcH, map_smul]
         rfl
       | zero => rw [map_zero, smul_zero]
@@ -195,7 +195,7 @@ theorem exists_shortString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
       change χ c₀ • y₀ = (χ h * χ (shortTorusHom 4 hirrQ 2 t⁻¹)) • y₀
       rw [← hχ c₀ hcH]
       change σ (h * (shortTorusHom 4 hirrQ 2 t)⁻¹) y₀ = _
-      rw [← map_inv, map_mul, Module.End.mul_apply, hχ _ (htorH t⁻¹), map_smul, hχ h hh,
+      rw [← map_inv, map_mul, mul_apply_eq_comp, hχ _ (htorH t⁻¹), map_smul, hχ h hh,
         smul_smul, mul_comm]
     have hvT : σ (shortTorusHom 4 hirrQ 2 t) v =
         φ (t : ShortField b c) ^ (((∑ i ∈ J, 2 ^ i : ℕ) : ℤ) - 2 ^ (j + 1)) • v := by
@@ -204,7 +204,7 @@ theorem exists_shortString_weights (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
       rwa [hΛT] at hv
     calc
       σ h v = σ c₀ (σ (shortTorusHom 4 hirrQ 2 t) v) := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         congr 1
         dsimp [c₀]
         group

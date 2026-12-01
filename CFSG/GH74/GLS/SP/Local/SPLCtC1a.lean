@@ -273,7 +273,7 @@ theorem ct1a (hs : SPLSetup D.toSPLNot0) {u : G} (hu : SPLCtU D u) :
       rintro _ ⟨p, hp, rfl⟩
       refine mem_centralizer_singleton_iff.mpr ?_
       have := hvt' p (mem_centralizer_singleton_iff.mp (hPle hp))
-      simpa [MulAut.conj_apply] using this
+      simpa [MulAut.conj_apply, Commute, SemiconjBy] using this
     have hCuP' : Cu ≤ P' := by
       intro x hx
       exact ⟨v * x * v⁻¹, hle ⟨x, hx, rfl⟩, by simp; group⟩

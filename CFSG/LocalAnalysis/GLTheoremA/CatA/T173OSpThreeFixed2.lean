@@ -59,7 +59,7 @@ theorem spFixedFactor_eq_bot_of_spFixedDim_eq_zero [CharP F 2] {d : ↥(StatedSp
   rw [Subgroup.mem_bot]
   have hmap : ((spLin ℓ F) g : Module.End F (Fin ℓ ⊕ Fin ℓ → F)) = 1 := by
     refine ext_primaryComponent hsq fun k hk v hv => ?_
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (mem_spSupported.mp hg).2 k hk (by rintro rfl; exact hXnot hk) v hv
   apply spLin_injective
   rw [map_one]
@@ -210,7 +210,7 @@ theorem commute_fixed_of_fixes [CharP F 2] (hF : Nat.card F = 2)
   have hcomm : spEnd (a * g) = spEnd (g * a) := by
     rw [spEnd_mul, spEnd_mul]
     refine ext_primaryComponent hsq fun k hk w hw => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rcases CFSG.HardMathSupport.Dickson.Bal207.primaryFactor_cases_of_card hF (Or.inl rfl)
       (spEnd_pow hd3) hk with rfl | rfl
     · have hgW : spEnd g w ∈ primaryComponent (spEnd d) (X - 1) :=

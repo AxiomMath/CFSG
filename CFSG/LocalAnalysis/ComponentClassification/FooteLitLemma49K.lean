@@ -116,7 +116,7 @@ theorem exists_isKleinFour_of_footeInCC (h : FooteSec4 G L) (h47 : FooteThm47Sta
     obtain ⟨V, hV, hVE⟩ := exists_isKleinFour_le hE2 (by omega)
     refine ⟨V, hV, fun x hx => mem_inf.mpr ⟨hEC (hVE hx), ?_⟩⟩
     rw [hu1]
-    exact mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul])
+    exact mem_centralizer_singleton_iff.mpr (Commute.one_right x)
   have hu2 : orderOf u = 2 := orderOf_eq_prime hu hu1
   have hup : IsPGroup 2 (zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2, pow_one])

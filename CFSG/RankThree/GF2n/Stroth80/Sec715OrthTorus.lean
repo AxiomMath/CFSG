@@ -81,7 +81,7 @@ theorem torusEquiv_pow_apply (P : HypPair Q) {s : K} (hs : s ≠ 0) (k : ℕ) (v
   induction k generalizing v with
   | zero => simp [torusLin_one]
   | succ k ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, torusEquiv_apply, ih,
+    rw [pow_succ, mul_apply_eq_comp, torusEquiv_apply, ih,
       torusLin_comp P hs (pow_ne_zero k hs), pow_succ, mul_comm]
 
 theorem torusLin_app_e (P : HypPair Q) (s : K) : torusLin P s P.e = s • P.e := by

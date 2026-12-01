@@ -200,7 +200,7 @@ theorem leaf13 {k j : Nat} (hk : k < 512) (hj : j < 512) :
       rw [Array.any_eq_true]
       refine ⟨t, by rw [ws_size]; exact ht, ?_⟩
       rw [← getElem!_pos _ t (by rw [ws_size]; exact ht)]
-      try simp only
+      simp only
       rw [ho, Bool.true_or]
     rw [hl, Bool.or_true]
   · have hR := fun {y : Nat} (hy : y < 31671) => rw13_tab hk hj hu hy
@@ -242,7 +242,7 @@ theorem leaf13 {k j : Nat} (hk : k < 512) (hj : j < 512) :
       rw [Array.any_eq_true]
       refine ⟨u, by rw [ws_size]; exact hu, ?_⟩
       rw [← getElem!_pos _ u (by rw [ws_size]; exact hu)]
-      try simp only
+      simp only
       rw [n1, n2, n3]
       simp
     rw [hl, Bool.or_true]

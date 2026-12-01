@@ -28,7 +28,7 @@ theorem ker_conjGL : (conjGL V).ker = centralizer (V : Set Q) := by
   · intro hg v hv
     have h1 := congrArg (fun γ : LinearMap.GeneralLinearGroup (ZMod 2) (Additive ↥V) =>
       (γ : Additive ↥V →ₗ[ZMod 2] Additive ↥V) (Additive.ofMul ⟨v, hv⟩)) hg
-    simp only [conjGL_apply, Units.val_one, Module.End.one_apply] at h1
+    simp only [conjGL_apply, Units.val_one, one_apply_eq_self] at h1
     have h2 := congrArg Subtype.val (Additive.ofMul.injective h1)
     simp only [MulAut.conjNormal_apply] at h2
     calc v * g = g * v * g⁻¹ * g := by rw [h2]
@@ -37,7 +37,7 @@ theorem ker_conjGL : (conjGL V).ker = centralizer (V : Set Q) := by
     apply Units.ext
     refine LinearMap.ext fun w => ?_
     obtain ⟨v, rfl⟩ : ∃ v : ↥V, Additive.ofMul v = w := ⟨Additive.toMul w, rfl⟩
-    rw [conjGL_apply, Units.val_one, Module.End.one_apply]
+    rw [conjGL_apply, Units.val_one, one_apply_eq_self]
     congr 1
     apply Subtype.ext
     rw [MulAut.conjNormal_apply, ← hg v v.2, mul_inv_cancel_right]

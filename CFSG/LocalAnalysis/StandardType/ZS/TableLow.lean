@@ -38,7 +38,7 @@ private theorem eq_neg_of_isRefl_of_finrank_le_one [Module.Finite (ZMod p) U]
   have hw' : x w - w = v := by simpa [LinearMap.sub_apply] using hw
   have hxx : x (x w) = w := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hx.1
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   calc x v = x (x w - w) := by rw [← hw']
     _ = w - x w := by rw [map_sub, hxx]
     _ = -v := by rw [← hw']; abel
@@ -320,7 +320,7 @@ private theorem range_le_ker_of_mul_self_eq_zero {N : U →ₗ[ZMod p] U} (hN2 :
   rintro w ⟨v, rfl⟩
   rw [LinearMap.mem_ker]
   have h := congrArg (fun f : U →ₗ[ZMod p] U => f v) hN2
-  simpa [Module.End.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 private theorem mem_dilatransvections_of_square_zero (hU : Module.finrank (ZMod p) U = 2)
     {g : U ≃ₗ[ZMod p] U}
@@ -349,9 +349,9 @@ private theorem transvection_fv_eq_zero {g : U ≃ₗ[ZMod p] U} {f : Module.Dua
     show (LinearMap.transvection f v - 1) ((LinearMap.transvection f v - 1) x)
         = (f v) • ((LinearMap.transvection f v - 1) x)
     have h1 : (LinearMap.transvection f v - 1) x = f x • v := by
-      rw [LinearMap.sub_apply, LinearMap.transvection.apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, LinearMap.transvection.apply, one_apply_eq_self]
       abel
-    rw [h1, LinearMap.sub_apply, LinearMap.transvection.apply, Module.End.one_apply,
+    rw [h1, LinearMap.sub_apply, LinearMap.transvection.apply, one_apply_eq_self,
       map_smul, smul_eq_mul, smul_smul]
     module
   have hcN : (f v) • ((g : U →ₗ[ZMod p] U) - 1) = 0 := by
@@ -408,9 +408,9 @@ private theorem square_zero_sub_one_of_prime_order (hU : Module.finrank (ZMod p)
     exact ⟨x, (Ideal.torsionOf_eq_bot_iff_of_isTorsionFree (ZMod p) x).mpr hx⟩
   have hgpow : ((g : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) ^ p = 1 := by
     ext x
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e x) hpow
-    simpa [LinearEquiv.pow_apply] using h
+    simpa [pow_apply_eq_iterate] using h
   have hNp : N ^ p = 0 := by
     have h2 := sub_pow_char_of_commute (p := p) (x := (g : U →ₗ[ZMod p] U))
       (y := (1 : U →ₗ[ZMod p] U)) (Commute.one_right _)
@@ -504,7 +504,7 @@ private theorem ker_add_one_eq_bot_of_odd_order (hp : p ≠ 2) {x : U ≃ₗ[ZMo
   intro v hv
   have hv' : (x : U →ₗ[ZMod p] U) v = -v := by
     have h := hv
-    simp only [LinearMap.add_apply, Module.End.one_apply] at h
+    simp only [LinearMap.add_apply, one_apply_eq_self] at h
     exact eq_neg_of_add_eq_zero_left h
   have hpow : ∀ n : ℕ,
       (((x ^ n : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) v) = (-1 : ZMod p) ^ n • v := by
@@ -519,7 +519,7 @@ private theorem ker_add_one_eq_bot_of_odd_order (hp : p ≠ 2) {x : U ≃ₗ[ZMo
                   * ((x : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U)) v
                 = ((x ^ k : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U)
                   (((x : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) v)
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
           _ = ((x ^ k : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) (-v) := by rw [hv']
           _ = - (((x ^ k : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) v) := by rw [map_neg]
           _ = - ((-1 : ZMod p) ^ k • v) := by rw [ih]
@@ -599,8 +599,8 @@ private theorem fixedSpace_invariant_of_commute {J : Subgroup (U ≃ₗ[ZMod p] 
     simpa using h.symm
   have hw' : r w = w := by
     have h := LinearMap.mem_ker.mp hw
-    simpa [LinearMap.sub_apply, Module.End.one_apply] using sub_eq_zero.mp h
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    simpa [LinearMap.sub_apply, one_apply_eq_self] using sub_eq_zero.mp h
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   show r (g w) = g w
   rw [hgr, hw']
 
@@ -693,7 +693,7 @@ private theorem eq_neg_one_of_sq_eq_one_of_ker_sub_one_eq_bot
       * ((g : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) = 1 := by
     ext v
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hg2
-    simpa [Module.End.mul_apply, LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp, mul_apply_eq_comp] using h
   have hprod : ((g : U →ₗ[ZMod p] U) - 1) * ((g : U →ₗ[ZMod p] U) + 1) = 0 := by
     calc ((g : U →ₗ[ZMod p] U) - 1) * ((g : U →ₗ[ZMod p] U) + 1)
         = (g : U →ₗ[ZMod p] U) * (g : U →ₗ[ZMod p] U) - 1 := by
@@ -706,11 +706,11 @@ private theorem eq_neg_one_of_sq_eq_one_of_ker_sub_one_eq_bot
     have h : ((g : U →ₗ[ZMod p] U) - 1) * ((g : U →ₗ[ZMod p] U) + 1)
         = ((g : U →ₗ[ZMod p] U) - 1) * 0 := by rw [hprod, mul_zero]
     have h2 := congrArg (fun f : U →ₗ[ZMod p] U => f v) h
-    simp only [Module.End.mul_apply, LinearMap.zero_apply] at h2
+    simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h2
     exact hinj h2
   refine LinearEquiv.ext fun v => ?_
   have h := congrArg (fun f : U →ₗ[ZMod p] U => f v) hsum
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply] at h
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply] at h
   simpa [LinearEquiv.neg_apply] using eq_neg_of_add_eq_zero_left h
 
 theorem odd_card_ker_det_of_finrank_two (_hp : p ≠ 2) (hU : Module.finrank (ZMod p) U = 2)
@@ -755,16 +755,16 @@ theorem commute_of_commute_of_ne_smul (hU : Module.finrank (ZMod p) U = 2)
   have hg' : Commute (a : U →ₗ[ZMod p] U) (g : U →ₗ[ZMod p] U) := by
     ext v
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hg.eq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hh' : Commute (a : U →ₗ[ZMod p] U) (h : U →ₗ[ZMod p] U) := by
     ext v
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hh.eq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hgh : Commute (g : U →ₗ[ZMod p] U) (h : U →ₗ[ZMod p] U) :=
     CFSG.ClassicalGroups.SpecialLinear.TvMod.commute_of_commute_of_finrank_eq_two hU ha hg' hh'
   ext v
   have h := congrArg (fun f : U →ₗ[ZMod p] U => f v) hgh.eq
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 private theorem mul_self_eq_trace_smul_sub_det_smul_finrank_two
     (hU : Module.finrank (ZMod p) U = 2) (f : U →ₗ[ZMod p] U) :
@@ -850,7 +850,7 @@ private theorem false_of_trace_eq_two_and_ker_sub_one_eq_bot
   have hinj := LinearMap.ker_eq_bot.mp h1
   have hzero : (a : U →ₗ[ZMod p] U) - 1 = 0 := by
     ext x
-    exact hinj (by rw [← Module.End.mul_apply, hsq, LinearMap.zero_apply, map_zero])
+    exact hinj (by rw [← mul_apply_eq_comp, hsq, LinearMap.zero_apply, map_zero])
   rw [hzero, LinearMap.ker_zero] at h1
   have hs : Subsingleton U := ⟨fun x y => by
     have hx : x ∈ (⊥ : Submodule (ZMod p) U) := h1 ▸ Submodule.mem_top
@@ -878,7 +878,7 @@ private theorem false_of_trace_eq_neg_two_and_ker_add_one_eq_bot
   have hinj := LinearMap.ker_eq_bot.mp h2
   have hzero : (a : U →ₗ[ZMod p] U) + 1 = 0 := by
     ext x
-    exact hinj (by rw [← Module.End.mul_apply, hsq, LinearMap.zero_apply, map_zero])
+    exact hinj (by rw [← mul_apply_eq_comp, hsq, LinearMap.zero_apply, map_zero])
   rw [hzero, LinearMap.ker_zero] at h2
   have hs : Subsingleton U := ⟨fun x y => by
     have hx : x ∈ (⊥ : Submodule (ZMod p) U) := h2 ▸ Submodule.mem_top
@@ -914,7 +914,7 @@ private theorem trace_conj (g : U ≃ₗ[ZMod p] U) (f : U →ₗ[ZMod p] U) :
       = LinearMap.trace (ZMod p) U f := by
   have hg1 : (g.symm : U →ₗ[ZMod p] U) * (g : U →ₗ[ZMod p] U) = 1 := by
     ext w
-    rw [Module.End.mul_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, one_apply_eq_self]
     exact g.symm_apply_apply w
   calc LinearMap.trace (ZMod p) U ((g : U →ₗ[ZMod p] U) * f * (g.symm : U →ₗ[ZMod p] U))
       = LinearMap.trace (ZMod p) U
@@ -929,7 +929,7 @@ private theorem trace_sq_of_eq_conj (hU : Module.finrank (ZMod p) U = 2)
     LinearMap.trace (ZMod p) U (c * c) = T ^ 2 - 2 := by
   have hg1 : (g.symm : U →ₗ[ZMod p] U) * (g : U →ₗ[ZMod p] U) = 1 := by
     ext w
-    rw [Module.End.mul_apply, Module.End.one_apply]
+    rw [mul_apply_eq_comp, one_apply_eq_self]
     exact g.symm_apply_apply w
   have heq : c * c = (g : U →ₗ[ZMod p] U) * (a * a) * (g.symm : U →ₗ[ZMod p] U) := by
     rw [hc]
@@ -1025,8 +1025,8 @@ private theorem coe_eq_symm_of_coeffs {a : U ≃ₗ[ZMod p] U} {c : U →ₗ[ZMo
     abel
   have hsymm : ((a.symm : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) * (a : U →ₗ[ZMod p] U) = 1 := by
     ext w
-    rw [Module.End.mul_apply]
-    simp only [Module.End.one_apply]
+    rw [mul_apply_eq_comp]
+    simp only [one_apply_eq_self]
     exact a.symm_apply_apply w
   calc c = 1 * c := by rw [one_mul]
     _ = (((a.symm : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) * (a : U →ₗ[ZMod p] U)) * c := by
@@ -1043,8 +1043,8 @@ private theorem conj_eq_of_coe_eq {a g : U ≃ₗ[ZMod p] U} {c : U →ₗ[ZMod 
   refine LinearEquiv.ext fun w => ?_
   have h' := congrArg (fun f : U →ₗ[ZMod p] U => f w) h
   rw [hc_coe] at h'
-  rw [Module.End.mul_apply, Module.End.mul_apply] at h'
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h'
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact h'
 
 omit [Module.Finite (ZMod p) U] in
@@ -1054,8 +1054,8 @@ private theorem conj_eq_inv_of_coe_eq {a g : U ≃ₗ[ZMod p] U} {c : U →ₗ[Z
   refine LinearEquiv.ext fun w => ?_
   have h' := congrArg (fun f : U →ₗ[ZMod p] U => f w) h
   rw [hc_coe] at h'
-  rw [Module.End.mul_apply, Module.End.mul_apply] at h'
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h'
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact h'
 
 private theorem exists_linearIndependent_pair_of_not_scalar
@@ -1078,7 +1078,7 @@ theorem eq_or_eq_inv_of_commute_conj (hp : p ≠ 2) (hU : Module.finrank (ZMod p
   have hc_comm : c * (a : U →ₗ[ZMod p] U) = (a : U →ₗ[ZMod p] U) * c := by
     ext w
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hc.eq
-    simpa [hc_def, LinearEquiv.mul_apply] using h.symm
+    simpa [hc_def, mul_apply_eq_comp] using h.symm
   obtain ⟨x, y, hcxy⟩ := CFSG.LocalAnalysis.eq_smul_one_add_smul_of_commute hU hv hc_comm
   have hc_coe : c = (g : U →ₗ[ZMod p] U) * (a : U →ₗ[ZMod p] U)
       * (g.symm : U →ₗ[ZMod p] U) := by
@@ -1190,7 +1190,7 @@ private theorem eq_of_smul_one_add_smul_eq_lin {k V : Type*} [Field k] [AddCommG
   have h1 : a • (1 : V →ₗ[k] V) = a' • (1 : V →ₗ[k] V) := add_right_cancel h
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   have h2 := congrArg (fun f : V →ₗ[k] V => f v) h1
-  simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+  simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
   have h3 : (a - a') • v = 0 := by rw [sub_smul, h2, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hv)
 
@@ -1261,7 +1261,7 @@ private theorem coord_exists (hU : Module.finrank (ZMod p) U = 2)
       = (a : U →ₗ[ZMod p] U) * (x : U →ₗ[ZMod p] U) := by
     ext w
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) (hcomm x x.2).eq
-    simpa [LinearEquiv.mul_apply, Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp, mul_apply_eq_comp] using h
   exact CFSG.LocalAnalysis.eq_smul_one_add_smul_of_commute hU hv hcx
 
 omit [Module.Finite (ZMod p) U] in
@@ -1332,7 +1332,7 @@ private theorem coord_norm_eq_one (hU : Module.finrank (ZMod p) U = 2) [Nontrivi
     rw [← hexp, hmain]
   obtain ⟨w, hw⟩ := exists_ne (0 : U)
   have h2 := congrArg (fun f : U →ₗ[ZMod p] U => f w) hv1
-  simp only [LinearMap.smul_apply, Module.End.one_apply] at h2
+  simp only [LinearMap.smul_apply, one_apply_eq_self] at h2
   have h3 : (((α x) ^ 2 + α x * β x * τ + (β x) ^ 2) - 1) • w = 0 := by
     rw [sub_smul, h2, one_smul, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hw)
@@ -1371,7 +1371,7 @@ private theorem eq_one_of_embedding_eq_one (hU : Module.finrank (ZMod p) U = 2) 
   exact LinearEquiv.ext fun w => by
     have hxmap : (x : U →ₗ[ZMod p] U) = 1 := by rw [hαβ x, hα1, hβ0]; simp
     have := congrArg (fun f : U →ₗ[ZMod p] U => f w) hxmap
-    simpa [Module.End.one_apply] using this
+    simpa [one_apply_eq_self] using this
 
 private theorem exists_embedding_of_commute_lin (hU : Module.finrank (ZMod p) U = 2)
     {a : U ≃ₗ[ZMod p] U} (hns : ∀ c : ZMod p, (a : U →ₗ[ZMod p] U) ≠ c • 1)
@@ -1472,14 +1472,14 @@ private theorem range_sub_one_eq_ker_add_one_of_involution (hp : p ≠ 2)
   apply le_antisymm
   · rintro _ ⟨w, rfl⟩
     simp only [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.sub_apply, map_sub,
-      Module.End.one_apply]
-    rw [← Module.End.mul_apply, ht2, Module.End.one_apply]
+      one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ht2, one_apply_eq_self]
     abel
   · intro w hw
-    simp only [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hw
+    simp only [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hw
     refine ⟨(-(2⁻¹ : ZMod p)) • w, ?_⟩
     have htw : t w = -w := eq_neg_of_add_eq_zero_left hw
-    rw [map_smul, LinearMap.sub_apply, Module.End.one_apply, htw,
+    rw [map_smul, LinearMap.sub_apply, one_apply_eq_self, htw,
       sub_self_eq_neg_two_smul (ZMod p) U w]
     exact neg_inv_two_smul_neg_two (ZMod p) U (ZMod.prime_ne_zero p 2 hp) w
 
@@ -1510,7 +1510,7 @@ private theorem isRefl_of_sq_eq_one_of_det_eq_neg_one (hp : p ≠ 2)
   have ht2L : (t : U →ₗ[ZMod p] U) * (t : U →ₗ[ZMod p] U) = 1 := by
     ext v
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) ht2
-    simpa [LinearEquiv.mul_apply, Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp, mul_apply_eq_comp] using h
   have hne1 : (t : U →ₗ[ZMod p] U) - 1 ≠ 0 := by
     intro h0
     rw [sub_eq_zero] at h0
@@ -1652,13 +1652,13 @@ private theorem false_of_conj_eq_self (hU : Module.finrank (ZMod p) U = 2)
     rw [hJ] at hg
     have hgr := hcomm_r g hg
     have h1' := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hgr.eq
-    simp only [LinearEquiv.mul_apply] at h1'
+    simp only [mul_apply_eq_comp] at h1'
     have hw' : r w = w := by
       have hw2 := hw
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply] at hw2
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self] at hw2
       exact sub_eq_zero.mp hw2
     rw [hw'] at h1'
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     exact sub_eq_zero.mpr h1'.symm
   have hdim : Module.finrank (ZMod p) (LinearMap.ker ((r : U →ₗ[ZMod p] U) - 1)) = 1 := by
     have h2' := LinearMap.finrank_range_add_finrank_ker ((r : U →ₗ[ZMod p] U) - 1)

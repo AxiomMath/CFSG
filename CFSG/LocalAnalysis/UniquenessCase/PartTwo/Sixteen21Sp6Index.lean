@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen21Inputs
-public import TauCeti.GroupTheory.Sylow
+public import TauCeti.GroupTheory.Sylow.Basic
 
 public section
 

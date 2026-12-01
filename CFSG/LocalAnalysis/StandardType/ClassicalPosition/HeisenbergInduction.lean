@@ -66,7 +66,7 @@ private theorem heisInd_weak_all {F : Type} [Field F] [IsAlgClosed F] {p : ℕ} 
         ((scalarAut F V).comap φ).index ≤ p ^ (Module.finrank F V - 1) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V G _ _ _ _ φ hn hpow hcomm
     by_cases hc : ∀ g h, φ g * φ h = φ h * φ g
     · exact index_le_of_commute hp φ hpow hc

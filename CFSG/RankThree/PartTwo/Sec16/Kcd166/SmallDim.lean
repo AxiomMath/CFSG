@@ -133,7 +133,7 @@ private lemma det_eq_one_of_perfect {𝕜 G W : Type*} [Field 𝕜] [Group G]
     (σ : Representation 𝕜 G W) : ∀ g : G, LinearMap.det (σ g) = 1 := by
   let δ : G →* 𝕜ˣ :=
     (Units.map (LinearMap.det : Module.End 𝕜 W →* 𝕜)).comp σ.asGroupHom
-  have hker : commutator G ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator G ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hperf.commutator_eq_top] at hker
   intro g
   have h1 : δ g = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top g))
@@ -197,7 +197,7 @@ private lemma exists_eigenvalue_quadratic {𝕜 W : Type*} [Field 𝕜] [IsAlgCl
     have h2 : (F ^ 2 + F + 1 : Module.End 𝕜 W) v = (a ^ 2 + a + 1) • v := by
       calc
         (F ^ 2 + F + 1 : Module.End 𝕜 W) v = F (F v) + F v + v := by
-          simp [pow_two, LinearMap.add_apply, Module.End.one_apply]
+          simp [pow_two, LinearMap.add_apply]
         _ = F (a • v) + a • v + v := by rw [hv.apply_eq_smul]
         _ = a • (a • v) + a • v + v := by rw [map_smul, hv.apply_eq_smul]
         _ = (a ^ 2 + a + 1) • v := by
@@ -307,10 +307,10 @@ private lemma linearIndependent_eigenbasis_pair {𝕜 W : Type*} [Field 𝕜] [A
   intro s t hst
   have h2 : (F - a • 1) (s • m₁ + t • m₂) = 0 := by rw [hst, map_zero]
   have hm₁ : (F - a • 1) m₁ = 0 := by
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       Module.End.mem_eigenspace_iff.mp hm₁mem, sub_self]
   have hm₂ : (F - a • 1) m₂ = (μ - a) • m₂ := by
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       Module.End.mem_eigenspace_iff.mp hm₂mem, ← sub_smul]
   rw [map_add, map_smul, map_smul, hm₁, hm₂, smul_zero, zero_add, smul_smul] at h2
   have hμa : μ - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
@@ -585,8 +585,8 @@ private lemma eq_one_of_eq_one_on_sub_and_quot {𝕜 W G : Type*} [Field 𝕜] [
   have hsq : (ρ (x : G) - 1) * (ρ (x : G) - 1) = 0 := by
     ext v
     have hfix : (ρ (x : G) - 1) (ρ (x : G) v - v) = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, h1' _ (h2' v), sub_self]
-    simpa [Module.End.mul_apply] using hfix
+      rw [LinearMap.sub_apply, one_apply_eq_self, h1' _ (h2' v), sub_self]
+    simpa [mul_apply_eq_comp] using hfix
   have hord0 : ((orderOf (x : G) : ℕ) : 𝕜) ≠ 0 := by
     rw [Subgroup.orderOf_coe]
     obtain ⟨k, hk⟩ := hP.exists_orderOf_eq_pow x

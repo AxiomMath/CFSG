@@ -156,9 +156,9 @@ theorem g2_three_case {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S) (hg 
     rcases sl2_three_key' m₂ l hlL hl3c hlnc b hb hb8 with hcen | ⟨s, hsL, hsc, hbs | hbs⟩
     · exact hZ₂K b hb hcen
     · rw [hbs]
-      exact 𝒦.mul_mem (hZ₂K s hsL hsc) (Normal.conj_mem inferInstance _ (hcl l) l)
+      exact 𝒦.mul_mem (hZ₂K s hsL hsc) ((inferInstance : 𝒦.Normal).conj_mem _ (hcl l) l)
     · rw [hbs]
-      exact 𝒦.mul_mem (hZ₂K s hsL hsc) (Normal.conj_mem' inferInstance _ (hcl l⁻¹) l)
+      exact 𝒦.mul_mem (hZ₂K s hsL hsc) ((inferInstance : 𝒦.Normal).conj_mem' _ (hcl l⁻¹) l)
   intro c hc ⟨e, he⟩
   obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hsup ▸ hc)
   have hab : (a * b) ^ (2 ^ e) = 1 := by rw [← he]; exact pow_orderOf_eq_one _

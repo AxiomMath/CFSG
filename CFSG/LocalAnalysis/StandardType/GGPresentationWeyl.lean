@@ -156,7 +156,7 @@ theorem slWeylLift_signedPerm (h2 : (2 : F) = 0) (w : (coxeterMatrix (isFiniteTy
     refine ⟨1, ?_, fun γ => ?_⟩
     · rw [map_one, map_one, signedPerm_one]
       exact Matrix.diagonal_one.symm
-    · rw [map_one, Module.End.one_apply]
+    · rw [map_one, one_apply_eq_self]
       rfl
   | mul_simple_left w k ih =>
     obtain ⟨π, hπ, hact⟩ := ih

@@ -236,7 +236,7 @@ theorem le_of_normal_of_not_mem {t : X} {Y L : Subgroup X} [IsSimpleGroup Y] [L.
       (∀ k' ∈ Y ⊓ centralizer ({t} : Set X), k * k' = k' * k) → k = 1)
     (htL : t ∉ L) (hnab : ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a) : Y ≤ L := by
   by_contra hYL
-  have hLn : ∀ x ∈ L, t * x * t⁻¹ ∈ L := fun x hx => Normal.conj_mem inferInstance x hx t
+  have hLn : ∀ x ∈ L, t * x * t⁻¹ ∈ L := fun x hx => Normal.conj_mem x hx t
   obtain ⟨x, hxL, hx1, hxt⟩ := exists_ne_one_mem_centralizer_of_nonabelian ht2 hLn hnab
   have hxC : x ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr hxt
   have hKt : ∀ k ∈ Y ⊓ centralizer ({t} : Set X), k * t = t * k := fun k hk =>
@@ -254,7 +254,7 @@ theorem le_of_normal_of_not_mem {t : X} {Y L : Subgroup X} [IsSimpleGroup Y] [L.
       apply hZ k hk
       intro k' hk'
       have hw1 : x⁻¹ * (k' * x * k'⁻¹) ∈ L :=
-        L.mul_mem (L.inv_mem hxL) (Normal.conj_mem inferInstance x hxL k')
+        L.mul_mem (L.inv_mem hxL) (Normal.conj_mem x hxL k')
       have hm : k⁻¹ * k' * k * k'⁻¹ ∈ Y ⊓ centralizer ({t} : Set X) :=
         mul_mem (mul_mem (mul_mem (inv_mem hk) hk') hk) (inv_mem hk')
       have hmt : (k⁻¹ * k' * k * k'⁻¹) * t = t * (k⁻¹ * k' * k * k'⁻¹) := hKt _ hm

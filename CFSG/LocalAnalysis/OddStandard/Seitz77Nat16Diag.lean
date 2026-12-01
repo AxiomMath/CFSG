@@ -41,7 +41,7 @@ theorem restrict_pow_four {K : Submodule (ZMod 2) V} (hinv : ∀ v ∈ K, T v �
     (h4 : ∀ v ∈ K, (T ^ 4) v = T v + v) : T.restrict hinv ^ 4 = T.restrict hinv + 1 := by
   rw [Module.End.pow_restrict 4 hinv]
   refine LinearMap.ext fun v => Subtype.ext ?_
-  simp only [LinearMap.restrict_apply, LinearMap.add_apply, Module.End.one_apply,
+  simp only [LinearMap.restrict_apply, LinearMap.add_apply, one_apply_eq_self,
     Submodule.coe_add]
   exact h4 v v.2
 
@@ -99,7 +99,7 @@ theorem exists_diagonalizing (hV : Module.finrank (ZMod 2) V = 8)
   have h4_1 : ∀ v ∈ LinearMap.ker (aeval H g1), (H ^ 4) v = H v + v := by
     intro v hv
     rw [LinearMap.mem_ker, aeval_g1_eq] at hv
-    simp only [LinearMap.add_apply, Module.End.one_apply] at hv
+    simp only [LinearMap.add_apply, one_apply_eq_self] at hv
     exact eq_add_of_add_add_eq_zero hv
   have hdiv := four_dvd_finrank H hF hζ hinv1 h4_1
   have hb0 : Module.finrank (ZMod 2) (LinearMap.ker (aeval H g1)) ≠ 0 := by
@@ -150,8 +150,8 @@ theorem exists_diagonalizing (hV : Module.finrank (ZMod 2) V = 8)
         show 11 + 3 = 14 from rfl]
     have h2 := congrArg (fun w => (H ^ 11) w) hv
     simp only [map_zero] at h2
-    rw [← Module.End.mul_apply, h1] at h2
-    simp only [LinearMap.add_apply, Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, h1] at h2
+    simp only [LinearMap.add_apply, one_apply_eq_self] at h2
     rw [h14pow]
     exact eq_add_of_add_add_eq_zero (by rw [← h2]; abel)
   obtain ⟨Θ₁, hΘ₁⟩ := exists_param H hF hζ hinv1 h4_1 hK1
@@ -168,7 +168,7 @@ theorem exists_diagonalizing (hV : Module.finrank (ZMod 2) V = 8)
   rw [h1]
   calc H ((H ^ 14) ((Θ₇ (ζ⁻¹ * y) : LinearMap.ker (aeval H g7)) : V)) =
       (H ^ 15) ((Θ₇ (ζ⁻¹ * y) : LinearMap.ker (aeval H g7)) : V) := by
-        rw [← Module.End.mul_apply, ← pow_succ']
+        rw [← mul_apply_eq_comp, ← pow_succ']
     _ = _ := by rw [hH15]; rfl
 
 end Main

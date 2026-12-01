@@ -783,7 +783,7 @@ theorem B_eq_jzja : H.B = Subgroup.closure ({H.C.D.F.j, z, H.C.D.F.j * H.a} : Se
   le_antisymm (H.B_le mem_closure₃ mem_closure₁ mem_closure₂)
     (H.closure_le_B H.j_mem_B H.z_mem_B H.ja_mem_B)
 
-theorem hyp51At_z [h51v : Fact Q3T7P24.Hyp51VertexThree] [IsSimpleGroup G] : Hyp51At H.B z := by
+theorem hyp51At_z (h51v : Fact Q3T7P24.Hyp51VertexThree) [IsSimpleGroup G] : Hyp51At H.B z := by
   have hxy : H.C.D.x₁⁻¹ * H.C.D.x₂ = H.C.D.F.j := H.C.j_eq.symm
   refine h51v.out H.C.hs.stand H.C.hs.stand.mem H.C.hs.hK'.1 H.C.hzK
     H.C.hzK' H.B_isElemAbelian H.z_mem_B (K.inv_mem H.C.x₁_mem_K) H.C.x₂_mem_K'
@@ -791,7 +791,7 @@ theorem hyp51At_z [h51v : Fact Q3T7P24.Hyp51VertexThree] [IsSimpleGroup G] : Hyp
     (by rw [hxy]; exact H.C.z_ne_j.symm) H.a_mem_B H.ha1 H.a_ne_z
     (H.K_tq H.a H.ha2 H.haR).2 H.a_mem_B H.ha1 H.a_ne_z (H.K'_tq H.a H.ha2 H.haR').2
 
-theorem hyp51At_j [h51v : Fact Q3T7P24.Hyp51VertexThree] [IsSimpleGroup G] : Hyp51At H.B H.C.D.F.j
+theorem hyp51At_j (h51v : Fact Q3T7P24.Hyp51VertexThree) [IsSimpleGroup G] : Hyp51At H.B H.C.D.F.j
     := by
   refine h51v.out H.C.hs.stand H.C.D.F.ρ₃.hK H.Js_mem H.C.hjJ H.hjJs
     H.B_isElemAbelian H.j_mem_B H.C.x₃_mem_J (H.Ts_syl.1 H.zx₃_mem_Ts)
@@ -799,7 +799,7 @@ theorem hyp51At_j [h51v : Fact Q3T7P24.Hyp51VertexThree] [IsSimpleGroup G] : Hyp
     (by rw [H.x₃_mul]; exact H.C.z_ne_j) H.a_mem_B H.ha1 H.a_ne_j
     (H.J_tq H.a H.ha2 H.hTa).2 H.a_mem_B H.ha1 H.a_ne_j (H.Js_tq H.a H.ha2 H.Ts_le).2
 
-theorem hyp51At_a [h51i : Fact Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : Hyp51At H.B H.a :=
+theorem hyp51At_a (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] : Hyp51At H.B H.a :=
   h51i.out
     H.C.hs.stand H.C.hs.stand.mem H.C.hs.hK'.1 H.C.hs.hne H.C.hzK H.C.hzK'
     (H.K_tq H.a H.ha2 H.haR) (H.K'_tq H.a H.ha2 H.haR') H.B_isElemAbelian H.z_mem_B H.j_mem_B
@@ -812,7 +812,7 @@ theorem za_ne_one : z * H.a ≠ 1 := by
 theorem ja_ne_one : H.C.D.F.j * H.a ≠ 1 := by
   exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.HFrame.ja_ne_one (toHFrame H)
 
-theorem hyp51At_za [h51i : Fact Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : Hyp51At H.B (z *
+theorem hyp51At_za (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] : Hyp51At H.B (z *
     H.a) :=
   h51i.out
     H.C.hs.stand H.C.hs.stand.mem H.C.hs.hK'.1 H.C.hs.hne H.C.hzK H.C.hzK'
@@ -821,7 +821,7 @@ theorem hyp51At_za [h51i : Fact Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
     H.za_ne_one (fun h => H.ha1 (left_eq_mul.mp h)) H.C.hjJ.ne_one H.C.z_ne_j.symm H.C.hjJ.sq
     (H.j_mem_exact (z * H.a) H.za_sq H.R_le_za H.R'_le_za)
 
-theorem hyp51At_ja [h51i : Fact Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] : Hyp51At H.B
+theorem hyp51At_ja (h51i : Fact Q3T7P24.Hyp51TwinInnerThree) [IsSimpleGroup G] : Hyp51At H.B
     (H.C.D.F.j * H.a) :=
   h51i.out
     H.C.hs.stand H.C.D.F.ρ₃.hK H.Js_mem H.Js_ne H.C.hjJ H.hjJs
@@ -832,14 +832,16 @@ theorem hyp51At_ja [h51i : Fact Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G] :
 theorem r_mem_normalizer_B : H.C.D.F.ρ.r ∈ Subgroup.normalizer (H.B : Set G) := by
   exact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S24B.HFrame.r_mem_normalizer_B (toHFrame H)
 
-theorem hyp51 [Fact Q3T7P24.Hyp51VertexThree] [Fact Q3T7P24.Hyp51TwinInnerThree] [IsSimpleGroup G]
+theorem hyp51 (h51v : Fact Q3T7P24.Hyp51VertexThree) (h51i : Fact Q3T7P24.Hyp51TwinInnerThree)
+    [IsSimpleGroup G]
     : Hyp51 H.B := by
   refine hyp51_of_orbitReps H.B_isElemAbelian H.B_card
     (R := {z, H.C.D.F.j, H.a, z * H.a, H.C.D.F.j * H.a}) ?_ ?_
   · intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with h | h | h | h | h <;> rw [h]
-    exacts [H.hyp51At_z, H.hyp51At_j, H.hyp51At_a, H.hyp51At_za, H.hyp51At_ja]
+    exacts [H.hyp51At_z h51v, H.hyp51At_j h51v, H.hyp51At_a h51i, H.hyp51At_za h51i,
+      H.hyp51At_ja h51i]
   · intro c hc hc1
     have hrN := H.r_mem_normalizer_B
     have hrj := H.C.r_conj_j

@@ -36,7 +36,7 @@ theorem exists_symplectic_marking
   have hlab : lab' = lab := hP.1
   subst lab'
   rcases htag with hB | hC
-  · try rw [LargeEvenRawDatumLegacy] at hraw
+  · rw [LargeEvenRawDatumLegacy] at hraw
     rw [hB] at hraw
     dsimp at hraw
     obtain ⟨K, hField, hFinite, hcard, hQ⟩ := hraw
@@ -49,7 +49,7 @@ theorem exists_symplectic_marking
       omega
     refine ⟨K, hField, hFinite, ?_, θ', trivial⟩
     simpa [hn] using hcard
-  · try rw [LargeEvenRawDatumLegacy] at hraw
+  · rw [LargeEvenRawDatumLegacy] at hraw
     rw [hC] at hraw
     dsimp at hraw
     obtain ⟨K, hField, hFinite, hcard, hQ⟩ := hraw

@@ -96,7 +96,7 @@ private theorem map_isTransvecInvariant {A : Subgroup (U ≃ₗ[ZMod p] U)}
   rw [Submodule.mem_map] at hx ⊢
   obtain ⟨w, hw, rfl⟩ := hx
   refine ⟨(a⁻¹ * h * a) w, hV _ (conj_mem_transvectionClosure (A.inv_mem ha) hh) w hw, ?_⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact LinearEquiv.apply_symm_apply a _
 
 private theorem finrank_le_one_of_inf_map_eq_bot [Fact p.Prime] [Module.Finite (ZMod p) U]
@@ -155,7 +155,7 @@ private theorem transvecFix_isInvariant {A : Subgroup (U ≃ₗ[ZMod p] U)}
   have hconj : (a⁻¹ * (h : U ≃ₗ[ZMod p] U) * a) ∈ transvectionClosure A :=
     conj_mem_transvectionClosure (A.inv_mem ha) h.2
   have hv' := hv ⟨a⁻¹ * (h : U ≃ₗ[ZMod p] U) * a, hconj⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hv'
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv'
   calc (h : U ≃ₗ[ZMod p] U) (a v) = a (a⁻¹ ((h : U ≃ₗ[ZMod p] U) (a v))) :=
         (LinearEquiv.apply_symm_apply a _).symm
     _ = a v := by rw [hv']
@@ -174,7 +174,7 @@ private theorem mem_transvecFix_of_fixes {A : Subgroup (U ≃ₗ[ZMod p] U)} {w 
       mul_mem' := by
         intro g k hg hk
         change (g * k) w = w
-        rw [LinearEquiv.mul_apply, hk, hg]
+        rw [mul_apply_eq_comp, hk, hg]
       inv_mem' := by
         intro g hg
         show g⁻¹ w = w
@@ -400,7 +400,7 @@ private theorem sp_conj_pairing_key [Fact p.Prime] [Module.Finite (ZMod p) U]
     intro v
     calc (Module.reflection hφ * t * (Module.reflection hφ)⁻¹) v
         = Module.reflection hφ (t (Module.reflection hφ v)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Module.reflection_inv]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_inv]
       _ = Module.reflection hφ (Module.reflection hφ v + B (Module.reflection hφ v) u • u) := by
           rw [ht_apply]
       _ = v + B (Module.reflection hφ v) u • u := by

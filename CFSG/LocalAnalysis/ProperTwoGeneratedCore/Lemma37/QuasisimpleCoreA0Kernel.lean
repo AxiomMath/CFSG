@@ -80,14 +80,14 @@ theorem typeOne_of_card_eq_eight (hc : A0Config Q B z u N)
   obtain ⟨t, htQ, ht, htV⟩ := hc.fourGen.exists_involution_not_mem_fourGroup h
   set C := a0Kernel Q B N ⊓ Subgroup.centralizer {u * z} with hC
   have huC : u ∈ C := ⟨hc.self_mem_a0Kernel, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    rw [← mul_assoc, mul_assoc u z u, ← hc.comm, ← mul_assoc])⟩
+    rw [commute_iff_eq, ← mul_assoc, mul_assoc u z u, ← hc.comm, ← mul_assoc])⟩
   have hztC : z * t ∈ C := by
     refine ⟨hc.mul_mem_a0Kernel htQ ht htV, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have htc : t * (u * z) = u * z * t := by
       calc t * (u * z) = t * (u * z) * t⁻¹ * t := by group
         _ = u * z * t := by rw [hc.conj_mul_eq_of_not_mem htQ ht htV]
     have hzc : z * (u * z) = u * z * z := by rw [← mul_assoc, ← hc.comm]
-    rw [mul_assoc, htc, ← mul_assoc, hzc, mul_assoc]
+    rw [commute_iff_eq, mul_assoc, htc, ← mul_assoc, hzc, mul_assoc]
   have hu4 : orderOf u = 4 := by
     refine orderOf_eq_prime_pow (p := 2) (n := 1) ?_ ?_
     · rw [pow_one, pow_two, hc.sq]

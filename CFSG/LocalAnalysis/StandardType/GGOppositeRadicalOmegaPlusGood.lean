@@ -44,7 +44,7 @@ theorem exists_lt_of_plusU_ne_bot {ℓ : Fin n ⊕ Fin n → ℕ} (h : plusU (K 
   have hg' := mem_plusU_iff_isUniTri.mp hg
   rw [map_one]
   refine (Pi.basisFun K (Fin n ⊕ Fin n)).ext fun a => ?_
-  rw [Pi.basisFun_apply, Module.End.one_apply]
+  rw [Pi.basisFun_apply, one_apply_eq_self]
   have h1 := hg' a
   have h0 : stdFlag (K := K) ℓ (ℓ a) = ⊥ := by
     refine eq_bot_iff.mpr fun v hv => (Submodule.mem_bot K).mpr (funext fun c => hv c (hcon c a))

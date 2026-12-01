@@ -236,7 +236,7 @@ theorem card_stab_lroot : Nat.card (MulAction.stabilizer (lvl 1) (lroot 3)) = 36
   rw [e] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) (h.trans (by norm_num))
 
-theorem card_stab_v20 [Finite (lvl 1)] : 36 ≤ Nat.card (MulAction.stabilizer (lvl 1) v20) := by
+theorem card_stab_v20 : 36 ≤ Nat.card (MulAction.stabilizer (lvl 1) v20) := by
   have hfix := (vs_sound ONVs.vs_ok).2.2.2.2.2.2.2.2.2.2.2.1
   let φ : Fin 36 → MulAction.stabilizer (lvl 1) v20 := fun k =>
     ⟨⟨gw (3 + k.val), gw_mem (by omega)⟩, by

@@ -164,15 +164,17 @@ private theorem ff_fac_of_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm 
   have hcard : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     rfl
-  have hA5 : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 5)) :=
-    ff_isQuasisimple_of_simple (by rw [hcard]; norm_num)
+  have hA5 : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 5)) := by
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
+    exact ff_isQuasisimple_of_simple (by rw [hcard]; norm_num)
   have e' := (alternatingGroup (Fin 5)).equivMapOfInjective f hfinj
   refine ⟨(alternatingGroup (Fin 5)).map f, ?_, ?_, ?_, Or.inr ⟨e⟩⟩
   · rintro _ ⟨σ, -, rfl⟩
     exact (e.symm σ).2
   · rintro g hg _ ⟨a, ha, rfl⟩
     have hg' : f (e ⟨g, hg⟩) = g := by simp [hf]
-    refine ⟨e ⟨g, hg⟩ * a * (e ⟨g, hg⟩)⁻¹, Subgroup.Normal.conj_mem inferInstance a ha _, ?_⟩
+    refine ⟨e ⟨g, hg⟩ * a * (e ⟨g, hg⟩)⁻¹, Subgroup.Normal.conj_mem a ha _, ?_⟩
     rw [map_mul, map_mul, map_inv, hg']
   · exact B1Red.isQuasisimple_of_open
       (CFSG.ComponentClassification.Components.quasisimple_of_equiv e'.symm
@@ -517,7 +519,7 @@ theorem le_fixV_of_perfect {J G₂ L₂ : Subgroup (MulAut V)} {W₁ W₂ : Subg
     have : f.ker = ⊤ := by
       refine eq_top_iff.mpr ?_
       rw [← h1]
-      exact Abelianization.commutator_subset_ker f
+      exact Group.Abelianization.commutator_le_ker f
     have hk : b ∈ f.ker := this ▸ Subgroup.mem_top b
     exact hk
   intro b hb

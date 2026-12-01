@@ -53,11 +53,11 @@ theorem mem_Msub (hd : FixData p α) (x : spinGroup (quadPlus 4 F)) :
   constructor
   · intro h v
     have := congrArg (fun m => m (isoA hd v)) h
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   · intro h
     refine LinearEquiv.ext fun v => ?_
     have := h ((isoA hd).symm v)
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
 
 theorem longRoot_small_mem (hd : FixData p α) {i j : Fin 4} (hij : i ≠ j) (hi : i.val < 2)
     (hj : j.val < 2) (s t : Bool) (c : F)

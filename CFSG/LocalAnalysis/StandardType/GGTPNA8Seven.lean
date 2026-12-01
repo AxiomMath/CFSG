@@ -388,9 +388,9 @@ private theorem tpa8_center_block_mem_centralizer {F : Type} [Field F] {P : Type
   apply fr.Φ.injective
   funext k
   have h1 : ((h.1 * g : SpecialLinearGroup F V) : V ≃ₗ[F] V) v = h.1 (g v) := by
-    rw [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+    rw [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
   have h2 : ((g * h.1 : SpecialLinearGroup F V) : V ≃ₗ[F] V) v = g (h.1 v) := by
-    rw [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+    rw [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
   rw [h1, h2]
   by_cases hk : k = i
   · subst hk
@@ -398,7 +398,7 @@ private theorem tpa8_center_block_mem_centralizer {F : Type} [Field F] {P : Type
       hB (h.1 v), Function.update_self, StarFour.SemiFrame.blockLin_spec fr h k v]
     have hc' := congrFun (congrArg (fun (u : (Fin (fr.m k) → fr.E k) ≃ₗ[fr.E k]
       (Fin (fr.m k) → fr.E k)) => u (fr.Φ v k)) hcomm)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hc'
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hc'
     rw [hBlin_eq] at hc'
     exact funext (fun a => (hc' a).symm)
   · rw [hB (h.1 v), Function.update_of_ne hk, StarFour.SemiFrame.blockLin_spec fr h k v,

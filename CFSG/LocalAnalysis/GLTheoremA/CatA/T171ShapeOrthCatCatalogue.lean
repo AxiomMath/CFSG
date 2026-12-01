@@ -31,6 +31,8 @@ theorem nontrivial_of_isQuasisimple_specialBlock {K V : Type} [Field K] [AddComm
     obtain ⟨a, b, hab⟩ := hq.2.2
     have : Subsingleton ↥(specialBlock Q x h) :=
       ⟨fun u v => Subtype.ext (LinearEquiv.ext fun w => Subsingleton.elim _ _)⟩
+    have : Subsingleton (↥(specialBlock Q x h) ⧸ Subgroup.center ↥(specialBlock Q x h)) :=
+      Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim (a * b) (b * a))
   · exact hV
 
@@ -63,6 +65,8 @@ theorem not_isQuasisimple_sesqSpecialUnitaryGroup_three_two {f₀ : ℕ} {E : Ty
     obtain ⟨a, b, hab⟩ := hq.2.2
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
+    have : Subsingleton (↥(sesqSpecialUnitaryGroup B) ⧸ Subgroup.center ↥(sesqSpecialUnitaryGroup B)) :=
+      Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim (a * b) (b * a))
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial
     (G := ↥(sesqSpecialUnitaryGroup B))).ne hq.1.commutator_eq_top

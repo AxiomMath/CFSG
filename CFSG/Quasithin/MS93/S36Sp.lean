@@ -95,14 +95,20 @@ theorem relIndex_centralizer_imM (h : PUHyp M T L) (m : ↥M) {E : Subgroup G} (
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
       refine ⟨?_, hy⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, ← map_mul] at hx
-      exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective hx)
+      have hx' : (puAmalgam h.le).ofA y * (puAmalgam h.le).ofA m =
+          (puAmalgam h.le).ofA m * (puAmalgam h.le).ofA y := hx
+      rw [← map_mul, ← map_mul] at hx'
+      exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective hx')
     · intro hx
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hy
       refine ⟨?_, Subgroup.mem_map.2 ⟨y, hy.2, rfl⟩⟩
-      have hy1 := Subgroup.mem_centralizer_singleton_iff.1 hy.1
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      have hy1 : (y : G) * (m : G) = (m : G) * (y : G) :=
+        Subgroup.mem_centralizer_singleton_iff.1 hy.1
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show (puAmalgam h.le).ofA y * (puAmalgam h.le).ofA m =
+        (puAmalgam h.le).ofA m * (puAmalgam h.le).ofA y
+      rw [← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext hy1)
   rw [← Subgroup.inf_relIndex_right, e, S33.relIndex_imM h.le hE, Subgroup.inf_relIndex_right]
 

@@ -39,7 +39,7 @@ private lemma ggQ2x_rootPairs_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs)
     show D.root k (w.symm (u.symm v)) = D.root k ((u * w).symm v)
     rw [show (u * w).symm v = w.symm (u.symm v) from by
       rw [LinearEquiv.symm_apply_eq]
-      simp [LinearEquiv.mul_apply]]
+      simp]
 
 private lemma ggQ2x_rootRefl_mem_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
     Module.reflection (ggQ2x_rootPair_self D γ) ∈ D.weyl := by
@@ -47,7 +47,7 @@ private lemma ggQ2x_rootRefl_mem_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
   have heq : Module.reflection (ggQ2x_rootPair_self D γ) = w * D.simpleRefl k * w.symm := by
     ext v
     rw [Module.reflection_apply v (ggQ2x_rootPair_self D γ),
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl,
       Module.reflection_apply (w.symm v) (D.root_coroot_self k)]
     rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -113,7 +113,7 @@ private lemma ggQ2x_root_mem_span (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
           have hsymm : (x * y).symm = y.symm * x.symm := by
             ext z
             rw [LinearEquiv.symm_apply_eq]
-            simp [LinearEquiv.mul_apply]
+            simp
           rw [hsymm, LinearEquiv.coe_toLinearMap_mul, Module.End.mul_eq_comp,
             LinearMap.comp_assoc]
         rw [heq]
@@ -222,7 +222,7 @@ private lemma ggQ2x_prod_kill (D : GGQ2Lin 3) (k : D.ι) (m : ℕ) (j : ℕ → 
       have hzero := ggQ2x_cartan_eq_zero_of_not_adj D hne hnadj
       rw [show ggQ2x_prod D j (t + 1) =
         D.simpleRefl (j (t + 1)) * ggQ2x_prod D j t from rfl]
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       erw [Module.reflection_apply (ggQ2x_prod D j t (D.coroot k))
         (D.root_coroot_self (j (t + 1)))]
       rw [map_sub, map_smul, smul_eq_mul, hzero_t, D.pairing, hzero]
@@ -238,7 +238,7 @@ private lemma ggQ2x_prod_ne_zero (D : GGQ2Lin 3) (hbas : D.Basis)
       D.root (j m) (ggQ2x_prod D j (m - 1) (D.coroot k)) ≠ 0 := by
   intro m
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     intro j hj0 hadj hdist hkill
     rcases m with _ | _ | n
     · rw [show ggQ2x_prod D j (0 - 1) (D.coroot k) = D.coroot k from rfl, hj0,
@@ -278,7 +278,7 @@ private lemma ggQ2x_prod_ne_zero (D : GGQ2Lin 3) (hbas : D.Basis)
         rw [map_sub, map_smul, smul_eq_mul, D.pairing, hv0]
         ring
       rw [show ggQ2x_prod D j (n + 1) =
-          D.simpleRefl (j (n + 1)) * ggQ2x_prod D j n from rfl, LinearEquiv.mul_apply,
+          D.simpleRefl (j (n + 1)) * ggQ2x_prod D j n from rfl, mul_apply_eq_comp,
         hcomp]
       exact neg_ne_zero.mpr (mul_ne_zero hIH hcast1)
 
@@ -356,7 +356,7 @@ private lemma ggQ2x_cn_simple (D : GGQ2Lin 3) (hbas : D.Basis)
     | succ t ih =>
         intro ht
         rw [show ggQ2x_prod D j (t + 1) =
-          D.simpleRefl (j (t + 1)) * ggQ2x_prod D j t from rfl, LinearEquiv.mul_apply,
+          D.simpleRefl (j (t + 1)) * ggQ2x_prod D j t from rfl, mul_apply_eq_comp,
           ih (by omega)]
         rw [show D.simpleRefl (j (t + 1)) δ.1.2 =
           δ.1.2 - D.root (j (t + 1)) δ.1.2 • D.coroot (j (t + 1)) from

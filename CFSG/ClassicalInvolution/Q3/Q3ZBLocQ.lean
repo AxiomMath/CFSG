@@ -37,14 +37,14 @@ theorem IsHubLayer.map_Qexp_le_locN (hΛ : IsHubLayer (conjClass3 K) M Λ) :
     intro y
     refine le_locN (hΛ.mem_plane1) ?_ ⟨longBlock F3 2 1 y, ?_, rfl⟩
     · rintro _ ⟨s, hs, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, tHub, ← map_mul, ← map_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, tHub, ← map_mul, ← map_mul,
         Q3Z.commutes_planeGroup_stdPlane _ (by rw [planeGroup_stdPlane]; exact ⟨uSL, rfl⟩) s hs]
     · rw [planeGroup_stdPlane]
       exact ⟨y, rfl⟩
   have hle : Qexp ≤ (locN K (Λ tHub)).comap Λ := by
     refine Qexp_le_of_conj (fun y => ha y) (fun c hc y => ?_)
     have hcomm : Λ c ∈ Subgroup.centralizer ({Λ tHub} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul,
         mem_DHub.1 hc]
     have := conj_mem_locN hcomm (ha y)
     simpa using this
@@ -58,14 +58,14 @@ theorem IsHubLayer.map_DHub_le_locN (hΛ : IsHubLayer (conjClass3 K) M Λ)
     intro y
     refine le_locN (hΛ.mem_plane1) ?_ ⟨longBlock F3 2 1 y, ?_, rfl⟩
     · rintro _ ⟨s, hs, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, tHub, ← map_mul, ← map_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, tHub, ← map_mul, ← map_mul,
         Q3Z.commutes_planeGroup_stdPlane _ (by rw [planeGroup_stdPlane]; exact ⟨uSL, rfl⟩) s hs]
     · rw [planeGroup_stdPlane]
       exact ⟨y, rfl⟩
   have hle : DHub ≤ (locN K (Λ tHub)).comap Λ := by
     refine DHub_le_of_conj (fun y => ha y) (fun c hc y => ?_) hz
     have hcomm : Λ c ∈ Subgroup.centralizer ({Λ tHub} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_DHub.1 hc]
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul, mem_DHub.1 hc]
     have := conj_mem_locN hcomm (ha y)
     simpa using this
   rintro x ⟨q, hq, rfl⟩

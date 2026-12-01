@@ -112,7 +112,7 @@ private lemma solvable_sup_of_commutator_le {G : Type*} [Group G] [Finite G]
     Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr hcomm'
   have : Group.IsSolvable (Y ⧸ P') := inferInstance
   have : Group.IsNilpotent P' := IsPGroup.isNilpotent (p := 2) hP'
-  have : Group.IsSolvable P' := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable P' := inferInstance
   exact Group.isSolvable_of_subgroup_quotient P'
 
 private lemma exists_odd_hall_subgroup_sup {G : Type*} [Group G] [Finite G]
@@ -163,7 +163,7 @@ private lemma inf_eq_bot_and_isMulCommutative {G : Type*} [Group G] [Finite G]
     have hcop : Nat.Coprime (Nat.card P) (Nat.card H) := by
       rw [hn]
       exact Nat.Coprime.pow_left n (Odd.coprime_two_left hHodd)
-    exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
+    exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
   refine ⟨hPinfH, ?_⟩
   apply Subgroup.commutator_self_eq_bot_iff.mp
   apply le_bot_iff.mp
@@ -271,7 +271,8 @@ theorem exists_abelian_hall_sup {G : Type*} [Group G] [Finite G]
     sup_eq_of_hall hsolvY hPY hYnorm hP hoddY hHmap hH'hall
   have hHnormP : H ≤ Subgroup.normalizer (P : Set G) := hHleY.trans hYnorm
   have hDed : P ⊔ (Y₁ ⊓ H) = Y₁ := by
-    have h := Subgroup.inf_sup_assoc_of_le (H := H) (K := Y₁) (N := P) hHnormP hPY₁
+    have h := Subgroup.inf_sup_assoc_of_le (H := H) (K := Y₁) (N := P)
+      (Subgroup.coe_mul_of_left_le_normalizer_right H P hHnormP) hPY₁
     rw [sup_comm H P, hPH, inf_eq_left.mpr hY₁Y] at h
     rwa [sup_comm] at h
   exact ⟨H, hY₂H, hHleY, hHodd, hHab, hPinfH, hDed⟩

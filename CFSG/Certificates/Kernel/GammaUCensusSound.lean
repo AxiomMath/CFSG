@@ -240,10 +240,10 @@ theorem mem_orbit_iff_of_orbOK (h : orbOK G n VT PS N p E = true)
     have hK : (U : V12 ≃ₗ[ZMod 2] V12) ∈ {W : V12 ≃ₗ[ZMod 2] V12 |
         ∃ j < N, vecOf (fld VT j) = W (vecOf p)} := by
       refine mem_of_closure (K := {W : V12 ≃ₗ[ZMod 2] V12 |
-        ∃ j < N, vecOf (fld VT j) = W (vecOf p)}) ⟨0, by omega, by rw [h0]; try rfl⟩ ?_ U.2
+        ∃ j < N, vecOf (fld VT j) = W (vecOf p)}) ⟨0, by omega, by rw [h0]; rfl⟩ ?_ U.2
       rintro s ⟨g, hg, hs⟩ W ⟨j, hj, hW⟩
       refine ⟨_, (hcl j hj g hg).1, ?_⟩
-      rw [(hcl j hj g hg).2, LinearEquiv.mul_apply, ← hW, IsP.apply_code hs]
+      rw [(hcl j hj g hg).2, mul_apply_eq_comp, ← hW, IsP.apply_code hs]
     obtain ⟨j, hj, hW⟩ := hK
     exact ⟨j, hj, hW⟩
   · rintro ⟨j, hj, rfl⟩

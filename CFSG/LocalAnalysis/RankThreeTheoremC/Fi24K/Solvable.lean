@@ -51,7 +51,7 @@ theorem isSolvable_normalizer_zpowers {G : Type} [Group G] [Finite G] {c : G}
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFC).toEquiv, hL.card_eq]
   have hFp : IsPGroup 7 ↥(F.subgroupOf C) := IsPGroup.of_card (n := 3) hFcard
   have : Group.IsNilpotent ↥(F.subgroupOf C) := hFp.isNilpotent
-  have : Group.IsSolvable ↥(F.subgroupOf C) := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable ↥(F.subgroupOf C) := Group.IsNilpotent.to_isSolvable
   have hquot : Nat.card (↥C ⧸ F.subgroupOf C) = 6 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (F.subgroupOf C)
     rw [hC, hFcard] at h1

@@ -263,7 +263,7 @@ theorem exists_suModel_of_hermForm_explicit {F₀ K W : Type} [Field F₀] [Fini
       map_mul' := by
         intro L L'
         ext w
-        simp [LinearEquiv.trans_apply, LinearEquiv.mul_apply] }
+        simp [LinearEquiv.trans_apply] }
   let ρ : ↥(Unitary.SU σ₀ m) →* (W ≃ₗ[K] W) :=
     conj.comp (coords.comp
       ((Matrix.GeneralLinearGroup.map τ.toRingHom).comp (Subgroup.subtype _)))

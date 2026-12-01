@@ -179,7 +179,7 @@ theorem orbitFrob_orbitFrob {O : Set (Fin Tag.E6.rank → ℤ)} (h2 : orbitCard 
 theorem map_iterateFrobenius_mul_zero (B : SL2 Ω) :
     Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 (D.f * 0)) B = B := by
   ext i i'
-  simp [Matrix.SpecialLinearGroup.map_apply_coe]
+  simp
 
 theorem map_subtype_map_orbitFrob (O : Set (Fin Tag.E6.rank → ℤ)) (A : SL2 (D.orbitField O)) :
     Matrix.SpecialLinearGroup.map (D.orbitField O).subtype
@@ -187,7 +187,7 @@ theorem map_subtype_map_orbitFrob (O : Set (Fin Tag.E6.rank → ℤ)) (A : SL2 (
       Matrix.SpecialLinearGroup.map (iterateFrobenius Ω 2 D.f)
         (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) := by
   ext i i'
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rfl
 
 theorem map_iterateFrobenius_map_of_card_two {O : Set (Fin Tag.E6.rank → ℤ)}
@@ -197,7 +197,7 @@ theorem map_iterateFrobenius_map_of_card_two {O : Set (Fin Tag.E6.rank → ℤ)}
           (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A)) =
       Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A := by
   ext i i'
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     iterateFrobenius_def]
   have hc := D.mem_orbitField.1 ((A : Matrix (Fin 2) (Fin 2) (D.orbitField O)) i i').2
   rw [h2, sq, pow_mul] at hc
@@ -237,7 +237,7 @@ theorem exists_orbitMap_eq_gen {O : Set (Fin Tag.E6.rank → ℤ)} (hO : O ∈ D
   · refine ⟨RingHom.id _, Function.bijective_id, fun A => ?_⟩
     have hA : Matrix.SpecialLinearGroup.map (RingHom.id (D.orbitField O)) A = A := by
       ext i i'
-      simp [Matrix.SpecialLinearGroup.map_apply_coe]
+      simp
     rw [hA, hgen, hβα]
     rfl
   · have hβ₀' : β₀ = D.δ α₀ := by
@@ -263,8 +263,7 @@ theorem exists_orbitMap_eq_gen {O : Set (Fin Tag.E6.rank → ℤ)} (hO : O ∈ D
 theorem orbitSwap_eq (O : Set (Fin Tag.E6.rank → ℤ)) (σ : D.orbitField O →+* D.orbitField O) :
     Matrix.SpecialLinearGroup.map σ (D.orbitSwap O) = WSL := by
   ext i i'
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_WSL, RingHom.mapMatrix_apply,
-    Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_WSL, Matrix.map_apply]
   fin_cases i <;> fin_cases i' <;>
     simp [orbitSwap, D.neg_one_eq_one_orbitField O]
 

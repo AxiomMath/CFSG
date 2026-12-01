@@ -92,13 +92,11 @@ private def pPart (p n : ℕ) : ℕ := p ^ padicValNat p n
 /-- The `p`-part is monotone under divisibility (for non-zero `b`). -/
 private lemma pPart_mono {p : ℕ} [Fact p.Prime] {a b : ℕ} (hb : b ≠ 0) (hab : a ∣ b) :
     pPart p a ≤ pPart p b := by
-  have ha : a ≠ 0 := by
-    intro ha
-    exact hb (by simpa [ha] using hab)
   unfold pPart
-  have hv : padicValNat p a ≤ padicValNat p b := by
-    rw [← padicValNat_dvd_iff_le (a := b) hb]
-    exact dvd_trans (pow_padicValNat_dvd (p := p) (n := a)) hab
+  rw [Nat.padicValNat_def (p := p) (n := a), Nat.padicValNat_def (p := p) (n := b)]
+  have hv : multiplicity p a ≤ multiplicity p b := by
+    rw [← multiplicity_dvd_iff_le (a := b) hb]
+    exact dvd_trans (pow_multiplicity_dvd p a) hab
   exact pow_le_pow_right₀ (by exact (Nat.Prime.one_le (Fact.out : Nat.Prime p))) hv
 
 /-- The `p`-part of the order of a finite group equals the order of any Sylow `p`-subgroup. -/
@@ -115,11 +113,12 @@ private lemma pPart_card_eq_card_of_sylow {p : ℕ} [Fact p.Prime] {G : Type*} [
   have hcard : Nat.card (↥(T : Subgroup G)) * (T : Subgroup G).index = Nat.card G := by
     simp
   have hv : padicValNat p (Nat.card G) = n := by
+    rw [Nat.padicValNat_def]
     rw [← hcard]
-    rw [padicValNat.mul hTcard_ne hTindex_ne]
+    rw [Nat.multiplicity_mul hTcard_ne hTindex_ne]
     rw [hn]
-    rw [padicValNat.prime_pow]
-    rw [padicValNat.eq_zero_of_not_dvd hnot]
+    rw [Nat.multiplicity_prime_pow]
+    rw [multiplicity_eq_zero_of_not_dvd hnot]
     rw [add_zero]
   unfold pPart
   rw [hv]
@@ -780,7 +779,7 @@ public theorem theorem7_1 [Finite G] (p : ℕ) [Fact p.Prime]
   have hT'ppart : pPart p (Nat.card (↥T')) = Nat.card (↥T') := by
     rcases hT'p.exists_card_eq with ⟨n, hn⟩
     unfold pPart
-    rw [hn, padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, hn, Nat.multiplicity_prime_pow]
   have hT'dvd : Nat.card (↥T') ∣ Nat.card (↥NG') :=
     Subgroup.card_dvd_of_le (H := T') (K := NG') (Subgroup.le_normalizer (H := T'))
   have hT'le_part : Nat.card (↥T') ≤ pPart p (Nat.card (↥NG')) := by

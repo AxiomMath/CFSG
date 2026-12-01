@@ -467,13 +467,15 @@ theorem BarImg.solvable (hb : BarImg h S' a' b' y' x') :
   have hRn : (Rsub S' a' b').Normal := normal_of_conc hcen hb.conc.R_normal
   exact (barCfg_of_conc hb.data hb.sylow hcen hb.conc).isSolvable
 
+omit [Finite G] in
 theorem not_isPCompIn_of_solvable (z : G) (hs : Group.IsSolvable (CentralizerBar z))
     (K : Subgroup G) : ¬ IsPCompIn 2 (Cen z) K := by
   rintro ⟨-, K', ⟨⟨hperf, -, a, b, hab⟩, -⟩, -, -, -⟩
   have hnt : Nontrivial ↥K' := by
     by_contra hcon
     rw [not_nontrivial_iff_subsingleton] at hcon
-    exact hab (Subsingleton.elim _ _)
+    exact hab (Subsingleton.elim
+      (α := Quotient (QuotientGroup.leftRel (Subgroup.center ↥K'))) _ _)
   have : Group.IsPerfect ↥K' := hperf
   exact Group.IsPerfect.not_isSolvable K' inferInstance
 

@@ -651,7 +651,8 @@ theorem tilde_centralizer_facts (h1111 : Lemma1111Statement) (h1112 : Lemma1112S
         have hxa : (x : G) * a = a * (x : G) :=
           congrArg Subtype.val (hAel.1.is_comm.comm ⟨(x : G), Subgroup.mem_subgroupOf.1 hx⟩ ⟨a, ha⟩)
         have hxa' : x * a' = a' * x := Subtype.ext hxa
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxa']
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact Commute.map (show Commute x a' from hxa') π
       have h2 := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hle
       omega
   · have hS := hSolv G m 3 B M E A a K h rfl

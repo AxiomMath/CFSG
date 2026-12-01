@@ -141,7 +141,7 @@ theorem tw78CentreTrivial_holds : Tw78CentreTrivial hf K hK σ hσ := by
   have e : ((bcRep k (twAdj σ)).comp (coverHom hf hK σ hσ)) x = 1 := by
     show bcRep k (twAdj σ) (coverHom hf hK σ hσ x) = 1
     rw [hx, map_one]
-  rw [e, Module.End.one_apply, hv] at h1
+  rw [e, one_apply_eq_self, hv] at h1
   exact h1.symm
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6

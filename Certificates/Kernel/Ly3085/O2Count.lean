@@ -132,12 +132,12 @@ theorem keyM_inj {k k' : ℕ} (hk : k < 2 ^ 2331) (hk' : k' < 2 ^ 2331)
 theorem firstCols_eq (M : Matrix (Fin 7) (Fin 111) (ZMod 5)) :
     firstCols M = M.submatrix id firstSel := rfl
 
-theorem o2_gens [LySeed] :
+theorem o2_gens (hS : LySeed) :
     LCanon 12 111 111 CFSG.KD.LyO2.P0 ∧ LCanon 12 111 111 CFSG.KD.LyO2.P1 ∧
     bigM CFSG.KD.LyO2.P0 * bigM CFSG.KD.LyO2.PI0 = 1 ∧
     bigM CFSG.KD.LyO2.P1 * bigM CFSG.KD.LyO2.PI1 = 1 ∧
-    Tm * bigM CFSG.KD.LyO2.P0 * TIm = (mat (aStar 2))ᵀ ∧
-    Tm * bigM CFSG.KD.LyO2.P1 * TIm = (mat (aStar 3))ᵀ := by
+    Tm * bigM CFSG.KD.LyO2.P0 * TIm = (mat hS (aStar hS 2))ᵀ ∧
+    Tm * bigM CFSG.KD.LyO2.P1 * TIm = (mat hS (aStar hS 3))ᵀ := by
   have h := CFSG.KD.LyOm.o2p
   generalize hA : CFSG.KD.LyO2.P0 = A at h ⊢
   generalize hB : CFSG.KD.LyO2.P1 = B at h ⊢
@@ -152,7 +152,7 @@ theorem o2_gens [LySeed] :
   obtain ⟨a3, a4⟩ := bAnd_true h
   rw [← beq_eq a1, ← beq_eq a2, ← beq_eq a3, ← beq_eq a4]
   subst hA' hB' hC' hD'
-  obtain ⟨cP0, cP1, cPI0, cPI1, e0, -, e1, -⟩ := p_facts
+  obtain ⟨cP0, cP1, cPI0, cPI1, e0, -, e1, -⟩ := p_facts hS
   exact ⟨cP0, cP1, by rw [← (fmul cP0 cPI0).2, beq_eq CFSG.KD.LyOm.pi0, one_facts.2],
     by rw [← (fmul cP1 cPI1).2, beq_eq CFSG.KD.LyOm.pi1, one_facts.2], e0, e1⟩
 
@@ -169,8 +169,8 @@ theorem o2_sort {k : ℕ} (hk : k + 1 < 968750) :
 
 set_option exponentiation.threshold 196608 in
 theorem card_orbit_o2_sp
-    [LySeed] : 968750 ≤ Nat.card (orbit lyH (imOp (gRep 2 • opE))) := by
-  obtain ⟨cG0, cG1, mG0, mG1, eG0, eG1⟩ := o2_gens
+    (hS : LySeed) : 968750 ≤ Nat.card (orbit (lyH hS) (imOp (gRep hS 2 • opE))) := by
+  obtain ⟨cG0, cG1, mG0, mG1, eG0, eG1⟩ := o2_gens hS
   have hf := o2_fields
   have hlt : ∀ j, getRec CFSG.KD.LyO2.KX 2331 j < 2 ^ 2331 := fun j => getRec_lt _ _ _
   have hleaf : ∀ b < 15137, treeLeaf CFSG.KD.LyO2.C CFSG.KD.LyO2.KX CFSG.KD.LyO2.PT
@@ -253,8 +253,8 @@ theorem card_orbit_o2_sp
           exact (o2_sort (k := 968748) (by norm_num)).2.1
       · rw [CFSG.KD.LyO2.n_eq] at hk
         exact (o2_sort hk).2.2)
-  obtain ⟨cUT, eUT, -⟩ := rep2
-  have hroot : rs (keyM (getRec CFSG.KD.LyO2.KX 2331 0) * (1 : Matrix (Fin 111) (Fin 111) (ZMod 5)) * TIm) = rs (mat (gRep 2) * lyU)ᵀ := by
+  obtain ⟨cUT, eUT, -⟩ := rep2 hS
+  have hroot : rs (keyM (getRec CFSG.KD.LyO2.KX 2331 0) * (1 : Matrix (Fin 111) (Fin 111) (ZMod 5)) * TIm) = rs (mat hS (gRep hS 2) * lyU)ᵀ := by
     obtain ⟨cN, eN⟩ := spreadB_sound CFSG.KD.LyO2.consts (hlt 0) (hf 0 (by
       rw [CFSG.KD.LyO2.n_eq]
       norm_num))
@@ -262,43 +262,43 @@ theorem card_orbit_o2_sp
     have b1 := bmul cUT cT
     have hs := sameSpan_sound hBC cN b1.1 CFSG.KD.LyOm.root2
     rw [b1.2, eUT, eN] at hs
-    have e : (mat (gRep 2) * lyU)ᵀ = firstCols ((mat (gRep 2) * lyU)ᵀ * Tm) *
+    have e : (mat hS (gRep hS 2) * lyU)ᵀ = firstCols ((mat hS (gRep hS 2) * lyU)ᵀ * Tm) *
         (keyM (getRec CFSG.KD.LyO2.KX 2331 0) * (1 : Matrix (Fin 111) (Fin 111) (ZMod 5)) * TIm) := by
-      calc (mat (gRep 2) * lyU)ᵀ = (mat (gRep 2) * lyU)ᵀ * Tm * TIm := by
+      calc (mat hS (gRep hS 2) * lyU)ᵀ = (mat hS (gRep hS 2) * lyU)ᵀ * Tm * TIm := by
             rw [Matrix.mul_assoc, t_facts.1, Matrix.mul_one]
         _ = _ := by
             rw [show Tm = bigM CFSG.KD.LyOm.T from rfl]
             nth_rewrite 1 [hs]
             simp only [Matrix.mul_one, Matrix.mul_assoc]
-    exact (rs_eq_of_right_inv (rowU_rinv (gRep 2)) e).symm
+    exact (rs_eq_of_right_inv (rowU_rinv hS (gRep hS 2)) e).symm
   let sp : ℕ → LySp := fun i => ⟨rs (keyM (getRec CFSG.KD.LyO2.KX 2331 i) * (1 : Matrix (Fin 111) (Fin 111) (ZMod 5)) * TIm)⟩
-  have hmem : ∀ i < CFSG.KD.LyO2.n, sp i ∈ orbit lyH (imOp (gRep 2 • opE)) := by
-    refine mem_orbit_of_tree (G := lyH) _ sp (fun i => fldW (getRec CFSG.KD.LyO2.PT 21 i) 0 20) _
+  have hmem : ∀ i < CFSG.KD.LyO2.n, sp i ∈ orbit (lyH hS) (imOp (gRep hS 2 • opE)) := by
+    refine mem_orbit_of_tree (G := lyH hS) _ sp (fun i => fldW (getRec CFSG.KD.LyO2.PT 21 i) 0 20) _
       ?_ fun i hi0 hi => ?_
-    · rw [imOp_smul_opE]
+    · rw [imOp_smul_opE hS]
       exact LySp.ext hroot
     · obtain ⟨hp, -, -⟩ := hnode i hi hi0
       have hl := hlab (getRec CFSG.KD.LyO2.PT 21 i)
       set s := fldW (getRec CFSG.KD.LyO2.PT 21 i) 20 1
-      have hm : Tm * G s * TIm = (mat (aStar (s + 2)))ᵀ := by
+      have hm : Tm * G s * TIm = (mat hS (aStar hS (s + 2)))ᵀ := by
         by_cases h : s = 0
         · simp only [G, h, ite_true]
           exact eG0
         · have h1 : s = 1 := by omega
           simp only [G, h1]
           exact eG1
-      refine ⟨hp, ⟨aStar (s + 2), aStar_mem_lyH (by omega)⟩, ?_⟩
-      change sp i = aStar (s + 2) • sp _
-      rw [← step_smul hm]
+      refine ⟨hp, ⟨aStar hS (s + 2), aStar_mem_lyH hS (by omega)⟩, ?_⟩
+      change sp i = aStar hS (s + 2) • sp _
+      rw [← step_smul hS hm]
       exact LySp.ext (hstep i hi hi0)
-  have h := card_le_orbit_of_inj (G := lyH) (fun x : LySp => x) (fun _ _ => rfl)
-    (imOp (gRep 2 • opE)) _ sp hmem (fun i hi j hj e => hinj i hi j hj (congrArg LySp.V e))
+  have h := card_le_orbit_of_inj (G := lyH hS) (fun x : LySp => x) (fun _ _ => rfl)
+    (imOp (gRep hS 2 • opE)) _ sp hmem (fun i hi j hj e => hinj i hi j hj (congrArg LySp.V e))
   rw [CFSG.KD.LyO2.n_eq] at h
   exact h
 
 theorem card_orbit_o2
-    [LySeed] : 968750 ≤ Nat.card (orbit lyH (gRep 2 • opE)) :=
-  card_orbit_o2_sp.trans (card_orbit_le_of_map imOp (imOp_smulS lyH) _)
+    (hS : LySeed) : 968750 ≤ Nat.card (orbit (lyH hS) (gRep hS 2 • opE)) :=
+  card_orbit_o2_sp hS |>.trans (card_orbit_le_of_map imOp (imOp_smulS hS (lyH hS)) _)
 
 end CertificateChecks.KernelLy.Omega
 

@@ -66,6 +66,7 @@ theorem eq_centralizer_mul_oddCore {G : Type*} [Group G] [Finite G] {z : G}
   have hz' : z = (g * n⁻¹) * z * (g * n⁻¹)⁻¹ := by
     calc z = g * (n⁻¹ * (n * (g⁻¹ * z * g) * n⁻¹) * n) * g⁻¹ := by group
       _ = (g * n⁻¹) * z * (g * n⁻¹)⁻¹ := by rw [key]; group
+  show (g * n⁻¹) * z = z * (g * n⁻¹)
   nth_rewrite 2 [hz']
   group
 

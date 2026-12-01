@@ -60,7 +60,7 @@ theorem exists_det_aux {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {W : Type*}
       map_one' := LinearMap.ext fun x => Additive.toMul.injective (by
         rw [hf, map_one]; rfl)
       map_mul' := fun g h => LinearMap.ext fun x => Additive.toMul.injective (by
-        rw [hf, Module.End.mul_apply, hf, hf, map_mul]; rfl) }
+        rw [hf, mul_apply_eq_comp, hf, hf, map_mul]; rfl) }
   have : Fintype (Additive W) := Fintype.ofFinite _
   have hcard : Fintype.card (Additive W) = p ^ 2 := by
     rw [← Nat.card_eq_fintype_card, ← hW]
@@ -73,7 +73,7 @@ theorem exists_det_aux {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {W : Type*}
   let b := Module.finBasisOfFinrankEq (ZMod p) (Additive W) hfin
   set M := LinearMap.toMatrix b b (ρ k) with hMdef
   have hL2 : ρ k * ρ k = 1 := LinearMap.ext fun x => Additive.toMul.injective (by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     change act k (act k x.toMul) = x.toMul
     exact hk2 _)
   have hM2 : M * M = 1 := by

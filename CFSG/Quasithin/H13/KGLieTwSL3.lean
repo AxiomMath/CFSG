@@ -112,7 +112,7 @@ theorem twist_x12_off12 (a : ℕ) (s t : F) :
   fin_cases i <;> fin_cases j <;>
     simp [twist_apply, Fin.sum_univ_three, uMat_00, uMat_01, uMat_02, uMat_10, uMat_11, uMat_12,
       uMat_20, uMat_21, uMat_22, unitM, hermOff, Matrix.single_apply]
-  all_goals ring
+  ring
 
 omit [CharP F 2] in
 theorem herm_decomp3 {a : ℕ} {X : Matrix (Fin 3) (Fin 3) F} (hX : IsHerm a X) :

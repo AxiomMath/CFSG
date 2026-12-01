@@ -72,7 +72,7 @@ theorem natL2_one_of_faithful [Finite G] [Finite V] {H : Subgroup G}
 theorem commutator_eq_map_of_mulEquiv {P : Type*} [Group P] {H : Subgroup G} (e : ↥H ≃* P) :
     ⁅H, H⁆ = (commutator P).map (H.subtype.comp e.symm.toMonoidHom) := by
   rw [← Subgroup.map_map,
-    TauCeti.Subgroup.map_commutator_eq_commutator (f := e.symm.toMonoidHom) e.symm.surjective,
+    map_commutator_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective,
     Subgroup.map_subtype_commutator]
 
 theorem card_commutator_of_mulEquiv {P : Type*} [Group P] {H : Subgroup G} (e : ↥H ≃* P) :
@@ -167,7 +167,7 @@ theorem factorData_of_mulEquiv_perm_three [Finite G] [Finite V] (hρ : Function.
     refine CFSG.perm_eq_one_of_forall_commute (by simp) fun τ => ?_
     obtain ⟨w, rfl⟩ := e.surjective τ
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz w]
-  obtain ⟨b, hbH, hbQ⟩ : ∃ b ∈ H, b ∉ Q := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQH fun h => by
+  obtain ⟨b, hbH, hbQ⟩ : ∃ b ∈ H, b ∉ Q := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQH fun h => by
     rw [h] at hQ3
     omega)
   obtain ⟨x, hxQ, hx1⟩ := (Subgroup.bot_or_exists_ne_one Q).resolve_left fun h => by

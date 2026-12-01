@@ -50,7 +50,7 @@ theorem stdHermForm_wvec (ι : HypIndex 2 1 ≃ Fin 5) {u c : K} (hu : h.bar u *
 theorem isHypTransport_wmat (ι : HypIndex 2 1 ≃ Fin 5) {u c : K} (hu : h.bar u * u = -1)
     (hc : c + h.bar c = -1) : IsHypTransport (r := 2) (ε := 1) h (wmat ι u c) := by
   ext x y
-  rw [← stdHermForm_wvec h ι hu hc x y, stdHermForm_apply, mul_apply]
+  rw [← stdHermForm_wvec h ι hu hc x y, stdHermForm_apply, Matrix.mul_apply]
   rfl
 
 end CFSG.RankThree.PartOne.U5K.Kf

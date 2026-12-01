@@ -294,7 +294,8 @@ theorem exists_perm_column_of_congr_form (hM : IsMatModel L₁ L₂ β ρ σ)
       (CFSG.OddStandard.rhoOf φ a) * γ * (CFSG.OddStandard.rhoOf φ a)⁻¹ ∈
         alternatingGroup (Fin 5) := by
     intro γ hγ
-    exact Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 5)) inferInstance γ hγ _
+    exact Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 5)) γ hγ
+      (CFSG.OddStandard.rhoOf φ a)
   have hπφ : ∀ l : ↥L₁, ((π (φ l) : ↥L₁) : MulAut W) = (l : MulAut W) := by
     intro l
     have h := e.apply_symm_apply l

@@ -63,9 +63,9 @@ theorem permAct_apply (k : Fin 2) (g : ↥(alternatingGroup (Fin 6))) (u : Fn) (
   toFun := ρk k g
   invFun := ρk k g⁻¹
   left_inv x := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   right_inv x := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem weightHom_apply (k : Fin 2) (u : Fn) : weightHom (Mk k) u = ∑ w : V4, u w :=
   finsum_eq_sum_of_fintype u
@@ -96,7 +96,7 @@ theorem phi_equiv (k : Fin 2) (g : ↥(alternatingGroup (Fin 6))) (u : Fn) :
   rw [← (eqv k g).sum_comp]
   refine Finset.sum_congr rfl fun w _ => ?_
   show u (ρk k g⁻¹ (ρk k g w)) • ρk k g w = u w • ρk k g w
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem permAct_Cf (k : Fin 2) (g : ↥(alternatingGroup (Fin 6))) (x : V4) :
     permAct (Mk k) g (Cf x) = Cf (ρk k g x) := by

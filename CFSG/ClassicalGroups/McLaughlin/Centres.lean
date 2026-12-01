@@ -19,14 +19,14 @@ private theorem isCentre_c_smul {X : Subgroup (LinearMap.GeneralLinearGroup K V)
   refine ⟨g, hg, ?_⟩
   rw [hgv]
   ext z
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
     LinearMap.smulRight_apply]
   module
 
 private theorem inv_apply_aux (g : LinearMap.GeneralLinearGroup K V) (y : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) y) = y := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 private theorem apply_injective_aux (g : LinearMap.GeneralLinearGroup K V) {x y : V}
     (h : (g : V →ₗ[K] V) x = (g : V →ₗ[K] V) y) : x = y := by
@@ -72,9 +72,9 @@ private theorem exists_centre_avoid_both [FiniteDimensional K V]
         simp [LinearMap.smulRight_apply, hψp]
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hgp
       refine ⟨h * g, X.mul_mem hh hg, ?_, ?_⟩
-      · rw [Units.val_mul, Module.End.mul_apply, ← hc, map_smul, hhp]
+      · rw [Units.val_mul, mul_apply_eq_comp, ← hc, map_smul, hhp]
         exact Submodule.smul_mem _ c (Submodule.mem_span_singleton_self p)
-      · rw [Units.val_mul, Module.End.mul_apply]
+      · rw [Units.val_mul, mul_apply_eq_comp]
     · have hvc : IsCentre X v := ⟨hv, ψ, hψ, hroot⟩
       have hpgv : p ∉ axisSpace X (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v) := by
         intro hpg
@@ -126,9 +126,9 @@ private theorem exists_centre_avoid_both [FiniteDimensional K V]
       exact ⟨fun x hx => by simpa using hx, fun x hx => by simpa using hx⟩
     | mul x y _ _ hx hy =>
       refine ⟨fun z hz => ?_, fun z hz => ?_⟩
-      · rw [Units.val_mul, Module.End.mul_apply]
+      · rw [Units.val_mul, mul_apply_eq_comp]
         exact hx.1 _ (hy.1 z hz)
-      · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+      · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
         exact hy.2 _ (hx.2 z hz)
     | inv x _ hx =>
       refine ⟨fun z hz => hx.2 z hz, fun z hz => ?_⟩
@@ -420,7 +420,7 @@ theorem isCentre_of_ne_zero [FiniteDimensional K V] (hK : 3 ≤ Nat.card K)
     have hW := hirr (Submodule.span K {e}) (by
       intro g hg w hw
       rw [hXbot, Subgroup.mem_bot] at hg
-      rw [hg, Units.val_one, Module.End.one_apply]
+      rw [hg, Units.val_one, one_apply_eq_self]
       exact hw)
     rcases hW with h | h
     · have he' : e ∈ Submodule.span K {e} := Submodule.mem_span_singleton_self e

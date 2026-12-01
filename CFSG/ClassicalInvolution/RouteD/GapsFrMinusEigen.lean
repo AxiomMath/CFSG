@@ -134,9 +134,9 @@ private theorem rootSL2_preserves_span (F₀ : HypFrame Q m) {a b : ℕ} (ha : a
     { carrier := {y | (∀ v ∈ U, spinAction Q y v ∈ U) ∧ (∀ v ∈ U, spinAction Q y⁻¹ v ∈ U)}
       mul_mem' := fun {x y} hx hy => by
         refine ⟨fun v hv => ?_, fun v hv => ?_⟩
-        · rw [map_mul, LinearEquiv.mul_apply]
+        · rw [map_mul, mul_apply_eq_comp]
           exact hx.1 _ (hy.1 v hv)
-        · rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+        · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
           exact hy.2 _ (hx.2 v hv)
       one_mem' := ⟨fun v hv => by simpa using hv, fun v hv => by simpa using hv⟩
       inv_mem' := fun {x} hx => ⟨hx.2, fun v hv => by simpa using hx.1 v hv⟩ }
@@ -475,7 +475,7 @@ private theorem not_antidiag {g : Vm n F ≃ₗ[F] Vm n F} (hg2 : g * g = 1) {a 
     ⟨upperSL2 1, by rw [HypFrame.longSL2_upperSL2]⟩
   obtain ⟨y', hy', hcomm⟩ := hnorm _ hy₀
   have h1 := LinearEquiv.congr_fun hcomm (g (minusVec n ⟨a, ha⟩ true))
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgg, hge, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hgg, hge, map_smul,
     HypFrame.spinAction_longRoot, hv, hv] at h1
   have hY : spinAction (quadMinus n F b c) y' (minusVec n ⟨a, ha⟩ true) =
       minusVec n ⟨a, ha⟩ true - (bb * ε) • minusVec n ⟨b', hb⟩ false := by
@@ -539,7 +539,7 @@ private theorem commute_of_split (hQ : (polarBilin (quadMinus n F b c)).Nondegen
         rw [hwf]; ring
     · rw [polar_apply_of_eig hgO hεε (hA t), polar_smul_left, smul_eq_mul]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   set v₀ := polar (quadMinus n F b c) v f0 • e0 + polar (quadMinus n F b c) v e0 • f0 with hv₀
   set v₁ := v - v₀ with hv₁
   have hv : v = v₀ + v₁ := by rw [hv₁]; abel
@@ -633,7 +633,7 @@ theorem minus_classify (h2 : (2 : F) ≠ 0) {s : ℕ} (hs : 1 ≤ s)
       obtain ⟨y, hy, hne⟩ := hmov
       apply hne
       refine LinearEquiv.ext fun v => ?_
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgs, hgs v, map_smul]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hgs, hgs v, map_smul]
     · have hneg : d' = -ε := by
         rcases ha1 with h | h <;> rcases hε with h' | h' <;> simp_all
       subst hneg

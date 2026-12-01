@@ -41,7 +41,7 @@ theorem exists_lift_of_sq_eq_one (t : StatedProj (StatedOmega (StatedQuadPlus 4 
     · exact Or.inl h
     · refine Or.inr fun x => ?_
       have := LinearEquiv.congr_fun h x
-      rwa [LinearEquiv.mul_apply] at this
+      rwa [mul_apply_eq_comp] at this
 
 theorem smul_eq_of_sq_smul_eq_odd {A X : Type*} [Group A] [MulAction A X] {β : A}
     (hβ : Odd (orderOf β)) {x : X} (h : (β ^ 2) • x = x) : β • x = x := by

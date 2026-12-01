@@ -21,7 +21,7 @@ theorem specialInclusion_mem_centralizer_iff (X : SpecialLinearGroup (Fin 2) F) 
     specialInclusion F b m hm heven X ∈ Subgroup.centralizer {involutionY F b m hm heven} ↔
       X ∈ Subgroup.centralizer {weyl F} := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    involutionY]
+    commute_iff_eq, commute_iff_eq, involutionY]
   have ha : ∀ g : CentralExtension F b m hm heven,
       (cyclicGenerator F b m hm heven ^ 2) ^ (m / 4) * g =
         g * (cyclicGenerator F b m hm heven ^ 2) ^ (m / 4) :=

@@ -46,10 +46,10 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (J : V →ₗ[ZMod 2] 
   smul c v := f4End J hJ (eF4.symm c) v
   one_smul v := by
     show f4End J hJ (eF4.symm 1) v = v
-    rw [map_one, map_one, Module.End.one_apply]
+    rw [map_one, map_one, one_apply_eq_self]
   mul_smul c d v := by
     show f4End J hJ (eF4.symm (c * d)) v = f4End J hJ (eF4.symm c) (f4End J hJ (eF4.symm d) v)
-    rw [map_mul, map_mul, Module.End.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp]
   smul_zero c := map_zero _
   smul_add c u v := map_add _ u v
   add_smul c d v := by

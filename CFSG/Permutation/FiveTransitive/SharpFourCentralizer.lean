@@ -182,6 +182,7 @@ theorem centralizer_ncard_eq_of_conjugate
         _ = q * g * q⁻¹ * (q * k * q⁻¹) := by group
     · intro hk
       have h' := congrArg (fun x : G => q⁻¹ * x * q) hk
+      show k * g = g * k
       simpa using h'
   exact Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj q).toEquiv key)
 

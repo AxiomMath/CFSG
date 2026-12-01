@@ -52,8 +52,8 @@ theorem card_inSubgroup_perfectResidual_eq {H M : Type} [Group H] [Group M] {C :
 
 theorem perfectResidual_le_commutator (H : Type*) [Group H] :
     perfectResidual H ≤ commutator H := by
-  have h := iInf_le (fun i => derivedSeries H i) 1
-  rwa [derivedSeries_one] at h
+  have h := iInf_le (fun i => Subgroup.derivedSeries H i) 1
+  rwa [Subgroup.derivedSeries_one] at h
 
 theorem card_of_isoPGUThree {X : Type} [Group X] {m : ℕ} (hm : 1 ≤ m)
     (h : IsoPGUThree X (2 ^ m)) :

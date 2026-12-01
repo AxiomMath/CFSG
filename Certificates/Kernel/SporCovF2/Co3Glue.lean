@@ -16,8 +16,8 @@ theorem factorization_five : (495766656000 : ℕ).factorization 5 = 3 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]
   have e : (495766656000 : ℕ) = 5 ^ 3 * 3966133248 := by norm_num
-  rw [e, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 3966133248), add_zero]
+  rw [e, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 3966133248), add_zero]
 
 theorem top_of_seeds {R : List (List ℕ)} (e0 : nthW R 0 = [0]) (e1 : nthW R 1 = [2])
     (T : Subgroup ↥(J co3Data)) (h : ∀ k, wE (fF (a co3Data) (b co3Data)) (nthW R k) ∈ T) :

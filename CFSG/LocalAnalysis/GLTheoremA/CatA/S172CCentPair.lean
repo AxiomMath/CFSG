@@ -37,20 +37,20 @@ private theorem IsPlaneFrame.primary_of_apply_eq_aux2 {W' : Submodule F V} {f g 
     intro n
     induction n with
     | zero => intro v hv; simpa using hv
-    | succ n ih => intro v hv; rw [pow_succ', Module.End.mul_apply]; exact hg _ (ih v hv)
+    | succ n ih => intro v hv; rw [pow_succ', mul_apply_eq_comp]; exact hg _ (ih v hv)
   have hpow : ∀ n, ∀ v ∈ W', (f.toLinearMap ^ n) v = (g.toLinearMap ^ n) v := by
     intro n
     induction n with
     | zero => intro v _; simp
     | succ n ih =>
         intro v hv
-        rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ih v hv]
+        rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ih v hv]
         exact heq _ (hgpow n v hv)
   intro v hv
   induction q using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, hp, hq]
   | monomial n a =>
-      rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+      rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
         hpow n v hv]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -58,7 +58,7 @@ private theorem IsPlaneFrame.primary_of_apply_eq_aux3 (hF : IsPlaneFrame Q p U e
     (k : ℕ) : ∀ v ∈ U i, ((e i : V ≃ₗ[F] V) ^ k) v ∈ U i := by
   induction k with
   | zero => intro v hv; simpa using hv
-  | succ k ih => intro v hv; rw [pow_succ', LinearEquiv.mul_apply]; exact hF.maps_to i _ (ih v hv)
+  | succ k ih => intro v hv; rw [pow_succ', mul_apply_eq_comp]; exact hF.maps_to i _ (ih v hv)
 
 omit [CharP F 2] in
 private theorem IsPlaneFrame.primary_of_apply_eq_aux4 (hF : IsPlaneFrame Q p U e Bb)
@@ -434,7 +434,7 @@ private theorem exists_solvable_ker_centralizer_pair_aux9 (hF : IsPlaneFrame Q p
     have h1 : ((e j₀ : V ≃ₗ[F] V).toLinearMap - 1) (u + z) =
         ((e j₀ : V ≃ₗ[F] V).toLinearMap - 1) u := by
       rw [LinearMap.sub_apply, LinearMap.sub_apply, map_add, map_add, hzu]
-      simp only [Module.End.one_apply]
+      simp only [one_apply_eq_self]
       abel
     rw [h1]
     exact sub_mem (hF.maps_to j₀ u hu) hu
@@ -467,7 +467,7 @@ private theorem exists_solvable_ker_centralizer_pair_aux10 (hF : IsPlaneFrame Q 
   have hzv : (z : V ≃ₗ[F] V) v ∈ fixedSpace (d₁ : V ≃ₗ[F] V) := by
     rw [mem_fixedSpace]
     show (d₁ : V ≃ₗ[F] V) ((z : V ≃ₗ[F] V) v) = (z : V ≃ₗ[F] V) v
-    rw [← LinearEquiv.mul_apply, hcd, LinearEquiv.mul_apply, mem_fixedSpace.mp hv]
+    rw [← mul_apply_eq_comp, hcd, mul_apply_eq_comp, mem_fixedSpace.mp hv]
   have hzy : (z : V ≃ₗ[F] V) * (e j₀ : V ≃ₗ[F] V) = (e j₀ : V ≃ₗ[F] V) * (z : V ≃ₗ[F] V) := hc.symm
   have hcomm : (z : V ≃ₗ[F] V).toLinearMap * ((e j₀ : V ≃ₗ[F] V).toLinearMap - 1)
       = ((e j₀ : V ≃ₗ[F] V).toLinearMap - 1) * (z : V ≃ₗ[F] V).toLinearMap := by
@@ -533,10 +533,10 @@ private theorem exists_solvable_ker_centralizer_pair_aux12 (hF : IsPlaneFrame Q 
   refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
   · have hwy : (e j₀ : V ≃ₗ[F] V) w = w := mem_fixedSpace.mp (Submodule.mem_inf.mp hw).1
     rw [mem_fixedSpace]
-    rw [← LinearEquiv.mul_apply, hcy, LinearEquiv.mul_apply, hwy]
+    rw [← mul_apply_eq_comp, hcy, mul_apply_eq_comp, hwy]
   · have hwx : (d₁ : V ≃ₗ[F] V) w = w := mem_fixedSpace.mp (Submodule.mem_inf.mp hw).2
     rw [mem_fixedSpace]
-    rw [← LinearEquiv.mul_apply, hcd, LinearEquiv.mul_apply, hwx]
+    rw [← mul_apply_eq_comp, hcd, mul_apply_eq_comp, hwx]
 
 
 

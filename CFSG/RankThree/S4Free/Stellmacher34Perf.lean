@@ -45,7 +45,7 @@ theorem comm_mem_X (h : SzCfg T W R φ) {u : Λ} (hc : LCfgCore (⊤ : Subgroup 
     (QuotientGroup.mk' (X W (oTwo Λ) u)) with hC
   have hmem : ∀ g : Λ, g ∈ C ↔ r⁻¹ * g⁻¹ * r * g ∈ X W (oTwo Λ) u := by
     intro g
-    rw [hC, mem_comap, mem_centralizer_singleton_iff, QuotientGroup.mk'_apply,
+    rw [hC, mem_comap, mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply,
       QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
     rw [show (g * r)⁻¹ * (r * g) = r⁻¹ * g⁻¹ * r * g by group]
   have hWC : W ≤ C := fun w hw => (hmem w).mpr (mem_sup_left (h.comm_mem_A hr hw))

@@ -143,7 +143,7 @@ theorem exists_hom (ψ : Additive E ≃+ Syn)
       apply actHom_injective
       refine LinearEquiv.ext fun s => ?_
       obtain ⟨x, rfl⟩ := hsurj s
-      rw [map_mul, LinearEquiv.mul_apply, actHom_apply, actHom_apply, actHom_apply,
+      rw [map_mul, mul_apply_eq_comp, actHom_apply, actHom_apply, actHom_apply,
         ← hσψ (g * h) x, ← hσψ h x, ← hσψ g, map_mul, MulAut.mul_apply]
     exact congrArg Subtype.val key
   have hone : σ 1 = 1 := by

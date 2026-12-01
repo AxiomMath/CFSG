@@ -128,8 +128,7 @@ theorem burnsideF4m_centInput_of_invCent [Finite E] (hyp : HypF_4_4g κ 2 f Gp M
       intro M N hN hC c hc
       have h1 : θ c ∈ Subgroup.centralizer ({w'} : Set ↥(burnsideF4d_lieExtE hyp hyam).K) := by
         rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-        have := congrArg θ hc
-        simpa using this
+        simpa using hc.map θ.toMonoidHom
       have h2 := hC h1
       rw [Subgroup.mem_subgroupOf, hθ, hN] at h2
       obtain ⟨m, hm, hme⟩ := h2

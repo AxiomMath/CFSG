@@ -11,7 +11,7 @@ open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.Classical
 
 section Center
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
 theorem exists_smul_one_of_mem_center_su (hE : Nat.card E = 9) {n : ℕ} (hn : 3 ≤ n)
     {z : SU (unitaryInvolution E 3 1) n}
@@ -52,9 +52,9 @@ end Center
 
 section Main
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem cT_antidiag (σ : E ≃+* E) (n : ℕ) :
     cT σ (antidiag n : Matrix (Fin n) (Fin n) E) = antidiag n := by
   ext i j
@@ -65,11 +65,11 @@ theorem cT_antidiag (σ : E ≃+* E) (n : ℕ) :
   · have h' : ¬ i = Fin.rev j := fun h' => h (by rw [h', Fin.rev_rev])
     rw [ite_eq_right h', ite_eq_right h, map_zero]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem isUnit_det_antidiag (n : ℕ) : IsUnit (antidiag n : Matrix (Fin n) (Fin n) E).det :=
   isUnit_iff_ne_zero.mpr (det_antidiag_ne_zero n)
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem isPGroup_center_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsPGroup 2 (Subgroup.center Y)) : IsPGroup 2 (Subgroup.center X) := by
   have h1 := h.map e.symm.toMonoidHom
@@ -88,7 +88,7 @@ theorem mem_center_su_of_smul_one {n : ℕ} {g : SU (unitaryInvolution E 3 1) n}
         ((h : GL (Fin n) E) : Matrix (Fin n) (Fin n) E)
   rw [hg, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem dgn_left_zero {b : ℕ} (μ : E) : dgn μ 0 b = (-μ) • (1 : Matrix (Fin 0 ⊕ Fin b) _ E) := by
   ext r c
   rcases r with i | i
@@ -97,7 +97,7 @@ theorem dgn_left_zero {b : ℕ} (μ : E) : dgn μ 0 b = (-μ) • (1 : Matrix (F
     · exact j.elim0
     · by_cases hij : i = j <;> simp [dgn, fromBlocks, hij]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem dgn_right_zero {a : ℕ} (μ : E) : dgn μ a 0 = μ • (1 : Matrix (Fin a ⊕ Fin 0) _ E) := by
   ext r c
   rcases r with i | i
@@ -106,7 +106,7 @@ theorem dgn_right_zero {a : ℕ} (μ : E) : dgn μ a 0 = μ • (1 : Matrix (Fin
     · exact j.elim0
   · exact i.elim0
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem eq_smul_one_of_mul_eq {ι ι' : Type} [Fintype ι] [DecidableEq ι] [Fintype ι']
     [DecidableEq ι'] {g : Matrix ι ι E} {Q : Matrix ι ι' E} {Q' : Matrix ι' ι E}
     {D : Matrix ι' ι' E}

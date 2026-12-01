@@ -51,7 +51,9 @@ theorem two_mul_rkIdx_fixV_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {b : MulAut
   have h2 := rk_add_rkIdx F
   have hle : rkIdx F ≤ rk ↥F := by
     unfold rkIdx rk
-    exact (padicValNat_dvd_iff_le Nat.card_pos.ne').1 (pow_padicValNat_dvd.trans hdvd)
+    rw [Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').1
+      ((pow_multiplicity_dvd 2 F.index).trans hdvd)
   omega
 
 theorem two_mul_mParam_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)}

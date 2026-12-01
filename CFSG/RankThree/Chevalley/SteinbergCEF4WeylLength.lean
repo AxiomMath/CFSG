@@ -126,7 +126,7 @@ theorem weylToAut_longest :
     weylToAut .F4 (longestWord.map fun i : Fin 4 => simple .F4 ⟨i.1, i.2⟩).prod = -1 := by
   refine Units.ext (LinearMap.pi_ext fun j x => ?_)
   rw [weylToAut_apply, ← mul_one x, ← smul_eq_mul, Pi.single_smul, smul_comm, list_prod_smul,
-    longestWord_single, Units.val_neg, Units.val_one, LinearMap.neg_apply, Module.End.one_apply,
+    longestWord_single, Units.val_neg, Units.val_one, LinearMap.neg_apply, one_apply_eq_self,
     smul_neg]
 
 theorem neg_one_mem_latticeWeylGroup :
@@ -419,7 +419,10 @@ theorem transpose_f4J_mul_inv_mul_f4J :
     _ = C * (Jq * Jq) := by rw [hBC, mul_one, mul_assoc]
     _ = (2 : ℚ) • C := by rw [hJJ, Matrix.mul_smul, mul_one]
 
-theorem sum_length_eq [Fintype (WeylGroup .F4)] (q : ℕ) :
+instance instFintypeF4WeylGroupSteinbergCEF4WeylLength : Fintype (WeylGroup .F4) :=
+  Fintype.ofFinite _
+
+theorem sum_length_eq (q : ℕ) :
     ∑ w : WeylGroup .F4, q ^ (coxeterSystem .F4).length w =
       (([2, 6, 8, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, q ^ i).prod := by
   rw [sum_length_F4]
@@ -430,7 +433,7 @@ theorem sum_length_eq [Fintype (WeylGroup .F4)] (q : ℕ) :
   ring
 
 open Polynomial in
-theorem weyl_length_polynomial [Fintype (WeylGroup .F4)] :
+theorem weyl_length_polynomial :
     ∑ w : WeylGroup .F4, (X : ℤ[X]) ^ (coxeterSystem .F4).length w =
         (([2, 6, 8, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, (X : ℤ[X]) ^ i).prod ∧
       Nat.card (WeylGroup .F4) = 1152 := by
@@ -450,8 +453,7 @@ end F4Weyl
 open F4Weyl
 
 open Polynomial in
-theorem F4_weyl_length_polynomial_and_exceptional_scalar_obstruction
-    [Fintype (WeylGroup .F4)] :
+theorem F4_weyl_length_polynomial_and_exceptional_scalar_obstruction :
     Nat.card (WeylGroup .F4) = 1152 ∧ Nat.card (latticeWeylGroup .F4) = 1152 ∧
     (-1 : (Module.End ℤ (Fin Tag.F4.rank → ℤ))ˣ) ∈ latticeWeylGroup .F4 ∧
     ∑ w : WeylGroup .F4, (X : ℤ[X]) ^ (coxeterSystem .F4).length w =

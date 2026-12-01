@@ -21,8 +21,8 @@ variable {k : ℕ} {F : Type} [Field F]
 private theorem spUFixSp_spEnd_injective (x : ↥(StatedSp k F)) : Function.Injective (spEnd x) := by
   intro u v h
   have h1 := congrArg (spEnd x⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    Module.End.one_apply, Module.End.one_apply] at h1
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
 
 noncomputable def spUFixGeomSp [Finite F] [CharP F 2] (hk : 2 ≤ k) {a : Fin k ⊕ Fin k → F}
     (ha : a ≠ 0) : SpUFixGeom ↥(StatedSp k F) (spUFixRootSp a) F (Fin k ⊕ Fin k → F) where
@@ -41,7 +41,7 @@ noncomputable def spUFixGeomSp [Finite F] [CharP F 2] (hk : 2 ≤ k) {a : Fin k 
   conj x := ⟨spEnd x, spUFixSp_spEnd_injective x,
     fun v w => CFSG.RankThree.PartOne.CTP.spEnd_isometry x v w,
     fun v _ => map_conj_spUFixRootSp x v, fun hx => ⟨1, fun v => by
-      rw [one_smul, ← Module.End.mul_apply, ← spEnd_mul, hx, spEnd_one, Module.End.one_apply]⟩⟩
+      rw [one_smul, ← mul_apply_eq_comp, ← spEnd_mul, hx, spEnd_one, one_apply_eq_self]⟩⟩
   a := a
   a_ne := ha
   a_iso := spForm_isAlt a

@@ -54,7 +54,8 @@ theorem endNode_of_model (Φ : R ≃* StatedSp n K) (h : StatedSp n K) {A : Subg
       have h2 := congrArg Ψ h1
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
     have hsC : Ψ s ∈ Subgroup.centralizer {Ψ t} := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hAc s hs t ht]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+        hAc s hs t ht]
     have hsS := hcent _ hsC hsD
     refine hnode s hs fun w hw => ?_
     have hw' : mat n K (Ψ t) *ᵥ (mat n K h⁻¹ *ᵥ w) = mat n K h⁻¹ *ᵥ w := by

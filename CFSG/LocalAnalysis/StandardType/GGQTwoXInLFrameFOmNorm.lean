@@ -405,8 +405,8 @@ theorem exists_normFrame_of_isElemAbelian_orth {K : Type} [Field K] [Finite K] [
       exact htapply d w
     have hfapply : ∀ d w, (f : V ≃ₗ[K] V) (Φ (d, w)) =
         Φ (fun i => b i * d i, w) := hfact
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     simp only [heapply, hfapply]
     congr 1
     refine Prod.ext ?_ rfl

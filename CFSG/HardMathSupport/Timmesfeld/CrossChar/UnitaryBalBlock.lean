@@ -123,7 +123,7 @@ theorem torusUnitary_mem_gBlock (x : primeFormUnitary h (idGram K n))
   refine mem_specialBlock_of_degree_one H hμ ha (toLinU_mem T) ?_ ?_ ?_
   · show (_ : Module.End K (Fin n → K)) * _ = _ * _
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hgapply, hgapply, torusMat_mulVec,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgapply, hgapply, torusMat_mulVec,
       torusMat_mulVec, map_add, map_add, map_smul, map_smul, hx₁, hx₂,
       idForm_apply_of_eigen h hxiso hμ hx₁, idForm_apply_of_eigen h hxiso hμ hx₂]
     module
@@ -259,8 +259,8 @@ theorem isComponent_map_gBlock (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) 
     rintro _ ⟨w, hw, rfl⟩
     refine ⟨hNH ⟨w, hw, rfl⟩, ?_⟩
     show ρ w ∈ Subgroup.centralizer ({ρ x} : Set _)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hw).1]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hw).1).map ρ)
   have hJC : J ≤ H ⊓ Subgroup.centralizer ({ρ x} : Set _) := hJN.trans hNC
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJC).symm
     (isQuasisimple_map_gBlock hn hne hq2 H0 a ha), ?_⟩
@@ -296,8 +296,9 @@ theorem map_gBlock_le (hq2 : 2 ≤ ℓ ^ f) {x : primeFormUnitary h (idGram K n)
   · rw [← map_gramSU_eq_range_conj]
     exact ⟨Y, gBlock_le_suSub hq2 H0 a ha hY, rfl⟩
   · show primeFormConjHom h (idGram K n) Y ∈ Subgroup.centralizer _
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (gBlock_le_centralizer x _ hY)]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (gBlock_le_centralizer x _ hY)).map
+        (primeFormConjHom h (idGram K n)))
 
 theorem commute_of_mem_localDeltaIn_gBlock (hp : p.Prime) (hn : 3 ≤ n)
     (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) (hq2 : 2 ≤ ℓ ^ f) {x : primeFormUnitary h (idGram K n)}

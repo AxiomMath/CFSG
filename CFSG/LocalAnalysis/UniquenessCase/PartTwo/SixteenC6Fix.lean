@@ -127,7 +127,7 @@ theorem s16c6_le_centralizer_of_fix (D : Data G) {V₀ V L : Subgroup G} {hV : I
     rcases hH with hHperf | hHodd
     · have : Group.IsPerfect ↥H := Subgroup.isPerfect_iff.mpr hHperf
       have : Group.IsPerfect ↥(θ.range) := Group.IsPerfect.range θ
-      have : Subsingleton ↥(θ.range) := inferInstance
+      have : Subsingleton ↥(θ.range) := Group.IsPerfect.subsingleton_of_isMulCommutative
       have hbot : θ.range = ⊥ := by
         rw [Subgroup.eq_bot_iff_forall θ.range]
         intro x hx

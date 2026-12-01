@@ -238,7 +238,7 @@ theorem map_algebraMap_eq {ℓ f : ℕ} {σ : K ≃+* K} (hσ : ∀ c, σ c = c 
       SpecialLinearGroup.map (RingHom.eqLocusField Fr (RingHom.id Ω)).subtype A := by
   refine Subtype.ext ?_
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rw [IsScalarTower.algebraMap_apply _ K Ω]
   have h := coe_threeSixFieldEquiv hσ hFr h₀ h₁ hq
     ((threeSixFieldEquiv hσ hFr h₀ h₁ hq).symm ((A : Matrix (Fin 2) (Fin 2) _) i j))
@@ -277,7 +277,7 @@ theorem threeSix_fix_split {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK :
       rw [mul_left_inj, mul_right_inj] at h1
       refine Subtype.ext (Matrix.ext fun i j => ?_)
       have h2 := congrArg (fun X : SL(3, Ω) => (X : Matrix (Fin 3) (Fin 3) Ω) i j) h1
-      simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at h2
+      simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h2
       exact (algebraMap k₀ Ω).injective h2
     · intro X
       obtain ⟨Y, hY⟩ := (hH X).1 X.2

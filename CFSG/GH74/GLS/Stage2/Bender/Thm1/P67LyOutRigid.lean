@@ -50,7 +50,7 @@ theorem aut_restrict_inner {G : Type} [Group G] (x : G) (hx3 : x ^ 3 = 1) (hx1 :
     simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, hM, mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [← hα, ← map_mul, ← map_mul, hz]
+      simpa [hα] using hz.map α
     · intro hy
       refine ⟨α.symm y, ?_, by simp⟩
       apply α.injective
@@ -175,7 +175,7 @@ theorem mulAut_eq_one_of_central_quot {C : Type} [Group C] (hC : Group.IsPerfect
         calc (c * d)⁻¹ * β (c * d) = d⁻¹ * (c⁻¹ * β c) * β d := by simp [mul_assoc]
           _ = (c⁻¹ * β c) * d⁻¹ * β d := by rw [h1]
           _ = _ := by simp [mul_assoc] }
-  have hker : commutator C ≤ ζ.ker := Abelianization.commutator_subset_ker ζ
+  have hker : commutator C ≤ ζ.ker := Group.Abelianization.commutator_le_ker ζ
   rw [hC.commutator_eq_top] at hker
   ext c
   have : ζ c = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top c))
@@ -195,7 +195,7 @@ theorem map_centralizer_of_fix (t : G) (β : MulAut G) (hβ : β t = t) :
   simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← hβ, ← map_mul, ← map_mul, hz]
+    simpa [hβ] using hz.map β
   · intro hy
     refine ⟨β.symm y, ?_, by simp⟩
     apply β.injective

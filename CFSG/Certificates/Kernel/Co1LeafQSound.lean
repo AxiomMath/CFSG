@@ -163,7 +163,7 @@ theorem lq_passQ {P : List (List ℕ)} {C : List ℕ} : ∀ T : List (List ℕ),
     change andB (Nat.beq (bitN (memK XB (sumQ P t.tail.tail ^^^ selK C (t.tail.headD 0))))
       (t.headD 2)) (passQ XB (prepQ P T) C) = true
     rw [h1, h2]
-    all_goals rfl
+    rfl
 
 theorem lq_fixK {nb i : ℕ} : ∀ cs : List ℕ, fixK nb i cs = true → ∀ c ∈ cs, c / 32 < i ∧ c % 32 < nb
   | [], _, _, hc => by cases hc
@@ -255,7 +255,7 @@ theorem card_le_of_leafQK {XB : Nat → Nat} {BT : List Nat} {Es : List (List Na
       have h2 : Es.getD j [] = [] := List.getD_eq_default _ _ (by omega)
       refine ⟨0, by rw [h2]; norm_num, ?_⟩
       rw [h1, h2, lp_f0 (hF k)]
-      all_goals rfl
+      rfl
   choose a ha using hex
   have hClen : ∀ k j, j < U.length → (imgQ (getLLP IMS j) (a k j)).length = BT.length := by
     intro k j hj

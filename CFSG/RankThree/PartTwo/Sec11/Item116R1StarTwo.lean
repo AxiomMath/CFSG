@@ -24,11 +24,11 @@ theorem h11_eq_neg_one_of_bot {R M : Type*} [CommRing R] [AddCommGroup M] [Modul
   ext v
   have hTT : T (T v) = v := by
     have h := congrArg (fun f : Module.End R M => f v) hT
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using h
   have hw : T v + v ∈ Module.End.eigenspace T 1 := by
     rw [Module.End.mem_eigenspace_iff, one_smul, map_add, hTT, add_comm]
   rw [hE, Submodule.mem_bot] at hw
-  rw [LinearMap.neg_apply, Module.End.one_apply]
+  rw [LinearMap.neg_apply, one_apply_eq_self]
   exact eq_neg_of_add_eq_zero_left hw
 
 theorem h11_eq_one_of_top {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
@@ -38,7 +38,7 @@ theorem h11_eq_one_of_top {R M : Type*} [CommRing R] [AddCommGroup M] [Module R 
     rw [hE]
     exact Submodule.mem_top
   rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact hv
 
 theorem h11_rep_comm {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {D U U' : Subgroup G}
@@ -60,7 +60,7 @@ theorem h11_rep_comm {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {D
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
   have hv : v = Additive.ofMul (a : ↥D ⧸ frattini ↥D) := by rw [ha]; rfl
   rw [hv]
-  simp only [Module.End.mul_apply, frattiniRep_apply, key]
+  simp only [mul_apply_eq_comp, frattiniRep_apply, key]
 
 theorem h11_frattini_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hloc : FiveLocalRankHyp G) (hp3 : 3 < p) {D R : Subgroup G} (hD : IsPGroup p D)
@@ -103,7 +103,7 @@ theorem h11_frattini_eq_neg_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
     intro l w hw
     have hc := h11_rep_comm (p := p) (u := g) (u' := l) hRD hR'D (hcomm _ g.2 _ l.2)
     have h2 := congrArg (fun f : Module.End (ZMod p) (Additive (↥D ⧸ frattini ↥D)) => f w) hc
-    simp only [Module.End.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [Module.End.mem_eigenspace_iff, one_smul] at hw
     rw [Module.End.mem_eigenspace_iff, one_smul, h2, hw]
   rcases irr_to_module hD hR'D hirr _ hinv with hE | hE
@@ -158,8 +158,8 @@ theorem five_e3iii {G : Type} [Group G] [Finite G] (hloc : FiveLocalRankHyp G) {
   have hzr_one : frattiniRep p (conjAction D (fiveStarR S w) hRD) (z * r) = 1 := by
     rw [map_mul]
     ext v
-    rw [Module.End.mul_apply, hz_neg, LinearMap.neg_apply, Module.End.one_apply,
-      Module.End.one_apply, hr_neg, LinearMap.neg_apply, Module.End.one_apply, neg_neg]
+    rw [mul_apply_eq_comp, hz_neg, LinearMap.neg_apply, one_apply_eq_self,
+      one_apply_eq_self, hr_neg, LinearMap.neg_apply, one_apply_eq_self, neg_neg]
   exact h11_frattini_ne_one hloc hp3 hDp hRD hpr hzr hzrzr hzr_one
 
 end CFSG.RankThree.PartTwo.Sec11
@@ -267,7 +267,7 @@ theorem h12_dich {H : Type} [Group H] [Finite H] (hS : IsExtraspecialPGroup 2 H)
     intro a
     apply Subtype.ext
     rw [hfpow 5 a, h5]
-    try rfl
+    rfl
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hf1 : f ^ 5 ^ 1 = 1 := by simpa using hf5
   have hmod : Nat.card A ≡ Nat.card (Function.fixedPoints f) [MOD 5] := by

@@ -74,7 +74,7 @@ theorem burnsideMS93R_le_sup_of_line [Fintype F] {n : ℕ}
   have hpow : θL ^ (2 ^ m) = 1 := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     have h1 : (⇑θL)^[2 ^ m] = (burnsideC41b_conjCoord e r)^[2 ^ m] := rfl
     rw [h1, ← burnsideC41b_conjCoord_pow e (hRW hr), hrm, burnsideC41b_conjCoord_one]
   have hdet : (LinearMap.toMatrix' θL).det = 1 := by

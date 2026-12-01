@@ -36,7 +36,7 @@ theorem maskSet_E7_ne_univ : (maskSet .E7 63 : Set (Fin Tag.E7.rank)) ≠ Set.un
 section Index
 
 
-theorem parabolicSum_E6_univ [Fintype (WeylGroup .E6)] (q : ℕ) :
+theorem parabolicSum_E6_univ (q : ℕ) :
     parabolicSum .E6 Set.univ q =
       parabolicSum .E6 (maskSet .E6 31) q * (geomSum 9 1 q * geomSum 3 4 q) := by
   have h63 := parabolicSum_eq_of_chainCheck q _ _ e6Chain_check
@@ -47,7 +47,7 @@ theorem parabolicSum_E6_univ [Fintype (WeylGroup .E6)] (q : ℕ) :
     List.prod_cons, List.prod_nil]
   ring
 
-theorem parabolicSum_E7_univ [Fintype (WeylGroup .E7)] (q : ℕ) :
+theorem parabolicSum_E7_univ (q : ℕ) :
     parabolicSum .E7 Set.univ q = parabolicSum .E7 (maskSet .E7 63) q *
       (geomSum 2 5 q * geomSum 2 9 q * geomSum 14 1 q) := by
   have h127 := parabolicSum_eq_of_chainCheck q _ _ e7Chain_check
@@ -64,14 +64,14 @@ section RelIndex
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem relIndex_parabolicSubgroup_E6 [Fintype (WeylGroup .E6)] :
+theorem relIndex_parabolicSubgroup_E6 :
     (parabolicSubgroup .E6 K (maskSet .E6 31)).relIndex (adjointGroup .E6 K) =
       geomSum 9 1 (Nat.card K) * geomSum 3 4 (Nat.card K) := by
   have h := parabolicSum_univ_eq_mul_index (τ := .E6) (K := K) (maskSet .E6 31)
   rw [parabolicSum_E6_univ] at h
   exact (Nat.eq_of_mul_eq_mul_left (parabolicSum_pos _ Nat.card_pos) h).symm
 
-theorem relIndex_parabolicSubgroup_E7 [Fintype (WeylGroup .E7)] :
+theorem relIndex_parabolicSubgroup_E7 :
     (parabolicSubgroup .E7 K (maskSet .E7 63)).relIndex (adjointGroup .E7 K) =
       geomSum 2 5 (Nat.card K) * geomSum 2 9 (Nat.card K) * geomSum 14 1 (Nat.card K) := by
   have h := parabolicSum_univ_eq_mul_index (τ := .E7) (K := K) (maskSet .E7 63)

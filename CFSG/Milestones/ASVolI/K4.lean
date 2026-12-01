@@ -1009,7 +1009,7 @@ theorem as_K_4_1_bound : K_4_1_bound := by
         CFSG.Quasithin.B45Mat.two_lt_qOf_cocode24 hLM h⟩
   have hrkV : CFSG.Quasithin.rk V = 11 := by
     unfold CFSG.Quasithin.rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hne : B ≠ ⊥ := by
     rintro rfl
     rw [CFSG.Quasithin.rk_bot] at hBr
@@ -2299,7 +2299,7 @@ private theorem burnsideK42_rk_Vz
   unfold rk
   rw [hcard, burnsideK42_lists_facts.vz_len]
   have : (16 : ℕ) = 2 ^ 4 := by norm_num
-  rw [this, padicValNat.prime_pow]
+  rw [this, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem burnsideK42_centK_iff_arr {ms : List ℕ} (hms : ∀ m ∈ ms, m < 2048) {γ :
     burnsideK42_K}
@@ -2856,7 +2856,7 @@ private theorem burnsideK42_conj5 {d : MulAut V}
   · unfold rk
     rw [hfixcard]
     have h64 : (64 : ℕ) = 2 ^ 6 := by norm_num
-    rw [h64, padicValNat.prime_pow]
+    rw [h64, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end SC
 
@@ -2904,7 +2904,9 @@ private theorem burnsideK42_Tsub_le_cent
     have := burnsideK42_phi24_hasArr z
     simpa [z, h.z0_arr] using this
   rintro _ ⟨s, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← hzK, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, ← hzK]
+  show phi24 s * phi24 z = phi24 z * phi24 s
+  rw [← map_mul, ← map_mul]
   congr 1
   apply PT.Elem.ext'
   rw [PT.idx_mul, PT.idx_mul]
@@ -3308,8 +3310,10 @@ private theorem burnsideK42_conj1a
     · rintro ⟨γ, hγ, rfl⟩
       refine ⟨⟨γ, rfl⟩, ?_⟩
       show θ γ ∈ Subgroup.centralizer ({θ z0K} : Set (MulAut V))
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.1 hγ]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show θ γ * θ z0K = θ z0K * θ γ
+      rw [← map_mul, ← map_mul,
+        Commute.eq (Subgroup.mem_centralizer_singleton_iff.1 hγ)]
   rw [h1, burnsideK42_pCoreOf_map θ hinj, burnsideK42_pCore_eq hz0
     (fun c hc γ hγ => burnsideK42_DZ_conj_mem hS hz0 hc hγ), Subgroup.map_sup,
     burnsideK42_Dz_eq hS hz0]
@@ -3989,7 +3993,7 @@ theorem as_K_4_4_lemma : K_4_4_lemma := by
   have hcard : Nat.card V = 2 ^ 10 := CFSG.Quasithin.H.Mathieu.code22_card hC
   have hrkV : CFSG.Quasithin.rk V = 10 := by
     unfold CFSG.Quasithin.rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have key : ∀ D : Subgroup (MulAut V), D ≤ G → CFSG.Quasithin.IsElemAbelian2 D →
       ¬ IsCyclic ↥D → CFSG.Quasithin.IsQuadratic D →
       CFSG.Quasithin.rk ↥D = 2 ∧ 4 ≤ CFSG.Quasithin.rkIdx (CFSG.Quasithin.fixV D) ∧
@@ -3998,7 +4002,7 @@ theorem as_K_4_4_lemma : K_4_4_lemma := by
     have hD2 := burnsideKG_two_le_rk hDe hDc
     have hne : D ≠ ⊥ := by
       rintro rfl
-      simp [CFSG.Quasithin.rk] at hD2
+      simp [CFSG.Quasithin.rk, Nat.padicValNat_def] at hD2
     have hDA : CFSG.Quasithin.IsA2 G D := ⟨hDG, hne, hDe⟩
     have h1 := burnsideKG_two_mul_le hq2 hDA hDq
     have hdne : CFSG.Quasithin.dualSub D ≠ ⊥ := by
@@ -4122,7 +4126,9 @@ theorem as_K_4_5 : K_4_5 := by
       rw [← hcardV]
       exact (rAV_le_two_iff hV hAG).mp hr
     obtain ⟨hAL, h16, hc16⟩ := (hbound A hAG).2 hge
-    have hp : padicValNat 2 16 = 4 := by simpa using padicValNat.prime_pow (p := 2) 4
+    have hp : padicValNat 2 16 = 4 := by
+      have h16 : (16 : ℕ) = 2 ^ 4 := by norm_num
+      rw [h16, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     refine ⟨hAL, ?_, ?_, fun hq => absurd ((hbound A hAG).1.2 hq) (not_lt.mpr hge)⟩
     · rw [rk, h16]
       exact hp

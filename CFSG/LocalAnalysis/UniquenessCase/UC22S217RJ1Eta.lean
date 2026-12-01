@@ -54,7 +54,8 @@ theorem uc22s217rj_mem_zpowers_of_commute {X : Type} [Group X] [Finite X] (hX : 
     interval_cases k <;> simp_all
   have hmem : f x ∈ centralizer ((P : Subgroup CFSG.Open.walterJ1) : Set CFSG.Open.walterJ1) := by
     rw [← hPeq, CFSG.Walter.J1Props.centralizer_zpowers_eq,
-      Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxy.eq]
+      Subgroup.mem_centralizer_singleton_iff]
+    exact hxy.map f
   rw [CFSG.Walter.J1Props.centralizer_sylow_eq (Or.inl rfl) P, ← hPeq] at hmem
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hmem
   exact Subgroup.mem_zpowers_iff.2 ⟨k, f.injective (by rw [map_zpow, hk])⟩

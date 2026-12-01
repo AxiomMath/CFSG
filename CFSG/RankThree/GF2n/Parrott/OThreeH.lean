@@ -62,6 +62,7 @@ theorem card_K (h : Tim79a.ParrottHyp z) (D : QuotientData (z := z) hN) :
 theorem sigma1Nine_mem_K (D : QuotientData (z := z) hN) :
     sigma1Nine (z := z) D ∈ K D := by
   rw [K, Subgroup.mem_centralizer_singleton_iff]
+  exact Commute.refl _
 
 theorem qH_sigma1Nine_mem_O3subA (D : QuotientData (z := z) hN) :
     phiC D ⟨sigma1Nine (z := z) D, sigma1Nine_mem_K (z := z) D⟩ ∈ O3subA := by

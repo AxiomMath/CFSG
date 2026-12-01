@@ -63,7 +63,7 @@ theorem fieldAut_proj_x12 (σ : K ≃+* K) (c : K) :
   apply Matrix.SpecialLinearGroup.ext
   intro i j
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, x12, Matrix.SpecialLinearGroup.transvection_coe,
-    RingHom.mapMatrix_apply, Matrix.map_apply]
+    Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [Matrix.add_apply]
 
 theorem eq_zero_of_proj_x12_commute {v : K}
@@ -154,7 +154,7 @@ theorem fieldAut_proj_diag3 (σ : K ≃+* K) {d : Fin 3 → K} (hd : ∏ i, d i 
   congr 1
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, coe_diag3, RingHom.mapMatrix_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, coe_diag3, 
     Matrix.map_apply]
   by_cases hij : i = j
   · subst hij
@@ -609,7 +609,7 @@ theorem incl0_mem_coordBlockSL {g : SpecialLinearGroup (Fin 3) (semilinearFixedS
   rw [mem_coordBlockSL_iff] at hg ⊢
   intro i j hij
   have h1 := hg i j hij
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     h1]
   split_ifs <;> simp
 
@@ -637,12 +637,12 @@ theorem J3_inf_fixSubgroup_eq : J3 K ⊓ fixSubgroup (fieldAut 3 K σ) = L0 σ :
       conv_lhs => rw [hrel]
       rw [Matrix.SpecialLinearGroup.coe_mul, hc]
     have h00 := congrFun (congrFun hmat 0) 0
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, scalar_apply, mul_diagonal, RingHom.mapMatrix_apply,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, scalar_apply, mul_diagonal,
       Matrix.map_apply, corner_of_mem_coordBlockSL hg, map_one, one_mul] at h00
     have hent : ∀ a b, σ ((g : Matrix (Fin 3) (Fin 3) K) a b) = (g : Matrix (Fin 3) (Fin 3) K) a b := by
       intro a b
       have h1 := congrFun (congrFun hmat a) b
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, scalar_apply, mul_diagonal, RingHom.mapMatrix_apply,
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, scalar_apply, mul_diagonal,
         Matrix.map_apply, ← h00, mul_one] at h1
       exact h1.symm
     let g₀ : Matrix (Fin 3) (Fin 3) (semilinearFixedSubfield σ) :=
@@ -672,7 +672,7 @@ theorem J3_inf_fixSubgroup_eq : J3 K ⊓ fixSubgroup (fieldAut 3 K σ) = L0 σ :
     congr 1
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact ((g₀ : Matrix (Fin 3) (Fin 3) (semilinearFixedSubfield σ)) i j).2
 
 variable {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lam : K} (hζ : IsPrimitiveRoot (lam ^ 3) p)

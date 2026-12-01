@@ -77,7 +77,7 @@ theorem rep_averaging {B : Subgroup A} {a : A} (ha : a ∈ B) (u : U) :
   rw [averaging_apply_sum, map_smul, map_sum]
   congr 1
   have h : ∀ b : B, α a (α b u) = α ((⟨a, ha⟩ * b : B) : A) u := fun b => by
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
   simp_rw [h]
   exact Equiv.sum_comp (Equiv.mulLeft (⟨a, ha⟩ : B)) (fun b : B => α (b : A) u)
 
@@ -87,7 +87,7 @@ theorem averaging_rep {B : Subgroup A} {a : A} (ha : a ∈ B) (u : U) :
   rw [averaging_apply_sum, averaging_apply_sum]
   congr 1
   have h : ∀ b : B, α b (α a u) = α ((b * ⟨a, ha⟩ : B) : A) u := fun b => by
-    rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
   simp_rw [h]
   exact Equiv.sum_comp (Equiv.mulRight (⟨a, ha⟩ : B)) (fun b : B => α (b : A) u)
 
@@ -97,7 +97,7 @@ theorem averaging_rep_comm (B : Subgroup A) (a : A) (u : U) :
   rw [averaging_apply_sum, averaging_apply_sum, map_smul, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 theorem averaging_mem_invariants (B : Subgroup A) (u : U) :
     averaging α B u ∈ Representation.invariants (α.comp B.subtype) := by
@@ -122,7 +122,7 @@ theorem rep_mem_invariants (B : Subgroup A) (a : A) {u : U}
   intro b
   have h := hu b
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype] at h ⊢
-  rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply, h]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp, h]
 
 end Averaging
 
@@ -184,13 +184,13 @@ theorem averaging_eq_zero_of_mem_invariants (hp : p.Prime) (hA : ∀ a : A, a ^ 
     { carrier := {a | α a w = w}
       mul_mem' := fun {a b} ha hb => by
         simp only [Set.mem_ofPred_eq] at ha hb ⊢
-        rw [map_mul, Module.End.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by simp
       inv_mem' := fun {a} ha => by
         simp only [Set.mem_ofPred_eq] at ha ⊢
         calc α a⁻¹ w = α a⁻¹ (α a w) := by rw [ha]
-          _ = w := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] }
+          _ = w := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] }
   have hS : S = ⊤ := by
     rw [eq_top_iff, ← sup_eq_top_of_index_eq_prime hp hD hE hDE]
     exact sup_le (fun d hd => hwD d hd) (fun e he => hwE e he)
@@ -261,7 +261,7 @@ theorem iSup_hyperplane_invariants_eq_top (hp : p.Prime) (hA : ∀ a : A, a ^ p 
         exact add_mem hx hy
       zero_mem' := by simp
       smul_mem' := fun c x hx => by
-        simp only [Set.mem_ofPred_eq, smul_eq_mul, map_mul, Module.End.mul_apply] at hx ⊢
+        simp only [Set.mem_ofPred_eq, smul_eq_mul, map_mul, mul_apply_eq_comp] at hx ⊢
         exact hWalg c _ hx }
   have hI : I ≠ ⊤ := by
     intro htop

@@ -14,7 +14,7 @@ section LineSum
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 private theorem lineFix_iff {g : Module.End K V} {x : V} : x ∈ ker (g - 1) ↔ g x = x := by
-  rw [mem_ker, sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private def lineNorm (g : Module.End K V) : Module.End K V := 1 + g + g ^ 2
 
@@ -28,18 +28,18 @@ private theorem mul_lineNorm {g : Module.End K V} (hg : g ^ 3 = 1) :
 
 private theorem lineNorm_mem {g : Module.End K V} (hg : g ^ 3 = 1) (x : V) :
     lineNorm g x ∈ ker (g - 1) := by
-  rw [lineFix_iff, ← Module.End.mul_apply, mul_lineNorm hg]
+  rw [lineFix_iff, ← mul_apply_eq_comp, mul_lineNorm hg]
 
 private theorem lineNorm_fixed {g h : Module.End K V} (hgh : Commute g h) {x : V}
     (hx : h x = x) : h (lineNorm g x) = lineNorm g x := by
   have hc : Commute h (lineNorm g) :=
     ((Commute.one_right h).add_right hgh.symm).add_right (hgh.symm.pow_right 2)
-  rw [← Module.End.mul_apply, hc.eq, Module.End.mul_apply, hx]
+  rw [← mul_apply_eq_comp, hc.eq, mul_apply_eq_comp, hx]
 
 private theorem lineNorm_apply_of_fixed {g : Module.End K V} {x : V} (hx : g x = x) :
     lineNorm g x = (3 : K) • x := by
-  rw [lineNorm, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, pow_two,
-    Module.End.mul_apply, hx, hx, show (3 : K) = 1 + 1 + 1 by norm_num, add_smul, add_smul,
+  rw [lineNorm, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
+    mul_apply_eq_comp, hx, hx, show (3 : K) = 1 + 1 + 1 by norm_num, add_smul, add_smul,
     one_smul]
 
 private theorem three_eq_lineNorm {a b : Module.End K V} (ha : a ^ 3 = 1) (hab : Commute a b) :
@@ -82,7 +82,7 @@ theorem finrank_lineSum [FiniteDimensional K V] (h3 : (3 : K) ≠ 0) {a b : Modu
     calc a x = a (b x) := by rw [h2]
       _ = x := h1
   have ha2 : ∀ x : V, a x = x → (a ^ 2) x = x := fun x h => by
-    rw [pow_two, Module.End.mul_apply, h, h]
+    rw [pow_two, mul_apply_eq_comp, h, h]
   have p3 : ∀ x : V, (a ^ 2 * b) x = x → a x = x → x ∈ A ⊓ B := fun x h1 h2 => by
     refine (hW x).2 ⟨h2, ?_⟩
     calc b x = b ((a ^ 2) x) := by rw [ha2 x h2]
@@ -95,7 +95,7 @@ theorem finrank_lineSum [FiniteDimensional K V] (h3 : (3 : K) ≠ 0) {a b : Modu
     refine (hW x).2 ⟨?_, h2⟩
     calc a x = a ((a ^ 2) x) := by rw [h']
       _ = (a ^ 3) x := by rw [pow_succ' a 2]; rfl
-      _ = x := by rw [ha, Module.End.one_apply]
+      _ = x := by rw [ha, one_apply_eq_self]
   have p5 : ∀ x : V, (a ^ 2 * b) x = x → (a * b) x = x → x ∈ A ⊓ B := fun x h1 h2 => by
     have h' : a x = x := by
       calc a x = a ((a * b) x) := by rw [h2]
@@ -107,7 +107,7 @@ theorem finrank_lineSum [FiniteDimensional K V] (h3 : (3 : K) ≠ 0) {a b : Modu
     intro u _
     have h : (1 + 1 + 1 : Module.End K V) u ∈ A ⊔ B ⊔ C ⊔ D := by
       rw [three_eq_lineNorm ha hab, LinearMap.add_apply, LinearMap.add_apply,
-        LinearMap.add_apply, Module.End.mul_apply]
+        LinearMap.add_apply, mul_apply_eq_comp]
       exact add_mem (add_mem (add_mem
         (Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.mem_sup_left
           (lineNorm_mem ha _))))
@@ -116,7 +116,7 @@ theorem finrank_lineSum [FiniteDimensional K V] (h3 : (3 : K) ≠ 0) {a b : Modu
         (Submodule.mem_sup_left (Submodule.mem_sup_right (lineNorm_mem hab3 _))))
         (Submodule.mem_sup_right (lineNorm_mem ha2b3 _))
     have h' : (1 + 1 + 1 : Module.End K V) u = (3 : K) • u := by
-      rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply,
+      rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self,
         show (3 : K) = 1 + 1 + 1 by norm_num, add_smul, add_smul, one_smul]
     rw [h'] at h
     exact (Submodule.smul_mem_iff _ h3).1 h
@@ -130,7 +130,7 @@ theorem finrank_lineSum [FiniteDimensional K V] (h3 : (3 : K) ≠ 0) {a b : Modu
         (p1 _ (lineFix_iff.1 (lineNorm_mem hab3 y)) (lineNorm_fixed hc1 (lineFix_iff.1 hy)))
         (p2 _ (lineFix_iff.1 (lineNorm_mem hab3 z)) (lineNorm_fixed hc2 (lineFix_iff.1 hz)))
     · obtain ⟨h1, h2⟩ := (hW x).1 hx
-      rw [hC, lineFix_iff, Module.End.mul_apply, h2, h1]
+      rw [hC, lineFix_iff, mul_apply_eq_comp, h2, h1]
   have hABCD : (A ⊔ B ⊔ C) ⊓ D = A ⊓ B := by
     refine le_antisymm (fun x hx => ?_)
       (le_inf ((inf_le_left.trans le_sup_left).trans le_sup_left) fun x hx => ?_)
@@ -144,7 +144,7 @@ theorem finrank_lineSum [FiniteDimensional K V] (h3 : (3 : K) ≠ 0) {a b : Modu
         (p4 _ (lineFix_iff.1 (lineNorm_mem ha2b3 z)) (lineNorm_fixed hc4 (lineFix_iff.1 hz))))
         (p5 _ (lineFix_iff.1 (lineNorm_mem ha2b3 w)) (lineNorm_fixed hc5 (lineFix_iff.1 hw)))
     · obtain ⟨h1, h2⟩ := (hW x).1 hx
-      rw [hD, lineFix_iff, Module.End.mul_apply, h2, ha2 x h1]
+      rw [hD, lineFix_iff, mul_apply_eq_comp, h2, ha2 x h1]
   have e1 := Submodule.finrank_sup_add_finrank_inf_eq A B
   have e2 := Submodule.finrank_sup_add_finrank_inf_eq (A ⊔ B) C
   have e3 := Submodule.finrank_sup_add_finrank_inf_eq (A ⊔ B ⊔ C) D

@@ -130,7 +130,7 @@ theorem fourStruct_of (hloc : ∀ t ∈ S.DbarAsc, ∃ P, S.ZULocal t P)
     rfl
   have hJ'3 : J' * J' + J' + 1 = 0 := by
     refine LinearMap.ext fun v => ?_
-    simp only [hJ', LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply,
+    simp only [hJ', LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self,
       LinearMap.zero_apply, LinearEquiv.coe_coe, hJm]
     have e := hJ3 (((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v)
     have e2 : ((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt)
@@ -148,7 +148,7 @@ theorem fourStruct_of (hloc : ∀ t ∈ S.DbarAsc, ∃ P, S.ZULocal t P)
       have := conj_mem (S.Mbar.inv_mem hm) hd
       rwa [inv_inv] at this
     refine LinearMap.ext fun v => ?_
-    simp only [hJ', Module.End.mul_apply, LinearEquiv.coe_coe, hJm]
+    simp only [hJ', mul_apply_eq_comp, LinearEquiv.coe_coe, hJm]
     have e1 : (d : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) (J
         (((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v))) =
         (m : S.Qt ≃ₗ[ZMod 2] S.Qt) (((m⁻¹ * d * m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
@@ -167,7 +167,7 @@ theorem fourStruct_of (hloc : ∀ t ∈ S.DbarAsc, ∃ P, S.ZULocal t P)
   · left
     intro v
     have := congrArg (fun f : Module.End (ZMod 2) S.Qt => f ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) v)) h1
-    simp only [hJ', Module.End.mul_apply, LinearEquiv.coe_coe, hJm] at this
+    simp only [hJ', mul_apply_eq_comp, LinearEquiv.coe_coe, hJm] at this
     have e2 : ((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
       change ((m⁻¹ * m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
       rw [inv_mul_cancel]
@@ -176,7 +176,7 @@ theorem fourStruct_of (hloc : ∀ t ∈ S.DbarAsc, ∃ P, S.ZULocal t P)
   · right
     intro v
     have := congrArg (fun f : Module.End (ZMod 2) S.Qt => f ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) v)) h1
-    simp only [hJ', Module.End.mul_apply, LinearEquiv.coe_coe, hJm] at this
+    simp only [hJ', mul_apply_eq_comp, LinearEquiv.coe_coe, hJm] at this
     have e2 : ((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
       change ((m⁻¹ * m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
       rw [inv_mul_cancel]

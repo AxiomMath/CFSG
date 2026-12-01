@@ -48,8 +48,8 @@ theorem exists_common_eigenbasis {r : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) {Q J :
     have h1 : f a (b i) = Additive.ofMul (ρ a (Additive.toMul (b i))) := rfl
     rw [← h1, h, ofMul_pow, ofMul_toMul, ← Nat.cast_smul_eq_nsmul (ZMod r), ZMod.natCast_zmod_val]
   · intro a i
-    have h1 : (f a ^ 2) (b i) = b i := by rw [hfs, Module.End.one_apply]
-    rw [sq, Module.End.mul_apply, hb, map_smul, hb, smul_smul] at h1
+    have h1 : (f a ^ 2) (b i) = b i := by rw [hfs, one_apply_eq_self]
+    rw [sq, mul_apply_eq_comp, hb, map_smul, hb, smul_smul] at h1
     have h3 : (μ a i * μ a i - 1) • b i = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact mul_self_eq_one_iff.mp (sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right (b.ne_zero i)))
   · intro i h

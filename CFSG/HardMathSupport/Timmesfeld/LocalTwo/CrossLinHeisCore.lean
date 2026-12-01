@@ -128,7 +128,7 @@ theorem heis_eq_top [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) {ω : F}
       exact fun h => goodBlock_split (x := t) (e := e) (a := e⁻¹ • t) rfl hpF he0 hψ' ht' hsqT
         hdimT hF4 h
     · push Not at hcp
-      have hirr : Irreducible (X ^ p - C (c : F) : F[X]) := X_pow_sub_C_irreducible_of_prime hp hcp
+      have hirr : Irreducible (X ^ p - C (c : F) : F[X]) := irreducible_X_pow_sub_C_of_prime hp hcp
       rintro ⟨a, ha⟩
       have hamem := mem_primaryFactors.1 ha
       have hdvd : a ∣ X ^ p - C (c : F) :=

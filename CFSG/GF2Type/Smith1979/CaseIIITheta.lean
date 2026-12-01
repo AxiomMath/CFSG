@@ -152,11 +152,11 @@ theorem finrank_Vt_le_two_of_inverts [IsSimpleGroup G] (I : TimInputs) (hw : S.w
       fun v => by
         have := LinearEquiv.congr_fun (congrArg Subtype.val hinv) v
         rw [hθinv] at this
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
     have hθθθ : ∀ v, (θ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((θ : S.Qt ≃ₗ[ZMod 2] S.Qt)
         ((θ : S.Qt ≃ₗ[ZMod 2] S.Qt) v)) = v := fun v => by
       have := LinearEquiv.congr_fun (congrArg Subtype.val hθ3) v
-      simpa [pow_succ, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     have hdim : finrank (ZMod 2) S.Qt = 12 := by rw [S.finrank_Qt_eq_two_mul_width, hw]
     have h6' := finrank_commSpace_of_inverts hdim hss hsθ hθθθ hfix
     rw [hc, hX.h4] at h6'

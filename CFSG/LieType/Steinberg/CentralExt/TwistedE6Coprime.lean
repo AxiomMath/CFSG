@@ -157,7 +157,7 @@ theorem endo_slOrbitHom_single (hθ : ∀ c, θ (θ c) = c) {a b : Fin (Tag.rank
     endo_single_of_mem_rankOne hw (rhoPerm_of_orbit hab ▸ sigma_mem_rankOne θ (slRankOne k a M).2)
   change e6Data_valid.endo k ((slRankOne k a M : e6Data_valid.minGroup k) *
     sigma k θ (slRankOne k a M : e6Data_valid.minGroup k)) (Finsupp.single w 1) = _
-  rw [e6Data_valid.endo_mul, Module.End.mul_apply, hσ]
+  rw [e6Data_valid.endo_mul, mul_apply_eq_comp, hσ]
   rfl
 
 theorem slOrbitHom_injective (hθ : ∀ c, θ (θ c) = c) {a b : Fin (Tag.rank .E6)}

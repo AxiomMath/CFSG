@@ -238,10 +238,10 @@ theorem goodElt_conj {minus : Bool} {L : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {e
   have hneinv : n⁻¹ e = e := by
     calc
       n⁻¹ e = n⁻¹ (n e) := by rw [hne]
-      _ = (n⁻¹ * n) e := (LinearEquiv.mul_apply _ _ _).symm
+      _ = (n⁻¹ * n) e := (mul_apply_eq_comp _ _ _).symm
       _ = e := by simp
   have hval : (n⁻¹ * x * n) e = n⁻¹ (x e) := by
-    simp [LinearEquiv.mul_apply, hne]
+    simp [hne]
   have hfixiff : (n⁻¹ * x * n) e = e ↔ x e = e := by
     rw [hval]
     constructor

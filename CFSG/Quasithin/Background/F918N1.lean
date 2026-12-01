@@ -319,7 +319,8 @@ theorem n1_rkIdx_fixV_autQuot_le (hY : ∀ y : Y, y ^ 2 = 1) (A : Subgroup (MulA
       _ = 2 ^ m * Nat.card ↥(fixV A) := by rw [← hm, h1]
       _ ≤ 2 ^ m * (Nat.card ↥(fixV (autQuot A U)) * Nat.card ↥U) := Nat.mul_le_mul_left _ h3
   unfold rkIdx
-  rw [hm, hm', padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [hm, hm', Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow]
   exact (Nat.pow_le_pow_iff_right one_lt_two).mp hle
 
 theorem n1_kq_autQuot_le (hY : ∀ y : Y, y ^ 2 = 1) {X : Subgroup (MulAut Y)}

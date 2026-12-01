@@ -60,7 +60,7 @@ private lemma card_sl_two_lt_succ (k : ℕ) (hk : 1 ≤ k) :
 theorem card_sl_two_strictMono {k l : ℕ} (hk : 2 ≤ k) (hkl : k < l) :
     Nat.card (SpecialLinearGroup (Fin k) F2) < Nat.card (SpecialLinearGroup (Fin l) F2) := by
   refine Nat.le_induction (m := k + 1)
-    (P := fun l _ => Nat.card (SpecialLinearGroup (Fin k) F2) <
+    (motive := fun l _ => Nat.card (SpecialLinearGroup (Fin k) F2) <
       Nat.card (SpecialLinearGroup (Fin l) F2)) ?_ ?_ l (by omega)
   · exact card_sl_two_lt_succ k (by omega)
   · intro n hn ih

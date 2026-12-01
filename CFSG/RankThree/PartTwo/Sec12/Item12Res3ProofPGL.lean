@@ -25,8 +25,8 @@ variable {K : Type} [Field K]
 
 @[expose] def swapNeg : GL (Fin 3) K :=
   ⟨!![0, -1, 0; -1, 0, 0; 0, 0, -1], !![0, -1, 0; -1, 0, 0; 0, 0, -1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_swapNeg :
     ((swapNeg : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![0, -1, 0; -1, 0, 0; 0, 0, -1] :=
@@ -37,7 +37,7 @@ theorem swapNeg_inv : (swapNeg : GL (Fin 3) K)⁻¹ = swapNeg := by
   apply Units.ext
   rw [Units.val_mul, coe_swapNeg, Units.val_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem swapNeg_conj_diagUnits (a b c : Kˣ) :
     swapNeg * diagUnits a b c * swapNeg⁻¹ = diagUnits b a c := by
@@ -45,7 +45,7 @@ theorem swapNeg_conj_diagUnits (a b c : Kˣ) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_swapNeg, coe_diagUnits_eq, coe_diagUnits_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem swapNeg_conj_cycThree :
     swapNeg * cycThree * swapNeg⁻¹ = (cycThree : GL (Fin 3) K)⁻¹ := by
@@ -53,7 +53,7 @@ theorem swapNeg_conj_cycThree :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_swapNeg, coe_cycThree, coe_cycThree_inv]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 variable {p f : ℕ}
 
@@ -70,7 +70,7 @@ theorem swapNeg_mem_slPi {π : Bool} (hπ : π = false → UnitaryFieldData p f 
     rw [coe_swapNeg]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_three, transpose_apply, hb]
+      simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, hb]
   · rw [mem_slPi_true]
     exact hdet
 

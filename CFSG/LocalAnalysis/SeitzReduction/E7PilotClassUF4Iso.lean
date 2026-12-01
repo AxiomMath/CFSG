@@ -395,11 +395,11 @@ theorem forall_normal_isPGroup_eq_bot_uF4 (N : Subgroup (uF4 K)) (hN : N.Normal)
       rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
       exact e
     obtain ⟨n, hn⟩ := hsol.solvable
-    have hall : ∀ m, derivedSeries (uF4 K) m = ⊤ := by
+    have hall : ∀ m, Subgroup.derivedSeries (uF4 K) m = ⊤ := by
       intro m
       induction m with
       | zero => rfl
-      | succ m ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hperf]
+      | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hperf]
     rw [hall n] at hn
     exact (top_ne_bot : (⊤ : Subgroup (uF4 K)) ≠ ⊥) hn
 

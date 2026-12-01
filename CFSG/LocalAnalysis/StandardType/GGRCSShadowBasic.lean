@@ -39,14 +39,14 @@ variable {W : Type} [Group W] [Finite W] {p : ℕ} {H E : Subgroup W}
 
 theorem ggShadow_exists_derivedSeries_le
     (hperf : ∀ P : Subgroup W, ⁅P, P⁆ = P → P ≤ CFSG.generalizedFitting W) :
-    ∃ k : ℕ, derivedSeries ↥H k ≤ (CFSG.generalizedFitting W).subgroupOf H := by
+    ∃ k : ℕ, Subgroup.derivedSeries ↥H k ≤ (CFSG.generalizedFitting W).subgroupOf H := by
   obtain ⟨k, hk⟩ :=
     CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.exists_isPerfect_derivedSeries ↥H
   refine ⟨k, ?_⟩
-  have hD : ⁅derivedSeries ↥H k, derivedSeries ↥H k⁆ = derivedSeries ↥H k :=
+  have hD : ⁅Subgroup.derivedSeries ↥H k, Subgroup.derivedSeries ↥H k⁆ = Subgroup.derivedSeries ↥H k :=
     Subgroup.isPerfect_iff.mp hk
-  have hP : ⁅(derivedSeries ↥H k).map H.subtype, (derivedSeries ↥H k).map H.subtype⁆ =
-      (derivedSeries ↥H k).map H.subtype := by
+  have hP : ⁅(Subgroup.derivedSeries ↥H k).map H.subtype, (Subgroup.derivedSeries ↥H k).map H.subtype⁆ =
+      (Subgroup.derivedSeries ↥H k).map H.subtype := by
     rw [← Subgroup.map_commutator (f := H.subtype), hD]
   exact (Subgroup.map_le_iff_le_comap (f := H.subtype)).mp (hperf _ hP)
 
@@ -61,12 +61,12 @@ private theorem ggShB_quot_ker_isSolvable
       (CFSG.generalizedFitting W).subgroupOf H := by
     ext x
     rw [ggMem_ker_mk_comp_subtype, Subgroup.mem_subgroupOf]
-  have hk' : derivedSeries ↥H k ≤
+  have hk' : Subgroup.derivedSeries ↥H k ≤
       ((QuotientGroup.mk' (CFSG.generalizedFitting W)).comp H.subtype).ker := by
     rw [hEq]
     exact hk
   refine (Group.isSolvable_def _).mpr ⟨k, ?_⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective
       ((QuotientGroup.mk' (CFSG.generalizedFitting W)).comp H.subtype).ker) k,
     Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
   exact hk'
@@ -100,14 +100,14 @@ theorem ggShadow_card_quotComponent_dvd
     rw [hNdef]
     ext x
     rw [ggMem_ker_mk_comp_subtype, Subgroup.mem_subgroupOf]
-  have hk' : derivedSeries ↥H k ≤ N := by
+  have hk' : Subgroup.derivedSeries ↥H k ≤ N := by
     rw [hEq]
     exact hk
   set Q : Subgroup ↥H := CFSG.pCore 2 ↥H with hQdef
   set π : ↥H →* GGHypQuot H := QuotientGroup.mk' Q with hπ
   have hCN : C ≤ N.map π := by
     have h1 := ggLe_derivedSeries_of_perfect (ggComponent_perfect hC) k
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective Q) k] at h1
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective Q) k] at h1
     exact h1.trans (Subgroup.map_mono hk')
   calc Nat.card ↥C ∣ Nat.card ↥(N.map π) := Subgroup.card_dvd_of_le hCN
     _ ∣ Nat.card ↥N := Subgroup.card_map_dvd (H := N) π

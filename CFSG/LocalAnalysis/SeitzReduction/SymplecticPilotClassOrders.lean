@@ -257,11 +257,12 @@ theorem map_centralizer_singleton_mulEquiv {X Y : Type*} [Group X] [Group Y] (f 
   rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have := congrArg f h
-    simpa using this
+    show y * f z = f z * y
+    simpa using congrArg f h
   · intro h
+    have h' : y * f z = f z * y := h
     apply f.injective
-    simpa using h
+    simpa using h'
 
 omit [CharP K 2] in
 theorem card_perfectCore_centralizer_eq_of_conj {X : Type*} [Group X] [Finite X]

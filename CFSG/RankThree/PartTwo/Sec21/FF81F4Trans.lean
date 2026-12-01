@@ -45,7 +45,7 @@ theorem map_cen_ιY (c : C) : (Cen c).map (ιY e) = Y ⊓ Cen (ιY e c) := by
   · rintro ⟨d, hd, rfl⟩
     refine ⟨ιY_mem e d, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have := Subgroup.mem_centralizer_singleton_iff.1 hd
-    rw [← map_mul, ← map_mul, this]
+    exact this.map (ιY e)
   · rintro ⟨hzY, hz⟩
     refine ⟨e ⟨z, hzY⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, ιY_e e ⟨z, hzY⟩⟩
     apply ιY_injective e

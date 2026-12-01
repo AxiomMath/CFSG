@@ -172,7 +172,7 @@ theorem cenFix_word_rootDiag_hVecSum {K : Type} [Field K] (μ : List (Fin Tag.E6
       (hVecSum K c) = hVecSum K c := by
     change (rootDiag b : Module.End K (RootModule Tag.E6 K)) (hVecSum K c) = hVecSum K c
     simp only [hVecSum, map_sum, map_smul, CFSG.LieType.Chevalley.rootDiag_hVec]
-  rw [Units.val_mul, Module.End.mul_apply, hd, coe_weylWordElt]
+  rw [Units.val_mul, mul_apply_eq_comp, hd, coe_weylWordElt]
   exact prod_weylElt_hVecSum K μ c
 
 theorem cenFix_finrank_ker_le {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
@@ -185,7 +185,7 @@ theorem cenFix_finrank_ker_le {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
     Module.finrank K (LinearMap.ker (S - 1)) ≤ n := by
   obtain ⟨P, hP⟩ : ∃ P : Module.End K (RootModule Tag.E6 K), ∀ x, P x = x + S x + S (S x) :=
     ⟨1 + S + S * S, fun x => by
-      simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply]⟩
+      simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp]⟩
   have hPS : ∀ x, P (S x) = P x := fun x => by
     rw [hP (S x), hP x, hS3]
     abel
@@ -228,7 +228,7 @@ theorem cenFix_finrank_ker_le {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
         exact hroot α hα
   have hker : LinearMap.ker (S - 1) ≤ Submodule.span K (Set.range f) := by
     intro x hx
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
     have e : P x = (3 : K) • x := by
       rw [hP, hx, hx, show (3 : K) = 1 + 1 + 1 by norm_num, add_smul, add_smul, one_smul]
     have hx3 := hall x
@@ -260,8 +260,8 @@ theorem cenFix_finrank_ker_le_of_word {K : Type} [Field K] (h3 : (3 : K) ≠ 0)
       ((x : Module.End K (RootModule Tag.E6 K)) ((x : Module.End K (RootModule Tag.E6 K)) y)) =
         y := fun y => by
     have e := congrArg (fun g : ModGL Tag.E6 K => (g : Module.End K (RootModule Tag.E6 K)) y) hx3
-    simpa only [pow_three, Units.val_mul, Units.val_one, Module.End.one_apply,
-      Module.End.mul_apply] using e
+    simpa only [pow_three, Units.val_mul, Units.val_one, one_apply_eq_self,
+      mul_apply_eq_comp] using e
   have hmaps : MapsRootLines x ((coxeterSystem Tag.E6).wordProd μ) := by
     rw [hxb, ← mul_one ((coxeterSystem Tag.E6).wordProd μ)]
     exact (bm_mapsRootLines_weylWordElt (K := K) μ).mul

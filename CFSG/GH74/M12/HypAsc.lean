@@ -62,8 +62,8 @@ theorem asc03Hyp_of_local {G : Type*} [Group G] [Finite G] (z : G) (hz : orderOf
       have h192 : Nat.factorization 192 3 = 1 := by
         rw [Nat.factorization_def _ Nat.prime_three]
         have h : (192 : ℕ) = 3 * 2 ^ 6 := by norm_num
-        rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.self (by norm_num),
-          padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_self (by norm_num),
+          multiplicity_eq_zero_of_not_dvd (by norm_num)]
       rw [h192] at h
       simpa using h
     have hXne : (X : Subgroup ↥(centralizer ({z} : Set G))) ≠ ⊥ := by

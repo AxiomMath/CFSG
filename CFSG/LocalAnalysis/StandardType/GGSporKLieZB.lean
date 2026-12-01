@@ -183,7 +183,12 @@ theorem sevenSq_of_rows42 : ∀ lab ∈ rows42, 7 ^ 2 ∣ labOrd lab → lab ∈
   exact (l937z_zb_inSq_iff _).mp
     (l937z_zb_box t (l937z_zb_mem_tags htw) r hr n hn hlam2' hdvd h49)
 
-theorem lieSevenOddCentre7sq_B [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance GGSporKLieZB_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
+theorem lieSevenOddCentre7sq_B :
     LieSevenOddCentre7sq (TauCeti.CFSGIndex.sporadic .B).Group := by
   refine lieSevenOddCentre7sq_of_marked (K := (TauCeti.CFSGIndex.sporadic .B).Group)
     (fun G _ hG => lieZRow_of_untwistedChevalleyModel_F4_two hG)

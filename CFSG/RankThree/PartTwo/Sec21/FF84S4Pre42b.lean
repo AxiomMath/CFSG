@@ -59,6 +59,7 @@ theorem lift_cen_b₁ (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂) (hθ : T
       _ = 1 := by rw [hz3, hz2]; group
   refine ⟨x, Subgroup.mem_inf.2 ⟨hxL, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, hx⟩
   have e : b₁ * x = z⁻¹ * (x * b₁) := by rw [hz]; group
+  show x * b₁ = b₁ * x
   rw [e, hz1]
   group
 

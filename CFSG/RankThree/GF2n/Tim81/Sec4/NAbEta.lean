@@ -295,7 +295,7 @@ private theorem quad_repSec
   have hfix := subSec_inf_Pc_le_fixedSub (h := h) (hPH := hPH) (hVH := hVH) (hH := hH)
     (hnM := hnM) (hK := hK) (hnab := hnab) (hL := hL) (hW₀ := hW₀) (hN := hN)
     (hW₀ne := hW₀ne) (ψ := ψ) (hs := hs) (hKsec := hKsec) hmem
-  rw [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self]
   exact sub_eq_zero.mpr (CFSG.QuasithinUnique.Setup.X7.mem_fixedSub.mp hfix a ha)
 
 omit [Finite G] [Fintype F] [CharP F 2] in

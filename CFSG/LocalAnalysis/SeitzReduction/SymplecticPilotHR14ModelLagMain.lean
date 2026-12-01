@@ -42,7 +42,7 @@ variable {F : Type} [Field F]
     simp
   map_mul' g h := by
     ext x
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem lagConj_apply {M V : Type} [AddCommGroup M] [Module F M] [AddCommGroup V] [Module F V]
     (ι : M ≃ₗ[F] V) (g : M ≃ₗ[F] M) (x : M) : lagConj ι g (ι x) = ι (g x) := by
@@ -109,10 +109,11 @@ theorem lagP_le_centralizer [CharP F 2] :
     lagP m F ≤ centralizer {lagRad m F (Multiplicative.ofAdd (spJ m F))} := by
   apply sup_le
   · rintro _ ⟨C, -, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul (lagRad m F), ← map_mul (lagRad m F), ← ofAdd_add,
-      ← ofAdd_add, add_comm]
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul (lagRad m F),
+      ← map_mul (lagRad m F), ← ofAdd_add, ← ofAdd_add, add_comm]
   · rintro _ ⟨A, rfl⟩
-    rw [mem_centralizer_singleton_iff, lagLevi_mul_lagRad, mul_spJ_mul_transpose]
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, lagLevi_mul_lagRad,
+      mul_spJ_mul_transpose]
 
 end SplitForm
 

@@ -21,7 +21,7 @@ theorem isSolvable_centralizer_commutator (D : Type*) [Group D] :
   set R : Subgroup D := ⁅(⊤ : Subgroup D), (⊤ : Subgroup D)⁆ with hR
   set V : Subgroup D := Subgroup.centralizer (R : Set D) with hV
   refine ⟨2, ?_⟩
-  rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
   set T1 : Subgroup V := ⁅(⊤ : Subgroup V), (⊤ : Subgroup V)⁆ with hT1
   have hT1R : ∀ a ∈ T1, (a : D) ∈ R := by
     intro a ha

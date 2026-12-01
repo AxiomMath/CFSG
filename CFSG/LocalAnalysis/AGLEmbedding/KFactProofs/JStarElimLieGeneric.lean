@@ -27,17 +27,17 @@ theorem JStarElimDataOf.card_dvd_card_of_perfect {L₀ T : Type} [Group L₀] [F
   obtain ⟨A, J, -, -, -, φ, hφ, -⟩ := h
   let ψ : J →* Outer L₀ := (QuotientGroup.mk' (inner L₀)).comp J.subtype
   obtain ⟨n, hn⟩ := hOut.solvable
-  have h1 : derivedSeries J n ≤ ψ.ker := by
-    have := map_derivedSeries_le_derivedSeries ψ n
+  have h1 : Subgroup.derivedSeries J n ≤ ψ.ker := by
+    have := Subgroup.map_derivedSeries_le_derivedSeries ψ n
     rw [hn] at this
     exact (Subgroup.map_eq_bot_iff _).mp (le_bot_iff.mp this)
-  have hTn : ∀ m, derivedSeries T m = ⊤ := by
+  have hTn : ∀ m, Subgroup.derivedSeries T m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero T
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hperf
+    | zero => exact Subgroup.derivedSeries_zero T
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf
   have h2 : (ψ.ker.map φ) = ⊤ := by
-    rw [eq_top_iff, ← hTn n, ← map_derivedSeries_eq hφ n]
+    rw [eq_top_iff, ← hTn n, ← Subgroup.map_derivedSeries_eq hφ n]
     exact Subgroup.map_mono h1
   have h1' : Nat.card T ∣ Nat.card ψ.ker := by
     have := Subgroup.card_map_dvd (f := φ) ψ.ker

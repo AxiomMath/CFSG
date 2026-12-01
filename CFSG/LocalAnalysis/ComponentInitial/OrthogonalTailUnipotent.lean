@@ -247,7 +247,7 @@ theorem uMap_zero_mul_uMap (L : Fin r → A) (C : Matrix (Fin r) (Fin r) K) :
     uMap qA 0 C * uMap qA L 0 = uMap qA L C := by
   refine LinearEquiv.ext fun v => Prod.ext (funext fun c => ?_) ?_
   · rcases c with i | i
-    · rw [LinearEquiv.mul_apply, uMap_apply, uMap_apply, uMap_apply, uLin_apply_inl,
+    · rw [mul_apply_eq_comp, uMap_apply, uMap_apply, uMap_apply, uLin_apply_inl,
         uLin_apply_inl, uLin_apply_inl, sMat_zero]
       have hy : (uLin qA L 0 v).1 ∘ Sum.inr = v.1 ∘ Sum.inr := rfl
       rw [hy, uLin_apply_snd]
@@ -255,7 +255,7 @@ theorem uMap_zero_mul_uMap (L : Fin r → A) (C : Matrix (Fin r) (Fin r) K) :
         Pi.add_apply]
       ring
     · rfl
-  · rw [LinearEquiv.mul_apply, uMap_apply, uMap_apply, uMap_apply, uLin_apply_snd, uLin_apply_snd,
+  · rw [mul_apply_eq_comp, uMap_apply, uMap_apply, uMap_apply, uLin_apply_snd, uLin_apply_snd,
       uLin_apply_snd]
     simp only [Pi.zero_apply, smul_zero, Finset.sum_const_zero, add_zero]
 
@@ -525,7 +525,7 @@ theorem exists_dMap_uMap_eq :
   have hg'O : g' ∈ TauCeti.QuadraticMap.orthogonalGroup (quadTail r qA) :=
     mul_mem hgO (inv_mem huO)
   have hg'apply : ∀ v, g' v = g (u.symm v) := fun v => by
-    rw [hg', LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    rw [hg', mul_apply_eq_comp, LinearEquiv.coe_inv]
   have hgX : ∀ v : (Fin r ⊕ Fin r → K) × A, (∀ i, v.1 (.inr i) = 0) → v.2 = 0 →
       (g v).2 = 0 := by
     intro v h1 h2
@@ -618,7 +618,7 @@ theorem exists_dMap_uMap_eq :
   rw [hgg, hg'eq, ← uMap_zero_mul_uMap, ← mul_assoc, hu]
   congr 1
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.prodCongr_apply, LinearEquiv.mul_apply, dMap_apply, apply_eq_of_toMatrix' hM]
+  rw [LinearEquiv.prodCongr_apply, mul_apply_eq_comp, dMap_apply, apply_eq_of_toMatrix' hM]
   refine Prod.ext ?_ ?_
   · change Sum.elim _ _ = Sum.elim _ _
     have hx : (uMap qA (0 : Fin r → A) C v).1 ∘ Sum.inl = v.1 ∘ Sum.inl + C *ᵥ (v.1 ∘ Sum.inr) := by
@@ -640,7 +640,7 @@ theorem dMap_uMap_injective {D D' : GL (Fin r) K} {h h' : A ≃ₗ[K] A} {L L' :
   have hD : D = D' := by
     refine Units.ext (Matrix.ext fun i j => ?_)
     have h1 := congrArg (fun v => v.1 (Sum.inl i)) (happ (hypVec K A (.inl j)))
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [uMap_apply_of_fst_inr L C (fun k => by simp [hypVec]) rfl,
       uMap_apply_of_fst_inr L' C' (fun k => by simp [hypVec]) rfl, dMap_apply, dMap_apply] at h1
     have hx : (hypVec K A (.inl j) : (Fin r ⊕ Fin r → K) × A).1 ∘ Sum.inl = Pi.single j 1 := by
@@ -651,13 +651,13 @@ theorem dMap_uMap_injective {D D' : GL (Fin r) K} {h h' : A ≃ₗ[K] A} {L L' :
   subst hD
   have hh : h = h' := LinearEquiv.ext fun a => by
     have h1 := congrArg Prod.snd (happ ((0 : Fin r ⊕ Fin r → K), a))
-    simpa [LinearEquiv.mul_apply, dMap_apply, uMap_apply, uLin_apply_snd] using h1
+    simpa [mul_apply_eq_comp, dMap_apply, uMap_apply, uLin_apply_snd] using h1
   subst hh
   have hf : ∀ j, L j = L' j ∧ (sMat qA L + C) *ᵥ Pi.single j 1 =
       (sMat qA L' + C') *ᵥ Pi.single j 1 := by
     intro j
     have h1 := happ (hypVec K A (.inr j))
-    simp only [LinearEquiv.mul_apply, dMap_apply] at h1
+    simp only [mul_apply_eq_comp, dMap_apply] at h1
     have hy : ∀ (M : Fin r → A) (N : Matrix (Fin r) (Fin r) K),
         (uMap qA M N (hypVec K A (.inr j))).1 ∘ Sum.inr = Pi.single j 1 := fun M N => by
       funext k

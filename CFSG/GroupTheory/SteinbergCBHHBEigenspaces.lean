@@ -141,9 +141,9 @@ theorem apply_mem_jointGen_twist {A : Subgroup (Module.End K V)ˣ} (x : (Module.
     congr 1
     simp only [mul_assoc]
     rw [h1, mul_one, ← mul_assoc, h1, one_mul]
-  rw [hconj, units_conj_pow, Module.End.mul_apply, Module.End.mul_apply,
-    ← Module.End.mul_apply ((x⁻¹ : (Module.End K V)ˣ) : Module.End K V), Units.inv_mul,
-    Module.End.one_apply, hMdef, hk, map_zero]
+  rw [hconj, units_conj_pow, mul_apply_eq_comp, mul_apply_eq_comp,
+    ← mul_apply_eq_comp ((x⁻¹ : (Module.End K V)ˣ) : Module.End K V), Units.inv_mul,
+    one_apply_eq_self, hMdef, hk, map_zero]
 
 end Joint
 
@@ -198,7 +198,7 @@ theorem sub_one_pow_ne_zero_of_jointGen (hA : ∀ a b : A, Commute
     | zero => intro v hv; simpa using hv
     | succ m ih =>
       intro v hv
-      rw [pow_succ', Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply]
+      rw [pow_succ', mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self]
       exact Submodule.sub_mem _ (hy _ (ih v hv)) (ih v hv)
   set w := (((x : Module.End K V) ^ (p ^ k) - 1 : Module.End K V) ^ j) u with hwdef
   have hwmem : w ∈ jointGen A χ := hyw j u hu
@@ -230,7 +230,7 @@ theorem sub_one_pow_ne_zero_of_jointGen (hA : ∀ a b : A, Commute
     omega
   have h1 := congrArg (fun f : Module.End K V => f u) h0
   simp only [LinearMap.zero_apply] at h1
-  rw [hsplit, pow_add, pow_mul, sub_one_pow_char_pow (p := p), Module.End.mul_apply,
+  rw [hsplit, pow_add, pow_mul, sub_one_pow_char_pow (p := p), mul_apply_eq_comp,
     ← hwdef, sub_one_pow_pred (p := p), LinearMap.sum_apply] at h1
   rw [← h1, Finset.sum_range]
 

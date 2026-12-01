@@ -258,7 +258,7 @@ theorem exists_flag_data (hn : 4 ≤ n) {Y : Type} [Group Y] [Finite Y]
         rw [hAs]
         exact spinMatrix_mulVec (Q := quadPlus n F) s w
       have hinv : spinAction (quadPlus n F) s⁻¹ (spinAction (quadPlus n F) s w) = w := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl
       rw [hAw, hinv] at h1
       exact h1

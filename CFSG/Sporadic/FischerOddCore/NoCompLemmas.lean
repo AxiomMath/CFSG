@@ -43,12 +43,12 @@ theorem conj_eq_of_perfect_of_invariant {G : Type*} [Group G] {H : Subgroup G} {
     congr 1
     exact hB.commutator_eq_top
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have hle : ∀ m, f.range ≤ derivedSeries (Equiv.Perm Y) m := by
+  have hle : ∀ m, f.range ≤ Subgroup.derivedSeries (Equiv.Perm Y) m := by
     intro m
     induction m with
     | zero => exact le_top
     | succ m ih =>
-      rw [derivedSeries_succ, ← hRR]
+      rw [Subgroup.derivedSeries_succ, ← hRR]
       exact Subgroup.commutator_mono ih ih
   have hR : f.range = ⊥ := le_bot_iff.1 (hn ▸ hle n)
   have hfb : f ⟨b, hb⟩ = 1 := by
@@ -68,7 +68,7 @@ theorem not_isComponent_of_le_two_group [Finite L] {Q B : Subgroup L} (hQ : IsPG
   have : Nontrivial B := isQuasisimple_nontrivial hq
   have : Group.IsPerfect B := hq.1
   have hB : IsPGroup 2 B := hQ.to_le hBQ
-  have : Group.IsSolvable B := @IsNilpotent.to_isSolvable _ _ hB.isNilpotent
+  have : Group.IsSolvable B := @Group.IsNilpotent.to_isSolvable _ _ hB.isNilpotent
   exact Group.IsPerfect.not_isSolvable B this
 
 theorem not_isComponent_of_surj_selfCentralizing [Finite L] (ρ : L →* M)
@@ -106,7 +106,7 @@ theorem not_isComponent_of_hom_solvable [Finite L] (ρ : L →* M)
   have hk2 : IsPGroup 2 ρ.ker := fun x => ⟨1, Subtype.ext (by
     rw [SubmonoidClass.coe_pow, pow_one, sq]
     exact hker x (MonoidHom.mem_ker.1 x.2))⟩
-  have : Group.IsSolvable ρ.ker := @IsNilpotent.to_isSolvable _ _ hk2.isNilpotent
+  have : Group.IsSolvable ρ.ker := @Group.IsNilpotent.to_isSolvable _ _ hk2.isNilpotent
   have : Group.IsSolvable L := Group.isSolvable_of_ker_le_range ρ.ker.subtype ρ (by
     rw [Subgroup.range_subtype])
   exact not_isComponent_of_isSolvable this
@@ -143,8 +143,8 @@ theorem not_isComponent_of_commute {G F : Type*} [Group G] [Finite G] [Group F] 
   let L : Subgroup ↥(Subgroup.centralizer ({d} : Set G)) := Subgroup.centralizer {t'}
   let ρ : ↥L →* ↥(Subgroup.centralizer ({κ t'} : Set F)) :=
     { toFun := fun c => ⟨κ c, by
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.1 c.2]⟩
+        simpa [Subgroup.mem_centralizer_singleton_iff] using
+          Commute.map (Subgroup.mem_centralizer_singleton_iff.1 c.2) κ⟩
       map_one' := Subtype.ext (map_one κ)
       map_mul' := fun x y => Subtype.ext (map_mul κ (x : ↥(Subgroup.centralizer ({d} : Set G)))
         (y : ↥(Subgroup.centralizer ({d} : Set G)))) }

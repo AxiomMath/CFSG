@@ -476,7 +476,7 @@ theorem core129_of (h45 : Sec4.Item4_5) (hK : KFacts.KS12NormalizerMoves)
     · intro hgy
       refine ⟨hy, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       have := congrArg (· * g) hgy
-      simpa [mul_assoc] using this.symm
+      simpa [mul_assoc, commute_iff_eq] using this.symm
   have hF9 : Nat.card F ≤ 9 := by
     have hdvd : Nat.card F ∣ 3 ^ 3 := by
       rw [show (3 : ℕ) ^ 3 = 27 by norm_num, ← hA27]

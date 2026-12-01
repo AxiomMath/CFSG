@@ -90,11 +90,11 @@ theorem exists_notation_of_odd (hF : L2Field F) (hodd : Odd (Nat.card (fieldAutS
     rw [Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two, hAcard,
       card_mulAut_eq e, card_innDiagSub_q e hF]
     have h1 := padicValNat_card_odd hq₁odd hq₁1 hσodd
+    simp only [Nat.padicValNat_def] at h1
     rw [hq₁] at h1
-    rw [← h1, padicValNat.mul (Nat.mul_ne_zero hqpos.ne' hq2) (Nat.card_pos.ne'), hFo]
-    have : padicValNat 2 (orderOf σ₀) = 0 := by
-      apply padicValNat.eq_zero_of_not_dvd
-      exact hσodd.not_two_dvd_nat
+    rw [← h1, Nat.multiplicity_mul (Nat.mul_ne_zero hqpos.ne' hq2) (Nat.card_pos.ne'), hFo]
+    have : multiplicity 2 (orderOf σ₀) = 0 :=
+      multiplicity_eq_zero_of_not_dvd hσodd.not_two_dvd_nat
     rw [this, add_zero]
   obtain ⟨T₀'⟩ : Nonempty (Sylow 2 ↥A) := Sylow.nonempty
   obtain ⟨T₀, hT₀⟩ : ∃ T₀ : Subgroup (MulAut K), T₀ = (T₀' : Subgroup ↥A).map A.subtype := ⟨_, rfl⟩
@@ -113,10 +113,9 @@ theorem exists_notation_of_odd (hF : L2Field F) (hodd : Odd (Nat.card (fieldAutS
     simp only [Finsupp.add_apply]
     have h2 : (Nat.card (fieldAutSub e)).factorization 2 = 0 := by
       rw [Nat.factorization_def _ Nat.prime_two]
-      apply padicValNat.eq_zero_of_not_dvd
-      exact hodd.not_two_dvd_nat
+      exact multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat
     have h3 : (2 : ℕ).factorization 2 = 1 := by
-      rw [Nat.factorization_def _ Nat.prime_two]; exact padicValNat_self
+      rw [Nat.factorization_def _ Nat.prime_two]; exact Nat.Prime.multiplicity_self
     rw [h2, h3]
     ring
   have hTnot : ¬ (T : Subgroup (MulAut K)) ≤ innAut K := by

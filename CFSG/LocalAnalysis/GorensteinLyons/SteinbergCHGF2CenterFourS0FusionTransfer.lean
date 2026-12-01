@@ -69,8 +69,8 @@ theorem lagrangian_of_ker_isotropic {V : Type*} [AddCommGroup V] [Module (ZMod 2
     Module.finrank (ZMod 2) L = v ∧ LinearMap.range (T - 1) = L ∧ b.orthogonal L = L := by
   have hle : LinearMap.range (T - 1) ≤ LinearMap.ker (T - 1) := by
     rintro _ ⟨x, rfl⟩
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply,
-      Module.End.one_apply, map_sub, hT2]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self,
+      one_apply_eq_self, map_sub, hT2]
     calc x - T x - (T x - x) = (x + x) - (T x + T x) := by abel
       _ = 0 := by rw [add_self_eq_zero_of_zmod_two, add_self_eq_zero_of_zmod_two, sub_zero]
   have hrn := LinearMap.finrank_range_add_finrank_ker (T - 1)
@@ -191,7 +191,7 @@ theorem action_sub_one_apply {M : Subgroup G}
     (x y : CFSG.pCore 2 M) (hy : ((y : M) : G) = a * ((x : M) : G) * a⁻¹) :
     (T - 1) (Additive.ofMul (x : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M))) =
       Additive.ofMul ((x⁻¹ * y : CFSG.pCore 2 M) : CFSG.pCore 2 M ⧸ center (CFSG.pCore 2 M)) := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, hT x y hy, QuotientGroup.mk_mul,
+  rw [LinearMap.sub_apply, one_apply_eq_self, hT x y hy, QuotientGroup.mk_mul,
     QuotientGroup.mk_inv, ofMul_mul, ofMul_inv]
   abel
 
@@ -389,7 +389,7 @@ theorem core_fixed_lagrangian [Finite G] {M Q : Subgroup G}
     · rintro ⟨p, hp, rfl⟩
       have hp' : ((p : M) : G) = a * ((p : M) : G) * a⁻¹ := by
         rw [← mem_centralizer_singleton_iff.mp (mem_inf.mp hp).2, mul_inv_cancel_right]
-      rw [LinearMap.sub_apply, Module.End.one_apply, hT p p hp', sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hT p p hp', sub_self]
   obtain ⟨hLv, hrange, horth⟩ :=
     lagrangian_of_ker_isotropic hnd hdim (action_apply_apply haM ha2 hT) hker hiso
   exact ⟨L, hmem, hiso, hLv, horth, hrange, hker⟩

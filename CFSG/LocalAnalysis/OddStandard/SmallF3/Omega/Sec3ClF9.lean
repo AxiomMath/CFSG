@@ -30,14 +30,14 @@ theorem cl_neg_not_mem_of_sq_eq_neg {V : Type} [AddCommGroup V] [Module (ZMod 3)
     ext v
     change (T : V →ₗ[ZMod 3] V) ((T : V →ₗ[ZMod 3] V) v) =
       (algebraMap (ZMod 3) (Module.End (ZMod 3) V) (-1)) v
-    rw [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, Module.End.one_apply,
+    rw [Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply, one_apply_eq_self,
       neg_smul, one_smul]
     exact hT v
   have hJle : J ≤ operatorCentralizer Tm := by
     intro g hg x
     change g ((T : V →ₗ[ZMod 3] V) x) = (T : V →ₗ[ZMod 3] V) (g x)
     have h := congrArg (fun f : V ≃ₗ[ZMod 3] V => f x) (hc g hg)
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hns : ¬ IsSquare (-1 : ZMod 3) := by decide
   have : Fact (¬ IsSquare (-1 : ZMod 3)) := ⟨hns⟩
   let E := extension (-1 : ZMod 3)

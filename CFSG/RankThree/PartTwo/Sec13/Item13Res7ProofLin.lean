@@ -119,7 +119,7 @@ theorem false_of_four_group (hD : DData p D) {f₁ f₂ : G}
       (y : G) * f = f * y → ∀ w, ρ ⟨f, hf⟩ w = w → ρ ⟨f, hf⟩ (ρY y w) = ρY y w := by
     intro y f hf hyf w hw
     have h1 : ρY y * ρ ⟨f, hf⟩ = ρ ⟨f, hf⟩ * ρY y := frattiniLinN_mul_comm hyf
-    rw [← Module.End.mul_apply, ← h1, Module.End.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← h1, mul_apply_eq_comp, hw]
   have hinv : ∀ (f : G) (hf : f ∈ Subgroup.normalizer (D : Set G)),
       (∀ y ∈ Y, y * f = f * y) → ∀ (y : Y), ∀ w ∈ Module.End.eigenspace (ρ ⟨f, hf⟩) 1,
         ρY y w ∈ Module.End.eigenspace (ρ ⟨f, hf⟩) 1 := by
@@ -176,10 +176,10 @@ theorem false_of_quaternion (hD : DData p D) {z i j e : G}
   set ρY := ρ.comp (Subgroup.inclusion hYN) with hρY
   have hYI : ∀ (y : Y) v, ρY y (ρ ni v) = ρ ni (ρY y v) := fun y v => by
     have h1 : ρY y * ρ ni = ρ ni * ρY y := frattiniLinN_mul_comm (hYi y y.2)
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
   have hYJ : ∀ (y : Y) v, ρY y (ρ nj v) = ρ nj (ρY y v) := fun y v => by
     have h1 : ρY y * ρ nj = ρ nj * ρY y := frattiniLinN_mul_comm (hYj y y.2)
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp]
   have hYZ : ∀ (y : Y) v, ρY y (ρ nz v) = ρ nz (ρY y v) := fun y v => by
     rw [← hq.ii' v, hYI, hYI, hq.ii']
   have hYU : ∀ (y : Y) v, ρY y (hq.U v) = hq.U (ρY y v) := fun y v => by

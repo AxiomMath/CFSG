@@ -195,7 +195,7 @@ theorem exists_quadratic_extension (F : Type) [Field F] [Fintype F] (b : Fˣ)
     ∃ (E : Type) (_ : Field E) (_ : Algebra F E), Nonempty (Module.Basis (Fin 2) F E) := by
   set f : Polynomial F := Polynomial.X ^ 2 - Polynomial.C (b : F) with hf
   have hirr : Irreducible f := by
-    apply X_pow_sub_C_irreducible_of_prime Nat.prime_two
+    apply irreducible_X_pow_sub_C_of_prime Nat.prime_two
     intro c hc
     apply hb
     have hc0 : c ≠ 0 := by

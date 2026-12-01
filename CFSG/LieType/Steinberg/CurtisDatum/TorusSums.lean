@@ -37,7 +37,7 @@ theorem mul_diagonal_mul_apply_self {R : Type*} [CommRing R] {n : ℕ}
     have key : ∀ m, m < p.val → ∀ i : Fin n, i.val = m → A p i = 0 := by
       intro m
       induction m using Nat.strong_induction_on with
-      | h m ih =>
+      | ind m ih =>
         intro hm i hi
         have hip : i < p := Fin.lt_def.mpr (by omega)
         have hprod : (A * U) p i = A p i := by
@@ -258,7 +258,7 @@ theorem heckeT_eq_zero_of_fixed {G : Type*} [Group G] {B : Type*} {M : CoxeterMa
   rw [D.heckeT_apply ρ s y]
   have hterm : ∀ x : D.X s, ρ ((x : G) * D.n s) y = y := by
     intro x
-    rw [map_mul, Module.End.mul_apply, hn, hX x x.2]
+    rw [map_mul, mul_apply_eq_comp, hn, hX x x.2]
   rw [Finset.sum_congr rfl (fun x _ => hterm x), Finset.sum_const, Finset.card_univ,
     ← Nat.card_eq_fintype_card, ← Nat.cast_smul_eq_nsmul k,
     (CharP.cast_eq_zero_iff k p (Nat.card (D.X s))).mpr (D.dvd_card_X s), zero_smul]

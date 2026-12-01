@@ -18,7 +18,7 @@ variable {k : Type} [Field k]
 theorem vSL_add (a b : k) : vSL (a + b) = vSL a * vSL b := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem vSL_zero : vSL (0 : k) = 1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
@@ -47,7 +47,7 @@ theorem uSL_mul_sl2W {t : k} (ht : t ≠ 0) :
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_sl2W, coe_sl2Diag,
     Units.val_mk0, Units.val_inv_eq_inv_val]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, ht]
+  fin_cases x <;> fin_cases y <;> simp [ht]
 
 variable {E : Type*} [Group E] [Fact (ringChar k).Prime]
 

@@ -331,7 +331,7 @@ theorem ggRCS_kv_componentInj_bar {G : Type} [Group G] [Finite G] {G₀ : Subgro
     exact hσ₀ker
   have hσsol : Group.IsSolvable ↥σ.ker := by
     have : Group.IsNilpotent ↥σ.ker := hσker.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hYV : Y ≤ V := by
     apply Subgroup.map_mono
     exact Subgroup.comap_mono (Subgroup.le_normalizer (H := G₀))

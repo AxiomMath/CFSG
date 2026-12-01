@@ -136,7 +136,7 @@ theorem comm_mem_pCoreOf_of_centralizes (h : A7NatPre T L V ψ)
   have hperf : Group.IsPerfect ↥L := (Subgroup.isPerfect_iff).2 hLp
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.isPerfect_def.mp hperf]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   have h1 : (⟨l, hl⟩ : L) ∈ φ.ker := by rw [hker]; exact mem_top _
   have h2 : (QuotientGroup.mk (⟨_, hcL l hl⟩ : L) : Q) = 1 :=
     congrArg Subtype.val (MonoidHom.mem_ker.1 h1)

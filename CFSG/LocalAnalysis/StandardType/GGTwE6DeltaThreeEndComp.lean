@@ -28,7 +28,7 @@ theorem isComponentOf_sup_of_centralizes {X D : Subgroup G}
 theorem eq_of_isComponentOf_sup {X D K : Subgroup G} (hX : IsCyclic X)
     (hXD : X ≤ Subgroup.centralizer (D : Set G)) (hD : IsQuasisimple D)
     (hK : IsComponentOf K (X ⊔ D)) : K = D := by
-  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top X).1 hX
+  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq X).1 hX
   subst hd
   exact CFSG.Fischer.Classification.Recognition.IsComponentOf.eq_of_sup_zpowers
     (isComponentOf_iff_open.1 hK) rfl hXD hD

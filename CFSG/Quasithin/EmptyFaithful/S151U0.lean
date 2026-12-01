@@ -26,7 +26,7 @@ theorem s151u_mem_center_of_comm_mem_center (hperf : Group.IsPerfect X) {x : X}
             = (x * y * x⁻¹ * y⁻¹) * (y * (x * z * x⁻¹ * z⁻¹)) * y⁻¹ := by group
           _ = (x * y * x⁻¹ * y⁻¹) * ((x * z * x⁻¹ * z⁻¹) * y) * y⁻¹ := by rw [hc]
           _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hker : commutator X ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator X ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [Group.isPerfect_def.mp hperf] at hker
   rw [Subgroup.mem_center_iff]
   intro y

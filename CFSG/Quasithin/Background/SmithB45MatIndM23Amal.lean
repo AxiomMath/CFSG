@@ -129,7 +129,7 @@ theorem m23_not34 {X : Type} [AddCommGroup X] [Module (ZMod 2) X] [Finite X]
       intro w w' hrel v
       change E.symm (ρ (m23g false) (E (Matrix.toLin' (rep34 (w22b w')) v))) =
         Matrix.toLin' (rep34 (w22b w)) (E.symm (ρ (m23g false) (E v)))
-      rw [hE, ← Module.End.mul_apply, ← map_mul, hrel, map_mul, Module.End.mul_apply]
+      rw [hE, ← mul_apply_eq_comp, ← map_mul, hrel, map_mul, mul_apply_eq_comp]
       apply E.injective
       rw [LinearEquiv.apply_symm_apply, hE, LinearEquiv.apply_symm_apply]
     have h0 := eq_zero_of_homZeroOK amal_homZero S (fun z v => by
@@ -176,7 +176,7 @@ theorem m23_not34 {X : Type} [AddCommGroup X] [Module (ZMod 2) X] [Finite X]
         have h1 : (m23t (m23pi z k))⁻¹ * m23g z = m23h z k * (m23t k)⁻¹ := by
           rw [m23h]
           group
-        rw [← Module.End.mul_apply, ← map_mul, h1, map_mul, Module.End.mul_apply, ← hg,
+        rw [← mul_apply_eq_comp, ← map_mul, h1, map_mul, mul_apply_eq_comp, ← hg,
           hlinv])
     have h2 := Submodule.finrank_le Y.toSubmodule
     omega

@@ -26,11 +26,11 @@ private theorem s16c11_big_lift_range_inclusion {H K : Subgroup G} (h : H ≤ K)
 
 private theorem s16c11_big_lift_perfect_le_map_derivedSeries {X Y : Type*} [Group X] [Group Y]
     (ψ : X →* Y) {R : Subgroup Y} (hR : R ≤ ψ.range) (hRp : ⁅R, R⁆ = R) (n : ℕ) :
-    R ≤ (derivedSeries X n).map ψ := by
+    R ≤ (Subgroup.derivedSeries X n).map ψ := by
   induction n with
-  | zero => rwa [derivedSeries_zero, ← MonoidHom.range_eq_map]
+  | zero => rwa [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map]
   | succ n ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator, ← hRp]
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hRp]
     exact Subgroup.commutator_mono ih ih
 
 theorem s16c11_le_barSub_centralizer_of_perfect (D : Data G) {V₀ V : Subgroup G}
@@ -56,18 +56,18 @@ theorem s16c11_le_barSub_centralizer_of_perfect (D : Data G) {V₀ V : Subgroup 
     Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm (M := ↥V₀))
       (fun _ _ hab => MulEquiv.toEquiv_injective hab)
   obtain ⟨k, hk⟩ := (inferInstance : Group.IsSolvable ρ.range).solvable
-  have hder_le_ker : derivedSeries ↥D.M k ≤ ρ.ker := by
-    have hmap := map_derivedSeries_eq ρ.rangeRestrict_surjective k
+  have hder_le_ker : Subgroup.derivedSeries ↥D.M k ≤ ρ.ker := by
+    have hmap := Subgroup.map_derivedSeries_eq ρ.rangeRestrict_surjective k
     rw [hk] at hmap
     rw [← MonoidHom.ker_rangeRestrict (f := ρ)]
-    exact (Subgroup.map_eq_bot_iff (derivedSeries ↥D.M k)).1 hmap
+    exact (Subgroup.map_eq_bot_iff (Subgroup.derivedSeries ↥D.M k)).1 hmap
   let πM : ↥D.M →* MulAut (Vtil V₀ V hV) :=
     (actTil V₀ V hV).comp (Subgroup.inclusion hMS)
   have hπrange : πM.range = Mbar D.M V₀ V hV := by
     change ((actTil V₀ V hV).comp (Subgroup.inclusion hMS)).range = barSub V₀ V hV D.M
     simp only [barSub, MonoidHom.range_comp, s16c11_big_lift_range_inclusion hMS]
   intro q hq
-  have hqder : q ∈ (derivedSeries ↥D.M k).map πM :=
+  have hqder : q ∈ (Subgroup.derivedSeries ↥D.M k).map πM :=
     s16c11_big_lift_perfect_le_map_derivedSeries πM (by rw [hπrange]; exact hQM) hQ k hq
   obtain ⟨m, hm, rfl⟩ := hqder
   have hmker : (m : G) ∈ centralizer (V₀ : Set G) := by

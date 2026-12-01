@@ -260,20 +260,20 @@ theorem invariant_card_of_trans {G : Type*} [Group G] [Finite G] {W R P U : Subg
 
 
 theorem derivedSeries_eq_top_of_commutator_eq_top {S : Type*} [Group S]
-    (hS : commutator S = ⊤) (n : ℕ) : derivedSeries S n = ⊤ := by
+    (hS : commutator S = ⊤) (n : ℕ) : Subgroup.derivedSeries S n = ⊤ := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [derivedSeries_succ, ih]; exact hS
+  | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hS
 
 theorem exists_perfect_residual {B S : Type*} [Group B] [Finite B] [Group S] (ρ : B →* S)
     (hρ : Function.Surjective ρ) (hS : commutator S = ⊤) :
     ∃ P : Subgroup B, ⁅P, P⁆ = P ∧ P.map ρ = ⊤ ∧ ∀ f : B ≃* B, P.map f.toMonoidHom = P := by
-  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (derivedSeries_antitone B)
-  refine ⟨derivedSeries B n, ?_, ?_, ?_⟩
-  · rw [← derivedSeries_succ]
+  obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition (Subgroup.derivedSeries_antitone B)
+  refine ⟨Subgroup.derivedSeries B n, ?_, ?_, ?_⟩
+  · rw [← Subgroup.derivedSeries_succ]
     exact (hn (n + 1) (Nat.le_succ n)).symm
-  · rw [map_derivedSeries_eq hρ n]
+  · rw [Subgroup.map_derivedSeries_eq hρ n]
     exact derivedSeries_eq_top_of_commutator_eq_top hS n
-  · exact characteristic_iff_map_eq.mp (derivedSeries_characteristic B n)
+  · exact characteristic_iff_map_eq.mp (Subgroup.derivedSeries_characteristic B n)
 
 end CFSG.OddStandard.Seitz77

@@ -24,12 +24,12 @@ theorem stdSkew_mul_self : stdSkew r K * stdSkew r K = 1 := by
   rcases x with x | x <;> simp
 
 theorem stdSkew_eq_fromBlocks : stdSkew r K = fromBlocks 1 0 0 (-1) := by
-  ext (i | i) (j | j) <;> by_cases hij : i = j <;> simp [stdSkew, one_apply, hij]
+  ext (i | i) (j | j) <;> by_cases hij : i = j <;> simp [stdSkew, hij]
 
 theorem stdSkew_similitude : (stdSkew r K)ᵀ * formJ r K * stdSkew r K =
     ((-1 : Kˣ) : K) • formJ r K := by
   rw [stdSkew_eq_fromBlocks, fromBlocks_transpose, formJ, fromBlocks_multiply, fromBlocks_multiply]
-  ext (i | i) (j | j) <;> by_cases hij : i = j <;> simp [one_apply, hij]
+  ext (i | i) (j | j) <;> by_cases hij : i = j <;> simp [hij]
 
 variable (r K) in
 @[expose] def stdSkewGsp : gsp r K :=

@@ -83,7 +83,7 @@ theorem s16k_finrank_two_of_nofix {K : Type} [Field K] [Finite K] (hK : Nat.card
       induction m with
       | zero => simp
       | succ m ih =>
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           change (f ((gU ^ m) u) : Fin n → K) = (f ^ (m + 1)) u
           rw [ih, pow_succ']
           rfl

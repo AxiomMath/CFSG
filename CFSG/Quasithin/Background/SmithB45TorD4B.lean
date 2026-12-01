@@ -112,8 +112,7 @@ theorem orderOf_C_negC_dvd_of_mem [Finite K] (k : Subfield K) {μ lam : K} (hμ 
     intro i j
     have h := congrArg (fun C : Matrix.SpecialLinearGroup (Fin 2) K =>
       (C : Matrix (Fin 2) (Fin 2) K) i j) hAB
-    simp only [hι, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply, Subfield.subtype_apply] at h
+    simp only [hι, Matrix.SpecialLinearGroup.map_apply_coe] at h
     exact Subtype.ext h
   have eU : ι (CFSG.LieType.Steinberg.sl2Upper (⟨μ, hμ⟩ : k)) =
       CFSG.LieType.Steinberg.sl2Upper μ := by

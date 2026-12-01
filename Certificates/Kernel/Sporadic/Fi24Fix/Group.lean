@@ -138,7 +138,7 @@ theorem H1_inf_E {h : Fi24AutomorphismGroup} (hh : h ∈ H1) (hE : h ∈ E) : h 
     exact E.mul_mem (H0_le_E h1) (E.inv_mem hE)
 
 theorem gcount : fi24PrimePresentation.generatorCount = 11 := by
-  simp [GroupPresentation.generatorCount, fi24PrimePresentation_generatorNames]
+  simp
 
 theorem iso_presGen {k : ℕ} (hk : k < 11) :
     (fi24PrimeGroupMulEquivCommutator (presGen fi24PrimePresentation k) : Fi24AutomorphismGroup) =

@@ -128,7 +128,7 @@ variable (F) in
     InBlock ((g : Module.End F (M F)) w) ∧ InBlock (((g⁻¹ : (Module.End F (M F))ˣ) :
       Module.End F (M F)) w)}
   mul_mem' {g h} hg hh w hw := ⟨(hg _ (hh w hw).1).1, by
-    rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+    rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
     exact (hh _ (hg w hw).2).2⟩
   one_mem' w hw := ⟨hw, hw⟩
   inv_mem' {g} hg w hw := ⟨(hg w hw).2, by rw [inv_inv]; exact (hg w hw).1⟩
@@ -145,18 +145,18 @@ variable (F) in
       Module.End F (M F)).comp (phi F)))
     (LinearMap.ext fun v => by
       simp only [LinearMap.comp_apply, LinearMap.id_apply]
-      rw [blockStab_psi_phi (inv_mem g.2) v, ← Module.End.mul_apply, ← Units.val_mul,
-        mul_inv_cancel, Units.val_one, Module.End.one_apply, psi_phi])
+      rw [blockStab_psi_phi (inv_mem g.2) v, ← mul_apply_eq_comp, ← Units.val_mul,
+        mul_inv_cancel, Units.val_one, one_apply_eq_self, psi_phi])
     (LinearMap.ext fun v => by
       simp only [LinearMap.comp_apply, LinearMap.id_apply]
-      rw [blockStab_psi_phi g.2 v, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-        Units.val_one, Module.End.one_apply, psi_phi])
+      rw [blockStab_psi_phi g.2 v, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+        Units.val_one, one_apply_eq_self, psi_phi])
   map_one' := LinearEquiv.ext fun v => by
     change psi F ((1 : Module.End F (M F)) (phi F v)) = v
-    rw [Module.End.one_apply, psi_phi]
+    rw [one_apply_eq_self, psi_phi]
   map_mul' g h := LinearEquiv.ext fun v => by
     simp only [LinearEquiv.coe_ofLinearMap, LinearMap.comp_apply, Subgroup.coe_mul, Units.val_mul,
-      Module.End.mul_apply, LinearEquiv.mul_apply]
+      mul_apply_eq_comp, mul_apply_eq_comp]
     rw [blockStab_psi_phi h.2 v]
 
 theorem blockHom_apply (g : blockStab F) (v : V F) :
@@ -332,7 +332,7 @@ theorem xu_mem_blockStab (γ : Fin Tag.D4.rank → ℤ) (c : F) :
     exact hw.add ((inBlock_rootOp γ hw).smul c),
    by
     change InBlock ((1 - c • d4tData.rootOp F γ) w)
-    rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.smul_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply]
     exact hw.sub ((inBlock_rootOp γ hw).smul c)⟩
 
 theorem minGroup_le_blockStab : d4tData_valid.minGroup F ≤ blockStab F :=

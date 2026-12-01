@@ -503,11 +503,11 @@ private theorem full_pairs {ω : K}
   have ht : t ∈ H := htau 0 1 (by decide)
   have htc : t pc = rc := by
     ext i
-    fin_cases i <;> simp [t, pc, rc, LinearEquiv.mul_apply, tauAt_apply]
+    fin_cases i <;> simp [t, pc, rc, tauAt_apply]
     rfl
   have htd : t pd = rd := by
     ext i
-    fin_cases i <;> simp [t, pd, rd, LinearEquiv.mul_apply, tauAt_apply]
+    fin_cases i <;> simp [t, pd, rd, tauAt_apply]
     rfl
   have hmiddle := pair_conj ht (hH ht)
     (full_prod_one_pairs hσ hs hprim hcube H hH hdiag htau hf pc pd hpc hpd hpcp hpdp)
@@ -742,7 +742,7 @@ private theorem normPerm_conj_tauAt (σ : Equiv.Perm (Fin 3)) (i : Fin 3) :
   rw [← P.map_inv]
   apply LinearEquiv.ext
   intro v
-  simp only [LinearEquiv.mul_apply, happ, hypExt_apply, inv_inv]
+  simp only [mul_apply_eq_comp, happ, hypExt_apply, inv_inv]
   apply Prod.ext
   · rfl
   · ext k
@@ -800,18 +800,18 @@ private theorem exists_pair_tau_mem_decomp (i j : Fin 3) :
     ext l
     by_cases hlk : l = k
     · subst l
-      simp only [LinearEquiv.mul_apply, tauAt_apply, Pi.single_eq_same]
+      simp only [mul_apply_eq_comp, tauAt_apply, Pi.single_eq_same]
       by_cases hki : k = i
       · by_cases hkj : k = j
-        · simp only [f, ite_eq_left hki, ite_eq_left hkj, LinearEquiv.mul_apply]
+        · simp only [f, ite_eq_left hki, ite_eq_left hkj, mul_apply_eq_comp]
           rfl
-        · simp only [f, ite_eq_left hki, ite_eq_right hkj, LinearEquiv.mul_apply, LinearEquiv.refl_apply]
+        · simp only [f, ite_eq_left hki, ite_eq_right hkj, mul_apply_eq_comp, LinearEquiv.refl_apply]
           rfl
       · by_cases hkj : k = j
-        · simp only [f, ite_eq_right hki, ite_eq_left hkj, LinearEquiv.mul_apply, LinearEquiv.refl_apply]
+        · simp only [f, ite_eq_right hki, ite_eq_left hkj, mul_apply_eq_comp, LinearEquiv.refl_apply]
           rfl
-        · simp only [f, ite_eq_right hki, ite_eq_right hkj, LinearEquiv.mul_apply, LinearEquiv.refl_apply]
-    · simp [LinearEquiv.mul_apply, tauAt_apply, Pi.single_eq_of_ne hlk]
+        · simp only [f, ite_eq_right hki, ite_eq_right hkj, mul_apply_eq_comp, LinearEquiv.refl_apply]
+    · simp [tauAt_apply, Pi.single_eq_of_ne hlk]
 
 private theorem hypExt_pullback_le_orthogonal (H : Subgroup (normOmega E 3)) :
     (H.map (normOmega E 3).subtype).comap (hypExtHom (F := F) (K := K) 3) ≤
@@ -868,11 +868,11 @@ private theorem exists_pair_tau_mem_pair (i j : Fin 3) (hij : i ≠ j) :
   ext k
   by_cases hki : k = i
   · subst k
-    simp [LinearEquiv.mul_apply, tauAt_apply, hvi, hij]
+    simp [tauAt_apply, hvi, hij]
   · by_cases hkj : k = j
     · subst k
-      simp [LinearEquiv.mul_apply, tauAt_apply, hvj, hij.symm]
-    · simp [LinearEquiv.mul_apply, tauAt_apply, hki, hkj]
+      simp [tauAt_apply, hvj, hij.symm]
+    · simp [tauAt_apply, hki, hkj]
 
 omit [Finite K] [CharP K 2] in
 private theorem diagonal_eq_three_single (a : Fin 3 → Kˣ) :
@@ -881,7 +881,7 @@ private theorem diagonal_eq_three_single (a : Fin 3 → Kˣ) :
       diagonal (F := F) (fun k : Fin 3 => if k = 1 then a 1 else 1) *
       diagonal (F := F) (fun k : Fin 3 => if k = 2 then a 2 else 1) := by
   ext v k
-  fin_cases k <;> simp [LinearEquiv.mul_apply, diagonal_apply]
+  fin_cases k <;> simp [diagonal_apply]
 
 end NormThreeFourier
 

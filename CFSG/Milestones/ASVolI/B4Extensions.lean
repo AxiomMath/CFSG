@@ -47,7 +47,7 @@ theorem burnsideB49x_Part2iii : burnsideB49_Part2iii := by
     burnsideB49x_four_q hV hK2 hreal hdual hAG'⟩
   show CFSG.Quasithin.rk ↥A = 4
   unfold CFSG.Quasithin.rk
-  rw [hcard, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+  rw [hcard, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem burnsideB49x_Part2iv : burnsideB49_Part2iv := by
   unfold burnsideB49_Part2iv

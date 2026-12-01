@@ -44,7 +44,7 @@ theorem eq_one_of_isPerfect_projImage {H : Subgroup (GL (Fin 3) K)}
     φ₁.comp (QuotientGroup.quotientKerEquivOfSurjective _ (projOf_surjective H)).symm.toMonoidHom
   have hker : φ'.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := projImage H)]
-    exact Abelianization.commutator_subset_ker φ'
+    exact Group.Abelianization.commutator_le_ker φ'
   have h1 : φ' (projOf H s) = 1 := (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top _)
   have h2 : φ' (projOf H s) = φ s := by
     change φ₁ ((QuotientGroup.quotientKerEquivOfSurjective _ (projOf_surjective H)).symm

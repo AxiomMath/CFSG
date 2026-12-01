@@ -52,11 +52,11 @@ theorem exists_larger_normalizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {P : T
     · have : ⁅g₁, m₂ * x * m₂⁻¹⁆ = g₁ * ((m₂ * x * m₂⁻¹) * g₁⁻¹ * (m₂ * x * m₂⁻¹)⁻¹) := by
         simp only [commutatorElement_def]; group
       rw [this]
-      exact mul_mem h₁ (Normal.conj_mem ‹E.Normal› _ (inv_mem h₁) _)
+      exact mul_mem h₁ (‹E.Normal›.conj_mem _ (inv_mem h₁) _)
     · have : ⁅m₁ * x * m₁⁻¹, g₂⁆ = ((m₁ * x * m₁⁻¹) * g₂ * (m₁ * x * m₁⁻¹)⁻¹) * g₂⁻¹ := by
         simp only [commutatorElement_def]
       rw [this]
-      exact mul_mem (Normal.conj_mem ‹E.Normal› _ h₂ _) (inv_mem h₂)
+      exact mul_mem (‹E.Normal›.conj_mem _ h₂ _) (inv_mem h₂)
     · rw [hMdef] at hm₁ hm₂
       exact commutator_conj_mem hp hEc hxC hxp hxN hNF hm₁ hm₂
   have hexp := closure_pow_eq_one hp hp2 hEp hG₀cent hG₀pow hG₀comm
@@ -70,7 +70,7 @@ theorem exists_larger_normalizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {P : T
     rw [hRdef, Subgroup.le_normalizer_closure_iff]
     intro m hm g hg
     rcases hg with hg | ⟨m', hm', rfl⟩
-    · exact Subgroup.subset_closure (Or.inl (Normal.conj_mem ‹E.Normal› g hg m))
+    · exact Subgroup.subset_closure (Or.inl (‹E.Normal›.conj_mem g hg m))
     · exact Subgroup.subset_closure (Or.inr ⟨m * m', mul_mem hm hm', by group⟩)
   obtain ⟨z, hzR, hzE, hzcomm⟩ := exists_mem_relative_center hP hlt
   refine ⟨z, hRcent hzR, hexp z hzR, hzE, ?_⟩

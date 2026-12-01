@@ -184,14 +184,14 @@ theorem config63_bar
 theorem eq_of_card_63
     {S A B : Subgroup G24} (hS : IsSylowTwoOf S ⊤) (hA : S ≤ A) (hB : S ≤ B)
     (hcA : Nat.card A = 63 * 1024) (hcB : Nat.card B = 63 * 1024) : A = B := by
-  obtain ⟨ψ, hψ⟩ := M24.exists_equiv ⟨MulEquiv.refl G24⟩ hS
+  obtain ⟨ψ, hψ⟩ := M24.exists_equiv M24.m24Lat_of_cert ⟨MulEquiv.refl G24⟩ hS
   have key : ∀ Z : Subgroup G24, S ≤ Z → Nat.card Z = 63 * 1024 →
-      Z.map ψ.toMonoidHom = M24.kgCtx.Y 2 := by
+      Z.map ψ.toMonoidHom = (M24.kgCtx M24.m24Lat_of_cert).Y 2 := by
     intro Z hZ hcZ
-    obtain ⟨j, hj, h, hcard⟩ := M24.exists_member_map ψ hψ hZ
+    obtain ⟨j, hj, h, hcard⟩ := M24.exists_member_map M24.m24Lat_of_cert ψ hψ hZ
     rw [hcZ] at hcard
     rw [h]
-    interval_cases j <;> first | (simp at hcard; done) | exact M24.member_lt (by norm_num)
+    interval_cases j <;> first | (simp at hcard; done) | exact M24.member_lt M24.m24Lat_of_cert (by norm_num)
   apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
   rw [key A hA hcA, key B hB hcB]
 
@@ -346,17 +346,17 @@ theorem eq_top_of_j4
 
 theorem gamma_J :
     27 ∣ Nat.card ↥(sSup {H : Subgroup J | P0 ≤ H ∧ Group.IsSolvable ↥H}) := by
-  obtain ⟨φ, hφ⟩ := M24.exists_equiv ⟨MulEquiv.refl G24⟩ isSylowTwoOf_bar_P0
-  set W : ℕ → Subgroup G24 := fun j => (M24.kgCtx.Y j).comap φ.toMonoidHom with hW
+  obtain ⟨φ, hφ⟩ := M24.exists_equiv M24.m24Lat_of_cert ⟨MulEquiv.refl G24⟩ isSylowTwoOf_bar_P0
+  set W : ℕ → Subgroup G24 := fun j => ((M24.kgCtx M24.m24Lat_of_cert).Y j).comap φ.toMonoidHom with hW
   have hSW : ∀ j, bar P0 ≤ W j := fun j => by
     rw [hW, ← Subgroup.map_le_iff_le_comap, hφ]
-    exact M24.kgCtx.S_le_Y j
+    exact (M24.kgCtx M24.m24Lat_of_cert).S_le_Y j
   have hP : ∀ j, P0 ≤ lift (W j) := fun j => (le_lift_iff P0_le_Hj _).mpr (hSW j)
   have hcard : ∀ j < 13, Nat.card ↥(lift (W j)) =
       2 ^ 11 * ([1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 * 1024) := by
     intro j hj
     rw [card_bar (Eg_le_lift _) (lift_le_Hj _), bar_lift, hW, card_comap_mulEquiv,
-      ← M24.member_lt hj, M24.card_member hj.le]
+      ← M24.member_lt M24.m24Lat_of_cert hj, M24.card_member M24.m24Lat_of_cert hj.le]
   have hsolv : ∀ j < 13, [1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9, 239085].getD j 0 = 3 →
       Group.IsSolvable ↥(lift (W j)) := by
     intro j hj h3
@@ -369,16 +369,17 @@ theorem gamma_J :
   rw [card_bar ((Eg_le_lift _).trans le_sup_left) (sup_le (lift_le_Hj _) (lift_le_Hj _)),
     bar_sup (lift_le_Hj _) (lift_le_Hj _), bar_lift, bar_lift]
   apply Dvd.dvd.mul_left
-  obtain ⟨j, hj, h, hc⟩ := M24.exists_member_map φ hφ ((hSW 7).trans le_sup_left)
-  have hmap : (W 7 ⊔ W 9).map φ.toMonoidHom = M24.kgCtx.Y 7 ⊔ M24.kgCtx.Y 9 := by
+  obtain ⟨j, hj, h, hc⟩ := M24.exists_member_map M24.m24Lat_of_cert φ hφ ((hSW 7).trans le_sup_left)
+  have hmap : (W 7 ⊔ W 9).map φ.toMonoidHom =
+      (M24.kgCtx M24.m24Lat_of_cert).Y 7 ⊔ (M24.kgCtx M24.m24Lat_of_cert).Y 9 := by
     rw [Subgroup.map_sup, hW,
       Subgroup.map_comap_eq_self_of_surjective (f := φ.toMonoidHom) φ.surjective,
       Subgroup.map_comap_eq_self_of_surjective (f := φ.toMonoidHom) φ.surjective]
   rw [hmap] at h
-  have h7 : M24.kgCtx.Y 7 ≤ memberOrTop 13 M24.kgCtx.Y j := by
+  have h7 : (M24.kgCtx M24.m24Lat_of_cert).Y 7 ≤ memberOrTop 13 (M24.kgCtx M24.m24Lat_of_cert).Y j := by
     rw [← h]
     exact le_sup_left
-  have h9 : M24.kgCtx.Y 9 ≤ memberOrTop 13 M24.kgCtx.Y j := by
+  have h9 : (M24.kgCtx M24.m24Lat_of_cert).Y 9 ≤ memberOrTop 13 (M24.kgCtx M24.m24Lat_of_cert).Y j := by
     rw [← h]
     exact le_sup_right
   rw [hc]

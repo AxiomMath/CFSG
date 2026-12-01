@@ -286,7 +286,7 @@ theorem QaInterImage_CQ_eq_orthogonal (S : Setting z E F) {a : G} (haQ : a ∈ Q
     QaInterImage S (Q z ⊓ Subgroup.centralizer ({a} : Set G)) =
       LinearMap.BilinForm.orthogonal (qS S).polarBilin
         (Submodule.span (ZMod 2) {Additive.ofMul (mkQbar S ⟨a, haQ⟩)}) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   ext v
   constructor
   · intro hv
@@ -352,7 +352,7 @@ theorem commSpace_le_span_of_w0 (S : Setting z E F) {a s : G}
       Submodule.span (ZMod 2)
         ({Additive.ofMul (mkQbar S ⟨a, haQ⟩),
           conjQbar S ⟨s, hsH⟩ u0 - u0} : Set (Additive (QbarOf S))) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let aV : Additive (QbarOf S) := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   let σ : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S) := conjQbar S ⟨s, hsH⟩
   let φ : Additive (QbarOf S) →ₗ[ZMod 2] Additive (QbarOf S) :=
@@ -420,7 +420,7 @@ theorem polar_aV_commSpace_eq_zero (S : Setting z E F) {a s : G}
     (haQ : a ∈ Q z) (hsZ : s ∈ centerIn (QaOf a)) (hsH : s ∈ H z)
     {w : Additive (QbarOf S)} (hw : w ∈ commSpace (conjQbar S ⟨s, hsH⟩)) :
     (qS S).polarBilin (Additive.ofMul (QuotientGroup.mk ⟨a, haQ⟩)) w = 0 := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   rw [mem_commSpace] at hw
   obtain ⟨v, rfl⟩ := hw
   have hfix : conjQbar S ⟨s, hsH⟩ (Additive.ofMul (QuotientGroup.mk ⟨a, haQ⟩)) =
@@ -484,7 +484,7 @@ theorem q_eq_zero_of_mem_commSpace_conjQbar (S : Setting z E F) {a s : G}
     (hsZ : s ∈ centerIn (QaOf a)) (hsH : s ∈ H z) (hs2 : s ^ 2 = 1)
     {w : Additive (QbarOf S)} (hw : w ∈ commSpace (conjQbar S ⟨s, hsH⟩)) :
     qS S w = 0 := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   by_contra hqne
   obtain ⟨q, rfl⟩ := (mem_commSpace_conjQbar_iff S hsH).mp hw
   let t : G := ⁅(q : G), s⁆
@@ -563,7 +563,7 @@ theorem commutator_zpowers_sq_eq_one (S : Setting z E F) {a s q : G}
     (hzaZ : z ∉ centerIn (QaOf a))
     (hsZ : s ∈ centerIn (QaOf a)) (hsH : s ∈ H z) (hs2 : s ^ 2 = 1)
     (hq : q ∈ Q z) : ⁅q, s⁆ ^ 2 = 1 := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have htQ : ⁅q, s⁆ ∈ Q z := commutator_mem_Q_of_mem_H hsH hq
   have hw : Additive.ofMul (mkQbar S ⟨⁅q, s⁆, htQ⟩) ∈
       commSpace (conjQbar S ⟨s, hsH⟩) :=
@@ -577,7 +577,7 @@ theorem commutator_zpowers_commute (S : Setting z E F) {a s q₁ q₂ : G}
     (hsZ : s ∈ centerIn (QaOf a)) (hsH : s ∈ H z) (hs2 : s ^ 2 = 1)
     (hq₁ : q₁ ∈ Q z) (hq₂ : q₂ ∈ Q z) :
     ⁅q₁, s⁆ * ⁅q₂, s⁆ = ⁅q₂, s⁆ * ⁅q₁, s⁆ := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have ht₁ : ⁅q₁, s⁆ ∈ Q z := commutator_mem_Q_of_mem_H hsH hq₁
   have ht₂ : ⁅q₂, s⁆ ∈ Q z := commutator_mem_Q_of_mem_H hsH hq₂
   have hw₁ : Additive.ofMul (mkQbar S ⟨⁅q₁, s⁆, ht₁⟩) ∈
@@ -620,7 +620,7 @@ theorem eq_one_of_commSpace_eq_span_singular (S : Setting z E F) {s c : G}
       Submodule.span (ZMod 2) {Additive.ofMul (mkQbar S ⟨c, hc⟩)})
     (hqc : qS S (Additive.ofMul (mkQbar S ⟨c, hc⟩)) = 0) :
     conjQbar S ⟨s, hsH⟩ = 1 := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let σ : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S) := conjQbar S ⟨s, hsH⟩
   let B := (qS S).polarBilin
   let cV : Additive (QbarOf S) := Additive.ofMul (mkQbar S ⟨c, hc⟩)
@@ -720,7 +720,7 @@ theorem finrank_commSpace_eq_two (S : Setting z E F) {a s : G}
     (hsQ : s ∉ Q z) :
     finrank (ZMod 2) (commSpace (conjQbar S ⟨s, hsH⟩)) = 2 := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   let B := (qS S).polarBilin
@@ -786,7 +786,7 @@ theorem QaInterImage_commutator_eq_commSpace (S : Setting z E F) {s : G}
     (hsH : s ∈ H z) (hs2 : s ^ 2 = 1) :
     QaInterImage S ⁅Q z, Subgroup.zpowers s⁆ =
       commSpace (conjQbar S ⟨s, hsH⟩) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let A : Subgroup G := ⁅Q z, Subgroup.zpowers s⁆
   let W : Submodule (ZMod 2) (Additive (QbarOf S)) :=
     commSpace (conjQbar S ⟨s, hsH⟩)
@@ -867,7 +867,7 @@ theorem card_commSpace_eq_four (S : Setting z E F) {a s : G}
     (hsQ : s ∉ Q z) :
     Nat.card (commSpace (conjQbar S ⟨s, hsH⟩)) = 4 := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : Module.Finite (ZMod 2) (commSpace (conjQbar S ⟨s, hsH⟩)) :=
     Module.Finite.of_finite
   have h := Module.natCard_eq_pow_finrank (K := ZMod 2)

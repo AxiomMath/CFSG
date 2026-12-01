@@ -36,7 +36,7 @@ theorem card_unitsPPart (F : Type) [Field F] [Fintype F] (r : ℕ) [Fact r.Prime
     Nat.card (unitsPPart F r) = r ^ padicValNat r (Fintype.card F - 1) := by
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow r Fˣ))
   rw [unitsPPart_eq_sylow F r P, P.card_eq_multiplicity, Nat.card_units, Nat.card_eq_fintype_card,
-    Nat.factorization_def _ Fact.out]
+    Nat.factorization_def _ Fact.out, Nat.padicValNat_def]
 
 theorem two_le_of_card_eq_sq [Fintype F] {q : ℕ} (hF : Fintype.card F = q ^ 2) : 2 ≤ q := by
   by_contra h
@@ -57,15 +57,17 @@ theorem card_unitsPPart_of_dvd_add_one [Fintype F] {q r : ℕ} [hr : Fact r.Prim
     rw [hF]
     zify [Nat.one_le_pow 2 q (by omega), (by omega : 1 ≤ q)]
     ring
-  rw [card_unitsPPart, hfac, padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd hsub, zero_add]
+  rw [card_unitsPPart, hfac]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by omega) (by omega),
+    multiplicity_eq_zero_of_not_dvd hsub, zero_add]
 
 theorem pow_add_one_eq_one_of_mem_unitsPPart [Fintype F] {q r : ℕ} [Fact r.Prime]
     (hr2 : r ≠ 2) (hF : Fintype.card F = q ^ 2) (hrq : r ∣ q + 1) {u : Fˣ}
     (hu : u ∈ unitsPPart F r) : u ^ (q + 1) = 1 := by
   have h : Nat.card (unitsPPart F r) ∣ q + 1 := by
-    rw [card_unitsPPart_of_dvd_add_one hr2 hF hrq]
-    exact pow_padicValNat_dvd
+    rw [card_unitsPPart_of_dvd_add_one hr2 hF hrq, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd r (q + 1)
   obtain ⟨c, hc⟩ := h
   have h1 : (⟨u, hu⟩ : unitsPPart F r) ^ Nat.card (unitsPPart F r) = 1 := pow_card_eq_one'
   have h2 : u ^ Nat.card (unitsPPart F r) = 1 := by

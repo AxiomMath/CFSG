@@ -12,7 +12,7 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 theorem isPrimeFormGram_one_three {K : Type} [Field K] :
     IsPrimeFormGram (1 : GL (Fin 3) K) := by
   refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, one_apply]
+  rw [Units.val_one, Matrix.one_apply]
   split_ifs
   · exact one_mem _
   · exact zero_mem _

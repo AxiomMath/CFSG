@@ -46,7 +46,7 @@ theorem twoACentralizer
   have hxt : xb * tR = tR * xb := CFSG.Sporadic.Fi24.tR_xb_comm.symm
   have htxL : tR * xb ∈ LEdge := by
     refine mem_inf.2 ⟨CFSG.Sporadic.Fi24.tR_mul_xb_mem_CE, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [mul_assoc, hxt]
+    rw [Commute, SemiconjBy, mul_assoc, hxt]
   have hct : c * (tR * xb) = tR * xb * c := (hcomm _ htxL).symm
   obtain ⟨ψ, hψc, hψt⟩ := edgeLocal_of_localPoints CFSG.Sporadic.Fi24.pair_R
     CFSG.Sporadic.Fi23.pair_J CFSG.Sporadic.Fi22.pair_D CFSG.Sporadic.Fi24.localPoints_D24

@@ -161,15 +161,15 @@ theorem shape_isSolvable_centralizer_mul {K : Type} [Group K] {F₁ F₂ : Type}
     Group.IsSolvable ↥(Subgroup.centralizer ({a * b} : Set K)) := by
   set H : Subgroup K := Subgroup.centralizer ({a * b} : Set K)
   set P : Subgroup K := Subgroup.centralizer ({a} : Set K) ⊓ (S.I₁ ⊔ S.I₂)
-  have h1 : derivedSeries ↥H 1 ≤ P.comap H.subtype := by
-    rw [derivedSeries_succ, derivedSeries_zero]
+  have h1 : Subgroup.derivedSeries ↥H 1 ≤ P.comap H.subtype := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     refine Subgroup.commutator_le.2 fun x _ y _ => ?_
     have hx : (x : K) * (a * b) = (a * b) * x := Subgroup.mem_centralizer_singleton_iff.1 x.2
     have hy : (y : K) * (a * b) = (a * b) * y := Subgroup.mem_centralizer_singleton_iff.1 y.2
     exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2
       (shape_commutator_commute S ha hb haa hx hy), shape_commutator_mem_sup S x y⟩
   refine (Group.isSolvable_def _).2 ⟨2, ?_⟩
-  rw [derivedSeries_succ, eq_bot_iff]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
   refine Subgroup.commutator_le.2 fun x hx y hy => ?_
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   have hx' := Subgroup.mem_inf.1 (Subgroup.mem_comap.1 (h1 hx))

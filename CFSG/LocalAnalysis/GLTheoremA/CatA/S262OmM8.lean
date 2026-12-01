@@ -185,6 +185,7 @@ theorem e9GoodOn_gf2OmMinus8 (hPL : KD264PL 3) : E9GoodOn gf2OmMinus8 := by
       Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hy'C).2
     have hcommΩ : y' * e g = e g * y' := Subtype.ext hcommV
     have hcongr := congrArg e.symm hcommΩ
+    rw [Commute, SemiconjBy]
     simpa using hcongr
   have h3P : 3 ∣ Nat.card ↥P := by
     have : Fintype ↥P := Fintype.ofFinite _

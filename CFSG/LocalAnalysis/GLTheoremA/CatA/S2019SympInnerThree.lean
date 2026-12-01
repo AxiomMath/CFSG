@@ -95,10 +95,10 @@ theorem exists_three_of_modelThree {R : Type*} [Field R]
       intro z
       have h1 := hφ ⟨ψ y, (φ.symm y).2⟩ z z.2
       rw [hφy] at h1
-      rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.sub_apply, Module.End.one_apply,
+      rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply, one_apply_eq_self,
         Submodule.coe_sub]
       rw [← h1]
-    rw [sq, Module.End.mul_apply, hsub ⟨v, hv⟩, hsub, ← Module.End.mul_apply, ← sq, hq,
+    rw [sq, mul_apply_eq_comp, hsub ⟨v, hv⟩, hsub, ← mul_apply_eq_comp, ← sq, hq,
       LinearMap.zero_apply, Submodule.coe_zero]
 
 omit [NeZero r] in
@@ -345,8 +345,8 @@ theorem spBlockThree_paired [Finite K] [CharP K 3] [FiniteDimensional K (Fin r �
     intro y hy v'
     have h1 := hφ2 uA (blockApply (φ uA)⁻¹ v' v'.2) y (blockApply_mem _ _ _) hy
     rw [blockApply_blockApply, mul_inv_cancel, blockApply_one] at h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, LinearMap.sub_apply,
-      Module.End.one_apply, Submodule.coe_sub, map_sub, LinearMap.sub_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, LinearMap.sub_apply,
+      one_apply_eq_self, Submodule.coe_sub, map_sub, LinearMap.sub_apply]
     rfl
   apply eq_zero_of_forall_primaryComponent blocks.isInternal
   intro k hk w hw
@@ -359,9 +359,9 @@ theorem spBlockThree_paired [Finite K] [CharP K 3] [FiniteDimensional K (Fin r �
         (spEnd u - 1) y ∈ primaryComponent (spEnd x) (reciprocalPolynomial (h : K[X])) := by
       intro y hy
       exact Submodule.sub_mem _ (apply_mem_primaryComponent hcommx hy) hy
-    apply P.perfect_right _ (by rw [sq, Module.End.mul_apply]; exact hpres _ (hpres w hw))
+    apply P.perfect_right _ (by rw [sq, mul_apply_eq_comp]; exact hpres _ (hpres w hw))
     intro v hv
-    rw [sq, Module.End.mul_apply, key _ (hpres w hw) ⟨v, hv⟩, key w hw, ← Module.End.mul_apply,
+    rw [sq, mul_apply_eq_comp, key _ (hpres w hw) ⟨v, hv⟩, key w hw, ← mul_apply_eq_comp,
       ← sq, hGi, LinearMap.zero_apply, Submodule.coe_zero, map_zero, LinearMap.zero_apply]
   · exact sq_apply_eq_zero_of_not_mem huA hk (by simp [hkh, hks]) hw
 

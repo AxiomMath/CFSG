@@ -148,13 +148,15 @@ theorem exists_zeta_linear {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card 
     obtain ⟨t, ht⟩ := h3
     omega
   let k := padicValNat 3 (r ^ 3 - 1)
-  have hk1 : 3 ^ k ∣ r ^ 3 - 1 := by simpa [k] using pow_padicValNat_dvd
+  have hk1 : 3 ^ k ∣ r ^ 3 - 1 := by
+    simp [k, Nat.padicValNat_def]
   have hk2 : ¬ 3 ^ (k + 1) ∣ r ^ 3 - 1 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hne : r ^ 3 - 1 ≠ 0 := by
       have : 1 < r ^ 3 := Nat.one_lt_pow (by norm_num) hr1
       omega
-    simpa [k] using pow_succ_padicValNat_not_dvd (p := 3) (n := r ^ 3 - 1) hne
+    simpa [k, Nat.padicValNat_def] using
+      pow_succ_multiplicity_not_dvd (p := 3) (n := r ^ 3 - 1) hne
   obtain ⟨e, -, hσe, he3⟩ := frobenius_pow_linear hrdef h3F hcases
   have harith := arith_linear hr1 hr hk1 hk2 he3
   have hk_dvd : 3 ^ k ∣ Nat.card K - 1 := by rw [← hr3]; exact hk1
@@ -187,11 +189,13 @@ theorem exists_zeta_unitary {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDa
   have hr1 : 1 ≤ r := by
     rw [hrdef]; exact Nat.one_le_pow _ p h.prime.pos
   let k := padicValNat 3 (r ^ 3 + 1)
-  have hk1 : 3 ^ k ∣ r ^ 3 + 1 := by simpa [k] using pow_padicValNat_dvd
+  have hk1 : 3 ^ k ∣ r ^ 3 + 1 := by
+    simp [k, Nat.padicValNat_def]
   have hk2 : ¬ 3 ^ (k + 1) ∣ r ^ 3 + 1 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hne : r ^ 3 + 1 ≠ 0 := by positivity
-    simpa [k] using pow_succ_padicValNat_not_dvd (p := 3) (n := r ^ 3 + 1) hne
+    simpa [k, Nat.padicValNat_def] using
+      pow_succ_multiplicity_not_dvd (p := 3) (n := r ^ 3 + 1) hne
   obtain ⟨e, -, hσe, he3⟩ := frobenius_pow_unitary hrdef h3f hcases
   have harith := arith_unitary hr hk1 hk2 he3
   have hk_pf : 3 ^ k ∣ p ^ f + 1 := by rw [hpf]; exact hk1

@@ -152,7 +152,7 @@ theorem layerData_of_split (h2 : (2 : F) ≠ 0) (e : ↥(elementaryGroup Q) →*
       have hcoe : ((h * g⁻¹ : ↥(elementaryGroup Q)) : V ≃ₗ[F] V) =
           w * (g : V ≃ₗ[F] V) * w⁻¹ * (g : V ≃ₗ[F] V)⁻¹ := rfl
       rw [hcoe] at h7
-      simp only [LinearEquiv.mul_apply] at h7
+      simp only [mul_apply_eq_comp] at h7
       rw [show ((g : V ≃ₗ[F] V)⁻¹ : V ≃ₗ[F] V) ((g : V ≃ₗ[F] V) (w t)) = w t from
         LinearEquiv.symm_apply_apply _ (w t)] at h7
       rw [show ((w⁻¹ : V ≃ₗ[F] V)) (w t) = t from LinearEquiv.symm_apply_apply w t] at h7

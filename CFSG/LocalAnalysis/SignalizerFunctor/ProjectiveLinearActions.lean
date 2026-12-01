@@ -114,7 +114,7 @@ theorem quadratic_linear_eigenvector_fixed
     rw [eigenvector, sub_smul, one_smul]
   have second_difference : (((automorphism.toLinearMap - 1) : Module.End FieldType VectorType) ^ 2) vector =
       ((scalar - 1) ^ 2) • vector := by
-    rw [pow_two, Module.End.mul_apply, first_difference, map_smul, first_difference, smul_smul, pow_two]
+    rw [pow_two, mul_apply_eq_comp, first_difference, map_smul, first_difference, smul_smul, pow_two]
   rw [second_difference, LinearMap.zero_apply] at square
   have scalar_one : scalar = 1 := by
     have scalar_square_zero := (smul_eq_zero.mp square).resolve_right nonzero

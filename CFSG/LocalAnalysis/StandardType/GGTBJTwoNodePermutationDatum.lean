@@ -46,7 +46,7 @@ theorem exists_adapted_typeA_datum_of_supported_permutations
   have hτi : ∀ i, τ (first i) = eS i := by
     intro i
     have hh := congrArg (fun e : Fin (r - 2 + 1) ↪ Fin (r + 1) => e i) hτ
-    simpa only [Function.Embedding.smul_apply, Equiv.Perm.smul_def, enumerated,
+    simpa only [smul_apply, Equiv.Perm.smul_def, enumerated,
       Function.Embedding.trans_apply, Equiv.coe_toEmbedding,
       Function.Embedding.coe_subtype] using hh
   let u := ρ τ

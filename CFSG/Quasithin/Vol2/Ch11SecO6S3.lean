@@ -102,7 +102,8 @@ theorem mQuot_le_one_of {A C : Subgroup G}
       · exact Or.inl ⟨⟨A.mul_mem hbA ha₀A, h b hbA a₀ ha₀A hbC ha₀C⟩, fun ⟨_, hb⟩ => hbC hb⟩
   have hpos : 0 < (A ⊓ C).relIndex A := Nat.pos_of_ne_zero (E3.relIndex_ne_zero' A (A ⊓ C))
   unfold E3.mQuot
-  interval_cases h' : (A ⊓ C).relIndex A <;> simp
+  interval_cases h' : (A ⊓ C).relIndex A <;>
+    simp [Nat.padicValNat_def]
 
 theorem eq_self_of_inverts {X : Type} [Group X] [Finite X] {F : Subgroup X} [F.Normal]
     (hodd : Odd (Nat.card F)) (hab : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a) {s : X}

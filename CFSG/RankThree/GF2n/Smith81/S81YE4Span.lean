@@ -52,7 +52,7 @@ theorem e4_single_pure [CharP K 2] (P : ↥(Lam K)) (μ : Idx0) :
     rw [emb_act4, emb_p0, emb_single, act7_apply]
     exact hLμ
   have hP : act4 P (Finsupp.single μ 1) = act4 (P * L) (p0 K) := by
-    rw [act4_mul, LinearEquiv.mul_apply, hL]
+    rw [act4_mul, mul_apply_eq_comp, hL]
   refine ⟨act4 (P * L), (mem_EAut0_iff_act4).2 ⟨P * L, rfl⟩, 1, one_ne_zero, ?_⟩
   rw [one_smul]
   exact hP
@@ -72,7 +72,7 @@ theorem e4_spanC [CharP K 2] {r : W K ≃ₗ[K] W K} (hr : IsRt4 r) :
   have hfix : ∀ x : W K,
       act4 gr x = act4 P (vAut0 K (xuWUnit theta4_mem_Perp a) ((act4 P).symm x)) := by
     intro x
-    rw [hact, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+    rw [hact, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv]
   have hc' : vAut0 K (xuWUnit theta4_mem_Perp a) ((act4 P).symm c) = (act4 P).symm c := by
     have h1 := hfix c
     rw [hc] at h1

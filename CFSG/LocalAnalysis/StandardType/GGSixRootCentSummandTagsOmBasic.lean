@@ -332,20 +332,20 @@ open CFSG.Quasithin (perfectCore derivedSeriesOf)
 theorem perfectCore_sup_le_of_solvable [Finite G] {Q' S : Subgroup G}
     (hSQ : S ≤ normalizer (Q' : Set G)) (hS : Group.IsSolvable ↥S) :
     perfectCore (Q' ⊔ S) ≤ Q' := by
-  have key : ∀ k, derivedSeriesOf (Q' ⊔ S) k ≤ Q' ⊔ (derivedSeries ↥S k).map S.subtype := by
+  have key : ∀ k, derivedSeriesOf (Q' ⊔ S) k ≤ Q' ⊔ (Subgroup.derivedSeries ↥S k).map S.subtype := by
     intro k
     induction k with
     | zero =>
-      rw [CFSG.Quasithin.derivedSeriesOf_zero, derivedSeries_zero, ← MonoidHom.range_eq_map,
+      rw [CFSG.Quasithin.derivedSeriesOf_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map,
         Subgroup.range_subtype]
     | succ k ih =>
       rw [CFSG.Quasithin.derivedSeriesOf_succ]
-      have hDk : (derivedSeries ↥S k).map S.subtype ≤ normalizer (Q' : Set G) :=
+      have hDk : (Subgroup.derivedSeries ↥S k).map S.subtype ≤ normalizer (Q' : Set G) :=
         (map_subtype_le _).trans hSQ
       refine (Subgroup.commutator_mono ih ih).trans
         ((CFSG.SeitzReduction.SymplecticPilot.commutator_sup_le_sup_commutator_of_le_normalizer
           hDk).trans ?_)
-      rw [derivedSeries_succ, Subgroup.map_commutator]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   obtain ⟨k, hk⟩ := hS.solvable
   refine (CFSG.Quasithin.perfectCore_le_derivedSeriesOf _ k).trans ((key k).trans ?_)
   rw [hk, Subgroup.map_bot, sup_bot_eq]

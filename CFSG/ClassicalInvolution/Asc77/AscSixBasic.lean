@@ -119,7 +119,8 @@ theorem HypOmega.card_le_two_of_le_inf [Finite G] (hΩ : HypOmega p f Ω) {K J :
   have hdvd : Nat.card A ∣ Nat.card ↥(K ⊓ J) := Subgroup.card_dvd_of_le (le_inf hAK hAJ)
   have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
   rw [hn] at hdvd
-  have h1 := (padicValNat_dvd_iff_le hN).mp hdvd
+  have h1 := (multiplicity_dvd_iff_le hN).mp hdvd
+  rw [← Nat.padicValNat_def] at h1
   have h2 := (hΩ.omega4 K hK J hJ hKJ).1
   have hn1 : n ≤ 1 := h1.trans h2
   rw [hn]
@@ -141,7 +142,8 @@ theorem HypOmega.commutes_of_twin [Finite G] (hΩ : HypOmega p f Ω) {K J : Subg
     have := Subgroup.orderOf_dvd_natCard (K ⊓ J) (x := z) ⟨hzK.mem, hzJ.mem⟩
     rwa [hz2] at this
   have hN : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have h1 := one_le_padicValNat_of_dvd hN hdvd
+  have h1 := one_le_multiplicity_of_dvd hN hdvd
+  rw [← Nat.padicValNat_def] at h1
   obtain ⟨h2, h3⟩ := hΩ.omega4 K hK J hJ hKJ
   exact h3 (le_antisymm h2 h1)
 

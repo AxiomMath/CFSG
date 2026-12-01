@@ -196,7 +196,7 @@ theorem tauOf_le_normalizer_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hOX : ∀ o ∈ pCoreOf 2 (⊤ : Subgroup G), ∀ x ∈ X, o * x = x * o := by
     intro o ho x hx
     have h1 : o * x * o⁻¹ * x⁻¹ ∈ X :=
-      X.mul_mem (Subgroup.Normal.conj_mem inferInstance x hx o) (X.inv_mem hx)
+      X.mul_mem (Subgroup.Normal.conj_mem (H := X) x hx o) (X.inv_mem hx)
     have h2 : o * x * o⁻¹ * x⁻¹ ∈ pCoreOf 2 (⊤ : Subgroup G) := by
       have : o * x * o⁻¹ * x⁻¹ = o * (x * o⁻¹ * x⁻¹) := by group
       rw [this]
@@ -211,7 +211,7 @@ theorem tauOf_le_normalizer_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     intro c hc a ha
     have hcX : c ∈ X := hc.1
     set c' := t * c * t⁻¹ with hc'
-    have hc'X : c' ∈ X := Subgroup.Normal.conj_mem inferInstance c hcX t
+    have hc'X : c' ∈ X := Subgroup.Normal.conj_mem (H := X) c hcX t
     have hc'B : c' ∈ Subgroup.centralizer (B : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
@@ -235,7 +235,7 @@ theorem tauOf_le_normalizer_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hz : ⁅c', a⁆ ∈ X := by
       have : ⁅c', a⁆ = c' * (a * c'⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
       rw [this]
-      exact X.mul_mem hc'X (Subgroup.Normal.conj_mem inferInstance c'⁻¹ (X.inv_mem hc'X) a)
+      exact X.mul_mem hc'X (Subgroup.Normal.conj_mem (H := X) c'⁻¹ (X.inv_mem hc'X) a)
     have hcomm2 : ⁅t, a⁆ * ⁅c', a⁆ = ⁅c', a⁆ * ⁅t, a⁆ := hOX _ ho _ hz
     have e3 : t * ⁅c, a⁆ * t⁻¹ = ⁅c', ⁅t, a⁆ * a⁆ := by
       rw [← e2, hc']
@@ -563,7 +563,7 @@ theorem comm_le_iSup_twoResidual {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T A X
     refine Subgroup.commutator_le.mpr fun c hc a ha => ?_
     have : ⁅c, a⁆ = c * (a * c⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
     rw [this]
-    exact X.mul_mem hc.1 (Subgroup.Normal.conj_mem inferInstance c⁻¹ (X.inv_mem hc.1) a)
+    exact X.mul_mem hc.1 (Subgroup.Normal.conj_mem (H := X) c⁻¹ (X.inv_mem hc.1) a)
   have hP₀p : IsPGroup p P₀ := hXp.to_le hP₀X
   have hAC : A ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
     intro a ha

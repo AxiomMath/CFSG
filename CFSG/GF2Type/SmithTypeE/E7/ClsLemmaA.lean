@@ -144,7 +144,8 @@ theorem clsN_col5 {N : M6} (h : tau0M * N * tau0Mᵀ = N) (i : Fin 6) (hi0 : i �
   have h1 := congrFun (congrFun h i) 0
   fin_cases i <;> first
     | exact absurd rfl hi0
-    | (simp [tau0M, Matrix.mul_apply, Fin.sum_univ_six] at h1 ⊢; linear_combination h1)
+    | (simp [tau0M, Matrix.mul_apply, Fin.sum_univ_six, Function.swap_def] at h1 ⊢;
+        linear_combination h1)
 
 @[expose] def clsBits (N : M6) : Fin 6 → ZMod 2 := ![N 1 2, N 1 3, N 1 4, N 2 3, N 2 4, N 3 4]
 

@@ -11,8 +11,13 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.Blueprint
 
+/-- The carrier `TauCeti.CFSGIndex.sporadic .B` is the presented Baby Monster, which is finite;
+recorded as a global instance so that it need not be assumed locally. -/
+instance GGSporKB5K_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
 theorem ggSporK_bmPCentralF1F4_B_five
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+    :
     BMPCentralF1 5 (TauCeti.CFSGIndex.sporadic .B).Group ∧
       BMPCentralF4 5 (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
@@ -26,7 +31,7 @@ theorem ggSporK_bmPCentralF1F4_B_five
       (TauCeti.CFSGIndex.sporadic .B).Group _ _ _ _ 5 e' h.2⟩
 
 theorem ggSporK_bmCentreZ_B_five
-    [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+    :
     BMCentreZ 5 (TauCeti.CFSGIndex.sporadic .B).Group :=
   haveI : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   bmCentreZ_of_F1_F4 5 _ ggSporK_bmPCentralF1F4_B_five.1 ggSporK_bmPCentralF1F4_B_five.2

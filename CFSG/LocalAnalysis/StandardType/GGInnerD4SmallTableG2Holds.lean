@@ -110,7 +110,9 @@ private theorem ltrsm6_map_centralizer_singleton {A B : Type*} [Group A] [Group 
   · intro hb
     refine ⟨e.symm b, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hb ⊢
-    simpa only [map_mul, MulEquiv.symm_apply_apply] using congrArg e.symm hb
+    have h := congrArg e.symm hb
+    simp only [map_mul, MulEquiv.symm_apply_apply] at h
+    exact h
 
 private theorem ltrsm6_ringChar_eq_two {K : Type} [Field K] [Finite K] {N : ℕ}
     (hK : Nat.card K = 2 ^ N) : ringChar K = 2 := by

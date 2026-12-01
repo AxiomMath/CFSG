@@ -14,6 +14,8 @@ namespace CFSG.Sporadic.J4
 
 open Native Matrix CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm CFSG.Perm.Native
 
+open scoped Pointwise
+
 theorem smul_mem_of_inv_gens {G Y : Type*} [Group G] [Finite G] [MulAction G Y] {s : Set G}
     {S : Set Y} (hs : ∀ g ∈ s, ∀ v ∈ S, g⁻¹ • v ∈ S) :
     ∀ g ∈ Subgroup.closure s, ∀ v ∈ S, g • v ∈ S := by

@@ -158,7 +158,6 @@ private theorem orthFour_prodSubgroup_centralizer (hodd : Odd (Nat.card K)) {Q :
       have h2fst : (e.symm (e z)).1 = z.1 := congrArg Prod.fst h2
       have h2snd : (e.symm (e z)).2 = z.2 := congrArg Prod.snd h2
       erw [h2fst, h2snd]
-      simp
     have hLneg : ∀ l : L,
         (TauCeti.QuadraticMap.reflection Q u) (l : W) = -(l : W) := by
       intro l

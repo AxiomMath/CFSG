@@ -312,7 +312,7 @@ theorem comm_beta_of {S : QSpace K} (β : S.E →ₗ[K] S.E) (g k : S.E ≃ₗ[K
   intro e
   have h1 : g (k e) = k (g e) := by
     have := congrArg (fun x : S.E ≃ₗ[K] S.E => x e) hgk
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hk, hk, map_add, map_smul] at h1
   have h2 : c • g (β e) = c • β (g e) := by
     have := add_left_cancel h1
@@ -595,7 +595,7 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
       rw [hn'eq]
       group
     have h2' := congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f w) h1'
-    simpa [LinearEquiv.mul_apply] using h2'
+    simpa [mul_apply_eq_comp] using h2'
   have hφn'eq : ∀ e, AM.φ ⟨n', hn'H⟩ e =
       e + cn • AM.φ ⟨x, hxH⟩ (β ((AM.φ ⟨x, hxH⟩).symm e)) := by
     intro e
@@ -618,7 +618,7 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     · intro v hv
       refine ⟨AM.φ ⟨n', hn'H⟩ v, (hstab v).mp hv, ?_⟩
       have h2' := congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f v) hinv
-      simpa [LinearEquiv.mul_apply] using h2'
+      simpa [mul_apply_eq_comp] using h2'
   have hkey : ∀ e : AM.M₀.E, AM.φ ⟨n', hn'H⟩ e = e ↔
       (AM.φ ⟨x, hxH⟩).symm e ∈ AM.Vsp hH.ctx t := by
     intro e
@@ -697,9 +697,9 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     have hw : AM.φ y (AM.φ ⟨n', hn'H⟩ v) = AM.φ ⟨n', hn'H⟩ (AM.φ ⟨n', hn'H⟩ v) := by
       rw [hyg]
       exact hgv _ ((hstab v).mp hv)
-    rw [hfac, LinearEquiv.mul_apply, hw]
+    rw [hfac, mul_apply_eq_comp, hw]
     have h2' := congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f v) hinv
-    simpa [LinearEquiv.mul_apply] using h2'
+    simpa [mul_apply_eq_comp] using h2'
   set φh : AM.S.E ≃ₗ[AM.K] AM.S.E := AM.φ ⟨(y : G) * n', hhH⟩ with hφhdef
   have hOφh : φh ∈ AM.S.O := fun w => AM.φ_Qf ⟨(y : G) * n', hhH⟩ w
   have hγV : ∀ e : AM.S.E, φh e - e ∈ V := by
@@ -728,8 +728,8 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
       congr 1
     have hwfix : ∀ v ∈ V, AM.φ ⟨⁅(y : G) * n', (z : G)⁆, hwH⟩ v = v := by
       intro v hv
-      rw [he2, commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply]
+      rw [he2, commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       have hu : (AM.φ z)⁻¹ v ∈ V := linEquiv_inv_mem (AM.φ z) hzstab v hv
       rw [linEquiv_inv_fix φh hφh_fix ((AM.φ z)⁻¹ v) hu, linEquiv_inv_apply,
         LinearEquiv.apply_symm_apply, hφh_fix v hv]
@@ -744,7 +744,7 @@ theorem heart_sub (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     intro g e
     have h' : φh ((g : AM.S.E ≃ₗ[AM.K] AM.S.E) e) = (g : AM.S.E ≃ₗ[AM.K] AM.S.E) (φh e) := by
       have hc' := congrArg (fun f : AM.S.E ≃ₗ[AM.K] AM.S.E => f e) (hφc g g.2)
-      simpa [LinearEquiv.mul_apply] using hc'
+      simpa [mul_apply_eq_comp] using hc'
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub, h']
   have hβcomm : ∀ g : ↥(AM.actImage (E1Xpre M Q B t)), ∀ e : AM.S.E,
       β ((g : AM.S.E ≃ₗ[AM.K] AM.S.E) e) = (g : AM.S.E ≃ₗ[AM.K] AM.S.E) (β e) := by

@@ -21,10 +21,10 @@ theorem eq_zero_of_qPoly_add {t : V8} (h : ∀ w, qPoly (t + w) = qPoly w) : t =
   exact nondegenerate_b0.1 t fun v => by rw [b0_eq_qPoly, h v, hqt, sub_zero, sub_self]
 
 theorem orthogonalGroup_le_isometryGroup :
-    TauCeti.QuadraticMap.orthogonalGroup qForm ≤ TauCeti.BilinForm.isometryGroup b0 := by
+    TauCeti.QuadraticMap.orthogonalGroup qForm ≤ LinearMap.BilinForm.isometryGroup b0 := by
   intro M hM
   have hM' := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 hM
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   rw [← polarBilin_qForm, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply,
     QuadraticMap.polar, QuadraticMap.polar, ← map_add, hM' (x + y), hM' x, hM' y]

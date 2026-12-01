@@ -86,9 +86,9 @@ theorem v3W92u_of_dstarConnXu (hconn : V3DStarConnXu n) : V3W92u n := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have e : g⁻¹⁻¹ * x * g⁻¹ * (g * t * g⁻¹) = g⁻¹⁻¹ * (x * t) * g⁻¹ := by group
       have e' : g * t * g⁻¹ * (g⁻¹⁻¹ * x * g⁻¹) = g⁻¹⁻¹ * (t * x) * g⁻¹ := by group
-      rw [e, e'] at h1
-      have := mul_left_cancel (mul_right_cancel (h1))
-      exact this
+      have h2 := h1.eq
+      rw [e, e'] at h2
+      exact mul_left_cancel (mul_right_cancel h2)
     obtain ⟨P₀, hP₀, hUP₀⟩ := hcond0 _ hU₀ hU₀C
     refine ⟨conjSub g P₀, hP₀.conj g, ?_⟩
     have h1 := conjSub_mono (n := g) hUP₀

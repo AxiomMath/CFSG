@@ -14,25 +14,25 @@ variable {G : Type} [Group G] [Finite G] {n : ℕ}
 
 omit [Finite G] in
 theorem map_subtype_derivedSeries_zero (C : Subgroup G) :
-    (derivedSeries C 0).map C.subtype = C := by
-  rw [derivedSeries_zero, ← MonoidHom.range_eq_map, range_subtype]
+    (Subgroup.derivedSeries C 0).map C.subtype = C := by
+  rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, range_subtype]
 
 omit [Finite G] in
 theorem map_subtype_derivedSeries_succ (C : Subgroup G) (m : ℕ) :
-    (derivedSeries C (m + 1)).map C.subtype =
-      ⁅(derivedSeries C m).map C.subtype, (derivedSeries C m).map C.subtype⁆ := by
-  rw [derivedSeries_succ, Subgroup.map_commutator]
+    (Subgroup.derivedSeries C (m + 1)).map C.subtype =
+      ⁅(Subgroup.derivedSeries C m).map C.subtype, (Subgroup.derivedSeries C m).map C.subtype⁆ := by
+  rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
 
 omit [Finite G] in
 theorem conj_mem_map_subtype_derivedSeries {C : Subgroup G} (m : ℕ) {c k : G} (hc : c ∈ C)
-    (hk : k ∈ (derivedSeries C m).map C.subtype) :
-    c * k * c⁻¹ ∈ (derivedSeries C m).map C.subtype := by
+    (hk : k ∈ (Subgroup.derivedSeries C m).map C.subtype) :
+    c * k * c⁻¹ ∈ (Subgroup.derivedSeries C m).map C.subtype := by
   obtain ⟨k', hk', rfl⟩ := hk
-  exact ⟨⟨c, hc⟩ * k' * ⟨c, hc⟩⁻¹, (derivedSeries_normal C m).conj_mem _ hk' _, rfl⟩
+  exact ⟨⟨c, hc⟩ * k' * ⟨c, hc⟩⁻¹, (Subgroup.derivedSeries_normal C m).conj_mem _ hk' _, rfl⟩
 
 omit [Finite G] in
 theorem le_normalizer_map_subtype_derivedSeries (C : Subgroup G) (m : ℕ) :
-    C ≤ normalizer (((derivedSeries C m).map C.subtype : Subgroup G) : Set G) := by
+    C ≤ normalizer (((Subgroup.derivedSeries C m).map C.subtype : Subgroup G) : Set G) := by
   intro c hc
   rw [mem_normalizer_iff]
   intro k
@@ -145,7 +145,7 @@ theorem w1T_not_mem_commutator_commutator [IsSimpleGroup G] (hn : 3 ≤ n) {ι :
   have hsyl : IsSylowOf 2 ((T1T (n := n) (by omega)).map ι) ⁅C, C⁆ := by
     refine isSylowOf_map_of_mem_iff hn hS' (commutator_le_self C) ?_ (lemma43_one hn hι S hS)
     have h := le_normalizer_map_subtype_derivedSeries C 1
-    rwa [derivedSeries_one, map_subtype_commutator] at h
+    rwa [Subgroup.derivedSeries_one, map_subtype_commutator] at h
   have hindex : Nat.Coprime 2 (((T1T (n := n) (by omega)).map ι).relIndex ⁅C, C⁆) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (isSylowOf_iff.1 hsyl).2.2
   refine CFSG.Quasithin.generalized_thompson_transfer_two_subgroup
@@ -173,7 +173,7 @@ theorem w1T_not_mem_commutator_commutator [IsSimpleGroup G] (hn : 3 ≤ n) {ι :
 theorem T2T_le_comap_derivedSeries [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
     (hι : Function.Injective ι) (S : Sylow 2 G) (hS : ι.range = S)
     (hu : ∃ g : G, g * ι (uT (by omega)) * g⁻¹ = ι (zT (by omega))) (m : ℕ) :
-    T2T (n := n) (by omega) ≤ ((derivedSeries (centralizer {ι (zT (n := n) (by omega))}) m).map
+    T2T (n := n) (by omega) ≤ ((Subgroup.derivedSeries (centralizer {ι (zT (n := n) (by omega))}) m).map
       (centralizer {ι (zT (n := n) (by omega))}).subtype).comap ι := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
@@ -186,11 +186,11 @@ theorem T2T_le_comap_derivedSeries [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Mode
   induction m with
   | zero =>
     intro g _
-    change ι g ∈ (derivedSeries C 0).map C.subtype
+    change ι g ∈ (Subgroup.derivedSeries C 0).map C.subtype
     rw [map_subtype_derivedSeries_zero]
     exact hC ⟨g, rfl⟩
   | succ m ih =>
-    set D := (derivedSeries C (m + 1)).map C.subtype with hDdef
+    set D := (Subgroup.derivedSeries C (m + 1)).map C.subtype with hDdef
     have hconj : ∀ c ∈ C, ∀ k ∈ D, c * k * c⁻¹ ∈ D := fun c hc k hk =>
       conj_mem_map_subtype_derivedSeries (m + 1) hc hk
     have hTconj : ∀ c k : L4Model n, ι k ∈ D → ι (c * k * c⁻¹) ∈ D := fun c k hk => by
@@ -234,16 +234,16 @@ theorem lemma43 [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
     (hι : Function.Injective ι) (S : Sylow 2 G) (hS : ι.range = S)
     (hu : ∃ g : G, g * ι (uT (by omega)) * g⁻¹ = ι (zT (by omega))) {m : ℕ} (hm : 2 ≤ m)
     (g : L4Model n) :
-    ι g ∈ (derivedSeries (centralizer {ι (zT (n := n) (by omega))}) m).map
+    ι g ∈ (Subgroup.derivedSeries (centralizer {ι (zT (n := n) (by omega))}) m).map
         (centralizer {ι (zT (n := n) (by omega))}).subtype ↔
       g ∈ T2T (n := n) (by omega) := by
   set C := centralizer {ι (zT (n := n) (by omega))} with hCdef
-  have h2 : (derivedSeries C 2).map C.subtype = ⁅⁅C, C⁆, ⁅C, C⁆⁆ := by
+  have h2 : (Subgroup.derivedSeries C 2).map C.subtype = ⁅⁅C, C⁆, ⁅C, C⁆⁆ := by
     rw [map_subtype_derivedSeries_succ, map_subtype_derivedSeries_succ,
       map_subtype_derivedSeries_zero]
   refine ⟨fun hg => ?_, fun hg => T2T_le_comap_derivedSeries hn hι S hS hu m hg⟩
-  have hg2 : ι g ∈ (derivedSeries C 2).map C.subtype :=
-    map_mono (derivedSeries_antitone C hm) hg
+  have hg2 : ι g ∈ (Subgroup.derivedSeries C 2).map C.subtype :=
+    map_mono (Subgroup.derivedSeries_antitone C hm) hg
   have hgT1 : g ∈ T1T (n := n) (by omega) := by
     refine mem_T1T_of_mem_commutator hn hι S hS (commutator_le_self _ ?_)
     rw [← h2]
@@ -251,7 +251,7 @@ theorem lemma43 [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
   by_contra hgT2
   obtain ⟨k, hk⟩ := exists_pow_mem_w1T_coset hn hgT1.1 hgT2
   have hkD := T2T_le_comap_derivedSeries hn hι S hS hu 2 hk
-  have hw : ι (w1T hn) ∈ (derivedSeries C 2).map C.subtype := by
+  have hw : ι (w1T hn) ∈ (Subgroup.derivedSeries C 2).map C.subtype := by
     have := mul_mem (pow_mem hg2 k) (inv_mem hkD)
     rwa [map_mul, map_inv, map_pow, mul_inv_rev, inv_inv, mul_inv_cancel_left] at this
   rw [h2] at hw
@@ -261,7 +261,7 @@ theorem isSylowOf_T2T [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
     (hι : Function.Injective ι) (S : Sylow 2 G) (hS : ι.range = S)
     (hu : ∃ g : G, g * ι (uT (by omega)) * g⁻¹ = ι (zT (by omega))) {m : ℕ} (hm : 2 ≤ m) :
     IsSylowOf 2 ((T2T (n := n) (by omega)).map ι)
-      ((derivedSeries (centralizer {ι (zT (n := n) (by omega))}) m).map
+      ((Subgroup.derivedSeries (centralizer {ι (zT (n := n) (by omega))}) m).map
         (centralizer {ι (zT (n := n) (by omega))}).subtype) := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]

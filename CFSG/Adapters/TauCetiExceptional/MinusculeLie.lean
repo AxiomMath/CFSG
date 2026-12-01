@@ -24,7 +24,7 @@ theorem rootOp_single_comm_neg_single
     D.rootOp R (Pi.single i 1) * D.rootOp R (-Pi.single i 1) -
       D.rootOp R (-Pi.single i 1) * D.rootOp R (Pi.single i 1) = cartanOp R D i := by
   refine ext_single fun a => ?_
-  rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply,
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     hV.rootOp_neg_single_apply, hV.rootOp_single_apply, cartanOp_single]
   have hs := hV.wt_sRefl_self i a
   have hss := hV.sRefl_sRefl i a
@@ -39,7 +39,7 @@ theorem cartanOp_comm_rootOp
     cartanOp R D j * D.rootOp R γ - D.rootOp R γ * cartanOp R D j =
       ((toWeight γ j : ℤ) : R) • D.rootOp R γ := by
   refine ext_single fun a => ?_
-  rw [LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply, cartanOp_single, map_smul,
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, cartanOp_single, map_smul,
     LinearMap.smul_apply]
   rcases hV.isSignedMap_rootOp (R := R) hγ a with h0 | ⟨b, hb, hs⟩
   · rw [h0]
@@ -76,7 +76,7 @@ theorem rootOp_single_mul_neg_single_mul_single
     D.rootOp R (Pi.single i 1) * D.rootOp R (-Pi.single i 1) * D.rootOp R (Pi.single i 1) =
       D.rootOp R (Pi.single i 1) := by
   refine ext_single fun a => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, hV.rootOp_single_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hV.rootOp_single_apply]
   have hs := hV.wt_sRefl_self i a
   have hss := hV.sRefl_sRefl i a
   split_ifs with h
@@ -90,7 +90,7 @@ theorem rootOp_neg_single_mul_single_mul_neg_single
     D.rootOp R (-Pi.single i 1) * D.rootOp R (Pi.single i 1) * D.rootOp R (-Pi.single i 1) =
       D.rootOp R (-Pi.single i 1) := by
   refine ext_single fun a => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, hV.rootOp_neg_single_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hV.rootOp_neg_single_apply]
   have hs := hV.wt_sRefl_self i a
   have hss := hV.sRefl_sRefl i a
   split_ifs with h

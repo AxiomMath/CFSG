@@ -205,7 +205,7 @@ theorem AbsIrred.orderOf_mk (hirr : AbsIrred p A) (g : ↥A) {v : U} (hv : v ≠
         exact pow_orderOf_eq_one (mk g)
       exact (QuotientGroup.eq_one_iff (N := Subgroup.center A)
         (g ^ orderOf (mk g))).mp h
-    · rw [Subgroup.coe_pow, LinearEquiv.pow_apply]
+    · rw [Subgroup.coe_pow, pow_apply_eq_iterate]
       exact Function.IsFixedPt.iterate hgv (orderOf (mk g))
   exact Nat.dvd_antisymm hdiv (orderOf_dvd_of_pow_eq_one hpow)
 
@@ -219,7 +219,7 @@ theorem AbsIrred.mk_injOn_refl (hirr : AbsIrred p A)
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, h]
     exact mul_inv_cancel _
   have hfix : ((s * t⁻¹ : ↥A) : U ≃ₗ[ZMod p] U) v = v := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
     have htinv : ((t : U ≃ₗ[ZMod p] U))⁻¹ v = v := by
       have h' := congrArg ((t : U ≃ₗ[ZMod p] U).symm) htv
       simp only [LinearEquiv.symm_apply_apply] at h'
@@ -239,7 +239,7 @@ theorem AbsIrred.orderOf_mk_mul_mk (hirr : AbsIrred p A)
   obtain ⟨v, hv0, hsv, htv⟩ := IsRefl.exists_ne_zero_fixed hn hs ht
   rw [← QuotientGroup.mk_mul]
   exact hirr.orderOf_mk (s * t) hv0 (by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, htv, hsv])
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, htv, hsv])
 
 theorem AbsIrred.commute_mk_iff (hirr : AbsIrred p A)
     (hn : 3 ≤ Module.finrank (ZMod p) U) {s t : ↥A}

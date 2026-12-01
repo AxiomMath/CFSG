@@ -39,7 +39,7 @@ theorem slpm_order {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} [AddCommG
       rw [hs v, map_sub α v (β v • b), map_smul α (β v) b, hαb, smul_zero]
       abel
     calc ρ v = (slpmRefl a α hα) ((slpmRefl b β hβ) v) := by
-            rw [show ρ = slpmRefl a α hα * slpmRefl b β hβ from rfl, LinearEquiv.mul_apply]
+            rw [show ρ = slpmRefl a α hα * slpmRefl b β hβ from rfl, mul_apply_eq_comp]
       _ = (slpmRefl b β hβ) v - α ((slpmRefl b β hβ) v) • a := hr _
       _ = (v - β v • b) - α v • a := by rw [hαs, hs v]
       _ = v - α v • a - β v • b := by abel
@@ -71,9 +71,9 @@ theorem slpm_order {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} [AddCommG
             map_smul α (α v) b, hαb, smul_zero, smul_zero, add_zero]
         calc ((ρ ^ 2) ^ (k + 1)) v
             = (ρ ^ 2) (((ρ ^ 2) ^ k) v) := by
-              rw [pow_succ', LinearEquiv.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp]
           _ = (ρ ^ 2) (v + k • (α v • b)) := by rw [ih]
-          _ = ρ (ρ (v + k • (α v • b))) := by rw [pow_two, LinearEquiv.mul_apply]
+          _ = ρ (ρ (v + k • (α v • b))) := by rw [pow_two, mul_apply_eq_comp]
           _ = (v + k • (α v • b)) + α (v + k • (α v • b)) • b := hρ2 _
           _ = (v + k • (α v • b)) + α v • b := by rw [hαk]
           _ = v + (k + 1) • (α v • b) := by rw [succ_nsmul (α v • b) k]; abel
@@ -98,14 +98,14 @@ theorem slpm_order {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} [AddCommG
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul ρ ((-1 : ZMod p) ^ k) b, hρb,
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul ρ ((-1 : ZMod p) ^ k) b, hρb,
           smul_neg, ← neg_smul, hcoef k]
   have hpow_a : ∀ k : ℕ, (ρ ^ k) a = (-1 : ZMod p) ^ k • (a + k • b) := by
     intro k
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul ρ ((-1 : ZMod p) ^ k) (a + k • b),
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul ρ ((-1 : ZMod p) ^ k) (a + k • b),
           hρ_ab, smul_neg, ← neg_smul, hcoef k]
   have hneg1 : (-1 : ZMod p) ^ p = -1 :=
     Odd.neg_one_pow (Nat.Prime.odd_of_ne_two (Fact.out) hp2)
@@ -128,7 +128,7 @@ theorem slpm_order {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} [AddCommG
     have h1 : a + (2 : ZMod p) • b = a := by
       have h' := congrArg (fun (f : U ≃ₗ[ZMod p] U) => f a) h
       have hρ2a : (ρ ^ 2) a = a + (2 : ZMod p) • b := by
-        rw [pow_two, LinearEquiv.mul_apply, hρ2 a, hα]
+        rw [pow_two, mul_apply_eq_comp, hρ2 a, hα]
       rw [hρ2a] at h'
       simpa using h'
     have hb0 : (2 : ZMod p) • b = 0 :=
@@ -155,8 +155,7 @@ theorem slpm_order {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} [AddCommG
     · rw [Nat.mul_div_cancel 2 (Nat.Prime.pos (Fact.out))]
       exact h2ne
   show orderOf ρ = 2 * p
-  exact orderOf_eq_of_pow_and_pow_div_prime (n := 2 * p)
-    (Nat.mul_pos (by norm_num) (Nat.Prime.pos (Fact.out))) hpow_2p hd
+  exact orderOf_eq_of_pow_and_pow_div_prime (n := 2 * p) hpow_2p hd
 
 end CFSG.StandardType.ZS
 

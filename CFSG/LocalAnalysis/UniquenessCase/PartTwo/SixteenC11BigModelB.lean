@@ -138,14 +138,14 @@ theorem s16c11_big_transfer_aSet {n : ℕ} (h5 : 5 ≤ n) (h6 : n ≠ 6)
       exact Subgroup.relIndex_map_map_of_injective (f := f) B E' hf
     have hmq : E3.mQuot E (B.map f) < 2 := by
       unfold E3.mQuot
-      rw [hrelB]
+      rw [hrelB, Nat.padicValNat_def]
       rcases eq_or_ne (B.relIndex E') 0 with h0 | h0
-      · rw [h0]
+      · rw [h0, multiplicity_zero_right]
         norm_num
       · by_contra hlt
-        have hle2 : 2 ≤ padicValNat 2 (B.relIndex E') := not_lt.1 hlt
+        have hle2 : 2 ≤ multiplicity 2 (B.relIndex E') := not_lt.1 hlt
         have h4 : 4 ∣ B.relIndex E' :=
-          (padicValNat_dvd_iff_le (p := 2) (a := B.relIndex E') (n := 2) h0).2 hle2
+          (multiplicity_dvd_iff_le (p := 2) (a := B.relIndex E') (n := 2) h0).2 hle2
         obtain ⟨k, hk⟩ := h4
         omega
     have hfix := hE.2.2.2 (B.map f) hB₁le hmq
@@ -259,8 +259,8 @@ theorem s16c11_big_rkIdx_ten {X L K L₀ : Subgroup (MulAut W)} {J₀ J₁ : Sub
       norm_num
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h5
   unfold rkIdx
-  rw [h3]
+  rw [h3, Nat.padicValNat_def]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact padicValNat.prime_pow 8
+  exact Nat.multiplicity_prime_pow (p := 2) 8
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

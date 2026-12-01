@@ -55,9 +55,9 @@ theorem card_centralizer_subtype_inf {G : Type*} [Group G] (H : Subgroup G) (t :
       Subgroup.coe_subtype]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
+      exact ⟨y.2, congrArg Subtype.val hy⟩
     · rintro ⟨hx, hxt⟩
-      exact ⟨⟨x, hx⟩, Subtype.ext (by simpa using hxt), rfl⟩
+      exact ⟨⟨x, hx⟩, Subtype.ext hxt, rfl⟩
   rw [← hmap, Subgroup.card_map_of_injective H.subtype_injective]
 
 theorem card_inf_centralizer_conj {G : Type*} [Group G] (H : Subgroup G) {g : G} (hg : g ∈ H)

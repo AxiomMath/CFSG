@@ -138,14 +138,14 @@ theorem exists_conj_rootX_zero (hr : 3 ≤ 3) :
       w * (binShape K 3 hK hr).rootX 0 2 * w⁻¹ ∈ (binShape K 3 hK hr).τ.range := by
   refine ⟨weylB K 3 1 * weylB K 3 2, ?_, ?_⟩
   · refine conj_leviB_rootSL_mem hr (a := 0) (b := 1) (by decide) (by decide) _ ?_ ?_
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, weylB_hypVec, weylB_hypVec]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, weylB_hypVec, weylB_hypVec]
       congr 1
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, weylB_hypVec, weylB_hypVec]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, weylB_hypVec, weylB_hypVec]
       congr 1
   · refine conj_leviB_rootSL_mem hr (a := 0) (b := 2) (by decide) (by decide) _ ?_ ?_
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, weylB_hypVec, weylB_hypVec]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, weylB_hypVec, weylB_hypVec]
       congr 1
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, weylB_hypVec, weylB_hypVec]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp, weylB_hypVec, weylB_hypVec]
       congr 1
 
 theorem exists_conj_rootX_one (hr : 3 ≤ 3) :

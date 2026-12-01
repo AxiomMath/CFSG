@@ -118,7 +118,7 @@ theorem map_perfectResidual_eq_top {Y : Type*} [Group Y] [Finite Y] {T : Type*} 
     [Group.IsPerfect T] (ψ : Y →* T) (hψ : Function.Surjective ψ) :
     (CFSG.perfectResidual Y).map ψ = ⊤ := by
   obtain ⟨⟨m, hm, -⟩, -⟩ := CFSG.perfect_residual_characterization (G := Y)
-  rw [hm, map_derivedSeries_eq hψ, Group.IsPerfect.derivedSeries_eq_top]
+  rw [hm, Subgroup.map_derivedSeries_eq hψ, Group.IsPerfect.derivedSeries_eq_top]
 
 theorem false_of_gl2 {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     {Y : Type*} [Group Y] [Finite Y] (ρ : Y →* GL (Fin 2) (ZMod p)) {T : Type*} [Group T]

@@ -953,7 +953,8 @@ theorem listsC_cen (L : Labels I U lab ladd) {R : Subgroup (Wr Q)} (hRT : R ≤ 
     intro c d e hc hd
     have hR : (⟨I.elt c, I.elt d, e⟩ : Wr Q) ∈ R ↔ inM m (lab c) (lab d) = true :=
       mem_iff_mask L hSS hsw hm (v := (c, d, e)) ⟨hc, hd⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, comm_iff_mt ha hb hc hd, hR, cenList,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, comm_iff_mt ha hb hc hd, hR,
+      cenList,
       List.mem_append, mem_cenBase L.lt, mem_cenSwap L.lt]
     cases e <;> simp [hc, hd] <;> tauto
   refine ⟨nodup_cenList L.lt, fun v hv => ?_, fun w => ?_⟩

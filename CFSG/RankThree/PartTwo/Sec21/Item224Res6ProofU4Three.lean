@@ -10,7 +10,7 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof
 open Matrix CFSG.LieType.BorelTits CFSG.ClassicalGroups.UnitaryFlag Module
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K) {n : ℕ}
 
 theorem exists_ne_zero_perp {m : ℕ} (hm : m < n) (w : Fin m → Fin n → K) :
@@ -125,7 +125,7 @@ theorem inner_eq_zero_of_eigen {x y : Fin n → K} {l m : K} (hx : M *ᵥ x = l 
   have h3 : ((uF h n).σ l * m - 1) * (uF h n).β x y = 0 := by linear_combination h1
   exact (mul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr hlm)
 
-omit h [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit h [Finite K] [CharP K 2] in
 include hM3 in
 theorem mulVec_comp {μ : K} (hμ : μ ^ 3 = 1) (w : Fin n → K) :
     M *ᵥ (w + μ ^ 2 • (M *ᵥ w) + μ • (M *ᵥ (M *ᵥ w))) =
@@ -133,7 +133,7 @@ theorem mulVec_comp {μ : K} (hμ : μ ^ 3 = 1) (w : Fin n → K) :
   rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hM3]
   linear_combination (norm := module) -(hμ • (M *ᵥ w))
 
-omit h [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit h [Finite K] [CharP K 2] in
 theorem mulVec_eq_of_comp_eq_zero {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1)
     {v : Fin n → K} (h1 : v + ω ^ 2 • (M *ᵥ v) + ω • (M *ᵥ (M *ᵥ v)) = 0)
     (h2 : v + (ω ^ 2) ^ 2 • (M *ᵥ v) + ω ^ 2 • (M *ᵥ (M *ᵥ v)) = 0) : M *ᵥ v = v := by

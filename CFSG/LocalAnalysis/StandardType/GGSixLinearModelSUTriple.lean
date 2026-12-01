@@ -19,7 +19,7 @@ open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_apply)
 
 namespace SUModel
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] {m : ℕ}
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
   {G : Type} [Group G]
 
 theorem mem_suInducedPairs_of_frameActs (hF : Nat.card K = (2 ^ f) ^ 2)
@@ -43,7 +43,6 @@ theorem mem_suInducedPairs_of_frameActs (hF : Nat.card K = (2 ^ f) ^ 2)
   rwa [SURep.ggFrameU_apply, SURep.ggFrameU_apply, MulEquiv.symm_apply_apply,
     MulEquiv.symm_apply_apply] at h1
 
-omit [Fact (Nat.Prime 2)] in
 theorem range_conj_comp' {U : Type*} [Group U] {ψ : U →* G} {g : G}
     (hg : g ∈ Subgroup.normalizer (ψ.range : Set G)) :
     ((MulAut.conj g).toMonoidHom.comp ψ).range = ψ.range := by

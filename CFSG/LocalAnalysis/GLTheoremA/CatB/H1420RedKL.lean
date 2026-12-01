@@ -62,7 +62,11 @@ theorem false_of_glaPComponent_fixSubgroup_one {p : ℕ} (hp : p.Prime) {S : Typ
     subst h
     have hnt := hq.2.toNontrivial
     have hss : Subsingleton (PQuot p (⊥ : Subgroup S) ⧸
-        Subgroup.center (PQuot p (⊥ : Subgroup S))) := inferInstance
+        Subgroup.center (PQuot p (⊥ : Subgroup S))) :=
+      @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel
+        (Subgroup.center (PQuot p (⊥ : Subgroup S)))) (by
+        show Subsingleton (Quotient (QuotientGroup.leftRel (GLAPPrimeCore p (⊥ : Subgroup S))))
+        infer_instance)
     exact (not_subsingleton_iff_nontrivial.2 hnt) hss
   · exact hne h
 

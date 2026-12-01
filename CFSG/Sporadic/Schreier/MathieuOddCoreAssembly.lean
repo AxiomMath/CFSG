@@ -36,7 +36,7 @@ theorem oddCore_eq_bot_of_noOddNormal {K : Subgroup Y} (h : NoOddNormal K) :
     have := hN'.1
     have hmap := h (N'.map K.subtype) (Subgroup.map_subtype_le N') (fun k hk x hx => by
       obtain ⟨y, hy, rfl⟩ := hx
-      exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹, Subgroup.Normal.conj_mem inferInstance y hy _, rfl⟩)
+      exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹, Subgroup.Normal.conj_mem y hy ⟨k, hk⟩, rfl⟩)
       (by rw [Subgroup.card_map_of_injective K.subtype_injective]; exact hN'.2)
     exact (Subgroup.map_eq_bot_iff_of_injective N' K.subtype_injective).1 hmap
 
@@ -75,6 +75,7 @@ theorem map_centralizer_eq (S : Subgroup X) (ψ : S ≃* G) (t : X) (ht : t ∈ 
     exact congrArg Subtype.val h
   · rintro ⟨hx, hxt⟩
     refine ⟨ψ ⟨x, hx⟩, ?_, by simp⟩
+    change ψ ⟨x, hx⟩ * ψ ⟨t, ht⟩ = ψ ⟨t, ht⟩ * ψ ⟨x, hx⟩
     rw [← map_mul, ← map_mul]
     exact congrArg ψ (Subtype.ext hxt)
 

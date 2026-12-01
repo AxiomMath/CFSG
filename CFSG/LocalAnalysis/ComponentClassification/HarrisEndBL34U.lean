@@ -180,8 +180,8 @@ theorem unitary_rho_facts (hL : LLayer hs π)
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_,
       (hL.rho_mem_S_iff u).mpr (mem_inf.mp hu).2⟩
-    rw [← hgd]
-    have h1 : u * g = g * u := mem_centralizer_singleton_iff.mp (hUg (mem_inf.mp hu).1)
+    rw [← hgd, commute_iff_eq]
+    have h1 : u * g = g * u := (mem_centralizer_singleton_iff.mp (hUg (mem_inf.mp hu).1)).eq
     simp only [Subgroup.coe_subtype]
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, h1]
   have hΘ2 : IsPGroup 2 Θ := ((hU2.to_le inf_le_left).map _).map _

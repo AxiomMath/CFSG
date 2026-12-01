@@ -22,7 +22,7 @@ private def rootMap (δ : V → Dual K V) (a : V) (c : K) : V →ₗ[K] V :=
 
 private theorem rootMap_apply (δ : V → Dual K V) (a : V) (c : K) (x : V) :
     rootMap δ a c x = x + (c * δ a x) • a := by
-  simp only [rootMap, LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply,
+  simp only [rootMap, LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply,
     LinearMap.smulRight_apply, smul_smul]
 
 private abbrev Pres (δ : V → Dual K V) (g : V →ₗ[K] V) : Prop :=
@@ -701,14 +701,14 @@ theorem exists_alt_form_of_sympData (δ : V → Module.Dual K V) (hδ0 : ∀ v, 
       simp [hδv a]
     have hL : (1 + c • (δ a).smulRight a) * (1 - c • (δ a).smulRight a) = 1 := by
       ext x
-      simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-        Module.End.one_apply, LinearMap.smul_apply, map_sub, map_smul, hNN, smul_zero,
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+        one_apply_eq_self, LinearMap.smul_apply, map_sub, map_smul, hNN, smul_zero,
         add_zero]
       module
     have hR : (1 - c • (δ a).smulRight a) * (1 + c • (δ a).smulRight a) = 1 := by
       ext x
-      simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-        Module.End.one_apply, LinearMap.smul_apply, map_add, map_smul, hNN, smul_zero,
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+        one_apply_eq_self, LinearMap.smul_apply, map_add, map_smul, hNN, smul_zero,
         sub_zero]
       module
     let g : LinearMap.GeneralLinearGroup K V :=

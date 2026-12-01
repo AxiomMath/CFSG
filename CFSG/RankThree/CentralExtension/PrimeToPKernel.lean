@@ -33,13 +33,13 @@ theorem conjOnNormal_apply (hQH : Q ≤ H) [(Q.subgroupOf H).Normal] (h : H) (q 
     (conjOnNormal hQH h q : S) = h * q * (h : S)⁻¹ :=
   rfl
 
-@[expose] def conjInvariantAltForms (p : ℕ) [Module (ZMod p) (Additive (Abelianization Q))]
+@[expose] def conjInvariantAltForms (p : ℕ) [Module (ZMod p) (Additive (Group.Abelianization Q))]
     (hQH : Q ≤ H) [(Q.subgroupOf H).Normal] (R : Subgroup (H ⧸ Q.subgroupOf H)) :
-    Submodule (ZMod p) (LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q))) where
+    Submodule (ZMod p) (LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q))) where
   carrier := {β | (∀ v, β v v = 0) ∧ ∀ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R → ∀ q q' : Q,
-    β (Additive.ofMul (Abelianization.of (conjOnNormal hQH h q)))
-        (Additive.ofMul (Abelianization.of (conjOnNormal hQH h q'))) =
-      β (Additive.ofMul (Abelianization.of q)) (Additive.ofMul (Abelianization.of q'))}
+    β (Additive.ofMul (Group.Abelianization.of (conjOnNormal hQH h q)))
+        (Additive.ofMul (Group.Abelianization.of (conjOnNormal hQH h q'))) =
+      β (Additive.ofMul (Group.Abelianization.of q)) (Additive.ofMul (Group.Abelianization.of q'))}
   add_mem' := by
     rintro β β' ⟨hβ, hβi⟩ ⟨hβ', hβ'i⟩
     refine ⟨fun v => ?_, fun h hh q q' => ?_⟩
@@ -54,14 +54,14 @@ theorem conjOnNormal_apply (hQH : Q ≤ H) [(Q.subgroupOf H).Normal] (h : H) (q 
     · rw [LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.smul_apply,
         LinearMap.smul_apply, hβi h hh]
 
-theorem mem_conjInvariantAltForms {p : ℕ} [Module (ZMod p) (Additive (Abelianization Q))]
+theorem mem_conjInvariantAltForms {p : ℕ} [Module (ZMod p) (Additive (Group.Abelianization Q))]
     {hQH : Q ≤ H} [(Q.subgroupOf H).Normal] {R : Subgroup (H ⧸ Q.subgroupOf H)}
-    {β : LinearMap.BilinForm (ZMod p) (Additive (Abelianization Q))} :
+    {β : LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization Q))} :
     β ∈ conjInvariantAltForms p hQH R ↔ (∀ v, β v v = 0) ∧
       ∀ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R → ∀ q q' : Q,
-        β (Additive.ofMul (Abelianization.of (conjOnNormal hQH h q)))
-            (Additive.ofMul (Abelianization.of (conjOnNormal hQH h q'))) =
-          β (Additive.ofMul (Abelianization.of q)) (Additive.ofMul (Abelianization.of q')) :=
+        β (Additive.ofMul (Group.Abelianization.of (conjOnNormal hQH h q)))
+            (Additive.ofMul (Group.Abelianization.of (conjOnNormal hQH h q'))) =
+          β (Additive.ofMul (Group.Abelianization.of q)) (Additive.ofMul (Group.Abelianization.of q')) :=
   Iff.rfl
 
 end Defs
@@ -71,11 +71,11 @@ theorem central_cover_extraspecial_normal_prime_to_p_kernel_trivial {p : ℕ} [h
     (hHsyl : ∃ P : Sylow p S, (P : Subgroup S) ≤ H) (hQH : Q ≤ H) [(Q.subgroupOf H).Normal]
     (hQexp : ∀ q ∈ Q, q ^ p = 1) (hZQ : center Q = commutator Q)
     (hZcard : Nat.card (center Q) = p) (hcyc : ∀ P : Sylow p (H ⧸ Q.subgroupOf H), IsCyclic P)
-    [Module (ZMod p) (Additive (Abelianization Q))] (R : Subgroup (H ⧸ Q.subgroupOf H))
+    [Module (ZMod p) (Additive (Group.Abelianization Q))] (R : Subgroup (H ⧸ Q.subgroupOf H))
     [R.Normal] (hR : (Nat.card R).Coprime p)
     (hRZ : ∀ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R → ∀ z ∈ center Q, conjOnNormal hQH h z = z)
     (hRneg : ∃ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R ∧
-      ∀ q : Q, Abelianization.of (conjOnNormal hQH h q) = (Abelianization.of q)⁻¹)
+      ∀ q : Q, Group.Abelianization.of (conjOnNormal hQH h q) = (Group.Abelianization.of q)⁻¹)
     (hRdim : Module.finrank (ZMod p) (conjInvariantAltForms p hQH R) = 1)
     {X : Type*} [Group X] [Finite X] [Group.IsPerfect X] (π : X →* S)
     (hπ : Function.Surjective π) (hC : π.ker ≤ center X) (hCp : IsPGroup p π.ker) :
@@ -224,8 +224,8 @@ theorem central_cover_extraspecial_normal_prime_to_p_kernel_trivial {p : ℕ} [h
     exact hRZ _ (hAR a a.2) _ hu
   obtain ⟨h₀, hh₀R, hh₀⟩ := hRneg
   obtain ⟨b, hbA, q₀, hq₀, hb⟩ := hRA h₀ hh₀R
-  have hbneg : ∀ u : U, Abelianization.of (πU (φ ⟨b, hbA⟩ u)) =
-      (Abelianization.of (πU u))⁻¹ := by
+  have hbneg : ∀ u : U, Group.Abelianization.of (πU (φ ⟨b, hbA⟩ u)) =
+      (Group.Abelianization.of (πU u))⁻¹ := by
     intro u
     rw [hπφ]
     have e1 : conjOnNormal hQH ⟨π b, hAL hbA⟩ (πU u) =
@@ -235,8 +235,8 @@ theorem central_cover_extraspecial_normal_prime_to_p_kernel_trivial {p : ℕ} [h
       simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
       rw [hb]
       group
-    rw [e1, hh₀, map_mul Abelianization.of, map_mul Abelianization.of,
-      map_inv Abelianization.of, inv_mul_cancel_comm]
+    rw [e1, hh₀, map_mul Group.Abelianization.of, map_mul Group.Abelianization.of,
+      map_inv Group.Abelianization.of, inv_mul_cancel_comm]
   have hforms : invariantAltForms p πU φ = conjInvariantAltForms p hQH R := by
     ext β
     rw [mem_invariantAltForms, mem_conjInvariantAltForms]
@@ -255,9 +255,9 @@ theorem central_cover_extraspecial_normal_prime_to_p_kernel_trivial {p : ℕ} [h
         simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
         rw [hha]
         group
-      have hof : ∀ x y : Q, Abelianization.of (x * y * x⁻¹) = Abelianization.of y := by
+      have hof : ∀ x y : Q, Group.Abelianization.of (x * y * x⁻¹) = Group.Abelianization.of y := by
         intro x y
-        rw [map_mul Abelianization.of, map_mul Abelianization.of, map_inv Abelianization.of,
+        rw [map_mul Group.Abelianization.of, map_mul Group.Abelianization.of, map_inv Group.Abelianization.of,
           mul_inv_cancel_comm]
       rw [e1, e1, hof, hof] at h1
       exact h1

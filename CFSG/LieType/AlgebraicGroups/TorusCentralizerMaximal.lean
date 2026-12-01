@@ -50,27 +50,28 @@ theorem torus_hopf_points_le_connected_centralizer
   let ψ := MatrixComponents.coordinatePointsMulEquiv K hK
   let π := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient M J).hom.hom
   let ep := ψ.symm ⟨e,heK⟩
-  have heq : ep ∈ (TauCeti.AlgHom.mapDomain (A := k) π).range := heJ
+  have heq : ep ∈ (BialgHom.mapDomain (A := k) π).range := heJ
   obtain ⟨eQ, heQ⟩ := heq
   let N := K ⊓ centralizer {e}
   have hN := isPointClosed_inf hK (isPointClosed_centralizer {e})
   have hQcomm := TauCeti.torusCommHopfAlgProperty.isCocomm k Q hJ
-  have hqc : ∀ z : Q →ₐ[k] k, (ψ (TauCeti.AlgHom.mapDomain π (toConv z)) : ModGL τ k) ∈ N := by
+  have hqc : ∀ z : Q →ₐ[k] k, (ψ (BialgHom.mapDomain π (toConv z)) : ModGL τ k) ∈ N := by
     intro z
     refine ⟨(ψ _).2, ?_⟩
-    change (ψ (TauCeti.AlgHom.mapDomain π (toConv z)) : ModGL τ k) ∈ centralizer {e}
+    change (ψ (BialgHom.mapDomain π (toConv z)) : ModGL τ k) ∈ centralizer {e}
     rw [mem_centralizer_singleton_iff]
     have hc : eQ * toConv z = toConv z * eQ := mul_comm _ _
-    have hm := congrArg (fun q => (ψ (TauCeti.AlgHom.mapDomain π q) : ModGL τ k)) hc
+    have hm := congrArg (fun q => (ψ (BialgHom.mapDomain π q) : ModGL τ k)) hc
     rw [map_mul, map_mul, map_mul, map_mul, heQ, ψ.apply_symm_apply] at hm
     exact hm.symm
   let f : GLCoord k (Label τ) →ₐc[k] Q := π.comp
     (Bialgebra.Quotient.mkBialgHom (subgroupIdeal (K.map (modGLPoint τ k).toMonoidHom)))
   have hf : ∀ z : Q →ₐ[k] k, z.comp f.toAlgHom ∈ transportPoints (modGLPoint τ k) (N : Set (ModGL τ k)) := by
     intro z
-    refine ⟨ψ (TauCeti.AlgHom.mapDomain π (toConv z)), hqc z, ?_⟩
-    change (modGLPoint τ k (ψ (TauCeti.AlgHom.mapDomain π (toConv z)) : ModGL τ k)).ofConv = _
-    rw [MatrixComponents.coordinatePointsMulEquiv_coe, MulEquiv.apply_symm_apply, ofConv_toConv]
+    refine ⟨ψ (BialgHom.mapDomain π (toConv z)), hqc z, ?_⟩
+    change (modGLPoint τ k (ψ (BialgHom.mapDomain π (toConv z)) : ModGL τ k)).ofConv = _
+    rw [MatrixComponents.coordinatePointsMulEquiv_coe, MulEquiv.apply_symm_apply, ofConv_toConv,
+      BialgHom.mapDomain_apply, WithConv.ofConv_toConv]
     rfl
   have hred : IsReduced Q := hJ.geometricallyReduced.isReduced
   let θ : MatrixComponents.coordinateHopf N →ₐc[k] Q := bialgHomQuotientLift
@@ -79,11 +80,11 @@ theorem torus_hopf_points_le_connected_centralizer
       exact map_eq_zero_of_comp_mem (transportPoints (modGLPoint τ k) (N : Set (ModGL τ k)))
         f.toAlgHom hf (by simpa only [subgroupIdeal, subgroupPoints_map] using ha))
   have hconn : ConnectedSpace (PrimeSpectrum Q) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k Q.obj hJ.geometricallyConnected
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace hJ.geometricallyConnected
   have hcmp := componentPointsHom_map_eq_one (MatrixComponents.coordinateHopf N) Q
     (CommHopfAlgCat.ofHom θ) hconn x
   have hmem : (MatrixComponents.coordinatePointsMulEquiv N hN
-      (TauCeti.AlgHom.mapDomain θ x) : ModGL τ k) ∈ closedIdentityComponent N := by
+      (BialgHom.mapDomain θ x) : ModGL τ k) ∈ closedIdentityComponent N := by
     apply (MatrixComponents.coordinatePoints_mem_closedIdentityComponent_iff N hN _).2
     apply (TauCeti.FiniteTypeCommHopfAlgCat.rationalComponentMap_eq_one_iff _ _).1
     exact (componentPointsHom_eq_one_iff _ _).1 hcmp
@@ -92,7 +93,9 @@ theorem torus_hopf_points_le_connected_centralizer
   apply congrArg (modGLPoint τ k).symm
   apply WithConv.ext
   ext a
-  change x.ofConv (f a) = x.ofConv (θ (Ideal.Quotient.mk _ a))
+  rw [BialgHom.mapDomain_apply, WithConv.ofConv_toConv, AlgHom.comp_apply,
+    TauCeti.CommHopfAlgCat.quotientPointsHom_apply_apply]
+  show x.ofConv (f a) = x.ofConv (θ (Ideal.Quotient.mk _ a))
   exact congrArg x.ofConv (bialgHomQuotientLift_mk _ _ _ a).symm
 
 theorem isMaximalTorus_connected_centralizer_of_mem

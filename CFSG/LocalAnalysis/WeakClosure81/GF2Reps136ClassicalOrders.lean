@@ -156,7 +156,8 @@ private theorem w1369_card_statedProj_statedOmega_quadPlus_ne_168 {K : Type} [Fi
   have hchar : CharP K 2 :=
     CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hK, pow_one])
   rcases k with _ | _ | _ | k
-  · have h1 : Nat.card (StatedProj (StatedOmega (StatedQuadPlus 0 K))) = 1 :=
+  · have : Subsingleton (StatedProj (StatedOmega (StatedQuadPlus 0 K))) := Quot.Subsingleton
+    have h1 : Nat.card (StatedProj (StatedOmega (StatedQuadPlus 0 K))) = 1 :=
       Nat.card_eq_one_iff_exists.mpr ⟨1, fun y => Subsingleton.elim y 1⟩
     rw [h1]; norm_num
   · have hle : Nat.card (StatedProj (StatedOmega (StatedQuadPlus 1 K))) ≤

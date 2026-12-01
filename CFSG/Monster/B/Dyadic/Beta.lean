@@ -35,7 +35,7 @@ theorem lam_stable
         have hb' : ∀ x ∈ Lam R, ρ b x ∈ Lam R := hb
         show ∀ x ∈ Lam R, ρ (a * b) x ∈ Lam R
         intro x hx
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact ha' _ (hb' x hx) }
   have hgens : Set.range gens ⊆ H := by
     rintro _ ⟨g, rfl⟩
@@ -144,19 +144,19 @@ theorem fbar_fixed
     { carrier := {s | modRep R ρ hΛ s (fbar R) = fbar R}
       one_mem' := by
         show modRep R ρ hΛ 1 (fbar R) = fbar R
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_mem' := by
         intro a b ha hb
         have ha' : modRep R ρ hΛ a (fbar R) = fbar R := ha
         have hb' : modRep R ρ hΛ b (fbar R) = fbar R := hb
         show modRep R ρ hΛ (a * b) (fbar R) = fbar R
-        rw [map_mul, Module.End.mul_apply, hb', ha']
+        rw [map_mul, mul_apply_eq_comp, hb', ha']
       inv_mem' := by
         intro a ha
         have ha' : modRep R ρ hΛ a (fbar R) = fbar R := ha
         show modRep R ρ hΛ a⁻¹ (fbar R) = fbar R
         conv_lhs => rw [← ha']
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have e1 : fbar R = ∑ k, fvec k • bb R k := by
     rw [fbar, Basis.equivFun_symm_apply]
   have hgens : Set.range gens ⊆ H := by
@@ -240,13 +240,13 @@ theorem quotEnd_mk
     refine LinearMap.ext fun x => ?_
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     show quotEnd R ρ hΛ hf 1 (Submodule.Quotient.mk y) = Submodule.Quotient.mk y
-    rw [quotEnd_mk, map_one, Module.End.one_apply]
+    rw [quotEnd_mk, map_one, one_apply_eq_self]
   map_mul' a b := by
     refine LinearMap.ext fun x => ?_
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     show quotEnd R ρ hΛ hf (a * b) (Submodule.Quotient.mk y) =
       quotEnd R ρ hΛ hf a (quotEnd R ρ hΛ hf b (Submodule.Quotient.mk y))
-    rw [quotEnd_mk, quotEnd_mk, quotEnd_mk, map_mul, Module.End.mul_apply]
+    rw [quotEnd_mk, quotEnd_mk, quotEnd_mk, map_mul, mul_apply_eq_comp]
 
 @[expose] noncomputable def betaLin
     (hf : ∀ s, modRep R ρ hΛ s (fbar R) = fbar R) (s : G) :
@@ -262,7 +262,7 @@ theorem quotEnd_mk
     rw [← LinearMap.toMatrix'_id]
     congr 1
     refine LinearMap.ext fun x => ?_
-    simp only [betaLin, LinearMap.comp_apply, map_one, Module.End.one_apply, LinearEquiv.coe_coe,
+    simp only [betaLin, LinearMap.comp_apply, map_one, one_apply_eq_self, LinearEquiv.coe_coe,
       LinearEquiv.apply_symm_apply, LinearMap.id_apply]
   map_mul' a b := by
     show LinearMap.toMatrix' (betaLin R ρ hΛ hf (a * b)) =
@@ -270,7 +270,7 @@ theorem quotEnd_mk
     rw [← LinearMap.toMatrix'_comp]
     congr 1
     refine LinearMap.ext fun x => ?_
-    simp only [betaLin, LinearMap.comp_apply, map_mul, Module.End.mul_apply, LinearEquiv.coe_coe,
+    simp only [betaLin, LinearMap.comp_apply, map_mul, mul_apply_eq_comp, LinearEquiv.coe_coe,
       LinearEquiv.symm_apply_apply]
 
 @[expose] noncomputable def beta

@@ -74,7 +74,7 @@ theorem EndHyp.three_dvd_card_of_normal_four [Finite G] (h : EndHyp G Ω p ω K 
   have hau : a * u * a⁻¹ = u * z := (hcases a haS).resolve_left hau1
   set Q := (S : Subgroup G) ⊓ centralizer ({u} : Set G) with hQ
   have hmemQ : ∀ q, q ∈ Q ↔ q ∈ (S : Subgroup G) ∧ q * u = u * q := fun q => by
-    rw [hQ, mem_inf, mem_centralizer_singleton_iff]
+    rw [hQ, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have haQ : a ∉ Q := fun ha => hau1 (by rw [((hmemQ a).mp ha).2]; group)
   have hQidx : (Q.subgroupOf S).index = 2 := by
     rw [Subgroup.index_eq_two_iff]

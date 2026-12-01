@@ -115,7 +115,7 @@ theorem NFrame.signChange_mul (fr : NFrame Q ι c) (J K : Finset ι) :
   apply Subtype.ext
   apply fr.b.ext'
   intro i
-  rw [Submonoid.coe_mul, LinearEquiv.mul_apply, fr.signChange_basis K i]
+  rw [Submonoid.coe_mul, mul_apply_eq_comp, fr.signChange_basis K i]
   by_cases hiK : i ∈ K <;> by_cases hiJ : i ∈ J <;>
     simp [hiK, hiJ, fr.signChange_basis J i, fr.signChange_basis (symmDiff J K) i,
       Finset.mem_symmDiff]

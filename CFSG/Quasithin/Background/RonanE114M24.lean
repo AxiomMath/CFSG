@@ -61,25 +61,25 @@ section M24
 @[expose] def m24Idx : Array ℕ := #[1, 315, 63, 135, 21, 9, 21, 3, 3, 3, 9, 3, 9]
 
 
-theorem m24_hL : m24Ctx.D.Om.map (fun o => o.lbl.size) = m24Idx := m24_Om_map
+theorem m24_hL : (m24Ctx m24Lat_of_cert).D.Om.map (fun o => o.lbl.size) = m24Idx := m24_Om_map m24Lat_of_cert
 
-theorem m24_all : ∀ Z : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24, m24Ctx.S ≤ Z →
-    ∃ j ≤ m24Idx.size, Z = memberOrTop m24Idx.size m24Ctx.Y j := lat_all m24Ctx m24_hL
+theorem m24_all : ∀ Z : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24, (m24Ctx m24Lat_of_cert).S ≤ Z →
+    ∃ j ≤ m24Idx.size, Z = memberOrTop m24Idx.size (m24Ctx m24Lat_of_cert).Y j := lat_all (m24Ctx m24Lat_of_cert) m24_hL
 
-theorem m24_card_Y : ∀ j < m24Idx.size, Nat.card (m24Ctx.Y j) = m24Idx[j]! * 2 ^ 10 :=
-  lat_card m24Ctx m24_hL
+theorem m24_card_Y : ∀ j < m24Idx.size, Nat.card ((m24Ctx m24Lat_of_cert).Y j) = m24Idx[j]! * 2 ^ 10 :=
+  lat_card (m24Ctx m24Lat_of_cert) m24_hL
 
 theorem m24_card_top : Nat.card ↥CFSG.Blueprint.NativeSporadic.M24 = 239085 * 2 ^ 10 := by
   rw [m24_card]
   ring
 
 theorem m24_list_card (j : ℕ) :
-    Nat.card (memberOrTop m24Idx.size m24Ctx.Y j) = latSz m24Idx 239085 j * 2 ^ 10 :=
+    Nat.card (memberOrTop m24Idx.size (m24Ctx m24Lat_of_cert).Y j) = latSz m24Idx 239085 j * 2 ^ 10 :=
   list_card m24_card_Y m24_card_top j
 
-theorem m24_idx9 {Z : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24} (hZ : m24Ctx.S ≤ Z)
+theorem m24_idx9 {Z : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24} (hZ : (m24Ctx m24Lat_of_cert).S ≤ Z)
     (hc : Nat.card Z = 9 * 2 ^ 10) :
-    Z = m24Ctx.Y 5 ∨ Z = m24Ctx.Y 10 ∨ Z = m24Ctx.Y 12 := by
+    Z = (m24Ctx m24Lat_of_cert).Y 5 ∨ Z = (m24Ctx m24Lat_of_cert).Y 10 ∨ Z = (m24Ctx m24Lat_of_cert).Y 12 := by
   obtain ⟨j, hj, rfl⟩ := m24_all Z hZ
   rw [m24_list_card] at hc
   have h9 : latSz m24Idx 239085 j = 9 := Nat.eq_of_mul_eq_mul_right (by positivity) hc
@@ -93,30 +93,30 @@ theorem m24_idx9 {Z : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24} (hZ : m24Ct
 theorem hasSolvInvPair_M24 : HasSolvInvPair ↥CFSG.Blueprint.NativeSporadic.M24 := by
   have hsz : m24Idx.size = 13 := rfl
   have hle : ∀ {j jj : ℕ}, j < 13 → jj < 13 →
-      (m24Ctx.Y j ≤ m24Ctx.Y jj ↔ jj ∈ m24Incl[j]!) := fun {j jj} hj hjj => m24_Y_le_iff hj hjj
+      ((m24Ctx m24Lat_of_cert).Y j ≤ (m24Ctx m24Lat_of_cert).Y jj ↔ jj ∈ m24Incl[j]!) := fun {j jj} hj hjj => m24_Y_le_iff hj hjj
   have hfix : ∀ a, (∀ j < m24Idx.size + 1, latSz m24Idx 239085 j = latSz m24Idx 239085 a →
       j = a) → a < 13 → ∀ α : MulAut ↥CFSG.Blueprint.NativeSporadic.M24,
-      m24Ctx.S.map α.toMonoidHom = m24Ctx.S →
-      (m24Ctx.Y a).map α.toMonoidHom = m24Ctx.Y a := by
+      (m24Ctx m24Lat_of_cert).S.map α.toMonoidHom = (m24Ctx m24Lat_of_cert).S →
+      ((m24Ctx m24Lat_of_cert).Y a).map α.toMonoidHom = (m24Ctx m24Lat_of_cert).Y a := by
     intro a hua ha α hα
-    refine map_eq_of_unique_card (m24Ctx.S_le_Y a) (fun Z hZ hZc => ?_) α hα
-    have hmem : memberOrTop m24Idx.size m24Ctx.Y a = m24Ctx.Y a := list_member (by rw [hsz]; exact ha)
+    refine map_eq_of_unique_card ((m24Ctx m24Lat_of_cert).S_le_Y a) (fun Z hZ hZc => ?_) α hα
+    have hmem : memberOrTop m24Idx.size (m24Ctx m24Lat_of_cert).Y a = (m24Ctx m24Lat_of_cert).Y a := list_member (by rw [hsz]; exact ha)
     rw [← hmem]
     exact list_unique m24_all m24_card_Y m24_card_top hua Z hZ (by rw [hmem]; exact hZc)
-  have hc9 : ∀ j, j = 5 ∨ j = 10 ∨ j = 12 → Nat.card (m24Ctx.Y j) = 9 * 2 ^ 10 := by
+  have hc9 : ∀ j, j = 5 ∨ j = 10 ∨ j = 12 → Nat.card ((m24Ctx m24Lat_of_cert).Y j) = 9 * 2 ^ 10 := by
     intro j hj
     have hj13 : j < m24Idx.size := by rw [hsz]; omega
     rw [m24_card_Y j hj13]
     rcases hj with rfl | rfl | rfl <;> rfl
-  have hsolv : ∀ j, (j = 5 ∨ j = 10 ∨ j = 12) → Group.IsSolvable ↥(m24Ctx.Y j) := by
+  have hsolv : ∀ j, (j = 5 ∨ j = 10 ∨ j = 12) → Group.IsSolvable ↥((m24Ctx m24Lat_of_cert).Y j) := by
     intro j hj
     exact CFSG.QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 10) (b := 2)
       (by rw [hc9 j hj]; norm_num)
-  refine ⟨m24Ctx.S, m24Ctx.Y 5, m24Ctx.Y 12, m24_S_sylow, m24Ctx.S_le_Y 5, m24Ctx.S_le_Y 12,
+  refine ⟨(m24Ctx m24Lat_of_cert).S, (m24Ctx m24Lat_of_cert).Y 5, (m24Ctx m24Lat_of_cert).Y 12, m24_S_sylow m24Lat_of_cert, (m24Ctx m24Lat_of_cert).S_le_Y 5, (m24Ctx m24Lat_of_cert).S_le_Y 12,
     hsolv 5 (Or.inl rfl), hsolv 12 (Or.inr (Or.inr rfl)), ?_, ?_⟩
   ·
-    obtain ⟨j, hj, hjZ⟩ := m24_all (m24Ctx.Y 5 ⊔ m24Ctx.Y 12)
-      (le_sup_of_le_left (m24Ctx.S_le_Y 5))
+    obtain ⟨j, hj, hjZ⟩ := m24_all ((m24Ctx m24Lat_of_cert).Y 5 ⊔ (m24Ctx m24Lat_of_cert).Y 12)
+      (le_sup_of_le_left ((m24Ctx m24Lat_of_cert).S_le_Y 5))
     by_cases hjL : j < m24Idx.size
     · exfalso
       have h13 : j < 13 := by rw [← hsz]; exact hjL
@@ -133,24 +133,24 @@ theorem hasSolvInvPair_M24 : HasSolvInvPair ↥CFSG.Blueprint.NativeSporadic.M24
     have hY1 := hfix 1 (by decide) (by norm_num) α hα
     have hY2 := hfix 2 (by decide) (by norm_num) α hα
     have hY3 := hfix 3 (by decide) (by norm_num) α hα
-    have hSmap : ∀ j, m24Ctx.S ≤ (m24Ctx.Y j).map α.toMonoidHom := fun j => by
+    have hSmap : ∀ j, (m24Ctx m24Lat_of_cert).S ≤ ((m24Ctx m24Lat_of_cert).Y j).map α.toMonoidHom := fun j => by
       rw [← hα]
-      exact Subgroup.map_mono (m24Ctx.S_le_Y j)
-    have hcmap : ∀ j, Nat.card ((m24Ctx.Y j).map α.toMonoidHom) = Nat.card (m24Ctx.Y j) :=
+      exact Subgroup.map_mono ((m24Ctx m24Lat_of_cert).S_le_Y j)
+    have hcmap : ∀ j, Nat.card (((m24Ctx m24Lat_of_cert).Y j).map α.toMonoidHom) = Nat.card ((m24Ctx m24Lat_of_cert).Y j) :=
       fun j => Subgroup.card_map_of_injective α.injective
     constructor
     ·
       rcases m24_idx9 (hSmap 5) ((hcmap 5).trans (hc9 5 (Or.inl rfl))) with h5 | h10 | h12
       · exact h5
       · exfalso
-        have h51 : m24Ctx.Y 5 ≤ m24Ctx.Y 1 := (hle (by norm_num) (by norm_num)).mpr (by decide)
+        have h51 : (m24Ctx m24Lat_of_cert).Y 5 ≤ (m24Ctx m24Lat_of_cert).Y 1 := (hle (by norm_num) (by norm_num)).mpr (by decide)
         have hm := (map_le_iff_of_fix hY1).mpr h51
         rw [h10] at hm
         have := (hle (by norm_num) (by norm_num)).mp hm
         revert this
         decide
       · exfalso
-        have h51 : m24Ctx.Y 5 ≤ m24Ctx.Y 1 := (hle (by norm_num) (by norm_num)).mpr (by decide)
+        have h51 : (m24Ctx m24Lat_of_cert).Y 5 ≤ (m24Ctx m24Lat_of_cert).Y 1 := (hle (by norm_num) (by norm_num)).mpr (by decide)
         have hm := (map_le_iff_of_fix hY1).mpr h51
         rw [h12] at hm
         have := (hle (by norm_num) (by norm_num)).mp hm
@@ -160,15 +160,15 @@ theorem hasSolvInvPair_M24 : HasSolvInvPair ↥CFSG.Blueprint.NativeSporadic.M24
       rcases m24_idx9 (hSmap 12) ((hcmap 12).trans (hc9 12 (Or.inr (Or.inr rfl)))) with
         h5 | h10 | h12
       · exfalso
-        have h122 : m24Ctx.Y 12 ≤ m24Ctx.Y 2 := (hle (by norm_num) (by norm_num)).mpr (by decide)
+        have h122 : (m24Ctx m24Lat_of_cert).Y 12 ≤ (m24Ctx m24Lat_of_cert).Y 2 := (hle (by norm_num) (by norm_num)).mpr (by decide)
         have hm := (map_le_iff_of_fix hY2).mpr h122
         rw [h5] at hm
         have := (hle (by norm_num) (by norm_num)).mp hm
         revert this
         decide
       · exfalso
-        have h103 : m24Ctx.Y 10 ≤ m24Ctx.Y 3 := (hle (by norm_num) (by norm_num)).mpr (by decide)
-        have hm : (m24Ctx.Y 12).map α.toMonoidHom ≤ m24Ctx.Y 3 := by
+        have h103 : (m24Ctx m24Lat_of_cert).Y 10 ≤ (m24Ctx m24Lat_of_cert).Y 3 := (hle (by norm_num) (by norm_num)).mpr (by decide)
+        have hm : ((m24Ctx m24Lat_of_cert).Y 12).map α.toMonoidHom ≤ (m24Ctx m24Lat_of_cert).Y 3 := by
           rw [h10]
           exact h103
         have := (hle (by norm_num) (by norm_num)).mp ((map_le_iff_of_fix hY3).mp hm)

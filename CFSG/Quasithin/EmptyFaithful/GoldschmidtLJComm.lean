@@ -33,7 +33,7 @@ theorem mem_of_perfect_central {P : Type*} [Group P] (hP : commutator P = ⊤) (
               QuotientGroup.mk (c x) = QuotientGroup.mk (c y) * QuotientGroup.mk (c x) := by
               rw [this]; group
           _ = _ := (Subgroup.mem_center_iff.mp (hz x) (QuotientGroup.mk (c y))) }
-  have hker : commutator P ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro x
   have hx : x ∈ φ.ker := hker (by rw [hP]; trivial)
   have h2 : (QuotientGroup.mk (c x) : P ⧸ N) = 1 :=

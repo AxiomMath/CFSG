@@ -47,7 +47,7 @@ theorem four_le_finrank_of_inverting [IsAlgClosed F] [FiniteDimensional F W] (ρ
   have hχe₀ : χ ⟨e₀, he₀⟩ ≠ 1 := by
     intro h
     apply hTw
-    rw [LinearMap.sub_apply, Module.End.one_apply, hw ⟨e₀, he₀⟩, h, one_smul, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hw ⟨e₀, he₀⟩, h, one_smul, sub_self]
   have hcardodd : Odd (Nat.card E) := by
     by_contra h
     have h2 : 2 ∣ Nat.card E := by
@@ -112,12 +112,12 @@ theorem four_le_finrank_of_inverting [IsAlgClosed F] [FiniteDimensional F W] (ρ
       congr 1
       group
     have h2 : ρ (g * (a : G) * g⁻¹) v = h (c a) • v := hv (c a)
-    rw [← Module.End.mul_apply, h1, Module.End.mul_apply, h2, map_smul]
+    rw [← mul_apply_eq_comp, h1, mul_apply_eq_comp, h2, map_smul]
   have hρg : ∀ v : W, v ≠ 0 → ρ g⁻¹ v ≠ 0 := by
     intro v hv h
     apply hv
     have h1 : ρ g (ρ g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [← h1, h, map_zero]
   let v : Fin 4 → W := ![w, ρ g⁻¹ w, ρ g⁻¹ (ρ g⁻¹ w), ρ g⁻¹ (ρ g⁻¹ (ρ g⁻¹ w))]
   have hv0 : ∀ i, v i ≠ 0 := by

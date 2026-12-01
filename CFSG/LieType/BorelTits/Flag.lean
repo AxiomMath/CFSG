@@ -21,9 +21,9 @@ variable {H : Type w} [Group H] (ρ : H →* Module.End K V)
   mul_mem' := by
     intro g h hg hh k v hv
     refine ⟨?_, ?_⟩
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact (hg k _ (hh k v hv).1).1
-    · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact (hh k _ (hg k v hv).2).2
   inv_mem' := by
     intro h hh k v hv
@@ -51,7 +51,7 @@ theorem flagStab_apply_mem {F : ℕ → Submodule K V} {h : H} (hh : h ∈ flagS
     intro k v hv
     have h1 : ρ h v ∈ F (k + 1) := flagStab_apply_mem ρ hh hv
     have : ρ (g * h) v - v = (ρ g (ρ h v) - ρ h v) + (ρ h v - v) := by
-      rw [map_mul, Module.End.mul_apply]; abel
+      rw [map_mul, mul_apply_eq_comp]; abel
     rw [this]
     exact add_mem (hg' k _ h1) (hh' k v hv)
   inv_mem' := by
@@ -61,7 +61,7 @@ theorem flagStab_apply_mem {F : ℕ → Submodule K V} {h : H} (hh : h ∈ flagS
     have hw : ρ h⁻¹ v ∈ F (k + 1) := (hh (k + 1) v hv).2
     have key := hh' k _ hw
     have : ρ h (ρ h⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [this] at key
     have := neg_mem key
     simpa using this
@@ -83,9 +83,9 @@ theorem flagStab_le_normalizer_flagKernel (F : ℕ → Submodule K V) :
     have hin := hh.2 k _ hw
     have hs' : ρ s (ρ h (ρ s⁻¹ v) - ρ s⁻¹ v) ∈ F k := flagStab_apply_mem ρ hs hin
     have : ρ (s * h * s⁻¹) v - v = ρ s (ρ h (ρ s⁻¹ v) - ρ s⁻¹ v) := by
-      rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-        ← Module.End.mul_apply (ρ s) (ρ s⁻¹), ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+      rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp (ρ s) (ρ s⁻¹), ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
     rw [this]
     exact hs'
   intro s hs
@@ -104,7 +104,7 @@ theorem pow_sub_one_mem {F : ℕ → Submodule K V} {h : H} (hh : h ∈ flagKern
   | zero => intro j v hv; simpa using hv
   | succ i ih =>
     intro j v hv
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     apply ih j
     have := hh.2 (j + i) v (by simpa [Nat.add_assoc] using hv)
     simpa using this
@@ -217,9 +217,9 @@ theorem normalizer_le_flagStab_fixFlag (R : Subgroup H) :
       have hin := hv _ hg'
       have := ih h hh _ hin
       convert this using 1
-      simp only [map_sub, map_mul, Module.End.mul_apply]
-      rw [← Module.End.mul_apply (ρ h) (ρ h⁻¹), ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+      simp only [map_sub, map_mul, mul_apply_eq_comp]
+      rw [← mul_apply_eq_comp (ρ h) (ρ h⁻¹), ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
   intro h hh k v hv
   exact ⟨key k h hh v hv, key k h⁻¹ (inv_mem hh) v hv⟩
 

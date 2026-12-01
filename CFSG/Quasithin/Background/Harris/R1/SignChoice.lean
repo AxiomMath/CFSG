@@ -122,7 +122,7 @@ omit [DecidableEq Ω] in
 theorem sum_dsig_eq_zero (hz : z ∈ Zs) (hz1 : z ≠ 1) (hσ : IsSignChoice C z σ) (k : ↥K1) :
     ∑ ω, dsig C σ ⟨(k : G), Subgroup.mem_sup_left k.2⟩ ω = 0 := by
   have : Group.IsPerfect ↥K1 := A36A.isPerfect_of_mem_cComp C.h.cComp_mem
-  have hker := Abelianization.commutator_subset_ker (epsHom C hz hz1 hσ)
+  have hker := Group.Abelianization.commutator_le_ker (epsHom C hz hz1 hσ)
   rw [Group.IsPerfect.commutator_eq_top] at hker
   have h := hker (Subgroup.mem_top k)
   have h' : Multiplicative.ofAdd (∑ ω, dsig C σ ⟨(k : G), Subgroup.mem_sup_left k.2⟩ ω) = 1 :=

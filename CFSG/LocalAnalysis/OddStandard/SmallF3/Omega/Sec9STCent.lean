@@ -25,12 +25,12 @@ private theorem commSp_simAct [FiniteDimensional (ZMod 3) V] (γ : simGroup Q) (
   · rintro ⟨m, hm⟩
     refine ⟨(t : V ≃ₗ[ZMod 3] V) ((γ : V ≃ₗ[ZMod 3] V).symm m) -
       (γ : V ≃ₗ[ZMod 3] V).symm m, sub_mem_commSpace (t : V ≃ₗ[ZMod 3] V) _, ?_⟩
-    simpa only [map_sub, coe_simAct, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    simpa only [map_sub, coe_simAct, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.apply_symm_apply, LinearEquiv.coe_coe] using hm
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
     refine ⟨(γ : V ≃ₗ[ZMod 3] V) v, ?_⟩
-    simp only [coe_simAct, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    simp only [coe_simAct, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply, map_sub, LinearEquiv.coe_coe]
 
 private theorem invDim_simAct (γ : simGroup Q) (t : OGroup Q) :

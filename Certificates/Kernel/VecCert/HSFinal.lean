@@ -13,8 +13,8 @@ namespace CertificateChecks.KernelVec.HS
 
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
 
-theorem gens : TauCeti.Sporadic.hsPresentation.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.hsPresentation_generatorNames]
+theorem gens : TauCeti.Sporadic.hsPresentation.generatorCount = 2 :=
+  TauCeti.Sporadic.hsPresentation_generatorCount
 
 theorem card_J_le :
     Nat.card (J CFSG.Sporadic.HS.Native.hsData) ≤ CFSG.Sporadic.HS.Native.hsData.orbSizes.prod := by

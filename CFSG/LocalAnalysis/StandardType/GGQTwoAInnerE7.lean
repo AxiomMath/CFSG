@@ -482,7 +482,7 @@ private noncomputable def ggQ2xE7_K : Subgroup (GGBCV 8 ≃ₗ[ZMod 3] GGBCV 8) 
     · rw [show (↑(g * h) : GGBCV 8 →ₗ[ZMod 3] GGBCV 8) =
           (↑g : GGBCV 8 →ₗ[ZMod 3] GGBCV 8).comp (↑h : GGBCV 8 →ₗ[ZMod 3] GGBCV 8) from rfl,
         Submodule.map_comp, hh.1, hg.1]
-    · rw [LinearEquiv.mul_apply, hh.2, hg.2]
+    · rw [mul_apply_eq_comp, hh.2, hg.2]
   inv_mem' := fun {g} hg => by
     refine ⟨?_, ?_⟩
     · have h := congrArg (Submodule.map (↑(g⁻¹) : GGBCV 8 →ₗ[ZMod 3] GGBCV 8)) hg.1
@@ -625,7 +625,7 @@ private lemma ggQ2xE7_conj_refl (b : GGBCV 8 ≃ₗ[ZMod 3] GGBCV 8)
   have hbv : (b c) ⬝ᵥ v = c ⬝ᵥ (b.symm v) := by
     conv_lhs => rw [← LinearEquiv.apply_symm_apply b v]
     rw [hb c (b.symm v)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xE7_refl_apply, ggQ2xE7_refl_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xE7_refl_apply, ggQ2xE7_refl_apply,
     map_add, map_smul, LinearEquiv.apply_symm_apply]
   rw [hbc, hbv]
 
@@ -637,7 +637,7 @@ private lemma ggQ2xE7_reflGp_isometry :
     exact ggQ2xE7_refl_isometry c hcc
   · intro x y; rfl
   · intro a b _ _ iha ihb x y
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb]
   · intro a _ iha x y
     have h := iha (a⁻¹ x) (a⁻¹ y)
     rw [show a (a⁻¹ x) = x from by simp [LinearEquiv.coe_inv],
@@ -691,7 +691,7 @@ private lemma ggQ2xE7_foldl_eq_wordProd (js : List (Fin 7)) (v : ggQ2xE7_D.V) :
     show js.foldl (fun v j => ggQ2xE7_D.simpleRefl (ggQ2xE7_idx j) v)
         (ggQ2xE7_D.simpleRefl (ggQ2xE7_idx j) v) =
       (ggQ2xE7_wordProd js * ggQ2xE7_D.simpleRefl (ggQ2xE7_idx j)) v
-    rw [ih, LinearEquiv.mul_apply]
+    rw [ih, mul_apply_eq_comp]
 
 private noncomputable def ggQ2xE7_evalH : List (Fin 7) → ggQ2xE7_D.V
   | [] => 0
@@ -757,7 +757,7 @@ private lemma ggQ2xE7_weyl_image_TH (w : ggQ2xE7_D.V ≃ₗ[ZMod 3] ggQ2xE7_D.V)
     rw [show (a * b) '' ggQ2xE7_TH = a '' (b '' ggQ2xE7_TH) by
       ext x; constructor
       · rintro ⟨u, hu, rfl⟩; exact ⟨b u, ⟨u, hu, rfl⟩, rfl⟩
-      · rintro ⟨u, ⟨z, hz, rfl⟩, rfl⟩; exact ⟨z, hz, by simp [LinearEquiv.mul_apply]⟩]
+      · rintro ⟨u, ⟨z, hz, rfl⟩, rfl⟩; exact ⟨z, hz, by simp [mul_apply_eq_comp]⟩]
     rw [ihb, iha]
   · intro a _ iha
     refine le_antisymm ?_ ?_
@@ -888,7 +888,7 @@ private lemma ggQ2xE7_weyl_isometry :
     hgen (fun x y => rfl)
     (fun a b _ _ iha ihb => by
       intro x y
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, iha, ihb])
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, iha, ihb])
     (fun a _ iha => by
       intro x y
       have h := iha (a⁻¹ x) (a⁻¹ y)
@@ -1059,7 +1059,7 @@ private lemma ggQ2xE7_refl_mem_T (c : GGBCV 8) (hcT : c ∈ ggQ2xE7_T)
     rwa [hw'] at hmem
   have hval : ggQ2xE7_val (w (ggQ2xE7_D.simpleRefl k (w.symm x))) = ggBCRefl c hc v := by
     have e1 : w (ggQ2xE7_D.simpleRefl k (w.symm x)) = (w * ggQ2xE7_D.simpleRefl k * w.symm) x := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [e1, hconj, ggQ2xE7_resHomD_refl_apply (ggQ2xE7_val (w (ggQ2xE7_D.coroot k)))
       (ggQ2xE7_orbit_mem_T w hw k) hc']
     rw [hxv]
@@ -1086,7 +1086,7 @@ private lemma ggQ2xE7_reflGp_image_T :
   · intro a b _ _ iha ihb
     rw [show (a * b) '' ggQ2xE7_T = a '' (b '' ggQ2xE7_T) from by
       rw [show (⇑(a * b) : GGBCV 8 → GGBCV 8) = (⇑a) ∘ (⇑b) from by
-        funext x; simp [LinearEquiv.mul_apply]]
+        funext x; simp [mul_apply_eq_comp]]
       exact Set.image_comp (⇑a) (⇑b) ggQ2xE7_T]
     rw [ihb, iha]
   · intro a _ iha

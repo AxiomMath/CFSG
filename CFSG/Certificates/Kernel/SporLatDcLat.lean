@@ -488,7 +488,7 @@ private theorem atom_prop_top {r : Rep} (hr : r ∈ P.recs) (hJ : r.cls = P.D.mw
 private theorem atom_prop_aux : ∀ (ρ : ℕ) (r : Rep), r ∈ P.recs → r.rank = ρ → AtomProp P r := by
   intro ρ
   induction ρ using Nat.strong_induction_on with
-  | h ρ ih =>
+  | ind ρ ih =>
     intro r hr hρ
     have hrOK := mem_recs_repOK P hr
     have hatom : atomR P.C P.D r = true := by
@@ -500,7 +500,7 @@ private theorem atom_prop_aux : ∀ (ρ : ℕ) (r : Rep), r ∈ P.recs → r.ran
     cases hcls : Nat.blt r.cls P.D.mw.length with
     | true =>
       rw [hcls] at hatom
-      simp only [_root_.Bool.cond_true] at hatom
+      simp only [Bool.cond_true] at hatom
       cases hwits : r.wits with
       | nil => rw [hwits] at hatom; simp at hatom
       | cons x gs =>
@@ -699,7 +699,7 @@ private theorem joinOK_spec {e : Join} (h : joinOK P.C P.D e = true) :
   refine ⟨hjle, ?_⟩
   by_cases hlt : Nat.blt e.2.2.1 P.D.mw.length = true
   · left
-    rw [hlt, _root_.Bool.cond_true, Bool.and_eq_true, Bool.and_eq_true] at hrest
+    rw [hlt, Bool.cond_true, Bool.and_eq_true, Bool.and_eq_true] at hrest
     exact ⟨by rwa [Nat.blt_eq] at hlt, hrest.1.1, hrest.1.2, hrest.2⟩
   · right
     have hfl : Nat.blt e.2.2.1 P.D.mw.length = false := by

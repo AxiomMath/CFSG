@@ -233,14 +233,15 @@ private theorem zs_parabolic_le_normalizer_dsZi {G : Type} [Group G] {L1 L2 S : 
   have hle := zs_dsConjClosure_le_comap (Y := L1) (X := dsZ S) (g := g) hstep
   exact hle hx
 
-theorem leafZiStructure [DSLeaf LeafSylowS] [DSLeaf LeafRankBounds] : LeafZiStructure := by
+theorem leafZiStructure (hSylowS : DSLeaf LeafSylowS) (hRankBounds : DSLeaf LeafRankBounds) :
+    LeafZiStructure := by
   intro G _ _ L1 L2 S h
-  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s h.hyp).2.2
+  have hQS : pCoreOf 2 (L1 ⊔ bigB L1 L2 S) ≤ S := (sylow_s hSylowS h.hyp).2.2
   have hS2 : IsPGroup 2 S := h.hyp.hyp.h1.pgroup
   have hW : IsElemAbelian 2 (dsOmega1 (centerOf (dsQ L1 L2 S))) :=
     zs_omega1_centerOf_elemAbelian (dsQ L1 L2 S)
   exact ⟨zs_dsZ_ne_bot hS2 (zs_S_ne_bot h), dsZ_le_dsZi L1 S, zs_dsZi_le_W h hQS, hW,
-    (rank_bounds (G := G)).2 _ hW, zs_parabolic_le_normalizer_dsZi h,
+    (rank_bounds hRankBounds (G := G)).2 _ hW, zs_parabolic_le_normalizer_dsZi h,
     zs_parabolic_le_normalizer_W⟩
 
 end CFSG.GH74.QTGen4.DSGen4

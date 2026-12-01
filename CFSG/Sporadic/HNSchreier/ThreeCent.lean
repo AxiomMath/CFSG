@@ -447,11 +447,11 @@ theorem CJ_eq_map
     refine ⟨thetaJ ⟨x, hxH⟩, ?_, iotaA_theta _⟩
     show thetaJ ⟨x, hxH⟩ ∈ Subgroup.centralizer {thetaJ g}
     have hc : g * ⟨x, hxH⟩ = ⟨x, hxH⟩ * g := Subtype.ext (mem_CJ.1 hx)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc]
   · rintro ⟨σ, hσ, rfl⟩
-    rw [CJ, Subgroup.mem_centralizer_singleton_iff]
+    rw [CJ, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e : (g : JH) = iotaA (thetaJ g) := (iotaA_theta g).symm
-    rw [e, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hσ]
+    rw [e, ← map_mul, ← map_mul, (commute_iff_eq _ _).1 (Subgroup.mem_centralizer_singleton_iff.1 hσ)]
 
 theorem CJ_s1_eq :
     CJ (sJ 0) = (Subgroup.centralizer {tri012A}).map iotaA := by
@@ -571,7 +571,8 @@ theorem orbit_CJP_r2 :
 theorem card_centralizer_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (g : G) :
     Nat.card (Subgroup.centralizer {g}) = Nat.card (Subgroup.centralizer {e g}) := by
   refine Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
   rw [← map_mul, ← map_mul, e.injective.eq_iff]
 
@@ -579,10 +580,10 @@ theorem card_CH_eq {g : HJ} :
     Nat.card (CJ g ⊓ HJ : Subgroup JH) = Nat.card (Subgroup.centralizer {g}) := by
   refine Nat.card_congr
     { toFun := fun x => ⟨⟨x.1, (Subgroup.mem_inf.1 x.2).2⟩,
-        Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext
-          (mem_CJ.1 (Subgroup.mem_inf.1 x.2).1).symm)⟩
+        Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 (Subtype.ext
+          (mem_CJ.1 (Subgroup.mem_inf.1 x.2).1).symm))⟩
       invFun := fun x => ⟨x.1.1, Subgroup.mem_inf.2 ⟨mem_CJ.2
-          (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 x.2)).symm, x.1.2⟩⟩
+          (congrArg Subtype.val ((commute_iff_eq _ _).1 (Subgroup.mem_centralizer_singleton_iff.1 x.2))).symm, x.1.2⟩⟩
       left_inv := fun x => rfl
       right_inv := fun x => rfl }
 
@@ -600,12 +601,12 @@ theorem CH_eq_map
     refine ⟨thetaJ ⟨x, hxH⟩, ?_, iotaA_theta _⟩
     show thetaJ ⟨x, hxH⟩ ∈ Subgroup.centralizer {thetaJ g}
     have hc : g * ⟨x, hxH⟩ = ⟨x, hxH⟩ * g := Subtype.ext (mem_CJ.1 hxC)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc]
   · rintro ⟨σ, hσ, rfl⟩
     refine Subgroup.mem_inf.2 ⟨?_, (thetaJ.symm σ).2⟩
-    rw [CJ, Subgroup.mem_centralizer_singleton_iff]
+    rw [CJ, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have e : (g : JH) = iotaA (thetaJ g) := (iotaA_theta g).symm
-    rw [e, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hσ]
+    rw [e, ← map_mul, ← map_mul, (commute_iff_eq _ _).1 (Subgroup.mem_centralizer_singleton_iff.1 hσ)]
 
 theorem tri3A_mem :
     tri 0 1 2 * tri 3 4 5 * tri 6 7 8 ∈ alternatingGroup (Fin 12) := by

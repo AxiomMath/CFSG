@@ -88,7 +88,7 @@ noncomputable def torusMap (Q : QuadraticForm K V) (e f w₀ w₁ : V) (b : K) :
 theorem TwoPairs.torusMap_e [CharP K 2] (h : TwoPairs Q e f w₀ w₁) {b : K} (hb : b ≠ 0) :
     torusMap Q e f w₀ w₁ b e = b • e := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  simp only [torusMap, LinearEquiv.mul_apply, map_add, map_smul, h.X_e, h.X_w₁, h.Y_e, h.Y_w₁]
+  simp only [torusMap, mul_apply_eq_comp, map_add, map_smul, h.X_e, h.X_w₁, h.Y_e, h.Y_w₁]
   match_scalars
   · rw [inv_mul_cancel₀ hb]
     linear_combination (2 + b) * h2
@@ -98,7 +98,7 @@ theorem TwoPairs.torusMap_e [CharP K 2] (h : TwoPairs Q e f w₀ w₁) {b : K} (
 theorem TwoPairs.torusMap_w₀ [CharP K 2] (h : TwoPairs Q e f w₀ w₁) {b : K} (hb : b ≠ 0) :
     torusMap Q e f w₀ w₁ b w₀ = b • w₀ := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  simp only [torusMap, LinearEquiv.mul_apply, map_smul, map_sub, h.X_f, h.X_w₀,
+  simp only [torusMap, mul_apply_eq_comp, map_smul, map_sub, h.X_f, h.X_w₀,
     h.Y_f, h.Y_w₀]
   match_scalars
   · linear_combination (b + 2) * (inv_mul_cancel₀ hb) + (2 + b) * h2

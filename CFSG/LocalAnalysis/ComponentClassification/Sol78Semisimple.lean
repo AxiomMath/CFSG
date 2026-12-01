@@ -65,10 +65,13 @@ theorem layer_eq_top_of_normal_of_perfect {Q : Type*} [Group Q] [Finite Q] (hQ :
         refine sup_le ?_ ?_
         · rintro _ ⟨s, hs, rfl⟩
           rw [mem_centralizer_singleton_iff]
+          show π s * π x = π x * π s
           have h1 : π s = 1 := (QuotientGroup.eq_one_iff s).mpr hs
           rw [h1, one_mul, mul_one]
         · rintro _ ⟨u, hu, rfl⟩
-          rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+          rw [mem_centralizer_singleton_iff]
+          show π u * π x = π x * π u
+          rw [← map_mul, ← map_mul]
           congr 1
           exact (mem_centralizer_iff.mp (hTN hu) x hx).symm
       exact mem_centralizer_singleton_iff.mp (hle hq)

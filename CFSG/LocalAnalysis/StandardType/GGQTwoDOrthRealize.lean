@@ -85,7 +85,7 @@ theorem OrthFrameCore.exists_realize {G : Type} [Group G] {p : ℕ} [Fact p.Prim
         intro x
         funext j
         rw [hPinv]
-        simp only [LinearEquiv.mul_apply, LinearEquiv.funCongrLeft_apply,
+        simp only [mul_apply_eq_comp, LinearEquiv.funCongrLeft_apply,
           LinearMap.funLeft_apply, diagHom_apply, Function.comp_apply,
           Equiv.apply_symm_apply]
       refine ⟨LinearEquiv.funCongrLeft Φ.F (GaloisField 2 2) s.symm, ?_, ?_⟩
@@ -110,10 +110,10 @@ theorem OrthFrameCore.exists_realize {G : Type} [Group G] {p : ℕ} [Fact p.Prim
         intro x
         funext j
         by_cases hj : j = i
-        · simp only [LinearEquiv.mul_apply, diagHom_apply, tauAt_apply, hj,
+        · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply, hj,
             Function.update_self, ite_true, map_mul, E.isUnitary.invol,
             pmor_sigma_eq_inv]
-        · simp only [LinearEquiv.mul_apply, diagHom_apply, tauAt_apply,
+        · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply,
             Function.update_of_ne hj, ite_eq_right hj]
       refine ⟨tauAt E i, tauAt_mem_orthogonalGroup E i, fun f => ?_⟩
       dsimp only [D]
@@ -152,7 +152,7 @@ theorem OrthFrameCore.exists_realize {G : Type} [Group G] {p : ℕ} [Fact p.Prim
     apply LinearEquiv.ext
     intro v
     apply χ.injective
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hχμ, hχτ f (μ⁻¹ v), hχμinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hχμ, hχτ f (μ⁻¹ v), hχμinv]
     change (M * D f * M⁻¹) (χ v) = χ (Φ.Δ.τ (w f) v)
     rw [hMD f]
     dsimp only [D]

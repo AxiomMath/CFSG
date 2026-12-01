@@ -247,7 +247,7 @@ theorem grGL_uGL (a b c : F4) : grGL (uGL a b c) = uGL c (a * c + b) a := by
   rw [grGL_apply, coe_grU, grM, coe_uGL_inv, coe_uGL]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [w0, um, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul, dotProduct]
+    simp [w0, um, Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecHead, Matrix.vecTail]
 
 theorem frobGL_mem_U {g : GL (Fin 3) F4} (hg : g ∈ U) : frobGL g ∈ U := by
   obtain ⟨a, b, c, rfl⟩ := hg

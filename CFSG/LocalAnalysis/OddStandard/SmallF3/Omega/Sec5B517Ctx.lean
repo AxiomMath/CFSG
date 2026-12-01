@@ -111,6 +111,7 @@ theorem sec5b517_normalizer_le (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r 
   · exact absurd h1 hw1
   · rw [Subgroup.mem_centralizer_singleton_iff]
     have h2 := congrArg (fun y => y * n) hz
+    show n * z = z * n
     simpa [mul_assoc] using h2
 
 theorem sec5b517_delta_mem_Q (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K₁ K₂ h)

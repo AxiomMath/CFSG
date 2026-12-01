@@ -33,7 +33,7 @@ private lemma zstqb_reflect_mul_apply {Q : QuadraticForm (ZMod p) U} {a b x : U}
       CFSG.ClassicalGroups.Orthogonal.reflect Q b) x =
       x - (QuadraticMap.polar Q a x / Q a) • a -
         (QuadraticMap.polar Q b x / Q b) • b := by
-  rw [LinearEquiv.mul_apply, CFSG.ClassicalGroups.Orthogonal.reflect_apply hb,
+  rw [mul_apply_eq_comp, CFSG.ClassicalGroups.Orthogonal.reflect_apply hb,
     CFSG.ClassicalGroups.Orthogonal.reflect_apply ha,
     QuadraticMap.polar_sub_right, CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
     hab, mul_zero, sub_zero]
@@ -198,7 +198,7 @@ private lemma zstqb_forbidden_pair_prod {Q : QuadraticForm (ZMod p) U} {n : ℕ}
         CFSG.ClassicalGroups.Orthogonal.reflect Q b0 := by
   refine e.ext' fun k => ?_
   by_cases hki : k = i
-  · rw [hki, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [hki, mul_apply_eq_comp, mul_apply_eq_comp]
     have hji : CFSG.ClassicalGroups.Orthogonal.reflect Q (e j) (e i) = e i :=
       CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero (by
         rw [← QuadraticMap.polarBilin_apply_apply]; exact horth j i (Ne.symm hij))
@@ -209,7 +209,7 @@ private lemma zstqb_forbidden_pair_prod {Q : QuadraticForm (ZMod p) U} {n : ℕ}
     rw [zstqb_reflect_self hQa_ne, hab0]
     module
   · by_cases hkj : k = j
-    · rw [hkj, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    · rw [hkj, mul_apply_eq_comp, mul_apply_eq_comp]
       have hij' : CFSG.ClassicalGroups.Orthogonal.reflect Q (e i) (e j) = e j :=
         CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero (by
           rw [← QuadraticMap.polarBilin_apply_apply]; exact horth i j hij)
@@ -219,7 +219,7 @@ private lemma zstqb_forbidden_pair_prod {Q : QuadraticForm (ZMod p) U} {n : ℕ}
       simp only [map_neg]
       rw [zstqb_reflect_self hQa_ne, hab0]
       module
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp]
       have hkj' : CFSG.ClassicalGroups.Orthogonal.reflect Q (e j) (e k) = e k :=
         CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero (by
           rw [← QuadraticMap.polarBilin_apply_apply]; exact horth j k (Ne.symm hkj))
@@ -351,7 +351,7 @@ private lemma zstqbGen_neg {n : ℕ} {Q : QuadraticForm (ZMod p) U} {c : ZMod p}
       CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero (by
         rw [← QuadraticMap.polarBilin_apply_apply]
         exact horth (partner i) i (hpartner_ne i hi))
-    rw [LinearEquiv.mul_apply, hpi, zstqb_reflect_self (hQne i)]
+    rw [mul_apply_eq_comp, hpi, zstqb_reflect_self (hQne i)]
 
 private lemma zstqb_coprime_card (hp : p ≠ 2) {n : ℕ}
     {e : Module.Basis (Fin n) (ZMod p) U} {D : Subgroup (U ≃ₗ[ZMod p] U)}

@@ -55,12 +55,12 @@ theorem eq_of_mem_summandUnitarySet_of_finrank_eq_two [FiniteDimensional E V]
     have hrr : (unitaryOp z).restrict hzA * (unitaryOp z).restrict hzA = 1 :=
       LinearMap.ext fun a => Subtype.ext (by
         change unitaryOp z (unitaryOp z a) = a
-        rw [← Module.End.mul_apply, hzz, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, hzz, one_apply_eq_self])
     rcases end_eq_one_or_neg_one htwo hA2 hrr hdet with h1 | h1
     · exfalso
       refine hz1 (eq_of_isCompl hAW (fun a ha => ?_) fun w hw => ?_)
       · have h2 := congrArg (fun φ : Module.End E A => (φ ⟨a, ha⟩ : V)) h1
-        simp only [LinearMap.restrict_apply, Module.End.one_apply] at h2
+        simp only [LinearMap.restrict_apply, one_apply_eq_self] at h2
         exact h2
       · rw [hzW w hw]
         rfl
@@ -258,13 +258,13 @@ theorem odd_projective_unitary_commuting_universal_pair_exclusion (h : UnitaryFi
     obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
     have hcw := LinearMap.congr_fun hc w
     change unitaryOp S w = _ at hcw
-    rw [hSW w hw, LinearMap.smul_apply, Module.End.one_apply] at hcw
+    rw [hSW w hw, LinearMap.smul_apply, one_apply_eq_self] at hcw
     have hc1 : c = 1 := by
       have h3 : (c - 1) • w = 0 := by rw [sub_smul, ← hcw, one_smul, sub_self]
       exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right hw0)
     have hcb := LinearMap.congr_fun hc (b i₀ : V)
     change unitaryOp S (b i₀) = _ at hcb
-    rw [hS0, LinearMap.smul_apply, Module.End.one_apply, hc1, one_smul] at hcb
+    rw [hS0, LinearMap.smul_apply, one_apply_eq_self, hc1, one_smul] at hcb
     exact hb0 i₀ (hneg _ hcb)
   have hC₂ := h₂ s hsB₁ (orderOf_eq_prime hs2 hs1)
   have hBcomp₂ := (isComponentOf_iff_isComponent_subgroupOf hC₂.1).1 hC₂
@@ -283,22 +283,22 @@ theorem odd_projective_unitary_commuting_universal_pair_exclusion (h : UnitaryFi
   have hb2A' : (b i₂ : V) ∈ A' := by
     rcases hA'W' with ⟨rfl, -⟩ | ⟨rfl, -⟩
     · have h1 := LinearMap.mem_ker.1 ha
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hSa, sub_eq_zero]
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hSa, sub_eq_zero]
         at h1
       have hl1 : l' = 1 := by
         have h3 : (1 - l') • a = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
         exact (sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right ha0)).symm
       refine LinearMap.mem_ker.2 ?_
-      rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, hS2b, hl1, one_smul,
+      rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, hS2b, hl1, one_smul,
         sub_self]
     · have h1 := LinearMap.mem_ker.1 ha
-      rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, hSa] at h1
+      rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, hSa] at h1
       have hl1 : l' = -1 := by
         have h3 : (1 + l') • a = 0 := by rw [add_smul, one_smul, h1]
         rw [← sub_eq_zero, sub_neg_eq_add, add_comm]
         exact (smul_eq_zero.1 h3).resolve_right ha0
       refine LinearMap.mem_ker.2 ?_
-      rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, hS2b, hl1,
+      rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, hS2b, hl1,
         neg_one_smul, add_neg_cancel]
   apply hb0 i₂
   apply hneg

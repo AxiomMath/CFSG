@@ -108,7 +108,7 @@ theorem ggWNormConcl_of_symmetric_fixedFree {p d : ℕ} [Fact p.Prime]
         obtain ⟨i, rfl⟩ := hw
         rw [hlin, hv, zero_smul, sub_zero]
       | one => simp
-      | mul a b _ _ ha hb => rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+      | mul a b _ _ ha hb => rw [map_mul, mul_apply_eq_comp, hb, ha]
       | inv a _ ha =>
         apply (ggLin (p := p) ι a).injective
         rw [map_inv]
@@ -133,7 +133,7 @@ theorem ggWNormConcl_of_symmetric_fixedFree {p d : ℕ} [Fact p.Prime]
       ggLin (p := p) ι f v - α i (ggLin (p := p) ι f v) • h i
     have hi : φ i ∈ ρ.range := by rw [hgen]; exact Subgroup.subset_closure ⟨i, rfl⟩
     have he := congrArg (fun g : MulAut ↥A => ggLin (p := p) ι g v) (hf _ hi)
-    simpa only [map_mul, LinearEquiv.mul_apply, hlin] using he
+    simpa only [map_mul, mul_apply_eq_comp, hlin] using he
   exact ggWNormConcl_of_centerless ι φ h α hgen hZ
     (normInducesInner_of_symmetric_reflections hp2 hd ι ρ hρ hsw) hscalar hs
 

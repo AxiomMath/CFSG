@@ -60,7 +60,7 @@ theorem ker_sub_one_of_toMatrix_eq_diagSignMat (hp : p ≠ 2) {n : ℕ}
     have happ := apply_basis_of_toMatrix_eq_diagonal f
       (d := fun j => if j = i then -1 else 1) (by simpa [diagSignMat] using ht) j
     have htj : (↑t : U →ₗ[ZMod p] U) (f j) = t (f j) := rfl
-    rw [htj, happ, LinearMap.sub_apply, LinearMap.smulRight_apply, Module.End.one_apply,
+    rw [htj, happ, LinearMap.sub_apply, LinearMap.smulRight_apply, one_apply_eq_self,
       Module.Basis.coord_apply, Module.Basis.repr_self]
     by_cases hj : j = i
     · subst hj
@@ -69,7 +69,7 @@ theorem ker_sub_one_of_toMatrix_eq_diagSignMat (hp : p ≠ 2) {n : ℕ}
     · simp [hj]
   ext v
   rw [LinearMap.mem_ker, LinearMap.mem_ker, ht_eq]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.smulRight_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.smulRight_apply]
   have hsimp : v - (f.coord i) v • ((2 : ZMod p) • f i) - v =
       -((f.coord i) v • ((2 : ZMod p) • f i)) := by abel
   rw [hsimp, neg_eq_zero, smul_eq_zero]
@@ -401,16 +401,16 @@ theorem coord_smul_mem_of_signChange (hp : p ≠ 2) {n : ℕ} (f : Module.Basis 
     rw [hdj]
     by_cases hj : j = i
     · subst hj
-      rw [hd.1, LinearMap.sub_apply, LinearMap.smulRight_apply, Module.End.one_apply,
+      rw [hd.1, LinearMap.sub_apply, LinearMap.smulRight_apply, one_apply_eq_self,
         Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same, one_smul,
         two_smul]
       abel
-    · rw [hd.2 j hj, LinearMap.sub_apply, LinearMap.smulRight_apply, Module.End.one_apply,
+    · rw [hd.2 j hj, LinearMap.sub_apply, LinearMap.smulRight_apply, one_apply_eq_self,
         Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_of_ne (Ne.symm hj),
         zero_smul, sub_zero]
   have hdx : d x = x - (f.coord i x) • ((2 : ZMod p) • f i) := by
     rw [show d x = (d : U →ₗ[ZMod p] U) x from rfl, hd_eq, LinearMap.sub_apply,
-      Module.End.one_apply, LinearMap.smulRight_apply]
+      one_apply_eq_self, LinearMap.smulRight_apply]
   have hxsub : x - d x = (f.coord i x) • ((2 : ZMod p) • f i) := by
     rw [hdx]; abel
   have hthis : f.coord i x • f i = (2 : ZMod p)⁻¹ • (x - d x) := by
@@ -473,7 +473,7 @@ theorem movedSpace_of_toMatrix_eq_diagonal (hp : p ≠ 2) {n : ℕ}
       (if j ∈ I then (-2 : ZMod p) else 0) • f j := by
     intro j
     have happ := apply_basis_of_toMatrix_eq_diagonal f hz j
-    rw [LinearMap.sub_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, one_apply_eq_self,
       show (↑z : U →ₗ[ZMod p] U) (f j) = z (f j) from rfl, happ]
     by_cases hj : j ∈ I
     · rw [ite_eq_left hj, ite_eq_left hj, neg_smul, one_smul, neg_smul, two_smul]

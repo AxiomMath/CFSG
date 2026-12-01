@@ -58,7 +58,7 @@ theorem phiFun_add (c d : F4) : phiFun (c + d) = phiFun c + phiFun d := by
 theorem phiFun_mul (c d : F4) : phiFun (c * d) = phiFun c * phiFun d := by
   apply LinearMap.ext
   intro v
-  rw [phiFun_apply, Module.End.mul_apply, phiFun_apply, phiFun_apply, F4.mul_def]
+  rw [phiFun_apply, mul_apply_eq_comp, phiFun_apply, phiFun_apply, F4.mul_def]
   simp only [Jlin.map_add, Jlin.map_smul, Jlin_apply_apply, smul_add, smul_smul, add_smul]
   module
 

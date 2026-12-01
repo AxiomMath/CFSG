@@ -25,17 +25,18 @@ theorem prime_mod_six {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : p % 6 = 1 ∨ p 
 
 theorem padicValNat_three_sub_one_zero {X : ℕ} (hX : 1 ≤ X)
     (h : X % 9 = 2 ∨ X % 9 = 5 ∨ X % 9 = 8) : padicValNat 3 (X - 1) = 0 := by
-  apply padicValNat.eq_zero_of_not_dvd
-  omega
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd (by omega)
 
 theorem padicValNat_three_sub_one_one {X : ℕ} (hX : 1 ≤ X) (h : X % 9 = 4 ∨ X % 9 = 7) :
     padicValNat 3 (X - 1) = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hne : X - 1 ≠ 0 := by omega
-  have h1 : 1 ≤ padicValNat 3 (X - 1) :=
-    (padicValNat_dvd_iff_le hne).mp (by rw [pow_one]; omega)
-  have h2 : ¬ 2 ≤ padicValNat 3 (X - 1) := fun h2 => by
-    have := (padicValNat_dvd_iff_le hne).mpr h2
+  rw [Nat.padicValNat_def]
+  have h1 : 1 ≤ multiplicity 3 (X - 1) :=
+    (multiplicity_dvd_iff_le hne).mp (by rw [pow_one]; omega)
+  have h2 : ¬ 2 ≤ multiplicity 3 (X - 1) := fun h2 => by
+    have := (multiplicity_dvd_iff_le hne).mpr h2
     omega
   omega
 
@@ -66,8 +67,9 @@ theorem padicValNat_three_two_pow_mul_sub_one {p k : ℕ} (hp : p % 6 = 1 ∨ p 
 theorem padicValNat_three_prod {ι : Type*} (s : Finset ι) (f : ι → ℕ) (hf : ∀ i ∈ s, f i ≠ 0) :
     padicValNat 3 (∏ i ∈ s, f i) = ∑ i ∈ s, padicValNat 3 (f i) := by
   have h := Nat.factorization_prod hf
-  rw [← Nat.factorization_def _ Nat.prime_three, h, _root_.Finsupp.finsetSum_apply]
-  exact Finset.sum_congr rfl fun i _ => Nat.factorization_def _ Nat.prime_three
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.factorization_def (∏ i ∈ s, f i) Nat.prime_three, h, _root_.Finsupp.finsetSum_apply]
+  exact Finset.sum_congr rfl fun i _ => Nat.factorization_def (f i) Nat.prime_three
 
 theorem not_three_dvd_two_pow (m : ℕ) : ¬ 3 ∣ 2 ^ m := fun h => by
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
@@ -98,9 +100,9 @@ theorem padicValNat_three_prod_gl {p : ℕ} (hp : p % 6 = 1 ∨ p % 6 = 5) {a : 
       (a - (i : ℕ) + 1) % 2 := fun i => by
     have hi1 : 1 ≤ a - (i : ℕ) := by have := i.2; omega
     have hi5 : a - (i : ℕ) ≤ 5 := by omega
-    rw [padicValNat.mul (pow_ne_zero _ two_ne_zero) (hne1 i),
-      padicValNat.eq_zero_of_not_dvd (not_three_dvd_two_pow _), zero_add,
-      padicValNat_three_two_pow_mul_sub_one hp hi1 hi5]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) (hne1 i),
+      multiplicity_eq_zero_of_not_dvd (not_three_dvd_two_pow _), zero_add,
+      ← Nat.padicValNat_def, padicValNat_three_two_pow_mul_sub_one hp hi1 hi5]
   simp only [hterm]
   interval_cases a <;> simp [Fin.sum_univ_succ]
 

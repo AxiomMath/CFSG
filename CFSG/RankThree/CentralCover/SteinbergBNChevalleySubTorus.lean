@@ -113,7 +113,7 @@ theorem chevSubTorus_injective
     intro j
     have h := torusCoordHom_apply_rootVec_single (R := K)
       (chevTorusExp τ ζ hζ (.ofAdd (subTorusExp e (Multiplicative.toAdd a)))) (e j)
-    rw [ht, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+    rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
       rootVec_eq_single_of_isRoot (isRoot_single τ (e j))] at h
     have h' := congrArg (fun v : RootModule τ K =>
       v (Sum.inr ⟨Pi.single (e j) 1, isRoot_single τ (e j)⟩)) h

@@ -68,7 +68,7 @@ theorem eq_top_of_isPComponent_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
     subst hmap
     obtain ⟨-, hs, -⟩ := hK.1
     have : Subsingleton (↥(⊥ : Subgroup (X ⧸ pPrimeCore 2 X)) ⧸
-        center ↥(⊥ : Subgroup (X ⧸ pPrimeCore 2 X))) := inferInstance
+        center ↥(⊥ : Subgroup (X ⧸ pPrimeCore 2 X))) := Quotient.instSubsingletonQuotient _
     exact not_nontrivial_iff_subsingleton.mpr this hs.toNontrivial
   · exact h
 

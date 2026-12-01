@@ -77,7 +77,7 @@ private theorem rho_mem_supportedFixedDerived_aux1 (hM : IsMixedFrame Q p U ρ i
   · exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
       (orthDerived_le_orthogonalGroup (ρ k).2) v
   · have hv := congrFun (congrArg (fun e : V ≃ₗ[F] V => (e : V → V)) hcomm) v
-    simpa only [LinearEquiv.mul_apply] using hv
+    simpa only [mul_apply_eq_comp] using hv
 
 theorem rho_mem_supportedFixedDerived (hM : IsMixedFrame Q p U ρ i j A)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hdim : Module.finrank F V = 2 * l) (hl5 : 5 ≤ l)

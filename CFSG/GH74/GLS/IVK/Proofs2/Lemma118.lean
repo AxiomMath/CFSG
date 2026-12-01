@@ -336,7 +336,7 @@ theorem zpowers_le_xu [Finite K] (x k₀ : K) (h3 : orderOf k₀ = 3) (hc : k₀
     Subgroup.zpowers k₀ ≤ xu (MulAut.conj x) := by
   set C := fixedSubgroup K (MulAut.conj x) with hCdef
   have hmemC : ∀ g : K, g ∈ C ↔ g * x = x * g := fun g => by
-    rw [hCdef, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff]
+    rw [hCdef, fixedSubgroup_conj, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hMC : Subgroup.zpowers k₀ ≤ C := Subgroup.zpowers_le.mpr ((hmemC k₀).mpr hc)
   have hnorm : ((Subgroup.zpowers k₀).subgroupOf C).Normal := by
     refine ⟨fun n hn' g => ?_⟩
@@ -472,8 +472,8 @@ theorem xu_A7 [Finite K] (φ : K ≃* alternatingGroup (Fin 7)) (x : K) (hx : or
       have hk' : k * x = x * k := by
         rw [fixedSubgroup_conj] at hk
         exact Subgroup.mem_centralizer_singleton_iff.mp hk
-      exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hk']),
-        hψmem k⟩
+      exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr
+          (by rw [commute_iff_eq, ← map_mul, ← map_mul, hk']), hψmem k⟩
     · intro hs
       obtain ⟨hs1, hs2⟩ := Subgroup.mem_inf.mp hs
       have hψs : ψ (φ.symm ⟨s, hs2⟩) = s := by simp [hψx]

@@ -201,6 +201,7 @@ theorem wc_le_base {N M : Subgroup W3} (_hN : N.Normal) (hM : M.Normal)
   have hM9 : Nat.card M = 9 := le_antisymm (by rw [heq]; exact hC9) h9M
   have hgM : g ∈ M := by
     rw [heq, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl g
   have hcomm : M = ⁅(⊤ : Subgroup W3), (⊤ : Subgroup W3)⁆ :=
     CFSG.RankThree.PartTwo.KFacts.eq_commutator_of_normal_of_card_nine hM hM9
   rw [hcomm] at hgM

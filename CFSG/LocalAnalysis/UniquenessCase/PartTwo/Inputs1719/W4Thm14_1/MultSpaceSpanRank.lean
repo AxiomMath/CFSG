@@ -84,7 +84,7 @@ private theorem exists_equivariant_hom [Finite W] {L : Subgroup (MulAut W)} (hfi
           φ ⟨l (x : W), h⟩ = l (φ x) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro S hScard hSstab u huS huT
       by_cases hSbot : S = ⊥
       · subst S
@@ -185,7 +185,8 @@ private theorem exists_index_two_decomp [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
   have hA'rk : rk ↥A' = rk ↥A - 1 := by
     change padicValNat 2 (Nat.card ↥A') = padicValNat 2 (Nat.card ↥A) - 1
-    rw [hA'cardB, hBcard, hA2, padicValNat.prime_pow, padicValNat.prime_pow]
+    rw [hA'cardB, hBcard, hA2]
+    simp [Nat.padicValNat_def]
   have hidx_sub : (A'.subgroupOf A).index = 2 := by
     simpa [Subgroup.relIndex] using hA'rel
   obtain ⟨uA, huA'not, hcover⟩ :=
@@ -223,7 +224,7 @@ private theorem rk_iSup_map_le_aux [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       rk ↥(spanMap A) ≤ rk ↥J * rk ↥A := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro A hAcard hAle
       by_cases hAbot : A = ⊥
       · subst A

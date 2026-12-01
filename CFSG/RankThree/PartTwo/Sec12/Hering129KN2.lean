@@ -220,7 +220,7 @@ theorem slFactor_of_slPi {X : Type} [Group X] {U : Subgroup X} {π : Bool} {p f 
       φ u ∈ Sec4.slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {d} := by
     intro u hu
     refine Subgroup.mem_inf.mpr ⟨hφL u, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hφa, ← map_mul, ← map_mul, hu]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hφa, commute_iff_eq, ← map_mul, ← map_mul, hu]
   have hcommU : ∀ u v : U, u * a' = a' * u → v * a' = a' * v → u * v = v * u := by
     intro u v hu hv
     apply hφinj

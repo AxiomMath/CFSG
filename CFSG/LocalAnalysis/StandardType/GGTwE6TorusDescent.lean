@@ -53,7 +53,8 @@ theorem exists_gf4_algClosure {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     obtain ⟨n, hn, hy⟩ := TauCeti.exists_mem_frobeniusFixedSubfield L 2 y
     refine ⟨X ^ 2 ^ n - X, ?_, ?_⟩
     · change (X ^ 2 ^ n - X : (↥K)[X]) ≠ 0
-      exact FiniteField.X_pow_card_pow_sub_X_ne_zero (↥K) hn (by norm_num : 1 < 2)
+      exact X_pow_sub_X_ne_zero (R := ↥K) (n := 2 ^ n)
+        (Nat.one_lt_pow hn (by norm_num : 1 < 2))
     · rw [map_sub, map_pow, aeval_X, TauCeti.mem_frobeniusFixedSubfield.1 hy, sub_self]
   refine ⟨↥K, inferInstance, inferInstance, frobeniusEquiv ↥K 2, ?_, ?_, ?_⟩
   · change Nat.card ↥(TauCeti.frobeniusFixedSubfield L 2 2) = (2 ^ 1) ^ 2

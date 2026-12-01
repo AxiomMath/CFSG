@@ -167,7 +167,7 @@ theorem central_order_three_lifts_of_reflections
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
     (hperf : commutator L' = ⊤) (hA : IsElemAbelian 3 A)
     (hAI : ∀ a ∈ A, ∃ φ ∈ Set.range (conjAut d K), ∀ l : L', φ (ψ l) = ψ (a l))
-    [Fact (Nat.Prime 3)] {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
+    {Λ : Type} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (ι : Additive ↥A ≃+ V) (φ : Λ → MulAut ↥A) (h : Λ → V)
     (α : Λ → Module.Dual (ZMod 3) V) (hdiag : ∀ i, α i (h i) = 2)
     (hlin : ∀ i v, ggLin (p := 3) ι (φ i) v = v - α i v • h i)

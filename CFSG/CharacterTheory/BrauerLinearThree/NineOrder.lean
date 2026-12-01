@@ -149,9 +149,11 @@ theorem cube_dvd_card_of_centralizer_le [Finite G] [IsSimpleGroup G]
   have e1 : Nat.card (cT J) = Nat.card (Subgroup.centralizer ({J} : Set G)) := by
     rw [show cT J = Subgroup.centralizer ({J} : Set G) from centralizer_zpowers_eq J]
   rw [e1, hvc, card_centralizer_invJ₁_cT φ, hvd] at hineq
-  have h3f : 3 * f ≤ padicValNat p (Nat.card G) := by omega
+  have h3f : 3 * f ≤ multiplicity p (Nat.card G) := by
+    rw [← Nat.padicValNat_def]
+    omega
   rw [hF, ← pow_mul, mul_comm]
-  exact (padicValNat_dvd_iff_le Nat.card_pos.ne').mpr h3f
+  exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mpr h3f
 
 omit [Finite F] in
 include hZ hZodd in

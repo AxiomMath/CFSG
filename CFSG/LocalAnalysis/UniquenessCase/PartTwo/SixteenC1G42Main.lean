@@ -16,7 +16,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem s16c1G_rk_top (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Case167_1 D V₀ V hV L) : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 6 := by
   have h64 : (64 : ℕ) = 2 ^ 6 := by norm_num
-  rw [rk_top, rk, s16c1_card_of_natOmegaMinus hc.2.1, h64, padicValNat.prime_pow]
+  rw [rk_top, rk, s16c1_card_of_natOmegaMinus hc.2.1, h64, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem s16c1G_singular_of_not_cent_le {D : Data G} {V₀ V : Subgroup G}
     {hV : IsElemAbelian 2 V} {Q : Vtil V₀ V hV → ZMod 2}

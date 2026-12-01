@@ -144,23 +144,23 @@ private theorem ltrd3j6_dualPoly_cubic {K : Type} [Field K] (σ : K →+* K) {c 
     rw [Polynomial.coeff_reverse, Polynomial.natDegree_X_pow_sub_C]
     rcases (show n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ 4 ≤ n by omega) with
       rfl | rfl | rfl | rfl | h4
-    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, Polynomial.coeff_sub,
-        Polynomial.coeff_one, Polynomial.coeff_C]
-    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, Polynomial.coeff_sub,
+    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, 
+        Polynomial.coeff_C]
+    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, 
         Polynomial.coeff_one]
-    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, Polynomial.coeff_sub,
+    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, 
         Polynomial.coeff_one]
-    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, Polynomial.coeff_sub,
+    · simp [Polynomial.revAt_le, Polynomial.coeff_X_pow, 
         Polynomial.coeff_one, Polynomial.coeff_C]
     · rw [Polynomial.revAt_eq_self_of_lt (by omega)]
-      simp [Polynomial.coeff_X_pow, Polynomial.coeff_sub, Polynomial.coeff_one,
+      simp [Polynomial.coeff_X_pow, Polynomial.coeff_one,
         Polynomial.coeff_C, show n ≠ 0 by omega, show n ≠ 3 by omega]
   rw [dualPoly]
   have hmap : (X ^ 3 - C c).map σ = X ^ 3 - C (σ c) := by simp
   rw [hmap]
   rw [hrev]
   have hcoeff : (X ^ 3 - C c).coeff 0 = -c := by
-    simp [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C]
+    simp [Polynomial.coeff_X_pow, Polynomial.coeff_C]
   rw [hcoeff, map_neg, hσ]
   have h1 : (C ((-(c⁻¹))⁻¹) : K[X]) = -C c := by
     rw [inv_neg, inv_inv, map_neg]
@@ -547,7 +547,7 @@ theorem unitaryComponent_of_block (h : UnitaryPrimaryBlockContract) :
   have : Fact (Irreducible (a : K[X])) := ⟨irreducible_of_mem_primaryFactors a.2⟩
   have hnat : (a : K[X]).natDegree = 3 := by
     rw [hapoly]
-    exact natDegree_X_pow_sub_C
+    exact Polynomial.natDegree_X_pow_sub_C (n := 3) (a := (κ : K))
   have hE' : UnitaryFieldData 2 (3 * n) (AdjoinRoot (a : K[X])) := by
     have hE := hSDB.unitaryForm.choose
     rw [Nat.mul_comm 3 n, ← hnat]

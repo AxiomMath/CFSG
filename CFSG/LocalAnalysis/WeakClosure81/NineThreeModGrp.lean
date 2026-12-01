@@ -23,7 +23,7 @@ theorem nineThree_exists_rep {W W₀ L : Subgroup G} (hW : IsElemAbelian 2 W) (_
   classical
   let : CommGroup ↥W := @IsMulCommutative.instCommGroup _ _ hW.1
   let N : Subgroup ↥W := W₀.subgroupOf W
-  have : N.Normal := normal_of_isMulCommutative N
+  have : N.Normal := Subgroup.normal_of_isMulCommutative N
   let conjAut : ↥L → (↥W ≃* ↥W) := fun l =>
     { toFun := fun a =>
         ⟨(l : G) * a * (l : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (hLW l.2) a).mp a.2⟩

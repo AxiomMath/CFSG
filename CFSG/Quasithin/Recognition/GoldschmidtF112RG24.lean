@@ -43,16 +43,16 @@ theorem le_centralizer_of_perfect [Finite G] {L Z : Subgroup G} (hL : ⁅L, L⁆
   have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hL
   have hsolv : Group.IsSolvable (Equiv.Perm ↥Z) := Equiv.Perm.isSolvable hZ
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have htop : ∀ k, derivedSeries ↥L k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries ↥L k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [derivedSeries_succ, ih, ← commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
       exact Group.IsPerfect.commutator_eq_top
   intro ℓ hℓ
   have h1 : φ ⟨ℓ, hℓ⟩ = 1 := by
-    have := map_derivedSeries_le_derivedSeries φ n
+    have := Subgroup.map_derivedSeries_le_derivedSeries φ n
     rw [htop, hn] at this
     exact (Subgroup.mem_bot).mp (this ⟨⟨ℓ, hℓ⟩, Subgroup.mem_top _, rfl⟩)
   rw [Subgroup.mem_centralizer_iff]

@@ -94,8 +94,7 @@ theorem exists_complement_mod_central {G : Type*} [Group G] [Finite G]
       rw [map_mul]
       exact hyk
     have hconj : c⁻¹ * v * c ∈ V0 := by
-      have := Subgroup.Normal.conj_mem ‹V0.Normal› v hv c⁻¹
-      rwa [inv_inv] at this
+      exact Subgroup.Normal.conj_mem' ‹V0.Normal› v hv c
     refine Subgroup.mem_sup_of_normal_right.mpr ⟨c, hk, c⁻¹ * v * c * ((v * c)⁻¹ * x),
       V0.mul_mem hconj (hΔV hδ), ?_⟩
     group

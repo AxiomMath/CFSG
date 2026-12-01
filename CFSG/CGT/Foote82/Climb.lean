@@ -518,7 +518,7 @@ theorem ChiefHyp.img_kClosure_le_layerIn :
   rintro _ ⟨γ, hγ, l, hl, rfl⟩
   have hγΓ : γ ∈ lin.img (footeX N K ⊔ Q) := lin.img_le_img_self _ hγ
   obtain ⟨l₀, hl₀, rfl⟩ := hKE hl
-  exact ⟨⟨γ, hγΓ⟩ * l₀ * ⟨γ, hγΓ⟩⁻¹, Subgroup.Normal.conj_mem inferInstance l₀ hl₀ ⟨γ, hγΓ⟩,
+  exact ⟨⟨γ, hγΓ⟩ * l₀ * ⟨γ, hγΓ⟩⁻¹, Subgroup.Normal.conj_mem l₀ hl₀ ⟨γ, hγΓ⟩,
     by simp⟩
 
 theorem ChiefHyp.img_kClosure_eq_layerIn

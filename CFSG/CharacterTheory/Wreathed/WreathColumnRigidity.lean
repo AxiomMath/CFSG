@@ -1357,7 +1357,7 @@ theorem positive_degree_integral_wreath_column_rigidity {I H K : Type*} [Fintype
           · exfalso
             have hz : (![P k, P k, Q k, Q k] r) (![qa k, qb k, qc k, qd k] r) *
                 (![P k, P k, Q k, Q k] s) (![qa k, qb k, qc k, qd k] r) = 0 := by
-              fin_cases r <;> fin_cases s <;> (try simp at hrs) <;>
+              fin_cases r <;> fin_cases s <;> (simp at hrs) <;>
                 first
                   | exact hdisj k _ | (rw [mul_comm]; exact hdisj k _)
             rw [hkl] at hz

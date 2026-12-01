@@ -240,7 +240,7 @@ private theorem ggHasLabel_of_plus_fixedBlock {K : Type} [Field K] [Finite K] [C
       induction n with
       | zero => simpa using ha
       | succ n ih =>
-          rw [pow_succ', LinearEquiv.mul_apply]
+          rw [pow_succ', mul_apply_eq_comp]
           exact hC.toIsPlaneFrame.maps_to i _ ih
     have hx_a : (x : V ≃ₗ[K]
         V) a ∈ U i := by

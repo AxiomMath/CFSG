@@ -16,18 +16,20 @@ section NumberTheory
 theorem one_le_padicValNat_three {m : ℕ} (hm3 : m % 3 = 0) (hm0 : 0 < m) :
     1 ≤ padicValNat 3 m := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact one_le_padicValNat_of_dvd hm0.ne' (Nat.dvd_of_mod_eq_zero hm3)
+  rw [Nat.padicValNat_def]
+  exact one_le_multiplicity_of_dvd (p := 3) hm0.ne' (Nat.dvd_of_mod_eq_zero hm3)
 
 theorem three_pow_succ_dvd {m : ℕ} (hm3 : m % 3 = 0) :
     3 ^ (padicValNat 3 m + 1) ∣ m * (m ^ 2 + 3 * m + 3) := by
-  rw [pow_succ]
-  refine mul_dvd_mul pow_padicValNat_dvd ?_
+  rw [Nat.padicValNat_def, pow_succ]
+  refine mul_dvd_mul (pow_multiplicity_dvd 3 m) ?_
   obtain ⟨k, hk⟩ := Nat.dvd_of_mod_eq_zero hm3
   exact ⟨3 * k ^ 2 + 3 * k + 1, by rw [hk]; ring⟩
 
 theorem not_three_pow_succ_dvd {m : ℕ} (hm0 : 0 < m) : ¬ 3 ^ (padicValNat 3 m + 1) ∣ m := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact pow_succ_padicValNat_not_dvd hm0.ne'
+  rw [Nat.padicValNat_def]
+  exact pow_succ_multiplicity_not_dvd (p := 3) hm0.ne'
 
 theorem not_three_pow_succ_dvd_mul {m : ℕ} (hm3 : m % 3 = 0) (hm0 : 0 < m) :
     ¬ 3 ^ (padicValNat 3 m + 1) ∣ m * (m + 2) := by
@@ -55,7 +57,8 @@ theorem three_pow_succ_dvd_cube_add_one (k : ℕ) :
   have h1 : 3 ^ padicValNat 3 ((3 * k + 1) * (3 * k + 3)) ∣ 3 * k + 3 := by
     have hcop : Nat.Coprime (3 ^ padicValNat 3 ((3 * k + 1) * (3 * k + 3))) (3 * k + 1) :=
       Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega))
-    exact hcop.dvd_of_dvd_mul_left pow_padicValNat_dvd
+    rw [Nat.padicValNat_def] at hcop ⊢
+    exact hcop.dvd_of_dvd_mul_left (pow_multiplicity_dvd 3 _)
   rw [pow_succ]
   have h2 : (3 * k + 2) ^ 3 + 1 = (3 * k + 3) * (9 * k ^ 2 + 9 * k + 3) := by ring
   rw [h2]

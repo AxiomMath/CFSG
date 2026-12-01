@@ -144,7 +144,7 @@ private theorem not_dvd_of_dvd_card_weylGroup
     exact not_dvd_two_pow_sub_one_of_ppd hr (k := 4) (by norm_num) (by omega) (by rw [hr5]; norm_num)
 
 private theorem not_dvd_card_famCentralizer_normal
-    [Fintype (WeylGroup Tag.E6)] {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
+    {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) {b : Fin Tag.E6.rank → Kˣ}
     (hnf : (∃ J : Set (Fin Tag.E6.rank), J ≠ Set.univ ∧
         familyKernel (fun _ : Unit => b) = parabolicRoots Tag.E6 J) ∨
@@ -152,6 +152,7 @@ private theorem not_dvd_card_famCentralizer_normal
     {e r : ℕ} (he : e ∈ ggOutdiagExpsE6) (hr : IsTwoPowPpd f e r) :
     ¬ r ∣ Nat.card (LayerSixE.famCentralizer (τ := Tag.E6) (K := K) {b}) := by
   classical
+  have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
   have he9 : 9 ≤ e := by
     simp only [ggOutdiagExpsE6, List.mem_cons, List.not_mem_nil, or_false] at he
     omega

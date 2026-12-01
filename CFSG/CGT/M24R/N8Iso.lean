@@ -2,12 +2,19 @@ module
 
 public import CFSG.CGT.M24R.N8Sem
 public import CFSG.CGT.M24R.Interfaces
+public import Certificates.Certificate21192
 
 public section
 
 namespace CFSG.CGT.M24R
 
 open CFSG.CGT.T75JM CFSG.CGT.Timmesfeld75 CFSG.CosetTable
+
+/-- `PG 10 relsN8Ten` is finite, as verified by the coset-table certificate.  This is recorded as a
+global instance so that `Finite (PG 10 relsN8Ten)` never has to be assumed as a concrete
+(variable free) instance hypothesis. -/
+instance N8Iso_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
+  Certificates.certificate21192.1.1
 
 theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
   rw [Nat.card_eq_fintype_card, card_alternatingGroup]
@@ -170,7 +177,6 @@ theorem exists_mulEquiv_normalizer8 (hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b
     {L : Subgroup G} (hLT : L ⊓ T = ⊥) (hTL : T ⊔ L = Subgroup.normalizer (T : Set G))
     (hgl : glCountCheck = true)
     (hgen : ∃ W : List (List (Fin 6)), W.length = 20160 ∧ (W.map evalM8).Nodup)
-    [Finite (PG 10 relsN8Ten)]
     (hcard : Nat.card (PG 10 relsN8Ten) ≤ 322560) :
     ∃ ψ : PG 10 relsN8Ten ≃* Subgroup.normalizer (T : Set G),
       Subgroup.map ψ.toMonoidHom (Subgroup.closure (Set.range tGen8)) =

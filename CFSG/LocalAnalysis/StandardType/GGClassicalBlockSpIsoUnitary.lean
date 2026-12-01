@@ -231,7 +231,7 @@ private lemma ggJS2_primaryProjection_mul_eq_zero {K V : Type} [Field K] [AddCom
     primaryProjection x a * primaryProjection x b = 0 := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, LinearMap.zero_apply]
+  rw [mul_apply_eq_comp, LinearMap.zero_apply]
   exact primaryProjection_of_mem_ne hsq ha hb (Ne.symm hab) (primaryProjection_mem hsq hb v)
 
 private lemma ggJS2_primaryProjection_ne_zero {K V : Type} [Field K] [AddCommGroup V]
@@ -399,7 +399,7 @@ lemma ggJS2_glBlockCentralizer_eq_spSupported
     apply LinearMap.ext
     intro v
     rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-      Module.End.one_apply, Matrix.toLin'_apply]
+      one_apply_eq_self, Matrix.toLin'_apply]
   have hQ : Matrix.toLin' (1 - ε) = ∑ c ∈ S, primaryProjection (spEnd β) c := by
     rw [hsubε, ← ggJS2_toLinAlgEquiv'_eq_toLin' ε, hae]
     exact hsum
@@ -665,7 +665,7 @@ theorem blockGroup_iso_Sp_unitary {K : Type} [Field K] [Fintype K] [CharP K 2] {
       have hX1 : (X - 1 : K[X]) ∈ primaryFactors (spEnd β) := ha1 ▸ ha
       have hv := primaryProjection_mem hsq hX1 v
       rw [mem_primaryComponent_X_sub_one] at hv
-      rw [ha1, Module.End.mul_apply]
+      rw [ha1, mul_apply_eq_comp]
       exact hv
     have hbε : (b : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) * ε = ε := by
       apply (Matrix.toLinAlgEquiv' (R := K) (n := Fin n ⊕ Fin n)).injective

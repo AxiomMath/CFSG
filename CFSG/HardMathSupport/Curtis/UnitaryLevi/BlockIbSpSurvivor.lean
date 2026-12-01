@@ -225,11 +225,11 @@ theorem resEnd_apply (g : StatedSp 3 (ZMod 2))
     (Module.End (ZMod 2) ↥(flag 3 (ZMod 2) 3))ˣ :=
   ⟨resEnd g.1 (stab_mem_lagrangian g), resEnd g.1⁻¹ (stab_mem_lagrangian g⁻¹),
     LinearMap.ext fun x => Subtype.ext (by
-      simp only [Module.End.mul_apply, resEnd_apply, Matrix.mulVec_mulVec,
-        Symplectic.spMat_mul_inv, Matrix.one_mulVec, Module.End.one_apply]),
+      simp only [mul_apply_eq_comp, resEnd_apply, Matrix.mulVec_mulVec,
+        Symplectic.spMat_mul_inv, Matrix.one_mulVec, one_apply_eq_self]),
     LinearMap.ext fun x => Subtype.ext (by
-      simp only [Module.End.mul_apply, resEnd_apply, Matrix.mulVec_mulVec,
-        Symplectic.spMat_inv_mul, Matrix.one_mulVec, Module.End.one_apply])⟩
+      simp only [mul_apply_eq_comp, resEnd_apply, Matrix.mulVec_mulVec,
+        Symplectic.spMat_inv_mul, Matrix.one_mulVec, one_apply_eq_self])⟩
 
 @[expose] def resHom : ↥(flagStabilizer 3 (ZMod 2) {3}) →*
     (Module.End (ZMod 2) ↥(flag 3 (ZMod 2) 3))ˣ :=

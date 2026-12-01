@@ -22,7 +22,7 @@ theorem eq_one_of_isMulCommutative {D : Type*} [Group D] [Finite D]
   set V : D →* P := (MonoidHom.id P).transfer with hV
   have hV1 : ∀ g, V g = 1 := fun g => by
     have h1 : g ∈ commutator D := hD ▸ mem_top g
-    exact Abelianization.commutator_subset_ker V h1
+    exact Group.Abelianization.commutator_le_ker V h1
   have hkey : ∀ (k : ℕ) (g₀ : D), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have hzk : z ^ k ∈ center D := pow_mem hzc k

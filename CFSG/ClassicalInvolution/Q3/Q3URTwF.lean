@@ -201,7 +201,7 @@ theorem fixed_of_iterate_su3 {Y : Type} [Group Y] [Finite Y]
       intro y
       rw [Function.iterate_succ_apply, ih, show 2 * (k + 1) = 2 * k + 2 by ring,
         Function.iterate_add_apply]
-      try rfl
+      rfl
   intro x
   have h16 : Function.IsPeriodicPt (⇑σ) 16 (θ x) := by
     have := hσiter 8 x

@@ -241,7 +241,7 @@ private theorem bsv_exists_orthonormal_extend (hK : Nat.card K = 4) {m k : ℕ} 
         Fin.castSucc (Fin.castLE hkn i) := Fin.ext rfl
     rw [hcast, Fin.snoc_castSucc]
     exact hUu i
-  exact Nat.le_induction (m := k) (P := P) base step m hk (le_refl m)
+  exact Nat.le_induction (m := k) (motive := P) base step m hk (le_refl m)
 
 private noncomputable def bsvc {m : ℕ} (U V : Fin m → Fin m → K) : K :=
   (colMat U).det * ((colMat V).det)⁻¹

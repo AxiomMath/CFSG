@@ -274,9 +274,9 @@ theorem exists_special_component (hQ : (polarBilin Q).Nondegenerate)
         (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) ≤ C := by
       rintro _ ⟨t, ht, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨hDg ⟨t, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have := Subgroup.mem_centralizer_singleton_iff.mp (hcent ht)
-      rw [← map_mul, ← map_mul, this]
+      rw [← map_mul, ← map_mul, this.eq]
     have hlayer : (((componentImage Q (x : V ≃ₗ[K] V) (minpoly K μ₁)).map
         (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))).subgroupOf C) ≤
         CFSG.layer ↥C := le_sSup hcomp

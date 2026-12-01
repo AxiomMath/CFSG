@@ -125,7 +125,7 @@ private theorem ggQ2g_wordElt5_coord (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
       intro g v
       rw [List.foldl_cons, ih]
       simp only [ggg5_word, List.foldl_cons]
-      rw [LinearEquiv.mul_apply, hκs]
+      rw [mul_apply_eq_comp, hκs]
 
 private theorem ggQ2g_wordElt5_mem (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) (hW : D.weyl ≤ A) (l : List (Fin 5)) :
@@ -196,7 +196,7 @@ theorem ggQ2g_D5_false (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
       (A.mul_mem (A.mul_mem hΨ hS0) (A.inv_mem hΨ))) (ggQ2g_wordElt5_mem D e A hA l.reverse)
   have hκN : ∀ v, κ (N v) = ggg5_N g gi l s t (κ v) := by
     intro v
-    simp only [N, LinearEquiv.mul_apply]
+    simp only [N, mul_apply_eq_comp]
     rw [ggQ2g_wordElt5_coord D e κ hκs, hκΨ, hκs, hκΨi, ggQ2g_wordElt5_coord D e κ hκs]
     rfl
   obtain ⟨u₀, hκu₀⟩ : ∃ u₀ : D.V, κ u₀ = ggg5_x := ⟨κ.symm _, κ.apply_symm_apply _⟩

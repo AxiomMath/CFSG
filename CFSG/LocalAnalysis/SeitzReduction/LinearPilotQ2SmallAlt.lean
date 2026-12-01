@@ -366,10 +366,10 @@ theorem false_of_alternating_ten_linear_two (hset : SeitzSetting G L) {K : Type}
       centralizer ({QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩ *
         QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨y₁, hy₁H⟩} : Set _) := by
     rintro _ ⟨p, hp, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    have h1 := mem_centralizer_singleton_iff.1 (hP (mem_subgroupOf.1 hp)).2
+    have h1 := (mem_centralizer_singleton_iff.1 (hP (mem_subgroupOf.1 hp)).2).eq
     simpa only [Subgroup.coe_mul, mul_assoc] using h1
   exact false_of_alternating_ten ε hsN hs2 hsC hDK hcomp.1 hDbs hDbc hybD hyb1 hyb2 hPbK hPbs
     hPbc

@@ -25,8 +25,7 @@ theorem noSimpleSec_centralizer_of_quotient (hp : p.Prime) (O : Subgroup H) [O.N
   have hmem : ∀ x : ↥(centralizer ({z} : Set H)), π (x : H) ∈ centralizer ({π z} : Set (H ⧸ O)) :=
     fun x => by
       rw [mem_centralizer_singleton_iff]
-      have := mem_centralizer_singleton_iff.1 x.2
-      rw [← map_mul, ← map_mul, this]
+      exact (mem_centralizer_singleton_iff.1 x.2).map π
   let f : ↥(centralizer ({z} : Set H)) →* ↥(centralizer ({π z} : Set (H ⧸ O))) :=
     MonoidHom.codRestrict (π.comp (centralizer ({z} : Set H)).subtype)
       (centralizer ({π z} : Set (H ⧸ O))) hmem

@@ -19,9 +19,9 @@ theorem factorization_pow_sub_one {p Q k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     rw [show Q - (Q - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
   rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp]
-  have := padicValNat.pow_sub_pow (p := p) (hp.odd_of_ne_two hp2) (x := Q) (y := 1) (by omega)
+  have := Nat.multiplicity_pow_sub_pow (p := p) (hp.odd_of_ne_two hp2) (x := Q) (y := 1) (by omega)
     (by simpa using hd) hpQ hk
-  rwa [one_pow, padicValNat.eq_zero_of_not_dvd hpk, add_zero] at this
+  rwa [one_pow, multiplicity_eq_zero_of_not_dvd hpk, add_zero] at this
 
 theorem not_dvd_of_prime_ge_five {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hk : k = 2 ∨ k = 6 ∨ k = 8 ∨ k = 12) : ¬ p ∣ k := by

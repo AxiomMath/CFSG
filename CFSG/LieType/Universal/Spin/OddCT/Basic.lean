@@ -90,7 +90,7 @@ theorem eq_smul_single_of_support {γ : Fin n → ℤ} {i : Fin n} (h : ∀ k, k
 
 theorem single_mem_rootsB (i : Fin n) :
     (Pi.single i 1 : Fin n → ℤ) ∈ roots (isFiniteType_cartanB n) ∅ :=
-  Or.inl ⟨1, i, by rw [map_one, Module.End.one_apply]⟩
+  Or.inl ⟨1, i, by rw [map_one, one_apply_eq_self]⟩
 
 end OddCT
 

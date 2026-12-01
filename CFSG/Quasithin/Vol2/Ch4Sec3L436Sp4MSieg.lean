@@ -362,7 +362,7 @@ theorem frobSL_surjective : Function.Surjective (frobSL (F := F)) := by
   apply Units.ext
   rw [coe_frobSL, specialLinearGroupEquivStatedSL_coe]
   ext i k
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   rw [← frobenius_def, RingEquiv.coe_toRingHom, frobenius_apply_frobeniusEquiv_symm]
 
 @[expose] noncomputable def beta1 (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :

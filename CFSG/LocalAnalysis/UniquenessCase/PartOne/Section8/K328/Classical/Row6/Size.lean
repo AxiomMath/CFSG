@@ -225,7 +225,7 @@ private theorem k328r6s_mem_Y_of_diag_one {F : Type} [Field F] [Fintype F] [Deci
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [A, k328r6s_iota, blkMat, selL, Matrix.mul_apply, Matrix.add_apply,
-        Matrix.sub_apply, Matrix.one_apply, Matrix.transpose_apply,
+        Matrix.sub_apply, Matrix.one_apply, Function.swap_def,
         Fin.sum_univ_three, hx33, h03, h13, h23, h30, h31, h32]
   have hunit : x ∈ CFSG.LieType.Universal.Unitary.SUid
       (CFSG.LieType.BorelTits.unitaryInvolution F 2 3) 4 := by

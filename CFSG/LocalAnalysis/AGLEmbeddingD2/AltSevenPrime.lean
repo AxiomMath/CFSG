@@ -84,7 +84,7 @@ theorem four_le_pRank_comap_of_central_sylow_alt {J : Type*} [Group J] [Finite J
       exact hcop
   have hOn : O.Normal := ⟨fun x hx g => by
     rw [hOmem] at hx ⊢
-    refine ⟨Subgroup.Normal.conj_mem (MonoidHom.normal_ker ψ) x hx.1 g, ?_⟩
+    refine ⟨(MonoidHom.normal_ker ψ).conj_mem x hx.1 g, ?_⟩
     have := (MulAut.conj g).orderOf_eq x
     rw [MulAut.conj_apply] at this
     rw [this]

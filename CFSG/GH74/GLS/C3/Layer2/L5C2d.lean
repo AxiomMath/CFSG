@@ -22,7 +22,7 @@ theorem cszI_eq (u : Idx n) : cszI u = cardC u := by
   symm
   apply natCard_eq_length _ _ ((nodup_elemsI n).filter _)
   intro p
-  simp [Subgroup.mem_centralizer_singleton_iff, mem_elemsI]
+  simp [Subgroup.mem_centralizer_singleton_iff, mem_elemsI, Commute, SemiconjBy]
 
 omit [Group (Idx n)] in
 theorem foldl_addNew_mem (P : Idx n → Prop) (ys : List (Idx n)) :

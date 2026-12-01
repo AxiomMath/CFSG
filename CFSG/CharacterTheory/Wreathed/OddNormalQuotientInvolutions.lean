@@ -256,7 +256,7 @@ theorem kernel_stabilizer (R : Subgroup N) (t : N) :
   let : MulAction R N := kernelAction R
   ext r
   change (r : N) * t * (r : N)⁻¹ = t ↔ (r : N) ∈ Subgroup.centralizer {t}
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 theorem orbit_eq_involutionFiber (R : Subgroup N) [R.Normal] (hR : Odd (Nat.card R))
     (t : N) (ht : orderOf t = 2) :

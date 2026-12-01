@@ -19,10 +19,12 @@ theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
   have hu2 : ¬ 2 ∣ u := fun ⟨k, hk⟩ => by obtain ⟨j, hj⟩ := hu; omega
   have hv2 : ¬ 2 ∣ v := fun ⟨k, hk⟩ => by obtain ⟨j, hj⟩ := hv; omega
   have h2 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) (by rintro rfl; exact hu2 (dvd_zero 2)),
-    padicValNat.mul (by positivity) (by rintro rfl; exact hv2 (dvd_zero 2)),
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hu2,
-    padicValNat.eq_zero_of_not_dvd hv2] at h2
+  rw [Nat.padicValNat_def, Nat.padicValNat_def] at h2
+  rw [Nat.multiplicity_mul (by positivity) (by rintro rfl; exact hu2 (dvd_zero 2)),
+    Nat.multiplicity_mul (by positivity) (by rintro rfl; exact hv2 (dvd_zero 2)),
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hu2,
+    multiplicity_eq_zero_of_not_dvd hv2] at h2
   simpa using h2
 
 theorem odd_pow_sub_one {a k : ℕ} (ha : Even a) (hk : 0 < k) (ha1 : 1 ≤ a) : Odd (a ^ k - 1) := by

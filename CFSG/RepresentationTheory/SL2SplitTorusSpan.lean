@@ -95,7 +95,7 @@ private theorem rho_sl2Diag_orbitSum (ρ : Representation k SL(2, F) V) (lam : F
   have hshift : ∀ j, ρ (sl2Diag F lam) (ρ (sl2Diag F (lam ^ j)) v) =
       ρ (sl2Diag F (lam ^ (j + 1))) v := by
     intro j
-    rw [← Module.End.mul_apply, ← map_mul, ← sl2Diag_mul_aux, pow_succ']
+    rw [← mul_apply_eq_comp, ← map_mul, ← sl2Diag_mul_aux, pow_succ']
   simp only [hshift]
   exact sum_range_shift_of_eq (fun j => ρ (sl2Diag F (lam ^ j)) v) (orderOf lam)
     (by simp only [pow_orderOf_eq_one, pow_zero])
@@ -143,7 +143,7 @@ theorem rho_sub_mem_of_fixed_le (hk2 : (2 : k) ≠ 0) (ρ : Representation k SL(
     have hwW : w ∈ W := hfix w (rho_sl2Diag_orbitSum ρ lam v)
     have hPw : signProjection (upperRep ρ) χ w = v := by
       rw [hw, map_sum, Finset.sum_eq_single 0]
-      · rw [pow_zero, sl2Diag_one_aux, map_one, Module.End.one_apply]
+      · rw [pow_zero, sl2Diag_one_aux, map_one, one_apply_eq_self]
         exact signProjection_of_mem_self (upperRep ρ) hk2 hv
       · intro j hj hj0
         refine signProjection_of_mem_ne (upperRep ρ) hk2 ?_
@@ -192,24 +192,24 @@ theorem rho_sub_mem_of_fixed_le (hk2 : (2 : k) ≠ 0) (ρ : Representation k SL(
       simp
     have h := hW (sl2Weyl F 1) _ (hupper (-c) (ρ (sl2Weyl F 1)⁻¹ v))
     have hωv : ρ (sl2Weyl F 1) (ρ (sl2Weyl F 1)⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have e1 : ρ (sl2Lower F c) v - v = ρ (sl2Weyl F 1)
         (ρ (sl2Upper F (-c)) (ρ (sl2Weyl F 1)⁻¹ v) - ρ (sl2Weyl F 1)⁻¹ v) := by
-      rw [map_sub, hωv, hω, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [map_sub, hωv, hω, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [e1]
     exact h
   let S : Subgroup SL(2, F) :=
     { carrier := {g | ∀ v : V, ρ g v - v ∈ W}
-      one_mem' := fun v => by rw [map_one, Module.End.one_apply, sub_self]; exact W.zero_mem
+      one_mem' := fun v => by rw [map_one, one_apply_eq_self, sub_self]; exact W.zero_mem
       mul_mem' := fun {a b} ha hb v => by
         have h := W.add_mem (hW a _ (hb v)) (ha v)
         rw [map_sub] at h
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         convert h using 1
         abel
       inv_mem' := fun {a} ha v => by
         have h := ha (ρ a⁻¹ v)
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
         have h' := W.neg_mem h
         rw [neg_sub] at h'
         exact h' }
@@ -233,7 +233,7 @@ theorem span_translates_fixed_eq_top (hk2 : (2 : k) ≠ 0) (ρ : Representation 
     refine Submodule.span_induction (p := fun v _ => ρ g v ∈ W) ?_ ?_ ?_ ?_ hv
     · intro x hx
       obtain ⟨h, u, hu, rfl⟩ := Set.mem_iUnion.mp hx
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact hgen (g * h) u hu
     · rw [map_zero]
       exact W.zero_mem
@@ -245,7 +245,7 @@ theorem span_translates_fixed_eq_top (hk2 : (2 : k) ≠ 0) (ρ : Representation 
       exact W.smul_mem a hx
   have hfix : ∀ v, ρ (sl2Diag F lam) v = v → v ∈ W := fun v hv => by
     have := hgen 1 v hv
-    rwa [map_one, Module.End.one_apply] at this
+    rwa [map_one, one_apply_eq_self] at this
   have htriv := rho_sub_mem_of_fixed_le hk2 ρ W hW hfix
   rw [eq_top_iff]
   intro v _

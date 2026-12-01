@@ -26,7 +26,7 @@ theorem mapsTo_fixed_of_mem_normalizer (ρ : Representation ℂ G W) (N : Subgro
     have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) n).mp n.2
     simpa using h
   calc ρ n (ρ g v) = ρ g (ρ (g⁻¹ * n * g) v) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
     _ = ρ g v := by rw [hv ⟨_, hn'⟩]

@@ -1156,6 +1156,7 @@ public theorem CFSG.section14_elementCentralizerIn_conjBy
       simpa [hzEq] using hz
     · have hycomm : Commute y (a * x * a⁻¹) := Subgroup.mem_centralizer_singleton_iff.mp hy.2
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      change (a⁻¹ * y * a) * x = x * (a⁻¹ * y * a)
       have hmul := congrArg (fun t : G => a⁻¹ * t * a) hycomm.eq
       simpa [mul_assoc] using hmul
 

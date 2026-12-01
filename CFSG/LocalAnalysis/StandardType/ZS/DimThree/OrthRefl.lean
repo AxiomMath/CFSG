@@ -47,7 +47,7 @@ private lemma anisotropic_root_zr (h2 : (2 : ZMod p) ≠ 0) [Module.Finite (ZMod
   have ht2u : ∀ u : U, t (t u) = u := by
     intro u
     have := congrArg (fun f : U ≃ₗ[ZMod p] U => f u) ht.1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have htmem : t ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr hiso
   have hfix : ∀ v : U, t v = v → QuadraticMap.polar Q a v = 0 := by
@@ -103,7 +103,7 @@ theorem exists_root_of_isRefl_isIsom (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     simpa [LinearMap.sub_apply, LinearMap.id_apply] using hw.symm
   have ht2w : t (t w) = w := by
     have := congrArg (fun f : U ≃ₗ[ZMod p] U => f w) ht.1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hta : t a = -a := by
     rw [haw, map_sub, ht2w]
     abel

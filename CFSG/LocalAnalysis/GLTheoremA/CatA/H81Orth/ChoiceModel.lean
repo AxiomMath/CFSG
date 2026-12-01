@@ -21,7 +21,7 @@ variable {K : Type*} [Field K] {A : Type*} [CommGroup A] {V : Type*} [AddCommGro
     have hg1 : ρ g v = v := hg
     have hg2 : ρ g' v = v := hg'
     show ρ (g * g') v = v
-    rw [map_mul, Module.End.mul_apply, hg2, hg1]
+    rw [map_mul, mul_apply_eq_comp, hg2, hg1]
   one_mem' := by
     show ρ 1 v = v
     rw [map_one]
@@ -107,10 +107,10 @@ theorem conf_of_wt {A : Type} [CommGroup A] (hQ : (polarBilin Q).Nondegenerate)
       have hxv : x v = v := mem_fixedSpace.mp (fixedSpace_mul_le hxo hxy hyR hv)
       refine ⟨hxv, ?_⟩
       have h := mem_fixedSpace.mp hv
-      rw [hxy, LinearEquiv.mul_apply, hxv] at h
+      rw [hxy, mul_apply_eq_comp, hxv] at h
       exact h
     · rintro ⟨hxv, hyv⟩
-      rw [mem_fixedSpace, LinearEquiv.mul_apply, hyv, hxv]
+      rw [mem_fixedSpace, mul_apply_eq_comp, hyv, hxv]
   refine ⟨fun h => h1 (hf (by rw [h, map_one])), ?_, ?_, ?_, ?_, ?_, hyR, ?_⟩
   · intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem

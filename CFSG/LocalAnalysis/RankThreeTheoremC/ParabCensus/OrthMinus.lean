@@ -150,7 +150,7 @@ theorem sub_mem_tailFlag_of_orthParab_orthLeviRes_inv {K : Type} [Field K] [Fini
     refine LeviBlock.mem_tailFlag_of_orthResProj_eq_zero hd.last ?_ hpi_diff
     intro i
     rw [Prod.fst_sub, Pi.sub_apply, hgwperp i, hvperp i, sub_zero]
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   exact hdiff
 
 theorem orthResHom_mem_omegaGroup {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}

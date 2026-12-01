@@ -1432,7 +1432,7 @@ public theorem CFSG.theorem_7_4_core
               ((Subgroup.normalizer (P : Set G)) ⊓ Subgroup.normalizer (Q : Set G))
   have hT : ∀ n, T n := by
     intro n
-    refine Nat.strong_induction_on (p := T) n ?_
+    refine Nat.strong_induction_on (motive := T) n ?_
     intro n ih A P hA hq hPproper hAsubnormal hPπ htrans hmeasure
     by_cases hno : ∀ B : Subgroup G, A < B → B < P → (B.subgroupOf P).Normal → False
     · have hAPnorm : (A.subgroupOf P).Normal := by

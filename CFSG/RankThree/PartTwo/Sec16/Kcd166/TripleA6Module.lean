@@ -235,7 +235,7 @@ private theorem range_toPermHom_eq_alternating (hperf : Group.IsPerfect H)
     have hmem : g ∈ commutator H := by
       rw [Group.IsPerfect.commutator_eq_top]
       exact Subgroup.mem_top g
-    have h := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp σ) hmem
+    have h := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp σ) hmem
     simpa using h
   have hle : σ.range ≤ alternatingGroup (H ⧸ prodCenter E) := by
     rintro _ ⟨g, rfl⟩
@@ -273,7 +273,7 @@ omit [Finite H] in
 private theorem rho_mul_apply {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddCommGroup V]
     [Module 𝕜 V] (ρ : Representation 𝕜 H V) (g h : H) (x : V) :
     ρ (g * h) x = ρ g (ρ h x) := by
-  rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+  rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
 
 private noncomputable def pointV {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddCommGroup V]
     [Module 𝕜 V] (ρ : Representation 𝕜 H V) (v : V) (E : Subgroup H)
@@ -307,7 +307,7 @@ private theorem exists_smul_of_mem_prodCenter {𝕜 : Type*} [Field 𝕜] {V : T
   obtain ⟨e, he, z, hz, rfl⟩ := mem_prodCenter.mp hb
   obtain ⟨μ, hμ⟩ := hZs z hz
   refine ⟨μ, ?_⟩
-  calc ρ (e * z) v = ρ e (ρ z v) := by rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+  calc ρ (e * z) v = ρ e (ρ z v) := by rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = ρ e (μ • v) := by rw [hμ]
     _ = μ • ρ e v := by rw [map_smul]
     _ = μ • v := by rw [hEv e he]
@@ -342,10 +342,10 @@ private theorem exists_smul_of_mem_stabilizer {𝕜 : Type*} [Field 𝕜] {V : T
       pointRep E α * ((pointRep E α)⁻¹ * s * pointRep E α) := by group
   calc ρ s (pointV ρ v E α) = ρ s (ρ (pointRep E α) v) := rfl
     _ = ρ (s * pointRep E α) v := by
-        rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+        rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = ρ (pointRep E α * ((pointRep E α)⁻¹ * s * pointRep E α)) v := by rw [hs_eq]
     _ = ρ (pointRep E α) (ρ ((pointRep E α)⁻¹ * s * pointRep E α) v) := by
-        rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+        rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = ρ (pointRep E α) (μ • v) := by rw [hμ]
     _ = μ • ρ (pointRep E α) v := by rw [map_smul]
     _ = μ • pointV ρ v E α := rfl
@@ -379,7 +379,7 @@ private theorem charOf_mul {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddCommGroup
         (charOf_spec ρ hEv hZs α (s * t)).symm
     _ = ρ ((s : H) * (t : H)) (pointV ρ v E α) := rfl
     _ = ρ (s : H) (ρ (t : H) (pointV ρ v E α)) := by
-        rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+        rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = ρ (s : H) (charOf ρ hEv hZs α t • pointV ρ v E α) := by
         rw [charOf_spec ρ hEv hZs α t]
     _ = charOf ρ hEv hZs α t • ρ (s : H) (pointV ρ v E α) := by rw [map_smul]
@@ -416,7 +416,7 @@ private theorem charOf_ne_zero {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddCommG
   have hinv : ρ (s : H)⁻¹ (ρ (s : H) (pointV ρ v E α)) = pointV ρ v E α := by
     calc ρ (s : H)⁻¹ (ρ (s : H) (pointV ρ v E α))
         = (ρ (s : H)⁻¹ * ρ (s : H)) (pointV ρ v E α) := by
-          rw [Module.End.coe_mul, Function.comp_apply]
+          rw [FunLike.coe_mul_eq_comp, Function.comp_apply]
       _ = (1 : V →ₗ[𝕜] V) (pointV ρ v E α) := by
           rw [← map_mul, inv_mul_cancel, map_one]
       _ = pointV ρ v E α := rfl
@@ -455,7 +455,7 @@ private noncomputable def centralChar {𝕜 : Type*} [Field 𝕜] {V : Type*} [A
       rw [Classical.choose_spec (hZs z z.2), h0, zero_smul]
     have hinv : ρ (z : H)⁻¹ (ρ (z : H) v) = v := by
       calc ρ (z : H)⁻¹ (ρ (z : H) v) = (ρ (z : H)⁻¹ * ρ (z : H)) v := by
-            rw [Module.End.coe_mul, Function.comp_apply]
+            rw [FunLike.coe_mul_eq_comp, Function.comp_apply]
         _ = (1 : V →ₗ[𝕜] V) v := by rw [← map_mul, inv_mul_cancel, map_one]
         _ = v := rfl
     rw [hzv, map_zero] at hinv
@@ -480,7 +480,7 @@ private noncomputable def centralChar {𝕜 : Type*} [Field 𝕜] {V : Type*} [A
         = ρ (((z * w : ↥(Subgroup.center H)) : H)) v := hzw.symm
       _ = ρ (z : H) (ρ (w : H) v) := by
           change ρ ((z : H) * (w : H)) v = ρ (z : H) (ρ (w : H) v)
-          rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+          rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
       _ = ρ (z : H) (Classical.choose (hZs w w.2) • v) := by
           congr 1
           exact Classical.choose_spec (hZs w w.2)
@@ -520,10 +520,10 @@ private theorem centralChar_smul_pointV {𝕜 : Type*} [Field 𝕜] {V : Type*} 
   have hcomm : (z : H) * pointRep E α = pointRep E α * (z : H) := by
     exact (Subgroup.mem_center_iff.mp z.2 (pointRep E α)).symm
   calc ρ (z : H) (ρ (pointRep E α) v) = ρ ((z : H) * pointRep E α) v := by
-        rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+        rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = ρ (pointRep E α * (z : H)) v := by rw [hcomm]
     _ = ρ (pointRep E α) (ρ (z : H) v) := by
-        rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+        rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = ρ (pointRep E α) ((centralChar ρ hv hZs z : 𝕜) • v) := by rw [centralChar_spec]
     _ = (centralChar ρ hv hZs z : 𝕜) • ρ (pointRep E α) v := by rw [map_smul]
     _ = (centralChar ρ hv hZs z : 𝕜) • pointV ρ v E α := rfl
@@ -720,10 +720,10 @@ private theorem exists_smul_pointV_of_smul {𝕜 : Type*} [Field 𝕜] {V : Type
   · have hs : g * pointRep E α =
         pointRep E β * ((pointRep E β)⁻¹ * g * pointRep E α) := by group
     calc ρ g (pointV ρ v E α) = ρ g (ρ (pointRep E α) v) := rfl
-      _ = ρ (g * pointRep E α) v := by rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+      _ = ρ (g * pointRep E α) v := by rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
       _ = ρ (pointRep E β * ((pointRep E β)⁻¹ * g * pointRep E α)) v := by rw [hs]
       _ = ρ (pointRep E β) (ρ ((pointRep E β)⁻¹ * g * pointRep E α) v) := by
-          rw [map_mul, Module.End.coe_mul, Function.comp_apply]
+          rw [map_mul, FunLike.coe_mul_eq_comp, Function.comp_apply]
       _ = ρ (pointRep E β) (μ • v) := by rw [hμ]
       _ = μ • ρ (pointRep E β) v := by rw [map_smul]
       _ = μ • pointV ρ v E β := rfl
@@ -850,10 +850,10 @@ private theorem rho_commute_apply {𝕜 : Type*} [Field 𝕜] {V : Type*}
     rw [← map_mul, ← map_mul]
     rw [show z * g = g * z from (Subgroup.mem_center_iff.mp hz g).symm]
   calc ρ z (ρ g (pointV ρ v E α)) = (ρ z * ρ g) (pointV ρ v E α) := by
-        rw [Module.End.coe_mul, Function.comp_apply]
+        rw [FunLike.coe_mul_eq_comp, Function.comp_apply]
     _ = (ρ g * ρ z) (pointV ρ v E α) := by rw [hcommEnd.eq]
     _ = ρ g (ρ z (pointV ρ v E α)) := by
-        rw [Module.End.coe_mul, Function.comp_apply]
+        rw [FunLike.coe_mul_eq_comp, Function.comp_apply]
 
 omit [Finite H] in
 private theorem scalar_relation_of_commutator {𝕜 : Type*} [Field 𝕜] {V : Type*}
@@ -1731,7 +1731,7 @@ private theorem rho_mul_self_apply {𝕜 : Type*} [Field 𝕜] {V : Type*} [AddC
     [Module 𝕜 V] (ρ : Representation 𝕜 H V) {t : H} (ht2 : t ^ 2 = 1) (x : V) :
     ρ (t * t) x = x := by
   rw [show t * t = 1 by rw [← pow_two]; exact ht2, map_one]
-  exact Module.End.one_apply x
+  exact one_apply_eq_self x
 
 omit [Finite H] in
 private theorem fix_of_mem_stabilizer {𝕜 : Type*} [Field 𝕜] {V : Type*}

@@ -79,7 +79,7 @@ theorem not_prime_sq_dvd_card_closure_of_small_coxeter
     rw [← CoxeterMatrix.toCoxeterSystem_simple]
     exact CoxeterSystem.lift_apply_simple _ _ _
   have hrange : F.range = Subgroup.closure (Set.range φ) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
     apply congrArg (fun t : ι → Γ => Subgroup.closure (Set.range t))
     funext i

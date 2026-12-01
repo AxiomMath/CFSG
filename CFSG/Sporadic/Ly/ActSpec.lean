@@ -25,7 +25,7 @@ theorem fold7_cast (f : ℕ → ℕ) :
 
 theorem mat7_mul7 (X Y : Array ℕ) : mat7 (mul7 X Y) = mat7 X * mat7 Y := by
   ext a b
-  rw [mat7, of_apply, mul_apply]
+  rw [mat7, of_apply, Matrix.mul_apply]
   unfold mul7
   rw [ofFn49_get a.isLt b.isLt]
   simp only
@@ -38,7 +38,7 @@ theorem mat7_mul7 (X Y : Array ℕ) : mat7 (mul7 X Y) = mat7 X * mat7 Y := by
 
 theorem mat7_congr7 (P S : Array ℕ) : mat7 (congr7 P S) = mat7 P * mat7 S * (mat7 P)ᵀ := by
   ext a b
-  rw [← mat7_mul7, mat7, of_apply, mul_apply]
+  rw [← mat7_mul7, mat7, of_apply, Matrix.mul_apply]
   unfold congr7
   rw [ofFn49_get a.isLt b.isLt]
   simp only
@@ -225,7 +225,7 @@ theorem actKey_spec (M : Array (Array ℕ)) {key key' : ByteArray} (hv : ValidKe
         toMat 5 111 M * keyU key * Pim := by
       ext j m
       rw [keyU_encode, combine_get ys (inv7 P) hylane m.isLt (by omega), ZMod.natCast_mod,
-        Nat.cast_sum, mul_apply]
+        Nat.cast_sum, Matrix.mul_apply]
       rw [← Fin.sum_univ_eq_sum_range
         (fun k => (((inv7 P)[7 * k + m.val]! % 5 * (ys[k]!).lane j.val : ℕ) : ZMod 5)) 7]
       refine Finset.sum_congr rfl fun k _ => ?_
@@ -252,8 +252,8 @@ theorem actKey_spec (M : Array (Array ℕ)) {key key' : ByteArray} (hv : ValidKe
     have hPP : mat7 P * Pim = 1 := by
       ext l m
       have e := hR.2.1 l m
-      rw [hU', mul_apply] at e
-      rw [mul_apply, one_apply, ← e]
+      rw [hU', Matrix.mul_apply] at e
+      rw [Matrix.mul_apply, Matrix.one_apply, ← e]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [hPm l k]
     have hPP' : Pim * mat7 P = 1 := mul_eq_one_comm.1 hPP

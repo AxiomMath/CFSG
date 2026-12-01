@@ -87,16 +87,16 @@ theorem ggNineDep_finrank_eq_nine_of_neg_mem (X : GGNineDepCtx h α r s x)
     apply hinj
     rw [map_mul, map_mul, show ρ a = z from ha]
     ext v
-    simp [LinearEquiv.mul_apply, hneg]
+    simp [hneg]
   have hsq : a * a = 1 := by
     apply hinj
     rw [map_mul, map_one, show ρ a = z from ha]
     ext v
-    simp [LinearEquiv.mul_apply, hneg]
+    simp [hneg]
   have hsq' : ∀ v, (a : V ≃ₗ[ZMod 3] V) ((a : V ≃ₗ[ZMod 3] V) v) = v := by
     intro v
     have h1 := congrArg (fun c : ↥(ggLargeGrp r s) => (c : V ≃ₗ[ZMod 3] V) v) hsq
-    simpa [LinearEquiv.mul_apply] using h1
+    simpa [mul_apply_eq_comp] using h1
   have hfixA : ∀ v, ∀ g ∈ ggLargeGrp r s,
       g ((a : V ≃ₗ[ZMod 3] V) v + v) = (a : V ≃ₗ[ZMod 3] V) v + v := by
     intro v g hg
@@ -107,7 +107,7 @@ theorem ggNineDep_finrank_eq_nine_of_neg_mem (X : GGNineDepCtx h α r s x)
     have hag : (a : V ≃ₗ[ZMod 3] V) (g w) = g ((a : V ≃ₗ[ZMod 3] V) w) := by
       have h1 := congrArg (fun c : ↥(ggLargeGrp r s) => (c : V ≃ₗ[ZMod 3] V) w)
         (hcomm ⟨g, hg⟩)
-      simpa [LinearEquiv.mul_apply] using h1.symm
+      simpa [mul_apply_eq_comp] using h1.symm
     have h1 : (a : V ≃ₗ[ZMod 3] V) (g w - w) = g w - w := by
       rw [map_sub, hag, haw]
     have h2 := haT _ hu

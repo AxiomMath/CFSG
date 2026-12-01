@@ -15,7 +15,7 @@ private lemma k330c_fix_free {F : Type*} [Field F] {V : Type*} [AddCommGroup V] 
       LinearMap.ker ((r : V →ₗ[F] V) - 1) = ⊥)
     {w : V} (hw : w ∈ LinearMap.ker ((r : V →ₗ[F] V) - 1)) (hgw : g w = w) : w = 0 := by
   have h1 : w ∈ LinearMap.ker ((g : V →ₗ[F] V) - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hgw
   have h2 : w ∈ (⊥ : Submodule F V) := by
     rw [← h]
@@ -70,13 +70,13 @@ theorem psl_no_e9c7 {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V
       exact hh'
     have hw' : (r : V →ₗ[F] V) w = w := by
       have hh := LinearMap.mem_ker.mp hw
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hh
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hh
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     change (r : V →ₗ[F] V) ((x : V →ₗ[F] V) w) = (x : V →ₗ[F] V) w
     have hcomm : (r : V →ₗ[F] V) ((x : V →ₗ[F] V) w) =
         (x : V →ₗ[F] V) ((r : V →ₗ[F] V) w) := by
       have hh := congrArg (fun f : V →ₗ[F] V => f w) hxrL.symm.eq
-      rwa [Module.End.mul_apply, Module.End.mul_apply] at hh
+      rwa [mul_apply_eq_comp, mul_apply_eq_comp] at hh
     rw [hcomm, hw']
   have hWy : ∀ w ∈ W, y w ∈ W := by
     intro w hw
@@ -89,13 +89,13 @@ theorem psl_no_e9c7 {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V
       exact hh'
     have hw' : (r : V →ₗ[F] V) w = w := by
       have hh := LinearMap.mem_ker.mp hw
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hh
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hh
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     change (r : V →ₗ[F] V) ((y : V →ₗ[F] V) w) = (y : V →ₗ[F] V) w
     have hcomm : (r : V →ₗ[F] V) ((y : V →ₗ[F] V) w) =
         (y : V →ₗ[F] V) ((r : V →ₗ[F] V) w) := by
       have hh := congrArg (fun f : V →ₗ[F] V => f w) hyrL.symm.eq
-      rwa [Module.End.mul_apply, Module.End.mul_apply] at hh
+      rwa [mul_apply_eq_comp, mul_apply_eq_comp] at hh
     rw [hcomm, hw']
   have hx1' : ∀ w ∈ W, x w = w → w = 0 :=
     fun w hw hgw => k330c_fix_free hxchain.2.2 hw hgw

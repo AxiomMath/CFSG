@@ -188,7 +188,7 @@ theorem rkIdx_fixV_zpowers_eq {a : ℕ} (hZ : Z37 D X G T' s) (hV : Nat.card V =
   have h1 := card_eq_two_pow hZ.exp (fixV (Subgroup.zpowers j))
   have hrkV : rk V = 16 * a := by
     unfold rk
-    rw [hV, padicValNat.prime_pow]
+    rw [hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [h1, hV, ← pow_mul] at h
   have h2 : rk (fixV (Subgroup.zpowers j)) * 2 = 16 * a := Nat.pow_right_injective (le_refl 2) h
   have h3 := rk_add_rkIdx (fixV (Subgroup.zpowers j))

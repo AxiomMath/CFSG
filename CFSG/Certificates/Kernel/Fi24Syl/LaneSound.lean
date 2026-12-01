@@ -362,7 +362,7 @@ private theorem E_eq {fl : ℕ → ℕ} (hfl : ∀ t, fl t ≤ 1) :
     (fld_pk (w := 6) (n := 7 * 2187) (g := fun t => if t % 7 = 6 then 63 else 0)
       (fun t _ => by split <;> norm_num))
   rw [pk_of_fld (n := 7 * 2187) (g := fun t => if t % 7 = 6 then cv t else 0) (by norm_num)
-    (fld_congr hF fun t => ?_) (fun t _ => by split <;> (try have := hcv7 t) <;> omega),
+    (fld_congr hF fun t => ?_) (fun t _ => by split <;> (have := hcv7 t) <;> omega),
     ← rows6 (fun r => ∑ i ∈ Finset.range 7, fl (7 * r + i))]
   · refine pk_congr fun t ht => ?_
     by_cases h6 : t % 7 = 6

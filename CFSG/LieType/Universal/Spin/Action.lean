@@ -120,7 +120,7 @@ noncomputable def spinAction : spinGroup Q →* (V ≃ₗ[K] V) where
     rw [LinearEquiv.coe_ofLinearMap, ι_spinActionLin]
     simp)
   map_mul' x y := LinearEquiv.ext fun v => ι_injective' Q (by
-    rw [LinearEquiv.coe_ofLinearMap, LinearEquiv.mul_apply, LinearEquiv.coe_ofLinearMap,
+    rw [LinearEquiv.coe_ofLinearMap, mul_apply_eq_comp, LinearEquiv.coe_ofLinearMap,
       LinearEquiv.coe_ofLinearMap, ι_spinActionLin, ι_spinActionLin, ι_spinActionLin, mul_inv_rev,
       Submonoid.coe_mul, Submonoid.coe_mul]
     simp only [mul_assoc])

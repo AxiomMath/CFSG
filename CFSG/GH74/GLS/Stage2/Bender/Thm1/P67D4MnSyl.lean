@@ -19,7 +19,7 @@ theorem mnSyl_exists_subfield {Ω : Type} [Field Ω] [IsAlgClosed Ω] {ℓ f : �
   have hq : 1 < (ℓ ^ f) ^ 2 :=
     Nat.one_lt_pow two_ne_zero (Nat.one_lt_pow (by omega) (Fact.out : ℓ.Prime).one_lt)
   set P : Polynomial Ω := Polynomial.X ^ ((ℓ ^ f) ^ 2) - Polynomial.X with hPdef
-  have hP : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero Ω hq
+  have hP : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (R := Ω) hq
   have hset : (K : Set Ω) = P.rootSet Ω := by
     ext c
     rw [SetLike.mem_coe, hmem, Polynomial.mem_rootSet]
@@ -32,7 +32,7 @@ theorem mnSyl_exists_subfield {Ω : Type} [Field Ω] [IsAlgClosed Ω] {ℓ f : �
   have hdvd : ℓ ∣ (ℓ ^ f) ^ 2 := dvd_pow (dvd_pow_self ℓ (by omega)) two_ne_zero
   rw [h1, Nat.card_eq_fintype_card,
     Polynomial.card_rootSet_eq_natDegree (galois_poly_separable ℓ _ hdvd) (IsAlgClosed.splits _),
-    FiniteField.X_pow_card_sub_X_natDegree_eq Ω hq]
+    Polynomial.natDegree_X_pow_sub_X (R := Ω) hq]
 
 theorem mnSyl_image_SUid {F Ω : Type} [Field F] [Finite F] [Field Ω] {ℓ f : ℕ} [Fact ℓ.Prime]
     [CharP F ℓ] (ι : F →+* Ω) (hrange : ∀ c : Ω, c ∈ Set.range ι ↔ c ^ (ℓ ^ f) ^ 2 = c)

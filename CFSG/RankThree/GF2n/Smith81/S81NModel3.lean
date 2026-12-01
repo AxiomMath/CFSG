@@ -37,8 +37,8 @@ theorem ranG3_pivots : ∀ i j, cfm K (ranG3 K i) (ranP3 j) = if i = j then (1 :
     simp (config := {decide := true}) [ranG3, ranP3, cfm_ub, cfm_add, CharTwo.add_self_eq_zero]
 
 private theorem model3_F_ranPre_0 : (rho K (tInv3 K) - 1) (ranPre3 K 0) = ranG3 K 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -47,8 +47,8 @@ private theorem model3_F_ranPre_0 : (rho K (tInv3 K) - 1) (ranPre3 K 0) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_1 : (rho K (tInv3 K) - 1) (ranPre3 K 1) = ranG3 K 1 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -57,8 +57,8 @@ private theorem model3_F_ranPre_1 : (rho K (tInv3 K) - 1) (ranPre3 K 1) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_2 : (rho K (tInv3 K) - 1) (ranPre3 K 2) = ranG3 K 2 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -67,8 +67,8 @@ private theorem model3_F_ranPre_2 : (rho K (tInv3 K) - 1) (ranPre3 K 2) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_3 : (rho K (tInv3 K) - 1) (ranPre3 K 3) = ranG3 K 3 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -77,8 +77,8 @@ private theorem model3_F_ranPre_3 : (rho K (tInv3 K) - 1) (ranPre3 K 3) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_4 : (rho K (tInv3 K) - 1) (ranPre3 K 4) = ranG3 K 4 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -87,8 +87,8 @@ private theorem model3_F_ranPre_4 : (rho K (tInv3 K) - 1) (ranPre3 K 4) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_5 : (rho K (tInv3 K) - 1) (ranPre3 K 5) = ranG3 K 5 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -97,8 +97,8 @@ private theorem model3_F_ranPre_5 : (rho K (tInv3 K) - 1) (ranPre3 K 5) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_6 : (rho K (tInv3 K) - 1) (ranPre3 K 6) = ranG3 K 6 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -107,8 +107,8 @@ private theorem model3_F_ranPre_6 : (rho K (tInv3 K) - 1) (ranPre3 K 6) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_7 : (rho K (tInv3 K) - 1) (ranPre3 K 7) = ranG3 K 7 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -117,8 +117,8 @@ private theorem model3_F_ranPre_7 : (rho K (tInv3 K) - 1) (ranPre3 K 7) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_8 : (rho K (tInv3 K) - 1) (ranPre3 K 8) = ranG3 K 8 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -127,8 +127,8 @@ private theorem model3_F_ranPre_8 : (rho K (tInv3 K) - 1) (ranPre3 K 8) = ranG3 
       cfm_add, cfm_ub_mask, CharTwo.add_self_eq_zero, -Representation.exteriorPower_apply]
 
 private theorem model3_F_ranPre_9 : (rho K (tInv3 K) - 1) (ranPre3 K 9) = ranG3 K 9 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add, rho_tInv3,
-    Module.End.mul_apply, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add, rho_tInv3,
+    mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -223,7 +223,7 @@ private theorem model3_beta_ub_ne_zero {a b d p q r : Fin 6} (hab : a < b) (hbd 
 
 theorem model3_rho_ub135 : rho K (tInv3 K) (ub K 1 3 5) = ub K 1 3 5 + ub K 0 2 4 + ub K 0 2 5 +
     ub K 0 3 4 + ub K 0 3 5 + ub K 1 2 4 + ub K 1 2 5 + ub K 1 3 4 := by
-  rw [rho_tInv3, Module.End.mul_apply, Module.End.mul_apply]
+  rw [rho_tInv3, mul_apply_eq_comp, mul_apply_eq_comp]
   apply cfm_ext3
   intro m hm hc
   rcases exists_mask3 hm hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -235,7 +235,7 @@ theorem model3_beta_ne : ∃ p₁ p₂ : Cube K, IsPure K p₁ ∧ IsPure K p₂
     p₁ + p₂ ∈ LinearMap.range (rho K (tInv3 K) - 1) ∧ beta K p₁ p₂ ≠ 0 := by
   have hpure : IsPure K (ub K 1 3 5) := isPure_cubeBasis _
   refine ⟨rho K (tInv3 K) (ub K 1 3 5), ub K 1 3 5, hpure.rho _, hpure, ⟨ub K 1 3 5, ?_⟩, ?_⟩
-  · rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg, model3_neg_eq_self]
+  · rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg, model3_neg_eq_self]
   · have z1 : beta K (ub K 1 3 5) (ub K 1 3 5) = 0 :=
       model3_beta_ub_zero (by decide) (by decide) (by decide) (by decide) (by decide)
     have z2 : beta K (ub K 0 2 5) (ub K 1 3 5) = 0 :=

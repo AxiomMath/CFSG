@@ -42,7 +42,7 @@ theorem exists_minimal_node (hK : Nat.card K = 2) (X : Subgroup (Module.End K V)
   set W := LinearMap.ker (g' - 1) with hWdef
   have hg3 : g' ^ 3 = 1 := hval3 g hgX
   have hmemW : ∀ w, w ∈ W ↔ g' w = w := fun w => by
-    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hUW : U ⊓ W = ⊥ := by
     have h := inf_ker_map_eq_bot hg3 ⊤
     rwa [top_inf_eq, Submodule.map_top, inf_comm] at h
@@ -51,12 +51,12 @@ theorem exists_minimal_node (hK : Nat.card K = 2) (X : Subgroup (Module.End K V)
     rw [mul_sub, sub_mul, mul_one, one_mul, hcommE x hx g hgX]
   have hinvU : ∀ x ∈ X, ∀ u ∈ U, (x : Module.End K V) u ∈ U := by
     rintro x hx _ ⟨v, rfl⟩
-    exact ⟨(x : Module.End K V) v, by rw [← Module.End.mul_apply, ← Module.End.mul_apply,
+    exact ⟨(x : Module.End K V) v, by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp,
       hcomm1 x hx]⟩
   have hinvW : ∀ x ∈ X, ∀ w ∈ W, (x : Module.End K V) w ∈ W := by
     intro x hx w hw
     rw [hWdef, LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, ← hcomm1 x hx, Module.End.mul_apply, hw, map_zero]
+    rw [← mul_apply_eq_comp, ← hcomm1 x hx, mul_apply_eq_comp, hw, map_zero]
   have hfp : ∀ u ∈ U, g' u = u → u = 0 := fun u hu h => by
     have : u ∈ U ⊓ W := ⟨hu, (hmemW u).mpr h⟩
     rwa [hUW, Submodule.mem_bot] at this
@@ -67,7 +67,7 @@ theorem exists_minimal_node (hK : Nat.card K = 2) (X : Subgroup (Module.End K V)
     apply LinearMap.ext
     intro v
     have hv : (g' - 1) v ∈ U := LinearMap.mem_range_self _ v
-    rw [hU0, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hU0, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   set Z := X ⊓ fixG W with hZdef
   have hgZ : Subgroup.zpowers g ≤ Z := by
@@ -91,13 +91,13 @@ theorem exists_minimal_node (hK : Nat.card K = 2) (X : Subgroup (Module.End K V)
       rw [hy]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers g) k
     have hzu : (z : Module.End K V) u = u := by
-      rw [hz, Units.val_mul, Module.End.mul_apply, hyu, ← val_pow_apply, val_inv_apply_apply]
+      rw [hz, Units.val_mul, mul_apply_eq_comp, hyu, ← val_pow_apply, val_inv_apply_apply]
     have hker : W ⊔ Submodule.span K {u} ≤ LinearMap.ker ((z : Module.End K V) - 1) := by
       refine sup_le ?_ ?_
       · intro w hw
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hzZ.2 w hw, sub_self]
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hzZ.2 w hw, sub_self]
       · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe, LinearMap.mem_ker,
-          LinearMap.sub_apply, Module.End.one_apply, hzu, sub_self]
+          LinearMap.sub_apply, one_apply_eq_self, hzu, sub_self]
     have hWu : W ⊓ Submodule.span K {u} = ⊥ := by
       rw [eq_bot_iff]
       rintro v ⟨hvW, hvu⟩

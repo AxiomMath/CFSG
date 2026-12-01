@@ -21,8 +21,9 @@ theorem eq_of_mem_inf_of_four_dvd {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     rw [← Nat.card_zpowers]
     exact Subgroup.card_dvd_of_le hle
   have h4 : 2 ^ 2 ∣ Nat.card ↥(K ⊓ J) := (show (2 : ℕ) ^ 2 = 4 by norm_num) ▸ hx.trans hdvd
-  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-    (padicValNat_dvd_iff_le (Nat.card_pos).ne').mp h4
+  have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (Nat.card_pos).ne').mp h4
   omega
 
 omit [Finite G] in

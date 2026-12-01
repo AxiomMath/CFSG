@@ -318,7 +318,7 @@ theorem su3NaturalModule_altTwo
       (fixV (autSub (autQuot K (⊥ : Subgroup W)) (I.map (QuotientGroup.mk' (⊥ : Subgroup W)))))
     rw [hC1, mul_one, hcardWq] at hc
     unfold rk
-    rw [hc, padicValNat.prime_pow]
+    rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hI6 : rk ↥I = 6 * n := hrkI ▸ hrk6
   have he : rk ↥(commV K) ≤ 9 * n - 3 := by
     rw [hrkK, hrk6] at hmn

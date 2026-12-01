@@ -62,7 +62,7 @@ private theorem exists_mem_fixed_and_coord_recurrence [Module.Finite (ZMod p) U]
     rw [hVB]
     exact LinearMap.mem_ker.mpr (by
       have hfix := (mem_centralizerSpace.mp hyH) h hD.mem
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hfix)
   refine ⟨y, hyH, hyB, hy0, ?_⟩
   intro m
@@ -133,7 +133,7 @@ private theorem apply_eq_of_coord_recurrence
   have hx_f : x (f m : U) = ((diagMap p f d * permMap p f σ) (f m) : U) := hxd (f m)
   have hmono : ((diagMap p f d * permMap p f σ) (f m) : U) =
       (d (σ m) : ZMod p) • (f (σ m) : U) := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
     simp
   rw [hb_def m]
   calc x (c m • (f m : U)) = c m • x (f m : U) := by rw [map_smul]
@@ -405,19 +405,19 @@ private theorem exists_mem_and_apply_eq_of_mem_zpowers
       (fun _ hh _ hv => apply_mem_commutatorSpace hh hv) t v, ht]
   have htbar_f0 : tbar (f 0) = μ • f 1 := by
     change (diagMap p f (pairUnit p 1 0 μ) * permMap p f (Equiv.swap 0 1)) (f 0) = μ • f 1
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
     simp only [Equiv.swap_apply_left]
     rw [show pairUnit p 1 0 μ 1 = μ from rfl]
     rfl
   have htbar_f1 : tbar (f 1) = μ⁻¹ • f 0 := by
     change (diagMap p f (pairUnit p 1 0 μ) * permMap p f (Equiv.swap 0 1)) (f 1) = μ⁻¹ • f 0
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
     simp only [Equiv.swap_apply_right]
     rw [show pairUnit p 1 0 μ 0 = μ⁻¹ from rfl]
     rfl
   have htbar_f2 : tbar (f 2) = f 2 := by
     change (diagMap p f (pairUnit p 1 0 μ) * permMap p f (Equiv.swap 0 1)) (f 2) = f 2
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
     change ↑(pairUnit p 1 0 μ 2) • f 2 = f 2
     rw [show pairUnit p 1 0 μ 2 = 1 from rfl]
     rw [one_smul]

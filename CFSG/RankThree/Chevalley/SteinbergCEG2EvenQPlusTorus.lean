@@ -114,8 +114,7 @@ theorem isSimpleGroup_of_rootSL2_comap_eq [CharP K 2] (hK4 : 4 ≤ Nat.card K)
     intro A B h
     ext i j
     have h1 := congrArg (fun X : SL2 K₂ => (X : Matrix (Fin 2) (Fin 2) K₂) i j) h
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at h1
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h1
     exact (algebraMap K K₂).injective h1
   have hPinj : Function.Injective (conjSL P) := fun A B h => by
     have h1 := congrArg (conjSL P⁻¹) h

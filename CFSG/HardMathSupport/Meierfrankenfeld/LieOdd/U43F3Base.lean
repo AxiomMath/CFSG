@@ -261,8 +261,8 @@ theorem tSub_le_Nrm (hf : AutFacts) :
 theorem factorization_two_Nrm : (26127360 : ℕ).factorization 2 = 10 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have : (26127360 : ℕ) = 2 ^ 10 * 25515 := by norm_num
-  rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem isInvol_iff_P {t : Array ℕ} {g : Gp} (h : Rep 820 t g) :
     isInvol t = true ↔ g * g = 1 ∧ g ≠ 1 := by

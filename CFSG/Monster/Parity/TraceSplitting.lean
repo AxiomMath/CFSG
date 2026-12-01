@@ -129,7 +129,7 @@ theorem lr_apply (P : Matrix SpinIdx SpinIdx ℚ) (M : Matrix (Fin 24) (Fin 24) 
 theorem lr_mul_lr (P P' : Matrix SpinIdx SpinIdx ℚ) (M M' : Matrix (Fin 24) (Fin 24) ℚ) :
     lr P M * lr P' M' = lr (P * P') (M' * M) := by
   refine LinearMap.ext fun N => ?_
-  rw [Module.End.mul_apply, lr_apply, lr_apply, lr_apply]
+  rw [mul_apply_eq_comp, lr_apply, lr_apply, lr_apply]
   simp only [Matrix.mul_assoc]
 
 private noncomputable def wEquiv : SpaceW ≃ₗ[ℚ] (SpinIdx × Fin 24 → ℚ) where

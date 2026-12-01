@@ -178,9 +178,9 @@ theorem exists_mul_of_mem_rootLeviBar {a a' b b' : Fin d} (ha : IsHypCoord Q a a
   have hnL : n ∈ rootLevi Q ha.hypPair hb.hypPair := mul_mem (inv_mem hgL) hML
   have hnΩ : n ∈ orthDerived Q := mul_mem (inv_mem hgΩ) hMΩ
   have n1 : n ha.hypPair.e = ha.hypPair.e := by
-    rw [hn, LinearEquiv.mul_apply, m1, ← g1, LinearEquiv.inv_apply_apply']
+    rw [hn, mul_apply_eq_comp, m1, ← g1, LinearEquiv.inv_apply_apply']
   have n2 : n hb.hypPair.e = hb.hypPair.e := by
-    rw [hn, LinearEquiv.mul_apply, m2, ← g2, LinearEquiv.inv_apply_apply']
+    rw [hn, mul_apply_eq_comp, m2, ← g2, LinearEquiv.inv_apply_apply']
   obtain ⟨n3, n4⟩ := apply_f_of_mem_rootLevi h₁₂ hnL n1 n2
   refine ⟨projHom Q ⟨g, hgΩ⟩, projHom_mem_leviFixBar hg, projHom Q ⟨n, hnΩ⟩,
     ⟨⟨n, hnΩ⟩, mem_subgroupOf.mpr ⟨⟨n1, n3⟩, n2, n4⟩, rfl⟩, ?_⟩

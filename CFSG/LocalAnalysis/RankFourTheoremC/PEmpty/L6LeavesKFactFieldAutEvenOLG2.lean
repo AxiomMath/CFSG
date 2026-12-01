@@ -52,8 +52,6 @@ theorem chainFactors_g2ChainJ0 : chainFactors g2ChainJ0 = [(2, 1)] := rfl
 
 theorem chainFactors_g2ChainJ1 : chainFactors g2ChainJ1 = [(2, 1)] := rfl
 
-variable [Fintype (WeylGroup .G2)]
-
 theorem parabolicSum_G2_coat_eq (i : Fin Tag.G2.rank) (q : ℕ) :
     parabolicSum .G2 (maskSet .G2 (g2Coat i)) q =
       ((g2CoatFactors i).map fun f => geomSum f.1 f.2 q).prod := by
@@ -98,7 +96,6 @@ theorem twoLocalWhen_G2
   obtain ⟨r, hr, hr2, hdivk, hord⟩ := exists_zsigPrime hf₀ (by norm_num : 2 ≤ 3)
     (fun h => by omega) hp hp3
   refine ⟨r, hr, fun R hR2 hR1 => ?_⟩
-  have : Fintype (WeylGroup Tag.G2) := Fintype.ofFinite _
   have hrF : ¬ r ∣ Nat.card F := by
     rw [hFcard]
     exact fun h => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))

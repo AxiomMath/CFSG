@@ -44,7 +44,7 @@ theorem exists_involution_section (ψ : ↥J →* Y) (hψ : Function.Surjective 
           _ = (j * (d : ↥J) * j⁻¹ * (d : ↥J)⁻¹) * (j * (e : ↥J) * j⁻¹ * (e : ↥J)⁻¹) := by
               rw [hc]
               group }
-  have hθ : commutator ↥Dt ≤ θ.ker := Abelianization.commutator_subset_ker θ
+  have hθ : commutator ↥Dt ≤ θ.ker := Group.Abelianization.commutator_le_ker θ
   have hj2 : j ^ 2 ∈ ψ.ker := by
     rw [MonoidHom.mem_ker, map_pow, hj]
     exact (orderOf_dvd_iff_pow_eq_one.mp (by rw [hs]))

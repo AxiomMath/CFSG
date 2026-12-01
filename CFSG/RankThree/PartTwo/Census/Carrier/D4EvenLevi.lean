@@ -140,14 +140,14 @@ theorem yOp_rootVec_eq_self (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ}
   one_mem' := rfl
   mul_mem' {a b} ha hb := by
     change ((a : Module.End K (RootModule τ K)) * b) v = v
-    rw [Module.End.mul_apply, show (b : Module.End K (RootModule τ K)) v = v from hb]
+    rw [mul_apply_eq_comp, show (b : Module.End K (RootModule τ K)) v = v from hb]
     exact ha
   inv_mem' {a} ha := by
     have ha' : (a : Module.End K (RootModule τ K)) v = v := ha
     change ((a⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) v = v
     conv_lhs => rw [← ha']
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
 
 theorem mem_vecStab {v : RootModule τ K} {g : ModGL τ K} :
     g ∈ vecStab v ↔ (g : Module.End K (RootModule τ K)) v = v :=
@@ -254,7 +254,7 @@ theorem rootDiagUnit_mul_apply_rootVec (b : Fin τ.rank → Kˣ) {l : ModGL τ K
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hl : l ∈ vecStab (rootVec τ K β)) :
     ((rootDiagUnit τ b * l : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K β) =
       ((rootChar b β : Kˣ) : K) • rootVec τ K β := by
-  rw [Units.val_mul, Module.End.mul_apply, show (l : Module.End K (RootModule τ K))
+  rw [Units.val_mul, mul_apply_eq_comp, show (l : Module.End K (RootModule τ K))
     (rootVec τ K β) = rootVec τ K β from hl]
   exact rootDiag_rootVec b hβ
 
@@ -283,7 +283,7 @@ theorem lineCoeff_of_eq {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {g : Mod
     obtain ⟨c, hc⟩ := hE g g.2
     obtain ⟨d, hd⟩ := hE h h.2
     rw [lineCoeff_of_eq hβ hc, lineCoeff_of_eq hβ hd, lineCoeff_of_eq hβ (c := c * d)]
-    rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, hd, map_smul, hc, smul_smul,
+    rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, hd, map_smul, hc, smul_smul,
       mul_comm]
 
 theorem lineHom_apply {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (E : Subgroup (ModGL τ K))
@@ -310,14 +310,14 @@ theorem twistHom_apply_rootVec {g : ModGL t.tag K} {β : Fin t.tag.rank → ℤ}
   have hP := diagramMap_rootVec t K β hβ
   have hPinv : (((diagramMap t K)⁻¹ : ModGL t.tag K) : Module.End K (RootModule t.tag K))
       (rootVec t.tag K (permLattice t.perm β)) = rootVec t.tag K β := by
-    rw [← hP, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← hP, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hσ : entrywise σ (g : Module.End K (RootModule t.tag K)) (rootVec t.tag K β) =
       σ c • rootVec t.tag K β := by
     rw [rootVec_eq_single hβ, entrywise_single, ← rootVec_eq_single hβ, h, rootVec_eq_single hβ,
       Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapRange_single, Finsupp.smul_single,
       smul_eq_mul, mul_one]
-  rw [coe_twistHom, Module.End.mul_apply, Module.End.mul_apply, hPinv, hσ, map_smul, hP]
+  rw [coe_twistHom, mul_apply_eq_comp, mul_apply_eq_comp, hPinv, hσ, map_smul, hP]
 
 theorem apply_rootVec_permLattice {g : ModGL t.tag K} (hg : g ∈ twistedFixedGroup t K σ)
     {β : Fin t.tag.rank → ℤ} (hβ : IsRoot t.tag β) {c : K}

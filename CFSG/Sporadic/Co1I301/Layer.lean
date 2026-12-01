@@ -56,8 +56,10 @@ noncomputable abbrev XC : Subgroup NativeSporadic.Co1 :=
   centralizer ({dC} : Set NativeSporadic.Co1) ⊓ centralizer ({aNC} : Set NativeSporadic.Co1)
 
 theorem mem_XC_iff {x : NativeSporadic.Co1} : x ∈ XC ↔ x * dC = dC * x ∧ x * aNC = aNC * x := by
-  rw [Subgroup.mem_inf, @mem_centralizer_singleton_iff NativeSporadic.Co1 inferInstance dC x,
-    @mem_centralizer_singleton_iff NativeSporadic.Co1 inferInstance aNC x]
+  simp only [XC, Subgroup.mem_inf,
+    @mem_centralizer_singleton_iff NativeSporadic.Co1 inferInstance dC x,
+    @mem_centralizer_singleton_iff NativeSporadic.Co1 inferInstance aNC x,
+    commute_iff_eq]
 
 theorem dC_mem_XC : dC ∈ XC := mem_XC_iff.2 ⟨rfl, dC_comm_aNC⟩
 

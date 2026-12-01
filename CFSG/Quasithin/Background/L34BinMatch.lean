@@ -350,16 +350,16 @@ theorem exists_fixed_mem_two {P : Type} [Group P] [Finite P] (hP : IsPGroup 2 P)
           invFun := fun x => ⟨ρ p⁻¹ x, hA p⁻¹ x x.2⟩
           left_inv := fun x => Subtype.ext (by
             show ρ p⁻¹ (ρ p x) = x
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
           right_inv := fun x => Subtype.ext (by
             show ρ p (ρ p⁻¹ x) = x
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]) }
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]) }
       map_one' := Equiv.ext fun x => Subtype.ext (by
         show ρ 1 x = x
-        rw [map_one, Module.End.one_apply])
+        rw [map_one, one_apply_eq_self])
       map_mul' := fun p q => Equiv.ext fun x => Subtype.ext (by
         show ρ (p * q) x = ρ p (ρ q x)
-        rw [map_mul, Module.End.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   let _ : MulAction P A := MulAction.compHom A φ
   obtain ⟨v, hvN, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hvA : v ∈ A := hvN

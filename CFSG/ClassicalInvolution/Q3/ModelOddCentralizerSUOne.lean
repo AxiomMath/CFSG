@@ -13,7 +13,7 @@ open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.Classical
 
 section One
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] {a b : ℕ}
+variable {E : Type} [Field E] [Finite E] [CharP E 3] {a b : ℕ}
 
 theorem cT_fromBlocks_diag (X : Matrix (Fin a) (Fin a) E) (Y : Matrix (Fin b) (Fin b) E) :
     cT (unitaryInvolution E 3 1) (fromBlocks X 0 0 Y) =
@@ -23,7 +23,7 @@ theorem cT_fromBlocks_diag (X : Matrix (Fin a) (Fin a) E) (Y : Matrix (Fin b) (F
   have h0' : cT (unitaryInvolution E 3 1) (0 : Matrix (Fin b) (Fin a) E) = 0 := by simp [cT]
   rw [h0, h0']
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem fromBlocks_diag_mul_self (X : Matrix (Fin a) (Fin a) E) (Y : Matrix (Fin b) (Fin b) E)
     (X' : Matrix (Fin a) (Fin a) E) (Y' : Matrix (Fin b) (Fin b) E) :
     (fromBlocks X 0 0 Y : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E) * fromBlocks X' 0 0 Y' =
@@ -34,7 +34,7 @@ theorem fromBlocks_diag_mul_self (X : Matrix (Fin a) (Fin a) E) (Y : Matrix (Fin
 @[expose] def dgn (μ : E) (a b : ℕ) : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E :=
   fromBlocks (μ • 1) 0 0 ((-μ) • 1)
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem eq_zero_of_neg_smul_eq {μ : E} (hμ : (2 : E) * μ ≠ 0) {n m : ℕ}
     {N : Matrix (Fin n) (Fin m) E} (h : (-μ) • N = μ • N) : N = 0 := by
   ext i j
@@ -43,7 +43,7 @@ theorem eq_zero_of_neg_smul_eq {μ : E} (hμ : (2 : E) * μ ≠ 0) {n m : ℕ}
   have h' : ((2 : E) * μ) * N i j = 0 := by linear_combination -this
   simpa using (mul_eq_zero.mp h').resolve_left hμ
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem commute_dgn_iff {μ : E} (hμ : (2 : E) * μ ≠ 0)
     {N : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E} :
     N * dgn μ a b = dgn μ a b * N ↔ N = fromBlocks N.toBlocks₁₁ 0 0 N.toBlocks₂₂ := by
@@ -77,12 +77,12 @@ theorem commute_dgn_iff {μ : E} (hμ : (2 : E) * μ ≠ 0)
   map_mul' X Y := by
     rw [fromBlocks_diag_mul_self, Matrix.one_mul]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem fbL_injective : Function.Injective (fbL (E := E) a b) := fun X Y h => by
   have := congrArg Matrix.toBlocks₁₁ h
   simpa [fbL] using this
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem fbR_injective : Function.Injective (fbR (E := E) a b) := fun X Y h => by
   have := congrArg Matrix.toBlocks₂₂ h
   simpa [fbR] using this
@@ -214,7 +214,7 @@ theorem umat_pow (x : SUG (unitaryInvolution E 3 1)
   | zero => rfl
   | succ n ih => rw [pow_succ, umat_mul, ih, pow_succ]
 
-omit [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] in
+omit [Finite E] [CharP E 3] in
 theorem cT_scalar (σ : E ≃+* E) {n : Type} [Fintype n] [DecidableEq n] (c : E) :
     cT σ (Matrix.scalar n c) = Matrix.scalar n (σ c) := by
   ext i j

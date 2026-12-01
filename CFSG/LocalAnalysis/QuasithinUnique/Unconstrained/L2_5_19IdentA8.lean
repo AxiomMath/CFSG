@@ -25,7 +25,7 @@ theorem commutator_le_of_card_eq_two_mul {G : Type} [Group G] [Finite G] {K R : 
   have : IsCyclic (↥R ⧸ K.subgroupOf R) := isCyclic_of_prime_card hcard2
   let : CommGroup (↥R ⧸ K.subgroupOf R) := IsCyclic.commGroup
   have hle : commutator ↥R ≤ K.subgroupOf R := by
-    have := Abelianization.commutator_subset_ker (QuotientGroup.mk' (K.subgroupOf R))
+    have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (K.subgroupOf R))
     rwa [QuotientGroup.ker_mk'] at this
   have h1 : ⁅R, R⁆ = (commutator ↥R).map R.subtype := by
     rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]

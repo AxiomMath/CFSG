@@ -146,7 +146,7 @@ theorem odd_centralizer_and_index_two_of_cyclic_three_mParam
       omega
     have hrkIdx : rkIdx (fixV (Subgroup.zpowers (t : MulAut W))) = 2 := by
       rw [rkIdx, hindex]
-      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hle := CFSG.Quasithin.Asc81c.Pf.mParam_le_of_orderOf_two
       (G := A) (t := (t : MulAut W)) t.2 ht2
     rw [hrkIdx] at hle
@@ -166,7 +166,8 @@ theorem odd_centralizer_and_index_two_of_cyclic_three_mParam
       simp [E3.mParam, hnoteven]
     have hrkW : rk W = 6 := by
       rw [rk, hcard]
-      exact padicValNat.prime_pow 6
+      rw [Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow 6
     have h36 : (3 : ℕ) = 6 := by
       calc (3 : ℕ) = E3.mParam A := hm.symm
         _ = rk W := hmA

@@ -206,7 +206,7 @@ theorem orth2_componentImage_le_fixSub (hp : p.Prime) (hp2 : p ≠ 2) (hpl : p �
     ?_ hcomp (not_coprime_card_of_orderOf_orth hp hmem hρ)
   rintro _ ⟨t, ht, rfl⟩
   refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hle ht)]
+  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle ht)).map MulAut.conj
 
 omit [Finite K] in
 theorem orth2_exists_smul_of_commute_specialBlock [Finite K] (hx : OddOrderIsometry Q p x)
@@ -306,7 +306,7 @@ theorem orth2_fixes_unitary (hK : Nat.card K = 2)
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', LinearEquiv.mul_apply, ih w, pow_succ', mul_smul, hc]
+      rw [pow_succ', mul_apply_eq_comp, ih w, pow_succ', mul_smul, hc]
   obtain ⟨w₀, hw₀, hw₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hw₀' : (⟨w₀, hw₀⟩ : primaryComponent xe.toLinearMap (cyc3 K)) ≠ 0 := fun h0 =>
     hw₀0 (congrArg Subtype.val h0)

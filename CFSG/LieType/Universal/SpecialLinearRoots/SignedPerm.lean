@@ -20,7 +20,7 @@ theorem signedPerm_apply (π : Equiv.Perm ι) (ε : ι → R) (r s : ι) :
 theorem signedPerm_mul_signedPerm (π π' : Equiv.Perm ι) (ε ε' : ι → R) :
     signedPerm π ε * signedPerm π' ε' = signedPerm (π * π') fun s => ε (π' s) * ε' s := by
   ext r s
-  rw [mul_apply, Finset.sum_eq_single (π' s) (fun t _ ht => by simp [signedPerm_apply, ht])
+  rw [Matrix.mul_apply, Finset.sum_eq_single (π' s) (fun t _ ht => by simp [signedPerm_apply, ht])
     (by simp)]
   by_cases h : r = π (π' s) <;> simp [signedPerm_apply, h]
 
@@ -32,13 +32,13 @@ theorem signedPerm_one (ε : ι → R) : signedPerm 1 ε = diagonal ε := by
 theorem signedPerm_mul_single (π : Equiv.Perm ι) (ε : ι → R) (i j : ι) (c : R) :
     signedPerm π ε * single i j c = single (π i) j (ε i * c) := by
   ext r s
-  rw [mul_apply, Finset.sum_eq_single i (fun t _ ht => by simp [Ne.symm ht]) (by simp)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single i (fun t _ ht => by simp [Ne.symm ht]) (by simp)]
   by_cases h : r = π i <;> by_cases h' : j = s <;> simp [signedPerm_apply, h, h', eq_comm]
 
 theorem single_mul_signedPerm (π : Equiv.Perm ι) (ε : ι → R) (i j : ι) (c : R) :
     single i j c * signedPerm π ε = single i (π.symm j) (c * ε (π.symm j)) := by
   ext r s
-  rw [mul_apply, Finset.sum_eq_single j (fun t _ ht => by simp [Ne.symm ht]) (by simp)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single j (fun t _ ht => by simp [Ne.symm ht]) (by simp)]
   by_cases h : i = r <;> by_cases h' : s = π.symm j
   · subst h'
     simp [signedPerm_apply, h]

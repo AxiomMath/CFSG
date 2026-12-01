@@ -48,7 +48,7 @@ theorem a7_section [Finite G] [Finite W] (ρ : Representation (ZMod 2) G W) {L B
     have h2 : Subgroup.inclusion hLH ⟨(k : G), Subgroup.mem_subgroupOf.mp hk⟩ = k :=
       Subtype.ext rfl
     have h3 := congrArg (fun u : Module.End (ZMod 2) Q => u q) h1
-    simp only [hτ, MonoidHom.comp_apply, h2, Module.End.one_apply] at h3
+    simp only [hτ, MonoidHom.comp_apply, h2, one_apply_eq_self] at h3
     exact h3
   have h4 : 4 ≤ finrank (ZMod 2) Q := four_le_finrank_of_alt7 eL τ hτnt
   set Ls : Subgroup ↥H := L.subgroupOf H with hLs

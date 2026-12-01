@@ -220,7 +220,7 @@ theorem q2cOS_selected_block {ι K K' : Type} [Fintype ι] [DecidableEq ι] [Fie
     ext g
     dsimp only [b]
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Subtype.ext_iff, Subgroup.coe_mul, Commute, SemiconjBy]
   have hCsup : CFSG.Assembly.IsComponentOf C (⨆ ε ∈ P,
       glBlockCentralizer (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K)) ε) := by
     rw [hcent, ← hPsup] at hC

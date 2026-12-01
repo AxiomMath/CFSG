@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeC
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporadicCarrierFinite
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import Certificates.Certificate9417
 import all CFSG.Blueprint.NativeSporadic
@@ -15,8 +16,7 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R
   CFSG.AGLEmbedding.R3.McLThree
 
 
-theorem sporCaseThreePrimeData_McL_three [Finite (NativeSporadic.Carrier .McL)]
-    [Fact (Nat.Prime 3)] : SporCaseThreePrimeData (NativeSporadic.Carrier .McL) 3 :=
+theorem sporCaseThreePrimeData_McL_three : SporCaseThreePrimeData (NativeSporadic.Carrier .McL) 3 :=
   sporCaseThreePrimeData_of_tc_cp (X := NativeSporadic.McL) (by norm_num)
     (tcGenDatum_of_check (spec3 21) (D := tcSpec) Nat.prime_three
       Certificates.certificate9417.1)

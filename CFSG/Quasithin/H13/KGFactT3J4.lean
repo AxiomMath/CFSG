@@ -187,7 +187,7 @@ theorem normalizer_of_model {Γ : Type} [Group Γ] [Finite Γ] {P₀ : Subgroup 
     rw [hE'P, hcard, hTc, hE'c]
   exact hnot (le_normalizer_of_iPart e hinn h (le_sup_left.trans hEN))
 
-theorem factType513ThreeJ4_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem factType513ThreeJ4_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     FactType513ThreeJ4 := by
   intro A _ _ Q R S B D h hQ hD3
   have hF := j4Facts
@@ -196,6 +196,6 @@ theorem factType513ThreeJ4_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
   exact normalizer_of_model isSylowTwoOf_P0 (CFSG.Sporadic.J4.QT.card_P0 hF.mat hF)
     center_J_eq_bot oddInner_J
     (fun R' E' hR'p _ hR'c hPR' hE'3 hE'9 hE'P b' hb'R hb'E hb'3 =>
-      core hR'p hR'c hPR' hE'3 hE'9 hE'P hb'R hb'E hb'3) h eJ hD3
+      core hM24Lat hR'p hR'c hPR' hE'3 hE'9 hE'P hb'R hb'E hb'3) h eJ hD3
 
 end CFSG.Quasithin.H13.KGT3J4

@@ -30,7 +30,7 @@ theorem exists_inner_of_extraspecial_gen [Finite G] {p : ℕ} (hp : p.Prime) {Q 
     have : Fact p.Prime := ⟨hp⟩
     exact CFSG.OddSolvableUnitary.nonempty_center_mulEquiv hcZ
   have : NeZero p := ⟨hp.ne_zero⟩
-  have _hmod : Module (ZMod p) (Additive (Abelianization ↥Q)) :=
+  have _hmod : Module (ZMod p) (Additive (Group.Abelianization ↥Q)) :=
     AddCommGroup.zmodModule (CFSG.OddSolvableUnitary.nsmul_abelianization_eq_zero hexpD)
   obtain ⟨B, hBa, hBn, hB⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε
   let α : ↥Q → ↥Q := fun x => ⟨g * x * g⁻¹, (mem_normalizer_iff.mp hgN x).mp x.2⟩
@@ -58,28 +58,28 @@ theorem exists_inner_of_extraspecial_gen [Finite G] {p : ℕ} (hp : p.Prime) {Q 
         calc y⁻¹ * x⁻¹ * (α x * α y) = y⁻¹ * (x⁻¹ * α x) * α y := by group
           _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hc]
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by group) }
-  let ℓ : Additive (Abelianization ↥Q) →ₗ[ZMod p] ZMod p :=
-    (MonoidHom.toAdditiveLeft (ε.toMonoidHom.comp (Abelianization.lift f))).toZModLinearMap p
-  have hℓ : ∀ x : ↥Q, ℓ (Additive.ofMul (Abelianization.of x)) = Multiplicative.toAdd (ε (f x)) :=
+  let ℓ : Additive (Group.Abelianization ↥Q) →ₗ[ZMod p] ZMod p :=
+    (MonoidHom.toAdditiveLeft (ε.toMonoidHom.comp (Group.Abelianization.lift f))).toZModLinearMap p
+  have hℓ : ∀ x : ↥Q, ℓ (Additive.ofMul (Group.Abelianization.of x)) = Multiplicative.toAdd (ε (f x)) :=
     fun x => rfl
-  have hex : ∃ w : Additive (Abelianization ↥Q), ∀ v, B w v = ℓ v := by
+  have hex : ∃ w : Additive (Group.Abelianization ↥Q), ∀ v, B w v = ℓ v := by
     have : Fact p.Prime := ⟨hp⟩
-    have : Finite (Additive (Abelianization ↥Q)) :=
-      Finite.of_surjective (fun x : ↥Q => Additive.ofMul (Abelianization.of x))
+    have : Finite (Additive (Group.Abelianization ↥Q)) :=
+      Finite.of_surjective (fun x : ↥Q => Additive.ofMul (Group.Abelianization.of x))
         fun v => QuotientGroup.mk_surjective (Additive.toMul v)
-    have : FiniteDimensional (ZMod p) (Additive (Abelianization ↥Q)) := Module.Finite.of_finite
+    have : FiniteDimensional (ZMod p) (Additive (Group.Abelianization ↥Q)) := Module.Finite.of_finite
     exact ⟨(B.toDual hBn).symm ℓ, fun v => by
       rw [← LinearMap.BilinForm.toDual_def hBn, LinearEquiv.apply_symm_apply]⟩
   obtain ⟨w, hw⟩ := hex
-  obtain ⟨u, hu⟩ : ∃ u : ↥Q, Additive.ofMul (Abelianization.of u) = w := by
+  obtain ⟨u, hu⟩ : ∃ u : ↥Q, Additive.ofMul (Group.Abelianization.of u) = w := by
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul w)
     refine ⟨x, ?_⟩
-    change Additive.ofMul (QuotientGroup.mk x : Abelianization ↥Q) = w
+    change Additive.ofMul (QuotientGroup.mk x : Group.Abelianization ↥Q) = w
     rw [hx]
     rfl
   have hcomm : ∀ x : ↥Q, ⁅(u : G), (x : G)⁆ = (x : G)⁻¹ * (g * x * g⁻¹) := by
     intro x
-    have h1 := hw (Additive.ofMul (Abelianization.of x))
+    have h1 := hw (Additive.ofMul (Group.Abelianization.of x))
     rw [← hu, hB u x, hℓ] at h1
     have h3 := ε.injective (Multiplicative.toAdd.injective h1)
     exact congrArg (fun t : Subgroup.center ↥Q => ((t : ↥Q) : G)) h3

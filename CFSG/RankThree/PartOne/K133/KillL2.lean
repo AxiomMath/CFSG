@@ -75,7 +75,7 @@ theorem isCyclic_of_commuting_pow_eq_one_sl2 {K : Type*} [Field K] [Finite K] {p
         Matrix (Fin 2) (Fin 2) K)) = _
       rw [e1, map_mul, map_mul]
     have h1 : f (x * y) (b' 0) = (μ' x 0 * μ' y 0) • b' 0 := by
-      rw [hxy, Module.End.mul_apply, hb' y 0, map_smul, hb' x 0, smul_smul, mul_comm]
+      rw [hxy, mul_apply_eq_comp, hb' y 0, map_smul, hb' x 0, smul_smul, mul_comm]
     rw [hb' (x * y) 0] at h1
     exact smul_left_injective L (b'.ne_zero 0) h1
   have hone : μ' 1 0 = 1 := by

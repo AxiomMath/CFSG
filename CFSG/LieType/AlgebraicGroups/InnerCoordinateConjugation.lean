@@ -33,6 +33,7 @@ theorem innerCoordinate_eq_pointConjugation
     rw [show σ.toAlgHom = innerCo ap from pointConjugationBialgEquiv_toAlgHom_eq_innerCo ap]
     exact point_comp_innerCo _ ap
   have hi := innerCoordinate_on_points H a hn (toConv y)
+  simp only [BialgHom.mapDomain_apply, WithConv.ofConv_toConv] at hi
   have hp := congrArg (fun x : H => (x : WithConv (A →ₐ[k] k)))
     (e.apply_symm_apply ⟨a,ha⟩)
   have hip : e (toConv (y.comp (innerCoordinate H a hn).toAlgHom)) =

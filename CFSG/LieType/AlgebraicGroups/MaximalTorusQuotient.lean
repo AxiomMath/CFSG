@@ -22,48 +22,49 @@ omit [IsAlgClosed k] in
 theorem map_pointConjugationAlgHom {A B : Type u} [CommRing A] [HopfAlgebra k A]
     [CommRing B] [HopfAlgebra k B] (f : A →ₐc[k] B) (g : WithConv (B →ₐ[k] k)) (y : A) :
     f (TauCeti.HopfAlgebra.pointConjugationAlgHom
-        (TauCeti.AlgHom.mapDomain (A := k) f g) y) =
+        (BialgHom.mapDomain (A := k) f g) y) =
       TauCeti.HopfAlgebra.pointConjugationAlgHom g (f y) := by
-  have hχ : TauCeti.AlgHom.mapDomain (A := B) f
+  have hχ : BialgHom.mapDomain (A := B) f
       (AlgHom.mapValue (H := B) (Algebra.ofId k B) g) =
       AlgHom.mapValue (H := A) (Algebra.ofId k B)
-        (TauCeti.AlgHom.mapDomain (A := k) f g) := by
+        (BialgHom.mapDomain (A := k) f g) := by
     have hm := DFunLike.congr_fun
-      (TauCeti.AlgHom.mapValue_mapDomain (φ := f) (χ := Algebra.ofId k B)) g
+      (BialgHom.mapValue_mapDomain (φ := f) (χ := Algebra.ofId k B)) g
     simp only [MonoidHom.comp_apply] at hm
     rw [← hm]
-  have hid : TauCeti.AlgHom.mapDomain (A := B) f (WithConv.toConv (AlgHom.id k B)) =
+  have hid : BialgHom.mapDomain (A := B) f (WithConv.toConv (AlgHom.id k B)) =
       WithConv.toConv (f : A →ₐ[k] B) := by
-    rw [TauCeti.AlgHom.mapDomain_apply]
+    rw [BialgHom.mapDomain_apply]
     simp
   have hmain : WithConv.toConv
       ((TauCeti.HopfAlgebra.pointConjugationAlgHom g).comp (f : A →ₐ[k] B)) =
       WithConv.toConv ((f : A →ₐ[k] B).comp (TauCeti.HopfAlgebra.pointConjugationAlgHom
-        (TauCeti.AlgHom.mapDomain (A := k) f g))) := by
+        (BialgHom.mapDomain (A := k) f g))) := by
     have hleft : WithConv.toConv
         ((TauCeti.HopfAlgebra.pointConjugationAlgHom g).comp (f : A →ₐ[k] B)) =
         AlgHom.mapValue (H := A) (Algebra.ofId k B)
-            (TauCeti.AlgHom.mapDomain (A := k) f g) *
+            (BialgHom.mapDomain (A := k) f g) *
           WithConv.toConv (f : A →ₐ[k] B) *
           (AlgHom.mapValue (H := A) (Algebra.ofId k B)
-            (TauCeti.AlgHom.mapDomain (A := k) f g))⁻¹ := by
+            (BialgHom.mapDomain (A := k) f g))⁻¹ := by
       rw [show WithConv.toConv
           ((TauCeti.HopfAlgebra.pointConjugationAlgHom g).comp (f : A →ₐ[k] B)) =
-          TauCeti.AlgHom.mapDomain (A := B) f
-            (WithConv.toConv (TauCeti.HopfAlgebra.pointConjugationAlgHom g)) from rfl]
+          BialgHom.mapDomain (A := B) f
+            (WithConv.toConv (TauCeti.HopfAlgebra.pointConjugationAlgHom g)) from by
+        rw [BialgHom.mapDomain_apply, WithConv.ofConv_toConv]]
       rw [TauCeti.HopfAlgebra.toConv_pointConjugationAlgHom g, map_mul, map_mul, map_inv,
         hχ, hid]
     have hright : WithConv.toConv
         ((f : A →ₐ[k] B).comp (TauCeti.HopfAlgebra.pointConjugationAlgHom
-          (TauCeti.AlgHom.mapDomain (A := k) f g))) =
+          (BialgHom.mapDomain (A := k) f g))) =
         AlgHom.mapValue (H := A) (Algebra.ofId k B)
-            (TauCeti.AlgHom.mapDomain (A := k) f g) *
+            (BialgHom.mapDomain (A := k) f g) *
           WithConv.toConv (f : A →ₐ[k] B) *
           (AlgHom.mapValue (H := A) (Algebra.ofId k B)
-            (TauCeti.AlgHom.mapDomain (A := k) f g))⁻¹ := by
+            (BialgHom.mapDomain (A := k) f g))⁻¹ := by
       simpa only [WithConv.ofConv_toConv] using
         (TauCeti.HopfAlgebra.comp_pointConjugationAlgHom
-          (TauCeti.AlgHom.mapDomain (A := k) f g) (WithConv.toConv (f : A →ₐ[k] B)))
+          (BialgHom.mapDomain (A := k) f g) (WithConv.toConv (f : A →ₐ[k] B)))
     rw [hleft, hright]
   exact (congrArg (fun φ : A →ₐ[k] B => φ y)
     (WithConv.toConv_injective hmain)).symm
@@ -83,7 +84,7 @@ theorem isDomain_quotient_of_isMaximalTorus {I : TauCeti.HopfIdeal k H}
     (TauCeti.smoothCommHopfAlgProperty_iff _).mp (hT.smooth k _)
   have hconn : ConnectedSpace
       (PrimeSpectrum (TauCeti.FiniteTypeCommHopfAlgCat.quotient H I)) :=
-    (hT.geometricallyConnected k _).connectedSpace k _
+    (hT.geometricallyConnected k _).connectedSpace
   exact CFSG.isDomain_of_smooth_of_connected (k := k) _
 
 theorem commute_of_mem_quotientPointsSubgroup_of_isMaximalTorus {I : TauCeti.HopfIdeal k H}
@@ -141,8 +142,8 @@ theorem exists_ne_zero_mem_forall_mem_span_of_isMaximalTorus {I : TauCeti.HopfId
     TauCeti.CommHopfAlgCat.quotientPointsHom_liftQuotientPoint H.obj I
       (CommAlgCat.of k k) t hkill
   have h2 : TauCeti.CommHopfAlgCat.quotientPointsHom H.obj I (CommAlgCat.of k k) g =
-      TauCeti.AlgHom.mapDomain (A := k) π g := by
-    rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]
+      BialgHom.mapDomain (A := k) π g := by
+    rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]
     rfl
   rw [← h1, h2, ← TauCeti.Comodule.basePointsRepresentation_corestrict (φ := π) (g := g),
     hxχ g]
@@ -153,7 +154,7 @@ noncomputable def quotientIsoOfSurjective {H K : TauCeti.FiniteTypeCommHopfAlgCa
     TauCeti.FiniteTypeCommHopfAlgCat.quotient H (J.comapOfSurjective f hf) ≅
       TauCeti.FiniteTypeCommHopfAlgCat.quotient K J :=
   CategoryTheory.ObjectProperty.isoMk (TauCeti.finiteTypeCommHopfAlgProperty k)
-    (TauCeti.CommHopfAlgCat.quotientIsoOfSurjective
+    (CommHopfAlgCat.Hom.quotientIsoOfSurjective
       (_root_.CommHopfAlgCat.ofHom f) hf J)
 
 omit [IsAlgClosed k] in
@@ -166,7 +167,7 @@ theorem isMaximalTorus_map {J I : TauCeti.HopfIdeal k H} (hJI : J ≤ I)
   let π : H →ₐc[k] Q := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H J)
   have hπ : Function.Surjective π :=
-    TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj J
+    CommHopfAlgCat.mkQuotient_surjective H.obj J
   have hker : TauCeti.HopfIdeal.kerOfSurjective π hπ = J :=
     TauCeti.HopfIdeal.kerOfSurjective_mkBialgHom (R := k) (H := H.obj) J
   have hcomap : (I.map π).comapOfSurjective π hπ = I := by
@@ -209,15 +210,15 @@ theorem conjugate_eq_of_map_conjugate_eq {J I₁ I₂ : TauCeti.HopfIdeal k H} (
   let π : H →ₐc[k] Q := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H J)
   have hπ : Function.Surjective π :=
-    TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj J
+    CommHopfAlgCat.mkQuotient_surjective H.obj J
   have hker : TauCeti.HopfIdeal.kerOfSurjective π hπ = J :=
     TauCeti.HopfIdeal.kerOfSurjective_mkBialgHom (R := k) (H := H.obj) J
   let gH : WithConv (H →ₐ[k] k) :=
     TauCeti.CommHopfAlgCat.quotientPointsHom H.obj J (CommAlgCat.of k k) h'
-  have hgH : TauCeti.AlgHom.mapDomain (A := k) π h' = gH := by
-    change TauCeti.AlgHom.mapDomain (A := k) π h' =
+  have hgH : BialgHom.mapDomain (A := k) π h' = gH := by
+    change BialgHom.mapDomain (A := k) π h' =
       TauCeti.CommHopfAlgCat.quotientPointsHom H.obj J (CommAlgCat.of k k) h'
-    rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]
+    rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]
     rfl
   have hnat : ∀ y : H, π (TauCeti.HopfAlgebra.pointConjugationAlgHom gH y) =
       TauCeti.HopfAlgebra.pointConjugationAlgHom h' (π y) := by

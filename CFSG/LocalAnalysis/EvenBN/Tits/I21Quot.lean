@@ -90,8 +90,8 @@ theorem mk_mem_centralizer_iff (C : SixAW t u P V v u₀)
     (QuotientGroup.mk p : P ⧸ (zpowers u₀).subgroupOf P) ∈
       centralizer ({(QuotientGroup.mk t₁ : P ⧸ (zpowers u₀).subgroupOf P)} :
         Set (P ⧸ (zpowers u₀).subgroupOf P)) ↔ (p : G) ∈ nsub t u P := by
-  rw [mem_centralizer_singleton_iff, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-    QuotientGroup.eq, mem_subgroupOf]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← QuotientGroup.mk_mul,
+    ← QuotientGroup.mk_mul, QuotientGroup.eq, mem_subgroupOf]
   have e : (((p * t₁)⁻¹ * (t₁ * p) : P) : G) = (p * t)⁻¹ * (t * p) := by
     simp [ht₁]
   rw [e]

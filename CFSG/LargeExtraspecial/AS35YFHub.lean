@@ -128,7 +128,8 @@ theorem asc_nonempty_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (ψ 
     (a : A) : Nonempty (centralizer ({a} : Set A) ≃* centralizer ({ψ a} : Set B)) := by
   have h : (centralizer ({a} : Set A)).map ψ.toMonoidHom = centralizer ({ψ a} : Set B) := by
     ext b
-    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq]
     constructor
     · intro hb
       have := congrArg ψ hb
@@ -186,7 +187,7 @@ theorem asc_false_of_centralizer_hom_simple_gen
     (hker : ∀ k ∈ ρ.ker, ∀ x, k * x = x * k) : False := by
   refine asc_false_of_hom_simple_gen hub (fun y hy => mem_centralizer_singleton_iff.mp hy)
     (fun α hα y hy => ?_) hH ρ hρ hker
-  rw [mem_centralizer_singleton_iff] at hy ⊢
+  rw [mem_centralizer_singleton_iff, commute_iff_eq] at hy ⊢
   rw [← h𝒜 α hα, ← map_mul, ← map_mul, hy]
 
 theorem asc_false_of_centralizer_commutator_hom_simple_gen
@@ -198,7 +199,7 @@ theorem asc_false_of_centralizer_commutator_hom_simple_gen
     (hker : ∀ k ∈ ρ.ker, ∀ x, k * x = x * k) : False := by
   have hCP : ∀ α ∈ 𝒜, ∀ y ∈ centralizer ({τ} : Set Xh), α y ∈ centralizer ({τ} : Set Xh) := by
     intro α hα y hy
-    rw [mem_centralizer_singleton_iff] at hy ⊢
+    rw [mem_centralizer_singleton_iff, commute_iff_eq] at hy ⊢
     rw [← h𝒜 α hα, ← map_mul, ← map_mul, hy]
   have hK1 : (commutator (centralizer ({τ} : Set Xh))).map (centralizer ({τ} : Set Xh)).subtype =
       ⁅centralizer ({τ} : Set Xh), centralizer ({τ} : Set Xh)⁆ := by

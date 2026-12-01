@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.ClassReflClosure
 import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.LocalAnalysis.StandardType.GGWitOrthPolar
 import CFSG.LocalAnalysis.StandardType.ZS.OrthReflect
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -13,21 +14,21 @@ namespace CFSG.StandardType.ZS
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private noncomputable def negFourForm [Fact (Nat.Prime 5)] (c : ZMod 5) :
+private noncomputable def negFourForm (c : ZMod 5) :
     QuadraticForm (ZMod 5) (Fin 4 → ZMod 5) :=
   QuadraticMap.weightedSumSquares (ZMod 5) (fun _ : Fin 4 => c)
 
-private lemma negFourForm_apply [Fact (Nat.Prime 5)] (c : ZMod 5) (x : Fin 4 → ZMod 5) :
+private lemma negFourForm_apply (c : ZMod 5) (x : Fin 4 → ZMod 5) :
     negFourForm c x = c * (x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2) := by
   rw [negFourForm, QuadraticMap.weightedSumSquares_apply, Fin.sum_univ_four]
   ring
 
-private lemma negFourForm_apply_single [Fact (Nat.Prime 5)] (c : ZMod 5) (i : Fin 4) :
+private lemma negFourForm_apply_single (c : ZMod 5) (i : Fin 4) :
     negFourForm c (Pi.single i 1) = c := by
   rw [negFourForm_apply]
   fin_cases i <;> simp
 
-private lemma negFourForm_polar_single [Fact (Nat.Prime 5)] (c : ZMod 5)
+private lemma negFourForm_polar_single (c : ZMod 5)
     {i j : Fin 4} (hij : i ≠ j) :
     QuadraticMap.polar (negFourForm c) (Pi.single i 1) (Pi.single j 1) = 0 := by
   rw [negFourForm, owPo_polar_weightedSumSquares]
@@ -39,7 +40,7 @@ private lemma negFourForm_polar_single [Fact (Nat.Prime 5)] (c : ZMod 5)
     · simp [Pi.single_apply, hki]
   rw [Finset.sum_eq_zero (fun k _ => hterm k), mul_zero]
 
-private lemma negFourForm_polar_nondegenerate [Fact (Nat.Prime 5)] (c : ZMod 5) (hc : c ≠ 0) :
+private lemma negFourForm_polar_nondegenerate (c : ZMod 5) (hc : c ≠ 0) :
     (QuadraticMap.polarBilin (negFourForm c)).Nondegenerate := by
   have h2 : (2 : ZMod 5) ≠ 0 := ZMod.prime_ne_zero 5 2 (by norm_num)
   let : Invertible (2 : ZMod 5) := invertibleOfNonzero h2
@@ -48,7 +49,7 @@ private lemma negFourForm_polar_nondegenerate [Fact (Nat.Prime 5)] (c : ZMod 5) 
       (fun _ : Fin 4 => isRegular_iff_ne_zero.mpr hc)
   exact QuadraticMap.nondegenerate_polar_iff.mpr hnd
 
-private lemma negFourForm_isPlusType [Fact (Nat.Prime 5)] (c : ZMod 5) :
+private lemma negFourForm_isPlusType (c : ZMod 5) :
     CFSG.GroupTheory.WeirSylow.IsPlusType (negFourForm c) := by
   let u : Fin 4 → ZMod 5 := ![1, 2, 0, 0]
   let v : Fin 4 → ZMod 5 := ![0, 0, 1, 2]
@@ -106,7 +107,7 @@ private lemma negFourForm_isPlusType [Fact (Nat.Prime 5)] (c : ZMod 5) :
       CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq, hu0, hv0, huv]
     ring
 
-theorem neg_mem_closure_classRefl_of_isPlusType_four [Fact (Nat.Prime 5)] {U : Type}
+theorem neg_mem_closure_classRefl_of_isPlusType_four {U : Type}
     [AddCommGroup U] [Module (ZMod 5) U] [Module.Finite (ZMod 5) U]
     (hU : Module.finrank (ZMod 5) U = 4)
     {Q : QuadraticForm (ZMod 5) U} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -158,7 +159,7 @@ theorem neg_mem_closure_classRefl_of_isPlusType_four [Fact (Nat.Prime 5)] {U : T
   have hPj : ∀ j, P (f j) = - f j := by
     intro j
     fin_cases j <;>
-      simp [P, r, LinearEquiv.mul_apply, hfac]
+      simp [P, r, hfac]
   let b : Module.Basis (Fin 4) (ZMod 5) U :=
     (Pi.basisFun (ZMod 5) (Fin 4)).map e.symm.toLinearEquiv
   have hb : ∀ i, b i = f i := by

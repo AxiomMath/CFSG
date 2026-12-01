@@ -33,14 +33,14 @@ section Model1
 variable [CharP K 2]
 
 theorem F1_kerG (i : Fin 14) : (rho K (tInv1 K) - 1) (kerG1 K i) = 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   apply cfm_ext
   intro m hm
   rw [rho_tInv1, cfm_rho_X01 _ _ hm]
   fin_cases i <;> interval_cases m <;> simp (config := {decide := true}) [kerG1, cfm_ub]
 
 theorem F1_ranPre (i : Fin 6) : (rho K (tInv1 K) - 1) (ranPre1 K i) = ranG1 K i := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add]
   apply cfm_ext
   intro m hm
   rw [rho_tInv1, cfm_rho_X01 _ _ hm, cfm_add]

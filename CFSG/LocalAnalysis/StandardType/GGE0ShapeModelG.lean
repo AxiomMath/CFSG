@@ -129,7 +129,9 @@ theorem ggE0Concl_of_modelShape
         rw [map_mul, map_mul, ← hconj_eq, hgφ]
         change φ * β = β * φ
         exact hcomm
-      simpa using congrArg (fun z : N => (z : G)) hN
+      have hgbN : (g : G) * b = b * (g : G) :=
+        congrArg (fun z : N => (z : G)) hN
+      exact hgbN
   have hXcomp : IsComponentOf X
       ((MulAut.conj : G0 →* MulAut G0).range ⊓ Subgroup.centralizer {β}) := by
     have hC₀G0 : IsComponentOf (C₀.subgroupOf G0)

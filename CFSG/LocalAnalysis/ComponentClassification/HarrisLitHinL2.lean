@@ -28,7 +28,7 @@ theorem le_perfectResidual_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ, ← commutator_self_eq_of_isPerfect' hH]
+    rw [Subgroup.derivedSeries_succ, ← commutator_self_eq_of_isPerfect' hH]
     exact Subgroup.commutator_mono ih ih
 
 section Odd

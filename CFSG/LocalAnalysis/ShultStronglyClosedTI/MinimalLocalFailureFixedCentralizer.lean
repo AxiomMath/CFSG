@@ -53,7 +53,8 @@ theorem point_fixed_set_eq_centralizer_orbit_of_element_fusion
           _ = u := by simp only [rightConjugateElem, inv_inv, mul_assoc,
             inv_mul_cancel_left, inv_mul_cancel, mul_one]
       have hcomm := congrArg (fun t : G => (h * g) * t) hconj
-      simpa only [rightConjugateElem, mul_assoc, mul_inv_cancel_left] using hcomm.symm
+      simpa only [Commute, SemiconjBy, rightConjugateElem, mul_assoc, mul_inv_cancel_left]
+        using hcomm.symm
     refine ⟨h * g, hcentral, ?_⟩
     rw [rightCosetTranslate_mk, one_mul]
     change Quotient.mk (QuotientGroup.rightRel H) (h * g) =

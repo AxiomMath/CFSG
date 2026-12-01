@@ -144,10 +144,10 @@ private noncomputable def planeDiagHom : Fˣ →* ((F × F) ≃ₗ[F] (F × F)) 
       simp
   map_mul' x y := by
     refine linearEquiv_ext_hypPlane ?_ ?_
-    · simp only [pd_hpE, LinearEquiv.mul_apply, Units.val_mul, map_smul, smul_smul]
+    · simp only [pd_hpE, mul_apply_eq_comp, Units.val_mul, map_smul, smul_smul]
       congr 1
       ring
-    · simp only [pd_hpF, LinearEquiv.mul_apply, Units.val_mul, mul_inv_rev, map_smul, smul_smul]
+    · simp only [pd_hpF, mul_apply_eq_comp, Units.val_mul, mul_inv_rev, map_smul, smul_smul]
 
 private theorem eq_planeDiag_of_isometry {S : (F × F) ≃ₗ[F] (F × F)}
     (hS : ∀ x, hypPlane F (S x) = hypPlane F x) {a : F} (ha : a ≠ 0)
@@ -186,9 +186,9 @@ private theorem diag_inv_apply {S : (F × F) ≃ₗ[F] (F × F)} {a : F} (ha : a
 private theorem anti_mul_self {S : (F × F) ≃ₗ[F] (F × F)} {a : F} (ha : a ≠ 0)
     (he : S hpE = a • hpF) (hf : S hpF = a⁻¹ • hpE) : S * S = 1 := by
   refine linearEquiv_ext_hypPlane ?_ ?_
-  · rw [LinearEquiv.mul_apply, he, map_smul, hf, smul_smul, mul_inv_cancel₀ ha, one_smul]
+  · rw [mul_apply_eq_comp, he, map_smul, hf, smul_smul, mul_inv_cancel₀ ha, one_smul]
     simp
-  · rw [LinearEquiv.mul_apply, hf, map_smul, he, smul_smul, inv_mul_cancel₀ ha, one_smul]
+  · rw [mul_apply_eq_comp, hf, map_smul, he, smul_smul, inv_mul_cancel₀ ha, one_smul]
     simp
 
 private theorem anti_inv_apply {S : (F × F) ≃ₗ[F] (F × F)} {a : F} (ha : a ≠ 0)
@@ -213,7 +213,7 @@ private theorem commutatorElement_isometry {S T : (F × F) ≃ₗ[F] (F × F)}
     ∀ x, hypPlane F (⁅S, T⁆ x) = hypPlane F x := by
   intro x
   rw [commutatorElement_def]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hS, hT, isometry_inv hS, isometry_inv hT]
 
 private theorem commutator_mem_planeDiag {S T : (F × F) ≃ₗ[F] (F × F)}
@@ -223,7 +223,7 @@ private theorem commutator_mem_planeDiag {S T : (F × F) ≃ₗ[F] (F × F)}
   have hST : ∀ x, hypPlane F (⁅S, T⁆ x) = hypPlane F x := commutatorElement_isometry hS hT
   have hdef : ⁅S, T⁆ hpE = S (T (S⁻¹ (T⁻¹ hpE))) := by
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
   rcases hypPlane_isometry_diag_or_anti hS with ⟨a, ha, hSe, hSf⟩ | ⟨a, ha, hSe, hSf⟩
   · rcases hypPlane_isometry_diag_or_anti hT with ⟨b, hb, hTe, hTf⟩ | ⟨b, hb, hTe, hTf⟩
     ·
@@ -370,7 +370,7 @@ theorem le_range_uniEmb_of_commute_scalar (E : QuadExt F K (unitaryInvolution K 
         (g : ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) *
           (T : ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) :=
       congrArg Subtype.val h
-    rw [← LinearEquiv.mul_apply, ← h', LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← h', mul_apply_eq_comp]
   have hpresW : ∀ (g : normOmega E m),
       g ∈ Subgroup.centralizer ({T} : Set (normOmega E m)) →
       ∀ v : (F × F) × (Fin m → K), v.2 = 0 →
@@ -562,7 +562,7 @@ theorem le_range_uniEmb_of_commute_scalar (E : QuadExt F K (unitaryInvolution K 
             (g.1 : ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) *
               (h.1 : ((F × F) × (Fin m → K)) ≃ₗ[F]
                 ((F × F) × (Fin m → K))) from rfl,
-          LinearEquiv.mul_apply, LinearEquiv.mul_apply, hv]
+          mul_apply_eq_comp, mul_apply_eq_comp, hv]
         rfl }
   have rW_apply : ∀ (g : Subgroup.centralizer ({T} : Set (normOmega E m))) (w : F × F),
       (rW g) w = ((g.1 : ((F × F) × (Fin m → K)) ≃ₗ[F]
@@ -666,7 +666,7 @@ theorem le_range_uniEmb_of_commute_scalar (E : QuadExt F K (unitaryInvolution K 
             (q.1 : ((F × F) × (Fin m → K)) ≃ₗ[F] ((F × F) × (Fin m → K))) *
               (r.1 : ((F × F) × (Fin m → K)) ≃ₗ[F]
                 ((F × F) × (Fin m → K))) from rfl,
-          LinearEquiv.mul_apply, hv]
+          mul_apply_eq_comp, hv]
         rfl }
   have hAP_apply : ∀ (q : P) (x : Fin m → K),
       (AP q : (Fin m → K) → (Fin m → K)) x =

@@ -48,7 +48,10 @@ theorem exists_sylow_ge {A : Subgroup (Perm (Fin 5))} (hA : IsPGroup 2 A) :
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl
   rw [Sylow.card_eq_multiplicity, hG]
   have : (120 : ℕ).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two]; decide +kernel
+    rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
   rw [this]; norm_num
 
 end CFSG.Quasithin.F53.Stellmacher.S35.At

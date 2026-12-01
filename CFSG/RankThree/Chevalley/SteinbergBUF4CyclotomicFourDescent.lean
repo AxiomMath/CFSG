@@ -88,7 +88,7 @@ theorem inf_centralizer_eq_map_fixed (F : Ω →+* Ω) (σ : L →+* L)
     obtain ⟨hgC, hfix⟩ := (hΓ₁ g).1 hgΓ
     obtain ⟨g₀, hg₀, rfl⟩ := exists_of_mem_map_baseChangeGL ι hgC
     rw [Subgroup.mem_centralizer_singleton_iff] at hgc
-    have hc₀ : g₀ * y₀ = y₀ * g₀ := hinj (by rw [map_mul, map_mul, hgc])
+    have hc₀ : g₀ * y₀ = y₀ * g₀ := hinj (by rw [map_mul, map_mul, Commute.eq hgc])
     have hg₀L : g₀ ∈ L₀ := by
       rw [← hL₀]
       exact Subgroup.mem_inf.2 ⟨hg₀, Subgroup.mem_centralizer_singleton_iff.2 hc₀⟩
@@ -104,7 +104,7 @@ theorem inf_centralizer_eq_map_fixed (F : Ω →+* Ω) (σ : L →+* L)
     obtain ⟨hg₀C, hg₀c⟩ := Subgroup.mem_inf.1 hg₀L
     rw [Subgroup.mem_centralizer_singleton_iff] at hg₀c
     refine Subgroup.mem_inf.2 ⟨(hΓ₁ _).2 ⟨⟨g₀, hg₀C, rfl⟩, ?_⟩,
-      Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hg₀c])⟩
+      Subgroup.mem_centralizer_singleton_iff.2 (hg₀c.map (baseChangeGL ι))⟩
     rw [entrywise_baseChangeGL_eq ι F σ hFσ, ← hm, ← map_mul, ← map_inv, ← map_mul, hfix]
 
 end Image

@@ -65,11 +65,11 @@ private theorem CFSG.theorem_5_5_a_of_derivedSubgroup_isPGroup
     (hder_p : IsPGroup p (derivedSubgroup A)) :
     IsMulCommutative (A ⧸ pCore p A) ∧ Nat.Coprime p (Nat.card (A ⧸ pCore p A)) := by
   have hder_le_pcore : derivedSubgroup A ≤ pCore p A :=
-    le_sSup ⟨(inferInstance : (derivedSubgroup A).Normal), hder_p⟩
+    le_sSup ⟨Subgroup.derivedSeries_normal A 1, hder_p⟩
   have hquot_comm : IsMulCommutative (A ⧸ pCore p A) := by
     apply Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr
-    change derivedSeries A 1 ≤ pCore p A at hder_le_pcore
-    rw [derivedSeries_one] at hder_le_pcore
+    rw [show (commutator A : Subgroup A) = derivedSubgroup A from
+      (Subgroup.derivedSeries_one A).symm]
     exact hder_le_pcore
   exact ⟨hquot_comm, coprime_card_quotient_pCore (G := A) (p := p) hquot_comm⟩
 
@@ -521,7 +521,7 @@ private theorem CFSG.derivedSubgroup_actsTrivially_on_cyclic_prime_order
   have ha_comm : (a : A) ∈ _root_.commutator A := by
     change (a : A) ∈ derivedSubgroup A
     exact a.2
-  have ha_ker : (a : A) ∈ φ.ker := (Abelianization.commutator_subset_ker φ) ha_comm
+  have ha_ker : (a : A) ∈ φ.ker := (Group.Abelianization.commutator_le_ker φ) ha_comm
   have ha_one : φ (a : A) = 1 := by
     simpa [MonoidHom.mem_ker] using ha_ker
   change (a : A) • g = g

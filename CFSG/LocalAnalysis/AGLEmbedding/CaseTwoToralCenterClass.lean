@@ -169,8 +169,8 @@ theorem card_le_of_le_centralizer_barM_pgroup {M : Subgroup G} {z : G} (hzM : z 
   have hzMp : IsPGroup 3 (Subgroup.zpowers zM) :=
     isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hzM3)
   have hmapC : ∀ c : C, mk (c : M) ∈ Cb := fun c => by
-    rw [hCb, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp c.2]
+    rw [hCb, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp c.2).map mk
   let f : C →* Cb := (mk.comp C.subtype).codRestrict Cb hmapC
   have hf : Function.Surjective f := by
     intro x

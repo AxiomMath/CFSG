@@ -150,7 +150,7 @@ theorem exists_leftRight_of_isometry {X : GL (Fin 2 ⊕ Fin 2) K}
   · refine ⟨z.val.1, z.val.2, (mem_equalDeterminants _ _).mp z.2, Or.inr fun v => ?_⟩
     have h := congrArg (fun φ : DeterminantIsometries K => φ.val (oMat K v)) hz
     simp only [hg, LinearEquiv.symm_apply_apply] at h
-    rw [h, Subgroup.coe_mul, LinearEquiv.mul_apply, tau_apply, rho_apply]
+    rw [h, Subgroup.coe_mul, mul_apply_eq_comp, tau_apply, rho_apply]
 
 theorem exists_leftRight_of_commute_five {ω : K} {X : GL (Fin 2 ⊕ Fin 2) K}
     (hX : ∀ v, StatedQuadPlus 2 K ((X : Matrix _ _ K) *ᵥ v) = StatedQuadPlus 2 K v)

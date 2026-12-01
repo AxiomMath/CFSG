@@ -76,7 +76,7 @@ theorem conj_xElement_of_mem_H
   rw [← e₂] at h₂
   have key := congrArg (fun f : Module.End K (RootModule τ K) =>
     f (rootVec τ K (-Pi.single i 1))) hc
-  simp only [Module.End.mul_apply] at key
+  simp only [mul_apply_eq_comp] at key
   rw [xOp_rootVec_neg_single', h₂, map_smul, xOp_rootVec_neg_single', map_add, map_add,
     map_smul, map_smul, apply_hVec_of_mem_H hh i, h₁, h₂] at key
   have hne : (-simpleRoot τ i : Root τ) ≠ simpleRoot τ i := fun h => by
@@ -119,7 +119,7 @@ theorem conj_yElement_of_mem_H
   rw [← e₂] at h₂
   have key := congrArg (fun f : Module.End K (RootModule τ K) =>
     f (rootVec τ K (Pi.single i 1))) hc
-  simp only [Module.End.mul_apply] at key
+  simp only [mul_apply_eq_comp] at key
   rw [yOp_rootVec_single', h₁, map_smul, yOp_rootVec_single', map_add, map_add,
     map_smul, map_smul, apply_hVec_of_mem_H hh i, h₁, h₂] at key
   have hk₁ := congrArg (fun x : RootModule τ K => x (Sum.inl i)) key

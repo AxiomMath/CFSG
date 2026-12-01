@@ -107,7 +107,7 @@ theorem eq_one_unitary {p e : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
         Matrix.mul_one]
     rw [hsc] at h1
     have := congrFun (congrFun h1 ⟨0, by omega⟩) ⟨0, by omega⟩
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at this
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
     simpa [diagSL] using this
   rw [hD, hτ, map_one, one_mul]
 

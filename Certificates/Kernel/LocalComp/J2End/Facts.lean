@@ -160,7 +160,7 @@ theorem treeK : treeOK j2EndLeaves (compA 315 j2E0[0]! (conjInvA 315 j2EndA0 j2E
       hX 4 (by decide), hX 5 (by decide), hX 6 (by decide), hX 7 (by decide), hE0 0 (by decide),
       hA0, commutatorA, conjInvA]
     pack_rw
-  all_goals quickRfl
+  quickRfl
 
 theorem conjOK : j2EndConjOK j2E0 j2EndA0 j2EndC0 j2EndLeaves = true := by
   obtain ⟨-, hmem, -⟩ := setE0

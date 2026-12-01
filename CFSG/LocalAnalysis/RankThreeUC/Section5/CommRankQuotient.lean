@@ -18,7 +18,7 @@ theorem commRank_eq_fixedQuot_finrank {V : Type} [AddCommGroup V] [Module (ZMod 
   have hker : fixedSubmodule ρ (Subgroup.zpowers t) = LinearMap.ker (ρ t - 1) := by
     ext v
     simp only [fixedSubmodule, Representation.mem_invariants, LinearMap.mem_ker,
-      LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro h
       exact h ⟨t, Subgroup.mem_zpowers t⟩
@@ -34,11 +34,11 @@ theorem commRank_eq_fixedQuot_finrank {V : Type} [AddCommGroup V] [Module (ZMod 
       | zero => simp
       | succ n ih =>
         rw [zpow_add_one, map_mul]
-        simp only [Module.End.mul_apply, h]
+        simp only [mul_apply_eq_comp, h]
         exact ih (by simp)
       | pred n ih =>
         rw [zpow_sub_one, map_mul]
-        simp only [Module.End.mul_apply, hi]
+        simp only [mul_apply_eq_comp, hi]
         exact ih (by simp)
   unfold commRank
   rw [hker]

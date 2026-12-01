@@ -149,8 +149,12 @@ theorem cl_bound
   have h2 := card_conj_mul_card_comm x
   have h3 : Nat.card (centralizer ({x} : Set ↥j2P)) =
       (Finset.univ.filter fun g : ↥j2P => g * x = x * g).card := by
-    rw [Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_centralizer_singleton_iff),
-      Nat.card_eq_fintype_card, Fintype.card_subtype]
+    have hcf : (Finset.univ.filter fun g : ↥j2P => g * x = x * g) =
+        Finset.univ.filter fun g : ↥j2P => Commute g x :=
+      Finset.filter_congr fun g _ => by simp [Commute, SemiconjBy]
+    rw [hcf, ← Fintype.card_subtype (fun g : ↥j2P => Commute g x),
+      ← Nat.card_eq_fintype_card]
+    exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_centralizer_singleton_iff)
   have h4 : Fintype.card ↥j2P = 604800 := by
     rw [← Nat.card_eq_fintype_card]
     exact card_j2P

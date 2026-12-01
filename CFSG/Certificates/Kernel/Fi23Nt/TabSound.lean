@@ -306,7 +306,7 @@ theorem cent_card (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ}
   · intro l hl
     obtain ⟨m1, e1⟩ := tm_spec hT hr (hlt l hl)
     obtain ⟨m2, e2⟩ := tm_spec hT (hlt l hl) hr
-    rw [mem_centralizer_singleton_iff, Nat.beq_eq, e1, e2]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Nat.beq_eq, e1, e2]
     exact ⟨fun e => by rw [e], fun e => (hT.inj _ m2 _ m1 e).symm⟩
 
 theorem cosIK_spec {A R nr D x : ℕ} (h : cosIK n PAR LT A R nr D x = true) :
@@ -347,7 +347,7 @@ theorem cent_lt (hT : TabData g (parT n PAR) (ltT n LT) n 3) {A : ℕ}
     set a := tabElt g (parT n PAR) (aK A k)
     have e2 : A₀ ⊓ centralizer ({t * a} : Set G) = A₀ ⊓ centralizer ({t} : Set G) := by
       ext y
-      simp only [Subgroup.mem_inf, mem_centralizer_singleton_iff, and_congr_right_iff]
+      simp only [Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq, and_congr_right_iff]
       intro hy
       have hay := hcomm _ hmem y hy
       constructor

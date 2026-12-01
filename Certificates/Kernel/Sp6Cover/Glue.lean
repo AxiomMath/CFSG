@@ -736,10 +736,12 @@ theorem good_parts {k : ℕ} (hk : k < 9) :
     exact h
 
 theorem i_mem_C : iP ∈ CSub :=
-  Subgroup.mem_inf.2 ⟨i_mem, Subgroup.mem_centralizer_singleton_iff.2 (by rw [← i_mul_i, mul_assoc])⟩
+  Subgroup.mem_inf.2 ⟨i_mem,
+    Subgroup.mem_centralizer_singleton_iff.2 (by show iP * tP = tP * iP; rw [← i_mul_i, mul_assoc])⟩
 
 theorem j_mem_C : jP ∈ CSub :=
-  Subgroup.mem_inf.2 ⟨j_mem, Subgroup.mem_centralizer_singleton_iff.2 (by rw [← j_mul_j, mul_assoc])⟩
+  Subgroup.mem_inf.2 ⟨j_mem,
+    Subgroup.mem_centralizer_singleton_iff.2 (by show jP * tP = tP * jP; rw [← j_mul_j, mul_assoc])⟩
 
 theorem good_fact : ∀ x ∈ CSub, x ^ 9 = 1 → (x * iP = iP * x ∧ x * jP = jP * x) ∨
     ∃ y ∈ CSub, y * iP = iP * y ∧ y * jP = jP * y ∧ x * y ≠ y * x := by

@@ -199,7 +199,7 @@ theorem StronglyClosedL.fix_Vt_of_conj_six (hSC : StronglyClosedL S g t)
           group
       _ = 1 := by rw [htt]; group
   have hinvol : ∀ v : S.Qt, (t' : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t' : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v :=
-    fun v => by rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ht't']; rfl
+    fun v => by rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ht't']; rfl
   have hqf : ∀ x, qf (T x) = qf x := by
     intro x
     obtain ⟨v, rfl⟩ := F.φ.surjective x
@@ -242,7 +242,7 @@ theorem StronglyClosedL.fix_Vt_of_conj_six (hSC : StronglyClosedL S g t)
     rw [htV]
     change (t' : S.Qt ≃ₗ[ZMod 2] S.Qt) ((θ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       (ε : S.Qt ≃ₗ[ZMod 2] S.Qt) ((tV v : Vt S g t) : S.Qt)
-    rw [htV, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+    rw [htV, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
       ← Subgroup.coe_mul, hεt]
   have hmoved : ∃ x : M2, tvMap b₀ b₁ b₂ b₃ (F.φ ⟨d, hdV⟩) x ≠ x := by
     refine ⟨F.φ ⟨p, hpV⟩, ?_⟩

@@ -94,7 +94,7 @@ theorem inv_enc (σ : Perm (Fin 5)) : invPK 5 (enc σ) = enc σ⁻¹ :=
 theorem powE {σ : Perm (Fin 5)} {k : ℕ} (h : σ ^ k = 1) :
     Nat.beq (powK 5 274960 (enc σ) k) 274960 = true := by
   rw [pw_enc, h, hE]
-  try exact Nat.beq_refl _
+  exact Nat.beq_refl _
 
 theorem swK_eq (i j : Fin 5) : swK i j = enc (Equiv.swap i j) := by
   unfold swK enc

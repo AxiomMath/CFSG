@@ -99,7 +99,8 @@ theorem eq_of_le_of_isSubnormal {G : Type} [Group G] [Finite G] {K A : Subgroup 
     have : IsMulCommutative ↥(A.subgroupOf K) :=
       Subgroup.le_centralizer_iff_isMulCommutative.mp hunit
     have : Group.IsPerfect ↥(A.subgroupOf K) := hA'.1.1
-    have : Subsingleton ↥(A.subgroupOf K) := inferInstance
+    have : Subsingleton ↥(A.subgroupOf K) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     obtain ⟨a, b, hab⟩ := (CFSG.LocalCores.isQuasisimple_nontrivial hA'.1).exists_pair_ne
     exact hab (Subsingleton.elim a b)
 

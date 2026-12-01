@@ -359,7 +359,7 @@ private theorem pCore_centralizer_le_of_injective {G M : Type} [Group G] [Group 
     · rintro ⟨g, hg, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨⟨g, rfl⟩, ?_⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (hg.map φ)
     · intro hz
       obtain ⟨⟨g, rfl⟩, hz⟩ := Subgroup.mem_inf.mp hz
       refine ⟨g, ?_, rfl⟩

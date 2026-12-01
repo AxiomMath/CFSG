@@ -188,7 +188,8 @@ theorem smul_zOmega_of_smul_mem_zFrame {w : WeylGroup .E6}
     | (exfalso; exact hne.1 (h1.trans h2.symm))
     | (exfalso; exact hne.2.1 (h1.trans h3.symm))
     | (exfalso; exact hne.2.2 (h2.trans h3.symm))
-    | (rw [h1, h2, h3]; try abel)
+    | (rw [h1, h2, h3])
+  all_goals abel
 
 theorem mem_parabolicWeylGroup_of_smul_zOmega {w : WeylGroup .E6} (h : w • zOmega = zOmega) :
     w ∈ parabolicWeylGroup .E6 zNodes := by

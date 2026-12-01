@@ -156,7 +156,7 @@ theorem u3_escaping_local_generation_witness
     exact lt_of_lt_of_le (by norm_num) h1
   have hrk : 0 < rk ↥V := by
     unfold rk
-    rw [hV64, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+    rw [hV64, show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
   have hQ : IsUniqueM (normalizer ((T ⊓ centralizer (V : Set G) : Subgroup G) : Set G)) M := by
     obtain ⟨-, -, -, -, h3⟩ := u3_original_local_maximality_and_unique_normalizer_of_1332 h1332 hH

@@ -113,7 +113,7 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     refine M.toCoxeterSystem.simple_induction_left (p := fun w => lift w x = x) w ?_ ?_
     · rw [map_one]; rfl
     · intro w i ih
-      rw [map_mul, LinearEquiv.mul_apply, ih, hsimple i, hr i x, hx i, zero_smul, sub_zero]
+      rw [map_mul, mul_apply_eq_comp, ih, hsimple i, hr i x, hx i, zero_smul, sub_zero]
   have hρmem : ∀ σ : Equiv.Perm (Fin (m + 1)),
       ρ σ ∈ Subgroup.closure (Set.range r) := by
     intro σ
@@ -149,10 +149,10 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     · rintro a b ha hb ⟨h1a, h1b⟩ ⟨h2a, h2b⟩
       refine ⟨?_, ?_⟩
       · intro v hv
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact h1a (b v) (h2a v hv)
       · intro v hv
-        rw [mul_inv_rev, LinearEquiv.mul_apply]
+        rw [mul_inv_rev, mul_apply_eq_comp]
         exact h2b (a⁻¹ v) (h1b v hv)
     · rintro a ha ⟨h1a, h1b⟩
       exact ⟨h1b, fun v hv => by simpa using h1a v hv⟩
@@ -172,12 +172,12 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       one_mem' := by intro i; rw [map_one]; rfl
       mul_mem' := by
         intro a b ha hb i
-        rw [map_mul, LinearEquiv.mul_apply, hb i, ha i]
+        rw [map_mul, mul_apply_eq_comp, hb i, ha i]
       inv_mem' := by
         intro a ha i
         rw [map_inv]
         have h2 : (ρ a)⁻¹ ((ρ a) (h i)) = h i := by
-          rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+          rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
         rw [ha i] at h2
         exact h2 }
   have hKnormal : K.Normal := ⟨fun n hn σ => by
@@ -185,8 +185,8 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     rw [map_mul, map_mul, map_inv]
     have h1 : (ρ σ)⁻¹ (h i) ∈ H := (hRpres (ρ σ) (hρmem σ)).2 (h i) (hsub i)
     have h2 : ρ n ((ρ σ)⁻¹ (h i)) = (ρ σ)⁻¹ (h i) := hKmem_H n hn _ h1
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2]
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl⟩
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h2]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl⟩
   have hKbot : K = ⊥ := by
     by_contra hne
     have hnt : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot K).mpr hne
@@ -207,7 +207,7 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     have hc0K' : ∀ i, ρ (Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ) (h i) =
         h i := hc0K
     have hc0val : ρ (Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ) (h a) = h b := by
-      rw [map_mul, LinearEquiv.mul_apply, hρsimple a, hρsimple b]
+      rw [map_mul, mul_apply_eq_comp, hρsimple a, hρsimple b]
       exact l05nOA_swap_mul_apply (i := a) (j := b) r hr hpair hab1
     have heq_ab : h a = h b := (hc0K' a).symm.trans hc0val
     have hc1A : Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ ∈
@@ -219,7 +219,7 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     have hc1K' : ∀ i, ρ (Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ) (h i) =
         h i := hc1K
     have hc1val : ρ (Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ) (h b) = h d := by
-      rw [map_mul, LinearEquiv.mul_apply, hρsimple b, hρsimple d]
+      rw [map_mul, mul_apply_eq_comp, hρsimple b, hρsimple d]
       exact l05nOA_swap_mul_apply (i := b) (j := d) r hr hpair hbd1
     have heq_bd : h b = h d := (hc1K' b).symm.trans hc1val
     have heq_ad : h a = h d := heq_ab.trans heq_bd
@@ -267,7 +267,7 @@ private lemma l05nOB_refl_invol {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     [Module (ZMod p) V] (r : V ≃ₗ[ZMod p] V) {h : V} {α : Module.Dual (ZMod p) V}
     (hr : ∀ v, r v = v - α v • h) (hα : α h = 2) : r * r = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, hr (r v), hr v]
+  rw [mul_apply_eq_comp, hr (r v), hr v]
   have hαv : α (v - α v • h) = -α v := by
     rw [map_sub, map_smul, hα, smul_eq_mul]
     ring
@@ -424,7 +424,7 @@ theorem ggDepAOdd_perm_swap_refl {p N : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) (hN
   · intro v
     rw [← hc]
     simp only [map_mul, map_inv, hρ i0, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr i0, map_sub, map_smul,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hr i0, map_sub, map_smul,
       LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
 
 private lemma l05nOB_lin_aux (j : ℕ) : j + 12 ≤ 3 ^ (j + 8) := by
@@ -465,7 +465,7 @@ theorem ggDepAOdd_order_ineq {p N : ℕ} (hp : 3 ≤ p) (hN : 11 ≤ N) :
     8 * (p ^ N * (6 * (p - 1) * Nat.factorial N)) < p ^ ((N - 2) * (N - 3) / 2) := by
   have hp0 : 0 < p := by omega
   refine Nat.le_induction (m := 11)
-    (P := fun n _ => 8 * (p ^ n * (6 * (p - 1) * Nat.factorial n)) <
+    (motive := fun n _ => 8 * (p ^ n * (6 * (p - 1) * Nat.factorial n)) <
       p ^ ((n - 2) * (n - 3) / 2)) ?base ?step N hN
   · have hExp : (11 - 2) * (11 - 3) / 2 = 36 := by norm_num
     rw [hExp]
@@ -796,7 +796,7 @@ theorem ggDepAOdd_caseI_data {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 
         exact h1
       calc ρ (τ⁻¹ * σ) (h i)
           = ((ρ τ)⁻¹ * ρ σ) (h i) := by rw [map_mul, map_inv]
-        _ = (ρ τ)⁻¹ (ρ σ (h i)) := by rw [LinearEquiv.mul_apply]
+        _ = (ρ τ)⁻¹ (ρ σ (h i)) := by rw [mul_apply_eq_comp]
         _ = (ρ τ)⁻¹ (ρ τ (h i)) := by rw [h3]
         _ = h i := by simp
     have hone : τ⁻¹ * σ = 1 := hρf (τ⁻¹ * σ) hfix
@@ -1374,7 +1374,7 @@ private theorem l05nOD_end {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 �
     have hlin : αa' (w - β w • t) = αa' w - (β w * 2) := by
       rw [map_sub, map_smul, hαa't]
       rfl
-    calc g w = ra (ρ (Equiv.swap a b) w) := by rw [hgdef, LinearEquiv.mul_apply]
+    calc g w = ra (ρ (Equiv.swap a b) w) := by rw [hgdef, mul_apply_eq_comp]
       _ = ra (w - β w • t) := by rw [hβ w]
       _ = (w - β w • t) - αa' (w - β w • t) • t := hra' _
       _ = w + d w • t := by
@@ -1442,7 +1442,7 @@ private theorem l05nOD_end {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 �
     simpa using this
   have hrax : ra x = x := by
     have hgx : g x = x := by rw [hg1]; rfl
-    rw [hgdef, LinearEquiv.mul_apply, hρx (Equiv.swap a b)] at hgx
+    rw [hgdef, mul_apply_eq_comp, hρx (Equiv.swap a b)] at hgx
     exact hgx
   have hz : αa x • ha = 0 := by
     have hx : x - αa x • ha = x := by rw [← hra x, hrax]

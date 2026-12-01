@@ -22,7 +22,7 @@ theorem proj_gAut (A : GL (Fin 3) F) (σ : F ≃+* F) (x : SL(3, F)) :
   have h : descendAut 3 F (gAut A σ) = conjAut 3 F A * fieldAut 3 F σ * dualAut 3 F := by
     unfold gAut
     rw [map_mul, map_mul]
-    try rfl
+    rfl
   rw [← h, descendAut_proj]
 
 theorem gAut_coe (A : GL (Fin 3) F) (σ : F ≃+* F) (x : SL(3, F)) :

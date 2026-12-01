@@ -60,8 +60,8 @@ theorem wedgeMat_mulVec_single {u : SpecialLinearGroup (Fin 5) (ZMod 2)} (hu : I
   have h41 := hu 4 1 (by decide)
   funext k
   rw [Matrix.mulVec_single]
-  fin_cases k <;> simp [JonesParshall.wedgeMat, JonesParshall.pr5, h00, h11, h10, h20, h30, h40,
-    h21, h31, h41]
+  fin_cases k <;> simp [JonesParshall.wedgeMat, JonesParshall.pr5, Function.swap_def, h00, h11, h10,
+    h20, h30, h40, h21, h31, h41]
 
 theorem exists_pr5 : ∀ i j : Fin 5, i < j → ∃ k : Fin 10, JonesParshall.pr5 k = (i, j) := by
   decide

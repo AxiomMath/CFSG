@@ -53,11 +53,11 @@ theorem range_eq_ker_transv (o : (ι → K) →ₗ[K] (ι → K)) (ho : o ∘ₗ
         linear_combination (norm := module) h1
       refine ⟨a, ?_⟩
       simp only [LinearMap.coe_prod, Function.prod_apply, LinearMap.id_apply,
-        LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply, Prod.mk.injEq, true_and]
+        LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self, Prod.mk.injEq, true_and]
       rw [← hsb, smul_smul, inv_mul_cancel₀ hs, one_smul]
     · rintro ⟨x, hx⟩
       simp only [LinearMap.coe_prod, Function.prod_apply, LinearMap.id_apply,
-        LinearMap.smul_apply, LinearMap.sub_apply, Module.End.one_apply, Prod.mk.injEq] at hx
+        LinearMap.smul_apply, LinearMap.sub_apply, one_apply_eq_self, Prod.mk.injEq] at hx
       obtain ⟨rfl, rfl⟩ := hx
       simp only [map_smul, map_sub, hoo]
       refine ⟨?_, ?_⟩
@@ -83,7 +83,7 @@ theorem orthTensorLin_one_sub (o : (ι → K) →ₗ[K] (ι → K)) :
     orthTensorLin 1 o - 1 = LinearMap.prodMap (o - 1) (o - 1) := by
   refine LinearMap.ext fun p => ?_
   obtain ⟨a, b⟩ := p
-  rw [LinearMap.sub_apply, Module.End.one_apply, orthTensorLin_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, orthTensorLin_apply]
   simp [orthTensor]
 
 omit [Finite K] [CharP K 2] [DecidableEq ι] in

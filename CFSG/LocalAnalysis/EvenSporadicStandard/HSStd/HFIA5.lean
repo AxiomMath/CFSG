@@ -124,7 +124,7 @@ theorem swapHom_ne_one_of_good {D : Type} [Group D] [Finite D] (E : Subgroup D) 
   have hXn : ∀ τ ∈ centralizer ({x} : Set D), ∀ y ∈ E ⊓ centralizer ({x} : Set D),
       τ * y * τ⁻¹ ∈ E ⊓ centralizer ({x} : Set D) := by
     intro τ hτ y hy
-    refine ⟨Normal.conj_mem inferInstance y hy.1 τ, ?_⟩
+    refine ⟨Subgroup.Normal.conj_mem y hy.1 τ, ?_⟩
     exact (centralizer ({x} : Set D)).mul_mem
       ((centralizer ({x} : Set D)).mul_mem hτ hy.2) ((centralizer ({x} : Set D)).inv_mem hτ)
   have h60 := sixty_le_card_of_not_le_zpowers hC eJ hXn inf_le_right hnotle

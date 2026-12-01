@@ -83,13 +83,13 @@ theorem contrL_apply (i : Fin 6) (v : W64) (T : Fin 64) :
 
 theorem wedgeL_mul_self (i : Fin 6) : wedgeL i * wedgeL i = 0 := by
   refine LinearMap.ext fun v => funext fun T => ?_
-  simp only [Module.End.mul_apply, wedgeL_apply, testBit_flipS_self, LinearMap.zero_apply,
+  simp only [mul_apply_eq_comp, wedgeL_apply, testBit_flipS_self, LinearMap.zero_apply,
     Pi.zero_apply]
   cases T.val.testBit i.val <;> simp
 
 theorem contrL_mul_self (i : Fin 6) : contrL i * contrL i = 0 := by
   refine LinearMap.ext fun v => funext fun T => ?_
-  simp only [Module.End.mul_apply, contrL_apply, testBit_flipS_self, LinearMap.zero_apply,
+  simp only [mul_apply_eq_comp, contrL_apply, testBit_flipS_self, LinearMap.zero_apply,
     Pi.zero_apply]
   cases T.val.testBit i.val <;> simp
 
@@ -98,7 +98,7 @@ theorem wedgeL_anticomm (i j : Fin 6) : wedgeL i * wedgeL j + wedgeL j * wedgeL 
   · subst hij
     rw [wedgeL_mul_self, add_zero]
   refine LinearMap.ext fun v => funext fun T => ?_
-  simp only [LinearMap.add_apply, Module.End.mul_apply, wedgeL_apply, testBit_flipS_ne hij,
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, wedgeL_apply, testBit_flipS_ne hij,
     testBit_flipS_ne (Ne.symm hij), LinearMap.zero_apply, Pi.add_apply, Pi.zero_apply,
     flipS_comm i j]
   cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [zmod2_add_self]
@@ -108,7 +108,7 @@ theorem contrL_anticomm (i j : Fin 6) : contrL i * contrL j + contrL j * contrL 
   · subst hij
     rw [contrL_mul_self, add_zero]
   refine LinearMap.ext fun v => funext fun T => ?_
-  simp only [LinearMap.add_apply, Module.End.mul_apply, contrL_apply, testBit_flipS_ne hij,
+  simp only [LinearMap.add_apply, mul_apply_eq_comp, contrL_apply, testBit_flipS_ne hij,
     testBit_flipS_ne (Ne.symm hij), LinearMap.zero_apply, Pi.add_apply, Pi.zero_apply,
     flipS_comm i j]
   cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [zmod2_add_self]
@@ -119,12 +119,12 @@ theorem wedgeL_contrL_anticomm (i j : Fin 6) :
   · subst hij
     rw [ite_eq_left rfl]
     refine LinearMap.ext fun v => funext fun T => ?_
-    simp only [LinearMap.add_apply, Module.End.mul_apply, wedgeL_apply, contrL_apply,
-      testBit_flipS_self, flipS_flipS, Module.End.one_apply, Pi.add_apply]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, wedgeL_apply, contrL_apply,
+      testBit_flipS_self, flipS_flipS, one_apply_eq_self, Pi.add_apply]
     cases T.val.testBit i.val <;> simp
   · rw [ite_eq_right hij]
     refine LinearMap.ext fun v => funext fun T => ?_
-    simp only [LinearMap.add_apply, Module.End.mul_apply, wedgeL_apply, contrL_apply,
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, wedgeL_apply, contrL_apply,
       testBit_flipS_ne hij, testBit_flipS_ne (Ne.symm hij), LinearMap.zero_apply, Pi.add_apply,
       Pi.zero_apply, flipS_comm i j]
     cases T.val.testBit i.val <;> cases T.val.testBit j.val <;> simp [zmod2_add_self]
@@ -319,7 +319,7 @@ theorem tlift_rho_tlift {u w : V12} (h : TsPair u w) (x : V12) :
 theorem tlift_rho_apply {u w : V12} (h : TsPair u w) (x : V12) (v : W64) :
     tlift u w (rhoL x v) = rhoL (siegelEquiv u w x) (tlift u w v) := by
   rw [← tlift_rho_tlift h x]
-  simp only [Module.End.mul_apply, tlift_apply_tlift h]
+  simp only [mul_apply_eq_comp, tlift_apply_tlift h]
 
 theorem tlift_conj {u w : V12} (h : TsPair u w) (u' w' : V12) :
     tlift u w * tlift u' w' * tlift u w = tlift (siegelEquiv u w u') (siegelEquiv u w w') := by
@@ -399,7 +399,7 @@ theorem betaL_tlift {u w : V12} (h : TsPair u w) (v v' : W64) :
       rw [mul_assoc, ← mul_assoc (rhoL w), ← hc, mul_assoc (rhoL u) (rhoL w) (rhoL w),
         rhoL_mul_self_of_q h.2.1, mul_zero, mul_zero]
     simpa using congrArg (fun f : Module.End (ZMod 2) W64 => f b) this
-  simp only [tlift, LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply, map_add,
+  simp only [tlift, LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, map_add,
     LinearMap.add_apply]
   rw [hX, hX, hXX, map_zero, add_zero]
   calc betaL v v' + betaL v (rhoL u (rhoL w v')) + (betaL v (rhoL u (rhoL w v')))

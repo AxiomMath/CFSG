@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.RankThree.PartOne.K159.AutSzIso
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_orderOf_eq_twentyFive_of_isCaseTwoGroup_five
     refine ⟨(g : L), ?_⟩
     rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hg, hT]
 
-theorem no_orderOf_twentyFive_psl2GF [Fact (Nat.Prime 5)] (n : ℕ) (hn : 1 ≤ n)
+theorem no_orderOf_twentyFive_psl2GF (n : ℕ) (hn : 1 ≤ n)
     (g : PSL2GF 5 n) : orderOf g ≠ 25 := by
   intro hg
   have hp : IsPGroup 5 (Subgroup.zpowers g) :=

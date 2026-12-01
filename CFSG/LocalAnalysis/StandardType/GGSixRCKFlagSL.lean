@@ -89,12 +89,12 @@ private lemma rckFlagSL_transvection
     intro y
     have hc : (G : (ι → F) →ₗ[F] (ι → F)) (N y) = N ((G : (ι → F) →ₗ[F] (ι → F)) y) := by
       have := congrArg (fun L : (ι → F) →ₗ[F] (ι → F) => L y) hGN
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     change (G : (ι → F) →ₗ[F] (ι → F))
         ((Matrix.SpecialLinearGroup.toLin'_equiv r : (ι → F) →ₗ[F] (ι → F)) y)
       = (Matrix.SpecialLinearGroup.toLin'_equiv r : (ι → F) →ₗ[F] (ι → F))
         ((G : (ι → F) →ₗ[F] (ι → F)) y)
-    rw [hR, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [hR, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, one_apply_eq_self,
       map_add, hc]
   let g : Matrix.SpecialLinearGroup ι F := Matrix.SpecialLinearGroup.toLin'_equiv.symm G
   refine ⟨g, ?_, ?_⟩

@@ -159,7 +159,9 @@ theorem isSylowOf_W₀_of {X : Type} [Group X] [Finite X] {β t z₁ : X}
     rintro _ ⟨x, hx, rfl⟩
     have hx' : (x : X) ∈ W ⊓ centralizer {z₁} := hx
     have h1 : (x : X) * z₁ = z₁ * x := mem_centralizer_singleton_iff.mp hx'.2
-    rw [mem_centralizer_singleton_iff, hzb₁, QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
+    rw [mem_centralizer_singleton_iff, hzb₁]
+    unfold Commute SemiconjBy
+    rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul]
     congr 1
     exact Subtype.ext h1

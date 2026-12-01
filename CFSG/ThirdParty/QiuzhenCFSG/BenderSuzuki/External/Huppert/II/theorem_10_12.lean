@@ -188,9 +188,8 @@ public theorem hermitianUnipotent_commutator
           simp [hermitianUnipotentGL, hermitianUnipotentMatrix,
             HermitianForm.conjTranspose, Matrix.mul_apply,
             Fin.sum_univ_three]
-        all_goals try rw [J.conj_involutive z.1.1]
-        all_goals try linear_combination z.2
-        all_goals ring
+        all_goals rw [J.conj_involutive z.1.1]
+        all_goals (first | linear_combination z.2 | ring)
       · ext
         change (hermitianUnipotentMatrix J z).det = 1
         simp [hermitianUnipotentMatrix, Matrix.det_fin_three]⟩
@@ -376,7 +375,7 @@ public theorem hermitianTorusGL_mul_unipotent
       fin_cases i <;> fin_cases j
       all_goals simp [hermitianTorusGL, hermitianTorusMatrix,
         Matrix.mul_apply, Fin.sum_univ_three, map_mul, mul_comm]
-      all_goals ring }
+      ring }
 
 /-- The diagonal torus homomorphism in the projective special unitary group. -/
 @[expose] public def hermitianTorusPSU

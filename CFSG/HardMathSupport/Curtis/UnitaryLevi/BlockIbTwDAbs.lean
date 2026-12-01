@@ -89,10 +89,10 @@ theorem trivial_on_quotient_of_perfect (hK : Nat.card K = 2) (U : Subgroup (V �
           invFun := fun t => ρT g⁻¹ t
           left_inv := fun t => by
             show ρT g⁻¹ (ρT g t) = t
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
           right_inv := fun t => by
             show ρT g (ρT g⁻¹ t) = t
-            rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl }
+            rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl }
       map_one' := by ext t; simp
       map_mul' := fun g h => by ext t; simp [map_mul] }
   have : Finite N := inferInstance

@@ -181,7 +181,7 @@ theorem excOth_noL2_std_swap (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = 
       (Matrix.SpecialLinearGroup.map K.subtype A)) = Matrix.SpecialLinearGroup.map K.subtype A := by
     intro A
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact hK2 (A i j)
   have hfix : ∀ A, n₁ * Units.map (entrywiseHom Fr) (ρ A) * n₁⁻¹ = ρ A := by
     intro A
@@ -358,7 +358,7 @@ theorem excOth_map_WSL (σ : L →+* L) :
     Matrix.SpecialLinearGroup.map σ (WSL : SL2 L) = WSL := by
   apply Subtype.ext
   ext i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [WSL]
 
 theorem excOth_theta_orth (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {a b c m : Fin τ.rank}
@@ -460,7 +460,7 @@ theorem excOth_noL2_std_triple (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
         Matrix.SpecialLinearGroup.map K.subtype A := by
     intro A
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact hK3 (A i j)
   have hrot : ∀ (X Y Z : ModGL τ L), Commute X Y → Commute X Z → Y * Z * X = X * Y * Z := by
     intro X Y Z h1 h2

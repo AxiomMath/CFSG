@@ -207,7 +207,7 @@ theorem orbitMap_neg_one_ne_one {r₀ : ℕ} (hr₀ : ((τ = .E6 ∨ τ = .E7) �
   intro h
   have hact := orbitMap_neg_one_act' D hO (isRoot_single τ i)
   rw [orbitPairing'_eq_iform D hO, hi.neg_one_zpow, h] at hact
-  simp only [Units.val_one, Module.End.one_apply, Units.val_neg] at hact
+  simp only [Units.val_one, one_apply_eq_self, Units.val_neg] at hact
   have hne : rootVec τ k (Pi.single i 1) ≠ 0 := by
     rw [rootVec_eq_single_of_isRoot (isRoot_single τ i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero

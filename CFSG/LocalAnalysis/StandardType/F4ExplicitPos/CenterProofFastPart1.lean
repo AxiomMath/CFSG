@@ -208,7 +208,7 @@ theorem Bf_eq_of_basis
   have h2 := expand 1 (fun p => posCoord Tag.F4 K p u) (fun q => posCoord Tag.F4 K q w)
   rw [← eq_sum_posCoord_smul_posVec u, ← eq_sum_posCoord_smul_posVec w] at h1
   rw [← eq_sum_posCoord_smul_posVec u, ← eq_sum_posCoord_smul_posVec w] at h2
-  simp only [Module.End.one_apply] at h2
+  simp only [one_apply_eq_self] at h2
   rw [h1]
   refine Eq.trans (Finset.sum_congr rfl fun p hp => Finset.sum_congr rfl fun q hq => ?_) h2.symm
   rw [hM p q (Finset.mem_range.1 hp) (Finset.mem_range.1 hq)]
@@ -265,7 +265,7 @@ theorem f4GenCoeff_posVec
   congr 1
   by_cases h0 : k = 0
   · subst h0
-    rw [coeffOp_zero_f4, Module.End.one_apply, posVec_eq_vecOf_single]
+    rw [coeffOp_zero_f4, one_apply_eq_self, posVec_eq_vecOf_single]
     simp [f4ColData]
   · have hk3 : k ≤ 3 := by have := Finset.mem_range.1 hk; omega
     rw [posVec_eq_vecOf_single (τ := Tag.F4) (R := K) p,

@@ -47,6 +47,7 @@ theorem nm4 : ∀ f ∈ N4L, ¬ (ccardB f f ∣ 1152) := by
     unfold ccard
     refine Nat.card_congr (Equiv.subtypeEquivRight fun c => ?_)
     rw [mem_centralizer_singleton_iff, and_self]
+    exact commute_iff_eq c f
   intro hdvd
   rw [← hc] at hdvd
   exact absurd (h5d.trans hdvd) (by norm_num)

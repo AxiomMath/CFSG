@@ -133,7 +133,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     intro i
     apply LinearEquiv.ext
     intro v
-    simp only [LinearEquiv.mul_apply, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
     simp only [T', LinearEquiv.coe_ofLinearMap]
     rw [← Matrix.toLin'_mul_apply, hT2 i, Matrix.toLin'_one]
     rfl
@@ -141,7 +141,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     intro i j
     apply LinearEquiv.ext
     intro v
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp only [T', LinearEquiv.coe_ofLinearMap]
     simp only [← Matrix.toLin'_mul_apply]
     rw [hTc i j]
@@ -149,7 +149,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     intro i
     apply LinearEquiv.ext
     intro v
-    simp only [LinearEquiv.mul_apply, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
+    simp only [mul_apply_eq_comp, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
     simp only [U', LinearEquiv.coe_ofLinearMap]
     rw [← Matrix.toLin'_mul_apply, hU2 i, Matrix.toLin'_one]
     rfl
@@ -157,7 +157,7 @@ theorem finrank_matFix_kronecker_le {k I J : Type*} [Field k] [CharP k 2] [Finty
     intro i j
     apply LinearEquiv.ext
     intro v
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp only [U', LinearEquiv.coe_ofLinearMap]
     simp only [← Matrix.toLin'_mul_apply]
     rw [hUc i j]

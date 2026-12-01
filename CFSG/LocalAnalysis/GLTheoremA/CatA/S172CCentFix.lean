@@ -106,11 +106,11 @@ private theorem apply_comm_of_finrank_eq_add_two_aux4 (hp : p.Prime) (hp2 : p �
   have hmul : G * K = K * G := by
     rw [hcg, hck]
     ext u
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul]
     rw [mul_comm cg ck]
   have happ := congrArg (fun f : Module.End (AdjoinRoot a)
     (primaryComponent x.toLinearMap a) => f ⟨m, hm⟩) hmul
-  simp only [Module.End.mul_apply] at happ
+  simp only [mul_apply_eq_comp] at happ
   have e1 : ((G (K ⟨m, hm⟩)) : V) = g (k m) := by rw [hGcoe, hKcoe]
   have e2 : ((K (G ⟨m, hm⟩)) : V) = k (g m) := by rw [hKcoe, hGcoe]
   rw [← e1, happ, e2]

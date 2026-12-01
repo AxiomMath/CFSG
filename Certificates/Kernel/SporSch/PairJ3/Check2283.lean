@@ -129,13 +129,14 @@ theorem zi2Rep : RepF 6156 PJ3W.zi2P ((zK ^ 2 : P3) : Equiv.Perm (Fin 6156))⁻�
   rw [e]
   exact zRep.powF 17
 
-theorem card_filt [Fintype P3] (p : P3 → Prop) [DecidablePred p] :
+noncomputable instance Check2283_fintypeP3 : Fintype P3 := Fintype.ofFinite _
+
+theorem card_filt (p : P3 → Prop) [DecidablePred p] :
     (Finset.univ.filter p).card = Nat.card {x // p x} := by
   rw [← Fintype.card_subtype, Fintype.card_eq_nat_card]
 
 theorem card_wordConds : Nat.card {y : P3 // WordConds tK y} = 3840 := by
   classical
-  have : Fintype P3 := Fintype.ofFinite _
   have hz2 : orderOf (zK ^ 2) = 19 := by
     rw [Nat.Coprime.orderOf_pow (by rw [zK_ord]; norm_num), zK_ord]
   have hZr : ∀ g z : P3, orderOf (g * z * g⁻¹) = 19 ↔ orderOf z = 19 := fun g z => by

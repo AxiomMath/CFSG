@@ -18,15 +18,15 @@ theorem pointConjugationAlgHom_mem_of_mem_quotientPointsSubgroup
     (g : WithConv (H →ₐ[k] k))
     (hg : g ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k)) :
     ∀ a ∈ I, TauCeti.HopfAlgebra.pointConjugationAlgHom g a ∈ I := by
-  let A := TauCeti.CommHopfAlgCat.quotient H.obj I
-  let q : H →ₐ[k] A := (TauCeti.CommHopfAlgCat.mkQuotient H.obj I).hom
+  let A := CommHopfAlgCat.quotient H.obj I
+  let q : H →ₐ[k] A := (CommHopfAlgCat.mkQuotient H.obj I).hom
   let x : WithConv (H →ₐ[k] A) := toConv q
   let P := TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k A)
   have hx : x ∈ P := by
     rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
     intro a ha
-    change (TauCeti.CommHopfAlgCat.mkQuotient H.obj I).hom a = 0
-    exact (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff H.obj I a).mpr
+    change (CommHopfAlgCat.mkQuotient H.obj I).hom a = 0
+    exact (CommHopfAlgCat.mkQuotient_eq_zero_iff H.obj I a).mpr
       (TauCeti.HopfIdeal.mem_toIdeal.mpr ha)
   have hgA : _root_.AlgHom.mapValue (Algebra.ofId k A) g ∈ P :=
     TauCeti.CommHopfAlgCat.mapValue_mem_quotientPointsSubgroup H.obj I
@@ -37,7 +37,7 @@ theorem pointConjugationAlgHom_mem_of_mem_quotientPointsSubgroup
   have h := (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff
     H.obj I (CommAlgCat.of k A) _).mp hconj a ha
   apply TauCeti.HopfIdeal.mem_toIdeal.mp
-  apply (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff H.obj I _).mp
+  apply (CommHopfAlgCat.mkQuotient_eq_zero_iff H.obj I _).mp
   simpa [A, x, q] using h
 
 theorem exists_stableBorel_of_toral_inner

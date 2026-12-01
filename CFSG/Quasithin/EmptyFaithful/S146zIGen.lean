@@ -137,7 +137,7 @@ theorem IsDecP.mIdx_uK_sup_eq (S : Setting146 G T M) {PQ : Subgroup G} (hred : I
   have hmul := h.relIndex_uHi_mul S hred
   rw [← h.relIndex_uHi_eq S hred] at hmul
   unfold mIdx
-  rw [← h.dir_sup, hmul, padicValNat.mul hne hne]
+  rw [← h.dir_sup, hmul, Nat.padicValNat_def, Nat.multiplicity_mul hne hne, Nat.padicValNat_def]
   omega
 
 theorem IsDecP.prime_lt_card_Wsub (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE T M H PQ p)

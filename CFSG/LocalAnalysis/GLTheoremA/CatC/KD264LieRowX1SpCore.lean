@@ -18,7 +18,7 @@ variable {E : Subgroup (W ≃ₗ[ZMod 2] W)} {n : ℕ} (D : PlaneData E n)
 
 @[expose] noncomputable def PlaneData.GU (f : LinearMap.BilinForm (ZMod 2) W) :
     Subgroup (↥(D.piecesOf (idxLo n)) ≃ₗ[ZMod 2] ↥(D.piecesOf (idxLo n))) :=
-  TauCeti.BilinForm.isometryGroup (D.fU f)
+  LinearMap.BilinForm.isometryGroup (D.fU f)
 
 @[expose] noncomputable def PlaneData.Ψ (f : LinearMap.BilinForm (ZMod 2) W) (hn : 2 ≤ n) :
     ↥(D.GU f) →* (W ≃ₗ[ZMod 2] W) :=
@@ -35,7 +35,7 @@ variable {E : Subgroup (W ≃ₗ[ZMod 2] W)} {n : ℕ} (D : PlaneData E n)
 
 @[expose] noncomputable def PlaneData.Cg (f : LinearMap.BilinForm (ZMod 2) W) :
     Subgroup (W ≃ₗ[ZMod 2] W) :=
-  Subgroup.centralizer (D.fixU : Set (W ≃ₗ[ZMod 2] W)) ⊓ TauCeti.BilinForm.isometryGroup f
+  Subgroup.centralizer (D.fixU : Set (W ≃ₗ[ZMod 2] W)) ⊓ LinearMap.BilinForm.isometryGroup f
 
 theorem PlaneData.Ψ_injective (f : LinearMap.BilinForm (ZMod 2) W) (hn : 2 ≤ n) :
     Function.Injective (D.Ψ f hn) :=
@@ -43,12 +43,12 @@ theorem PlaneData.Ψ_injective (f : LinearMap.BilinForm (ZMod 2) W) (hn : 2 ≤ 
 
 theorem PlaneData.Ψ_mem_isom (f : LinearMap.BilinForm (ZMod 2) W)
     (hf : ∀ g ∈ E, ∀ x y, f (g x) (g y) = f x y) (hfalt : f.IsAlt) (hn : 2 ≤ n)
-    (φ : ↥(D.GU f)) : (D.Ψ f hn φ) ∈ TauCeti.BilinForm.isometryGroup f := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    (φ : ↥(D.GU f)) : (D.Ψ f hn φ) ∈ LinearMap.BilinForm.isometryGroup f := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   have hφ : ∀ u v : ↥(D.piecesOf (idxLo n)), f (φ.1 u : W) (φ.1 v : W) = f u v := by
     intro u v
-    exact (TauCeti.BilinForm.mem_isometryGroup_iff.1 φ.2) u v
+    exact (LinearMap.BilinForm.mem_isometryGroup_iff.1 φ.2) u v
   exact D.extFun_isom f hf hfalt hn φ.1 hφ x y
 
 theorem PlaneData.Hg_le_Cg (f : LinearMap.BilinForm (ZMod 2) W)
@@ -72,7 +72,7 @@ theorem PlaneData.Cg_stable (f : LinearMap.BilinForm (ZMod 2) W)
     intro i hi v
     have h := (Subgroup.mem_centralizer_iff.1 hcent) (D.e i) (D.e_mem_fixU i hi)
     have hv := congrArg (fun φ : W ≃ₗ[ZMod 2] W => φ v) h
-    simpa [LinearEquiv.mul_apply] using hv.symm
+    simpa [mul_apply_eq_comp] using hv.symm
   have hcomm' : ∀ i : Fin n, 2 ≤ i.val → ∀ v, c.symm (D.e i v) = D.e i (c.symm v) := by
     intro i hi v
     apply c.injective
@@ -82,7 +82,7 @@ theorem PlaneData.Cg_stable (f : LinearMap.BilinForm (ZMod 2) W)
   have hWi : ∀ w ∈ D.piecesOf (idxHi n), c.symm w ∈ D.piecesOf (idxHi n) :=
     D.hi_stable hE c.symm hcomm'
   have hgf : ∀ x y, f (c x) (c y) = f x y := fun x y =>
-    (TauCeti.BilinForm.mem_isometryGroup_iff.1 hiso) x y
+    (LinearMap.BilinForm.mem_isometryGroup_iff.1 hiso) x y
   have hU : ∀ u ∈ D.piecesOf (idxLo n), c u ∈ D.piecesOf (idxLo n) :=
     D.lo_stable f hf hfalt hfnd hn c hgf hWi
   have hgf' : ∀ x y, f (c.symm x) (c.symm y) = f x y := by
@@ -98,7 +98,7 @@ theorem PlaneData.restrictU_mem_GU (f : LinearMap.BilinForm (ZMod 2) W) (c : W �
     (hcf : ∀ x y, f (c x) (c y) = f x y) (hU : ∀ u ∈ D.piecesOf (idxLo n), c u ∈ D.piecesOf (idxLo n))
     (hUi : ∀ u ∈ D.piecesOf (idxLo n), c.symm u ∈ D.piecesOf (idxLo n)) :
     restrictU (D.piecesOf (idxLo n)) c (hU) (hUi) ∈ D.GU f := by
-  rw [PlaneData.GU, TauCeti.BilinForm.mem_isometryGroup_iff]
+  rw [PlaneData.GU, LinearMap.BilinForm.mem_isometryGroup_iff]
   intro u v
   rw [PlaneData.fU_apply, PlaneData.fU_apply, restrictU_apply, restrictU_apply]
   exact hcf _ _
@@ -110,7 +110,7 @@ theorem PlaneData.conj_Hg_mem (f : LinearMap.BilinForm (ZMod 2) W)
   obtain ⟨hU, hUi, hW, hWi⟩ := D.Cg_stable f hf hfalt hfnd hE hn hc
   obtain ⟨φ, rfl⟩ := hx
   have hcf : ∀ u v, f (c u) (c v) = f u v := fun u v =>
-    (TauCeti.BilinForm.mem_isometryGroup_iff.1 (Subgroup.mem_inf.1 hc).2) u v
+    (LinearMap.BilinForm.mem_isometryGroup_iff.1 (Subgroup.mem_inf.1 hc).2) u v
   have hgU := D.restrictU_mem_GU f c hcf hU hUi
   refine ⟨⟨restrictU (D.piecesOf (idxLo n)) c hU hUi * φ.1 *
       (restrictU (D.piecesOf (idxLo n)) c hU hUi).symm, ?_⟩, ?_⟩
@@ -124,7 +124,7 @@ theorem PlaneData.Lg_conj_mem (f : LinearMap.BilinForm (ZMod 2) W) (hn : 2 ≤ n
     x * y * x⁻¹ ∈ D.Lg f hn := by
   obtain ⟨a, rfl⟩ := hx
   obtain ⟨b, hb, rfl⟩ := hy
-  refine ⟨a * b * a⁻¹, Subgroup.Normal.conj_mem inferInstance b hb a, ?_⟩
+  refine ⟨a * b * a⁻¹, Subgroup.Normal.conj_mem b hb a, ?_⟩
   simp [map_mul, map_inv]
 
 theorem PlaneData.isSubnormal_Lg_Cg (f : LinearMap.BilinForm (ZMod 2) W)

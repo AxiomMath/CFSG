@@ -17,7 +17,7 @@ open scoped commutatorElement
 private abbrev e6s (i : Fin 6) : WeylGroup .E6 := simple .E6 i
 
 private abbrev e6M : CoxeterMatrix (Fin 6) :=
-  TauCeti.coxeterMatrixOfCartanMatrix (Tag.cartanE 6) (by decide) (by decide)
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix (Tag.cartanE 6) (by decide) (by decide)
 
 private def weylE6Even : Subgroup (WeylGroup .E6) :=
   Subgroup.closure (Set.range fun p : Fin 6 × Fin 6 => e6s p.1 * e6s p.2)
@@ -49,11 +49,11 @@ private lemma commutator_eq_of_inverts {G : Type*} [Group G] {s t k : G}
 
 private lemma e6M_eq_three (i j : Fin 6) (h : Tag.cartanE 6 i j * Tag.cartanE 6 j i = 1) :
     e6M i j = 3 := by
-  rw [TauCeti.coxeterMatrixOfCartanMatrix_apply, h, TauCeti.coxeterOrder_one]
+  rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h, TauCeti.coxeterOrder_one]
 
 private lemma e6M_eq_two (i j : Fin 6) (h : Tag.cartanE 6 i j * Tag.cartanE 6 j i = 0) :
     e6M i j = 2 := by
-  rw [TauCeti.coxeterMatrixOfCartanMatrix_apply, h, TauCeti.coxeterOrder_zero]
+  rw [CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h, TauCeti.coxeterOrder_zero]
 
 private lemma e6M_pow_three (i j : Fin 6) (hM : e6M i j = 3) :
     (e6s i * e6s j) ^ 3 = 1 := by

@@ -136,7 +136,7 @@ theorem exists_inner_of_tower {G : Type*} [Group G] [Finite G] {I D E X : Subgro
 
 theorem not_dvd_relIndex_inner_linearRange {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m) {p : ℕ}
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) :
     ¬ p ∣ (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)).relIndex (linearConjugationHom Q).range := by
@@ -162,7 +162,7 @@ theorem not_dvd_relIndex_inner_linearRange {K : Type} [Field K] [Finite K] {d : 
 
 theorem exists_inner_of_matrixProjectiveDerived {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (X : Subgroup (MulAut (matrixProjectiveDerived Q))) (hexp : ∀ x ∈ X, x ^ p = 1)
     (hcard : Nat.card X = p ^ 3) :
@@ -274,7 +274,7 @@ theorem MeetsInner.of_mulEquiv {p : ℕ} {T H : Type} [Group T] [Group H] (φ : 
 theorem exists_two_pow_card_abelianization {K : Type} [Field K] [Finite K] {ℓ : ℕ} {ι : Type} [Fintype ι]
     [DecidableEq ι] {d : ℕ} (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K))
     (hab : IsometryAbelianizationBound ℓ Q₀) :
-    ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) = 2 ^ m := by
+    ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) = 2 ^ m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hab.1
   exact IsPGroup.iff_card.mp ((CFSG.IsElementaryAbelian.isPGroup 2 _).of_equiv

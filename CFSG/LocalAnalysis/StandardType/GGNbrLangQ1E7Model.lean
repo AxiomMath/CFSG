@@ -86,7 +86,7 @@ theorem q1E7Model_holds
         have hm : rootDiagUnit .E7 a * ι c * (rootDiagUnit .E7 a)⁻¹ = ι c := by
           rw [← hconjι c, hc]
         have h3 := congrArg (fun z : ModGL .E7 L => z * rootDiagUnit .E7 a) hm
-        simpa [mul_assoc] using h3.symm
+        simpa [commute_iff_eq, mul_assoc] using h3.symm
     · rintro ⟨hyΓ, hyC⟩
       rw [← hrange] at hyΓ
       obtain ⟨c, hcι⟩ := MonoidHom.mem_range.mp hyΓ

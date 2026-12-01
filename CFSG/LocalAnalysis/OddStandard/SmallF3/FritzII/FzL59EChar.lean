@@ -68,6 +68,7 @@ theorem fz59e_mem_R6_iff (hsh : FzSpShape t x₁ x₂ lam T₂ a₁₂ a₂₂ a
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
       obtain ⟨g, hg, rfl⟩ := hgen e he
       have h := (hπker _ _).mpr (fz59e_sq_comm m hm4 g hg)
+      rw [commute_iff_eq]
       simpa only [map_mul, pow_two] using h
     exact mem_centralizer_singleton_iff.mp (hle hx)
   · rintro ⟨hxT, hx⟩

@@ -18,7 +18,7 @@ private theorem smul_dual_apply (a : K) (f : Module.Dual K U) (v : U) :
 private theorem mul_apply_homology (h₁ : IsHomologyWith τ η₁ c₁ φ₁)
     (h₂ : IsHomologyWith τ η₂ c₂ φ₂) (v : U) :
     (η₁ * η₂) v = v + φ₁ v • c₁ + φ₂ v • c₂ + (φ₂ v * φ₁ c₂) • c₁ := by
-  rw [LinearEquiv.mul_apply, h₂.2 v, h₁.2]
+  rw [mul_apply_eq_comp, h₂.2 v, h₁.2]
   simp only [map_add, map_smul, smul_eq_mul]
   module
 
@@ -26,7 +26,7 @@ private theorem mul_inv_apply_homology (h₁ : IsHomologyWith τ η₁ c₁ φ�
     (h₂ : IsHomologyWith τ η₂ c₂ φ₂) (v : U) :
     (η₁ * η₂⁻¹) v =
       v + φ₁ v • c₁ + ((-τ⁻¹) * φ₂ v) • c₂ + (((-τ⁻¹) * φ₂ v) * φ₁ c₂) • c₁ := by
-  rw [LinearEquiv.mul_apply, h₂.inv.2 v, h₁.2]
+  rw [mul_apply_eq_comp, h₂.inv.2 v, h₁.2]
   simp only [map_add, map_smul, LinearMap.smul_apply, smul_eq_mul]
   module
 
@@ -203,9 +203,9 @@ theorem IsHomologyWith.apply_eq_zero_of_commute (h₁ : IsHomologyWith τ η₁ 
     (hind : c₂ ∉ Submodule.span K {c₁}) : φ₁ c₂ = 0 := by
   have hc1ne : c₁ ≠ 0 := h₁.centre_ne_zero hτ
   have heig : η₂ (η₁ c₂) = τ • (η₁ c₂) := by
-    calc η₂ (η₁ c₂) = (η₂ * η₁) c₂ := (LinearEquiv.mul_apply η₂ η₁ c₂).symm
+    calc η₂ (η₁ c₂) = (η₂ * η₁) c₂ := (mul_apply_eq_comp η₂ η₁ c₂).symm
       _ = (η₁ * η₂) c₂ := by rw [hcomm]
-      _ = η₁ (η₂ c₂) := LinearEquiv.mul_apply η₁ η₂ c₂
+      _ = η₁ (η₂ c₂) := mul_apply_eq_comp η₁ η₂ c₂
       _ = η₁ (τ • c₂) := by rw [h₂.apply_centre]
       _ = τ • η₁ c₂ := map_smul η₁ τ c₂
   have hspan : η₁ c₂ ∈ Submodule.span K {c₂} := h₂.mem_span_of_apply_eq_smul hτ heig

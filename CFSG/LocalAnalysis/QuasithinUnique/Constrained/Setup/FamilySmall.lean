@@ -42,8 +42,8 @@ noncomputable def specialLinearEquivOfRingEquiv {R S : Type} [CommRing R] [CommR
     (f : R ≃+* S) : Matrix.SpecialLinearGroup (Fin n) R ≃* Matrix.SpecialLinearGroup (Fin n) S :=
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map f.toRingHom)
     (Matrix.SpecialLinearGroup.map f.symm.toRingHom)
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
-    (by ext A : 1; apply Subtype.ext; ext i j; simp [Matrix.SpecialLinearGroup.map_apply_coe])
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
+    (by ext A : 1; apply Subtype.ext; ext i j; simp)
 
 theorem center_specialLinear_eq_bot_of_card_two (n : ℕ) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2) : Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K) = ⊥ := by

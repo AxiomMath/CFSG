@@ -60,7 +60,7 @@ theorem rank_up3_le_two_mul (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
       rw [hta u, map_one]
       rfl
     have heq : (ρ t - 1) = a.toLinearMap - 1 := LinearMap.ext fun u => by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
       rw [← hta u]
     rw [← B42SL3.finrank_range_involution ρ ht1 ht2, heq]
     omega
@@ -145,12 +145,12 @@ theorem three_mul_le_finrank_range_of_herm {m : ℕ} (hm : 1 ≤ m) (hK : Nat.ca
       rw [hT] at hX
       have h1 := congrArg (fun Y => Multiplicative.toAdd (E.symm Y)) hX
       simp only [MulEquiv.symm_apply_apply] at h1
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact h1
     · rw [mem_fixV_zpowers_iff_apply, hT, MulEquiv.symm_apply_apply]
       congr 1
       have hu := u.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hu
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hu
       show Multiplicative.ofAdd (a (Multiplicative.toAdd (Multiplicative.ofAdd (u : U)))) =
         Multiplicative.ofAdd (u : U)
       rw [toAdd_ofAdd]

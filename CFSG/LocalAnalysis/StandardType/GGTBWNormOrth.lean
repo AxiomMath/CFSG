@@ -194,7 +194,7 @@ theorem exists_evenSignedDatum_basis [Fact p.Prime] (hp : p.Prime) (hp2 : p ≠ 
           ι (Additive.ofMul (Θ f))}
         one_mem' := by simp
         mul_mem' := fun {u u'} hu hu' => by
-          simp only [Set.mem_ofPred_eq, map_mul, LinearEquiv.mul_apply] at hu hu' ⊢
+          simp only [Set.mem_ofPred_eq, map_mul, mul_apply_eq_comp] at hu hu' ⊢
           rw [hu', hu]
         inv_mem' := fun {u} hu => by
           simp only [Set.mem_ofPred_eq, map_inv] at hu ⊢

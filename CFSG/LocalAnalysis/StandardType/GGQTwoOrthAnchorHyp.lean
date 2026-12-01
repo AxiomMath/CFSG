@@ -145,17 +145,15 @@ theorem exists_hypPair_of_normFrame {F : Type} [Field F] [Finite F] (hF : Nat.ca
         intro i
         fin_cases i
         · change (s * s : U ≃ₗ[F] U) (b 0) = b 0
-          rw [LinearEquiv.mul_apply]
-          change s (s (b 0)) = b 0
+          rw [mul_apply_eq_comp]
           rw [hs0', hs1']
         · change (s * s : U ≃ₗ[F] U) (b 1) = b 1
-          rw [LinearEquiv.mul_apply]
-          change s (s (b 1)) = b 1
+          rw [mul_apply_eq_comp]
           rw [hs1', hs0']
       have hss_apply : ∀ w, s (s w) = w := by
         intro w
         have := LinearEquiv.congr_fun hss2 w
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_left hss2
       have hrinv_apply : ∀ x, r⁻¹ x = rInv x := by
         intro x
@@ -169,17 +167,15 @@ theorem exists_hypPair_of_normFrame {F : Type} [Field F] [Finite F] (hF : Nat.ca
         intro i
         fin_cases i
         · change (s * r * s⁻¹ : U ≃ₗ[F] U) (b 0) = r⁻¹ (b 0)
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsinv]
-          change s (r (s (b 0))) = r⁻¹ (b 0)
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, hsinv]
           rw [hs0', hr1', map_add, hs0', hs1', hrinv0, add_comm]
         · change (s * r * s⁻¹ : U ≃ₗ[F] U) (b 1) = r⁻¹ (b 1)
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsinv]
-          change s (r (s (b 1))) = r⁻¹ (b 1)
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, hsinv]
           rw [hs1', hr0', hs1', hrinv1]
       have hsrs_apply : ∀ w, s (r (s w)) = r⁻¹ w := by
         intro w
         have := LinearEquiv.congr_fun hsrs w
-        simpa [LinearEquiv.mul_apply, hsinv] using this
+        simpa [mul_apply_eq_comp, hsinv] using this
       let R : V ≃ₗ[F] V :=
         (Φ.symm.trans ((LinearEquiv.refl F (Fin k → M)).prodCongr r)).trans Φ
       let S : V ≃ₗ[F] V :=
@@ -233,18 +229,18 @@ theorem exists_hypPair_of_normFrame {F : Type} [Field F] [Finite F] (hF : Nat.ca
         apply LinearEquiv.ext
         intro v
         obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-        rw [pow_three', LinearEquiv.mul_apply, LinearEquiv.mul_apply, hR_apply, hR_apply,
+        rw [pow_three', mul_apply_eq_comp, mul_apply_eq_comp, hR_apply, hR_apply,
           hR_apply]
         have h3w : r (r (r w)) = w := by
           have := LinearEquiv.congr_fun hr3 w
-          simpa [pow_three', LinearEquiv.mul_apply] using this
+          simpa [pow_three', mul_apply_eq_comp] using this
         rw [h3w, LinearEquiv.refl_apply]
       have hS2 : S * S = 1 := by
         rw [show (1 : V ≃ₗ[F] V) = LinearEquiv.refl F V from LinearEquiv.one_eq_refl]
         apply LinearEquiv.ext
         intro v
         obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-        rw [LinearEquiv.mul_apply, hS_apply, hS_apply, hss_apply, LinearEquiv.refl_apply]
+        rw [mul_apply_eq_comp, hS_apply, hS_apply, hss_apply, LinearEquiv.refl_apply]
       have hSinv : S⁻¹ = S := inv_eq_of_mul_eq_one_left hS2
       have hS_inv_apply : ∀ d w, S⁻¹ (Φ (d, w)) = Φ (d, s w) := by
         intro d w
@@ -260,7 +256,7 @@ theorem exists_hypPair_of_normFrame {F : Type} [Field F] [Finite F] (hF : Nat.ca
         apply LinearEquiv.ext
         intro v
         obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hS_inv_apply, hR_apply, hS_apply,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hS_inv_apply, hR_apply, hS_apply,
           hRinv_apply]
         rw [hsrs_apply w]
       have hR3' : R * R * R = 1 := by
@@ -292,7 +288,7 @@ theorem exists_hypPair_of_normFrame {F : Type} [Field F] [Finite F] (hF : Nat.ca
         apply LinearEquiv.ext
         intro v
         obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hR_apply, ha d (r w), ha d w,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hR_apply, ha d (r w), ha d w,
           hR_apply]
       have hR'A : R' ∈ A := hsc R' hR'_cent hR'3
       obtain ⟨a, ha⟩ := hdiag R' hR'A

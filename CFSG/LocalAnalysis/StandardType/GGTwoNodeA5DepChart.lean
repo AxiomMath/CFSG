@@ -34,7 +34,7 @@ theorem a5Dep_chart {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finite V]
     have e4 : (5 : ZMod 3) • h 4 = (2 : ZMod 3) • h 4 := by
       rw [show (5 : ZMod 3) = 2 from by decide]
     rw [e2, e3, e4] at h5
-    try simp only [add_zero] at h5
+    simp only [add_zero] at h5
     have h2 : (2 : ZMod 3) • h 4 = -(h 0 + (2 : ZMod 3) • h 1 + h 3) :=
       eq_neg_of_add_eq_zero_right h5
     calc h 4 = (2 * 2 : ZMod 3) • h 4 := by

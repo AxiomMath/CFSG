@@ -15,7 +15,7 @@ theorem mult_trivial_of_perfect {Γ : Type*} [Group Γ] [Group.IsPerfect Γ] {M 
     ∀ g, χ g = 1 := by
   let f : Γ →* M := MonoidHom.mk' χ hχ
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative (G := f.range)
   intro s
   have h : (⟨f s, s, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h

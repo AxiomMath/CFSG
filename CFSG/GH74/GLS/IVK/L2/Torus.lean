@@ -41,6 +41,7 @@ theorem sl2_centralizer_order_four {F : Type} [Field F] [Finite F] (hF : L2Field
       exact h
     · intro h
       have := congrArg e h
+      rw [commute_iff_eq]
       simpa [hxdef] using this
   obtain ⟨hcyc, hsq, hnsq⟩ := L2Torus.centralizer_cyclic_card hF.1 x hx2
   have hinj : Function.Injective e.toMonoidHom := e.injective

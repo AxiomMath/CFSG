@@ -33,7 +33,7 @@ theorem exists_central_mod {G : Type*} [Group G] [Group.IsNilpotent G] {Q Z : Su
   refine ⟨q, hqQ, hqnZ, fun y => hmin ⟨?_, ?_⟩⟩
   · have : q * y * q⁻¹ * y⁻¹ = q * (y * q⁻¹ * y⁻¹) := by group
     rw [this]
-    exact Q.mul_mem hqQ (Subgroup.Normal.conj_mem inferInstance _ (Q.inv_mem hqQ) y)
+    exact Q.mul_mem hqQ ((inferInstance : Q.Normal).conj_mem _ (Q.inv_mem hqQ) y)
   · exact (Subgroup.mem_upperCentralSeries_succ_iff.mp hqZ) y
 
 section Q

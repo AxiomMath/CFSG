@@ -16,7 +16,7 @@ section Local
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem exists_sigma_z_of_klingenData [Fact (Nat.Prime 3)] {T : Sylow 3 Y} {B Y₀ : Subgroup Y}
+theorem exists_sigma_z_of_klingenData {T : Sylow 3 Y} {B Y₀ : Subgroup Y}
     (hBT : B ≤ (T : Subgroup Y)) (hBel : IsElemAbelian 3 B) (hBc : Nat.card B = 3 ^ 3)
     (hweak : GLBWeakCore 3 (T : Subgroup Y) ≤ Y₀) (hT : Nat.card (T : Subgroup Y) = 3 ^ 4)
     (hZ : Nat.card (centerOf (T : Subgroup Y)) = 3) (hKD : HasKlingenData 3 T Y₀) :
@@ -123,7 +123,7 @@ section Package
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_d1A9DataCore_of_local [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R X : Subgroup G}
+theorem exists_d1A9DataCore_of_local {P : Sylow 3 G} {M H R X : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hcfg : D1ComponentConfig3 3 P M H R Rbar) (hS : D1SurvivorData 3 P M H R X)
     (hXel : IsElemAbelian 3 X) (hXc : Nat.card X = 3 ^ 3)

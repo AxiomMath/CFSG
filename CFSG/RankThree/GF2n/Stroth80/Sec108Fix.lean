@@ -63,9 +63,9 @@ private theorem fix_range_commutator (D : Sec108Data hc t Y)
   have hφ : AM.φ ⟨⁅r, d⁆, hzH⟩ = AM.φ (⟨r, hrH0⟩ : ↥(H0 M Z)) * AM.φ ⟨d, hd⟩ *
       (AM.φ (⟨r, hrH0⟩ : ↥(H0 M Z)))⁻¹ * (AM.φ ⟨d, hd⟩)⁻¹ := by
     rw [hz, map_mul, map_mul, map_mul, map_inv, map_inv]
-  rw [hφ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hdU,
+  rw [hφ, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hdU,
     hU _ hmem']
-  rw [← LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp]
   rw [mul_inv_cancel]
   rfl
 
@@ -185,7 +185,7 @@ private theorem fixCoeff_mul_spec (D : Sec108Data hc t Y)
     AM.φ (commH0 D hd a.2) : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E) e =
     (LinearMap.id + (fixCoeff D AM hd hdY hdV hU a +
       fixCoeff D AM hd hdY hdV hU b) • D.nu AM : AM.M₀.E →ₗ[AM.K] AM.M₀.E) e
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [show (AM.φ A)⁻¹ (AM.φ (commH0 D hd a.2) e) =
     (AM.φ A).symm (AM.φ (commH0 D hd a.2) e) from rfl, hfa e]
   rw [fixCoeff_conj_nu D AM hd hdY hdV hU b hAnu]
@@ -298,7 +298,7 @@ private theorem fixCoeff_mem_root (D : Sec108Data hc t Y)
   have hcomm : AM.φ (⟨y, hyH⟩ : ↥(H0 M Z)) * AM.φ (⟨d, hd⟩ : ↥(H0 M Z)) =
       AM.φ (⟨d, hd⟩ : ↥(H0 M Z)) * AM.φ (⟨y, hyH⟩ : ↥(H0 M Z)) := by
     ext e
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hφy, hφy, map_add, map_smul, hdnu]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hφy, hφy, map_add, map_smul, hdnu]
   have h1 : (AM.φ (commH0 D hd
       (le_Rt (M := M) (LB M Q B) D.good.1.mem_LB (D.root_le_LB hy))) :
       AM.M₀.E →ₗ[AM.K] AM.M₀.E) = LinearMap.id := by
@@ -507,7 +507,7 @@ theorem Sec108Data.mem_CN_of_fix (D : Sec108Data hc t Y) {d : G} (hd : d ∈ H0 
 omit [Finite G] in
 private theorem phi_inv_phi (AM : Smith81.Smith23E1.ActionModel M Q Z) (r : ↥(H0 M Z))
     (x : AM.M₀.E) : AM.φ r⁻¹ (AM.φ r x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 private theorem nuMul_eq_one_iff (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
@@ -517,8 +517,8 @@ private theorem nuMul_eq_one_iff (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1
       AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ ⟨d, d.2.1⟩ e) := by
     rw [show ⁅(d : G), t⁆ = ((⁅(⟨d, d.2.1⟩ : ↥(H0 M Z)), ⟨t, D.t_mem_H0⟩⁆ : ↥(H0 M Z)) : G) from
       rfl, ← AM.φ_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact ⟨fun h e => by simpa only [LinearEquiv.mul_apply] using LinearEquiv.congr_fun h e,
-      fun h => LinearEquiv.ext fun e => by simpa only [LinearEquiv.mul_apply] using h e⟩
+    exact ⟨fun h e => by simpa only [mul_apply_eq_comp] using LinearEquiv.congr_fun h e,
+      fun h => LinearEquiv.ext fun e => by simpa only [mul_apply_eq_comp] using h e⟩
   rw [hcomm]
   constructor
   · intro h1 e
@@ -543,7 +543,7 @@ private theorem fix_of_eq_inv_mul (D : Sec108Data hc t Y) (AM : Smith81.Smith23E
     ∀ e ∈ AM.Vsp hc t, AM.φ ⟨d', d'.2.1⟩ e = e := by
   have hφ : ∀ x, AM.φ ⟨d', d'.2.1⟩ x = AM.φ (⟨r, hrH⟩ : ↥(H0 M Z))⁻¹ (AM.φ ⟨d, d.2.1⟩ x) := by
     intro x
-    rw [← LinearEquiv.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     congr 2
     exact Subtype.ext hd'
   have hfixb : ∀ j, AM.φ ⟨d', d'.2.1⟩ (D.bV AM j) =

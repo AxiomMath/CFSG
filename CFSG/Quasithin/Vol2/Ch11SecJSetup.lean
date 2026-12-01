@@ -111,9 +111,9 @@ theorem theta_entry00 (k : ↥(LOf L V₁)) : (C.St.D.θ ⟨k, lOf_le_L k.2⟩).
         exact entry00_mul _ (C.St.theta_mem_Pt_of_normalizer _ b.2.2) }
   have hk : (k : G) ∈ (commutator ↥H).map H.subtype := by
     have := perfectCore_le_derivedSeriesOf H 1 k.2
-    rwa [derivedSeriesOf_eq_map_derivedSeries, derivedSeries_one] at this
+    rwa [derivedSeriesOf_eq_map_derivedSeries, Subgroup.derivedSeries_one] at this
   obtain ⟨h, hh, hhk⟩ := hk
-  have h1 : f h = 1 := Abelianization.commutator_subset_ker f hh
+  have h1 : f h = 1 := Group.Abelianization.commutator_le_ker f hh
   have h2 := congrArg Units.val h1
   simp only [f, MonoidHom.coe_mk, OneHom.coe_mk, Units.val_mk0, Units.val_one] at h2
   have h3 : (⟨(h : G), h.2.1⟩ : ↥L) = ⟨k, lOf_le_L k.2⟩ := Subtype.ext hhk

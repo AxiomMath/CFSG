@@ -22,7 +22,9 @@ variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
 
 theorem mem_centAlt {σ g : Perm Ω} :
     g ∈ centAlt σ ↔ g * σ = σ * g ∧ sign g = 1 := by
-  simp [centAlt, Subgroup.mem_centralizer_singleton_iff, mem_alternatingGroup]
+  simp only [centAlt, Subgroup.mem_inf, mem_alternatingGroup,
+    Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem comm_apply {σ g : Perm Ω} (h : g * σ = σ * g) (x : Ω) : g (σ x) = σ (g x) :=
   congrArg (fun f : Perm Ω => f x) h

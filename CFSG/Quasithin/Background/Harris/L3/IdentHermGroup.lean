@@ -82,7 +82,7 @@ theorem ker_le_center_herm {L : Subgroup (GLV V)} {π : SL(3, F) →* ↥L}
     refine MulEquiv.ext fun x => ?_
     have := hE g (Multiplicative.toAdd (E.symm x))
     rw [repOfHom_apply, hπ] at this
-    simp only [OneMemClass.coe_one, LinearEquiv.coe_one, id_eq, ofAdd_toAdd,
+    simp only [OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq, ofAdd_toAdd,
       MulEquiv.apply_symm_apply] at this
     rw [MulAut.one_apply]
     exact this.symm

@@ -45,7 +45,7 @@ theorem RmodN_eq_closure_of_beta (hNo : NoA2 S g)
   obtain ⟨k, hk⟩ := even_finrank_Vt H C ht ht1 hVQ
   have h4 := four_le_finrank_Vt H C ht ht1 hVQ hNo
   rcases hcase with hSp | hΩ
-  · have heI : e ∈ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ he
+  · have heI : e ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ he
     have hgen := S2.spFix_eq_closure_spRadFix hβ hnd (F := ⊥) (bot_inf_eq _) (m := k)
       (by rw [S2.spPerp_bot, finrank_top, hk]; ring) (by rw [S2.spPerp_bot]; trivial)
       (by rw [S2.spPerp_bot]; trivial) hb

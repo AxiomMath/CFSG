@@ -204,12 +204,14 @@ theorem centralizer_conj (g x : Y) :
   constructor
   · intro h
     refine ⟨g⁻¹ * c * g, ?_, by simp [MulAut.conj_apply]; group⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    have : g * (g⁻¹ * c * g * x) * g⁻¹ = g * (x * (g⁻¹ * c * g)) * g⁻¹ := by
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    have hgx : g * (g⁻¹ * c * g * x) * g⁻¹ = g * (x * (g⁻¹ * c * g)) * g⁻¹ := by
       calc g * (g⁻¹ * c * g * x) * g⁻¹ = c * (g * x * g⁻¹) := by group
         _ = (g * x * g⁻¹) * c := h
         _ = g * (x * (g⁻¹ * c * g)) * g⁻¹ := by group
-    simpa using this
+    calc (g⁻¹ * c * g) * x = g⁻¹ * (g * (g⁻¹ * c * g * x) * g⁻¹) * g := by group
+      _ = g⁻¹ * (g * (x * (g⁻¹ * c * g)) * g⁻¹) * g := by rw [hgx]
+      _ = x * (g⁻¹ * c * g) := by group
   · rintro ⟨u, hu, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hu
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

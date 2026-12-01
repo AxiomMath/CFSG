@@ -278,7 +278,7 @@ theorem isPGroup_map_conj {q : ℕ} {N : Subgroup S} (hN : IsPGroup q ↥N) (g :
 theorem map_conj_le_Alt7 {N : Subgroup S} (hN : N ≤ Alt7) (g : S) :
     N.map (MulAut.conj g).toMonoidHom ≤ Alt7 := by
   rintro _ ⟨n, hn, rfl⟩
-  exact Subgroup.Normal.conj_mem inferInstance n (hN hn) g
+  exact (inferInstance : Alt7.Normal).conj_mem n (hN hn) g
 
 theorem exists_normalizes {R : Subgroup S} (hR : IsPGroup 3 ↥R) :
     ∃ N : Subgroup S, N ≤ Alt7 ∧ N ≠ ⊥ ∧ IsPGroup 2 ↥N ∧ R ≤ Subgroup.normalizer (N : Set S) := by
@@ -304,6 +304,7 @@ theorem exists_normalizes {R : Subgroup S} (hR : IsPGroup 3 ↥R) :
 theorem mem_cA {σ : S} {c : ↥Alt7} : c ∈ cA σ ↔ (c : S) * σ = σ * c := by
   unfold cA
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  exact commute_iff_eq _ _
 
 theorem le_pCoreOf_subgroupOf {N H : Subgroup S} (hNA : N ≤ Alt7) (hNH : N ≤ H)
     (hN2 : IsPGroup 2 ↥N) (hnorm : ∀ c ∈ Alt7, c ∈ H → c ∈ Subgroup.normalizer (N : Set S)) :
@@ -362,7 +363,7 @@ theorem top_le_iSup_pCoreOf {R : Subgroup S} (hR : Nat.card ↥R = 9) :
   have hz : (z : S) ∈ (V ⊔ V').map (MulAut.conj g).toMonoidHom := by
     rw [mem_map_conj]
     exact alternatingGroup_le_sup (by
-      have := Subgroup.Normal.conj_mem (inferInstance : Alt7.Normal) (z : S) z.2 g⁻¹
+      have := (inferInstance : Alt7.Normal).conj_mem (z : S) z.2 g⁻¹
       simpa using this)
   rw [Subgroup.map_sup] at hz
   have hzs : z ∈ ((V.map (MulAut.conj g).toMonoidHom ⊔ V'.map (MulAut.conj g).toMonoidHom)

@@ -20,6 +20,6 @@ theorem blockSucc_one_sub_vecMulVec (ρ κ : Fin n → k) :
   | cast i =>
     induction j using Fin.lastCases with
     | last => simp [vecMulVec_apply, (Fin.castSucc_lt_last i).ne]
-    | cast j => simp [vecMulVec_apply, one_apply, Fin.castSucc_inj]
+    | cast j => simp [vecMulVec_apply, Matrix.one_apply, Fin.castSucc_inj]
 
 end Matrix

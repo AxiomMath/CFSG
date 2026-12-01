@@ -154,14 +154,15 @@ theorem map_symm_centralizer {K : Type*} [Group K] (σ : K ≃* K) (w : K) :
   · rintro ⟨c, hc, rfl⟩
     have hc' : c ∈ Subgroup.centralizer ({σ w} : Set K) := hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc'
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have := congrArg σ.symm hc'
     simpa using this
   · intro hg
     refine ⟨σ g, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hg
     show σ g ∈ Subgroup.centralizer ({σ w} : Set K)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [← map_mul, ← map_mul, hg]
 
 theorem twinMFGenerationOn_d4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hadm : StatedLieAdmissible .POmegaPlus 4 p f) :

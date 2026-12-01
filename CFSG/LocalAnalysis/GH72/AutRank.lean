@@ -84,7 +84,7 @@ theorem centralizer_le_centralizer_of_inf_centralizer_eq_bot {X : Type*} [Group 
   rw [mem_centralizer_iff]
   intro k hk
   have hdK : c * k * c⁻¹ * k⁻¹ ∈ K :=
-    K.mul_mem (Normal.conj_mem inferInstance k hk c) (K.inv_mem hk)
+    K.mul_mem ((inferInstance : K.Normal).conj_mem k hk c) (K.inv_mem hk)
   have hdC : c * k * c⁻¹ * k⁻¹ ∈ centralizer (F : Set X) := by
     have hc' : k * c⁻¹ * k⁻¹ ∈ centralizer (F : Set X) :=
       (normal_centralizer (H := F)).conj_mem _ (inv_mem hc) k

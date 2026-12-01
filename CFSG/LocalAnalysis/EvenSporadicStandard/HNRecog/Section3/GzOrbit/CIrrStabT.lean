@@ -80,8 +80,8 @@ theorem exists_mul_mem_centralizer {C : Type} [Group C] {Q : Subgroup C} [Q.Norm
       calc (y₀⁻¹ * g) * q * (y₀⁻¹ * g)⁻¹ = y₀⁻¹ * (g * q * g⁻¹) * y₀ := by group
         _ = y₀⁻¹ * (⁅g, q⁆ * q) * y₀ := by rw [hgconj]
         _ = q := hconj
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have := congrArg (fun t => t * (y₀⁻¹ * g)) hfinal
-    simpa [mul_assoc] using this
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    calc (y₀⁻¹ * g) * q = (y₀⁻¹ * g) * q * (y₀⁻¹ * g)⁻¹ * (y₀⁻¹ * g) := by group
+      _ = q * (y₀⁻¹ * g) := by rw [hfinal]
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

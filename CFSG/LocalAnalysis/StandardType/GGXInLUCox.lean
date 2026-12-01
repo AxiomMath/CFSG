@@ -57,12 +57,12 @@ private theorem suThreeFactor_factorization {i : ℕ} (hi : 2 ≤ i) :
       norm_num
     have hu : suThreeFactor (2 * j) = 4 ^ j - 1 ^ j := by
       simp only [suThreeFactor, ite_eq_left hE, hpow, one_pow]
-    have hlte := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
+    have hlte := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
       (by norm_num) (by norm_num) (by norm_num) (n := j) hj
-    have h4 : padicValNat 3 (4 - 1) = 1 := by norm_num
-    have h2j : padicValNat 3 (2 * j) = padicValNat 3 j := by
-      rw [padicValNat.mul (by norm_num) hj,
-        padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), zero_add]
+    have h4 : multiplicity 3 (4 - 1) = 1 := by norm_num
+    have h2j : multiplicity 3 (2 * j) = multiplicity 3 j := by
+      rw [Nat.multiplicity_mul (by norm_num) hj,
+        multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), zero_add]
     rw [hu, hlte, h4, h2j]
   · obtain ⟨j, rfl⟩ : ∃ j, i = 2 * j + 1 := by
       obtain ⟨j, hj⟩ := ho
@@ -71,9 +71,9 @@ private theorem suThreeFactor_factorization {i : ℕ} (hi : 2 ≤ i) :
     have hnE : ¬ Even (2 * j + 1) := Nat.not_even_iff_odd.mpr hO
     have hu : suThreeFactor (2 * j + 1) = 2 ^ (2 * j + 1) + 1 ^ (2 * j + 1) := by
       simp only [suThreeFactor, ite_eq_right hnE, one_pow]
-    have hlte := padicValNat.pow_add_pow (p := 3) (by decide : Odd 3) (x := 2) (y := 1)
+    have hlte := Nat.multiplicity_pow_add_pow (p := 3) (by decide : Odd 3) (x := 2) (y := 1)
       (by norm_num) (by norm_num) (n := 2 * j + 1) hO
-    have h3 : padicValNat 3 (2 + 1) = 1 := by norm_num
+    have h3 : multiplicity 3 (2 + 1) = 1 := by norm_num
     rw [hu, hlte, h3]
 
 omit [Finite K] in

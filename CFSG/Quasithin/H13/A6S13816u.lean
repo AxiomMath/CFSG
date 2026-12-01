@@ -433,7 +433,7 @@ theorem orth_false
       Subgroup.relIndex_eq_one.mpr hcon
     unfold mIdx at hpos
     rw [h1] at hpos
-    simp at hpos
+    simp [padicValNat] at hpos
   have hxH : x ∈ H := hUδH hxU
   have hσMp := hUδMp ⟨x, hxH⟩ hxU
   have hσ2 : φ ⟨x, hxH⟩ ^ 2 = 1 := by

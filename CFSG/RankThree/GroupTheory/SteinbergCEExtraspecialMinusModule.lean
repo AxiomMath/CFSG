@@ -40,7 +40,7 @@ theorem endConj_mul (ρ : Representation K S V) (s s' : S) :
     endConj ρ (s * s') = endConj ρ s * endConj ρ s' := by
   apply LinearMap.ext
   intro f
-  rw [Module.End.mul_apply, endConj_apply, endConj_apply, endConj_apply, mul_inv_rev, map_mul,
+  rw [mul_apply_eq_comp, endConj_apply, endConj_apply, endConj_apply, mul_inv_rev, map_mul,
     map_mul]
   simp only [mul_assoc]
 
@@ -76,7 +76,7 @@ theorem extraspecial_two_minus_module_bound [Finite S] {n : ℕ} (hS : IsExtrasp
   have hendz : endConj ρ z = 1 := by
     apply LinearMap.ext
     intro f
-    rw [endConj_apply, hzinv, hρz, Module.End.one_apply]
+    rw [endConj_apply, hzinv, hρz, one_apply_eq_self]
     simp
   have hendc : ∀ s s' : S, Commute (endConj ρ s) (endConj ρ s') := by
     intro s s'
@@ -86,7 +86,7 @@ theorem extraspecial_two_minus_module_bound [Finite S] {n : ℕ} (hS : IsExtrasp
     have hend1 : endConj ρ 1 = 1 := by
       apply LinearMap.ext
       intro f
-      rw [endConj_apply, inv_one, map_one, one_mul, mul_one, Module.End.one_apply]
+      rw [endConj_apply, inv_one, map_one, one_mul, mul_one, one_apply_eq_self]
     rcases hcomm s s' with h | h
     · rw [h, hend1, one_mul]
     · rw [h, hendz, one_mul]
@@ -169,18 +169,18 @@ theorem extraspecial_two_minus_module_bound [Finite S] {n : ℕ} (hS : IsExtrasp
   have hpm : ∀ v ∈ Vp, ρ t v ∈ Vm := by
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    rw [← Module.End.mul_apply, hanti, LinearMap.neg_apply, Module.End.mul_apply, hv, one_smul,
+    rw [← mul_apply_eq_comp, hanti, LinearMap.neg_apply, mul_apply_eq_comp, hv, one_smul,
       neg_one_smul]
   have hmp : ∀ v ∈ Vm, ρ t v ∈ Vp := by
     intro v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    rw [← Module.End.mul_apply, hanti, LinearMap.neg_apply, Module.End.mul_apply, hv,
+    rw [← mul_apply_eq_comp, hanti, LinearMap.neg_apply, mul_apply_eq_comp, hv,
       neg_one_smul, map_neg, neg_neg, one_smul]
   have htinj : Function.Injective (ρ t) := by
     intro v w hvw
     have h := congrArg (ρ t⁻¹) hvw
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h
   have hle1 : Module.finrank K Vp ≤ Module.finrank K Vm :=
     LinearMap.finrank_le_finrank_of_injective (f := (ρ t).restrict hpm) fun v w h =>
       Subtype.ext (htinj (congrArg Subtype.val h))
@@ -195,10 +195,10 @@ theorem extraspecial_two_minus_module_bound [Finite S] {n : ℕ} (hS : IsExtrasp
       rw [← smul_add, add_add_sub_cancel, ← two_smul K v, smul_smul, h2inv, one_smul]
     rw [hv]
     refine Submodule.add_mem_sup (Submodule.smul_mem _ _ ?_) (Submodule.smul_mem _ _ ?_)
-    · rw [Module.End.mem_eigenspace_iff, map_add, ← Module.End.mul_apply, hss,
-        Module.End.one_apply, one_smul, add_comm]
-    · rw [Module.End.mem_eigenspace_iff, map_sub, ← Module.End.mul_apply, hss,
-        Module.End.one_apply, neg_one_smul, neg_sub]
+    · rw [Module.End.mem_eigenspace_iff, map_add, ← mul_apply_eq_comp, hss,
+        one_apply_eq_self, one_smul, add_comm]
+    · rw [Module.End.mem_eigenspace_iff, map_sub, ← mul_apply_eq_comp, hss,
+        one_apply_eq_self, neg_one_smul, neg_sub]
   have hinf : Vp ⊓ Vm = ⊥ := by
     rw [eq_bot_iff]
     intro v hv

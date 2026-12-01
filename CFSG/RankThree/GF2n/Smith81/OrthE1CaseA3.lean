@@ -22,7 +22,7 @@ theorem prod_normal_factor {A B : Type} [Group A] [Group B] [IsSimpleGroup A] [I
     Subgroup.prod ⊤ ⊥ ≤ N ∨ Subgroup.prod ⊥ ⊤ ≤ N := by
   classical
   have hNc : ∀ n ∈ N, ∀ g : A × B, g * n * g⁻¹ ∈ N := fun n hn g =>
-    Subgroup.Normal.conj_mem ‹N.Normal› n hn g
+    (‹N.Normal› : N.Normal).conj_mem n hn g
   let NA : Subgroup A := N.comap (MonoidHom.inl A B)
   let NB : Subgroup B := N.comap (MonoidHom.inr A B)
   have hNA : NA.Normal := ⟨fun n hn g => by

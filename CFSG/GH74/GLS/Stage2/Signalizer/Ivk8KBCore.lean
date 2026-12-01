@@ -200,18 +200,18 @@ theorem exists_normal_E
     ∃ E : Subgroup C, E.Normal ∧ Nat.card E = 9 ∧ IsElementaryAbelian 3 ↥E := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card (derivedSeries C 2) = 9 := by
-    have h1 := map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 2
+  have hcard : Nat.card (Subgroup.derivedSeries C 2) = 9 := by
+    have h1 := Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 2
     have h2 := card_derivedSeries_C₄.2.2.1
     rw [← h1, Subgroup.card_map_of_injective e.injective] at h2
     exact h2
-  refine ⟨derivedSeries C 2, inferInstance, hcard, ?_⟩
-  have hcomm : IsMulCommutative ↥(derivedSeries C 2) :=
+  refine ⟨Subgroup.derivedSeries C 2, inferInstance, hcard, ?_⟩
+  have hcomm : IsMulCommutative ↥(Subgroup.derivedSeries C 2) :=
     IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hcard]; norm_num)
   refine { toIsMulCommutative := hcomm, exponent_dvd_p := ?_ }
   refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun g => ?_
   have h9 : g ^ 9 = 1 := by
-    have := pow_card_eq_one' (G := ↥(derivedSeries C 2)) (x := g)
+    have := pow_card_eq_one' (G := ↥(Subgroup.derivedSeries C 2)) (x := g)
     rwa [hcard] at this
   have h9' : g.1 ^ 9 = 1 := by rw [← Subgroup.coe_pow, h9, Subgroup.coe_one]
   have h27 : (e g.1) ^ 27 = 1 := by

@@ -22,7 +22,7 @@ abbrev czIn (a z : G) : Subgroup ↥(Subgroup.centralizer ({a} : Set G)) :=
 omit [Finite G] in
 theorem mem_czIn {a z : G} {y : ↥(Subgroup.centralizer ({a} : Set G))} :
     y ∈ czIn a z ↔ (y : G) * z = z * (y : G) := by
-  rw [czIn, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  rw [czIn, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem odd_index_czIn {a z y₀ : G}
     (hy₀a : y₀ ∈ Subgroup.centralizer ({a} : Set G)) (hy₀4 : orderOf y₀ = 4)

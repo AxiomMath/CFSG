@@ -280,7 +280,9 @@ theorem le_zpowers_J {W : Subgroup G} (hWN : W ≤ d.NV) (hJW : d.J ∈ W) (hW :
         _ = d.J * (d.J⁻¹ * y * d.J) * w := by rw [d.J_inv_eq]
         _ = y * (d.J * w) := by group
     have hwc : w ∈ Subgroup.centralizer ({d.J * w} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← mul_assoc, hwJ]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show w * (d.J * w) = (d.J * w) * w
+      rw [← mul_assoc, hwJ]
     exact d.no_real_three (d.J * w) y w hu hyc hwc hy1 (d.P₂_pow hy) hww hyinv
   have hwC : w ∈ d.CV := by
     rw [Subgroup.mem_centralizer_iff]

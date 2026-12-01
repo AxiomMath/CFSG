@@ -33,7 +33,7 @@ theorem exists_specialLinearGroup_map_eq_of_map_eq (ι : K₀ →+* K) (σ : K �
   set B₀ : Matrix.SpecialLinearGroup n K₀ := ⟨Matrix.of b, hdet⟩ with hB₀
   have hB₀coe : (B₀ : Matrix n n K₀) = Matrix.of b := rfl
   refine ⟨B₀, Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_⟩
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, hB₀coe, hmap]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, hB₀coe, ← RingHom.mapMatrix_apply, hmap]
 
 theorem specialLinearGroup_map_map {K₁ : Type} [Field K₁] (ι : K₀ →+* K₁) (σ : K₁ →+* K)
     (A : Matrix.SpecialLinearGroup n K₀) :

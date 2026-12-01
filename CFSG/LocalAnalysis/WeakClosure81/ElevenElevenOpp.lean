@@ -204,7 +204,7 @@ theorem eleven_eleven_opp {M V Q U L X : Subgroup G} (hV : IsElemAbelian 2 V)
   · have hv : ∀ i, rk (Vs i) = E3.mQuot V U := by
       intro i
       unfold rk
-      rw [hdec.card_vs hX i, padicValNat.prime_pow]
+      rw [hdec.card_vs hX i, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have := hv i₀
     have := hv j₀
     omega
@@ -222,7 +222,8 @@ theorem eleven_eleven_opp {M V Q U L X : Subgroup G} (hV : IsElemAbelian 2 V)
       exact Nat.pow_right_injective (le_refl 2) h4
     have hrk8 : rk (Vs i₀) = 3 := by
       unfold rk
-      rw [h8 i₀, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+      rw [h8 i₀, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
     subst hj
     rw [sup_idem, hrk8] at hrk
     omega

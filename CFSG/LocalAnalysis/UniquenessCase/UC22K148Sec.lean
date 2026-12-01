@@ -13,10 +13,10 @@ variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 variable {ρ : Representation (ZMod 2) G V}
 
 theorem rep_inv_apply_apply (ρ : Representation (ZMod 2) G V) (g : G) (v : V) : ρ g⁻¹ (ρ g v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rep_apply_inv_apply (ρ : Representation (ZMod 2) G V) (g : G) (v : V) : ρ g (ρ g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem rep_injective (ρ : Representation (ZMod 2) G V) (g : G) : Function.Injective (ρ g) :=
   fun v w h => by rw [← rep_inv_apply_apply ρ g v, h, rep_inv_apply_apply]
@@ -34,9 +34,9 @@ theorem isInvariant_sup {H₁ H₂ : Subgroup G} {W : Submodule (ZMod 2) V} (h�
     | one => exact ⟨fun w hw => by simpa using hw, fun w hw => by simpa using hw⟩
     | mul x y _ _ hx hy =>
       refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-      · rw [map_mul, Module.End.mul_apply]
+      · rw [map_mul, mul_apply_eq_comp]
         exact hx.1 _ (hy.1 w hw)
-      · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+      · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
         exact hy.2 _ (hx.2 w hw)
     | inv x _ hx => exact ⟨hx.2, by simpa using hx.1⟩
   exact fun g hg => (key g hg).1
@@ -46,7 +46,7 @@ theorem isInvariant_map {H : Subgroup G} {W : Submodule (ZMod 2) V} (hW : CFSG.H
   rintro h hh _ ⟨w, hw, rfl⟩
   refine ⟨ρ (g⁻¹ * h * g) w, hW _ (hg h hh) w hw, ?_⟩
   change ρ g (ρ (g⁻¹ * h * g) w) = ρ h (ρ g w)
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, rep_apply_inv_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, rep_apply_inv_apply]
 
 theorem modFix_mono_left {Z Z' : Submodule (ZMod 2) V} (h : Z ≤ Z') (D : Subgroup G) :
     P22x.modFix ρ Z D ≤ P22x.modFix ρ Z' D :=
@@ -72,10 +72,10 @@ theorem fixSub_le_modFix (D : Subgroup G) (Z : Submodule (ZMod 2) V) : fixSub ρ
   carrier := {g | ρ g v = v}
   mul_mem' {a b} ha hb := by
     change ρ (a * b) v = v
-    rw [map_mul, Module.End.mul_apply, show ρ b v = v from hb, show ρ a v = v from ha]
+    rw [map_mul, mul_apply_eq_comp, show ρ b v = v from hb, show ρ a v = v from ha]
   one_mem' := by
     change ρ 1 v = v
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' {a} ha := by
     change ρ a⁻¹ v = v
     conv_lhs => rw [← show ρ a v = v from ha]
@@ -101,14 +101,14 @@ theorem mem_modFix_zpowers {s : G} {Z : Submodule (ZMod 2) V} (hZ : ∀ z ∈ Z,
   | zero => simp
   | succ i ih =>
     have : ρ (s ^ ((i : ℤ) + 1)) v - v = ρ s (ρ (s ^ (i : ℤ)) v - v) + (ρ s v - v) := by
-      rw [add_comm, zpow_add, zpow_one, map_mul, Module.End.mul_apply, map_sub]
+      rw [add_comm, zpow_add, zpow_one, map_mul, mul_apply_eq_comp, map_sub]
       abel
     rw [this]
     exact Z.add_mem (hZ _ (ih (Subgroup.zpow_mem_zpowers s _))) h
   | pred i ih =>
     have : ρ (s ^ (-(i : ℤ) - 1)) v - v = ρ s⁻¹ (ρ (s ^ (-(i : ℤ))) v - v) + (ρ s⁻¹ v - v) := by
       rw [show -(i : ℤ) - 1 = -1 + -(i : ℤ) by ring, zpow_add, zpow_neg_one, map_mul,
-        Module.End.mul_apply, map_sub]
+        mul_apply_eq_comp, map_sub]
       abel
     rw [this]
     exact Z.add_mem (hZ' _ (ih (Subgroup.zpow_mem_zpowers s _))) hinv
@@ -127,11 +127,11 @@ theorem modFix_zpowers_le_fixSub {s : G} (hs : Odd (orderOf s)) {X : Submodule (
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', map_mul, Module.End.mul_apply, ih, map_add, map_nsmul, hX x hxX, succ_nsmul]
+      rw [pow_succ', map_mul, mul_apply_eq_comp, ih, map_add, map_nsmul, hX x hxX, succ_nsmul]
       rw [hx]
       abel
   have h1 := hpow (orderOf s)
-  rw [pow_orderOf_eq_one, map_one, Module.End.one_apply, left_eq_add] at h1
+  rw [pow_orderOf_eq_one, map_one, one_apply_eq_self, left_eq_add] at h1
   obtain ⟨j, hj⟩ := hs
   rw [hj, add_nsmul, one_nsmul, mul_nsmul', nsmul_two_eq_zero, zero_add] at h1
   rw [← sub_eq_zero]
@@ -147,7 +147,7 @@ theorem finrank_inf_fixSub_conj [Finite V] {U : Submodule (ZMod 2) V} {g : G}
     refine ⟨hx v hvU, mem_fixSub_zpowers.2 ?_⟩
     replace hvt : ρ t v = v := mem_fixSub_zpowers.1 hvt
     change ρ (x * t * x⁻¹) (ρ x v) = ρ x v
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, rep_inv_apply_apply, hvt]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, rep_inv_apply_apply, hvt]
   have h1 := Submodule.finrank_mono (key g s hU)
   have h2 := Submodule.finrank_mono (key g⁻¹ (g * s * g⁻¹) hU')
   rw [LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ (rep_injective ρ g) _).symm] at h1
@@ -233,13 +233,13 @@ theorem secCost_map [Finite V] {D : Subgroup G} {g : G} (hg : ∀ a ∈ D, g * a
       refine ⟨y, ⟨hy, fun a ha => ?_⟩, rfl⟩
       obtain ⟨z, hz, hze⟩ := hyf a ha
       have : ρ g (ρ a y - y) = ρ a (ρ g y) - ρ g y := by
-        rw [map_sub, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hg a ha]
+        rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hg a ha]
       rw [← this] at hze
       rw [← hinj hze]
       exact hz
     · rintro ⟨y, ⟨hy, hyf⟩, rfl⟩
       refine ⟨⟨y, hy, rfl⟩, fun a ha => ⟨ρ a y - y, hyf a ha, ?_⟩⟩
-      rw [map_sub, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hg a ha]
+      rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hg a ha]
   unfold secCost
   rw [e, ← LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj _),
     ← LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj _)]
@@ -249,13 +249,13 @@ theorem secCost_map [Finite V] {D : Subgroup G} {g : G} (hg : ∀ a ∈ D, g * a
   mul_mem' {a b} ha hb := by
     refine ⟨fun y hy => ?_, fun z hz => ?_, fun z hz => ?_⟩
     · have : ρ (a * b) y - y = ρ a (ρ b y - y) + (ρ a y - y) := by
-        rw [map_mul, Module.End.mul_apply, map_sub]
+        rw [map_mul, mul_apply_eq_comp, map_sub]
         abel
       rw [this]
       exact Z.add_mem (ha.2.1 _ (hb.1 y hy)) (ha.1 y hy)
-    · rw [map_mul, Module.End.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact ha.2.1 _ (hb.2.1 z hz)
-    · rw [mul_inv_rev, map_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact hb.2.2 _ (ha.2.2 z hz)
   one_mem' := ⟨fun y _ => by simp, fun z hz => by simpa using hz, fun z hz => by simpa using hz⟩
   inv_mem' {a} ha := by
@@ -279,13 +279,13 @@ theorem conj_mem_secKer {Y Z : Submodule (ZMod 2) V} {g k : G} (hY : ∀ y ∈ Y
     g * k * g⁻¹ ∈ secKer ρ Y Z := by
   refine ⟨fun y hy => ?_, fun z hz => ?_, fun z hz => ?_⟩
   · have : ρ (g * k * g⁻¹) y - y = ρ g (ρ k (ρ g⁻¹ y) - ρ g⁻¹ y) := by
-      rw [map_sub, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, rep_apply_inv_apply]
+      rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, rep_apply_inv_apply]
     rw [this]
     exact hZ _ (hk.1 _ (hY y hy))
-  · rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+  · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hZ _ (hk.2.1 _ (hZ' z hz))
-  · rw [show (g * k * g⁻¹)⁻¹ = g * k⁻¹ * g⁻¹ by group, map_mul, map_mul, Module.End.mul_apply,
-      Module.End.mul_apply]
+  · rw [show (g * k * g⁻¹)⁻¹ = g * k⁻¹ * g⁻¹ by group, map_mul, map_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     exact hZ _ (hk.2.2 _ (hZ' z hz))
 
 theorem eq_one_of_mem_secKer {L : Subgroup G} [IsSimpleGroup ↥L] {Y Z : Submodule (ZMod 2) V}

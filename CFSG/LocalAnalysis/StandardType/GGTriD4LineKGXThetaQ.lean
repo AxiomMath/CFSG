@@ -21,7 +21,7 @@ private lemma triD4LineThetaQ_map_injective {k L : Type} [Field k] [Field L] [Al
     have := congrArg (fun (M : Matrix.SpecialLinearGroup (Fin 3) L) =>
       (M : Matrix (Fin 3) (Fin 3) L) i j) h
     rwa [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, RingHom.mapMatrix_apply] at this
+      Matrix.map_apply, Matrix.map_apply] at this
   exact (algebraMap k L).injective h'
 
 private lemma triD4LineThetaQ_map_map {k L : Type} [Field k] [Field L] [Algebra k L]
@@ -32,7 +32,7 @@ private lemma triD4LineThetaQ_map_map {k L : Type} [Field k] [Field L] [Algebra 
   apply Subtype.ext
   apply Matrix.ext
   intro i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact hFr (s i j)
 
 private lemma triD4LineThetaQ_d4A2Qv_le_adjointGroup {L : Type} [Field L]
@@ -130,7 +130,7 @@ theorem triD4Line_exists_thetaQ
       intro i j
       have h := congrArg (fun (y : Matrix.SpecialLinearGroup (Fin 3) L) =>
         (y : Matrix (Fin 3) (Fin 3) L) i j) hmapx
-      rwa [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h
+      rwa [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h
     let sM : Matrix (Fin 3) (Fin 3) k := fun i j => Classical.choose
       ((CFSG.RankThree.PartOne.KE.frobenius_fixed_iff (K := k) (L := L) Fr
         (fun x => by rw [hFr, hk])
@@ -154,7 +154,7 @@ theorem triD4Line_exists_thetaQ
     have hmapSL : φ sSL = ψ m := by
       change Matrix.SpecialLinearGroup.map (algebraMap k L) sSL = ψ m
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       exact hmat
     exact ⟨sSL, hmapSL⟩
   have hpre : ∀ s : Matrix.SpecialLinearGroup (Fin 3) k, φ s ∈ ψ.range := by

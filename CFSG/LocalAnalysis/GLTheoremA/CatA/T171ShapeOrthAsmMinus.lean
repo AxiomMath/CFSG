@@ -187,7 +187,7 @@ theorem orthComponentBlockAnalysisMinus_of_generic
         (orthDerived_le_orthogonalGroup yt.2) v
     · intro v
       have h := congrArg (fun e : ↥(orthDerived (quadMinus m K b₀ c₀)) => e.1 v) hcomm
-      simpa [xtL, ytL, LinearEquiv.mul_apply] using h.symm
+      simpa [xtL, ytL, mul_apply_eq_comp] using h.symm
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
       CFSG.RankThree.PartOne.KCOrthogonal.centralizerImage (quadMinus m K b₀ c₀) xtL :=
     fixSubgroup_conj_eq_centralizerImage hQne x

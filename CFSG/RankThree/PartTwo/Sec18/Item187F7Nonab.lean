@@ -156,7 +156,7 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
   have hWG : ∀ g : G, ∀ w ∈ W, σ g w ∈ W := fun g w hw => by
     rw [hmemW] at hw ⊢
     have h := LinearMap.congr_fun (hσN g) w
-    rw [Module.End.mul_apply, Module.End.mul_apply, hw, map_zero] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hw, map_zero] at h
     exact h.symm
   let gW : G → Module.End (ZMod 2) W := fun g => (σ g).restrict (hWG g)
   have hgW : ∀ (g : G) (w : W), ((gW g w : W) : A) = σ g (w : A) := fun _ _ => rfl
@@ -166,14 +166,14 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hgW]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hgW]
   have hcommW : ∀ g : G, Commute (gW g) (gW z) := fun g => by
     apply LinearMap.ext
     intro w
     apply Subtype.ext
     have h := LinearMap.congr_fun (hσT g) (w : A)
-    rw [hTdef, Module.End.mul_apply, Module.End.mul_apply] at h
-    simpa only [Module.End.mul_apply, hgW] using h
+    rw [hTdef, mul_apply_eq_comp, mul_apply_eq_comp] at h
+    simpa only [mul_apply_eq_comp, hgW] using h
   have hgWz : ∀ w : W, ((gW z) w : A) = σ z (w : A) := hgW z
   have hΦW : aeval (gW z) Phi5 = 0 := by
     rw [aeval_Phi5_apply]
@@ -182,9 +182,9 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
     apply Subtype.ext
     have hN0 : N (w : A) = 0 := (hmemW w).mp w.2
     rw [hNexp, hTdef] at hN0
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply,
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply,
       Submodule.coe_add, Submodule.coe_zero, hpowW, hgWz]
-    simpa only [LinearMap.add_apply, Module.End.one_apply] using hN0
+    simpa only [LinearMap.add_apply, one_apply_eq_self] using hN0
   obtain ⟨ι, hιmk⟩ : ∃ ι : AdjoinRoot Phi5 →+* Module.End (ZMod 2) W,
       ∀ q : (ZMod 2)[X], ι (AdjoinRoot.mk Phi5 q) = aeval (gW z) q := by
     refine ⟨Ideal.Quotient.lift (Ideal.span {Phi5})
@@ -206,20 +206,20 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
       map_add' := fun x y => (gW g).map_add x y
       map_smul' := fun c w => by
         have h := LinearMap.congr_fun (hcommι g c).eq w
-        simp only [Module.End.mul_apply] at h
+        simp only [mul_apply_eq_comp] at h
         exact h }
   have hgK_coe : ∀ (g : G) (w : W), ((gK g w : W) : A) = σ g (w : A) := fun _ _ => rfl
   have hgK_one : gK 1 = 1 := by
     apply LinearMap.ext
     intro w
     apply Subtype.ext
-    simp only [hgK_coe, map_one, Module.End.one_apply]
+    simp only [hgK_coe, map_one, one_apply_eq_self]
   have hgK_mul : ∀ g h : G, gK (g * h) = gK g * gK h := by
     intro g h
     apply LinearMap.ext
     intro w
     apply Subtype.ext
-    simp only [hgK_coe, map_mul, Module.End.mul_apply]
+    simp only [hgK_coe, map_mul, mul_apply_eq_comp]
   let χ : G →* Module.End (AdjoinRoot Phi5) W :=
     { toFun := gK
       map_one' := hgK_one
@@ -269,14 +269,14 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
   obtain ⟨a, ha⟩ : ∃ a : A, T a ≠ a := by
     by_contra hcon
     push Not at hcon
-    exact hz1 (LinearMap.ext fun x => by rw [Module.End.one_apply]; exact hcon x)
-  have hNNa : N (N a) = N a := by rw [← Module.End.mul_apply, hNN]
+    exact hz1 (LinearMap.ext fun x => by rw [one_apply_eq_self]; exact hcon x)
+  have hNNa : N (N a) = N a := by rw [← mul_apply_eq_comp, hNN]
   have huW : a - N a ∈ W := by
     rw [hmemW, map_sub, hNNa, sub_self]
   have hune : a - N a ≠ 0 := by
     intro h0
     have h1 : a = N a := sub_eq_zero.mp h0
-    have h2 : T (N a) = N a := by rw [← Module.End.mul_apply, hTN]
+    have h2 : T (N a) = N a := by rw [← mul_apply_eq_comp, hTN]
     exact ha ((congrArg T h1).trans (h2.trans h1.symm))
   have : Nontrivial W := ⟨⟨⟨a - N a, huW⟩, 0, fun h => hune (congrArg Subtype.val h)⟩⟩
   have hdpos : 0 < Module.finrank (AdjoinRoot Phi5) W := Module.finrank_pos
@@ -298,10 +298,10 @@ private theorem core_bound {A : Type} [AddCommGroup A] [Module (ZMod 2) A] [Fini
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [pow_succ, Module.End.mul_apply, hfix', ih]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, hfix', ih]
     have hN0 : N w = 0 := (hmemW w).mp hw
     rw [hNexp] at hN0
-    simp only [LinearMap.add_apply, Module.End.one_apply, hTk, hfix'] at hN0
+    simp only [LinearMap.add_apply, one_apply_eq_self, hTk, hfix'] at hN0
     have h2 := add_self_zmod2 w
     calc w = (w + w + w + w + w) - (w + w) - (w + w) := by abel
       _ = 0 := by rw [hN0, h2]; simp
@@ -390,7 +390,7 @@ private theorem two_pow_twenty_core (hV : ∀ v : V, v * v = 1) {F : Subgroup (M
     apply MulEquiv.ext
     intro v
     have h := LinearMap.congr_fun hf (Additive.ofMul v)
-    rw [hact, Module.End.one_apply] at h
+    rw [hact, one_apply_eq_self] at h
     exact Additive.ofMul.injective h
   have hz1 : act (z : MulAut V) ≠ 1 := by
     intro h

@@ -61,15 +61,18 @@ theorem map_oddCent_le_involutionOddCore {u t : Y} (htu : t ∈ Subgroup.central
     rintro _ ⟨d, hd, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hdt : (d : Y) * t = t * d :=
-      Subgroup.mem_centralizer_singleton_iff.mp (oddCoreImg_le _ (Subgroup.mem_subgroupOf.mp hd))
+      Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp
+        (oddCoreImg_le _ (Subgroup.mem_subgroupOf.mp hd)))
     have e : d * ⟨t, htu⟩ = ⟨t, htu⟩ * d := Subtype.ext hdt
+    change (oddQuotMk u) d * (oddQuotMk u) ⟨t, htu⟩ =
+      (oddQuotMk u) ⟨t, htu⟩ * (oddQuotMk u) d
     rw [← map_mul, e, map_mul]
   have hnorm : ∀ c ∈ Subgroup.centralizer ({oddQuotMk u ⟨t, htu⟩} : Set (OddQuot u)),
       ∀ m ∈ (θt.subgroupOf C).map (oddQuotMk u),
         c * m * c⁻¹ ∈ (θt.subgroupOf C).map (oddQuotMk u) := by
     intro c hc m hm
     obtain ⟨x, hxt, rfl⟩ :=
-      exists_lift_of_commute htu ht2 (Subgroup.mem_centralizer_singleton_iff.mp hc)
+      exists_lift_of_commute htu ht2 (Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp hc))
     obtain ⟨d, hd, rfl⟩ := hm
     refine ⟨x * d * x⁻¹, ?_, by simp only [map_mul, map_inv]⟩
     have hxC : (x : Y) ∈ Subgroup.centralizer ({t} : Set Y) :=

@@ -37,7 +37,7 @@ theorem solvable_conjugate_pair_core [Finite GroupType] [Group.IsSolvable GroupT
     exact general (Nat.card GroupType) GroupType rfl element pairs
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ target_card targetElement target_pairs
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial
     · let := trivial
@@ -75,7 +75,7 @@ theorem solvable_conjugate_pair_core [Finite GroupType] [Group.IsSolvable GroupT
           intro normalElement normal_member
           let difference := normalElement * targetElement * normalElement⁻¹ * targetElement⁻¹
           have difference_normal : difference ∈ normal := by
-            have conjugated := Subgroup.Normal.conj_mem normal_property normalElement⁻¹
+            have conjugated := normal_property.conj_mem normalElement⁻¹
               (normal.inv_mem normal_member) targetElement
             simpa only [difference, mul_assoc] using normal.mul_mem normal_member conjugated
           have difference_pair : difference ∈ conjugatePairSubgroup targetElement normalElement := by

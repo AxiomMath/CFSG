@@ -48,8 +48,8 @@ theorem forall_not_isComponent_centralizer_of_mulEquiv {G H : Type*} [Group G] [
     ext y
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hz
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simp only [MulEquiv.coe_toMonoidHom]
       rw [← map_mul, hz, map_mul]
     · intro hy
@@ -138,7 +138,7 @@ theorem forall_not_isComponent_of_commutantIdeal {p : ℕ} [Fact p.Prime] (hp3 :
     exact add_left_cancel h3
   have hW0C : U₀.map (proj n k) ≤ C := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hu₀,
@@ -323,7 +323,7 @@ theorem forall_not_isComponent_of_radical_data (hp3 : 3 < p) {n : ℕ} (hn : 3 �
     with hπ
   have hRC : R.map π ≤ Cen := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [hCen, Subgroup.mem_centralizer_singleton_iff, QuotientGroup.mk'_apply,
+    rw [hCen, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply,
       ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hRu r hr]
   have hnorm : ((R.map π).subgroupOf Cen).Normal := by
     constructor

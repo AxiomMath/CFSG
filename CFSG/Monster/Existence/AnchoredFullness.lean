@@ -128,6 +128,7 @@ theorem centralizer_le_of_anchored
   have hxbo : orderOf xb = 2 := orderOf_eq_prime (by rw [sq, hxb2]) hxb1
   have hHsx : ∀ h : K, h ∈ Hs ↔ (h : A) * x = x * h := fun h => by
     rw [hHs, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    exact commute_iff_eq _ _
   have hxbc : ∀ y ∈ H', y * xb = xb * y := by
     rintro _ ⟨h, hh, rfl⟩
     rw [hxb, ← map_mul, ← map_mul]
@@ -185,7 +186,7 @@ theorem centralizer_le_of_anchored
             have : (h : A)⁻¹ * x = x * (h : A)⁻¹ := by
               rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hx', mul_assoc, mul_inv_cancel,
                 mul_one]
-            simpa using this
+            exact this
         · rw [map_mul, map_mul, map_inv, hr']
           group
     have hsup := IsPGroup.to_sup_of_normal_right' hT₀p hR'p hnorm

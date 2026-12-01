@@ -204,7 +204,7 @@ theorem mem_centP_iff {L : Subgroup (GL (Fin 3) K)} {y : GL (Fin 3) K} {s : proj
     s ∈ centP L y ↔
       (s : ProjGenLinGroup (Fin 3) K) * ProjGenLinGroup.mk y =
         ProjGenLinGroup.mk y * (s : ProjGenLinGroup (Fin 3) K) := by
-  rw [centP, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  rw [centP, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem exists_signal_centMod {π : Bool} {p f : ℕ} (hK : PiField π p f K) {y : GL (Fin 3) K}
     (hTcomm : ∀ a ∈ slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer ({y} : Set (GL (Fin 3) K)),
@@ -360,7 +360,7 @@ theorem signalPoint_of_type1 {π : Bool} {p f : ℕ} (hK : PiField π p f K)
       centP (slPi π 3 (p ^ f) K) (g * z) := by
     ext s
     rw [mem_centP_iff, map_mul, hmkz, mul_one, Subgroup.mem_centralizer_singleton_iff,
-      Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
+      commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
   obtain ⟨W, hW3, hWN, hWle⟩ := exists_signal_centMod hK hTcomm hMcube
   exact ⟨W, hW3, hC ▸ hWN, hC ▸ hWle⟩
 

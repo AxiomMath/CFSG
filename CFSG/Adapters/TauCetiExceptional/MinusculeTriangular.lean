@@ -110,7 +110,7 @@ theorem exists_torusElt_eq
     rw [coe_torusElt, OneMemClass.coe_one]
     refine Units.ext (ext_single fun a => ?_)
     rw [diagUnit_single, TauCeti.torusCharacter_one, Units.val_one, one_smul, Units.val_one,
-      Module.End.one_apply]
+      one_apply_eq_self]
 
 theorem torus_conj_mem_negUnipotent
     {t : hV.minGroup K} (htT : t ∈ ⨆ i, hV.torus K i)

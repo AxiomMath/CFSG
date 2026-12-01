@@ -395,6 +395,7 @@ theorem centralizer_utriElt [CharP F 2] {s : F} (hs : s ≠ 0) :
     exact ⟨h10, CharTwo.sq_injective (by simpa using hsq)⟩
   · intro hg
     obtain ⟨t, rfl⟩ := mem_utri_iff.1 hg
+    change utriElt t * utriElt s = utriElt s * utriElt t
     rw [← utriElt_add, ← utriElt_add, add_comm]
 
 theorem normalizer_utri : Subgroup.normalizer (utri F : Set SL(2, F)) = borel F := by

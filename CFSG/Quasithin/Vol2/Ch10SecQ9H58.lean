@@ -17,11 +17,11 @@ variable {Kt : Type} [Group Kt]
 theorem subsingleton_of_perfect_of_solvable {R : Type*} [Group R] [hs : Group.IsSolvable R]
     (hR : ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤) : Subsingleton R := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have h : ∀ k, derivedSeries R k = ⊤ := by
+  have h : ∀ k, Subgroup.derivedSeries R k = ⊤ := by
     intro k
     induction k with
-    | zero => exact derivedSeries_zero R
-    | succ k ih => rw [derivedSeries_succ, ih, hR]
+    | zero => exact Subgroup.derivedSeries_zero R
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, hR]
   rw [h n] at hn
   constructor
   intro a b

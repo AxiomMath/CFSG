@@ -146,7 +146,7 @@ theorem wt_of_commutator {V : Type*} [AddCommGroup V] [Module ℚ V] {L : AddSub
   have hHz : ∀ r, Hj (bas r : V) = wt r • (bas r : V) := fun r => by
     rw [hH, Int.cast_smul_eq_zsmul]
   have h0 := congrArg (fun S : Module.End ℚ V => S (bas b : V)) hop
-  simp only [LinearMap.sub_apply, Module.End.mul_apply, LinearMap.smul_apply] at h0
+  simp only [LinearMap.sub_apply, mul_apply_eq_comp, LinearMap.smul_apply] at h0
   rw [hHz, map_zsmul, Int.cast_smul_eq_zsmul, sub_eq_iff_eq_add, ← add_zsmul, hT b,
     map_sum] at h0
   have key : ∑ r, (M r b * wt r) • (bas r : V) = ∑ r, (M r b * (w + wt b)) • (bas r : V) := by

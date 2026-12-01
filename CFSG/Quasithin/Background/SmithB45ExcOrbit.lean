@@ -140,11 +140,11 @@ theorem eq_zero_of_mem_range_sub1 {p : ℕ} (hp : Odd p) {y : E ≃ₗ[ZMod 2] E
     induction q with
     | zero => simp
     | succ q ih =>
-      rw [show 2 * (q + 1) = 2 + 2 * q by ring, pow_add, LinearEquiv.mul_apply, ih, pow_two,
-        LinearEquiv.mul_apply, h2]
+      rw [show 2 * (q + 1) = 2 + 2 * q by ring, pow_add, mul_apply_eq_comp, ih, pow_two,
+        mul_apply_eq_comp, h2]
   obtain ⟨q, rfl⟩ := hp
   have h1 : (y ^ (2 * q + 1)) u = u := by rw [hy]; rfl
-  rw [pow_succ', LinearEquiv.mul_apply, hpow q] at h1
+  rw [pow_succ', mul_apply_eq_comp, hpow q] at h1
   rw [h1, e_add_self]
 
 omit [Module.Finite (ZMod 2) E] in
@@ -164,7 +164,7 @@ theorem range_sub1_pow_le (y : E ≃ₗ[ZMod 2] E) (k : ℕ) :
   | succ k ih =>
     rintro _ ⟨u, rfl⟩
     have h1 : sub1 (y ^ (k + 1)) u = sub1 y ((y ^ k) u) + sub1 (y ^ k) u := by
-      simp only [sub1_apply, pow_succ', LinearEquiv.mul_apply]
+      simp only [sub1_apply, pow_succ', mul_apply_eq_comp]
       abel
     rw [h1]
     exact Submodule.add_mem _ ⟨_, rfl⟩ (ih ⟨u, rfl⟩)
@@ -174,11 +174,11 @@ theorem conj_apply_mem_range_sub1 {y g : E ≃ₗ[ZMod 2] E} {k : ℕ} (hgy : g 
     {v : E} (hv : v ∈ LinearMap.range (sub1 y)) : g v ∈ LinearMap.range (sub1 y) := by
   obtain ⟨u, rfl⟩ := hv
   have hgg : g⁻¹ (g u) = u := by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have h1 : g (sub1 y u) = sub1 (y ^ k) (g u) := by
     rw [← hgy]
-    simp only [sub1_apply, map_sub, LinearEquiv.mul_apply, hgg]
+    simp only [sub1_apply, map_sub, mul_apply_eq_comp, hgg]
   rw [h1]
   exact range_sub1_pow_le y k ⟨g u, rfl⟩
 
@@ -215,8 +215,8 @@ theorem restrictEquiv_pow_apply (y : E ≃ₗ[ZMod 2] E) (T : Submodule (ZMod 2)
   induction n generalizing v with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, restrictEquiv_apply, ih, pow_succ',
-      LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, restrictEquiv_apply, ih, pow_succ',
+      mul_apply_eq_comp]
 
 theorem orderOf_dvd_finrank_of_algClosed {K V : Type*} [Field K] [IsAlgClosed K] [CharP K 2]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {p : ℕ} [hp : Fact p.Prime]
@@ -258,7 +258,7 @@ theorem orderOf_dvd_finrank_of_algClosed {K V : Type*} [Field K] [IsAlgClosed K]
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, smul_smul, pow_succ, mul_comm]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, pow_succ, mul_comm]
     have h1 : (F ^ p) v = v := by rw [hFpow, hf]; rfl
     rw [hpow p] at h1
     have hμp : μ ^ p = 1 := by
@@ -289,11 +289,11 @@ theorem orderOf_dvd_finrank_of_algClosed {K V : Type*} [Field K] [IsAlgClosed K]
       induction n with
       | zero => simp
       | succ n ih =>
-        rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul]
         have : f v = μ • v := hv
         rw [this, smul_smul, pow_succ, mul_comm]
     have e1 : f (h v) = h ((f ^ k) v) := by
-      rw [← LinearEquiv.mul_apply, ← hfh, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← hfh, mul_apply_eq_comp]
     show f (h v) = μ ^ k • h v
     rw [e1, hfk k, map_smul]
   have hle : ∀ μ : K, finrank K (F.eigenspace μ) ≤ finrank K (F.eigenspace (μ ^ k)) := by
@@ -421,12 +421,12 @@ theorem orderOf_dvd_finrank_range_sub1 {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
   have hrelT : gT⁻¹ * yT ^ k = yT * gT⁻¹ := by
     have h1 : yT ^ k * gT = gT * yT := by
       ext v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, restrictEquiv_pow_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, restrictEquiv_pow_apply,
         restrictEquiv_apply, restrictEquiv_apply, restrictEquiv_apply]
       rw [← hgy]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       congr 1
-      rw [← LinearEquiv.mul_apply g⁻¹ g, inv_mul_cancel]
+      rw [← mul_apply_eq_comp g⁻¹ g, inv_mul_cancel]
       rfl
     calc gT⁻¹ * yT ^ k = gT⁻¹ * (yT ^ k * gT) * gT⁻¹ := by group
       _ = gT⁻¹ * (gT * yT) * gT⁻¹ := by rw [h1]
@@ -435,7 +435,7 @@ theorem orderOf_dvd_finrank_range_sub1 {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
   have hDinj : Function.Injective D := by
     rw [← LinearMap.ker_eq_bot, eq_bot_iff]
     intro v hv
-    rw [LinearMap.mem_ker, hD, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, hD, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [Submodule.mem_bot]
     apply Subtype.ext
     have h1 : y (v : E) = v := congrArg Subtype.val hv
@@ -463,7 +463,7 @@ theorem orderOf_dvd_finrank_range_sub1 {p : ℕ} [hp : Fact p.Prime] (hp2 : p �
         rw [hf, LinearEquiv.coe_baseChange]
       have := LinearMap.congr_fun e1 w
       rw [LinearEquiv.coe_coe] at this
-      rw [this, e2, e3, LinearMap.sub_apply, LinearEquiv.coe_coe, hw, Module.End.one_apply,
+      rw [this, e2, e3, LinearMap.sub_apply, LinearEquiv.coe_coe, hw, one_apply_eq_self,
         sub_self]
     exact (LinearEquiv.map_eq_zero_iff _).1 hDw
   have hmain := orderOf_dvd_finrank_of_algClosed hp2 hfp hfix hk hfh

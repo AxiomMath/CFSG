@@ -28,7 +28,7 @@ theorem map_conj_eq_of_le_centralizer (htA : A ≤ centralizer ({d.t} : Set G)) 
     simpa [MulAut.conj_apply, e] using ha
   · intro hx
     refine ⟨x, hx, ?_⟩
-    have := mem_centralizer_singleton_iff.1 (htA hx)
+    have this : x * d.t = d.t * x := (mem_centralizer_singleton_iff.1 (htA hx)).eq
     simp [MulAut.conj_apply, ← this]
 
 omit [Finite G] in

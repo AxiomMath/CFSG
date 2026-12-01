@@ -19,7 +19,7 @@ variable {e f : Module.End K V}
 theorem range_eq_of_idem (he : e * e = e) {x : V} (hx : x ∈ LinearMap.range e) : e x = x := by
   obtain ⟨a, rfl⟩ := hx
   have := congrArg (fun g : Module.End K V => g a) he
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 theorem disjoint_range_of_orth (he : e * e = e) (hef : e * f = 0) :
     Disjoint (LinearMap.range e) (LinearMap.range f) := by
@@ -29,7 +29,7 @@ theorem disjoint_range_of_orth (he : e * e = e) (hef : e * f = 0) :
   have h1 := range_eq_of_idem he hxe
   have h2 : e (f b) = 0 := by
     have := congrArg (fun g : Module.End K V => g b) hef
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [h2] at h1
   exact h1.symm
 
@@ -43,14 +43,14 @@ theorem range_add_eq_sup (he : e * e = e) (hf : f * f = f) (hef : e * f = 0) (hf
       refine ⟨e a, ?_⟩
       have h1 : f (e a) = 0 := by
         have := congrArg (fun g : Module.End K V => g a) hfe
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have h2 : e (e a) = e a := range_eq_of_idem he ⟨a, rfl⟩
       simp [h1, h2]
     · rintro _ ⟨a, rfl⟩
       refine ⟨f a, ?_⟩
       have h1 : e (f a) = 0 := by
         have := congrArg (fun g : Module.End K V => g a) hef
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have h2 : f (f a) = f a := range_eq_of_idem hf ⟨a, rfl⟩
       simp [h1, h2]
 
@@ -75,7 +75,7 @@ theorem polar_range_orth (hse : ∀ u v, polar Q (e u) v = polar Q u (e v)) (hef
   rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
   have h : e (f b) = 0 := by
     have := congrArg (fun g : Module.End K V => g b) hef
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [hse, h, QuadraticMap.polar_zero_right]
 
 theorem nondeg_range (hnd : (polarBilin Q).Nondegenerate) (he : e * e = e)

@@ -63,9 +63,9 @@ theorem sq_mem_of_conj {G : Type*} [Group G] (E : Subgroup G) [E.Normal] (s a c 
       calc s * a * s * (s * a * s) = s * a * (s * s) * a * s := by group
         _ = s * (a * a) * s := by rw [hs]; group
     rw [← h, e1]
-    exact Subgroup.Normal.conj_mem inferInstance _ ha s
+    exact Subgroup.Normal.conj_mem _ ha s
   have h2 : c⁻¹ * e⁻¹ * c ∈ E := by
-    have := Subgroup.Normal.conj_mem inferInstance _ (inv_mem he) c⁻¹
+    have := Subgroup.Normal.conj_mem (H := E) _ (inv_mem he) c⁻¹
     rwa [inv_inv] at this
   have h3 : c * c = (c * e * (c * e)) * (e⁻¹ * (c⁻¹ * e⁻¹ * c)) := by group
   rw [h3]

@@ -16,8 +16,8 @@ theorem map_slConj {F F' : Type} [Field F] [Field F'] (φ : F →+* F') (g : GL 
       slConj (Matrix.GeneralLinearGroup.map φ g) (Matrix.SpecialLinearGroup.map φ M) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_slConj, coe_slConj,
-    Matrix.SpecialLinearGroup.map_apply_coe, ← Matrix.GeneralLinearGroup.map_inv, map_mul,
-    map_mul]
+    Matrix.SpecialLinearGroup.map_apply_coe]
+  rw [Matrix.map_mul, Matrix.map_mul]
   rfl
 
 theorem exists_map_eq_smul_of_commute {F : Type} [Field F] (σ : F ≃+* F) (g : GL (Fin 2) F)

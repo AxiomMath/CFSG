@@ -56,7 +56,7 @@ private theorem subnormal_mem_fst_comm {A B : Type*} [Group A] [Group B]
     (g : A) :
     ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) ∈ N := by
   have h1 : ((g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ : A × B) ∈ N :=
-    Subgroup.Normal.conj_mem hN _ h _
+    hN.conj_mem _ h _
   have h2 := N.mul_mem h1 (N.inv_mem h)
   have heq : ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) =
       (g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ * (a, b)⁻¹ := by
@@ -69,7 +69,7 @@ private theorem subnormal_mem_snd_comm {A B : Type*} [Group A] [Group B]
     (g : B) :
     ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) ∈ N := by
   have h1 : (((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ : A × B) ∈ N :=
-    Subgroup.Normal.conj_mem hN _ h _
+    hN.conj_mem _ h _
   have h2 := N.mul_mem h1 (N.inv_mem h)
   have heq : ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) =
       ((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ * (a, b)⁻¹ := by
@@ -164,7 +164,7 @@ private theorem subnormal_fst {A B : Type*} [Group A] [Group B] [IsSimpleGroup A
       subnormal_top_bot_mem a
     have hPg : ((g, (1 : B)) : A × B) ∈ (⊤ : Subgroup A).prod (⊥ : Subgroup B) :=
       subnormal_top_bot_mem g
-    have hc := Subgroup.Normal.conj_mem hN ⟨((a, (1 : B)) : A × B), hPa⟩
+    have hc := hN.conj_mem ⟨((a, (1 : B)) : A × B), hPa⟩
       (Subgroup.mem_subgroupOf.mpr ((hLmem a).mp ha)) ⟨((g, (1 : B)) : A × B), hPg⟩
     have hc' : ((g, (1 : B)) * (a, (1 : B)) * (g, (1 : B))⁻¹ : A × B) ∈ H :=
       Subgroup.mem_subgroupOf.mp hc
@@ -212,7 +212,7 @@ private theorem subnormal_snd {A B : Type*} [Group A] [Group B] [IsSimpleGroup B
       subnormal_bot_top_mem b
     have hPg : (((1 : A), g) : A × B) ∈ (⊥ : Subgroup A).prod (⊤ : Subgroup B) :=
       subnormal_bot_top_mem g
-    have hc := Subgroup.Normal.conj_mem hN ⟨(((1 : A), b) : A × B), hPb⟩
+    have hc := hN.conj_mem ⟨(((1 : A), b) : A × B), hPb⟩
       (Subgroup.mem_subgroupOf.mpr ((hLmem b).mp hb)) ⟨(((1 : A), g) : A × B), hPg⟩
     have hc' : (((1 : A), g) * ((1 : A), b) * ((1 : A), g)⁻¹ : A × B) ∈ H :=
       Subgroup.mem_subgroupOf.mp hc

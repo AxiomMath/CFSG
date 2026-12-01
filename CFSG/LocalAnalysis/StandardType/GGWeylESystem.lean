@@ -22,9 +22,9 @@ theorem ggWeylReflectionGroup_of_card_le {G : Type} [Group G] [Finite G] {p : �
   have hrange : F.range = Subgroup.closure (Set.range φ) := by
     have hsimple : ∀ i, F (M.simple i) = φ i := fun i => by
       rw [← CoxeterMatrix.toCoxeterSystem_simple, hF, CoxeterSystem.lift_apply_simple]
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
-    congr 1
+    rw [show F ∘ M.toCoxeterSystem.simple = φ from funext hsimple]
   have hsurj : Function.Surjective F.rangeRestrict := F.rangeRestrict_surjective
   have hle : Nat.card M.Group ≤ Nat.card ↥F.range := by rw [hrange]; exact hcard
   exact F.rangeRestrict_injective_iff.mp (hsurj.bijective_of_nat_card_le hle).1

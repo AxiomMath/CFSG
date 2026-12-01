@@ -26,14 +26,14 @@ theorem odd_unitary_conjugate_semilinear_involution_descent (h : UnitaryFieldDat
       Function.Bijective (LinearMap.liftBaseChange E (conjFixed h ((b : E) • τ₀)).subtype) ∧
       (μ = 1 → ∃ B : BilinForm h.fixedField (conjFixed h ((b : E) • τ₀)),
         (∀ v w, (B v w : E) = Hf v w) ∧ B.IsSymm ∧ B.Nondegenerate ∧
-        ∃ Φ : commutingUnitary Hf τ₀ ≃* TauCeti.BilinForm.isometryGroup B,
+        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.BilinForm.isometryGroup B,
           ∀ g w, (((Φ g : conjFixed h ((b : E) • τ₀) ≃ₗ[h.fixedField]
             conjFixed h ((b : E) • τ₀)) w : conjFixed h ((b : E) • τ₀)) : V) =
               ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w) ∧
       (μ = -1 → ∃ B : BilinForm h.fixedField (conjFixed h ((b : E) • τ₀)),
         (∀ v w, (B v w : E) = (t : E)⁻¹ * Hf v w) ∧ B.IsAlt ∧ B.Nondegenerate ∧
         Even (finrank E V) ∧
-        ∃ Φ : commutingUnitary Hf τ₀ ≃* TauCeti.BilinForm.isometryGroup B,
+        ∃ Φ : commutingUnitary Hf τ₀ ≃* LinearMap.BilinForm.isometryGroup B,
           ∀ g w, (((Φ g : conjFixed h ((b : E) • τ₀) ≃ₗ[h.fixedField]
             conjFixed h ((b : E) • τ₀)) w : conjFixed h ((b : E) • τ₀)) : V) =
               ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w) := by

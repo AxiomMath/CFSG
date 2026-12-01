@@ -30,15 +30,15 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
     ¬ (∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) →
     ¬ Group.IsSolvable (Halpha D hC.alpha) → FaithfulOnBlocks hC.alpha →
     ¬ O4PairData G D →
-    derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
-      derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 →
+    Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 ≠
+      Subgroup.derivedSeries (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2 →
     ∀ x w y : G, ¬ IsStarTriangle hC x w y
 
 theorem exists_isStarTriangle (h2 : AschbacherTheoremTwo) (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (h3 : ¬ ∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2) :
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2) :
     ∃ x w y : G, IsStarTriangle hC x w y := by
   by_cases htwo : ∃ β ∈ Dalpha D hC.alpha, ∃ a ∈ β, ∃ x ∈ β, a ≠ x ∧ Commute a x
   · obtain ⟨β, hβ, a, ha, x, hx, hax, hcommax⟩ := htwo
@@ -98,11 +98,15 @@ theorem eightEightCore_of_star (h2 : AschbacherTheoremTwo) (h86 : Lemma8_6) (h87
     (h : EightEightStar) : EightEightCore := by
   intro G _ _ D hC hrad h3 hns hF hO4
   by_contra hneQ
-  have hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2 := by
+  have hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2 := by
     intro heq
     apply hneQ
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 1,
-      ← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, heq]
+    show Subgroup.derivedSeries
+          (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 1 =
+        Subgroup.derivedSeries
+          (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) 2
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 1,
+      ← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, heq]
   obtain ⟨x, w, y, hxwy⟩ := exists_isStarTriangle h2 h86 h87 hC hrad h3 hO4 hF hne
   exact h G D hC hrad h3 hns hF hO4 hneQ x w y hxwy
 

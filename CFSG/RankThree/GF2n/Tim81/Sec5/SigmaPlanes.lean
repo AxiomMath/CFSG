@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim81.Sec5.SigmaData
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 import TauCeti.GroupTheory.SemidirectProduct
 import CFSG.RankThree.GF2n.Tim81.Sec5.S53S55
 
@@ -57,7 +58,7 @@ theorem exists_eq_mul_commutator_of_mem_plane (h : RootHyp M V)
     exact h1.trans inf_le_right
   have hB := commutator_zpowers_eq_range (A := conjSubgroup y V) (x := x) hZA hxA hBx
   obtain ⟨v, hv, b, hb, hwb⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := V) hBN).mp hwE
+    (Subgroup.mem_sup_of_right_le_normalizer_left hBN).mp hwE
   rw [hB] at hb
   obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.mp hb
   obtain ⟨t, ht⟩ := MonoidHom.mem_range.mp hz
@@ -65,7 +66,7 @@ theorem exists_eq_mul_commutator_of_mem_plane (h : RootHyp M V)
   have hb_eq : b = ⁅x, (t : G)⁆ := by
     rw [← hzb, ← ht]
     exact CFSG.LocalAnalysis.EvenBN.Common.commutatorElementHom_apply x hZA hxA t
-  rw [hwb, hb_eq]
+  rw [← hwb, hb_eq]
 
 end Sec45Shape
 

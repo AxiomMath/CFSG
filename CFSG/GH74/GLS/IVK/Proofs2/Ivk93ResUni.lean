@@ -120,13 +120,13 @@ theorem ivk93res_sl2_uni {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ 
     rw [hop, Matrix.mulVec_diagonal]
   have hsqA : unitaryOp A' * unitaryOp A' = (-1 : K) • (1 : Module.End K (HypIndex 2 0 → K)) := by
     refine LinearMap.ext fun v => funext fun x => ?_
-    rw [Module.End.mul_apply, hent, hent]
+    rw [mul_apply_eq_comp, hent, hent]
     rcases x with i | k | i
-    · simp only [torusEntries, a, Units.val_mk0, LinearMap.smul_apply, Module.End.one_apply,
+    · simp only [torusEntries, a, Units.val_mk0, LinearMap.smul_apply, one_apply_eq_self,
         Pi.smul_apply, smul_eq_mul]
       rw [← mul_assoc, ← hι]
     · exact k.elim0
-    · simp only [torusEntries, a, Units.val_mk0, hbar, LinearMap.smul_apply, Module.End.one_apply,
+    · simp only [torusEntries, a, Units.val_mk0, hbar, LinearMap.smul_apply, one_apply_eq_self,
         Pi.smul_apply, smul_eq_mul]
       rw [← mul_assoc, ← mul_inv, ← hι]
       simp
@@ -144,7 +144,7 @@ theorem ivk93res_sl2_uni {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ 
       φ (Pi.single (Sum.inl 0) 1) (Sum.inl 0)) hc
     have h3 := congrArg (fun φ : Module.End K (HypIndex 2 0 → K) =>
       φ (Pi.single (Sum.inr (Sum.inr 0)) 1) (Sum.inr (Sum.inr 0))) hc
-    simp only [LinearMap.smul_apply, Module.End.one_apply, Pi.smul_apply] at h2 h3
+    simp only [LinearMap.smul_apply, one_apply_eq_self, Pi.smul_apply] at h2 h3
     change unitaryOp A' (Pi.single (Sum.inl 0) 1) (Sum.inl 0) = _ at h2
     change unitaryOp A' (Pi.single (Sum.inr (Sum.inr 0)) 1) (Sum.inr (Sum.inr 0)) = _ at h3
     rw [hent] at h2 h3
@@ -161,7 +161,7 @@ theorem ivk93res_sl2_uni {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ 
     intro l hl
     have h1 := congrArg (fun φ : Module.End K (HypIndex 2 0 → K) =>
       φ (Pi.single (Sum.inl 0) 1) (Sum.inl 0)) (hl.symm.trans hsqA)
-    simp only [LinearMap.smul_apply, Module.End.one_apply, Pi.smul_apply] at h1
+    simp only [LinearMap.smul_apply, one_apply_eq_self, Pi.smul_apply] at h1
     simp at h1
     rw [UnitaryFieldData.norm, hud.bar_apply, hm]
     calc l * l ^ (4 * m + 1) = (l ^ 2) ^ (2 * m + 1) := by ring
@@ -187,7 +187,7 @@ theorem ivk93res_sl2_uni {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ 
     let δ : SL(2, K) →* Kˣ :=
       (Units.map (LinearMap.det : Module.End K (HypIndex 2 0 → K) →* K)).comp
         ((sesqUnitaryGroup B).subtype.comp ψ₁)
-    have hker : commutator SL(2, K) ≤ δ.ker := Abelianization.commutator_subset_ker δ
+    have hker : commutator SL(2, K) ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
     intro g
     have hg : g ∈ δ.ker := hker (hperf ▸ Subgroup.mem_top g)
     rw [CatalogueBUnitaryB.mem_unitarySpecial]

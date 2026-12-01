@@ -40,7 +40,7 @@ theorem canonicalRep_rootVec_sign {τ : Tag} {L : Type} [Field L] (w : WeylGroup
           reflect τ i ((coxeterSystem τ).wordProd ω • β) := by
         rw [CoxeterSystem.wordProd_cons, mul_smul]
         exact simple_smul i _
-      rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+      rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
         weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 end Sign
@@ -104,7 +104,7 @@ theorem finrank_ker_weylMatrix_sub_one_of_a2
     linear_combination -e1
   set F := LinearMap.ker (Matrix.toLin' M - 1) with hF
   have hmemF : ∀ d, d ∈ F ↔ M.mulVec d = d := fun d => by
-    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    rw [hF, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       Matrix.toLin'_apply]
   have hle1 : Submodule.span L (Set.range ![u₁, u₂]) ≤ F := by
     rw [Submodule.span_le]
@@ -202,13 +202,13 @@ theorem rootVec_fixed_of_a2Norm {L : Type} [Field L] {a : Fin Tag.E6.rank → L�
     intro β hβ
     obtain ⟨ε, hε, h⟩ := canonicalRep_rootVec_sign (L := L) w hβ
     refine ⟨ε, hε, ?_⟩
-    rw [hY, hy, Units.val_mul, Module.End.mul_apply, h, map_smul]
+    rw [hY, hy, Units.val_mul, mul_apply_eq_comp, h, map_smul]
     change ε • rootDiag a (rootVec Tag.E6 L (w • β)) = _
     rw [rootDiag_rootVec a (IsRoot.smul hβ w), smul_smul]
   have hY3 : ∀ v, Y (Y (Y v)) = v := by
     intro v
     have h := congrArg (fun g : ModGL Tag.E6 L => (g : Module.End L (RootModule Tag.E6 L)) v) hy3
-    simpa [pow_three, Units.val_mul, Module.End.mul_apply] using h
+    simpa [pow_three, Units.val_mul, mul_apply_eq_comp] using h
   have hε2 : ∀ ε : L, (ε = 1 ∨ ε = -1) → ε ^ 2 = 1 := by
     rintro ε (rfl | rfl) <;> norm_num
   have hroot : ∀ μ, IsRoot Tag.E6 μ → ((rootChar a (μ + w • μ + w • w • μ) : Lˣ) : L) ^ 2 = 1 := by

@@ -461,14 +461,15 @@ theorem pCoreOf_two_centralizer_ne_bot (hK : PiField π p f K) (hq : ModThree π
     rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
     apply ψ.injective
     apply Subtype.ext
-    simpa using h1
+    rw [map_mul, map_mul]
+    exact h1.eq
   have hVXN : Subgroup.centralizer ({z} : Set X) ≤ Subgroup.normalizer (VX : Set X) := by
     intro n hn
     have hn' : ((ψ n : M) : ProjGenLinGroup (Fin 3) K) ∈ Subgroup.centralizer
         {((ψ z : M) : ProjGenLinGroup (Fin 3) K)} := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hn ⊢
       have := congrArg (fun t : X => ((ψ t : M) : ProjGenLinGroup (Fin 3) K)) hn
-      simpa using this
+      simpa [Commute, SemiconjBy] using this
     have hN := hVN hn'
     rw [Subgroup.mem_normalizer_iff] at hN ⊢
     intro x

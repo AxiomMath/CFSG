@@ -39,14 +39,14 @@ theorem cxw_comm_statedSp_two_le {F : Type} [Field F] [Finite F]
         have hcA : ⁅k, a⁆ ∈ alternatingGroup (Fin 6) := by
           rw [commutatorElement_def]
           exact (alternatingGroup (Fin 6)).mul_mem
-            (Subgroup.Normal.conj_mem inferInstance a ha k)
+            ((inferInstance : (alternatingGroup (Fin 6)).Normal).conj_mem a ha k)
             ((alternatingGroup (Fin 6)).inv_mem ha)
         have hcK : ⁅k, a⁆ ∈ K' := by
           have e : ⁅k, a⁆ = k * (a * k⁻¹ * a⁻¹) := by
             rw [commutatorElement_def]
             simp only [mul_assoc]
           rw [e]
-          exact K'.mul_mem hk (Subgroup.Normal.conj_mem inferInstance k⁻¹ (K'.inv_mem hk) a)
+          exact K'.mul_mem hk ((inferInstance : K'.Normal).conj_mem k⁻¹ (K'.inv_mem hk) a)
         have h1 : (⟨⁅k, a⁆, hcA⟩ : alternatingGroup (Fin 6)) ∈
             K'.subgroupOf (alternatingGroup (Fin 6)) :=
           Subgroup.mem_subgroupOf.2 hcK

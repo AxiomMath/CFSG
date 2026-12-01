@@ -150,7 +150,7 @@ theorem kFrameEnd_apply {p N : ℕ} [Fact p.Prime] (w : List ℕ) {v : List ℕ}
     rw [hstep]
     refine ⟨k6_refl_length (ggTWNH_length p N g) ihl, ?_⟩
     rw [ggTWNToZ, k6_toZ_refl (ggTWNH_length p N g) (ggTWNA_length p N g) ihl]
-    simp only [kFrameEnd, List.map_cons, List.prod_cons, Module.End.mul_apply]
+    simp only [kFrameEnd, List.map_cons, List.prod_cons, mul_apply_eq_comp]
     rw [kFrameEnd] at ihv
     rw [← ihv]
 
@@ -354,7 +354,7 @@ theorem kE6Test_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTWNVa
         obtain ⟨i, rfl⟩ := hz
         exact l05nL6_frame_gen_fixes i
     | one => rfl
-    | mul x y _ _ ihx ihy => rw [Module.End.mul_apply, ihy, ihx]
+    | mul x y _ _ ihx ihy => rw [mul_apply_eq_comp, ihy, ihx]
   have hFle : Submonoid.closure (ggTWFrameGens 3 6) ≤ Submonoid.closure Sg := by
     rw [Submonoid.closure_le]
     intro x hx
@@ -420,7 +420,7 @@ theorem kE6Test_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGTWNVa
     have hx : Gf k1 (ggTWx 3 6) = Gf k2 (ggTWx 3 6) := by
       have h := congrArg (fun z : Submonoid.closure Sg =>
         (z : Module.End (ZMod 3) (GGTWE 3 6)) (ggTWx 3 6)) heq
-      simpa only [φ, Module.End.mul_apply, hFfix f1 f1.2, hFfix f2 f2.2] using h
+      simpa only [φ, mul_apply_eq_comp, hFfix f1 f1.2, hFfix f2 f2.2] using h
     have hk : k1 = k2 := by
       by_contra hne
       exact hdistinct k1 k2 hne (by rw [← hGfapply k1, ← hGfapply k2]; exact hx)

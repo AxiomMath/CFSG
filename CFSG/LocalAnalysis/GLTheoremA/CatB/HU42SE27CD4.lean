@@ -244,7 +244,7 @@ theorem centSplitOn_Om8 : CentSplitOn ↥CFSG.AGLEmbedding.Om8 := by
       rw [← hA₁def, mem_spSupported_q2_iff ht3]
       refine ⟨rfl, fun v hv => ?_⟩
       rw [fixV_eq_ker, LinearMap.mem_ker] at hv
-      simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using hv
+      simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using hv
     have hA1eq : A₁ = Subgroup.zpowers t := by
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       have hle : Subgroup.zpowers t ≤ A₁ := Subgroup.zpowers_le.mpr htA₁

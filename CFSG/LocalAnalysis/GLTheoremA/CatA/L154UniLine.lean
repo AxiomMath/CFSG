@@ -120,7 +120,7 @@ theorem l154_selfDual_line (H : UnitaryPrimaryData hK.bar B x)
     obtain ⟨g, hg, hga, hgo⟩ := key _ hlam
     refine ⟨g, hg, ?_⟩
     refine ext_primaryComponent H.squarefree fun b hb v hv => ?_
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, LinearMap.sub_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, LinearMap.sub_apply]
     by_cases hba : b = (a : K[X])
     · subst hba
       rw [hga v hv, hg₁a v hv]
@@ -258,7 +258,7 @@ theorem l154_paired_line (H : UnitaryPrimaryData hK.bar B x)
   ·
     intro h0
     have h1 := LinearMap.congr_fun h0 ((bW i1 : W) : V)
-    rw [LinearMap.sub_apply, Module.End.one_apply, hG₁W _ (bW i1).2, one_smul,
+    rw [LinearMap.sub_apply, one_apply_eq_self, hG₁W _ (bW i1).2, one_smul,
       add_sub_cancel_left] at h1
     have h2 : (NE ⟨((bW i1 : W) : V), (bW i1).2⟩ : W) = 0 := Subtype.ext h1
     have h3 : NE (bW i1) = 0 := h2
@@ -272,7 +272,7 @@ theorem l154_paired_line (H : UnitaryPrimaryData hK.bar B x)
     have hadj := adj c hc G hgB hGW
     refine ⟨g, hg, ?_⟩
     refine ext_primaryComponent H.squarefree fun b hb v hv => ?_
-    simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, LinearMap.sub_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, LinearMap.sub_apply]
     by_cases hba : b = (a : K[X])
     · subst hba
       rw [hGW v hv, hG₁W v hv, one_smul, add_sub_cancel_left]

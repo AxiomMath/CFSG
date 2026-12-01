@@ -104,12 +104,15 @@ theorem img_inf_centralizer (E : NEmb e₀ d α k) {K : Subgroup (Equiv.Perm (Fi
   constructor
   · rintro ⟨⟨m, hm, hmK, rfl⟩, hyc⟩
     refine ⟨m, hm, Subgroup.mem_inf.2 ⟨hmK, mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
+    rw [commute_iff_eq] at hyc ⊢
     rw [← ψ_mul E hm hg, ← ψ_mul E hg hm] at hyc
     exact ψ_inj E ((NG α k).mul_mem hm hg) ((NG α k).mul_mem hg hm) hyc
   · rintro ⟨m, hm, hK, rfl⟩
     obtain ⟨hmK, hmc⟩ := Subgroup.mem_inf.1 hK
     refine ⟨⟨m, hm, hmK, rfl⟩, ?_⟩
-    rw [← ψ_mul E hm hg, ← ψ_mul E hg hm, mem_centralizer_singleton_iff.1 hmc]
+    rw [commute_iff_eq]
+    rw [← ψ_mul E hm hg, ← ψ_mul E hg hm]
+    rw [mem_centralizer_singleton_iff.1 hmc]
 
 theorem card_img_inf_centralizer (E : NEmb e₀ d α k) {gens L : Array Table}
     (hL : EnumSpec 16 gens L) (hK : tsub gens ≤ NG α k) {T : Table} {g : Equiv.Perm (Fin 16)}

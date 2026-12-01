@@ -159,9 +159,9 @@ theorem ringEquiv_ne_one_of_pow {K : Type*} [Field K] [Finite K] {q : ℕ} (hq :
   intro h1
   have hfix : ∀ c : K, c ^ q = c := fun c => by rw [← hσ c, h1]; rfl
   have hP0 : (Polynomial.X ^ q - Polynomial.X : Polynomial K) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K hq
+    Polynomial.X_pow_sub_X_ne_zero (R := K) hq
   have hdeg : (Polynomial.X ^ q - Polynomial.X : Polynomial K).natDegree = q :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+    Polynomial.natDegree_X_pow_sub_X (R := K) hq
   have hsub : (Finset.univ : Finset K).val ⊆
       (Polynomial.X ^ q - Polynomial.X : Polynomial K).roots := by
     intro c _

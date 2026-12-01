@@ -10,7 +10,7 @@ namespace CFSG.LargeExtraspecial.GLR
 
 open Module
 open LinearMap (BilinForm)
-open TauCeti.BilinForm (isometryGroup mem_isometryGroup_iff)
+open LinearMap.BilinForm (isometryGroup mem_isometryGroup_iff)
 
 theorem factorization_card_isometryGroup_of_isAlt {W : Type*} [AddCommGroup W]
     [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W] (B : BilinForm (ZMod 2) W)

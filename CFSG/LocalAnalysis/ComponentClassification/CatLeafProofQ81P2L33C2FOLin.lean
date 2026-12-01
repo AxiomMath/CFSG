@@ -304,6 +304,6 @@ theorem exists_eichler_commuting [Finite K] [CharP K 2] [FiniteDimensional K V] 
   obtain ⟨h3, h1⟩ := eichler_pair_pow_three hx₁ hx₂ hy₁ hy₂ h11 h22 hxx hyy h12 h21
   refine ⟨eichler Q x₁ y₁ * eichler Q x₂ y₂, mul_mem (eichler_mem_elementaryGroup Q _ _)
     (eichler_mem_elementaryGroup Q _ _), fun z => ?_, h3, h1⟩
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hc₂, hc₁]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hc₂, hc₁]
 
 end CFSG.ComponentClassification.HarrisLit.L33.C2.OmegaTwo

@@ -160,17 +160,16 @@ theorem map_slConjugation (τ : K ≃+* K) (E : GL (Fin 2) K) (B : SL(2, K)) :
         (Matrix.SpecialLinearGroup.map (τ : K →+* K) B) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, CatalogueBHigherLinearAction.slConjugation_matrix,
-    CatalogueBHigherLinearAction.slConjugation_matrix, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_mul, Matrix.map_mul, ← map_inv]
-  rfl
+    CatalogueBHigherLinearAction.slConjugation_matrix, Matrix.SpecialLinearGroup.map_apply_coe]
+  simp
 
 theorem map_map_sl (τ σ : K ≃+* K) (A : SL(2, K)) :
     Matrix.SpecialLinearGroup.map (τ : K →+* K) (Matrix.SpecialLinearGroup.map (σ : K →+* K) A) =
       Matrix.SpecialLinearGroup.map ((τ * σ : K ≃+* K) : K →+* K) A := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
-    RingHom.mapMatrix_apply, Matrix.map_map]
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_map]
+  ext i j
   rfl
 
 theorem map_slConjugation_jTwo (σ : K ≃+* K) (A : SL(2, K)) :

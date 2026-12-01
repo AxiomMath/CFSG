@@ -188,7 +188,7 @@ variable {G : Type*} [Group G] {Z : Subgroup G} [Z.Normal]
       group
     rw [e]
     have h1 : (a⁻¹ * φ a)⁻¹ ∈ Z := inv_mem ha
-    have h2 := (Subgroup.Normal.conj_mem inferInstance _ h1 a)
+    have h2 := Subgroup.Normal.conj_mem (H := Z) _ h1 a
     exact h2
 
 theorem mem_cocyc (hZ : Z ≤ center G) (φ : G →* G) {g : G} :

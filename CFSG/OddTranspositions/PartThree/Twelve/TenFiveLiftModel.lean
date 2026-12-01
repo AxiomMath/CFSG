@@ -255,7 +255,7 @@ theorem index_commutator_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π : B
     (commutator (fiveReflectionGroup k ε π)).index = 2 := by
   obtain ⟨ra, rb, hra, hrb, hcomm, hne, _hnotmem⟩ :=
     exists_commuting_fiveReflections_notMem_center hk ε π
-  set t : Abelianization (fiveReflectionGroup k ε π) := Abelianization.of ra with ht
+  set t : Group.Abelianization (fiveReflectionGroup k ε π) := Group.Abelianization.of ra with ht
   have hra2 : ra * ra = 1 := by
     obtain ⟨x, -, -, hrx⟩ := exists_eq_fiveReflOf hra
     apply Subtype.ext
@@ -267,7 +267,7 @@ theorem index_commutator_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π : B
     rw [← map_mul, hra2, map_one]
   have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hgen : ∀ g (hg : g ∈ fiveReflections k ε π),
-      Abelianization.of (⟨g, Subgroup.subset_closure hg⟩ : fiveReflectionGroup k ε π) = t := by
+      Group.Abelianization.of (⟨g, Subgroup.subset_closure hg⟩ : fiveReflectionGroup k ε π) = t := by
     intro g hg
     obtain ⟨c, hc, hconj⟩ := isConj_of_mem_fiveReflections hk ε π hg hra
     have hconjR : (⟨c, hc⟩ : fiveReflectionGroup k ε π) *
@@ -278,25 +278,25 @@ theorem index_commutator_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π : B
       exact hconj
     rw [ht, ← hconjR, map_mul, map_mul, map_inv, mul_inv_cancel_comm]
   have hmem : ∀ b : fiveReflectionGroup k ε π,
-      Abelianization.of b = 1 ∨ Abelianization.of b = t := by
+      Group.Abelianization.of b = 1 ∨ Group.Abelianization.of b = t := by
     intro b
     refine Subgroup.closure_induction
       (p := fun g (hg : g ∈ Subgroup.closure (fiveReflections k ε π)) =>
-        Abelianization.of (⟨g, hg⟩ : fiveReflectionGroup k ε π) = 1 ∨
-          Abelianization.of (⟨g, hg⟩ : fiveReflectionGroup k ε π) = t)
+        Group.Abelianization.of (⟨g, hg⟩ : fiveReflectionGroup k ε π) = 1 ∨
+          Group.Abelianization.of (⟨g, hg⟩ : fiveReflectionGroup k ε π) = t)
       ?_ ?_ ?_ ?_ b.2
     · intro g hg
       exact Or.inr (hgen g hg)
     · left
-      change Abelianization.of (1 : fiveReflectionGroup k ε π) = 1
+      change Group.Abelianization.of (1 : fiveReflectionGroup k ε π) = 1
       exact map_one _
     · intro x y hx hy ihx ihy
-      have hmul : Abelianization.of
+      have hmul : Group.Abelianization.of
             (⟨x * y, mul_mem hx hy⟩ : fiveReflectionGroup k ε π) =
-          Abelianization.of (⟨x, hx⟩ : fiveReflectionGroup k ε π) *
-            Abelianization.of (⟨y, hy⟩ : fiveReflectionGroup k ε π) := by
+          Group.Abelianization.of (⟨x, hx⟩ : fiveReflectionGroup k ε π) *
+            Group.Abelianization.of (⟨y, hy⟩ : fiveReflectionGroup k ε π) := by
         rw [← map_mul]
-        exact congrArg Abelianization.of (Subtype.ext rfl)
+        exact congrArg Group.Abelianization.of (Subtype.ext rfl)
       rw [hmul]
       rcases ihx with hx1 | hx1 <;> rcases ihy with hy1 | hy1
       · left; rw [hx1, hy1, one_mul]
@@ -304,11 +304,11 @@ theorem index_commutator_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π : B
       · right; rw [hx1, hy1, mul_one]
       · left; rw [hx1, hy1, ht2]
     · intro x hx ihx
-      have hinv : Abelianization.of
+      have hinv : Group.Abelianization.of
             (⟨x⁻¹, inv_mem hx⟩ : fiveReflectionGroup k ε π) =
-          (Abelianization.of (⟨x, hx⟩ : fiveReflectionGroup k ε π))⁻¹ := by
+          (Group.Abelianization.of (⟨x, hx⟩ : fiveReflectionGroup k ε π))⁻¹ := by
         rw [← map_inv]
-        exact congrArg Abelianization.of (Subtype.ext rfl)
+        exact congrArg Group.Abelianization.of (Subtype.ext rfl)
       rw [hinv]
       rcases ihx with hx1 | hx1
       · left; rw [hx1, inv_one]
@@ -322,7 +322,7 @@ theorem index_commutator_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π : B
       rw [hrx]
       exact det_fiveReflOf hx
     have h1 : Matrix.GeneralLinearGroup.det (ra : GL (Fin (k + 1)) (ZMod 5)) = 1 := by
-      have := Abelianization.commutator_subset_ker
+      have := Group.Abelianization.commutator_le_ker
         (Matrix.GeneralLinearGroup.det.comp
           (fiveReflectionGroup k ε π).subtype :
             fiveReflectionGroup k ε π →* (ZMod 5)ˣ) hmem'
@@ -330,11 +330,11 @@ theorem index_commutator_fiveReflectionGroup {k : ℕ} (hk : 4 ≤ k) (ε π : B
     rw [hdet] at h1
     exact absurd h1 (by decide)
   · have hba : (b * ra ∈ commutator (fiveReflectionGroup k ε π)) ↔
-        Abelianization.of (b * ra) = 1 := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+        Group.Abelianization.of (b * ra) = 1 := by
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     have hb : (b ∈ commutator (fiveReflectionGroup k ε π)) ↔
-        Abelianization.of b = 1 := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+        Group.Abelianization.of b = 1 := by
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     rw [hba, hb, map_mul]
     rcases hmem b with hb1 | hbt
     · right; exact hb1
@@ -366,7 +366,7 @@ theorem det_neg_one_five (k : ℕ) :
 theorem commutator_subset_ker_det_fiveReflection {k : ℕ} (ε π : Bool) :
     commutator (fiveReflectionGroup k ε π) ≤
       (Matrix.GeneralLinearGroup.det.comp (fiveReflectionGroup k ε π).subtype).ker :=
-  Abelianization.commutator_subset_ker _
+  Group.Abelianization.commutator_le_ker _
 
 theorem center_fiveReflectionGroup_eq_bot {k : ℕ} (hk : 4 ≤ k) (ε π : Bool)
     (hneg : (-1 : GL (Fin (k + 1)) (ZMod 5)) ∉ fiveReflectionGroup k ε π) :

@@ -243,7 +243,7 @@ theorem sgn_z : sgn z = Multiplicative.ofAdd 1 := by
   simp only [z, map_pow, map_mul, sgn_x]; decide
 
 theorem commutator_le_ker_sgn : commutator Y443 ≤ sgn.ker :=
-  Abelianization.commutator_subset_ker sgn
+  Group.Abelianization.commutator_le_ker sgn
 
 theorem conj_eq {i j : Fin 12} (h3 : (x i * x j) ^ 3 = 1) :
     (x i * x j) * x i * (x i * x j)⁻¹ = x j := by

@@ -23,7 +23,7 @@ theorem not_hasType424_of_isSolvable {H : Type} [Group H] [Finite H] (h : Group.
   subst hL0
   have h3 := KS11LieProof.three_dvd_card_of_isType424 hT
   have h1 : Nat.card ((⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 (⊥ : Subgroup H)) = 1 :=
-    Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
+    Nat.card_eq_one_iff_unique.mpr ⟨Quotient.instSubsingletonQuotient _, ⟨1⟩⟩
   omega
 
 theorem noType424At3_of_isSolvable_centralizer {S : Type} [Group S] [Finite S]
@@ -57,7 +57,7 @@ theorem not_isType424_quot_of_subsingleton {X : Type} [Group X] [Subsingleton X]
     ¬ IsType424 (X ⧸ aschbacherSolvableCore 3 X) := fun h => by
   have h3 := KS11LieProof.three_dvd_card_of_isType424 h
   have h1 : Nat.card (X ⧸ aschbacherSolvableCore 3 X) = 1 :=
-    Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
+    Nat.card_eq_one_iff_unique.mpr ⟨Quotient.instSubsingletonQuotient _, ⟨1⟩⟩
   omega
 
 theorem not_hasType424_of_normal_simple {C : Type} [Group C] [Finite C] (E : Subgroup C)
@@ -120,8 +120,8 @@ theorem alt_six_sylow_three_card (P : Sylow 3 (alternatingGroup (Fin 6))) : Nat.
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rw [Nat.factorization_def _ Nat.prime_three,
       show (360 : ℕ) = 3 ^ 2 * 40 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [hf]
   norm_num
 

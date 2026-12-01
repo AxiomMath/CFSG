@@ -304,10 +304,10 @@ private lemma ggQ2xE8_parab_action (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 8 �
     · intro x y hx hy hpx hpy
       refine ⟨?_, ?_⟩
       · intro v hv
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact hpx.1 _ (hpy.1 v hv)
       · intro v hv
-        rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+        rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
         exact hpy.2 _ (hpx.2 v hv)
     · intro x hx hpx
       refine ⟨hpx.2, ?_⟩
@@ -328,7 +328,7 @@ private lemma ggQ2xE8b_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 8 
     have h1 : ggLinConj τ g (ggERefl 8 z v) = v := by
       rw [hg (ggERefl 8 z v), ggQ2xE8_refl_invol z hz v]
     exact h1.symm
-  rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hginv v, hh (ggERefl 8 z v), hg (ggERefl 8 w (ggERefl 8 z v)),
     ggQ2xE8_refl_refl_conj z w hz v]
 

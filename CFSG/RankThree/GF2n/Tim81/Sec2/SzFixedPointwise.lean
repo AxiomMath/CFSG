@@ -108,7 +108,7 @@ theorem range_sub_one_eq_fixedSub_suzukiZ0
     have h : φ ((ρ z - 1) x) =
         (((z : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map (· ^ 2 ^ c)).mulVec (φ x) -
           φ x := by
-      rw [LinearMap.sub_apply, map_sub, hφ, Module.End.one_apply]
+      rw [LinearMap.sub_apply, map_sub, hφ, one_apply_eq_self]
     rw [h, hzcoe, suzukiS_zero_map_sub_mulVec]
     simp
   · rintro ⟨h0, h1⟩
@@ -121,7 +121,7 @@ theorem range_sub_one_eq_fixedSub_suzukiZ0
     have h : φ ((ρ z - 1) (φ.symm u)) =
         (((z : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map (· ^ 2 ^ c)).mulVec
           (φ (φ.symm u)) - φ (φ.symm u) := by
-      rw [LinearMap.sub_apply, map_sub, hφ, Module.End.one_apply]
+      rw [LinearMap.sub_apply, map_sub, hφ, one_apply_eq_self]
     rw [h, hzcoe, suzukiS_zero_map_sub_mulVec, AddEquiv.apply_symm_apply]
     have hv' : v ^ 2 ^ c ≠ 0 := pow_ne_zero _ hv
     ext i

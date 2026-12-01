@@ -26,11 +26,11 @@ theorem crossRankAtPrime_of_model {d : TauCeti.ValidLieTypeIndex} {p : ℕ}
   have h3 : (centralizer ({ψ y} : Set G)).map ψ.symm.toMonoidHom ≤
       centralizer ({y} : Set L) := by
     rintro _ ⟨c, hc, rfl⟩
-    have hc' := Subgroup.mem_centralizer_singleton_iff.1 hc
+    have hc' := (Subgroup.mem_centralizer_singleton_iff.1 hc).eq
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := congrArg ψ.symm hc'
     simp only [map_mul, MulEquiv.symm_apply_apply] at this
-    simpa only [MulEquiv.coe_toMonoidHom] using this
+    exact this
   have h4 := CFSG.SectionRank.pRank_mono hp.one_lt h3
   omega
 

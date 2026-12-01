@@ -82,9 +82,9 @@ theorem oddCore_card_one (hL : LieModel Gs .PSL 4 5 1) (S' : Sylow 2 Gs) (z' : G
   have h := (modelOddCore Gs 5 1 S' z' hcl hz'ord hz'c).1 (by norm_num) hL
   rw [h]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h4 : padicValNat 2 4 = 2 := by
+  have h4 : multiplicity 2 4 = 2 := by
     rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact padicValNat.prime_pow 2
+    exact Nat.multiplicity_prime_pow 2
   norm_num [h4]
 
 theorem card_K1_eq_K2 (F : Type) [Field F] [Finite F] :

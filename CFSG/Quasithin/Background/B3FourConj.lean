@@ -381,11 +381,11 @@ theorem cj_normal {G : Type*} [Group G] (g : G) (N : Subgroup G) [N.Normal] : cj
   rw [mem_cj]
   constructor
   · intro h
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ h g
+    have h1 := ‹N.Normal›.conj_mem _ h g
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rwa [e] at h1
   · intro h
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ h g⁻¹
+    have h1 := (inferInstance : N.Normal).conj_mem _ h g⁻¹
     rwa [inv_inv] at h1
 
 theorem ffJP_conjAut_le {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)}
@@ -424,9 +424,11 @@ theorem card_sylow {G : Type*} [Group G] [Finite G] {H S : Subgroup G} (hS : IsS
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hS.2.1
   have h1 := Subgroup.card_mul_index (S.subgroupOf H)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv, ha] at h1
-  have hm : padicValNat 2 (S.subgroupOf H).index = 0 := padicValNat.eq_zero_of_not_dvd hS.2.2
+  have hm : multiplicity 2 (S.subgroupOf H).index = 0 :=
+    multiplicity_eq_zero_of_not_dvd hS.2.2
   have hpos : (S.subgroupOf H).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [← h1, padicValNat.mul (by positivity) hpos, padicValNat.prime_pow, hm, add_zero, ha]
+  rw [Nat.padicValNat_def, ← h1, Nat.multiplicity_mul (by positivity) hpos,
+    Nat.multiplicity_prime_pow, hm, add_zero, ha]
 
 theorem exists_conj_eq_sylow {G : Type*} [Group G] [Finite G] {H T T₀ : Subgroup G}
     (hT : IsSylow2In H T) (hT₀ : IsSylow2In H T₀) : ∃ g ∈ H, cj g T₀ = T := by

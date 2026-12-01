@@ -61,9 +61,8 @@ theorem mem_centralizer_aNC_iff {x : NativeSporadic.Co1} :
     x ∈ centralizer ({aNC} : Set NativeSporadic.Co1) ↔
       nativeEmb x ∈ centralizer ({aG} : Set GL24) := by
   rw [@mem_centralizer_singleton_iff NativeSporadic.Co1 inferInstance aNC x,
-    @mem_centralizer_singleton_iff GL24 inferInstance aG (nativeEmb x), ← nativeEmb_aNC,
-    ← map_mul, ← map_mul]
-  exact nativeEmb_injective.eq_iff.symm
+    @mem_centralizer_singleton_iff GL24 inferInstance aG (nativeEmb x), ← nativeEmb_aNC]
+  exact (commute_map_iff nativeEmb_injective).symm
 
 @[expose] noncomputable def centEmb : centralizer ({aNC} : Set NativeSporadic.Co1) →* GL24 :=
   nativeEmb.comp (centralizer ({aNC} : Set NativeSporadic.Co1)).subtype

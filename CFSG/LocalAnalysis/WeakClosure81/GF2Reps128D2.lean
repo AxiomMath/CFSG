@@ -92,6 +92,7 @@ private theorem w4s_comm_iff_mem (hord : ∀ x : X, orderOf x ∣ 2 ∨ Odd (ord
   have hTC : (T : Subgroup X) ≤ Subgroup.centralizer {s} := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (w4s_comm_of_sq (fun z hz => w4s_sq_eq_one_of_mem_sylow hord T hz) hx hsT)
+  show Commute y s ↔ y ∈ (T : Subgroup X)
   rw [← Subgroup.mem_centralizer_singleton_iff, T.maximal_isPGroup.eq_of_ge hP hTC]
 
 end OrderTwoOrOdd

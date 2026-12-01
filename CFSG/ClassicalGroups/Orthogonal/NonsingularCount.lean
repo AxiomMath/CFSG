@@ -71,14 +71,14 @@ theorem three_dvd_ncard_one_of_fixedPointFree (Q : QuadraticForm (ZMod 2) V)
   have hf3' : ∀ v : V, f (f (f v)) = v := by
     intro v
     have h := congrArg (fun g : Module.End (ZMod 2) V => g v) hf3
-    rw [pow_three', Module.End.mul_apply, Module.End.mul_apply] at h
+    rw [pow_three', mul_apply_eq_comp, mul_apply_eq_comp] at h
     simpa using h
   let g : Function.End {w : W | Q w = 1} := fun w =>
     ⟨⟨f (w : V), hfW (w : V) (w : W).2⟩, by
       show Q (f (w : V)) = 1
       rw [hQf]
       exact w.2⟩
-  have hg3 : g ^ 3 = 1 := by
+  have hg3 : (↑g)^[3] = id := by
     funext w
     apply Subtype.ext
     apply Subtype.ext

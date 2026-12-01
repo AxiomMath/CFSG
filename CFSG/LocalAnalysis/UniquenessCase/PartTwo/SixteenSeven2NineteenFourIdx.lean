@@ -141,10 +141,9 @@ theorem s16c167_four_index_ker {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup W
       (s16c167_cfg4_card_aut_dvd hYcard hexpY)
   have hrk_le : rk ↥(autSub A Y) ≤ 1 := by
     have hpad6 : padicValNat 2 6 = 1 := by
-      rw [show (6 : ℕ) = 2 ^ 1 * 3 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow]
-      have h3 : padicValNat 2 3 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-      rw [h3]
+      rw [show (6 : ℕ) = 2 ^ 1 * 3 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_mul (p := 2) (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     calc rk ↥(autSub A Y) = padicValNat 2 (Nat.card ↥(autSub A Y)) := rfl
       _ ≤ padicValNat 2 6 := padicValNat_two_le_of_dvd (by norm_num) hdvd6
       _ = 1 := hpad6

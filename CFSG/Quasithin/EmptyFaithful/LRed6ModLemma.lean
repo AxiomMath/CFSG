@@ -131,8 +131,8 @@ theorem not_naturalList2_of_card_1080
 theorem padicValNat_two_pow_mul {m c : ℕ} (hc : ¬ 2 ∣ c) (hc0 : c ≠ 0) :
     padicValNat 2 (2 ^ m * c) = m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) hc0, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hc,
-    add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hc0, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hc, add_zero]
 
 theorem pv_360 : padicValNat 2 360 = 3 :=
   padicValNat_two_pow_mul (m := 3) (c := 45) (by norm_num) (by norm_num)

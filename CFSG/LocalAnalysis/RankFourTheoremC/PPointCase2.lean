@@ -156,7 +156,7 @@ theorem IsPPoint.conj_mem_sup_three {P : Sylow 3 G} {M : Subgroup G} {x : G}
   have hZc : Z ≤ centralizer ({xb} : Set (M ⧸ O)) := by
     intro z hz
     obtain ⟨t, rfl⟩ := (hZmem z).mp hz
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]
     simp only [hρ, hxb]
     rw [← map_mul, ← map_mul]
     congr 1

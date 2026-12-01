@@ -41,7 +41,7 @@ theorem orthogonal_char_two_anisotropic_plane_generation [CharP K 2] (hdim : fin
     have hdecomp : g = reflect Q v * (reflect Q v * g) := by
       rw [← mul_assoc, reflect_mul_self, one_mul]
     rcases orthogonal_char_two_plane_vector_stabilizer hdim hQ hQx (mul_mem hsvO hg)
-      (by rw [LinearEquiv.mul_apply, hsv]) with h1 | h1
+      (by rw [mul_apply_eq_comp, hsv]) with h1 | h1
     · refine ⟨[v], by simp, by simpa using hv0, ?_⟩
       calc g = reflect Q v * (reflect Q v * g) := hdecomp
         _ = ([v].map (reflect Q)).prod := by rw [h1]; simp

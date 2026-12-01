@@ -37,8 +37,9 @@ theorem partI_E0D_core {G : Type} [Group G] {D E M : Subgroup G} {eD : ↥D ≃*
     intro y
     rw [hsup]
     exact Subgroup.mem_subgroupOf
-  have hcomm : ∀ y : ↥M, y * σ' = σ' * y ↔ (y : G) * σ = σ * (y : G) := by
+  have hcomm : ∀ y : ↥M, Commute y σ' ↔ Commute (y : G) σ := by
     intro y
+    show y * σ' = σ' * y ↔ (y : G) * σ = σ * (y : G)
     constructor
     · intro h
       have h' := congrArg Subtype.val h
@@ -141,7 +142,7 @@ theorem partI_E0D_core {G : Type} [Group G] {D E M : Subgroup G} {eD : ↥D ≃*
     · intro hx
       obtain ⟨hxE, hxC⟩ := Subgroup.mem_inf.1 hx
       have hxM : x ∈ M := hEM hxE
-      have hxC' : x * σ = σ * x := Subgroup.mem_centralizer_singleton_iff.1 hxC
+      have hxC' : Commute x σ := Subgroup.mem_centralizer_singleton_iff.1 hxC
       refine ⟨⟨x, hxM⟩, Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.2 hxE, ?_⟩, rfl⟩
       exact Subgroup.mem_centralizer_singleton_iff.2 ((hcomm ⟨x, hxM⟩).2 hxC')
   have hcard' : Nat.card ↥(E.subgroupOf M ⊓ centralizer ({σ'} : Set ↥M)) = 8 := by

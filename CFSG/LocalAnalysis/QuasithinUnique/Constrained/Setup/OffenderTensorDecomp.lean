@@ -33,7 +33,7 @@ variable {F : Type u} [Field F] {W : Type u} [AddCommGroup W] [Module F W]
       rw [LinearMap.add_apply]
       exact U.add_mem (hx hu) (hy hu)
     | mul x y _ _ hx hy =>
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact hx (hy hu)
 
 theorem exists_simple_submodule (L : Subgroup (W ≃ₗ[F] W)) [Nontrivial W] [Finite W] :
@@ -65,7 +65,7 @@ variable {F : Type u} [Field F] {W : Type u} [AddCommGroup W] [Module F W]
   inv_mem' := fun {a} ha u => by
     have h := ha (a⁻¹ u)
     have h2 : a (a⁻¹ u) = u := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+      rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     rw [h2] at h
     exact h.symm
 
@@ -172,7 +172,7 @@ theorem piMap_comm (hcomm : ∀ a b : Module.End R M, a * b = b * a) (ε : Modul
     refine funext fun i => ?_
     have hψ := congrArg (fun T : Module.End R M => T y)
       (hcomm ε (LinearMap.proj i ∘ₗ Φ ∘ₗ LinearMap.single R (fun _ => M) j))
-    simp only [Module.End.mul_apply, LinearMap.comp_apply, LinearMap.proj_apply,
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply, LinearMap.proj_apply,
       LinearMap.coe_single] at hψ
     have h2 : piMap ε (Pi.single j y : Fin n → M) = Pi.single j (ε y) := by
       ext l
@@ -199,7 +199,7 @@ variable {F : Type u} [Field F] {W : Type u} [AddCommGroup W] [Module F W]
   inv_mem' := fun {a} ha w => by
     have h1 := ha (a⁻¹ w)
     have h2 : a (a⁻¹ w) = w := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+      rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
     rw [h2] at h1
     have h3 : a⁻¹ (f w) = a⁻¹ (a (f (a⁻¹ w))) := by rw [← h1]
     rw [h3]
@@ -431,12 +431,12 @@ theorem exists_second_action [Nontrivial P] (e : W ≃ₗ[F] P ⊗[F] Q) {G : Ty
     intro k k'
     refine LinearMap.ext fun u => ?_
     obtain ⟨w, rfl⟩ := e.surjective u
-    rw [Module.End.mul_apply, hT_apply, hT_apply, hT_apply]
+    rw [mul_apply_eq_comp, hT_apply, hT_apply, hT_apply]
     rfl
   have hT_one : T 1 = 1 := by
     refine LinearMap.ext fun u => ?_
     obtain ⟨w, rfl⟩ := e.surjective u
-    rw [Module.End.one_apply, hT_apply]
+    rw [one_apply_eq_self, hT_apply]
     rfl
   have hS_mul : ∀ k k' : K, S (k * k') = S k * S k' := by
     intro k k'
@@ -577,29 +577,29 @@ variable {F : Type*} [Field F] {s : ℕ} (V : Fin (s+1) → Type*) [∀ i, AddCo
   [∀ i, Module F (V i)]
 
 noncomputable def consMulti (v : V 0) :
-    MultilinearMap F (fun j : Fin s => V j.succ) (⨂[F] i, V i) where
+    MultilinearMap (RingHom.id F) (fun j : Fin s => V j.succ) (⨂[F] i, V i) where
   toFun m' := PiTensorProduct.tprod F (Fin.cons v m' : ∀ i, V i)
   map_update_add' := by
     intro inst m' j x y
     obtain rfl : inst = instDecidableEqFin s := Subsingleton.elim _ _
     rw [Fin.cons_update (α := V) v m' j (x + y), Fin.cons_update (α := V) v m' j x,
       Fin.cons_update (α := V) v m' j y]
-    exact (PiTensorProduct.tprod F : MultilinearMap F V _).map_update_add _ _ _ _
+    exact (PiTensorProduct.tprod F : MultilinearMap (RingHom.id F) V _).map_update_add _ _ _ _
   map_update_smul' := by
     intro inst m' j c x
     obtain rfl : inst = instDecidableEqFin s := Subsingleton.elim _ _
     rw [Fin.cons_update (α := V) v m' j (c • x), Fin.cons_update (α := V) v m' j x]
-    exact (PiTensorProduct.tprod F : MultilinearMap F V _).map_update_smul _ _ _ _
+    exact (PiTensorProduct.tprod F : MultilinearMap (RingHom.id F) V _).map_update_smul _ _ _ _
 
 noncomputable def consMultiLin :
-    V 0 →ₗ[F] MultilinearMap F (fun j : Fin s => V j.succ) (⨂[F] i, V i) where
+    V 0 →ₗ[F] MultilinearMap (RingHom.id F) (fun j : Fin s => V j.succ) (⨂[F] i, V i) where
   toFun := consMulti V
   map_add' v₁ v₂ := by
     refine MultilinearMap.ext fun m' => ?_
     show PiTensorProduct.tprod F (Fin.cons (v₁ + v₂) m' : ∀ i, V i) =
       PiTensorProduct.tprod F (Fin.cons v₁ m' : ∀ i, V i) +
         PiTensorProduct.tprod F (Fin.cons v₂ m' : ∀ i, V i)
-    have h := (PiTensorProduct.tprod F : MultilinearMap F V _).map_update_add
+    have h := (PiTensorProduct.tprod F : MultilinearMap (RingHom.id F) V _).map_update_add
       (Fin.cons v₁ m' : ∀ i, V i) 0 v₁ v₂
     rw [Fin.update_cons_zero, Fin.update_cons_zero, Fin.update_cons_zero] at h
     exact h
@@ -607,7 +607,7 @@ noncomputable def consMultiLin :
     refine MultilinearMap.ext fun m' => ?_
     show PiTensorProduct.tprod F (Fin.cons (c • v) m' : ∀ i, V i) =
       c • PiTensorProduct.tprod F (Fin.cons v m' : ∀ i, V i)
-    have h := (PiTensorProduct.tprod F : MultilinearMap F V _).map_update_smul
+    have h := (PiTensorProduct.tprod F : MultilinearMap (RingHom.id F) V _).map_update_smul
       (Fin.cons v m' : ∀ i, V i) 0 c v
     rw [Fin.update_cons_zero, Fin.update_cons_zero] at h
     exact h
@@ -624,7 +624,7 @@ theorem consInv_tmul (v : V 0) (m' : ∀ j : Fin s, V j.succ) :
   rw [TensorProduct.lift.tmul]
   simp [consMultiLin, consMulti]
 
-noncomputable def fwdMulti : MultilinearMap F V (V 0 ⊗[F] (⨂[F] j : Fin s, V j.succ)) where
+noncomputable def fwdMulti : MultilinearMap (RingHom.id F) V (V 0 ⊗[F] (⨂[F] j : Fin s, V j.succ)) where
   toFun m := m 0 ⊗ₜ[F] PiTensorProduct.tprod F (Fin.tail m)
   map_update_add' := by
     intro inst m i x y
@@ -635,18 +635,20 @@ noncomputable def fwdMulti : MultilinearMap F V (V 0 ⊗[F] (⨂[F] j : Fin s, V
       have h0 : ∀ z, Function.update m j.succ z 0 = m 0 := fun z =>
         Function.update_of_ne (Fin.succ_ne_zero j).symm _ _
       simp only [h0, Fin.tail_update_succ]
-      rw [(PiTensorProduct.tprod F : MultilinearMap F (fun j : Fin s => V j.succ) _).map_update_add,
+      rw [(PiTensorProduct.tprod F : MultilinearMap (RingHom.id F) (fun j : Fin s => V j.succ) _).map_update_add,
         TensorProduct.tmul_add]
   map_update_smul' := by
     intro inst m i c x
     obtain rfl : inst = instDecidableEqFin (s + 1) := Subsingleton.elim _ _
     induction i using Fin.cases with
-    | zero => simp only [Function.update_self, Fin.tail_update_zero, TensorProduct.smul_tmul']
+    | zero =>
+      simp only [Function.update_self, Fin.tail_update_zero, TensorProduct.smul_tmul',
+        RingHom.id_apply]
     | succ j =>
       have h0 : ∀ z, Function.update m j.succ z 0 = m 0 := fun z =>
         Function.update_of_ne (Fin.succ_ne_zero j).symm _ _
       simp only [h0, Fin.tail_update_succ]
-      rw [(PiTensorProduct.tprod F : MultilinearMap F (fun j : Fin s => V j.succ) _).map_update_smul,
+      rw [(PiTensorProduct.tprod F : MultilinearMap (RingHom.id F) (fun j : Fin s => V j.succ) _).map_update_smul,
         TensorProduct.tmul_smul]
 
 noncomputable def consFwd : (⨂[F] i, V i) →ₗ[F] V 0 ⊗[F] (⨂[F] j : Fin s, V j.succ) :=

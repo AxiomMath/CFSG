@@ -51,7 +51,7 @@ theorem orthoTripleEnd_mul (hu : ∀ i j, B (u i) (u j) = if i = j then a else 0
     orthoTripleEnd B u a (M * N) = orthoTripleEnd B u a M * orthoTripleEnd B u a N := by
   ext x
   have h := orthoTripleCoord_linearCombination hu ha
-  simp only [orthoTripleEnd, Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply,
+  simp only [orthoTripleEnd, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply,
     LinearMap.comp_apply, Matrix.mulVecLin_apply, map_add, h]
   rw [add_assoc, ← map_add, ← map_add]
   congr 2
@@ -418,8 +418,8 @@ theorem odd_orthogonal_second_derived_natural_commutant [Finite k] (hk : ringCha
       have hc₁ := Subgroup.mem_centralizer_iff.mp hg h₁ hh₁
       have hc₂ := Subgroup.mem_centralizer_iff.mp hg h₂ hh₂
       refine heig (g v) ?_ ?_
-      · rw [← LinearEquiv.mul_apply, hc₁, LinearEquiv.mul_apply, hv₁, map_neg]
-      · rw [← LinearEquiv.mul_apply, hc₂, LinearEquiv.mul_apply, hv₂, map_neg]
+      · rw [← mul_apply_eq_comp, hc₁, mul_apply_eq_comp, hv₁, map_neg]
+      · rw [← mul_apply_eq_comp, hc₂, mul_apply_eq_comp, hv₂, map_neg]
     obtain ⟨c, hc⟩ := exists_eq_smul_of_forall_polar_ne_zero hk (by omega) hQ _ hline
     have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := k) (by omega)
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
@@ -429,7 +429,7 @@ theorem odd_orthogonal_second_derived_natural_commutant [Finite k] (hk : ringCha
     exact ⟨Units.mk0 c hc0, hc⟩
   · rintro ⟨a, ha⟩
     refine Subgroup.mem_centralizer_iff.mpr fun h _ => LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, ha, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, ha, map_smul]
   ·
     have hB : polarBilin Q x = 0 := by
       refine eq_zero_of_forall_polar_self_ne_zero hk (by omega) hQ _ fun v hv => ?_

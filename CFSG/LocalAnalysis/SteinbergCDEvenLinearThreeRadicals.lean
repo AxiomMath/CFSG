@@ -309,7 +309,7 @@ theorem unitriangular_sq_apply {u : SpecialLinearGroup (Fin 3) K} (hu : u ∈ un
     ((u ^ 2 : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 2 =
       (u : Matrix (Fin 3) (Fin 3) K) 0 1 * (u : Matrix (Fin 3) (Fin 3) K) 1 2 := by
   obtain ⟨hl, hd⟩ := mem_unitriangular.1 hu
-  rw [Matrix.SpecialLinearGroup.coe_pow, pow_two, mul_apply, Fin.sum_univ_three]
+  rw [Matrix.SpecialLinearGroup.coe_pow, pow_two, Matrix.mul_apply, Fin.sum_univ_three]
   rw [hd 0, hd 2, one_mul, mul_one]
   linear_combination (u : Matrix (Fin 3) (Fin 3) K) 0 2 * (CharTwo.two_eq_zero : (2 : K) = 0)
 
@@ -320,7 +320,7 @@ theorem unitriangular_mul_apply_zero_one {u v : SpecialLinearGroup (Fin 3) K}
       (u : Matrix (Fin 3) (Fin 3) K) 0 1 + (v : Matrix (Fin 3) (Fin 3) K) 0 1 := by
   obtain ⟨hul, hud⟩ := mem_unitriangular.1 hu
   obtain ⟨hvl, hvd⟩ := mem_unitriangular.1 hv
-  rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_three, hud 0, hvd 1,
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three, hud 0, hvd 1,
     hvl 2 1 (by decide)]
   ring
 
@@ -331,7 +331,7 @@ theorem unitriangular_mul_apply_one_two {u v : SpecialLinearGroup (Fin 3) K}
       (u : Matrix (Fin 3) (Fin 3) K) 1 2 + (v : Matrix (Fin 3) (Fin 3) K) 1 2 := by
   obtain ⟨hul, hud⟩ := mem_unitriangular.1 hu
   obtain ⟨hvl, hvd⟩ := mem_unitriangular.1 hv
-  rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Fin.sum_univ_three, hul 1 0 (by decide), hud 1,
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three, hul 1 0 (by decide), hud 1,
     hvd 2]
   ring
 

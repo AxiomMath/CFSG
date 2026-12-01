@@ -872,7 +872,7 @@ theorem coprime_two_card_scalars_orthDerived [Nontrivial V] :
           ((z : ↥(orthDerived Q)) : V ≃ₗ[K] V) * ((z : ↥(orthDerived Q)) : V ≃ₗ[K] V) := by
         rw [pow_two]
         rfl
-      rw [e, LinearEquiv.mul_apply, hc, hc, smul_smul, ← pow_two]
+      rw [e, mul_apply_eq_comp, hc, hc, smul_smul, ← pow_two]
     rw [h2] at h1
     have h3 : (c ^ 2 - 1) • v = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     rcases smul_eq_zero.mp h3 with h4 | h4
@@ -922,7 +922,7 @@ theorem structAt_conj_orth (hQ : (polarBilin Q).Nondegenerate)
     apply Subtype.ext
     apply LinearEquiv.ext
     intro v
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hc, map_smul]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hc, map_smul]
   have hodd : Nat.Coprime 2 (Nat.card ρ.ker) := by
     rw [QuotientGroup.ker_mk']
     exact coprime_two_card_scalars_orthDerived
@@ -1146,12 +1146,12 @@ section GoodFixed
 
 theorem eq_bot_of_perfect_of_isSolvable {H : Type*} [Group H] [Group.IsSolvable H] {P : Subgroup H}
     (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  have hle : ∀ n, P ≤ derivedSeries H n := by
+  have hle : ∀ n, P ≤ Subgroup.derivedSeries H n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hP]
+      rw [Subgroup.derivedSeries_succ, ← hP]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable H).solvable
   exact le_bot_iff.mp (hn ▸ hle n)

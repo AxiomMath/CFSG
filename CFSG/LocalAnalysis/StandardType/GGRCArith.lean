@@ -70,7 +70,7 @@ private lemma l05nK3b_key {p n : ℕ} (hp3 : 3 ≤ p) (hn : 9 ≤ n) :
     8 * (p ^ n * ((p - 1) * 6 * (2 ^ n * n.factorial))) < p ^ (n * (n - 1) / 2) := by
   have hp0 : 0 < p := by omega
   refine Nat.le_induction (m := 9)
-    (P := fun n _ => 8 * (p ^ n * ((p - 1) * 6 * (2 ^ n * n.factorial))) <
+    (motive := fun n _ => 8 * (p ^ n * ((p - 1) * 6 * (2 ^ n * n.factorial))) <
       p ^ (n * (n - 1) / 2)) ?base ?step n hn
   · have hb : 8 * (6 * (2 ^ 9 * Nat.factorial 9)) < 3 ^ 26 := by norm_num
     have h9 : 9 * (9 - 1) / 2 = 36 := by norm_num

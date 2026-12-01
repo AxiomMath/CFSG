@@ -120,9 +120,9 @@ theorem eq_one_of_sq_eq_one_of_commute_of_conj_smul {K : Type*} [Field K] [CharP
   have hnn : n * n = 0 := by
     ext x
     have h : n (n x) = (x + x) - ((t : Module.End K W) x + (t : Module.End K W) x) := by
-      simp only [hn, LinearMap.sub_apply, Module.End.one_apply, map_sub, htt]
+      simp only [hn, LinearMap.sub_apply, one_apply_eq_self, map_sub, htt]
       abel
-    simp [Module.End.mul_apply, h, hxx]
+    simp [h, hxx]
   have hna : n * (a : Module.End K W) = (a : Module.End K W) * n := by
     simp only [hn, sub_mul, mul_sub, one_mul, mul_one, ht]
   have hn0 : n ≠ 0 := by
@@ -147,7 +147,7 @@ theorem eq_one_of_sq_eq_one_of_commute_of_conj_smul {K : Type*} [Field K] [CharP
     refine LinearMap.mem_range.mpr ⟨(a : Module.End K W) w, ?_⟩
     rw [← hw]
     have := congrArg (fun f : Module.End K W => f w) hna
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   obtain ⟨μ, hμ⟩ := hspan ⟨(a : Module.End K W) u, hAu⟩
   have hau : (a : Module.End K W) u = μ • u := by
     have := congrArg Subtype.val hμ
@@ -164,7 +164,7 @@ theorem eq_one_of_sq_eq_one_of_commute_of_conj_smul {K : Type*} [Field K] [CharP
     intro x c hx
     have h1 : G (A x) = ζ • A (G x) := by
       have := congrArg (fun f : Module.End K W => f x) hg
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [hx, map_smul] at h1
     calc A (G x) = (ζ ^ 2 * ζ) • A (G x) := by rw [hζ', one_smul]
       _ = ζ ^ 2 • (ζ • A (G x)) := (smul_smul _ _ _).symm

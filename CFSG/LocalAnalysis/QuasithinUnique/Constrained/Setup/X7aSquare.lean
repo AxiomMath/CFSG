@@ -225,8 +225,14 @@ omit [CharP k 2] in
 theorem surj2 (y : Fin 3 → k) : ∃ X ∈ (⊤ : Submodule k (Matrix (Fin 3) (Fin 3) k)),
     crossL3 k (pMap3 k X) = y := by
   refine ⟨!![0, y 2, y 1; 0, 0, y 0; 0, 0, 0], Submodule.mem_top, ?_⟩
+  have h : pMap3 k (!![0, y 2, y 1; 0, 0, y 0; 0, 0, 0] : Matrix (Fin 3) (Fin 3) k) =
+      !![0, y 2, y 1; y 2, 0, y 0; y 1, y 0, 0] := by
+    rw [pMap3_apply]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  rw [h]
   funext i
-  fin_cases i <;> simp [crossL3_apply, pMap3_apply]
+  fin_cases i <;> simp [crossL3_apply]
 
 end KerSurj
 

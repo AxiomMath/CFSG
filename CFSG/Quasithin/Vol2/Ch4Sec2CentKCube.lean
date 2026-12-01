@@ -40,7 +40,7 @@ private theorem det_eq_of_pow_three_eq_scalar {F : Type} [Field F]
   have hmonic : (Polynomial.X ^ 3 - Polynomial.C r : Polynomial F).Monic :=
     Polynomial.monic_X_pow_sub_C r (by norm_num)
   have hdeg : (Polynomial.X ^ 3 - Polynomial.C r : Polynomial F).natDegree = 3 :=
-    Polynomial.natDegree_X_pow_sub_C
+    Polynomial.natDegree_X_pow_sub_C r
   have hirr : Irreducible (Polynomial.X ^ 3 - Polynomial.C r : Polynomial F) :=
     Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp) hnot
   have halg : algebraMap F (Matrix (Fin 3) (Fin 3) F) r = Matrix.scalar (Fin 3) r := by

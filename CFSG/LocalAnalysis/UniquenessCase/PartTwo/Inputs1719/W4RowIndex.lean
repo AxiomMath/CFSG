@@ -28,7 +28,7 @@ theorem le_mParam_of_index_sq {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : 
   have hρm : ρ ≤ m := by
     have h2m : 2 * ρ ≤ m * 2 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 hle
     omega
-  rw [rkIdx, hm, padicValNat.prime_pow]
+  rw [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact hρm
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row

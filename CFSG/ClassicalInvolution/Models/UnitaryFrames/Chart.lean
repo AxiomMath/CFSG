@@ -293,7 +293,7 @@ theorem swap_mul_mul {F : Type*} [Field F] {t : F} (ht : t ≠ 0) (A : Matrix (F
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [swapConj, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct] <;>
-    (try field_simp)
+    field_simp
 
 theorem psi_conj_diag (hζ0 : ζ ≠ 0) (hζ : unitaryInvolution K p f ζ = -ζ) (h2 : (2 : K) ≠ 0)
     (hμ : unitaryInvolution K p f μ * μ = -1)

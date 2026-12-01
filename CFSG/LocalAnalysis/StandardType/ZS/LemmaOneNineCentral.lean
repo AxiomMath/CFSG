@@ -15,7 +15,7 @@ private theorem commute_of_finrank_eq_one {K : Type*} [Field K] {V : Type*}
   obtain ⟨a, ha, _⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one h (f : V →ₗ[K] V)
   obtain ⟨b, hb, _⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one h (g : V →ₗ[K] V)
   ext v
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   have hfa : f v = a • v := by
     have h := congrArg (fun (h : V →ₗ[K] V) => h v) ha
     simpa using h
@@ -23,7 +23,7 @@ private theorem commute_of_finrank_eq_one {K : Type*} [Field K] {V : Type*}
     have h := congrArg (fun (h : V →ₗ[K] V) => h v) hb
     simpa using h
   calc
-    (f * g) v = f (g v) := by rw [LinearEquiv.mul_apply]
+    (f * g) v = f (g v) := by rw [mul_apply_eq_comp]
     _ = f (b • v) := by rw [hgb]
     _ = b • f v := by rw [map_smul]
     _ = b • (a • v) := by rw [hfa]
@@ -33,7 +33,7 @@ private theorem commute_of_finrank_eq_one {K : Type*} [Field K] {V : Type*}
     _ = a • g v := by rw [hgb]
     _ = g (a • v) := by rw [map_smul]
     _ = g (f v) := by rw [hfa]
-    _ = (g * f) v := by rw [LinearEquiv.mul_apply]
+    _ = (g * f) v := by rw [mul_apply_eq_comp]
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
@@ -46,7 +46,7 @@ private theorem pow_apply_of_scalar_on_submodule
   | zero => intro v _; simp
   | succ n ih =>
       intro v hv
-      rw [pow_succ', LinearEquiv.mul_apply, ih v hv]
+      rw [pow_succ', mul_apply_eq_comp, ih v hv]
       rw [hzV _ (Submodule.smul_mem V (ζ ^ n) hv), smul_smul, ← pow_succ']
 
 private theorem pow_apply_of_fixed_on_submodule
@@ -58,7 +58,7 @@ private theorem pow_apply_of_fixed_on_submodule
   | zero => intro c _; simp
   | succ n ih =>
       intro c hc
-      rw [pow_succ', LinearEquiv.mul_apply, ih c hc, hzC c hc]
+      rw [pow_succ', mul_apply_eq_comp, ih c hc, hzC c hc]
 
 private theorem orderOf_eq_of_scalar_on_compl [Module.Finite (ZMod p) U]
     {V C : Submodule (ZMod p) U} (hV : V ⊔ C = ⊤) (hVne : V ≠ ⊥)
@@ -182,14 +182,14 @@ private theorem exists_homology_of_scalar [Module.Finite (ZMod p) U]
     exact Subgroup.mul_mem _ (smulOfUnit_mem_scalarHull X u⁻¹) (le_scalarHull X hz)
   have hgV : ∀ v ∈ V, g v = v := by
     intro v hv
-    simp only [g, LinearEquiv.mul_apply, LinearEquiv.smulOfUnit, hzV v hv]
+    simp only [g, mul_apply_eq_comp, LinearEquiv.smulOfUnit, hzV v hv]
     rw [DistribMulAction.toLinearEquiv_apply]
     rw [Units.smul_def]
     rw [smul_smul]
     rw [show ζ = (↑u : ZMod p) from rfl]
     rw [Units.inv_mul, one_smul]
   have hgy : g y = ζ⁻¹ • y := by
-    simp only [g, LinearEquiv.mul_apply, LinearEquiv.smulOfUnit, hzy]
+    simp only [g, mul_apply_eq_comp, LinearEquiv.smulOfUnit, hzy]
     rfl
   have hcompl : IsCompl V (Submodule.span (ZMod p) {y}) := by
     rw [← hCspan]

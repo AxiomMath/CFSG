@@ -683,21 +683,21 @@ private theorem sylow_centralizer_card_eq_prime_of_not_alternating
         exact hCdiv)
     have hCpos : 0 < Nat.card C := Nat.card_pos
     interval_cases hCeq : Nat.card C
-    all_goals try norm_num [hCeq] at hCdiv
-    all_goals try norm_num [hCeq] at hpdivC
-    all_goals try norm_num [hCeq] at hnotTwo
-    all_goals try norm_num [hCeq] at hnotThree
-    all_goals norm_num [hCeq]
+    all_goals norm_num [hCeq] at hCdiv
+    all_goals norm_num [hCeq] at hpdivC
+    all_goals norm_num [hCeq] at hnotTwo
+    all_goals norm_num [hCeq] at hnotThree
+    norm_num [hCeq]
   · have hCle : Nat.card C ≤ 26 :=
       Nat.le_of_dvd (by norm_num) (by
         norm_num at hCdiv ⊢
         exact hCdiv)
     have hCpos : 0 < Nat.card C := Nat.card_pos
     interval_cases hCeq : Nat.card C
-    all_goals try norm_num [hCeq] at hCdiv
-    all_goals try norm_num [hCeq] at hpdivC
-    all_goals try norm_num [hCeq] at hnotTwo
-    all_goals norm_num [hCeq]
+    all_goals norm_num [hCeq] at hCdiv
+    all_goals norm_num [hCeq] at hpdivC
+    all_goals norm_num [hCeq] at hnotTwo
+    norm_num [hCeq]
 
 theorem sylow_normalizer_constraints_of_not_alternating
     (X : Type) [Fintype X] [DecidableEq X]
@@ -808,8 +808,8 @@ private theorem sylow_eleven_normalizer_le_centralizer_of_factor_seventy_two
   rw [hPcard] at heq
   have hdOne : d = 1 := by
     interval_cases d
-    all_goals try norm_num at hconstraints
-    all_goals try norm_num at heq
+    all_goals norm_num at hconstraints
+    all_goals norm_num at heq
     all_goals omega
   exact Subgroup.relIndex_eq_one.mp hdOne
 
@@ -1097,9 +1097,9 @@ private theorem sylow_seven_normalizer_le_centralizer_of_factor_sixty_or_one_for
     have hCcases :
         Nat.card C = 7 ∨ Nat.card C = 14 := by
       interval_cases hCeq : Nat.card C
-      all_goals try norm_num [hCeq] at hCdiv98
-      all_goals try norm_num [hCeq] at h7divC
-      all_goals try norm_num [hCeq] at hCdivP
+      all_goals norm_num [hCeq] at hCdiv98
+      all_goals norm_num [hCeq] at h7divC
+      all_goals norm_num [hCeq] at hCdivP
       all_goals norm_num [hCeq]
     have hAutCard : Nat.card (MulAut S) = 6 := by
       rw [IsCyclic.card_mulAut S, hScard,
@@ -1157,8 +1157,8 @@ private theorem sylow_seven_normalizer_le_centralizer_of_factor_sixty_or_one_for
       all_goals
         interval_cases C.relIndex
           (Subgroup.normalizer (S : Set P))
-      all_goals try norm_num at hrDvd
-      all_goals try norm_num at hCindex
+      all_goals norm_num at hrDvd
+      all_goals norm_num at hCindex
       all_goals omega
     exact Subgroup.relIndex_eq_one.mp hrone
 

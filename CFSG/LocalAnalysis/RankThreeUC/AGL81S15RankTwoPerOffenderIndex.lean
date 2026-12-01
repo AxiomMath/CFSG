@@ -38,7 +38,7 @@ private theorem mem_innerPart_or_exists_semilinear {G : Type} [Group G] {V : Typ
     intro v _
     have hmul : ρ g * ρ g = 1 := by
       rw [← map_mul, hA2 g hg, map_one]
-    simpa [Module.End.mul_apply] using congrArg (fun e => e v) hmul
+    simpa [mul_apply_eq_comp] using congrArg (fun e => e v) hmul
   obtain ⟨T, σ, hTπ, hT2, hTsmul⟩ := N.exists_semilinear_psi hS hgN hgN' (hAI g hg) hg2
   have hσ2 : σ * σ = 1 := by
     let u₀ : Fin r → F := fun _ => 1
@@ -135,7 +135,7 @@ private theorem mul_mem_innerPart_of_not_mem {G : Type} [Group G] {V : Type}
     intro v _
     have hmul : ρ (a * b) * ρ (a * b) = 1 := by
       rw [← map_mul, hpair, map_one]
-    simpa [Module.End.mul_apply] using congrArg (fun e => e v) hmul
+    simpa [mul_apply_eq_comp] using congrArg (fun e => e v) hmul
   have hTπ : ∀ v : ↥N.I, N.π ⟨ρ (a * b) v, hgI v v.2⟩ = (Tb.trans Ta) (N.π v) := by
     intro v
     have hv : ρ (a * b) v = ρ a (ρ b v) := by rw [map_mul]; rfl

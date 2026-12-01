@@ -49,7 +49,7 @@ theorem ordProj_five_pow_four_mul_sub_one {q n : ℕ} (hq : 2 ≤ q) (hQ : 5 ∣
     ordProj[5] (q ^ (4 * n) - 1) = ordProj[5] (q ^ 4 - 1) * ordProj[5] n := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hQ1 : 1 < q ^ 4 := Nat.one_lt_pow (by norm_num) (by omega)
-  have hlift := padicValNat.pow_sub_pow (x := q ^ 4) (y := 1) (p := 5) (by decide : Odd 5)
+  have hlift := Nat.multiplicity_pow_sub_pow (x := q ^ 4) (y := 1) (p := 5) (by decide : Odd 5)
     hQ1 hQ hQ5 hn
   rw [one_pow, ← pow_mul] at hlift
   rw [Nat.factorization_def (q ^ (4 * n) - 1) (by norm_num : Nat.Prime 5),

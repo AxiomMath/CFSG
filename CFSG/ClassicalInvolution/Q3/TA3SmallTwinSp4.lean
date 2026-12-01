@@ -72,7 +72,7 @@ theorem sp4_frame (h2 : (2 : F) ≠ 0) :
     rw [← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk, one_mul, mul_one, one_mul, mul_one]
   cent₂ := by
     rintro _ ⟨h, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, T1_eq_blkSL]
+    rw [Subgroup.mem_centralizer_singleton_iff, T1_eq_blkSL, commute_iff_eq]
     simp only [MonoidHom.coe_comp, Function.comp_apply, MonoidHom.inr_apply]
     rw [← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk, negOneSL_comm]
   norm₂ := by

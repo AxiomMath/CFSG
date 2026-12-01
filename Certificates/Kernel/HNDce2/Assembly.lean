@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.HNDce2.RelsGlue
+public import Certificates.Kernel.HNDce2.ChainGlue
 public import Certificates.Kernel.HNDce2.Fold0
 public import Certificates.Kernel.HNDce2.Fold1
 public import Certificates.Kernel.HNDce2.Chain
@@ -305,13 +306,16 @@ noncomputable def hnS0 : Subgroup hnPR where
 
 theorem mem_hnS0 {q : hnPR} : q ∈ hnS0 ↔ hnPt q 0 = 0 := Iff.rfl
 
+/-- `hnPR` is finite, from the chain certificate `card_hnPR_le_tf`. -/
+instance instFiniteHnPR : Finite hnPR := card_hnPR_le_tf.1
+
 section Card
 
-variable [Finite hnPR] (hQ : Nat.card hnPR ≤ 177408000)
+variable (hQ : Nat.card hnPR ≤ 177408000)
 
 include hQ
 
-omit [Finite hnPR] hQ in
+omit hQ in
 theorem stab_k {k : ℕ} (hk : k < 9) : chainB F 1408 (getLL CW k) (getLL CB k) (getLL CS k)
     (getLL CT k) (gRegs INVM RW (CFSG.KC.LaneChain.getL CG k))
     (CFSG.KC.LaneChain.getN hnCN k) = true := by
@@ -368,7 +372,7 @@ theorem hone : ∀ w : List ℕ, (∀ c ∈ w, c < 12) →
     rw [hnPt_evalWord w hw (base_ok.1 i hi)]
     exact hfix i hi), map_one]
 
-omit [Finite hnPR] hQ in
+omit hQ in
 theorem orbit_zero {p : ℕ} (hp : p < 1408) : ∃ q : hnPR, hnPt q 0 = p := by
   obtain ⟨f, -, -, -, -, g, -, he⟩ := cover_pt (k := 0) (by norm_num) hp
   exact ⟨_, he.symm⟩
@@ -397,7 +401,7 @@ theorem card_hnS0_le : Nat.card hnS0 ≤ 126000 := by
   have h3 := Nat.mul_le_mul (Nat.succ_le_of_lt (not_le.1 h)) h1
   omega
 
-omit [Finite hnPR] hQ in
+omit hQ in
 theorem hnK1_le :hnK 1 ≤ hnS0 := by
   rw [hnK, Subgroup.closure_le]
   rintro _ ⟨c, hc, rfl⟩
@@ -427,7 +431,7 @@ theorem hnXP_mem_TP {c : ℕ} (hc : c < 4) : hnXP c ∈ hnTP := by
   · exact hm
   · exact hnTP.inv_mem hm
 
-theorem pi_S0_le [Finite hnPR] (hQ : Nat.card hnPR ≤ 177408000) {q : hnPR} (hq : q ∈ hnS0) :
+theorem pi_S0_le (hQ : Nat.card hnPR ≤ 177408000) {q : hnPR} (hq : q ∈ hnS0) :
     hnPi q ∈ hnTP := by
   rw [← hnS0_eq hQ] at hq
   have : (hnK 1).map hnPi ≤ hnTP := by
@@ -554,7 +558,7 @@ theorem hlenR : ∀ r < 498, CFSG.KC.TwDce.wLen (RW r) < 2 ^ 16 ∧ CFSG.KC.TwDc
 
 section Index
 
-variable [Finite hnPR] (hQ : Nat.card hnPR ≤ 177408000)
+variable (hQ : Nat.card hnPR ≤ 177408000)
 
 include hQ
 
@@ -572,7 +576,7 @@ theorem relIndex_map_hnPi_le(P : Subgroup hnPR) : (P.map hnPi).relIndex hnPi.ran
   exact Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
     (Subgroup.index_dvd_of_le le_sup_left)
 
-omit [Finite hnPR] hQ in
+omit hQ in
 theorem cn_pos :∀ k < 9, 0 < CFSG.KC.LaneChain.getN hnCN k := by decide
 
 theorem idx_le (i : Fin 9) :

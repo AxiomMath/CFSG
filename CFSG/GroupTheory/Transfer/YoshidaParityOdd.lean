@@ -109,7 +109,7 @@ theorem exists_isConj_mem_of_odd_index {t : G} (ht : t ^ 2 = 1)
   have hex : ∃ ω, Odd (f ω) := by
     by_contra hcon
     push Not at hcon
-    have hev : ∀ ω ∈ Finset.univ, Even (f ω) := fun ω _ => Nat.not_odd_iff_even.mp (hcon ω)
+    have hev : ∀ ω ∈ Finset.univ, Even (f ω) := fun ω _ => hcon ω
     have : Even (∑ ω, f ω) := Finset.even_sum _ hev
     rw [← hsum'] at this
     exact (Nat.not_even_iff_odd.mpr hoddF) this

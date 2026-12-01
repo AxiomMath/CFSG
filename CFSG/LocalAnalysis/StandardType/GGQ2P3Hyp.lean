@@ -126,7 +126,7 @@ theorem ggQ2_p3_of_linPm {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x 
   have hmem : (ggLin (p := 3) M.model (ρ'⁻¹ * ggConjAut Bs hg)) M.xV ∈
       Submodule.span (ZMod 3) {M.xV} := by
     have h1 : (ggLin (p := 3) M.model (ρ'⁻¹ * ggConjAut Bs hg)) M.xV = ε • M.xV := by
-      rw [map_mul, LinearEquiv.mul_apply, hεr', map_smul, map_inv]
+      rw [map_mul, mul_apply_eq_comp, hεr', map_smul, map_inv]
       simp
     rw [h1]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -668,7 +668,7 @@ theorem ggQ2_A5ShapeC_not_stab {G : Type} [Group G] [Finite G] {Bs L : Subgroup 
       exact hfixrefl t htA htR
     · simp
     · intro a b _ _ ha hb
-      rw [LinearEquiv.mul_apply, hb, ha]
+      rw [mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       have h := congrArg (fun v => a⁻¹ v) ha
       simpa using h.symm

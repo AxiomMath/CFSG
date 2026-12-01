@@ -137,7 +137,7 @@ theorem testBit_rowMul (k a : ℕ) (B : Array ℕ) (j : ℕ) :
 theorem toMat_bmul (n k m : ℕ) (A B : Array ℕ) :
     toMat n m (bmul n k A B) = toMat n k A * toMat k m B := by
   ext i j
-  rw [toMat_apply, bmul, getD_ofFn, testBit_rowMul, bz_xorFold, mul_apply]
+  rw [toMat_apply, bmul, getD_ofFn, testBit_rowMul, bz_xorFold, Matrix.mul_apply]
   simp only [bz_and, toMat_apply]
 
 @[expose] def bxor (n : ℕ) (A B : Array ℕ) : Array ℕ :=
@@ -178,7 +178,7 @@ theorem toVec_bmulVec (n m : ℕ) (A : Array ℕ) (v : ℕ) :
 theorem toMat_eq_one_of_bIsId {n : ℕ} {X : Array ℕ} (h : bIsId n X = true) : toMat n n X = 1 := by
   ext i j
   simp only [bIsId, List.all_eq_true, List.mem_range, beq_iff_eq] at h
-  rw [toMat_apply, h i i.isLt j j.isLt, one_apply]
+  rw [toMat_apply, h i i.isLt j j.isLt, Matrix.one_apply]
   by_cases hij : i = j
   · simp [hij]
   · simp [hij, Fin.val_ne_of_ne hij]

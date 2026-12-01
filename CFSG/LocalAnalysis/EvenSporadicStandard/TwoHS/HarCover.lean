@@ -14,6 +14,11 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Recognition.HSMultiplier CFSG.LieType.Multipliers CFSG.Blueprint
   CFSG.Blueprint.NativeSporadic
 
+/-- The group `hsP` is simple.  This is a global instance (rather than a local hypothesis) so that
+declarations may rely on it without assuming a concrete instance. -/
+instance instIsSimpleGroupHsP : IsSimpleGroup ↥hsP :=
+  isSimpleGroup_of_mulEquiv_perm CFSG.Sporadic.HS.fam_hs_simplicity.2.2 hsPermEquiv
+
 structure CoverMaps (E : Type) [Group E] where
   g : Fin 6 → E
   ρ : E →* Equiv.Perm (Fin 11200)
@@ -171,7 +176,7 @@ theorem CoverMaps.pi_tE : M.π M.tE = 1 := by
 
 theorem CoverMaps.tE_mem_center : M.tE ∈ center E := (M.π_ker _).1 M.pi_tE
 
-theorem CoverMaps.rho_injective [IsSimpleGroup ↥hsP] (hperf : Group.IsPerfect E)
+theorem CoverMaps.rho_injective (hperf : Group.IsPerfect E)
     (hZ : Nat.card (center E) = 2) : Function.Injective M.ρ := by
   rw [injective_iff_map_eq_one]
   intro x hx
@@ -231,8 +236,7 @@ theorem card_eq_of_double_cover {E : Type} [Group E] (hZ : Nat.card (center E) =
   rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.HS.card_HS, hZ] at h1
   omega
 
-theorem isSimpleGroup_hsP : IsSimpleGroup ↥hsP :=
-  isSimpleGroup_of_mulEquiv_perm CFSG.Sporadic.HS.fam_hs_simplicity.2.2 hsPermEquiv
+theorem isSimpleGroup_hsP : IsSimpleGroup ↥hsP := instIsSimpleGroupHsP
 
 theorem exists_coverMaps {E : Type} [Group E] [Finite E] (hperf : Group.IsPerfect E)
     (hZ : Nat.card (center E) = 2) (hq : IsSporadic (E ⧸ center E) .HS) :

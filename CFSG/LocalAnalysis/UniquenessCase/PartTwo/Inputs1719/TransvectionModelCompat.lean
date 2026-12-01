@@ -167,7 +167,7 @@ private theorem not_inner_of_irreducible {W : Type} [AddCommGroup W] [Module (ZM
     intro h hh v
     have := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) W =>
       (g : W →ₗ[ZMod 2] W) v) (hcentral h hh)
-    simpa only [← Units.val_mul, ← Module.End.mul_apply] using this
+    simpa only [← Units.val_mul, ← mul_apply_eq_comp] using this
   have hne : commutatorSpace t ≠ ⊥ := by
     have hrank := hmodel.2.1.2
     intro hbot
@@ -191,7 +191,7 @@ private theorem not_inner_of_irreducible {W : Type} [AddCommGroup W] [Module (ZM
         W →ₗ[ZMod 2] W) w = w := by
       rw [inv_mul_cancel]
       rfl
-    rw [Units.val_mul, Module.End.mul_apply, h0, map_zero] at hcc
+    rw [Units.val_mul, mul_apply_eq_comp, h0, map_zero] at hcc
     exact hw0 hcc.symm
   obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (hspan ▸ hcw_mem)
   have hk1 : k = 1 := by

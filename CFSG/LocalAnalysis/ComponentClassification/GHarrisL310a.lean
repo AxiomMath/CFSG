@@ -132,7 +132,7 @@ theorem aZ_decode {g : G} (hgu : g⁻¹ * D.a * g = D.z)
     intro s hs
     refine hgC _ (mem_inf.mpr ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr ?_⟩)
     rw [hsrc] at hs
-    rw [← map_mul, ← map_mul, hs]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hs]
   have egood : Fus.aZ.good = Fus.goodAZ := rfl
   rw [egood] at hgood
   have hgood' := hgood
@@ -206,7 +206,7 @@ theorem aA34_decode {g : G} (hgu : g⁻¹ * D.a * g = D.a3a4)
     intro s hs
     refine (mem_inf.mp (hgC _ (mem_inf.mpr ⟨D.toG_mem s, mem_centralizer_singleton_iff.mpr ?_⟩))).1
     rw [hsrc] at hs
-    rw [← map_mul, ← map_mul, hs]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hs]
   have egood : Fus.aA34.good = Fus.goodA34 := rfl
   rw [egood] at hgood
   have hgood' := hgood

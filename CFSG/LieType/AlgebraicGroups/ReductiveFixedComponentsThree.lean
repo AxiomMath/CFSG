@@ -134,7 +134,7 @@ public import TauCeti.Algebra.AlgebraicGroup.FiniteType.CommHopfAlgCat
 public import TauCeti.Algebra.AlgebraicGroup.FiniteType.Product
 public import TauCeti.Algebra.AlgebraicGroup.Hopf.Conjugation
 public import TauCeti.Algebra.AlgebraicGroup.Hopf.Map
-public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Central
+public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Central.Basic
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Cotangent
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Basic
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Naturality
@@ -252,29 +252,29 @@ theorem semisimple_derivedCoordinate
 theorem isCocomm_connectedCenter (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) :
     Coalgebra.IsCocomm k (connectedCenter M) := by
   let f : TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj →ₐc[k] connectedCenter M :=
-    (TauCeti.CommHopfAlgCat.mkQuotient
+    (CommHopfAlgCat.mkQuotient
         (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)
         (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
           (H := TauCeti.FiniteTypeCommHopfAlgCat.of k
             (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)))).hom.comp
-      (TauCeti.CommHopfAlgCat.mkQuotient
+      (CommHopfAlgCat.mkQuotient
         (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj)
         (TauCeti.HopfIdeal.reduction k
           (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj))).hom
   have hf : Function.Surjective f :=
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective
+    (CommHopfAlgCat.mkQuotient_surjective
       (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)
       (TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k)
         (H := TauCeti.FiniteTypeCommHopfAlgCat.of k
           (TauCeti.CommHopfAlgCat.reducedCenterCoordinateHopfAlgebra M.obj)))).comp
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective
+      (CommHopfAlgCat.mkQuotient_surjective
         (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj)
         (TauCeti.HopfIdeal.reduction k
           (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj)))
   have hf' : Function.Surjective
       (f : TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra M.obj →ₗc[k] connectedCenter M) :=
     fun y => hf y
-  exact CoalgHom.isCocomm_of_surjective _ hf'
+  exact TauCeti.Coalgebra.IsCocomm.of_surjective f hf'
 
 theorem multiplicativeType_connectedCenter
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -350,7 +350,7 @@ theorem isCentral_kernel_multiplication
       (TauCeti.CommHopfAlgCat.isCentral_centerDefiningIdeal M.obj)
       (connectedCenterCoordinateMap_kills_centerDefiningIdeal M))
     (connectedCenterCoordinateMap_surjective M)
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective M.obj _)
+    (CommHopfAlgCat.mkQuotient_surjective M.obj _)
 
 theorem moduleFinite_kernel_multiplication
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -369,7 +369,7 @@ theorem moduleFinite_kernel_multiplication
       (TauCeti.CommHopfAlgCat.isCentral_centerDefiningIdeal M.obj)
       (connectedCenterCoordinateMap_kills_centerDefiningIdeal M))
     (connectedCenterCoordinateMap_surjective M)
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective M.obj _)
+    (CommHopfAlgCat.mkQuotient_surjective M.obj _)
     (semisimple_derivedCoordinate M hM)
 
 theorem injective_multiplication
@@ -395,8 +395,8 @@ theorem injective_multiplication
       (connectedCenterCoordinateMap_kills_centerDefiningIdeal M))
     (CommAlgCat.of k k) (P.symm (z, d))
   rw [MulEquiv.apply_symm_apply] at hpoint
-  change TauCeti.AlgHom.mapDomain (multiplication M hM).hom (P.symm (z, d)) = _ at hpoint
-  rw [← hpoint, TauCeti.AlgHom.mapDomain_apply_apply, ha, map_zero]
+  change BialgHom.mapDomain (multiplication M hM).hom (P.symm (z, d)) = _ at hpoint
+  rw [← hpoint, BialgHom.mapDomain_apply_apply, ha, map_zero]
 
 theorem faithfullyFlat_multiplication
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
@@ -467,7 +467,7 @@ theorem subsingleton_connectedCenter_of_semisimple
     S.property.reductive).smooth
   let : IsReduced T := TauCeti.isReduced_of_smooth k _
   let : ConnectedSpace (PrimeSpectrum T) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k T.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (H := T.obj)
       (CanonicalReductive.reductive_connectedCenter S.obj S.property.reductive).geometricallyConnected
   have hconst : ∀ a : T, a = algebraMap k T (Bialgebra.counitAlgHom k T a) := by
     intro a
@@ -481,7 +481,7 @@ theorem subsingleton_connectedCenter_of_semisimple
 
 theorem derivedCoordinateMap_surjective_points_of_generation_semisimple
     (S : TauCeti.SemisimpleCommHopfAlgCat.{u} k) :
-    Function.Surjective (TauCeti.AlgHom.mapDomain (A := k)
+    Function.Surjective (BialgHom.mapDomain (A := k)
       (CanonicalReductive.derivedCoordinateMap S.obj)) := by
   let T := CanonicalReductive.connectedCenter S.obj
   let D := CanonicalReductive.derivedCoordinate S.obj
@@ -516,13 +516,13 @@ theorem derivedCoordinateMap_surjective_points_of_generation_semisimple
       (CanonicalReductive.connectedCenterCoordinateMap_kills_centerDefiningIdeal S.obj))
     (CommAlgCat.of k k) y
   have ht : (P y).1 = 1 := Subsingleton.elim _ _
-  change TauCeti.AlgHom.mapDomain (CanonicalReductive.derivedCoordinateMap S.obj) (P y).2 = x
-  change TauCeti.AlgHom.mapDomain (CanonicalReductive.multiplication S.obj S.property.reductive).hom
+  change BialgHom.mapDomain (CanonicalReductive.derivedCoordinateMap S.obj) (P y).2 = x
+  change BialgHom.mapDomain (CanonicalReductive.multiplication S.obj S.property.reductive).hom
     y = x at hy
-  change TauCeti.AlgHom.mapDomain (CanonicalReductive.multiplication S.obj S.property.reductive).hom
+  change BialgHom.mapDomain (CanonicalReductive.multiplication S.obj S.property.reductive).hom
     y = _ at hpoint
-  have hp : TauCeti.AlgHom.mapDomain (CanonicalReductive.multiplication S.obj S.property.reductive).hom y =
-      TauCeti.AlgHom.mapDomain (CanonicalReductive.derivedCoordinateMap S.obj) (P y).2 := by
+  have hp : BialgHom.mapDomain (CanonicalReductive.multiplication S.obj S.property.reductive).hom y =
+      BialgHom.mapDomain (CanonicalReductive.derivedCoordinateMap S.obj) (P y).2 := by
     simpa only [P, ht, map_one, one_mul] using hpoint
   exact hp.symm.trans hy
 
@@ -539,9 +539,9 @@ theorem derivedDefiningIdeal_eq_bot_of_generation_semisimple
     intro p
     obtain ⟨d, hd⟩ := derivedCoordinateMap_surjective_points_of_generation_semisimple S (toConv p)
     have hzero : CanonicalReductive.derivedCoordinateMap S.obj a = 0 :=
-      (TauCeti.CommHopfAlgCat.mkQuotient_eq_zero_iff S.obj.obj _ a).2 ha
+      (CommHopfAlgCat.mkQuotient_eq_zero_iff S.obj.obj _ a).2 ha
     have h := congrArg (fun p => p.ofConv a) hd
-    simpa only [TauCeti.AlgHom.mapDomain_apply_apply, hzero, map_zero, ofConv_toConv] using h.symm
+    simpa only [BialgHom.mapDomain_apply_apply, hzero, map_zero, ofConv_toConv] using h.symm
   · intro ha
     rw [ha]
     exact (TauCeti.CommHopfAlgCat.derivedDefiningIdeal (R := k) S.obj).toIdeal.zero_mem
@@ -566,7 +566,7 @@ theorem isCentralPoint_of_mapDomain_of_isCentralIsogeny_semisimple
     (q : D.obj ⟶ S.obj.obj) (hq : TauCeti.CommHopfAlgCat.IsCentralIsogeny q)
     {A : CommAlgCat.{u} k}
     (z : TauCeti.HopfAlgebra.points (R := k) (H := S.obj) A)
-    (hz : TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain q.hom z)) :
+    (hz : TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain q.hom z)) :
     TauCeti.HopfAlgebra.IsCentralPoint z := by
   apply isCentralPoint_of_mapDomain_of_isCentralIsogeny_of_separating_commutator D S.obj q hq _ z hz
   intro a ha
@@ -583,13 +583,14 @@ theorem isCentralIsogeny_comp_semisimple
   refine ⟨hi.finite, hi.faithfullyFlat, ?_⟩
   apply (TauCeti.CommHopfAlgCat.isCentral_iff_forall_isCentralPoint _ _).2
   intro A z hz
-  have hqfz : TauCeti.AlgHom.mapDomain q.hom (TauCeti.AlgHom.mapDomain f.hom z) = 1 := by
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp]
+  have hqfz : BialgHom.mapDomain q.hom (BialgHom.mapDomain f.hom z) = 1 := by
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, BialgHom.mapDomain_apply]
     exact (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff (q ≫ f) A z).2 hz
-  have hzc : TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain f.hom z) :=
+  have hzc : TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain f.hom z) :=
     TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup
       S.obj.obj (TauCeti.CommHopfAlgCat.kernelHopfIdeal q) hq.isCentral_kernelHopfIdeal A
-        ((TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff q A _).1 hqfz)
+        ((TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff q A _).1
+          (by simpa only [BialgHom.mapDomain_apply] using hqfz))
   exact isCentralPoint_of_mapDomain_of_isCentralIsogeny_semisimple S.obj X f hf z hzc
 
 omit [IsAlgClosed k] in
@@ -602,11 +603,11 @@ theorem kernelDimension_le_finrank_center
   have hle : TauCeti.CommHopfAlgCat.centerDefiningIdeal S.obj.obj ≤
       TauCeti.CommHopfAlgCat.kernelHopfIdeal q :=
     (TauCeti.CommHopfAlgCat.centerDefiningIdeal_le_iff S.obj.obj _).2 hq.isCentral_kernelHopfIdeal
-  let j := TauCeti.CommHopfAlgCat.quotientMapOfLe S.obj.obj hle
+  let j := CommHopfAlgCat.quotientMapOfLe S.obj.obj hle
   let : Module.Finite k (TauCeti.CommHopfAlgCat.centerCoordinateHopfAlgebra S.obj.obj) :=
     S.property.moduleFinite_centerCoordinate
   exact LinearMap.finrank_le_finrank_of_surjective (f := j.hom.toLinearMap)
-    (TauCeti.CommHopfAlgCat.quotientMapOfLe_surjective S.obj.obj hle)
+    (CommHopfAlgCat.quotientMapOfLe_surjective S.obj.obj hle)
 
 theorem simplyConnected_of_moduleFinite
     (D : TauCeti.SemisimpleCommHopfAlgCat.{u} k) [Module.Finite k D.obj] :
@@ -621,7 +622,7 @@ theorem simplyConnected_of_moduleFinite
   let : Algebra.Smooth k S.obj := S.property.smooth
   let : IsReduced S.obj := TauCeti.isReduced_of_smooth k _
   let : ConnectedSpace (PrimeSpectrum S.obj) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k S.obj.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (H := S.obj.obj)
       S.property.geometricallyConnected
   have hfs : Function.Surjective f.hom := by
     intro x
@@ -694,17 +695,19 @@ theorem isCentral_kernel_multiplicationCover
   let : IsReduced S := TauCeti.isReduced_of_smooth k _
   apply (TauCeti.CommHopfAlgCat.isCentral_iff_forall_isCentralPoint _ _).2
   intro A y hy
-  have hyle : TauCeti.AlgHom.mapDomain
-      (CanonicalReductive.multiplicationCover M hM C).hom y = 1 :=
-    (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff _ A y).2 hy
-  let u := TauCeti.AlgHom.mapDomain Q.hom y
+  have hyle : BialgHom.mapDomain
+      (CanonicalReductive.multiplicationCover M hM C).hom y = 1 := by
+    rw [BialgHom.mapDomain_apply]
+    exact (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff _ A y).2 hy
+  let u := BialgHom.mapDomain Q.hom y
   have hu : u ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup
       (TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T D).obj
       (TauCeti.CommHopfAlgCat.kernelHopfIdeal (CanonicalReductive.multiplication M hM)) A := by
     apply (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff _ A u).1
-    change TauCeti.AlgHom.mapDomain (CanonicalReductive.multiplication M hM).hom
-      (TauCeti.AlgHom.mapDomain Q.hom y) = 1
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp]
+    rw [← BialgHom.mapDomain_apply]
+    change BialgHom.mapDomain (CanonicalReductive.multiplication M hM).hom
+      (BialgHom.mapDomain Q.hom y) = 1
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp]
     exact hyle
   have huc : TauCeti.HopfAlgebra.IsCentralPoint u :=
     TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup _ _
@@ -715,7 +718,7 @@ theorem isCentral_kernel_multiplicationCover
       CentralProduct.isCentralPoint_snd_of_product T D u huc
   have hpair := pointsMulEquiv_mapDomain_lTensor T D S C.coordinateMap A y
   have hsimage : TauCeti.HopfAlgebra.IsCentralPoint
-      (TauCeti.AlgHom.mapDomain C.coordinateMap.hom
+      (BialgHom.mapDomain C.coordinateMap.hom
         (TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T S y).2) := by
     have hp := congrArg Prod.snd hpair
     change (TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T D u).2 = _ at hp
@@ -786,7 +789,7 @@ theorem exists_equivariantReductiveCoverThree
   let : Algebra.Smooth k C.source.obj := C.source.property.smooth
   let : IsReduced C.source.obj := TauCeti.isReduced_of_smooth k _
   let : ConnectedSpace (PrimeSpectrum C.source.obj) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k C.source.obj.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (H := C.source.obj.obj)
       C.source.property.geometricallyConnected
   have hβcube := cube_eq_id_of_lift_of_isogeny D.obj C.source.obj C.coordinateMap
     C.isCentralIsogeny.isIsogeny σD β (CanonicalReductive.derivedCoordinateEnd_cube M σM hM) hβ

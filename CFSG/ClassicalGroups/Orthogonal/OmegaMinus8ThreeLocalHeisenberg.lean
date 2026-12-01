@@ -41,10 +41,10 @@ theorem polar_heisPsi_left (x y : V) :
 theorem heisPsi_map_apply (h : HeisData Q g e d) (x : V) :
     heisPsi Q g e d (g x) = g (heisPsi Q g e d x) := by
   have hge : g ((g ^ 2) e) = e := by
-    rw [← LinearEquiv.mul_apply, ← pow_succ', h.pow_three]
+    rw [← mul_apply_eq_comp, ← pow_succ', h.pow_three]
     rfl
   have hgd : g ((g ^ 2) d) = d := by
-    rw [← LinearEquiv.mul_apply, ← pow_succ', h.pow_three]
+    rw [← mul_apply_eq_comp, ← pow_succ', h.pow_three]
     rfl
   have h1 : skewPair Q e d (g x) = g (skewPair Q ((g ^ 2) e) ((g ^ 2) d) x) := by
     conv_lhs => rw [← hge, ← hgd]
@@ -54,12 +54,12 @@ theorem heisPsi_map_apply (h : HeisData Q g e d) (x : V) :
   have h3 : skewPair Q ((g ^ 2) e) ((g ^ 2) d) (g x) =
       g (skewPair Q (g e) (g d) x) := by
     have h2e : (g ^ 2) e = g (g e) := by
-      rw [pow_two, LinearEquiv.mul_apply]
+      rw [pow_two, mul_apply_eq_comp]
     have h2d : (g ^ 2) d = g (g d) := by
-      rw [pow_two, LinearEquiv.mul_apply]
+      rw [pow_two, mul_apply_eq_comp]
     rw [h2e, h2d, skewPair_map_apply h.mem]
   simp only [heisPsi, Fin.sum_univ_three, LinearMap.add_apply, Fin.val_zero, Fin.val_one,
-    Fin.val_two, pow_zero, pow_one, LinearEquiv.coe_one, id_eq]
+    Fin.val_two, pow_zero, pow_one, FunLike.coe_one_eq_id, id_eq]
   rw [h1, h2, h3, map_add, map_add]
   abel
 
@@ -75,19 +75,19 @@ private theorem heisPsi_orbit_d_zero (h : HeisData Q g e d) :
     have hs : (Q d) • (e + g e + (g ^ 2) e) = 0 := by rw [h.sum_e, smul_zero]
     rw [heisPsi_apply]
     simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq]
+      FunLike.coe_one_eq_id, id_eq]
     rw [show polar Q d e = 0 by rw [polar_comm]; exact h.orth_ed 0 0,
       show polar Q d (g e) = 0 by rw [polar_comm]; simpa using h.orth_ed 1 0,
       show polar Q d ((g ^ 2) e) = 0 by rw [polar_comm]; simpa using h.orth_ed 2 0]
     have hdd0 : polar Q d d = (2 : K) * Q d := by simp
     have hdd1 : polar Q d (g d) = (-1 : K) * Q d := by
       have h' := h.orth_dd 0 1
-      simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, LinearEquiv.coe_one, id_eq] at h'
+      simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, FunLike.coe_one_eq_id, id_eq] at h'
       rw [ite_eq_right (show (0 : Fin 3) ≠ 1 by decide)] at h'
       simpa using h'
     have hdd2 : polar Q d ((g ^ 2) d) = (-1 : K) * Q d := by
       have h' := h.orth_dd 0 2
-      simp only [Fin.val_zero, Fin.val_two, pow_zero, LinearEquiv.coe_one, id_eq] at h'
+      simp only [Fin.val_zero, Fin.val_two, pow_zero, FunLike.coe_one_eq_id, id_eq] at h'
       rw [ite_eq_right (show (0 : Fin 3) ≠ 2 by decide)] at h'
       simpa using h'
     rw [hdd0, hdd1, hdd2]
@@ -99,14 +99,14 @@ private theorem heisPsi_orbit_d_one (h : HeisData Q g e d) :
     have hs : (Q d) • (e + g e + (g ^ 2) e) = 0 := by rw [h.sum_e, smul_zero]
     rw [heisPsi_apply]
     simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq]
+      FunLike.coe_one_eq_id, id_eq]
     rw [show polar Q (g d) e = 0 by rw [polar_comm]; exact h.orth_ed 0 1,
       show polar Q (g d) (g e) = 0 by rw [polar_comm]; simpa using h.orth_ed 1 1,
       show polar Q (g d) ((g ^ 2) e) = 0 by rw [polar_comm]; simpa using h.orth_ed 2 1]
     have hdd0 : polar Q (g d) d = (-1 : K) * Q d := by
       rw [polar_comm]
       have h' := h.orth_dd 0 1
-      simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, LinearEquiv.coe_one, id_eq] at h'
+      simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, FunLike.coe_one_eq_id, id_eq] at h'
       rw [ite_eq_right (show (0 : Fin 3) ≠ 1 by decide)] at h'
       simpa using h'
     have hdd1 : polar Q (g d) (g d) = (2 : K) * Q d := by
@@ -128,14 +128,14 @@ private theorem heisPsi_orbit_d_two (h : HeisData Q g e d) :
     have hs : (Q d) • (e + g e + (g ^ 2) e) = 0 := by rw [h.sum_e, smul_zero]
     rw [heisPsi_apply]
     simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq]
+      FunLike.coe_one_eq_id, id_eq]
     rw [show polar Q ((g ^ 2) d) e = 0 by rw [polar_comm]; exact h.orth_ed 0 2,
       show polar Q ((g ^ 2) d) (g e) = 0 by rw [polar_comm]; simpa using h.orth_ed 1 2,
       show polar Q ((g ^ 2) d) ((g ^ 2) e) = 0 by rw [polar_comm]; simpa using h.orth_ed 2 2]
     have hdd0 : polar Q ((g ^ 2) d) d = (-1 : K) * Q d := by
       rw [polar_comm]
       have h' := h.orth_dd 0 2
-      simp only [Fin.val_zero, Fin.val_two, pow_zero, LinearEquiv.coe_one, id_eq] at h'
+      simp only [Fin.val_zero, Fin.val_two, pow_zero, FunLike.coe_one_eq_id, id_eq] at h'
       rw [ite_eq_right (show (0 : Fin 3) ≠ 2 by decide)] at h'
       simpa using h'
     have hdd1 : polar Q ((g ^ 2) d) (g d) = (-1 : K) * Q d := by
@@ -157,11 +157,11 @@ theorem heisPsi_orbit_d (h : HeisData Q g e d) (i : Fin 3) :
     heisPsi Q g e d ((g ^ (i : ℕ)) d) = (-(3 * Q d)) • (g ^ (i : ℕ)) e := by
   fin_cases i
   · simpa only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq] using heisPsi_orbit_d_zero h
+      FunLike.coe_one_eq_id, id_eq] using heisPsi_orbit_d_zero h
   · simpa only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq] using heisPsi_orbit_d_one h
+      FunLike.coe_one_eq_id, id_eq] using heisPsi_orbit_d_one h
   · simpa only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq] using heisPsi_orbit_d_two h
+      FunLike.coe_one_eq_id, id_eq] using heisPsi_orbit_d_two h
 
 theorem heisPsi_sq (h : HeisData Q g e d) (x : V) :
     heisPsi Q g e d (heisPsi Q g e d x) =
@@ -201,7 +201,7 @@ theorem exists_heisPsi_sq_ne_zero (h : HeisData Q g e d) (h3 : (3 : K) ≠ 0) :
     rw [heisPsi_sq h x] at h'
     exact (smul_eq_zero.1 h').resolve_left hc
   rw [Fin.sum_univ_three] at hsum0
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, LinearEquiv.coe_one,
+  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, FunLike.coe_one_eq_id,
     id_eq] at hsum0
   have hβ2 : polar Q x ((g ^ 2) e) = -polar Q x e - polar Q x (g e) := by
     rw [hg2, polar_sub_right, polar_neg_right]
@@ -237,7 +237,7 @@ theorem skewPair_map_g (h : HeisData Q g e d) (x : V) :
     have h' := eq_neg_of_add_eq_zero_right h.sum_e
     simpa [sub_eq_add_neg, add_comm] using h'
   have h2e : g (g e) = (g ^ 2) e := by
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
   have hsk : skewPair Q e (g e) (g x) = skewPair Q (g e) (-e - g e) (g x) := by
     simp only [skewPair_apply, polar_sub_right, polar_neg_right]
     module

@@ -17,8 +17,8 @@ theorem factorization_pow_sub_one {p q j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     (q ^ j - 1).factorization p = (q - 1).factorization p + j.factorization p := by
   have := Fact.mk hp
   rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp, Nat.factorization_def _ hp]
-  simpa using padicValNat.pow_sub_pow (hp.odd_of_ne_two hp2) hq hpq
-    (not_dvd_of_dvd_sub_one hp hq hpq) hj
+  simpa using Nat.multiplicity_pow_sub_pow (p := p) (x := q) (y := 1)
+    (hp.odd_of_ne_two hp2) hq hpq (not_dvd_of_dvd_sub_one hp hq hpq) hj
 
 theorem sum_factorization_sub_eq (p n : ℕ) :
     ∑ i : Fin n, (n - i).factorization p = n.factorial.factorization p := by

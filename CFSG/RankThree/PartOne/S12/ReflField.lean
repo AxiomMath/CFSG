@@ -155,7 +155,7 @@ theorem refl_pair (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {T T' : V ≃ₗ[K] 
         simp
       | succ k ih =>
         intro x
-        rw [pow_succ', LinearEquiv.mul_apply, ih x, hU, map_sub, map_smul, hψr]
+        rw [pow_succ', mul_apply_eq_comp, ih x, hU, map_sub, map_smul, hψr]
         simp only [smul_eq_mul, mul_zero, sub_zero, Nat.cast_succ]
         module
     have hk : ∀ k : ℕ, (T * T') ^ k = 1 → (k : K) ≠ 0 → T * T' = 1 := by
@@ -215,7 +215,7 @@ theorem refl_pair (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) {T T' : V ≃ₗ[K] 
         simp
       | succ k ih =>
         intro x y
-        rw [pow_succ', LinearEquiv.mul_apply, ih, hstep, ← Function.iterate_succ_apply' (step a b)]
+        rw [pow_succ', mul_apply_eq_comp, ih, hstep, ← Function.iterate_succ_apply' (step a b)]
     have hcoef : ∀ k : ℕ, (T * T') ^ k = 1 → (step a b)^[k] (1, 0) = (1, 0) ∧
         (step a b)^[k] (0, 1) = (0, 1) := by
       intro k hk1

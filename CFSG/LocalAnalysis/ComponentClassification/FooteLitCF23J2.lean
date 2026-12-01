@@ -134,7 +134,8 @@ theorem j2_inner {G : Type} [Group G] {N J : Subgroup G} (e : ↥N ≃* Blueprin
           have : Subsingleton ↥(B.map fc) := by
             rw [hB'bot]
             infer_instance
-          have : Subsingleton (↥(B.map fc) ⧸ center ↥(B.map fc)) := inferInstance
+          have : Subsingleton (↥(B.map fc) ⧸ center ↥(B.map fc)) :=
+            Quotient.instSubsingletonQuotient _
           exact Subsingleton.elim _ _
       · exfalso
         have hle : B.map fc ≤ genOf 315 j2C1Gens ⊓

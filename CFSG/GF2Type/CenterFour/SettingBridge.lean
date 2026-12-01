@@ -145,7 +145,7 @@ theorem isCyclic_center_pCore {z : G} (hZ : IsCyclic (centerAt z)) :
       embAt z (b : CFSG.pCore 2 (centralizer ({z} : Set G))) := h2
   exact Subtype.ext (embAt_injective z h3)
 
-theorem bounds_of_bridge {P : Type} [Group P] [Finite P] [Fact (Nat.Prime 2)]
+theorem bounds_of_bridge {P : Type} [Group P] [Finite P]
     [CFSG.IsElementaryAbelian 2 (P ⧸ center P)] {z : G} {c : P} {ψ : P →* G}
     (hψ : Function.Injective ψ) (hψc : ψ c = z) (hz1 : z ≠ 1)
     (hsurj : ∀ g ∈ coreAt z, ∃ p, ψ p = g) (hcen : ∀ x ∈ center P, ψ x ∈ centerAt z)

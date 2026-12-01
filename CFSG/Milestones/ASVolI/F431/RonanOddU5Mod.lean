@@ -73,8 +73,9 @@ theorem ronOdd5_short (hyp : HypF_4_4 .U5 2 1 Gp M₁ M₂) {fb : E}
   · rw [hS]
     exact Subgroup.map_mono Ssub_le_Usub
   · rintro _ ⟨s, hs, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm s hs]
+    simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
+    rw [← map_mul, ← map_mul, hcomm s hs]
   · rw [Subgroup.card_map_of_injective hφ, CFSG.LocalAnalysis.EvenBN.U5.card_Ssub]
-    all_goals norm_num
+    norm_num
 
 end CFSG.ASVolI

@@ -20,7 +20,7 @@ variable {G : Type u} [Group G]
 
 theorem conj_fixed_iff (t x : G) :
     t * x * t⁻¹ = x ↔ x ∈ Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · intro h
     have := congrArg (· * t) h
@@ -416,7 +416,7 @@ theorem stationary_localization_from_actual_factorizations [Finite G]
           W ≤ Subgroup.centralizer ({t} : Set G) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro U hindex hU hUP hVU W hWH hWp htW
       let H := Subgroup.normalizer (U : Set G)
       let R := ambientOddCore H

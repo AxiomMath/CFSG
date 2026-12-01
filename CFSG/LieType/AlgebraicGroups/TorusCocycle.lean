@@ -21,24 +21,24 @@ theorem exists_primePower_torus_cocycle_hom
     ∃ (n : ℕ) (F : Subgroup (WithConv (T →ₐ[k] k))),
       0 < n ∧ Finite F ∧ (∀ t, t ∈ F ↔ t ^ (p ^ n) = 1) ∧
       ∀ (c : WithConv (T →ₐ[k] k) → WithConv (H →ₐ[k] k)),
-        (∀ a b, c (a * b) = c a * ((AlgHom.mapDomain π.hom a) * c b *
-          (AlgHom.mapDomain π.hom a)⁻¹)) →
+        (∀ a b, c (a * b) = c a * ((BialgHom.mapDomain π.hom a) * c b *
+          (BialgHom.mapDomain π.hom a)⁻¹)) →
         (∀ t ∈ F, c t = 1) →
         ∃ f : WithConv (T →ₐ[k] k) →* WithConv (H →ₐ[k] k),
           (∀ t, f t = c t) ∧
-            f.range ≤ Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) π.hom)) := by
+            f.range ≤ Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) π.hom)) := by
   obtain ⟨n, F, hn, hF, hmem, hdet⟩ :=
     exists_primePower_torus_centralizer_detector H T hT π hp hpk
   obtain ⟨r, ⟨e⟩⟩ := exists_coordinateEquiv_of_torus T hT
   let E : WithConv (T →ₐ[k] k) ≃* (Fin r → kˣ) :=
-    (AlgHom.mapDomainMulEquiv (A := k) e).trans SplitTorus.pointsMulEquiv
+    (BialgEquiv.mapDomainMulEquiv (A := k) e).trans SplitTorus.pointsMulEquiv
   have hcomm (a b : WithConv (T →ₐ[k] k)) : a * b = b * a := by
     apply E.injective
     rw [map_mul, map_mul, mul_comm]
   refine ⟨n, F, hn, hF, hmem, ?_⟩
   intro c hc hzero
   exact CFSG.GroupTheory.exists_monoidHom_of_cocycle_centralizer_eq
-    (AlgHom.mapDomain π.hom) c hcomm hc F hzero hdet
+    (BialgHom.mapDomain π.hom) c hcomm hc F hzero hdet
 
 private theorem torus_cocycle_eq_one_of_hom
     {k : Type u} [Field k] [IsAlgClosed k]
@@ -56,7 +56,8 @@ private theorem torus_cocycle_eq_one_of_hom
   let := hTsm
   let : IsReduced T := TauCeti.isReduced_of_smooth k T
   let φ' := bialgHomOfPointMulTo φ hmul
-  have heq (t) : AlgHom.mapDomain (A := k) φ' t = c t := rfl
+  have heq (t) : BialgHom.mapDomain (A := k) φ' t = c t := by
+    rw [BialgHom.mapDomain_apply, coe_bialgHomOfPointMulTo]
   intro t
   have hs := (isSemisimplePoint_of_torus T hT t).mapDomain φ'
   rw [heq] at hs
@@ -71,8 +72,8 @@ theorem exists_primePower_torus_cocycle_eq_one
       ∀ φ : H →ₐ[k] T,
         let c : WithConv (T →ₐ[k] k) → WithConv (H →ₐ[k] k) :=
           fun t => toConv (t.ofConv.comp φ)
-        (∀ a b, c (a * b) = c a * ((AlgHom.mapDomain π.hom a) * c b *
-          (AlgHom.mapDomain π.hom a)⁻¹)) →
+        (∀ a b, c (a * b) = c a * ((BialgHom.mapDomain π.hom a) * c b *
+          (BialgHom.mapDomain π.hom a)⁻¹)) →
         (∀ t ∈ F, c t = 1) →
         (∀ t, TauCeti.HopfAlgebra.IsUnipotentPoint (c t)) → ∀ t, c t = 1 := by
   obtain ⟨n, F, hn, hF, hmem, hhom⟩ := exists_primePower_torus_cocycle_hom H T hT π hp hpk

@@ -217,8 +217,8 @@ namespace ExtSetting
 variable {G : Type} [Group G] [Finite G] {t : G} {M : Subgroup G} [M.Normal]
 
 theorem nonOrthSocle (h : ExtSetting G t M) {X : Type} [Group X]
-    (φ : X ≃* ↥(M ⊔ Subgroup.zpowers t)) : NonOrthSocle X (derivedSeries X 1) where
-  normal := derivedSeries_normal X 1
+    (φ : X ≃* ↥(M ⊔ Subgroup.zpowers t)) : NonOrthSocle X (Subgroup.derivedSeries X 1) where
+  normal := Subgroup.derivedSeries_normal X 1
   simple := h.isSimpleGroup_derivedSeries_one φ
   index := h.index_derivedSeries_one φ
   centralizer := by
@@ -228,7 +228,7 @@ theorem nonOrthSocle (h : ExtSetting G t M) {X : Type} [Group X]
       rw [Subgroup.mem_centralizer_iff] at hx ⊢
       intro m hm
       obtain ⟨y, hy⟩ := φ.surjective ⟨m, Subgroup.mem_sup_left hm⟩
-      have hyD : y ∈ derivedSeries X 1 := by
+      have hyD : y ∈ Subgroup.derivedSeries X 1 := by
         rw [h.mem_derivedSeries_one_iff φ, hy]
         exact hm
       have h1 := congrArg (fun w => ((φ w : ↥(M ⊔ Subgroup.zpowers t)) : G)) (hx y hyD)

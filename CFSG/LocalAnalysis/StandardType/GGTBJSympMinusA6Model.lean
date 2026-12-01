@@ -47,7 +47,7 @@ private theorem sympMinusA6_fixSpaceOf_zpowers {K : Type} [Field K] [CharP K 2] 
     SmallRule.fixSpaceOf ρ (Subgroup.zpowers a) =
       LinearMap.ker ((ρ a : Module.End K V) - 1) := by
   ext v
-  rw [SmallRule.mem_fixSpaceOf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [SmallRule.mem_fixSpaceOf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero]
   constructor
   · intro h
@@ -59,7 +59,7 @@ private theorem sympMinusA6_fixSpaceOf_zpowers {K : Type} [Field K] [CharP K 2] 
         mul_mem' := by
           intro x y hx hy
           change (ρ (x * y) : Module.End K V) v = v
-          rw [map_mul, Units.val_mul, Module.End.mul_apply, hy, hx]
+          rw [map_mul, Units.val_mul, mul_apply_eq_comp, hy, hx]
         inv_mem' := by
           intro x hx
           change (ρ x⁻¹ : Module.End K V) v = v
@@ -68,8 +68,8 @@ private theorem sympMinusA6_fixSpaceOf_zpowers {K : Type} [Field K] [CharP K 2] 
               (((ρ x : (Module.End K V)ˣ) : Module.End K V) v) =
               (((ρ x)⁻¹ : (Module.End K V)ˣ) : Module.End K V) v :=
             congrArg (fun w => (((ρ x)⁻¹ : (Module.End K V)ˣ) : Module.End K V) w) hx
-          rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-            Module.End.one_apply] at h1
+          rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+            one_apply_eq_self] at h1
           exact h1.symm }
     have hle : Subgroup.zpowers a ≤ H := Subgroup.zpowers_le.mpr h
     intro u hu
@@ -85,24 +85,24 @@ private theorem sympMinusA6_map_ker_conj {K : Type} [Field K] {V : Type} [AddCom
   · intro hv
     have hv1 : ((T : Module.End K V) * A *
         ((T⁻¹ : (Module.End K V)ˣ) : Module.End K V) - 1) v = 0 := LinearMap.mem_ker.mp hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv1
-    rw [Module.End.mul_apply, Module.End.mul_apply] at hv1
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hv1
     refine Submodule.mem_map.mpr ⟨((T⁻¹ : (Module.End K V)ˣ) : Module.End K V) v, ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       have h := congrArg (fun x => ((T⁻¹ : (Module.End K V)ˣ) : Module.End K V) x) hv1
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply] at h
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self] at h
       exact h
-    · rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
   · rintro ⟨w, hw, rfl⟩
     have hw1 : (A - 1) w = 0 := LinearMap.mem_ker.mp hw
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw1
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw1
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have hTT : ((T⁻¹ : (Module.End K V)ˣ) : Module.End K V) ((T : Module.End K V) w) = w := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [hTT, hw1]
 
 private theorem sympMinusA6_orthogonal_map {K : Type} [Field K] {V : Type} [AddCommGroup V]
@@ -118,12 +118,12 @@ private theorem sympMinusA6_orthogonal_map {K : Type} [Field K] {V : Type} [AddC
       have h := hv ((T : Module.End K V) u) (Submodule.mem_map.mpr ⟨u, hu, rfl⟩)
       have h2 := hT u (((T⁻¹ : (Module.End K V)ˣ) : Module.End K V) v)
       rw [show (T : Module.End K V) (((T⁻¹ : (Module.End K V)ˣ) : Module.End K V) v) = v by
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-          Module.End.one_apply]] at h2
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+          one_apply_eq_self]] at h2
       rw [h2] at h
       exact h
-    · rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
   · rintro ⟨w, hw, rfl⟩
     intro u hu
     obtain ⟨u', hu', rfl⟩ := Submodule.mem_map.mp hu
@@ -171,7 +171,7 @@ theorem sympMinusA6_fixedFactor_bridge {K : Type} [Field K] [Finite K] [CharP K 
       ((TableBSymp.spProjEquivSp (K := K) (m := m)).symm x)) = LinearMap.ker (spEnd x - 1) := by
     rw [sympMinusA6_fixSpaceOf_zpowers, hspEnd]
   have hx1 : ∀ w ∈ LinearMap.ker (spEnd x - 1), spEnd x w = w := fun w hw => by
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
   rw [hfix]
   refine ⟨?_, hdim.symm⟩
   ext s
@@ -215,7 +215,7 @@ theorem sympMinusA6_fixedFactor_bridge {K : Type} [Field K] [Finite K] [CharP K 
         rw [hx1 w hw] at h2
         rw [h2]
         exact hu w hw
-      simp only [spEnd_mul, Module.End.mul_apply, map_add]
+      simp only [spEnd_mul, mul_apply_eq_comp, map_add]
       rw [hx1 v₁ hv₁, hxu, hgu, hx1 _ (hgker v₁ hv₁)]
     · exact hgW v fun w hw => CFSG.HardMathSupport.Timmesfeld.CrossChar.spForm_eq_zero_of_ne H hk
         (fun h => hk1 (Set.mem_singleton_iff.mpr h)) hw hv
@@ -232,12 +232,12 @@ private theorem sympMinusA6_spRep_conj_apply {K : Type} [Field K] [Finite K] [Ch
           (((SmallRule.spRep g)⁻¹ : (Module.End K (Fin m ⊕ Fin m → K))ˣ) :
             Module.End K (Fin m ⊕ Fin m → K)) := by
     rw [map_mul, map_mul, map_inv, Units.val_mul, Units.val_mul]
-  rw [hcoe, Module.End.mul_apply, Module.End.mul_apply]
+  rw [hcoe, mul_apply_eq_comp, mul_apply_eq_comp]
   have hTT : (((SmallRule.spRep g)⁻¹ : (Module.End K (Fin m ⊕ Fin m → K))ˣ) :
       Module.End K (Fin m ⊕ Fin m → K))
       ((SmallRule.spRep g : Module.End K (Fin m ⊕ Fin m → K)) w) = w := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   rw [hTT]
 
 private theorem sympMinusA6_spRep_inv_conj_apply {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
@@ -253,7 +253,7 @@ private theorem sympMinusA6_spRep_inv_conj_apply {K : Type} [Field K] [Finite K]
         (SmallRule.spRep s : Module.End K (Fin m ⊕ Fin m → K)) *
           (SmallRule.spRep g : Module.End K (Fin m ⊕ Fin m → K)) := by
     rw [map_mul, map_mul, map_inv, Units.val_mul, Units.val_mul]
-  rw [hcoe, Module.End.mul_apply, Module.End.mul_apply]
+  rw [hcoe, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem sympMinusA6_conj {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ} [NeZero m]
     (g h : LargeEvenProj (LargeEvenSpGroup K m)) (W : Submodule K (Fin m ⊕ Fin m → K)) :
@@ -302,8 +302,8 @@ theorem sympMinusA6_conj {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ} [
           exact Submodule.mem_map.mpr ⟨w, hw, rfl⟩
         have hsT := hs _ hTw
         rw [sympMinusA6_spRep_inv_conj_apply g s w, hsT,
-          ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]
+          ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]
       · change (MulAut.conj g) (g⁻¹ * s * g) = s
         rw [MulAut.conj_apply]
         group

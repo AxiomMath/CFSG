@@ -123,7 +123,7 @@ theorem card_centralizer_j3P {t : j3P} (ht : orderOf t = 2) :
 open CFSG.Blueprint CFSG.Sporadic.Schreier TauCeti in
 theorem excluded433_J3 : Excluded433 (.sporadic .J3) :=
   excluded433_sporadic_of_equiv (T := j3P)
-    (fun _ => CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_J3.map fun e =>
+    (fun hs => (CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_J3 hs).map fun e =>
       e.trans j3PermEquiv)
     fun _ _ _ hG eT => false_of_localRank_three_le_two_of_equiv hG eT
       (localRank_three_le_two_of_centralizer fun t ht h9 => by

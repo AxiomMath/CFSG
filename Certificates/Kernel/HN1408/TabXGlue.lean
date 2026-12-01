@@ -280,7 +280,7 @@ theorem base_perm (hP : Nat.card ↥P1408 = 177408000) :
 theorem map_Gx_P (c : ↥P1408) :
     (Gx c).map P1408.subtype = P1408 ⊓ centralizer ({(c : Equiv.Perm (Fin 1408))} : Set _) := by
   rw [map_Gx_of_injective P1408.subtype_injective, Subgroup.range_subtype, inf_comm]
-  all_goals rfl
+  rfl
 
 theorem map_X : (Gx pZ).map P1408.subtype = xK := map_Gx_P pZ
 

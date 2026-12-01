@@ -59,7 +59,7 @@ theorem sub_one_pow_apply {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   induction n generalizing x with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, Function.iterate_succ_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, Function.iterate_succ_apply]
     rfl
 
 end CFSG.LocalAnalysis.GLTheoremA.S265.SF5U

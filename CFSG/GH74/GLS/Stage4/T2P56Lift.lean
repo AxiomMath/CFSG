@@ -163,16 +163,16 @@ theorem mem_normalizer_of_normal (B : Subgroup Y) [B.Normal] (g : Y) :
   intro h
   constructor
   · intro hh
-    exact Subgroup.Normal.conj_mem inferInstance h hh g
+    exact Subgroup.Normal.conj_mem h hh g
   · intro hh
-    have := Subgroup.Normal.conj_mem inferInstance _ hh g⁻¹
+    have := Subgroup.Normal.conj_mem _ hh g⁻¹
     rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
 
 theorem star_transfer {B : Subgroup Y} [B.Normal] {a e f : Y}
     (h : ∀ b ∈ B, b * e = e * b → b * f = f * b) :
     ∀ b ∈ B, b * (a⁻¹ * e * a) = (a⁻¹ * e * a) * b → b * (a⁻¹ * f * a) = (a⁻¹ * f * a) * b := by
   intro b hb hbe
-  have hb' : a * b * a⁻¹ ∈ B := Subgroup.Normal.conj_mem inferInstance b hb a
+  have hb' : a * b * a⁻¹ ∈ B := Subgroup.Normal.conj_mem b hb a
   have h1 : (a * b * a⁻¹) * e = e * (a * b * a⁻¹) := by
     calc (a * b * a⁻¹) * e = a * (b * (a⁻¹ * e * a)) * a⁻¹ := by group
       _ = a * ((a⁻¹ * e * a) * b) * a⁻¹ := by rw [hbe]
@@ -208,7 +208,7 @@ theorem core_centralizes [Finite Y] [E.Normal] (hNodd : Odd (Nat.card N)) (hEs :
     refine ⟨Subgroup.mem_centralizer_iff.2 ?_, P.mul_mem (P.mul_mem hg hc.2) (P.inv_mem hg)⟩
     intro b hb
     have hb' : g⁻¹ * b * g ∈ B := by
-      have := Subgroup.Normal.conj_mem hBn b hb g⁻¹
+      have := Subgroup.Normal.conj_mem b hb g⁻¹
       simpa using this
     have hcb := (Subgroup.mem_centralizer_iff.1 hc.1) _ hb'
     calc b * (g * c * g⁻¹) = g * ((g⁻¹ * b * g) * c) * g⁻¹ := by group
@@ -221,7 +221,7 @@ theorem core_centralizes [Finite Y] [E.Normal] (hNodd : Odd (Nat.card N)) (hEs :
     have e : g * (c * b) * g⁻¹ = (g * c * g⁻¹) * (g * b * g⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hCn g hg c hc))
-      (Subgroup.mem_sup_right (Subgroup.Normal.conj_mem hBn b hb g))
+      (Subgroup.mem_sup_right (Subgroup.Normal.conj_mem b hb g))
   have hCBP : C ⊔ B ≤ P := sup_le hCP hBP
   rcases maximal_normal_of_simple N E hEs hPmap (C ⊔ B) hCBP hCBn (le_sup_right) with h | h
   ·

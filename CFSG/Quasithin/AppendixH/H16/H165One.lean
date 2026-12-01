@@ -206,7 +206,7 @@ theorem h165_offender_chain
   have hr := rkIdx_fixV_chainC24 hchain
   have hrk : rk ↥A = k := by
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hle : 11 - Nat.log 2 (fixMasks 11 codeAct24 l).length ≤ l.length + 1 := by
     have hh := hoff
     rw [hr, hrk, ← hlen] at hh

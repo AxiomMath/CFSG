@@ -89,7 +89,7 @@ theorem eq_zero_of_fixed (ρ : Representation (ZMod 2) G V) (hirr : ρ.IsIrreduc
     intro g u hu l hl
     have h1 : g⁻¹ * l * g ∈ L := by simpa using hL.conj_mem l hl g⁻¹
     calc ρ l (ρ g u) = ρ g (ρ (g⁻¹ * l * g) u) := by
-          rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
           congr 2
           group
       _ = ρ g u := by rw [hu _ h1]
@@ -128,7 +128,7 @@ theorem exists_isCompl_of_normal [Finite V] (ρ : Representation (ZMod 2) G V)
     ∀ M : Submodule (ZMod 2) V, CFSG.Quasithin.L34Bin.IsInvSub σ M → M ≤ W → M = ⊥ ∨ M = W}
   have hcomm : ∀ (g l : G) (v : V), ρ l (ρ g v) = ρ g (ρ (g⁻¹ * l * g) v) := by
     intro g l v
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   have hmemL : ∀ (g l : G), l ∈ L → g⁻¹ * l * g ∈ L := fun g l hl => by
@@ -147,7 +147,7 @@ theorem exists_isCompl_of_normal [Finite V] (ρ : Representation (ZMod 2) G V)
     have hM' : M.map (ρ g⁻¹) ≤ W := by
       rintro _ ⟨m, hm, rfl⟩
       obtain ⟨w, hw, rfl⟩ := hMW hm
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       exact hw
     rcases hWmin _ (hinvmap g⁻¹ M hM) hM' with h | h
     · left
@@ -345,14 +345,14 @@ theorem irreducible_or_split (π : Representation (ZMod 2) H X) (hπ : π.IsIrre
   obtain ⟨Y, -, hY, hY0, hmin⟩ := exists_min_sub PK (U₀ := ⊤) (fun _ _ _ => Submodule.mem_top)
     top_ne_bot
   have htt' : ∀ x, π t (π t x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, htt, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, htt, map_one, one_apply_eq_self]
   let tY := Y.map (π t)
   have htYK : PK tY := by
     rintro k _ ⟨y, hy, rfl⟩
     obtain ⟨k', hk'⟩ := hnorm k
     refine ⟨π (ι k') y, hY k' y hy, ?_⟩
     show π t (π (ι k') y) = π (ι k) (π t y)
-    rw [← Module.End.mul_apply, ← map_mul, ← hk', map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← hk', map_mul, mul_apply_eq_comp]
   have hsupK : PK (Y ⊔ tY) := fun k y hy => by
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hy
     rw [map_add]
@@ -400,8 +400,8 @@ theorem exists_le_disp_of_commute {G V : Type} [Group G] [AddCommGroup V] [Modul
   refine ⟨LinearMap.range (ρ t - 1), ?_, ?_, ?_⟩
   · rintro l hl _ ⟨v, rfl⟩
     refine ⟨ρ l v, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    rw [← Module.End.mul_apply, ← map_mul, hc l hl, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    rw [← mul_apply_eq_comp, ← map_mul, hc l hl, map_mul, mul_apply_eq_comp]
   · intro h
     apply ht1
     apply hρ
@@ -461,7 +461,7 @@ theorem invariant_of_incL_tElt [L.Normal] (ht : t * t = 1) {X : Type} [AddCommGr
   intro h u hu
   obtain ⟨l, rfl | rfl⟩ := exists_eq_incL L t ht h
   · exact hU l u hu
-  · rw [map_mul, Module.End.mul_apply]
+  · rw [map_mul, mul_apply_eq_comp]
     exact hU l _ (hUt u hu)
 
 end LT

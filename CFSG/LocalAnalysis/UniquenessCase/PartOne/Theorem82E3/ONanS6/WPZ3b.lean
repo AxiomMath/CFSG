@@ -252,7 +252,7 @@ theorem exists_w_central_sylow
     have hyS0 : (y : J0 J) ∈ S0 := by rw [← hScoe]; exact y.2
     have hycomm : (y : J0 J) ∈ Subgroup.centralizer ({w} : Set (J0 J)) := hS0_cent hyS0
     have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hycomm
-    simpa [w, q0] using hcomm
+    simpa [w, q0] using hcomm.eq
 
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

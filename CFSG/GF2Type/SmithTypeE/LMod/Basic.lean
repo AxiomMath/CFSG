@@ -83,7 +83,7 @@ theorem tvEquiv_single {k : Nat} (hk : k < 1953) (m : Fin 20) :
 theorem tvEquiv_mul_self {k : Nat} (hk : k < 1953) :
     tvEquiv k * tvEquiv k = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, tvEquiv_apply hk, tvEquiv_apply hk, tvLin_tvLin hk]
+  rw [mul_apply_eq_comp, tvEquiv_apply hk, tvEquiv_apply hk, tvLin_tvLin hk]
   rfl
 
 @[expose] def planeSet (i : Nat) : Finset (Fin 1953) :=

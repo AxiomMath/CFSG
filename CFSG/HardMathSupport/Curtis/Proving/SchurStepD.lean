@@ -137,7 +137,7 @@ theorem commutator_le_actsTrivSubgroup [Finite G] {M L Q : Subgroup G}
       piU L (conjU hbN (conjU haN (conjU hinv ⟨u, hu⟩))) := by
     have h := congrArg (fun φ : Module.End (ZMod 2) (Additive (UZ L)) =>
       φ (piU L (conjU hinv ⟨u, hu⟩))) hS
-    simpa only [Module.End.mul_apply, rhoLin_piU] using h
+    simpa only [mul_apply_eq_comp, rhoLin_piU] using h
   have hrhs : conjU hbN (conjU haN (conjU hinv ⟨u, hu⟩)) = ⟨u, hu⟩ :=
     Subtype.ext (by
       simp only [conjU_coe, inv_inv]

@@ -66,7 +66,7 @@ private theorem card_le_pow_of_finrank_lt_two {r : ℕ} (σ : K →+* K)
   ·
     have hpos : 0 < finrank K X := by omega
     obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.mp hpos
-    have hall := (finrank_eq_one_iff_of_nonzero' v hv).mp hn
+    have hall := (finrank_eq_one_iff_of_ne_zero' v hv).mp hn
     have hBvv : h.B v v ≠ 0 := by
       intro h0
       apply hv
@@ -88,7 +88,7 @@ private theorem card_le_pow_of_finrank_lt_two {r : ℕ} (σ : K →+* K)
         induction i with
         | zero => simp
         | succ i ih =>
-          rw [pow_succ, LinearEquiv.mul_apply, hgv, map_smul, ih, smul_smul, pow_succ']
+          rw [pow_succ, mul_apply_eq_comp, hgv, map_smul, ih, smul_smul, pow_succ']
       have h3 : c ^ r = 1 := by
         have hgr : ((g : X ≃ₗ[K] X) ^ r) v = v := by
           rw [hexp g g.2]; rfl

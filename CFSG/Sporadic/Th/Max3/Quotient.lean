@@ -36,16 +36,16 @@ theorem carm_mem_M
     carmM (carmIdx 5) ^ 2 * carmM (carmIdx 6) * carmM (carmIdx 7) ^ 2 * carmM (carmIdx 8)
 
 @[expose] noncomputable def carmBar
-    (k : CarmichaelIndex 9) : MQ := proj (carmM k)
+    (k : CarmichaelIndex 9) : MQ := proj instNormalQSubgroupOfM (carmM k)
 
 theorem proj_waM :
-    proj waM = carmBar (carmIdx 2) * carmBar (carmIdx 3) ^ 2 * carmBar (carmIdx 2) *
+    proj instNormalQSubgroupOfM waM = carmBar (carmIdx 2) * carmBar (carmIdx 3) ^ 2 * carmBar (carmIdx 2) *
       carmBar (carmIdx 4) * carmBar (carmIdx 5) ^ 2 * carmBar (carmIdx 4) * carmBar (carmIdx 6) *
       carmBar (carmIdx 7) ^ 2 * carmBar (carmIdx 6) := by
   simp only [waM, carmBar, map_mul, map_pow]
 
 theorem proj_wbM :
-    proj wbM = carmBar (carmIdx 2) ^ 2 * carmBar (carmIdx 3) * carmBar (carmIdx 4) ^ 2 *
+    proj instNormalQSubgroupOfM wbM = carmBar (carmIdx 2) ^ 2 * carmBar (carmIdx 3) * carmBar (carmIdx 4) ^ 2 *
       carmBar (carmIdx 3) * carmBar (carmIdx 5) ^ 2 * carmBar (carmIdx 6) *
       carmBar (carmIdx 7) ^ 2 * carmBar (carmIdx 8) := by
   simp only [wbM, carmBar, map_mul, map_pow]
@@ -218,13 +218,13 @@ namespace AltQuot
 
 theorem carmBar_pow_three
     (k : CarmichaelIndex 9) : carmBar k ^ 3 = 1 := by
-  rw [carmBar, ← map_pow, proj_eq_one_iff]
+  rw [carmBar, ← map_pow, proj_eq_one_iff instNormalQSubgroupOfM]
   exact carm_pow_three_mem_Q k
 
 theorem carmBar_mul_sq_of_lt
     {j k : CarmichaelIndex 9} (h : j.1 < k.1) :
     (carmBar j * carmBar k) ^ 2 = 1 := by
-  rw [carmBar, carmBar, ← map_mul, ← map_pow, proj_eq_one_iff]
+  rw [carmBar, carmBar, ← map_mul, ← map_pow, proj_eq_one_iff instNormalQSubgroupOfM]
   exact carm_mul_sq_mem_Q h
 
 theorem carmBar_mul_sq
@@ -235,26 +235,26 @@ theorem carmBar_mul_sq
   · exact sq_swap_eq_one (carmBar_mul_sq_of_lt hgt)
 
 theorem proj_x :
-    proj ⟨x, x_mem_M⟩ = proj waM := by
-  rw [proj_eq_proj_iff]
+    proj instNormalQSubgroupOfM ⟨x, x_mem_M⟩ = proj instNormalQSubgroupOfM waM := by
+  rw [proj_eq_proj_iff instNormalQSubgroupOfM]
   exact x_inv_mul_wa_mem_Q
 
 theorem proj_y :
-    proj ⟨y, y_mem_M⟩ = proj wbM := by
-  rw [proj_eq_proj_iff]
+    proj instNormalQSubgroupOfM ⟨y, y_mem_M⟩ = proj instNormalQSubgroupOfM wbM := by
+  rw [proj_eq_proj_iff instNormalQSubgroupOfM]
   exact y_inv_mul_wb_mem_Q
 
 theorem phi_aPerm
     {φ : alternatingGroup (Fin 9) →* MQ}
     (hφ : ∀ k, φ (carmichaelCycle k) = carmBar k) :
-    φ ⟨aPerm, aPerm_mem⟩ = proj ⟨x, x_mem_M⟩ := by
+    φ ⟨aPerm, aPerm_mem⟩ = proj instNormalQSubgroupOfM ⟨x, x_mem_M⟩ := by
   rw [aPerm_eq_prod, proj_x, proj_waM]
   simp only [map_mul, map_pow, hφ]
 
 theorem phi_bPerm
     {φ : alternatingGroup (Fin 9) →* MQ}
     (hφ : ∀ k, φ (carmichaelCycle k) = carmBar k) :
-    φ ⟨bPerm, bPerm_mem⟩ = proj ⟨y, y_mem_M⟩ := by
+    φ ⟨bPerm, bPerm_mem⟩ = proj instNormalQSubgroupOfM ⟨y, y_mem_M⟩ := by
   rw [bPerm_eq_prod, proj_y, proj_wbM]
   simp only [map_mul, map_pow, hφ]
 
@@ -277,11 +277,11 @@ theorem exists_quotient_equiv :
     · exfalso
       have hk : (⟨aPerm, aPerm_mem⟩ : alternatingGroup (Fin 9)) ∈ φ.ker := h ▸ Subgroup.mem_top _
       rw [MonoidHom.mem_ker, hax] at hk
-      exact x_not_mem_Q ((proj_eq_one_iff (g := ⟨x, x_mem_M⟩)).1 hk)
+      exact x_not_mem_Q ((proj_eq_one_iff instNormalQSubgroupOfM (g := ⟨x, x_mem_M⟩)).1 hk)
   have hsurj : Function.Surjective φ := by
     intro t
-    obtain ⟨⟨g, hg⟩, rfl⟩ := proj_surjective t
-    exact proj_mem_of_generators (H := φ.range) ⟨_, hax⟩ ⟨_, hby⟩ g hg
+    obtain ⟨⟨g, hg⟩, rfl⟩ := proj_surjective instNormalQSubgroupOfM t
+    exact proj_mem_of_generators instNormalQSubgroupOfM (H := φ.range) ⟨_, hax⟩ ⟨_, hby⟩ g hg
   let e := MulEquiv.ofBijective φ ⟨hinj, hsurj⟩
   refine ⟨e.symm, ?_, ?_⟩
   · have h : e ⟨aPerm, aPerm_mem⟩ = QuotientGroup.mk ⟨x, x_mem_M⟩ := hax
@@ -316,18 +316,19 @@ theorem card_MQ :
 theorem actKer_le_Q :
     actKer ≤ Q.subgroupOf M := by
   have := isSimpleGroup_MQ
-  have hn : (actKer.map proj).Normal := actKer_normal.map proj proj_surjective
+  have hn : (actKer.map (proj instNormalQSubgroupOfM)).Normal :=
+    actKer_normal.map (proj instNormalQSubgroupOfM) (proj_surjective instNormalQSubgroupOfM)
   rcases hn.eq_bot_or_eq_top with h | h
   · intro m hm
-    have hmem : proj m ∈ actKer.map proj := ⟨m, hm, rfl⟩
-    rw [h, Subgroup.mem_bot, proj_eq_one_iff] at hmem
+    have hmem : proj instNormalQSubgroupOfM m ∈ actKer.map (proj instNormalQSubgroupOfM) := ⟨m, hm, rfl⟩
+    rw [h, Subgroup.mem_bot, proj_eq_one_iff instNormalQSubgroupOfM] at hmem
     exact hmem
   · exfalso
-    have hx : proj ⟨x, x_mem_M⟩ ∈ actKer.map proj := by
+    have hx : proj instNormalQSubgroupOfM ⟨x, x_mem_M⟩ ∈ actKer.map (proj instNormalQSubgroupOfM) := by
       rw [h]
       exact Subgroup.mem_top _
     obtain ⟨m, hm, hmx⟩ := hx
-    have h1 : m⁻¹ * ⟨x, x_mem_M⟩ ∈ Q.subgroupOf M := proj_eq_proj_iff.1 hmx
+    have h1 : m⁻¹ * ⟨x, x_mem_M⟩ ∈ Q.subgroupOf M := (proj_eq_proj_iff instNormalQSubgroupOfM).1 hmx
     exact x_not_mem_actKer (by simpa using actKer.mul_mem hm (Q_le_actKer h1))
 
 theorem isPGroup_Q_subgroupOf_M :
@@ -358,13 +359,15 @@ theorem pCore_M :
   refine le_antisymm ?_ (le_sSup ⟨normal_Q_subgroupOf_M, AltQuot.isPGroup_Q_subgroupOf_M⟩)
   have hPn : (CFSG.pCore 2 ↥M).Normal := CFSG.pCore_normal
   have hPp : IsPGroup 2 (CFSG.pCore 2 ↥M) := CFSG.pCore_isPGroup
-  have hn : ((CFSG.pCore 2 ↥M).map AltQuot.proj).Normal :=
-    hPn.map AltQuot.proj AltQuot.proj_surjective
-  have hp : IsPGroup 2 ((CFSG.pCore 2 ↥M).map AltQuot.proj) := hPp.map AltQuot.proj
+  have hn : ((CFSG.pCore 2 ↥M).map (AltQuot.proj instNormalQSubgroupOfM)).Normal :=
+    hPn.map (AltQuot.proj instNormalQSubgroupOfM) (AltQuot.proj_surjective instNormalQSubgroupOfM)
+  have hp : IsPGroup 2 ((CFSG.pCore 2 ↥M).map (AltQuot.proj instNormalQSubgroupOfM)) :=
+    hPp.map (AltQuot.proj instNormalQSubgroupOfM)
   rcases hn.eq_bot_or_eq_top with h | h
   · intro m hm
-    have hmem : AltQuot.proj m ∈ (CFSG.pCore 2 ↥M).map AltQuot.proj := ⟨m, hm, rfl⟩
-    rw [h, Subgroup.mem_bot, AltQuot.proj_eq_one_iff] at hmem
+    have hmem : AltQuot.proj instNormalQSubgroupOfM m ∈ (CFSG.pCore 2 ↥M).map (AltQuot.proj instNormalQSubgroupOfM) :=
+      ⟨m, hm, rfl⟩
+    rw [h, Subgroup.mem_bot, AltQuot.proj_eq_one_iff instNormalQSubgroupOfM] at hmem
     exact hmem
   · exfalso
     rw [h] at hp

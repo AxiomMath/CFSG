@@ -66,10 +66,10 @@ theorem t5_k1_layer_fix {φ : ↥L →* omegaGroup hQ} (hφ : IsCoverMap L φ) {
     rw [mem_fixSp_iff]
     calc (τ : V ≃ₗ[ZMod 3] V) (ρ a w)
         = ((τ : V ≃ₗ[ZMod 3] V) * (ρ a : V ≃ₗ[ZMod 3] V)) w :=
-          (LinearEquiv.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = ((ρ a : V ≃ₗ[ZMod 3] V) * (τ : V ≃ₗ[ZMod 3] V)) w := by rw [hcommv']
       _ = (ρ a : V ≃ₗ[ZMod 3] V) ((τ : V ≃ₗ[ZMod 3] V) w) :=
-          LinearEquiv.mul_apply _ _ _
+          mul_apply_eq_comp _ _ _
       _ = (ρ a : V ≃ₗ[ZMod 3] V) w := by rw [mem_fixSp_iff.mp hw]
   have hfixP : ∀ p ∈ CFSG.layer ↥H, ∀ w ∈ fixSp τ, ρ p w = w :=
     t5_perfect_fix_of_finrank_two ρ (fixSp τ) hW hinv

@@ -239,9 +239,9 @@ theorem top_le_iSup_centralizer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (�
     refine ⟨φ.symm z, hsub ⟨mem_top _, ?_⟩, by simp⟩
     show φ.symm z ∈ centralizer ({b} : Set X)
     rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.mp hz.2
+    have := (mem_centralizer_singleton_iff.mp hz.2 : Commute z (φ b))
     apply φ.injective
-    simpa [map_mul] using this
+    simpa [map_mul] using this.eq
   obtain ⟨w, hw, hwx⟩ := hle hx
   rw [show w = x from φ.injective hwx] at hw
   exact hw

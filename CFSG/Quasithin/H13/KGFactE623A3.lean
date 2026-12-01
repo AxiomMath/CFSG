@@ -51,7 +51,7 @@ theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G ≃* 
   ext z
   obtain ⟨g, rfl⟩ := e.surjective z
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, e.injective.eq_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_map_iff e.injective]
 
 theorem exists_mulEquiv_map_eq_of_two {G Γ : Type*} [Group G] [Group Γ] [Finite G]
     (e₁ : G ≃* Γ) {T : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬ 2 ∣ T.index) {S₀ : Subgroup Γ}

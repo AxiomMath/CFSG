@@ -25,7 +25,7 @@ theorem mem_center_of_forall_commutator_mem_center {P : Type*} [Group P]
           simp only [commutatorElement_def]
           group
         rw [e, hb, mul_inv_cancel_right]) }
-  have hker : commutator P ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hP.commutator_eq_top] at hker
   refine mem_center_iff.mpr fun g => ?_
   have h2 : ⁅y, g⁆ = 1 := congrArg Subtype.val (hker (mem_top g))

@@ -118,7 +118,7 @@ theorem QaInterImage_le_orthogonal (S : Setting z E F) {A : Subgroup G}
     (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
     QaInterImage S A ≤
       LinearMap.BilinForm.orthogonal (qS S).polarBilin (QaInterImage S A) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   intro v hv
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
   intro u hu
@@ -161,7 +161,7 @@ theorem finrank_QaInterImage_le (S : Setting z E F) {A : Subgroup G}
     (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) {w : ℕ}
     (hw : Nat.card F = 2 ^ (2 * w + 1)) :
     finrank (ZMod 2) (QaInterImage S A) ≤ w := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : Finite (Additive (QbarOf S)) := inferInstance
   have : Module.Finite (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have horth := QaInterImage_le_orthogonal S hcomm

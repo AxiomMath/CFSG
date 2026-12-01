@@ -153,7 +153,7 @@ private theorem hypDiag_pow_apply_decomp (P : HypPair Q) (a : F) (ha : a ≠ 0) 
   | zero =>
     simp
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, hypDiag_apply,
+    rw [pow_succ', mul_apply_eq_comp, ih, hypDiag_apply,
       hypDiagLin_apply_decomp P a _ _ hr]
     rw [show a * ((a ^ m) * α) = (a ^ (m + 1)) * α by
           rw [pow_succ]; ring,
@@ -174,7 +174,7 @@ theorem hypDiag_pow_apply_e (P : HypPair Q) (a : F) (ha : a ≠ 0) (m : ℕ) :
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hypDiag_apply_e, smul_smul,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hypDiag_apply_e, smul_smul,
       ← pow_succ]
 
 theorem dvd_of_zpow_apply_eq_self {G : Type*} [Group G] [Finite G]
@@ -334,7 +334,7 @@ theorem hypSwap_mem_orthogonalGroup (P : HypPair Q) :
 
 theorem hypSwap_mul_self (P : HypPair Q) : hypSwap P * hypSwap P = 1 := by
   ext x
-  rw [LinearEquiv.mul_apply, hypSwap_apply, hypSwap_apply]
+  rw [mul_apply_eq_comp, hypSwap_apply, hypSwap_apply]
   exact LinearMap.congr_fun (hypSwapLin_involutive P) x
 
 omit [CharP F 2] in
@@ -343,7 +343,7 @@ private theorem hypDiag_mul_inv (P : HypPair Q) (a : F) (ha : a ≠ 0) :
   ext x
   conv_lhs => rw [P.eq_add_proj x]
   conv_rhs => rw [P.eq_add_proj x]
-  rw [LinearEquiv.mul_apply, hypDiag_apply, hypDiag_apply,
+  rw [mul_apply_eq_comp, hypDiag_apply, hypDiag_apply,
     hypDiagLin_apply_decomp P a⁻¹ _ _ (P.proj_mem_perp x),
     hypDiagLin_apply_decomp P a _ _ (P.proj_mem_perp x), inv_inv]
   rw [show a * (a⁻¹ * polar Q x P.f) = polar Q x P.f from by
@@ -361,7 +361,7 @@ theorem hypSwap_conj_hypDiag (P : HypPair Q) (a : F) (ha : a ≠ 0) :
     hypSwap P * hypDiag P a ha * (hypSwap P)⁻¹ = hypDiag P a⁻¹ (inv_ne_zero ha) := by
   have hinv : (hypSwap P)⁻¹ = hypSwap P := inv_eq_of_mul_eq_one_right (hypSwap_mul_self P)
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, hypSwap_apply, hypDiag_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv, hypSwap_apply, hypDiag_apply,
     hypSwap_apply, hypDiag_apply]
   conv_lhs => rw [P.eq_add_proj x]
   conv_rhs => rw [P.eq_add_proj x]

@@ -14,8 +14,8 @@ namespace CertificateChecks.KernelVec.Co2
 
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
 
-theorem gens : TauCeti.Sporadic.co2Presentation.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.co2Presentation_generatorNames]
+theorem gens : TauCeti.Sporadic.co2Presentation.generatorCount = 2 :=
+  TauCeti.Sporadic.co2Presentation_generatorCount
 
 theorem card_J_le :
     Nat.card (J CFSG.Sporadic.Co2.Native.co2Data) ≤ CFSG.Sporadic.Co2.Native.co2Data.orbSizes.prod := by

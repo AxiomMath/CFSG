@@ -277,7 +277,7 @@ theorem actL_one : D.actL 1 = LinearMap.id :=
 
 theorem actL_mul (g h : Matrix (Fin 2) (Fin 2) K) : D.actL (g * h) = D.actL g * D.actL h := by
   refine LinearMap.ext fun v => D.toHerm_injective ?_
-  rw [Module.End.mul_apply, D.toHerm_actL, D.toHerm_actL, D.toHerm_actL, D.Phi_mul]
+  rw [mul_apply_eq_comp, D.toHerm_actL, D.toHerm_actL, D.toHerm_actL, D.Phi_mul]
 
 noncomputable def RL : (Ix → D.F) →ₗ[D.F] (Ix → D.F) :=
   D.liftL (fun A => A.map D.σ) (fun A B => Matrix.map_add _ (map_add D.σ) A B)
@@ -293,7 +293,7 @@ theorem toHerm_RL (v : Ix → D.F) : D.toHerm (D.RL v) = (D.toHerm v).map D.σ :
 
 theorem RL_mul_self : D.RL * D.RL = 1 := by
   refine LinearMap.ext fun v => D.toHerm_injective ?_
-  rw [Module.End.mul_apply, D.toHerm_RL, D.toHerm_RL, D.map_σ_σ]
+  rw [mul_apply_eq_comp, D.toHerm_RL, D.toHerm_RL, D.map_σ_σ]
   rfl
 
 omit [CharP K 2] in
@@ -305,7 +305,7 @@ theorem Phi_map_σ (A M : Matrix (Fin 2) (Fin 2) K) :
 theorem actL_map_σ (A : Matrix (Fin 2) (Fin 2) K) :
     D.actL (A.map D.σ) = D.RL * D.actL A * D.RL := by
   refine LinearMap.ext fun v => D.toHerm_injective ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, D.toHerm_actL, D.toHerm_RL, D.toHerm_actL,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, D.toHerm_actL, D.toHerm_RL, D.toHerm_actL,
     D.toHerm_RL, Phi_map_σ]
 
 abbrev Qf : (Ix → D.F) → D.F := CFSG.PGLModel.minusQuadForm 1 D.b D.c

@@ -56,7 +56,7 @@ theorem exactCore_PSp45 (S : Type) [Group S] [Finite S] (h : Blueprint.LieModel 
     ExactFin.factorization_two_le_one Nat.card_pos (ExactPSp45.outer_psp45_le_two S h)
   have hk : 1 + ((ExactFin.psp45FC ()).ctx.chP.order 156).factorization 2 ≤
       ((ExactFin.psp45FC ()).ctx.chN.order 156).factorization 2 := by
-    rw [hordP, hordN, Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two]
+    rw [hordP, hordN]
     decide +kernel
   exact ExactFin.coreStmt_of_model 156 (ExactFin.psp45FC ()) hok e'
     (ExactFin.commutator_eq_top_of_simple_card hnp) hout hk

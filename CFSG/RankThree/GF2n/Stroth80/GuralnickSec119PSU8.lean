@@ -265,7 +265,7 @@ private theorem Ctx.cmCommAct_eq_phi_of_mem_coset
   calc (ρV (ψ y) w : M₀.E) = ((cmCommAct hc φ s) w : M₀.E) := by rw [hρ]
     _ = φ (s : ↥(H0 M Z)) (w : M₀.E) := coe_cmCommAct hc φ s w
     _ = φ lH (w : M₀.E) := by
-        rw [hlH, map_mul, LinearEquiv.mul_apply, hτapply w]
+        rw [hlH, map_mul, mul_apply_eq_comp, hτapply w]
     _ = φ ⟨(l : G), hc.LB_le_H0 hl⟩ w := rfl
 
 private theorem Ctx.exists_phi_eq_of_mem_map

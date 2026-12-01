@@ -63,11 +63,10 @@ private theorem card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e :
       invFun := fun y => ⟨e.symm y, ?_⟩
       left_inv := fun x => Subtype.ext (e.symm_apply_apply _)
       right_inv := fun y => Subtype.ext (e.apply_symm_apply _) }
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 x.2]
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, Subgroup.mem_centralizer_singleton_iff.1 y.2]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 x.2).map e
+  · rw [Subgroup.mem_centralizer_singleton_iff]
+    simpa using (Subgroup.mem_centralizer_singleton_iff.1 y.2).map e.symm
 
 private theorem card_centralizer_x0P :
     Nat.card (Subgroup.centralizer ({x0P} : Set P)) = 1080 := by
@@ -209,9 +208,9 @@ private theorem centralizer_eq_comap {E Q : Type*} [Group E] [Group Q] {π : E �
   ext g
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
-  refine ⟨fun h => by rw [← map_mul, h, map_mul], fun h => ?_⟩
+  refine ⟨fun h => h.map π, fun h => ?_⟩
   have hk : g * d * g⁻¹ * d⁻¹ ∈ π.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, h]
+    rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, h.eq]
     group
   rw [hπ.ker_eq, Subgroup.mem_zpowers_iff] at hk
   obtain ⟨n, hn⟩ := hk
@@ -361,7 +360,7 @@ private theorem centralizer_inv_singleton {G : Type*} [Group G] (x : G) :
 
 private theorem perfectResidual_le_commutator' (Q : Type*) [Group Q] :
     perfectResidual Q ≤ commutator Q :=
-  (iInf_le (fun n : ℕ => derivedSeries Q n) 1).trans (derivedSeries_one Q).le
+  (iInf_le (fun n : ℕ => Subgroup.derivedSeries Q n) 1).trans (Subgroup.derivedSeries_one Q).le
 
 theorem kJCover_holds :
     KJCover := by
@@ -413,7 +412,7 @@ theorem kJCover_holds :
   · exfalso
     rw [h1, zpow_one] at hxR
     obtain ⟨y, hy, hyz⟩ := Subgroup.mem_map.1 hxR
-    have hyT := Abelianization.commutator_subset_ker T (perfectResidual_le_commutator' _ hy)
+    have hyT := Group.Abelianization.commutator_le_ker T (perfectResidual_le_commutator' _ hy)
     have hy' : y = ⟨z, by rw [← hyz]; exact y.2⟩ := Subtype.ext hyz
     rw [MonoidHom.mem_ker, hy'] at hyT
     exact hT _ hyT

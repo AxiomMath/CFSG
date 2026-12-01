@@ -20,14 +20,14 @@ theorem aeval_mem_of_stable {x : Module.End K V} {S : Submodule K V}
     induction n with
     | zero => simpa using hs
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hS _ ih
   induction f using Polynomial.induction_on' with
   | add f g hf hg =>
     rw [map_add, LinearMap.add_apply]
     exact S.add_mem hf hg
   | monomial n c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact S.smul_mem _ (hpow n)
 
 @[expose] noncomputable def stableSubmodule (x : Module.End K V) (h : K[X]) (S : Submodule K V)
@@ -106,13 +106,13 @@ theorem exists_paired_transvection (hx : OddOrderIsometry Q p x) (hp : p.Prime) 
         have := LinearMap.congr_fun hτ v
         simp only [LinearMap.comp_apply, LinearMap.zero_apply] at this
         simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.sub_apply,
-          Module.End.one_apply, map_sub, this]
+          one_apply_eq_self, map_sub, this]
         abel)
       (LinearMap.ext fun v => by
         have := LinearMap.congr_fun hτ v
         simp only [LinearMap.comp_apply, LinearMap.zero_apply] at this
         simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.sub_apply,
-          Module.End.one_apply, map_add, this]
+          one_apply_eq_self, map_add, this]
         abel)
   have hdet : γ.det = 1 := Units.ext (by
     rw [LinearEquiv.coe_det]

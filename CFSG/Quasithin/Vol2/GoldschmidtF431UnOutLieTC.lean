@@ -32,7 +32,7 @@ theorem tfc_nondeg : (Matrix.toBilin' (miyamotoJ4 h.fixedField)).Nondegenerate :
     (Matrix.nondegenerate_of_det_ne_zero (det_miyamotoJ4_ne_zero (K := h.fixedField)))
 
 theorem tfc_map_isometryGroup :
-    (TauCeti.BilinForm.isometryGroup (Matrix.toBilin' (miyamotoJ4 h.fixedField))).map
+    (BilinForm.isometryGroup (Matrix.toBilin' (miyamotoJ4 h.fixedField))).map
       (basisMatrixEquiv (Pi.basisFun h.fixedField (Fin 4))).toMonoidHom = miyamotoSp4 h := by
   ext M
   rw [Subgroup.mem_map_equiv, isometry_iff_matrix (Pi.basisFun h.fixedField (Fin 4)),

@@ -106,8 +106,8 @@ theorem prime_pow_le_lin {q ℓ v : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) (h3 : ¬ 3
           _ ≤ q ^ 3 := Nat.pow_le_pow_left hq5 3
       omega
     have hv : v ≤ padicValNat 2 ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
-      (padicValNat_dvd_iff_le (mul_ne_zero hA hB)).mp h
-    rw [padicValNat.mul hA hB] at hv
+      (OddChar.PadicValNatAux.dvd_iff_le (mul_ne_zero hA hB)).mp h
+    rw [OddChar.PadicValNatAux.mul hA hB] at hv
     have hle : 2 ^ v ≤ 2 * (q + 1) ^ 2 :=
       calc 2 ^ v ≤ 2 ^ (padicValNat 2 (q ^ 2 - 1) + padicValNat 2 (q ^ 3 - 1)) :=
             Nat.pow_le_pow_right (by norm_num) hv
@@ -168,8 +168,8 @@ theorem prime_pow_le_unit {q ℓ v : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) (h3 : ¬ 
       omega
     have hB : q ^ 3 + 1 ≠ 0 := by omega
     have hv : v ≤ padicValNat 2 ((q ^ 2 - 1) * (q ^ 3 + 1)) :=
-      (padicValNat_dvd_iff_le (mul_ne_zero hA hB)).mp h
-    rw [padicValNat.mul hA hB] at hv
+      (OddChar.PadicValNatAux.dvd_iff_le (mul_ne_zero hA hB)).mp h
+    rw [OddChar.PadicValNatAux.mul hA hB] at hv
     have hle : 2 ^ v ≤ 2 * (q + 1) ^ 2 :=
       calc 2 ^ v ≤ 2 ^ (padicValNat 2 (q ^ 2 - 1) + padicValNat 2 (q ^ 3 + 1)) :=
             Nat.pow_le_pow_right (by norm_num) hv
@@ -269,9 +269,11 @@ theorem dvd_and_padicValNat_of_mul {N ℓ a d Y : ℕ} (hℓ : ℓ.Prime) (hd : 
     Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd hℓ).mpr hd)
   refine ⟨hcop.dvd_of_dvd_mul_right ⟨Y, h⟩, ?_⟩
   have hv := congrArg (padicValNat ℓ) h
-  rw [padicValNat.mul hN0 hd0, padicValNat.mul (pow_ne_zero _ hℓ.ne_zero) hY0,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hd,
-    padicValNat.eq_zero_of_not_dvd hY] at hv
+  rw [OddChar.PadicValNatAux.mul hN0 hd0,
+    OddChar.PadicValNatAux.mul (pow_ne_zero _ hℓ.ne_zero) hY0,
+    OddChar.PadicValNatAux.pow, OddChar.PadicValNatAux.self hℓ.one_lt, mul_one,
+    OddChar.PadicValNatAux.eq_zero_of_not_dvd hd,
+    OddChar.PadicValNatAux.eq_zero_of_not_dvd hY] at hv
   omega
 
 structure ModelPart (N ℓ a : ℕ) : Prop where

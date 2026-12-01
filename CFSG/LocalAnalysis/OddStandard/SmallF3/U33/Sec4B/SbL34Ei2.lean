@@ -19,9 +19,10 @@ private lemma centralizer_inf_subgroupOf {G : Type*} [Group G] {L H : Subgroup G
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨hx1, hx2⟩
-    exact ⟨by simpa using congrArg (fun y : ↥L => (y : G)) hx1, hx2⟩
+    exact ⟨(commute_iff_eq _ _).mpr
+      (by simpa using congrArg (fun y : ↥L => (y : G)) hx1), hx2⟩
   · rintro ⟨hx1, hx2⟩
-    exact ⟨by apply Subtype.ext; simpa using hx1, hx2⟩
+    exact ⟨by apply Subtype.ext; simpa using hx1.eq, hx2⟩
 
 theorem crit_of_surj {G : Type} [Group G] [Finite G] {Λ : Type} [Group Λ] [Finite Λ]
     {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Module.Finite (ZMod 2) E]
@@ -96,7 +97,7 @@ theorem crit_of_surj {G : Type} [Group G] [Finite G] {Λ : Type} [Group Λ] [Fin
     · refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.mem_subgroupOf.mpr hd.2⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr
         (by apply Subtype.ext
-            simpa using (Subgroup.mem_centralizer_singleton_iff.mp hd.1))
+            simpa using (Subgroup.mem_centralizer_singleton_iff.mp hd.1).eq)
     · apply Subtype.ext
       simpa using hwd
 

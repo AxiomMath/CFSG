@@ -253,7 +253,7 @@ theorem orthGenAniso : OrthGenAniso := by
     · refine (elemOn_mono ?_).trans (hH₃ (sg F σ.1 * sg F σ.2) ?_)
       · have key : ∀ ρ : Bool × Bool, ∀ x ∈ Jp ρ,
             x ∈ eigenSub (t₁ * t₂) (sg F ρ.1 * sg F ρ.2) := fun ρ x hx => by
-          rw [mem_eigenSub, LinearEquiv.mul_apply, hx.2, LinearEquiv.map_smul, hx.1, smul_smul,
+          rw [mem_eigenSub, mul_apply_eq_comp, hx.2, LinearEquiv.map_smul, hx.1, smul_smul,
             mul_comm]
         refine sup_le (fun x hx => key σ x hx) fun x hx => ?_
         have := key τ x hx
@@ -290,7 +290,7 @@ theorem orthGenAniso : OrthGenAniso := by
       (by omega) fun v => ?_
     obtain ⟨f, hf, hv⟩ := hdecomp v
     exact ⟨f true false, hf _ _, f true true, hf _ _, f false true, hf _ _, f false false,
-      hf _ _, by rw [hv]; try abel⟩
+      hf _ _, by rw [hv]; abel⟩
   by_cases c2 : Module.finrank F (Jp (true, false)) < 2
   · refine pivot (true, false) (true, true) (false, true) (false, false) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by omega) (by omega)
@@ -304,12 +304,12 @@ theorem orthGenAniso : OrthGenAniso := by
       (by omega) (by omega) fun v => ?_
     obtain ⟨f, hf, hv⟩ := hdecomp v
     exact ⟨f true true, hf _ _, f false true, hf _ _, f true false, hf _ _, f false false,
-      hf _ _, by rw [hv]; try abel⟩
+      hf _ _, by rw [hv]; abel⟩
   · refine pivot (false, false) (true, true) (true, false) (false, true) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by omega) (by omega)
       (by omega) (by omega) fun v => ?_
     obtain ⟨f, hf, hv⟩ := hdecomp v
     exact ⟨f true true, hf _ _, f false false, hf _ _, f true false, hf _ _, f false true,
-      hf _ _, by rw [hv]; try abel⟩
+      hf _ _, by rw [hv]; abel⟩
 
 end CFSG.ClassicalInvolution.Balance.StrongBalance.Orth

@@ -63,7 +63,7 @@ theorem false_of_pCore_le_theta {Y₀ J : Subgroup G}
       obtain ⟨k, hk⟩ := hQ2.exists_card_eq
       rw [hk]
       exact (Nat.coprime_two_left.mpr hWodd).symm.pow_right k
-    exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
+    exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard hcop)
   have hWQcomm : ⁅W, Q⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_of_disjoint (disjoint_iff.mpr hWQ)
   have hWcent : W ≤ Subgroup.centralizer (Q : Set ↥Y₀) :=
@@ -94,7 +94,11 @@ theorem false_of_pCore_le_theta {Y₀ J : Subgroup G}
     rw [hQtop']
     exact QuotientGroup.subsingleton_quotient_top
   obtain ⟨a, b, hab⟩ := hq.2.2
-  exact hab (Subsingleton.elim (a * b) (b * a))
+  have hsubQ : Subsingleton (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀) := hsub
+  have hsubQc : Subsingleton ((↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀) ⧸
+      Subgroup.center (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀)) :=
+    @Quotient.instSubsingletonQuotient _ _ hsubQ
+  exact hab (@Subsingleton.elim _ hsubQc (a * b) (b * a))
 
 theorem pCore_le_theta_of_eq_sup {Y₀ J : Subgroup G} (hYJ : Y₀ ≤ J)
     (hJs : IsSimpleGroup (↥J ⧸ aschbacherSolvableCore 3 ↥J)) (hJp : Group.IsPerfect ↥J)

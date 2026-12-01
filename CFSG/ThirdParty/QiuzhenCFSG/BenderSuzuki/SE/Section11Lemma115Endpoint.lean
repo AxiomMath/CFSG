@@ -439,12 +439,14 @@ private def lemma115_centralizerSingletonMulEquiv
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hy :=
       congrArg e (Subgroup.mem_centralizer_singleton_iff.mp y.property)
-    simpa using hy⟩
+    rw [map_mul, map_mul] at hy
+    exact hy⟩
   invFun z := ⟨e.symm z.1, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hz :=
       congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp z.property)
-    simpa using hz⟩
+    simp only [map_mul, MulEquiv.symm_apply_apply] at hz
+    exact hz⟩
   left_inv y := by ext; simp
   right_inv z := by ext; simp
   map_mul' y z := by ext; simp

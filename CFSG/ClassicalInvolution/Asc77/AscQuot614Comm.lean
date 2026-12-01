@@ -115,7 +115,7 @@ theorem omega4_quot [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega
           oddCoreOf (K.map (QuotientGroup.mk' X)) ⊓ oddCoreOf (J.map (QuotientGroup.mk' X))) := by
   by_cases heven : 2 ∣ Nat.card ↥(K.map (QuotientGroup.mk' X) ⊓ J.map (QuotientGroup.mk' X))
   swap
-  · rw [padicValNat.eq_zero_of_not_dvd heven]
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd heven]
     exact ⟨zero_le_one, fun h => absurd h (by norm_num)⟩
   obtain ⟨z, hz⟩ := hΩ.exists_uniqueInvolution hp hq hK
   obtain ⟨t, ht⟩ := hΩ.exists_uniqueInvolution hp hq hJ

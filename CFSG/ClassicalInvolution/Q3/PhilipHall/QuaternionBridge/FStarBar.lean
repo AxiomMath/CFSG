@@ -127,7 +127,7 @@ theorem fstar_quot_twisted {L : Subgroup Y} (hLc : CFSG.IsComponent L) (hLn : L.
               = y * a * y⁻¹ * ((y * b * y⁻¹ * (b : Y)⁻¹) * (a : Y)⁻¹) := by group
             _ = y * a * y⁻¹ * ((a : Y)⁻¹ * (y * b * y⁻¹ * (b : Y)⁻¹)) := by rw [hb]
             _ = y * a * y⁻¹ * (a : Y)⁻¹ * (y * b * y⁻¹ * (b : Y)⁻¹) := by group }
-    have hker : commutator ↥L ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+    have hker : commutator ↥L ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
     rw [hperf] at hker
     have hyC : ∀ ℓ ∈ L, ℓ * y = y * ℓ := by
       intro ℓ hℓ

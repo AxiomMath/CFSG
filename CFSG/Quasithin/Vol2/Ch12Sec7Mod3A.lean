@@ -70,7 +70,7 @@ theorem exists_conj_le {K : Type} [Group K] [Finite K] {H S A : Subgroup K} (hSH
 theorem mQuot_bot {K : Type} [Group K] {A : Subgroup K} {n : ℕ} (hA : Nat.card A = 2 ^ n) :
     E3.mQuot A ⊥ = n := by
   unfold E3.mQuot
-  rw [Subgroup.relIndex_bot_left, hA, padicValNat.prime_pow]
+  rw [Subgroup.relIndex_bot_left, hA, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.H13.S127.Mod
 

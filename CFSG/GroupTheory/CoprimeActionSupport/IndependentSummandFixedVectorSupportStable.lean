@@ -30,7 +30,7 @@ theorem stable_support {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Modul
   have hinj : Function.Injective (ρ b.val) := by
     intro x y hxy
     have := congrArg (ρ b.val⁻¹) hxy
-    simpa [← Module.End.mul_apply, ← map_mul] using this
+    simpa [← mul_apply_eq_comp, ← map_mul] using this
   rw [← key]
   constructor
   · intro h h0

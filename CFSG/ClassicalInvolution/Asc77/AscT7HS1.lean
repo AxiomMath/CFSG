@@ -16,7 +16,7 @@ variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm
 
 theorem det_spinAction_eq_one [Group.IsPerfect (spinGroup Q)] (s : spinGroup Q) :
     LinearEquiv.det (spinAction Q s) = 1 := by
-  have hker := Abelianization.commutator_subset_ker
+  have hker := Group.Abelianization.commutator_le_ker
     ((LinearEquiv.det : (V ≃ₗ[F] V) →* Fˣ).comp (spinAction Q))
   have hs : s ∈ commutator (spinGroup Q) := by
     rw [Group.IsPerfect.commutator_eq_top]

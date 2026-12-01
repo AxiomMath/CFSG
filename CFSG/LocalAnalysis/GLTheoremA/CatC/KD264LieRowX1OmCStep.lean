@@ -254,7 +254,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMo
 
 @[expose] def stabE (E : Subgroup (V ≃ₗ[ZMod 2] V)) (v : V) : Subgroup (V ≃ₗ[ZMod 2] V) where
   carrier := {g | g ∈ E ∧ g v = v}
-  mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by rw [LinearEquiv.mul_apply, hb.2, ha.2]⟩
+  mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by rw [mul_apply_eq_comp, hb.2, ha.2]⟩
   one_mem' := ⟨one_mem _, rfl⟩
   inv_mem' := fun {a} ha => ⟨inv_mem ha.1, (LinearEquiv.symm_apply_eq a).2 ha.2.symm⟩
 
@@ -321,19 +321,19 @@ theorem key_orbit [Finite V] {E : Subgroup (V ≃ₗ[ZMod 2] V)}
     exact fun hmem => hv0 hmem.2
   · refine bigger _ m1 hq (fun e he => ⟨he.1, (hle e he).2.1⟩) (ω.symm * h)
       ⟨mul_mem hωi hh, ?_⟩ ?_
-    · rw [LinearEquiv.mul_apply, e1]
+    · rw [mul_apply_eq_comp, e1]
       exact (LinearEquiv.symm_apply_apply ω _)
     · intro hmem
       have := hmem.2
-      rw [LinearEquiv.mul_apply, LinearEquiv.symm_apply_eq] at this
+      rw [mul_apply_eq_comp, LinearEquiv.symm_apply_eq] at this
       exact hv1 this
   · refine bigger _ m2 hq (fun e he => ⟨he.1, (hle e he).2.2⟩) (ω.symm * (ω.symm * h))
       ⟨mul_mem hωi (mul_mem hωi hh), ?_⟩ ?_
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e2, LinearEquiv.symm_apply_apply,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, e2, LinearEquiv.symm_apply_apply,
         LinearEquiv.symm_apply_apply]
     · intro hmem
       have := hmem.2
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.symm_apply_eq,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.symm_apply_eq,
         LinearEquiv.symm_apply_eq] at this
       exact hv2 this
 
@@ -369,9 +369,9 @@ theorem exists_adapted_pair [Finite V] {E : Subgroup (V ≃ₗ[ZMod 2] V)}
     · rw [pow_one, rot_apply_left hpair, h1]
     · rw [pow_one, rot_apply_right hpair, hgω, h1, r0, add_comm]
   · refine ⟨2, ?_, ?_⟩
-    · rw [pow_two, LinearEquiv.mul_apply, rot_apply_left hpair, rot_apply_right hpair, h2, r0,
+    · rw [pow_two, mul_apply_eq_comp, rot_apply_left hpair, rot_apply_right hpair, h2, r0,
         add_comm]
-    · rw [pow_two, LinearEquiv.mul_apply, rot_apply_right hpair, map_add, rot_apply_left hpair,
+    · rw [pow_two, mul_apply_eq_comp, rot_apply_right hpair, map_add, rot_apply_left hpair,
         rot_apply_right hpair, hgω, h2, E_pow3 hE hg₀]
       have := vec_add_self (g₀ v)
       linear_combination (norm := module) -this

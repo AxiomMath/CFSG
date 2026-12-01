@@ -638,7 +638,7 @@ private theorem CFSG.hasNormalPComplement_minFac_of_fitting_rank_le_two
   have hder_nil : Group.IsNilpotent (derivedSubgroup G) :=
     theorem_4_20_a (G := G) hsolv hodd (Or.inr hF)
   have hD_le_F : derivedSubgroup G ≤ F := by
-    exact le_sSup ⟨inferInstance, hder_nil⟩
+    exact le_sSup ⟨(Subgroup.derivedSeries_normal G 1), hder_nil⟩
   have hQcomm : IsMulCommutative (G ⧸ F) := by
     exact (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := F)).2 hD_le_F
   have hGHp : IsPGroup p (G ⧸ H) := by

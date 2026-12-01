@@ -90,12 +90,12 @@ theorem fg_commutant_rho (hB : B.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
     apply hι
     rw [map_mul, map_neg, map_one, hιρ]
     ext v
-    simp [Module.End.mul_apply, hρ.sq]
+    simp [hρ.sq]
   have hne1 : (-1 : F) ≠ 1 := by
     intro h
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h1 := congrArg (fun f : F => (ι f) v) h
-    simp only [map_neg, map_one, LinearMap.neg_apply, Module.End.one_apply] at h1
+    simp only [map_neg, map_one, LinearMap.neg_apply, one_apply_eq_self] at h1
     have h2 : (2 : ZMod 3) • v = 0 := by
       rw [two_smul]
       nth_rewrite 1 [← h1]

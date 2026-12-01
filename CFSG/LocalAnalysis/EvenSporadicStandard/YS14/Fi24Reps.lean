@@ -21,7 +21,7 @@ theorem map_centralizer_singleton_eq_inf_range {T M : Type*} [Group T] [Group M]
     MonoidHom.mem_range]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨by rw [← map_mul, hx, map_mul], x, rfl⟩
+    exact ⟨hx.map f, x, rfl⟩
   · rintro ⟨hy, x, rfl⟩
     refine ⟨x, hf ?_, rfl⟩
     rw [map_mul, map_mul, hy]

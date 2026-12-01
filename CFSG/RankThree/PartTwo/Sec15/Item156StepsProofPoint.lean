@@ -117,12 +117,14 @@ theorem exists_cover_eq_centralizer_of_six
       rintro _ ⟨s, hs, rfl⟩
       have hs' := hS3d hs
       rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
+      rw [Commute, SemiconjBy] at hs' ⊢
       rw [hz, ← map_mul, ← map_mul, hs']
   have hD'z : (D'.subgroupOf L).map ρ ≤ Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Commute, SemiconjBy]
     have hyd : (y : G) * d = d * y :=
-      Subgroup.mem_centralizer_singleton_iff.mp (hD'd (Subgroup.mem_subgroupOf.mp hy))
+      (Subgroup.mem_centralizer_singleton_iff.mp (hD'd (Subgroup.mem_subgroupOf.mp hy))).eq
     rw [hz, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hyd

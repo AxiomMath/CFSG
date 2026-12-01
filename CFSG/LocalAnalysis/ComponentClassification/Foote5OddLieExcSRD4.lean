@@ -70,7 +70,7 @@ theorem fieldPart_eq_one_of_fix_short
   let A : SL(2, K) := ⟨!![c, -1; 1, 0], by simp [Matrix.det_fin_two_of]⟩
   have h1 := congrArg (fun B : SL(2, K) => Matrix.trace (B : Matrix (Fin 2) (Fin 2) K)) (key A)
   simp only [glConjSL_coe, Matrix.trace_units_conj, Matrix.trace_fin_two,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at h1
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h1
   simpa [A] using h1
 
 theorem mem_range_conj_of_fix_slB

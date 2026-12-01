@@ -56,7 +56,8 @@ theorem inv_mul_transvection_mul_of_coe_eq_permMatrix {σ : Equiv.Perm (Fin 4)}
   ext a b
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     coe_inv_of_coe_eq_permMatrix F hg, hg, permMatrix_mul_mul_permMatrix_apply]
-  simp [SpecialLinearGroup.transvection_coe, one_apply, single_apply, Equiv.eq_symm_apply]
+  simp [SpecialLinearGroup.transvection_coe, Matrix.one_apply, single_apply,
+    Equiv.eq_symm_apply]
 
 omit [CharP F 2] in
 theorem conjR_rootSL_of_coe_eq_permMatrix {σ : Equiv.Perm (Fin 4)} {g : SL(4, F)}
@@ -94,7 +95,7 @@ theorem blockSL2_transvection_one_zero (k : Fin 3) (h : (1 : Fin 2) ≠ 0) (c : 
   ext a b
   rw [blockSL2_three_apply, blockMat_apply]
   fin_cases k <;> fin_cases a <;> fin_cases b <;>
-    simp [SpecialLinearGroup.transvection_coe, one_apply]
+    simp [SpecialLinearGroup.transvection_coe]
 
 omit [CharP F 2] in
 theorem blockSL2_transvection_zero_one (k : Fin 3) (h : (0 : Fin 2) ≠ 1) (c : F) :
@@ -103,7 +104,7 @@ theorem blockSL2_transvection_zero_one (k : Fin 3) (h : (0 : Fin 2) ≠ 1) (c : 
   ext a b
   rw [blockSL2_three_apply, blockMat_apply]
   fin_cases k <;> fin_cases a <;> fin_cases b <;>
-    simp [SpecialLinearGroup.transvection_coe, one_apply]
+    simp [SpecialLinearGroup.transvection_coe]
 
 omit [CharP F 2] in
 theorem rootSL_sup_rootSL_eq_range (k : Fin 3) :
@@ -149,12 +150,13 @@ theorem lowerUni_mul {A B : Matrix (Fin 4) (Fin 4) F}
     (hB : (∀ i j, i < j → B i j = 0) ∧ ∀ i, B i i = 1) :
     (∀ i j, i < j → (A * B) i j = 0) ∧ ∀ i, (A * B) i i = 1 := by
   refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · rw [mul_apply]
+  · rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun k _ => ?_
     rcases lt_or_ge i k with hik | hki
     · rw [hA.1 i k hik, zero_mul]
     · rw [hB.1 k j (lt_of_le_of_lt hki hij), mul_zero]
-  · rw [mul_apply, Finset.sum_eq_single i (fun k _ hki => ?_) (by simp), hA.2, hB.2, one_mul]
+  · rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => ?_) (by simp), hA.2, hB.2,
+      one_mul]
     rcases lt_or_gt_of_ne hki with h | h
     · rw [hB.1 k i h, mul_zero]
     · rw [hA.1 i k h, zero_mul]
@@ -186,7 +188,7 @@ theorem lowerUni_of_mem_pstd {x : SL(4, F)} (hx : x ∈ pstd F) :
     rw [SpecialLinearGroup.transvection_inv]
     exact lowerUni_transvection F h hji (-c)
   | one =>
-    exact ⟨fun i j hij => by simp [one_apply, hij.ne], fun i => by simp⟩
+    exact ⟨fun i j hij => by simp [hij.ne], fun i => by simp⟩
   | mul y z _ _ hy hz =>
     rw [Matrix.SpecialLinearGroup.coe_mul]
     exact lowerUni_mul F hy hz
@@ -229,7 +231,8 @@ theorem pstd_inf_conjR_b :
       rw [Matrix.SpecialLinearGroup.coe_mul, SpecialLinearGroup.transvection_coe,
         SpecialLinearGroup.transvection_coe]
       fin_cases a <;> fin_cases b <;>
-        simp [mul_apply, Fin.sum_univ_four, one_apply, single_apply, h20, h21, h30, h31,
+        simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply, single_apply, h20, h21,
+          h30, h31,
           hd, hl 0 1 (by decide), hl 0 2 (by decide), hl 0 3 (by decide),
           hl 1 2 (by decide), hl 1 3 (by decide), hl 2 3 (by decide)]
     rw [key]
@@ -261,7 +264,7 @@ theorem pstd_inf_conjR_c :
       ext a b
       rw [SpecialLinearGroup.transvection_coe]
       fin_cases a <;> fin_cases b <;>
-        simp [one_apply, h10, h20, h30, h31, h32, hd, hl 0 1 (by decide),
+        simp [h10, h20, h30, h31, h32, hd, hl 0 1 (by decide),
           hl 0 2 (by decide), hl 0 3 (by decide), hl 1 2 (by decide), hl 1 3 (by decide),
           hl 2 3 (by decide)]
     rw [key]
@@ -296,9 +299,8 @@ theorem fieldAutSL_transvection (ψ : F ≃+* F) {i j : Fin 4} (h : i ≠ j) (c 
     fieldAutSL ψ 4 (SpecialLinearGroup.transvection h c) =
       SpecialLinearGroup.transvection h (ψ c) := by
   ext a b
-  rw [coe_fieldAutSL, Matrix.map_apply, SpecialLinearGroup.transvection_coe,
-    SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.add_apply, map_add, one_apply,
-    single_apply, single_apply]
+  simp only [coe_fieldAutSL, Matrix.map_apply, SpecialLinearGroup.transvection_coe,
+    Matrix.add_apply, Matrix.one_apply, single_apply, map_add]
   split_ifs <;> simp
 
 omit [CharP F 2] in
@@ -317,7 +319,9 @@ theorem conjSL_antiDiag_transvection {i j : Fin 4} (h : i ≠ j) (c : F) :
   ext a b
   rw [coe_conjSL, antiDiag, permMatrix_mul_mul_permMatrix_apply,
     SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe]
-  simp [one_apply, single_apply, Fin.rev_eq_iff]
+  simp only [Matrix.add_apply, Matrix.one_apply, single_apply, Fin.revPerm_symm,
+    Fin.revPerm_apply]
+  split_ifs <;> simp_all [Fin.rev_injective.eq_iff, Fin.rev_eq_iff]
 
 variable [Finite F]
 

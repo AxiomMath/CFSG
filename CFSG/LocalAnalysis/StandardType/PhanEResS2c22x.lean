@@ -219,7 +219,7 @@ private theorem pls22_kapMat_mat (P : SpecialLinearGroup (Fin 4) K)
   have hmid : ((SpecialLinearGroup.map (sg K f : K →+* K) A :
       SpecialLinearGroup (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
       (A : Matrix (Fin 4) (Fin 4) K).map (sg K f : K →+* K) := by
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [SpecialLinearGroup.map_apply_coe]
   rw [h1, hPinv]
   simp only [map_mul, GeneralLinearGroup.coe_mul, SpecialLinearGroup.coe_GL_coe_matrix,
     hP, hmid]

@@ -273,8 +273,8 @@ theorem le_pPrimeCoreOf_of_centralizes_layer {G : Type} [Group G] [Finite G]
         rw [hAEb]
         refine sup_le (fun e he => ⟨⟨e, hAX (hEA he)⟩, ?_, rfl⟩)
           (zpowers_le.mpr ⟨⟨b, hbX⟩, ?_, rfl⟩)
-        · rw [SetLike.mem_coe, mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-            hEc e he _ y]
+        · rw [SetLike.mem_coe, mem_comap, mem_centralizer_singleton_iff, commute_iff_eq,
+            ← map_mul, ← map_mul, hEc e he _ y]
         · rw [SetLike.mem_coe, mem_comap, mem_centralizer_singleton_iff]
           exact hxc.symm
       rintro _ ⟨a, ha, rfl⟩

@@ -155,7 +155,7 @@ theorem finrank_quad_le_two_mul_moving_card [CharP K 2]
     simpa only [hcoord] using h
   have h := mem_primaryComponent.mp hw
   simp only [map_add, map_mul, aeval_X, map_one, LinearMap.add_apply, pow_two,
-    Module.End.mul_apply, Module.End.one_apply] at h
+    mul_apply_eq_comp, one_apply_eq_self] at h
   have he := congrArg (fun v : Fin n ⊕ Fin n → K => v a) h
   simp only [Pi.add_apply, Pi.zero_apply] at he
   rw [hAt (spEnd t w), hAt w] at he
@@ -172,15 +172,15 @@ theorem finrank_ker_aeval_conj (a t : StatedSp n K) (p : K[X]) :
       map_add' := map_add (spEnd a)
       map_smul' := map_smul (spEnd a)
       left_inv := fun v => by
-        rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
       right_inv := fun v => by
-        rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self] }
   have hconj : spEnd (a * t * a⁻¹) = Φ.conjAlgEquiv K (spEnd t) := by
     apply LinearMap.ext
     intro v
     rw [LinearEquiv.conjAlgEquiv_apply_apply]
     change spEnd (a * t * a⁻¹) v = spEnd a (spEnd t (spEnd a⁻¹ v))
-    rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have heval : aeval (spEnd (a * t * a⁻¹)) p = Φ.conjAlgEquiv K (aeval (spEnd t) p) := by
     rw [hconj]
     exact aeval_algHom_apply (Φ.conjAlgEquiv K) (spEnd t) p

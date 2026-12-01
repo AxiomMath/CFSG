@@ -4,15 +4,13 @@ public import CFSG.ClassicalInvolution.Q3.Q3NMDiagSU
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.Q3MFOU4
 
 open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary
   CFSG.ClassicalInvolution.Balance CFSG.ComponentClassification CFSG.ClassicalInvolution.Q3
   CFSG.ClassicalInvolution.Q3.Q3NM
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
 theorem mem_normalizer_SUid {n : ℕ} {D : GL (Fin n) E}
     (hD : cT (unitaryInvolution E 3 1) (D : Matrix (Fin n) (Fin n) E) * 1 *

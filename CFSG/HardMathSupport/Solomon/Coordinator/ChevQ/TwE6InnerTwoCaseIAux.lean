@@ -168,7 +168,7 @@ theorem rootChar_pow_three_of_rootDiagUnit {τ : Tag} {L : Type} [Field L]
     {a : Fin τ.rank → Lˣ} (h : rootDiagUnit τ a ^ 3 = 1) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) : rootChar a γ ^ 3 = 1 := by
   rw [← twE6CI_rootChar_pow, ← rootDiagUnit_apply_rootVec_eq_self_iff _ hγ,
-    ← twE6CI_rootDiagUnit_pow, h, Units.val_one, Module.End.one_apply]
+    ← twE6CI_rootDiagUnit_pow, h, Units.val_one, one_apply_eq_self]
 
 end Diagonal
 
@@ -222,7 +222,7 @@ theorem twE6FixDim_inv_eq (s : twistedE6RootGroup K σ) :
       LinearMap.ker (((s : ModGL TwistTag.E6.tag K) :
         Module.End K (RootModule TwistTag.E6.tag K)) - 1) := by
     ext m
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       Subgroup.coe_inv]
     constructor
     · intro h

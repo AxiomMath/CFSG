@@ -95,8 +95,8 @@ theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgr
     intro σ τ
     change (if σ * τ = 1 then (1 : Y) else r)
       = (if σ = 1 then 1 else r) * (if τ = 1 then 1 else r)
-    rcases TauCeti.perm_fin_two_eq_one_or_swap σ with rfl | rfl <;>
-      rcases TauCeti.perm_fin_two_eq_one_or_swap τ with rfl | rfl <;>
+    rcases Equiv.Perm.eq_one_or_swap_fin_two σ with rfl | rfl <;>
+      rcases Equiv.Perm.eq_one_or_swap_fin_two τ with rfl | rfl <;>
       simp [hr]
   let ss : Equiv.Perm (Fin 2) →* Y := MonoidHom.mk' ssFun hss
   have ss_apply : ∀ σ : Equiv.Perm (Fin 2), ss σ = if σ = 1 then 1 else r := fun _ => rfl
@@ -106,7 +106,7 @@ theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgr
     intro σ
     ext f
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply]
-    rcases TauCeti.perm_fin_two_eq_one_or_swap σ with rfl | rfl
+    rcases Equiv.Perm.eq_one_or_swap_fin_two σ with rfl | rfl
     · change g ((permAct (Fin 2) L) 1 f) = (MulAut.conj (ss 1)) (g f)
       simp
     · change g ((permAct (Fin 2) L) (Equiv.swap 0 1) f)
@@ -130,7 +130,7 @@ theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgr
     intro x hx
     obtain ⟨f, σ⟩ := x
     rw [F_apply] at hx
-    rcases TauCeti.perm_fin_two_eq_one_or_swap σ with rfl | rfl
+    rcases Equiv.Perm.eq_one_or_swap_fin_two σ with rfl | rfl
     · rw [ite_eq_left rfl, mul_one] at hx
       have ha_mem : αY (f 0) ∈ A := (α (f 0)).2
       have hb_mem : r * αY (f 1) * r⁻¹ ∈ B := conjB (α (f 1)) (α (f 1)).2

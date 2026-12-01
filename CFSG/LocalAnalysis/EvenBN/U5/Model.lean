@@ -799,7 +799,7 @@ theorem hypPerm_mul_self {w : hypSU h 2 1} {σ : Equiv.Perm (HypIndex 2 1)}
   apply mat_injective
   ext a b
   rw [mat_mul, Matrix.mul_apply, Finset.sum_eq_single (σ a)]
-  · rw [hw, hw, ite_eq_left rfl, one_mul, mat_one, one_apply, hσσ]
+  · rw [hw, hw, ite_eq_left rfl, one_mul, mat_one, Matrix.one_apply, hσσ]
   · intro c _ hc
     rw [hw, ite_eq_right (Ne.symm hc), zero_mul]
   · simp
@@ -918,7 +918,7 @@ theorem mem_N₂sub {g : hypSU h 2 1} : g ∈ N₂sub h ↔
     change ((g : GL (HypIndex 2 1) K) : Matrix (HypIndex 2 1) (HypIndex 2 1) K) *ᵥ
       Pi.single b 1 = _ ↔ _
     rw [mulVec_single_one, funext_iff]
-    simp only [col_apply, one_apply, Pi.single_apply, mat]
+    simp only [col_apply, Matrix.one_apply, Pi.single_apply, mat]
   rw [key, key]
 
 @[expose] def N₄sub (h : UnitaryFieldData 2 f K) : Subgroup (hypSU h 2 1) :=
@@ -931,8 +931,8 @@ theorem sSU_mem_N₂sub : sSU h ∈ N₂sub h := by
   have e1 : ∀ a, σs a = ιe₁ ↔ a = ιe₁ := by decide
   have e2 : ∀ a, σs a = ιf₁ ↔ a = ιf₁ := by decide
   rw [mem_N₂sub]
-  exact ⟨fun a => by simp only [mat_sSU, one_apply, e1],
-    fun a => by simp only [mat_sSU, one_apply, e2]⟩
+  exact ⟨fun a => by simp only [mat_sSU, Matrix.one_apply, e1],
+    fun a => by simp only [mat_sSU, Matrix.one_apply, e2]⟩
 
 theorem det_swapM (h : UnitaryFieldData 2 f K) : (swapM : Matrix (Fin 2) (Fin 2) K).det = 1 := by
   have := h.charP

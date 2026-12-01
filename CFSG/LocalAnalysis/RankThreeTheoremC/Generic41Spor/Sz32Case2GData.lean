@@ -215,7 +215,8 @@ theorem szh2_centSeries_quot {p : ℕ} {G : Type} [Group G] [Finite G] (hp : p.P
           Set (↥M ⧸ primeComplementCore (G := ↥M) p)) := by
     intro c hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul]
+    rw [Commute, SemiconjBy] at hc
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hc)
   have hlift : ∀ c ∈ Subgroup.centralizer
         ({QuotientGroup.mk' (primeComplementCore (G := ↥M) p) ⟨x, hxM⟩} :

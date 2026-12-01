@@ -1262,7 +1262,7 @@ public theorem h84_nonsplit_torus_data
       have hrootL := AdjoinRoot.isRoot_root χ
       have hrootE :
           ((χ.map (AdjoinRoot.of χ)).map eL.toRingEquiv.toRingHom).IsRoot
-            (eL (AdjoinRoot.root χ)) := hrootL.map
+            (eL (AdjoinRoot.root χ)) := hrootL.map eL.toRingEquiv.toRingHom
       rw [Polynomial.map_map] at hrootE
       convert hrootE using 1
       congr 1

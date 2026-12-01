@@ -29,6 +29,7 @@ private theorem s16t3_tilde_iSup {ι : Sort*} (J : ι → Subgroup W) :
   unfold tilde
   rw [Subgroup.map_iSup]
 
+omit [Finite W] in
 theorem s16t3_quot_summands (hq : CFSG.Open.IsQuasisimple ↥L)
     (hsum : SumOfNatShape L (⊤ : Subgroup W) (fixV L) 3) :
     ∃ I : Fin 3 → Subgroup W, (∀ i, SumOfNatShape L (I i) (fixV L) 1) ∧

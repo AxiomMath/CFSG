@@ -89,7 +89,7 @@ theorem mem_leechJ_iff {r₁ r₂ : Q} {f : SpaceB ≃ₗ[ℚ] SpaceB} :
     f ∈ leechJ r₁ r₂ ↔
       f ∈ Gvis ∧ f * rhoEquiv r₁ = rhoEquiv r₁ * f ∧ f * rhoEquiv r₂ = rhoEquiv r₂ * f := by
   rw [leechJ, mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    and_assoc]
+    commute_iff_eq, commute_iff_eq, and_assoc]
 
 theorem leechJ_le_Gvis (r₁ r₂ : Q) : leechJ r₁ r₂ ≤ Gvis := fun _ hf => (mem_leechJ_iff.1 hf).1
 

@@ -145,7 +145,7 @@ theorem exists_smul_map_of_conj_char_two {L : Type} [Field L] [IsAlgClosed L] [C
           Matrix (Fin ν) (Fin ν) L) = D := by
       rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe, hD]
       ext p q
-      simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
+      simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply,
         Matrix.single_apply]
       split_ifs <;> simp
     have hζeq' : (C : Matrix (Fin ν) (Fin ν) L) * D * Ci = ζ • Xm := by

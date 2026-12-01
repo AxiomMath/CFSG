@@ -11,16 +11,16 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.Quasithin
 theorem transfer_eq_one_of_closure {E : Type*} [Group E] [Finite E] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) (hgen : Subgroup.closure {x : E | ∃ k : ℕ, x ^ 2 ^ k = 1} = ⊤)
     (P : Sylow p E) :
-    (Abelianization.of : (P : Subgroup E) →* Abelianization (P : Subgroup E)).transfer = 1 := by
+    (Group.Abelianization.of : (P : Subgroup E) →* Group.Abelianization (P : Subgroup E)).transfer = 1 := by
   classical
   refine MonoidHom.eq_of_eqOn_dense hgen fun x hx => ?_
   obtain ⟨k, hk⟩ := hx
-  set t := (Abelianization.of : (P : Subgroup E) →* Abelianization (P : Subgroup E)).transfer x
+  set t := (Group.Abelianization.of : (P : Subgroup E) →* Group.Abelianization (P : Subgroup E)).transfer x
   have h1 : t ^ 2 ^ k = 1 := by rw [← map_pow, hk, map_one]
-  have h2 : t ^ Nat.card (Abelianization (P : Subgroup E)) = 1 := pow_card_eq_one'
-  have hab : IsPGroup p (Abelianization (P : Subgroup E)) :=
+  have h2 : t ^ Nat.card (Group.Abelianization (P : Subgroup E)) = 1 := pow_card_eq_one'
+  have hab : IsPGroup p (Group.Abelianization (P : Subgroup E)) :=
     IsPGroup.to_quotient P.isPGroup _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (Abelianization (P : Subgroup E))) := by
+  have hcop : Nat.Coprime (2 ^ k) (Nat.card (Group.Abelianization (P : Subgroup E))) := by
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp hab
     rw [hm]
     refine Nat.Coprime.pow _ _ ?_
@@ -31,7 +31,7 @@ theorem central_mem_sylow_derived_of_closure {E : Type*} [Group E] [Finite E] {p
     [Fact p.Prime] (hp2 : p ≠ 2) (hgen : Subgroup.closure {x : E | ∃ k : ℕ, x ^ 2 ^ k = 1} = ⊤)
     (P : Sylow p E) (a : (P : Subgroup E)) (hcentral : (a : E) ∈ Subgroup.center E) :
     a ∈ commutator (P : Subgroup E) := by
-  let φ : (P : Subgroup E) →* Abelianization (P : Subgroup E) := Abelianization.of
+  let φ : (P : Subgroup E) →* Group.Abelianization (P : Subgroup E) := Group.Abelianization.of
   have htrivial : φ.transfer = 1 := transfer_eq_one_of_closure hp2 hgen P
   have hkey : ∀ (k : ℕ) (g : E),
       g⁻¹ * (a : E) ^ k * g ∈ (P : Subgroup E) →
@@ -45,7 +45,7 @@ theorem central_mem_sylow_derived_of_closure {E : Type*} [Group E] [Finite E] {p
       _ = (a : E) ^ k := inv_mul_cancel_left g _
   have hindex : (φ a) ^ (P : Subgroup E).index = 1 := by
     have hvalue : φ.transfer (a : E) = 1 :=
-      congrArg (fun f : E →* Abelianization (P : Subgroup E) => f (a : E)) htrivial
+      congrArg (fun f : E →* Group.Abelianization (P : Subgroup E) => f (a : E)) htrivial
     rw [MonoidHom.transfer_eq_pow φ (a : E) hkey] at hvalue
     change φ (a ^ (P : Subgroup E).index) = 1 at hvalue
     simpa only [map_pow] using hvalue
@@ -53,7 +53,7 @@ theorem central_mem_sylow_derived_of_closure {E : Type*} [Group E] [Finite E] {p
     rw [← map_pow, pow_card_eq_one', map_one]
   have hone : φ a = 1 :=
     (pow_eq_one_iff_of_coprime P.card_coprime_index).mp ⟨hcard, hindex⟩
-  rw [← Abelianization.ker_of (P : Subgroup E)]
+  rw [← Group.Abelianization.ker_of (P : Subgroup E)]
   exact hone
 
 theorem central_ker_eq_bot_of_cyclic {E D : Type*} [Group E] [Finite E] [Group D] [Finite D]

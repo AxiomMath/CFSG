@@ -542,8 +542,9 @@ theorem card_le_pow_sub_one_mul_card_inf_scalars_GL
       apply Finite.one_lt_card_iff_nontrivial.mp
       rw [card_unitsPPart F r]
       have hF2 : 1 < Fintype.card F := Fintype.one_lt_card
-      have hpad : 1 ≤ padicValNat r (Fintype.card F - 1) :=
-        one_le_padicValNat_of_dvd (by omega) hcardF
+      have hpad : 1 ≤ padicValNat r (Fintype.card F - 1) := by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd (by omega) hcardF
       exact Nat.one_lt_pow (by omega) hr.one_lt
     have hpowP : ∀ y ∈ P, y ^ r ∈ (monScalar (unitsPPart F r) m).range := by
       intro y hy
@@ -552,7 +553,7 @@ theorem card_le_pow_sub_one_mul_card_inf_scalars_GL
       have hxr : x ^ r ∈ Subgroup.center (GL (Fin m) F) := hpow x hx
       have hSconj : (MulAut.conj g x) ^ r ∈ Subgroup.center (GL (Fin m) F) := by
         rw [← map_pow (MulAut.conj g) x r]
-        exact Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal) (x ^ r) hxr g
+        exact (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal).conj_mem (x ^ r) hxr g
       have hmon : monEmb (F := F) e m (y ^ r) ∈ Subgroup.center (GL (Fin m) F) := by
         rw [map_pow (monEmb (F := F) e m) y r, ← hxy]
         exact hSconj
@@ -566,7 +567,7 @@ theorem card_le_pow_sub_one_mul_card_inf_scalars_GL
       obtain ⟨x', hx', hx'y⟩ := Subgroup.mem_map.1 hzH
       have hxr : ⁅x, x'⁆ ∈ Subgroup.center (GL (Fin m) F) := hcomm x hx x' hx'
       have hSconj : (MulAut.conj g ⁅x, x'⁆) ∈ Subgroup.center (GL (Fin m) F) :=
-        Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal) ⁅x, x'⁆ hxr g
+        (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal).conj_mem ⁅x, x'⁆ hxr g
       have hconj : ⁅(MulAut.conj g) x, (MulAut.conj g) x'⁆ =
           (MulAut.conj g) ⁅x, x'⁆ :=
         (map_commutatorElement (MulAut.conj g) x x').symm
@@ -609,8 +610,7 @@ theorem card_le_pow_sub_one_mul_card_inf_scalars_GL
         · rintro ⟨hzH, hzS⟩
           obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hzH
           have hxS : x ∈ Subgroup.center (GL (Fin m) F) := by
-            have h := Subgroup.Normal.conj_mem
-              (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal)
+            have h := (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal).conj_mem
               ((MulAut.conj g) x) hzS g⁻¹
             have hx' : g⁻¹ * ((MulAut.conj g) x) * g⁻¹⁻¹ = x := by
               rw [inv_inv, MulAut.conj_apply]
@@ -619,7 +619,7 @@ theorem card_le_pow_sub_one_mul_card_inf_scalars_GL
           exact ⟨x, ⟨hx, hxS⟩, rfl⟩
         · rintro ⟨x, ⟨hx, hxS⟩, rfl⟩
           exact ⟨Subgroup.mem_map_of_mem _ hx,
-            Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal) x hxS g⟩
+            (inferInstance : (Subgroup.center (GL (Fin m) F)).Normal).conj_mem x hxS g⟩
       rw [hHsinf, Subgroup.card_map_of_injective (MulAut.conj g).injective]
     calc Nat.card R = Nat.card H := hHR.symm
       _ = Nat.card P := hPcard.symm

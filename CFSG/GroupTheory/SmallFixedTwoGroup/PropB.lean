@@ -73,9 +73,11 @@ theorem exists_sylow_eq_centralizer_of_perfect {E : Type*} [Group E] [Finite E]
     apply Subtype.ext
     have haC : (a : E) ∈ centralizer ({t} : Set E) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
+      show (a : E) * t = t * (a : E)
       simpa [s] using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp ha)
     have hbC : (b : E) ∈ centralizer ({t} : Set E) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
+      show (b : E) * t = t * (b : E)
       simpa [s] using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hb)
     simpa only [Subgroup.coe_mul] using hab (a : E) haC (b : E) hbC
   obtain ⟨M, hMidx, hMinv⟩ :=

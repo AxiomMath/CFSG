@@ -79,7 +79,7 @@ theorem rankOne_core [FiniteDimensional K V] {f : ℕ} (hf : Fintype.card K = 2 
         exact hnot ((hB' c).1 hne')
       rw [hz, smul_zero]
     have h0 : t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (D.s v₀) = D.s v₀ := by
-      rw [X.hE0, Module.End.one_apply, rankOne_bitSum_empty, pow_zero, one_smul]
+      rw [X.hE0, one_apply_eq_self, rankOne_bitSum_empty, pow_zero, one_smul]
     have hsum' : ∑ B : Finset (Fin f), t ^ bitSum B • X.E B (D.s v₀) =
         t ^ bitSum (∅ : Finset (Fin f)) • X.E ∅ (D.s v₀) +
           t ^ bitSum ({r} : Finset (Fin f)) • X.E {r} (D.s v₀) :=
@@ -88,7 +88,7 @@ theorem rankOne_core [FiniteDimensional K V] {f : ℕ} (hf : Fintype.card K = 2 
     rw [hexp t, hsum', h0]
   obtain ⟨c0, hc0⟩ : ∃ c0 : K, c0 • v₀ = X.E {r} (D.s v₀) := by
     have hv : (⟨v₀, h.mem⟩ : D.fix) ≠ 0 := fun h' => h.ne0 (congrArg Subtype.val h')
-    obtain ⟨c0, hc0⟩ := (finrank_eq_one_iff_of_nonzero' _ hv).1 h.fix1 ⟨_, hv'⟩
+    obtain ⟨c0, hc0⟩ := (finrank_eq_one_iff_of_ne_zero' _ hv).1 h.fix1 ⟨_, hv'⟩
     exact ⟨c0, congrArg Subtype.val hc0⟩
   have hc0ne : c0 ≠ 0 := by
     rintro rfl
@@ -117,7 +117,7 @@ theorem rankOne_normalized [FiniteDimensional K V] {f : ℕ} (hf : Fintype.card 
     rw [hx 1, one_pow, mul_one]
   have hA : ∀ t : K, (D.s * D.X t * D.s) v₀ = v₀ + (lam * t ^ (2 ^ i)) • D.s v₀ := by
     intro t
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx t, map_add, map_smul, hss]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hx t, map_add, map_smul, hss]
   have hbr : D.s v₀ = D.X 1 ((D.s * D.X 1 * D.s) (D.X 1 v₀)) :=
     congrArg (fun φ : V ≃ₗ[K] V => φ v₀) hbraid
   have hA1 : (D.s * D.X 1 * D.s) v₀ = v₀ + lam • D.s v₀ := by

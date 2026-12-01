@@ -50,7 +50,7 @@ theorem false_of_block (hD : TightDatum R S t) {N : Subgroup G} [N.Normal]
   have hιs : ∀ n ∈ N, ∃ p, ι p = n := fun n hn => ⟨e ⟨n, hn⟩, by simp [hιdef]⟩
   have hCt : ∀ p : P, p * u = u * p → ι p ∈ Subgroup.centralizer ({t} : Set G) := by
     intro p hp
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hιu, ← map_mul, ← map_mul, hp]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hιu, ← map_mul, ← map_mul, hp]
   set R' : Subgroup P := R.comap ι with hR'
   have hRu : ∀ x ∈ R', x * u = u * x := by
     intro x hx

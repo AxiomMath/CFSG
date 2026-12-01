@@ -21,7 +21,7 @@ theorem reduceBy_xor : ∀ (E : List (Nat × Nat)) (a b : Nat),
     congr 1
     rw [Nat.testBit_xor]
     cases ha : a.testBit be.1 <;> cases hb : b.testBit be.1 <;> simp <;> ac_nf;
-      (try simp only [Nat.xor_self, Nat.xor_zero])
+      simp only [Nat.xor_self, Nat.xor_zero]
 
 theorem eq_of_xor_eq_zero {v y : Nat} (h : v ^^^ y = 0) : v = y := by
   have := congrArg (· ^^^ y) h

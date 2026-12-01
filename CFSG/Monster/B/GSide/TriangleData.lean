@@ -1213,7 +1213,7 @@ theorem eq_one_of_fix_orthogonal
   have hsq : k * k = 1 := by
     apply eq_one_of_wAct_eq
     intro w
-    rw [wAct_mul_rev, Module.End.mul_apply]
+    rw [wAct_mul_rev, mul_apply_eq_comp]
     have hn := hmem w
     set n := Short.wAct Co2.v0 k w - w with hn'
     have hkw : Short.wAct Co2.v0 k w = w + n := by rw [hn']; abel

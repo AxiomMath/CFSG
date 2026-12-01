@@ -78,7 +78,7 @@ theorem nonempty_mulEquiv_sl2_of_isL2_three {S : Type} [Group S] (h : UC22.IsL2 
 theorem isIrreducible_autRepOfG {U : Type} [CommGroup U] [Finite U] (hU : ∀ u : U, u ^ 2 = 1)
     {S : Subgroup (MulAut U)} {Γ : Type} [Group Γ] (θ : ↥S ≃* Γ) (hirr : IsIrrOn S ⊤ ⊥) :
     (CFSG.Quasithin.B45Mat.Ind.autRepOfG hU θ).IsIrreducible := by
-  obtain ⟨x0, -, hx0⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+  obtain ⟨x0, -, hx0⟩ := IsConcreteLE.exists_of_lt hirr.1
   have : Nontrivial U := ⟨⟨x0, 1, fun h => hx0 (h ▸ Subgroup.one_mem _)⟩⟩
   have : Nontrivial (CFSG.Quasithin.F2Vec U hU) := inferInstanceAs (Nontrivial (Additive U))
   exact CFSG.Quasithin.H13.A6.G52.isIrreducible_of_forall_submodule _
@@ -104,7 +104,7 @@ theorem finrank_f2Vec_eq_rk {U : Type} [CommGroup U] [Finite U] (hU : ∀ u : U,
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   have h2 : Nat.card (CFSG.Quasithin.F2Vec U hU) = Nat.card U := rfl
   unfold rk
-  rw [← h2, h1, padicValNat.prime_pow]
+  rw [← h2, h1, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem natCard_fixV_eq_autRepOfG {U : Type} [CommGroup U] [Finite U] (hU : ∀ u : U, u ^ 2 = 1)
     {S : Subgroup (MulAut U)} {Γ : Type} [Group Γ] (θ : ↥S ≃* Γ) {P : Subgroup (MulAut U)}
@@ -202,7 +202,7 @@ theorem two_mul_rkIdx_fixV_eq_rk_of_isL2_three {U : Type} [CommGroup U] [Finite 
   have hrkfix : rk ↥(fixV (Subgroup.zpowers t)) =
       Module.finrank (ZMod 2) (LinearMap.ker (ρ g₀ - 1)) := by
     unfold rk
-    rw [hfixcard, padicValNat.prime_pow]
+    rw [hfixcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hfin := finrank_f2Vec_eq_rk hU
   have hadd := CFSG.Quasithin.rk_add_rkIdx (fixV (Subgroup.zpowers t))
   have hle := CFSG.Quasithin.E6.two_mul_rkIdx_fixV_le hU ht2

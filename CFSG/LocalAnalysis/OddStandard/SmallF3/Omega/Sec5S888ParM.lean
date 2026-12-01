@@ -64,8 +64,8 @@ private lemma s888parm_xor_congr {a b c d : Prop} (h1 : a ↔ c) (h2 : b ↔ d) 
   rw [xor_iff_not_iff, xor_iff_not_iff]
   exact not_congr (iff_congr h1 h2)
 
-private lemma s888parm_xor_comm {a b : Prop} : (Xor a b ↔ Xor b a) := by
-  rw [_root_.xor_comm]
+private lemma s888parm_xor_comm {a b : Prop} : (Xor a b ↔ Xor b a) :=
+  (_root_.xor_comm a b).to_iff
 
 private lemma s888parm_out_corr {G : Type} [Group G] {K : Fin 4 → Subgroup G} {z : G}
     (hq : Sec5B517Quad K z) {l : Fin 4} {r w : G} (hr : r ∈ K 2) (hl : l ≠ 2)

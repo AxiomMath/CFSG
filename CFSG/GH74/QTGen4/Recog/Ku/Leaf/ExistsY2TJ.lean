@@ -19,14 +19,14 @@ namespace KuHyp
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
 theorem not_inverts_of_mem_oTwoUpper_inf_kuN
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
-    (h : KuHyp G T M H P z) {y : G}
+    (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) {y : G}
     (hy : y ∈ oTwoUpper M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (hy3 : orderOf y = 3)
     {g : G} (hg : g ∈ oTwoUpper M ⊓ kuN P H) (hgy : g * y * g⁻¹ = y⁻¹) : False := by
   set X : Subgroup G := oTwoUpper M ⊓ Subgroup.normalizer (kuV2 T M : Set G) with hX
   have hgX : g ∈ X := by
-    rw [hX, ← h.oTwoUpper_inf_kuN_eq]; exact hg
+    rw [hX, ← h.oTwoUpper_inf_kuN_eq hCard hComm hEq hTC hV2W]; exact hg
   have hRX : kuR T M ≤ X := fun r hr => ⟨KuHyp.kuR_le hr, h.kuR_le_normalizer_kuV2 hr⟩
   have hRn : ((kuR T M).subgroupOf X).Normal :=
     ⟨fun n hn x => by
@@ -80,27 +80,29 @@ theorem not_inverts_of_mem_oTwoUpper_inf_kuN
 end KuHyp
 
 theorem leafExistsY2TJ
-    [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA] [KuLeaf LeafHInfCentralizerKuA]
-    [KuLeaf LeafEqKuAOfElemAbelian] [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+    (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (_hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     : LeafExistsY2TJ := by
   intro G _ _ T M H P z h Ψ
-  obtain ⟨y, hyL, hy3⟩ := h.exists_y2_mem_L2 Ψ
-  obtain ⟨t, ht, htt, hty⟩ := h.exists_t_inverting Ψ hyL hy3
-  obtain ⟨j, hj, hjj, hjy⟩ := h.exists_j_inverting Ψ hyL hy3
+  obtain ⟨y, hyL, hy3⟩ := h.exists_y2_mem_L2 hCard hComm hEq hTC hV2W Ψ
+  obtain ⟨t, ht, htt, hty⟩ := h.exists_t_inverting hCard hComm hEq hTC hV2W Ψ hyL hy3
+  obtain ⟨j, hj, hjj, hjy⟩ := h.exists_j_inverting hCard hComm hEq hTC hV2W Ψ hyL hy3
   obtain ⟨t₁, ht₁, ht₁t₁, ht₁y⟩ := h.exists_t₁_inverting (Subgroup.mem_inf.mp hyL).1 hy3
   have hyN : y ∈ Subgroup.normalizer (kuV2 T M : Set G) := by
     have h1 : y ∈ oTwoUpper M ⊓ kuN P H :=
       Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hyL).1,
         Ψ.pre_le_N lamS (Subgroup.mem_inf.mp hyL).2⟩
-    rw [h.oTwoUpper_inf_kuN_eq] at h1
+    rw [h.oTwoUpper_inf_kuN_eq hCard hComm hEq hTC hV2W] at h1
     exact (Subgroup.mem_inf.mp h1).2
   have hno := fun {g : G} (hg : g ∈ oTwoUpper M ⊓ kuN P H) (hgy : g * y * g⁻¹ = y⁻¹) =>
-    h.not_inverts_of_mem_oTwoUpper_inf_kuN
+    h.not_inverts_of_mem_oTwoUpper_inf_kuN hCard hComm hEq hTC hV2W
       (Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hyL).1, hyN⟩) hy3 hg hgy
   refine ⟨y, t, j, t₁, hyL, hy3, ht, ?_, htt, hty, hj, ?_, hjj, hjy,
-    h.cube_of_inverting Ψ hy3 hyL ht hty hj hjy, ht₁, ?_, ht₁t₁, ht₁y⟩
+    h.cube_of_inverting hCard hComm hEq hTC hV2W Ψ hy3 hyL ht hty hj hjy, ht₁, ?_, ht₁t₁, ht₁y⟩
   ·
-    exact fun hL => hno (Subgroup.mem_inf.mpr ⟨hL, h.M_inf_normalizer_V2_le_kuN ht⟩) hty
+    exact fun hL => hno
+      (Subgroup.mem_inf.mpr ⟨hL, h.M_inf_normalizer_V2_le_kuN hCard hComm hEq hTC hV2W ht⟩) hty
   ·
     exact fun hL => hno (Subgroup.mem_inf.mpr ⟨hL, Ψ.pre_le_N lamS hj⟩) hjy
   ·

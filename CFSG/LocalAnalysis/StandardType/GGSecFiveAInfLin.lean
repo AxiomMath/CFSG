@@ -21,7 +21,7 @@ private theorem closure_range_simple_eq {ι : Type} {M : CoxeterMatrix ι}
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr e.surjective, Subgroup.map_top,
       Subgroup.range_subtype]
   have hgen : Subgroup.closure (Set.range M.simple) = ⊤ :=
-    M.toCoxeterSystem.subgroup_closure_range_simple
+    M.toCoxeterSystem.subgroupClosure_range_simple
   calc Subgroup.closure (Set.range fun i : ι => ((e (M.simple i) : ↥A) : MulAut ↥Bs))
       = Subgroup.closure (f '' Set.range M.simple) := by
         congr 1

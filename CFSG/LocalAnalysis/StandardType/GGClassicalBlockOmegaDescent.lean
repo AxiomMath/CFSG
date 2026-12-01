@@ -322,7 +322,7 @@ private lemma ggOmW3_transformForm_semilinear {ι K : Type} [Fintype ι] [Decida
       = ((P⁻¹ : GL ι K) : Matrix ι ι K) := by
     have hcoe : ((P⁻¹.map σ.toRingHom : GL ι K) : Matrix ι ι K)
         = ((P⁻¹ : GL ι K) : Matrix ι ι K).map σ.toRingHom := by
-      simpa using ggOmW3_coe_map σ P⁻¹
+      simp
     rw [← hcoe]
     have h := congrArg (fun X : GL ι K => (X : Matrix ι ι K)) hmat
     simpa using h

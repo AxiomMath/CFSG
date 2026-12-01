@@ -174,7 +174,7 @@ theorem exists_stable_cube_m2_rot (hQ : (polarBilin Q).Nondegenerate)
       fun v => by rw [h]; rfl
     have hv' : ∀ v : V, (g₁ ^ a) ((g₂ ^ b) ((g₃ ^ c) v)) = v := fun v => by
       have := hv v
-      simp only [Subgroup.coe_mul, Subgroup.coe_pow, LinearEquiv.mul_apply] at this
+      simp only [Subgroup.coe_mul, Subgroup.coe_pow, mul_apply_eq_comp] at this
       exact this
     have e2 := hv' (C.ι y₀)
     rw [a3', a2', a1] at e2
@@ -223,7 +223,7 @@ theorem exists_stable_cube_m2_rot (hQ : (polarBilin Q).Nondegenerate)
     obtain ⟨i, j, k, rfl⟩ := hEform y hy
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
     have hfix : ((G₁ ^ i * G₂ ^ j * G₃ ^ k : elementaryGroup Q) : V ≃ₗ[K] V) w₀ = w₀ := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_zpow, LinearEquiv.mul_apply]
+      simp only [Subgroup.coe_mul, Subgroup.coe_zpow, mul_apply_eq_comp]
       rw [OrthBlk.zpow_apply_of_fixed hf₃ k, OrthBlk.zpow_apply_of_fixed hf₂ j,
         OrthBlk.zpow_apply_of_fixed hf₁ i]
     rw [map_smul, hfix]

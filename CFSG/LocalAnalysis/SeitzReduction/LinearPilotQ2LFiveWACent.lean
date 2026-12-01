@@ -101,7 +101,7 @@ theorem mem_pointRadical_of_forall_commute (hK : Nat.card K = 2) (hn : 2 ≤ n) 
         simp
       · rw [one_apply_ne (Ne.symm hk), zero_add, ite_eq_left ⟨rfl, hk⟩]
     · rw [ite_eq_right (fun h => hi h.1), add_zero, hrow i hi k, hcc, one_mul, Pi.single_apply,
-        one_apply]
+        Matrix.one_apply]
       by_cases hik : i = k
       · rw [ite_eq_left hik, ite_eq_left hik.symm]
       · rw [ite_eq_right hik, ite_eq_right (Ne.symm hik)]

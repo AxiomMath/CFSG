@@ -32,8 +32,8 @@ theorem l7Check_parts {α k : ℕ} (h : l7Check α k = true) :
   exact ⟨h1, h2, h3, h4, h5⟩
 
 theorem factorization_two_pow_seven_mul : (2 ^ 7 * 1485 : ℕ).factorization 2 = 7 := by
-  rw [Nat.factorization_def _ Nat.prime_two, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.factorization_def _ Nat.prime_two, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 section Lemma7
 

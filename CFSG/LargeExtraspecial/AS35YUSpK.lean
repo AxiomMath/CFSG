@@ -20,10 +20,10 @@ variable (S) in
   carrier := {g | ∀ w ∈ fixW_YS S, g w = w}
   one_mem' := fun _ _ => rfl
   mul_mem' := fun {a b} ha hb w hw => by
-    rw [LinearEquiv.mul_apply, hb w hw, ha w hw]
+    rw [mul_apply_eq_comp, hb w hw, ha w hw]
   inv_mem' := fun {a} ha w hw => by
     have e : a⁻¹ (a w) = w := by
-      rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, inv_mul_cancel]
       rfl
     rwa [ha w hw] at e
 
@@ -116,8 +116,8 @@ theorem mem_LbarAsc_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
           (mem_omegaGroup.mp (mem_inf.mp hg).1).1]
       exact mem_commU_YS.mp hu w hw
   set φ := AS35YS.quoHom S.q (commU_YS S) K hiso hUinv with hφ
-  have hmem : ∀ k : K, φ k ∈ TauCeti.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) :=
-    fun k => TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun v w => AS35YS.bQuo_quoHom k v w
+  have hmem : ∀ k : K, φ k ∈ LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S)) :=
+    fun k => LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun v w => AS35YS.bQuo_quoHom k v w
   have hinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
     intro k hk
@@ -136,7 +136,7 @@ theorem mem_LbarAsc_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
   subst hjm
   have h1 := Nat.card_le_card_of_injective
     (fun k : K => (⟨φ k, hmem k⟩ :
-      TauCeti.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
+      LinearMap.BilinForm.isometryGroup (AS35YS.bQuo S.q (commU_YS S))))
     fun a b hab => hinj (congrArg Subtype.val hab)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup j
     (AS35YS.bQuo S.q (commU_YS S)) AS35YS.bQuo_isAlt AS35YS.bQuo_nondegenerate hjV,

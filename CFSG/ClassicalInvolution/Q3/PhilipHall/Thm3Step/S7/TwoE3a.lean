@@ -67,7 +67,8 @@ theorem eq_of_inf_le_isCyclic {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgrou
     rw [hc₁] at this
     simpa using this
   have hpos : Nat.card ↥(K₁ ⊓ K₂) ≠ 0 := Nat.card_pos.ne'
-  have := (padicValNat_dvd_iff_le hpos).mp hdvd
+  have hval := (multiplicity_dvd_iff_le hpos).mp hdvd
+  rw [← Nat.padicValNat_def] at hval
   have := (hΦ.omega4 K₁ h1 K₂ h2 hne).1
   omega
 
@@ -248,13 +249,13 @@ theorem le_oddCoreOf_of_perfect {E K : Subgroup Y} (hE : commutator ↥E = ⊤) 
     (QuotientGroup.mk' _).comp (Subgroup.inclusion hEK)
   obtain ⟨n, hnd⟩ :=
     (inferInstance : Group.IsSolvable (↥K ⧸ classicalInvolutionOddCore ↥K)).solvable
-  have hd : ∀ k, derivedSeries ↥E k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries ↥E k = ⊤ := by
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [derivedSeries_succ, ih]; exact hE
-  have h1 : (derivedSeries ↥E n).map ψ ≤ derivedSeries _ n :=
-    map_derivedSeries_le_derivedSeries ψ n
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact hE
+  have h1 : (Subgroup.derivedSeries ↥E n).map ψ ≤ Subgroup.derivedSeries _ n :=
+    Subgroup.map_derivedSeries_le_derivedSeries ψ n
   rw [hd n, hnd] at h1
   intro e he
   have hψ : ψ ⟨e, he⟩ = 1 := by
@@ -574,11 +575,11 @@ theorem not_isE3aGroup_of_classical (hL2 : L2CentDihedral) (hL3 : L3CentComponen
         Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
           (Subgroup.inclusion_injective hle)
       obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable ↥(⁅Cz, Cz⁆ : Subgroup X)).solvable
-      have hd : ∀ k, derivedSeries ↥(⁅Cz, Cz⁆ : Subgroup X) k = ⊤ := by
+      have hd : ∀ k, Subgroup.derivedSeries ↥(⁅Cz, Cz⁆ : Subgroup X) k = ⊤ := by
         intro k
         induction k with
         | zero => simp
-        | succ k ih => rw [derivedSeries_succ, ih]; exact hq.1
+        | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact hq.1
       have hn' : (⊤ : Subgroup ↥(⁅Cz, Cz⁆ : Subgroup X)) = ⊥ := (hd n).symm.trans hn
       have h1 : Nat.card ↥(⁅Cz, Cz⁆ : Subgroup X) = 1 := by
         rw [← Subgroup.card_top (G := ↥(⁅Cz, Cz⁆ : Subgroup X)), hn', Subgroup.card_bot]

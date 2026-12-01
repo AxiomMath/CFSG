@@ -23,7 +23,7 @@ theorem stable_lineFixSpace (hcomm : ∀ x y : Ã, x * y = y * x) (M : Subgroup 
   rw [lineFixSpace_eq_fixSub, mem_fixSub] at hv ⊢
   intro m hm
   show orthRep Ã m (orthRep Ã a v) = orthRep Ã a v
-  rw [← Module.End.mul_apply, ← map_mul, hcomm m a, map_mul, Module.End.mul_apply, hv m hm]
+  rw [← mul_apply_eq_comp, ← map_mul, hcomm m a, map_mul, mul_apply_eq_comp, hv m hm]
 
 @[expose] noncomputable def restrictToSubspace (W : Submodule K V)
     (hW : ∀ g : Ã, W.map (((g : orthDerived Q) : V ≃ₗ[K] V) : V →ₗ[K] V) = W) :

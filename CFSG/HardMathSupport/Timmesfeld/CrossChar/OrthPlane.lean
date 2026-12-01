@@ -182,7 +182,8 @@ theorem orthComponentImage_le_fixSub (hinj : Function.Injective
     ?_ hcomp (not_coprime_card_of_orderOf_orth hp hmem hρ)
   rintro _ ⟨t, ht, rfl⟩
   refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hle ht)]
+  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle ht)).map
+    (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))
 
 include hQ hT hp hp3 hpl in
 theorem orthFixedComponentImage_le_fixSub (hinj : Function.Injective
@@ -245,7 +246,8 @@ theorem orthFixedComponentImage_le_fixSub (hinj : Function.Injective
     intro S hS
     rintro _ ⟨t, ht, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hS ht)]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hS ht)).map
+      (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))
   by_cases hs4 : finrank K (fixedSpace (x : V ≃ₗ[K] V)) = 4 ∧
       ∃ S : Submodule K (fixedSpace (x : V ≃ₗ[K] V)), finrank K S = 2 ∧
         ∀ s ∈ S, (Q.comp (fixedSpace (x : V ≃ₗ[K] V)).subtype) s = 0
@@ -537,7 +539,7 @@ theorem localDeltaIn_eq_bot_projOrth
     · rintro ⟨k, hk, rfl⟩
       refine ⟨⟨k, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-      rw [← map_mul, ← map_mul, hk]
+      exact hk.map (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q))
   have hdS : d ∈ ⁅S, S⁆ := by
     have h1 : layerCentralizer (Inn (ProjOrthDerived Q)) (MulAut.conj a₀) ≤ ⁅S, S⁆ := by
       change (CFSG.layer ↥S).map S.subtype ≤ ⁅S, S⁆

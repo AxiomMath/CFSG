@@ -140,7 +140,7 @@ theorem exists_fixed_sl3_block [Finite K] (hK : ringChar K ≠ 2) (B : GL (Fin (
         LinearMap.ker (toLin' B'.val + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
-        Module.End.one_apply, Units.val_neg, neg_mulVec]
+        one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨ρ, hinj, hfix⟩ := exists_fixed_sl3_block_of_sq hK (-B') (by rw [neg_mul_neg, hBB])
       (by rw [hker]; omega)

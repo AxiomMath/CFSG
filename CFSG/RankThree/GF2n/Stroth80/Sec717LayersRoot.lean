@@ -64,7 +64,7 @@ theorem opm_eq_smul_of_transport [Finite K] [Finite K'] [Nonempty ι] {E X : Typ
   have hcomm : ∀ r ∈ Rb, ∀ a ∈ V, ∀ x, φ r (opm (φ a) x) = opm (φ a) (φ r x) := by
     intro r hr a ha x
     have h := DFunLike.congr_fun (congrArg φ (hcent r hr a ha)) x
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [opm_apply, opm_apply, map_sub, h]
   have hD₀T : ∀ x, opm (φ a₀) x ∈ T := fun x => by
     rw [← hrange a₀ ha₀ ha₀1]

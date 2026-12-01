@@ -248,7 +248,7 @@ theorem clause7_std :
   have hBcard : Nat.card ↥B = 2 ^ k := by rw [hcard, hk2]
   have hrk : rk ↥B = k := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [rk, hBcard, padicValNat.prime_pow]
+    rw [rk, hBcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk]
   omega
 

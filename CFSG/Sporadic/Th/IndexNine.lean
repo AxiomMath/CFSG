@@ -21,18 +21,18 @@ theorem orderOf_max3_z :
 
 noncomputable def thPi :
     ↥Max3.M →* IndexNineA9.Alt :=
-  Max3.kappa.toMonoidHom.comp Max3.AltQuot.proj
+  Max3.kappa.toMonoidHom.comp (Max3.AltQuot.proj Max3.instNormalQSubgroupOfM)
 
 theorem thPi_surjective :
     Function.Surjective thPi :=
-  Max3.kappa.surjective.comp Max3.AltQuot.proj_surjective
+  Max3.kappa.surjective.comp (Max3.AltQuot.proj_surjective Max3.instNormalQSubgroupOfM)
 
 theorem thPi_ker :
     thPi.ker = Max3.Q.subgroupOf Max3.M := by
   ext g
-  have h1 : thPi g = Max3.kappa (Max3.AltQuot.proj g) := rfl
+  have h1 : thPi g = Max3.kappa (Max3.AltQuot.proj Max3.instNormalQSubgroupOfM g) := rfl
   rw [MonoidHom.mem_ker, h1, ← map_one Max3.kappa, Max3.kappa.injective.eq_iff,
-    Max3.AltQuot.proj_eq_one_iff]
+    Max3.AltQuot.proj_eq_one_iff Max3.instNormalQSubgroupOfM]
   rfl
 
 theorem card_thPi_ker :
@@ -83,11 +83,13 @@ theorem Q_le_thU :
   have hqM : q ∈ Max3.M := Max3.Q_le_M hq
   refine ⟨⟨q, hqM⟩, ?_, rfl⟩
   change thPi ⟨q, hqM⟩ ∈ IndexNineA9.Ubar
-  have h1 : thPi ⟨q, hqM⟩ = Max3.kappa (Max3.AltQuot.proj ⟨q, hqM⟩) := rfl
+  have h1 : thPi ⟨q, hqM⟩ =
+      Max3.kappa (Max3.AltQuot.proj Max3.instNormalQSubgroupOfM ⟨q, hqM⟩) := rfl
   rw [h1]
   have hq' : (⟨q, hqM⟩ : ↥Max3.M) ∈ Max3.Q.subgroupOf Max3.M := hq
-  have h2 : Max3.kappa (Max3.AltQuot.proj ⟨q, hqM⟩) = 1 := by
-    rw [(Max3.AltQuot.proj_eq_one_iff (g := ⟨q, hqM⟩)).mpr hq', map_one]
+  have h2 : Max3.kappa (Max3.AltQuot.proj Max3.instNormalQSubgroupOfM ⟨q, hqM⟩) = 1 := by
+    rw [(Max3.AltQuot.proj_eq_one_iff Max3.instNormalQSubgroupOfM (g := ⟨q, hqM⟩)).mpr
+      hq', map_one]
   rw [h2]
   exact IndexNineA9.U.one_mem
 

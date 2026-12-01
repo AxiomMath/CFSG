@@ -28,8 +28,8 @@ theorem mem_centralizer_of_mk_mem {G : Type*} [Group G] (Z : Subgroup G) [Z.Norm
     {g : G}
     (hg : QuotientGroup.mk' Z g ∈ Subgroup.centralizer ({QuotientGroup.mk' Z a} : Set (G ⧸ Z))) :
     g ∈ Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, QuotientGroup.mk'_apply,
-    QuotientGroup.mk'_apply, QuotientGroup.eq] at hg
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+    QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hg
   set w := (g * a)⁻¹ * (a * g) with hwdef
   have hwc : ∀ x, x * w = w * x := Subgroup.mem_center_iff.1 (hZ hg)
   have e1 : g⁻¹ * a * g = a * w := by rw [hwdef]; group
@@ -53,8 +53,8 @@ theorem centralizer_mk_eq {G : Type*} [Group G] (Z : Subgroup G) [Z.Normal]
   · intro hg
     exact ⟨g, mem_centralizer_of_mk_mem Z hZ hZ3 ha hg, rfl⟩
   · rintro ⟨h, hh, he⟩
-    rw [← he, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 hh]
+    rw [← he, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.1 hh).eq]
 
 theorem mem_centralizer_of_centMod {G : Type} [Group G] [Finite G] {J : Subgroup G}
     (hJq : CFSG.Open.IsQuasisimple ↥J) (hJ3 : 3 ∣ Nat.card ↥J) {x : G} (hx : CentMod 3 J x) :

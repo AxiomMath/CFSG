@@ -115,10 +115,10 @@ theorem baseChangeGL_mem_rationalFixedGroup
     (hy : y ∈ graphCentralizer τ (fixSubfield σ) A) :
     CFSG.LieType.Chevalley.baseChangeGL (fixSubfield σ).subtype y ∈ rationalFixedGroup σ A := by
   obtain ⟨hyG, hyc⟩ := Subgroup.mem_inf.1 hy
-  rw [Subgroup.mem_centralizer_singleton_iff] at hyc
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hyc
   refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨baseChangeGL_mem_adjointGroup _ hyG, ?_⟩,
     entrywise_baseChangeGL_fixSubfield σ y⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hyc]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hyc]
 
 theorem rationalRootGroup_le :
     rationalRootGroup σ A ≤ rationalFixedGroup σ A := by
@@ -218,7 +218,7 @@ theorem conj_mem_rationalRootGroup
   have hσa' : ∀ i, σ ((a i)⁻¹ : Kˣ) = ((a i)⁻¹ : Kˣ) := fun i => by
     rw [Units.val_inv_eq_inv_val, map_inv₀, hσa]
   rw [baseChangeGL_rootDiagUnit_mul_diagramMap, Subgroup.mem_centralizer_singleton_iff,
-    rootDiagUnit_commute_iff] at hc
+    commute_iff_eq, rootDiagUnit_commute_iff] at hc
   let aK : Fin TwistTag.E6.tag.rank → (fixSubfield σ)ˣ := fun i =>
     ⟨⟨a i, hσa i⟩, ⟨((a i)⁻¹ : Kˣ), hσa' i⟩, Subtype.ext (Units.mul_inv _),
       Subtype.ext (Units.inv_mul _)⟩

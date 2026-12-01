@@ -206,8 +206,8 @@ theorem commutator_inf_centralizer_le_commutator {V X : Subgroup A} (hV : IsPGro
     apply Subtype.ext
     simp only [act_coe, Subgroup.coe_mul, mul_inv_rev]
     group
-  let N : ↥V →* Abelianization ↥V :=
-    { toFun := fun v => ∏ x : ↥X, Abelianization.of (act x v)
+  let N : ↥V →* Group.Abelianization ↥V :=
+    { toFun := fun v => ∏ x : ↥X, Group.Abelianization.of (act x v)
       map_one' := by simp [act_one]
       map_mul' := by
         intro v w
@@ -215,7 +215,7 @@ theorem commutator_inf_centralizer_le_commutator {V X : Subgroup A} (hV : IsPGro
         exact Finset.prod_mul_distrib }
   have hN_act : ∀ y v, N (act y v) = N v := by
     intro y v
-    show ∏ x : ↥X, Abelianization.of (act x (act y v)) = ∏ x : ↥X, Abelianization.of (act x v)
+    show ∏ x : ↥X, Group.Abelianization.of (act x (act y v)) = ∏ x : ↥X, Group.Abelianization.of (act x v)
     exact Fintype.prod_equiv (Equiv.mulRight y) _ _ (fun x => by simp [act_act])
   have hker : ⁅V, X⁆ ≤ (N.ker).map V.subtype := by
     rw [Subgroup.commutator_le]
@@ -235,22 +235,22 @@ theorem commutator_inf_centralizer_le_commutator {V X : Subgroup A} (hV : IsPGro
     have hvc' : ((v : ↥V) : A) = c := hvc
     rw [hvc', hxc]
     group
-  have hNv : N v = (Abelianization.of v) ^ Nat.card ↥X := by
-    show ∏ x : ↥X, Abelianization.of (act x v) = _
+  have hNv : N v = (Group.Abelianization.of v) ^ Nat.card ↥X := by
+    show ∏ x : ↥X, Group.Abelianization.of (act x v) = _
     simp only [hfix]
     rw [Finset.prod_const, Finset.card_univ, Nat.card_eq_fintype_card]
   have hNv1 : N v = 1 := hv
   rw [hNv] at hNv1
   obtain ⟨k, hk⟩ := hV v
-  have hk' : (Abelianization.of v) ^ 2 ^ k = 1 := by rw [← map_pow, hk, map_one]
+  have hk' : (Group.Abelianization.of v) ^ 2 ^ k = 1 := by rw [← map_pow, hk, map_one]
   have hcop : Nat.Coprime (2 ^ k) (Nat.card ↥X) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hX)
-  have hord : orderOf (Abelianization.of v) = 1 :=
+  have hord : orderOf (Group.Abelianization.of v) = 1 :=
     Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_iff_pow_eq_one.2 hk')
       (orderOf_dvd_iff_pow_eq_one.2 hNv1)
-  have hv1 : Abelianization.of v = 1 := orderOf_eq_one_iff.1 hord
-  have hvker : v ∈ (Abelianization.of (G := ↥V)).ker := hv1
-  rw [Abelianization.ker_of, _root_.commutator_def] at hvker
+  have hv1 : Group.Abelianization.of v = 1 := orderOf_eq_one_iff.1 hord
+  have hvker : v ∈ (Group.Abelianization.of (G := ↥V)).ker := hv1
+  rw [Group.Abelianization.ker_of, _root_.commutator_def] at hvker
   have : ((v : ↥V) : A) ∈ Subgroup.map V.subtype ⁅(⊤ : Subgroup ↥V), (⊤ : Subgroup ↥V)⁆ :=
     ⟨v, hvker, rfl⟩
   rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.subtype_range] at this

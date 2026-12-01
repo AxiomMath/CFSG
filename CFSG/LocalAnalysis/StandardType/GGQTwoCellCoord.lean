@@ -229,7 +229,7 @@ private theorem ggQ2xCC2_reflection_mem (G : Matrix (Fin 4) (Fin 4) (ZMod 3))
     have hgvv := hgv (φ.symm v)
     calc
       (φ * g * φ⁻¹) v = φ (g (φ.symm v)) := by
-        simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
       _ = φ (φ.symm v -
             (2 * (z ⬝ᵥ G.mulVec (φ.symm v)) / (z ⬝ᵥ G.mulVec z)) • z) := by rw [hgvv]
       _ = v - ((2 / (z ⬝ᵥ G.mulVec z)) * (z ⬝ᵥ G.mulVec (φ.symm v))) • (φ z) := by

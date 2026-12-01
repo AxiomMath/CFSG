@@ -80,7 +80,7 @@ theorem entriesOp_single_mul_single (e f : Entry) (hf : f.2.1 < dim τ) :
       if e.1 = f.2.1 then entriesOp τ R [(f.1, e.2.1, e.2.2 * f.2.2)] else 0 := by
   refine LinearMap.ext fun v => ?_
   simp only [entriesOp, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
-    Module.End.mul_apply, LinearMap.smul_apply, LinearMap.smulRight_apply, map_smul,
+    mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.smulRight_apply, map_smul,
     posCoord_posVec hf]
   split_ifs with h
   · simp only [LinearMap.smul_apply, LinearMap.smulRight_apply, Int.cast_mul]

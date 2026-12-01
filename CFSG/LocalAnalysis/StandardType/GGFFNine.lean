@@ -715,7 +715,7 @@ theorem cenB_two_eq_bot (h : Setting b K z) (hN : ModelN K z) (hchar : CFSG.Open
       exact (inf_centralizer_singleton_le_of_pow (Q := Q) 2 hg).trans hWbζC
   have hζCQ : zetaOf (zs z) ∈ Subgroup.centralizer (Q : Set G) := by
     refine Subgroup.mem_centralizer_iff.mpr fun q hq => ?_
-    simpa [Subgroup.mem_centralizer_singleton_iff] using hQleCζ hq
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hQleCζ hq)).eq
   have hζQ : zetaOf (zs z) ∈ Q := hcharH ⟨hζH, hζCQ⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf.mp hQp) ⟨zetaOf (zs z), hζQ⟩
   have hζord2 : orderOf (zetaOf (zs z)) = 2 ^ n := by simpa using hn

@@ -44,8 +44,10 @@ theorem conjugacyWithin_card_eq_centralizer_index (J : Subgroup G) (t : G) :
     constructor
     · intro hj
       have hh := congrArg (fun x : G => x * (j : G)) hj
+      rw [commute_iff_eq]
       simpa only [mul_assoc, inv_mul_cancel, mul_one] using hh
     · intro hj
+      rw [commute_iff_eq] at hj
       rw [hj, mul_assoc, mul_inv_cancel, mul_one]
   rw [hclass]
   have hc := Nat.card_congr (MulAction.orbitEquivQuotientStabilizer J t)

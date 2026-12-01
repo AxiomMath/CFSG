@@ -125,13 +125,13 @@ theorem apply_d4A2Vec {g : ModGL Tag.D4 K} (hg : g ∈ subsystemGroup Tag.D4 K d
 
 theorem d4A2Mat_one : d4A2Mat (1 : ModGL Tag.D4 K) = 1 := by
   ext i j
-  rw [d4A2Mat, Matrix.of_apply, Units.val_one, Module.End.one_apply, d4A2Vec_apply,
+  rw [d4A2Mat, Matrix.of_apply, Units.val_one, one_apply_eq_self, d4A2Vec_apply,
     Matrix.one_apply]
 
 theorem d4A2Mat_mul {g h : ModGL Tag.D4 K} (hh : h ∈ subsystemGroup Tag.D4 K d4SuppA2) :
     d4A2Mat (g * h) = d4A2Mat g * d4A2Mat h := by
   ext i j
-  rw [d4A2Mat, Matrix.of_apply, Units.val_mul, Module.End.mul_apply, apply_d4A2Vec hh, map_sum,
+  rw [d4A2Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_d4A2Vec hh, map_sum,
     Finsupp.finsetSum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]

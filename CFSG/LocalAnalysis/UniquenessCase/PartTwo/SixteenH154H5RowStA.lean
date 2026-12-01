@@ -84,8 +84,8 @@ theorem s16h_H5_rowL3_mQuot_three_dvd [Finite W] {L : Subgroup (MulAut W)}
         nth_rewrite 2 [hUeq]
         rw [hres, show (8 : ℕ) = 2 ^ 3 by norm_num, pow_mul]
       unfold E3.mQuot
-      rw [hfact]
-      exact padicValNat.prime_pow (p := 2) (3 * k)
+      rw [hfact, Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow (p := 2) (3 * k)
     rw [hmq]
     exact dvd_mul_right 3 k
 

@@ -214,7 +214,7 @@ private lemma l6p1_conj_step {p m : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     rw [hr ⟨k, hk⟩ w, map_sub, map_smul, hβh, smul_eq_mul]
     ring
   calc (r ⟨k, hk⟩ * s' * r ⟨k, hk⟩) w
-      = r ⟨k, hk⟩ (s' (r ⟨k, hk⟩ w)) := by simp only [LinearEquiv.mul_apply]
+      = r ⟨k, hk⟩ (s' (r ⟨k, hk⟩ w)) := by simp only [mul_apply_eq_comp]
     _ = r ⟨k, hk⟩ (r ⟨k, hk⟩ w -
           (∑ l ∈ Finset.univ.filter (fun l : Fin m => i ≤ l.val ∧ l.val < k), αv l)
             (r ⟨k, hk⟩ w) •

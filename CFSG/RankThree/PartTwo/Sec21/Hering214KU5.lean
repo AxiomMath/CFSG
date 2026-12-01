@@ -126,7 +126,7 @@ theorem exists_cube_root (hK : Nat.card K = (2 ^ 2) ^ 2) : ∃ ω : Kˣ, ω ^ 3 
     rw [h, orderOf_one] at hω
     norm_num at hω
 
-theorem sigma_eq_self [Fact (Nat.Prime 2)] {ω : Kˣ} (h3 : ω ^ 3 = 1) :
+theorem sigma_eq_self {ω : Kˣ} (h3 : ω ^ 3 = 1) :
     CFSG.LieType.BorelTits.unitaryInvolution K 2 2 (ω : K) = ω := by
   rw [CFSG.LieType.BorelTits.unitaryInvolution_apply]
   have h : (ω : K) ^ 3 = 1 := by

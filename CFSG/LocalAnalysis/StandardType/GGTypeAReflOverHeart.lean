@@ -290,7 +290,7 @@ theorem heartVec_transport (hp : p ∣ n + 3)
         obtain ⟨cρ, hcρ⟩ := hρ v
         obtain ⟨cτ, hcτ⟩ := hτ (T ρ v)
         refine ⟨cρ + cτ, fun ω => ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply, hcτ, hcρ]
+        rw [map_mul, mul_apply_eq_comp, hcτ, hcρ]
         have hs : (τ * ρ).symm ω = ρ.symm (τ.symm ω) := by
           apply (τ * ρ).injective
           simp [Equiv.Perm.mul_apply]
@@ -300,7 +300,7 @@ theorem heartVec_transport (hp : p ∣ n + 3)
         intro τ hτ v
         obtain ⟨d, hd⟩ := hτ (T (τ⁻¹) v)
         have hTinv : T τ (T (τ⁻¹) v) = v := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
           simp
         refine ⟨-d, fun ω => ?_⟩
         have h := hd (τ ω)

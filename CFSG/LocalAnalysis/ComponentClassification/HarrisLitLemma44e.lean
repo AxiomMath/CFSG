@@ -123,9 +123,9 @@ theorem isPGroup_quot_of_not_mem_T (hI : AutPSL2InvolutionInput) (hσ : Setup42 
     (isPGroup_quot_of_le ?_ hnc)
   rintro _ ⟨⟨a, haH⟩, ha, rfl⟩
   refine ⟨⟨_, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [← map_mul, ← map_mul]
+  rw [commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
-  exact Subtype.ext (mem_centralizer_singleton_iff.mp ha.2)
+  exact Subtype.ext (mem_centralizer_singleton_iff.mp ha.2).eq
 
 theorem lemma44b (hI : AutPSL2InvolutionInput) (hKF : AutPSL2FusionInput)
     (hKC : AutPSL2CentralizerInput) (hσ : Setup42 h hS w z) {τ : X} (hτS : τ ∈ S)
@@ -169,7 +169,7 @@ theorem lemma44b (hI : AutPSL2InvolutionInput) (hKF : AutPSL2FusionInput)
       have heq : centralizer ({t} : Set X) ⊓ centralizer {z} =
           centralizer ({t} : Set X) ⊓ centralizer {t * z} := by
         ext y
-        simp only [mem_inf, mem_centralizer_singleton_iff]
+        simp only [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
         constructor
         · rintro ⟨h1, h2⟩
           refine ⟨h1, ?_⟩

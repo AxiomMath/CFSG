@@ -39,35 +39,35 @@ theorem exists_hom_zmodTwo_apply_ne_one (S : Setting z E F) {b : G} (hb : b ∈ 
       (sq_mem_zpowers_of_mem_Q S q.2)
     have : c = q ^ 2 := Subtype.ext hcq
     rwa [this] at hc
-  have hof : ∀ q : ↥(Q z), (Abelianization.of q) ^ 2 = 1 := fun q => by
+  have hof : ∀ q : ↥(Q z), (Group.Abelianization.of q) ^ 2 = 1 := fun q => by
     rw [← map_pow]
-    exact MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker _ (hsq q))
-  have hsurj : Function.Surjective (Abelianization.of : ↥(Q z) →* Abelianization ↥(Q z)) := by
+    exact MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker _ (hsq q))
+  have hsurj : Function.Surjective (Group.Abelianization.of : ↥(Q z) →* Group.Abelianization ↥(Q z)) := by
     intro c
     obtain ⟨g, hg⟩ := Quotient.exists_rep c
     exact ⟨g, by rw [← hg]; rfl⟩
-  let : Module (ZMod 2) (Additive (Abelianization ↥(Q z))) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization ↥(Q z))) :=
     AddCommGroup.zmodModule (fun x => by
       obtain ⟨q, hq⟩ := hsurj (Additive.toMul x)
       apply Additive.toMul.injective
       rw [toMul_nsmul, ← hq, toMul_zero]
       exact hof q)
-  have hb1 : (Additive.ofMul (Abelianization.of (⟨b, hb⟩ : ↥(Q z))) :
-      Additive (Abelianization ↥(Q z))) ≠ 0 := by
+  have hb1 : (Additive.ofMul (Group.Abelianization.of (⟨b, hb⟩ : ↥(Q z))) :
+      Additive (Group.Abelianization ↥(Q z))) ≠ 0 := by
     intro h
-    have h1 : Abelianization.of (⟨b, hb⟩ : ↥(Q z)) = 1 := h
+    have h1 : Group.Abelianization.of (⟨b, hb⟩ : ↥(Q z)) = 1 := h
     have h2 : (⟨b, hb⟩ : ↥(Q z)) ∈ _root_.commutator ↥(Q z) := by
       have := MonoidHom.mem_ker.mpr h1
-      rwa [Abelianization.ker_of] at this
+      rwa [Group.Abelianization.ker_of] at this
     have h3 : b ∈ (_root_.commutator ↥(Q z)).map (Q z).subtype := ⟨⟨b, hb⟩, h2, rfl⟩
     rw [Subgroup.map_subtype_commutator, Q_deriv_eq S] at h3
     exact hbz h3
-  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod 2) (Additive (Abelianization ↥(Q z))),
-      φ (Additive.ofMul (Abelianization.of (⟨b, hb⟩ : ↥(Q z)))) ≠ 0 := by
+  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod 2) (Additive (Group.Abelianization ↥(Q z))),
+      φ (Additive.ofMul (Group.Abelianization.of (⟨b, hb⟩ : ↥(Q z)))) ≠ 0 := by
     by_contra hcon
     push Not at hcon
     exact hb1 ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) _).mp hcon)
-  refine ⟨{ toFun := fun q => Multiplicative.ofAdd (φ (Additive.ofMul (Abelianization.of q)))
+  refine ⟨{ toFun := fun q => Multiplicative.ofAdd (φ (Additive.ofMul (Group.Abelianization.of q)))
             map_one' := by simp
             map_mul' := fun q q' => by simp [map_add] }, ?_⟩
   intro h
@@ -170,7 +170,7 @@ private theorem polarBilin_rhoLin (S : Setting z E F) (x : Hbar z)
     (qS S).polarBilin (rhoLin S x u) v = (qS S).polarBilin u (rhoLin S x⁻¹ v) := by
   have hO : rhoLin S x ∈ TauCeti.QuadraticMap.orthogonalGroup (qS S) := (rhoBar S x).2
   have hv : rhoLin S x (rhoLin S x⁻¹ v) = v := by
-    rw [← LinearEquiv.mul_apply, ← rhoLin_mul, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, ← rhoLin_mul, mul_inv_cancel]
     simp [rhoLin]
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply]
   conv_lhs => rw [← hv]
@@ -190,7 +190,7 @@ theorem exists_invariant_hom_of_pointMaps (S : Setting z E F) (a : G)
       (∀ q : ↥(Q z), (q : G) ∈ ZQ z → lam q = lam0 q) ∧
       ∀ (g : ↥(XsubPre S a)) (q : ↥(Q z)), lam (conjAutQ S (g : ↥(H z)) q) = lam q := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have hB : (qS S).polarBilin.Nondegenerate := q_nondegenerate S
 
@@ -327,7 +327,7 @@ theorem ZQ_inf_ker_eq_zpowers (S : Setting z E F) (hZ : Nat.card ↥(ZQ z) = 4)
     refine Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨z_mem_ZQ S, ?_⟩)
     obtain ⟨c, hc, hcz⟩ := exists_mem_commutator_of_mem_zpowers S (Subgroup.mem_zpowers z)
     have hc1 : lam0 c = 1 :=
-      MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker lam0 hc)
+      MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker lam0 hc)
     refine Subgroup.mem_map.mpr ⟨c, MonoidHom.mem_ker.mpr hc1, hcz⟩
   have hbM : b ∉ M := by
     intro hbM

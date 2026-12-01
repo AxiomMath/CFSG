@@ -92,7 +92,7 @@ theorem isIrrOn_of_isSU3_two_of_mParam_le_six
             have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (fixV Lstar)
             rw [hC1, mul_one, hcardWq] at hc
             unfold rk
-            rw [hc, padicValNat.prime_pow]
+            rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
           rw [hrkI12] at hratio
           have hpos : (0 : ℚ) < ((6 * 2 : ℕ) : ℚ) := by norm_num
           rw [mul_div_assoc', div_le_iff₀ hpos] at hratio

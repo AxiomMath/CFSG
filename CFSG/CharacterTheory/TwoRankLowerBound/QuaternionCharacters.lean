@@ -24,28 +24,28 @@ theorem pairDiagonal_mul_pairDiagonal (first second third fourth : ℂ) :
       pairDiagonal (first * third) (second * fourth) := by
   apply LinearMap.ext
   intro vector
-  apply Prod.ext <;> simp [pairDiagonal, Module.End.mul_apply, mul_assoc]
+  apply Prod.ext <;> simp [pairDiagonal, mul_assoc]
 
 theorem pairDiagonal_mul_pairOffDiagonal (first second third fourth : ℂ) :
     pairDiagonal first second * pairOffDiagonal third fourth =
       pairOffDiagonal (first * third) (second * fourth) := by
   apply LinearMap.ext
   intro vector
-  apply Prod.ext <;> simp [pairDiagonal, pairOffDiagonal, Module.End.mul_apply, mul_assoc]
+  apply Prod.ext <;> simp [pairDiagonal, pairOffDiagonal, mul_assoc]
 
 theorem pairOffDiagonal_mul_pairDiagonal (first second third fourth : ℂ) :
     pairOffDiagonal first second * pairDiagonal third fourth =
       pairOffDiagonal (first * fourth) (second * third) := by
   apply LinearMap.ext
   intro vector
-  apply Prod.ext <;> simp [pairDiagonal, pairOffDiagonal, Module.End.mul_apply, mul_assoc]
+  apply Prod.ext <;> simp [pairDiagonal, pairOffDiagonal, mul_assoc]
 
 theorem pairOffDiagonal_mul_pairOffDiagonal (first second third fourth : ℂ) :
     pairOffDiagonal first second * pairOffDiagonal third fourth =
       pairDiagonal (first * fourth) (second * third) := by
   apply LinearMap.ext
   intro vector
-  apply Prod.ext <;> simp [pairDiagonal, pairOffDiagonal, Module.End.mul_apply, mul_assoc]
+  apply Prod.ext <;> simp [pairDiagonal, pairOffDiagonal, mul_assoc]
 
 theorem pairDiagonal_trace (left right : ℂ) :
     LinearMap.trace ℂ (ℂ × ℂ) (pairDiagonal left right) = left + right := by
@@ -64,12 +64,12 @@ theorem pairOffDiagonal_trace (left right : ℂ) :
       -pairOffDiagonal left right := by
     apply LinearMap.ext
     intro vector
-    apply Prod.ext <;> simp [diagonal, pairDiagonal, pairOffDiagonal, Module.End.mul_apply]
+    apply Prod.ext <;> simp [diagonal, pairDiagonal, pairOffDiagonal]
   have hpositive : diagonal * (diagonal * pairOffDiagonal left right) =
       pairOffDiagonal left right := by
     apply LinearMap.ext
     intro vector
-    apply Prod.ext <;> simp [diagonal, pairDiagonal, pairOffDiagonal, Module.End.mul_apply]
+    apply Prod.ext <;> simp [diagonal, pairDiagonal, pairOffDiagonal]
   have htrace := LinearMap.trace_mul_comm ℂ (diagonal * pairOffDiagonal left right) diagonal
   rw [hnegative, hpositive, map_neg] at htrace
   linear_combination -htrace / 2

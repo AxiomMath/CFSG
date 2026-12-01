@@ -77,16 +77,16 @@ theorem isoBasis_exists (hι : ∀ x, ι (ι x) = x)
       · funext i
         fin_cases i
         all_goals simp [isoVec, Fin.sum_univ_three]
-        all_goals field_simp
-        all_goals ring
+        field_simp
+        ring
     · refine ⟨![-(1 / (u * (ω - 1))), 1 / (u * (ω - 1)), 0], ?_, ?_⟩
       · intro k
         fin_cases k <;> simp [map_sub, map_mul, hρω, hρu]
       · funext i
         fin_cases i
         all_goals simp [isoVec, Fin.sum_univ_three]
-        all_goals field_simp
-        all_goals ring
+        field_simp
+        ring
     · refine ⟨![u⁻¹ * (1 / (u * (ω - 1))), -(u⁻¹ * (1 / (u * (ω - 1)))), u⁻¹], ?_, ?_⟩
       · intro k
         fin_cases k <;> simp [map_sub, map_mul, hρω, hρu]
@@ -94,6 +94,6 @@ theorem isoBasis_exists (hι : ∀ x, ι (ι x) = x)
         fin_cases i
         all_goals simp [isoVec, Fin.sum_univ_three]
         all_goals field_simp
-        all_goals ring
+        ring
 
 end CFSG.HardMathSupport.Solomon.Coordinator.BGL

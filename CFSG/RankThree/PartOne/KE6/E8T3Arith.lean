@@ -31,7 +31,7 @@ theorem e8T3D_ne_zero {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (q : ℕ) : e8T3D ε
 
 theorem e8T3D_odd {ε : ℤ} (hε : ε = 1 ∨ ε = -1) (q : ℕ) : Odd (e8T3D ε q) := by
   have h := e8T3D_cast hε q
-  rw [← Int.odd_coe_nat, h]
+  rw [← Int.odd_natCast, h]
   have : (q : ℤ) ^ 2 + ε * q + 1 = (q : ℤ) * ((q : ℤ) + ε) + 1 := by ring
   rw [this]
   refine Even.add_one ?_
@@ -72,7 +72,7 @@ theorem e8T3_data {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p q : ℕ} (hp : p.Prim
     rcases hε with rfl | rfl
     · have hrq : r = (q : ZMod p) := by simp [hr]
       show orderOf (q : ZMod p) = 3
-      refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (hrq ▸ hr3) fun p' hp' hdvd => ?_
+      refine orderOf_eq_of_pow_and_pow_div_prime (hrq ▸ hr3) fun p' hp' hdvd => ?_
       have : p' = 3 := (Nat.prime_dvd_prime_iff_eq hp' Nat.prime_three).1 hdvd
       subst this
       simpa [← hrq] using hr1
@@ -84,7 +84,7 @@ theorem e8T3_data {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p q : ℕ} (hp : p.Prim
       have hq6 : (q : ZMod p) ^ 6 = 1 := by
         have : (q : ZMod p) ^ 6 = ((q : ZMod p) ^ 3) ^ 2 := by ring
         rw [this, hq3]; ring
-      refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hq6 fun p' hp' hdvd => ?_
+      refine orderOf_eq_of_pow_and_pow_div_prime hq6 fun p' hp' hdvd => ?_
       have h6 : p' = 2 ∨ p' = 3 := by
         have : p' ∣ 2 * 3 := hdvd
         rcases (Nat.Prime.dvd_mul hp').1 this with h | h
@@ -103,7 +103,7 @@ theorem e8T3_data {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p q : ℕ} (hp : p.Prim
         linear_combination hr3 - r * h2'
   refine ⟨fun hd => hq0 ((ZMod.natCast_eq_zero_iff q p).2 hd), hx', hr1, ?_, hord⟩
   have hordr : orderOf r = 3 :=
-    orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hr3 fun p' hp' hdvd => by
+    orderOf_eq_of_pow_and_pow_div_prime hr3 fun p' hp' hdvd => by
       have : p' = 3 := (Nat.prime_dvd_prime_iff_eq hp' Nat.prime_three).1 hdvd
       subst this
       simpa using hr1

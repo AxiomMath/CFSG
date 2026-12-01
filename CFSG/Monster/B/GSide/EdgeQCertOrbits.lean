@@ -228,7 +228,7 @@ theorem conj_mem_edgeO
   rw [hpsi]
   obtain ⟨u, hu, hux⟩ := hT
   refine ⟨u * jhatToKv0 ⟨_, haJ⟩, Unitary.Usig.mul_mem hu hU, ?_⟩
-  rw [Co2.wAct_mul, Module.End.mul_apply, hux]
+  rw [Co2.wAct_mul, mul_apply_eq_comp, hux]
 
 theorem exists_cEdgeFix_conj_of_P1
     {x y : cEdgeStab} {g : Dfull} (hg : g ∈ P1)

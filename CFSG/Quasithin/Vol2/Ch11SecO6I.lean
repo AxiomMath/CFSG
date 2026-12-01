@@ -260,9 +260,9 @@ theorem conj_eq_of_mem_center {r : ℕ} [Fact r.Prime]
   have hZn : Z.Normal := ⟨fun v hv g => by
     rw [hZmem] at hv ⊢
     obtain ⟨hvE, hvc⟩ := hv
-    refine ⟨Subgroup.Normal.conj_mem CFSG.pCore_normal v hvE g, fun e he => ?_⟩
+    refine ⟨CFSG.pCore_normal.conj_mem v hvE g, fun e he => ?_⟩
     have he' : g⁻¹ * e * g ∈ E := by
-      have := Subgroup.Normal.conj_mem CFSG.pCore_normal e he g⁻¹
+      have := CFSG.pCore_normal.conj_mem e he g⁻¹
       rwa [inv_inv] at this
     have h1 := hvc _ he'
     calc g * v * g⁻¹ * e = g * (v * (g⁻¹ * e * g)) * g⁻¹ := by group
@@ -277,7 +277,7 @@ theorem conj_eq_of_mem_center {r : ℕ} [Fact r.Prime]
   have hy : y ∈ commutator X := by
     rw [commutator_def, hX]
     exact Subgroup.mem_top y
-  have hρ : ρ y = 1 := Abelianization.commutator_subset_ker ρ hy
+  have hρ : ρ y = 1 := Group.Abelianization.commutator_le_ker ρ hy
   have h1 : MulAut.conjNormal (H := Z) y = 1 := by
     apply (IsCyclic.mulAutMulEquiv Z).injective
     rw [map_one]

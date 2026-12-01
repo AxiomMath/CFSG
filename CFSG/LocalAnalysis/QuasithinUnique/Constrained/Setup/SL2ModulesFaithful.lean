@@ -127,7 +127,7 @@ theorem regularToModule_translate [Fintype G] (σ : Representation k G E) (e : E
   simp only [regularToModule, LinearMap.coe_mk, AddHom.coe_mk, map_sum, map_smul]
   refine (Fintype.sum_equiv (Equiv.mulRight h) _ _ fun g => ?_)
   simp only [Equiv.coe_mulRight, mul_inv_rev]
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
 
 theorem regularToModule_single [Fintype G] [DecidableEq G] (σ : Representation k G E) (e : E)
     (g : G) : regularToModule σ e (Pi.single g 1) = σ g⁻¹ e := by

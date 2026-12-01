@@ -18,14 +18,15 @@ open CFSG.Open
 theorem le_three_or_eq_four_of_pow_dvd_factorial {p k : ℕ} [Fact p.Prime] (hp3 : 3 ≤ p)
     (h : p ^ k ∣ (3 * p).factorial) : k ≤ 3 ∨ (p = 3 ∧ k = 4) := by
   have hne : (3 * p).factorial ≠ 0 := Nat.factorial_ne_zero _
-  rw [padicValNat_dvd_iff_le hne, mul_comm, padicValNat_factorial_mul] at h
+  rw [multiplicity_dvd_iff_le hne, mul_comm, multiplicity_factorial_mul] at h
   rcases eq_or_ne p 3 with rfl | hp3'
-  · have h6 : padicValNat 3 (Nat.factorial 3) = 1 := by
-      rw [show Nat.factorial 3 = 3 * 2 by decide, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat_self, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  · have h6 : multiplicity 3 (Nat.factorial 3) = 1 := by
+      rw [show Nat.factorial 3 = 3 * 2 by decide,
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_self (by norm_num),
+        multiplicity_eq_zero_of_not_dvd (by decide)]
     omega
-  · have h6 : padicValNat p (Nat.factorial 3) = 0 := by
-      refine padicValNat.eq_zero_of_not_dvd fun hdvd => ?_
+  · have h6 : multiplicity p (Nat.factorial 3) = 0 := by
+      refine multiplicity_eq_zero_of_not_dvd fun hdvd => ?_
       rw [show Nat.factorial 3 = 6 by decide] at hdvd
       have h6 := Nat.le_of_dvd (by norm_num) hdvd
       interval_cases p <;> simp_all (config := {decide := true})

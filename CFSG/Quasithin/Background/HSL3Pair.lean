@@ -127,7 +127,7 @@ theorem transvection_inv' {d : ℕ} (i j : Fin d) (h : i ≠ j) (c : K) :
 theorem transvection_transpose' {d : ℕ} (i j : Fin d) (c : K) :
     (Matrix.transvection i j c)ᵀ = Matrix.transvection j i c := by
   ext a b
-  simp only [transvection, transpose_apply, Matrix.add_apply, one_apply, single_apply]
+  simp only [transvection, transpose_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
   by_cases h1 : b = a <;> by_cases h2 : i = b <;> by_cases h3 : j = a <;> simp_all [eq_comm]
 
 @[expose] noncomputable def tGL (i j : Fin 3) (h : i ≠ j) (c : K) : GL (Fin 3) K :=

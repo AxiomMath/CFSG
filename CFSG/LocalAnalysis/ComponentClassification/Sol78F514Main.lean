@@ -81,7 +81,7 @@ theorem centralizer_d_inf_t :
       _ = z * t * (t * x) := by rw [mul_assoc (z * t), h2]
       _ = z * x := by rw [mul_assoc z, ← mul_assoc t, H.mul_self_t, one_mul]
   · rintro ⟨h1, h2⟩
-    exact ⟨by rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc], h2⟩
+    exact ⟨h1.mul_right h2, h2⟩
 
 theorem actG_mem_Lin_of_mem_R {r : G} (hr : r ∈ S ⊓ L) : actG L ε r ∈ Lin := by
   rw [actG_of_mem_self ε (mem_inf.mp hr).2]
@@ -211,7 +211,7 @@ theorem false_of_pgl (h3 : Asc76Theorem3Large) {h : G} (hhC : h ∈ centralizer 
     have hxz := mem_centralizer_singleton_iff.mp (H.sec5.zL.2.1 (mem_inf.mp hx).1)
     have hxt := mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2
     exact mem_centralizer_singleton_iff.mpr (by
-      rw [← mul_assoc, hxz, mul_assoc, hxt, ← mul_assoc])
+      exact hxz.mul_right hxt)
   have hNLC : NL ≤ C := hNL.trans hLC
   have hCt : ∀ x : C, x ∈ centralizer ({t'} : Set C) →
       (x : G) ∈ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) := by

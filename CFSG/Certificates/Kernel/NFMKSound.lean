@@ -19,11 +19,11 @@ open CFSG.StandardType.ZS.HSMK CFSG.StandardType.ZS Certificates.ExcModel
 theorem commute_of_inf_bot {G : Type*} [Group G] {N E : Subgroup G} [N.Normal] [E.Normal] (h : N ⊓ E = ⊥)
     {x : G} (hx : x ∈ N) {e : G} (he : e ∈ E) : Commute x e := by
   have hN : x * e * x⁻¹ * e⁻¹ ∈ N := by
-    have h1 : e * x⁻¹ * e⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance _ (inv_mem hx) e
+    have h1 : e * x⁻¹ * e⁻¹ ∈ N := Subgroup.Normal.conj_mem _ (inv_mem hx) e
     have h2 := mul_mem hx h1
     rwa [← mul_assoc, ← mul_assoc] at h2
   have hE : x * e * x⁻¹ * e⁻¹ ∈ E :=
-    mul_mem (Subgroup.Normal.conj_mem inferInstance _ he x) (inv_mem he)
+    mul_mem (Subgroup.Normal.conj_mem _ he x) (inv_mem he)
   have hb : x * e * x⁻¹ * e⁻¹ ∈ N ⊓ E := ⟨hN, hE⟩
   rw [h, Subgroup.mem_bot] at hb
   have h3 : x * e * x⁻¹ = e := mul_inv_eq_one.mp hb
@@ -132,7 +132,7 @@ theorem cover_of_table {G : Type*} [Group G] (E : Subgroup G) [E.Normal] (S : Se
     obtain ⟨j, hj, f, hf, hjf⟩ := hT i hi s hs
     have hss : s⁻¹ = s := inv_eq_of_mul_eq_one_right (hinv s hs)
     refine ⟨j, hj, f * (s⁻¹ * e * s), mul_mem hf ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem inferInstance e he s⁻¹
+    · have := Subgroup.Normal.conj_mem e he s⁻¹
       rwa [inv_inv] at this
     · calc C i * e * s = C i * s * (s⁻¹ * e * s) := by group
         _ = C j * (f * (s⁻¹ * e * s)) := by rw [hjf]; group
@@ -149,7 +149,7 @@ theorem cover_of_table {G : Type*} [Group G] (E : Subgroup G) [E.Normal] (S : Se
 theorem sq_mem_of_invol {G : Type*} [Group G] (E : Subgroup G) [E.Normal] (c e : G) (he : e ∈ E)
     (h : c * e * (c * e) = 1) : c * c ∈ E := by
   have hc : c⁻¹ * e * c ∈ E := by
-    have := Subgroup.Normal.conj_mem inferInstance e he c⁻¹
+    have := Subgroup.Normal.conj_mem e he c⁻¹
     rwa [inv_inv] at this
   have h2 : c * c = (c * e * (c * e)) * ((c⁻¹ * e * c) * e)⁻¹ := by group
   rw [h2, h, one_mul]
@@ -174,7 +174,7 @@ theorem forms_of_tree {G : Type*} [Group G] (E : Subgroup G) [E.Normal] (t z : G
       obtain ⟨s, hs, c, hc, hFc, hdc, f, hf, hsc⟩ := hstep i hi hFi hpos
       have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
       have hses : s * e * s ∈ E := by
-        have := Subgroup.Normal.conj_mem inferInstance e he s
+        have := Subgroup.Normal.conj_mem e he s
         rwa [hsi] at this
       have hconj : s * (C i * e) * s = C c * (f * (s * e * s)) := by
         calc s * (C i * e) * s = (s * C i * s) * (s * e * s) := by

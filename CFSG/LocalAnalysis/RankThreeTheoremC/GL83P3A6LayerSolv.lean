@@ -229,9 +229,10 @@ theorem isPSolvable_centralizer_bar (hS : Setting G) (hU0 : FullCoreLocal G)
     simp only [mem_map, mem_centralizer_singleton_iff, mem_inf, Subgroup.subtype_apply]
     constructor
     · rintro ⟨m, hm, rfl⟩
-      exact ⟨m.2, by simpa [xm] using congrArg Subtype.val hm⟩
+      exact ⟨m.2, hm.map M.subtype⟩
     · rintro ⟨hgM, hgx⟩
-      exact ⟨⟨g, hgM⟩, Subtype.ext (by simpa [xm] using hgx), rfl⟩
+      refine ⟨⟨g, hgM⟩, ?_, rfl⟩
+      exact Subtype.ext (by simpa [xm] using hgx.eq)
   have h := hpd.isPSolvable_inf_centralizer hS hU0 hp hM hgen hJ
   rw [← hmap] at h
   exact isPSolvable_of_mulEquiv

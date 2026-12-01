@@ -32,12 +32,11 @@ theorem centralizer_singleton_map (ψ : G ≃* G') (x : G) :
   · intro hy
     refine Subgroup.mem_map.2 ⟨ψ.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    apply ψ.injective
-    simpa using hy
+    simpa using Commute.map hy ψ.symm
   · intro hy
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hu ⊢
-    simpa using congrArg ψ hu
+    simpa using Commute.map hu ψ
 
 theorem CenDerivedPerfect.map (ψ : G ≃* G') {x : G} (h : CenDerivedPerfect x) :
     CenDerivedPerfect (ψ x) := by

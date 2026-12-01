@@ -356,7 +356,7 @@ theorem dvd_or_eq_of_inj {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 
       have := hinj₁ (y * β₁) (Y₁.mul_mem hyY hβY) (β₁ * y) (Y₁.mul_mem hβY hyY)
         (by rw [map_mul, map_mul, hc'])
       have e := congrArg (fun z : ↥stab7 => (z : GL7)) this
-      simpa [β₁, hσ₁v] using e
+      exact (commute_iff_eq _ _).mpr (by simpa [β₁, hσ₁v] using e)
     rw [← hU'card, ← Subgroup.card_map_of_injective stab7.subtype_injective]
     exact Subgroup.card_dvd_of_le hle
 

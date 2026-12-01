@@ -96,7 +96,7 @@ theorem card_monoSub (H : Subgroup AutPerm) : Nat.card (monoSub H) = 2 ^ 12 * Na
 
 theorem mul_PO_mem_centralizer_gO_iff (a : C) (p : AutPerm) (d : C) :
     gO a * PO p ∈ Subgroup.centralizer {gO d} ↔ permC p d = d := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h1 : gO a * PO p * gO d = gO a * gO ((permC p).symm d) * PO p := by
     rw [mul_assoc, PO_mul_gO, ← mul_assoc]
   have h2 : gO d * (gO a * PO p) = gO a * gO d * PO p := by

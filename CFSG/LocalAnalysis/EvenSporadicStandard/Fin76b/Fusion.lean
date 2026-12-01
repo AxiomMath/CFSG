@@ -169,7 +169,7 @@ theorem normalizer_dichotomy {x : G} (hx : x ∈ normalizer ((T₀ ⊔ zpowers z
   · exact Or.inl ⟨e1, e2⟩
   · exfalso
     have hxc : x ∈ centralizer ({z} : Set G) := by
-      rw [mem_centralizer_singleton_iff]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
       have : z * x = (x * z * x⁻¹) * x := by rw [e1]
       rw [this]; group
     rw [h.cent_eq] at hxc

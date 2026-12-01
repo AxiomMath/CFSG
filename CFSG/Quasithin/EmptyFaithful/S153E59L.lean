@@ -82,7 +82,7 @@ theorem relIndex_eq_two_pow {Z E : Subgroup G} (hE : ∀ e ∈ E, e ^ 2 = 1) {n 
     rw [← hk, ← hmul]
     exact Dvd.intro _ rfl
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  rw [mIdx, hj, padicValNat.prime_pow] at hn
+  rw [mIdx, Nat.padicValNat_def, hj, Nat.multiplicity_prime_pow] at hn
   rw [hj, hn]
 
 theorem card_E (c : Chain15358 cx N₁ N₂ g s y t₁) : Nat.card ↥(Egp153 T M V₁ Mc y) = 16 := by

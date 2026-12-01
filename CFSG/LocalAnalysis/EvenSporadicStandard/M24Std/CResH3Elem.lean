@@ -27,10 +27,10 @@ theorem Fmat_transpose_mul [CharP K 2] {n : ℕ} (hn : n = 4 ∨ n = 5) :
   rcases hn with rfl | rfl
   · ext a b
     fin_cases a <;> fin_cases b <;>
-      simp [Fmat, Matrix.mul_apply, Fin.sum_univ_four, CharTwo.add_self_eq_zero]
+      simp [Fmat, Matrix.mul_apply, Fin.sum_univ_four, CharTwo.add_self_eq_zero, Function.swap]
   · ext a b
     fin_cases a <;> fin_cases b <;>
-      simp [Fmat, Matrix.mul_apply, Fin.sum_univ_five, CharTwo.add_self_eq_zero]
+      simp [Fmat, Matrix.mul_apply, Fin.sum_univ_five, CharTwo.add_self_eq_zero, Function.swap]
 
 theorem Nmat_add {n : ℕ} (S S' : Matrix (Fin 2) (Fin 2) K) :
     Nmat K n (S + S') = Nmat K n S + Nmat K n S' := by

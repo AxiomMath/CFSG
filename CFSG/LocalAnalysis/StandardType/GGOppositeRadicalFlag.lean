@@ -16,14 +16,14 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 variable {H : Type*} [Group H] (ρ : H →* Module.End K V)
 
 theorem rep_apply_rep_inv (g : H) (v : V) : ρ g (ρ g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem rep_inv_apply_rep (g : H) (v : V) : ρ g⁻¹ (ρ g v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rep_conj_apply (g h : H) (v : V) :
     ρ (MulAut.conj g h) v = ρ g (ρ h (ρ g⁻¹ v)) := by
-  simp only [MulAut.conj_apply, map_mul, Module.End.mul_apply]
+  simp only [MulAut.conj_apply, map_mul, mul_apply_eq_comp]
 
 @[expose] def flagMap (g : H) (F : ℕ → Submodule K V) : ℕ → Submodule K V :=
   fun k => (F k).map (ρ g)
@@ -57,12 +57,12 @@ theorem flagMap_flagMap (g g' : H) (F : ℕ → Submodule K V) :
     flagMap ρ g (flagMap ρ g' F) = flagMap ρ (g * g') F := by
   funext k
   ext v
-  simp only [mem_flagMap, mul_inv_rev, map_mul, Module.End.mul_apply]
+  simp only [mem_flagMap, mul_inv_rev, map_mul, mul_apply_eq_comp]
 
 theorem flagMap_one (F : ℕ → Submodule K V) : flagMap ρ 1 F = F := by
   funext k
   ext v
-  simp only [mem_flagMap, inv_one, map_one, Module.End.one_apply]
+  simp only [mem_flagMap, inv_one, map_one, one_apply_eq_self]
 
 theorem flagKernel_flagMap (g : H) (F : ℕ → Submodule K V) :
     flagKernel ρ (flagMap ρ g F) = (flagKernel ρ F).map (MulAut.conj g).toMonoidHom := by
@@ -166,7 +166,7 @@ theorem exists_isCompl_of_inf_flagStab_eq_bot (htr : ContainsTransvections ρ)
   have ht1 : t = 1 := by
     have : t ∈ flagKernel ρ F' ⊓ flagStab ρ A := ⟨htK, htS⟩
     rwa [hbot, Subgroup.mem_bot] at this
-  have h1 : ρ t w = w := by rw [ht1, map_one, Module.End.one_apply]
+  have h1 : ρ t w = w := by rw [ht1, map_one, one_apply_eq_self]
   rw [ht w, hφw, one_smul] at h1
   exact hx0 (by simpa using h1)
 

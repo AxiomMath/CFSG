@@ -405,7 +405,9 @@ private theorem ncard_le_two_pow {e : ℕ} (he : e ≠ 0) {T : Set (GaloisField 
     (hT : ∀ y ∈ T, y ^ 2 ^ e = y) : T.ncard ≤ 2 ^ e := by
   classical
   set p : Polynomial (GaloisField 2 n) := Polynomial.X ^ 2 ^ e - Polynomial.X with hp
-  have hp0 : p ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero _ he one_lt_two
+  have hp0 : p ≠ 0 := by
+    rw [hp]
+    exact Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow he one_lt_two)
   have hsub : T ⊆ (p.roots.toFinset : Set (GaloisField 2 n)) := by
     intro y hy
     rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hp0, Polynomial.IsRoot.def, hp,
@@ -416,7 +418,9 @@ private theorem ncard_le_two_pow {e : ℕ} (he : e ≠ 0) {T : Set (GaloisField 
     _ = p.roots.toFinset.card := Set.ncard_coe_finset _
     _ ≤ Multiset.card p.roots := Multiset.toFinset_card_le _
     _ ≤ p.natDegree := Polynomial.card_roots' p
-    _ = 2 ^ e := FiniteField.X_pow_card_pow_sub_X_natDegree_eq _ he one_lt_two
+    _ = 2 ^ e := by
+      rw [hp]
+      exact Polynomial.natDegree_X_pow_sub_X (Nat.one_lt_pow he one_lt_two)
 
 private theorem ncard_range_aeval_eq {a b : GaloisField 2 n} {d : ℕ} (hd : d ≠ 0)
     (hab : a ^ 2 ^ d = a ∧ b ^ 2 ^ d = b)

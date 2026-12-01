@@ -26,12 +26,12 @@ theorem not_isSolvable_of_perfect_ne_bot {Q : Type} [Group Q] {L : Subgroup Q}
     (hL : ⁅L, L⁆ = L) (hne : L ≠ ⊥) : ¬ Group.IsSolvable Q := by
   rintro ⟨m, hm⟩
   apply hne
-  have h : ∀ i, L ≤ derivedSeries Q i := by
+  have h : ∀ i, L ≤ Subgroup.derivedSeries Q i := by
     intro i
     induction i with
     | zero => exact le_top
     | succ i ih =>
-      rw [derivedSeries_succ, ← hL]
+      rw [Subgroup.derivedSeries_succ, ← hL]
       exact Subgroup.commutator_mono ih ih
   exact le_bot_iff.mp (hm ▸ h m)
 

@@ -157,7 +157,8 @@ theorem uv_a {m : ℕ} {i F G : ℤ} (h : Data m i F G) :
 theorem uv_b {m : ℕ} {i F G : ℤ} (h : Data m i F G) :
     (action h).φuv Torus.b = (2*F*i^2 - 8*F*i - 20*G*i^2 - 60*i^2 : ℤ) • Torus.c + (-8*F*i - 26*i^2 : ℤ) • Torus.a + (-4*F*i + 5*i^2 : ℤ) • Torus.b := by
   refine (matAct_gen_of (uvM i F G) (compat_uv h) 2 (2*F*i^2 - 8*F*i - 20*G*i^2 - 60*i^2) (-8*F*i - 26*i^2) (-4*F*i + 5*i^2) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
+  all_goals ring1
 
 theorem t_c {m : ℕ} {i F G : ℤ} (h : Data m i F G) :
     (action h).φt Torus.c = (4 - i : ℤ) • Torus.c + (2 : ℤ) • Torus.a + (4 : ℤ) • Torus.b := by
@@ -172,7 +173,8 @@ theorem t_a {m : ℕ} {i F G : ℤ} (h : Data m i F G) :
 theorem t_b {m : ℕ} {i F G : ℤ} (h : Data m i F G) :
     (action h).φt Torus.b = (2*F*i - 4*i : ℤ) • Torus.c + (-2*i : ℤ) • Torus.a + (-7*i : ℤ) • Torus.b := by
   refine (matAct_gen_of (tM i F G) (compat_t h) 2 (2*F*i - 4*i) (-2*i) (-7*i) ?_ ?_ ?_).trans ?_ <;>
-    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff]; try ring1)
+    first | (simp [-mul_eq_zero, -mul_eq_mul_left_iff, -mul_eq_mul_right_iff])
+  all_goals ring1
 
 theorem u_c {m : ℕ} {i F G : ℤ} (h : Data m i F G) :
     (action h).φu Torus.c = (-1 : ℤ) • Torus.c := by

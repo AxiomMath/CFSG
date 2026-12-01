@@ -321,7 +321,7 @@ theorem sigma_conj_of_hom {f : IIbSyl →* G} (hfinj : Function.Injective f)
     apply hfinj
     rw [map_mul, map_one]
     refine h.mul_self_eq_one_of_conj hx hIIb hσ hσ1 hσr y ?_ ?_
-    · rw [mem_centralizer_singleton_iff, ← hs, ← map_mul, ← map_mul, hus]
+    · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hs, ← map_mul, ← map_mul, hus]
     · apply isPGroup_zpowers_of_pow_eq_one (n := 7)
       rw [← map_pow, IIbSyl.pow_128, map_one]
   obtain ⟨hsV, hsχ⟩ := IIbSyl.mem_V_of_cent s hs2 (fun u _ => hcent u)

@@ -268,7 +268,8 @@ theorem eq_one_of_fix_centralizer (h : UnitaryFieldData 2 3 K)
     congr 1
     group
   have hγc : γ cM ∈ Subgroup.centralizer ({x} : Set (projImage (slPi false 3 (2 ^ 3) K))) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hγd, ← map_mul, ← map_mul, hdc]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hγd]
+    exact Commute.map (show Commute cM dM from hdc.symm) γ
   set β'' := γ⁻¹ * β * γ with hβ''
   have hd'' : β'' dM = dM := by
     rw [hβ'', MulAut.mul_apply, MulAut.mul_apply, hγd,
@@ -411,8 +412,8 @@ theorem ks142U38Alpha : KS142U38Alpha := by
         rw [map_mul, map_inv, Sec17.Proof17Res7.conj_apply_eq]
       have hρxC : ρ x * x⁻¹ ∈ Subgroup.centralizer ({e} : Set X) := by
         refine mul_mem ?_ (inv_mem hx)
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        rw [← hρe, ← map_mul, ← map_mul, hxe]
+        rw [Subgroup.mem_centralizer_singleton_iff, ← hρe]
+        exact Commute.map (show Commute x e from hxe) ρ
       obtain ⟨j, hj⟩ := (hC3 e he he1) ⟨_, hρxC⟩
       have hj' : (r * cx * r⁻¹ * cx⁻¹) ^ 3 ^ j = 1 := by
         apply Subtype.ext

@@ -22,7 +22,7 @@ private theorem sec4F_type_six_of_conj (I : Sec4FInputs) {T : G} {L S : Subgroup
     ∃ α : ℤˣ, InducesTypeSome L c 7 1 6 α := by
   have hL : IsOmega7Group L := sec4_isOmega7Group hctx.toSec4Setting
   have hsc : T * c ∈ centralizer ({T} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, hcy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, hcy]
   have hst : T * c ≠ T := by
     intro h
     have h1 : T * c = T * 1 := by simpa [mul_one] using h
@@ -76,7 +76,7 @@ theorem sec4F_sixsix_contra (I : Sec4FInputs) {t : G} {L S : Subgroup G} {z : G}
   have htype₂ : ∃ α : ℤˣ, InducesTypeSome L' c₂ 7 1 6 α :=
     sec4F_type_six_of_conj I hctx' hnot' hc₂ hc₂y hconv₂
   have hmem : c₁ * c₂ ∈ centralizer ({(g₀⁻¹ * t * g₀)} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, hc₂y, ← mul_assoc, hc₁y, mul_assoc]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, hc₂y, ← mul_assoc, hc₁y, mul_assoc]
   obtain ⟨g, hg⟩ := hz
   have hgz : (g₀⁻¹ * g)⁻¹ * z' * (g₀⁻¹ * g) = c₁ * c₂ := by
     rw [hg]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.GenericTargetFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTheoremZ
 public import CFSG.LocalAnalysis.AGLEmbedding.SocleConfig
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -61,7 +62,7 @@ structure D1ReeF4Data (P : Sylow 5 G) (M H R X : Subgroup G) : Prop where
 end ReeF4
 
 @[expose] def StmtReeF4Data : Prop :=
-  ∀ {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 5)] {d : TauCeti.ValidLieTypeIndex},
+  ∀ {G : Type} [Group G] [Finite G] {d : TauCeti.ValidLieTypeIndex},
     IsReeFFourFiveIndex d → ∀ {T : Type} [Group T] [Finite T], Nonempty (T ≃* CatGroup d) →
     ∀ {P : Sylow 5 G} {M H R U : Subgroup G}, D1SocleConfig T 5 P M H R U →
       D1ReeF4Data P M H R (centerOf R) ∧ centerOf R ≤ U

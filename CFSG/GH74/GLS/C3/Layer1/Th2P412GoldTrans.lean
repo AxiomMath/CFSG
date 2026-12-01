@@ -43,7 +43,7 @@ theorem not_mem_commutator_of_abelian_sylow [Finite C] {L E : Subgroup C} {v : C
   have hvLH : vL ∈ H := hvE
   have htriv : MonoidHom.transfer φ vL = 1 := by
     have : vL ∈ (MonoidHom.transfer φ).ker :=
-      Abelianization.commutator_subset_ker (MonoidHom.transfer φ)
+      Group.Abelianization.commutator_le_ker (MonoidHom.transfer φ)
         (mem_commutator_of_mem_commutator_subtype (g := vL) hvK)
     exact this
   have hcentral : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * vL ^ k * g₀ ∈ H → g₀⁻¹ * vL ^ k * g₀ = vL ^ k := by

@@ -73,9 +73,9 @@ theorem card_simple_zmodTwoPoly_of_semiregular (m : ℕ) (hm : 1 ≤ m) (M : Typ
     have := card_le_degree_of_subset_roots (R := (ZMod 2)[X] ⧸ I) (p := X ^ 2 ^ m - X)
       (Z := Finset.univ) (fun x _ => by
         rw [mem_roots']
-        refine ⟨FiniteField.X_pow_card_pow_sub_X_ne_zero _ hm0 one_lt_two, ?_⟩
+        refine ⟨Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hm0 one_lt_two), ?_⟩
         simp [IsRoot.def, hfrob x])
-    rwa [FiniteField.X_pow_card_pow_sub_X_natDegree_eq _ hm0 one_lt_two, Finset.card_univ] at this
+    rwa [Polynomial.natDegree_X_pow_sub_X (Nat.one_lt_pow hm0 one_lt_two), Finset.card_univ] at this
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
   exact le_antisymm hup hlow
 
@@ -109,7 +109,7 @@ theorem cyclicSemiregularDecomp_holds :
   obtain ⟨f, hf⟩ : ∃ f : Module.End (ZMod 2) E, f = h.toLinearMap := ⟨_, rfl⟩
   have hpow : ∀ i : ℕ, ∀ x : E, (f ^ i) x = (h ^ i) x := by
     intro i x
-    rw [hf, Module.End.coe_pow, LinearEquiv.coe_pow]
+    rw [hf, FunLike.coe_pow_eq_iterate, FunLike.coe_pow_eq_iterate]
     rfl
   have hfn : f ^ (2 ^ m - 1) = 1 := by
     ext x

@@ -34,7 +34,7 @@ theorem omqRankFromWeights_of_conj (h : ∀ {F V E G : Type} [Field F] [AddCommG
     intro l e h0
     have h1 : σ (e : G) (w l) = 0 := by rw [hw l e e.2, h0, zero_smul]
     have h2 : σ ((e : G)⁻¹) (σ (e : G) (w l)) = w l := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [h1, map_zero] at h2
     exact hw0 l h2.symm
   have hmul : ∀ (l : Fin d) (a b : ↥H),
@@ -45,7 +45,7 @@ theorem omqRankFromWeights_of_conj (h : ∀ {F V E G : Type} [Field F] [AddCommG
       η l ((a * b : ↥H) : G) • w l
           = σ ((a * b : ↥H) : G) (w l) := (hw l (a * b) (a * b).2).symm
       _ = σ ((a : G) * (b : G)) (w l) := by rfl
-      _ = σ (a : G) (σ (b : G) (w l)) := by rw [map_mul, Module.End.mul_apply]
+      _ = σ (a : G) (σ (b : G) (w l)) := by rw [map_mul, mul_apply_eq_comp]
       _ = σ (a : G) (η l (b : G) • w l) := by rw [hw l b b.2]
       _ = η l (b : G) • σ (a : G) (w l) := by rw [map_smul]
       _ = η l (b : G) • (η l (a : G) • w l) := by rw [hw l a a.2]

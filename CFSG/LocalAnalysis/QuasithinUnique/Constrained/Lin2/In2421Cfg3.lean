@@ -21,7 +21,7 @@ include E hcfg
 theorem exists_zpowers_S : ∃ s₀ ∈ S, S = thompsonJ S ⊔ Subgroup.zpowers s₀ := by
   obtain ⟨B, hB⟩ := E.exists_B hcfg
   obtain ⟨⟨hFcyc, -, hRFS, -, -⟩, -⟩ := E.h12 G T M H S L D n hcfg B hB
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).1 hFcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq _).1 hFcyc
   refine ⟨g, ?_, ?_⟩
   · have : g ∈ S ⊓ Subgroup.normalizer (B : Set G) := hg ▸ Subgroup.mem_zpowers g
     exact this.1

@@ -70,7 +70,7 @@ theorem det_mul_bar_det_of_mem_hypUnitary {A : GL (HypIndex 2 0) K}
     intro h0
     have h1 : hypGram 2 0 K * hypGram 2 0 K = 1 := by
       ext a b
-      rw [hypGram_mul_apply, hypGram_apply, one_apply, hypPartner_hypPartner]
+      rw [hypGram_mul_apply, hypGram_apply, hypPartner_hypPartner, Matrix.one_apply]
       simp [eq_comm]
     have := congrArg Matrix.det h1
     rw [det_mul, h0, zero_mul, det_one] at this

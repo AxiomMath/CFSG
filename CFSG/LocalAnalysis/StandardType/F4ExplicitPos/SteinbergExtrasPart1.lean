@@ -175,7 +175,7 @@ theorem IsDiag_mulN {A B : Module.End K (RootModule τ K)} (hA : IsDiag A) (hB :
     IsDiag (A * B) := fun b => by
   obtain ⟨μ, hμ⟩ := hB b
   obtain ⟨ν, hν⟩ := hA b
-  exact ⟨μ * ν, by rw [Module.End.mul_apply, hμ, map_smul, hν, smul_smul]⟩
+  exact ⟨μ * ν, by rw [mul_apply_eq_comp, hμ, map_smul, hν, smul_smul]⟩
 
 noncomputable def diagN (K : Type) [Field K] : Subgroup (adjointGroup τ K) where
   carrier := {g | IsDiag (endHom K g) ∧ IsDiag (endHom K g⁻¹)}
@@ -239,7 +239,7 @@ theorem tri_inf_unip_negN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
   · subst hab
     omega
   · have hne' : endHom K g (Finsupp.single b 1) a ≠ 0 := by
-      rwa [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply,
+      rwa [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero] at hne
     have := h1 a b hne'
     omega
@@ -254,14 +254,14 @@ theorem diag_inf_unipN (φ : (Fin τ.rank → ℤ) →+ ℤ) :
   obtain ⟨⟨h1, -⟩, h2, -⟩ := hg
   refine Subgroup.mem_bot.2 (endHom_eq_oneN ?_)
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   obtain ⟨μ, hμ⟩ := h1 b
   rw [hμ]
   by_cases hμ1 : μ = 1
   · rw [hμ1, one_smul]
   · exfalso
     have h3 := h2 b b (by
-      rw [LinearMap.sub_apply, hμ, Module.End.one_apply, Finsupp.sub_apply, Finsupp.smul_apply,
+      rw [LinearMap.sub_apply, hμ, one_apply_eq_self, Finsupp.sub_apply, Finsupp.smul_apply,
         Finsupp.single_eq_same, smul_eq_mul, mul_one]
       exact sub_ne_zero.2 hμ1)
     omega

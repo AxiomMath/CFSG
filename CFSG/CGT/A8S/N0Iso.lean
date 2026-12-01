@@ -135,7 +135,7 @@ theorem exists_mem_complement_colsOf3 (c : Coords3 T)
 
 theorem exists_mulEquiv_normalizerA8 (hN : NaturalSL T (Subgroup.normalizer (T : Set G)) 3 1)
     (hC : Subgroup.centralizer (T : Set G) = T) {L : Subgroup G} (hLT : L ⊓ T = ⊥)
-    (hTL : T ⊔ L = Subgroup.normalizer (T : Set G)) [Finite (PG 5 relsN0A8)]
+    (hTL : T ⊔ L = Subgroup.normalizer (T : Set G))
     (hcard : Nat.card (PG 5 relsN0A8) ≤ 1344) :
     ∃ ψ : PG 5 relsN0A8 ≃* ↥(Subgroup.normalizer (T : Set G)),
       Subgroup.map ψ.toMonoidHom (Subgroup.closure (Set.range tGenA8)) =
@@ -222,7 +222,6 @@ end N0
 
 theorem n0StatementA8 : N0StatementA8 := by
   intro G _ _ T T₁ hyp
-  have := finite_pg_relsN0A8
   obtain ⟨L, hLT, hTL⟩ := hyp.compl
   exact N0.exists_mulEquiv_normalizerA8 hyp.nat hyp.cent_eq hLT hTL card_pg_relsN0A8.le
 

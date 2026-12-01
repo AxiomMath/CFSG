@@ -109,7 +109,7 @@ theorem fix_of_resAt_mem_ker (hn : 3 ≤ S.width) {y : S.O} (hy : y ∈ S.Mbar)
     refine hA.mem_Ubar_of_resAt_mem hM hxQ hxA hmem fun w hw => ?_
     have e1 : (⟨S.ρ m * u * (S.ρ m)⁻¹, hmem⟩ : S.Mbar) =
         ⟨S.ρ m, ⟨m, rfl⟩⟩ * ⟨u, Ubar_le_Mbar h hu⟩ * (⟨S.ρ m, ⟨m, rfl⟩⟩ : S.Mbar)⁻¹ := rfl
-    rw [e1, map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [e1, map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
       linearEquiv_inv_apply, hA.resAt_Ubar_fix hM hxQ hxA hu _ (hker' w hw),
       LinearEquiv.apply_symm_apply]
   · intro hu
@@ -123,7 +123,7 @@ theorem fix_of_resAt_mem_ker (hn : 3 ≤ S.width) {y : S.O} (hy : y ∈ S.Mbar)
       apply Subtype.ext
       change u = (S.ρ m)⁻¹ * (S.ρ m * u * (S.ρ m)⁻¹) * S.ρ m
       group
-    rw [e1, map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [e1, map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp,
       linearEquiv_inv_apply, hA.resAt_Ubar_fix hM hxQ hxA hu _ (hker w hw),
       LinearEquiv.symm_apply_apply]
 

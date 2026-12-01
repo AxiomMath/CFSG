@@ -186,7 +186,7 @@ theorem ne_of_eq_simple {x y : C} {i : ι} (h : δ x y = cs.simple i) : x ≠ y 
   rintro rfl
   have h1 := (hδ.eq_one_iff x x).mpr rfl
   rw [h1] at h
-  exact CoxeterSystem.simple_ne_one cs i h.symm
+  exact Nat.zero_ne_one (by simpa [← h] using cs.length_simple i)
 
 theorem eq_one_self (x : C) : δ x x = 1 := (hδ.eq_one_iff x x).mpr rfl
 

@@ -451,7 +451,7 @@ theorem simple_local_parameter_five_seven_centralizer_normalizer_congruence
           (ρ v).restrict (mapsTo_fixed_of_mem_normalizer ρ (P : Subgroup G) v.2) = 1 := by
         ext x
         change ρ v (ρ v x) = x
-        rw [← Module.End.mul_apply, ← map_mul, ← sq, hv2, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, ← sq, hv2, map_one, one_apply_eq_self]
       obtain ⟨k, hk, hk2⟩ := finrank_add_trace_of_mul_self_eq_one _ hTT
       rw [htr, hdim] at hk2
       have hk4 : (k : ℂ) = 4 := by

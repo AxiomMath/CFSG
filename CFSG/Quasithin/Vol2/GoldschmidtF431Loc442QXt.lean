@@ -40,7 +40,7 @@ theorem xt_le_centralizer (C : F431Comp M1 M2 b1 b2) (htM2 : t ∈ M2) :
     xt b2 t ≤ Subgroup.centralizer ({amalgamMap b1 b2 t} : Set M) := by
   intro y hy
   obtain ⟨x, hx, rfl⟩ := mem_xt.mp hy
-  rw [Subgroup.mem_centralizer_singleton_iff, amalgamMap_of_mem₂ b1 b2 C.agree htM2, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, amalgamMap_of_mem₂ b1 b2 C.agree htM2, commute_iff_eq, ← map_mul,
     ← map_mul]
   exact congrArg b2 (Subtype.ext hx)
 
@@ -147,10 +147,10 @@ theorem card_orb₁ (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
       obtain ⟨w, rfl⟩ := hb hy
       refine ⟨w, ?_, rfl⟩
       have h := Subgroup.mem_centralizer_singleton_iff.mp hy
-      rw [hφz, ← map_mul, ← map_mul] at h
+      rw [hφz, commute_iff_eq, ← map_mul, ← map_mul] at h
       exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val (C.inj₁ h))
     · rintro ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hφz, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, hφz, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg b1 (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hx))
   · intro c hc
     have hc1 : c ∈ M1 := hS hc

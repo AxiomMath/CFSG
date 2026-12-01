@@ -75,7 +75,7 @@ theorem markedCentreExplicit1585_holds
       refine sup_le ?_ ?_
       · rw [Subgroup.closure_le]
         rintro _ ⟨b', rfl⟩
-        rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff,
+        rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
           ← CFSG.LieType.Chevalley.rootDiagUnit_mul,
           ← CFSG.LieType.Chevalley.rootDiagUnit_mul, mul_comm b' b]
       · refine iSup₂_le ?_

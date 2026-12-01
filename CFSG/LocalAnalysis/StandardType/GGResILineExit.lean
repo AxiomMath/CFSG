@@ -173,7 +173,7 @@ theorem ggResI_line_exit (hLB : GGLBalanceInput) (hSP : GGStdSubPrimeInput)
     have hdE : (dB : G) ∈ ggFixG Bs t := by
       refine ⟨dB, ?_, rfl⟩
       rw [SetLike.mem_coe, mem_ggFix, ggLin_fix_iff (p := p) ι, hιd, htlin,
-        LinearEquiv.mul_apply, LinearEquiv.mul_apply, hφ, hz0, zero_smul, sub_zero,
+        mul_apply_eq_comp, mul_apply_eq_comp, hφ, hz0, zero_smul, sub_zero,
         LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
     have hxE : x ∉ ggFixG Bs t := by
       intro hxE
@@ -185,7 +185,7 @@ theorem ggResI_line_exit (hLB : GGLBalanceInput) (hSP : GGStdSubPrimeInput)
       obtain ⟨c, hc, hcw⟩ := Subgroup.mem_map.mp (hDE hwD)
       have hcw' : c = wB := Subtype.ext hcw
       rw [hcw', mem_ggFix, ggLin_fix_iff (p := p) ι, hιw, htlin,
-        LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hc
+        mul_apply_eq_comp, mul_apply_eq_comp] at hc
       have hfixu : ggLin (p := p) ι (φ ψo.2) (ψo.1⁻¹ w) = ψo.1⁻¹ w :=
         ψo.1.injective (by rw [hc, LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply])
       exact hw0 (ggResI_alpha_eq_zero_of_refl ι (hφ ψo.2) (hr ψo.2) hfixu)

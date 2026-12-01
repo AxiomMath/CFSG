@@ -39,7 +39,7 @@ theorem negativeSpace_invariant
       ((Subgroup.mem_center_iff.mp (OddFieldSL2.minusIdentity_mem_center F)) g).symm
   have heval := congrArg (fun A : LinearMap.GeneralLinearGroup k V =>
     (A : Module.End k V) v) hcomm
-  simpa only [Units.val_mul, Module.End.mul_apply, hzv, map_neg] using heval
+  simpa only [Units.val_mul, mul_apply_eq_comp, hzv, map_neg] using heval
 
 @[expose] def negativeRepresentation
     (ρ : SpecialLinearGroup (Fin 2) F →* LinearMap.GeneralLinearGroup k V) :
@@ -84,7 +84,7 @@ theorem negativeSpace_ne_bot
       rw [← Units.val_pow_eq_pow_val, ← map_pow, OddFieldSL2.minusIdentity_square, map_one]
       rfl
     have heval := congrArg (fun T : Module.End k V => T v) hsquare
-    simp only [pow_two, Module.End.mul_apply, Module.End.one_apply] at heval
+    simp only [pow_two, mul_apply_eq_comp, one_apply_eq_self] at heval
     simp only [map_sub, heval]
     abel
   rw [hbot, Submodule.mem_bot] at hv

@@ -242,6 +242,7 @@ theorem noThree_of_cent {M : Type*} [Group M] [Finite M] {G S₀ K : Subgroup M}
           _ = e * (a * x * a⁻¹) := h
           _ = (a * e * a⁻¹) * (a * x * a⁻¹) := by rw [hae]
           _ = a * (e * x) * a⁻¹ := by group
+      show x * e = e * x
       simpa using h'
   have hy : c⁻¹ * u * c ∈ K := hUK u huU
   have hyo : orderOf (c⁻¹ * u * c) = 3 := by

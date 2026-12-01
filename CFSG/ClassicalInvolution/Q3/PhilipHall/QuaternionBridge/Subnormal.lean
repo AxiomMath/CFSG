@@ -70,8 +70,8 @@ theorem normal_map_centralizer (hNc : N ≤ Subgroup.center Y) :
   have hle : (Subgroup.centralizer ({t} : Set Y)).map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map (QuotientGroup.mk' N)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
   intro c hc
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N c
@@ -111,8 +111,8 @@ theorem isSubnormal_map_core (hNc : N ≤ Subgroup.center Y) :
   have hle2 : (Subgroup.centralizer ({t} : Set Y)).map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map (QuotientGroup.mk' N)
   exact IsSubnormal.step hle1 (normal_map_core_map_centralizer hd)
     (IsSubnormal.step hle2 (normal_map_centralizer hNc) (IsSubnormal.refl _))
 

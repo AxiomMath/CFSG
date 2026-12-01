@@ -84,9 +84,9 @@ theorem fourPattern_base :
     exact mem_co1Orbit_two_of_tyLab (by norm_num) h7
 
 theorem co1Act_inv_co1Act (g : Co1) (v : Fin 24 → ZMod 2) : co1Act g⁻¹ (co1Act g v) = v := by
-  calc co1Act g⁻¹ (co1Act g v) = (co1Act g⁻¹ * co1Act g) v := (Module.End.mul_apply _ _ _).symm
+  calc co1Act g⁻¹ (co1Act g v) = (co1Act g⁻¹ * co1Act g) v := (mul_apply_eq_comp _ _ _).symm
     _ = co1Act (g⁻¹ * g) v := by rw [map_mul]
-    _ = v := by rw [inv_mul_cancel, map_one, Module.End.one_apply]
+    _ = v := by rw [inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem exists_fourW_of_smul {g : Co1} {a b ω a₀ b₀ ω' p₀ : Fin 24 → ZMod 2}
     (hga : co1Act g a = a₀) (hgb : co1Act g b = b₀) (hgω : co1Act g ω = ω')

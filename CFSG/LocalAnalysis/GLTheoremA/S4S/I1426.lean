@@ -160,7 +160,7 @@ private theorem i1426_fixed_coset {X : Type} [Group X] [Finite X] {p : ℕ} (hp 
             ((g : X) * (x.1 * y⁻¹) * (g : X)⁻¹) * ((g : X) * y * (g : X)⁻¹ * y⁻¹) := by group
         show (g : X) * x.1 * (g : X)⁻¹ * y⁻¹ ∈ N
         rw [h1]
-        exact N.mul_mem (Subgroup.Normal.conj_mem inferInstance _ x.2 _) (hy _ g.2)⟩
+        exact N.mul_mem (Subgroup.Normal.conj_mem _ x.2 _) (hy _ g.2)⟩
       one_smul := fun x => Subtype.ext (by
         show ((1 : P) : X) * x.1 * ((1 : P) : X)⁻¹ = x.1
         simp)
@@ -225,7 +225,7 @@ private theorem i1426_map_inf_centralizer {X : Type} [Group X] [Finite X] {p : �
       exact K.mul_mem (hNK hxn) hyK
     refine ⟨x, ⟨hxK, Subgroup.mem_centralizer_iff.2 fun g hg => hxc g hg⟩, ?_⟩
     apply QuotientGroup.eq.2
-    have hc := Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem hxn) x⁻¹
+    have hc := Subgroup.Normal.conj_mem _ (N.inv_mem hxn) x⁻¹
     have e : x⁻¹ * (x * y⁻¹)⁻¹ * (x⁻¹)⁻¹ = x⁻¹ * y := by group
     rw [e] at hc
     exact hc
@@ -625,7 +625,7 @@ private theorem i1426_normalizes_centralizer {X : Type} [Group X] (L₀ B₀ A :
   have hconj : ∀ c ∈ B₀, ∀ z ∈ L₀ ⊓ Subgroup.centralizer (A : Set X), c * z * c⁻¹ ∈
       L₀ ⊓ Subgroup.centralizer (A : Set X) := by
     intro c hc z hz
-    refine ⟨Subgroup.Normal.conj_mem inferInstance z hz.1 c, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
+    refine ⟨Subgroup.Normal.conj_mem z hz.1 c, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
     have hab : c * a = a * c := isElemAbelian_commute hB hc (hA ha)
     have hza : a * z = z * a := (Subgroup.mem_centralizer_iff.1 hz.2) a ha
     calc a * (c * z * c⁻¹) = (a * c) * z * c⁻¹ * (c * c⁻¹) := by group

@@ -331,11 +331,15 @@ theorem permData_of_single_L2 (hL : L2BorelFacts) {m : ℕ} (hm : 4 ≤ m) {Ts M
     intro h3m
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hv := P31NT.padicValNat_three_two_pow_sub_one hm_even (by omega)
-    have hv3 : 1 ≤ padicValNat 3 m := one_le_padicValNat_of_dvd (by omega) h3m
-    have h9 : 3 ^ 2 ∣ 2 ^ m - 1 := (padicValNat_dvd_iff_le (by
+    simp only [Nat.padicValNat_def] at hv
+    have hv3 : 1 ≤ multiplicity 3 m := one_le_multiplicity_of_dvd (by omega) h3m
+    have hv2 : 2 ≤ multiplicity 3 (2 ^ m - 1) := by
+      rw [hv]
+      omega
+    have h9 : 3 ^ 2 ∣ 2 ^ m - 1 := (multiplicity_dvd_iff_le (p := 3) (a := 2 ^ m - 1) (n := 2) (by
       have : 4 ≤ 2 ^ m := calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-      omega)).2 (by omega)
+      omega)).2 hv2
     have h9' : 9 ∣ Nat.card ↥(borel X Ts) := by
       rw [hcB2]
       exact Dvd.dvd.mul_left (by simpa using h9) _

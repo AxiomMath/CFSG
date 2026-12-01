@@ -95,7 +95,7 @@ theorem exists_nine_projectiveSL [Finite K] {ω : K} (hω : ω ^ 3 = 1) (hω1 : 
     congr 1
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_heisASL, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_heisASL]
     simp only [heisA]
     rw [Matrix.diagonal_map (by simp)]
     congr 1
@@ -106,7 +106,7 @@ theorem exists_nine_projectiveSL [Finite K] {ω : K} (hω : ω ^ 3 = 1) (hω1 : 
     congr 1
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_heisBSL, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_heisBSL]
     fin_cases i <;> fin_cases j <;> simp [heisB]
 
 

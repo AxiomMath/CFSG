@@ -107,7 +107,8 @@ theorem false_of_orbit_pair [Finite G] {N T : Subgroup G} (hT : IsSylowOf 2 T N)
   have h2 : (Subgroup.centralizer {x}).relIndex N = 2 := by
     rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
     refine ⟨⟨n₁, hn₁⟩, fun b => ?_⟩
-    simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
     have hb : (b : G) ∈ N := b.2
     generalize (b : G) = β at hb ⊢
     have hN' : ∀ n ∈ N, n * x = x * n ∨ n * x = y * n := by

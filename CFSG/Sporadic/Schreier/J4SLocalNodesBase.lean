@@ -13,7 +13,7 @@ public import CFSG.Sporadic.J4.Local
 namespace CFSG.Sporadic.J4Schreier
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
-open scoped Matrix
+open scoped Matrix Pointwise
 
 def conjOrbit (L : Subgroup J) (n : J) : Set J := {m | ∃ k ∈ L, m = k * n * k⁻¹}
 

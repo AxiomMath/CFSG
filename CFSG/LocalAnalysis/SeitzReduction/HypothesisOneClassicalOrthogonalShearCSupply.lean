@@ -34,7 +34,7 @@ theorem ofCube_apply (f : V →ₗ[K] V) (h : ∀ x, f (f (f x)) = x) (x : V) :
 
 theorem ofCube_pow_three (f : V →ₗ[K] V) (h : ∀ x, f (f (f x)) = x) : ofCube f h ^ 3 = 1 := by
   ext x
-  rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
   exact h x
 
 theorem odd_orderOf_of_pow_three {G : Type*} [Monoid G] {g : G} (h : g ^ 3 = 1) :

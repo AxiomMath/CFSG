@@ -75,7 +75,7 @@ theorem basePointsRepresentation_comp_pi_eq_smul
 theorem point_cocharacterOfAddHom_single {n : ℕ}
     (ψ₀ : (ULift.{u} (Fin n) →₀ ℤ) →+ ℤ) (t : kˣ)
     (χ : Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) :
-    ((MultiplicativeGroup.point (R := k) t).comp
+    ((TauCeti.laurentEval (R := k) t).comp
         (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k] LaurentPolynomial k)).comp
       (characterMapAlg (k := k) ψ₀)
       (MonoidAlgebra.single χ 1) = (t : k) ^ (ψ₀ (Multiplicative.toAdd χ)) := by
@@ -89,11 +89,11 @@ theorem point_cocharacterOfAddHom_single {n : ℕ}
       LaurentPolynomial k) = LaurentPolynomial.T (ψ₀ (Multiplicative.toAdd χ)) := by
     rw [LaurentPolynomial.single_eq_C_mul_T]
     simp
-  change (MultiplicativeGroup.point (R := k) t)
+  change (TauCeti.laurentEval (R := k) t)
     ((AddMonoidAlgebra.toMultiplicativeBialgEquiv k k ℤ).symm
       ((characterMapAlg (k := k) ψ₀) (MonoidAlgebra.single χ 1))) = _
   rw [characterMapAlg, BialgHom.coe_toAlgHom, MonoidAlgebra.mapDomainBialgHom_single,
-    AddMonoidHom.toMultiplicative_apply_apply, hsymm, hT, MultiplicativeGroup.point_T]
+    AddMonoidHom.toMultiplicative_apply_apply, hsymm, hT, TauCeti.laurentEval_T]
   simp
 
 section Separating
@@ -255,10 +255,10 @@ end Separating
 
 theorem mapValue_point_constPoint {M : Type u} [CommRing M] [HopfAlgebra k M]
     (t : kˣ) (g : WithConv (M →ₐ[k] k)) :
-    AlgHom.mapValue (MultiplicativeGroup.point (R := k) t)
+    AlgHom.mapValue (TauCeti.laurentEval (R := k) t)
         (TauCeti.Cocharacter.constPoint k g) = g := by
   rw [TauCeti.Cocharacter.constPoint_apply, AlgHom.mapValue_apply]
-  have h : (MultiplicativeGroup.point (R := k) t).comp
+  have h : (TauCeti.laurentEval (R := k) t).comp
       (IsScalarTower.toAlgHom k k (LaurentPolynomial k)) = AlgHom.id k k := by
     apply AlgHom.ext
     intro a
@@ -266,7 +266,7 @@ theorem mapValue_point_constPoint {M : Type u} [CommRing M] [HopfAlgebra k M]
   rw [← AlgHom.comp_assoc, h, AlgHom.id_comp, WithConv.toConv_ofConv]
 
 theorem laurentPolynomial_eq_zero_of_forall_point [IsAlgClosed k] (f : LaurentPolynomial k)
-    (hf : ∀ t : kˣ, TauCeti.MultiplicativeGroup.point (R := k) t f = 0) : f = 0 := by
+    (hf : ∀ t : kˣ, TauCeti.laurentEval (R := k) t f = 0) : f = 0 := by
   obtain ⟨n, p, hp⟩ := LaurentPolynomial.exists_T_pow f
   have hp0 : p = 0 := by
     apply CFSG.LieType.AlgebraicGroups.CanonicalReductive.polynomial_eq_zero_of_eval_eq_zero_of_ne
@@ -292,7 +292,7 @@ theorem mem_levi_iff_forall_pointsHom_commute [IsAlgClosed k]
       ∀ t : kˣ, Commute (TauCeti.Cocharacter.pointsHom k l t) g := by
   constructor
   · intro hg t
-    have h := congrArg (AlgHom.mapValue (MultiplicativeGroup.point (R := k) t))
+    have h := congrArg (AlgHom.mapValue (TauCeti.laurentEval (R := k) t))
       (TauCeti.Cocharacter.mem_levi_iff.mp hg)
     rw [CFSG.LieType.AlgebraicGroups.CanonicalReductive.mapValue_point_conjugate M l t g,
       mapValue_point_constPoint] at h
@@ -307,9 +307,9 @@ theorem mem_levi_iff_forall_pointsHom_commute [IsAlgClosed k]
     intro t
     rw [map_sub]
     apply sub_eq_zero.mpr
-    have h : AlgHom.mapValue (MultiplicativeGroup.point (R := k) t)
+    have h : AlgHom.mapValue (TauCeti.laurentEval (R := k) t)
         (TauCeti.Cocharacter.conjugate k l g) =
-        AlgHom.mapValue (MultiplicativeGroup.point (R := k) t)
+        AlgHom.mapValue (TauCeti.laurentEval (R := k) t)
           (TauCeti.Cocharacter.constPoint k g) := by
       rw [CFSG.LieType.AlgebraicGroups.CanonicalReductive.mapValue_point_conjugate M l t g,
         mapValue_point_constPoint, (hcomm t).eq, mul_inv_cancel_right]
@@ -374,7 +374,7 @@ theorem mem_quotientPointsSubgroup_iff_exists_mapDomain
     (hπ : Function.Surjective π) (hker : ∀ h : M, π h = 0 ↔ h ∈ I)
     (s : WithConv (M →ₐ[k] k)) :
     s ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k) ↔
-      ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = s := by
+      ∃ σ, BialgHom.mapDomain (A := k) π σ = s := by
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
   constructor
   · intro hs
@@ -387,7 +387,7 @@ theorem mem_quotientPointsSubgroup_iff_exists_mapDomain
     refine ⟨toConv σ, ?_⟩
     apply WithConv.ofConv_injective
     ext a
-    rw [TauCeti.AlgHom.mapDomain_apply_apply]
+    rw [BialgHom.mapDomain_apply_apply]
     change Ideal.Quotient.liftₐ (RingHom.ker πa) s.ofConv hk (e.symm (πa a)) = s.ofConv a
     have he : e.symm (πa a) = Ideal.Quotient.mk (RingHom.ker πa) a := by
       rw [AlgEquiv.symm_apply_eq]
@@ -395,23 +395,23 @@ theorem mem_quotientPointsSubgroup_iff_exists_mapDomain
     rw [he]
     rfl
   · rintro ⟨σ, rfl⟩ h hh
-    rw [TauCeti.AlgHom.mapDomain_apply_apply, (hker h).mpr hh, map_zero]
+    rw [BialgHom.mapDomain_apply_apply, (hker h).mpr hh, map_zero]
 
 theorem pointsHom_cocharacterOfAddHom {M : Type u} [CommRing M] [HopfAlgebra k M] {n : ℕ}
     (ψ₀ : (ULift.{u} (Fin n) →₀ ℤ) →+ ℤ)
     (π : M →ₐc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))) (t : kˣ) :
     TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ₀ π) t =
-      TauCeti.AlgHom.mapDomain (A := k) π (toConv (((MultiplicativeGroup.point (R := k) t).comp
+      BialgHom.mapDomain (A := k) π (toConv (((TauCeti.laurentEval (R := k) t).comp
         (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
           LaurentPolynomial k)).comp (characterMapAlg (k := k) ψ₀))) := by
-  rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.AlgHom.mapDomain_apply,
-    TauCeti.AlgHom.mapDomain_apply]
+  rw [TauCeti.Cocharacter.pointsHom_apply, BialgHom.mapDomain_apply,
+    BialgHom.mapDomain_apply]
   congr 1
 
 theorem commute_of_mem_range_mapDomain {M : Type u} [CommRing M] [HopfAlgebra k M] {n : ℕ}
     (π : M →ₐc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)))
-    {x y : WithConv (M →ₐ[k] k)} (hx : ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = x)
-    (hy : ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = y) : Commute x y := by
+    {x y : WithConv (M →ₐ[k] k)} (hx : ∃ σ, BialgHom.mapDomain (A := k) π σ = x)
+    (hy : ∃ σ, BialgHom.mapDomain (A := k) π σ = y) : Commute x y := by
   obtain ⟨σ₁, rfl⟩ := hx
   obtain ⟨σ₂, rfl⟩ := hy
   have h : σ₁ * σ₂ = σ₂ * σ₁ := TauCeti.SplitTorus.pointsMulEquiv.injective (by
@@ -421,7 +421,7 @@ theorem commute_of_mem_range_mapDomain {M : Type u} [CommRing M] [HopfAlgebra k 
 
 theorem pointsMulEquiv_cocharacterOfAddHom_apply {n : ℕ} (i : ULift.{u} (Fin n)) (v : kˣ) :
     TauCeti.SplitTorus.pointsMulEquiv
-        (toConv (((MultiplicativeGroup.point (R := k) v).comp
+        (toConv (((TauCeti.laurentEval (R := k) v).comp
           (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
             LaurentPolynomial k)).comp (characterMapAlg (k := k) (Finsupp.applyAddHom i)))) =
       Pi.mulSingle i v := by
@@ -442,31 +442,31 @@ theorem mapDomain_mem_of_pointsHom_mem {M : Type u} [CommRing M] [HopfAlgebra k 
     (hH : ∀ (i : ULift.{u} (Fin n)) (t : kˣ),
       TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom (Finsupp.applyAddHom i) π) t ∈ H)
     (σ : WithConv (MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) →ₐ[k] k)) :
-    TauCeti.AlgHom.mapDomain (A := k) π σ ∈ H := by
+    BialgHom.mapDomain (A := k) π σ ∈ H := by
   classical
   let F : (ULift.{u} (Fin n) → kˣ) →* WithConv (M →ₐ[k] k) :=
-    (TauCeti.AlgHom.mapDomain (A := k) π).comp
+    (BialgHom.mapDomain (A := k) π).comp
       (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)).symm.toMonoidHom
   let H' : Subgroup (ULift.{u} (Fin n) → kˣ) := H.comap F
   have hsingle : ∀ (i : ULift.{u} (Fin n)) (v : kˣ), Pi.mulSingle i v ∈ H' := by
     intro i v
     change F (Pi.mulSingle i v) ∈ H
     have h := hH i v
-    rw [TauCeti.Cocharacter.pointsHom_apply] at h
+    rw [pointsHom_cocharacterOfAddHom] at h
     have he : (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)).symm (Pi.mulSingle i v) =
-        toConv (((MultiplicativeGroup.point (R := k) v).comp
+        toConv (((TauCeti.laurentEval (R := k) v).comp
           (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
             LaurentPolynomial k)).comp (characterMapAlg (k := k) (Finsupp.applyAddHom i))) := by
       rw [MulEquiv.symm_apply_eq, pointsMulEquiv_cocharacterOfAddHom_apply]
-    change TauCeti.AlgHom.mapDomain (A := k) π
+    change BialgHom.mapDomain (A := k) π
       ((TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)).symm (Pi.mulSingle i v)) ∈ H
     rw [he]
     exact h
   have hc : TauCeti.SplitTorus.pointsMulEquiv σ ∈ H' := by
     rw [← Finset.univ_prod_mulSingle (TauCeti.SplitTorus.pointsMulEquiv σ)]
     exact Subgroup.prod_mem _ fun i _ => hsingle i _
-  have hσ : F (TauCeti.SplitTorus.pointsMulEquiv σ) = TauCeti.AlgHom.mapDomain (A := k) π σ := by
-    change TauCeti.AlgHom.mapDomain (A := k) π
+  have hσ : F (TauCeti.SplitTorus.pointsMulEquiv σ) = BialgHom.mapDomain (A := k) π σ := by
+    change BialgHom.mapDomain (A := k) π
       ((TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)).symm
         (TauCeti.SplitTorus.pointsMulEquiv σ)) = _
     rw [MulEquiv.symm_apply_apply]
@@ -520,7 +520,7 @@ theorem exists_cocharacter_pointsHom_mem_levi_le_centralizer [IsAlgClosed k]
   let Eim : Finset ℤ := hSfin.toFinset.image (fun χ => ψ₀ (Multiplicative.toAdd χ))
   obtain ⟨t, ht⟩ := exists_unit_pow_separating (k := k) Eim
   let σt : MonoidAlgebra k X →ₐ[k] k :=
-    ((MultiplicativeGroup.point (R := k) t).comp
+    ((TauCeti.laurentEval (R := k) t).comp
       (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
         LaurentPolynomial k)).comp (characterMapAlg (k := k) ψ₀)
   let l : M →ₐc[k] LaurentPolynomial k := cocharacterOfAddHom ψ₀ π
@@ -537,7 +537,7 @@ theorem exists_cocharacter_pointsHom_mem_levi_le_centralizer [IsAlgClosed k]
       rw [hq0, map_zero]
     have hl0 : l a = 0 := by
       simp only [l, cocharacterOfAddHom, BialgHom.comp_apply, hπ0, map_zero]
-    rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.AlgHom.mapDomain_apply]
+    rw [TauCeti.Cocharacter.pointsHom_apply, BialgHom.mapDomain_apply]
     simp only [AlgHom.comp_apply, BialgHom.coe_toAlgHom]
     rw [hl0, map_zero]
   refine ⟨l, hpoint, ?_⟩
@@ -573,7 +573,7 @@ theorem exists_cocharacter_pointsHom_mem_levi_le_centralizer [IsAlgClosed k]
     exact hqx.symm
   have hσt : TauCeti.Cocharacter.pointsHom k l t =
       toConv (σt.comp (π : M →ₐ[k] MonoidAlgebra k X)) := by
-    rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.AlgHom.mapDomain_apply]
+    rw [TauCeti.Cocharacter.pointsHom_apply, BialgHom.mapDomain_apply]
     congr 1
   have hσt_single : ∀ χ : S, σt (MonoidAlgebra.single χ.1 1) =
       (t : k) ^ (ψ₀ (Multiplicative.toAdd χ.1)) := by

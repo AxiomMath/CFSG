@@ -33,7 +33,7 @@ theorem w172_orderOf_two_dvd_finrank_sub {W : Type} [AddCommGroup W] [Module (ZM
     | zero => intro x hx; simpa using hx
     | succ n ih =>
       intro x hx
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hyM _ (ih x hx)
   have hmap : M.map (y : W →ₗ[ZMod 2] W) = M := by
     apply le_antisymm
@@ -44,7 +44,7 @@ theorem w172_orderOf_two_dvd_finrank_sub {W : Type} [AddCommGroup W] [Module (ZM
       have h1 : (y * y ^ (p - 1)) x = x := by
         rw [← pow_succ', Nat.sub_add_cancel hp.one_le, hy]
         rfl
-      rwa [LinearEquiv.mul_apply] at h1
+      rwa [mul_apply_eq_comp] at h1
   let e : ↥M ≃ₗ[ZMod 2] ↥M := LinearEquiv.ofSubmodules y M M hmap
   have he : ∀ w : ↥M, ((e w : ↥M) : W) = y (w : W) := fun w => rfl
   have hpowe : ∀ n : ℕ, ∀ w : ↥M, (((e ^ n) w : ↥M) : W) = (y ^ n) (w : W) := by
@@ -53,7 +53,7 @@ theorem w172_orderOf_two_dvd_finrank_sub {W : Type} [AddCommGroup W] [Module (ZM
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, he, ih]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, he, ih]
   have hep : e ^ p = 1 := by
     apply LinearEquiv.ext
     intro w

@@ -44,7 +44,7 @@ theorem exists_nonsplit_torus (hq : Nat.card F % 4 = 3) :
   have : Fact (Irreducible f) := ⟨hfdef ▸ irreducible_X_sq_sub_C_neg_one hq⟩
   let K := AdjoinRoot f
   have hf : f ≠ 0 := hfdef ▸ X_pow_sub_C_ne_zero two_pos _
-  have hdeg : f.natDegree = 2 := hfdef ▸ natDegree_X_pow_sub_C
+  have hdeg : f.natDegree = 2 := hfdef ▸ natDegree_X_pow_sub_C (n := 2) (-1 : F)
   let b : Module.Basis (Fin 2) F K := (AdjoinRoot.powerBasis hf).basis.reindex (finCongr hdeg)
   have hb : ∀ i : Fin 2, b i = AdjoinRoot.root f ^ (i : ℕ) := by
     intro i

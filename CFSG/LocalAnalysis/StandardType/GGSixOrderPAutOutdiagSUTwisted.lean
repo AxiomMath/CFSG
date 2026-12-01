@@ -129,7 +129,7 @@ theorem exists_su_comm_of_twisted (h : UnitaryFieldData 2 f K) {n p r : ℕ} (hn
     rw [pow_succ]
     exact h1
   set P : K[X] := X ^ p - C (c : K) with hP
-  have hPirr : Irreducible P := X_pow_sub_C_irreducible_of_prime hp fun b hb => by
+  have hPirr : Irreducible P := irreducible_X_pow_sub_C_of_prime hp fun b hb => by
     have hb0 : b ≠ 0 := by
       rintro rfl
       rw [zero_pow hp.ne_zero] at hb

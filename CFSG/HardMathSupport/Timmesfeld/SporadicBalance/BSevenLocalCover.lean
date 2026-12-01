@@ -88,7 +88,7 @@ theorem not_dvd_27_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R] {Z Y' :
     have htc : (t : Y) * y = y * t :=
       (mem_centralizer_singleton_iff (G := Y)).1 (hTC ht')
     refine (mem_centralizer_singleton_iff (G := R)).2 ?_
-    rw [hsdef, ← map_mul, ← map_mul]
+    rw [hsdef, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext htc
   have hinj : Set.InjOn q (T.subgroupOf Y' : Set Y') := by
@@ -180,7 +180,7 @@ theorem not_dvd_27_card_centralizer (hT3 : BabyTableIII) {α x : NativeSporadic.
     · have hg : (g : NativeSporadic.B) * x = x * g :=
         (mem_centralizer_singleton_iff (G := NativeSporadic.B)).1 g.2
       refine (mem_centralizer_singleton_iff (G := ↥CFSG.Monster.B.TwoA.Amalgam.Eam)).2 ?_
-      rw [hydef, ← map_mul, ← map_mul]
+      rw [hydef, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg ψ (Subtype.ext (by simpa using hg))
     · have hh : h * y = y * h :=
         (mem_centralizer_singleton_iff (G := ↥CFSG.Monster.B.TwoA.Amalgam.Eam)).1 h.2
@@ -191,7 +191,7 @@ theorem not_dvd_27_card_centralizer (hT3 : BabyTableIII) {α x : NativeSporadic.
         rw [map_mul, map_mul, MulEquiv.apply_symm_apply, ← hydef]
         exact hh
       have e' := congrArg Subtype.val e
-      simpa only [Subgroup.coe_mul] using e'
+      simpa only [commute_iff_eq, Subgroup.coe_mul] using e'
   rw [hcard]
   exact not_dvd_27_of_cover hidx hZY hZ2 φ not_dvd_27_stdGroup hy
 

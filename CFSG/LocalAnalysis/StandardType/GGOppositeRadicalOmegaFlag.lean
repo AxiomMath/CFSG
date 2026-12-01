@@ -156,7 +156,7 @@ theorem isCompl_or_oriflamme [Finite H] [FiniteDimensional K V] (hV : Even (finr
       have : g ∈ flagKernel ρ F' ⊓ flagStab ρ A := ⟨hgK, hgS⟩
       rwa [hbot, Subgroup.mem_bot] at this
     refine exists_eq_smul_of_eichler_eq (Φ := Φ) hx0 fun v => ?_
-    rw [← hg, hg1, map_one, Module.End.one_apply]
+    rw [← hg, hg1, map_one, one_apply_eq_self]
   have hspan : ∀ y : V, (∃ c : K, y = c • x) → y ∈ K ∙ x := by
     rintro y ⟨c, rfl⟩
     exact Submodule.smul_mem _ c (Submodule.mem_span_singleton_self x)

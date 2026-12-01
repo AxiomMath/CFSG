@@ -72,8 +72,7 @@ theorem weakShape_quotient_central {x t : H} [(zpowers x).Normal]
       (QuotientGroup.mk' P) B hinj).symm.trans eB⟩
   · rintro _ ⟨b, hb, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.1 (hBt hb)
-    simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+    exact (mem_centralizer_singleton_iff.1 (hBt hb)).map (QuotientGroup.mk' P)
   · intro y hy
     obtain ⟨c, hc, rfl⟩ := exists_centralizer_preimage_central hfus hy
     rw [mem_normalizer_iff]

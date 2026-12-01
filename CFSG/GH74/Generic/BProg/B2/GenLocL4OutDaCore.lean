@@ -22,7 +22,7 @@ theorem rDa_iso (κ p q d : F) (hd : d ≠ 0) (hdd : d = 1 + 2 * κ * q + κ ^ 2
       bd2 (κ • !![0, 1; 1, 0]) !![p, q; q, -p] := by
   unfold rDa
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [rE, bd2, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply]
+  fin_cases i <;> fin_cases j <;> simp [rE, bd2, Matrix.mul_apply, Fin.sum_univ_four]
   all_goals field_simp
   all_goals rw [hdd]
   all_goals ring

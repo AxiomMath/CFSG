@@ -73,7 +73,7 @@ theorem spanOf_ne_bot {X : Set P} (hX : X.Nonempty) : spanOf ψ X ≠ ⊥ := by
   intro h
   have := submodule_le_spanOf (ψ := ψ) hp
   rw [h, le_bot_iff, Projectivization.submodule_eq, Submodule.span_singleton_eq_bot] at this
-  exact (ψ p).rep_nonzero this
+  exact (ψ p).rep_ne_zero this
 
 @[expose] noncomputable def IsModel.submoduleOf (hψ : G.IsModel ψ) {X : Set P}
     (hX : G.IsSubspace X) : Submodule E V where
@@ -130,7 +130,7 @@ theorem IsModel.pointSet_spanOf (hψ : G.IsModel ψ) {X : Set P} (hX : G.IsSubsp
   have hrep : (ψ r).rep ∈ hψ.submoduleOf hX := hle (hr (by
     rw [Projectivization.submodule_eq]
     exact Submodule.mem_span_singleton_self _))
-  have := hrep (ψ r).rep_nonzero
+  have := hrep (ψ r).rep_ne_zero
   rwa [Projectivization.mk_rep, Equiv.symm_apply_apply] at this
 
 theorem IsModel.spanOf_lt (hψ : G.IsModel ψ) {X Y : Set P} (hX : G.IsSubspace X)
@@ -187,7 +187,7 @@ theorem IsModel.finrank_eq (hψ : G.IsModel ψ) {n : ℕ} (hG : G.HasDimension n
   refine ⟨hfd, le_antisymm ?_ ?_⟩
   · obtain ⟨S, hS, -, -⟩ := hG.1
     obtain ⟨p, -⟩ := (hS 0).2
-    have : Nontrivial V := nontrivial_of_ne _ _ (ψ p).rep_nonzero
+    have : Nontrivial V := nontrivial_of_ne _ _ (ψ p).rep_ne_zero
     obtain ⟨m, hm⟩ : ∃ m, finrank E V = m + 1 :=
       Nat.exists_eq_succ_of_ne_zero (Module.finrank_pos (R := E) (M := V)).ne'
     have := hψ.le_of_linearIndependent hG

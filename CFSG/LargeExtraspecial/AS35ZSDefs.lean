@@ -47,14 +47,14 @@ theorem apply_mem_commSpace_conj' {X : Type*} [Group X] (σ : X →* (V ≃ₗ[Z
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hv
   refine mem_commSpace.mpr ⟨σ g y, ?_⟩
   have h1 : σ g⁻¹ (σ g y) = y := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one, LinearEquiv.coe_one, id]
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h1, map_sub]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, map_sub]
 
 theorem apply_mem_commSpace_of_commute {a b : V ≃ₗ[ZMod 2] V} (hab : a * b = b * a) {v : V}
     (hv : v ∈ commSpace b) : a v ∈ commSpace b := by
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hv
   refine mem_commSpace.mpr ⟨a y, ?_⟩
-  rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hab]
+  rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hab]
 
 theorem apply_eq_self_of_mem_commSpace {t : V ≃ₗ[ZMod 2] V} (ht : t * t = 1) {v : V}
     (hv : v ∈ commSpace t) : t v = v := by
@@ -81,7 +81,7 @@ theorem map_lineA (g : SUid frob n) {x : Fin n → K} (hx : herm frob x x = 0) :
     rw [inv_smul_smul] at h
     refine ⟨rs ρ g⁻¹ v, h, ?_⟩
     change rs ρ g (rs ρ g⁻¹ v) = v
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, FunLike.coe_one_eq_id, id]
 
 theorem tq_mul_self' {x : Fin n → K} (hx : herm frob x x = 0) :
     ρ (tq x) * ρ (tq x) = 1 := by

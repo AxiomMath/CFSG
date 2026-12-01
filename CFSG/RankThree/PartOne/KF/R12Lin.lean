@@ -106,12 +106,12 @@ theorem false_of_pow_five_scalar (W : Submodule K V) (hW0 : 0 < finrank K W)
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp]
       show x (((x' ^ n) w : W) : V) = x ((x ^ n) w)
       rw [ih]
   have hmap : x' ^ 5 = c • (1 : Module.End K W) := by
     ext w
-    simp only [LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.smul_apply, one_apply_eq_self]
     rw [hpow, hxc]
     rfl
   have haeval : Polynomial.aeval x' (Polynomial.X ^ 5 - Polynomial.C c) = 0 := by
@@ -119,7 +119,7 @@ theorem false_of_pow_five_scalar (W : Submodule K V) (hW0 : 0 < finrank K W)
       Module.algebraMap_end_eq_smul_id]
     exact sub_eq_zero.mpr rfl
   have hirr : Irreducible (Polynomial.X ^ 5 - Polynomial.C c) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_five hc
+    irreducible_X_pow_sub_C_of_prime Nat.prime_five hc
   have hdvd : minpoly K x' ∣ Polynomial.X ^ 5 - Polynomial.C c := minpoly.dvd K x' haeval
   have hdeg : (minpoly K x').natDegree ≤ finrank K W := by
     have h1 := Polynomial.natDegree_le_of_dvd (LinearMap.minpoly_dvd_charpoly x')
@@ -130,7 +130,7 @@ theorem false_of_pow_five_scalar (W : Submodule K V) (hW0 : 0 < finrank K W)
   · exact minpoly.not_isUnit K x' hu
   · have h1 : r.natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hu
     have h2 : (Polynomial.X ^ 5 - Polynomial.C c : Polynomial K).natDegree = 5 :=
-      Polynomial.natDegree_X_pow_sub_C
+      Polynomial.natDegree_X_pow_sub_C (n := 5) c
     have h3 : (minpoly K x').natDegree + r.natDegree = 5 := by
       rw [← h2, hr, Polynomial.natDegree_mul (minpoly.ne_zero (Algebra.IsIntegral.isIntegral x'))
         hu.ne_zero]

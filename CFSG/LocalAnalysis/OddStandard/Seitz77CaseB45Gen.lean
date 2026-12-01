@@ -98,7 +98,7 @@ theorem equiv_cent (hinj : Function.Injective (restrT θ hTN)) {y : G} (hy : y �
     constructor
     · rintro ⟨z, hz, rfl⟩
       refine ⟨⟨z, rfl⟩, ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hz]
+      simpa using (Subgroup.mem_centralizer_singleton_iff.1 hz).map (restrT θ hTN)
     · rintro ⟨⟨z, rfl⟩, hc⟩
       refine ⟨z, Subgroup.mem_centralizer_singleton_iff.2 (hinj ?_), rfl⟩
       rw [map_mul, map_mul]

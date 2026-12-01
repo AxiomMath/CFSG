@@ -163,8 +163,9 @@ private noncomputable def fixedCoordinateToOrbit
       σ (MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single i 1)) 1) =
         MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single (π i) 1)) 1) :
     fixedCoordinate (SplitTorusRing k ι) σ ⟶ OrbitTorusRing k π :=
-  TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient (fixedHopfIdeal (SplitTorusRing k ι) σ)
-    (orbitCoordinateMapFT π) (fixedHopfIdeal_le_ker_orbitCoordinateMap π σ hσ)
+  ObjectProperty.homMk
+    (TauCeti.CommHopfAlgCat.liftQuotient (fixedHopfIdeal (SplitTorusRing k ι) σ)
+      (orbitCoordinateMapFT π).hom (fixedHopfIdeal_le_ker_orbitCoordinateMap π σ hσ))
 
 private theorem fixedCoordinateToOrbit_point_surjective
     (π : Equiv.Perm ι)
@@ -176,15 +177,15 @@ private theorem fixedCoordinateToOrbit_point_surjective
       (H := fixedCoordinate (SplitTorusRing k ι) σ) (CommAlgCat.of k k)) :
     ∃ t : TauCeti.HopfAlgebra.points (R := k)
       (H := OrbitTorusRing k π) (CommAlgCat.of k k),
-      TauCeti.AlgHom.mapDomain (fixedCoordinateToOrbit π σ hσ).hom.hom t = x := by
+      BialgHom.mapDomain (fixedCoordinateToOrbit π σ hσ).hom.hom t = x := by
   classical
   let T := SplitTorusRing k ι
   let O := OrbitTorusRing k π
   let F := fixedCoordinate T σ
   let qF : T ⟶ F := TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient T (fixedHopfIdeal T σ)
   let y : WithConv (MonoidAlgebra k (Multiplicative (ι →₀ ℤ)) →ₐ[k] k) :=
-    TauCeti.AlgHom.mapDomain qF.hom.hom x
-  have hy : TauCeti.AlgHom.mapDomain σ y = y :=
+    BialgHom.mapDomain qF.hom.hom x
+  have hy : BialgHom.mapDomain σ y = y :=
     fixedCoordinate_point_fixed T σ x
   let u : ι → kˣ := TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k) y
   have hu : ∀ i : ι, u (π i) = u i := by
@@ -192,7 +193,7 @@ private theorem fixedCoordinateToOrbit_point_surjective
     have h := congrArg (fun p : WithConv
         (MonoidAlgebra k (Multiplicative (ι →₀ ℤ)) →ₐ[k] k) =>
           p.ofConv (MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single i 1)) 1)) hy
-    rw [TauCeti.AlgHom.mapDomain_apply_apply] at h
+    rw [BialgHom.mapDomain_apply_apply] at h
     rw [hσ i] at h
     dsimp only [u]
     apply Units.ext
@@ -207,12 +208,12 @@ private theorem fixedCoordinateToOrbit_point_surjective
   let t : TauCeti.HopfAlgebra.points (R := k) (H := O) (CommAlgCat.of k k) :=
     (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)
       (σ := OrbitQuot π)).symm v
-  have hq_point : TauCeti.AlgHom.mapDomain (orbitCoordinateMap k π).hom t = y := by
+  have hq_point : BialgHom.mapDomain (orbitCoordinateMap k π).hom t = y := by
     apply (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k) (σ := ι)).injective
     funext i
     apply Units.ext
     rw [TauCeti.SplitTorus.pointsMulEquiv_apply_coe]
-    rw [TauCeti.AlgHom.mapDomain_apply_apply]
+    rw [BialgHom.mapDomain_apply_apply]
     rw [show (orbitCoordinateMap k π).hom
         (MonoidAlgebra.single (Multiplicative.ofAdd (Finsupp.single i 1)) 1) =
       MonoidAlgebra.single
@@ -224,23 +225,23 @@ private theorem fixedCoordinateToOrbit_point_surjective
     rw [Quotient.lift_mk]
   refine ⟨t, ?_⟩
   apply _root_.CommHopfAlgCat.Hom.mapPointsFunctor_app_injective_of_surjective
-    qF.hom (TauCeti.CommHopfAlgCat.mkQuotient_surjective T.obj (fixedHopfIdeal T σ))
+    qF.hom (CommHopfAlgCat.mkQuotient_surjective T.obj (fixedHopfIdeal T σ))
   simp only [_root_.CommHopfAlgCat.Hom.mapPointsFunctor_app_apply]
   have hcomp : (fixedCoordinateToOrbit π σ hσ).hom.hom.toAlgHom.comp
         qF.hom.hom.toAlgHom = (orbitCoordinateMap k π).hom.toAlgHom := by
-    have h := TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient
-      (fixedHopfIdeal T σ) (orbitCoordinateMapFT π)
+    have h := CommHopfAlgCat.mkQuotient_comp_liftQuotient
+      (fixedHopfIdeal T σ) (orbitCoordinateMapFT π).hom
       (fixedHopfIdeal_le_ker_orbitCoordinateMap π σ hσ)
-    exact congrArg (fun f : T ⟶ O => f.hom.hom.toAlgHom) h
+    exact congrArg (fun f : T.obj ⟶ O.obj => f.hom.toAlgHom) h
   apply WithConv.ofConv_injective
-  simp only [TauCeti.AlgHom.mapDomain_apply]
+  simp only [BialgHom.mapDomain_apply]
   rw [AlgHom.comp_assoc, hcomp]
   have hq := congrArg WithConv.ofConv hq_point
-  rw [TauCeti.AlgHom.mapDomain_apply] at hq
+  rw [BialgHom.mapDomain_apply] at hq
   change t.ofConv.comp (orbitCoordinateMap k π).hom.toAlgHom = y.ofConv at hq
   rw [hq]
   dsimp only [y]
-  rw [TauCeti.AlgHom.mapDomain_apply]
+  rw [BialgHom.mapDomain_apply]
 
 
 theorem connectedSpace_fixedCoordinate_permutation_torus
@@ -269,7 +270,7 @@ theorem connectedSpace_fixedCoordinate_permutation_torus
         (TauCeti.SplitTorus.characterGroup (OrbitQuot π))
     have htor : TauCeti.torusCommHopfAlgProperty k O :=
       hsplit.torus k O
-    exact (TauCeti.torusCommHopfAlgProperty.geometricallyConnected k O htor).connectedSpace k O.obj
+    exact (TauCeti.torusCommHopfAlgProperty.geometricallyConnected k O htor).connectedSpace
   apply connectedSpace_of_componentPointsHom_eq_one F
   intro x
   obtain ⟨t, ht⟩ := fixedCoordinateToOrbit_point_surjective π σ hσ x

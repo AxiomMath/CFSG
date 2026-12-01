@@ -269,7 +269,7 @@ theorem card_conj_orbit_mul_card_inf_centralizer (W : Subgroup G) (a : G) :
   have hstab : MulAction.stabilizer W a = (centralizer {a}).subgroupOf W := by
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul, eq_comm]
+      mul_inv_eq_iff_eq_mul, ← commute_iff_eq, Commute.symm_iff]
   have hcard : Nat.card ((centralizer {a}).subgroupOf W) =
       Nat.card (W ⊓ centralizer {a} : Subgroup G) := by
     rw [← card_subtype W ((centralizer {a}).subgroupOf W), subgroupOf_map_subtype, inf_comm]

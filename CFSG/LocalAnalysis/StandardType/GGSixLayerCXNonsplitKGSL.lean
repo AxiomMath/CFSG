@@ -251,7 +251,7 @@ theorem exists_isComponentOf_le [Finite G] [Finite F] [CharP F 2]
     calc ggDer ((ggCentSL ψ (Subgroup.zpowers x)).map ι) k ≤ ggDer θ.range k :=
           ggDer_mono (by rw [hC₀θ]; exact Subgroup.map_comap_le _ _) k
       _ = (ggDer ⊤ k).map θ := by rw [map_ggDer, ← MonoidHom.range_eq_map]
-      _ = (derivedSeries _ k).map θ := by rw [ggDer_top]
+      _ = (Subgroup.derivedSeries (PiGL D d) k).map θ := by rw [ggDer_top]
       _ ≤ (goodSL D d).map θ := Subgroup.map_mono hk
   obtain ⟨b, rfl⟩ := LayerPDiv.exists_eq_map_of_isComponentOf ψ hker
     (map_ggCentSL_le (forall_mem_zpowers_exists hA)) (normal_map_ggCentSL hker)

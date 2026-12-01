@@ -149,7 +149,7 @@ private lemma normalizer_conj_subOne {g : SpecialLinearGroup k (DSpace E X)}
       e * (g : DSpace E X ≃ₗ[k] DSpace E X)) hconj
     rwa [mul_assoc, inv_mul_cancel, mul_one] at this
   have h := congrArg (fun (e : DSpace E X ≃ₗ[k] DSpace E X) => e w) hsplit
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   simp only [rootEquivSubOne, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap]
   rw [map_sub, h]
   rfl
@@ -165,7 +165,7 @@ theorem QK_le_centralizer_rootSL :
   intro v
   change ((h : DSpace E X ≃ₗ[k] DSpace E X) * (g : DSpace E X ≃ₗ[k] DSpace E X)) v =
     ((g : DSpace E X ≃ₗ[k] DSpace E X) * (h : DSpace E X ≃ₗ[k] DSpace E X)) v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg_eq, ht]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hg_eq, ht]
   obtain ⟨a, x, b⟩ := v
   simp [rootEquiv, shearE, unipElt, LinearMap.mulLeft_apply]
   abel
@@ -342,7 +342,7 @@ theorem QK_le_pCoreOf_normalizer [CharP k 2] :
         (mem_flagW_iff_of_mem_normalizer hn ((n : DSpace E X ≃ₗ[k] DSpace E X).symm v)).mp
           (by simpa using hv)
       have hfix := hqW _ hnv
-      simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
       rw [hfix, LinearEquiv.apply_symm_apply]
     · intro v hv
       have hnv : (n : DSpace E X ≃ₗ[k] DSpace E X).symm v ∈ flagK k E X :=
@@ -350,11 +350,11 @@ theorem QK_le_pCoreOf_normalizer [CharP k 2] :
           (by simpa using hv)
       have hqK' := hqK _ hnv
       have h := (mem_flagW_iff_of_mem_normalizer hn _).mpr hqK'
-      simpa [LinearEquiv.mul_apply, LinearEquiv.coe_inv, map_sub] using h
+      simpa [mul_apply_eq_comp, LinearEquiv.coe_inv, map_sub] using h
     · intro v
       have hqM' := hqM ((n : DSpace E X ≃ₗ[k] DSpace E X).symm v)
       have h := (mem_flagK_iff_of_mem_normalizer hn _).mpr hqM'
-      simpa [LinearEquiv.mul_apply, LinearEquiv.coe_inv, map_sub] using h
+      simpa [mul_apply_eq_comp, LinearEquiv.coe_inv, map_sub] using h
   exact le_pCoreOf_of_normal hNH hQKn isPGroup_QK
 
 end CFSG.LinearAlgebra.RootGroupSL

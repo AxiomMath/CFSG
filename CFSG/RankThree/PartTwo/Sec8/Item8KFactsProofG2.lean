@@ -63,9 +63,9 @@ theorem inSubgroup_perfectResidual_centralizer_eq_g2ShortSL2 {K : Type} [Field K
   refine le_antisymm ?_ ?_
   ·
     rintro _ ⟨x, hx, rfl⟩
-    have h1 : perfectResidual C ≤ derivedSeries C 1 := iInf_le _ 1
-    have h2 : derivedSeries C 1 ≤ (g2ShortSL2 K).comap C.subtype := by
-      rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+    have h1 : perfectResidual C ≤ Subgroup.derivedSeries C 1 := iInf_le _ 1
+    have h2 : Subgroup.derivedSeries C 1 ≤ (g2ShortSL2 K).comap C.subtype := by
+      rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
       intro a _ b _
       rw [Subgroup.mem_comap, commutatorElement_def, map_mul, map_mul, map_mul, map_inv,
         map_inv]

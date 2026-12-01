@@ -203,7 +203,7 @@ theorem mem_zornAuts_of_mem {g : quasithinZorn K ≃ₗ[K] quasithinZorn K}
   | one => intro x y; rfl
   | mul g h _ _ hg hh =>
     intro x y
-    rw [LinearEquiv.mul_apply, hh, hg]
+    rw [mul_apply_eq_comp, hh, hg]
     rfl
   | inv g _ hg =>
     intro x y

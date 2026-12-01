@@ -33,7 +33,7 @@ private theorem map_reflectionWordProd_smul
     {l : List (Fin τ.rank → ℤ)} (hl : ∀ β ∈ l, IsRoot τ β) (v : Fin τ.rank → ℤ) :
     θ (reflectionWordProd l • v) = reflectionWordProd (l.map θ) • θ v := by
   induction l generalizing v with
-  | nil => rfl
+  | nil => simp [reflectionWordProd]
   | cons β l ih =>
     rw [reflectionWordProd_cons, mul_smul, map_rootReflection_smul hθ hθΦ
       (hl β List.mem_cons_self), ih (fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ)),

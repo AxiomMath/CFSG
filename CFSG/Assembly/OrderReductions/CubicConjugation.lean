@@ -37,7 +37,7 @@ theorem inverseFirstCommutator_swap {group : Type*} [Group group] (first second 
   toFun element := ⟨conjugator⁻¹ * element.val * conjugator,
     Subgroup.Normal.conj_mem' inferInstance element.val element.property conjugator⟩
   invFun element := ⟨conjugator * element.val * conjugator⁻¹,
-    Subgroup.Normal.conj_mem inferInstance element.val element.property conjugator⟩
+    Subgroup.Normal.conj_mem (H := normal) element.val element.property conjugator⟩
   left_inv element := by
     apply Subtype.ext
     change conjugator * (conjugator⁻¹ * element.val * conjugator) * conjugator⁻¹ = element.val

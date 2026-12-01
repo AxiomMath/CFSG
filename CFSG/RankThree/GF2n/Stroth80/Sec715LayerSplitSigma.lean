@@ -104,7 +104,7 @@ theorem act_sub_sq_eq_zero [CharP K 2] (φ : H →* GL8) (act : H →* (X ≃ₗ
     rw [← map_mul]
     exact hker _ (by rw [map_mul]; exact sq_eq_one_of_longRoot8 huw hr₀)
   have h1 : act r₀ (act r₀ y) = y := by
-    rw [← LinearEquiv.mul_apply, hsq, linEquiv_one_apply]
+    rw [← mul_apply_eq_comp, hsq, linEquiv_one_apply]
   rw [map_sub, h1]
   calc y - act r₀ y - (act r₀ y - y) = (y + y) - (act r₀ y + act r₀ y) := by abel
     _ = 0 := by rw [add_self_eq_zero' (K := K) y, add_self_eq_zero' (K := K) (act r₀ y), sub_zero]
@@ -174,7 +174,7 @@ theorem exists_ringEquiv_root [Finite K] [CharP K 2] (φ : H →* GL8)
       have h1 := hcf_apply κ₁ r₁ hr₁ hr₁κ y hy
       have h1e := hcf_apply κ₁ r₁ hr₁ hr₁κ _ (heY y hy)
       rw [he2, smul_zero, sub_eq_zero] at h1e
-      rw [map_mul, LinearEquiv.mul_apply, eq_add_of_sub_eq h2, map_add, map_smul, h1e,
+      rw [map_mul, mul_apply_eq_comp, eq_add_of_sub_eq h2, map_add, map_smul, h1e,
         eq_add_of_sub_eq h1, add_smul]
       abel
   have hcfmul : ∀ κ₁ κ₂, cf (κ₁ * κ₂) = cf κ₁ * cf κ₂ := by
@@ -195,9 +195,9 @@ theorem exists_ringEquiv_root [Finite K] [CharP K 2] (φ : H →* GL8)
     have hl₀' : IsLongRoot8 u w (φ (s * r₀ * s⁻¹)) := by rw [hconj]; exact hl₀
     have hc₀' : (φ (s * r₀ * s⁻¹) : M8) - 1 = κ₁ • ((φ r₀ : M8) - 1) := by rw [hconj]; exact hc₀
     have hact : ∀ (r : H) (y : X), act (s * r * s⁻¹) y = act s (act r (act s⁻¹ y)) := fun r y => by
-      rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hss : ∀ y : X, act s (act s⁻¹ y) = y := fun y => by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one, linEquiv_one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, linEquiv_one_apply]
     refine hcf_of _ _ (s * r₂ * s⁻¹) ?_ fun y hy => ?_
     · rw [hconj, hc₂, hr₂κ, smul_smul]
     · have hy' : act s⁻¹ y ∈ Y := hY _ _ hy

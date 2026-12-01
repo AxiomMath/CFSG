@@ -268,7 +268,7 @@ theorem mem_zpowers_of_mem_Abar_center {α : S.O} (hαA : α ∈ S.Lbar g ⊓ Nb
 
 omit hCE hNo hSp hh hb in
 theorem nqImage_center_invariant (hSp : SpCase H C ht ht1 hVQ) [NQHyp S g t]
-    (e : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) :
+    (e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)) :
     ∀ u ∈ S8.nqImage S g t (centralizer (Nbar S g t : Set S.O)),
       nqRep S g t hSp.eq_sp e u ∈ S8.nqImage S g t (centralizer (Nbar S g t : Set S.O)) := by
   have haQ := H.conj_mem

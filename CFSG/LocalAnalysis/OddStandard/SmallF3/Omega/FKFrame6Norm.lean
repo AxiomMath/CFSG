@@ -25,7 +25,7 @@ theorem fk_fr_norm_eq (hQ : Q.Nondegenerate) {u v : V} (hu : Q u ≠ 0) (hv : Q 
     CFSG.ClassicalInvolution.detSpinorNorm_reflectionOrthogonal hQ v] at h
   have h2 : TauCeti.squareClassHom (unitOfInvertible (Q u)) *
       TauCeti.squareClassHom (unitOfInvertible (Q v)) = 1 := by
-    simpa using congrArg Prod.snd h
+    exact congrArg Prod.snd h
   have h3 : TauCeti.squareClassHom
       (unitOfInvertible (Q u) * unitOfInvertible (Q v)) = 1 := by
     rw [map_mul]

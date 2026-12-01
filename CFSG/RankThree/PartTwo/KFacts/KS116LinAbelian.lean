@@ -296,10 +296,10 @@ theorem exists_weight_of_nonsimple [Module.Finite F V] (ρ : Representation F G 
       have hkey : ∀ b : G, ∀ u : V, ρ b (ρ g u) = ρ g (ρ (g⁻¹ * b * g) u) := by
         intro b u
         have hgg : b * g = g * (g⁻¹ * b * g) := by group
-        calc ρ b (ρ g u) = ρ (b * g) u := by rw [map_mul ρ b g, Module.End.mul_apply]
+        calc ρ b (ρ g u) = ρ (b * g) u := by rw [map_mul ρ b g, mul_apply_eq_comp]
           _ = ρ (g * (g⁻¹ * b * g)) u := by rw [← hgg]
           _ = ρ g (ρ (g⁻¹ * b * g) u) := by
-            rw [map_mul ρ g (g⁻¹ * b * g), Module.End.mul_apply]
+            rw [map_mul ρ g (g⁻¹ * b * g), mul_apply_eq_comp]
       have hU'B : ∀ b ∈ B, U.map (ρ g) ≤ (U.map (ρ g)).comap (ρ b) := by
         intro b hb x hx
         obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hx
@@ -339,12 +339,12 @@ theorem exists_weight_of_nonsimple [Module.Finite F V] (ρ : Representation F G 
     intro b b'
     have h1 : ρ ((b * b' : B) : G) v = c (b * b') • v := hc (b * b')
     have h2 : ρ ((b * b' : B) : G) v = (c b * c b') • v := by
-      rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply, hc b', map_smul, hc b, smul_smul,
+      rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hc b', map_smul, hc b, smul_smul,
         mul_comm (c b') (c b)]
     exact smul_left_injective F hv0 (h1.symm.trans h2)
   have hone : c 1 = 1 := by
     have h1 : ρ ((1 : B) : G) v = c 1 • v := hc 1
-    rw [Subgroup.coe_one, map_one, Module.End.one_apply] at h1
+    rw [Subgroup.coe_one, map_one, one_apply_eq_self] at h1
     have h2 : c 1 • v = (1 : F) • v := by
       rw [one_smul]
       exact h1.symm

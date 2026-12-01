@@ -50,7 +50,7 @@ theorem toL_pow (x : GL (Fin 5) K) (n : ℕ) (v : Fin 5 → K) :
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, toL_apply, Matrix.mulVec_mulVec, pow_succ',
+    rw [pow_succ', mul_apply_eq_comp, ih, toL_apply, Matrix.mulVec_mulVec, pow_succ',
       Units.val_mul]
 
 theorem det_commutator_five (x y : GL (Fin 5) K) :
@@ -370,7 +370,7 @@ theorem exists_eigenspace_ne_bot {ζ : K} (hζ : IsPrimitiveRoot ζ 5) (a : GL (
     have h2 : Polynomial.aeval (toL a) (Polynomial.X - Polynomial.C (ζ ^ k)) =
         toL a - ζ ^ k • (LinearMap.id : (Fin 5 → K) →ₗ[K] (Fin 5 → K)) := by
       rw [map_sub, Polynomial.aeval_X, Polynomial.aeval_C, Module.algebraMap_end_eq_smul_id]
-    simp only [u, h1, map_mul, h2, Module.End.mul_apply]
+    simp only [u, h1, map_mul, h2, mul_apply_eq_comp]
   have hex : ∃ k, k < 5 ∧ u k ≠ 0 ∧ u (k + 1) = 0 := by
     have hP : ∃ m, u m = 0 := ⟨5, hu5⟩
     have hm₀ : u (Nat.find hP) = 0 := Nat.find_spec hP

@@ -88,12 +88,15 @@ theorem glaPPrimeCoreOf_centralizer_adjointG2
     · rintro ⟨c, hc, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hc
       refine Subgroup.mem_inf.2 ⟨MonoidHom.mem_range.2 ⟨c, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc]
+      exact Subgroup.mem_centralizer_singleton_iff.2 (hc.map MulAut.conj)
     · intro ha
       obtain ⟨hain, hcz⟩ := Subgroup.mem_inf.1 ha
       obtain ⟨c, rfl⟩ := MonoidHom.mem_range.1 hain
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hcz
-      exact ⟨c, Subgroup.mem_centralizer_singleton_iff.2 (hinj hcz), rfl⟩
+      rw [Subgroup.mem_centralizer_singleton_iff] at hcz
+      refine ⟨c, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
+      apply hinj
+      rw [map_mul, map_mul]
+      exact hcz
   have hcoreC : CFSG.pPrimeCore p ↥(Subgroup.centralizer ({z} : Set ↥(adjointGroup Tag.G2 K))) =
       ⊥ :=
     pPrimeCore_eq_bot_of_map_eq_bot _ MulAut.conj hinj hCD

@@ -18,7 +18,8 @@ namespace ChooseG
 theorem false_of_surjective_of_isPerfect {T : Type*} [Group T] [Group.IsPerfect T]
     (f : T →* Multiplicative (ZMod 3)) (hf : Function.Surjective f) : False := by
   have : Group.IsPerfect (Multiplicative (ZMod 3)) := Group.IsPerfect.ofSurjective (f := f) hf
-  have : Subsingleton (Multiplicative (ZMod 3)) := inferInstance
+  have : Subsingleton (Multiplicative (ZMod 3)) :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative
   exact absurd (Subsingleton.elim (Multiplicative.ofAdd (1 : ZMod 3)) 1) (by decide)
 
 theorem exists_surjective_of_mulEquiv_prod {T M : Type*} [Group T] [Mul M]

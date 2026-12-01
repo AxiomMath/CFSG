@@ -58,7 +58,7 @@ theorem sq_eq_neg_one_of_comm_orderOf_U4 (hp2 : p ≠ 2)
   rw [hl2] at hAA
   refine Matrix.toLin'.injective (LinearMap.ext fun w => ?_)
   have h1 := congrArg (fun T : Module.End K (Fin 4 → K) => T w) hAA
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self] at h1
   rw [toSesq_apply, toSesq_apply, Matrix.mulVec_mulVec] at h1
   rw [Matrix.toLin'_apply, h1, Matrix.toLin'_apply, Matrix.neg_mulVec, Matrix.one_mulVec,
     neg_one_smul]
@@ -92,8 +92,8 @@ theorem sq_neg_one_structure (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
   have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
   have hAA : unitaryOp Asq * unitaryOp Asq = -1 := by
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, hAv, hAv, Matrix.mulVec_mulVec, hA, LinearMap.neg_apply,
-      Module.End.one_apply, Matrix.neg_mulVec, Matrix.one_mulVec]
+    rw [mul_apply_eq_comp, hAv, hAv, Matrix.mulVec_mulVec, hA, LinearMap.neg_apply,
+      one_apply_eq_self, Matrix.neg_mulVec, Matrix.one_mulVec]
   have hA2 : orderOf (QuotientGroup.mk Asq : sesqProjUnitary h B) = 2 := by
     apply orderOf_eq_prime
     · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
@@ -207,8 +207,8 @@ theorem exists_lift_sq_eq_neg_one_of_perfect_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 
   obtain ⟨x', hx', rfl⟩ := hJ'C hz
   let ι : C' →* Subgroup.centralizer {toSesq h 4 k} :=
     ((toSesq h 4).comp C'.subtype).codRestrict _ fun x => by
-      rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul,
-        Subgroup.coe_subtype, Subgroup.mem_centralizer_singleton_iff.mp x.2]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp x.2).map (toSesq h 4)
   have hι : ∀ x : C', ((ι x : Subgroup.centralizer {toSesq h 4 k}) :
       sesqUnitaryGroup (stdHermForm h 4)) = toSesq h 4 (x : _) := fun x => rfl
   let ρ' := eC.toMonoidHom.comp ι
@@ -255,7 +255,7 @@ theorem exists_lift_sq_eq_neg_one_of_perfect_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 
     simp only [LinearMap.comp_apply, Submodule.subtype_apply] at h1
     change (((eC (ι ⟨⟨-1, hneg1⟩, hnegC⟩) : LinearMap.GeneralLinearGroup K V) :
       Module.End K V) v : Fin 4 → K) = _
-    rw [h1, LinearMap.neg_apply, Module.End.one_apply, Submodule.coe_neg]
+    rw [h1, LinearMap.neg_apply, one_apply_eq_self, Submodule.coe_neg]
     show (((toSesq h 4 ⟨-1, hneg1⟩ : sesqUnitaryGroup (stdHermForm h 4)) :
       LinearMap.GeneralLinearGroup K (Fin 4 → K)) : (Fin 4 → K) →ₗ[K] Fin 4 → K)
         (v : Fin 4 → K) = _

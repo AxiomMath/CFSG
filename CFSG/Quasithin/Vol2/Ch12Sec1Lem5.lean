@@ -77,8 +77,10 @@ theorem padicValNat_card_of_isSylowTwoOf {S H : Subgroup G} (hS : IsSylowTwoOf S
   have h2 : Nat.card ↥(S.subgroupOf H) = Nat.card S :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS.1).toEquiv
   rw [h2] at h1
-  rw [← h1, padicValNat.mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
-    padicValNat.eq_zero_of_not_dvd hS.2.2, add_zero]
+  rw [← h1]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
+    multiplicity_eq_zero_of_not_dvd hS.2.2, add_zero]
 
 omit [Finite G] in
 theorem card_eq_card_inf_centralizer_mul (M : Subgroup G) (x : G) :
@@ -295,7 +297,7 @@ theorem isSylowTwoOf_of_five (h331 : Stmt3_3_1) (h1213 : Lem1213)
   have h322 : HypE322 T V := ⟨hSyl, hVT, hTL.trans hMV⟩
   have hi : 0 < rk ↥V := by
     unfold rk
-    rw [hcV, ← pow_add, padicValNat.prime_pow]
+    rw [hcV, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   have hiw : ((0 : ℕ) : ℕ∞) < wParam T V := by
     have h1 : ((1 : ℕ) : ℕ∞) ≤ wParam T V := le_wParam_of_wClos_le fun j hj => by
@@ -434,8 +436,9 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hyp.sylow.1
   have hTi : ¬ 2 ∣ T.index := hyp.sylow.2
   have hG : padicValNat 2 (Nat.card G) = k := by
-    rw [← T.card_mul_index, hk, padicValNat.mul (by positivity) T.index_ne_zero_of_finite,
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hTi, add_zero]
+    rw [Nat.padicValNat_def, ← T.card_mul_index, hk,
+      Nat.multiplicity_mul (by positivity) T.index_ne_zero_of_finite,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hTi, add_zero]
   have hM : padicValNat 2 (Nat.card (Subgroup.normalizer (L : Set G))) = k := by
     have h1 := Subgroup.relIndex_mul_card T (Subgroup.normalizer (L : Set G))
     rw [inf_eq_left.mpr hTL] at h1
@@ -444,16 +447,17 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
       rw [Subgroup.relIndex_top_right, Subgroup.relIndex_top_right] at h3
       rw [← h3]
       exact Dvd.dvd.mul_right h _)
-    rw [← h1, padicValNat.mul (E3.relIndex_ne_zero' _ _) Nat.card_pos.ne',
-      padicValNat.eq_zero_of_not_dvd hodd, zero_add, hk, padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, ← h1, Nat.multiplicity_mul (E3.relIndex_ne_zero' _ _) Nat.card_pos.ne',
+      multiplicity_eq_zero_of_not_dvd hodd, zero_add, hk, Nat.multiplicity_prime_pow]
   set f : G → ℕ := fun x => padicValNat 2 (Nat.card (Subgroup.centralizer ({x} : Set G)))
     with hf
   have hfconj : ∀ m x : G, f (m * x * m⁻¹) = f x := fun m x => by
     simp only [hf, card_centralizer_conj]
   have hfle : ∀ x, f x ≤ k := fun x => by
-    rw [← hG]
-    exact (padicValNat_dvd_iff_le Nat.card_pos.ne').mp
-      (pow_padicValNat_dvd.trans (Subgroup.card_subgroup_dvd_card _))
+    rw [← hG, Nat.padicValNat_def]
+    simp only [hf, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp
+      ((pow_multiplicity_dvd 2 _).trans (Subgroup.card_subgroup_dvd_card _))
   have hv₁mem : v₁ ∈ V₁ ⊓ Subgroup.centralizer
       ((T ⊓ Subgroup.normalizer (V₁ : Set G) : Subgroup G) : Set G) :=
     hv₁ ▸ Subgroup.mem_zpowers v₁
@@ -464,9 +468,11 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
   have hfv₁ : f v₁ + 1 = k := by
     have h1 := padicValNat_card_of_isSylowTwoOf (hone v₁ hv₁)
     have h2 : padicValNat 2 (2 * Nat.card ↥(T ⊓ Subgroup.normalizer (V₁ : Set G))) = k := by
-      rw [(isSylowTwoOf_inf_normalizer hyp hTL).1, hk, padicValNat.prime_pow]
-    rw [padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self] at h2
-    simp only [hf]
+      rw [(isSylowTwoOf_inf_normalizer hyp hTL).1, hk, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
+    simp only [Nat.padicValNat_def] at h1 h2
+    rw [Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.Prime.multiplicity_self] at h2
+    simp only [hf, Nat.padicValNat_def]
     rw [h1]
     omega
   have hns₁ : ¬ IsNonsingular121 V₁ V₂ β v₁ := fun h =>
@@ -508,17 +514,17 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
       have h3 := Nat.dvd_sub (dvd_pow_self 2 (by omega : n ≠ 0)) h
       rw [Nat.sub_sub_self h2n.le] at h3
       exact absurd h3 (by norm_num)
-    have hv2O3 : padicValNat 2 (Nat.card {y : G // y ∈ V ∧ IsNonsingular121 V₁ V₂ β y}) =
+    have hv2O3 : multiplicity 2 (Nat.card {y : G // y ∈ V ∧ IsNonsingular121 V₁ V₂ β y}) =
         n - 1 := by
-      have h1 : padicValNat 2 (2 * Nat.card {y : G // y ∈ V ∧ IsNonsingular121 V₁ V₂ β y}) =
+      have h1 : multiplicity 2 (2 * Nat.card {y : G // y ∈ V ∧ IsNonsingular121 V₁ V₂ β y}) =
           n := by
-        rw [hO3, padicValNat.mul (by omega) (by positivity), padicValNat.prime_pow,
-          padicValNat.eq_zero_of_not_dvd hodd, zero_add]
-      rw [padicValNat.mul (by norm_num) hO3ne, padicValNat_self] at h1
+        rw [hO3, Nat.multiplicity_mul (by omega) (by positivity), Nat.multiplicity_prime_pow,
+          multiplicity_eq_zero_of_not_dvd hodd, zero_add]
+      rw [Nat.multiplicity_mul (by norm_num) hO3ne, Nat.Prime.multiplicity_self] at h1
       omega
     have h3 := congrArg (padicValNat 2) hos
-    rw [hM, padicValNat.mul Nat.card_pos.ne' hO3ne, hv2O3] at h3
-    simp only [hf]
+    rw [hM, Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' hO3ne, hv2O3] at h3
+    simp only [hf, Nat.padicValNat_def]
     omega
   obtain ⟨z, hzV, hz1, hzT⟩ := exists_ne_one_mem_centralizer hyp.sylow.1 hVT (hTL.trans hMV)
     (Sec121Thm.ne_bot_of_hyp121 hyp)
@@ -529,7 +535,8 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
       exact Subgroup.mem_centralizer_iff.mp hzT t ht
     have h1 := Subgroup.card_dvd_of_le hTz
     rw [hk] at h1
-    exact (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h1
+    simp only [hf, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h1
   have hz₁ : ¬ (z ∈ V₁ ∨ z ∈ V₂) := by
     intro h1
     have hns : ¬ IsNonsingular121 V₁ V₂ β z := fun h =>

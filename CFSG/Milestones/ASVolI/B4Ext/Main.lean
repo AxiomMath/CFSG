@@ -65,7 +65,7 @@ theorem burnsideB49x_defect_mul (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZMod 2
     ((burnsideB49x_defect ρ q hq s hs (g * h) x : ↥(LinearMap.ker q)) : V) =
       ((burnsideB49x_defect ρ q hq s hs g x : ↥(LinearMap.ker q)) : V) +
         ρ g ((burnsideB49x_defect ρ q hq s hs h (g.symm x) : ↥(LinearMap.ker q)) : V) := by
-  simp only [burnsideB49x_defect_apply, map_sub, map_mul, LinearEquiv.mul_apply]
+  simp only [burnsideB49x_defect_apply, map_sub, map_mul, mul_apply_eq_comp]
   have e : (g * h).symm x = h.symm (g.symm x) := rfl
   rw [e]
   abel
@@ -93,7 +93,7 @@ theorem burnsideB49x_complement_nat (ρ : (W ≃ₗ[ZMod 2] W) →* (V ≃ₗ[ZM
     apply Subtype.ext
     rw [hθδ, LinearMap.add_apply, map_add, Submodule.coe_add, hθδ, burnsideB49x_muN_apply, hθ,
       hθδ]
-    simp only [map_sub, map_mul, LinearEquiv.mul_apply]
+    simp only [map_sub, map_mul, mul_apply_eq_comp]
     have e : (g * h).symm x = h.symm (g.symm x) := rfl
     rw [e]
     abel

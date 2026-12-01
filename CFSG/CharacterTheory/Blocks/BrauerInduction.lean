@@ -9,6 +9,7 @@ namespace CFSG
 
 open TwoRankLowerBound.Helpers
 open scoped BigOperators
+open scoped Pointwise
 
 @[expose] def BlocksElementaryInductionLattice (G : Type) [Group G] [Fintype G] :
     AddSubgroup (G → ℂ) :=

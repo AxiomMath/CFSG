@@ -88,7 +88,7 @@ theorem not_dvd (h : Setting Y P) : ¬ 3 ^ 3 ∣ Nat.card Y := by
     intro t ht
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcomm := (Subgroup.mem_center_iff.mp hacenter) ⟨t, ht⟩
-    simpa using congrArg Subtype.val hcomm
+    exact congrArg Subtype.val hcomm
   have hdvd : Nat.card T ∣ Nat.card (Subgroup.centralizer ({((a : ↥T) : Y)} : Set Y)) :=
     Subgroup.card_dvd_of_le hTle
   have h360 : Nat.card (Subgroup.centralizer ({((a : ↥T) : Y)} : Set Y)) = 360 :=
@@ -172,27 +172,27 @@ theorem solvableRadical_eq_bot (h : Setting Y P) : CFSG.solvableRadical Y = ⊥ 
   by_contra hNbot
   classical
   obtain ⟨m, hm⟩ := hN.2.solvable
-  have hex : ∃ k : ℕ, derivedSeries ↥N k = ⊥ := ⟨m, hm⟩
+  have hex : ∃ k : ℕ, Subgroup.derivedSeries ↥N k = ⊥ := ⟨m, hm⟩
   let n := Nat.find hex
-  have hn : derivedSeries ↥N n = ⊥ := Nat.find_spec hex
+  have hn : Subgroup.derivedSeries ↥N n = ⊥ := Nat.find_spec hex
   have hn0 : n ≠ 0 := by
     intro h0
     have htop : (⊤ : Subgroup ↥N) = ⊥ := by
       have h' := hn
-      rw [h0, derivedSeries_zero] at h'
+      rw [h0, Subgroup.derivedSeries_zero] at h'
       exact h'
     obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hNbot
     exact hx1 ((Subgroup.eq_bot_iff_forall (⊤ : Subgroup ↥N)).mp htop ⟨x, hx⟩ trivial)
   have hnpos : 0 < n := Nat.pos_of_ne_zero hn0
   let k := n - 1
   have hk_lt : k < n := by omega
-  have hk_ne : derivedSeries ↥N k ≠ ⊥ := Nat.find_min hex hk_lt
-  have hk_succ : derivedSeries ↥N (k + 1) = ⊥ := by
+  have hk_ne : Subgroup.derivedSeries ↥N k ≠ ⊥ := Nat.find_min hex hk_lt
+  have hk_succ : Subgroup.derivedSeries ↥N (k + 1) = ⊥ := by
     have hk1 : k + 1 = n := by omega
     rw [hk1]
     exact hn
   have : N.Normal := hN.1
-  let D : Subgroup Y := (derivedSeries ↥N k).map N.subtype
+  let D : Subgroup Y := (Subgroup.derivedSeries ↥N k).map N.subtype
   have hDne : D ≠ ⊥ := by
     intro hbot
     dsimp only [D] at hbot
@@ -201,16 +201,16 @@ theorem solvableRadical_eq_bot (h : Setting Y P) : CFSG.solvableRadical Y = ⊥ 
     dsimp only [D]
     exact inferInstance
   have hDcomm : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
-    have hcommL : IsMulCommutative ↥(derivedSeries ↥N k) := by
+    have hcommL : IsMulCommutative ↥(Subgroup.derivedSeries ↥N k) := by
       rw [← Subgroup.commutator_self_eq_bot_iff]
-      rw [← derivedSeries_succ (G := ↥N) k, hk_succ]
+      rw [← Subgroup.derivedSeries_succ (G := ↥N) k, hk_succ]
     intro a ha b hb
     dsimp only [D] at ha hb
     rw [Subgroup.mem_map] at ha hb
     obtain ⟨a', ha', rfl⟩ := ha
     obtain ⟨b', hb', rfl⟩ := hb
     have hh := hcommL.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩
-    simpa using congrArg (fun x : ↥(derivedSeries ↥N k) => (N.subtype (x : ↥N))) hh
+    simpa using congrArg (fun x : ↥(Subgroup.derivedSeries ↥N k) => (N.subtype (x : ↥N))) hh
   exact hDne (h.abelian_normal D hDnormal hDcomm)
 
 end Setting

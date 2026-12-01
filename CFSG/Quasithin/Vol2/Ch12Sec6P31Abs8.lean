@@ -12,12 +12,12 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits S126 E
 
 private theorem eq_bot_of_perfect_solvable_S126P31 {Q : Type*} [Group Q] [Group.IsSolvable Q]
     {X : Subgroup Q} (h : ⁅X, X⁆ = X) : X = ⊥ := by
-  have key : ∀ n, X ≤ derivedSeries Q n := by
+  have key : ∀ n, X ≤ Subgroup.derivedSeries Q n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← h]
+      rw [Subgroup.derivedSeries_succ Q n, ← h]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
   exact le_bot_iff.1 (hn ▸ key n)

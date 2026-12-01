@@ -27,7 +27,7 @@ theorem perfect_le_of_quotient (hu : u ∈ L)
   have hPq : (P.subgroupOf L).map (q ↥L) ≤
       centralizer ({q ↥L ⟨u, hu⟩} : Set (↥L ⧸ center ↥L)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hP (Subgroup.mem_subgroupOf.1 hx)).2)
   have hPqperf : Group.IsPerfect ↥((P.subgroupOf L).map (q ↥L)) := by

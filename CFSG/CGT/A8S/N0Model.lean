@@ -9,6 +9,9 @@ namespace CFSG.CGT.A8S
 
 open CFSG.CosetTable
 
+/-- The finite instance on `PG 5 relsN0A8` supplied by the coset-table certificate. -/
+instance n0Model_finitePG : Finite (PG 5 relsN0A8) := Certificates.certificate21198.1
+
 namespace N0
 
 @[expose] def n0Gen (i : Fin 5) : Equiv.Perm (Fin 8) := a8Perm (Fin.castSucc i)
@@ -95,12 +98,12 @@ theorem mk_n0Word_injective :
       (PresentedGroup.mk _ (FreeGroup.mk (n0Word k)) : PG 5 relsN0A8) := fun _ _ h =>
   affEval_n0Word_injective (affEval_eq_of_n0Perm_eq (congrArg n0Perm h))
 
-theorem mk_n0Word_bijective [Finite (PG 5 relsN0A8)] (h : Nat.card (PG 5 relsN0A8) ≤ 1344) :
+theorem mk_n0Word_bijective (h : Nat.card (PG 5 relsN0A8) ≤ 1344) :
     Function.Bijective fun k : Fin 1344 =>
       (PresentedGroup.mk _ (FreeGroup.mk (n0Word k)) : PG 5 relsN0A8) :=
   mk_n0Word_injective.bijective_of_nat_card_le (by rw [Nat.card_fin]; exact h)
 
-theorem n0_forall_of_card_le [Finite (PG 5 relsN0A8)] (h : Nat.card (PG 5 relsN0A8) ≤ 1344)
+theorem n0_forall_of_card_le (h : Nat.card (PG 5 relsN0A8) ≤ 1344)
     (x : PG 5 relsN0A8) : ∃ k, x = PresentedGroup.mk _ (FreeGroup.mk (n0Word k)) := by
   obtain ⟨k, hk⟩ := (mk_n0Word_bijective h).2 x
   exact ⟨k, hk.symm⟩

@@ -13,7 +13,7 @@ variable {G : Type} [Group G] {a z : G}
 
 theorem orderOf_eq_six {X : Type*} [Group X] {u : X} (h6 : u ^ 6 = 1) (h2 : u ^ 2 ≠ 1)
     (h3 : u ^ 3 ≠ 1) : orderOf u = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h6 fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime h6 fun p hp hpd => ?_
   have h6' : p ∣ 2 * 3 := hpd
   rcases (Nat.Prime.dvd_mul hp).1 h6' with h | h
   · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h

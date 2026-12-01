@@ -71,8 +71,8 @@ theorem toLin_apply (g : GL (Fin r ⊕ Fin r) K) (x : Fin r ⊕ Fin r → K) :
     refine ⟨fun x y => ?_, ?_⟩
     · rw [toLin_apply, toLin_apply]
       exact (mem_statedSp_iff_form _).1 (g : StatedSp r K).2 x y
-    · refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul]
+    · apply Subgroup.mem_centralizer_singleton_iff.mpr
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Units.ext (mem_spCent.1 g.2).symm⟩
   invFun h := ⟨⟨Matrix.GeneralLinearGroup.toLin.symm (h : LinearMap.GeneralLinearGroup K _),

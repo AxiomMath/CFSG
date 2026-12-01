@@ -150,7 +150,8 @@ theorem k_G2CartanRank_holds : K_G2CartanRank := by
       (Nat.card (normalizerQuotient S)).factorization r := by
     intro hr3
     have hfacq : (ordG2 (Nat.card K)).factorization r = 2 * (Nat.card K - 1).factorization r := by
-      rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr]
+      rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr, ← Nat.padicValNat_def,
+        ← Nat.padicValNat_def]
       exact CFSG.HardMathSupport.Seitz.ExceptionsTransport.padicValNat_ordG2_of_dvd_sub_one
         (by omega) hr (hr.five_le_of_ne_two_of_ne_three hr2 hr3) hdvdK
     have hne : Nat.card K - 1 ≠ 0 := by omega

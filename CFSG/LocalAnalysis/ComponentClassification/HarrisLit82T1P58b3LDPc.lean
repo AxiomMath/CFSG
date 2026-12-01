@@ -123,7 +123,7 @@ theorem eq_one_of_odd_of_pc [Finite K] (hK3 : Nat.card K = 3) {n : ℕ} (hn : 3 
   have hNC : N ≤ C := by
     rintro _ ⟨g, hg, rfl⟩
     replace hg : (g : GL (Fin (2 * n)) K) ∈ ⁅Z, Z⁆ := hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hgZ : (g : GL (Fin (2 * n)) K) ∈ Z := commutator_le_self _ hg

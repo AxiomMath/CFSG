@@ -35,7 +35,7 @@ theorem exists_ideal_forall_iff_exists_inv_mul_mem [IsAlgClosed k] [FiniteDimens
   have hinv : ∀ (x : WithConv (H →ₐ[k] k)) (v : W),
       basePointsRepresentation (H := H) W x⁻¹ (basePointsRepresentation (H := H) W x v) = v :=
     fun x v => by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hkey : ∀ z x, x⁻¹ * z * τ x ∈ B ↔
       basePointsRepresentation (H := H) W z (F (basePointsRepresentation (H := H) W x w₀)) ∈
         k ∙ basePointsRepresentation (H := H) W x w₀ := by
@@ -43,15 +43,15 @@ theorem exists_ideal_forall_iff_exists_inv_mul_mem [IsAlgClosed k] [FiniteDimens
     have hτ : basePointsRepresentation (H := H) W (τ x) w₀ =
         c⁻¹ • F (basePointsRepresentation (H := H) W x w₀) := by
       rw [hF x w₀, ← hc, map_smul, smul_smul, inv_mul_cancel₀ hc0, one_smul]
-    rw [hB, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hτ, map_smul,
+    rw [hB, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hτ, map_smul,
       map_smul, Submodule.smul_mem_iff _ (inv_ne_zero hc0)]
     constructor
     · intro h
       obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h
       refine Submodule.mem_span_singleton.mpr ⟨a, ?_⟩
       have := congrArg (basePointsRepresentation (H := H) W x) ha
-      rwa [map_smul, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply] at this
+      rwa [map_smul, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self] at this
     · intro h
       obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h
       exact Submodule.mem_span_singleton.mpr ⟨a, by rw [← ha, map_smul, hinv]⟩

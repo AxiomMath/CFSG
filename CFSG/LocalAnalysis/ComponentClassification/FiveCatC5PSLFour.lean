@@ -117,7 +117,7 @@ theorem pg_two_components {n : ℕ} {K : Type} [Field K] [Finite K] (hn : 3 ≤ 
     intro F hF g hg
     let D : G₀ →* Kˣ := (Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).comp
       ((isometryGroup n K A⁻¹).subtype.comp e₁.symm.toMonoidHom)
-    have hdet : D g = 1 := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker D (hF hg))
+    have hdet : D g = 1 := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker D (hF hg))
     have hmem : ((e₁.symm g : ↥(isometryGroup n K A⁻¹)) : GL (Fin n) K) ∈
         isometryGroup n K A⁻¹ ⊓ CatalogueBGeneralLinear.specialLinearRange n K :=
       Subgroup.mem_inf.2 ⟨(e₁.symm g).2, by

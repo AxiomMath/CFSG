@@ -67,7 +67,8 @@ theorem mem_conjPre {G : Type*} [Group G] {Y : Subgroup G} {h x : G} :
 section Key
 
 
-theorem conj_z0_mem [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] (hF : J4Facts) {Y : Subgroup J} (hP : P0 ≤ Y) (hY : Y ≠ ⊤) :
+theorem conj_z0_mem (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) (hF : J4Facts)
+    {Y : Subgroup J} (hP : P0 ≤ Y) (hY : Y ≠ ⊤) :
     ∀ y ∈ Y, y⁻¹ * z0 * y ∈ Eg uJ 11 := by
   have hM := hF.mat
   intro y hy
@@ -132,7 +133,7 @@ theorem conj_z0_mem [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] (hF : J4Facts)
     · exfalso
       have hexc' : r.exc = false := by simpa using hexc
       apply hY
-      refine genP hF hi hexc' hP (fun x hx => ?_)
+      refine genP hM24Lat hF hi hexc' hP (fun x hx => ?_)
       have hy' : q * (h * (pathElt (repPaths.getD ℓ []))⁻¹ * h') ∈ Y :=
         Y.mul_mem (hP hq) hy
       rw [hyq] at hy'
@@ -146,14 +147,15 @@ theorem conj_z0_mem [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] (hF : J4Facts)
 
 
 
-theorem j4OvergroupLocal_holds [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] : CFSG.Quasithin.J4Fam.J4OvergroupLocal := by
+theorem j4OvergroupLocal_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    CFSG.Quasithin.J4Fam.J4OvergroupLocal := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
   refine CFSG.Quasithin.J4Fam.j4OvergroupLocal_of_normalizes fun Y hP hY _ => ?_
   have hNE : Subgroup.closure {x | ∃ y ∈ Y, x = y * z0 * y⁻¹} ≤ Eg uJ 11 := by
     rw [Subgroup.closure_le]
     rintro x ⟨y, hy, rfl⟩
-    have := conj_z0_mem hF hP hY y⁻¹ (Y.inv_mem hy)
+    have := conj_z0_mem hM24Lat hF hP hY y⁻¹ (Y.inv_mem hy)
     rwa [inv_inv] at this
   refine ⟨Subgroup.closure {x | ∃ y ∈ Y, x = y * z0 * y⁻¹}, isPGroup_of_le_Eg hF hNE, ?_, ?_⟩
   · intro hbot

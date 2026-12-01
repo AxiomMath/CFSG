@@ -37,11 +37,11 @@ theorem LC2At.of_mulEquiv (e : M ≃* N) {g : M} (h : LC2At (e g)) : LC2At g := 
     rw [hb, Subgroup.mem_bot] at this
     exact (Subgroup.mem_bot).mpr (e.injective (this.trans (map_one e).symm))
   have hpe : e p ∈ Subgroup.centralizer ({e g} : Set N) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hp]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hp).map e
   have hqe : e q ∈ Subgroup.centralizer ({e g} : Set N) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hq]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hq).map e
   have h1 := h hne' (e p) hpe (e q) hqe
   rw [← residual_centralizer_map e g] at h1
   obtain ⟨r, hr, hre⟩ := h1

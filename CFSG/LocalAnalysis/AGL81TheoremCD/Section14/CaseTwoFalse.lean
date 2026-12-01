@@ -112,7 +112,7 @@ private lemma caseTwo_factA_quotient {M H E Q J : Subgroup G} (h : S14Choice G M
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
     refine ⟨y.2, ?_⟩
     have hy' : y * u = u * y := Subgroup.mem_centralizer_singleton_iff.mp hy.2
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using congrArg M.subtype hy')
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [Commute, SemiconjBy] using congrArg M.subtype hy')
   calc CFSG.Open.pRank p ((CFSG.pPrimeCore 3 ↥M) ⊓
         Subgroup.centralizer ({u} : Set ↥M))
       = CFSG.Open.pRank p (((CFSG.pPrimeCore 3 ↥M) ⊓
@@ -279,14 +279,14 @@ private lemma caseTwo_stepSix {M : Subgroup G} {u₁M yM : ↥M}
     refine ⟨yM.2, ?_⟩
     change (yM : G) ∈ Subgroup.centralizer ({(u₁M : G)} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using congrArg Subtype.val hycomm
+    simpa [Commute, SemiconjBy] using congrArg Subtype.val hycomm
   have hzC : z ∈ C := hzW.2
   have hzH : (z : G) ∈ M ⊓ Subgroup.centralizer ({(u₁M : G)} : Set G) := by
     refine ⟨z.2, ?_⟩
     change (z : G) ∈ Subgroup.centralizer ({(u₁M : G)} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     rw [Subgroup.mem_centralizer_singleton_iff] at hzC
-    simpa using congrArg Subtype.val hzC
+    simpa [Commute, SemiconjBy] using congrArg Subtype.val hzC
   have hzyG : Commute (yM : G) (z : G) :=
     (commute_iff_eq _ _).mpr (by simpa using congrArg Subtype.val hzy)
   have hzy_not : (z : G) ∉ Subgroup.zpowers (yM : G) := by

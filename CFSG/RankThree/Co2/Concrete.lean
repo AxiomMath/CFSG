@@ -53,13 +53,11 @@ local notation "Co₂" => NativeSporadic.Co2
 @[expose] def centralizerMulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (x : A) :
     Subgroup.centralizer ({x} : Set A) ≃* Subgroup.centralizer ({e x} : Set B) where
   toFun y := ⟨e y, by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 y.2]⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 y.2).map e⟩
   invFun y := ⟨e.symm y, by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply,
-      Subgroup.mem_centralizer_singleton_iff.1 y.2]⟩
+    simpa using (Subgroup.mem_centralizer_singleton_iff.1 y.2).map (e.symm : B →* A)⟩
   left_inv y := Subtype.ext (e.symm_apply_apply y)
   right_inv y := Subtype.ext (e.apply_symm_apply y)
   map_mul' a b := Subtype.ext (map_mul e (a : A) (b : A))
@@ -77,7 +75,7 @@ theorem rCr_mem_center : rCr ∈ Subgroup.center Cr := by
   intro k
   exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 k.2)
 
-@[expose] def spEquiv : TauCeti.BilinForm.isometryGroup bZ ≃* StatedSp 3 (ZMod 2) :=
+@[expose] def spEquiv : LinearMap.BilinForm.isometryGroup bZ ≃* StatedSp 3 (ZMod 2) :=
   Classical.choice nonempty_isometryGroup_bZ_equiv
 
 @[expose] def πr : Cr →* StatedSp 3 (ZMod 2) := spEquiv.toMonoidHom.comp resZ
@@ -88,7 +86,6 @@ theorem πr_surjective : Function.Surjective πr :=
 theorem ker_πr : πr.ker = QCr := by
   ext k
   rw [MonoidHom.mem_ker, QCr_eq_ker, MonoidHom.mem_ker]
-  change spEquiv (resZ k) = 1 ↔ _
   exact MulEquiv.map_eq_one_iff spEquiv
 
 theorem QCr_normal : QCr.Normal := by

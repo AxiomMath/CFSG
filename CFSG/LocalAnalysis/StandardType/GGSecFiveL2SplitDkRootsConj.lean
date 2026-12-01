@@ -129,7 +129,7 @@ private theorem exists_signFix {k : ℕ} (hk : 2 ≤ k) {a b z : Fin k} (hab : a
         f (Pi.single a P + Pi.single b Q) = -(Pi.single a p + Pi.single b q)) ∧
       ∀ u : Fin k → ℤ, u b = 0 → u z = 0 → f u = u := by
   by_cases h : P * Q = p * q
-  · exact ⟨1, fun u => u, fun v => by rw [map_one, Module.End.one_apply],
+  · exact ⟨1, fun u => u, fun v => by rw [map_one, one_apply_eq_self],
       pair_pm a b hP hQ hp hq h, fun u _ _ => rfl⟩
   obtain ⟨g, hg⟩ := ggD_exists_negPair hk hbz
   refine ⟨g, flip2 b z, hg, ?_, fun u hb hz => ?_⟩

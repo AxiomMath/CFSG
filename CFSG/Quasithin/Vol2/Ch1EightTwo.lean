@@ -235,6 +235,7 @@ theorem false_of_a312Nonquasi
 
 theorem isAlt5_modO2 {B : Subgroup Q} (h : IsAlt 5 ↥B) : IsAlt 5 (ModO2 B) := by
   obtain ⟨e⟩ := h
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥B := e.isSimpleGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hc : Nat.card ↥B = 60 := card_alt5 ⟨e⟩

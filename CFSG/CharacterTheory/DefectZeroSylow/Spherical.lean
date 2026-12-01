@@ -23,7 +23,7 @@ theorem isProj_range_of_mul_self {E : Module.End K V} (hE : E * E = E) :
     LinearMap.IsProj (LinearMap.range E) E := by
   refine ⟨fun x => LinearMap.mem_range_self E x, ?_⟩
   rintro x ⟨y, rfl⟩
-  rw [← Module.End.mul_apply, hE]
+  rw [← mul_apply_eq_comp, hE]
 
 variable [FiniteDimensional K V]
 
@@ -47,7 +47,7 @@ theorem mul_mul_eq_trace_smul [CharZero K] {E : Module.End K V} (hE : E * E = E)
       simpa using (congrArg Subtype.val ha).symm
     have hc' : E (X v) = c • (v : V) := by
       simpa using (congrArg Subtype.val hc).symm
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, ha', map_smul, hc']
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, ha', map_smul, hc']
     rw [smul_comm]
   have htrace : LinearMap.trace K V (E * X) = c := by
     have h1 : E * X = E * (E * X) := by rw [← mul_assoc, hE]

@@ -67,7 +67,7 @@ theorem fs_apply {y : H} (hy : y ∈ flagStab ρ (isoCompletion Φ X m)) {k : �
 theorem comm_sub_one {x : H} (hxc : CommR ρ Rh x) (hs : Rh ≤ semilinGroup F V) :
     ∀ r ∈ Rh, ∀ v, r ((ρ x - 1) v) = (ρ x - 1) (r v) := by
   intro r hr v
-  simp only [LinearMap.sub_apply, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self]
   rw [semilin_sub (hs hr), hxc r hr v]
 
 end Ctx

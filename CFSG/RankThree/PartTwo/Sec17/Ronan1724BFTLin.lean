@@ -322,8 +322,8 @@ theorem false_of_gl_heisenberg [FiniteDimensional K M] (h3 : (3 : K) ≠ 0)
   refine false_of_heisenberg_vec h3 hdim (x : M →ₗ[K] M) (y : M →ₗ[K] M) (z : M →ₗ[K] M)
     (g : M →ₗ[K] M) (fun v => ?_) (fun v => ?_) (fun v => ?_) (fun v => ?_) (fun v => ?_)
     (fun v => ?_) (gl_injective y) (gl_injective g) ?_
-  · simpa only [gl_mul_apply, Units.val_one, Module.End.one_apply] using happ hx3 v
-  · simpa only [gl_mul_apply, Units.val_one, Module.End.one_apply] using happ hz3' v
+  · simpa only [gl_mul_apply, Units.val_one, one_apply_eq_self] using happ hx3 v
+  · simpa only [gl_mul_apply, Units.val_one, one_apply_eq_self] using happ hz3' v
   · simpa only [gl_mul_apply] using (happ hzx.eq v).symm
   · simpa only [gl_mul_apply] using (happ hzy.eq v).symm
   · simpa only [gl_mul_apply] using happ hxy v

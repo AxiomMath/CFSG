@@ -191,19 +191,19 @@ theorem ext_conj (k : Fin 3) (hfus : D.Fus (repDFG k) 0) :
       ∃ c' : AlpE, c' * invE (repDFG k) = invE (repDFG k) * c' ∧ D.E.φ c' = c := by
     intro c
     rw [hCr, hr, D.invRep_eq, AlpEmb.inf_centralizer_eq_map D.E, Subgroup.mem_map]
-    simp only [mem_centralizer_singleton_iff]
+    simp only [mem_centralizer_singleton_iff, commute_iff_eq]
   have hzc : ∀ c ∈ alpP v1 v2 v3 s t, c * z = z * c :=
     (AlpEmb.centre_alpP D.E D.hF D.z_mem_P).2 (Or.inr rfl)
   have hzSyl : IsSylowOf 2 (alpP v1 v2 v3 s t ⊓ centralizer ({z} : Set G))
       (centralizer ({z} : Set G)) :=
     isSylowOf_inf_centralizer_of_le D.isSylowOf_P fun c hc =>
-      mem_centralizer_singleton_iff.2 (hzc c hc)
+      mem_centralizer_singleton_iff.2 ((commute_iff_eq c z).2 (hzc c hc))
   obtain ⟨h, hh⟩ := Fus.symm D hfus
   obtain ⟨g0, hg01, hg02⟩ := exists_conj_extremal D.isPGroup_P hzSyl (u := r) hh
   have hz2 : z * z = 1 := D.rep_sq 0
   have hb2 : b * b = 1 := D.rep_sq 1
   have hzCr : z ∈ Cr := ⟨D.z_mem_P, mem_centralizer_singleton_iff.2
-    ((hzc r (AlpEmb.invRep_mem D.E _)).symm)⟩
+    ((commute_iff_eq z r).2 ((hzc r (AlpEmb.invRep_mem D.E _)).symm))⟩
   have hfac : ∀ {g : G}, g⁻¹ * r * g = z → ∀ a ∈ [1, invE (repDFG k)],
       g⁻¹ * D.E.φ a * g ∈ alpV v1 v2 v3 := by
     intro g hg a ha

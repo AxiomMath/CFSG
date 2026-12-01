@@ -14,7 +14,7 @@ theorem pow_index_mem_commutator {Q : Type*} [Group Q] [Finite Q] (hQ : commutat
     (Y : Subgroup Q) {z : Q} (hz : z ∈ Subgroup.center Q) :
     ∃ hY : z ^ Y.index ∈ Y, (⟨z ^ Y.index, hY⟩ : ↥Y) ∈ commutator ↥Y := by
   classical
-  let ϕ : ↥Y →* Abelianization ↥Y := Abelianization.of
+  let ϕ : ↥Y →* Group.Abelianization ↥Y := Group.Abelianization.of
   have hkey : ∀ (k : ℕ) (g₀ : Q), g₀⁻¹ * z ^ k * g₀ ∈ Y → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have h := Subgroup.mem_center_iff.mp ((Subgroup.center Q).pow_mem hz k) g₀
@@ -24,11 +24,11 @@ theorem pow_index_mem_commutator {Q : Type*} [Group Q] [Finite Q] (hQ : commutat
     have hz' : z ∈ commutator Q := by
       rw [hQ]
       trivial
-    exact Abelianization.commutator_subset_ker (MonoidHom.transfer ϕ) hz'
+    exact Group.Abelianization.commutator_le_ker (MonoidHom.transfer ϕ) hz'
   have h1 := MonoidHom.transfer_eq_pow ϕ z hkey
   rw [htriv] at h1
   refine ⟨MonoidHom.transfer_eq_pow_aux z hkey, ?_⟩
-  rw [← Abelianization.ker_of]
+  rw [← Group.Abelianization.ker_of]
   exact h1.symm
 
 theorem exists_not_comm_alt6 :

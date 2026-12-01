@@ -22,7 +22,7 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 theorem fi23W4_check : W4Data.check (ops3 253) fi23W4 = true :=
   Certificates.certificate8157
 
-theorem four_le_localRank_three_Fi23 [Finite NativeSporadic.Fi23] :
+theorem four_le_localRank_three_Fi23 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.Fi23 :=
   OpsSpec.four_le_localRank_three_of_w4Check (spec3 253) fi23W4 fi23W4_check rfl
 

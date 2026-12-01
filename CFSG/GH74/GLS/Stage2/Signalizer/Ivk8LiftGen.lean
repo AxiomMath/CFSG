@@ -71,7 +71,7 @@ theorem centralizer_map_two {M : Type} [Group M] [Finite M] (N : Subgroup M) [N.
             n⁻¹ * (h * w * h⁻¹ * w⁻¹) * (w * n * w⁻¹) := by group
         rw [h4]
         exact N.mul_mem (N.mul_mem (N.inv_mem hn) (hcomm w hw))
-          (Subgroup.Normal.conj_mem inferInstance n hn w)
+          ((inferInstance : N.Normal).conj_mem n hn w)
       have h5 : (n⁻¹ * (h * w * h⁻¹) * n) * w⁻¹ ∈ W' ⊓ N :=
         ⟨W'.mul_mem hin (W'.inv_mem hw), hinN⟩
       rw [hWN, Subgroup.mem_bot] at h5

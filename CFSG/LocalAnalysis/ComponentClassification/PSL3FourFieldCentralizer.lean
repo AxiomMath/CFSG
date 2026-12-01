@@ -76,7 +76,7 @@ theorem exists_mem_C₂_of_commute_r₂ {r : Equiv.Perm (Fin 42)}
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_,
       R.mul_mem (S_le_R hcC.2) (huR i)⟩
     have hc2 := mem_centralizer_singleton_iff.mp hcC.1
-    rw [mul_assoc, huc i, ← mul_assoc, hc2, mul_assoc]
+    rw [commute_iff_eq, mul_assoc, huc i, ← mul_assoc, hc2.eq, mul_assoc]
   let f : ↥C₂ × Fin 4 → ↥T := fun p => ⟨(p.1 : Equiv.Perm (Fin 42)) * u p.2, hmemT p.1 p.2⟩
   have hf : Function.Injective f := by
     rintro ⟨c, i⟩ ⟨c', j⟩ h

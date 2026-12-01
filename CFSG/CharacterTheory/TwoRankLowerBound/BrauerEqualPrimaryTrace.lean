@@ -34,7 +34,7 @@ theorem subgroupBimoduleProjection_commute_twoSided {ring group : Type*}
       rfl
     rw [hsingle] at hequal
     exact hequal
-  simp only [Module.End.mul_apply, subgroupBimoduleProjection_apply]
+  simp only [mul_apply_eq_comp, subgroupBimoduleProjection_apply]
   change left * (MonoidAlgebra.single leftElement 1 * (value * MonoidAlgebra.single rightElement.val⁻¹ 1)) *
       included = MonoidAlgebra.single leftElement 1 *
         ((left * value * included) * MonoidAlgebra.single rightElement.val⁻¹ 1)

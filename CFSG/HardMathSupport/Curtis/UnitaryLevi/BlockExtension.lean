@@ -72,9 +72,9 @@ theorem extId_apply_of_not_left {a : κ} (ha : a ∉ Set.range θ) (b : κ) :
   by_cases hb : b ∈ Set.range θ
   · obtain ⟨j, rfl⟩ := hb
     have : a ≠ θ j := fun h => ha ⟨j, h.symm⟩
-    simp [one_apply, this]
+    simp [this]
   · rw [sumComplEquiv_symm_of_not θ hθ hb]
-    simp [one_apply, Subtype.ext_iff]
+    simp [Matrix.one_apply, Subtype.ext_iff]
 
 theorem extId_apply_of_not_right (a : κ) {b : κ} (hb : b ∉ Set.range θ) :
     extId θ hθ M a b = (1 : Matrix κ κ R) a b := by
@@ -82,9 +82,9 @@ theorem extId_apply_of_not_right (a : κ) {b : κ} (hb : b ∉ Set.range θ) :
   by_cases ha : a ∈ Set.range θ
   · obtain ⟨i, rfl⟩ := ha
     have : θ i ≠ b := fun h => hb ⟨i, h⟩
-    simp [one_apply, this]
+    simp [this]
   · rw [sumComplEquiv_symm_of_not θ hθ ha]
-    simp [one_apply, Subtype.ext_iff]
+    simp [Matrix.one_apply, Subtype.ext_iff]
 
 theorem extId_apply_eq_zero_of_ne {a b : κ} (hab : a ≠ b)
     (h : a ∉ Set.range θ ∨ b ∉ Set.range θ) : extId θ hθ M a b = 0 := by

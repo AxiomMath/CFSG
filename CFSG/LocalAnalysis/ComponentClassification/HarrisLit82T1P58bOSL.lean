@@ -30,7 +30,7 @@ theorem isPComponent_map_centralizer {S : Type} [Group S] [Finite S] (π : X →
   have hcent : ∀ {x : X}, x ∈ centralizer ({t} : Set X) → π x ∈ centralizer ({π t} : Set S) :=
     fun {x} hx => by
       rw [mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, hx, map_mul]
+      exact hx.map π
   have hRv : L.map π ≤ centralizer {π t} := by
     rintro _ ⟨x, hx, rfl⟩
     exact hcent (hLt hx)

@@ -21,7 +21,7 @@ theorem sec5p510_E_normal {E R : Subgroup G} (hle : E ≤ R) (hrel : E.relIndex 
   have : (E.subgroupOf R).Normal := Subgroup.normal_of_index_eq_two hrel
   intro d hd e he
   have hmem : (⟨d, hd⟩ : ↥R) * ⟨e, hle he⟩ * (⟨d, hd⟩ : ↥R)⁻¹ ∈ E.subgroupOf R :=
-    Subgroup.Normal.conj_mem inferInstance _ (Subgroup.mem_subgroupOf.mpr he) _
+    Subgroup.Normal.conj_mem _ (Subgroup.mem_subgroupOf.mpr he) _
   exact Subgroup.mem_subgroupOf.mp hmem
 
 theorem sec5p510_conj_mem_ab (h : Sec510Ctx G t L S z r ρ B A φ) (hab : Sec510Ab t z a b φ A)

@@ -142,7 +142,7 @@ include hW
 theorem index_eq_two_pow (X : Subgroup W) : X.index = 2 ^ rkIdx X := by
   have hd : X.index ∣ 2 ^ 24 := hW ▸ X.index_dvd_card
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  rw [rkIdx, hm, padicValNat.prime_pow]
+  rw [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem card_mul_two_pow (X : Subgroup W) : Nat.card X * 2 ^ rkIdx X = 2 ^ 24 := by
   rw [← index_eq_two_pow hW, Subgroup.card_mul_index, hW]

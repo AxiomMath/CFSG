@@ -50,7 +50,7 @@ section Basic
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 private theorem lin_apply_inv_apply' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 @[expose] def pstab (Q : QuadraticForm (ZMod 2) V) (Z : Submodule (ZMod 2) V) :
@@ -59,8 +59,8 @@ private theorem lin_apply_inv_apply' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻�
   mul_mem' := by
     rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
     refine ⟨fun v => ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, ha1, hb1]
-    · rw [LinearEquiv.mul_apply, hb2 z hz, ha2 z hz]
+    · rw [mul_apply_eq_comp, ha1, hb1]
+    · rw [mul_apply_eq_comp, hb2 z hz, ha2 z hz]
   one_mem' := ⟨fun v => rfl, fun z _ => rfl⟩
   inv_mem' := by
     rintro a ⟨ha1, ha2⟩
@@ -70,7 +70,7 @@ private theorem lin_apply_inv_apply' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻�
       exact this.symm
     · have := ha2 z hz
       calc a⁻¹ z = a⁻¹ (a z) := by rw [this]
-        _ = z := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+        _ = z := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem mem_pstab_iff {Q : QuadraticForm (ZMod 2) V} {Z : Submodule (ZMod 2) V}
     {e : V ≃ₗ[ZMod 2] V} : e ∈ pstab Q Z ↔ (∀ v, Q (e v) = Q v) ∧ ∀ z ∈ Z, e z = z :=

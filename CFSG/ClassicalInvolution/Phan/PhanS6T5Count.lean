@@ -30,7 +30,9 @@ theorem card_nrm_fibre (c : K) :
 theorem card_fix (hq : 1 < M.q) :
     (Finset.univ.filter fun x : K => M.τ x = x).card ≤ M.q := by
   set P : Polynomial K := Polynomial.X ^ M.q - Polynomial.X with hP
-  have hdeg : P.natDegree = M.q := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+  have hdeg : P.natDegree = M.q := by
+    rw [hP]
+    exact Polynomial.natDegree_X_pow_sub_X hq
   have hP0 : P ≠ 0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hdeg

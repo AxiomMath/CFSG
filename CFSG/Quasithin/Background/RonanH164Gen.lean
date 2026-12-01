@@ -118,15 +118,15 @@ theorem card_V6 : Nat.card ↥V6 = 2 ^ 6 :=
 
 theorem rk_V1 : rk ↥V1 = 1 := by
   unfold rk
-  rw [card_V1, padicValNat.prime_pow]
+  rw [card_V1, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_V5 : rk ↥V5 = 5 := by
   unfold rk
-  rw [card_V5, padicValNat.prime_pow]
+  rw [card_V5, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_V6 : rk ↥V6 = 6 := by
   unfold rk
-  rw [card_V6, padicValNat.prime_pow]
+  rw [card_V6, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem V1_le_V5 : V1 ≤ V5 := by
   intro v hv

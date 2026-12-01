@@ -71,7 +71,7 @@ theorem fi22Chain_strong_mem (j : Fin fi22Chain.strongCount) :
       fi22Chain.strong.get j ∈ fi22P := by
     intro a
     induction a using Nat.strong_induction_on with
-    | h a ih =>
+    | ind a ih =>
       intro j hja
       by_cases hj : j.val < fi22Chain.originalCount
       · let l : Fin fi22Chain.originalCount := ⟨j.val, hj⟩

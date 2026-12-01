@@ -165,9 +165,11 @@ private theorem a7Base_le_centralizer :
   apply sup_le
   · rw [Subgroup.zpowers_le]
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show a7v * a7t = a7t * a7v
     decide
   · rw [Subgroup.zpowers_le]
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show a7s * a7t = a7t * a7s
     decide
 
 /-- In the fixed-Sylow A₇ model, the reflection can be chosen inside the

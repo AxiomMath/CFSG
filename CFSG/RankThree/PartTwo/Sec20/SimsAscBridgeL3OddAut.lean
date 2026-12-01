@@ -35,7 +35,7 @@ theorem map_eq_of_invData {K : Type*} [Group K] [Finite K] {q : ℕ} {t : K} {S 
     have hαt : α.symm t = t := by
       conv_lhs => rw [← hα]
       exact α.symm_apply_apply t
-    rw [← hαt, ← map_mul, ← map_mul, hx]
+    simpa [hαt] using hx.map α.symm
   have hle : S ≤ S.map α.toMonoidHom := by
     have hSS : ⁅S, S⁆ = S := (Subgroup.isPerfect_iff).mp hI.quasisimple.1
     calc S = ⁅S, S⁆ := hSS.symm

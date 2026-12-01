@@ -42,7 +42,7 @@ public theorem CFSG.lemma_12_1_b
     exact y.property
   have : D.Normal := by
     dsimp [D]
-    infer_instance
+    exact Subgroup.derivedSeries_normal E 1
   have : (piCore π D).Characteristic := piCore_characteristic π
   have : Dπ.Normal := by
     change ((piCore π D).map D.subtype).Normal

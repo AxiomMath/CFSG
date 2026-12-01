@@ -155,8 +155,8 @@ theorem comm_E193_le_V₀ (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K)
   have hB : A ⊓ centralizer (E : Set G) ∈ E3.gammaSet V 1 A := by
     refine (c.mem_gammaSet_one_iff).2 ⟨inf_le_left, ?_⟩
     unfold E3.mQuot
-    rw [Subgroup.inf_relIndex_left, hc.relIndex_centralizer_E193 c h162]
-    exact padicValNat.self (by norm_num)
+    rw [Subgroup.inf_relIndex_left, hc.relIndex_centralizer_E193 c h162, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   have hcentB : ∀ e ∈ E, ∀ b ∈ A ⊓ centralizer (E : Set G), ⁅e, b⁆ ∈ (⊥ : Subgroup G) := by
     intro e he b hb
     rw [Subgroup.mem_bot]
@@ -219,7 +219,7 @@ theorem tieData (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) (h162 : W3
   isPGroup_cent := hc.isPGroup_inf_centralizer_E193 c h162
   A_le := hc.A_le_J193 c
   relIndex := hc.relIndex_centralizer_E193 c h162
-  inf_pCore := fun _x hx =>
+  inf_pCore := fun _ hx =>
     hc.inf_pCoreOf_le_centralizer_E193 c (hc.inf_pCoreOf_J193_le c hx)
   isPGroup_norm := hc.isPGroup_J193_inf_normalizer c h162
   ti := fun _ hj hmeet => hc.ti_J193 c h162 hj hmeet

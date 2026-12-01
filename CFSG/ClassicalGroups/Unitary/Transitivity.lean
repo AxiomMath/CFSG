@@ -25,7 +25,7 @@ theorem exists_mem_T_smul_of_traceZero (hσ : ∀ c, σ (σ c) = c) {a a' : Fin 
   simp only [herm_add_right, herm_smul_right, ha, hsa, hσs]
   match_scalars
   all_goals field_simp
-  all_goals ring
+  ring
 
 theorem exists_mem_T_smul_eq_smul (hσ : IsUnitaryInvolution σ) (hn : 3 ≤ n) {a : Fin n → K}
     (ha0 : a ≠ 0) (ha : herm σ a a = 0) {l : K} (hl : l ≠ 0) :

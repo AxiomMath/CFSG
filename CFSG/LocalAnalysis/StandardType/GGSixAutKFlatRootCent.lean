@@ -57,7 +57,7 @@ variable {X : Type} [Group X]
         ∀ e ∈ ggHypImage H E, ∃ φ ∈ I,
           LargeEvenInduces θ (fun l l' => (l' : GGHypQuot H) = e⁻¹ * l * e) φ)) ∧
   (commutator ↥(ggHypLayer H) = ⊤ ∨ LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) = ⊥) ∧
-  (∃ k : ℕ, derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H)
+  (∃ k : ℕ, Subgroup.derivedSeries ↥H k ≤ (ggHypLayer H).subgroupOf H)
 
 theorem ggHypRestIIIFlat_of_ad [Finite X] {p : ℕ} {H E : Subgroup X} (h : GGHypRestIIIad H E)
     (hL : LargeEvenLayer (⊤ : Subgroup (GGHypQuot H)) ≠ ⊥) : GGHypRestIIIFlat p H E :=

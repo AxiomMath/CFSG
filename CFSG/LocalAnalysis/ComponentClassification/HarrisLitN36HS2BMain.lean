@@ -195,8 +195,8 @@ theorem twoHSTwoBFact_holds :
     refine mem_inf.mpr ⟨?_, ?_⟩
     · rw [hρg]
       exact hsP.mul_mem (hsP.mul_mem (hsP.inv_mem hg) (ρ c).2) hg
-    · rw [mem_centralizer_singleton_iff, ← hρgW, ← map_mul, ← map_mul,
-        mem_centralizer_singleton_iff.mp hc]
+    · rw [mem_centralizer_singleton_iff, ← hρgW]
+      exact (mem_centralizer_singleton_iff.mp hc).map ρg
   have hKcard := card_eq_of_lieModel hKm
   rcases hr with rfl | rfl
   ·

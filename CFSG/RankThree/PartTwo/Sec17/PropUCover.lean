@@ -183,7 +183,7 @@ theorem pu_isQuasisimple_of_mulEquiv {Q J : Type} [Group Q] [Group J] [IsSimpleG
     · exact h1
     · exfalso
       have : IsMulCommutative Q := Subgroup.center_eq_top_iff.mp h1
-      exact not_subsingleton Q inferInstance
+      exact not_subsingleton Q (Group.IsPerfect.subsingleton_of_isMulCommutative (G := Q))
   let φ : Q ⧸ Subgroup.center Q ≃* Q :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
   let ψ : Q ⧸ Subgroup.center Q ≃* J := φ.trans e

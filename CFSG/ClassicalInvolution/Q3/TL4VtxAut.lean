@@ -26,7 +26,7 @@ theorem mulAut_eq_one_of_central {P : Type*} [Group P] (hP : Group.IsPerfect P) 
         calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by simp [mul_assoc]
           _ = x⁻¹ * α x * y⁻¹ * α y := by rw [hc]
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by simp [mul_assoc] }
-  have hker : commutator P ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator P ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hP.commutator_eq_top] at hker
   ext q
   have hq : δ q = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top q))

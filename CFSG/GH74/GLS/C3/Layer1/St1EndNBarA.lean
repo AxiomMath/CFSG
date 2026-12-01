@@ -88,7 +88,7 @@ theorem barMk_mem_pPrimeCoreOf_centralizer {y : G} (hyM : y ∈ M) (hy2 : orderO
   have hObD : imgM M Oy ≤ D := by
     intro v hv
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hv
-    rw [hD, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hD, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hOyH hm).1)
   set R' : Subgroup ↥D := (imgM M Oy).subgroupOf D with hR'

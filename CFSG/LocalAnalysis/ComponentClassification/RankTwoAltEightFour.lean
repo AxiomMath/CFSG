@@ -161,9 +161,8 @@ theorem false_of_conj_mem_zTw {x : G} (hx : x * Φ zTwA * x⁻¹ ∈ centralizer
   have hηmem : ∀ a : Cz, x * Φ a * x⁻¹ ∈ normalizer (A : Set G) := by
     intro a
     apply hT1
-    rw [mem_centralizer_singleton_iff, hu, ← map_mul, ← map_mul]
-    congr 1
-    exact mem_centralizer_singleton_iff.mp a.2
+    rw [mem_centralizer_singleton_iff, hu]
+    exact (mem_centralizer_singleton_iff.mp a.2).map Φ
   let η₀ : Cz →* normalizer (A : Set G) :=
     ((MulAut.conj x).toMonoidHom.comp (Φ.comp Cz.subtype)).codRestrict _ hηmem
   let η : Cz →* Perm (Fin 8) := act.comp η₀

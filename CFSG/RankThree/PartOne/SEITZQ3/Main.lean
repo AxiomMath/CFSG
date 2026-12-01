@@ -350,7 +350,7 @@ private theorem exists_cent_of_model (hK : Nat.card K = 2 ^ (2 * m + 1))
     rw [hΨ u, hu, ← hzg', hgh, hv]
     group
   · rintro _ ⟨u, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hy₀, ← map_mul, ← map_mul, hx₀c u]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hy₀, ← map_mul, ← map_mul, hx₀c u]
 
 omit [IsAlgClosed L] in
 private theorem exists_gen_of_model (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))

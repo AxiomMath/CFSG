@@ -119,7 +119,7 @@ omit [Finite G] in
 private theorem r891f_derInf8_normal (X : Subgroup G) : ((DerInf8 X).subgroupOf X).Normal := by
   unfold DerInf8
   rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective X.subtype_injective]
-  exact Subgroup.normal_iInf_normal fun n => derivedSeries_normal _ n
+  exact Subgroup.normal_iInf_normal fun n => Subgroup.derivedSeries_normal _ n
 
 private theorem r891f_pPrimeCore_Y_le {H Z : Subgroup G} {Ys : Subgroup (R891Star H Z)}
     (hc : IsComponentOf Ys ⊤) :
@@ -701,11 +701,11 @@ private theorem r891f_Y_eq_map {H Z : Subgroup G} (Ys : Subgroup (R891Star H Z))
 
 private theorem r891f_perfectResidual_eq_top {Q : Type} [Group Q] (hperf : commutator Q = ⊤) :
     CFSG.perfectResidual Q = ⊤ := by
-  have h : ∀ n : ℕ, derivedSeries Q n = ⊤ := by
+  have h : ∀ n : ℕ, Subgroup.derivedSeries Q n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hperf]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf
   unfold CFSG.perfectResidual
   simp [h]
 

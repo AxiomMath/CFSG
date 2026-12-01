@@ -292,7 +292,7 @@ private theorem s16c167_conj_centralizer_singleton {g u m : G}
   subst hm
   ext x
   rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     have h' := congrArg (fun y => g⁻¹ * y * g) h

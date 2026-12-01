@@ -151,7 +151,7 @@ theorem StarData.map {H : Type*} [Group H] {x y : G} (hS : StarData x y) (φ : G
   · intro v hv
     have := hVx hv
     rw [Subgroup.mem_centralizer_singleton_iff] at this ⊢
-    exact φ.injective (by simpa using this)
+    exact φ.injective (by simpa using this.eq)
   · refine Subgroup.mem_normalizer_iff.2 fun v => ?_
     have := Subgroup.mem_normalizer_iff.1 hVy (φ v)
     simpa using this

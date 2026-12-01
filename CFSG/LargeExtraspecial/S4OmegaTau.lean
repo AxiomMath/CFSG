@@ -216,7 +216,7 @@ theorem eq_of_closed_orbit (hβ : β.IsAlt) (hnd : β.Nondegenerate)
 
 theorem spTransvection_not_mem_of_not_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : 4 ≤ finrank (ZMod 2) V) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ TauCeti.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
+    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
     (hspan : Submodule.span (ZMod 2) (orbitOf X a) = ⊤) {E : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hEX : E ≤ X) (hEU : E ≤ spPointRadical β a)
     (hcard : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)

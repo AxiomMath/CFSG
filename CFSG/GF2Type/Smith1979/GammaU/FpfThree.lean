@@ -149,9 +149,9 @@ theorem eq_of_eqOn_sigma {τ ρ : V12 ≃ₗ[ZMod 2] V12} (hτ : ∀ x, q0 (τ x
   have hgq : ∀ x, q0 (g x) = q0 x := fun x => by
     have h := hρ (ρ⁻¹ (τ x))
     rw [apply_inv_apply] at h
-    rw [hg, LinearEquiv.mul_apply, ← h, hτ]
+    rw [hg, mul_apply_eq_comp, ← h, hτ]
   have hgSig : ∀ v ∈ sigma i, g v = v := fun v hv => by
-    rw [hg, LinearEquiv.mul_apply, hSig v hv, inv_apply_apply]
+    rw [hg, mul_apply_eq_comp, hSig v hv, inv_apply_apply]
   have hg2 : g ^ 2 = 1 := by
     refine LinearEquiv.ext fun w => ?_
     have hw : g w + w ∈ sigma i := mem_sigma_of_perp hi fun c hc => by
@@ -163,7 +163,7 @@ theorem eq_of_eqOn_sigma {τ ρ : V12 ≃ₗ[ZMod 2] V12} (hτ : ∀ x, q0 (τ x
     have h := hgSig _ hw
     rw [map_add] at h
     rw [add_comm (g w) w] at h
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     exact add_right_cancel h
   have hg3 : g ^ 3 = 1 := by
     rw [hg, (hc.symm.inv_left).mul_pow, inv_pow, hρ3, hτ3, inv_one, one_mul]
@@ -184,7 +184,7 @@ theorem q0_theta0 (x : V12) : q0 (theta0 x) = q0 x := by
 
 theorem thetaU_pow_three : thetaU ^ 3 = 1 :=
   LinearEquiv.ext fun x => by
-    simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply, thetaU_apply]
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, thetaU_apply]
     exact theta0_theta0_theta0 x
 
 theorem fpf_three (hi : i = 0 ∨ i = 1)
@@ -197,7 +197,7 @@ theorem fpf_three (hi : i = 0 ∨ i = 1)
   have hblt : ∀ b ∈ kBasis i, b < 4096 := fun b h => hSlt b (hbS b h)
   have h3v : ∀ v, τ (τ (τ v)) = v := fun v => by
     have := congrArg (fun f : V12 ≃ₗ[ZMod 2] V12 => f v) h3
-    simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply] at this
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] at this
     exact this
   set g : ℕ → ℕ := fun x => codeOf (τ (vecOf x)) with hgdef
   have hg : ∀ a, τ (vecOf a) = vecOf (g a) := fun a => (vecOf_codeOf _).symm
@@ -254,7 +254,7 @@ theorem fpf_three (hi : i = 0 ∨ i = 1)
       refine vecOf_inj (hSlt _ hm2) (hSlt _ hx) ?_
       rw [hv2, hv1, ← hg, h3v])
   have hθU : Commute τ thetaU := LinearEquiv.ext fun x => by
-    simp only [LinearEquiv.mul_apply, thetaU_apply, hθ]
+    simp only [mul_apply_eq_comp, thetaU_apply, hθ]
   rcases key with h | h
   · have hb' : ∀ b ∈ kBasis i, τ (vecOf b) = theta0 (vecOf b) := fun b hbm => by
       rw [hg, ← vecOf_theta0N (hblt b hbm)]
@@ -285,8 +285,8 @@ theorem s45_stable (hi : i = 0 ∨ i = 1)
     exact ⟨U, hU, rfl⟩
   obtain ⟨z, hz, hz'⟩ := orbit_subset hi _ (mul_mem hconj hV)
   refine ⟨z, hz, ?_⟩
-  rw [← hz', ← hUx, LinearEquiv.mul_apply, hVy, ← hay]
-  simp only [LinearEquiv.mul_apply, inv_apply_apply]
+  rw [← hz', ← hUx, mul_apply_eq_comp, hVy, ← hay]
+  simp only [mul_apply_eq_comp, inv_apply_apply]
 
 theorem fpf_three_of_normalizes (hi : i = 0 ∨ i = 1)
     {τ : V12 ≃ₗ[ZMod 2] V12} (hq : ∀ x, q0 (τ x) = q0 x)

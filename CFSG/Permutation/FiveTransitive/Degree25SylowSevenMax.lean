@@ -89,9 +89,8 @@ theorem sylow_seven_card_ne_three_hundred_forty_three
   have hO₁dvd : Fintype.card O₁ ∣ 343 :=
     ⟨Fintype.card R₁, horbit₁'.symm⟩
   have hO₁card : Fintype.card O₁ = 7 := by
-    interval_cases Fintype.card O₁
-    all_goals try norm_num at hO₁dvd
-    all_goals omega
+    interval_cases Fintype.card O₁ <;> norm_num at hO₁dvd
+    rfl
   have hR₁card : Nat.card R₁ = 49 := by
     rw [Nat.card_eq_fintype_card]
     rw [hO₁card] at horbit₁'
@@ -202,9 +201,8 @@ theorem sylow_seven_card_ne_three_hundred_forty_three
   have hO₂dvd : Fintype.card O₂ ∣ 343 :=
     ⟨Fintype.card R₂, horbit₂'.symm⟩
   have hO₂card : Fintype.card O₂ = 7 := by
-    interval_cases Fintype.card O₂
-    all_goals try norm_num at hO₂dvd
-    all_goals omega
+    interval_cases Fintype.card O₂ <;> norm_num at hO₂dvd
+    rfl
   have hR₂index : R₂.index = 7 := by
     change (MulAction.stabilizer S y).index = 7
     rw [MulAction.index_stabilizer]

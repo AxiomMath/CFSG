@@ -152,7 +152,7 @@ theorem permOf_commutator_fix (T : Shape G L Q n z u) (θ : L ≃* alternatingGr
     rintro _ ⟨⟨p, hpC⟩, hp, rfl⟩
     have hpw : p * w = w * p :=
       mem_centralizer_singleton_iff.1 (hYw (Subgroup.mem_subgroupOf.1 hp))
-    rw [mem_centralizer_singleton_iff, hψ, ← permOf_mul T.toBase θ hpC hw (mul_mem hpC hw),
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hψ, ← permOf_mul T.toBase θ hpC hw (mul_mem hpC hw),
       ← permOf_mul T.toBase θ hw hpC (mul_mem hw hpC)]
     exact permOf_congr T.toBase θ hpw _ _
   have hDn : ∀ g : Perm (Fin n), g * permOf T.toBase θ hw = permOf T.toBase θ hw * g →

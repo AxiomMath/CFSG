@@ -23,21 +23,21 @@ theorem perfectResidual_eq_of_two_mul {G : Type*} [Group G] [Finite G] {P : Subg
       Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
       inv_mem_iff, inv_mem_iff]
     tauto
-  show (⨅ n : ℕ, derivedSeries G n) = P
+  show (⨅ n : ℕ, Subgroup.derivedSeries G n) = P
   apply le_antisymm
-  · calc (⨅ n : ℕ, derivedSeries G n) ≤ derivedSeries G 1 := iInf_le _ 1
-      _ = commutator G := derivedSeries_one G
+  · calc (⨅ n : ℕ, Subgroup.derivedSeries G n) ≤ Subgroup.derivedSeries G 1 := iInf_le _ 1
+      _ = commutator G := Subgroup.derivedSeries_one G
       _ ≤ P := hcomm
   · apply le_iInf
     intro n
     induction n with
     | zero =>
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P = ⁅P, P⁆ := (Subgroup.isPerfect_iff.mp hP).symm
-        _ ≤ ⁅derivedSeries G n, derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
 
 theorem factorization_two_pgl_psl {j : ℕ} (hj : 1 ≤ j) :
     ((2 * j + 1) * ((2 * j + 1) ^ 2 - 1)).factorization 2 =

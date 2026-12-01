@@ -123,7 +123,7 @@ theorem chi_a0Elt_apply
       (∀ t, (chi b : Vst →ₗ[ℚ] Vst) (Rbasis t) = ∑ u, B t u • Rbasis u) →
       ∀ t, (chi (a * b) : Vst →ₗ[ℚ] Vst) (Rbasis t) = ∑ u, (B * A) t u • Rbasis u := by
     intro a b A B ha hb t
-    rw [map_mul, LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+    rw [map_mul, LinearEquiv.coe_coe, mul_apply_eq_comp]
     exact acts_mul ha hb t
   have h := hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _
     (chi_packetElt_mq (k := 17) (by norm_num)) (chi_packetElt_mq (k := 10) (by norm_num)))

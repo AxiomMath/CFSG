@@ -164,12 +164,12 @@ private def w183finG4A6_dynkinMoves : Bool :=
         !(w183finG4A6_elemAb CB) || !(w183finG4A6_normalizes CB τ)
 
 private theorem w183finG4A6_mem_T0C (x : P10) :
-    x ∈ T0sub ↔ code x ∈ w183finG4A6_T0C := by
+    x ∈ T0sub ↔ A6Facts.code x ∈ w183finG4A6_T0C := by
   rw [w183finG4A6_T0C, Subgroup.mem_inf, A6Facts.mem_P0_iff, A6Facts.mem_s6_iff,
     List.mem_filter]
 
 private theorem w183finG4A6_exists_of_mem_T0C {c : List Nat} (hc : c ∈ w183finG4A6_T0C) :
-    ∃ x ∈ T0sub, code x = c := by
+    ∃ x ∈ T0sub, A6Facts.code x = c := by
   obtain ⟨x, -, rfl⟩ := A6Facts.exists_P0_of_code (List.mem_filter.1 hc).1
   exact ⟨x, (w183finG4A6_mem_T0C x).2 hc, rfl⟩
 
@@ -204,7 +204,7 @@ private theorem w183finG4A6_not_elemAb_T0 : ¬ IsElemAbelian 2 T0sub := by
   rw [List.any_eq_true] at hchk
   obtain ⟨c, hc, hcc⟩ := hchk
   obtain ⟨x, hx, rfl⟩ := w183finG4A6_exists_of_mem_T0C hc
-  have hcc' : Core.cmul (code x) (code x) ≠ Core.cid := by simpa using hcc
+  have hcc' : Core.cmul (A6Facts.code x) (A6Facts.code x) ≠ Core.cid := by simpa using hcc
   have hx2 : x * x ≠ 1 := by
     intro h
     apply hcc'
@@ -213,14 +213,14 @@ private theorem w183finG4A6_not_elemAb_T0 : ¬ IsElemAbelian 2 T0sub := by
 
 private theorem w183finG4A6_mem_centC (b x : P10) :
     x ∈ Subgroup.centralizer ({b} : Set P10) ⊓ T0sub ↔
-      code x ∈ w183finG4A6_centC (code b) := by
+      A6Facts.code x ∈ w183finG4A6_centC (A6Facts.code b) := by
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, w183finG4A6_mem_T0C,
     w183finG4A6_centC, List.mem_filter]
   constructor
   · rintro ⟨hcomm, hc⟩
     refine ⟨hc, ?_⟩
     rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_mul]
-    exact congrArg code hcomm.symm
+    exact congrArg A6Facts.code hcomm.symm
   · rintro ⟨hc, hcomm⟩
     refine ⟨?_, hc⟩
     rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_mul] at hcomm
@@ -231,7 +231,7 @@ private def w183finG4A6_ZC : List (List Nat) :=
 
 private theorem w183finG4A6_mem_ZC (x : P10) :
     x ∈ Subgroup.centralizer (T0sub : Set P10) ⊓ T0sub ↔
-      code x ∈ w183finG4A6_ZC := by
+      A6Facts.code x ∈ w183finG4A6_ZC := by
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, w183finG4A6_mem_T0C,
     w183finG4A6_ZC, List.mem_filter]
   constructor
@@ -241,12 +241,12 @@ private theorem w183finG4A6_mem_ZC (x : P10) :
     intro d hd
     obtain ⟨y, hy, rfl⟩ := w183finG4A6_exists_of_mem_T0C hd
     rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_mul]
-    exact congrArg code (hcent y hy).symm
+    exact congrArg A6Facts.code (hcent y hy).symm
   · rintro ⟨hc, hall⟩
     refine ⟨?_, hc⟩
     intro y hy
-    have hyc : code y ∈ w183finG4A6_T0C := (w183finG4A6_mem_T0C y).1 hy
-    have h1 := List.all_eq_true.1 hall (code y) hyc
+    have hyc : A6Facts.code y ∈ w183finG4A6_T0C := (w183finG4A6_mem_T0C y).1 hy
+    have h1 := List.all_eq_true.1 hall (A6Facts.code y) hyc
     rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_mul] at h1
     exact (A6Facts.code_injective h1).symm
 
@@ -275,8 +275,8 @@ private theorem w183finG4A6_exists_not_central {B : Subgroup P10} (hB : B ≤ T0
   norm_num at hdiv
 
 private theorem w183finG4A6_elemAb_of {B : Subgroup P10} {l : List (List Nat)}
-    (_hmem : ∀ x : P10, x ∈ B ↔ code x ∈ l)
-    (hsurj : ∀ c ∈ l, ∃ x ∈ B, code x = c) (hB : IsElemAbelian 2 B) :
+    (_hmem : ∀ x : P10, x ∈ B ↔ A6Facts.code x ∈ l)
+    (hsurj : ∀ c ∈ l, ∃ x ∈ B, A6Facts.code x = c) (hB : IsElemAbelian 2 B) :
     w183finG4A6_elemAb l = true := by
   rw [w183finG4A6_elemAb, List.all_eq_true]
   intro a ha
@@ -284,41 +284,41 @@ private theorem w183finG4A6_elemAb_of {B : Subgroup P10} {l : List (List Nat)}
   rw [Bool.and_eq_true]
   refine ⟨?_, ?_⟩
   · rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_one]
-    exact congrArg code (by rw [← pow_two]; exact hB.2 x hx)
+    exact congrArg A6Facts.code (by rw [← pow_two]; exact hB.2 x hx)
   · rw [List.all_eq_true]
     intro b hb
     obtain ⟨y, hy, rfl⟩ := hsurj b hb
     rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_mul]
-    exact congrArg code (hB.comm hx hy)
+    exact congrArg A6Facts.code (hB.comm hx hy)
 
 private theorem w183finG4A6_normalizes_of_mem_normalizer {B : Subgroup P10} {l : List (List Nat)}
-    (hmem : ∀ x : P10, x ∈ B ↔ code x ∈ l)
-    (hsurj : ∀ c ∈ l, ∃ x ∈ B, code x = c) {τ : P10}
+    (hmem : ∀ x : P10, x ∈ B ↔ A6Facts.code x ∈ l)
+    (hsurj : ∀ c ∈ l, ∃ x ∈ B, A6Facts.code x = c) {τ : P10}
     (hτ : τ ∈ Subgroup.normalizer (B : Set P10)) :
-    w183finG4A6_normalizes l (code τ) = true := by
+    w183finG4A6_normalizes l (A6Facts.code τ) = true := by
   rw [w183finG4A6_normalizes, List.all_eq_true]
   intro e he
   obtain ⟨x, hx, rfl⟩ := hsurj e he
   have hx' : τ * x * τ⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.1 hτ x).1 hx
   rw [List.any_eq_true]
-  refine ⟨code (τ * x * τ⁻¹), (hmem _).1 hx', ?_⟩
+  refine ⟨A6Facts.code (τ * x * τ⁻¹), (hmem _).1 hx', ?_⟩
   rw [beq_iff_eq, ← A6Facts.code_mul, ← A6Facts.code_mul,
     show (τ * x * τ⁻¹) * τ = τ * x by group]
 
-private theorem w183finG4A6_code_tMul : code A6Models.tMul = w183finG4A6_tMulC := by
+private theorem w183finG4A6_code_tMul : A6Facts.code A6Models.tMul = w183finG4A6_tMulC := by
   decide +kernel
 
 private theorem w183finG4A6_code_tMulFrob :
-    code A6Models.tMulFrob = w183finG4A6_tMulFrobC := by
+    A6Facts.code A6Models.tMulFrob = w183finG4A6_tMulFrobC := by
   decide +kernel
 
 private theorem w183finG4A6_code_mem_outerL {τ : P10} (hτ : τ ∈ A6Models.autA6)
-    (hτs6 : τ ∉ A6Facts.s6) : code τ ∈ w183finG4A6_outerL := by
+    (hτs6 : τ ∉ A6Facts.s6) : A6Facts.code τ ∈ w183finG4A6_outerL := by
   obtain ⟨r, hr, hτr⟩ := (A6Facts.mem_autA6_iff_exists τ).1 hτ
   simp only [A6Facts.autRepsP, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl
   · exact absurd (A6Facts.psl29_le_s6 hτr) hτs6
-  · refine List.mem_append_left _ (List.mem_map.2 ⟨code (τ * A6Models.tMul⁻¹),
+  · refine List.mem_append_left _ (List.mem_map.2 ⟨A6Facts.code (τ * A6Models.tMul⁻¹),
       (A6Facts.mem_psl29_iff _).1 hτr, ?_⟩)
     rw [← w183finG4A6_code_tMul, ← A6Facts.code_mul,
       show (τ * A6Models.tMul⁻¹) * A6Models.tMul = τ by group]
@@ -326,7 +326,7 @@ private theorem w183finG4A6_code_mem_outerL {τ : P10} (hτ : τ ∈ A6Models.au
       ⟨A6Models.tFrob, by simp [A6Facts.s6RepsP], hτr⟩) hτs6
   · have h1 : (τ * (A6Models.tMul * A6Models.tFrob)⁻¹) * (A6Models.tMul * A6Models.tFrob) = τ := by
       group
-    refine List.mem_append_right _ (List.mem_map.2 ⟨code (τ * (A6Models.tMul * A6Models.tFrob)⁻¹),
+    refine List.mem_append_right _ (List.mem_map.2 ⟨A6Facts.code (τ * (A6Models.tMul * A6Models.tFrob)⁻¹),
       (A6Facts.mem_psl29_iff _).1 hτr, ?_⟩)
     rw [← w183finG4A6_code_tMulFrob, ← A6Facts.code_mul, Out21.A6.tMulFrob_eq, h1]
 
@@ -357,18 +357,18 @@ theorem w183finG4A6_model_T0 : ∃ T₀ : Subgroup P10, IsSylowIn 2 T₀ A6Facts
         intro h
         exact hbd (by rw [h, one_mul, mul_one])
       have hb_sq : b * b = 1 := by rw [← pow_two]; exact hab.2 b hbB
-      have hb_inv : w183finG4A6_isInvC (code b) = true := by
+      have hb_inv : w183finG4A6_isInvC (A6Facts.code b) = true := by
         rw [w183finG4A6_isInvC, Bool.and_eq_true]
         refine ⟨?_, ?_⟩
         · rw [beq_iff_eq, ← A6Facts.code_mul, hb_sq, A6Facts.code_one]
         · rw [bne_iff_ne]
           exact fun h => hb_ne_one (A6Facts.code_injective (by rw [h, A6Facts.code_one]))
-      have hb_mem : code b ∈ w183finG4A6_T0C.filter w183finG4A6_isInvC :=
+      have hb_mem : A6Facts.code b ∈ w183finG4A6_T0C.filter w183finG4A6_isInvC :=
         List.mem_filter.2 ⟨(w183finG4A6_mem_T0C b).1 hbT, hb_inv⟩
       let C : Subgroup P10 := Subgroup.centralizer ({b} : Set P10) ⊓ T0sub
-      have hmemC : ∀ x : P10, x ∈ C ↔ code x ∈ w183finG4A6_centC (code b) :=
+      have hmemC : ∀ x : P10, x ∈ C ↔ A6Facts.code x ∈ w183finG4A6_centC (A6Facts.code b) :=
         fun x => w183finG4A6_mem_centC b x
-      have hsurjC : ∀ c ∈ w183finG4A6_centC (code b), ∃ x ∈ C, code x = c := by
+      have hsurjC : ∀ c ∈ w183finG4A6_centC (A6Facts.code b), ∃ x ∈ C, A6Facts.code x = c := by
         intro c hc
         obtain ⟨x, -, rfl⟩ := w183finG4A6_exists_of_mem_T0C (List.mem_filter.1 hc).1
         exact ⟨x, (hmemC x).2 hc, rfl⟩
@@ -393,17 +393,17 @@ theorem w183finG4A6_model_T0 : ∃ T₀ : Subgroup P10, IsSylowIn 2 T₀ A6Facts
           have hle : Nat.card ↥(P0 ⊓ A6Facts.s6) ≤ Nat.card ↥C := by omega
           exact absurd (Subgroup.eq_of_le_of_card_ge inf_le_right hle) hCne
       have hBCeq : B = C := Subgroup.eq_of_le_of_card_ge hBC (by omega)
-      have helemC : w183finG4A6_elemAb (w183finG4A6_centC (code b)) = true :=
+      have helemC : w183finG4A6_elemAb (w183finG4A6_centC (A6Facts.code b)) = true :=
         w183finG4A6_elemAb_of hmemC hsurjC (hBCeq ▸ hab)
-      have hτouter : code τ ∈ w183finG4A6_outerL := w183finG4A6_code_mem_outerL hτ hτs6
-      have hnormT : w183finG4A6_normalizes w183finG4A6_T0C (code τ) = true :=
+      have hτouter : A6Facts.code τ ∈ w183finG4A6_outerL := w183finG4A6_code_mem_outerL hτ hτs6
+      have hnormT : w183finG4A6_normalizes w183finG4A6_T0C (A6Facts.code τ) = true :=
         w183finG4A6_normalizes_of_mem_normalizer (fun x => w183finG4A6_mem_T0C x)
           (fun c hc => w183finG4A6_exists_of_mem_T0C hc) hτT
-      have hstep := List.all_eq_true.1 w183finG4A6_dynkinMoves_true (code τ) hτouter
+      have hstep := List.all_eq_true.1 w183finG4A6_dynkinMoves_true (A6Facts.code τ) hτouter
       rw [hnormT, Bool.not_true, Bool.false_or] at hstep
-      have hbstep := List.all_eq_true.1 hstep (code b) hb_mem
+      have hbstep := List.all_eq_true.1 hstep (A6Facts.code b) hb_mem
       simp only [helemC, Bool.not_true, Bool.false_or] at hbstep
-      have hnormB : w183finG4A6_normalizes (w183finG4A6_centC (code b)) (code τ) = true := by
+      have hnormB : w183finG4A6_normalizes (w183finG4A6_centC (A6Facts.code b)) (A6Facts.code τ) = true := by
         apply w183finG4A6_normalizes_of_mem_normalizer hmemC hsurjC
         rw [← hBCeq]
         exact hτB

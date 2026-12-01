@@ -98,7 +98,7 @@ private theorem othersSpace_fixed_eq_top_of_not_mem (hd : OddOrderIsometry Q 3 d
   intro v _
   have hsum := congrArg (fun f : Module.End (ZMod 2) V => f v)
     (sum_primaryProjection (x := d.toLinearMap) hd.squarefree_minpoly)
-  simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+  simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
   rw [← hsum]
   refine Submodule.sum_mem _ fun k hk => ?_
   have hk1 : k ≠ X - 1 := fun e => hX (e ▸ hk)
@@ -202,7 +202,7 @@ theorem ggTBC_block_decomp {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     have hgr : g r ∈ othersSpace d.toLinearMap (X - 1) := by
       rw [hRs]
       exact apply_mem_primaryComponent_of_mem_centralizer hgCent hrφ
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hbw, hbr, hfixA (g r) hgr, haw]
   ·
     have hbot : othersSpace d.toLinearMap (X ^ 2 + X + 1) = ⊥ :=

@@ -18,7 +18,7 @@ theorem cSideFacts_centQ_inv_base :
   intro C _ Q _ hE hI t ht2 ht1 htL
   have hC : CSide.WeakHyp C Q := CSide.WeakHyp.of_cIrreducible hE hI
   have : Finite C := hC.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hC.isExtraspecialPGroup
   obtain ⟨S⟩ := hC.nonempty_setup
   exact CSide.CSideSetup.card_comm_of_inner hC S

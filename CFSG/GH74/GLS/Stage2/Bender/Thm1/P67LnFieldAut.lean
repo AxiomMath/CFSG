@@ -35,7 +35,7 @@ theorem conj_mem_range_of_fix {k : Subfield K} {σ : K ≃+* K} (hk : ∀ x, x �
   have hσg : SpecialLinearGroup.map σ.toRingHom g = g := by
     apply Subtype.ext
     ext i j
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [SpecialLinearGroup.map_apply_coe]
     exact (hk _).mp (hgk i j)
   obtain ⟨e, he⟩ : ∃ e : SpecialLinearGroup (Fin n) K, e = γ * g * γ⁻¹ := ⟨_, rfl⟩
   have hmap : SpecialLinearGroup.map σ.toRingHom e = e := by

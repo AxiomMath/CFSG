@@ -81,7 +81,7 @@ theorem plusImage_eq_top (hn : 5 ≤ n) : matrixProjectiveImage (coordinateQuadP
 
 theorem card_abelianization_isometries_plus_le_two (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     (hn : 4 ≤ n) :
-    Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
+    Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
   have h : CFSG.Assembly.LowTwoRank.StatedClassicalModel
       (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedOmega
         (CFSG.Assembly.LowTwoRank.StatedQuadPlus n K))) .POmegaPlus n 2 f :=
@@ -99,13 +99,13 @@ section Index
 variable {K : Type} [Field K] [Finite K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
 theorem inv_mul_mem_inner_of_not_mem
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     {β₁ β₂ : MulAut (matrixProjectiveDerived Q)} (h₁ : β₁ ∈ (isometryConjugationHom Q).range)
     (h₂ : β₂ ∈ (isometryConjugationHom Q).range) (h₁' : β₁ ∉ inner (matrixProjectiveDerived Q))
     (h₂' : β₂ ∉ inner (matrixProjectiveDerived Q)) :
     β₁⁻¹ * β₂ ∈ inner (matrixProjectiveDerived Q) := by
   have hdvd := relIndex_inner_dvd Q
-  have hpos : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
+  have hpos : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
   have hle : (inner (matrixProjectiveDerived Q)).relIndex (isometryConjugationHom Q).range ≤ 2 :=
     (Nat.le_of_dvd hpos hdvd).trans hA
   have hne : (inner (matrixProjectiveDerived Q)).relIndex (isometryConjugationHom Q).range ≠ 0 :=
@@ -154,7 +154,7 @@ theorem exists_eq_or_eq_mul_of_normalizerAut_mem_inner (e : L ≃* matrixProject
 
 theorem commutator_mem_of_orthAutFieldPart_eq_one [Finite K] (hR : EvenOrthogonalRealization Q f)
     (hE : matrixProjectiveImage Q = ⊤)
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (e : L ≃* matrixProjectiveDerived Q) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G)) {S : Subgroup G}
@@ -191,7 +191,7 @@ theorem commutator_mem_of_orthAutFieldPart_eq_one [Finite K] (hR : EvenOrthogona
 
 theorem exists_orthAutFieldPart_ne_one_of_commutator_not_mem [Finite K]
     (hR : EvenOrthogonalRealization Q f) (hE : matrixProjectiveImage Q = ⊤)
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (e : L ≃* matrixProjectiveDerived Q) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G)) {S : Subgroup G}

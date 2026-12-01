@@ -59,7 +59,7 @@ theorem exists_mem_orthogonalGroup_apply_eq_of_nondegenerate (hQ : (polarBilin Q
       exists_singular_polar_ne_zero_of_nondegenerate hQ hx hy hx0 hy0 hxy
     refine ⟨reflect Q (z - y) * reflect Q (x - z),
       mul_mem (reflect_mem_orthogonalGroup Q _) (reflect_mem_orthogonalGroup Q _), ?_⟩
-    rw [LinearEquiv.mul_apply, reflect_sub_apply_of_singular hx hz hxz,
+    rw [mul_apply_eq_comp, reflect_sub_apply_of_singular hx hz hxz,
       reflect_sub_apply_of_singular hz hy hzy]
   · exact ⟨reflect Q (x - y), reflect_mem_orthogonalGroup Q _,
       reflect_sub_apply_of_singular hx hy hxy⟩
@@ -74,8 +74,8 @@ theorem exists_mem_orthogonalGroup_apply_pair_of_nondegenerate
   have hpol : polar Q P'.e (g P.f) = 1 := by rw [← hge, polar_map_of_mem hg, P.polar_ef]
   refine ⟨eichler Q P'.e ((1 : K)⁻¹ • (P'.f - g P.f)) * g,
     mul_mem (eichler_mem_orthogonalGroup Q _ _) hg, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hge, eichler_apply_self]
-  · rw [LinearEquiv.mul_apply,
+  · rw [mul_apply_eq_comp, hge, eichler_apply_self]
+  · rw [mul_apply_eq_comp,
       eichler_apply_eq_of_polar_eq P'.Q_e hQf hpol P'.polar_ef one_ne_zero]
 
 end Transitive

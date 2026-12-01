@@ -86,7 +86,7 @@ theorem mem_center_of_map_mem_center {E : Type*} [Group E] {K : Subgroup E}
         (Subgroup.mem_center_iff.mp (hmem b)) (a : E)
       rw [mul_assoc (⁅(k : E), (a : E)⁆) (a : E) (⁅(k : E), (b : E)⁆), hca.eq]
       simp only [mul_assoc, mul_inv_cancel, mul_one])
-  have hcomm_le : commutator ↥K ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hcomm_le : commutator ↥K ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have htop : commutator ↥K = ⊤ := hK.commutator_eq_top
   have hker : f.ker = ⊤ := top_le_iff.mp (htop ▸ hcomm_le)
   rw [Subgroup.mem_center_iff]

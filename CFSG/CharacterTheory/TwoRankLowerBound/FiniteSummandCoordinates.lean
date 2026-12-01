@@ -193,7 +193,7 @@ theorem transportedProjection_isIdempotent {ring source target : Type*} [Ring ri
   intro value
   have hvalue := congrArg (fun operator : Module.End ring source => operator (equivalence.symm value))
     hidempotent.eq
-  simpa only [transportedProjection, Module.End.mul_apply, LinearMap.comp_apply,
+  simpa only [transportedProjection, mul_apply_eq_comp, LinearMap.comp_apply,
     LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using congrArg equivalence hvalue
 
 theorem transportedProjection_range_equiv {ring source target : Type*} [Ring ring]

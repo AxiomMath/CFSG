@@ -49,7 +49,7 @@ theorem eq_bot_of_perfect_perm_three {P : Subgroup (Equiv.Perm (Fin 3))} (hP : �
     P = ⊥ := by
   have hA : ⁅P, P⁆ ≤ alternatingGroup (Fin 3) :=
     (commutator_mono le_top le_top).trans
-      (Abelianization.commutator_subset_ker (Equiv.Perm.sign : Equiv.Perm (Fin 3) →* ℤˣ))
+      (Group.Abelianization.commutator_le_ker (Equiv.Perm.sign : Equiv.Perm (Fin 3) →* ℤˣ))
   have h3 : Nat.card (alternatingGroup (Fin 3)) = 3 := by
     have h := two_mul_card_alternatingGroup (α := Fin 3)
     rw [Fintype.card_perm, Fintype.card_fin, ← Nat.card_eq_fintype_card] at h

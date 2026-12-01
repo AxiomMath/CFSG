@@ -48,9 +48,9 @@ theorem eq_zero_of_pow_four [Fintype F] (hF : 4 < Fintype.card F) {a b d : F}
       Function.injective_id (fun c => ?_) (lt_of_le_of_lt hdeg hF)
     simp only [hp, id, eval_add, eval_mul, eval_C, eval_pow, eval_X]
     exact h c
-  have c4 := congrArg (Polynomial.coeff · 4) h0
-  have c2 := congrArg (Polynomial.coeff · 2) h0
-  have c1 := congrArg (Polynomial.coeff · 1) h0
+  have c4 := congrArg (fun q : F[X] => q.coeff 4) h0
+  have c2 := congrArg (fun q : F[X] => q.coeff 2) h0
+  have c1 := congrArg (fun q : F[X] => q.coeff 1) h0
   simp only [hp, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
     Polynomial.coeff_X, Polynomial.coeff_zero] at c4 c2 c1
   norm_num at c4 c2 c1

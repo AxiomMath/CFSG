@@ -188,14 +188,14 @@ theorem le_normalizer_map_subtype {K' : Subgroup G} (N : Subgroup ↥K') [N.Norm
   intro z
   constructor
   · rintro ⟨w, hw, rfl⟩
-    exact ⟨⟨y, hy⟩ * w * ⟨y, hy⟩⁻¹, Subgroup.Normal.conj_mem inferInstance w hw ⟨y, hy⟩, rfl⟩
+    exact ⟨⟨y, hy⟩ * w * ⟨y, hy⟩⁻¹, (inferInstance : N.Normal).conj_mem w hw ⟨y, hy⟩, rfl⟩
   · rintro ⟨w, hw, hwz⟩
     have hz : z ∈ K' := by
       have := K'.mul_mem (K'.mul_mem (K'.inv_mem hy) w.2) hy
       rw [show (w : G) = y * z * y⁻¹ from hwz] at this
       simpa [mul_assoc] using this
     refine ⟨⟨z, hz⟩, ?_, rfl⟩
-    have := Subgroup.Normal.conj_mem inferInstance w hw ⟨y, hy⟩⁻¹
+    have := (inferInstance : N.Normal).conj_mem w hw ⟨y, hy⟩⁻¹
     have e : (⟨y, hy⟩⁻¹ * w * (⟨y, hy⟩⁻¹)⁻¹ : ↥K') = ⟨z, hz⟩ := Subtype.ext (by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
       rw [show (w : G) = y * z * y⁻¹ from hwz]

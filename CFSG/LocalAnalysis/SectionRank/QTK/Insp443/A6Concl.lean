@@ -151,7 +151,7 @@ theorem KConfig.conclK_of_a6 {G : Type} [Group G] [Finite G] {L V MK : Subgroup 
     have hle : ⁅φ.range, φ.range⁆ ≤ (Equiv.Perm.sign : Equiv.Perm (Fin 6) →* ℤˣ).ker := by
       refine (Subgroup.commutator_mono le_top le_top).trans ?_
       rw [← _root_.commutator_def]
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     exact Equiv.Perm.mem_alternatingGroup.mpr (hle hx)
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hrange : φ.range = alternatingGroup (Fin 6) := by

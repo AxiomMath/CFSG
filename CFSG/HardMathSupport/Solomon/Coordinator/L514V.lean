@@ -33,8 +33,8 @@ theorem dichotomy_of_model {Y M C : Type} [Group Y] [Group M] [Group C] [IsCycli
     (h3 : ∀ β : MulAut M, β ^ 3 = 1 → ∃ d ∈ P.inndiag, ∃ c : C, β = d * fld c)
     (α β : MulAut Y) (hα : α ^ 3 = 1) (hβ : β ^ 3 = 1) :
     α ∈ commutator (MulAut Y) ∨ ∃ j : ℕ, β * α ^ j ∈ commutator (MulAut Y) := by
-  set q : MulAut M →* Abelianization (MulAut M) := Abelianization.of with hq
-  set R : Subgroup (Abelianization (MulAut M)) := (q.comp fld).range with hR
+  set q : MulAut M →* Group.Abelianization (MulAut M) := Group.Abelianization.of with hq
+  set R : Subgroup (Group.Abelianization (MulAut M)) := (q.comp fld).range with hR
   have hRcyc : IsCyclic ↥R := isCyclic_of_surjective (q.comp fld).rangeRestrict
     (q.comp fld).rangeRestrict_surjective
   have : Finite ↥R := Finite.of_surjective (q.comp fld).rangeRestrict
@@ -44,7 +44,7 @@ theorem dichotomy_of_model {Y M C : Type} [Group Y] [Group M] [Group C] [IsCycli
     obtain ⟨d, hd, c, hdc⟩ := h3 γ hγ
     have hqd : q d = 1 := by
       have : d ∈ commutator (MulAut M) := hP.up hd
-      rw [← Abelianization.ker_of] at this
+      rw [← Group.Abelianization.ker_of] at this
       exact this
     refine ⟨c, ?_⟩
     show q (fld c) = q γ
@@ -62,7 +62,7 @@ theorem dichotomy_of_model {Y M C : Type} [Group Y] [Group M] [Group C] [IsCycli
   have hker : ∀ z : MulAut Y, q (MulAut.congr e z) = 1 → z ∈ commutator (MulAut Y) := by
     intro z hz
     have : MulAut.congr e z ∈ commutator (MulAut M) := by
-      rw [← Abelianization.ker_of]
+      rw [← Group.Abelianization.ker_of]
       exact hz
     exact (mem_commutator_congr (MulAut.congr e)).1 this
   rcases cyc_three hx3 hy3 with h1 | ⟨j, h2⟩

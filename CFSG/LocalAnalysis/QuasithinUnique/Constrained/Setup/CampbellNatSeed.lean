@@ -159,7 +159,7 @@ theorem phi_commutator_surjective (h : IsNatQuotSetting R M V ρ φ)
     have := h.φ_equiv x ⟨u, huV⟩ ⟨x * u * x⁻¹, hVn.conj_mem u huV x⟩ rfl
     rw [this, hx, slPerm_apply]
   obtain ⟨w₁, hw₁0, hℓ⟩ : ∃ w₁ : Fin 2 → k, ∃ hw : w₁ ≠ 0, ℓ = Projectivization.mk k w₁ hw :=
-    ⟨ℓ.rep, ℓ.rep_nonzero, (Projectivization.mk_rep ℓ).symm⟩
+    ⟨ℓ.rep, ℓ.rep_ne_zero, (Projectivization.mk_rep ℓ).symm⟩
   have hBw : B • w₁ ≠ w₁ := by
     intro hfix
     apply hBℓ

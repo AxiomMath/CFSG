@@ -153,7 +153,8 @@ theorem exists_coordB [Finite G] :
       rw [hXY, hN, this, lift4_one']
       have : (1 : Matrix (Fin 6) (Fin 6) (ZMod 4)) + (2 : ZMod 4) • 1 = -1 := by
         ext i j
-        simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.neg_apply, one_apply, smul_eq_mul]
+        simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.neg_apply, Matrix.one_apply,
+          smul_eq_mul]
         split_ifs <;> decide
       rw [this, mul_neg_one]
   obtain ⟨ρ, hρ, hρX⟩ : ∃ ρ : G, (ρ = x₀ ∨ ρ = t * x₀) ∧ Rep Φ ρ X := by

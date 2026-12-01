@@ -270,7 +270,7 @@ theorem caseA_false (ω : Ω) (K : Subgroup G) (hKH : K ≤ stabilizer G ω)
   have hfoc : commutator G ⊓ (R : Subgroup G) ≤ K :=
     sylow_inf_commutator_le R hRH hHK (fun x hx y hy g hg =>
       exists_stabilizer_conj hKfix R hRH (pPart_le hzS) hz1 hzR hzc hx hy hg)
-  set π := (Abelianization.of : G →* Abelianization G) with hπ
+  set π := (Group.Abelianization.of : G →* Group.Abelianization G) with hπ
   have hM : normalClosure (K : Set G) ≤ (K.map π).comap π := by
     have : (K.map π).Normal := Subgroup.normal_of_isMulCommutative _
     exact normalClosure_le_normal (le_comap_map π K)
@@ -295,7 +295,7 @@ theorem caseA_false (ω : Ω) (K : Subgroup G) (hKH : K ≤ stabilizer G ω)
       rw [Nat.ModEq, hu, Nat.one_mod_eq_one.mpr hp.out.ne_one]
     rw [hk', map_pow, hkγ, pow_eq_pow_of_modEq hmod hπγ, pow_one]
   have hcomm : γ⁻¹ * k' ∈ commutator G := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, hπk', inv_mul_cancel]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv, hπk', inv_mul_cancel]
   have hR' : γ⁻¹ * k' ∈ (R : Subgroup G) :=
     (R : Subgroup G).mul_mem ((R : Subgroup G).inv_mem hγR) (hSR hk'S)
   have hK : γ⁻¹ * k' ∈ K := hfoc ⟨hcomm, hR'⟩

@@ -67,11 +67,11 @@ theorem not_conj_x_a1l :
       g₁⁻¹ * D.toG c₀.1 * g₁ ∈ (D.S : Subgroup G) ⊓ centralizer ({D.a1l} : Set G) := by
     intro c₀
     exact hX _ (mem_inf.mpr ⟨D.toG_mem _, mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, c₀.2.1])⟩)
+      rw [commute_iff_eq, ← map_mul, ← map_mul, c₀.2.1])⟩)
   choose f hf using fun c₀ => D.exists_toG (mem_inf.mp (hmem c₀)).1
   let F : {c : SE // c * SE.gen 6 = SE.gen 6 * c ∧ c * c = 1 ∧ c ≠ 1} →
       {c : SE // c * SE.invRep 2 = SE.invRep 2 * c ∧ c * c = 1 ∧ c ≠ 1} := fun c₀ => ⟨f c₀, by
-    have h1 := mem_centralizer_singleton_iff.mp (mem_inf.mp (hmem c₀)).2
+    have h1 := (mem_centralizer_singleton_iff.mp (mem_inf.mp (hmem c₀)).2).eq
     rw [← hf c₀, ← map_mul, ← map_mul] at h1
     refine ⟨D.toG_injective h1, D.toG_injective ?_, fun h => c₀.2.2.2 (D.toG_injective ?_)⟩
     · rw [map_mul, hf c₀, map_one,

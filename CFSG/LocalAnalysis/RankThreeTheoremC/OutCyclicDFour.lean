@@ -123,22 +123,22 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.Universal.Spin CFSG.Classi
 open DFour
 
 theorem mem_commutator_of_pow_three {G : Type*} [Group G] (O : Subgroup G)
-    (hab : CFSG.IsElementaryAbelian 2 (Abelianization O)) {x : G} (hx : x ∈ O) (h3 : x ^ 3 = 1) :
+    (hab : CFSG.IsElementaryAbelian 2 (Group.Abelianization O)) {x : G} (hx : x ∈ O) (h3 : x ^ 3 = 1) :
     x ∈ ⁅O, O⁆ := by
-  have h2 : ∀ a : Abelianization O, a ^ 2 = 1 :=
+  have h2 : ∀ a : Group.Abelianization O, a ^ 2 = 1 :=
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (CFSG.IsElementaryAbelian.exponent_dvd_p 2 _)
   set y : O := ⟨x, hx⟩ with hy
-  have hy3 : (Abelianization.of y) ^ 3 = 1 := by
+  have hy3 : (Group.Abelianization.of y) ^ 3 = 1 := by
     rw [← map_pow]
     have : y ^ 3 = 1 := Subtype.ext (by simpa using h3)
     rw [this, map_one]
-  have hy1 : Abelianization.of y = 1 := by
-    have h := h2 (Abelianization.of y)
-    calc Abelianization.of y = (Abelianization.of y) ^ 3 * ((Abelianization.of y) ^ 2)⁻¹ := by
+  have hy1 : Group.Abelianization.of y = 1 := by
+    have h := h2 (Group.Abelianization.of y)
+    calc Group.Abelianization.of y = (Group.Abelianization.of y) ^ 3 * ((Group.Abelianization.of y) ^ 2)⁻¹ := by
           group
       _ = 1 := by rw [hy3, h]; simp
   have hker : y ∈ commutator O := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hy1
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨y, hker, rfl⟩

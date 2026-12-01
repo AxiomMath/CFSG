@@ -90,8 +90,7 @@ theorem even_twisted_E6_four_commuting_faithful_fixed_SL2 (K : Type) [Field K] [
     ext p q
     have := congrArg (fun C : SL2 (orbitField .E6 K σ ⟨2, by decide⟩) =>
       (C : Matrix (Fin 2) (Fin 2) (orbitField .E6 K σ ⟨2, by decide⟩)) p q) h
-    simp only [incl, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at this
+    simp only [incl, Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact congrArg Subtype.val ((Subfield.inclusion hle).injective this)
   have hRinj : Function.Injective R := by
     rw [injective_iff_map_eq_one]

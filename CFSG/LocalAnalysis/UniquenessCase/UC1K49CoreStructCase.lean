@@ -22,22 +22,22 @@ theorem pat_transport {P Q : Submodule (ZMod 2) V} {S Si T T' : Module.End (ZMod
     (hST : S * T = T' * S) :
     (TrivOn P T → TrivOn Q T') ∧ (FpfOn P T → FpfOn Q T') := by
   have hSiS' : ∀ z : V, Si (S z) = z := fun z => by
-    rw [← Module.End.mul_apply, hSiS, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hSiS, one_apply_eq_self]
   have hSSi' : ∀ z : V, S (Si z) = z := fun z => by
-    rw [← Module.End.mul_apply, hSSi, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hSSi, one_apply_eq_self]
   constructor
   · intro hT y hy
     have hyP : Si y ∈ P := hQ y hy
     calc T' y = T' (S (Si y)) := by rw [hSSi' y]
-      _ = (T' * S) (Si y) := (Module.End.mul_apply T' S (Si y)).symm
+      _ = (T' * S) (Si y) := (mul_apply_eq_comp T' S (Si y)).symm
       _ = (S * T) (Si y) := by rw [hST]
-      _ = S (T (Si y)) := Module.End.mul_apply S T (Si y)
+      _ = S (T (Si y)) := mul_apply_eq_comp S T (Si y)
       _ = S (Si y) := by rw [hT (Si y) hyP]
       _ = y := hSSi' y
   · intro hfpf y hy hyfix
     have hyP : Si y ∈ P := hQ y hy
     have hS : S (T (Si y)) = S (Si y) := by
-      rw [← Module.End.mul_apply, hST, Module.End.mul_apply, hSSi' y, hyfix]
+      rw [← mul_apply_eq_comp, hST, mul_apply_eq_comp, hSSi' y, hyfix]
     have hfix : T (Si y) = Si y := by
       calc T (Si y) = Si (S (T (Si y))) := (hSiS' (T (Si y))).symm
         _ = Si (S (Si y)) := by rw [hS]
@@ -57,12 +57,12 @@ theorem pat_mem_inf_of_mul {T B B' Z : Module.End (ZMod 2) V} (hmul : T * e2 B =
   refine ⟨?_, ?_⟩
   · obtain ⟨u, rfl⟩ := LinearMap.mem_range.mp hv1
     refine LinearMap.mem_range.mpr ⟨T u, ?_⟩
-    calc e2 B' (T u) = (e2 B' * T) u := (Module.End.mul_apply (e2 B') T u).symm
+    calc e2 B' (T u) = (e2 B' * T) u := (mul_apply_eq_comp (e2 B') T u).symm
       _ = (T * e2 B) u := by rw [← hmul]
-      _ = T (e2 B u) := Module.End.mul_apply T (e2 B) u
+      _ = T (e2 B u) := mul_apply_eq_comp T (e2 B) u
   · apply (LinearMap.mem_ker (f := e2 Z)).mpr
     have hv2' : e2 Z v = 0 := (LinearMap.mem_ker (f := e2 Z)).mp hv2
-    rw [← Module.End.mul_apply, ← hker, Module.End.mul_apply, hv2', map_zero]
+    rw [← mul_apply_eq_comp, ← hker, mul_apply_eq_comp, hv2', map_zero]
 
 omit [Finite V] in
 theorem pat_Xi_mul_A (hW : Wt49 A0 A1 A2 X Xi S Si) :
@@ -96,7 +96,7 @@ theorem pat_invariant_Wb {T : Module.End (ZMod 2) V}
     mul_e2_comm_of_comm T (A0 * A1 * A2) hTZ.eq
   have hv2 : e2 (A0 * A1 * A2) v = 0 :=
     (LinearMap.mem_ker (f := e2 (A0 * A1 * A2))).mp hv.2
-  rw [← Module.End.mul_apply, ← hcomm, Module.End.mul_apply, hv2, map_zero]
+  rw [← mul_apply_eq_comp, ← hcomm, mul_apply_eq_comp, hv2, map_zero]
 
 theorem pat_case_dichotomy_W (W : Submodule (ZMod 2) V) (A0 A1 A2 Z : Module.End (ZMod 2) V)
     (hWcard : Nat.card ↥W = 4) (hA03 : A0 ^ 3 = 1) (hA23 : A2 ^ 3 = 1)
@@ -117,7 +117,7 @@ theorem pat_case_dichotomy_W (W : Submodule (ZMod 2) V) (A0 A1 A2 Z : Module.End
     apply hZfpf x hx
     have hZx : Z x = A0 (A1 (A2 x)) := by
       have h := congrArg (fun f : Module.End (ZMod 2) V => f x) hprod
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     rw [hZx, hA2x, hA0one (A1 x) (hW1 x hx), ← hAeq x hx, hA0one x hx]
   · rcases eq_one_or_fpf_on_of_card_four W A2 hWcard hW2 hA23 with hA2one | hA2fpf
     · exact Or.inr (Or.inl ⟨hA0fpf, hA1fpf_of hA0fpf, hA2one⟩)
@@ -182,7 +182,7 @@ theorem Wt49.pat (hW : Wt49 A0 A1 A2 X Xi S Si) :
         _ = A0 := by rw [hW.cube1, mul_one]
     have hBv : (A0 * A1 ^ 2) v = v := (mem_range_e2_iff (A0 * A1 ^ 2) hB v).mp hv.1
     have h : A1 ((A0 * A1 ^ 2) v) = A1 v := by rw [hBv]
-    simpa only [← Module.End.mul_apply, hA1B] using h
+    simpa only [← mul_apply_eq_comp, hA1B] using h
   exact pat_from_Wb hW hW0 hW1 hW2 hZfpf hAeq
 
 theorem Wt49.pair_eq (hW : Wt49 A0 A1 A2 X Xi S Si) (h : FpfOn (Wb A0 A1 A2) A0) :

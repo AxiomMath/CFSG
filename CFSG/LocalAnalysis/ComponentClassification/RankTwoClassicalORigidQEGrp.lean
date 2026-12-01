@@ -46,9 +46,9 @@ variable {K : Type} [Field K] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι�
 
 theorem oKappaGL_mem_cenM₀ (Y : GL ι₂ K) : oKappaGL oe Y ∈ cenM₀ K oe := by
   rw [mem_centralizer_singleton_iff]
-  simp only [oKappaGL, oRhoOneGL, MonoidHom.comp_apply, ← map_mul]
-  congr 1
-  ext <;> simp
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_oKappaGL, coe_oRhoOneGL, oblk_mul, oblk_mul]
+  simp
 
 theorem oRhoTwoGL_mem_cenM₀ [CharP K 2] (A : SL(2, K)) : oRhoTwoGL oe A ∈ cenM₀ K oe := by
   rw [mem_centralizer_singleton_iff]

@@ -32,19 +32,19 @@ theorem range_eq_ker_of_ker_ne_bot (γ δ ν : V →ₗ[ZMod 2] V) (hγ : γ ^ 5
     rw [hR, LinearMap.mem_range] at hu
     obtain ⟨x, hx⟩ := hu
     rw [← hx, hR, LinearMap.mem_range]
-    exact ⟨γ x, by rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcommγ]⟩
+    exact ⟨γ x, by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcommγ]⟩
   have hRδ : ∀ u ∈ R, δ u ∈ R := by
     intro u hu
     rw [hR, LinearMap.mem_range] at hu
     obtain ⟨x, hx⟩ := hu
     rw [← hx, hR, LinearMap.mem_range]
-    exact ⟨δ x, by rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcommδ]⟩
+    exact ⟨δ x, by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcommδ]⟩
   have hRν : ∀ u ∈ R, ν u ∈ R := by
     intro u hu
     rw [hR, LinearMap.mem_range] at hu
     obtain ⟨x, hx⟩ := hu
     rw [← hx, hR, LinearMap.mem_range]
-    exact ⟨ν x, by rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcommν]⟩
+    exact ⟨ν x, by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcommν]⟩
   have hfix : ∀ u ∈ R, γ u = u → u = 0 := by
     intro u hu hγu
     have hmem : u ∈ LinearMap.ker (γ - 1) ⊓ LinearMap.range (γ - 1) := by

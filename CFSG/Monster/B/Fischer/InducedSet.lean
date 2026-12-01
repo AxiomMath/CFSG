@@ -18,12 +18,12 @@ theorem hexTable3_size {n k₀ : ℕ} {s : String} : (hexTable3 n k₀ s).size =
 theorem rhoW_inv_apply
     (k : CFSG.Blueprint.NativeSporadic.M22) (w : W₀) :
     rhoW k⁻¹ (rhoW k w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rhoW_apply_inv
     (k : CFSG.Blueprint.NativeSporadic.M22) (w : W₀) :
     rhoW k (rhoW k⁻¹ w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 @[expose] noncomputable def wMulAut
     (k : CFSG.Blueprint.NativeSporadic.M22) :
@@ -88,7 +88,7 @@ theorem rhoQ_mkQ
     subst h1 h2
     show zMk (l' * ↑h) (q + U₀.mkQ (rhoW (l' * ↑h)⁻¹ r)) =
       zMk l' (affA h q + U₀.mkQ (rhoW l'⁻¹ r))
-    rw [zMk_mul, isAffineAction_affA, rhoQ_mkQ, ← Module.End.mul_apply, ← map_mul, mul_inv_rev,
+    rw [zMk_mul, isAffineAction_affA, rhoQ_mkQ, ← mul_apply_eq_comp, ← map_mul, mul_inv_rev,
       mul_inv_cancel_left])
 
 theorem zW_mk
@@ -150,7 +150,7 @@ theorem zK_zW
     (k : CFSG.Blueprint.NativeSporadic.M22) (r : W₀) (z : Z) :
     zK k (zW r z) = zW (rhoW k r) (zK k z) := by
   obtain ⟨l, q, rfl⟩ := zMk_surj z
-  rw [zW_mk, zK_mk, zK_mk, zW_mk, ← Module.End.mul_apply, ← map_mul, mul_inv_rev,
+  rw [zW_mk, zK_mk, zK_mk, zW_mk, ← mul_apply_eq_comp, ← map_mul, mul_inv_rev,
     inv_mul_cancel_right]
 
 theorem kAct_one

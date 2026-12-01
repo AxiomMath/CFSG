@@ -21,6 +21,7 @@ theorem card_centralizer_aut_mul (c : G →* MulAut P) (f : MulAut P →* A)
   set T : Subgroup G := S.comap c with hT
   have hTmem : ∀ g : G, g ∈ T ↔ c g * c y = c y * c g := fun g => by
     rw [hT, Subgroup.mem_comap, hS, Subgroup.mem_centralizer_singleton_iff, hy]
+    exact Iff.rfl
   have hkerT : c.ker ≤ T := fun g hg => by
     rw [hTmem, MonoidHom.mem_ker.1 hg, one_mul, mul_one]
   have hCT : Subgroup.centralizer ({y} : Set G) ≤ T := fun g hg => by

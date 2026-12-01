@@ -15,7 +15,7 @@ noncomputable section
 private lemma orientEquiv_mul_self (t : ℕ) (e : V t) :
     orientEquiv t e * orientEquiv t e = 1 := by
   ext w k
-  simp only [LinearEquiv.mul_apply, orientEquiv, LinearEquiv.piCongrRight_apply]
+  simp only [mul_apply_eq_comp, orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
 private lemma orient_coeff_of_ne_zero {x : F} (h : x ≠ 0) :
@@ -53,7 +53,7 @@ theorem exists_signedPerm_of_mem_signedPermGroup {t : ℕ} {φ : V t ≃ₗ[F] V
     · intro u i
       have hmul : (σ * τ).symm i = τ.symm (σ.symm i) := by
         rw [Equiv.Perm.mul_def, Equiv.symm_trans_apply]
-      rw [LinearEquiv.mul_apply, hx, hy, hmul, mul_assoc]
+      rw [mul_apply_eq_comp, hx, hy, hmul, mul_assoc]
   · rintro x _ ⟨σ, ε, hε, hx⟩
     refine ⟨σ.symm, fun i => ε (σ i), ?_, ?_⟩
     · intro i
@@ -129,7 +129,7 @@ theorem mem_twistedPermGroupOn_of_mem_signedPermGroup {t : ℕ} {e : V t} {φ : 
     apply LinearEquiv.ext
     intro u
     funext i
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hOinv, hOapply, hPapply, hOapply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hOinv, hOapply, hPapply, hOapply]
     by_cases hi : e i = 0
     · have hσi : σ.symm i = i := hfix i hi
       have hεi : ε i = 1 := heps_zero i hi
@@ -165,7 +165,7 @@ theorem mem_twistedPermGroupOn_of_mem_signedPermGroup {t : ℕ} {e : V t} {φ : 
     MonoidHom.mk' (fun τ => LinearEquiv.funCongrLeft F F τ.symm) (by
       intro α β
       ext u i
-      simp [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, LinearEquiv.mul_apply,
+      simp [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, 
         Equiv.Perm.mul_def])
   let H : Equiv.Perm {i : Fin t // e i ≠ 0} →* (V t ≃ₗ[F] V t) :=
     (MulAut.conj (orientEquiv t e)).toMonoidHom.comp (Pmap.comp Equiv.Perm.ofSubtype)

@@ -306,13 +306,15 @@ theorem false_of_fixed_trace [CharP K 2] {b : ℕ} (hb : b = padicValNat 3 (Nat.
       intro h
       have := (Nat.dvd_sub_iff_right (by omega) h).2 h3dvd
       omega
-    have hlte := padicValNat.pow_sub_pow (p := 3) (by decide) hlt (by simpa using h3dvd) h3ndvd
+    have hlte := Nat.multiplicity_pow_sub_pow (p := 3) (by decide) hlt (by simpa using h3dvd) h3ndvd
       (n := 3) (by norm_num)
     rw [← hq] at hlte
-    have hle : b ≤ padicValNat 3 (N ^ 2 - 1) :=
-      (padicValNat_dvd_iff_le (by omega)).1 hdvd
-    have h33 : padicValNat 3 3 = 1 := by simp
-    rw [h33, ← hb] at hlte
+    have hle : b ≤ multiplicity 3 (N ^ 2 - 1) :=
+      (multiplicity_dvd_iff_le (p := 3) (by omega)).1 hdvd
+    have h33 : multiplicity 3 3 = 1 := by simp
+    have hb' : b = multiplicity 3 (Nat.card K ^ 2 - 1) := by rw [hb, Nat.padicValNat_def]
+    rw [h33] at hlte
+    rw [hb'] at hle
     omega
 
 end Field

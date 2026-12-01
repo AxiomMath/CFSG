@@ -88,14 +88,14 @@ theorem rho_ext {u v : S.V} (h : ((Baer.ofB u : Q) : G) = (Baer.ofB v : Q)) : u 
 theorem rho_mul (t₁ t₂ : T) : S.rho (t₁ * t₂) = S.rho t₁ * S.rho t₂ := by
   ext v
   apply S.rho_ext
-  rw [Module.End.mul_apply, coe_ofB_rho, coe_ofB_rho, coe_ofB_rho, Subgroup.coe_mul]
+  rw [mul_apply_eq_comp, coe_ofB_rho, coe_ofB_rho, coe_ofB_rho, Subgroup.coe_mul]
   simp only [mul_inv_rev]
   group
 
 theorem rho_one : S.rho 1 = 1 := by
   ext v
   apply S.rho_ext
-  rw [coe_ofB_rho, Module.End.one_apply]
+  rw [coe_ofB_rho, one_apply_eq_self]
   simp
 
 @[expose] def rhoHom : T →* Module.End (ZMod p) S.V where
@@ -136,7 +136,7 @@ theorem w_ne_one : (S.w : G) ≠ 1 := (Classical.choose_spec S.exists_w).2
 
 theorem ker_rho_w : LinearMap.ker (S.rho S.w - 1) = S.Zs := by
   ext v
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, mem_Zs]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, mem_Zs]
   constructor
   · intro h
     have h' : (S.w : G) * (Baer.ofB v : Q) * (S.w : G)⁻¹ = (Baer.ofB v : Q) := by

@@ -63,7 +63,7 @@ theorem centOK_of_perfect {Ω : Subgroup ↥(unitarySU p f F 3)} (hperf : Group.
     exact scalar_injective_GL3 h4
   let cf : ↥Ω →* Fˣ := MonoidHom.mk' (fun x => c (x : ↥(unitarySU p f F 3)))
     (fun x y => hmul x x.2 y y.2)
-  have hker : commutator ↥Ω ≤ cf.ker := Abelianization.commutator_subset_ker cf
+  have hker : commutator ↥Ω ≤ cf.ker := Group.Abelianization.commutator_le_ker cf
   rw [hperf.commutator_eq_top] at hker
   have h1 : cf ⟨g, hg⟩ = 1 := hker (Subgroup.mem_top _)
   have hcg : c g = 1 := h1

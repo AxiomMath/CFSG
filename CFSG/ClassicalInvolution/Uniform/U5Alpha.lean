@@ -37,7 +37,7 @@ theorem alphaOf_eq_bot_of_generation (H : Subgroup G) [H.Normal]
       rw [this]
       exact (oddCoreIn _).mul_mem hn' h1
     have h3 : n * h * n⁻¹ * h⁻¹ ∈ H :=
-      H.mul_mem (Subgroup.Normal.conj_mem inferInstance h hh.2 n) (H.inv_mem hh.2)
+      H.mul_mem (Subgroup.Normal.conj_mem h hh.2 n) (H.inv_mem hh.2)
     have h4 : n * h * n⁻¹ * h⁻¹ ∈ oddCoreOf (Subgroup.centralizer ({a} : Set G)) ⊓ H := ⟨h2, h3⟩
     rw [hN a ha ha1, Subgroup.mem_bot] at h4
     calc n * h = (n * h * n⁻¹ * h⁻¹) * (h * n) := by group
@@ -79,7 +79,7 @@ theorem alphaOf_eq_bot_of_generation (H : Subgroup G) [H.Normal]
     rw [Subgroup.mem_centralizer_iff] at hn ⊢
     intro h hh
     have hh' : g⁻¹ * h * g ∈ H := by
-      simpa using Subgroup.Normal.conj_mem inferInstance h hh g⁻¹
+      simpa using Subgroup.Normal.conj_mem h hh g⁻¹
     have := hn _ hh'
     calc h * (g * n * g⁻¹) = g * ((g⁻¹ * h * g) * n) * g⁻¹ := by group
       _ = g * (n * (g⁻¹ * h * g)) * g⁻¹ := by rw [this]

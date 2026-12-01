@@ -46,7 +46,7 @@ theorem inf_centralizer_le_zpowers_of_pair
   have hC2 : IsPGroup 2 C := hQ2.to_le hCQ'
   have hCN : C ≤ normalizer (M : Set X) := fun y hy => hHN (hQK (hCQ' hy)).1
   have hyC : ∀ y : X, y ∈ C ↔ y ∈ Q ∧ y * s = s * y := fun y => by
-    rw [hCdef, mem_inf, mem_centralizer_singleton_iff]
+    rw [hCdef, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   have hsNC : s ∈ normalizer (C : Set X) :=
     Subgroup.centralizer_le_normalizer (C : Set X)
       (mem_centralizer_iff.mpr fun y hy => ((hyC y).mp hy).2)

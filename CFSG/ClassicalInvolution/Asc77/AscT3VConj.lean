@@ -83,7 +83,7 @@ theorem Std20.v_W_gen (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
   have hcyc : IsCyclic ↥(J ⊓ W) := by
     obtain ⟨-, -, -, hc, -⟩ := hJWU
     exact hc
-  obtain ⟨v₀, hv₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (J ⊓ W)).mp hcyc
+  obtain ⟨v₀, hv₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (J ⊓ W)).mp hcyc
   have hcR1 := Sec7.natCard_eq_two_mul_of_mem_USet d.branch.odd d.hyp hKWU d.late_mem_K d.hR
   have hcR2 := Sec7.natCard_eq_two_mul_of_mem_USet d.branch.odd d.hyp hJWU d.late_mem_K d.hR
   have hcK : Nat.card ↥(K ⊓ W) = 2 ^ (k + 1) := by rw [← hu, Nat.card_zpowers, huo]

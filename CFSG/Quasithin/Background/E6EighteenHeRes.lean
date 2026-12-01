@@ -49,7 +49,7 @@ theorem exists_lift_comm_of_perfect (r : ↥(Subgroup.normalizer (L : Set Y)))
             = (b : ↥L)⁻¹ * ((a : ↥L)⁻¹ * conjL L r a) * conjL L r b := by group
           _ = ((a : ↥L)⁻¹ * conjL L r a) * (b : ↥L)⁻¹ * conjL L r b := by rw [hz]
           _ = ((a : ↥L)⁻¹ * conjL L r a) * ((b : ↥L)⁻¹ * conjL L r b) := by group }
-  have hker : commutator ↥D₀ ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥D₀ ≤ f.ker := Group.Abelianization.commutator_le_ker f
   set F : Subgroup ↥L := (Subgroup.centralizer ({(r : Y)} : Set Y)).comap L.subtype with hF
   have hDF : ⁅D₀, D₀⁆ ≤ F := by
     rw [Subgroup.commutator_le]
@@ -89,12 +89,12 @@ theorem le_centralizer_of_perfect_of_card_le_four' {G : Type} [Group G] [Finite 
   set H := X'.map ρ with hHdef
   have hH : ⁅H, H⁆ = H := by rw [hHdef, ← Subgroup.map_commutator, hX']
   obtain ⟨n, hn⟩ := (Equiv.Perm.isSolvable (α := Z) hZ).solvable
-  have hle : ∀ k, H ≤ derivedSeries (Equiv.Perm Z) k := by
+  have hle : ∀ k, H ≤ Subgroup.derivedSeries (Equiv.Perm Z) k := by
     intro k
     induction k with
     | zero => exact le_top
     | succ k ih =>
-      rw [derivedSeries_succ, ← hH]
+      rw [Subgroup.derivedSeries_succ, ← hH]
       exact Subgroup.commutator_mono ih ih
   have hbot : H = ⊥ := eq_bot_iff.2 (hn ▸ hle n)
   intro x hx

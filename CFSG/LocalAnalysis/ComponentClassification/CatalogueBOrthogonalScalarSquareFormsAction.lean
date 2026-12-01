@@ -17,7 +17,7 @@ theorem operator_square_apply (T : Module.End K V) (d : K)
     T (T x) = d • x := by
   have h := congrArg (fun L : Module.End K V => L x) hsquare
   change (T ^ 2) x = d • x at h
-  simpa only [pow_two, Module.End.mul_apply] using h
+  simpa only [pow_two, mul_apply_eq_comp] using h
 
 @[expose] def centralizerEvaluationEquiv (T : Module.End K V) (g : operatorCentralizer T) :
     letI := evaluationModule T

@@ -115,8 +115,8 @@ theorem exists_conj_pair (hQ : (polarBilin Q).Nondegenerate)
     rw [hΩ, ← hrange] at hgr
     obtain ⟨u, hu⟩ := hgr
     refine ⟨u, ?_, ?_⟩
-    · rw [hu, LinearEquiv.mul_apply, hrv_fix e₁ hv₁, hg₁]
-    · rw [hu, LinearEquiv.mul_apply, hrv_fix e₂ hv₂, hg₂]
+    · rw [hu, mul_apply_eq_comp, hrv_fix e₁ hv₁, hg₁]
+    · rw [hu, mul_apply_eq_comp, hrv_fix e₂ hv₂, hg₂]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 theorem eichler_commute_of_fix {h : V ≃ₗ[K] V} (hh : h ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -137,7 +137,7 @@ theorem eichler_ne_one (hQ : (polarBilin Q).Nondegenerate) {u w : V} (hu : Q u =
   apply hu0
   refine eq_zero_of_polar_eq_zero hQ fun x => ?_
   have h2 := LinearEquiv.congr_fun h1 x
-  rw [eichler_apply hu huw, hw, zero_mul, add_zero, LinearEquiv.coe_one, id_eq] at h2
+  rw [eichler_apply hu huw, hw, zero_mul, add_zero, FunLike.coe_one_eq_id, id_eq] at h2
   have h3 : polar Q x u • w + (-polar Q x w) • u = 0 := by
     rw [neg_smul, ← sub_eq_add_neg]
     rw [add_sub_assoc] at h2
@@ -216,7 +216,7 @@ theorem exists_component_fixPart (hQ : (polarBilin Q).Nondegenerate) {U : Type} 
       exact Subgroup.mem_centralizer_singleton_iff.mp hu
     · rintro ⟨u, hu, rfl⟩
       refine ⟨⟨u, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hu]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hu).map ψ
   have hLy : L.comap σ ≤ Subgroup.centralizer {y} := by
     intro l hl
     refine Subgroup.mem_centralizer_singleton_iff.mpr (hσ ?_)

@@ -353,8 +353,8 @@ theorem conj_ox₁_ox₃ (s c : K) :
   refine conj_eq_of_comm_right h ?_
   rw [qE_ox₄, qE_P, qE_H, qE_ox₃, qE_mul σ hσ3, qE_mul σ hσ3, qE_mul σ hσ3]
   refine qE_congr σ ?_ ?_ ?_ ?_ ?_ <;>
-    (simp only [bF, e5F, e6F, tr, map_mul, map_add, map_zero, h3, mul_zero, add_zero,
-      zero_add]; try ring2)
+    simp only [bF, e5F, e6F, tr, map_mul, map_add, map_zero, h3, mul_zero, add_zero,
+      zero_add]; ring2
 
 include hσ3 in
 theorem conj_ox₁_ox₄ (s d : K) :

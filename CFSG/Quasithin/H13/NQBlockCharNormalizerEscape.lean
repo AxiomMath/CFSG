@@ -194,7 +194,7 @@ theorem pCore_sup_subgroupOf_map {H X T : Subgroup G} (hXH : X â‰¤ H) (hTH : T â
   unfold CFSG.Open.pCoreOf at h1
   rw [h1, Subgroup.map_sup, map_subgroupOf_eq_of_le hXH, map_subgroupOf_eq_of_le hTH]
   unfold CFSG.Open.pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem char_normalizer_residual_in_G {T H L : Subgroup G}
     (hT : CFSG.Open.quasithinIsSylowTwo T)

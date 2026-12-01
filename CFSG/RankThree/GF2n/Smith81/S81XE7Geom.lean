@@ -51,10 +51,10 @@ theorem rootRad7_eq : rootRad7 K = (UA K a7).map (ιV K) := by
     exact ⟨γ, (mem_Phi.1 hγ).1, (mem_Phi.1 hγ).2, c, rfl⟩
 
 theorem endoE_inv_endoE (g : Gp K) (x : V K) : endoE g⁻¹ (endoE g x) = x := by
-  rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
 
 theorem endoE_endoE_inv (g : Gp K) (x : V K) : endoE g (endoE g⁻¹ x) = x := by
-  rw [← Module.End.mul_apply, e7Data_valid.endo_mul_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, e7Data_valid.endo_mul_inv, one_apply_eq_self]
 
 variable [CharP K 2]
 

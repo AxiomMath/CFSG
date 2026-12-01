@@ -174,7 +174,7 @@ private theorem zsix_pair_acbca (hp : p ≠ 2) {ua ub uc us : U}
   have heq := mul_eq_one_of_orderOf_eq_three hp hs hc3 hs3a
   have h1fac : φs ((reflection ha * reflection hc) ub)
       = φs ub - φa ub * φs ua - φc ub * φs uc := by
-    rw [LinearEquiv.mul_apply, Module.reflection_apply, Module.reflection_apply]
+    rw [mul_apply_eq_comp, Module.reflection_apply, Module.reflection_apply]
     simp only [map_sub, map_smul, smul_eq_mul, hac0]
     ring
   have h2fac : (φb ∘ₗ ((reflection ha * reflection hc).symm : U →ₗ[ZMod p] U)) us

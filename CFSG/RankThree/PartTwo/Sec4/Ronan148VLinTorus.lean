@@ -120,8 +120,7 @@ theorem map_mem_torusSL {m : ℕ} (ρ : F ≃+* F) {g : SpecialLinearGroup (Fin 
   refine ⟨Units.map (ρ : F →* F) a, Units.map (ρ : F →* F) b, Units.map (ρ : F →* F) e,
     by rw [← map_pow, ha, map_one], by rw [← map_pow, hb, map_one],
     by rw [← map_pow, he, map_one], ?_⟩
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hge,
-    diagonal_map (map_zero _)]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, hge, diagonal_map (map_zero _)]
   congr 1
   funext i
   fin_cases i <;> rfl
@@ -214,7 +213,7 @@ theorem coe_theta_diag (k : ℕ) (w₀ w₁ w₂ : Fˣ) (ρ : F ≃+* F) {X : Sp
       Matrix (Fin 3) (Fin 3) F) = ((diagUnits (Units.map (ρ : F →* F) a)
         (Units.map (ρ : F →* F) b) (Units.map (ρ : F →* F) e) : GL (Fin 3) F) :
           Matrix (Fin 3) (Fin 3) F) := by
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hX,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, hX,
       diagonal_map (map_zero _), coe_diagUnits]
     congr 1
     funext i

@@ -95,7 +95,7 @@ theorem mapsTo_isotypic (ρ : Representation ℂ G W) (N : Subgroup G) (χ : N �
   intro v hv
   rw [mem_isotypic_iff] at hv ⊢
   intro n
-  rw [← Module.End.mul_apply, ← map_mul, ← hg n n.2, map_mul, Module.End.mul_apply, hv n,
+  rw [← mul_apply_eq_comp, ← map_mul, ← hg n n.2, map_mul, mul_apply_eq_comp, hv n,
     map_smul]
 
 theorem trace_restrict_isotypic [FiniteDimensional ℂ W] (ρ : Representation ℂ G W)
@@ -203,7 +203,7 @@ theorem principal_multiplicity_ge {H W : Type} [Group H] [Finite H] [AddCommGrou
     rw [Module.End.pow_restrict]
     ext v
     change (ρ t ^ orderOf t) (v : W) = v
-    rw [← map_pow, pow_orderOf_eq_one, map_one, Module.End.one_apply]
+    rw [← map_pow, pow_orderOf_eq_one, map_one, one_apply_eq_self]
 
 theorem exists_conj_blocksIrr {A : Type} [Group A] [Finite A] (μ : BlocksIrr A) :
     ∃ μbar : BlocksIrr A, ∀ a, (μbar : A → ℂ) a = star ((μ : A → ℂ) a) := by

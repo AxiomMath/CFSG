@@ -17,8 +17,8 @@ private theorem factorization_card_GL_four_two :
   rw [card_GL_four_two, Nat.factorization_def _ Nat.prime_two]
   have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num), add_zero]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem inf_stabSub_V1n_eq_inf_Lg {T : Subgroup (MulAut (PairN 4))}
     (hT : IsSylowIn 2 T (Mg 4)) : T ⊓ stabSub (V1n 4) = T ⊓ Lg 4 := by

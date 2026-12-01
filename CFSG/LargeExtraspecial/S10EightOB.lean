@@ -100,7 +100,7 @@ theorem conj_not_mem_Vt (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {F : Fram
       calc y * S.ρ kd = y * S.ρ kd * y⁻¹ * y := by group
         _ = S.ρ kd * S.ρ kd * y := by rw [hinv, hdd]
     have h2 := congrArg (fun x : S.O => (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) h1
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using h2
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using h2
   obtain ⟨-, hdim⟩ := half_dim ((S.ρ kd : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap
     (y : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap hD3 hT2 hTD (Vt S g t ⊓ Vt S g τ)
     (fun v hv => hinvU _ hdYb v hv) (fun v hv => hinvU _ hyY v hv)
@@ -131,7 +131,7 @@ theorem conj_not_mem_Vt (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {F : Fram
       simp only [inv_apply_apply_O, map_add, map_smul] at h1
       rw [h1, hfixk]
       congr 2
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp]
       rw [fix_cl_of_mem_normalizer X.H hkN]
     have heV : e = a • aV X.ht + b • resV X.haQ t ⟨_, hd'R⟩ (aV X.ht) := by
       apply Subtype.ext

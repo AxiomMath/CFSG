@@ -515,7 +515,7 @@ theorem radThree_mul_coe {r r' : SpecialLinearGroup (Fin (5 + 1)) F}
       rintro rfl
       exact hle le_rfl
     rw [level_three_eq, level_three_eq] at hle
-    rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply, Finset.sum_eq_add i j hij,
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Finset.sum_eq_add i j hij,
       one_apply_ne hij]
     · rw [hr i i le_rfl, hr' j j le_rfl, one_apply_eq, one_apply_eq, one_mul, mul_one]
       ring
@@ -833,7 +833,8 @@ theorem ordProj_two_card_of_isPGroup {Y : Type*} [Group Y] [Finite Y] (hY : IsPG
 omit [CharP F 2] in
 theorem ordProj_two_card_SL {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 1 ≤ f) (d : ℕ) [NeZero d] :
     ordProj[2] (Nat.card (SpecialLinearGroup (Fin d) F)) = 2 ^ (f * (d * (d - 1) / 2)) := by
-  rw [Nat.factorization_def _ Nat.prime_two, SLRest.padicValNat_two_card_SL hF hf d]
+  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def,
+    SLRest.padicValNat_two_card_SL hF hf d]
 
 theorem ordProj_card_core_three_ge {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 1 ≤ f) :
     2 ^ (12 * f) ≤ ordProj[2] (Nat.card (placeThree.core F)) := by

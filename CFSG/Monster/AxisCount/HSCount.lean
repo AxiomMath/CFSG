@@ -72,9 +72,9 @@ theorem mem_Cgen_of_E1 {σ c : SpaceB ≃ₗ[ℚ] SpaceB} (hσ : σ ∈ Gmat) (h
     calc c⁻¹ aStar = c⁻¹ (c aStar) := by rw [hc₁]
       _ = aStar := by simp
   have h1 : (c⁻¹ * σ) aStar = aStar := by
-    rw [LinearEquiv.mul_apply, hσ₁, hc₁']
+    rw [mul_apply_eq_comp, hσ₁, hc₁']
   have h2 : (c⁻¹ * σ) aStarMinus = aStarMinus := by
-    rw [LinearEquiv.mul_apply, h]
+    rw [mul_apply_eq_comp, h]
     simp
   have h3 : c⁻¹ * σ ∈ Jstar :=
     mem_Jstar_of_fix_of_fix (Gmat.mul_mem (Gmat.inv_mem hcG) hσ) h1 h2

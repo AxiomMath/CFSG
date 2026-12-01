@@ -33,7 +33,7 @@ theorem twenty_le_finrank_of_faithful {V : Type} [AddCommGroup V] [Module (ZMod 
     have h := levWord_conj w a
     rw [mul_inv_eq_iff_eq_mul] at h
     show φ (thetaBar (sw w a)) (φ (levWord w) v) = φ (levWord w) (φ (thetaBar a) v)
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← h, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← h, map_mul, mul_apply_eq_comp]
   have h := LemmaW.two_mul_le_finrank ρ pow_three_eq_one_gen hfaith (fun w => φ (levWord w)) sw
     hβ (m := 10) ten_le_ncard_orbit
   omega
@@ -64,7 +64,7 @@ theorem theta_projP {θ : V ≃ₗ[ZMod 2] V} (h3 : θ ^ 3 = 1) (v : V) :
     θ (projP θ v) = projP θ v := by
   have h3v : θ (θ (θ v)) = v := by
     have := congrArg (fun g : V ≃ₗ[ZMod 2] V => g v) h3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   rw [projP_apply, map_add, map_add, h3v]
   abel
 
@@ -81,7 +81,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem projP_comm {θ e : V ≃ₗ[ZMod 2] V} (h : e * θ = θ * e) (v : V) :
     e (projP θ v) = projP θ (e v) := by
   have h1 : ∀ w, e (θ w) = θ (e w) := fun w => by
-    rw [← LinearEquiv.mul_apply, h, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, h, mul_apply_eq_comp]
   rw [projP_apply, projP_apply, map_add, map_add, h1, h1]
 
 theorem fixedPointFree_of_center {E : Type*} [Group E] (ι : E →* (V ≃ₗ[ZMod 2] V))
@@ -100,7 +100,7 @@ theorem fixedPointFree_of_center {E : Type*} [Group E] (ι : E →* (V ≃ₗ[ZM
   have hcommP : ∀ (e : E) (w : V), ι e (P w) = P (ι e w) := fun e w =>
     projP_comm (by rw [← map_mul, hθc e, map_mul]) w
   have hinvapp : ∀ (e : E) (w : V), ι e (ι e⁻¹ w) = w := fun e w => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hfixC : ∀ w ∈ C, ι θ w = w := by
     intro w hw
@@ -135,12 +135,12 @@ theorem fixedPointFree_of_center {E : Type*} [Group E] (ι : E →* (V ≃ₗ[ZM
     { toFun := fun e => (ι e).ofSubmodules C C (hEC e)
       map_one' := LinearEquiv.ext fun x => Subtype.ext (by simp)
       map_mul' := fun a b => LinearEquiv.ext fun x => Subtype.ext (by
-        simp [LinearEquiv.mul_apply]) }
+        simp [mul_apply_eq_comp]) }
   let ρD : E →* (D ≃ₗ[ZMod 2] D) :=
     { toFun := fun e => (ι e).ofSubmodules D D (hED e)
       map_one' := LinearEquiv.ext fun x => Subtype.ext (by simp)
       map_mul' := fun a b => LinearEquiv.ext fun x => Subtype.ext (by
-        simp [LinearEquiv.mul_apply]) }
+        simp [mul_apply_eq_comp]) }
   have hθN : θ ∈ ρC.ker := by
     rw [MonoidHom.mem_ker]
     exact LinearEquiv.ext fun x => Subtype.ext (hfixC x x.2)

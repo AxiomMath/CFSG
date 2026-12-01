@@ -167,7 +167,7 @@ theorem not_comm_of_isQuasisimple {X : Type*} [Group X] {K : Subgroup X}
     have hb : b ∈ (⊥ : Subgroup K) := h1 ▸ Subgroup.mem_top b
     rw [Subgroup.mem_bot] at ha hb
     rw [ha, hb]
-  have hq : Subsingleton (K ⧸ Subgroup.center K) := inferInstance
+  have hq : Subsingleton (K ⧸ Subgroup.center K) := Quot.Subsingleton
   exact (IsSimpleGroup.toNontrivial (G := K ⧸ Subgroup.center K)).exists_pair_ne.elim
     fun a ha => ha.elim fun b hab => hab (Subsingleton.elim a b)
 

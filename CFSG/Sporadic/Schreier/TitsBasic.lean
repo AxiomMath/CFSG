@@ -85,7 +85,7 @@ variable {G H : Type*} [Group G] [Group H]
   if j < k then start j
   else wordIn j (fun h => if h < j then strongOf k start W h else 1) (W.getD (j - k) [])
 termination_by j
-decreasing_by all_goals omega
+decreasing_by omega
 
 theorem strongOf_of_lt {k : ℕ} {start : ℕ → G} {W : List (List ℤ)} {j : ℕ} (hj : j < k) :
     strongOf k start W j = start j := by
@@ -102,7 +102,7 @@ theorem map_strongOf (f : G →* H) (k : ℕ) (start : ℕ → G) (W : List (Lis
     ∀ j, f (strongOf k start W j) = strongOf k (f ∘ start) W j := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     by_cases hj : j < k
     · rw [strongOf_of_lt hj, strongOf_of_lt hj]
       rfl
@@ -113,7 +113,7 @@ theorem strongOf_mem {k : ℕ} {start : ℕ → G} {W : List (List ℤ)} {K : Su
     (h : ∀ i < k, start i ∈ K) : ∀ j, strongOf k start W j ∈ K := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     by_cases hj : j < k
     · rw [strongOf_of_lt hj]
       exact h j hj
@@ -158,7 +158,7 @@ theorem strongOf_congr {k : ℕ} {s s' : ℕ → M} (h : ∀ i < k, s i = s' i) 
     ∀ j, strongOf k s W j = strongOf k s' W j := by
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     by_cases hj : j < k
     · rw [strongOf_of_lt hj, strongOf_of_lt hj, h j hj]
     · rw [strongOf_of_le (by omega), strongOf_of_le (by omega)]
@@ -260,7 +260,7 @@ theorem rep_of_strongOK {k : ℕ} {start S : Array (Array ℕ)} {W : List (List 
   obtain ⟨⟨⟨hsz, hinv⟩, hstart⟩, hword⟩ := h
   intro j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     intro hj
     by_cases hjk : j < k
     · rw [strongOf_of_lt hjk]

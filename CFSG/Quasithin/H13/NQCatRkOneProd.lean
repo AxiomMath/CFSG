@@ -252,9 +252,9 @@ theorem product_sylow (X : ι → Subgroup A)
       intro x hx
       rw [Subgroup.mem_bot]
       funext j
-      have h1 : x j ∈ derivedSeries _ (Finset.univ.sup m) :=
-        map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom _ j) _ ⟨x, hx, rfl⟩
-      have h2 := derivedSeries_antitone _ (Finset.le_sup (f := m) (Finset.mem_univ j)) h1
+      have h1 : x j ∈ Subgroup.derivedSeries _ (Finset.univ.sup m) :=
+        Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom _ j) _ ⟨x, hx, rfl⟩
+      have h2 := Subgroup.derivedSeries_antitone _ (Finset.le_sup (f := m) (Finset.mem_univ j)) h1
       rw [hm j] at h2
       exact Subgroup.mem_bot.1 h2
     exact Group.isSolvable_of_isSolvable_injective hψ

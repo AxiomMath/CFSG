@@ -84,7 +84,7 @@ lemma finrank_ker_sub_one_add_one_eq_of_natCard_fixed {n : Type*} [Fintype n] [D
       Nat.card {f : n → ZMod p // M *ᵥ f = f} := by
     apply Nat.card_congr
     exact Equiv.subtypeEquivRight (fun f => by
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
         Matrix.mulVecLin_apply, sub_eq_zero])
   have h1 : p ^ finrank (ZMod p) (LinearMap.ker (M.mulVecLin - 1)) =
       Nat.card (LinearMap.ker (M.mulVecLin - 1)) := by

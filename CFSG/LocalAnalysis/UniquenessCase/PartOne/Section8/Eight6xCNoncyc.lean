@@ -123,14 +123,15 @@ private theorem k1471n2_map_eq {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y'
   constructor
   · rintro ⟨y, ⟨hyS, hyc⟩, rfl⟩
     refine ⟨⟨y, hyS, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have h := Subgroup.mem_centralizer_singleton_iff.1 hyc
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, h]
+    have h := (Subgroup.mem_centralizer_singleton_iff.1 hyc).eq
+    show e y * e q = e q * e y
+    simpa only [map_mul] using congrArg e h
   · rintro ⟨⟨y, hyS, rfl⟩, hxc⟩
     refine ⟨y, ⟨hyS, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
-    have h := Subgroup.mem_centralizer_singleton_iff.1 hxc
+    have h := (Subgroup.mem_centralizer_singleton_iff.1 hxc).eq
     apply e.injective
-    simpa only [map_mul, MulEquiv.coe_toMonoidHom] using h
+    rw [map_mul, map_mul]
+    exact h
 
 theorem sylowNoncyclicCentralizers_of_mulEquiv
     {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite Y'] (e : Y ≃* Y')

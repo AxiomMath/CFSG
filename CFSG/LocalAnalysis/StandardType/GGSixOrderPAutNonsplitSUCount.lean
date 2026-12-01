@@ -19,7 +19,7 @@ theorem pow_mem_of_inv {y : ↥(unitarySU 2 f K n)} {W : Submodule K (Fin n → 
   | zero => intro w hw; rw [pow_zero, lin_one]; exact hw
   | succ k ih =>
     intro w hw
-    rw [pow_succ, lin_mul, Module.End.mul_apply]
+    rw [pow_succ, lin_mul, mul_apply_eq_comp]
     exact ih _ (hWy w hw)
 
 theorem mod_eq_of_eqOn (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
@@ -36,7 +36,7 @@ theorem mod_eq_of_eqOn (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
   have hfix : ∀ u ∈ U, lin (y ^ (a + (p - 1) * b)) u = u := by
     intro u hu
     have hu' : lin (y ^ ((p - 1) * b)) u ∈ U := pow_mem_of_inv hUy _ u hu
-    rw [pow_add, lin_mul, Module.End.mul_apply, hab _ hu', ← Module.End.mul_apply, ← lin_mul,
+    rw [pow_add, lin_mul, mul_apply_eq_comp, hab _ hu', ← mul_apply_eq_comp, ← lin_mul,
       ← pow_add, hpb, pow_mul, hA.pow y hy, one_pow, lin_one]
     rfl
   have hdvd : p ∣ a + (p - 1) * b := by
@@ -125,8 +125,8 @@ theorem card_eq_pow_of_terminal [Finite K] (h : UnitaryFieldData 2 f K) (hA : Ma
       intro u hu
       have hyk : lin ((y : ↥(unitarySU 2 f K n)) ^ k) u ∈ rng (y : ↥(unitarySU 2 f K n)) :=
         pow_mem_of_inv (hinv y) k u hu
-      rw [pow_succ', lin_mul, Module.End.mul_apply, ih u hu, hbon y _ hyk,
-        ← Module.End.mul_apply, ← lin_mul, ← pow_succ']
+      rw [pow_succ', lin_mul, mul_apply_eq_comp, ih u hu, hbon y _ hyk,
+        ← mul_apply_eq_comp, ← lin_mul, ← pow_succ']
   have hsub : ∀ y y' : S, y ≠ y' → ∀ u ∈ rng (y' : ↥(unitarySU 2 f K n)),
       u ∈ (rng (y : ↥(unitarySU 2 f K n))).orthogonalBilin (stdHermForm h n) := by
     intro y y' hyy' u hu
@@ -148,7 +148,7 @@ theorem card_eq_pow_of_terminal [Finite K] (h : UnitaryFieldData 2 f K) (hA : Ma
         ↥(unitarySU 2 f K n)) u = u := hrest u hu
     simp only [hΦ]
     rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ y), Subgroup.coe_mul, lin_mul,
-      Module.End.mul_apply, hrest', SubgroupClass.coe_pow, hbpow y _ u hu]
+      mul_apply_eq_comp, hrest', SubgroupClass.coe_pow, hbpow y _ u hu]
   have hinj : Function.Injective Φ := by
     intro s s' hss'
     funext y
@@ -176,10 +176,10 @@ theorem card_eq_pow_of_terminal [Finite K] (h : UnitaryFieldData 2 f K) (hA : Ma
       refine iSup₂_le fun z hz => ?_
       intro u hu
       have h1 : lin g⁻¹ (lin g u) = u := by
-        rw [← Module.End.mul_apply, ← lin_mul, inv_mul_cancel, lin_one]
+        rw [← mul_apply_eq_comp, ← lin_mul, inv_mul_cancel, lin_one]
         rfl
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, lin_mul, Module.End.mul_apply,
-        ← hag ⟨z, hz⟩ u hu, h1, Module.End.one_apply, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, lin_mul, mul_apply_eq_comp,
+        ← hag ⟨z, hz⟩ u hu, h1, one_apply_eq_self, sub_self]
     have hc1 : g⁻¹ * (c : ↥(unitarySU 2 f K n)) = 1 :=
       hterm _ (A.mul_mem (A.inv_mem hgA) c.2) fun v hv => sub_eq_zero.mp (hle hv)
     exact inv_mul_eq_one.mp hc1

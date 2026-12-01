@@ -62,7 +62,7 @@ theorem exists_scalarDisplacement (A : GL ι K) (B : projectiveCentralizerLift A
     ∃ c : Kˣ, A * B.val * GeneralLinearGroup.scalar ι c = B.val * A := by
   apply ProjGenLinGroup.mk_eq_mk_iff.mp
   simpa only [map_mul] using
-    (Subgroup.mem_centralizer_singleton_iff.mp B.property).symm
+    Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp B.property).symm
 
 @[expose] def scalarDisplacement (A : GL ι K) (B : projectiveCentralizerLift A) : Kˣ :=
   (exists_scalarDisplacement A B).choose
@@ -185,7 +185,7 @@ theorem projectiveScalarCharacter_projection [Nonempty ι] (A : GL ι K) (B : pr
 @[expose] def ordinaryCentralizerProjection (A : GL ι K) :
     Subgroup.centralizer {A} →* Subgroup.centralizer {ProjGenLinGroup.mk A} where
   toFun B := ⟨ProjGenLinGroup.mk B.val, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul] using congrArg ProjGenLinGroup.mk
+    simpa only [map_mul, commute_iff_eq] using congrArg ProjGenLinGroup.mk
       (Subgroup.mem_centralizer_singleton_iff.mp B.property))⟩
   map_one' := rfl
   map_mul' _ _ := rfl

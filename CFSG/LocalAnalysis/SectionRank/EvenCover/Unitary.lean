@@ -30,7 +30,7 @@ open CFSG.LieType.Steinberg CFSG.LieType.CentralExt CFSG.LieType.BorelTits
 
 section Split
 
-variable {F : Type} [Field F] [Finite F] {f : ℕ} [Fact (Nat.Prime 2)] [CharP F 2]
+variable {F : Type} [Field F] [Finite F] {f : ℕ} [CharP F 2]
 
 local notation "σ₀" => unitaryInvolution F 2 f
 

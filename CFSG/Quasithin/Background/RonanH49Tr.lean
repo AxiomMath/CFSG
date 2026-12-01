@@ -219,6 +219,7 @@ theorem trZ_inf_dWd : trZ ⊓ Subgroup.zpowers dWd = ⊥ := by
 
 theorem rk_trZ : rk ↥trZ = 8 := by
   unfold rk
-  rw [card_trZ_tr, show (256 : ℕ) = 2 ^ 8 by norm_num, padicValNat.prime_pow]
+  rw [card_trZ_tr, show (256 : ℕ) = 2 ^ 8 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.RonanH49

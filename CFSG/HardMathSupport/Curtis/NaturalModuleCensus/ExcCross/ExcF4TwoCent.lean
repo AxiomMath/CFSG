@@ -530,7 +530,7 @@ theorem bdTw_torus
   have hle : (ιT Fr hFr w0 hw0).range ≤ Subgroup.centralizer
       ({ιT Fr hFr w0 hw0 t} : Set (NFix (canonicalRep (coxeterSystem Tag.F4) L w0) Fr)) := by
     rintro _ ⟨u, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mul_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, mul_comm]
   have hcard : Nat.card (ιT Fr hFr w0 hw0).range = (Nat.card F + 1) ^ 4 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective (ιT_injective Fr hFr w0 hw0)).toEquiv,
       Nat.card_pi]

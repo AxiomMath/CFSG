@@ -95,12 +95,12 @@ theorem le_sup_centralizer_of_isPerfect {K J : Subgroup Y} [K.Normal] (hJ : Grou
   let f : Y →* Outer K := (QuotientGroup.mk' (inner K)).comp MulAut.conjNormal
   obtain ⟨n, hn⟩ := hout.solvable
   have h1 : f j = 1 := by
-    have hmem : (⟨j, hj⟩ : J) ∈ derivedSeries J n := by
+    have hmem : (⟨j, hj⟩ : J) ∈ Subgroup.derivedSeries J n := by
       rw [Group.IsPerfect.derivedSeries_eq_top]
       exact Subgroup.mem_top _
-    have h2 := map_derivedSeries_le_derivedSeries (f.comp J.subtype) n ⟨_, hmem, rfl⟩
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries (f.comp J.subtype) n ⟨_, hmem, rfl⟩
     rwa [hn, Subgroup.mem_bot] at h2
-  have h1' : (MulAut.conjNormal j : MulAut K) ∈ inner K := (QuotientGroup.eq_one_iff _).mp h1
+  have h1' : (MulAut.conjNormal j : MulAut K) ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner K := (QuotientGroup.eq_one_iff _).mp h1
   obtain ⟨k, hk⟩ := h1'
   have e : j = (k : Y) * ((k : Y)⁻¹ * j) := by group
   rw [e]

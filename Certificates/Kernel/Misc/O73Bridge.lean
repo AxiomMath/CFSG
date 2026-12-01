@@ -12,7 +12,7 @@ open CFSG.KC.Misc.O73 CFSG.LieType.Multipliers.O73 CFSG.YGroups CFSG.YGroups.Mod
 
 theorem code_dec (x : Fin 2187) : code (dec x) = x := by
   obtain ⟨x, hx⟩ := x
-  simp only [code, dec, idx, ZMod.val_natCast]
+  simp only [CFSG.LieType.Multipliers.O73.code, dec, idx, ZMod.val_natCast]
   norm_num
   omega
 

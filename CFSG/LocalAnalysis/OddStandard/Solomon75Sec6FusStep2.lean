@@ -2024,7 +2024,7 @@ private theorem s2_eq_of_two
     intro J hJF hJy hc
     have hle : (J.subgroupOf F).map π ≤ C := by
       rintro _ ⟨j, hj, rfl⟩
-      rw [hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext
         (Subgroup.mem_centralizer_singleton_iff.1 (hJy (Subgroup.mem_subgroupOf.1 hj)))

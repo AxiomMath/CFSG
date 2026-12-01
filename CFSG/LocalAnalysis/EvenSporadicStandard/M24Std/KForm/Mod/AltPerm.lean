@@ -45,7 +45,7 @@ private theorem exists_odd_mem_centralizer_perm' {n : ℕ} (π : Perm (Fin n)) (
     push Not at hcon
     exact h1 (Equiv.ext hcon)
   refine ⟨swap x (π x), ?_, Equiv.Perm.sign_swap hx.symm⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_swap_eq_swap_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_swap_eq_swap_mul]
   have hpp : π (π x) = x := by
     have := congrArg (fun f : Perm (Fin n) => f x) h
     simpa using this
@@ -117,7 +117,7 @@ theorem exists_perm_fixedSubgroup_alt {S : Type} [Group S] [Finite S] {n : ℕ} 
       have hs' : sign g = 1 := hs
       refine ⟨⟨θ.symm ⟨g, mem_alternatingGroup.2 hs'⟩, ?_⟩, ?_⟩
       · refine (key (θ.symm ⟨g, mem_alternatingGroup.2 hs'⟩)).2 ?_
-        simpa using (Subgroup.mem_centralizer_singleton_iff.1 hg).symm
+        simpa using (Subgroup.mem_centralizer_singleton_iff.1 hg).symm.eq
       · apply Subtype.ext
         apply Subtype.ext
         simp [f]

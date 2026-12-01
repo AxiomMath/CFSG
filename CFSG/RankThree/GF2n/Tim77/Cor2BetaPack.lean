@@ -272,7 +272,10 @@ theorem cor2Beta_exists_complement {A : Subgroup G} (hTI : IsTI A) (hroot : IsRo
       | inv_right x y hx hy h => exact h.inv_right
     exact ⟨⟨fun x y => Subtype.ext (hcomm x y x.2 y.2)⟩⟩
 
+omit [Finite G] in
 theorem cor2Beta_hasNormalTwoComplement_bot : HasNormalTwoComplement ↥(⊥ : Subgroup G) := by
+  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ (⊥ : Subgroup ↥(⊥ : Subgroup G))) :=
+    inferInstanceAs (Subsingleton (Quotient (QuotientGroup.leftRel (⊥ : Subgroup ↥(⊥ : Subgroup G)))))
   refine ⟨⊥, inferInstance, ?_, inferInstance, fun g => ⟨0, Subsingleton.elim _ _⟩⟩
   rw [Subgroup.card_bot]
   exact odd_one

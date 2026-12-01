@@ -37,8 +37,7 @@ private theorem centralizer_uv_inf_v :
       _ = D.u * D.v * (g * D.v) := by rw [h1, mul_assoc]
       _ = D.u * g := by rw [h2, mul_assoc, D.v_mul_v_mul]
   · rintro ⟨h1, h2⟩
-    refine ⟨?_, h2⟩
-    rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+    exact ⟨h1.mul_right h2, h2⟩
 
 theorem T_eq_map : D.T = (centralizer {D.t} ⊓ centralizer {D.v}).map
     (MulAut.conj D.z⁻¹).toMonoidHom := by

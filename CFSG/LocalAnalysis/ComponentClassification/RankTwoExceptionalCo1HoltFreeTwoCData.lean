@@ -23,7 +23,7 @@ theorem gtOK_validRows {Gs : Array (Array ℕ)} {T : GTree} (h : gtOK Gs T = tru
   exact hp.1
 
 theorem mem_cent_GL {x y : GL24} : x ∈ centralizer ({y} : Set GL24) ↔ x * y = y * x := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
 
 @[expose, irreducible] noncomputable def holtFreePG : GL24 :=
   (strongDagG cG twoCD1 twoCBray twoCD2).getD Data.pIdx.1 1 *

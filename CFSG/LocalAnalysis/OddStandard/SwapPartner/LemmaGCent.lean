@@ -22,7 +22,7 @@ private theorem lGC_iota_tau0_mul_self (_hC : CentData z ι) : ι τ₀ * ι τ�
 
 private theorem lGC_iota_liftS8_mem_centralizer (ι : Perm (Fin 10) →* G) (ρ : Perm (Fin 8)) :
     ι (liftS8 ρ) ∈ centralizer ({ι τ₀} : Set G) := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, liftS8_mul_τ₀]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, liftS8_mul_τ₀]
 
 private theorem lGC_mem_triple_of_comm {α : Type*} [DecidableEq α] {w : Perm α} {a b c : α}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
@@ -657,7 +657,7 @@ theorem Tgrp_le_CEgrp (hC : CentData z ι) {Q : Subgroup (Perm (Fin 10))} (hQ : 
     obtain ⟨q, hq, rfl⟩ := hx
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · rw [mem_centralizer_singleton_iff]; exact (hC.comm q).symm
-    · rw [mem_centralizer_singleton_iff]
+    · rw [mem_centralizer_singleton_iff, commute_iff_eq]
       rw [← map_mul, ← map_mul]
       congr 1
       exact (hQ.τ₀_comm q hq).symm

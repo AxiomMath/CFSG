@@ -58,6 +58,7 @@ public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import Certificates.Kernel.Co2I301.SmallProof
 
 public noncomputable section
 
@@ -170,7 +171,11 @@ private structure SmallFacts : Prop where
 
 section Facts
 
-variable [Fact (smallCheck () = true)]
+/-- The `smallCheck` certificate holds, so the auxiliary facts below need no local instance
+assumption: the `linter.concreteInstances` linter requires an instance of a proposition without
+free variables to be declared globally rather than assumed. -/
+instance SpecAux_smallCheck_fact : Fact (smallCheck () = true) :=
+  ⟨CertificateChecks.KernelCo2I301.small_check⟩
 
 private theorem smallFacts : SmallFacts := by
   have h : smallCheck () = true := Fact.out

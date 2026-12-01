@@ -129,7 +129,7 @@ private lemma pow_apply_of_eigen {f : Module.End k V} {μ : k} {v : V} (hv : f v
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, hv, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 lemma isSemisimple_of_pow_eq_one (hr : (r : k) ≠ 0) {T : V ≃ₗ[k] V} (hT : T ^ r = 1) :
     Module.End.IsSemisimple (T : Module.End k V) := by

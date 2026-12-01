@@ -1556,11 +1556,12 @@ theorem le_of_perfect_of_pow_mem (hp : p.Prime) {J N : Subgroup X} (hJ : ⁅J, J
         Subgroup.map_top_of_surjective _ hs]
     rw [← h1, htopJ, Subgroup.map_top_of_surjective _ hs]
   have : Group.IsNilpotent (↥J ⧸ N') := hQp.isNilpotent
-  have hder : ∀ n, derivedSeries (↥J ⧸ N') n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries (↥J ⧸ N') n = ⊤ := by
     intro n
     induction n with
-    | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, htopQ]
+    | zero => exact Subgroup.derivedSeries_zero _
+    | succ n ih =>
+      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htopQ]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥J ⧸ N')
   rw [hder] at hn
   intro j hj

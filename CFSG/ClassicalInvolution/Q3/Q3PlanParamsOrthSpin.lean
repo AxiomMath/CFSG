@@ -27,8 +27,8 @@ theorem commute_map_of_isSubnormal_centralizer_orthogonal (hodd : Odd (Nat.card 
   have hCw : Subgroup.centralizer ({w} : Set K) ≤
       (Subgroup.centralizer ({θ w} : Set (V ≃ₗ[F] V))).comap θ := by
     intro c hc
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hc]
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map θ
   have hnorm : ((Subgroup.centralizer ({w} : Set K)).subgroupOf
       ((Subgroup.centralizer ({θ w} : Set (V ≃ₗ[F] V))).comap θ)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hCw]
@@ -57,7 +57,7 @@ theorem derivedSeries_two_eq_bot_of_orthogonal (hodd : Odd (Nat.card F)) (h5 : 5
     (hθO : θ.range ≤ orthogonalGroup Q) (hθE : elementaryGroup Q ≤ θ.range)
     (hker : θ.ker ≤ Subgroup.center K) {w : K} (hw : w * w = 1) {N : Subgroup K}
     (hNs : IsSubnormal N (Subgroup.centralizer ({w} : Set K))) (hsolv : Group.IsSolvable N)
-    (hodd' : IsOddGenerated N) : derivedSeries ↥N 2 = ⊥ := by
+    (hodd' : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
   have hc := commute_map_of_isSubnormal_centralizer_orthogonal hodd h5 hQ θ hθO hθE hker hw hNs
     hsolv hodd'
   refine derivedSeries_two_eq_bot_of_commutator_mem (B := θ.ker) (fun a _ b hb => ?_)

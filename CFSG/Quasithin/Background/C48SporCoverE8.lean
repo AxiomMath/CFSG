@@ -312,7 +312,7 @@ theorem mul_self_mem_centralizer (hK : commutator ↥K = ⊤) {x : G}
     rw [h2, QuotientGroup.eq] at h1
     have h5 : α k * k⁻¹ = k * ((α k)⁻¹ * k)⁻¹ * k⁻¹ := by group
     rw [h5]
-    exact (Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ h1) k)
+    exact Subgroup.Normal.conj_mem ((α k)⁻¹ * k)⁻¹ (Subgroup.inv_mem _ h1) k
   let f : ↥K →* ↥(Subgroup.center ↥K) :=
     { toFun := fun k => ⟨α k * k⁻¹, hz k⟩
       map_one' := Subtype.ext (by simp)
@@ -322,7 +322,7 @@ theorem mul_self_mem_centralizer (hK : commutator ↥K = ⊤) {x : G}
         calc α a * α b * (b⁻¹ * a⁻¹) = α a * ((α b * b⁻¹) * a⁻¹) := by group
           _ = α a * (a⁻¹ * (α b * b⁻¹)) := by rw [hb]
           _ = α a * a⁻¹ * (α b * b⁻¹) := by group) }
-  have hker : f.ker = ⊤ := top_le_iff.mp (hK ▸ Abelianization.commutator_subset_ker f)
+  have hker : f.ker = ⊤ := top_le_iff.mp (hK ▸ Group.Abelianization.commutator_le_ker f)
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
   have h1 : f ⟨k, hk⟩ = 1 := by

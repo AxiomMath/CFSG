@@ -38,7 +38,7 @@ theorem Psi.list_prod_weylElt_rootVec_sgn
           reflect TwistTag.E6.tag i ((coxeterSystem TwistTag.E6.tag).wordProd ω • β) := by
         rw [CoxeterSystem.wordProd_cons, mul_smul]
         exact simple_smul i _
-      rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+      rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
         E6PinnedAdjoint.weylElt_one_rootVec i hr, smul_smul]
 
 theorem Psi.canonicalRep_rootVec_sgn
@@ -114,9 +114,9 @@ theorem Psi.torusElt_Hc
       Module.End K (RootModule TwistTag.E6.tag K)) x ∈ Hc K}
   mul_mem' {a b} ha hb := by
     refine ⟨fun x hx => ?_, fun x hx => ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply]
+    · rw [Units.val_mul, mul_apply_eq_comp]
       exact ha.1 _ (hb.1 x hx)
-    · rw [mul_inv_rev, Units.val_mul, Module.End.mul_apply]
+    · rw [mul_inv_rev, Units.val_mul, mul_apply_eq_comp]
       exact hb.2 _ (ha.2 x hx)
   one_mem' := ⟨fun x hx => by simpa using hx, fun x hx => by simpa using hx⟩
   inv_mem' {a} ha := ⟨ha.2, fun x hx => by rw [inv_inv]; exact ha.1 x hx⟩
@@ -209,8 +209,8 @@ theorem Psi.units_inv_apply_of_apply_eq_unit {M : Type*} [AddCommGroup M] [Modul
     ((g⁻¹ : (Module.End K M)ˣ) : Module.End K M) y = ((a⁻¹ : Kˣ) : K) • x := by
   have h1 := congrArg (fun z => ((g⁻¹ : (Module.End K M)ˣ) : Module.End K M) z) h
   simp only [map_smul] at h1
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply] at h1
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self] at h1
   rw [h1, smul_smul, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
 
 section Conj
@@ -230,7 +230,7 @@ theorem Psi.conj_torus_rootVec (t : Kˣ) {μ : Fin TwistTag.E6.tag.rank → ℤ}
   have h2 := E6PinnedAdjoint.units_inv_apply_of_apply_eq (n0 (K := K)) ε hε h1'
   have hm : ∑ j, TwistTag.E6.tag.cartan (e6Idx 1) j * (w0⁻¹ • μ) j = μ (e6Idx 1) := by
     rw [← w0_smul_apply_one hν, hwν]
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, h2]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, h2]
   simp only [map_smul]
   rw [torusElt_rootVec _ _ hν, hm]
   simp only [map_smul, h1', smul_smul]
@@ -241,7 +241,7 @@ theorem Psi.conj_torus_Hc (t : Kˣ) (l : Fin TwistTag.E6.tag.rank) :
     ((n0 * torusElt TwistTag.E6.tag K (e6Idx 1) t * n0⁻¹ : ModGL TwistTag.E6.tag K) :
         Module.End K (RootModule TwistTag.E6.tag K)) (hVec TwistTag.E6.tag K l) ∈ Hc K := by
   have hn : n0 (K := K) ∈ StabH K := canonicalRep_mem_StabH w0
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   exact hn.1 _ (torusElt_Hc _ t (hn.2 _ (hVec_mem_Hc l)))
 
 theorem Psi.piD_torus (t : Kˣ) (y : RootModule TwistTag.E6.tag K) :

@@ -81,8 +81,8 @@ theorem mem_flagKernel_of_mem_flagStab_two {V : Type} [AddCommGroup V] [Module (
     rw [zero_smul, add_zero] at hgu'
     have hu' : u ∈ C k := by
       have h1 : ρ g⁻¹ (ρ g u) ∈ C k := (hg k _ (hgu' ▸ hc')).2
-      rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply] at h1
+      rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self] at h1
     rw [map_add, map_smul]
     have h1 : ρ g u ∈ C k := hgu' ▸ hc'
     exact sub_mem (add_mem hgc (Submodule.smul_mem _ _ h1))

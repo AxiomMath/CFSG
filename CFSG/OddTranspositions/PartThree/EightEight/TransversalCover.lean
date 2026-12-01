@@ -87,7 +87,7 @@ theorem ker_transversalGroup_eq_center {π : X →* Y} (hπ : Function.Surjectiv
     intro h
     exact Subtype.ext (by
       simpa only [Subgroup.coe_mul] using
-        Subgroup.mem_centralizer_singleton_iff.mp (hle h.2))
+        (Subgroup.mem_centralizer_singleton_iff.mp (hle h.2)).eq)
   · intro k hk
     have hsurj := surjective_transversalGroup hπ hgen
       (fun p hp => (huniq p hp).exists)

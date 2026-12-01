@@ -30,7 +30,8 @@ theorem perfectCore_subgroupOf [Finite G] {C X : Subgroup G} (hX : X ≤ C) :
 theorem map_centralizer_singleton_mulAut (κ : MulAut G) (x : G) :
     (centralizer ({x} : Set G)).map κ.toMonoidHom = centralizer ({κ x} : Set G) := by
   ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     have := congrArg κ h

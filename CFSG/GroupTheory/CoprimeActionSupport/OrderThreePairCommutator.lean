@@ -461,7 +461,7 @@ private theorem apply_inv_mul_apply_aux (n : ℕ) :
       (_ : Nat.card P = n) (x : P),
       ψ (x⁻¹ * φ x) = x⁻¹ * φ x := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro P _ _ p _ _hP _hp φ ψ _hφ _hψ _hφψ _h₁ _h₂ hcard x
     classical
     by_cases hPnt : Nontrivial P

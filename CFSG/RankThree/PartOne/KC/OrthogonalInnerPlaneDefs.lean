@@ -45,7 +45,7 @@ theorem ne_bot_of_isQuasisimple {G : Type*} [Group G] {J : Subgroup G}
   obtain ⟨a, b, hab⟩ := hq.2.2
   have : Subsingleton ↥(⊥ : Subgroup G) := inferInstance
   have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    inferInstance
+    Quotient.instSubsingletonQuotient _
   exact hab (Subsingleton.elim _ _)
 
 end Helpers

@@ -106,7 +106,7 @@ private theorem ggWeylLin_equiv {ι : Type} [Fintype ι] [DecidableEq ι]
         (fun hi => absurd (Finset.mem_univ i) hi)]
     simp
   have hw : w ∈ Subgroup.closure (Set.range cs.simple) := by
-    rw [CoxeterSystem.subgroup_closure_range_simple]
+    rw [CoxeterSystem.subgroupClosure_range_simple]
     exact Subgroup.mem_top w
   refine Subgroup.closure_induction
     (p := fun g _ => ∀ c : ι → ZMod p,
@@ -122,7 +122,7 @@ private theorem ggWeylLin_equiv {ι : Type} [Fintype ι] [DecidableEq ι]
     rw [map_one]
     rfl
   · intro x y hx hy hx' hy' c
-    rw [ggWeylLin_mul_apply, map_mul, LinearEquiv.mul_apply,
+    rw [ggWeylLin_mul_apply, map_mul, mul_apply_eq_comp,
       hx' (ggWeylLin hC p y c), hy' c]
   · intro x hx hx' c
     have h1 : ggWeylLin hC p x (ggWeylLin hC p (x⁻¹) c) = c := by
@@ -132,7 +132,7 @@ private theorem ggWeylLin_equiv {ι : Type} [Fintype ι] [DecidableEq ι]
         Fintype.linearCombination (ZMod p) h c := by
       rw [← hx' (ggWeylLin hC p (x⁻¹) c), h1]
     have h3 := congrArg (fun v => ρ (x⁻¹) v) h2
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at h3
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at h3
     simpa using h3
 
 private theorem ggWeylLin_fixes_ker {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -144,7 +144,7 @@ private theorem ggWeylLin_fixes_ker {ι : Type} [Fintype ι] [DecidableEq ι]
     ggWeylLin hC p w c = c := by
   let cs := (coxeterMatrix hC).toCoxeterSystem
   have hw : w ∈ Subgroup.closure (Set.range cs.simple) := by
-    rw [CoxeterSystem.subgroup_closure_range_simple]
+    rw [CoxeterSystem.subgroupClosure_range_simple]
     exact Subgroup.mem_top w
   refine Subgroup.closure_induction (p := fun g _ => ggWeylLin hC p g c = c) ?_ ?_ ?_ ?_ hw
   · rintro x ⟨i, rfl⟩
@@ -175,7 +175,7 @@ theorem ggRefl_sub_mem {ι : Type} [Fintype ι] [DecidableEq ι] {C : Matrix ι 
   let V₁ : Submodule (ZMod p) V := Submodule.span (ZMod p) (Set.range h)
   have hmem : ∀ i : ι, h i ∈ V₁ := fun i => Submodule.subset_span ⟨i, rfl⟩
   have hw : w ∈ Subgroup.closure (Set.range cs.simple) := by
-    rw [CoxeterSystem.subgroup_closure_range_simple]
+    rw [CoxeterSystem.subgroupClosure_range_simple]
     exact Subgroup.mem_top w
   refine Subgroup.closure_induction (p := fun g _ => ∀ v : V, ρ g v - v ∈ V₁)
     ?_ ?_ ?_ ?_ hw v
@@ -187,7 +187,7 @@ theorem ggRefl_sub_mem {ι : Type} [Fintype ι] [DecidableEq ι] {C : Matrix ι 
     rw [map_one]
     simp
   · intro x y hx hy hx' hy' v
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     rw [show ρ x (ρ y v) - v = (ρ x (ρ y v) - ρ y v) + (ρ y v - v) by abel]
     exact Submodule.add_mem _ (hx' (ρ y v)) (hy' v)
   · intro x hx hx' v
@@ -242,7 +242,7 @@ theorem ggRefl_minus_finrank {ι : Type} [Fintype ι] [DecidableEq ι] {C : Matr
   have hTfix : ∀ c, T (T c) = c := by
     intro c
     have h := congrArg (fun g : (ι → ZMod p) →ₗ[ZMod p] (ι → ZMod p) => g c) hT2
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hπT : ∀ c, π (T c) = ρ t (π c) := by
     intro c
     show Fintype.linearCombination (ZMod p) h (ggWeylLin hC p t c) =

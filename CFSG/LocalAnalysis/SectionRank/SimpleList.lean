@@ -110,8 +110,8 @@ theorem sqtk_simple_list_of_sporadic
           obtain ⟨a, b, hab⟩ := hnonab
           exact ⟨⟨a * b, b * a, hab⟩⟩
         let e' : S ≃* NativeSporadic.M := e
-        have : Nontrivial NativeSporadic.M := e'.injective.nontrivial
-        obtain ⟨E, hE, hcard⟩ := M_nontrivial_elementary_three_rank_four
+        have hntM : Nontrivial NativeSporadic.M := e'.injective.nontrivial
+        obtain ⟨E, hE, hcard⟩ := M_nontrivial_elementary_three_rank_four hntM
         exact not_isStronglyQuasithin_of_mulEquiv e' hE (by norm_num) hcard hSQT
       · obtain ⟨E, hE, k, hk, hcard⟩ := hw s hs hM
         exact not_isStronglyQuasithin_of_mulEquiv e hE hk hcard hSQT

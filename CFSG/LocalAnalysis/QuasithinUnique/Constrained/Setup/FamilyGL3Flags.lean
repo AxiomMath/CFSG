@@ -196,7 +196,7 @@ theorem exists_flagMap {E : Type*} [AddCommMonoid E] [Module (ZMod 2) E] [Finite
         rw [hs f, hs (flagActG g f)]
       rw [flagActG_mul, flagActG_mul, e1, ← flagActG_mul, inv_mul_cancel, flagActG_one]
     have h3 := hT _ hh
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_inv] at h3
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, map_inv] at h3
     calc ρ (s (flagActG g f)) e
         = ρ (s (flagActG g f)) ((ρ (s (flagActG g f)))⁻¹ (ρ g (ρ (s f) e))) := by rw [h3]
       _ = ρ g (ρ (s f) e) := by

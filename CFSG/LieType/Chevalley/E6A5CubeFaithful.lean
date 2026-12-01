@@ -56,7 +56,7 @@ theorem list_prod_weylElt_rootVec
         reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 theorem canonicalRep_rootVec
@@ -120,9 +120,9 @@ theorem psiA_injective [Finite K] :
     have hn' : canonicalRep (coxeterSystem Tag.E6) K w = b⁻¹ * (g : ModGL Tag.E6 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (mem_moduleA_of_mem_groupA (inv_mem hvS) _ (vecA_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j', rootA j' = w • rootA j → ¬(labA j).Precedes (labA j') := by
     intro j j' hj' hp
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec (K := K) w (isRoot_rootA j)

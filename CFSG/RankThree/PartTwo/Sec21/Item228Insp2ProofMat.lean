@@ -622,7 +622,7 @@ theorem le_rootSL_of_isPerfect {P : Subgroup (SpecialLinearGroup (Fin 3) K)}
       map_mul' := fun M N => by
         show ((M * N : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) k k = _
         rw [Matrix.SpecialLinearGroup.coe_mul, mul_apply_kk (hP _ M.2)] }
-  have hker : commutator P ≤ f.toHomUnits.ker := Abelianization.commutator_subset_ker _
+  have hker : commutator P ≤ f.toHomUnits.ker := Group.Abelianization.commutator_le_ker _
   rw [Group.IsPerfect.commutator_eq_top] at hker
   intro M hM
   refine ⟨?_, hP M hM⟩

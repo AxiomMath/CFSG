@@ -83,7 +83,7 @@ theorem s16c4_le_lBar_of_calABar (D : Data G) {V₀ V L : Subgroup G} {hV : IsEl
           exact hK
         exact (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 h2
       show padicValNat 2 (K'.relIndex A) < 2
-      rw [hrel, hj, padicValNat.prime_pow]
+      rw [hrel, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
     have hfixA : fixV K' = fixV A := hAfix K' hK'le hmq
     have hfixK : F.ofVec x ∈ fixV K' := by

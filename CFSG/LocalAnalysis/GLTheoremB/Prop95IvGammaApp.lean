@@ -274,7 +274,7 @@ private theorem ga_rootOf_le_Hfam (h : IvSetting m p M D L) (hLα : L ≤ alphaO
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : (x : G) * d = d * x := Subgroup.mem_centralizer_singleton_iff.1 hxd
       have h2 : x * (⟨d, hdM⟩ : ↥M) = ⟨d, hdM⟩ * x := Subtype.ext h1
-      rw [← map_mul, ← map_mul, h2]
+      rw [commute_iff_eq, ← map_mul, ← map_mul, h2]
   have h1 : rootOf (tl M L) (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨d, hdM⟩) ≤
       tl M (pCoreOf 2 R) := by
     unfold rootOf

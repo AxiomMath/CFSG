@@ -318,8 +318,8 @@ theorem zpowers_eq_of_central_of_j2 (h415 : Sec4.Item4_15)
       exact Subgroup.mem_map_of_mem π hxS
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp (hSx hy)]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp (hSx hy)).map π)
   have hbar := j2_zpowers_eq_of_mem h415 hJ2 hE'
     (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr h₁E))
     (Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr h₂E))
@@ -522,8 +522,8 @@ theorem residual_inf_centralizer_quasisimple (h415 : Sec4.Item4_15)
         exact Subgroup.mem_map_of_mem π hdS, by
         rw [Sylow.coe_mapSurjective]
         rintro _ ⟨y, hy, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)]⟩
+        exact Subgroup.mem_centralizer_singleton_iff.mpr
+          ((Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)).map π)⟩
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((perfectResidual ↥Cbar).equivMapOfInjective Cbar.subtype Cbar.subtype_injective) h
   let ρ : ↥J' →* ↥Q := (π.comp J'.subtype).codRestrict Q fun x =>

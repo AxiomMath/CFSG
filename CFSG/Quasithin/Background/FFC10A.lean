@@ -284,7 +284,7 @@ theorem bounds_of_commuting {σ : K ≃+* K}
         field_simp
       exact Nat.card_le_card_of_injective
         (fun x : ↥F => (⟨sf x / sf x₀, hKσ x⟩ : {s : K // σ s = s}))
-        (fun x y h => hsfinj ((div_left_inj' hx₀).1 (congrArg Subtype.val h)))
+        (fun x y h => hsfinj ((div_left_inj₀ hx₀).1 (congrArg Subtype.val h)))
     · push Not at hex
       have hsub1 : Subsingleton ↥F := by
         refine ⟨fun x y => ?_⟩

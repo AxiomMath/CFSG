@@ -84,7 +84,7 @@ theorem GGQ2Lin.ker_pi_root_le {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (u : D.V
     rw [GGQ2Lin.simpleRefl, Module.reflection_apply, hv0 ⟨k, hk⟩, zero_smul, sub_zero]
   · rfl
   · intro g h _ _ hg hh
-    rw [LinearEquiv.mul_apply, hh, hg]
+    rw [mul_apply_eq_comp, hh, hg]
   · intro g _ hg
     have h1 : g.symm (g v) = v := g.symm_apply_apply v
     rw [hg] at h1

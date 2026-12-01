@@ -16,7 +16,7 @@ theorem mem_centralizer_iff_map_mem_antiUnipotent {G : Type*} [Group G] {F : Typ
   have key : (s : G) * x = x * s ↔ e s * uElt 0 β γ 0 = uElt 0 β γ 0 * e s := by
     rw [← hex, ← map_mul, ← map_mul, e.injective.eq_iff]
     exact ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, key]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, key]
   exact ⟨Ch3E213M.Sp4C2.mem_unipotent_of_comm hβ hγ,
     fun hu => (antiUnipotentCenter_comm ⟨β, γ, rfl⟩ hu).symm⟩
 

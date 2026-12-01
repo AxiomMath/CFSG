@@ -667,7 +667,7 @@ private theorem hwVec_coord (S : Finset ℕ) :
 private theorem chiT_one (S : Finset ℕ) :
     chiT (K := K) k S (1 : adjointGroup .D4 K) = (1 : k) := by
   change ((tensorD4 k S 1 (hwVec k S)) (fun _ => Sum.inl (1 : Fin 4))) = 1
-  rw [map_one, Module.End.one_apply, hwVec_coord]
+  rw [map_one, one_apply_eq_self, hwVec_coord]
 
 private theorem chiT_mul_of_eigen {S : Finset ℕ} {g h : adjointGroup .D4 K}
     (hh : tensorD4 (K := K) k S h (hwVec k S) = chiT (K := K) k S h • hwVec k S) :
@@ -675,7 +675,7 @@ private theorem chiT_mul_of_eigen {S : Finset ℕ} {g h : adjointGroup .D4 K}
   change ((tensorD4 k S (g * h) (hwVec k S)) (fun _ => Sum.inl (1 : Fin 4))) =
     ((tensorD4 k S h (hwVec k S)) (fun _ => Sum.inl (1 : Fin 4))) *
       ((tensorD4 k S g (hwVec k S)) (fun _ => Sum.inl (1 : Fin 4)))
-  rw [map_mul, Module.End.mul_apply, hh, map_smul, Pi.smul_apply, smul_eq_mul,
+  rw [map_mul, mul_apply_eq_comp, hh, map_smul, Pi.smul_apply, smul_eq_mul,
     Pi.smul_apply, smul_eq_mul, hwVec_coord, mul_one]
 
 private theorem hwVec_ne_zero (S : Finset ℕ) : hwVec k S ≠ 0 := by
@@ -693,7 +693,7 @@ private def eigenSubgroupMod (S : Finset ℕ) : Subgroup (ModGL .D4 K) where
     change tensorD4 (K := K) k S (⟨1, Subgroup.one_mem _⟩ : adjointGroup .D4 K) (hwVec k S) =
       chiT (K := K) k S (⟨1, Subgroup.one_mem _⟩ : adjointGroup .D4 K) • hwVec k S
     rw [show (⟨1, Subgroup.one_mem _⟩ : adjointGroup .D4 K) = 1 from Subtype.ext rfl,
-      chiT_one, one_smul, map_one, Module.End.one_apply]
+      chiT_one, one_smul, map_one, one_apply_eq_self]
   mul_mem' := by
     rintro g h ⟨hg, hgP⟩ ⟨hh, hhP⟩
     refine ⟨mul_mem hg hh, ?_⟩
@@ -701,7 +701,7 @@ private def eigenSubgroupMod (S : Finset ℕ) : Subgroup (ModGL .D4 K) where
       chiT (K := K) k S (⟨g * h, mul_mem hg hh⟩ : adjointGroup .D4 K) • hwVec k S
     rw [show (⟨g * h, mul_mem hg hh⟩ : adjointGroup .D4 K) =
       (⟨g, hg⟩ : adjointGroup .D4 K) * ⟨h, hh⟩ from Subtype.ext rfl]
-    rw [map_mul, Module.End.mul_apply, hhP, map_smul, hgP,
+    rw [map_mul, mul_apply_eq_comp, hhP, map_smul, hgP,
       chiT_mul_of_eigen (k := k) hhP, smul_smul]
   inv_mem' := by
     rintro g ⟨hg, hgP⟩
@@ -716,14 +716,14 @@ private def eigenSubgroupMod (S : Finset ℕ) : Subgroup (ModGL .D4 K) where
         change ((tensorD4 k S (⟨g, hg⟩ : adjointGroup .D4 K)⁻¹ *
           tensorD4 k S (⟨g, hg⟩ : adjointGroup .D4 K)) (hwVec k S)) =
             tensorD4 k S (⟨g, hg⟩ : adjointGroup .D4 K)⁻¹ 0 at h
-        rw [← map_mul, inv_mul_cancel, map_one, Module.End.one_apply, map_zero] at h
+        rw [← map_mul, inv_mul_cancel, map_one, one_apply_eq_self, map_zero] at h
         exact h
       exact hwVec_ne_zero k S hy0
     have h := congrArg (tensorD4 (K := K) k S (⟨g, hg⟩ : adjointGroup .D4 K)⁻¹) hgP'
     change ((tensorD4 k S (⟨g, hg⟩ : adjointGroup .D4 K)⁻¹ *
       tensorD4 k S (⟨g, hg⟩ : adjointGroup .D4 K)) (hwVec k S)) =
         tensorD4 k S (⟨g, hg⟩ : adjointGroup .D4 K)⁻¹ (χ • hwVec k S) at h
-    rw [← map_mul, inv_mul_cancel, map_one, Module.End.one_apply, map_smul] at h
+    rw [← map_mul, inv_mul_cancel, map_one, one_apply_eq_self, map_smul] at h
     have hinv : tensorD4 (K := K) k S (⟨g, hg⟩ : adjointGroup .D4 K)⁻¹ (hwVec k S) =
         χ⁻¹ • hwVec k S := by
       have h' : χ⁻¹ • hwVec k S =

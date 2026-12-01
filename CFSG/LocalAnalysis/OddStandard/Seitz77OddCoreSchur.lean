@@ -48,7 +48,7 @@ theorem oddCore_injective_of_mem_adjoin_of_irreducible {U : Type*} [AddCommGroup
     intro y hy
     rw [LinearMap.mem_ker] at hy ⊢
     have := congrArg (fun f : Module.End (ZMod 2) U => f y) hat
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hy, map_zero]
   rcases hirr _ hinv with h | h
   · exact LinearMap.ker_eq_bot.mp h
@@ -120,14 +120,14 @@ theorem oddCore_exists_pow_eq_one_of_central {U : Type*} [AddCommGroup U] [Modul
           map_add' := fun u v => map_add _ u v
           map_smul' := fun a u => by
             have := congrArg (fun f : Module.End (ZMod 2) U => f u) (hcent g a)
-            simp only [Module.End.mul_apply] at this
+            simp only [mul_apply_eq_comp] at this
             exact this.symm }
       map_one' := by ext u; simp
       map_mul' := fun g h => by ext u; simp }
   let δ : G →* Aˣ := (LinearMap.det.comp Φ).toHomUnits
   have hδ : ∀ g : G, δ g = 1 := by
     intro g
-    have h1 : commutator G ≤ δ.ker := Abelianization.commutator_subset_ker δ
+    have h1 : commutator G ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
     rw [hperf] at h1
     exact h1 (Subgroup.mem_top g)
   have hdet : LinearMap.det (Φ μ) = 1 := by
@@ -146,7 +146,7 @@ theorem oddCore_exists_pow_eq_one_of_central {U : Type*} [AddCommGroup U] [Modul
     | zero => intro u; simp
     | succ n ih =>
       intro u
-      rw [pow_succ, Module.End.mul_apply, pow_succ, mul_smul, ← ih]
+      rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_smul, ← ih]
       rfl
   ext u
   rw [hpow, hdet, one_smul]

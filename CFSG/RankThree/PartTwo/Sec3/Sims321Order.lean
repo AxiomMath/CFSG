@@ -45,7 +45,7 @@ private lemma exists_fixed_of_prime {V : Type*} [AddCommGroup V] [Module F V] [F
     rw [pow_one]
     funext x
     have := congrArg (fun h : V →ₗ[F] V => h x) hf
-    simp only [Module.End.pow_apply, Module.End.one_apply] at this
+    simp only [pow_apply_eq_iterate, one_apply_eq_self] at this
     exact this
   have hmod := Equiv.Perm.card_fixedPoints_modEq h1
   by_contra hno
@@ -115,7 +115,7 @@ private lemma exists_nilpotent {V : Type*} [AddCommGroup V] [Module F V] [Module
     intro w hw
     have h0 : (f - 1) w = 0 := by simp [hw]
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk1
-    rw [LinearMap.mem_ker, pow_succ, Module.End.mul_apply, h0, map_zero]
+    rw [LinearMap.mem_ker, pow_succ, mul_apply_eq_comp, h0, map_zero]
   obtain ⟨w, hw0, hw⟩ := hfix
   have hRtop : R ≠ ⊤ := by
     intro htop

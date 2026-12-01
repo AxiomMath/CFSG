@@ -348,7 +348,7 @@ theorem acts_config {J : Type} [Group J] (hJs : IsSimpleGroup J) (hJp : Group.Is
     (solvable_prime_complement_core_characterization (H := Y) Nat.prime_three).1
   have hker0 : θY.subgroupOf M ≤ φ.ker :=
     le_ker_of_normalizes hJs hJp M θY hθsol
-      (fun m _ k hk => Subgroup.Normal.conj_mem inferInstance k hk m) φ hφ
+      (fun m _ k hk => (inferInstance : θY.Normal).conj_mem k hk m) φ hφ
   let φ' : ↥(M.subgroupOf Λ) →* J := φ.comp (Subgroup.subgroupOfEquivOfLe hMΛ).toMonoidHom
   have hφ' : Function.Surjective φ' := hφ.comp (Subgroup.subgroupOfEquivOfLe hMΛ).surjective
   have hker : ((QuotientGroup.mk' θΛ).subgroupMap (M.subgroupOf Λ)).ker ≤ φ'.ker := by

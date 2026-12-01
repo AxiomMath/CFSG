@@ -227,12 +227,12 @@ private lemma natCard_ker_eq_relIndex {r : ℕ} {Y F₁ F₂ F : Subgroup G} {V 
     · rintro ⟨a, rfl⟩
       rw [Multiplicative.mem_toSubgroup]
       change (ρ t - 1) (q (a : G)) = 0
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact ((hF a).mp a.2).2
     · intro hv
       rw [Multiplicative.mem_toSubgroup] at hv
       change (ρ t - 1) (Multiplicative.toAdd v) = 0 at hv
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       obtain ⟨m, hm, hqm⟩ := hq.surj (Multiplicative.toAdd v)
       refine ⟨⟨m, (hF m).mpr ⟨hm, ?_⟩⟩, ?_⟩
       · rw [hqm]; exact hv
@@ -304,8 +304,8 @@ theorem IsChiefRep.finrank_ker_le_two [Finite G]
     simpa using congrArg Subtype.val hσtY
   have hcY : Y ≤ Subgroup.centralizer ({(σ : G)} : Set G) := by
     intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa using congrArg Subtype.val (Subgroup.mem_center_iff.mp hσc ⟨y, hy⟩))
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    simpa using congrArg Subtype.val (Subgroup.mem_center_iff.mp hσc ⟨y, hy⟩)
   have hfpf : ∀ m ∈ F₁, (σ : G) * m * (σ : G)⁻¹ * m⁻¹ ∈ F₂ → m ∈ F₂ := by
     rcases CFSG.GroupTheory.trivial_or_fixedPointFree_of_isChiefFactorUnder hch hcY
       (hch.2.1 σ.2) (hch.2.2.1 σ.2) with htr | hfpf

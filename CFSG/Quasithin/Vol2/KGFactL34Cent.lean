@@ -105,7 +105,7 @@ theorem card_le_four_of_field (hk : Nat.card k = 4) {σ : k ≃+* k} (hσ : ∀ 
     · rw [← fieldAut_proj, hfix _ hyE]
   have := congrFun (congrFun (congrArg (fun g : SpecialLinearGroup (Fin 3) k =>
     (g : Matrix (Fin 3) (Fin 3) k)) hσy) i) j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [SpecialLinearGroup.map_apply_coe, 
     RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
   exact eq_zero_or_one_of_sigma hσ this
 
@@ -147,7 +147,7 @@ theorem card_ne_sixteen_of_beta (hk : Nat.card k = 4) {σ : k ≃+* k}
     have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
     rw [hyi] at hβy
     have := congrArg (fun g : SpecialLinearGroup (Fin 3) k => (g : Matrix (Fin 3) (Fin 3) k)) hβy
-    simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [SpecialLinearGroup.map_apply_coe,
       Matrix.SpecialLinearGroup.coe_transpose, RingEquiv.toRingHom_eq_coe,
       RingEquiv.coe_toRingHom] at this
     rw [← Matrix.transpose_map]

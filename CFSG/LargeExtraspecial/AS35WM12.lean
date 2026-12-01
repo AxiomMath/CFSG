@@ -73,7 +73,7 @@ theorem m12W2Input :
       m12X_ne m12C_mem m12C_conj
     intro g
     rw [mem_enumerationTab_iff m12CentQ1 hQ1 g, ← h1]
-    simp only [centralizerIn, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+    simp only [centralizerIn, Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
   ·
     dsimp only at hwc
     have h2 : centralizerIn H m12Rep2 = m12CentQ2.originalSubgroup :=

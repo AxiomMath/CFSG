@@ -103,7 +103,7 @@ theorem perfect_trivial_on_section [FiniteDimensional K V] (ρ : G →* Module.E
           have h1 := hh w hw
           have h2 := hg w hw
           have : ρ (g * h) w - w = ρ g (ρ h w - w) + (ρ g w - w) := by
-            rw [map_mul, Module.End.mul_apply, map_sub]
+            rw [map_mul, mul_apply_eq_comp, map_sub]
             abel
           rw [this]
           exact W'.add_mem (hW' g _ h1) h2
@@ -111,7 +111,7 @@ theorem perfect_trivial_on_section [FiniteDimensional K V] (ρ : G →* Module.E
           intro g hg w hw
           have h2 := hg w hw
           have : ρ g⁻¹ w - w = -(ρ g⁻¹ (ρ g w - w)) := by
-            rw [map_sub, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+            rw [map_sub, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
             simp
           rw [this]
           exact W'.neg_mem (hW' g⁻¹ _ h2) }
@@ -122,17 +122,17 @@ theorem perfect_trivial_on_section [FiniteDimensional K V] (ρ : G →* Module.E
       set w : V := ρ ((b * a)⁻¹) u with hwdef
       have hwW : w ∈ W := hW _ u hu
       have hwu : ρ (b * a) w = u := by
-        rw [hwdef, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [hwdef, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
       have hcu : ρ ⁅a, b⁆ u = ρ (a * b) w := by
-        rw [← hwu, ← Module.End.mul_apply, ← map_mul]
+        rw [← hwu, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         rw [commutatorElement_def]
         group
       have hab : ρ (a * b) w - (la * lb) • w ∈ W' := by
         have e1 : ρ (a * b) w - (la * lb) • w =
             ρ a (ρ b w - lb • w) + lb • (ρ a w - la • w) := by
-          rw [map_mul, Module.End.mul_apply, map_sub, map_smul]
+          rw [map_mul, mul_apply_eq_comp, map_sub, map_smul]
           simp only [smul_sub, smul_smul]
           module
         rw [e1]
@@ -140,7 +140,7 @@ theorem perfect_trivial_on_section [FiniteDimensional K V] (ρ : G →* Module.E
       have hba : ρ (b * a) w - (lb * la) • w ∈ W' := by
         have e1 : ρ (b * a) w - (lb * la) • w =
             ρ b (ρ a w - la • w) + la • (ρ b w - lb • w) := by
-          rw [map_mul, Module.End.mul_apply, map_sub, map_smul]
+          rw [map_mul, mul_apply_eq_comp, map_sub, map_smul]
           simp only [smul_sub, smul_smul]
           module
         rw [e1]
@@ -187,7 +187,7 @@ theorem perfect_unipotent_of_nilpotent_three [FiniteDimensional K V] (hV : finra
     have h4 : (((ρ g - 1 : Module.End K V)) ^ 3) v =
         ρ g (ρ g (ρ g v - v) - (ρ g v - v)) - (ρ g (ρ g v - v) - (ρ g v - v)) := by
       rw [pow_three]
-      simp [Module.End.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [h4, h1]
     rfl
   have hn3 : n ^ 3 = 0 := by
@@ -199,7 +199,7 @@ theorem perfect_unipotent_of_nilpotent_three [FiniteDimensional K V] (hV : finra
     intro k g w hw
     have hc : ρ g * n ^ k = n ^ k * ρ g := ((Commute.pow_right (show Commute (ρ g) n from hcomm g) k)).eq
     have : (n ^ k) (ρ g w) = ρ g ((n ^ k) w) := by
-      rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp]
     rw [LinearMap.mem_ker] at hw ⊢
     rw [this, hw, map_zero]
   have hinvR : ∀ k : ℕ, ∀ g, ∀ w ∈ LinearMap.range (n ^ k), ρ g w ∈ LinearMap.range (n ^ k) := by
@@ -207,14 +207,14 @@ theorem perfect_unipotent_of_nilpotent_three [FiniteDimensional K V] (hV : finra
     obtain ⟨y, rfl⟩ := hw
     have hc : ρ g * n ^ k = n ^ k * ρ g := ((Commute.pow_right (show Commute (ρ g) n from hcomm g) k)).eq
     refine ⟨ρ g y, ?_⟩
-    rw [← Module.End.mul_apply, ← hc, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp]
   by_cases h2 : n ^ 2 = 0
   ·
     have hle : LinearMap.range n ≤ LinearMap.ker n := by
       rintro _ ⟨y, rfl⟩
       rw [LinearMap.mem_ker]
       have : (n ^ 2) y = 0 := by rw [h2]; rfl
-      simpa [pow_two, Module.End.mul_apply] using this
+      simpa [pow_two, mul_apply_eq_comp] using this
     have hrn := LinearMap.finrank_range_add_finrank_ker n
     have hmono := Submodule.finrank_mono hle
     have hpos : 1 ≤ finrank K (LinearMap.range n) := by
@@ -241,10 +241,10 @@ theorem perfect_unipotent_of_nilpotent_three [FiniteDimensional K V] (hV : finra
       obtain ⟨z₂, hz₂⟩ := h2
       have h3 : n y = 0 := by
         rw [← hz₁]
-        have : (n ^ 2) z₁ = n (n z₁) := by simp [pow_two, Module.End.mul_apply]
+        have : (n ^ 2) z₁ = n (n z₁) := by simp [pow_two]
         rw [this, ← hz₂]
         have h4 : n ((n ^ 2) z₂) = (n ^ 3) z₂ := by
-          rw [pow_succ' n 2, Module.End.mul_apply]
+          rw [pow_succ' n 2, mul_apply_eq_comp]
         rw [h4, hn3]
         rfl
       simpa using h3
@@ -258,7 +258,7 @@ theorem perfect_unipotent_of_nilpotent_three [FiniteDimensional K V] (hV : finra
         obtain ⟨z₁, rfl⟩ := hsurj y
         obtain ⟨z₂, rfl⟩ := hsurj z₁
         obtain ⟨z₃, rfl⟩ := hsurj z₂
-        have : (n ^ 3) z₃ = n (n (n z₃)) := by simp [pow_three, Module.End.mul_apply]
+        have : (n ^ 3) z₃ = n (n (n z₃)) := by simp [pow_three]
         rw [← this, hn3]
         rfl
       have hsub : Subsingleton V := ⟨fun a b => by rw [hV0 a, hV0 b]⟩

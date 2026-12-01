@@ -41,11 +41,11 @@ theorem psiA_eq_one_iff (g : groupA) :
   constructor
   · intro h v hv
     have h1 := LinearMap.congr_fun (congrArg Units.val h) (phiA ⟨v, hv⟩)
-    rw [psiA_apply, LinearEquiv.symm_apply_apply, Units.val_one, Module.End.one_apply] at h1
+    rw [psiA_apply, LinearEquiv.symm_apply_apply, Units.val_one, one_apply_eq_self] at h1
     exact congrArg Subtype.val (phiA.injective h1)
   · intro h
     refine Units.ext (LinearMap.ext fun x => ?_)
-    rw [psiA_apply, Units.val_one, Module.End.one_apply]
+    rw [psiA_apply, Units.val_one, one_apply_eq_self]
     have : restrictEndA g (phiA.symm x) = phiA.symm x :=
       Subtype.ext (h _ (phiA.symm x).2)
     rw [this, LinearEquiv.apply_symm_apply]

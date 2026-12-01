@@ -75,9 +75,9 @@ theorem distinguished_eq_chi_three {G : Type} [Group G] [Fintype G]
     rw [Nat.not_odd_iff_even] at hev
     have hbodd : Odd (Module.finrank ℂ (basis.representation b).vector) := by
       have hδodd : Odd δ := by rcases hδ with rfl | rfl <;> decide
-      have h := (Int.even_coe_nat _).mpr hev |>.add_odd hδodd
+      have h := (Int.even_natCast _).mpr hev |>.add_odd hδodd
       rw [← hdeg] at h
-      exact (Int.odd_coe_nat _).mp h
+      exact (Int.odd_natCast _).mp h
     rcases hmem b hbreal hbodd hbp with h | h | h
     · rw [h, hn₁] at hnb
       linarith

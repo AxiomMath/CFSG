@@ -39,13 +39,13 @@ theorem h6_scalar {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V
       exact hcomm _ _
     have key : h * g = (g * h) * ((g * h)⁻¹ * (h * g)) := by group
     have h1 : ρ (h * g) w = ρ (g * h) w := by
-      rw [key, map_mul ρ (g * h) ((g * h)⁻¹ * (h * g)), Module.End.mul_apply, hcen _ hc w hw]
-    have e1 : ρ g (ρ h w) = ρ (g * h) w := by rw [map_mul, Module.End.mul_apply]
-    have e2 : ρ h (ρ g w) = ρ (h * g) w := by rw [map_mul, Module.End.mul_apply]
+      rw [key, map_mul ρ (g * h) ((g * h)⁻¹ * (h * g)), mul_apply_eq_comp, hcen _ hc w hw]
+    have e1 : ρ g (ρ h w) = ρ (g * h) w := by rw [map_mul, mul_apply_eq_comp]
+    have e2 : ρ h (ρ g w) = ρ (h * g) w := by rw [map_mul, mul_apply_eq_comp]
     rw [e1, e2, h1]
   have hsqY : ∀ w ∈ Y, ρ g (ρ g w) = w := by
     intro w hw
-    have e : ρ g (ρ g w) = ρ (g * g) w := by rw [map_mul, Module.End.mul_apply]
+    have e : ρ g (ρ g w) = ρ (g * g) w := by rw [map_mul, mul_apply_eq_comp]
     rw [e]
     exact hcen _ (hsq g) w hw
   have hinv : IsInv ρ (Y ⊓ Module.End.eigenspace (ρ g) 1) := by
@@ -139,7 +139,7 @@ theorem h6_fix_plus {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {V : Type*} [AddC
   obtain ⟨y, hyY, hy0⟩ := (Submodule.ne_bot_iff Y).1 hY.2.1
   have hu := hcen _ hu_mem y hyY
   have hchain : ρ (a 0 * a 1 * a 2 * a 3 * a 4) y = -y := by
-    simp only [map_mul, Module.End.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [n4 y hyY, map_neg, n3 y hyY, neg_neg, n2 y hyY, map_neg, n1 y hyY, neg_neg, n0 y hyY]
   have hyy : y = -y := hu.symm.trans hchain
   have h2y : (2 : K) • y = 0 := by
@@ -177,12 +177,12 @@ theorem finrank_eq_four_of_fixed_two {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) 
   have hT1 : ρ z ≠ 1 := fun h => hz1 (hρ (h.trans (map_one ρ).symm))
   have hTsq : ∀ v, ρ z (ρ z v) = v := by
     intro v
-    have e : ρ z (ρ z v) = ρ (z * z) v := by rw [map_mul, Module.End.mul_apply]
-    rw [e, hzz, map_one, Module.End.one_apply]
+    have e : ρ z (ρ z v) = ρ (z * z) v := by rw [map_mul, mul_apply_eq_comp]
+    rw [e, hzz, map_one, one_apply_eq_self]
   have hTc : ∀ g v, ρ z (ρ g v) = ρ g (ρ z v) := by
     intro g v
-    have e : ρ z (ρ g v) = ρ (z * g) v := by rw [map_mul, Module.End.mul_apply]
-    have e' : ρ g (ρ z v) = ρ (g * z) v := by rw [map_mul, Module.End.mul_apply]
+    have e : ρ z (ρ g v) = ρ (z * g) v := by rw [map_mul, mul_apply_eq_comp]
+    have e' : ρ g (ρ z v) = ρ (g * z) v := by rw [map_mul, mul_apply_eq_comp]
     rw [e, e', Subgroup.mem_center_iff.1 hzc g]
   have hVinv : IsInv ρ (Module.End.eigenspace (ρ z) (-1)) := by
     intro g w hw
@@ -400,7 +400,7 @@ theorem pow_five_eq_one_of_fpf {S : Type*} [Group S] [Finite S] (hS : IsExtraspe
     apply hfpf
     have h2 : γ s * s⁻¹ = s * ((γ s)⁻¹ * s)⁻¹ * s⁻¹ := by group
     rw [h2]
-    exact Subgroup.Normal.conj_mem inferInstance _ (inv_mem hq) s
+    exact Subgroup.Normal.conj_mem (self := inferInstance) _ (inv_mem hq) s
   have hpow : ψ γ ^ (5 ^ k) = 1 := by
     rw [← map_pow, hγ, map_one]
   have h5 : ψ γ ^ 5 = 1 := h7_orbit_pow_five hcardV (ψ γ) hpow hfixV
@@ -456,7 +456,7 @@ theorem qd32_of_fpf {S : Type*} [Group S] [Finite S] (hS : IsExtraspecialPGroup 
     apply hfpf
     have h2 : γ s * s⁻¹ = γ s * ((γ s)⁻¹ * s)⁻¹ * (γ s)⁻¹ := by group
     rw [h2]
-    exact Subgroup.Normal.conj_mem inferInstance _ (inv_mem h) _
+    exact Subgroup.Normal.conj_mem (self := inferInstance) _ (inv_mem h) _
   exact (CFSG.RankThree.GroupTheory.SteinbergBM.extraspecial_thirty_two_five_recognition
     hS hcard hz γ hα hfix).1
 

@@ -314,7 +314,7 @@ theorem linOf_pow_apply (g : similarityPairs Q) (hg : g.val.right = 1) (n : ℕ)
   induction n generalizing v with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih, Function.iterate_succ_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, Function.iterate_succ_apply]
     rfl
 
 theorem blockScalar_of_mem_UP (hx : OddOrderIsometry Q p xe) (hp : p.Prime) (hp3 : 3 < p)

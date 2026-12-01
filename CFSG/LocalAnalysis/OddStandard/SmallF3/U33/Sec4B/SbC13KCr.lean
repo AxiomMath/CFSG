@@ -205,6 +205,6 @@ theorem c13K_CK_rho
           Subgroup.mem_centralizer_singleton_iff.mpr (c13K_rho_comm hc).2.2.symm⟩
     · rw [Subgroup.zpowers_le]
       exact ⟨hc.M_le_K (c13K_mem_M hc).2.2.2.1,
-        Subgroup.mem_centralizer_singleton_iff.mpr (by group)⟩
+        Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl rho)⟩
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

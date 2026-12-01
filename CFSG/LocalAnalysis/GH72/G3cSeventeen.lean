@@ -30,7 +30,7 @@ theorem isIsolatedIn_C_mul (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {z₁ z�
   have hCC : C z₁ ⊓ C z₂ ≤ C (z₁ * z₂) := fun g hg => by
     obtain ⟨h1, h2⟩ := mem_inf.1 hg
     rw [mem_centralizer_singleton_iff] at h1 h2 ⊢
-    rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+    exact h1.mul_right h2
   have hSH : (𝔖.S : Subgroup G) ≤ C (z₁ * z₂) := (le_inf hS₁z hS₂z).trans hCC
   have hz₁H : z₁ ∈ C (z₁ * z₂) := hSH (𝔖.decomp.le_left hz₁.1)
   refine ⟨hz₁H, hz₁.2.1, fun h hh hcomm => ?_⟩

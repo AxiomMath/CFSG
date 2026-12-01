@@ -74,7 +74,7 @@ theorem k2At_of_unitary_linear_embedding_orthogonal
     (Q : QuadraticForm (GaloisField 2 1) (N → GaloisField 2 1))
     (hnd : Q.polarBilin.Nondegenerate) (hinj : Function.Injective (Spin.spinMatrix Q))
     (hΩ : (Spin.spinAction Q).range = CFSG.RankThree.OrthogonalInvolutions.omegaGroup Q hnd)
-    {m : ℕ} (hm : 4 ≤ m) [Algebra (GaloisField 2 1) SUF]
+    {m : ℕ} (hm : 4 ≤ m) (hA : Algebra (GaloisField 2 1) SUF)
     (ι : SUG m →* spinGroup Q)
     (E : (Fin m → SUF) →ₗ[GaloisField 2 1] (N → GaloisField 2 1))
     (hE : Function.Injective E) (C : Submodule (GaloisField 2 1) (N → GaloisField 2 1))
@@ -110,7 +110,7 @@ theorem k2At_of_shortAt_unitary_orthogonal_embedding
     (Q : QuadraticForm (GaloisField 2 1) (N → GaloisField 2 1))
     (hnd : Q.polarBilin.Nondegenerate) (hinj : Function.Injective (Spin.spinMatrix Q))
     (hΩ : (Spin.spinAction Q).range = CFSG.RankThree.OrthogonalInvolutions.omegaGroup Q hnd)
-    {m : ℕ} (hm : 4 ≤ m) [Algebra (GaloisField 2 1) SUF]
+    {m : ℕ} (hm : 4 ≤ m) (hA : Algebra (GaloisField 2 1) SUF)
     (ι : SUG m →* spinGroup Q) (hι : Function.Injective ι)
     {J : Subgroup (spinGroup Q)} (hRange : ι.range = J)
     (E : (Fin m → SUF) →ₗ[GaloisField 2 1] (N → GaloisField 2 1))
@@ -156,7 +156,7 @@ theorem k2At_of_shortAt_unitary_orthogonal_embedding
   have hSub : (⟨r, hrJ⟩ : J) = rJ := Subtype.ext hr.symm
   have hRank' : (mat SUσ m (η ⟨r, hrJ⟩) - 1).rank = 2 := by
     simpa only [hSub] using hRank
-  have hK2 := k2At_of_unitary_linear_embedding_orthogonal Q hnd hinj hΩ hm
+  have hK2 := k2At_of_unitary_linear_embedding_orthogonal Q hnd hinj hΩ hm hA
     ι E hE C hAct hFix hSplit hAlt hFour' hCore' hRank'
   have hV : ((V.subgroupOf J).map η.toMonoidHom).map ι = V := by
     rw [Subgroup.map_map]
@@ -185,14 +185,13 @@ theorem k2At_of_shortAt_selfDualTwo_plus_block
   obtain ⟨m, A, ι, E, C, hm, hι, hRange, hE, hAct, hFix, hSplit, hAlt⟩ :=
     exists_linearBlockModel_selfDualTwo_POmegaPlus_at_two k S hSU hS hodd
       he hadj hdeg₁ hdeg₂ hJ
-  let : Algebra (GaloisField 2 1) SUF := A
   have hnd := Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 1)
   have hinj : Function.Injective (Spin.spinMatrix (Spin.quadPlus (k + 3) (GaloisField 2 1))) := by
     rw [← MonoidHom.ker_eq_bot_iff]
     exact Spin.ker_spinMatrix_quadPlus_eq_bot (K := GaloisField 2 1) (n := k + 3)
       (CharP.cast_eq_zero (GaloisField 2 1) 2)
   exact k2At_of_shortAt_unitary_orthogonal_embedding _ hnd hinj
-    (range_spinAction_quadPlus_eq_omegaGroup k 1) hm ι hι hRange E hE C hAct hFix hSplit hAlt
+    (range_spinAction_quadPlus_eq_omegaGroup k 1) hm A ι hι hRange E hE C hAct hFix hSplit hAlt
     hFour hCore hShort
 
 theorem k2At_of_shortAt_selfDualTwo_minus_block
@@ -222,7 +221,6 @@ theorem k2At_of_shortAt_selfDualTwo_minus_block
   obtain ⟨m, A, ι, E, C, hm, hι, hRange, hE, hAct, hFix, hSplit, hAlt⟩ :=
     exists_linearBlockModel_selfDualTwo_POmegaMinus_at_two n hn S hSU hS hodd
       he hadj hdeg₁ hdeg₂ hJ
-  let : Algebra (GaloisField 2 1) SUF := A
   have hnd := Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 1)
     (minusCoeffs_irr 2 1)
   have hinj : Function.Injective (Spin.spinMatrix (Spin.quadMinus n (GaloisField 2 1)
@@ -230,7 +228,7 @@ theorem k2At_of_shortAt_selfDualTwo_minus_block
     rw [← MonoidHom.ker_eq_bot_iff]
     exact Spin.ker_spinMatrix_quadMinus_eq_bot (minusCoeffs_irr 2 1) CharTwo.two_eq_zero
   exact k2At_of_shortAt_unitary_orthogonal_embedding _ hnd hinj
-    (range_spinAction_quadMinus_eq_omegaGroup n 1 hn) hm ι hι hRange E hE C hAct hFix hSplit hAlt
+    (range_spinAction_quadMinus_eq_omegaGroup n 1 hn) hm A ι hι hRange E hE C hAct hFix hSplit hAlt
     hFour hCore hShort
 
 @[expose] def FixedOrthBlockAt {X : Type} [Group X] (K J : Subgroup X) : Prop :=

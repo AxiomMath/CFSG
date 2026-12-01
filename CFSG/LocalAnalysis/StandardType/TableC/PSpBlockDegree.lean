@@ -467,7 +467,7 @@ private lemma psp_block_scalar {ι F : Type} [Fintype ι] [DecidableEq ι] [Fiel
     intro h
     exact he.2.2.1 (by simpa using congrArg Subtype.val h)
   have haM : a * e ∈ M := ⟨a, ha, by rw [LinearMap.mulRight_apply]⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨e, heM⟩ : M) hene).mp hMdeg
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨e, heM⟩ : M) hene).mp hMdeg
     (⟨a * e, haM⟩ : M)
   exact ⟨c, by simpa using congrArg Subtype.val hc.symm⟩
 
@@ -598,7 +598,7 @@ private lemma psp_blockDegree_eq_one_of_forall_zeta_eq_one {ι F K : Type}
     rw [← hc, Algebra.algebraMap_eq_smul_one]
     exact (Submodule.mem_span_singleton).mpr ⟨c, rfl⟩
   have hfin : Module.finrank F K = 1 :=
-    (finrank_eq_one_iff_of_nonzero (1 : K) one_ne_zero).mpr hspan
+    (finrank_eq_one_iff_of_ne_zero (1 : K) one_ne_zero).mpr hspan
   rw [← hπdeg, hfin]
 
 private lemma psp_formAdj_eq_self_of_exists_algEquiv {ι F K : Type} [Fintype ι] [DecidableEq ι]

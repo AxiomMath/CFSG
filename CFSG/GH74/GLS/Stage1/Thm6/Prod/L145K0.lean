@@ -42,10 +42,10 @@ theorem K0_le_commutator : K0 x Lc ≤ commutator X := by
     _ ≤ ⁅(⊤ : Subgroup X), ⊤⁆ := Subgroup.commutator_mono le_top le_top
 
 theorem derivedSeries_top_of_perfect {A : Type*} [Group A] [Group.IsPerfect A] (n : ℕ) :
-    derivedSeries A n = ⊤ := by
+    Subgroup.derivedSeries A n = ⊤ := by
   induction n with
-  | zero => exact derivedSeries_zero A
-  | succ n ih => rw [derivedSeries_succ, ih]; exact Group.IsPerfect.commutator_eq_top
+  | zero => exact Subgroup.derivedSeries_zero A
+  | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact Group.IsPerfect.commutator_eq_top
 
 theorem K0_map [Group.IsPerfect ↥Lc] : (K0 x Lc).map (piH x) = Lc := by
   let N : Subgroup X := Lc.comap (piH x)
@@ -56,7 +56,7 @@ theorem K0_map [Group.IsPerfect ↥Lc] : (K0 x Lc).map (piH x) = Lc := by
     exact ⟨⟨g, by rw [Subgroup.mem_comap, hg]; exact l.2⟩, Subtype.ext hg⟩
   obtain ⟨n₁, hn₁, -⟩ := exists_perfectResidual_eq_derivedSeries (G := ↥N)
   have h1 : (perfectResidual ↥N).map f = ⊤ := by
-    rw [hn₁, map_derivedSeries_eq hf, derivedSeries_top_of_perfect]
+    rw [hn₁, Subgroup.map_derivedSeries_eq hf, derivedSeries_top_of_perfect]
   have hcomp : (piH x).comp N.subtype = Lc.subtype.comp f := by ext g; rfl
   show ((perfectResidual ↥N).map N.subtype).map (piH x) = Lc
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, h1, Subgroup.map_top, Subgroup.range_subtype]

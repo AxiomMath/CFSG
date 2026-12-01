@@ -124,16 +124,16 @@ end GeneralLinear
 section Perfect
 
 private theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ k : ℕ, derivedSeries G (k + 1) = derivedSeries G k := by
+    ∃ k : ℕ, Subgroup.derivedSeries G (k + 1) = Subgroup.derivedSeries G k := by
   by_contra h
   push Not at h
-  have hlt : ∀ k, Nat.card (derivedSeries G (k + 1)) < Nat.card (derivedSeries G k) := by
+  have hlt : ∀ k, Nat.card (Subgroup.derivedSeries G (k + 1)) < Nat.card (Subgroup.derivedSeries G k) := by
     intro k
-    have hle : derivedSeries G (k + 1) ≤ derivedSeries G k := by
-      rw [derivedSeries_succ]
+    have hle : Subgroup.derivedSeries G (k + 1) ≤ Subgroup.derivedSeries G k := by
+      rw [Subgroup.derivedSeries_succ]
       exact Subgroup.commutator_le_left _ _
     exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h k))
-  have hbound : ∀ k, Nat.card (derivedSeries G k) + k ≤ Nat.card G := by
+  have hbound : ∀ k, Nat.card (Subgroup.derivedSeries G k) + k ≤ Nat.card G := by
     intro k
     induction k with
     | zero => simp
@@ -141,14 +141,14 @@ private theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
       have := hlt k
       omega
   have h1 := hbound (Nat.card G + 1)
-  have h2 : 0 < Nat.card (derivedSeries G (Nat.card G + 1)) := Nat.card_pos
+  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
   omega
 
 private theorem exists_isPerfect_ne_bot {G : Type*} [Group G] [Finite G]
     (h : ¬ Group.IsSolvable G) : ∃ D : Subgroup G, Group.IsPerfect ↥D ∧ D ≠ ⊥ := by
   obtain ⟨k, hk⟩ := exists_derivedSeries_succ_eq G
-  refine ⟨derivedSeries G k, ?_, fun hbot => h ⟨⟨k, hbot⟩⟩⟩
-  rw [Subgroup.isPerfect_iff, ← derivedSeries_succ, hk]
+  refine ⟨Subgroup.derivedSeries G k, ?_, fun hbot => h ⟨⟨k, hbot⟩⟩⟩
+  rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_succ, hk]
 
 end Perfect
 
@@ -204,10 +204,10 @@ theorem not_exists_aeval_fixed [Finite K] (hq1 : ¬ p ∣ Nat.card K - 1) {L' : 
     induction k with
     | zero => simp [act_one]
     | succ k ih =>
-      rw [pow_succ' b k, act_mul, Module.End.mul_apply, ih, map_smul, hby, smul_smul, ← pow_succ]
+      rw [pow_succ' b k, act_mul, mul_apply_eq_comp, ih, map_smul, hby, smul_smul, ← pow_succ]
   have h1 : f.eval 1 ^ p = 1 := by
     have h2 := hpow p
-    rw [hP.pow b, act_one, Module.End.one_apply] at h2
+    rw [hP.pow b, act_one, one_apply_eq_self] at h2
     by_contra hne
     have h3 : (f.eval 1 ^ p - 1) • y = 0 := by rw [sub_smul, one_smul, ← h2, sub_self]
     exact hy0 ((smul_eq_zero.mp h3).resolve_left (sub_ne_zero.mpr hne))
@@ -254,7 +254,7 @@ theorem primaryComponent_auxEnd_le {L : Subgroup ↥E0} (hL : L ∈ lines p E0) 
   have hagree : ∀ w ∈ LinearMap.range (projLine ρ₀ L),
       act ρ₀ (b ^ j * c) w = auxEnd E0 c 1 L w := by
     intro w hw
-    rw [auxEnd_apply_of_mem_range hP hpK hL c 1 hw, act_mul, Module.End.mul_apply]
+    rw [auxEnd_apply_of_mem_range hP hpK hL c 1 hw, act_mul, mul_apply_eq_comp]
     exact fix_range_projLine E0 (L.pow_mem hbL j) _ (stable_range_projLine E0 c L w hw)
   rw [mem_primaryComponent, aeval_apply_eq_of_agree (stable_range_projLine E0 _ L) hagree h hvL]
   exact mem_primaryComponent.mp hv
@@ -267,13 +267,13 @@ theorem mem_primaryComponent_mul_pow {M : Subgroup ↥E0} {b c : ↥E0} (hcM : c
   have hagree : ∀ w ∈ LinearMap.range (projLine ρ₀ M),
       act ρ₀ (b ^ j * c) w = (act ρ₀ b ^ j) w := by
     intro w hw
-    rw [act_mul, Module.End.mul_apply, fix_range_projLine E0 hcM w hw, act_pow]
+    rw [act_mul, mul_apply_eq_comp, fix_range_projLine E0 hcM w hw, act_pow]
   have h5 : aeval (act ρ₀ b ^ j) h = aeval (act ρ₀ b) (h.comp (X ^ j)) := by
     rw [aeval_comp]
     simp
   obtain ⟨q, hq⟩ := hdvd
   rw [mem_primaryComponent, aeval_apply_eq_of_agree (stable_range_projLine E0 _ M) hagree h hyM,
-    h5, hq, mul_comm h₂ q, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hy, map_zero]
+    h5, hq, mul_comm h₂ q, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hy, map_zero]
 
 theorem exists_blocks_of_goodBlock [Finite K] (hp2 : p ≠ 2) (hq1 : ¬ p ∣ Nat.card K - 1)
     (hq2 : p ∣ Nat.card K ^ 2 - 1) {L : Subgroup ↥E0} (hL : L ∈ lines p E0) (c d : ↥E0)
@@ -444,14 +444,14 @@ theorem slInnerBlockAt [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpK 
       refine ⟨1, fun v hv => ?_⟩
       rw [hV0] at hv
       obtain ⟨u, rfl⟩ := hv
-      rw [map_one, Module.End.one_apply]
+      rw [map_one, one_apply_eq_self]
       exact avgOp_apply_mem_fixedSpace (planeRep E0) ⊤ u e (Subgroup.mem_top e)
     have hab : primaryComponent (auxEnd E0 â c₁ M₁) (X - C 1) ≤
         primaryComponent (act (planeRep E0) c₁) (X - C 1) := by
       rw [hV0]
       rintro _ ⟨u, rfl⟩
       rw [mem_primaryComponent]
-      simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply,
+      simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self,
         sub_eq_zero]
       exact avgOp_apply_mem_fixedSpace (planeRep E0) ⊤ u c₁ (Subgroup.mem_top c₁)
     exact ⟨c₁, c₁.2, hzp c₁ hc₁â, exists_blocks_of_goodBlock hP hpK hp2 hq1 hq2 hM₁ â c₁ hX hg

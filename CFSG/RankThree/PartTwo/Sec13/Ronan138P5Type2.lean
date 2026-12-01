@@ -21,8 +21,8 @@ variable {K : Type} [Field K]
 
 @[expose] def negSwap01 : GL (Fin 3) K :=
   ⟨!![0, -1, 0; -1, 0, 0; 0, 0, -1], !![0, -1, 0; -1, 0, 0; 0, 0, -1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp,
+    by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 theorem coe_negSwap01 :
     ((negSwap01 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![0, -1, 0; -1, 0, 0; 0, 0, -1] :=
@@ -40,7 +40,11 @@ theorem negSwap01_mem_slPi {π : Bool} (hπ : π = false → UnitaryFieldData p 
     rw [mem_slPi_false h]
     refine ⟨hdet, ?_⟩
     rw [coe_negSwap01]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply]
+    have hM : ((!![0, -1, 0; -1, 0, 0; 0, 0, -1] : Matrix (Fin 3) (Fin 3) K).map ⇑h.bar)ᵀ *
+        (!![0, -1, 0; -1, 0, 0; 0, 0, -1] : Matrix (Fin 3) (Fin 3) K) = 1 := by
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]
+    exact hM
   · rw [mem_slPi_true]
     exact hdet
 

@@ -24,8 +24,8 @@ private theorem l48dB_apply_ne_zero {K : Type*} [Field K] [CharP K 2] [Finite K]
   apply hv
   have h2 : ((f⁻¹ : (Module.End K V)ˣ) : Module.End K V) ((f : Module.End K V) v) =
       ((f⁻¹ : (Module.End K V)ˣ) : Module.End K V) 0 := by rw [h]
-  rwa [map_zero, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply] at h2
+  rwa [map_zero, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self] at h2
 
 private theorem l48dB_zpowers_fix {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
@@ -40,13 +40,13 @@ private theorem l48dB_zpowers_fix {K : Type*} [Field K] [CharP K 2] [Finite K] {
         change (ρ (a * b) : Module.End K V) v = v
         have ha' : (ρ a : Module.End K V) v = v := ha
         have hb' : (ρ b : Module.End K V) v = v := hb
-        rw [map_mul, Units.val_mul, Module.End.mul_apply, hb', ha']
+        rw [map_mul, Units.val_mul, mul_apply_eq_comp, hb', ha']
       inv_mem' := by
         intro a ha
         change (ρ a⁻¹ : Module.End K V) v = v
         have ha' : (ρ a : Module.End K V) v = v := ha
         have h4 : (ρ a⁻¹ : Module.End K V) ((ρ a : Module.End K V) v) = v := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul]
           simp
         rw [ha'] at h4
         exact h4 }
@@ -126,16 +126,16 @@ private noncomputable def l48dB_resUnit {K : Type*} [Field K] [CharP K 2] [Finit
       apply LinearMap.ext
       intro x
       apply Subtype.ext
-      simp only [Module.End.mul_apply, LinearMap.restrict_apply, Module.End.one_apply]
-      rw [← Module.End.mul_apply, ← Units.val_mul, map_inv, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply])
+      simp only [mul_apply_eq_comp, LinearMap.restrict_apply, one_apply_eq_self]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, map_inv, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self])
     (by
       apply LinearMap.ext
       intro x
       apply Subtype.ext
-      simp only [Module.End.mul_apply, LinearMap.restrict_apply, Module.End.one_apply]
-      rw [← Module.End.mul_apply, ← Units.val_mul, map_inv, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply])
+      simp only [mul_apply_eq_comp, LinearMap.restrict_apply, one_apply_eq_self]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, map_inv, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self])
 
 private theorem l48dB_resUnit_val {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
@@ -166,7 +166,7 @@ private noncomputable def l48dB_resHom {K : Type*} [Field K] [CharP K 2] [Finite
     intro v
     apply Subtype.ext
     rw [l48dB_resUnit_val]
-    simp [l48dB_resUnit_val, Module.End.mul_apply, map_mul]
+    simp [l48dB_resUnit_val, map_mul]
 
 theorem ggB2der_no_fixed_isotropic_plane {K : Type*} [Field K] [CharP K 2] [Finite K] {V : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] {G : Type*} [Group G]
@@ -249,7 +249,7 @@ theorem ggB2der_no_fixed_isotropic_plane {K : Type*} [Field K] [CharP K 2] [Fini
       have h1 : ((φ a.1 : Module.End K W0) ⟨v, hv⟩ : V) = v := by
         have h2 := congrArg (fun u : (Module.End K W0)ˣ =>
           (u : Module.End K W0) ⟨v, hv⟩) ha
-        simp only [Units.val_one, Module.End.one_apply] at h2
+        simp only [Units.val_one, one_apply_eq_self] at h2
         exact congrArg Subtype.val h2
       simpa using (hφapply a.1 ⟨v, hv⟩).symm.trans h1
     have hinj : Function.Injective
@@ -399,8 +399,8 @@ theorem ggB2der_no_fixed_isotropic_plane {K : Type*} [Field K] [CharP K 2] [Fini
     have hzw : (ρ z⁻¹ : Module.End K V) w = w :=
       (SmallRule.mem_fixSpaceOf.mp hw) z⁻¹ (by simp)
     have hzt : (ρ z⁻¹ : Module.End K V) ((ρ z : Module.End K V) t) = t := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, map_inv, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, map_inv, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have h1 : B w ((ρ z : Module.End K V) t) = B w t := by
       have h2 := hiso z⁻¹ w ((ρ z : Module.End K V) t)
       rw [hzw, hzt] at h2

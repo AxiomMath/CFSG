@@ -390,7 +390,7 @@ theorem false_of_img148_l3char2 {A : Subgroup G} {LB : Subgroup G → Subgroup G
       Subgroup.center ↥(img148 A Y (deltaZero A LB Y)) ≃* T) := hXT
   set X := img148 A Y (deltaZero A LB Y) with hX
   obtain ⟨hNA5, hNA6, hNA7, hNA10, hNON, hNJ2, hNL37⟩ := hList T f hf hT
-  have hS5 : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hS5 : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hS7 : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   have hS10 : IsSimpleGroup (alternatingGroup (Fin 10)) :=
     alternatingGroup.isSimpleGroup (by simp)

@@ -43,10 +43,10 @@ public def jacobson_density_mapping
     }
     map_one' := by
       ext v
-      simp only [one_smul, LinearMap.coe_mk, AddHom.coe_mk, Module.End.one_apply]
+      simp only [one_smul, LinearMap.coe_mk, AddHom.coe_mk, one_apply_eq_self]
     map_mul' := fun x y => by
       ext v
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, Module.End.mul_apply, mul_smul]
+      simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_apply_eq_comp, mul_smul]
     map_zero' := by
       ext v
       simp only [zero_smul, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.zero_apply]
@@ -501,7 +501,7 @@ public theorem adjoin_univ_iff_surjective
           rw[← hy]
           use MonoidAlgebra.single 1 y
           intro v
-          simp only [single_smul, map_one, Module.End.one_apply, Module.algebraMap_end_apply]
+          simp only [single_smul, map_one, one_apply_eq_self, Module.algebraMap_end_apply]
           rfl
         · obtain ⟨y, hy⟩ := hx
           rw[← hy]
@@ -510,7 +510,7 @@ public theorem adjoin_univ_iff_surjective
           simp only [single_smul, one_smul]
           rfl
       · exact ⟨0, by simp only [zero_smul, LinearMap.zero_apply, implies_true]⟩
-      · exact ⟨1, by simp only [one_smul, Module.End.one_apply, implies_true]⟩
+      · exact ⟨1, by simp only [one_smul, one_apply_eq_self, implies_true]⟩
       · intro x y hx hy ⟨a, ha⟩ ⟨b, hb⟩
         use a + b
         intro _
@@ -522,7 +522,7 @@ public theorem adjoin_univ_iff_surjective
       · intro x y hx hy ⟨a, ha⟩ ⟨b, hb⟩
         use a * b
         intro _
-        rw [mul_smul, hb, ha, Module.End.mul_apply]
+        rw [mul_smul, hb, ha, mul_apply_eq_comp]
     obtain ⟨x, hx⟩ := this f' h
     exact ⟨x, LinearMap.ext hx⟩
   · refine Set.eq_univ_iff_forall.mpr (fun f => ?_)

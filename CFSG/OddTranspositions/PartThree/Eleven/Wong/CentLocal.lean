@@ -103,8 +103,8 @@ theorem prod_mul_prod (x y x' y' : SL5) :
 theorem prod_mem_centralizer_v_iff (x y : SL5) :
     D.i1 x * D.i2 y ∈ centralizer {D.v} ↔
       (hM * x = x * hM ∧ hM * y = y * hM) ∨ (hM * x = -(x * hM) ∧ hM * y = -(y * hM)) := by
-  rw [mem_centralizer_singleton_iff, show D.v = D.i1 hM * D.i2 hM from rfl, D.prod_mul_prod,
-    D.prod_mul_prod, D.prod_eq_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, show D.v = D.i1 hM * D.i2 hM from rfl,
+    D.prod_mul_prod, D.prod_mul_prod, D.prod_eq_iff]
 
 theorem t_mem_centralizer_v : D.t ∈ centralizer {D.v} :=
   mem_centralizer_singleton_iff.mpr (D.d_commute_t hM).eq.symm

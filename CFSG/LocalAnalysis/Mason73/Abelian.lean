@@ -326,7 +326,7 @@ theorem centA_le_centA_sq (g : L4Model n) : centA g ≤ centA (g * g) := by
   obtain ⟨hxA, hx⟩ := Subgroup.mem_inf.1 hx
   refine Subgroup.mem_inf.2 ⟨hxA, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  rw [← mul_assoc, hx, mul_assoc, hx, ← mul_assoc]
+  exact hx.mul_right hx
 
 theorem card_centA_le_of_fpf (hn : 2 ≤ n) {g : L4Model n}
     (hg : ∀ i, (piT g : Perm (Fin 4)) i ≠ i) : Nat.card (centA g) ≤ 2 ^ n := by

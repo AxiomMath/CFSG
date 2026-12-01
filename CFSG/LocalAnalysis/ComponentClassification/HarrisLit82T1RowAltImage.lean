@@ -43,7 +43,7 @@ theorem isSubnormal_map_tilde {t : X} (htt : t * t = 1) {J : Subgroup X}
     rintro _ ⟨c, hc, rfl⟩
     have hc' : c * t = t * c := mem_centralizer_singleton_iff.mp hc
     change π c ∈ centralizer ({π t} : Set _)
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
   have hCρ : C.map ρ = centralizer {ρ t} :=
     UnbalancedLayer.map_centralizer_eq (odd_card_pPrimeCore_two X) htt
   have hC0n : ((C.map π).subgroupOf Ct).Normal := by

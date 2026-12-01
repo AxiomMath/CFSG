@@ -538,9 +538,12 @@ theorem mul_ne_one_of_twins
     have hdvd : 4 ∣ Nat.card ↥(K₁ ⊓ K₂) := by
       have := Subgroup.card_dvd_of_le hle
       rwa [Nat.card_zpowers, hb4] at this
-    have hpos : Nat.card ↥(K₁ ⊓ K₂) ≠ 0 := Nat.card_pos.ne'
-    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K₁ ⊓ K₂)) :=
-      (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
+    have hdvd2 : 2 ^ 2 ∣ Nat.card ↥(K₁ ⊓ K₂) := by
+      rw [show (2 : ℕ) ^ 2 = 4 from by norm_num]
+      exact hdvd
+    have h2 : 2 ≤ padicValNat 2 (Nat.card ↥(K₁ ⊓ K₂)) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd2
     have h1 := (hΩ.omega4 K₁ hK₁ K₂ hK₂ hne).1
     omega
   refine ⟨fun h1 => key ?_, fun h1 => key ?_⟩
@@ -555,8 +558,8 @@ theorem mul_ne_one_of_twins
 end T7S22
 
 theorem hyp22Hyp51z
-    [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] :
-    Q3T8.Asc77.Hyp22Hyp51z := Fact.out
+    (h : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z) :
+    Q3T8.Asc77.Hyp22Hyp51z := h.out
 end Asc77
 
 end
@@ -616,8 +619,8 @@ theorem false_of_s3_shape
   · exact hJ.2.1 h
   · exact hDE B hB J hJ.1 (Or.inl h)
 
-theorem false_of_t6_section [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3] (hR1 :
-    Q3T8.Asc77.S16.Z2NoD8) {n : ℕ}
+theorem false_of_t6_section (hM11 : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11NoInverted3)
+    (hR1 : Q3T8.Asc77.S16.Z2NoD8) {n : ℕ}
     (hBelow : Q3T8.Generic.CITBelowU n) (hlt : Nat.card X < n) (hS : Q3T8.Asc77.TransSection Φ)
     (htop : (⊤ : Subgroup X) ∉ Φ) (hDE : DEdgeless Φ)
     (hstar : ∀ B ∈ Φ, ∀ J ∈ Φ, J ∈ omegaStarNbr Φ B →
@@ -667,7 +670,8 @@ theorem false_of_t6_section [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16.M11
     exact hmain ⟨D, hcard, i, ht, hk⟩ D hcard i ht hk (Or.inl (by simp [MuTab.muKind]))
   · obtain ⟨D, hcard, i, ht, hk⟩ := hL
     exact hmain ⟨D, hcard, i, ht, hk⟩ D hcard i ht hk (Or.inl (by simp [MuTab.muKind]))
-  · exact Q3T8.Asc77.S16.false_of_m11_section hS htop hM ι hι a v ha hv hA hzA haA hvA ha2 hv2 hav
+  · exact Q3T8.Asc77.S16.false_of_m11_section hM11 hS htop hM ι hι a v ha hv hA hzA
+      haA hvA ha2 hv2 hav
 
 end Connected
 end S16

@@ -88,8 +88,10 @@ theorem card_centralizer_mulEquiv {X Γ : Type} [Group X] [Group Γ] (ψ : X ≃
     constructor
     · intro h
       have := congrArg ψ h
+      rw [commute_iff_eq]
       simpa using this
     · intro h
+      rw [commute_iff_eq] at h
       apply ψ.injective
       simpa using h
   rw [← h, Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective]
@@ -157,7 +159,7 @@ theorem not_bad_m24
   have hSC : S ≤ Subgroup.centralizer ({x} : Set X) := fun s hs =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hxc s hs)
   apply not_bad_of_card
-  rcases M24.m24_overgroups hX hS hSC with h | ⟨m, hm, hcard, -, -⟩
+  rcases M24.m24_overgroups M24.m24Lat_of_cert hX hS hSC with h | ⟨m, hm, hcard, -, -⟩
   · obtain ⟨e⟩ := hX
     right; left
     rw [h, Subgroup.card_top, Nat.card_congr e.toEquiv,
@@ -175,7 +177,7 @@ theorem not_bad_he
   have hSC : S ≤ Subgroup.centralizer ({x} : Set X) := fun s hs =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hxc s hs)
   apply not_bad_of_card
-  rcases He.he_overgroups hX hS hSC with h | ⟨m, hm, hcard, -, -⟩
+  rcases He.he_overgroups (inferInstance : He.HeOverFacts) hX hS hSC with h | ⟨m, hm, hcard, -, -⟩
   · obtain ⟨e⟩ := hX
     right; left
     rw [h, Subgroup.card_top, Nat.card_congr e.toEquiv,
@@ -270,13 +272,14 @@ theorem not_bad_hs
   have hX' : Nonempty (X ≃* J hsData) := ⟨e.trans (seedEquiv hs_facts.toBaseFacts)⟩
   obtain ⟨e'⟩ := hX'
   obtain ⟨ψ, j, hj, hZ⟩ :=
-    exists_member_of_lattice hsCtx.S hs_S_sylow 5 hsCtx.Y hs_complete e' hS hSC
+    exists_member_of_lattice (hsCtx hsLat_of_cert).S (hs_S_sylow hsLat_of_cert) 5
+      (hsCtx hsLat_of_cert).Y (hs_complete hsLat_of_cert) e' hS hSC
   have hcardC : Nat.card C = Nat.card (C.map ψ.toMonoidHom) :=
     (Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective).symm
   by_cases hj5 : j < 5
-  · have hm : memberOrTop 5 hsCtx.Y j = hsCtx.Y j := by simp [memberOrTop, hj5]
+  · have hm : memberOrTop 5 (hsCtx hsLat_of_cert).Y j = (hsCtx hsLat_of_cert).Y j := by simp [memberOrTop, hj5]
     rw [hm] at hZ
-    have hcj := hs_member_card j hj5
+    have hcj := hs_member_card hsLat_of_cert j hj5
     interval_cases j
     · apply not_bad_of_card
       left
@@ -284,13 +287,13 @@ theorem not_bad_hs
       decide
     · rintro ⟨-, A, hAR, hAab, -, h16⟩
       have hQmap : (pCoreOf 2 C).map ψ.toMonoidHom =
-          Subgroup.closure {y | y ∈ hsZ4Elt :: hsEElts} := by
+          Subgroup.closure {y | y ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert} := by
         rw [map_pCoreOf_eq, hZ, hs_O2Y1]
       obtain ⟨⟨Z, hZV, hZ4, hZc⟩, ⟨a, ha, b, hb, hab⟩⟩ := center_four_of_isZ4StarExtra2 hs_V1.1
       have hQ64 : Nat.card (pCoreOf 2 C) = 64 := by
         rw [← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hQmap, hs_V1.2]
       let ZX : Subgroup X := Z.map ψ.symm.toMonoidHom
-      have hmemQ : ∀ y, y ∈ pCoreOf 2 C ↔ ψ y ∈ Subgroup.closure {y | y ∈ hsZ4Elt :: hsEElts} := by
+      have hmemQ : ∀ y, y ∈ pCoreOf 2 C ↔ ψ y ∈ Subgroup.closure {y | y ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert} := by
         intro y
         rw [← hQmap]
         constructor
@@ -331,7 +334,7 @@ theorem not_bad_hs
       left
       rw [hcardC, hZ, hcj]
       decide
-  · have hm : memberOrTop 5 hsCtx.Y j = ⊤ := by simp [memberOrTop, hj5]
+  · have hm : memberOrTop 5 (hsCtx hsLat_of_cert).Y j = ⊤ := by simp [memberOrTop, hj5]
     rw [hm] at hZ
     apply not_bad_of_card
     right; left

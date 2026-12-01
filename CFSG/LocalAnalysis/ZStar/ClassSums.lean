@@ -259,7 +259,7 @@ private theorem centralScalar_mul {z w : MonoidAlgebra k G}
       centralScalar ρ hz * centralScalar ρ hw := by
   apply centralScalar_unique ρ
   intro v
-  simp only [map_mul, Module.End.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
   rw [centralScalar_action ρ hw]
   rw [map_smul, centralScalar_action ρ hz, smul_smul]
   simp only [mul_comm]

@@ -25,7 +25,7 @@ theorem blockIdx_injective (h : i + k ≤ m) : Function.Injective (blockIdx i h)
 theorem blockSel_mul_apply {n : ℕ} (M : Matrix (Fin k) (Fin n) F) (a : Fin m) (c : Fin n) :
     (blockSel F m k i * M) a c =
       if h : i ≤ a.val ∧ a.val < i + k then M ⟨a.val - i, by omega⟩ c else 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   split_ifs with h
   · rw [Finset.sum_eq_single (⟨a.val - i, by omega⟩ : Fin k)]
     · rw [blockSel_apply, ite_eq_left (by dsimp only; omega), one_mul]
@@ -41,7 +41,7 @@ theorem mul_blockSel_transpose_apply {n : ℕ} (M : Matrix (Fin n) (Fin k) F) (c
     (b : Fin m) :
     (M * (blockSel F m k i)ᵀ) c b =
       if h : i ≤ b.val ∧ b.val < i + k then M c ⟨b.val - i, by omega⟩ else 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   split_ifs with h
   · rw [Finset.sum_eq_single (⟨b.val - i, by omega⟩ : Fin k)]
     · rw [transpose_apply, blockSel_apply, ite_eq_left (by dsimp only; omega), mul_one]
@@ -66,7 +66,7 @@ theorem blockMat_apply (A : Matrix (Fin k) (Fin k) F) (a b : Fin m) :
     · rw [dite_eq_left ha, dite_eq_left ⟨ha, hb⟩, Matrix.sub_apply]
       have : ((1 : Matrix (Fin m) (Fin m) F) a b) =
           (1 : Matrix (Fin k) (Fin k) F) ⟨a.val - i, by omega⟩ ⟨b.val - i, by omega⟩ := by
-        simp only [one_apply, Fin.ext_iff]
+        simp only [Matrix.one_apply, Fin.ext_iff]
         congr 1
         exact propext ⟨fun h' => by omega, fun h' => by omega⟩
       rw [this]
@@ -100,7 +100,7 @@ theorem blockMat_injective (h : i + k ≤ m) :
 theorem blockSel_transpose_mul_blockSel_of_disjoint (hij : i + k ≤ j ∨ j + l ≤ i) :
     (blockSel F m k i)ᵀ * blockSel F m l j = 0 := by
   ext x y
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine (Finset.sum_eq_zero fun a _ => ?_).trans (by simp)
   rw [transpose_apply, blockSel_apply, blockSel_apply]
   by_cases h : a.val = i + x.val

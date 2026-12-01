@@ -121,7 +121,7 @@ theorem IsWC.exists_lift_central_odd (hZc : Z ≤ Subgroup.center G) (hZodd : Od
       rintro _ ⟨y, hy, rfl⟩
       have hyc := hg hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
-      simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, hyc]
+      simpa only [QuotientGroup.mk'_apply] using hyc.map (QuotientGroup.mk' Z)
     apply conjSubgroup_eq_of_le
     intro x hx
     have hxq : ((x : G) : G ⧸ Z) ∈ T := by

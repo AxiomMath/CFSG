@@ -40,11 +40,11 @@ variable [CharP F 2]
   invFun w := Wact σ g⁻¹ (show Wform σ from w)
   left_inv w := by
     show (Wact σ g⁻¹) ((Wact σ g) (show Wform σ from w)) = (show Wform σ from w)
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   right_inv w := by
     show (Wact σ g) ((Wact σ g⁻¹) (show Wform σ from w)) = (show Wform σ from w)
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
 theorem e3uWactEquiv_apply (g : SUid σ 6) (w : E3UWspace σ e) :

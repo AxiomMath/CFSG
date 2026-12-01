@@ -137,7 +137,7 @@ theorem derivedSeries_two_le_ker_rhoW (S : Setting z E F) {a : G} {w : ℕ}
     (h3 : ∀ α ∈ Eset S a, ∀ α' ∈ Eset S a, orderOf (α * α') ≤ 3)
     {d : ↥(Xsub S a)} (hα : (d : Hbar z) ∈ Rbar S a) (hα1 : (d : Hbar z) ≠ 1)
     (hnot : ¬ CFSG.Fischer.Classification.IsSymplecticType (threeResidualClass d)) :
-    derivedSeries ↥(threeResidualJoin d) 2 ≤ (rhoW S a d).ker := by
+    Subgroup.derivedSeries ↥(threeResidualJoin d) 2 ≤ (rhoW S a d).ker := by
   have hnotW : ¬ CFSG.Fischer.Classification.IsSymplecticType (residualClassW d) := by
     intro hsym
     apply hnot
@@ -169,14 +169,14 @@ theorem derivedSeries_two_le_ker_rhoW (S : Setting z E F) {a : G} {w : ℕ}
   (J0W d).map ((Xsub S a).subtype.comp (threeResidualJoin d).subtype)
 
 theorem J0W_le_derivedSeries_two {S : Setting z E F} {a : G} (d : ↥(Xsub S a)) :
-    J0W d ≤ derivedSeries ↥(threeResidualJoin d) 2 := by
-  have h1 : CFSG.perfectResidual ↥(CW d) ≤ derivedSeries ↥(CW d) 2 := iInf_le _ 2
+    J0W d ≤ Subgroup.derivedSeries ↥(threeResidualJoin d) 2 := by
+  have h1 : CFSG.perfectResidual ↥(CW d) ≤ Subgroup.derivedSeries ↥(CW d) 2 := iInf_le _ 2
   have h2 : (CFSG.perfectResidual ↥(CW d)).map (CW d).subtype ≤
-      (derivedSeries ↥(CW d) 2).map (CW d).subtype :=
+      (Subgroup.derivedSeries ↥(CW d) 2).map (CW d).subtype :=
     Subgroup.map_mono (f := (CW d).subtype) h1
-  have h3 : (derivedSeries ↥(CW d) 2).map (CW d).subtype ≤
-      derivedSeries ↥(threeResidualJoin d) 2 :=
-    map_derivedSeries_le_derivedSeries (f := (CW d).subtype) 2
+  have h3 : (Subgroup.derivedSeries ↥(CW d) 2).map (CW d).subtype ≤
+      Subgroup.derivedSeries ↥(threeResidualJoin d) 2 :=
+    Subgroup.map_derivedSeries_le_derivedSeries (f := (CW d).subtype) 2
   exact h2.trans h3
 
 theorem commutator_J0W {S : Setting z E F} {a : G} (d : ↥(Xsub S a)) :
@@ -210,7 +210,7 @@ theorem commute_of_mem_J0 (S : Setting z E F) (a : G) (d : ↥(Xsub S a))
 
 theorem J0_le_CH_of_ker (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     (d : ↥(Xsub S a)) (hα : (d : Hbar z) ∈ Rbar S a) (hα1 : (d : Hbar z) ≠ 1)
-    (hker : derivedSeries ↥(threeResidualJoin d) 2 ≤ (rhoW S a d).ker) :
+    (hker : Subgroup.derivedSeries ↥(threeResidualJoin d) 2 ≤ (rhoW S a d).ker) :
     J0 S a d ≤ CH a := by
   have hA := mem_A2set_and_aVec_mem_of_mem_Rbar h hα hα1
   refine le_CH_of_perfect (S := S) h (commutator_J0 S a d) hA.1 hA.2
@@ -235,7 +235,7 @@ theorem J0_le_CH_of_ker (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w
 theorem J0_le_normalizer_Lbar_of_ker (S : Setting z E F) {a : G} {w : ℕ}
     (h : Sec3Hyp S a w) (d : ↥(Xsub S a)) (hα : (d : Hbar z) ∈ Rbar S a)
     (hα1 : (d : Hbar z) ≠ 1)
-    (hker : derivedSeries ↥(threeResidualJoin d) 2 ≤ (rhoW S a d).ker) :
+    (hker : Subgroup.derivedSeries ↥(threeResidualJoin d) 2 ≤ (rhoW S a d).ker) :
     J0 S a d ≤ Subgroup.normalizer (Lbar S a : Set (Hbar z)) :=
   (J0_le_CH_of_ker S h d hα hα1 hker).trans (CH_le_normalizer_Lbar S a)
 

@@ -19,7 +19,7 @@ theorem eq_bot_of_normal_le_stabilizer {Q : Type*} [Group Q] {Ω : Type*} [MulAc
   rw [Subgroup.mem_bot]
   refine hfaith n fun ω => ?_
   obtain ⟨q, rfl⟩ := MulAction.exists_smul_eq Q a ω
-  have h := hN (Subgroup.Normal.conj_mem inferInstance n hn q⁻¹)
+  have h := hN (Subgroup.Normal.conj_mem n hn q⁻¹)
   rw [MulAction.mem_stabilizer_iff, inv_inv] at h
   calc n • q • a = q • (q⁻¹ * n * q) • a := by simp only [mul_smul, smul_inv_smul]
     _ = q • a := by rw [h]
@@ -41,7 +41,7 @@ theorem normal_inf_of_sup_eq_top {Q : Type*} [Group Q] {M P T : Subgroup Q} [T.N
     (le_normalizer_of_conj fun g hg x hx => ?_)
   · obtain ⟨hxM, hxT⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hxM)
-      (Subgroup.inv_mem _ hg), Subgroup.Normal.conj_mem inferInstance x hxT g⟩
+      (Subgroup.inv_mem _ hg), Subgroup.Normal.conj_mem x hxT g⟩
   · rw [hcomm g hg x (Subgroup.mem_inf.mp hx).2, mul_inv_cancel_right]
     exact hx
 

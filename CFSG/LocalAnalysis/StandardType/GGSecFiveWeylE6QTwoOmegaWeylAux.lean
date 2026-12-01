@@ -74,7 +74,7 @@ theorem rootRefl_conj (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : ZMod 3
         B b (rootRefl (B := B) a ha u) • rootRefl (B := B) a ha b := by
     conv_lhs => rw [rootRefl_apply (B := B) b hb (rootRefl (B := B) a ha u)]
     rw [map_sub, map_smul]
-  rw [hinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hlin, rootRefl_involutive]
+  rw [hinv, mul_apply_eq_comp, mul_apply_eq_comp, hlin, rootRefl_involutive]
   have hkey : B b (rootRefl (B := B) a ha u) = B (rootRefl (B := B) a ha b) u := by
     have h := hiso b (rootRefl (B := B) a ha u)
     rw [rootRefl_involutive] at h

@@ -18,8 +18,7 @@ theorem onNC2_check :
       ∀ s ∈ S ⊓ S.map (MulAut.conj g).toMonoidHom, x * s = s * x :=
   Certificates.certificate8162
 
-theorem not_isCharTwoType_ON
-    [Finite NativeSporadic.ON] :
+theorem not_isCharTwoType_ON :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.ON :=
   not_isCharTwoType_of_nc2Facts onNC2_check (by
     rw [show Nat.card NativeSporadic.ON = 460815505920 from CFSG.Sporadic.ON.card_ON,

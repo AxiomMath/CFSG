@@ -469,7 +469,7 @@ theorem square_of_seeds (hA1 : sm Seeds.A1 ∈ SB) (hA2 : sm Seeds.A2 ∈ SB) :
         h * x * h⁻¹ = x ^ 0 * y ^ 1 ∧ h * y * h⁻¹ = x ^ 3 * y ^ 5 := by
   obtain ⟨hx, hh, -⟩ := chain hA1 hA2
   exact ⟨uX hx.2, uY hx.2 hh.2, uH hh.2, X7 hx.2, Y7 hx.2 hh.2, XY hx.2 hh.2, card49 hx.2 hh.2,
-    by rw [pow_zero, one_mul, pow_one]; try rfl, hY hx.2 hh.2⟩
+    by rw [pow_zero, one_mul, pow_one]; rfl, hY hx.2 hh.2⟩
 
 end CFSG.KC.BM.MultSevenGlue
 

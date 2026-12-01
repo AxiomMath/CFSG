@@ -58,8 +58,8 @@ theorem q8TwinDatum_map (hd : Q8TwinDatum R S t) (hRN : R ⊓ N = ⊥) (htN : t 
   have hcent : R.map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)).map (QuotientGroup.mk' N)
   refine ⟨?_, ?_, ?_, hcent, ?_⟩
   · obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
     exact ⟨r, hr, ⟨(TwistQ.sylowMapEquiv hRN S).symm.trans e⟩⟩
@@ -114,7 +114,10 @@ theorem eq_of_map {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω) (hNc : N ≤ Su
   have hdvd : 2 ^ m ∣ Nat.card ↥(K.map (QuotientGroup.mk' N) ⊓ J.map (QuotientGroup.mk' N)) := by
     rw [← hm, ← hcardP]
     exact Subgroup.card_dvd_of_le hle
-  have h5 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  have h5 : m ≤ padicValNat 2
+      (Nat.card ↥(K.map (QuotientGroup.mk' N) ⊓ J.map (QuotientGroup.mk' N))) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   have : 3 ≤ m := by
     by_contra hlt
     push Not at hlt
@@ -496,8 +499,8 @@ theorem lift_member (hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)))
   have hMbC : Mb ≤ C.map π := le_map_centralizer_of_isClassicalMember3 hNc hN2 hMb
   have hCb : C.map π ≤ Subgroup.centralizer ({π t} : Set (Y ⧸ N)) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map π
   have hMtC : Mt ≤ C := by
     intro x hx
     obtain ⟨c, hcC, hcx⟩ := hMbC hx

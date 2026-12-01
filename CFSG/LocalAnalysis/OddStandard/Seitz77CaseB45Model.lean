@@ -262,11 +262,11 @@ theorem cs_eq_of_normal {G : Type*} [Group G] (g : G) (N : Subgroup G) [N.Normal
   rw [CaseB45.mem_cs]
   constructor
   · intro h
-    have := Subgroup.Normal.conj_mem ‹N.Normal› _ h g
+    have := (inferInstance : N.Normal).conj_mem _ h g
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rwa [e] at this
   · intro h
-    simpa using Subgroup.Normal.conj_mem ‹N.Normal› _ h g⁻¹
+    simpa using (inferInstance : N.Normal).conj_mem _ h g⁻¹
 
 theorem cs_self_of_mem {G : Type*} [Group G] {g : G} {H : Subgroup G} (hg : g ∈ H) :
     CaseB45.cs g H = H := by
@@ -310,10 +310,12 @@ theorem cs_inf_centralizer {G : Type*} [Group G] (h : G) (R : Subgroup G) (x : G
   refine and_congr Iff.rfl ?_
   constructor
   · intro hc
+    rw [commute_iff_eq] at hc ⊢
     have e : y * (h * x * h⁻¹) = h * ((h⁻¹ * y * h) * x) * h⁻¹ := by group
     have e' : (h * x * h⁻¹) * y = h * (x * (h⁻¹ * y * h)) * h⁻¹ := by group
     rw [e, e', hc]
   · intro hc
+    rw [commute_iff_eq] at hc ⊢
     have e : y * (h * x * h⁻¹) = h * ((h⁻¹ * y * h) * x) * h⁻¹ := by group
     have e' : (h * x * h⁻¹) * y = h * (x * (h⁻¹ * y * h)) * h⁻¹ := by group
     rw [e, e'] at hc

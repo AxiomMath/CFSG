@@ -105,7 +105,7 @@ private lemma rckRPsl_isMulCommutative_finrank_one {K : Type} [Field K] {W : Typ
     have := congrArg (fun m : W →ₗ[K] W => m y) hd
     simpa using this
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hfx (g x), hgx x, hgx (f x), hfx x]
   rw [smul_comm]
 

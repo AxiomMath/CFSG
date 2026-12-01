@@ -65,7 +65,7 @@ theorem kaAll_pl5 (h4 : KAL5B4) (h3 : KAL5B3) (h3' : KAL5B3Three) (hO : KAL5GOrt
           LinearMap.ker (toLin' B'.val + 1) := by
         ext v
         simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
-          Module.End.one_apply, Units.val_neg, neg_mulVec]
+          one_apply_eq_self, Units.val_neg, neg_mulVec]
         rw [← neg_add', neg_eq_zero]
       rw [← hcB]
       have hα1' : conjAut 5 F B' ≠ 1 := by rw [hcB]; exact hα1

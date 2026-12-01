@@ -34,7 +34,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer_prime {U : Subgroup Y} [U.
   have hAn : (A.subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hAH]
     intro n h hnA hhH
-    exact ⟨Subgroup.Normal.conj_mem inferInstance n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
+    exact ⟨(inferInstance : U.Normal).conj_mem n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
       (H.inv_mem hhH)⟩
   have hA2 : IsPGroup 2 A := hU.to_le hAU
   have hcop : ¬ p ∣ Nat.card A := by
@@ -50,7 +50,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer_prime {U : Subgroup Y} [U.
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have hfwd : ∀ g' ∈ H, ∀ x ∈ A, g' * x * g'⁻¹ ∈ A := fun g' hg' x hx =>
-      ⟨Subgroup.Normal.conj_mem inferInstance x hx.1 g',
+      ⟨(inferInstance : U.Normal).conj_mem x hx.1 g',
         H.mul_mem (H.mul_mem hg' hx.2) (H.inv_mem hg')⟩
     exact ⟨fun hx => hfwd g hgH x hx, fun hx => by
       have := hfwd g⁻¹ (H.inv_mem hgH) _ hx
@@ -91,7 +91,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer_prime {U : Subgroup Y} [U.
         calc g' * (n * z ^ k) * g'⁻¹ = (g' * n * g'⁻¹) * (g' * z ^ k * g'⁻¹) := by group
           _ = (g' * n * g'⁻¹) * z ^ k := by rw [hg' k]; group
       rw [this]
-      exact T.mul_mem (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem inferInstance n hn g'))
+      exact T.mul_mem (Subgroup.mem_sup_left ((inferInstance : U.Normal).conj_mem n hn g'))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩))
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -180,7 +180,7 @@ theorem oddCore_eq_bot_of_isSubnormal_centralizer {U : Subgroup Y} [U.Normal] (h
     have : ((c : ↥L) : Y) = (g * x * g⁻¹) * x⁻¹ := by
       simp [hc, hg, hx', mul_assoc]
     rw [this]
-    exact U.mul_mem (Subgroup.Normal.conj_mem inferInstance x hx.2 g) (U.inv_mem hx.2)
+    exact U.mul_mem ((inferInstance : U.Normal).conj_mem x hx.2 g) (U.inv_mem hx.2)
   obtain ⟨k, hk⟩ := hU ⟨_, hcU⟩
   have hck : c ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
   have hodd : Odd (orderOf c) := hNodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hcN)

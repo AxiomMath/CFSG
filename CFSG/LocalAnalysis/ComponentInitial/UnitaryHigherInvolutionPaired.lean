@@ -97,8 +97,8 @@ theorem exists_dual_action [FiniteDimensional E V] (hB : B.IsSymm) {W₁ W₂ : 
     have h2 := congrArg (fun φ : W₁ →ₗ[E] E => φ
       (((gp : LinearMap.GeneralLinearGroup E W₁) : Module.End E W₁) ⟨v, hv⟩)) h1
     simp only [hθapp, LinearMap.zero_apply] at h2
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self] at h2
     exact h2
   obtain ⟨gmapE, hgmapE⟩ := (⟨LinearEquiv.ofInjectiveEndo gmap hgmapinj, rfl⟩ :
     ∃ x : W₂ ≃ₗ[E] W₂, x = LinearEquiv.ofInjectiveEndo gmap hgmapinj)
@@ -107,8 +107,8 @@ theorem exists_dual_action [FiniteDimensional E V] (hB : B.IsSymm) {W₁ W₂ : 
       LinearMap.GeneralLinearGroup E W₂) : Module.End E W₂) y = gmap y := by
     rw [hgmapE]
     rfl
-  rw [hy, hgmap, ← hB.eq, hspec, hθapp, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel,
-    Units.val_one, Module.End.one_apply, hB.eq]
+  rw [hy, hgmap, ← hB.eq, hspec, hθapp, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel,
+    Units.val_one, one_apply_eq_self, hB.eq]
 
 theorem exists_paired_centralizer_equiv (hp : p ≠ 2) [FiniteDimensional E V] (hB : B.IsSymm)
     (hBl : B.SeparatingLeft) {A : sesqUnitaryGroup B} {l : E} (hl0 : l ≠ 0)

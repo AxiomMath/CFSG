@@ -291,7 +291,7 @@ theorem inner_case_cyclic_four {X : Type} [Group X] [Finite X] (A : Subgroup X)
     show ι (yC ^ j) = ι r
     rw [map_zpow, hιy, hj]
   have hReq : (R : Subgroup C) = Subgroup.zpowers yC := le_antisymm hRle hRy
-  refine ⟨R, (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).mpr ⟨yC, hReq.symm⟩, ?_⟩
+  refine ⟨R, (Subgroup.isCyclic_iff_exists_zpowers_eq _).mpr ⟨yC, hReq.symm⟩, ?_⟩
   have hcard : Nat.card (R : Subgroup C) = 4 := by
     rw [hReq, Nat.card_zpowers, hyCo, ← hy'o, hy'4]
   exact hcard

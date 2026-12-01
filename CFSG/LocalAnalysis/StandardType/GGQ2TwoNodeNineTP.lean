@@ -86,7 +86,7 @@ theorem ggQ2TablePAtL_twA6 (hRig : GGLabelRigidInput) (hKn : GGTablePKnownRK GGR
     exact ⟨rfl, labL', Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))), hhL'⟩
 
 theorem ggQ2_LDatum_twA6_of_label
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
+    (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J)
     (hcard : Nat.card Bs = 3 ^ 8) {labL : LargeEvenLabel} (hlab : GGQ2TwA6TwoLabel labL)
     (hhasL : GGHasLabel labL (↥L ⧸ Subgroup.center ↥L)) : ∃ M : GGQ2LDatum 3 Bs L x, M.Shape := by
@@ -102,7 +102,7 @@ theorem ggQ2_LDatum_twA6_of_label
   omega
 
 theorem ggQ2_nbrDatum_twA6_of_tp
-    [Fact (Nat.Prime 3)] (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)
+    (hRig : GGLabelRigidInput) (hLB : GGLBalanceInput)
     (hP : GGStdSubPrimeInput) (hTP : GGNbrTablePNbrInputI1On GGRegimeTwA6) {G : Type} [Group G]
     [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hS : GGQTwoSetting 3 B Bs x L D J) (hI1 : GGQTwoI1 Bs D J) {y : G} {K : Subgroup G}

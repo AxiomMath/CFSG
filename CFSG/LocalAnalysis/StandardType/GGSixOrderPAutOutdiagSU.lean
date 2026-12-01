@@ -67,7 +67,7 @@ theorem false_of_commute_diagonal (h : UnitaryFieldData 2 f K) {n r : ℕ}
     ext i j
     by_cases hij : t i = t j
     · have h := congrFun (congrFun (hall (t j)) ⟨i, hij⟩) ⟨j, rfl⟩
-      simpa only [toSquareBlock_def, of_apply, one_apply, Subtype.mk.injEq] using h
+      simpa only [toSquareBlock_def, of_apply, Matrix.one_apply, Subtype.mk.injEq] using h
     · rw [hbd i j hij, one_apply_ne (fun h => hij (by rw [h]))]
   set Mc := M.toSquareBlock t c with hMc
   have hcard : Fintype.card {i // t i = c} < n := by

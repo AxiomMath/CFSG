@@ -38,7 +38,7 @@ theorem exists_cplx_comm_of_involution {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : �
       fromBlocks_neg, neg_zero]
   set y₀ := glLin (Levi.blockGL B) with hy₀
   have hy₀2 : ∀ v, y₀ (y₀ v) = -v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, glLin_apply, Units.val_mul, hM, Matrix.neg_mulVec,
+    rw [← mul_apply_eq_comp, ← map_mul, glLin_apply, Units.val_mul, hM, Matrix.neg_mulVec,
       Matrix.one_mulVec]
   have hy₀O : y₀ ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
@@ -48,7 +48,7 @@ theorem exists_cplx_comm_of_involution {a : V₈ ≃ₗ[𝔽₃] V₈} (hsim : �
   have hy₀a₀ : y₀ * Levi.a₀ 𝔽₃ 4 = Levi.a₀ 𝔽₃ 4 * y₀ := by
     rw [hy₀, Levi.a₀, ← map_mul, ← map_mul, Levi.blockGL_mul_a₀GL]
   refine ⟨θ * y₀ * θ⁻¹, mul_mem (mul_mem hθO hy₀O) (inv_mem hθO), fun v => ?_, ?_⟩
-  · simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, hy₀2,
+  · simp only [mul_apply_eq_comp, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply, hy₀2,
       map_neg, LinearEquiv.apply_symm_apply]
   · have h1 : θ⁻¹ * a * θ = Levi.a₀ 𝔽₃ 4 := by
       rw [mul_assoc, hθ, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -61,7 +61,7 @@ theorem simFam_neg_one_one : SimFam (-1) 1 := by
   intro a hsim ha2 β hodd hβ
   have hK : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
   have haa : a * a = 1 := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, ha2, one_smul]
+    rw [mul_apply_eq_comp, ha2, one_smul]
     rfl
   obtain ⟨y, hyO, hy2, hya⟩ := exists_cplx_comm_of_involution hsim haa
   have hmem := mem_commutator_of_sq_neg_one hK (nondegenerate_polarBilin_quadPlus 4 𝔽₃)

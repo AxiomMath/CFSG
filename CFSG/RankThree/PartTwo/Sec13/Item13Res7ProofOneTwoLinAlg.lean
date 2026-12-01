@@ -25,7 +25,7 @@ theorem finrank_split [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) {A : Module.E
     Module.finrank K U = Module.finrank K ↥(U ⊓ Module.End.eigenspace A 1) +
       Module.finrank K ↥(U ⊓ Module.End.eigenspace A (-1)) := by
   have hA' : ∀ v, A (A v) = v := fun v => by
-    rw [← Module.End.mul_apply, hA, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hA, one_apply_eq_self]
   have hsup : (U ⊓ Module.End.eigenspace A 1) ⊔ (U ⊓ Module.End.eigenspace A (-1)) = U := by
     apply le_antisymm (sup_le inf_le_left inf_le_left)
     intro u hu
@@ -61,34 +61,34 @@ variable {A₁ A₂ B Ω : Module.End K V} (h : A4Data A₁ A₂ B Ω)
 include h
 
 theorem a₁' (v : V) : A₁ (A₁ v) = v := by
-  rw [← Module.End.mul_apply, h.a₁, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h.a₁, one_apply_eq_self]
 
 theorem a₂' (v : V) : A₂ (A₂ v) = v := by
-  rw [← Module.End.mul_apply, h.a₂, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, h.a₂, one_apply_eq_self]
 
 theorem a₁₂' (v : V) : A₁ (A₂ v) = A₂ (A₁ v) := by
-  rw [← Module.End.mul_apply, h.a₁₂, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.a₁₂, mul_apply_eq_comp]
 
 theorem b₁' (v : V) : B (A₁ v) = A₁ (B v) := by
-  rw [← Module.End.mul_apply, h.b₁, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.b₁, mul_apply_eq_comp]
 
 theorem b₂' (v : V) : B (A₂ v) = A₂ (B v) := by
-  rw [← Module.End.mul_apply, h.b₂, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.b₂, mul_apply_eq_comp]
 
 theorem o₁' (v : V) : Ω (A₁ v) = A₁ (A₂ (Ω v)) := by
-  rw [← Module.End.mul_apply, h.o₁, Module.End.mul_apply, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.o₁, mul_apply_eq_comp, mul_apply_eq_comp]
 
 theorem o₂' (v : V) : Ω (A₂ v) = A₁ (Ω v) := by
-  rw [← Module.End.mul_apply, h.o₂, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.o₂, mul_apply_eq_comp]
 
 theorem o₃' (v : V) : Ω (Ω (Ω v)) = v := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, h.o₃, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, h.o₃, one_apply_eq_self]
 
 theorem bo' (v : V) : B (Ω v) = Ω (B v) := by
-  rw [← Module.End.mul_apply, h.bo, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.bo, mul_apply_eq_comp]
 
 theorem b₃' (v : V) : B (B (B v)) = v := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, h.b₃, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, h.b₃, one_apply_eq_self]
 
 omit h in
 @[expose] def eig (A₁ A₂ : Module.End K V) (s t : K) : Submodule K V :=
@@ -346,7 +346,7 @@ theorem eq_smul_of_finrank_one {W : Submodule K V} (hW : Module.finrank K W = 1)
     (hvW : v ∈ W) (hv0 : v ≠ 0) {μ : K} (hBv : B v = μ • v) : ∀ w ∈ W, B w = μ • w := by
   intro w hw
   have hv0' : (⟨v, hvW⟩ : W) ≠ 0 := fun h => hv0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hvW⟩ : W) hv0').mp hW ⟨w, hw⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hvW⟩ : W) hv0').mp hW ⟨w, hw⟩
   have hc' : c • v = w := congrArg Subtype.val hc
   rw [← hc', map_smul, hBv, smul_comm]
 
@@ -384,7 +384,7 @@ theorem false_of_A4_three (h2 : (2 : K) ≠ 0) (hA₁1 : A₁ ≠ 1)
     apply hA₁1
     ext v
     have hv : v ∈ Module.End.eigenspace A₁ 1 ⊓ Module.End.eigenspace A₂ 1 := hW₀ ▸ Submodule.mem_top
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (mem_eigenspace_one_iff' _ v).mp (Submodule.mem_inf.mp hv).1
   set X := Module.End.eigenspace B 1 with hX
   have hX₁ : ∀ u ∈ X, A₁ u ∈ X := fun u hu => by
@@ -532,7 +532,7 @@ theorem false_of_A4_three (h2 : (2 : K) ≠ 0) (hA₁1 : A₁ ≠ 1)
   obtain ⟨⟨v₁, hv₁W⟩, hv₁0, -⟩ := hV₁
   have hv₁0' : v₁ ≠ 0 := fun hv => hv₁0 (Subtype.ext hv)
   have hBv₁ : B v₁ ∈ Module.End.eigenspace A₁ 1 ⊓ Module.End.eigenspace A₂ (-1) := h.b_eig hv₁W
-  have hV₁' := (finrank_eq_one_iff_of_nonzero' (⟨v₁, hv₁W⟩ :
+  have hV₁' := (finrank_eq_one_iff_of_ne_zero' (⟨v₁, hv₁W⟩ :
     ↥(Module.End.eigenspace A₁ 1 ⊓ Module.End.eigenspace A₂ (-1))) hv₁0).mp he1
   obtain ⟨μ, hμ⟩ := hV₁' ⟨B v₁, hBv₁⟩
   have hμ' : B v₁ = μ • v₁ := (congrArg Subtype.val hμ).symm
@@ -566,7 +566,7 @@ theorem false_of_A4_three (h2 : (2 : K) ≠ 0) (hA₁1 : A₁ ≠ 1)
   apply hpos
   rw [hBinv μ, Submodule.finrank_eq_zero, eq_bot_iff]
   intro w hw
-  rw [Module.End.mem_eigenspace_iff, Module.End.mul_apply] at hw
+  rw [Module.End.mem_eigenspace_iff, mul_apply_eq_comp] at hw
   rw [Submodule.mem_bot]
   have hcomp : ∀ (P : Module.End K V), (∀ v, B (P v) = P (B v)) → B (B (P w)) = μ • P w := by
     intro P hP

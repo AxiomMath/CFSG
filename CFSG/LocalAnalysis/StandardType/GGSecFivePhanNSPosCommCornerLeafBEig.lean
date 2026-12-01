@@ -191,17 +191,17 @@ theorem ggNSPosPF3C_quadratic_of_commutant {ω : K} (hω : IsPrimitiveRoot ω 3)
     induction k with
     | zero =>
         intro v
-        simp only [pow_zero, Module.End.one_apply, Matrix.one_mulVec]
+        simp only [pow_zero, one_apply_eq_self, Matrix.one_mulVec]
     | succ k ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, ih, hM_apply, pow_succ, Matrix.mulVec_mulVec]
+        rw [pow_succ, mul_apply_eq_comp, ih, hM_apply, pow_succ, Matrix.mulVec_mulVec]
   have hM3 : M ^ 3 = s • (1 : V1 →ₗ[K] V1) := by
     apply LinearMap.ext
     intro w
     apply Subtype.ext
     rw [hM_apply_pow, hNcube]
     simp only [Matrix.smul_mulVec, Matrix.one_mulVec, LinearMap.smul_apply,
-      Module.End.one_apply, Submodule.coe_smul]
+      one_apply_eq_self, Submodule.coe_smul]
   set b : Module.Basis (Fin 2) K V1 := Module.finBasisOfFinrankEq K V1 hdimV with hb
   set A : Matrix (Fin 2) (Fin 2) K := LinearMap.toMatrix b b M with hA
   have hA3 : A ^ 3 = s • (1 : Matrix (Fin 2) (Fin 2) K) := by
@@ -214,7 +214,7 @@ theorem ggNSPosPF3C_quadratic_of_commutant {ω : K} (hω : IsPrimitiveRoot ω 3)
       intro v hv
       have hv' : (M ⟨v, hv⟩ : Fin n → K) = a • v := by
         rw [ha]
-        simp only [LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul]
+        simp only [LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul]
       rw [hM_apply] at hv'
       rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, hv', sub_self]
     have hZY : (Nm - a • (1 : Matrix (Fin n) (Fin n) K)) * Ym =
@@ -255,12 +255,12 @@ theorem ggNSPosPF3C_quadratic_of_commutant {ω : K} (hω : IsPrimitiveRoot ω 3)
     intro v hv
     have hMM : ∀ w : V1, ((M * M) w : Fin n → K) = (Nm * Nm) *ᵥ (w : Fin n → K) := by
       intro w
-      rw [Module.End.mul_apply, hM_apply, hM_apply, Matrix.mulVec_mulVec]
+      rw [mul_apply_eq_comp, hM_apply, hM_apply, Matrix.mulVec_mulVec]
     have hquad : ∀ w : V1, ((M * M) w : Fin n → K) =
         A.trace • (Nm *ᵥ (w : Fin n → K)) + A.trace ^ 2 • (w : Fin n → K) := by
       intro w
       rw [hM_quad]
-      simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, hM_apply,
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, hM_apply,
         Submodule.coe_add, Submodule.coe_smul]
     have hMMv : ((M * M) ⟨v, hv⟩ : Fin n → K) = (Nm * Nm) *ᵥ v := by
       simpa using hMM ⟨v, hv⟩

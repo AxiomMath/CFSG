@@ -259,7 +259,9 @@ theorem ggAutFixedSubgroup_mulAut_conj {H : Type*} [Group H] (s : H) :
   constructor
   · intro h
     have hx := congrArg (fun z : H => z * s) h
-    simpa only [mul_assoc, inv_mul_cancel, mul_one] using hx.symm
+    have h' : x * s = s * x := by
+      simpa only [mul_assoc, inv_mul_cancel, mul_one] using hx.symm
+    exact h'
   · intro h
     calc s * x * s⁻¹ = x * s * s⁻¹ := by rw [← h]
       _ = x := by group

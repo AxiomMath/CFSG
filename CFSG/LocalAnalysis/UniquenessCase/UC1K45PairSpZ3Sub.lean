@@ -112,10 +112,10 @@ theorem pairR_le_orth (h : PairHyp B a b) (hQ0 : commSp b ⊓ B.orthogonal (comm
     rintro y y' ⟨hy1, hy2⟩ ⟨hy1', hy2'⟩
     refine ⟨fun x => ?_, fun r hr => ?_⟩
     · have e : (y * y') x - x = (y (y' x) - y' x) + (y' x - x) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [e]
       exact add_mem (hy1 _) (hy1' x)
-    · rw [LinearEquiv.mul_apply, hy2' r hr, hy2 r hr]
+    · rw [mul_apply_eq_comp, hy2' r hr, hy2 r hr]
   one_mem' := by
     refine ⟨fun x => ?_, fun r _ => rfl⟩
     simp
@@ -125,13 +125,13 @@ theorem pairR_le_orth (h : PairHyp B a b) (hQ0 : commSp b ⊓ B.orthogonal (comm
     · have e : y⁻¹ x - x = -(x - y⁻¹ x) := by abel
       have h1 : y (y⁻¹ x) - y⁻¹ x ∈ pairU a b := hy1 (y⁻¹ x)
       have h2 : y (y⁻¹ x) = x := by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+        rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
       rw [e]
       rw [h2] at h1
       exact neg_mem h1
     · have : y r = r := hy2 r hr
       calc y⁻¹ r = y⁻¹ (y r) := by rw [this]
-        _ = r := by rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+        _ = r := by rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
 
 theorem mem_zStab_iff {y : W ≃ₗ[ZMod 2] W} :
     y ∈ zStab B a b ↔ (∀ x, y x - x ∈ pairU a b) ∧ ∀ r ∈ pairR B a b, y r = r :=

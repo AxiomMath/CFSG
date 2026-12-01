@@ -52,14 +52,14 @@ theorem trichotomy_of_involution {F : Type} [Field F] [Fintype F] [CharP F 2] {n
     intro g
     apply LinearMap.ext
     intro w
-    rw [Module.End.mul_apply, Module.End.mul_apply, B45L2.repOf_theta, B45L2.repOf_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, B45L2.repOf_theta, B45L2.repOf_apply,
       subRep_apply, subRep_apply]
     have key : binPsi θ ((t : MulAut I) * ((φ.symm g : ↥L) : MulAut I) * (t : MulAut I)⁻¹) *
         binPsi θ (t : MulAut I) =
           binPsi θ (t : MulAut I) * binPsi θ ((φ.symm g : ↥L) : MulAut I) := by
       rw [← map_mul, ← map_mul, inv_mul_cancel_right]
     have := congrArg (fun f : W ≃ₗ[ZMod 2] W => f w) key
-    simpa only [LinearEquiv.mul_apply] using this.symm
+    simpa only [mul_apply_eq_comp] using this.symm
   have hτ1 : ∃ g, φ ⟨_, hconj (φ.symm g)⟩ ≠ g := by
     by_contra hne
     push Not at hne
@@ -312,7 +312,7 @@ theorem not_mem_aSet_two_of_l2Eight {F : Type} [Field F] [Fintype F] [CharP F 2]
     ⟨fun a ha b hb => hA.1 a (hDA ha) b (hDA hb), fun a ha => hA.2 a (hDA ha)⟩
   have hfixDA : fixV D = fixV A := hAfix D hDA (by
     show padicValNat 2 (D.relIndex A) < 2
-    rw [hrelDA, padicValNat.self (by norm_num)]
+    rw [hrelDA, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
     norm_num)
   have h1 := card_fixV_le_pow_relIndex hI hUel hAU
   rw [hUfix] at h1

@@ -213,7 +213,7 @@ theorem card_le_of_pgroup_gl_le_four {p : ℕ} (hp : p.Prime) (hpf : f + 1 < p)
         rfl
       | succ n ih =>
         intro a
-        rw [pow_succ (ρU g) n, LinearEquiv.mul_apply, hφ a, map_smul, ih a, smul_smul,
+        rw [pow_succ (ρU g) n, mul_apply_eq_comp, hφ a, map_smul, ih a, smul_smul,
           pow_succ' c n]
     have hpowE : ρU g ^ p = 1 := by rw [← map_pow, hexpE g, map_one]
     have hcp : c ^ p = 1 := by

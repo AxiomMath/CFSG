@@ -358,6 +358,7 @@ private lemma conjugate_sylow_le_centralizer_singleton {G : Type*} [Group G]
   have hcommG : ((MulAut.conj u)⁻¹ • x) * (a : G) =
       (a : G) * ((MulAut.conj u)⁻¹ • x) := congrArg Subtype.val hcomm
   have hucomm := congrArg (fun z : G ↦ MulAut.conj u z) hcommG
+  rw [commute_iff_eq]
   simpa [hab, MulAut.conj_apply, mul_assoc] using hucomm
 
 private lemma normalClosure_singleton_eq_top_of_orderOf_eq_two {G : Type*} [Group G]
@@ -576,7 +577,7 @@ private lemma cosetAction_mem_alternating_of_noncommutative {G : Type*} [Group G
     rw [commutator_eq_top_of_noncommutative hnonab]
     exact Subgroup.mem_top g
   exact MonoidHom.mem_ker.mp
-    (Abelianization.commutator_subset_ker
+    (Group.Abelianization.commutator_le_ker
       (Equiv.Perm.sign.comp (MulAction.toPermHom G (G ⧸ H))) hgComm)
 
 private noncomputable def cosetActionMulEquivRange {G : Type*} [Group G]
@@ -724,7 +725,7 @@ private lemma involution_mem_center_sylow_of_sylow_le_centralizer {G : Type*} [G
   apply (Subgroup.mem_center_iff (G := Q)).mpr
   intro q
   apply Subtype.ext
-  simpa using Subgroup.mem_centralizer_singleton_iff.mp (hQ q.2)
+  simpa using (Subgroup.mem_centralizer_singleton_iff.mp (hQ q.2)).eq
 
 private lemma four_dvd_card_support_of_orderOf_eq_two_mem_alternating {α : Type*}
     [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}

@@ -220,7 +220,7 @@ theorem wtProj_mem (a : Fin n → ZMod (Nat.card Kˣ)) (x : X) :
     intro t
     rw [map_smul]
     congr 1
-    rw [← Module.End.mul_apply, ← map_mul, map_mul (f := h)]
+    rw [← mul_apply_eq_comp, ← map_mul, map_mul (f := h)]
   simp only [hterm]
   have h1 : (∑ t : Fin n → Kˣ, ((wtChar a t)⁻¹ : K) • ρ (h (s * t)) x) =
       ∑ u : Fin n → Kˣ, ((wtChar a (s⁻¹ * u))⁻¹ : K) • ρ (h u) x := by
@@ -292,7 +292,7 @@ theorem wtProj_comm_h (a : Fin n → ZMod (Nat.card Kˣ)) (t : Fin n → Kˣ) :
   simp only [LinearMap.comp_apply, wtProj_apply, map_sum, map_smul]
   refine Finset.sum_congr rfl fun u _ => ?_
   congr 1
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
   rw [show ρ (h t) * ρ (h u) = ρ (h u) * ρ (h t) from by
     calc ρ (h t) * ρ (h u) = ρ (h t * h u) := (map_mul ρ _ _).symm
       _ = ρ (h (t * u)) := congrArg (fun z => ρ z) (map_mul h t u).symm
@@ -384,10 +384,10 @@ theorem map_mem_wtSpace {m : G} {τ : (Fin n → Kˣ) → (Fin n → Kˣ)}
     rw [← map_mul, ← map_mul]
     exact congrArg ρ (hm t)
   have h1 : ρ m⁻¹ (ρ (h t) (ρ m x)) = (wtChar a (τ t) : K) • x := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hconj, hx (τ t)]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hconj, hx (τ t)]
   have hcancel : ∀ v : X, ρ m (ρ m⁻¹ v) = v := by
     intro v
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   calc ρ (h t) (ρ m x)
       = ρ m (ρ m⁻¹ (ρ (h t) (ρ m x))) := (hcancel _).symm
     _ = ρ m ((wtChar a (τ t) : K) • x) := by rw [h1]

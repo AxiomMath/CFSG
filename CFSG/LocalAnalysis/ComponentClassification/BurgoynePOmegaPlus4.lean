@@ -26,10 +26,11 @@ theorem map_oddCoreIn_mulEquiv {G : Type} [Group G] (φ : G ≃* G) (B : Subgrou
     constructor
     · intro h
       have := congrArg φ h
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using this
+      exact (commute_iff_eq y (φ t)).mpr
+        (by simpa only [map_mul, MulEquiv.apply_symm_apply] using this)
     · intro h
       apply φ.injective
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using h
+      simpa only [map_mul, MulEquiv.apply_symm_apply] using h.eq
   let e : C ≃* D := (C.equivMapOfInjective φ.toMonoidHom φ.injective).trans
     (MulEquiv.subgroupCongr hCD)
   have hcore := CFSG.pPrimeCore_map_iso 2 e

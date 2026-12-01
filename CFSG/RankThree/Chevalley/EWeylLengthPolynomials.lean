@@ -9,6 +9,15 @@ namespace CFSG.RankThree.Chevalley
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Timmesfeld.ExceptionalOrders
 open Polynomial
 
+instance instFintypeWeylGroupE6EWeylLengthPolynomials : Fintype (WeylGroup .E6) :=
+  Fintype.ofFinite _
+
+instance instFintypeWeylGroupE7EWeylLengthPolynomials : Fintype (WeylGroup .E7) :=
+  Fintype.ofFinite _
+
+instance instFintypeWeylGroupE8EWeylLengthPolynomials : Fintype (WeylGroup .E8) :=
+  Fintype.ofFinite _
+
 theorem geom_mul_geom_pow {R : Type*} [CommSemiring R] (x : R) (m n : ℕ) :
     (∑ i ∈ Finset.range m, x ^ i) * ∑ j ∈ Finset.range n, x ^ (m * j) =
       ∑ k ∈ Finset.range (m * n), x ^ k := by
@@ -33,7 +42,7 @@ theorem eq_of_forall_natCast_eval_eq {P Q : ℤ[X]} (h : ∀ n : ℕ, P.eval (n 
       rintro _ ⟨n, rfl⟩
       exact h n))
 
-theorem sum_length_E6_eq [Fintype (WeylGroup .E6)] (q : ℕ) :
+theorem sum_length_E6_eq (q : ℕ) :
     ∑ w : WeylGroup .E6, q ^ (coxeterSystem .E6).length w =
       (([2, 5, 6, 8, 9, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, q ^ i).prod := by
   rw [sum_length_E6]
@@ -43,7 +52,7 @@ theorem sum_length_E6_eq [Fintype (WeylGroup .E6)] (q : ℕ) :
     geom_eq_mul_geom_pow q (show 4 * 3 = 12 from rfl)]
   ring
 
-theorem sum_length_E7_eq [Fintype (WeylGroup .E7)] (q : ℕ) :
+theorem sum_length_E7_eq (q : ℕ) :
     ∑ w : WeylGroup .E7, q ^ (coxeterSystem .E7).length w =
       (([2, 6, 8, 10, 12, 14, 18] : List ℕ).map fun d => ∑ i ∈ Finset.range d, q ^ i).prod := by
   rw [sum_length_E7]
@@ -55,7 +64,7 @@ theorem sum_length_E7_eq [Fintype (WeylGroup .E7)] (q : ℕ) :
     geom_eq_mul_geom_pow q (show 9 * 2 = 18 from rfl)]
   ring
 
-theorem sum_length_E8_eq [Fintype (WeylGroup .E8)] (q : ℕ) :
+theorem sum_length_E8_eq (q : ℕ) :
     ∑ w : WeylGroup .E8, q ^ (coxeterSystem .E8).length w =
       (([2, 8, 12, 14, 18, 20, 24, 30] : List ℕ).map
         fun d => ∑ i ∈ Finset.range d, q ^ i).prod := by
@@ -70,7 +79,7 @@ theorem sum_length_E8_eq [Fintype (WeylGroup .E8)] (q : ℕ) :
     geom_eq_mul_geom_pow q (show 9 * 2 = 18 from rfl)]
   ring
 
-theorem E6_weyl_length_polynomial [Fintype (WeylGroup .E6)] :
+theorem E6_weyl_length_polynomial :
     ∑ w : WeylGroup .E6, (X : ℤ[X]) ^ (coxeterSystem .E6).length w =
         (([2, 5, 6, 8, 9, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, (X : ℤ[X]) ^ i).prod ∧
       Nat.card (WeylGroup .E6) = 51840 := by
@@ -85,7 +94,7 @@ theorem E6_weyl_length_polynomial [Fintype (WeylGroup .E6)] :
       mul_one, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil] at h
     rw [Nat.card_eq_fintype_card, h]
 
-theorem E7_weyl_length_polynomial [Fintype (WeylGroup .E7)] :
+theorem E7_weyl_length_polynomial :
     ∑ w : WeylGroup .E7, (X : ℤ[X]) ^ (coxeterSystem .E7).length w =
         (([2, 6, 8, 10, 12, 14, 18] : List ℕ).map
           fun d => ∑ i ∈ Finset.range d, (X : ℤ[X]) ^ i).prod ∧
@@ -101,7 +110,7 @@ theorem E7_weyl_length_polynomial [Fintype (WeylGroup .E7)] :
       mul_one, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil] at h
     rw [Nat.card_eq_fintype_card, h]
 
-theorem E8_weyl_length_polynomial [Fintype (WeylGroup .E8)] :
+theorem E8_weyl_length_polynomial :
     ∑ w : WeylGroup .E8, (X : ℤ[X]) ^ (coxeterSystem .E8).length w =
         (([2, 8, 12, 14, 18, 20, 24, 30] : List ℕ).map
           fun d => ∑ i ∈ Finset.range d, (X : ℤ[X]) ^ i).prod ∧

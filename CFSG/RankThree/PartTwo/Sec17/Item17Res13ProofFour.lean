@@ -44,7 +44,7 @@ theorem eq_one_of_class_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     change Elin (q σ) _ = _
     rw [hE, hq]
   have hinv : ∀ σ (v : Additive (P ⧸ frattini P)), ρW σ⁻¹ (ρW σ v) = v := fun σ v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinj : ∀ σ, Function.Injective (ρW σ) := fun σ x y h => by
     rw [← hinv σ x, h, hinv σ y]
   have hσ₁ : ρW σ₁ ≠ 1 := by
@@ -57,7 +57,7 @@ theorem eq_one_of_class_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     intro x
     have h := congrArg (fun f : Module.End (ZMod p) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h1
-    simp only [hρW, Module.End.one_apply] at h
+    simp only [hρW, one_apply_eq_self] at h
     exact congrArg Additive.toMul h
   have hrank1 : CFSG.pRank p (fixedSubgroupOf (1 : MulAut P)) ≤ 2 := by
     refine le_trans ?_ hrank
@@ -68,7 +68,7 @@ theorem eq_one_of_class_two {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (σ := 1) (one_pow 2) hrank1 (ρW 1) (hρW 1)
   have htop : (ρW 1).eigenspace (1 : ZMod p) = ⊤ := by
     ext v
-    simp only [Module.End.mem_eigenspace_iff, map_one, Module.End.one_apply, one_smul,
+    simp only [Module.End.mem_eigenspace_iff, map_one, one_apply_eq_self, one_smul,
       Submodule.mem_top]
   rw [htop, finrank_top] at h2
   have h3 := three_le_finrank_eigenspace (σ₁ := ρW σ₁) (σ₂ := ρW σ₂) (τ := ρW τ)
@@ -281,7 +281,8 @@ theorem exists_commutatorPiece_not_mem {X T : Subgroup G}
     rw [h, Subgroup.mem_bot] at hxX
     subst hxX
     intro t _
-    rw [Subgroup.mem_centralizer_singleton_iff, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.one_right t
   have hcop : Nat.Coprime 3 (Nat.card T) := by
     obtain ⟨k, hk⟩ := hT.exists_card_eq
     rw [hk]

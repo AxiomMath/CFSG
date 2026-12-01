@@ -74,7 +74,7 @@ theorem ncard_shell_mul_simple {q : ι → ℕ} (hpanel : ∀ i x, (panel cs δ 
     have h := (hδ.mul_simple a b z i (dist_eq_simple_of_eq_simple hδ hbd hzd hne)).2
       (by rw [hb]; exact hw)
     rw [hz, hb] at h
-    exact cs.simple_ne_one i (left_eq_mul.mp h)
+    exact CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) i (left_eq_mul.mp h)
   have hmem : ∀ d : ↥{d | δ a d = w * cs.simple i}, d.1 ∈ panel cs δ i (φ d) \ {φ d} := by
     intro d
     refine ⟨(mem_panel_iff hδ).mpr (Or.inr (hδ.symm_of_eq_simple (hφ1 d))), fun h => ?_⟩
@@ -82,7 +82,7 @@ theorem ncard_shell_mul_simple {q : ι → ℕ} (hpanel : ∀ i x, (panel cs δ 
     have hd : δ a d.1 = w * cs.simple i := d.2
     have h2 := hφ2 d
     rw [← h', hd] at h2
-    exact cs.simple_ne_one i (mul_eq_left.mp h2)
+    exact CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) i (mul_eq_left.mp h2)
   let e : ↥{d | δ a d = w * cs.simple i} ≃
       Σ b : ↥{b | δ a b = w}, ↥(panel cs δ i b.1 \ {b.1}) :=
     { toFun := fun d => ⟨⟨φ d, hφ2 d⟩, d.1, hmem d⟩

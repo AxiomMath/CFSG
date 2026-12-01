@@ -41,7 +41,7 @@ theorem relIndex_inf_conjSubgroup_eq_two (hI : NamedInputs15 G)
     rw [hn] at hdvd
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
     unfold E3.mQuot at hq
-    rw [hk, padicValNat.prime_pow] at hq
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hq
     rw [hk, hq]
     norm_num
   have hle := Subgroup.relIndex_le_of_le_right (H := conjSubgroup M g) h.hyp.h6.le
@@ -116,6 +116,7 @@ theorem w15Eight1_of_namedInputs (hI : NamedInputs15 G) :
   rw [← h.inf_conjSubgroup_eq_v1Sub15 hI hS hg hgM]
   unfold E3.mQuot
   rw [h.relIndex_inf_conjSubgroup_eq_two hI hS hg hgM]
-  exact padicValNat_self
+  rw [Nat.padicValNat_def]
+  exact Nat.Prime.multiplicity_self
 
 end CFSG.LocalAnalysis.WeakClosure81

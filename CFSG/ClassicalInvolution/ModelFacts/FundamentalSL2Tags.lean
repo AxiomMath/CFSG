@@ -190,7 +190,8 @@ theorem card_fixedField_iterateFrobenius {p e : ℕ} [Fact p.Prime] (he : 1 ≤ 
   let Z : Finset (GaloisField p (3 * e)) :=
     Finset.univ.filter fun x => x ∈ CFSG.ClassicalInvolution.Models.TwistedPairs.fixedField σ
   have hq : 1 < p ^ e := Nat.one_lt_pow (by omega) (Fact.out : p.Prime).one_lt
-  have hne := FiniteField.X_pow_card_sub_X_ne_zero (GaloisField p (3 * e)) hq
+  have hne : (Polynomial.X ^ (p ^ e) - Polynomial.X :
+      Polynomial (GaloisField p (3 * e))) ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hq
   have hZ : Z.val ⊆ (Polynomial.X ^ (p ^ e) - Polynomial.X :
       Polynomial (GaloisField p (3 * e))).roots := by
     intro x hx
@@ -201,7 +202,7 @@ theorem card_fixedField_iterateFrobenius {p e : ℕ} [Fact p.Prime] (he : 1 ≤ 
     rw [Polynomial.mem_roots hne]
     simp [Polynomial.IsRoot, hxσ]
   have h := Polynomial.card_le_degree_of_subset_roots hZ
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq _ hq] at h
+  rw [Polynomial.natDegree_X_pow_sub_X hq] at h
   have hc : Nat.card (CFSG.ClassicalInvolution.Models.TwistedPairs.fixedField σ) = Z.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   rw [hc]

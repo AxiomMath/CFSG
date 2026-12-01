@@ -11,23 +11,26 @@ open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.Native CFSG.SectionRank
   CFSG.SectionRank.Native CFSG.Blueprint CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
   CFSG.SectionRank.LocalWitness CFSG.Sporadic.He.Native CFSG.Sporadic.Ly.Native
   CFSG.Sporadic.LySchreier.Native
+open Certificates.certificate3085 (lySeed)
 
 theorem isCoatom_lyG0 :
     IsCoatom lyG0 := by
-  have hHeq : lyH = lyG0 := (seven_space_centralizer_bound).1
+  have hHeq : lyH lySeed = lyG0 := (seven_space_centralizer_bound).1
   rw [← hHeq, ← stabilizer_omegaE]
-  have : MulAction.IsPreprimitive J (MulAction.orbit J Omega.opE) := ly_certificate.2.2.2.2.2.1
-  have : Nontrivial (MulAction.orbit J Omega.opE) := by
+  have : MulAction.IsPreprimitive (J lySeed) (MulAction.orbit (J lySeed) Omega.opE) :=
+    ly_certificate.2.2.2.2.2.1
+  have : Nontrivial (MulAction.orbit (J lySeed) Omega.opE) := by
     rw [← Finite.one_lt_card_iff_nontrivial, card_omega]
     norm_num
-  exact MulAction.IsPreprimitive.isCoatom_stabilizer_of_isPreprimitive J _
+  exact MulAction.IsPreprimitive.isCoatom_stabilizer_of_isPreprimitive (J lySeed) _
 
 theorem stabOK_of_mem_stabU
-    {X : Mat} {g : J} (hX : RepM X g) (hg : g ∈ stabU) : stabOK X = true := by
+    {X : Mat} {g : J lySeed} (hX : RepM lySeed X g) (hg : g ∈ stabU lySeed) :
+    stabOK X = true := by
   unfold stabOK
   rw [beq_iff_eq]
   have e : toMatU (mulXU X) = toMatU (mulUR (restrArr X)) := by
-    rw [toMatU_mulXU, toMatU_mulUR, mat7_restrArr hX, hX]
+    rw [toMatU_mulXU, toMatU_mulUR, mat7_restrArr lySeed hX, hX]
     exact hg
   unfold mulXU mulUR
   congr 1
@@ -42,8 +45,8 @@ theorem stabOK_of_mem_stabU
 theorem ly_rep_reg {C : MCert}
     (hC : mcertCheck (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LySeed2 C = true)
     {r e : ℕ} (hf : MFact.ord r e ∈ C.facts) :
-    RepM (certRegs (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LySeed2 C)[r]!
-      (lyEquivJ (regUnit (specP 5 111) hC r)) := by
+    RepM lySeed (certRegs (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LySeed2 C)[r]!
+      (lyEquivJ lySeed (regUnit (specP 5 111) hC r)) := by
   have h2 : valHom (certMonoid 5 111 NativeSporadic.LySeed1 NativeSporadic.LySeed2)
       (regUnit (specP 5 111) hC r) = (specP 5 111).toMat
         (certRegs (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LySeed2 C)[r]! :=
@@ -66,8 +69,9 @@ theorem ly_gen_top5
     (hw : ∀ q ∈ G.words, regUnit (specP 5 111) hC q.1 ∈ Subgroup.closure S ∧
       ∃ o, MFact.ord q.1 o ∈ C.facts) : Subgroup.closure S = ⊤ := by
   set Sp := specP 5 111 with hSp
-  set L : Subgroup J := (Subgroup.closure S).map (lyEquivJ : NativeSporadic.Ly →* J) with hL
-  have haj : ∀ j < 5, aStar (j + 2) ∈ L := by
+  set L : Subgroup (J lySeed) :=
+    (Subgroup.closure S).map (lyEquivJ lySeed : NativeSporadic.Ly →* J lySeed) with hL
+  have haj : ∀ j < 5, aStar lySeed (j + 2) ∈ L := by
     intro j hj
     have hj' : j < G.els.length := by omega
     set e := G.els.getD j default with he
@@ -84,8 +88,8 @@ theorem ly_gen_top5
       simp only [HGen.facts, List.mem_append, List.mem_flatMap]
       right
       exact ⟨e, hem, by simp⟩
-    have hid : lyEquivJ (regUnit Sp hC e.reg) = aStar (j + 2) :=
-      ly_ident_of_rep hC ford (repM_asArr (j + 2)).1 (hel j hj)
+    have hid : lyEquivJ lySeed (regUnit Sp hC e.reg) = aStar lySeed (j + 2) :=
+      ly_ident_of_rep hC ford (repM_asArr lySeed (j + 2)).1 (hel j hj)
     have hqw : ∀ q ∈ e.w, q ∈ G.words := by
       intro q hq
       simp only [HGen.words, List.mem_append, List.mem_flatMap]
@@ -103,25 +107,29 @@ theorem ly_gen_top5
       rw [this]; exact hm
     rw [← hid]
     exact ⟨_, hr, rfl⟩
-  have hHeq : lyH = lyG0 := (seven_space_centralizer_bound).1
+  have hHeq : lyH lySeed = lyG0 := (seven_space_centralizer_bound).1
   have hG0 : lyG0 ≤ L := by
-    rw [← hHeq, lyH, Subgroup.closure_le]
+    rw [← hHeq]
+    change Subgroup.closure (aStar lySeed '' Set.Icc 2 6) ≤ L
+    rw [Subgroup.closure_le]
     rintro _ ⟨j, ⟨h2, h6⟩, rfl⟩
     have := haj (j - 2) (by omega)
     rwa [show j - 2 + 2 = j by omega] at this
   have hord : MFact.ord G.rs G.os ∈ C.facts := hG _ (by simp [HGen.facts])
-  have hsmem : lyEquivJ (regUnit Sp hC G.rs) ∈ L :=
+  have hsmem : lyEquivJ lySeed (regUnit Sp hC G.rs) ∈ L :=
     ⟨_, (hw (G.rs, 1) (by simp [HGen.words])).1, rfl⟩
-  have hsnot : lyEquivJ (regUnit Sp hC G.rs) ∉ lyG0 := by
+  have hsnot : lyEquivJ lySeed (regUnit Sp hC G.rs) ∉ lyG0 := by
     intro hmem
-    have hstab : lyEquivJ (regUnit Sp hC G.rs) ∈ stabU := lyH_le_stabU (by rw [hHeq]; exact hmem)
+    have hstab : lyEquivJ lySeed (regUnit Sp hC G.rs) ∈ stabU lySeed :=
+      lyH_le_stabU lySeed (by rw [hHeq]; exact hmem)
     have := stabOK_of_mem_stabU (ly_rep_reg hC hord) hstab
     rw [hs] at this
     exact absurd this (by simp)
   have hlt : lyG0 < L := lt_of_le_of_ne hG0 (fun h => hsnot (h ▸ hsmem))
   have htop : L = ⊤ := isCoatom_lyG0.2 L hlt
-  have : Subgroup.comap (lyEquivJ : NativeSporadic.Ly →* J) L = Subgroup.closure S :=
-    Subgroup.comap_map_eq_self_of_injective lyEquivJ.injective _
+  have : Subgroup.comap (lyEquivJ lySeed : NativeSporadic.Ly →* J lySeed) L =
+      Subgroup.closure S :=
+    Subgroup.comap_map_eq_self_of_injective (lyEquivJ lySeed).injective _
   rw [← this, htop, Subgroup.comap_top]
 
 end Gen5

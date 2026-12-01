@@ -323,7 +323,7 @@ private def kLinSubgroup (m : ℕ) :
   mul_mem' := by
     intro x y hx hy c v
     change (x.val * y.val) (c • v) = c • (x.val * y.val) v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hy, hx]
   inv_mem' := by
     intro x hx c v
     change (x.val)⁻¹ (c • v) = c • (x.val)⁻¹ v
@@ -341,7 +341,7 @@ private def fixSubgroup (m : ℕ) (c : Fin (m + 1)) :
   mul_mem' := by
     intro x y hx hy
     change (x.val * y.val) (Pi.single c (1 : K)) = Pi.single c (1 : K)
-    rw [LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, hy, hx]
   inv_mem' := by
     intro x hx
     change (x.val)⁻¹ (Pi.single c (1 : K)) = Pi.single c (1 : K)
@@ -715,7 +715,7 @@ private theorem eq_one_of_mul_fork_left (hK : Nat.card K = 4) {m : ℕ} (hm : 3 
     have haeq : a = g1⁻¹ * g := by rw [hga]; group
     have hcoea : a.val = (g1.val)⁻¹ * g.val := by
       rw [haeq, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [hcoea, LinearEquiv.mul_apply, hgc]
+    rw [hcoea, mul_apply_eq_comp, hgc]
     change (g1.val).symm (Pi.single c (1 : K)) = Pi.single c (1 : K)
     rw [LinearEquiv.symm_apply_eq]
     exact hg1c.symm
@@ -754,7 +754,7 @@ private theorem eq_one_of_mul_fork_right (hK : Nat.card K = 4) {m : ℕ} (hm : 3
     have hbeq : b = g2⁻¹ * g := by rw [hgb]; group
     have hcoeb : b.val = (g2.val)⁻¹ * g.val := by
       rw [hbeq, Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [hcoeb, LinearEquiv.mul_apply, hgc]
+    rw [hcoeb, mul_apply_eq_comp, hgc]
     change (g2.val).symm (Pi.single c (1 : K)) = Pi.single c (1 : K)
     rw [LinearEquiv.symm_apply_eq]
     exact hg2c.symm

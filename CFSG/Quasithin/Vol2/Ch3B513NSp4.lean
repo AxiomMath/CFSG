@@ -28,7 +28,7 @@ theorem not_perfect_of_sp4_one {G : Subgroup (MulAut W)} (hperf : Group.IsPerfec
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hsw : Equiv.swap (0 : Fin 6) 1 ∈ commutator (Equiv.Perm (Fin 6)) :=
     Group.IsPerfect.mem_commutator
-  have h1 := Abelianization.commutator_subset_ker Equiv.Perm.sign hsw
+  have h1 := Group.Abelianization.commutator_le_ker Equiv.Perm.sign hsw
   rw [MonoidHom.mem_ker, Equiv.Perm.sign_swap (by decide)] at h1
   exact absurd h1 (by decide)
 

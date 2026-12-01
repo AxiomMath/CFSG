@@ -302,9 +302,9 @@ theorem fin812BMemY_of
       imageModTheta Y H ≤ Subgroup.centralizer {φ ⟨y, hyY⟩} := by
     intro H hHY y hyY hcomm
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (hcomm _ (Subgroup.mem_subgroupOf.mp hx))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (show Commute x ⟨y, hyY⟩ from
+      Subtype.ext (hcomm _ (Subgroup.mem_subgroupOf.mp hx))) φ
   have hza : ∀ {z x : G}, z ∈ Subgroup.zpowers a → x ∈ Subgroup.centralizer ({a} : Set G) →
       x * z = z * x := by
     intro z x hz hx

@@ -53,13 +53,13 @@ theorem sub_mem_of_pow_two_eq_one [CharP F 2] {V : Type*} [AddCommGroup V] [Modu
     | zero => simp
     | succ m ih =>
       have key : (T ^ (m + 1)) u - c ^ (m + 1) • u = T ((T ^ m) u - c ^ m • u) + c ^ m • w₀ := by
-        rw [pow_succ', Module.End.mul_apply, map_sub, map_smul, ← hsum, smul_add, smul_smul,
+        rw [pow_succ', mul_apply_eq_comp, map_sub, map_smul, ← hsum, smul_add, smul_smul,
           pow_succ]
         abel
       rw [key]
       exact W.add_mem (hW _ ih) (W.smul_mem _ hw₀)
   have h1 := hpow (2 ^ a)
-  rw [hT, Module.End.one_apply, ← one_smul F u, smul_smul, mul_one, ← sub_smul] at h1
+  rw [hT, one_apply_eq_self, ← one_smul F u, smul_smul, mul_one, ← sub_smul] at h1
   have hc : c ^ 2 ^ a = 1 := by
     by_contra hne
     apply huW

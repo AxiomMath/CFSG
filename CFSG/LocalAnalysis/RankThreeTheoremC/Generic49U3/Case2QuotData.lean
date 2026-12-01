@@ -336,6 +336,7 @@ private theorem centSeries_quot {G : Type} [Group G] [Finite G] (hp : p.Prime) {
           Set (↥M ⧸ primeComplementCore (G := ↥M) p)) := by
     intro c hc
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+    rw [commute_iff_eq] at hc ⊢
     rw [← map_mul, ← map_mul]
     exact congrArg _ (Subtype.ext hc)
   have hlift : ∀ c ∈ Subgroup.centralizer

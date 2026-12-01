@@ -79,9 +79,9 @@ theorem i1810S_false_reduced (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     hQq.of_equiv (Subgroup.subgroupOfEquivOfLe hQX).symm
   set QX : Sylow q X := hQX'.toSylow hQi with hQXdef
   obtain ⟨n, hn⟩ := i1810_exists_derivedSeries_succ_eq C
-  set D₀ : Subgroup C := derivedSeries C n with hD₀
+  set D₀ : Subgroup C := Subgroup.derivedSeries C n with hD₀
   have : Group.IsPerfect D₀ :=
-    Subgroup.isPerfect_iff.2 (by rw [hD₀, ← derivedSeries_succ, hn])
+    Subgroup.isPerfect_iff.2 (by rw [hD₀, ← Subgroup.derivedSeries_succ, hn])
   have hDV : ∀ g : Λ, ∃ d : D₀, ((d : C) : Λ)⁻¹ * g ∈ V := by
     set f : C →* Λ ⧸ V := (QuotientGroup.mk' V).comp C.subtype with hf
     have hfs : Function.Surjective f := by
@@ -96,13 +96,13 @@ theorem i1810S_false_reduced (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
       change ((c : Λ) : Λ ⧸ V) = ((c * v : Λ) : Λ ⧸ V)
       rw [QuotientGroup.eq]
       simpa using hv
-    have htop : derivedSeries (Λ ⧸ V) n = ⊤ := by
+    have htop : Subgroup.derivedSeries (Λ ⧸ V) n = ⊤ := by
       refine i1810_derivedSeries_eq_top ?_ n
       rw [← Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective V),
         ← Subgroup.map_commutator, hperf]
     intro g
     have hmem : ((g : Λ) : Λ ⧸ V) ∈ D₀.map f := by
-      have h := derivedSeries_le_map_derivedSeries hfs n
+      have h := Subgroup.derivedSeries_le_map_derivedSeries hfs n
       rw [htop] at h
       exact h (Subgroup.mem_top _)
     obtain ⟨d, hd, hdg⟩ := hmem

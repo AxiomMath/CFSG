@@ -172,7 +172,7 @@ private theorem endT₁_centralize_slOn_lt (hK1 : GGHalfNormSL014 φ₁ φ₂) :
         (S := {i | i.val < m}) hfix hmem
       rw [hagree, endT₁, weylRep_eq_slPerm]
       simp only [Fin.castSucc_mk, Fin.succ_mk]
-      rw [← map_mul, ← map_mul, ← hcomm]
+      rw [commute_iff_eq, ← map_mul, ← map_mul, ← hcomm]
     · intro y hy
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       have hτm_apply : tauPerm m (⟨m, by omega⟩ : Fin (m + 1 + 1 + 1)) = ⟨m, by omega⟩ := by

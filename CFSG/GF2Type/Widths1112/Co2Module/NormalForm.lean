@@ -123,10 +123,10 @@ theorem toMatrix_rho (v0 : Module.Basis (Fin 2) (ZMod 2) (LinearMap.range (piE �
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, map_mul, Module.End.mul_apply, htx, ih]
+    | succ n ih => rw [pow_succ, map_mul, mul_apply_eq_comp, htx, ih]
   have hs : ∀ (i : Fin 10) (j : Fin 2), ρ (D.t ^ D.ε k i j * D.pp k i j) x = x := by
     intro i j
-    rw [map_mul, Module.End.mul_apply, hP (D.pp k i j) (D.hpp k i j), hpow]
+    rw [map_mul, mul_apply_eq_comp, hP (D.pp k i j) (D.hpp k i j), hpow]
   have hdec' : ∀ (i : Fin 10) (j : Fin 2), D.m k * D.r i * ι D.v₀ ^ (j : ℕ) =
       D.r (D.σ k i) * ι (D.u k i j) * (D.t ^ D.ε k i j * D.pp k i j) := by
     intro i j

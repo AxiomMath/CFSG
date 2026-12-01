@@ -25,7 +25,7 @@ theorem mem_centralizer_diagonal_iff {n : ℕ} {K : Type*} [Field K] {x : Fin n 
     · intro e
       apply Subtype.ext
       simpa only [Matrix.SpecialLinearGroup.coe_mul] using e
-  rw [Subgroup.mem_centralizer_singleton_iff, key]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, key]
   constructor
   · intro hc a b hab
     have hentry : ((h : Matrix (Fin n) (Fin n) K) * Matrix.diagonal x) a b =
@@ -225,10 +225,10 @@ theorem centQuasi_diagonal_block {K : Type} [Field K] [Finite K] (hK : Nat.card 
       Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
   have hHC : blk_H i ≤ Subgroup.centralizer ({d} : Set (Matrix.SpecialLinearGroup (Fin 4) K)) := by
     rintro _ ⟨B, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hdC, ← map_mul, ← map_mul, hBC B]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hdC, ← map_mul, ← map_mul, hBC B]
   have hdH : d ∈ blk_H i := MonoidHom.mem_range.mpr ⟨C₀, hdC.symm⟩
   have hdcen : ∀ h ∈ blk_H i, h * d = d * h := fun h hh =>
-    Subgroup.mem_centralizer_singleton_iff.mp (hHC hh)
+    commute_iff_eq h d |>.mp (Subgroup.mem_centralizer_singleton_iff.mp (hHC hh))
   have hd1 : d ≠ 1 := by
     obtain ⟨j, hj⟩ := exists_ne i
     intro h

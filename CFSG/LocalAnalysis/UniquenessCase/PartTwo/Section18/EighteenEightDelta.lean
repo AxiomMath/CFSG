@@ -67,14 +67,14 @@ theorem delta15_eq_zero_of_fixV_eq_bot {D : Data G} {V : Subgroup G} {p : ℕ}
       inf_eq_right.mpr bot_le
     rw [show imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) = I from rfl,
       hzero] at h
-    have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+    have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk, Nat.padicValNat_def]
     have h' : mSub (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) = rk ↥I := by
       simpa [hzero'] using h
     rw [show delta15 D.M ⊥ V hV L =
       mSub (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) from rfl]
     exact h'.symm
   rw [← hrk, hIbot]
-  simp [rk]
+  simp [rk, Nat.padicValNat_def]
 
 theorem card_fixV_autSub_le_of_realizes {V L : Subgroup G} (hV : IsElemAbelian 2 V)
     {n : ℕ} (hn : 1 < n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ n)
@@ -170,7 +170,7 @@ theorem delta15_lt_of_p18_6_5_of_nat (D : Data G) {V : Subgroup G} {p : ℕ}
         (preTil_le ⊥ V hV _)
       have hzero : wSub ⊥ V hV L ⊓ ⊥ = ⊥ := inf_eq_right.mpr bot_le
       rw [hzero] at h
-      have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+      have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk, Nat.padicValNat_def]
       rw [hzero', add_zero, wSub, imgTil_preTil] at h
       exact h
     have hgamma : gamma15 D.M ⊥ V hV L + delta15 D.M ⊥ V hV L = 2 * n +
@@ -186,7 +186,7 @@ theorem delta15_lt_of_p18_6_5_of_nat (D : Data G) {V : Subgroup G} {p : ℕ}
         have hzero : (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) ⊓ ⊥ = ⊥ :=
           inf_eq_right.mpr bot_le
         rw [hzero] at h
-        have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk]
+        have hzero' : mSub (⊥ : Subgroup G) = 0 := by simp [mSub, rk, Nat.padicValNat_def]
         have h' : mSub (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L) =
             rk ↥(imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L ⊓ wSub ⊥ V hV L)) := by
           simpa [hzero'] using h

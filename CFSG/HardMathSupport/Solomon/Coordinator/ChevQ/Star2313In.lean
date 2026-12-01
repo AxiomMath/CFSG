@@ -339,7 +339,7 @@ theorem card_fixSubfield_frobPow {K : Type} [Field K] [Finite K] [CharP K 2] {f 
       simp
     rw [hZc]
     have hne : (Polynomial.X ^ 2 ^ f - Polynomial.X : Polynomial K) ≠ 0 :=
-      FiniteField.X_pow_card_sub_X_ne_zero K hq
+      Polynomial.X_pow_sub_X_ne_zero hq
     calc Z.card ≤ (Polynomial.X ^ 2 ^ f - Polynomial.X : Polynomial K).natDegree :=
           Polynomial.card_le_degree_of_subset_roots (by
             intro c hc
@@ -348,7 +348,7 @@ theorem card_fixSubfield_frobPow {K : Type} [Field K] [Finite K] [CharP K 2] {f 
             have hc' : c ∈ Z := hc
             rw [hZ, Finset.mem_filter] at hc'
             exact hc'.2)
-      _ = 2 ^ f := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+      _ = 2 ^ f := Polynomial.natDegree_X_pow_sub_X hq
   · obtain ⟨k, _, _, _, hk, -, hfix⟩ :=
       I102UniqAux.exists_fixed_subfield' (2 ^ f) K (frobPow K f) hK (frobPow_apply f) hq
     rw [← hk]
@@ -962,7 +962,7 @@ theorem odd_index_fixedFieldImage [Finite K] [CharP K 2] (σ : K ≃+* K) :
     Odd ((fixedFieldImage τ σ).subgroupOf (entrywiseFixedGroup τ σ)).index := by
   classical
   obtain ⟨-, h⟩ := fixedFieldImage_index_dvd_card (τ := τ) σ
-  have : CharP ↥(fixSubfield σ) 2 := CharP.subring K 2 (fixSubfield σ).toSubring
+  have : CharP ↥(fixSubfield σ) 2 := inferInstance
   have : Fintype ↥(fixSubfield σ) := Fintype.ofFinite _
   obtain ⟨n, -, hn⟩ := FiniteField.card ↥(fixSubfield σ) 2
   rw [Nat.card_eq_fintype_card, hn] at h
@@ -1349,11 +1349,12 @@ theorem factorization_three_GL_four (N : ℕ) :
     have h4 : (4 ^ i).factorization 3 = 0 := by
       rw [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 4), mul_zero]
-    have hlte := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
+    have hlte := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
       (by norm_num) (by norm_num) (by norm_num) (n := N - i) (by omega)
     rw [one_pow] at hlte
     rw [h4, zero_add, Nat.factorization_def _ hp, Nat.factorization_def _ hp, hlte]
-    have h3 : padicValNat 3 (4 - 1) = 1 := by norm_num
+    have h3 : multiplicity 3 (4 - 1) = 1 := by
+      norm_num [Nat.multiplicity_self]
     rw [h3]
   rw [Finset.sum_congr rfl key, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
     smul_eq_mul, mul_one]

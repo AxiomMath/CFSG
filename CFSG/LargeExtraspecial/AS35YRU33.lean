@@ -27,7 +27,7 @@ theorem sub_sub_eq_zero_of_disjoint {a b : V ≃ₗ[ZMod 2] V} (hab : a * b = b 
   have h2 : a (b v - v) - (b v - v) ∈ commSpace b := by
     have e : a (b v - v) - (b v - v) = b (a v - v) - (a v - v) := by
       have := LinearEquiv.congr_fun hab v
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [map_sub, map_sub, this]
       abel
     rw [e]
@@ -40,7 +40,7 @@ theorem fixSpace_mul_of_disjoint {a b : V ≃ₗ[ZMod 2] V} (hab : a * b = b * a
     (hdis : commSpace a ⊓ commSpace b = ⊥) :
     fixSpace (a * b) = fixSpace a ⊓ fixSpace b := by
   ext v
-  simp only [Submodule.mem_inf, mem_fixSpace, LinearEquiv.mul_apply]
+  simp only [Submodule.mem_inf, mem_fixSpace, mul_apply_eq_comp]
   constructor
   · intro h
     have h0 := sub_sub_eq_zero_of_disjoint hab hdis v
@@ -279,7 +279,7 @@ theorem invariant_of_commSpace_le (ρ : X →* (V ≃ₗ[ZMod 2] V)) {S : Set X}
   | one => intro w hw; simpa using hw
   | mul a b _ _ ha hb =>
     intro w hw
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact ha _ (hb w hw)
 
 end Sum

@@ -79,7 +79,7 @@ theorem compTypesCyc_holds : CompTypesCyc := by
       by_contra h
       rw [not_nontrivial_iff_subsingleton] at h
       have := h
-      exact (not_subsingleton_iff_nontrivial.2 hQ.2.toNontrivial) inferInstance
+      exact (not_subsingleton_iff_nontrivial.2 hQ.2.toNontrivial) (Quotient.instSubsingletonQuotient _)
     have hKtop : K = ⊤ := CFSG.LocalAnalysis.GLTheoremA.AltDown.eq_of_isSubnormal_of_isSimpleGroup hK.2.1
       ((Subgroup.nontrivial_iff_ne_bot K).1 hKnt)
     have eK : ↥K ≃* S := (MulEquiv.subgroupCongr hKtop).trans Subgroup.topEquiv

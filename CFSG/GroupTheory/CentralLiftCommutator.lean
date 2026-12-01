@@ -78,7 +78,7 @@ theorem commutator_zpow_apply_eq_self_of_eq_smul {U : Submodule K V} {g x : V �
           (a := Units.mk0 c hc) (hx u hu) (-k)
     calc ⁅g, x ^ k⁆ u
         = g ((x ^ k) (g⁻¹ ((x ^ k)⁻¹ u))) := by
-          simp only [commutatorElement_def, LinearEquiv.mul_apply]
+          simp only [commutatorElement_def, mul_apply_eq_comp]
       _ = g ((x ^ k) (c ^ (-k) • g⁻¹ u)) := by rw [hxpowinv, map_smul]
       _ = g (c ^ (-k) • (x ^ k) (g⁻¹ u)) := by rw [map_smul]
       _ = g (c ^ (-k) • (c ^ k • g⁻¹ u)) := by rw [hxpow]
@@ -95,7 +95,7 @@ theorem commutator_apply_eq_self_of_mapsTo_of_eq_smul {U : Submodule K V}
       one_mem' := fun u _ => rfl
       mul_mem' := by
         rintro g h hg hh u hu
-        rw [LinearEquiv.mul_apply, hh u hu, hg u hu]
+        rw [mul_apply_eq_comp, hh u hu, hg u hu]
       inv_mem' := by
         rintro g hg u hu
         apply g.injective
@@ -113,7 +113,7 @@ theorem commute_of_fixes_of_mapsTo_of_sup_eq_top {U W : Submodule K V} {g h : V 
   ext v
   have hv : v ∈ U ⊔ W := by rw [hUW]; exact Submodule.mem_top
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   congr 1
   · rw [hgU _ (hhU u hu), hgU u hu]
   · rw [hhW w hw, hhW _ (hgW w hw)]

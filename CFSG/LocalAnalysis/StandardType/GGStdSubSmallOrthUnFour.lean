@@ -221,7 +221,7 @@ theorem exists_twoSubgroup_fixed (hx : OddOrderIsometry Q p a) {A : Subgroup (V 
     have hrf : restrictFixed Q a ⟨s * g.1 * s⁻¹, hconj⟩ = φ * restrictFixed Q a g * φ⁻¹ := by
       refine LinearEquiv.ext fun w => Subtype.ext ?_
       rw [coe_restrictFixed]
-      simp only [LinearEquiv.mul_apply, hφapp, hφsymm, coe_restrictFixed]
+      simp only [mul_apply_eq_comp, hφapp, hφsymm, coe_restrictFixed]
       rfl
     have hmemU : φ * restrictFixed Q a g * φ⁻¹ ∈ UW :=
       LIDTwDF.conj_mem_radSub hφQ hφY hφYi

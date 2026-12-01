@@ -13,8 +13,6 @@ import CFSG.Adapters.StatedPSLTwo
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.K148
 
 open CFSG.Open CFSG.RankThree.FFModules CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF
@@ -111,9 +109,11 @@ theorem factorData_of_mulEquiv_perm_five [Finite G] [Finite V] (hρ : Function.I
     infer_instance
   have hQH : ⁅H, H⁆ ≤ H := Subgroup.commutator_le_self H
   set A : Subgroup G := ⁅H, H⁆ with hAdef
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥A := eA.isSimpleGroup
   have hAcomm : commutator ↥A = ⊤ := by
-    rw [← TauCeti.Subgroup.map_commutator_eq_commutator (f := eA.symm.toMonoidHom)
+    rw [← map_commutator_of_surjective (f := eA.symm.toMonoidHom)
       eA.symm.surjective, commutator_alternatingGroup_eq_top h5,
       Subgroup.map_top_of_surjective eA.symm.toMonoidHom eA.symm.surjective]
   have hZA : Subgroup.center ↥A = ⊥ := by
@@ -163,7 +163,7 @@ theorem factorData_of_mulEquiv_perm_five [Finite G] [Finite V] (hρ : Function.I
   rcases component_dichotomy hρ hH hAcomp (hshape A hAcomp) with
     ⟨hin, -⟩ | ⟨hZ, a, ha2, haN, haL, hS5⟩
   · exfalso
-    obtain ⟨g, hgH, hgA⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQH fun h => by
+    obtain ⟨g, hgH, hgA⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQH fun h => by
       rw [h] at hA60
       omega)
     obtain ⟨l, hl, hgl⟩ := hin g

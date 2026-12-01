@@ -62,7 +62,7 @@ theorem t6psub_isQuasisimple_block (B : primeFormUnitary h (idGram K n))
 
 theorem t6psub_derived (B : primeFormUnitary h (idGram K n))
     (H : UnitaryPrimaryData h.bar (idForm h n) (t6psub_toLin B)) :
-    ∃ k : ℕ, ∀ g ∈ derivedSeries ↥(fixSubgroup (t6psub_actSU h n B)) k,
+    ∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(fixSubgroup (t6psub_actSU h n B)) k,
       (g : ↥(gramSU h (idGram K n))) ∈ ⨆ i : t6psub_Idx h n B, t6psub_block B i := by
   classical
   have hq := t6psuh_hq h

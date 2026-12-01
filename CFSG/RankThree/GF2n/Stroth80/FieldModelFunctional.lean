@@ -40,14 +40,14 @@ theorem Top_pow_apply {a : K} {τ : G} (hτ : ∀ y ∈ Q, τ⁻¹ * y * τ ∈ 
       apply Subtype.ext
       show τ⁻¹ * ((τ ^ k)⁻¹ * (y : G) * τ ^ k) * τ = (τ ^ (k + 1))⁻¹ * (y : G) * τ ^ (k + 1)
       rw [pow_succ]; group
-    rw [pow_succ (Top Q a τ hτ) k, Module.End.mul_apply, ih, e, pow_succ a k]
+    rw [pow_succ (Top Q a τ hτ) k, mul_apply_eq_comp, ih, e, pow_succ a k]
     ring
 
 omit [CharP K 2] [Finite G] in
 theorem Top_pow_eq_one {a : K} {τ : G} (hτ : ∀ y ∈ Q, τ⁻¹ * y * τ ∈ Q) {N : ℕ} (hτN : τ ^ N = 1)
     (haN : a ^ N = 1) : Top Q a τ hτ ^ N = 1 := by
   refine LinearMap.ext fun φ => funext fun y => ?_
-  rw [Top_pow_apply hτ N φ y, haN, one_mul, Module.End.one_apply]
+  rw [Top_pow_apply hτ N φ y, haN, one_mul, one_apply_eq_self]
   congr 1
   apply Subtype.ext
   simp [hτN]
@@ -165,7 +165,7 @@ omit [Finite G] [CharP K 2] in
 theorem Top_sub_one_jf {a : K} {τ : G} (hτ : ∀ y ∈ Q, τ⁻¹ * y * τ ∈ Q)
     (hγ : ∀ v ∈ V, γ (τ * v * τ⁻¹) = a * γ v) {l : G} (hl : l ∈ Q)
     (hτl : τ * l * τ⁻¹ * l⁻¹ ∈ V) : (Top Q a τ hτ - 1) (jf γ Q l) = 0 := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, Top_jf C hτ hγ hl, sub_eq_zero]
+  rw [LinearMap.sub_apply, one_apply_eq_self, Top_jf C hτ hγ hl, sub_eq_zero]
   have e : τ * l * τ⁻¹ = (τ * l * τ⁻¹ * l⁻¹) * l := by group
   conv_lhs => rw [e]
   rw [jf_mul C (C.V_le hτl) hl, jf_V C hτl, zero_add]

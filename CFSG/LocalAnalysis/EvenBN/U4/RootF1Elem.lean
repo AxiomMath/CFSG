@@ -49,7 +49,7 @@ theorem card_A1_inf_centralizer_le_of_mem_P (_hS : Setting h L η t Q T) {x : G}
     rintro y ⟨hyA, hyC⟩
     obtain ⟨k, hk, rfl⟩ := (mem_miyamotoPull h L η).1 hyA
     refine (symm_mem_miyamotoPull_iff h L η).2 ⟨hk, mem_centralizer_singleton_iff.2 ?_⟩
-    have e := mem_centralizer_singleton_iff.1 hyC
+    have e := (mem_centralizer_singleton_iff.1 hyC).eq
     rw [← coe_mul, ← coe_mul, ← map_mul, ← map_mul] at e
     have e' := η.symm.injective (Subtype.ext e)
     exact congrArg Subtype.val e'

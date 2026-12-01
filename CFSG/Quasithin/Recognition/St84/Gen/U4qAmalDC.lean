@@ -319,7 +319,7 @@ private theorem isolate_u4RootB (hm : 2 ≤ m) (τ : MulAut ↥(parP h ⊓ parP2
     obtain ⟨x, y, c, -, hxm⟩ := hxQ
     have e := congrFun (congrFun hxm ie2) if2
     change u4xbMat 1 ie2 if2 = sMat h x y c ie2 if2 at e
-    simp [u4xbMat_apply, sMat_apply, one_apply] at e
+    simp [u4xbMat_apply, sMat_apply] at e
   have hcb := comm_symm_u4 h τ dB b (comm_of_mem_u4RootB h hqk hk24 hb)
   have hU' := (preserves_symm_u4 τ
     (P := fun b : ↥(parP h ⊓ parP2 h) => (b : hypSU h 2 0) ∈ hypUnitriangular h 2 0) hU b).mp
@@ -773,7 +773,7 @@ private theorem isolate_u4RootA_of_radQ2 (hm : 2 ≤ m) (τ : MulAut ↥(parP h 
     have hxQ2 := (hQ2 xB).mpr (mem_radQ2_of_comm_diag h hqk hne hτxU hc')
     have e := hxQ2.2.1
     change sMat h 0 1 0 ie1 ie2 = 0 at e
-    simp [sMat_apply, one_apply] at e
+    simp [sMat_apply] at e
   have hcb := comm_symm_u4 h τ dB b (comm_of_mem_u4RootA h hqk hk43 hb)
   have hU' := (preserves_symm_u4 τ
     (P := fun b : ↥(parP h ⊓ parP2 h) => (b : hypSU h 2 0) ∈ hypUnitriangular h 2 0) hU b).mp

@@ -140,7 +140,8 @@ theorem card_inf_centralizer_le_of_twoA_res (hE : MonsterExistenceStatement G)
     orderOf_map_of_card_ker_two f hker (by norm_num) (by norm_num)
       (by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]; exact hw)
   have hmem : f ⟨w, hwX⟩ ∈ centralizer ({f ⟨k, hkX⟩} : Set NativeSporadic.B) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
+    rw [← map_mul, ← map_mul]
     exact congrArg f (Subtype.ext hwk)
   have h7 : 7 ∣ Nat.card ↥(centralizer ({f ⟨k, hkX⟩} : Set NativeSporadic.B)) :=
     hw7 ▸ Subgroup.orderOf_dvd_natCard _ hmem

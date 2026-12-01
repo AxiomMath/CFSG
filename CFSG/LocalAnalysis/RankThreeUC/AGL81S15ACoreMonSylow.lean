@@ -38,8 +38,8 @@ theorem factorization_card_range_monEmb {F : Type} [Field F] {r : ℕ} [Fact r.P
   have hinj := monEmb_injective (F := F) (unitsPPart F r).subtype_injective m
   rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_mon, ha, ← pow_mul,
     Nat.factorization_def _ Fact.out,
-    padicValNat.mul (pow_ne_zero _ (Fact.out : r.Prime).ne_zero) (Nat.factorial_ne_zero m),
-    padicValNat.prime_pow]
+    Nat.multiplicity_mul (pow_ne_zero _ (Fact.out : r.Prime).ne_zero) (Nat.factorial_ne_zero m),
+    Nat.multiplicity_prime_pow, ← Nat.padicValNat_def]
 
 theorem exists_conj_monomial_GL {F : Type} [Field F] [Fintype F] {r m : ℕ} [Fact r.Prime]
     (hr : r ≠ 2) (hrF : r ∣ Fintype.card F - 1) (_hm : 1 ≤ m)
@@ -85,7 +85,7 @@ theorem exists_conj_monomial_GU {F : Type} [Field F] [Fintype F] {q r m : ℕ} [
   have hneg : -(q : ZMod r) = 1 := neg_eq_of_add_eq_zero_right hq1
   have hval : padicValInt r ((-(q : ℤ)) ^ 1 - 1) = padicValNat r (q + 1) := by
     rw [pow_one, show -(q : ℤ) - 1 = -((q + 1 : ℕ) : ℤ) by push_cast; ring, padicValInt,
-      Int.natAbs_neg, Int.natAbs_natCast]
+      Int.natAbs_neg, Int.natAbs_natCast, ← Nat.padicValNat_def]
   have hfac : (Nat.card (monEmb (unitsPPart F r).subtype m).range).factorization r =
       (Nat.card (StatedGU m q F)).factorization r := by
     rw [factorization_card_statedGU (hp.odd_of_ne_two hr) F hF hcq hm, hneg, orderOf_one, hval,

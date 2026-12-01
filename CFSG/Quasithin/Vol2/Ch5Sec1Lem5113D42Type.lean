@@ -121,7 +121,7 @@ theorem d42_local
       have : Subsingleton ↥(modO2Image X K) := by
         rw [← hKb, hbot]
         infer_instance
-      infer_instance
+      exact Quot.Subsingleton
     have : Nontrivial (O2Q K) := hsimple.toNontrivial
     obtain ⟨a, b, hab⟩ := exists_pair_ne (O2Q K)
     exact hab (eB.injective (Subsingleton.elim _ _))

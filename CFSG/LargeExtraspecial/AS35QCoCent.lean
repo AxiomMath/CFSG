@@ -137,7 +137,7 @@ theorem fixed_of_mem_lbar {U : Submodule (ZMod 2) S.Qt}
   | one => exact fun u _ => rfl
   | mul a b _ _ iha ihb =>
     intro u hu
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ihb u hu, iha u hu]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, ihb u hu, iha u hu]
   | inv a _ iha =>
     intro u hu
     rw [Subgroup.coe_inv]

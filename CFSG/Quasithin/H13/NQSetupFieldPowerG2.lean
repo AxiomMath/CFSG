@@ -24,13 +24,13 @@ theorem units_map_entrywiseHom_eq_pow_of_mem_torusGroup
     intro m j
     induction m with
     | zero => rfl
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, hh j, ih]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, hh j, ih]
   have hpow_r : ∀ α (c : K), T (rootVec τ K α) = c • rootVec τ K α →
       ∀ m : ℕ, (T ^ m) (rootVec τ K α) = c ^ m • rootVec τ K α := by
     intro α c hc m
     induction m with
     | zero => simp
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, hc, map_smul, ih, smul_smul, ← pow_succ']
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, ← pow_succ']
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
   rw [entrywise_single]

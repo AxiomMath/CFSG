@@ -96,8 +96,8 @@ private theorem isSolvable_of_commutator_le {Y X : Subgroup G} (hX : Group.IsSol
     have h1 := congrArg (fun x : ↥X => (x : G)) hab
     exact Subtype.ext (Subtype.ext h1)
   have : Group.IsSolvable ↥(_root_.commutator ↥Y) := Group.isSolvable_of_isSolvable_injective hf
-  exact Group.isSolvable_of_ker_le_range (_root_.commutator ↥Y).subtype Abelianization.of
-    (by rw [Abelianization.ker_of, range_subtype])
+  exact Group.isSolvable_of_ker_le_range (_root_.commutator ↥Y).subtype Group.Abelianization.of
+    (by rw [Group.Abelianization.ker_of, range_subtype])
 
 private theorem not_isSolvable_of_quasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
     ¬ Group.IsSolvable Q := by

@@ -159,7 +159,7 @@ end Cross
 theorem mul_vecMulVec' {m n o : Type*} [Fintype n] (M : Matrix m n ℚ) (a : n → ℚ) (b : o → ℚ) :
     M * vecMulVec a b = vecMulVec (M *ᵥ a) b := by
   ext i j
-  simp only [mul_apply, vecMulVec_apply, mulVec, dotProduct, Finset.sum_mul]
+  simp only [Matrix.mul_apply, vecMulVec_apply, mulVec, dotProduct, Finset.sum_mul]
   exact Finset.sum_congr rfl fun k _ => by ring
 
 section Tensor
@@ -382,7 +382,7 @@ end WPart
 theorem vecMulVec_mul' {m n o : Type*} [Fintype n] (a : m → ℚ) (b : n → ℚ) (M : Matrix n o ℚ) :
     vecMulVec a b * M = vecMulVec a (b ᵥ* M) := by
   ext i j
-  simp only [mul_apply, vecMulVec_apply, vecMul, dotProduct, Finset.mul_sum]
+  simp only [Matrix.mul_apply, vecMulVec_apply, vecMul, dotProduct, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => by ring
 
 section APart

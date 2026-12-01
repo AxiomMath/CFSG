@@ -35,21 +35,21 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
   classical
   have : Finite Q := hC.plus.finite
   have hE : IsExtraspecialPGroup 2 Q := hC.plus.isExtraspecialPGroup
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE
   have : Finite Q' := hC'.plus.finite
   have hE' : IsExtraspecialPGroup 2 Q' := hC'.plus.isExtraspecialPGroup
-  let : Module (ZMod 2) (Additive (Abelianization Q')) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q')) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE'
-  have : Finite (Additive (Abelianization Q')) := by
+  have : Finite (Additive (Group.Abelianization Q')) := by
     change Finite (Q' ⧸ _root_.commutator Q'); infer_instance
   obtain ⟨t', ht'⟩ := hC'.exists_isOuterInvolution
   obtain ⟨θ, σ, s, hθs, hθk, hσθ, hσi, hirr, hs_swap, hρt⟩ := hC.exists_hom_swap ht
   obtain ⟨θ', σ', s', hθs', hθk', hσθ', hσi', hirr', hs'_swap, hρt'⟩ := hC'.exists_hom_swap ht'
   obtain ⟨a, ha_q, ha_inter, ha_cls⟩ := hC.exists_isometry hC' α
-  let ρL : ↥(commutator C) →* (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) :=
+  let ρL : ↥(commutator C) →* (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) :=
     (conjLinEquiv hQn).comp (commutator C).subtype
-  let ρ'L : ↥(commutator C') →* (Additive (Abelianization Q') ≃ₗ[ZMod 2] Additive (Abelianization Q')) :=
+  let ρ'L : ↥(commutator C') →* (Additive (Group.Abelianization Q') ≃ₗ[ZMod 2] Additive (Group.Abelianization Q')) :=
     (conjLinEquiv hQn').comp (commutator C').subtype
   have hσθ_hom : ∀ l, σ (θ l) = ρL l := fun l => hσθ l
   have hσθ'_hom : ∀ l, σ' (θ' l) = ρ'L l := fun l => hσθ' l
@@ -59,9 +59,9 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
   obtain ⟨ψ, hψ⟩ := Swap.exists_mulEquiv_of_ker θ θ' hθs hθs' α hker
   have hint : ∀ g v, a (σ g v) = σ' (ψ g) (a v) :=
     Swap.intertwine_of_surjective θ hθs θ' σ σ' ρL ρ'L hσθ_hom hσθ'_hom α a ha_inter ψ hψ
-  let b : Additive (Abelianization Q') ≃ₗ[ZMod 2] Additive (Abelianization Q') :=
+  let b : Additive (Group.Abelianization Q') ≃ₗ[ZMod 2] Additive (Group.Abelianization Q') :=
     Swap.transport a (conjLinEquiv hQn t)
-  let b' : Additive (Abelianization Q') ≃ₗ[ZMod 2] Additive (Abelianization Q') :=
+  let b' : Additive (Group.Abelianization Q') ≃ₗ[ZMod 2] Additive (Group.Abelianization Q') :=
     conjLinEquiv hQn' t'
   have hρt2 : conjLinEquiv hQn t * conjLinEquiv hQn t = 1 := by
     rw [← map_mul, show t * t = t ^ 2 from (pow_two t).symm, ht.2.1, map_one]
@@ -73,9 +73,9 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
     Swap.swapsFactors_transport σ σ' a ψ hint (conjLinEquiv hQn t) s hs_swap hρt
   have hsw' : Swap.SwapsFactors σ' b' :=
     Swap.swapsFactors_of_aut σ' b' s' hs'_swap hρt'
-  let B : LinearMap.BilinForm (ZMod 2) (Additive (Abelianization Q)) :=
+  let B : LinearMap.BilinForm (ZMod 2) (Additive (Group.Abelianization Q)) :=
     (extraspecialQuadForm hE).polarBilin
-  let B' : LinearMap.BilinForm (ZMod 2) (Additive (Abelianization Q')) :=
+  let B' : LinearMap.BilinForm (ZMod 2) (Additive (Group.Abelianization Q')) :=
     (extraspecialQuadForm hE').polarBilin
   have hB' : B'.Nondegenerate := extraspecialQuadForm_nondegenerate hE'
   have hBσ' : ∀ g x y, B' (σ' g x) (σ' g y) = B' x y := by
@@ -96,11 +96,11 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
   have hBb : ∀ x y, B' (b x) (b y) = B' x y :=
     Swap.isometry_transport a hBa hBρt
   have hBb' : ∀ x y, B' (b' x) (b' y) = B' x y := hBρt'
-  have hfree : 4 ≤ finrank (ZMod 2) (LinearMap.range ((b : Additive (Abelianization Q') →ₗ[ZMod 2]
-      Additive (Abelianization Q')) + 1)) :=
+  have hfree : 4 ≤ finrank (ZMod 2) (LinearMap.range ((b : Additive (Group.Abelianization Q') →ₗ[ZMod 2]
+      Additive (Group.Abelianization Q')) + 1)) :=
     (Swap.finrank_range_transport a (conjLinEquiv hQn t)).symm ▸ hC.exists_free_involution ht
-  have hfree' : 4 ≤ finrank (ZMod 2) (LinearMap.range ((b' : Additive (Abelianization Q') →ₗ[ZMod 2]
-      Additive (Abelianization Q')) + 1)) := hC'.exists_free_involution ht'
+  have hfree' : 4 ≤ finrank (ZMod 2) (LinearMap.range ((b' : Additive (Group.Abelianization Q') →ₗ[ZMod 2]
+      Additive (Group.Abelianization Q')) + 1)) := hC'.exists_free_involution ht'
   have hS' : Swap.StdHyp σ' :=
     ⟨hσi', by rw [hC'.plus.finrank_quotient], hirr'⟩
   obtain ⟨g, hg⟩ := Swap.exists_mul_of_swap_free σ' hS' B' hB' hBσ' hb hb' hBb hBb' hsw hsw' hfree hfree'
@@ -127,10 +127,10 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
     exact hQn.conj_mem (y : C) hy t
   set u₁ : Q' := ⟨((α m : ↥(commutator C')) : C'), hC.map_mem_of_mem hC' α hm_Q⟩ with hu₁
   set u₂ : Q' := conjAut hQn' τ (⟨(x : C'), hx⟩ : Q') with hu₂
-  set vy : Additive (Abelianization Q) :=
-    Additive.ofMul (Abelianization.of (⟨(y : C), hy⟩ : Q)) with hvy
-  set vx : Additive (Abelianization Q') :=
-    Additive.ofMul (Abelianization.of (⟨(x : C'), hx⟩ : Q')) with hvx
+  set vy : Additive (Group.Abelianization Q) :=
+    Additive.ofMul (Group.Abelianization.of (⟨(y : C), hy⟩ : Q)) with hvy
+  set vx : Additive (Group.Abelianization Q') :=
+    Additive.ofMul (Group.Abelianization.of (⟨(x : C'), hx⟩ : Q')) with hvx
   have h_a_y : a vy = vx := by
     rw [hvy, hvx, ha_cls y hy]
     have hsub : (⟨((α y : ↥(commutator C')) : C'), hC.map_mem_of_mem hC' α hy⟩ : Q') =
@@ -138,7 +138,7 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
       Subtype.ext (congrArg (fun z : ↥(commutator C') => (z : C'))
         (MulEquiv.apply_symm_apply α x))
     rw [hsub]
-  have h_u1 : Additive.ofMul (Abelianization.of u₁) = a (conjLinEquiv hQn t vy) := by
+  have h_u1 : Additive.ofMul (Group.Abelianization.of u₁) = a (conjLinEquiv hQn t vy) := by
     have h_my : (⟨(m : C), hm_Q⟩ : Q) = conjAut hQn t (⟨(y : C), hy⟩ : Q) := by
       refine Subtype.ext ?_
       rw [conjAut_apply,
@@ -146,8 +146,8 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
     rw [hu₁, ← ha_cls m hm_Q]
     apply congrArg (fun w => a w)
     rw [hvy, conjLinEquiv_apply hQn t (⟨(y : C), hy⟩ : Q)]
-    exact congrArg (fun z : Q => Additive.ofMul (Abelianization.of z)) h_my
-  have h_u2 : Additive.ofMul (Abelianization.of u₂) = conjLinEquiv hQn' τ vx := by
+    exact congrArg (fun z : Q => Additive.ofMul (Group.Abelianization.of z)) h_my
+  have h_u2 : Additive.ofMul (Group.Abelianization.of u₂) = conjLinEquiv hQn' τ vx := by
     rw [hu₂, hvx, conjLinEquiv_apply]
   have h_x_symm : a.symm vx = vy := by
     rw [LinearEquiv.symm_apply_eq]
@@ -157,17 +157,17 @@ theorem AschbacherHyp.exists_conj_mod_centerOf (hC : AschbacherHyp C Q)
     rw [Swap.transport_apply, h_x_symm]
   have h_main : a (conjLinEquiv hQn t vy) = conjLinEquiv hQn' τ vx := by
     rw [← h_b]
-    rw [show b vx = (σ' g * b') vx from congrArg (fun f : Additive (Abelianization Q') ≃ₗ[ZMod 2]
-      Additive (Abelianization Q') => f vx) hg]
-    rw [LinearEquiv.mul_apply]
+    rw [show b vx = (σ' g * b') vx from congrArg (fun f : Additive (Group.Abelianization Q') ≃ₗ[ZMod 2]
+      Additive (Group.Abelianization Q') => f vx) hg]
+    rw [mul_apply_eq_comp]
     have hσg : σ' g = conjLinEquiv hQn' (l' : C') := by rw [← hl', hσθ' l']
     rw [hσg]
     rw [show b' = conjLinEquiv hQn' t' from rfl, show τ = (l' : C') * t' from rfl, map_mul]
-    rw [← LinearEquiv.mul_apply]
-  have h_eq_class : Additive.ofMul (Abelianization.of u₁) =
-      Additive.ofMul (Abelianization.of u₂) :=
+    rw [← mul_apply_eq_comp]
+  have h_eq_class : Additive.ofMul (Group.Abelianization.of u₁) =
+      Additive.ofMul (Group.Abelianization.of u₂) :=
     h_u1.trans (h_main.trans h_u2.symm)
-  have h0 : Additive.ofMul (Abelianization.of (u₁ * u₂⁻¹)) = 0 := by
+  have h0 : Additive.ofMul (Group.Abelianization.of (u₁ * u₂⁻¹)) = 0 := by
     rw [ofMul_of_mul, map_inv, ofMul_inv, h_eq_class, add_neg_cancel]
   have hcen : u₁ * u₂⁻¹ ∈ Subgroup.center Q' :=
     (ofMul_of_eq_zero_iff hE' (u₁ * u₂⁻¹)).mp h0

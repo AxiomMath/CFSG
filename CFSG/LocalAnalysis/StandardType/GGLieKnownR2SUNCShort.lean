@@ -267,7 +267,7 @@ private lemma l10su5_pow_eq_one {F : Type} [Field F] [Finite F] [CharP F 2] {f :
               natRep (SU (unitaryInvolution F 2 f) n) t) a := by rw [pow_succ]
         _ = (natRep (SU (unitaryInvolution F 2 f) n) t ^ m)
               ((natRep (SU (unitaryInvolution F 2 f) n) t) a) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (natRep (SU (unitaryInvolution F 2 f) n) t ^ m) (lam • a) := by
               rw [l10su5_lin_smul_span_pair _ htv htw ha]
         _ = lam ^ m • (lam • a) := ih (lam • a) (Submodule.smul_mem _ _ ha)
@@ -284,7 +284,7 @@ private lemma l10su5_pow_eq_one {F : Type} [Field F] [Finite F] [CharP F 2] {f :
               natRep (SU (unitaryInvolution F 2 f) n) t) b := by rw [pow_succ]
         _ = (natRep (SU (unitaryInvolution F 2 f) n) t ^ m)
               ((natRep (SU (unitaryInvolution F 2 f) n) t) b) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (natRep (SU (unitaryInvolution F 2 f) n) t ^ m) (lam⁻¹ • b) := by
               rw [l10su5_lin_smul_span_pair _ htv' htw' hb]
         _ = (lam⁻¹) ^ m • (lam⁻¹ • b) := ih (lam⁻¹ • b) (Submodule.smul_mem _ _ hb)
@@ -302,7 +302,7 @@ private lemma l10su5_pow_eq_one {F : Type} [Field F] [Finite F] [CharP F 2] {f :
               natRep (SU (unitaryInvolution F 2 f) n) t) k := by rw [pow_succ]
         _ = (natRep (SU (unitaryInvolution F 2 f) n) t ^ m)
               ((natRep (SU (unitaryInvolution F 2 f) n) t) k) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (natRep (SU (unitaryInvolution F 2 f) n) t ^ m) k := by rw [htK k hk]
         _ = k := ih k hk
   have hpow : natRep (SU (unitaryInvolution F 2 f) n) t ^ (2 ^ f - 1) = 1 := by
@@ -561,7 +561,7 @@ private theorem l10su5_fpf {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
       intro x
       have h := congrArg (fun z : ↥(SU (unitaryInvolution F 2 f) n) =>
         natRep (SU (unitaryInvolution F 2 f) n) z x) hty
-      simpa only [map_mul, Module.End.mul_apply] using h
+      simpa only [map_mul, mul_apply_eq_comp] using h
     have hy1 : y = 1 :=
       l10su5_rad_eq_one hfr hlam0 hlam1 hlam2 htv htw htv' htw' htK hyA hyPerp hcomm
     rw [hy1, hA']

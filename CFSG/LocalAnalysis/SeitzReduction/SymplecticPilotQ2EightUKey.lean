@@ -446,6 +446,8 @@ theorem commute_permSp_swap_zero_one (hset : SeitzSetting G L) (hK : Nat.card K 
     rw [mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have h1 := hwt y hy
+    show (a * P₀.Φ ⟨y, ctuBlock_pair_le_left _ 0 1 hy⟩ * a⁻¹) * t =
+      t * (a * P₀.Φ ⟨y, ctuBlock_pair_le_left _ 0 1 hy⟩ * a⁻¹)
     have h2 : a * P₀.Φ ⟨y, ctuBlock_pair_le_left _ 0 1 hy⟩ * a⁻¹ * t =
         a * ((a⁻¹ * t * a) * P₀.Φ ⟨y, ctuBlock_pair_le_left _ 0 1 hy⟩ * (a⁻¹ * t * a)⁻¹) *
           a⁻¹ * t := by

@@ -33,7 +33,7 @@ theorem sAdm_of_y_zero_iff {x c : K} : SAdm h x 0 c ↔ h.bar c = c := by
 
 theorem isQ2Mat_sMat_zero (x c : K) : IsQ2Mat (sMat h x 0 c) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [sMat_apply, one_apply, ie1, ie2, if1, if2]
+    simp [sMat_apply, ie1, ie2, if1, if2]
 
 theorem mem_radQ_inf_radQ2_iff {g : hypSU h 2 0} :
     g ∈ radQ h ⊓ radQ2 h ↔

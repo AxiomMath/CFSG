@@ -87,7 +87,7 @@ theorem unbal_Mb
   have hwb1 : barMk ↥M ⟨w, hwM⟩ ∈ pPrimeCoreOf 2 (centralizer ({eb M hyM} : Set (Mb M))) :=
     barMk_mem_pPrimeCoreOf_centralizer hyM hy2 hwO hwM
   have hwb2 : barMk ↥M ⟨w, hwM⟩ ∈ centralizer ({eb M hxM} : Set (Mb M)) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 hwC)
   have hsec := hX ⟨hwb1, hwb2⟩
@@ -135,7 +135,7 @@ theorem rank_facts {S : Subgroup G} {x : G} (hr4 : pRank 2 G = 4) (hxM : x ∈ M
     have hle : imgM M A ≤ centralizer ({eb M hxM} : Set (Mb M)) := by
       intro v hv
       obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hv
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (mem_centralizer_singleton_iff.1 (hAC hm))
     exact le_pRank_of_elem hle hel hcardb

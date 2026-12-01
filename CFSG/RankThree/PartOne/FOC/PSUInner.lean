@@ -52,7 +52,7 @@ theorem mem_sup_centralizer_psu_aux {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp
   have hsplit : GoodSplit h (idForm h n) xl p := goodSplit_of_det HU hp hdet
   have hYM : phiS h Y ∈ unitaryCentralizer (idForm h n) xl := by
     refine Subgroup.mem_inf.mpr ⟨phiS_mem_unitary Y, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hxl, ← map_mul, ← map_mul, hxY]
+    rw [Subgroup.mem_centralizer_singleton_iff, hxl, commute_iff_eq, ← map_mul, ← map_mul, hxY]
   have hYpl : (phiS h Y) ^ p = 1 := by rw [← map_pow, hYp, map_one]
   obtain ⟨z, hzM, hzc, k, hk, hYzk⟩ := exists_central_factor HU hq hp hp3 hsplit hYM hYpl
   let ι := {a : primaryFactors (xl : Module.End K (Fin n → K)) // IsGoodBlock h xl a}
@@ -74,8 +74,8 @@ theorem mem_sup_centralizer_psu_aux {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp
       phiS h g ∈ unitaryCentralizer (idForm h n) xl := by
     intro g hg
     refine Subgroup.mem_inf.mpr ⟨phiS_mem_unitary g, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hxl, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+    rw [Subgroup.mem_centralizer_singleton_iff, hxl, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp hg).eq]
   have hFC : ∀ a : ι, F a ≤ Subgroup.centralizer ({x} : Set ↥(gramSU h (idGram K n))) := by
     intro a g hg
     have hu : phiS h g ∈ unitaryCentralizer (idForm h n) xl :=

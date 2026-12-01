@@ -1309,7 +1309,7 @@ private lemma ggQ2xBC4c_conj_reflection {V : Type*} [AddCommGroup V] [Module (ZM
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h) := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -1695,7 +1695,7 @@ private lemma ggQ2xBCc1_parab_fixed_iff (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
     · rfl
     · intro x y _ _ hx' hy'
       have hy'' : y v = v := τ.injective hy'
-      rw [LinearEquiv.mul_apply, hy'', hx']
+      rw [mul_apply_eq_comp, hy'', hx']
     · intro x _ hx'
       have hx'' : x v = v := τ.injective hx'
       have hx3 : x⁻¹ v = v := by

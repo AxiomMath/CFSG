@@ -69,7 +69,8 @@ theorem wE_mul_diagConj2 (a b : Eˣ) (X : SL(2, E)) :
   ext i j
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_diagConj2, coe_wE, coe_wE_inv]
   rw [Matrix.eta_fin_two (X : Matrix (Fin 2) (Fin 2) E)]
-  simp only [Matrix.diagonal_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.mul_fin_two]
+  simp only [Matrix.diagonal_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.mul_fin_two]
   fin_cases i <;> fin_cases j <;> simp
 
 theorem diagConj2_swap_wE (μ : Eˣ) (B : SL(2, E)) :
@@ -157,8 +158,8 @@ theorem spin_core (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (h2 : (2 : F) ≠ 
         have h' : c₀ * P.lb A * c₀⁻¹ = P.lb A := h
         exact (mul_inv_eq_iff_eq_mul.mp h').symm
       · rintro _ ⟨B, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, hc₀, torusHom_neg_one_eq, ← map_mul,
-          ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hc₀, torusHom_neg_one_eq,
+          ← map_mul, ← map_mul]
         congr 1
         exact Subgroup.mem_center_iff.mp ((CFSG.ClassicalInvolution.mem_center_sl2_iff
           (-1 : SL(2, ShortField b c))).mpr (Or.inr rfl)) B

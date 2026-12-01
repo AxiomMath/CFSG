@@ -791,7 +791,7 @@ private lemma mem_center_conj_iff {G : Type*} [Group G] (g z : G) :
 
 private lemma orderOf_eq_six_of_pow_six {G : Type*} [Group G] {x : G} (h6 : x ^ 6 = 1)
     (h2 : x ^ 2 ≠ 1) (h3 : x ^ 3 ≠ 1) : orderOf x = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) (by norm_num) h6 ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 6) h6 ?_
   intro p hp hp6
   have hp23 : p = 2 ∨ p = 3 := by
     have h : p ∣ 2 * 3 := by simpa using hp6

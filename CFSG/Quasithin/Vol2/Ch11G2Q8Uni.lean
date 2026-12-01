@@ -166,7 +166,7 @@ theorem g2Act_g2X_e0 (α : F) (w : Ix3 → F) :
   rw [q6_eta w, zI_q6, xaFun_zmk, zP_zmk]
   simp only [q6, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Sum.elim_inl, Sum.elim_inr, Matrix.head_cons, Matrix.tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp [CharTwo.sub_eq_add]; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> simp only [CharTwo.sub_eq_add] <;> ring_nf
 
 theorem g2Act_g2Y_e12 (β γ : F) (w : Ix3 → F) :
     g2Act (g2Y ![0, β, γ]) w =

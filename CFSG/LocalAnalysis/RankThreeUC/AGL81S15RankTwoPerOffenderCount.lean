@@ -16,7 +16,7 @@ theorem rho_rho_eq_of_isBestOffenderOn {G : Type*} [Group G] {V : Type*} [AddCom
     {ρ : Representation (ZMod 2) G V} {A : Subgroup G} (hbest : IsBestOffenderOn ρ A ⊤)
     {x : G} (hx : x ∈ A) (v : V) : ρ x (ρ x v) = v := by
   have h := (hbest.1 x hx x hx).2 v Submodule.mem_top
-  simpa [map_mul, Module.End.mul_apply] using h
+  simpa [map_mul, mul_apply_eq_comp] using h
 
 private theorem cnt_rho_comm {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {ρ : Representation (ZMod 2) G V} {A : Subgroup G} (hbest : IsBestOffenderOn ρ A ⊤)
@@ -34,7 +34,7 @@ private theorem cnt_T_involutive {G : Type*} [Group G] {V : Type*} [AddCommGroup
   rw [← hπa v, ← hπa ⟨ρ a v, hIa v v.2⟩]
   congr 1
   apply Subtype.ext
-  simpa [map_mul, Module.End.mul_apply] using rho_rho_eq_of_isBestOffenderOn hbest haA (v : V)
+  simpa [map_mul, mul_apply_eq_comp] using rho_rho_eq_of_isBestOffenderOn hbest haA (v : V)
 
 theorem ringEquiv_involutive_of_semilinear_involution {F : Type*} [Field F] {r : ℕ} (hr : 0 < r)
     (T : (Fin r → F) ≃+ (Fin r → F)) (hT2 : ∀ u, T (T u) = u)
@@ -86,7 +86,7 @@ private noncomputable def cnt_phi {G : Type*} [Group G] {V : Type*} [AddCommGrou
       cnt_phi_mulVec N hKL hIK k ⟨ρ k'.1 v, hIK k'.1 k'.2 v v.2⟩]
     congr 1
     apply Subtype.ext
-    simp [map_mul, Module.End.mul_apply])
+    simp [map_mul])
 
 private theorem cnt_phi_mulVec_apply {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} {L : Subgroup G} {F : Type*} [Field F]
@@ -136,7 +136,7 @@ private theorem cnt_phi_mul_self {G : Type*} [Group G] {V : Type*} [AddCommGroup
     Matrix.GeneralLinearGroup.coe_one, Matrix.one_mulVec]
   congr 1
   apply Subtype.ext
-  simpa [map_mul, Module.End.mul_apply] using rho_rho_eq_of_isBestOffenderOn hbest (hKA k.2) (v : V)
+  simpa [map_mul, mul_apply_eq_comp] using rho_rho_eq_of_isBestOffenderOn hbest (hKA k.2) (v : V)
 
 private theorem cnt_phi_comm_T {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} {L : Subgroup G} {F : Type*} [Field F]
@@ -209,7 +209,7 @@ private theorem cnt_inf_ker_delta {G : Type*} [Group G] {V : Type*} [AddCommGrou
     · exact hv.1 g hgK
     · have h1 : ρ a (ρ g v) = v := by
         have := hv.1 (a * g) hagK
-        rwa [map_mul, Module.End.mul_apply] at this
+        rwa [map_mul, mul_apply_eq_comp] at this
       have h2 : ρ a v = v := by
         have h2' : ρ a v - v = 0 := by simpa using hv.2
         exact sub_eq_zero.mp h2'
@@ -480,11 +480,11 @@ theorem NatQuot.exists_elemAbelian_of_swap {G : Type} [Group G] {V : Type} [AddC
     { carrier := {k | k ∈ K ∧ ∀ v ∈ N.I, ρ k v = v}
       one_mem' := ⟨K.one_mem, fun v _ => by simp⟩
       mul_mem' := fun {x y} hx hy => ⟨K.mul_mem hx.1 hy.1, fun v hv => by
-        rw [map_mul, Module.End.mul_apply, hy.2 v hv, hx.2 v hv]⟩
+        rw [map_mul, mul_apply_eq_comp, hy.2 v hv, hx.2 v hv]⟩
       inv_mem' := fun {x} hx => ⟨K.inv_mem hx.1, fun v hv => by
         calc ρ x⁻¹ v = ρ x⁻¹ (ρ x v) := by rw [hx.2 v hv]
-          _ = v := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply]⟩ }
+          _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self]⟩ }
   have hBK : B ≤ K := fun x hx => hx.1
   have hBI : ∀ b ∈ B, ∀ v ∈ N.I, ρ b v = v := fun b hb => hb.2
   have hApos : 0 < Nat.card A := by
@@ -559,7 +559,7 @@ theorem NatQuot.exists_elemAbelian_of_swap {G : Type} [Group G] {V : Type} [AddC
         rw [map_one]; exact hφ
       have hl : cnt_l N hKL k.1 = 1 := N.mat_inj hmat
       have hl1 : (cnt_l N hKL k.1).1 = 1 := congrArg Subtype.val hl
-      rw [cnt_l_spec N hKL k.1 ⟨v, hv⟩, hl1, map_one, Module.End.one_apply]
+      rw [cnt_l_spec N hKL k.1 ⟨v, hv⟩, hl1, map_one, one_apply_eq_self]
     · apply Units.ext
       rw [Matrix.ext_iff_mulVec]
       intro u

@@ -256,6 +256,7 @@ theorem exists_smul_one_of_commute_factorEnd [Nontrivial U]
       simp only [map_smul, Q, PiTensorProduct.map_tprod]
       have : (fun i => r e (m i)) = fun i => φ (m i) • e := by funext i; simp [r]
       rw [this, MultilinearMap.map_smul_univ, smul_smul]
+      simp [t₀]
     | add x y hx hy =>
       obtain ⟨c, hc⟩ := hx
       obtain ⟨d, hd⟩ := hy
@@ -265,7 +266,7 @@ theorem exists_smul_one_of_commute_factorEnd [Nontrivial U]
     have h1 : factorEnd j (r e) t₀ = t₀ := by
       simp [t₀, factorEnd_tprod, hr]
     have := congrArg (fun T => T t₀) (hh j (r e))
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, h1]
   have hQfix : Q (h t₀) = h t₀ := by
     have key : ∀ J : Finset (Fin s),
@@ -278,7 +279,7 @@ theorem exists_smul_one_of_commute_factorEnd [Nontrivial U]
             (1 : Module.End F _) := PiTensorProduct.map_one
         rw [this]; rfl
       | insert j J hj ih =>
-        rw [map_indicator_insert (fun _ => r e) j J hj, Module.End.mul_apply, ih, hfixj]
+        rw [map_indicator_insert (fun _ => r e) j J hj, mul_apply_eq_comp, ih, hfixj]
     have := key Finset.univ
     simpa [Q] using this
   obtain ⟨c, hc⟩ := hQrange (h t₀)
@@ -290,7 +291,7 @@ theorem exists_smul_one_of_commute_factorEnd [Nontrivial U]
       simp [t₀, PiTensorProduct.map_tprod, hr]
     rw [h1]
     have := congrArg (fun T => T t₀) (hmap (fun j => r (m j)))
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hct, map_smul]
   refine ⟨c, ?_⟩
   refine LinearMap.ext fun x => ?_

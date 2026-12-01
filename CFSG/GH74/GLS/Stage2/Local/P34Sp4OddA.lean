@@ -77,8 +77,8 @@ theorem sp4OddCore_of_aut (hM : OddAutFixTrivial) : Sp4OddCore := by
         exact h
       exact congrArg Subtype.val (ψ.injective h')
     · intro h
-      rw [← map_mul, ← map_mul]
-      exact congrArg ψ (Subtype.ext h)
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
+      exact congrArg ψ (Subtype.ext h.eq)
   set R : Subgroup (StatedProj (StatedSp 2 F)) := (Θ'.subgroupOf K).map ψ.toMonoidHom with hR
   have hRD : R ≤ centralizer ({u1 F} : Set (StatedProj (StatedSp 2 F))) := by
     rintro _ ⟨k, hk, rfl⟩

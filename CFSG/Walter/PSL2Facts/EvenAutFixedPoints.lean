@@ -309,7 +309,7 @@ private theorem orderThreeSL2_image_order_and_fixed {K : Type} [Field K] [CharP 
   rw [psl2RingEquiv_mk]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe,
     CFSG.LieType.Chevalley.E6GraphInvolution.coe_orderThreeSL2 h2]
   ext i j
   fin_cases i <;> fin_cases j <;> simp

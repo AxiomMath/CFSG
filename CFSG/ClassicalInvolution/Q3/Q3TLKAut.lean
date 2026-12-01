@@ -239,13 +239,13 @@ theorem exists_isometry_of_centralizing_at3 (hodd : Odd (Nat.card F)) (hF3 : Nat
   have ha : a = sm * w := by rw [hw, ← mul_assoc, hsm_inv, one_mul]
   have hwspan : ∀ x ∈ fr.span, w x = x := by
     intro x hx
-    rw [hw, LinearEquiv.mul_apply, hc x hx]
+    rw [hw, mul_apply_eq_comp, hc x hx]
     simp [sm', hc0]
   have hwiso : w ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro x
     have h1 : w x = c⁻¹ • a x := by
-      rw [hw, LinearEquiv.mul_apply]
+      rw [hw, mul_apply_eq_comp]
       simp [sm']
     rw [h1, QuadraticMap.map_smul, hsim, hμc]
     simp only [smul_eq_mul]

@@ -327,7 +327,7 @@ theorem secImage_le_centralizer_mk {Y : Type} [Group Y] {X Q : Subgroup Y} {c : 
     secImage X Q ≤ Subgroup.centralizer
       ({QuotientGroup.mk' (classicalInvolutionOddCore ↥X) ⟨c, hcX⟩} : Set (SecQuot X)) := by
   rintro _ ⟨y, hy, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (hcQ y (Subgroup.mem_subgroupOf.mp hy)).symm
 

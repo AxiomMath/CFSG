@@ -59,7 +59,7 @@ omit [Finite G] in
 theorem range_le_centralizer_zT (hn : 2 ≤ n) (ι : L4Model n →* G) :
     ι.range ≤ centralizer {ι (zT (n := n) (by omega))} := by
   rintro _ ⟨y, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
     (Subgroup.mem_center_iff.1 (zT_mem_center (n := n) hn) y)]
 
 theorem xParity_w1T (hn : 3 ≤ n) : xParity (by omega) (w1T (n := n) hn) = 1 := by
@@ -167,7 +167,7 @@ theorem lemma42 [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
     exact ⟨a * b * a⁻¹, (xParity (n := n) (by omega)).normal_ker.conj_mem b hb a,
       by rw [map_mul, map_mul, map_inv]⟩
   · rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker _)
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker _)
   · rintro ⟨b, hb, hbx⟩
     rw [hι hbx, SetLike.mem_coe, MonoidHom.mem_ker, xParity_xT] at hb
     exact ofAdd_one_ne_one_zmod2 hb

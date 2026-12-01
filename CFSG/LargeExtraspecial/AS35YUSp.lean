@@ -123,12 +123,12 @@ theorem false_of_odd_psp_YU (hS : S.SixHyp) (hst : S.Asc512Standing)
     obtain ⟨ha', hb', -, -⟩ := Frame.refl1_fix hrX hr
     have hmem := mul_mem (refl1_mem hv) (refl1_mem hr)
     have hsW : ∀ w ∈ fixW_YS S, (refl1 S.q v hv * refl1 S.q r hr) w = w := fun w hw => by
-      rw [LinearEquiv.mul_apply, refl1_apply hr, hpw hrU w hw, zero_smul, add_zero,
+      rw [mul_apply_eq_comp, refl1_apply hr, hpw hrU w hw, zero_smul, add_zero,
         refl1_apply, hpw hvU w hw, zero_smul, add_zero]
     exact conj_mem_PbarL_of_mem_YU hS ht htM hFt' hmem
       (hK hmem hsW (even_finrank_commSpace_refl1_mul S.q_nondegenerate hv hr))
-      (F.comm_t_of_fix_YU S.q_nondegenerate hmem (by rw [LinearEquiv.mul_apply, ha', ha])
-        (by rw [LinearEquiv.mul_apply, hb', hb]))
+      (F.comm_t_of_fix_YU S.q_nondegenerate hmem (by rw [mul_apply_eq_comp, ha', ha])
+        (by rw [mul_apply_eq_comp, hb', hb]))
   have hcard : 2 < Nat.card (S.PbarL_YR g) := by
     rw [card_PbarL_YR hS ht htM]
     have := hS.three_le_width

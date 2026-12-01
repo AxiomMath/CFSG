@@ -37,7 +37,7 @@ theorem rootCharStabilizerSubgroup_le_kernelReflectionGroup_two
       rintro _ ⟨i, rfl⟩
       refine Subgroup.subset_closure ⟨1, i, ⟨by simpa using isRoot_single τ i, ?_⟩, by group⟩
       simp [rootChar, ha1]
-    rw [(coxeterSystem τ).subgroup_closure_range_simple] at hle
+    rw [(coxeterSystem τ).subgroupClosure_range_simple] at hle
     exact hle (Subgroup.mem_top w)
   · intro w hw
     have h1 := (mem_rootCharStabilizer_iff hL hpm).1 hw

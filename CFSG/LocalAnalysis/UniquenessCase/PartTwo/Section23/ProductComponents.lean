@@ -89,7 +89,7 @@ private theorem uc22s23pc_component
   have htopA : CFSG.perfectResidual A = ⊤ := by
     rw [eq_top_iff]
     intro x _
-    change x ∈ ⨅ n : ℕ, derivedSeries A n
+    change x ∈ ⨅ n : ℕ, Subgroup.derivedSeries A n
     rw [Subgroup.mem_iInf]
     intro n
     rw [Group.IsPerfect.derivedSeries_eq_top]

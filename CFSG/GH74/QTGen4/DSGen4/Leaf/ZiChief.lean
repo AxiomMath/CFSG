@@ -71,13 +71,15 @@ private theorem mem_pCoreOf_of_normalizes {G : Type} [Group G] [Finite G] {L C :
       exact Subgroup.mem_top _
     exact hxN
 
-theorem leafZiChief [DSLeaf LeafZiStructure] [DSLeaf LeafFaithfulA5] [DSLeaf LeafFrattiniChief] [DSLeaf LeafM2] [DSLeaf LeafRankBounds] : LeafZiChief := by
+theorem leafZiChief (hZiStructure : DSLeaf LeafZiStructure) (hFaithfulA5 : DSLeaf LeafFaithfulA5)
+    (_hFrattiniChief : DSLeaf LeafFrattiniChief) (hM2 : DSLeaf LeafM2)
+    (_hRankBounds : DSLeaf LeafRankBounds) : LeafZiChief := by
   intro G _ _ L1 L2 S h hq hnc
   have hPN : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (L1 : Set G) :=
     F1.parabolic_le_normalizer h.hyp
   have hA5par : A5Par L1 (L1 ⊔ bigB L1 L2 S) :=
     ⟨le_sup_left, hPN, F1.parabolic_charTwo h.hyp, hq⟩
-  obtain ⟨-, -, hZiOm, hOmEl, hOmCard, hZiN, -⟩ := zi_structure h
+  obtain ⟨-, -, hZiOm, hOmEl, hOmCard, hZiN, -⟩ := zi_structure hZiStructure h
   obtain ⟨hOmComm, hOmSq⟩ := hOmEl
   have hOmC : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ centerOf (dsQ L1 L2 S) :=
     (Subgroup.closure_le _).2 fun x hx => hx.1
@@ -115,8 +117,8 @@ theorem leafZiChief [DSLeaf LeafZiStructure] [DSLeaf LeafFaithfulA5] [DSLeaf Lea
     rw [← commutatorElement_inv]
     exact Subgroup.inv_mem _ (hcon l hl e he)
   have hfa : A5Chief (L1 ⊔ bigB L1 L2 S) L1 (dsZi L1 S) ⊥ :=
-    faithful_a5 (P := L1 ⊔ bigB L1 L2 S) (L := L1) (E := dsZi L1 S) (K := ⊥) le_sup_left hPN hZ1P
-      hZiN hPK hZ1sec hcardZ1 hq hcore hnt
+    faithful_a5 (hFaithfulA5 := hFaithfulA5) (P := L1 ⊔ bigB L1 L2 S) (L := L1)
+      (E := dsZi L1 S) (K := ⊥) le_sup_left hPN hZ1P hZiN hPK hZ1sec hcardZ1 hq hcore hnt
   have hcardZ1' : Nat.card (dsZi L1 S) = 16 := by
     have h16 := hfa.card
     rwa [Subgroup.relIndex_bot_left] at h16
@@ -189,7 +191,7 @@ theorem leafZiChief [DSLeaf LeafZiStructure] [DSLeaf LeafFaithfulA5] [DSLeaf Lea
     obtain ⟨T, hT, hQT⟩ := F1.exists_isSylowTwoOf_ge
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (L1 ⊔ bigB L1 L2 S))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L1 ⊔ bigB L1 L2 S))
-    have hodd := (m2 hA5par hT hQT).2.1
+    have hodd := (m2 hM2 hA5par hT hQT).2.1
     have hDN : dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) ≤
         Subgroup.normalizer (pCoreOf 2 (L1 ⊔ bigB L1 L2 S) : Set G) :=
       fun d hd => (mem_dsCentMod_iff.mp hd).2.1

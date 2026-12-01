@@ -52,13 +52,13 @@ theorem exists_lE_mulEquiv :
         intro A
         apply Matrix.SpecialLinearGroup.ext
         intro i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe])
+        simp)
       (by
         apply MonoidHom.ext
         intro A
         apply Matrix.SpecialLinearGroup.ext
         intro i j
-        simp [Matrix.SpecialLinearGroup.map_apply_coe])
+        simp)
   refine ⟨e1.symm.trans eSL, ?_⟩
   intro i j hij
   have hx : xr (a5Root i j) =

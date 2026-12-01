@@ -49,6 +49,7 @@ theorem kf7Use_dataOfSetup (hSQ : StronglyEmbeddedSolvableQ) (hSE : StronglyEmbe
   have hnab : ∃ a b : T, a * b ≠ b * a := by
     by_contra hc
     have : IsMulCommutative T := ⟨⟨fun a b => not_not.mp fun h => hc ⟨a, b, h⟩⟩⟩
+    have : Subsingleton T := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact false_of_nontrivial_of_subsingleton T
   exact CFSG.QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (hY Y hYN hYp ↥Y T (MonoidHom.id ↥Y) Function.injective_id hT hnab f hf)

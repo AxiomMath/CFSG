@@ -46,7 +46,7 @@ theorem two_pow_eleven_dvd_card {b : ℕ} (hb : 2 ≤ b) : 2 ^ 11 ∣ Nat.card (
     have : Finite (projSU 5 2 b) := u5_finite b (by omega)
     exact Nat.card_pos.ne'
   rw [card_projSU_five (by omega)] at hpos ⊢
-  rw [padicValNat_dvd_iff_le hpos, padicValNat_ordTwistedA_four (by omega)]
+  rw [multiplicity_dvd_iff_le hpos, ← Nat.padicValNat_def, padicValNat_ordTwistedA_four (by omega)]
   omega
 
 theorem not_mulEquiv_projSU_zero {b : ℕ} (hb : 2 ≤ b) :

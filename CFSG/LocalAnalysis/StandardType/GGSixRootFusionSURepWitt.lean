@@ -297,7 +297,7 @@ end Conj
 
 section Frame
 
-variable {G : Type} [Group G] {n f : ℕ} {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)]
+variable {G : Type} [Group G] {n f : ℕ} {F : Type} [Field F] [Finite F]
   [CharP F 2]
 
 @[expose] noncomputable def ggFrameEquiv (hF : Nat.card F = (2 ^ f) ^ 2) (P : GL (Fin n) F)
@@ -348,7 +348,7 @@ theorem ggFrameKer_ggFrameU (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2))
     GGFrameKer (ggFrameU hF ψ P hP) :=
   ggFrameKer_of_ker_le_center hF hn hnq (ker_ggFrameU_le hF ψ P hP hker)
 
-omit [Finite F] [Fact (Nat.Prime 2)] in
+omit [Finite F] in
 theorem permGL_mem_unitarySU (h : UnitaryFieldData 2 f F) (π : Equiv.Perm (Fin n)) :
     (permGL π : GL (Fin n) F) ∈ unitarySU 2 f F n := by
   rw [mem_unitarySU_iff h]
@@ -356,8 +356,8 @@ theorem permGL_mem_unitarySU (h : UnitaryFieldData 2 f F) (π : Equiv.Perm (Fin 
   rw [det_permGL]
   rcases Int.units_eq_one_or (Equiv.Perm.sign π) with hs | hs <;> simp [hs, CharTwo.neg_eq]
 
-omit [Finite F] [Fact (Nat.Prime 2)] [CharP F 2] in
-theorem conjTr_eq_bar [Finite F] [Fact (Nat.Prime 2)] [CharP F 2] (h : UnitaryFieldData 2 f F)
+omit [Finite F] [CharP F 2] in
+theorem conjTr_eq_bar [Finite F] [CharP F 2] (h : UnitaryFieldData 2 f F)
     (M : Matrix (Fin n) (Fin n) F) :
     conjTr (unitaryInvolution F 2 f) M = (M.map h.bar)ᵀ := by
   rw [conjTr]
@@ -439,9 +439,9 @@ theorem ggRootFusionWitnessAlt_of_conj_commU {U : Type*} [Group U] (ψ : U →* 
     rw [he]
     exact hW
 
-variable {n f : ℕ} {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)] [CharP F 2]
+variable {n f : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [Finite F] [Fact (Nat.Prime 2)] in
+omit [Finite F] in
 theorem conjU_permGL_eq_self (h : UnitaryFieldData 2 f F) {τ : Fin n → Fˣ}
     (hτ : ∀ i, (τ i : F) ^ (2 ^ f + 1) = 1) {π : Equiv.Perm (Fin n)}
     (hπ : ∀ a, τ (π a) = τ a) :

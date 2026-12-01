@@ -205,7 +205,7 @@ theorem perfect_trivial_core_field_factor_one_parameter_ne_twentynine
     hnonab hcentral hnc p f hp hpodd hf hmodel
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
-    rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
+    rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at h
     rw [hFcard, h]
     rfl
   obtain ⟨-, -, -, -, -, -, hsigns, hsum, hprod, hc₁, hc₂⟩ :=
@@ -216,8 +216,8 @@ theorem perfect_trivial_core_field_factor_one_parameter_ne_twentynine
   have hM : modulus n = 8 := by
     have h := hqM
     rw [hFq, modulus, show (29 ^ 2 - 1 : ℕ) = 2 ^ 3 * 105 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)] at h
+      Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow (p := 2) 3, multiplicity_eq_zero_of_not_dvd (by norm_num)] at h
     rw [modulus, ← h]
     norm_num
   have hc₁' : (16 : ℤ) ∣ (Module.finrank ℂ (basis.representation χ₁).vector : ℤ) + 27 * δ₁ := by

@@ -60,7 +60,7 @@ theorem extU_mem_hyperClosure {U : Submodule K V} (hU : PolarNondegOn Q U)
       refine LinearEquiv.ext fun u => Subtype.ext ?_
       have hmem : ((X : V ≃ₗ[K] V) ^ t) u ∈ U := ((mem_stab.mp (zpow_mem hXst t)) u u.2).1
       have h1 := DFunLike.congr_fun hst (u : V)
-      rw [LinearEquiv.mul_apply, zpow_apply_of_fixed (haU _ hmem)] at h1
+      rw [mul_apply_eq_comp, zpow_apply_of_fixed (haU _ hmem)] at h1
       exact h1
     have ht : (p : ℤ) ∣ t := by
       rw [← orderOf_eq_prime hxp hx1]
@@ -127,7 +127,7 @@ theorem exists_restrictedPlane (hB : BlockTriple Q p S g) (hQ : (polarBilin Q).N
     have ha : (p : ℤ) ∣ a := hB.dvd_of_fix hp hpK j fun n hn => by
       have h1 := hfix n (hB.normKer_le_fixIn hpK hij
         (OrthBlk.mem_normKer.mpr ⟨Submodule.mem_top, hn⟩))
-      rw [LinearEquiv.mul_apply, zpow_apply_of_fixed (hB.fix_of_ne hpK hjk.symm hn)] at h1
+      rw [mul_apply_eq_comp, zpow_apply_of_fixed (hB.fix_of_ne hpK hjk.symm hn)] at h1
       exact h1
     refine ⟨ha, hB.dvd_of_fix hp hpK k fun n hn => ?_⟩
     have h1 := hfix n (hB.normKer_le_fixIn hpK hik

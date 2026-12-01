@@ -27,8 +27,8 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 theorem mem_isometryGroup_polar {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {Q : QuadraticForm (ZMod 2) V} {e : V ≃ₗ[ZMod 2] V}
     (he : e ∈ TauCeti.QuadraticMap.orthogonalGroup Q) :
-    e ∈ TauCeti.BilinForm.isometryGroup Q.polarBilin := by
-  rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    e ∈ LinearMap.BilinForm.isometryGroup Q.polarBilin := by
+  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
   intro x y
   have h := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp he
   simp only [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar, ← map_add, h]
@@ -36,7 +36,7 @@ theorem mem_isometryGroup_polar {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 theorem RmodN_le_isometryGroup {H : Hyp4 S g} {C : Cons311 S g} {t : S.O}
     {ht : t ∈ S.Lbar g} {ht1 : t ≠ 1} {hVQ : ¬ V S g t ≤ S.Qa g}
     (hcase : OmegaCase H C ht ht1 hVQ ∨ SpCase H C ht ht1 hVQ) :
-    RmodN S g t ≤ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
+    RmodN S g t ≤ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
   rcases hcase with hΩ | hSp
   · obtain ⟨Q, hQ, hβ, hR, -⟩ := hΩ.exists_form
     rw [hR, ← hβ]

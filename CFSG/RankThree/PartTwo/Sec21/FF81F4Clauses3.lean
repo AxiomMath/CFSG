@@ -79,7 +79,7 @@ theorem clause_inv_order3 [Finite X] (e : ↥Y ≃* F42C) :
   rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
   have h1 := congrArg (ιY e) hc
   simp only [map_mul, map_inv, ιY_e] at h1
-  simpa [mul_assoc] using h1
+  simpa [Commute, SemiconjBy, mul_assoc] using h1
 
 
 theorem clause_lines [Finite X] (e : ↥Y ≃* F42C) :

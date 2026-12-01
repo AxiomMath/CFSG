@@ -75,8 +75,8 @@ theorem primeResidual_hom_eq_one {p : ℕ} [Fact p.Prime]
 theorem sylow_abelianization_card {p : ℕ} [Fact p.Prime]
     {H : Type u} [Group H] [Finite H] (S : Sylow p H)
     (hS : ((commutator H).subgroupOf (S : Subgroup H)).index = p) :
-    Nat.card ((S : Subgroup H).map (Abelianization.of : H →* Abelianization H)) = p := by
-  rw [← Subgroup.relIndex_ker, Abelianization.ker_of]
+    Nat.card ((S : Subgroup H).map (Group.Abelianization.of : H →* Group.Abelianization H)) = p := by
+  rw [← Subgroup.relIndex_ker, Group.Abelianization.ker_of]
   exact hS
 
 theorem abelian_pGroup_quotient_card_dvd {p : ℕ} [Fact p.Prime]
@@ -87,7 +87,7 @@ theorem abelian_pGroup_quotient_card_dvd {p : ℕ} [Fact p.Prime]
     Nat.card A ∣ p := by
   have hSf : (S : Subgroup H).map f = ⊤ := by
     exact top_unique ((hA.to_subgroup ⊤).le_sylow_of_normal (S.mapSurjective hf))
-  have hcomm : commutator H ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hcomm : commutator H ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hdvd := Subgroup.relIndex_dvd_of_le_left (S : Subgroup H) hcomm
   rw [Subgroup.relIndex_ker, hSf, Subgroup.card_top] at hdvd
   simpa only [Subgroup.relIndex, hS] using hdvd
@@ -155,7 +155,7 @@ theorem commutator_le_primeResidual {p : ℕ} [Fact p.Prime]
     commutator H ≤ primeResidual p H := by
   have hcyclic := primeResidual_quotient_isCyclic S hS
   simpa only [QuotientGroup.ker_mk'] using
-    Abelianization.commutator_subset_ker (QuotientGroup.mk' (primeResidual p H))
+    Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (primeResidual p H))
 
 theorem sylow_primeResidual_relIndex {p : ℕ} [Fact p.Prime]
     {H : Type u} [Group H] [Finite H] (S : Sylow p H)

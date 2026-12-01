@@ -17,7 +17,7 @@ private lemma hdRo7DCardAux_ext {p : ℕ} {V : Type} [AddCommGroup V] [Module (Z
   exact LinearEquiv.ext (fun v => congrArg (fun f : V →ₗ[ZMod p] V => f v) hlin)
 
 private lemma hdRo7DCardAux_injective (hN : DNormalizerLeaf) {n : ℕ} {V : Type}
-    [AddCommGroup V] [Module (ZMod 3) V] [Fact (Nat.Prime 3)]
+    [AddCommGroup V] [Module (ZMod 3) V]
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A) :
     ∃ f : {a : V ≃ₗ[ZMod 3] V // a ∈ H ∧ a (b 0) = b 0} →

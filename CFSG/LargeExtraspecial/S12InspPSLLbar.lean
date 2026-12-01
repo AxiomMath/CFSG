@@ -63,8 +63,8 @@ theorem psl_Lbar_comm_le_of_transitive {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     have hkh₀ : (k : S.Qt ≃ₗ[ZMod 2] S.Qt) h₀ ∈ H := hKH k hk h₀ hh₀
     have e : h = ((k * ℓ₀ * k⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((k : S.Qt ≃ₗ[ZMod 2] S.Qt) h₀) -
         (k : S.Qt ≃ₗ[ZMod 2] S.Qt) h₀ := by
-      rw [← hku, hudef, map_sub, Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, psl_inv_apply_apply]
+      rw [← hku, hudef, map_sub, Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp, psl_inv_apply_apply]
     rw [e]
     exact S.s12_Lbar_apply_sub_mem haQ (hL _ (hKL k hk ℓ₀ hℓ₀)) (hH _ hkh₀)
   apply hu
@@ -132,9 +132,9 @@ theorem mem_Xbar12_of_apply_mem (hS : S.S12Standing g t) (hn : 3 ≤ S.width)
       mul_mem' := by
         rintro x y ⟨hx, hxW⟩ ⟨hy, hyW⟩
         refine ⟨S.Mbar.mul_mem hx hy, fun w hw => ⟨?_, ?_⟩⟩
-        · rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        · rw [Subgroup.coe_mul, mul_apply_eq_comp]
           exact (hxW _ (hyW w hw).1).1
-        · rw [mul_inv_rev, Subgroup.coe_mul, LinearEquiv.mul_apply]
+        · rw [mul_inv_rev, Subgroup.coe_mul, mul_apply_eq_comp]
           exact (hyW _ (hxW w hw).2).2
       one_mem' := ⟨S.Mbar.one_mem, fun w hw => ⟨hw, by rw [inv_one]; exact hw⟩⟩
       inv_mem' := by

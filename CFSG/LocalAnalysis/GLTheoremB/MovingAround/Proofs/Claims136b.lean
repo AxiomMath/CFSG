@@ -51,7 +51,7 @@ theorem cyc_mem_altOn {Y : Finset α} {y f w : α} (hyf : y ≠ f) (hyw : y ≠ 
   intro z hz
   have h1 := Perm.support_mul_le (swap y w) (swap y f) hz
   rw [Perm.support_swap hyw, Perm.support_swap hyf] at h1
-  simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert,
+  simp only [Finset.mem_union, Finset.mem_insert,
     Finset.mem_singleton] at h1
   rcases h1 with (h | h) | (h | h) <;> (subst h; assumption)
 

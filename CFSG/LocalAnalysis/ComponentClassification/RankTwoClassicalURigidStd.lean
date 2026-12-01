@@ -124,7 +124,7 @@ theorem rmat_mulVec_of_mem_V2 {g : stabE (ε := ε) h} (hg : g ∈ stdW h) {v : 
     · rw [hv l hl, mul_zero, mul_zero]
     · have h2 := congrFun (rmat_mulVec_of_mem_stdW h hg (j := l) (by omega)) i
       rw [mulVec_single_one, col_apply] at h2
-      rw [h2, Pi.single_apply, one_apply]
+      rw [h2, Pi.single_apply, Matrix.one_apply]
   rw [h1, one_mulVec]
 
 theorem smat_of_mem_stdW {g : stabE (ε := ε) h} (hg : g ∈ stdW h) :

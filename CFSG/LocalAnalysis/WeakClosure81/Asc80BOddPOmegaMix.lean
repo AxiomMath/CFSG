@@ -319,7 +319,7 @@ theorem planeGen_of_mixed_lifts (h2 : (2 : K) ≠ 0) (hnd : Q.polarBilin.Nondege
     have hcommA : ∀ v, eichler Q u w (A v) = A (eichler Q u w v) := by
       intro v
       have h := congrArg (fun f : (Fin d → K) ≃ₗ[K] (Fin d → K) => f v) hEA
-      simpa [LinearEquiv.mul_apply, hAe_apply] using h
+      simpa [mul_apply_eq_comp, hAe_apply] using h
     exact hHA _ (eichler_mem_elementaryGroup Q u w) hcommA
   have hHm : ∀ u ∈ Vm, ∀ w ∈ Vm, Q u = 0 → polar Q u w = 0 →
       eichler Q u w ∈ RootPairOrth.liftSubgroup Q (planeClosure E) := by
@@ -335,7 +335,7 @@ theorem planeGen_of_mixed_lifts (h2 : (2 : K) ≠ 0) (hnd : Q.polarBilin.Nondege
     have hcommA : ∀ v, eichler Q u w (A v) = A (eichler Q u w v) := by
       intro v
       have h := congrArg (fun f : (Fin d → K) ≃ₗ[K] (Fin d → K) => f v) hEA
-      simpa [LinearEquiv.mul_apply, hAe_apply] using h
+      simpa [mul_apply_eq_comp, hAe_apply] using h
     exact hHA _ (eichler_mem_elementaryGroup Q u w) hcommA
   obtain ⟨e, he, w₀, hw, he0, heQ, hw0, hew⟩ :=
     exists_mixed_root (H := RootPairOrth.liftSubgroup Q (planeClosure E)) h2 hnd (by rwa [hdimV])

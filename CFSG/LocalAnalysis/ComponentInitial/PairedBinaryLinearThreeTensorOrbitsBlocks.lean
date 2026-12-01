@@ -31,10 +31,10 @@ theorem repK_mem_block (k : K) (ij : Fin 4 × Fin 4) {m : T} (hm : m ∈ block i
   toFun k := (repK k).restrict fun _ hm => repK_mem_block k ij hm
   map_one' := LinearMap.ext fun m => Subtype.ext (by
     change repK 1 m = m
-    rw [map_one, Module.End.one_apply])
+    rw [map_one, one_apply_eq_self])
   map_mul' k l := LinearMap.ext fun m => Subtype.ext (by
     change repK (k * l) m = repK k (repK l m)
-    rw [map_mul, Module.End.mul_apply])
+    rw [map_mul, mul_apply_eq_comp])
 
 @[expose] def tensorIncl (ij : Fin 4 × Fin 4) :
     TensorProduct (ZMod 2) (labelSub ij.1) (labelSub ij.2) →ₗ[ZMod 2] T :=

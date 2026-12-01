@@ -40,7 +40,8 @@ theorem split_central_involution_prevents_second_diagonal {C : CFSG.Assembly.Gro
   have hcaLa : a⁻¹ * c * a ∈ La := ⟨c, hcL, by simp⟩
   have hcca : c * (a⁻¹ * c * a) = (a⁻¹ * c * a) * c := mem_centralizer_iff.1 (hLaCL hcaLa) c hcL
   have hzH : z ∈ H := by
-    rw [mem_centralizer_singleton_iff, hzc, mul_assoc, ← hcca]
+    rw [mem_centralizer_singleton_iff, hzc]
+    exact (Commute.refl c).mul_left (Commute.symm hcca)
   have hKH : CFSG.Assembly.KProper C H := kProper_subgroup hC hK H
   have hlocB : ∀ Q : Subgroup H, CFSG.Assembly.ComponentType.IsTwoPComponent Q →
       CFSG.Assembly.IsComponentOf Q ⊤ := fun Q hQ =>
@@ -97,7 +98,7 @@ theorem split_central_involution_prevents_second_diagonal {C : CFSG.Assembly.Gro
       have hker : q.ker = ⊤ := by
         apply top_unique
         rw [← Group.IsPerfect.commutator_eq_top (G := K'')]
-        exact Abelianization.commutator_subset_ker q
+        exact Group.Abelianization.commutator_le_ker q
       intro y hy
       have hy' : (⟨y, hKCJ hy⟩ : CJ) ∈ CM.subgroupOf CJ := by
         apply (QuotientGroup.eq_one_iff _).mp

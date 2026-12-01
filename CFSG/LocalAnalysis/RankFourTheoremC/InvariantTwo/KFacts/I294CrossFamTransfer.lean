@@ -21,7 +21,7 @@ theorem pRank_centralizer_of_mulEquiv (e : G ≃* G') (y : G) :
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
   rw [Subgroup.mem_centralizer_singleton_iff]
   apply e.injective
-  simpa using hg
+  simpa using hg.eq
 
 omit [Finite G] [Finite G'] in
 theorem isMulCommutative_of_map_injective (f : G →* G') (hf : Function.Injective f)

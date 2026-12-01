@@ -29,7 +29,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp_H (hZ : Subgroup.center G = ⊥) 
   have hmemX : ∀ q ∈ Gen ∪ T, (MulAut.conj q : MulAut G) ∈ X := by
     intro q hq
     refine ⟨hH ⟨q, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [hx, ← map_mul, ← map_mul, h1 q hq]
+    exact (commute_iff_eq _ _).2 (by rw [hx, ← map_mul, ← map_mul, h1 q hq])
   have hcop : ∀ d ∈ GLAPPrimeCoreOf p X, (orderOf d).Coprime p := fun d hd =>
     CFSG.HardMathSupport.Timmesfeld.Proving.orderOf_coprime_of_mem_GLAPPrimeCoreOf hp hd
   have hcoreX : ∀ d ∈ GLAPPrimeCoreOf p X, d ∈ X := by
@@ -40,7 +40,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_framework_pp_H (hZ : Subgroup.center G = ⊥) 
     intro s hs
     have hsX : (MulAut.conj s : MulAut G) ∈ X := hcoreX _ hs
     have hsg : s * g = g * s := by
-      have h := (Subgroup.mem_centralizer_singleton_iff.1 hsX.2)
+      have h := (Subgroup.mem_centralizer_singleton_iff.1 hsX.2).eq
       rw [hx, ← map_mul, ← map_mul] at h
       exact hinj h
     have hfix : ∀ q ∈ Gen, s * q = q * s := by
@@ -122,7 +122,7 @@ theorem fixes_centralizer_of_mem_core (hZ : Subgroup.center G = ⊥) {p : ℕ} (
   have hinf := CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hsn
   have hcs : (MulAut.conj s : MulAut G) ∈ K := by
     refine ⟨⟨s, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, hs]
+    exact (commute_iff_eq _ _).2 (by rw [← map_mul, ← map_mul, hs])
   have hcsM : (MulAut.conj s : MulAut G) ∈ M := hKM hcs
   have hβ : MulAut.conj s * α * (MulAut.conj s)⁻¹ * α⁻¹ ∈ GLAPPrimeCoreOf p M := by
     have h1 := conj_mem_gLAPPrimeCoreOf hα hcsM
@@ -158,7 +158,7 @@ theorem uniq_of_fix_gen {S : Type} [Group S] [Finite S]
     {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (hp2 : p ≠ 2) {d : ℕ} (hd : 5 ≤ d) (Q : QuadraticForm K (Fin d → K))
     (hnd : (polarBilin Q).Nondegenerate)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (e : S ≃* matrixProjectiveDerived Q) (g : S) {s0 : matrixDerived Q} {c : K}
     (hcc : c * c = 1) (hg0 : e g = matrixProjectiveProjection Q s0)
     (hG : gEnd s0 c ^ p = 1) (hG1 : gEnd s0 c ≠ 1)
@@ -249,7 +249,7 @@ theorem innerCoreFree_of_orthModel_inner {S : Type} [Group S] [Finite S] (hS : I
     (hnab : ∃ a b : S, a * b ≠ b * a) {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (hp2 : p ≠ 2) {d : ℕ} (hd : 5 ≤ d) (Q : QuadraticForm K (Fin d → K))
     (hnd : (polarBilin Q).Nondegenerate) (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (e : S ≃* matrixProjectiveDerived Q) :
     ∀ x ∈ innerAut S, orderOf x = p →
       GLAPPrimeCoreOf p (innerAut S ⊓ Subgroup.centralizer ({x} : Set (MulAut S))) = ⊥ := by
@@ -285,7 +285,7 @@ theorem innerCoreFree_of_orthModel_inner {S : Type} [Group S] [Finite S] (hS : I
 theorem orthModel_rigid_of_image {S : Type} [Group S] [Finite S] {K : Type} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
     (hp2 : p ≠ 2) {d : ℕ} (hd : 5 ≤ d) (Q : QuadraticForm K (Fin d → K))
     (hnd : (polarBilin Q).Nondegenerate) (hQ : ∃ v, Q v ≠ 0)
-    (hab : ∃ m : ℕ, Nat.card (Abelianization (matrixIsometries Q)) = 2 ^ m)
+    (hab : ∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ m)
     (e : S ≃* matrixProjectiveDerived Q) (g : S) (hord : orderOf g = p)
     (α : MulAut S) (hαE : MulAut.congr e α ∈ matrixProjectiveImage Q)
     (hcop : (orderOf α).Coprime p) (hfix : ∀ s : S, s * g = g * s → α s = s) : α = 1 := by

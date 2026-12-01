@@ -25,7 +25,7 @@ section Unipotent
 theorem vSL_add {k : Type} [Field k] (a b : k) : vSL (a + b) = vSL a * vSL b := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem vSL_zero {k : Type} [Field k] : vSL (0 : k) = 1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
@@ -48,7 +48,7 @@ theorem uSL_mul_sl2W {k : Type} [Field k] {t : k} (ht : t ≠ 0) :
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_sl2W, coe_sl2Diag,
     Units.val_mk0, Units.val_inv_eq_inv_val]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, ht]
+  fin_cases x <;> fin_cases y <;> simp [ht]
 
 theorem natCast_char_eq_zero (h : UnitaryFieldData ℓ f K) : (ℓ : K) = 0 := by
   have := h.charP
@@ -84,7 +84,7 @@ theorem heisUMat_pow (u v : K) (n : ℕ) :
   induction n with
   | zero =>
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [heisUMat, one_apply]
+    fin_cases a <;> fin_cases b <;> simp [heisUMat]
   | succ n ih =>
     rw [pow_succ, ih, heisUMat_mul, Nat.choose_succ_succ, Nat.choose_one_right]
     congr 1
@@ -98,7 +98,7 @@ theorem heisLMat_pow (z t : K) (n : ℕ) :
   induction n with
   | zero =>
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [heisLMat, one_apply]
+    fin_cases a <;> fin_cases b <;> simp [heisLMat]
   | succ n ih =>
     rw [pow_succ, ih, heisLMat_mul, Nat.choose_succ_succ, Nat.choose_one_right]
     congr 1
@@ -116,7 +116,7 @@ theorem heisUMat_char_pow (hℓ : ℓ ≠ 2) (u v : K) : heisUMat h u v ^ ℓ = 
     rw [hm, Nat.cast_mul, natCast_char_eq_zero h, zero_mul]
   rw [heisUMat_pow, natCast_char_eq_zero h, hc]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [heisUMat, one_apply]
+  fin_cases a <;> fin_cases b <;> simp [heisUMat]
 
 theorem heisLMat_char_pow (hℓ : ℓ ≠ 2) (z t : K) : heisLMat h z t ^ ℓ = 1 := by
   have hp := h.prime
@@ -126,7 +126,7 @@ theorem heisLMat_char_pow (hℓ : ℓ ≠ 2) (z t : K) : heisLMat h z t ^ ℓ = 
     rw [hm, Nat.cast_mul, natCast_char_eq_zero h, zero_mul]
   rw [heisLMat_pow, natCast_char_eq_zero h, hc]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [heisLMat, one_apply]
+  fin_cases a <;> fin_cases b <;> simp [heisLMat]
 
 theorem gramSU_pow_eq_one {X : gramSU h (gramJ3 K)} {n : ℕ}
     (hX : ((X : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ^ n = 1) : X ^ n = 1 := by

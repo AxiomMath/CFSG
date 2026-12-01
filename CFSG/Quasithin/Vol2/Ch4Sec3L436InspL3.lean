@@ -140,7 +140,7 @@ theorem aut_eq_one_of_fixes [Finite F] [CharP F 2] (hK4 : ∃ s : Finset F, s.ca
       have h := hφ _ ht
       rw [aut_proj_zero] at h
       refine conj_eq_of_proj A hab hab (σ t) t ?_ h
-      rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe,
         coe_tv]
       rw [show (transvection a b t).map σ.toRingHom = transvection a b (σ t) from
         transvection_map σ t]
@@ -204,7 +204,7 @@ theorem aut_eq_one_of_fixes [Finite F] [CharP F 2] (hK4 : ∃ s : Finset F, s.ca
     rw [aut_proj_zero, MulAut.one_apply]
     congr 1
     apply Subtype.ext
-    rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe]
     have hgσ : (g : Matrix (Fin 3) (Fin 3) F).map σ.toRingHom = g := by
       ext i k
       simp [hσ]
@@ -223,7 +223,7 @@ theorem aut_eq_one_of_fixes [Finite F] [CharP F 2] (hK4 : ∃ s : Finset F, s.ca
       have h1 : σ (-1) = 1 := by rw [map_neg, map_one, CharTwo.neg_eq]
       have := conj_eq_of_proj A hab hab.symm (σ (-1)) 1 (x := _) ?_ h
       · rwa [h1] at this
-      · rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      · rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe,
           Matrix.SpecialLinearGroup.coe_transpose, coe_tv_inv_transpose hab]
         rw [show (transvection b a (-1 : F)).map σ.toRingHom = transvection b a (σ (-1)) from
           transvection_map σ (-1)]
@@ -303,7 +303,7 @@ theorem eq_of_autCenter_eq_one {X : Type*} [Group X] (hX : commutator X = ⊤) (
               rw [map_mul]; group
           _ = a⁻¹ * α a * b⁻¹ * α b := by rw [hb]
           _ = a⁻¹ * α a * (b⁻¹ * α b) := by group }
-  have hker : commutator X ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hX] at hker
   have h1 : f x = 1 := hker (Subgroup.mem_top x)
   have h2 : x⁻¹ * α x = 1 := congrArg Subtype.val h1

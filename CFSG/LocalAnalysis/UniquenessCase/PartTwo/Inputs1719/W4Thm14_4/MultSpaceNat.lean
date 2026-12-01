@@ -347,7 +347,7 @@ theorem exists_multSpace_decomp {W : Type} [CommGroup W] [Finite W] {K : Type} [
   have hchar : CharP K 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by norm_num) hK
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four
     (F := K) (by rw [hK]; norm_num)
   obtain ⟨a, ha⟩ := exists_sum_statedSL_two_eq_smul_one (K := K) hω
   obtain ⟨hrel, hcommL⟩ := prodAct_rel_of_iSup (StatedSL 2 K) hπ₂ 𝒮 hsup hreal hω ha

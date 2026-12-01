@@ -277,7 +277,7 @@ theorem exists_eq_of_preserves [Finite F] [CharP F 2] (hn : 3 ≤ n)
   rw [hUapp] at h
   calc ρ g e = ρ g (ρ g⁻¹ (T e)) := by rw [h]
     _ = T e := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
 
 end NatDualCoord

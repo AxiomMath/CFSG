@@ -496,8 +496,9 @@ theorem ggGraphInvInputAt_of_model
       refine ⟨Θ g, ?_, Θ.symm_apply_apply g⟩
       change (Θ g : G) ∈ ggG0 p B x L D J ⊓ Subgroup.centralizer {b}
       refine ⟨(Θ g).2, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hg
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      rw [commute_iff_eq]
       have hh := congrArg (fun x : C => Θ x) hg
       rw [map_mul, map_mul, hb'Θ] at hh
       simpa only [Subgroup.coe_mul] using Subtype.ext_iff.mp hh
@@ -514,7 +515,9 @@ theorem ggGraphInvInputAt_of_model
     intro g hg
     have hgG0 : (Θ g : G) ∈ ggG0 p B x L D J := (Θ g).2
     have hgb : (Θ g : G) ∈ Subgroup.centralizer {b} := by
-      rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
+      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      rw [commute_iff_eq]
       have hh := congrArg (fun x : C => Θ x) hg
       rw [map_mul, map_mul, hb'Θ] at hh
       simpa only [Subgroup.coe_mul] using Subtype.ext_iff.mp hh

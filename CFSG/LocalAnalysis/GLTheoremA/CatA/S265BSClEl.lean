@@ -30,7 +30,7 @@ theorem ten_dvd_finrank_of_geomSum_eq_zero {F V : Type*} [Field F] [AddCommGroup
     | zero => intro n; rfl
     | succ i ih =>
       intro n
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
       exact ih (T' n)
   have hT' : ∑ i ∈ Finset.range 11, T' ^ i = 0 := by
     refine LinearMap.ext fun n => Subtype.ext ?_
@@ -54,8 +54,8 @@ theorem fixedByEnd_eq_bot_of_commute_eleven {F V : Type*} [Field F] [Finite F] [
   have hT11 : T ^ 11 = 1 := by
     ext v
     have h := LinearEquiv.congr_fun hy v
-    rw [LinearEquiv.coe_one, id, LinearEquiv.pow_apply] at h
-    rw [hTdef, Module.End.pow_apply, Module.End.one_apply]
+    rw [FunLike.coe_one_eq_id, id, pow_apply_eq_iterate] at h
+    rw [hTdef, pow_apply_eq_iterate, one_apply_eq_self]
     exact h
   have hT1 : T - 1 ≠ 0 := fun h => hy1 (LinearEquiv.ext fun v => by
     have := LinearMap.congr_fun h v
@@ -81,7 +81,7 @@ theorem fixedByEnd_eq_bot_of_commute_eleven {F V : Type*} [Field F] [Finite F] [
   have hNT : ∀ v ∈ fixedByEnd d, T v ∈ fixedByEnd d := fun v hv => by
     rw [mem_fixedByEnd] at hv ⊢
     have h := LinearEquiv.congr_fun hdy v
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hv] at h
     exact h
   have hN10 := ten_dvd_finrank_of_geomSum_eq_zero hF (fixedByEnd d) T hNT fun v _ => hS0 v

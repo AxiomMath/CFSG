@@ -101,15 +101,15 @@ theorem sup_fixedSub_conj_utri_eq_top (ρ : Representation (ZMod 2) SL(2, F) W)
   · simp only [conjSubgroup]
     rw [mem_fixedSub_map_conj (ρ := ρ) g (utri F)]
     rw [show ρ g⁻¹ (ρ g (φ.symm v0)) = φ.symm v0 by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]]
     exact (mem_fixedSub_utri_iff hφ).2 (by rw [AddEquiv.apply_symm_apply]; exact hv0)
   · simp only [conjSubgroup]
     rw [mem_fixedSub_map_conj (ρ := ρ) g (ltri F)]
     rw [show ρ g⁻¹ (ρ g (φ.symm v1)) = φ.symm v1 by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]]
     exact (mem_fixedSub_ltri_iff hφ).2 (by rw [AddEquiv.apply_symm_apply]; exact hv1)
   · rw [← map_add, ← φ.symm.map_add, ← huv, AddEquiv.symm_apply_apply,
-      ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 end SL2
 
@@ -226,19 +226,19 @@ private theorem natCard_fixedSub_szZ (hK : Nat.card K = 2 ^ (2 * a + 1))
         invFun := fun w => ⟨ρ (suzukiWElt a K) w.1, by
           rw [mem_fixedSub_map_conj (ρ := ρ) (suzukiWElt a K) (suzukiZ0 a K)]
           have h : ρ (suzukiWElt a K)⁻¹ (ρ (suzukiWElt a K) w.1) = w.1 := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self]
           rw [h]; exact w.2⟩
         left_inv := fun w => by
           apply Subtype.ext
           show ρ (suzukiWElt a K) (ρ (suzukiWElt a K)⁻¹ w.1) = w.1
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+            one_apply_eq_self]
         right_inv := fun w => by
           apply Subtype.ext
           show ρ (suzukiWElt a K)⁻¹ (ρ (suzukiWElt a K) w.1) = w.1
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] }
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] }
   rw [h1]
   exact natCard_fixedSub_suzukiZ0 hK ρ hρ
 
@@ -379,19 +379,19 @@ theorem natCard_fixedSub_conj_szZ (hK : Nat.card K = 2 ^ (2 * a + 1))
         invFun := fun w => ⟨ρ x w.1, by
           rw [mem_fixedSub_map_conj (ρ := ρ) x (szZ a K)]
           have h : ρ x⁻¹ (ρ x w.1) = w.1 := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self]
           rw [h]; exact w.2⟩
         left_inv := fun w => by
           apply Subtype.ext
           show ρ x (ρ x⁻¹ w.1) = w.1
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+            one_apply_eq_self]
         right_inv := fun w => by
           apply Subtype.ext
           show ρ x⁻¹ (ρ x w.1) = w.1
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] }
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] }
   rw [h1]
   exact natCard_fixedSub_szZ hK ρ hρ
 
@@ -421,16 +421,16 @@ theorem sup_fixedSub_conj_szZ_eq_top (hK : Nat.card K = 2 ^ (2 * a + 1))
   · simp only [conjSubgroup]
     rw [mem_fixedSub_map_conj (ρ := ρ) g⁻¹ (szZ a K)]
     rw [show ρ (g⁻¹)⁻¹ (ρ g⁻¹ A) = A by
-      rw [inv_inv, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]]
+      rw [inv_inv, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]]
     exact hA
   · simp only [conjSubgroup]
     rw [mem_fixedSub_map_conj (ρ := ρ) g⁻¹ (suzukiZ0 a K)]
     rw [show ρ (g⁻¹)⁻¹ (ρ g⁻¹ B) = B by
-      rw [inv_inv, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]]
+      rw [inv_inv, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]]
     exact hB
   · rw [← map_add, hAB, show ρ g⁻¹ (ρ g w) = w by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]]
 
 end Sz

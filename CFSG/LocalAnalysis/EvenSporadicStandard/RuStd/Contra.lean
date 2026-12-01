@@ -363,7 +363,7 @@ theorem Config.false_of_normal (hc : Config G L z) (hF : RuFacts L) (hN : KNorma
       exact Subgroup.mem_inf.2 ⟨h1, h2⟩
     have haK : (a : G) ∈ K := Subgroup.mem_map.2 ⟨a, ha_der, rfl⟩
     have haR : (a : G) ∈ R :=
-      Subgroup.mem_inf.2 ⟨haK, mem_centralizer_singleton_iff.2 (by rw [hxa, hax])⟩
+      Subgroup.mem_inf.2 ⟨haK, mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq, hax, hxa])⟩
     have hRle : R ≤ (centralizer ({a} : Set L) ⊓ centralizer ({u} : Set L)).map L.subtype := by
       intro r hr
       obtain ⟨k, hk, rfl⟩ := (Subgroup.mem_inf.1 hr).1

@@ -55,8 +55,8 @@ theorem card_centralizer_qp_le
     exact MonoidHom.mem_ker.1 h
   have hle : Z ≤ Z' := by
     intro z hz
-    rw [hZ', Subgroup.mem_comap, hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff.1 hz)]
+    rw [hZ', Subgroup.mem_comap, hC, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hz).map beta
   have hgZ' : g ∈ Z' := by
     rw [hZ', Subgroup.mem_comap, hC, Subgroup.mem_centralizer_singleton_iff]
     have h1 := congrArg beta hg

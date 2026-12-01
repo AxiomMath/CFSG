@@ -42,7 +42,7 @@ theorem diagEquiv_apply (t : Fin 3 → GL (Fin 2) K) (v : PV K) :
     simp only [diagEquiv_apply, Pi.one_apply, Units.val_one, Matrix.one_mulVec]
     rfl
   map_mul' s t := LinearEquiv.ext fun v => by
-    simp only [diagEquiv_apply, LinearEquiv.mul_apply, Pi.mul_apply, Units.val_mul,
+    simp only [diagEquiv_apply, mul_apply_eq_comp, Pi.mul_apply, Units.val_mul,
       Matrix.mulVec_mulVec]
 
 theorem diagHom_injective : Function.Injective (diagHom (K := K)) := by
@@ -320,10 +320,10 @@ theorem card_fix_conj (z e : PV K ≃ₗ[K] PV K) :
     Nat.card {v : PV K // (z * e * z⁻¹) v = v} = Nat.card {v : PV K // e v = v} := by
   refine Nat.card_congr ⟨fun v => ⟨z.symm v.1, ?_⟩, fun v => ⟨z v.1, ?_⟩, ?_, ?_⟩
   · have h := v.2
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv] at h
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_inv] at h
     have h2 := congrArg z.symm h
     simpa using h2
-  · simp [LinearEquiv.mul_apply, LinearEquiv.coe_inv, v.2]
+  · simp [LinearEquiv.coe_inv, v.2]
   · intro v
     apply Subtype.ext
     simp

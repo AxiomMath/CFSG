@@ -34,7 +34,7 @@ theorem pow_apply_toReal_of_fix (θ : (Fin τ.rank → ℝ) →ₗ[ℝ] (Fin τ.
     (θ ^ m) (toReal β) = toReal β := by
   induction m with
   | zero => simp
-  | succ m ih => rw [pow_succ, Module.End.mul_apply, hθ, ih]
+  | succ m ih => rw [pow_succ, mul_apply_eq_comp, hθ, ih]
 
 theorem thetaOrbit_eq_singleton (θ : (Fin τ.rank → ℝ) →ₗ[ℝ] (Fin τ.rank → ℝ))
     {β : Fin τ.rank → ℤ} (hθ : θ (toReal β) = toReal β) : thetaOrbit θ β = {β} := by

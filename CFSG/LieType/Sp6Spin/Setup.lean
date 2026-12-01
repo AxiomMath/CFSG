@@ -127,7 +127,7 @@ theorem fix_of_forall (r : RootSubgroupIndex 3) {a : Fin 3 → ZMod (Nat.card K�
   · have hmem := S.A_mem r hv k
     rw [(S.X_eq_bot_iff).mpr (h k hk1 hlt)] at hmem
     exact hmem
-  · rw [heq, ← S.A_mul_card_sub r (i := 1) (by omega), Module.End.mul_apply]
+  · rw [heq, ← S.A_mul_card_sub r (i := 1) (by omega), mul_apply_eq_comp]
     have h0 : S.A r (Nat.card Kˣ - 1) v = 0 := by
       have hmem := S.A_mem r hv (Nat.card Kˣ - 1)
       rw [(S.X_eq_bot_iff).mpr (h (Nat.card Kˣ - 1) (by omega) (by omega))] at hmem

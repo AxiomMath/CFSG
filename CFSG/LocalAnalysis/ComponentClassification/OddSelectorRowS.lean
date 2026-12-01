@@ -237,7 +237,7 @@ theorem rowST_le : rowST μ Ψ ≤
   obtain ⟨c, hc⟩ := hg
   refine mem_inf.mpr ⟨conjAut_mem_inner (c := c) (Units.ext ?_), ?_⟩
   · rw [GeneralLinearGroup.val_det_apply, Units.val_pow_eq_pow_val, det_rowSPi, hc]
-  · rw [MonoidHom.comp_apply, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+  · rw [MonoidHom.comp_apply, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       rowSPi_commute_rowSU]
 
 theorem inner_inf_centralizer_rowSU :

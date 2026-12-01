@@ -17,8 +17,10 @@ open CFSG.Assembly.LowTwoRank (StatedSL StatedSU)
 
 theorem padicValNat_two_pow_cube_mul_odd {a x : ℕ} (hx : Odd x) :
     padicValNat 2 ((2 ^ a) ^ 3 * x) = 3 * a := by
-  rw [← pow_mul, padicValNat.mul (by positivity) hx.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero, mul_comm]
+  rw [Nat.padicValNat_def, ← pow_mul, Nat.multiplicity_mul (by positivity) hx.pos.ne',
+    Nat.multiplicity_pow, Nat.Prime.multiplicity_self,
+    multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat]
+  omega
 
 theorem padicValNat_card_statedSL_three {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) : padicValNat 2 (Nat.card (StatedSL 3 K)) = 3 * n := by

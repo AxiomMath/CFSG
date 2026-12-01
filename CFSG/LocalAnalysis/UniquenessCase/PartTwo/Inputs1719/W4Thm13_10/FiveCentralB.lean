@@ -18,7 +18,7 @@ theorem eq_one_of_mem_centQuot_fixV {W : Type} [CommGroup W] [Finite W]
     (hxc : x ∈ centQuot (fixV L)) : x = 1 := by
   set C := fixV L with hC
   obtain ⟨e⟩ := hL
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥L := MulEquiv.isSimpleGroup e
   have htop : commutator ↥L = ⊤ :=
     (CFSG.Fischer.commutator_eq_top_congr e).mpr
@@ -300,7 +300,7 @@ theorem commSub_le_fixV_of_isAlt_five_pair {W : Type} [CommGroup W] [Finite W]
     hKnorm.trans (le_stabSub_fixV (Y := Subgroup.normalizer (L : Set (MulAut W))) (H := L)
       (fun y hy h hl => (Subgroup.mem_set_normalizer_iff.mp hy h).mp hl))
   have hKsimple : IsSimpleGroup ↥K := by
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact MulEquiv.isSimpleGroup eK
   have hc1 : (k : MulAut W) ≠ 1 := by
     intro h

@@ -13,10 +13,10 @@ theorem outSolvable_of_isSolvable_outer {X : Type} [Group X] (h : Group.IsSolvab
     OutSolvable X := by
   obtain ⟨n, hn⟩ := h.solvable
   refine ⟨n, fun x hx => ?_⟩
-  have hmap := map_derivedSeries_eq (f := QuotientGroup.mk' (inner X))
+  have hmap := Subgroup.map_derivedSeries_eq (f := QuotientGroup.mk' (inner X))
     (QuotientGroup.mk'_surjective _) n
   have hx' : QuotientGroup.mk' (inner X) x ∈
-      (derivedSeries (MulAut X) n).map (QuotientGroup.mk' (inner X)) := ⟨x, hx, rfl⟩
+      (Subgroup.derivedSeries (MulAut X) n).map (QuotientGroup.mk' (inner X)) := ⟨x, hx, rfl⟩
   rw [hmap, hn] at hx'
   have hxi : x ∈ inner X := (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp hx')
   exact hxi

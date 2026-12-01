@@ -15,18 +15,13 @@ theorem card_modEq_fixed_three {α : Type*} [Finite α] (σ : Equiv.Perm α) (h3
   classical
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have := Fintype.ofFinite α
-  let f : Function.End α := ⇑σ
-  have hpow : ∀ k : ℕ, f ^ k = (⇑(σ ^ k) : Function.End α) := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [pow_succ, ih, pow_succ]
-      rfl
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by
-    rw [pow_one, hpow, h3]; rfl)
+  have hf3 : (⇑σ : α → α)^[3] = id := by
+    rw [Equiv.Perm.iterate_eq_pow σ 3, h3]
+    rfl
+  have h := Equiv.Perm.card_fixedPoints_modEq (f := ⇑σ) (p := 3) (n := 1) hf3
   have e : Nat.card α = Fintype.card α := Nat.card_eq_fintype_card
-  have e2 : Nat.card (Function.fixedPoints σ) = Fintype.card ↑(Function.fixedPoints f) := by
+  have e2 : Nat.card (Function.fixedPoints σ) =
+      Fintype.card (Function.fixedPoints (⇑σ : α → α)) := by
     rw [Nat.card_eq_fintype_card]
   rw [e, e2]
   exact h

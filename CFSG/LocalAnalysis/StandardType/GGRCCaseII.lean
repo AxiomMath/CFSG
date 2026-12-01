@@ -226,7 +226,7 @@ theorem ggResCaseIILargeInput_of_inputs
     have hmul : a (b w) - w = a (b w - w) + (a w - w) := by
       rw [map_sub]
       abel_nf
-    rw [LinearEquiv.mul_apply, hmul]
+    rw [mul_apply_eq_comp, hmul]
     exact Submodule.add_mem _ h3 h4
   have hinvP : ∀ a : V ≃ₗ[ZMod p] V, P a → P a⁻¹ := by
     intro a ha w
@@ -504,7 +504,7 @@ theorem ggResCaseIILargeInput_of_inputs
         rw [hcoe] at hju
         have h1 : (a⁻¹ * (d : U ≃ₗ[ZMod p] U) * a) u =
             a⁻¹ ((d : U ≃ₗ[ZMod p] U) (a u)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
         have h2 : a⁻¹ ((d : U ≃ₗ[ZMod p] U) (a u)) = u := by
           rw [← h1]; exact hju
         have h3 := congrArg (fun v => a v) h2

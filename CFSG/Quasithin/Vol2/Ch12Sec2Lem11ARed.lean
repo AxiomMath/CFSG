@@ -117,7 +117,7 @@ theorem le_centralizer_of_perm3 {T L V A : Subgroup G} (hH : Hyp1223 G T L V)
 omit [Finite G] in
 theorem pCoreOf_eq_map' (L : Subgroup G) : pCoreOf 2 L = (CFSG.pCore 2 ↥L).map L.subtype := by
   show (CFSG.Open.pCore 2 ↥L).map L.subtype = _
-  try with_reducible rfl
+  with_reducible rfl
 
 omit [Finite G] in
 theorem nonempty_autOn_equiv_of_ker {L V : Subgroup G}

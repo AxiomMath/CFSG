@@ -4,8 +4,6 @@ public import CFSG.HardMathSupport.Lang.Triality.WeylCert
 public import CFSG.HardMathSupport.Lang.Triality.OrbitCounts
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedWeyl
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Lang.Triality
@@ -28,12 +26,14 @@ variable {L : List (Fin t.tag.rank → ℤ)} {lam : Fin t.tag.rank → ℤ}
   (hL : IsOrbitList t.tag Finset.univ ∅ lam L)
 include hL
 
+omit hL in
 theorem parabolic_univ_mem (u : WeylGroup t.tag) :
     u ∈ (coxeterSystem t.tag).parabolic ((Finset.univ : Finset (Fin t.tag.rank)) :
       Set (Fin t.tag.rank)) := by
   rw [Finset.coe_univ, (coxeterSystem t.tag).parabolic_univ]
   exact Subgroup.mem_top u
 
+omit hL in
 theorem isMinimalCosetRep_empty (u : WeylGroup t.tag) :
     (coxeterSystem t.tag).IsMinimalCosetRep ((∅ : Finset (Fin t.tag.rank)) :
       Set (Fin t.tag.rank)) u :=
@@ -43,8 +43,8 @@ theorem inversionSet_inv_eq (u : WeylGroup t.tag) :
     inversionSet u⁻¹ = negRootSet t.tag (label t.tag (u • lam)) := by
   ext γ
   rw [mem_inversionSet_inv_iff (J := (Finset.univ : Finset (Fin t.tag.rank)))
-    (J' := (∅ : Finset (Fin t.tag.rank))) hL.zero hL.pos (parabolic_univ_mem hL u)
-    (isMinimalCosetRep_empty hL u) γ]
+    (J' := (∅ : Finset (Fin t.tag.rank))) hL.zero hL.pos (parabolic_univ_mem u)
+    (isMinimalCosetRep_empty u) γ]
   simp [negRootSet, pairing_eq_labelPairing]
 
 open Classical in
@@ -72,21 +72,21 @@ theorem sum_relWeylTwist_orbitsIn [Fintype (WeylGroup t.tag)] (hlam : permLattic
   refine Finset.sum_bij (fun u _ => label t.tag (u • lam)) ?_ ?_ ?_ ?_
   · intro u hu
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-    refine List.mem_toFinset.2 (List.mem_filter.2 ⟨hL.label_smul_mem (parabolic_univ_mem hL u), ?_⟩)
+    refine List.mem_toFinset.2 (List.mem_filter.2 ⟨hL.label_smul_mem (parabolic_univ_mem u), ?_⟩)
     refine decide_eq_true fun i => ?_
     have h := (mem_relWeylTwist_iff_smul t).1 hu lam
     rw [hlam] at h
     conv_lhs => rw [h]
     exact label_permLattice _ i
   · intro u hu u' hu' h
-    exact hL.eq_of_label_eq (parabolic_univ_mem hL u) (isMinimalCosetRep_empty hL u)
-      (parabolic_univ_mem hL u') (isMinimalCosetRep_empty hL u') h
+    exact hL.eq_of_label_eq (parabolic_univ_mem u) (isMinimalCosetRep_empty u)
+      (parabolic_univ_mem u') (isMinimalCosetRep_empty u') h
   · intro c hc
     obtain ⟨hcL, hcinv⟩ := List.mem_filter.1 (List.mem_toFinset.1 hc)
     obtain ⟨u, hu, hmin, rfl⟩ := hL.exists_eq_label hcL
     have hδ : weylTwist t u = u := by
-      refine hL.eq_of_label_eq (parabolic_univ_mem hL _) (isMinimalCosetRep_empty hL _)
-        (parabolic_univ_mem hL _) (isMinimalCosetRep_empty hL _) ?_
+      refine hL.eq_of_label_eq (parabolic_univ_mem _) (isMinimalCosetRep_empty _)
+        (parabolic_univ_mem _) (isMinimalCosetRep_empty _) ?_
       conv_lhs => rw [← hlam, weylTwist_smul_permLattice]
       exact label_permLattice_eq (of_decide_eq_true hcinv)
     refine ⟨u, ?_, rfl⟩
@@ -147,8 +147,11 @@ theorem orbCnt_eq_orbCntC {c : Fin TwistTag.D4.tag.rank → ℤ}
     (fun γ hγ => negRootSet_permLattice hc hγ)
   simp [negRootSet, mem_rootList]
 
+instance instFintypeWeylGroupD4WeylOrbitSum : Fintype (WeylGroup TwistTag.D4.tag) :=
+  Fintype.ofFinite _
+
 open Classical in
-theorem sum_orbitsIn_D4 [Fintype (WeylGroup TwistTag.D4.tag)] (Q : ℕ) :
+theorem sum_orbitsIn_D4 (Q : ℕ) :
     ∑ w ∈ Finset.univ.filter (· ∈ relWeylTwist TwistTag.D4),
         Q ^ orbitsIn TwistTag.D4 (inversionSet w) =
       1 + 2 * Q + 2 * Q ^ 2 + 2 * Q ^ 3 + 2 * Q ^ 4 + 2 * Q ^ 5 + Q ^ 6 := by

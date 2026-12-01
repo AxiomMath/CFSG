@@ -149,7 +149,7 @@ theorem altTwo_transport {Y K : Subgroup (MulAut W)} {n : ℕ}
       rw [ite_eq_right hodd]
     have h2 : rk Wq = 6 * n := by
       unfold rk
-      rw [← Subgroup.card_top (G := Wq), hcardWq, padicValNat.prime_pow]
+      rw [← Subgroup.card_top (G := Wq), hcardWq, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
   obtain ⟨t, htX, ht2, htrk⟩ := CFSG.Quasithin.E3.exists_involution_rkIdx_fixV_eq_mParam X heven
   let k : ↥K := r.symm ⟨t, htX⟩
@@ -201,7 +201,7 @@ theorem k_SU3NaturalModuleAltTwo_holds (h36 : W4Lem3_6) : K_SU3NaturalModuleAltT
       (fixV (autSub (autQuot K (⊥ : Subgroup W)) (I.map (QuotientGroup.mk' (⊥ : Subgroup W)))))
     rw [hC1, mul_one, hcardWq] at hc
     unfold rk
-    rw [hc, padicValNat.prime_pow]
+    rw [hc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hI6 : rk ↥I = 6 * n := hrkI ▸ hrk6
   have he6 : rk ↥(commV K) ≤ 6 * n + 6 := by
     rw [hrkK, hrk6] at hmn

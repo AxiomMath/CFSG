@@ -228,7 +228,7 @@ theorem perfect_hom_eq (φ₁ φ₂ : V.H →* V.H) (h : ∀ x, (φ₁ x)⁻¹ *
           _ = _ := by group }
   have hker : χ.ker = ⊤ := by
     rw [eq_top_iff, ← V.perf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker χ
+    exact Group.Abelianization.commutator_le_ker χ
   refine MonoidHom.ext fun x => ?_
   have h1 : χ x = 1 := MonoidHom.mem_ker.mp (by rw [hker]; trivial)
   exact inv_mul_eq_one.mp (congrArg Subtype.val h1)

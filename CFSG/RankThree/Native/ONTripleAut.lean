@@ -292,7 +292,7 @@ theorem map_C_x0 (φ : GM ≃* GM) (hx0 : φ (xG 0) = xG 0) :
     ∀ c ∈ centralizer {xG 0}, φ c ∈ centralizer {xG 0} := by
   intro c hc
   rw [mem_centralizer_singleton_iff] at hc ⊢
-  rw [← hx0, ← map_mul, hc, map_mul]
+  simpa only [hx0] using hc.map φ
 
 theorem map_K0 (φ : GM ≃* GM) (hx0 : φ (xG 0) = xG 0) (hz : φ zG = zG) :
     ∀ k ∈ K0G, φ k ∈ K0G := by

@@ -131,8 +131,8 @@ theorem false_of_four {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup
     intro w hw
     have hU' : U ≤ centralizer ({ι (c g)} : Set A) := by
       refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)
-      · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcx]
-      · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcy]
+      · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcx]
+      · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcy]
     exact Subgroup.mem_centralizer_singleton_iff.1 (hU' hw)
   obtain ⟨r, hr, hr5, hrdvd⟩ := exists_prime_five_le_dvd_card_sl2 hodd h5
   have : Fact r.Prime := ⟨hr⟩

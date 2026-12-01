@@ -22,7 +22,7 @@ theorem exists_surjective_zmod_of_ne_top {Q : Type*} [Group Q] [Finite Q] (hQ : 
     refine lt_of_le_of_ne hn ?_
     rintro rfl
     exact hR ((Subgroup.card_eq_iff_eq_top R).mp (hRn.trans hm.symm))
-  obtain ⟨K, hK, hRK⟩ := Sylow.exists_subgroup_card_pow_prime_le (G := Q) p (n := n) (m := m - 1)
+  obtain ⟨K, hK, hRK⟩ := Sylow.exists_subgroup_card_pow_prime_ge (G := Q) p (n := n) (m := m - 1)
     (hm ▸ pow_dvd_pow p (Nat.sub_le m 1)) R hRn (by omega)
   have hindex : K.index = p := by
     have h := K.card_mul_index

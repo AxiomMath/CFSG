@@ -45,5 +45,5 @@ theorem fixed_range {F : Type*} [Field F] {A : Type*} [Group A] [Fintype A]
   rintro _ ⟨e, rfl⟩ a
   simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearMap.sum_apply]
   rw [map_sum]
-  simp only [← Module.End.mul_apply, ← map_mul]
+  simp only [← mul_apply_eq_comp, ← map_mul]
   exact Equiv.sum_comp (Equiv.mulLeft a) (fun b => ρ b (e : V))

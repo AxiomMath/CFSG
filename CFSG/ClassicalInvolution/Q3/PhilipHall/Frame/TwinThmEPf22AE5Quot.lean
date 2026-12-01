@@ -89,7 +89,7 @@ theorem oddNormal_le_ker_psiY [Finite Yt] (hgen : pSpan Λ = ⊤) (I : AEIdent �
     rw [hy, permQ_mkQ]
     rfl
   have : (N.map ρ').Normal := Subgroup.Normal.map inferInstance ρ' hρ'surj
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases Subgroup.Normal.eq_bot_or_eq_top (N.map ρ') with hbot | htop
   · intro n hn
     have h1 : ρ' n = 1 := by
@@ -235,8 +235,9 @@ theorem inj_map_mk (hΛ : HypOmegaGen Λ)
     exact M.zpow_mem hxdM a
   have hPLM : P ≤ L ⊓ M := le_inf hP.1 hPM
   have hdvd : 8 ∣ Nat.card ↥(L ⊓ M) := hP8 ▸ Subgroup.card_dvd_of_le hPLM
-  have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(L ⊓ M)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (by simpa using hdvd)
+  have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(L ⊓ M)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp (by simpa using hdvd)
   have h4 := (hΛ.omega4 L hL M hM hLM).1
   omega
 

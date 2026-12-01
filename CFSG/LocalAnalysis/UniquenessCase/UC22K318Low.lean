@@ -96,7 +96,7 @@ theorem classification_of_dim_three
     have eP : P ≃* alternatingGroup (Fin 5) := (MulEquiv.subgroupCongr hHP.symm).trans e
     obtain ⟨e₅⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
       (ZMod 5) (Or.inr (Nat.card_zmod 5))
-    obtain ⟨eR⟩ := hbot ((MulEquiv.isSimpleGroup_congr eP).2 inferInstance)
+    obtain ⟨eR⟩ := hbot ((MulEquiv.isSimpleGroup_congr eP).2 (alternatingGroup.isSimpleGroup (by simp)))
     exact Or.inl ⟨5, by norm_num, by norm_num, Or.inr (Or.inl rfl), Or.inl ⟨by decide,
       statedClassicalModel_psl_two le_rfl ((eR.trans eP).trans (e₅.symm.trans
         (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 (ZMod 5)).symm))⟩⟩

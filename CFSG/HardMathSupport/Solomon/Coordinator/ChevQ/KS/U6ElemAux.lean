@@ -314,7 +314,7 @@ theorem three_dvd_eigenDim {K : Type*} [Field K] {n : ℕ} (g₁ g₂ g₃ : GL 
       hg12
     simp only [Units.val_mul, ← Matrix.mulVec_mulVec] at h1
     rw [hscal] at h1
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, ha, hb, Submodule.coe_smul]
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, ha, hb, Submodule.coe_smul]
     exact h1
   have hinj : ∀ (h : GL (Fin n) K) (hh : ∀ w ∈ W, (h : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W),
       LinearMap.det ((Matrix.toLin' (h : Matrix (Fin n) (Fin n) K)).restrict hh) ≠ 0 := by

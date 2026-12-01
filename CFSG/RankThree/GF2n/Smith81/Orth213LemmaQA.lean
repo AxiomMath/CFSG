@@ -190,7 +190,7 @@ theorem AA_odd [Finite V] {ux wx uy wy : V} (hux : Q ux = 0) (hwx : Q wx = 0)
   have hz : (eichler Q ux wx * eichler Q uy wy) v + v ∈ W' := by
     have h : (eichler Q ux wx * eichler Q uy wy) v + v =
         eN Q uy wy v + eN Q ux wx v + eN Q ux wx (eN Q uy wy v) := by
-      rw [LinearEquiv.mul_apply, eichler_eq_add_eN huy hwy huwy, eichler_eq_add_eN hux hwx huwx,
+      rw [mul_apply_eq_comp, eichler_eq_add_eN huy hwy huwy, eichler_eq_add_eN hux hwx huwx,
         map_add]
       have h1 := add_self_eq_zero_mod K v
       linear_combination (norm := module) h1
@@ -238,8 +238,8 @@ theorem pow_prod_apply (A B : V ≃ₗ[K] V) (X Y : (V × V) ≃ₗ[K] (V × V))
   induction k generalizing p with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ' (X * Y), LinearEquiv.mul_apply, ih]
-    simp only [LinearEquiv.mul_apply, hX, hY, pow_succ' (A * B)]
+    rw [pow_succ' (X * Y), mul_apply_eq_comp, ih]
+    simp only [mul_apply_eq_comp, hX, hY, pow_succ' (A * B)]
 
 end Prod
 

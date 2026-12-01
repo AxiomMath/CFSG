@@ -88,7 +88,7 @@ theorem commute_of_comm_central {Γ : Type} [Group Γ] {K : Subgroup Γ} (hq : I
               group
           _ = (y⁻¹ * φ y * z⁻¹) * φ z := by rw [hc]
           _ = (y⁻¹ * φ y) * (z⁻¹ * φ z) := by group }
-  have hker : commutator ↥K ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator ↥K ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hq.1.commutator_eq_top] at hker
   intro k hk
   have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp (hker (Subgroup.mem_top ⟨k, hk⟩)))

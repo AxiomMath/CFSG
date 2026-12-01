@@ -18,7 +18,7 @@ theorem center_le_commutator_of_isPerfect {K : Type} [Group K] [Finite K] [Group
     have hc : z ^ k * g₀ = g₀ * z ^ k :=
       ((Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz k)) g₀).symm
     rw [mul_assoc, hc, ← mul_assoc, inv_mul_cancel, one_mul]
-  let ϕ : (T : Subgroup K) →* Abelianization (T : Subgroup K) := Abelianization.of
+  let ϕ : (T : Subgroup K) →* Group.Abelianization (T : Subgroup K) := Group.Abelianization.of
   have h1 := MonoidHom.transfer_eq_pow ϕ z hkey
   have h2 : MonoidHom.transfer ϕ z = 1 := by
     have hle : commutator K ≤ (MonoidHom.transfer ϕ).ker := by
@@ -31,7 +31,7 @@ theorem center_le_commutator_of_isPerfect {K : Type} [Group K] [Finite K] [Group
   rw [h2] at h1
   have hmem : (⟨z ^ (T : Subgroup K).index, MonoidHom.transfer_eq_pow_aux z hkey⟩ :
       (T : Subgroup K)) ∈ commutator (T : Subgroup K) := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact h1.symm
   have hmem' : z ^ (T : Subgroup K).index ∈ ⁅(T : Subgroup K), (T : Subgroup K)⁆ := by
     rw [← Subgroup.map_subtype_commutator]

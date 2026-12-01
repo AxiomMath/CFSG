@@ -68,7 +68,7 @@ theorem central_eq_one_of_commutator_eq [Finite H] (P : Subgroup H) [P.Normal]
     (hcomm : ⁅P, (⊤ : Subgroup H)⁆ = P) (z : H) (hz : z ∈ P)
     (hzc : ∀ h : H, h * z = z * h) : z = 1 := by
   classical
-  have htc : ∀ x ∈ P, t * x * t⁻¹ ∈ P := fun x hx => Normal.conj_mem inferInstance x hx t
+  have htc : ∀ x ∈ P, t * x * t⁻¹ ∈ P := fun x hx => Normal.conj_mem x hx t
   have hmem : ∀ x ∈ P, x⁻¹ * (t * x * t⁻¹) ∈ P :=
     fun x hx => P.mul_mem (P.inv_mem hx) (htc x hx)
   let f : P →* P := MonoidHom.mk'
@@ -102,7 +102,7 @@ theorem central_eq_one_of_commutator_eq [Finite H] (P : Subgroup H) [P.Normal]
   have hA_mul : ∀ g h : H, (∀ x ∈ P, x⁻¹ * (g * x * g⁻¹) ∈ I) →
       (∀ x ∈ P, x⁻¹ * (h * x * h⁻¹) ∈ I) → ∀ x ∈ P, x⁻¹ * (g * h * x * (g * h)⁻¹) ∈ I := by
     intro g h hg hh x hx
-    have hw : h * x * h⁻¹ ∈ P := Normal.conj_mem inferInstance x hx h
+    have hw : h * x * h⁻¹ ∈ P := Normal.conj_mem x hx h
     have e : x⁻¹ * (g * h * x * (g * h)⁻¹)
         = (x⁻¹ * (h * x * h⁻¹)) * ((h * x * h⁻¹)⁻¹ * (g * (h * x * h⁻¹) * g⁻¹)) := by
       group

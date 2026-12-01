@@ -51,7 +51,7 @@ theorem exists_mem_T_smul_fix (hσ : ∀ c, σ (σ c) = c) {n : ℕ} {a a' : Fin
     simp only [herm_add_right, herm_smul_right, ha, hsa, hσs]
     match_scalars
     all_goals field_simp
-    all_goals ring
+    ring
   · have h1 : tv hσ ha' hc • v = v := by
       rw [tv_smul, ha'v, mul_zero, zero_smul, add_zero]
     rw [mul_smul, h1, tv_smul, hav, mul_zero, zero_smul, add_zero]

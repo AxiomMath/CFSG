@@ -73,11 +73,11 @@ theorem exists_irr_section_card {G : Type} [Group G] (hG : Group.IsPerfect G) :
         simpa [hσ₁] using this
       have hdiff : ∀ g x, ρ g x - x ∈ J := fun g x => by
         have := congrArg (fun f : GLV (M ⧸ J) => f (Submodule.Quotient.mk x)) (h2 g)
-        simp only [hσ₂, LinearEquiv.coe_one, id_eq] at this
+        simp only [hσ₂, FunLike.coe_one_eq_id, id_eq] at this
         exact (Submodule.Quotient.eq J).1 this
       have hcomm : ∀ a b : G, ρ a * ρ b = ρ b * ρ a := fun a b => by
         ext x
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         obtain ⟨u, hu, huJ⟩ : ∃ u, ρ b x = x + u ∧ u ∈ J := ⟨ρ b x - x, by abel, hdiff b x⟩
         obtain ⟨v, hv, hvJ⟩ : ∃ v, ρ a x = x + v ∧ v ∈ J := ⟨ρ a x - x, by abel, hdiff a x⟩
         rw [hu, hv, map_add, map_add, hfix a u huJ, hfix b v hvJ, hu, hv]

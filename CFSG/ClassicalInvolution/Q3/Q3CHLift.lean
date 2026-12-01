@@ -100,8 +100,9 @@ theorem normal_layerOf {w : X} {Lb : Subgroup (X ⧸ classicalInvolutionOddCore 
   have hkc : QuotientGroup.mk' (classicalInvolutionOddCore X) k ∈ Subgroup.centralizer
       ({QuotientGroup.mk' (classicalInvolutionOddCore X) w} :
         Set (X ⧸ classicalInvolutionOddCore X)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hk]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hk).map
+        (QuotientGroup.mk' (classicalInvolutionOddCore X)))
   have := hLn _ hkc _ hh.2
   simpa [map_mul, map_inv] using this
 

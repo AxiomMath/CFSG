@@ -126,8 +126,8 @@ theorem exists_conjTr_mul_mul_eq_one_of_isUnitaryInvolution (hσ : IsUnitaryInvo
   obtain ⟨b, -, hb⟩ := exists_herm_orthonormal hσ hG hdet
   have hP : conjTr σ (of b)ᵀ * G * (of b)ᵀ = 1 := by
     ext i j
-    rw [one_apply, ← hb i j]
-    simp only [conjTr, mul_apply, transpose_apply, map_apply, of_apply, herm, mulVec, dotProduct,
+    rw [Matrix.one_apply, ← hb i j]
+    simp only [conjTr, Matrix.mul_apply, transpose_apply, map_apply, of_apply, herm, mulVec, dotProduct,
       Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring

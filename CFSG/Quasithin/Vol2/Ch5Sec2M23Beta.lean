@@ -18,7 +18,7 @@ theorem exists_m23_apply4
     ⟨b, hb⟩
   refine ⟨g, fun i => ?_⟩
   have := congrArg (fun f : Fin 4 ↪ Fin 23 => f i) hg
-  simp only [Function.Embedding.smul_apply] at this
+  simp only [smul_apply] at this
   exact this
 
 theorem le_sup_Lbar_IxBar :

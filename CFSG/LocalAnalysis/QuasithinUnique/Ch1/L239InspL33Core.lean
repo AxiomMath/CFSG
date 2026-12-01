@@ -82,7 +82,7 @@ def Cs : Subgroup S3 := Subgroup.centralizer ({u0} : Set S3)
 
 theorem mem_Cs {x : S3} : x ∈ Cs ↔ nmul (rn x) nt0 = nmul nt0 (rn x) := by
   unfold Cs
-  rw [Subgroup.mem_centralizer_singleton_iff, ← rn_inj.eq_iff, rn_mul, rn_mul, rn_u0]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← rn_inj.eq_iff, rn_mul, rn_mul, rn_u0]
 
 theorem T16_le_Cs : T16 ≤ Cs := by
   intro x hx

@@ -56,7 +56,7 @@ private theorem exists_normal_le_card_lt {R : Subgroup G} (hR : IsPGroup p R)
       exact orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hxp))
     rw [hn] at h1
     exact (Nat.pow_dvd_pow_iff_le_right hp.out.one_lt).1 (by simpa using h1)
-  obtain ⟨K', hK'c, hHK'⟩ := Sylow.exists_subgroup_card_pow_prime_le p (m := k - 1)
+  obtain ⟨K', hK'c, hHK'⟩ := Sylow.exists_subgroup_card_pow_prime_ge p (m := k - 1)
     (by rw [hk]; exact Nat.pow_dvd_pow p (Nat.sub_le k 1)) H hn (by omega)
   have hidx : K'.index = p := by
     have h1 := Subgroup.card_mul_index K'

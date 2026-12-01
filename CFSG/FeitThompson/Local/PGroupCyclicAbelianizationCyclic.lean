@@ -38,7 +38,7 @@ theorem isCyclic_of_natCard_eq_prime_pow_of_isCyclic_quotient_commutator
   exact isCyclic_iff_exists_zpowers_eq_top.2 ⟨x, frattini_nongenerating hsup⟩
 
 theorem isCyclic_of_natCard_eq_prime_pow_of_isCyclic_abelianization
-    (hp : p.Prime) (hP : Nat.card P = p ^ a) [hc : IsCyclic (Abelianization P)] : IsCyclic P :=
+    (hp : p.Prime) (hP : Nat.card P = p ^ a) [hc : IsCyclic (Group.Abelianization P)] : IsCyclic P :=
   have : IsCyclic (P ⧸ commutator P) := hc
   isCyclic_of_natCard_eq_prime_pow_of_isCyclic_quotient_commutator hp hP
 

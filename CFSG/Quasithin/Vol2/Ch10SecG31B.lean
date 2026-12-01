@@ -135,7 +135,7 @@ theorem not_mem_C_add (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈ Δ
     convert hφ using 1
     ext w
     show φ (LinearEquiv.transvection hψy (LinearEquiv.transvection hψy w)) = φ w
-    rw [← LinearEquiv.mul_apply, transvection_mul_self]
+    rw [← mul_apply_eq_comp, transvection_mul_self]
     rfl
   intro hmemC
   have h1 := mem_C.1 hmemC _ hmem
@@ -234,7 +234,7 @@ theorem forall_mem_of_closed (hH : Hyp G Δ F) (hgen : G ≤ Subgroup.closure (g
     | one => exact ⟨fun u hu => hu, fun u hu => by simpa using hu⟩
     | mul a b _ _ ha hb =>
       exact ⟨fun u hu => ha.1 _ (hb.1 u hu), fun u hu => by
-        rw [mul_inv_rev, LinearEquiv.mul_apply]
+        rw [mul_inv_rev, mul_apply_eq_comp]
         exact hb.2 _ (ha.2 u hu)⟩
     | inv a _ ha => exact ⟨ha.2, fun u hu => by rw [inv_inv]; exact ha.1 u hu⟩
   obtain ⟨u, hu⟩ := hne

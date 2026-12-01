@@ -53,7 +53,7 @@ theorem exists_pow_mem_of_sup_eq_top {G : Type} [Group G] {N T : Subgroup G} [N.
     | zero => exact ⟨1, N.one_mem, by simp⟩
     | succ m ih =>
       obtain ⟨n', hn', e⟩ := ih
-      refine ⟨n' * (t ^ m * n * (t ^ m)⁻¹), N.mul_mem hn' (Subgroup.Normal.conj_mem inferInstance n hn _), ?_⟩
+      refine ⟨n' * (t ^ m * n * (t ^ m)⁻¹), N.mul_mem hn' (Subgroup.Normal.conj_mem n hn _), ?_⟩
       rw [pow_succ, e]
       group
   obtain ⟨n', hn', e⟩ := key (2 ^ a)

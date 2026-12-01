@@ -191,7 +191,7 @@ theorem commute_of_commutator_mem_center {L : Subgroup Q} (hLp : Group.IsPerfect
           _ = (b * x * (b : Q)⁻¹ * x⁻¹) * ((a : Q) * x * (a : Q)⁻¹ * x⁻¹) := by group
           _ = ((a : Q) * x * (a : Q)⁻¹ * x⁻¹) * (b * x * (b : Q)⁻¹ * x⁻¹) := hc }
   have hker : φ.ker = ⊤ := by
-    have h1 : commutator ↥L ≤ φ.ker := Abelianization.commutator_subset_ker φ
+    have h1 : commutator ↥L ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact top_unique h1
   intro l hl

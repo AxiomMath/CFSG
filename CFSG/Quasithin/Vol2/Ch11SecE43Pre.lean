@@ -16,7 +16,8 @@ theorem normalizer_zpowers_eq_centralizer {z : G} (hz : z ^ 2 = 1) :
   refine le_antisymm (fun g hg => ?_) (centralizer_le_normalizer_zpowers z)
   rw [Subgroup.mem_centralizer_singleton_iff]
   by_cases hz1 : z = 1
-  · rw [hz1, mul_one, one_mul]
+  · rw [hz1]
+    exact Commute.one_right g
   have h1 : g * z * g⁻¹ ∈ Subgroup.zpowers z :=
     (Subgroup.mem_normalizer_iff.mp hg z).mp (Subgroup.mem_zpowers z)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1

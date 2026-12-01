@@ -180,7 +180,7 @@ theorem e6SplitCoreCent_holds : E6SplitCoreCent := by
           rw [ggLin_apply_ofMul, hfixAut]
         rw [e6Split_ggLin_ggConjAut_commutator hS d i y hκN hchar] at h1
         rw [hvcoord] at h1
-        rwa [mul_assoc, LinearEquiv.mul_apply] at h1
+        rwa [mul_assoc, mul_apply_eq_comp] at h1
       exact ExcRaw.root_eq_zero_of_reflection_fix ExcRaw.adjIndep_one hij hadj hfixV
     · have hshort : ExcRaw.tabFix1.getD i.val false = false := by
         cases h : ExcRaw.tabFix1.getD i.val false <;> simp_all

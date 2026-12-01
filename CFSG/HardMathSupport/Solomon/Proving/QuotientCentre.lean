@@ -20,9 +20,9 @@ theorem mk_commute_iff_commutator_mem (Z : Subgroup H) [Z.Normal] (g h : H) :
   rw [key]
   constructor
   · intro hk
-    exact Subgroup.Normal.conj_mem inferInstance _ (Z.inv_mem hk) _
+    exact (inferInstance : Z.Normal).conj_mem _ (Z.inv_mem hk) _
   · intro hy
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ hy (g * h)⁻¹
+    have h1 := (inferInstance : Z.Normal).conj_mem _ hy (g * h)⁻¹
     have e : (g * h)⁻¹ * ((g * h) * ((g * h)⁻¹ * (h * g))⁻¹ * (g * h)⁻¹) * ((g * h)⁻¹)⁻¹
         = ((g * h)⁻¹ * (h * g))⁻¹ := by
       group

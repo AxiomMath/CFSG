@@ -26,7 +26,7 @@ theorem invariant_of_alternating {ρ : Perm (Fin 6) →* (V ≃ₗ[ZMod 2] V)} {
       rfl
     have e : σ = (σ * t) * t := by rw [mul_assoc, ht2, mul_one]
     have := hA _ h1 _ (htU v hv)
-    rwa [← LinearEquiv.mul_apply, ← map_mul, ← e] at this
+    rwa [← mul_apply_eq_comp, ← map_mul, ← e] at this
 
 theorem false_of_alt_six_module [Module.Finite (ZMod 2) V]
     (hV : finrank (ZMod 2) V = 8) (ρ : Perm (Fin 6) →* (V ≃ₗ[ZMod 2] V)) {t : Perm (Fin 6)}
@@ -44,7 +44,7 @@ theorem false_of_alt_six_module [Module.Finite (ZMod 2) V]
     rw [sign_mul, sign_mul, ha, hts]
     rfl
   have hρtt : ∀ v, ρ t (ρ t v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ht2, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, ht2, map_one]
     rfl
   by_cases hirrA : ∀ U : Submodule (ZMod 2) V,
       (∀ a ∈ alternatingGroup (Fin 6), ∀ v ∈ U, ρ a v ∈ U) → U = ⊥ ∨ U = ⊤

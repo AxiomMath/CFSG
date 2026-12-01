@@ -53,7 +53,7 @@ theorem map_inSubgroup_pCore_centralizer_le (f : H →* K) (hf : Function.Surjec
   · rintro _ ⟨y, hy, rfl⟩
     have hyc := SteinbergBY.inSubgroup_pCore_le 2 _ hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
-    rw [← map_mul, ← map_mul, hyc]
+    exact hyc.map f
   · intro k hk
     obtain ⟨y, rfl⟩ := hf k
     rw [Subgroup.mem_centralizer_singleton_iff] at hk

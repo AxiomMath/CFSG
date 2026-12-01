@@ -76,7 +76,7 @@ theorem sp6ToSL6_statedSpMap (σ : F →+* F) (g : StatedSp 3 F) :
     sp6ToSL6 (statedSpMap σ 3 g) = SpecialLinearGroup.map σ (sp6ToSL6 g) := by
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, coe_sp6ToSL6, coe_sp6ToSL6, mat_apply, mat_apply,
-    coe_statedSpMap, coe_map_GL, RingHom.mapMatrix_apply, Matrix.coe_reindexAlgEquiv,
+    coe_statedSpMap, coe_map_GL, Matrix.coe_reindexAlgEquiv,
     Matrix.reindex_apply, Matrix.reindex_apply, Matrix.submatrix_map]
 
 end SL6
@@ -145,11 +145,11 @@ theorem sp6ToSL_submatrix_blockSwapJ [CharP F 2] :
         Matrix (Fin 6) (Fin 6) F).submatrix sp6ToSLIdx sp6ToSLIdx = fromBlocks 0 1 (-1) 0 := by
   ext a b
   rcases a with i | i <;> rcases b with j | j <;>
-    simp only [submatrix_apply, sp6ToSLIdx_inl, sp6ToSLIdx_inr,
-      CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ, of_apply, fromBlocks_apply₁₁,
+    fin_cases i <;> fin_cases j <;>
+    simp [submatrix_apply, sp6ToSLIdx_inl, sp6ToSLIdx_inr,
+      CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ, fromBlocks_apply₁₁,
       fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply,
-      CharTwo.neg_eq, one_apply, Fin.val_castAdd, Fin.val_natAdd, Fin.ext_iff] <;>
-    have := i.isLt <;> have := j.isLt <;> split_ifs <;> first | rfl | omega
+      CharTwo.neg_eq]
 
 theorem sp6ToSL_submatrix_gram_mul [CharP F 2] (G : Matrix (Fin 6) (Fin 6) F) :
     (Gᵀ * CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.blockSwapJ 6 3 * G).submatrix
@@ -323,7 +323,7 @@ theorem sp6ToSLBlock_map (σ : F →+* F) (g : SpecialLinearGroup (Fin 6) F) :
     sp6ToSLBlock (SpecialLinearGroup.map σ g) = SpecialLinearGroup.map σ (sp6ToSLBlock g) := by
   apply Subtype.ext
   rw [coe_sp6ToSLBlock, SpecialLinearGroup.map_apply_coe, SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, coe_sp6ToSLBlock, sp6ToSLBlockMat_map]
+    coe_sp6ToSLBlock, sp6ToSLBlockMat_map]
 
 theorem sp6ToSL7_statedSpMap (σ : F →+* F) (g : StatedSp 3 F) :
     sp6ToSL7 (statedSpMap σ 3 g) = SpecialLinearGroup.map σ (sp6ToSL7 g) := by
@@ -374,12 +374,12 @@ theorem sp6ToSL_gram7_six : gram7 F 6 6 = 1 := by
 
 theorem sp6ToSL_gram7_mul_apply (M : Matrix (Fin 7) (Fin 7) F) (k j : Fin 7) :
     (gram7 F * M) k j = M (sp6ToSLSwap7 k) j := by
-  rw [mul_apply, Fin.sum_univ_seven]
+  rw [Matrix.mul_apply, Fin.sum_univ_seven]
   fin_cases k <;> simp [gram7, sp6ToSLSwap7]
 
 theorem sp6ToSL_quad7 [CharP F 2] (M : Matrix (Fin 7) (Fin 7) F) (j : Fin 7) :
     (Mᵀ * gram7 F * M) j j = M 6 j ^ 2 := by
-  rw [Matrix.mul_assoc, mul_apply, Fin.sum_univ_seven]
+  rw [Matrix.mul_assoc, Matrix.mul_apply, Fin.sum_univ_seven]
   simp only [transpose_apply, sp6ToSL_gram7_mul_apply]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   show M 0 j * M 3 j + M 1 j * M 4 j + M 2 j * M 5 j + M 3 j * M 0 j + M 4 j * M 1 j +

@@ -85,7 +85,7 @@ theorem sec35_iii (hKL : FF79KL35b) (hG : IsSimpleGroup G) (hna : ∃ x y : G, x
   have hQodd : Odd (Nat.card (Opp 3 (CenS U))) := sec34_odd_opp hs h hU
   have : (pPrimeCore 3 ↥(CenS U)).Normal := pPrimeCore_normal
   have hsimp : IsSimpleGroup ↥(Lay (J ⊓ Cen a)) := by
-    have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact e1.isSimpleGroup
   have hKeven : Even (Nat.card (Lay (J ⊓ Cen a))) := by
     rw [Nat.card_congr e1.toEquiv, nat_card_alternatingGroup]

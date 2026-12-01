@@ -35,7 +35,7 @@ private theorem decRun_cons (M : ℕ) (ch : Char) (cs : List Char) (ph i j acc :
         (Nat.beq ph 1) := by
   unfold decRun
   simp only [strictB_eq_th]
-  try rfl
+  rfl
 
 private theorem row256_eq (M r : ℕ) : row256 M r = (M >>> (256 * r)) % 2 ^ 256 := by
   unfold row256

@@ -27,14 +27,14 @@ theorem exists_twist_of_fpf {X : Type} [Group X] [Finite X] {J K E A : Subgroup 
       Subgroup.zpowers σ ⊔ E ≤ Subgroup.normalizer (V : Set X) ∧
       ¬ ⁅V, Subgroup.zpowers σ ⊔ E⁆ ≤ K := by
   have hzσ : z * σ = σ * z := Subgroup.mem_centralizer_singleton_iff.mp (hEC hz)
-  have hσz : σ ∈ Subgroup.centralizer ({σ * z} : Set X) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, hzσ]
+  have hzσ' : Commute z σ := hzσ
+  have hσz : σ ∈ Subgroup.centralizer ({σ * z} : Set X) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.refl σ).mul_right hzσ'.symm)
   have hEz : E ≤ Subgroup.centralizer ({σ * z} : Set X) := by
     intro e he
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 : e * σ = σ * e := Subgroup.mem_centralizer_singleton_iff.mp (hEC he)
-    have h2 : e * z = z * e := congrArg Subtype.val (hEc.is_comm.comm ⟨e, he⟩ ⟨z, hz⟩)
-    rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
+    have h1 : Commute e σ := Subgroup.mem_centralizer_singleton_iff.mp (hEC he)
+    have h2 : Commute e z := congrArg Subtype.val (hEc.is_comm.comm ⟨e, he⟩ ⟨z, hz⟩)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (h1.mul_right h2)
   have hHC : Subgroup.zpowers σ ⊔ E ≤ Subgroup.centralizer ({σ * z} : Set X) :=
     sup_le (Subgroup.zpowers_le.mpr hσz) hEz
   set V : Subgroup X := A ⊓ Subgroup.centralizer ({σ * z} : Set X) with hV
@@ -50,16 +50,18 @@ theorem exists_twist_of_fpf {X : Type} [Group X] [Finite X] {J K E A : Subgroup 
     have hw : ⁅u, z⁆ ∈ K := hle (Subgroup.commutator_mem_commutator huV (Subgroup.mem_sup_right hz))
     have hwσ : ⁅u, z⁆ * σ = σ * ⁅u, z⁆ := Subgroup.mem_centralizer_singleton_iff.mp (hKC hw)
     have hzC : z ∈ Subgroup.centralizer ({σ * z} : Set X) := hEz hz
-    have hwσz : ⁅u, z⁆ * (σ * z) = (σ * z) * ⁅u, z⁆ := by
-      rw [← Subgroup.mem_centralizer_singleton_iff, commutatorElement_def]
+    have hmem : ⁅u, z⁆ ∈ Subgroup.centralizer ({σ * z} : Set X) := by
+      rw [commutatorElement_def]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ huV.2 hzC)
         (Subgroup.inv_mem _ huV.2)) (Subgroup.inv_mem _ hzC)
+    have hwσz : Commute ⁅u, z⁆ (σ * z) :=
+      Subgroup.mem_centralizer_singleton_iff.mp hmem
     have hwz : ⁅u, z⁆ * z = z * ⁅u, z⁆ := by
       have e1 : ⁅u, z⁆ * σ⁻¹ = σ⁻¹ * ⁅u, z⁆ := by
         rw [mul_inv_eq_iff_eq_mul, mul_assoc, hwσ, inv_mul_cancel_left]
       calc ⁅u, z⁆ * z = ⁅u, z⁆ * σ⁻¹ * (σ * z) := by group
         _ = σ⁻¹ * (⁅u, z⁆ * (σ * z)) := by rw [e1]; group
-        _ = z * ⁅u, z⁆ := by rw [hwσz]; group
+        _ = z * ⁅u, z⁆ := by rw [hwσz.eq]; group
     have hwA : ⁅u, z⁆ ∈ A := by
       rw [commutatorElement_def, mul_assoc, mul_assoc]
       refine A.mul_mem huA ?_

@@ -150,7 +150,7 @@ theorem commOK_gA0_of_commute {x : StatedSp 3 (ZMod 2)} (hx : ∀ a ∈ A0, x * 
   cs.map fun c => yword (conjWord c x)
 
 theorem map_code_orbElems {x : List ℕ} {cs : List (List ℕ)} (hx : ∀ i ∈ x, i < 12)
-    (hcs : ∀ c ∈ cs, ∀ i ∈ c, i < 12) : (orbElems x cs).map code = orbCodes x cs := by
+    (hcs : ∀ c ∈ cs, ∀ i ∈ c, i < 12) : (orbElems x cs).map Yamaki.code = orbCodes x cs := by
   simp only [orbElems, orbCodes, List.map_map]
   exact List.map_congr_left fun c hc => code_yword (lt_of_mem_conjWord (hcs c hc) hx)
 

@@ -19,7 +19,8 @@ theorem simple_of_perfect (G : Type*) [Group G] [IsSimpleGroup G] [Group.IsPerfe
     let : IsMulCommutative G := isMulCommutative_iff.mpr (by
       intro left right
       exact not_ne_iff.mp (fun hne => hcommutes ⟨left, right, hne⟩))
-    have hsubsingleton : Subsingleton G := inferInstance
+    have hsubsingleton : Subsingleton G :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     exact not_subsingleton G hsubsingleton
   have hcenter := Helpers.center_eq_bot G hnonab
   refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
@@ -72,6 +73,7 @@ theorem perfect_le_center_eq_bot {G : Type*} [Group G] (subgroup : Subgroup G)
     subgroup = ⊥ := by
   let : IsMulCommutative subgroup := isMulCommutative_iff.mpr fun left right =>
     Subtype.ext ((Subgroup.mem_center_iff.mp (hcentral left.property)) right).symm
+  have : Subsingleton subgroup := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact subgroup.eq_bot_of_subsingleton
 
 theorem perfect_subnormal_eq_bot_or_eq_top {G : Type*} [Group G]

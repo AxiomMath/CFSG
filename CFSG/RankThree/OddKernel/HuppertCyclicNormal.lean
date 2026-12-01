@@ -13,7 +13,7 @@ theorem commutator_le_of_isCyclic_quotient {P : Type*} [Group P] (C : Subgroup P
   have hcomm : IsMulCommutative (P ⧸ C) := by
     let _ := IsCyclic.commGroup (α := P ⧸ C)
     infer_instance
-  have h := Abelianization.commutator_subset_ker (QuotientGroup.mk' C)
+  have h := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' C)
   rwa [QuotientGroup.ker_mk'] at h
 
 theorem huppert_small_prime_torsion_cyclic_normal_structure {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)

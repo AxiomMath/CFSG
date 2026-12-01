@@ -112,10 +112,9 @@ theorem e6LineFactor_inf_coord_ne_one
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨_, hu⟩
-      apply hι
-      simpa only [map_mul] using hu
+      exact Commute.of_map hι hu
     · intro hu
-      exact ⟨⟨u, rfl⟩, by simpa only [map_mul] using congrArg ι hu⟩
+      exact ⟨⟨u, rfl⟩, hu.map ι⟩
   have hJpre : (J.map ι).comap ι = J :=
     Subgroup.comap_map_eq_self_of_injective hι J
   have hle : (J.map ι).comap ι ≤

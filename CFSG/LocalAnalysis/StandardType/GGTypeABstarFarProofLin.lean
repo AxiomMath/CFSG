@@ -93,7 +93,7 @@ private theorem bfLin_comm_eq_of_same_line (hp2 : p ≠ 2) {v : V} (hv0 : v ≠ 
   ext w
   have hcomm : T₁ (T₂ w) = T₂ (T₁ w) := by
     have h := congrArg (fun T : V ≃ₗ[ZMod p] V => T w) hc
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hL : T₁ (T₂ w) = w - (g₁ w - g₂ w) • v := by
     rw [hT₂, hT₁]
     simp only [map_sub, map_smul, hg₁]
@@ -126,7 +126,7 @@ theorem IsLinRefl.comm_fix (hp2 : p ≠ 2) {T₁ T₂ : V ≃ₗ[ZMod p] V} (h�
   have h2 := zmod_two_ne_zero hp2
   have hT₁v : T₁ (T₂ v) = -(T₂ v) := by
     have h := congrArg (fun T : V ≃ₗ[ZMod p] V => T v) hc
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [hv, map_neg] at h
     exact h
   obtain ⟨c, hcdef⟩ := h₁.anti_eq_smul hp2 hv0 hv hT₁v

@@ -416,7 +416,7 @@ theorem card_inf_centralizer_eq_length (hps : ∀ p ∈ ps, p < n) (h : enumChec
       permOfArr n t ∈ (centralizer {permOfArr n a} : Set (Equiv.Perm (Fin n))) := by
     intro t ht
     rw [commN_iff (rep_of_validA ha) (rep_of_validA (validA_of_mem_eltsK hps h ht)),
-      SetLike.mem_coe, mem_centralizer_singleton_iff, eq_comm]
+      SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq, eq_comm]
   rw [length_filter_eq_ncard hps h hPS, ← coe_inf, ← Nat.card_coe_set_eq]
   rfl
 

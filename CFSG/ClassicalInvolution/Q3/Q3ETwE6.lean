@@ -29,7 +29,7 @@ theorem tw6_derived (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) (h3 : 3 < p ^ e)
     {x : ModGL TwistTag.E6.tag k} (hxR : x ∈ R) (hx2 : x ^ 2 = 1)
     {J : Subgroup (ModGL TwistTag.E6.tag k)}
     (hJs : IsSubnormal J (⁅R, R⁆ ⊓ Subgroup.centralizer {x}))
-    (hsolv : Group.IsSolvable J) (hodd : IsOddGenerated J) : derivedSeries ↥J 2 = ⊥ := by
+    (hsolv : Group.IsSolvable J) (hodd : IsOddGenerated J) : Subgroup.derivedSeries ↥J 2 = ⊥ := by
   classical
   have hxR' := hxR
   rw [hR] at hxR'

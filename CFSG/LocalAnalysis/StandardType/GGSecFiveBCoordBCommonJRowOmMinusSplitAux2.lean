@@ -509,6 +509,7 @@ private theorem omMinus_split_exists_idempotent
               (⟨b₀, hb₀⟩ : ↥(StatedOmega ⇑Φ)) * eΩ.symm g := by
             have := congrArg eΩ.symm hg''
             simpa [map_mul, hb', eΩ.symm_apply_apply] using this
+          refine (commute_iff_eq _ _).mpr ?_
           simpa using congrArg Subtype.val h3
         simpa [omegaCentralizerSubgroup] using h2
       · exact eΩ.apply_symm_apply g

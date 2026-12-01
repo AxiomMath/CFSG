@@ -35,8 +35,8 @@ theorem centralizer_fMc_eq :
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact mul_mem (mul_mem (inv_mem (wordLin_mem_Gmat _)) hyG)
         (by simpa using wordLin_mem_Gmat omegaWord)
-    · rw [Subgroup.mem_centralizer_singleton_iff, commute_fMc_iff]
-      have hyc' := Subgroup.mem_centralizer_singleton_iff.1 hyc
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_fMc_iff]
+      have hyc' := (commute_iff_eq _ _).1 (Subgroup.mem_centralizer_singleton_iff.1 hyc)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       simpa [mul_assoc] using hyc'
 
@@ -63,7 +63,7 @@ theorem fM_mem_centralizer_fMc
     {h : MonsterY443Derived} (hh : h ∈ y443H) :
     ((fM h : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) ∈
       Gmat ⊓ Subgroup.centralizer {((fM y443C : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB)} := by
-  refine Subgroup.mem_inf.2 ⟨(fM h).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+  refine Subgroup.mem_inf.2 ⟨(fM h).2, Subgroup.mem_centralizer_singleton_iff.2 ((commute_iff_eq _ _).2 ?_)⟩
   have := congrArg (fun m => ((fM m : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB)) (y443C_comm_H hh)
   simpa using this
 

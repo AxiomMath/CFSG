@@ -24,7 +24,8 @@ theorem centralSquareFour_of_involution_centralizer {Q : Type} [Group Q] [Finite
       (by omega)
     obtain ⟨A, -, hA, -⟩ := exists_isKleinFour_mem hr' (mem_top b) hb2
     refine ⟨A, hA, fun a _ => ?_⟩
-    rw [mem_centralizer_singleton_iff, mul_one, one_mul]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.one_right a
   · have hx2 : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hx) hx1
     obtain ⟨A, -, hA, hxA⟩ := exists_isKleinFour_mem hr' (mem_top x) hx2
     refine ⟨A, hA, fun a ha => ?_⟩

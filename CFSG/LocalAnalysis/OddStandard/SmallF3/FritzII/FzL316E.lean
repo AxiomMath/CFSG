@@ -128,8 +128,9 @@ theorem fzl_coprime_decomp {Q : Subgroup G} {rho : G} (hQ2 : IsPGroup 2 Q) (hrho
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1)
-      (by simpa using hf3)
+    have hf3' : (f : ↑S → ↑S)^[3] = id :=
+      (hom_coe_pow (fun g : Function.End ↑S => g) rfl (fun g h => rfl) f 3).symm.trans hf3
+    have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) hf3'
     have hzero : Fintype.card (Function.fixedPoints f) = 0 := by simp [h]
     rw [Nat.ModEq, hzero, Nat.zero_mod] at hmod
     exact hnot3 (Nat.dvd_of_mod_eq_zero hmod)
@@ -147,6 +148,7 @@ theorem fzl_coprime_decomp {Q : Subgroup G} {rho : G} (hQ2 : IsPGroup 2 Q) (hrho
     rw [he]
     exact P.inv_mem hxP
 
+set_option linter.unusedVariables false in
 theorem fzl_cent_of_normal_two_group {R Z : Subgroup G} {rho : G} (hR2 : IsPGroup 2 R)
     (hrho3 : rho ^ 3 = 1) (hRr : ∀ r ∈ R, rho * r * rho⁻¹ ∈ R)
     (_hZc : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z) (hZR : ∀ r ∈ R, ∀ z ∈ Z, r * z * r⁻¹ ∈ Z)

@@ -122,18 +122,18 @@ theorem cls_conj (k : ℕ) {R X : Matrix (Fin 7) (Fin 7) (ZMod 5)} (hR : IsUnit 
   exact h.2.2
 
 theorem cls_of_isConj
-    [LySeed] (k : ℕ) {t h : lyH} (hc : IsConj t h)
-    (ht : cls k (restr7 (t : J))) : cls k (restr7 (h : J)) := by
+    (hseed : LySeed) (k : ℕ) {t h : lyH hseed} (hc : IsConj t h)
+    (ht : cls k (restr7 hseed (t : J hseed))) : cls k (restr7 hseed (h : J hseed)) := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-  have hcS := lyH_le_stabU c.2
-  have htS := lyH_le_stabU t.2
-  have e : restr7 ((c * t * c⁻¹ : lyH) : J) = restr7 (c : J) * restr7 (t : J) * (restr7 (c : J))⁻¹ := by
+  have hcS := lyH_le_stabU hseed c.2
+  have htS := lyH_le_stabU hseed t.2
+  have e : restr7 hseed ((c * t * c⁻¹ : lyH hseed) : J hseed) = restr7 hseed (c : J hseed) * restr7 hseed (t : J hseed) * (restr7 hseed (c : J hseed))⁻¹ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [restr7_mul (stabU.mul_mem hcS htS) (stabU.inv_mem hcS), restr7_mul hcS htS,
-      restr7_inv hcS]
+    rw [restr7_mul hseed ((stabU hseed).mul_mem hcS htS) ((stabU hseed).inv_mem hcS), restr7_mul hseed hcS htS,
+      restr7_inv hseed hcS]
   rw [e]
   refine cls_conj k ?_ ht
-  have e1 : restr7 (c : J) * restr7 (c : J)⁻¹ = 1 := restr7_mul_inv hcS
+  have e1 : restr7 hseed (c : J hseed) * restr7 hseed (c : J hseed)⁻¹ = 1 := restr7_mul_inv hseed hcS
   exact Matrix.isUnit_det_of_right_inverse e1
 
 theorem fm_kron2 {X Y K A B : ℕ} (hK : ∀ i j k l : Fin 7,
@@ -194,25 +194,25 @@ theorem hMaps_sound {KS : List ℕ} {m : ℕ} {ws : List (List ℕ)}
   rwa [Nat.zero_add] at this
 
 theorem enum_tree
-    [LySeed] {KX PT SG : ℕ → ℕ} {KS : List ℕ} {m n nl : ℕ}
-    {ws : List (List ℕ)} (K : Subgroup lyH)
+    (hseed : LySeed) {KX PT SG : ℕ → ℕ} {KS : List ℕ} {m n nl : ℕ}
+    {ws : List (List ℕ)} (K : Subgroup (lyH hseed))
     (hws : ∀ k < ws.length, (∀ l ∈ ws.getD k [], l < 4) ∧
-      (⟨wordJ (ws.getD k []), wordJ_mem _⟩ : lyH) ∈ K)
+      (⟨wordJ hseed (ws.getD k []), wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
     (hmaps : CFSG.KD.LyOm.hMaps KS m ws = true) (hroot : getRec KX 539 0 = CFSG.KD.LyOm.SC.ONE)
     (hnl : n ≤ 64 * nl) (hleaf : ∀ b < nl, sLeaf CFSG.KD.LyOm.SC KX PT KS m n b = true)
     (hsg : ∀ k < n, getRec SG 20 k < n)
     (hsort : ∀ k, k + 1 < n → getRec KX 539 (getRec SG 20 k) < getRec KX 539 (getRec SG 20 (k + 1))) :
-    (∀ i < n, LCanon 11 7 7 (getRec KX 539 i) ∧ ∃ k ∈ K, smM (getRec KX 539 i) = restr7 (k : J)) ∧
+    (∀ i < n, LCanon 11 7 7 (getRec KX 539 i) ∧ ∃ k ∈ K, smM (getRec KX 539 i) = restr7 hseed (k : J hseed)) ∧
       (∀ i < n, ∀ j < n, smM (getRec KX 539 i) = smM (getRec KX 539 j) → i = j) := by
   obtain ⟨hm, hkr⟩ := hMaps_sound hmaps
   have eGR : CFSG.KD.LyOm.GR2 = CFSG.KD.LyY.GR := rfl
   have hKs : ∀ s < m, LCanon 11 49 49 (pickL KS s) ∧ ∀ X Y : ℕ,
       vec49 Y = Matrix.vecMul (vec49 X) (kM (pickL KS s)) →
-      (fm Y).M = (fm X).M * restr7 (wordJ (ws.getD s [])) := by
+      (fm Y).M = (fm X).M * restr7 hseed (wordJ hseed (ws.getD s [])) := by
     intro s hs
     rw [hm] at hs
     obtain ⟨cK, eK⟩ := kronOK_sound (hkr s hs)
-    obtain ⟨-, eQ⟩ := restr7_wordJ (hws s hs).1
+    obtain ⟨-, eQ⟩ := restr7_wordJ hseed (hws s hs).1
     refine ⟨cK, fun X Y hXY => ?_⟩
     rw [fm_kron2 eK hXY, smM_one, Matrix.transpose_one, Matrix.one_mul, eGR, eQ]
   have hnode : ∀ i < n, 0 < i → _ := fun i hi hi0 =>
@@ -232,23 +232,23 @@ theorem enum_tree
           exact fun j hj => ih j hj (by omega))
         rw [e64] at this
         exact this.1
-  have hmem : ∀ i < n, ∃ k ∈ K, (fm (getRec KX 539 i)).M = restr7 (k : J) := by
+  have hmem : ∀ i < n, ∃ k ∈ K, (fm (getRec KX 539 i)).M = restr7 hseed (k : J hseed) := by
     intro i
     induction i using Nat.strong_induction_on with
     | _ i ih =>
       intro hi
       rcases Nat.eq_zero_or_pos i with rfl | hpos
       · refine ⟨1, K.one_mem, ?_⟩
-        rw [hroot, fm_smM, smM_one, Subgroup.coe_one, restr7_one]
+        rw [hroot, fm_smM, smM_one, Subgroup.coe_one, restr7_one hseed]
       · have h := hnode i hi hpos
         rw [e64] at h
         obtain ⟨hp, hl, hv⟩ := h
         obtain ⟨-, e⟩ := hv (fun j hj => hcan j (by omega))
         obtain ⟨k, hk, ek⟩ := ih _ hp (by omega)
         have hs := (hws _ (by rw [← hm]; exact hl)).2
-        refine ⟨k * ⟨_, wordJ_mem _⟩, K.mul_mem hk hs, ?_⟩
+        refine ⟨k * ⟨_, wordJ_mem hseed _⟩, K.mul_mem hk hs, ?_⟩
         rw [(hKs _ hl).2 _ _ e, ek, Subgroup.coe_mul,
-          restr7_mul (lyH_le_stabU k.2) (lyH_le_stabU (wordJ_mem _))]
+          restr7_mul hseed (lyH_le_stabU hseed k.2) (lyH_le_stabU hseed (wordJ_mem hseed _))]
   refine ⟨fun i hi => ⟨canon_sq (hcan i hi), ?_⟩, fun i hi j hj e => ?_⟩
   · obtain ⟨k, hk, ek⟩ := hmem i hi
     exact ⟨k, hk, by rw [← fm_smM, ek]⟩
@@ -256,13 +256,13 @@ theorem enum_tree
     exact smM_inj (canon_sq (hcan i hi)) (canon_sq (hcan j hj)) e
 
 theorem enum_count
-    [LySeed] {n : ℕ} (K : Subgroup lyH) (key : ℕ → ℕ)
-    (hmem : ∀ i < n, ∃ k ∈ K, smM (key i) = restr7 (k : J))
+    (hseed : LySeed) {n : ℕ} (K : Subgroup (lyH hseed)) (key : ℕ → ℕ)
+    (hmem : ∀ i < n, ∃ k ∈ K, smM (key i) = restr7 hseed (k : J hseed))
     (hinj : ∀ i < n, ∀ j < n, smM (key i) = smM (key j) → i = j)
     (hK : Nat.card K ≤ n) (P : Matrix (Fin 7) (Fin 7) (ZMod 5) → Prop) :
-    Nat.card {h : lyH // h ∈ K ∧ P (restr7 (h : J))} =
+    Nat.card {h : lyH hseed // h ∈ K ∧ P (restr7 hseed (h : J hseed))} =
       Nat.card {i : Fin n // P (smM (key i.val))} := by
-  have hc : ∀ i : Fin n, ∃ k : K, smM (key i.val) = restr7 ((k : lyH) : J) := fun i => by
+  have hc : ∀ i : Fin n, ∃ k : K, smM (key i.val) = restr7 hseed ((k : lyH hseed) : J hseed) := fun i => by
     obtain ⟨k, hk, e⟩ := hmem i.val i.2
     exact ⟨⟨k, hk⟩, e⟩
   choose f hf using hc
@@ -273,12 +273,12 @@ theorem enum_count
     rw [Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin]
     exact hK
   have hb : Function.Bijective f := hfi.bijective_of_nat_card_le hK'
-  have e1 : {i : Fin n // P (smM (key i.val))} ≃ {k : K // P (restr7 ((k : lyH) : J))} :=
+  have e1 : {i : Fin n // P (smM (key i.val))} ≃ {k : K // P (restr7 hseed ((k : lyH hseed) : J hseed))} :=
     Equiv.subtypeEquiv (Equiv.ofBijective f hb) fun i => by
-      change P (smM (key i.val)) ↔ P (restr7 ((f i : lyH) : J))
+      change P (smM (key i.val)) ↔ P (restr7 hseed ((f i : lyH hseed) : J hseed))
       rw [hf]
-  have e2 : {k : K // P (restr7 ((k : lyH) : J))} ≃ {h : lyH // h ∈ K ∧ P (restr7 (h : J))} :=
-    Equiv.subtypeSubtypeEquivSubtypeInter (fun h : lyH => h ∈ K) (fun h : lyH => P (restr7 (h : J)))
+  have e2 : {k : K // P (restr7 hseed ((k : lyH hseed) : J hseed))} ≃ {h : lyH hseed // h ∈ K ∧ P (restr7 hseed (h : J hseed))} :=
+    Equiv.subtypeSubtypeEquivSubtypeInter (fun h : lyH hseed => h ∈ K) (fun h : lyH hseed => P (restr7 hseed (h : J hseed)))
   exact (Nat.card_congr (e1.trans e2)).symm
 
 theorem card_fin_filter {n : ℕ} (P : ℕ → Prop) [DecidablePred P] :
@@ -341,13 +341,13 @@ theorem wh_lt : (∀ l ∈ CFSG.KD.LyOm.WH2_0, l < 4) ∧ (∀ l ∈ CFSG.KD.LyO
     (∀ l ∈ CFSG.KD.LyOm.WH4_3, l < 4) := by decide +kernel
 
 theorem h2_counts
-    [LySeed] (K : Subgroup lyH)
-    (h0 : (⟨wordJ CFSG.KD.LyOm.WH2_0, wordJ_mem _⟩ : lyH) ∈ K)
-    (h1 : (⟨wordJ CFSG.KD.LyOm.WH2_1, wordJ_mem _⟩ : lyH) ∈ K) (hK : Nat.card K ≤ 6048) :
-    Nat.card {h : lyH // h ∈ K ∧ cls 0 (restr7 (h : J))} = 63 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 1 (restr7 (h : J))} = 672 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 2 (restr7 (h : J))} = 0 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 3 (restr7 (h : J))} = 0 := by
+    (hseed : LySeed) (K : Subgroup (lyH hseed))
+    (h0 : (⟨wordJ hseed CFSG.KD.LyOm.WH2_0, wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
+    (h1 : (⟨wordJ hseed CFSG.KD.LyOm.WH2_1, wordJ_mem hseed _⟩ : lyH hseed) ∈ K) (hK : Nat.card K ≤ 6048) :
+    Nat.card {h : lyH hseed // h ∈ K ∧ cls 0 (restr7 hseed (h : J hseed))} = 63 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 1 (restr7 hseed (h : J hseed))} = 672 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 2 (restr7 hseed (h : J hseed))} = 0 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 3 (restr7 hseed (h : J hseed))} = 0 := by
   obtain ⟨l0, l1, -⟩ := wh_lt
   have hb := CFSG.KD.LyOm.h2
   generalize hr0 : getRec CFSG.KD.LyH2.KX 539 0 = r0 at hb
@@ -362,7 +362,7 @@ theorem h2_counts
   have hn := CFSG.KD.LyH2.n_eq
   have hnl : CFSG.KD.LyH2.n ≤ 64 * CFSG.KD.LyH2.nl := by rw [hn, CFSG.KD.LyH2.nl_eq]; norm_num
   have hn' : CFSG.KD.LyH2.n ≤ 6048 := hn.le
-  obtain ⟨hA, hB⟩ := enum_tree (KX := CFSG.KD.LyH2.KX) (PT := CFSG.KD.LyH2.PT)
+  obtain ⟨hA, hB⟩ := enum_tree hseed (KX := CFSG.KD.LyH2.KX) (PT := CFSG.KD.LyH2.PT)
     (SG := CFSG.KD.LyH2.SG) (KS := CFSG.KD.LyH2.KS) (m := CFSG.KD.LyH2.m) (n := CFSG.KD.LyH2.n)
     (nl := CFSG.KD.LyH2.nl) (ws := [CFSG.KD.LyOm.WH2_0, CFSG.KD.LyOm.WH2_1]) K
     (fun k hk => by
@@ -395,7 +395,7 @@ theorem h2_counts
     (fun b hb => CFSG.KD.LyH2.countsOK b (by rw [CFSG.KD.LyH2.nl_eq] at hb; change b < 95; exact hb))
   have hT : sCountSum CFSG.KD.LyH2.CT CFSG.KD.LyH2.nl = 44040255 := beq_eq CFSG.KD.LyH2.h2cs
   rw [hT] at hc
-  have hcnt := fun P => enum_count (n := CFSG.KD.LyH2.n) K (getRec CFSG.KD.LyH2.KX 539)
+  have hcnt := fun P => enum_count hseed (n := CFSG.KD.LyH2.n) K (getRec CFSG.KD.LyH2.KX 539)
     (fun i hi => (hA i hi).2) hB (by omega) P
   have b0 := Finite.card_subtype_le (fun i : Fin CFSG.KD.LyH2.n =>
     cls 0 (smM (getRec CFSG.KD.LyH2.KX 539 i.val)))
@@ -410,14 +410,14 @@ theorem h2_counts
   omega
 
 theorem h3_counts
-    [LySeed] (K : Subgroup lyH)
-    (h0 : (⟨wordJ CFSG.KD.LyOm.WH3_0, wordJ_mem _⟩ : lyH) ∈ K)
-    (h1 : (⟨wordJ CFSG.KD.LyOm.WH3_1, wordJ_mem _⟩ : lyH) ∈ K)
-    (h2 : (⟨wordJ CFSG.KD.LyOm.WH3_2, wordJ_mem _⟩ : lyH) ∈ K) (hK : Nat.card K ≤ 2880) :
-    Nat.card {h : lyH // h ∈ K ∧ cls 0 (restr7 (h : J))} = 211 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 1 (restr7 (h : J))} = 168 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 2 (restr7 (h : J))} = 0 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 3 (restr7 (h : J))} = 0 := by
+    (hseed : LySeed) (K : Subgroup (lyH hseed))
+    (h0 : (⟨wordJ hseed CFSG.KD.LyOm.WH3_0, wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
+    (h1 : (⟨wordJ hseed CFSG.KD.LyOm.WH3_1, wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
+    (h2 : (⟨wordJ hseed CFSG.KD.LyOm.WH3_2, wordJ_mem hseed _⟩ : lyH hseed) ∈ K) (hK : Nat.card K ≤ 2880) :
+    Nat.card {h : lyH hseed // h ∈ K ∧ cls 0 (restr7 hseed (h : J hseed))} = 211 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 1 (restr7 hseed (h : J hseed))} = 168 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 2 (restr7 hseed (h : J hseed))} = 0 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 3 (restr7 hseed (h : J hseed))} = 0 := by
   obtain ⟨-, -, l0, l1, l2, -⟩ := wh_lt
   have hb := CFSG.KD.LyOm.h3
   generalize hr0 : getRec CFSG.KD.LyH3.KX 539 0 = r0 at hb
@@ -431,7 +431,7 @@ theorem h3_counts
   have hroot : getRec CFSG.KD.LyH3.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact beq_eq hr
   have hn := CFSG.KD.LyH3.n_eq
   have hnl : CFSG.KD.LyH3.n ≤ 64 * CFSG.KD.LyH3.nl := by rw [hn, CFSG.KD.LyH3.nl_eq]
-  obtain ⟨hA, hB⟩ := enum_tree (KX := CFSG.KD.LyH3.KX) (PT := CFSG.KD.LyH3.PT)
+  obtain ⟨hA, hB⟩ := enum_tree hseed (KX := CFSG.KD.LyH3.KX) (PT := CFSG.KD.LyH3.PT)
     (SG := CFSG.KD.LyH3.SG) (KS := CFSG.KD.LyH3.KS) (m := CFSG.KD.LyH3.m) (n := CFSG.KD.LyH3.n)
     (nl := CFSG.KD.LyH3.nl) (ws := [CFSG.KD.LyOm.WH3_0, CFSG.KD.LyOm.WH3_1, CFSG.KD.LyOm.WH3_2]) K
     (fun k hk => by
@@ -459,7 +459,7 @@ theorem h3_counts
     (fun b hb => CFSG.KD.LyH3.countsOK b (by rw [CFSG.KD.LyH3.nl_eq] at hb; change b < 45; exact hb))
   have hT : sCountSum CFSG.KD.LyH3.CT CFSG.KD.LyH3.nl = 11010259 := beq_eq CFSG.KD.LyH3.h3cs
   rw [hT] at hc
-  have hcnt := fun P => enum_count (n := CFSG.KD.LyH3.n) K (getRec CFSG.KD.LyH3.KX 539)
+  have hcnt := fun P => enum_count hseed (n := CFSG.KD.LyH3.n) K (getRec CFSG.KD.LyH3.KX 539)
     (fun i hi => (hA i hi).2) hB (by omega) P
   have b0 := Finite.card_subtype_le (fun i : Fin CFSG.KD.LyH3.n =>
     cls 0 (smM (getRec CFSG.KD.LyH3.KX 539 i.val)))
@@ -474,15 +474,15 @@ theorem h3_counts
   omega
 
 theorem h4_counts
-    [LySeed] (K : Subgroup lyH)
-    (h0 : (⟨wordJ CFSG.KD.LyOm.WH4_0, wordJ_mem _⟩ : lyH) ∈ K)
-    (h1 : (⟨wordJ CFSG.KD.LyOm.WH4_1, wordJ_mem _⟩ : lyH) ∈ K)
-    (h2 : (⟨wordJ CFSG.KD.LyOm.WH4_2, wordJ_mem _⟩ : lyH) ∈ K)
-    (h3 : (⟨wordJ CFSG.KD.LyOm.WH4_3, wordJ_mem _⟩ : lyH) ∈ K) (hK : Nat.card K ≤ 1008) :
-    Nat.card {h : lyH // h ∈ K ∧ cls 0 (restr7 (h : J))} = 105 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 1 (restr7 (h : J))} = 168 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 2 (restr7 (h : J))} = 0 ∧
-      Nat.card {h : lyH // h ∈ K ∧ cls 3 (restr7 (h : J))} = 0 := by
+    (hseed : LySeed) (K : Subgroup (lyH hseed))
+    (h0 : (⟨wordJ hseed CFSG.KD.LyOm.WH4_0, wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
+    (h1 : (⟨wordJ hseed CFSG.KD.LyOm.WH4_1, wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
+    (h2 : (⟨wordJ hseed CFSG.KD.LyOm.WH4_2, wordJ_mem hseed _⟩ : lyH hseed) ∈ K)
+    (h3 : (⟨wordJ hseed CFSG.KD.LyOm.WH4_3, wordJ_mem hseed _⟩ : lyH hseed) ∈ K) (hK : Nat.card K ≤ 1008) :
+    Nat.card {h : lyH hseed // h ∈ K ∧ cls 0 (restr7 hseed (h : J hseed))} = 105 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 1 (restr7 hseed (h : J hseed))} = 168 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 2 (restr7 hseed (h : J hseed))} = 0 ∧
+      Nat.card {h : lyH hseed // h ∈ K ∧ cls 3 (restr7 hseed (h : J hseed))} = 0 := by
   obtain ⟨-, -, -, -, -, l0, l1, l2, l3⟩ := wh_lt
   have hb := CFSG.KD.LyOm.h4
   generalize hr0 : getRec CFSG.KD.LyH4.KX 539 0 = r0 at hb
@@ -496,8 +496,8 @@ theorem h4_counts
   subst hone
   have hroot : getRec CFSG.KD.LyH4.KX 539 0 = CFSG.KD.LyOm.SC.ONE := by rw [hr0]; exact beq_eq hr
   have hn := CFSG.KD.LyH4.n_eq
-  have hnl : CFSG.KD.LyH4.n ≤ 64 * CFSG.KD.LyH4.nl := by rw [hn, CFSG.KD.LyH4.nl_eq]; try norm_num
-  obtain ⟨hA, hB⟩ := enum_tree (KX := CFSG.KD.LyH4.KX) (PT := CFSG.KD.LyH4.PT)
+  have hnl : CFSG.KD.LyH4.n ≤ 64 * CFSG.KD.LyH4.nl := by rw [hn, CFSG.KD.LyH4.nl_eq]; norm_num
+  obtain ⟨hA, hB⟩ := enum_tree hseed (KX := CFSG.KD.LyH4.KX) (PT := CFSG.KD.LyH4.PT)
     (SG := CFSG.KD.LyH4.SG) (KS := CFSG.KD.LyH4.KS) (m := CFSG.KD.LyH4.m) (n := CFSG.KD.LyH4.n)
     (nl := CFSG.KD.LyH4.nl)
     (ws := [CFSG.KD.LyOm.WH4_0, CFSG.KD.LyOm.WH4_1, CFSG.KD.LyOm.WH4_2, CFSG.KD.LyOm.WH4_3]) K
@@ -527,7 +527,7 @@ theorem h4_counts
     (fun b hb => CFSG.KD.LyH4.countsOK b (by rw [CFSG.KD.LyH4.nl_eq] at hb; change b < 16; exact hb))
   have hT : sCountSum CFSG.KD.LyH4.CT CFSG.KD.LyH4.nl = 11010153 := beq_eq CFSG.KD.LyH4.h4cs
   rw [hT] at hc
-  have hcnt := fun P => enum_count (n := CFSG.KD.LyH4.n) K (getRec CFSG.KD.LyH4.KX 539)
+  have hcnt := fun P => enum_count hseed (n := CFSG.KD.LyH4.n) K (getRec CFSG.KD.LyH4.KX 539)
     (fun i hi => (hA i hi).2) hB (by omega) P
   have b0 := Finite.card_subtype_le (fun i : Fin CFSG.KD.LyH4.n =>
     cls 0 (smM (getRec CFSG.KD.LyH4.KX 539 i.val)))

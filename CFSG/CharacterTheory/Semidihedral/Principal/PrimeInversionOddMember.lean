@@ -115,7 +115,7 @@ theorem prime_inversion_family_odd_member_of_real_odd_principal
       refine hmemα (ψ i) (hψne i hi).1 (hreal (ψ i) (hψB i hi)) ?_
       have h := hdegZ i hi
       rw [← h] at hD
-      exact Int.odd_coe_nat _ |>.mp hD
+      exact Int.odd_natCast _ |>.mp hD
     set T := (Finset.Icc 1 r).image ψ with hT
     have hTsub : T ⊆ {α₁, α₂, α₃} := by
       intro x hx
@@ -148,7 +148,7 @@ theorem prime_inversion_family_odd_member_of_real_odd_principal
     have hδodd : Odd δ := by rcases hδ with rfl | rfl <;> decide
     have h := heven.sub_odd hδodd
     rw [add_sub_cancel_right] at h
-    exact Int.odd_coe_nat _ |>.mp h
+    exact Int.odd_natCast _ |>.mp h
   have hχα := hmemα χ hχp (hreal χ hχB) hFodd
   have hF1 : 1 < Module.finrank ℂ (basis.representation χ).vector := by
     rcases hχα with h | h | h <;> rw [h] <;> assumption
@@ -158,7 +158,7 @@ theorem prime_inversion_family_odd_member_of_real_odd_principal
   refine ⟨h, ?_, ?_⟩
   · have := hpos
     omega
-  · rw [← Int.even_coe_nat, h]
+  · rw [← Int.even_natCast, h]
     exact heven
 
 end Core

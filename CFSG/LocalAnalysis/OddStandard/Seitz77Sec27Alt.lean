@@ -94,13 +94,15 @@ private lemma two_mul_card_inf_alternatingGroup (n : ℕ) (C : Subgroup (Equiv.P
   exact h1
 
 private lemma le_padicValNat_two_of_dvd {d k : ℕ} (hd : d ≠ 0) (h : 2 ^ k ∣ d) :
-    k ≤ padicValNat 2 d :=
-  (padicValNat_dvd_iff_le hd).mp h
+    k ≤ padicValNat 2 d := by
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hd).mp h
 
 private lemma padicValNat_two_lt_of_not_dvd {d k : ℕ} (hd : d ≠ 0) (h : ¬ 2 ^ k ∣ d) :
     padicValNat 2 d < k := by
   by_contra hk
-  exact h ((padicValNat_dvd_iff_le hd).mpr (not_lt.mp hk))
+  rw [Nat.padicValNat_def] at hk
+  exact h ((multiplicity_dvd_iff_le hd).mpr (not_lt.mp hk))
 
 private lemma finite_check_top (n a : ℕ) (hn : 7 ≤ n) (hn' : n ≤ 10) (ha : 1 ≤ a)
     (h2a : 2 * a ≤ n) :
@@ -190,7 +192,7 @@ theorem notAlt : NotAlt := by
       · rintro ⟨g, hg, rfl⟩
         have hg' : g * t = t * g := mem_centralizer_singleton_iff.1 hg
         refine ⟨mem_centralizer_singleton_iff.2 ?_, ⟨g, rfl⟩⟩
-        rw [← map_mul, ← map_mul, hg']
+        rw [commute_iff_eq, ← map_mul, ← map_mul, hg']
       · rintro ⟨hσ, g, rfl⟩
         refine ⟨g, mem_centralizer_singleton_iff.2 ?_, rfl⟩
         have hσ' : ψ g * ψ t = ψ t * ψ g := mem_centralizer_singleton_iff.1 hσ

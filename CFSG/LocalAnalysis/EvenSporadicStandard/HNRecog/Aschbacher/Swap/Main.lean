@@ -40,7 +40,7 @@ private lemma isometry_conj {B : LinearMap.BilinForm (ZMod 2) V}
     (hbB : ∀ x y, B (b x) (b y) = B x y) (h : A5 × A5) :
     ∀ x y, B ((σ h * b * (σ h)⁻¹) x) ((σ h * b * (σ h)⁻¹) y) = B x y := by
   intro x y
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hBσ h, hbB]
   rw [← map_inv σ h]
   exact hBσ h⁻¹ x y
@@ -166,7 +166,7 @@ theorem exists_mul_of_swap_free (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (hS : 
   have hBu : ∀ x y, B (u x) (u y) = B x y := by
     rw [hu_def]
     intro x y
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hBb₂, hBb₁]
   obtain ⟨g, hg⟩ := exists_eq_of_preservesFactors σ hS B hB hBσ u hu hαu hβu hBu
   have hmul : b₂ * b₁ = σ g := by

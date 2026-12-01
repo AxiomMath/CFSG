@@ -33,7 +33,7 @@ theorem sec9ci_perm_conj_diag {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V} {g
   have hginv : ((g⁻¹ : OGroup Q) : V ≃ₗ[ZMod 3] V) (b i) = b k := by
     rw [Subgroup.coe_inv]
     exact (LinearEquiv.symm_apply_eq _).2 hgk.symm
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hginv, Subgroup.coe_mul, LinearEquiv.mul_apply,
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, hginv, Subgroup.coe_mul, mul_apply_eq_comp,
     hd k, map_smul, hgk]
   congr 1
   have hiff : (i ∈ S.map σ.toEmbedding) ↔ (k ∈ S) := Finset.mem_map_equiv
@@ -114,7 +114,7 @@ theorem sec9ci_exists_cycle (hQ : Q.Nondegenerate) {n : ℕ} {b : Module.Basis (
   have hgact : ∀ i, (g : V ≃ₗ[ZMod 3] V) (b i) =
       b ((Equiv.swap u w * Equiv.swap u v) i) := by
     intro i
-    rw [hgdef, Subgroup.coe_mul, LinearEquiv.mul_apply,
+    rw [hgdef, Subgroup.coe_mul, mul_apply_eq_comp,
       sec9ci_refl_sub hpol hc huv hv i, sec9ci_refl_sub hpol hc huw hw]
     rfl
   have hgmem : g ∈ omegaGroup hQ := by
@@ -123,7 +123,7 @@ theorem sec9ci_exists_cycle (hQ : Q.Nondegenerate) {n : ℕ} {b : Module.Basis (
   refine ⟨g, hgmem, hgact, ?_⟩
   apply sec9ci_ext (b := b)
   intro i
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     hgact, hgact, hgact]
   rw [sec9ci_cycle_cube_apply huv huw hvw i]
   simp

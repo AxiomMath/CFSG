@@ -269,8 +269,8 @@ private theorem exists_centralized_four_le {X : Type*} [Group X] [Finite X] {Y P
     rw [pow_one, ← map_pow, pow_two, ht, map_one]
   have hFt : ∀ t x : X, x ∈ Subgroup.centralizer ({t} : Set X) ↔ (MulAut.conj t) x = x :=
     fun t x => by
-      rw [Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-        eq_comm]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulAut.conj_apply,
+        mul_inv_eq_iff_eq_mul, eq_comm]
   have hWne : omegaZ P ≠ ⊥ := omegaZ_ne_bot hP2 hne
   have hWP : omegaZ P ≤ P := omegaZ_le P
   have hWev : 2 ∣ Nat.card (omegaZ P) := by

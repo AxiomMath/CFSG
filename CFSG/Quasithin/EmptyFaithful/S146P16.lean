@@ -383,7 +383,7 @@ theorem lift_three_P16 {R : Subgroup Y} [R.Normal] (hR2 : IsPGroup 2 R) {g₁ g�
     · exact hc₂₃.symm
     · rfl
   set X : Subgroup Y := (Subgroup.closure s).comap π with hX
-  have hXnQ : ∀ g ∈ X, ∀ q ∈ R, g * q * g⁻¹ ∈ R := fun g _ q hq => Subgroup.Normal.conj_mem inferInstance q hq g
+  have hXnQ : ∀ g ∈ X, ∀ q ∈ R, g * q * g⁻¹ ∈ R := fun g _ q hq => (inferInstance : R.Normal).conj_mem q hq g
   have hXQ : ∀ x ∈ X, ∃ k : ℕ, x ^ 3 ^ k ∈ R := by
     intro x hx
     refine ⟨1, ?_⟩

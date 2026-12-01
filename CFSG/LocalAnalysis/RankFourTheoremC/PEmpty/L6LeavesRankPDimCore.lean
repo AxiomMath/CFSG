@@ -52,7 +52,7 @@ theorem finrank_ge_of_minimal [Finite k] [Module.Finite k V] {p : ℕ} [Fact p.P
       intro g v hv
       rw [LinearMap.mem_ker] at hv ⊢
       have := congrArg (fun S : Module.End k V => S v) (hKcomm T hT g)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this, hv, map_zero]
     have hker_c : ∀ v ∈ LinearMap.ker T, ρ c v = v := by
       by_contra h
@@ -65,7 +65,7 @@ theorem finrank_ge_of_minimal [Finite k] [Module.Finite k V] {p : ℕ} [Fact p.P
       rintro g _ ⟨u, rfl⟩
       refine ⟨ρ g u, ?_⟩
       have := congrArg (fun S : Module.End k V => S u) (hKcomm T hT g)
-      simpa only [Module.End.mul_apply] using this
+      simpa only [mul_apply_eq_comp] using this
     have hrange_c : ∀ v ∈ LinearMap.range T, ρ c v = v := by
       by_contra h
       push Not at h
@@ -76,13 +76,13 @@ theorem finrank_ge_of_minimal [Finite k] [Module.Finite k V] {p : ℕ} [Fact p.P
       ext v
       have h1 : T (N v) = N (T v) := by
         have := congrArg (fun S : Module.End k V => S v) (hKcomm T hT c)
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [hNapply, hNapply, map_sub, this]
       have h2 : N (T v) = 0 := by
         rw [hNapply, hrange_c (T v) ⟨v, rfl⟩, sub_self]
       have h3 : N v ∈ LinearMap.ker T := by
         rw [LinearMap.mem_ker, h1, h2]
-      simp only [Module.End.mul_apply, LinearMap.zero_apply]
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply]
       rw [hNapply (N v), hker_c _ h3, sub_self]
     have hpow : (1 + N) ^ p = 1 + p • N := one_add_pow_of_sq_eq_zero N hNN p
     have h1N : (1 + N) = ρ c := by simp [hNdef]
@@ -121,12 +121,12 @@ theorem finrank_ge_of_minimal [Finite k] [Module.Finite k V] {p : ℕ} [Fact p.P
       map_add' := fun u v => map_add (ρ g) u v
       map_smul' := fun T v => by
         have := congrArg (fun S : Module.End k V => S v) (hKcomm T T.2 g)
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         exact this.symm }
   have hgapply : ∀ g v, gK g v = ρ g v := fun g v => rfl
   have hgmul : ∀ g h, gK (g * h) = gK g ∘ₗ gK h := fun g h => by
     ext v
-    simp only [hgapply, map_mul, Module.End.mul_apply, LinearMap.comp_apply]
+    simp only [hgapply, map_mul, mul_apply_eq_comp, LinearMap.comp_apply]
   have hgone : gK 1 = LinearMap.id := by
     ext v
     simp [hgapply]

@@ -111,7 +111,7 @@ theorem eq_id_of_fixes_sl2U [CharP F 2]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [sl2W, Matrix.mul_apply, Fin.sum_univ_two, hps, hq]
-        all_goals ring
+        ring
     have hκψ : sl2U p * κ * sl2U p = κ := by
       have := hκ
       rw [hφψ, hψ] at this

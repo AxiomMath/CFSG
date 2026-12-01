@@ -131,10 +131,10 @@ theorem dT_comm (hn : ∀ t ∈ T0, t * g * t⁻¹ ∈ Subgroup.zpowers g) : dT 
   obtain ⟨β, hβ⟩ := Subgroup.mem_zpowers_iff.mp (hn sT sT_mem)
   have hE : xT * sT * g * (xT * sT)⁻¹ = g ^ (α * β) := by
     rw [show xT * sT * g * (xT * sT)⁻¹ = xT * (sT * g * sT⁻¹) * xT⁻¹ by group, ← hβ, ← conj_zpow,
-      ← hα, zpow_mul]
+      ← hα, _root_.zpow_mul]
   have hF : sT * xT * g * (sT * xT)⁻¹ = g ^ (α * β) := by
     rw [show sT * xT * g * (sT * xT)⁻¹ = sT * (xT * g * xT⁻¹) * sT⁻¹ by group, ← hα, ← conj_zpow,
-      ← hβ, ← zpow_mul, mul_comm]
+      ← hβ, ← _root_.zpow_mul, mul_comm]
   have hd : dT = (sT * xT)⁻¹ * (xT * sT) := eq_inv_mul_of_mul_eq sx_dT
   calc dT * g = (sT * xT)⁻¹ * (xT * sT * g * (xT * sT)⁻¹) * (xT * sT) := by rw [hd]; group
     _ = (sT * xT)⁻¹ * (sT * xT * g * (sT * xT)⁻¹) * (xT * sT) := by rw [hE, hF]
@@ -238,7 +238,7 @@ theorem fix_e3_of_31 (h31 : g ^ 31 = 1) (h1 : g ≠ 1) :
       obtain ⟨b, hb⟩ := Subgroup.mem_zpowers_iff.mp ((hPmem y).mp hy)
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
-      rw [← ha, ← hb, ← zpow_add, ← zpow_add, add_comm]
+      rw [← ha, ← hb, ← _root_.zpow_add, ← _root_.zpow_add, add_comm]
     have hK := MonoidHom.ker_transferSylow_isComplement' PS hPC
     set K := (MonoidHom.transferSylow PS hPC).ker
     have hKcard : Nat.card K = 32 := by
@@ -404,7 +404,7 @@ theorem perm_inv {g : G35} (hg : g ^ 11625 = 1)
     (eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hg])).symm
   calc t * g⁻¹ = t * g ^ 11624 := by rw [hinv]
     _ = g ^ a * t' := he
-    _ = g⁻¹ ^ (-(a : ℤ)) * t' := by rw [inv_zpow', neg_neg, zpow_natCast]
+    _ = g⁻¹ ^ (-(a : ℤ)) * t' := by rw [_root_.inv_zpow', neg_neg, zpow_natCast]
 
 theorem c7155_sound (hb : bucketsOK bits11625 = true) (hp : ptOKL tC = true)
     (hl : levOKL tC = true) (g : G35) (hg : g ^ 11625 = 1)
@@ -447,7 +447,7 @@ theorem c7155_sound (hb : bucketsOK bits11625 = true) (hp : ptOKL tC = true)
     have hr : r < 5 := by omega
     have hgr : g ^ r = (g ^ a)⁻¹ := by
       rw [← zpow_natCast, hrdef, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num)),
-        ← zpow_eq_zpow_emod (-a) h52, zpow_neg]
+        ← zpow_eq_zpow_emod (-a) h52, _root_.zpow_neg]
     apply hk r hr
     rw [hgr, mul_assoc, he, ← mul_assoc, inv_mul_cancel, one_mul]
     exact ht'

@@ -362,7 +362,7 @@ private theorem w16g_edge_generator (h : HAb A X Q t p)
   have hcardQa : Nat.card ↥(Q.map (MulAut.conj a).toMonoidHom) = p := by
     rw [Subgroup.card_map_of_injective (MulAut.conj a).injective, hQp]
   have hcyc : IsCyclic ↥(Q.map (MulAut.conj a).toMonoidHom) := isCyclic_of_prime_card hcardQa
-  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top
+  obtain ⟨q, hq⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq
     (Q.map (MulAut.conj a).toMonoidHom)).mp hcyc
   have hqQa : q ∈ Q.map (MulAut.conj a).toMonoidHom := hq ▸ Subgroup.mem_zpowers q
   refine ⟨⟨q, hQaX hqQa⟩, hQac hqQa, ?_⟩

@@ -204,7 +204,7 @@ theorem isF2Transvection_iff (t : LinearMap.GeneralLinearGroup (ZMod 2) V) :
           intro x y hxy
           have := congrArg (((t⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
             V →ₗ[ZMod 2] V)) hxy
-          simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+          simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
         exact ha0 (hinj (by rw [hta, map_zero]))
     have htv : t = tv φ a hφa := tv_ext fun w => by rw [htw, tv_apply]
     refine ⟨φ, a, hφa, fun hφ0 => ht1 (htv.trans (tv_ext fun w => ?_)), ha0, htv⟩

@@ -55,7 +55,7 @@ theorem span_eq_top_of_scalar_mem_reflection_generated
     | one => intro v; simp
     | mul a b _ _ ha hb =>
       intro v
-      rw [LinearEquiv.mul_apply, show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
+      rw [mul_apply_eq_comp, show a (b v) - v = (a (b v) - b v) + (b v - v) by abel]
       exact H.add_mem (ha (b v)) (hb v)
     | inv a _ ha =>
       intro v
@@ -85,7 +85,7 @@ theorem common_kernel_eq_zero_of_scalar_mem_reflection_generated
       obtain ⟨i, rfl⟩ := ht
       rw [hσ, hv, zero_smul, sub_zero]
     | one => rfl
-    | mul a b _ _ ha hb => rw [LinearEquiv.mul_apply, hb, ha]
+    | mul a b _ _ ha hb => rw [mul_apply_eq_comp, hb, ha]
     | inv a _ ha =>
       change a.symm v = v
       apply a.injective

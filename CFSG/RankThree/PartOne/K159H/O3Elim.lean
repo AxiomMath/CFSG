@@ -24,7 +24,7 @@ theorem ActsOn.mul {g h : ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] ((Fin r ⊕ F
     (hg : ActsOn I g M) (hh : ActsOn I h N) : ActsOn I (g * h) (M * N) := by
   intro i
   have hg' : ∀ i' : I, g (hypVec K A i'.1) = ∑ i'' : I, M i'' i' • hypVec K A i''.1 := hg
-  rw [LinearEquiv.mul_apply, hh i, map_sum]
+  rw [mul_apply_eq_comp, hh i, map_sum]
   have e1 : ∀ i' : I, g (N i' i • hypVec K A i'.1) = ∑ i'' : I, (N i' i * M i'' i') • hypVec K A i''.1 := by
     intro i'
     rw [map_smul, hg' i', Finset.smul_sum]

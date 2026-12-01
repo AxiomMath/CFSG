@@ -39,12 +39,13 @@ theorem le_of_forall_map_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fac
       rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_left : K ≤ H), Subgroup.map_top,
         Subgroup.range_subtype] at hmap
       exact hmap)
-  let : Group.IsNilpotent H := hHp.isNilpotent
+  let _ : Group.IsNilpotent H := hHp.isNilpotent
   have hnc : NormalizerCondition H :=
     Group.normalizerCondition_of_isNilpotent (G := H)
   have hgrowth : K.subgroupOf H < Subgroup.normalizer (K.subgroupOf H : Set H) :=
     hnc _ hKlt
-  obtain ⟨x, hxN, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt hgrowth
+  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hgrowth
+  let _ : Group.IsNilpotent H := hHp.isNilpotent
   have hxnormK : ((x : H) : G) ∈ Subgroup.normalizer (K : Set G) := by
     have hxsub : x ∈ (Subgroup.normalizer (K : Set G)).subgroupOf H := by
       rw [Subgroup.subgroupOf_normalizer_eq (show K ≤ H from inf_le_left)]
@@ -121,7 +122,9 @@ theorem exists_mul_of_mem_pCoreOf (S : Setting G M L)
     rw [S.normalizer_blockU_eq]
     exact (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans S.centralizer_le
   rw [S.pCoreOf_eq hF hc]
-  exact TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := blockU L) hWN
+  exact ((Subgroup.mem_sup_of_right_le_normalizer_left (H := blockU L) hWN).trans
+    ⟨fun ⟨v, hv, w, hw, hvw⟩ => ⟨v, hv, w, hw, hvw.symm⟩,
+     fun ⟨v, hv, w, hw, hjvw⟩ => ⟨v, hv, w, hw, hjvw.symm⟩⟩)
 
 theorem eq_of_mem_blockU_mul_pCoreOf_centralizer (S : Setting G M L) {v v' w w' : G}
     (hv : v ∈ blockU L) (hv' : v' ∈ blockU L)

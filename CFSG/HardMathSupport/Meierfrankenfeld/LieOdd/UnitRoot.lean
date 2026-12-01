@@ -35,8 +35,8 @@ theorem uMat_zero : uMat h (0 : Fin ε → K) 0 = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>
     first
-    | simp [uMat, one_apply, Subsingleton.elim i j]
-    | simp [uMat, one_apply]
+    | simp [uMat, Matrix.one_apply, Subsingleton.elim i j]
+    | simp [uMat, Matrix.one_apply]
 
 theorem det_uMat (v : Fin ε → K) (c : K) : (uMat h v c).det = 1 := by
   rw [uMat, det_blk3]

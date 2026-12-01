@@ -373,7 +373,7 @@ theorem str83_partTwo_z1_main
       intro g _
       have h1 := congrArg
         (fun f : Module.End (ZMod 2) Nsub.toSubmodule => f ⟨x, hx⟩) (hcon g)
-      rw [Module.End.one_apply] at h1
+      rw [one_apply_eq_self] at h1
       exact (Subrepresentation.toRepresentation_apply_coe).mp h1
     have hbot : Nsub.toSubmodule = ⊥ := by
       rw [eq_bot_iff]

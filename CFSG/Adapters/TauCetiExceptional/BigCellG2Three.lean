@@ -193,7 +193,7 @@ theorem false_of_conj_odd
       with hδ
     have hone : (1 : Module.End L (RootModule ReeTag.G2.tag L)) (Finsupp.single (Sum.inl g2Short) 1)
         (Sum.inr ⟨Pi.single g2Short 1, isRoot_single _ g2Short⟩) = 0 := by
-      rw [Module.End.one_apply, Finsupp.single_eq_of_ne (by simp)]
+      rw [one_apply_eq_self, Finsupp.single_eq_of_ne (by simp)]
     have heval : ∀ c : E, (C 2 * X ^ 3 ^ j - C (δ 1) * X - C (δ 2) * X ^ 2 : L[X]).eval
         (E.subtype c) = 0 := by
       intro c

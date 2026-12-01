@@ -35,7 +35,7 @@ theorem commute_of_mem_center {S : Type*} [Group S] {M : Subgroup S} [Group.IsPe
           _ = g * a * g⁻¹ * ((a : S)⁻¹ * (g * b * g⁻¹ * (b : S)⁻¹)) := by rw [hb]
           _ = _ := by group) }
   intro m hm
-  have h1 : (⟨m, hm⟩ : M) ∈ φ.ker := Abelianization.commutator_subset_ker φ (by simp)
+  have h1 : (⟨m, hm⟩ : M) ∈ φ.ker := Group.Abelianization.commutator_le_ker φ (by simp)
   have h2 : g * m * g⁻¹ * m⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp h1)
   calc g * m = g * m * g⁻¹ * m⁻¹ * (m * g) := by group
     _ = m * g := by rw [h2, one_mul]
@@ -82,7 +82,8 @@ theorem lift_commute_of_cover {S X : Type} [Group S] [Group X] [Finite S] (π : 
   have hFH : F ≤ H := by
     rintro _ ⟨x, hx, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff]
+    exact hx.map π
   intro M hM
   have hMH : M.map π ≤ H := (map_mono (hC M hM)).trans hFH
   obtain ⟨m₀, hm₀, hm₀1, hm₀4⟩ := hE M hM

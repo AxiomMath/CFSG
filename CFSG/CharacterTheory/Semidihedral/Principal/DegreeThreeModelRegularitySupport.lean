@@ -33,8 +33,8 @@ theorem padicValNat_pow_mul {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
     padicValNat p (p ^ k * m) = k := by
   have : Fact p.Prime := ⟨hp⟩
   have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero p)
-  rw [padicValNat.mul (pow_ne_zero _ hp.ne_zero) hm0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hm, add_zero]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ hp.ne_zero) hm0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm, add_zero]
 
 theorem padicValNat_ppow_mul {p a k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
     padicValNat p ((p ^ a) ^ k * m) = a * k := by
@@ -44,7 +44,8 @@ theorem padicValNat_mul_of_not_dvd_left {p a b : ℕ} (hp : p.Prime) (ha : ¬ p 
     padicValNat p (a * b) = padicValNat p b := by
   have : Fact p.Prime := ⟨hp⟩
   have ha0 : a ≠ 0 := by rintro rfl; exact ha (dvd_zero p)
-  rw [padicValNat.mul ha0 hb, padicValNat.eq_zero_of_not_dvd ha, zero_add]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul ha0 hb,
+    multiplicity_eq_zero_of_not_dvd ha, zero_add, Nat.padicValNat_def]
 
 theorem not_dvd_card_scalars_subgroupOf {K : Type} [Field K] [Finite K] {n : ℕ} {p a : ℕ}
     (hp : p.Prime) (ha : 1 ≤ a) (hK : Nat.card K = p ^ a) (H : Subgroup (GL (Fin n) K)) :
@@ -86,7 +87,8 @@ theorem card_centralizer_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃
     apply e.injective
     rw [map_mul, map_mul, e.apply_symm_apply, hx]
   · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hy.map e
 
 section Linear
 
@@ -203,7 +205,8 @@ theorem padicValNat_card_isometryGroup_plane {E : Type*} [Field E] [Finite E] {p
   have hcard : Nat.card (isometryGroup hP) = Nat.card (sesqUnitaryGroup B) := by
     rw [← hmap]
     exact Subgroup.card_map_of_injective e.injective
-  rw [hcard, ← Nat.factorization_def _ (Fact.out : p.Prime)]
+  rw [hcard, Nat.padicValNat_def,
+    Nat.multiplicity_eq_factorization (Fact.out : p.Prime)]
   have h1 : p ^ (Nat.card (sesqUnitaryGroup B)).factorization p = p ^ f := by
     rw [hpow]
     norm_num

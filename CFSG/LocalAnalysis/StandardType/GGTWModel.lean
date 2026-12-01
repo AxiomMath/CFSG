@@ -69,7 +69,7 @@ private lemma l05nTM_rec {p N : ℕ} (v : GGTWE p N) (c : Fin (N-1)) (hc1 : 1 �
   have hu2 : l05nTMu v ⟨c.val + 1, hcp1⟩ = v ⟨c.val, by omega⟩ := by
     simp only [l05nTMu]
     rw [ite_eq_right (by omega : ¬ c.val + 1 = 0)]
-    try rfl
+    rfl
   have hu3 : l05nTMu v ⟨c.val - 1, hcm1⟩ =
       (if 2 ≤ c.val then v ⟨c.val - 2, by omega⟩ else 0) := by
     by_cases h2 : 2 ≤ c.val

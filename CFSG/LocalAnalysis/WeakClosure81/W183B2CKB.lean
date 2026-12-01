@@ -89,7 +89,7 @@ theorem w183b2_core_k_caseB {k : Type} [Field k] [IsAlgClosed k] [CharP k 2] {G 
       have h1' : ρ d (ρ d' u) + ρ d u = ρ d' u + u := by
         simpa [sub_eq_add_neg, hneg] using h1
       have hdd_app : ρ (d * d') u = ρ d (ρ d' u) := by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
       rw [hdd_app]
       exact h1'
     calc u + ρ d u + ρ d' u + ρ (d * d') u

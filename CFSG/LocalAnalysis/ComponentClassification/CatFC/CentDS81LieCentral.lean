@@ -118,9 +118,9 @@ theorem commutator_le_range :
   have hz' := congrArg Subtype.val hz
   have hx : ⁅a, b⁆ ∈ centralizer ({h} : Set H) := by
     rw [mem_centralizer_singleton_iff]
-    have : ⁅a, b⁆ * h * (⁅a, b⁆)⁻¹ * h⁻¹ = 1 := hz'
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at this
-    exact this.symm ▸ (by simp)
+    have h1 : ⁅a, b⁆ * h * (⁅a, b⁆)⁻¹ * h⁻¹ = 1 := hz'
+    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
+    exact h1
   refine ⟨⟨⁅a, b⁆, hx⟩, ?_⟩
   apply Subtype.ext
   show π ⁅a, b⁆ = ⁅(g₁ : X), (g₂ : X)⁆
@@ -145,7 +145,7 @@ theorem isSolvable_centralizer_of_cover
           rw [commutator_def]
           exact Subgroup.commutator_mem_commutator (mem_top _) (mem_top _))
   have : Group.IsSolvable (centralizer ({π h} : Set X) ⧸ (centralizerMap π h).range) :=
-    _root_.Group.isSolvable_of_comm hcomm
+    Group.isSolvable_of_comm hcomm
   have := hs
   exact Group.isSolvable_of_ker_le_range (centralizerMap π h)
     (QuotientGroup.mk' (centralizerMap π h).range) (by rw [QuotientGroup.ker_mk'])

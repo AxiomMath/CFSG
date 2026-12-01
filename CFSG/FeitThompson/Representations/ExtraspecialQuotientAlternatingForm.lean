@@ -237,7 +237,7 @@ theorem commutatorElement_mem_center (h : IsExtraspecial p P) (x y : P) :
 theorem exists_zpowers_eq_center (h : IsExtraspecial p P) :
     ∃ z : P, Subgroup.zpowers z = Subgroup.center P ∧ orderOf z = p := by
   have := Fact.mk h.prime
-  obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).1 h.isCyclic_center
+  obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq _).1 h.isCyclic_center
   exact ⟨w, hw, by rw [← Nat.card_zpowers, hw, h.card_center]⟩
 
 noncomputable def commFormFun (h : IsExtraspecial p P) (z : P) (u v : h.QuotientCenter) :

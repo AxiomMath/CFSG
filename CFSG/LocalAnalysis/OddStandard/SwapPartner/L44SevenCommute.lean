@@ -27,7 +27,7 @@ theorem eq_one_of_commute_of_pow_seven (hK : Nat.card K = 4) {g u : Matrix (Fin 
   set U : Submodule K (Fin 4 → K) := LinearMap.ker (Matrix.mulVecLin (u - 1)) with hUdef
   have hsubg : ∀ v : Fin 4 → K, (Matrix.mulVecLin g - 1) v = g *ᵥ v - v := by
     intro v
-    rw [LinearMap.sub_apply, Matrix.mulVecLin_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, Matrix.mulVecLin_apply, one_apply_eq_self]
   have hsubu : ∀ v : Fin 4 → K, (u - 1) *ᵥ v = u *ᵥ v - v := by
     intro v
     have := sub_smul u (1 : Matrix (Fin 4) (Fin 4) K) v
@@ -125,7 +125,7 @@ theorem eq_one_of_commute_of_pow_seven (hK : Nat.card K = 4) {g u : Matrix (Fin 
     rintro y ⟨x, rfl⟩
     rw [LinearMap.mem_ker]
     show (Matrix.mulVecLin (u - 1)) ((Matrix.mulVecLin (u - 1)) x) = 0
-    rw [← Module.End.mul_apply, hNN, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, hNN, LinearMap.zero_apply]
   have hb : 2 ≤ Module.finrank K U := by
     rw [hUdef]
     have hrn := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (u - 1))

@@ -75,7 +75,7 @@ theorem fieldAut_proj_unipU (σ : F ≃+* F) (a b c : F) :
   rw [fieldAut_proj]
   congr 1
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_unipU, coe_unipU]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_unipU, coe_unipU]
   fin_cases i <;> fin_cases j <;> simp
 
 theorem fieldAut_projLevi_vSL (σ : F ≃+* F) (c : F) :
@@ -83,7 +83,7 @@ theorem fieldAut_projLevi_vSL (σ : F ≃+* F) (c : F) :
   rw [projLevi_apply, projLevi_apply, fieldAut_proj]
   congr 1
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_levi13, coe_levi13]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_levi13, coe_levi13]
   fin_cases i <;> fin_cases j <;> simp [vSL]
 
 theorem dualAut_proj_unipU_center [CharP F 2] (c : F) :

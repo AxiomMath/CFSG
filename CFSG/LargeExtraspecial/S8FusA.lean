@@ -30,7 +30,7 @@ variable (S) in
 @[expose] noncomputable def CMt (t : S.O) : Subgroup S.O := S.Mbar ⊓ centralizer ({t} : Set S.O)
 
 theorem mem_CMt {t x : S.O} : x ∈ CMt S t ↔ x ∈ S.Mbar ∧ x * t = t * x := by
-  rw [CMt, mem_inf, mem_centralizer_singleton_iff]
+  rw [CMt, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem apply_mem_Vt_of_mem_CMt (haQ : g * S.z * g⁻¹ ∈ S.QG) {t x : S.O} (hx : x ∈ CMt S t)
     {v : S.Qt} (hv : v ∈ Vt S g t) : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Vt S g t := by
@@ -92,7 +92,7 @@ theorem Q_resCV_apply (x : CMt S t) (v : Vt S g t) : Q (resCV S g H.conj_mem t x
         rw [coe_resCV_apply]
         exact apply_mem_orbit_of_mem_CMt H.conj_mem hfus ht y.2 hw)
   have hinv : resCV S g H.conj_mem t x⁻¹ (resCV S g H.conj_mem t x v) = v := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   rcases zmod2_eq_zero_or_eq_one (Q v) with h0 | h1
   · rw [h0]

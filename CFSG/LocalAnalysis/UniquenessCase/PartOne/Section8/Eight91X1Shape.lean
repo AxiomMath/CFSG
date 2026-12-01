@@ -96,10 +96,10 @@ private theorem k891x1shape_conj_of_barImage_eq {G : Type} [Group G] [Finite G]
 
 private theorem k891x1shape_isPerfect_derInf8 {G : Type} [Group G] [Finite G]
     (X : Subgroup G) : Group.IsPerfect ↥(F08.DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥X n) : Subgroup ↥X) :=
+  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
     CFSG.perfect_residual_characterization.2.2.1
   unfold F08.DerInf8
-  exact @Group.IsPerfect.map ↥X G _ _ (⨅ n : ℕ, derivedSeries ↥X n) X.subtype hperf
+  exact @Group.IsPerfect.map ↥X G _ _ (⨅ n : ℕ, Subgroup.derivedSeries ↥X n) X.subtype hperf
 
 private theorem k891x1shape_pCore_two_eq_bot_of_perfect_simple {H : Type*} [Group H] [Finite H]
     (hsimple : IsSimpleGroup H) (hperf : Group.IsPerfect H) : CFSG.pCore 2 H = ⊥ := by

@@ -46,11 +46,13 @@ theorem exists_sylow_of_sylowCentralAt {G : Type*} [Group G] (ψ : U →* G)
     rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hzs : z * s = s * z := (Subgroup.mem_centralizer_iff.mp (hSC hs)) z hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_mul]
-    congr 1
-    calc u * s * u⁻¹ * (u * z * u⁻¹) = u * (s * z) * u⁻¹ := by group
-      _ = u * (z * s) * u⁻¹ := by rw [hzs]
-      _ = u * z * u⁻¹ * (u * s * u⁻¹) := by group
+    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+    have hcomm : u * s * u⁻¹ * (u * z * u⁻¹) =
+        u * z * u⁻¹ * (u * s * u⁻¹) := by
+      calc u * s * u⁻¹ * (u * z * u⁻¹) = u * (s * z) * u⁻¹ := by group
+        _ = u * (z * s) * u⁻¹ := by rw [hzs]
+        _ = u * z * u⁻¹ * (u * s * u⁻¹) := by group
+    exact Commute.map hcomm ψ
 
 theorem ggRootInvolution_central_of_sylowCentral {t : StatedLieTag} (h : GGRootSylowCentral Δ t)
     {G : Type*} [Group G] (ψ : U →* G) (G₀ : Subgroup G) (hG₀ : ψ.range = G₀) {r : G}
@@ -253,7 +255,7 @@ variable {U : Type*} [Group U] {D : UniversalRootDatum U}
   ∃ w, weylAction D.isFiniteType w (Pi.single i 1) = Pi.single j 1
 
 theorem GGSimpleConj.refl (i : Fin D.rank) : GGSimpleConj D i i :=
-  ⟨1, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, by rw [map_one, one_apply_eq_self]⟩
 
 theorem GGSimpleConj.symm {i j : Fin D.rank} (h : GGSimpleConj D i j) : GGSimpleConj D j i := by
   obtain ⟨w, hw⟩ := h

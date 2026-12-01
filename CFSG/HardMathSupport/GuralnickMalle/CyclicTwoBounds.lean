@@ -99,7 +99,7 @@ theorem finrank_ker_prodMap_sub_one {V W : Type*} [AddCommGroup V] [Module K V]
   have hker : LinearMap.ker (f.prodMap g - 1) = (LinearMap.ker (f - 1)).prod (LinearMap.ker (g - 1)) := by
     ext z
     simp only [LinearMap.mem_ker, Submodule.mem_prod, LinearMap.sub_apply, LinearMap.prodMap_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
     exact Prod.ext_iff
   rw [hker, LinearEquiv.finrank_eq (Submodule.prodEquiv _ _), Module.finrank_prod]
 
@@ -153,7 +153,7 @@ theorem finrank_ker_piMap_sub_one {ι : Type*} [Fintype ι] {M : ι → Type*}
       Submodule.pi Set.univ (fun i => LinearMap.ker (f i - 1)) := by
     ext z
     simp only [LinearMap.mem_ker, Submodule.mem_pi, Set.mem_univ, forall_true_left,
-      LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rw [funext_iff]
     simp only [LinearMap.piMap, LinearMap.pi_apply, LinearMap.coe_comp, Function.comp_apply,
       LinearMap.coe_proj]
@@ -216,7 +216,7 @@ lemma blockAction_fixed_iff {W : Type*} [AddCommGroup W] [Module K W]
         rw [← add_assoc, add_self_eq_zero_of_char_two (K := K) u, zero_add]
       rwa [h2] at h4
     change u = (S - 1) v
-    rw [LinearMap.sub_apply, Module.End.one_apply, h3, add_sub_cancel_right]
+    rw [LinearMap.sub_apply, one_apply_eq_self, h3, add_sub_cancel_right]
   · intro h
     subst h
     have h1 : S (N v) = N v := by

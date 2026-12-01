@@ -37,7 +37,7 @@ theorem pow_four_eq_one_of_flag (h2 : (2 : K) = 0) {A B : Submodule K V} (f : Mo
   refine pow_four_eq_one h2 ?_
   ext v
   have hN : ∀ w, (f - 1) w = f w - w := fun w => rfl
-  simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply, LinearMap.zero_apply, hN]
+  simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp, LinearMap.zero_apply, hN]
   have h1 := hB v
   have h2' := hBA _ h1
   have h3 := hA _ h2'
@@ -117,13 +117,13 @@ theorem card_dvd_of_flag [Finite K] [FiniteDimensional K V] {P : Type*} [Group P
   have fM_mul : ∀ p q, fM (p * q) = fM p * fM q := by
     intro p q
     ext v
-    simp only [LinearMap.coe_comp, Function.comp_apply, Module.End.mul_apply, fM_mk]
+    simp only [LinearMap.coe_comp, Function.comp_apply, mul_apply_eq_comp, fM_mk]
     congr 1
     ext
     simp [map_mul]
   have fM_one : fM 1 = 1 := by
     ext v
-    simp only [LinearMap.coe_comp, Function.comp_apply, Module.End.one_apply, fM_mk]
+    simp only [LinearMap.coe_comp, Function.comp_apply, one_apply_eq_self, fM_mk]
     congr 1
     ext
     simp
@@ -151,16 +151,16 @@ theorem card_dvd_of_flag [Finite K] [FiniteDimensional K V] {P : Type*} [Group P
     intro p m hm h
     apply hm
     have := congrArg (fM p⁻¹) h
-    rwa [map_zero, ← Module.End.mul_apply, ← fM_mul, inv_mul_cancel, fM_one,
-      Module.End.one_apply] at this
+    rwa [map_zero, ← mul_apply_eq_comp, ← fM_mul, inv_mul_cancel, fM_one,
+      one_apply_eq_self] at this
   let : MulAction P {m : B ⧸ A' // m ≠ 0} :=
     { smul := fun p m => ⟨fM p m.1, hne p m.1 m.2⟩
       one_smul := fun m => Subtype.ext (by
         change fM 1 m.1 = m.1
-        rw [fM_one, Module.End.one_apply])
+        rw [fM_one, one_apply_eq_self])
       mul_smul := fun p q m => Subtype.ext (by
         change fM (p * q) m.1 = fM p (fM q m.1)
-        rw [fM_mul, Module.End.mul_apply]) }
+        rw [fM_mul, mul_apply_eq_comp]) }
   have hfree : ∀ (p : P) (m : {m : B ⧸ A' // m ≠ 0}), p • m = m → p = 1 := by
     intro p m hpm
     have hfm : fM p m.1 = m.1 := congrArg Subtype.val hpm
@@ -169,7 +169,7 @@ theorem card_dvd_of_flag [Finite K] [FiniteDimensional K V] {P : Type*} [Group P
     have hBA : ∀ v ∈ B, ρ (p ^ 2) v - v ∈ A := by
       intro v hv
       have h := LinearMap.congr_fun hsq (A'.mkQ ⟨v, hv⟩)
-      rw [fM_mk, Module.End.one_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
+      rw [fM_mk, one_apply_eq_self, Submodule.mkQ_apply, Submodule.mkQ_apply,
         Submodule.Quotient.eq] at h
       exact h
     have h4 := pow_four_eq_one_of_flag h2 (ρ (p ^ 2)) (hA (p ^ 2)) hBA (hB (p ^ 2))

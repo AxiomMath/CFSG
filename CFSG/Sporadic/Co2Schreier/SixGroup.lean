@@ -257,25 +257,25 @@ theorem sixNLit_isometry : ∀ i < 2, (sixNLit i)ᵀ * sixGramLit * sixNLit i = 
   decide
 
 theorem sixAction_cGen_mem {i : ℕ} (hi : i < 2) :
-    sixAction (cGen i) ∈ TauCeti.BilinForm.isometryGroup sixForm := by
+    sixAction (cGen i) ∈ LinearMap.BilinForm.isometryGroup sixForm := by
   refine (isometry_iff_matrix sixBasis sixForm _).2 ?_
   rw [CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv_val,
     toMatrix_sixAction_cGen hi, toMatrix_sixForm, sixN_eq, sixGram_eq]
   exact sixNLit_isometry i hi
 
-theorem sixAction_range_le : sixAction.range ≤ TauCeti.BilinForm.isometryGroup sixForm := by
+theorem sixAction_range_le : sixAction.range ≤ LinearMap.BilinForm.isometryGroup sixForm := by
   rw [sixAction_range, Subgroup.closure_le]
   rintro _ ⟨i, hi, rfl⟩
   exact sixAction_cGen_mem hi
 
 theorem card_isometryGroup_sixForm :
-    Nat.card (TauCeti.BilinForm.isometryGroup sixForm) = 1451520 := by
+    Nat.card (LinearMap.BilinForm.isometryGroup sixForm) = 1451520 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 3 sixForm
     sixForm_isAlt sixForm_nondegenerate (by rw [finrank_V6]), Nat.card_zmod]
   decide
 
-theorem sixAction_range_eq : sixAction.range = TauCeti.BilinForm.isometryGroup sixForm := by
-  have : Finite (TauCeti.BilinForm.isometryGroup sixForm) :=
+theorem sixAction_range_eq : sixAction.range = LinearMap.BilinForm.isometryGroup sixForm := by
+  have : Finite (LinearMap.BilinForm.isometryGroup sixForm) :=
     Nat.finite_of_card_ne_zero (by rw [card_isometryGroup_sixForm]; norm_num)
   exact Subgroup.eq_of_le_of_card_ge sixAction_range_le
     (le_of_eq (by rw [card_isometryGroup_sixForm, card_sixAction_range]))
@@ -309,13 +309,13 @@ theorem card_quotient_CQ : Nat.card (locC ⧸ locQ.subgroupOf locC) = 1451520 :=
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 512) (h.symm.trans (by norm_num))
 
 @[expose] def quotCQEquivIsometry :
-    locC ⧸ locQ.subgroupOf locC ≃* TauCeti.BilinForm.isometryGroup sixForm :=
+    locC ⧸ locQ.subgroupOf locC ≃* LinearMap.BilinForm.isometryGroup sixForm :=
   (QuotientGroup.quotientMulEquivOfEq sixAction_ker.symm).trans
     ((QuotientGroup.quotientKerEquivRange sixAction).trans
       (MulEquiv.subgroupCongr sixAction_range_eq))
 
 theorem nonempty_isometry_equiv_statedSp :
-    Nonempty (TauCeti.BilinForm.isometryGroup sixForm ≃* StatedSp 3 (ZMod 2)) := by
+    Nonempty (LinearMap.BilinForm.isometryGroup sixForm ≃* StatedSp 3 (ZMod 2)) := by
   obtain ⟨m, b, hdim, hb⟩ := exists_symplectic_basis sixForm sixForm_isAlt sixForm_nondegenerate
   rw [finrank_V6] at hdim
   have hm : m = 3 := by omega
@@ -359,7 +359,7 @@ theorem CTUC_Co2_first_centralizer_symplectic_quotient :
     (∀ c : locC, V6.map (linC c : Co2V →ₗ[ZMod 2] Co2V) = V6) ∧
     LinearMap.BilinForm.toMatrix sixBasis sixForm = sixGram ∧ sixGramᵀ = sixGram ∧
     (∀ k, sixGram k k = 0) ∧ sixGram.det ≠ 0 ∧ sixForm.IsAlt ∧ sixForm.Nondegenerate ∧
-    sixAction.range = TauCeti.BilinForm.isometryGroup sixForm ∧
+    sixAction.range = LinearMap.BilinForm.isometryGroup sixForm ∧
     sixAction.ker = locQ.subgroupOf locC ∧
     Nonempty (locC ⧸ locQ.subgroupOf locC ≃* StatedSp 3 (ZMod 2)) ∧
     Nonempty (locC ⧸ locQ.subgroupOf locC ≃* StatedProj (StatedSp 3 (ZMod 2))) ∧

@@ -314,7 +314,7 @@ theorem exists_odd_or_isThirdKind_of_commute_of_mem (h86 : Lemma8_6) (h87 : Theo
 theorem exists_isThirdKind_of_commute_of_mem (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {β : Set G} (hβ : β ∈ Dalpha D hC.alpha) {a x : G} (ha : a ∈ β) (hx : x ∈ β)
     (hax : a ≠ x) (hcomm : Commute a x) :
     ∃ γ ∈ Dalpha D hC.alpha, γ ∉ perp D β ∧

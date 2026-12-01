@@ -22,7 +22,7 @@ theorem trace_le_finrank_of_comp_self {V : Type*} [AddCommGroup V] [Module ℚ V
   have hPP : IsIdempotentElem P := by
     ext v
     have hv : f (f v) = v := LinearMap.congr_fun hf v
-    simp only [hP, Module.End.mul_apply, LinearMap.smul_apply, LinearMap.add_apply,
+    simp only [hP, mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.add_apply,
       LinearMap.id_apply, map_add, map_smul, hv]
     module
   have h1 : LinearMap.trace ℚ V P = (Module.finrank ℚ (LinearMap.range P) : ℚ) :=

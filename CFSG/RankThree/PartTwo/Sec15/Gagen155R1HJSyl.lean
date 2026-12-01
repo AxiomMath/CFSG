@@ -190,7 +190,7 @@ theorem conj_mem_normalizer_and_orderOf {Q : Type*} [Group Q]
     (hnH : n ∈ Subgroup.normalizer (H : Set Q)) :
     n * y * n⁻¹ ∈ Y ∧ n * y * n⁻¹ ∈ Subgroup.normalizer (H : Set Q) ∧
       orderOf (n * y * n⁻¹) = orderOf y := by
-  refine ⟨Subgroup.Normal.conj_mem (inferInstance : Y.Normal) y hyY n, ?_, ?_⟩
+  refine ⟨Subgroup.Normal.conj_mem y hyY n, ?_, ?_⟩
   · exact (Subgroup.normalizer (H : Set Q)).mul_mem
       ((Subgroup.normalizer (H : Set Q)).mul_mem hnH hyH)
       ((Subgroup.normalizer (H : Set Q)).inv_mem hnH)

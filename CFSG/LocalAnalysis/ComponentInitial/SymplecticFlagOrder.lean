@@ -116,23 +116,23 @@ section Isometry
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe : B f e = 1) :
-    Nat.card (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f)) =
-      Nat.card (TauCeti.BilinForm.isometryGroup (B.restrict (B.orthogonal (span K {e, f})))) := by
+    Nat.card (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f)) =
+      Nat.card (LinearMap.BilinForm.isometryGroup (B.restrict (B.orthogonal (span K {e, f})))) := by
   set Z := B.orthogonal (span K {e, f})
-  have hmapZ : ∀ g : MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f),
-      Z.map ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V).toLinearMap = Z := by
-    have key : ∀ g : MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f),
-        ∀ z ∈ Z, ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z ∈ Z := by
+  have hmapZ : ∀ g : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f),
+      Z.map ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V).toLinearMap = Z := by
+    have key : ∀ g : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f),
+        ∀ z ∈ Z, ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z ∈ Z := by
       intro g z hz
       have hg := g.2
       rw [MulAction.mem_stabilizer_iff, Prod.ext_iff] at hg
       obtain ⟨hge, hgf⟩ := hg
-      change ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
-      change ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
-      have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.mp
-        (g : TauCeti.BilinForm.isometryGroup B).2
+      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
+      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
+      have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp
+        (g : LinearMap.BilinForm.isometryGroup B).2
       obtain ⟨he, hf⟩ := apply_eq_zero_of_mem_orthogonal hz
-      set g' := ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V)
+      set g' := ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V)
       have h₁ : B e (g' z) = 0 := by
         calc B e (g' z) = B (g' e) (g' z) := by rw [hge]
           _ = 0 := by rw [hiso, he]
@@ -148,29 +148,29 @@ theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe :
     refine le_antisymm ?_ fun z hz => ⟨_, key g⁻¹ z hz, ?_⟩
     · rintro _ ⟨z, hz, rfl⟩
       exact key g z hz
-    · exact LinearEquiv.apply_symm_apply ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z
-  set ρ : MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f) →
-      TauCeti.BilinForm.isometryGroup (B.restrict Z) := fun g =>
-    ⟨LinearEquiv.ofSubmodules _ Z Z (hmapZ g), TauCeti.BilinForm.mem_isometryGroup_iff.mpr
+    · exact LinearEquiv.apply_symm_apply ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z
+  set ρ : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f) →
+      LinearMap.BilinForm.isometryGroup (B.restrict Z) := fun g =>
+    ⟨LinearEquiv.ofSubmodules _ Z Z (hmapZ g), LinearMap.BilinForm.mem_isometryGroup_iff.mpr
       fun x y => by
         rw [BilinForm.restrict_apply, LinearMap.domRestrict_apply, BilinForm.restrict_apply,
           LinearMap.domRestrict_apply, LinearEquiv.ofSubmodules_apply,
           LinearEquiv.ofSubmodules_apply]
-        exact TauCeti.BilinForm.mem_isometryGroup_iff.mp
-          (g : TauCeti.BilinForm.isometryGroup B).2 x y⟩ with hρ
+        exact LinearMap.BilinForm.mem_isometryGroup_iff.mp
+          (g : LinearMap.BilinForm.isometryGroup B).2 x y⟩ with hρ
   have hρapply : ∀ g z, ((ρ g : Z ≃ₗ[K] Z) z : V) =
-      ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z := fun _ _ => rfl
+      ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) z := fun _ _ => rfl
   refine (Nat.card_congr (Equiv.ofBijective ρ ⟨fun g g' hgg' => ?_, fun h => ?_⟩)).symm.symm
   ·
-    have hfix : ∀ g : MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f),
-        ∀ x, ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) x =
+    have hfix : ∀ g : MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f),
+        ∀ x, ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) x =
           (x - (pairProj hB hfe x : V)) + ((ρ g : Z ≃ₗ[K] Z) (pairProj hB hfe x) : V) := by
       intro g x
       have hg := g.2
       rw [MulAction.mem_stabilizer_iff, Prod.ext_iff] at hg
       obtain ⟨hge, hgf⟩ := hg
-      change ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
-      change ((g : TauCeti.BilinForm.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
+      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) e = e at hge
+      change ((g : LinearMap.BilinForm.isometryGroup B) : V ≃ₗ[K] V) f = f at hgf
       rw [hρapply]
       conv_lhs => rw [show x = (x - (pairProj hB hfe x : V)) + (pairProj hB hfe x : V) by abel]
       rw [map_add, sub_pairProj hB hfe, map_sub, map_smul, map_smul, hge, hgf]
@@ -187,15 +187,15 @@ theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe :
       (by rw [pairExt_comp, LinearEquiv.comp_coe, LinearEquiv.self_trans_symm,
         LinearEquiv.refl_toLinearMap, pairExt_id]) with hφ
     have hφapply : ∀ x, φ x = pairExt hB hfe (h : Z ≃ₗ[K] Z).toLinearMap x := fun _ => rfl
-    have hφiso : φ ∈ TauCeti.BilinForm.isometryGroup B :=
-      TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
+    have hφiso : φ ∈ LinearMap.BilinForm.isometryGroup B :=
+      LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
         rw [hφapply, hφapply]
         refine pairExt_isometry hB hfe (fun x y => ?_) x y
-        have := TauCeti.BilinForm.mem_isometryGroup_iff.mp h.2 x y
+        have := LinearMap.BilinForm.mem_isometryGroup_iff.mp h.2 x y
         rwa [BilinForm.restrict_apply, LinearMap.domRestrict_apply, BilinForm.restrict_apply,
           LinearMap.domRestrict_apply] at this
-    have hφstab : (⟨φ, hφiso⟩ : TauCeti.BilinForm.isometryGroup B) ∈
-        MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f) := by
+    have hφstab : (⟨φ, hφiso⟩ : LinearMap.BilinForm.isometryGroup B) ∈
+        MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f) := by
       rw [MulAction.mem_stabilizer_iff]
       refine Prod.ext ?_ ?_
       · change φ e = e
@@ -214,7 +214,7 @@ theorem card_stabilizer_pair {B : BilinForm K V} (hB : B.IsAlt) {e f : V} (hfe :
 
 theorem exists_isometry_apply_pair [FiniteDimensional K V] {B : BilinForm K V} (hB : B.IsAlt)
     (hnd : B.Nondegenerate) {e f e' f' : V} (hfe : B f e = 1) (hfe' : B f' e' = 1) :
-    ∃ g ∈ TauCeti.BilinForm.isometryGroup B, g e = e' ∧ g f = f' := by
+    ∃ g ∈ LinearMap.BilinForm.isometryGroup B, g e = e' ∧ g f = f' := by
   obtain ⟨m, c, hm, hc₁, hc₂, hc₃, hcf, hce⟩ :=
     exists_symplectic_basis_prescribed_pair B hB hnd f e hfe
   obtain ⟨m', c', hm', hc₁', hc₂', hc₃', hcf', hce'⟩ :=
@@ -229,7 +229,7 @@ theorem exists_isometry_apply_pair [FiniteDimensional K V] {B : BilinForm K V} (
       rw [← hB.neg_eq, hc₃, ← hB.neg_eq (c' (Sum.inl j)), hc₃']
     · simp only [BilinForm.toMatrix_apply, hc₂, hc₂']
   set g := c.isometryEquivOfToMatrixEq c' hmat
-  refine ⟨g.toLinearEquiv, TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => g.map_app y x,
+  refine ⟨g.toLinearEquiv, LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => g.map_app y x,
     ?_, ?_⟩
   · have := c.isometryEquivOfToMatrixEq_apply_basis c' hmat (Sum.inr 0)
     rw [hce, hce'] at this
@@ -293,7 +293,7 @@ theorem card_hyperbolicPairs [Finite K] [FiniteDimensional K V] {B : BilinForm K
 theorem card_isometryGroup [Finite K] : ∀ (m : ℕ) {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (B : BilinForm K V), B.IsAlt → B.Nondegenerate →
     finrank K V = 2 * m →
-    Nat.card (TauCeti.BilinForm.isometryGroup B) =
+    Nat.card (LinearMap.BilinForm.isometryGroup B) =
       Nat.card K ^ (m ^ 2) * ∏ j ∈ Finset.Icc 1 m, (Nat.card K ^ (2 * j) - 1) := by
   intro m
   induction m with
@@ -315,21 +315,21 @@ theorem card_isometryGroup [Finite K] : ∀ (m : ℕ) {V : Type*} [AddCommGroup 
     set f := (B y e)⁻¹ • y
     have hfe : B f e = 1 := by
       rw [map_smul, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hy]
-    have horbit : MulAction.orbit (TauCeti.BilinForm.isometryGroup B) (e, f) =
+    have horbit : MulAction.orbit (LinearMap.BilinForm.isometryGroup B) (e, f) =
         {p : V × V | B p.2 p.1 = 1} := by
       ext p
       constructor
       · rintro ⟨g, rfl⟩
         change B ((g : V ≃ₗ[K] V) f) ((g : V ≃ₗ[K] V) e) = 1
-        rw [TauCeti.BilinForm.mem_isometryGroup_iff.mp g.2, hfe]
+        rw [LinearMap.BilinForm.mem_isometryGroup_iff.mp g.2, hfe]
       · intro h
         obtain ⟨g, hg, hge, hgf⟩ := exists_isometry_apply_pair hB hnd hfe h
         exact ⟨⟨g, hg⟩, Prod.ext hge hgf⟩
-    have hcard := (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup B) (e, f)).card_mul_index
+    have hcard := (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup B) (e, f)).card_mul_index
     rw [MulAction.index_stabilizer, horbit, ← Nat.card_coe_set_eq, card_stabilizer_pair hB hfe]
       at hcard
     have hZ : finrank K (B.orthogonal (span K {e, f})) = 2 * m := by
-      have := hB.finrank_orthogonal_span_pair_add_two hnd hfe
+      have := hB.finrank_orthogonal_span_pair_add_two hfe
       omega
     rw [← hcard, ih (B.restrict _) (fun z => hB.self_eq_zero z)
       (hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd) hZ]
@@ -351,7 +351,7 @@ section Standard
 variable {r : ℕ} {K : Type} [Field K]
 
 theorem map_isometryGroup_eq_statedSp :
-    (TauCeti.BilinForm.isometryGroup (pairedSympForm K r)).map
+    (LinearMap.BilinForm.isometryGroup (pairedSympForm K r)).map
       (basisMatrixEquiv (Pi.basisFun K (Fin r ⊕ Fin r))).toMonoidHom = StatedSp r K := by
   ext M
   rw [Subgroup.mem_map_equiv, isometry_iff_matrix (Pi.basisFun K (Fin r ⊕ Fin r)),

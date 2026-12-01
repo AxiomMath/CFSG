@@ -44,7 +44,7 @@ theorem tM_det : (tM d.i).det = 1 := by
 theorem wM_unitary : ((wM F).map (· ^ 3))ᵀ * wM F = 1 := by
   ext a b
   fin_cases a <;> fin_cases b <;> simp [wM, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals norm_num
+  norm_num
 
 theorem wM_det : (wM F).det = 1 := by
   simp [wM, Matrix.det_fin_three]
@@ -79,14 +79,14 @@ theorem wEl_conj_sEl : (wEl hF)⁻¹ * sEl hF d * wEl hF = tEl hF d := by
   rw [coe_mul_matrix, coe_mul_matrix, coe_inv_wEl, coe_sEl, coe_wEl, coe_tEl]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [wM, sM, tM, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals norm_num
+  norm_num
 
 theorem wEl_conj_tEl : (wEl hF)⁻¹ * tEl hF d * wEl hF = sEl hF d := by
   apply eq_of_matrix
   rw [coe_mul_matrix, coe_mul_matrix, coe_inv_wEl, coe_tEl, coe_wEl, coe_sEl]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [wM, sM, tM, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals norm_num
+  norm_num
 
 theorem sM_eq_diagonal (i : F) : sM i = diagonal ![-i, i, 1] := by
   ext a b

@@ -114,7 +114,7 @@ theorem omegaMinus_smallComm_diag_three {K : Type} [Field K] [Finite K] [CharP K
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     have hr : rkIdx (fixV (Subgroup.zpowers T)) = m := by
       unfold rkIdx
-      rw [hm, padicValNat.prime_pow]
+      rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hr]
     rw [hW, ← h1, hm, mul_comm] at hcard
     exact (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp
@@ -276,7 +276,7 @@ theorem omegaMinus_smallComm_diag_three {K : Type} [Field K] [Finite K] [CharP K
       have hpos : 0 < Module.finrank K (LinearMap.range f) :=
         Module.finrank_pos_iff_exists_ne_zero.mpr ⟨_, hne⟩
       omega
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hne).mp h1
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hne).mp h1
       ⟨f x, LinearMap.mem_range_self f x⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
   have hQa : StatedQuadMinus 3 K b c a ≠ 0 := by

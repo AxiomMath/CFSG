@@ -266,7 +266,7 @@ theorem phi_line (hH : E1Hyp M Q Z B t) (AM : ActionModel M Q Z)
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hg
     have hyR : (y : G) ∈ Rt M (LB M Q B) t := xpre_le_rt hc ht (Subgroup.mem_subgroupOf.mp hy)
     have h2 := LinearEquiv.congr_fun (phi_comm_of_comm_mem AM y x (hC _ hyR _ hx)) e
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [hβx e, hβx (AM.φ y e), map_add] at h2
     exact (add_left_cancel h2).symm
   obtain ⟨c, hc'⟩ := D.schur_β βx hcomm hr hk
@@ -370,7 +370,7 @@ theorem ntLine_of (hNt : StrothNtStatement) (hNK : E1NaturalKStatement) (hS1 : S
     intro r hr e
     have h2 := LinearEquiv.congr_fun
       (NtLine.phi_comm_of_comm_mem AM r ⟨n, hNH hn⟩ (hCt _ hr _ hn)) e
-    simp only [LinearEquiv.mul_apply] at h2
+    simp only [mul_apply_eq_comp] at h2
     rw [hcn e, hcn (AM.φ r e), map_add, map_smul] at h2
     exact smul_right_injective _ hcn0 (add_left_cancel h2)
   ·

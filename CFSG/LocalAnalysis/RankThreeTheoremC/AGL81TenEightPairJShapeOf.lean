@@ -92,7 +92,8 @@ theorem kFactThreeFourPairJShape_of (hB : LieOrderBridgeHyp) (hC : LieCharPartHy
     have hcard : Nat.card Y = 60 := by
       rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup]
       simp [Nat.factorial]
-    have hs : IsSimpleGroup Y := e'.isSimpleGroup
+    have hs : IsSimpleGroup Y :=
+      e'.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
     exact pairJ_clauses hB (by unfold IsPairJOrder; omega) hcard hs
       (fun _ T J hT hNJ hJ hJtop =>
         (CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.RankOneOut.false_of_alternating_five_parabolic

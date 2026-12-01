@@ -314,6 +314,7 @@ theorem gomiOnePConclusion_of_input (h1P : GomiLemma1PInput) (h : d.Hyp) (hK : d
       have hlY : π ⟨l, hlX⟩ ∈ Y ⊓ centralizer ({tb} : Set (CBar a)) := by
         refine mem_inf.2 ⟨⟨⟨l, hlX⟩, (⟨hlK₃.1, hlX⟩ : l ∈ CK), rfl⟩,
           mem_centralizer_singleton_iff.2 ?_⟩
+        show π ⟨l, hlX⟩ * tb = tb * π ⟨l, hlX⟩
         rw [htb, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (mem_centralizer_singleton_iff.1 hlK₃.2)

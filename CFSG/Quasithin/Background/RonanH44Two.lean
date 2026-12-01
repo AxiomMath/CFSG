@@ -73,7 +73,7 @@ theorem rk_fixV_rTr (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
         simp [mk, mat_mkH] }
   have h5 : 2 ^ n * (2 ^ n * ((2 ^ n) ^ 2 * 2 ^ n)) = 2 ^ (5 * n) := by ring
   rw [rk, Nat.card_congr e, Nat.card_prod, Nat.card_prod, Nat.card_prod, card_fixed hn hK, hK,
-    h5, padicValNat.prime_pow]
+    h5, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rhoT_trGL_fixes (hK : Nat.card K = (2 ^ n) ^ 2) {c : K} (hc : bar n c = c)
     {X : HMod n K} (hX : X ∈ fixV (Subgroup.zpowers (rTr hK))) :

@@ -75,7 +75,7 @@ theorem commute_of_blocks (hMF : IsCompl M F) {g h : V ≃ₗ[K] V}
     rw [map_add, hhF f f.2, map_add, hgM (h m) (hhM m m.2)]
   have e2 : h (g ((m : V) + f)) = h m + g f := by
     rw [map_add, hgM m m.2, map_add, hhF (g f) (hgF f f.2)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, e2]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, e2]
 
 theorem commute_of_eigen (hMF : IsCompl M F) {A g : V ≃ₗ[K] V} {s : K}
     (hAM : ∀ m ∈ M, A m = s • m) (hAF : ∀ f ∈ F, A f = -s • f)
@@ -86,7 +86,7 @@ theorem commute_of_eigen (hMF : IsCompl M F) {A g : V ≃ₗ[K] V} {s : K}
     rw [map_add, hAM m m.2, hAF f f.2, map_add, map_smul, map_smul]
   have e2 : A (g ((m : V) + f)) = s • g m + -s • g f := by
     rw [map_add, map_add, hAM _ (hgM m m.2), hAF _ (hgF f f.2)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, e2]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, e2]
 
 theorem exists_ext_subgroup {Q : QuadraticForm K V} (hMF : IsCompl M F)
     (horth : ∀ m ∈ M, ∀ f ∈ F, polar Q m f = 0)

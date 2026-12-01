@@ -14,9 +14,10 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic
 open CFSG.HardMathSupport.Cooperstein.Coordinator CFSG.Blueprint
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.Sporadic.LySchreier.Native
   CFSG.Sporadic.He.Native
+open Certificates.certificate3085 (lySeed)
 
-@[expose] noncomputable def lyDihCJ : J :=
-  evalWord seedFam lyDihWord
+@[expose] noncomputable def lyDihCJ : J lySeed :=
+  evalWord (seedFam lySeed) lyDihWord
 
 theorem lyDih_parts :
     (mulM 5 111 (lyDihC ()) (lyDihCi ()) == idM 111) = true ∧
@@ -26,36 +27,38 @@ theorem lyDih_parts :
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
-theorem repM_lyDihC : RepM (lyDihC ()) lyDihCJ :=
-  repM_evalWordM repM_seedM repM_seedMInv lyDihWord
+theorem repM_lyDihC : RepM lySeed (lyDihC ()) lyDihCJ :=
+  repM_evalWordM lySeed (repM_seedM lySeed) (repM_seedMInv lySeed) lyDihWord
 
 theorem repM_lyDihCi :
-    RepM (lyDihCi ()) lyDihCJ⁻¹ :=
-  repM_lyDihC.inv_of_check (beq_iff_eq.1 lyDih_parts.1)
+    RepM lySeed (lyDihCi ()) lyDihCJ⁻¹ :=
+  repM_lyDihC.inv_of_check lySeed (beq_iff_eq.1 lyDih_parts.1)
 
 theorem repM_lyDihP :
-    RepM (lyDihP ()) (a * (lyDihCJ * a * lyDihCJ⁻¹)) :=
-  repM_matA.mul ((repM_lyDihC.mul repM_matA).mul repM_lyDihCi)
+    RepM lySeed (lyDihP ()) (a lySeed * (lyDihCJ * a lySeed * lyDihCJ⁻¹)) :=
+  (repM_matA lySeed).mul lySeed
+    ((repM_lyDihC.mul lySeed (repM_matA lySeed)).mul lySeed repM_lyDihCi)
 
 theorem orderOf_lyDih :
-    orderOf (a * (lyDihCJ * a * lyDihCJ⁻¹)) = 37 := by
+    orderOf (a lySeed * (lyDihCJ * a lySeed * lyDihCJ⁻¹)) = 37 := by
   have : Fact (Nat.Prime 37) := ⟨by norm_num⟩
-  have hpow : RepM (powM 5 111 (lyDihP ()) 37) ((a * (lyDihCJ * a * lyDihCJ⁻¹)) ^ 37) := by
+  have hpow : RepM lySeed (powM 5 111 (lyDihP ()) 37)
+      ((a lySeed * (lyDihCJ * a lySeed * lyDihCJ⁻¹)) ^ 37) := by
     have h := repM_lyDihP
     unfold RepM at h ⊢
-    rw [toMat_powM, h, mat_pow']
+    rw [toMat_powM, h, mat_pow' lySeed]
   rw [beq_iff_eq.1 lyDih_parts.2.1] at hpow
-  refine orderOf_eq_prime (hpow.unique repM_id) fun h1 => ?_
+  refine orderOf_eq_prime (hpow.unique lySeed (repM_id lySeed)) fun h1 => ?_
   apply toMat_ne_of_diffMod5 lyDih_parts.2.2
-  rw [show toMat 5 111 (lyDihP ()) = mat _ from repM_lyDihP, h1,
-    show toMat 5 111 (idM 111) = mat 1 from repM_id]
+  rw [show toMat 5 111 (lyDihP ()) = mat lySeed _ from repM_lyDihP, h1,
+    show toMat 5 111 (idM 111) = mat lySeed 1 from repM_id lySeed]
 
 theorem orderOf_a_eq_two :
-    orderOf a = 2 := by
-  have h2 : a ^ 2 = 1 := by
+    orderOf (a lySeed) = 2 := by
+  have h2 : (a lySeed) ^ 2 = 1 := by
     rw [sq]
-    calc a * a = a * a⁻¹ := by rw [a_inv']
-      _ = 1 := mul_inv_cancel a
+    calc a lySeed * a lySeed = a lySeed * (a lySeed)⁻¹ := by rw [a_inv' lySeed]
+      _ = 1 := mul_inv_cancel (a lySeed)
   refine orderOf_eq_prime h2 fun h1 => ?_
   have h := orderOf_lyDih
   rw [h1, one_mul, mul_one, mul_inv_cancel, orderOf_one] at h
@@ -65,10 +68,11 @@ theorem ly_dihedral :
     ∀ t : NativeSporadic.Ly, t * t = 1 → t ≠ 1 →
       ∃ c : NativeSporadic.Ly, orderOf (t * (c * t * c⁻¹)) = 37 := by
   intro t ht2 ht1
-  set t₀ : NativeSporadic.Ly := lyEquivJ.symm a with ht₀
-  set c₀ : NativeSporadic.Ly := lyEquivJ.symm lyDihCJ with hc₀
+  set t₀ : NativeSporadic.Ly := (lyEquivJ lySeed).symm (a lySeed) with ht₀
+  set c₀ : NativeSporadic.Ly := (lyEquivJ lySeed).symm lyDihCJ with hc₀
   have h₀ : orderOf (t₀ * (c₀ * t₀ * c₀⁻¹)) = 37 := by
-    rw [ht₀, hc₀, ← map_inv, ← map_mul, ← map_mul, ← map_mul, MulEquiv.orderOf_eq, orderOf_lyDih]
+    rw [ht₀, hc₀, ← map_inv, ← map_mul, ← map_mul, ← map_mul, MulEquiv.orderOf_eq,
+      orderOf_lyDih]
   have ht₀2 : orderOf t₀ = 2 := by rw [ht₀, MulEquiv.orderOf_eq, orderOf_a_eq_two]
   have ht2' : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact ht2) ht1
   obtain ⟨h, hh⟩ := isConj_iff.1

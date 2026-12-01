@@ -269,7 +269,7 @@ theorem le_M_of_twE6Eight (hGA : GriessMultipliersAllModels)
     orderOf_eq_prime (Subtype.ext (by simpa using hx3)) (fun h1 => hx1 (congrArg Subtype.val h1))
   have h27 : 3 ^ 3 ∣ Nat.card ↥A' := by
     rw [hA'card]; exact pow_dvd_pow 3 (by omega)
-  obtain ⟨A₀', hA₀'c, hxA₀'⟩ := Sylow.exists_subgroup_card_pow_prime_le 3 h27
+  obtain ⟨A₀', hA₀'c, hxA₀'⟩ := Sylow.exists_subgroup_card_pow_prime_ge 3 h27
     (Subgroup.zpowers (⟨x, hxA'⟩ : ↥A')) (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
     (by norm_num)
   set A₀ : Subgroup (MulAut ↥(twistedE6RootGroup Kf σ)) := A₀'.map A'.subtype with hA₀
@@ -390,7 +390,7 @@ theorem false_of_twE6Two (hX : Rank3CuResExcSeven)
   have : Finite ↥A' := Nat.finite_of_card_ne_zero (by rw [hA'card]; positivity)
   have h81 : 3 ^ 4 ∣ Nat.card ↥A' := by
     rw [hA'card]; exact pow_dvd_pow 3 (by omega)
-  obtain ⟨D₀, hD₀c, -⟩ := Sylow.exists_subgroup_card_pow_prime_le 3 h81 (⊥ : Subgroup ↥A') (n := 0)
+  obtain ⟨D₀, hD₀c, -⟩ := Sylow.exists_subgroup_card_pow_prime_ge 3 h81 (⊥ : Subgroup ↥A') (n := 0)
     (by rw [Subgroup.card_bot, pow_zero]) (by norm_num)
   obtain ⟨F, hFD, hF9, V, hV1, hV2, hVF⟩ := hX Kf σ (by rw [hKf, hq2]) (fun c => by rw [hσ, hq2])
     (D₀.map A'.subtype) (hA'el.mono (Subgroup.map_subtype_le D₀))

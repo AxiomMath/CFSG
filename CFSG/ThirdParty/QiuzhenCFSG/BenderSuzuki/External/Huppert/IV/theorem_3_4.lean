@@ -1137,7 +1137,7 @@ private theorem huppert_IV_3_4_sylow_inf_commutator_le_grunKernelSubgroup
         (Q := Q) (q := q) S
   intro x hx
   have hxV : x ∈ V.ker :=
-    Abelianization.commutator_subset_ker (f := V) hx.2
+    Group.Abelianization.commutator_le_ker (f := V) hx.2
   have hxker : x ∈ V.ker ⊓ (S : Subgroup Q) := ⟨hxV, hx.1⟩
   simpa [D, hker] using hxker
 

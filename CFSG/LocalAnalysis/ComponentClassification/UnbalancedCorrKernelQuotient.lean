@@ -174,12 +174,12 @@ theorem faithful_quotient_facts {F A : Type*} [Group F] [Finite F] [Group A] [Fi
       refine ⟨k * f, hkf, ?_⟩
       have hk' : k ∈ η.ker := by rw [hker]; exact hk
       rw [map_mul, MonoidHom.mem_ker.mp hk', one_mul]
-    · rw [mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        (mem_centralizer_singleton_iff.mp hx)]
+    · rw [mem_comap, mem_centralizer_singleton_iff]
+      exact (mem_centralizer_singleton_iff.mp hx).map η
   have hLtA : L.map η ≤ centralizer ({η t} : Set A) := by
     rintro _ ⟨l, hl, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (htL hl)]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp (htL hl)).map η
   have hcompL : IsComponent ((L.map η).subgroupOf (centralizer ({η t} : Set A))) := by
     set Ct := centralizer ({t} : Set F) with hCt'
     set φ : Ct →* centralizer ({η t} : Set A) :=

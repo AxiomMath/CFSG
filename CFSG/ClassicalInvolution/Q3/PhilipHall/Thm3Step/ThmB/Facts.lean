@@ -192,8 +192,9 @@ theorem le_centralizer_of_odd {M X : Subgroup Y} (hM : M ∈ Φ) (hX : Odd (Nat.
       have hv1 : padicValNat 2 (Nat.card ↥(M ⊓ conjSub x M)) = 1 := by
         have hpos : 0 < Nat.card ↥(M ⊓ conjSub x M) := Nat.card_pos
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-        have : 1 ≤ padicValNat 2 (Nat.card ↥(M ⊓ conjSub x M)) :=
-          one_le_padicValNat_of_dvd hpos.ne' h2
+        have : 1 ≤ padicValNat 2 (Nat.card ↥(M ⊓ conjSub x M)) := by
+          rw [Nat.padicValNat_def]
+          exact one_le_multiplicity_of_dvd hpos.ne' h2
         omega
       have hc := hcomm hv1
       rw [h.oddCoreOf_eq_bot hM, bot_inf_eq, le_bot_iff,

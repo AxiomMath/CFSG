@@ -28,7 +28,7 @@ theorem oddCore_card_submodule_modEq {V : Type*} [AddCommGroup V] [Module (ZMod 
     | zero => intro y; simp
     | succ n ih =>
       intro y
-      rw [Function.iterate_succ_apply', pow_succ', Module.End.mul_apply, ← ih]
+      rw [Function.iterate_succ_apply', pow_succ', mul_apply_eq_comp, ← ih]
   have hf : f^[p] = id := by
     funext y
     apply Subtype.ext

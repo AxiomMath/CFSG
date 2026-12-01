@@ -451,7 +451,9 @@ private theorem sk_lemmaT
     exact odd_card_oddCoreOf _
   have hPβ : P ≤ centralizer ({π x'} : Set _) := by
     rintro _ ⟨q, hq, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show (π q) * (π x') = (π x') * (π q)
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp
       ((inf_le_right : C ⊓ cen x ≤ cen x) (oddCoreOf_le _ hq)))

@@ -403,7 +403,7 @@ theorem specialBlock_eq_levi_paired (hQ : (QuadraticMap.polarBilin Q).Nondegener
       AdjoinRoot.powerBasis_dim, hdeg]
   have hsurj : Function.Surjective (algebraMap K (AdjoinRoot h)) := by
     intro e
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : AdjoinRoot h) one_ne_zero).mp
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (1 : AdjoinRoot h) one_ne_zero).mp
       hrank1 e
     exact ⟨c, by rw [Algebra.algebraMap_eq_smul_one]; exact hc⟩
   have hinj : Function.Injective (algebraMap K (AdjoinRoot h)) :=
@@ -838,7 +838,7 @@ theorem exists_hermitian_isotropic_pair (hd : finrank K E = 2) (σ : E →+* E)
     have hex : ∃ w : M, ∀ c : E, c • u₁ ≠ w := by
       by_contra hcon
       push Not at hcon
-      have h1 : finrank E M = 1 := (finrank_eq_one_iff_of_nonzero' u₁ hu₁).mpr hcon
+      have h1 : finrank E M = 1 := (finrank_eq_one_iff_of_ne_zero' u₁ hu₁).mpr hcon
       omega
     obtain ⟨w, hw⟩ := hex
     set u₂ : M := w - ((B u₁ u₁)⁻¹ * B u₁ w) • u₁ with hu₂def

@@ -39,7 +39,8 @@ theorem ctx74 (hII : II4_4_4_center) (hg : IG_10_32_P) (h : Cfg7 G z S K₁ K₂
   S₁idx := h.S1_relIndex
   tP₁ := h.tP₁
   tP₂ := h.tP₂
-  hE := fun x => by rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  hE := fun x => by simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute,
+    SemiconjBy]
   frat := h.frat hII hg hc73
   E₂E := hE₂E
   E₂idx := hE₂idx

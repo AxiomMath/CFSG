@@ -32,7 +32,7 @@ theorem langRatWRestrict_pow_coe {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) (w 
   induction k generalizing ψ with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, pow_succ, mul_smul, coe_wRestrict]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_smul, coe_wRestrict]
 
 private theorem langRatFC_sigmaT_pow_tmul {τ : Tag} {L : Type} [Field L]
     (Ψ : Set (Fin τ.rank → ℤ)) (w : WeylGroup τ)
@@ -42,8 +42,8 @@ private theorem langRatFC_sigmaT_pow_tmul {τ : Tag} {L : Type} [Field L]
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
-    rw [langRatSigmaT_tmul, pow_succ', Module.End.mul_apply, smul_smul, pow_succ']
+    rw [pow_succ', mul_apply_eq_comp, ih]
+    rw [langRatSigmaT_tmul, pow_succ', mul_apply_eq_comp, smul_smul, pow_succ']
 
 private theorem langRatFC_toMul_piT_tmul {τ : Tag} {L : Type} [Field L]
     (Ψ : Set (Fin τ.rank → ℤ)) (ψ : ↥(Submodule.span ℤ Ψ)) (v : Additive Lˣ) :
@@ -139,11 +139,11 @@ private theorem langRatFC_sigmaT_pow_apply {τ : Tag} {L : Type} [Field L]
   have hW : wRestrict Ψ w hw ^ n = 1 := by
     refine LinearMap.ext_on (Submodule.span_span_coe_preimage (R := ℤ) (s := Ψ)) fun ψ hψ => ?_
     apply Subtype.ext
-    rw [langRatWRestrict_pow_coe, Module.End.one_apply]
+    rw [langRatWRestrict_pow_coe, one_apply_eq_self]
     exact hwn _ hψ
   induction t using TensorProduct.inductionOn with
   | tmul ψ v =>
-    rw [langRatFC_sigmaT_pow_tmul, hW, Module.End.one_apply]
+    rw [langRatFC_sigmaT_pow_tmul, hW, one_apply_eq_self]
     exact TensorProduct.tmul_smul (R := ℤ) (R' := ℤ) (M := ↥(Submodule.span ℤ Ψ))
       (N := Additive Lˣ) ((q : ℤ) ^ n) ψ v
   | add x y hx hy => rw [map_add, hx, hy, smul_add]
@@ -191,9 +191,9 @@ theorem langRatNormGeneration {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
   have hνy : ∑ k ∈ Finset.range n, (σ ^ k) y = x := by
     have h1 : ∀ k : ℕ, (σ ^ k) y = (σ ^ (k + 1)) z - (σ ^ k) z := by
       intro k
-      rw [hy, map_sub, pow_succ, Module.End.mul_apply]
+      rw [hy, map_sub, pow_succ, mul_apply_eq_comp]
     simp_rw [h1]
-    rw [Finset.sum_range_sub (fun k => (σ ^ k) z) n, hσn, pow_zero, Module.End.one_apply,
+    rw [Finset.sum_range_sub (fun k => (σ ^ k) z) n, hσn, pow_zero, one_apply_eq_self,
       ← hz, sub_smul, one_smul]
   have hyc : ((q : ℤ) ^ n - 1) • y = 0 := by
     rw [hy, smul_sub, ← map_zsmul, hz, hx, sub_self]

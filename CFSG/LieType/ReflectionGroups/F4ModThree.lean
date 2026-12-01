@@ -29,7 +29,7 @@ private theorem pairStep_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (s * t) (v + x • a + y • b) =
       v + (pairStep (f b) (g a) (g v) (f v) (x, y)).1 • a +
         (pairStep (f b) (g a) (g v) (f v) (x, y)).2 • b := by
-  rw [LinearEquiv.mul_apply, ht, hs]
+  rw [mul_apply_eq_comp, ht, hs]
   simp only [pairStep, map_add, map_sub, map_smul, smul_eq_mul, hfa, hgb]
   module
 
@@ -43,7 +43,7 @@ private theorem pairStep_pow_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) 
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, Function.iterate_succ_apply']
+    rw [pow_succ', mul_apply_eq_comp, ih, Function.iterate_succ_apply']
     exact pairStep_apply hfa hgb hs ht v _ _
 
 private theorem pairStep_pow_apply_zero {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -210,7 +210,7 @@ private theorem exists_refl_data {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hra : r a = -a := by
     obtain ⟨w, hw⟩ : a ∈ LinearMap.range M := (e.symm 1).2
     have hrr : r (r w) = w := by
-      rw [← LinearEquiv.mul_apply, hr2]
+      rw [← mul_apply_eq_comp, hr2]
       rfl
     have hw' : r w - w = a := by simpa [M] using hw
     rw [← hw', map_sub, hrr]

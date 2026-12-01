@@ -52,7 +52,7 @@ theorem diagSL_mul_unipotent (l : Kˣ) (s : K) :
   fin_cases i <;> fin_cases j
   all_goals simp [coe_diagSL, coe_unipotent, Matrix.mul_apply, Fin.sum_univ_two,
     Matrix.adjugate_fin_two]
-  all_goals ring
+  ring
 
 theorem closure_unipotent_lowerUni :
     Subgroup.closure (Set.range (unipotent (F := K)) ∪ Set.range (lowerUni (K := K))) = ⊤ := by

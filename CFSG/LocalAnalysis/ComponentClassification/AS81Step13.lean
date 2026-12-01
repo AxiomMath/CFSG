@@ -166,7 +166,8 @@ theorem exists_sylow_centerIn_eq (h11 : Step11) {d : L34E16Cert}
     · obtain ⟨P, hP, -⟩ :=
         AschbacherTheorem3.exists_isSylowOf_le (L := A) IsPGroup.of_bot bot_le
       refine ⟨P, hP, fun t _ => ?_⟩
-      rw [mem_centralizer_singleton_iff, ha1, mul_one, one_mul]
+      rw [mem_centralizer_singleton_iff, ha1]
+      exact Commute.one_right t
     · have ha2' : (⟨a, ha⟩ : ↥A) ^ 2 = 1 := Subtype.ext (by simpa using ha2)
       have ha1' : (⟨a, ha⟩ : ↥A) ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
       obtain ⟨T, -, hTC⟩ := exists_sylow_le_centralizer c ha2' ha1'

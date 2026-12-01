@@ -72,7 +72,7 @@ theorem rckA4_preimage_center {G C : Type*} [Group G] [Group C] (Ψ : G →* C)
           _ = ⁅x, y'⁆ := by group
       show ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆
       rw [h1, h2]
-  have hle : commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hle : commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Subgroup.mem_center_iff]
   intro y
   have hy : f y = 1 := hle (by rw [hperf]; trivial)

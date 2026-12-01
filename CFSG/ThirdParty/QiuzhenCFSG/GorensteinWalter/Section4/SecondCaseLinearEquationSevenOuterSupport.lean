@@ -104,7 +104,7 @@ private theorem commutator_le_centralizer_of_isNormalIn_isCyclic
   have hxy : ⁅xB, yB⁆ ∈ ⁅(⊤ : Subgroup B), ⊤⁆ :=
     Subgroup.commutator_mem_commutator (Subgroup.mem_top xB) (Subgroup.mem_top yB)
   have hker : ⁅xB, yB⁆ ∈ φ.ker :=
-    Abelianization.commutator_subset_ker φ hxy
+    Group.Abelianization.commutator_le_ker φ hxy
   have hker' : ι ⁅xB, yB⁆ ∈ N.normalizerMonoidHom.ker := by
     exact hker
   rw [N.normalizerMonoidHom_ker] at hker'

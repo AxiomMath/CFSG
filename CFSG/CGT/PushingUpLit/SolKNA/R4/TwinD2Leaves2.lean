@@ -116,7 +116,7 @@ theorem card_inf_le_two_of_not_mem_normalizer (hΩ : HypOmegaGen Ω) {J L : Subg
   have h1 := (hΩ.omega4 J hJ (conjSub v J) (hΩ.conjInvariant v J hJ) hJv.symm).1
   have hJJ2 : IsPGroup 2 ↥(J ⊓ conjSub v J) := hJ2.to_le inf_le_left
   obtain ⟨k, hk⟩ := hJJ2.exists_card_eq
-  rw [hk, padicValNat.prime_pow] at h1
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h1
   have hc := Subgroup.card_le_of_le hle
   rw [hk] at hc
   have : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) h1

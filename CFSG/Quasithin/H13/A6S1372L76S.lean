@@ -211,11 +211,11 @@ theorem compl_ok : ∀ a b : Fin 4 → ZMod 2, ComplOK a b := by
 
 theorem compl_e0 (a b : Fin 4 → ZMod 2) : compl a b *ᵥ Pi.single 0 1 = a := by
   funext i
-  simp [compl, cols, Matrix.mulVec_single]
+  simp [compl, cols, Function.swap_def, Matrix.mulVec_single]
 
 theorem compl_e1 (a b : Fin 4 → ZMod 2) : compl a b *ᵥ Pi.single 1 1 = b := by
   funext i
-  simp [compl, cols, Matrix.mulVec_single]
+  simp [compl, cols, Function.swap_def, Matrix.mulVec_single]
 
 theorem isUnit_compl {a b : Fin 4 → ZMod 2} (ha : a ≠ 0) (hb : b ≠ 0) (hab : a ≠ b) :
     IsUnit (compl a b) := by

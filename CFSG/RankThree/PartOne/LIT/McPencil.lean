@@ -102,7 +102,7 @@ private noncomputable def slActN {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     rw [Matrix.toLinearEquiv_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin_one]
     rfl
   map_mul' A B := LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, Matrix.toLinearEquiv_apply, Matrix.toLinearEquiv_apply,
+    rw [mul_apply_eq_comp, Matrix.toLinearEquiv_apply, Matrix.toLinearEquiv_apply,
       Matrix.toLinearEquiv_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin_mul b b b]
     rfl
 

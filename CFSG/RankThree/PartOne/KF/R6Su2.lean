@@ -51,7 +51,7 @@ theorem blk25_gram [CharP K 2] (X : Matrix (Fin 2) (Fin 2) K) (hX : X.det = 1) :
   ext i j
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   fin_cases i <;> fin_cases j <;>
-    simp [blk25, antidiag, Matrix.mul_apply, Fin.sum_univ_five, Matrix.transpose_apply, Fin.rev]
+    simp [blk25, antidiag, Matrix.mul_apply, Fin.sum_univ_five]
   all_goals first
     | linear_combination (X 0 0 * X 1 0) * h2
     | linear_combination hX + (X 0 1 * X 1 0) * h2

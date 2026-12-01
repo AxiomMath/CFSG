@@ -65,7 +65,7 @@ variable {K : Type} [Field K] {ε f : ℕ}
 theorem zBlock_eichM_mul_blkZM (σ : K →+* K) (a : Fin ε → K) (c : K)
     (C : Matrix (Fin ε) (Fin ε) K) : zBlock (eichM σ a c * blkZM C) = C := by
   ext k l
-  simp [zBlock, eichM, blkZM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero]
+  simp [zBlock, eichM, blkZM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero]
 
 variable (h : UnitaryFieldData 2 f K)
 
@@ -89,7 +89,7 @@ theorem zBlock_mul [CharP K 2] {g g' : hypSU h 1 ε} (hg : g ∈ stabE h) (hg' :
 theorem zBlock_one :
     zBlock (1 : Matrix (HypIndex 1 ε) (HypIndex 1 ε) K) = 1 := by
   ext k l
-  simp [zBlock, one_apply]
+  simp [zBlock, Matrix.one_apply]
 
 theorem exists_zBlock_eq [CharP K 2] {g : hypSU h 1 ε} (hg : g ∈ stabE h) :
     ∃ C : StatedSU ε (2 ^ f) K, ((C : GL (Fin ε) K) : Matrix (Fin ε) (Fin ε) K) =
@@ -171,7 +171,7 @@ omit [Field K] in
 theorem eichM_mul_blkZM_apply_z_f [Field K] (σ : K →+* K) (a : Fin ε → K) (c : K)
     (C : Matrix (Fin ε) (Fin ε) K) (k : Fin ε) :
     (eichM σ a c * blkZM C) (.inr (.inl k)) hF = a k := by
-  simp [eichM, blkZM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero]
+  simp [eichM, blkZM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero]
 
 theorem exists_eq_eichM_avec [CharP K 2] (g : stabE (ε := ε) h) :
     ∃ c : K, smat h g = eichM h.bar (avec h g) c * blkZM (rmat h g) := by
@@ -208,7 +208,7 @@ variable [CharP K 2]
 omit [CharP K 2] in
 theorem avec_one : avec h (1 : stabE (ε := ε) h) = 0 := by
   funext k
-  simp [avec, smat, one_apply]
+  simp [avec, smat]
 
 theorem avec_inv (g : stabE (ε := ε) h) : avec h g⁻¹ = -(rmat h g⁻¹ *ᵥ avec h g) := by
   have h1 := avec_mul h g⁻¹ g

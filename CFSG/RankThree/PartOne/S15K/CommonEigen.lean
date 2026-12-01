@@ -38,7 +38,7 @@ theorem exists_eigen_on_stable [FiniteDimensional E W] {p : ℕ} (hp : 0 < p) {�
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   have hT'p : T' ^ p = 1 := LinearMap.ext fun w => Subtype.ext (by rw [hpow, hT]; rfl)
   have hroot : Polynomial.aeval T' (X ^ p - 1 : E[X]) = 0 := by simp [hT'p]
@@ -57,12 +57,12 @@ theorem pow_apply_of_eigen {T : Module.End E W} {c : E} {v : W} (hv : T v = c �
     (T ^ n) v = c ^ n • v := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, Module.End.mul_apply, hv, map_smul, ih, smul_smul, pow_succ']
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ']
 
 theorem eigenvalue_pow_eq_one {p : ℕ} {T : Module.End E W} (hT : T ^ p = 1) {c : E} {v : W}
     (hv0 : v ≠ 0) (hv : T v = c • v) : c ^ p = 1 := by
   have h1 := pow_apply_of_eigen hv p
-  rw [hT, Module.End.one_apply] at h1
+  rw [hT, one_apply_eq_self] at h1
   have h2 : (c ^ p - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
   exact sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hv0)
 
@@ -134,7 +134,7 @@ theorem exists_eigen_ne_one [FiniteDimensional E W] [CharP E 2] {p : ℕ} (hp : 
     intro u hu
     rw [hNdef, LinearMap.mem_ker] at hu ⊢
     have := congrArg (fun f => f u) hBg
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hu, map_zero]
   obtain ⟨ξ, v, hvN, hv0, hv⟩ := exists_eigen_on_stable hp.pos hζ hg hN hstab
   refine ⟨ξ, v, hv0, hv, ?_⟩
@@ -143,7 +143,7 @@ theorem exists_eigen_ne_one [FiniteDimensional E W] [CharP E 2] {p : ℕ} (hp : 
     intro i
     induction i with
     | zero => rfl
-    | succ i ih => rw [pow_succ, Module.End.mul_apply, hv, one_smul, ih]
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hv, one_smul, ih]
   have hBv : B v = (p : E) • v := by
     rw [hB, LinearMap.sum_apply]
     simp [hgi, ← Nat.cast_smul_eq_nsmul E]
@@ -203,7 +203,7 @@ theorem exists_decomp {p : ℕ} (hpE : (p : E) ≠ 0) (g : Module.End E W) (hg :
     rw [smul_sub, smul_smul, inv_mul_cancel₀ hc₀ne, one_smul]
     abel
   · have := congrArg (fun f => f w) hAQ
-    simp only [Module.End.mul_apply, LinearMap.zero_apply] at this
+    simp only [mul_apply_eq_comp, LinearMap.zero_apply] at this
     rw [map_smul, this, smul_zero]
 
 end CFSG.RankThree.PartOne.S15K

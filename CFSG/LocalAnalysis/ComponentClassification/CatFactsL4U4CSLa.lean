@@ -25,17 +25,17 @@ theorem mZ_mul_mZ {l : F} (hl : l * l = 1) : mZ l * mZ l = -1 := by
 theorem mZ_uK (l a b : F) : mZ l * (uK l (-a) (-b))ᵀ = uK l a b * mZ l := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mZ, uK, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;> ring
+    simp [mZ, uK, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
 theorem mZ_lK (l a b : F) : mZ l * (lK l (-a) (-b))ᵀ = lK l a b * mZ l := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mZ, lK, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;> ring
+    simp [mZ, lK, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
 theorem eK_mZ (l a b : F) : eK l a b * mZ l = mZ l * (eK l a b)ᵀ := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mZ, eK, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;> ring
+    simp [mZ, eK, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
 
 theorem map_uK (σ : F ≃+* F) {l : F} (hσ : σ l = l) (a b : F) :
     (uK l a b).map σ = uK l (σ a) (σ b) := by

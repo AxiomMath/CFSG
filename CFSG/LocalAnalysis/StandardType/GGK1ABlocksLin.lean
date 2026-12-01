@@ -707,7 +707,7 @@ private theorem ggK1Abl_X_sub_one_not_mem_mult {N : ℕ} {K : Type} [Field K] [F
     have h2 : a - b = 0 := by
       have h3 : aeval (ggK1A_glEnd xhat.1) u
           (aeval (ggK1A_glEnd xhat.1) (X - 1 : K[X]) (a - b)) = a - b := by
-        rw [← Module.End.mul_apply, h1, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, h1, one_apply_eq_self]
       rw [map_sub, hab, sub_self, map_zero] at h3
       exact h3.symm
     exact sub_eq_zero.mp h2
@@ -855,7 +855,7 @@ private theorem ggK1Abl_iota_centralizer {N : ℕ} {K : Type} [Field K]
 
 private theorem ggK1Abl_hom_eq_one_of_perfect {G A : Type} [Group G] [Group A]
     [IsMulCommutative A] (φ : G →* A) (hperf : commutator G = ⊤) : φ = 1 := by
-  have hker : commutator G ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator G ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hperf] at hker
   exact MonoidHom.ext fun g => MonoidHom.mem_ker.mp (hker (Subgroup.mem_top g))
 

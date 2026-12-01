@@ -77,7 +77,7 @@ theorem coset_subset_class_of_centralizing
       exact Q.inv_mem hf.1
   have hQuf : ∀ f ∈ Q, Q ≤ Subgroup.centralizer ({u * f} : Set G) := by
     intro f hf a ha
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [show a * (u * f) = (a * u) * f by group, ← hcommu a ha, mul_assoc, hQab a ha f hf,
       ← mul_assoc]
   intro e he

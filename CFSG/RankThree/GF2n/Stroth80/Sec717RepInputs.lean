@@ -156,7 +156,7 @@ theorem exists_normal_of_mapsTo (I : Sec717RepInputs B Qf φ V L Nb Rb T) (U : S
   · rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
     refine ⟨Rb.mul_mem ha hb, fun p hp => ?_⟩
     have e : opm (φ (a * b)) p = opm (φ a) (φ b p) + opm (φ b) p := by
-      simp only [opm_apply, map_mul, LinearEquiv.mul_apply]
+      simp only [opm_apply, map_mul, mul_apply_eq_comp]
       abel
     rw [e]
     exact U.add_mem (ha' _ (I.layer.Rb_P b hb p hp)) (hb' p hp)

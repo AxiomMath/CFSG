@@ -122,7 +122,7 @@ theorem phiL_injective :
   change (A.val * single j 0 (1 : F)) i 0 = (single j 0 (1 : F)) i 0 at h
   rw [mul_single_apply_same, mul_one, single_apply] at h
   change A.val i j = (1 : Matrix (Fin 2) (Fin 2) F) i j
-  rw [h, one_apply]
+  rw [h, Matrix.one_apply]
   rcases eq_or_ne i j with rfl | hij
   · simp
   · simp [hij, Ne.symm hij]
@@ -139,7 +139,7 @@ theorem phiR_injective :
   change (single 0 i (1 : F) * (D⁻¹).val) 0 j = (single 0 i (1 : F)) 0 j at h
   rw [single_mul_apply_same, one_mul, single_apply] at h
   change (D⁻¹).val i j = (1 : Matrix (Fin 2) (Fin 2) F) i j
-  rw [h, one_apply]
+  rw [h, Matrix.one_apply]
   rcases eq_or_ne i j with rfl | hij
   · simp
   · simp [hij]

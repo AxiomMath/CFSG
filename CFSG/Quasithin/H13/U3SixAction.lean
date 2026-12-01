@@ -144,7 +144,7 @@ theorem u3_six_action_profile_producer
       refine LinearEquiv.ext fun x => ?_
       apply Additive.toMul.injective
       apply Subtype.ext
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, coe_u3ConjLin_apply, coe_u3ConjLin_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, coe_u3ConjLin_apply, coe_u3ConjLin_apply,
         coe_u3ConjLin_apply, coe_u3ConjLin_apply]
       simp only [Subgroup.coe_inv]
       group

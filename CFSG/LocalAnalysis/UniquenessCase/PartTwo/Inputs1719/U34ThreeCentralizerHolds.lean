@@ -262,7 +262,7 @@ private theorem u34TransferCentralizer {X : Type} [Group X] (e : X ≃* Y) (x : 
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hz' := Subgroup.mem_centralizer_singleton_iff.mp hz
       apply e.injective
-      simpa only [map_mul, e.apply_symm_apply] using hz'
+      simpa only [map_mul, e.apply_symm_apply] using hz'.eq
   let eC : Subgroup.centralizer ({x} : Set X) ≃*
       Subgroup.centralizer ({e x} : Set Y) :=
     (Subgroup.equivMapOfInjective (Subgroup.centralizer ({x} : Set X)) e.toMonoidHom

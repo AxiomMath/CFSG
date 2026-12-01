@@ -35,7 +35,7 @@ theorem exists_conj_aut (hval : IsValentiner K Γ) (hO : IsSixOrbit (valL Γ) pt
       obtain ⟨v, rfl⟩ := n.1.surjective w
       exact h v))
   have hmul : ∀ γ δ, β₀ (γ * δ) = β₀ γ * β₀ δ := fun γ δ => hext _ _ fun v => by
-    rw [Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply, hβ', hβ', hβ']
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp, hβ', hβ', hβ']
     simp [map_mul]
   have hone : β₀ 1 = 1 := hext _ _ fun v => by
     rw [hβ']

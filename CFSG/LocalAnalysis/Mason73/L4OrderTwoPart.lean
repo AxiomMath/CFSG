@@ -36,40 +36,35 @@ theorem fac_two_gcd_of_odd {k : ℕ} (hk : Odd k) (x : ℕ) : (Nat.gcd k x).fact
   Nat.factorization_eq_zero_of_not_dvd fun h => hk.not_two_dvd_nat (h.trans (Nat.gcd_dvd_left k x))
 
 theorem fac_two_six : (6 : ℕ).factorization 2 = 1 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
+  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
   exact padicValNat_eq_one_of_mod_four (by norm_num)
 
 theorem fac_two_sq_sub_one (hq : Odd q) (hq1 : 1 < q) :
     (q ^ 2 - 1).factorization 2 = (q - 1).factorization 2 + (q + 1).factorization 2 := by
-  simp only [Nat.factorization_def _ Nat.prime_two]
-  exact padicValNat_sq_sub_one hq hq1
+  simpa only [Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def] using padicValNat_sq_sub_one hq hq1
 
 theorem fac_two_pow_sub_one_of_odd (hq : Odd q) (hq1 : 1 < q) {j : ℕ} (hj : Odd j) :
     (q ^ j - 1).factorization 2 = (q - 1).factorization 2 := by
-  simp only [Nat.factorization_def _ Nat.prime_two]
-  exact padicValNat_pow_sub_one_of_odd hq hq1 hj
+  simpa only [Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def] using padicValNat_pow_sub_one_of_odd hq hq1 hj
 
 theorem fac_two_pow_add_one_of_odd (hq : Odd q) {j : ℕ} (hj : Odd j) :
     (q ^ j + 1).factorization 2 = (q + 1).factorization 2 := by
-  simp only [Nat.factorization_def _ Nat.prime_two]
-  exact padicValNat_pow_add_one_of_odd hq hj
+  simpa only [Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def] using padicValNat_pow_add_one_of_odd hq hj
 
 theorem fac_two_pow_four_sub_one (hq : Odd q) (hq1 : 1 < q) :
     (q ^ 4 - 1).factorization 2 = (q ^ 2 - 1).factorization 2 + 1 := by
-  simp only [Nat.factorization_def _ Nat.prime_two]
-  exact padicValNat_pow_four_sub_one hq hq1
+  simpa only [Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def] using padicValNat_pow_four_sub_one hq hq1
 
 theorem fac_two_pow_six_sub_one (hq : Odd q) (hq1 : 1 < q) :
     (q ^ 6 - 1).factorization 2 = (q ^ 2 - 1).factorization 2 := by
-  simp only [Nat.factorization_def _ Nat.prime_two]
-  exact padicValNat_pow_six_sub_one hq hq1
+  simpa only [Nat.factorization_def _ Nat.prime_two, Nat.padicValNat_def] using padicValNat_pow_six_sub_one hq hq1
 
 theorem fac_two_sub_one_of_three (hq : q % 4 = 3) : (q - 1).factorization 2 = 1 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
+  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
   exact padicValNat_eq_one_of_mod_four (by omega)
 
 theorem fac_two_add_one_of_one (hq : q % 4 = 1) : (q + 1).factorization 2 = 1 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
+  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def]
   exact padicValNat_eq_one_of_mod_four (by omega)
 
 theorem one_le_fac_two_add_one (hq : Odd q) : 1 ≤ (q + 1).factorization 2 :=
@@ -291,9 +286,11 @@ theorem factorization_two_ordRee {f : ℕ} (hf : Odd f) :
   have h := fac_two_of_mul_eq hq (N := Open.ordRee (3 ^ f)) (g := 1) (e := 3) one_ne_zero
     (mul_ne_zero h3 h1) (by rw [Open.ordRee, mul_one, mul_assoc])
   rw [Nat.factorization_one, Finsupp.zero_apply, add_zero, fac_two_mul h3 h1,
-    fac_two_pow_add_one_of_odd hq (by decide : Odd 3),
-    Nat.factorization_def (3 ^ f + 1) Nat.prime_two, Nat.factorization_def (3 ^ f - 1) Nat.prime_two,
-    padicValNat_three_pow_add_one_of_odd hf, padicValNat_three_pow_sub_one_of_odd hf] at h
+    fac_two_pow_add_one_of_odd hq (by decide : Odd 3)] at h
+  rw [Nat.factorization_def (3 ^ f + 1) Nat.prime_two,
+    Nat.factorization_def (3 ^ f - 1) Nat.prime_two, ← Nat.padicValNat_def,
+    ← Nat.padicValNat_def, padicValNat_three_pow_add_one_of_odd hf,
+    padicValNat_three_pow_sub_one_of_odd hf] at h
   omega
 
 end CFSG.LocalAnalysis.Mason73

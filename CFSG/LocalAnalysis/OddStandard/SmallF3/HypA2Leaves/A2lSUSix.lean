@@ -257,7 +257,7 @@ theorem a2l_exists_sl2_27_statedSU {F : Type} [Field F] (hF : Nat.card F = 9) :
     have hx : x ∈ commutator SL(2, E) := by
       rw [Group.IsPerfect.commutator_eq_top]
       exact Subgroup.mem_top x
-    have h1 := congrArg Units.val (MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker δ hx))
+    have h1 := congrArg Units.val (MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker δ hx))
     simpa [δ, Matrix.GeneralLinearGroup.val_det_apply] using h1
   refine ⟨E, inferInstance, inferInstance,
     a2lSpSU φ hi (6 - 2 * 3) hd hbar hφ hP (by norm_num) W hdet, hEc,

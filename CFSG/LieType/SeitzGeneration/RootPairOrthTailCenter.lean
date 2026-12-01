@@ -163,7 +163,7 @@ theorem HypCoord.exists_move_T (hb : CoordEichlerT H S) {p j : Fin d} (hp : p �
       exact single_apply_ne hne
     simp [this]
     abel
-  rw [LinearEquiv.mul_apply, e1, ← e2, ← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [mul_apply_eq_comp, e1, ← e2, ← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem HypCoord.elementaryGroup_le_of_rootLine_T (hnd : (polarBilin Q).Nondegenerate)
@@ -179,7 +179,7 @@ theorem HypCoord.elementaryGroup_le_of_rootLine_T (hnd : (polarBilin Q).Nondegen
     (by rw [S.star_star j hj]; exact fun h => hjp h.symm)
   have hf : IsRootCenter Q H (Pi.single (S.star p) 1 : Fin d → K) := by
     have := he.map hH (H.mul_mem hh₂ hh₁)
-    rwa [LinearEquiv.mul_apply, e₁, e₂] at this
+    rwa [mul_apply_eq_comp, e₁, e₂] at this
   have hpair : polar Q (Pi.single p 1 : Fin d → K) (Pi.single (S.star p) 1) = 1 := by
     rw [S.polar_single_single hp]; simp
   exact elementaryGroup_le_of_hypPair hnd hH
@@ -222,10 +222,10 @@ theorem HypCoord.elementaryGroup_le_of_basic_line_T (hnd : (polarBilin Q).Nondeg
     set E := eichler Q (Pi.single j 1 : Fin d → K) (Pi.single a 1) with hEdef
     have hx : E⁻¹ ((Pi.single a 1 : Fin d → K) + Pi.single (S.star j) 1) =
         Pi.single (S.star j) 1 := by
-      rw [← e1, ← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      rw [← e1, ← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have hy : E⁻¹ (Pi.single j 1 - Pi.single (S.star a) 1 : Fin d → K) =
         -Pi.single (S.star a) 1 := by
-      rw [← e2, ← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      rw [← e2, ← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have hline' : ∀ t : K, eichler Q (Pi.single (S.star j) 1 : Fin d → K)
         (t • Pi.single (S.star a) 1) ∈ H := by
       intro t
@@ -262,12 +262,12 @@ theorem HypCoord.elementaryGroup_le_of_basic_line_T (hnd : (polarBilin Q).Nondeg
     set E := eichler Q (Pi.single (S.star j) 1 : Fin d → K) (Pi.single t 1) with hEdef
     have hx : E⁻¹ (Pi.single a 1 : Fin d → K) = Pi.single a 1 := by
       have h : E⁻¹ (E (Pi.single a 1 : Fin d → K)) = Pi.single a 1 := by
-        rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+        rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
       rwa [e1] at h
     have hy : E⁻¹ ((Pi.single j 1 : Fin d → K) + Pi.single t 1 -
         Q (Pi.single t 1) • Pi.single (S.star j) 1) = Pi.single j 1 := by
       have h : E⁻¹ (E (Pi.single j 1 : Fin d → K)) = Pi.single j 1 := by
-        rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+        rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
       rwa [e2] at h
     have hline' : ∀ t' : K, eichler Q (Pi.single a 1 : Fin d → K) (t' • Pi.single j 1) ∈ H := by
       intro t'

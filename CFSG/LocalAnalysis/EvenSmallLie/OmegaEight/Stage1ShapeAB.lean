@@ -20,7 +20,7 @@ include hA
 theorem not_square (h : G) : h * h ≠ t := by
   intro hh
   have hc : h ∈ centralizer ({t} : Set G) := by
-    rw [mem_centralizer_singleton_iff, ← hh]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hh]
     group
   obtain ⟨l, hl, rfl | rfl⟩ := hA.mem_iff.1 hc
   · exact hA.not_mem (hh ▸ mul_mem hl hl)

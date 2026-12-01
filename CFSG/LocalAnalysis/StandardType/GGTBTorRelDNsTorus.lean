@@ -266,8 +266,8 @@ theorem planeEnd_aeval_framePoly (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c
   have hfeuSub : f (frameEU hF a) = t • frameEU hF a + frameU hF a := Subtype.ext hfeu
   have hTu : aeval f (OmNsRootGen.framePoly t) (frameU hF a) = 0 := by
     rw [hT]
-    simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.smul_apply,
-      Module.End.one_apply]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.smul_apply,
+      one_apply_eq_self]
     rw [hfu, hfeuSub]
     calc t • frameEU hF a + frameU hF a + t • frameEU hF a + frameU hF a
         = (t • frameEU hF a + t • frameEU hF a) + (frameU hF a + frameU hF a) := by abel
@@ -281,9 +281,9 @@ theorem planeEnd_aeval_framePoly (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c
     calc aeval f (OmNsRootGen.framePoly t) (frameEU hF a)
         = aeval f (OmNsRootGen.framePoly t) (f (frameU hF a)) := by rw [hfu]
       _ = (aeval f (OmNsRootGen.framePoly t) * f) (frameU hF a) :=
-          (Module.End.mul_apply _ _ _).symm
+          (mul_apply_eq_comp _ _ _).symm
       _ = (f * aeval f (OmNsRootGen.framePoly t)) (frameU hF a) := by rw [hcomm]
-      _ = f (aeval f (OmNsRootGen.framePoly t) (frameU hF a)) := Module.End.mul_apply _ _ _
+      _ = f (aeval f (OmNsRootGen.framePoly t) (frameU hF a)) := mul_apply_eq_comp _ _ _
       _ = 0 := by rw [hTu, map_zero]
   refine LinearMap.ext_on (span_frameU_eq_top hF a) ?_
   intro x hx
@@ -660,9 +660,9 @@ theorem planeAlg_eq_zero_of_apply_frameU (hF : OmNsRootGen.IsCoherentFrame Q p U
     rw [hT]; exact (planeAlg_commute_planeEnd hF a z).eq
   have hTeu : T (frameEU hF a) = 0 := by
     calc T (frameEU hF a) = T (planeEnd hF a (frameU hF a)) := by rw [planeEnd_frameU]
-      _ = (T * planeEnd hF a) (frameU hF a) := (Module.End.mul_apply _ _ _).symm
+      _ = (T * planeEnd hF a) (frameU hF a) := (mul_apply_eq_comp _ _ _).symm
       _ = (planeEnd hF a * T) (frameU hF a) := by rw [hcomm]
-      _ = planeEnd hF a (T (frameU hF a)) := Module.End.mul_apply _ _ _
+      _ = planeEnd hF a (T (frameU hF a)) := mul_apply_eq_comp _ _ _
       _ = 0 := by rw [hTu, map_zero]
   refine LinearMap.ext_on (span_frameU_eq_top hF a) ?_
   intro x hx
@@ -850,7 +850,7 @@ theorem planeAlg_frameU (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t) (a : 
       y • AdjoinRoot.root (OmNsRootGen.framePoly t)) :
     planeAlg hF a z (frameU hF a) = x • frameU hF a + y • frameEU hF a := by
   rw [hz, map_add, map_smul, map_smul, map_one, planeAlg_root]
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
     planeEnd_frameU]
 
 omit [Finite F] in
@@ -860,7 +860,7 @@ theorem planeAlg_frameEU (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t) (a :
       y • AdjoinRoot.root (OmNsRootGen.framePoly t)) :
     planeAlg hF a z (frameEU hF a) = y • frameU hF a + (x + t * y) • frameEU hF a := by
   rw [hz, map_add, map_smul, map_smul, map_one, planeAlg_root]
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
     planeEnd_frameEU]
   module
 
@@ -1098,20 +1098,20 @@ private theorem noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq ι] (s :
       have h1 : (s.noncommProd g hcomm') x = x := by
         refine Finset.noncommProd_induction s g hcomm' (fun y => y x = x) ?_ rfl ?_
         · intro u v hu hv
-          rw [LinearEquiv.mul_apply, hv, hu]
+          rw [mul_apply_eq_comp, hv, hu]
         · intro i hi
           exact h i (Finset.mem_insert_of_mem hi) (fun hia => ha (hia ▸ hi))
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
     · have hcs : c ∈ s := by
         rcases Finset.mem_insert.mp hc with hca | hcs
         · exact absurd hca.symm hac
         · exact hcs
       have h1 : (s.noncommProd g hcomm') x = g c x :=
         ih hcomm' hcs fun i hi hic => h i (Finset.mem_insert_of_mem hi) hic
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
       have hcomm_ac : Commute (g a) (g c) :=
         hcomm (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hcs) hac
-      rw [← LinearEquiv.mul_apply, hcomm_ac.eq, LinearEquiv.mul_apply,
+      rw [← mul_apply_eq_comp, hcomm_ac.eq, mul_apply_eq_comp,
         h a (Finset.mem_insert_self a s) hac]
 
 theorem frameTorusFull_coe (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -1155,7 +1155,7 @@ theorem frameTorusFull_apply_perp (hF : OmNsRootGen.IsCoherentFrame Q p U e E u 
   refine Finset.noncommProd_induction (Finset.univ : Finset (Fin k))
     (fun i => planeRot hF i (x i)) _ (fun g : V ≃ₗ[F] V => g w = w) ?_ rfl ?_
   · intro f g hf hg
-    rw [LinearEquiv.mul_apply, hg, hf]
+    rw [mul_apply_eq_comp, hg, hf]
   · intro i _
     refine planeRot_apply_perp hF i (x i) ?_
     rw [mem_polarPerp_iff]

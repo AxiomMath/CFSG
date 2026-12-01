@@ -52,9 +52,9 @@ theorem exists_e_eq (hq : 1 < q) {c : E} (hc : σ c = c) : ∃ u, e u = c := by
   have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
     (Polynomial.X ^ q - Polynomial.X : Polynomial E) (f := fun x : T => (x : E))
     Subtype.val_injective hroot (by
-      rw [FiniteField.X_pow_card_sub_X_natDegree_eq E hq, Fintype.card_coe, hcard]
+      rw [Polynomial.natDegree_X_pow_sub_X (R := E) hq, Fintype.card_coe, hcard]
       omega)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq E hq
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := E) hq
   rw [hP, Polynomial.natDegree_zero] at hdeg
   omega
 

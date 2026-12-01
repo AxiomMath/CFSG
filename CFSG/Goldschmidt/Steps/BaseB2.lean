@@ -135,14 +135,15 @@ private theorem mem_commutator_of_mem_center {G : Type*} [Group G] [Finite G] {p
     intro k g₀ _
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz k) g₀, ← mul_assoc,
       inv_mul_cancel, one_mul]
-  let ϕ : (P : Subgroup G) →* Abelianization (P : Subgroup G) := Abelianization.of
+  let ϕ : (P : Subgroup G) →* Group.Abelianization (P : Subgroup G) :=
+    Group.Abelianization.of
   have h1 : ϕ.transfer z = 1 := by
-    have hle := Abelianization.commutator_subset_ker ϕ.transfer
+    have hle := Group.Abelianization.commutator_le_ker ϕ.transfer
     rw [hperf] at hle
     exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top z))
   rw [MonoidHom.transfer_eq_pow ϕ z hkey] at h1
   have h2 := MonoidHom.mem_ker.mpr h1
-  rw [Abelianization.ker_of] at h2
+  rw [Group.Abelianization.ker_of] at h2
   have h3 : z ^ (P : Subgroup G).index ∈ ⁅(P : Subgroup G), (P : Subgroup G)⁆ := by
     rw [← Subgroup.map_subtype_commutator]
     exact ⟨_, h2, rfl⟩
@@ -298,7 +299,7 @@ theorem N27_of (h11a : S_N11a) (h11c : S_N11c) (h13 : S_N13) : S_N27 := by
       have h1 : A.subgroupOf (A ⊔ Subgroup.center G) = ⊤ :=
         Subgroup.eq_top_of_le_card _ (by rw [ha, hb]; exact Nat.pow_le_pow_right two_pos hge)
       exact le_sup_right.trans (Subgroup.subgroupOf_eq_top.mp h1)
-    obtain ⟨K, hK, hAK⟩ := Sylow.exists_subgroup_card_pow_prime_le 2
+    obtain ⟨K, hK, hAK⟩ := Sylow.exists_subgroup_card_pow_prime_ge 2
       (by rw [hb]; exact pow_dvd_pow 2 (Nat.sub_le b 1)) (A.subgroupOf (A ⊔ Subgroup.center G))
       ha (by omega : a ≤ b - 1)
     refine ⟨K.map (A ⊔ Subgroup.center G).subtype, fun x hx =>

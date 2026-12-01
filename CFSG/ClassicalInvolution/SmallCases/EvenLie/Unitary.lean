@@ -107,7 +107,8 @@ theorem exists_two_radical_primeFormConj (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f
     rintro _ ⟨g, rfl⟩
     refine Subgroup.mem_inf.mpr
       ⟨hH ((mem_inner_primeFormP h (C : Matrix (Fin n) (Fin n) K) _).mpr ⟨g, rfl⟩), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, radicalConjHom_apply, hα, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, radicalConjHom_apply, hα,
+      ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Units.ext (hcomm g g.2))
   have hnorm : ∀ β ∈ H ⊓ Subgroup.centralizer ({α} : Set _),

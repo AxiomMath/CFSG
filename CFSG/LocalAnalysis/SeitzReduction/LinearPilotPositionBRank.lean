@@ -86,14 +86,14 @@ theorem commute_of_mem_commutator_radical {x r : SpecialLinearGroup (Fin n) K}
     rw [hYdef, Matrix.sub_apply, hr i j h, sub_self]
   have hXY : X * Y = 0 := by
     ext i j
-    rw [mul_apply, Matrix.zero_apply]
+    rw [Matrix.mul_apply, Matrix.zero_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases h : P.level i = 0 ∧ P.level l = 2
     · rw [hY l j (by have := P.level_le_two j; omega), mul_zero]
     · rw [hX i l h, zero_mul]
   have hYX : Y * X = 0 := by
     ext i j
-    rw [mul_apply, Matrix.zero_apply]
+    rw [Matrix.mul_apply, Matrix.zero_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases h : P.level l = 0 ∧ P.level j = 2
     · rw [hY i l (by omega), zero_mul]
@@ -138,7 +138,7 @@ theorem commutator_radical_eq_bot_of_free_eq_empty (hJ : P.free = ∅) :
       (∀ i j, P.level j ≤ P.level i → B i j = 0) → A * B = 0 := by
     intro A B hA hB
     ext i j
-    rw [mul_apply, Matrix.zero_apply]
+    rw [Matrix.mul_apply, Matrix.zero_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases h1 : P.level l ≤ P.level i
     · rw [hA i l h1, zero_mul]
@@ -262,7 +262,7 @@ theorem le_radicalP_of_isPGroup_of_free_eq_empty [Finite K] [CharP K 2] (hq : 4 
       intro h _
       exact (Subgroup.mem_center_iff.1 hzc h)
     · rw [hcoe, scalar_apply, mul_diagonal, hBu a b, one_apply_of_injective P.u_injective,
-        one_apply]
+        Matrix.one_apply]
       split_ifs with hab
       · exact mul_inv_cancel₀ hr0
       · exact zero_mul _
@@ -291,7 +291,7 @@ theorem leviOneHom_transvection {a b : Fin k} (hab : a ≠ b) (c : K) :
     obtain ⟨t, rfl⟩ := P.mem_outer.1 h.2
     rw [leviOneHom_apply_supp, Matrix.SpecialLinearGroup.transvection_coe]
     rcases s with x | x <;> rcases t with y | y <;>
-      simp [supp, single_apply, one_apply, P.u_injective.eq_iff, P.w_injective.eq_iff,
+      simp [supp, single_apply, Matrix.one_apply, P.u_injective.eq_iff, P.w_injective.eq_iff,
         P.u_ne_w, hwu]
   · rw [P.leviOneHom_apply_of_not_mem_outer _ (not_and_or.1 h), Matrix.add_apply,
       Matrix.add_apply, single_apply, single_apply, ite_eq_right, ite_eq_right, add_zero,
@@ -412,7 +412,7 @@ theorem commutatorElement_mem_radical_of_free_card_eq_one (hJ : P.free.card = 1)
   have hcommF : ∀ X Y : Matrix P.free P.free K, Commute X Y := by
     intro X Y
     ext i j
-    rw [mul_apply, mul_apply, Fintype.sum_subsingleton _ i, Fintype.sum_subsingleton _ i,
+    rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_subsingleton _ i, Fintype.sum_subsingleton _ i,
       Subsingleton.elim j i, mul_comm]
   set p : P.parabolic K := ⟨B, P.centralizer_le_parabolic hB⟩
   set p' : P.parabolic K := ⟨B', P.centralizer_le_parabolic hB'⟩

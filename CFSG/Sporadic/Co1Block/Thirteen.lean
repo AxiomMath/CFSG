@@ -16,7 +16,7 @@ open CFSG.Sporadic.Co1Schreier Subgroup
     rw [mem_centralizer_singleton_iff]
     have h := c.2
     rw [mem_centralizer_singleton_iff] at h
-    rw [← map_mul, ← map_mul, h]⟩
+    exact h.map f⟩
   invFun c := ⟨f.symm c, by
     rw [mem_centralizer_singleton_iff]
     have h := c.2

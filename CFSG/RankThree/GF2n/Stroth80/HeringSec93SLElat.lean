@@ -27,7 +27,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     have hgW : ∀ w ∈ W, g w ∈ W := fun w hw => by
       simpa using W.add_mem (hg0 w) hw
     have e : (g * h) v - v = g (h v - v) + (g v - v) := by
-      rw [LinearEquiv.mul_apply, map_sub]
+      rw [mul_apply_eq_comp, map_sub]
       abel
     show (g * h) v - v ∈ W
     rw [e]
@@ -36,7 +36,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     intro g hg v
     have hg0 : ∀ w, g w - w ∈ W := hg
     have hgv : g (g⁻¹ v) = v := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     have h1 := hg0 (g⁻¹ v)
     rw [hgv] at h1
@@ -196,7 +196,7 @@ theorem elatPair_quotSat [CharP K 2] {G : Type} [Group G] [Finite G] (L₁ L₂ 
     have hsq : ρ (s * s) = 1 := by
       apply LinearEquiv.ext
       intro y
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       have e1 : ρ s (ρ s y) = ρ s (ρ s y - y) + ρ s y := by
         rw [← map_add, sub_add_cancel]
       have e2 : (ρ s y - y) + ρ s y = (ρ s y + ρ s y) - y := by abel

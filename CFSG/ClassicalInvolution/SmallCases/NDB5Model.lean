@@ -56,12 +56,12 @@ theorem commutator_centralizer_u0_le (h2 : (2 : F) ≠ 0) (hlam : star lam * lam
 
 theorem perfectResidualOf_le_commutator {M : Type*} [Group M] (H : Subgroup M) :
     perfectResidualOf H ≤ ⁅H, H⁆ := by
-  have h1 : perfectResidual ↥H ≤ derivedSeries ↥H 1 := iInf_le _ 1
-  have h2 : (derivedSeries ↥H 1).map H.subtype = ⁅H, H⁆ := by
-    rw [derivedSeries_one, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
+  have h1 : perfectResidual ↥H ≤ Subgroup.derivedSeries ↥H 1 := iInf_le _ 1
+  have h2 : (Subgroup.derivedSeries ↥H 1).map H.subtype = ⁅H, H⁆ := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   calc perfectResidualOf H = (perfectResidual ↥H).map H.subtype := rfl
-    _ ≤ (derivedSeries ↥H 1).map H.subtype := Subgroup.map_mono h1
+    _ ≤ (Subgroup.derivedSeries ↥H 1).map H.subtype := Subgroup.map_mono h1
     _ = ⁅H, H⁆ := h2
 
 theorem perfectResidualOf_centralizer_u0 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)

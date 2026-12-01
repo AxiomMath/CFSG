@@ -47,7 +47,7 @@ theorem rhoC12_m24Pair_injective :
     have htop : fixV (Subgroup.zpowers (1 : MulAut W10)) = ⊤ :=
       eq_top_iff.mpr fun v _ => (H.Mathieu.mem_fixV_zpowers_iff).2 rfl
     have h0 : rkIdx (fixV (Subgroup.zpowers (1 : MulAut W10))) = 0 := by
-      rw [htop, rkIdx, Subgroup.index_top, padicValNat_one_right]
+      rw [htop, rkIdx, Subgroup.index_top, Nat.padicValNat_def, multiplicity_one_right]
     omega
   have h1 : rhoC11 AutPerm le_rfl ⟨σ, σ.2.1⟩ = 1 := by rw [← ht, ht1]
   have h2 := rhoC11_injective AutPerm le_rfl (h1.trans (map_one _).symm)

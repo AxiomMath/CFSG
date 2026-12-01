@@ -100,7 +100,7 @@ theorem mem_centralizer_of_comm_mem {K M₀ : Subgroup A} (hM₀K : M₀ ≤ K) 
   rw [Subgroup.mem_centralizer_iff]
   intro m hm
   have hker : (⟨m, hm⟩ : ↥M₀) ∈ f.ker := by
-    apply Abelianization.commutator_subset_ker f
+    apply Group.Abelianization.commutator_le_ker f
     rw [htop]
     exact Subgroup.mem_top _
   have h1 : v * m * v⁻¹ * m⁻¹ = 1 :=

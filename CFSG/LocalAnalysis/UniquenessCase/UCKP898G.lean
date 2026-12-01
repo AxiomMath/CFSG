@@ -482,8 +482,10 @@ theorem u3Fix3FieldTorus_of_center (hCen : U3Center) : U3Fix3FieldTorus := by
     obtain ⟨he', hf'⟩ := htor d a hd
     rw [Subgroup.closure_le]
     rintro z (rfl | rfl)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul Φ, ← map_mul Φ, he'])
-    · exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul Φ, ← map_mul Φ, hf'])
+    · exact Subgroup.mem_centralizer_singleton_iff.2
+        (by rw [commute_iff_eq, ← map_mul Φ, ← map_mul Φ, he'])
+    · exact Subgroup.mem_centralizer_singleton_iff.2
+        (by rw [commute_iff_eq, ← map_mul Φ, ← map_mul Φ, hf'])
   have hlift : ∀ z : X, z ^ p = 1 → ∀ (d : StatedSU 3 (2 ^ 21) K) (a : Fin 3 → K),
       ((d : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal a →
         (QuotientGroup.mk z : X ⧸ center X) = Φ (projH _ d) → z ∈ centralizer (E : Set X) := by
@@ -491,7 +493,7 @@ theorem u3Fix3FieldTorus_of_center (hCen : U3Center) : U3Fix3FieldTorus := by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have hwc := Subgroup.mem_centralizer_singleton_iff.1 (hcent d a hd (hEmem w hw))
-    exact (mul_comm_of_lift_of_coprime hZ hcop hzp (by rw [hzmk]; exact hwc.symm)).symm
+    exact (mul_comm_of_lift_of_coprime hZ hcop hzp (by rw [hzmk]; exact hwc.symm.eq)).symm
   have hyp : y ^ p = 1 := hyo ▸ pow_orderOf_eq_one y
   rw [Subgroup.closure_le]
   rintro z (rfl | rfl)

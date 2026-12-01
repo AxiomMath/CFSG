@@ -17,7 +17,7 @@ private noncomputable def fixator (act : G →* (X ≃ₗ[F] X)) (u : X) : Subgr
   mul_mem' := by
     intro g h hg hh
     change act (g * h) u = u
-    rw [map_mul, LinearEquiv.mul_apply, hh, hg]
+    rw [map_mul, mul_apply_eq_comp, hh, hg]
   inv_mem' := by
     intro g hg
     have h : (act g)⁻¹ (u) = u := by

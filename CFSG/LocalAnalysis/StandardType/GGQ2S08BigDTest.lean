@@ -128,7 +128,7 @@ theorem ggQ2s08_bigD_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       have hd2 : d * d = 1 := by
         have h1 : r (r (κ M.xV)) = κ M.xV := by
           have := congrArg (fun e => e (κ M.xV)) hr2
-          simpa [LinearEquiv.mul_apply] using this
+          simpa [mul_apply_eq_comp] using this
         rw [← hd, map_smul, ← hd, smul_smul] at h1
         have h3 : (d * d) • κ M.xV = (1 : ZMod 3) • κ M.xV := by simpa using h1
         exact smul_left_injective (ZMod 3) hx0ne h3

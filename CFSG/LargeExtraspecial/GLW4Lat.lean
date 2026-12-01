@@ -58,7 +58,7 @@ theorem isInv_map (m : T.M) {W : Submodule (ZMod 2) T.Qt} (hW : W4Dict.IsInv T R
   change ((T.ρ m : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) (((T.ρ (m⁻¹ * r * m) : T.O) :
     T.Qt ≃ₗ[ZMod 2] T.Qt) w) = ((T.ρ r : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt)
       (((T.ρ m : T.O) : T.Qt ≃ₗ[ZMod 2] T.Qt) w)
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
     ← map_mul, ← map_mul]
   congr 3
   group

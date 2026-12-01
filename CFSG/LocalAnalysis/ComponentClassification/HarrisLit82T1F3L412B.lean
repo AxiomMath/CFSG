@@ -234,7 +234,7 @@ theorem eq_one_of_commute_three (hK : Nat.card K = 3) {i j : Fin n} (hij : i ≠
   have hvec : ∀ k s, spinAction (quadOdd n K) (x * x) ((oddFrame n K).vec k s) =
       (oddFrame n K).vec k s := by
     intro k s
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     by_cases hki : k = i
     · subst hki
       cases s
@@ -260,8 +260,8 @@ theorem eq_one_of_commute_three (hK : Nat.card K = 3) {i j : Fin n} (hij : i ≠
   have hone : spinAction (quadOdd n K) (x * x * (x * x)) = 1 := by
     apply spinAction_eq_one_of_fix
     · intro k s
-      rw [map_mul, LinearEquiv.mul_apply, hvec, hvec]
-    · rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp, hvec, hvec]
+    · rw [map_mul, mul_apply_eq_comp]
       exact hz
   have h8 : x ^ 8 = 1 := by
     have h := mul_self_eq_one_of_mem_ker_spinAction_quadOdd h2 (MonoidHom.mem_ker.mpr hone)

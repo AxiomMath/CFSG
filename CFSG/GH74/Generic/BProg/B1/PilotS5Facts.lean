@@ -378,7 +378,9 @@ theorem SplitLike.of_equiv {Y : Subgroup X} (e : ↥Y ≃* walterJ1) :
         have hgc : (⟨g, hgY⟩ : ↥Y) * u₀ = u₀ * ⟨g, hgY⟩ :=
           Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hg.1)
         have h1 : e ⟨g, hgY⟩ ∈ Subgroup.centralizer ({e u₀} : Set walterJ1) := by
-          rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hgc]
+          rw [Subgroup.mem_centralizer_singleton_iff]
+          show e ⟨g, hgY⟩ * e u₀ = e u₀ * e ⟨g, hgY⟩
+          rw [← map_mul, ← map_mul, hgc]
         rw [hL3] at h1
         have h2 : (⟨g, hgY⟩ : ↥Y) ∈ (zpowers (e u₀) ⊔ L').map e.symm.toMonoidHom :=
           ⟨_, h1, by simp⟩

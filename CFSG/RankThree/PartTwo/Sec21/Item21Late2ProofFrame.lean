@@ -77,8 +77,8 @@ variable {K : Type} [Field K]
 
 @[expose] def swapOT : GL (Fin 3) K :=
   ⟨!![1, 0, 0; 0, 0, 1; 0, 1, 0], !![1, 0, 0; 0, 0, 1; 0, 1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 theorem coe_swapOT :
     ((swapOT : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = !![1, 0, 0; 0, 0, 1; 0, 1, 0] :=
@@ -89,7 +89,7 @@ theorem swapOT_mul_diagUnits (a b c : Kˣ) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_swapOT, coe_diagUnits, coe_diagUnits]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem det_swapOT (h2 : (2 : K) = 0) :
     ((swapOT : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
@@ -231,7 +231,7 @@ theorem cycThree_mul_diagUnits (a b c : Kˣ) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, Sec4.coe_cycThree, coe_diagUnits, coe_diagUnits]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem det_cycThree : ((Sec4.cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
   rw [Sec4.coe_cycThree, det_fin_three]
@@ -241,7 +241,7 @@ theorem cycThree_pow_three : (Sec4.cycThree : GL (Fin 3) K) ^ 3 = 1 := by
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one, pow_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem cycThree_conj (l s t : Kˣ) :
     Sec4.cycThree * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * Sec4.cycThree⁻¹ =

@@ -106,7 +106,7 @@ theorem toMatrix_basisOfLifts (g : Module.End K E) (hgA : ∀ a ∈ A, g a ∈ A
   · ext i j
     rw [toBlocks₂₁, of_apply, LinearMap.toMatrix_apply, basisOfLifts_inl,
       basisOfLifts_repr_inr, Submodule.mkQ_apply, (Submodule.Quotient.mk_eq_zero A).2
-        (hgA _ (bA j).2), map_zero, Finsupp.zero_apply, zero_apply]
+        (hgA _ (bA j).2), map_zero, Finsupp.zero_apply, Matrix.zero_apply]
   · ext i j
     rw [toBlocks₂₂, of_apply, LinearMap.toMatrix_apply, basisOfLifts_inr, basisOfLifts_repr_inr,
       hP₂, Module.Basis.repr_sum_self]
@@ -116,7 +116,7 @@ theorem toBlocks₁₂_basisOfLifts_eq_zero (g : Module.End K E) (d : κ → K)
     (LinearMap.toMatrix (basisOfLifts bA bQ f hf) (basisOfLifts bA bQ f hf) g).toBlocks₁₂ = 0 := by
   ext i j
   rw [toBlocks₁₂, of_apply, LinearMap.toMatrix_apply, basisOfLifts_inr, hg, map_smul,
-    ← basisOfLifts_inr bA bQ f hf j, Module.Basis.repr_self, Finsupp.smul_apply, zero_apply]
+    ← basisOfLifts_inr bA bQ f hf j, Module.Basis.repr_self, Finsupp.smul_apply, Matrix.zero_apply]
   simp
 
 end Lifts

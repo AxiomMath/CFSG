@@ -168,11 +168,11 @@ theorem str83G4_mem_x1_of_commutator_mem_x1
   have hw1fix : ρ t w1 = w1 := by
     calc ρ t w1 = ρ (v * g * v⁻¹) (ρ v w0) := by rw [show t = v * g * v⁻¹ from rfl]
       _ = ρ v (ρ g (ρ v⁻¹ (ρ v w0))) := by
-          simp only [map_mul, Module.End.mul_apply]
+          simp only [map_mul, mul_apply_eq_comp]
       _ = ρ v (ρ g w0) := by
           have hvinv : ρ v⁻¹ (ρ v w0) = w0 := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self]
           rw [hvinv]
       _ = ρ v w0 := by rw [show w0 = Additive.ofMul (Ch3z.chiefIota hNL
           (⟨x, hx⟩ : ↥(str83X L1 L2 S))) from rfl, hw0]
@@ -181,23 +181,23 @@ theorem str83G4_mem_x1_of_commutator_mem_x1
     { carrier := {h | ρ h w1 = w1}
       one_mem' := by
         change ρ 1 w1 = w1
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_mem' := by
         intro a b ha hb
         change ρ (a * b) w1 = w1
         rw [map_mul]
-        rw [Module.End.mul_apply, hb, ha]
+        rw [mul_apply_eq_comp, hb, ha]
       inv_mem' := by
         intro a ha
         change ρ a⁻¹ w1 = w1
         have h1 : ρ a (ρ a⁻¹ w1) = w1 := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+            one_apply_eq_self]
         have hinj : Function.Injective (ρ a) := by
           intro u v huv
           have h2 := congrArg (ρ a⁻¹) huv
-          simpa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] using h2
+          simpa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] using h2
         exact hinj (h1.trans ha.symm) }
   have htH : t ∈ Hfix := hw1fix
   have hle : Subgroup.zpowers t ≤ Hfix := Subgroup.zpowers_le.mpr htH
@@ -209,8 +209,8 @@ theorem str83G4_mem_x1_of_commutator_mem_x1
   have hw1zero : w1 = 0 := by simpa using hmemfix
   have hw0zero : w0 = 0 := by
     have hcomp : ρ v⁻¹ w1 = w0 := by
-      rw [show w1 = ρ v w0 from rfl, ← Module.End.mul_apply, ← map_mul,
-        inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [show w1 = ρ v w0 from rfl, ← mul_apply_eq_comp, ← map_mul,
+        inv_mul_cancel, map_one, one_apply_eq_self]
     calc w0 = ρ v⁻¹ w1 := hcomp.symm
       _ = ρ v⁻¹ 0 := by rw [hw1zero]
       _ = 0 := map_zero _

@@ -64,7 +64,7 @@ theorem end_mul_single_apply
     (A * B) (Finsupp.single b 1) a =
       ∑ d, (B (Finsupp.single b 1)) d * (A (Finsupp.single d 1)) a := by
   classical
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   conv_lhs => rw [← Finsupp.univ_sum_single (B (Finsupp.single b 1))]
   rw [map_sum, Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl fun d _ => ?_

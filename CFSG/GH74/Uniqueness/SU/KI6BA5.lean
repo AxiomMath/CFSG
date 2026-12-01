@@ -107,7 +107,7 @@ theorem exists_conj_of_bar (hperf : Group.IsPerfect K) {β : MulAut K}
       _ = _ := by group)
   have hker : c.ker = ⊤ := by
     rw [eq_top_iff, ← Group.isPerfect_def.mp hperf]
-    exact Abelianization.commutator_subset_ker c
+    exact Group.Abelianization.commutator_le_ker c
   intro x
   have h1 : c x = 1 := MonoidHom.mem_ker.mp (hker ▸ mem_top x)
   have h2 : β x * (k * x * k⁻¹)⁻¹ = 1 := congrArg Subtype.val h1

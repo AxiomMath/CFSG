@@ -168,7 +168,7 @@ theorem no_order_two_strongly_closed [IsSimpleGroup G]
     intro g
     obtain ⟨c, hc, k, hk, rfl⟩ := hstar.1 g
     have hkone : k = 1 := Subgroup.mem_bot.mp (hcore ▸ hk)
-    simpa only [hkone, mul_one] using Subgroup.mem_centralizer_singleton_iff.mp hc
+    simpa only [hkone, mul_one] using (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
   have hcenter : Subgroup.center G = ⊤ := by
     rcases (inferInstance : (Subgroup.center G).Normal).eq_bot_or_eq_top with h | h
     · exact False.elim (hzneG (Subgroup.mem_bot.mp (h ▸ hzcenter)))

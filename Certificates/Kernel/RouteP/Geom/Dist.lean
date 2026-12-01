@@ -105,7 +105,7 @@ theorem loop_word_of (T : Tree)
     have : k = 0 := by simpa using hl
     subst this
     rw [CFSG.Perm.treeG_zero, mul_one, List.forIn_nil]
-    try rfl
+    rfl
   | a :: l, w, k, hk, hl => by
     rw [List.forIn_cons]
     by_cases h0 : 0 < k
@@ -132,7 +132,7 @@ theorem loop_word_of (T : Tree)
         unfold twStep
         rw [ite_eq_right h0]
       rw [e, CFSG.Perm.treeG_zero, mul_one]
-      try rfl
+      rfl
 
 theorem wordG_treeWord_of (T : Tree)
     (hpar : ∀ k < T.pts.size, 0 < k → ap T.par k < k ∧ ap T.lab k ∈ (#[0, 1] : Array Nat))

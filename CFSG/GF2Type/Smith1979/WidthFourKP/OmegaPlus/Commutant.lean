@@ -403,7 +403,7 @@ theorem pow_three_of_commute (hQ : Q.polarBilin.Nondegenerate) (h4 : finrank (ZM
   intro w
   show (f ^ 3) w = (1 : W ≃ₗ[ZMod 2] W) w
   have h3 : (f ^ 3) w = f (f (f w)) := by
-    simp [pow_succ, LinearEquiv.mul_apply]
+    simp [pow_succ]
   rw [h3]
   exact e.injective (by simpa [F, LinearEquiv.symm_apply_apply] using hF3 (e w))
 

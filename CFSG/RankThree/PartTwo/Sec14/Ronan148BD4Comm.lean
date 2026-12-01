@@ -85,7 +85,7 @@ theorem eq_bot_of_threeB (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3)
     rintro _ ⟨x, hx, rfl⟩
     have hx' : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.1 hx
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    rw [MulEquiv.coe_toMonoidHom, ← hβz, ← map_mul, ← map_mul, hx']
+    rw [commute_iff_eq, MulEquiv.coe_toMonoidHom, ← hβz, ← map_mul, ← map_mul, hx']
   have hβS : ∀ x ∈ S, β x ∈ S := by
     intro x hx
     rw [← hCCS] at hx ⊢
@@ -323,7 +323,7 @@ theorem kF148D4Comm_holds :
         rw [hβf] at h
         calc f y * ε = ε * f y * ε⁻¹ * ε := by rw [h]
           _ = ε * f y := by group
-      · rw [← hfb, ← map_mul, ← map_mul, hyb]
+      · rw [commute_iff_eq, ← hfb, ← map_mul, ← map_mul, hyb]
     change f (y * x * y⁻¹) ∈ pPrimeCoreOf 3 P
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.1 (le_normalizer_pPrimeCoreOf 3 P hyP) (f x)).1 hx
@@ -353,6 +353,6 @@ theorem kF148D4Comm_holds :
   refine Subgroup.commutator_mono le_rfl ?_ h1
   rintro _ ⟨y, hy, rfl⟩
   refine ⟨hfS y, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← hfb, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hy]
+  rw [commute_iff_eq, ← hfb, ← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hy]
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148B

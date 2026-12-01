@@ -54,7 +54,7 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 @[expose] def rootOpV (a : V) : Module.End K V := 1 + ad K a + formTensor K a
 
 theorem rootOpV_apply (a u : V) : rootOpV a u = u + bracket K a u + form K a u • a := by
-  simp only [rootOpV, LinearMap.add_apply, Module.End.one_apply, ad_apply, formTensor_apply]
+  simp only [rootOpV, LinearMap.add_apply, one_apply_eq_self, ad_apply, formTensor_apply]
 
 theorem form_bracket_add_smul_self
     (a u : V) :
@@ -110,11 +110,11 @@ theorem gEnd_rootMap
 
 theorem gEnd_gEnd_inv
     (g : stdGroup) (u : V) : gEnd g (gEnd g⁻¹ u) = u := by
-  rw [← Module.End.mul_apply, ← gEnd_mul, mul_inv_cancel, gEnd_one_apply]
+  rw [← mul_apply_eq_comp, ← gEnd_mul, mul_inv_cancel, gEnd_one_apply]
 
 theorem gEnd_inv_gEnd
     (g : stdGroup) (u : V) : gEnd g⁻¹ (gEnd g u) = u := by
-  rw [← Module.End.mul_apply, ← gEnd_mul, inv_mul_cancel, gEnd_one_apply]
+  rw [← mul_apply_eq_comp, ← gEnd_mul, inv_mul_cancel, gEnd_one_apply]
 
 theorem fixedMap_a0 : fixedMap a0 = a0 := by
   rw [a0_eq_single, fixedMap_single, one_pow, labelRho_inr]
@@ -296,7 +296,7 @@ theorem gL_eq_of_mem_rootClass
     gL q = 1 + adL (rootVecOf q) + formTensorL (rootVecOf q) := by
   refine LinearMap.ext fun u => Subtype.ext ?_
   rw [coe_gL_apply, gEnd_eq_rootOpV hq, rootOpV_apply, LinearMap.add_apply, LinearMap.add_apply,
-    Module.End.one_apply, Submodule.coe_add, Submodule.coe_add, adL_apply, formTensorL_apply,
+    one_apply_eq_self, Submodule.coe_add, Submodule.coe_add, adL_apply, formTensorL_apply,
     Submodule.coe_smul, form_smul_eq_formL_smul]
   rfl
 

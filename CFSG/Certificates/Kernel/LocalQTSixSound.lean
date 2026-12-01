@@ -27,8 +27,8 @@ open Equiv CFSG.KC.LQT.S CFSG.QuasithinUnique.Unc25K1.Six
 theorem rankOK_true : rankOK = true := by quickRfl
 
 theorem s4051 (G0 Ga Gb R : List P6) {n0 na nb m k0 ka kb : ℕ} {C0 Ca Cb CR : List ℕ}
-    (h0 : G0.map code = C0) (ha : Ga.map code = Ca) (hb : Gb.map code = Cb)
-    (hr : R.map code = CR) (hk : c4051 C0 Ca Cb CR n0 na nb m k0 ka kb = true) :
+    (h0 : G0.map S.code = C0) (ha : Ga.map S.code = Ca) (hb : Gb.map S.code = Cb)
+    (hr : R.map S.code = CR) (hk : c4051 C0 Ca Cb CR n0 na nb m k0 ka kb = true) :
     let L0 := iterL (G0.map R6.enc) n0
     let La := iterL (Ga.map R6.enc) na
     let Lb := iterL (Gb.map R6.enc) nb

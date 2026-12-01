@@ -396,7 +396,7 @@ theorem no_fixed_vector_threeSquared {V B : Type*} [AddCommGroup V] [Finite V]
       ext w
       have h1 : ρ b w - w ∈ C := by
         have h3 := congrArg (fun f : Module.End (ZMod 2) (V ⧸ C) => f (Submodule.Quotient.mk w)) hb
-        simp only [hπ', Module.End.one_apply] at h3
+        simp only [hπ', one_apply_eq_self] at h3
         exact (Submodule.Quotient.eq C).mp h3
       have h4 : ρ b (ρ b w - w) = ρ b w - w := h1 b
       rw [map_sub] at h4

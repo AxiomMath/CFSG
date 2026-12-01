@@ -46,8 +46,8 @@ theorem of_injective {C : Subgroup G} {C' : Subgroup H} {s : G} {R N : Subgroup 
   have hcent : ∀ x : G, x ∈ C ⊓ centralizer ({s} : Set G) ↔
       φ x ∈ C' ⊓ centralizer ({φ s} : Set H) := by
     intro x
-    rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hC,
-      mem_map_iff_mem hφ, ← map_mul, ← map_mul, hφ.eq_iff]
+    rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+      commute_iff_eq, commute_iff_eq, ← hC, mem_map_iff_mem hφ, ← map_mul, ← map_mul, hφ.eq_iff]
   have hCφ : ∀ y ∈ C' ⊓ centralizer ({φ s} : Set H), ∃ x, φ x = y := by
     intro y hy
     have hyC : y ∈ C.map φ := by rw [hC]; exact (mem_inf.1 hy).1

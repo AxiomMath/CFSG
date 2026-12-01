@@ -106,7 +106,8 @@ theorem theta_fix_centDer_sZero
     rintro _ ⟨g, hg, rfl⟩
     have hg' : g ∈ Subgroup.centralizer ({z₁} : Set (adjointGroup Tag.G2 K)) := hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg' ⊢
-    rw [← hιz, ← map_mul, ← map_mul, hg']
+    rw [← hιz]
+    exact hg'.map ι
   have hperf : Group.IsPerfect M := (CFSG.LocalCores.isQuasisimple_of_mulEquiv eM hq).1
   have hMD : M ≤ centDer (sZero (K := K)) := by
     calc M = ⁅M, M⁆ := (Subgroup.isPerfect_iff.mp hperf).symm

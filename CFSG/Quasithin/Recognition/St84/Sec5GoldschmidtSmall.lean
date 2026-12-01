@@ -1301,7 +1301,7 @@ private theorem inf_centralizer_ne_of_conj_eq_mul_inv {G : Type*} [Group G]
     rw [hd2] at h6
     have hcd : Commute d e := by
       simpa using (Commute.inv_left (show Commute (d⁻¹) e from h6))
-    simpa using hcd.symm.eq
+    exact hcd.symm
   have hbot : E ⊓ Subgroup.centralizer ({d} : Set G) = ⊥ := hCE
   have hEeq : E = ⊥ := by
     rw [eq_bot_iff]

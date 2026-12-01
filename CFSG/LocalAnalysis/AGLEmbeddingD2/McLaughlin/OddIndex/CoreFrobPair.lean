@@ -62,7 +62,7 @@ theorem exists_conj_of_card_three [Finite X] (hX : Nat.card X = 168) (C₀ C : S
     (h0 : Nat.card C₀ = 3) (h1 : Nat.card C = 3) : ∃ g : X, ∀ x ∈ C₀, g * x * g⁻¹ ∈ C := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hf : (Nat.card X).factorization 3 = 1 := by
-    rw [hX, Nat.factorization_def _ Nat.prime_three]
+    rw [hX]
     decide +kernel
   let P₀ : Sylow 3 X := Sylow.ofCard C₀ (by rw [h0, hf]; norm_num)
   let P₁ : Sylow 3 X := Sylow.ofCard C (by rw [h1, hf]; norm_num)

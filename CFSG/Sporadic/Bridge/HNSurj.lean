@@ -28,7 +28,7 @@ theorem bridge_hom :
 private theorem presentation_eq : SporadicName.HN.presentation = Sporadic.hnPresentation := rfl
 
 theorem generatorCount_eq : Sporadic.hnPresentation.generatorCount = hnSpec.m := by
-  simp [GroupPresentation.generatorCount, hnSpec]
+  simp [hnSpec]
 
 theorem relatorLetters_eq : Sporadic.hnPresentation.relatorLetters = hnSpec.rels := by
   simp only [hnSpec, hnRels, GroupPresentation.relatorLetters_def,

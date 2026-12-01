@@ -24,7 +24,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 theorem reflection_mul_self_of_apply {x : V} {f : Module.Dual K V} (hf : f x = 2) :
     reflection hf * reflection hf = 1 := by
   ext z
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   simpa using Module.involutive_reflection hf z
 
 theorem rankOne_pow_three_apply {T : V ≃ₗ[K] V} {w : V} {φ : Module.Dual K V}
@@ -41,15 +41,15 @@ theorem rankOne_pow_three_apply {T : V ≃ₗ[K] V} {w : V} {φ : Module.Dual K 
     rw [show (3 : K) * φ z = 2 * φ z + φ z by ring, add_smul]
     abel
   rw [show (T ^ 3) z = T (T (T z)) by
-    rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, pow_two, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply]]
+    rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, pow_two, mul_apply_eq_comp,
+      mul_apply_eq_comp]]
   exact h3
 
 theorem rankOne_pow_two_apply {T : V ≃ₗ[K] V} {w : V} {φ : Module.Dual K V}
     (hφw : φ w = 0) (hT : ∀ z, T z = z + φ z • w) (z : V) :
     (T ^ 2) z = z + (2 : K) • (φ z • w) := by
   rw [show (T ^ 2) z = T (T z) by
-    rw [pow_two, LinearEquiv.mul_apply]]
+    rw [pow_two, mul_apply_eq_comp]]
   rw [hT, hT]
   simp only [map_add, map_smul, hφw, smul_zero, add_zero, smul_smul]
   rw [← smul_smul, two_smul]
@@ -307,14 +307,14 @@ private theorem root_coord_eq_of_comm (hp2 : p ≠ 2) (hn : 3 ≤ n)
       have hcommτ := hcomm τ hτlast
       have hTτ : T (coordPerm p n τ x) = -(coordPerm p n τ x) := by
         have h := congrArg (fun S => S x) hcommτ
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTx, map_neg] at h
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hTx, map_neg] at h
         exact h
       have hnonzero : coordPerm p n τ x ≠ 0 := by
         simpa using ((coordPerm p n τ).injective.ne hx0)
       obtain ⟨lam, hlam⟩ := IsLinRefl.anti_eq_smul hp2 hT hx0 hTx hTτ
       have hlam2 : lam * lam = 1 := by
         have hinv : coordPerm p n τ (coordPerm p n τ x) = x := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, hτdef, Equiv.swap_mul_self, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, hτdef, Equiv.swap_mul_self, map_one]
           rfl
         have h := congrArg (fun y => coordPerm p n τ y) hlam
         rw [hinv] at h
@@ -364,7 +364,7 @@ private theorem root_coord_eq_of_comm (hp2 : p ≠ 2) (hn : 3 ≤ n)
         have hcommτ' := hcomm τ' hτ'last
         have hTτ' : T (coordPerm p n τ' x) = -(coordPerm p n τ' x) := by
           have h := congrArg (fun S => S x) hcommτ'
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTx, map_neg] at h
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, hTx, map_neg] at h
           exact h
         obtain ⟨mu, hmu⟩ := IsLinRefl.anti_eq_smul hp2 hT hx0 hTx hTτ'
         have hk0 : x k.castSucc = 0 := hsupp k.castSucc (by simpa using hki) (by simpa using hkj)
@@ -448,7 +448,7 @@ theorem exists_shape_of_comm_braid (hp2 : p ≠ 2) (hn : 3 ≤ n)
         (Fin.castSucc_ne_last j).symm
     have hτx : coordPerm p n τ x = x := htrans i j hij
     have h := congrArg (fun S => S v) (hcomm τ hτlast)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTapply, hTapply, map_sub, map_smul,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hTapply, hTapply, map_sub, map_smul,
       hτx] at h
     have hcancel : f (coordPerm p n τ v) • x = f v • x := sub_right_inj.mp h
     have hzero : (f (coordPerm p n τ v) - f v) • x = 0 := by
@@ -649,7 +649,7 @@ theorem eq_kThreeRefl_or_transvection (hp2 : p ≠ 2) (hn : 3 ≤ n)
     rw [← map_mul, Equiv.swap_mul_self, map_one]
   have ht_apply : ∀ v : V, t (t v) = v := by
     intro v
-    rw [← LinearEquiv.mul_apply, ht2]
+    rw [← mul_apply_eq_comp, ht2]
     rfl
   have hjsucc : j.succ = Fin.last n := Fin.ext (by rw [Fin.val_succ, hj]; rfl)
   let h' : V := t h
@@ -660,7 +660,7 @@ theorem eq_kThreeRefl_or_transvection (hp2 : p ≠ 2) (hn : 3 ≤ n)
   have hT'_apply : ∀ v : V, T' v = v - α' v • h' := by
     intro v
     rw [show T' v = t (T (t v)) by
-      rw [show T' = t * T * t by rfl, LinearEquiv.mul_apply, LinearEquiv.mul_apply]]
+      rw [show T' = t * T * t by rfl, mul_apply_eq_comp, mul_apply_eq_comp]]
     rw [hT_refl, reflection_apply, map_sub, map_smul, ht_apply]
     rfl
   have hT'_refl : T' = reflection hα' := by
@@ -1042,7 +1042,7 @@ theorem GGFarCtx.eq_kThreeRefl_of_pairings (hC : GGFarCtx p Bs φ₁ φ₂ x y)
         (r * hC.permAut₂ (Equiv.swap j.castSucc j.succ)) v =
         v + β v • kRoot p n := by
       intro v
-      rw [map_mul, LinearEquiv.mul_apply, hbaeq]
+      rw [map_mul, mul_apply_eq_comp, hbaeq]
       exact hβapply v
     have hkw : kRoot p n ≠ 0 := by
       intro hkw0

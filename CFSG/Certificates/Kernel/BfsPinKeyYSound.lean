@@ -219,11 +219,11 @@ theorem runF_of_runFY {n w ng N : Nat} {ps : List Nat} {G T E : Nat → Nat}
     rw [runFY_succ] at h0 ⊢
     rw [runF_succ]
     cases hb' : Nat.blt lo c
-    · try rw [hb'] at h0
+    · rw [hb'] at h0
       change runFY n w ng N ps G T E len (Nat.succ lo) 0 ≠ 0 at h0
       rw [runFY_zero] at h0
       exact absurd rfl h0
-    · try rw [hb'] at h0
+    · rw [hb'] at h0
       change runFY n w ng N ps G T E len (Nat.succ lo) (pointStepY n w ng N ps G T E lo c) ≠ 0
         at h0
       change runF n w (mask w) ng G T E len (Nat.succ lo) (pointStep n w (mask w) ng G T E lo c) =

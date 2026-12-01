@@ -104,7 +104,9 @@ public theorem focalSubgroup_lt_of_dvd_abelianization_of_controlsFusionIn
     (hp : p ∣ Nat.card (E ⧸ derivedSubgroup E)) :
     (P : Subgroup G).feitThompsonFocalSubgroup < (P : Subgroup G) := by
   have hpcomm : p ∣ Nat.card (E ⧸ commutator E) := by
-    simpa only [derivedSubgroup, derivedSeries_one] using hp
+    have h := hp
+    rw [show derivedSubgroup E = commutator E from Subgroup.derivedSeries_one E] at h
+    exact h
   have hPnot : ¬ (P : Subgroup G) ≤ (commutator E).map E.subtype := by
     intro hPcomm
     let PE : Sylow p E := P.subtype hP

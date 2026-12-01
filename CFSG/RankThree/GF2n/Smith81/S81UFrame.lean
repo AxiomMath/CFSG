@@ -400,7 +400,7 @@ theorem pairBlock_unitary (_hσ : ∀ c, σ (σ c) = c) {a b c d : F} (ha : σ a
     rw [hMT]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_six, pairBlock, hypGram] <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_six, pairBlock, hypGram, Function.swap] <;>
       first
         | linear_combination hdet
         | linear_combination (a * b) * h2
@@ -475,7 +475,7 @@ private theorem u6l_pair_rho (g : GL (Fin 6) F) {a b c d : F}
 omit [CharP F 2] in
 private theorem u6l_rho_inv_rho (S : GL (Fin 6) F) (v : Cube F) :
     rho F S⁻¹ (rho F S v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem u6l_rho_conj (S X : GL (Fin 6) F) (v : Cube F) :
@@ -705,7 +705,7 @@ private theorem u6W_card_sq_le {ω : F} (hω : ω + σ ω = 1)
     intro x hx
     have h1 : rho F (frameGL σ ω hω : GL (Fin 6) F)
         (rho F ((frameGL σ ω hω)⁻¹ : GL (Fin 6) F) x) = x := by
-      rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+      rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
     rw [hx, map_zero] at h1
     exact h1.symm
   have hA' : ∀ (a : A) (I : Set.powersetCard (Fin 6) 3),
@@ -870,7 +870,7 @@ private theorem u6ML_rho_ne_zero (s : GL (Fin 6) F) {v : Cube F} (hv : v ≠ 0) 
   intro h
   apply hv
   have h2 : rho F s⁻¹ (rho F s v) = v := by
-    rw [← rho_mul_apply, inv_mul_cancel, rho_one, Module.End.one_apply]
+    rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
   rw [← h2, h, map_zero]
 
 omit [Finite F] [CharP F 2] in

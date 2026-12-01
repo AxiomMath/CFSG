@@ -983,13 +983,13 @@ theorem ggF4N2_exists_orderFive_conj_of_original_x
       have hfixa : a * (⟨k, hkK⟩ : K) * a⁻¹ = ⟨k, hkK⟩ := Subtype.ext hfixa_amb
       have hcommA : (⟨k, hkK⟩ : K) * a = a * ⟨k, hkK⟩ :=
         (mul_inv_eq_iff_eq_mul.mp hfixa).symm
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hcommA
+      simpa [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] using hcommA
     · intro hk
       obtain ⟨kK, hkKa, hkval⟩ := Subgroup.mem_map.mp hk
       subst hkval
       refine ⟨kK.2, ?_⟩
       have hcommA : kK * a = a * kK :=
-        Subgroup.mem_centralizer_singleton_iff.mp hkKa
+        (Subgroup.mem_centralizer_singleton_iff.mp hkKa).eq
       have hfixa : a * kK * a⁻¹ = kK := by
         rw [← hcommA]
         group
@@ -1005,7 +1005,7 @@ theorem ggF4N2_exists_orderFive_conj_of_original_x
       have hcommX : kK * x = x * kK := by
         have := (mul_inv_eq_iff_eq_mul.mp hfixx_amb).symm
         exact this
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hcommX
+      simpa [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] using hcommX
   exact ⟨a, haord, hpoint, hcent⟩
 
 theorem ggF4N2_exists_universal_action_lift

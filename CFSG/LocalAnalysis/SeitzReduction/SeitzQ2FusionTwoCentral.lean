@@ -340,7 +340,7 @@ theorem two_dvd_index_of_commutator_eq_top (hperf : commutator G = ⊤) {L : Sub
     (mem_centralizer_singleton_iff.2 rfl) (ht.trans (pow_one 2).symm)
   obtain ⟨U₀⟩ : Nonempty (Sylow 2 L) := inferInstance
   have htL : t ∉ L := fun htL => hnot U₀ 1 (by simpa using htL) fun u _ => by
-    simpa using (mem_centralizer_singleton_iff.1 (hLt u.2))
+    simpa using (mem_centralizer_singleton_iff.1 (hLt u.2)).eq
   refine LinearPilot.commutator_ne_top_of_sylow_le_centralizer ht htL S hSt
     (habel S hSt) (fun g hg => ?_) hperf
   have htS := LinearPilot.mem_sylow_of_le_centralizer ht S hSt

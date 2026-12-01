@@ -181,7 +181,7 @@ theorem mem_center_of_perfect {Q : Type*} [Group Q] [Group.IsPerfect Q] {x : Q}
       _ = (b * x * b⁻¹ * x⁻¹) * a * x * a⁻¹ * x⁻¹ := by rw [hb a]
       _ = (b * x * b⁻¹ * x⁻¹) * (a * x * a⁻¹ * x⁻¹) := by group
       _ = (a * x * a⁻¹ * x⁻¹) * (b * x * b⁻¹ * x⁻¹) := (hb _).symm
-  have hker : commutator Q ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   rw [mem_center_iff]
   intro a

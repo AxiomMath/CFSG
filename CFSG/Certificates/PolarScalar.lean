@@ -96,7 +96,7 @@ theorem commute_polarOperator_of_pullback {B : LinearMap.BilinForm K V} (hB : B.
   apply sub_eq_zero.1
   apply hB.2
   intro x
-  rw [← gl_apply_inv_apply g x, map_sub, Module.End.mul_apply, Module.End.mul_apply, hT, hgB, hT,
+  rw [← gl_apply_inv_apply g x, map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hT, hgB, hT,
     hβg, sub_self]
 
 theorem eq_smul_id_of_pullback_eq {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate)

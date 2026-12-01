@@ -73,7 +73,7 @@ theorem lagAdapted_mul [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerat
     have e3 : s' (g v - v) = g v - v := omegaInvNil_eq_zero_iff_apply.1
       (hk' _ (hleg (omegaInvNil_mem_omegaInvSpace g v)))
     have e4 : s' (g v) = (g v - v) + s' v := by rw [← e3, ← map_add, sub_add_cancel]
-    rw [omegaInvNil_apply, omegaInvNil_apply, omegaInvNil_apply, LinearEquiv.mul_apply, e4]
+    rw [omegaInvNil_apply, omegaInvNil_apply, omegaInvNil_apply, mul_apply_eq_comp, e4]
     abel
   have hcomm : s' * g = g * s' := by
     refine LinearEquiv.ext fun v => ?_
@@ -82,8 +82,8 @@ theorem lagAdapted_mul [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerat
     have e4 : g (s' v) = (s' v - v) + g v := by rw [← e3, ← map_add, sub_add_cancel]
     have e5 := hN v
     rw [omegaInvNil_apply, omegaInvNil_apply, omegaInvNil_apply] at e5
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e4]
-    rw [LinearEquiv.mul_apply] at e5
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e4]
+    rw [mul_apply_eq_comp] at e5
     linear_combination (norm := module) e5
   have hinv : (s' * g) * (s' * g) = 1 := by
     calc (s' * g) * (s' * g) = s' * (g * s') * g := by group

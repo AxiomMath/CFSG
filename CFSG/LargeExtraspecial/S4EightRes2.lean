@@ -23,14 +23,14 @@ theorem beta_spRho_apply_self (hβ : β.IsAlt) {c d : V} (hcd : β c d = 0) (l :
     simp only [h, h'] <;> decide
 
 theorem apply_eq_of_commute_spRho_one (hβ : β.IsAlt) (hnd : β.Nondegenerate) {c d : V}
-    (hcd : β c d = 0) {f : V ≃ₗ[ZMod 2] V} (hf : f ∈ TauCeti.BilinForm.isometryGroup β)
+    (hcd : β c d = 0) {f : V ≃ₗ[ZMod 2] V} (hf : f ∈ LinearMap.BilinForm.isometryGroup β)
     (hcomm : f * spRho hβ hcd 1 = spRho hβ hcd 1 * f) : f c = c := by
-  have hf' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hf
+  have hf' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hf
   have key : ∀ v, β (f v) c = β (f v) (f c) := by
     intro v
     have h3 : spRho hβ hcd 1 (f v) = f (spRho hβ hcd 1 v) := by
       have := congrArg (fun u : V ≃ₗ[ZMod 2] V => u v) hcomm
-      simpa only [LinearEquiv.mul_apply] using this.symm
+      simpa only [mul_apply_eq_comp] using this.symm
     have h1 := beta_spRho_apply_self hβ hcd 1 (f v)
     rw [h3, hf', beta_spRho_apply_self hβ hcd 1 v, one_mul, one_mul] at h1
     rw [hf', ← h1]
@@ -173,7 +173,7 @@ theorem card_centralizer_le_three (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     have hc := mem_centralizer_singleton_iff.mp huC
     have hfix : spRho hβ hd l (u a) = u a := by
       have := congrArg (fun w : V ≃ₗ[ZMod 2] V => w a) hc
-      simp only [LinearEquiv.mul_apply, hea] at this
+      simp only [mul_apply_eq_comp, hea] at this
       exact this.symm
     obtain ⟨h1, h2⟩ := beta_eq_zero_of_spRho_apply_eq hβ hd ha hdn hfix
     rw [isAlt_symm hβ] at h1 h2
@@ -195,7 +195,7 @@ theorem card_centralizer_le_three (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     have hP : (u' : V ≃ₗ[ZMod 2] V)⁻¹ * u ∈ P :=
       mul_mem (inv_mem (mem_inf.mp u'.2).1) (mem_inf.mp u.2).1
     have h1 := hreg _ hP (by
-      rw [LinearEquiv.mul_apply, h']
+      rw [mul_apply_eq_comp, h']
       exact (u' : V ≃ₗ[ZMod 2] V).symm_apply_apply a)
     exact Subtype.ext (inv_mul_eq_one.mp h1).symm
   have := Nat.card_le_card_of_injective φ hφ

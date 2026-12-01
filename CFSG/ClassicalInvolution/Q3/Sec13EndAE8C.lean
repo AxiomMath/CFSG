@@ -891,7 +891,7 @@ theorem Chart.exists_coords (H : End18.Hyp Ω)
     rw [hval, ae8c_e1_E_of_mem c d₀ e₁ hmem, ae8c_e1_nu_Y c hmem, hy']
   ·
     intro y d d' hd'
-    try simp only [Subgroup.coe_inv] at hd'
+    simp only [Subgroup.coe_inv] at hd'
     rw [hval, hval]
     show ae8c_e1_E c d₀ e₁ (d' : G) =
       ae8c_e1_act (c.ψ y : AE.Wr 6).perm (ae8c_e1_E c d₀ e₁ (d : G))
@@ -954,7 +954,7 @@ theorem Chart.exists_coords (H : End18.Hyp Ω)
         add_comm]
   ·
     intro d y y' hy'
-    try simp only [Subgroup.coe_inv] at hy'
+    simp only [Subgroup.coe_inv] at hy'
     rw [hval]
     by_cases hdY : (d : G) ∈ pSpan (Generic.centMembers Ω u)
     · rw [ae8c_e1_E_of_mem c d₀ e₁ hdY,

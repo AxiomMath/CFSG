@@ -110,7 +110,7 @@ theorem ggModelLayerCyclic_gspConj [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n
       (Subgroup.zpowers A' : Set (GL (Fin m ⊕ Fin m) K)) ↔ A * x = x * A := by
     intro x
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-      Subgroup.mem_centralizer_singleton_iff, eq_comm, hA'comm]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm, hA'comm]
   have hle : adjCent (Subgroup.zpowers A') (isInvol_spAdj (n := m) (F := K)) ≤
       H.subtype.range := by
     intro g hg

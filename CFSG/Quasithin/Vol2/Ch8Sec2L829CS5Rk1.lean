@@ -200,7 +200,7 @@ theorem RankOneSyl.rigidity [Finite Y] [X.Normal] (hR : RankOneSyl X S q)
     · have h1 : y * g * y⁻¹ = g := hyB g ⟨hg, hgN⟩
       rw [h1]
       simp
-    · have hg₂ : y * g * y⁻¹ ∈ X := Subgroup.Normal.conj_mem inferInstance g hg y
+    · have hg₂ : y * g * y⁻¹ ∈ X := Subgroup.Normal.conj_mem g hg y
       have hg₂N : y * g * y⁻¹ ∉ Subgroup.normalizer (S : Set Y) := by
         intro h
         apply hgN
@@ -277,7 +277,7 @@ theorem RankOneSyl.rigidity [Finite Y] [X.Normal] (hR : RankOneSyl X S q)
   have hN₀ : N₀ = ⊥ := by
     refine hR.core N₀ (fun u hu => ⟨hu.1, ?_⟩) (fun x hx n hn => ?_)
     · simpa using hu.2 1 X.one_mem
-    · refine ⟨Subgroup.Normal.conj_mem inferInstance n hn.1 x |> fun h => ?_, fun g hg => ?_⟩
+    · refine ⟨Subgroup.Normal.conj_mem n hn.1 x |> fun h => ?_, fun g hg => ?_⟩
       · exact h
       · have e : g⁻¹ * (x * n * x⁻¹) * g = (x⁻¹ * g)⁻¹ * n * (x⁻¹ * g) := by group
         rw [e]
@@ -285,7 +285,7 @@ theorem RankOneSyl.rigidity [Finite Y] [X.Normal] (hR : RankOneSyl X S q)
   have hy1 : ∀ x ∈ X, y * x * y⁻¹ = x := by
     intro x hx
     have huX : x⁻¹ * (y * x * y⁻¹) ∈ X :=
-      X.mul_mem (X.inv_mem hx) (Subgroup.Normal.conj_mem inferInstance x hx y)
+      X.mul_mem (X.inv_mem hx) (Subgroup.Normal.conj_mem x hx y)
     have hu : x⁻¹ * (y * x * y⁻¹) ∈ N₀ := by
       refine ⟨huX, fun g hg => ?_⟩
       have a1 := claim1 (x * g) (X.mul_mem hx hg)

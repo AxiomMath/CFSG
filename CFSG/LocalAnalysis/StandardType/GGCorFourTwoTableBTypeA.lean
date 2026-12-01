@@ -59,7 +59,7 @@ variable [Finite K] (hd : 0 < d) (hpd : Nat.Coprime p d)
 include hdiag in
 theorem conjMat_mul_apply {g h : SpecialLinearGroup (Fin d) K} (hg : g ∈ slLift hd hpd X hXc)
     (k : Fin d) : conjMat A₀ (g * h) k k = conjMat A₀ g k k * conjMat A₀ h k k := by
-  rw [conjMat_mul, mul_apply, Finset.sum_eq_single k]
+  rw [conjMat_mul, Matrix.mul_apply, Finset.sum_eq_single k]
   · intro l _ hlk
     rw [hdiag g hg k l (Ne.symm hlk), zero_mul]
   · intro h
@@ -517,7 +517,7 @@ theorem mem_unitriangular_diag_conj {K : Type} [Field K] (P : GL (Fin d) K)
     have hPinv' : ((P⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal qv := by
       rw [hqv]; exact hPinv
     rw [coe_slConjugation, SpecialLinearGroup.map_apply_coe, hP', hPinv', mul_diagonal,
-      diagonal_mul, RingHom.mapMatrix_apply, Matrix.map_apply, diagonal_apply_eq,
+      diagonal_mul, Matrix.map_apply, diagonal_apply_eq,
       diagonal_apply_eq]
     rfl
   refine ⟨fun i j hji => ?_, fun i => ?_⟩

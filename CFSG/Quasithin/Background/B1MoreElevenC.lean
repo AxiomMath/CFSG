@@ -76,7 +76,7 @@ theorem exists_mem_irrPlus {X : Subgroup (MulAut V)} (hX : ⁅X, X⁆ = X) (hne 
             ((y : MulAut V) i * i⁻¹) * ((z : MulAut V) i * i⁻¹)
           rw [MulAut.mul_apply, e, hy]
           cgroup }
-    have hker : commutator ↥X ≤ c.ker := Abelianization.commutator_subset_ker c
+    have hker : commutator ↥X ≤ c.ker := Group.Abelianization.commutator_le_ker c
     have h1 : (⟨x, hx⟩ : ↥X) ∈ c.ker := hker (by rw [hperf.commutator_eq_top]; trivial)
     have h2 := congrArg Subtype.val h1
     simpa [c, mul_inv_eq_one] using h2

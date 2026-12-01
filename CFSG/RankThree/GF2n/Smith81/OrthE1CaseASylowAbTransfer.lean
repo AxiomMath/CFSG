@@ -579,7 +579,7 @@ theorem transfer_contra {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {
     have h3 : AM.φ ⟨s * s, (H0 M Z).mul_mem hsH0 hsH0⟩ = AM.φ ⟨s, hsH0⟩ * AM.φ ⟨s, hsH0⟩ := by
       rw [← map_mul]
       rfl
-    rw [← h2, h3, LinearEquiv.mul_apply]
+    rw [← h2, h3, mul_apply_eq_comp]
   have hc0 : c = 0 := lemmaJ_coeff_eq_zero AM.S hβ hfin8 hV4 T hTβ hrkT.le hT2'
   have hT2 : ∀ e, T (T e) = e := fun e => by
     rw [hT2' e, hc0, zero_smul, add_zero]
@@ -600,7 +600,7 @@ theorem transfer_contra {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {
     exact Subtype.ext hjdef
   have hφje : ∀ e, phiG AM j e = T e + μ • β (T e) := by
     intro e
-    rw [phiG_mem AM hjH0, hφj_eq, LinearEquiv.mul_apply, hxφ, hTe]
+    rw [phiG_mem AM hjH0, hφj_eq, mul_apply_eq_comp, hxφ, hTe]
   have hβsq : ∀ e, β (β e) = 0 := fun e => hβ.kills _ (hβ.range e)
   have hφφ : ∀ e, phiG AM j (phiG AM j e) = e := by
     intro e
@@ -615,7 +615,7 @@ theorem transfer_contra {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {
     rw [e1, map_mul, ← phiG_mem AM hjH0]
     apply LinearEquiv.ext
     intro e
-    simpa [LinearEquiv.mul_apply] using hφφ e
+    simpa [mul_apply_eq_comp] using hφφ e
   have hφj' : (phiG AM j : AM.M₀.E →ₗ[AM.K] AM.M₀.E) = T ∘ₗ (LinearMap.id + μ • β) := by
     ext e
     simp [hφje e, hTβ]

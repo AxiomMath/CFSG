@@ -42,7 +42,7 @@ theorem mul_comm_of_fix_span {g w : V ≃ₗ[F] V} (hg : ∀ r ∈ fr.perp, g r 
   have hs : fr.incl (fr.coords x) ∈ fr.span := ⟨_, rfl⟩
   conv_lhs => rw [hdec]
   conv_rhs => rw [hdec]
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hws _ hs, hg _ hr, hg _ (hwp _ hr), hws _ (hgs _ hs)]
 
 end FrameLa

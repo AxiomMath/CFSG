@@ -67,7 +67,7 @@ theorem fieldAut_sl3BlockRho (i : Fin 2) (σ : K ≃+* K) (g : SL(2, K)) :
   congr 1
   refine Subtype.ext ?_
   rw [SpecialLinearGroup.map_apply_coe, coe_blockHom_matrix, coe_blockHom_matrix,
-    RingHom.mapMatrix_apply, blockMat_map_ringHom]
+    blockMat_map_ringHom]
   rfl
 
 theorem dualAut_sl3BlockRho (i : Fin 2) (g : SL(2, K)) :

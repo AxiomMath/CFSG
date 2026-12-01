@@ -28,10 +28,10 @@ theorem exists_lineElt_ne_of_ne_bot (U : AddSubgroup V) (hU0 : U ≠ ⊥) :
     { carrier := {g | ∀ x ∈ U, ρ g x = x}
       one_mem' := fun x _ => by simp
       mul_mem' := fun {g h} hg hh x hx => by
-        rw [map_mul, LinearEquiv.mul_apply, hh x hx, hg x hx]
+        rw [map_mul, mul_apply_eq_comp, hh x hx, hg x hx]
       inv_mem' := fun {g} hg x hx => by
         calc ρ g⁻¹ x = ρ g⁻¹ (ρ g x) := by rw [hg x hx]
-          _ = x := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl }
+          _ = x := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl }
   have hT : T = ⊤ := eq_top_of_forall_lineElt_mem hs T fun a c hac hind x hx =>
     hcon a c hac hind x hx
   apply hU0

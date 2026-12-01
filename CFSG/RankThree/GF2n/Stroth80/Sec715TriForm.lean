@@ -209,12 +209,12 @@ theorem SpinNF.octNorm_equiv_invariant (g : G) (x : X) :
   let H : Subgroup G :=
     { carrier := {g | ∀ x, octNorm (hN.equiv L (ρ g x)) = octNorm (hN.equiv L x)}
       mul_mem' := fun {a b} ha hb x => by
-        rw [map_mul, Module.End.mul_apply, ha, hb]
-      one_mem' := fun x => by rw [map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, ha, hb]
+      one_mem' := fun x => by rw [map_one, one_apply_eq_self]
       inv_mem' := fun {a} ha x => by
         have h := ha (ρ a⁻¹ x)
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply] at h
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self] at h
         exact h.symm }
   have hH : H = ⊤ := by
     rw [eq_top_iff, ← D.closure_eq, Subgroup.closure_le]

@@ -87,7 +87,7 @@ omit [Finite G] in
 theorem normalA_subgroupOf_m22f (S : OrdThreeAct_m22f V X y) {M : Subgroup G} (hMV : M ≤ V) :
     @NormalA_m22f ↥V (commGroupOfElemAbelian S.hV) (sigmaA_m22f S) (M.subgroupOf V) ↔
       ∀ x ∈ M, y * x * y⁻¹ ∈ M := by
-  let := commGroupOfElemAbelian S.hV
+  let _ := commGroupOfElemAbelian S.hV
   constructor
   · intro h x hx
     have h1 := h ⟨x, hMV hx⟩ (Subgroup.mem_subgroupOf.mpr hx)
@@ -106,7 +106,7 @@ omit [Finite G] in
 theorem chiefStep_translate_m22f (S : OrdThreeAct_m22f V X y) {L N : Subgroup G}
     (h : IsChiefStep X V L N) :
     @ChiefStepA_m22f ↥V (commGroupOfElemAbelian S.hV) (sigmaA_m22f S) (L.subgroupOf V) (N.subgroupOf V) := by
-  let := commGroupOfElemAbelian S.hV
+  let _ := commGroupOfElemAbelian S.hV
   obtain ⟨hN, hL, hLN, hmax⟩ := h
   have hNV : N ≤ V := hN.1
   have hLV : L ≤ V := hL.1
@@ -153,7 +153,7 @@ omit [Finite G] in
 theorem chief_translate_m22f (S : OrdThreeAct_m22f V X y) {N : Subgroup G} {k : ℕ}
     (h : IsChiefSeriesFrom X V N k) :
     N ≤ V ∧ @ChiefA_m22f ↥V (commGroupOfElemAbelian S.hV) (sigmaA_m22f S) (N.subgroupOf V) k := by
-  let := commGroupOfElemAbelian S.hV
+  let _ := commGroupOfElemAbelian S.hV
   induction h with
   | bot =>
     refine ⟨bot_le, ?_⟩
@@ -221,7 +221,7 @@ variable {V X : Subgroup G} {y : G}
 theorem three_le_of_codim_m22f (S : OrdThreeAct_m22f V X y)
     (hcodim : 6 ≤ rkIdx (centV_m22f S)) {k : ℕ}
     (hk : IsChiefSeriesFrom X V V k) : 3 ≤ k := by
-  let := commGroupOfElemAbelian S.hV
+  let _ := commGroupOfElemAbelian S.hV
   obtain ⟨-, hc⟩ := chief_translate_m22f S hk
   rw [Subgroup.subgroupOf_self] at hc
   have h3 : ∀ a : ↥V, sigmaA_m22f S (sigmaA_m22f S (sigmaA_m22f S a)) = a := fun a => by
@@ -252,7 +252,8 @@ theorem three_le_of_codim_m22f (S : OrdThreeAct_m22f V X y)
   have hpos : 0 < (psiA_m22f (sigmaA_m22f S)).ker.index :=
     Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   have h64 : 2 ^ 6 ∣ (psiA_m22f (sigmaA_m22f S)).ker.index :=
-    (pow_dvd_pow 2 hcodim).trans (pow_padicValNat_dvd)
+    (pow_dvd_pow 2 (by simpa [rkIdx, Nat.padicValNat_def] using hcodim)).trans
+      (pow_multiplicity_dvd 2 (psiA_m22f (sigmaA_m22f S)).ker.index)
   have h64' : 2 ^ 6 ≤ Nat.card (psiA_m22f (sigmaA_m22f S)).range := by
     rw [← hidx]
     exact Nat.le_of_dvd hpos h64

@@ -348,31 +348,36 @@ theorem sporadicNoncentral_HS :
   let eK : ↥K ≃* ↥(J hsData) :=
     (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans
       e₀).trans CFSG.Sporadic.Bridge.HS.nativeEquiv
-  have hc : ∀ j < 5, Nat.card (hsCtx.Y j) = #[1, 15, 21, 3, 3][j]! * 2 ^ 9 := fun j hj => by
-    rw [hs_member_card j hj]
+  have hc : ∀ j < 5, Nat.card ((hsCtx hsLat_of_cert).Y j) = #[1, 15, 21, 3, 3][j]! * 2 ^ 9 :=
+    fun j hj => by
+    rw [hs_member_card hsLat_of_cert j hj]
     norm_num
   have hΓ : Nat.card (J hsData) = 86625 * 2 ^ 9 := by rw [hs_card]; ring
-  have hu : ∀ a, (a = 1 ∨ a = 2) → ∀ Z : Subgroup (J hsData), hsCtx.S ≤ Z →
-      Nat.card Z = Nat.card (hsCtx.Y a) → Z = hsCtx.Y a := by
+  have hu : ∀ a, (a = 1 ∨ a = 2) → ∀ Z : Subgroup (J hsData), (hsCtx hsLat_of_cert).S ≤ Z →
+      Nat.card Z = Nat.card ((hsCtx hsLat_of_cert).Y a) → Z = (hsCtx hsLat_of_cert).Y a := by
     rintro a ha Z hZS hZc
     have hua : ∀ j < (#[1, 15, 21, 3, 3] : Array ℕ).size + 1,
         latSz #[1, 15, 21, 3, 3] 86625 j = latSz #[1, 15, 21, 3, 3] 86625 a → j = a := by
       rcases ha with rfl | rfl <;> decide +kernel
-    have hla : memberOrTop (#[1, 15, 21, 3, 3] : Array ℕ).size hsCtx.Y a = hsCtx.Y a :=
+    have hla : memberOrTop (#[1, 15, 21, 3, 3] : Array ℕ).size (hsCtx hsLat_of_cert).Y a =
+        (hsCtx hsLat_of_cert).Y a :=
       list_member (by rcases ha with rfl | rfl <;> decide)
     rw [← hla] at hZc ⊢
-    exact list_unique (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9) hs_complete hc hΓ hua Z hZS
-      hZc
-  have h41 : hsCtx.Y 4 ≤ hsCtx.Y 1 :=
+    exact list_unique (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9) (hs_complete hsLat_of_cert) hc
+      hΓ hua Z hZS hZc
+  have h41 : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 1 :=
     (CFSG.Quasithin.A312Hs.hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
-  have h42 : hsCtx.Y 4 ≤ hsCtx.Y 2 :=
+  have h42 : (hsCtx hsLat_of_cert).Y 4 ≤ (hsCtx hsLat_of_cert).Y 2 :=
     (CFSG.Quasithin.A312Hs.hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
-  have hP : Nat.card ↥(hsCtx.Y 1 ⊓ hsCtx.Y 2) = 3 * 512 :=
-    snc_card_inf (le_inf h41 h42) (by rw [hs_member_card 4 (by norm_num)]; rfl)
-      (by rw [hs_member_card 1 (by norm_num)]; rfl) (by rw [hs_member_card 2 (by norm_num)]; rfl)
-  obtain ⟨H, hSH, hH⟩ := exists_overgroup_of_invariant hs_S_sylow
-    (le_inf (hsCtx.S_le_Y 1) (hsCtx.S_le_Y 2)) 3 (by rw [hP, hs_card_S])
-    (snc_map_inf (hsCtx.S_le_Y 1) (hsCtx.S_le_Y 2) (hu 1 (Or.inl rfl)) (hu 2 (Or.inr rfl)))
+  have hP : Nat.card ↥((hsCtx hsLat_of_cert).Y 1 ⊓ (hsCtx hsLat_of_cert).Y 2) = 3 * 512 :=
+    snc_card_inf (le_inf h41 h42) (by rw [hs_member_card hsLat_of_cert 4 (by norm_num)]; rfl)
+      (by rw [hs_member_card hsLat_of_cert 1 (by norm_num)]; rfl)
+      (by rw [hs_member_card hsLat_of_cert 2 (by norm_num)]; rfl)
+  obtain ⟨H, hSH, hH⟩ := exists_overgroup_of_invariant (hs_S_sylow hsLat_of_cert)
+    (le_inf ((hsCtx hsLat_of_cert).S_le_Y 1) ((hsCtx hsLat_of_cert).S_le_Y 2)) 3
+    (by rw [hP, hs_card_S hsLat_of_cert])
+    (snc_map_inf ((hsCtx hsLat_of_cert).S_le_Y 1) ((hsCtx hsLat_of_cert).S_le_Y 2)
+      (hu 1 (Or.inl rfl)) (hu 2 (Or.inr rfl)))
     eK hKY.2.2.2.2.2
   exact snc_of_overgroup hKY hZ hSH hH
 

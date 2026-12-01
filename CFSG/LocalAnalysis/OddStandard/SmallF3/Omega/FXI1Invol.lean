@@ -22,7 +22,7 @@ theorem fx_map_mem_commSp {t u : OGroup Q} (htu : t * u = u * t) {w : V} (hw : w
   obtain ⟨y, rfl⟩ := mem_commSpace.mp hw
   refine mem_commSpace.mpr ⟨(u : V ≃ₗ[ZMod 3] V) y, ?_⟩
   have h := LinearEquiv.congr_fun (congrArg (fun z : OGroup Q => (z : V ≃ₗ[ZMod 3] V)) htu) y
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h
   rw [map_sub, h]
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -30,7 +30,7 @@ theorem fx_map_mem_fixSp {t u : OGroup Q} (htu : t * u = u * t) {w : V} (hw : w 
     (u : V ≃ₗ[ZMod 3] V) w ∈ fixSp t := by
   rw [mem_fixSpace] at hw ⊢
   have h := LinearEquiv.congr_fun (congrArg (fun z : OGroup Q => (z : V ≃ₗ[ZMod 3] V)) htu) w
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h
   rw [h, hw]
 
 theorem fx_invDim_not_mid (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)

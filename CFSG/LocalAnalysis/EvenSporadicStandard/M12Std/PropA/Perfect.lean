@@ -59,7 +59,7 @@ theorem le_of_perfect_of_card_two_pow {G : Type*} [Group G] [Finite G] {N H R : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent (H ⧸ N') :=
     IsPGroup.isNilpotent (p := 2) (IsPGroup.of_card (p := 2) (n := k) hQcard)
-  have : Group.IsSolvable (H ⧸ N') := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable (H ⧸ N') := Group.IsNilpotent.to_isSolvable
   have hR'map : R'.map H.subtype = R := Subgroup.map_subgroupOf_eq_of_le hRH
   have hN'map : N'.map H.subtype = N := Subgroup.map_subgroupOf_eq_of_le hNH
   have hR'perfect : Group.IsPerfect R' := by

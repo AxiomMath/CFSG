@@ -74,7 +74,7 @@ theorem eq_of_Vt_eq {τ : S.O} (X : Hyp10 S g t) (Y : Hyp10 S g τ)
         (fun h => cl_conj_z_ne_zero S X.H.conj_mem X.H.conj_ne (by rw [← h1, h, sub_self]))
     · rw [← sub_eq_zero, ← sub_sub_sub_cancel_right _ _ p, h1, h2, sub_self]
   have hone := X.C.faithful (t⁻¹ * τ) (mul_mem (inv_mem X.ht) Y.ht) fun p hp => by
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hagree p hp, inv_apply_apply_O]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, hagree p hp, inv_apply_apply_O]
   calc τ = t * (t⁻¹ * τ) := by group
     _ = t := by rw [hone, mul_one]
 
@@ -157,9 +157,9 @@ theorem finrank_Vt_inf_Vt_le (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {τ :
     refine ⟨(l : S.Qt ≃ₗ[ZMod 2] S.Qt) w, apply_mem_Wt X.H (Lbar_le_Rbar X.ht hl) hw, ?_⟩
     have hc : (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) w) =
         (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((τ : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, S4.Lbar_comm S X.haQ Y.ht hl]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub, hc]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, hc]
   obtain ⟨k, hk, -, hb⟩ := X.exists_pair
   have hbV := cl_mem_Vt (mem_Lbar_mul_of_mem_Rbar X.H X.ht hk)
   have haPb := S.cl_not_mem_clSub_of_not_mem_Qa X.haQ X.H.conj_ne k.2 hb

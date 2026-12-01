@@ -214,7 +214,7 @@ theorem ziRepZ : RepF 3850 PHSCn.ziP (zK : Equiv.Perm (Fin 3850))⁻¹ := by
   rw [e]
   exact ziRep
 
-theorem card_filt [Fintype P3] (p : P3 → Prop) [DecidablePred p] :
+theorem card_filt {inst : Fintype P3} (p : P3 → Prop) [DecidablePred p] :
     (Finset.univ.filter p).card = Nat.card {x // p x} := by
   rw [← Fintype.card_subtype, Fintype.card_eq_nat_card]
 

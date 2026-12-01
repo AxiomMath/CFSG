@@ -34,7 +34,7 @@ theorem eq_one_of_pow_eq_one_of_sub_one_mem (m : Ideal BlocksAlgInt) (hm : m.IsM
     exact (mul_eq_zero.mp h).resolve_right (sub_ne_zero.mpr hne)
   have hall := localMaxIdeal_sum m hm (Finset.range r) (fun i => ζ ^ i - 1) (fun i _ => hterm i)
   rw [Finset.sum_sub_distrib, hsum, Finset.sum_const, Finset.card_range] at hall
-  apply CFSG.PSL2Table.intCast_not_mem_localMaxIdeal m hm h2 (n := r) ((Int.odd_coe_nat r).mpr hr)
+  apply CFSG.PSL2Table.intCast_not_mem_localMaxIdeal m hm h2 (n := r) ((Int.odd_natCast r).mpr hr)
   have := localMaxIdeal_neg m hall
   simpa using this
 
@@ -180,7 +180,7 @@ theorem two_le_basisDegree_of_principal {G : Type} [Group G] [Fintype G] (n : �
       convert hcong using 1
       push_cast
       ring
-    have hsub := CFSG.PSL2Table.mem_of_odd_mul_mem ideal hm h2 ((Int.odd_coe_nat _).mpr hK) hmul
+    have hsub := CFSG.PSL2Table.mem_of_odd_mul_mem ideal hm h2 ((Int.odd_natCast _).mpr hK) hmul
     have hpow : V.character c ^ orderOf c = 1 := by
       rw [← linearCharacterHom_apply V hdeg, ← Units.val_pow_eq_pow_val, ← map_pow,
         pow_orderOf_eq_one, map_one, Units.val_one]

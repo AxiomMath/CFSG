@@ -680,9 +680,7 @@ private lemma fepomep_dualPair_blockActionHom (n : ℕ) {F : Type} [Field F] [Fi
     map_mul' := by
       intro u v
       ext w
-      rw [LinearEquiv.ofBijective_apply, map_mul, LinearEquiv.mul_apply,
-        LinearEquiv.ofBijective_apply]
-      rfl }
+      simp only [LinearEquiv.ofBijective_apply, map_mul, mul_apply_eq_comp] }
   exact ⟨ρ, fun u w => hρ u w⟩
 
 private lemma fepomep_fixes_star_of_isometry {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -4131,7 +4129,7 @@ private lemma fepomep_selfDual_tau_ne (n : ℕ) {F : Type} [Field F] [Finite F] 
     rw [← hc, Algebra.algebraMap_eq_smul_one]
     exact (Submodule.mem_span_singleton).mpr ⟨c, rfl⟩
   have hfin : Module.finrank F K = 1 :=
-    (finrank_eq_one_iff_of_nonzero (1 : K) one_ne_zero).mpr hspan
+    (finrank_eq_one_iff_of_ne_zero (1 : K) one_ne_zero).mpr hspan
   have hd1 : blockDegree (fepomepA n F S) e = 1 := by rw [← hπdeg, hfin]
   omega
 
@@ -4335,9 +4333,7 @@ private lemma fepomep_selfDual_blockActionHom (n : ℕ) {F : Type} [Field F] [Fi
     map_mul' := by
       intro u v
       ext w
-      rw [LinearEquiv.ofBijective_apply, map_mul, LinearEquiv.mul_apply,
-        LinearEquiv.ofBijective_apply]
-      rfl }
+      simp only [LinearEquiv.ofBijective_apply, map_mul, mul_apply_eq_comp] }
   exact ⟨ρ, fun u w => hρ u w⟩
 
 private lemma fepomep_selfDual_formInvariant (n : ℕ) {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -5554,7 +5550,7 @@ private lemma fepomep_selfDual_blockGroup_descentJRangeLe
           hτeq g
 
 private lemma fepomep_selfDual_gram_conjTr {K W : Type} [Field K] [AddCommGroup W] [Module K W]
-    [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+    [Finite K] [CharP K 2]
     {m : ℕ} (l f : ℕ) {τ : K ≃+* K} (hτeq : ∀ x : K, τ x = x ^ (2 ^ (l * f)))
     (H : W →ₛₗ[τ.toRingHom] W →ₗ[K] K) (hHsymm : H.IsSymm)
     (Φ : W ≃ₗ[K] (Fin m → K)) :

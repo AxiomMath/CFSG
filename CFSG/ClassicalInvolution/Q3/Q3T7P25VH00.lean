@@ -193,14 +193,16 @@ class Facts25V : Prop where
 
 section TwinFacts
 
-variable [Facts25V]
+variable (hFacts25V : Facts25V)
+
+include hFacts25V in
 
 theorem layerTwinFacts_five {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)}
     (D : LieSystemData 3 1 Y Φ) {A A' : Subgroup Y} {z' a₀ b₀ : Y} (hD1 : D.card = 1)
     (hi : ∃ i : Fin D.card, IsOrthTag 5 true (D.tag i) (D.rank i))
     (htw : TwinSect0 Φ A A' z' a₀ b₀) :
     CFSG.ClassicalInvolution.Asc77.CX.LayerTwinFacts A A' z' :=
-  Facts25V.layerTwin D hD1 hi htw
+  hFacts25V.layerTwin D hD1 hi htw
 
 end TwinFacts
 

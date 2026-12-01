@@ -463,7 +463,7 @@ theorem familyCentralizer_eq_familyGroup {τ : Tag} {K : Type} [Field K] {ι : T
 
 
 theorem sylowCert_D4_3 : SylowCert .D4 3 :=
-  sylowCert_of_chain (by norm_num) (by have h := CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.not_nine_dvd_card_weylGroup_D4; norm_num at h ⊢; exact h) [(⟨0, by decide⟩ : Fin Tag.D4.rank), (⟨2, by decide⟩ : Fin Tag.D4.rank)]
+  sylowCert_of_chain (by norm_num) (by have h := CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.not_nine_dvd_card_weylGroup_D4; exact h) [(⟨0, by decide⟩ : Fin Tag.D4.rank), (⟨2, by decide⟩ : Fin Tag.D4.rank)]
     (fun i => if i.val = 0 then ![1, 2, 0, 0] else if i.val = 2 then ![2, 2, 0, 0] else 0) (fun i => if i.val = 0 then ![0, 0, -1, 0] else if i.val = 2 then ![0, 0, -1, 0] else 0) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem sylowCert_E6_5 : SylowCert .E6 5 :=

@@ -281,7 +281,8 @@ theorem mem_centralizer_iff_psiHom (hVL : V ≤ L) (hβ : Function.Injective β)
       psiHom hLV α hker s hs β hβeq l ∈
         Subgroup.centralizer ({tGL n} : Set (GL (Fin (n + 1)) (ZMod 2))) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← psiHom_eq_tGL hLV α hker s hs β hβeq hVL z hz, ← map_mul, ← map_mul]
+    ← psiHom_eq_tGL hLV α hker s hs β hβeq hVL z hz, commute_iff_eq, commute_iff_eq,
+    ← map_mul, ← map_mul]
   exact (psiHom_injective hLV α hker s hs β hβeq hβ).eq_iff.symm
 
 include hs in

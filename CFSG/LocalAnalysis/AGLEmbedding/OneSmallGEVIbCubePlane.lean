@@ -206,9 +206,9 @@ theorem false_of_plane (hc : D1IbCubeConfig p P M H R Rbar K z) (hI : D1IbCubeIn
   have hzbL : zb ∈ Lb := (mem_rPart hRM hc.elt.1).mp hzL
   have hEC : E ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg mkM (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp
-      (hc.le_centralizer (hE'R (Subgroup.mem_subgroupOf.mp hr)))))
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg mkM (Subtype.ext (Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp
+      (hc.le_centralizer (hE'R (Subgroup.mem_subgroupOf.mp hr))))))
   have hzE : zb ∈ E := ⟨⟨z, hc.mem_M⟩,
     Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_right (Subgroup.mem_zpowers z)), rfl⟩
   have hyE : y ∈ Subgroup.normalizer (E : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
@@ -254,7 +254,7 @@ theorem false_of_plane (hc : D1IbCubeConfig p P M H R Rbar K z) (hI : D1IbCubeIn
     exact hxz (by rw [this]; exact Subgroup.mem_zpowers z)
   have hEP : E ≤ PL := fun e he => hc.zbar_fixed_le L e (hEL he) (by
     show zb * e * zb⁻¹ = e
-    rw [← Subgroup.mem_centralizer_singleton_iff.mp (hEC he), mul_inv_cancel_right])
+    rw [← Commute.eq (Subgroup.mem_centralizer_singleton_iff.mp (hEC he)), mul_inv_cancel_right])
   have hPLs := hc.perf_block hL
   have hdvdP : p ^ 2 ∣ Nat.card PL := hEcard ▸ Subgroup.card_dvd_of_le hEP
   have hdvdL : p ^ 2 ∣ Nat.card Lb := hEcard ▸ Subgroup.card_dvd_of_le hEL

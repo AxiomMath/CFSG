@@ -142,7 +142,7 @@ theorem eq_bot_of_le_centralizer (hKc : Nat.card K = 2 ^ f) (e : A ≃* projecti
   have hS := CFSG.LargeExtraspecial.S8.isSolvable_centralizer_projectiveSL_three hKc hord
   let ψ : P →* centralizer ({e ⟨c, hcA⟩} : Set (projectiveSL 3 K)) :=
     { toFun := fun x => ⟨e ⟨x, (hP x.2).1⟩, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (mem_centralizer_singleton_iff.1 (hP x.2).2)⟩
       map_one' := Subtype.ext (by simp)

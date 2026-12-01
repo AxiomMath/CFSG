@@ -57,11 +57,12 @@ theorem d1_mem_centralizer_of_rep_center {A : Subgroup X} {r u ζ : X}
     (hr : r ∈ A) (hru : r⁻¹ * u ∈ Subgroup.centralizer (A : Set X)) (hζA : ζ ∈ A)
     (hζC : ζ ∈ Subgroup.centralizer (A : Set X)) :
     ζ ∈ Subgroup.centralizer ({u} : Set X) := by
-  have h1 := Subgroup.mem_centralizer_iff.mp hζC r hr
-  have h2 := Subgroup.mem_centralizer_iff.mp hru ζ hζA
+  have h1 : Commute ζ r := (Subgroup.mem_centralizer_iff.mp hζC r hr).symm
+  have h2 : Commute ζ (r⁻¹ * u) := Subgroup.mem_centralizer_iff.mp hru ζ hζA
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hu : u = r * (r⁻¹ * u) := by group
-  rw [hu, ← mul_assoc, ← h1, mul_assoc, h2, ← mul_assoc]
+  rw [hu]
+  exact h1.mul_right h2
 
 theorem exists_rep_of_mem_sup [Finite X] {A : Subgroup X} {u : X}
     (hin : u ∈ A ⊔ Subgroup.centralizer (A : Set X)) (hu3 : u ^ 3 = 1)

@@ -37,7 +37,7 @@ private theorem p9uONrm_trans_conj_mul {K : Type*} [Field K] {V W : Type*}
     e.trans ((f * g).trans e.symm) =
       (e.trans (f.trans e.symm)) * (e.trans (g.trans e.symm)) := by
   ext x
-  simp only [LinearEquiv.trans_apply, LinearEquiv.mul_apply, LinearEquiv.apply_symm_apply]
+  simp only [LinearEquiv.trans_apply, mul_apply_eq_comp, LinearEquiv.apply_symm_apply]
 
 private def p9uONrm_conjHom {K : Type*} [Field K] {V W : Type*} [AddCommGroup V]
     [Module K V] [AddCommGroup W] [Module K W] (e : V ≃ₗ[K] W) :
@@ -45,7 +45,7 @@ private def p9uONrm_conjHom {K : Type*} [Field K] {V W : Type*} [AddCommGroup V]
   toFun g := e.trans (g.trans e.symm)
   map_one' := by
     ext x
-    simp only [LinearEquiv.trans_apply, LinearEquiv.coe_one, id, LinearEquiv.symm_apply_apply]
+    simp only [LinearEquiv.trans_apply, FunLike.coe_one_eq_id, id, LinearEquiv.symm_apply_apply]
   map_mul' f g := p9uONrm_trans_conj_mul e f g
 
 private theorem p9uONrm_commSpace_conj {K : Type*} [Field K] {V W : Type*}

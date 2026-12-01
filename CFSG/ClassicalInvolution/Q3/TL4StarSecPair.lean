@@ -108,7 +108,7 @@ theorem starNbr_of_pair {G : Type} [Group G] {𝓕 : Set (Subgroup G)} {ψ : G �
         natCard_of_mem_RSet hR hL₁RS] at h1
       omega
     · refine Subgroup.zpowers_le.mpr (hR.tight _ hL₀ _ hz ?_)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hua]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hua]
     · rintro ⟨-, -, S, hSR, hSL, hSN⟩
       have hS := isSylow2In_of_mem_RSet_le hR hL₁ hSR hSL
       have hSeq : S = L₁ := (hS.2.2 L₁ le_rfl hL₁2 hSL).symm

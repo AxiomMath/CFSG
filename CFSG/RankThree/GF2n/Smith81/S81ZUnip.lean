@@ -274,7 +274,7 @@ theorem HasRaise.smul {n : ℤ} {φ : Module.End K (V K)} (hφ : HasRaise n φ) 
 
 theorem HasRaise.mul {n m : ℤ} {φ ψ : Module.End K (V K)} (hφ : HasRaise n φ) (hψ : HasRaise m ψ) :
     HasRaise (n + m) (φ * ψ) := fun b => by
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   have := hφ.map_Fil (hψ b)
   convert this using 2
   ring
@@ -574,7 +574,7 @@ theorem Pl_mem_succ_imp (hR : Closed R) [CharP K 2] {h : ℕ} (hh : 1 ≤ h) {c 
     rw [e] at hlev
     have : 0 < D7 * (h : ℤ) := by positivity
     omega
-  simp only [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply,
+  simp only [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
     Finsupp.single_apply, ite_eq_right hne.symm] at hcoord
   have e : Pl R h c = PL (Lay R h).toList c := rfl
   rw [e] at hcoord
@@ -878,7 +878,7 @@ theorem HasRaiseL.smul {lev : Fin e7Data.d → ℤ} {n : ℤ} {φ : Module.End K
 theorem HasRaiseL.mul {lev : Fin e7Data.d → ℤ} {n m : ℤ} {φ ψ : Module.End K (V K)}
     (hφ : HasRaiseL lev n φ) (hψ : HasRaiseL lev m ψ) : HasRaiseL lev (n + m) (φ * ψ) :=
   fun b => by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     have := hφ.map_Fil (hψ b)
     convert this using 2
     ring
@@ -965,8 +965,8 @@ theorem URge_inf_URge_eq_bot [CharP K 2] (f : (Fin (Tag.rank .E7) → ℤ) →+ 
   refine ext_single fun a => ?_
   refine Finsupp.ext fun b' => ?_
   have := key a b'
-  simp only [LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply] at this
-  rw [Module.End.one_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply] at this
+  rw [one_apply_eq_self]
   exact sub_eq_zero.1 this
 
 theorem URge_mono_R {R R' : Finset Rt} (hRR : R ⊆ R') {h : ℕ} : URge K R h ≤ URge K R' h := by

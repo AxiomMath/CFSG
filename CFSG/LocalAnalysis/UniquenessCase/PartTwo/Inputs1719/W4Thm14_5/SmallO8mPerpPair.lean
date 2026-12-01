@@ -58,11 +58,11 @@ theorem mul_conj_eq {G : Type*} [Group G] (ρ : Representation (ZMod 2) G W)
     (heq : ∀ g w, a (ρ g w) = ρ (α g) (a w)) (n : G) :
     a.toLinearMap * (ρ n * a.toLinearMap * ρ n⁻¹) = ρ (α n * n⁻¹) := by
   have haa : ∀ w, a (a w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, ha]
+    rw [← mul_apply_eq_comp, ha]
     rfl
   ext w
-  simp only [Module.End.mul_apply, LinearEquiv.coe_coe]
-  rw [heq, haa, map_mul, Module.End.mul_apply]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
+  rw [heq, haa, map_mul, mul_apply_eq_comp]
 
 @[expose] noncomputable def repEquiv {G : Type*} [Group G] (ρ : Representation (ZMod 2) G W)
     (n : G) : W ≃ₗ[ZMod 2] W :=
@@ -309,8 +309,8 @@ def fixB : Subgroup (spinGroup (quadMinus 4 K b c)) where
   carrier := {g | (∀ r, spinAction (quadMinus 4 K b c) g (minusVec 4 2 r) = minusVec 4 2 r) ∧
     ∀ p, spinAction (quadMinus 4 K b c) g (planeVec 4 p) = planeVec 4 p}
   mul_mem' {g h} hg hh :=
-    ⟨fun r => by rw [map_mul, LinearEquiv.mul_apply, hh.1 r, hg.1 r],
-      fun p => by rw [map_mul, LinearEquiv.mul_apply, hh.2 p, hg.2 p]⟩
+    ⟨fun r => by rw [map_mul, mul_apply_eq_comp, hh.1 r, hg.1 r],
+      fun p => by rw [map_mul, mul_apply_eq_comp, hh.2 p, hg.2 p]⟩
   one_mem' := ⟨fun r => by rw [map_one]; rfl, fun p => by rw [map_one]; rfl⟩
   inv_mem' {g} hg :=
     ⟨fun r => spinAction_inv_apply_of_apply _ g (hg.1 r),
@@ -568,7 +568,7 @@ theorem apply_eq_of_commute_eichler {r : Vm 4 K ≃ₗ[K] Vm 4 K} {u w x : Vm 4 
     (hc : r * eichler (quadMinus 4 K b c) u w = eichler (quadMinus 4 K b c) u w * r) :
     r w = polar (quadMinus 4 K b c) (r x) u • w - polar (quadMinus 4 K b c) (r x) w • u := by
   have h := congrArg (fun f : Vm 4 K ≃ₗ[K] Vm 4 K => f x) hc
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   rw [eichler_apply hu huw, eichler_apply hu huw, hxu, hxw, hw] at h
   simp only [one_smul, zero_mul, add_zero, zero_smul, sub_zero, map_add] at h
   rw [add_sub_assoc] at h
@@ -582,7 +582,7 @@ theorem eq_one_of_fix {r : Vm 4 K ≃ₗ[K] Vm 4 K}
   rw [show (Pi.single x a : Vm 4 K) = a • Pi.single x 1 by
     funext y
     by_cases h : y = x <;> simp [h]]
-  simp only [LinearEquiv.coe_coe, map_smul, LinearEquiv.coe_one, id_eq]
+  simp only [LinearEquiv.coe_coe, map_smul, FunLike.coe_one_eq_id, id_eq]
   congr 1
   rcases x with m | m | t
   · exact hf m true
@@ -623,7 +623,7 @@ theorem apply_minusVec_eq {r : Vm 4 K ≃ₗ[K] Vm 4 K} (hr2 : r * r = 1)
     rw [h1, hμ, zero_smul, sub_zero]
   have hl : l * l = 1 := by
     have e := congrArg (fun f : Vm 4 K ≃ₗ[K] Vm 4 K => f (minusVec 4 i s)) hr2
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at e
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at e
     rw [hrw, map_smul, hrw, smul_smul] at e
     have e' := congrArg (fun v => polar (quadMinus 4 K b c) v (minusVec 4 i (!s))) e
     simpa [polar_smul_left, hpol] using e'
@@ -645,7 +645,7 @@ theorem eq_one_of_commute_rep {G W : Type*} [Group G] [AddCommGroup W] [Module (
     (hc : ∀ g w, a (ρ g w) = ρ g (a w)) : a = 1 := by
   obtain ⟨-, hirr⟩ := (CFSG.QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp inferInstance
   have haa : ∀ w, a (a w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, ha]
+    rw [← mul_apply_eq_comp, ha]
     rfl
   have hadd : ∀ x : W, x + x = 0 := fun x => by
     rw [← two_nsmul]
@@ -655,19 +655,19 @@ theorem eq_one_of_commute_rep {G W : Type*} [Group G] [AddCommGroup W] [Module (
     rw [show w - a w - (a w - w) = (w + w) - (a w + a w) by abel, hadd, hadd, sub_zero]
   rcases hirr (LinearMap.ker (a.toLinearMap - 1)) (fun g w hw => by
     simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
-      Module.End.one_apply] at hw ⊢
+      one_apply_eq_self] at hw ⊢
     rw [hc, ← map_sub, hw, map_zero]) with h | h
   · ext w
     have hmem : a w - w ∈ LinearMap.ker (a.toLinearMap - 1) := by
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
-        Module.End.one_apply]
+        one_apply_eq_self]
       exact hφ w
     rw [h, Submodule.mem_bot] at hmem
     exact sub_eq_zero.mp hmem
   · ext w
     have hmem : w ∈ LinearMap.ker (a.toLinearMap - 1) := h ▸ Submodule.mem_top
     simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe,
-      Module.End.one_apply] at hmem
+      one_apply_eq_self] at hmem
     exact sub_eq_zero.mp hmem
 
 variable {K : Type} [Field K] [CharP K 2] {b c : K}
@@ -711,7 +711,7 @@ variable {b c}
 
 theorem weylU_vec0 (s : Bool) :
     spinAction (quadMinus 4 K b c) (weylU b c) (minusVec 4 0 s) = minusVec 4 0 s := by
-  rw [weylU, map_mul, LinearEquiv.mul_apply]
+  rw [weylU, map_mul, mul_apply_eq_comp]
   change spinAction _ _ (spinAction _ _ ((minusFrame 4 b c).vec 0 s)) = (minusFrame 4 b c).vec 0 s
   rw [(minusFrame 4 b c).spinAction_longWeyl_vec_of_ne one_ne_two' true false (by decide)
       (by decide),
@@ -719,7 +719,7 @@ theorem weylU_vec0 (s : Bool) :
 
 theorem weylU_vec1 (s : Bool) :
     spinAction (quadMinus 4 K b c) (weylU b c) (minusVec 4 1 s) = (-1 : K) • minusVec 4 1 (!s) := by
-  rw [weylU, map_mul, LinearEquiv.mul_apply, neg_one_smul]
+  rw [weylU, map_mul, mul_apply_eq_comp, neg_one_smul]
   change spinAction _ _ (spinAction _ _ ((minusFrame 4 b c).vec 1 s)) =
     -(minusFrame 4 b c).vec 1 (!s)
   cases s
@@ -740,7 +740,7 @@ theorem weylU_vec1 (s : Bool) :
 
 theorem weylU_vec2 (s : Bool) :
     spinAction (quadMinus 4 K b c) (weylU b c) (minusVec 4 2 s) = (-1 : K) • minusVec 4 2 (!s) := by
-  rw [weylU, map_mul, LinearEquiv.mul_apply, neg_one_smul]
+  rw [weylU, map_mul, mul_apply_eq_comp, neg_one_smul]
   change spinAction _ _ (spinAction _ _ ((minusFrame 4 b c).vec 2 s)) =
     -(minusFrame 4 b c).vec 2 (!s)
   cases s
@@ -761,7 +761,7 @@ theorem weylU_vec2 (s : Bool) :
 
 theorem weylU_planeVec (p : Fin 2 → K) :
     spinAction (quadMinus 4 K b c) (weylU b c) (planeVec 4 p) = planeVec 4 p := by
-  rw [weylU, map_mul, LinearEquiv.mul_apply, spinAction_longWeyl_planeVec,
+  rw [weylU, map_mul, mul_apply_eq_comp, spinAction_longWeyl_planeVec,
     spinAction_longWeyl_planeVec]
 
 theorem weylU_inv_vec0 (s : Bool) :
@@ -1012,7 +1012,7 @@ theorem alpha_mul_inv_mem_perpS [Finite K] [CharP K 2] [Finite W] {e : ℕ} (he 
   have hcommS : ∀ g ∈ (shortPosHom 4 hirrQ 2).range ⊔ (shortNegHom 4 hirrQ 2).range,
       ∀ w, a (ρ g w) = ρ g (a w) := fun g hg w => by rw [heq, hαS g hg]
   have hρ : ∀ x y : spinGroup (quadMinus 4 K b c), ∀ w, ρ x (ρ y w) = ρ (x * y) w :=
-    fun x y w => by rw [map_mul, Module.End.mul_apply]
+    fun x y w => by rw [map_mul, mul_apply_eq_comp]
   have hcomm : ∀ g ∈ (shortPosHom 4 hirrQ 2).range ⊔ (shortNegHom 4 hirrQ 2).range,
       ∀ w, conjEquiv ρ n a (ρ g w) = ρ g (conjEquiv ρ n a w) := by
     intro g hg w

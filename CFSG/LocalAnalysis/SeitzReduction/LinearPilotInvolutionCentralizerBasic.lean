@@ -115,21 +115,21 @@ theorem nil_apply_of_ne_two {i j : Fin n} (hj : P.level j ≠ 2) : P.nil K i j =
 
 theorem mul_nil_apply_w (B : Matrix (Fin n) (Fin n) K) (i : Fin n) (b : Fin k) :
     (B * P.nil K) i (P.w b) = B i (P.u b) := by
-  simp only [mul_apply, nil_apply_w, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+  simp only [Matrix.mul_apply, nil_apply_w, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
 
 theorem mul_nil_apply_of_ne_two (B : Matrix (Fin n) (Fin n) K) (i : Fin n) {j : Fin n}
     (hj : P.level j ≠ 2) : (B * P.nil K) i j = 0 := by
-  simp only [mul_apply, P.nil_apply_of_ne_two hj, mul_zero, Finset.sum_const_zero]
+  simp only [Matrix.mul_apply, P.nil_apply_of_ne_two hj, mul_zero, Finset.sum_const_zero]
 
 theorem nil_mul_apply_u (B : Matrix (Fin n) (Fin n) K) (a : Fin k) (j : Fin n) :
     (P.nil K * B) (P.u a) j = B (P.w a) j := by
-  simp only [mul_apply, nil_apply_u, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
+  simp only [Matrix.mul_apply, nil_apply_u, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
 
 theorem nil_mul_apply_of_ne_zero (B : Matrix (Fin n) (Fin n) K) {i : Fin n} (j : Fin n)
     (hi : P.level i ≠ 0) : (P.nil K * B) i j = 0 := by
-  simp only [mul_apply, P.nil_apply_of_ne_zero hi, zero_mul, Finset.sum_const_zero]
+  simp only [Matrix.mul_apply, P.nil_apply_of_ne_zero hi, zero_mul, Finset.sum_const_zero]
 
 theorem nil_apply_of_le {i j : Fin n} (hij : P.level j ≤ P.level i) : P.nil K i j = 0 := by
   by_cases hi : P.level i = 0
@@ -140,7 +140,7 @@ theorem mul_apply_of_level_eq {B B' : Matrix (Fin n) (Fin n) K}
     (hB : B.BlockTriangular P.level) (hB' : B'.BlockTriangular P.level) {i j : Fin n}
     (hij : P.level i = P.level j) :
     (B * B') i j = ∑ l, if P.level l = P.level i then B i l * B' l j else 0 := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_congr rfl fun l _ => ?_
   split_ifs with hl
   · rfl
@@ -156,7 +156,7 @@ theorem submatrix_mul_of_level {B B' : Matrix (Fin n) (Fin n) K}
   ext x y
   have hx : P.level (e x) = c := (hec _).2 ⟨x, rfl⟩
   have hy : P.level (e y) = c := (hec _).2 ⟨y, rfl⟩
-  rw [submatrix_apply, P.mul_apply_of_level_eq hB hB' (hx.trans hy.symm), mul_apply]
+  rw [submatrix_apply, P.mul_apply_of_level_eq hB hB' (hx.trans hy.symm), Matrix.mul_apply]
   symm
   refine Fintype.sum_of_injective e he _ _ (fun l hl => ?_) (fun z => ?_)
   · rw [ite_eq_right]
@@ -242,7 +242,7 @@ theorem mem_centralizer_mat_iff {B : SpecialLinearGroup (Fin n) K} :
       (B : Matrix (Fin n) (Fin n) K).BlockTriangular P.level ∧
         ∀ a b, (B : Matrix (Fin n) (Fin n) K) (P.w a) (P.w b) =
           (B : Matrix (Fin n) (Fin n) K) (P.u a) (P.u b) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h1 : ((B * P.mat K : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (B : Matrix (Fin n) (Fin n) K) + (B : Matrix (Fin n) (Fin n) K) * P.nil K := by
     rw [SpecialLinearGroup.coe_mul, coe_mat, Matrix.mul_add, Matrix.mul_one]
@@ -370,7 +370,7 @@ variable (K) in
   mul_mem' {A B} hA hB := by
     intro i j hij
     show ((A * B : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i j = _
-    rw [SpecialLinearGroup.coe_mul, mul_apply, Finset.sum_eq_single i]
+    rw [SpecialLinearGroup.coe_mul, Matrix.mul_apply, Finset.sum_eq_single i]
     · rw [hA i i le_rfl, hB i j hij, one_apply_eq, one_mul]
     · intro l _ hli
       by_cases hl : P.level l ≤ P.level i
@@ -405,7 +405,7 @@ theorem radical_le_centralizer : P.radical K ≤ Subgroup.centralizer {P.mat K} 
   rw [mem_centralizer_mat_iff]
   refine ⟨P.blockTriangular_of_unitri hB, fun a b => ?_⟩
   rw [hB _ _ (by rw [level_w, level_w]), hB _ _ (by rw [level_u, level_u])]
-  simp only [one_apply, P.w_injective.eq_iff, P.u_injective.eq_iff]
+  simp only [Matrix.one_apply, P.w_injective.eq_iff, P.u_injective.eq_iff]
 
 theorem conj_mem_radical {p r : SpecialLinearGroup (Fin n) K} (hp : p ∈ P.parabolic K)
     (hr : r ∈ P.radical K) : p * r * p⁻¹ ∈ P.radical K := by
@@ -461,7 +461,7 @@ variable (K) in
   mul_mem' {A B} hA hB := by
     intro i j hij
     show ((A * B : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i j = 0
-    rw [SpecialLinearGroup.coe_mul, mul_apply]
+    rw [SpecialLinearGroup.coe_mul, Matrix.mul_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases hl : P.level i = P.level l
     · rw [hB l j (hl ▸ hij), mul_zero]
@@ -520,7 +520,7 @@ theorem regionPart_sub (α β : ℕ) (X Y : Matrix (Fin n) (Fin n) K) :
 theorem regionPart_mul_regionPart_of_ne {α β γ δ : ℕ} (h : β ≠ γ) (X Y : Matrix (Fin n) (Fin n) K) :
     P.regionPart K α β X * P.regionPart K γ δ Y = 0 := by
   ext i j
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun l _ => ?_
   simp only [regionPart_apply]
   split_ifs with h1 h2
@@ -536,7 +536,7 @@ theorem regionPart_mul_regionPart (α β γ : ℕ) (X Y : Matrix (Fin n) (Fin n)
   rw [regionPart_apply]
   split_ifs with h
   · rfl
-  · rw [mul_apply]
+  · rw [Matrix.mul_apply]
     symm
     refine Finset.sum_eq_zero fun l _ => ?_
     simp only [regionPart_apply]

@@ -92,7 +92,7 @@ theorem a2l_exists_sl2_27_sl6 [CharP K 3] (hK : Nat.card K = 3) :
     intro g
     have hperf : Group.IsPerfect SL(2, F) :=
       CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F (by rw [hcard]; norm_num)
-    have hker := Abelianization.commutator_subset_ker (Matrix.GeneralLinearGroup.det.comp ρ)
+    have hker := Group.Abelianization.commutator_le_ker (Matrix.GeneralLinearGroup.det.comp ρ)
     rw [hperf.commutator_eq_top] at hker
     have h1 := congrArg Units.val (MonoidHom.mem_ker.1 (hker (Subgroup.mem_top g)))
     simpa using h1

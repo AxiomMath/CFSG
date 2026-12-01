@@ -117,7 +117,7 @@ theorem quotShape (h : Hyp65 n M V₀ V g) [((KOf M V g).subgroupOf (LOf V g)).N
   have hrel : (conjSubgroup M g).relIndex V =
       2 ^ twoRank (↥(LOf V g) ⧸ (KOf M V g).subgroupOf (LOf V g)) := by
     rw [← card_imgK h, hcard]
-  rw [hrel, padicValNat.prime_pow]
+  rw [hrel, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem genHyp (h : Hyp65 n M V₀ V g) : GenHyp M V g := by
   have := h.K_normal

@@ -84,7 +84,7 @@ theorem le_of_forall_pElement_mem {p : ℕ} [Fact p.Prime] {N K : Subgroup X} [K
     exact (CFSG.GroupTheory.WielandtProduct.mem_smul_sylow_iff
       (P := R) (g := g) (x := y)).mp hyR
   have hyK : g * (g⁻¹ * y * g) * g⁻¹ ∈ K :=
-    Subgroup.Normal.conj_mem (inferInstance : K.Normal) _ (hRleK hy') g
+    Subgroup.Normal.conj_mem (H := K) _ (hRleK hy') g
   rw [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at hyK
   exact hyK
 

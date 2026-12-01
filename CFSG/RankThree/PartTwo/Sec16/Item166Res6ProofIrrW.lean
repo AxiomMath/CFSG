@@ -273,7 +273,7 @@ variable {K : Type} [Field K]
 theorem det_eq_one_of_isPerfect {J : Subgroup (GL (Fin 3) K)} (hJ : Group.IsPerfect J)
     {g : GL (Fin 3) K} (hg : g ∈ J) : (g : Matrix (Fin 3) (Fin 3) K).det = 1 := by
   set φ : ↥J →* Kˣ := Matrix.GeneralLinearGroup.det.comp J.subtype with hφ
-  have hle : commutator ↥J ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hle : commutator ↥J ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   have hmem : (⟨g, hg⟩ : ↥J) ∈ commutator ↥J := by
     rw [Group.IsPerfect.commutator_eq_top (self := hJ)]
     exact Subgroup.mem_top _

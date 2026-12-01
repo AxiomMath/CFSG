@@ -115,7 +115,7 @@ theorem s16h_blockBound_of_cyclic {W : Type} [CommGroup W] [Finite W]
     s16h_BlockBound A L q (s16h_cTable p (rk ↥(commSub (⊤ : Subgroup W) L)) q) := by
   intro E hE hEab
   have hEn : E ≤ normalizer (L : Set (MulAut W)) := hE.trans inf_le_right
-  obtain ⟨e, he⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top L).mp hLc
+  obtain ⟨e, he⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq L).mp hLc
   have heord : orderOf e = p := by
     rw [← Nat.card_zpowers, he]
     exact hLp

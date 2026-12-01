@@ -36,7 +36,7 @@ theorem false_of_layer (hFT : OddSolv) (hH1 : ElemAbH1) (hH2 : ElemAbH2)
   have hnorm : ∀ y : Y, ∀ x ∈ Ut, ρ y * x * (ρ y)⁻¹ ∈ Ut := by
     intro y x hx
     obtain ⟨u, rfl⟩ := (hmemUt x).1 hx
-    refine (hmemUt _).2 ⟨⟨y * u * y⁻¹, Normal.conj_mem inferInstance (u : Y) u.2 y⟩, ?_⟩
+    refine (hmemUt _).2 ⟨⟨y * u * y⁻¹, Subgroup.Normal.conj_mem (H := U) (u : Y) u.2 y⟩, ?_⟩
     simp [map_mul, map_inv]
   have hnorm' : ∀ y : Y, ∀ x ∈ Ut, (ρ y)⁻¹ * x * ρ y ∈ Ut := by
     intro y x hx

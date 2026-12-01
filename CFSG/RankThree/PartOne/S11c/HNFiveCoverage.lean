@@ -90,10 +90,10 @@ theorem card_centralizer_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G �
   constructor
   · intro h
     have := congrArg e.symm h
-    simpa [map_mul] using this
+    simpa [map_mul, Commute, SemiconjBy] using this
   · intro h
     apply e.symm.injective
-    simpa [map_mul] using h
+    simpa [map_mul, Commute, SemiconjBy] using h
 
 theorem coverage_data_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {f₀ : H}
     (hf₀ : orderOf f₀ = 5) (hf₀u : ∃ u : H, orderOf u = 7 ∧ f₀ * u = u * f₀)

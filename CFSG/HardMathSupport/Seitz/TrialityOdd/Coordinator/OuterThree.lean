@@ -66,11 +66,11 @@ theorem ne_one_of_card_cube {Q : ℕ} (hQ : 1 < Q) {K : Type} [Field K] [Finite 
   have hsub : (Finset.univ : Finset K).val ⊆
       (Polynomial.X ^ Q - Polynomial.X : Polynomial K).roots := by
     intro c _
-    rw [Polynomial.mem_roots (FiniteField.X_pow_card_sub_X_ne_zero K hQ), Polynomial.IsRoot,
+    rw [Polynomial.mem_roots (Polynomial.X_pow_sub_X_ne_zero (R := K) hQ), Polynomial.IsRoot,
       Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, ← hσ, h]
     exact sub_self _
   have hle := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hQ, Finset.card_univ,
+  rw [Polynomial.natDegree_X_pow_sub_X (R := K) hQ, Finset.card_univ,
     ← Nat.card_eq_fintype_card, hK] at hle
   have hlt : Q ^ 1 < Q ^ 3 := Nat.pow_lt_pow_right hQ (by norm_num)
   rw [pow_one] at hlt

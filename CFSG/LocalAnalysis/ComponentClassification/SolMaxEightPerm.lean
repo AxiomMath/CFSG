@@ -129,7 +129,7 @@ theorem eightLiftPermInput_of_check (hc : eightPermCheck = true) : EightLiftPerm
   have hone : π * (1 : Perm (Fin 9)) * π⁻¹ = 1 := by group
   refine eightPermCaseOK_spec hcard (hc c hcmem) (w := fun i => π * v i * π⁻¹) (fun i => ?_)
     (fun i j => ?_) (fun i => ?_) (fun i j hij => ?_)
-  · rw [mem_centralizer_singleton_iff, ← hπ, hmul, hmul, hvu i]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hπ, hmul, hmul, hvu i]
   · simp only [hmul, hvv i j]
   · simp only [← hπ, hmul, Perm.card_support_conj]
     rcases hgood i with h1 | ⟨h1, h5, h5'⟩

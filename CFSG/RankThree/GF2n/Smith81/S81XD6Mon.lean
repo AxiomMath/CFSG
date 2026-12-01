@@ -73,7 +73,7 @@ private theorem d6mon_orbit_actWord (ω : List ℕ) :
     have hfold : actWord (i :: ω) (a : ℕ) =
         actWord ω ((e7Data_valid.sRefl (letter i) a : Fin e7Data.d) : ℕ) := by
       rw [e7Data_valid.sRefl_val]
-      try rfl
+      rfl
     obtain ⟨n', σ', ρ', hn'', hm'', hs⟩ := ih (fun j hj => hω j (List.mem_cons_of_mem i hj))
       (e7Data_valid.sRefl (letter i) a)
       ⟨_, _, _, hn', hm', congrArg (e7Data_valid.sRefl (letter i)) hσ⟩

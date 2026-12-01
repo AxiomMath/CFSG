@@ -93,8 +93,8 @@ theorem s15_T7_inducesTransvection {W : Type} [CommGroup W] [Finite W]
   have hord : orderOf c = 2 := orderOf_eq_prime hc2 hc1
   rw [hS]
   unfold rk
-  rw [Nat.card_zpowers, hord]
-  exact padicValNat_self
+  rw [Nat.card_zpowers, hord, Nat.padicValNat_def]
+  exact Nat.Prime.multiplicity_self
 
 omit [Finite G] in
 theorem s15_T7_actTil_congr {V₀ V₁ V : Subgroup G} (hV : IsElemAbelian 2 V) (h01 : V₀ ≤ V₁)
@@ -309,7 +309,7 @@ theorem s15_T7_exists_transvection (D : Data G) {V₀ V L : Subgroup G} (h : Hyp
   obtain ⟨hQM, hQs, -, hrk, A, hAW, hAm, hfix⟩ := hQ
   have hne : autSub Q (wStar D.M V₀ V h.isElemAbelian L) ≠ ⊥ := fun hb => by
     rw [hb] at hrk
-    simp [rk] at hrk
+    simp [rk, Nat.padicValNat_def] at hrk
   obtain ⟨ψ, hψ1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
   obtain ⟨g, hgQ, hg⟩ := mem_autSub.1 ψ.2
   have hmove : ∃ u ∈ wStar D.M V₀ V h.isElemAbelian L, (g : MulAut _) u ≠ u := by

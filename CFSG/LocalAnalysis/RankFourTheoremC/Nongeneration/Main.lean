@@ -61,7 +61,7 @@ theorem exists_central_orderOf {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact 
   obtain ⟨z, hzU, hz1, hzc⟩ := GH74.Uniqueness.SU.SU1.exists_central_of_normal hp R.isPGroup
     (inf_le_left : (R : Subgroup X) ⊓ N ≤ R)
     (fun g hg u hu => ⟨R.mul_mem (R.mul_mem hg hu.1) (R.inv_mem hg),
-      Subgroup.Normal.conj_mem inferInstance u hu.2 g⟩) hne
+      Subgroup.Normal.conj_mem (H := N) u hu.2 g⟩) hne
   have hzle : zpowers z ≤ (R : Subgroup X) ⊓ N := Subgroup.zpowers_le.2 hzU
   have hAp : IsPGroup p (zpowers z) := R.isPGroup.to_le (hzle.trans inf_le_left)
   have hA1 : zpowers z ≠ ⊥ := fun h => hz1 (by simpa [h] using Subgroup.mem_zpowers z)

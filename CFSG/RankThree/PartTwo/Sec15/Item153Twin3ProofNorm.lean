@@ -122,7 +122,8 @@ theorem false_of_triple_of_item148
         ⁅U, V⁆ = ⊥ → ⁅U, W⁆ = ⊥ → ⁅V, W⁆ = ⊥ → False := by
   intro h7 U V W hU hV hUp hVp hWp hU1 hV1 hW1 hUV hUW hVW
   let := ker148_normal hM.2
-  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have hA6s : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have hA7s : IsSimpleGroup (alternatingGroup (Fin 7)) :=

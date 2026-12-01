@@ -89,7 +89,7 @@ theorem orthogonalDet_perpHom_spinCent_odd (h2 : (2 : K) ≠ 0)
           TauCeti.QuadraticMap.reflectionOrthogonal (quadOdd 1 K) (tauW₄ K) := by
       apply Subtype.ext
       refine LinearEquiv.ext fun w => ?_
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, TauCeti.QuadraticMap.coe_reflectionOrthogonal,
         TauCeti.QuadraticMap.coe_reflectionOrthogonal]
       exact perpTransport_spinTau ν hν0 w
     rw [hδ, hP, map_mul, QuadraticMap.orthogonalDet_reflectionOrthogonal,

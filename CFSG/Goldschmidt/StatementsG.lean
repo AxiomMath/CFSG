@@ -207,7 +207,7 @@ open scoped MatrixGroups
 @[expose] def S_G312 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (H A : Subgroup G), IsSStarIn H A → ∀ p : ℕ, p.Prime →
     p ≠ 2 → CFSG.Open.pRank p (GorensteinWalter.qCoreOf H p) ≤ 2 →
-    (∃ n : ℕ, (derivedSeries (normalClosureIn H A ⊔ oddCoreOf H : Subgroup G) n).map
+    (∃ n : ℕ, (Subgroup.derivedSeries (normalClosureIn H A ⊔ oddCoreOf H : Subgroup G) n).map
         (normalClosureIn H A ⊔ oddCoreOf H).subtype ≤
       Subgroup.centralizer (GorensteinWalter.qCoreOf H p : Set G)) ∧
     fusionIsSylowIn p (GorensteinWalter.qCoreOf H p)

@@ -317,10 +317,10 @@ theorem te6AdaptedFrames3_of_isolated
       rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
       refine ⟨hRmem, ?_⟩
       rintro _ ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0, ← map_mul, ← map_mul]
-      have := planeGroupU_le_centralizer hp2 le_rfl hWnd hW2 hWE hx
-      rw [Subgroup.mem_centralizer_singleton_iff] at this
-      rw [this]
+      have hcent := planeGroupU_le_centralizer hp2 le_rfl hWnd hW2 hWE hx
+      rw [Subgroup.mem_centralizer_singleton_iff] at hcent
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0]
+      exact hcent.map Θ
     exact hF1 N hN hNK hNj _ hvis hRK hcomm
   · have hdata : IsotropicData (unitaryInvolution (GaloisField 3 2) 3 1) Gm lam := ⟨hIso, hν⟩
     obtain ⟨P, hAB⟩ := exists_adaptedBasis le_rfl hp2 hdata hW

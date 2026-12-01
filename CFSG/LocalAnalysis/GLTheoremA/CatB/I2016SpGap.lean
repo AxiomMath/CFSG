@@ -22,7 +22,7 @@ theorem spEnd_mul (a b : StatedSp 4 (ZMod 2)) : spEnd (a * b) = spEnd a * spEnd 
 
 theorem spEnd_mul_apply (a b : StatedSp 4 (ZMod 2)) (v : V8) :
     spEnd (a * b) v = spEnd a (spEnd b v) := by
-  rw [spEnd_mul, Module.End.mul_apply]
+  rw [spEnd_mul, mul_apply_eq_comp]
 
 theorem spEnd_one : spEnd (1 : StatedSp 4 (ZMod 2)) = 1 := by
   simp [spEnd]
@@ -77,7 +77,7 @@ theorem fixSpace_ne_top {T : Subgroup (StatedSp 4 (ZMod 2))} (hT1 : T ≠ ⊥) :
     apply LinearMap.ext
     intro v
     have hv : v ∈ fixSpace T := htop ▸ Submodule.mem_top
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact mem_fixSpace.1 hv _ t.2
   exact ht1 (Subtype.ext (spEnd_eq_one_iff.1 hfix))
 
@@ -91,7 +91,7 @@ theorem fixSpace_ne_bot {T : Subgroup (StatedSp 4 (ZMod 2))} (hT2 : IsPGroup 2 T
     { smul := fun t v => spEnd (t : StatedSp 4 (ZMod 2)) v
       one_smul := fun v => by
         show spEnd ((1 : T) : StatedSp 4 (ZMod 2)) v = v
-        rw [Subgroup.coe_one, spEnd_one, Module.End.one_apply]
+        rw [Subgroup.coe_one, spEnd_one, one_apply_eq_self]
       mul_smul := fun a b v => by
         show spEnd ((a * b : T) : StatedSp 4 (ZMod 2)) v =
           spEnd ((a : T) : StatedSp 4 (ZMod 2)) (spEnd ((b : T) : StatedSp 4 (ZMod 2)) v)

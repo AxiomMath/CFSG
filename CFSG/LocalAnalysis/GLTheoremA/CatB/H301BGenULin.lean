@@ -47,7 +47,7 @@ theorem false_of_isotropic_invariant [Finite V] {E : Type*} [CommGroup E] [Finit
     (hYinv : ∀ e, ∀ y ∈ Y, ρ e y ∈ Y) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinv' : ∀ e : E, ∀ w, ρ e (ρ e⁻¹ w) = w := fun e w => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   obtain ⟨W, hmemW⟩ : ∃ W : Submodule (ZMod 2) V, ∀ w, w ∈ W ↔ ∀ y ∈ Y, bil w y = 0 :=
     ⟨{ carrier := {w | ∀ y ∈ Y, bil w y = 0}
@@ -83,7 +83,7 @@ theorem false_of_isotropic_invariant [Finite V] {E : Type*} [CommGroup E] [Finit
         rfl)
       map_mul' := fun a b => LinearEquiv.ext fun w => Subtype.ext (by
         show ρ (a * b) (w : V) = ρ a (ρ b w)
-        rw [map_mul, LinearEquiv.mul_apply]) }
+        rw [map_mul, mul_apply_eq_comp]) }
   have hr : Function.Injective r := by
     rw [injective_iff_map_eq_one]
     intro x hx
@@ -97,7 +97,7 @@ theorem false_of_isotropic_invariant [Finite V] {E : Type*} [CommGroup E] [Finit
     have h3 : ∀ v, ρ x (ρ x (ρ x v)) = v := fun v => by
       have : ρ x ^ 3 = 1 := by rw [← map_pow, hpow, map_one]
       have h := congrArg (fun φ : V ≃ₗ[ZMod 2] V => φ v) this
-      simpa [pow_succ, LinearEquiv.mul_apply] using h
+      simpa [pow_succ, mul_apply_eq_comp] using h
     apply hρ
     rw [map_one]
     refine LinearEquiv.ext fun v => ?_
@@ -147,7 +147,7 @@ theorem eq_bot_of_normalizes_isometry [Finite V] {k : ℕ}
     | mem u hu =>
       obtain ⟨t, ht, v, rfl⟩ := (hS u).1 hu
       have e : s (t v - v) = ((s * t) v - v) - (s v - v) := by
-        rw [map_sub, LinearEquiv.mul_apply]
+        rw [map_sub, mul_apply_eq_comp]
         abel
       rw [e]
       exact Submodule.sub_mem _ (hgen _ (T.mul_mem hs ht) v) (hgen s hs v)

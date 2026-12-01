@@ -203,7 +203,7 @@ theorem false_of_config_psu_paired (hu : UnitaryFieldData p f K) (hp2 : p ≠ 2)
   have hNH : L₀.map (QuotientGroup.mk' ((StatedScalars (Fin (m + m)) K).subgroupOf
       (StatedSU (m + m) (p ^ f) K))) ≤ centralizer ({QuotientGroup.mk' _ A} : Set _) := by
     rintro _ ⟨g, ⟨G, rfl⟩, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     apply Units.ext

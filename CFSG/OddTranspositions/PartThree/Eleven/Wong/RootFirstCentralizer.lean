@@ -654,9 +654,10 @@ private theorem centralizer_le_V_sup_P1_sup_i2 [Finite G]
   obtain ⟨x, hxX, y, hyZ, hxy⟩ := hg'
   have hxV : (x : G) ∈ D.V := Subgroup.mem_map.mpr ⟨x, hxX, rfl⟩
   have hyc : (y : G) ∈ centralizer ({D.t} : Set G) := by
-    have hy' := (mem_centralizer_singleton_iff.mp hyZ : y * tC = tC * y)
-    exact mem_centralizer_singleton_iff.mpr (by
-      simpa [htC_val] using congrArg Subtype.val hy')
+    have hy' : (y : G) * D.t = D.t * (y : G) := by
+      simpa [htC_val] using congrArg Subtype.val
+        (mem_centralizer_singleton_iff.mp hyZ : (y : C) * tC = tC * y)
+    exact mem_centralizer_singleton_iff.mpr (commute_iff_eq (y : G) D.t |>.mpr hy')
   have hyPL : (y : G) ∈ D.P1 ⊔ D.i2.range := by
     rw [← D.centralizer_P1_inf_centralizer_t]
     exact mem_inf.mpr ⟨y.2, hyc⟩

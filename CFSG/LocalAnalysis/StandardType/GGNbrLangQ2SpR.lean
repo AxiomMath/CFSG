@@ -113,7 +113,8 @@ theorem q2RToral_sp {d p : ℕ} (hd : 3 ≤ d) (hp : p.Prime) (hp2 : p ≠ 2)
   have hEle : E ≤ Subgroup.centralizer ({b} : Set ↥(LargeEvenSpGroup K d)) := by
     intro s hs
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using hEcomm.is_comm.comm ⟨s, hs⟩ ⟨b, hbE⟩
+    exact (commute_iff_eq s b).mpr
+      (congrArg Subtype.val (hEcomm.is_comm.comm ⟨s, hs⟩ ⟨b, hbE⟩))
   let f : ↥E →* GL (Fin m) D := πblk.comp (Subgroup.inclusion hEle)
   let G : Subgroup (GL (Fin m) D) := f.range
   have hGcomm : IsMulCommutative G := inferInstance

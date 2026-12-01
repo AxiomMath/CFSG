@@ -235,15 +235,15 @@ theorem false_of_twist_order_four (IH : Statement (Nat.card G - 1))
       have hxu : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
       have hxw : x * w = w * x := (c.commute_one_two hx.1 hwA).eq
       refine Subgroup.mem_inf.mpr ⟨h.le_one hx.1, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hYw]
+      rw [Subgroup.mem_centralizer_singleton_iff, hYw, commute_iff_eq]
       rw [← mul_assoc, hxu, mul_assoc, hxw, ← mul_assoc]
     have hXf := h.fixesOnly_of_card h12 h21 hXU hX4
     obtain ⟨k, hk, ⟨P, hP⟩, hconj⟩ := h.exists_conj_sylow_inf hSH hXS hXf
     have huC : u ∈ Subgroup.centralizer ({twist t u} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, hYw, mul_assoc u w u,
+      rw [Subgroup.mem_centralizer_singleton_iff, hYw, commute_iff_eq, mul_assoc u w u,
         ← (c.commute_one_two hu hwA).eq]
     have hwC : w ∈ Subgroup.centralizer ({twist t u} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, hYw, ← mul_assoc,
+      rw [Subgroup.mem_centralizer_singleton_iff, hYw, commute_iff_eq, ← mul_assoc,
         ← (c.commute_one_two hu hwA).eq]
     have hu' := hconj u (Or.inl hu) huC
     have hw' := hconj w (Or.inr hwA) hwC

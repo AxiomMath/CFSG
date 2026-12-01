@@ -118,7 +118,8 @@ theorem BlkCtx.kills_of_bad (h : BlkCtx X T M 𝓗) {H₀ : Subgroup (MulAut V)}
     intro y hy hyX
     set f : ↥H₀ →* ℤˣ := χ.comp (Subgroup.inclusion (h.mem_le hH₀)) with hf
     have hr : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
-    have hs : Subsingleton ↥f.range := inferInstance
+    have hs : Subsingleton ↥f.range :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative (G := ↥f.range)
     have h1 : (⟨f ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩⟩ : ↥f.range) = 1 := Subsingleton.elim _ _
     exact congrArg Subtype.val h1
   have hconj : ∀ H ∈ 𝓗, ∀ x ∈ H, ∀ hx : x ∈ X, χ ⟨x, hx⟩ = 1 := by

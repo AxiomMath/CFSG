@@ -74,7 +74,7 @@ theorem pivot_mem_range {U : Matrix (Fin d) (Fin r) K} {p : Fin r → Fin d} (hU
     {X : Matrix (Fin r) (Fin s) K} (hVX : V = U * X) (m : Fin s) : ∃ k, p k = q m := by
   classical
   have hcol : ∀ j, V j m = (U *ᵥ fun k => X k m) j := by
-    intro j; rw [hVX]; simp [mul_apply, mulVec, dotProduct]
+    intro j; rw [hVX]; simp [Matrix.mul_apply, mulVec, dotProduct]
   have hne : ∃ k, X k m ≠ 0 := by
     by_contra hall
     simp only [not_exists, not_not] at hall
@@ -124,10 +124,10 @@ theorem eq_of_isRREF {U U' : Matrix (Fin d) (Fin r) K} {p p' : Fin r → Fin d} 
   have hX : X = 1 := by
     ext l m
     have e := congrFun (congrFun h (p l)) m
-    rw [hU'.2.1, mul_apply] at e
+    rw [hU'.2.1, Matrix.mul_apply] at e
     simp only [hU.2.1, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
       ite_true] at e
-    rw [one_apply, ← e]
+    rw [Matrix.one_apply, ← e]
   rw [h, hX, Matrix.mul_one]
 
 @[expose] def pivSel (K : Type*) [Zero K] [One K] (p : Fin r → Fin d) :
@@ -137,7 +137,7 @@ theorem eq_of_isRREF {U U' : Matrix (Fin d) (Fin r) K} {p p' : Fin r → Fin d} 
 theorem pivSel_mul {U : Matrix (Fin d) (Fin r) K} {p : Fin r → Fin d} (hU : IsRREF U p) :
     pivSel K p * U = 1 := by
   ext l m
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [pivSel, of_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
     ite_true]
   rw [hU.2.1]

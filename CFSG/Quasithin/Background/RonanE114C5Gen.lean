@@ -102,7 +102,8 @@ theorem alt5_nonabelian : ∃ a b : ↥(alternatingGroup (Fin 5)), a * b ≠ b *
   by_contra hcomm
   push Not at hcomm
   have : IsMulCommutative ↥(alternatingGroup (Fin 5)) := ⟨⟨fun a b => hcomm a b⟩⟩
-  have hp := Group.is_simple_iff_prime_card.1 (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have hp := Group.is_simple_iff_prime_card.1
+    (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
   rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin] at hp
   norm_num [Nat.factorial] at hp
 
@@ -113,6 +114,8 @@ theorem commutator_eq_alt5 {R : Subgroup (Perm (Fin 5))} (h : alternatingGroup (
     intro a _ b _
     rw [Equiv.Perm.mem_alternatingGroup, map_commutatorElement]
     exact Commute.commutator_eq (Commute.all _ _)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   · have hperf : ⁅alternatingGroup (Fin 5), alternatingGroup (Fin 5)⁆ = alternatingGroup (Fin 5) :=
       Subgroup.isPerfect_iff.mp
         (CFSG.TwoRankLowerBound.Helpers.perfect_of_nonabelian_simple
@@ -128,7 +131,8 @@ theorem hX_alt5 (G' : Type) [Group G'] [Finite G'] (T' : Subgroup G')
     (h : Nonempty (↥(CFSG.generalizedFitting G') ≃* ↥(alternatingGroup (Fin 5)))) :
     E1.nParam (⊤ : Subgroup G') ≤ ((2 : ℕ) : ℕ∞) := by
   obtain ⟨e⟩ := h
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have hL : IsPSL 2 2 2 ↥(CFSG.generalizedFitting G') :=
     CFSG.QuasithinUnique.Ch1.statedClassicalModel_psl_two_four_of_alternating_five _ ⟨e⟩
   have hs : IsSimpleGroup ↥(CFSG.generalizedFitting G') := e.isSimpleGroup
@@ -248,7 +252,8 @@ theorem nParam_le_two_of_levi5 {H : Type} [Group H] [Finite H]
     refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ (Subgroup.mem_sup_left k.2)) ?_
     · exact Subgroup.mem_sup_right (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hrkS)).1
     · exact Subgroup.mem_sup_right (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hs)).1
-  have := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   exact nParam_le_of_levi hKn hT hKT alt5_nonabelian f hf hkerf two_pos
     (fun G' _ _ T' hT' hFT h => hX_alt5 G' T' hT' hFT h)
 

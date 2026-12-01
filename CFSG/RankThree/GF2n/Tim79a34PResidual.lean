@@ -19,7 +19,7 @@ theorem pResidual_two_idem (G : Type) [Group G] [Finite G] (N : Subgroup ↥(pRe
     rw [pow_add, pow_mul, Subgroup.normalCore_eq_iInf_comap_conj, Subgroup.mem_iInf]
     intro g
     have hconj : g * (x ^ 2 ^ a) * g⁻¹ ∈ pResidual 2 G :=
-      Subgroup.Normal.conj_mem inferInstance _ ha g
+      (G6.pResidual_normal_aux 2).conj_mem _ ha g
     have hz : (⟨_, hconj⟩ : ↥(pResidual 2 G)) ^ 2 ^ n ∈ N := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, ← hn]
       exact pow_card_eq_one'

@@ -178,6 +178,9 @@ theorem imageModTheta_ne_bot [Finite G] {L K : Subgroup G} (hKL : K ≤ L)
   have : Subsingleton (K ⧸ aschbacherSolvableCore 3 K) := by
     rw [htop]
     exact QuotientGroup.subsingleton_quotient_top
+  have : Subsingleton ((K ⧸ aschbacherSolvableCore 3 K) ⧸
+      Subgroup.center (K ⧸ aschbacherSolvableCore 3 K)) :=
+    Quotient.instSubsingletonQuotient _
   obtain ⟨x, y, hxy⟩ := hq.2.2
   exact hxy (Subsingleton.elim _ _)
 

@@ -16,11 +16,14 @@ variable {p : ℕ} [hp : Fact p.Prime]
 theorem padicValNat_prod_finset {s : Finset ℕ} {f : ℕ → ℕ} (hf : ∀ i ∈ s, f i ≠ 0) :
     padicValNat p (∏ i ∈ s, f i) = ∑ i ∈ s, padicValNat p (f i) := by
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty => simp [Nat.padicValNat_def]
   | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha,
-      padicValNat.mul (hf a (Finset.mem_insert_self a s))
-        (Finset.prod_ne_zero_iff.2 fun i hi => hf i (Finset.mem_insert_of_mem hi)),
+    have hmul : padicValNat p (f a * ∏ x ∈ s, f x) =
+        padicValNat p (f a) + padicValNat p (∏ x ∈ s, f x) := by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_mul (hf a (Finset.mem_insert_self a s))
+        (Finset.prod_ne_zero_iff.2 fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    rw [Finset.prod_insert ha, Finset.sum_insert ha, hmul,
       ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
 
 theorem padicValNat_card_GL_eq_sum {K : Type*} [Field K] [Finite K] {n : ℕ}
@@ -42,9 +45,11 @@ theorem padicValNat_card_GL_eq_sum {K : Type*} [Field K] [Finite K] {n : ℕ}
       (by have := Finset.mem_range.1 hi; omega) hq1)
     have hsplit : q ^ n - q ^ i = q ^ i * (q ^ (n - i) - 1) := by
       rw [Nat.mul_sub, mul_one, ← pow_add, Nat.add_sub_cancel' hin]
-    have h0 : padicValNat p (q ^ i) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (fun h => hpK (hp.out.dvd_of_dvd_pow h))
-    rw [hsplit, padicValNat.mul (pow_ne_zero _ (by omega)) hlt.ne', h0, zero_add]
+    have h0 : multiplicity p (q ^ i) = 0 :=
+      multiplicity_eq_zero_of_not_dvd (fun h => hpK (hp.out.dvd_of_dvd_pow h))
+    rw [hsplit]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (pow_ne_zero i (by omega)) hlt.ne', h0, zero_add]
   rw [padicValNat_prod_finset hne0, Finset.sum_congr rfl hterm]
   exact sum_range_sub_eq_sum_Ioc (fun j => padicValNat p (q ^ j - 1)) n
 
@@ -134,12 +139,18 @@ theorem padicValNat_card_statedSp_eq (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K)
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp r,
     padicValNat_card_GL_eq_sum hpK]
   have hq1 : 1 < Nat.card K := Finite.one_lt_card
-  have h0 : padicValNat p (Nat.card K ^ (r ^ 2)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hpK (hp.out.dvd_of_dvd_pow h))
+  have h0 : padicValNat p (Nat.card K ^ (r ^ 2)) = 0 := by
+    simp only [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => hpK (hp.out.dvd_of_dvd_pow h))
   have hne : ∀ j ∈ Finset.Icc 1 r, Nat.card K ^ (2 * j) - 1 ≠ 0 := fun j hj =>
     Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by have := (Finset.mem_Icc.1 hj).1; omega) hq1)
-  rw [padicValNat.mul (pow_ne_zero _ (by omega)) (Finset.prod_ne_zero_iff.2 hne), h0, zero_add,
-    padicValNat_prod_finset hne]
+  have hmul : padicValNat p (Nat.card K ^ (r ^ 2) *
+      ∏ j ∈ Finset.Icc 1 r, (Nat.card K ^ (2 * j) - 1)) =
+      padicValNat p (Nat.card K ^ (r ^ 2)) +
+        padicValNat p (∏ j ∈ Finset.Icc 1 r, (Nat.card K ^ (2 * j) - 1)) := by
+    simp only [Nat.padicValNat_def]
+    exact Nat.multiplicity_mul (pow_ne_zero _ (by omega)) (Finset.prod_ne_zero_iff.2 hne)
+  rw [hmul, h0, zero_add, padicValNat_prod_finset hne]
   have hIcc : Finset.Icc 1 r = Finset.Ioc 0 r := by
     ext x
     simp only [Finset.mem_Icc, Finset.mem_Ioc]
@@ -153,8 +164,10 @@ theorem padicValNat_card_statedSp_eq (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K)
     have := Nat.sq_sub_sq (Nat.card K ^ j) 1
     simpa using this
   have hlt : 0 < Nat.card K ^ j - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow (by omega) hq1)
-  rw [hfac, padicValNat.mul (by omega) hlt.ne',
-    padicValNat.eq_zero_of_not_dvd (not_dvd_pow_add_one_of_odd hp5 heo hpe j (by omega)),
+  rw [hfac]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by omega) hlt.ne',
+    multiplicity_eq_zero_of_not_dvd (not_dvd_pow_add_one_of_odd hp5 heo hpe j (by omega)),
     zero_add]
 
 theorem not_dvd_card_scalars_sp (hp3 : 3 ≤ p) {r : ℕ} (hr : 1 ≤ r) :
@@ -203,9 +216,15 @@ theorem crossAt_statedProj_sp_odd (hp5 : 5 ≤ p) {r : ℕ} (hr : 1 ≤ r) (hpK 
     have hv := padicValNat_card_statedSp_eq hp5 hpK heo hpe r
     have hI0 : (leviSp r K).range.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h1 := congrArg (padicValNat p) hmul
-    rw [padicValNat.mul Nat.card_pos.ne' hI0, hcardR] at h1
+    have hmul' : padicValNat p (Nat.card ↥(leviSp r K).range * (leviSp r K).range.index) =
+        padicValNat p (Nat.card ↥(leviSp r K).range) +
+          padicValNat p ((leviSp r K).range.index) := by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_mul Nat.card_pos.ne' hI0
+    rw [hmul', hcardR] at h1
     intro hd
-    have := (dvd_iff_padicValNat_ne_zero hI0).1 hd
+    have : padicValNat p ((leviSp r K).range.index) ≠ 0 := by
+      simpa only [Nat.padicValNat_def] using (dvd_iff_multiplicity_ne_zero hI0).1 hd
     change padicValNat p (Nat.card (GL (Fin r) K)) +
       padicValNat p (leviSp r K).range.index = padicValNat p (Nat.card (StatedSp r K)) at h1
     omega

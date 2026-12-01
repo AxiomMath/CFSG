@@ -309,12 +309,12 @@ namespace Proof1515Res
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_projSL_three_twentyFive [Fact (Nat.Prime 5)] :
+theorem card_projSL_three_twentyFive :
     Nat.card (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 2)) = 50778000000 :=
   CFSG.RankThree.PartTwo.Sec14.Item148Rank.card_projSL_three_twentyfive148
 
 omit [Finite G] in
-theorem not_dvd_card_U35 [Fact (Nat.Prime 5)] {L Y : Subgroup G}
+theorem not_dvd_card_U35 {L Y : Subgroup G}
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     (φY : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* alternatingGroup (Fin 7)) :
     ¬ Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
@@ -415,7 +415,7 @@ theorem le_sSup_of_gen_of {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R 
   exact Subgroup.mem_subgroupOf.mp hl'
 
 theorem mem_scriptY4_L_of_U35 (h135 : Item135Simple) (h142 : Concl142R) (hgen : KS1517Gen)
-    {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L) [Fact (Nat.Prime 5)]
+    {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     (hprod : Nonempty (lBarA c L A ≃* Multiplicative (ZMod 3) × Sec12.lBar c L)) :
     L ∈ scriptY4 A (lB A) := by
@@ -450,7 +450,6 @@ theorem mem_scriptY4_L_of_U35 (h135 : Item135Simple) (h142 : Concl142R) (hgen : 
 
 theorem noY2_of_U35 (h135 : Item135Simple) (h142 : Concl142R) (h152 : Item152R)
     (hgen : KS1517Gen) {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)
-    [Fact (Nat.Prime 5)]
     (φU : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1)
     (hprod : Nonempty (lBarA c L A ≃* Multiplicative (ZMod 3) × Sec12.lBar c L))
     (hno : ∀ Y₀ ∈ scriptY0Star A (lB A), ¬ L ≤ Y₀) : ∀ X ∈ scriptY2 A, ¬ L ≤ X := by

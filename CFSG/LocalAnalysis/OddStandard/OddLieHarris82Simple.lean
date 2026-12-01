@@ -122,7 +122,7 @@ theorem oddLieThm187b_of_harris82_of_simpleKProperOdd
   · push Not at hcase
     obtain ⟨hnodd, p, hp, hp2, hM⟩ := hcase
     exact Or.inr (Or.inl (oddLieType_of_isMTypeSchur_of_simpleKProperOdd hH hS
-      (Nat.not_odd_iff_even.1 hnodd) hp hp2 hM))
+      hnodd hp hp2 hM))
 
 theorem oddLieThm187b_of_harris82_of_mult_of_simpleKProperOdd
     (hH : ComponentClassification.HarrisLit.Harris82Theorem1SimpleKProperOdd)

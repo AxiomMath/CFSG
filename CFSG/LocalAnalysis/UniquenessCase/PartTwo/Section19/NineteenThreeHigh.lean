@@ -116,7 +116,7 @@ theorem le_centralizer_V0_of_isU3 (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D
     CFSG.LocalAnalysis.RankThreeUC.S15.not_isCyclic_of_isElemAbelian Nat.prime_five
       (by norm_num) hEel hEcard
   have : IsMulCommutative ↥E := hEel.1
-  have : ((E ⊓ centralizer (V₀ : Set G)).subgroupOf E).Normal := normal_of_isMulCommutative _
+  have : ((E ⊓ centralizer (V₀ : Set G)).subgroupOf E).Normal := Subgroup.normal_of_isMulCommutative _
   have hcyc := ElevenFourteen.eleven_four_one_of_sig D h61 (Hyp125.hyp11 h127 h.hyp.hyp125)
     (h.p_eq ▸ h.hyp.hp) (hEL.trans hLM) hEp
   have hEC : E ⊓ centralizer (V₀ : Set G) ≠ ⊥ := by

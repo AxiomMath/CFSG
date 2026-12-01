@@ -248,7 +248,7 @@ theorem addChar_shifted_pairing (ψ φ : AddChar (HomocyclicVector n) ℂ) (hψ 
       (if φ = ψ then 1 else 0) + 1 := by
   have hexpand : ∀ v, (ψ (-v) - 1) * (φ v - 1) = (φ * ψ⁻¹) v - ψ (-v) - φ v + 1 := by
     intro v
-    rw [AddChar.mul_apply, AddChar.inv_apply]
+    rw [mul_apply, AddChar.inv_apply]
     ring
   have hne : (Fintype.card (HomocyclicVector n) : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.mpr Fintype.card_ne_zero

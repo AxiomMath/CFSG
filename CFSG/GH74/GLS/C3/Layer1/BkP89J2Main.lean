@@ -46,7 +46,7 @@ theorem b_thm2_p89_J2_of
   have hWbC : imgM M W ≤ centralizer ({barMk ↥M ⟨v, hvM⟩} : Set (Mb M)) := by
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hvc _ hm).symm
   have h128 : 2 ^ 7 ∣ Nat.card ↥(centralizer ({barMk ↥M ⟨v, hvM⟩} : Set (Mb M))) := by

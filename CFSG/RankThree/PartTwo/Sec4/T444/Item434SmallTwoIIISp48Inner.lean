@@ -152,12 +152,13 @@ theorem eq_bot_of_le_centralizer_ordThree {W E : Subgroup (StatedSp 2 (GaloisFie
     (by rw [Subgroup.card_map_of_injective hfinj, hE9]) ⟨e, heE, hte⟩ ?_ ?_
   · rwa [Subgroup.map_eq_bot_iff_of_injective _ hfinj] at h
   · rintro _ ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hte, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hWe hw)]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hte]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp (hWe hw)) f
   · rw [Subgroup.card_map_of_injective hfinj]
     exact hW3
   · rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hte, ← map_mul, ← map_mul, hEc x hx e heE]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hte]
+    exact Commute.map (hEc x hx e heE) f
   · rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -401,7 +402,8 @@ theorem eq_bot_of_inn_le_normalizer {E : Subgroup (StatedProj (StatedSp 2 (Galoi
     intro a ha
     have hYa := hYN ⟨a, ha, rfl⟩
     have hCa : c a ∈ Subgroup.centralizer {c (proj 2 _ e₀)} := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hEc a ha _ heE]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.map (hEc a ha _ heE) c
     have hYva : c a ∈ Subgroup.normalizer (Yv : Set _) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hYa, Subgroup.le_normalizer hCa⟩
     rw [Subgroup.mem_normalizer_iff]

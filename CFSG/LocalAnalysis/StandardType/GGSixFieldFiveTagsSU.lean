@@ -27,7 +27,7 @@ theorem isCoreFamily_su_sub (h : UnitaryFieldData 2 f K) {A : Subgroup (GL (Fin 
     intro c
     refine le_inf (hS.1 c) ?_
     rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
-    exact (Subgroup.commutator_mono le_top le_top).trans (Abelianization.commutator_subset_ker _)
+    exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔
       (g : Matrix (Fin n) (Fin n) K).det = 1 := fun g => by

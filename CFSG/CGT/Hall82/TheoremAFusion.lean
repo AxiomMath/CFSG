@@ -96,6 +96,7 @@ theorem centralizer_subgroupOf_eq (S : Setting G M θ z π) (H : Steps12 G M θ 
   ext m
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap, mem_stabSub,
     Subgroup.mem_centralizer_singleton_iff, ← S.commute_iff H]
+  exact Iff.rfl
 
 theorem index_centralizer (S : Setting G M θ z π) (F : Facts) (H : Steps12 G M θ π)
     (q : ↥(CFSG.Open.pCoreOf 2 M)) (hq : Multiplicative.toAdd (π q) ≠ 0) :

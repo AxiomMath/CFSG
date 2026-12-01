@@ -21,7 +21,7 @@ private theorem cubic_aux (v : Fin 3 → ZMod 3)
       ((coxeterSystem .E6).wordProd (nfWordE6 (v 0).val (v 1).val (v 2).val)) •
         (((coxeterSystem .E6).wordProd (nfWordE6 (v 0).val (v 1).val (v 2).val)) •
           (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) = (0 : Fin Tag.E6.rank → ℤ) := by
-  rw [CFSG.StandardType.TableBExc.wordProd_smul]
+  simp only [CFSG.StandardType.TableBExc.wordProd_smul]
   revert v hv j
   decide +kernel
 

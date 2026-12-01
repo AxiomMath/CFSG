@@ -18,12 +18,12 @@ private theorem ggA6sp_bilinIsometryGroup_map_generalLinearEquiv
     {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (B : BilinForm F V) :
     (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B).map
         (LinearMap.GeneralLinearGroup.generalLinearEquiv F V).toMonoidHom =
-      TauCeti.BilinForm.isometryGroup B := by
+      LinearMap.BilinForm.isometryGroup B := by
   ext g
   rw [Subgroup.mem_map]
   constructor
   · rintro ⟨u, hu, rfl⟩
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     change B (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V) u : V →ₗ[F] V) x)
         (((LinearMap.GeneralLinearGroup.generalLinearEquiv F V) u : V →ₗ[F] V) y) = B x y
@@ -37,12 +37,12 @@ private theorem ggA6sp_bilinIsometryGroup_map_generalLinearEquiv
     refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv F V).symm g, ?_, ?_⟩
     · exact CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mpr (fun x y => by
         rw [hsymm]
-        exact (TauCeti.BilinForm.mem_isometryGroup_iff.mp h) x y)
+        exact (LinearMap.BilinForm.mem_isometryGroup_iff.mp h) x y)
     · exact MulEquiv.apply_symm_apply (LinearMap.GeneralLinearGroup.generalLinearEquiv F V) g
 
 private noncomputable def gspIsometryGroupEquiv
     {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] (B : BilinForm F V) :
-    CFSG.ClassicalGroups.Alternating.Gsp B ≃* TauCeti.BilinForm.isometryGroup B :=
+    CFSG.ClassicalGroups.Alternating.Gsp B ≃* LinearMap.BilinForm.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv F V).subgroupMap
       (CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup B)).trans
     (MulEquiv.subgroupCongr (ggA6sp_bilinIsometryGroup_map_generalLinearEquiv B))
@@ -81,7 +81,7 @@ theorem ggA6_sp_core_stated
     Nat.card F = 2 ∧ ∃ m : ℕ, 3 ≤ m ∧ m ≤ n ∧ LieModel ↥L .PSp m 2 1 := by
   let V := Fin n ⊕ Fin n → F
   let B : BilinForm F V := CFSG.ClassicalGroups.Symplectic.spForm n F
-  let H₀ : Subgroup (V ≃ₗ[F] V) := TauCeti.BilinForm.isometryGroup B
+  let H₀ : Subgroup (V ≃ₗ[F] V) := LinearMap.BilinForm.isometryGroup B
   let φ : StatedSp n F ≃* H₀ :=
     (CFSG.ClassicalGroups.Symplectic.spEquiv (m := n) (K := F)).trans
       (gspIsometryGroupEquiv B)
@@ -99,7 +99,7 @@ theorem ggA6_sp_core_stated
   let x' : V ≃ₗ[F] V := ι x
   let J' : Subgroup (V ≃ₗ[F] V) := J.map ι
   let L' : Subgroup (V ≃ₗ[F] V) := L.map ι
-  have hPB : P' ≤ TauCeti.BilinForm.isometryGroup B := by
+  have hPB : P' ≤ LinearMap.BilinForm.isometryGroup B := by
     intro p hp
     rcases hp with ⟨q, -, rfl⟩
     exact (φ q).2
@@ -113,13 +113,13 @@ theorem ggA6_sp_core_stated
     rcases Subgroup.mem_map.mp hb with ⟨b₀, hb₀, rfl⟩
     rw [← map_mul, ← map_mul, hab a₀ ha₀ b₀ hb₀]
   have hxP' : x' ∈ P' := Subgroup.mem_map.mpr ⟨x, hxP, rfl⟩
-  have hJ' : IsComponentOf J' (TauCeti.BilinForm.isometryGroup B ⊓
+  have hJ' : IsComponentOf J' (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer (P' : Set (V ≃ₗ[F] V))) := by
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hι_inj
       (Q := J) (K := Subgroup.centralizer (P : Set (StatedSp n F)))).mpr hJ
     rw [ggA6sp_map_centralizer_eq_inf ι hι_inj H₀ hran (P : Set (StatedSp n F))] at h
     exact h
-  have hL' : IsComponentOf L' (TauCeti.BilinForm.isometryGroup B ⊓
+  have hL' : IsComponentOf L' (LinearMap.BilinForm.isometryGroup B ⊓
       Subgroup.centralizer ({x'} : Set (V ≃ₗ[F] V))) := by
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff hι_inj
       (Q := L) (K := Subgroup.centralizer ({x} : Set (StatedSp n F)))).mpr hL

@@ -118,7 +118,7 @@ theorem finrank_le_card_add_one (M : GGQTwoModel p Bs x y D L J K) :
         exact hgen ⟨k, hk⟩
       · simp
       · intro a b _ _ ha hb
-        rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       · intro a _ ha
         rw [map_inv]
         calc (ggLin (p := p) M.model a).symm v
@@ -232,7 +232,7 @@ private lemma sub_ggLin_mem_span_coroot (M : GGQTwoModel p Bs x y D L J K) {g : 
       (Submodule.subset_span (Set.mem_range_self (⟨k, hk⟩ : {k // k ≠ M.a})))
   | one => simp
   | mul a b _ _ ha hb =>
-    rw [map_mul, LinearEquiv.mul_apply, ← sub_add_sub_cancel w (ggLin (p := p) M.model b w)]
+    rw [map_mul, mul_apply_eq_comp, ← sub_add_sub_cancel w (ggLin (p := p) M.model b w)]
     exact Submodule.add_mem _ (hb w) (ha _)
   | inv a _ ha =>
     have h := Submodule.neg_mem _ (ha ((ggLin (p := p) M.model a).symm w))

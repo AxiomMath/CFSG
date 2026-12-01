@@ -67,7 +67,7 @@ theorem eq_one_of_isPerfect {X C : Type*} [Group X] [Group.IsPerfect X] [CommGro
     (φ : X →* C) (x : X) : φ x = 1 := by
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X)]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   exact (MonoidHom.mem_ker).mp (hker ▸ Subgroup.mem_top x)
 
 end Item148PtRes2

@@ -51,7 +51,7 @@ theorem uc22p22qi_inftyOf_map (m : G) (H : Subgroup G) :
   set φ : G →* G := (MulAut.conj m).toMonoidHom with hφ
   have hcard : Nat.card (H.map φ) = Nat.card H :=
     Subgroup.card_map_of_injective (MulAut.conj m).injective
-  rw [hcard, ← map_derivedSeries_eq (φ.subgroupMap_surjective H) (Nat.card H), Subgroup.map_map,
+  rw [hcard, ← Subgroup.map_derivedSeries_eq (φ.subgroupMap_surjective H) (Nat.card H), Subgroup.map_map,
     Subgroup.map_map]
   rfl
 

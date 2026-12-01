@@ -27,22 +27,22 @@ theorem move_normal_form [CharP K 2] {a : K} (_ha : a ≠ 0) {δ : Fin (Tag.rank
     intro x
     have h1 : act7 (u⁻¹ * e7Data_valid.xm K theta a) x =
         act7 u⁻¹ (act7 (e7Data_valid.xm K theta a) x) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     have h2 : act7 (e7Data_valid.xm K theta a * u⁻¹) x =
         act7 (e7Data_valid.xm K theta a) (act7 u⁻¹ x) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     rw [← h1, ← h2, fe3_uni_comm_xm_theta (inv_mem hu) a]
   have hinv : ∀ s : V K, act7 u⁻¹ (act7 u s) = s := by
     intro s
     have h1 : act7 (u⁻¹ * u) s = act7 u⁻¹ (act7 u s) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     rw [← h1, inv_mul_cancel]
     simp [act7_one]
   have hkey : ∀ x : V K,
       act7 u⁻¹ (((act7 (e7Data_valid.xm K theta a) : V K →ₗ[K] V K) - 1) x) =
         ((act7 (e7Data_valid.xm K theta a) : V K →ₗ[K] V K) - 1) (act7 u⁻¹ x) := by
     intro x
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hcomm]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm]
   have hμ : pr μ theta = 1 := by
     refine e7_single_mem_range_theta (a := a) ?_
     rw [hline, LinearMap.mem_range] at hqr
@@ -55,7 +55,7 @@ theorem move_normal_form [CharP K 2] {a : K} (_ha : a ≠ 0) {δ : Fin (Tag.rank
   have hN : ∀ s : V K, act7 (n * u⁻¹) (act7 u s) = act7 n s := by
     intro s
     have h1 : act7 (n * u⁻¹) (act7 u s) = act7 n (act7 u⁻¹ (act7 u s)) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     rw [h1, hinv]
   have hval : act7 (n * u⁻¹) (c • act7 g (w0 : V K)) = c₀ • (Finsupp.single γ 1 : V K) := by
     rw [hline, map_smul, hN, hnμγ]

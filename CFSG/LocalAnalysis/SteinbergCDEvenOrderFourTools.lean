@@ -57,7 +57,7 @@ theorem add_self_of_two_eq_zero (h2 : (2 : k) = 0) {n : Type*} (N : Matrix n n k
 theorem sq_eq_trace_smul_sub (M : Matrix (Fin 2) (Fin 2) k) :
     M ^ 2 = (M 0 0 + M 1 1) • M - M.det • (1 : Matrix (Fin 2) (Fin 2) k) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [sq, mul_apply, Fin.sum_univ_two, det_fin_two] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [sq, Matrix.mul_apply, Fin.sum_univ_two, det_fin_two] <;> ring
 
 theorem sq_eq_zero_of_pow_four_eq_zero {M : Matrix (Fin 2) (Fin 2) k} (hM : M ^ 4 = 0) :
     M ^ 2 = 0 := by

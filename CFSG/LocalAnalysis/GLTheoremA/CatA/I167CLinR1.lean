@@ -365,7 +365,7 @@ theorem i167CLin_stable_small {F : Type} [Field F] [Finite F] (hF : Nat.card F =
       intro h w hw
       obtain ⟨a, rfl⟩ := hw
       refine ⟨⟨g h, hgA h⟩ * a, ?_⟩
-      simp [φ, Module.End.mul_apply]
+      simp [φ]
     have hne' : LinearMap.range φ ≠ ⊥ := by
       intro h
       have : φ 1 ∈ (⊥ : Submodule F N₁) := by rw [← h]; exact LinearMap.mem_range_self _ _
@@ -442,11 +442,11 @@ private lemma i167CLin_stable_complement_aux2 {F : Type} [Field F] [Finite F]
     simpa [X] using this
   have hP1 : ∀ v, P v ∈ N := by
     intro v
-    simp only [P, LinearMap.sum_apply, Module.End.mul_apply]
+    simp only [P, LinearMap.sum_apply, mul_apply_eq_comp]
     exact N.sum_mem fun h _ => hN h h.2 _ (hXU _)
   have hP2 : ∀ u ∈ N, P u = u := by
     intro u hu
-    simp only [P, LinearMap.sum_apply, Module.End.mul_apply]
+    simp only [P, LinearMap.sum_apply, mul_apply_eq_comp]
     have hterm : ∀ h : H, ρ h (X (ρ h⁻¹ u)) = u := by
       intro h
       have hm : ρ h⁻¹ u ∈ N := hN h⁻¹ (H.inv_mem h.2) u hu
@@ -570,7 +570,7 @@ private theorem i167CLin_r_one_module_aux7 {H : Subgroup (V ≃ₗ[F] V)} (hH : 
       (a : V →ₗ[F] V) ((g : V →ₗ[F] V) x) := by
     intro x
     have h := congrArg (fun e : V ≃ₗ[F] V => e x) hcomm
-    simpa [LinearEquiv.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   rw [LinearMap.mem_ker]
   calc ((g : V →ₗ[F] V) ^ 2 + (g : V →ₗ[F] V) + (1 : V →ₗ[F] V)) (a v)
       = (g : V →ₗ[F] V) ((g : V →ₗ[F] V) ((a : V →ₗ[F] V) v)) +
@@ -595,7 +595,7 @@ private theorem i167CLin_r_one_module_aux8 {g : V ≃ₗ[F] V} {v : V}
       (g : V →ₗ[F] V) * ((g : V →ₗ[F] V) ^ 2 + (g : V →ₗ[F] V) + (1 : V →ₗ[F] V)) := by
     noncomm_ring
   have h := congrArg (fun e : V →ₗ[F] V => e v) hpoly
-  rw [Module.End.mul_apply, Module.End.mul_apply, hv', map_zero] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hv', map_zero] at h
   rw [LinearMap.mem_ker]
   exact h
 
@@ -704,7 +704,7 @@ private theorem i167CLin_r_one_module_aux12 (hF : Nat.card F = 2) {g : V ≃ₗ[
     have hgvv : g v = v := by
       have h1 : g ((g ^ 2) v) = g v := congrArg g hg2v
       have h2 : g ((g ^ 2) v) = v := by
-        rw [← LinearEquiv.mul_apply, ← pow_succ', hg3]
+        rw [← mul_apply_eq_comp, ← pow_succ', hg3]
         rfl
       rw [h2] at h1
       exact h1.symm
@@ -815,13 +815,13 @@ private theorem i167CLin_r_one_module_aux14a {H : Subgroup (V ≃ₗ[F] V)}
       (a : V →ₗ[F] V) ((g : V →ₗ[F] V) z) := by
     intro z
     have h := congrArg (fun e : V ≃ₗ[F] V => e z) hcommg
-    simpa [LinearEquiv.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   ext v
   obtain ⟨x, hx, y, hy, hxy⟩ :=
     Submodule.mem_sup.mp ((hN'compl.sup_eq_top ▸ Submodule.mem_top) : v ∈ N₁ ⊔ N')
   have hax : a x ∈ N₁ := hN₁stab a ha x hx
   have hay : a y ∈ N' := hN'stab a ha y hy
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   calc (a : V →ₗ[F] V) (t₀ v) = (a : V →ₗ[F] V) (t₀ (x + y)) := by rw [hxy]
     _ = (a : V →ₗ[F] V) (t₀ x + t₀ y) := by rw [LinearMap.map_add t₀ x y]
     _ = (a : V →ₗ[F] V) ((g : V →ₗ[F] V) x + y) := by rw [ht₀_left x hx, ht₀_right y hy]
@@ -849,7 +849,7 @@ private theorem i167CLin_r_one_module_aux15 {H : Subgroup (V ≃ₗ[F] V)} {g : 
     have hzero : x - y = 0 := by
       calc x - y = (t₀ ^ 3) (x - y) := by rw [ht₀3]; rfl
         _ = (t₀ ^ 2) (t₀ (x - y)) := by
-            rw [show t₀ ^ 3 = t₀ ^ 2 * t₀ by rw [pow_succ], Module.End.mul_apply]
+            rw [show t₀ ^ 3 = t₀ ^ 2 * t₀ by rw [pow_succ], mul_apply_eq_comp]
         _ = 0 := by rw [hsub, map_zero]
     rwa [sub_eq_zero] at hzero
   let t : V ≃ₗ[F] V := t₀.linearEquivOfInjective ht₀inj rfl
@@ -859,7 +859,7 @@ private theorem i167CLin_r_one_module_aux15 {H : Subgroup (V ≃ₗ[F] V)} {g : 
   have ht_apply : ∀ z, t z = t₀ z := fun z => congrArg (fun f : V →ₗ[F] V => f z) ht_coe
   refine ⟨t, ?_, ?_, ?_, ?_⟩
   · ext z
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate]
     change t (t (t z)) = z
     simp only [ht_apply]
     change (t₀ ^ 3) z = z
@@ -867,9 +867,9 @@ private theorem i167CLin_r_one_module_aux15 {H : Subgroup (V ≃ₗ[F] V)} {g : 
     rfl
   · intro a ha
     ext v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have h := congrArg (fun f : V →ₗ[F] V => f v) (ht₀comm a ha)
-    simpa [Module.End.mul_apply, ht_apply] using h
+    simpa [mul_apply_eq_comp, ht_apply] using h
   · intro v hv
     rw [ht_apply v, ht₀left v hv]
   · intro v hv

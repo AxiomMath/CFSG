@@ -250,7 +250,7 @@ theorem spWeylLift_conj_elt (h2 : (2 : F) = 0)
     with
   | one =>
     intro γ r hr c
-    exact ⟨r, by rw [map_one, Module.End.one_apply, hr], by rw [map_one, one_mul, inv_one, mul_one]⟩
+    exact ⟨r, by rw [map_one, one_apply_eq_self, hr], by rw [map_one, one_mul, inv_one, mul_one]⟩
   | mul_simple_left w k ih =>
     intro γ r hr c
     obtain ⟨r₁, hr₁, he₁⟩ := ih hr c

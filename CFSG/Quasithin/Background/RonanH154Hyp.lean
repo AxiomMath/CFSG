@@ -190,7 +190,7 @@ theorem fixV_A_eq {A : Subgroup P24} {h : Fin 32} (h0 : h ≠ 0)
 
 theorem rk_of_card_X {X : Subgroup W10} {k : ℕ} (h : Nat.card ↥X = 2 ^ k) : rk ↥X = k := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_fixV_A {A : Subgroup P24} {h : Fin 32} (h0 : h ≠ 0)
     (hA : ∀ g : P24, g ∈ A ↔ ∃ u : Fin 32, g = nq2Perm u ∧ dot5 (h : ℕ) (u : ℕ) = false) :

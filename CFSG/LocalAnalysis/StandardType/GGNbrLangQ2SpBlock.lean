@@ -619,6 +619,7 @@ theorem q2Sp_block {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] [Finite K] [Cha
         exact hy
       · intro hx
         refine ⟨e x, ?_, e.symm_apply_apply x⟩
+        rw [commute_iff_eq]
         simpa only [map_mul] using congrArg e hx
     rwa [hc_cent] at hmap
   have hodd : Odd (orderOf (b : GL (Fin d ⊕ Fin d) K)) := by rwa [Subgroup.orderOf_coe]
@@ -628,7 +629,7 @@ theorem q2Sp_block {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] [Finite K] [Cha
       (Subgroup.centralizer {(b : GL (Fin d ⊕ Fin d) K)}).comap (StatedSp d K).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Subtype.ext_iff, Subgroup.coe_mul, Commute, SemiconjBy]
   rw [hcent, ← hPsup] at hC
   obtain ⟨ε, hε, hCε⟩ := exists_isComponentOf_block P _ hPcomm hC
   let eJC : ↥J₀ ≃* ↥C :=

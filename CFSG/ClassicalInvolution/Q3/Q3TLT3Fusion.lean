@@ -160,8 +160,8 @@ theorem TightDatum.threeAct_iff_fusion (d : TightDatum R S t)
     rw [orderOf_injective ι hι.1 s, Subgroup.orderOf_coe]
   constructor
   · rintro ⟨x, k, hxC, hx3, r, hr, hxr⟩ Z₁ Z₂ hZ₁ hZ₂ cyc₁ card₁ cyc₂ card₂
-    obtain ⟨g, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Z₁).mp cyc₁
-    obtain ⟨h, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Z₂).mp cyc₂
+    obtain ⟨g, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Z₁).mp cyc₁
+    obtain ⟨h, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Z₂).mp cyc₂
     have hog : orderOf g = 4 := by rw [← Nat.card_zpowers]; exact card₁
     have hoh : orderOf h = 4 := by rw [← Nat.card_zpowers]; exact card₂
     have hgS : g ∈ S' := hZ₁ (Subgroup.mem_zpowers g)
@@ -219,9 +219,9 @@ theorem TightDatum.threeAct_iff_fusion (d : TightDatum R S t)
       intro s s' hs hs'
       obtain ⟨c, hc, hcZ⟩ := hF (Subgroup.zpowers (s : G)) (Subgroup.zpowers (s' : G))
         (Subgroup.zpowers_le.mpr s.2) (Subgroup.zpowers_le.mpr s'.2)
-        ((Subgroup.isCyclic_iff_exists_zpowers_eq_top _).mpr ⟨_, rfl⟩)
+        ((Subgroup.isCyclic_iff_exists_zpowers_eq _).mpr ⟨_, rfl⟩)
         (by rw [Nat.card_zpowers, hs])
-        ((Subgroup.isCyclic_iff_exists_zpowers_eq_top _).mpr ⟨_, rfl⟩)
+        ((Subgroup.isCyclic_iff_exists_zpowers_eq _).mpr ⟨_, rfl⟩)
         (by rw [Nat.card_zpowers, hs'])
       refine ⟨c, hc, ?_⟩
       have hmem : c * (s : G) * c⁻¹ ∈ Subgroup.zpowers (s' : G) := by

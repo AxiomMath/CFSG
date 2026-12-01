@@ -171,7 +171,7 @@ lemma shift_pow_basis (n : ℕ) (i : ZMod q) : ((shift e) ^ n) (e i) = e (i + n)
   | zero => simp
   | succ n ih =>
     rw [pow_succ]
-    simp only [LinearEquiv.mul_apply, shift_basis, ih]
+    simp only [mul_apply_eq_comp, shift_basis, ih]
     push_cast
     ring_nf
 

@@ -28,7 +28,7 @@ private theorem o8mAct_mul (a b : o8mW) (v : Fin 3 → ℤ) :
 
 private theorem o8mAct_one (v : Fin 3 → ℤ) : o8mAct 1 v = v := by
   show weylAction (isFiniteType_cartanB 3) 1 v = v
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 private theorem o8m_toStdB_simple (i : Fin 3) (v : Fin 3 → ℤ) :
     toStdB 3 (o8mAct (o8mSimple i) v) = stdReflB 3 i (toStdB 3 v) := by

@@ -112,7 +112,8 @@ theorem actW_fix (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {w x : G} (hw2 : w
     layerAut_fix_exactImg hyp.std.setting.stand.modU (isPGroup_zpowers_of_sq_eq_one hw2) hK₂' hO'
       hx (mem_trivialOnQuot_of_mem_A hyp hxA).2⟩
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem actW_mul_self (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {w x : G} (hwA : w ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hw2 : w * w = 1) (hw1 : w ≠ 1) (hwbad : z ∉ zStarOf (Subgroup.centralizer ({w} : Set G)))
@@ -121,7 +122,7 @@ theorem actW_mul_self (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u�
     actW hyp.std.setting.stand.modU.conjInvariant w ⟨x, hx⟩ *
       actW hyp.std.setting.stand.modU.conjInvariant w ⟨x, hx⟩ = 1 := by
   have hΩ : HypOmegaModT Ω := hyp.std.setting.stand.modU
-  obtain ⟨hzY', hK₂, hK₂', -, hO, hO', hT2, -⟩ := twinFacts_of_bad h6 hyp hwA hw2 hw1 hwbad
+  obtain ⟨hzY', hK₂, hK₂', -, hO, hO', hT2, -⟩ := twinFacts_of_bad facts25V h6 hyp hwA hw2 hw1 hwbad
   set E := Subgroup.zpowers x with hE
   have hEA : E ≤ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr hxA
@@ -138,7 +139,8 @@ theorem actW_mul_self (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u�
     exact actW_fix hyp hw2 hK₂ hK₂' hO hO' (hEA e.2) (hEb e.2)
   exact hexpP (lam ⟨x, Subgroup.mem_zpowers x⟩) ⟨_, rfl⟩
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem good_iff_actW (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {w x : G} (hwA : w ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hw2 : w * w = 1) (hw1 : w ≠ 1) (hwbad : z ∉ zStarOf (Subgroup.centralizer ({w} : Set G)))
@@ -152,8 +154,8 @@ theorem good_iff_actW (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u�
   have hz1 : z ≠ 1 := hyp.std.setting.hz.ne_one
   have hzS : ∀ s ∈ (S : Subgroup G), s * z = z * s := hyp.hzS
   have hΩ : HypOmegaModT Ω := hyp.std.setting.stand.modU
-  obtain ⟨hzY', hK₂, hK₂', hcen, hO, hO', -, hT3⟩ := twinFacts_of_bad h6 hyp hwA hw2 hw1 hwbad
-  have hβ2 := actW_mul_self h6 hyp hwA hw2 hw1 hwbad hxA hx
+  obtain ⟨hzY', hK₂, hK₂', hcen, hO, hO', -, hT3⟩ := twinFacts_of_bad facts25V h6 hyp hwA hw2 hw1 hwbad
+  have hβ2 := actW_mul_self facts25V h6 hyp hwA hw2 hw1 hwbad hxA hx
   obtain ⟨hfixK, hfixK'⟩ := actW_fix hyp hw2 hK₂ hK₂' hO hO' hxA hx
   have hzw : z ∈ Subgroup.centralizer ({w} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (hzS w hwA.1).symm
@@ -207,7 +209,8 @@ theorem good_iff_actW (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u�
       simpa [actW_apply, MulAut.conj_apply] using h2
     rwa [hCwx] at h1
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem not_good_and_good (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {w x : G} (hwA : w ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hw2 : w * w = 1) (hw1 : w ≠ 1) (hwbad : z ∉ zStarOf (Subgroup.centralizer ({w} : Set G)))
@@ -220,12 +223,12 @@ theorem not_good_and_good (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z 
   have hz1 : z ≠ 1 := hyp.std.setting.hz.ne_one
   have hzS : ∀ s ∈ (S : Subgroup G), s * z = z * s := hyp.hzS
   have hzA := T7T.z_mem_centralizer_of_hyp hyp
-  obtain ⟨hzY, -, -, hcen, -⟩ := twinFacts_of_bad h6 hyp hwA hw2 hw1 hwbad
+  obtain ⟨hzY, -, -, hcen, -⟩ := twinFacts_of_bad facts25V h6 hyp hwA hw2 hw1 hwbad
   have hz : z ∈ Subgroup.centralizer ({w} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (hzS w hwA.1).symm
   have hxz : x * z ∈ Subgroup.centralizer ({w} : Set G) := Subgroup.mul_mem _ hx hz
-  have e₁ := (good_iff_actW h6 hyp hwA hw2 hw1 hwbad hxA hx hzY).mp h₁
-  have e₂ := (good_iff_actW h6 hyp hwA hw2 hw1 hwbad (Subgroup.mul_mem _ hxA hzA) hxz hzY).mp h₂
+  have e₁ := (good_iff_actW facts25V h6 hyp hwA hw2 hw1 hwbad hxA hx hzY).mp h₁
+  have e₂ := (good_iff_actW facts25V h6 hyp hwA hw2 hw1 hwbad (Subgroup.mul_mem _ hxA hzA) hxz hzY).mp h₂
   rw [actW_mul_z _ hx hz hzY hxz, e₁] at e₂
   have h1 : MulAut.conj (T7H.toBar Ω w z hzY) = 1 := by
     calc MulAut.conj (T7H.toBar Ω w z hzY) =
@@ -234,7 +237,8 @@ theorem not_good_and_good (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z 
       _ = 1 := by rw [e₂, inv_mul_cancel]
   exact conj_ne_one_of_center_eq_bot hcen (mk_ne_one_of_involution hzY hz2 hz1) h1
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem om6mData_of_actW (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {w x : G} (hwA : w ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hw2 : w * w = 1) (hw1 : w ≠ 1) (hwbad : z ∉ zStarOf (Subgroup.centralizer ({w} : Set G)))
@@ -257,7 +261,7 @@ theorem om6mData_of_actW (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t
   have haR' : ∀ y ∈ R', w * y = y * w := fun y hy => (hcent y (Subgroup.mem_sup_right hy)).symm
   obtain ⟨hzY', hu₁Y, hu₂Y, hK₂, hK₂', hgen, hlt, htw⟩ :=
     C25X.layer_a_frame hyp hw2 hw1 haR haR'
-  obtain ⟨hzY'', -, -, -, hO, hO', -, -⟩ := twinFacts_of_bad h6 hyp hwA hw2 hw1 hwbad
+  obtain ⟨hzY'', -, -, -, hO, hO', -, -⟩ := twinFacts_of_bad facts25V h6 hyp hwA hw2 hw1 hwbad
   obtain ⟨hfixK, hfixK'⟩ := actW_fix hyp hw2 hK₂ hK₂' hO hO' hxA hx
   have hΦ : ∀ J ∈ oddQuotientFamily (ExactLayer.exactPair Ω w), ∀ y : ↥(ExactLayer.exactLayer Ω w) ⧸
       classicalInvolutionOddCore ↥(ExactLayer.exactLayer Ω w),
@@ -438,14 +442,15 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem layerPkg_of_bad (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     {w : G} (hwA : w ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
     (hw2 : w * w = 1) (hw1 : w ≠ 1) (hwbad : z ∉ zStarOf (Subgroup.centralizer ({w} : Set G))) :
     LayerPkg Ω K K' z w := by
   have hs := hyp.std.setting
   have hΩ : HypOmegaModT Ω := hs.stand.modU
-  obtain ⟨hzY, hK₂, hK₂', -, hO, hO', -⟩ := twinFacts_of_bad h6 hyp hwA hw2 hw1 hwbad
+  obtain ⟨hzY, hK₂, hK₂', -, hO, hO', -⟩ := twinFacts_of_bad facts25V h6 hyp hwA hw2 hw1 hwbad
   have hc₁ : Generic.IsClassicalMember K z := isClassicalMember_of_twin hΩ hs.stand.mem hs.hz
   have hc₂ : Generic.IsClassicalMember K' z :=
     isClassicalMember_of_twin hΩ hs.hK'.1 (isUniqueInvolution_of_mem_twinSet hs.hz hs.hK')
@@ -619,7 +624,8 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
     Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
   {t u₁ u₂ : G}
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem refl_edge (h6 : Layer6Twin 3 1) (h2 : Om6ReflDiag)
     (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {w x y : G}
     (hwA : w ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -648,7 +654,7 @@ theorem refl_edge (h6 : Layer6Twin 3 1) (h2 : Om6ReflDiag)
           ¬ DiagRel 3 (centTG _ _ _ hA hA') (centTG _ _ _ hB hB') := by
   have hzS : ∀ s ∈ (S : Subgroup G), s * z = z * s := hyp.hzS
   have hc := hyp.std.setting.stand.modU.conjInvariant
-  obtain ⟨hzY', hK₂, hK₂', -, hO, hO', -⟩ := twinFacts_of_bad h6 hyp hwA hw2 hw1 hwbad
+  obtain ⟨hzY', hK₂, hK₂', -, hO, hO', -⟩ := twinFacts_of_bad facts25V h6 hyp hwA hw2 hw1 hwbad
   have hz : z ∈ Subgroup.centralizer ({w} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (hzS w hwA.1).symm
   have hwC : w ∈ Subgroup.centralizer ({w} : Set G) :=
@@ -658,19 +664,20 @@ theorem refl_edge (h6 : Layer6Twin 3 1) (h2 : Om6ReflDiag)
       Subtype.ext hyx
     rw [e, map_mul, map_mul, actW_self, mul_one, actW_eq_conj hc hz hzY]
   have hβz : actW hc w ⟨x, hx⟩ ≠ MulAut.conj (T7H.toBar Ω w z hzY) := fun h =>
-    hbx ((good_iff_actW h6 hyp hwA hw2 hw1 hwbad hxA hx hzY).mpr h)
+    hbx ((good_iff_actW facts25V h6 hyp hwA hw2 hw1 hwbad hxA hx hzY).mpr h)
   have hβ1 : actW hc w ⟨x, hx⟩ ≠ 1 := by
     intro h
     apply hby
-    refine (good_iff_actW h6 hyp hwA hw2 hw1 hwbad hyA hy hzY).mpr ?_
+    refine (good_iff_actW facts25V h6 hyp hwA hw2 hw1 hwbad hyA hy hzY).mpr ?_
     rw [hyeq, h, one_mul]
   obtain ⟨hu₁Y, hu₂Y, hOm⟩ :=
-    om6mData_of_actW h6 hyp hwA hw2 hw1 hwbad htyp hxA hx hzY hβ1 hβz
+    om6mData_of_actW facts25V h6 hyp hwA hw2 hw1 hwbad htyp hxA hx hzY hβ1 hβz
   obtain ⟨hfixK, hfixK'⟩ := actW_fix hyp hw2 hK₂ hK₂' hO hO' hxA hx
-  have hββ := actW_mul_self h6 hyp hwA hw2 hw1 hwbad hxA hx
+  have hββ := actW_mul_self facts25V h6 hyp hwA hw2 hw1 hwbad hxA hx
   exact ⟨hyeq, h2 _ _ _ _ _ _ _ hOm _ hfixK hfixK' hββ hβ1 hβz⟩
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem false_of_face (h6 : Layer6Twin 3 1) (h1 : DiagThree) (h2 : Om6ReflDiag)
     (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {w₁ w₂ w₃ : G}
     (hA₁ : w₁ ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ((R ⊔ R' : Subgroup G) : Set G))
@@ -707,14 +714,14 @@ theorem false_of_face (h6 : Layer6Twin 3 1) (h1 : DiagThree) (h2 : Om6ReflDiag)
     calc w₂ = (w₁ * w₁) * w₂ * (w₃ * w₃) := by rw [hs₁, hs₃, one_mul, mul_one]
       _ = w₁ * (w₁ * w₂ * w₃) * w₃ := by group
       _ = w₁ * w₃ * z := by rw [hprod, mul_assoc, (hzS w₃ hA₃.1).symm, ← mul_assoc]
-  have P₁ := layerPkg_of_bad h6 hyp hA₁ hs₁ hn₁ hb₁
-  have P₂ := layerPkg_of_bad h6 hyp hA₂ hs₂ hn₂ hb₂
-  have P₃ := layerPkg_of_bad h6 hyp hA₃ hs₃ hn₃ hb₃
-  obtain ⟨q₁, hA₁₂, hA₁₂', hB₁₃, hB₁₃', h5₁₂, h5₁₃, hnd₁⟩ := refl_edge h6 h2 hyp hA₁ hs₁ hn₁ hb₁
+  have P₁ := layerPkg_of_bad facts25V h6 hyp hA₁ hs₁ hn₁ hb₁
+  have P₂ := layerPkg_of_bad facts25V h6 hyp hA₂ hs₂ hn₂ hb₂
+  have P₃ := layerPkg_of_bad facts25V h6 hyp hA₃ hs₃ hn₃ hb₃
+  obtain ⟨q₁, hA₁₂, hA₁₂', hB₁₃, hB₁₃', h5₁₂, h5₁₃, hnd₁⟩ := refl_edge facts25V h6 h2 hyp hA₁ hs₁ hn₁ hb₁
     ht₁ hA₂ hA₃ hC₁₂ hC₁₃ e₁ P₁.zY hF₁₂ hF₁₃
-  obtain ⟨q₂, hA₂₁, hA₂₁', hB₂₃, hB₂₃', h5₂₁, h5₂₃, hnd₂⟩ := refl_edge h6 h2 hyp hA₂ hs₂ hn₂ hb₂
+  obtain ⟨q₂, hA₂₁, hA₂₁', hB₂₃, hB₂₃', h5₂₁, h5₂₃, hnd₂⟩ := refl_edge facts25V h6 h2 hyp hA₂ hs₂ hn₂ hb₂
     ht₂ hA₁ hA₃ hC₂₁ hC₂₃ e₂ P₂.zY (by rw [centralizer_pair_comm]; exact hF₁₂) hF₂₃
-  obtain ⟨q₃, hA₃₁, hA₃₁', hB₃₂, hB₃₂', h5₃₁, h5₃₂, hnd₃⟩ := refl_edge h6 h2 hyp hA₃ hs₃ hn₃ hb₃
+  obtain ⟨q₃, hA₃₁, hA₃₁', hB₃₂, hB₃₂', h5₃₁, h5₃₂, hnd₃⟩ := refl_edge facts25V h6 h2 hyp hA₃ hs₃ hn₃ hb₃
     ht₃ hA₁ hA₂ hC₃₁ hC₃₂ e₃ P₃.zY (by rw [centralizer_pair_comm]; exact hF₁₃)
     (by rw [centralizer_pair_comm]; exact hF₂₃)
   have I₁₂ := twinIso_vtx hyp hA₁ hA₂ hs₁ hs₂ hC₁₂ hC₂₁ P₁ P₂ rfl rfl hA₁₂ hA₁₂' hA₂₁ hA₂₁'
@@ -729,7 +736,8 @@ theorem false_of_face (h6 : Layer6Twin 3 1) (h1 : DiagThree) (h2 : Om6ReflDiag)
   · exact hnd₂ ((diagRel_rebase_iff _ _).mp (I₁₂.symm.trans_diagRel d))
   · exact hnd₃ ((diagRel_rebase_iff _ _).mp (I₁₃.symm.trans_diagRel (d.trans_twinIso I₂₃)))
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem parityE4_of (h1 : DiagThree) (h2 : Om6ReflDiag) : ParityE4 := by
   intro G _ _ _ Ω K K' W S R R' z t u₁ u₂ hyp d₁ d₂ hd₁A hd₂A hs₁ hs₂ hc₁₂ hn₁ hn₂ hne hz₁ hz₂
     hz₁₂ hD₀ hbad htyp
@@ -774,9 +782,9 @@ theorem parityE4_of (h1 : DiagThree) (h2 : Om6ReflDiag) : ParityE4 := by
   obtain ⟨td₁, tb₁⟩ := htyp d₁ m₁
   obtain ⟨td₂, tb₂⟩ := htyp d₂ m₂
   obtain ⟨ta₃, tb₃⟩ := htyp _ m₃
-  have L₁ := not_good_and_good h6 hyp hB₁ sb₁ nb₁ bb₁ hd₂A (cm (C₁₂.symm.mul_right C₂))
-  have L₂ := not_good_and_good h6 hyp hB₂ sb₂ nb₂ bb₂ hd₁A (cm (C₁₂.mul_right C₁))
-  have L₃ := not_good_and_good h6 hyp hB₃ sb₃ nb₃ bb₃ hd₁A
+  have L₁ := not_good_and_good facts25V h6 hyp hB₁ sb₁ nb₁ bb₁ hd₂A (cm (C₁₂.symm.mul_right C₂))
+  have L₂ := not_good_and_good facts25V h6 hyp hB₂ sb₂ nb₂ bb₂ hd₁A (cm (C₁₂.mul_right C₁))
+  have L₃ := not_good_and_good facts25V h6 hyp hB₃ sb₃ nb₃ bb₃ hd₁A
     (cm (((Commute.refl d₁).mul_right C₁₂).mul_right C₁))
   rw [centralizer_pair_comm (d₂ * z), centralizer_pair_comm (d₂ * z)] at L₂
   have r₁ : d₁ * d₂ * z = d₁ * (d₂ * z) := mul_assoc _ _ _
@@ -792,7 +800,7 @@ theorem parityE4_of (h1 : DiagThree) (h2 : Om6ReflDiag) : ParityE4 := by
         _ = d₁ * (d₂ * z) * z := by group
         _ = d₁ * (z * d₂) * z := by rw [C₂.eq]
         _ = d₁ * z * (d₂ * z) := by group
-    refine false_of_face h6 h1 h2 hyp hd₂A hA₃ hB₁ hs₂ sa₃ sb₁ hn₂ na₃ nb₁
+    refine false_of_face facts25V h6 h1 h2 hyp hd₂A hA₃ hB₁ hs₂ sa₃ sb₁ hn₂ na₃ nb₁
       (C₁₂.symm.mul_right (Commute.refl d₂)).eq (C₁₂.symm.mul_right C₂).eq
       (Commute.mul_left ((Commute.refl d₁).mul_right C₁) (C₁₂.symm.mul_right C₂)).eq ?_
       bd₂ ba₃ bb₁ td₂ ta₃ tb₁ ?_ ?_ ?_
@@ -812,7 +820,7 @@ theorem parityE4_of (h1 : DiagThree) (h2 : Om6ReflDiag) : ParityE4 := by
           _ = d₂ * (d₁ * z) * z := by group
           _ = d₂ * (z * d₁) * z := by rw [C₁.eq]
           _ = d₂ * z * (d₁ * z) := by group
-      refine false_of_face h6 h1 h2 hyp hd₁A hA₃ hB₂ hs₁ sa₃ sb₂ hn₁ na₃ nb₂
+      refine false_of_face facts25V h6 h1 h2 hyp hd₁A hA₃ hB₂ hs₁ sa₃ sb₂ hn₁ na₃ nb₂
         ((Commute.refl d₁).mul_right C₁₂).eq (C₁₂.mul_right C₁).eq
         (Commute.mul_left (C₁₂.mul_right C₁) ((Commute.refl d₂).mul_right C₂)).eq ?_
         bd₁ ba₃ bb₂ td₁ ta₃ tb₂ ?_ G1 ?_
@@ -823,7 +831,7 @@ theorem parityE4_of (h1 : DiagThree) (h2 : Om6ReflDiag) : ParityE4 := by
       · rw [centralizer_pair_comm, centralizer_pair_eq_of r₄, centralizer_pair_comm]
         exact nG3
     · have r₅ : d₁ * d₂ * z = d₂ * (d₁ * z) := by rw [C₁₂.eq, mul_assoc]
-      refine false_of_face h6 h1 h2 hyp hd₁A hd₂A hB₃ hs₁ hs₂ sb₃ hn₁ hn₂ nb₃ C₁₂.eq
+      refine false_of_face facts25V h6 h1 h2 hyp hd₁A hd₂A hB₃ hs₁ hs₂ sb₃ hn₁ hn₂ nb₃ C₁₂.eq
         (((Commute.refl d₁).mul_right C₁₂).mul_right C₁).eq
         ((C₁₂.symm.mul_right (Commute.refl d₂)).mul_right C₂).eq ?_
         bd₁ bd₂ bb₃ td₁ td₂ tb₃ hD₀ ?_ ?_
@@ -848,9 +856,10 @@ open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Asc77.CX
 section Final
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem parityE4_of_om6ReflDiag (h2 : Om6ReflDiag) : ParityE4 :=
-  parityE4_of diagThree_proved h2
+  parityE4_of facts25V diagThree_proved h2
 end Final
 end Asc77.CX
 

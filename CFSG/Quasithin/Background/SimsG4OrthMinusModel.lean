@@ -408,11 +408,11 @@ theorem exists_sl2_model [Finite K] [CharP K 2] (Q : QuadraticForm K W)
     have h1 : twistRep hinv g = reflK (twistedDet σ) (ψ r) * reflK (twistedDet σ) (ψ s) := by
       ext X
       have hX := LinearEquiv.congr_fun hg (ψ.symm X)
-      rw [LinearEquiv.mul_apply, hρ, ψ.apply_symm_apply] at hX
+      rw [mul_apply_eq_comp, hρ, ψ.apply_symm_apply] at hX
       have hX' := congrArg ψ hX
       rw [ψ.apply_symm_apply, ← ψ.symm_apply_apply (reflK Q s (ψ.symm X)), reflK_transport ψ hψ,
         reflK_transport ψ hψ] at hX'
-      rw [LinearEquiv.mul_apply, ← hX']
+      rw [mul_apply_eq_comp, ← hX']
     have h3 := trace_twistRep hinv hω g
     rw [h1, trace_reflK_mul (twistedDet σ) (by rw [hW₀]; decide), polar_transport ψ hψ, hσ,
       ← hK] at h3

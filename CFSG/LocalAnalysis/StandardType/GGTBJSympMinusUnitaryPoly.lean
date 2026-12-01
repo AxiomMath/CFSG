@@ -44,7 +44,7 @@ theorem reciprocalPolynomial_smuQuad (t : K) : reciprocalPolynomial (smuQuad t) 
   by_cases hn : n ≤ 2
   · rw [Polynomial.revAt_le hn]
     interval_cases n <;>
-      simp [smuQuad, Polynomial.coeff_add, Polynomial.coeff_X_pow, Polynomial.coeff_one, Polynomial.coeff_X]
+      simp [smuQuad, Polynomial.coeff_X_pow, Polynomial.coeff_one, Polynomial.coeff_X]
   · have hlt : (smuQuad t).natDegree < n := by rw [smuQuad_natDegree]; omega
     rw [Polynomial.revAt_eq_self_of_lt (by omega : 2 < n),
       Polynomial.coeff_eq_zero_of_natDegree_lt hlt]

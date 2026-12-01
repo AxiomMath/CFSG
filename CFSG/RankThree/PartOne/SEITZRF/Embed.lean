@@ -17,7 +17,7 @@ theorem centralizer_le_of_conj {R : Subgroup G} {s x r : G} (hr : r ∈ R)
     Subgroup.centralizer {x} ≤ R := by
   intro c hc
   have hc' : r * c * r⁻¹ ∈ Subgroup.centralizer {s} := by
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
     rw [← hrx, show r * c * r⁻¹ * (r * x * r⁻¹) = r * (c * x) * r⁻¹ by group,
       show r * x * r⁻¹ * (r * c * r⁻¹) = r * (x * c) * r⁻¹ by group]
     rw [hc]

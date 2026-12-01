@@ -27,12 +27,11 @@ variable {G : Type*} [Group G]
 
 @[expose] def elementCentralizerEquiv {F : Type*} [Group F] (e : G ≃* F) (x : G) :
     Subgroup.centralizer ({x} : Set G) ≃* Subgroup.centralizer ({e x} : Set F) where
-  toFun y := ⟨e y.val, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul] using congrArg e
-      (Subgroup.mem_centralizer_singleton_iff.mp y.property))⟩
+  toFun y := ⟨e y.val, Subgroup.mem_centralizer_singleton_iff.mpr
+    ((Subgroup.mem_centralizer_singleton_iff.mp y.property).map e)⟩
   invFun y := ⟨e.symm y.val, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul, e.symm_apply_apply] using congrArg e.symm
-      (Subgroup.mem_centralizer_singleton_iff.mp y.property))⟩
+    simpa only [e.symm_apply_apply] using
+      (Subgroup.mem_centralizer_singleton_iff.mp y.property).map e.symm)⟩
   left_inv y := by ext; simp
   right_inv y := by ext; simp
   map_mul' y z := by ext; simp
@@ -51,7 +50,7 @@ theorem inverter_normalizes_element_centralizer (x t : G) (ht : orderOf t = 2)
     have h : Commute (t * c * t⁻¹) (t * x * t⁻¹) := by
       exact (hcx.map (MulAut.conj t).toMonoidHom)
     rw [hxinv] at h
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa only [inv_inv] using h.inv_right.eq)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa only [inv_inv] using h.inv_right)
   apply Subgroup.mem_normalizer_iff.mpr
   intro c
   constructor

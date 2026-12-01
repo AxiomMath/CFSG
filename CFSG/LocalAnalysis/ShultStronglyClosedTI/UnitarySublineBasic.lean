@@ -232,7 +232,7 @@ theorem specialLinearGroup_map_injective {F : Type} [Field F] {f : F →+* K}
   intro _ _ h
   ext i j
   have h' := congrArg (fun x : SpecialLinearGroup (Fin 2) K => (x : Matrix (Fin 2) (Fin 2) K) i j) h
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_apply] at h'
+  simp only [SpecialLinearGroup.map_apply_coe] at h'
   exact hf h'
 
 variable (J) in

@@ -37,7 +37,7 @@ theorem fixes_centralizer_of_mem_core (hp : p.Prime)
   have hconjC : ∀ c : K, c * a = a * c → MulAut.conj c ∈ C := by
     intro c hc
     refine ⟨hH ⟨c, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, hc]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hc]
   intro c hc
   have hnC := hconjC c hc
   have h1 : σ * (MulAut.conj c * σ⁻¹ * (MulAut.conj c)⁻¹) ∈ R :=

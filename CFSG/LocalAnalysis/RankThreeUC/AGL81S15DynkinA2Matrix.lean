@@ -246,7 +246,7 @@ theorem ker_aeval_fL_one : LinearMap.ker (aeval (1 : Module.End (ZMod 2) Q) fL) 
   rw [eq_bot_iff]
   intro v hv
   rw [LinearMap.mem_ker, aeval_fL_apply] at hv
-  simp only [Module.End.one_apply] at hv
+  simp only [one_apply_eq_self] at hv
   have h2 : v + v = 0 := by
     rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   rw [h2] at hv

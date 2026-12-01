@@ -77,7 +77,7 @@ theorem Elt.mul_move (hq : Elt β z q) (hq' : Elt β z q') {x : A} (hx : β z x 
     rw [← map_add]
     congr 1
     abel
-  rw [LinearEquiv.mul_apply, e1, h]
+  rw [mul_apply_eq_comp, e1, h]
   abel
 
 theorem pairing_congr (hβ : β.IsAlt) {a a' b b' : A} (ha' : β z a' = 0) (hb' : β z b' = 0)
@@ -127,7 +127,7 @@ theorem eq_of_sub_mem {Qh : Subgroup (A ≃ₗ[ZMod 2] A)} (hD : Data β z x₀ 
       LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hvz, mul_zero, add_zero]
   have h1 : q⁻¹ * q' = 1 := by
     refine hD.faithful _ (Qh.mul_mem (Qh.inv_mem hq) hq') fun v hv' => ?_
-    rw [LinearEquiv.mul_apply, ← hv v hv']
+    rw [mul_apply_eq_comp, ← hv v hv']
     simp
   exact inv_mul_eq_one.mp h1
 

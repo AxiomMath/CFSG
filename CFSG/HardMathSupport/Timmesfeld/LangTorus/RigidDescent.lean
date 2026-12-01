@@ -136,7 +136,7 @@ theorem LangSetup.descends_of_untw (d : ℕ)
       rw [hK]
       exact Nat.one_lt_pow hn.ne' S.hqpow.1.one_lt
     refine ⟨Polynomial.X ^ (Nat.card K ^ n) - Polynomial.X, ?_, ?_⟩
-    · exact FiniteField.X_pow_card_sub_X_ne_zero K hq1
+    · exact Polynomial.X_pow_sub_X_ne_zero (R := K) hq1
     · simp only [map_sub, map_pow, Polynomial.aeval_X]
       rw [hK, hc, sub_self]⟩
   have : IsAlgClosure K L := ⟨inferInstance, inferInstance⟩

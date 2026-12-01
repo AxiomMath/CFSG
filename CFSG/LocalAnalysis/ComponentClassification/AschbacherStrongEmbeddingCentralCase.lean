@@ -16,28 +16,28 @@ variable {X : Type*} [Group X]
 theorem commutator_dichotomy {x : X} (hx : orderOf x = 2) (hhull : involutionPointHull x = ⊤) :
     (∀ g : X, g ∈ commutator X ∨ x⁻¹ * g ∈ commutator X) ∧
       ∀ t ∈ involutionPointClass x, x⁻¹ * t ∈ commutator X := by
-  have hcls : ∀ t ∈ involutionPointClass x, Abelianization.of t = Abelianization.of x := by
+  have hcls : ∀ t ∈ involutionPointClass x, Group.Abelianization.of t = Group.Abelianization.of x := by
     rintro t ⟨g, rfl⟩
-    change Abelianization.of (g⁻¹ * x * g) = _
+    change Group.Abelianization.of (g⁻¹ * x * g) = _
     rw [map_mul, map_mul, map_inv, mul_comm, ← mul_assoc, mul_inv_cancel, one_mul]
-  have hxsq : (Abelianization.of x) ^ 2 = 1 := by
+  have hxsq : (Group.Abelianization.of x) ^ 2 = 1 := by
     rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
-  have hmem : ∀ g : X, Abelianization.of g ∈ Subgroup.zpowers (Abelianization.of x) := by
+  have hmem : ∀ g : X, Group.Abelianization.of g ∈ Subgroup.zpowers (Group.Abelianization.of x) := by
     intro g
     have hg : g ∈ involutionPointHull x := hhull ▸ Subgroup.mem_top g
     have hle : involutionPointHull x ≤
-        (Subgroup.zpowers (Abelianization.of x)).comap Abelianization.of := by
+        (Subgroup.zpowers (Group.Abelianization.of x)).comap Group.Abelianization.of := by
       refine (Subgroup.closure_le _).mpr fun t ht => ?_
-      change Abelianization.of t ∈ Subgroup.zpowers (Abelianization.of x)
+      change Group.Abelianization.of t ∈ Subgroup.zpowers (Group.Abelianization.of x)
       rw [hcls t ht]
       exact Subgroup.mem_zpowers _
     exact hle hg
-  have hker : ∀ g : X, Abelianization.of g = 1 → g ∈ commutator X := by
+  have hker : ∀ g : X, Group.Abelianization.of g = 1 → g ∈ commutator X := by
     intro g hg
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hg
-  have hdich : ∀ a ∈ Subgroup.zpowers (Abelianization.of x),
-      a = 1 ∨ a = Abelianization.of x := by
+  have hdich : ∀ a ∈ Subgroup.zpowers (Group.Abelianization.of x),
+      a = 1 ∨ a = Group.Abelianization.of x := by
     intro a ha
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k

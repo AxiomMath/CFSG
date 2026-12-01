@@ -59,7 +59,7 @@ theorem commutator_index_orthogonalGroup_five {K V : Type} [Field K] [Finite K]
       QuadraticMap.specialOrthogonalWithin Q := by
     intro g hg
     rw [QuadraticMap.mem_specialOrthogonalWithin_iff]
-    have hker := Abelianization.commutator_subset_ker (QuadraticMap.orthogonalDet Q) hg
+    have hker := Group.Abelianization.commutator_le_ker (QuadraticMap.orthogonalDet Q) hg
     simpa only [MonoidHom.mem_ker, QuadraticMap.orthogonalDet_apply] using hker
   have h := Subgroup.relIndex_mul_index hle
   rw [hrel, hSO] at h
@@ -79,7 +79,7 @@ theorem monomial_closure {p n : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
         rintro a b ⟨σ, c, hc, ha⟩ ⟨τ, d, hd, hb⟩
         refine ⟨σ * τ, fun i => d i * c (τ i), fun i => mul_ne_zero (hd _) (hc _), ?_⟩
         intro i
-        rw [LinearEquiv.mul_apply, hb i, map_smul, ha (τ i), smul_smul]
+        rw [mul_apply_eq_comp, hb i, map_smul, ha (τ i), smul_smul]
         simp
       inv_mem' := by
         rintro a ⟨σ, c, hc, ha⟩
@@ -251,7 +251,7 @@ theorem linWeyl_of_smallDim_p5_p7 {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGr
           have hker : ⁅(⊤ : Subgroup (V ≃ₗ[ZMod 5] V)), ⊤⁆ ≤
               (LinearEquiv.det : (V ≃ₗ[ZMod 5] V) →* (ZMod 5)ˣ).ker := by
             simpa only [commutator_def] using
-              Abelianization.commutator_subset_ker
+              Group.Abelianization.commutator_le_ker
                 (LinearEquiv.det : (V ≃ₗ[ZMod 5] V) →* (ZMod 5)ˣ)
           exact htop.trans hker hb
         have h1 : LinearEquiv.det r = 1 := hBdet r hrB

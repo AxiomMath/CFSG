@@ -343,6 +343,8 @@ private lemma factorSetup_exists
     Group.IsPerfect.ofSurjective (f := eA.symm.toMonoidHom) eA.symm.surjective
   have hperfA2 : Group.IsPerfect ↥A₂ :=
     Group.IsPerfect.ofSurjective (f := eA2.symm.toMonoidHom) eA2.symm.surjective
+  have hsimpleAlt : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have hsimpleA1 : IsSimpleGroup ↥A₁ := MulEquiv.isSimpleGroup eA
   have hsimpleA2 : IsSimpleGroup ↥A₂ := MulEquiv.isSimpleGroup eA2
   have hcardA1 : Nat.card ↥A₁ = 60 := by
@@ -622,9 +624,10 @@ private lemma factorDecomp (F : FactorSetup hC r) (M : FactorMaps F)
       have hm2 : ⁅x2, y2⁆ ∈ Lam2 := by
         simpa using (Subgroup.commutator_le_sup Lam2 Lam2)
           (Subgroup.commutator_mem_commutator hx2 hy2)
+      have hyx1 : y1 * x1 ∈ Lam1 := Lam1.mul_mem hy1 hx1
       have h := TauCeti.commutatorElement_mul_mul_eq_mul_of_commute
         (hcomm y1 hy1 x2 hx2).symm (hcomm x1 hx1 y2 hy2)
-        (hcomm y1 hy1 ⁅x2, y2⁆ hm2) (hcomm x1 hx1 ⁅x2, y2⁆ hm2)
+        (hcomm (y1 * x1) hyx1 ⁅x2, y2⁆ hm2)
       rw [h]
       exact Subgroup.mul_mem_sup (Subgroup.commutator_mem_commutator hx1 hy1)
         (Subgroup.commutator_mem_commutator hx2 hy2)

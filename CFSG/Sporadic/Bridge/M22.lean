@@ -72,8 +72,8 @@ theorem evalWord_mem_of_walkOK {G : Type*} [Group G] {H : Subgroup G} {gen : ℕ
     (h : walkOK fx fc fy inv refs F 0 o 0 1 0 w = true) : evalWord gen w ∈ H := by
   simpa [rep_zero] using walk_mem_of_lt htrue w 1 0 hw h Nat.zero_lt_one
 
-theorem generatorCount_eq : Sporadic.m22Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+theorem generatorCount_eq : Sporadic.m22Presentation.generatorCount = 2 :=
+  Sporadic.m22Presentation_generatorCount
 
 private theorem presentation_eq : SporadicName.M22.presentation = Sporadic.m22Presentation := rfl
 

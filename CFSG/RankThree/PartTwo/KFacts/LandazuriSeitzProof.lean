@@ -26,7 +26,7 @@ theorem exists_common_eigenvector (hcomm : ∀ a b, Commute (P a) (P b))
   | insert j s hj ih =>
     obtain ⟨v, hvX, hv0, χ, hχ⟩ := ih
     have hjj : P j (P j v) = v := by
-      rw [← Module.End.mul_apply, hsq, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, hsq, one_apply_eq_self]
     have hne : ∀ a ∈ s, a ≠ j := fun a ha h => hj (h ▸ ha)
     by_cases h : v + P j v = 0
     · refine ⟨v, hvX, hv0, Function.update χ j (-1), fun a ha => ?_⟩
@@ -39,7 +39,7 @@ theorem exists_common_eigenvector (hcomm : ∀ a b, Commute (P a) (P b))
       rcases Finset.mem_insert.mp ha with rfl | ha
       · rw [Function.update_self, one_smul, map_add, hjj, add_comm]
       · rw [Function.update_of_ne (hne a ha), map_add, hχ a ha, smul_add,
-          ← Module.End.mul_apply, (hcomm a j).eq, Module.End.mul_apply, hχ a ha, map_smul]
+          ← mul_apply_eq_comp, (hcomm a j).eq, mul_apply_eq_comp, hχ a ha, map_smul]
 
 theorem linearIndependent_of_eigen {ι : Type*} (hcomm : ∀ a b, Commute (P a) (P b))
     (χ : ι → A → K) (hχ : Function.Injective χ) (v : ι → V)
@@ -73,7 +73,7 @@ theorem commute_sigma_uu (σ : SL(2, F) →* Module.End K V) (a b : F) :
 theorem sigma_apply_ne_zero (σ : SL(2, F) →* Module.End K V) (g : SL(2, F)) {v : V}
     (hv : v ≠ 0) : σ g v ≠ 0 := by
   have h : σ g⁻¹ (σ g v) = v := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   intro h0
   rw [h0, map_zero] at h
   exact hv h.symm
@@ -91,12 +91,12 @@ theorem eigen_add (hv0 : v ≠ 0) (hv : ∀ a, σ (uu a) v = χ a • v) (a b : 
     χ (a + b) = χ a * χ b := by
   apply smul_left_injective K hv0
   change χ (a + b) • v = (χ a * χ b) • v
-  rw [← hv, uu_add, map_mul, Module.End.mul_apply, hv, map_smul, hv, smul_smul, mul_comm]
+  rw [← hv, uu_add, map_mul, mul_apply_eq_comp, hv, map_smul, hv, smul_smul, mul_comm]
 
 theorem eigen_zero (hv0 : v ≠ 0) (hv : ∀ a, σ (uu a) v = χ a • v) : χ 0 = 1 := by
   apply smul_left_injective K hv0
   change χ 0 • v = (1 : K) • v
-  rw [← hv, uu_zero, map_one, Module.End.one_apply, one_smul]
+  rw [← hv, uu_zero, map_one, one_apply_eq_self, one_smul]
 
 theorem eigen_mul_self [CharP F 2] (hv0 : v ≠ 0) (hv : ∀ a, σ (uu a) v = χ a • v) (a : F) :
     χ a * χ a = 1 := by
@@ -106,7 +106,7 @@ theorem uu_sq_mul_apply_hh [CharP F 2] (hv : ∀ a, σ (uu a) v = χ a • v) (x
     σ (uu ((x : F) ^ 2 * c)) (σ (hh x) v) = χ c • σ (hh x) v := by
   have h : uu ((x : F) ^ 2 * c) * hh x = hh x * uu c := by
     rw [← hh_conj_uu x c, inv_mul_cancel_right]
-  rw [← Module.End.mul_apply, ← map_mul, h, map_mul, Module.End.mul_apply, hv, map_smul]
+  rw [← mul_apply_eq_comp, ← map_mul, h, map_mul, mul_apply_eq_comp, hv, map_smul]
 
 theorem exists_eigen_mul [CharP F 2] [Finite F] (hv0 : v ≠ 0) (hv : ∀ a, σ (uu a) v = χ a • v)
     (μ : Fˣ) :
@@ -187,15 +187,15 @@ theorem finrank_bounds [CharP F 2] [Finite F] [Module.Finite K V] (hK : (2 : K) 
       exact LinearMap.ext h
     exact one_ne_zero (uu_injective ((hσ h1).trans uu_zero.symm))
   have hu1 : ∀ w, σ (uu 1) (σ (uu 1) w) = w := fun w => by
-    rw [← Module.End.mul_apply, sigma_uu_mul_self, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, sigma_uu_mul_self, one_apply_eq_self]
   have hX₀ : ∀ a, ∀ x ∈ LinearMap.ker (σ (uu 1) + 1), σ (uu a) x ∈
       LinearMap.ker (σ (uu 1) + 1) := by
     intro a x hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hx ⊢
-    rw [← Module.End.mul_apply, ← (commute_sigma_uu σ a 1).eq, Module.End.mul_apply, ← map_add,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hx ⊢
+    rw [← mul_apply_eq_comp, ← (commute_sigma_uu σ a 1).eq, mul_apply_eq_comp, ← map_add,
       hx, map_zero]
   have hv₀ : v₁ - σ (uu 1) v₁ ∈ LinearMap.ker (σ (uu 1) + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_sub, hu1]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_sub, hu1]
     abel
   obtain ⟨v, hvX, hv0, χ, hχ⟩ := exists_common_eigenvector (fun a => σ (uu a))
     (commute_sigma_uu σ) (sigma_uu_mul_self σ) _ hX₀ hv₀ (sub_ne_zero.mpr hv₁.symm)
@@ -205,7 +205,7 @@ theorem finrank_bounds [CharP F 2] [Finite F] [Module.Finite K V] (hK : (2 : K) 
     apply smul_left_injective K hv0
     change χ 1 • v = (-1 : K) • v
     rw [← hv, neg_one_smul]
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hvX
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hvX
     exact eq_neg_of_add_eq_zero_left hvX
   have hadd := eigen_add hv0 hv
   have hsq := eigen_mul_self hv0 hv
@@ -220,8 +220,8 @@ theorem finrank_bounds [CharP F 2] [Finite F] [Module.Finite K V] (hK : (2 : K) 
     have hmem : ∀ μ : {μ : Fˣ // χ μ = 1},
         σ M (w μ.1) ∈ LinearMap.ker (σ (M * uu 1 * M⁻¹) - 1) := by
       intro μ
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
-        ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
+        ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
         hw, mul_one, μ.2, one_smul]
     let w' : {μ : Fˣ // χ μ = 1} → LinearMap.ker (σ (M * uu 1 * M⁻¹) - 1) :=
       fun μ => ⟨σ M (w μ.1), hmem μ⟩

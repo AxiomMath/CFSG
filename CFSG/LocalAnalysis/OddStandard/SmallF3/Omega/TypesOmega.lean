@@ -82,9 +82,11 @@ theorem range_detSpinorNorm_eq_top (hQ : Q.Nondegenerate)
   have hx1 : detSpinorNorm hQ (reflectionOrthogonal Q v1) =
       ((-1 : (ZMod 3)ˣ), (1 : Multiplicative (SquareClassGroup (ZMod 3)))) := by
     rw [detSpinorNorm_reflectionOrthogonal, hunit1, map_one]
+    rfl
   have hx2 : detSpinorNorm hQ (reflectionOrthogonal Q v2) =
       ((-1 : (ZMod 3)ˣ), Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ))) := by
-    rw [detSpinorNorm_reflectionOrthogonal, hunit2, squareClassHom_apply]
+    rw [detSpinorNorm_reflectionOrthogonal, hunit2, squareClassHom_apply, TauCeti.squareClass_def]
+    rfl
   refine aux_subgroup_eq_top_of_mem ?_ ?_
   · exact MonoidHom.mem_range.mpr ⟨reflectionOrthogonal Q v1, hx1⟩
   · exact MonoidHom.mem_range.mpr ⟨reflectionOrthogonal Q v2, hx2⟩

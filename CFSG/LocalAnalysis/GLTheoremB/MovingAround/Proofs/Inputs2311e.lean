@@ -29,7 +29,7 @@ theorem spEnd_spTransvection_pow (u : Fin r ⊕ Fin r → K) (t : K) (n : ℕ) (
   induction n generalizing y with
   | zero => simp [spEnd_one]
   | succ n ih =>
-    rw [pow_succ, spEnd_mul, Module.End.mul_apply, ih, spEnd_spTransvection, map_add, map_smul,
+    rw [pow_succ, spEnd_mul, mul_apply_eq_comp, ih, spEnd_spTransvection, map_add, map_smul,
       LinearMap.add_apply, LinearMap.smul_apply, spForm_isAlt u, smul_eq_mul, mul_zero, add_zero]
     push_cast
     module
@@ -121,7 +121,7 @@ theorem ofLinearEquiv_transvection_pow_apply {f : Module.Dual R W} {v : W} (h : 
   induction m generalizing y with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Units.val_mul, Module.End.mul_apply, ih]
+    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, ih]
     change LinearEquiv.transvection h y + ((m : R) * f (LinearEquiv.transvection h y)) • v = _
     rw [LinearEquiv.transvection.apply, map_add, map_smul, h, smul_eq_mul, mul_zero, add_zero]
     push_cast
@@ -483,7 +483,7 @@ theorem transCenter_pair_uni (S : SpPlaneSetup ℓ f p r K Ahat) (D : SpPlaneDec
     have h2 : spEnd g₂ u₀ = u₀ := hg₂fix u₀ (fun c hc => horth u₀ hu₀ c hc)
     have h1 : spEnd g₁ y' = y' := hg₁fix y' (fun c hc => horth' y' hy' c hc)
     have := hmix.map ((spUniSpan Ahat).mul_mem hg₁ hg₂)
-    rwa [spEnd_mul, Module.End.mul_apply, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
+    rwa [spEnd_mul, mul_apply_eq_comp, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
 
 theorem uniClosure_spPlane_five (S : SpPlaneSetup ℓ f p r K Ahat) : spUniSpan Ahat = ⊤ := by
   classical

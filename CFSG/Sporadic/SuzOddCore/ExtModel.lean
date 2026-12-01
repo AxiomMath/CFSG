@@ -128,6 +128,7 @@ theorem map_centralizer {X : Type*} [Group X] (j : X →* suzT) (hj : Function.I
     have hxr : j x ∈ j.range := ⟨x, rfl⟩
     rw [hrange, Subgroup.mem_subgroupOf] at hxr
     refine ⟨hxr, ?_⟩
+    rw [commute_iff_eq]
     have := congrArg (fun w => ((j w : suzT) : Equiv.Perm (Fin 1782))) hx
     simpa using this
   · rintro ⟨hyK, hyc⟩

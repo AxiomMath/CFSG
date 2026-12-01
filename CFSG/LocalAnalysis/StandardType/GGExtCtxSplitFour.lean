@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGExtCtx
 public import CFSG.LocalAnalysis.StandardType.GGExtCtxSplitFourModel
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -11,7 +12,7 @@ open Subgroup
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem eq_top_of_classRefl_minus_four [Fact (Nat.Prime 5)] {V : Type} [AddCommGroup V]
+theorem eq_top_of_classRefl_minus_four {V : Type} [AddCommGroup V]
     [Module (ZMod 5) V] [Module.Finite (ZMod 5) V] {A : Subgroup (V ≃ₗ[ZMod 5] V)}
     {T : Submodule (ZMod 5) V} {AT : Subgroup (↥T ≃ₗ[ZMod 5] ↥T)} (X : GGExtCtx A T AT)
     (hT : Module.finrank (ZMod 5) ↥T = 4) {Q : QuadraticForm (ZMod 5) ↥T}

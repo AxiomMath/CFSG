@@ -65,12 +65,7 @@ theorem centralizer_singleton_comap_equiv (y : J) :
     centralizer ({y} : Set J) = (centralizer ({φ y} : Set J')).comap φ.toMonoidHom := by
   ext x
   simp only [mem_centralizer_singleton_iff, mem_comap, MulEquiv.coe_toMonoidHom]
-  constructor
-  · intro h
-    rw [← map_mul, ← map_mul, h]
-  · intro h
-    apply φ.injective
-    simpa using h
+  exact ⟨fun h => h.map φ.toMonoidHom, fun h => h.of_map φ.injective⟩
 
 theorem J3VPair.comap_equiv {kb ab : J} {V' : Fin 2 → Subgroup J'}
     (h : J3VPair J' (φ kb) (φ ab) V') :

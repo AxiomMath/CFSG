@@ -136,24 +136,24 @@ theorem card_fix_wedgeRep_le {g : G5} (hg1 : g ≠ 1) (hg2 : g * g = 1) :
   have hconj : ∀ v : Fin 10 → ZMod 2,
       wedgeRep g (wedgeRep h⁻¹ v) = wedgeRep h⁻¹ (wedgeRep u v) := by
     intro v
-    rw [hudef, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      ← Module.End.mul_apply (wedgeRep h⁻¹) (wedgeRep h), ← map_mul, inv_mul_cancel,
-      map_one, Module.End.one_apply]
+    rw [hudef, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      ← mul_apply_eq_comp (wedgeRep h⁻¹) (wedgeRep h), ← map_mul, inv_mul_cancel,
+      map_one, one_apply_eq_self]
   have e : {w : Fin 10 → ZMod 2 // wedgeRep g w = w} ≃
       {w : Fin 10 → ZMod 2 // wedgeMat (u : Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ w = w} :=
     { toFun := fun w => ⟨wedgeRep h w.1, by
-        rw [← wedgeRep_apply', hudef, map_mul, map_mul, Module.End.mul_apply,
-          Module.End.mul_apply, ← Module.End.mul_apply (wedgeRep h⁻¹), ← map_mul, inv_mul_cancel,
-          map_one, Module.End.one_apply, w.2]⟩
+        rw [← wedgeRep_apply', hudef, map_mul, map_mul, mul_apply_eq_comp,
+          mul_apply_eq_comp, ← mul_apply_eq_comp (wedgeRep h⁻¹), ← map_mul, inv_mul_cancel,
+          map_one, one_apply_eq_self, w.2]⟩
       invFun := fun w => ⟨wedgeRep h⁻¹ w.1, by
         have h2 : wedgeRep u w.1 = w.1 := by rw [wedgeRep_apply']; exact w.2
         rw [hconj, h2]⟩
       left_inv := fun w => Subtype.ext (by
         show wedgeRep h⁻¹ (wedgeRep h w.1) = w.1
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
       right_inv := fun w => Subtype.ext (by
         show wedgeRep h (wedgeRep h⁻¹ w.1) = w.1
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]) }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]) }
   rw [Nat.card_congr e]
   exact hfixu
 

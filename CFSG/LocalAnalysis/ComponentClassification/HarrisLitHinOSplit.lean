@@ -17,7 +17,7 @@ theorem commute_of_preserve {M F : Submodule K V} (hMF : IsCompl M F) {A g : V �
   refine LinearEquiv.ext fun v => ?_
   have hv : v ∈ M ⊔ F := by rw [hMF.sup_eq_top]; exact Submodule.mem_top
   obtain ⟨m, hm, f, hf, rfl⟩ := Submodule.mem_sup.mp hv
-  simp only [LinearEquiv.mul_apply, map_add, map_smul, hAM m hm, hAF f hf, hAM _ (hgM m hm),
+  simp only [mul_apply_eq_comp, map_add, map_smul, hAM m hm, hAF f hf, hAM _ (hgM m hm),
     hAF _ (hgF f hf)]
 
 theorem reflect_preserve {M F : Submodule K V} {Q : QuadraticForm K V}

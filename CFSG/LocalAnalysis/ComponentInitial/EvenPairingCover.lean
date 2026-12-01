@@ -58,9 +58,9 @@ theorem conj_mem_commutator {H K : Subgroup G} {g : G} (hH : ∀ x ∈ H, g * x 
     simpa using hK y hy
 
 theorem abelianization_of_eq_iff {Q : Subgroup G} (u u' : Q) :
-    Abelianization.of u = Abelianization.of u' ↔ (u : G)⁻¹ * u' ∈ ⁅Q, Q⁆ := by
+    Group.Abelianization.of u = Group.Abelianization.of u' ↔ (u : G)⁻¹ * u' ∈ ⁅Q, Q⁆ := by
   have h : (u : G)⁻¹ * u' = Q.subtype (u⁻¹ * u') := rfl
-  rw [h, ← map_subtype_commutator, mem_map_iff_mem Q.subtype_injective, ← Abelianization.ker_of,
+  rw [h, ← map_subtype_commutator, mem_map_iff_mem Q.subtype_injective, ← Group.Abelianization.ker_of,
     MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one]
 
 theorem exists_zmod_two_functional {S D : Subgroup G} (hDS : D ≤ S)
@@ -143,15 +143,15 @@ section Lifts
 
 variable {E J : Type*} [Group E] [Group J] {η : E →* J} {Q : Subgroup J}
 
-theorem exists_lift_abelianization (hη : Function.Surjective η) (x : Abelianization Q) :
-    ∃ s : E, ∃ hs : η s ∈ Q, Abelianization.of (⟨η s, hs⟩ : Q) = x := by
+theorem exists_lift_abelianization (hη : Function.Surjective η) (x : Group.Abelianization Q) :
+    ∃ s : E, ∃ hs : η s ∈ Q, Group.Abelianization.of (⟨η s, hs⟩ : Q) = x := by
   obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective x
   obtain ⟨s, hs⟩ := hη q
   exact ⟨s, hs ▸ q.2, by rw [show (⟨η s, hs ▸ q.2⟩ : Q) = q from Subtype.ext hs]; rfl⟩
 
 theorem inv_mul_mem_of_abelianization_of_eq (hη : Function.Surjective η)
     (hker : η.ker ≤ ⁅Q.comap η, Q.comap η⁆) {a a' : E} (ha : η a ∈ Q) (ha' : η a' ∈ Q)
-    (h : Abelianization.of (⟨η a, ha⟩ : Q) = Abelianization.of ⟨η a', ha'⟩) :
+    (h : Group.Abelianization.of (⟨η a, ha⟩ : Q) = Group.Abelianization.of ⟨η a', ha'⟩) :
     a⁻¹ * a' ∈ ⁅Q.comap η, Q.comap η⁆ := by
   rw [abelianization_of_eq_iff] at h
   rw [mem_commutator_comap_iff hη hker, map_mul, map_inv]
@@ -160,8 +160,8 @@ theorem inv_mul_mem_of_abelianization_of_eq (hη : Function.Surjective η)
 theorem conj_inv_mul_mem_of_lift (hη : Function.Surjective η)
     (hker : η.ker ≤ ⁅Q.comap η, Q.comap η⁆) {t : J} (htQ : ∀ x ∈ Q, t * x * t⁻¹ ∈ Q) {g : E}
     (hg : η g = t) {s s' : E} (hs : η s ∈ Q) (hs' : η s' ∈ Q) {a : J} (ha : a ∈ Q)
-    (hta : t * a * t⁻¹ ∈ Q) (h1 : Abelianization.of (⟨η s, hs⟩ : Q) = Abelianization.of ⟨a, ha⟩)
-    (h2 : Abelianization.of (⟨η s', hs'⟩ : Q) = Abelianization.of ⟨t * a * t⁻¹, hta⟩) :
+    (hta : t * a * t⁻¹ ∈ Q) (h1 : Group.Abelianization.of (⟨η s, hs⟩ : Q) = Group.Abelianization.of ⟨a, ha⟩)
+    (h2 : Group.Abelianization.of (⟨η s', hs'⟩ : Q) = Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩) :
     (g * s * g⁻¹)⁻¹ * s' ∈ ⁅Q.comap η, Q.comap η⁆ := by
   rw [abelianization_of_eq_iff] at h1 h2
   rw [mem_commutator_comap_iff hη hker]
@@ -174,8 +174,8 @@ theorem conj_inv_mul_mem_of_lift (hη : Function.Surjective η)
 
 theorem inv_mul_mem_of_abelianization_of_eq_mul (hη : Function.Surjective η)
     (hker : η.ker ≤ ⁅Q.comap η, Q.comap η⁆) {s s' s'' : E} (hs : η s ∈ Q) (hs' : η s' ∈ Q)
-    (hs'' : η s'' ∈ Q) (h : Abelianization.of (⟨η s'', hs''⟩ : Q) =
-      Abelianization.of (⟨η s, hs⟩ : Q) * Abelianization.of (⟨η s', hs'⟩ : Q)) :
+    (hs'' : η s'' ∈ Q) (h : Group.Abelianization.of (⟨η s'', hs''⟩ : Q) =
+      Group.Abelianization.of (⟨η s, hs⟩ : Q) * Group.Abelianization.of (⟨η s', hs'⟩ : Q)) :
     (s * s')⁻¹ * s'' ∈ ⁅Q.comap η, Q.comap η⁆ := by
   refine inv_mul_mem_of_abelianization_of_eq hη hker ((Q.comap η).mul_mem hs hs') hs'' ?_
   have e : (⟨η (s * s'), (Q.comap η).mul_mem hs hs'⟩ : Q) = ⟨η s, hs⟩ * ⟨η s', hs'⟩ :=
@@ -239,12 +239,12 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
     (hcen : η.ker ≤ center E) (hker : η.ker ≤ ⁅Q.comap η, Q.comap η⁆)
     (hD : ⁅⁅Q.comap η, Q.comap η⁆, Q.comap η⁆ ≤ η.ker) (hVsq : ∀ a ∈ Q, a ^ 2 ∈ ⁅Q, Q⁆)
     {T : Subgroup J} (hT : T ≤ normalizer (Q : Set J)) (hTodd : Odd (Nat.card T))
-    (hpair : ∀ f : Abelianization Q → Abelianization Q → ZMod 2,
+    (hpair : ∀ f : Group.Abelianization Q → Group.Abelianization Q → ZMod 2,
       (∀ x x' y, f (x * x') y = f x y + f x' y) → (∀ x y y', f x (y * y') = f x y + f x y') →
       (∀ t ∈ T, ∀ (a b : J) (ha : a ∈ Q) (hb : b ∈ Q) (hta : t * a * t⁻¹ ∈ Q)
-        (htb : t * b * t⁻¹ ∈ Q), f (Abelianization.of ⟨t * a * t⁻¹, hta⟩)
-          (Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
-          f (Abelianization.of ⟨a, ha⟩) (Abelianization.of ⟨b, hb⟩)) → f = 0) :
+        (htb : t * b * t⁻¹ ∈ Q), f (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩)
+          (Group.Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
+          f (Group.Abelianization.of ⟨a, ha⟩) (Group.Abelianization.of ⟨b, hb⟩)) → f = 0) :
     η.ker ≤ ⁅⁅Q.comap η, Q.comap η⁆, Q.comap η⁆ := by
   classical
   set P := Q.comap η with hP
@@ -321,8 +321,8 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
   choose sV hsV hsVx using exists_lift_abelianization (Q := Q) hη
   have himg := fun (a : E) (ha : η a ∈ Q) (a' : E) (ha' : η a' ∈ Q) =>
     inv_mul_mem_of_abelianization_of_eq hη hker ha ha'
-  let f : Abelianization Q → Abelianization Q → ZMod 2 := fun x y => ρT ⁅sV x, sV y⁆
-  have hmul : ∀ x x' : Abelianization Q, (sV x * sV x')⁻¹ * sV (x * x') ∈ ⁅P, P⁆ := by
+  let f : Group.Abelianization Q → Group.Abelianization Q → ZMod 2 := fun x y => ρT ⁅sV x, sV y⁆
+  have hmul : ∀ x x' : Group.Abelianization Q, (sV x * sV x')⁻¹ * sV (x * x') ∈ ⁅P, P⁆ := by
     intro x x'
     refine himg _ (P.mul_mem (hsV x) (hsV x')) _ (hsV (x * x')) ?_
     have e : (⟨η (sV x * sV x'), P.mul_mem (hsV x) (hsV x')⟩ : Q) =
@@ -339,24 +339,24 @@ theorem ker_le_commutator_commutator_comap [Finite J] (hη : Function.Surjective
     exact hg_wd _ (hsV x) _ (hsV x) _ (P.mul_mem (hsV y) (hsV y')) _ (hsV (y * y'))
       (by rw [inv_mul_cancel]; exact one_mem _) (hmul y y')
   have hconjV : ∀ t (ht : t ∈ T) (a : J) (ha : a ∈ Q) (hta : t * a * t⁻¹ ∈ Q),
-      (tl ⟨t, ht⟩ * sV (Abelianization.of ⟨a, ha⟩) * (tl ⟨t, ht⟩)⁻¹)⁻¹ *
-        sV (Abelianization.of ⟨t * a * t⁻¹, hta⟩) ∈ ⁅P, P⁆ := fun t ht a ha hta =>
+      (tl ⟨t, ht⟩ * sV (Group.Abelianization.of ⟨a, ha⟩) * (tl ⟨t, ht⟩)⁻¹)⁻¹ *
+        sV (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩) ∈ ⁅P, P⁆ := fun t ht a ha hta =>
     conj_inv_mul_mem_of_lift hη hker (hTQ t ht) (htl ⟨t, ht⟩) (hsV _) (hsV _) ha hta (hsVx _)
       (hsVx _)
   have hf3 : ∀ t ∈ T, ∀ (a b : J) (ha : a ∈ Q) (hb : b ∈ Q) (hta : t * a * t⁻¹ ∈ Q)
-      (htb : t * b * t⁻¹ ∈ Q), f (Abelianization.of ⟨t * a * t⁻¹, hta⟩)
-        (Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
-        f (Abelianization.of ⟨a, ha⟩) (Abelianization.of ⟨b, hb⟩) := by
+      (htb : t * b * t⁻¹ ∈ Q), f (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩)
+        (Group.Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
+        f (Group.Abelianization.of ⟨a, ha⟩) (Group.Abelianization.of ⟨b, hb⟩) := by
     intro t ht a b ha hb hta htb
     change ρT ⁅_, _⁆ = ρT ⁅_, _⁆
-    rw [← hρTconj ⟨t, ht⟩ ⁅sV (Abelianization.of ⟨a, ha⟩), sV (Abelianization.of ⟨b, hb⟩)⁆,
+    rw [← hρTconj ⟨t, ht⟩ ⁅sV (Group.Abelianization.of ⟨a, ha⟩), sV (Group.Abelianization.of ⟨b, hb⟩)⁆,
       ← conj_commutatorElement]
     exact hg_wd _ (htlP ⟨t, ht⟩ _ (hsV _)) _ (hsV _) _ (htlP ⟨t, ht⟩ _ (hsV _)) _ (hsV _)
       (hconjV t ht a ha hta) (hconjV t ht b hb htb)
   have hf0 := hpair f hf1 hf2 hf3
   have hgab : ∀ a ∈ P, ∀ b ∈ P, ρT ⁅a, b⁆ = 0 := by
     intro a ha b hb
-    have h := congrFun (congrFun hf0 (Abelianization.of ⟨η a, ha⟩)) (Abelianization.of ⟨η b, hb⟩)
+    have h := congrFun (congrFun hf0 (Group.Abelianization.of ⟨η a, ha⟩)) (Group.Abelianization.of ⟨η b, hb⟩)
     change ρT ⁅_, _⁆ = 0 at h
     rw [← h]
     exact (hg_wd _ ha _ (hsV _) _ hb _ (hsV _) (himg _ ha _ (hsV _) (hsVx _).symm)
@@ -392,27 +392,27 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
     (hker : η.ker ≤ ⁅Q.comap η, Q.comap η⁆) (hQ : ⁅⁅Q, Q⁆, Q⁆ = ⊥)
     (hVsq : ∀ a ∈ Q, a ^ 2 ∈ ⁅Q, Q⁆) {T : Subgroup J} (hT : T ≤ normalizer (Q : Set J))
     (hTodd : Odd (Nat.card T))
-    (hpair : ∀ f : Abelianization Q → Abelianization Q → ZMod 2,
+    (hpair : ∀ f : Group.Abelianization Q → Group.Abelianization Q → ZMod 2,
       (∀ x x' y, f (x * x') y = f x y + f x' y) → (∀ x y y', f x (y * y') = f x y + f x y') →
       (∀ t ∈ T, ∀ (a b : J) (ha : a ∈ Q) (hb : b ∈ Q) (hta : t * a * t⁻¹ ∈ Q)
-        (htb : t * b * t⁻¹ ∈ Q), f (Abelianization.of ⟨t * a * t⁻¹, hta⟩)
-          (Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
-          f (Abelianization.of ⟨a, ha⟩) (Abelianization.of ⟨b, hb⟩)) → f = 0) :
+        (htb : t * b * t⁻¹ ∈ Q), f (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩)
+          (Group.Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
+          f (Group.Abelianization.of ⟨a, ha⟩) (Group.Abelianization.of ⟨b, hb⟩)) → f = 0) :
     η.ker = ⁅⁅Q.comap η, Q.comap η⁆, Q.comap η⁆ ∧ IsElemAbelian 2 η.ker ∧
     IsMulCommutative ↥⁅Q.comap η, Q.comap η⁆ ∧ ⁅Q.comap η, Q.comap η⁆.map η = ⁅Q, Q⁆ ∧
-    Function.Bijective (Abelianization.map (η.subgroupComap Q)) ∧
-    ∃ β : ↥⁅Q, Q⁆ → Abelianization Q → η.ker,
+    Function.Bijective (Group.Abelianization.map (η.subgroupComap Q)) ∧
+    ∃ β : ↥⁅Q, Q⁆ → Group.Abelianization Q → η.ker,
       (∀ r ∈ ⁅Q.comap η, Q.comap η⁆, ∀ (s : E) (hs : η s ∈ Q) (hr : η r ∈ ⁅Q, Q⁆),
-        (β ⟨η r, hr⟩ (Abelianization.of ⟨η s, hs⟩) : E) = ⁅r, s⁆) ∧
+        (β ⟨η r, hr⟩ (Group.Abelianization.of ⟨η s, hs⟩) : E) = ⁅r, s⁆) ∧
       (∀ w w' v, β (w * w') v = β w v * β w' v) ∧ (∀ w v v', β w (v * v') = β w v * β w v') ∧
-      closure (Set.range fun p : ↥⁅Q, Q⁆ × Abelianization Q => (β p.1 p.2 : E)) = η.ker ∧
+      closure (Set.range fun p : ↥⁅Q, Q⁆ × Group.Abelianization Q => (β p.1 p.2 : E)) = η.ker ∧
       (∀ t ∈ T, ∀ (w : J) (hw : w ∈ ⁅Q, Q⁆) (htw : t * w * t⁻¹ ∈ ⁅Q, Q⁆) (a : J) (ha : a ∈ Q)
-        (hta : t * a * t⁻¹ ∈ Q), β ⟨t * w * t⁻¹, htw⟩ (Abelianization.of ⟨t * a * t⁻¹, hta⟩) =
-          β ⟨w, hw⟩ (Abelianization.of ⟨a, ha⟩)) ∧
+        (hta : t * a * t⁻¹ ∈ Q), β ⟨t * w * t⁻¹, htw⟩ (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩) =
+          β ⟨w, hw⟩ (Group.Abelianization.of ⟨a, ha⟩)) ∧
       ∀ (a b c : J) (ha : a ∈ Q) (hb : b ∈ Q) (hc : c ∈ Q) (hab : ⁅a, b⁆ ∈ ⁅Q, Q⁆)
         (hbc : ⁅b, c⁆ ∈ ⁅Q, Q⁆) (hca : ⁅c, a⁆ ∈ ⁅Q, Q⁆),
-        β ⟨⁅a, b⁆, hab⟩ (Abelianization.of ⟨c, hc⟩) * β ⟨⁅b, c⁆, hbc⟩ (Abelianization.of ⟨a, ha⟩) *
-          β ⟨⁅c, a⁆, hca⟩ (Abelianization.of ⟨b, hb⟩) = 1 := by
+        β ⟨⁅a, b⁆, hab⟩ (Group.Abelianization.of ⟨c, hc⟩) * β ⟨⁅b, c⁆, hbc⟩ (Group.Abelianization.of ⟨a, ha⟩) *
+          β ⟨⁅c, a⁆, hca⟩ (Group.Abelianization.of ⟨b, hb⟩) = 1 := by
   classical
   set P := Q.comap η with hP
   have hD : ⁅⁅P, P⁆, P⁆ ≤ η.ker := commutator_commutator_comap_le_ker hη hQ
@@ -444,11 +444,11 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
     exact ⟨r, hr, h⟩
   choose rW hrW hηrW using hWlift
   choose sV hsV hsVx using exists_lift_abelianization (Q := Q) hη
-  let β : ↥⁅Q, Q⁆ → Abelianization Q → η.ker := fun w v =>
+  let β : ↥⁅Q, Q⁆ → Group.Abelianization Q → η.ker := fun w v =>
     ⟨⁅rW w, sV v⁆, hD (commutator_mem_commutator (hrW w) (hsV v))⟩
   have hβ : ∀ w v, (β w v : E) = ⁅rW w, sV v⁆ := fun _ _ => rfl
   have hform : ∀ r ∈ ⁅P, P⁆, ∀ (s : E) (hs : η s ∈ Q) (w : ↥⁅Q, Q⁆), η r = w →
-      ∀ v, Abelianization.of (⟨η s, hs⟩ : Q) = v → (β w v : E) = ⁅r, s⁆ := by
+      ∀ v, Group.Abelianization.of (⟨η s, hs⟩ : Q) = v → (β w v : E) = ⁅r, s⁆ := by
     intro r hr s hs w hw v hv
     rw [hβ]
     exact hwd r hr (rW w) (hrW w) (hw.trans (hηrW w).symm) s hs (sV v) (hsV v)
@@ -477,19 +477,19 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
     intro x hx
     induction x using QuotientGroup.induction_on with
     | H p =>
-    change Abelianization.map _ (Abelianization.of p) = 1 at hx
-    rw [Abelianization.map_of, ← map_one Abelianization.of, abelianization_of_eq_iff] at hx
+    change Group.Abelianization.map _ (Group.Abelianization.of p) = 1 at hx
+    rw [Group.Abelianization.map_of, ← map_one Group.Abelianization.of, abelianization_of_eq_iff] at hx
     have hp : (p : E) ∈ ⁅P, P⁆ := by
       rw [mem_commutator_comap_iff hη hker]
       have hx' : (η (p : E))⁻¹ * 1 ∈ ⁅Q, Q⁆ := hx
       simpa using hx'
-    change Abelianization.of p = 1
-    rw [← map_one Abelianization.of, abelianization_of_eq_iff]
+    change Group.Abelianization.of p = 1
+    rw [← map_one Group.Abelianization.of, abelianization_of_eq_iff]
     simpa using hp
   ·
     intro y
     obtain ⟨s, hs, hsy⟩ := exists_lift_abelianization (Q := Q) hη y
-    exact ⟨Abelianization.of ⟨s, hs⟩, by rw [Abelianization.map_of]; exact hsy⟩
+    exact ⟨Group.Abelianization.of ⟨s, hs⟩, by rw [Group.Abelianization.map_of]; exact hsy⟩
   ·
     apply Subtype.ext
     rw [Subgroup.coe_mul, hβ, hβ, hβ, hwd (rW w * rW w') (mul_mem (hrW w) (hrW w'))
@@ -510,7 +510,7 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
     · rintro _ ⟨p, rfl⟩
       exact (β p.1 p.2).2
     · rintro _ ⟨r, hr, s, hs, rfl⟩
-      exact ⟨(⟨η r, (mem_commutator_comap_iff hη hker).mp hr⟩, Abelianization.of ⟨η s, hs⟩),
+      exact ⟨(⟨η r, (mem_commutator_comap_iff hη hker).mp hr⟩, Group.Abelianization.of ⟨η s, hs⟩),
         hform r hr s hs _ rfl _ rfl⟩
   ·
     obtain ⟨g, hg⟩ := hη t
@@ -519,17 +519,17 @@ theorem central_cover_kernel_pairing_of_ker_le [Finite J] {η : E →* J}
       change η (g * x * g⁻¹) ∈ Q
       rw [map_mul, map_mul, map_inv, hg]
       exact htQ _ hx
-    have hgsV := hgP _ (hsV (Abelianization.of ⟨a, ha⟩))
+    have hgsV := hgP _ (hsV (Group.Abelianization.of ⟨a, ha⟩))
     apply Subtype.ext
     rw [hform (g * rW ⟨w, hw⟩ * g⁻¹) (conj_mem_commutator hgP hgP (hrW _))
-      (g * sV (Abelianization.of ⟨a, ha⟩) * g⁻¹) hgsV ⟨t * w * t⁻¹, htw⟩
+      (g * sV (Group.Abelianization.of ⟨a, ha⟩) * g⁻¹) hgsV ⟨t * w * t⁻¹, htw⟩
       (by rw [map_mul, map_mul, map_inv, hg, hηrW]) _ ?_, conj_commutatorElement,
       conj_eq_self_of_mem_center _ (hcenD _ (hrW _) _ (hsV _))]
     rw [abelianization_of_eq_iff]
-    have h0 := (abelianization_of_eq_iff _ _).mp (hsVx (Abelianization.of ⟨a, ha⟩))
+    have h0 := (abelianization_of_eq_iff _ _).mp (hsVx (Group.Abelianization.of ⟨a, ha⟩))
     simp only [map_mul, map_inv, hg] at h0 ⊢
-    rw [show (t * η (sV (Abelianization.of ⟨a, ha⟩)) * t⁻¹)⁻¹ * (t * a * t⁻¹) =
-      t * ((η (sV (Abelianization.of ⟨a, ha⟩)))⁻¹ * a) * t⁻¹ by group]
+    rw [show (t * η (sV (Group.Abelianization.of ⟨a, ha⟩)) * t⁻¹)⁻¹ * (t * a * t⁻¹) =
+      t * ((η (sV (Group.Abelianization.of ⟨a, ha⟩)))⁻¹ * a) * t⁻¹ by group]
     exact conj_mem_commutator htQ htQ h0
   ·
     obtain ⟨x, rfl⟩ := hη a
@@ -558,38 +558,38 @@ theorem even_central_two_cover_class_three_kernel_pairing {E J : Type*} [Group E
     (hcen : η.ker ≤ center E) (hC2 : IsPGroup 2 η.ker) (Q : Sylow 2 J)
     (hQ : Group.nilpotencyClass (Q : Subgroup J) ≤ 2)
     (_hW : IsElemAbelian 2 ⁅(Q : Subgroup J), (Q : Subgroup J)⁆)
-    (hV : IsElemAbelian 2 (⊤ : Subgroup (Abelianization (Q : Subgroup J))))
+    (hV : IsElemAbelian 2 (⊤ : Subgroup (Group.Abelianization (Q : Subgroup J))))
     (T : Subgroup J) (hT : T ≤ normalizer ((Q : Subgroup J) : Set J)) (hTodd : Odd (Nat.card T))
-    (hpair : ∀ f : Abelianization (Q : Subgroup J) → Abelianization (Q : Subgroup J) → ZMod 2,
+    (hpair : ∀ f : Group.Abelianization (Q : Subgroup J) → Group.Abelianization (Q : Subgroup J) → ZMod 2,
       (∀ x x' y, f (x * x') y = f x y + f x' y) → (∀ x y y', f x (y * y') = f x y + f x y') →
       (∀ t ∈ T, ∀ (a b : J) (ha : a ∈ (Q : Subgroup J)) (hb : b ∈ (Q : Subgroup J))
         (hta : t * a * t⁻¹ ∈ (Q : Subgroup J)) (htb : t * b * t⁻¹ ∈ (Q : Subgroup J)),
-        f (Abelianization.of ⟨t * a * t⁻¹, hta⟩) (Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
-          f (Abelianization.of ⟨a, ha⟩) (Abelianization.of ⟨b, hb⟩)) → f = 0) :
+        f (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩) (Group.Abelianization.of ⟨t * b * t⁻¹, htb⟩) =
+          f (Group.Abelianization.of ⟨a, ha⟩) (Group.Abelianization.of ⟨b, hb⟩)) → f = 0) :
     η.ker = ⁅⁅(Q : Subgroup J).comap η, (Q : Subgroup J).comap η⁆, (Q : Subgroup J).comap η⁆ ∧
     IsElemAbelian 2 η.ker ∧
     IsMulCommutative ↥⁅(Q : Subgroup J).comap η, (Q : Subgroup J).comap η⁆ ∧
     ⁅(Q : Subgroup J).comap η, (Q : Subgroup J).comap η⁆.map η =
       ⁅(Q : Subgroup J), (Q : Subgroup J)⁆ ∧
-    Function.Bijective (Abelianization.map (η.subgroupComap (Q : Subgroup J))) ∧
-    ∃ β : ↥⁅(Q : Subgroup J), (Q : Subgroup J)⁆ → Abelianization (Q : Subgroup J) → η.ker,
+    Function.Bijective (Group.Abelianization.map (η.subgroupComap (Q : Subgroup J))) ∧
+    ∃ β : ↥⁅(Q : Subgroup J), (Q : Subgroup J)⁆ → Group.Abelianization (Q : Subgroup J) → η.ker,
       (∀ r ∈ ⁅(Q : Subgroup J).comap η, (Q : Subgroup J).comap η⁆, ∀ (s : E)
         (hs : η s ∈ (Q : Subgroup J)) (hr : η r ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆),
-        (β ⟨η r, hr⟩ (Abelianization.of ⟨η s, hs⟩) : E) = ⁅r, s⁆) ∧
+        (β ⟨η r, hr⟩ (Group.Abelianization.of ⟨η s, hs⟩) : E) = ⁅r, s⁆) ∧
       (∀ w w' v, β (w * w') v = β w v * β w' v) ∧ (∀ w v v', β w (v * v') = β w v * β w v') ∧
       closure (Set.range fun p : ↥⁅(Q : Subgroup J), (Q : Subgroup J)⁆ ×
-        Abelianization (Q : Subgroup J) => (β p.1 p.2 : E)) = η.ker ∧
+        Group.Abelianization (Q : Subgroup J) => (β p.1 p.2 : E)) = η.ker ∧
       (∀ t ∈ T, ∀ (w : J) (hw : w ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆)
         (htw : t * w * t⁻¹ ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆) (a : J)
         (ha : a ∈ (Q : Subgroup J)) (hta : t * a * t⁻¹ ∈ (Q : Subgroup J)),
-        β ⟨t * w * t⁻¹, htw⟩ (Abelianization.of ⟨t * a * t⁻¹, hta⟩) =
-          β ⟨w, hw⟩ (Abelianization.of ⟨a, ha⟩)) ∧
+        β ⟨t * w * t⁻¹, htw⟩ (Group.Abelianization.of ⟨t * a * t⁻¹, hta⟩) =
+          β ⟨w, hw⟩ (Group.Abelianization.of ⟨a, ha⟩)) ∧
       ∀ (a b c : J) (ha : a ∈ (Q : Subgroup J)) (hb : b ∈ (Q : Subgroup J))
         (hc : c ∈ (Q : Subgroup J)) (hab : ⁅a, b⁆ ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆)
         (hbc : ⁅b, c⁆ ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆)
         (hca : ⁅c, a⁆ ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆),
-        β ⟨⁅a, b⁆, hab⟩ (Abelianization.of ⟨c, hc⟩) * β ⟨⁅b, c⁆, hbc⟩ (Abelianization.of ⟨a, ha⟩) *
-          β ⟨⁅c, a⁆, hca⟩ (Abelianization.of ⟨b, hb⟩) = 1 := by
+        β ⟨⁅a, b⁆, hab⟩ (Group.Abelianization.of ⟨c, hc⟩) * β ⟨⁅b, c⁆, hbc⟩ (Group.Abelianization.of ⟨a, ha⟩) *
+          β ⟨⁅c, a⁆, hca⟩ (Group.Abelianization.of ⟨b, hb⟩) = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hrange : (Q : Subgroup J) ≤ η.range := by
     rw [MonoidHom.range_eq_top.mpr hη]
@@ -611,8 +611,8 @@ theorem even_central_two_cover_class_three_kernel_pairing {E J : Type*} [Group E
     rwa [map_commutator, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h2
   have hVsq : ∀ a ∈ (Q : Subgroup J), a ^ 2 ∈ ⁅(Q : Subgroup J), (Q : Subgroup J)⁆ := by
     intro a ha
-    have h := hV.2 (Abelianization.of ⟨a, ha⟩) (mem_top _)
-    rw [← map_pow, ← map_one Abelianization.of, eq_comm, abelianization_of_eq_iff] at h
+    have h := hV.2 (Group.Abelianization.of ⟨a, ha⟩) (mem_top _)
+    rw [← map_pow, ← map_one Group.Abelianization.of, eq_comm, abelianization_of_eq_iff] at h
     simpa using h
   exact central_cover_kernel_pairing_of_ker_le hη hcen hker hQ3 hVsq hT hTodd hpair
 

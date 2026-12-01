@@ -57,9 +57,9 @@ theorem y7c_conjSub_eq_of_normal {Y : Subgroup Γ} [Y.Normal] (g : Γ) : conjSub
   rw [y7c_mem_conjSub]
   constructor
   · intro h
-    simpa [mul_assoc] using Subgroup.Normal.conj_mem ‹Y.Normal› _ h g
+    simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹Y.Normal› _ h g⁻¹
   · intro h
-    simpa [mul_assoc] using Subgroup.Normal.conj_mem ‹Y.Normal› _ h g⁻¹
+    simpa [mul_assoc] using Subgroup.Normal.conj_mem' ‹Y.Normal› _ h g
 
 theorem y7c_isComponent_conjSub {K : Subgroup Γ} (hK : CFSG.IsComponent K) (g : Γ) :
     CFSG.IsComponent (conjSub g K) := by

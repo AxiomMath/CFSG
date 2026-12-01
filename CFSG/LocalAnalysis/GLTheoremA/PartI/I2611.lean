@@ -1045,7 +1045,7 @@ theorem step2_mem_omega {p : ℕ} {K B : Subgroup X} [K.Normal] (hB : IsElemAbel
   have hw : ∀ y ∈ K, (c * u * c⁻¹) * y * (c * u * c⁻¹)⁻¹ = u * y * u⁻¹ := by
     intro y hy
     have hy' : c⁻¹ * y * c ∈ K := by
-      have := Subgroup.Normal.conj_mem inferInstance y hy c⁻¹
+      have := Subgroup.Normal.conj_mem y hy c⁻¹
       simpa using this
     have h1 := hbu (c⁻¹ * y * c) hy'
     calc (c * u * c⁻¹) * y * (c * u * c⁻¹)⁻¹ = c * (u * (c⁻¹ * y * c) * u⁻¹) * c⁻¹ := by group
@@ -1053,7 +1053,7 @@ theorem step2_mem_omega {p : ℕ} {K B : Subgroup X} [K.Normal] (hB : IsElemAbel
       _ = (c * b * c⁻¹) * y * (c * b * c⁻¹)⁻¹ := by group
       _ = b * y * b⁻¹ := by rw [hcb]
       _ = u * y * u⁻¹ := hbu y hy
-  have hwK : c * u * c⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance u huK c
+  have hwK : c * u * c⁻¹ ∈ K := Subgroup.Normal.conj_mem u huK c
   have hzc : ∀ y ∈ K, (u⁻¹ * (c * u * c⁻¹)) * y = y * (u⁻¹ * (c * u * c⁻¹)) := by
     intro y hy
     have h1 := hw y hy
@@ -1583,7 +1583,7 @@ theorem i2611_step2 {X : Type} [Group X] [Finite X] {p : ℕ} {K B : Subgroup X}
       exact (Subgroup.mem_normalizer_iff.1 (hBT hbB) t).1 ht
     · intro h
       have htK : t ∈ K := by
-        have := Subgroup.Normal.conj_mem inferInstance (u * t * u⁻¹) (hTK h) u⁻¹
+        have := Subgroup.Normal.conj_mem (u * t * u⁻¹) (hTK h) u⁻¹
         simpa [mul_assoc] using this
       rw [← hbu t htK] at h
       exact (Subgroup.mem_normalizer_iff.1 (hBT hbB) t).2 h

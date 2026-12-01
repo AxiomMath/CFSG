@@ -127,8 +127,8 @@ theorem centralizes_odd_of_v4 [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (
     rw [sq, show a * b * (a * b) = a * (b * a) * b by group, ← hc a ha b hb,
       show a * (a * b) * b = (a * a) * (b * b) by group, h1, h2, one_mul]
   have hnorm : A ≤ normalizer (O : Set Y) := fun a _ =>
-    mem_normalizer_iff.2 fun o => ⟨fun ho => Normal.conj_mem inferInstance o ho a, fun ho => by
-      have := Normal.conj_mem inferInstance _ ho a⁻¹
+    mem_normalizer_iff.2 fun o => ⟨fun ho => (inferInstance : O.Normal).conj_mem o ho a, fun ho => by
+      have := (inferInstance : O.Normal).conj_mem _ ho a⁻¹
       rwa [show a⁻¹ * (a * o * a⁻¹) * a⁻¹⁻¹ = o by group] at this⟩
   have hodd2 : ¬ 2 ∣ Nat.card O := fun hd => (Nat.not_even_iff_odd.2 hO) (even_iff_two_dvd.2 hd)
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane 2
@@ -146,9 +146,9 @@ theorem centralizes_odd_of_v4 [Finite Y] {O : Subgroup Y} [O.Normal] (hO : Odd (
         rcases mem_zpowers_involution ht ht1 ha with h1 | h1 <;>
           rcases mem_zpowers_involution hx hx1 hb with h2 | h2 <;> rw [h1, h2] at hoC
         · exact absurd (Subtype.ext (by show a * b = 1; rw [h1, h2]; simp)) hv
-        · simpa using hoC
+        · exact (commute_iff_eq o x).2 (by simpa using hoC)
         · exact (hCO o hoO (by simpa using hoC)).symm
-        · have hoO' : h * o * h⁻¹ ∈ O := Normal.conj_mem inferInstance o hoO h
+        · have hoO' : h * o * h⁻¹ ∈ O := (inferInstance : O.Normal).conj_mem o hoO h
           have h1 : (h * o * h⁻¹) * t = t * (h * o * h⁻¹) := by
             calc (h * o * h⁻¹) * t = h * (o * (h⁻¹ * t * h)) * h⁻¹ := by group
               _ = h * (o * (t * x)) * h⁻¹ := by rw [hth]

@@ -124,7 +124,7 @@ lemma rho_asAlgebraHom_conjAlg [N.Normal] (g : G) (r : MonoidAlgebra k N) (x : V
   | of n =>
       rw [conjAlg_of, Representation.asAlgebraHom_of, Representation.asAlgebraHom_of]
       change ρ g (ρ (n : G) x) = ρ ((MulAut.conjNormal g n : N) : G) (ρ g x)
-      rw [MulAut.conjNormal_apply, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul,
+      rw [MulAut.conjNormal_apply, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul,
         ← map_mul]
       congr 2
       rw [mul_assoc (g * (n : G)), inv_mul_cancel, mul_one]
@@ -147,9 +147,9 @@ noncomputable def conjEquiv (g : G) :
     rfl
   invFun x := (resSubgroup ρ N).asModuleEquiv.symm (ρ g⁻¹ ((resSubgroup ρ N).asModuleEquiv x))
   left_inv x := by
-    simp only [LinearEquiv.apply_symm_apply, ← Module.End.mul_apply, ← map_mul]; simp
+    simp only [LinearEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← map_mul]; simp
   right_inv x := by
-    simp only [LinearEquiv.apply_symm_apply, ← Module.End.mul_apply, ← map_mul]; simp
+    simp only [LinearEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← map_mul]; simp
 
 @[simp] lemma asModuleEquiv_conjEquiv (g : G) (x : (resSubgroup ρ N).asModule) :
     (resSubgroup ρ N).asModuleEquiv (conjEquiv ρ N g x)

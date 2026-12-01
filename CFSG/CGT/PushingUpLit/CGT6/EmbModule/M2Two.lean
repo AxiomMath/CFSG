@@ -18,11 +18,11 @@ variable {n : ℕ} {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} (S : NatSe
 
 omit S hρ s hs in
 theorem rho_apply_inv (g : ↥G) (w : Fin 2 → GaloisField 2 n) : ρ g (ρ g⁻¹ w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 omit S hρ s hs in
 theorem rho_inv_apply (g : ↥G) (w : Fin 2 → GaloisField 2 n) : ρ g⁻¹ (ρ g w) = w := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 omit hρ hs in
 @[expose] noncomputable def kappaU (g : ↥G) (x : Multiplicative (Fin 2 → GaloisField 2 n)) :
@@ -67,7 +67,7 @@ theorem kappaU_mul_left (g h : ↥G) (x : Multiplicative (Fin 2 → GaloisField 
         commV_apply_mem g.2 (kappaU ρ s h _).2⟩ * kappaU ρ s g x := by
   apply Subtype.ext
   simp only [kappaU, Subgroup.coe_mul, Subgroup.coe_inv, toAdd_ofAdd, mul_inv_rev, map_mul,
-    map_inv, MulAut.mul_apply, Module.End.mul_apply]
+    map_inv, MulAut.mul_apply, mul_apply_eq_comp]
   rw [mul_assoc, inv_mul_cancel_left]
 
 include hρ hs in

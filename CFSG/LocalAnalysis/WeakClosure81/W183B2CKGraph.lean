@@ -34,8 +34,8 @@ private noncomputable def w183b2GraphTau {ρ : Representation k G Q} {U : Submod
   toFun u := ⟨ρ f (θ u), by
     obtain ⟨u', hu', hθu⟩ := Submodule.mem_map.mp (hθ ▸ LinearMap.mem_range.mpr ⟨u, rfl⟩)
     have h1 : ρ f (ρ f u') = u' := by
-      have h2 : (ρ f * ρ f) u' = u' := by rw [hs, Module.End.one_apply]
-      simpa only [Module.End.mul_apply] using h2
+      have h2 : (ρ f * ρ f) u' = u' := by rw [hs, one_apply_eq_self]
+      simpa only [mul_apply_eq_comp] using h2
     rw [← hθu, h1]
     exact hu'⟩
   map_add' u v := Subtype.ext (by simp)
@@ -65,7 +65,7 @@ private lemma w183b2GraphTau_nu {ρ : Representation k G Q} {N : Subgroup G} {U 
   change ρ f (θ (w183b2GraphNu hUinv n u)) = ρ (f * (n : G) * f⁻¹) (ρ f (θ u))
   have hθnu : θ (w183b2GraphNu hUinv n u) = ρ (n : G) (θ u) :=
     hθnlin (n : G) n.2 u (w183b2GraphNu hUinv n u) rfl
-  rw [hθnu, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+  rw [hθnu, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
   exact congrArg (fun g : G => ρ g (θ u))
     (by group : f * (n : G) = (f * (n : G) * f⁻¹) * f)
 
@@ -80,8 +80,8 @@ theorem w183b2_graph_step [IsAlgClosed k] [FiniteDimensional k Q] {ρ : Represen
   have hs : ρ f * ρ f = 1 := w183b2Graph_sq h hf
   have hss : ∀ x : Q, ρ f (ρ f x) = x := by
     intro x
-    have h2 : (ρ f * ρ f) x = x := by rw [hs, Module.End.one_apply]
-    simpa only [Module.End.mul_apply] using h2
+    have h2 : (ρ f * ρ f) x = x := by rw [hs, one_apply_eq_self]
+    simpa only [mul_apply_eq_comp] using h2
   have hUinv : w183b2InvSub ρ (A₁ ⊔ A₂) U := hU.2.1
   have hUne : U ≠ ⊥ := hU.1
   have hUsimple := hU.2.2
@@ -93,7 +93,7 @@ theorem w183b2_graph_step [IsAlgClosed k] [FiniteDimensional k Q] {ρ : Represen
   have hττnu : ∀ (n : ↥(A₁ ⊔ A₂)) (u : U),
       (τ * τ) (w183b2GraphNu hUinv n u) = w183b2GraphNu hUinv n ((τ * τ) u) := by
     intro n u
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [hτnu n u, hτnu (w183b2GraphConj hN f n) (τ u), w183b2GraphConj_invol hN hf2 n]
   obtain ⟨γ, hγeig⟩ : ∃ γ : k, Module.End.HasEigenvalue (τ * τ) γ :=
     Module.End.exists_eigenvalue (τ * τ)
@@ -141,7 +141,7 @@ theorem w183b2_graph_step [IsAlgClosed k] [FiniteDimensional k Q] {ρ : Represen
       apply hτinj
       rw [map_zero]
       have h0 : (τ * τ) u = 0 := by rw [hττ, hγ0, zero_smul, LinearMap.zero_apply]
-      simpa only [Module.End.mul_apply] using h0
+      simpa only [mul_apply_eq_comp] using h0
     exact hu (hτinj (by rw [hzu, map_zero]))
   obtain ⟨e, he⟩ := IsAlgClosed.isSquare γ
   have hene : e ≠ 0 := by
@@ -163,7 +163,7 @@ theorem w183b2_graph_step [IsAlgClosed k] [FiniteDimensional k Q] {ρ : Represen
   have hτ'τ' : τ' * τ' = 1 := by
     rw [hτ']
     ext u
-    simp only [Module.End.mul_apply, Module.End.one_apply, LinearMap.smul_apply, map_smul]
+    simp only [mul_apply_eq_comp, one_apply_eq_self, LinearMap.smul_apply, map_smul]
     have h1 : τ (τ u) = γ • u := by
       have := congrArg (fun F : Module.End k U => F u) hττ
       simpa using this
@@ -205,7 +205,7 @@ theorem w183b2_graph_step [IsAlgClosed k] [FiniteDimensional k Q] {ρ : Represen
     have hθ'τ' : θ' (τ' u) = ρ f (u : Q) := by
       have hfix : τ' (τ' u) = u := by
         have := congrArg (fun F : Module.End k U => F u) hτ'τ'
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       have hcoe : ρ f (θ' (τ' u)) = (u : Q) := congrArg (fun w : U => (w : Q)) hfix
       calc θ' (τ' u) = ρ f (ρ f (θ' (τ' u))) := (hss (θ' (τ' u))).symm
         _ = ρ f (u : Q) := by rw [hcoe]

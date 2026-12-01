@@ -208,9 +208,9 @@ private theorem w16g_three_line_eq_of_supp_eq (h : HAb A X Q t 3)
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨lam, hl⟩ := exists_coord h.hW (by norm_num : Nat.Prime 3)
     (by norm_num : (3 : ℕ) ≠ 2) h.hXe
-  obtain ⟨q₁, hq₁⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Q₁).mp
+  obtain ⟨q₁, hq₁⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Q₁).mp
     (isCyclic_of_prime_card hQ₁)
-  obtain ⟨q₂, hq₂⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Q₂).mp
+  obtain ⟨q₂, hq₂⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Q₂).mp
     (isCyclic_of_prime_card hQ₂)
   have hq₁X : q₁ ∈ X := hQ₁X (hq₁ ▸ Subgroup.mem_zpowers q₁)
   have hq₂X : q₂ ∈ X := hQ₂X (hq₂ ▸ Subgroup.mem_zpowers q₂)

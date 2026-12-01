@@ -39,7 +39,8 @@ theorem leFixI_iff {U : Subgroup G} {X : Subgroup (MulAut (IntMod V hV))} :
 theorem rk_add_rkIdx (W : Subgroup (IntMod V hV)) :
     rk ↥W + rkIdx W = rk (IntMod V hV) := by
   unfold rk rkIdx
-  rw [← padicValNat.mul Nat.card_pos.ne' W.index_ne_zero_of_finite, W.card_mul_index]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' W.index_ne_zero_of_finite, W.card_mul_index]
 
 theorem card_intMod_eq : Nat.card (IntMod V hV) = 2 ^ rk (IntMod V hV) :=
   card_eq_two_pow_of_isPGroup (isPGroup_two_of_sq_eq_one IntMod.sq_eq_one)
@@ -48,7 +49,7 @@ omit [Finite G] in
 theorem rk_intMod_of_card {n : ℕ} (h : Nat.card (IntMod V hV) = 2 ^ n) :
     rk (IntMod V hV) = n := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end Internal
 
@@ -172,9 +173,10 @@ omit [Finite W] in
 theorem mQuot_add_rk {X : Type*} [Group X] [Finite X] {A B : Subgroup X} (hBA : B ≤ A) :
     mQuot A B + rk ↥B = rk ↥A := by
   unfold mQuot rk
+  simp only [Nat.padicValNat_def]
   have h := Subgroup.relIndex_mul_card B A
   rw [inf_eq_left.2 hBA] at h
-  rw [← padicValNat.mul (relIndex_ne_zero' A B) Nat.card_pos.ne', h]
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero' A B) Nat.card_pos.ne', h]
 
 theorem card_eq_two_pow_rk {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) :
     Nat.card ↥A = 2 ^ rk ↥A := by
@@ -190,7 +192,7 @@ theorem xiV_le_gammaCheck {A : Subgroup (MulAut W)} (hA : IsElemAbelian2 A) {k :
   have hord : orderOf a = 2 := orderOf_eq_prime (hA.2 a ha) ha1
   have hrk : rk ↥(Subgroup.zpowers a) = 1 := by
     unfold rk
-    rw [Nat.card_zpowers, hord, padicValNat_self]
+    rw [Nat.card_zpowers, hord, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hm := mQuot_add_rk hle
   refine le_iSup_of_le (Subgroup.zpowers a) (le_iSup_of_le hle (le_iSup_of_le ?_ le_rfl))
   omega
@@ -203,7 +205,7 @@ theorem iSup_fixV_four_le_gammaCheck {A : Subgroup (MulAut W)} {k : ℕ}
   refine iSup_le fun B => iSup_le fun hBA => iSup_le fun hB4 => ?_
   have hrk : rk ↥B = 2 := by
     unfold rk
-    rw [hB4, show (4 : ℕ) = 2 ^ 2 from rfl, padicValNat.prime_pow]
+    rw [hB4, show (4 : ℕ) = 2 ^ 2 from rfl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hm := mQuot_add_rk hBA
   refine le_iSup_of_le B (le_iSup_of_le hBA (le_iSup_of_le ?_ le_rfl))
   omega
@@ -228,7 +230,7 @@ theorem min_le_rkIdx_of_le_gammaCheck (hV : IsElemAbelian 2 V) (hT : HypE322 T V
 
 omit [Finite G] in
 theorem rkIdx_top_eq (X : Type*) [Group X] : rkIdx (⊤ : Subgroup X) = 0 := by
-  simp [rkIdx]
+  simp [rkIdx, Nat.padicValNat_def]
 
 end WeakClosure
 
@@ -363,7 +365,7 @@ theorem stmt8_1_3_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
         have hVg : rk ↥(conjSubgroup (fsuV T I) g') = 11 := by
           unfold rk
           rw [card_conjSubgroup, show Nat.card ↥(fsuV T I) = Nat.card (IntMod (fsuV T I) hV)
-            from rfl, hcardV, padicValNat.prime_pow]
+            from rfl, hcardV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         have hm1 := mQuot_add_rk (inf_le_left : conjSubgroup (fsuV T I) g' ⊓
           Subgroup.normalizer (fsuV T I : Set G) ≤ conjSubgroup (fsuV T I) g')
         have hm3 := mQuot_add_rk (inf_le_left : conjSubgroup (fsuV T I) g' ⊓

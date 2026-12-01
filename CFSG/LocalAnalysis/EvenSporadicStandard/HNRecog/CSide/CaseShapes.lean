@@ -16,7 +16,7 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.Fpf CFSG.EvenSporadicStandard.HN
   CFSG.EvenSporadicStandard.HNRecog.Section3
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 private theorem cs_isConj_orderOf_eq {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
     orderOf x = orderOf y := by

@@ -42,7 +42,7 @@ theorem mem_centralizer_jOf_of_conj {t x : G} (hJ : Nat.card ↥(jOf L x) = 60)
   have hmapK : K.map φ ≤ centralizer ({x} : Set G) ⊓ centralizer ({t} : Set G) := by
     rintro _ ⟨k, ⟨hk1, -⟩, rfl⟩
     have : φ k ∈ centralizer ({x} : Set G) := by
-      rw [mem_centralizer_singleton_iff, ← hxx, ← map_mul, ← map_mul,
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hxx, ← map_mul, ← map_mul,
         (mem_centralizer_singleton_iff.1 hk1)]
     exact ⟨this, hC this⟩
   have hdvd : Nat.card K ∣ 960 := by

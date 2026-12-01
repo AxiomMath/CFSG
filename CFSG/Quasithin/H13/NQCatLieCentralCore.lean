@@ -38,7 +38,8 @@ theorem CentralIndex.of_mulEquiv {L : Type} [Group L] [Finite S] (e : S ≃* L)
     constructor
     · rintro ⟨z, hz, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hz]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hz.map f
     · intro hy
       refine ⟨e.symm y, ?_, by simp [hf]⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy
@@ -64,7 +65,8 @@ theorem map_conj_inf_centralizer (P : Subgroup S) (g x : S) :
   constructor
   · rintro ⟨z, hz, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hz]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hz.map (MulAut.conj g).toMonoidHom
   · intro hy
     refine ⟨(MulAut.conj g).symm y, ?_, (MulAut.conj g).apply_symm_apply y⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy

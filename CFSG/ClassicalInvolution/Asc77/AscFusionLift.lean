@@ -79,19 +79,19 @@ theorem exists_perfect_lift_fixed (σ : MulAut H) (hσ : ∀ x, σ (σ x) = x)
     apply Subtype.ext
     simpa [f, πF, hπ] using hxy
   have : Group.IsPerfect ↥T := Subgroup.isPerfect_iff.mpr hTperf
-  have hder : ∀ n, (derivedSeries ↥ΛF n).map f = ⊤ := fun n => by
-    rw [map_derivedSeries_eq hf n, Group.IsPerfect.derivedSeries_eq_top]
-  obtain ⟨n, hn⟩ : ∃ n, derivedSeries ↥ΛF (n + 1) = derivedSeries ↥ΛF n := by
+  have hder : ∀ n, (Subgroup.derivedSeries ↥ΛF n).map f = ⊤ := fun n => by
+    rw [Subgroup.map_derivedSeries_eq hf n, Group.IsPerfect.derivedSeries_eq_top]
+  obtain ⟨n, hn⟩ : ∃ n, Subgroup.derivedSeries ↥ΛF (n + 1) = Subgroup.derivedSeries ↥ΛF n := by
     obtain ⟨a, b, hab, hEq⟩ := Finite.exists_ne_map_eq_of_infinite
-      (fun k : ℕ => derivedSeries ↥ΛF k)
+      (fun k : ℕ => Subgroup.derivedSeries ↥ΛF k)
     wlog hlt : a < b generalizing a b
     · exact this b a hab.symm hEq.symm (lt_of_le_of_ne (not_lt.mp hlt) hab.symm)
-    refine ⟨a, le_antisymm (derivedSeries_antitone ↥ΛF (Nat.le_succ a)) ?_⟩
-    calc derivedSeries ↥ΛF a = derivedSeries ↥ΛF b := hEq
-      _ ≤ derivedSeries ↥ΛF (a + 1) := derivedSeries_antitone ↥ΛF hlt
-  set W : Subgroup ↥ΛF := derivedSeries ↥ΛF n with hW
+    refine ⟨a, le_antisymm (Subgroup.derivedSeries_antitone ↥ΛF (Nat.le_succ a)) ?_⟩
+    calc Subgroup.derivedSeries ↥ΛF a = Subgroup.derivedSeries ↥ΛF b := hEq
+      _ ≤ Subgroup.derivedSeries ↥ΛF (a + 1) := Subgroup.derivedSeries_antitone ↥ΛF hlt
+  set W : Subgroup ↥ΛF := Subgroup.derivedSeries ↥ΛF n with hW
   have hWperf : ⁅W, W⁆ = W := by
-    rw [← derivedSeries_succ]
+    rw [← Subgroup.derivedSeries_succ]
     exact hn
   have hWn : W.Normal := inferInstance
   refine ⟨(W.map ΛF.subtype).map F.subtype, ?_, ?_, ?_, ?_, ?_⟩

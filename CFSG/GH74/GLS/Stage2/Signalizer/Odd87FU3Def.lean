@@ -53,7 +53,7 @@ theorem components_mem {Xt : Subgroup (GL (Fin 3) F)} {dM : Matrix (Fin 3) (Fin 
   have hu_eq : dM *ᵥ v - v = w3 ((μ - 1) * v 0) ((μ⁻¹ - 1) * v 1) 0 := by
     rw [hdM]
     ext i
-    fin_cases i <;> (simp; try ring)
+    fin_cases i <;> (simp [sub_mul])
   set u := dM *ᵥ v - v with hudef
   have ha : dM *ᵥ u - μ⁻¹ • u ∈ fixedSpace Xt :=
     (fixedSpace Xt).sub_mem (hDinv u hu) ((fixedSpace Xt).smul_mem _ hu)
@@ -64,12 +64,12 @@ theorem components_mem {Xt : Subgroup (GL (Fin 3) F)} {dM : Matrix (Fin 3) (Fin 
       μ⁻¹ • w3 ((μ - 1) * v 0) ((μ⁻¹ - 1) * v 1) 0 = ((μ - μ⁻¹) * (μ - 1)) • w3 (v 0) 0 0 := by
     rw [hdM]
     ext i
-    fin_cases i <;> (simp; try ring)
+    fin_cases i <;> (simp [sub_mul, mul_assoc])
   have hb_eq : dM *ᵥ w3 ((μ - 1) * v 0) ((μ⁻¹ - 1) * v 1) 0 -
       μ • w3 ((μ - 1) * v 0) ((μ⁻¹ - 1) * v 1) 0 = ((μ⁻¹ - μ) * (μ⁻¹ - 1)) • w3 0 (v 1) 0 := by
     rw [hdM]
     ext i
-    fin_cases i <;> (simp; try ring)
+    fin_cases i <;> (simp [sub_mul, mul_assoc])
   rw [ha_eq] at ha
   rw [hb_eq] at hb
   have hc1 : (μ - μ⁻¹) * (μ - 1) ≠ 0 := mul_ne_zero hμμ hμ1

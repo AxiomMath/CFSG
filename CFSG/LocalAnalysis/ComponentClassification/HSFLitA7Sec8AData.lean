@@ -130,7 +130,7 @@ theorem not_conjTo_of_ccount {x : MA} (hx : 32 < MA.ccount x) : ¬ ConjTo S.t (A
     ((MA.isPGroup.to_subgroup _).map A.ι) ?_ ?_
   · rintro _ ⟨y, hy, rfl⟩
     have hy' : y * x = x * y := mem_centralizer_singleton_iff.mp hy
-    rw [mem_centralizer_singleton_iff, ← map_mul, hy', map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hy']
   · rwa [card_map_of_injective A.ι_injective, card_centralizer]
 
 theorem vN₁_mem_Q0C1 : A.V₁.vN ∈ S.Q0 F.yF F.kF A.D₁.w₁ A.D₁.w₂ ⊔ A.D₁.C₁ :=

@@ -81,7 +81,7 @@ theorem sl2_mult_trivial (K : Type*) [Field K] (h4 : ∃ s : Finset K, s.card = 
   have := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
   let f : SpecialLinearGroup (Fin 2) K →* M := MonoidHom.mk' χ hχ
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := inferInstance
+  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   intro s
   have : (⟨f s, s, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val this

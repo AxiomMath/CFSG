@@ -167,13 +167,13 @@ theorem exists_smul_add_of_fix [Fact p.Prime] (hp2 : p ≠ 2)
     induction j with
     | zero => exact hyW
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hNW _ ih
   set u := (N ^ Nat.find hex) y with hu
   have huW : u ∈ W := hNkW _
   have huc : u ∉ (ZMod p) ∙ c := by
     rcases Nat.eq_zero_or_pos (Nat.find hex) with hk0 | hk0
-    · rw [hu, hk0, pow_zero, Module.End.one_apply]
+    · rw [hu, hk0, pow_zero, one_apply_eq_self]
       exact hyc
     · obtain ⟨j, hj⟩ : ∃ j, Nat.find hex = j + 1 := ⟨Nat.find hex - 1, by omega⟩
       have := Nat.find_min hex (show j < Nat.find hex by omega)
@@ -181,7 +181,7 @@ theorem exists_smul_add_of_fix [Fact p.Prime] (hp2 : p ≠ 2)
       exact this
   have hNu : N u ∈ (ZMod p) ∙ c := by
     have := Nat.find_spec hex
-    rwa [pow_succ', Module.End.mul_apply] at this
+    rwa [pow_succ', mul_apply_eq_comp] at this
   obtain ⟨ν, hν⟩ := Submodule.mem_span_singleton.mp hNu
   have hTu : T u = u + ν • c := by
     rw [hν, hNapply]
@@ -204,12 +204,12 @@ theorem exists_smul_add_of_fix [Fact p.Prime] (hp2 : p ≠ 2)
     | succ j ih =>
       obtain ⟨a, b, hab⟩ := ih
       refine ⟨a + b * ν + s ^ j * l, b + s ^ j * t, ?_⟩
-      rw [pow_succ', Module.End.mul_apply, hab, map_add, map_add, map_smul, map_smul, map_smul,
+      rw [pow_succ', mul_apply_eq_comp, hab, map_add, map_add, map_smul, map_smul, map_smul,
         hTc, hTu, hTw]
       module
   have hs1 : s = 1 := by
     obtain ⟨a, b, hab⟩ := hpow p
-    rw [hTp, Module.End.one_apply, ZMod.pow_card] at hab
+    rw [hTp, one_apply_eq_self, ZMod.pow_card] at hab
     by_contra hs
     apply hwu
     have h1s : (1 - s) ≠ 0 := sub_ne_zero.mpr (Ne.symm hs)
@@ -276,7 +276,7 @@ theorem card_fixedPoints_mul_card_lt [Fact p.Prime] {E : Type*} [Group E] [Finit
     intro e k
     induction k with
     | zero => intro x; rw [pow_zero, pow_zero, one_smul]; rfl
-    | succ k ih => intro x; rw [pow_succ', Module.End.mul_apply, ih, hL, ← mul_smul, ← pow_succ']
+    | succ k ih => intro x; rw [pow_succ', mul_apply_eq_comp, ih, hL, ← mul_smul, ← pow_succ']
   have hLp : ∀ e, L e ^ p = 1 := fun e => LinearMap.ext fun x => by
     rw [hLpow, hEp, one_smul]
     rfl

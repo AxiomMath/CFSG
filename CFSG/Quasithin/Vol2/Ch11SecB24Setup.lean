@@ -116,6 +116,6 @@ theorem Hyp24.mQuot_V₂ (hI : In24) {V₁ V₂ : Subgroup G} (h : Hyp24 T L I n
     rw [e] at h3
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h3
   unfold E3.mQuot
-  rw [h4, padicValNat.prime_pow]
+  rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

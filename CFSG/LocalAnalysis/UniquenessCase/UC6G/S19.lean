@@ -21,7 +21,7 @@ theorem H_le_normalizer_L : m.H ≤ normalizer (m.L : Set G) := by
   have hD : ∀ x ∈ inftyOf m.H, h * x * h⁻¹ ∈ inftyOf m.H := by
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨(⟨h, hh⟩ : ↥m.H) * x * (⟨h, hh⟩ : ↥m.H)⁻¹, ?_, by simp⟩
-    exact (derivedSeries_normal ↥m.H (Nat.card m.H)).conj_mem x hx ⟨h, hh⟩
+    exact (Subgroup.derivedSeries_normal ↥m.H (Nat.card m.H)).conj_mem x hx ⟨h, hh⟩
   have hgen : ∀ g ∈ m.H, ∀ x ∈ m.L, g * x * g⁻¹ ∈ m.L := by
     intro g hg x hx
     refine Subgroup.closure_induction (p := fun x _ => g * x * g⁻¹ ∈ m.L) ?_ ?_ ?_ ?_ hx
@@ -31,7 +31,7 @@ theorem H_le_normalizer_L : m.H ≤ normalizer (m.L : Set G) := by
         have : ∀ z ∈ inftyOf m.H, g * z * g⁻¹ ∈ inftyOf m.H := by
           rintro _ ⟨x', hx', rfl⟩
           refine ⟨(⟨g, hg⟩ : ↥m.H) * x' * (⟨g, hg⟩ : ↥m.H)⁻¹, ?_, by simp⟩
-          exact (derivedSeries_normal ↥m.H (Nat.card m.H)).conj_mem x' hx' ⟨g, hg⟩
+          exact (Subgroup.derivedSeries_normal ↥m.H (Nat.card m.H)).conj_mem x' hx' ⟨g, hg⟩
         exact this y hy
       · have hord : orderOf (g * y * g⁻¹) = orderOf y := by
           simpa [MulAut.conj_apply] using

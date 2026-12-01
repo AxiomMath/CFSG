@@ -211,9 +211,9 @@ theorem kimg_inf_centralizer {Y₀ S : Subgroup G} (hS2 : IsPGroup 2 S) {d : ↥
     obtain ⟨u, hu, rfl⟩ := Proof17Res6.mem_kimg.mp hz
     obtain ⟨huS, huC⟩ := Subgroup.mem_inf.mp hu
     refine Subgroup.mem_inf.mpr ⟨Proof17Res6.mem_kimg.mpr ⟨u, huS, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp huC)
+    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp huC).eq
 
 omit [Finite G] in
 theorem nonempty_imgY0_equiv_kimg {A Y₀ : Subgroup G} [(kerAO2 A Y₀).Normal] {X : Subgroup G}

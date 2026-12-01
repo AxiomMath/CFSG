@@ -723,10 +723,10 @@ private theorem k328r8p_zmat_mul_Pmat (F : Type) [Field F] [Fintype F] [Decidabl
       k328r8p_v8, k328r8p_mzcol, Fintype.sum_sum_type, Fin.sum_univ_three, Fin.sum_univ_two,
       Matrix.cons_val, Sum.elim_inl, Sum.elim_inr, hcb,
       ]
-  all_goals (try (field_simp [hb]))
-  all_goals (try ring_nf)
-  all_goals (try (simp only [k328r8p_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]))
-  all_goals (try ring)
+  all_goals (field_simp [hb])
+  all_goals ring_nf
+  all_goals (simp only [k328r8p_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero])
+  all_goals ring
 
 private theorem k328r8p_Qmat_zmat_Pmat (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (b c α : F) (hb : b ≠ 0) (hα : α ^ 2 + α = 1 + c / b ^ 2)
@@ -1122,7 +1122,7 @@ private theorem k328r8p_Y_le_stdComp (F : Type) [Field F] [Fintype F] [Decidable
       StatedOmega (StatedQuadMinus 4 F b c) ⊓ Subgroup.centralizer {z₀} := by
     refine le_inf (k328r8p_Y_le F b c α hF hb hα) ?_
     rintro _ ⟨A, hA, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [k328r8p_z0_eq_ι F hF b c α hb hα z₀ hz, ← map_mul, ← map_mul]
     congr 1
     rw [k328r8p_omegaUnit]
@@ -1601,7 +1601,7 @@ private theorem k328r8p_planeBlock_swap_mulVec (F : Type) [Field F] [Fintype F] 
     simp [k328r8p_planeBlock, k328r8p_swapGL, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
       Fin.sum_univ_two, bv, Pi.add_apply]
   all_goals try rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add]
-  all_goals try rw [← add_assoc, add_comm (y (Sum.inr (Sum.inr 1))) (y (Sum.inr (Sum.inr 0))),
+  rw [← add_assoc, add_comm (y (Sum.inr (Sum.inr 1))) (y (Sum.inr (Sum.inr 0))),
     add_assoc, CharTwo.add_self_eq_zero, add_zero]
 
 private theorem k328r8p_Qmat_inr_inr_zero (F : Type) [Field F] [Fintype F] [DecidableEq F]

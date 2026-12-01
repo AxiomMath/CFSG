@@ -63,7 +63,7 @@ theorem exists_upperTriangular_coordinateEmbedding_data
       (TauCeti.GeneralLinear.UpperTriangular.coordinateMap k n).hom = fA := by
     rw [TauCeti.GeneralLinear.UpperTriangular.coordinateMap_def]
     exact congrArg (fun g : TauCeti.GeneralLinear.coordinateHopfAlgebra k n ⟶ H.obj => g.hom)
-      (TauCeti.CommHopfAlgCat.mkQuotient_comp_liftQuotient I F hkill)
+      (_root_.CommHopfAlgCat.mkQuotient_comp_liftQuotient I F hkill)
   have hfs : Function.Surjective f.hom :=
     TauCeti.CommHopfAlgCat.liftQuotient_surjective_of_surjective I F hkill hF_surj
   exact ⟨D, n, b, f, hD, hgen, hb_upper, hb_diag, hfA_surj, hsquare, hfs⟩

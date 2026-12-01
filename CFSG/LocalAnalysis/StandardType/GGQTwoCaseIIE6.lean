@@ -282,7 +282,7 @@ private lemma ggQ2xE6b_conj_act (D : GGQ2Lin 3) (τ : D.V ≃ₗ[ZMod 3] (Fin 6 
     have h1 : ggLinConj τ g (ggERefl 6 z v) = v := by
       rw [hg (ggERefl 6 z v), ggQ2xE6_refl_invol z hz v]
     exact h1.symm
-  rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hginv v, hh (ggERefl 6 z v), hg (ggERefl 6 w (ggERefl 6 z v)),
     ggQ2xE6_refl_refl_conj z w hz v]
 
@@ -545,7 +545,7 @@ private lemma ggQ2xE6_Z_lift (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 6 ≃ D.�
   have hcoord : ∀ v : Fin 6 → ZMod 3, ggLinConj τ (g * g') v = v + ψ v • ggQ2xE6_rho := by
     intro v
     calc ggLinConj τ (g * g') v
-        = ggLinConj τ g (ggLinConj τ g' v) := by rw [map_mul, LinearEquiv.mul_apply]
+        = ggLinConj τ g (ggLinConj τ g' v) := by rw [map_mul, mul_apply_eq_comp]
       _ = ggLinConj τ g (ggERefl 6 (z + l • ggQ2xE6_rho) v) := by rw [hg']
       _ = ggERefl 6 z (ggERefl 6 (z + l • ggQ2xE6_rho) v) := by rw [hg]
       _ = v + ψ v • ggQ2xE6_rho := by

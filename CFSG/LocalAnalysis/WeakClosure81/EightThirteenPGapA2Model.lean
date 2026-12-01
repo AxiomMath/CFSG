@@ -98,13 +98,13 @@ private lemma wcgapa2_mem_inf_centralizer_imp (u : Matrix.SpecialLinearGroup (Fi
     have h := congrFun (congrFun (congrArg (fun A : Matrix.SpecialLinearGroup (Fin 3) F =>
       (A : Matrix (Fin 3) (Fin 3) F)) hx) 0) 2
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hu_eq] at h
-    simp [LinearFieldFour.xMat, LinearFieldFour.xM, Matrix.SpecialLinearGroup.coe_mk] at h
+    simp [LinearFieldFour.xMat, LinearFieldFour.xM] at h
     exact h
   have h01 : (u : Matrix (Fin 3) (Fin 3) F) 0 1 = 0 := by
     have h := congrFun (congrFun (congrArg (fun A : Matrix.SpecialLinearGroup (Fin 3) F =>
       (A : Matrix (Fin 3) (Fin 3) F)) hy) 0) 2
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hu_eq] at h
-    simp [LinearFieldFour.yMat, LinearFieldFour.yM, Matrix.SpecialLinearGroup.coe_mk] at h
+    simp [LinearFieldFour.yMat, LinearFieldFour.yM] at h
     exact h
   refine ⟨(u : Matrix (Fin 3) (Fin 3) F) 0 2, ?_⟩
   apply Subtype.ext

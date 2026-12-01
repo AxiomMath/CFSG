@@ -44,7 +44,7 @@ theorem exists_prime_dvd_pow_sub_one {q n : ℕ} (hq : 2 ≤ q) (hqe : Even q) (
         have : p ∣ q - (q - 1) := Nat.dvd_sub h' hpq
         rw [show q - (q - 1) = 1 by omega] at this
         exact hp.one_lt.ne' (Nat.dvd_one.1 this)
-      have hLTE := padicValNat.pow_sub_pow (x := q) (y := 1) (p := p) hpodd (by omega)
+      have hLTE := Nat.multiplicity_pow_sub_pow (x := q) (y := 1) (p := p) hpodd (by omega)
         (by simpa using hpq) hpnq (n := n) (by omega)
       rw [one_pow] at hLTE
       rw [Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,

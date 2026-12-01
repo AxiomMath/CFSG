@@ -260,7 +260,7 @@ theorem comm_z_of_comm_secT (hm : 10 ≤ m) (h : ↥(centralizer (secP O R : Set
 include hR in
 theorem secB_le_cent : secB O hR ≤ centralizer ({secT O hR} : Set (secQ (secP O R))) := by
   rintro _ ⟨σ, rfl⟩
-  rw [mem_centralizer_singleton_iff, secPsi_apply, secT, ← QuotientGroup.mk_mul,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, secPsi_apply, secT, ← QuotientGroup.mk_mul,
     ← QuotientGroup.mk_mul]
   congr 1
   apply Subtype.ext
@@ -281,7 +281,7 @@ theorem cent_secT_le_normalizer (hm : 10 ≤ m) :
       q * b * q⁻¹ ∈ secB O hR := by
     intro q hq b hb
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-    have hhz := comm_z_of_comm_secT O hR hm h (mem_centralizer_singleton_iff.1 hq)
+    have hhz := comm_z_of_comm_secT O hR hm h (Commute.eq (mem_centralizer_singleton_iff.1 hq))
     obtain ⟨r, hr, s, hs, hsτ, hrs⟩ := exists_of_cent_z O hR h.2 hhz
     obtain ⟨σ, rfl⟩ := hb
     have hN := mem_normalizer_altSub (fun i => mem_fourTail_iff_of_comm_tau hs hsτ i)
@@ -307,7 +307,7 @@ theorem cent_secB_inf_le (hm : 10 ≤ m) :
         centralizer ({secT O hR} : Set (secQ (secP O R))) ≤ zpowers (secT O hR) := by
   rintro q ⟨hqB, hqt⟩
   obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-  have hhz := comm_z_of_comm_secT O hR hm h (mem_centralizer_singleton_iff.1 hqt)
+  have hhz := comm_z_of_comm_secT O hR hm h (Commute.eq (mem_centralizer_singleton_iff.1 hqt))
   obtain ⟨r, hr, s, hs, hsτ, hrs⟩ := exists_of_cent_z O hR h.2 hhz
   have hsc : s ∈ centralizer ((altSub (fourTail m) : Subgroup (Perm (Fin (m + 3)))) :
       Set (Perm (Fin (m + 3)))) := by

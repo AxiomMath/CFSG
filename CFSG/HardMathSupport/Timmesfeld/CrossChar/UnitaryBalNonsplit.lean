@@ -252,7 +252,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 �
   obtain ⟨ζ, hζ, hζn⟩ := exists_norm_one_primitiveRoot (h := h) hp hpq
   have hζ' := exists_norm_one_ne_one_sq_ne_one (h := h) hp hp2 hpq
   have hirr : Irreducible (X ^ p - C (c : K)) := by
-    refine X_pow_sub_C_irreducible_of_prime hp fun b hb => ?_
+    refine irreducible_X_pow_sub_C_of_prime hp fun b hb => ?_
     have hb0 : b ≠ 0 := by
       rintro rfl
       rw [zero_pow hp0] at hb

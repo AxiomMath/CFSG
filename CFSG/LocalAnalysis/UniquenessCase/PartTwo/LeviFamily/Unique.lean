@@ -66,7 +66,7 @@ private theorem le_of_oUpperTwo_le_of_commutator_sup
       Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective _)] at hmap
     exact hmap
   have : Group.IsNilpotent (↥H ⧸ N.subgroupOf H) := h2.isNilpotent
-  have : Group.IsSolvable (↥H ⧸ N.subgroupOf H) := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable (↥H ⧸ N.subgroupOf H) := Group.IsNilpotent.to_isSolvable
   by_contra hHN
   obtain ⟨h, hhH, hhN⟩ := IsConcreteLE.not_le_iff_exists.mp hHN
   have hnt : Nontrivial (↥H ⧸ N.subgroupOf H) := by
@@ -409,7 +409,8 @@ private theorem badSet_decomp
     rw [hNopp']
     exact sup_le (le_trans hOpp_mono le_sup_left) le_sup_right
   have hNle' : N ≤ N0 ⊔ T := by rw [← hK0_eq]; exact hN_le_K0
-  have h := Subgroup.inf_sup_assoc_of_le (H := T) (K := N) (N := N0) hTnormN0 hN0_le_N
+  have h := Subgroup.inf_sup_assoc_of_le (H := T) (K := N) (N := N0)
+    (Subgroup.coe_mul_of_left_le_normalizer_right T N0 hTnormN0) hN0_le_N
   rw [sup_comm, sup_comm T N0, inf_eq_left.mpr hNle'] at h
   exact h.symm
 

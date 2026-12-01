@@ -26,10 +26,10 @@ private theorem le_normalizer_map_subtype (H : Subgroup G) (K : Subgroup H) [K.N
   intro g
   constructor
   · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk ⟨h, hh⟩, rfl⟩
+    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem (H := K) k hk ⟨h, hh⟩, rfl⟩
   · rintro ⟨k, hk, hkg⟩
     refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : K.Normal) k hk ⟨h, hh⟩⁻¹
+    · have := Subgroup.Normal.conj_mem (H := K) k hk ⟨h, hh⟩⁻¹
       simpa using this
     · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
       rw [hkg]

@@ -28,7 +28,7 @@ theorem mem_centralizer_singleton_iff_coe (hodd : Odd (Nat.card (center X))) {u 
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
+    simpa using h.map (QuotientGroup.mk' (center X))
   · intro h
     have hxu : x * u * x⁻¹ * (x * u * x⁻¹) = 1 := by
       calc x * u * x⁻¹ * (x * u * x⁻¹) = x * (u * u) * x⁻¹ := by group

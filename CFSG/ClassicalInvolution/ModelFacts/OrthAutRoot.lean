@@ -71,7 +71,7 @@ theorem normalizes_and_fixes_of_scalar
       rw [e2, map_mul, map_inv, ← h1, inv_mul_cancel]
     have hc : f₁ (Multiplicative.ofAdd ((χ₁ - 1) • w₀)) ∈ Subgroup.center K := by
       have h3 := Subgroup.Normal.conj_mem
-        (inferInstance : (Subgroup.center K).Normal) _ h2 κ⁻¹
+        _ h2 κ⁻¹
       have h4 : κ⁻¹ * (κ * f₁ (Multiplicative.ofAdd ((χ₁ - 1) • w₀)) * κ⁻¹) * κ⁻¹⁻¹ =
           f₁ (Multiplicative.ofAdd ((χ₁ - 1) • w₀)) := by group
       rwa [h4] at h3
@@ -160,7 +160,7 @@ theorem normalizes_and_fixes_of_map
       rw [e2, map_mul, map_inv, ← h1, inv_mul_cancel]
     have hc : f₁ (Multiplicative.ofAdd (M₁ w - w)) ∈ Subgroup.center K := by
       have h3 := Subgroup.Normal.conj_mem
-        (inferInstance : (Subgroup.center K).Normal) _ h2 κ⁻¹
+        _ h2 κ⁻¹
       have h4 : κ⁻¹ * (κ * f₁ (Multiplicative.ofAdd (M₁ w - w)) * κ⁻¹) * κ⁻¹⁻¹ =
           f₁ (Multiplicative.ofAdd (M₁ w - w)) := by group
       rwa [h4] at h3

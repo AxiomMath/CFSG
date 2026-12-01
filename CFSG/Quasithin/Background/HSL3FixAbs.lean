@@ -285,7 +285,7 @@ theorem H4_SL3One_fix {V : Type*} [CommGroup V] [Finite V] {H : Subgroup (MulAut
       exact ⟨zvec c, hz1, rfl⟩
   have hrk : rk ↥E = 2 := by
     unfold rk
-    rw [hE4, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [hE4, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hWc : E3.gammaCheck 1 E ≤ (wSub c).comap e.toMonoidHom := by
     unfold E3.gammaCheck
     refine iSup_le fun X => iSup_le fun hXE => iSup_le fun hX1 => ?_

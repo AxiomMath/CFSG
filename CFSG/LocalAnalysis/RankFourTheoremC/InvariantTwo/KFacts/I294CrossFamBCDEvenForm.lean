@@ -22,7 +22,7 @@ theorem orthogonal_invt {p : ℕ} (hp : 0 < p) (hyp : y ^ p = 1)
   intro w hw
   obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
   have h1 : y ((y ^ n) w) = w := by
-    rw [← Module.End.mul_apply, ← pow_succ', hyp, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ', hyp, one_apply_eq_self]
   have h2 : (y ^ n) w ∈ W := pow_apply_mem hW n hw
   have h3 := hx _ h2
   calc B w (y x) = B (y ((y ^ n) w)) (y x) := by rw [h1]

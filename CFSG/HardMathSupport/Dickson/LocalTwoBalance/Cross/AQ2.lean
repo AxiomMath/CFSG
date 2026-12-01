@@ -287,7 +287,8 @@ theorem core_free_centralizer_psl_two {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field
       Subgroup.centralizer ({Matrix.SpecialLinearGroup.toGL s} :
         Set (Matrix.GeneralLinearGroup (Fin n) F)) := by
     ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
+      commute_iff_eq]
     constructor
     · rintro ⟨x, hx, rfl⟩
       rw [← hθ, ← map_mul, ← map_mul, hx]

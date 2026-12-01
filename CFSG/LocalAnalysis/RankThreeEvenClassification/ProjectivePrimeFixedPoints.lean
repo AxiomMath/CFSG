@@ -62,18 +62,18 @@ theorem linear_pElement_plane_fixed_points_unique {field : Type u} {space : Type
   let fixed := (equivalence : Module.End field space).fixedSubmodule
   have hfixedDimension := linear_pElement_plane_fixed_subspace_dimension hdimension prime hprime equivalence hne exponent hpower
   have hfirstFixed : equivalence first.rep = first.rep := by
-    apply (linear_pElement_fixed_projective_iff_fixed_vector prime hprime equivalence exponent hpower first.rep first.rep_nonzero).mp
+    apply (linear_pElement_fixed_projective_iff_fixed_vector prime hprime equivalence exponent hpower first.rep first.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using hfirst
   have hsecondFixed : equivalence second.rep = second.rep := by
-    apply (linear_pElement_fixed_projective_iff_fixed_vector prime hprime equivalence exponent hpower second.rep second.rep_nonzero).mp
+    apply (linear_pElement_fixed_projective_iff_fixed_vector prime hprime equivalence exponent hpower second.rep second.rep_ne_zero).mp
     simpa only [Projectivization.mk_rep] using hsecond
   let firstVector : fixed := ⟨first.rep, LinearMap.mem_fixedSubmodule_iff.mpr hfirstFixed⟩
   let secondVector : fixed := ⟨second.rep, LinearMap.mem_fixedSubmodule_iff.mpr hsecondFixed⟩
-  have hfirstNe : firstVector ≠ 0 := fun heq => first.rep_nonzero (congrArg Subtype.val heq)
-  obtain ⟨scalar, hscalar⟩ := (finrank_eq_one_iff_of_nonzero' firstVector hfirstNe).mp hfixedDimension secondVector
+  have hfirstNe : firstVector ≠ 0 := fun heq => first.rep_ne_zero (congrArg Subtype.val heq)
+  obtain ⟨scalar, hscalar⟩ := (finrank_eq_one_iff_of_ne_zero' firstVector hfirstNe).mp hfixedDimension secondVector
   have hambient : scalar • first.rep = second.rep := congrArg (fun value : fixed => (value : space)) hscalar
-  have hprojective : Projectivization.mk field second.rep second.rep_nonzero =
-      Projectivization.mk field first.rep first.rep_nonzero :=
+  have hprojective : Projectivization.mk field second.rep second.rep_ne_zero =
+      Projectivization.mk field first.rep first.rep_ne_zero :=
     (Projectivization.mk_eq_mk_iff' field _ _ _ _).mpr ⟨scalar, hambient⟩
   simpa only [Projectivization.mk_rep] using hprojective.symm
 

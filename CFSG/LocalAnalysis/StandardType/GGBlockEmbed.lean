@@ -325,7 +325,7 @@ private noncomputable def gbeAux_extHom {n : ℕ} {K F : Type} [Field K] [Field 
       rw [gbeAux_ext_apply]
       rw [gbeAux_ext_apply]
     congr 1
-    · rw [LinearEquiv.mul_apply, gbeAux_eL_add_one_sub he (h (gbeAux_eL e v)) v]
+    · rw [mul_apply_eq_comp, gbeAux_eL_add_one_sub he (h (gbeAux_eL e v)) v]
     · exact (gbeAux_one_sub_mulVec_add he (h (gbeAux_eL e v)) v).symm
 
 private lemma gbeAux_ext_injective {n : ℕ} {K F : Type} [Field K] [Field F] [Algebra K F]

@@ -34,7 +34,7 @@ private noncomputable def diagNegOneO2 : CFSG.GH74.GLS.IVK.Proofs2.Sp48.O2 F whe
     change Matrix.transpose diagMat * diagMat = 1
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [diagMat, Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
+      simp [diagMat, Matrix.mul_apply, Fin.sum_univ_two]
 private theorem reflect_r24_e2 :
     CFSG.ClassicalGroups.Orthogonal.reflect (Generic.Q F) (e 2 - e 4) (e 2) = e 4 :=
   Generic.reflect_sub_apply_left F (i := 2) (j := 4) (by decide)
@@ -215,7 +215,7 @@ theorem conj_signEquiv {g : (Fin 5 → F) ≃ₗ[F] (Fin 5 → F)} {σ : Equiv.P
       _ = g (stdFrame.e (σ.symm i)) := by rw [hg, Equiv.apply_symm_apply]
   change (((g * signEquiv stdFrame.e S * g⁻¹ : (Fin 5 → F) ≃ₗ[F] (Fin 5 → F))) (stdFrame.e i)) =
     (signEquiv stdFrame.e (S.image σ) : (Fin 5 → F) ≃ₗ[F] (Fin 5 → F)) (stdFrame.e i)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg_inv,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hg_inv,
     signEquiv_apply_basis, map_smul, hg, signEquiv_apply_basis, Equiv.apply_symm_apply]
   by_cases hi : σ.symm i ∈ S
   · have hmem : i ∈ S.image σ := by
@@ -290,7 +290,7 @@ private theorem det_eq_one_of_mem_derived (g : (Fin 5 → F) ≃ₗ[F] (Fin 5 �
   have hcomm : derived ≤ commutator ((Fin 5 → F) ≃ₗ[F] (Fin 5 → F)) :=
     Subgroup.commutator_mono le_top le_top
   have hker : commutator ((Fin 5 → F) ≃ₗ[F] (Fin 5 → F)) ≤ detHom.ker :=
-    Abelianization.commutator_subset_ker detHom
+    Group.Abelianization.commutator_le_ker detHom
   simpa [MonoidHom.mem_ker, detHom] using hker (hcomm hg)
 
 theorem mem_frameSigns_iff {g : G} :

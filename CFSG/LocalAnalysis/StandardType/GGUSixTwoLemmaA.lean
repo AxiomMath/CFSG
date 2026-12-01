@@ -329,13 +329,13 @@ theorem le_of_centralizer_le_of_threeA_of_surjective {G : Type*} [Group G] [Fini
       exact ⟨k, by rw [← hk]; simp⟩
     obtain ⟨c, hc | hc⟩ := hconj g' hg'S hg'z
     · have hyG : y * ((c : G) * e * (c : G)⁻¹) = ((c : G) * e * (c : G)⁻¹) * y := by
-        have h := Subgroup.mem_centralizer_singleton_iff.mp hyC
+        have h := (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
         rw [hc] at h
         simpa using h
       have hyY' : (c : G)⁻¹ * y * c ∈ Y := by
         simpa using (Subgroup.mem_normalizer_iff.mp (hLY (L.inv_mem c.2)) y).mp hyY
       have hyC' : (c : G)⁻¹ * y * c ∈ Subgroup.centralizer {e} := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         have h2 := congrArg (fun z : G => (c : G)⁻¹ * z * (c : G)) hyG
         simpa [mul_assoc] using h2
       have hyX' : (c : G)⁻¹ * y * c ∈ X := hfix (Subgroup.mem_inf.mpr ⟨hyY', hyC'⟩)
@@ -343,13 +343,13 @@ theorem le_of_centralizer_le_of_threeA_of_surjective {G : Type*} [Group G] [Fini
         (Subgroup.mem_normalizer_iff.mp (hLX c.2) ((c : G)⁻¹ * y * c)).mp hyX'
       rwa [show (c : G) * ((c : G)⁻¹ * y * c) * (c : G)⁻¹ = y from by group] at h3
     · have hyG : y * ((c : G) * e⁻¹ * (c : G)⁻¹) = ((c : G) * e⁻¹ * (c : G)⁻¹) * y := by
-        have h := Subgroup.mem_centralizer_singleton_iff.mp hyC
+        have h := (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
         rw [hc] at h
         simpa using h
       have hyY' : (c : G)⁻¹ * y * c ∈ Y := by
         simpa using (Subgroup.mem_normalizer_iff.mp (hLY (L.inv_mem c.2)) y).mp hyY
       have hyC' : (c : G)⁻¹ * y * c ∈ Subgroup.centralizer {e} := by
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         have h2 := congrArg (fun z : G => (c : G)⁻¹ * z * (c : G)) hyG
         have h3 : ((c : G)⁻¹ * y * c) * e⁻¹ = e⁻¹ * ((c : G)⁻¹ * y * c) := by
           simpa [mul_assoc] using h2

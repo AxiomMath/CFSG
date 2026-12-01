@@ -91,7 +91,7 @@ private theorem c2slomqnt_torus {n : ℕ} (hn : 3 ≤ n) (τ : F →+* k) :
             (fun b _ hb => by rw [hycol b hb, mul_zero])
             (fun h => absurd (Finset.mem_univ _) h)]
         simp only [hxcol a ha, zero_mul]
-      · rw [map_mul, Module.End.mul_apply, hyval, map_smul, hxval, smul_smul, hdiag, map_mul,
+      · rw [map_mul, mul_apply_eq_comp, hyval, map_smul, hxval, smul_smul, hdiag, map_mul,
           mul_comm]
   exact (hC h hh).2
 
@@ -123,7 +123,7 @@ private theorem c2slomqnt_hecke {n : ℕ} (hn : 3 ≤ n) (hF : 2 < Nat.card F) (
         Pi.single (Sum.inl (⟨1, by omega⟩ : Fin n)) (1 : k) +
           τ c • Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k) := by
       intro c
-      rw [hs, map_mul, Module.End.mul_apply, c2slomqnt_weylD_zero_e0 hn τ,
+      rw [hs, map_mul, mul_apply_eq_comp, c2slomqnt_weylD_zero_e0 hn τ,
         c2slomqnt_rootD_zero_e1 hn τ c]
     simp_rw [hterm]
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
@@ -134,7 +134,7 @@ private theorem c2slomqnt_hecke {n : ℕ} (hn : 3 ≤ n) (hF : 2 < Nat.card F) (
         (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k)) =
         Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : k) := by
       intro c
-      rw [map_mul, Module.End.mul_apply, c2slomqnt_weylD_ne_zero_e0 hn hs0 τ,
+      rw [map_mul, mul_apply_eq_comp, c2slomqnt_weylD_ne_zero_e0 hn hs0 τ,
         c2slomqnt_rootD_ne_zero_e0 hn hs0 τ c]
     simp_rw [hterm]
     rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul k, hcardF]

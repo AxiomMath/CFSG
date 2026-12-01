@@ -100,8 +100,8 @@ theorem cubeRep_slot_zero (J : Fin 3 → Finset ℕ) (g : SL(2, F)) :
     cubeRep F J (slot F 0 g) = TensorProduct.map (frobTensor F F (J 0) g) LinearMap.id := by
   refine TensorProduct.ext_threefold' fun x y z => ?_
   rw [cubeRep_tmul, slot_apply_self, slot_apply_of_ne (show (1 : Fin 3) ≠ 0 by decide),
-    slot_apply_of_ne (show (2 : Fin 3) ≠ 0 by decide), map_one, map_one, Module.End.one_apply,
-    Module.End.one_apply, TensorProduct.map_tmul, LinearMap.id_apply]
+    slot_apply_of_ne (show (2 : Fin 3) ≠ 0 by decide), map_one, map_one, one_apply_eq_self,
+    one_apply_eq_self, TensorProduct.map_tmul, LinearMap.id_apply]
 
 theorem leftComm_cubeRep_slot_one (J : Fin 3 → Finset ℕ) (g : SL(2, F)) (v : CubeSpace F J) :
     TensorProduct.leftComm F _ _ _ (cubeRep F J (slot F 1 g) v) =
@@ -113,8 +113,8 @@ theorem leftComm_cubeRep_slot_one (J : Fin 3 → Finset ℕ) (g : SL(2, F)) (v :
       (TensorProduct.leftComm F _ _ _).toLinearMap) fun x y z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, cubeRep_tmul, slot_apply_self,
       slot_apply_of_ne (show (0 : Fin 3) ≠ 1 by decide),
-      slot_apply_of_ne (show (2 : Fin 3) ≠ 1 by decide), map_one, map_one, Module.End.one_apply,
-      Module.End.one_apply, LinearEquiv.coe_toLinearMap, TensorProduct.leftComm_tmul,
+      slot_apply_of_ne (show (2 : Fin 3) ≠ 1 by decide), map_one, map_one, one_apply_eq_self,
+      one_apply_eq_self, LinearEquiv.coe_toLinearMap, TensorProduct.leftComm_tmul,
       TensorProduct.leftComm_tmul, TensorProduct.map_tmul, LinearMap.id_apply]
   exact LinearMap.congr_fun h v
 
@@ -127,8 +127,8 @@ theorem cubeSwapTwo_cubeRep_slot_two (J : Fin 3 → Finset ℕ) (g : SL(2, F)) (
     fun x y z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, cubeRep_tmul, slot_apply_self,
       slot_apply_of_ne (show (0 : Fin 3) ≠ 2 by decide),
-      slot_apply_of_ne (show (1 : Fin 3) ≠ 2 by decide), map_one, map_one, Module.End.one_apply,
-      Module.End.one_apply, LinearEquiv.coe_toLinearMap, cubeSwapTwo_tmul,
+      slot_apply_of_ne (show (1 : Fin 3) ≠ 2 by decide), map_one, map_one, one_apply_eq_self,
+      one_apply_eq_self, LinearEquiv.coe_toLinearMap, cubeSwapTwo_tmul,
       cubeSwapTwo_tmul, TensorProduct.map_tmul, LinearMap.id_apply]
   exact LinearMap.congr_fun h v
 

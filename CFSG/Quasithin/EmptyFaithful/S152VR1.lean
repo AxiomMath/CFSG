@@ -58,7 +58,7 @@ theorem mulAut_eq_one_of_central {X : Type*} [Group X] (hperf : Group.IsPerfect 
         calc (x * y)⁻¹ * a (x * y) = y⁻¹ * (x⁻¹ * a x) * a y := by rw [map_mul]; group
           _ = (x⁻¹ * a x) * y⁻¹ * a y := by rw [hc]
           _ = (x⁻¹ * a x) * (y⁻¹ * a y) := by rw [mul_assoc] }
-  have hker : commutator X ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [hperf.commutator_eq_top, top_le_iff] at hker
   apply MulEquiv.ext
   intro x

@@ -39,7 +39,7 @@ theorem card_support_action_le [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 
     have hA : ∀ x : ↥Je, ρ (inclusion hJeN x) ∈ alternatingGroup (Fin r) := by
       intro x
       have hperf : Group.IsPerfect ↥Je := (Subgroup.isPerfect_iff).mpr hJeperf
-      have h1 := Abelianization.commutator_subset_ker
+      have h1 := Group.Abelianization.commutator_le_ker
         (Perm.sign.comp (ρ.comp (inclusion hJeN)))
       rw [Group.IsPerfect.commutator_eq_top] at h1
       exact h1 (mem_top x)

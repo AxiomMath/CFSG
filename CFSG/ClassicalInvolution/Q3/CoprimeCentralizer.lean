@@ -238,7 +238,7 @@ theorem isPGroup_two_sup_zpowers {U : Subgroup Y} [U.Normal] (hU : IsPGroup 2 U)
     · rw [h1]
       have h3 : n * z * (n * z) = n * (z * n * z⁻¹) * (z * z) := by group
       rw [h3, hz, mul_one]
-      exact U.mul_mem hn (Subgroup.Normal.conj_mem inferInstance n hn z)
+      exact U.mul_mem hn (Subgroup.Normal.conj_mem n hn z)
   obtain ⟨k', hk'⟩ := hU ⟨_, hsq⟩
   refine ⟨k' + 1, ?_⟩
   apply Subtype.ext
@@ -265,7 +265,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer {U : Subgroup Y} [U.Normal
   have hAn : (A.subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hAH]
     intro n h hnA hhH
-    exact ⟨Subgroup.Normal.conj_mem inferInstance n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
+    exact ⟨Subgroup.Normal.conj_mem n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
       (H.inv_mem hhH)⟩
   have hA2 : IsPGroup 2 A := hU.to_le hAU
   have hcop : ¬ 3 ∣ Nat.card A := not_three_dvd_card_of_isPGroup_two hA2
@@ -277,7 +277,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer {U : Subgroup Y} [U.Normal
     rw [Subgroup.mem_normalizer_iff]
     intro x
     have hfwd : ∀ g' ∈ H, ∀ x ∈ A, g' * x * g'⁻¹ ∈ A := fun g' hg' x hx =>
-      ⟨Subgroup.Normal.conj_mem inferInstance x hx.1 g',
+      ⟨Subgroup.Normal.conj_mem x hx.1 g',
         H.mul_mem (H.mul_mem hg' hx.2) (H.inv_mem hg')⟩
     exact ⟨fun hx => hfwd g hgH x hx, fun hx => by
       have := hfwd g⁻¹ (H.inv_mem hgH) _ hx
@@ -318,7 +318,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer {U : Subgroup Y} [U.Normal
         calc g' * (n * z ^ k) * g'⁻¹ = (g' * n * g'⁻¹) * (g' * z ^ k * g'⁻¹) := by group
           _ = (g' * n * g'⁻¹) * z ^ k := by rw [hg' k]; group
       rw [this]
-      exact T.mul_mem (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem inferInstance n hn g'))
+      exact T.mul_mem (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem n hn g'))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩))
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -454,7 +454,7 @@ theorem exists_mem_inf_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.N
         simp
         group
       rw [this]
-      exact U.mul_mem hx₀U (Subgroup.Normal.conj_mem inferInstance _ (U.inv_mem hx₀U) _)
+      exact U.mul_mem hx₀U (Subgroup.Normal.conj_mem _ (U.inv_mem hx₀U) _)
     have hodd : Odd (orderOf (⁅(⟨x₀, hx₀J⟩ : ↥J), g'⁆ : ↥J)) :=
       Odd.of_dvd_nat hker (Subgroup.orderOf_dvd_natCard _ hcomm)
     obtain ⟨k, hk⟩ := hU ⟨_, hcU⟩
@@ -474,7 +474,7 @@ theorem exists_mem_inf_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.N
   obtain ⟨v₁, hv₁⟩ := hψ w₁
   obtain ⟨v₂, hv₂⟩ := hψ w₂
   have hconj : ∀ v : ↥J, ((v * ⟨x₀, hx₀J⟩ * v⁻¹ : ↥J) : Y) ∈ U := fun v =>
-    Subgroup.Normal.conj_mem inferInstance x₀ hx₀U (v : Y)
+    Subgroup.Normal.conj_mem x₀ hx₀U (v : Y)
   have hψconj : ∀ v : ↥J, ψ (v * ⟨x₀, hx₀J⟩ * v⁻¹) = ψ v * ex * (ψ v)⁻¹ := by
     intro v; rw [map_mul, map_mul, map_inv]
   rcases hw with hw | hw
@@ -542,7 +542,7 @@ theorem involution_mem_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.N
         simp
         group
       rw [this]
-      exact U.mul_mem huU (Subgroup.Normal.conj_mem inferInstance _ (U.inv_mem huU) _)
+      exact U.mul_mem huU (Subgroup.Normal.conj_mem _ (U.inv_mem huU) _)
     exact commutatorElement_eq_one_iff_mul_comm.mp (hkerU _ h1 h2)
   have hzuo : (⟨z, hzJ⟩ : ↥J) = u * o := by rw [ho]; group
   have hsq : u * u * (o * o) = 1 := by

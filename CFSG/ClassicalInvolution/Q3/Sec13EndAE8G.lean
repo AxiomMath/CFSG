@@ -209,8 +209,8 @@ private theorem ae8ga_twinSet_subset_dSet {Ω : Set (Subgroup G)} (h : EndHyp Ω
 
 omit [Finite G] in
 private theorem ae8ga_cent_iff {y u : G} :
-    y ∈ Subgroup.centralizer ({u} : Set G) ↔ y * u = u * y := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+    y ∈ Subgroup.centralizer ({u} : Set G) ↔ y * u = u * y :=
+  Subgroup.mem_centralizer_singleton_iff
 
 private theorem ae8ga_conj_inv_eq (H : Hyp Ω) (F : WFrame Ω W K s g₀) {z : G}
     (hz : IsUniqueInvolution K z) : s * z * s⁻¹ = z := by

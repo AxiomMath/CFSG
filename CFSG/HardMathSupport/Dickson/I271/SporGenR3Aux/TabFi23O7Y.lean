@@ -73,7 +73,7 @@ private theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
   have := h (.inl 0); have := h (.inl 1); have := h (.inl 2)
   have := h (.inr (.inl 0)); have := h (.inr (.inl 1)); have := h (.inr (.inl 2))
   have := h (.inr (.inr ()))
-  unfold code
+  unfold _root_.CFSG.LieType.Multipliers.O73.code
   omega
 
 private theorem dec_injective
@@ -284,13 +284,13 @@ private theorem tG_isometry (c : ℕ) (v : Idx → ZMod 3) :
 
 private theorem top_eq_commutator_sup :
     (⊤ : Subgroup (YGroup 3 2 2)) = commutator (YGroup 3 2 2) ⊔ Subgroup.zpowers y322F1 := by
-  set a : ℕ → Abelianization (YGroup 3 2 2) :=
-    fun c => Abelianization.of (yGen 3 2 2 c) with ha
+  set a : ℕ → _root_.Group.Abelianization (YGroup 3 2 2) :=
+    fun c => _root_.Group.Abelianization.of (yGen 3 2 2 c) with ha
   have hsq : ∀ c, a c * a c = 1 := fun c => by
     simp only [ha, ← map_mul, yGen_mul_self, map_one]
   have hinv : ∀ c, (a c)⁻¹ = a c := fun c => inv_eq_of_mul_eq_one_left (hsq c)
   have hval : ∀ w ∈ yRels 3 2 2, evalWord a w = 1 := fun w hw => by
-    rw [ha, ← map_evalWord' Abelianization.of (yGen 3 2 2) w, evalWord_yGen_of_mem hw, map_one]
+    rw [ha, ← map_evalWord' _root_.Group.Abelianization.of (yGen 3 2 2) w, evalWord_yGen_of_mem hw, map_one]
   have hedge : ∀ e ∈ [(0, 1), (0, 4), (0, 6), (1, 2), (2, 3), (4, 5), (6, 7)],
       [e.1, e.2, e.1, e.2, e.1, e.2] ∈ yRels 3 2 2 := by decide +kernel
   have hadj : ∀ e ∈ [(0, 1), (0, 4), (0, 6), (1, 2), (2, 3), (4, 5), (6, 7)],
@@ -325,16 +325,16 @@ private theorem top_eq_commutator_sup :
     · exact h06
     · exact h67.trans h06
   have hlen : y322WordF1.length = 63 := by decide
-  have hf1 : Abelianization.of y322F1 = a 0 := by
+  have hf1 : _root_.Group.Abelianization.of y322F1 = a 0 := by
     have hlt : ∀ c ∈ y322WordF1, c < 8 := by decide
-    rw [y322F1, map_evalWord' Abelianization.of (yGen 3 2 2) y322WordF1]
+    rw [y322F1, map_evalWord' _root_.Group.Abelianization.of (yGen 3 2 2) y322WordF1]
     change evalWord a y322WordF1 = a 0
     rw [evalWord_congr (g' := fun _ => a 0) (fun c hc => hall c (hlt c hc)), evalWord_const, hlen,
       show 63 = 2 * 31 + 1 by norm_num, pow_succ, pow_mul, pow_two, hsq, one_pow, one_mul]
-  have h1 : (Subgroup.zpowers y322F1).map (Abelianization.of (G := YGroup 3 2 2)) = ⊤ := by
+  have h1 : (Subgroup.zpowers y322F1).map (_root_.Group.Abelianization.of (G := YGroup 3 2 2)) = ⊤ := by
     rw [MonoidHom.map_zpowers, hf1, eq_top_iff]
-    have : (⊤ : Subgroup (Abelianization (YGroup 3 2 2))) =
-        (Subgroup.closure (yGen 3 2 2 '' Set.Iio (ngen 3 2 2))).map Abelianization.of := by
+    have : (⊤ : Subgroup (_root_.Group.Abelianization (YGroup 3 2 2))) =
+        (Subgroup.closure (yGen 3 2 2 '' Set.Iio (ngen 3 2 2))).map _root_.Group.Abelianization.of := by
       rw [closure_yGen, ← MonoidHom.range_eq_map]
       exact (MonoidHom.range_eq_top.2
         (fun x => QuotientGroup.induction_on x fun g => ⟨g, rfl⟩)).symm
@@ -344,8 +344,8 @@ private theorem top_eq_commutator_sup :
     change a c ∈ _
     rw [hall c hc']
     exact Subgroup.mem_zpowers _
-  have h2 := congrArg (Subgroup.comap (Abelianization.of (G := YGroup 3 2 2))) h1
-  rw [Subgroup.comap_map_eq, Subgroup.comap_top, Abelianization.ker_of] at h2
+  have h2 := congrArg (Subgroup.comap (_root_.Group.Abelianization.of (G := YGroup 3 2 2))) h1
+  rw [Subgroup.comap_map_eq, Subgroup.comap_top, _root_.Group.Abelianization.ker_of] at h2
   rw [sup_comm]
   exact h2.symm
 

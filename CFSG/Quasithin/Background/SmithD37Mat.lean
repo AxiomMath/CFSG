@@ -137,7 +137,7 @@ theorem fin2_eq_or {i j k : Fin 2} (hij : i ≠ j) : k = i ∨ k = j := by
   fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all
 
 @[expose] noncomputable def sliceML {i j : Fin 2} (hij : i ≠ j) (φ : Module.Dual F (V i)) :
-    MultilinearMap F V (V j) where
+    MultilinearMap (RingHom.id F) V (V j) where
   toFun m := φ (m i) • m j
   map_update_add' m k x y := by
     rcases fin2_eq_or (k := k) hij with rfl | rfl

@@ -185,6 +185,7 @@ theorem SumOfNatShape.map_of_mem_normalizer {L : Subgroup (MulAut W)} {U Z : Sub
 
 variable [Finite W] {A L T : Subgroup (MulAut W)}
 
+omit [Finite W] in
 theorem ThreeNat.exists_natural_irr (h : ThreeNat A L T) :
     ∃ I ∈ irrSet L, SumOfNatShape L I (I ⊓ fixV L) 1 := by
   obtain ⟨J, hZJ, -, hJnat⟩ := SumOfNatShape.exists_summand h.sum (0 : Fin 3)
@@ -216,6 +217,7 @@ theorem ThreeNat.exists_natural_irr (h : ThreeNat A L T) :
     SumOfNatShape.restrict hJnat hIJ hstable hIZ
   exact ⟨commSub J L, ⟨hcomm, SumOfNatShape.isIrrOn h.quasi hInat⟩, hInat⟩
 
+omit [Finite W] in
 theorem ThreeNat.natural_of_mem_irrSet (h : ThreeNat A L T) {I : Subgroup W}
     (hI : I ∈ irrSet L) : SumOfNatShape L I (I ⊓ fixV L) 1 := by
   obtain ⟨I₀, hI₀, hI₀nat⟩ := h.exists_natural_irr

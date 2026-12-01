@@ -18,7 +18,7 @@ open CFSG.Certificates
 theorem fi22_fix_zero_iff
     (k : fi22P) :
     (k : Equiv.Perm (Fin 3510)) 0 = 0 ↔ k * fi22OuterZP = fi22OuterZP * k := by
-  rw [← Subgroup.mem_centralizer_singleton_iff, ← fi22OuterM_subgroupOf_eq,
+  rw [← commute_iff_eq, ← Subgroup.mem_centralizer_singleton_iff, ← fi22OuterM_subgroupOf_eq,
     Subgroup.mem_subgroupOf, fi22OuterM_eq, Subgroup.mem_inf, MulAction.mem_stabilizer_iff,
     Equiv.Perm.smul_def]
   exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩

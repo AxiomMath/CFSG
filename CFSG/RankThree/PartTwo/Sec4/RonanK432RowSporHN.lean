@@ -145,8 +145,7 @@ theorem hnK432WitnessS3 :
   · rw [hconj, ← hz2]
     exact hnK432IotaNotMem hYnot
 
-theorem hnK432ListJ
-    [Finite ↥JH] : ListRow ↥JH := by
+theorem hnK432ListJ : ListRow ↥JH := by
   refine listRow_of_cover ({sJ 0, sJ 2} : Set ↥JH) ?_ ?_ ?_
   · intro c hc
     rcases Set.mem_insert_iff.1 hc with rfl | h
@@ -163,7 +162,6 @@ theorem hnK432ListJ
 
 theorem listRow_hn :
     ListRow NativeSporadic.HN := by
-  have : Finite ↥JH := Finite.of_equiv _ hnEquivJ.toEquiv
   exact @ListRow.of_mulEquiv ↥JH NativeSporadic.HN _ _ Units.instGroup _ hnEquivJ.symm hnK432ListJ
 
 theorem outerRow_hn :

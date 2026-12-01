@@ -82,7 +82,7 @@ theorem finrank_range_sub_one_le {k G V : Type*} [Field k] [Group G] [AddCommGro
     finrank k (LinearMap.range (τ x - 1)) ≤ finrank k V - finrank k (fixSubGen τ A) := by
   have hker : fixSubGen τ A ≤ LinearMap.ker (τ x - 1) := by
     intro w hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact hw x hx
   have hmono : finrank k (fixSubGen τ A) ≤ finrank k (LinearMap.ker (τ x - 1)) :=
     Submodule.finrank_mono hker
@@ -160,7 +160,7 @@ theorem baseChange_eq_one_iff {K M : Type*} [Field K] [AddCommGroup M] [Module K
   · intro h
     ext m
     have h1 := congrArg (fun g : k ⊗[K] M →ₗ[k] k ⊗[K] M => g ((1 : k) ⊗ₜ[K] m)) h
-    simp only [LinearMap.baseChange_tmul, Module.End.one_apply] at h1
+    simp only [LinearMap.baseChange_tmul, one_apply_eq_self] at h1
     have h2 : (1 : k) ⊗ₜ[K] (f m - m) = 0 := by
       rw [TensorProduct.tmul_sub, h1, sub_self]
     exact sub_eq_zero.mp

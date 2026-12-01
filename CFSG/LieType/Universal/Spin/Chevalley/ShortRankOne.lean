@@ -119,25 +119,25 @@ theorem spinAction_shortSL2_weylSL2 (i : Fin n) (s : Bool) (τ : Kˣ) (v : V) :
       v - polar Q v (F.vec i (!s)) • (F.vec i s + (((τ⁻¹ : Kˣ) : K) ^ 2) • F.vec i (!s))
         - polar Q v (F.vec i s) • (F.vec i (!s) + ((τ : K) ^ 2) • F.vec i s)
         - polar Q v F.z • F.z := by
-  simp only [weylSL2_eq, map_mul, shortSL2_upperSL2, shortSL2_lowerSL2, LinearEquiv.mul_apply,
+  simp only [weylSL2_eq, map_mul, shortSL2_upperSL2, shortSL2_lowerSL2, mul_apply_eq_comp,
     spinAction_shortRoot]
   simp only [polar_add_left, polar_sub_left, polar_smul_left, smul_eq_mul, HypFrame.polar_vec_vec,
     Bool.not_not, polar_z_vec, polar_z_self, polar_vec_z, Bool.eq_not_self, ite_false, ite_true,
     and_self, and_false, neg_neg]
   have hτ : (τ : K) ≠ 0 := τ.ne_zero
-  match_scalars <;> (try field_simp) <;> ring
+  match_scalars <;> field_simp <;> ring
 
 theorem spinAction_shortTorus (i : Fin n) (s : Bool) (τ : Kˣ) (v : V) :
     spinAction Q (F.shortTorus i s τ) v =
       v + ((τ : K) ^ 2 - 1) • polar Q v (F.vec i (!s)) • F.vec i s
         + ((((τ⁻¹ : Kˣ) : K)) ^ 2 - 1) • polar Q v (F.vec i s) • F.vec i (!s) := by
-  rw [shortTorus_apply, diagSL2_eq, map_mul, map_mul, LinearEquiv.mul_apply,
+  rw [shortTorus_apply, diagSL2_eq, map_mul, map_mul, mul_apply_eq_comp,
     spinAction_shortSL2_weylSL2, spinAction_shortSL2_weylSL2]
   simp only [polar_add_left, polar_sub_left, polar_smul_left, smul_eq_mul, HypFrame.polar_vec_vec,
     Bool.not_not, polar_z_vec, polar_z_self, polar_vec_z, Bool.eq_not_self, Bool.not_eq_self,
     ite_false, ite_true, and_self, and_false]
   have hτ : (τ : K) ≠ 0 := τ.ne_zero
-  match_scalars <;> (try field_simp) <;> simp <;> ring
+  match_scalars <;> field_simp <;> simp <;> ring
 
 @[simp]
 theorem spinAction_shortWeyl_z (i : Fin n) (s : Bool) :

@@ -33,30 +33,30 @@ theorem exists_abelian_normal_transitive (G : Subgroup (Equiv.Perm (Fin n)))
     ∃ A : Subgroup (Equiv.Perm (Fin n)), A ≤ G ∧ (A.subgroupOf G).Normal ∧ A ≠ ⊥ ∧
       (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ (∀ i j : Fin n, ∃ a ∈ A, a i = j) := by
   classical
-  have hex : ∃ n, derivedSeries S n = ⊥ := Group.IsSolvable.solvable
+  have hex : ∃ n, Subgroup.derivedSeries S n = ⊥ := Group.IsSolvable.solvable
   have hm0 : Nat.find hex ≠ 0 := by
     intro h0
     apply hS
-    have hbot : derivedSeries S 0 = ⊥ := by
+    have hbot : Subgroup.derivedSeries S 0 = ⊥ := by
       have := Nat.find_spec hex
       rwa [h0] at this
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
-    have h1 : (⟨x, hx⟩ : S) ∈ derivedSeries S 0 := Subgroup.mem_top _
+    have h1 : (⟨x, hx⟩ : S) ∈ Subgroup.derivedSeries S 0 := Subgroup.mem_top _
     rw [hbot, Subgroup.mem_bot] at h1
     exact congrArg Subtype.val h1
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_one_of_ne_zero hm0
-  have hkne : derivedSeries S k ≠ ⊥ := fun h =>
+  have hkne : Subgroup.derivedSeries S k ≠ ⊥ := fun h =>
     Nat.find_min hex (show k < Nat.find hex by omega) h
-  have hkbot : derivedSeries S (k + 1) = ⊥ := by
+  have hkbot : Subgroup.derivedSeries S (k + 1) = ⊥ := by
     rw [← hk]
     exact Nat.find_spec hex
-  have hcommS : ∀ x ∈ derivedSeries S k, ∀ y ∈ derivedSeries S k, x * y = y * x := by
+  have hcommS : ∀ x ∈ Subgroup.derivedSeries S k, ∀ y ∈ Subgroup.derivedSeries S k, x * y = y * x := by
     intro x hx y hy
     have hmem := Subgroup.commutator_mem_commutator hx hy
-    rw [← derivedSeries_succ, hkbot, Subgroup.mem_bot] at hmem
+    rw [← Subgroup.derivedSeries_succ, hkbot, Subgroup.mem_bot] at hmem
     exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  obtain ⟨D, hDdef⟩ : ∃ D : Subgroup G, D = (derivedSeries S k).map S.subtype := ⟨_, rfl⟩
+  obtain ⟨D, hDdef⟩ : ∃ D : Subgroup G, D = (Subgroup.derivedSeries S k).map S.subtype := ⟨_, rfl⟩
   have hDnormal : D.Normal := by
     rw [hDdef]
     infer_instance
@@ -79,7 +79,7 @@ theorem exists_abelian_normal_transitive (G : Subgroup (Equiv.Perm (Fin n)))
     rw [hφ]
     rfl
   obtain ⟨A, hAdef⟩ : ∃ A : Subgroup (Equiv.Perm (Fin n)),
-      A = (derivedSeries S k).map φ := ⟨_, rfl⟩
+      A = (Subgroup.derivedSeries S k).map φ := ⟨_, rfl⟩
   have hAle : A ≤ G := by
     intro a ha
     rw [hAdef] at ha
@@ -112,7 +112,7 @@ theorem exists_abelian_normal_transitive (G : Subgroup (Equiv.Perm (Fin n)))
     rw [← map_mul, ← map_mul, hcommS x hx y hy]
   · intro i j
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq D i j
-    have hgD : (g : G) ∈ (derivedSeries S k).map S.subtype := by
+    have hgD : (g : G) ∈ (Subgroup.derivedSeries S k).map S.subtype := by
       rw [← hDdef]
       exact g.2
     obtain ⟨x, hx, hxg⟩ := Subgroup.mem_map.mp hgD

@@ -32,8 +32,7 @@ theorem blk_one : blk (1 : Matrix (Fin 3) (Fin 3) K) 0 0 1 = 1 := by
 theorem blk_transpose (A B C D : Matrix (Fin 3) (Fin 3) K) :
     (blk A B C D)ᵀ = blk Aᵀ Cᵀ Bᵀ Dᵀ := by
   unfold blk blkE
-  rw [Matrix.coe_reindexAlgEquiv, Matrix.transpose_reindex,
-    Matrix.fromBlocks_transpose]
+  rw [Matrix.coe_reindexAlgEquiv, Matrix.transpose_reindex, Matrix.fromBlocks_transpose]
 
 theorem blk_map (g : K →+* K) (A B C D : Matrix (Fin 3) (Fin 3) K) :
     (blk A B C D).map g = blk (A.map g) (B.map g) (C.map g) (D.map g) := by
@@ -112,7 +111,7 @@ theorem Mh_val (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) :
 theorem lowBlk_map_bar (h : UnitaryFieldData p f K) (A : GL (Fin 3) K) :
     ((lowBlk h A).map h.bar)ᵀ = ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
   ext i j
-  simp [lowBlk, bar_bar_of]
+  simp only [lowBlk, Matrix.transpose_apply, Matrix.map_apply, bar_bar_of]
 
 theorem lowBlk_mul (h : UnitaryFieldData p f K) (A B : GL (Fin 3) K) :
     lowBlk h (A * B) = lowBlk h A * lowBlk h B := by

@@ -35,7 +35,7 @@ theorem jrep_apply (g : Sporadic.J4.J) (v : Fin 112 → ZMod 2) : jrep g v = jma
 
 theorem jrep_sub_one (g : Sporadic.J4.J) : jrep g - 1 = Matrix.mulVecLin (jmat g - 1) := by
   refine LinearMap.ext fun v => ?_
-  rw [LinearMap.sub_apply, Module.End.one_apply, jrep_apply, Matrix.mulVecLin_apply,
+  rw [LinearMap.sub_apply, one_apply_eq_self, jrep_apply, Matrix.mulVecLin_apply,
     Matrix.sub_mulVec, Matrix.one_mulVec]
 
 theorem jmat_eq_one_of_jrep {g : Sporadic.J4.J} (h : ∀ v, jrep g v = v) : g = 1 := by
@@ -171,11 +171,11 @@ theorem commute_z_of_normalized
   map_one' := by
     refine LinearMap.ext fun s => Subtype.ext ?_
     show ρ 1 s = s
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   map_mul' a b := by
     refine LinearMap.ext fun s => Subtype.ext ?_
     show ρ (a * b) s = ρ a (ρ b s)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem restrictRep_apply {H : Type*} [Group H] (ρ : H →* Module.End (ZMod 2)
     (Fin 112 → ZMod 2)) (S : Submodule (ZMod 2) (Fin 112 → ZMod 2))
@@ -215,7 +215,7 @@ theorem card_le_two_of_normalized
   have hmemS : ∀ v, v ∈ S ↔ v ∈ W ∧ ∀ d : D, jrep d v = v := by
     intro v
     simp only [S, Submodule.mem_inf, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hSQ : ∀ g : j4Q, ∀ s ∈ S, qrep g s ∈ S := by
     intro g s hs
     rw [hmemS] at hs ⊢
@@ -232,10 +232,10 @@ theorem card_le_two_of_normalized
     have hfix := hs.2 ⟨_, hd'⟩
     have hq : ∀ v, qrep g v = jrep g v := fun _ => rfl
     calc jrep d (qrep g s) = jrep ((d : Sporadic.J4.J) * g) s := by
-          rw [map_mul, Module.End.mul_apply, hq]
+          rw [map_mul, mul_apply_eq_comp, hq]
       _ = jrep (g * ((g : Sporadic.J4.J)⁻¹ * d * g)) s := by rw [e]
       _ = qrep g (jrep ((g : Sporadic.J4.J)⁻¹ * d * g) s) := by
-          rw [map_mul, Module.End.mul_apply, hq]
+          rw [map_mul, mul_apply_eq_comp, hq]
       _ = qrep g s := by rw [hfix]
   have hS0 : S ≠ ⊥ := by
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.2 hW0
@@ -261,7 +261,7 @@ theorem card_le_two_of_normalized
     have hU1 : ∀ u ∈ U, jrep d u = u := fun u hu => by
       have h1 := congrArg (fun A : (Module.End (ZMod 2) U)ˣ =>
         (((A : Module.End (ZMod 2) U) ⟨u, hu⟩ : U) : Fin 112 → ZMod 2)) hd
-      simp only [ψ, MonoidHom.coe_toHomUnits, Units.val_one, Module.End.one_apply] at h1
+      simp only [ψ, MonoidHom.coe_toHomUnits, Units.val_one, one_apply_eq_self] at h1
       rw [restrictRep_apply] at h1
       exact h1
     have hall : ∀ v, jrep d v = v := by

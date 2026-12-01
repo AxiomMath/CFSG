@@ -11,7 +11,7 @@ open Subgroup Module CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 private lemma cSide_conjLinEquiv_eq_one_iff_mem (hC : WeakHyp C Q) (x : C) :
     conjLinEquiv hQn x = 1 ↔ x ∈ Q := by
@@ -21,10 +21,10 @@ private lemma cSide_conjLinEquiv_eq_one_iff_mem (hC : WeakHyp C Q) (x : C) :
   intro hx
   refine mem_of_extraspecialConjOrth_eq_one (hQ := hE) (hQn := hQn) hC.centralizer_le ?_
   refine Subtype.ext ?_
-  show (extraspecialConjOrth hE hQn x : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-    Additive (Abelianization Q)) = 1
-  rw [show (extraspecialConjOrth hE hQn x : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-    Additive (Abelianization Q)) = conjLinEquiv hQn x from rfl, hx]
+  show (extraspecialConjOrth hE hQn x : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+    Additive (Group.Abelianization Q)) = 1
+  rw [show (extraspecialConjOrth hE hQn x : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+    Additive (Group.Abelianization Q)) = conjLinEquiv hQn x from rfl, hx]
 
 private lemma cSide_conjLinEquiv_comm_iff (hC : WeakHyp C Q) (x σ : C) :
     conjLinEquiv hQn x * conjLinEquiv hQn σ = conjLinEquiv hQn σ * conjLinEquiv hQn x ↔

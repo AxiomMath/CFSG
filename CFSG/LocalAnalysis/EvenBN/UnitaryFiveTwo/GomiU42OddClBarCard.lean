@@ -67,7 +67,7 @@ theorem u42_card_O_even {q m : ℕ} (hF : Nat.card F = q)
 
 theorem u42_card_Sp {q m : ℕ} (hF : Nat.card F = q) {B : LinearMap.BilinForm F W}
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hdim : finrank F W = 2 * m) :
-    Nat.card (TauCeti.BilinForm.isometryGroup B) = u42Sp q m := by
+    Nat.card (LinearMap.BilinForm.isometryGroup B) = u42Sp q m := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup m B hB hnd hdim, hF]
   rfl
 

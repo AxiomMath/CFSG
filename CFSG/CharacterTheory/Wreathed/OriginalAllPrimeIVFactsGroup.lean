@@ -206,14 +206,14 @@ theorem modelLayer_inf_modelC :
     · intro w hw
       obtain ⟨⟨v, hv, rfl⟩, hc⟩ := Subgroup.mem_inf.mp hw
       refine ⟨v, Subgroup.mem_inf.mpr ⟨hv, ?_⟩, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
       apply hinj
       rw [map_mul _ v, map_mul _ _ v]
       exact hc
     · rintro _ ⟨v, hv, rfl⟩
       obtain ⟨hv1, hv2⟩ := Subgroup.mem_inf.mp hv
       refine Subgroup.mem_inf.mpr ⟨⟨v, hv1, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hv2 ⊢
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hv2 ⊢
       rw [← map_mul, ← map_mul, hv2]
   rw [key, hMD, iota, ← Subgroup.map_map]
   rfl

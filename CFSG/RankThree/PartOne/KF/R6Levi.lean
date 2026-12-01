@@ -491,7 +491,7 @@ theorem torus6_conj_rootU6 (hσσ : ∀ x, σ (σ x) = x) {p : ℕ} {g : ↥(SU 
     fin_cases i <;> fin_cases j <;>
       simp [blk6, tr2, Matrix.transvection, dvec5, Matrix.mul_diagonal, Matrix.diagonal_mul,
         map_mul, map_inv₀, hσa, hσb]
-    all_goals field_simp
+    field_simp
   have : g * suBlock6 σ hσσ (tr2 c) * g⁻¹ =
       suBlock6 σ hσσ (tr2 ((a : K) * c * (b : K)⁻¹)) := by
     rw [h, mul_inv_cancel_right]

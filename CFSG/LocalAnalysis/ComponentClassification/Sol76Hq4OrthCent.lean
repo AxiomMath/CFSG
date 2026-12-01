@@ -134,7 +134,7 @@ theorem fourCommuting_of_sq_one [Fintype K] [DecidableEq K] [FiniteDimensional K
   have hact : ∀ k l, u k (x l) =
       ((if p k = l then -1 else 1) * (if i k = l then -1 else 1) : K) • x l := by
     intro k l
-    rw [hu, LinearEquiv.mul_apply, reflect_apply_frame hx, map_smul, reflect_apply_frame hx,
+    rw [hu, mul_apply_eq_comp, reflect_apply_frame hx, map_smul, reflect_apply_frame hx,
       smul_smul, mul_comm]
   refine ⟨u, fun k => ?_, fun k => ?_, fun k l => ?_, fun k => ?_, fun a ha hsc => ?_⟩
   · obtain ⟨t, ht0, htQ⟩ := hscale k
@@ -213,7 +213,7 @@ theorem fourCommuting_of_sq_neg_one [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
       ((if (Sum.inl k : Fin 3 ⊕ Fin 3) = m then -1 else 1) *
         (if (Sum.inr k : Fin 3 ⊕ Fin 3) = m then -1 else 1) : K) • F m := by
     intro k m
-    rw [hh, LinearEquiv.mul_apply, reflect_apply_frame hw, map_smul, reflect_apply_frame hw,
+    rw [hh, mul_apply_eq_comp, reflect_apply_frame hw, map_smul, reflect_apply_frame hw,
       smul_smul, mul_comm]
   have hhy : ∀ k, h k y = y := fun k => by
     have hr : polar Q (F (.inr k)) y = 0 := by rw [polar_comm]; exact hyw (.inr k)
@@ -254,7 +254,7 @@ theorem fourCommuting_of_sq_neg_one [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
     fun k => reflect_mul_reflect_mem_commutator h2 (hw.2 (.inl k) (.inr k) Sum.inl_ne_inr)
       (by change Q (w k) = Q (g (w k)); rw [map_of_mem hg]) (hw.1 (.inr k))
   have hgsc : g * g ∈ scalars K V := mem_scalars.mpr ⟨-1, fun v => by
-    rw [LinearEquiv.mul_apply, hg2, neg_one_smul]⟩
+    rw [mul_apply_eq_comp, hg2, neg_one_smul]⟩
   refine ⟨Fin.snoc h g, fun k => ?_, fun k => ?_, fun k l => ?_, fun k => ?_, fun a ha hsc => ?_⟩
   · induction k using Fin.lastCases with
     | last => rw [Fin.snoc_last]; exact hgΩ
@@ -325,7 +325,7 @@ theorem fourCommuting_of_sq_neg_one [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
     ·
       rw [h3, pow_one] at hc0
       have h' := hc0 (w 0)
-      rw [LinearEquiv.mul_apply] at h'
+      rw [mul_apply_eq_comp] at h'
       change H (F (.inr 0)) = c0 • F (.inl 0) at h'
       rw [hHF] at h'
       set e := (∏ k : Fin 3, ((if (Sum.inl k : Fin 3 ⊕ Fin 3) = Sum.inr 0 then -1 else 1) *

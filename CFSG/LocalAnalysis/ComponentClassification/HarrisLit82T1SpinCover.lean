@@ -76,7 +76,7 @@ theorem map_centralizer_singleton_mulEquiv (t : A) :
   ext x
   obtain ⟨y, rfl⟩ := e.surjective x
   rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff, ← map_mul, ← map_mul, e.injective.eq_iff]
+    mem_centralizer_singleton_iff, commute_map_iff e.injective]
 
 theorem mem_center_mulEquiv_iff (x : A) : e x ∈ center B ↔ x ∈ center A := by
   rw [mem_center_iff, mem_center_iff]

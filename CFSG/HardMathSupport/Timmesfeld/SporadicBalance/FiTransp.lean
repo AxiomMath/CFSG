@@ -116,7 +116,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_separated [Finite G] {E : Set G} (hE2 : ∀ e 
     rw [h3] at hdvd
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop hdvd
   have hmemC : ∀ g : G, g ∈ C ↔ g * s = s * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   set D₀ : Set G := {d | d ∈ E ∧ d * s = s * d} with hD₀
   have hcomm := commute_of_separated hE2 hE3 hN (D₀ := D₀) (fun d hd => hd.1)
     (fun d hd n hn => GLAPPrimeCoreOf_conj_mem d ((hmemC d).2 hd.2) n hn)

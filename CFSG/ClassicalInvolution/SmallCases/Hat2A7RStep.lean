@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RLeaf
 public import CFSG.ClassicalInvolution.Uniform.UInduction
 public import Certificates.Data.ExceptionalSL3
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -45,7 +46,7 @@ theorem citBelowAllT_three_of_inductive (h1 : Q3.CIT3Inductive) (hU : ∀ f, CIT
     exact (citBelowT_iff_citBelowU (p := 3) (f := e) (by norm_num) hq n).mpr
       (fun Y _ _ _ Λ hΛ => hU e (by norm_num) hq Y Λ hΛ)
 
-theorem citBelowAllT_five_of_inductiveU [Fact (Nat.Prime 5)] (hU : ∀ f, CITInductiveU 5 f)
+theorem citBelowAllT_five_of_inductiveU (hU : ∀ f, CITInductiveU 5 f)
     (n : ℕ) : CITBelowAllT 5 n := by
   intro e he
   have hq : 5 ≤ 5 ^ e := by
@@ -55,7 +56,7 @@ theorem citBelowAllT_five_of_inductiveU [Fact (Nat.Prime 5)] (hU : ∀ f, CITInd
   exact (citBelowT_iff_citBelowU (p := 5) (f := e) (by norm_num) hq n).mpr
     (fun Y _ _ _ Λ hΛ => hU e (by norm_num) hq Y Λ hΛ)
 
-theorem a7ThmI_of_stepJ_of_inductive [Fact (Nat.Prime 5)] (hJ : A7StepJ) (h3 : Q3.CIT3Inductive)
+theorem a7ThmI_of_stepJ_of_inductive (hJ : A7StepJ) (h3 : Q3.CIT3Inductive)
     (hU3 : ∀ f, CITInductiveU 3 f) (hU5 : ∀ f, CITInductiveU 5 f) : A7ThmI :=
   a7ThmI_of_stepJ hJ fun n =>
     ⟨citBelowAllT_three_of_inductive h3 hU3 n, citBelowAllT_five_of_inductiveU hU5 n⟩

@@ -71,11 +71,11 @@ theorem u42_alt_abstract {p f : ℕ} {E : Type} [Field E] (h : UnitaryFieldData 
   have hgl' : ∀ j, gl' (bV j) = ((b : E) * u42Sgn E j)⁻¹ • bV j := fun j => bV.constr_basis E _ j
   have hinv1 : gl * gl' = 1 := by
     refine bV.ext fun j => ?_
-    rw [Module.End.mul_apply, hgl', map_smul, hgl, smul_smul, inv_mul_cancel₀ (hc0 j), one_smul]
+    rw [mul_apply_eq_comp, hgl', map_smul, hgl, smul_smul, inv_mul_cancel₀ (hc0 j), one_smul]
     rfl
   have hinv2 : gl' * gl = 1 := by
     refine bV.ext fun j => ?_
-    rw [Module.End.mul_apply, hgl, map_smul, hgl', smul_smul, mul_inv_cancel₀ (hc0 j), one_smul]
+    rw [mul_apply_eq_comp, hgl, map_smul, hgl', smul_smul, mul_inv_cancel₀ (hc0 j), one_smul]
     rfl
   let g : LinearMap.GeneralLinearGroup E V := ⟨gl, gl', hinv1, hinv2⟩
   have hgcoe : ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) = gl := rfl

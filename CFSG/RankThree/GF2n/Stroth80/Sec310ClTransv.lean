@@ -47,7 +47,7 @@ theorem eq_symp_of_transvection_point (hbr : McLBridge K V F) (hnd : F.Nondegene
         have := hgI (g⁻¹ w) y
         rw [hgw] at this
         exact this.symm
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hh (g⁻¹ w), map_add, map_smul, hgw, hF]
   have hXH : X ≤ H := by
     rw [hXdef]

@@ -245,7 +245,7 @@ theorem eq_zero_of_fixed_of_sq_ne_one (h2 : finrank (ZMod 2) V = 2) {r : V ≃�
   have hfix : ∀ y ∈ Submodule.span (ZMod 2) ({w, w'} : Set V), (r * r) y = y := by
     intro y hy
     obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hy
-    simp only [LinearEquiv.mul_apply, map_add, map_smul, hw, hrw']
+    simp only [mul_apply_eq_comp, map_add, map_smul, hw, hrw']
   exact hfix u (hspan ▸ Submodule.mem_top)
 
 end Span
@@ -264,8 +264,8 @@ theorem exists_sub_W₀ {w : H.xsub.Qt} (hw : w ∈ H.xsub.clSub Q₀) :
     obtain ⟨a, ha, hne⟩ := H.ρx_sq_W₀
     refine ⟨⟨H.xsub.cl a, H.xsub.cl_mem_clSub ha (H.Q₀_le ha)⟩, fun h => hne ?_⟩
     have h1 := congrArg Subtype.val h
-    rw [LinearEquiv.mul_apply, coe_resLE, coe_resLE] at h1
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, coe_resLE, coe_resLE] at h1
+    rw [pow_two, mul_apply_eq_comp]
     exact h1
   have hfix : fixSpace (resLE _ hst) = ⊥ := by
     refine eq_bot_iff.mpr fun v hv => ?_

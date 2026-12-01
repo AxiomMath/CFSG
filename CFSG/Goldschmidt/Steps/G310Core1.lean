@@ -310,7 +310,7 @@ theorem le_h0
     rw [hm, hn]
     exact Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
   have hdec := le_commutator_sup_inf_centralizer hAP hcop
-    (by have := hPp.isNilpotent; exact IsNilpotent.to_isSolvable)
+    (by have := hPp.isNilpotent; exact Group.IsNilpotent.to_isSolvable)
   have hWK : ⁅P, A⁆ ≤ K := by
     rw [Subgroup.commutator_le]
     intro x _ a ha

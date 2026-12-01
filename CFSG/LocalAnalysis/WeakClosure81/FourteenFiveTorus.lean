@@ -33,7 +33,7 @@ theorem exists_torusData (h : Hyp65 n M V₀ V g) [((KOf M V g).subgroupOf (LOf 
   have hm : E3.mQuot V (conjSubgroup M g) = k := by
     unfold E3.mQuot
     rw [← h.card_imgK, hk]
-    exact padicValNat.prime_pow k
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hcardm : Nat.card (imgK M V g V) = 2 ^ E3.mQuot V (conjSubgroup M g) := by
     rw [hm]
     exact hk

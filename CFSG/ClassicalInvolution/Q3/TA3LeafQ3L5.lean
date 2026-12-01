@@ -32,8 +32,8 @@ theorem TightDatum.good_of_u₁ (hD : TightDatum R S t) {N : Subgroup Y} [N.Norm
     have h2 : φ A ∈ Subgroup.centralizer (H₁ : Set SL(2 + 3, ZMod 3)) := hA.2
     have hN' : (ι.comp φ) A ∈ N := hιN ▸ ⟨φ A, rfl⟩
     have ht' : (ι.comp φ) A ∈ Subgroup.centralizer {t} := by
-      rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← hιu, ← map_mul,
-        ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp h1]
+      rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← hιu]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp h1).map ι
     have hH' : (ι.comp φ) A ∈ Subgroup.centralizer (H₁.map ι : Set Y) := by
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨h, hh, rfl⟩

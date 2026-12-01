@@ -152,7 +152,7 @@ theorem ip_f3 (hIVK : IVKA7Facts) (hT : IsSylow2In T (Cx x))
     apply eK.injective
     apply Subtype.ext
     rw [map_pow, map_one, Subgroup.coe_pow, hk, hmY3]
-    try rfl
+    rfl
   have hconjk : ∀ y : ↥Kb, ((eK (k * y * k⁻¹) : A₇) : S₇) = mY * (eK y : S₇) * mY⁻¹ := by
     intro y
     rw [map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hk]

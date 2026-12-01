@@ -19,11 +19,11 @@ private theorem zuo_conj_involution {g : U ≃ₗ[ZMod p] U} (hg : g * g = 1)
     (h' : (φ ∘ₗ (g : U →ₗ[ZMod p] U)) (g u) = 2) :
     g * Module.reflection h * g = Module.reflection h' := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Module.reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_apply,
     Module.reflection_apply, LinearMap.comp_apply]
   have hgg : g (g x) = x := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e x) hg
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hsub : g (g x - φ (g x) • u) = g (g x) - g (φ (g x) • u) :=
     AddEquiv.map_sub g.toAddEquiv (g x) (φ (g x) • u)
   rw [hsub, hgg, LinearEquiv.map_smul]

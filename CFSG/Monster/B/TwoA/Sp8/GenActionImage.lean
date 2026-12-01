@@ -60,7 +60,7 @@ theorem b0_isAlt : b0.IsAlt := fun v => by
   rw [b0, Matrix.toBilin'_apply]
   exact altCheck v
 
-theorem natCard_Sp : Nat.card (TauCeti.BilinForm.isometryGroup b0) =
+theorem natCard_Sp : Nat.card (LinearMap.BilinForm.isometryGroup b0) =
     47377612800 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 4 b0 b0_isAlt
     b0_nondegenerate finrank_V8, Nat.card_zmod]
@@ -70,13 +70,13 @@ theorem aEquiv_e0 :
     (aEquiv (Multiplicative.ofAdd e0) : Dfull) = xhat := aEquiv_single 0
 
 theorem closure_xGenL_le_Sp :
-    Subgroup.closure (Set.range xGenL) ≤ TauCeti.BilinForm.isometryGroup b0 := by
+    Subgroup.closure (Set.range xGenL) ≤ LinearMap.BilinForm.isometryGroup b0 := by
   rw [Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
   exact xGenL_mem_isometryGroup k
 
 theorem orbit_Sp_e0 :
-    MulAction.orbit (TauCeti.BilinForm.isometryGroup b0) e0 = {v : V8 | v ≠ 0} := by
+    MulAction.orbit (LinearMap.BilinForm.isometryGroup b0) e0 = {v : V8 | v ≠ 0} := by
   ext v
   constructor
   · rintro ⟨g, rfl⟩
@@ -89,9 +89,9 @@ theorem orbit_Sp_e0 :
 
 theorem natCard_SpX :
     Nat.card SpX = 185794560 := by
-  have hi := MulAction.index_stabilizer (TauCeti.BilinForm.isometryGroup b0) e0
-  have hc := (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup b0) e0).card_mul_index
-  have hi' : (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup b0) e0).index = 255 :=
+  have hi := MulAction.index_stabilizer (LinearMap.BilinForm.isometryGroup b0) e0
+  have hc := (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup b0) e0).card_mul_index
+  have hi' : (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup b0) e0).index = 255 :=
     hi.trans ((congrArg Set.ncard orbit_Sp_e0).trans ncard_nonzero)
   refine (congrArg (fun H : Subgroup (V8 ≃ₗ[ZMod 2] V8) => Nat.card H) SpX_eq_map).trans ?_
   refine (Subgroup.card_map_of_injective (Subgroup.subtype_injective _)).trans ?_
@@ -101,7 +101,7 @@ theorem H1_le_Xgrp :
     H1 ≤ Xgrp := fun _ h => Subgroup.subset_closure (Set.mem_insert_of_mem _ h)
 
 theorem conjImage_X_le_Sp :
-    (Xgrp.subgroupOf NA8).map conjHom ≤ TauCeti.BilinForm.isometryGroup b0 :=
+    (Xgrp.subgroupOf NA8).map conjHom ≤ LinearMap.BilinForm.isometryGroup b0 :=
   conjImage_X_le
 
 theorem conjHom_e0_of_mem_Jhat
@@ -132,7 +132,7 @@ theorem piH1_surjective :
   exact ⟨⟨j, hH⟩, Subtype.ext hj⟩
 
 @[expose] def sigH1 :
-    H1 →* TauCeti.BilinForm.isometryGroup bZ := resZ.comp piH1
+    H1 →* LinearMap.BilinForm.isometryGroup bZ := resZ.comp piH1
 
 theorem sigH1_surjective :
     Function.Surjective sigH1 :=

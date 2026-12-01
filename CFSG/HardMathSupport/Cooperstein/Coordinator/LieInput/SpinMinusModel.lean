@@ -5,7 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SUModel
 public import CFSG.RankThree.PartOne.CTP.SU4EvenBridge
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
-import all TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD
+import all TauCeti.GroupTheory.SpecificGroups.CFSG.TypeD.Basic
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 import all TauCeti.Algebra.CharP.Frobenius.Fixed
 public import CFSG.Adapters.ClassicalCatalogReverse

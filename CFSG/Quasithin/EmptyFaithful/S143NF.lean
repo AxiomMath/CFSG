@@ -72,7 +72,7 @@ theorem eq_bot_or_eq_of_order_five {A B : Subgroup G} {y : G} (hA : Nat.card A =
     rw [h5, h1]
     simp
   have : Fintype ↥B := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 5) (n := 1) (by simpa using hf5)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 5) (n := 1) (by rw [pow_one]; exact hf5)
   have hfixcard : Fintype.card (Function.fixedPoints f) = 1 := by
     rw [Fintype.card_eq_one_iff]
     refine ⟨⟨1, by

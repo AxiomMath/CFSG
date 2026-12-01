@@ -82,7 +82,7 @@ end General
 
 section Finite
 
-variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} [Fact (Nat.Prime 2)]
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
 
 theorem rootGroup_mul_comm_of_maxHeight (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
     {γ₀ : Fin (rootDatum hF n).rank → ℤ} (hγ₀ : γ₀ ∈ (rootDatum hF n).roots)

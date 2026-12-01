@@ -118,7 +118,7 @@ theorem caseB' (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t g) (hone : T
     have e2 : z * (n⁻¹ * x * n) = n⁻¹ * (t * x) * n := by
       rw [← hnz]
       group
-    rw [e1, e2, hx']
+    rw [commute_iff_eq, e1, e2, hx']
   have htZ : t ∈ zStar H := by
     have := zStar_map_of_mem (MulAut.conj n) (h.choice.z_star_one hone)
     rw [MulAut.conj_apply, hnz] at this

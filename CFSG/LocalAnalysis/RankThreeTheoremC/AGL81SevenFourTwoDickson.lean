@@ -115,18 +115,18 @@ theorem exists_perfect_map_eq [Fact p.Prime] (hp5 : 5 ≤ p) {N : Type*} [Group 
   have hperf : Group.IsPerfect f.range := by
     rw [hrange]
     exact CFSG.RankThree.PartOne.LA126.isPerfect_statedSL_two hp5
-  have hder : derivedSeries f.range n = ⊤ :=
+  have hder : Subgroup.derivedSeries f.range n = ⊤ :=
     CFSG.RankThree.PartOne.S13K.derivedSeries_eq_top_of_isPerfect hperf n
-  have hmap : (derivedSeries I n).map f = StatedSL 2 (ZMod p) := by
-    have h1 := map_derivedSeries_eq (f := f.rangeRestrict) f.rangeRestrict_surjective n
+  have hmap : (Subgroup.derivedSeries I n).map f = StatedSL 2 (ZMod p) := by
+    have h1 := Subgroup.map_derivedSeries_eq (f := f.rangeRestrict) f.rangeRestrict_surjective n
     rw [hder] at h1
-    have h2 : ((derivedSeries I n).map f.rangeRestrict).map f.range.subtype = f.range := by
+    have h2 : ((Subgroup.derivedSeries I n).map f.rangeRestrict).map f.range.subtype = f.range := by
       rw [h1, Subgroup.map_top, Subgroup.range_subtype]
     rw [Subgroup.map_map, MonoidHom.subtype_comp_rangeRestrict] at h2
     rw [h2, hrange]
-  refine ⟨(derivedSeries I n).map I.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
-  · have : ((derivedSeries I n).map I.subtype) =
-        (I.subtype.comp (derivedSeries I n).subtype).range := by
+  refine ⟨(Subgroup.derivedSeries I n).map I.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
+  · have : ((Subgroup.derivedSeries I n).map I.subtype) =
+        (I.subtype.comp (Subgroup.derivedSeries I n).subtype).range := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [this]
     exact Group.IsPerfect.range _

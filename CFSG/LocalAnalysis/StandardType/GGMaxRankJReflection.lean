@@ -1479,7 +1479,7 @@ theorem range_le_ggAutomizer_of_simple_mem {G : Type} [Group G] {A J : Subgroup 
     ρ.range ≤ ggAutomizer J A := by
   have hgen : Subgroup.closure (Set.range ((CoxeterMatrix.A 8).simple)) = ⊤ := by
     rw [← CoxeterMatrix.toCoxeterSystem_simple]
-    exact (CoxeterMatrix.A 8).toCoxeterSystem.subgroup_closure_range_simple
+    exact (CoxeterMatrix.A 8).toCoxeterSystem.subgroupClosure_range_simple
   have hrange : ρ.range = Subgroup.closure (Set.range fun i : Fin 8 =>
       ρ (eW ((CoxeterMatrix.A 8).simple i))) := by
     have hcomp : (ρ.comp eW.toMonoidHom).range = ρ.range := by

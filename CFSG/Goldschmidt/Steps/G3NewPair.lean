@@ -84,7 +84,7 @@ theorem suzukiCoverDerived_inverse_action (hm : 0 < m) (x : Kˣ) (c : K) :
 
 theorem suzukiCoverMixedInvariant_eq_zero (hm : 2 ≤ m)
     (b : Additive (commutator (suzukiCoverRoot m)) →+
-      Additive (Abelianization (suzukiCoverRoot m)) →+ ZMod 2)
+      Additive (Group.Abelianization (suzukiCoverRoot m)) →+ ZMod 2)
     (hb : CoverMixedInvariant (suzukiCoverRoot m) (suzukiCoverTorus m)
       (suzukiCoverTorus_le_normalizer m) b) : b = 0 := by
   have hm0 : 0 < m := by omega
@@ -124,7 +124,7 @@ theorem suzukiCover_kernel_eq_bot {E : Type*} [Group E] [Finite E] [Group.IsPerf
   let Q : Sylow 2 (SuzukiMatrixGroup m) := suzukiCoverSylow m hm0
   let : IsElementaryAbelian 2 (commutator (Q : Subgroup (SuzukiMatrixGroup m))) :=
     (suzukiCoverRoot_layers_elementary m hm0).1
-  let : IsElementaryAbelian 2 (Abelianization (Q : Subgroup (SuzukiMatrixGroup m))) :=
+  let : IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup (SuzukiMatrixGroup m))) :=
     (suzukiCoverRoot_layers_elementary m hm0).2
   exact central_two_cover_bilinear_Sylow_obstruction η hη hc hp Q
     (suzukiCoverRoot_structure m hm0).2.2.1.le (suzukiCoverTorus m)

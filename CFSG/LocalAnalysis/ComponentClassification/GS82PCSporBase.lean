@@ -73,6 +73,8 @@ theorem ne_bot (h : Setting Y β T) : T ≠ ⊥ := by
     rw [mem_bot] at ha hb
     subst ha hb
     rfl
+  have : Subsingleton (↥(⊥ : Subgroup Y) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup Y)) :=
+    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (pPrimeCore 2 ↥(⊥ : Subgroup Y)))
   exact Subgroup.eq_bot_of_subsingleton _
 
 theorem eq_top_of_eq_one [Finite Y] (h : Setting Y β T) (hβ : β = 1) : T = ⊤ := by

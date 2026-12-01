@@ -85,7 +85,7 @@ private theorem not_isCyclic_inf_centralizer_of_sylowNoncyclic {G : Type} [Group
         have : f (qq * Subgroup.inclusion ι x) = f (Subgroup.inclusion ι x * qq) := by
           congr 1
           exact Subtype.ext hx.symm
-        simpa using this.symm)
+        exact this.symm)
   have hg : Function.Surjective g := by
     rintro ⟨s, hsS, hsC⟩
     obtain ⟨x, rfl⟩ := (hSf s).1 hsS

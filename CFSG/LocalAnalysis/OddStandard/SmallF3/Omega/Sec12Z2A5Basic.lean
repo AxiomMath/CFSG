@@ -64,7 +64,7 @@ theorem z2a5_cent_le_norm (_h : Z2A5Hyp Y τ) :
 private theorem z2a5_tau_not_mem_range (h : Z2A5Hyp Y τ)
     (e : ↥(centralizer ({τ} : Set Y)) ≃* Multiplicative (ZMod 2) × ↥(alternatingGroup (Fin 5))) :
     τ ∉ (embA e).range := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rintro ⟨a, ha⟩
   apply zz_fst_ne sec128_A5_noncomm (z2a5_ne_one h) e
   have h1 : e.symm (1, a) = zz τ := Subtype.ext ha
@@ -74,7 +74,7 @@ private theorem z2a5_cases_range (h : Z2A5Hyp Y τ)
     (e : ↥(centralizer ({τ} : Set Y)) ≃* Multiplicative (ZMod 2) × ↥(alternatingGroup (Fin 5)))
     {d : Y} (hd : d ∈ centralizer ({τ} : Set Y)) :
     d ∈ (embA e).range ∨ ∃ x ∈ (embA e).range, d = τ * x := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases mem_range_or_mul sec128_A5_noncomm (z2a5_ne_one h) e hd with h1 | h1
   · exact Or.inl h1
   · refine Or.inr ⟨d * τ, h1, ?_⟩
@@ -104,7 +104,7 @@ theorem z2a5_tau_not_mem (h : Z2A5Hyp Y τ) : τ ∉ oTwoRes (centralizer ({τ} 
 theorem z2a5_cent_cent (h : Z2A5Hyp Y τ) {d : Y} (hd : d ∈ centralizer ({τ} : Set Y))
     (hdX : ∀ x ∈ oTwoRes (centralizer ({τ} : Set Y)), d * x = x * d) : d = 1 ∨ d = τ := by
   obtain ⟨e⟩ := h.2.1
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rw [z2a5_oTwoRes_eq h e] at hdX
   have hz1 := zz_snd sec128_A5_noncomm e
   have hz2 := zz_fst_ne sec128_A5_noncomm (z2a5_ne_one h) e

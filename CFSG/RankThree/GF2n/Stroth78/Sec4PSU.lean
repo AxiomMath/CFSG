@@ -54,8 +54,8 @@ theorem stroth78_44 (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
     have heq : ⁅⁅threeResidualJoin d₀, threeResidualJoin d₀⁆,
         ⁅threeResidualJoin d₀, threeResidualJoin d₀⁆⁆ =
-        (derivedSeries ↥(threeResidualJoin d₀) 2).map (threeResidualJoin d₀).subtype := by
-      rw [show derivedSeries ↥(threeResidualJoin d₀) 2 =
+        (Subgroup.derivedSeries ↥(threeResidualJoin d₀) 2).map (threeResidualJoin d₀).subtype := by
+      rw [show Subgroup.derivedSeries ↥(threeResidualJoin d₀) 2 =
           ⁅⁅(⊤ : Subgroup ↥(threeResidualJoin d₀)), ⊤⁆, ⁅⊤, ⊤⁆⁆ from rfl,
         Subgroup.map_commutator, Subgroup.map_commutator, htop]
     intro j hj

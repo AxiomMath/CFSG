@@ -137,7 +137,7 @@ private theorem perfect_sl2_zmod_five :
     ⁅(⊤ : Subgroup SL(2, ZMod 5)), (⊤ : Subgroup SL(2, ZMod 5))⁆
   have hup : ∀ t : ZMod 5, unip t ∈ C := unip_mem_commutator_zmod_five
   have hlow : lowT (1 : ZMod 5) ∈ C := by
-    have h := Subgroup.Normal.conj_mem (inferInstance : C.Normal) _ (hup (-1))
+    have h := Subgroup.Normal.conj_mem (H := C) (unip (-1)) (hup (-1))
       (wc (1 : ZMod 5) one_ne_zero)
     rw [wc_conj_unip] at h
     have e : lowT (1 : ZMod 5) = lowT (-((1 : ZMod 5) ^ 2 * -1)) := by congr 1

@@ -80,8 +80,11 @@ theorem padicValNat_isL2_sq {X Y : Type} [Group X] [Group Y] {q : ℕ} (hq : Odd
   have hodd : ¬ 2 ∣ (2 * m + 1) * (2 * (m * (m + 1)) + 1) := by
     rw [← even_iff_two_dvd, Nat.not_even_iff_odd]
     exact Odd.mul ⟨m, rfl⟩ ⟨m * (m + 1), rfl⟩
-  rw [hcX, hcY, hid, padicValNat.mul (by positivity) (by positivity),
-    padicValNat.mul (by norm_num) hY0, padicValNat.eq_zero_of_not_dvd hodd, padicValNat_self]
+  rw [hcX, hcY, hid]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (by positivity) (by positivity),
+    Nat.multiplicity_mul (by norm_num) hY0, multiplicity_eq_zero_of_not_dvd hodd,
+    Nat.Prime.multiplicity_self]
   omega
 
 theorem eq_five_of_isL2_dvd_sixty {Y : Type} [Group Y] {q : ℕ} (hq : Odd q) (hq3 : 3 < q)
@@ -102,9 +105,9 @@ theorem padicValNat_isL2_five {Y : Type} [Group Y] (hY : IVK.IsL2 Y (fun r => r 
     padicValNat 2 (Nat.card Y) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hc := card_isL2 (by decide : Odd 5) hY
-  rw [hc, show 5 * (5 ^ 2 - 1) / 2 = 2 ^ 2 * 15 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [hc, show 5 * (5 ^ 2 - 1) / 2 = 2 ^ 2 * 15 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem padicValNat_alternating_seven :
     padicValNat 2 (Nat.card (alternatingGroup (Fin 7))) = 3 := by
@@ -112,7 +115,7 @@ theorem padicValNat_alternating_seven :
   have h7 : Nat.card (alternatingGroup (Fin 7)) = 2 ^ 3 * 315 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
-  rw [h7, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h7, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 end CFSG.GH74.GLS.Stage2.Local.P27.QId

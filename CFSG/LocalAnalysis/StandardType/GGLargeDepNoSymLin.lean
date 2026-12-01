@@ -64,7 +64,7 @@ private lemma l04fLN_map_move {p : ℕ} [Fact p.Prime] {V : Type}
   congr 1
   have hw : s (q w) = q (s w) := by
     have h' : (s * q) w = (q * s) w := by rw [h]
-    simpa [LinearEquiv.mul_apply] using h'
+    simpa [mul_apply_eq_comp] using h'
   exact hw.symm
 
 private lemma l04fLN_coeff_zero_of_succ {p m : ℕ} [Fact p.Prime] {W : Type}
@@ -174,7 +174,7 @@ theorem ggLargeDep_noSym_aug_lin {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W :
         have hlam2 : lam ^ 2 = 1 := by
           have hss : s (s (u i)) = u i := by
             have h := congrArg (fun f : W ≃ₗ[ZMod p] W => f (u i)) hs.1
-            simpa [LinearEquiv.mul_apply] using h
+            simpa [mul_apply_eq_comp] using h
           have h1 : (lam * lam) • u i = u i := by
             calc (lam * lam) • u i = lam • (lam • u i) := by rw [mul_smul]
               _ = lam • s (u i) := by rw [← hlam]
@@ -221,7 +221,7 @@ theorem ggLargeDep_noSym_aug_lin {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W :
               simpa [add_comm] using h
             have hcomm_w : s (q i w) = q i (s w) := by
               have h := congrArg (fun f : W ≃ₗ[ZMod p] W => f w) (hcomm i hi)
-              simpa [LinearEquiv.mul_apply] using h
+              simpa [mul_apply_eq_comp] using h
             have hL : s (q i w) = w + (cc + a i w) • u i := by
               rw [hq i w, map_sub, map_smul, hsui, hsw_eq]
               module
@@ -253,12 +253,12 @@ theorem ggLargeDep_noSym_aug_lin {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W :
           hord (Fin.last n) (by simp [Fin.last])
         set g : W ≃ₗ[ZMod p] W := s * q (Fin.last n) with hgdef
         have hguj : g (u (Fin.last n)) = -u (Fin.last n) := by
-          rw [hgdef, LinearEquiv.mul_apply, hqi (Fin.last n), map_neg, hsfix]
+          rw [hgdef, mul_apply_eq_comp, hqi (Fin.last n), map_neg, hsfix]
         have hg2 : (g ^ 2) (u (Fin.last n)) = u (Fin.last n) := by
-          rw [show (2 : ℕ) = 1 + 1 by norm_num, pow_add, pow_one, LinearEquiv.mul_apply,
+          rw [show (2 : ℕ) = 1 + 1 by norm_num, pow_add, pow_one, mul_apply_eq_comp,
             hguj, map_neg, hguj, neg_neg]
         have hg3 : (g ^ 3) (u (Fin.last n)) = -u (Fin.last n) := by
-          rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_add, pow_one, LinearEquiv.mul_apply,
+          rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_add, pow_one, mul_apply_eq_comp,
             hguj, map_neg, hg2]
         have hg3one : g ^ 3 = 1 := by
           have h := pow_orderOf_eq_one g

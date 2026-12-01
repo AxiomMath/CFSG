@@ -116,7 +116,7 @@ theorem one_add_entriesOp_srVec
     (i : Fin 56) : (1 + entriesOp ReeTag.G2.tag K E) (srVec K i) =
       vecOf ReeTag.G2.tag K (srOrbit.getD (σ.getD i 0) []) := by
   simp only [srActCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at hE
-  rw [srVec, LinearMap.add_apply, Module.End.one_apply, entriesOp_vecOf E srOrbit_valid,
+  rw [srVec, LinearMap.add_apply, one_apply_eq_self, entriesOp_vecOf E srOrbit_valid,
     ← vecOf_append, ← vecOf_normModVec (three_eq_zero_K K), hE i i.2]
 
 theorem constP_constProd (n : ℕ) :
@@ -148,13 +148,13 @@ variable (K : Type) [Field K] [CharP K ReeTag.G2.prime]
   mul_mem' := by
     intro p q hp hq i
     change (p.1 * q.1 : ModGL ReeTag.G2.tag K).val (srVec K i) = srVec K ((p.2 * q.2) i)
-    rw [Units.val_mul, Module.End.mul_apply, hq, hp, Perm.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp, hq, hp, Perm.mul_apply]
   inv_mem' := by
     intro p hp i
     change (p.1⁻¹ : ModGL ReeTag.G2.tag K).val (srVec K i) = srVec K (p.2⁻¹ i)
     have h := hp (p.2⁻¹ i)
     rw [← Perm.mul_apply, mul_inv_cancel, Perm.one_apply] at h
-    rw [← h, ← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [← h, ← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 @[expose] def srFst : srGraph K →* ModGL ReeTag.G2.tag K :=
   (MonoidHom.fst _ _).comp (srGraph K).subtype

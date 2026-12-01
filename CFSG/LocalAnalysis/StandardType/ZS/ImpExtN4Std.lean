@@ -92,7 +92,7 @@ private def zsnc_trivialModulo (W : Submodule (ZMod p) U) : Subgroup (U ≃ₗ[Z
     have h1 : a (b v) - b v ∈ W := ha (b v)
     have h2 : b v - v ∈ W := hb v
     have h3 : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [h3]; exact W.add_mem h1 h2
   one_mem' := by intro v; simp
   inv_mem' := by
@@ -188,7 +188,7 @@ private theorem zsnc_false_of_normalForm (hp : p ≠ 2)
   have hsi : ∀ i : Fin 3, (d (τ (σ i)) : ZMod p) • e (τ (σ i)) =
       (if (i.castSucc : Fin 4) = 2 then (-1 : ZMod p) else 1) • e (σ i) := by
     intro i
-    rw [← hRact i, haeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+    rw [← hRact i, haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
   have hidx : ∀ i : Fin 3, τ (σ i) = σ i := fun i =>
     zsnc_smul_index_eq e (d (τ (σ i))).ne_zero (hsi i)
   have hdval : ∀ i : Fin 3, d (σ i) =
@@ -395,7 +395,7 @@ private theorem zsnc_centralizerSpace_closure_eq (S : ImpExtStd G H d e j₀ j�
           · exact hrv
           · exact hv y hyH
       | one => rfl
-      | mul a b ha hb iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+      | mul a b ha hb iha ihb => rw [mul_apply_eq_comp, ihb, iha]
       | inv a ha iha =>
           calc a⁻¹ v = a⁻¹ (a v) := by rw [iha]
             _ = v := LinearEquiv.symm_apply_apply a v

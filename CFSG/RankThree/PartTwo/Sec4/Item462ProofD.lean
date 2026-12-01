@@ -190,7 +190,7 @@ theorem nonempty_mulEquiv_of_le_prod {X : Type*} [Group X] {H K : Subgroup X} {C
   have hfst : ∀ k : K, (f (ι k)).1 = 1 := by
     intro k
     have hker : commutator K ≤ ((MonoidHom.fst C S).comp (f.toMonoidHom.comp ι)).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [@Group.IsPerfect.commutator_eq_top _ _ hKp] at hker
     exact hker (Subgroup.mem_top k)
   have hinj : Function.Injective ψ := by

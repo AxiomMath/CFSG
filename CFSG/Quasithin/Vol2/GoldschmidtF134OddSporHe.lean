@@ -24,7 +24,8 @@ theorem noPowerOvergroup_he :
     show 3 ∣ Nat.card NativeSporadic.He
     rw [CFSG.Sporadic.He.card_He]
     norm_num
-  · rcases He.he_overgroups ⟨e⟩ hT hTY with h | ⟨m, hm, hcard, -, -⟩
+  · rcases He.he_overgroups (inferInstance : He.HeOverFacts) ⟨e⟩ hT hTY with
+      h | ⟨m, hm, hcard, -, -⟩
     · exact Or.inl h
     · right
       have hrows : ∀ m ∈ He.heMems, m.order = 2 ^ 10 ∨ 3 ∣ m.order := by decide +kernel

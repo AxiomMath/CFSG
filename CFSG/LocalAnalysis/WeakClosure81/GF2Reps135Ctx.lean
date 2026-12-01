@@ -85,9 +85,11 @@ theorem w135_card_eq_two_pow_rk (hW : ∀ w : W, w ^ 2 = 1) : Nat.card W = 2 ^ r
   have hrk : rk W = n := by
     unfold rk
     rw [hn]
-    exact padicValNat.prime_pow n
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow (p := 2) n
   rw [hn, hrk]
 
+omit [Finite W] in
 theorem w135_commSub_top_eq_top (hctx : Is135Context Y L) :
     commSub (⊤ : Subgroup W) L = ⊤ := by
   obtain ⟨-, -, -, -, hQ, hIrr⟩ := hctx
@@ -111,7 +113,7 @@ theorem w135_commSub_top_eq_top (hctx : Is135Context Y L) :
         have hy : (y : MulAut W) = 1 :=
           (Subgroup.eq_bot_iff_forall (H := L)).mp hLbot y y.2
         exact Subtype.ext (hx.trans hy.symm)⟩
-    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim (a * b) (b * a))
   · exact htop
 

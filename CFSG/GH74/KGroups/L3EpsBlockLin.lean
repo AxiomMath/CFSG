@@ -166,7 +166,7 @@ variable (F) in
 abbrev CenD : Subgroup SL(3, F) := Subgroup.centralizer {dNeg}
 
 theorem mem_CenD {g : SL(3, F)} : g ∈ CenD F ↔ g * dNeg = dNeg * g := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem entries_of_commute_dNeg (h2 : (2 : F) ≠ 0) {M : Matrix (Fin 3) (Fin 3) F}
     (h : M * (dNeg : SL(3, F)).1 = (dNeg : SL(3, F)).1 * M) :
@@ -415,7 +415,7 @@ theorem tInv_mem_blockSub : (tInv : projectiveSL 3 F) ∈ blockSub := ⟨-1, blo
 
 theorem blockSub_le_centralizer : blockSub ≤ Subgroup.centralizer ({tInv} : Set (projectiveSL 3 F)) := by
   rintro _ ⟨A, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [blockEmb_apply, tInv, ← map_mul, ← map_mul, bSL_mul_dNeg]
 
 theorem exists_CenD_of_mem_centralizer (h2 : (2 : F) ≠ 0) {x : projectiveSL 3 F}

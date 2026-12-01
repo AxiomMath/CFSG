@@ -187,7 +187,7 @@ theorem seven_dvd_card_of_reflections [Finite K] (hK : Nat.card K = 2)
     ext u x
     have := congrFun (hex x) u
     rw [mulVec_single_one, col_apply] at this
-    rw [← hM, this, one_apply, Pi.single_apply]
+    rw [← hM, this, Matrix.one_apply, Pi.single_apply]
   have hC1 : C ≠ 1 := by
     intro h
     have h' : M *ᵥ Pi.single a 1 = Pi.single a 1 := by

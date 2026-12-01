@@ -145,7 +145,7 @@ theorem inv_of_gen7 (ρ : A7 →* (M ≃ₗ[ZMod 2] M)) {U : Submodule (ZMod 2) 
   let T : Subgroup A7 :=
     { carrier := {g | ∀ u ∈ U, ρ g u ∈ U}
       mul_mem' := fun {a b} ha hb u hu => by
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact ha _ (hb u hu)
       one_mem' := fun u hu => by simpa using hu
       inv_mem' := fun {a} ha u hu => by

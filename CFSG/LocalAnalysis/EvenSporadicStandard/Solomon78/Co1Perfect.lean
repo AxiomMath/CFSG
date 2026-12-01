@@ -104,6 +104,7 @@ theorem PerfectInvolutions.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X â
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
     have hy' : y * e.symm w = e.symm w * y := Subgroup.mem_centralizer_singleton_iff.1 hy
     have := congrArg e.toMonoidHom hy'
+    rw [commute_iff_eq]
     simpa using this
   have h2 := Subgroup.mem_map_of_mem e.toMonoidHom h1
   rw [Subgroup.map_commutator] at h2

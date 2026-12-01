@@ -238,7 +238,7 @@ theorem bilin_av (B : LinearMap.BilinForm K V)
   have key : ∀ x : Γ, B (ρ x u) v = B u (ρ x⁻¹ v) := by
     intro x
     have h := hB x u (ρ x⁻¹ v)
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
     exact h
   have hinv : ∑ x ∈ subEl D, B u (ρ x⁻¹ v) = ∑ x ∈ subEl D, B u (ρ x v) := by
     refine Finset.sum_nbij' (fun x => x⁻¹) (fun x => x⁻¹) ?_ ?_ ?_ ?_ ?_

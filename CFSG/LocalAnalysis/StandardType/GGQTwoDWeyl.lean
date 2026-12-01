@@ -205,20 +205,20 @@ private lemma ggQ2xDWR_D_cc (m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
       (if (i:ℕ) = (j:ℕ) then 2 else if (j:ℕ) = (i:ℕ)+1 then -1
        else if (i:ℕ) = (j:ℕ)+1 then -1 else 0) := by
   rw [CartanMatrix.D, Matrix.of_apply]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2xDWR_D_cf (m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
     CartanMatrix.D m i j =
       (if (i:ℕ) = m-2 then 0 else if (i:ℕ)+3 = m then -1 else 0) := by
   rw [CartanMatrix.D, Matrix.of_apply]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2xDWR_D_ff (m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : ¬ (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
     CartanMatrix.D m i j = 2 := by
   rw [CartanMatrix.D, Matrix.of_apply]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 private lemma ggQ2xDWR_D_comm (m : ℕ) (i j : Fin m) :
     CartanMatrix.D m i j = CartanMatrix.D m j i :=
@@ -232,7 +232,7 @@ lemma ggQ2_DW_dot_cc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2_DW_eval_chain p m j hj i, ggQ2_DW_eval_chain p m j hj ⟨(i:ℕ)+1, hi⟩]
   rw [ggQ2xDWR_D_cc m hm i j hi hj]
   simp only
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 lemma ggQ2_DW_dot_cf (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : (i:ℕ)+1 < m) (hj : ¬ (j:ℕ)+1 < m) :
@@ -242,7 +242,7 @@ lemma ggQ2_DW_dot_cf (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2_DW_eval_fork p m j hj i, ggQ2_DW_eval_fork p m j hj ⟨(i:ℕ)+1, hi⟩]
   rw [ggQ2xDWR_D_cf m hm i j hi hj]
   simp only
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 lemma ggQ2_DW_dot_fc (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
     (hi : ¬ (i:ℕ)+1 < m) (hj : (j:ℕ)+1 < m) :
@@ -262,7 +262,7 @@ lemma ggQ2_DW_dot_ff (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m)
   rw [ggQ2_DW_eval_fork p m j hj ⟨m-2, by omega⟩, ggQ2_DW_eval_fork p m j hj ⟨m-1, by omega⟩]
   rw [ggQ2xDWR_D_ff m hm i j hi hj]
   simp only
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> first | (exfalso; omega) | norm_num
 
 lemma ggQ2_DW_simple_dot (p m : ℕ) (hm : 4 ≤ m) (i j : Fin m) :
     ∑ l : Fin m, ggDSimple p m i l * ggDSimple p m j l =
@@ -495,7 +495,7 @@ lemma ggQ2_DW_bc_conj {m : ℕ} (P : GGBCV m ≃ₗ[ZMod 3] GGBCV m)
       ggBCRefl (P c) (by rw [hP c c]; exact hc) := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2_DW_bc_apply', map_add, map_smul,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2_DW_bc_apply', map_add, map_smul,
     LinearEquiv.apply_symm_apply, ggQ2_DW_bc_apply']
   have hcv : c ⬝ᵥ P.symm v = (P c) ⬝ᵥ v := by
     have := hP c (P.symm v)

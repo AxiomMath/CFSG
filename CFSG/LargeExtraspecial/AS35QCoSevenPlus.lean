@@ -27,7 +27,7 @@ theorem card_subtype_modEq_card_fixed {p : ℕ} [Fact p.Prime] {g : V ≃ₗ[ZMo
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ', pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp]
       exact congrArg g (ih v)
   have hf : f ^ p ^ 1 = 1 := by
     funext v

@@ -14,6 +14,7 @@ open Sec8
 
 @[expose] def inZE {D : ExtData MC} (x : Ext D) : Bool := !x.e && inZ x.a
 
+set_option synthInstance.maxSize 512 in
 @[expose] def checkE2 (D : ExtData MC) (bs : ℕ) (qb : Bool) (reps c9 : List ℕ) (tab : ℕ) :
     Bool :=
   decide (64 ≤ ccE (Ext.incl D MC.u)) && chiB bs qb (Ext.incl D MC.u) &&
@@ -22,6 +23,7 @@ open Sec8
   decide (∀ x : Ext D, x * x = 1 → x ≠ 1 → chiB bs qb x ≠ chiB bs qb (Ext.incl D MC.u) →
     codeE (conjE tab x * x * (conjE tab x)⁻¹) ∈ reps)
 
+set_option synthInstance.maxSize 512 in
 @[expose] def checkC9 (D : ExtData MC) (rc wz wk wzk utab : ℕ) (c9 : List (ℕ × ℕ)) : Bool :=
   decide (ofCodeE (D := D) rc * ofCodeE rc = 1) && decide (ofCodeE (D := D) rc ≠ 1) &&
   decide (ccE (ofCodeE (D := D) rc) = 128) &&

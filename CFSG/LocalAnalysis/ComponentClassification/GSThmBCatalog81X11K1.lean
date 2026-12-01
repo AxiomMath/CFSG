@@ -77,7 +77,7 @@ include hNa in
 theorem b_not_mem_N : d.b ∉ N := by
   intro hb
   apply hNa
-  have := Normal.conj_mem (inferInstance : N.Normal) _ hb (h.x * d.g)⁻¹
+  have := (inferInstance : N.Normal).conj_mem _ hb (h.x * d.g)⁻¹
   rwa [← conj_c_asigma (d := d), show (h.x * d.g)⁻¹ * (h.x * d.g * (h.a * d.sigma) *
     (h.x * d.g)⁻¹) * (h.x * d.g)⁻¹⁻¹ = h.a * d.sigma by group] at this
 
@@ -97,7 +97,7 @@ theorem eq_a_of_mem_P_inf_N {t : H} (htP : t ∈ h.P) (htN : t ∈ N) (ht2 : t *
   by_contra hta
   obtain ⟨c, hc⟩ := hst.fusion t htP ht2 ht1 hta
   apply b_not_mem_N hNa
-  have := Normal.conj_mem (inferInstance : N.Normal) _ htN c
+  have := (inferInstance : N.Normal).conj_mem _ htN c
   rwa [← hc, show c * (c⁻¹ * d.b * c) * c⁻¹ = d.b by group] at this
 
 include hst hNa in
@@ -116,7 +116,7 @@ theorem eq_a_of_mem_Y9_inf_N {t : H} (htY : t ∈ Y9 h) (htN : t ∈ N) (ht2 : t
     (h.toHyp52.isPGroup_S.to_le inf_le_left) hidx
   have h1 := hc t (mem_zpowers t)
   have hcN : c⁻¹ * t * c ∈ N := by
-    have := Normal.conj_mem (inferInstance : N.Normal) _ htN c⁻¹
+    have := (inferInstance : N.Normal).conj_mem _ htN c⁻¹
     rwa [inv_inv] at this
   have h2 : c⁻¹ * t * c = h.a := eq_a_of_mem_P_inf_N hst hNa h1 hcN
     (by rw [show c⁻¹ * t * c * (c⁻¹ * t * c) = c⁻¹ * (t * t) * c by group, ht2]; group)

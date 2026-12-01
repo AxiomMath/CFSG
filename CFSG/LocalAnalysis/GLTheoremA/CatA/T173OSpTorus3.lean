@@ -77,8 +77,8 @@ private theorem orthogonal_invariant_of_preserves {K : Subgroup ↥(StatedSp ℓ
   have h1 : form (spEnd k (spEnd k⁻¹ u)) (spEnd k v) = form (spEnd k⁻¹ u) v :=
     form_spEnd k _ _
   rw [show spEnd k (spEnd k⁻¹ u) = u from by
-    rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one,
-      Module.End.one_apply]] at h1
+    rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one,
+      one_apply_eq_self]] at h1
   rw [h1]
   exact hv (spEnd k⁻¹ u) hu'
 

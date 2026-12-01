@@ -312,7 +312,7 @@ theorem exists_mem_center_of_normal {p : ℕ} (hp : p.Prime) (hP : IsPGroup p P�
   classical
   have : Fact p.Prime := ⟨hp⟩
   let : MulAction P₀ K :=
-    { smul := fun g k => ⟨g * k * g⁻¹, Subgroup.Normal.conj_mem inferInstance (k : P₀) k.2 g⟩
+    { smul := fun g k => ⟨g * k * g⁻¹, (inferInstance : K.Normal).conj_mem (k : P₀) k.2 g⟩
       one_smul := fun k => Subtype.ext (by
         show (1 : P₀) * (k : P₀) * (1 : P₀)⁻¹ = k
         simp)

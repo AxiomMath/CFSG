@@ -43,7 +43,7 @@ theorem false_of_isShort2_isAltType_one {L : Subgroup G} (hL : IsShort2 L) (h : 
       have := Nat.card_eq_one_iff_unique.mp (hc.trans h1)
       exact this.1
     have hsub' : Subsingleton ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸
-        Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) := inferInstance
+        Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) := Quot.Subsingleton
     have := hsimple.toNontrivial
     exact not_subsingleton _ hsub'
   · rw [hc, h1] at h3

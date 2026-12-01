@@ -248,7 +248,8 @@ theorem conj_K4_mem (hAB : D.Fus 0 1) (hAC : ¬ D.Fus 0 2) {n : G}
 theorem mem_Yhat {y : G} : y ∈ D.Yhat ↔ y ∈ normalizer (alpV v1 v2 v3 : Set G) ∧
     y * invRep v1 v2 v3 s t 0 = invRep v1 v2 v3 s t 0 * y ∧
     y * invRep v1 v2 v3 s t 1 = invRep v1 v2 v3 s t 1 * y := by
-  simp only [Yhat, Subgroup.mem_inf, mem_centralizer_singleton_iff, and_assoc]
+  simp only [Yhat, Subgroup.mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy,
+    and_assoc]
 
 theorem conj_mem_Yhat (hAB : D.Fus 0 1) (hAC : ¬ D.Fus 0 2) {n y : G}
     (hn : n ∈ normalizer (alpV v1 v2 v3 : Set G)) (hy : y ∈ D.Yhat) : n⁻¹ * y * n ∈ D.Yhat := by

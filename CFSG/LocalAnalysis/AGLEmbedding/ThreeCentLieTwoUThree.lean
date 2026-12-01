@@ -224,7 +224,8 @@ theorem threeAutFixedTwoThree_of_model_psu_three_three {X : Type} [Group X]
     have ha1 : a ≠ 1 := by
       rintro rfl
       have h1 := hfree ⊤ (fun z _ => by
-        rw [Subgroup.mem_centralizer_singleton_iff, mul_one, one_mul])
+        rw [Subgroup.mem_centralizer_singleton_iff]
+        exact Commute.one_right z)
         Group.IsPerfect.commutator_eq_top
       exact (top_ne_bot (α := Subgroup S)) h1
     by_contra hy1

@@ -386,11 +386,14 @@ theorem s16c11_v1_coreMod_ten_dimD1 {E : Subgroup (MulAut ↥(coreMod 10))}
       unfold E3.mQuot
       rw [hrel]
       rcases eq_or_ne (Q.relIndex P) 0 with h0 | h0
-      · rw [h0]; norm_num
+      · rw [h0, Nat.padicValNat_def, multiplicity_zero_right]; norm_num
       · by_contra hlt
-        have hle2 : 2 ≤ padicValNat 2 (Q.relIndex P) := not_lt.1 hlt
-        have h4 : 4 ∣ Q.relIndex P :=
-          (padicValNat_dvd_iff_le (p := 2) (a := Q.relIndex P) (n := 2) h0).2 hle2
+        have hle2 : 2 ≤ multiplicity 2 (Q.relIndex P) := by
+          rw [Nat.padicValNat_def] at hlt
+          exact not_lt.1 hlt
+        have h4 : 4 ∣ Q.relIndex P := by
+          simpa using
+            (multiplicity_dvd_iff_le (p := 2) (a := Q.relIndex P) (n := 2) h0).2 hle2
         omega
     exact (hE.2.2.2 (Q.map (G6.coreAct 10)) hQmap hmq).trans (congrArg fixV hPmap).symm
   obtain ⟨j, hj_ne, hj_inv, hj_or, hj_surj⟩ :=
@@ -480,7 +483,7 @@ theorem s16c11_v1_coreMod_ten_dimD1 {E : Subgroup (MulAut ↥(coreMod 10))}
     rw [hk] at hidx_ge
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hidx_ge
   unfold rkIdx
-  rw [hk, padicValNat.prime_pow]
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact hk4
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

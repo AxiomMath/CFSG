@@ -17,10 +17,10 @@ open CFSG.Quasithin.JonesParshall CFSG.Quasithin.JonesParshall.Curtis CFSG.Quasi
 local notation "𝕎" => Fin 10 → ZMod 2
 
 theorem wedgeRep_mul (a b : G5) (w : 𝕎) : wedgeRep (a * b) w = wedgeRep a (wedgeRep b w) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem wedgeRep_inv_apply (a : G5) (w : 𝕎) : wedgeRep a⁻¹ (wedgeRep a w) = w := by
-  rw [← wedgeRep_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← wedgeRep_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem eq_wedgeRep_of_inner
     (M : 𝕎 ≃ₗ[ZMod 2] 𝕎) (m : G5)
@@ -40,7 +40,7 @@ theorem eq_wedgeRep_of_inner
     exact e01_ne (M.injective (by simpa using this))
   · intro w
     have := LinearMap.congr_fun h1 w
-    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, Module.End.one_apply] at this
+    simp only [f, LinearMap.comp_apply, LinearEquiv.coe_coe, one_apply_eq_self] at this
     simpa [wedgeRep_inv_apply] using congrArg (wedgeRep m) this
 
 theorem wedgeRep_eT (i j : Fin 5) (h : i ≠ j) (w : 𝕎) :

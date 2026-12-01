@@ -9,7 +9,7 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Y63Chk
 
-variable {D : Data} [Group Y63TG]
+variable {D : Data} (inst : Group Y63TG)
 
 theorem y63_inv_val (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     (h1 : (1 : Y63TG).val = 0) (hI : D.InvSpec) (x : Y63TG) : (x⁻¹).val = D.iv x.val := by
@@ -43,7 +43,7 @@ theorem y63_M_eq (hmul : ∀ x y : Y63TG, (x * y).val = D.mt x.val y.val)
     exact x.lt
   have hA4 : ∀ a ∈ A, D.pow4 a = 0 := fun a ha => by
     obtain ⟨x, hx, rfl⟩ := (hAmem a).mp ha
-    rw [← y63_pow4_val hmul x, h4 x hx, h1]
+    rw [← y63_pow4_val inst hmul x, h4 x hx, h1]
   have hAc : ∀ a ∈ A, ∀ b ∈ A, D.mt a b = D.mt b a := fun a ha b hb => by
     obtain ⟨x, hx, rfl⟩ := (hAmem a).mp ha
     obtain ⟨y, hy, rfl⟩ := (hAmem b).mp hb

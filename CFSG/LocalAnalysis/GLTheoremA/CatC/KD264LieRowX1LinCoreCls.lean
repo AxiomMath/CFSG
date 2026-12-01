@@ -25,7 +25,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem cube_apply {ρ : V ≃ₗ[ZMod 2] V} (h : ρ ^ 3 = 1) (x : V) :
     ρ (ρ (ρ x)) = x := by
   have h3 : (ρ ^ 3) x = x := by rw [h]; rfl
-  simpa [pow_succ, LinearEquiv.mul_apply] using h3
+  simpa [pow_succ, mul_apply_eq_comp] using h3
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_one_apply (ρ : V ≃ₗ[ZMod 2] V) (x : V) : (ρ ^ (1 : ℕ)) x = ρ x := by
@@ -33,7 +33,7 @@ theorem pow_one_apply (ρ : V ≃ₗ[ZMod 2] V) (x : V) : (ρ ^ (1 : ℕ)) x = �
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_two_apply (ρ : V ≃ₗ[ZMod 2] V) (x : V) : (ρ ^ (2 : ℕ)) x = ρ (ρ x) := by
-  rw [pow_two, LinearEquiv.mul_apply]
+  rw [pow_two, mul_apply_eq_comp]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_zero_apply (ρ : V ≃ₗ[ZMod 2] V) (x : V) : (ρ ^ (0 : ℕ)) x = x := by
@@ -57,7 +57,7 @@ theorem fixed_free {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3 E)
     refine ⟨hXinv g hg x hx.1, ?_⟩
     have hc := comm_of_mem hE hρ hg
     have : ρ (g x) = g (ρ x) := by
-      rw [← LinearEquiv.mul_apply, hc, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp]
     rw [this, hx.2]
   obtain ⟨x₀, hx₀X, hx₀⟩ := hnf
   have hne : Fx ≠ X := by
@@ -106,9 +106,9 @@ theorem uniform_exponent {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian
     refine ⟨hXinv h hh x hx.1, ?_⟩
     have hc1 := comm_of_mem hE hg hh
     have hc2 := comm_of_mem hE (hρpow k) hh
-    have e1 : g (h x) = h (g x) := by rw [← LinearEquiv.mul_apply, hc1, LinearEquiv.mul_apply]
+    have e1 : g (h x) = h (g x) := by rw [← mul_apply_eq_comp, hc1, mul_apply_eq_comp]
     have e2 : (ρ ^ (k : ℕ)) (h x) = h ((ρ ^ (k : ℕ)) x) := by
-      rw [← LinearEquiv.mul_apply, hc2, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hc2, mul_apply_eq_comp]
     rw [e1, e2, hx.2]
   by_contra hcon
   push Not at hcon
@@ -137,7 +137,7 @@ theorem uniform_exponent {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian
   have hvX : v ∈ X := X.sub_mem (hXinv g hg u huX) (hXinv ρ hρ u huX)
   set w : V := g v - v with hw
   have hA : ∀ y, g (ρ y) = ρ (g y) := fun y => by
-    rw [← LinearEquiv.mul_apply, comm_of_mem hE hg hρ, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, comm_of_mem hE hg hρ, mul_apply_eq_comp]
   have hg3 : ∀ y, g (g (g y)) = y := fun y => cube_apply (pow3_eq_one_of_mem hE hg) y
   have hρ3x : ρ (ρ (ρ x)) = x := cube_apply (pow3_eq_one_of_mem hE hρ) x
   have hz : g x ∈ X := hXinv g hg x hxX

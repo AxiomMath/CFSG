@@ -36,11 +36,11 @@ theorem quot_apply_eq_one_iff (g : G) :
   constructor
   · intro h v
     have := LinearMap.congr_fun h (Submodule.Quotient.mk v)
-    simp only [quotient_apply, Submodule.mapQ_apply, Module.End.one_apply] at this
+    simp only [quotient_apply, Submodule.mapQ_apply, one_apply_eq_self] at this
     exact (Submodule.Quotient.eq U).mp this
   · intro h
     ext v
-    simp only [quotient_apply, Submodule.mapQ_apply, Module.End.one_apply, LinearMap.comp_apply,
+    simp only [quotient_apply, Submodule.mapQ_apply, one_apply_eq_self, LinearMap.comp_apply,
       Submodule.mkQ_apply]
     exact (Submodule.Quotient.eq U).mpr (h v)
 
@@ -54,7 +54,7 @@ theorem trivial_of_sub_quot {S : Subgroup G} (hS : ⁅S, S⁆ = S)
   have hprod : ∀ a ∈ S, ∀ b ∈ S, (ρ a - 1) * (ρ b - 1) = 0 := by
     intro a ha b hb
     ext v
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply]
     rw [h1' a ha _ (h2' b hb v), sub_self]
   let f : S →* Multiplicative (V →ₗ[F] V) :=
@@ -103,7 +103,7 @@ theorem comm_of_finrank_le_one [Module.Finite F V] (h : Module.finrank F V ≤ 1
     obtain ⟨b, hb⟩ := (LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one h1 ψ).exists
     rw [ha, hb]
     ext v
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply, smul_smul,
       mul_comm]
 
 theorem perfect_trivial_of_comm (ρ : Representation F G V) {K : Subgroup G} (hK : ⁅K, K⁆ = K)
@@ -140,7 +140,7 @@ theorem sub_mul_comm (ρ : Representation F G V) (U : Submodule F V)
       ρ.subrepresentation U hU b * ρ.subrepresentation U hU a := by
   refine LinearMap.ext fun u => Subtype.ext ?_
   have hv := LinearMap.congr_fun h (u : V)
-  simpa [Representation.subrepresentation_apply, Module.End.mul_apply] using hv
+  simpa [Representation.subrepresentation_apply, mul_apply_eq_comp] using hv
 
 theorem quot_mul_comm (ρ : Representation F G V) (U : Submodule F V)
     (hU : ∀ g, U ≤ U.comap (ρ g)) {a b : G} (h : ρ a * ρ b = ρ b * ρ a) :
@@ -148,8 +148,8 @@ theorem quot_mul_comm (ρ : Representation F G V) (U : Submodule F V)
   refine LinearMap.ext fun x => ?_
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective U x
   have hv := LinearMap.congr_fun h v
-  simp only [Module.End.mul_apply] at hv
-  simp only [Module.End.mul_apply, Representation.quotient_apply, Submodule.mapQ_apply, hv]
+  simp only [mul_apply_eq_comp] at hv
+  simp only [mul_apply_eq_comp, Representation.quotient_apply, Submodule.mapQ_apply, hv]
 
 private theorem commutant_comm_aux [Finite F] [Module.Finite F V] (𝒮 : Set (V →ₗ[F] V))
     (hnt : Nontrivial V)
@@ -284,12 +284,12 @@ theorem trivial_of_line_family [Module.Finite F V] (ρ : Representation F G V) {
     exact fun u hu => (sub_apply_eq_one_iff ρ' W hW' ⟨k, hk⟩).mp hone u hu
   have hle : sSup 𝒱 ≤ LinearMap.ker (ρ k - 1) := by
     refine sSup_le fun W hW u hu => ?_
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hline_fix W hW u hu,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hline_fix W hW u hu,
       sub_self]
   rw [hsup] at hle
   ext v
   have hv : v ∈ LinearMap.ker (ρ k - 1) := hle Submodule.mem_top
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
   exact hv
 
 theorem commute_of_scalar_commutators (ρ : Representation F G V) (A B : Subgroup G)

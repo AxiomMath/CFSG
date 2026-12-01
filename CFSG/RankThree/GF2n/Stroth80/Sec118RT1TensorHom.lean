@@ -99,10 +99,10 @@ theorem Ctx.exists_tensorHom (hc : Ctx M Q Z B)
       intro c v
       rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec, Units.val_mul]
     constructor
-    · rw [map_mul, LinearEquiv.mul_apply, hT1 l' x, map_add, hT1 l, hT2 l, hv, hv]
+    · rw [map_mul, mul_apply_eq_comp, hT1 l' x, map_add, hT1 l, hT2 l, hv, hv]
       simp only [map_smul, smul_smul, add_smul, map_add, Submodule.coe_add, Submodule.coe_smul]
       abel
-    · rw [map_mul, LinearEquiv.mul_apply, hT2 l' x, map_add, hT1 l, hT2 l, hv, hv]
+    · rw [map_mul, mul_apply_eq_comp, hT2 l' x, map_add, hT1 l, hT2 l, hv, hv]
       simp only [map_smul, smul_smul, add_smul, map_add, Submodule.coe_add, Submodule.coe_smul]
       abel
   have hone : σ₀ 1 = 1 ∧ a₁₁ 1 = 1 ∧ a₁₂ 1 = 0 ∧ a₂₁ 1 = 0 ∧ a₂₂ 1 = 1 := by

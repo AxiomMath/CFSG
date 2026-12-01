@@ -12,9 +12,10 @@ open Subgroup
 open scoped commutatorElement
 
 lemma not_isSolvable_alternatingGroup_five : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
+  have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   intro h
   have hcomm : ∀ a b : alternatingGroup (Fin 5), a * b = b * a :=
-    (IsSimpleGroup.comm_iff_isSolvable).mpr h
+    (@IsSimpleGroup.comm_iff_isSolvable _ _ hsimple).mpr h
   obtain ⟨a, b, hab⟩ : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by decide
   exact hab (hcomm a b)
 

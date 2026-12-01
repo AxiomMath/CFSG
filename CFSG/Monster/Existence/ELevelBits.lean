@@ -110,7 +110,7 @@ theorem vecX_MX
     (i x : ℕ) :
     vecX (MX (tT i) (tD i) x) =
       (modTwoEnd (cosetPair i).1.2 - 1 : Module.End (ZMod 2) L2) (vecX x) := by
-  rw [MX, vecX_xor, ← modTwoEnd_vecX, LinearMap.sub_apply, Module.End.one_apply, sub_eq_add_neg,
+  rw [MX, vecX_xor, ← modTwoEnd_vecX, LinearMap.sub_apply, one_apply_eq_self, sub_eq_add_neg,
     ZModModule.neg_eq_self, add_comm]
 
 @[expose] def rankPts (i : ℕ) : List ℕ × List ℕ :=
@@ -160,7 +160,7 @@ theorem finrank_range_conj (g : GLV) (N : Module.End (ZMod 2) L2) :
     rw [LinearMap.range_eq_top]
     intro y
     exact ⟨(g : Module.End (ZMod 2) L2) y, by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
       rfl⟩
   rw [mul_assoc, Module.End.mul_eq_comp, Module.End.mul_eq_comp, LinearMap.range_comp,
     LinearMap.range_comp_of_range_eq_top _ hb]

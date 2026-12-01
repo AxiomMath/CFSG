@@ -565,21 +565,21 @@ omit [Finite K] [CharP K 2] in
 lemma lmKF3p_mul (A B : Matrix (Fin 2) (Fin 2) K) : lmKF3p A * lmKF3p B = lmKF3p (A * B) := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, lmKF3p_apply, pm_vm_KF3p, Matrix.mul_assoc]
+  simp only [mul_apply_eq_comp, lmKF3p_apply, pm_vm_KF3p, Matrix.mul_assoc]
 
 omit [Finite K] [CharP K 2] in
 lemma rmKF3p_mul (C D : Matrix (Fin 2) (Fin 2) K) :
     rmKF3p C * rmKF3p D = rmKF3p (D * C) := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, rmKF3p_apply, pm_vm_KF3p, Matrix.mul_assoc]
+  simp only [mul_apply_eq_comp, rmKF3p_apply, pm_vm_KF3p, Matrix.mul_assoc]
 
 omit [Finite K] [CharP K 2] in
 lemma lmKF3p_rmKF3p_comm (A C : Matrix (Fin 2) (Fin 2) K) :
     lmKF3p A * rmKF3p C = rmKF3p C * lmKF3p A := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, lmKF3p_apply, rmKF3p_apply, pm_vm_KF3p, Matrix.mul_assoc]
+  simp only [mul_apply_eq_comp, lmKF3p_apply, rmKF3p_apply, pm_vm_KF3p, Matrix.mul_assoc]
 
 omit [Finite K] [CharP K 2] in
 lemma lmKF3p_one : lmKF3p (1 : Matrix (Fin 2) (Fin 2) K) = 1 := by

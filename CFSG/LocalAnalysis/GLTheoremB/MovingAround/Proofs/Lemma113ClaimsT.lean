@@ -83,21 +83,21 @@ theorem vanishing_V1 [Finite G] {Q0 : Subgroup G} {m : G} (hQel : IsElemAbelian 
     | zero => intro u; simp
     | succ n ih =>
       intro u
-      rw [pow_succ', Module.End.mul_apply, hg, ih]
+      rw [pow_succ', mul_apply_eq_comp, hg, ih]
       group
   have h13 : g ^ 13 = 1 := by
     apply LinearMap.ext
     intro u
     apply Additive.toMul.injective
     apply Subtype.ext
-    rw [hit, Module.End.one_apply]
+    rw [hit, one_apply_eq_self]
     exact hm13Q _ (Additive.toMul u).2
   have hg1 : g ≠ 1 := by
     obtain ⟨q, hq, hmq⟩ := hm1
     intro hg1
     apply hmq
     have h1 : g (Additive.ofMul ⟨q, hq⟩) = Additive.ofMul ⟨q, hq⟩ := by
-      rw [hg1, Module.End.one_apply]
+      rw [hg1, one_apply_eq_self]
     exact congrArg (fun u : Additive Q0 => ((Additive.toMul u : Q0) : G)) h1
   have hβ0 : ∀ v, β' v v = 0 := fun v => by
     apply Additive.toMul.injective

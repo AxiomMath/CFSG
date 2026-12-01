@@ -56,10 +56,10 @@ private theorem mem_ker_conj (g r : U ≃ₗ[K] U) (x : U) :
   constructor
   · intro h
     have h' : g ((r : U →ₗ[K] U) x - x) = g 0 := by
-      simpa [map_sub, LinearEquiv.mul_apply] using h
+      simpa [map_sub, mul_apply_eq_comp] using h
     exact g.injective h'
   · intro h
-    simpa [map_sub, LinearEquiv.mul_apply] using congrArg g h
+    simpa [map_sub, mul_apply_eq_comp] using congrArg g h
 
 private theorem map_simple {G N : Subgroup (U ≃ₗ[K] U)}
     (hN : ∀ g ∈ G, ∀ n ∈ N, g * n * g⁻¹ ∈ N)
@@ -70,14 +70,14 @@ private theorem map_simple {G N : Subgroup (U ≃ₗ[K] U)}
   · intro h
     apply hX0
     have := congrArg (Submodule.map (g.symm : U →ₗ[K] U)) h
-    simpa [Submodule.map_bot, ← Submodule.map_comp, LinearEquiv.mul_apply] using this
+    simpa [Submodule.map_bot, ← Submodule.map_comp, mul_apply_eq_comp] using this
   · intro n hn v hv
     obtain ⟨x, hx, rfl⟩ := Submodule.mem_map.mp hv
     have hgn : g⁻¹ * n * g ∈ N := by
       have := hN g⁻¹ (G.inv_mem hg) n hn
       simpa [mul_assoc] using this
     refine ⟨(g⁻¹ * n * g) x, hXinv _ hgn x hx, ?_⟩
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp
   · intro W' hW' hW'inv
     have hW'g : NInv N (W'.map (g.symm : U →ₗ[K] U)) := by
@@ -85,7 +85,7 @@ private theorem map_simple {G N : Subgroup (U ≃ₗ[K] U)}
       obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hw
       have hgn : g * n * g⁻¹ ∈ N := hN g hg n hn
       refine ⟨(g * n * g⁻¹) u, hW'inv _ hgn u hu, ?_⟩
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       simp
     have hle : W'.map (g.symm : U →ₗ[K] U) ≤ X := by
       rintro _ ⟨u, hu, rfl⟩
@@ -94,10 +94,10 @@ private theorem map_simple {G N : Subgroup (U ≃ₗ[K] U)}
     rcases hXmin _ hle hW'g with h | h
     · left
       have := congrArg (Submodule.map (g : U →ₗ[K] U)) h
-      simpa [Submodule.map_bot, ← Submodule.map_comp, LinearEquiv.mul_apply] using this
+      simpa [Submodule.map_bot, ← Submodule.map_comp, mul_apply_eq_comp] using this
     · right
       have := congrArg (Submodule.map (g : U →ₗ[K] U)) h
-      simpa [← Submodule.map_comp, LinearEquiv.mul_apply] using this
+      simpa [← Submodule.map_comp, mul_apply_eq_comp] using this
 
 private theorem NInv_sSup {N : Subgroup (U ≃ₗ[K] U)} {S : Set (Submodule K U)}
     (hS : ∀ Y ∈ S, NInv N Y) : NInv N (sSup S) := by

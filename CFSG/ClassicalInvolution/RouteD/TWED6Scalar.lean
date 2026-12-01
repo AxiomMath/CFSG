@@ -343,7 +343,7 @@ theorem scalar_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup G} {t
           polar (quadPlus 6 (GaloisField p f)) y (spinAction _ x (F₀.vec a true)) := rfl
       have hinv : y = spinAction (quadPlus 6 (GaloisField p f)) x
           (spinAction (quadPlus 6 (GaloisField p f)) x⁻¹ y) := by
-        rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl
       have key : ∀ r', polar (quadPlus 6 (GaloisField p f))
           (spinAction (quadPlus 6 (GaloisField p f)) x⁻¹ y) (F₀.vec a r') =

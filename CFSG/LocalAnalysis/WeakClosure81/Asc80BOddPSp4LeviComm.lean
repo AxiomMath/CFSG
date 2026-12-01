@@ -34,7 +34,7 @@ theorem spEnd_shortRoot {w v : Fin r ⊕ Fin r → F} (hwv : spForm r F w v = 0)
     spEnd (spTransvection (w + v) s * spTransvection (w - v) (-s)) y =
       y + (2 * s) • (spForm r F y w • v + spForm r F y v • w) := by
   have hvw : spForm r F v w = 0 := by rw [SpSeitz.spForm_swap, hwv, neg_zero]
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection]
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection]
   simp only [map_add, map_sub, map_smul, LinearMap.add_apply, LinearMap.sub_apply,
     LinearMap.smul_apply, smul_eq_mul, hwv, hvw,
     CFSG.RankThree.Classical.spForm_isAlt.self_eq_zero]
@@ -81,7 +81,7 @@ theorem shortRoot_commutator {w v v' : Fin r ⊕ Fin r → F} (hwv : spForm r F 
     simpa only [neg_neg] using spEnd_shortRoot hwv' (-t) z
   rw [shortRoot_inv hwv, shortRoot_inv hwv']
   rw [spEnd_mul, spEnd_mul, spEnd_mul]
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hA1, hB1, hA2, hB2, spEnd_spTransvection]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hvw,
     hvw', hvv, hwv, hwv', hself, mul_zero, add_zero, mul_neg, neg_mul, neg_neg]
@@ -156,13 +156,13 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
     module
   have hqY : ∀ z, Y ((1 - π) z) = (1 - π) (Y z) := by
     intro z
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← hπY z]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← hπY z]
     rfl
   have hcross : ∀ y z, spForm r F (π y) ((1 - π) z) = 0 := by
     intro y z
     have h1 : spForm r F (π y) ((1 - π) z) =
         spForm r F (π y) z - spForm r F (π y) (π z) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     rw [h1, hπadj y z, hπadj y (π z), hπ2 z, sub_self]
   have hcrossY : ∀ y z, spForm r F (π y) (Y ((1 - π) z)) = 0 := by
     intro y z
@@ -178,11 +178,11 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
     l • (1 : Module.End F (Fin r ⊕ Fin r → F)) + k • Y
   have hAapp : ∀ z, A z = l • z + k • Y z := by
     intro z
-    simp only [A, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [A, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   let G : Module.End F (Fin r ⊕ Fin r → F) := π + A * (1 - π)
   have hGdecomp : ∀ y, G y = π y + A ((1 - π) y) := by
     intro y
-    simp only [G, LinearMap.add_apply, Module.End.mul_apply]
+    simp only [G, LinearMap.add_apply, mul_apply_eq_comp]
   have hAA : ∀ y z, spForm r F (A ((1 - π) y)) (A ((1 - π) z)) =
       spForm r F ((1 - π) y) ((1 - π) z) := by
     intro y z
@@ -212,10 +212,10 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
     have hdecomp : spForm r F y z =
         spForm r F (π y) (π z) + spForm r F ((1 - π) y) ((1 - π) z) := by
       have hy : y = π y + (1 - π) y := by
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         abel
       have hz : z = π z + (1 - π) z := by
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         abel
       conv_lhs => rw [hy, hz]
       simp only [map_add, LinearMap.add_apply]
@@ -232,7 +232,7 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
   have hGu : G u = u := by
     rw [hGdecomp u]
     have hq_u : (1 - π) u = 0 := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hπu, sub_self]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hπu, sub_self]
     rw [hq_u, hAapp, map_zero, smul_zero, smul_zero, add_zero, add_zero, hπu]
   have hGv : ∀ v, spForm r F v u = 0 → spForm r F v Yu = 0 →
       G v = l • v + k • Y v := by
@@ -241,7 +241,7 @@ theorem exists_sp_fix_of_skew {Y : Module.End F (Fin r ⊕ Fin r → F)}
       rw [hπ v, hv, hvu, zero_smul, zero_smul, sub_self, smul_zero]
     rw [hGdecomp v, hπv]
     have hq_v : (1 - π) v = v := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, hπv, sub_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hπv, sub_zero]
     rw [hq_v, hAapp, zero_add]
   obtain ⟨g, hg⟩ := CFSG.RankThree.Classical.exists_sp_of_isometry hiso
   refine ⟨g, ?_, ?_, ?_⟩

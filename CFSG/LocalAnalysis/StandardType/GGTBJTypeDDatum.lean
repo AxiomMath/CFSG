@@ -301,7 +301,7 @@ private theorem tbD_closure_simple {m p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h
     funext i
     rw [heS i, tbD_typeDSimple_eq_simpleReflection hm i]
   have htop : Subgroup.closure (Set.range (ggCoxeterMatrixD m).simple) = ⊤ :=
-    (ggCoxeterMatrixD m).toCoxeterSystem.subgroup_closure_range_simple
+    (ggCoxeterMatrixD m).toCoxeterSystem.subgroupClosure_range_simple
   have hgen : Subgroup.closure (Set.range fun i : Fin m =>
       (eS ((ggCoxeterMatrixD m).simple i) :
         DScalarTorus.evenSignedGroup (p := p) (N := m))) = ⊤ := by

@@ -125,7 +125,7 @@ theorem gam_props [Finite V] (hperf : Group.IsPerfect ↥H) (hZ : Nat.card (Subg
   refine ⟨?_, ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv E hq, ?_, ?_⟩, ?_⟩
   · rintro _ ⟨h, rfl⟩
     have hk : commutator ↥H ≤ (Matrix.GeneralLinearGroup.det.comp (glOf hb hzz H hH)).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     have htop : commutator ↥H = ⊤ := Group.isPerfect_def.1 hperf
     have h1 := hk (htop ▸ Subgroup.mem_top h)
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at h1

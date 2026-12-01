@@ -19,7 +19,7 @@ theorem mem_sl2Range_fixSubfield_iff {K : Type} [Field K] [Finite K] (β : K ≃
   · rintro ⟨h, rfl⟩
     apply Subtype.ext
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe]
     exact (h i j).2
   · intro hg
     have hfix : ∀ i j, g i j ∈ fixSubfield β := fun i j => by

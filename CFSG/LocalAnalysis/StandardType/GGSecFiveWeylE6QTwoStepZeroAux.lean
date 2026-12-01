@@ -39,7 +39,7 @@ lemma mulAut_eq_one_of_forall_mul_inv_mem_center {L : Subgroup G}
           _ = φ x * x⁻¹ * (φ y * y⁻¹) := by group }
   have hker : f.ker = ⊤ := by
     rw [eq_top_iff, ← hperf]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   ext x
   have hx : f x = 1 := by rw [← MonoidHom.mem_ker, hker]; trivial
   have hx' : φ x * x⁻¹ = 1 := congrArg Subtype.val hx

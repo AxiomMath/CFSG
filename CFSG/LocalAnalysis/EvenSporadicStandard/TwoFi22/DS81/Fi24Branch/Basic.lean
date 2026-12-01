@@ -34,13 +34,13 @@ theorem mem_Nrm {E : Subgroup G} {x : G} :
 
 theorem mem_CNz {E : Subgroup G} {z x : G} :
     x ∈ CNz E z ↔ x ∈ normalizer (E : Set G) ∧ x * z = z * x := by
-  simp only [CNz, mem_inf, mem_centralizer_singleton_iff]
+  simp only [CNz, mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem mem_Kg {t z x : G} : x ∈ Kg t z ↔ x * t = t * x ∧ x * z = z * x := by
-  simp only [Kg, mem_inf, mem_centralizer_singleton_iff]
+  simp only [Kg, mem_inf, mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem mem_Cz {z x : G} : x ∈ Cz z ↔ x * z = z * x := by
-  simp only [Cz, mem_centralizer_singleton_iff]
+  simp only [Cz, mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem CNz_le_Nrm (E : Subgroup G) (z : G) : CNz E z ≤ Nrm E := inf_le_left
 

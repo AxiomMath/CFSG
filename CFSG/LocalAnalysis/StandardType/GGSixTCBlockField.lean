@@ -701,7 +701,7 @@ theorem isPrimIdemIn_one_adjoin_singleton_of_not_pow [Nonempty ι] {p : ℕ} (hp
     rw [Set.image_singleton, Algebra.adjoin_singleton_eq_range_aeval]
   have haeval := t2_aeval_eq_zero hpc
   have hPirr : Irreducible (Polynomial.X ^ p - Polynomial.C c : Polynomial F) :=
-    X_pow_sub_C_irreducible_of_prime hp hc
+    irreducible_X_pow_sub_C_of_prime hp hc
   have hPmonic : (Polynomial.X ^ p - Polynomial.C c : Polynomial F).Monic :=
     Polynomial.monic_X_pow_sub_C c hp.ne_zero
   have hmin := minpoly.eq_of_irreducible_of_monic hPirr haeval hPmonic

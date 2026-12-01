@@ -26,7 +26,7 @@ theorem J_map (f : A →* G) {x : A} (hx : J x) : J (f x) := by
     rintro _ ⟨a, ha, rfl⟩
     have ha' : a ∈ centralizer ({x} : Set A) := ha
     rw [mem_centralizer_singleton_iff] at ha' ⊢
-    rw [← map_mul, ← map_mul, ha']
+    exact ha'.map f
   exact Subgroup.commutator_mono hle hle h1
 
 theorem J_conj (g : G) {x : G} : J (g * x * g⁻¹) ↔ J x := by

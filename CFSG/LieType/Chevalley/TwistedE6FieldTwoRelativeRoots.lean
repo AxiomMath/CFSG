@@ -179,7 +179,7 @@ theorem exists_relWeylTwist_lift
         rintro a ⟨a', ha⟩
         exact ⟨a'⁻¹, ha.inv⟩ }
   have htop : H = ⊤ := by
-    rw [eq_top_iff, ← (coxeterSystem .F4).subgroup_closure_range_simple, Subgroup.closure_le]
+    rw [eq_top_iff, ← (coxeterSystem .F4).subgroupClosure_range_simple, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨_, isLift_nativeRefl i⟩
   exact (htop ▸ Subgroup.mem_top w : w ∈ H)

@@ -211,7 +211,7 @@ private theorem k329o4p_commute_of_perfect_subgroup
     rw [map_mul, map_mul]
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact ((mem_isometryCentralizer.mp (hSM huS)).2 v).symm
   have hPperf : ⁅P, P⁆ = P := by
     have e : ↥Q ≃* ↥P := (Subgroup.subgroupOfEquivOfLe hQH).symm
@@ -247,7 +247,7 @@ private theorem k329o4p_coord_commute
       ((CFSG.RankThree.PartOne.KCPrimary.commutantEquivPi hsq z') i) := by
   rw [Commute]
   ext v
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [CFSG.RankThree.PartOne.KCPrimary.coe_commutantEquivPi_apply,
     CFSG.RankThree.PartOne.KCPrimary.coe_commutantEquivPi_apply,
     CFSG.RankThree.PartOne.KCPrimary.coe_commutantEquivPi_apply,
@@ -268,7 +268,7 @@ private theorem k329o4p_fixed_coord_commute
   have hv : (v : V) ∈ fixedSpace x := by
     rw [fixedSpace_eq_primaryComponent]; exact v.2
   have h1 := congrArg (fun e : fixedSpace x ≃ₗ[K] fixedSpace x => (e ⟨v, hv⟩ : V)) hc.eq
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [coe_isometryRestrictFixed, coe_isometryRestrictFixed, coe_isometryRestrictFixed,
     coe_isometryRestrictFixed] at h1
   exact h1
@@ -281,9 +281,9 @@ private theorem k329o4p_recip_quad {K : Type} [Field K] :
     ext n
     rw [coeff_reverse, hnd]
     rcases n with _ | _ | _ | n
-    · rw [revAt_le (by norm_num)]; try simp [coeff_X, coeff_one]
+    · rw [revAt_le (by norm_num)]; simp [coeff_X, coeff_one]
     · rw [revAt_le (by norm_num)]
-    · rw [revAt_le (by norm_num)]; try simp [coeff_X, coeff_one]
+    · rw [revAt_le (by norm_num)]; simp [coeff_X, coeff_one]
     · rw [revAt_eq_self_of_lt (by omega)]
   rw [reciprocalPolynomial, hc, hrev]
   simp
@@ -793,14 +793,15 @@ private theorem k329o3f_zh_eq_bot {ι : Type} [Fintype ι] [DecidableEq ι] {K :
 private theorem k329o3f_perfectResidual_map {G G' : Type} [Group G] [Group G'] [Finite G]
     (f : G →* G') (hf : Function.Surjective f) :
     (CFSG.perfectResidual G).map f = CFSG.perfectResidual G' := by
-  have hres : ∃ n, CFSG.perfectResidual G = derivedSeries G n :=
+  have hres : ∃ n, CFSG.perfectResidual G = Subgroup.derivedSeries G n :=
     CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_eq_derivedSeries
   apply le_antisymm
   · apply le_iInf
     intro n
-    exact (Subgroup.map_mono (iInf_le _ n)).trans (map_derivedSeries_le_derivedSeries f n)
+    exact (Subgroup.map_mono (iInf_le _ n)).trans
+      (Subgroup.map_derivedSeries_le_derivedSeries f n)
   · obtain ⟨n, hn⟩ := hres
-    have hbound := derivedSeries_le_map_derivedSeries hf n
+    have hbound := Subgroup.derivedSeries_le_map_derivedSeries hf n
     rw [← hn] at hbound
     exact (iInf_le _ n).trans hbound
 
@@ -2251,7 +2252,7 @@ private theorem k329o3cp_main (n : ℕ) (hadm : StatedLieAdmissible .POmegaPlus 
   have hCeq : C = (Subgroup.centralizer ({↑x} : Set (GL ι K))).subgroupOf H := by
     ext c
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
     constructor
     · intro h; simpa using congrArg Subtype.val h
     · intro h; exact Subtype.ext (by simpa using h)
@@ -2639,7 +2640,7 @@ private theorem k329o3cm_main (n : ℕ) (_hadm : StatedLieAdmissible .POmegaMinu
   have hCeq : C = (Subgroup.centralizer ({↑x} : Set (GL ι K))).subgroupOf H := by
     ext c
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
     constructor
     · intro h; simpa using congrArg Subtype.val h
     · intro h; exact Subtype.ext (by simpa using h)
@@ -2721,13 +2722,13 @@ theorem k329_S4_POmegaPlus (n : ℕ) (hadm : StatedLieAdmissible .POmegaPlus n 2
       (Fin n ⊕ Fin n → K))} : Set _) := by
     have hac : a * x = x * a := Subgroup.mem_centralizer_singleton_iff.mp (hRC ha)
     have h2 := congrArg (fun g : H => φ ((g : H) : GL (Fin n ⊕ Fin n) K)) hac
-    rw [Subgroup.mem_centralizer_singleton_iff, hxLcoe]
+    rw [Subgroup.mem_centralizer_singleton_iff, hxLcoe, commute_iff_eq]
     simpa only [Subgroup.coe_mul, map_mul] using h2
   have hbMc : φ b ∈ Subgroup.centralizer ({(xL : (Fin n ⊕ Fin n → K) ≃ₗ[K]
       (Fin n ⊕ Fin n → K))} : Set _) := by
     have hbc : b * x = x * b := Subgroup.mem_centralizer_singleton_iff.mp (hRC hb)
     have h2 := congrArg (fun g : H => φ ((g : H) : GL (Fin n ⊕ Fin n) K)) hbc
-    rw [Subgroup.mem_centralizer_singleton_iff, hxLcoe]
+    rw [Subgroup.mem_centralizer_singleton_iff, hxLcoe, commute_iff_eq]
     simpa only [Subgroup.coe_mul, map_mul] using h2
   have haM : φ a ∈ isometryCentralizer Qf (xL :
       (Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin n ⊕ Fin n → K)) :=
@@ -2788,7 +2789,7 @@ theorem k329_S4_POmegaPlus (n : ℕ) (hadm : StatedLieAdmissible .POmegaPlus n 2
           intro f hf v
           have h4 := congrArg (fun e : (Fin n ⊕ Fin n → K) ≃ₗ[K]
             (Fin n ⊕ Fin n → K) => e v) (hcomm f hf).eq
-          simpa only [LinearEquiv.mul_apply] using h4
+          simpa only [mul_apply_eq_comp] using h4
         obtain ⟨c, hc⟩ := k329o4p_fixed_scalar hxo haM hcomm_fixed_a h3 (by rw [hK]; norm_num)
         refine k329o4p_coord_commute hsq (fun v => ?_)
         show (φ a) ((φ b) (v : (Fin n ⊕ Fin n → K))) =
@@ -2839,7 +2840,7 @@ theorem k329_S4_POmegaPlus (n : ℕ) (hadm : StatedLieAdmissible .POmegaPlus n 2
           intro f hf v
           have h4 := congrArg (fun e : (Fin n ⊕ Fin n → K) ≃ₗ[K]
             (Fin n ⊕ Fin n → K) => e v) (hcomm f hf).eq
-          simpa only [LinearEquiv.mul_apply] using h4
+          simpa only [mul_apply_eq_comp] using h4
         obtain ⟨c, hc⟩ := k329kc3_exists_smul_of_commute_selfDual hxo (by decide : Odd 3) i.2 hi
           hself hm haMc hcomm_spec_a
         have hfa : (CFSG.RankThree.PartOne.KCPrimary.commutantEquivPi hsq za) i =
@@ -2851,7 +2852,7 @@ theorem k329_S4_POmegaPlus (n : ℕ) (hadm : StatedLieAdmissible .POmegaPlus n 2
           intro w
           apply Subtype.ext
           rw [CFSG.RankThree.PartOne.KCPrimary.coe_commutantEquivPi_apply]
-          simp only [LinearMap.smul_apply, Module.End.one_apply]
+          simp only [LinearMap.smul_apply, one_apply_eq_self]
           exact hc w
         rw [hfa, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, one_mul, mul_one]
       · have hle : Module.finrank (AdjoinRoot (i : K[X]))
@@ -2874,7 +2875,7 @@ theorem k329_S4_POmegaPlus (n : ℕ) (hadm : StatedLieAdmissible .POmegaPlus n 2
   have hφ : φ a * φ b = φ b * φ a := by
     apply LinearEquiv.ext
     intro v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact congrArg (fun f : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K) => f v) hlm
   apply Subgroup.subtype_injective H
   rw [map_mul, map_mul]
@@ -3112,7 +3113,7 @@ theorem k329_S4_POmegaMinus (n : ℕ) (hadm : StatedLieAdmissible .POmegaMinus n
       rw [LinearMap.comp_apply, LinearMap.comp_apply]
       have hw := congrArg
         (fun f : W ≃ₗ[K] W => f w) hcommγ
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hw
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at hw
       exact hw
     obtain ⟨c, hc⟩ := ((CFSG.RankThree.Classical.finite_orthogonal_derived_natural_linear_centralizer_scalar
       (K := K) (W := W) (by rw [hK]; norm_num)
@@ -3144,14 +3145,14 @@ theorem k329_S4_POmegaMinus (n : ℕ) (hadm : StatedLieAdmissible .POmegaMinus n
                 (isometryRestrictFixed Qf (θx) ⟨g₁θ, hMa⟩) w = c • w :=
               fun w => congrArg (fun f : W →ₗ[K] W => f w) hc
             refine LinearEquiv.ext fun w => ?_
-            simp only [LinearEquiv.mul_apply]
+            simp only [mul_apply_eq_comp]
             rw [h1 ((isometryRestrictFixed Qf (θx) ⟨g₂θ, hMb⟩) w), h1 w, map_smul]
         have hwW : (isometryRestrictFixed Qf (θx) ⟨g₁θ, hMa⟩)
             ((isometryRestrictFixed Qf (θx) ⟨g₂θ, hMb⟩) ⟨v, hvW⟩) =
             (isometryRestrictFixed Qf (θx) ⟨g₂θ, hMb⟩)
               ((isometryRestrictFixed Qf (θx) ⟨g₁θ, hMa⟩) ⟨v, hvW⟩) := by
           have := congrArg (fun f : W ≃ₗ[K] W => f ⟨v, hvW⟩) hγ.eq
-          rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+          rwa [mul_apply_eq_comp, mul_apply_eq_comp] at this
         have hw := congrArg (fun w : W => (w : ι → K)) hwW
         rw [coe_isometryRestrictFixed, coe_isometryRestrictFixed] at hw
         rw [coe_isometryRestrictFixed, coe_isometryRestrictFixed] at hw
@@ -3234,11 +3235,11 @@ theorem k329_S4_POmegaMinus (n : ℕ) (hadm : StatedLieAdmissible .POmegaMinus n
           _ = aeval T f₁
                 (aeval T f₂ v) := hf₁ _ hmem₂'
           _ = aeval T (f₁ * f₂) v := by
-                rw [map_mul, Module.End.mul_apply]
+                rw [map_mul, mul_apply_eq_comp]
           _ = aeval T (f₂ * f₁) v := by rw [mul_comm]
           _ = aeval T f₂
                 (aeval T f₁ v) := by
-                rw [map_mul, Module.End.mul_apply]
+                rw [map_mul, mul_apply_eq_comp]
           _ = g₂θ (g₁θ v) := by rw [hf₂ _ hmem₁, ← hf₁ v hv]
     exact LinearEquiv.ext fun v => congrArg (fun f : (ι → K) →ₗ[K] (ι → K) => f v) hlin
   apply Subtype.ext

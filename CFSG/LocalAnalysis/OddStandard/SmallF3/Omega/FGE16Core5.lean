@@ -61,7 +61,7 @@ theorem fg_norm_const :
   have hline : ∀ v ∈ fgWt (fgT B) χ0, v ≠ 0 → Q v = Q w0 := by
     intro v hv hv0
     have hw0' : (⟨w0, hw0⟩ : ↥(fgWt (fgT B) χ0)) ≠ 0 := fun h => hw00 (congrArg Subtype.val h)
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hw0').1 (hd1 χ0 hχ0) ⟨v, hv⟩
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hw0').1 (hd1 χ0 hχ0) ⟨v, hv⟩
     have hc' : c • w0 = v := congrArg Subtype.val hc
     have hc0 : c ≠ 0 := by
       rintro rfl

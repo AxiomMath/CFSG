@@ -482,10 +482,10 @@ theorem as_B_4_7 : B_4_7 := by
       obtain ⟨m, hm⟩ := (CFSG.Quasithin.IsElemAbelian2.isPGroup hel).exists_card_eq
       have hk' : CFSG.Quasithin.rk (CFSG.Quasithin.commV A) = k := by
         unfold CFSG.Quasithin.rk
-        rw [hk, padicValNat.prime_pow]
+        rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hm' : CFSG.Quasithin.rk A = m := by
         unfold CFSG.Quasithin.rk
-        rw [hm, padicValNat.prime_pow]
+        rw [hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hkm : k ≤ 2 * m := by
         have h := hrk
         rw [hk', hm'] at h

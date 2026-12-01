@@ -36,7 +36,7 @@ private theorem mul_inv_mem_oddCoreOf_of_mk_eq {Λ : Subgroup Y} {a b : Y} (ha :
   rw [QuotientGroup.eq] at h
   have h1 := Subgroup.inv_mem _ h
   rw [mul_inv_rev, inv_inv] at h1
-  have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 ⟨b, hb⟩
+  have h2 := Subgroup.Normal.conj_mem _ h1 ⟨b, hb⟩
   rw [show (⟨b, hb⟩ : ↥Λ) * ((⟨b, hb⟩ : ↥Λ)⁻¹ * ⟨a, ha⟩) * (⟨b, hb⟩ : ↥Λ)⁻¹ =
     ⟨a, ha⟩ * (⟨b, hb⟩ : ↥Λ)⁻¹ by group] at h2
   exact ⟨_, h2, rfl⟩
@@ -775,6 +775,8 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
     have hct : g⁻¹ * s * g⁻¹⁻¹ ∈ Subgroup.centralizer ({t} : Set Y) := by
       rw [Subgroup.mem_centralizer_singleton_iff, ← hgu]
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hS₂u hs₂)
+      show g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * u * g⁻¹⁻¹) =
+        (g⁻¹ * u * g⁻¹⁻¹) * (g⁻¹ * s * g⁻¹⁻¹)
       rw [show g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * u * g⁻¹⁻¹) = g⁻¹ * (s * u) * g⁻¹⁻¹ by group, h1]
       group
     have hcN := hNt hct
@@ -875,9 +877,8 @@ theorem Z2Set.exists_split_t (hs : Z2Set n R S t J u R₀ T₀ P)
       have h1 : z = s⁻¹ * (s * z * s⁻¹) * s := by group
       rw [h1, show s⁻¹ * (s * z * s⁻¹) * s = s⁻¹ * (s * z * s⁻¹) * s⁻¹⁻¹ by group]
       have hs' : s⁻¹ * (s * z * s⁻¹) * s⁻¹⁻¹ = s * z * s⁻¹ := by
-        have hst' : s⁻¹ * t = t * s⁻¹ := by
-          rw [Subgroup.mem_centralizer_singleton_iff.symm]
-          exact Subgroup.inv_mem _ (hS₂t hs₂)
+        have hst' : s⁻¹ * t = t * s⁻¹ :=
+          (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.inv_mem _ (hS₂t hs₂))).eq
         obtain ⟨k, hk⟩ := hz
         rw [← hk]
         exact conj_eq_of_comm ((Commute.zpow_right (show Commute s⁻¹ t from hst') k).eq)

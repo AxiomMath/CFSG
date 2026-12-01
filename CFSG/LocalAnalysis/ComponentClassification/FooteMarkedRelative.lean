@@ -775,7 +775,7 @@ noncomputable def exists_relative_perfect_lift_normal_generation
       have hpP : (p : G) ∈ P := Subgroup.mem_subgroupOf.mp hp
       have hG := Subgroup.mem_centralizer_singleton_iff.mp (hPb hpP)
       apply H.subtype_injective
-      simpa using hG
+      simpa [Commute, SemiconjBy] using hG
   have hP0W0 : P.subgroupOf H ≤ W0 := by
     change P.subgroupOf H ≤
       (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual D).map D.subtype
@@ -791,7 +791,7 @@ noncomputable def exists_relative_perfect_lift_normal_generation
     have hw0D : w0 ∈ D := hW0leD hw0
     have hw0C : w0 ∈ Cb := (Subgroup.mem_inf.mp hw0D).2
     have hh := Subgroup.mem_centralizer_singleton_iff.mp hw0C
-    simpa using congrArg (fun z : H => (z : G)) hh
+    simpa [Commute, SemiconjBy] using congrArg (fun z : H => (z : G)) hh
   have hWperf : Group.IsPerfect W := by
     have : Group.IsPerfect W0 := hW0perf
     simpa [W] using Group.IsPerfect.map (H := W0) (f := H.subtype)

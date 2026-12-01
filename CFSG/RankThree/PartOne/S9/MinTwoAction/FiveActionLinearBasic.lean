@@ -46,11 +46,11 @@ theorem rep_eq_neg_one_of_central_involution {ρ : Representation K Γ W} (hρ :
     have hmem : ρ c w + w ∈ Module.End.eigenspace (ρ c) 1 := by
       rw [Module.End.mem_eigenspace_iff, one_smul, map_add]
       have hcc : ρ c (ρ c w) = w := by
-        rw [← Module.End.mul_apply, ← map_mul, hc2, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, hc2, map_one]
         rfl
       rw [hcc, add_comm]
     rw [h, Submodule.mem_bot] at hmem
-    rw [LinearMap.neg_apply, Module.End.one_apply]
+    rw [LinearMap.neg_apply, one_apply_eq_self]
     exact eq_neg_of_add_eq_zero_left hmem
   · exfalso
     apply hne

@@ -25,15 +25,17 @@ theorem v2_centerQuotient_lt_of_comm {G : Type*} [Group G] [Finite G] {s : G}
   have hvL : padicValNat 2 (Nat.card L) = padicValNat 2 (Nat.card (L ⧸ center L)) +
       padicValNat 2 (Nat.card (center L)) := by
     rw [card_eq_card_quotient_mul_card_subgroup (center L),
-      padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
-  have hvG : padicValNat 2 (Nat.card (L.map C.subtype)) ≤ padicValNat 2 (Nat.card G) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').1
-      (pow_padicValNat_dvd.trans (card_subgroup_dvd_card _))
+      v2_mul' Nat.card_pos.ne' Nat.card_pos.ne']
+  have hvG : padicValNat 2 (Nat.card (L.map C.subtype)) ≤ padicValNat 2 (Nat.card G) := by
+    simp only [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp
+      ((pow_multiplicity_dvd 2 (Nat.card (L.map C.subtype))).trans
+        (card_subgroup_dvd_card (L.map C.subtype)))
   rw [hLL'] at hvG
   rw [← not_le]
   intro hlt
-  have heq : padicValNat 2 (Nat.card (L.map C.subtype)) = padicValNat 2 (Nat.card G) := by
-    rw [hLL']
+  have heq : multiplicity 2 (Nat.card (L.map C.subtype)) = multiplicity 2 (Nat.card G) := by
+    rw [← Nat.padicValNat_def, ← Nat.padicValNat_def, hLL']
     omega
   obtain ⟨P⟩ : Nonempty (Sylow 2 (L.map C.subtype)) := inferInstance
   have hT : Nat.card ((P : Subgroup (L.map C.subtype)).map (L.map C.subtype).subtype) =
@@ -69,7 +71,9 @@ theorem v2_centerQuotient_lt_of_comm {G : Type*} [Group G] [Finite G] {s : G}
   have hord : orderOf (⟨⟨x, hxL⟩, hxZ⟩ : center L) = 2 := by
     rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, ← Subgroup.orderOf_coe x, hxs, hs]
   have h2 : 2 ∣ Nat.card (center L) := hord ▸ orderOf_dvd_natCard _
-  have := one_le_padicValNat_of_dvd (p := 2) Nat.card_pos.ne' h2
+  have h2' : 1 ≤ padicValNat 2 (Nat.card (center L)) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (p := 2) Nat.card_pos.ne' h2
   omega
 
 theorem v2_centerQuotient_lt {G : Type*} [Group G] [Finite G] {s : G} (hs : orderOf s = 2)
@@ -145,7 +149,7 @@ theorem v2_ordG2 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have h2 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
   have h3 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
   have h6 : q ^ 6 - 1 = (q ^ 2) ^ 3 - 1 := by rw [← pow_mul]
-  rw [Open.ordG2, padicValNat.mul (mul_ne_zero h1 h2) h3, padicValNat.mul h1 h2,
+  rw [Open.ordG2, v2_mul' (mul_ne_zero h1 h2) h3, v2_mul' h1 h2,
     v2_odd' hq.pow.not_two_dvd_nat, h6,
     v2_cube_sub hq.pow (le_trans hq3 (Nat.le_self_pow two_ne_zero q))]
   ring
@@ -159,8 +163,8 @@ theorem v2_ordTrialityD4 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have h3 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
   have h6 : q ^ 6 - 1 = (q ^ 2) ^ 3 - 1 := by rw [← pow_mul]
   have hodd : Odd (q ^ 8 + q ^ 4 + 1) := (hq.pow.add_odd hq.pow).add_one
-  rw [Open.ordTrialityD4, padicValNat.mul (mul_ne_zero (mul_ne_zero h0 h1) h2) h3,
-    padicValNat.mul (mul_ne_zero h0 h1) h2, padicValNat.mul h0 h1,
+  rw [Open.ordTrialityD4, v2_mul' (mul_ne_zero (mul_ne_zero h0 h1) h2) h3,
+    v2_mul' (mul_ne_zero h0 h1) h2, v2_mul' h0 h1,
     v2_odd' hq.pow.not_two_dvd_nat, v2_odd' hodd.not_two_dvd_nat, h6,
     v2_cube_sub hq.pow (le_trans hq3 (Nat.le_self_pow two_ne_zero q))]
   ring

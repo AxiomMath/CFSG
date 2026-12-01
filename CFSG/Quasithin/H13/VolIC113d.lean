@@ -12,13 +12,13 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Equiv
 open CFSG.LocalAnalysis.ComponentInitial
   (unique_field_nine_projective_linear_alternating_six_isomorphism)
 
-theorem card_sl2_nine [Fact (Nat.Prime 3)] :
+theorem card_sl2_nine :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 2)) = 720 := by
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     GaloisField.card 3 2 (by norm_num)]
   norm_num
 
-theorem exists_sl2_nine_alt6 [Fact (Nat.Prime 3)] :
+theorem exists_sl2_nine_alt6 :
     ∃ ψ : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 2) →* alternatingGroup (Fin 6),
       Function.Surjective ψ ∧
         ψ.ker = Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 2)) := by

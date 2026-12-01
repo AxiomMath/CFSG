@@ -38,7 +38,7 @@ theorem lMat_one_add_single (a : K) :
     exact det_transvection_of_ne 0 1 (by decide) a
   rw [lMat_eq_oddDiag hdet, oddDiag, barInvT_one_add_single h (by decide)]
   ext x y
-  rcases x with k | l | k <;> rcases y with m | n | m <;> simp [single_apply, one_apply]
+  rcases x with k | l | k <;> rcases y with m | n | m <;> simp [single_apply, Matrix.one_apply]
   exact Subsingleton.elim l n
 
 omit [CharP K 2] in
@@ -47,7 +47,7 @@ theorem oddUni_hermO (a : K) :
       single (Sum.inl 1 : HypIndex 2 1) (.inr (.inr 0)) (a ^ 2) := by
   rw [oddUni, hermO]
   ext x y
-  rcases x with k | l | k <;> rcases y with m | n | m <;> simp [single_apply, one_apply]
+  rcases x with k | l | k <;> rcases y with m | n | m <;> simp [single_apply, Matrix.one_apply]
 
 @[expose] def swapTwo : hypSU h 2 1 :=
   weylElt h (UnitarySixFieldTwo.one_mem_traceZero h) one_ne_zero
@@ -83,7 +83,7 @@ theorem coe_eq_one_add_single_of_mem {A : SpecialLinearGroup (Fin 2) K}
   obtain ⟨hlow, hdiag⟩ := hA
   have h10 := hlow 1 0 (by decide)
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply, h10, hdiag]
+  fin_cases i <;> fin_cases j <;> simp [h10, hdiag]
 
 variable {E : Type*} [Group E] {θ : E →* hypPSU h 2 1}
 

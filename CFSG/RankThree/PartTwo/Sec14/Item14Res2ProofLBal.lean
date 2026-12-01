@@ -36,8 +36,8 @@ theorem le_pPrimeCore_of_solvable {C : Type} [Group C] [Finite C] {b : C} (hb3 :
     exact CFSG.pPrimeCore_coprime_card
   have hMbC : Mb ≤ Subgroup.centralizer ({bb} : Set (C ⧸ O)) := by
     rintro _ ⟨m, hm, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hbb, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hMC hm)]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (hMC hm)).map ψ)
   have hMbN : Subgroup.centralizer ({bb} : Set (C ⧸ O)) ≤
       Subgroup.normalizer (Mb : Set (C ⧸ O)) := by
     intro t ht
@@ -127,7 +127,7 @@ theorem step143BalanceSz_of_sec4 (hbal : KS143LBalSec4) : Step143BalanceSz := by
       (x : G) ∈ Subgroup.centralizer ({b} : Set G) := by
     intro x
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
+      commute_iff_eq, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
   have hJM : J ≤ MB := le_of_mem_thetaComponentsIn hJ
   have hJp : Group.IsPerfect (J.subgroupOf Ca) := by
     obtain ⟨hJMsub, hJθ⟩ := mem_thetaComponentsIn_iff.mp hJ

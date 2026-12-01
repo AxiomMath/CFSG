@@ -36,7 +36,7 @@ theorem exists_longRoot_unitary (hK : Nat.card K = (p ^ f) ^ 2) {n : ℕ} (hn : 
   by_cases he : Even n
   · have hc : cartan n = CFSG.LieType.Universal.Symplectic.cartanC (n / 2) := by simp [cartan, he]
     have hd : divisible n = ∅ := by simp [divisible, he]
-    refine ⟨Pi.single k 1, Or.inl ⟨1, k, by rw [map_one, Module.End.one_apply]; exact rfl⟩, ?_,
+    refine ⟨Pi.single k 1, Or.inl ⟨1, k, by rw [map_one, one_apply_eq_self]; exact rfl⟩, ?_,
       toStd_last_even hk he,
       toStd_neg_last_even hk he⟩
     intro δ hδ
@@ -53,7 +53,7 @@ theorem exists_longRoot_unitary (hK : Nat.card K = (p ^ f) ^ 2) {n : ℕ} (hn : 
       rw [hd]
       exact hk'
     refine ⟨2 • Pi.single k 1,
-      Or.inr ⟨1, k, hkd, by rw [map_one, Module.End.one_apply]; exact rfl⟩, ?_, ?_, ?_⟩
+      Or.inr ⟨1, k, hkd, by rw [map_one, one_apply_eq_self]; exact rfl⟩, ?_, ?_, ?_⟩
     · intro δ hδ
       have hlong := CFSG.ClassicalInvolution.ModelFacts.isLongest_two_nsmul_single_BC
         (m := n / 2) hm hc (isFiniteType_cartan n) hk'

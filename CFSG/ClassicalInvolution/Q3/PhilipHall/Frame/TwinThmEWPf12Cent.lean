@@ -8,8 +8,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWHull
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -23,7 +21,6 @@ namespace TwinThmEW
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section Cent
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 

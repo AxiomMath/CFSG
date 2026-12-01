@@ -30,16 +30,16 @@ private theorem zpow_apply_fixed {g : ModGL Tag.E6 F} {v : RootModule Tag.E6 F}
     have h1 : (((g⁻¹ : ModGL Tag.E6 F)) : Module.End F (RootModule Tag.E6 F))
         (((g : ModGL Tag.E6 F) : Module.End F (RootModule Tag.E6 F)) v) =
         (((g⁻¹ * g : ModGL Tag.E6 F)) : Module.End F (RootModule Tag.E6 F)) v := by
-      rw [Units.val_mul, Module.End.mul_apply]
-    rwa [h, inv_mul_cancel, Units.val_one, Module.End.one_apply] at h1
+      rw [Units.val_mul, mul_apply_eq_comp]
+    rwa [h, inv_mul_cancel, Units.val_one, one_apply_eq_self] at h1
   refine zpow_induction_right (g := g)
     (P := fun a : ModGL Tag.E6 F =>
       ((a : Module.End F (RootModule Tag.E6 F)) v = v)) ?_ ?_ ?_ m
-  · rw [Units.val_one, Module.End.one_apply]
+  · rw [Units.val_one, one_apply_eq_self]
   · intro a ha
-    rw [Units.val_mul, Module.End.mul_apply, h, ha]
+    rw [Units.val_mul, mul_apply_eq_comp, h, ha]
   · intro a ha
-    rw [Units.val_mul, Module.End.mul_apply, hinv, ha]
+    rw [Units.val_mul, mul_apply_eq_comp, hinv, ha]
 
 end PowerFix
 

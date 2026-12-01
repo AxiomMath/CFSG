@@ -19,12 +19,12 @@ theorem faithful {F V H : Type*} [Field F] [Group H] [Finite H] [AddCommGroup V]
   let K : Subgroup H :=
     { carrier := {g | ∀ w ∈ W, σ g w = w}
       mul_mem' := fun {a b} ha hb w hw => by
-        rw [map_mul, Module.End.mul_apply, hb w hw, ha w hw]
+        rw [map_mul, mul_apply_eq_comp, hb w hw, ha w hw]
       one_mem' := fun w _ => by simp
       inv_mem' := fun {a} ha w hw => by
         have h := ha w hw
         have h2 : σ a⁻¹ (σ a w) = w := by
-          rw [← Module.End.mul_apply, ← map_mul]; simp
+          rw [← mul_apply_eq_comp, ← map_mul]; simp
         rw [h] at h2; exact h2 }
   have hEK : E ≤ K := fun g hg w hw => by
     have := (Representation.mem_invariants _ _).1 hw ⟨g, hg⟩

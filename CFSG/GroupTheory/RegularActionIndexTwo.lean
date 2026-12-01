@@ -74,7 +74,7 @@ theorem exists_relIndex_two_le_of_rk {W : Type} [CommGroup W] [Finite W]
   · obtain ⟨i, hi⟩ := hWpg.index A
     have hrkIdx : rkIdx A = i := by
       unfold rkIdx
-      rw [hi, padicValNat.prime_pow]
+      rw [hi, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hi0 : i ≠ 0 := by
       intro h0
       have h1 : A.index = 1 := by rw [hi, h0, pow_zero]

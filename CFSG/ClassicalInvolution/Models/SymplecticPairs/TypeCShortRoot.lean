@@ -512,7 +512,8 @@ theorem map_conj_inf_centralizer {G : Type*} [Group G] (M : Subgroup G) {w : G} 
     refine ⟨w⁻¹ * x * w, ⟨mul_mem (mul_mem (inv_mem hw) hx) hw, ?_⟩, by group⟩
     have h1 : d * (w⁻¹ * x * w) = w⁻¹ * (w * d * w⁻¹ * x) * w := by group
     have h2 : (w⁻¹ * x * w) * d = w⁻¹ * (x * (w * d * w⁻¹)) * w := by group
-    rw [h2, h1, hxc]
+    show (w⁻¹ * x * w) * d = d * (w⁻¹ * x * w)
+    rw [h2, hxc, ← h1]
 
 theorem planeWeyl_mem : planeWeyl K n j ∈ suppGroup (coords i ∪ coords j) :=
   suppGroup_mono Set.subset_union_right (isSupp_longBlock j _)

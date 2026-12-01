@@ -107,7 +107,7 @@ private theorem map_centralizer_qHP_of_orderOf_three
   · intro w hw
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hw
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact Commute.map hy (qHP D)
   · intro w hw
     obtain ⟨m₀, rfl⟩ := qHP_surjective D w
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

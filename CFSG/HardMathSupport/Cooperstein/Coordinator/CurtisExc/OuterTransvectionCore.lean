@@ -71,11 +71,11 @@ abbrev opA (t : (Module.End (ZMod 2) V)ˣ) : Module.End (ZMod 2) V := (t : Modul
 
 theorem unit_apply_inv (g : (Module.End (ZMod 2) V)ˣ) (v : V) : g.val (g⁻¹.val v) = v := by
   have := LinearMap.congr_fun (Units.mul_inv g) v
-  rwa [Module.End.mul_apply, Module.End.one_apply] at this
+  rwa [mul_apply_eq_comp, one_apply_eq_self] at this
 
 theorem unit_inv_apply (g : (Module.End (ZMod 2) V)ˣ) (v : V) : g⁻¹.val (g.val v) = v := by
   have := LinearMap.congr_fun (Units.inv_mul g) v
-  rwa [Module.End.mul_apply, Module.End.one_apply] at this
+  rwa [mul_apply_eq_comp, one_apply_eq_self] at this
 
 theorem opA_apply (t : (Module.End (ZMod 2) V)ˣ) (v : V) : opA t v = t.val v + v := by
   simp [opA, vec_sub_eq]
@@ -83,7 +83,7 @@ theorem opA_apply (t : (Module.End (ZMod 2) V)ˣ) (v : V) : opA t v = t.val v + 
 theorem opA_sq (t : (Module.End (ZMod 2) V)ˣ) (ht : t * t = 1) (v : V) : opA t (opA t v) = 0 := by
   have h : t.val (t.val v) = v := by
     have := congrArg (fun x : (Module.End (ZMod 2) V)ˣ => x.val v) ht
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [opA_apply, opA_apply, map_add, h]
   have := vec_add_self (t.val v)
   have h2 := vec_add_self v
@@ -109,7 +109,7 @@ theorem inv_iff (x : (Module.End (ZMod 2) V)ˣ) :
     have h2 : x.val (x.val v) = v := by
       have := congrArg (fun y => y + v) h1
       simpa [add_assoc, vec_add_self] using this
-    simpa [Module.End.mul_apply] using h2
+    simpa [mul_apply_eq_comp] using h2
 
 def TvW (t : (Module.End (ZMod 2) V)ˣ) (w : V) : Prop :=
   w ≠ 0 ∧ (∃ v, opA t v = w) ∧ ∀ v, opA t v = 0 ∨ opA t v = w
@@ -135,7 +135,7 @@ theorem opA_conj (g t : (Module.End (ZMod 2) V)ˣ) (v : V) :
     opA (g * t * g⁻¹) v = g.val (opA t (g⁻¹.val v)) := by
   have h : g.val (g⁻¹.val v) = v := unit_apply_inv g v
   rw [opA_apply, opA_apply, map_add]
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   rw [h]
 
 theorem tvW_conj (g t : (Module.End (ZMod 2) V)ˣ) {w : V} (h : TvW t w) :
@@ -178,7 +178,7 @@ theorem pair_ne [Finite V] {L : Subgroup (Module.End (ZMod 2) V)ˣ}
   have hx : ∀ v, opA (s * t) v = opA s v + opA t v + opA s (opA t v) := by
     intro v
     rw [opA_apply]
-    simp only [Units.val_mul, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp]
     rw [app_eq t v, map_add, app_eq s (opA t v), app_eq s v]
     calc opA s (opA t v) + opA t v + (opA s v + v) + v =
           (opA s (opA t v) + opA t v + opA s v) + (v + v) := by abel
@@ -205,7 +205,7 @@ theorem pair_ne [Finite V] {L : Subgroup (Module.End (ZMod 2) V)ˣ}
           _ = opA s (opA t v) + (opA (s * t) v + opA (s * t) v) + v := by rw [hxx]; abel
           _ = opA s (opA t v) + v := by rw [vec_add_self, add_zero]
       rw [opA_apply]
-      simp only [Units.val_mul, Module.End.mul_apply] at h2 ⊢
+      simp only [Units.val_mul, mul_apply_eq_comp] at h2 ⊢
       rw [h2, add_assoc, vec_add_self, add_zero]
     have hyinv : ((s * t) * (s * t)) * ((s * t) * (s * t)) = 1 :=
       (inv_iff _).2 fun v => by rw [hy, hy, hBA, map_zero]
@@ -411,7 +411,7 @@ theorem outer_transvection_core [Finite V] {L : Subgroup (Module.End (ZMod 2) V)
     have hsu : s.1.val u = m • w s + u := by
       rw [app_eq, hopA s]
     have hx2 : (s.1 * t.1).val u = m • w t + u := by
-      simp only [Units.val_mul, Module.End.mul_apply]
+      simp only [Units.val_mul, mul_apply_eq_comp]
       rw [hts, map_add, map_smul, hsw, hsu, smul_add]
       calc m • w s + m • w t + (m • w s + u) = (m • w s + m • w s) + m • w t + u := by abel
         _ = m • w t + u := by rw [vec_add_self, zero_add]

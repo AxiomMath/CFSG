@@ -21,7 +21,7 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 theorem co1W4_check : W4Data.check (ops2 24) co1W4 = true :=
   Certificates.certificate8153
 
-theorem four_le_localRank_three_Co1 [Finite NativeSporadic.Co1] :
+theorem four_le_localRank_three_Co1 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.Co1 :=
   OpsSpec.four_le_localRank_three_of_w4Check (spec2 24) co1W4 co1W4_check rfl
 

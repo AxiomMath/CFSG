@@ -27,7 +27,7 @@ theorem spEnd_pow_fieldSp {σ : K ≃+* K} {a : StatedSp r K} (ha : fieldSp r K 
   induction n generalizing w with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ← ih]
+    rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ← ih]
     congr 1
     have := spEnd_fieldSp σ a w
     rwa [ha] at this
@@ -87,7 +87,7 @@ theorem exists_rational_pair [Finite K] [CharP K 2] {σ : K ≃+* K} {a : Stated
     have hu' : u ∈ LinearMap.range (avg (spEnd a) p) := by rw [range_avg hodd hÂp]; exact hu
     obtain ⟨x, rfl⟩ := hu'
     have hPu : avg (spEnd a) p (avg (spEnd a) p x) = avg (spEnd a) p x := by
-      rw [← Module.End.mul_apply, hidem]
+      rw [← mul_apply_eq_comp, hidem]
     conv_lhs => rw [← hPu, pi_eq_sum_univ (avg (spEnd a) p x)]
     simp only [map_sum, map_smul, b]
     refine Finset.sum_congr rfl fun i _ => ?_

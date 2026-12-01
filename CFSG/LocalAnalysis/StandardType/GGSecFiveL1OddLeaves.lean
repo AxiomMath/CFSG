@@ -451,7 +451,7 @@ theorem exists_nonadj_pair {ι : Type} {M : CoxeterMatrix ι} (hM : GGIsWeylMatr
     · rw [hB, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
       have hne : (⟨0, by omega⟩ : Fin n) ≠ ⟨2, by omega⟩ := by simp [Fin.ext_iff]
       simp only [CoxeterMatrix.B, Matrix.of_apply, ite_eq_right hne]
-      split_ifs <;> first | rfl | (exfalso; simp_all; try omega)
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     · rw [hD, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
       refine ggCoxeterMatrixD_eq_two hn4 _ _ (by simp [Fin.ext_iff]) ?_ ?_ <;>
         simp only [CFSG.Timmesfeld.edgeD] <;> omega
@@ -506,9 +506,9 @@ theorem isWeylMatrixAD_or_E
     have hss : ∀ i, M'.simple i * M'.simple i = 1 := fun i => by
       simpa [CoxeterMatrix.toCoxeterSystem_simple] using
         (CoxeterSystem.simple_mul_simple_self M'.toCoxeterSystem i)
-    have hs1 : ∀ i, M'.simple i ≠ 1 := fun i => by
-      simpa [CoxeterMatrix.toCoxeterSystem_simple] using
-        (CoxeterSystem.simple_ne_one M'.toCoxeterSystem i)
+    have hs1 : ∀ i, M'.simple i ≠ 1 := fun i h => by
+      have hlen := CoxeterSystem.length_simple M'.toCoxeterSystem i
+      simp [CoxeterMatrix.toCoxeterSystem_simple, h] at hlen
     have hne : φ (M'.simple u) ≠ φ (M'.simple b) := fun h => hub (hsi (hφ h))
     have hcomm : φ (M'.simple u) * φ (M'.simple b) = φ (M'.simple b) * φ (M'.simple u) := by
       rw [← map_mul, ← map_mul, ggSimplyLaced_simple_comm hlab]

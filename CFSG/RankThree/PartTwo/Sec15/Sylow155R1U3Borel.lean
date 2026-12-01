@@ -89,8 +89,8 @@ theorem res1U3_isSolvable_stabilizer [Finite Y] {n : ℕ} (hn : 0 < n) (heven : 
   have hI : ∀ σ τ : MulAut Y, KFacts.IsInnerAut (σ * τ * σ⁻¹ * τ⁻¹) :=
     KFacts.isInnerAut_commutator_of_mulEquiv_unitaryPSU hU' (res1U3_two_pow_mod_three heven)
       (res1U3_two_lt_two_pow hn2) (res1U3Equiv (by omega) e)
-  refine Group.isSolvable_of_ker_le_range φ Abelianization.of ?_
-  rw [Abelianization.ker_of, commutator_def, Subgroup.commutator_le]
+  refine Group.isSolvable_of_ker_le_range φ Group.Abelianization.of ?_
+  rw [Group.Abelianization.ker_of, commutator_def, Subgroup.commutator_le]
   rintro σ - τ -
   obtain ⟨g, hg⟩ := hI σ τ
   have hgB : MulAut.conj g ∈ B := by

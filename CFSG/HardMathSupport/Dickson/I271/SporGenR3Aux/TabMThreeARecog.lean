@@ -14,11 +14,7 @@ variable {G : Type*} [Group G]
 
 theorem mem_centralizer_conj_iff (c x u : G) :
     c * u * c⁻¹ ∈ centralizer ({c * x * c⁻¹} : Set G) ↔ u ∈ centralizer ({x} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  have e1 : c * u * c⁻¹ * (c * x * c⁻¹) = c * (u * x) * c⁻¹ := by group
-  have e2 : c * x * c⁻¹ * (c * u * c⁻¹) = c * (x * u) * c⁻¹ := by group
-  rw [e1, e2]
-  simp
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, Commute.conj_iff]
 
 theorem natCard_centralizer_eq_of_isConj {s τ : G} (h : IsConj s τ) :
     Nat.card ↥(centralizer ({s} : Set G)) = Nat.card ↥(centralizer ({τ} : Set G)) := by

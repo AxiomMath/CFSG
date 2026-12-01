@@ -151,7 +151,7 @@ theorem sixA_model_exists_C :
     ∃ s ∈ Subgroup.centralizer ({sixASigma} : Set (Sym 7)), s ^ 2 = 1 ∧ sixAIsC s := by
   refine ⟨sixASigma * sixAExt (Equiv.swap (0 : Fin 5) 1), ?_, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [mul_assoc, ((sixAExt_disjoint _).commute).eq.symm]
+    exact (Commute.refl sixASigma).mul_left ((sixAExt_disjoint _).commute).symm
   · exact sixA_sigma_ext_sq _ sixA_swap_sq
   · refine ⟨?_, ?_⟩
     · rw [sixA_cycleType_sigma_mul_ext, sixA_swap_cycleType]; rfl
@@ -161,7 +161,7 @@ theorem sixA_model_exists_D :
     ∃ s ∈ Subgroup.centralizer ({sixASigma} : Set (Sym 7)), s ^ 2 = 1 ∧ sixAIsD s := by
   refine ⟨sixASigma * sixAExt (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 2 3), ?_, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [mul_assoc, ((sixAExt_disjoint _).commute).eq.symm]
+    exact (Commute.refl sixASigma).mul_left ((sixAExt_disjoint _).commute).symm
   · exact sixA_sigma_ext_sq _ sixA_swap_mul_sq
   · refine ⟨?_, ?_⟩
     · rw [sixA_cycleType_sigma_mul_ext, sixA_swap_mul_cycleType]; rfl

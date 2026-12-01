@@ -41,8 +41,8 @@ theorem KConf.not_alt (h : KConf G N) {n : ℕ} (hn : 7 ≤ n) :
     exact congrArg (fun f : Perm (Fin n) => f x) this
   have hψmem : ∀ x : ↥(centralizer ({b} : Set G)),
       ι x ∈ centralizer ({β} : Set (Perm (Fin n))) := fun x => by
-    rw [mem_centralizer_singleton_iff, hβdef, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp x.2]
+    rw [mem_centralizer_singleton_iff, hβdef]
+    exact (mem_centralizer_singleton_iff.mp x.2).map ι
   set ψ : ↥(centralizer ({b} : Set G)) →* ↥(centralizer ({β} : Set (Perm (Fin n)))) :=
     (ι.comp (centralizer ({b} : Set G)).subtype).codRestrict _ hψmem with hψ
   have hψinj : Function.Injective ψ := fun x y hxy =>

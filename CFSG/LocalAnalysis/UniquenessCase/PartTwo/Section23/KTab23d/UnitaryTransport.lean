@@ -28,7 +28,7 @@ theorem exists_isHypTransport_first {p f : ℕ} {K : Type} [Field K] (h : Unitar
     (stdHermForm_separatingLeft h (2 * r + ε)) (Module.finrank_fin_fun K) hr ha hb hab
   refine ⟨Matrix.of fun k x => w x k, ?_, ?_⟩
   · ext x y
-    rw [← hw x y, stdHermForm_apply, mul_apply]
+    rw [← hw x y, stdHermForm_apply, Matrix.mul_apply]
     rfl
   · rw [mulVec_single_one]
     exact hwa

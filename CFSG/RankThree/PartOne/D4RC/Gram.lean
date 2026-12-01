@@ -124,18 +124,18 @@ theorem rg_entry_borel_mul {b b' : ModGL d4 K} (hb : b ∈ borelGroup d4 K)
   · intro h0
     have h1 := hrow (((b⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K))
       (Finsupp.single rgLo 1))
-    rw [h0, zero_mul, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply, Finsupp.single_eq_same] at h1
+    rw [h0, zero_mul, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self, Finsupp.single_eq_same] at h1
     exact one_ne_zero h1
   · intro h0
     rw [h0, zero_smul] at hcol
     have h2 := congrArg (((b'⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K)) ·) hcol
     simp only [map_zero] at h2
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply] at h2
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self] at h2
     have h3 := congrArg (· rgHi) h2
     simp at h3
-  · simp only [rgEntry, Units.val_mul, Module.End.mul_apply]
+  · simp only [rgEntry, Units.val_mul, mul_apply_eq_comp]
     rw [hcol, map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, hrow]
     ring
 
@@ -155,7 +155,7 @@ theorem rg_list_prod_weylElt_rootVec (ω : List (Fin d4.rank)) {β : Fin d4.rank
         reflect d4 i ((coxeterSystem d4).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 theorem rg_entry_canonicalRep (w : WeylGroup d4) :
@@ -274,8 +274,8 @@ theorem rg_entry_twistHom (σ : K →+* K) (g : ModGL d4 K) :
   have hP' : (((diagramMap TwistTag.D4 K)⁻¹ : ModGL d4 K) : Module.End K (RootModule d4 K))
       (Finsupp.single rgHi 1) = Finsupp.single rgHi 1 := by
     conv_lhs => rw [← hP]
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hlo : ∀ w : RootModule d4 K,
       (diagramMap TwistTag.D4 K : Module.End K (RootModule d4 K)) w rgLo = w rgLo := by
     intro w
@@ -284,7 +284,7 @@ theorem rg_entry_twistHom (σ : K →+* K) (g : ModGL d4 K) :
     congr 1
     change Sum.inr ⟨permLattice TwistTag.D4.perm.symm (-highRoot d4), _⟩ = rgLo
     simp only [rg_perm_highRoot.2]
-  rw [rgEntry, rgEntry, coe_twistHom, Module.End.mul_apply, Module.End.mul_apply, hP', hlo,
+  rw [rgEntry, rgEntry, coe_twistHom, mul_apply_eq_comp, mul_apply_eq_comp, hP', hlo,
     entrywise_single, Finsupp.mapRange_apply]
 
 theorem rg_entry_fixed {σ : K →+* K} {g : adjointGroup d4 K}

@@ -193,7 +193,7 @@ theorem isPerfect_of_simple_nonsolvable {S : Type} [Group S] [IsSimpleGroup S]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hb | ht
   · exfalso
     apply hns
-    exact ⟨⟨1, by rw [derivedSeries_one]; exact hb⟩⟩
+    exact ⟨⟨1, by rw [Subgroup.derivedSeries_one]; exact hb⟩⟩
   · exact ⟨ht⟩
 
 variable {W S : Type} [Group W] [Finite W] [Group S]
@@ -201,17 +201,17 @@ variable {W S : Type} [Group W] [Finite W] [Group S]
 theorem exists_perfect_surjective [Group.IsPerfect S] (g : W →* S) (hg : Function.Surjective g) :
     ∃ W₀ : Subgroup W, ⁅W₀, W₀⁆ = W₀ ∧ Function.Surjective (g.comp W₀.subtype) := by
   classical
-  obtain ⟨m, hm⟩ := (Set.toFinite (Set.range (derivedSeries W))).exists_minimal
-    ⟨derivedSeries W 0, ⟨0, rfl⟩⟩
+  obtain ⟨m, hm⟩ := (Set.toFinite (Set.range (Subgroup.derivedSeries W))).exists_minimal
+    ⟨Subgroup.derivedSeries W 0, ⟨0, rfl⟩⟩
   obtain ⟨n, rfl⟩ := hm.prop
-  have hnext : derivedSeries W (n + 1) = derivedSeries W n :=
-    hm.eq_of_le ⟨n + 1, rfl⟩ (derivedSeries_antitone W (Nat.le_succ n))
-  refine ⟨derivedSeries W n, ?_, ?_⟩
-  · rw [← derivedSeries_succ, hnext]
-  · have himage := derivedSeries_le_map_derivedSeries hg n
+  have hnext : Subgroup.derivedSeries W (n + 1) = Subgroup.derivedSeries W n :=
+    hm.eq_of_le ⟨n + 1, rfl⟩ (Subgroup.derivedSeries_antitone W (Nat.le_succ n))
+  refine ⟨Subgroup.derivedSeries W n, ?_, ?_⟩
+  · rw [← Subgroup.derivedSeries_succ, hnext]
+  · have himage := Subgroup.derivedSeries_le_map_derivedSeries hg n
     rw [Group.IsPerfect.derivedSeries_eq_top] at himage
     intro s
-    have : s ∈ (derivedSeries W n).map g := himage (Subgroup.mem_top s)
+    have : s ∈ (Subgroup.derivedSeries W n).map g := himage (Subgroup.mem_top s)
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 this
     exact ⟨⟨w, hw⟩, rfl⟩
 

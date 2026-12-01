@@ -30,7 +30,7 @@ theorem exists_yComponent_dvd_aux_not_dvd_card_iSup {Y : Type} [Group Y] [Finite
   rw [← hrange] at hdvd
   have h1 := hdvd.trans (Subgroup.card_range_dvd _)
   rw [Nat.card_pi] at h1
-  rw [(Nat.prime_iff.mp hp).dvd_finsetProd_iff] at h1
+  rw [Prime.dvd_finsetProd_iff (Nat.prime_iff.mp hp)] at h1
   obtain ⟨i, -, hi⟩ := h1
   exact hS i.1 i.2 hi
 

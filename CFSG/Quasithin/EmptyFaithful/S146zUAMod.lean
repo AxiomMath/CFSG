@@ -178,7 +178,7 @@ theorem Wsub_ne_bot (S : Setting146 G T M) (hred : IsRedCE T M H PQ 5)
   have hne : uHi T M H H₁ ≠ quasithinOmegaOneCenter T := by
     intro heq
     rw [heq] at h4
-    simp [mIdx] at h4
+    simp [mIdx, Nat.padicValNat_def] at h4
   obtain ⟨u, huJ, huZ⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne (Z_le_uHi T M H H₁) hne.symm)
   have hHG : H ≤ mcOf T := S.le_mcOf hred.isHTM
   have hH₁H : H₁ ≤ H := h.le₁.trans h.le

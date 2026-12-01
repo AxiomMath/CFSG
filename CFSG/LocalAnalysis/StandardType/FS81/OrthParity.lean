@@ -98,7 +98,7 @@ private theorem frameA_sq_apply {Q : QuadraticForm (ZMod 2) V}
     simp only [map_add]
     have ha3w : frameA F i (frameA F i (frameA F i w)) = w := by
       have h := congrArg (fun g : V ≃ₗ[ZMod 2] V => g w) ha3
-      simpa [pow_succ, LinearEquiv.mul_apply] using h
+      simpa [pow_succ, mul_apply_eq_comp] using h
     rw [ha3w]
     abel
   have hx0 : frameA F i (frameA F i w) + frameA F i w + w = 0 :=
@@ -231,7 +231,7 @@ private theorem reflect_commute_of_fix {Q : QuadraticForm (ZMod 2) V} {w : V} (h
     have h1 : polar Q w (b v) = polar Q (b w) (b v) := by rw [hbw]
     calc polar Q w (b v) = polar Q (b w) (b v) := h1
       _ = polar Q w v := polar_map_of_mem hb w v
-  simp only [LinearEquiv.mul_apply, reflect_apply hQw_ne, map_sub, map_smul, hbw, hpolar]
+  simp only [mul_apply_eq_comp, reflect_apply hQw_ne, map_sub, map_smul, hbw, hpolar]
 
 private theorem reflect_conj_frameA [FiniteDimensional (ZMod 2) V]
     {Q : QuadraticForm (ZMod 2) V}
@@ -248,10 +248,10 @@ private theorem reflect_conj_frameA [FiniteDimensional (ZMod 2) V]
     rw [polar_w_frameAv hAO F i hw, hQw]
   have hpow2 : ∀ x : V, (frameA F i ^ 2) x = frameA F i (frameA F i x) := by
     intro x
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
   have ha3w : frameA F i (frameA F i (frameA F i w)) = w := by
     have h := congrArg (fun g : V ≃ₗ[ZMod 2] V => g w) (frameA_pow_three F i)
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hρw : reflect Q w w = w := by
     rw [reflect_apply hQw_ne, hpw, zero_div, zero_smul, sub_zero]
   have hρaw : reflect Q w (frameA F i w) = (frameA F i ^ 2) w := by
@@ -296,12 +296,12 @@ private theorem reflect_conj_frameA [FiniteDimensional (ZMod 2) V]
     have hvu_a2 : (frameA F i ^ 2) (v - u) = v - u := by
       rw [hpow2, hvu_a, hvu_a]
     have hρaρ_vu : (reflect Q w * frameA F i * reflect Q w) (v - u) = (frameA F i ^ 2) (v - u) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hvu_ρ, hvu_a, hvu_ρ, hvu_a2]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hvu_ρ, hvu_a, hvu_ρ, hvu_a2]
     have hρaρ_w : (reflect Q w * frameA F i * reflect Q w) w = (frameA F i ^ 2) w := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρw, hρaw]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hρw, hρaw]
     have hρaρ_aw : (reflect Q w * frameA F i * reflect Q w) (frameA F i w) =
         (frameA F i ^ 2) (frameA F i w) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρaw]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hρaw]
       rw [hpow2 w, hpow2 (frameA F i w), ha3w, hρw]
     have hspan_u : u ∈ Submodule.span (ZMod 2) {w, frameA F i w} := by
       rw [← frameA_span F i hw hw0 hU]; exact hu_mem

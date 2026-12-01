@@ -63,7 +63,8 @@ theorem qcTransfer_centralizer_eq_map {F : Type*} [Group F] [Finite F] (R : Subg
     exact (mul_inv_eq_iff_eq_mul.mp hcfix).symm
   · rintro _ ⟨c, hc, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hc
-    rw [mem_centralizer_singleton_iff, ← map_mul, hc, map_mul]
+    rw [mem_centralizer_singleton_iff]
+    exact hc.map _
 
 theorem qcTransfer_subgroupOf_le_center {H : Type} [Group H] [Finite H] {J : Subgroup H}
     (hJq : CFSG.Open.IsQuasisimple ↥J) {n : ℕ} (hJm : LieModel (↥J ⧸ center ↥J) .PSU 3 2 n)
@@ -271,7 +272,7 @@ theorem quasi_transfer {H : Type} [Group H] [Finite H] {J : Subgroup H}
         rw [← map_mul, mem_centralizer_iff.mp hcJ' j hj, map_mul]
       · show θ c ∈ centralizer ({θ t} : Set (H ⧸ R))
         rw [mem_centralizer_singleton_iff] at hca' ⊢
-        rw [← map_mul, hca', map_mul]
+        exact hca'.map θ
   obtain ⟨S, hS⟩ := exists_sylow_inf_centralizer_eq_zpowers ht htJ hrank
   have hsylb : ∃ Sb : Sylow 2 ↥(centralizer ((J.map θ : Subgroup (H ⧸ R)) : Set (H ⧸ R)) ⊓
       centralizer ({θ t} : Set (H ⧸ R))),

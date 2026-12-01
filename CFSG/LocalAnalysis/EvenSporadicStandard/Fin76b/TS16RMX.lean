@@ -18,7 +18,7 @@ theorem exists_invol_cent_nine {G : Type} [Group G] [Finite G] {L : Subgroup G} 
   obtain ⟨D, hD_eq⟩ : ∃ D : Subgroup G, D = L ⊓ centralizer ({β} : Set G) := ⟨_, rfl⟩
   have hDcard : Nat.card ↥D = 1080 := by rw [hD_eq]; exact hD
   have memD : ∀ x : G, x ∈ D ↔ x ∈ L ∧ x * β = β * x := fun x => by
-    rw [hD_eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hD_eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hcommD : ∀ x ∈ D, ξ' * x * ξ'⁻¹ * x⁻¹ ∈ zpowers β := by
     rw [hD_eq]; exact hcomm
   have hcomm_zp : ∀ x ∈ D, ∀ b ∈ zpowers β, x * b = b * x := by

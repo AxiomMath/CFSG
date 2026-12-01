@@ -60,7 +60,7 @@ theorem commute_of_perfect_pair (hd : d * d = 1) (hd1 : d1 * d1 = 1) (hcomm : d 
   have hmem : (⟨b, hb⟩ : B) ∈ commutator B := by
     rw [hB.commutator_eq_top]
     exact Subgroup.mem_top _
-  have h := Abelianization.commutator_subset_ker
+  have h := Group.Abelianization.commutator_le_ker
     ((pairSign hd hd1 hcomm hne huniq).comp B.subtype) hmem
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype] at h
   change (if (b : G) * d * (b : G)⁻¹ = d then (1 : ℤˣ) else -1) = 1 at h
@@ -82,7 +82,7 @@ theorem card_quotient_center_of_component_pair [Finite G] {Q : Type*} [Group Q]
     apply Subtype.ext
     rw [SubmonoidClass.coe_pow, show (2 : ℕ) ^ 2 = 2 * 2 from rfl, pow_mul, sq, sq]
     exact hρk g (MonoidHom.mem_ker.1 g.2)⟩
-  have hker : Group.IsSolvable ρ.ker := @IsNilpotent.to_isSolvable _ _ hp.isNilpotent
+  have hker : Group.IsSolvable ρ.ker := @Group.IsNilpotent.to_isSolvable _ _ hp.isNilpotent
   let W : Subgroup ↥(Subgroup.centralizer ({d * d1} : Set G)) :=
     (Subgroup.centralizer ({d} : Set G)).comap (Subgroup.centralizer ({d * d1} : Set G)).subtype
   have hBW : B ≤ W := fun b hb => by

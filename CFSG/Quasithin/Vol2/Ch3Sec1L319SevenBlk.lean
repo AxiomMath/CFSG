@@ -36,7 +36,7 @@ theorem BlkCtx.symBlkS (h : BlkCtx X T M 𝓗) {H : Subgroup (MulAut V)} (hH : H
       have hperf : Group.IsPerfect ↥H := hnat.isPerfect (by omega)
       set f : ↥H →* ℤˣ := Equiv.Perm.sign.comp θ.toMonoidHom with hf
       have hr : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
-      have hsub : Subsingleton ↥f.range := inferInstance
+      have hsub : Subsingleton ↥f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
       have hne : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by
         intro h01
         have := congrArg Fin.val h01

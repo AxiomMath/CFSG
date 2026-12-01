@@ -193,7 +193,16 @@ theorem rank_twistedE6_five {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K :
     rw [hK, sq_sub_one_eq]; exact Dvd.dvd.mul_right hpq _
   have hker : ¬ 5 ∣ Nat.card (zpowMatrix (G := Kˣ) Tag.E6.cartan).ker :=
     not_dvd_of_dvd_lt card_ker_zpowMatrix_dvd_E6 (by norm_num) (by norm_num)
-  have hds := fun [Fintype (WeylGroup Tag.E6)] (x : ℕ) => CFSG.RankThree.Chevalley.sum_length_E6_eq x
+  have hds : ∀ [Fintype (WeylGroup Tag.E6)] (x : ℕ), ∑ w : WeylGroup Tag.E6,
+      x ^ (coxeterSystem Tag.E6).length w =
+      (([2, 5, 6, 8, 9, 12] : List ℕ).map fun d => ∑ i ∈ Finset.range d, x ^ i).prod :=
+    fun x => by
+      rw [show (@Finset.univ (WeylGroup Tag.E6) (inferInstance : Fintype (WeylGroup Tag.E6))) =
+          @Finset.univ (WeylGroup Tag.E6)
+            CFSG.RankThree.Chevalley.instFintypeWeylGroupE6EWeylLengthPolynomials from
+        congrArg (fun i : Fintype (WeylGroup Tag.E6) =>
+          @Finset.univ (WeylGroup Tag.E6) i) (Subsingleton.elim _ _)]
+      exact CFSG.RankThree.Chevalley.sum_length_E6_eq x
   have hidx : ¬ 5 ∣ ι.range.index := by
     refine not_dvd_index_of_card_eq hp _ ?_
     rw [← Nat.card_congr (MonoidHom.ofInjective hιi).toEquiv,

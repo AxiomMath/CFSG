@@ -362,7 +362,7 @@ theorem card_inf_centralizer_eq (B : Subgroup G) (τ : G) :
     Nat.card ↥(B ⊓ Subgroup.centralizer ({τ} : Set G)) = centCard B τ := by
   unfold centCard
   refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 end CFSG.GH74.KGroups
 

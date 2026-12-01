@@ -262,9 +262,9 @@ theorem false_of_concl11_F4 (h12813 : Lemma12_8_13_F4)
       obtain ⟨f', hf'⟩ := hNorm (γ⁻¹ : ↥Γ) (γ⁻¹).2 f
       have h1 : (γ : D.V ≃ₗ[ZMod 2] D.V)⁻¹ * χ₀ f * γ = χ₀ f' := by simpa using hf'
       have h2 := hall₀ f'
-      rw [← h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h2
+      rw [← h1, mul_apply_eq_comp, mul_apply_eq_comp] at h2
       have h3 := congrArg (γ : D.V ≃ₗ[ZMod 2] D.V) h2
-      rw [← LinearEquiv.mul_apply (γ : D.V ≃ₗ[ZMod 2] D.V), mul_inv_cancel] at h3
+      rw [← mul_apply_eq_comp (γ : D.V ≃ₗ[ZMod 2] D.V), mul_inv_cancel] at h3
       exact h3
     have hone : ∀ f, χ₀ f = 1 := by
       intro f

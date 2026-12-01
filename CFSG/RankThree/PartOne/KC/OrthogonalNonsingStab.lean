@@ -23,7 +23,7 @@ theorem reflect_mul_reflect_mem_supportedDerived [Finite K] {S : Submodule K V}
     CFSG.LocalAnalysis.GLTheoremA.S172C.Rank.reflect_mul_reflect_mem_orthDerived hS hQw hQy,
     ?_⟩
   · intro v hv
-    rw [LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero (mem_suppPerp.mp hv y hy),
+    rw [mul_apply_eq_comp, reflect_apply_of_polar_eq_zero (mem_suppPerp.mp hv y hy),
       reflect_apply_of_polar_eq_zero (mem_suppPerp.mp hv w hw)]
   · intro x
     have hstep : ∀ (v : V) (hv : v ∈ S) (hQv : Q v ≠ 0) (z : V) (hz : z ∈ S),
@@ -35,7 +35,7 @@ theorem reflect_mul_reflect_mem_supportedDerived [Finite K] {S : Submodule K V}
       rw [h]
       simp only [QuadraticMap.comp_apply, polar_comp_subtype_eq, Submodule.subtype_apply,
         Submodule.coe_sub, Submodule.coe_smul]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp,
       hstep w hw hQw _ (Submodule.coe_mem _), hstep y hy hQy (x : V) x.2,
       reflect_apply hQy, reflect_apply hQw]
 
@@ -117,9 +117,9 @@ theorem exists_mem_supportedDerived_fixedFree_of_nonsingular_basis [Finite K]
       reflect Q (b 1 : V) z := by
     have h := congrArg (fun e : V ≃ₗ[K] V => e (reflect Q (b 1 : V) z))
       (reflect_mul_self Q (b 0 : V))
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hfix' : reflect Q (b 0 : V) (reflect Q (b 1 : V) z) = z := by
-    simpa [LinearEquiv.mul_apply] using hfix
+    simpa [mul_apply_eq_comp] using hfix
   have h1 : reflect Q (b 1 : V) z = reflect Q (b 0 : V) z := by
     have h := congrArg (reflect Q (b 0 : V)) hfix'
     rwa [hsq] at h
@@ -199,7 +199,7 @@ theorem apply_eq_of_involution_commute_supportedDerived_anisotropic_plane [Finit
   have hρcomm : ∀ y : V, g (ρ y) = ρ (g y) := by
     intro y
     have h := congrArg (fun e : V ≃ₗ[K] V => e y) (hcomm ρ hρ).eq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   let d : W →ₗ[K] W :=
     ((ρ : V →ₗ[K] V) - 1).restrict (p := W) (q := W) fun x _ => hdisp x
   have hdker : ∀ x : W, d x = 0 → x = 0 := by

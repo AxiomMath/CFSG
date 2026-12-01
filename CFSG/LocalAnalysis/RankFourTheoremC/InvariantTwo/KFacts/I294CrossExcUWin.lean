@@ -22,7 +22,7 @@ theorem HermOddData.perp_invariant (hd : HermOddData B u p s) (hp : 0 < p) {W : 
     (hW : ∀ x ∈ W, u x ∈ W) : ∀ z ∈ hermPerp B W, u z ∈ hermPerp B W := by
   intro z hz w hw
   have h1 : u ((u ^ (p - 1)) w) = w := by
-    rw [← Module.End.mul_apply, ← pow_succ' u (p - 1), Nat.sub_add_cancel hp, hd.pow_eq]
+    rw [← mul_apply_eq_comp, ← pow_succ' u (p - 1), Nat.sub_add_cancel hp, hd.pow_eq]
     rfl
   have h2 : (u ^ (p - 1)) w ∈ W := pow_apply_mem hW (p - 1) hw
   conv_lhs => rw [← h1]
@@ -123,7 +123,7 @@ theorem uBlockEnd_comm (hWC : IsCompl W C) {u : Module.End K V} (hW : ∀ x ∈ 
   have hcomm : ((g (u.restrict hW w) : W) : V) = u ((g w : W) : V) := by
     rw [hgw]
     rfl
-  rw [Module.End.mul_apply, Module.End.mul_apply, hu, uBlockEnd_apply_add, uBlockEnd_apply_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hu, uBlockEnd_apply_add, uBlockEnd_apply_add,
     map_add, hcomm]
   rfl
 

@@ -146,11 +146,11 @@ theorem centralizer_subgroupOf_normal_comap_center (z : Y) :
         Set (Y ⧸ Subgroup.center Y))).comap (QuotientGroup.mk' (Subgroup.center Y)))).Normal := by
   set π := QuotientGroup.mk' (Subgroup.center Y) with hπ
   rw [Subgroup.normal_subgroupOf_iff (fun c hc => by
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hc])]
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map π)]
   intro c y hc hy
-  rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hy
-  have hw : (y * z)⁻¹ * (z * y) ∈ Subgroup.center Y := QuotientGroup.eq.mp hy
+  rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff] at hy
+  have hw : (y * z)⁻¹ * (z * y) ∈ Subgroup.center Y := QuotientGroup.eq.mp hy.eq
   set w := (y * z)⁻¹ * (z * y) with hwdef
   have hzy : z * y = y * z * w := by rw [hwdef]; group
   have hwc : w * c = c * w := (Subgroup.mem_center_iff.mp hw c).symm
@@ -190,8 +190,8 @@ theorem IsClassicalMember.map_centerQuotient (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     set Ct : Subgroup Y := (Subgroup.centralizer ({π z} : Set (Y ⧸ Subgroup.center Y))).comap π
       with hCt
     have hCC : Subgroup.centralizer ({z} : Set Y) ≤ Ct := fun c hc => by
-      rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      rw [hCt, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map π
     have hsub : IsSubnormal L Ct :=
       isSubnormal_trans h.subnormal
         (IsSubnormal.step hCC (centralizer_subgroupOf_normal_comap_center z)

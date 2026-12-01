@@ -134,7 +134,7 @@ private lemma p9uRMDM_map_U {m : ℕ} (hm : 3 ≤ m) {i₀ : Fin m}
     rw [p9uRMDM_U_eq_comm m i₀ hm, Submodule.map_span, Submodule.span_le]
     rintro x ⟨y, ⟨w, hw, v, rfl⟩, rfl⟩
     have hkey : a (w v - v) = (a * w * a⁻¹) (a v) - a v := by
-      simp only [map_sub, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+      simp only [map_sub, mul_apply_eq_comp, LinearEquiv.coe_inv,
         LinearEquiv.symm_apply_apply]
     change a (w v - v) ∈ Submodule.span (ZMod 3) {x : DVec m |
       ∃ (w : DVec m ≃ₗ[ZMod 3] DVec m),
@@ -210,7 +210,7 @@ private lemma p9uRMDM_monEquiv_apply {n : ℕ} (i₀ : Fin (n + 1))
     p9uRMDM_monEquiv i₀ σ u (dBasis (n + 1) k) =
       (p9uRMDM_lift i₀ u k : ZMod 3) •
         dBasis (n + 1) (p9uRMDM_extPerm i₀ σ k) := by
-  rw [p9uRMDM_monEquiv, LinearEquiv.mul_apply, ZS.diagMap_apply_basis, map_smul, dPerm_apply]
+  rw [p9uRMDM_monEquiv, mul_apply_eq_comp, ZS.diagMap_apply_basis, map_smul, dPerm_apply]
 private lemma p9uRMDM_monEquiv_succAbove {n : ℕ} (i₀ : Fin (n + 1))
     (σ : Equiv.Perm (Fin n)) (u : Fin n → (ZMod 3)ˣ) (l : Fin n) :
     p9uRMDM_monEquiv i₀ σ u (dBasis (n + 1) (i₀.succAbove l)) =

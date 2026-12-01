@@ -149,7 +149,7 @@ theorem exists_eq_cls_of_coverDist_eq_simple {α ρ : List (ι × C)} (hα : X.I
   simp only [List.append_nil] at hc
   rw [← hye] at hc
   rw [← cls_congr hc, (coverDist_eq_one_iff hres h3 _ _).mpr rfl] at h
-  exact cs.simple_ne_one i h.symm
+  exact CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) i h.symm
 
 theorem coverDist_mul_simple (A B B' : X.Cover c₀) (i : ι)
     (h : X.coverDist cs c₀ B B' = cs.simple i) :
@@ -246,7 +246,7 @@ theorem coverDist_exists_simple (hpanel : ∀ (i : ι) (x : C), ∃ y, y ≠ x �
       rcases (universalCover_adj_iff hres h3 i _ _).mp (coverAdj_symm h6) with h7 | h7
       · rw [coverDist_eq_one_iff hres h3] at h7
         rw [h7, (coverDist_eq_one_iff hres h3 _ _).mpr rfl] at h5
-        exact absurd h5.symm (cs.simple_ne_one i)
+        exact absurd h5.symm (CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) i)
       · exact h7
     · rw [coverDist_cls_append hres h3 hα hρ₁, ← hval, mul_assoc, cs.simple_mul_simple_self,
         mul_one]

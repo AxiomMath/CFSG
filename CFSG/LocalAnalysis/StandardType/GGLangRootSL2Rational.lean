@@ -100,8 +100,7 @@ theorem rootSL2_WSL_mem_rationalComponent_of_rho_neg
       ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hWfix : Matrix.SpecialLinearGroup.map Fr WSL = WSL := by
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      coe_WSL]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_WSL]
     fin_cases i <;> fin_cases j <;> simp
   have hW : WSL ∈ F'.eqLocus (MonoidHom.id _) := by
     change CFSG.RankThree.Classical2.conjSLn (Matrix.SpecialLinearGroup.toGL WSL)
@@ -184,8 +183,7 @@ theorem rootSL2_WSL_mem_rationalComponent_of_neg_two
     rw [iterateFrobenius_def, pow_one]
   have hWfix : Matrix.SpecialLinearGroup.map Fr WSL = WSL := by
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      coe_WSL]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_WSL]
     fin_cases i <;> fin_cases j <;> simp
   set g := rootSL2 τ L α WSL with hg
   have hgstep : S.D.step g = g := by

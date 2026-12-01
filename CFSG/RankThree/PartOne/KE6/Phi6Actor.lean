@@ -21,7 +21,7 @@ variable {Ω : Type} [Field Ω]
 
 theorem specialLinearGroup_map_id (X : SL(3, Ω)) :
     Matrix.SpecialLinearGroup.map (RingHom.id Ω) X = X :=
-  Subtype.ext (by simp [Matrix.SpecialLinearGroup.map_apply_coe])
+  Subtype.ext (by simp)
 
 theorem R_exch (ς Fr : Ω →+* Ω) (hς : Function.Bijective ς)
     (hFr : Function.Bijective Fr) (k₂ : Subfield Ω) (h₁ h₂ g₁ g₂ : SL(3, Ω))

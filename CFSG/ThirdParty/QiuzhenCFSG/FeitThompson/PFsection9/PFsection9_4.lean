@@ -207,7 +207,7 @@ private theorem theorem_9_4_typeII_core_sec9
   have hsolvMFsub : Group.IsSolvable (MF.subgroupOf M) := by
     have hsolvMF : Group.IsSolvable MF := by
       let : Group.IsNilpotent MF := hMFnil
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     let eMF : MF.subgroupOf M ≃* MF :=
       Subgroup.subgroupOfEquivOfLe (H := MF) (K := M) hMFleM
     let : Group.IsSolvable MF := hsolvMF

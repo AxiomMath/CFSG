@@ -318,7 +318,7 @@ theorem i116pI_exists_x [Finite X] {p : ℕ} (hp : p.Prime) {B L : Subgroup X}
     intro g hg
     refine i116pI_mem_normalizer_inf (Subgroup.le_normalizer ?_) (i116pI_mem_normalizer_J hg)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (i116pI_comm hB.2.1 hb hg).symm ▸ rfl
+    exact (commute_iff_eq g b).mpr (i116pI_comm hB.2.1 hg hb)
   have hBJo : B ≤ Subgroup.normalizer (Jo : Set X) :=
     fun g hg => i116pI_mem_normalizer_layer p (hBC g hg)
   have hne : Jo ≠ ⊥ := by

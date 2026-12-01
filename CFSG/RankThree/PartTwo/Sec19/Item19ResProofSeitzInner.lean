@@ -214,10 +214,10 @@ section Transport
     (Matrix.SpecialLinearGroup.map φ.symm.toRingHom)
     (by
       ext g i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      simp)
     (by
       ext g i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      simp)
 
 end Transport
 

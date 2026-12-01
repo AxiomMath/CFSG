@@ -22,13 +22,12 @@ theorem natCard_centralizer_singleton_congr {G G' : Type*} [Group G] [Group G'] 
       invFun := fun y => ⟨φ.symm y, ?_⟩
       left_inv := fun x => Subtype.ext (φ.symm_apply_apply _)
       right_inv := fun y => Subtype.ext (φ.apply_symm_apply _) }
-  · have := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
-  · have := Subgroup.mem_centralizer_singleton_iff.mp y.2
+  · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply]
-    exact this
+    exact hx.map φ
+  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.of_map φ.injective (by simpa using hy)
 
 theorem exists_conj_to_base {G : Type*} [Group G] [Finite G] {p n m : ℕ} [Fact p.Prime] {t : G}
     (hC : Nat.card (Subgroup.centralizer ({t} : Set G)) = p ^ n * m) (hm : ¬ p ∣ m)

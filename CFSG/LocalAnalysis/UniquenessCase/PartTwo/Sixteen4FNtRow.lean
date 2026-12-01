@@ -26,7 +26,8 @@ theorem s16nt_one_le_of_card {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat
 theorem s16nt_rk_le_of_card_le {Z : Subgroup W} {c : ℕ} (h : Nat.card ↥Z ≤ 2 ^ c) :
     rk ↥Z ≤ c := by
   change padicValNat 2 (Nat.card ↥Z) ≤ c
-  calc padicValNat 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) := padicValNat_le_nat_log _
+  calc padicValNat 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) :=
+        Nat.padicValNat_def (p := 2) (n := Nat.card ↥Z) ▸ multiplicity_le_nat_log _
     _ ≤ Nat.log 2 (2 ^ c) := Nat.log_mono_right h
     _ = c := Nat.log_pow (by norm_num) c
 
@@ -43,7 +44,8 @@ private theorem w183_rk_eq_of_realizes [Finite W] {D : FFModel} {d : ℕ}
   calc rk ↥I = padicValNat 2 (Nat.card ↥I) := rfl
     _ = padicValNat 2 (2 ^ d * Nat.card ↥Z) := by rw [hcard]
     _ = d + padicValNat 2 (Nat.card ↥Z) := by
-        rw [padicValNat.mul hpow hZne, padicValNat.prime_pow]
+        rw [Nat.padicValNat_def, Nat.multiplicity_mul hpow hZne, Nat.multiplicity_prime_pow,
+          Nat.padicValNat_def]
     _ = rk ↥Z + d := by unfold rk; omega
 
 theorem s16nt_goal_of_model [Finite W] {D : FFModel} {c d : ℕ} (hD : S16BoundCover D c)

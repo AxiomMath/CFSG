@@ -1066,7 +1066,7 @@ omit [Module.Finite (ZMod 2) V] in
 theorem commute_reflect {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     {w : V} (hw : Q w = 1) (hgw : g w = w) : g * reflect Q w = reflect Q w * g := by
   ext x
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [reflect_apply_of_map_eq_one hw, reflect_apply_of_map_eq_one hw, map_add, map_smul, hgw]
   have := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg x w
   rw [hgw] at this

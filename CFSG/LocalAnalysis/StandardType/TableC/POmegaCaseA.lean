@@ -329,7 +329,7 @@ private lemma a1_idem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] {e :
   rw [isIdempotentElem_iff]
   apply LinearMap.ext
   intro v
-  rw [End.mul_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+  rw [mul_apply_eq_comp, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
     hee.eq]
 
 private lemma a1_orth {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -839,7 +839,7 @@ private lemma a2_ext_commute {ι F : Type} [Fintype ι] [DecidableEq ι] [Field 
         ((⟨Matrix.toLin' (s : Matrix ι ι F) (k : ι → F), hstabk⟩ :
           LinearMap.ker (Matrix.mulVecLin e)) : (ι → F)) from rfl]
     rw [a2_ext_apply_add hc g w ⟨Matrix.toLin' (s : Matrix ι ι F) (k : ι → F), hstabk⟩]
-  rw [Module.End.mul_apply, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   exact hL.trans hR.symm
 
 private lemma a2_ext_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F]

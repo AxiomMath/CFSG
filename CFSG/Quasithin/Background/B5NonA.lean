@@ -30,7 +30,8 @@ theorem card_sec_eq_two_pow (hV : ∀ v : V, v ^ 2 = 1) (W U : Subgroup V) :
 
 theorem rk_sec_add {W U : Subgroup V} (hUW : U ≤ W) : rk (Sec W U) + rk U = rk W := by
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUW]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUW]
 
 theorem rk_inf_fixV_le (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)} {W U : Subgroup V}
     (hUW : U ≤ W) (hAW : A ≤ stabSub W) :
@@ -130,7 +131,7 @@ theorem commSub_commV_eq (hperf : ⁅L, L⁆ = L) : commSub (commV L) L = commV 
           cgroup
         rw [e]
         exact U'.inv_mem h1 }
-  have hker : commutator ↥L ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥L ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have hperf' : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.2 hperf
   have h1 : (⟨x, hx⟩ : ↥L) ∈ f.ker := hker (by rw [hperf'.commutator_eq_top]; trivial)
   exact (QuotientGroup.eq_one_iff _).1 h1

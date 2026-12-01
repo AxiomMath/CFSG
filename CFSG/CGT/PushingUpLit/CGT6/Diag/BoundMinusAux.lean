@@ -11,7 +11,9 @@ theorem card_fixed_le (n : ℕ) (hn : 1 ≤ n) :
   classical
   have : Fintype (Fq (2 * n)) := Fintype.ofFinite _
   have hp : 1 < 2 ^ n := Nat.one_lt_two_pow (by omega)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq (Fq (2 * n)) hp
+  have hdeg : (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial (Fq (2 * n))).natDegree =
+      2 ^ n :=
+    Polynomial.natDegree_X_pow_sub_X hp
   have hne : (Polynomial.X ^ 2 ^ n - Polynomial.X : Polynomial (Fq (2 * n))) ≠ 0 := by
     intro h
     rw [h, Polynomial.natDegree_zero] at hdeg

@@ -153,7 +153,7 @@ theorem eq_smul_one_of_commute_diagonal {d₀ d₁ d₂ : K} (h01 : d₀ ≠ d�
   rw [coe_cycThree] at h2
   have c02 := congrFun (congrFun h2 0) 2
   have c10 := congrFun (congrFun h2 1) 0
-  simp [mul_apply, Fin.sum_univ_three] at c02 c10
+  simp [Matrix.mul_apply, Fin.sum_univ_three] at c02 c10
   ext i j
   fin_cases i <;> fin_cases j <;> simp [m01, m02, m10, m12, m20, m21, c02, c10]
 
@@ -356,14 +356,14 @@ theorem cycThree_mul_torusHom (a b : Kˣ) :
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_torusHom, coe_torusHom, coe_cycThree]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem torusHom_mul_cycThree (a b : Kˣ) :
     torusHom (a, b) * cycThree = cycThree * torusHom (b, (a * b)⁻¹) := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_torusHom, coe_torusHom, coe_cycThree]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 @[expose] def torusPow (μ : Kˣ) : Subgroup (GL (Fin 3) K) :=
   ((Subgroup.zpowers μ).prod (Subgroup.zpowers μ)).map torusHom

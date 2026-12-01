@@ -87,7 +87,7 @@ theorem comm_of_orthoQuad {w₀ w₁ w₂ w₃ : V} (h : OrthoQuad Q w₀ w₁ w
     rw [polar_add_left, hpy, s₃, h.p₀₃, h.p₁₃, h.p₂₃]
     linear_combination c₃ * h3
   have hv : v = (v + y) - y := by abel
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hv, map_sub, map_sub, map_sub, map_sub,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hv, map_sub, map_sub, map_sub, map_sub,
     hfix _ x₀ x₁ x₂ x₃]
   congr 1
   simp only [hy, comb4, map_add, map_smul, map_neg, h.La_sl2I_w₀ h3, h.La_sl2I_w₁ h3,
@@ -204,7 +204,7 @@ theorem theta_ne_of_apply (θ : ↥(orthDerived Q) →* S)
   have key : ∀ w, (y : V ≃ₗ[K] V) w = c • (x : V ≃ₗ[K] V) w := by
     intro w
     have h1 := congrArg (x : V ≃ₗ[K] V) (hc w)
-    rwa [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
+    rwa [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
       LinearEquiv.apply_inv_apply', map_smul] at h1
   have hc1 : c = 1 := by
     have h1 := key u
@@ -264,7 +264,7 @@ theorem exists_three_frames [Finite K] [FiniteDimensional K V] [Finite S] (hK : 
   have hF₃m : (hq.frame h3).La (-1) (F.incl 1) = -F.incl 1 ∧ (hq.frame h3).La (-1) u = -u := by
     have e : (hq.frame h3).La (-1) = (hq.frame h3).La sl2I * (hq.frame h3).La sl2I := by
       rw [← map_mul, ← pow_two, sl2I_sq]
-    rw [e, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hq.La_sl2I_w₀ h3, hq.La_sl2I_w₁ h3,
+    rw [e, mul_apply_eq_comp, mul_apply_eq_comp, hq.La_sl2I_w₀ h3, hq.La_sl2I_w₁ h3,
       hq.La_sl2I_w₂ h3, hq.La_sl2I_w₃ h3]
     exact ⟨rfl, rfl⟩
   have hzfix : (hq.frame h3).La (-1) z = z := by

@@ -48,43 +48,43 @@ open scoped commutatorElement
 variable {X : Type*} [Group X]
 
 @[expose] def abConj (P : Subgroup X) :
-    Subgroup.normalizer (P : Set X) →* MulAut (Abelianization P) where
+    Subgroup.normalizer (P : Set X) →* MulAut (Group.Abelianization P) where
   toFun g := (P.normalizerMonoidHom g).abelianizationCongr
   map_one' := by
     refine MulEquiv.ext fun v => QuotientGroup.induction_on v fun y => ?_
-    change (P.normalizerMonoidHom 1).abelianizationCongr (Abelianization.of y) =
-      (1 : MulAut (Abelianization P)) (Abelianization.of y)
-    rw [abelianizationCongr_of, map_one]
+    change (P.normalizerMonoidHom 1).abelianizationCongr (Group.Abelianization.of y) =
+      (1 : MulAut (Group.Abelianization P)) (Group.Abelianization.of y)
+    rw [Group.abelianizationCongr_of, map_one]
     rfl
   map_mul' g h := by
     refine MulEquiv.ext fun v => QuotientGroup.induction_on v fun y => ?_
-    change (P.normalizerMonoidHom (g * h)).abelianizationCongr (Abelianization.of y) =
+    change (P.normalizerMonoidHom (g * h)).abelianizationCongr (Group.Abelianization.of y) =
       ((P.normalizerMonoidHom g).abelianizationCongr *
-        (P.normalizerMonoidHom h).abelianizationCongr) (Abelianization.of y)
-    rw [MulAut.mul_apply, abelianizationCongr_of,
-      abelianizationCongr_of, abelianizationCongr_of, map_mul]
+        (P.normalizerMonoidHom h).abelianizationCongr) (Group.Abelianization.of y)
+    rw [MulAut.mul_apply, Group.abelianizationCongr_of,
+      Group.abelianizationCongr_of, Group.abelianizationCongr_of, map_mul]
     rfl
 
 theorem abConj_of (P : Subgroup X) (g : Subgroup.normalizer (P : Set X)) (y : P) :
-    abConj P g (Abelianization.of y) =
-      Abelianization.of ⟨(g : X) * y * (g : X)⁻¹,
+    abConj P g (Group.Abelianization.of y) =
+      Group.Abelianization.of ⟨(g : X) * y * (g : X)⁻¹,
         (Subgroup.mem_normalizer_iff.mp g.2 y).mp y.2⟩ := rfl
 
 theorem of_eq_one_of_mem_commutator (P : Subgroup X) {z : X} (hz : z ∈ ⁅P, P⁆) (hzP : z ∈ P) :
-    Abelianization.of (⟨z, hzP⟩ : P) = 1 := by
+    Group.Abelianization.of (⟨z, hzP⟩ : P) = 1 := by
   have hmap : (commutator P).map P.subtype = ⁅P, P⁆ := by
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   rw [← hmap] at hz
   obtain ⟨z', hz', rfl⟩ := hz
-  change Abelianization.of z' = 1
-  rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+  change Group.Abelianization.of z' = 1
+  rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
   exact hz'
 
 
 
 
-@[expose] def abImage (P S : Subgroup X) : Subgroup (MulAut (Abelianization P)) :=
+@[expose] def abImage (P S : Subgroup X) : Subgroup (MulAut (Group.Abelianization P)) :=
   (S.subgroupOf (Subgroup.normalizer (P : Set X))).map (abConj P)
 
 theorem mem_abImage {P S : Subgroup X} {s : X} (hs : s ∈ S)
@@ -92,12 +92,12 @@ theorem mem_abImage {P S : Subgroup X} {s : X} (hs : s ∈ S)
   ⟨⟨s, hsP⟩, Subgroup.mem_subgroupOf.mpr hs, rfl⟩
 
 theorem norm_abImage_eq_one {P S : Subgroup X} (hS : S ≤ Subgroup.normalizer (P : Set X))
-    (hPS : ⁅P, S⁆ = P) [Fintype (abImage P S)] (v : Abelianization P) :
-    ∏ t : abImage P S, (t : MulAut (Abelianization P)) v = 1 := by
+    (hPS : ⁅P, S⁆ = P) [Fintype (abImage P S)] (v : Group.Abelianization P) :
+    ∏ t : abImage P S, (t : MulAut (Group.Abelianization P)) v = 1 := by
   classical
-  let N : Abelianization P →* Abelianization P :=
-    ∏ t : abImage P S, (t : MulAut (Abelianization P)).toMonoidHom
-  have hN : ∀ u, N u = ∏ t : abImage P S, (t : MulAut (Abelianization P)) u := fun u => by
+  let N : Group.Abelianization P →* Group.Abelianization P :=
+    ∏ t : abImage P S, (t : MulAut (Group.Abelianization P)).toMonoidHom
+  have hN : ∀ u, N u = ∏ t : abImage P S, (t : MulAut (Group.Abelianization P)) u := fun u => by
     simp [N]
   have hinv : ∀ τ ∈ abImage P S, ∀ u, N (τ u) = N u := by
     intro τ hτ u
@@ -107,7 +107,7 @@ theorem norm_abImage_eq_one {P S : Subgroup X} (hS : S ≤ Subgroup.normalizer (
     intro y hy
     rw [← Subgroup.commutator_def, hPS] at hy
     exact hy
-  have key : ∀ y, y ∈ ⁅P, S⁆ → ∀ hyP : y ∈ P, N (Abelianization.of ⟨y, hyP⟩) = 1 := by
+  have key : ∀ y, y ∈ ⁅P, S⁆ → ∀ hyP : y ∈ P, N (Group.Abelianization.of ⟨y, hyP⟩) = 1 := by
     intro y hy
     rw [Subgroup.commutator_def] at hy
     induction hy using Subgroup.closure_induction with
@@ -121,8 +121,8 @@ theorem norm_abImage_eq_one {P S : Subgroup X} (hS : S ≤ Subgroup.normalizer (
         apply Subtype.ext
         simp only [commutatorElement_def, Subgroup.coe_mul]
         group
-      have hconj : Abelianization.of (⟨g₂ * g₁⁻¹ * g₂⁻¹, hc⟩ : P) =
-          (abConj P ⟨g₂, hg₂N⟩ (Abelianization.of ⟨g₁, hg₁⟩))⁻¹ := by
+      have hconj : Group.Abelianization.of (⟨g₂ * g₁⁻¹ * g₂⁻¹, hc⟩ : P) =
+          (abConj P ⟨g₂, hg₂N⟩ (Group.Abelianization.of ⟨g₁, hg₁⟩))⁻¹ := by
         rw [← map_inv, ← map_inv]
         rfl
       rw [hsplit, map_mul, hconj, map_mul, map_inv, hinv _ (mem_abImage hg₂ hg₂N),
@@ -148,7 +148,7 @@ theorem eq_one_of_forall_abImage_fixed {P S : Subgroup X}
     (hS : S ≤ Subgroup.normalizer (P : Set X))
     (hPS : ⁅P, S⁆ = P) [Fintype (abImage P S)] {p : ℕ}
     (hcop : Nat.Coprime p (Nat.card (abImage P S)))
-    {u : Abelianization P} (hup : u ^ p = 1) (hu : ∀ t ∈ abImage P S, t u = u) : u = 1 := by
+    {u : Group.Abelianization P} (hup : u ^ p = 1) (hu : ∀ t ∈ abImage P S, t u = u) : u = 1 := by
   classical
   have h1 := norm_abImage_eq_one hS hPS u
   rw [Finset.prod_congr rfl (fun (t : abImage P S) _ => hu t.1 t.2), Finset.prod_const,
@@ -161,7 +161,7 @@ theorem eq_one_of_forall_abImage_fixed {P S : Subgroup X}
 theorem abConj_eq_one_of_mem_centralizer {P : Subgroup X} (g : Subgroup.normalizer (P : Set X))
     (hg : (g : X) ∈ Subgroup.centralizer (P : Set X)) : abConj P g = 1 := by
   refine MulEquiv.ext fun v => QuotientGroup.induction_on v fun y => ?_
-  change abConj P g (Abelianization.of y) = Abelianization.of y
+  change abConj P g (Group.Abelianization.of y) = Group.Abelianization.of y
   rw [abConj_of]
   congr 1
   apply Subtype.ext

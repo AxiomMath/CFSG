@@ -16,8 +16,10 @@ theorem centralizer_singleton_map (e : G ≃* H) (t : G) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
+    simp only [Commute, SemiconjBy] at h ⊢
     simpa using congrArg e h
   · intro h
+    simp only [Commute, SemiconjBy] at h ⊢
     simpa using congrArg e.symm h
 
 theorem centralizer_inter_map (e : G ≃* H) (N : Subgroup G) (t : G) :

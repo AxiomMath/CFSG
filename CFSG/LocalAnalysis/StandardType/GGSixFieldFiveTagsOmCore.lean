@@ -59,12 +59,12 @@ theorem fix_freeSp_of_fix {T : V ≃ₗ[K] V} [Fintype (Subgroup.zpowers T)]
       one_mem' := fun v => by simp
       mul_mem' := fun {b c} hb hc v => by
         have e : (b * c) v - v = (b (c v) - c v) + (c v - v) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           abel
         rw [e, map_add, hb, hc]
       inv_mem' := fun {b} hb v => by
         have h1 : b (b⁻¹ v) = v := by
-          rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id_eq]
+          rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id_eq]
         have e : b⁻¹ v - v = -(b (b⁻¹ v) - b⁻¹ v) := by rw [h1, neg_sub]
         show M (b⁻¹ v - v) = b⁻¹ v - v
         rw [e, map_neg, hb] }
@@ -214,7 +214,7 @@ theorem exists_fixedCore_orth (hQ : (polarBilin Q).Nondegenerate) (hK : Nat.card
         have e : b v - v = ((b₁ ⟨v - avg _ v, sub_avg_mem_freeSp hA v⟩ : freeSp _) : V) -
             (v - avg (Subgroup.zpowers T) v) := by
           rw [← hb, split_apply]
-          simp only [LinearEquiv.coe_one, id_eq]
+          simp only [FunLike.coe_one_eq_id, id_eq]
           abel
         rw [e]
         exact Submodule.sub_mem _ (b₁ _).2 (sub_avg_mem_freeSp hA v)

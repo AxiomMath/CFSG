@@ -43,8 +43,9 @@ theorem false_of_injective_of_noPerfect720Centralizing {N : Type*} [Group N] [Fi
     rw [orderOf_injective f hf, hc2]
   have hle : f.range ≤ centralizer ({f (c : K)} : Set N) := by
     rintro x ⟨k, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← f.map_mul, ← f.map_mul,
-      Subgroup.mem_center_iff.1 c.property k]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change f k * f (c : K) = f (c : K) * f k
+    rw [← f.map_mul, ← f.map_mul, Subgroup.mem_center_iff.1 c.property k]
   have hperf : ⁅f.range, f.range⁆ = f.range := by
     have htop : (⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆) = (⊤ : Subgroup K) := by
       rw [← _root_.commutator_def]; exact hK
@@ -74,9 +75,7 @@ theorem NoPerfect720Centralizing.of_mulEquiv {N M : Type*} [Group N] [Group M] (
   refine hM (e.toMonoidHom z) hz' (H.map e.toMonoidHom) ?_ ?_ ?_
   · rintro x ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [map_mul] using
-      congrArg (fun w => e.toMonoidHom w)
-        (Subgroup.mem_centralizer_singleton_iff.mp (hle hy))
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)) e.toMonoidHom
   · rw [← Subgroup.map_commutator, hperf]
   · rw [Subgroup.card_map_of_injective e.injective, hcard]
 

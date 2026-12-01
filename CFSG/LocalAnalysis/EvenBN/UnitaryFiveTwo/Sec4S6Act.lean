@@ -76,7 +76,7 @@ theorem actQuot_mk (g : normDY D Y) (x : D) :
 theorem conj_mem_Y (x : D) {m : G} (hm : m ∈ D) (h : m ∈ Y) :
     (x : G) * m * (x : G)⁻¹ ∈ Y :=
   Subgroup.mem_subgroupOf.mp
-    (Subgroup.Normal.conj_mem inferInstance ⟨m, hm⟩ (Subgroup.mem_subgroupOf.mpr h) x)
+    (Subgroup.Normal.conj_mem ⟨m, hm⟩ (Subgroup.mem_subgroupOf.mpr h) x)
 
 theorem conj_mem_iff (x : D) {m : G} (hm : m ∈ D) :
     (x : G) * m * (x : G)⁻¹ ∈ Y ↔ m ∈ Y := by

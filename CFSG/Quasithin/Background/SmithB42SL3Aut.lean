@@ -96,7 +96,7 @@ theorem exists_lift_of_inner {f : ℕ} (hf : 1 ≤ f) (hNat : Nat.card F = 2 ^ f
       ρ x' ((repEquiv ρ t⁻¹ * (a : U ≃ₗ[ZMod 2] U)) u) := by
     intro x' u
     show ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) (ρ x' u)) = ρ x' (ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) u))
-    rw [hb x' u, MulAut.conj_apply, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply,
+    rw [hb x' u, MulAut.conj_apply, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp,
       ← map_mul]
     congr 2
     group
@@ -108,7 +108,7 @@ theorem exists_lift_of_inner {f : ℕ} (hf : 1 ≤ f) (hNat : Nat.card F = 2 ^ f
     have haa : (a : U ≃ₗ[ZMod 2] U) ((a : U ≃ₗ[ZMod 2] U) u) = u := by
       have := LinearEquiv.congr_fun (hA2 a a.2) u
       simpa using this
-    rw [h1, haa, MulAut.conj_apply, ← Module.End.mul_apply, ← map_mul]
+    rw [h1, haa, MulAut.conj_apply, ← mul_apply_eq_comp, ← map_mul]
     have h3 : t⁻¹ * (t * t⁻¹ * t⁻¹) = 1 := by
       calc t⁻¹ * (t * t⁻¹ * t⁻¹) = (t * t)⁻¹ := by group
         _ = 1 := by rw [htsq, inv_one]
@@ -119,7 +119,7 @@ theorem exists_lift_of_inner {f : ℕ} (hf : 1 ≤ f) (hNat : Nat.card F = 2 ^ f
   have := LinearEquiv.congr_fun hc1 u
   have h2 : ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) u) = u := this
   calc (a : U ≃ₗ[ZMod 2] U) u = ρ t (ρ t⁻¹ ((a : U ≃ₗ[ZMod 2] U) u)) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]; rfl
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]; rfl
     _ = ρ t u := by rw [h2]
 
 theorem exists_transvection_of_outer [Finite U] {f : ℕ} (hf : 2 ≤ f) (hNat : Nat.card F = 2 ^ f)
@@ -278,10 +278,10 @@ theorem finrank_range_conj (g x : SL(3, F)) :
   have e1 : ρ (g⁻¹ * x * g) - 1 =
       (repEquiv ρ g⁻¹).toLinearMap ∘ₗ (ρ x - 1) ∘ₗ (repEquiv ρ g).toLinearMap := by
     refine LinearMap.ext fun u => ?_
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.coe_comp,
-      Function.comp_apply, LinearEquiv.coe_coe, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.coe_comp,
+      Function.comp_apply, LinearEquiv.coe_coe, map_mul, mul_apply_eq_comp]
     show ρ g⁻¹ (ρ x (ρ g u)) - u = ρ g⁻¹ (ρ x (ρ g u) - ρ g u)
-    rw [map_sub, ← Module.End.mul_apply (ρ g⁻¹) (ρ g), ← map_mul, inv_mul_cancel, map_one]
+    rw [map_sub, ← mul_apply_eq_comp (ρ g⁻¹) (ρ g), ← map_mul, inv_mul_cancel, map_one]
     rfl
   rw [e1, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _
     (LinearEquiv.range (repEquiv ρ g))]

@@ -95,7 +95,7 @@ theorem ggTagE_adjStdPair {t : StatedLieTag} {n f : ℕ} (ht : t = .E6 ∨ t = .
         ⟨2, by show 2 < 6; decide⟩ ⟨0, by show 0 < 6; decide⟩ = -1 := by decide
     have hM : (coxeterMatrix (Steinberg.Minuscule.e6Datum (GaloisField 2 f)).isFiniteType).M
         ⟨0, by show 0 < 6; decide⟩ ⟨2, by show 2 < 6; decide⟩ = 3 := by
-      simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, hcij, hcji]
+      simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hcij, hcji]
       norm_num
     obtain ⟨O⟩ := Steinberg.nonempty_commOrder_ofCartan
       (Steinberg.Minuscule.e6Datum (GaloisField 2 f)).isFiniteType
@@ -122,7 +122,7 @@ theorem ggTagE_adjStdPair {t : StatedLieTag} {n f : ℕ} (ht : t = .E6 ∨ t = .
         ⟨2, by show 2 < 7; decide⟩ ⟨0, by show 0 < 7; decide⟩ = -1 := by decide
     have hM : (coxeterMatrix (Steinberg.Minuscule.e7Datum (GaloisField 2 f)).isFiniteType).M
         ⟨0, by show 0 < 7; decide⟩ ⟨2, by show 2 < 7; decide⟩ = 3 := by
-      simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, hcij, hcji]
+      simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hcij, hcji]
       norm_num
     obtain ⟨O⟩ := Steinberg.nonempty_commOrder_ofCartan
       (Steinberg.Minuscule.e7Datum (GaloisField 2 f)).isFiniteType
@@ -149,7 +149,7 @@ theorem ggTagE_adjStdPair {t : StatedLieTag} {n f : ℕ} (ht : t = .E6 ∨ t = .
         ⟨2, by show 2 < 8; decide⟩ ⟨0, by show 0 < 8; decide⟩ = -1 := by decide
     have hM : (coxeterMatrix (Steinberg.Adjoint.e8Datum (GaloisField 2 f)).isFiniteType).M
         ⟨0, by show 0 < 8; decide⟩ ⟨2, by show 2 < 8; decide⟩ = 3 := by
-      simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, hcij, hcji]
+      simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hcij, hcji]
       norm_num
     obtain ⟨O⟩ := Steinberg.nonempty_commOrder_ofCartan
       (Steinberg.Adjoint.e8Datum (GaloisField 2 f)).isFiniteType

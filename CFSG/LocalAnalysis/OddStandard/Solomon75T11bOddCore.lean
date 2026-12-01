@@ -31,8 +31,7 @@ theorem pPrimeCore_cen_eq_bot_of_equiv {G K : Type} [Group G] [Finite G] [Group 
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hNC hx)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
+    exact this.map e.toMonoidHom
   have hnorm : ∀ c ∈ Subgroup.centralizer ({e t} : Set K), ∀ n ∈ N', c * n * c⁻¹ ∈ N' := by
     intro c hc n hn
     obtain ⟨x, hx, rfl⟩ := hn

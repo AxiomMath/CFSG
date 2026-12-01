@@ -80,7 +80,7 @@ public theorem scalar_coordinates_of_fixed_point_free_cyclic_action
     | succ j ih =>
         intro v
         rw [show T ^ (j + 1) = T * T ^ j by rw [pow_succ'],
-          LinearEquiv.mul_apply, hT_val, ih]
+          mul_apply_eq_comp, hT_val, ih]
         simp [pow_succ', smul_smul]
   have hT_irreducible :
       ∀ W : Submodule (ZMod 2) (Additive E),
@@ -107,7 +107,7 @@ public theorem scalar_coordinates_of_fixed_point_free_cyclic_action
       | succ j ih =>
           intro w hw
           rw [show T ^ (j + 1) = T * T ^ j by rw [pow_succ'],
-            LinearEquiv.mul_apply]
+            mul_apply_eq_comp]
           exact hW _ (ih w hw)
     let f : Option K → W
       | none => 0
@@ -235,7 +235,7 @@ public theorem scalar_coordinates_of_fixed_point_free_cyclic_action
     | zero => intro alpha; simp
     | succ j ih =>
         intro alpha
-        simpa only [pow_succ, LinearEquiv.mul_apply, Units.val_mul] using
+        simpa only [pow_succ, mul_apply_eq_comp, Units.val_mul] using
           (calc
             (T ^ j) (T (coordinates alpha)) =
                 (T ^ j) (coordinates (lambda * alpha)) := by

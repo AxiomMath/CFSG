@@ -25,7 +25,7 @@ private theorem ggQ2gc_sub_mem (D : GGQ2WDatum 3) (g : D.V ≃ₗ[ZMod 3] D.V) (
   · intro v
     simp
   · intro a b ha hb iha ihb v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have heq : a (b v) - v = (a (b v) - b v) + (b v - v) := by abel
     rw [heq]
     exact Submodule.add_mem _ (iha (b v)) (ihb v)
@@ -52,7 +52,7 @@ private theorem ggQ2gc_conj_coroot_mem (D : GGQ2WDatum 3) (S : D.V ≃ₗ[ZMod 3
   have hmem : (S * D.simpleRefl j * S⁻¹) (S v0) - S v0 ∈ D.corootSpan :=
     ggQ2gc_sub_mem D _ (hS j) (S v0)
   have hkey : (S * D.simpleRefl j * S⁻¹) (S v0) = S (D.simpleRefl j v0) := by
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   have heq : S (D.coroot j) = S v0 - (S * D.simpleRefl j * S⁻¹) (S v0) := by
     rw [hkey, ← map_sub, hvr]
   rw [heq]
@@ -181,7 +181,7 @@ private theorem ggQ2gc_T'_conj (D : GGQ2WDatum 3) (T : D.V ≃ₗ[ZMod 3] D.V)
   apply LinearEquiv.ext
   intro v
   apply Subtype.ext
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2gc_T'_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2gc_T'_apply,
     ggQ2gc_res_apply, ggQ2gc_T'_inv_apply]
   rfl
 
@@ -192,7 +192,7 @@ private theorem ggQ2gc_T'_inv_conj (D : GGQ2WDatum 3) (T : D.V ≃ₗ[ZMod 3] D.
   apply LinearEquiv.ext
   intro v
   apply Subtype.ext
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2gc_T'_inv_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2gc_T'_inv_apply,
     ggQ2gc_res_apply, ggQ2gc_T'_apply]
   rfl
 
@@ -517,7 +517,7 @@ theorem ggQ2GraphLinCore_of_abs (D : GGQ2WDatum 3) {n : ℕ} (C : Matrix (Fin n)
       have h1 : (T⁻¹ * w * T) xV = xV :=
         (hfix xV).mpr (Submodule.subset_span (Set.mem_singleton xV)) _ hTw
       have h2 : T ((T⁻¹ * w * T) xV) = T xV := by rw [h1]
-      simpa [LinearEquiv.mul_apply] using h2
+      simpa [mul_apply_eq_comp] using h2
     have hTgd : T (g d) ∈ Submodule.span (ZMod 3) {d} := by
       have hgd : g d = (u' d' : D.V) := hgu d'
       have hmem : (T' (u' d') : D.V) ∈

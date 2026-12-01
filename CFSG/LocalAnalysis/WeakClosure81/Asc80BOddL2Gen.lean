@@ -27,7 +27,7 @@ theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (φ : X ≃*
   · intro hy
     refine ⟨φ.symm y, ?_, by simp⟩
     apply φ.injective
-    simpa using hy
+    simpa using hy.eq
 
 theorem dihedral_central_eq {k : ℕ} (hk : 3 ≤ k) {a b : DihedralGroup k}
     (ha : a ∈ center (DihedralGroup k)) (hb : b ∈ center (DihedralGroup k))

@@ -86,7 +86,7 @@ theorem s2Rel_orbit (H : Hyp4 S g) (i0 : Fin 3) :
   have hfix' : ((y⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
       (((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
       S.cl (g * S.z * g⁻¹) := by
-    simpa [Subgroup.coe_mul, LinearEquiv.mul_apply] using hfix
+    simpa [Subgroup.coe_mul, mul_apply_eq_comp] using hfix
   have hxy : ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
       ((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
     calc ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))
@@ -198,7 +198,7 @@ theorem s2Rel_stab_le (H : Hyp4 S g) (i0 : Fin 3) :
       rw [map_add, map_add]
       have h3 : κ (κ (κ v)) = v := by
         have := congrArg (fun e : S.Qt ≃ₗ[ZMod 2] S.Qt => e v) hκ3
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       rw [h3]
       abel
     exact hκfpf _ hfix
@@ -251,12 +251,12 @@ theorem s2Rel_stab_le (H : Hyp4 S g) (i0 : Fin 3) :
     have hτκ : τ * κ = κ⁻¹ * τ := by
       have h := congrArg (fun e : S.Qt ≃ₗ[ZMod 2] S.Qt => e * τ) hτκinv
       simpa [mul_assoc] using h
-    calc τ (κ a) = (τ * κ) a := (LinearEquiv.mul_apply τ κ a).symm
+    calc τ (κ a) = (τ * κ) a := (mul_apply_eq_comp τ κ a).symm
       _ = (κ⁻¹ * τ) a := by rw [hτκ]
-      _ = κ⁻¹ (τ a) := LinearEquiv.mul_apply κ⁻¹ τ a
+      _ = κ⁻¹ (τ a) := mul_apply_eq_comp κ⁻¹ τ a
       _ = κ⁻¹ a := by rw [hτa]
       _ = (κ * κ) a := by rw [hκinv]
-      _ = κ (κ a) := LinearEquiv.mul_apply κ κ a
+      _ = κ (κ a) := mul_apply_eq_comp κ κ a
       _ = a + κ a := hκrel
   have hτP : ∀ v ∈ P, τ v ∈ P := by
     intro v hv
@@ -289,9 +289,9 @@ theorem s2Rel_stab_le (H : Hyp4 S g) (i0 : Fin 3) :
     rw [h1, hYinva]
     exact hYP (κ b) (hκP b hbP)
   have hτk'a : τ (κ' a) = κ' a := by
-    calc τ (κ' a) = (τ * κ') a := (LinearEquiv.mul_apply τ κ' a).symm
+    calc τ (κ' a) = (τ * κ') a := (mul_apply_eq_comp τ κ' a).symm
       _ = (κ' * τ) a := by rw [hτcomm]
-      _ = κ' (τ a) := LinearEquiv.mul_apply κ' τ a
+      _ = κ' (τ a) := mul_apply_eq_comp κ' τ a
       _ = κ' a := by rw [hτa]
   have hk'a_span : κ' a ∈ Submodule.span (ZMod 2) ({a} : Set S.Qt) := by
     obtain ⟨r, s, hrs⟩ := Submodule.mem_span_pair.mp hk'a

@@ -34,7 +34,7 @@ private def fixGrp (ρ : Γ →* (E ≃ₗ[K] E)) (U : Submodule K E) : Subgroup
   carrier := {g | ∀ u ∈ U, ρ g u = u}
   mul_mem' {a b} ha hb u hu := by
     show ρ (a * b) u = u
-    rw [map_mul, LinearEquiv.mul_apply, hb u hu, ha u hu]
+    rw [map_mul, mul_apply_eq_comp, hb u hu, ha u hu]
   one_mem' u _ := by
     show ρ 1 u = u
     rw [map_one]
@@ -62,7 +62,7 @@ private theorem finrank_fixSub_eq_one [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E))
   have hFU : fixSub ρ U R ≤ U := fun e he => he.1
   have : FiniteDimensional K (fixSub ρ U R) := Submodule.finiteDimensional_of_le hFU
   obtain ⟨v, hv0, hv⟩ :=
-    Representation.exists_common_fixed_vector_of_isPGroup 2 hR (restrictRep ρ U R hRU)
+    Representation.exists_common_fixed_vector_of_isPGroup (p := 2) hR (restrictRep ρ U R hRU)
   have hvF : (v : E) ∈ fixSub ρ U R := ⟨v.2, fun r hr => congrArg Subtype.val (hv ⟨r, hr⟩)⟩
   have hbot : fixSub ρ U R ≠ ⊥ := by
     intro h
@@ -93,7 +93,7 @@ private theorem sq_restrictRep_sub_one [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E)
     {p : P} {k : ℕ} (hp : p ^ 2 ^ k = 1) : (restrictRep ρ U P hPU p - 1) ^ 2 = 0 := by
   have : FiniteDimensional K U := Module.finite_of_finrank_pos (by omega)
   have h1 : restrictRep ρ U P hPU p ^ 2 ^ k = 1 := by rw [← map_pow, hp, map_one]
-  obtain ⟨j, hj⟩ := Module.End.isNilpotent_sub_one_of_pow_expChar_pow_eq_one 2 k h1
+  obtain ⟨j, hj⟩ := Module.End.isNilpotent_sub_one_of_pow_expChar_pow_eq_one (p := 2) (n := k) h1
   have h2 := Module.End.ker_pow_le_ker_pow_finrank (restrictRep ρ U P hPU p - 1) j
   rw [hj, LinearMap.ker_zero, hU, top_le_iff, LinearMap.ker_eq_top] at h2
   exact h2
@@ -105,7 +105,7 @@ private theorem apply_sub_fixed [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E)) {U : 
   have hp : (⟨s, hsP⟩ : P) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hs)
   have h1 : (restrictRep ρ U P hPU ⟨s, hsP⟩ - 1)
       ((restrictRep ρ U P hPU ⟨s, hsP⟩ - 1) ⟨u, hu⟩) = 0 := by
-    rw [← Module.End.mul_apply, ← sq, sq_restrictRep_sub_one ρ hU hPU hp, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, ← sq, sq_restrictRep_sub_one ρ hU hPU hp, LinearMap.zero_apply]
   have h2 : ρ s (ρ s u - u) - (ρ s u - u) = 0 := congrArg Subtype.val h1
   exact sub_eq_zero.mp h2
 
@@ -116,7 +116,7 @@ private theorem apply_eq_of_mem_fixSub [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E)
     ρ s f = f := by
   have : Nontrivial (fixSub ρ U R) := Module.nontrivial_of_finrank_pos (R := K) (by omega)
   obtain ⟨v, hv0⟩ := exists_ne (0 : fixSub ρ U R)
-  have hdim := (finrank_eq_one_iff_of_nonzero' v hv0).mp hF1
+  have hdim := (finrank_eq_one_iff_of_ne_zero' v hv0).mp hF1
   have hNv : ρ s v - v ∈ fixSub ρ U R :=
     sub_mem (mem_fixSub_of_mem ρ hPU hRn hsP v.2) v.2
   obtain ⟨c, hc⟩ := hdim ⟨_, hNv⟩
@@ -182,11 +182,11 @@ private theorem forall_mem_fixSub [CharP K 2] (ρ : Γ →* (E ≃ₗ[K] E)) {U 
         have h2 := U.add_mem (hh.1 u hu).1 hu
         rwa [sub_add_cancel] at h2
       have e : ρ (g * h) u - u = (ρ g (ρ h u) - ρ h u) + (ρ h u - u) := by
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         abel
       rw [e]
       exact add_mem (hg.1 _ hhu) (hh.1 u hu)
-    · rw [map_mul, LinearEquiv.mul_apply, hh.2 f hf, hg.2 f hf]
+    · rw [map_mul, mul_apply_eq_comp, hh.2 f hf, hg.2 f hf]
   | inv g _ hg =>
     refine ⟨fun u hu => ?_, fun f hf => ?_⟩
     · have hNu := hg.1 u hu
@@ -233,7 +233,7 @@ theorem fix_or_commutator_fix_of_finrank_eq_two [CharP K 2] (ρ : Γ →* (E ≃
     have hv : ρ g⁻¹ (ρ h⁻¹ u) ∈ U := hPU _ (P.inv_mem hg) _ (hPU _ (P.inv_mem hh) u hu)
     show ρ (g * h * g⁻¹ * h⁻¹) u = u
     rw [map_mul, map_mul, map_mul]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hcomm g hg h hh _ hv, apply_inv_apply, apply_inv_apply]
   exact fun c hc u hu => hle hc u hu
 

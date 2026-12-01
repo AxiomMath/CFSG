@@ -133,7 +133,7 @@ theorem Comp.conj_mem_R_of_conj (hc : Comp z A R) (hz : orderOf z = 2) {r r' g :
   have hgN := hc.mem_normalizer_of_conj hM hH hz hr hr1 hr' hr1' hg
   rw [← hc.centralizer_inf_eq hM hH hr' hr1']
   refine mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, ?_⟩
-  · rw [← hg, ← conj_mul, ← conj_mul, hc.comm hr hs]
+  · rw [commute_iff_eq, ← hg, ← conj_mul, ← conj_mul, hc.comm hr hs]
   · rw [mem_centralizer_iff]
     intro a ha
     have ha' : g⁻¹ * a * g⁻¹⁻¹ ∈ A := (mem_normalizer_iff.1 (inv_mem hgN) a).1 ha

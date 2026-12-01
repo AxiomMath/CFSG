@@ -128,8 +128,10 @@ theorem twD4Chain_check : twistedChainCheck twD4Chain 15 = true := by
   decide +kernel
 
 
+instance instFintypeWeylGroupE6tag : Fintype (WeylGroup TwistTag.E6.tag) := Fintype.ofFinite _
+
 open Classical in
-theorem sum_length_relWeylTwist_E6 [Fintype (WeylGroup TwistTag.E6.tag)] (q : ℕ) :
+theorem sum_length_relWeylTwist_E6 (q : ℕ) :
     ∑ w ∈ Finset.univ.filter (· ∈ relWeylTwist TwistTag.E6),
         q ^ (coxeterSystem TwistTag.E6.tag).length w =
       geomSum 2 2 q * geomSum 3 2 q * (geomSum 2 5 q * geomSum 2 3 q * geomSum 2 1 q) *
@@ -140,8 +142,10 @@ theorem sum_length_relWeylTwist_E6 [Fintype (WeylGroup TwistTag.E6.tag)] (q : �
     List.prod_nil]
   ring
 
+instance instFintypeWeylGroupD4tag : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
+
 open Classical in
-theorem sum_length_relWeylTwist_D4 [Fintype (WeylGroup TwistTag.D4.tag)] (q : ℕ) :
+theorem sum_length_relWeylTwist_D4 (q : ℕ) :
     ∑ w ∈ Finset.univ.filter (· ∈ relWeylTwist TwistTag.D4),
         q ^ (coxeterSystem TwistTag.D4.tag).length w =
       geomSum 2 3 q * (geomSum 3 4 q * geomSum 2 1 q) := by

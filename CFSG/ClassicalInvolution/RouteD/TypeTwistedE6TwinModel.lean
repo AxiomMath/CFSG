@@ -152,7 +152,7 @@ theorem eq_of_mul_eq_one_or_neg (h2 : (2 : F) ≠ 0) (hdim : 8 < Module.finrank 
     have hv2 : fr'.La (-1) v = v :=
       Frame.La_apply_of_coords_eq_zero fr' (-1) ((Frame.mem_perp_iff fr').mp hv.2)
     have h3 : (fr.La (-1) * fr'.La (-1)) v = v := by
-      rw [LinearEquiv.mul_apply, hv2, hv1]
+      rw [mul_apply_eq_comp, hv2, hv1]
     rw [h] at h3
     have h4 : (2 : F) • v = 0 := by
       have : -v = v := h3

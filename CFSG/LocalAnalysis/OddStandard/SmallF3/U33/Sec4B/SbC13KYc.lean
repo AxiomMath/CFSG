@@ -106,7 +106,7 @@ theorem c13K_cent_U' (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
         intro x hx
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
         rcases hx with rfl | rfl
-        · exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+        · exact Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl x)
         · exact Subgroup.mem_centralizer_singleton_iff.mpr htauom.symm
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hs)
     have htauU' : tau ∈ ⁅ctxU t tau x₁ x₂ lam, ctxU t tau x₁ x₂ lam⁆ :=

@@ -953,7 +953,7 @@ private theorem QTwoPhanFamily.exists_leviHom_values {X Y : Type} [Group X] [Gro
       LeviHomConclusion S F C := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro C hk hC
       rcases qTwoShape_cases hlab htri hC with
         rfl | ⟨i, rfl⟩ | ⟨i, j, h3, rfl⟩ |

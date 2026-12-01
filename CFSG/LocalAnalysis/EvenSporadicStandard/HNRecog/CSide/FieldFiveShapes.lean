@@ -28,7 +28,7 @@ theorem cSideFacts_five_local_shapes :
         IsShapeZpWrTwo 5 ↥(Subgroup.centralizer ({(ρ : C ⧸ Q)} : Set (C ⧸ Q)))) := by
   intro C _ Q _ hE hI
   have : Finite Q := hE.plus.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE.plus.isExtraspecialPGroup
   have hC : CFSG.EvenSporadicStandard.HNRecog.CSide.WeakHyp C Q :=
     CFSG.EvenSporadicStandard.HNRecog.CSide.WeakHyp.of_cIrreducible hE hI

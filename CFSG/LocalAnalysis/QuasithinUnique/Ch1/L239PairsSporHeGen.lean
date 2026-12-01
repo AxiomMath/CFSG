@@ -116,10 +116,10 @@ theorem card_commutator_conj (Q : Subgroup Y) [Q.Normal] (g b : Y) :
     ext y
     constructor
     · rintro ⟨x, hx, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance x hx g
+      exact Subgroup.Normal.conj_mem x hx g
     · intro hy
       refine ⟨g⁻¹ * y * g, ?_, by simp [mul_assoc]⟩
-      have := Subgroup.Normal.conj_mem inferInstance y hy g⁻¹
+      have := Subgroup.Normal.conj_mem y hy g⁻¹
       simpa using this
   have hz : Subgroup.zpowers (g * b * g⁻¹) =
       (Subgroup.zpowers b).map (MulAut.conj g).toMonoidHom := by

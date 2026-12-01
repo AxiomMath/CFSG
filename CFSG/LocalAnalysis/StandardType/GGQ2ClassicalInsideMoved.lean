@@ -39,12 +39,12 @@ private lemma l02qfri_rotEquiv_moves {t : ℕ} {i j : Fin t} (hij : i ≠ j) :
   intro h
   have h' := congrArg (fun v => v j) h
   simp [PlaneRaw.rotEquiv, PlaneRaw.swapEquiv, PlaneRaw.negEquiv, LinearEquiv.funCongrLeft_apply,
-    LinearEquiv.piCongrRight_apply, LinearEquiv.mul_apply, hij] at h'
+    LinearEquiv.piCongrRight_apply, hij] at h'
 
 private lemma l02qfri_orientEquiv_mul_self (t : ℕ) (e : PlaneRaw.V t) :
     PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
   ext w k
-  simp only [LinearEquiv.mul_apply, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
+  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
 private lemma l02qfri_orientEquiv_symm (t : ℕ) (e : PlaneRaw.V t) :
@@ -65,21 +65,21 @@ private lemma l02qfri_swapTwist_moves {t : ℕ} {e : PlaneRaw.V t} {i j : Fin t}
   · rcases hy with hyj | hyj | hyj
     · exact absurd hyj hej
     · simp [PlaneRaw.swapTwist, PlaneRaw.orientEquiv, PlaneRaw.swapEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.funCongrLeft_apply,
-        LinearEquiv.mul_apply, hij, hxi, hyj] at h'
+        hij, hxi, hyj] at h'
       first
         | exact (by decide : (-1 : PlaneRaw.F) ≠ 1) h'
     · simp [PlaneRaw.swapTwist, PlaneRaw.orientEquiv, PlaneRaw.swapEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.funCongrLeft_apply,
-        LinearEquiv.mul_apply, hij, hxi, hyj] at h'
+        hij, hxi, hyj] at h'
       first
         | exact (by decide : (-1 : PlaneRaw.F) ≠ 1) h'
   · rcases hy with hyj | hyj | hyj
     · exact absurd hyj hej
     · simp [PlaneRaw.swapTwist, PlaneRaw.orientEquiv, PlaneRaw.swapEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.funCongrLeft_apply,
-        LinearEquiv.mul_apply, hij, hxi, hyj] at h'
+        hij, hxi, hyj] at h'
       first
         | exact (by decide : (1 : PlaneRaw.F) ≠ -1) h'
     · simp [PlaneRaw.swapTwist, PlaneRaw.orientEquiv, PlaneRaw.swapEquiv, LinearEquiv.piCongrRight_apply, LinearEquiv.funCongrLeft_apply,
-        LinearEquiv.mul_apply, hij, hxi, hyj] at h'
+        hij, hxi, hyj] at h'
       first
         | exact (by decide : (1 : PlaneRaw.F) ≠ -1) h'
 

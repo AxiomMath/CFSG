@@ -175,8 +175,8 @@ private theorem card_ss_eq (hρ : TwModel M K t ρ)
     have hodd : Odd (Nat.card (ρ.comp (ssS.comap ρ).subtype).ker * 315 ^ 2) :=
       hkerodd.mul (⟨49612, by norm_num⟩ : Odd (315 ^ 2))
     rw [h, Nat.factorization_def _ Nat.prime_two,
-      padicValNat.mul (by positivity) (mul_ne_zero hn (by norm_num)), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
+      Nat.multiplicity_mul (by positivity) (mul_ne_zero hn (by norm_num)), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
   have hX : imgT T M ρ ⊓ ssS = ((T.subgroupOf M) ⊓ ssS.comap ρ).map ρ := by
     ext x
     constructor

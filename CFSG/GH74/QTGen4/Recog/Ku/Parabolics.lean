@@ -165,15 +165,15 @@ theorem card_L2 (_h : KuHyp G T M H P z)
   show Nat.card (Ψ.pre lamS) = 960
   omega
 
-theorem relIndex_L2 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+theorem relIndex_L2 (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommutativeKuA)
+    (hHC : KuLeaf LeafHInfCentralizerKuA) (hEq : KuLeaf LeafEqKuAOfElemAbelian)
+    (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA) (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) :
     Ψ.L2.relIndex (kuN P H) = 6 := by
   have h1 := Subgroup.relIndex_mul_card (H := Ψ.L2) (K := kuN P H)
   have hi : Ψ.L2 ⊓ kuN P H = Ψ.L2 := inf_eq_left.mpr (pre_le_kuN Ψ lamS)
-  rw [hi, h.card_L2 Ψ, h.card_kuN] at h1
+  rw [hi, h.card_L2 Ψ, h.card_kuN hCard hComm hHC hEq hTC hV2W] at h1
   omega
 
 end KuHyp

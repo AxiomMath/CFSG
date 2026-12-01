@@ -110,8 +110,9 @@ theorem padicValNat_inf_eq_one3 {A B : Subgroup G} {z : G} (hzA : z ∈ A) (hzB 
     have := Subgroup.orderOf_dvd_natCard (A ⊓ B) hmem
     rwa [hzo] at this
   have hpos : Nat.card ↥(A ⊓ B) ≠ 0 := Nat.card_pos.ne'
-  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(A ⊓ B)) :=
-    (padicValNat_dvd_iff_le (p := 2) hpos).mp (by simpa using hdvd)
+  have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(A ⊓ B)) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd hpos hdvd
   exact le_antisymm h h1
 
 theorem hyp51At_of_triple3 (hrows : TwinSqAlphaAll3) {K₀ : Subgroup G}
@@ -255,7 +256,9 @@ theorem hyp51At_of_triple3 (hrows : TwinSqAlphaAll3) {K₀ : Subgroup G}
         rw [hS8] at this
         simpa using this
       have hpos : Nat.card ↥(exactCore3 c J₃ ⊓ exactCore3 c M') ≠ 0 := Nat.card_pos.ne'
-      have h3 := (padicValNat_dvd_iff_le (p := 2) hpos).mp hdvd
+      have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(exactCore3 c J₃ ⊓ exactCore3 c M')) := by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le (p := 2) (n := 3) hpos).mp hdvd
       omega
     have hcomm : ∀ x ∈ modOdd c (exactCore3 c J₃), ∀ y ∈ modOdd c (exactCore3 c M'),
         x * y = y * x := by

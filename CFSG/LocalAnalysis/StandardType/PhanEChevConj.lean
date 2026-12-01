@@ -24,10 +24,10 @@ theorem ChevModel2.conj_prod (ω : List (Fin D.rank)) {γ : Fin D.rank → ℤ} 
       M.x (weylAction D.isFiniteType ((cs).wordProd ω) γ) c := by
   induction ω with
   | nil =>
-    rw [List.map_nil, List.prod_nil, CoxeterSystem.wordProd_nil, map_one, Module.End.one_apply]
+    rw [List.map_nil, List.prod_nil, CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self]
     group
   | cons i ω ih =>
-    rw [List.map_cons, List.prod_cons, CoxeterSystem.wordProd_cons, map_mul, Module.End.mul_apply]
+    rw [List.map_cons, List.prod_cons, CoxeterSystem.wordProd_cons, map_mul, mul_apply_eq_comp]
     rw [show n i * (ω.map n).prod * M.x γ c * (n i * (ω.map n).prod)⁻¹ =
         n i * ((ω.map n).prod * M.x γ c * ((ω.map n).prod)⁻¹) * (n i)⁻¹ by group,
       ih, M.nm_conj i _ (weylAction_mem_roots D.isFiniteType ((cs).wordProd ω) hγ) c]

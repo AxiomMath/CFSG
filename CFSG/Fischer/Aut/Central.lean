@@ -28,7 +28,7 @@ theorem sq_eq_one_of_quot_trivial (hZ : Subgroup.center H ≤ commutator H)
         calc (x * y)⁻¹ * β (x * y) = y⁻¹ * (x⁻¹ * β x) * β y := by rw [map_mul]; group
           _ = x⁻¹ * β x * y⁻¹ * β y := by rw [hc]
           _ = x⁻¹ * β x * (y⁻¹ * β y) := by group }
-  have hker : commutator H ≤ ζ.ker := Abelianization.commutator_subset_ker ζ
+  have hker : commutator H ≤ ζ.ker := Group.Abelianization.commutator_le_ker ζ
   have hfix : ∀ z ∈ Subgroup.center H, β z = z := by
     intro z hz
     have := MonoidHom.mem_ker.1 (hker (hZ hz))

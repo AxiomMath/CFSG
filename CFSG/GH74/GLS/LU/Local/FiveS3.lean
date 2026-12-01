@@ -39,7 +39,7 @@ theorem perm3_normal_gen (hT : Nat.card T = 3) (C : Subgroup (Equiv.Perm T)) [C.
       simp only [map_mul, map_inv, MulEquiv.apply_symm_apply]
       exact h
     rw [this]
-    exact C.mul_mem hs (Subgroup.Normal.conj_mem inferInstance s hs _)
+    exact C.mul_mem hs ((show C.Normal from inferInstance).conj_mem s hs (φ.symm g))
 
 theorem perm3_no_fixed (hT : Nat.card T = 3) {σ : Equiv.Perm T} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1)
     (a : T) : σ a ≠ a := by

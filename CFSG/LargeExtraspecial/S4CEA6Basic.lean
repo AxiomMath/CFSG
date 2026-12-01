@@ -20,13 +20,13 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinF
 
 theorem card_commutator_isometryGroup_four [FiniteDimensional (ZMod 2) V] (hβ : β.IsAlt)
     (hnd : β.Nondegenerate) (h4 : finrank (ZMod 2) V = 4) :
-    Nat.card (⁅TauCeti.BilinForm.isometryGroup β, TauCeti.BilinForm.isometryGroup β⁆ :
+    Nat.card (⁅LinearMap.BilinForm.isometryGroup β, LinearMap.BilinForm.isometryGroup β⁆ :
       Subgroup (V ≃ₗ[ZMod 2] V)) = 360 := by
   obtain ⟨Φ⟩ := S45Q.nonempty_isometryGroup_equiv_perm hβ hnd h4
   obtain ⟨-, -, hrel, -⟩ := S45Q.commutator_isometryGroup_four hβ hnd h4
   have h720 := S45Q.card_self_of_equiv Φ
-  have hm := relIndex_mul_card ⁅TauCeti.BilinForm.isometryGroup β,
-    TauCeti.BilinForm.isometryGroup β⁆ (TauCeti.BilinForm.isometryGroup β)
+  have hm := relIndex_mul_card ⁅LinearMap.BilinForm.isometryGroup β,
+    LinearMap.BilinForm.isometryGroup β⁆ (LinearMap.BilinForm.isometryGroup β)
   rw [hrel, h720, inf_eq_left.mpr (commutator_le_self _)] at hm
   omega
 
@@ -50,7 +50,7 @@ theorem spRho_one_mem_of_a6Pair [FiniteDimensional (ZMod 2) V] (hβ : β.IsAlt) 
   · rwa [← spRho_one_eq] at h1
 
 theorem commutatorElement_spRho (hβ : β.IsAlt) {a u : V} {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.BilinForm.isometryGroup β) (hga : g a = a) (hu : β a u = 0)
+    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) (hga : g a = a) (hu : β a u = 0)
     (hgu : β a (g u) = 0) (huu : β a (u + g u) = 0) :
     ⁅spRho hβ hu 1, g⁆ = spRho hβ huu (β u (g u)) := by
   have hconj : g * spRho hβ hu 1 * g⁻¹ = spRho hβ hgu 1 :=
@@ -129,7 +129,7 @@ theorem le_commutator_of_a6Pair [FiniteDimensional (ZMod 2) V] {K : Type*} [Grou
   have hne0 : ∀ x : V, x ∉ (ZMod 2) ∙ a → x ≠ 0 := fun x hx h0 =>
     hx (h0 ▸ Submodule.zero_mem _)
   set g := spTransvection β hβ c * spTransvection β hβ d with hg
-  have hgSp : g ∈ TauCeti.BilinForm.isometryGroup β :=
+  have hgSp : g ∈ LinearMap.BilinForm.isometryGroup β :=
     mul_mem (spTransvection_mem_isometryGroup hβ c) (spTransvection_mem_isometryGroup hβ d)
   have hgX : g ∈ X := by
     rw [hX, commutator_isometryGroup_eq hβ hnd]
@@ -138,16 +138,16 @@ theorem le_commutator_of_a6Pair [FiniteDimensional (ZMod 2) V] {K : Type*} [Grou
     rw [spTransvection_apply, had, zero_smul, add_zero]
   have hτca : spTransvection β hβ c a = a := by
     rw [spTransvection_apply, hac, zero_smul, add_zero]
-  have hga : g a = a := by rw [hg, LinearEquiv.mul_apply, hτda, hτca]
+  have hga : g a = a := by rw [hg, mul_apply_eq_comp, hτda, hτca]
   have hτdc : spTransvection β hβ d c = c + d := by rw [spTransvection_apply, hcd, one_smul]
   have hτccd : spTransvection β hβ c (c + d) = d := by
     rw [spTransvection_apply, map_add, LinearMap.add_apply, hcc, hdc, zero_add, one_smul,
       add_comm c d, add_assoc, vec_add_self, add_zero]
-  have hgc : g c = d := by rw [hg, LinearEquiv.mul_apply, hτdc, hτccd]
+  have hgc : g c = d := by rw [hg, mul_apply_eq_comp, hτdc, hτccd]
   have hτdd : spTransvection β hβ d d = d := by
     rw [spTransvection_apply, hdd, zero_smul, add_zero]
   have hτcd : spTransvection β hβ c d = d + c := by rw [spTransvection_apply, hdc, one_smul]
-  have hgd : g d = d + c := by rw [hg, LinearEquiv.mul_apply, hτdd, hτcd]
+  have hgd : g d = d + c := by rw [hg, mul_apply_eq_comp, hτdd, hτcd]
   have hgXa : g ∈ stabIn X a := ⟨hgX, hga⟩
   have hacd : β a (c + d) = 0 := by rw [map_add, hac, had, add_zero]
   have hdcc : d + (d + c) = c := by rw [← add_assoc, vec_add_self, zero_add]

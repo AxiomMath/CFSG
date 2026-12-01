@@ -23,6 +23,7 @@ theorem not_le_of_isPGroup {M : Type*} [Group M] [Finite M] {B K : Subgroup M}
     by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
     obtain ⟨a, b, hab⟩ := hB.2.2
+    have : Subsingleton (↥B ⧸ center ↥B) := Quotient.instSubsingletonQuotient _
     exact hab (Subsingleton.elim _ _)
   exact Group.IsPerfect.not_isSolvable B inferInstance
 
@@ -320,7 +321,8 @@ theorem j2P_local_components
           have : Subsingleton ↥B' := by
             rw [hB'bot]
             infer_instance
-          have : Subsingleton (↥B' ⧸ center ↥B') := inferInstance
+          have : Subsingleton (↥B' ⧸ center ↥B') :=
+            Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥B'))
           exact Subsingleton.elim _ _
       rw [hBD]
       exact j2_card_centralizer_D

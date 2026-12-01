@@ -104,7 +104,7 @@ theorem mem_pCoreOf_of_centralizes {K K₁ P T H₁ : Subgroup G} {p : ℕ} (hp 
         (hK₁K.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K))) hQ2
     have h2 : pCoreOf 2 K₁ = (CFSG.pCore 2 ↥K₁).map K₁.subtype := by
       unfold pCoreOf
-      try with_reducible rfl
+      with_reducible rfl
     rwa [h2] at h1
   refine mem_pCoreOf_of_comm_mem hK₁H hHK₁ hT hKT ha hae fun y hy => hQO ?_
   set ky : ↥K := ⟨y, hK₁K hy⟩ with hky

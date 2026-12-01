@@ -114,12 +114,12 @@ theorem exists_factor_of_commute (h₁₂ : P₁.Orth P₂) (H : Subgroup (V ≃
     (d := polar Q (g P₁.f) P₁.e) (by linear_combination hdet)
   have hmO := hHO hm.2
   have hg'1 : (m⁻¹ * g) P₁.e = P₁.e := by
-    rw [LinearEquiv.mul_apply, h1]
+    rw [mul_apply_eq_comp, h1]
     apply m.injective
     rw [LinearEquiv.apply_inv_apply', hm1]
     module
   have hg'2 : (m⁻¹ * g) P₂.e = P₂.e := by
-    rw [LinearEquiv.mul_apply, h2]
+    rw [mul_apply_eq_comp, h2]
     apply m.injective
     rw [LinearEquiv.apply_inv_apply', hm2]
     module
@@ -143,10 +143,10 @@ theorem exists_factor_of_commute (h₁₂ : P₁.Orth P₂) (H : Subgroup (V ≃
   have hqe2 : q P₂.e = P₂.e := hq.1.1.2.2.1
   refine ⟨m, q, q⁻¹ * (m⁻¹ * g), by group, hm, hq,
     mul_mem (inv_mem hq.2) (mul_mem (inv_mem hm.2) hgH), ?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg'1, hqi _ hqe1]
-  · rw [LinearEquiv.mul_apply, ← hf1, hqi']
-  · rw [LinearEquiv.mul_apply, hg'2, hqi _ hqe2]
-  · rw [LinearEquiv.mul_apply, ← hf2, hqi']
+  · rw [mul_apply_eq_comp, hg'1, hqi _ hqe1]
+  · rw [mul_apply_eq_comp, ← hf1, hqi']
+  · rw [mul_apply_eq_comp, hg'2, hqi _ hqe2]
+  · rw [mul_apply_eq_comp, ← hf2, hqi']
 
 theorem rootRadical_le_rootPairSub (h₁₂ : P₁.Orth P₂) :
     rootRadical Q P₁ P₂ ≤ rootPairSub Q P₁.e P₂.e := by
@@ -165,10 +165,10 @@ theorem rootRadical_le_rootPairSub (h₁₂ : P₁.Orth P₂) :
     rw [LinearEquiv.apply_inv_apply']
   have hM : q⁻¹ * g ∈ rootLevi Q P₁ P₂ := by
     refine mem_rootLevi_of_fix (mul_mem (inv_mem hqR.1) hgO) ?_ ?_ ?_ ?_
-    · rw [LinearEquiv.mul_apply, hg1, hqi _ hqR.2.1]
-    · rw [LinearEquiv.mul_apply, ← hf1, hqi']
-    · rw [LinearEquiv.mul_apply, hg2, hqi _ hqR.2.2.1]
-    · rw [LinearEquiv.mul_apply, ← hf2, hqi']
+    · rw [mul_apply_eq_comp, hg1, hqi _ hqR.2.1]
+    · rw [mul_apply_eq_comp, ← hf1, hqi']
+    · rw [mul_apply_eq_comp, hg2, hqi _ hqR.2.2.1]
+    · rw [mul_apply_eq_comp, ← hf2, hqi']
   have h1 : q⁻¹ * g ∈ rootRadical Q P₁ P₂ ⊓ rootLevi Q P₁ P₂ :=
     Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hqR) hgR, hM⟩
   rw [rootRadical_inf_rootLevi h₁₂, mem_bot] at h1

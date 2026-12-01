@@ -155,6 +155,7 @@ theorem a5_exists_unique_max (B : Subgroup A5) (hB : Nat.card B = 4) :
       · right; rw [hk, h]
     rcases hcases with h | h
     ·
+      have : IsSimpleGroup A5 := alternatingGroup.isSimpleGroup (by simp)
       have hidx : T.index = 3 := by
         have := Subgroup.card_mul_index T
         rw [h, hcardA] at this

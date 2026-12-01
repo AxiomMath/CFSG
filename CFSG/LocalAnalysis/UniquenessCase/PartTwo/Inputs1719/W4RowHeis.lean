@@ -52,7 +52,8 @@ theorem le_rkIdx_of_heisCfg (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)
   have h2 := two_pow_le_of_pow_le ⟨m, hm⟩ h1 hρ
   rw [hm] at h2
   have hρm : ρ ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).1 h2
-  rwa [rkIdx, hm, padicValNat.prime_pow]
+  rw [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  exact hρm
 
 theorem le_mParam_of_heisCfg (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAut W)}
     (hLY : L ≤ Y) (hO2 : O2Trivial L) (hYL : ∀ t ∈ Y, orderOf t = 2 → t ∈ L) {S : Type}

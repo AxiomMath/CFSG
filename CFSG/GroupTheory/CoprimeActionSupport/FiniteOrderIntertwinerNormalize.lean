@@ -19,8 +19,9 @@ theorem exists_normalized {F : Type*} [Field F] [IsAlgClosed F]
     | zero => intro e w; simp
     | succ n ih =>
       intro e w
-      rw [pow_succ, LinearEquiv.mul_apply, hU, ih, pow_succ, LinearEquiv.mul_apply]
-      simp [MulAut.mul_apply]
+      have hαn : (α ^ (n + 1)) e = (α ^ n) (α e) := by
+        rw [pow_succ, MulAut.mul_apply]
+      rw [hαn, pow_succ, mul_apply_eq_comp, hU, ih, mul_apply_eq_comp]
   have hcomm : ∀ e w, (U ^ r : W ≃ₗ[F] W) (η e w) = η e ((U ^ r : W ≃ₗ[F] W) w) := by
     intro e w
     rw [hpow, hα]; rfl
@@ -52,9 +53,9 @@ theorem exists_normalized {F : Type*} [Field F] [IsAlgClosed F]
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ, LinearEquiv.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, ih]
       have h1 : U' w = d⁻¹ • U w := rfl
-      rw [h1, map_smul, smul_smul, ← pow_succ, ← LinearEquiv.mul_apply, ← pow_succ]
+      rw [h1, map_smul, smul_smul, ← pow_succ, ← mul_apply_eq_comp, ← pow_succ]
   refine ⟨U', ?_, ?_⟩
   · ext w
     rw [hU'pow, hc', smul_smul, ← hd, ← mul_pow, inv_mul_cancel₀ hd0]

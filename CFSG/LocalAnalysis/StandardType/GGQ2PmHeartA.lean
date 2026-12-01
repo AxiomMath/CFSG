@@ -98,7 +98,7 @@ theorem ggQ2_pm_heartA {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : 
         rw [M.simple_apply, hroot k, zero_smul, sub_zero]
       · simp
       · intro a c _ _ iha ihc
-        rw [map_mul, LinearEquiv.mul_apply, ihc, iha]
+        rw [map_mul, mul_apply_eq_comp, ihc, iha]
       · intro a _ iha
         rw [map_inv]
         change (ggLin (p := 3) M.model a).symm v = v
@@ -126,7 +126,7 @@ theorem ggQ2_pm_heartA {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : 
   rw [hweyl] at hw
   obtain ⟨w', hw', rfl⟩ := Subgroup.mem_map.mp hw
   exact ⟨w', hw', ε, hε, fun v => by
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hwε v⟩
 
 end CFSG.StandardType

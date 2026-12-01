@@ -20,7 +20,7 @@ theorem card_le_two_mul_card_inf {P : Subgroup G} {j z : G} (hzz : z * z = 1)
     Nat.card P ≤ 2 * Nat.card (P ⊓ centralizer ({j} : Set G) : Subgroup G) := by
   set D : Subgroup P := (centralizer ({j} : Set G)).subgroupOf P with hD
   have hmem : ∀ p : P, p ∈ D ↔ (p : G) * j * (p : G)⁻¹ = j := fun p => by
-    rw [hD, mem_subgroupOf, mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [hD, mem_subgroupOf, mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have hidx : D.index ≤ 2 := by
     by_cases h : ∃ a : P, a ∉ D
     · obtain ⟨a, ha⟩ := h

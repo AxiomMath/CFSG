@@ -102,7 +102,7 @@ theorem exists_C0_conj_tO_eq_iota_of_unit_plane_actions
       rw [hcomp] at hx'
       simpa only [QuadraticMap.polarBilin_apply_apply] using hx'
     apply Subtype.ext
-    rw [hE_apply x, F.t_eq_reflect_mul, LinearEquiv.mul_apply,
+    rw [hE_apply x, F.t_eq_reflect_mul, mul_apply_eq_comp,
       reflect_apply_of_polar_eq_zero hx1, reflect_apply_of_polar_eq_zero hx0]
   obtain ⟨γ, _, _, hγconj⟩ :=
     CFSG.ClassicalGroups.Orthogonal.exists_conj_of_unit_plane_actions

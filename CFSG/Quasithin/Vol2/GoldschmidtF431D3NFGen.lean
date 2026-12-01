@@ -70,7 +70,9 @@ theorem nf_apply_gen {b1 : ↥M1 →* M} (hinj : Function.Injective b1) (hz1 : z
   have hcent : Subgroup.centralizer ({b1 zH} : Set M) = b1.range := by
     refine le_antisymm hb ?_
     rintro _ ⟨x, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show b1 x * b1 zH = b1 zH * b1 x
+    rw [← map_mul, ← map_mul]
     exact congrArg b1 (Subtype.ext (hMz x x.2))
   have hQcard' : Nat.card (imgSub b1 Q) = 512 := by rw [card_imgSub hinj hQH, hQcard]
   have hQcomm' : ∀ x ∈ imgSub b1 Q, ∀ y ∈ imgSub b1 Q,

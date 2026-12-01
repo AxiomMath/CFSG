@@ -40,7 +40,7 @@ theorem IsUni.isTri {dg : Fin d → ℤ} {g : Module.End k (Fin d →₀ k)} (hg
 theorem eq_one_of_isTri_of_isUni {dg dg' : Fin d → ℤ} (hdg : ∀ a, dg' a = -dg a)
     {g : Module.End k (Fin d →₀ k)} (ht : IsTri dg g) (hu : IsUni dg' g) : g = 1 := by
   refine ext_single fun a => ?_
-  rw [Module.End.one_apply, ← sub_eq_zero]
+  rw [one_apply_eq_self, ← sub_eq_zero]
   refine Finsupp.ext fun b => ?_
   have h1 : g (Finsupp.single a 1) - Finsupp.single a 1 ∈ filt dg (dg a) :=
     sub_mem (ht _ _ (single_mem_filt le_rfl)) (single_mem_filt le_rfl)

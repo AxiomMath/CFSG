@@ -238,7 +238,7 @@ theorem exists_footePointedStep_lift (hLB : FooteLBalanceInput) {a : G} {K : Sub
       map_footeFixed hc hcK, map_twoLayerOf hc]
   have hπB := isTwoComponentAt_map hBc
   have hπaC : π a ∈ centralizer ({π c} : Set (G ⧸ pPrimeCore 2 G)) :=
-    mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hac])
+    mem_centralizer_singleton_iff.mpr ((commute_iff_eq _ _).mpr (by rw [← map_mul, ← map_mul, hac]))
   have hMqa : IsTwoComponentAt (π c) (conjugate Mq (π a)) :=
     ⟨hMq.1, conjugate_le_of_mem hMq.2.1 hπaC, isPComponent_conjugate_subgroupOf hπaC hMq.2.2⟩
   have hle : B.map π ≤ Mq ⊔ conjugate Mq (π a) := hmap ▸ le_sup_left

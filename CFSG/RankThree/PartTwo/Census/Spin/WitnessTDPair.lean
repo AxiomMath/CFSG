@@ -154,7 +154,7 @@ theorem pair_ne_zero {i k : Fin n} (hik : i < k)
       ((latticeBasis n ik : (lattice n).toAddSubgroup) :
         ExteriorAlgebra ℚ (polarization n).W) := by
     rw [latticeBasis_vac, coe_latticeBasis, signSet, Equiv.symm_apply_apply,
-      TauCeti.ExteriorAlgebra.basis_pair _ hik, map_mul, Module.End.mul_apply,
+      TauCeti.ExteriorAlgebra.basis_pair _ hik, map_mul, mul_apply_eq_comp,
       spinAction_ι_wedge, spinAction_ι_wedge, mul_one]
   have h1 := hX vac
   rw [hact] at h1

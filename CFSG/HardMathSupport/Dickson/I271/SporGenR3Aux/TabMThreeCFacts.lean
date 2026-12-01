@@ -12,9 +12,8 @@ section Equiv
 
 @[expose] def centralizerMulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (u : K) :
     centralizer ({u} : Set K) ≃* centralizer ({e u} : Set K') where
-  toFun x := ⟨e x.1, by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 x.2]⟩
+  toFun x := ⟨e x.1, Subgroup.mem_centralizer_singleton_iff.mpr
+    ((Subgroup.mem_centralizer_singleton_iff.1 x.2).map e)⟩
   invFun y := ⟨e.symm y.1, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective

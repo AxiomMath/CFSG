@@ -145,7 +145,7 @@ private lemma fkDiag_dk_eq_reflection :
   apply LinearEquiv.ext
   intro y
   funext i
-  rw [LinearEquiv.mul_apply, fk_reflect_v1, fk_reflect_v2, fkDiag_apply]
+  rw [mul_apply_eq_comp, fk_reflect_v1, fk_reflect_v2, fkDiag_apply]
   rcases i with m | m <;> fin_cases m <;>
     simp [fkV1, fkV2, fkDK]
 
@@ -165,7 +165,7 @@ private lemma fkDiag_mul (d e : Fin 4 ⊕ Fin 4 → 𝔽₃ˣ) :
   apply LinearEquiv.ext
   intro v
   funext i
-  simp only [LinearEquiv.mul_apply, fkDiag_apply, Pi.mul_apply, Units.val_mul]
+  simp only [mul_apply_eq_comp, fkDiag_apply, Pi.mul_apply, Units.val_mul]
   ring
 
 private lemma fkDiag_inv (d : Fin 4 ⊕ Fin 4 → 𝔽₃ˣ) :
@@ -207,7 +207,10 @@ private lemma fk_detSpinorNorm_KO (hQ : (quadPlus 4 𝔽₃).Nondegenerate) :
   have hu2 : unitOfInvertible (Q₄ fkV2) = (1 : 𝔽₃ˣ) :=
     Units.ext (by simp [val_unitOfInvertible, fk_quad_v2])
   rw [hu1, hu2, map_one]
-  ext <;> simp
+  refine Prod.ext ?_ ?_
+  · show (-1 : 𝔽₃ˣ) * (-1) = 1
+    exact fk_neg_one_units_mul
+  · exact one_mul _
 
 theorem fk_coset
     (a : (Fin 4 ⊕ Fin 4 → GaloisField 3 1) ≃ₗ[GaloisField 3 1] (Fin 4 ⊕ Fin 4 → GaloisField 3 1))
@@ -247,6 +250,7 @@ theorem fk_coset
     with hθdef
   have hdc : detSpinorNorm hQnd cO = (1, θ) := by
     rw [detSpinorNorm_apply, hθdef, QuadraticMap.orthogonalDet_apply, hdet_cU]
+    rfl
   by_cases hc1 : detSpinorNorm hQnd cO = 1
   · have hmem : (cO : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃)) ∈
         elementaryGroup Q₄ := (hidx.2 cO).mpr hc1
@@ -263,13 +267,14 @@ theorem fk_coset
       · left
         rw [← ofAdd_toAdd θ, h, ofAdd_zero]
       · right
-        rw [← ofAdd_toAdd θ, h, TauCeti.squareClassHom_apply]
+        rw [← ofAdd_toAdd θ, h, TauCeti.squareClassHom_apply, TauCeti.squareClass_def]
+        rfl
     have hdet_kc : detSpinorNorm hQnd (fkKO⁻¹ * cO) = 1 := by
       rw [map_mul, map_inv, fk_detSpinorNorm_KO hQnd, hdc]
       rcases hθ' with h1 | h2
       · exact absurd (by rw [hdc, h1]; rfl) hc1
       · rw [h2]
-        ext <;> simp
+        exact inv_mul_cancel _
     have hk_mem : (fkKO⁻¹ * cO : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃)) ∈
         elementaryGroup Q₄ := (hidx.2 (fkKO⁻¹ * cO)).mpr hdet_kc
     have hk_mem' : (fkKO⁻¹ * cO : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃)) ∈

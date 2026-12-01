@@ -153,7 +153,7 @@ theorem card_fix_x (hq : h.IsQ3) (hDiag : CFA6Diag) :
   refine hDiag _ hq.2 h.xbar H.xbar_mul_self ⟨O', ?_, ?_, ?_, ?_⟩
   ·
     rintro _ ⟨d, hd, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hdx : (d : X) ∈ Cx := by

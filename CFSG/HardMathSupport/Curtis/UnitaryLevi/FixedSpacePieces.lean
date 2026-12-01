@@ -40,13 +40,13 @@ theorem sub_one_proj {g : Module.End K V} (hg : g ^ 3 = 1) (v : V) :
     have : (g - 1) * (g ^ 2 + g + 1) = g ^ 3 - 1 := by noncomm_ring
     rw [this, hg, sub_self]
   have := congrArg (fun f : Module.End K V => f v) h
-  simpa [pow_two, Module.End.mul_apply] using this
+  simpa [pow_two, mul_apply_eq_comp] using this
 
 theorem proj_sub_self (g : Module.End K V) (v : V) :
     (g (g v) + g v + v) - v = (g - 1) ((g - 1) v) + (g - 1) v := by
   have h := sq_add_add_one_eq (K := K) g
   have := congrArg (fun f : Module.End K V => f v) h
-  simp only [LinearMap.add_apply, pow_two, Module.End.mul_apply, Module.End.one_apply] at this
+  simp only [LinearMap.add_apply, pow_two, mul_apply_eq_comp, one_apply_eq_self] at this
   rw [this]
   abel
 
@@ -69,7 +69,7 @@ theorem finrank_ker_quotAct_sub_one_add {g : Module.End K V} (hg : g ^ 3 = 1)
     ext q
     constructor
     · rintro ⟨v, rfl⟩
-      rw [hΦ, LinearMap.mem_ker, LinearMap.sub_apply, quotAct_mk, Module.End.one_apply,
+      rw [hΦ, LinearMap.mem_ker, LinearMap.sub_apply, quotAct_mk, one_apply_eq_self,
         ← Submodule.Quotient.mk_sub, Submodule.Quotient.mk_eq_zero]
       have hv : (g - 1) (v : V) = 0 := v.2.2
       simp only [Submodule.mem_comap, Submodule.subtype_apply, AddSubgroupClass.coe_sub]
@@ -79,7 +79,7 @@ theorem finrank_ker_quotAct_sub_one_add {g : Module.End K V} (hg : g ^ 3 = 1)
     · intro hq
       induction q using Submodule.Quotient.induction_on with
       | H u =>
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, quotAct_mk, Module.End.one_apply,
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, quotAct_mk, one_apply_eq_self,
           ← Submodule.Quotient.mk_sub, Submodule.Quotient.mk_eq_zero] at hq
         simp only [Submodule.mem_comap, Submodule.subtype_apply, AddSubgroupClass.coe_sub] at hq
         have hu1 : (g - 1) (u : V) ∈ F := by simpa using hq
@@ -133,7 +133,7 @@ theorem finrank_ker_quotAct_sub_one_of_scalar {g : Module.End K V} {F F' : Submo
     intro q
     induction q using Submodule.Quotient.induction_on with
     | H u =>
-      rw [LinearMap.sub_apply, quotAct_mk, Module.End.one_apply, sub_smul, one_smul,
+      rw [LinearMap.sub_apply, quotAct_mk, one_apply_eq_self, sub_smul, one_smul,
         ← Submodule.Quotient.mk_smul, ← Submodule.Quotient.mk_sub, ← Submodule.Quotient.mk_sub,
         Submodule.Quotient.eq]
       simp only [Submodule.mem_comap, Submodule.subtype_apply, AddSubgroupClass.coe_sub,
@@ -174,7 +174,7 @@ theorem mem_stabPair_of_pow_three {x : LinearMap.GeneralLinearGroup K V} (hx : x
   have key : ∀ G : Submodule K V, (∀ v ∈ G, (x : Module.End K V) v ∈ G) →
       ∀ v ∈ G, ((x⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v ∈ G := by
     intro G hG v hv
-    rw [hinv, pow_two, Units.val_mul, Module.End.mul_apply]
+    rw [hinv, pow_two, Units.val_mul, mul_apply_eq_comp]
     exact hG _ (hG _ hv)
   exact ⟨hF, hF', key F hF, key F' hF'⟩
 

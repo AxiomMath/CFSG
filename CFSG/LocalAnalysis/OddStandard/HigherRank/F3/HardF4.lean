@@ -46,8 +46,8 @@ private theorem normal_map_centralizer_subgroupOf_centralizer {Y : Type*} [Group
   have hCP : centralizer {v} ≤ P := by
     intro c hc
     change π c ∈ D
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hc])
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hc).map π)
   have hCPnormal : ((centralizer {v}).subgroupOf P).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hCP, Subgroup.le_normalizer_iff]
     intro p hp c hc
@@ -118,8 +118,8 @@ theorem isComponentIn_map_quotient_center {Y : Type} [Group Y] [Finite Y]
     rw [Subgroup.map_le_iff_le_comap]
     intro l hl
     change π l ∈ D
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp (hLC hl)])
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (hLC hl)).map π)
   let f : ↥L →* ↥(L.map π) :=
     { toFun := fun l => ⟨π (l : Y), Subgroup.mem_map_of_mem π l.2⟩
       map_one' := by ext; simp
@@ -145,8 +145,8 @@ theorem isComponentIn_map_quotient_center {Y : Type} [Group Y] [Finite Y]
     rw [Subgroup.map_le_iff_le_comap]
     intro c hc
     change π c ∈ D
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hc])
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hc).map π)
   have hLB : ((L.map π).subgroupOf (C.map π)).IsSubnormal :=
     isSubnormal_subgroupOf_map_of_surjective π hπsurj hLC hLsn
   have hBD : ((C.map π).subgroupOf D).IsSubnormal :=

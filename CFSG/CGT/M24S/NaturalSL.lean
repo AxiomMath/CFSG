@@ -155,7 +155,7 @@ private theorem mem_centralizer_iff_smul_eq {φ : ↥T ≃* Multiplicative (Fin 
     (h : ↥H) {t : G} (ht : t ∈ T) :
     (h : G) ∈ Subgroup.centralizer ({t} : Set G) ↔
       ρ h • Multiplicative.toAdd (φ ⟨t, ht⟩) = Multiplicative.toAdd (φ ⟨t, ht⟩) := by
-  rw [Subgroup.mem_centralizer_singleton_iff,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
     ← hc h ⟨t, ht⟩ (conj_mem_of_mem_normalizer (hHN h.2) ht), EmbeddingLike.apply_eq_iff_eq,
     EmbeddingLike.apply_eq_iff_eq, Subtype.mk.injEq, mul_inv_eq_iff_eq_mul]
 

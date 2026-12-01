@@ -242,7 +242,7 @@ theorem SemiFrame.exists_eq_slOnBlock_of_isComponentOf [Finite F] [CharP F 2] [M
       calc LayerFacts.ggDer ((⊤ : Subgroup (repCentSL ρ)).map (blockPiGL fr)) k
           ≤ LayerFacts.ggDer (⊤ : Subgroup (∀ j, GL (Fin (fr.m j)) (fr.E j))) k :=
             LayerFacts.ggDer_mono le_top k
-        _ = derivedSeries (∀ j, GL (Fin (fr.m j)) (fr.E j)) k := LayerFacts.ggDer_top k
+        _ = Subgroup.derivedSeries (∀ j, GL (Fin (fr.m j)) (fr.E j)) k := LayerFacts.ggDer_top k
         _ ≤ LayerFacts.goodSL fr.E fr.m := hk
     exact SemiFrame.le_of_subgroupOf_le_subgroupOf (SemiFrame.ggDer_le (repCentSL ρ) k)
       ((Subgroup.map_le_map_iff_of_injective (SemiFrame.blockPiGL_injective fr)).mp h1)

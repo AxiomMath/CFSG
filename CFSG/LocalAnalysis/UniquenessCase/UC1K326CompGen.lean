@@ -21,8 +21,8 @@ theorem centralizer_inf_subgroupOf {a : G} (ha : a ∈ P) :
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨hx, -⟩
-    exact Subtype.ext (by simpa using hx)
-  · intro hx
+    exact Subtype.ext (Commute.eq hx)
+  · rintro hx
     exact ⟨Subtype.ext_iff.mp hx, x.2⟩
 
 theorem relIndex_eq_three_of_index_eq_three {H : Type*} [Group H] {D T : Subgroup H}

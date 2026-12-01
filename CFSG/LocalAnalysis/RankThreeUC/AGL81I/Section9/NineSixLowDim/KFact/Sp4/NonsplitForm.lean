@@ -59,7 +59,7 @@ private theorem spPair_sp {s t : Matrix (Fin 2) (Fin 2) F} (hs : s.det = 1) (ht 
   rw [det_fin_two_of] at hs ht
   ext (x|x) (y|y) <;> fin_cases x <;> fin_cases y <;>
     simp [spPairMatrix, spIdx, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
-      fromBlocks, Matrix.one_apply] <;>
+      fromBlocks, Matrix.one_apply, Function.swap_def] <;>
     first
       | ring1
       | linear_combination (norm := ring1) hs

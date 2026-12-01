@@ -58,7 +58,7 @@ theorem intertwines_one_scalars (hker : ∀ x : SL(3, F), ρ x = 1 → x ∈ sca
   refine LinearMap.ext fun v => ?_
   obtain ⟨u, rfl⟩ := a.surjective v
   have := h u
-  rw [map_one, Module.End.one_apply] at this
+  rw [map_one, one_apply_eq_self] at this
   exact this.symm
 
 theorem intertwines_unique (hker : ∀ x : SL(3, F), ρ x = 1 → x ∈ scalars 3 F)

@@ -438,7 +438,7 @@ theorem refl_conj_eq (hv : T.Valid good) (hp : p ≠ 2) {i k k' : Fin N} {s : Bo
   rw [hii]
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   calc T.refl φ f i (T.refl φ f k (T.refl φ f i v))
       = T.refl φ f i
           (T.refl φ f i v - T.covecU φ f k (T.refl φ f i v) • T.vecU φ f k) := by
@@ -778,10 +778,10 @@ private theorem mem_centralizerSpace_closure_iff {S : Set (U ≃ₗ[ZMod p] U)} 
     refine Subgroup.closure_induction (p := fun g _ => g v = v) (fun x hx => hv x hx) ?_ ?_ ?_ hg
     · rfl
     · intro a b ha hb iha ihb
-      rw [LinearEquiv.mul_apply, ihb, iha]
+      rw [mul_apply_eq_comp, ihb, iha]
     · intro a ha iha
       calc a⁻¹ v = a⁻¹ (a v) := by rw [iha]
-        _ = (a⁻¹ * a) v := (LinearEquiv.mul_apply a⁻¹ a v).symm
+        _ = (a⁻¹ * a) v := (mul_apply_eq_comp a⁻¹ a v).symm
         _ = v := by rw [inv_mul_cancel]; rfl
 
 theorem centralizerSpace_closure_image_refl (hv : T.Valid good) (hp : p ≠ 2) (J : Set (Fin N)) :

@@ -27,7 +27,7 @@ theorem exists_order_fifteen : ∃ g : A₈, orderOf g = 15 := by
   refine ⟨⟨σ, hs⟩, ?_⟩
   rw [← Subgroup.orderOf_coe]
   show orderOf σ = 15
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (by decide +kernel) fun p hp hd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (by decide +kernel) fun p hp hd => ?_
   have h35 : p = 3 ∨ p = 5 := by
     have h : p ∣ 3 * 5 := hd
     rcases (Nat.Prime.dvd_mul hp).1 h with h3 | h5

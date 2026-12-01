@@ -368,7 +368,7 @@ private theorem normal_stabPairsBar_subgroupOf_centralizer
   have hZw : ∀ v ∈ spanU₄ (cPair F b c 2) (cPair F b c 3),
       projLift hQ' (k * projHom (Qc F b c) Y * k⁻¹) v = v := by
     intro v hv
-    rw [hZeq, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [hZeq, mul_apply_eq_comp, mul_apply_eq_comp,
       hYfix _ (hHinvmap v hv), hHinv_eq, LinearEquiv.apply_inv_apply']
   let Z : orthDerived (Qc F b c) :=
     ⟨projLift hQ' (k * projHom (Qc F b c) Y * k⁻¹), projLift_mem_orthDerived hQ' _⟩

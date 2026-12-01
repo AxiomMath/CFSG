@@ -217,11 +217,11 @@ theorem mem_of_coset {H : Subgroup ↥(omegaMinusTwo 2)}
       _ = rGL * ((γ : GL6) * x * g) := by rw [hγγ, one_mul]
   have hwK : (⟨_, hw⟩ : ↥(omegaMinusTwo 2)) ∈
       (Subgroup.centralizer ({rGL} : Set GL6)).subgroupOf (omegaMinusTwo 2) := by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     exact hwr
   have hxK : (⟨x, hx⟩ : ↥(omegaMinusTwo 2)) ∈
       (Subgroup.centralizer ({rGL} : Set GL6)).subgroupOf (omegaMinusTwo 2) := by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     exact hxr
   have he : γ = ⟨_, hw⟩ * g⁻¹ * (⟨x, hx⟩ : ↥(omegaMinusTwo 2))⁻¹ := by
     apply Subtype.ext
@@ -243,7 +243,7 @@ theorem isCoatom_centralizer_rGL :
   have hK : ∀ y : ↥(omegaMinusTwo 2),
       y ∈ (Subgroup.centralizer ({rGL} : Set GL6)).subgroupOf (omegaMinusTwo 2) ↔
         (y : GL6) * rGL = rGL * y := fun y => by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hc₁r : (c₁ : GL6) * rGL = rGL * c₁ := Units.ext (by
     rw [Units.val_mul, Units.val_mul, hc₁]
     exact h1)
@@ -339,7 +339,7 @@ theorem isCoatom_centralizer_rGL :
     have h := congrArg Units.val hγK
     rw [Units.val_mul, Units.val_mul, hγ₁] at h
     exact h
-  · obtain ⟨g, hgH, hgK⟩ := _root_.IsConcreteLE.exists_of_lt hKH
+  · obtain ⟨g, hgH, hgK⟩ := IsConcreteLE.exists_of_lt hKH
     obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp (lookup_glArr_isSome g)
     obtain ⟨hks, hke⟩ := Enum.lookup_spec hk
     have hc := hcos k hks
@@ -612,7 +612,8 @@ theorem isCoatom_of_conj
     have hℓ'L : d * (ℓ : GLV V) * d⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hd _).1 ℓ.2
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
       Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, hφ,
-      conj_comm_iff, hxD, hconj ℓ ⟨_, hℓ'L⟩ rfl, comm_iff_conj_eq]
+      commute_iff_eq, commute_iff_eq, conj_comm_iff, hxD, hconj ℓ ⟨_, hℓ'L⟩ rfl,
+      comm_iff_conj_eq]
     constructor
     · rintro ⟨-, h⟩
       have he : (⟨_, hℓ'L⟩ : ↥L) = ℓ := Subtype.ext h

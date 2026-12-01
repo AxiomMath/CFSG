@@ -95,7 +95,7 @@ private theorem alternatingGroup_le_closure_image_conj {S : Set (Perm (Fin 7))}
     (k : Perm (Fin 7)) (h : alternatingGroup (Fin 7) ≤ Subgroup.closure S) :
     alternatingGroup (Fin 7) ≤ Subgroup.closure ((fun x => k * x * k⁻¹) '' S) := by
   intro a ha
-  have h1 : k⁻¹ * a * k ∈ Subgroup.closure S := h (Subgroup.Normal.conj_mem inferInstance a ha _)
+  have h1 : k⁻¹ * a * k ∈ Subgroup.closure S := h (Subgroup.Normal.conj_mem a ha _)
   have h2 : k * (k⁻¹ * a * k) * k⁻¹ ∈ (Subgroup.closure S).map (MulAut.conj k).toMonoidHom :=
     ⟨_, h1, rfl⟩
   rw [MonoidHom.map_closure] at h2

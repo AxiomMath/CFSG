@@ -104,8 +104,8 @@ private theorem p622Klein_normalizer_inf {U L : Subgroup C} [L.Normal] {g : C}
   refine mem_normalizer_iff.2 fun h => ?_
   have hU' := mem_normalizer_iff.1 hgU h
   have hL' : h ∈ L ↔ g * h * g⁻¹ ∈ L := by
-    refine ⟨fun hh => Subgroup.Normal.conj_mem ‹L.Normal› h hh g, fun hh => ?_⟩
-    have := Subgroup.Normal.conj_mem ‹L.Normal› _ hh g⁻¹
+    refine ⟨fun hh => Subgroup.Normal.conj_mem h hh g, fun hh => ?_⟩
+    have := Subgroup.Normal.conj_mem (g * h * g⁻¹) hh g⁻¹
     rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
   simp only [Subgroup.mem_inf] at hU' ⊢
   exact and_congr hU' hL'
@@ -310,8 +310,8 @@ theorem p622Exit_klein {L : Subgroup C} [L.Normal] (e : ↥L ≃* GL32) {x z : C
     intro u hu
     have hun := p622Klein_normalizer_inf (L := L) (p622Klein_mem_normalizer hu)
     let κ : ↥L ≃* ↥L :=
-      { toFun := fun w => ⟨u * (w : C) * u⁻¹, Subgroup.Normal.conj_mem ‹L.Normal› _ w.2 u⟩
-        invFun := fun w => ⟨u⁻¹ * (w : C) * u⁻¹⁻¹, Subgroup.Normal.conj_mem ‹L.Normal› _ w.2 u⁻¹⟩
+      { toFun := fun w => ⟨u * (w : C) * u⁻¹, Subgroup.Normal.conj_mem (w : C) w.2 u⟩
+        invFun := fun w => ⟨u⁻¹ * (w : C) * u⁻¹⁻¹, Subgroup.Normal.conj_mem (w : C) w.2 u⁻¹⟩
         left_inv := fun w => Subtype.ext (by
           show u⁻¹ * (u * (w : C) * u⁻¹) * u⁻¹⁻¹ = (w : C)
           group)

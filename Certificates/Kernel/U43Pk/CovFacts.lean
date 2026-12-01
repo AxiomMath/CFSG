@@ -174,7 +174,7 @@ theorem coverOK_true : coverOK u43Data = true := by
   have hts : u43Data.tab.size = 2304 := by rw [Array.size_eq_length_toList, htab]; simp
   have hreps := repsL
   unfold coverOK
-  try simp only
+  simp only
   rw [← hpd, hgood, htab, List.zip_map', hts]
   simp only [List.length_map, List.length_range, beq_self_eq_true, Bool.true_and, List.all_eq_true,
     List.mem_map, List.mem_range, forall_exists_index, and_imp]

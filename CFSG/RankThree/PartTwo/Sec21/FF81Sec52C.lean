@@ -281,10 +281,12 @@ theorem FF81Sec5.cenS_A₁ (hKF : KF_Sp6Levi) (h5 : FF81Sec5 b L B b₁ b₂ b�
       · simp
     rw [← hS6 _ hx'3]
     exact Nat.card_congr
-      { toFun := fun g => ⟨φ' ⟨g, g.2.1⟩, by
-          rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-          congr 1
-          exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2.2)⟩
+      { toFun := fun g => ⟨φ' ⟨g, g.2.1⟩,
+          Subgroup.mem_centralizer_singleton_iff.mpr (by
+            have hc : Commute (⟨(g : G), g.2.1⟩ : J') x' := by
+              rw [commute_iff_eq]
+              exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2.2).eq
+            exact hc.map φ')⟩
         invFun := fun g => ⟨(φ'.symm g : G), (φ'.symm g).2,
           Subgroup.mem_centralizer_singleton_iff.mpr (by
             have h1 := Subgroup.mem_centralizer_singleton_iff.mp g.2

@@ -18,7 +18,7 @@ theorem map_map_fixField (σ : F ≃+* F) (N : SpecialLinearGroup (Fin 3) ↥(fi
     SpecialLinearGroup.map σ.toRingHom (SpecialLinearGroup.map (fixField σ).subtype N) =
       SpecialLinearGroup.map (fixField σ).subtype N := by
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   exact (N i j).2
 
 theorem exists_preimage_of_fixed (σ : F ≃+* F) {T : SpecialLinearGroup (Fin 3) F}
@@ -62,7 +62,7 @@ theorem scalars_le_ker_subHom : scalars 3 ↥F0 ≤ (subHom F0).ker := by
   · ext i j
     have := congrFun (congrFun hcm i) j
     rw [SpecialLinearGroup.map_apply_coe]
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.map_apply]
     rw [this]
     by_cases hij : i = j
     · subst hij; simp [Matrix.scalar_apply]

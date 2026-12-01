@@ -136,7 +136,7 @@ theorem repr_diagMap (d : Fin n → (ZMod p)ˣ) (v : W) (m : Fin n) :
 theorem repr_diagMap_mul_permMap (d : Fin n → (ZMod p)ˣ) (σ : Equiv.Perm (Fin n))
     (v : W) (m : Fin n) :
     f.repr ((diagMap p f d * permMap p f σ) v) m = (d m : ZMod p) * f.repr v (σ.symm m) := by
-  rw [LinearEquiv.mul_apply, repr_diagMap, repr_permMap]
+  rw [mul_apply_eq_comp, repr_diagMap, repr_permMap]
 
 theorem eq_of_diagMap_mul_permMap_eq {d d' : Fin n → (ZMod p)ˣ} {σ σ' : Equiv.Perm (Fin n)}
     (h : diagMap p f d * permMap p f σ = diagMap p f d' * permMap p f σ') : d = d' ∧ σ = σ' := by
@@ -144,11 +144,11 @@ theorem eq_of_diagMap_mul_permMap_eq {d d' : Fin n → (ZMod p)ˣ} {σ σ' : Equ
     intro m
     have h1 := congrArg (fun g : W ≃ₗ[ZMod p] W => f.repr (g (f (σ.symm m))) m) h
     have hl : f.repr ((diagMap p f d * permMap p f σ) (f (σ.symm m))) m = (d m : ZMod p) := by
-      rw [LinearEquiv.mul_apply, repr_diagMap, repr_permMap, Module.Basis.repr_self_apply,
+      rw [mul_apply_eq_comp, repr_diagMap, repr_permMap, Module.Basis.repr_self_apply,
         ite_eq_left rfl, mul_one]
     have hr : f.repr ((diagMap p f d' * permMap p f σ') (f (σ.symm m))) m =
         (d' m : ZMod p) * (if σ.symm m = σ'.symm m then 1 else 0) := by
-      rw [LinearEquiv.mul_apply, repr_diagMap, repr_permMap, Module.Basis.repr_self_apply]
+      rw [mul_apply_eq_comp, repr_diagMap, repr_permMap, Module.Basis.repr_self_apply]
     rw [hl, hr] at h1
     by_cases hσ : σ.symm m = σ'.symm m
     · rw [ite_eq_left hσ, mul_one] at h1
@@ -183,7 +183,7 @@ theorem apply_eq_smul_of_permMap_fixes {U : Type} [AddCommGroup U] [Module (ZMod
     {t : U ≃ₗ[ZMod p] U} {d : Fin n → (ZMod p)ˣ} {σ : Equiv.Perm (Fin n)}
     {l : Fin n} (hσ : σ l = l) (hds : MonomialAction f t d σ) :
     t ((f l : V) : U) = (d l : ZMod p) • (f l : U) := by
-  rw [hds (f l), LinearEquiv.mul_apply, permMap_apply_basis, hσ, diagMap_apply_basis]
+  rw [hds (f l), mul_apply_eq_comp, permMap_apply_basis, hσ, diagMap_apply_basis]
   rfl
 
 theorem exists_pair_fin_three (l : Fin 3) :

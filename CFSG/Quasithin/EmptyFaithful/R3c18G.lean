@@ -81,7 +81,7 @@ theorem exists_fixed_sl2_elem {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {
     exact (orderOf_injective _ hinj a₀)
   · apply Subtype.ext
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe]
     exact hk _ (a₀ i j).2
 
 end R3c18

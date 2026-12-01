@@ -245,7 +245,7 @@ theorem treeTwo_le_centralizer (h : 10 ≤ N) :
     treeTwo h ≤ centralizer ({pairAlt (by omega : 2 * 4 ≤ N) (zAlt (m := 4) ⟨2, rfl⟩)} :
       Set (alternatingGroup (Fin N))) := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← pairSignHom_zPair, ← map_mul, ← map_mul,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← pairSignHom_zPair, ← map_mul, ← map_mul,
     treePerm_commute_zPair hx]
 
 theorem exists_card_eq_le_centralizer_of_cycleType (h : 10 ≤ N) {π : alternatingGroup (Fin N)}

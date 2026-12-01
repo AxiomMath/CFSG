@@ -144,6 +144,8 @@ theorem idx_B0_or_A0 (hXS : X ≤ sSubG) (hX2 : ∀ x ∈ X, x ^ 2 = 1)
     have key : ∀ l < 64, l % 2 = 0 → l ∈ [0, 2, 4, 6, 8, 10, 12, 14] ∨
         l ∈ [16, 18, 20, 22, 48, 50, 52, 54] ∨ l ∈ [32, 34, 36, 38] ∨
           l ∈ [24, 26, 28, 30, 40, 42, 44, 46, 56, 58, 60, 62] := by
+      -- the default instance search budget is too small for this `decide` in v4.36
+      set_option synthInstance.maxSize 1000 in
       decide
     rcases key l hl64 hev with h | h | h | h
     · exact h

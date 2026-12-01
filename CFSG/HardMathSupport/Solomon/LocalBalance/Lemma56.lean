@@ -502,7 +502,7 @@ theorem exc_false (h210 : Lemma210) (h52 : Lemma52) (h53 : Lemma53) (h54 : Lemma
     push Not at hno
     exact hyup (le_bot_iff.1 (sSup_le fun K hK => absurd hK (hno K)))
   have hby : b ∈ Subgroup.centralizer ({y} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have := hB'el.1.is_comm.comm ⟨b, hbB'⟩ ⟨y, hyB'⟩
     simpa using congrArg Subtype.val this
   have hbcq : b ∈ cq I := mem_cq_of_upsilon hI hby (hii y hyB' hy1)

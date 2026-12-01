@@ -67,7 +67,7 @@ theorem rckSPSU_suPair_core (n g : ℕ) (hg : 1 ≤ g)
       congr 1
     have hN_apply : ∀ y, N y = (c * B.β w y) • v + (σ c * B.β v y) • w := by
       intro y
-      rw [hN_eq, LinearMap.sub_apply, hc_mul y, Module.End.one_apply]
+      rw [hN_eq, LinearMap.sub_apply, hc_mul y, one_apply_eq_self]
       simp only [B, σ]
       abel
     have hNrange : N.range = W := by

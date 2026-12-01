@@ -10,8 +10,10 @@ namespace GL83.I713
 
 open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem outClauseFor_sporadic_ONan
-    [Finite (NativeSporadic.Carrier .ONan)] :
+local instance finite_carrier_ONan : Finite (NativeSporadic.Carrier .ONan) :=
+  inferInstanceAs (Finite NativeSporadic.ON)
+
+theorem outClauseFor_sporadic_ONan :
     OutClauseFor (NativeSporadic.Carrier .ONan) := by
   apply outClauseFor_of_card_outer_le_four
   show Nat.card (Outer NativeSporadic.ON) ≤ 4

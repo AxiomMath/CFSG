@@ -101,7 +101,7 @@ theorem spPlane_neg_one_val (n : ℕ) :
   rcases i with i | i <;> rcases j with j | j <;>
     simp [planeMat, Matrix.one_apply, Matrix.diagonal_apply, Matrix.SpecialLinearGroup.coe_neg,
       Matrix.SpecialLinearGroup.coe_one] <;>
-    try (split_ifs <;> simp)
+    split_ifs <;> simp
 
 theorem spPlane_neg_one_mem_center (n : ℕ) :
     spPlane n (fun _ => (-1 : Matrix.SpecialLinearGroup (Fin 2) K)) ∈

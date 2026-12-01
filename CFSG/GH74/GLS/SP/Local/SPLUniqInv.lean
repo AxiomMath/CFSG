@@ -153,7 +153,7 @@ theorem eq_one_of_centerQuotAut_eq_one [Group.IsPerfect K] {σ : MulAut K}
       rw [h]
       rfl
     exact QuotientGroup.eq.mp h1.symm
-  have hle := Abelianization.commutator_subset_ker (twistHom σ (MonoidHom.id K) hZ)
+  have hle := Group.Abelianization.commutator_le_ker (twistHom σ (MonoidHom.id K) hZ)
   rw [Group.IsPerfect.commutator_eq_top] at hle
   ext x
   have hx : x ∈ (twistHom σ (MonoidHom.id K) hZ).ker := hle (Subgroup.mem_top x)

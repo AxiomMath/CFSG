@@ -86,7 +86,7 @@ theorem cube_apply {x y : Fin n → K} (hx : herm frob x x = 0) (hy : herm frob 
     ρ (tq x * tq y) (ρ (tq x * tq y) (ρ (tq x * tq y) v)) = v := by
   have e : ρ (tq x * tq y) ^ 3 = 1 := by rw [← map_pow, tq_mul_tq_cube hx hy hxy, map_one]
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) e
-  simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply] at this
+  simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] at this
   exact this.trans rfl
 
 theorem invert_apply {x y : Fin n → K} (hx : herm frob x x = 0) (hy : herm frob y y = 0)
@@ -94,7 +94,7 @@ theorem invert_apply {x y : Fin n → K} (hx : herm frob x x = 0) (hy : herm fro
   have e : (tq x * tq y) * tq x * (tq x * tq y) = tq x := by
     calc (tq x * tq y) * tq x * (tq x * tq y) = tq x * tq y * (tq x * tq x) * tq y := by group
       _ = tq x := by rw [tq_mul_self hx, mul_one, mul_assoc, tq_mul_self hy, mul_one]
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, e]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, e]
 
 end Elt
 
@@ -140,7 +140,7 @@ theorem lineA_le_commSpace {x y : Fin n → K} (hx0 : x ≠ 0) (hx : herm frob x
   have hfix : c wC = wC := fix_of_cube hc w
   have hde : d wC = ρ (tq y) wC := by
     have e1 : d (ρ (tq y) wC) = wC := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact hfix
     have e2 := congrArg d e1
     rwa [apply_apply_of_mul_self (tq_mul_self' hx), eq_comm] at e2
@@ -161,7 +161,7 @@ theorem commSpace_eq_sup {x y : Fin n → K} (hx0 : x ≠ 0) (hx : herm frob x x
   apply le_antisymm
   · intro v hv
     obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
-    rw [map_mul, LinearEquiv.mul_apply,
+    rw [map_mul, mul_apply_eq_comp,
       show ρ (tq x) (ρ (tq y) u) - u = (ρ (tq x) (ρ (tq y) u) - ρ (tq y) u) + (ρ (tq y) u - u)
         by abel]
     exact Submodule.add_mem_sup (sub_mem_commSpace _ _) (sub_mem_commSpace _ _)

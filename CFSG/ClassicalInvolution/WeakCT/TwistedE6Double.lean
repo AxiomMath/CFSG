@@ -114,7 +114,7 @@ theorem eq_blockSL2_torus_of_scalar4 (ω η₂ η₃ : kˣ) (h2 : (η₂ : k) = 
     simp [Matrix.mul_apply, Fin.sum_univ_four, coe_torusHom, Matrix.scalar_apply,
       Units.val_inv_eq_inv_val, h2, h3]
   all_goals field_simp
-  all_goals linear_combination h4
+  linear_combination h4
 
 theorem phi4_injective [Finite k] {Φ : SL(4, k) →* e6Data_valid.minGroup k}
     (h0 : Φ.comp (blockSL2 k 3 0) = e6Rank1 k (nd 2))

@@ -54,7 +54,7 @@ theorem transvection_apply {f : Dual (ZMod 2) E} {d : E} (h : f d = 0) (x : E) :
 theorem transvection_mul_self {f : Dual (ZMod 2) E} {d : E} (h : f d = 0) :
     LinearEquiv.transvection h * LinearEquiv.transvection h = 1 := by
   ext x
-  rw [LinearEquiv.mul_apply, transvection_apply (x := x), transvection_apply, map_add, map_smul,
+  rw [mul_apply_eq_comp, transvection_apply (x := x), transvection_apply, map_add, map_smul,
     h, smul_zero, add_zero, add_assoc, two_add_self, add_zero]
   rfl
 
@@ -66,7 +66,7 @@ theorem mul_transvection_mul_inv (g : E ≃ₗ[ZMod 2] E) {f : Dual (ZMod 2) E} 
     (h : f d = 0) (h' : (f ∘ₗ (g.symm : E →ₗ[ZMod 2] E)) (g d) = 0) :
     g * LinearEquiv.transvection h * g⁻¹ = LinearEquiv.transvection h' := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, transvection_apply, transvection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply, transvection_apply,
     map_add, map_smul]
   change g (g.symm x) + _ = _
   rw [LinearEquiv.apply_symm_apply]
@@ -81,7 +81,7 @@ theorem transvection_commute {f f' : Dual (ZMod 2) E} {d d' : E} (h : f d = 0) (
     LinearEquiv.transvection h * LinearEquiv.transvection h' =
       LinearEquiv.transvection h' * LinearEquiv.transvection h := by
   ext x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, transvection_apply (x := x),
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, transvection_apply (x := x),
     transvection_apply (x := x), transvection_apply, transvection_apply, map_add, map_add,
     map_smul, map_smul, h₁, h₂, smul_zero, smul_zero, add_zero, add_zero]
   abel
@@ -90,7 +90,7 @@ theorem transvection_mul_transvection_left {f : Dual (ZMod 2) E} {d d' : E} (h :
     (h' : f d' = 0) (h'' : f (d + d') = 0) :
     LinearEquiv.transvection h * LinearEquiv.transvection h' = LinearEquiv.transvection h'' := by
   ext x
-  rw [LinearEquiv.mul_apply, transvection_apply (x := x), transvection_apply, transvection_apply,
+  rw [mul_apply_eq_comp, transvection_apply (x := x), transvection_apply, transvection_apply,
     map_add, map_smul, h', smul_zero, add_zero, smul_add]
   abel
 
@@ -98,7 +98,7 @@ theorem transvection_mul_transvection_right {f f' : Dual (ZMod 2) E} {d : E} (h 
     (h' : f' d = 0) (h'' : (f + f') d = 0) :
     LinearEquiv.transvection h * LinearEquiv.transvection h' = LinearEquiv.transvection h'' := by
   ext x
-  rw [LinearEquiv.mul_apply, transvection_apply (x := x), transvection_apply, transvection_apply,
+  rw [mul_apply_eq_comp, transvection_apply (x := x), transvection_apply, transvection_apply,
     map_add, map_smul, h, smul_zero, add_zero, LinearMap.add_apply, add_smul]
   abel
 

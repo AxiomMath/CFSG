@@ -76,7 +76,7 @@ private lemma not_isPlusType_grng {K : Type} [Field K] [Finite K] [CharP K 2]
     let W : Module.End K (Fin (2 * 4) → K) := T ^ 2 + T + 1
     have hWx : W x = T (T x) + T x + x := by
       dsimp only [W]
-      simp [pow_two, Module.End.mul_apply, Module.End.one_apply]
+      simp [pow_two]
     have hw : W x ∈ grng y := by
       rw [hWx]
       exact Submodule.add_mem _ (Submodule.add_mem _ hx2 hx1) hx
@@ -87,7 +87,7 @@ private lemma not_isPlusType_grng {K : Type} [Field K] [Finite K] [CharP K 2]
         rw [mul_add, mul_add, mul_one, ← pow_succ', ← pow_two, h3p]
         abel
       have h2 : (T * W) x = W x := by rw [hTW]
-      rwa [Module.End.mul_apply] at h2
+      rwa [mul_apply_eq_comp] at h2
     have h0 := eq_zero_of_mem_grng hA hy hw hfix
     rwa [hWx] at h0
   have hTQ : ∀ x : Fin (2 * 4) → K, coordinateQuadPlus 4 K (T x) = coordinateQuadPlus 4 K x := by

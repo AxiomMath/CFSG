@@ -192,7 +192,8 @@ theorem exists_gl_sec (h : GluedSwap X A U U') (hY : ∀ y : Y, y ^ 2 = 1)
     (commModSub_le _ _ _)
   have h1 : rk (Sec U (commModSub U L₀ (U ⊓ U'))) + rk ↥(commModSub U L₀ (U ⊓ U')) = rk ↥U := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+      ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
   omega
 
 theorem rk_diagSub_le (h : GluedSwap X A U U') (hL₀ : ∀ l ∈ L₀, ∀ u ∈ U', l u = u)

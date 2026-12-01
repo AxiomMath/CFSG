@@ -88,7 +88,7 @@ theorem odd_exceptionalOrders_PSL {m p f : ℕ} (hp2 : p ≠ 2) :
   have h : Odd (exceptionalOrders .PSL m p f).1 ∧ Odd (exceptionalOrders .PSL m p f).2 := by
     unfold exceptionalOrders
     split <;> simp_all
-    all_goals decide
+    decide
   exact h.1.mul h.2
 
 theorem card_hopfMultiplier_psl_two

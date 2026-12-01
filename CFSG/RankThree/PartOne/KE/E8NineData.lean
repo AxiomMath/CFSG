@@ -265,7 +265,7 @@ theorem phi9_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     push_cast
     linear_combination hx - (x ^ 3 + 2) * h1
   have hord : orderOf x = 9 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h9 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h9 fun ℓ hℓ hdvd => ?_
     have h9' : ℓ ∣ 3 ^ 2 := by simpa using hdvd
     obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).1 (hℓ.dvd_of_dvd_pow h9')
     simpa using hx3
@@ -297,7 +297,7 @@ theorem phi18_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
   have h3ne : ((3 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) hp3
   have hord : orderOf x = 18 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h18 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h18 fun ℓ hℓ hdvd => ?_
     have h18' : ℓ ∣ 2 * 3 ^ 2 := by simpa using hdvd
     rcases (Nat.Prime.dvd_mul hℓ).1 h18' with h2 | h3
     · obtain rfl := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 h2

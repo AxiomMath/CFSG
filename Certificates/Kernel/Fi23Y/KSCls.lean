@@ -205,7 +205,7 @@ private theorem fixP_eq_xR
   have hj : l % 512 < 512 := leaf_lo_lt l
   rw [CD_eq] at hc ⊢
   obtain ⟨hr, hcyc⟩ := lf14_cases (lf14_all hk hj) hc
-  generalize (code (l / 512) (l % 512) - 2) / 4 = r at hr hcyc ⊢
+  generalize (CFSG.KD.Fi23S.code (l / 512) (l % 512) - 2) / 4 = r at hr hcyc ⊢
   obtain ⟨u, hu, eU, eUi⟩ := ur_ok r hr
   have hRm : wp u * xR r * (wp u)⁻¹ ∈ Xc :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (wp_mem u) (xR_mem r)) (Subgroup.inv_mem _ (wp_mem u))

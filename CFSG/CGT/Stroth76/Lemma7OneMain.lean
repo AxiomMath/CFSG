@@ -36,7 +36,7 @@ theorem isInv2_of_sElt (D : IdxTwo K) (hD : ∀ a b, D.smul a b = sm2 a b) {r : 
   refine ⟨D.sElt_injective ?_, fun h => h1 (by rw [h, sElt_one2])⟩
   rw [← sElt_mul_self D hD, h2, sElt_one2]
 
-theorem exists_conj_target [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) [Fact (Nat.Prime 2)]
+theorem exists_conj_target [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     (S : Sylow 2 G) (D : IdxTwo K) (hD : ∀ a b, D.smul a b = sm2 a b)
     (hSD : (S : Subgroup G) = D.Ssub) (χ : Sc → ZMod 2) (hχ : ∀ a b, χ (sm2 a b) = χ a + χ b)
     [DecidablePred (fun r => χ r = 0)] (hcard : Fintype.card {r : Sc // χ r = 0} = 2 ^ 8)
@@ -283,8 +283,8 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     intro g hg
     rw [hSD] at hg
     obtain ⟨r, rfl⟩ := D.exists_sElt hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hz_el, ← D.sElt_mul, ← D.sElt_mul, hD, hD,
-      zc2_central]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hz_el, ← D.sElt_mul,
+      ← D.sElt_mul, hD, hD, zc2_central]
   have hfact : ∀ r' ∈ (S : Subgroup G), r' * r' = 1 → r' ≠ 1 → r' ≠ z →
       ∃ q ∈ (S : Subgroup G), q⁻¹ * r' * q = r' * z := by
     intro g hg hg2 hg1 hgz
@@ -398,7 +398,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     refine Subgroup.mem_inf.2 ⟨hS_mem r, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have h := q1_comm_w r
     rw [hr, Bool.not_true, Bool.false_or, beq_iff_eq] at h
-    rw [← hw_el, ← D.sElt_mul, ← D.sElt_mul, hD, hD, h]
+    rw [commute_iff_eq, ← hw_el, ← D.sElt_mul, ← D.sElt_mul, hD, hD, h]
   have hA_el : ∀ v : Co, D.sElt (0, (v, 0)) = K.ev v := fun v => by rw [e0, tElt_ev]
   have hmemA : ∀ r : Sc, r.1 = 0 → r.2.2 = 0 → D.sElt r ∈ K.A := by
     rintro ⟨e, v, d⟩ he hd
@@ -520,7 +520,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     have hMc : M ≤ Subgroup.centralizer {K.w * K.x * K.uv} := (Subgroup.closure_le _).2 (by
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       rcases hg with rfl | rfl | rfl
       · rw [← hx2', ← hwxuv']; exact commT f1
       · rw [← hy2', ← hwxuv']; exact commT f2
@@ -621,7 +621,7 @@ theorem arch76Lemma7_self_centralizing [IsSimpleGroup G] (hnonab : ∃ a b : G, 
     have hNc : N ≤ Subgroup.centralizer {s * K.u} := (Subgroup.closure_le _).2 (by
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       rcases hg with rfl | rfl
       · rw [← hwxuv_el, ← hsu_el, ← D.sElt_mul, ← D.sElt_mul, hD, hD, beq_iff_eq.1 cf1]
       · rw [← hwu_el, ← hsu_el, ← D.sElt_mul, ← D.sElt_mul, hD, hD, beq_iff_eq.1 cf2])

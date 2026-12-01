@@ -22,7 +22,7 @@ theorem uSL_mul_wSL_one (a : kˣ) :
     uSL (a : k) * wSL 1 = vSL ((a⁻¹ : kˣ) : k) * sl2Diag (-a) * uSL (-((a⁻¹ : kˣ) : k)) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_wSL, coe_sl2Diag]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem conj_mem_closure_of_forall {G : Type*} [Group G] {S T : Set G} {g : G}
     (h : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure T) {x : G} (hx : x ∈ Subgroup.closure S) :

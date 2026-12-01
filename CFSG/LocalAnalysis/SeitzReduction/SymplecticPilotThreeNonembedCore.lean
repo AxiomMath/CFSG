@@ -61,7 +61,7 @@ theorem commute_of_isPGroup_of_mem_normalizer [Finite K] [CharP K 2] {H : Type} 
     rwa [← hUdef, hUperp] at this
   apply hinj
   refine LinearMap.ext fun v => ?_
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have e1 : ρ a (ρ b v) = ρ a v + (ρ b v - v) := by
     conv_lhs => rw [show ρ b v = v + (ρ b v - v) by abel]
     rw [map_add, hfix a ha _ (hmove b hb v)]

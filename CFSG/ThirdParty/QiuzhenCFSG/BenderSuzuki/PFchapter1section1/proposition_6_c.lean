@@ -22,9 +22,7 @@ private theorem proposition_6_c_exists_involution_of_even_card
     (hK_even : Even (Nat.card K)) :
     ∃ u : G, u ∈ K ∧ IsInvolution u := by
   classical
-  have hK_even_card : Even (Nat.card K) := by
-    simpa [Nat.card, Nat.card_coe_set_eq] using hK_even
-  have htwo_dvd_card : 2 ∣ Nat.card K := even_iff_two_dvd.mp hK_even_card
+  have htwo_dvd_card : 2 ∣ Nat.card K := even_iff_two_dvd.mp hK_even
   obtain ⟨u, hu_order⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 htwo_dvd_card
   refine ⟨u, u.property, ?_⟩
   constructor

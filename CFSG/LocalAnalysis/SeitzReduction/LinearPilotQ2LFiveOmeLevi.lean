@@ -55,7 +55,7 @@ theorem isColRadical_of_mem_leviQ {M : SpecialLinearGroup (Fin 4) F} (hM : M ∈
   | cast i =>
     have h := congrFun (congrFun h1 i) j
     rw [submatrix_apply] at h
-    rw [h, one_apply, one_apply]
+    rw [h, Matrix.one_apply, Matrix.one_apply]
     simp only [Fin.castSucc_inj]
 
 theorem mem_leviQ_of_isColRadical {M : SpecialLinearGroup (Fin 4) F}
@@ -81,7 +81,7 @@ theorem IsColRadical.inv {M : SpecialLinearGroup (Fin 4) F}
     rw [mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, submatrix_castSucc_one] at h
     have h2 : (M : Matrix (Fin 4) (Fin 4) F).submatrix Fin.castSucc Fin.castSucc = 1 := by
       ext i j
-      rw [submatrix_apply, hM.1, one_apply, one_apply]
+      rw [submatrix_apply, hM.1, Matrix.one_apply, Matrix.one_apply]
       simp only [Fin.castSucc_inj]
     rw [h2, Matrix.one_mul] at h
     exact h.symm
@@ -184,7 +184,7 @@ theorem commutator_leviQ {ω : F} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
   have hEb : (E : Matrix (Fin 4) (Fin 4) F).submatrix Fin.castSucc Fin.castSucc = 1 := by
     have hR'b : (R' : Matrix (Fin 4) (Fin 4) F).submatrix Fin.castSucc Fin.castSucc = 1 := by
       ext i j
-      rw [submatrix_apply, hR'c.1, one_apply, one_apply]
+      rw [submatrix_apply, hR'c.1, Matrix.one_apply, Matrix.one_apply]
       simp only [Fin.castSucc_inj]
     rw [hEdef, leviBlock_mul (inv_mem hDQ), leviBlock_mul hR'Q, hR'b, Matrix.mul_one,
       ← leviBlock_mul (inv_mem hDQ), mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one,

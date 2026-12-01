@@ -131,14 +131,16 @@ theorem fiveConfig_false_McL :
 
 theorem fiveConfig_false_Ly :
     ∀ y : NativeSporadic.Ly, orderOf y = 2 → ¬ FiveConfig y := by
-  refine not_fiveConfig_of_mulEquiv_all (Y := ↥Sporadic.Ly.J) ?e ?_
-  case e => exact Sporadic.Ly.lyEquivJ
+  refine not_fiveConfig_of_mulEquiv_all
+    (Y := ↥(Sporadic.Ly.J Certificates.certificate3085.lySeed)) ?e ?_
+  case e => exact Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed
   intro y hy hF
   obtain ⟨hCK, -, -, hcardK⟩ := LyProof.K_facts
   obtain ⟨hSp, hidx⟩ := LyProof.S_sylow
   obtain ⟨-, hcover⟩ := LyProof.S_facts
-  have hSz : ∀ s ∈ LyProof.SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup Sporadic.Ly.J),
-      s = c * LyProof.zJ * c⁻¹ := by
+  have hSz : ∀ s ∈ LyProof.SJ, orderOf s = 2 →
+      ∃ c ∈ (⊤ : Subgroup (Sporadic.Ly.J Certificates.certificate3085.lySeed)),
+        s = c * LyProof.zJ * c⁻¹ := by
     intro s hs hord
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s

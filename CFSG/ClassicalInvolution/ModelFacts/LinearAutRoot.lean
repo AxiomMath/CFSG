@@ -132,7 +132,7 @@ theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     exact e1
   have φf_inj : Function.Injective φf := by
     intro s s' h
-    exact hinj r1 r2 h12 ((div_left_inj' (c_ne r1 r2 h12)).mp h)
+    exact hinj r1 r2 h12 ((div_left_inj₀ (c_ne r1 r2 h12)).mp h)
   let φr : F →+* F :=
     { toFun := φf, map_one' := φf_one, map_mul' := φf_mul, map_zero' := φf_zero,
       map_add' := φf_add }
@@ -194,10 +194,12 @@ theorem slConjugation_map_transvection {i j : Fin n} (hij : i ≠ j) (d : Fin n 
         (Matrix.SpecialLinearGroup.map φ.toRingHom (transvection hij c)) =
       transvection hij ((d i : F) * φ c * (((d j)⁻¹ : Fˣ) : F)) := by
   refine Subtype.ext (Matrix.ext fun a b => ?_)
-  rw [slConjugation_diagGL_apply, Matrix.SpecialLinearGroup.map_apply_coe, coe_transvection_eq hij,
-    show (φ.toRingHom.mapMatrix (1 + Matrix.single i j c) : Matrix (Fin n) (Fin n) F) =
-      φ.mapMatrix (1 + Matrix.single i j c) from rfl,
-    mapMatrix_one_add_single, coe_transvection_eq hij]
+  rw [slConjugation_diagGL_apply, Matrix.SpecialLinearGroup.map_apply_coe, coe_transvection_eq hij]
+  change (d a : F) * (φ.mapMatrix (1 + Matrix.single i j c)) a b *
+      (((d b)⁻¹ : Fˣ) : F) =
+    (transvection hij ((d i : F) * φ c * (((d j)⁻¹ : Fˣ) : F)) :
+      Matrix (Fin n) (Fin n) F) a b
+  rw [mapMatrix_one_add_single, coe_transvection_eq hij]
   by_cases hc : i = a ∧ j = b
   · obtain ⟨rfl, rfl⟩ := hc
     simp [Matrix.add_apply, Matrix.one_apply_ne hij]

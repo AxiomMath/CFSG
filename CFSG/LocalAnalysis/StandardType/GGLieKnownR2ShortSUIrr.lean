@@ -290,7 +290,7 @@ private lemma suRadTheta_one {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
   apply Subtype.ext
   change natRep (SU (unitaryInvolution F 2 f) n)
     (1 : ↥(suStabRad hc n (Submodule.span F {v, w}) (suFrame_isTotallyIsotropic hfr))).1 x - x = 0
-  rw [OneMemClass.coe_one, map_one, Module.End.one_apply, sub_self]
+  rw [OneMemClass.coe_one, map_one, one_apply_eq_self, sub_self]
 
 private lemma suRadTheta_add {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     {hc : Nat.card F = (2 ^ f) ^ 2} {n : ℕ} {v w v' w' : Fin n → F}
@@ -302,7 +302,7 @@ private lemma suRadTheta_add {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
   change natRep (SU (unitaryInvolution F 2 f) n) (g.1 * q.1) x - x =
     (natRep (SU (unitaryInvolution F 2 f) n) g.1 x - x) +
       (natRep (SU (unitaryInvolution F 2 f) n) q.1 x - x)
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   have hx : (x : Fin n → F) ∈ (suH hc n).perp (Submodule.span F {v, w}) :=
     ReflForm.perp_antitone (suH hc n) span_plane_le_span_frame x.2
   have hfix : natRep (SU (unitaryInvolution F 2 f) n) g.1
@@ -499,7 +499,7 @@ private lemma suRadTheta_conj_apply {F : Type} [Field F] [Finite F] [CharP F 2] 
       natRep (SU (unitaryInvolution F 2 f) n) k
         (natRep (SU (unitaryInvolution F 2 f) n) g.1
           (natRep (SU (unitaryInvolution F 2 f) n) k⁻¹ x)) := by
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [hcomp, hkWinv x x.2, map_sub, hkW x x.2]
 
 private lemma suRadTheta_transv_apply {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
@@ -519,11 +519,11 @@ private lemma suRadTheta_transv_apply {F : Type} [Field F] [Finite F] [CharP F 2
     ((suRadTheta hfr ⟨t * g.1 * t, htgQ⟩ z : Submodule.span F {v, w}) : Fin n → F) =
       ((suRadTheta hfr g ⟨natRep (SU (unitaryInvolution F 2 f) n) t z, htW z z.2⟩ :
         Submodule.span F {v, w}) : Fin n → F) := by
-  rw [suRadTheta_apply, suRadTheta_apply, map_mul, map_mul, Module.End.mul_apply,
-    Module.End.mul_apply]
+  rw [suRadTheta_apply, suRadTheta_apply, map_mul, map_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp]
   have htz : natRep (SU (unitaryInvolution F 2 f) n) t
       (natRep (SU (unitaryInvolution F 2 f) n) t z) = z := by
-    rw [← Module.End.mul_apply, ← map_mul, ht2, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ht2, map_one, one_apply_eq_self]
   have hgt : natRep (SU (unitaryInvolution F 2 f) n) g.1
       (natRep (SU (unitaryInvolution F 2 f) n) t z) =
       natRep (SU (unitaryInvolution F 2 f) n) t z +
@@ -658,7 +658,7 @@ private lemma suThetaU_conj {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ
     intro y hy
     have h1 : natRep (SU (unitaryInvolution F 2 f) n) k⁻¹
         (natRep (SU (unitaryInvolution F 2 f) n) k y) = y := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [hkW y hy] at h1
   refine ⟨suRadTheta hfr ⟨k * g.1 * k⁻¹, hkgQ⟩, ?_, fun x => ?_⟩
   · exact ⟨⟨k * g.1 * k⁻¹, hkgQ⟩, hkgV, rfl⟩
@@ -764,7 +764,7 @@ private lemma suThetaU_transv {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
     apply natRep_injective (SU (unitaryInvolution F 2 f) n)
     apply LinearMap.ext
     intro y
-    rw [map_mul, Module.End.mul_apply, map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp, map_one, one_apply_eq_self]
     have h1 : natRep (SU (unitaryInvolution F 2 f) n) t
         (natRep (SU (unitaryInvolution F 2 f) n) t y) =
         natRep (SU (unitaryInvolution F 2 f) n) t

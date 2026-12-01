@@ -35,7 +35,7 @@ theorem not_small_of_mclX {Y : Type} [Group Y] (h : Nonempty (Y ⧸ center Y ≃
       rw [MulEquiv.orderOf_eq, orderOf_pow' z' (by norm_num : 2 ≠ 0), hz'6]
       norm_num
     have hvC : θ.symm (z' ^ 2) ∈ centralizer ({θ.symm (z' ^ 3)} : Set (Y ⧸ center Y)) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ← pow_add, ← pow_add, add_comm]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, ← pow_add, ← pow_add, add_comm]
     have h3 : 3 ∣ Nat.card (centralizer ({θ.symm (z' ^ 3)} : Set (Y ⧸ center Y))) := by
       have := orderOf_dvd_natCard (⟨_, hvC⟩ : centralizer ({θ.symm (z' ^ 3)} : Set _))
       rwa [Subgroup.orderOf_mk, hv] at this

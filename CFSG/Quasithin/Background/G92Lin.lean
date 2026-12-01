@@ -16,7 +16,7 @@ theorem commSp_le_fixSp {c : V ≃ₗ[ZMod 2] V} (hcc : c * c = 1) {T : Submodul
   obtain ⟨s, hs, rfl⟩ := mem_commSp.1 hv
   refine mem_fixSp.2 ⟨sub_mem (hcT s hs) hs, ?_⟩
   have hcs : c (c s) = s := by
-    rw [← LinearEquiv.mul_apply, hcc]
+    rw [← mul_apply_eq_comp, hcc]
     rfl
   rw [map_sub, hcs]
   have := zmod2_neg (c s - s)
@@ -37,7 +37,7 @@ theorem two_mul_finrank_commSp_le [Finite V] {c : V ≃ₗ[ZMod 2] V} (hcc : c *
     have : (LinearMap.ker f).map T.subtype = fixSp V c T := by
       ext v
       simp only [Submodule.mem_map, LinearMap.mem_ker, hf, LinearMap.domRestrict_apply,
-        LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, fixSp,
+        LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, fixSp,
         Submodule.mem_inf, Submodule.coe_subtype]
       constructor
       · rintro ⟨t, ht, rfl⟩

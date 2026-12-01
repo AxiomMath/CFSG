@@ -165,7 +165,7 @@ theorem kSub_eq_of_forall_mem_centralizer (h : NineSettingGen G M p Q H E k) (hL
       (inf_relPPrimeCore_le_relPPrimeCore h.prime (kSub_le p M H) (kSub_normal_of_le hL)) _)
   · exact sup_le inf_le_left (relPPrimeCore_le_self p (kSub p M H))
 
-private theorem card_SL_three_zmod_three [Fact (Nat.Prime 3)] :
+private theorem card_SL_three_zmod_three :
     Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
   rw [Matrix.card_SL_field (n := 3) (𝔽 := ZMod 3), ZMod.card, Fin.prod_univ_three]
   norm_num

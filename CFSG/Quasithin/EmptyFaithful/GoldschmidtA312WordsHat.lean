@@ -76,7 +76,7 @@ theorem isExt_hat_of_data {S B Y : Subgroup Γ} {ol : List Γ} {t : Γ} (hS : Is
   have hsign : ∀ a : ↥A, Equiv.Perm.sign (ρA a) = 1 := by
     intro a
     have hk : commutator ↥A ≤ (Equiv.Perm.sign.comp ρA).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [hAperf] at hk
     exact MonoidHom.mem_ker.mp (hk (Subgroup.mem_top a))
   let π : ↥A →* alternatingGroup (Fin 6) :=

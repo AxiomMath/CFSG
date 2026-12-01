@@ -73,8 +73,8 @@ theorem mem_innerPart_of_eq_rep (a : ↥A) (s : SL(3, F))
     refine LinearMap.ext fun u => ?_
     obtain ⟨w, rfl⟩ : ∃ w, (a : U ≃ₗ[ZMod 2] U) w = u :=
       ⟨(a : U ≃ₗ[ZMod 2] U).symm u, LinearEquiv.apply_symm_apply _ _⟩
-    rw [← hy w, h, h, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      ← Module.End.mul_apply (ρ s⁻¹), ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← hy w, h, h, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      ← mul_apply_eq_comp (ρ s⁻¹), ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hk : (s * x * s⁻¹)⁻¹ * y ∈ scalars 3 F := by
     refine hker _ ?_
     rw [map_mul, hρ, ← map_mul, inv_mul_cancel, map_one]

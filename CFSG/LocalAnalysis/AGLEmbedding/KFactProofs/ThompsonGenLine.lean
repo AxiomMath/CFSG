@@ -82,7 +82,7 @@ theorem conj_mem_sup_zpowers {E : Subgroup P} [E.Normal] {q q' : P} (n : P)
   have : n * (e * q ^ i) * n⁻¹ = (n * e * n⁻¹) * (n * q * n⁻¹) ^ i := by
     rw [conj_zpow]; group
   rw [this]
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Normal.conj_mem ‹E.Normal› e he n))
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (‹E.Normal›.conj_mem e he n))
     (Subgroup.zpow_mem _ h i)
 
 theorem conj_mem_centralizer {E : Subgroup P} [E.Normal] {x : P}
@@ -90,7 +90,7 @@ theorem conj_mem_centralizer {E : Subgroup P} [E.Normal] {x : P}
   rw [mem_centralizer_iff]
   intro e he
   have h1 : m⁻¹ * e * m ∈ E := by
-    have := Normal.conj_mem ‹E.Normal› e he m⁻¹
+    have := ‹E.Normal›.conj_mem e he m⁻¹
     simpa using this
   have h2 := mem_centralizer_iff.1 hx _ h1
   calc e * (m * x * m⁻¹) = m * ((m⁻¹ * e * m) * x) * m⁻¹ := by group

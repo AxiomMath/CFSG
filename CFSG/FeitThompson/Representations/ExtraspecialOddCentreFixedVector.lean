@@ -131,7 +131,7 @@ theorem exists_ne_zero_mem_invariants_resInr_of_center_nontrivial (hP : IsExtras
         = ρ g * ρ (SemidirectProduct.inl (z : P)) := by
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hcen g]
     have hcw := congrArg (fun T : Module.End k V => T w) hcomm
-    simp only [Module.End.mul_apply] at hcw
+    simp only [mul_apply_eq_comp] at hcw
     rw [hσapply, hcw, hWmem w hw z, map_smul]
   obtain ⟨S, hS0, hSW, hSinv, hSmin⟩ := exists_minimal_invariant_le ρ hWinv hW0
   set ρS : Representation k (P ⋊[α] H) ↥S := ρ.subrepresentation S (fun g v hv => hSinv g v hv)

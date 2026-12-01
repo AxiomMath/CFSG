@@ -70,7 +70,7 @@ abbrev ggJS1_matrixLinIso {n : ℕ} {K : Type} [Field K] :
 
 abbrev ggJS1_Iso {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     (B : LinearMap.BilinForm K V) : Subgroup (V ≃ₗ[K] V) :=
-  TauCeti.BilinForm.isometryGroup B
+  LinearMap.BilinForm.isometryGroup B
 
 lemma ggJS1_B_isAlt (n : ℕ) (K : Type) [Field K] : (ggJS1_B n K).IsAlt :=
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.pairedSympForm_isAlt
@@ -226,7 +226,7 @@ theorem blockGroup_iso_Sp_one {K : Type} [Field K] [Fintype K] [CharP K 2] {n : 
   have hp : IsIdempotentElem p := by
     apply LinearMap.ext
     intro x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     show Matrix.toLin' ε (Matrix.toLin' ε x) = Matrix.toLin' ε x
     rw [← Matrix.toLin'_mul_apply ε ε x, hεid.eq]
   have hcompl : IsCompl W Z := LinearMap.IsIdempotentElem.isCompl hp
@@ -296,7 +296,7 @@ theorem blockGroup_iso_Sp_one {K : Type} [Field K] [Fintype K] [CharP K 2] {n : 
       apply LinearMap.ext
       intro v
       rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-        Module.End.one_apply, Matrix.toLin'_apply]
+        one_apply_eq_self, Matrix.toLin'_apply]
     have hz : (z : ggJS1_V n K) ∈ (Matrix.toLin' (1 - ε)).range := by
       have hz' : (z : ggJS1_V n K) ∈ (1 - p).range := by
         rw [← LinearMap.IsIdempotentElem.ker_eq_range_one_sub hp]
@@ -315,11 +315,11 @@ theorem blockGroup_iso_Sp_one {K : Type} [Field K] [Fintype K] [CharP K 2] {n : 
   have hiso_mem : ∀ u : ↥G, (ggJS1_matrixLinIso u.val.val).ofSubmodules W W (hmap u) ∈
       ggJS1_Iso (B.restrict W) := by
     intro u
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     have hiso := (CFSG.ComponentClassification.CatalogueBSymplecticB.mem_statedSp_iff_isometry
       u.val.val).mp u.val.property
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff] at hiso
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at hiso
     simp only [LinearMap.BilinForm.restrict_apply, LinearEquiv.ofSubmodules_apply]
     exact hiso (x : ggJS1_V n K) (y : ggJS1_V n K)
   let toIso : ↥G →* ↥(ggJS1_Iso (B.restrict W)) :=
@@ -402,7 +402,7 @@ theorem blockGroup_iso_Sp_one {K : Type} [Field K] [Fintype K] [CharP K 2] {n : 
       have hhW' : (h.val ⟨yW, hyW⟩ : ggJS1_V n K) ∈ W := (h.val ⟨yW, hyW⟩).2
       have hiso_h : B (h.val ⟨xW, hxW⟩ : ggJS1_V n K) (h.val ⟨yW, hyW⟩ : ggJS1_V n K) =
           B xW yW := by
-        have := (TauCeti.BilinForm.mem_isometryGroup_iff.mp h.property) ⟨xW, hxW⟩ ⟨yW, hyW⟩
+        have := (LinearMap.BilinForm.mem_isometryGroup_iff.mp h.property) ⟨xW, hxW⟩ ⟨yW, hyW⟩
         simpa [LinearMap.BilinForm.restrict_apply] using this
       simp only [map_add, LinearMap.add_apply]
       rw [hBWZ _ hhW _ hyZ, hWZsymm _ hxZ _ hhW', hBWZ _ hxW _ hyZ, hWZsymm _ hxZ _ hyW,
@@ -414,7 +414,7 @@ theorem blockGroup_iso_Sp_one {K : Type} [Field K] [Fintype K] [CharP K 2] {n : 
       rw [← hcoe g, hgu]
     have hgStated : g ∈ StatedSp n K := by
       rw [CFSG.ComponentClassification.CatalogueBSymplecticB.mem_statedSp_iff_isometry, hgu]
-      exact TauCeti.BilinForm.mem_isometryGroup_iff.mpr huV_iso
+      exact LinearMap.BilinForm.mem_isometryGroup_iff.mpr huV_iso
     have hgFixing : (g : ggJS1_M n K) * (1 - ε) = 1 - ε := by
       apply Matrix.toLin'.injective
       apply LinearMap.ext
@@ -456,7 +456,7 @@ theorem blockGroup_iso_Sp_one {K : Type} [Field K] [Fintype K] [CharP K 2] {n : 
       intro x
       have hx : x ∈ W ⊔ Z := by rw [hcompl.sup_eq_top]; exact Submodule.mem_top
       obtain ⟨w, hw, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       simp only [map_add]
       rw [huV_left ⟨w, hw⟩, huV_right ⟨z, hz⟩, hb_fix_W ⟨w, hw⟩,
         hb_fix_W ⟨h.val ⟨w, hw⟩, (h.val ⟨w, hw⟩).2⟩,
@@ -575,7 +575,7 @@ private lemma ggJS1_primaryProjection_mul_eq_zero {K V : Type} [Field K] [AddCom
     primaryProjection x a * primaryProjection x b = 0 := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, LinearMap.zero_apply]
+  rw [mul_apply_eq_comp, LinearMap.zero_apply]
   exact primaryProjection_of_mem_ne hsq ha hb (Ne.symm hab) (primaryProjection_mem hsq hb v)
 
 private lemma ggJS1_isPrimIdem_map {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -762,7 +762,7 @@ lemma ggJS1_glBlockCentralizer_eq_spSupported
       apply LinearMap.ext
       intro v
       rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-        Module.End.one_apply, Matrix.toLin'_apply]
+        one_apply_eq_self, Matrix.toLin'_apply]
     rw [hsubε, hadd, ← ggJS1_toLinAlgEquiv'_eq_toLin' e,
       ← ggJS1_toLinAlgEquiv'_eq_toLin' e', hae, ha'e]
     exact hsum
@@ -1115,7 +1115,7 @@ private lemma ggJS1_linear_strong {K : Type} [Field K] [Fintype K] [CharP K 2] {
       have h1 := primaryProjection_of_mem hsq ha hv1
       have h2 := primaryProjection_of_mem hsq (H.reciprocal_mem ha) hv2
       have hzero : primaryProjection (spEnd β) a v = 0 := by
-        rw [← h2, ← Module.End.mul_apply,
+        rw [← h2, ← mul_apply_eq_comp,
           ggJS1_primaryProjection_mul_eq_zero hsq ha (H.reciprocal_mem ha) hane,
           LinearMap.zero_apply]
       rw [h1] at hzero

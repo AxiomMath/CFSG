@@ -185,7 +185,7 @@ theorem card_centralizer_eq_two_mul (τ u : Perm (Fin 7)) (hu : u * τ = τ * u)
       (Finset.univ.filter fun p : Perm (Fin 7) => p * τ = τ * p).card := by
     rw [Nat.card_eq_fintype_card, ← Fintype.card_subtype]
     exact Fintype.card_congr (Equiv.subtypeEquivRight fun p => by
-      rw [Subgroup.mem_centralizer_singleton_iff, eq_comm])
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, eq_comm])
   have hE : Fintype.card {p : Perm (Fin 7) // p * τ = τ * p ∧ sign p = 1} =
       ((Finset.univ.filter fun p : Perm (Fin 7) => p * τ = τ * p).filter
         fun p => sign p = 1).card := by

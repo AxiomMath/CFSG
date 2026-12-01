@@ -317,8 +317,8 @@ theorem even_linear_two_fixed_SL2_subgroup_determines_square_field {n m : ℕ}
     rw [hP, hP, hψα]
     have h : M'⁻¹ * sl2FieldAction σ (ψ₀ d) * M' = sl2FieldAction σ (M'⁻¹ * ψ₀ d * M') := by
       rw [map_mul, map_mul, map_inv, hM'fix]
-    rw [h, sl2FieldAction_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply, ← hsn]
+    rw [h, sl2FieldAction_apply, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
+      ← hsn]
     exact hσpow _
   ·
     intro j

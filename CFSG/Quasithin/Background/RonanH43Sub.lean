@@ -82,6 +82,6 @@ theorem card_wSet : Nat.card ↥wSet = 32 := by
 
 theorem rk_of_card {W : Type*} [Group W] {k : ℕ} (h : Nat.card W = 2 ^ k) : rk W = k := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.RonanH43

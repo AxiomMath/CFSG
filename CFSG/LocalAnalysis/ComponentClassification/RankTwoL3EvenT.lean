@@ -253,7 +253,8 @@ theorem mem_normalizer_of_mem_normalizer_sylow {K R : Subgroup G} (hK : TightlyE
 omit [Finite G] in
 theorem mem_centralizer_zpowers_iff {w x : G} :
     x ∈ centralizer (zpowers w : Set G) ↔ w * x = x * w := by
-  rw [zpowers_eq_closure, centralizer_closure, mem_centralizer_singleton_iff, eq_comm]
+  rw [zpowers_eq_closure, centralizer_closure, mem_centralizer_singleton_iff]
+  exact eq_comm
 
 omit [Finite F] [CharP F 2] in
 theorem inv_pow_three_ne_one {l : Fˣ} (hl : (l : F) ^ 3 ≠ 1) : l⁻¹ ^ 3 ≠ 1 := by

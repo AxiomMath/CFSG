@@ -37,11 +37,13 @@ theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple
 
 section LyJ
 
+open Certificates.certificate3085 (lySeed)
+
 theorem all_involutions_conj :
-    ∀ u : CFSG.Sporadic.Ly.J, orderOf u = 2 → ∃ c : CFSG.Sporadic.Ly.J, u = c * ClassicalInvolution.LyProof.zJ * c⁻¹ := by
+    ∀ u : CFSG.Sporadic.Ly.J lySeed, orderOf u = 2 → ∃ c : CFSG.Sporadic.Ly.J lySeed, u = c * ClassicalInvolution.LyProof.zJ * c⁻¹ := by
   obtain ⟨hSp, hidx⟩ := ClassicalInvolution.LyProof.S_sylow
   obtain ⟨-, hcover⟩ := ClassicalInvolution.LyProof.S_facts
-  have key := ClassicalInvolution.cover_of_sylow (⊤ : Subgroup CFSG.Sporadic.Ly.J)
+  have key := ClassicalInvolution.cover_of_sylow (⊤ : Subgroup (CFSG.Sporadic.Ly.J lySeed))
     ClassicalInvolution.LyProof.SJ hSp hidx ClassicalInvolution.LyProof.zJ (fun s hs hord => by
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s

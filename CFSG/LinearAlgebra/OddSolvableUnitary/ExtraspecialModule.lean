@@ -61,7 +61,7 @@ theorem finrank_eq_mul_finrank_eigenspace_one [FiniteDimensional F W] {r : ℕ} 
     intro μ v hv
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
     have h := congrArg (fun f : Module.End F W => f v) hcb
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, hv, map_smul] at h
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, hv, map_smul] at h
     rw [mul_smul, h, smul_smul, inv_mul_cancel₀ hζ0, one_smul]
   have hle : ∀ μ : F, finrank F (b.eigenspace μ) ≤ finrank F (b.eigenspace (ζ⁻¹ * μ)) := by
     intro μ
@@ -105,7 +105,7 @@ theorem finrank_eq_mul_finrank_inf_eigenspace_one [FiniteDimensional F W] {r : �
     rw [heq]
     exact (Submodule.comapSubtypeEquivOfLe inf_le_left).finrank_eq
   · ext u
-    rw [Module.End.pow_restrict, LinearMap.restrict_apply, Module.End.one_apply]
+    rw [Module.End.pow_restrict, LinearMap.restrict_apply, one_apply_eq_self]
     simp [hb]
   · intro u v huv
     exact Subtype.ext (hc (congrArg Subtype.val huv))
@@ -199,7 +199,7 @@ theorem exists_isPrimitiveRoot_of_mem_center [Nontrivial V] (hr : r.Prime)
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   have hcr : c ^ r = 1 := by
     have h : ρ (z ^ r) v = v := by rw [hDexp, map_one]; rfl
-    rw [map_pow, hρz, smul_pow, one_pow, LinearMap.smul_apply, Module.End.one_apply] at h
+    rw [map_pow, hρz, smul_pow, one_pow, LinearMap.smul_apply, one_apply_eq_self] at h
     have h' : (c ^ r - 1) • v = 0 := by rw [sub_smul, one_smul, h, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h').resolve_right hv)
   have hc1 : c ≠ 1 := by
@@ -210,8 +210,8 @@ theorem exists_isPrimitiveRoot_of_mem_center [Nontrivial V] (hr : r.Prime)
 theorem injective_apply (ρ : D →* Module.End F V) (d : D) : Function.Injective (ρ d) := by
   intro u v huv
   have h := congrArg (ρ d⁻¹) huv
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Module.End.one_apply, Module.End.one_apply] at h
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+    one_apply_eq_self, one_apply_eq_self] at h
 
 theorem mul_eq_smul_mul_of_commutatorElement (ρ : D →* Module.End F V) {x y : D} {ζ : F}
     (hζ : ρ ⁅y, x⁆ = ζ • 1) : ρ y * ρ x = ζ • (ρ x * ρ y) := by
@@ -302,12 +302,12 @@ theorem odd_extraspecial_binary_module_mixed_stabilizer_orbits {r a : ℕ} (hr :
       · intro u hu
         rw [hmemW] at hu ⊢
         intro i hi
-        rw [← Module.End.mul_apply, hcomm1 _ _ (hbb i i₀), Module.End.mul_apply, hu i hi]
+        rw [← mul_apply_eq_comp, hcomm1 _ _ (hbb i i₀), mul_apply_eq_comp, hu i hi]
       · intro u hu
         rw [hmemW] at hu ⊢
         intro i hi
         have hne : i₀ ≠ i := fun h => by rw [← h] at hi; simp [i₀] at hi
-        rw [← Module.End.mul_apply, ← hcomm1 _ _ (hcb i₀ i hne), Module.End.mul_apply, hu i hi]
+        rw [← mul_apply_eq_comp, ← hcomm1 _ _ (hcb i₀ i hne), mul_apply_eq_comp, hu i hi]
     have hind : ∀ k, k ≤ a → m = r ^ k * finrank F (W k) := by
       intro k
       induction k with
@@ -370,19 +370,19 @@ theorem odd_extraspecial_binary_module_mixed_stabilizer_orbits {r a : ℕ} (hr :
         { carrier := {d | ρ d v = v}
           mul_mem' := fun {d d'} (h : ρ d v = v) (h' : ρ d' v = v) => by
             change ρ (d * d') v = v
-            rw [map_mul, Module.End.mul_apply, h', h]
-          one_mem' := by change ρ 1 v = v; rw [map_one, Module.End.one_apply]
+            rw [map_mul, mul_apply_eq_comp, h', h]
+          one_mem' := by change ρ 1 v = v; rw [map_one, one_apply_eq_self]
           inv_mem' := fun {d} (h : ρ d v = v) => by
             change ρ d⁻¹ v = v
             conv_lhs => rw [← h]
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply] }
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self] }
       have hSZ : ∀ d ∈ S, d ∈ center D → d = 1 := by
         intro d hdS hdZ
         by_contra hd1
         obtain ⟨ζ, hζ, hρζ⟩ := hprim d hdZ hd1
         have h : ρ d v = v := hdS
-        rw [hρζ, LinearMap.smul_apply, Module.End.one_apply] at h
+        rw [hρζ, LinearMap.smul_apply, one_apply_eq_self] at h
         have h' : (ζ - 1) • v = 0 := by rw [sub_smul, one_smul, h, sub_self]
         exact hζ.ne_one hr.one_lt (sub_eq_zero.1 ((smul_eq_zero.1 h').resolve_right hv0))
       have hScard : r ≤ Nat.card S := by

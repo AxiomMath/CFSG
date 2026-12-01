@@ -25,7 +25,7 @@ theorem card_image_le_three_of_pow_three_eq_one {K : Type} [Field K] [DecidableE
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx
     simp [hf i]
   have hdeg : (Polynomial.X ^ 3 - Polynomial.C (1 : K)).natDegree = 3 :=
-    Polynomial.natDegree_X_pow_sub_C
+    Polynomial.natDegree_X_pow_sub_C (n := 3) (1 : K)
   have hp0 : Polynomial.X ^ 3 - Polynomial.C (1 : K) = 0 :=
     Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ S hroot (by omega)
   rw [hp0] at hdeg

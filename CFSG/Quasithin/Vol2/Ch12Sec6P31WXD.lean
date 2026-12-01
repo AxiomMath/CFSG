@@ -556,8 +556,9 @@ theorem permData_of_pair [Finite Y] (hL : L2BorelFacts) {m : ℕ} (hm : 3 ≤ m)
     intro h3m
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hv := P31NT.padicValNat_three_two_pow_sub_one hm_even (by omega)
-    have hv3 : 1 ≤ padicValNat 3 m := one_le_padicValNat_of_dvd (by omega) h3m
-    have h9 : 3 ^ 2 ∣ 2 ^ m - 1 := (padicValNat_dvd_iff_le (by omega)).2 (by omega)
+    simp only [Nat.padicValNat_def] at hv
+    have hv3 : 1 ≤ multiplicity 3 m := one_le_multiplicity_of_dvd (by omega) h3m
+    have h9 : 3 ^ 2 ∣ 2 ^ m - 1 := (multiplicity_dvd_iff_le (by omega)).2 (by omega)
     have h9' : 9 ∣ 2 ^ m - 1 := by simpa using h9
     have hB1 : 9 ∣ Nat.card ↥(borel X₁ Ts) := by rw [hcB₁']; exact Dvd.dvd.mul_left h9' _
     have hB2 : 9 ∣ Nat.card ↥(borel X₂ Ts) := by rw [hcB₂']; exact Dvd.dvd.mul_left h9' _

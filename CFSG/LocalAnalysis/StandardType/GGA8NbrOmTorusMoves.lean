@@ -41,7 +41,7 @@ private theorem om10_pow_apply_of_eigen {K : Type} [Field K] {V : Type} [AddComm
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 private theorem om10_seven_eq_one {K : Type} [Field K] [CharP K 2] : (7 : K) = 1 := by
   have := CharTwo.two_eq_zero (R := K)
@@ -64,7 +64,7 @@ private theorem om10_exists_eigen {K : Type} [Field K] [Finite K] {V : Type} [Ad
     | zero => intro y; rfl
     | succ n ih =>
       intro y
-      rw [pow_succ', Module.End.mul_apply, pow_succ', LinearEquiv.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hf8 : aeval f (X ^ 8 - X : K[X]) = 0 := by
     rw [map_sub, map_pow, aeval_X]
@@ -155,7 +155,7 @@ private theorem om10_diagP_e {K : Type} [Field K] {V : Type} [AddCommGroup V] [M
       QuadraticMap.polar_add_left, P.polar_ee, QuadraticMap.polar_smul_left, P.polar_fe,
       zero_add, smul_eq_mul, mul_one, div_self hl, one_smul]
     abel
-  rw [om10_diagP, LinearEquiv.mul_apply, h1, map_neg, map_smul, om10_reflect_ef_f, smul_neg,
+  rw [om10_diagP, mul_apply_eq_comp, h1, map_neg, map_smul, om10_reflect_ef_f, smul_neg,
     neg_neg]
 
 private theorem om10_diagP_f {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
@@ -167,7 +167,7 @@ private theorem om10_diagP_f {K : Type} [Field K] {V : Type} [AddCommGroup V] [M
       smul_eq_mul, mul_zero, add_zero, smul_add, smul_smul, one_div, inv_mul_cancel₀ hl,
       one_smul]
     abel
-  rw [om10_diagP, LinearEquiv.mul_apply, h1, map_neg, map_smul, om10_reflect_ef_e, smul_neg,
+  rw [om10_diagP, mul_apply_eq_comp, h1, map_neg, map_smul, om10_reflect_ef_e, smul_neg,
     neg_neg]
 
 private theorem om10_diagP_perp {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
@@ -177,7 +177,7 @@ private theorem om10_diagP_perp {K : Type} [Field K] {V : Type} [AddCommGroup V]
   have h1 : reflect Q (P.e + l • P.f) x = x := reflect_apply_of_polar_eq_zero (by
     rw [QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left, hx.1, hx.2, smul_zero,
       add_zero])
-  rw [om10_diagP, LinearEquiv.mul_apply, h1]
+  rw [om10_diagP, mul_apply_eq_comp, h1]
   exact reflect_apply_of_polar_eq_zero (by rw [QuadraticMap.polar_add_left, hx.1, hx.2, add_zero])
 
 private theorem om10_ext_pair {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
@@ -261,7 +261,7 @@ private theorem om10_isometry_pow {K : Type} [Field K] {V : Type} [AddCommGroup 
     Q ((T ^ k) v) = Q v := by
   induction k generalizing v with
   | zero => rfl
-  | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, ih, hT]
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, ih, hT]
 
 private theorem om10_sq_ne_one_of_pow_seven {K : Type} [Field K] {l : K} (hl1 : l ≠ 1)
     (hl7 : l ^ 7 = 1) : l ^ 2 ≠ 1 := by
@@ -282,13 +282,13 @@ private theorem om10_exists_inv_eigen_avg {K : Type} [Field K] [Finite K] [CharP
     intro k
     induction k with
     | zero => intro v hv; exact hv
-    | succ k ih => intro v hv; rw [pow_succ', LinearEquiv.mul_apply]; exact hTU _ (ih v hv)
+    | succ k ih => intro v hv; rw [pow_succ', mul_apply_eq_comp]; exact hTU _ (ih v hv)
   set f : ℕ → V := fun k => l ^ k • (T ^ k) x with hf
   refine ⟨∑ k ∈ Finset.range 7, f k, U.sum_mem fun k _ => U.smul_mem _ (hTkU k x hx), ?_, ?_⟩
   · have h1 : l • T (∑ k ∈ Finset.range 7, f k) = ∑ k ∈ Finset.range 7, f (k + 1) := by
       rw [map_sum, Finset.smul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
-      simp only [hf, map_smul, smul_smul, pow_succ', LinearEquiv.mul_apply]
+      simp only [hf, map_smul, smul_smul, pow_succ', mul_apply_eq_comp]
     have h2 : ∑ k ∈ Finset.range 7, f (k + 1) = ∑ k ∈ Finset.range 7, f k := by
       have e1 := Finset.sum_range_succ' f 7
       have e2 := Finset.sum_range_succ f 7
@@ -363,7 +363,7 @@ private theorem om10_diagP_pow_seven {K : Type} [Field K] {V : Type} [AddCommGro
       intro k
       induction k with
       | zero => rfl
-      | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, om10_diagP_perp P l hx, ih]
+      | succ k ih => rw [pow_succ, mul_apply_eq_comp, om10_diagP_perp P l hx, ih]
     rw [this]; rfl
 
 private theorem om10_comm_diagP {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
@@ -371,9 +371,9 @@ private theorem om10_comm_diagP {K : Type} [Field K] {V : Type} [AddCommGroup V]
     (hg : ∀ v, Q (g v) = Q v) {μ : K} (hμ0 : μ ≠ 0) (hge : g P.e = μ • P.e)
     (hgf : g P.f = μ⁻¹ • P.f) : g * om10_diagP P l = om10_diagP P l * g := by
   refine om10_ext_pair P ?_ ?_ ?_
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [om10_diagP_e P hl0, map_smul, hge, map_smul, om10_diagP_e P hl0, smul_comm]
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [om10_diagP_f P hl0, map_smul, hgf, map_smul, om10_diagP_f P hl0, smul_comm]
   · intro x hx
     have hgx : g x ∈ P.perp := by
@@ -385,7 +385,7 @@ private theorem om10_comm_diagP {K : Type} [Field K] {V : Type} [AddCommGroup V]
       · have h := om10_polar_isometry hg P.f x
         rw [hgf, QuadraticMap.polar_smul_left, smul_eq_mul, hx.2] at h
         exact (mul_eq_zero.mp h).resolve_left (inv_ne_zero hμ0)
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [om10_diagP_perp P l hx, om10_diagP_perp P l hgx]
 
 private theorem om10_frame_eigen {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
@@ -706,7 +706,7 @@ private theorem om10_aligned_of_moves {K : Type} [Field K] {V : Type} [AddCommGr
     rw [← h]
     group
   have h3 := LinearEquiv.congr_fun h2 u
-  simp only [LinearEquiv.mul_apply, hTu, map_smul] at h3
+  simp only [mul_apply_eq_comp, hTu, map_smul] at h3
   exact ⟨w u, om10_mem_piece_of_eigen F i h3 hl1,
     fun h0 => hu0 (w.injective (by rw [h0, map_zero])), h3⟩
 
@@ -771,10 +771,10 @@ private theorem om10_odd_rel {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     rw [reflect_apply hc]
     exact P.perp.sub_mem hy (P.perp.smul_mem _ hcperp)
   refine om10_ext_pair P ?_ ?_ ?_
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [hRce, om10_reflect_ef_e, map_neg, haf, hbe, map_smul, map_smul, hRce, om10_reflect_ef_e,
       smul_neg]
-  · simp only [LinearEquiv.mul_apply]
+  · simp only [mul_apply_eq_comp]
     rw [hRcf, om10_reflect_ef_f, map_neg, hae, hbf, map_smul, map_smul, hRcf, om10_reflect_ef_f,
       smul_neg]
   · intro x hx
@@ -792,7 +792,7 @@ private theorem om10_odd_rel {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     have hab : F.ι (ofAdd s) x = F.ι (ofAdd s') x := by
       have hsplit : F.ι (ofAdd s) = F.ι (ofAdd s') * F.ι (ofAdd (s - s')) := by
         rw [← map_mul, ← ofAdd_add, add_sub_cancel]
-      rw [hsplit, LinearEquiv.mul_apply, (F.fix _ x).mpr]
+      rw [hsplit, mul_apply_eq_comp, (F.fix _ x).mpr]
       intro j hj u hu
       have hji : j = i₀ := by
         by_contra hne
@@ -806,7 +806,7 @@ private theorem om10_odd_rel {K : Type} [Field K] [Finite K] [CharP K 2] {V : Ty
     have hpolb : QuadraticMap.polar Q c (F.ι (ofAdd s') x) = QuadraticMap.polar Q c x := by
       have h := om10_polar_isometry hb c x
       rwa [om10_frame_fix_C F _ hcC] at h
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hR1 _ (hRc x hx), hR1 _ (hRc _ hbx), reflect_apply hc, reflect_apply hc, map_sub,
       map_smul, om10_frame_fix_C F _ hcC, hpolb, hab]
 

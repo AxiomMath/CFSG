@@ -74,7 +74,7 @@ theorem sup_eq_planeSupport {r : ℕ} {I : Fin r → Submodule k V} {V₀ : Subm
     simpa [resSub_apply] using this
   have hmem : (t : V ≃ₗ[k] V)⁻¹ * s ∈ planeSupport I V₀ i := mul_mem (inv_mem (hle t.2)) hs
   have h1 := eq_one_of_mem_planeSupport hspan hmem fun v hv => by
-    rw [LinearEquiv.mul_apply, ← hts v hv]
+    rw [mul_apply_eq_comp, ← hts v hv]
     exact gl_inv_apply _ _
   rw [inv_mul_eq_one] at h1
   rw [← h1]
@@ -132,15 +132,15 @@ theorem eq_coordProduct_of_mem [CharP k 2] [FiniteDimensional k V] [Finite V] {r
       obtain ⟨s, hs, hse⟩ := hext i e (hEI e he)
       have hsa : s * a = a * s := by
         refine linearEquiv_ext_of_planes hspan (fun v hv => ?_) fun j v hv => ?_
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, (hAS haA).2.1 v hv, hs.2.1 v hv,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, (hAS haA).2.1 v hv, hs.2.1 v hv,
             (hAS haA).2.1 v hv]
         · by_cases hj : j = i
           · subst hj
             have hav : a v ∈ I j := apply_mem_of_mem_submoduleStab (U := I j) (hAS haA).1 hv
             have hea := congrArg (fun g : V ≃ₗ[k] V => g v) (hEc e he a (hAE haA))
-            simp only [LinearEquiv.mul_apply] at hea
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hse _ hav, hse v hv, hea]
-          · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, (hAS haA).2.2 j hj v hv,
+            simp only [mul_apply_eq_comp] at hea
+            rw [mul_apply_eq_comp, mul_apply_eq_comp, hse _ hav, hse v hv, hea]
+          · rw [mul_apply_eq_comp, mul_apply_eq_comp, (hAS haA).2.2 j hj v hv,
               hs.2.2 j hj v hv, (hAS haA).2.2 j hj v hv]
       have hsA : s ∈ A := by
         rcases hcent i a (hAS haA) ha1 haa s hs hsa with h | h
@@ -151,7 +151,7 @@ theorem eq_coordProduct_of_mem [CharP k 2] [FiniteDimensional k V] [Finite V] {r
       have he₀ : s⁻¹ * e ∈ E₀ := Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem (hAE hsA)) he,
         fun v hv => by
           show (s⁻¹ * e) v = v
-          rw [LinearEquiv.mul_apply, ← hse v hv]
+          rw [mul_apply_eq_comp, ← hse v hv]
           exact gl_inv_apply s v⟩
       have he' : e = s * (s⁻¹ * e) := by group
       rw [he']
@@ -267,12 +267,12 @@ theorem planeSupport_perm_three [CharP k 2] [FiniteDimensional k V] [Finite k] {
       refine ⟨apply_mem_of_mem_submoduleStab (U := I i) (hLS hx).1 hu.1, ?_⟩
       have hau : a u = u := by
         have := LinearMap.mem_ker.mp hu.2
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
         exact this
       refine LinearMap.mem_ker.mpr ?_
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       have hxa := congrArg (fun g : V ≃ₗ[k] V => g u) (hcomm x hx)
-      simp only [LinearEquiv.mul_apply] at hxa
+      simp only [mul_apply_eq_comp] at hxa
       show a (x u) = x u
       rw [← hxa, hau]) with h | h
     · rw [h, finrank_bot] at hline

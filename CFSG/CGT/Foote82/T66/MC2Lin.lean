@@ -240,7 +240,7 @@ theorem commSpace_zpowers_le_comm1 (x : GLV V) :
   | zero => simp
   | succ n ih =>
     have e : (x ^ (n + 1)) u - u = (x ((x ^ n) u) - (x ^ n) u) + ((x ^ n) u - u) := by
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       abel
     rw [e]
     exact (comm1 x).add_mem (mem_comm1.2 ⟨_, rfl⟩) (ih (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) n))

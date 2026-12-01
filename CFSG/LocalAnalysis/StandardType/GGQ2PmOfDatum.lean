@@ -84,7 +84,7 @@ private theorem ggPmD_of_wpm {G : Type} [Group G] [Finite G] {Bs L : Subgroup G}
     rwa [M.weyl_eq_map] at hw'
   obtain ⟨w, hw, hw_eq⟩ := Subgroup.mem_map.mp hw'map
   refine ⟨w, hw, ε, hε, fun v => ?_⟩
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   have hwv : (ggLin (p := 3) M.model w) v = w' v :=
     congrArg (fun e : M.V ≃ₗ[ZMod 3] M.V => e v) hw_eq
   rw [hwv]

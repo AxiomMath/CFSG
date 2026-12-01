@@ -100,9 +100,9 @@ theorem commutator_quotient_eq_top {T N N₀ : Subgroup K} [N₀.Normal]
       ∃ k : K, k * t₁ * k⁻¹ ∈ T ∧ (k * t₁ * k⁻¹)⁻¹ * t₂ ∈ N)
     (hthree : ∃ t ∈ T, ∃ t' ∈ T, t ∉ N ∧ t' ∉ N ∧ t * t' ∉ N) :
     commutator (K ⧸ N₀) = ⊤ := by
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : K →* Abelianization (K ⧸ N₀),
-      ∀ k : K, ψ k = Abelianization.of (QuotientGroup.mk' N₀ k) :=
-    ⟨Abelianization.of.comp (QuotientGroup.mk' N₀), fun _ => rfl⟩
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : K →* Group.Abelianization (K ⧸ N₀),
+      ∀ k : K, ψ k = Group.Abelianization.of (QuotientGroup.mk' N₀ k) :=
+    ⟨Group.Abelianization.of.comp (QuotientGroup.mk' N₀), fun _ => rfl⟩
   have hψconj : ∀ k x : K, ψ (k * x * k⁻¹) = ψ x := by
     intro k x
     rw [map_mul, map_mul, map_inv, mul_comm (ψ k), mul_assoc, mul_inv_cancel, mul_one]
@@ -135,7 +135,7 @@ theorem commutator_quotient_eq_top {T N N₀ : Subgroup K} [N₀.Normal]
   rw [eq_top_iff]
   intro y _
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   have h1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top k))
   rw [hψ] at h1
   exact h1

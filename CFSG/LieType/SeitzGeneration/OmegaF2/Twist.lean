@@ -30,8 +30,8 @@ theorem torus2_mul_u2_mul_inv {ν : K} (hν : ν ≠ 0) (t : K) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hinv, hcoe]
   simp only [u2_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hν];
-    (try field_simp)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hν]
+  ring
 
 variable {κ : SpecialLinearGroup (Fin 2) K → Matrix (Fin 2) (Fin 2) K}
 

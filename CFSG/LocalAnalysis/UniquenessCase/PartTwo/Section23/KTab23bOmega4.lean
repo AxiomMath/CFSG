@@ -34,7 +34,7 @@ theorem conj_uU_mem_Usub {K : Type} [Field K] [CharP K 2] {b : SL2 K}
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, hb10, hdet', mul_comm]
-  all_goals ring
+  ring
 
 theorem Bsub_le_normalizer_Usub (K : Type) [Field K] [CharP K 2] :
     Bsub K ≤ Subgroup.normalizer (Usub K : Set (SL2 K)) := by

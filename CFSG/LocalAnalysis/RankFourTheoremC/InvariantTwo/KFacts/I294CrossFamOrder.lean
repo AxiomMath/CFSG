@@ -22,21 +22,28 @@ theorem padicValNat_pow_sub_one_eq (hp2 : Odd p) (hq : ¬ p ∣ q) (hq1 : 1 < q)
     have hte : e * t / e = t := Nat.mul_div_cancel_left t he
     rw [hte] at hj
     have hqe : 1 < q ^ e := Nat.one_lt_pow he.ne' hq1
-    have hdiv : p ∣ q ^ e - 1 ^ 1 := by simpa using (hpe e).2 dvd_rfl
+    have hdiv : p ∣ q ^ e - 1 := (hpe e).2 dvd_rfl
     have hnd : ¬ p ∣ q ^ e := fun h => hq (hp.out.dvd_of_dvd_pow h)
-    have := padicValNat.pow_sub_pow (p := p) hp2 (x := q ^ e) (y := 1) hqe hdiv hnd ht.ne'
-    rw [one_pow, ← pow_mul] at this
-    rw [this, padicValNat.eq_zero_of_not_dvd (n := t), add_zero]
-    exact fun h => absurd (Nat.le_of_dvd ht h) (not_le.2 hj)
-  · exact padicValNat.eq_zero_of_not_dvd (fun h => hej ((hpe j).1 h))
+    have hval := Nat.multiplicity_pow_sub_pow (p := p) hp2 (x := q ^ e) (y := 1) hqe hdiv hnd
+      ht.ne'
+    rw [one_pow, ← pow_mul] at hval
+    have ht0 : multiplicity p t = 0 :=
+      multiplicity_eq_zero_of_not_dvd fun h => absurd (Nat.le_of_dvd ht h) (not_le.2 hj)
+    simp only [Nat.padicValNat_def]
+    rw [hval, ht0, add_zero]
+  · rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h => hej ((hpe j).1 h)
 
 theorem padicValNat_prod_range {f : ℕ → ℕ} (hf : ∀ i, f i ≠ 0) (n : ℕ) :
     padicValNat p (∏ i ∈ range n, f i) = ∑ i ∈ range n, padicValNat p (f i) := by
   induction n with
-  | zero => simp
+  | zero => simp [Nat.padicValNat_def]
   | succ n ih =>
-    rw [prod_range_succ, sum_range_succ,
-      padicValNat.mul (Finset.prod_ne_zero_iff.2 fun i _ => hf i) (hf n), ih]
+    have hmul : padicValNat p ((∏ i ∈ range n, f i) * f n) =
+        padicValNat p (∏ i ∈ range n, f i) + padicValNat p (f n) := by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_mul (Finset.prod_ne_zero_iff.2 fun i _ => hf i) (hf n)
+    rw [prod_range_succ, sum_range_succ, hmul, ih]
 
 theorem sum_range_sub_eq_sum_Ioc (g : ℕ → ℕ) (n : ℕ) :
     ∑ i ∈ range n, g (n - i) = ∑ j ∈ Ioc 0 n, g j := by
@@ -73,9 +80,14 @@ theorem padicValNat_card_GL {n e : ℕ} (hp2 : Odd p) (hpK : ¬ p ∣ Nat.card K
       (by have := Finset.mem_range.1 hi; omega) hq1)
     have hsplit : q ^ n - q ^ i = q ^ i * (q ^ (n - i) - 1) := by
       rw [Nat.mul_sub, mul_one, ← pow_add, Nat.add_sub_cancel' hin]
-    have h0 : padicValNat p (q ^ i) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (fun h => hpK (hp.out.dvd_of_dvd_pow h))
-    rw [hsplit, padicValNat.mul (pow_ne_zero _ (by omega)) hlt.ne', h0, zero_add]
+    have h0 : padicValNat p (q ^ i) = 0 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd (fun h => hpK (hp.out.dvd_of_dvd_pow h))
+    have hmul : padicValNat p (q ^ i * (q ^ (n - i) - 1)) =
+        padicValNat p (q ^ i) + padicValNat p (q ^ (n - i) - 1) := by
+      simp only [Nat.padicValNat_def]
+      exact Nat.multiplicity_mul (pow_ne_zero _ (by omega)) hlt.ne'
+    rw [hsplit, hmul, h0, zero_add]
   have hne0 : ∀ i, (if i < n then q ^ n - q ^ i else 1) ≠ 0 := by
     intro i
     split_ifs with hi

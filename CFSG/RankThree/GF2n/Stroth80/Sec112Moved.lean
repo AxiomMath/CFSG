@@ -41,7 +41,7 @@ private noncomputable def fixingSubgroup [(Q.subgroupOf M).Normal]
     rintro k₁ k₂ ⟨h₁, hf₁⟩ ⟨h₂, hf₂⟩
     refine ⟨Subgroup.mul_mem _ h₁ h₂, fun w hw => ?_⟩
     rw [liftF_mul hφker (mem_bar_H0_iff.mp h₁) (mem_bar_H0_iff.mp h₂)]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hf₂ w hw, hf₁ w hw]
   inv_mem' := by
     rintro k ⟨h, hf⟩

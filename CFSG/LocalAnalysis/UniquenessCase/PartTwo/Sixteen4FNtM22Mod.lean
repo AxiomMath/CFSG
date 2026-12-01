@@ -150,7 +150,7 @@ private theorem w183_permLE_mul (σ τ : Equiv.Perm (Fin 22)) :
     permLE (σ * τ) = permLE σ * permLE τ := by
   ext x i
   simp only [permLE, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
   congr 1
 
 private theorem w183_permLE_allOnes (σ : Equiv.Perm (Fin 22)) :
@@ -550,7 +550,7 @@ private theorem w183_rho_a_ne_one : rhoRep a ≠ 1 := by
   intro h
   have h1 : MA.mulVecLin (Pi.single (0 : Fin 10) 1) = Pi.single (0 : Fin 10) 1 := by
     have hc := congrArg (fun f : Q10 →ₗ[ZMod 2] Q10 => f (Pi.single (0 : Fin 10) 1)) h
-    rwa [w183_rhoRep_a, Module.End.one_apply] at hc
+    rwa [w183_rhoRep_a, one_apply_eq_self] at hc
   exact absurd h1 (by decide +kernel)
 
 private def w183ColsA : ℕ → ℕ

@@ -20,12 +20,11 @@ universe u v
   toFun g := ⟨e g, by
     have hg := g.property
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    simpa only [map_mul] using congrArg e hg⟩
+    simpa only using hg.map e⟩
   invFun h := ⟨e.symm h, by
     have hh := h.property
     rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    apply e.injective
-    simpa only [map_mul, e.apply_symm_apply] using hh⟩
+    simpa only [e.symm_apply_apply] using hh.map e.symm⟩
   left_inv g := Subtype.ext (e.symm_apply_apply g.val)
   right_inv h := Subtype.ext (e.apply_symm_apply h.val)
   map_mul' g h := Subtype.ext (e.map_mul g.val h.val)

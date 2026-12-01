@@ -55,7 +55,7 @@ theorem stdFrameWord_apply (hV : Nat.card V = 3 ^ 5)
         hl r' (List.mem_cons_of_mem r hr')
       change frameCoord hV hf ((stdFrameWord hV hf l * stdFrameRefl hV hf r) u) =
         stdWord (r :: l) (frameCoord hV hf u)
-      rw [LinearEquiv.mul_apply, ih (u := stdFrameRefl hV hf r u) hl',
+      rw [mul_apply_eq_comp, ih (u := stdFrameRefl hV hf r u) hl',
         stdFrameRefl_apply hV hf hr]
       rfl
 
@@ -157,7 +157,7 @@ theorem exists_mem_closure_rootRefl_apply_eq_of_dot_one
     rw [LinearEquiv.coe_inv]
     apply a.injective
     rw [LinearEquiv.apply_symm_apply, haw]
-  rw [LinearEquiv.mul_apply, hinv, hbv]
+  rw [mul_apply_eq_comp, hinv, hbv]
 
 theorem e6Weyl_le_closure_insert_of_one
     (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : ZMod 3))

@@ -21,6 +21,6 @@ theorem a314Facts_holds :
     A314Facts :=
   ⟨CFSG.QuasithinUnique.A5.G3.a314ModelFacts,
     ⟨desc_lie, desc_alt7, desc_sl3five, desc_l3five, desc_mathieu, desc_j1, desc_j2,
-      CFSG.Quasithin.H13.KGA314J4.a314j4_holds, desc_hs, desc_ru⟩⟩
+      CFSG.Quasithin.H13.KGA314J4.a314j4_holds inferInstance, desc_hs, desc_ru⟩⟩
 
 end CFSG.Quasithin.H13.NQCat.A314D

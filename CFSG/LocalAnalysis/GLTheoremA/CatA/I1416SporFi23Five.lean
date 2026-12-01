@@ -97,7 +97,7 @@ theorem card_centralizer_Cd_five (w : Cd) (hw : orderOf w = 5) :
     · rintro _ ⟨g, hg, rfl⟩
       rw [hCdef] at hg
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, ⟨g, rfl⟩⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hg]
+      exact (Subgroup.mem_centralizer_singleton_iff.1 hg).map rho
     · intro σ hσ'
       obtain ⟨hσ, ⟨g, rfl⟩⟩ := Subgroup.mem_inf.1 hσ'
       refine ⟨g, hCdef ▸ Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩

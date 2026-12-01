@@ -45,7 +45,7 @@ theorem ι_mem_sb_zero (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {β s :
     refine (F.ι_fix _ v).mpr fun k hk => Submodule.mem_orthogonalBilin.mpr fun u hu => ?_
     have huV : u ∈ primaryComponent (Xe x) (X - C 1) := by
       rw [primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply,
-        Module.End.one_apply, sub_eq_zero]
+        one_apply_eq_self, sub_eq_zero]
       exact lin_ι_apply_of_eq_zero F (hsβ k hk) hu
     exact orthogonal_of_ne_dualPoly H hmem hb (by rw [dualPoly_X_sub_C_one]; exact hb1) huV hv
   refine mem_specialBlock.mpr ⟨⟨hU, fun b hb hbS v hv => htriv b hb ?_ v hv⟩, hU.2, ?_⟩
@@ -68,7 +68,7 @@ theorem ι_comm_sb_zero (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {β t 
     have hfix : ∀ w ∈ primaryComponent (Xe x) (X - C 1), lin x w = w := by
       intro w hw
       rw [primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply,
-        Module.End.one_apply, sub_eq_zero] at hw
+        one_apply_eq_self, sub_eq_zero] at hw
       exact hw
     rw [lin_ι_eq_self_of_supp F hsupp (hfix v hv),
       lin_ι_eq_self_of_supp F hsupp (hfix _ (lin_mem_primaryComponent hgC hv))]

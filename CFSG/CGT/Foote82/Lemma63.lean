@@ -363,7 +363,7 @@ private theorem conjugate_le_of_normal {K N : Subgroup Y} [N.Normal] (hK : K ≤
     CFSG.conjugate K g ≤ N := by
   intro x hx
   rw [mem_conjugate_iff] at hx
-  have h2 := Subgroup.Normal.conj_mem ‹N.Normal› _ (hK hx) g⁻¹
+  have h2 := Subgroup.Normal.conj_mem _ (hK hx) g⁻¹
   simpa [mul_assoc] using h2
 
 omit [Finite Y] in
@@ -373,7 +373,7 @@ private theorem le_of_conjugate_le {K N : Subgroup Y} [N.Normal] {g : Y}
   have hk' : g⁻¹ * k * g ∈ CFSG.conjugate K g := by
     rw [mem_conjugate_iff, show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
     exact hk
-  have h2 := Subgroup.Normal.conj_mem ‹N.Normal› _ (h hk') g
+  have h2 := Subgroup.Normal.conj_mem _ (h hk') g
   simpa [mul_assoc] using h2
 
 omit [Finite Y] in
@@ -584,10 +584,10 @@ private theorem le_normalizer_map_subtype {H : Subgroup (GLV V)} (N : Subgroup �
   intro g
   constructor
   · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk ⟨h, hh⟩, rfl⟩
+    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem k hk ⟨h, hh⟩, rfl⟩
   · rintro ⟨k, hk, hkg⟩
     refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : N.Normal) k hk ⟨h, hh⟩⁻¹
+    · have := Subgroup.Normal.conj_mem k hk ⟨h, hh⟩⁻¹
       simpa using this
     · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
       rw [hkg]

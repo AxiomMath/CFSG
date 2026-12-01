@@ -15,12 +15,13 @@ theorem three_dvd_sq_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
 
 theorem padicValNat_cube_sq_sub_one {q : ℕ} (hq : 2 ≤ q) (h3 : ¬ 3 ∣ q) :
     padicValNat 3 ((q ^ 3) ^ 2 - 1) = padicValNat 3 (q ^ 2 - 1) + 1 := by
+  rw [Nat.padicValNat_def, Nat.padicValNat_def]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have hx : ¬ 3 ∣ q ^ 2 := fun h => h3 (Nat.prime_three.dvd_of_dvd_pow h)
-  have h := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) (x := q ^ 2) (y := 1) h1
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (x := q ^ 2) (y := 1) h1
     (three_dvd_sq_sub_one h3) hx (n := 3) (by norm_num)
-  rw [one_pow, padicValNat_self] at h
+  rw [one_pow, Nat.Prime.multiplicity_self] at h
   rw [← pow_mul, mul_comm 3 2, pow_mul]
   exact h
 
@@ -33,12 +34,15 @@ theorem three_adic_L2 {q : ℕ} (hq : 2 ≤ q) (h3 : ¬ 3 ∣ q) {A B : ℕ}
   have hq0 : 0 < q := by omega
   have h1 : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have h1' : 1 < (q ^ 3) ^ 2 := Nat.one_lt_pow (by norm_num) (Nat.one_lt_pow (by norm_num) (by omega))
-  have hg : ∀ n : ℕ, padicValNat 3 (Nat.gcd 2 n) = 0 := by
+  have hg : ∀ n : ℕ, multiplicity 3 (Nat.gcd 2 n) = 0 := by
     intro n
     have hd : Nat.gcd 2 n ∣ 2 := Nat.gcd_dvd_left 2 n
     have hle : Nat.gcd 2 n ≤ 2 := Nat.le_of_dvd (by norm_num) hd
     have hpos : 0 < Nat.gcd 2 n := Nat.gcd_pos_of_pos_left _ (by norm_num)
-    interval_cases hgg : Nat.gcd 2 n <;> simp
+    have hcases : Nat.gcd 2 n = 1 ∨ Nat.gcd 2 n = 2 := by omega
+    rcases hcases with h | h
+    · rw [h]; simp
+    · rw [h]; exact multiplicity_eq_zero_of_not_dvd (by norm_num)
   have hA0 : A ≠ 0 := by
     rintro rfl
     have : 0 < q ^ 3 * ((q ^ 3) ^ 2 - 1) := Nat.mul_pos (by positivity) (by omega)
@@ -49,22 +53,24 @@ theorem three_adic_L2 {q : ℕ} (hq : 2 ≤ q) (h3 : ¬ 3 ∣ q) {A B : ℕ}
     omega
   have hgA0 : Nat.gcd 2 (q ^ 3 - 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
   have hgB0 : Nat.gcd 2 (q - 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
-  have hvA : padicValNat 3 A = padicValNat 3 (q ^ 2 - 1) + 1 := by
-    have h := congrArg (padicValNat 3) hA
-    rw [padicValNat.mul hA0 hgA0, hg, add_zero,
-      padicValNat.mul (by positivity) (by omega), padicValNat.eq_zero_of_not_dvd hq3, zero_add,
-      padicValNat_cube_sq_sub_one hq h3] at h
+  have hvA : multiplicity 3 A = multiplicity 3 (q ^ 2 - 1) + 1 := by
+    have hc : multiplicity 3 ((q ^ 3) ^ 2 - 1) = multiplicity 3 (q ^ 2 - 1) + 1 := by
+      simpa only [Nat.padicValNat_def] using padicValNat_cube_sq_sub_one hq h3
+    have h := congrArg (multiplicity 3) hA
+    rw [Nat.multiplicity_mul hA0 hgA0, hg, add_zero,
+      Nat.multiplicity_mul (by positivity) (by omega), multiplicity_eq_zero_of_not_dvd hq3, zero_add,
+      hc] at h
     exact h
-  have hvB : padicValNat 3 B = padicValNat 3 (q ^ 2 - 1) := by
-    have h := congrArg (padicValNat 3) hB
-    rw [padicValNat.mul hB0 hgB0, hg, add_zero,
-      padicValNat.mul (by omega) (by omega), padicValNat.eq_zero_of_not_dvd h3, zero_add] at h
+  have hvB : multiplicity 3 B = multiplicity 3 (q ^ 2 - 1) := by
+    have h := congrArg (multiplicity 3) hB
+    rw [Nat.multiplicity_mul hB0 hgB0, hg, add_zero,
+      Nat.multiplicity_mul (by omega) (by omega), multiplicity_eq_zero_of_not_dvd h3, zero_add] at h
     exact h
-  have hge : 1 ≤ padicValNat 3 (q ^ 2 - 1) := by
-    exact one_le_padicValNat_of_dvd (by omega) (three_dvd_sq_sub_one h3)
+  have hge : 1 ≤ multiplicity 3 (q ^ 2 - 1) := by
+    exact one_le_multiplicity_of_dvd (by omega) (three_dvd_sq_sub_one h3)
   refine ⟨?_, ?_⟩
-  · have h2 : 2 ≤ padicValNat 3 A := by omega
-    have := (padicValNat_dvd_iff_le (p := 3) (n := 2) hA0).2 h2
+  · have h2 : 2 ≤ multiplicity 3 A := by omega
+    have := (multiplicity_dvd_iff_le (p := 3) (n := 2) hA0).2 h2
     simpa using this
   · rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three, hvA, hvB]
     omega

@@ -797,7 +797,7 @@ private theorem d5_prod_eq_one_of_prod_eq_one {F : Type} [Field F]
         torusElt .E6 F (e6D5Chain i) (ζ ^ a i)).prod : ModGL .E6 F) = 1 := by
       rw [← hcoe, h, OneMemClass.coe_one]
     rw [hL] at hroot
-    simp only [Units.val_one, Module.End.one_apply] at hroot
+    simp only [Units.val_one, one_apply_eq_self] at hroot
     rw [rootVec_eq_single_of_isRoot (isRoot_single .E6 _)] at hroot
     have hcoord := congrArg (fun v : RootModule .E6 F =>
       v (Sum.inr ⟨Pi.single (e6D5Chain j) 1, isRoot_single .E6 _⟩)) hroot

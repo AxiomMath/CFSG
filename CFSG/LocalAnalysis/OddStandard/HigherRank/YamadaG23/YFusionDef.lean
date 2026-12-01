@@ -106,7 +106,7 @@ private lemma yfd_conjClass_T1 (hA : LFactsA s) (h31 : s.Fact31) (e : Setting3.E
       apply hxH
       rw [Setting3.H, Subgroup.mem_centralizer_singleton_iff]
       have := congrArg (· * x) h
-      simpa [mul_assoc] using this
+      simpa [Commute, SemiconjBy, mul_assoc] using this
     have hxmem : x * s.t * x⁻¹ ∈ conjClass e.T₁ s.t := ⟨x, hxT₁, rfl⟩
     have hxN : x * s.t * x⁻¹ ∈ conjClass (normalizer (cen s.R : Set G)) s.t := hsub hxmem
     rw [hN, yfd_tCoset_cen_S s hA] at hxN

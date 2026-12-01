@@ -79,8 +79,7 @@ theorem SignalizerCompatible.comap {G : Type u} {H : Type v}
     have himageFixed : homomorphism element ∈ subgroup ⊓
         Subgroup.centralizer ({homomorphism member} : Set H) := by
       refine ⟨helement.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul]
-      exact congrArg homomorphism (Subgroup.mem_centralizer_singleton_iff.mp helement.2)
+      exact (Subgroup.mem_centralizer_singleton_iff.mp helement.2).map homomorphism
     have himageValue := hcompatible.fixed_le (homomorphism member)
       (Subgroup.mem_map_of_mem homomorphism hmember) hmappedNe himageFixed
     rw [mappedSignalizer_apply_eq homomorphism actor signalizer hinjective member hmember] at himageValue

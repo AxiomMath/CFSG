@@ -70,7 +70,9 @@ theorem a6aut_card_cent_rep :
 theorem a6aut_card_centralizer_congr {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (g : G) :
     Nat.card (centralizer ({g} : Set G)) = Nat.card (centralizer ({φ g} : Set H)) := by
   refine Nat.card_congr (Equiv.subtypeEquiv φ.toEquiv fun x => ?_)
-  simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, ← map_mul]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+    MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
+  rw [← map_mul, ← map_mul]
   exact (φ.injective.eq_iff).symm
 
 theorem a6aut_map_involution {J : Type*} [Group J] (e : J ≃* alternatingGroup (Fin 6)) {a : J}
@@ -89,8 +91,8 @@ theorem A6_card_centralizer_involution {J : Type*} [Group J] [Finite J]
     Nat.card (centralizer ({a} : Set J)) = 8 := by
   obtain ⟨ψ, hψ⟩ := a6aut_exists_equiv_rep e ha ha1
   rw [a6aut_card_centralizer_congr ψ a, hψ, ← a6aut_card_cent_rep]
-  exact Nat.card_congr (Equiv.subtypeEquiv (Equiv.refl _) fun x => by
-    simp [mem_centralizer_singleton_iff])
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun x => by
+    rw [mem_centralizer_singleton_iff, commute_iff_eq])
 
 theorem a6aut_comm_of_sq_eq_one {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by

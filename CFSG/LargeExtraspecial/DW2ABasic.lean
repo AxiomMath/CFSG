@@ -32,12 +32,12 @@ theorem mem_Ybar_iff {y : S.Qt ≃ₗ[ZMod 2] S.Qt} :
 
 theorem Ybar_le_O : Ybar S ≤ S.O := map_subtype_le _
 
-theorem O_le_isometryGroup : S.O ≤ TauCeti.BilinForm.isometryGroup S.q.polarBilin :=
-  fun _ hg => TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
+theorem O_le_isometryGroup : S.O ≤ LinearMap.BilinForm.isometryGroup S.q.polarBilin :=
+  fun _ hg => LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => by
     rw [polarBilin_apply_apply, polarBilin_apply_apply,
       TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg]
 
-theorem Ybar_le_isometryGroup : Ybar S ≤ TauCeti.BilinForm.isometryGroup S.q.polarBilin :=
+theorem Ybar_le_isometryGroup : Ybar S ≤ LinearMap.BilinForm.isometryGroup S.q.polarBilin :=
   Ybar_le_O.trans O_le_isometryGroup
 
 theorem noNormalTwo_Ybar : S12NoNormalTwo (Ybar S) :=
@@ -57,7 +57,7 @@ theorem eq_bot_of_isUnip_perp {W : Submodule (ZMod 2) S.Qt}
     {K : Subgroup (S.Qt ≃ₗ[ZMod 2] S.Qt)} (hK : K ≤ Ybar S)
     (hN : Ybar S ≤ normalizer (K : Set (S.Qt ≃ₗ[ZMod 2] S.Qt))) (h1 : IsUnip K ⊥ W)
     (h2 : IsUnip K W (perp S W)) : K = ⊥ := by
-  have hiso : K ≤ TauCeti.BilinForm.isometryGroup S.q.polarBilin :=
+  have hiso : K ≤ LinearMap.BilinForm.isometryGroup S.q.polarBilin :=
     hK.trans Ybar_le_isometryGroup
   have h3 : IsUnip K (perp S W) ⊤ :=
     (isUnip_orth_top_iff S.q_nondegenerate S.polarBilin_isRefl hiso).mpr h1

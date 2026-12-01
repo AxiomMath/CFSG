@@ -604,10 +604,10 @@ private theorem raUni_specialBlock_commutative_of_scalar {ℓ f N : ℕ} {K : Ty
       obtain ⟨c', hc'⟩ := hcon g' hg' v hv
       have hL : ((g * g' : LinearMap.GeneralLinearGroup K (Fin N → K)) :
           Module.End K (Fin N → K)) v = (c' * c) • v := by
-        rw [Units.val_mul, Module.End.mul_apply, hc', LinearMap.map_smul, hc, smul_smul]
+        rw [Units.val_mul, mul_apply_eq_comp, hc', LinearMap.map_smul, hc, smul_smul]
       have hR : ((g' * g : LinearMap.GeneralLinearGroup K (Fin N → K)) :
           Module.End K (Fin N → K)) v = (c * c') • v := by
-        rw [Units.val_mul, Module.End.mul_apply, hc, LinearMap.map_smul, hc', smul_smul]
+        rw [Units.val_mul, mul_apply_eq_comp, hc, LinearMap.map_smul, hc', smul_smul]
       rw [hL, hR, mul_comm]
     · have hgv : ((g : LinearMap.GeneralLinearGroup K (Fin N → K)) :
           Module.End K (Fin N → K)) v = v :=
@@ -615,7 +615,7 @@ private theorem raUni_specialBlock_commutative_of_scalar {ℓ f N : ℕ} {K : Ty
       have hg'v : ((g' : LinearMap.GeneralLinearGroup K (Fin N → K)) :
           Module.End K (Fin N → K)) v = v :=
         raUni_specialBlock_apply_eq_self hself hb hba hg' hv
-      rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+      rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
         hg'v, hgv, hg'v]
   exact Units.ext (ext_primaryComponent hsq key)
 

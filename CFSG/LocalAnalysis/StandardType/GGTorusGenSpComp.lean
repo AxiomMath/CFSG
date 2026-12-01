@@ -168,7 +168,8 @@ private theorem exists_diagSp_mem_aux {K : Type} [Field K] {m : ℕ}
   have hcent : Subgroup.centralizer ({diagSp K m t} : Set (StatedSp m K)) =
       (Subgroup.centralizer ({b} : Set (GL (Fin m ⊕ Fin m) K))).comap (StatedSp m K).subtype := by
     ext g; simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype, Subtype.ext_iff, Subgroup.coe_mul]; rfl
+      Subgroup.coe_subtype]
+    rw [commute_iff_eq, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
   have hC : IsComponentOf J (⨆ ε ∈ Pset, Gb ε) := by
     change IsComponentOf J (⨆ ε ∈ Pset, glBlockCentralizer (StatedSp m K).subtype {b} ε)
     rw [hPsup, ← hcent]; exact hJ

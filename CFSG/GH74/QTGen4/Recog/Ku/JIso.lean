@@ -72,10 +72,10 @@ variable [Finite G] {T M H P : Subgroup G} {z : G}
 
 section Certs
 
-theorem exists_J_iso_of_conj [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafKuNEqL2DoubleCoset]
-    (h : KuHyp G T M H P z)
+theorem exists_J_iso_of_conj (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z)
     {t j : G} (htMN : t ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (htoT : t ∉ oTwoUpper M)
     (htt : t * t = 1) (hjL2 : j ∈ Ψ.L2) (hjoT : j ∉ oTwoUpper M) (hjj : j * j = 1)
@@ -96,7 +96,7 @@ theorem exists_J_iso_of_conj [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKu
     have hm1 := Subgroup.relIndex_mul_card (H := oTwoUpper M ⊔ Ψ.L2) (K := kuN P H)
     have hm2 := Subgroup.relIndex_mul_card (H := Ψ.L2) (K := kuN P H)
     rw [hKN, h.card_L2 Ψ] at hm1
-    rw [inf_eq_left.mpr hLN, h.relIndex_L2 Ψ, h.card_L2 Ψ] at hm2
+    rw [inf_eq_left.mpr hLN, h.relIndex_L2 hCard hComm hHC hEq hTC hV2W Ψ, h.card_L2 Ψ] at hm2
     omega
   have hH6 : ((oTwoUpper M ⊔ Ψ.L2).subgroupOf (oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H)).relIndex
       ((kuN P H).subgroupOf (oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H)) = 6 := by
@@ -147,7 +147,7 @@ theorem exists_J_iso_of_conj [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKu
     intro x hx
     have hxN : ((x : ↥(oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H)) : G) ∈ kuN P H :=
       Subgroup.mem_subgroupOf.mp hx
-    rcases kuN_eq_L2_doubleCoset h Ψ htMN htoT _ hxN with hL | ⟨a, ha, b, hb, hab⟩
+    rcases h.kuN_eq_L2_doubleCoset hDC Ψ htMN htoT _ hxN with hL | ⟨a, ha, b, hb, hab⟩
     · exact Or.inl (Subgroup.mem_subgroupOf.mpr (hX2 hL))
     · have haJ : a ∈ oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H := hKJ (hX2 ha)
       have hbJ : b ∈ oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H := hKJ (hX2 hb)
@@ -175,22 +175,22 @@ theorem exists_J_iso_of_conj [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKu
     hjj' htj'
   exact ⟨Ψ'⟩
 
-theorem t_notMem_L2 [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafKuNEqL2DoubleCoset]
-    (h : KuHyp G T M H P z)
+theorem t_notMem_L2 (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z)
     {t : G} (htMN : t ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (htoT : t ∉ oTwoUpper M) :
     t ∉ Ψ.L2 := by
   intro htL
   have hle : kuN P H ≤ Ψ.L2 := by
     intro g hg
-    rcases kuN_eq_L2_doubleCoset h Ψ htMN htoT g hg with hL | ⟨a, ha, b, hb, hab⟩
+    rcases h.kuN_eq_L2_doubleCoset hDC Ψ htMN htoT g hg with hL | ⟨a, ha, b, hb, hab⟩
     · exact hL
     · rw [hab]
       exact Ψ.L2.mul_mem (Ψ.L2.mul_mem ha htL) hb
   have h1 : Ψ.L2.relIndex (kuN P H) = 1 := Subgroup.relIndex_eq_one.mpr hle
-  have h6 := h.relIndex_L2 Ψ
+  have h6 := h.relIndex_L2 hCard hComm hHC hEq hTC hV2W Ψ
   rw [h1] at h6
   norm_num at h6
 
@@ -211,10 +211,10 @@ theorem le_maximal_of_Phi (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P 
     obtain ⟨y, hyS, hyL1⟩ := hex
     exact le_antisymm hSK (le_of_lt_L1 Φ hΦ₁ hS (hSK hyS) hyS hyL1)
 
-theorem exists_J_iso_of_maximal [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafKuNEqL2DoubleCoset]
-    (h : KuHyp G T M H P z)
+theorem exists_J_iso_of_maximal (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z)
     {t j : G} (htMN : t ∈ M ⊓ Subgroup.normalizer (kuV2 T M : Set G)) (htoT : t ∉ oTwoUpper M)
     (htt : t * t = 1) (hjL2 : j ∈ Ψ.L2) (hjoT : j ∉ oTwoUpper M) (hjj : j * j = 1)
@@ -226,20 +226,21 @@ theorem exists_J_iso_of_maximal [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativ
     Nonempty (↥(oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H) ≃* NativeSporadic.M22) := by
   have htN : t ∈ kuN P H := by
     have h1 : t ∈ M ⊓ kuN P H := by
-      rw [h.M_inf_kuN_eq]
+      rw [h.M_inf_kuN_eq hCard hComm hEq hTC hV2W]
       exact htMN
     exact h1.2
   have htJ : t ∈ oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H := Subgroup.mem_sup_right htN
   have htL : t ∈ Subgroup.normalizer (oTwoUpper M : Set G) := h.M_le_normalizer_oTwoUpper htMN.1
   have hLK : oTwoUpper M ≤ oTwoUpper M ⊔ Ψ.L2 := le_sup_left
-  have htL₂ : t ∉ Ψ.L2 := h.t_notMem_L2 Ψ htMN htoT
+  have htL₂ : t ∉ Ψ.L2 := h.t_notMem_L2 hCard hComm hHC hEq hTC hV2W hDC Ψ htMN htoT
   have hconj : ∀ k : ↥(oTwoUpper M ⊔ Ψ.L2),
       t * (k : G) * t ∈ oTwoUpper M ⊔ Ψ.L2 ↔ (Φ k : M22) ∈ m22TwoStab := by
     intro k
     rw [← hΦ₁ k]
     exact conj_mem_iff_of_maximal htt hLK htL (le_maximal_of_Phi Ψ Φ hΦ₁) htN hKN
       Ψ.selfNormalizing_L2 htL₂ (k : G) k.2
-  exact exists_J_iso_of_conj h Ψ htMN htoT htt hjL2 hjoT hjj htj htJ Φ hΦ₁ hΦ₂ hKN hconj
+  exact exists_J_iso_of_conj h hCard hComm hHC hEq hTC hV2W hDC Ψ htMN htoT htt hjL2 hjoT hjj
+    htj htJ Φ hΦ₁ hΦ₂ hKN hconj
 
 end Certs
 

@@ -33,7 +33,7 @@ theorem eichlerGroupOn_apply_of_orth {U : Submodule K V} {g : V ≃ₗ[K] V}
     obtain ⟨e, he, w, hw, rfl⟩ := hg
     exact eichler_apply_of_polar_eq_zero (hv e he) (hv w hw)
   | one => rfl
-  | mul g h _ _ ihg ihh => rw [LinearEquiv.mul_apply, ihh, ihg]
+  | mul g h _ _ ihg ihh => rw [mul_apply_eq_comp, ihh, ihg]
   | inv g _ ih => exact (LinearEquiv.symm_apply_eq _).mpr ih.symm
 
 theorem eichlerGroupOn_apply_mem {U : Submodule K V} {g : V ≃ₗ[K] V}
@@ -54,7 +54,7 @@ theorem eichlerGroupOn_apply_mem {U : Submodule K V} {g : V ≃ₗ[K] V}
   | one => exact ⟨hu, hu⟩
   | mul g h _ _ ihg ihh =>
     refine ⟨(ihg (ihh hu).1).1, ?_⟩
-    rw [mul_inv_rev, LinearEquiv.mul_apply]
+    rw [mul_inv_rev, mul_apply_eq_comp]
     exact (ihh (ihg hu).2).2
   | inv g _ ih => exact ⟨(ih hu).2, by simpa using (ih hu).1⟩
 
@@ -91,7 +91,7 @@ theorem exists_mem_eichlerGroupOn_of_mem_elementaryGroup {U : Submodule K V}
     obtain ⟨a, ha, ha'⟩ := ihg
     obtain ⟨b, hb, hb'⟩ := ihh
     refine ⟨a * b, Subgroup.mul_mem _ ha hb, fun u => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hb' u]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hb' u]
     exact ha' (h u)
   | inv g _ ih =>
     obtain ⟨a, ha, ha'⟩ := ih
@@ -251,9 +251,9 @@ theorem mem_of_invariant {U : Submodule K V}
     | one => exact ⟨fun b hb _ => hb, fun b hb _ => hb⟩
     | mul g h hg hh ihg ihh =>
       refine ⟨fun b hb hbU => ?_, fun b hb hbU => ?_⟩
-      · rw [LinearEquiv.mul_apply]
+      · rw [mul_apply_eq_comp]
         exact ihg.1 _ (ihh.1 b hb hbU) ((eichlerGroupOn_apply_mem hh hbU).1)
-      · rw [mul_inv_rev, LinearEquiv.mul_apply]
+      · rw [mul_inv_rev, mul_apply_eq_comp]
         exact ihh.2 _ (ihg.2 b hb hbU) ((eichlerGroupOn_apply_mem hg hbU).2)
     | inv g hg ih => exact ⟨ih.2, fun b hb hbU => by simpa using ih.1 b hb hbU⟩
   have hAorb : ∀ b ∈ A, b ∈ U → b ≠ 0 → ∀ c ∈ U, c ≠ 0 → Q c = Q b → c ∈ A := by

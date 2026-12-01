@@ -889,7 +889,7 @@ theorem eighteen_twentyone (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Sub
           have hpos : 0 < Nat.card ↥A := Nat.card_pos
           exact Nat.eq_of_mul_eq_mul_right hpos hmul
         unfold E3.mQuot
-        rw [hrel, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+        rw [hrel, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       have hVleM : V ≤ conjSubgroup D.M x := by
         by_contra hVMg
         have hrankGeo : 4 * n - 1 ≤ rk ↥(barSub (⊥ : Subgroup G) V hV A) := by

@@ -109,8 +109,8 @@ theorem padicValNat_two_eq_one_of_mod_four {c : ℕ} (hc : c % 4 = 2) : padicVal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨d, hd⟩ : ∃ d, c = 2 * d := ⟨c / 2, by omega⟩
   have hdodd : ¬ 2 ∣ d := by omega
-  rw [hd, padicValNat.mul (by norm_num) (by omega), padicValNat_self,
-    padicValNat.eq_zero_of_not_dvd hdodd]
+  rw [hd, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by omega),
+    Nat.Prime.multiplicity_self, multiplicity_eq_zero_of_not_dvd hdodd, add_zero]
 
 theorem not_four_mul_dvd {q : ℕ} (hq : Odd q) (h3 : 3 ≤ q) {ε : ℤ}
     (hε : ε = if q % 4 = 1 then 1 else -1) {m : ℕ} (hm : m = 2 ^ padicValInt 2 ((q : ℤ) - ε)) :
@@ -143,15 +143,18 @@ theorem not_four_mul_dvd {q : ℕ} (hq : Odd q) (h3 : 3 ≤ q) {ε : ℤ}
     obtain ⟨k, hk⟩ := hq
     omega
   have hval : padicValNat 2 (q * (q ^ 2 - 1)) = padicValNat 2 a + 1 := by
-    rw [hprod, padicValNat.mul hq0 (mul_ne_zero ha0 hc0), padicValNat.mul ha0 hc0,
-      padicValNat.eq_zero_of_not_dvd hqodd, padicValNat_two_eq_one_of_mod_four hc4, zero_add]
+    rw [hprod, Nat.padicValNat_def, Nat.multiplicity_mul hq0 (mul_ne_zero ha0 hc0),
+      Nat.multiplicity_mul ha0 hc0, multiplicity_eq_zero_of_not_dvd hqodd,
+      show multiplicity 2 c = 1 by
+        rw [← Nat.padicValNat_def]
+        exact padicValNat_two_eq_one_of_mod_four hc4, zero_add, Nat.padicValNat_def]
   intro hdvd
   have hne : q * (q ^ 2 - 1) ≠ 0 := by
     rw [hprod]
     exact mul_ne_zero hq0 (mul_ne_zero ha0 hc0)
-  apply pow_succ_padicValNat_not_dvd (p := 2) hne
-  rw [hval]
-  rw [hm] at hdvd
+  apply pow_succ_multiplicity_not_dvd (p := 2) hne
+  rw [← Nat.padicValNat_def, hval]
+  rw [hm, ← Nat.padicValNat_def] at hdvd
   calc 2 ^ (padicValNat 2 a + 1 + 1) = 4 * 2 ^ padicValNat 2 a := by ring
     _ ∣ q * (q ^ 2 - 1) := hdvd
 

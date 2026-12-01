@@ -39,7 +39,7 @@ theorem TwistSetup.finrank_range_eq_one [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p
       exact linOf_one
     have hcp : c ^ p = 1 := by
       have h1 := congrArg (fun f : Module.End K (Fin 3 → K) => f (Pi.single 0 1)) hAp'
-      simp only [hAc1, smul_pow, Module.End.one_apply] at h1
+      simp only [hAc1, smul_pow, one_apply_eq_self] at h1
       have h2 : (c ^ p • (LinearMap.id : Module.End K (Fin 3 → K)) ^ p) (Pi.single 0 1) =
           c ^ p • (Pi.single 0 1 : Fin 3 → K) := by simp
       rw [h2] at h1
@@ -85,7 +85,7 @@ theorem TwistSetup.exists_nu [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p) (hAp : A 
   have hν1 : ν ≠ 1 := by
     intro hν1
     have hker : ℓ ∈ LinearMap.ker (u - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← hν, hν1,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← hν, hν1,
         one_smul]
     have hdis := disjoint_iff.mp (isCompl_ker_range S.hodd S.hup).disjoint
     have h0 : ℓ ∈ LinearMap.ker (u - 1) ⊓ LinearMap.range (u - 1) := ⟨hker, hℓR⟩
@@ -98,7 +98,7 @@ theorem TwistSetup.exists_nu [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p) (hAp : A 
   have huv₁ : u v₁ = v₁ := sub_eq_zero.mp (LinearMap.mem_ker.mp hv₁)
   have huℓ : u ℓ = ν • ℓ := hν.symm
   have h1 : (u - ν • 1) (v₁ + κ • ℓ) = (1 - ν) • v₁ := by
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, map_add, map_smul,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_add, map_smul,
       huv₁, huℓ]
     module
   rw [h1, map_smul]
@@ -116,10 +116,10 @@ theorem TwistSetup.sigma_eq [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p) (hAp : A ^
   have hu2 : u * u - (1 + ν) • u + ν • (1 : Module.End K (Fin 3 → K)) = 0 := by
     refine LinearMap.ext fun v => ?_
     have e := hquad v
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, map_sub,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub,
       map_smul] at e
     simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, Module.End.mul_apply, LinearMap.zero_apply]
+      one_apply_eq_self, mul_apply_eq_comp, LinearMap.zero_apply]
     calc u (u v) - (1 + ν) • u v + ν • v = u (u v) - u v - ν • (u v - v) := by module
       _ = 0 := e
   have hmat : M * M - (c * (1 + ν)) • M + (c ^ 2 * ν) • (1 : Matrix (Fin 3) (Fin 3) K) = 0 := by

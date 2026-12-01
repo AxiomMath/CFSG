@@ -19,14 +19,14 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   carrier := {s | ∀ v ∈ (SmallRule.spBilin K r).orthogonal W,
     (SmallRule.spRep s : Module.End K (Fin r ⊕ Fin r → K)) v = v}
   mul_mem' {a b} ha hb v hv := by
-    rw [map_mul, Units.val_mul, Module.End.mul_apply, hb v hv, ha v hv]
+    rw [map_mul, Units.val_mul, mul_apply_eq_comp, hb v hv, ha v hv]
   one_mem' v _ := by simp
   inv_mem' {a} ha v hv := by
     have h := ha v hv
     have : (SmallRule.spRep a⁻¹ : Module.End K (Fin r ⊕ Fin r → K)) v =
         (SmallRule.spRep a⁻¹ : Module.End K (Fin r ⊕ Fin r → K))
           ((SmallRule.spRep a : Module.End K (Fin r ⊕ Fin r → K)) v) := by rw [h]
-    rw [this, ← Module.End.mul_apply, ← Units.val_mul, ← map_mul]
+    rw [this, ← mul_apply_eq_comp, ← Units.val_mul, ← map_mul]
     simp
 
 @[expose] def GGB2derSympKnown : Prop :=

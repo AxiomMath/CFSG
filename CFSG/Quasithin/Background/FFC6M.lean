@@ -39,7 +39,7 @@ theorem exists_odd_of_perfect {X K Ab : Subgroup (MulAut M)} (hKX : K ≤ X) (hA
   let ψ : ↥K →* ℤˣ := (Equiv.Perm.sign).comp (eπ.symm.toMonoidHom.comp (Subgroup.inclusion hKX))
   have hψ : ∀ k : ↥K, ψ k = 1 := by
     intro k
-    have h1 : commutator ↥K ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+    have h1 : commutator ↥K ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
     have h2 : k ∈ commutator ↥K := by
       rw [hKperf.commutator_eq_top]
       trivial

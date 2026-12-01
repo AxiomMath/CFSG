@@ -31,9 +31,9 @@ theorem map_inf_centralizer_of_injective (f : G →* G') (hf : Function.Injectiv
   simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨a, ⟨ha, hax⟩, rfl⟩
-    exact ⟨⟨a, ha, rfl⟩, by rw [← map_mul, hax, map_mul]⟩
+    exact ⟨⟨a, ha, rfl⟩, hax.map f⟩
   · rintro ⟨⟨a, ha, rfl⟩, h⟩
-    exact ⟨a, ⟨ha, hf (by rw [map_mul, h, map_mul])⟩, rfl⟩
+    exact ⟨a, ⟨ha, Commute.of_map hf h⟩, rfl⟩
 
 theorem nonempty_mulEquiv_dihedral_of_reflected [Finite G] {T : Subgroup G} [hT : IsCyclic T]
     {s : G} (hsT : s ∉ T) (hs : s * s = 1) (hinv : ∀ x ∈ T, s * x * s⁻¹ = x⁻¹) :

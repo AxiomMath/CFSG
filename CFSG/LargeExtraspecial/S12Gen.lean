@@ -53,9 +53,9 @@ theorem commSub12_closure_le (T : Set S.O) :
     | one => exact ⟨fun v hv => hv, fun v => by simp⟩
     | mul x y _ _ hx hy =>
       refine ⟨fun v hv => ?_, fun v => ?_⟩
-      · rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      · rw [Subgroup.coe_mul, mul_apply_eq_comp]
         exact hx.1 _ (hy.1 v hv)
-      · rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      · rw [Subgroup.coe_mul, mul_apply_eq_comp]
         have e : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) - v =
             ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) -
               (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) + ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) := by abel
@@ -65,7 +65,7 @@ theorem commSub12_closure_le (T : Set S.O) :
       have hinv : ∀ v, ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
         intro v
-        rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
         rfl
       refine ⟨fun v hv => ?_, fun v => ?_⟩
       · obtain ⟨w, rfl⟩ := (x : S.Qt ≃ₗ[ZMod 2] S.Qt).surjective v
@@ -111,8 +111,8 @@ theorem s12_isReducible12_of_finrank_lt {H : Subgroup S.O}
               ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w := by
         rw [map_sub]
         congr 1
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
-        rw [← LinearEquiv.mul_apply (((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt))⁻¹, inv_mul_cancel]
+        simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
+        rw [← mul_apply_eq_comp (((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt))⁻¹, inv_mul_cancel]
         rfl
       rw [e]
       exact apply_sub_mem_commSubSet12 (T := (H : Set S.O)) hy' _

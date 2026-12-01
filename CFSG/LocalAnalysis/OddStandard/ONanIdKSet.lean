@@ -67,7 +67,7 @@ theorem V_le_Y : alpV v1 v2 v3 ≤ centralizer ({v1 * v3} : Set G) := fun _ hv =
   mem_centralizer_singleton_iff.2 (D.comm_V hv D.y0_mem_V)
 
 theorem j_mem_Y : invRep v1 v2 v3 s t 3 ∈ centralizer ({v1 * v3} : Set G) := by
-  rw [mem_centralizer_singleton_iff, D.j_eq, D.comm_y0_phi]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, D.j_eq, D.comm_y0_phi]
   exact y0E_comm_jE
 
 omit [Finite G] D in

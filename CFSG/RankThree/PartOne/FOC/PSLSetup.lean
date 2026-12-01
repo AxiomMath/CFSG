@@ -90,8 +90,9 @@ theorem toGL_mem_centralizer {G : Matrix.SpecialLinearGroup (Fin n) K}
     (hG : G ∈ Subgroup.centralizer ({A} : Set (Matrix.SpecialLinearGroup (Fin n) K))) :
     Matrix.SpecialLinearGroup.toGL G ∈
       Subgroup.centralizer ({Matrix.SpecialLinearGroup.toGL A} : Set (GL (Fin n) K)) := by
-  have hG' : G * A = A * G := Subgroup.mem_centralizer_singleton_iff.mp hG
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hG']
+  have hG' : Commute G A := Subgroup.mem_centralizer_singleton_iff.mp hG
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact hG'.map Matrix.SpecialLinearGroup.toGL
 
 theorem blockImage_le_centralizer {hsq : Squarefree (minpoly K (slEnd A))}
     (b : primaryFactors (slEnd A)) :
@@ -107,8 +108,8 @@ theorem blkSL_le_centralizer {hsq : Squarefree (minpoly K (slEnd A))}
   intro g hg
   refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
   have h1 := blockImage_le_centralizer b hg
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at h1
-  exact Matrix.SpecialLinearGroup.toGL_injective h1
+  rw [Subgroup.mem_centralizer_singleton_iff] at h1
+  exact Commute.of_map Matrix.SpecialLinearGroup.toGL_injective h1
 
 theorem blkSL_norm {hsq : Squarefree (minpoly K (slEnd A))} (b : primaryFactors (slEnd A))
     {g : Matrix.SpecialLinearGroup (Fin n) K}

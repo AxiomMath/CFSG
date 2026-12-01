@@ -89,7 +89,7 @@ theorem range_le_omega_of_odd
     refine LinearEquiv.ext fun u => ?_
     have hu : u ∈ H.xsub.clSub Q₀ ⊔ H.xsub.clSub Q := H.W₀_sup_W' ▸ Submodule.mem_top
     obtain ⟨u₀, hu₀, u₁, hu₁, rfl⟩ := Submodule.mem_sup.mp hu
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, map_add, map_add, map_add,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, map_add, map_add, map_add,
       hrW₀ _ (hW₀x u₀ hu₀), hrW₀ u₀ hu₀, H.ρx_W' hu₁, H.ρx_W' (hrW' u₁ hu₁)]
   set R₃ := AS76b.oddCoreIn (centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G)) with hR₃def
   have hxZ : x ∈ centerIn (sec3B A₁ x) := by
@@ -193,7 +193,7 @@ theorem range_le_omega_of_odd
         · rw [show (⟨a * c, mul_mem ha hc⟩ : H.xsub.N) = ⟨a, ha⟩ * ⟨c, hc⟩ from rfl, map_mul,
             mul_assoc, hc1, ← mul_assoc, ha1, mul_assoc]
         · rw [show (⟨a * c, mul_mem ha hc⟩ : H.xsub.N) = ⟨a, ha⟩ * ⟨c, hc⟩ from rfl, map_mul,
-            LinearEquiv.mul_apply, hc2 w hw, ha2 w hw]
+            mul_apply_eq_comp, hc2 w hw, ha2 w hw]
       one_mem' := ⟨one_mem _, by
         rw [show (⟨1, one_mem _⟩ : H.xsub.N) = 1 from rfl, map_one, one_mul, mul_one],
         fun w _ => by rw [show (⟨1, one_mem _⟩ : H.xsub.N) = 1 from rfl, map_one]; rfl⟩
@@ -205,7 +205,7 @@ theorem range_le_omega_of_odd
         · rw [show (⟨a⁻¹, inv_mem ha⟩ : H.xsub.N) = (⟨a, ha⟩)⁻¹ from rfl, map_inv]
           have h := ha2 w hw
           calc (H.ρG ⟨a, ha⟩)⁻¹ w = (H.ρG ⟨a, ha⟩)⁻¹ (H.ρG ⟨a, ha⟩ w) := by rw [h]
-            _ = w := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl }
+            _ = w := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl }
   have hLLρ : L ≤ Lρ := by
     refine sup_le (fun a ha => ⟨H.xsub.le_N ha, ?_, fun w _ => ?_⟩) ?_
     · rw [(H.ρG_eq_one_iff _).mpr (H.xsub.ρ_eq_one_of_mem (g := ⟨a, H.xsub.le_N ha⟩) ha),
@@ -318,10 +318,10 @@ theorem range_le_omega_of_odd
       _ = x * gN := by rw [hgx', hs'1, mul_one]
   have hgW' : ∀ w ∈ H.xsub.clSub Q, H.ρG gN w = r w := by
     intro w hw
-    rw [hgN, map_mul, map_inv, LinearEquiv.mul_apply, hg₀]
+    rw [hgN, map_mul, map_inv, mul_apply_eq_comp, hg₀]
     have h := hl2ρ (r w) (hrW' w hw)
     calc (H.ρG ⟨l, hlN⟩)⁻¹ (r w) = (H.ρG ⟨l, hlN⟩)⁻¹ (H.ρG ⟨l, hlN⟩ (r w)) := by rw [h]
-      _ = r w := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      _ = r w := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
   have hgQ : (gN : G) ∈ normalizer (Q : Set G) := by
     refine H.xsub.mem_normalizer_of_map_ρ_clSub H.Q_le H.z_mem_Q gN ?_
     apply le_antisymm
@@ -373,7 +373,7 @@ theorem range_le_omega_of_odd
   have hmap : (H.xsub.clSub Q).map ((H.ρG gN : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) =
       (H.xsub.clSub Q).map ((H.ρG ⟨b₀, H.B₀_le_N hb₀⟩ : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) := by
     ext u
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w, hw, by rw [hgb₀ w hw]⟩
@@ -382,7 +382,7 @@ theorem range_le_omega_of_odd
   have hmapr : (H.xsub.clSub Q).map ((H.ρG gN : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) =
       (H.xsub.clSub Q).map ((r : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) := by
     ext u
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
     constructor
     · rintro ⟨w, hw, rfl⟩
       exact ⟨w, hw, by rw [hgW' w hw]⟩
@@ -409,7 +409,7 @@ theorem range_le_omega_of_odd
     have h0 : (H.xsub.clSub Q₀).map ((r : H.xsub.Qt →ₗ[ZMod 2] H.xsub.Qt) - 1) = ⊥ := by
       refine eq_bot_iff.mpr ?_
       rintro _ ⟨w, hw, rfl⟩
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, hrW₀ w hw, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hrW₀ w hw, sub_self]
       exact Submodule.zero_mem _
     rw [h0, finrank_bot, zero_add, hr1] at h
     exact h.symm

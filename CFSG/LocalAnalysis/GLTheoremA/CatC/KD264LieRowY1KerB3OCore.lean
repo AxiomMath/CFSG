@@ -87,7 +87,7 @@ theorem core7 (hs : Setting ρ Q) (hdim : finrank K V = 7)
     cases o with
     | none =>
       have := congrArg (fun f : Module.End K V => f v) (left_mul_avTop (ρ := ρ) g)
-      simpa [Module.End.mul_apply, Qf] using this
+      simpa [mul_apply_eq_comp, Qf] using this
     | some F =>
       by_cases hr : LinearMap.range (Qf ρ (some F)) = ⊥
       · have h0 : Qf ρ (some F) = 0 := LinearMap.range_eq_bot.1 hr
@@ -100,7 +100,7 @@ theorem core7 (hs : Setting ρ Q) (hdim : finrank K V = 7)
         have := congrArg (fun f : Module.End K V => f v)
           (show ρ g * Qf ρ (some F) = Qf ρ (some F) by
             rw [Qf_some_of_mem hmem, mul_sub, left_mul_av hgFg, left_mul_avTop g])
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
   have hS4 : S.card ≤ 3 := by omega
   have hcardS : S.card = 3 := by omega
   obtain ⟨a, b, c, hab, hac, hbc, hSabc⟩ := Finset.card_eq_three.1 hcardS

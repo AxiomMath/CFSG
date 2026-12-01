@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapOverlap
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeGen
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.ChevalleyRelations
 
 public section
 

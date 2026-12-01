@@ -53,7 +53,7 @@ theorem lin_case [Finite W] (ω : W →ₗ[ZMod 2] W) (hcomm : ∀ (g : A5) (w :
   have htop : commutator A5 = ⊤ := commutator_alternatingGroup_eq_top (by simp)
   have hdet : ∀ g, (α₁' g).det = 1 := by
     intro g
-    have hg : g ∈ δ.ker := Abelianization.commutator_subset_ker δ (htop ▸ Subgroup.mem_top g)
+    have hg : g ∈ δ.ker := Group.Abelianization.commutator_le_ker δ (htop ▸ Subgroup.mem_top g)
     have h1 : δ g = 1 := hg
     have h2' := congrArg (fun u : F4ˣ => (u : F4)) h1
     simpa [δ] using h2'
@@ -66,6 +66,7 @@ theorem lin_case [Finite W] (ω : W →ₗ[ZMod 2] W) (hcomm : ∀ (g : A5) (w :
     exact (LinearMap.toMatrix_mulVec_repr b b (tl g) w).symm
   have hinj : Function.Injective α₂ := by
     rw [← MonoidHom.ker_eq_bot_iff]
+    have : IsSimpleGroup A5 := alternatingGroup.isSimpleGroup (by simp)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal α₂.ker with h | h
     · exact h
     · exfalso

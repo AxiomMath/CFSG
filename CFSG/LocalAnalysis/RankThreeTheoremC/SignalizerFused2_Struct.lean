@@ -130,7 +130,7 @@ theorem ReducedStructure3.le_E_of_plane [Finite X] (hrs : ReducedStructure3 p R 
       intro u hu
       have huR : u ∈ (R : Subgroup X) := fusedPCore_le_sylow R (hrs.le_pCore hu)
       have hE : x * u * x⁻¹ * u⁻¹ ∈ E :=
-        E.mul_mem (Subgroup.Normal.conj_mem inferInstance u hu x) (E.inv_mem hu)
+        E.mul_mem ((inferInstance : E.Normal).conj_mem u hu x) (E.inv_mem hu)
       have hV : x * u * x⁻¹ * u⁻¹ ∈ V := by
         have h1 : u * x⁻¹ * u⁻¹ ∈ V := (mem_normalizer_iff.mp (hVn huR) x⁻¹).mp (V.inv_mem hx)
         have := V.mul_mem hx h1

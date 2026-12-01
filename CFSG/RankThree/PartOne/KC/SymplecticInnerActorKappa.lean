@@ -91,7 +91,7 @@ theorem sum_natDegree_erase_le {p : ℕ} (hp : p.Prime) (hsq : Squarefree (minpo
     have h1 := natDegree_le_of_dvd hprod hX0
     rw [natDegree_mul (X_sub_C_ne_zero 1) hg0, natDegree_X_sub_C] at h1
     have h2 : (X ^ p - 1 : K[X]).natDegree = p := by
-      simpa using natDegree_X_pow_sub_C (n := p) (r := (1 : K))
+      simpa using natDegree_X_pow_sub_C (n := p) (a := (1 : K))
     omega
   have hsum : ∑ h ∈ F', h.natDegree = g.natDegree := by
     rw [hg, natDegree_prod _ _ fun h hh =>

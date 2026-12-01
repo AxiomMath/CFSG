@@ -23,7 +23,6 @@ end CFSG.ClassicalInvolution.Q8P.P24
 namespace CFSG.ClassicalInvolution.Q8P.Asc77.S24B
 
 theorem h3_of_leaves (hA : CentralizeH) (hB : TransCentral) : H3 :=
-  haveI : Fact P24.Sup23_2P := ⟨P24.sup23_2P_proved⟩
-  h3_of_transCentral hA hB
+  h3_of_transCentral ⟨P24.sup23_2P_proved⟩ hA hB
 
 end CFSG.ClassicalInvolution.Q8P.Asc77.S24B

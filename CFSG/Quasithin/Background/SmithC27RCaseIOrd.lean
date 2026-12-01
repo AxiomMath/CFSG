@@ -14,12 +14,13 @@ open CFSG.Assembly.LowTwoRank (specialLinearGroupEquivStatedSL)
 private theorem eq_of_two_pow_mul_odd'' {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
     (h : 2 ^ a * u = 2 ^ b * w) : a = b := by
   have hv := congrArg (padicValNat 2) h
+  simp only [Nat.padicValNat_def] at hv
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) (by rintro rfl; exact Nat.not_odd_zero hu),
-    padicValNat.mul (by positivity) (by rintro rfl; exact Nat.not_odd_zero hw),
-    padicValNat.prime_pow, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hu; omega),
-    padicValNat.eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hw; omega)] at hv
+  rw [Nat.multiplicity_mul (by positivity) (by rintro rfl; exact Nat.not_odd_zero hu),
+    Nat.multiplicity_mul (by positivity) (by rintro rfl; exact Nat.not_odd_zero hw),
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hu; omega),
+    multiplicity_eq_zero_of_not_dvd (fun hd => by have := Nat.odd_iff.mp hw; omega)] at hv
   omega
 
 private theorem two_pow_mul_ne {a n k u w c : ℕ} (hu : Odd u) (hw : Odd w) (hc : Odd c)

@@ -75,11 +75,15 @@ theorem rk_eq_of_mem_sylow2Of {Y A : Subgroup (MulAut W)} (hA : A ∈ sylow2Of Y
   have hidx0 : (A.subgroupOf Y).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hm2 : ¬ 2 ∣ m := fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)
   have hm0 : m ≠ 0 := fun h => hm2 (h ▸ dvd_zero 2)
-  have hv := congrArg (padicValNat 2) h1
-  rw [padicValNat.mul hn0 hidx0, padicValNat.mul (by positivity) hm0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hA.2.2, padicValNat.eq_zero_of_not_dvd hm2] at hv
+  have hv : multiplicity 2 (Nat.card A) = a := by
+    have h := congrArg (multiplicity 2) h1
+    rw [Nat.multiplicity_mul hn0 hidx0, Nat.multiplicity_mul (by positivity) hm0,
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hA.2.2,
+      multiplicity_eq_zero_of_not_dvd hm2, add_zero] at h
+    exact h
   unfold rk
-  omega
+  rw [Nat.padicValNat_def]
+  exact hv
 
 theorem exists_noncyclic_offender (hV : ∀ v : W, v ^ 2 = 1) {Y : Subgroup (MulAut W)} {r : ℚ}
     (hH : D217Hyp Y r) {a m : ℕ} (hm : Odd m) (ha : 1 < a) (hcard : Nat.card Y = 2 ^ a * m) :

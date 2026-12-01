@@ -70,7 +70,7 @@ theorem inv_mul_mem_of_mem_Lbar_mul (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL
     (mem_cenU.mpr ⟨mem_sup_right hmemL, fun u hu => ?_⟩)
   rw [hspan] at hu
   refine fix_of_fix_pair ?_ (X.apply_cl_b_of_mem_Lbar_mul hmemL) hu
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hl'a, ← hℓ'a]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, hl'a, ← hℓ'a]
   exact inv_apply_apply_O ℓ' _
 
 theorem mul_self_mem (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lbar g)

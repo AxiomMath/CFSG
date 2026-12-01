@@ -318,7 +318,9 @@ private theorem cycImage_eq_one_of_inf_eq_bot {R : Subgroup (Perm (Fin n))}
   have h2 : π * b * π⁻¹ * b⁻¹ ∈ alternatingGroup τ.cycleFactorsFinset := by
     have : π * b * π⁻¹ * b⁻¹ = π * (b * π⁻¹ * b⁻¹) := by group
     rw [this]
-    exact mul_mem hπ (Subgroup.Normal.conj_mem inferInstance _ (inv_mem hπ) b)
+    exact mul_mem hπ
+      (Subgroup.Normal.conj_mem (H := alternatingGroup τ.cycleFactorsFinset) _
+        (inv_mem hπ) b)
   have h3 := hbot _ h1 h2
   exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h3)
 

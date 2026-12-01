@@ -16,7 +16,7 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 theorem k329_res_map {H H' : Type} [Group H] [Group H'] [Finite H] (f : H →* H')
     (C : Subgroup H) : (K329Res C).map f = K329Res (C.map f) := by
-  have hres : ∀ (G : Type) [Group G] [Finite G], ∃ n, CFSG.perfectResidual G = derivedSeries G n :=
+  have hres : ∀ (G : Type) [Group G] [Finite G], ∃ n, CFSG.perfectResidual G = Subgroup.derivedSeries G n :=
     fun G _ _ => CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_eq_derivedSeries
   have hsurj : Function.Surjective (f.subgroupMap C) := f.subgroupMap_surjective C
   have h : (CFSG.perfectResidual ↥C).map (f.subgroupMap C) =
@@ -25,9 +25,9 @@ theorem k329_res_map {H H' : Type} [Group H] [Group H'] [Finite H] (f : H →* H
     · apply le_iInf
       intro n
       exact (Subgroup.map_mono (iInf_le _ n)).trans
-        (map_derivedSeries_le_derivedSeries (f.subgroupMap C) n)
+        (Subgroup.map_derivedSeries_le_derivedSeries (f.subgroupMap C) n)
     · obtain ⟨n, hn⟩ := hres ↥C
-      have hbound := derivedSeries_le_map_derivedSeries hsurj n
+      have hbound := Subgroup.derivedSeries_le_map_derivedSeries hsurj n
       rw [← hn] at hbound
       exact (iInf_le _ n).trans hbound
   have e : (C.map f).subtype.comp (f.subgroupMap C) = f.comp C.subtype := by
@@ -46,28 +46,28 @@ theorem k329_perfect_le_res {H : Type} [Group H] {C P : Subgroup H} (hPC : P ≤
   have hP' : ⁅P.subgroupOf C, P.subgroupOf C⁆ = P.subgroupOf C := by
     apply Subgroup.map_injective C.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hPC, hP]
-  have key : ∀ n : ℕ, P.subgroupOf C ≤ derivedSeries C n := by
+  have key : ∀ n : ℕ, P.subgroupOf C ≤ Subgroup.derivedSeries C n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P.subgroupOf C = ⁅P.subgroupOf C, P.subgroupOf C⁆ := hP'.symm
-        _ ≤ ⁅derivedSeries C n, derivedSeries C n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries C n, Subgroup.derivedSeries C n⁆ := Subgroup.commutator_mono ih ih
   intro x hx
   refine ⟨⟨x, hPC hx⟩, ?_, rfl⟩
-  show (⟨x, hPC hx⟩ : C) ∈ ⨅ n : ℕ, derivedSeries C n
+  show (⟨x, hPC hx⟩ : C) ∈ ⨅ n : ℕ, Subgroup.derivedSeries C n
   rw [Subgroup.mem_iInf]
   intro n
   exact key n (Subgroup.mem_subgroupOf.2 hx)
 
 theorem k329_res_le_commutator {H : Type} [Group H] (C : Subgroup H) : K329Res C ≤ ⁅C, C⁆ := by
-  have h1 : CFSG.perfectResidual ↥C ≤ derivedSeries ↥C 1 := iInf_le _ 1
-  have h2 : (derivedSeries ↥C 1).map C.subtype = ⁅C, C⁆ := by
-    rw [derivedSeries_one, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
+  have h1 : CFSG.perfectResidual ↥C ≤ Subgroup.derivedSeries ↥C 1 := iInf_le _ 1
+  have h2 : (Subgroup.derivedSeries ↥C 1).map C.subtype = ⁅C, C⁆ := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   calc K329Res C = (CFSG.perfectResidual ↥C).map C.subtype := rfl
-    _ ≤ (derivedSeries ↥C 1).map C.subtype := Subgroup.map_mono h1
+    _ ≤ (Subgroup.derivedSeries ↥C 1).map C.subtype := Subgroup.map_mono h1
     _ = ⁅C, C⁆ := h2
 
 theorem k329_res_perfect {H : Type} [Group H] [Finite H] (C : Subgroup H) :

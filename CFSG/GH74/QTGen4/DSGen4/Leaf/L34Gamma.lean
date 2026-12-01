@@ -90,7 +90,8 @@ theorem gammaSL_uSL (F : Type) [Field F] (a b c : F) :
   simp only [coe_uSL]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [gammaJM, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+    simp only [gammaJM, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+      Fin.sum_univ_three] <;> norm_num
 
 theorem uElt_eq_proj_uSL (F : Type) [Field F] (a b c : F) :
     uElt a b c = proj 3 F (uSL F a b c) := by

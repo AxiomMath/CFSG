@@ -61,11 +61,11 @@ theorem isChevType_one_of_card_two (hK : Nat.card K = 2) {k W : Type*} [Field k]
     exact Subtype.ext (Subgroup.mem_bot.mp h1)
   have hchi : χ 1 = 1 := by
     have h1 : ρ (1 : adjointGroup τ K) y = χ 1 • y := ht.2.2.1 1 (Subgroup.one_mem _)
-    rw [map_one, Module.End.one_apply] at h1
+    rw [map_one, one_apply_eq_self] at h1
     have h2 : (1 : k) • y = χ 1 • y := by rw [one_smul, ← h1]
     exact (smul_left_injective k ht.2.1 h2).symm
   refine ⟨ht.1, ht.2.1, fun h hh => ?_, fun i => ?_⟩
-  · rw [hHone h hh, map_one, Module.End.one_apply, one_smul]
+  · rw [hHone h hh, map_one, one_apply_eq_self, one_smul]
   · have hiff : (∀ t : Kˣ, χ (dC τ K i t) = 1) ↔ True :=
       ⟨fun _ => trivial, fun _ t => by rw [hd i t, hchi]⟩
     rw [ht.2.2.2 i, hiff]

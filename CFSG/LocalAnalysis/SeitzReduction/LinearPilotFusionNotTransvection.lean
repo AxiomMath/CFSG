@@ -53,7 +53,8 @@ theorem not_isInvolutionClass_one_conj (hset : SeitzSetting G L) {n f : ℕ} (hn
     exact (e.symm x).2
   · rintro _ ⟨x, hx, rfl⟩
     have h := mem_centralizer_singleton_iff.1 (perfectCore_le _ hx)
-    rw [mem_centralizer_singleton_iff, ← hφw, ← map_mul, ← map_mul, h]
+    rw [mem_centralizer_singleton_iff, ← hφw]
+    exact h.map φ
 
 theorem not_isInvolutionClass_one_conj_of_inf_eq_zpowers (hset : SeitzSetting G L) {n f : ℕ}
     (hn : 4 ≤ n) {K : Type} [Field K] (hK : Nat.card K = 2 ^ f) (e : L ≃* projectiveSL n K)

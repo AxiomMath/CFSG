@@ -32,105 +32,108 @@ open CertificateChecks.KernelSporSch
 open CFSG.Sporadic.Th (wordG)
 open CFSG.Sporadic.Fi23 (slpG slpG_eq)
 
-@[expose] noncomputable def matHom [LySeed] : J →* Matrix (Fin 111) (Fin 111) (ZMod 5) where
-  toFun := mat
-  map_one' := mat_one
-  map_mul' := mat_mul
+@[expose] noncomputable def matHom (hseed : LySeed) :
+    J hseed →* Matrix (Fin 111) (Fin 111) (ZMod 5) where
+  toFun := mat hseed
+  map_one' := mat_one hseed
+  map_mul' := mat_mul hseed
 
-abbrev Rp [LySeed] (X : ℕ) (g : J) : Prop := LRep matHom X g
+abbrev Rp (hseed : LySeed) (X : ℕ) (g : J hseed) : Prop := LRep (matHom hseed) X g
 
-theorem rp_A [LySeed] : Rp LyBS.A a := ⟨cA, by rw [bigM_A]; rfl⟩
+theorem rp_A (hseed : LySeed) : Rp hseed LyBS.A (a hseed) := ⟨cA, by rw [bigM_A]; rfl⟩
 
-theorem rp_Ai [LySeed] : Rp LyBS.A a⁻¹ := by rw [a_inv]; exact rp_A
+theorem rp_Ai (hseed : LySeed) : Rp hseed LyBS.A (a hseed)⁻¹ := by
+  rw [a_inv hseed]; exact rp_A hseed
 
-theorem rp_B [LySeed] : Rp LyBS.B b := ⟨cB, by rw [bigM_B]; rfl⟩
+theorem rp_B (hseed : LySeed) : Rp hseed LyBS.B (b hseed) := ⟨cB, by rw [bigM_B]; rfl⟩
 
-theorem rp_Bi [LySeed] : Rp LyBS.B4 b⁻¹ := by
-  have e : b⁻¹ = b ^ 4 := by
+theorem rp_Bi (hseed : LySeed) : Rp hseed LyBS.B4 (b hseed)⁻¹ := by
+  have e : (b hseed)⁻¹ = (b hseed) ^ 4 := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ']
-    exact b_pow_five
+    exact b_pow_five hseed
   refine ⟨cB4, ?_⟩
   rw [bigM_B4, e, map_pow]
   rfl
 
-theorem seedL_eq [LySeed] : seedL a b = seedLetter := by
+theorem seedL_eq (hseed : LySeed) : seedL (a hseed) (b hseed) = seedLetter hseed := by
   funext z
   unfold seedL seedLetter
   rfl
 
-theorem vals_facts [LySeed] (ws : List (List ℤ)) :
+theorem vals_facts (hseed : LySeed) (ws : List (List ℤ)) :
     (slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws).length = ws.length ∧ ∀ i < ws.length,
-      Rp ((slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws).getD i
-          (CFSG.KD.LyOm.BC.ONEF, CFSG.KD.LyOm.BC.ONEF)).1 (slpG seedLetter ws.toArray i) ∧
-        Rp ((slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws).getD i
-          (CFSG.KD.LyOm.BC.ONEF, CFSG.KD.LyOm.BC.ONEF)).2 (slpG seedLetter ws.toArray i)⁻¹ := by
-  have h := slpVals_hom hBC one_facts rp_A rp_Ai rp_B rp_Bi ws
-  rw [seedL_eq] at h
+      Rp hseed ((slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws).getD i
+          (CFSG.KD.LyOm.BC.ONEF, CFSG.KD.LyOm.BC.ONEF)).1 (slpG (seedLetter hseed) ws.toArray i) ∧
+        Rp hseed ((slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws).getD i
+          (CFSG.KD.LyOm.BC.ONEF, CFSG.KD.LyOm.BC.ONEF)).2
+          (slpG (seedLetter hseed) ws.toArray i)⁻¹ := by
+  have h := slpVals_hom hBC one_facts (rp_A hseed) (rp_Ai hseed) (rp_B hseed) (rp_Bi hseed) ws
+  rw [seedL_eq hseed] at h
   exact h
 
-theorem eq_of_lanes [LySeed] {X Y : ℕ} {g h : J} (hX : Rp X g) (hY : Rp Y h)
-    (e : Nat.beq X Y = true) : g = h := by
+theorem eq_of_lanes (hseed : LySeed) {X Y : ℕ} {g h : J hseed} (hX : Rp hseed X g)
+    (hY : Rp hseed Y h) (e : Nat.beq X Y = true) : g = h := by
   have e1 := hX.eq
   have e2 := hY.eq
   rw [Nat.eq_of_beq_eq_true e, e2] at e1
-  exact mat_injective e1.symm
+  exact mat_injective hseed e1.symm
 
-theorem ne_of_lanes [LySeed] {X Y : ℕ} {g h : J} (hX : Rp X g) (hY : Rp Y h)
-    (e : notB (Nat.beq X Y) = true) : g ≠ h := by
+theorem ne_of_lanes (hseed : LySeed) {X Y : ℕ} {g h : J hseed} (hX : Rp hseed X g)
+    (hY : Rp hseed Y h) (e : notB (Nat.beq X Y) = true) : g ≠ h := by
   intro hgh
   have hXY : X = Y := lcanon_eq hX.canon hY.canon (by rw [hX.eq, hY.eq, hgh])
   rw [hXY, Nat.beq_refl] at e
   exact absurd e (by decide)
 
-theorem slpG_out [LySeed] (words : Array (List ℤ)) {i : ℕ} (hi : words.size ≤ i) :
-    slpG seedLetter words i = 1 := by
+theorem slpG_out (hseed : LySeed) (words : Array (List ℤ)) {i : ℕ} (hi : words.size ≤ i) :
+    slpG (seedLetter hseed) words i = 1 := by
   rw [slpG_eq, getElem!_neg words i (by omega)]
   rfl
 
-theorem slpLetter_eq [LySeed] (words : Array (List ℤ)) :
-    slpLetter words = relLetter seedLetter (slpG seedLetter words) := by
+theorem slpLetter_eq (hseed : LySeed) (words : Array (List ℤ)) :
+    slpLetter hseed words = relLetter (seedLetter hseed) (slpG (seedLetter hseed) words) := by
   funext z
   unfold slpLetter relLetter
   rfl
 
-theorem relSide_facts [LySeed] (ws : List (List ℤ)) (w : List ℤ) :
-    Rp (relLanes CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4
+theorem relSide_facts (hseed : LySeed) (ws : List (List ℤ)) (w : List ℤ) :
+    Rp hseed (relLanes CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4
         (slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws) w)
-      (wordG (slpLetter ws.toArray) w) := by
-  obtain ⟨hlen, hv⟩ := vals_facts ws
-  have h := relLanes_hom hBC one_facts rp_A rp_Ai rp_B rp_Bi
-    (slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws) (slpG seedLetter ws.toArray)
-    (fun i hi => hv i (by omega)) (fun i hi => slpG_out _ (by simp; omega)) w
-  rw [seedL_eq, ← slpLetter_eq] at h
+      (wordG (slpLetter hseed ws.toArray) w) := by
+  obtain ⟨hlen, hv⟩ := vals_facts hseed ws
+  have h := relLanes_hom hBC one_facts (rp_A hseed) (rp_Ai hseed) (rp_B hseed) (rp_Bi hseed)
+    (slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws) (slpG (seedLetter hseed) ws.toArray)
+    (fun i hi => hv i (by omega)) (fun i hi => slpG_out hseed _ (by simp; omega)) w
+  rw [seedL_eq hseed, ← slpLetter_eq hseed] at h
   exact h
 
-theorem rels_of_check [LySeed] (ws : List (List ℤ)) (rels : List (List ℤ × List ℤ))
+theorem rels_of_check (hseed : LySeed) (ws : List (List ℤ)) (rels : List (List ℤ × List ℤ))
     (h : relsOK CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4
       (slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws) rels = true) :
-    ∀ r ∈ rels, wordG (slpLetter ws.toArray) r.1 = wordG (slpLetter ws.toArray) r.2 := by
+    ∀ r ∈ rels, wordG (slpLetter hseed ws.toArray) r.1 = wordG (slpLetter hseed ws.toArray) r.2 := by
   intro r hr
   have := List.all_eq_true.1 h r hr
-  exact eq_of_lanes (relSide_facts ws r.1) (relSide_facts ws r.2) this
+  exact eq_of_lanes hseed (relSide_facts hseed ws r.1) (relSide_facts hseed ws r.2) this
 
-theorem nes_of_check [LySeed] (ws : List (List ℤ)) (nes : List (List ℤ × List ℤ × ℕ))
+theorem nes_of_check (hseed : LySeed) (ws : List (List ℤ)) (nes : List (List ℤ × List ℤ × ℕ))
     (h : nesOK CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4
       (slpVals CFSG.KD.LyOm.BC LyBS.A LyBS.B LyBS.B4 ws) nes = true) :
-    ∀ r ∈ nes, wordG (slpLetter ws.toArray) r.1 ≠ wordG (slpLetter ws.toArray) r.2.1 := by
+    ∀ r ∈ nes, wordG (slpLetter hseed ws.toArray) r.1 ≠ wordG (slpLetter hseed ws.toArray) r.2.1 := by
   intro r hr
   have := List.all_eq_true.1 h r hr
-  exact ne_of_lanes (relSide_facts ws r.1) (relSide_facts ws r.2.1) this
+  exact ne_of_lanes hseed (relSide_facts hseed ws r.1) (relSide_facts hseed ws r.2.1) this
 
-theorem twFacts [LySeed] : LyTwFacts := by
-  have h := rels_of_check CFSG.Sporadic.Ly.TwoWeights.twWords.toList _ CFSG.KD.LyOm.tw_checks
+theorem twFacts (hseed : LySeed) : LyTwFacts hseed := by
+  have h := rels_of_check hseed CFSG.Sporadic.Ly.TwoWeights.twWords.toList _ CFSG.KD.LyOm.tw_checks
   rw [Array.toArray_toList] at h
   exact h
 
-theorem hhFacts [LySeed] : LyHHFacts := by
+theorem hhFacts (hseed : LySeed) : LyHHFacts hseed := by
   refine ⟨?_, ?_⟩
-  · have h := rels_of_check CFSG.Sporadic.Ly.HH.hhWords.toList _ CFSG.KD.LyOm.hh_rels_checks
+  · have h := rels_of_check hseed CFSG.Sporadic.Ly.HH.hhWords.toList _ CFSG.KD.LyOm.hh_rels_checks
     rw [Array.toArray_toList] at h
     exact h
-  · have h := nes_of_check CFSG.Sporadic.Ly.HH.hhWords.toList _ CFSG.KD.LyOm.hh_nes_checks
+  · have h := nes_of_check hseed CFSG.Sporadic.Ly.HH.hhWords.toList _ CFSG.KD.LyOm.hh_nes_checks
     rw [Array.toArray_toList] at h
     exact h
 
@@ -198,22 +201,23 @@ theorem genExt_mem {G : Type*} [Group G] (s : ℤ → G) :
       · exact hm
       · exact Subgroup.inv_mem _ hm
 
-theorem genExt_eq [LySeed] {i : ℕ} (hi : i ≤ 5) :
-    slpG seedLetter CFSG.KD.LyOm.genExt.toArray i = slpG seedLetter CFSG.Sporadic.Ly.Gen.genWords i :=
+theorem genExt_eq (hseed : LySeed) {i : ℕ} (hi : i ≤ 5) :
+    slpG (seedLetter hseed) CFSG.KD.LyOm.genExt.toArray i =
+      slpG (seedLetter hseed) CFSG.Sporadic.Ly.Gen.genWords i :=
   slpG_congr _ i fun k hk => genExt_prefix k (by omega)
 
-theorem genFacts [LySeed] : LyGenFacts := by
+theorem genFacts (hseed : LySeed) : LyGenFacts hseed := by
   have h := CFSG.KD.LyOm.gen_checks
   unfold CFSG.KD.LyOm.genChecksOf at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hu21, hu7⟩, hu3⟩, hau⟩, haz⟩, hut⟩, hz22⟩, hz2⟩, h8⟩, h9⟩, h10⟩, h11⟩,
     h12⟩ := h
-  obtain ⟨hlen, hv⟩ := vals_facts CFSG.KD.LyOm.genExt
+  obtain ⟨hlen, hv⟩ := vals_facts hseed CFSG.KD.LyOm.genExt
   have hl : CFSG.KD.LyOm.genExt.length = 13 := by
     have := genExt_size
     simpa using this
-  have hrep : ∀ i < 13, Rp (CFSG.KD.LyOm.genVals.getD i (0, 0)).1
-      (slpG seedLetter CFSG.KD.LyOm.genExt.toArray i) := by
+  have hrep : ∀ i < 13, Rp hseed (CFSG.KD.LyOm.genVals.getD i (0, 0)).1
+      (slpG (seedLetter hseed) CFSG.KD.LyOm.genExt.toArray i) := by
     intro i hi
     have e : CFSG.KD.LyOm.genVals.getD i (0, 0) = CFSG.KD.LyOm.genVals.getD i
         (CFSG.KD.LyOm.BC.ONEF, CFSG.KD.LyOm.BC.ONEF) := by
@@ -225,25 +229,25 @@ theorem genFacts [LySeed] : LyGenFacts := by
   have hU := hrep 2 (by norm_num)
   have hZ := hrep 4 (by norm_num)
   have hT := hrep 5 (by norm_num)
-  rw [genExt_eq (by norm_num)] at hU hZ hT
-  have hone := LRep.one (φ := matHom) one_facts
+  rw [genExt_eq hseed (by norm_num)] at hU hZ hT
+  have hone := LRep.one (φ := matHom hseed) one_facts
   have hU7 := fPow_hom hBC one_facts hU 7
-  refine ⟨eq_of_lanes (fPow_hom hBC one_facts hU 21) hone hu21,
-    ne_of_lanes hU7 hone hu7, ne_of_lanes (fPow_hom hBC one_facts hU 3) hone hu3,
-    eq_of_lanes (LRep.mul hBC rp_A hU) (LRep.mul hBC hU rp_A) hau,
-    eq_of_lanes (LRep.mul hBC rp_A hZ) (LRep.mul hBC hZ rp_A) haz,
-    eq_of_lanes (LRep.mul hBC hU7 hT) (LRep.mul hBC hT hU7) hut,
-    eq_of_lanes (fPow_hom hBC one_facts hZ 22) hone hz22,
-    ne_of_lanes (fPow_hom hBC one_facts hZ 2) hone hz2, fun j hj1 hj2 => ?_⟩
+  refine ⟨eq_of_lanes hseed (fPow_hom hBC one_facts hU 21) hone hu21,
+    ne_of_lanes hseed hU7 hone hu7, ne_of_lanes hseed (fPow_hom hBC one_facts hU 3) hone hu3,
+    eq_of_lanes hseed (LRep.mul hBC (rp_A hseed) hU) (LRep.mul hBC hU (rp_A hseed)) hau,
+    eq_of_lanes hseed (LRep.mul hBC (rp_A hseed) hZ) (LRep.mul hBC hZ (rp_A hseed)) haz,
+    eq_of_lanes hseed (LRep.mul hBC hU7 hT) (LRep.mul hBC hT hU7) hut,
+    eq_of_lanes hseed (fPow_hom hBC one_facts hZ 22) hone hz22,
+    ne_of_lanes hseed (fPow_hom hBC one_facts hZ 2) hone hz2, fun j hj1 hj2 => ?_⟩
   have hAF : ∀ i j : ℕ, 8 ≤ i → i < 13 → j = i - 6 →
       Nat.beq (CFSG.KD.LyOm.genVals.getD i (0, 0)).1 (LySv.AF j) = true →
-        CFSG.Sporadic.LySchreier.aStar j ∈ Subgroup.closure {genZ, genT} := by
+        CFSG.Sporadic.LySchreier.aStar hseed j ∈ Subgroup.closure {genZ hseed, genT hseed} := by
     intro i j hi1 hi2 hj hb
-    obtain ⟨c1, e1, -, -⟩ := af_facts (j := j) (by omega)
-    have heq := eq_of_lanes (hrep i hi2) ⟨c1, e1⟩ hb
+    obtain ⟨c1, e1, -, -⟩ := af_facts hseed (j := j) (by omega)
+    have heq := eq_of_lanes hseed (hrep i hi2) ⟨c1, e1⟩ hb
     rw [← heq]
-    have hm := genExt_mem seedLetter i (by omega) hi2
-    rw [genExt_eq (by norm_num), genExt_eq (by norm_num)] at hm
+    have hm := genExt_mem (seedLetter hseed) i (by omega) hi2
+    rw [genExt_eq hseed (by norm_num), genExt_eq hseed (by norm_num)] at hm
     exact hm
   obtain ⟨k, rfl⟩ : ∃ k, j = k + 2 := ⟨j - 2, by omega⟩
   have hk : k < 5 := by omega
@@ -254,7 +258,7 @@ theorem genFacts [LySeed] : LyGenFacts := by
   · exact hAF 11 5 (by norm_num) (by norm_num) (by norm_num) h11
   · exact hAF 12 6 (by norm_num) (by norm_num) (by norm_num) h12
 
-theorem wordFacts [LySeed] : LyWordFacts :=
-  ⟨genFacts, twFacts, hhFacts⟩
+theorem wordFacts (hseed : LySeed) : LyWordFacts hseed :=
+  ⟨genFacts hseed, twFacts hseed, hhFacts hseed⟩
 
 end CertificateChecks.KernelLy.Omega

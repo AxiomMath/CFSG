@@ -46,11 +46,11 @@ theorem ptStab_map_conj {D : Submodule (ZMod 2) S.Qt} {y : S.O}
   constructor
   · intro hx d hd
     have h1 := hx _ (hy' d hd)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h1
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h1
     have h2 := congrArg (y : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     simpa [apply_inv_apply_O] using h2
   · intro hx d hd
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hx _ (hy d hd), inv_apply_apply_O]
 
 end CFSG.LargeExtraspecial.S13

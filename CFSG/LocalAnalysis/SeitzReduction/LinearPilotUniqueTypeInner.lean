@@ -123,15 +123,15 @@ theorem factorization_card_centralizer_toGL {e : ℕ} (he : 1 ≤ e) (hF : Nat.c
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
       · rw [hKd, MonoidHom.mem_ker]
         exact det_toGL S
-      · rw [hC, mem_centralizer_singleton_iff, hB, ← map_mul, ← map_mul,
-          mem_centralizer_singleton_iff.1 hS]
+      · rw [hC, hB, mem_centralizer_singleton_iff]
+        exact (mem_centralizer_singleton_iff.1 hS).map Matrix.SpecialLinearGroup.toGL
     · rintro ⟨hxK, hxC⟩
       have hxK' : Matrix.GeneralLinearGroup.det x = 1 := hxK
       obtain ⟨S, rfl⟩ := exists_toGL_eq hxK'
       refine ⟨S, mem_centralizer_singleton_iff.2 ?_, rfl⟩
       have h := mem_centralizer_singleton_iff.1 hxC
-      rw [hB, ← map_mul, ← map_mul] at h
-      exact Matrix.SpecialLinearGroup.toGL_injective h
+      rw [hB] at h
+      exact Commute.of_map Matrix.SpecialLinearGroup.toGL_injective h
   have hcard1 : Nat.card (Kd ⊓ C : Subgroup (GL (Fin n) F)) =
       Nat.card (centralizer ({A} : Set (Matrix.SpecialLinearGroup (Fin n) F))) := by
     rw [← hmap, card_map_of_injective Matrix.SpecialLinearGroup.toGL_injective]

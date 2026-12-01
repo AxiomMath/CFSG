@@ -164,7 +164,7 @@ theorem ncard_conj_mul_card_inf_centralizer (N : Subgroup G) (g : G) :
   have hstab : MulAction.stabilizer N g = (Subgroup.centralizer {g}).subgroupOf N := by
     ext x
     rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
   have h := (MulAction.stabilizer N g).index_mul_card
   rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h

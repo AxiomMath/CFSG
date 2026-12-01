@@ -191,8 +191,7 @@ theorem isCyclic_and_exists_le_centralizer_of_odd
     intro z hz
     obtain ⟨z', rfl⟩ := hKr hz
     have h := mem_centralizer_singleton_iff.mp (hKx ⟨z', hz, rfl⟩)
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg f (hg (by rw [map_mul, map_mul, h]))
+    exact mem_centralizer_singleton_iff.mpr ((Commute.of_map hg h).map f)
   ·
     have hF := isOddPrimePower_card_galoisField hp2 hq
     set f : PGL2 (GaloisField p k) →* X := L.subtype.comp e.symm.toMonoidHom with hfdef
@@ -211,7 +210,7 @@ theorem isCyclic_and_exists_le_centralizer_of_odd
     intro z hz
     obtain ⟨z', rfl⟩ := hKr hz
     have h := mem_centralizer_singleton_iff.mp (hKy (show z' ∈ K.comap f from hz))
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]
+    exact mem_centralizer_singleton_iff.mpr (h.map f)
   ·
     have hbot := eq_bot_of_le_of_isKleinFour hL4 hKL hK
     obtain ⟨a, ha, ha1, -⟩ := exists_mem_kleinFour_ne hV (one_mem V)

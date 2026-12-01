@@ -14,26 +14,28 @@ open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.Native CFSG.SectionRank
   CFSG.SectionRank.Native CFSG.Blueprint CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
   CFSG.SectionRank.LocalWitness CFSG.Sporadic.He.Native CFSG.Sporadic.Ly.Native
   CFSG.Sporadic.LySchreier.Native
+open Certificates.certificate3085 (lySeed)
 
 private theorem lyEquivJ_val_aux (u : NativeSporadic.Ly) :
-    (((lyEquivJ u : J) : GL (Fin 111) (ZMod 5)) : Matrix (Fin 111) (Fin 111) (ZMod 5)) =
+    (((lyEquivJ lySeed u : J lySeed) : GL (Fin 111) (ZMod 5)) : Matrix (Fin 111) (Fin 111) (ZMod 5)) =
       u.val.val :=
   NativeSporadic.matrixSeedEquiv_val 5 111 (by norm_num) mA mB _ _ u
 
 theorem lyEquivJ_val (u : NativeSporadic.Ly) :
-    (((lyEquivJ u : J) : GL (Fin 111) (ZMod 5)) : Matrix (Fin 111) (Fin 111) (ZMod 5)) =
+    (((lyEquivJ lySeed u : J lySeed) : GL (Fin 111) (ZMod 5)) : Matrix (Fin 111) (Fin 111) (ZMod 5)) =
       u.val.val := lyEquivJ_val_aux u
 
 theorem ly_closure_eq_top
-    {S : Set NativeSporadic.Ly} {z c0 c1 l t : NativeSporadic.Ly} (hz : lyEquivJ z = lyz)
-    (h0 : lyEquivJ c0 = cSeed 0) (h1 : lyEquivJ c1 = cSeed 1)
+    {S : Set NativeSporadic.Ly} {z c0 c1 l t : NativeSporadic.Ly} (hz : lyEquivJ lySeed z = lyz lySeed)
+    (h0 : lyEquivJ lySeed c0 = cSeed lySeed 0)
+    (h1 : lyEquivJ lySeed c1 = cSeed lySeed 1)
     (hc0 : c0 ∈ Subgroup.closure S) (hc1 : c1 ∈ Subgroup.closure S)
     (hl : l ∈ Subgroup.closure S) (hlt : l * z * l⁻¹ = t) (ht2 : t * t = 1) (htz : t ≠ z)
     (hcomm : t * z = z * t) : Subgroup.closure S = ⊤ := by
   have hz1 : z ≠ 1 := by
     intro h
-    have h' : lyz = 1 := by rw [← hz, h, map_one]
-    have : orderOf lyz = 2 := orderOf_a
+    have h' : lyz lySeed = 1 := by rw [← hz, h, map_one]
+    have : orderOf (lyz lySeed) = 2 := orderOf_a
     rw [h', orderOf_one] at this
     exact absurd this (by norm_num)
   have ht1 : t ≠ 1 := by
@@ -42,29 +44,31 @@ theorem ly_closure_eq_top
     calc z = l⁻¹ * (l * z * l⁻¹) * l := by group
       _ = l⁻¹ * 1 * l := by rw [hlt, h]
       _ = 1 := by group
-  set L : Subgroup J := (Subgroup.closure S).map (lyEquivJ : NativeSporadic.Ly →* J) with hL
-  have hCL : lyC ≤ L := by
+  set L : Subgroup (J lySeed) :=
+    (Subgroup.closure S).map (lyEquivJ lySeed : NativeSporadic.Ly →* J lySeed) with hL
+  have hCL : lyC lySeed ≤ L := by
     rw [lyC, Subgroup.closure_le]
     rintro _ (rfl | rfl)
     · exact ⟨c0, hc0, h0⟩
     · exact ⟨c1, hc1, h1⟩
-  have htC : lyEquivJ t ∈ lyC := by
-    rw [lyC_eq_centralizer, Subgroup.mem_centralizer_singleton_iff, ← hz]
+  have htC : lyEquivJ lySeed t ∈ lyC lySeed := by
+    rw [lyC_eq_centralizer, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hz]
     rw [← map_mul, ← map_mul, hcomm]
-  have ht2' : orderOf (lyEquivJ t) = 2 := by
+  have ht2' : orderOf (lyEquivJ lySeed t) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [sq, ← map_mul, ht2, map_one]
     · intro h
-      exact ht1 (lyEquivJ.injective (by rw [h, map_one]))
-  have hne' : lyEquivJ t ≠ lyz := by
+      exact ht1 ((lyEquivJ lySeed).injective (by rw [h, map_one]))
+  have hne' : lyEquivJ lySeed t ≠ lyz lySeed := by
     rw [← hz]
-    exact fun h => htz (lyEquivJ.injective h)
-  have hlz : lyEquivJ l * lyz * (lyEquivJ l)⁻¹ = lyEquivJ t := by
+    exact fun h => htz ((lyEquivJ lySeed).injective h)
+  have hlz : lyEquivJ lySeed l * lyz lySeed * (lyEquivJ lySeed l)⁻¹ = lyEquivJ lySeed t := by
     rw [← hz, ← map_inv, ← map_mul, ← map_mul, hlt]
-  have htop := eq_top_of_conj_invol hCL (l := lyEquivJ l) (t := lyEquivJ t)
+  have htop := eq_top_of_conj_invol hCL (l := lyEquivJ lySeed l) (t := lyEquivJ lySeed t)
     ⟨l, hl, rfl⟩ htC ht2' hne' hlz
-  have : Subgroup.comap (lyEquivJ : NativeSporadic.Ly →* J) L = Subgroup.closure S :=
-    Subgroup.comap_map_eq_self_of_injective lyEquivJ.injective _
+  have : Subgroup.comap (lyEquivJ lySeed : NativeSporadic.Ly →* J lySeed) L =
+      Subgroup.closure S :=
+    Subgroup.comap_map_eq_self_of_injective (lyEquivJ lySeed).injective _
   rw [← this, htop, Subgroup.comap_top]
 
 section Ident
@@ -73,10 +77,10 @@ variable {C : MCert}
   (hC : mcertCheck (opsP 5 111) NativeSporadic.LySeed1 NativeSporadic.LySeed2 C = true)
 
 theorem ly_ident_of_rep {r e : ℕ} (hf : MFact.ord r e ∈ C.facts)
-    {X : Array (Array ℕ)} {g : J} (hX : toMat 5 111 X = mat g)
+    {X : Array (Array ℕ)} {g : J lySeed} (hX : toMat 5 111 X = mat lySeed g)
     (hr : (opsP 5 111).eq (certRegs (opsP 5 111) NativeSporadic.LySeed1
       NativeSporadic.LySeed2 C)[r]! X = true) :
-    lyEquivJ (regUnit (specP 5 111) hC r) = g := by
+    lyEquivJ lySeed (regUnit (specP 5 111) hC r) = g := by
   have hreg := (reg_pow (specP 5 111) hC hf).1
   have h2 : valHom (certMonoid 5 111 NativeSporadic.LySeed1 NativeSporadic.LySeed2)
       (regUnit (specP 5 111) hC r) = (specP 5 111).toMat
@@ -95,7 +99,7 @@ theorem ly_ident_seeds (h0 : MFact.ord 0 2 ∈ C.facts)
       NativeSporadic.LySeed2 C)[0]! ((opsP 5 111).decode NativeSporadic.LySeed1) = true)
     (hB : (opsP 5 111).eq (certRegs (opsP 5 111) NativeSporadic.LySeed1
       NativeSporadic.LySeed2 C)[1]! ((opsP 5 111).decode NativeSporadic.LySeed2) = true) :
-    lyEquivJ (regUnit (specP 5 111) hC 0) = lyz ∧ lyEquivJ (regUnit (specP 5 111) hC 1) = b :=
+    lyEquivJ lySeed (regUnit (specP 5 111) hC 0) = lyz lySeed ∧ lyEquivJ lySeed (regUnit (specP 5 111) hC 1) = b lySeed :=
   ⟨ly_ident_of_rep hC h0 ((specP 5 111).toMat_decode _) hA,
    ly_ident_of_rep hC h1 ((specP 5 111).toMat_decode _) hB⟩
 
@@ -104,8 +108,8 @@ theorem ly_ident_c {r e : ℕ} (hf : MFact.ord r e ∈ C.facts)
     (hr : (opsP 5 111).eq (certRegs (opsP 5 111) NativeSporadic.LySeed1
       NativeSporadic.LySeed2 C)[r]!
       (evalWordM seedM (seedMInv (powM 5 111 matB 4)) (seedWord j)) = true) :
-    lyEquivJ (regUnit (specP 5 111) hC r) = cSeed j :=
-  ly_ident_of_rep hC hf (repM_cSeed j) hr
+    lyEquivJ lySeed (regUnit (specP 5 111) hC r) = cSeed lySeed j :=
+  ly_ident_of_rep hC hf (repM_cSeed lySeed j) hr
 
 end Ident
 

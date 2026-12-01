@@ -340,7 +340,7 @@ theorem threeCycle_mem_altSupportedOn {F : Finset α} {x y z : α} (hx : x ∈ F
   refine ⟨(isThreeCycle_swap_mul_swap_same hxy hxz hyz).mem_alternatingGroup, ?_⟩
   intro w hw
   have h := Perm.support_mul_le (swap x y) (swap x z) hw
-  rw [Finset.sup_eq_union, Finset.mem_union, support_swap hxy, support_swap hxz] at h
+  rw [Finset.mem_union, support_swap hxy, support_swap hxz] at h
   simp only [Finset.mem_insert, Finset.mem_singleton] at h
   rcases h with (rfl | rfl) | (rfl | rfl) <;> assumption
 

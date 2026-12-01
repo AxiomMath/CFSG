@@ -63,7 +63,7 @@ theorem card_le_of_minimal [Finite W] (θ : Module.End (ZMod 2) W) {n : ℕ} (hn
       rw [Submodule.mem_comap]
       refine Submodule.mem_map.2 ⟨θS x, ?_, rfl⟩
       rw [LinearMap.mem_ker] at hx ⊢
-      rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply, hx, map_zero]
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp, hx, map_zero]
     rcases hmin T hT (Submodule.map_subtype_le _ _) with h | h
     · rw [← LinearMap.ker_eq_bot, eq_bot_iff]
       intro x hx
@@ -95,7 +95,7 @@ theorem card_le_of_minimal [Finite W] (θ : Module.End (ZMod 2) W) {n : ℕ} (hn
         rw [RingHom.mem_ker]
         ext x
         have := LinearMap.congr_fun hfg x
-        rw [Module.End.mul_apply, LinearMap.zero_apply] at this
+        rw [mul_apply_eq_comp, LinearMap.zero_apply] at this
         have h0 := hinj f (by rwa [← hφapp]) (this.trans (map_zero (aeval θS f)).symm)
         rw [h0]
         rfl
@@ -130,7 +130,7 @@ theorem card_le_of_minimal [Finite W] (θ : Module.End (ZMod 2) W) {n : ℕ} (hn
     obtain ⟨_, ⟨f, rfl⟩, rfl⟩ := Submodule.mem_map.1 hy
     rw [Submodule.mem_comap]
     refine Submodule.mem_map.2 ⟨ev (X * f), LinearMap.mem_range_self _ _, ?_⟩
-    rw [hev, map_mul, aeval_X, Module.End.mul_apply]
+    rw [hev, map_mul, aeval_X, mul_apply_eq_comp]
     rfl
   have hs₀T : s₀ ∈ T := Submodule.mem_map.2 ⟨ev 1, LinearMap.mem_range_self _ _, by simp [hev]⟩
   have hTS : T = S := (hmin T hTinv (Submodule.map_subtype_le _ _)).resolve_left fun h => by
@@ -294,7 +294,7 @@ theorem toZModLinearMap_pow_eq (θ : N →* N) {n : ℕ} (hθ : ∀ x, θ^[2 ^ n
     | zero => intro x; rfl
     | succ k ih => intro x; rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']; rfl
   ext x
-  rw [Module.End.pow_apply, hit, hθ]
+  rw [pow_apply_eq_iterate, hit, hθ]
   rfl
 
 end Module

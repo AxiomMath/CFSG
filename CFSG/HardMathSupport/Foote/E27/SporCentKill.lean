@@ -26,8 +26,9 @@ theorem card_centralizer_map_equiv {G H : Type*} [Group G] [Group H] (φ : G ≃
     Nat.card (centralizer ({φ x} : Set H)) = Nat.card (centralizer ({x} : Set G)) := by
   refine Nat.card_congr (φ.symm.toEquiv.subtypeEquiv fun y => ?_)
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  show _ ↔ φ.symm y * x = x * φ.symm y
+  show Commute y (φ x) ↔ φ.symm y * x = x * φ.symm y
   rw [← φ.injective.eq_iff, map_mul, map_mul, MulEquiv.apply_symm_apply]
+  exact Iff.rfl
 
 section Kill
 

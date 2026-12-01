@@ -52,7 +52,7 @@ private theorem coord_simple_pow {k : ℕ} (a b : Fin k) :
   have h := (coxeterMatrix (isFiniteType_cartanD k)).toCoxeterSystem.simple_mul_simple_pow a b
   have hM : (coxeterMatrix (isFiniteType_cartanD k)) a b =
       TauCeti.coxeterOrder (cartanD k a b * cartanD k b a) := by
-    simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+    simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   have hsym : cartanD k b a = cartanD k a b := by
     rw [cartanD_eq]
     exact (CartanMatrix.D_isSymm k).apply a b

@@ -138,7 +138,7 @@ theorem exists_fixW_ne {F : Type} [Field F] [Fintype F] [CharP F 2]
         simpa using hwB 1 (by norm_num)
       · rw [uElt_zero]; simp
       · intro a b ha hb hpa hpb
-        rw [uElt_add, map_mul ρ, Module.End.mul_apply, hpb, hpa]
+        rw [uElt_add, map_mul ρ, mul_apply_eq_comp, hpb, hpa]
       · intro a ha hpa
         rw [CharTwo.neg_eq]
         exact hpa
@@ -385,9 +385,9 @@ private lemma natCard_fixV {F : Type} [Field F] [Fintype F] [CharP F 2]
         rw [B45L2.repOf_theta, B42L2.toAdd_binPsi]
         exact hv'
       rwa [hx1] at h2
-    rw [← Module.End.mul_apply, ← map_mul (B45L2.repOf θ φ),
+    rw [← mul_apply_eq_comp, ← map_mul (B45L2.repOf θ φ),
       show uElt t * x⁻¹ = x⁻¹ * (x * uElt t * x⁻¹) by group,
-      map_mul (B45L2.repOf θ φ), Module.End.mul_apply, h1]
+      map_mul (B45L2.repOf θ φ), mul_apply_eq_comp, h1]
   · obtain ⟨s, hs, rfl⟩ := ha
     have hs' : Multiplicative.toAdd s ∈ C := (Multiplicative.mem_toSubgroup C s).mp hs
     have hx1 : φ (innerPsiL φ x s) = x * uElt (Multiplicative.toAdd s) * x⁻¹ := by
@@ -403,15 +403,15 @@ private lemma natCard_fixV {F : Type} [Field F] [Fintype F] [CharP F 2]
       apply θ.injective
       apply Multiplicative.toAdd.injective
       rw [← B42L2.toAdd_binPsi, ← B45L2.repOf_theta (θL := φ), hx1, hv]
-      rw [← Module.End.mul_apply, ← map_mul (B45L2.repOf θ φ),
+      rw [← mul_apply_eq_comp, ← map_mul (B45L2.repOf θ φ),
         show (x * uElt (Multiplicative.toAdd s) * x⁻¹) * x =
           x * uElt (Multiplicative.toAdd s) by group,
-        map_mul (B45L2.repOf θ φ), Module.End.mul_apply, w.2 (Multiplicative.toAdd s) hs']
+        map_mul (B45L2.repOf θ φ), mul_apply_eq_comp, w.2 (Multiplicative.toAdd s) hs']
     exact h1
   · apply Subtype.ext
     apply θ.injective
-    rw [MulEquiv.apply_symm_apply, ← Module.End.mul_apply, ← map_mul (B45L2.repOf θ φ),
-      mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [MulEquiv.apply_symm_apply, ← mul_apply_eq_comp, ← map_mul (B45L2.repOf θ φ),
+      mul_inv_cancel, map_one, one_apply_eq_self]
     rfl
   · apply Subtype.ext
     show (B45L2.repOf θ φ) x⁻¹
@@ -419,8 +419,8 @@ private lemma natCard_fixV {F : Type} [Field F] [Fintype F] [CharP F 2]
       w.1
     rw [MulEquiv.apply_symm_apply]
     change (B45L2.repOf θ φ) x⁻¹ ((B45L2.repOf θ φ) x w.1) = w.1
-    rw [← Module.End.mul_apply, ← map_mul (B45L2.repOf θ φ), inv_mul_cancel, map_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul (B45L2.repOf θ φ), inv_mul_cancel, map_one,
+      one_apply_eq_self]
 
 theorem not_mem_aSet_three_of_le {F : Type} [Field F] [Fintype F] [CharP F 2]
     (hF : Fintype.card F = 2 ^ 6) {I : Type} [CommGroup I] [Finite I] (_hI : ∀ w : I, w ^ 2 = 1)
@@ -508,7 +508,7 @@ theorem not_mem_aSet_three_of_le {F : Type} [Field F] [Fintype F] [CharP F 2]
       exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h
     have hm : E3.mQuot A ⊥ < 3 := by
       show padicValNat 2 ((⊥ : Subgroup (MulAut I)).relIndex A) < 3
-      rw [Subgroup.relIndex_bot_left, hk, padicValNat.prime_pow]
+      rw [Subgroup.relIndex_bot_left, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
     exact hfixA_ne (by rw [← hAfix ⊥ bot_le hm]; exact hfixbot)
   · have hk3 : 3 ≤ k := by
@@ -547,7 +547,7 @@ theorem not_mem_aSet_three_of_le {F : Type} [Field F] [Fintype F] [CharP F 2]
         rw [show (4 : ℕ) = 2 ^ 2 by norm_num] at h
         exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h
       show padicValNat 2 (B.relIndex A) < 3
-      rw [hje, padicValNat.prime_pow]
+      rw [hje, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
     have hBcount : Nat.card (fixV B) =
         Nat.card {w : W // ∀ t ∈ B₀, B45L2.repOf θ φ (uElt t) w = w} := by

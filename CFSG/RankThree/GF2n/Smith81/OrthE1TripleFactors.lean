@@ -223,12 +223,12 @@ theorem ct3_comm_form (g : T3E K) (hr : ∀ h ∈ rowG, g * h = h * g)
       g (tensor3Act1 (A : Matrix (Fin 2) (Fin 2) K) T) =
         tensor3Act1 (A : Matrix (Fin 2) (Fin 2) K) (g T) := fun A T => by
     have h := LinearEquiv.congr_fun (hr (act1E A) ⟨A, rfl⟩) T
-    simpa [LinearEquiv.mul_apply, act1E_apply] using h
+    simpa [mul_apply_eq_comp, act1E_apply] using h
   have h2 : ∀ (A : Matrix.SpecialLinearGroup (Fin 2) K) (T : Tensor3 K),
       g (tensor3Act2 (A : Matrix (Fin 2) (Fin 2) K) T) =
         tensor3Act2 (A : Matrix (Fin 2) (Fin 2) K) (g T) := fun A T => by
     have h := LinearEquiv.congr_fun (hc (act2E A) ⟨A, rfl⟩) T
-    simpa [LinearEquiv.mul_apply, act2E_apply] using h
+    simpa [mul_apply_eq_comp, act2E_apply] using h
   have e1 := ct3_comm_single (act := tensor3Act1) ct3_act1_add tensor3Act1_mul tensor3Act1_one
     g h1
   have e2 := ct3_comm_single (act := tensor3Act2) ct3_act2_add tensor3Act2_mul tensor3Act2_one

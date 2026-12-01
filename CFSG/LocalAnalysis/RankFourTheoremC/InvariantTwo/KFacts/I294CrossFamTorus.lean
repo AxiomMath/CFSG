@@ -74,23 +74,23 @@ theorem isMulCommutative_of_isPGroup_GL (hp2 : Odd p) (hpK : ¬ p ∣ Nat.card K
   have hcardG : Nat.card (Module.End K V)ˣ = Nat.card (GL (Fin n) K) :=
     Nat.card_congr (Units.mapEquiv (LinearMap.toMatrixAlgEquiv
       (Module.finBasis K V)).toMulEquiv).toEquiv
-  have hvG : padicValNat p (Nat.card (Module.End K V)ˣ) =
-      a * padicValNat p (Nat.card K ^ e - 1) := by
+  have hvG : multiplicity p (Nat.card (Module.End K V)ˣ) =
+      a * multiplicity p (Nat.card K ^ e - 1) := by
     rw [hcardG]
-    exact padicValNat_card_GL hp2 hpK he hpe hne
+    simpa only [Nat.padicValNat_def] using padicValNat_card_GL hp2 hpK he hpe hne
   have hq1 : 1 < Nat.card K := Finite.one_lt_card
   have hqe : 1 < Nat.card K ^ e := Nat.one_lt_pow he.ne' hq1
-  have hvT : padicValNat p (Nat.card T) = a * padicValNat p (Nat.card K ^ e - 1) := by
-    rw [hcardT, padicValNat.mul (pow_ne_zero _ (Nat.sub_ne_zero_of_lt hqe))
-      (pow_ne_zero _ (Nat.sub_ne_zero_of_lt hq1)), padicValNat.pow, padicValNat.pow]
+  have hvT : multiplicity p (Nat.card T) = a * multiplicity p (Nat.card K ^ e - 1) := by
+    rw [hcardT, Nat.multiplicity_mul (pow_ne_zero _ (Nat.sub_ne_zero_of_lt hqe))
+      (pow_ne_zero _ (Nat.sub_ne_zero_of_lt hq1)), Nat.multiplicity_pow, Nat.multiplicity_pow]
     rcases Nat.eq_zero_or_pos b with hb0 | hb0
     · simp [hb0]
     · have hbe : b < e := Nat.mod_lt n he
       have he1 : ¬ e ∣ 1 := fun h => by
         have := Nat.le_of_dvd one_pos h
         omega
-      have : padicValNat p (Nat.card K - 1) = 0 := by
-        apply padicValNat.eq_zero_of_not_dvd
+      have : multiplicity p (Nat.card K - 1) = 0 := by
+        apply multiplicity_eq_zero_of_not_dvd
         intro h
         apply he1
         exact (hpe 1).1 (by simpa using h)
@@ -99,10 +99,10 @@ theorem isMulCommutative_of_isPGroup_GL (hp2 : Odd p) (hpK : ¬ p ∣ Nat.card K
     have hmul : Nat.card T * T.index = Nat.card (Module.End K V)ˣ := T.card_mul_index
     have hT0 : Nat.card T ≠ 0 := Nat.card_pos.ne'
     have hI0 : T.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    have := congrArg (padicValNat p) hmul
-    rw [padicValNat.mul hT0 hI0, hvG, hvT] at this
+    have := congrArg (multiplicity p) hmul
+    rw [Nat.multiplicity_mul hT0 hI0, hvG, hvT] at this
     intro hd
-    have h1 := (dvd_iff_padicValNat_ne_zero hI0).1 hd
+    have h1 := (dvd_iff_multiplicity_ne_zero hI0).1 hd
     omega
   exact CFSG.SignalizerFunctorTheorem.McBride.UnitaryO.isMulCommutative_of_isPGroup_of_not_dvd_index
     T hidx hP

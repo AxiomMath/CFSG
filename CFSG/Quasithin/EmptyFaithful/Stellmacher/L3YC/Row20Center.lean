@@ -66,7 +66,7 @@ theorem ru_pCore_lt
   · exact absurd rfl hj0
   all_goals
     simp only [ruMems, List.mem_cons, List.not_mem_nil, or_false] at hm
-    rcases hm with rfl | rfl | rfl | rfl | rfl <;> simp at hc h1 ⊢; all_goals omega
+    rcases hm with rfl | rfl | rfl | rfl | rfl <;> simp at hc h1 ⊢; omega
 
 theorem ru_center_trivial_J
     {B : Subgroup (J ruData)} (hSB : ruCtx.S ≤ B) (hB : Nat.card B = 2 ^ 14 * 21) {z : J ruData}

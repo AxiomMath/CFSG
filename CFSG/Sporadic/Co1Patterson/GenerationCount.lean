@@ -90,12 +90,11 @@ theorem map_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (x : H) :
   constructor
   · rintro ⟨g, hg, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨g.2, mem_centralizer_singleton_iff.mpr ?_⟩
-    have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hg)
-    simpa using this
+    simpa using (mem_centralizer_singleton_iff.mp hg).map H.subtype
   · intro hg
     obtain ⟨hgH, hgC⟩ := Subgroup.mem_inf.mp hg
     refine ⟨⟨g, hgH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    simpa using mem_centralizer_singleton_iff.mp hgC
+    simpa using (mem_centralizer_singleton_iff.mp hgC).eq
 
 section Classes
 

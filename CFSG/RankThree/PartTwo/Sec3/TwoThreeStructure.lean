@@ -169,7 +169,7 @@ theorem mem_of_forall_commute_mod
     have h := htB b hb
     have : (b * t)⁻¹ * (t * b) = (t⁻¹ * b⁻¹) * (t * b * t⁻¹ * b⁻¹) * (t⁻¹ * b⁻¹)⁻¹ := by group
     rw [this]
-    exact Subgroup.Normal.conj_mem inferInstance _ h _
+    exact Subgroup.Normal.conj_mem _ h _
   obtain ⟨b, hb, hbt⟩ := Subgroup.mem_map.mp (hC htC)
   have h3 : (QuotientGroup.mk' Q t) ^ 3 = 1 := by
     rw [← hbt, ← map_pow, hB3 b hb, map_one]

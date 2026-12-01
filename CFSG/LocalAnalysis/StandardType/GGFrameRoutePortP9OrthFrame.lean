@@ -62,28 +62,28 @@ private theorem p9Frame_prod_add (hp : p.Prime) (hF : IsPlaneFrame Q p U e Bb)
 private theorem p9Frame_pow_apply_of_perp (hF : IsPlaneFrame Q p U e Bb) (i : Fin k) (n : ℕ)
     {x : V} (hx : x ∈ polarPerp Q (U i)) : ((e i : V ≃ₗ[K] V) ^ n) x = x := by
   induction n with
-  | zero => rw [pow_zero, LinearEquiv.coe_one, id_eq]
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hF.apply_of_perp i x hx, ih]
+  | zero => rw [pow_zero, FunLike.coe_one_eq_id, id_eq]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hF.apply_of_perp i x hx, ih]
 
 private theorem p9Frame_pow_mem (hF : IsPlaneFrame Q p U e Bb) (j : Fin k) (n : ℕ) {x : V}
     (hx : x ∈ U j) : ((e j : V ≃ₗ[K] V) ^ n) x ∈ U j := by
   induction n with
   | zero =>
-    rw [pow_zero, LinearEquiv.coe_one, id_eq]
+    rw [pow_zero, FunLike.coe_one_eq_id, id_eq]
     exact hx
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hF.maps_to j _ ih
 
 private theorem p9Frame_prod_apply_of_mem (hF : IsPlaneFrame Q p U e Bb)
     (hc : ∀ i j, Commute (e i : V ≃ₗ[K] V) (e j : V ≃ₗ[K] V)) (s : Fin k → ZMod p) (j : Fin k)
     {x : V} (hx : x ∈ U j) : p9Frame_prod e hc s x = ((e j : V ≃ₗ[K] V) ^ (s j).val) x := by
   unfold p9Frame_prod
-  rw [← Finset.noncommProd_erase_mul _ (Finset.mem_univ j), LinearEquiv.mul_apply]
+  rw [← Finset.noncommProd_erase_mul _ (Finset.mem_univ j), mul_apply_eq_comp]
   refine Finset.noncommProd_induction _ _ _ (fun g : V ≃ₗ[K] V => ∀ y ∈ U j, g y = y)
     (fun a b ha hb y hy => ?_) (fun _ _ => rfl) (fun i hi y hy => ?_) _
     (p9Frame_pow_mem hF j _ hx)
-  · rw [LinearEquiv.mul_apply, hb y hy, ha y hy]
+  · rw [mul_apply_eq_comp, hb y hy, ha y hy]
   · exact p9Frame_pow_apply_of_perp hF i _ (mem_polarPerp_iff.2 fun z hz =>
       hF.perp i j (Finset.ne_of_mem_erase hi) z hz y hy)
 
@@ -93,9 +93,9 @@ private theorem p9Frame_prod_apply_of_perp (hF : IsPlaneFrame Q p U e Bb)
   unfold p9Frame_prod
   refine Finset.noncommProd_induction _ _ _ (fun g : V ≃ₗ[K] V => g v = v)
     (fun a b (ha : a v = v) (hb : b v = v) => ?_) rfl (fun j _ => ?_)
-  · rw [LinearEquiv.mul_apply, hb, ha]
+  · rw [mul_apply_eq_comp, hb, ha]
   · by_cases hs : s j = 0
-    · rw [hs, ZMod.val_zero, pow_zero, LinearEquiv.coe_one, id_eq]
+    · rw [hs, ZMod.val_zero, pow_zero, FunLike.coe_one_eq_id, id_eq]
     · exact p9Frame_pow_apply_of_perp hF j _ (hv j hs)
 
 private noncomputable def p9Frame_iota (hp : p.Prime) (hF : IsPlaneFrame Q p U e Bb)
@@ -206,7 +206,7 @@ private theorem p9Frame_mem_polarPerp (hp : p.Prime) (hF : IsPlaneFrame Q p U e 
       Finset.noncommProd_commute _ _ _ _ fun i _ => (hc j i).pow_right _
     have hb' := hb
     rw [← hF.fixedSpace_eq_polarPerp j, mem_fixedSpace] at hb' ⊢
-    rw [← LinearEquiv.mul_apply, hcomm.eq, LinearEquiv.mul_apply, hb']
+    rw [← mul_apply_eq_comp, hcomm.eq, mul_apply_eq_comp, hb']
   have hab : p9Frame_prod e hc s a - a = b - p9Frame_prod e hc s b := by
     rw [sub_eq_sub_iff_add_eq_add, ← map_add, hv, add_comm]
   have h0 : p9Frame_prod e hc s a - a = 0 :=
@@ -248,7 +248,7 @@ theorem exists_frame_of_isPlaneFrame {Q : QuadraticForm K V} {p : ℕ} (hp : p.P
               exact p9Frame_pow_mem hF j _ hu
             triv := fun s j hs u hu => by
               rw [p9Frame_iota_apply, p9Frame_prod_apply_of_mem hF hc _ j hu, hs, ZMod.val_zero,
-                pow_zero, LinearEquiv.coe_one, id_eq]
+                pow_zero, FunLike.coe_one_eq_id, id_eq]
             fpf := fun s j hs u hu h => p9Frame_prod_eq_zero hp hF hc _ j hs hu h
             fix := fun s v => ⟨fun h j hs u hu =>
                 mem_polarPerp_iff.1 (p9Frame_mem_polarPerp hp hF hc _ h j hs) u hu,

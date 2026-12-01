@@ -167,7 +167,9 @@ theorem s5c_spec :
       rw [SetLike.mem_coe, Subgroup.mem_comap, hψ i hi]
       exact hxC i hi
     exact this (mem_top σ)
-  have hx5 : x₂ ^ 5 = 1 := linesOK_pow_line hs100Five_lines_ok 2
+  have hx5 : x₂ ^ 5 = 1 := by
+    rw [hx₂]
+    exact linesOK_pow_line hs100Five_lines_ok 2
   let Φ : Multiplicative (ZMod 5) × Equiv.Perm (Fin 5) →* Equiv.Perm (Fin 100) :=
     MonoidHom.noncommCoprod (powFiveHom x₂ hx5) ψ
       (fun a σ => Commute.pow_left (show Commute x₂ (ψ σ) from (hcomm σ).symm) _)

@@ -32,7 +32,7 @@ theorem restrict_pow_apply {f : Module.End K V} {W : Submodule K V} (hfW : ∀ w
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp]
     simp [LinearMap.restrict_apply, ih]
 
 theorem mapQ_pow_apply {f : Module.End K V} {W : Submodule K V} (hle : W ≤ W.comap f) (n : ℕ)
@@ -41,7 +41,7 @@ theorem mapQ_pow_apply {f : Module.End K V} {W : Submodule K V} (hle : W ≤ W.c
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]
     simp [Submodule.mapQ_apply]
 
 theorem sq_of_nilpotent [Module.Finite K V] {f : Module.End K V} (hf : IsNilpotent f)

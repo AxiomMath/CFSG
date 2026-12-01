@@ -98,8 +98,9 @@ theorem card_le_three_mul_card_ker {Q A K : Type} [Group Q] [Group A] [Finite A]
   have hcen : ∀ a, ψ (g.codRestrict L hgL a) ∈
       centralizer ({ψ ⟨ζ, hζL⟩} : Set (GorensteinWalter.PSL2 K)) := by
     intro a
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg ψ (Subtype.ext (hgζ a))
+    exact mem_centralizer_singleton_iff.mpr
+      (Commute.map (show Commute (g.codRestrict L hgL a) (⟨ζ, hζL⟩ : L) from
+        Subtype.ext (hgζ a)) ψ)
   let φ : A →* DihedralGroup m :=
     δ.toMonoidHom.comp ((ψ.toMonoidHom.comp (g.codRestrict L hgL)).codRestrict _ hcen)
   have hφ : ∀ a, φ a = 1 ↔ g a = 1 := by

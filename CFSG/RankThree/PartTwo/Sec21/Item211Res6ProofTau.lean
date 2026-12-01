@@ -56,13 +56,13 @@ theorem mOne_jZero : (mOne : Matrix (Fin 3) (Fin 3) K) * jZero * mOneᵀ = jZero
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [mOne, jZero, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals norm_num
+  norm_num
 
 theorem mTwo_jZero : (mTwo : Matrix (Fin 3) (Fin 3) K) * jZero * mTwoᵀ = jZero := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [mTwo, jZero, Matrix.mul_apply, Fin.sum_univ_three]
-  all_goals norm_num
+  norm_num
 
 theorem not_common_eigenvector (hK2 : (2 : K) ≠ 0) {w : Fin 3 → K} (hw : w ≠ 0) {l m : K}
     (h1 : (mOne : Matrix (Fin 3) (Fin 3) K) *ᵥ w = l • w)

@@ -178,7 +178,7 @@ theorem eq_one_of_mem_normalizer_sylow_of_finrank_eq_three (hodd : Odd (Nat.card
     change (x : W ≃ₗ[K] W) * (n : W ≃ₗ[K] W) = (n : W ≃ₗ[K] W) * (x : W ≃ₗ[K] W)
     rw [show (n : W ≃ₗ[K] W) = LinearEquiv.neg K from QuadraticMap.coe_negOrthogonal Q]
     ext w
-    simp [LinearEquiv.neg_apply, LinearEquiv.mul_apply]
+    simp [LinearEquiv.neg_apply]
   have hnT : n ∈ (T : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q)) := by
     have hn_pgroup : IsPGroup 2 (Subgroup.zpowers n) := by
       have hord : orderOf n = 2 := by

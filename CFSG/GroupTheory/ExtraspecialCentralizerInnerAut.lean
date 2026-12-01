@@ -66,7 +66,7 @@ theorem commutator_eq_top_of_isSimpleGroup {G : Type*} [Group G] (hsimple : IsSi
   · exact h
 
 abbrev extraspecialQuotientModule {Q : Type*} [Group Q] (hQ : IsExtraspecialPGroup 2 Q) :
-    Module (ZMod 2) (Additive (Abelianization Q)) :=
+    Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
   AddCommGroup.zmodModule fun v => by
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
     rw [← ofMul_pow, ← map_pow]
@@ -74,17 +74,17 @@ abbrev extraspecialQuotientModule {Q : Type*} [Group Q] (hQ : IsExtraspecialPGro
       hQ.2.1 ▸ sq_mem_center hQ.2.1.le (fun z hz => by
         have := pow_two_eq_one_of_card_eq_two hQ.2.2.2 ⟨z, hz⟩
         exact congrArg Subtype.val this) x
-    rw [← Abelianization.ker_of] at hx
+    rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
     rfl
 
 section AutAction
 
-variable {Q : Type*} [Group Q] [Module (ZMod 2) (Additive (Abelianization Q))]
+variable {Q : Type*} [Group Q] [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 @[expose] def autAbelianizationEnd :
-    MulAut Q →* Module.End (ZMod 2) (Additive (Abelianization Q)) where
-  toFun ψ := (MonoidHom.toAdditive (Abelianization.map (ψ : Q →* Q))).toZModLinearMap 2
+    MulAut Q →* Module.End (ZMod 2) (Additive (Group.Abelianization Q)) where
+  toFun ψ := (MonoidHom.toAdditive (Group.Abelianization.map (ψ : Q →* Q))).toZModLinearMap 2
   map_one' := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
@@ -95,28 +95,28 @@ variable {Q : Type*} [Group Q] [Module (ZMod 2) (Additive (Abelianization Q))]
     rfl
 
 @[expose] def autAbelianizationGL :
-    MulAut Q →* LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Abelianization Q)) :=
+    MulAut Q →* LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Group.Abelianization Q)) :=
   autAbelianizationEnd.toHomUnits
 
 theorem autAbelianizationGL_apply (ψ : MulAut Q) (q : Q) :
     ((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
-        (Additive (Abelianization Q))) :
-        Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q))
-        (Additive.ofMul (Abelianization.of q)) =
-      Additive.ofMul (Abelianization.of (ψ q)) := rfl
+        (Additive (Group.Abelianization Q))) :
+        Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q))
+        (Additive.ofMul (Group.Abelianization.of q)) =
+      Additive.ofMul (Group.Abelianization.of (ψ q)) := rfl
 
 end AutAction
 
 theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Finite H]
     {Q : Subgroup H} [hQn : Q.Normal] (hQ : IsExtraspecialPGroup 2 Q)
     (hCQ : centralizer (Q : Set H) = (center Q).map Q.subtype)
-    [Module (ZMod 2) (Additive (Abelianization Q))]
+    [Module (ZMod 2) (Additive (Group.Abelianization Q))]
     (χ : center Q →* Multiplicative (ZMod 2)) (hχ : Function.Injective χ)
     (hsimple : IsSimpleGroup (H ⧸ Q)) (hnab : ¬ IsMulCommutative (H ⧸ Q))
     (hinn : ∀ φ : MulAut (H ⧸ Q), ∃ g : H ⧸ Q, φ = MulAut.conj g)
-    (hirr : ∀ W : Submodule (ZMod 2) (Additive (Abelianization Q)),
+    (hirr : ∀ W : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
       (∀ h : H, ∀ w ∈ W, ((conjGL (Q := Q) h : LinearMap.GeneralLinearGroup (ZMod 2)
-        (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) w ∈
+        (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) w ∈
           W) → W = ⊥ ∨ W = ⊤)
     (hcent : ∀ φ ∈ bilinIsometryGroup (commForm hQ.2.1.le χ),
       (∀ h : H, φ * conjGL h = conjGL h * φ) → φ = 1) :
@@ -129,7 +129,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
   have hb : b.Nondegenerate := commForm_nondegenerate hc hcz hχ
   have hZc : ∀ z ∈ center Q, ∀ x : H, x * (z : H) * x⁻¹ = z :=
     fun z hz x => conj_eq_of_mem_center hQn hcard hz x
-  set π : Q → Additive (Abelianization Q) := fun q => Additive.ofMul (Abelianization.of q)
+  set π : Q → Additive (Group.Abelianization Q) := fun q => Additive.ofMul (Group.Abelianization.of q)
     with hπdef
   have hπmul : ∀ x y : Q, π (x * y) = π x + π y := fun x y => by
     simp only [hπdef, map_mul, ofMul_mul]
@@ -149,7 +149,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
       Multiplicative.toAdd (χ ⟨⁅x, y⁆, hc (commutatorElement_mem_commutator x y)⟩) :=
     fun x y => commForm_apply hc χ x y
   have hconjπ : ∀ (h : H) (q : Q), ((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) (π q) =
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π q) =
         π (MulAut.conjNormal h q) := fun h q => conjGL_apply h q
   have hχ1 : ∀ z : center Q, Multiplicative.toAdd (χ z) = 0 ↔ z = 1 := by
     intro z
@@ -176,7 +176,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
     rw [hbπ, Ne, hχ1]
     exact fun h => hxy (congrArg Subtype.val h)
   have hnontriv : ∃ (h : H) (q : Q), ((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) (π q) ≠
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π q) ≠
         π q := by
     by_contra hall
     simp only [not_exists, ne_eq, not_not] at hall
@@ -203,7 +203,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
         exact Subgroup.mem_top _
       obtain ⟨n, hn, hnh⟩ := hh
       exact ⟨n, hn, QuotientGroup.eq.1 hnh⟩
-    let W : Submodule (ZMod 2) (Additive (Abelianization Q)) :=
+    let W : Submodule (ZMod 2) (Additive (Group.Abelianization Q)) :=
       { carrier := {v | ∃ q : Q, (q : H) ∈ N ∧ π q = v}
         add_mem' := by
           rintro _ _ ⟨q, hq, rfl⟩ ⟨r, hr, rfl⟩
@@ -215,7 +215,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
           · exact ⟨1, N.one_mem, by rw [hπ1, zero_smul]⟩
           · exact ⟨q, hq, (one_smul _ _).symm⟩ }
     have hWinv : ∀ h : H, ∀ w ∈ W, ((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
-        (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) w ∈
+        (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) w ∈
           W := by
       rintro h _ ⟨q, hq, rfl⟩
       refine ⟨MulAut.conjNormal h q, ?_, (hconjπ h q).symm⟩
@@ -299,7 +299,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
   set ψ : MulAut Q := (α₁.subgroupMap Q).trans (MulEquiv.subgroupCongr hmap₁) with hψdef
   have hψ : ∀ q : Q, ((ψ q : Q) : H) = α₁ q := fun q => rfl
   have hφπ : ∀ q : Q, ((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) (π q) =
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π q) =
         π (ψ q) := fun q => autAbelianizationGL_apply ψ q
   have hψc : ∀ z ∈ center Q, ψ z = z := fun z hz => mulAut_apply_eq_of_mem_center hcard ψ hz
   have hφb : autAbelianizationGL ψ ∈ bilinIsometryGroup b := by
@@ -308,9 +308,9 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
     obtain ⟨x, rfl⟩ := exists_ofMul_of u
     obtain ⟨y, rfl⟩ := exists_ofMul_of v
     change b (((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) (π x))
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π x))
       (((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) (π y)) =
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π y)) =
         b (π x) (π y)
     rw [hφπ, hφπ, hbπ, hbπ]
     congr 2
@@ -324,13 +324,13 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
     refine LinearMap.ext fun v => ?_
     obtain ⟨q, rfl⟩ := exists_ofMul_of v
     change ((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q)))
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q)))
         (((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
-          (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q)))
+          (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q)))
             (π q)) = ((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
-          (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q)))
+          (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q)))
             (((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q))) : Module.End (ZMod 2) (Additive (Abelianization Q))) (π q))
+      (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π q))
     rw [hconjπ, hφπ, hφπ, hconjπ, hπeq]
     set t : Q := ⟨h⁻¹ * α₁ h, hα₁ h⟩ with htdef
     have hht : α₁ h = h * (t : H) := by
@@ -356,10 +356,10 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
   have hψq : ∀ q : Q, q⁻¹ * ψ q ∈ center Q := by
     intro q
     have h := congrArg (fun φ : LinearMap.GeneralLinearGroup (ZMod 2)
-      (Additive (Abelianization Q)) =>
-        ((φ : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Abelianization Q))) :
-          Module.End (ZMod 2) (Additive (Abelianization Q))) (π q)) hφ1
-    simp only [Units.val_one, Module.End.one_apply] at h
+      (Additive (Group.Abelianization Q)) =>
+        ((φ : LinearMap.GeneralLinearGroup (ZMod 2) (Additive (Group.Abelianization Q))) :
+          Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π q)) hφ1
+    simp only [Units.val_one, one_apply_eq_self] at h
     rw [hφπ] at h
     exact (hπeq q (ψ q)).1 h.symm
   let ℓ : Q →* center Q :=
@@ -372,14 +372,14 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
         calc r⁻¹ * q⁻¹ * (ψ q * ψ r) = r⁻¹ * (q⁻¹ * ψ q) * ψ r := by group
           _ = q⁻¹ * ψ q * r⁻¹ * ψ r := by rw [hcomm]
           _ = q⁻¹ * ψ q * (r⁻¹ * ψ r) := by group) }
-  let ℓA : Additive (Abelianization Q) →+ ZMod 2 :=
-    AddMonoidHom.mk' (fun v => Multiplicative.toAdd (Abelianization.lift (χ.comp ℓ)
+  let ℓA : Additive (Group.Abelianization Q) →+ ZMod 2 :=
+    AddMonoidHom.mk' (fun v => Multiplicative.toAdd (Group.Abelianization.lift (χ.comp ℓ)
       (Additive.toMul v))) fun v w => by simp
-  let ℓV : Additive (Abelianization Q) →ₗ[ZMod 2] ZMod 2 :=
+  let ℓV : Additive (Group.Abelianization Q) →ₗ[ZMod 2] ZMod 2 :=
     @AddMonoidHom.toZModLinearMap 2 _ (ZMod 2) _ _ _ Semiring.toModule ℓA
   have hℓV : ∀ q : Q, ℓV (π q) = Multiplicative.toAdd (χ (ℓ q)) := fun q => by
-    change Multiplicative.toAdd (Abelianization.lift (χ.comp ℓ) (Abelianization.of q)) = _
-    rw [Abelianization.lift_apply_of]
+    change Multiplicative.toAdd (Group.Abelianization.lift (χ.comp ℓ) (Group.Abelianization.of q)) = _
+    rw [Group.Abelianization.lift_apply_of]
     rfl
   obtain ⟨q₀, hq₀⟩ := exists_ofMul_of ((b.toDual hb).symm ℓV)
   have hψq₀ : ∀ q : Q, α₁ q = q₀ * q * (q₀ : H)⁻¹ := by

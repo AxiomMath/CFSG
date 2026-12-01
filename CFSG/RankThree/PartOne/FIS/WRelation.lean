@@ -169,7 +169,7 @@ theorem mem_localSet_conj_of_isPGroup_three [Finite G] (hD : IsThreeTranspositio
       rw [tt_inv_eq hD hd]
       simp only [mul_assoc]
     rw [this]
-    exact mul_mem hm (Subgroup.Normal.conj_mem inferInstance _ (inv_mem hm) d)
+    exact mul_mem hm (Subgroup.Normal.conj_mem _ (inv_mem hm) d)
 
 theorem conjOrbit_subset_wSet [Finite G] (hD : IsThreeTranspositions D) {d : G} (hd : d ∈ D) :
     conjOrbit (CFSG.pCore 3 G) d ⊆ wSet D d := by

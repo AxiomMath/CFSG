@@ -14,7 +14,7 @@ variable {K : Type*} [Field K] {n k : ℕ}
 theorem submatrix_pivot_eq_one {H : Matrix (Fin k) (Fin n) K} (hH : H.IsReducedRowEchelon)
     {p : Fin k → Fin n} (hp : ∀ i, H.IsLeadingEntry i (p i)) : H.submatrix id p = 1 := by
   ext i j
-  rw [submatrix_apply, id, one_apply]
+  rw [submatrix_apply, id, Matrix.one_apply]
   split_ifs with hij
   · rw [hij]
     exact hH.eq_one (hp j)

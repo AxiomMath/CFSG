@@ -124,7 +124,7 @@ theorem exists_caseTwo_data [Finite Y]
     intro F hFK hFφ
     constructor
     · rintro _ ⟨x, hx, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance x (hFK hx) c⁻¹
+      exact Subgroup.Normal.conj_mem (H := K) x (hFK hx) c⁻¹
     · rintro _ ⟨x, hx, rfl⟩
       have hxφ := Subgroup.mem_centralizer_singleton_iff.mp (hFφ hx)
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -153,11 +153,11 @@ theorem exists_caseTwo_data [Finite Y]
     · intro y hy
       refine ⟨?_, ?_⟩
       · exact T.1.mul_mem (T.1.mul_mem (T.1.inv_mem hφT) hy.1) hφT
-      · simpa using Subgroup.Normal.conj_mem inferInstance y hy.2 φ⁻¹
+      · simpa using Subgroup.Normal.conj_mem (H := K) y hy.2 φ⁻¹
     · intro y hy
       refine ⟨?_, ?_⟩
       · exact T.1.mul_mem (T.1.mul_mem hφT hy.1) (T.1.inv_mem hφT)
-      · exact Subgroup.Normal.conj_mem inferInstance y hy.2 φ
+      · exact Subgroup.Normal.conj_mem (H := K) y hy.2 φ
     · intro y hy hyφ
       set CP := P ⊓ Subgroup.centralizer ({φ} : Set Y) with hCP
       have hCP25 : Nat.card CP ≤ 25 :=

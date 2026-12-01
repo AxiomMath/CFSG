@@ -213,7 +213,7 @@ private theorem nbor_odd_prod {f : ℕ} (hf : 1 ≤ f) (a : ℕ) :
   have h2 : ((-1 : ℤ) ^ i) ≤ 1 := by
     rcases neg_one_pow_eq_or ℤ i with h | h <;> rw [h]; norm_num
   have hnn : (0 : ℤ) ≤ ((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i := by linarith
-  refine (Int.odd_coe_nat _).1 ?_
+  refine (Int.odd_natCast _).1 ?_
   rw [Int.toNat_of_nonneg hnn]
   exact hodd
 
@@ -295,13 +295,19 @@ private theorem nbor_padic_su_quot {K : Type} [Field K] [Finite K] [CharP K 2] {
     exact absurd hm (by decide)
   have hpow0 : (2 ^ f) ^ (a * (a - 1) / 2) ≠ 0 := by positivity
   have h1 : padicValNat 2 ((2 ^ f) ^ (a * (a - 1) / 2)) = f * (a * (a - 1) / 2) := by
-    rw [← pow_mul, padicValNat.prime_pow]
-  have h2 : padicValNat 2 m = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hm)
-  have h3 : padicValNat 2 (Nat.card (Subgroup.center (Su K 2 f a))) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hZ)
+    rw [← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  have h2 : padicValNat 2 m = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd
+      (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hm)
+  have h3 : padicValNat 2 (Nat.card (Subgroup.center (Su K 2 f a))) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd
+      (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hZ)
   have hv := congrArg (padicValNat 2) hmul
-  rw [padicValNat.mul hpow0 hm0, padicValNat.mul hQ0 hZ0, h1, h2, h3] at hv
+  simp only [Nat.padicValNat_def] at hv h1 h2 h3
+  rw [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul hpow0 hm0, Nat.multiplicity_mul hQ0 hZ0, h1, h2, h3] at hv
   omega
 
 theorem not_nonempty_su_quot_equiv {K₁ K₂ : Type} [Field K₁] [Finite K₁] [CharP K₁ 2]

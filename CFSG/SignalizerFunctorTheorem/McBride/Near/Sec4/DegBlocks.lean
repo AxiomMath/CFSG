@@ -62,7 +62,7 @@ theorem kernel_block_le [Finite G] [Finite Q] (π : G →* Q) (hπ : Function.Su
     obtain ⟨g, hg⟩ := htrans Γ' hΓ' Γ'' hΓ''
     rintro _ ⟨x, ⟨hxK, hxf⟩, rfl⟩
     have hgx : g * x * g⁻¹ ∈ K ⊓ pointFix f Γ'' := by
-      refine ⟨Subgroup.Normal.conj_mem inferInstance x hxK g, fun y hy => ?_⟩
+      refine ⟨(inferInstance : K.Normal).conj_mem x hxK g, fun y hy => ?_⟩
       have hy' : f g (f g⁻¹ y) = y := by
         rw [← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one]
         rfl

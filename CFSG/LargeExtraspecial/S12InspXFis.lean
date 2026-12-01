@@ -66,10 +66,10 @@ theorem card_fischerSp {m : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) 
   have hmap : (fischerMatrixGroup fun A : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2) =>
       ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y).map
         (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin (2 * m)) (ZMod 2)).toMonoidHom =
-      TauCeti.BilinForm.isometryGroup b := by
+      LinearMap.BilinForm.isometryGroup b := by
     ext L
     rw [Subgroup.mem_map_equiv, CFSG.Fischer.Classification.mem_fischerMatrixGroup_bilin_iff,
-      TauCeti.BilinForm.mem_isometryGroup_iff]
+      LinearMap.BilinForm.mem_isometryGroup_iff]
     refine forall₂_congr fun x y => ?_
     rw [← CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,
       ← CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, MulEquiv.apply_symm_apply]

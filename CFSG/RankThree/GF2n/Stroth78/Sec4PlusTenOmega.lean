@@ -63,12 +63,12 @@ theorem exists_alpha_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w : ℕ}
         rw [Set.mem_singleton_iff.mp ht]
         exact hfix
       | one => rw [rhoLin, map_one]; rfl
-      | mul t s _ _ ht hs => rw [rhoLin_mul, LinearEquiv.mul_apply, hs, ht]
+      | mul t s _ _ ht hs => rw [rhoLin_mul, mul_apply_eq_comp, hs, ht]
       | inv t _ ht =>
         rw [rhoLin_inv]
         calc (rhoLin S t)⁻¹ (aVec S h.mem_Q) =
             (rhoLin S t)⁻¹ (rhoLin S t (aVec S h.mem_Q)) := by rw [ht]
-          _ = aVec S h.mem_Q := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+          _ = aVec S h.mem_Q := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
     have hyC := mem_CHbar_of_odd_orderOf S h.mem_Q hYfix (fun t ht => hZX t (hYX ht))
       (Subgroup.subset_closure rfl) (by rwa [Subgroup.orderOf_coe])
     exact Subtype.ext (commute_of_mem_CHbar_of_card_Rbar_eq_two S a hR2 hαR hα1 hyC)

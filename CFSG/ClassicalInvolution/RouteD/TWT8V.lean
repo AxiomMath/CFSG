@@ -55,7 +55,7 @@ theorem La_neg_one_comm_of_stable (h2 : (2 : K) ≠ 0) (F₁ F₂ : OFrame Q)
     rw [(Frame.isCompl_span_perp F₁).sup_eq_top]
     trivial
   obtain ⟨s, hs, r, hr, rfl⟩ := Submodule.mem_sup.mp hv
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [La_neg_one_apply_of_mem_span h2 F₁ hs, La_neg_one_apply_of_mem_perp h2 F₁ hr,
     La_neg_one_apply_of_mem_span h2 F₁ (hst s hs), La_neg_one_apply_of_mem_perp h2 F₁ (hperp r hr),
     map_neg]

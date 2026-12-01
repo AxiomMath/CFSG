@@ -16,7 +16,7 @@ variable {G : Type} [Group G]
 
 theorem blockQ_eq_map (L : Subgroup G) : blockQ L = (CFSG.pCore 2 ↥L).map L.subtype := by
   unfold blockQ pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem mem_blockQ_iff {L : Subgroup G} (l : ↥L) : (l : G) ∈ blockQ L ↔ l ∈ CFSG.pCore 2 ↥L := by
   rw [blockQ_eq_map]

@@ -238,7 +238,10 @@ theorem bases_rel : ∀ (bases : List (ℕ × Table × Table)), (∀ b ∈ bases
 theorem rel_init : Rel n P ⟨Array.replicate n none, #[]⟩ ⟨Array.replicate n false, #[]⟩ := by
   refine ⟨rfl, Array.size_replicate, Array.size_replicate, ?_, ?_⟩
   · intro i
-    by_cases hi : i < n <;> (simp [hi]; try rfl)
+    by_cases hi : i < n
+    · simp [hi]
+    · simp [hi]
+      rfl
   · intro i x hx
     by_cases hi : i < n
     · simp [hi] at hx

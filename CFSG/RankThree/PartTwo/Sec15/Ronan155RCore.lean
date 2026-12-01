@@ -405,14 +405,14 @@ theorem le_secCent_of_mem_elemFamilyIn {R J V : Subgroup G} (hVR : V ≤ R)
     rcases ha ⟨z, hz⟩ with h | h
     · right
       have h' := (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp h)).2
-      have hza : (z * (a : G)) * b = b * (z * (a : G)) := by
-        simpa using Subgroup.mem_centralizer_singleton_iff.mp h'
+      have hza : (z * (a : G)) * b = b * (z * (a : G)) :=
+        (Subgroup.mem_centralizer_singleton_iff.mp h').eq
       calc b * z * b⁻¹ = b * (z * (a : G)) * (a : G)⁻¹ * b⁻¹ := by group
         _ = (z * (a : G)) * b * (a : G)⁻¹ * b⁻¹ := by rw [← hza]
         _ = z * w := by rw [hw]; group
     · left
       have h' := (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp h)).2
-      have hzb : z * b = b * z := by simpa using Subgroup.mem_centralizer_singleton_iff.mp h'
+      have hzb : z * b = b * z := (Subgroup.mem_centralizer_singleton_iff.mp h').eq
       calc b * z * b⁻¹ = z * b * b⁻¹ := by rw [hzb]
         _ = z := by group
   obtain ⟨j, hj, hj12⟩ := h4 b hbR hb2 hbD

@@ -24,7 +24,7 @@ variable {P : Type} [Group P] [Finite P] {Yh Bh : Subgroup P} {xh bh ch : P}
 omit [Finite P] in
 theorem conj_compat [Yh.Normal] (e : ↥Yh ≃* projImage (Sec4.slPi π 3 (p ^ f) K)) {g : P}
     {y : GL (Fin 3) K} (hy : Sec4.IsPGLAtP e g y) {l : P} (hl : l ∈ Yh) :
-    ((e ⟨g * l * g⁻¹, Subgroup.Normal.conj_mem ‹_› l hl g⟩ : projImage (Sec4.slPi π 3 (p ^ f) K)) :
+    ((e ⟨g * l * g⁻¹, (inferInstance : Yh.Normal).conj_mem l hl g⟩ : projImage (Sec4.slPi π 3 (p ^ f) K)) :
       ProjGenLinGroup (Fin 3) K) =
     ProjGenLinGroup.mk y *
       ((e ⟨l, hl⟩ : projImage (Sec4.slPi π 3 (p ^ f) K)) : ProjGenLinGroup (Fin 3) K) *

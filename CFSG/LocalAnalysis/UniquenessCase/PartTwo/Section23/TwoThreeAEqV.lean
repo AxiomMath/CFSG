@@ -168,7 +168,8 @@ theorem rkIdx_fixV_zpowers_ge {W : Type} [CommGroup W] [Finite W]
     (Nat.pow_le_pow_iff_right (by norm_num)).mp hcard'
   have hrkq : rk (W ⧸ A) + rk A = rk W := by
     unfold rk
-    rw [← padicValNat.mul (Nat.card_pos (α := W ⧸ A)).ne' (Nat.card_pos (α := A)).ne',
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul (Nat.card_pos (α := W ⧸ A)).ne' (Nat.card_pos (α := A)).ne',
       ← Subgroup.card_eq_card_quotient_mul_card_subgroup A]
   have e1 := rk_add_rkIdx (fixV P)
   have e2 := rk_add_rkIdx (fixV (autSub P A))

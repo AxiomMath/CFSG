@@ -555,7 +555,7 @@ theorem index_imgTil_UOf_eq_two {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : H
   obtain ⟨k, hk⟩ := (isPGroup_Vtil V₀ V h.elemAbelian).index
     (imgTil V₀ V h.elemAbelian (UOf M V g))
   have hνk : E3.mQuot V (UOf M V g) = k := by
-    rw [mQuot_UOf_eq_rkIdx h hgen, rkIdx, hk, padicValNat.prime_pow]
+    rw [mQuot_UOf_eq_rkIdx h hgen, rkIdx, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hk0 : k ≠ 0 := by
     rintro rfl
     rw [pow_zero] at hk

@@ -364,7 +364,7 @@ theorem exists_eigenvector_of_pow_eq_one {W : Type*} [AddCommGroup W] [Module K 
       intro h
       rw [Finset.prod_insert hr, map_mul]
       intro a b hab
-      rw [Module.End.mul_apply, Module.End.mul_apply] at hab
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at hab
       exact ih (fun x hx => h x (Finset.mem_insert_of_mem hx))
         ((h r (Finset.mem_insert_self _ _)) hab)
   have hprodinj : Function.Injective
@@ -420,7 +420,7 @@ theorem eigen_coset {F : Type*} [AddCommGroup F] [Module K F] (T : F →ₗ[K] F
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, ih, mul_add, mul_one, pow_add, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, mul_add, mul_one, pow_add, mul_apply_eq_comp]
       rfl
   have hS : S ^ e = 1 := by
     ext w
@@ -462,7 +462,7 @@ theorem eigen_coset {F : Type*} [AddCommGroup F] [Module K F] (T : F →ₗ[K] F
     intro i
     rw [hFn]
     simp only
-    rw [map_smul, ← Module.End.mul_apply, ← pow_succ', smul_smul]
+    rw [map_smul, ← mul_apply_eq_comp, ← pow_succ', smul_smul]
     congr 1
     rw [pow_succ]
     field_simp
@@ -509,7 +509,7 @@ theorem eigen_coset {F : Type*} [AddCommGroup F] [Module K F] (T : F →ₗ[K] F
     simp only
     rw [map_smul]
     have : Polynomial.aeval T f ((T ^ i) v') = (T ^ i) (Polynomial.aeval T f v') := by
-      rw [← Module.End.mul_apply, (hcomm.pow_right i).eq, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, (hcomm.pow_right i).eq, mul_apply_eq_comp]
     rw [this, hf v' v.2, map_zero, smul_zero]
   have hev : Module.End.HasEigenvector T κ E :=
     ⟨Module.End.mem_eigenspace_iff.mpr hTE, hE0⟩

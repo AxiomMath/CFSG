@@ -101,7 +101,7 @@ theorem naOperators_comm [Nontrivial N]
   have hBcommute : (Set.range B).Pairwise Commute := by
     rintro _ ⟨u, rfl⟩ _ ⟨u', rfl⟩ _
     ext x
-    simp only [Module.End.mul_apply, hBapp]
+    simp only [mul_apply_eq_comp, hBapp]
     exact hBcomm u' u x
   let 𝒞 : Subalgebra K (Module.End K X) := Algebra.adjoin K (Set.range B)
   let : CommRing 𝒞 := by

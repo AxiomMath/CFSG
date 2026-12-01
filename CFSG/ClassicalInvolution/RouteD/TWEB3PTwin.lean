@@ -179,14 +179,14 @@ theorem exists_twin_inv_three (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     exact ⟨_, rfl⟩
   · intro y hy
     have h1 : F₁.La A (F₁.La A y) = F₁.La (-1) y := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, hAA']
+      rw [← mul_apply_eq_comp, ← map_mul, hAA']
     rw [h1]
     have hy' : y ∈ negSpace (F₁.La (-1)) := by rw [negSpace_La_neg_one h2]; exact hy
     exact mem_negSpace_iff'.mp hy'
   · intro y
     show F₁.La A (F₁.swap.La A' (F₁.La A y)) = F₁.La A (F₁.La A (F₁.swap.La A' y))
     have := LinearEquiv.congr_fun (F₁.La_comm_La_swap A A') y
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
     rw [← this]
 
 end Twin

@@ -95,7 +95,7 @@ theorem sl23PocketIn_of_block (hQ : Q.Nondegenerate) (z : omegaGroup hQ)
       have hcc : (c : OGroup Q) ∈ Subgroup.centralizer ({(z : OGroup Q)} : Set (OGroup Q)) := by
         have h1 := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).2
         rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa using congrArg (fun x : omegaGroup hQ => (x : OGroup Q)) h1
+        simpa using h1.map (Subgroup.subtype (omegaGroup hQ))
       obtain ⟨c₂, hc₂⟩ := blockInr_conj hQ hs hcc b₂
       refine ⟨c₂ * b₂ * c₂⁻¹, (omegaGroup_normal hR).conj_mem b₂ hb₂ c₂, ?_⟩
       rw [← hc₂, hb₂l]

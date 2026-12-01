@@ -16,8 +16,9 @@ open CFSG.EvenSmallLie.TwoE6
 
 namespace CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 
+attribute [local instance] finite_stdGroup isPerfect_stdGroup
+
 theorem hopfLift_equivariant {H : Type} [Group H] [Finite H] [Group.IsPerfect H]
-    [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
     (ψ : H →* ↥stdGroup) (hψ : Function.Surjective ψ)
     (hψker : ψ.ker ≤ Subgroup.center H)
     (σ : MulAut H) (δ : MulAut ↥stdGroup)
@@ -39,7 +40,6 @@ theorem hopfLift_equivariant {H : Type} [Group H] [Finite H] [Group.IsPerfect H]
 
 theorem fixed_two_element_of_hopf_lift_cube
     {H : Type} [Group H] [Finite H] [Group.IsPerfect H]
-    [Finite ↥stdGroup] [Group.IsPerfect ↥stdGroup]
     (ψ : H →* ↥stdGroup) (hψ : Function.Surjective ψ)
     (hψker : ψ.ker ≤ Subgroup.center H)
     (σ : MulAut H) (δ : MulAut ↥stdGroup) (hδ3 : δ ^ 3 = 1)

@@ -21,7 +21,7 @@ theorem fix_of_finrank_one {U : Submodule (ZMod 2) W} (hU : Module.finrank (ZMod
   have hne : U ≠ ⊥ := by
     intro h; rw [h] at hU; simp at hU
   obtain ⟨u₀, hu₀, hu₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  have hU' := (finrank_eq_one_iff_of_nonzero' (⟨u₀, hu₀⟩ : U) (by
+  have hU' := (finrank_eq_one_iff_of_ne_zero' (⟨u₀, hu₀⟩ : U) (by
     intro h; exact hu₀ne (congrArg Subtype.val h))).1 hU
   have hZ : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
   have hall : ∀ u ∈ U, u = 0 ∨ u = u₀ := by
@@ -97,7 +97,7 @@ theorem PsiHom_comm (hroot : ∀ a : comSp d, (AdjoinRoot.root q4pol) • a = re
   apply LinearEquiv.ext
   intro v
   obtain ⟨a, l, rfl⟩ := exists_decomp hc v
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   have hda : d (a : W) = ((resComSp d a : comSp d) : W) := rfl
   have hdl : d (l : W) = (l : W) := e_fix l.2
   rw [hda, hdl, PsiHom_apply_left, PsiHom_apply_right, PsiHom_apply_left, hdl]

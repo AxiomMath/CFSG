@@ -201,7 +201,7 @@ theorem torus_fixes {l : List (V × V)} (hl : IsFrame Q l) {x : V}
     obtain ⟨p, hp, rfl⟩ := ht
     exact rot_apply_of_perp (hl.pair p hp) (hx p hp).1 (hx p hp).2
   | one => rfl
-  | mul s t hs ht ihs iht => rw [LinearEquiv.mul_apply, iht, ihs]
+  | mul s t hs ht ihs iht => rw [mul_apply_eq_comp, iht, ihs]
   | inv t ht iht =>
     show t.symm x = x
     exact (LinearEquiv.symm_apply_eq t).2 iht.symm

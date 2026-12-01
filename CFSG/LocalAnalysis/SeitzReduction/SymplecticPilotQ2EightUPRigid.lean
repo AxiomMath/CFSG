@@ -79,7 +79,7 @@ theorem ctua_field_fix_of_long {A : GL (Fin (2 * N + ε)) F} {φ : F ≃+* F} {p
       1 + single a b (φ t) := by
     intro t
     ext i j
-    simp only [map_apply, Matrix.add_apply, one_apply, single_apply]
+    simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
     split_ifs <;> simp
   rw [hmap] at h1 h0
   rw [map_one, map_one] at h0

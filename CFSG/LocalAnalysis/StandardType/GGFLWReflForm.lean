@@ -97,7 +97,7 @@ theorem ggFLW_isRefl_form {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {T : Type} [
     intro v
     have ht2 : t (t v) = v := by
       have h := congr_fun (congrArg (fun e : T ≃ₗ[ZMod p] T => (e : T → T)) ht.1) v
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have hβlin : β (t v) = β v - β v * β (c0 : T) := by
       rw [hβform v, map_sub, map_smul, smul_eq_mul]
     have h1 : β (t v) • (c0 : T) = t v - v := by

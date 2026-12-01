@@ -458,9 +458,9 @@ theorem sub_smul_bvec_mem_bRad (ε : τ → Finset (Fin n)) {w : BIdx ε → k} 
     rcases lt_trichotomy a b with hab | rfl | hab
     · simp only [sgn, op, ite_eq_left hab, ite_eq_right (not_lt.mpr hab.le), ite_eq_right hab.ne']
     · simp only [sgn, op, lt_irrefl, ite_false, ite_true]
-      try rfl
+      rfl
     · simp only [sgn, op, ite_eq_left hab, ite_eq_right (not_lt.mpr hab.le), ite_eq_right hab.ne']
-      try rfl
+      rfl
   · rintro ⟨r, a, b⟩
     exact bDer_transpose ε r a b
   · rintro ⟨r, a, b⟩ hb

@@ -215,7 +215,7 @@ theorem nonempty_oTwoQuot_equiv
     have hpow : congrHom e (convI hV l) ^ 2 ^ k ∈ act.range := by
       refine ⟨⟨(l : G) ^ 2 ^ k, hk'⟩, ?_⟩
       rw [actOn_apply, ← map_pow, ← map_pow]
-      try rfl
+      rfl
     exact mem_of_two_pow_mem hc3 hpow
   have hTimg : ∀ c : MulAut WMod, c ∈ (U3.prod U3).map rho → c ∈ act.range := by
     intro c hc

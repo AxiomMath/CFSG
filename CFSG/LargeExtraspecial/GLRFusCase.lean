@@ -215,7 +215,7 @@ theorem not_both (hM : Mixed S X A B k α β) {e : S.O} (he : e ∈ S.Lbar k ⊓
   have hcomm' : E (((p * e * p⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a₀) =
       ((p * e * p⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (E a₀) := by
     have := congrArg (fun f : S.O => (f : S.Qt ≃ₗ[ZMod 2] S.Qt) a₀) hcomm
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using this
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using this
   have hew : E w' = w' ∨ E w' = w' + α := by
     rcases mem_span_singleton_iff.mp (hM.apply_K he hw'K) with h0 | h1
     · exact Or.inl (sub_eq_zero.mp h0)

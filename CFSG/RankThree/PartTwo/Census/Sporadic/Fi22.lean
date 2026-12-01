@@ -21,14 +21,14 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 theorem fi22W4_check : W4Data.check (ops3 77) fi22W4 = true :=
   Certificates.certificate8156
 
-theorem four_le_localRank_three_Fi22 [Finite NativeSporadic.Fi22] :
+theorem four_le_localRank_three_Fi22 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.Fi22 :=
   OpsSpec.four_le_localRank_three_of_w4Check (spec3 77) fi22W4 fi22W4_check rfl
 
 theorem excluded433_Fi22 :
     Excluded433 (.sporadic .Fi22) :=
   excluded433_sporadic_of_four_le_localRank_three (T := NativeSporadic.Fi22)
-    (fun _ => CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22)
+    CFSG.QuasithinUnique.SQTK.nonempty_mulEquiv_carrier_Fi22
     four_le_localRank_three_Fi22
 
 end CFSG.RankThree.PartTwo.Census

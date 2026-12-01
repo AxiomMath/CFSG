@@ -211,7 +211,7 @@ theorem a6_short_gen
     have e : (y : Module.End (ZMod 2) S) ((d : Module.End (ZMod 2) S) v) =
         (d : Module.End (ZMod 2) S) (((d⁻¹ * y * d⁻¹⁻¹ : (Module.End (ZMod 2) S)ˣ) :
           Module.End (ZMod 2) S) v) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, ← Units.val_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, ← Units.val_mul]
       congr 2
       group
     rw [e, h2]
@@ -238,7 +238,7 @@ theorem a6_short_gen
       ((u⁻¹ : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S)
         ((u : Module.End (ZMod 2) S) x) = x := by
     intro u x
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one]
     rfl
   have hF : (⨅ i, F i) = ⊥ := by
     rw [eq_bot_iff]
@@ -250,7 +250,7 @@ theorem a6_short_gen
         { carrier := {u | (u : Module.End (ZMod 2) S) v = v}
           mul_mem' := fun {a b} ha hb => by
             show ((a * b : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S) v = v
-            rw [Units.val_mul, Module.End.mul_apply]
+            rw [Units.val_mul, mul_apply_eq_comp]
             have ha' : (a : Module.End (ZMod 2) S) v = v := ha
             have hb' : (b : Module.End (ZMod 2) S) v = v := hb
             rw [hb', ha']
@@ -279,7 +279,7 @@ theorem a6_short_gen
         show (((MulAut.conj (t i)).toMonoidHom a : (Module.End (ZMod 2) S)ˣ) :
           Module.End (ZMod 2) S) v = v
         have e : (MulAut.conj (t i)).toMonoidHom a = t i * a * (t i)⁻¹ := rfl
-        rw [e, ← hwv', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+        rw [e, ← hwv', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           hcancel, hwA]
       exact hle (hgen y hy)
     rw [hCY] at hvCY

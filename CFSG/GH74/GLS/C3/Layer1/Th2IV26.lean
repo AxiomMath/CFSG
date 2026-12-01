@@ -161,7 +161,7 @@ theorem imgM_ne_bot {X K : Subgroup G} (hKM : K ≤ M) (hKc : IsPCompIn 2 X K) :
     have : Subsingleton ↥(imgM M K) := by
       rw [hbot]
       infer_instance
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   have := e.symm.injective.subsingleton
   exact (not_subsingleton _) this
 
@@ -180,7 +180,7 @@ theorem isCompIn_imgM_at_x {x : G} {K : Subgroup G} (hxM : x ∈ M) (hx2 : order
   have hKC' : imgM M K ≤ C := by
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
-    rw [hC, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hC, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hKC hm))
   have hsubW : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal := by
@@ -368,7 +368,7 @@ theorem isCompIn_imgM_at_e_onePump
   have hObD : imgM M Oe ≤ D := by
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
-    rw [hD, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hD, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hOeC hm))
   set K' : Subgroup ↥D := (imgM M K).subgroupOf D with hK'

@@ -54,7 +54,7 @@ private theorem pPrimeCore_inf_centralizer_eq_bot {S T : Type*} [Group S] [Group
     constructor
     · rintro ⟨a, ha, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at ha
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h' := congrArg e ha
       simpa only [map_mul, MulEquiv.coe_toMonoidHom] using h'
     · intro hx

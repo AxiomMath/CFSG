@@ -143,6 +143,8 @@ theorem conjClosure_eq_self_of_isSimpleGroup_bar2 {M L : Subgroup G} (hL : L ∈
     have : Subsingleton ↥(barImage X K') := by
       rw [hbot]
       infer_instance
+    have : Subsingleton (↥(barImage X K') ⧸ Subgroup.center ↥(barImage X K')) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥(barImage X K')))
     exact hab (Subsingleton.elim _ _)
   have hL1 : ∃ a : ↥X, (a : G) ∈ L ∧ uc22p21cPi X a ≠ 1 := by
     by_contra h

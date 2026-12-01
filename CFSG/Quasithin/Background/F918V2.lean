@@ -72,7 +72,7 @@ theorem eq_of_central_ratio {Lb Γ : Type*} [Group Lb] [Group Γ]
     simp only [mul_assoc]
   ext l
   have hl : l ∈ f.ker :=
-    Abelianization.commutator_subset_ker f (hperf.commutator_eq_top ▸ Subgroup.mem_top l)
+    Group.Abelianization.commutator_le_ker f (hperf.commutator_eq_top ▸ Subgroup.mem_top l)
   have h1 : θ l * (θ' l)⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hl)
   exact mul_inv_eq_one.1 h1
 

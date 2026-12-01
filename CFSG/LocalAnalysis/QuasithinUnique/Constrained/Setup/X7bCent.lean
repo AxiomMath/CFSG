@@ -51,7 +51,7 @@ theorem fixedSubgroup_conj (Ψ θ : MulAut G) :
   (Subgroup.equivMapOfInjective _ Ψ.toMonoidHom Ψ.injective).trans
     (MulEquiv.subgroupCongr (fixedSubgroup_conj Ψ θ).symm)
 
-@[expose] def residual (H : Type) [Group H] : Subgroup H := ⨅ k, derivedSeries H k
+@[expose] def residual (H : Type) [Group H] : Subgroup H := ⨅ k, Subgroup.derivedSeries H k
 
 theorem card_residual_congr {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
     Nat.card (residual H) = Nat.card (residual H') := by
@@ -60,12 +60,12 @@ theorem card_residual_congr {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
     simp only [residual, Subgroup.mem_map, Subgroup.mem_iInf]
     constructor
     · rintro ⟨y, hy, rfl⟩ k
-      rw [← map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k]
+      rw [← Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k]
       exact ⟨y, hy k, rfl⟩
     · intro hx
       refine ⟨e.symm x, fun k => ?_, by simp⟩
       have := hx k
-      rw [← map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k] at this
+      rw [← Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective k] at this
       obtain ⟨y, hy, hyx⟩ := this
       have : y = e.symm x := by rw [← hyx]; simp
       rwa [← this]
@@ -73,27 +73,27 @@ theorem card_residual_congr {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
   exact (Subgroup.card_map_of_injective e.injective).symm
 
 theorem residual_eq_of_stable {H : Type} [Group H] {N : ℕ}
-    (h : derivedSeries H (N + 1) = derivedSeries H N) : residual H = derivedSeries H N := by
-  have hge : ∀ j, derivedSeries H (N + j) = derivedSeries H N := by
+    (h : Subgroup.derivedSeries H (N + 1) = Subgroup.derivedSeries H N) : residual H = Subgroup.derivedSeries H N := by
+  have hge : ∀ j, Subgroup.derivedSeries H (N + j) = Subgroup.derivedSeries H N := by
     intro j
     induction j with
     | zero => rfl
     | succ j ih =>
-      rw [← add_assoc, derivedSeries_succ, ih, ← derivedSeries_succ, h]
+      rw [← add_assoc, Subgroup.derivedSeries_succ, ih, ← Subgroup.derivedSeries_succ, h]
   refine le_antisymm (iInf_le _ N) (le_iInf fun k => ?_)
   rcases le_total k N with hk | hk
-  · exact derivedSeries_antitone H hk
+  · exact Subgroup.derivedSeries_antitone H hk
   · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
     rw [hge j]
 
 theorem residual_eq_top_of_perfect {H : Type} [Group H] (hH : Group.IsPerfect H) :
     residual H = ⊤ := by
-  have h1 : ∀ k, derivedSeries H k = ⊤ := by
+  have h1 : ∀ k, Subgroup.derivedSeries H k = ⊤ := by
     intro k
     induction k with
-    | zero => exact derivedSeries_zero H
+    | zero => exact Subgroup.derivedSeries_zero H
     | succ k ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hH.commutator_eq_top
   simp [residual]
 
@@ -258,11 +258,11 @@ theorem commutator_self_of_perfect {X : Type} [Group X] (C : Subgroup X) (hC : G
 theorem card_residual_sympFour :
     Nat.card (residual CFSG.ComponentClassification.PresentationLocal.sympFour) = 360 := by
   have hC := CFSG.ComponentClassification.PresentationLocal.isPerfect_commutator_sympFour
-  have hstable : derivedSeries CFSG.ComponentClassification.PresentationLocal.sympFour (1 + 1) =
-      derivedSeries CFSG.ComponentClassification.PresentationLocal.sympFour 1 := by
-    rw [derivedSeries_succ, derivedSeries_one]
+  have hstable : Subgroup.derivedSeries CFSG.ComponentClassification.PresentationLocal.sympFour (1 + 1) =
+      Subgroup.derivedSeries CFSG.ComponentClassification.PresentationLocal.sympFour 1 := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
     exact commutator_self_of_perfect _ hC
-  rw [residual_eq_of_stable hstable, derivedSeries_one]
+  rw [residual_eq_of_stable hstable, Subgroup.derivedSeries_one]
   rw [Nat.card_congr
     CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating.toEquiv,
     Nat.card_eq_fintype_card, card_alternatingGroup]

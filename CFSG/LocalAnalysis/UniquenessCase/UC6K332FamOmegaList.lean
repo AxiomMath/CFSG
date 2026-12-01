@@ -37,14 +37,17 @@ theorem omegaFrameData_aniso_even_of_lt {K : Type} [Field K] [Fintype K] {p : �
   exact omegaFrameData_of_embedding S₀ hS₀ (d := f) hdim₀ ρ hρ J₀ φ₀ hJ hφ ψ hψ
     fun h2 g hev => hψD h2 g hev
 
-theorem weirA_mul_add_padicValNat_three {K : Type} [Fintype K] [Fact (Nat.Prime 3)]
+theorem weirA_mul_add_padicValNat_three {K : Type} [Fintype K]
     (he : weirE 3 K = 1 ∨ weirE 3 K = 2) :
     weirA 3 K * ((if Even (weirE 3 K) then 2 * 3 else 3) / weirE 3 K) +
         padicValNat 3 ((if Even (weirE 3 K) then 2 * 3 else 3) / weirE 3 K).factorial =
       3 * weirA 3 K + 1 := by
   have hr : (if Even (weirE 3 K) then 2 * 3 else 3) / weirE 3 K = 3 := by
     rcases he with h | h <;> rw [h] <;> decide
-  rw [hr, ← Nat.factorization_def _ Nat.prime_three, Wreath.factorization_factorial_three]
+  have hfac : padicValNat 3 (Nat.factorial 3) = 1 := by
+    rw [Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_three,
+      Wreath.factorization_factorial_three]
+  rw [hr, hfac]
   ring
 
 theorem listRow_statedProj_omegaOdd_three {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0)

@@ -146,7 +146,7 @@ theorem eq_of_perfect_of_card_eq_of_isSporadic_suz
       have hlx : l ∈ centralizer ({x} : Set S) := h₁ hl
       rw [Subgroup.mem_centralizer_singleton_iff] at hlx ⊢
       rw [← hσx]
-      simpa [map_mul] using congrArg σ hlx
+      simpa using hlx.map σ
     · rw [← Subgroup.map_commutator, hp₁]
   have hL₂ : L₂.map σ.toMonoidHom ≤ H₀ := by
     refine le_of_isPerfect_of_centralizer_eq_sup (S := S) (E := E₀) (H := H₀)
@@ -155,7 +155,7 @@ theorem eq_of_perfect_of_card_eq_of_isSporadic_suz
       have hlx : l ∈ centralizer ({x} : Set S) := h₂ hl
       rw [Subgroup.mem_centralizer_singleton_iff] at hlx ⊢
       rw [← hσx]
-      simpa [map_mul] using congrArg σ hlx
+      simpa using hlx.map σ
     · rw [← Subgroup.map_commutator, hp₂]
   have hcard_map₁ : Nat.card (L₁.map σ.toMonoidHom) = Nat.card H₀ := by
     rw [Subgroup.card_map_of_injective σ.injective, hc₁, hH₀card]

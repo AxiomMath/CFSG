@@ -106,7 +106,7 @@ theorem apply_cl_a_eq (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.L
   have hd0 : d ≠ 0 := fun h => hla (sub_eq_zero.mp h)
   have hld : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) d = d := by
     have h2 : (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) a) = a := by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, hll]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, hll]
       rfl
     rw [hd, map_sub, h2]
     have h3 : a - (l : S.Qt ≃ₗ[ZMod 2] S.Qt) a = -((l : S.Qt ≃ₗ[ZMod 2] S.Qt) a - a) := by abel
@@ -163,7 +163,7 @@ theorem exists_conj (hLO : ¬ S.Lbar g ≤ O) {ℓ : S.O} (hℓL : ℓ ∈ S.Lba
   have H := X.hyp4
   have hx : ((ℓ * ℓ' : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
       S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) := by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hℓ'a, map_add, X.apply_cl_a_of_mem_Lbar hℓL,
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hℓ'a, map_add, X.apply_cl_a_of_mem_Lbar hℓL,
       X.apply_cl_b_eq hLO hℓL hℓ, ← add_assoc, vec_add_self, zero_add]
   have hxM : ℓ * ℓ' ∈ S.Mbar := mul_mem (S.Lbar_le_Mbar g hℓL) (S.Lbar_le_Mbar _ hℓ'L)
   obtain ⟨j, hj⟩ := MonoidHom.mem_range.mp hxM

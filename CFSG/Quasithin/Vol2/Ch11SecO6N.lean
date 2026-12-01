@@ -39,7 +39,7 @@ theorem conj_eq_of_forall_pCore {s : X}
   set F : Subgroup X := CFSG.fittingSubgroup X
   set n := Nat.card F with hn
   have hn0 : n ≠ 0 := Nat.card_pos.ne'
-  have hyz : y * z * y⁻¹ ∈ F := Subgroup.Normal.conj_mem inferInstance z hzF y
+  have hyz : y * z * y⁻¹ ∈ F := (inferInstance : F.Normal).conj_mem z hzF y
   set w := y * z * y⁻¹ * z⁻¹ with hw
   have hwF : w ∈ F := Subgroup.mul_mem _ hyz (Subgroup.inv_mem _ hzF)
   have hpart : ∀ r : ℕ, r.Prime → r ∣ n → w ^ (n / r ^ n.factorization r) = 1 := by

@@ -136,7 +136,7 @@ private theorem pmoc_matrix (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Na
     | zero => intro v; simp
     | succ t ih =>
         intro v
-        rw [pow_succ', Module.End.mul_apply, ih, pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_apply_eq_comp]
         rfl
   have hgK_one : gK ^ (2 ^ e) = 1 := by
     apply LinearMap.ext
@@ -149,12 +149,12 @@ private theorem pmoc_matrix (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Na
     | zero => intro v; simp
     | succ t ih =>
         intro v
-        rw [pow_succ', ← Matrix.mulVec_mulVec, ih, hM_apply, pow_succ', Module.End.mul_apply]
+        rw [pow_succ', ← Matrix.mulVec_mulVec, ih, hM_apply, pow_succ', mul_apply_eq_comp]
         rfl
   have hMpow : M ^ (2 ^ e) = 1 := by
     ext i j
     have h1 : (M ^ (2 ^ e)) *ᵥ Pi.single j 1 = Pi.single j 1 := by
-      rw [hpow (2 ^ e) (Pi.single j 1), hgK_one, Module.End.one_apply]
+      rw [hpow (2 ^ e) (Pi.single j 1), hgK_one, one_apply_eq_self]
     have h2 := congrFun h1 i
     rw [Matrix.mulVec_single_one, Matrix.col_apply] at h2
     rw [Matrix.one_apply]
@@ -181,7 +181,7 @@ private theorem pmoc_matrix (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Na
     intro l hl x
     have h := congrArg
       (fun e : (Fin n → K) ≃ₗ[F] (Fin n → K) => e x) (hout l hl)
-    rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp] at h
   have hrow : ∀ l : Fin n, out l →
       ∀ b : Fin n, b ≠ l → M l b = 0 := by
     intro l hl b hb
@@ -244,7 +244,7 @@ private theorem pmoc_matrix (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Na
       induction t with
       | zero => simp
       | succ t ih =>
-          rw [pow_succ', LinearEquiv.mul_apply, ih, hK ((M l l) ^ t) (Pi.single l 1),
+          rw [pow_succ', mul_apply_eq_comp, ih, hK ((M l l) ^ t) (Pi.single l 1),
             hsingle, smul_smul, pow_succ]
     have hfinal : (M l l) ^ (2 ^ e) • Pi.single l 1 = Pi.single l 1 := by
       rw [← heig (2 ^ e), he]

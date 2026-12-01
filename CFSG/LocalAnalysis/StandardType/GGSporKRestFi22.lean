@@ -189,6 +189,7 @@ private theorem ggSporKRestFi22_le_sup_normalizer {p : ℕ} [Fact p.Prime] {D M 
     rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf] at this
     simpa using this
 
+omit [Finite G] in
 private theorem ggSporKRestFi22_component_eq {D M C : Subgroup G} (hDM : D ≤ M)
     (hD : IsSimpleGroup ↥D) (hDn : (D.subgroupOf M).Normal)
     (hsolv : Group.IsSolvable (↥M ⧸ D.subgroupOf M)) (hC : IsComponentOf C M) : C = D := by
@@ -227,7 +228,8 @@ private theorem ggSporKRestFi22_component_eq {D M C : Subgroup G} (hDM : D ≤ M
     have hns := hq.2.toNontrivial
     obtain ⟨a, b, hab⟩ := hns.exists_pair_ne
     apply hab
-    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := inferInstance
+    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
+      QuotientGroup.subsingleton_iff.mpr Subgroup.center_eq_top
     exact Subsingleton.elim a b
   · exact h
 

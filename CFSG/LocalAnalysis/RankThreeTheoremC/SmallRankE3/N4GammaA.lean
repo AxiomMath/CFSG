@@ -37,7 +37,7 @@ theorem n4_pSolvable_centralizer_of_gammaCent (hγc : N3.GammaCentP) (hβ : NoTw
       (M ⊓ centralizer ({b} : Set G)).subgroupOf M := by
     ext m
     simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Subtype.ext_iff, Subgroup.coe_mul, Commute, SemiconjBy]
     exact ⟨fun h => ⟨m.2, h⟩, fun h => h.2⟩
   have hCrank : Open.pRank p (centralizer ({(⟨b, hbM⟩ : ↥M)} : Set ↥M)) = 2 := by
     rw [hCeq, pRank_subgroupOf hprime.one_lt (inf_le_left : M ⊓ centralizer ({b} : Set G) ≤ M)]

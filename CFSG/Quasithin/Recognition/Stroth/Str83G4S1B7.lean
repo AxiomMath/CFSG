@@ -124,11 +124,11 @@ theorem sectionRep_comp_sub_one_eq_zero {Y : Subgroup G}
     rfl
   have hc1 : (sectionRep hHL hHN hNL hE hO e (e (QuotientGroup.mk c)) - 1) w =
       Additive.ofMul (Ch3z.chiefIota hNL y) := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, hw, sectionRep_chiefIota _ _ _ _ _ _ c n hcn,
+    rw [LinearMap.sub_apply, one_apply_eq_self, hw, sectionRep_chiefIota _ _ _ _ _ _ c n hcn,
       hyn, hadd, add_sub_cancel_right]
   have hs1 : (sectionRep hHL hHN hNL hE hO e (e (QuotientGroup.mk s)) - 1)
       (Additive.ofMul (Ch3z.chiefIota hNL y)) = 0 := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, sectionRep_chiefIota _ _ _ _ _ _ s y hsy,
+    rw [LinearMap.sub_apply, one_apply_eq_self, sectionRep_chiefIota _ _ _ _ _ _ s y hsy,
       sub_eq_zero]
     congr 1
     have h1 : Ch3z.chiefIota hNL (⟨(s : G) * y * (s : G)⁻¹, hsy⟩ * y⁻¹) = 1 :=
@@ -282,7 +282,7 @@ theorem str83G4_centralizerMod_le_q1
     refine ⟨e (QuotientGroup.mk ⟨y, hyH⟩), fun h1 => hn ?_⟩
     have hyn : y * n * y⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hHN hyH) n).mp hnN
     have h2 := LinearMap.congr_fun h1 (Additive.ofMul (Ch3z.chiefIota hNL ⟨n, hnN⟩))
-    rw [hρ, sectionRep_chiefIota _ _ _ _ _ _ ⟨y, hyH⟩ ⟨n, hnN⟩ hyn, Module.End.one_apply] at h2
+    rw [hρ, sectionRep_chiefIota _ _ _ _ _ _ ⟨y, hyH⟩ ⟨n, hnN⟩ hyn, one_apply_eq_self] at h2
     have h3 : Ch3z.chiefIota hNL (⟨y * n * y⁻¹, hyn⟩ * (⟨n, hnN⟩ : ↥N)⁻¹) = 1 := by
       rw [map_mul, map_inv, mul_inv_eq_one]
       exact Additive.ofMul.injective h2
@@ -310,7 +310,7 @@ theorem str83G4_centralizerMod_le_q1
   have h0 := LinearMap.congr_fun (hquad (suzukiSElt a K 1 0) (suzukiSElt_mem_suzukiU a K 1 0)
     (suzukiSElt a K 0 1) ((mem_suzukiZ0_iff hK).2 ⟨1, rfl⟩)) (φ.symm (Pi.single 0 1))
   rw [LinearMap.comp_apply, LinearMap.zero_apply, LinearMap.sub_apply, LinearMap.sub_apply,
-    Module.End.one_apply, Module.End.one_apply] at h0
+    one_apply_eq_self, one_apply_eq_self] at h0
   have h1 := congrArg φ h0
   simp only [map_sub, map_zero, hφ, AddEquiv.apply_symm_apply, coe_suzukiSElt] at h1
   have h3 := congrFun h1 3

@@ -307,7 +307,7 @@ theorem sec622_centralizer_solvable {G : Type} [Group G] [Finite G] {t u x : G}
       rw [h2, hcardC] at h1
       exact (Nat.eq_of_mul_eq_mul_right (orderOf_pos x) (by rw [← h1]; ring)).symm
     have : Group.IsNilpotent (C ⧸ H) := (IsPGroup.of_card hcard).isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   exact Group.isSolvable_of_subgroup_quotient H
 
 theorem sec622_involutions_centralizer {G : Type} [Group G] [Finite G] {t u x : G}
@@ -394,7 +394,7 @@ theorem sec622_le_of_perfect {G : Type} [Group G] [Finite G] {N E : Subgroup G} 
   have hcard : Nat.card (G ⧸ N) = 2 := by rw [← Subgroup.index_eq_card]; exact hNi
   have : IsCyclic (G ⧸ N) := isCyclic_of_prime_card hcard
   have h1 : commutator G ≤ N := by
-    have := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+    have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
     rwa [QuotientGroup.ker_mk'] at this
   calc E = ⁅E, E⁆ := (Subgroup.isPerfect_iff.mp hE).symm
     _ ≤ ⁅(⊤ : Subgroup G), ⊤⁆ := Subgroup.commutator_mono le_top le_top

@@ -58,7 +58,7 @@ theorem oddCoreFact_five_titsD : OddCoreFact 5 titsD := by
           Subgroup.centralizer ({MulAut.conj k} : Set (MulAut titsD)) := by
         refine Subgroup.mem_inf.2 ⟨⟨q, rfl⟩, ?_⟩
         rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa using congrArg (MulAut.conj : titsD →* MulAut titsD) hqk
+        simpa [commute_iff_eq] using congrArg (MulAut.conj : titsD →* MulAut titsD) hqk
       exact (Subgroup.mem_normalizer_iff.mp (hYnorm hmem) y).1 hy
     have hY5 : Nat.Coprime 5 (Nat.card Y) := by
       dsimp only [Y]

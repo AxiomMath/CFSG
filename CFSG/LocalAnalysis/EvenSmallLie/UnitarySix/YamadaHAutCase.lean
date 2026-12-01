@@ -34,7 +34,7 @@ theorem card_le_of_perm
   rintro _ ⟨y, hy, rfl⟩
   have hyQ : (y : Equiv.Perm (Fin 693)) ∈ Q := mem_subgroupOf.1 hy
   refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨iotaG_mem y, ?_⟩, ?_⟩
-  · rw [mem_centralizer_singleton_iff]
+  · rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]
     rw [show (sec3DData e t).e = gw e [4, 17] from rfl, gw_eq [4, 17] (by decide), ← map_mul,
       ← map_mul]
     exact congrArg (iotaG e) (Subtype.ext (hQe y hyQ))

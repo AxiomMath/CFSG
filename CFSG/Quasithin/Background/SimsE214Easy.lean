@@ -168,8 +168,9 @@ theorem inf_centralizer_le_of_sz
   have hyc : ψ (π ⟨y, hyI⟩) ∈
       Subgroup.centralizer ({ψ (π ⟨v, hvI⟩)} : Set ↥(CFSG.Open.Sz a)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := congrArg (fun w => ψ (π w)) hcomm
-    simpa only [map_mul] using this
+    have h := congrArg (fun w => ψ (π w)) hcomm
+    simp only [map_mul] at h
+    exact h
   obtain ⟨n, hn⟩ := CFSG.SignalizerFunctorTheorem.McBride.SzModel.sz_involution_centralizer ha _
     hord ⟨_, hyc⟩
   have hn' : π ⟨y, hyI⟩ ^ 2 ^ n = 1 := by

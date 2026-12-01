@@ -14,7 +14,7 @@ open scoped IsMulCommutative
 
 theorem rk_of_card {V : Type*} [Group V] {k : ℕ} (h : Nat.card V = 2 ^ k) : rk V = k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [rk, h, padicValNat.prime_pow]
+  rw [rk, h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem stmt7_2_1_m_Mathieu :
     Stmt7_2_1_m_Mathieu := by

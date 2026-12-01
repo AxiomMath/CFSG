@@ -65,7 +65,7 @@ theorem chiP_conjAut_diagGL (x : kˣ) (u : projUpperTriangular 3 k) :
 theorem fieldAut_map_mem_upper (σ : k ≃+* k) {g : SpecialLinearGroup (Fin 3) k}
     (hg : g ∈ upperTriangular 3 k) :
     SpecialLinearGroup.map σ.toRingHom g ∈ upperTriangular 3 k := fun i j hij => by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     hg i j hij, map_zero]
 
 theorem fieldAut_mem_projUnitriangular (σ : k ≃+* k) {u : projectiveSL 3 k}
@@ -73,7 +73,7 @@ theorem fieldAut_mem_projUnitriangular (σ : k ≃+* k) {u : projectiveSL 3 k}
   obtain ⟨g, hg, rfl⟩ := hu
   rw [fieldAut_proj]
   refine ⟨_, ⟨fieldAut_map_mem_upper σ hg.1, fun i => ?_⟩, rfl⟩
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hg.2 i,
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hg.2 i,
     map_one]
 
 theorem fieldAut_mem_projUpper (σ : k ≃+* k) {u : projectiveSL 3 k}
@@ -95,7 +95,7 @@ theorem chiP_fieldAut {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2) (u : projUppe
   rw [he, chiP_projB, chiP_projB]
   apply Units.ext
   rw [val_chiB, Units.val_pow_eq_pow_val, val_chiB]
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   ring
 
@@ -566,7 +566,7 @@ theorem congr_w0 {a b c d d₂ x z : k} (hd2 : d₂ ^ 2 * d = a) (hx : x ^ 2 * a
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [w0M, Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]
+    simp [w0M, Matrix.mul_apply, Fin.sum_univ_three]
   · linear_combination x ^ 2 * hd2 + hx + (c + x * d₂ * b + x * z * a) * h2
   · linear_combination x * hd2 + hz + (b * d₂ + x * a) * h2
   · linear_combination x * hd2 + hz + (b * d₂ + x * a) * h2

@@ -149,7 +149,7 @@ theorem lemma12_7_11_of (h1222 : Stmt12_2_2) (h331 : Stmt3_3_1) (h3228 : Stmt3_2
     · exact absurd hW hj
     · exact_mod_cast hj0
   have hrk : 0 < rk ↥V := by
-    rw [rk, hV64, padicValNat.prime_pow]
+    rw [rk, hV64, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
   refine ⟨hW, hw, ?_⟩
   exact (e3_34_two hVe (hypE322 h1222 hS.hyp) (isUniqueM_centralizer h331 h3228 h1222 hS.hyp)

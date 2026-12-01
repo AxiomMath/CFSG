@@ -29,16 +29,16 @@ private theorem twslr_split_torus {K V : Type} [Field K] [AddCommGroup V] [Modul
       (D c ^ k) (b j) = (((c j : Kˣ) : K) ^ k) • b j := by
     intro c k
     induction k with
-    | zero => intro j; rw [pow_zero, Module.End.one_apply, pow_zero, one_smul]
+    | zero => intro j; rw [pow_zero, one_apply_eq_self, pow_zero, one_smul]
     | succ k ih =>
       intro j
-      rw [pow_succ, Module.End.mul_apply, hDapp c j, map_smul, ih]
+      rw [pow_succ, mul_apply_eq_comp, hDapp c j, map_smul, ih]
       simp only [smul_smul, pow_succ, mul_comm]
   have hDpow : ∀ c, D c ^ ℓ = 1 := by
     intro c
     refine b.ext fun j => ?_
     rw [hpow c ℓ j, ← Units.val_pow_eq_pow_val, (c j).2, Units.val_one, one_smul,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hDinj : Function.Injective D := by
     intro c c' hcc
     funext j
@@ -52,14 +52,14 @@ private theorem twslr_split_torus {K V : Type} [Field K] [AddCommGroup V] [Modul
   refine ⟨Set.range D, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨c, rfl⟩ _ ⟨c', rfl⟩
     refine b.ext fun j => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hDapp c' j, map_smul, hDapp c j,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hDapp c' j, map_smul, hDapp c j,
       map_smul, hDapp c' j]
     simp only [smul_smul, mul_comm]
   · rintro _ ⟨c, rfl⟩
     exact hDpow c
   · rintro _ ⟨c, rfl⟩ i
     refine b.ext fun j => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hb i j, map_smul, hDapp c j,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hb i j, map_smul, hDapp c j,
       map_smul, hb i j]
     simp only [smul_smul, mul_comm]
   · rw [Nat.card_range_of_injective hDinj, Nat.card_fun, Nat.card_fin, hζ.card_rootsOfUnity]
@@ -132,8 +132,8 @@ private theorem twslr_exists_card_ge_pow_ordQ_family {K V : Type} [Field K] [Fin
         { toFun := x
           map_add' := x.map_add
           map_smul' := fun l v => by
-            rw [hsmul, hsmul, RingHom.id_apply, ← Module.End.mul_apply,
-              (hcommφ x hx l).eq, Module.End.mul_apply] }
+            rw [hsmul, hsmul, RingHom.id_apply, ← mul_apply_eq_comp,
+              (hcommφ x hx l).eq, mul_apply_eq_comp] }
     have hcomm_e₁ : ∀ i, Commute ((f i).restrict (hm₁ i)) e₁ :=
       fun i => OrdPNS.restrict_commute' (hfc i i0) (hm₁ i) (hm₁ i0)
     let g' : ι → Module.End (AdjoinRoot g) V₁ := fun i => toL _ (hcomm_e₁ i)
@@ -145,9 +145,9 @@ private theorem twslr_exists_card_ge_pow_ordQ_family {K V : Type} [Field K] [Fin
     have hg'p : ∀ i, g' i ^ ℓ = 1 := by
       intro i
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.pow_apply, Module.End.one_apply]
+      rw [pow_apply_eq_iterate, one_apply_eq_self]
       have h1 := LinearMap.congr_fun (OrdPNS.restrict_pow_eq_one (hfp i) (hm₁ i)) v
-      rw [Module.End.pow_apply, Module.End.one_apply] at h1
+      rw [pow_apply_eq_iterate, one_apply_eq_self] at h1
       exact h1
     have hζ : IsPrimitiveRoot (AdjoinRoot.root g) ℓ := by
       have : NeZero (ℓ : AdjoinRoot g) := by

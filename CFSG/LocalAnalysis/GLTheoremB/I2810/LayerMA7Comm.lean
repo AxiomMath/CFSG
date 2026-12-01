@@ -87,7 +87,7 @@ theorem commIn_commIn (hperf : ⁅Kh, Kh⁆ = Kh) (hc : ∀ a b : V, a * b = b *
       (by rw [(commutator_eq_bot_iff V).2 inferInstance]; exact bot_le)
   have hker : ∀ g : ↥Kh, f g = 1 := by
     intro g
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rw [commutator_eq_top_of_perf hperf] at h1
     exact h1 (Subgroup.mem_top g)
   exact (QuotientGroup.eq_one_iff _).1 (hker ⟨g₀, hg₀⟩)

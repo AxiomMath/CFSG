@@ -93,7 +93,7 @@ theorem l514c_final {p a p' b N e x y c : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (h
       have : R' * 35 ≤ R' * x := Nat.mul_le_mul_left _ hxx
       nlinarith
     obtain ⟨he1, he2⟩ := he
-    interval_cases R' <;> (try norm_num at hx) <;> interval_cases e <;> omega
+    interval_cases R' <;> norm_num at hx <;> interval_cases e <;> omega
   · have h4 : 4 ≤ p ^ a := by
       by_contra hlt
       have h3 : p ^ a = 3 := by omega
@@ -168,8 +168,8 @@ theorem l514c_not_typeL2 {r : ℕ} {Y : Type} [Group Y] (h : IsL3Eps r Y) {F : T
       (Or.inr rfl) (N := Nat.card Y) h1 hpsl2 ?_
     intro h2
     rw [h2] at h1 hy'
-    (try norm_num at h1)
-    (try norm_num at hy')
+    norm_num at h1
+    norm_num at hy'
     omega
 
 theorem lemma514Cover_inputL3L2_holds : LocalBalance.Lemma514CoverNs.InputL3L2 := by

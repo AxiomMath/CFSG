@@ -35,7 +35,7 @@ theorem snd_one_add_eps_smul_apply (E : Module.End (DualNumber k) (RootModule τ
     ((((1 : Module.End (DualNumber k) (RootModule τ (DualNumber k))) +
         (DualNumber.eps : DualNumber k) • E) (Finsupp.single b 1)) a).snd =
       (E (Finsupp.single b 1) a).fst := by
-  rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.smul_apply, Finsupp.add_apply,
+  rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, Finsupp.add_apply,
     Finsupp.smul_apply, smul_eq_mul, TrivSqZeroExt.snd_add, snd_single_one, DualNumber.snd_mul,
     DualNumber.fst_eps, DualNumber.snd_eps]
   ring

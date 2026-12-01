@@ -47,13 +47,13 @@ private theorem exists_swap_of_normal_sharp_three
   obtain ⟨t, ht⟩ := MulAction.exists_smul_eq N e target
   have hta : (t : G) • a = b := by
     have := DFunLike.congr_fun ht 0
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, target, a] using this
+    simpa [smul_apply, Subgroup.smul_def, target, a] using this
   have htb : (t : G) • b = a := by
     have := DFunLike.congr_fun ht 1
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, target, b] using this
+    simpa [smul_apply, Subgroup.smul_def, target, b] using this
   have htc : (t : G) • c = c := by
     have := DFunLike.congr_fun ht 2
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def, target, c, Equiv.swap_apply_of_ne_of_ne hac.symm hbc.symm] using this
+    simpa [smul_apply, Subgroup.smul_def, target, c, Equiv.swap_apply_of_ne_of_ne hac.symm hbc.symm] using this
   have heval := tuple_eval_injective N X 3 h3 hN e
   have hcomm : ∀ g : G, g • a = a → g • b = b → g • c = c →
       g * (t : G) = (t : G) * g := by
@@ -68,7 +68,7 @@ private theorem exists_swap_of_normal_sharp_three
       apply Function.Embedding.ext
       intro i
       fin_cases i <;>
-        simp only [Function.Embedding.smul_apply, Subgroup.smul_def]
+        simp only [smul_apply, Subgroup.smul_def]
       · change (g * (t : G) * g⁻¹) • a = (t : G) • a
         simp only [mul_smul, hga', hta, hgb]
       · change (g * (t : G) * g⁻¹) • b = (t : G) • b

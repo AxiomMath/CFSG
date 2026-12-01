@@ -43,7 +43,7 @@ theorem invariant_of_gens {gs : List (Array ℕ)} (hgs : GensOK gs) {P : ℕ →
     have hlt : codeOf (y (vecOf n)) < 4096 := codeOf_lt _
     have hr' := okRows_spec (hgs r hr).1
     have e1 : (x * y) (vecOf n) = x (vecOf (codeOf (y (vecOf n)))) := by
-      rw [LinearEquiv.mul_apply, vecOf_codeOf]
+      rw [mul_apply_eq_comp, vecOf_codeOf]
     have e2 : x (vecOf (codeOf (y (vecOf n)))) = vecOf (appN r (codeOf (y (vecOf n)))) := by
       rw [hx, ← vecOf_appN]
     rw [e1, e2, codeOf_vecOf (appN_lt hr'.2 _)]
@@ -56,7 +56,7 @@ theorem exists_of_reach {gs : List (Array ℕ)} (hgs : GensOK gs) {P : ℕ → B
   obtain ⟨U₂, hU₂, h₂⟩ := orbitList_spec hgs v _ (hreach _ (codeOf_lt b) hb)
   rw [vecOf_codeOf] at h₁ h₂
   refine ⟨U₂ * U₁⁻¹, mul_mem hU₂ (inv_mem hU₁), ?_⟩
-  rw [LinearEquiv.mul_apply, h₁, inv_apply_apply]
+  rw [mul_apply_eq_comp, h₁, inv_apply_apply]
   exact h₂.symm
 
 theorem forall_lt_4096 {p : ℕ → Bool} (h : (List.range 4096).all p = true) :
@@ -155,6 +155,6 @@ theorem exists_E0_of_images {c v w : V12} (hv : ∃ U ∈ E0, U c = v) (hw : ∃
   obtain ⟨A, hA, rfl⟩ := hv
   obtain ⟨B, hB, rfl⟩ := hw
   refine ⟨B * A⁻¹, mul_mem hB (inv_mem hA), ?_⟩
-  rw [LinearEquiv.mul_apply, inv_apply_apply]
+  rw [mul_apply_eq_comp, inv_apply_apply]
 
 end CFSG.GF2Type.Smith1979.IdxFour

@@ -22,7 +22,7 @@ theorem toMat_zero8' : toMat 8 8 zero8 = 0 := by
 
 theorem toMat_id8' : toMat 8 8 id8 = 1 := by
   ext r c
-  rw [toMat_apply, id8, one_apply]
+  rw [toMat_apply, id8, Matrix.one_apply]
   revert r c; decide
 
 theorem toMat_eProdBits (mask : ℕ) :

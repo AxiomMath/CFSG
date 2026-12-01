@@ -48,7 +48,7 @@ theorem odd_twisted_E6_conj_involution_fixed_p_components
     have hpow : y ^ Fintype.card E = y :=
       congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
     refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero (ZMod p) Fintype.one_lt_card, ?_⟩
+      Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, ?_⟩
     rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
   obtain ⟨-, -, hHR, -, -, -, hder⟩ := odd_diagram_Frobenius_fixed_derived_root_group TwistTag.E6
     hp hf hodd K hKo σ.toRingHom hσ k Fr hFr

@@ -70,7 +70,7 @@ theorem card_fixing_map {K₀ : Type} [Field K₀] (β : K₀ →+* F) :
       rintro _ ⟨A, rfl⟩
       apply Subtype.ext
       ext i j
-      rw [slFieldAut_apply, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      rw [slFieldAut_apply, Matrix.SpecialLinearGroup.map_apply_coe,
         Matrix.map_apply, σ.2]⟩)
   constructor
   · intro σ τ h

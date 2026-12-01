@@ -35,7 +35,7 @@ private theorem aux_coe_mul_self {t : OGroup Q} (htt : t * t = 1) :
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem aux_apply_apply {t : OGroup Q} (htt : t * t = 1) (v : V) :
     (t : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) v) = v := by
-  rw [← LinearEquiv.mul_apply, aux_coe_mul_self htt, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, aux_coe_mul_self htt, FunLike.coe_one_eq_id, id]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem aux_radical_restrict_polar {W : Submodule (ZMod 3) V} {x : W}
@@ -287,7 +287,7 @@ theorem exists_involution_of_commSp (_hQ : Q.Nondegenerate) {N : Submodule (ZMod
     have hv : v = d (a, b) := by
       rw [hx]
       exact (d.apply_symm_apply v).symm
-    rw [LinearEquiv.mul_apply, hv, htapply, htapply, neg_neg]
+    rw [mul_apply_eq_comp, hv, htapply, htapply, neg_neg]
     simp
   have htt : (⟨t₁, htO⟩ : OGroup Q) * ⟨t₁, htO⟩ = 1 := Subtype.ext htt₁
   have hcomm : commSp (⟨t₁, htO⟩ : OGroup Q) = N := by

@@ -97,7 +97,7 @@ theorem eq_of_mul_self_eq_one [CharP k 2] (hρ : IsSimpleRep ρ)
   have hXY : ∀ w : W, X w = c • Y w := hc
   have hsq : (c * c) • v = v := by
     have h1 : X (X v) = v := by
-      rw [← LinearEquiv.mul_apply, hX2]; rfl
+      rw [← mul_apply_eq_comp, hX2]; rfl
     have h2 : X (X v) = (c * c) • ((Y * Y) v) := by
       calc X (X v) = X (c • Y v) := by rw [hXY v]
         _ = c • X (Y v) := by rw [map_smul]

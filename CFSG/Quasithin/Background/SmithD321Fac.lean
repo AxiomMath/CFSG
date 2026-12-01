@@ -126,9 +126,9 @@ private theorem rk_extendBy [Finite Γ] {A : Subgroup Γ}
     {hBA : B ≤ A} {a : Γ} {ha : a ∈ A} (haB : a ∉ B) :
     rk ↥(extendBy hAc hA2 hBA ha) = rk ↥B + 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold rk
-  rw [card_extendBy haB, padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self,
-    add_comm]
+  simp only [rk, Nat.padicValNat_def]
+  rw [card_extendBy haB, Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne',
+    Nat.Prime.multiplicity_self, add_comm]
 
 variable {Q : Type*} [CommGroup Q] [MulDistribMulAction Γ Q]
 

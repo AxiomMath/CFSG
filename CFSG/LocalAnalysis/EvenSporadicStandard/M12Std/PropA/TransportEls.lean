@@ -126,7 +126,7 @@ theorem IsEmb.G1 (hE : IsEmb L t x K D t₀ x₀ ι) (M : Model K D t₀ x₀) :
       ⟨x, hE.x_mem_C⟩ * (c₁ * ⟨w, hwC⟩ * c₁⁻¹) := by
     apply hE.inj
     simp only [map_mul, map_inv, hx0, hc₁ι]
-    simpa only [heq] using mem_centralizer_singleton_iff.mp hc₁mem
+    simpa only [heq] using (mem_centralizer_singleton_iff.mp hc₁mem).eq
   have hu_comm : (c₁ : G) * w * (c₁ : G)⁻¹ * x =
       x * ((c₁ : G) * w * (c₁ : G)⁻¹) := by
     simpa using congrArg Subtype.val hu1_comm

@@ -325,7 +325,7 @@ theorem exists_scalar_of_smul_on [Finite K] (hp : p.Prime) (hβ : β = 0 ∨ β.
     | zero => intro u _; simp
     | succ n ih =>
       intro u hu
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hc u hu, map_smul, ih u hu, smul_smul,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hc u hu, map_smul, ih u hu, smul_smul,
         pow_succ']
   have hcp : c ^ p = 1 := by
     have h1 := hpow p u₀ hu₀

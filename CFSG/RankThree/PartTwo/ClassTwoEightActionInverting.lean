@@ -143,7 +143,7 @@ theorem class_two_eight_action_inverting_quotient {p : ℕ} [hp : Fact p.Prime] 
     intro x
     have h := congrArg (fun f : Module.End (ZMod p) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) ha
-    simp only [hρV, Module.End.one_apply] at h
+    simp only [hρV, one_apply_eq_self] at h
     exact congrArg Additive.toMul h
   have hfixV : ∀ a : A, a ≠ 1 →
       Module.finrank (ZMod p) (Module.End.eigenspace (ρV a) 1) ≤ 2 := by
@@ -237,14 +237,14 @@ theorem class_two_eight_action_inverting_quotient {p : ℕ} [hp : Fact p.Prime] 
     · intro h x
       have h1 := congrArg (fun g : Module.End (ZMod p) (Additive (P ⧸ frattini P)) =>
         g (Additive.ofMul (x : P ⧸ frattini P))) h
-      simp only [hρV, LinearMap.neg_apply, Module.End.one_apply] at h1
+      simp only [hρV, LinearMap.neg_apply, one_apply_eq_self] at h1
       exact congrArg Additive.toMul h1
     · intro h
       apply LinearMap.ext
       intro w
       obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul w)
       have hwx : w = Additive.ofMul (x : P ⧸ frattini P) := by rw [hx]; rfl
-      rw [hwx, hρV, h x, LinearMap.neg_apply, Module.End.one_apply]
+      rw [hwx, hρV, h x, LinearMap.neg_apply, one_apply_eq_self]
       rfl
   have hunique : ∀ b : A, (b ≠ 1 ∧
       ∀ x : P, ((ρ b x : P) : P ⧸ frattini P) = ((x : P ⧸ frattini P))⁻¹) → b = a₀ :=
@@ -272,8 +272,8 @@ theorem class_two_eight_action_inverting_quotient {p : ℕ} [hp : Fact p.Prime] 
       apply LinearMap.ext
       intro w
       have h := congrArg (fun g : Module.End (ZMod p) (Additive (P ⧸ frattini P)) => g w) hββ
-      simp only [Module.End.mul_apply, Module.End.one_apply] at h
-      simp only [Module.End.mul_apply, LinearMap.neg_apply, Module.End.one_apply, map_neg, h]
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at h
+      simp only [mul_apply_eq_comp, LinearMap.neg_apply, one_apply_eq_self, map_neg, h]
     refine ⟨hγ, ?_⟩
     let g : A →* A :=
       { toFun := fun a => a⁻¹ * γ a

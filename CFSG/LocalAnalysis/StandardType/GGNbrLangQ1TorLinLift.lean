@@ -61,7 +61,7 @@ private theorem l02qt3_map_fixSubgroup_conjSL {ι : Type} [Fintype ι] [Decidabl
   ext x
   simp only [Subgroup.mem_map, Subgroup.mem_inf,
     CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · rintro ⟨y, hy, rfl⟩
     have h := congrArg (fun z : ↥(LargeEvenSLGroup ι K) => (z : GL ι K)) hy

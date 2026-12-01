@@ -137,7 +137,7 @@ theorem lift_involution (hBnd : B.Nondegenerate) [Nontrivial V] {T : sesqUnitary
       exact hv (hBnd.1 v h0)
     have h1 := mem_sesqUnitaryGroup.mp T.2 v w
     change B (spOp T v) (spOp T w) = B v w at h1
-    simp only [hc, LinearMap.smul_apply, Module.End.one_apply, map_smul, smul_eq_mul] at h1
+    simp only [hc, LinearMap.smul_apply, one_apply_eq_self, map_smul, smul_eq_mul] at h1
     have hc2 : c * c = 1 := by
       have h3 : (c * c - 1) * B v w = 0 := by linear_combination h1
       exact sub_eq_zero.mp ((mul_eq_zero.mp h3).resolve_right hw)
@@ -247,7 +247,7 @@ theorem eq_one_of_mem_spSigns (h2 : (2 : K) ≠ 0) {g : sesqUnitaryGroup B} (hg 
   · exfalso
     obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
     have h3 := hfix w hwW
-    rw [h1, LinearMap.neg_apply, Module.End.one_apply] at h3
+    rw [h1, LinearMap.neg_apply, one_apply_eq_self] at h3
     have h4 : (2 : K) • w = 0 := by
       rw [two_smul]
       nth_rewrite 1 [← h3]

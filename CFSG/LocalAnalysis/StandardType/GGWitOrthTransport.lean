@@ -17,7 +17,7 @@ open Subgroup
     simp [LinearEquiv.trans_apply]
   map_mul' g h := by
     ext v
-    simp [LinearEquiv.mul_apply, LinearEquiv.trans_apply]
+    simp [LinearEquiv.trans_apply]
 
 @[simp] lemma owTr_conj_apply {p : ℕ} {U V : Type} [AddCommGroup U] [Module (ZMod p) U]
     [AddCommGroup V] [Module (ZMod p) V] (e : U ≃ₗ[ZMod p] V) (g : U ≃ₗ[ZMod p] U) :

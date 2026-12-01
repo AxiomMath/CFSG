@@ -51,7 +51,7 @@ theorem compat_mul {W : Type} [AddCommGroup W] [Module (ZMod 2) W] {C : Subgroup
     rw [← hd, LinearEquiv.symm_apply_apply]
   have hcs : (c : GLV V) = s (e c) := by
     rw [hs, MulEquiv.symm_apply_apply]
-  rw [LinearEquiv.mul_apply, h1, hcs]
+  rw [mul_apply_eq_comp, h1, hcs]
   exact hψC (e c) x a'
 
 end Compat

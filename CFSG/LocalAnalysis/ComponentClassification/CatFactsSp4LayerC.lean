@@ -73,7 +73,7 @@ theorem card_center_fixOf_nonsquare {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
       d • 1 := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, hAg, hAg, mulVec_mulVec, hAA, smul_mulVec, one_mulVec]
+    rw [mul_apply_eq_comp, hAg, hAg, mulVec_mulVec, hAA, smul_mulVec, one_mulVec]
     rfl
   have hμ' : ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)ᵀ *
       formJ 2 K * ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =

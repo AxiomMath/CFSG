@@ -102,8 +102,8 @@ theorem kf_sp4CenGL6 : KF_Sp4CenGL6 := by
   have huY' : u0 ∈ Y.map e.toMonoidHom := ⟨u, huY, heu⟩
   have hYC' : Y.map e.toMonoidHom ≤ Subgroup.centralizer {u0} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← heu, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hYC hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← heu]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hYC hy)).map e.toMonoidHom
   have hφY' : ∀ σ, (e.toMonoidHom.comp φ) σ ∈ Y.map e.toMonoidHom :=
     fun σ => ⟨φ σ, hφY σ, rfl⟩
   have hφ3' : (e.toMonoidHom.comp φ) (adj 0 * adj 1) ≠ 1 := by

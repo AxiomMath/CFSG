@@ -96,9 +96,9 @@ theorem oddCoreIn_le_oddCoreIn_of_inO2 {z u : G} (hz2 : IsPGroup 2 (Subgroup.zpo
     rintro _ ⟨n', hn', rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hn : (n' : G) ∈ N := Subgroup.mem_subgroupOf.mp hn'
-    have hc : (n' : G) * z = z * n' := Subgroup.mem_centralizer_singleton_iff.mp (oddCoreIn_le _ hn)
+    have hc : Commute (n' : G) z := Subgroup.mem_centralizer_singleton_iff.mp (oddCoreIn_le _ hn)
     have : n' * zH = zH * n' := Subtype.ext hc
-    rw [← map_mul, ← map_mul, this]
+    exact Commute.map this π
   have hfwd : ∀ g ∈ Subgroup.centralizer ({π zH} : Set (↥H ⧸ O)), ∀ x ∈ Nb, g * x * g⁻¹ ∈ Nb := by
     intro g hg x hx
     rw [hcent] at hg

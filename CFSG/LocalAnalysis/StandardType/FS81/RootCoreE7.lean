@@ -97,7 +97,7 @@ private theorem centralizes_inf_centralizer_of_normal_threePrime
     have h1 : Commute (q⁻¹ * c⁻¹) x := hqx.inv_left.mul_left hcx'.inv_left
     have h2 : Commute (c * (q⁻¹ * c⁻¹)) x := hcx'.mul_left h1
     have h3 : Commute (q * (c * (q⁻¹ * c⁻¹))) x := hqx.mul_left h2
-    simpa [mul_assoc] using h3.eq
+    simpa only [mul_assoc] using h3
   have hmem : q * (c * q⁻¹ * c⁻¹) ∈ Q ⊓ (K ⊓ Subgroup.centralizer ({x} : Set G)) :=
     ⟨hcommQ, hcommK, hcommx⟩
   rw [hbot, Subgroup.mem_bot] at hmem
@@ -219,7 +219,7 @@ private theorem exists_mul_zpowers_map_perpLevi_of_mem_inf_centralizer_E7
     apply MulEquiv.injective ψ
     simp only [map_mul, MulEquiv.apply_symm_apply]
     apply Subgroup.subtype_injective K
-    simpa using Subgroup.mem_centralizer_singleton_iff.1 hcx
+    simpa using (Subgroup.mem_centralizer_singleton_iff.1 hcx).eq
   obtain ⟨y₀, hy₀, d₀, hd₀, hcd⟩ :=
     exists_mul_of_mem_centralizer_nonsplit_E7_of_finite (K := ZMod 2)
       (X := Subgroup.zpowers r) hXJ hXcard hXcyc hc'

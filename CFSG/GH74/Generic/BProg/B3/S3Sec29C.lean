@@ -305,10 +305,10 @@ theorem perfectCore_le_cSec (hKG : S16cKG) {v : G} {M : Subgroup G} {y : G}
   let ρ : ↥P →* ↥(autFixing S) := (actHom hPv hPM).codRestrict (autFixing S) hfixP
   obtain ⟨n, hn⟩ := hsolv
   rintro _ ⟨x, hx, rfl⟩
-  have hx' : x ∈ derivedSeries ↥P n := (Subgroup.mem_iInf.1 hx) n
-  have h1 : ρ x ∈ derivedSeries ↥(autFixing S) n := by
+  have hx' : x ∈ Subgroup.derivedSeries ↥P n := (Subgroup.mem_iInf.1 hx) n
+  have h1 : ρ x ∈ Subgroup.derivedSeries ↥(autFixing S) n := by
     have := Subgroup.mem_map_of_mem ρ hx'
-    exact map_derivedSeries_le_derivedSeries ρ n this
+    exact Subgroup.map_derivedSeries_le_derivedSeries ρ n this
   rw [hn, Subgroup.mem_bot] at h1
   have h2 : actHom hPv hPM x = 1 := congrArg Subtype.val h1
   refine mem_cSec_of_piC hM (hPv x.2) fun g hg => ?_

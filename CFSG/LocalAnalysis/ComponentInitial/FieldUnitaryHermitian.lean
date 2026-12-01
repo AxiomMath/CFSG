@@ -17,8 +17,8 @@ variable {k : Type*} [Field k] {σ : k →+* k} {M : Type*} [AddCommGroup M] [Mo
   inv_mem' {g} hg x y := by
     have h := hg (((g⁻¹ : LinearMap.GeneralLinearGroup k M) : M →ₗ[k] M) x)
       (((g⁻¹ : LinearMap.GeneralLinearGroup k M) : M →ₗ[k] M) y)
-    simp only [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply] at h
+    simp only [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self] at h
     exact h.symm
 
 theorem mem_sesqUnitaryGroup {B : M →ₛₗ[σ] M →ₗ[k] k} {g : LinearMap.GeneralLinearGroup k M} :

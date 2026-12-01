@@ -66,7 +66,7 @@ theorem ggReflClosed_of_indep {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
     exact hf0 (LinearMap.ext hcon)
   have hfv : f v = 2 := by
     have h1 : ρ t (ρ t w₀) = w₀ := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, ht2, map_one]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, ht2, map_one]; rfl
     rw [hvf (ρ t w₀), hvf w₀, map_sub, map_smul, smul_eq_mul] at h1
     have h3 : (f w₀ * (f v - 2)) • v = 0 := by linear_combination (norm := module) h1
     have h4 := (smul_eq_zero.mp h3).resolve_right hv0

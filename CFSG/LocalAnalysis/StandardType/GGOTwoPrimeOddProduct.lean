@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOTwoPrimeMap
+public import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -19,7 +20,7 @@ theorem ggOTwoPrime_sup_of_isPGroup_odd {G : Type*} [Group G] {p : ℕ}
       hFR.trans (Subgroup.centralizer_le_normalizer _)
     rw [sup_comm] at hx
     obtain ⟨r, hr, f, hf, rfl⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hFN).mp hx
+      (Subgroup.mem_sup_of_right_le_normalizer_left hFN).mp hx
     have hrf : Commute r f := Subgroup.mem_centralizer_iff.mp (hFR hf) r hr
     have he : r ^ (2 ^ k) * f ^ (2 ^ k) = 1 := by
       simpa only [hrf.mul_pow] using hxk

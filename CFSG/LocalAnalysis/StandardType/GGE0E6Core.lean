@@ -92,8 +92,8 @@ theorem ggE0Model_e6
     intro ε hε
     have h1 : MulAut.conj ε ∈ Subgroup.centralizer {β} := hEβ hε
     rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-    apply hcj
-    simpa only [map_mul, hs] using h1
+    rw [← hs] at h1
+    exact Commute.of_map hcj h1
   have hcent : (MulAut.conj : ↥(adjointGroup .E6 K) →* MulAut ↥(adjointGroup .E6 K)).range ⊓
       Subgroup.centralizer {β} = (Subgroup.centralizer {s}).map MulAut.conj := by
     rw [← hs]
@@ -103,11 +103,10 @@ theorem ggE0Model_e6
       obtain ⟨w, hw⟩ := hxr
       rw [← hw] at hxc ⊢
       refine ⟨w, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-      apply hcj
-      simpa only [map_mul] using Subgroup.mem_centralizer_singleton_iff.mp hxc
+      exact Commute.of_map hcj (Subgroup.mem_centralizer_singleton_iff.mp hxc)
     · rintro ⟨w, hw, rfl⟩
       refine ⟨⟨w, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hw]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hw).map MulAut.conj
   have hX'map : IsComponentOf (X'.map MulAut.conj)
       ((Subgroup.centralizer {s}).map MulAut.conj) := by
     rw [hXeq, ← hcent]

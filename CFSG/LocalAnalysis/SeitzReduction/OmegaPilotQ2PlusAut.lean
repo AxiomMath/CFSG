@@ -27,7 +27,7 @@ theorem matrixConjugation_inl_apply (S A : GL (Fin d) K) :
   rw [matrixConjugation_apply]
   have h1 : (SemidirectProduct.inl S : coordinateSemilinearGroup d K).right = 1 := rfl
   rw [h1, map_one]
-  try rfl
+  rfl
 
 theorem matrixProjectiveImage_eq_top_of_similarity {Q Q' : QuadraticForm K (Fin d → K)}
     (S : GL (Fin d) K) (ν : Kˣ) (hS : ∀ v, Q' (matrixLinearIso S v) = ν * Q v)
@@ -49,7 +49,7 @@ theorem matrixProjectiveImage_eq_top_of_similarity {Q Q' : QuadraticForm K (Fin 
     intro w
     have h1 := hS (matrixLinearIso S⁻¹ w)
     have h2 : matrixLinearIso S (matrixLinearIso S⁻¹ w) = w := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     rw [h2] at h1
     rw [h1, ← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]

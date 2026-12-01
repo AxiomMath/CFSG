@@ -134,10 +134,10 @@ theorem map_centralizer_eq_of_odd_ker {W K : Type*} [Group W] [Group K]
   refine le_antisymm ?_ ?_
   · rintro _ ⟨w, hw, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have hwd : w * d = d * w := by
+    have hwd : Commute w d := by
       have hw' : w ∈ Subgroup.centralizer ({d} : Set W) := hw
       exact Subgroup.mem_centralizer_singleton_iff.mp hw'
-    rw [← map_mul, ← map_mul, hwd]
+    exact hwd.map π
   · intro k hk
     rw [Subgroup.mem_centralizer_singleton_iff] at hk
     obtain ⟨w, rfl⟩ := hπ k

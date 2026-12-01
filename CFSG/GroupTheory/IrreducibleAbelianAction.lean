@@ -58,7 +58,7 @@ noncomputable def glEndHom {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
       have hcomm : f * (glEndHom A ⟨a, ha⟩) = (glEndHom A ⟨a, ha⟩) * f :=
         ((hRcentral hf) (glEndHom A ⟨a, ha⟩) ⟨⟨a, ha⟩, rfl⟩).symm
       change f ((glEndHom A ⟨a, ha⟩) v) = 0
-      rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply, hv, map_zero]
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp, hv, map_zero]
     rcases hirr (LinearMap.ker f) hker with hbot | htop
     · exact LinearMap.ker_eq_bot.1 hbot
     · exact absurd (LinearMap.ker_eq_top.1 htop) hf0
@@ -107,7 +107,7 @@ private theorem eq_one_of_pow_prime_eq_one_of_centralizes
         (a : Module.End k V) * ((x : Module.End k V) - 1)
       rw [sub_mul, mul_sub, hxcomm a ha, one_mul, mul_one]
     change N ((a : Module.End k V) v) = 0
-    rw [← Module.End.mul_apply, hNa, Module.End.mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, hNa, mul_apply_eq_comp, hv, map_zero]
   have hker_ne : N.ker ≠ ⊥ := by
     intro hbot
     have hinj : Function.Injective N := LinearMap.ker_eq_bot.mp hbot
@@ -505,7 +505,7 @@ private theorem conj_comm_of_apply {A U : Subgroup G} [CommGroup U]
     apply (Additive.toMul (α := U)).injective
     let u : U := Additive.toMul x
     have hx : Additive.ofMul u = x := rfl
-    rw [← hx, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [← hx, mul_apply_eq_comp, mul_apply_eq_comp]
     apply Subtype.ext
     rw [hρA_apply, hρA_apply, hρA_apply, hρA_apply]
     let c : G := ⁅(a0 : G), (b0 : G)⁆
@@ -962,7 +962,7 @@ theorem isCyclic_mod_centralizer_of_isPGroup_normalizer {U A P : Subgroup G}
     apply (Additive.toMul (α := U)).injective
     let u : U := Additive.toMul x
     have hx : Additive.ofMul u = x := rfl
-    rw [← hx, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [← hx, mul_apply_eq_comp, mul_apply_eq_comp]
     apply Subtype.ext
     rw [← map_inv]
     simp only [hρP_apply, hρA_apply]

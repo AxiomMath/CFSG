@@ -42,7 +42,7 @@ theorem row_if1_of_col (g : hypSU h 2 0)
       ((g : GL Ix K) : Matrix Ix Ix K) if1 b = hypGram 2 0 K ie1 b := by
     intro b
     have := congrFun (congrFun hg ie1) b
-    rw [mul_apply, sum_ix] at this
+    rw [Matrix.mul_apply, sum_ix] at this
     simp only [mul_hypGram_apply, transpose_apply, map_apply, hypPartner_ie1, hypPartner_ie2,
       hypPartner_if1, hypPartner_if2, h2, h3, h4, map_zero, zero_mul, zero_add, add_zero]
       at this
@@ -115,7 +115,7 @@ theorem mem_parP_iff (g : hypSU h 2 0) :
 theorem chi_mul {g g' : hypSU h 2 0} (hg' : g' ∈ parP h) :
     chi h (g * g') = chi h g * chi h g' := by
   have hc := (mem_parP_iff h g').mp hg'
-  rw [chi, coe_mul_hypSU, mul_apply, sum_ix, hc ie2 ie2_ne_ie1, hc if1 if1_ne_ie1,
+  rw [chi, coe_mul_hypSU, Matrix.mul_apply, sum_ix, hc ie2 ie2_ne_ie1, hc if1 if1_ne_ie1,
     hc if2 if2_ne_ie1, chi, chi]
   ring
 
@@ -129,16 +129,16 @@ theorem rho_mul {g g' : hypSU h 2 0} (hg : g ∈ parP h) (hg' : g' ∈ parP h) :
   have r4 := hr if2 if2_ne_if1
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp only [rho, coe_mul_hypSU, mul_apply, sum_ix, Fin.sum_univ_two,
+    simp only [rho, coe_mul_hypSU, Matrix.mul_apply, sum_ix, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.empty_val', Matrix.cons_val_fin_one, c2, c4, r2, r4, zero_mul, mul_zero, zero_add,
       add_zero, Fin.zero_eta, Fin.isValue, Fin.mk_one]
 
-theorem chi_one : chi h 1 = 1 := by simp [chi, one_apply]
+theorem chi_one : chi h 1 = 1 := by simp [chi]
 
 theorem rho_one : rho h 1 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [rho, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [rho]
 
 theorem mem_radQ_of_chi_rho {g : hypSU h 2 0} (hg : g ∈ parP h) (hchi : chi h g = 1)
     (hrho : rho h g = 1) : g ∈ radQ h := by
@@ -165,7 +165,7 @@ theorem mem_radQ_of_chi_rho {g : hypSU h 2 0} (hg : g ∈ parP h) (hchi : chi h 
       ((g : GL Ix K) : Matrix Ix Ix K) k j = hypGram 2 0 K i j := by
     intro i j
     have := congrFun (congrFun hgram i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [mul_hypGram_apply, transpose_apply, map_apply] using this
   clear hgram hrho hcol hrow
   rw [mem_radQ]
@@ -194,7 +194,7 @@ theorem mem_radQ_of_chi_rho {g : hypSU h 2 0} (hg : g ∈ parP h) (hchi : chi h 
   refine ⟨G ie2 if1, G if2 if1, G ie1 if1, hadm, ?_⟩
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, c2, c3, c4, r2, r4, hchi, hff, p00, p01, p10, p11, g12, g14]
+    simp [sMat_apply, c2, c3, c4, r2, r4, hchi, hff, p00, p01, p10, p11, g12, g14]
 
 theorem radQ_le_parP : radQ h ≤ parP h := by
   rintro g ⟨x, y, c, -, hg⟩
@@ -222,9 +222,9 @@ theorem rho_mul_inv {g : hypSU h 2 0} (hg : g ∈ parP h) : rho h g * rho h g⁻
 
 theorem chi_rho_of_mem_radQ {g : hypSU h 2 0} (hg : g ∈ radQ h) : chi h g = 1 ∧ rho h g = 1 := by
   obtain ⟨x, y, c, -, hgm⟩ := hg
-  refine ⟨by simp [chi, hgm, sMat_apply, one_apply], ?_⟩
+  refine ⟨by simp [chi, hgm, sMat_apply], ?_⟩
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [rho, hgm, sMat_apply, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [rho, hgm, sMat_apply]
 
 theorem parP_le_normalizer_radQ : parP h ≤ Subgroup.normalizer (radQ h : Set (hypSU h 2 0)) := by
   have key : ∀ p ∈ parP h, ∀ g ∈ radQ h, p * g * p⁻¹ ∈ radQ h := by

@@ -60,7 +60,7 @@ theorem e189_orth_projective (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
       rw [hπz₁]
       exact (Frame.mem_span_iff_inv fr₁ h2).mp hx
     have e := LinearEquiv.congr_fun hB1 x
-    simp only [LinearEquiv.mul_apply, hx', map_neg, LinearEquiv.neg_apply] at e
+    simp only [mul_apply_eq_comp, hx', map_neg, LinearEquiv.neg_apply] at e
     have e' : π z₁ (π t₁ x) = π t₁ x := neg_injective e
     rw [Frame.mem_perp_iff_fix fr₁ h2, ← hπz₁]
     show π z₁ (π z₁ (π t₁ x)) = π z₁ (π t₁ x)
@@ -160,7 +160,7 @@ theorem e189_orth_projective (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
     rw [hπa] at h0
     have hbb : bar * bar = LinearEquiv.neg K := by
       ext v
-      simp [LinearEquiv.mul_apply, hbar2 v]
+      simp [hbar2 v]
     rw [hbb] at h0
     obtain ⟨v₀, hv₀⟩ := exists_ne (0 : V)
     have := LinearEquiv.congr_fun h0 v₀

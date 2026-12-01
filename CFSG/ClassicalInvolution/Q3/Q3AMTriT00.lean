@@ -70,7 +70,9 @@ theorem PspSetting.exists_layerPair [IsSimpleGroup G]
   have htE : t ∈ exactCore3 z J :=
     ⟨ht.mem, Subgroup.mem_centralizer_singleton_iff.mpr hzt.symm⟩
   have hztE : z * t ∈ exactCore3 z K' :=
-    ⟨huK'.mem, Subgroup.mem_centralizer_singleton_iff.mpr (by rw [mul_assoc, ← hzt])⟩
+    ⟨huK'.mem, Subgroup.mem_centralizer_singleton_iff.mpr (by
+      show (z * t) * z = z * (z * t)
+      rw [mul_assoc, ← hzt])⟩
   have htY : t ∈ nbrLayer Ω K z := exactCore3_le_nbrLayer hJ htE
   have hztY : z * t ∈ nbrLayer Ω K z := exactCore3_le_nbrLayer h.nbrK hztE
   have hzs : t * (z * t) = z := by

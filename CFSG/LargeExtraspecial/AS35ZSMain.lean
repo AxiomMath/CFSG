@@ -32,7 +32,7 @@ theorem ZSHyp.exists_endo (h : ZSHyp n q ρ) :
     rw [h0, LinearMap.zero_apply] at e
     exact h.oLine_ne_zero x.2.1 x.2.2 ha ha0 e.symm
   · have e := hJo x a ha
-    rw [h1, Module.End.one_apply] at e
+    rw [h1, one_apply_eq_self] at e
     exact hne e.symm
 
 end AS35ZS
@@ -47,7 +47,7 @@ theorem commute_of_mem_center {L : Subgroup (V ≃ₗ[ZMod 2] V)} {z : L}
   intro g hg v
   have e := Subgroup.mem_center_iff.1 hz ⟨g, hg⟩
   have e2 := congrArg (fun w : L => (w : V ≃ₗ[ZMod 2] V) v) e
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at e2
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp] at e2
   exact e2
 
 theorem center_eq_bot_of_endo {L : Subgroup (V ≃ₗ[ZMod 2] V)} [Nontrivial V]

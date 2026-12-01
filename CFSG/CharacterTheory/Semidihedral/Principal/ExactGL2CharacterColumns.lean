@@ -31,8 +31,8 @@ theorem card_centralizer_mulEquiv {C H : Type*} [Group C] [Group H] (π : C ≃*
       invFun := fun y => ⟨π.symm y, ?_⟩
       left_inv := fun x => Subtype.ext (π.symm_apply_apply x)
       right_inv := fun y => Subtype.ext (π.apply_symm_apply y) }
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp x.2]
+  · exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp x.2).map π)
   · rw [Subgroup.mem_centralizer_singleton_iff]
     apply π.injective
     rw [map_mul, map_mul, π.apply_symm_apply, Subgroup.mem_centralizer_singleton_iff.mp y.2]

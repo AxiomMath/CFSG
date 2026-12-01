@@ -107,7 +107,7 @@ theorem pow_two_pow_apply_add (g : V ≃ₗ[K] V) {w : V} (h : g (g w) + g w + w
       rw [e1, map_add, e1, add_comm (f w) w, add_assoc,
         CFSG.RankThree.OrthogonalInvolutions.add_self_vec K, add_zero]
     rw [show 2 ^ (k + 1) = 2 ^ k * 2 from pow_succ 2 k, pow_mul, ← hf, _root_.sq,
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply, e2, e1, ← add_assoc,
+      mul_apply_eq_comp, mul_apply_eq_comp, e2, e1, ← add_assoc,
       CFSG.RankThree.OrthogonalInvolutions.add_self_vec K, zero_add,
       CFSG.RankThree.OrthogonalInvolutions.add_self_vec K]
 
@@ -129,8 +129,8 @@ theorem eichler_mul_eichler_apply_add {w w' x x' : V} (hQw : Q w = 0) (hQw' : Q 
   have e1w' : eichler Q w x w' = w' + w := by
     rw [eichler_apply hQw hwx, hw'w, h2, zero_smul, add_zero, mul_zero, add_zero, one_smul,
       CFSG.RankThree.OrthogonalInvolutions.sub_eq_add_vec K]
-  have hg : (eichler Q w x * eichler Q w' x') w = w' := by rw [LinearEquiv.mul_apply, e2w, e1]
-  rw [hg, LinearEquiv.mul_apply, e2w', e1w',
+  have hg : (eichler Q w x * eichler Q w' x') w = w' := by rw [mul_apply_eq_comp, e2w, e1]
+  rw [hg, mul_apply_eq_comp, e2w', e1w',
     show w' + w + w' + w = (w' + w') + (w + w) by abel,
     CFSG.RankThree.OrthogonalInvolutions.add_self_vec K,
     CFSG.RankThree.OrthogonalInvolutions.add_self_vec K, add_zero]
@@ -142,7 +142,7 @@ theorem eichler_sub_mem (hL : ∀ v, v ∈ L ↔ ∀ w ∈ W, polar Q w v = 0) {
   · have hua : polar Q u a = 0 := by rw [polar_comm]; exact (hL u).1 hu a ha
     rw [eichler_apply h.1 h.2, hua, zero_smul, add_zero, mul_zero, add_zero, sub_sub_cancel_left]
     exact W.neg_mem (W.smul_mem _ ha)
-  · rw [eichler_of_not h, LinearEquiv.coe_one, id, sub_self]
+  · rw [eichler_of_not h, FunLike.coe_one_eq_id, id, sub_self]
     exact W.zero_mem
 
 omit [CharP K 2] in
@@ -158,9 +158,9 @@ omit [CharP K 2] in
 theorem pow_sub_mem (hWL : W ≤ L) {g : V ≃ₗ[K] V} (hg : ∀ u ∈ L, g u - u ∈ W) (n : ℕ) {u : V}
     (hu : u ∈ L) : (g ^ n) u - u ∈ W := by
   induction n generalizing u with
-  | zero => rw [pow_zero, LinearEquiv.coe_one, id, sub_self]; exact W.zero_mem
+  | zero => rw [pow_zero, FunLike.coe_one_eq_id, id, sub_self]; exact W.zero_mem
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact sub_mem_comp hWL (fun v hv => ih hv) hg hu
 
 omit [CharP K 2] in
@@ -459,11 +459,11 @@ theorem pow_two_eq_one_of_semilinear [Finite K] [CharP K 2] (hQ : Q.polarBilin.N
     | one => intro v; simp [matrixLinearEquiv_apply]
     | mul A B _ _ hA hB =>
       intro v
-      rw [matrixLinearEquiv_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hA, hB]
+      rw [matrixLinearEquiv_mul, mul_apply_eq_comp, mul_apply_eq_comp, hA, hB]
     | inv A _ hA =>
       intro v
       have e : ∀ y, matrixLinearEquiv A (matrixLinearEquiv A⁻¹ y) = y := fun y => by
-        rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, mul_inv_cancel]
         simp [matrixLinearEquiv_apply]
       apply (matrixLinearEquiv A).injective
       rw [e, ← hA, e]
@@ -599,7 +599,7 @@ theorem exists_shear_mem_closure_of_partner [Finite K] [CharP K 2]
     funext v
     change matrixLinearIso (E * Y * E⁻¹ * Y⁻¹) v = _
     rw [map_mul, map_mul, map_inv, map_mul, map_inv, hyY, hEdef, MulEquiv.apply_symm_apply,
-      hinv, mul_assoc, mul_assoc, ← mul_assoc y, hconj, LinearEquiv.mul_apply]
+      hinv, mul_assoc, mul_assoc, ← mul_assoc y, hconj, mul_apply_eq_comp]
     rfl
   rw [hfun]
   have hyu : y u - u ∈ W := hyL u hu
@@ -656,7 +656,7 @@ theorem exists_shear_mem_closure_add [CharP K 2] (hQ : Q.polarBilin.Nondegenerat
   have hfun : ⇑(matrixLinearEquiv (A₁ * A₂)) =
       ⇑(matrixLinearEquiv A₁) ∘ ⇑(matrixLinearEquiv A₂) := by
     funext v
-    rw [matrixLinearEquiv_mul, LinearEquiv.mul_apply]
+    rw [matrixLinearEquiv_mul, mul_apply_eq_comp]
     rfl
   rw [hfun]
   exact IsShear.comp (commSpace_le_fixSpace htt)

@@ -314,7 +314,7 @@ theorem card_RmodN_of_a6Case {g : G} {H : Hyp4 S g} {C : Cons311 S g} {ht : t �
   obtain ⟨-, -, hi, -⟩ := S45Q.commutator_isometryGroup_four hβ hnd hA.finrank_eq
   obtain ⟨Φ⟩ := S45Q.nonempty_isometryGroup_equiv_perm hβ hnd hA.finrank_eq
   rw [hA.eq_commutator]
-  set Sp := TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ)
+  set Sp := LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ)
   have hSp : Nat.card Sp = 720 := by
     rw [Nat.card_congr Φ.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl

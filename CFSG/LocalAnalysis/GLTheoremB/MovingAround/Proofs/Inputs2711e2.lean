@@ -864,7 +864,7 @@ theorem hnM_common_det (c c' : Fin 4 → ZMod 3) (hc₁ : hnM1.mulVec c = c) (hc
     fin_cases k <;> rfl
   exact sub_eq_zero.1 hd'
 
-theorem hn_conj_of_facts [Fact (Nat.Prime 3)] {C : MCert}
+theorem hn_conj_of_facts {C : MCert}
     (hC : mcertCheck (opsP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2 C = true)
     (hf : ∀ f ∈ hnMod.facts 3, f ∈ C.facts) (hw : hnMod.wf 3 = true)
     (hpcwf : pcWf (hnTops ++ hnMod.basisPc 3) = true)
@@ -962,7 +962,7 @@ theorem hn_conj_of_facts [Fact (Nat.Prime 3)] {C : MCert}
   exact eq_of_isElemAbelian_of_fixed Nat.prime_three hspanP hEel hcs hPc hfix hq₁P hq₂P hxy hg
     (CFSG.SectionRank.isElemAbelian_map hA _) (by rw [card_map_conj]; exact hAc)
 
-theorem regUnit_mem_span_of_eq_word [Fact (Nat.Prime 3)] {C : MCert}
+theorem regUnit_mem_span_of_eq_word {C : MCert}
     {hC : mcertCheck (opsP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2 C = true}
     {hf : ∀ f ∈ hnMod.facts 3, f ∈ C.facts} {hw : hnMod.wf 3 = true} {r e : ℕ} {l : List ℕ}
     (hord : MFact.ord r e ∈ C.facts) (heq : MFact.eq [(r, 1)] (hnMod.word l) ∈ C.facts) :

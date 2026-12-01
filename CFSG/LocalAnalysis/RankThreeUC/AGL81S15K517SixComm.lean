@@ -447,7 +447,7 @@ theorem two_le_pRank_of_conj_nodes (hq : q.ker ≤ Subgroup.center ↥L)
     simp
   · intro hc
     apply hwc
-    have h2 := Subgroup.Normal.conj_mem inferInstance _ hc g⁻¹
+    have h2 := Subgroup.Normal.conj_mem _ hc g⁻¹
     have e : g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w := by group
     rwa [e] at h2
 
@@ -547,7 +547,7 @@ theorem two_le_pRank_of_conj_nodes_q {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     simp
   · intro hc
     apply hwc
-    have h2 := Subgroup.Normal.conj_mem inferInstance _ hc g⁻¹
+    have h2 := Subgroup.Normal.conj_mem _ hc g⁻¹
     have e : g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w := by group
     rwa [e] at h2
 

@@ -110,13 +110,15 @@ theorem d321x_rank_cent {W : Type} [CommGroup W] [Finite W] {L A : Subgroup (Mul
   have hpos2 : Nat.card ψ.range ≠ 0 := Nat.card_pos.ne'
   have hv2 : padicValNat 2 (Nat.card ψ.range) ≤ 2 := by
     rcases hrange with h | h | h <;> rw [h]
-    · simp
-    · simp
-    · have : padicValNat 2 (2 ^ 2) = 2 := padicValNat.prime_pow 2
-      norm_num at this
+    · simp [Nat.padicValNat_def]
+    · simp [Nat.padicValNat_def]
+    · have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
+      have : padicValNat 2 4 = 2 := by
+        rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       omega
   unfold rk
-  rw [← hcard, padicValNat.mul hpos1 hpos2]
+  simp only [Nat.padicValNat_def] at hv2 ⊢
+  rw [← hcard, Nat.multiplicity_mul hpos1 hpos2]
   omega
 
 theorem d321r_relIndex_realizesVia {W : Type} [CommGroup W] {D : FFModel}
@@ -177,6 +179,6 @@ theorem d321x_rk_sec {W : Type} [CommGroup W] {L : Subgroup (MulAut W)} {U Z : S
     exact key
   have h2 : (8 : ℕ) ^ 4 = 2 ^ 12 := by norm_num
   unfold rk
-  rw [h, h2, padicValNat.prime_pow]
+  rw [h, h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin

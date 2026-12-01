@@ -172,7 +172,7 @@ theorem semilinear_mem_ratioGroup {A : GL (Fin 3) K}
   set M := SpecialLinearGroup.map σ.toRingHom g with hM
   have hMc : ∀ i j, (M : Matrix (Fin 3) (Fin 3) K) i j = σ ((g : Matrix (Fin 3) (Fin 3) K) i j) :=
     fun i j => by
-      rw [hM, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+      rw [hM, SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       rfl
   have hMB : M ∈ upperTriangular 3 K := fun i j hij => by rw [hMc, hgB i j hij, map_zero]
   obtain ⟨hCB, hCd⟩ := slConjugation_upper hA hMB

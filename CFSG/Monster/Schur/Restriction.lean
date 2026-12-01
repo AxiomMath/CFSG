@@ -69,7 +69,7 @@ theorem principal_of_odd_index (ρ : Representation (ZMod 2) Γ M) {P : Subgroup
   let δ' : Γ → M := fun g => δ g - (ρ g v₀ - v₀)
   have hδ' : ∀ g h, δ' (g * h) = δ' g + ρ g (δ' h) := by
     intro g h
-    simp only [δ', hδ, map_mul, Module.End.mul_apply, map_sub]
+    simp only [δ', hδ, map_mul, mul_apply_eq_comp, map_sub]
     abel
   have hP0 : ∀ p ∈ P, δ' p = 0 := fun p hp => by
     simp only [δ', hv₀ p hp, sub_self]

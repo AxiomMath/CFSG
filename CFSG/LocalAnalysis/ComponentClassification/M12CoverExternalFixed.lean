@@ -71,7 +71,7 @@ theorem map_centralizer_eq_commutator_fixSub [Group.IsPerfect L] (ht : orderOf t
   have hle : ⁅FixedCommutingProduct.fixedSubgroup α, FixedCommutingProduct.fixedSubgroup α⁆ ≤
       δ.ker.map (FixedCommutingProduct.fixedSubgroup α).subtype := by
     rw [← Subgroup.map_subtype_commutator]
-    exact Subgroup.map_mono (Abelianization.commutator_subset_ker δ)
+    exact Subgroup.map_mono (Group.Abelianization.commutator_le_ker δ)
   have heq : δ.ker.map (FixedCommutingProduct.fixedSubgroup α).subtype =
       ⁅FixedCommutingProduct.fixedSubgroup α, FixedCommutingProduct.fixedSubgroup α⁆ := by
     symm

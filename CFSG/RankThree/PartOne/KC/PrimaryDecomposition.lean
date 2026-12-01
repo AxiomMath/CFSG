@@ -124,7 +124,7 @@ theorem apply_mem_primaryComponent {r x : Module.End K V} (h : Commute r x) {a :
   have := (commute_aeval h a).eq
   calc aeval x a (r v) = (aeval x a * r) v := rfl
     _ = (r * aeval x a) v := by rw [this]
-    _ = 0 := by simp [Module.End.mul_apply, hv]
+    _ = 0 := by simp [hv]
 
 section Idempotents
 
@@ -168,7 +168,7 @@ theorem primaryIdempotent_spec (hx : Squarefree (minpoly K x)) {a : K[X]}
 theorem primaryProjection_mem (hx : Squarefree (minpoly K x)) {a : K[X]}
     (ha : a ∈ primaryFactors x) (v : V) : primaryProjection x a v ∈ primaryComponent x a := by
   obtain ⟨-, -, ⟨q, hq⟩⟩ := primaryIdempotent_spec hx ha
-  rw [mem_primaryComponent, primaryProjection, ← Module.End.mul_apply, ← map_mul, hq, map_mul,
+  rw [mem_primaryComponent, primaryProjection, ← mul_apply_eq_comp, ← map_mul, hq, map_mul,
     minpoly.aeval, zero_mul]
   rfl
 
@@ -178,7 +178,7 @@ theorem primaryProjection_of_mem (hx : Squarefree (minpoly K x)) {a : K[X]}
   obtain ⟨⟨q, hq⟩, -, -⟩ := primaryIdempotent_spec hx ha
   have hε : primaryIdempotent x a = 1 + q * a := by linear_combination hq
   rw [primaryProjection, hε, map_add, map_one, map_mul]
-  simp [Module.End.mul_apply, mem_primaryComponent.mp hv]
+  simp [mem_primaryComponent.mp hv]
 
 
 open scoped _root_.Classical in
@@ -188,7 +188,7 @@ theorem primaryProjection_of_mem_ne (hx : Squarefree (minpoly K x)) {a b : K[X]}
   obtain ⟨-, hdiv, -⟩ := primaryIdempotent_spec hx ha
   obtain ⟨q, hq⟩ := hdiv b hb hab
   rw [primaryProjection, hq, mul_comm, map_mul]
-  simp [Module.End.mul_apply, mem_primaryComponent.mp hv]
+  simp [mem_primaryComponent.mp hv]
 
 open scoped _root_.Classical in
 theorem sum_primaryProjection (hx : Squarefree (minpoly K x)) :
@@ -273,7 +273,7 @@ theorem coe_pow_primaryRestrict (n : ℕ) (v : primaryComponent x a) :
   induction n generalizing v with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+    rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
     rfl
 
 theorem coe_aeval_primaryRestrict (f : K[X]) (v : primaryComponent x a) :
@@ -523,7 +523,7 @@ theorem primaryComponent_ne_bot [FiniteDimensional K V] (hx : Squarefree (minpol
     ext v
     apply hinj
     have : aeval x (a * q) v = 0 := by rw [← hμ, minpoly.aeval]; rfl
-    rw [map_mul, Module.End.mul_apply] at this
+    rw [map_mul, mul_apply_eq_comp] at this
     simpa using this
   obtain ⟨c, hc⟩ := minpoly.dvd K x hq0
   have h1 : a * c = 1 := by

@@ -40,7 +40,7 @@ theorem scalarLike_scalars [Finite K] (hK : Nat.card K = 4) : ScalarLike (scalar
     intro g
     obtain ⟨c, hc⟩ := mem_scalars_iff.1 hs
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hc, hc, map_smul]
   cube := by
     rintro _ ⟨c, rfl⟩
@@ -77,6 +77,7 @@ theorem prod_range_succ_gl (m : ℕ) :
 theorem padicValNat_prod_eq (m : ℕ) :
     padicValNat 3 (∏ i ∈ Finset.range m, (4 ^ m - 4 ^ i)) = m + padicValNat 3 m.factorial := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  simp only [Nat.padicValNat_def]
   induction m with
   | zero => simp
   | succ m ih =>
@@ -89,19 +90,20 @@ theorem padicValNat_prod_eq (m : ℕ) :
     have h3 : 4 ^ (m + 1) - 1 ≠ 0 := by
       have : 1 < 4 ^ (m + 1) := Nat.one_lt_pow (by omega) (by norm_num)
       omega
-    rw [padicValNat.mul (mul_ne_zero h1 h2) h3, padicValNat.mul h1 h2, ih]
-    have h4 : padicValNat 3 (4 ^ m) = 0 :=
-      padicValNat.eq_zero_of_not_dvd (fun h => by
+    rw [Nat.multiplicity_mul (mul_ne_zero h1 h2) h3, Nat.multiplicity_mul h1 h2, ih]
+    have h4 : multiplicity 3 (4 ^ m) = 0 :=
+      multiplicity_eq_zero_of_not_dvd (fun h => by
         have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
         omega)
-    have h5 : padicValNat 3 (4 ^ (m + 1) - 1) = 1 + padicValNat 3 (m + 1) := by
-      have := padicValNat.pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
+    have h5 : multiplicity 3 (4 ^ (m + 1) - 1) = 1 + multiplicity 3 (m + 1) := by
+      have h := Nat.multiplicity_pow_sub_pow (p := 3) (by decide : Odd 3) (x := 4) (y := 1)
         (by norm_num) (by norm_num) (by norm_num) (n := m + 1) (by omega)
-      simpa using this
-    have h6 : padicValNat 3 (m + 1).factorial =
-        padicValNat 3 (m + 1) + padicValNat 3 m.factorial := by
+      rw [show (4 : ℕ) - 1 = 3 from rfl, Nat.multiplicity_self (by norm_num)] at h
+      simpa using h
+    have h6 : multiplicity 3 (m + 1).factorial =
+        multiplicity 3 (m + 1) + multiplicity 3 m.factorial := by
       rw [Nat.factorial_succ]
-      exact padicValNat.mul (Nat.succ_ne_zero m) (Nat.factorial_ne_zero m)
+      exact Nat.multiplicity_mul (Nat.succ_ne_zero m) (Nat.factorial_ne_zero m)
     omega
 
 theorem finite_linearEquiv [Finite K] {N : Type*} [AddCommGroup N] [Module K N]
@@ -123,9 +125,11 @@ theorem card_le_of_isPGroup (hK : Nat.card K = 4) {N : Type*} [AddCommGroup N] [
     Finset.prod_ne_zero_iff.2 fun i hi => by
       have := Nat.pow_lt_pow_right (by norm_num : 1 < 4) (Finset.mem_range.1 hi)
       omega
-  have hle := (padicValNat_dvd_iff_le hne).1 hdvd
-  rw [padicValNat_prod_eq] at hle
-  have hleg := sub_one_mul_padicValNat_factorial (p := 3) m
+  have hle := (multiplicity_dvd_iff_le hne).1 hdvd
+  rw [← Nat.padicValNat_def, padicValNat_prod_eq] at hle
+  have hleg : (3 - 1) * padicValNat 3 m.factorial = m - (Nat.digits 3 m).sum := by
+    rw [Nat.padicValNat_def]
+    exact Nat.prime_three.sub_one_mul_multiplicity_factorial
   have h2 : padicValNat 3 m.factorial ≤ m / 2 := by omega
   rw [hn]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)

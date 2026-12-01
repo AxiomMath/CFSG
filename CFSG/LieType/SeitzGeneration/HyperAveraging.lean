@@ -26,7 +26,7 @@ theorem mem_hyperFixed_sup_zpowers {ρ : E →* Module.End F M} {N : Subgroup E}
     { carrier := {e | ρ e m = m}
       mul_mem' := fun {a b} ha hb => by
         change ρ (a * b) m = m
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         change ρ a m = m at ha
         change ρ b m = m at hb
         rw [hb, ha]
@@ -37,7 +37,7 @@ theorem mem_hyperFixed_sup_zpowers {ρ : E →* Module.End F M} {N : Subgroup E}
         change ρ a⁻¹ m = m
         change ρ a m = m at ha
         calc ρ a⁻¹ m = ρ a⁻¹ (ρ a m) := by rw [ha]
-          _ = m := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl }
+          _ = m := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl }
   have hle : N ⊔ Subgroup.zpowers x ≤ T :=
     sup_le (fun n hn => (mem_hyperFixed.1 hN) n hn) (Subgroup.zpowers_le.2 hx)
   exact mem_hyperFixed.2 fun e he => hle he
@@ -46,7 +46,7 @@ theorem apply_mem_hyperFixed {ρ : E →* Module.End F M} (hcomm : ∀ a b : E, 
     {N : Subgroup E} (e : E) {m : M} (hm : m ∈ hyperFixed ρ N) : ρ e m ∈ hyperFixed ρ N := by
   rw [mem_hyperFixed] at hm ⊢
   intro n hn
-  rw [← Module.End.mul_apply, ← map_mul, hcomm, map_mul, Module.End.mul_apply, hm n hn]
+  rw [← mul_apply_eq_comp, ← map_mul, hcomm, map_mul, mul_apply_eq_comp, hm n hn]
 
 end Hyper
 

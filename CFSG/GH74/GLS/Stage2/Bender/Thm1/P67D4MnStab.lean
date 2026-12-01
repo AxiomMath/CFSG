@@ -178,7 +178,9 @@ theorem prod_rootReflection_smul_D4
     ((l.map fun k => rootReflection (d4RootVec k)).prod : WeylGroup Tag.D4) • v =
       d4MnWordMat l *ᵥ v := by
   induction l generalizing v with
-  | nil => exact (Matrix.one_mulVec v).symm
+  | nil =>
+    rw [List.map_nil, List.prod_nil, d4MnWordMat, one_smul]
+    exact (Matrix.one_mulVec v).symm
   | cons k l ih =>
     rw [List.map_cons, List.prod_cons, mul_smul, ih v]
     refine (rootReflection_smul_D4 (isRoot_d4RootVec k) _).trans ?_

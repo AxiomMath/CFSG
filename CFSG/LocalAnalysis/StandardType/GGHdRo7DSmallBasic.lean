@@ -212,7 +212,7 @@ private lemma hdRo7DSmBasicAux_inv {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n
 private lemma hdRo7DSmBasicAux_apply_sq {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n}
     (hr : DRefl ρ r h) (v : DV n) : r (r v) = v := by
   have h := congrArg (fun e : DGL n => e v) (hdRo7DSmBasicAux_sq hr)
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 private lemma hdRo7DSmBasicAux_h_ne_zero {n : ℕ} {ρ : ZMod 3} {h : DV n}
     (hh : dB ρ h h ≠ 0) : h ≠ 0 := by
@@ -303,7 +303,7 @@ theorem dRefl_conj {n : ℕ} {ρ : ZMod 3} {r s : DGL n} {h g : DV n} (hr : DRef
       exact (hdRo7DSmBasicAux_dB_dRef_cross hr.1 g v).symm
     calc
       (r * s * r⁻¹) v = r (s (r v)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hr2]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hr2]
       _ = r (r v - (2 * dB ρ g g * dB ρ g (r v)) • g) := by
         rw [dRefl_apply hs (r v), dFun_apply]
       _ = r (r v) - (2 * dB ρ g g * dB ρ g (r v)) • r g := by
@@ -424,7 +424,7 @@ theorem dRefl_conj_dActL {n : ℕ} {ρ : ZMod 3} {σ : Equiv.Perm (Fin (n + 1))}
     calc
       (dActL σ c hc * r * (dActL σ c hc)⁻¹) v =
           dActL σ c hc (r ((dActL σ c hc)⁻¹ v)) := by
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
       _ = dActL σ c hc (dRef ρ h ((dActL σ c hc)⁻¹ v)) := by rw [hr.2 _]
       _ = dRef ρ (dActL σ c hc h) (dActL σ c hc ((dActL σ c hc)⁻¹ v)) :=
         hdRo7DSmBasicAux_dRef_map hw ((dActL σ c hc)⁻¹ v)

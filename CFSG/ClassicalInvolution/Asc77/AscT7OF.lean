@@ -38,7 +38,7 @@ theorem commute_of_fix_span {fr : Frame Q} {w : (ι → F) ≃ₗ[F] (ι → F)}
     apply w.injective
     rw [LinearEquiv.apply_inv_apply', hwz]
   have h1 := hc z₀
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   rw [hgiz, hwiz, hgz, hwz] at h1
   have hc1 : c₀ = 1 := by
     have : (c₀ - 1) • z₀ = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
@@ -172,7 +172,7 @@ theorem oddCore_frame_eq_one (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     have hneg : (LinearEquiv.neg F : (ι → F) ≃ₗ[F] (ι → F)) ∈ scalars F (ι → F) :=
       mem_scalars.mpr ⟨-1, fun v => by simp⟩
     have hw : w = LinearEquiv.neg F * fr.La (-1) := LinearEquiv.ext fun x => by
-      rw [hwdec x, hc1, LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+      rw [hwdec x, hc1, mul_apply_eq_comp, LinearEquiv.neg_apply]
       obtain ⟨hdec, hr⟩ := decomp_span_perp fr x
       have hs_span : fr.incl (fr.coords x) ∈ fr.span := ⟨_, rfl⟩
       conv_rhs => rw [hdec]

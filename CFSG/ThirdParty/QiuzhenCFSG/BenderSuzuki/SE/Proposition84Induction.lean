@@ -161,7 +161,7 @@ public theorem proposition84Statement_of_steps
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro Y Y1 hcard hYV hY1ne hY1Y hsubnormal hIY1
         by_cases hIY : HasNontrivialPeterfalviNormalizer D t Y
         · have hYne : Y ≠ ⊥ := by

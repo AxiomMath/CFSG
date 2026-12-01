@@ -246,7 +246,7 @@ theorem spEnd_mem_span_pair {r : ℕ} {K : Type} [Field K] (k : Subfield K) (x :
   rw [hj] at hcomm
   have key : spEnd x (spEnd ⁅spTransvection u (1 : K), spTransvection v (1 : K)⁆ u) =
       spEnd ⁅spTransvection u (1 : K), spTransvection v (1 : K)⁆ (spEnd x u) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, ← spEnd_mul, hcomm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, ← spEnd_mul, hcomm]
   rw [spEnd_commutator_transvection_left huvK] at key
   have hmov : ⁅spTransvection u (1 : K), spTransvection v (1 : K)⁆ ∈
       spanMoving (Submodule.span K {u, v}) := by

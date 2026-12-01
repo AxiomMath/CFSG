@@ -57,11 +57,12 @@ private theorem card_eq_prime_pow_padicValNat {X : Type*} [Group X] [Finite X]
     {p : ℕ} [Fact p.Prime] {P : Subgroup X} (hP : IsPGroup p P) :
     Nat.card P = p ^ padicValNat p (Nat.card P) := by
   obtain ⟨n, hn⟩ := IsPGroup.exists_card_eq hP
-  rw [hn, padicValNat.prime_pow]
+  rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem padicValNat_le_of_dvd {p a b : ℕ} [Fact p.Prime] (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat p a ≤ padicValNat p b :=
-  (padicValNat_dvd_iff_le hb).mp ((pow_padicValNat_dvd (p := p) (n := a)).trans h)
+    padicValNat p a ≤ padicValNat p b := by
+  simp only [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd p a).trans h)
 
 private theorem padicValNat_card_lt_of_lt_of_isPGroup {X : Type*} [Group X] [Finite X]
     {p : ℕ} [Fact p.Prime] {P Q : Subgroup X} (hP : IsPGroup p P) (hQ : IsPGroup p Q)
@@ -95,8 +96,9 @@ theorem c8_le_of_charNormal (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbe
   have hcardK : padicValNat 2 (Nat.card ↥(K ⊓ D.M)) = padicValNat 2 (Nat.card ↥S) := by
     have h1 : Nat.card ↥(T' ⊓ K) = 2 ^ (Nat.card ↥(D.M ⊓ K)).factorization 2 :=
       IsSylowIn.card_eq hU.sylowK
-    rw [hS, show K ⊓ D.M = D.M ⊓ K from inf_comm K D.M,
-      ← Nat.factorization_def (Nat.card ↥(D.M ⊓ K)) Nat.prime_two, h1, padicValNat.prime_pow]
+    have hK : Nat.card ↥(K ⊓ D.M) = Nat.card ↥(D.M ⊓ K) := by rw [inf_comm]
+    rw [hS, hK, h1, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
+      ← Nat.factorization_def (Nat.card ↥(D.M ⊓ K)) Nat.prime_two]
   have hSne : S ≠ T' := fun h => hTK (inf_eq_left.mp (hS.symm.trans h))
   have hltS : S < T' ⊓ Subgroup.normalizer (S : Set G) :=
     lt_inf_normalizer_of_isPGroup (R := S) (Q := T') hT'2 hST' hSne

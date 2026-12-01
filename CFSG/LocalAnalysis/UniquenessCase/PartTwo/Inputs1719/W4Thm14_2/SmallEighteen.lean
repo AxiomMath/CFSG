@@ -28,7 +28,7 @@ private lemma repEquiv_pow (ρ : Representation (ZMod 2) SL(3, F) U) (x : SL(3, 
     rw [pow_succ, ih]
     refine LinearEquiv.ext fun u => ?_
     change ρ (x ^ n) (ρ x u) = ρ (x ^ n * x) u
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 omit [Fintype F] [CharP F 2] in
 private lemma scalarElement_pow_three (ω : Fˣ) (hω : ω ^ 3 = 1) :
@@ -208,7 +208,7 @@ theorem five_le_rank_of_finrank_eighteen (hF : Fintype.card F = 2 ^ 2)
     have hρ1 : ρ (x * y⁻¹) = 1 := by
       have hcoe := congrArg (fun e : U ≃ₗ[ZMod 2] U => (e : U →ₗ[ZMod 2] U)) h1
       have hcoe' : ρ (x * y⁻¹) = LinearMap.id := by
-        simpa [X7a.repEquiv, LinearEquiv.coe_one] using hcoe
+        simpa [X7a.repEquiv, FunLike.coe_one_eq_id] using hcoe
       rw [Module.End.one_eq_id]
       exact hcoe'
     have hs : x * y⁻¹ ∈ LinearFlag.scalars 3 F := hker _ hρ1

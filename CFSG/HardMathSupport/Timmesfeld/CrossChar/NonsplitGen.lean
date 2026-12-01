@@ -201,7 +201,7 @@ theorem exists_mixing_mem_blockImage (hn : 0 < n) (hp : p ≠ 0) {R S : GL (Fin 
     intro b hb h0
     obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (primaryComponent_ne_bot hsqS hb)
     have h1 := LinearMap.congr_fun h0 y
-    rw [Module.End.mul_apply, hPR, primaryProjection_of_mem hsqS hb hy] at h1
+    rw [mul_apply_eq_comp, hPR, primaryProjection_of_mem hsqS hb hy] at h1
     exact hy0 h1
   obtain ⟨β, hβ, hβ1, hβ2, hβ0, hββ, hkill, hdet, hmult⟩ := exists_mixing_unipotent hsqR hh hex
     hex' (primaryProjection_mul_self hsqS ha') (primaryProjection_mul_self hsqS ha)

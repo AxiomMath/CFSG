@@ -70,7 +70,7 @@ theorem synL_xor (FB : List ℕ) (a b : ℕ) : synL FB (a ^^^ b) = synL FB a ^^^
         rw [Nat.testBit_succ]
         congr 1
         cases c <;> simp
-        all_goals omega
+        omega
       rw [e, e, e, Nat.testBit_xor]
 
 theorem synL_lt (FB : List ℕ) (y : ℕ) : synL FB y < 2 ^ FB.length := by

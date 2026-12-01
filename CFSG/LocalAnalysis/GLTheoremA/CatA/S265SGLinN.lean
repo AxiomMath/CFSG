@@ -51,13 +51,13 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   have hW : ∀ y v, v ∈ W y ↔ T y (T y v) + T y v + v = 0 := fun y v => by
     rw [mem_primaryComponent, ha]
     simp only [map_add, map_mul, aeval_X, map_one, LinearMap.add_apply, pow_two,
-      Module.End.mul_apply, Module.End.one_apply]
+      mul_apply_eq_comp, one_apply_eq_self]
   have hTc : ∀ y ∈ Bt, ∀ z ∈ Bt, Commute (T y) (T z) := fun y hy z hz => by
     rw [commute_iff_eq, ← map_mul, ← map_mul, hBc y hy z hz]
   have hT3 : ∀ y ∈ Bt, ∀ v, T y (T y (T y v)) = v := fun y hy v => by
     have h := congrArg (fun f : Module.End F (Fin n → F) => f v)
       (show T y ^ 3 = 1 by rw [← map_pow, hB3 y hy, map_one])
-    simpa only [pow_three, Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [pow_three, mul_apply_eq_comp, one_apply_eq_self] using h
   have hdim : ∀ y, finrank F (W y) = 2 * primaryMultiplicity (T y) a := fun y => by
     rw [finrank_primaryComponent, hdeg]
   have hfix0 : ∀ y v, v ∈ W y → T y v = v → v = 0 := fun y v hv hfix => by
@@ -89,7 +89,7 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   have hle : ∀ y g, (∀ v ∈ W y, T g v = T y v) → W y ≤ W g := fun y g h v hv => by
     rw [hW, h v hv, h _ (apply_mem_primaryComponent (Commute.refl (T y)) hv), ← hW]; exact hv
   have hpow : ∀ y v, T y v = v → ∀ j : ℕ, T (y ^ j) v = v := fun y v h j => by
-    rw [map_pow, Module.End.pow_apply, Function.iterate_fixed h]
+    rw [map_pow, pow_apply_eq_iterate, Function.iterate_fixed h]
   have hroot : ∀ y (k : ℕ) (w : W y),
       ((AdjoinRoot.root a ^ k • w : W y) : Fin n → F) = (T y ^ k) w := fun y k w => by
     have := coe_mk_smul_primaryComponent (T y) a (X ^ k) w
@@ -119,7 +119,7 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
     obtain ⟨u, w, huw⟩ := hirr.coprime_iff_not_dvd.2 hnd
     refine hy (eq_bot_iff.2 fun v hv => (Submodule.mem_bot F).2 ?_)
     have h1 := congrArg (fun p : F[X] => aeval (T y) p v) huw
-    simp only [map_add, map_mul, minpoly.aeval, mul_zero, add_zero, Module.End.mul_apply, mem_primaryComponent.1 hv, map_zero, map_one, Module.End.one_apply] at h1
+    simp only [map_add, map_mul, minpoly.aeval, mul_zero, add_zero, mul_apply_eq_comp, mem_primaryComponent.1 hv, map_zero, map_one, one_apply_eq_self] at h1
     exact h1.symm
   suffices hex : ∃ g ∈ Bt, ∃ c : AdjoinRoot a, 2 ≤ primaryMultiplicity (T g) a ∧
       ∀ v : W g, T d v = ((c • v : W g) : Fin n → F) by
@@ -132,11 +132,11 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   let H : Subgroup (Matrix.SpecialLinearGroup (Fin n) F) :=
     { carrier := {y | y ∈ Bt ∧ ∀ v ∈ W d, T y v = v}
       mul_mem' := fun {y z} hy hz => ⟨Bt.mul_mem hy.1 hz.1, fun v hv => by
-        rw [map_mul, Module.End.mul_apply, hz.2 v hv, hy.2 v hv]⟩
-      one_mem' := ⟨Bt.one_mem, fun v _ => by rw [map_one, Module.End.one_apply]⟩
+        rw [map_mul, mul_apply_eq_comp, hz.2 v hv, hy.2 v hv]⟩
+      one_mem' := ⟨Bt.one_mem, fun v _ => by rw [map_one, one_apply_eq_self]⟩
       inv_mem' := fun {y} hy => ⟨Bt.inv_mem hy.1, fun v hv =>
         (congrArg (T y⁻¹) (hy.2 v hv)).symm.trans (by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])⟩ }
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])⟩ }
   have hHm : ∀ y, y ∈ H ↔ y ∈ Bt ∧ ∀ v ∈ W d, T y v = v := fun y => Iff.rfl
   suffices hg : ∃ g ∈ H, 2 ≤ primaryMultiplicity (T g) a by
     obtain ⟨g, hgH, hm⟩ := hg
@@ -145,8 +145,8 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   choose k hk3 hkv using fun y : Bt => hscal d hd (by omega) y y.2
   have hkH : ∀ y : Bt, (d ^ k y)⁻¹ * y ∈ H := fun y => (hHm _).2
     ⟨Bt.mul_mem (Bt.inv_mem (Bt.pow_mem hd _)) y.2, fun v hv => by
-      rw [map_mul, Module.End.mul_apply, hkv y v hv, ← Module.End.mul_apply, ← map_mul,
-        inv_mul_cancel, map_one, Module.End.one_apply]⟩
+      rw [map_mul, mul_apply_eq_comp, hkv y v hv, ← mul_apply_eq_comp, ← map_mul,
+        inv_mul_cancel, map_one, one_apply_eq_self]⟩
   have hH9 : 9 ≤ Nat.card H := by
     have hinj : Function.Injective fun y : Bt => ((⟨_, hkH y⟩ : H), (⟨k y, hk3 y⟩ : Fin 3)) := by
       intro y y' h
@@ -173,8 +173,8 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   have hx2H : x2 ∈ H := hx2 ▸ H.mul_mem (H.inv_mem (H.pow_mem hx1H _)) hyH
   have hx2B := ((hHm x2).1 hx2H).1
   have hx2W : ∀ v ∈ W x1, T x2 v = v := fun v hv => by
-    rw [hx2, map_mul, Module.End.mul_apply, hk1 v hv, ← Module.End.mul_apply, ← map_mul,
-      inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [hx2, map_mul, mul_apply_eq_comp, hk1 v hv, ← mul_apply_eq_comp, ← map_mul,
+      inv_mul_cancel, map_one, one_apply_eq_self]
   by_cases hm2 : 2 ≤ primaryMultiplicity (T x2) a
   · exact ⟨x2, hx2H, hm2⟩
   have hp1 := hpos x1 hx1B fun h => hx1 (by rw [h]; exact Subgroup.one_mem _)
@@ -184,11 +184,11 @@ theorem SG.exists_sl2_nonsplit {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
   obtain ⟨l, hl, hlv⟩ := hscal x2 hx2B (by omega) x1 hx1B
   refine ⟨x1 * x2 ^ (4 - l), H.mul_mem hx1H (H.pow_mem hx2H _), ?_⟩
   have hg1 : W x1 ≤ W (x1 * x2 ^ (4 - l)) := hle _ _ fun v hv => by
-    rw [map_mul, Module.End.mul_apply, hpow _ _ (hx2W v hv)]
+    rw [map_mul, mul_apply_eq_comp, hpow _ _ (hx2W v hv)]
   have hg2 : W x2 ≤ W (x1 * x2 ^ (4 - l)) := hle _ _ fun v hv => by
-    rw [map_mul, Module.End.mul_apply,
+    rw [map_mul, mul_apply_eq_comp,
       hlv _ (apply_mem_primaryComponent (hTc _ (Bt.pow_mem hx2B _) _ hx2B) hv),
-      ← Module.End.mul_apply, ← map_mul, ← pow_add, Nat.add_sub_of_le (by omega : l ≤ 4),
+      ← mul_apply_eq_comp, ← map_mul, ← pow_add, Nat.add_sub_of_le (by omega : l ≤ 4),
       (pow_succ x2 3 : x2 ^ 4 = _), hB3 _ hx2B, one_mul]
   have hinf : W x1 ⊓ W x2 = ⊥ :=
     eq_bot_iff.2 fun v hv => (Submodule.mem_bot F).2 (hfix0 x2 v hv.2 (hx2W v hv.1))

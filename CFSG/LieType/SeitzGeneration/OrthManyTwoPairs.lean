@@ -147,8 +147,8 @@ theorem manyTwo_apply_sq_of_aeval {A : Type*} [AddCommGroup A] [Module K A] (T :
     (τ : K) (v : A) (h : aeval T (X ^ 2 - C τ * X + 1 : K[X]) v = 0) :
     T (T v) = τ • T v - v := by
   simp only [map_add, map_sub, map_pow, map_mul, aeval_X, aeval_C, map_one,
-    LinearMap.add_apply, LinearMap.sub_apply, Module.End.pow_apply, Module.End.mul_apply,
-    Module.algebraMap_end_apply, Module.End.one_apply] at h
+    LinearMap.add_apply, LinearMap.sub_apply, pow_apply_eq_iterate, mul_apply_eq_comp,
+    Module.algebraMap_end_apply, one_apply_eq_self] at h
   have h2 : (⇑T)^[2] v = T (T v) := rfl
   rw [h2] at h
   linear_combination (norm := module) h
@@ -288,7 +288,7 @@ theorem exists_two_mixing_elements_aux (hK : KernelLineData Q p E) (hp : p.Prime
       apply_eq_of_mem_lineFixSpace (E := E) m₁ (lineSpace_le_lineFixSpace _ (h₁ hu))
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, h1, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, h1, ih]
   have hfix₂ : ∀ u ∈ P₂, g₂ u = u := fun u hu =>
     apply_eq_of_mem_lineFixSpace (E := E) m₂ (lineSpace_le_lineFixSpace _ (h₂ hu))
   have hst₁ : ∀ u ∈ P₁, g₂ u ∈ P₁ := fun u hu => hP₁.eStable a₂ a₂.2 u hu
@@ -304,7 +304,7 @@ theorem exists_two_mixing_elements_aux (hK : KernelLineData Q p E) (hp : p.Prime
     intro u hu
     obtain ⟨g, hg⟩ := hcq
     have h0 : aeval g₁.toLinearMap (q₁.comp (X ^ c)) u = 0 := by
-      rw [hg, mul_comm, map_mul, Module.End.mul_apply, hk₂ u hu, map_zero]
+      rw [hg, mul_comm, map_mul, mul_apply_eq_comp, hk₂ u hu, map_zero]
     rw [aeval_comp, aeval_X_pow, ← toLinearMap_pow, hq₁] at h0
     exact manyTwo_apply_sq_of_aeval (g₁ ^ c).toLinearMap τ u h0
   have hxa : ∀ u, (((a₁ ^ c * a₂ : E) : orthDerived Q) : V ≃ₗ[K] V) u = (g₁ ^ c) (g₂ u) :=

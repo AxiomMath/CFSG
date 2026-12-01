@@ -105,7 +105,39 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 open CFSG.Blueprint.NativeSporadic CFSG.Open
 
-theorem wcSporadicAt_J1 [Finite (Carrier .J1)] :
+/-- `Finite (Carrier .J1)`, obtained from the global finiteness of `NativeSporadic.J1`.  The linter
+`linter.concreteInstances` requires a finiteness assumption on a concrete type to be a global
+instance rather than a hypothesis, so the instance is recorded here and the results below no
+longer assume it. -/
+instance finite_carrier_J1 : Finite (Carrier .J1) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.J1)
+
+/-- `Finite (Carrier .J3)`, obtained from the global finiteness of `NativeSporadic.J3`; see
+`finite_carrier_J1` for the reason. -/
+instance finite_carrier_J3 : Finite (Carrier .J3) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.J3)
+
+/-- `Finite (Carrier .J4)`, obtained from the global finiteness of `NativeSporadic.J4`; see
+`finite_carrier_J1` for the reason. -/
+instance finite_carrier_J4 : Finite (Carrier .J4) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.J4)
+
+/-- `Finite (Carrier .HS)`, obtained from the global finiteness of `NativeSporadic.HS`; see
+`finite_carrier_J1` for the reason. -/
+instance finite_carrier_HS : Finite (Carrier .HS) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.HS)
+
+/-- `Finite (Carrier .He)`, obtained from the global finiteness of `NativeSporadic.He`; see
+`finite_carrier_J1` for the reason. -/
+instance finite_carrier_He : Finite (Carrier .He) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.He)
+
+/-- `Finite (Carrier .Ru)`, obtained from the global finiteness of `NativeSporadic.Ru`; see
+`finite_carrier_J1` for the reason. -/
+instance finite_carrier_Ru : Finite (Carrier .Ru) :=
+  inferInstanceAs (Finite CFSG.Blueprint.NativeSporadic.Ru)
+
+theorem wcSporadicAt_J1 :
     WCSporadicAt .J1 := by
   refine wcSporadicAt_of_card .J1 (N := 175560) CFSG.Sporadic.J1.card_J1 ?_
   intro q hq hq2 hdvd
@@ -124,15 +156,13 @@ theorem wcOn_J3_three_of_equiv
   obtain ⟨a, ha, b, hb, hab⟩ := (CFSG.AGLEmbedding.kFactJ3Sylow K ⟨e⟩ P).nonabelian
   exact hab (congrArg Subtype.val (hcomm.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
 
-theorem wcOn_J3_three
-    [Finite (Carrier .J3)] :
+theorem wcOn_J3_three :
     WCOn 3 (Carrier .J3) := by
   obtain ⟨e⟩ : Nonempty (Carrier .J3 ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) :=
     CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv
   exact wcOn_J3_three_of_equiv e
 
-theorem wcSporadicAt_J3
-    [Finite (Carrier .J3)] :
+theorem wcSporadicAt_J3 :
     WCSporadicAt .J3 := by
   refine wcSporadicAt_of_card .J3 (N := 50232960) CFSG.Sporadic.J3.card_J3 ?_
   intro q hq hq2 hdvd
@@ -144,8 +174,7 @@ theorem wcSporadicAt_J3
   · exact wcOn_J3_three
   all_goals (exfalso; norm_num at hdvd)
 
-theorem wcSporadicAt_J4
-    [Finite (Carrier .J4)] : WCSporadicAt .J4 := by
+theorem wcSporadicAt_J4 : WCSporadicAt .J4 := by
   refine wcSporadicAt_of_card .J4 (N := 86775571046077562880) CFSG.Sporadic.J4.card_J4 ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 86775571046077562880 = {2, 3, 5, 7, 11, 23, 29, 31, 37, 43} := by
@@ -164,8 +193,8 @@ theorem wcSporadicAt_J4
     exact WCOn.of_cubic hx hy hz hc
   all_goals (exfalso; norm_num at hdvd)
 
-theorem wcOn_HS_three_aux
-    [Finite CFSG.Blueprint.NativeSporadic.HS] : WCOn 3 CFSG.Blueprint.NativeSporadic.HS := by
+theorem wcOn_HS_three_aux :
+    WCOn 3 CFSG.Blueprint.NativeSporadic.HS := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   open CFSG.RankThree.Asc83Table CFSG.RankThree.Asc83Table.HS CFSG.SectionRank
     CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native in
@@ -179,12 +208,10 @@ theorem wcOn_HS_three_aux
       norm_num)
     (a := 0) (b := 1) (c := 1) (d := 1) hn1 hn2 (by decide +revert)
 
-theorem wcOn_HS_three
-    [Finite (Carrier .HS)] : WCOn 3 (Carrier .HS) :=
+theorem wcOn_HS_three : WCOn 3 (Carrier .HS) :=
   wcOn_HS_three_aux
 
-theorem wcSporadicAt_HS
-    [Finite (Carrier .HS)] : WCSporadicAt .HS := by
+theorem wcSporadicAt_HS : WCSporadicAt .HS := by
   refine wcSporadicAt_of_card .HS (N := 44352000) CFSG.Sporadic.HS.card_HS ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 44352000 = {2, 3, 5, 7, 11} := by norm_num [Nat.primeFactors]
@@ -198,8 +225,7 @@ theorem wcSporadicAt_HS
     exact WCOn.of_cubic hx hy hz hc
   all_goals (exfalso; norm_num at hdvd)
 
-theorem wcOn_He_five
-    [Finite (Carrier .He)] : WCOn 5 (Carrier .He) := by
+theorem wcOn_He_five : WCOn 5 (Carrier .He) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨x, y, h, hx, hy, hxy, hcard, hhx, hhy⟩ := CFSG.SectionRank.He_sylow5_square_witness
   exact WCOn.of_square_witness hx hy hxy hcard
@@ -209,8 +235,7 @@ theorem wcOn_He_five
       norm_num)
     hhx hhy (by decide +revert)
 
-theorem wcSporadicAt_He
-    [Finite (Carrier .He)] : WCSporadicAt .He := by
+theorem wcSporadicAt_He : WCSporadicAt .He := by
   refine wcSporadicAt_of_card .He (N := 4030387200) CFSG.Sporadic.He.card_He ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 4030387200 = {2, 3, 5, 7, 17} := by norm_num [Nat.primeFactors]
@@ -227,8 +252,7 @@ theorem wcSporadicAt_He
     exact WCOn.of_cubic hx hy hz hc
   · exfalso; norm_num at hdvd
 
-theorem wcSporadicAt_Ru
-    [Finite (Carrier .Ru)] : WCSporadicAt .Ru := by
+theorem wcSporadicAt_Ru : WCSporadicAt .Ru := by
   refine wcSporadicAt_of_card .Ru (N := 145926144000) CFSG.Sporadic.Ru.card_Ru ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 145926144000 = {2, 3, 5, 7, 13, 29} := by

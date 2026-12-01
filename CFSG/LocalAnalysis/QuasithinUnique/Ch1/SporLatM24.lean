@@ -30,12 +30,14 @@ instance m24Lat_of_cert :
 section Cert
 
 theorem m24_Y_le_iff {j jj : ℕ} (hj : j < 13) (hjj : jj < 13) :
-    m24Ctx.Y j ≤ m24Ctx.Y jj ↔ jj ∈ CFSG.Quasithin.S151S9T.m24Incl[j]! :=
+    (m24Ctx m24Lat_of_cert).Y j ≤ (m24Ctx m24Lat_of_cert).Y jj ↔
+      jj ∈ CFSG.Quasithin.S151S9T.m24Incl[j]! :=
   Certificates.certificate4068.2.1 j hj jj hjj
 
 theorem m24_Y4_le_centralizer {z₀ : ↥CFSG.Blueprint.NativeSporadic.M24}
     (hz : (tab 24 z₀).toArray = m24SLP[162]!) :
-    m24Ctx.Y 4 ≤ Subgroup.centralizer ({z₀} : Set ↥CFSG.Blueprint.NativeSporadic.M24) :=
+    (m24Ctx m24Lat_of_cert).Y 4 ≤
+      Subgroup.centralizer ({z₀} : Set ↥CFSG.Blueprint.NativeSporadic.M24) :=
   Certificates.certificate4068.2.2.2.1 z₀ hz
 
 end Cert

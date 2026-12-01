@@ -61,8 +61,8 @@ theorem inf_fusionOddCore_centralizer_eq_bot
     ↥(centralizer ({z} : Set G)) →*
       ↥(centralizer ({QuotientGroup.mk' (fusionOddCore G) z} : Set (G ⧸ fusionOddCore G))) where
   toFun c := ⟨QuotientGroup.mk' (fusionOddCore G) (c : G), by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 c.2]⟩
+    simpa only [Subgroup.mem_centralizer_singleton_iff] using
+      (Subgroup.mem_centralizer_singleton_iff.1 c.2).map (QuotientGroup.mk' (fusionOddCore G))⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' a b := Subtype.ext (map_mul _ _ _)
 

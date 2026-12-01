@@ -25,8 +25,8 @@ theorem prime_dvd_finrank_centralImage (hp2 : p ≠ 2) {ρ : Representation (ZMo
     have hinj : Function.Injective f := by
       intro a b hab
       have h1 := congrArg (fun w : cosetFixed ρ z x (j + 1) => ρ y (w : V)) hab
-      simp only [f, LinearMap.restrict_apply, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel,
-        map_one, Module.End.one_apply] at h1
+      simp only [f, LinearMap.restrict_apply, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
+        map_one, one_apply_eq_self] at h1
       exact Subtype.ext h1
     exact LinearMap.finrank_le_finrank_of_injective hinj
   have hmono : ∀ i j, i ≤ j → d i ≤ d j := by

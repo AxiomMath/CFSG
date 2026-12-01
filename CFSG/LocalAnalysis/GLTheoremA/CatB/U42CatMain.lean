@@ -19,7 +19,7 @@ theorem commute_of_inf_commute {A : Type*} [Group A] {U N : Subgroup A} [N.Norma
     (hcomm : ∀ c ∈ U ⊓ N, ε * c = c * ε) {u : A} (hu : u ∈ U) : ε * u = u * ε := by
   set c := u * ε * u⁻¹ * ε⁻¹ with hc
   have hcN : c ∈ N := by
-    have h1 : u * ε * u⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance ε hεN u
+    have h1 : u * ε * u⁻¹ ∈ N := Subgroup.Normal.conj_mem ε hεN u
     exact N.mul_mem h1 (N.inv_mem hεN)
   have hcU : c ∈ U := by
     have h1 : ε * u⁻¹ * ε⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 hεU _).1 (U.inv_mem hu)

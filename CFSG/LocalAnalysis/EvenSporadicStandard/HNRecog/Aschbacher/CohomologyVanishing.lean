@@ -15,7 +15,7 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup Module CFSG.RankThree.Literature.FSmith
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem AschbacherHyp.crossedHomVanishing_commutator [Finite C] (hC : AschbacherHyp C Q) :
     letI := hC.plus.finite
@@ -25,7 +25,7 @@ theorem AschbacherHyp.crossedHomVanishing_commutator [Finite C] (hC : Aschbacher
   show CrossedHomVanishing hC.plus.isExtraspecialPGroup (commutator C)
   unfold CrossedHomVanishing
   intro d hd hd0
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
   obtain ⟨θ, σ, hθsurj, hθker, hσθ, hσinj, hσirr⟩ := hC.exists_hom
@@ -33,13 +33,13 @@ theorem AschbacherHyp.crossedHomVanishing_commutator [Finite C] (hC : Aschbacher
       ((extraspecialConjOrth hC.plus.isExtraspecialPGroup hQn g :
         TauCeti.QuadraticMap.orthogonalGroup
           (extraspecialQuadForm hC.plus.isExtraspecialPGroup)) :
-        Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) =
+        Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) =
       conjLinEquiv hQn g := fun g => rfl
   have hd' : ∀ l l' : ↥(commutator C),
       d (l * l') = d l + conjLinEquiv hQn (l : C) (d l') := fun l l' => by
     simpa only [hcoe l] using hd l l'
   let dbar : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →
-      Additive (Abelianization Q) := fun g => d (Function.surjInv hθsurj g)
+      Additive (Group.Abelianization Q) := fun g => d (Function.surjInv hθsurj g)
   have hdbar_theta : ∀ l : ↥(commutator C), dbar (θ l) = d l := by
     intro l
     let l' : ↥(commutator C) := Function.surjInv hθsurj (θ l)
@@ -70,7 +70,7 @@ theorem AschbacherHyp.crossedHomVanishing_commutator [Finite C] (hC : Aschbacher
       _ = d lg + conjLinEquiv hQn (lg : C) (d lh) := hd' lg lh
       _ = dbar g + σ g (dbar h) := by
             rw [← hdbar_theta lg, ← hdbar_theta lh, ← hσθ lg, hθlg, hθlh]
-  have h8 : finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+  have h8 : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     rw [hC.plus.finrank_quotient]
   obtain ⟨hα, hβ⟩ := Fpf.fixedFree_of_irreducible σ hσinj h8 hσirr
   obtain ⟨v, hv⟩ := Fpf.exists_coboundary_of_fixedFree σ hα hβ dbar hdbar_mul

@@ -166,13 +166,14 @@ theorem co3_card_centralizer_y :
       rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
       refine ⟨?_, s.2⟩
       have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hs)
+      rw [commute_iff_eq]
       simpa [co3SY] using this
     · intro hx
       rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hx
       refine Subgroup.mem_map.mpr ⟨⟨x, hx.2⟩, ?_, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       apply Subtype.ext
-      simpa [co3SY] using hx.1
+      simpa [co3SY] using hx.1.eq
   rw [← Subgroup.card_map_of_injective (Subgroup.subtype_injective co3P), hmap,
     ← Cy_eq.1]
   exact Cy_eq.2

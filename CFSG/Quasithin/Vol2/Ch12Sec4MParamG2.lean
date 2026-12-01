@@ -188,7 +188,7 @@ theorem g2MParamFact1244_holds :
         norm_num
       exact Nat.eq_of_mul_eq_mul_right (by positivity) (h1.trans h3.symm)
     unfold rkIdx
-    rw [h2, padicValNat.prime_pow]
+    rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hpow : ∀ t : MulAut V, ∃ k, Nat.card (fixV (Subgroup.zpowers t)) = 2 ^ k := by
     intro t
     have h := (fixV (Subgroup.zpowers t)).card_subgroup_dvd_card

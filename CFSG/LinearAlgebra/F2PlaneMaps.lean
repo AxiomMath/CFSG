@@ -90,7 +90,7 @@ theorem apply_apply_eq_of_pow_two_pow (hW : finrank (ZMod 2) W = 2) {g : V ≃�
   have he2 : e ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp hdvd2
   intro w hw
   have h := congrArg Subtype.val (LinearEquiv.congr_fun he2 ⟨w, hw⟩)
-  simpa [e, pow_two, LinearEquiv.mul_apply, restrictEquiv_apply] using h
+  simpa [e, pow_two, mul_apply_eq_comp, restrictEquiv_apply] using h
 
 theorem inf_fixSpace_eq_bot_of_pow_three (hW : finrank (ZMod 2) W = 2)
     {x : V ≃ₗ[ZMod 2] V} (hxW : ∀ w ∈ W, x w ∈ W) (hx3 : x ^ 3 = 1)
@@ -140,7 +140,7 @@ theorem forall_apply_eq_or_forall_apply_eq_sq (hW : finrank (ZMod 2) W = 2)
   · right
     intro w hw
     have := congrArg Subtype.val (h ⟨w, hw⟩ Submodule.mem_top)
-    simpa [e, e', restrictEquiv_apply, pow_two, LinearEquiv.mul_apply] using this
+    simpa [e, e', restrictEquiv_apply, pow_two, mul_apply_eq_comp] using this
 
 theorem apply_eq_self_of_isPerfect (hW : finrank (ZMod 2) W = 2) {Γ : Type*} [Group Γ]
     [Group.IsPerfect Γ] (ρ : Γ →* (V ≃ₗ[ZMod 2] V))
@@ -162,7 +162,7 @@ theorem apply_eq_self_of_isPerfect (hW : finrank (ZMod 2) W = 2) {Γ : Type*} [G
       map_mul' := by
         intro g h
         ext w
-        simp [restrictEquiv_apply, map_mul, LinearEquiv.mul_apply] }
+        simp [restrictEquiv_apply, map_mul] }
   let φ : Γ →* Equiv.Perm W := (MulAction.toPermHom (W ≃ₗ[ZMod 2] W) W).comp res
   have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
   have hsub : Subsingleton φ.range := by

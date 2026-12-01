@@ -13,7 +13,7 @@ variable {K : Type*} [Field K]
 
 theorem permMatrix_one_eq (n : ℕ) : permMatrix n K 1 = 1 := by
   ext a b
-  rw [permMatrix_apply, Perm.one_apply, one_apply]
+  rw [permMatrix_apply, Perm.one_apply, Matrix.one_apply]
 
 theorem permMatrix_pow_eq (n : ℕ) (w : Perm (Fin n)) (k : ℕ) :
     permMatrix n K w ^ k = permMatrix n K (w ^ k) := by

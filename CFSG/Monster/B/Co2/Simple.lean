@@ -154,10 +154,10 @@ attribute [local instance] aAction
   map_smul' _ _ := rfl
 
 theorem kOp_apply_mul (a b : OLq) (x : L2) : kOp (a * b) x = kOp b (kOp a x) := by
-  rw [kOp_mul, Module.End.mul_apply]
+  rw [kOp_mul, mul_apply_eq_comp]
 
 theorem kOp_inv_apply (g : OLq) (x : L2) : kOp g⁻¹ (kOp g x) = x := by
-  rw [← kOp_apply_mul, mul_inv_cancel, kOp_one, Module.End.one_apply]
+  rw [← kOp_apply_mul, mul_inv_cancel, kOp_one, one_apply_eq_self]
 
 theorem Kstab_kOp (g : OLq) (x : L2) :
     Kstab (kOp g x) = (Kstab x).map (MulAut.conj g⁻¹).toMonoidHom := by

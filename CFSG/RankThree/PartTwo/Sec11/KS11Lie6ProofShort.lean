@@ -140,7 +140,7 @@ theorem map_pow_three_ne_one {F E : Type} [Field F] [Field E] (φ : F →+* E) {
       φ ((1 : Matrix (Fin 2) (Fin 2) F) i j) := by
     intro i j
     have := congrArg (fun X : SL2 E => (X : Matrix (Fin 2) (Fin 2) E) i j) h
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       Matrix.SpecialLinearGroup.coe_one] at this
     rw [this, Matrix.one_apply, Matrix.one_apply]
     split_ifs <;> simp

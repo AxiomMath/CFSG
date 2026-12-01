@@ -231,7 +231,7 @@ theorem s16_exists_perfect_centralizer_of_three_calC
     exact Subgroup.map_mono hPleR
   have hXleC : P.map T.subtype ≤ Subgroup.centralizer ({b} : Set G) := by
     rintro x ⟨q, hqP, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hqC : q ∈ Subgroup.centralizer (X : Set T) := hPC hqP
     have hcomm : bT * q = q * bT :=
       (Subgroup.mem_centralizer_iff.mp hqC) bT (Subgroup.mem_zpowers bT)

@@ -123,7 +123,7 @@ theorem mem_dQ_of_census
   by_contra hnot
   have hb0 : b₀ ∈ centralizerBTwo (B.b 2) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa [hB.2.1] using (B.comm 0 2).eq
+    simpa [hB.2.1] using B.comm 0 2
   have hLH : L ≤ centralizerBTwo (B.b 2) := hL.1
   have h3b0 : b₀ ^ 3 = 1 := by
     rw [← hstd.2.1.1]

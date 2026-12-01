@@ -67,8 +67,8 @@ variable {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} {M C : Subgroup V}
 theorem jw_factorization_168 : (168 : ℕ).factorization 2 = 3 := by
   have h : (168 : ℕ) = 2 ^ 3 * 21 := by norm_num
   rw [Nat.factorization_def _ Nat.prime_two, h,
-    padicValNat.mul (pow_ne_zero _ two_ne_zero) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_std (D : L3Data G M C) {P : Subgroup (MulAut V)} (hP : P ≤ G)
     (hP2 : IsPGroup 2 P) :

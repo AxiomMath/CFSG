@@ -140,9 +140,9 @@ theorem le_center_of_normal_abelian (hp2 : p ≠ 2) {ρ : G →* GL (Fin 4) (ZMo
       (centralizer (A' : Set GLp)).subgroupOf (normalizer (A' : Set GLp)) :=
     (QuotientGroup.mk' _).comp φ
   obtain ⟨k, hk⟩ := hQsol.solvable
-  have hder : derivedSeries NR k ≤ ψ.ker := by
+  have hder : Subgroup.derivedSeries NR k ≤ ψ.ker := by
     intro n hn
-    have := map_derivedSeries_le_derivedSeries ψ k ⟨n, hn, rfl⟩
+    have := Subgroup.map_derivedSeries_le_derivedSeries ψ k ⟨n, hn, rfl⟩
     rw [hk, mem_bot] at this
     exact this
   have hcen : ∀ n ∈ ψ.ker, ∀ r ∈ R, (n : G) * r = r * n := by
@@ -172,8 +172,8 @@ theorem le_center_of_normal_abelian (hp2 : p ≠ 2) {ρ : G →* GL (Fin 4) (ZMo
   intro a ha
   rw [mem_center_iff]
   intro x
-  have hx : x ∈ (derivedSeries NR k).map (π.comp NR.subtype) := by
-    rw [map_derivedSeries_eq hsurj, Group.IsPerfect.derivedSeries_eq_top]
+  have hx : x ∈ (Subgroup.derivedSeries NR k).map (π.comp NR.subtype) := by
+    rw [Subgroup.map_derivedSeries_eq hsurj, Group.IsPerfect.derivedSeries_eq_top]
     exact mem_top x
   obtain ⟨n, hn, rfl⟩ := hx
   have hra : a ∈ R.map π := hRA ▸ ha

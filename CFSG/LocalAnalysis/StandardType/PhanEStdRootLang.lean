@@ -42,7 +42,7 @@ omit [Finite K] in
 theorem spinAction_perpSpinNeg_vec (m : Fin 6) (r : Bool) :
     spinAction (quadPlus 6 K) perpSpinNeg ((plusFrame 6 K (by decide +kernel)).vec m r) =
       (plusFrame 6 K (by decide +kernel)).vec m (!r) := by
-  simp only [perpSpinNeg, map_mul, LinearEquiv.mul_apply, spinAction_negPair, map_smul]
+  simp only [perpSpinNeg, map_mul, mul_apply_eq_comp, spinAction_negPair, map_smul]
   fin_cases m <;> cases r <;> simp [negSign, negBool, CharTwo.neg_eq]
 
 omit [Finite K] in
@@ -111,7 +111,7 @@ theorem exists_perpSpin_lang_fieldAut {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) 
       spinAction_spinFieldAutP (by decide +kernel) σ s w
     _ = spinAction (quadPlus 6 K) s (PhanDn.dFlip σ w) := (hs w).symm
     _ = spinAction (quadPlus 6 K) (s * perpSpinNeg) v := by
-      rw [map_mul, LinearEquiv.mul_apply, spinAction_perpSpinNeg, hflip]
+      rw [map_mul, mul_apply_eq_comp, spinAction_perpSpinNeg, hflip]
 
 
 

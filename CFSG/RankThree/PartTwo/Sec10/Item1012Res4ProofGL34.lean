@@ -18,7 +18,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Fi
 theorem ks_perfectResidual_le_ker {G A : Type*} [Group G] [CommGroup A] (φ : G →* A) :
     perfectResidual G ≤ φ.ker := by
   refine (iInf_le _ 1).trans ?_
-  rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
   intro g₁ _ g₂ _
   rw [MonoidHom.mem_ker, map_commutatorElement,
     commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)]
@@ -28,17 +28,17 @@ theorem ks_le_perfectResidual {G : Type*} [Group G] (K : Subgroup G) [Group.IsPe
   unfold perfectResidual
   refine le_iInf fun n => ?_
   induction n with
-  | zero => rw [derivedSeries_zero]; exact le_top
+  | zero => rw [Subgroup.derivedSeries_zero]; exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc K = ⁅K, K⁆ := (Subgroup.commutator_eq_self).symm
-      _ ≤ ⁅derivedSeries G n, derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
 
 theorem ks_map_perfectResidual {G G' : Type*} [Group G] [Group G'] (f : G →* G')
     (hf : Function.Bijective f) : (perfectResidual G).map f = perfectResidual G' := by
   unfold perfectResidual
-  exact (Subgroup.map_iInf f hf.1 (derivedSeries G)).trans
-    (iInf_congr fun n => map_derivedSeries_eq hf.2 n)
+  exact (Subgroup.map_iInf f hf.1 (Subgroup.derivedSeries G)).trans
+    (iInf_congr fun n => Subgroup.map_derivedSeries_eq hf.2 n)
 
 theorem ks_inSubgroup_equiv {M N : Type} [Group M] [Group N] (Y : Subgroup M) (ρ : Y →* N)
     (hρ : Function.Injective ρ) :

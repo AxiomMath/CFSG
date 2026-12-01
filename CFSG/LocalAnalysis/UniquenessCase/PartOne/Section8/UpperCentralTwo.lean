@@ -63,11 +63,11 @@ theorem le_upperCentralSeries_two_of_commutator_le_center
     have h : ⁅x, a * b⁆ = ⁅x, a⁆ * (a * ⁅x, b⁆ * a⁻¹) := by group
     rw [h]
     exact Subgroup.mul_mem _ haZ
-      (Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center W).Normal) _ hbZ a)
+      (Subgroup.Normal.conj_mem (H := Subgroup.center W) (n := _) hbZ a)
   | inv a ha haZ =>
     have h : ⁅x, a⁻¹⁆ = a⁻¹ * ⁅x, a⁆⁻¹ * a⁻¹⁻¹ := by group
     rw [h]
-    exact Subgroup.Normal.conj_mem (inferInstance : (Subgroup.center W).Normal) _
+    exact Subgroup.Normal.conj_mem (H := Subgroup.center W) (n := _)
       (Subgroup.inv_mem _ haZ) a⁻¹
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

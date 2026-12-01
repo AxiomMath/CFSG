@@ -96,7 +96,7 @@ theorem diagR_sound {r : Nat} :
   by_cases hi : i.val < r
   · rw [dite_eq_left ⟨hi, by omega⟩, ite_eq_left hi]
     change ordMat 5 133 13 1729 ONE _ j = _
-    rw [h2, one_apply]
+    rw [h2, Matrix.one_apply]
     have e : (⟨0 + i.val, by omega⟩ : Fin 133) = i := Fin.ext (by simp)
     rw [e]
   · rw [dite_eq_right (fun h => hi h.1), ite_eq_right hi]

@@ -43,7 +43,7 @@ theorem card_le_four_mul_of_index_le_eight {G : Type} [Group G] [Finite G] (N : 
     apply hg₀
     have e : n * b * (n * b) = n * (b * n * b⁻¹) * (b * b) := by group
     rw [e, hs b hb, mul_one]
-    exact N.mul_mem hn (Subgroup.Normal.conj_mem inferInstance n hn b)
+    exact N.mul_mem hn ((inferInstance : N.Normal).conj_mem n hn b)
   have hk4 : N.relIndex B ≤ 4 := by
     rw [hik] at hk8 hk8' ⊢
     have : i ≤ 3 := by

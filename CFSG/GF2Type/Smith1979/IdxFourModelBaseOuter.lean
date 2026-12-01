@@ -37,7 +37,7 @@ theorem outer_fix_le
     calc l * omegaE = (l * omegaE * l⁻¹) * l := by group
       _ = omegaE * l := by rw [h]
   · have e := congrArg (fun e : V12 ≃ₗ[ZMod 2] V12 => e (l x)) h
-    simp only [LinearEquiv.mul_apply, inv_apply_apply, omegaE_apply] at e
+    simp only [mul_apply_eq_comp, inv_apply_apply, omegaE_apply] at e
     exact e
 
 @[expose] def Vt0 : Submodule (ZMod 2) V12 := spanOf vtBasis

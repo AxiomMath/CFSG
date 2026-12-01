@@ -37,11 +37,11 @@ private lemma zmod_two_eq_zero_or_one (μ : ZMod 2) : μ = 0 ∨ μ = 1 := by
 
 private lemma apply_inv_apply {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     (ρ : Representation (ZMod 2) G V) (g : G) (x : V) : ρ g⁻¹ (ρ g x) = x := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 private lemma apply_apply_inv {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     (ρ : Representation (ZMod 2) G V) (g : G) (x : V) : ρ g (ρ g⁻¹ x) = x := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 private lemma fixSub_conjSub {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     (ρ : Representation (ZMod 2) G V) (g : G) (A : Subgroup G) :
@@ -57,7 +57,7 @@ private lemma fixSub_conjSub {G V : Type*} [Group G] [AddCommGroup V] [Module (Z
         rwa [this]
       have h := hw (g * a * g⁻¹) hmem
       have h2 : ρ g (ρ a (ρ g⁻¹ w)) = w := by
-        simpa only [map_mul, Module.End.mul_apply] using h
+        simpa only [map_mul, mul_apply_eq_comp] using h
       calc ρ a (ρ g⁻¹ w) = ρ g⁻¹ (ρ g (ρ a (ρ g⁻¹ w))) :=
             (apply_inv_apply ρ g (ρ a (ρ g⁻¹ w))).symm
         _ = ρ g⁻¹ w := by rw [h2]
@@ -66,7 +66,7 @@ private lemma fixSub_conjSub {G V : Type*} [Group G] [AddCommGroup V] [Module (Z
     rw [mem_conjSub_iff] at hy
     have h1 : ρ g⁻¹ (ρ y (ρ g u)) = u := by
       have hya : ρ (g⁻¹ * y * g) u = u := hu (g⁻¹ * y * g) hy
-      simpa only [map_mul, Module.End.mul_apply] using hya
+      simpa only [map_mul, mul_apply_eq_comp] using hya
     calc ρ y (ρ g u) = ρ g (ρ g⁻¹ (ρ y (ρ g u))) :=
           (apply_apply_inv ρ g (ρ y (ρ g u))).symm
       _ = ρ g u := by rw [h1]
@@ -404,12 +404,12 @@ theorem k47_one {G : Type} [Group G] [Finite G]
       { carrier := {a | ρ a w = w}
         mul_mem' := fun {a b} ha hb => by
           change ρ (a * b) w = w
-          rw [map_mul, Module.End.mul_apply, hb, ha]
-        one_mem' := by change ρ 1 w = w; rw [map_one, Module.End.one_apply]
+          rw [map_mul, mul_apply_eq_comp, hb, ha]
+        one_mem' := by change ρ 1 w = w; rw [map_one, one_apply_eq_self]
         inv_mem' := fun {a} ha => by
           change ρ a⁻¹ w = w
           conv_lhs => rw [← ha]
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
     have hzS : z ∈ S := h
     intro a ha
     exact Subgroup.zpowers_le.mpr hzS (hZ ▸ ha)
@@ -422,9 +422,9 @@ theorem k47_one {G : Type} [Group G] [Finite G]
     intro h
     apply hzw
     calc ρ z w = ρ z (ρ (c ^ i) v) := by rw [hvw]
-      _ = ρ (z * c ^ i) v := by conv_rhs => rw [map_mul, Module.End.mul_apply]
+      _ = ρ (z * c ^ i) v := by conv_rhs => rw [map_mul, mul_apply_eq_comp]
       _ = ρ (c ^ i * z) v := by rw [hci_comm_z]
-      _ = ρ (c ^ i) (ρ z v) := by conv_lhs => rw [map_mul, Module.End.mul_apply]
+      _ = ρ (c ^ i) (ρ z v) := by conv_lhs => rw [map_mul, mul_apply_eq_comp]
       _ = ρ (c ^ i) v := by rw [h]
       _ = w := hvw
   have hzv_mem : ρ z v ∈ fixSub ρ D0 := by
@@ -434,9 +434,9 @@ theorem k47_one {G : Type} [Group G] [Finite G]
     have haz : a * z = z * a := by
       rw [← hj]
       exact (hdzc.zpow_left j).eq
-    calc ρ a (ρ z v) = ρ (a * z) v := by conv_rhs => rw [map_mul, Module.End.mul_apply]
+    calc ρ a (ρ z v) = ρ (a * z) v := by conv_rhs => rw [map_mul, mul_apply_eq_comp]
       _ = ρ (z * a) v := by rw [haz]
-      _ = ρ z (ρ a v) := by conv_lhs => rw [map_mul, Module.End.mul_apply]
+      _ = ρ z (ρ a v) := by conv_lhs => rw [map_mul, mul_apply_eq_comp]
       _ = ρ z v := by rw [hvD0 a ha]
   have hfixS : Module.finrank (ZMod 2) (fixSub ρ D0) ≤ 1 := by rw [← hD_eq]; exact hfix
   have hv_ne : v ≠ 0 := by

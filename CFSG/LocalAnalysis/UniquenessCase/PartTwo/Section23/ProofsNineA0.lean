@@ -40,7 +40,7 @@ private theorem not_le_rep_ker {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch
     have h := congrArg (fun f : Module.End (ZMod d.q)
         (Additive (↥d.E ⧸ frattini ↥d.E)) =>
         f (Additive.ofMul (QuotientGroup.mk' (frattini ↥d.E) e))) hx1
-    simp only [Module.End.one_apply] at h
+    simp only [one_apply_eq_self] at h
     rw [hrep] at h
     exact congrArg Additive.toMul h
   have hImgP : IsPGroup d.q ↥(P.map φ) :=
@@ -52,7 +52,7 @@ private theorem not_le_rep_ker {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch
     have : Nontrivial ↥(P.map φ) := (Subgroup.nontrivial_iff_ne_bot _).2 hne
     have : Group.IsPerfect ↥(P.map φ) := hImgPerf
     have hsolv : Group.IsSolvable ↥(P.map φ) :=
-      @IsNilpotent.to_isSolvable _ _ hImgP.isNilpotent
+      @Group.IsNilpotent.to_isSolvable _ _ hImgP.isNilpotent
     exact Group.IsPerfect.not_isSolvable ↥(P.map φ) hsolv
   apply hcomm
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]

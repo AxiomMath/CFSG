@@ -82,7 +82,7 @@ theorem incl_transport_of_span {g : V ≃ₗ[K] V} (hs : ∀ x ∈ F.span, g x �
 theorem transport_mul_of_span {g h : V ≃ₗ[K] V} (hh : ∀ x ∈ F.span, h x ∈ F.span) :
     F.transport (g * h) = F.transport g * F.transport h := by
   refine LinearMap.ext fun Y => ?_
-  rw [Module.End.mul_apply, F.transport_apply g (F.transport h Y), incl_transport_of_span F hh Y]
+  rw [mul_apply_eq_comp, F.transport_apply g (F.transport h Y), incl_transport_of_span F hh Y]
   rfl
 
 @[expose] noncomputable def transportEquivOf {g : V ≃ₗ[K] V} (hs : ∀ x ∈ F.span, g x ∈ F.span)
@@ -119,7 +119,7 @@ theorem transportEquivOf_pow {g : V ≃ₗ[K] V} (hs : ∀ x ∈ F.span, g x ∈
     rw [pow_zero, pow_zero, Frame.transport_one]
     rfl
   | succ k ih =>
-    rw [pow_succ', pow_succ', LinearEquiv.mul_apply, ih, transportEquivOf_apply,
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, ih, transportEquivOf_apply,
       F.transport_apply g, incl_transport_of_span F (OrthBlk.pow_apply_mem hs k) Y,
       F.transport_apply (g * g ^ k)]
     rfl
@@ -192,7 +192,7 @@ theorem mem_iSup_of_blocks [FiniteDimensional K V] {m : ℕ} (Fr : Fin m → Fra
     | cons j l ih =>
       intro k x hx
       rw [List.nodup_cons] at hl
-      rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih hl.2 k x hx]
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih hl.2 k x hx]
       by_cases hkl : k ∈ l
       · have hjk : j ≠ k := fun h => hl.1 (h ▸ hkl)
         simp only [hkl, ite_true, List.mem_cons, or_true]
@@ -361,7 +361,7 @@ theorem exists_spin_normalization_charTwo {n : ℕ} (hn : 3 ≤ n)
       exact P.sub_mem hy (P.smul_mem _ haP)
     · exact reflect_apply_of_polar_eq_zero (hz a haP)
     · have htt : t * t = 1 := reflect_mul_self Q a
-      rw [hx, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply t t, htt]
+      rw [hx, mul_apply_eq_comp, ← mul_apply_eq_comp t t, htt]
       show v' i s = ω (v i s)
       rw [hωv]
 

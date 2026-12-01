@@ -375,13 +375,13 @@ theorem modTwoMap_comp (g g' : L →ₗ[ℤ] L) (x : ModN L 2) :
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H x =>
-      rw [stabActFun_mk, Module.End.one_apply]
+      rw [stabActFun_mk, one_apply_eq_self]
       exact congrArg Submodule.Quotient.mk (Subtype.ext (modTwoMap_one (x : ModN L 2)))
   map_mul' g g' := by
     refine LinearMap.ext fun x => ?_
     induction x using Submodule.Quotient.induction_on with
     | H x =>
-      rw [Module.End.mul_apply, stabActFun_mk, stabActFun_mk, stabActFun_mk]
+      rw [mul_apply_eq_comp, stabActFun_mk, stabActFun_mk, stabActFun_mk]
       exact congrArg Submodule.Quotient.mk (Subtype.ext (modTwoMap_comp
         (g : L ≃ₗ[ℤ] L).toLinearMap (g' : L ≃ₗ[ℤ] L).toLinearMap (x : ModN L 2)))
 

@@ -1870,7 +1870,7 @@ private theorem rep_apply_central_scalar {G : Type u} [Group G] [Fintype G]
       simpa using congrArg (fun f : Representation.IntertwiningMap ρ ρ => f v) h
     exact hv hvzero
   obtain ⟨a, ha⟩ : ∃ a : ℂ, a • (1 : Representation.IntertwiningMap ρ ρ) = τ :=
-    (finrank_eq_one_iff_of_nonzero' (K := ℂ)
+    (finrank_eq_one_iff_of_ne_zero' (K := ℂ)
       (V := Representation.IntertwiningMap ρ ρ)
       (1 : Representation.IntertwiningMap ρ ρ) hone_ne_zero).mp hfin τ
   have hscalar : ρ t = a • (1 : (Fin n → ℂ) →ₗ[ℂ] (Fin n → ℂ)) := by

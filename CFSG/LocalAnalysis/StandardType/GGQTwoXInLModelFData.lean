@@ -98,11 +98,11 @@ lemma q3f_dLin_mul_self (n : ℕ) : q3f_dLin n * q3f_dLin n = 1 := by
   apply LinearEquiv.ext
   intro v
   funext i
-  by_cases h : i.val = 0 <;> simp [q3f_dLin, LinearEquiv.mul_apply, h]
+  by_cases h : i.val = 0 <;> simp [q3f_dLin, h]
 
 lemma q3f_dLin_involutive (n : ℕ) (x : Fin n → ZMod 3) :
     q3f_dLin n (q3f_dLin n x) = x := by
-  rw [← LinearEquiv.mul_apply, q3f_dLin_mul_self]
+  rw [← mul_apply_eq_comp, q3f_dLin_mul_self]
   rfl
 
 @[expose] noncomputable def q3f_conjD (n : ℕ) :
@@ -164,14 +164,14 @@ lemma q3f_coroot_a (n : ℕ) (_hn : 2 ≤ n) {j : Fin n} (h : j.val = n - 2)
       if m = 0 then (-1 : ZMod 3) else if m = 1 then -1 else 0 := by
   rw [q3f_coroot, ite_eq_left h]
   simp only [Pi.sub_apply, Pi.neg_apply, q3f_e]
-  split_ifs <;> (try norm_num); omega
+  split_ifs <;> norm_num; omega
 
 lemma q3f_coroot_b (n : ℕ) (_hn : 2 ≤ n) {j : Fin n} (h2 : j.val ≠ n - 2)
     (h : j.val = n - 1) (m : ℕ) (hm : m < n) :
     q3f_coroot n j ⟨m, hm⟩ = if m = 0 then (1 : ZMod 3) else if m = 1 then -1 else 0 := by
   rw [q3f_coroot, ite_eq_right h2, ite_eq_left h]
   simp only [Pi.sub_apply, q3f_e]
-  split_ifs <;> (try norm_num); omega
+  split_ifs <;> norm_num; omega
 
 lemma q3f_coroot_c (n : ℕ) (hn : 2 ≤ n) {j : Fin n} (h2 : j.val ≠ n - 2)
     (h1 : j.val ≠ n - 1) (m : ℕ) (hm : m < n) :
@@ -179,7 +179,7 @@ lemma q3f_coroot_c (n : ℕ) (hn : 2 ≤ n) {j : Fin n} (h2 : j.val ≠ n - 2)
       if m = n - 2 - j.val then (1 : ZMod 3) else if m = n - 1 - j.val then -1 else 0 := by
   rw [q3f_coroot, ite_eq_right h2, ite_eq_right h1]
   simp only [Pi.sub_apply, q3f_e]
-  split_ifs <;> (try norm_num); omega
+  split_ifs <;> norm_num; omega
 
 lemma q3f_dLin_of_ne_zero (n m : ℕ) (hm : m ≠ 0) :
     q3f_dLin n (q3f_e n m) = q3f_e n m := by
@@ -241,7 +241,7 @@ lemma q3f_conjD_P_swap (n : ℕ) (p q : Fin n) (_hpq : p ≠ q)
   have hcomm : q3f_dLin n * q3f_P n (Equiv.swap p q) =
       q3f_P n (Equiv.swap p q) * q3f_dLin n := by
     apply LinearEquiv.ext; intro v; funext k
-    simp only [LinearEquiv.mul_apply, q3f_P_apply, q3f_dLin_apply, Equiv.symm_swap]
+    simp only [mul_apply_eq_comp, q3f_P_apply, q3f_dLin_apply, Equiv.symm_swap]
     congr 1
     by_cases hk : k.val = 0
     · have hfix : Equiv.swap p q k = k :=
@@ -263,7 +263,7 @@ lemma q3f_conjD_P_swap (n : ℕ) (p q : Fin n) (_hpq : p ≠ q)
 lemma q3f_conjD_P_swap01 (n : ℕ) (hn0 : 0 < n) (hn1 : 1 < n) (v : Fin n → ZMod 3) :
     q3f_conjD n (q3f_P n (Equiv.swap ⟨0, hn0⟩ ⟨1, hn1⟩)) v =
       v - (- v ⟨0, hn0⟩ - v ⟨1, hn1⟩) • (- q3f_e n 0 - q3f_e n 1) := by
-  rw [q3f_conjD_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [q3f_conjD_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   rw [q3f_P_swap n ⟨0, hn0⟩ ⟨1, hn1⟩
     (by intro h; exact Nat.zero_ne_one (congrArg Fin.val h)) (q3f_dLin n v)]
   rw [map_sub, map_smul, q3f_dLin_involutive, q3f_dLin_e_sub n (by omega)]
@@ -298,14 +298,14 @@ private lemma q3f_pairing_ia (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : i.val
   by_cases hja : j.val = n - 2
   · rw [q3f_coroot_a n (by omega) hja 0 (by omega),
       q3f_coroot_a n (by omega) hja 1 (by omega)]
-    split_ifs <;> (try norm_num) <;> first | omega
+    split_ifs <;> norm_num <;> first | omega
   · by_cases hjb : j.val = n - 1
     · rw [q3f_coroot_b n (by omega) hja hjb 0 (by omega),
         q3f_coroot_b n (by omega) hja hjb 1 (by omega)]
-      split_ifs <;> (try norm_num) <;> first | omega | contradiction
+      split_ifs <;> norm_num <;> first | omega | contradiction
     · rw [q3f_coroot_c n (by omega) hja hjb 0 (by omega),
         q3f_coroot_c n (by omega) hja hjb 1 (by omega)]
-      split_ifs <;> (try norm_num) <;> first | omega
+      split_ifs <;> norm_num <;> first | omega
 
 private lemma q3f_pairing_ib (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i.val = n - 2)
     (hib : i.val = n - 1) :
@@ -316,14 +316,14 @@ private lemma q3f_pairing_ib (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i.
   by_cases hja : j.val = n - 2
   · rw [q3f_coroot_a n (by omega) hja 0 (by omega),
       q3f_coroot_a n (by omega) hja 1 (by omega)]
-    split_ifs <;> (try norm_num) <;> first | omega
+    split_ifs <;> norm_num <;> first | omega
   · by_cases hjb : j.val = n - 1
     · rw [q3f_coroot_b n (by omega) hja hjb 0 (by omega),
         q3f_coroot_b n (by omega) hja hjb 1 (by omega)]
-      split_ifs <;> (try norm_num) <;> first | omega | contradiction
+      split_ifs <;> norm_num <;> first | omega | contradiction
     · rw [q3f_coroot_c n (by omega) hja hjb 0 (by omega),
         q3f_coroot_c n (by omega) hja hjb 1 (by omega)]
-      split_ifs <;> (try norm_num) <;> first | omega
+      split_ifs <;> norm_num <;> first | omega
 
 private lemma q3f_pairing_ica (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i.val = n - 2)
     (hib : ¬ i.val = n - 1) (hja : j.val = n - 2) :
@@ -333,7 +333,7 @@ private lemma q3f_pairing_ica (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i
   rw [q3f_root_c n (by omega) hia hib,
     q3f_coroot_a n (by omega) hja (n - 2 - i.val) (by omega),
     q3f_coroot_a n (by omega) hja (n - 1 - i.val) (by omega)]
-  split_ifs <;> (try norm_num) <;> first | omega
+  split_ifs <;> norm_num <;> first | omega
 
 private lemma q3f_pairing_icb (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i.val = n - 2)
     (hib : ¬ i.val = n - 1) (hja : ¬ j.val = n - 2) (hjb : j.val = n - 1) :
@@ -343,7 +343,7 @@ private lemma q3f_pairing_icb (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i
   rw [q3f_root_c n (by omega) hia hib,
     q3f_coroot_b n (by omega) hja hjb (n - 2 - i.val) (by omega),
     q3f_coroot_b n (by omega) hja hjb (n - 1 - i.val) (by omega)]
-  split_ifs <;> (try norm_num) <;> first | omega
+  split_ifs <;> norm_num <;> first | omega
 
 private lemma q3f_pairing_icc (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i.val = n - 2)
     (hib : ¬ i.val = n - 1) (hja : ¬ j.val = n - 2) (hjb : ¬ j.val = n - 1) :
@@ -353,7 +353,7 @@ private lemma q3f_pairing_icc (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i
   rw [q3f_root_c n (by omega) hia hib,
     q3f_coroot_c n (by omega) hja hjb (n - 2 - i.val) (by omega),
     q3f_coroot_c n (by omega) hja hjb (n - 1 - i.val) (by omega)]
-  split_ifs <;> (try norm_num) <;> first | omega
+  split_ifs <;> norm_num <;> first | omega
 
 private lemma q3f_pairing_ic (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : ¬ i.val = n - 2)
     (hib : ¬ i.val = n - 1) :

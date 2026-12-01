@@ -68,8 +68,8 @@ theorem s1667_concl_bot (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig =
       exact inf_le_right
     have hcard := s1668_card_barSub_bot (V := V) (A := conjSubgroup V g ⊓ D.M) hV hA
     have hrel := hcfg.relIndex_centralizer_B hg'
-    rw [rk, hcard, hrel, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact padicValNat.prime_pow (p := 2) 2
+    rw [rk, hcard, hrel, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow (p := 2) 2
   · have hK : (⊥ ⊔ conjSubgroup ⊥ g).subgroupOf (V ⊔ conjSubgroup V g) = ⊥ := by
       rw [E3.conjSubgroup_bot, bot_sup_eq, Subgroup.bot_subgroupOf]
     rw [hK]

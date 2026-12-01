@@ -105,20 +105,20 @@ variable {G : Type*} [Group G]
 
 theorem act_inv_act (ρ : G →* ((σ → F) ≃ₗ[F] (σ → F))) (g : G) (v : σ → F) :
     ρ g (ρ g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem inv_act_act (ρ : G →* ((σ → F) ≃ₗ[F] (σ → F))) (g : G) (v : σ → F) :
     ρ g⁻¹ (ρ g v) = v := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 @[expose] def actsIn (ρ : G →* ((σ → F) ≃ₗ[F] (σ → F))) (T : Set σ) : Subgroup G where
   carrier := {g | (∀ v a, a ∉ T → ρ g v a = v a) ∧ (∀ v, (∀ b ∈ T, v b = 0) → ρ g v = v)}
   mul_mem' := fun {g h} hg hh => by
     refine ⟨fun v a ha => ?_, fun v hv => ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply, hg.1 _ a ha, hh.1 v a ha]
-    · rw [map_mul, LinearEquiv.mul_apply, hh.2 v hv, hg.2 v hv]
+    · rw [map_mul, mul_apply_eq_comp, hg.1 _ a ha, hh.1 v a ha]
+    · rw [map_mul, mul_apply_eq_comp, hh.2 v hv, hg.2 v hv]
   one_mem' := ⟨fun v a _ => by simp, fun v _ => by simp⟩
   inv_mem' := fun {g} hg => by
     refine ⟨fun v a ha => ?_, fun v hv => ?_⟩
@@ -136,9 +136,9 @@ theorem actsIn_mono (ρ : G →* ((σ → F) ≃ₗ[F] (σ → F))) {T T' : Set 
   carrier := {g | ∀ v ∈ supp F T, ρ g v ∈ supp F T ∧ ρ g⁻¹ v ∈ supp F T}
   mul_mem' := fun {g h} hg hh v hv => by
     refine ⟨?_, ?_⟩
-    · rw [map_mul, LinearEquiv.mul_apply]
+    · rw [map_mul, mul_apply_eq_comp]
       exact (hg _ (hh v hv).1).1
-    · rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+    · rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
       exact (hh _ (hg v hv).2).2
   one_mem' := fun v hv => by simpa using hv
   inv_mem' := fun {g} hg v hv => by

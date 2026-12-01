@@ -154,7 +154,7 @@ theorem torus_conj {r : ℕ} [Fact r.Prime] (hr2 : Odd r) (hrq : (Nat.card K : Z
   set a := padicValNat r (Nat.card K ^ 2 - 1) with ha
   have hdvd : r ^ a ∣ Nat.card (Lq K p) - 1 := by
     rw [FiniteField.natCard_extension]
-    exact pow_padicValNat_dvd
+    simpa only [ha, Nat.padicValNat_def] using pow_multiplicity_dvd r (Nat.card K ^ 2 - 1)
   obtain ⟨ζ, hζ⟩ := CFSG.GroupTheory.WeirSylow.exists_units_orderOf_eq (L := Lq K p) hdvd
   set S := torRange K p s ζ with hS
   have hScard : Nat.card S = r ^ (2 * a) := by
@@ -171,12 +171,12 @@ theorem torus_conj {r : ℕ} [Fact r.Prime] (hr2 : Odd r) (hrq : (Nat.card K : Z
     rw [h42] at h
     rw [h]
     have h2 : padicValNat r (Nat.factorial 2) = 0 := by
-      apply padicValNat.eq_zero_of_not_dvd
-      intro hd
-      have : r ∣ 2 := by simpa [Nat.factorial] using hd
-      have := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp this
-      subst this
-      exact absurd hr2 (by decide)
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd fun hd => by
+        have : r ∣ 2 := by simpa [Nat.factorial] using hd
+        have := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp this
+        subst this
+        exact absurd hr2 (by decide)
     rw [h2, add_zero, mul_comm]
   have hidx : ¬ r ∣ S.index := by
     have h1 := Subgroup.card_mul_index S

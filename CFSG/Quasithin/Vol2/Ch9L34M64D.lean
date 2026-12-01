@@ -29,7 +29,7 @@ theorem barM_add {n : ℕ} (Y Z : Matrix (Fin n) (Fin n) F4) : barM (Y + Z) = ba
 
 theorem barM_one {n : ℕ} : barM (1 : Matrix (Fin n) (Fin n) F4) = 1 := by
   ext i j
-  rw [barM_apply, one_apply]
+  rw [barM_apply, Matrix.one_apply]
   split_ifs
   · exact cj_one
   · exact cj_zero

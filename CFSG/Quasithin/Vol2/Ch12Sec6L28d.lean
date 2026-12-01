@@ -315,7 +315,7 @@ theorem lemma12_6_28_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     norm_num
   have hi : 0 < rk ↥V := by
     unfold rk
-    rw [hV64, padicValNat.prime_pow]
+    rw [hV64, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
   have hw0 : ((0 : ℕ) : ℕ∞) < E3.wParam T V := lt_of_lt_of_le (by norm_num) hw
   refine ⟨(lemma12_6_28_one_two F hH hZ).1, (lemma12_6_28_one_two F hH hZ).2, ⟨hW0, ?_⟩,

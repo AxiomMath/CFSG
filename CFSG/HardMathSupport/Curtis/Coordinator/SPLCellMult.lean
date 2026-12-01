@@ -21,12 +21,12 @@ theorem aeval_mem_of_stable (z : Module.End K V) (M : Submodule K V) (hz : ∀ v
     | zero => intro w hw; simpa using hw
     | succ m ih =>
       intro w hw
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hz _ (ih w hw)
   induction q using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact M.add_mem hp hq
   | monomial m a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact M.smul_mem a (hpow m v hv)
 
 theorem five_le_primaryMultiplicity (z : Module.End K V) {h : K[X]} (hirr : Irreducible h)
@@ -65,8 +65,8 @@ theorem dvd_minpoly_of_aeval_eq_zero (z : Module.End K V) {h : K[X]} (hirr : Irr
   by_contra hnd
   obtain ⟨a, b, hab⟩ := (Irreducible.coprime_iff_not_dvd hirr).2 hnd
   have h1 := congrArg (fun q : K[X] => aeval z q v) hab
-  simp only [map_add, map_mul, LinearMap.add_apply, Module.End.mul_apply, hh, map_zero,
-    minpoly.aeval, LinearMap.zero_apply, add_zero, map_one, Module.End.one_apply] at h1
+  simp only [map_add, map_mul, LinearMap.add_apply, mul_apply_eq_comp, hh, map_zero,
+    minpoly.aeval, LinearMap.zero_apply, add_zero, map_one, one_apply_eq_self] at h1
   exact hv h1.symm
 
 end Mult

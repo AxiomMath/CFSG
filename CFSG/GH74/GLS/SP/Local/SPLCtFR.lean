@@ -33,7 +33,7 @@ private theorem frobRank_field_aux {F : Type} [Field F] {H M : Type} [Group H] [
     refine Finset.sum_congr rfl fun k _ => ?_
     have hek : ((e k : K) : H) = h⁻¹ * k * h := by
       simp [e]
-    rw [hek, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [hek, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     group
   let W : Submodule F M := LinearMap.ker N

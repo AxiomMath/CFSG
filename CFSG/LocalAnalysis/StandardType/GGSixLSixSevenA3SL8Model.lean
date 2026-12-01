@@ -149,8 +149,7 @@ theorem exists_hom_eq_nsSL {n e s r : ℕ} (hn : n = 8) (he : e = 2) (hs : s = 4
         simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
         rw [CFSG.SeitzReduction.LinearPilot.InvPlacement.coe_reindexSpecialLinear_apply]
         rw [show (↑(Matrix.SpecialLinearGroup.map c (GGA3.omSL a ha)) : Matrix (Fin 8) (Fin 8) K)
-            = (GGA3.omMat a).map c from by
-          rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]; rfl]
+            = (GGA3.omMat a).map c from rfl]
         rw [Matrix.map_apply, Equiv.symm_symm, hτ, hτ, Equiv.symm_apply_apply,
           Equiv.symm_apply_apply]
       have hR : (↑(SLNS.nsSL ε hC (fun i => if i = σ ⟨a, ha⟩ then 1 else 0)) :

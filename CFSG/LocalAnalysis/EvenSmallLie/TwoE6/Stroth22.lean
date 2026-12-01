@@ -354,8 +354,8 @@ theorem not_isConj_of_mul_self_mem_closure
   have hθu : θ u = dOf ι := by rw [hθapp, ← hh]; group
   have hθC : ∀ x ∈ centralizer {u}, θ x ∈ normalizer (L : Set G) := by
     intro x hx
-    rw [← hCN, mem_centralizer_singleton_iff, ← hθu, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 hx]
+    rw [← hCN, mem_centralizer_singleton_iff, ← hθu]
+    exact (mem_centralizer_singleton_iff.1 hx).map θ
   have hts : θ s * θ s = dOf ι := by rw [← map_mul, hsu, hθu]
   by_cases hout : ∃ y ∈ normalizer (L : Set G), y ∉ L ∧ y * y = 1
   · obtain ⟨y, hyN, hyL, hy2⟩ := hout

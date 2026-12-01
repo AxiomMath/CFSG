@@ -149,12 +149,12 @@ theorem Tlin_apply (w : Wr) (v : UU) (i : ZMod 5) :
 
 theorem Tlin_mul (x y : Wr) : Tlin (x * y) = Tlin x * Tlin y := by
   refine LinearMap.ext fun v => funext fun i => ?_
-  simp only [Module.End.mul_apply, Tlin_apply, Wr.mul_a, Wr.mul_c, chi_add]
+  simp only [mul_apply_eq_comp, Tlin_apply, Wr.mul_a, Wr.mul_c, chi_add]
   rw [mul_assoc, sub_sub]
 
 theorem Tlin_one : Tlin 1 = 1 := by
   refine LinearMap.ext fun v => funext fun i => ?_
-  rw [Tlin_apply, Module.End.one_apply]
+  rw [Tlin_apply, one_apply_eq_self]
   simp [chi_zero]
 
 @[expose] noncomputable def T : Representation (ZMod 2) Wr UU where
@@ -202,7 +202,7 @@ theorem finrank_ker_le_four {w : Wr} (hc : w.c ≠ 0) :
       intro i
       have h1 := LinearMap.mem_ker.mp v.2
       have h2 := congrFun h1 i
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Pi.sub_apply, Pi.zero_apply,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Pi.sub_apply, Pi.zero_apply,
         T_apply, sub_eq_zero] at h2
       exact h2.symm
     have hk : ∀ k : ℕ, (v : UU) ((k : ZMod 5) * w.c) = 0 := by
@@ -246,7 +246,7 @@ theorem finrank_ker_le_eight {w : Wr} (hc : w.c = 0)
     · exact hv0 ⟨i, by simp [s, hi]⟩
     · have h1 := LinearMap.mem_ker.mp v.2
       have h2 := congrFun h1 i
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Pi.sub_apply, Pi.zero_apply,
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Pi.sub_apply, Pi.zero_apply,
         T_apply, hc, sub_zero] at h2
       have h3 : (chi (w.a i) - 1) * (v : UU) i = 0 := by rw [sub_mul, one_mul]; exact h2
       rcases mul_eq_zero.mp h3 with h4 | h4

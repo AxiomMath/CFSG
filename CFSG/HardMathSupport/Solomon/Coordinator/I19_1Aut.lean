@@ -131,9 +131,12 @@ theorem InDelta.map_le_localDeltaIn (hH1 : H1Stmt.{0}) (hp : p.Prime) (h : InDel
     ⟨⟨s, hsN⟩, (Subgroup.mem_subgroupOf).2 (hSSL hsS), rfl⟩
   have hmemC : barAut p L ⟨s, hsN⟩ ∈
       Subgroup.centralizer ({barAut p L ⟨e, heN⟩} : Set (MulAut (barOf p L))) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show barAut p L ⟨s, hsN⟩ * barAut p L ⟨e, heN⟩ =
+      barAut p L ⟨e, heN⟩ * barAut p L ⟨s, hsN⟩
+    rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hsCe)
+    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hsCe).eq
   exact inf_glaPPrimeCoreOf_le
     (H := ((S ⊔ L).subgroupOf N).map (barAut p L) ⊓
       Subgroup.centralizer ({barAut p L ⟨e, heN⟩} : Set (MulAut (barOf p L))))

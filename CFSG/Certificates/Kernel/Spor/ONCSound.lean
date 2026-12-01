@@ -308,7 +308,7 @@ theorem batCnt_eq (n s : Nat) :
       · rfl
       · exact absurd (Nat.le_of_ble_eq_true e) h
     rw [hb, ite_eq_right h]
-    try rfl
+    rfl
 
 theorem batCnt_le (n s : Nat) : batCnt n s ≤ 154 := by
   rw [batCnt_eq]

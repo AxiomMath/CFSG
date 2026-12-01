@@ -458,7 +458,7 @@ theorem zElt_not_mem (f : Module.Basis (Fin 4) (ZMod p) U) {t : ZMod p}
       · exact hfix0
       · exact hfix1
     | one => rfl
-    | mul x y _ _ hx hy => rw [LinearEquiv.mul_apply, hy, hx]
+    | mul x y _ _ hx hy => rw [mul_apply_eq_comp, hy, hx]
     | inv x _ hx =>
       conv_lhs => rw [← hx]
       exact x.symm_apply_apply u

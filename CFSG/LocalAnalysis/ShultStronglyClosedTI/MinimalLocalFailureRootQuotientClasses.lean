@@ -104,8 +104,9 @@ theorem exists_not_isConj_of_two_dvd_relIndex {H Q C : Subgroup G} (hCH : C ≤ 
   have hcomap : (Subgroup.centralizer ({π u} : Set E)).comap π = N.subgroupOf C := by
     ext c
     have hcH : (c : G) ∈ H := hCH c.2
-    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-      ← map_mul, ← map_mul, hπeq, Subgroup.coe_mul, Subgroup.coe_mul,
+    rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf]
+    change (π c * π u = π u * π c) ↔ ↑c ∈ N
+    rw [← map_mul, ← map_mul, hπeq, Subgroup.coe_mul, Subgroup.coe_mul,
       show ((c : G) * u)⁻¹ * (u * c) = (u : G)⁻¹ * ((c : G)⁻¹ * u * c) by group]
     exact ⟨fun hy => Subgroup.mem_inf.mpr
         ⟨hcH, (mem_normalizer_image_mul_left_iff (hHQ hcH)).mpr hy⟩,

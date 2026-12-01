@@ -24,7 +24,8 @@ theorem mem_conjugate_iff_conj {H : Subgroup G} {g x : G} :
 theorem conjugate_centralizer_conj (g y : G) :
     conjugate (centralizer ({g * y * g⁻¹} : Set G)) g = centralizer ({y} : Set G) := by
   ext x
-  rw [mem_conjugate_iff_conj, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [mem_conjugate_iff_conj, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
+    commute_iff_eq]
   have e1 : g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
   have e2 : g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
   rw [e1, e2]

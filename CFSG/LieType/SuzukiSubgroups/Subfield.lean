@@ -28,9 +28,9 @@ private lemma isPGroup_centralizer_subgroup (hH : CFSG.Quasithin.IsSz n H)
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hx
-      simpa using congrArg U.subtype hx
+      exact congrArg U.subtype hx
     · intro hx
-      exact U.subtype_injective (by simpa using hx)
+      exact U.subtype_injective hx
   rw [heq]
   exact hC.comap_of_injective U.subtype U.subtype_injective
 
@@ -84,7 +84,7 @@ private lemma exists_central_involution_map_sylow
     have hcomm : (⟨t, ht⟩ : ↥T) * zT = zT * ⟨t, ht⟩ :=
       Subgroup.mem_center_iff.mp hzTcenter ⟨t, ht⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa [z] using congrArg T.subtype hcomm
+    exact congrArg T.subtype hcomm
   exact ⟨hZcard, z, hzZ, hz1, hzord, hTleC⟩
 
 private lemma centralizer_le_map_sylow_of_odd_index (hH : CFSG.Quasithin.IsSz n H)

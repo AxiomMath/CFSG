@@ -192,8 +192,8 @@ theorem mem_zpowers_of_forall_mem_theta (h415 : Sec4.Item4_15) {K L₀ : Subgrou
     CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
       _ (Subgroup.le_normalizer hy'C)
   have hπy : π y' ∈ Cbar := by
-    rw [hCbar, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hy'C]
+    rw [hCbar, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hy'C).map π
   have hcomm : ∀ i' : I', π y' * π i' = π i' * π y' := by
     intro i'
     have hmem : (i' : K)⁻¹ * (y' * i' * y'⁻¹) ∈ I' :=

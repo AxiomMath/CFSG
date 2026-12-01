@@ -74,7 +74,7 @@ theorem pair_facts : orderOf aY = 2 ∧ orderOf bY = 12 ∧ RelPair aY bY := by
     rw [(pFix_iff (letters_rep_two 4)).2 e] at h4
     exact absurd h4 (by decide)
   refine ⟨orderOf_eq_prime ha2 ha1, ?_, ?_, ?_⟩
-  · refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hb12 fun p hp hd => ?_
+  · refine orderOf_eq_of_pow_and_pow_div_prime hb12 fun p hp hd => ?_
     have hp12 : p ≤ 12 := Nat.le_of_dvd (by norm_num) hd
     have key : p = 2 ∨ p = 3 := by
       interval_cases p <;> first

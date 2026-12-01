@@ -88,7 +88,7 @@ theorem exists_e7Three_a5Layer_split_compat (hf : 1 ≤ f) (hK : Nat.card K = �
           Matrix.SpecialLinearGroup.map (algebraMap K L) Z :=
         (MulAut.conj H).injective (by simpa [MulAut.conj_apply] using h)
       have h3 := congrArg (fun t : SL(6, L) => (t : Matrix (Fin 6) (Fin 6) L)) h2
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at h3
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h3
       exact Subtype.ext (Matrix.map_injective (RingHom.injective (algebraMap K L)) h3)
     have hsurj : Function.Surjective (fun Y : SL(6, K) =>
         (⟨H * Matrix.SpecialLinearGroup.map (algebraMap K L) Y * H⁻¹, (hH _).2 ⟨Y, rfl⟩⟩ :

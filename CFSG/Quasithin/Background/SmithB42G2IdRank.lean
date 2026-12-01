@@ -37,7 +37,7 @@ theorem shortFun_zmk (A : Matrix (Fin 2) (Fin 2) F) (r u₀ u₁ u₂ v₀ v₁ 
 theorem shortFun_mul (A B : Matrix (Fin 2) (Fin 2) F) (x : quasithinZorn F) :
     shortFun (A * B) x = shortFun A (shortFun B x) := by
   rw [zorn_eta x, shortFun_zmk, shortFun_zmk, shortFun_zmk]
-  simp only [mul_apply, Fin.sum_univ_two]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two]
   apply zmk_congr <;> ring
 
 theorem shortFun_one (x : quasithinZorn F) : shortFun 1 x = x := by
@@ -165,7 +165,7 @@ theorem longMat_mul (A B : Matrix (Fin 2) (Fin 2) F) :
     longMat (A * B) = longMat A * longMat B := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [longMat, mul_apply, Fin.sum_univ_two, Fin.sum_univ_three] <;> ring
+    simp [longMat, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_three] <;> ring
 
 theorem longMat_one : longMat (1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
   ext i j

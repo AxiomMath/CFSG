@@ -43,14 +43,14 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 variable [(Q.subgroupOf M).Normal]
 
 private theorem abelianization_of_injective (hc : Ctx M Q Z B) :
-    Function.Injective (Abelianization.of :
-      ↥(bar M Q (LB M Q B)) →* Abelianization ↥(bar M Q (LB M Q B))) := by
+    Function.Injective (Group.Abelianization.of :
+      ↥(bar M Q (LB M Q B)) →* Group.Abelianization ↥(bar M Q (LB M Q B))) := by
   have := hc.isElemAbelian_bar_LB.1
-  exact (MonoidHom.ker_eq_bot_iff _).mp (by rw [Abelianization.ker_of, commutator_eq_bot])
+  exact (MonoidHom.ker_eq_bot_iff _).mp (by rw [Group.Abelianization.ker_of, commutator_eq_bot])
 
 private noncomputable def lbVecOf {U : Subgroup (Mbar M Q)} (hU : U ≤ bar M Q (LB M Q B))
     (u : ↥U) : LBSpace M Q B :=
-  Additive.ofMul (Abelianization.of ⟨u, hU u.2⟩)
+  Additive.ofMul (Group.Abelianization.of ⟨u, hU u.2⟩)
 
 private theorem lbVecOf_injective (hc : Ctx M Q Z B) {U : Subgroup (Mbar M Q)}
     (hU : U ≤ bar M Q (LB M Q B)) : Function.Injective (lbVecOf hU) := by
@@ -61,13 +61,13 @@ private theorem lbVecOf_injective (hc : Ctx M Q Z B) {U : Subgroup (Mbar M Q)}
 omit [Finite G] in
 private theorem lbVecOf_mul {U : Subgroup (Mbar M Q)} (hU : U ≤ bar M Q (LB M Q B))
     (u u' : ↥U) : lbVecOf hU (u * u') = lbVecOf hU u + lbVecOf hU u' :=
-  congrArg Additive.ofMul (map_mul Abelianization.of (⟨u, hU u.2⟩ : ↥(bar M Q (LB M Q B)))
+  congrArg Additive.ofMul (map_mul Group.Abelianization.of (⟨u, hU u.2⟩ : ↥(bar M Q (LB M Q B)))
     ⟨u', hU u'.2⟩)
 
 omit [Finite G] in
 private theorem lbVecOf_one {U : Subgroup (Mbar M Q)} (hU : U ≤ bar M Q (LB M Q B)) :
     lbVecOf hU 1 = 0 :=
-  congrArg Additive.ofMul (map_one (Abelianization.of (G := ↥(bar M Q (LB M Q B)))))
+  congrArg Additive.ofMul (map_one (Group.Abelianization.of (G := ↥(bar M Q (LB M Q B)))))
 
 namespace LBFrame
 

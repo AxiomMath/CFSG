@@ -64,7 +64,7 @@ theorem autP2_toW (s : PG2) (m : ℕ) : autP2 s (toW 10 m) = toW 10 (actP2 s m) 
 
 theorem chainAct_P2 : ChainAct (MaskCoords.std 10) autP2 actP2 where
   spec _s m _ := autP2_toW _s m
-  lt _s m _ := act10_lt _ m
+  lt _ m _ := act10_lt _ m
 
 theorem actP2_unit_moved_all : PG2.all.all (fun s =>
     s == 1 || (List.range 10).any fun j => actP2 s (2 ^ j) != 2 ^ j) = true := by
@@ -105,7 +105,7 @@ theorem isChainSub_rImg {A : Subgroup P24} {l : List PG2}
 theorem rk_eq_of_card {G : Type*} [Group G] {k : ℕ} (h : Nat.card G = 2 ^ k) :
     CFSG.Quasithin.rk G = k := by
   unfold CFSG.Quasithin.rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_fixV_chain {A : Subgroup P24} {l : List PG2}
     (hAeq : ∀ x : P24, x ∈ A ↔ ∃ s ∈ subprods l, x = PG2.toPerm s) {r : ℕ}

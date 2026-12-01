@@ -114,7 +114,7 @@ theorem card_frobeniusFixedField [IsAlgClosed k] {n : ℕ} (hn : 0 < n) :
   classical
   have hq : 1 < p ^ n := Nat.one_lt_pow hn.ne' (Fact.out : p.Prime).one_lt
   set P : Polynomial k := Polynomial.X ^ (p ^ n) - Polynomial.X with hPdef
-  have hP : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero k hq
+  have hP : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hq
   have hset : ((frobeniusFixedField k p n : Subfield k) : Set k) = P.rootSet k := by
     ext c
     rw [SetLike.mem_coe, mem_frobeniusFixedField, Polynomial.mem_rootSet]
@@ -127,7 +127,7 @@ theorem card_frobeniusFixedField [IsAlgClosed k] {n : ℕ} (hn : 0 < n) :
     Nat.card_congr (Set.equivOfEq hset)
   rw [h1, Nat.card_eq_fintype_card,
     Polynomial.card_rootSet_eq_natDegree (galois_poly_separable p (p ^ n) (dvd_pow_self p hn.ne'))
-      (IsAlgClosed.splits _), FiniteField.X_pow_card_sub_X_natDegree_eq k hq]
+      (IsAlgClosed.splits _), Polynomial.natDegree_X_pow_sub_X hq]
 
 end FrobeniusFixed
 
@@ -320,7 +320,7 @@ theorem mapsTo_roots :
   obtain ⟨m, α₀, hα₀, β, ⟨hβ, hβc⟩, hm⟩ := hαJ
   obtain ⟨β', hβ', e'⟩ := D.bijOn_kernelRoots.mapsTo ⟨β, hβ, rfl⟩
   refine ⟨m + 1, α₀, hα₀, β', ⟨hβ', D.mk_eq_of_theta hβc e'.symm e.symm⟩, ?_⟩
-  rw [pow_succ', Module.End.mul_apply, hm, e']
+  rw [pow_succ', mul_apply_eq_comp, hm, e']
 
 theorem finite_roots :
     D.roots.Finite :=
@@ -455,7 +455,7 @@ theorem pow_apply_mem_kernelRoots
   induction m with
   | zero => exact ⟨α, hα, by simp⟩
   | succ m ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact D.bijOn_kernelRoots.mapsTo ih
 
 theorem thetaOrbit_subset_kernelRoots

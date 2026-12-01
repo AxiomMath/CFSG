@@ -75,7 +75,7 @@ theorem fix_of_normalizes
     have hm : (g⁻¹ * lr * g) (vecOf a0) = vecOf a0 := by
       rw [hr'x, ← vecOf_appN, ha r' hr']
     have := congrArg g hm
-    simp only [LinearEquiv.mul_apply, apply_inv_apply] at this
+    simp only [mul_apply_eq_comp, apply_inv_apply] at this
     rw [← hlrr]
     exact this
   have hcode := hfix (codeOf (g (vecOf a0))) (codeOf_lt _) fun r hr => by
@@ -123,7 +123,7 @@ theorem d0_of_normalizes
         rw [mem_spanList_iff d0_lt (xor_lt (appN_lt hc''.2 _) (codeOf_lt _)), vecOf_xor, vecOf_appN,
           vecOf_codeOf, ← hr''x] at hc
         rw [vecOf_xor, vecOf_appN, map_add, ← hm]
-        simpa only [LinearEquiv.mul_apply, inv_apply_apply] using hc
+        simpa only [mul_apply_eq_comp, inv_apply_apply] using hc
     exact hle hy
   have hn : ∀ l, RowsSet (compOf i) l → RowsSet (compOf i) (g * l * g⁻¹) := fun l hl =>
     (hg l).2 hl

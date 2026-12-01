@@ -116,7 +116,7 @@ theorem l3MinusFor_of_hom {X Y : Type*} [Group X] [Group Y] (Φ : MulAut X →* 
     (by rw [← map_pow, hb3, map_one]) (hcent hbT) (W.map Φ) hW2' hWT'
   intro w hw
   rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := Subgroup.mem_centralizer_singleton_iff.mp (h ⟨w, hw, rfl⟩)
+  have h1 := (Subgroup.mem_centralizer_singleton_iff.mp (h ⟨w, hw, rfl⟩)).eq
   rw [← map_mul, ← map_mul] at h1
   exact hΦ h1
 
@@ -264,7 +264,7 @@ theorem l3MinusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
           (M * σG (Matrix.SpecialLinearGroup.toGL x) * M⁻¹) ∧ u ^ 3 = 1 := by
     intro x y
     rw [hbMσ, MulAut.mul_apply, fieldAut_proj, conjAut_proj, proj_eq_proj_iff, coe_slConjugation,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      Matrix.SpecialLinearGroup.map_apply_coe]
     constructor
     · rintro ⟨c, hc3, hc⟩
       have hc0 : c ≠ 0 := fun h => by rw [h, zero_pow (by norm_num)] at hc3; exact zero_ne_one hc3

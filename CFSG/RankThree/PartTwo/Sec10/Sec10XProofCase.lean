@@ -192,7 +192,7 @@ theorem inf_centralizer_c_eq (h : Sec10Std G A c L a R) {S : Subgroup G}
             _ = x * c * x⁻¹ * (x * y * x⁻¹) := by rw [hxc]
             _ = x * (c * y) * x⁻¹ := by group
         have h3 := congrArg (fun g => x⁻¹ * g * x) h2
-        simpa [mul_assoc] using h3
+        simpa [mul_assoc, Commute, SemiconjBy] using h3
     rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp (hSA hx) y),
       hcen y]
   exact (mem_maxInvariantPiSubgroups_iff.mp hUmax).2 _ hmem (le_inf hUS hUc)

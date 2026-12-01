@@ -85,7 +85,7 @@ theorem centralizer_conj (g z : G) :
   constructor
   · intro h
     refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [mem_centralizer_singleton_iff]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have := congrArg (fun y => g⁻¹ * y * g) h
     simpa [mul_assoc] using this
   · rintro ⟨y, hy, rfl⟩

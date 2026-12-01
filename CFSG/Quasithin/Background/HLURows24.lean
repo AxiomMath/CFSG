@@ -27,7 +27,7 @@ theorem luRow_Code24
   have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ card_eq_of_isElemAbelian2 hXe
   have hrk : rk V = 11 := by
     unfold rk
-    rw [hVc, padicValNat.prime_pow]
+    rw [hVc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hfr : rk ↥(fixV X) = 4 := by
     have := rk_add_rkIdx (fixV X)
     omega

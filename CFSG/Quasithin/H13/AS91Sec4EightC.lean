@@ -213,7 +213,7 @@ theorem mem_Cb_iff (n : ↥(normalizer (D.E : Set G))) :
   have e1 : D.toMb ⟨_, hcN⟩ = D.toMb n * D.tb * (D.toMb n)⁻¹ * D.tb⁻¹ := by
     rw [tb, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
     rfl
-  rw [Cb, mem_centralizer_singleton_iff, mul_comm_iff_mul_inv_mul_inv_eq_one, ← e1]
+  rw [Cb, mem_centralizer_singleton_iff, commute_iff_eq, mul_comm_iff_mul_inv_mul_inv_eq_one, ← e1]
   exact D.toMb_eq_one_iff hOut hTw hHat _
 
 end ICodes

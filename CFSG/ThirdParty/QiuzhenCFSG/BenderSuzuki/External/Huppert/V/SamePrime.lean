@@ -137,7 +137,7 @@ public theorem hkt_frobenius_partition_quotientConjNormal_prod_eq_pow
           = ∑ r : R, ρ ((x : SD) * (r : SD) * (x : SD)⁻¹) v := by
               simpa [v] using subgroupSum_conjBy_eq ρ R (x : SD) v
       _ = ρ (x : SD) (∑ r : R, ρ r (ρ ((x : SD)⁻¹) v)) := by
-              simp [map_sum, ← Module.End.mul_apply, ← map_mul, mul_assoc]
+              simp [map_sum, ← mul_apply_eq_comp, ← map_mul, mul_assoc]
       _ = ρ (x : SD) (subgroupSum ρ R (ρ ((x : SD)⁻¹) v)) := by
               have hsum :
                   (∑ r : R, ρ r (ρ ((x : SD)⁻¹) v)) =
@@ -199,7 +199,7 @@ public theorem hkt_frobenius_partition_quotientConjNormal_prod_eq_pow
                     (φ := zmodZPowersMulAutHom ψ hcard) ab.2) v) := by
               apply Finset.sum_congr rfl
               intro ab _hab
-              rw [← Module.End.mul_apply, ← map_mul]
+              rw [← mul_apply_eq_comp, ← map_mul]
         _ =
               ∑ a : Q ⧸ N,
                 ∑ b : Multiplicative (ZMod p),

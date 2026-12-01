@@ -653,8 +653,7 @@ section Three
 @[expose] def FS (r : ℕ) : Type := {f : Fin 306936 // xr r • f = f}
 
 theorem mem_C {r : ℕ} {g : R} : g ∈ C r ↔ g * xr r = xr r * g := by
-  unfold C
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [C, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem C_fix {r : ℕ} {g : R} (hg : g ∈ C r) {f : Fin 306936} (hf : xr r • f = f) :
     xr r • g • f = g • f := by

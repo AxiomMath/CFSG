@@ -46,7 +46,7 @@ private theorem rckNonempty_mulEquiv_statedOmega_quadPlus {f n : ℕ} (hn : 3 �
   exact eSpin.trans eΩ.symm
 
 private theorem rckNonempty_mulEquiv_statedOmega_quadMinus_four_le {f n : ℕ}
-    [Fact (Nat.Prime 2)] (hn : 4 ≤ n)
+    (hn : 4 ≤ n)
     {ι₁ : Type} [Fintype ι₁] [DecidableEq ι₁]
     {Φ₁ : QuadraticForm (GaloisField 2 f) (ι₁ → GaloisField 2 f)}
     (e : Φ₁.IsometryEquiv (Spin.quadMinus n (GaloisField 2 f)
@@ -79,7 +79,6 @@ private theorem rckNonempty_mulEquiv_statedOmega_quadMinus_four_le {f n : ℕ}
   exact eSpin.trans eΩ.symm
 
 private theorem rckNonempty_mulEquiv_statedOmega_quadMinus_three {f : ℕ}
-    [Fact (Nat.Prime 2)]
     {ι₁ : Type} [Fintype ι₁] [DecidableEq ι₁]
     {Φ₁ : QuadraticForm (GaloisField 2 f) (ι₁ → GaloisField 2 f)}
     (e : Φ₁.IsometryEquiv (Spin.quadMinus 3 (GaloisField 2 f)

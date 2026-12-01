@@ -196,7 +196,7 @@ theorem omegaPlusDicksonInput_holds : OmegaPlusDicksonInput := by
       have hy' : y = Subgroup.inclusion (matrixDerived_le_isometries _) g := Subtype.ext hyg
       rw [← hy']
       exact hy
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker _ hmem)
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker _ hmem)
   ·
     rw [MonoidHom.comp_apply, hψ _ (matrixIsometryInclusion_mem_unitMultiplierPairs _),
       unitPairDickson_inclusion, matrixDickson_apply]

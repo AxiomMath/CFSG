@@ -46,8 +46,7 @@ theorem coe_map_transvection {c d : Fin n} (hcd : c ≠ d) (σ : K ≃+* K) (t :
         SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 + single c d (σ t) := by
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe]
   ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, single_apply,
-    one_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
   split_ifs <;> simp
 
 theorem coe_transpose_inv_transvection {c d : Fin n} (hcd : c ≠ d) (t : K) :
@@ -95,8 +94,7 @@ theorem exists_rel_of_fix_graph {A : GL (Fin n) K} {σ : K ≃+* K} {c d : Fin n
         SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 + single d c (σ (-t)) := by
     rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_transpose_inv_transvection]
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.add_apply, single_apply,
-      one_apply]
+    simp only [Matrix.map_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
     split_ifs <;> simp
   rw [hM, Matrix.SpecialLinearGroup.transvection_coe] at hμ
   refine ⟨μ, fun i j => ?_⟩
@@ -515,7 +513,7 @@ theorem eq_one_of_two_group_fix_levi (hn : 4 ≤ n) (a : Fin n)
       intro m
       induction m with
       | zero => rw [pow_zero, pow_zero, one_apply_eq]
-      | succ m ih => rw [pow_succ, mul_apply, Fin.sum_univ_one, ih, pow_succ]; rfl
+      | succ m ih => rw [pow_succ, Matrix.mul_apply, Fin.sum_univ_one, ih, pow_succ]; rfl
     have h0 := congrFun (congrFun hA0k 0) 0
     rw [hpow, one_apply_eq] at h0
     have h00 : ((A : Matrix (Fin n) (Fin n) K) a a - 1) ^ 2 ^ k = 0 := by

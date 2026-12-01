@@ -66,11 +66,11 @@ theorem injective_of_glUnit {W : Type*} [AddCommGroup W] [Module K W]
   intro a b hab
   have h1 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
       ((u : Module.End K W) a) = a := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   have h2 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
       ((u : Module.End K W) b) = b := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
     rfl
   rw [← h1, ← h2, hab]
 
@@ -96,7 +96,7 @@ theorem commute_of_good {g h : GL (Fin 3) K}
       intro v
       have h1 := congrArg (fun u : GL (Fin 3) K =>
         ((glA u : LinearMap.GeneralLinearGroup K (Fin 3 → K)) : Module.End K (Fin 3 → K)) v) hhg
-      simp only [map_mul, Units.val_mul, Module.End.mul_apply, glA_scalar_apply] at h1
+      simp only [map_mul, Units.val_mul, mul_apply_eq_comp, glA_scalar_apply] at h1
       have hz0 : (ζ : K) ≠ 0 := ζ.ne_zero
       show G (H v) = (ζ : K)⁻¹ • H (G v)
       have h2 : H (G v) = (ζ : K) • G (H v) := h1
@@ -147,7 +147,7 @@ theorem twistfree_of_good {g : GL (Fin 3) K}
         intro v
         have h4 := congrArg (fun u : LinearMap.GeneralLinearGroup K (Fin 3 → K) =>
           (u : Module.End K (Fin 3 → K)) v) h2
-        simp only [Units.val_mul, Module.End.mul_apply] at h4
+        simp only [Units.val_mul, mul_apply_eq_comp] at h4
         rw [hZl] at h4
         exact h4
       exact eigen_twist_false G (injective_of_glUnit _) (by simp) (M := M)
@@ -211,19 +211,19 @@ theorem isSolvable_fixSub_of_no_good {g : GL (Fin 3) K}
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe hX₀X).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hX₀X).injective
-  have hbase : derivedSeries ↥X 1 ≤ N := by
-    rw [derivedSeries_succ, derivedSeries_zero]
+  have hbase : Subgroup.derivedSeries ↥X 1 ≤ N := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     refine Subgroup.commutator_le.2 fun a _ b _ => ?_
     rw [hN, Subgroup.mem_subgroupOf]
     exact hcomm a a.2 b b.2
-  have hstep : ∀ k : ℕ, derivedSeries ↥X (k + 1) ≤ (derivedSeries ↥N k).map N.subtype := by
+  have hstep : ∀ k : ℕ, Subgroup.derivedSeries ↥X (k + 1) ≤ (Subgroup.derivedSeries ↥N k).map N.subtype := by
     intro k
     induction k with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+      rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       exact hbase
     | succ k ih =>
-      rw [derivedSeries_succ, derivedSeries_succ ↥N k, Subgroup.map_commutator]
+      rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ ↥N k, Subgroup.map_commutator]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨d, hd⟩ := (inferInstance : Group.IsSolvable ↥N).solvable
   refine ⟨⟨d + 1, ?_⟩⟩

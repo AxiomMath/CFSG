@@ -82,7 +82,7 @@ theorem klein_of_orderOf_three {n : ℕ} (hn : n = 6 ∨ n = 7) {σ : Perm (Fin 
     group
   have hA : ∀ {u : Perm (Fin n)}, u ∈ alternatingGroup (Fin n) →
       g * u * g⁻¹ ∈ alternatingGroup (Fin n) :=
-    fun hu => Subgroup.Normal.conj_mem inferInstance _ hu g
+    fun hu => Subgroup.Normal.conj_mem _ hu g
   obtain ⟨Q, hQA, hQc, hQe, hQn, x, hxQ, hxn⟩ :=
     AltHH.klein_abstract (alternatingGroup (Fin n)) (hA hu₁A) (hA hu₂A)
       (by rw [show g * u₁ * g⁻¹ * (g * u₁ * g⁻¹) = g * (u₁ * u₁) * g⁻¹ by group, h11]; group)

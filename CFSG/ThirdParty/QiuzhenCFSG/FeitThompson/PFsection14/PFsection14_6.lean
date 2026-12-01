@@ -1007,7 +1007,7 @@ public theorem section14_center_map_le_centralizer_singleton_of_mem
   rw [Subgroup.mem_centralizer_singleton_iff]
   let xR : R := ⟨x, hxR⟩
   have hcomm : xR * zc = zc * xR := (Subgroup.mem_center_iff.mp hzc) xR
-  simpa [xR] using congrArg Subtype.val hcomm.symm
+  exact congrArg Subtype.val hcomm.symm
 
 public theorem section14_mem_normalizer_of_conjugateSet_eq
     {G : Type u} [Group G]

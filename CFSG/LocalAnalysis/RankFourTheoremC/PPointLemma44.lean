@@ -98,7 +98,7 @@ theorem eq_bot_of_inf_le_normalizer_of_centralizer_le_of_isPGroup {p : ℕ} (hp 
   rw [eq_bot_iff]
   intro w hw
   have hwC := hcomm K hWK w hw fun t ht =>
-    K.mul_mem (Subgroup.Normal.conj_mem inferInstance t (hTK ht) w) (K.inv_mem (hTK ht))
+    K.mul_mem (Subgroup.Normal.conj_mem (H := K) t (hTK ht) w) (K.inv_mem (hTK ht))
   have : w ∈ W ⊓ B := ⟨hw, hCT hwC⟩
   rw [hWB] at this
   exact this

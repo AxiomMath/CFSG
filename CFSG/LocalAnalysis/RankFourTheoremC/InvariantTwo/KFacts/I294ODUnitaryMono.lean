@@ -305,7 +305,7 @@ theorem i294ODUnitaryMonomial_holds : I294ODUnitaryMonomial := by
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have : Fact (Irreducible (X ^ p - C (c : K) : K[X])) :=
-    ⟨X_pow_sub_C_irreducible_of_prime hp hnp⟩
+    ⟨irreducible_X_pow_sub_C_of_prime hp hnp⟩
   have hn1 : 1 ≤ n := by omega
   have hσ := CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution hK
   have hBpm := od_unitary_matrix_pow hBp

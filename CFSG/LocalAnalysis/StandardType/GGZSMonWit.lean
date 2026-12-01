@@ -39,7 +39,7 @@ private lemma not_commute_of_diagonal_product {n : ℕ} {b : Module.Basis (Fin n
     simpa [pairUnit] using hrt_diag x
   have hx1 : ((r * t) * (r * t)) (b x) = b x := by rw [hsq]; rfl
   have hx2 : ((r * t) * (r * t)) (b x) = ((ζ : ZMod p) * ζ) • b x := by
-    rw [LinearEquiv.mul_apply, hrtx, map_smul, hrtx, smul_smul]
+    rw [mul_apply_eq_comp, hrtx, map_smul, hrtx, smul_smul]
   have hcoeff : (ζ : ZMod p) * ζ = 1 := by
     have h := congrArg (fun v => b.repr v x) (hx1.symm.trans hx2)
     simpa [map_smul, Module.Basis.repr_self_apply, smul_eq_mul,
@@ -162,11 +162,11 @@ private lemma exists_witness_of_same_lines [Fact p.Prime]
     intro hc
     have hby : t (b y) = b y := ht_tw.2.2.2 y hxy.symm hzy.symm
     have hL : (t * r) (b y) = b z := by
-      rw [LinearEquiv.mul_apply, hrtw.2.2.1, map_smul, ht_tw.2.1, smul_smul]
+      rw [mul_apply_eq_comp, hrtw.2.2.1, map_smul, ht_tw.2.1, smul_smul]
       rw [← Units.val_mul, inv_mul_cancel]
       simp
     have hR : (r * t) (b y) = ((a⁻¹ : (ZMod p)ˣ) : ZMod p) • b x := by
-      rw [LinearEquiv.mul_apply, hby, hrtw.2.2.1]
+      rw [mul_apply_eq_comp, hby, hrtw.2.2.1]
     have heq : b z = ((a⁻¹ : (ZMod p)ˣ) : ZMod p) • b x := by
       rw [← hL, hc.eq, hR]
     have hzx' : z = x :=

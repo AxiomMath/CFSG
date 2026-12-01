@@ -52,7 +52,7 @@ theorem pow_modEq_pow_finrank_fixed {r : ℕ} (hr : r.Prime) (g : V ≃ₗ[F] V)
       | zero => intro w; simp
       | succ n ih =>
         intro w
-        rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, LinearEquiv.mul_apply, ih (σ w), hσw]
+        rw [pow_succ, Equiv.Perm.mul_apply, pow_succ, mul_apply_eq_comp, ih (σ w), hσw]
     have := key r w
     rw [hg] at this
     simpa using this

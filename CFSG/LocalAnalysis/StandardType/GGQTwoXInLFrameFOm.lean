@@ -291,7 +291,7 @@ theorem ggQTwoUFrame_of_cfg_orth {K : Type} [Field K] [Finite K] [CharP K 2]
           (g0 w)]
       change ((g : V ≃ₗ[K] V) * φ (ρ₀ A)) (Φ (dvec, w)) =
         (φ (ρ₀ A') * (g : V ≃ₗ[K] V)) (Φ (dvec, w))
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρA]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hρA]
       rw [show (g : V ≃ₗ[K] V) (Φ (((A : GL (Fin n) M) :
         Matrix (Fin n) (Fin n) M) *ᵥ dvec, w)) =
           Φ (((Ag : GL (Fin n) M) : Matrix (Fin n) (Fin n) M) *ᵥ

@@ -160,7 +160,7 @@ theorem card_le_sq_of_eichler_group (M₀ : Tim79.QuadModel QF V K γ)
       have e2 : T e = M₀.B e b • T f + T y := by
         conv_lhs => rw [e0]
         rw [map_add, map_smul]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
       calc T e - e = (M₀.B e b • T f + T y) - (M₀.B e b • f + y) := by rw [← e2, ← e0]
         _ = M₀.B e b • (T f - f) + c • b := by rw [hc, smul_sub]; abel
     have hB1 : M₀.B (M₀.B e b • (T f - f)) (c • b) = 0 := by
@@ -212,7 +212,7 @@ theorem eichler_of_involution (M₀ : Tim79.QuadModel QF V K γ) {T : M₀.E →
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hxx : ∀ x : M₀.E, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   have hN : ∀ x, (T - 1) x = T x - x := fun x => by
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
   have hsq : ∀ x, T (T x - x) - (T x - x) = 0 := fun x => by
     rw [map_sub, hT2]
     calc x - T x - (T x - x) = (x + x) - (T x + T x) := by abel
@@ -349,7 +349,7 @@ theorem exists_smul_of_singular_mem_range [CharP K 2] (M₀ : Tim79.QuadModel QF
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hxx : ∀ x : M₀.E, x + x = 0 := fun x => by rw [← two_smul K x, h2, zero_smul]
   have hN : ∀ x, (T - 1) x = T x - x := fun x => by
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
   have hsq : ∀ x, T (T x - x) - (T x - x) = 0 := fun x => by
     rw [map_sub, hT2]
     calc x - T x - (T x - x) = (x + x) - (T x + T x) := by abel
@@ -403,7 +403,7 @@ theorem mem_of_perp_le_of_stable [CharP K 2] (M₀ : Tim79.QuadModel QF V K γ)
     {W : Submodule K M₀.E} (hW : ∀ w ∈ W, M₀.Qf w = 0) (hTW : ∀ w ∈ W, T w ∈ W)
     (hperp : ∀ v, (∀ w ∈ W, M₀.B v w = 0) → v ∈ W) : b ∈ W := by
   have hN : ∀ x, (T - 1) x = T x - x := fun x => by
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
   have hbR : b ∈ LinearMap.range (T - 1) := by
     by_cases hA : ∀ h, M₀.B h b = 0 → T h = h
     · exfalso

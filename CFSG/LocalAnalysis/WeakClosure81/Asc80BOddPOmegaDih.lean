@@ -730,7 +730,7 @@ theorem three_le_finrank_eigN (h2K : (2 : K) ≠ 0) (hdim : 7 ≤ Module.finrank
     rw [hA'a, hA'a, map_smul, hMM, smul_smul, smul_smul]
     rw [show l⁻¹ * l⁻¹ * (l * l) = 1 by field_simp, one_smul]
   have hanti' : ∀ v, A' ((A * B) v) = -(A * B) (A' v) := fun v => by
-    rw [hA'a, hA'a, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hM, hM]
+    rw [hA'a, hA'a, mul_apply_eq_comp, mul_apply_eq_comp, hM, hM]
     simp only [map_add, map_smul, map_neg, haa, hbb, hBA, neg_neg]
     module
   have h := finrank_le_two_mul_fixed h2K A' (A * B) haa' hanti'

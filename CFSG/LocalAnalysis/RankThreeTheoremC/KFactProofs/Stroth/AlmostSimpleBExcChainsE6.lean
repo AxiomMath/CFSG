@@ -264,8 +264,6 @@ theorem chainFactors_excE6Coat5 : chainFactors excE6Coat5 = [(2, 3), (8, 1), (5,
 theorem excE6Mask_cover : ∀ i k : Fin Tag.E6.rank, k ≠ i → k ∈ maskSet .E6 (excE6Mask i) := by
   decide
 
-variable [Fintype (WeylGroup .E6)]
-
 theorem parabolicSum_E6_univ_eq (q : ℕ) :
     parabolicSum .E6 Set.univ q = (excE6Full.map fun f => geomSum f.1 f.2 q).prod := by
   rw [parabolicSum_univ, sum_length_E6]

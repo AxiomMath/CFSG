@@ -68,7 +68,8 @@ theorem not_isCharTwoType_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a 
   set h := smallReeH a K (-1)
   set ψ := smallReePsi K a
   have hC : ∀ x, x ∈ smallReeInvCentralizer a K ↔ x ∈ Γ ∧ x * h = h * x := fun x => by
-    rw [smallReeInvCentralizer, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [smallReeInvCentralizer, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
   have hψΓ : ψ.range ≤ Γ := by
     rintro _ ⟨g, rfl⟩
     exact ((hC _).1 (smallReePsi_mem hK hw₀ g)).1

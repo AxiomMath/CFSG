@@ -20,7 +20,7 @@ theorem isSolvableSection_iff {X₁ X₂ : Subgroup Γ} (hX₁ : X₁ ≤ AChief
   rw [Group.isSolvable_def]
   unfold IsSolvableSection
   refine exists_congr fun n => ?_
-  rw [← map_derivedSeries_eq (SolQuot.qres_surjective hX₁) n, Subgroup.map_eq_bot_iff,
+  rw [← Subgroup.map_derivedSeries_eq (SolQuot.qres_surjective hX₁) n, Subgroup.map_eq_bot_iff,
     SolQuot.ker_qres hX₁]
 
 theorem exists_mul_of_mem_sup_cen {p : ℕ} {A M N : Subgroup Γ} (hp : p.Prime)
@@ -191,7 +191,7 @@ theorem mem_of_forall_commutator_mem {D A X₁ X₂ : Subgroup Γ}
   · exfalso
     apply hns
     refine ⟨1, ?_⟩
-    rw [derivedSeries_one]
+    change ⁅(⊤ : Subgroup ↥X₁), ⊤⁆ ≤ X₂.subgroupOf X₁
     refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
     rw [Subgroup.mem_subgroupOf]
     have ha : (a : Γ) ∈ S := by

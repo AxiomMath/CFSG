@@ -170,7 +170,7 @@ theorem secRep_of_mem (N : Subgroup G) (hN : N ≤ normalizer (D : Set G))
   apply LinearMap.ext
   intro w
   obtain ⟨x, rfl⟩ := secMk_surjective w
-  rw [secRep_mk, Module.End.one_apply, secMk_eq_iff]
+  rw [secRep_mk, one_apply_eq_self, secMk_eq_iff]
   simp only [conjD, MonoidHom.coe_mk, OneHom.coe_mk]
   have := hDV.out.comm n hn ((x : G)⁻¹) (D.inv_mem x.2)
   convert this using 1

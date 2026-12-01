@@ -184,7 +184,7 @@ theorem exists_fixed (hE : G119E11Use) {x : GLV V} (hx : x ∈ X) :
       obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' F _ _ _ hs).1 h
       exact ⟨a, ha.symm⟩
   set v₀ : U := p₀.rep with hv₀
-  have hv₀0 : v₀ ≠ 0 := p₀.rep_nonzero
+  have hv₀0 : v₀ ≠ 0 := p₀.rep_ne_zero
   have hp₀mk : Projectivization.mk F v₀ hv₀0 = p₀ := Projectivization.mk_rep p₀
   obtain ⟨c₀, hc₀⟩ : ∃ c₀ : F, σ v₀ = c₀ • v₀ := by
     have h : ρ (Projectivization.mk F v₀ hv₀0) = Projectivization.mk F v₀ hv₀0 := by

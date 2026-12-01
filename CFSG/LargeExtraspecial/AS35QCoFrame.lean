@@ -194,7 +194,7 @@ theorem commSpace_X_le (hV : finrank (ZMod 2) V = 8) (hX : F.X ≠ 1)
     · intro u hu
       have hmem : F.S₁ u - u ∈ U ⊓ fixSpace F.S₁ := by
         refine Submodule.mem_inf.mpr ⟨U.sub_mem (hUS u hu) hu, mem_fixSpace.mpr ?_⟩
-        rw [map_sub, ← LinearEquiv.mul_apply, F.s₁, one_apply', ← neg_sub, neg_eq_self']
+        rw [map_sub, ← mul_apply_eq_comp, F.s₁, one_apply', ← neg_sub, neg_eq_self']
       rw [hK, Submodule.mem_bot, sub_eq_zero] at hmem
       exact hmem
     · have hKU := F.eq_of_le_commSpace_X hV hX hfix inf_le_left hKX hK
@@ -211,7 +211,7 @@ theorem commSpace_X_le (hV : finrank (ZMod 2) V = 8) (hX : F.X ≠ 1)
         rw [eq_bot_iff]
         intro u hu
         have e1 : F.S₁ (F.Y₁ (F.S₁ u)) = F.Y₁ (F.Y₁ u) := by
-          rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, F.sy₁, LinearEquiv.mul_apply]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, F.sy₁, mul_apply_eq_comp]
         rw [hS u hu, hS _ (hUY u hu)] at e1
         have e2 : u = F.Y₁ u := F.Y₁.injective e1
         have hmem : u ∈ U ⊓ fixSpace F.Y₁ := Submodule.mem_inf.mpr ⟨hu, mem_fixSpace.mpr e2.symm⟩
@@ -398,7 +398,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem eq_of_finrank_eq_one {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W = 1)
     {a b : V} (ha : a ∈ W) (hb : b ∈ W) (ha0 : a ≠ 0) (hb0 : b ≠ 0) : a = b := by
   have hb' : (⟨b, hb⟩ : W) ≠ 0 := fun h => hb0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨b, hb⟩ : W) hb').mp hW ⟨a, ha⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨b, hb⟩ : W) hb').mp hW ⟨a, ha⟩
   have hc' : c • b = a := congrArg Subtype.val hc
   have hc1 : c = 1 := by
     have h01 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide

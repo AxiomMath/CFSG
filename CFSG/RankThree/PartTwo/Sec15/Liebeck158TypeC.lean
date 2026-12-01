@@ -260,7 +260,7 @@ theorem exists_typeC_of_pgl_nonabelian (hK : PiField π p f K) (hq : ModThree π
       x * Y = Y * x := by
     intro x
     simp only [hD, Subgroup.mem_inf, Subgroup.mem_comap,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hDlines : ∀ x ∈ D, ∀ i, ∃ c : K, (x : Matrix (Fin 3) (Fin 3) K) *ᵥ bb i = c • bb i := by
     intro x hx i
     have hxY := ((hDmem x).mp hx).2

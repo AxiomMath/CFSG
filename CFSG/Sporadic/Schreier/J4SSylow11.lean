@@ -47,7 +47,7 @@ theorem ker_rowLin_qz : LinearMap.ker
       (Fin 112 → ZMod 2) →ₗ[ZMod 2] (Fin 112 → ZMod 2)) - 1) = rowFix (φ qz) := by
   ext v
   rw [LinearMap.mem_ker, mem_rowFix, LinearMap.sub_apply, LinearEquiv.coe_coe, rowLin_apply,
-    Module.End.one_apply, sub_eq_zero]
+    one_apply_eq_self, sub_eq_zero]
   have e1 : (((qz : GL (Fin 112) (ZMod 2))⁻¹ : GL (Fin 112) (ZMod 2)) :
       Matrix (Fin 112) (Fin 112) (ZMod 2)) * φ qz = 1 := by
     rw [φ_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one]

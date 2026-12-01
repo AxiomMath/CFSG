@@ -141,7 +141,7 @@ theorem e7A1Mul_HSL_rootVec {δ : Fin Tag.E7.rank → ℤ} (hδ : IsRoot Tag.E7 
           c ^ (2 * iform e7O8Gamma δ / iform e7O8Gamma e7O8Gamma) : Kˣ) : K) •
         rootVec Tag.E7 K δ := by
   obtain ⟨hα, hβ, hγ⟩ := e7A1_isRoot
-  simp only [e7A1Mul_apply, Units.val_mul, Module.End.mul_apply, rootSL2_HSL_rootVec hα hδ,
+  simp only [e7A1Mul_apply, Units.val_mul, mul_apply_eq_comp, rootSL2_HSL_rootVec hα hδ,
     rootSL2_HSL_rootVec hβ hδ, rootSL2_HSL_rootVec hγ hδ, map_smul, smul_smul]
   congr 1
   ring
@@ -191,10 +191,10 @@ theorem mem_center_of_e7A1Mul_eq_one {A B C : SL2 K} (h : e7A1Mul K (A, B, C) = 
 theorem e7A1Mul_HSL_self {u : Kˣ} (hu : u * u = 1) : e7A1Mul K (HSL u, HSL u, HSL u) = 1 := by
   obtain ⟨hα, hβ, hγ⟩ := e7A1_isRoot
   refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
-  · rw [e7A1Mul_apply, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  · rw [e7A1Mul_apply, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       rootSL2_HSL_hVec hγ, rootSL2_HSL_hVec hβ, rootSL2_HSL_hVec hα, Units.val_one,
-      Module.End.one_apply]
-  · rw [e7A1Mul_HSL_rootVec hδ, Units.val_one, Module.End.one_apply, ← zpow_add, ← zpow_add]
+      one_apply_eq_self]
+  · rw [e7A1Mul_HSL_rootVec hδ, Units.val_one, one_apply_eq_self, ← zpow_add, ← zpow_add]
     obtain ⟨l, hl, rfl⟩ := isRoot_iff_exists_mem.1 hδ
     obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero (e7A1_exponent_sum_even l hl)
     rw [hk, zpow_mul, zpow_two, hu, one_zpow, Units.val_one, one_smul]
@@ -217,7 +217,7 @@ theorem e7A1Mul_eq_one_iff (A B C : SL2 K) :
             c ^ (2 * iform e7O8Gamma (Pi.single j 1) / iform e7O8Gamma e7O8Gamma) : Kˣ) : K) •
           rootVec Tag.E7 K (Pi.single j 1) := fun j => by
       rw [← e7A1Mul_HSL_rootVec (isRoot_single Tag.E7 j), h, Units.val_one,
-        Module.End.one_apply]
+        one_apply_eq_self]
     have h1 := eq_one_of_rootVec_eq_smul (isRoot_single Tag.E7 1) (hval 1)
     have h5 := eq_one_of_rootVec_eq_smul (isRoot_single Tag.E7 5) (hval 5)
     rw [h2α, h2β, h2γ] at h1

@@ -190,7 +190,8 @@ theorem jalpha_le_of_member148
     intro h
     apply hdc
     refine HJRes148.mem_sectionCentralizer_of_le_centralizer hJM hdA fun x _ => ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hdαdef, h]
+    exact Commute.one_right x
   obtain ⟨-, hYd6, hYdp, hYdZ, -⟩ :=
     Ronan148J.img148_yd_facts_of_j2 hY.2 hdA hd3 hYd hJ hYdJ hAJ hA6 hθ φ hdYd hdα1 hdα3
   have hYdJα : img148 A Y Yd ≤ img148 A Y J := img148_mono hYdJ

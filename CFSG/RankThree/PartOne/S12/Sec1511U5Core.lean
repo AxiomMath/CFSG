@@ -153,7 +153,7 @@ theorem chr_pow_five {ι : Type*} {f : ι → End K V} (hpow : ∀ i, f i ^ 5 = 
     (hv : IsCE f v) (i : ι) : chr f v i ^ 5 = 1 := by
   have hev : (f i).HasEigenvector (chr f v i) v := ⟨mem_eigenspace_iff.2 (chr_spec hv i), hv.1⟩
   have h1 := hev.pow_apply 5
-  rw [hpow i, Module.End.one_apply] at h1
+  rw [hpow i, one_apply_eq_self] at h1
   exact smul_left_injective K hv.1 (by simpa using h1.symm : (chr f v i ^ 5) • v = (1 : K) • v)
 
 theorem sigma_fix {ζ : K} (hζ : IsPrimitiveRoot ζ 5) {σ : K →+* K} (hσ : σ ζ = ζ) {t : K}

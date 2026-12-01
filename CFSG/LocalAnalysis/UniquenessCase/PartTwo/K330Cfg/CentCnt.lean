@@ -29,7 +29,7 @@ theorem card_modEq_inf_ker {F : Type*} [Field F] [Finite F] {V : Type*} [AddComm
     | zero => intro w; simp
     | succ k ih =>
         intro w
-        rw [pow_succ, Equiv.Perm.mul_apply, ih (σ w), hσ w, pow_succ, LinearEquiv.mul_apply]
+        rw [pow_succ, Equiv.Perm.mul_apply, ih (σ w), hσ w, pow_succ, mul_apply_eq_comp]
   have hσpow : σ ^ ℓ = 1 := by
     ext w
     have h := hpow ℓ w
@@ -37,7 +37,7 @@ theorem card_modEq_inf_ker {F : Type*} [Field F] [Finite F] {V : Type*} [AddComm
     simpa using h
   have hmem_ker : ∀ v : V, v ∈ LinearMap.ker ((g : V →ₗ[F] V) - 1) ↔ g v = v := by
     intro v
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     rfl
   have hmem_supp : ∀ w : ↥W, w ∈ σ.supportᶜ ↔ σ w = w := by
     intro w

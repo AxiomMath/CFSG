@@ -24,12 +24,12 @@ theorem restrGram_apply (e : κ → HypIndex r ε) (a b : κ) :
   have h1 : ∀ x : HypIndex r ε, ((embMat e : Matrix (HypIndex r ε) κ K)ᵀ * hypGram r ε K) a x =
       hypGram r ε K (e a) x := by
     intro x
-    rw [mul_apply, Finset.sum_eq_single (e a)]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (e a)]
     · simp [transpose_apply, embMat_apply]
     · intro y _ hy
       simp [transpose_apply, embMat_apply, Ne.symm hy]
     · intro h0; exact absurd (Finset.mem_univ _) h0
-  rw [restrGram, mul_apply, Finset.sum_eq_single (e b)]
+  rw [restrGram, Matrix.mul_apply, Finset.sum_eq_single (e b)]
   · rw [h1, hypGram_apply, embMat_apply, ite_eq_left rfl, mul_one]
   · intro y _ hy
     rw [embMat_apply, ite_eq_right (fun h => hy h.symm), mul_zero]
@@ -43,12 +43,12 @@ theorem hypGram_mul_embMat {e : κ → HypIndex r ε} (he : Function.Injective e
   ext x a
   have hL : (hypGram r ε K * (embMat e : Matrix (HypIndex r ε) κ K)) x a =
       hypGram r ε K x (e a) := by
-    rw [mul_apply, Finset.sum_eq_single (e a)]
+    rw [Matrix.mul_apply, Finset.sum_eq_single (e a)]
     · rw [embMat_apply, ite_eq_left rfl, mul_one]
     · intro y _ hy
       rw [embMat_apply, ite_eq_right (fun h => hy h.symm), mul_zero]
     · intro h0; exact absurd (Finset.mem_univ _) h0
-  rw [hL, hypGram_apply, mul_apply]
+  rw [hL, hypGram_apply, Matrix.mul_apply]
   by_cases hx : ∃ b, e b = x
   · obtain ⟨b, rfl⟩ := hx
     rw [Finset.sum_eq_single b]

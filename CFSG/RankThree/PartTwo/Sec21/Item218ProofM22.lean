@@ -47,7 +47,7 @@ theorem eq_one_of_mulAutQuotientHom_center_eq_one (hX : commutator X = ⊤) {σ 
           _ = σ x * (x⁻¹ * (σ y * y⁻¹)) := by rw [h]
           _ = σ x * x⁻¹ * (σ y * y⁻¹) := by group }
   ext x
-  have hx : x ∈ f.ker := Abelianization.commutator_subset_ker f (hX ▸ Subgroup.mem_top x)
+  have hx : x ∈ f.ker := Group.Abelianization.commutator_le_ker f (hX ▸ Subgroup.mem_top x)
   have h1 : σ x * x⁻¹ = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
   rw [MulAut.one_apply]
   exact mul_inv_eq_one.mp h1

@@ -26,9 +26,9 @@ theorem on_perfect_le {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u : G}
     rintro _ ⟨s, hs, rfl⟩
     rw [onM_eq_centralizer_z]
     refine ⟨hΨL _, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← hΨu, ← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← hΨu, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 (hP (Subgroup.mem_subgroupOf.1 hs)).2)
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 (hP (Subgroup.mem_subgroupOf.1 hs)).2).eq
   have hP₀perf : Group.IsPerfect ↥((P.subgroupOf L).map Ψ) := by
     have : Group.IsPerfect (P.subgroupOf L) := isPerfect_subgroupOf_of_le hPL hPperf
     exact Group.IsPerfect.map _

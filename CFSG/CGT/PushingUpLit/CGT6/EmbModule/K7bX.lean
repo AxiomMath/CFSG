@@ -132,9 +132,6 @@ theorem pow_exponent' (i : Fin Tag.G2.rank) (c : ZMod 3) : c ^ ReeTag.G2.exponen
 
 section Phi
 
-variable
-  [CharP (ZMod 3) ReeTag.G2.prime]
-
 @[expose] noncomputable def phiG : MulAut G3 := ReeTag.G2.finiteReeAut (ZMod 3) 0
 
 theorem phiG_eq : phiG = ReeTag.G2.finiteExceptionalAut (ZMod 3) := by
@@ -240,9 +237,6 @@ theorem mt_slp : ∀ idxs : List ℕ, mt ((idxs.map kHg).prod) = M (kSlpArr idxs
     exact mt_mul' (mt_kHg n) (mt_slp idxs)
 
 section Final
-
-variable
-  [CharP (ZMod 3) ReeTag.G2.prime]
 
 theorem g23_pinned :
     ∃ (u : Fin 3 → G3) (s : Fin 3 → G3) (g₀ : G3),

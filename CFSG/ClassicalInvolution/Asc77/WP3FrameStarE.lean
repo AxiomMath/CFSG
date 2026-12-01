@@ -109,6 +109,7 @@ theorem exactCore_conj_eq (h : FuzzyFrameDataStarE p f Ω L₀ z₀ A S a)
   have hperf : Group.IsPerfect ↥(conjSub g L₀) := (h.cls.conj g).perfect
   refine exactCore_eq_self hperf fun y hy => ?_
   rw [Subgroup.mem_centralizer_singleton_iff]
+  show y * x = x * y
   have hy' : g⁻¹ * y * g ∈ L₀ := mem_conjSub_iff.mp hy
   have hx' : g⁻¹ * x * g ∈ A := mem_conjSub_iff.mp hx
   have hc := Subgroup.mem_centralizer_iff.mp (hcent hy') (g⁻¹ * x * g) hx'

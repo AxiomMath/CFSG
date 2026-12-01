@@ -48,8 +48,8 @@ theorem support_of_mem_elemOn {g : V ≃ₗ[F] V} (hg : g ∈ elemOn Q S) :
   | one => exact ⟨fun x => Iff.rfl, fun z _ => rfl⟩
   | mul a b _ _ iha ihb =>
     refine ⟨fun x => ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, ← iha.1 (b x), ← ihb.1 x]
-    · rw [LinearEquiv.mul_apply, ihb.2 z hz, iha.2 z hz]
+    · rw [mul_apply_eq_comp, ← iha.1 (b x), ← ihb.1 x]
+    · rw [mul_apply_eq_comp, ihb.2 z hz, iha.2 z hz]
   | inv a _ iha =>
     refine ⟨fun x => ?_, fun z hz => ?_⟩
     · rw [iha.1 (a⁻¹ x), LinearEquiv.apply_inv_apply']

@@ -78,11 +78,11 @@ theorem glA_apply_eq_smul_of_conj_eq_scalar_mul
   intro w
   have hbinv : Mbinv (Mblin w) = w := by
     show ((MbinvG : Module.End K (Fin n → K))) ((MblinG : Module.End K (Fin n → K)) w) = w
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have h := congrArg (fun T : Module.End K (Fin n → K) => T (Mblin w)) hlinconj
   have h' : Mblin (Dlin w) = (ζ : K) • Dlin (Mblin w) := by
-    simpa [Module.End.mul_apply, Mbinv, MbinvG, hbinv] using h
+    simpa [mul_apply_eq_comp, Mbinv, MbinvG, hbinv] using h
   simpa only [Mblin, Dlin, MblinG, DlinG] using h'
 
 theorem map_primaryComponent_X_sub_C_of_conj_eq_scalar_mul
@@ -106,8 +106,8 @@ theorem map_primaryComponent_X_sub_C_of_conj_eq_scalar_mul
   have hbinvR : ∀ w : Fin n → K, Mblin (Mbinv w) = w := by
     intro w
     show ((MblinG : Module.End K (Fin n → K))) ((MbinvG : Module.End K (Fin n → K)) w) = w
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   let g : K[X] := X - C (ε / ζ)
   have hMV : (primaryComponent (glA D : Module.End K (Fin n → K)) f).map Mblin =
       primaryComponent (glA D : Module.End K (Fin n → K)) g := by
@@ -214,11 +214,11 @@ theorem mem_center_specialFactor_of_isScalar_on_primaryComponent
     have hyv : (slGL n K (y : Matrix.SpecialLinearGroup (Fin n) K) :
         Module.End K (Fin n → K)) v ∈ primaryComponent (glA D : Module.End K (Fin n → K)) f :=
       apply_mem_primaryComponent hyc hv
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hμ _ hyv, hμ _ hv, map_smul]
   · have hxf := hfix (x : Matrix.SpecialLinearGroup (Fin n) K) x.2 hj hje v hv
     have hyf := hfix (y : Matrix.SpecialLinearGroup (Fin n) K) y.2 hj hje v hv
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hyf, hxf]
     exact hyf
 

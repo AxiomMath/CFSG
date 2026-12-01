@@ -43,7 +43,7 @@ theorem le_normalizer_of_subgroupOf_eq_normalizer {K N : Subgroup X} [K.Normal]
       obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 hx
       refine ⟨?_, ?_⟩
       · exact N.mul_mem (N.mul_mem hn (hQle hq)) (N.inv_mem hn)
-      · exact Subgroup.Normal.conj_mem (H := K) inferInstance q
+      · exact (inferInstance : K.Normal).conj_mem q
           (Subgroup.map_subtype_le _ hq) n
     have hcard : Nat.card ↥(Q.map (MulAut.conj n).toMonoidHom) = Nat.card ↥Q :=
       Subgroup.card_map_of_injective (MulAut.conj n).injective

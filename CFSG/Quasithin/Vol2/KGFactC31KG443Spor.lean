@@ -229,7 +229,9 @@ theorem false_of_cent_m24 {S : Type}
     have hτ : orderOf (ι (u : S)) = 5 := by
       rw [orderOf_injective ι hι, Subgroup.orderOf_coe, hu]
     have hτσ : ι (u : S) ∈ Subgroup.centralizer ({ι l} : Set (Equiv.Perm (Fin 24))) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hl (u : S) u.2]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      show ι (u : S) * ι l = ι l * ι (u : S)
+      rw [← map_mul, ← map_mul, hl (u : S) u.2]
     have hd := Subgroup.orderOf_dvd_natCard _ hτσ
     rw [hτ, card_centralizer_of_order_23 hσ] at hd
     exact absurd hd (by norm_num)

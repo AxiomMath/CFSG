@@ -25,7 +25,7 @@ omit [Finite W] in
 theorem rk_commV_eq_two {a : MulAut W} (h : Nat.card ↥(commV (Subgroup.zpowers a)) = 2 ^ 2) :
     rk ↥(commV (Subgroup.zpowers a)) = 2 := by
   unfold rk
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rkIdx_fixV_eq_two {a : MulAut W}
     (h : Nat.card ↥(commV (Subgroup.zpowers a)) = 2 ^ 2) :
@@ -39,7 +39,7 @@ theorem rk_zpowers_eq_one {a : MulAut W} (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf a = 2 := orderOf_eq_prime ha2 ha1
   unfold rk
-  rw [Nat.card_zpowers, hord, padicValNat_self]
+  rw [Nat.card_zpowers, hord, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
 
 theorem qOf_le_two {X : Subgroup (MulAut W)} {a : MulAut W} (hW : ∀ w : W, w ^ 2 = 1)
     (haX : a ∈ X) (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1)

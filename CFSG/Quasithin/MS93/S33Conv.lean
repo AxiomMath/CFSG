@@ -32,7 +32,7 @@ theorem isSp4DerSec_one_of_sp4Two (h : PUHyp M T L) {α : ↥M →* ↥(StatedSp
     have hl : l ∈ commutator ↥L := by
       rw [hperf.commutator_eq_top]
       exact Subgroup.mem_top l
-    exact Abelianization.commutator_subset_ker φ hl
+    exact Group.Abelianization.commutator_le_ker φ hl
   let α₀ : ↥L →* alternatingGroup (Fin 6) :=
     (θ.symm.toMonoidHom.comp αL).codRestrict (alternatingGroup (Fin 6))
       fun l => Equiv.Perm.mem_alternatingGroup.2 (hsign l)

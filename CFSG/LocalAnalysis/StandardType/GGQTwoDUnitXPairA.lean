@@ -67,7 +67,7 @@ lemma qtwoDB21_dSign_comm_dPerm {m : ℕ} {c d : Fin m} {σ : Equiv.Perm (Fin m)
     (hσc : σ c = c) (hσd : σ d = d) :
     dSign m c d * dPerm m σ = dPerm m σ * dSign m c d := by
   refine (dBasis m).ext' fun i => ?_
-  simp only [LinearEquiv.mul_apply, dPerm_apply, dSign_apply, map_smul]
+  simp only [mul_apply_eq_comp, dPerm_apply, dSign_apply, map_smul]
   congr 1
   have hiff : (σ i = c ∨ σ i = d) ↔ (i = c ∨ i = d) := by
     constructor
@@ -214,7 +214,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
     apply Additive.ofMul.injective
     apply βL.injective
     simp only [MulAut.mul_apply, hact, hact']
-    simpa only [LinearEquiv.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congrArg (fun T : DVec m ≃ₗ[ZMod 3] DVec m => T (βL (Additive.ofMul s))) h
   obtain ⟨p₀, p₁, p₂, hp1, hp2, -, hc0, hc1, hc2, U, hU, hUfix, hconj1, hconj2⟩ :=
     Sl.exists_conj_pair_of_noncomm_fix (m := m) (by omega) hij hi'j' sgn sgn' hnc' hci hcj
@@ -291,7 +291,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
         rw [U.apply_symm_apply]
         rw [show U (-(dBasis m c)) = -U (dBasis m c) from map_neg U (dBasis m c), hUc]
         abel
-      rw [show V' = D * U⁻¹ from ite_eq_right hκ1, LinearEquiv.mul_apply, hUinv]
+      rw [show V' = D * U⁻¹ from ite_eq_right hκ1, mul_apply_eq_comp, hUinv]
       rw [show D (-(dBasis m c)) = -D (dBasis m c) from map_neg D (dBasis m c), hDc]
       abel
   have hV'conj1 : V' * dTau m sgn i j * V'⁻¹ = dTau m false p₀ p₁ := by
@@ -337,7 +337,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
         dPerm m (Equiv.swap p₀ p₁) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₀ p₁) s
     rw [h1, h2]
-    simpa only [LinearEquiv.mul_apply, qtwoDB21_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, qtwoDB21_dTau_false] using hcomp
   · refine MulEquiv.ext fun s => ?_
     apply Additive.ofMul.injective
     apply βL.injective
@@ -351,7 +351,7 @@ lemma qtwoDB21_normal_form_pair (hbase : QTwoUnitBase p B Bs x L ψ ε)
         dPerm m (Equiv.swap p₁ p₂) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₁ p₂) s
     rw [h1, h2]
-    simpa only [LinearEquiv.mul_apply, qtwoDB21_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, qtwoDB21_dTau_false] using hcomp
 
 end CFSG.StandardType.QTwo
 

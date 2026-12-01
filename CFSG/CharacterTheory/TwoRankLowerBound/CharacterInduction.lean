@@ -42,7 +42,7 @@ theorem coinductionAverage_mem {G vector : Type*} [Group G] [Fintype G]
     representation member
       (representation (member⁻¹ * other)
         (function (((member⁻¹ * other : subgroup) : G)⁻¹ * element)))
-  simp [mul_assoc, ← Module.End.mul_apply, ← map_mul]
+  simp [mul_assoc, ← mul_apply_eq_comp, ← map_mul]
 
 theorem coinductionAverage_eq_self {G vector : Type*} [Group G] [Fintype G]
     [AddCommGroup vector] [Module ℂ vector] (subgroup : Subgroup G)

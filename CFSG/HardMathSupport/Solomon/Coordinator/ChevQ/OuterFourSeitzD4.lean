@@ -106,9 +106,9 @@ theorem labelMap_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     (labelMap K π hπ : Module.End K (RootModule τ K)) * xCoeff τ K i k =
       xCoeff τ K (π i) k * (labelMap K π hπ : Module.End K (RootModule τ K)) := by
   refine end_ext_basis' K (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, labelMap_hVec, xCoeff_hVec, hπ]
+  · simp only [mul_apply_eq_comp, labelMap_hVec, xCoeff_hVec, hπ]
     split_ifs <;> simp [labelMap_hVec, labelMap_apply_rootVec, permLattice_single]
-  · simp only [Module.End.mul_apply, labelMap_apply_rootVec]
+  · simp only [mul_apply_eq_comp, labelMap_apply_rootVec]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [permLattice_single, xCoeff_rootVec_single, xCoeff_rootVec_single]
@@ -133,9 +133,9 @@ theorem labelMap_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     (labelMap K π hπ : Module.End K (RootModule τ K)) * yCoeff τ K i k =
       yCoeff τ K (π i) k * (labelMap K π hπ : Module.End K (RootModule τ K)) := by
   refine end_ext_basis' K (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, labelMap_hVec, yCoeff_hVec, hπ]
+  · simp only [mul_apply_eq_comp, labelMap_hVec, yCoeff_hVec, hπ]
     split_ifs <;> simp [labelMap_hVec, labelMap_apply_rootVec, permLattice_neg_single]
-  · simp only [Module.End.mul_apply, labelMap_apply_rootVec]
+  · simp only [mul_apply_eq_comp, labelMap_apply_rootVec]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [permLattice_neg_single, yCoeff_rootVec_neg_single, yCoeff_rootVec_neg_single]
@@ -226,10 +226,10 @@ theorem d4P_mul_swap_mul_d4P :
     have := congrArg (fun π : Equiv.Perm (Fin TwistTag.D4.tag.rank) => π j) d4Swap_perm.2.1
     simpa [Equiv.Perm.mul_apply, Equiv.Perm.inv_def] using this
   refine Units.ext (end_ext_basis' K (fun j => ?_) (fun α hα => ?_))
-  · simp only [Units.val_mul, Module.End.mul_apply]
+  · simp only [Units.val_mul, mul_apply_eq_comp]
     unfold d4SwapMap
     rw [diagramMap_hVec, labelMap_hVec, diagramMap_hVec, hperm, labelMap_hVec]
-  · simp only [Units.val_mul, Module.End.mul_apply]
+  · simp only [Units.val_mul, mul_apply_eq_comp]
     unfold d4SwapMap
     rw [diagramMap_rootVec TwistTag.D4 K α hα, labelMap_apply_rootVec, diagramMap_apply_rootVec,
       labelMap_apply_rootVec]
@@ -246,10 +246,10 @@ theorem d4SwapMap_mul_self : d4SwapMap K * d4SwapMap K = 1 := by
     have := congrArg (fun π : Equiv.Perm (Fin TwistTag.D4.tag.rank) => π j) d4Swap_perm.2.2.2
     simpa [Equiv.Perm.mul_apply, Equiv.Perm.inv_def] using this
   refine Units.ext (end_ext_basis' K (fun j => ?_) (fun α hα => ?_))
-  · simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+  · simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
     unfold d4SwapMap
     rw [labelMap_hVec, labelMap_hVec, hperm]
-  · simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+  · simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
     unfold d4SwapMap
     rw [labelMap_apply_rootVec, labelMap_apply_rootVec]
     congr 1

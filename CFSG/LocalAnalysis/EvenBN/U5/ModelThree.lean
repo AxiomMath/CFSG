@@ -159,7 +159,7 @@ theorem isSylowOf_N₂_inf_P [Finite G] : d.N₂ ⊓ d.P = d.CPI₂ ∧ IsSylowO
     have h2 : n⁻¹ * u = 1 := by
       apply mat_injective
       ext a b
-      rw [hcm, h1, mat_one, one_apply]
+      rw [hcm, h1, mat_one, Matrix.one_apply]
     have hun : u = n := by rw [← mul_inv_cancel_left n u, h2, mul_one]
     refine ⟨n, ?_, rfl⟩
     rw [← U_inf_N₂sub]

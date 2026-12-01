@@ -54,11 +54,11 @@ theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] {K : Subgroup X}
     apply Subgroup.map_injective K.subtype_injective
     rw [Subgroup.map_subtype_commutator, hK, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  have hd : ∀ k, derivedSeries K k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries K k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hc]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hc]
   obtain ⟨k, hk⟩ := (Group.isSolvable_def _).mp hs
   have htb : (⊤ : Subgroup K) = ⊥ := (hd k).symm.trans hk
   rw [eq_bot_iff]

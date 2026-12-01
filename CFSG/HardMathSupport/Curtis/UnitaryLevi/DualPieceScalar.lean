@@ -53,7 +53,7 @@ theorem dual_piece_scalar {B : V →ₛₗ[σ] V →ₗ[K] K} (g : LinearMap.Gen
   set u : V := ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v with hu
   have hgu : (g : Module.End K V) u = v := by
     rw [hu]
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
     rfl
   have hu' : u ∈ F' := hF'inv v hv
   have h1 : B v ((g : Module.End K V) w) = B u w := by
@@ -66,7 +66,7 @@ theorem dual_piece_scalar {B : V →ₛₗ[σ] V →ₗ[K] K} (g : LinearMap.Gen
         have h0 := hc _ hy
         have e : (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) :
             Module.End K V) x) = x := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
           rfl
         rwa [e, hc0, zero_smul, sub_zero] at h0
       rw [hw u (hvF u hu'), hc0, map_zero, inv_zero, zero_mul]

@@ -258,8 +258,7 @@ theorem diagonal_mul_transvection {ι : Type} [Fintype ι] [DecidableEq ι] (d :
     (hd : ∀ k, d k ≠ 0) (i j : ι) (t : K) :
     diagonal d * transvection i j t = transvection i j (d i * t * (d j)⁻¹) * diagonal d := by
   ext x y
-  simp only [transvection, diagonal_mul, mul_diagonal, Matrix.add_apply,
-    one_apply, single_apply]
+  simp only [transvection, diagonal_mul, mul_diagonal, Matrix.add_apply, single_apply]
   by_cases h : i = x ∧ j = y
   · obtain ⟨rfl, rfl⟩ := h
     by_cases hij : i = j

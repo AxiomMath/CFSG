@@ -20,7 +20,7 @@ theorem map_blockSL {K L : Type*} [Field K] [Field L] (φ : K →+* L) {a m : �
   rw [SpecialLinearGroup.map_apply_coe, coe_blockSL, coe_blockSL, coe_blockGL_eq_diagBlock,
     coe_blockGL_eq_diagBlock, SpecialLinearGroup.coe_GL_coe_matrix,
     SpecialLinearGroup.coe_GL_coe_matrix, SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, diagBlock, diagBlock, reindex_apply,
+    diagBlock, diagBlock, reindex_apply,
     reindex_apply, ← submatrix_map, fromBlocks_map, Matrix.map_zero _ (map_zero φ),
     Matrix.map_zero _ (map_zero φ), Matrix.map_one _ (map_zero φ) (map_one φ)]
 
@@ -104,7 +104,7 @@ theorem exists_blockSL_conj_mem_unitarySet (hℓ : ℓ.Prime) (hf : 1 ≤ f)
       Matrix (Fin 2) (Fin 2) Ω).map σ =
         ((SpecialLinearGroup.map (algebraMap k Ω) Y : SL(2, Ω)) : Matrix (Fin 2) (Fin 2) Ω) := by
     ext i j
-    rw [Matrix.map_apply, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    rw [Matrix.map_apply, SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply, hσ', ← map_pow, ← hk, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hσX : X.map σ = Ji * X * Jm := by
     rw [hXdef, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,

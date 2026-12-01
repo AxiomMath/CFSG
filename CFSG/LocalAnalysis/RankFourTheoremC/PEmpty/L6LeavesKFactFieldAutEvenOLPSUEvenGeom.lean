@@ -77,7 +77,7 @@ theorem eq_bot_of_isometry_normalizing_ppd (β : ReflForm F V) {r d : ℕ} (hr :
   have hWg : ∀ w ∈ W, g w ∈ W := by
     intro w hw x hx
     have h1 : (g⁻¹ * x * g) w = w := hw _ (hRg1 x hx)
-    have h2 : g⁻¹ (x (g w)) = w := by simpa [LinearEquiv.mul_apply] using h1
+    have h2 : g⁻¹ (x (g w)) = w := by simpa [mul_apply_eq_comp] using h1
     have h3 : g (g⁻¹ (x (g w))) = x (g w) := by
       have : (g * g⁻¹) (x (g w)) = x (g w) := by simp
       simp
@@ -85,7 +85,7 @@ theorem eq_bot_of_isometry_normalizing_ppd (β : ReflForm F V) {r d : ℕ} (hr :
   have hWg' : ∀ w ∈ W, g⁻¹ w ∈ W := by
     intro w hw x hx
     have h1 : (g * x * g⁻¹) w = w := hw _ (hRg2 x hx)
-    have h2 : g (x (g⁻¹ w)) = w := by simpa [LinearEquiv.mul_apply] using h1
+    have h2 : g (x (g⁻¹ w)) = w := by simpa [mul_apply_eq_comp] using h1
     have h3 : g⁻¹ (g (x (g⁻¹ w))) = x (g⁻¹ w) := by
       have : (g⁻¹ * g) (x (g⁻¹ w)) = x (g⁻¹ w) := by simp
       simp

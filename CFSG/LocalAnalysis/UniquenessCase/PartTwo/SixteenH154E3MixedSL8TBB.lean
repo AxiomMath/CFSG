@@ -85,7 +85,7 @@ theorem s16h_e3_sl28_cover_pCore (D : Data G) {K : Subgroup G} (hK : K ∈ calC 
   have hcard := s16h_e3_omega_card_of_isL2 hK2
   rw [hbot] at hcard
   have h1 : Nat.card (Bar2 (⊥ : Subgroup G)) = 1 :=
-    Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
+    Nat.card_eq_one_iff_unique.mpr ⟨Quot.Subsingleton, ⟨1⟩⟩
   rw [h1] at hcard
   norm_num [ordA] at hcard
 

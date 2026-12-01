@@ -28,17 +28,17 @@ theorem forall_lFamily_of_members {Γ : Type} [Group Γ] [Finite Γ] (P : Subgro
     rw [hjZ] at hB'
     exact hBtop (A321.cComp_eq_top_of_quasisimple hq hB')
 
-theorem a312C14_of_lFamily_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem a312C14_of_lFamily_S (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (hq : CFSG.IsQuasisimple G24) :
-    ∀ B ∈ lFamily m24CtxE.S, B ≠ ⊤ → A312C14 B ⊤ := by
-  refine forall_lFamily_of_members (fun B => A312C14 B ⊤) hq (Y := m24CtxE.Y) (L := memIdx) m24_all
+    ∀ B ∈ lFamily (m24CtxE hM24Lat).S, B ≠ ⊤ → A312C14 B ⊤ := by
+  refine forall_lFamily_of_members (fun B => A312C14 B ⊤) hq (Y := (m24CtxE hM24Lat).Y) (L := memIdx) (m24_all hM24Lat)
     fun j hj B hB hY => ?_
   have hj13 : j < 13 := by simpa [memIdx] using hj
   have hd : ∀ a b : ℕ, memIdx[j]! * 2 ^ 10 = 2 ^ a * 3 ^ b → False := fun a b h =>
-    false_of_card_pq hj13 hB hY h
-  have hZ46 : ∀ i, i = 4 ∨ i = 6 → m24CtxE.Y i = Z4 ∨ m24CtxE.Y i = Z6 := by
-    obtain ⟨-, a, ha, hZa⟩ := Z4_eq
-    obtain ⟨-, b, hb, hZb⟩ := Z6_eq
+    false_of_card_pq hM24Lat hj13 hB hY h
+  have hZ46 : ∀ i, i = 4 ∨ i = 6 → (m24CtxE hM24Lat).Y i = Z4 ∨ (m24CtxE hM24Lat).Y i = Z6 := by
+    obtain ⟨-, a, ha, hZa⟩ := Z4_eq hM24Lat
+    obtain ⟨-, b, hb, hZb⟩ := Z6_eq hM24Lat
     have hab : a ≠ b := fun h => Z4_ne_Z6 (hZa.trans (h ▸ hZb.symm))
     intro i hi
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hi with rfl | rfl <;>
@@ -48,16 +48,16 @@ theorem a312C14_of_lFamily_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
         | with_reducible exact Or.inr hZb.symm
   interval_cases j
   · exact (hd 10 0 (by decide)).elim
-  · exact ⟨Or.inl (isExt_Z1 hB (hY.trans Z1_eq_Y1.2.symm)), isSporadic_top⟩
-  · exact (false_Z2 hB (hY.trans Z2_eq_Y2.2.symm)).elim
-  · exact ⟨Or.inr (Or.inr (Or.inr (isExt_Z3 hB (hY.trans Z3_eq_Y3.2.symm)))), isSporadic_top⟩
+  · exact ⟨Or.inl (isExt_Z1 hM24Lat hB (hY.trans (Z1_eq_Y1 hM24Lat).2.symm)), isSporadic_top⟩
+  · exact (false_Z2 hM24Lat hB (hY.trans (Z2_eq_Y2 hM24Lat).2.symm)).elim
+  · exact ⟨Or.inr (Or.inr (Or.inr (isExt_Z3 hM24Lat hB (hY.trans (Z3_eq_Y3 hM24Lat).2.symm)))), isSporadic_top⟩
   · rcases hZ46 4 (Or.inl rfl) with h | h
-    · exact ⟨Or.inr (Or.inr (Or.inl (isExt_Z4 hB (hY.trans h)))), isSporadic_top⟩
-    · exact ⟨Or.inr (Or.inl (isExt_Z6 hB (hY.trans h))), isSporadic_top⟩
+    · exact ⟨Or.inr (Or.inr (Or.inl (isExt_Z4 hM24Lat hB (hY.trans h)))), isSporadic_top⟩
+    · exact ⟨Or.inr (Or.inl (isExt_Z6 hM24Lat hB (hY.trans h))), isSporadic_top⟩
   · exact (hd 10 2 (by decide)).elim
   · rcases hZ46 6 (Or.inr rfl) with h | h
-    · exact ⟨Or.inr (Or.inr (Or.inl (isExt_Z4 hB (hY.trans h)))), isSporadic_top⟩
-    · exact ⟨Or.inr (Or.inl (isExt_Z6 hB (hY.trans h))), isSporadic_top⟩
+    · exact ⟨Or.inr (Or.inr (Or.inl (isExt_Z4 hM24Lat hB (hY.trans h)))), isSporadic_top⟩
+    · exact ⟨Or.inr (Or.inl (isExt_Z6 hM24Lat hB (hY.trans h))), isSporadic_top⟩
   · exact (hd 10 1 (by decide)).elim
   · exact (hd 10 1 (by decide)).elim
   · exact (hd 10 1 (by decide)).elim
@@ -65,16 +65,16 @@ theorem a312C14_of_lFamily_S [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
   · exact (hd 10 1 (by decide)).elim
   · exact (hd 10 2 (by decide)).elim
 
-theorem a312C14_of_lFamily [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem a312C14_of_lFamily (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (hq : CFSG.IsQuasisimple G24) {T : Subgroup G24}
     (hT : IsSylowTwoOf T ⊤) {B : Subgroup G24} (hB : B ∈ lFamily T) (hBtop : B ≠ ⊤) :
     A312C14 B ⊤ := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf m24_S_sylow' hT
+  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf (m24_S_sylow' hM24Lat) hT
   let e : G24 ≃* G24 := (MulAut.conj g).symm
-  have hT' : T.map e.toMonoidHom = m24CtxE.S := by
+  have hT' : T.map e.toMonoidHom = (m24CtxE hM24Lat).S := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) m24CtxE.S
-  have hB' : B.map e.toMonoidHom ∈ lFamily m24CtxE.S := by
+    exact map_map_symm (MulAut.conj g) (m24CtxE hM24Lat).S
+  have hB' : B.map e.toMonoidHom ∈ lFamily (m24CtxE hM24Lat).S := by
     have h1 := cComp_map_mulEquiv e (show B ∈ cComp (B ⊔ T) from hB)
     rw [Subgroup.map_sup, hT'] at h1
     exact h1
@@ -84,6 +84,6 @@ theorem a312C14_of_lFamily [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
     rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
-  exact A312C14.of_equiv (mapEquiv e B) (topMapEquiv e) (a312C14_of_lFamily_S hq _ hB' hne)
+  exact A312C14.of_equiv (mapEquiv e B) (topMapEquiv e) (a312C14_of_lFamily_S hM24Lat hq _ hB' hne)
 
 end CFSG.Quasithin.J4Fam

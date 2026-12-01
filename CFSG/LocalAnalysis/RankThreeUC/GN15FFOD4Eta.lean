@@ -54,7 +54,7 @@ private theorem funCongrLeft_mul {ι : Type} (σ τ : Equiv.Perm ι) :
     LinearEquiv.funCongrLeft K K σ * LinearEquiv.funCongrLeft K K τ =
       LinearEquiv.funCongrLeft K K (τ * σ) := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   funext a
   rw [LinearEquiv.funCongrLeft_apply, LinearEquiv.funCongrLeft_apply,
     LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, LinearMap.funLeft_apply,

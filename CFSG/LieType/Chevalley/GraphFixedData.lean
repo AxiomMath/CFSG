@@ -157,7 +157,7 @@ theorem diagramMap_pow_hVec (k : ℕ) (i : Fin t.tag.rank) :
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, diagramMap_hVec, pow_succ',
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, diagramMap_hVec, pow_succ',
       Equiv.Perm.mul_apply]
 
 theorem diagramMap_pow_rootVec
@@ -167,7 +167,7 @@ theorem diagramMap_pow_rootVec
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, diagramMap_apply_rootVec, pow_succ']
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, diagramMap_apply_rootVec, pow_succ']
     rfl
 
 theorem diagramMap_pow_order :

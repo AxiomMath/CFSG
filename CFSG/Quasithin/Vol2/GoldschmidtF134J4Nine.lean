@@ -53,6 +53,7 @@ theorem exists_common_eigenvector {G : Type*} [Group G] (N : Subgroup G) (Ē : S
     have hfix : ∀ n : G, σ * n * σ⁻¹ = n ↔ n ∈ Subgroup.centralizer ({σ} : Set G) := by
       intro n
       rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+      exact (commute_iff_eq n σ).symm
     set F : Subgroup G := N ⊓ Subgroup.centralizer ({σ} : Set G) with hF
     have : Finite F := Finite.of_injective (Subgroup.inclusion (inf_le_left : F ≤ N))
       (Subgroup.inclusion_injective _)

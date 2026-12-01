@@ -23,7 +23,7 @@ private theorem k891hcompnotle_derInf8_le {G : Type} [Group G] (Y : Subgroup G) 
 
 private theorem k891hcompnotle_isPerfect_derInf8 {G : Type} [Group G] [Finite G]
     (X : Subgroup G) : Group.IsPerfect ↥(DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, derivedSeries ↥X n) : Subgroup ↥X) :=
+  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
     CFSG.perfect_residual_characterization.2.2.1
   unfold DerInf8
   exact Group.IsPerfect.map X.subtype

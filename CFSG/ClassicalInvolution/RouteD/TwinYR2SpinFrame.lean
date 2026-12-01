@@ -48,7 +48,7 @@ theorem sq_eq_neg_one_of_sq_mem_center (hrange : (spinAction Q).range = elementa
     Frame.La_apply_of_coords_eq_zero fr A ((Frame.mem_perp_iff fr).mp hwperp)
   have e1 : spinAction Q (a * a * x⁻¹) w = w := by
     rw [map_mul, map_mul, map_inv, ← hA, hx, hinv]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hw1, hw2, hw2]
   have hμ1 : μ = 1 := by
     have h2 : (μ - 1) • w = 0 := by rw [sub_smul, ← hμ w, e1, one_smul, sub_self]

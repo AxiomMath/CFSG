@@ -26,7 +26,7 @@ theorem over_P0
       Y ≤ Subgroup.normalizer (V0 : Set J) := by
     by_cases hs : Group.IsSolvable ↥Y
     · exact overgroup_of_solvable hY hs
-    · exact J4Ov.j4OvergroupLocal_holds Y hY htop hs
+    · exact J4Ov.j4OvergroupLocal_holds inferInstance Y hY htop hs
   rcases h3 with h | h | h
   · exact Or.inr (Or.inl h)
   · rcases J4M2.J4M2Lattice hF hY h with h' | h' | h'

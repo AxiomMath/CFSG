@@ -198,7 +198,7 @@ theorem relIndex_DH (h : Hyp147 G T L V) (hF : HypF98 T V L (fsuV1 T V) V (hz T 
     exact h2
   have hm1 : mIdx (F8.Uγ V (hz T V) (g : G)) (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)) = 1 := by
     unfold mIdx
-    rw [hγ]
+    rw [hγ, Nat.padicValNat_def]
     simp
   have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
   have hpos := mIdx_pos_of_lt_of_isPGroup hUp (hF.lemma_14_5_17 N.setup)

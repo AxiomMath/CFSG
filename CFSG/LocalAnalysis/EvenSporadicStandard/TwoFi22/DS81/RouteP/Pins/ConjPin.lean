@@ -113,10 +113,9 @@ variable {X Y : Type*} [Group X] [Group Y] {K : Subgroup X} {K₀ : Subgroup Y}
 theorem mem_centralizer_singleton_symm_iff (ψ : ↥K ≃* ↥K₀) {s : Y} (hs : s ∈ K₀) (x : ↥K₀) :
     (x : Y) ∈ centralizer ({s} : Set Y) ↔
       ((ψ.symm x : ↥K) : X) ∈ centralizer ({((ψ.symm ⟨s, hs⟩ : ↥K) : X)} : Set X) := by
-  have := commute_map_iff ψ.symm.injective (x := x) (y := ⟨s, hs⟩)
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => congrArg Subtype.val (this.2 (Subtype.ext h)), fun h => by
-    simpa using congrArg Subtype.val (this.1 (Subtype.ext h))⟩
+  have h := commute_map_iff ψ.symm.injective (x := x) (y := ⟨s, hs⟩)
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact (Submonoid.commute_coe_coe (s := K₀)).trans (h.symm.trans (Submonoid.commute_coe_coe (s := K)).symm)
 
 theorem range_comp_inclusion_inf_centralizer (ψ : ↥K ≃* ↥K₀) {s : Y} (hs : s ∈ K₀) :
     ((K.subtype.comp ψ.symm.toMonoidHom).comp

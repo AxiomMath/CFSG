@@ -35,15 +35,13 @@ private theorem centralizer_singleton_map (e : G ≃* X) (a : G) :
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    simpa only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, map_mul] using
-      congrArg e (Subgroup.mem_centralizer_singleton_iff.mp hy)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map e.toMonoidHom)
   · intro hx
     refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    apply e.injective
-    simpa only [map_mul, e.apply_symm_apply] using
-      Subgroup.mem_centralizer_singleton_iff.mp hx
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      (Commute.of_map (f := e.toMonoidHom) e.injective (by
+        simpa using Subgroup.mem_centralizer_singleton_iff.mp hx))
 
 theorem involutionOddCore_map (e : G ≃* X) (a : G) :
     (involutionOddCore a).map e.toMonoidHom = involutionOddCore (e a) := by

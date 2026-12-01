@@ -111,9 +111,9 @@ theorem false_of_isAlternating {G : Type} [Group G] {n : ℕ} (e : G ≃* altern
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    exact by simpa using congrArg e h
+    exact h.map e
   · intro h
-    exact e.injective (by simpa using h)
+    simpa using h.map e.symm
 
 theorem card_psl_four {Y : Type} [Group Y] {f : ℕ} (hf : 1 ≤ f) (h : LieModel Y .PSL 4 2 f) :
     Nat.card Y = (2 ^ f) ^ 6 * (((2 ^ f) ^ 2 - 1) * (((2 ^ f) ^ 3 - 1) * ((2 ^ f) ^ 4 - 1))) := by

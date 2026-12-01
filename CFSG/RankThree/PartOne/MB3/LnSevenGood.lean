@@ -37,13 +37,10 @@ theorem compModel_of_sub {X : Type} [Group X] {T : Subgroup X}
     ↥(Subgroup.centralizer ({y} : Set X)) ≃* ↥(Subgroup.centralizer ({φ y} : Set X')) where
   toFun x := ⟨φ x.1, by
     have h := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]⟩
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (h.map φ)⟩
   invFun x := ⟨φ.symm x.1, by
     have h := Subgroup.mem_centralizer_singleton_iff.mp x.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h⟩
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using h.map φ.symm)⟩
   left_inv x := Subtype.ext (by simp)
   right_inv x := Subtype.ext (by simp)
   map_mul' x z := Subtype.ext (by simp)

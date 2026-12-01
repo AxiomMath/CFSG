@@ -11,7 +11,7 @@ theorem perm5_stab2_aux {M X : Type*} [Group M] [Finite X] (hX : Nat.card X = 5)
     (ρ : M →* Equiv.Perm X) (a b : X) (hab : a ≠ b)
     (hfix : ∀ m, ρ m a = a ∧ ρ m b = b)
     (hsurj : ∀ σ : Equiv.Perm X, σ a = a → σ b = b → ∃ m, ρ m = σ) :
-    derivedSeries M 2 ≤ ρ.ker ∧
+    Subgroup.derivedSeries M 2 ≤ ρ.ker ∧
       ∀ P : Subgroup M, P.Normal → IsPGroup 2 P → P ≤ ρ.ker := by
   classical
   have : Fintype X := Fintype.ofFinite X
@@ -62,16 +62,16 @@ theorem perm5_stab2_aux {M X : Type*} [Group M] [Finite X] (hX : Nat.card X = 5)
       ext q
       simp
     rw [h1, Finset.card_univ_sdiff, Finset.card_pair hab, ← Nat.card_eq_fintype_card, hX]
-  have hψ2 : derivedSeries (Equiv.Perm {q : X // q ≠ a ∧ q ≠ b}) 2 = ⊥ :=
+  have hψ2 : Subgroup.derivedSeries (Equiv.Perm {q : X // q ≠ a ∧ q ≠ b}) 2 = ⊥ :=
     perm3_derivedSeries_two hcard
   refine ⟨?_, fun P hPn hPp => ?_⟩
   ·
     intro x hx
     apply MonoidHom.mem_ker.2
     apply hker x
-    have hle : (derivedSeries M 2).map ψ ≤
-        derivedSeries (Equiv.Perm {q : X // q ≠ a ∧ q ≠ b}) 2 :=
-      map_derivedSeries_le_derivedSeries (f := ψ) 2
+    have hle : (Subgroup.derivedSeries M 2).map ψ ≤
+        Subgroup.derivedSeries (Equiv.Perm {q : X // q ≠ a ∧ q ≠ b}) 2 :=
+      Subgroup.map_derivedSeries_le_derivedSeries (f := ψ) 2
     rw [hψ2] at hle
     exact Subgroup.mem_bot.1 (hle (Subgroup.mem_map_of_mem ψ hx))
   ·

@@ -16,7 +16,7 @@ theorem perfectResidual_normal (M : Type*) [Group M] : (perfectResidual M).Norma
   refine ⟨fun x hx g => ?_⟩
   unfold perfectResidual at hx ⊢
   rw [Subgroup.mem_iInf] at hx ⊢
-  exact fun n => (derivedSeries_normal M n).conj_mem x (hx n) g
+  exact fun n => (Subgroup.derivedSeries_normal M n).conj_mem x (hx n) g
 
 omit [Finite G] in
 theorem inSubgroup_perfectResidual_le' (M : Subgroup G) : inSubgroup perfectResidual M ≤ M := by

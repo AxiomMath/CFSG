@@ -1690,7 +1690,7 @@ theorem linearIndependent_coroots_or_eq_of_A2
     rw [LinearMap.sub_apply, h10, hα 0, sub_self]
   have happ : ∀ v, ggLin (p := 3) ι (r 0 * r 1) v = v + (α 1 - α 0) v • h 0 := by
     intro v
-    rw [map_mul, LinearEquiv.mul_apply, hform 1 v, hform 0, hc, map_sub, map_smul,
+    rw [map_mul, mul_apply_eq_comp, hform 1 v, hform 0, hc, map_sub, map_smul,
       hα 0, smul_eq_mul, LinearMap.sub_apply]
     module
   have hmemprod : r 0 * r 1 ∈ ggInduced ⊤ Bs :=

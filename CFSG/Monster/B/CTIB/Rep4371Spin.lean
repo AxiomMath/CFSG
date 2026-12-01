@@ -296,13 +296,13 @@ theorem blkM_mul (h h' : Shat)
       (rhoV h' v : SpaceB) ∈ Tplus isShortCoord_rStar) :
     blkM (h * h') = blkM h * blkM h' := by
   ext s t
-  rw [Matrix.mul_apply, blkM, map_mul, LinearEquiv.mul_apply,
+  rw [Matrix.mul_apply, blkM, map_mul, mul_apply_eq_comp,
     repr_rhoV_blk h (hh' _ (Rbasis_tIdx_mem t))]
   rfl
 
 theorem blkM_one : blkM 1 = 1 := by
   ext s t
-  rw [blkM, map_one, LinearEquiv.coe_one, id_eq, Module.Basis.repr_self, Finsupp.single_apply,
+  rw [blkM, map_one, FunLike.coe_one_eq_id, id_eq, Module.Basis.repr_self, Finsupp.single_apply,
     Matrix.one_apply]
   by_cases h : t = s
   · rw [ite_eq_left (congrArg tIdx h), ite_eq_left h.symm]

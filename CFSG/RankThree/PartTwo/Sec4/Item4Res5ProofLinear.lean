@@ -25,7 +25,7 @@ theorem pow_apply_of_apply_eq_smul {f : Module.End K V} {v : V} {c : K} (h : f v
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ, Module.End.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 variable [IsAlgClosed K] [FiniteDimensional K V]
 
@@ -60,7 +60,7 @@ theorem card_le_pow_finrank {n : ℕ} (hn0 : 0 < n) (hnK : (n : K) ≠ 0) {A : T
     have h1 : f (a ^ n) v = (χ.1 a) ^ n • v := by
       rw [map_pow]
       exact pow_apply_of_apply_eq_smul (heig χ.1 v hv a) n
-    rw [hA, map_one, Module.End.one_apply] at h1
+    rw [hA, map_one, one_apply_eq_self] at h1
     have h2 : ((χ.1 a) ^ n - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv0)
   let Φ : A → ({ χ // piece χ ≠ ⊥ } → nthRootsFinset n (1 : K)) :=
@@ -188,19 +188,19 @@ theorem eq_one_of_weights (h3 : (3 : K) ≠ 0) (hV : Module.finrank K V ≤ 4)
     rintro ⟨m, n⟩ ⟨v, hv0, hAv, hBv⟩
     refine ⟨F v, fun h => hv0 (hF (by rw [h, map_zero])), ?_, ?_⟩
     · show A (F v) = pw ω n • F v
-      rw [← Module.End.mul_apply, hAF, Module.End.mul_apply, hBv, map_smul]
+      rw [← mul_apply_eq_comp, hAF, mul_apply_eq_comp, hBv, map_smul]
     · show B (F v) = pw ω (2 * m) • F v
-      rw [← Module.End.mul_apply, hBF, Module.End.mul_apply, pow_apply_of_apply_eq_smul hAv,
+      rw [← mul_apply_eq_comp, hBF, mul_apply_eq_comp, pow_apply_of_apply_eq_smul hAv,
         map_smul, two_mul, pw_add hω, sq]
   have hPJ : ∀ w, Pe w → Pe (actJ w) := by
     rintro ⟨m, n⟩ ⟨v, hv0, hAv, hBv⟩
     refine ⟨J v, fun h => hv0 (hJ (by rw [h, map_zero])), ?_, ?_⟩
     · show A (J v) = pw ω (2 * m + n) • J v
-      rw [← Module.End.mul_apply, hAJ, Module.End.mul_apply, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, hAJ, mul_apply_eq_comp, mul_apply_eq_comp,
         pow_apply_of_apply_eq_smul hAv, map_smul, hBv, smul_smul, map_smul, two_mul, pw_add hω,
         pw_add hω, sq, mul_comm]
     · show B (J v) = pw ω (m + n) • J v
-      rw [← Module.End.mul_apply, hBJ, Module.End.mul_apply, Module.End.mul_apply, hBv,
+      rw [← mul_apply_eq_comp, hBJ, mul_apply_eq_comp, mul_apply_eq_comp, hBv,
         map_smul, hAv, smul_smul, map_smul, pw_add hω, mul_comm]
   by_contra hA1
   have hss : A.IsSemisimple := isSemisimple_of_pow_eq_one (n := 3) (by exact_mod_cast h3) hA3
@@ -218,12 +218,12 @@ theorem eq_one_of_weights (h3 : (3 : K) ≠ 0) (hV : Module.finrank K V ≤ 4)
     apply LinearMap.ext
     intro v
     have := Module.End.mem_eigenspace_iff.mp (hle Submodule.mem_top (x := v))
-    rw [this, one_smul, Module.End.one_apply]
+    rw [this, one_smul, one_apply_eq_self]
   obtain ⟨μ, hμ1, hμ⟩ := hex
   have hBμ : ∀ x ∈ A.eigenspace μ, B x ∈ A.eigenspace μ := by
     intro x hx
     rw [Module.End.mem_eigenspace_iff] at hx ⊢
-    rw [← Module.End.mul_apply, hAB, Module.End.mul_apply, hx, map_smul]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp, hx, map_smul]
   have : Nontrivial (A.eigenspace μ) := Submodule.nontrivial_iff_ne_bot.mpr hμ
   obtain ⟨β, hβ⟩ := Module.End.exists_eigenvalue (B.restrict hBμ)
   obtain ⟨w, hw⟩ := hβ.exists_hasEigenvector
@@ -235,12 +235,12 @@ theorem eq_one_of_weights (h3 : (3 : K) ≠ 0) (hV : Module.finrank K V ≤ 4)
     simpa [LinearMap.restrict_apply] using h'
   have hμ3 : μ ^ 3 = 1 := by
     have h := pow_apply_of_apply_eq_smul hAw 3
-    rw [hA3, Module.End.one_apply] at h
+    rw [hA3, one_apply_eq_self] at h
     have h2 : (μ ^ 3 - 1) • (w : V) = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hw0)
   have hβ3 : β ^ 3 = 1 := by
     have h := pow_apply_of_apply_eq_smul hBw 3
-    rw [hB3, Module.End.one_apply] at h
+    rw [hB3, one_apply_eq_self] at h
     have h2 : (β ^ 3 - 1) • (w : V) = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hw0)
   obtain ⟨m, rfl⟩ := exists_pw_eq hω hμ3
@@ -376,7 +376,7 @@ theorem exists_eq_smul_of_commute_of_anticommute (h2 : (2 : K) ≠ 0)
     rw [zero_smul] at hXv
     exact hv0 (hX (by rw [hXv, map_zero]))
   have hXYv : X (Y v) = (-l) • Y v := by
-    rw [← Module.End.mul_apply, hXY, LinearMap.neg_apply, Module.End.mul_apply, hXv, map_smul,
+    rw [← mul_apply_eq_comp, hXY, LinearMap.neg_apply, mul_apply_eq_comp, hXv, map_smul,
       neg_smul]
   have hYv0 : Y v ≠ 0 := fun h => hv0 (hY (by rw [h, map_zero]))
   have hli : LinearIndependent K ![v, Y v] := by
@@ -413,7 +413,7 @@ theorem exists_eq_smul_of_commute_of_anticommute (h2 : (2 : K) ≠ 0)
     set c := b.repr (U v) 1
     refine ⟨a, ?_⟩
     have hXU : X (U v) = l • U v := by
-      rw [← Module.End.mul_apply, ← hUX, Module.End.mul_apply, hXv, map_smul]
+      rw [← mul_apply_eq_comp, ← hUX, mul_apply_eq_comp, hXv, map_smul]
     rw [← hsum, map_add, map_smul, map_smul, hXv, hXYv, smul_add, smul_smul, smul_smul,
       smul_smul, smul_smul] at hXU
     have h3 : ((a * l) - (l * a)) • v + ((c * -l) - (l * c)) • Y v = 0 := by
@@ -429,7 +429,7 @@ theorem exists_eq_smul_of_commute_of_anticommute (h2 : (2 : K) ≠ 0)
   fin_cases i
   · simp [hb0, ha]
   · show U (b 1) = (a • (1 : Module.End K V)) (b 1)
-    rw [hb1, ← Module.End.mul_apply, hUY, Module.End.mul_apply, ha, map_smul]
+    rw [hb1, ← mul_apply_eq_comp, hUY, mul_apply_eq_comp, ha, map_smul]
     simp
 
 end GLTwo

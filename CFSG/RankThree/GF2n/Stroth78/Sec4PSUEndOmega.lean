@@ -54,7 +54,7 @@ private theorem sup_zpowers_inf_centralizer_eq_bot {Y : Type} [Group Y] {X : Sub
     refine Subgroup.mem_inf.mpr ⟨?_, Subgroup.mul_mem _ hcC hcC⟩
     have h : x * y * (x * y) = x * (y * x * y⁻¹) * (y * y) := by group
     rw [h, hyy, mul_one]
-    exact X.mul_mem hx (Subgroup.Normal.conj_mem inferInstance x hx y)
+    exact X.mul_mem hx (Subgroup.Normal.conj_mem x hx y)
   rw [inf_centralizer_eq_bot hZ, Subgroup.mem_bot] at hcc
   rw [← hρC] at hcC
   have hc3 : (x * y) ^ 3 = 1 :=

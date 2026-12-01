@@ -39,7 +39,7 @@ theorem isometry_unique (hr : 3 ≤ r) (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 
     intro v
     have h1 := hf' (f'⁻¹ (f v))
     have h2 : f' (f'⁻¹ (f v)) = f v := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     rw [h2, hf] at h1
     exact h1.symm
@@ -78,7 +78,7 @@ theorem smulEquiv_conj (g x : V ≃ₗ[K] V) {a : K} (ha : a ≠ 0) :
   refine LinearEquiv.ext fun v => ?_
   have h1 : ((smulEquiv g ha)⁻¹ : V ≃ₗ[K] V) v = g.symm (a⁻¹ • v) := rfl
   have h2 : ((g⁻¹ : V ≃ₗ[K] V)) v = g.symm v := rfl
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
     h1, h2, smulEquiv_apply, map_smul, map_smul, map_smul, smul_smul, mul_inv_cancel₀ ha, one_smul]
 
 omit [Finite K] [CharP K 2] in

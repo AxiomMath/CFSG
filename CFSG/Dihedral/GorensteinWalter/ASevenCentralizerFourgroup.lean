@@ -20,7 +20,7 @@ theorem a7V_le_t_centralizer :
   intro v hv
   change v = 1 ∨ v = a7t ∨ v = a7u ∨ v = a7t * a7u at hv
   rcases hv with rfl | rfl | rfl | rfl <;>
-    rw [Subgroup.mem_centralizer_singleton_iff] <;> decide
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] <;> decide
 
 theorem a7V_normalized_by_t_centralizer :
     Subgroup.centralizer ({a7t} : Set ASevenCertificateGroup) ≤

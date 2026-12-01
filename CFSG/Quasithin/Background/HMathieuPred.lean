@@ -146,7 +146,7 @@ theorem MaskCoords.rkIdx_le_one_of_pow_le (c : MaskCoords V n) {U : Subgroup V} 
     rw [h1, List.filter_true, List.length_range]
   have hrkV : rk V = n := by
     unfold rk
-    rw [hVc, padicValNat.prime_pow]
+    rw [hVc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkU : n - 1 ≤ rk U := by
     rw [card_eq_two_pow hV U] at h
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h

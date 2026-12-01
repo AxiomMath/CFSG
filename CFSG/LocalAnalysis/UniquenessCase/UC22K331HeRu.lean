@@ -28,7 +28,7 @@ theorem k331_heRu
     have e' : L ≃* Carrier s := e.trans b.symm
     refine k331At_of_overgroups hs fun T Y hT hTY hY => ?_
     rcases hi with rfl | rfl
-    · rcases he_overgroups ⟨e'⟩ hT hTY with h | ⟨m, hm, hord, -, -⟩
+    · rcases he_overgroups inferInstance ⟨e'⟩ hT hTY with h | ⟨m, hm, hord, -, -⟩
       · exact absurd h hY
       · rw [hord]
         simp only [heMems, List.mem_cons, List.not_mem_nil, or_false] at hm

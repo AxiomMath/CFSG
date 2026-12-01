@@ -12,6 +12,8 @@ open CFSG.Quasithin CFSG.Quasithin.G11 Polynomial CFSG.QuasithinUnique.Setup.X1
 
 namespace Case1M24Form
 
+instance Case1M24Form_fact_prime_twentythree : Fact (Nat.Prime 23) := ⟨by norm_num⟩
+
 noncomputable def p1 : (ZMod 2)[X] := X^11 + X^9 + X^7 + X^6 + X^5 + X + 1
 
 noncomputable def p2 : (ZMod 2)[X] := X^11 + X^10 + X^6 + X^5 + X^4 + X^2 + 1
@@ -55,7 +57,7 @@ theorem toEnd_pow (g : GLV V) (n : ℕ) (x : V) : (toEnd g ^ n) x = (g ^ n : GLV
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, pow_succ]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ]
     rfl
 
 omit [Finite V] in
@@ -64,7 +66,7 @@ theorem toEnd_pow_eq_one {g : GLV V} {n : ℕ} (h : g ^ n = 1) : toEnd g ^ n = 1
   rw [toEnd_pow, h]
   rfl
 
-theorem eq_top_of_invariant [Fact (Nat.Prime 23)] (hd : Module.finrank (ZMod 2) V = 11)
+theorem eq_top_of_invariant (hd : Module.finrank (ZMod 2) V = 11)
     {g : GLV V} (hg : orderOf g = 23) (W : Submodule (ZMod 2) V)
     (hW : ∀ w ∈ W, toEnd g w ∈ W) (hne : ∃ w ∈ W, toEnd g w ≠ w) : W = ⊤ := by
   classical
@@ -103,7 +105,7 @@ theorem eq_top_of_invariant [Fact (Nat.Prime 23)] (hd : Module.finrank (ZMod 2) 
     have := Submodule.finrank_le W
     omega
 
-theorem false_of_invariant_form [Fact (Nat.Prime 23)] (hd : Module.finrank (ZMod 2) V = 11)
+theorem false_of_invariant_form (hd : Module.finrank (ZMod 2) V = 11)
     {g : GLV V} (hg : orderOf g = 23) (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2)
     (hB : ∀ y, (∀ x, B x y = 0) → y = 0) (hinv : ∀ x y, B (g x) (g y) = B x y) : False := by
   classical
@@ -175,7 +177,7 @@ theorem false_of_invariant_form [Fact (Nat.Prime 23)] (hd : Module.finrank (ZMod
     have h0 : ((T - 1) * aeval T p1 * aeval T p2) v = ((T - 1) * aeval T p1 * aeval T p2) 0 := by
       rw [hprod]; simp
     have h0' : (T - 1) (aeval T p1 (aeval T p2 v)) = (T - 1) (aeval T p1 (aeval T p2 0)) := by
-      simpa only [Module.End.mul_apply] using h0
+      simpa only [mul_apply_eq_comp] using h0
     exact hv (((hN.comp i1).comp i2) (by simpa using h0'))
   have hBk : ∀ k x y, B ((T ^ k) x) ((T ^ k) y) = B x y := by
     intro k
@@ -183,18 +185,18 @@ theorem false_of_invariant_form [Fact (Nat.Prime 23)] (hd : Module.finrank (ZMod
     | zero => intros; simp
     | succ k ih =>
       intro x y
-      rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
       exact hinv x y
   have hadj : ∀ k j, k + j = 23 → ∀ x y, B ((T ^ k) x) y = B x ((T ^ j) y) := by
     intro k j hkj x y
     have hy : (T ^ k) ((T ^ j) y) = y := by
-      rw [← Module.End.mul_apply, ← pow_add, hkj, hT23]; rfl
+      rw [← mul_apply_eq_comp, ← pow_add, hkj, hT23]; rfl
     calc B ((T ^ k) x) y = B ((T ^ k) x) ((T ^ k) ((T ^ j) y)) := by rw [hy]
       _ = B x ((T ^ j) y) := hBk k x _
   have hadj1 : ∀ x y, B (aeval T p1 x) y = B x (aeval T q1 y) := by
     intro x y
     simp only [p1, q1, map_add, map_pow, aeval_X, map_one, LinearMap.add_apply,
-      Module.End.one_apply, map_add]
+      one_apply_eq_self, map_add]
     have h1 : B (T x) y = B x ((T ^ 22) y) := by
       simpa using hadj 1 22 (by norm_num) x y
     rw [hadj 11 12 (by norm_num), hadj 9 14 (by norm_num), hadj 7 16 (by norm_num),
@@ -202,7 +204,7 @@ theorem false_of_invariant_form [Fact (Nat.Prime 23)] (hd : Module.finrank (ZMod
   have hadj2 : ∀ x y, B (aeval T p2 x) y = B x (aeval T q2 y) := by
     intro x y
     simp only [p2, q2, map_add, map_pow, aeval_X, map_one, LinearMap.add_apply,
-      Module.End.one_apply, map_add]
+      one_apply_eq_self, map_add]
     rw [hadj 11 12 (by norm_num), hadj 10 13 (by norm_num), hadj 6 17 (by norm_num),
       hadj 5 18 (by norm_num), hadj 4 19 (by norm_num), hadj 2 21 (by norm_num)]
   have hP2of1 : aeval T p1 = 0 → aeval T p2 = 0 := by

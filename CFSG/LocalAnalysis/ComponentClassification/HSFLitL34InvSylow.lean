@@ -110,7 +110,7 @@ theorem not_isCyclic_of_perfect [Finite G] {K P : Subgroup G} (hperf : ⁅K, K�
     apply map_injective K.subtype_injective
     rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, range_subtype,
       hperf]
-  have hker := Abelianization.commutator_subset_ker
+  have hker := Group.Abelianization.commutator_le_ker
     (Equiv.Perm.sign.comp (MulAction.toPermHom ↥K ↥K))
   rw [hcomm] at hker
   have h1 : g ∈ (Equiv.Perm.sign.comp (MulAction.toPermHom ↥K ↥K)).ker := hker (mem_top g)

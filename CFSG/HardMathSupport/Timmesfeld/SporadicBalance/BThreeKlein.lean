@@ -194,6 +194,7 @@ theorem orderOf_dvd_card_centralizer_map (φ : CFSG.Sporadic.Fi23.J →* B)
     {x y : CFSG.Sporadic.Fi23.J} (hxy : y * x = x * y) :
     orderOf (φ y) ∣ Nat.card (Subgroup.centralizer ({φ x} : Set B)) := by
   refine orderOf_dvd_card_of_mem (Subgroup.mem_centralizer_singleton_iff.2 ?_)
+  show φ y * φ x = φ x * φ y
   rw [← map_mul, ← map_mul, hxy]
 
 end Fi23

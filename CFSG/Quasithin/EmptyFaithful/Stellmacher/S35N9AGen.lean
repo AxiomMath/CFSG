@@ -45,7 +45,8 @@ theorem card_sylow_two (Q : Sylow 2 (Perm (Fin 5))) : Nat.card Q = 8 := by
   rw [Sylow.card_eq_multiplicity, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
   have h : Nat.factorial 5 = 120 := by decide
   rw [h, Nat.factorization_def _ Nat.prime_two]
-  have h3 : padicValNat 2 120 = 3 := by decide +kernel
+  have h3 : multiplicity (2 : ℕ) 120 = 3 := by
+    rw [multiplicity_eq_of_dvd_of_not_dvd (k := 3) (by norm_num) (by norm_num)]
   rw [h3]
   norm_num
 

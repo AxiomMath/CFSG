@@ -27,7 +27,7 @@ theorem qtwoDB37_dSign_comm {m : ℕ} (x y : Fin m) : dSign m x y = dSign m y x 
 theorem qtwoDB37_dSign_double {m : ℕ} (a b : Fin m) :
     dSign m a b * dSign m a b = 1 := by
   refine (dBasis m).ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
+  rw [mul_apply_eq_comp, dSign_apply, map_smul, dSign_apply, smul_smul]
   by_cases hk : k = a ∨ k = b <;> simp [hk]
 
 private lemma qtwoDB37_scalar_mul {m : ℕ} {a i j k : Fin m} (hia : i ≠ a) (hja : j ≠ a)
@@ -54,7 +54,7 @@ private lemma qtwoDB37_scalar_mul {m : ℕ} {a i j k : Fin m} (hia : i ≠ a) (h
 private theorem qtwoDB37_dSign_mul {m : ℕ} {a i j : Fin m} (hia : i ≠ a) (hja : j ≠ a)
     (hij : i ≠ j) : dSign m i j = dSign m a i * dSign m a j := by
   refine (dBasis m).ext' fun k => ?_
-  rw [LinearEquiv.mul_apply, dSign_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
+  rw [mul_apply_eq_comp, dSign_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
   congr 1
   exact (qtwoDB37_scalar_mul hia hja hij).symm
 
@@ -82,7 +82,7 @@ private lemma qtwoDB37_scalar_ab {m : ℕ} {a b k i : Fin m} (hab : a ≠ b) (hk
 private theorem qtwoDB37_dSign_ab {m : ℕ} {a b k : Fin m} (hab : a ≠ b) (hka : k ≠ a)
     (hkb : k ≠ b) : dSign m a b = dSign m a k * dSign m b k := by
   refine (dBasis m).ext' fun i => ?_
-  rw [LinearEquiv.mul_apply, dSign_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
+  rw [mul_apply_eq_comp, dSign_apply, dSign_apply, map_smul, dSign_apply, smul_smul]
   congr 1
   exact (qtwoDB37_scalar_ab hab hka hkb).symm
 
@@ -200,7 +200,7 @@ theorem ggQTwoDUnit_dEven_fix_mem {m : ℕ} (hm : 4 ≤ m) {a b c : Fin m} (hab 
         have hu' : ∀ t, (dSign m i j * u) (dBasis m t) =
             (if t ∈ (T.erase i).erase j then (-1 : ZMod 3) else 1) • dBasis m t := by
           intro t
-          rw [LinearEquiv.mul_apply, hu t, map_smul, dSign_apply, smul_smul]
+          rw [mul_apply_eq_comp, hu t, map_smul, dSign_apply, smul_smul]
           congr 1
           exact qtwoDB37_scalar_pair hiT hjE
         have hmem' : dSign m i j * u ∈ H :=
@@ -217,7 +217,7 @@ theorem ggQTwoDUnit_dEven_fix_mem {m : ℕ} (hm : 4 ≤ m) {a b c : Fin m} (hab 
   have hu : ∀ t, u (dBasis m t) = (if t ∈ T then (-1 : ZMod 3) else 1) • dBasis m t := by
     intro t
     show (w * (dPerm m σ)⁻¹) (dBasis m t) = _
-    rw [LinearEquiv.mul_apply, qtwoDB37_dPerm_inv_apply, hact (σ.symm t)]
+    rw [mul_apply_eq_comp, qtwoDB37_dPerm_inv_apply, hact (σ.symm t)]
     simp only [Equiv.apply_symm_apply]
   have huH : u ∈ H := hind T hcT hTeven u hu
   have hw_eq : w = u * dPerm m σ := by

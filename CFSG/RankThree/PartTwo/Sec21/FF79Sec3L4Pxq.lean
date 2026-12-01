@@ -144,6 +144,8 @@ theorem ap_pxq (β : MulAut H) (hβ : β ^ 3 = 1) (K : Subgroup H)
         = (g : H) * (((g : H)⁻¹ * y * (g : H)) * (c : H)) * (g : H)⁻¹ := by group
       _ = (g : H) * ((c : H) * ((g : H)⁻¹ * y * (g : H))) * (g : H)⁻¹ := by rw [h1]
       _ = _ := by group
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup K := e.isSimpleGroup
   have hk1C : k1 ∈ Cs := by
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_iff]

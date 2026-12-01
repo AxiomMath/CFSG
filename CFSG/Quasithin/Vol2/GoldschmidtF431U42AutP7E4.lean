@@ -27,6 +27,7 @@ theorem Bl_th : (∀ l ∈ Bl1, l ≠ idL → l ∈ Th2) ∧ (∀ l ∈ Bl2, l �
     (∀ l ∈ Th2, l ∈ Bl1 ∨ l ∈ Bl2) ∧ (∀ l ∈ Bl1, l ∈ Bl2 → l = idL) := by
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem E4_pair : ∀ a ∈ Th2, ∀ b ∈ Th2, a ≠ b → comp a b ∈ Th2 →
     (a ∈ Bl1 ∧ b ∈ Bl1) ∨ (a ∈ Bl2 ∧ b ∈ Bl2) := by
   decide +kernel

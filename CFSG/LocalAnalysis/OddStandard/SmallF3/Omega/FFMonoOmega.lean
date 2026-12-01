@@ -89,6 +89,7 @@ theorem ffMono_detSpinor_signChange_single (hQ : Q.Nondegenerate) (fr : NFrame Q
   have hunit : unitOfInvertible (Q (fr.b i)) = 1 :=
     Units.ext (by rw [val_unitOfInvertible, fr.norm i]; rfl)
   rw [hunit, map_one]
+  rfl
 
 theorem ffMono_detSpinor_signChange (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
     (K : Finset (Fin 6)) :
@@ -176,7 +177,8 @@ theorem ffMono_detSpinor_swap (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1) {
   rw [ffMono_swap_eq_reflection fr hij, detSpinorNorm_reflectionOrthogonal]
   have hunit : unitOfInvertible (Q (fr.b i - fr.b j)) = (-1 : (ZMod 3)ˣ) :=
     Units.ext (by rw [val_unitOfInvertible, ffMono_Q_sub fr hij]; rfl)
-  rw [hunit, squareClassHom_apply]
+  rw [hunit, squareClassHom_apply, TauCeti.squareClass_def]
+  rfl
 
 private theorem ffMono_prod_mul_self
     (a : (ZMod 3)ˣ × Multiplicative (SquareClassGroup (ZMod 3))) : a * a = 1 := by

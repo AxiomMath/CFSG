@@ -54,7 +54,7 @@ private theorem ggK1Rk_primaryComponent_ne_bot {K V : Type} [Field K] [AddCommGr
     ext v
     apply hinj
     have := congrArg (fun f : Module.End K V => f v) h0
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hdvdg : minpoly K x ∣ g := minpoly.dvd K x hg0
   have hgne : g ≠ 0 := by
     intro hg'

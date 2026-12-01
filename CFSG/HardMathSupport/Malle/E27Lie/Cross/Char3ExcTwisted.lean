@@ -114,7 +114,7 @@ theorem rank_le_card_range_layerHom {q : ℕ} (hq0 : 0 < q) (hσs : Function.Sur
         rw [← h2]; exact Nat.mul_le_mul_left _ hker
     _ = q ^ (rootsGe t 2).ncard * Nat.card (layerHom t σ 1 hh).range := mul_comm _ _
 
-theorem layerSub_one_card [Fact (Nat.Prime 3)] [CharP F 3] (σ' : F ≃+* F) :
+theorem layerSub_one_card [CharP F 3] (σ' : F ≃+* F) :
     Nat.card (layerSub t σ'.toRingHom 1) =
       3 ^ (Nat.card ↥(graphFixedRootGroup t F σ'.toRingHom)).factorization 3 := by
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem t.tag).length

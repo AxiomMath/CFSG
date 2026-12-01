@@ -80,7 +80,7 @@ theorem index_three_two_subgroup_solvable {P : Type*} [Group P] [Finite P] (Q : 
     rw [hφ, ← Subgroup.normalCore_eq_ker]
     exact Subgroup.normalCore_le Q
   have hK2 : IsPGroup 2 φ.ker := hQ.to_le hker
-  have : Group.IsSolvable φ.ker := @IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
+  have : Group.IsSolvable φ.ker := @Group.IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
   have hcardQ : Nat.card (P ⧸ Q) = 3 := by rw [← Subgroup.index_eq_card, hidx]
   have hperm : Nat.card (Equiv.Perm (P ⧸ Q)) = 2 ^ 1 * 3 ^ 1 := by
     rw [Nat.card_perm, hcardQ]

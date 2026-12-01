@@ -149,10 +149,9 @@ theorem rankLeTwo_cent_l2 {Y : Type} [Group Y] {T : Subgroup Y} (hF : SmallL2 �
       e ⟨(x : Y), (Subgroup.mem_inf.mp x.2).1⟩ ∈
         Subgroup.centralizer ({e ⟨t, htT⟩} : Set (PSL2 K)) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp x.2).2
+    have hx : Commute (⟨(x : Y), (Subgroup.mem_inf.mp x.2).1⟩ : ↥T) ⟨t, htT⟩ :=
+      Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp x.2).2)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hx.map e)
   let ι : ↥(T ⊓ Subgroup.centralizer ({t} : Set Y)) →*
       ↥(Subgroup.centralizer ({e ⟨t, htT⟩} : Set (PSL2 K))) :=
     { toFun := fun x => ⟨e ⟨(x : Y), (Subgroup.mem_inf.mp x.2).1⟩, hmem x⟩

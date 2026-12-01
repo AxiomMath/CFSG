@@ -40,11 +40,11 @@ theorem eq_one_of_mul_eq_smul_mul {I : Finset (Fin n)} (hI : n < 2 * Iᶜ.card)
   have hi' : i ∉ I := Finset.mem_compl.1 hi
   have hj' : j ∉ I := Finset.mem_compl.1 hj
   have hxA : (x * A) i j = A i j := by
-    rw [mul_apply, Finset.sum_eq_single i (fun k _ hki => by
+    rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by
       rw [hx i k (Or.inl hi'), one_apply_ne (Ne.symm hki), zero_mul]) (by simp),
       hx i i (Or.inl hi'), one_apply_eq, one_mul]
   have hAx : (A * x) i j = A i j := by
-    rw [mul_apply, Finset.sum_eq_single j (fun k _ hkj => by
+    rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by
       rw [hx k j (Or.inr hj'), one_apply_ne hkj, mul_zero]) (by simp),
       hx j j (Or.inr hj'), one_apply_eq, mul_one]
   have h1 := congrFun (congrFun h i) j
@@ -141,8 +141,12 @@ theorem commutator_mem_unitaryBlock_compl {a b : Fin n} (hab : a ≠ b) {y : uni
   refine LinearPilot.commutator_agrees_one_of_mem_centralizer hab (x := toSL h n y)
     ((mem_unitaryBlock_iff_toSL h).1 hy)
     (fun h' => hyy (toSL_injective h (by rw [map_mul, h', map_one]))) ?_ ?_
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hA]
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hB]
+  · rw [Subgroup.mem_centralizer_singleton_iff]
+    change toSL h n A * toSL h n y = toSL h n y * toSL h n A
+    rw [← map_mul, ← map_mul, hA]
+  · rw [Subgroup.mem_centralizer_singleton_iff]
+    change toSL h n B * toSL h n y = toSL h n y * toSL h n B
+    rw [← map_mul, ← map_mul, hB]
 
 theorem exists_lift_of_le_rootSU2 {a b : Fin n} {X : Subgroup (unitaryPSU h n)}
     (hX : X ≤ rootSU2 h a b) (hXo : Odd (Nat.card X)) (hX1 : X ≠ ⊥) :

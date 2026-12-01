@@ -17,7 +17,7 @@ theorem isInvariant_of_gens (σ : S6 →* (W ≃ₗ[ZMod 2] W)) {U : Submodule (
     (h : ∀ b, ∀ u ∈ U, σ (gen b) u ∈ U) : Offender.IsInvariant σ ⊤ U := by
   let T : Subgroup S6 :=
     { carrier := {g | ∀ u ∈ U, σ g u ∈ U}
-      mul_mem' := fun {a b} ha hb u hu => by rw [map_mul, LinearEquiv.mul_apply]; exact ha _ (hb u hu)
+      mul_mem' := fun {a b} ha hb u hu => by rw [map_mul, mul_apply_eq_comp]; exact ha _ (hb u hu)
       one_mem' := fun u hu => by simpa using hu
       inv_mem' := fun {a} ha u hu => by
         let f : U → U := fun u => ⟨σ a u, ha u u.2⟩

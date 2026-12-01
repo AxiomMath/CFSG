@@ -161,9 +161,9 @@ theorem chief_rep_exists {G : Type} [Group G] [Finite G] {T X K U V X₁ W₀ W�
     have hconj : ((l⁻¹ * l' * l : Λ) : G) ∈ pCoreOf 2 X := by
       have h3 := (Subgroup.mem_normalizer_iff.mp (hΛO (inv_mem l.2)) (l' : G)).mp hl'
       simpa [mul_assoc] using h3
-    calc τ l' (τ l w) = τ (l' * l) w := by rw [map_mul, LinearEquiv.mul_apply]
+    calc τ l' (τ l w) = τ (l' * l) w := by rw [map_mul, mul_apply_eq_comp]
       _ = τ (l * (l⁻¹ * l' * l)) w := by rw [show l * (l⁻¹ * l' * l) = l' * l by group]
-      _ = τ l (τ (l⁻¹ * l' * l) w) := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = τ l (τ (l⁻¹ * l' * l) w) := by rw [map_mul, mul_apply_eq_comp]
       _ = τ l w := by rw [hw _ hconj]
   have hCtop : C = ⊤ := by
     rcases hirr C hCinv with hC | hC
@@ -300,6 +300,6 @@ theorem mQuot_eq_finrank_range {G : Type} [Group G] [Finite G] {T X K U V X₁ W
   have hcardR : Nat.card R = 2 ^ Module.finrank (ZMod 2) R := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   unfold mQuot
-  rw [hrel, hcardR, padicValNat.prime_pow]
+  rw [hrel, hcardR, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.Quasithin.H13.L827X.LBModule

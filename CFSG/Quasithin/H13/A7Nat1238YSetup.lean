@@ -85,6 +85,7 @@ theorem autOn_Kv_equiv
   set φ := autOnHom hKU with hφ
   have hP : CFSG.pCore 2 ↥K ≤ φ.ker := fun x hx =>
     (mem_ker_autOnHom hKU x).2 (hO2 (by rw [pCoreOf_eq_map_cfsgPCore]; exact ⟨x, hx, rfl⟩))
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := eQ.isSimpleGroup
   have hker : φ.ker = CFSG.pCore 2 ↥K := by
     refine le_antisymm ?_ hP

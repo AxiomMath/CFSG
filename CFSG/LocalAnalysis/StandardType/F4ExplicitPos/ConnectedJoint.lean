@@ -78,7 +78,7 @@ theorem bc_apply {A : Module.End R (RootModule τ R)} {B : Module.End S (RootMod
 theorem bc_mul {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (h' : BaseChange f A' B') :
     BaseChange f (A * A') (B * B') := fun b => by
-  rw [Module.End.mul_apply, bc_apply h, h' b, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, bc_apply h, h' b, mul_apply_eq_comp]
 
 theorem bc_sum {ι : Type*}
     (s : Finset ι) {A : ι → Module.End R (RootModule τ R)}

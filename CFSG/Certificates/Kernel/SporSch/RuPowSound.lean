@@ -75,7 +75,7 @@ theorem pow_chain {n w x c K : Nat} {Q : Nat → Nat} (h0 : unpack n w (Q 0) = i
   | zero =>
     intro _
     rw [Nat.mul_zero, h0]
-    all_goals rfl
+    rfl
   | succ q ih =>
     intro hq
     rw [Nat.mul_succ, Nat.add_comm]

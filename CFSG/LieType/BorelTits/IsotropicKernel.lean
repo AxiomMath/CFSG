@@ -147,12 +147,12 @@ theorem mem_flagKernel_isoCompletion [FiniteDimensional K V] {X : ℕ → Submod
     intro w w' hww'
     have := congrArg (fun z : isoCompletion F X m j => ρ g⁻¹ (z : V)) hww'
     simp only [f, LinearMap.restrict_apply] at this
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
     exact Subtype.ext this
   obtain ⟨w, hw⟩ := (LinearMap.injective_iff_surjective.mp hfinj) ⟨v, hv⟩
   have hw' : ρ g (w : V) = v := congrArg Subtype.val hw
-  rw [← hw', ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← hw', ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   exact w.2
 
 end CFSG.LieType.BorelTits

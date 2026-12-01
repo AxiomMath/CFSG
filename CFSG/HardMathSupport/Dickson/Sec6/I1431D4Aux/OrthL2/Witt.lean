@@ -33,7 +33,7 @@ theorem exists_mem_elementaryGroup_hypPair (hQ : (polarBilin Q).Nondegenerate)
     rw [polar_sub_right, P'.polar_ef, hpf₁, sub_self]
   refine ⟨eichler Q P'.e (P'.f - f₁) * g₁,
     mul_mem (eichler_mem_elementaryGroup Q _ _) hg₁, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg₁e]
+  · rw [mul_apply_eq_comp, hg₁e]
     exact eichler_apply_self _ _
   · have hpf₁' : polar Q f₁ P'.e = 1 := by rw [polar_comm]; exact hpf₁
     have hQ' : Q (P'.f - f₁) = - polar Q P'.f f₁ := by
@@ -43,7 +43,7 @@ theorem exists_mem_elementaryGroup_hypPair (hQ : (polarBilin Q).Nondegenerate)
     have h1 : polar Q f₁ (P'.f - f₁) + Q (P'.f - f₁) * 1 = 0 := by
       rw [polar_sub_right, hQ', polar_self_eq_zero hQf₁, polar_comm Q P'.f f₁]
       ring
-    rw [LinearEquiv.mul_apply, ← hf₁, eichler_apply P'.Q_e hw, hpf₁', h1]
+    rw [mul_apply_eq_comp, ← hf₁, eichler_apply P'.Q_e hw, hpf₁', h1]
     simp
 
 section Perp
@@ -90,9 +90,9 @@ theorem exists_extension {g' : T.perp ≃ₗ[K] T.perp}
     obtain ⟨ga, hga, hga1, hga2, hga3⟩ := ha
     obtain ⟨gb, hgb, hgb1, hgb2, hgb3⟩ := hb
     refine ⟨ga * gb, mul_mem hga hgb, fun v => ?_, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, hgb1, hga1]; rfl
-    · rw [LinearEquiv.mul_apply, hgb2, hga2]
-    · rw [LinearEquiv.mul_apply, hgb3, hga3]
+    · rw [mul_apply_eq_comp, hgb1, hga1]; rfl
+    · rw [mul_apply_eq_comp, hgb2, hga2]
+    · rw [mul_apply_eq_comp, hgb3, hga3]
   | inv a _ ha =>
     obtain ⟨ga, hga, hga1, hga2, hga3⟩ := ha
     refine ⟨ga⁻¹, inv_mem hga, fun v => ?_, ?_, ?_⟩
@@ -161,15 +161,15 @@ theorem exists_mem_elementaryGroup_two (hQ : (polarBilin Q).Nondegenerate)
   obtain ⟨g', hg', hg'e, hg'f⟩ := exists_mem_elementaryGroup_hypPair hQ' hR23' R₂' T₂'
   obtain ⟨g₂, hg₂, hg₂v, hg₂e, hg₂f⟩ := exists_extension T₁ hg'
   refine ⟨g₂ * g₁, mul_mem hg₂ hg₁, ?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg₁e, hg₂e]
-  · rw [LinearEquiv.mul_apply, hg₁f, hg₂f]
+  · rw [mul_apply_eq_comp, hg₁e, hg₂e]
+  · rw [mul_apply_eq_comp, hg₁f, hg₂f]
   · have h1 := hg₂v R₂'.e
     have h2 := congrArg Subtype.val hg'e
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact h1.trans h2
   · have h1 := hg₂v R₂'.f
     have h2 := congrArg Subtype.val hg'f
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact h1.trans h2
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2

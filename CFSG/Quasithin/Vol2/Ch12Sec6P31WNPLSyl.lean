@@ -56,7 +56,7 @@ theorem two_pow_eq_64_of_mul {k m : ℕ} (h : 2 ^ k * m = 20160) (hm : ¬ 2 ∣ 
         _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
     have h2 : 2 ^ k ≤ 20160 := Nat.le_of_dvd (by norm_num) ⟨m, h.symm⟩
     omega
-  interval_cases k <;> (try norm_num at h) <;> (try norm_num) <;> omega
+  interval_cases k <;> norm_num at h <;> norm_num <;> omega
 
 theorem card_map_sylow {G A : Type} [Group G] [Finite G] [Group A] [Finite A] {L T : Subgroup G}
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hT : CFSG.Open.quasithinIsSylowTwo T)

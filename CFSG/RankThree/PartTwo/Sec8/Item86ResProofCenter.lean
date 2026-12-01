@@ -125,9 +125,7 @@ theorem inf_centralizer_mul_pow_eq {L : Subgroup G} {c d : G} (hcL : ∀ y ∈ L
       exact mul_left_cancel h1
     · intro h
       exact hci.mul_left h
-  rw [show (y * (c ^ i * d ^ j) = c ^ i * d ^ j * y) ↔ Commute (c ^ i * d ^ j) y from
-    ⟨fun h => h.symm, fun h => h.eq.symm⟩, key, commute_pow_iff hd3 hj]
-  exact ⟨fun h => h.eq.symm, fun h => h.symm⟩
+  rw [Commute.symm_iff, key, commute_pow_iff hd3 hj, Commute.symm_iff]
 
 end Helpers
 

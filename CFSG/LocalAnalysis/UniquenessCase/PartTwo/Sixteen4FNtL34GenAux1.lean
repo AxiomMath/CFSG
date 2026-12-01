@@ -118,9 +118,7 @@ theorem w183_Bm_cube (ω : K) (hω : ω ^ 2 = ω + 1) : (w183_Bm ω) ^ 3 = 1 := 
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, pow_succ]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, pow_succ, CharTwo.add_self_eq_zero, add_comm, add_left_comm, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hP2 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -149,11 +147,7 @@ private theorem w183_hA1 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hA1s (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -164,11 +158,7 @@ private theorem w183_hA1s (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, add_mul, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hA3 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -189,9 +179,7 @@ private theorem w183_hA3c (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hE1 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -201,11 +189,7 @@ private theorem w183_hE1 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, mul_add, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hE2 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -216,11 +200,7 @@ private theorem w183_hE2 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, add_mul, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hE3 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -272,11 +252,7 @@ private theorem w183_hC1s (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, add_mul, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hD1 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -287,11 +263,7 @@ private theorem w183_hD1 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, add_mul, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hD1s (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -302,11 +274,7 @@ private theorem w183_hD1s (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, add_mul, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hF1 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -316,11 +284,7 @@ private theorem w183_hF1 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hF2 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -331,11 +295,7 @@ private theorem w183_hF2 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, add_mul, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hF3 (ω : K) (hω : ω ^ 2 = ω + 1) :
@@ -356,11 +316,7 @@ private theorem w183_hF4 (ω : K) (hω : ω ^ 2 = ω + 1) :
   ext i j
   fin_cases i <;> fin_cases j
   all_goals
-    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2]
-    try ring_nf
-    try simp only [hω]
-    try ring_nf
-    try simp
+    simp [Matrix.mul_apply, Fin.sum_univ_three, hω2, CharTwo.add_self_eq_zero, add_comm, add_left_comm, mul_add, one_mul, mul_one]
 
 omit [Finite K] in
 private theorem w183_hF5 (ω : K) (hω : ω ^ 2 = ω + 1) :

@@ -38,14 +38,14 @@ end Unique
 theorem units_mul_apply_eq_self {L M : Type*} [Field L] [AddCommGroup M] [Module L M]
     {A B : (Module.End L M)ˣ} {m : M} (hA : (A : Module.End L M) m = m)
     (hB : (B : Module.End L M) m = m) : ((A * B : (Module.End L M)ˣ) : Module.End L M) m = m := by
-  rw [Units.val_mul, Module.End.mul_apply, hB, hA]
+  rw [Units.val_mul, mul_apply_eq_comp, hB, hA]
 
 theorem units_inv_apply_eq_self {L M : Type*} [Field L] [AddCommGroup M] [Module L M]
     {A : (Module.End L M)ˣ} {m : M} (hA : (A : Module.End L M) m = m) :
     ((A⁻¹ : (Module.End L M)ˣ) : Module.End L M) m = m := by
   conv_lhs => rw [← hA]
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 section Product
 

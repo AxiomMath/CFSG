@@ -24,9 +24,8 @@ namespace RowV
 
 theorem mem_centralizer_map_iff {S T : Type} [Group S] [Group T] (φ : S ≃* T) {s x : S} :
     φ x ∈ Subgroup.centralizer ({φ s} : Set T) ↔ x ∈ Subgroup.centralizer ({s} : Set S) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← map_mul, ← map_mul]
-  exact φ.injective.eq_iff
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact ⟨Commute.of_map φ.injective, fun h => h.map φ⟩
 
 theorem CentQuasi.of_mulEquiv {S T : Type} [Group S] [Group T] (φ : S ≃* T) {s : S}
     {N₁ N₂ : ℕ} (h : CentQuasi (φ s) N₁ N₂) : CentQuasi s N₁ N₂ := by

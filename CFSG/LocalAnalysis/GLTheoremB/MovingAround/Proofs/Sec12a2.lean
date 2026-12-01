@@ -193,10 +193,12 @@ theorem le_derivedInf_of_perfect {J H : Subgroup G} (hJH : J ≤ H) (hJ : ⁅J, 
   refine le_iInf fun n => ?_
   induction n with
   | zero =>
-    rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    change J ≤ Subgroup.map H.subtype (Subgroup.derivedSeries ↥H 0)
+    rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     exact hJH
   | succ n ih =>
-    rw [derivedSeries_succ, Subgroup.map_commutator]
+    change J ≤ Subgroup.map H.subtype (Subgroup.derivedSeries ↥H (n + 1))
+    rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
     calc J = ⁅J, J⁆ := hJ.symm
       _ ≤ _ := Subgroup.commutator_mono ih ih
 

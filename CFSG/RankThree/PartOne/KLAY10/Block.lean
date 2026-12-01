@@ -52,7 +52,7 @@ theorem nonempty_m2Equiv : Nonempty (↥(M2 K) ≃* ↥(StatedSp 2 K)) := by
     (Pi.basisFun K (Fin 2 ⊕ Fin 2))
   have hmem : ∀ g : (stdSympSpace K 2).isom, M g.1 ∈ StatedSp 2 K := fun g => by
     rw [← CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.map_isometryGroup_eq_statedSp]
-    exact Subgroup.mem_map_of_mem _ (TauCeti.BilinForm.mem_isometryGroup_iff.2 g.2)
+    exact Subgroup.mem_map_of_mem _ (LinearMap.BilinForm.mem_isometryGroup_iff.2 g.2)
   let ψ₀ : (stdSympSpace K 2).isom →* StatedSp 2 K :=
     { toFun := fun g => ⟨M g.1, hmem g⟩
       map_one' := Subtype.ext (map_one M)
@@ -66,7 +66,7 @@ theorem nonempty_m2Equiv : Nonempty (↥(M2 K) ≃* ↥(StatedSp 2 K)) := by
     obtain ⟨g, hg, hgA⟩ := hA'
     refine ⟨⟨g, ?_⟩, Subtype.ext hgA⟩
     intro x y
-    exact TauCeti.BilinForm.mem_isometryGroup_iff.1 hg x y
+    exact LinearMap.BilinForm.mem_isometryGroup_iff.1 hg x y
   have hbij : Function.Bijective (ψ₀.comp e₁.toMonoidHom) :=
     ⟨hinj.comp e₁.injective, hsurj.comp e₁.surjective⟩
   exact ⟨MulEquiv.ofBijective _ hbij⟩
@@ -311,7 +311,7 @@ theorem wOf_mul (hz1 : z ≠ 1) (hzK : (z : Qext K) ∉ Set.range (algebraMap K 
     {h : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3)} (hg : g * bAut z = bAut z * g)
     (hh : h * bAut z = bAut z * h) : wOf (g * h) = wOf g * wOf h := by
   have h1 : (g * h) (e2v 1) = g (e2v (wOf h)) := by
-    rw [LinearEquiv.mul_apply, single_two_apply hz1 hzK hh 1, one_mul]
+    rw [mul_apply_eq_comp, single_two_apply hz1 hzK hh 1, one_mul]
   rw [wOf, h1, single_two_apply hz1 hzK hg, e2v_two_coord, mul_comm]
 
 end Comm

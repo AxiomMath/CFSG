@@ -110,7 +110,7 @@ theorem proj_mem_centralizer_tBar_iff (hS : Setting h L η t Q T)
     (g : normalizer (miyamotoF1G h L η t : Set G)) :
     proj _ g ∈ centralizer ({hS.tBar} : Set (Bar (miyamotoF1G h L η t))) ↔
       ((g : G) * t)⁻¹ * (t * g) ∈ miyamotoF1G h L η t := by
-  rw [mem_centralizer_singleton_iff, tBar, ← map_mul, ← map_mul, proj_eq_proj_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, tBar, ← map_mul, ← map_mul, proj_eq_proj_iff]
   rfl
 
 theorem le_bar_Q1_of_isPGroup (hS : Setting h L η t Q T) {R : Subgroup (Bar (miyamotoF1G h L η t))}

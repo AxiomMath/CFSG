@@ -30,7 +30,7 @@ theorem polar_invariant (B : LinearMap.BilinForm K E) (Qf : E → K)
 
 theorem rep_apply_inv_apply {G K X : Type*} [Group G] [Field K] [AddCommGroup X] [Module K X]
     (ρ : Representation K G X) (g : G) (x : X) : ρ g (ρ g⁻¹ x) = x := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem orthogonal_invariant (B : LinearMap.BilinForm K E) (Qf : E → K)
     (hQadd : ∀ e f, Qf (e + f) = Qf e + Qf f + B e f) {G : Type*} [Group G]

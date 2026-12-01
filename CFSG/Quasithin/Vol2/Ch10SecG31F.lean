@@ -53,7 +53,7 @@ theorem exists_res {Δ' : Set W} {g : W ≃ₗ[ZMod 2] W} (hg : g ∈ Subgroup.c
     obtain ⟨a'', ha'', ha⟩ := ha
     obtain ⟨b'', hb'', hb⟩ := hb
     refine ⟨a'' * b'', Subgroup.mul_mem _ ha'' hb'', fun u => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hb]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
   | inv a _ ha =>
     obtain ⟨a'', ha'', ha⟩ := ha
     refine ⟨a''⁻¹, Subgroup.inv_mem _ ha'', fun u => ?_⟩
@@ -79,7 +79,7 @@ theorem exists_lift (hH : Hyp Gm Δ₀ F) {Δ' : Set W} (hΔ' : Δ' ⊆ Δ₀)
     obtain ⟨a', ha', ha⟩ := ha
     obtain ⟨b', hb', hb⟩ := hb
     refine ⟨a' * b', Subgroup.mul_mem _ ha' hb', fun u => ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hb]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
   | inv a _ ha =>
     obtain ⟨a', ha', ha⟩ := ha
     refine ⟨a'⁻¹, Subgroup.inv_mem _ ha', fun u => ?_⟩

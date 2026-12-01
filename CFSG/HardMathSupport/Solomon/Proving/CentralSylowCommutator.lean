@@ -20,7 +20,7 @@ theorem le_commutator_sylow_of_le_center {Y : Type*} [Group Y] [Finite Y] {p : �
     have h := congrArg Subtype.val hk
     simpa using h
   let H : Subgroup Y := (P : Subgroup Y)
-  let φ : H →* Abelianization H := Abelianization.of
+  let φ : H →* Group.Abelianization H := Group.Abelianization.of
   have hker : commutator Y ≤ (MonoidHom.transfer φ).ker := by
     rw [commutator_def, Subgroup.commutator_le]
     intro a _ b _

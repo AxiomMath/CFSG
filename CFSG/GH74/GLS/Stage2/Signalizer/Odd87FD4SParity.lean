@@ -34,9 +34,8 @@ theorem card_root_eq_borel_mul_D4 {K : Type} [Field K] [Finite K] (σ : K ≃+* 
         ((1 + (p ^ f) ^ 3) * ((1 + (p ^ f) ^ 4 + (p ^ f) ^ 8) * (1 + p ^ f))) := by
   have hsurj : Function.Surjective σ.toRingHom := σ.surjective
   have hq := card_orbitField (t := TwistTag.D4) (σ := σ.toRingHom) hp hf hK hσc
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
-  rw [sum_length_relWeylTwist_D4, ncard_posRoots_twistedD4] at hC
+  rw [sum_length_relWeylTwist_D4 (p ^ f), ncard_posRoots_twistedD4] at hC
   rw [hC, card_graphFixedRootBorel hsurj, graphFixedRootTorus_eq_compatTorus hsurj,
     card_graphFixedPosUnipotent hsurj hq, ncard_posRoots_twistedD4]
   simp only [geomSum, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]

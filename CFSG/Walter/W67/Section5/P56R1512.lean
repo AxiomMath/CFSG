@@ -258,7 +258,7 @@ theorem eq_one_of_mem_center
   have hot' : orderOf (e t') = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hot]
   have hvC : e v' ∈ Subgroup.centralizer ({e t'} : Set PSL(2, GaloisField 2 3)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul]
     exact congrArg e (Subtype.ext hvt)
   have h2 := psl2_centralizer_isPGroup_of_charTwo hot' ⟨e v', hvC⟩
   obtain ⟨k, hk⟩ := h2

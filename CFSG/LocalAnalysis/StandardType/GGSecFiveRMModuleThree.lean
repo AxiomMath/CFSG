@@ -17,7 +17,7 @@ private lemma ggLinMove_smul_involution
   rintro x ⟨v, rfl⟩
   have hr' : r (r v) = v := by
     have h := congrArg (fun e : V ≃ₗ[ZMod p] V => e v) hr
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   show r (r v - v) = -(r v - v)
   rw [map_sub, hr']
   abel
@@ -117,7 +117,7 @@ private lemma ggLinMove_ne_of_refl_ne
         ((a.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) (b v)) +
           ((b.toLinearMap - LinearMap.id : V →ₗ[ZMod p] V) v) := by
       show (a * b) v - v = (a (b v) - b v) + (b v - v)
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [hdecomp]
     refine add_mem ⟨b v, rfl⟩ ?_
@@ -128,7 +128,7 @@ private lemma ggLinMove_ne_of_refl_ne
     rw [Set.mem_singleton_iff] at hg
     subst hg
     have hx_a : x ∈ ggLinMove a := hle hx
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have hbx : b x = -x := ggLinMove_smul_involution b hb.1 x (heq ▸ hx_a)
     have hax : a x = -x := ggLinMove_smul_involution a ha.1 x hx_a
     rw [hbx, map_neg, hax, neg_neg]
@@ -274,12 +274,12 @@ private lemma pair_relation_three
   set c : ZMod p := a * a' with hc
   set t : V ≃ₗ[ZMod p] V := r * s with ht
   have h_te : t d_r.e = (c - 1) • d_r.e - a' • d_s.e := by
-    rw [ht, LinearEquiv.mul_apply, d_s.spec d_r.e]
+    rw [ht, mul_apply_eq_comp, d_s.spec d_r.e]
     rw [map_sub, map_smul, hre, d_r.spec d_s.e]
     rw [← ha, ← ha', hc]
     module
   have h_te' : t d_s.e = a • d_r.e - d_s.e := by
-    rw [ht, LinearEquiv.mul_apply, hse]
+    rw [ht, mul_apply_eq_comp, hse]
     rw [map_neg, d_r.spec d_s.e]
     rw [← ha]
     module
@@ -301,7 +301,7 @@ private lemma pair_relation_three
     rwa [hot] at h
   have ht3e' : t (t (t d_s.e)) = d_s.e := by
     have h := congrArg (fun (u : V ≃ₗ[ZMod p] V) => u d_s.e) ho3
-    simpa [LinearEquiv.pow_apply, Function.iterate_succ_apply',
+    simpa [pow_apply_eq_iterate, Function.iterate_succ_apply',
       Function.iterate_zero_apply] using h
   have hrel : ((c - 1) * (c - 3) * a) • d_r.e +
       (-((c - 1) * (c - 3)) - (c - 2) - 1) • d_s.e = 0 := by
@@ -356,12 +356,12 @@ private lemma pair_relation_four
   set c : ZMod p := a * a' with hc
   set t : V ≃ₗ[ZMod p] V := r * s with ht
   have h_te : t d_r.e = (c - 1) • d_r.e - a' • d_s.e := by
-    rw [ht, LinearEquiv.mul_apply, d_s.spec d_r.e]
+    rw [ht, mul_apply_eq_comp, d_s.spec d_r.e]
     rw [map_sub, map_smul, hre, d_r.spec d_s.e]
     rw [← ha, ← ha', hc]
     module
   have h_te' : t d_s.e = a • d_r.e - d_s.e := by
-    rw [ht, LinearEquiv.mul_apply, hse]
+    rw [ht, mul_apply_eq_comp, hse]
     rw [map_neg, d_r.spec d_s.e]
     rw [← ha]
     module
@@ -383,7 +383,7 @@ private lemma pair_relation_four
     rwa [hot] at h
   have ht4e' : t (t (t (t d_s.e))) = d_s.e := by
     have h := congrArg (fun (u : V ≃ₗ[ZMod p] V) => u d_s.e) ho4
-    simpa [LinearEquiv.pow_apply, Function.iterate_succ_apply',
+    simpa [pow_apply_eq_iterate, Function.iterate_succ_apply',
       Function.iterate_zero_apply] using h
   by_cases hc2 : c - 2 = 0
   · have hc_eq : c = 2 := sub_eq_zero.mp hc2
@@ -413,7 +413,7 @@ private lemma pair_relation_four
       exact (mul_eq_zero.mp h2).resolve_left h2p
     have ht4e : t (t (t (t d_r.e))) = d_r.e := by
       have h := congrArg (fun (u : V ≃ₗ[ZMod p] V) => u d_r.e) ho4
-      simpa [LinearEquiv.pow_apply, Function.iterate_succ_apply',
+      simpa [pow_apply_eq_iterate, Function.iterate_succ_apply',
         Function.iterate_zero_apply] using h
     have hcancel : (c - 2) • t d_r.e = (2 : ZMod p) • d_r.e := op4_cancel ht2e ht4e hc2
     have hrel'' : ((c - 2) * (c - 1) - 2) • d_r.e + (-(c - 2) * a') • d_s.e = 0 := by
@@ -432,7 +432,7 @@ private lemma pair_relation_four
       exact (mul_eq_zero.mp h).resolve_left h2p
     have hcomm : r * s = s * r := by
       ext v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       have h := refl_commutator d_r.φ d_s.φ d_r.spec d_s.spec v
       rw [← ha, ha0, ← ha', ha'0] at h
       have h' : r (s v) - s (r v) = 0 := by simpa using h
@@ -462,7 +462,7 @@ private lemma phi_zero_of_commute
   have hcomm_apply : ∀ v, r (s v) = s (r v) := by
     intro v
     have h := congrArg (fun (u : V ≃ₗ[ZMod p] V) => u v) hcomm
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hlhs1 : r (s d_s.e) - s (r d_s.e) = 0 := by
     rw [← hcomm_apply d_s.e, sub_self]
   have h1 := refl_commutator d_r.φ d_s.φ d_r.spec d_s.spec d_s.e

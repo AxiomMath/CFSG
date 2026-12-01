@@ -70,7 +70,7 @@ theorem torusElt_chain_prod_eq_one {u : Kˣ} (hu : u ^ 3 = 1) :
           torusElt .E6 K (chainNode 4) (u ^ 5) = 1 := by
   refine Units.ext (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.end_ext_single
     fun b => ?_)
-  simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
   rw [torusElt_single_eq, torusElt_smul_single, torusElt_smul_single, torusElt_smul_single,
     torusElt_smul_single]
   conv_rhs => rw [← one_smul K (Finsupp.single b 1 : RootModule .E6 K)]

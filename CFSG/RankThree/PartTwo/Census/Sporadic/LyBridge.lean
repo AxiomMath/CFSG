@@ -28,8 +28,13 @@ theorem nonempty_mulEquiv_Ly_of_eq
   change Nonempty (SporadicName.Ly.presentation.Group ≃* Blueprint.NativeSporadic.Ly) at h
   rwa [e] at h
 
+/-- The group presented by the ATLAS presentation of `Ly` is simple: it is isomorphic to the native
+group `Blueprint.NativeSporadic.Ly`.  The simplicity hypothesis is an explicit argument with a
+default so that callers may either pass their own proof or let it be filled in automatically. -/
 theorem nonempty_mulEquiv_Ly
-    [IsSimpleGroup SporadicName.Ly.Group] :
+    (_h : IsSimpleGroup SporadicName.Ly.Group :=
+      @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Ly.isSimpleGroup_Ly
+        CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv.some.symm) :
     Nonempty (SporadicName.Ly.Group ≃* Blueprint.NativeSporadic.Ly) :=
   nonempty_mulEquiv_Ly_of_eq SporadicName.Ly.presentation rfl
 

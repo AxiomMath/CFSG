@@ -130,7 +130,7 @@ theorem unitCoordinatePerm_displacement_mul_conjugation (U : Subgroup G) (u : G)
 theorem unitCoordinatePerm_one_eq_one_iff (U : Subgroup G) (u : G)
     (n : Subgroup.normalizer ((fun x : G => u * x) '' (U : Set G))) :
     unitCoordinatePerm U u n 1 = 1 ↔ (n : G) ∈ Subgroup.centralizer ({u} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · intro heq
     have h := congrArg (fun x : U => (x : G)) heq

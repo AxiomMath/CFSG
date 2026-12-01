@@ -70,15 +70,20 @@ theorem natL3_weight {L E : Subgroup (MulAut W)} (hnat : BinaryNaturalSL L ⊤ �
     rw [hcard]
     rcases hfix with ⟨h2, -⟩ | ⟨h4, -⟩
     · rw [h2]
-      have : padicValNat 2 2 = 1 := padicValNat_self
+      have : padicValNat 2 2 = 1 := by
+        rw [Nat.padicValNat_def]
+        exact Nat.Prime.multiplicity_self
       omega
     · rw [h4]
-      have : padicValNat 2 (2 ^ 2) = 2 := padicValNat.prime_pow 2
+      have : padicValNat 2 (2 ^ 2) = 2 := by
+        rw [Nat.padicValNat_def]
+        exact Nat.multiplicity_prime_pow 2
       norm_num at this
       omega
   have hidx : 1 ≤ rkIdx (fixV E) := by
     unfold rkIdx
-    exact one_le_padicValNat_of_dvd (Subgroup.index_ne_zero_of_finite)
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (Subgroup.index_ne_zero_of_finite)
       (nl3w_two_dvd_index hW (nl3w_fixV_ne_top hE1))
   omega
 

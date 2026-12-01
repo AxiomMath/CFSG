@@ -259,7 +259,7 @@ theorem exists_y {A : Subgroup H} [A.Normal] (hcen : Subgroup.center H = ⊥)
       have := Subgroup.mem_centralizer_iff.mp hc b hb
       calc c * b * c⁻¹ = b * c * c⁻¹ := by rw [← this]
         _ = b := by group
-    have hnA : n * a * n⁻¹ ∈ A := Subgroup.Normal.conj_mem inferInstance a ha n
+    have hnA : n * a * n⁻¹ ∈ A := Subgroup.Normal.conj_mem a ha n
     rw [hnc]
     calc n * c * a * (n * c)⁻¹ = n * (c * a * c⁻¹) * n⁻¹ := by group
       _ = n * a * n⁻¹ := by rw [hcomm a ha]

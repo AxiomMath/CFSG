@@ -75,8 +75,8 @@ theorem not_hasCompFactor_isCalL0_of_commutator {Q : Type} [Group Q] [Finite Q] 
       ((Subgroup.subgroupOfEquivOfLe le_top).trans Subgroup.topEquiv.symm)).1 h1
   have hab : Group.IsSolvable (↥(L.subgroupOf X) ⧸ commutator ↥(L.subgroupOf X)) :=
     _root_.Group.isSolvable_of_comm fun a b => by
-      let a' : Abelianization ↥(L.subgroupOf X) := a
-      let b' : Abelianization ↥(L.subgroupOf X) := b
+      let a' : Group.Abelianization ↥(L.subgroupOf X) := a
+      let b' : Group.Abelianization ↥(L.subgroupOf X) := b
       exact mul_comm a' b'
   exact not_hasCompFactor_of_sectionalTwoRankLE isCalL0_nonabelian_not_sectionalTwoRankLE hab hX ⊤
     ⟨M, inferInstance, h2, hM⟩

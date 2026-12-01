@@ -45,7 +45,7 @@ private theorem false_of_dim_two
   have := CFSG.LocalCores.isQuasisimple_nontrivial hY
   have hdet : ∀ y : Y, ((y : GL (Fin 2) (ZMod r)) : Matrix (Fin 2) (Fin 2) (ZMod r)).det = 1 := by
     intro y
-    have h := Abelianization.commutator_subset_ker
+    have h := Group.Abelianization.commutator_le_ker
       ((Matrix.GeneralLinearGroup.det).comp Y.subtype) (Group.IsPerfect.mem_commutator (g := y))
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype] at h
     rw [← Matrix.GeneralLinearGroup.val_det_apply, h, Units.val_one]

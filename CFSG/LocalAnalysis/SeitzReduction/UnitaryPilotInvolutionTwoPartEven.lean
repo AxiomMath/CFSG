@@ -78,7 +78,7 @@ theorem le_factorization_card_centralizer_of_isPGroup {N e : ℕ} (hN : 1 ≤ N)
     have := mem_centralizer_singleton_iff.mp (hRC g.2)
     simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, hπ,
       QuotientGroup.mk'_apply]
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, this]
+    exact this.map (QuotientGroup.mk' (unitaryScalars h N))
   have hQcard : 2 ^ e ≤ Nat.card Q := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
     exact hRcard

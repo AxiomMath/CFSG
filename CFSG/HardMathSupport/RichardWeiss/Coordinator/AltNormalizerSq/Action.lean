@@ -171,14 +171,14 @@ theorem not_sq_dvd_factorial_of_lt {p k : ℕ} (hp : p.Prime) (hk : k < 2 * p) :
   have := Fact.mk hp
   intro h
   have hk0 : k.factorial ≠ 0 := k.factorial_ne_zero
-  have h2 : 2 ≤ padicValNat p k.factorial := (padicValNat_dvd_iff_le hk0).1 h
+  have h2 : 2 ≤ multiplicity p k.factorial := (multiplicity_dvd_iff_le hk0).1 h
   have hp2 : 2 ≤ p := hp.two_le
   have hlt : k < p ^ 2 := by nlinarith
   have hlog : Nat.log p k < 2 := by
     rcases Nat.eq_zero_or_pos k with rfl | hpos
     · simp
     · exact Nat.log_lt_of_lt_pow hpos.ne' hlt
-  rw [padicValNat_factorial hlog] at h2
+  rw [multiplicity_factorial hlog] at h2
   have : Finset.Ico 1 2 = {1} := by decide
   rw [this, Finset.sum_singleton, pow_one] at h2
   have : k / p < 2 := by

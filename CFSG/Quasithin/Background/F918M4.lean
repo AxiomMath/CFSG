@@ -130,8 +130,8 @@ private theorem rk_le_rk_stab_add_one (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup 
     rw [h, zero_mul] at hmul
     exact (Nat.card_pos (α := H)).ne' hmul.symm
   unfold rk
-  rw [← hmul, padicValNat.mul h0 Nat.card_pos.ne']
-  have hv1 : padicValNat 2 (K.relIndex H) ≤ 1 := by
+  rw [← hmul, Nat.padicValNat_def, Nat.multiplicity_mul h0 Nat.card_pos.ne', Nat.padicValNat_def]
+  have hv1 : multiplicity 2 (K.relIndex H) ≤ 1 := by
     interval_cases hk : K.relIndex H <;> simp
   omega
 

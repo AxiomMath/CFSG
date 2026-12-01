@@ -349,7 +349,7 @@ private theorem tmo_sep_gmmn (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : 
     refine mem_fixReflSubgroup ?_ (isRefl_diagMap_mul_permMap_swap f hij ζ) ?_
     · exact Subgroup.mul_mem _ (diagMap_pairUnit_mem_gmmn f hi hij (Subgroup.mem_zpowers ζ))
         (Subgroup.subset_closure (Or.inl (Set.mem_range_self _)))
-    · rw [LinearEquiv.mul_apply, permMap_apply_basis,
+    · rw [mul_apply_eq_comp, permMap_apply_basis,
         Equiv.swap_apply_of_ne_of_ne (Ne.symm hil) (Ne.symm hjl), diagMap_apply_basis,
         tmo_pairUnit_ne (Ne.symm hil) (Ne.symm hjl) ζ, Units.val_one, one_smul]
   have hmem : diagMap p f (pairUnit p i j ζ) ∈
@@ -448,7 +448,7 @@ private theorem tmo_diagMap_mul_permMap_mem_coordSpan (f : Module.Basis (Fin n) 
   induction hw using Submodule.span_induction with
   | mem y hy =>
       obtain ⟨i, hi, rfl⟩ := hy
-      rw [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]
+      rw [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
       refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨σ i, ?_, rfl⟩)
       intro h
       exact hi (σ.injective (h.trans hσ.symm))
@@ -476,7 +476,7 @@ private theorem tmo_fixRefl_preserves_coordSpan {J : Subgroup (U ≃ₗ[ZMod p] 
             Finsupp.single l 1 := by
           have h := congrArg f.repr htl
           rw [htform] at h
-          simpa [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis, map_smul,
+          simpa [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, map_smul,
             Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one] using h
         have hsl : σ l = l := by
           by_contra hne
@@ -491,8 +491,8 @@ private theorem tmo_fixRefl_preserves_coordSpan {J : Subgroup (U ≃ₗ[ZMod p] 
     | one => exact ⟨fun w hw => by simpa using hw, fun w hw => by simpa using hw⟩
     | mul a b _ _ iha ihb =>
         refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-        · rw [LinearEquiv.mul_apply]; exact iha.1 _ (ihb.1 w hw)
-        · rw [mul_inv_rev, LinearEquiv.mul_apply]; exact ihb.2 _ (iha.2 w hw)
+        · rw [mul_apply_eq_comp]; exact iha.1 _ (ihb.1 w hw)
+        · rw [mul_inv_rev, mul_apply_eq_comp]; exact ihb.2 _ (iha.2 w hw)
     | inv a _ iha => exact ⟨iha.2, fun w hw => by simpa [inv_inv] using iha.1 w hw⟩
   exact hboth.1
 
@@ -535,7 +535,7 @@ theorem throughRefl_gmmn (_hp : p ≠ 2) (hn : 3 ≤ n) {i₀ i₁ : Fin n} (hi 
   obtain ⟨d, σ, -, -, hgeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_gmmn f hi hrJ
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), ∀ i, r (f i) = c i • f (σ i) :=
     ⟨σ, fun i => (d (σ i) : ZMod p), fun i => by
-      rw [hgeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]⟩
+      rw [hgeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
   obtain ⟨l, hrl⟩ := exists_apply_eq_of_isRefl_of_monomial (f := f) hn hrrefl hmon
   refine ⟨fixReflSubgroup p (gmmn p f i₀ i₁ ζ) (f l), fixReflSubgroup_le _ _,
     mem_fixReflSubgroup hrJ hrrefl hrl, reflGen_fixReflSubgroup _ _,
@@ -696,7 +696,7 @@ theorem throughRefl_g2mmn (hp : p ≠ 2) (hn : 3 ≤ n) (i₀ i₁ : Fin n) (ζ 
   obtain ⟨d, σ, hgeq⟩ := tmo_monomial_of_mem_g2mmn f i₀ i₁ ζ hrJ
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), ∀ i, r (f i) = c i • f (σ i) :=
     ⟨σ, fun i => (d (σ i) : ZMod p), fun i => by
-      rw [hgeq, LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis]⟩
+      rw [hgeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]⟩
   obtain ⟨l, hrl⟩ := exists_apply_eq_of_isRefl_of_monomial (f := f) hn hrrefl hmon
   refine ⟨fixReflSubgroup p (g2mmn p f i₀ i₁ ζ) (f l), fixReflSubgroup_le _ _,
     mem_fixReflSubgroup hrJ hrrefl hrl, reflGen_fixReflSubgroup _ _,

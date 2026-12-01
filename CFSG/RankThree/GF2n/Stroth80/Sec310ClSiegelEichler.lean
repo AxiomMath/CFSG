@@ -89,7 +89,7 @@ theorem mem_elementaryGroup_of_mem_pointRad [FiniteDimensional K V] {Qf : Quadra
       neg_smul, sub_neg_eq_add]
   obtain ⟨k, hk⟩ : ∃ k : V ≃ₗ[K] V, k = (eichler Qf e w)⁻¹ * g := ⟨_, rfl⟩
   have hkv : ∀ v, k v = (eichler Qf e w)⁻¹ (g v) := fun v => by
-    rw [hk, LinearEquiv.mul_apply]
+    rw [hk, mul_apply_eq_comp]
   have hko : k ∈ TauCeti.QuadraticMap.orthogonalGroup Qf := by
     rw [hk]
     exact (TauCeti.QuadraticMap.orthogonalGroup Qf).mul_mem

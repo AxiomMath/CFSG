@@ -29,8 +29,8 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
 theorem factorization_95040 : (95040 : ℕ).factorization 2 = 6 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have h : (95040 : ℕ) = 2 ^ 6 * 1485 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem card_S_m12 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
     (hctx : Stage2Ctx G z Kind.m12 S) : Nat.card ↥S = 64 := by
@@ -44,8 +44,8 @@ theorem card_S_m12 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
   have h3 : (192 : ℕ).factorization 2 = 6 := by
     rw [Nat.factorization_def _ Nat.prime_two]
     have h : (192 : ℕ) = 2 ^ 6 * 3 := by norm_num
-    rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rw [h3] at h2
   rw [← h1, h2]
   norm_num

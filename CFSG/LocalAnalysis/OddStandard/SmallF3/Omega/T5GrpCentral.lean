@@ -121,7 +121,7 @@ private theorem twoOrderGen_eq_top (H : Type*) [Group H] [Finite H]
     have htriv : MonoidHom.transferCenterPow H t = 1 := by
       have hker : (MonoidHom.transferCenterPow H).ker = ⊤ := by
         rw [eq_top_iff, ← hperf.commutator_eq_top]
-        exact Abelianization.commutator_subset_ker (MonoidHom.transferCenterPow H)
+        exact Group.Abelianization.commutator_le_ker (MonoidHom.transferCenterPow H)
       exact MonoidHom.mem_ker.mp (by rw [hker]; exact Subgroup.mem_top t)
     have htpow : t ^ (Subgroup.center H).index = 1 := by
       have h := congrArg Subtype.val htriv

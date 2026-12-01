@@ -223,11 +223,13 @@ theorem genPair_of_top {u v : MulAut W} (hu : u ∈ L) (hv : v ∈ L)
       refine Subgroup.mem_sup_left ⟨(φ.symm g).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have := Subgroup.mem_centralizer_singleton_iff.1 hg
       have h2 := congrArg (fun z => ((φ.symm z : ↥L) : MulAut W)) this
+      show (↑(φ.symm g) : MulAut W) * u = u * ↑(φ.symm g)
       simpa [map_mul] using h2
     · intro g hg
       refine Subgroup.mem_sup_right ⟨(φ.symm g).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have := Subgroup.mem_centralizer_singleton_iff.1 hg
       have h2 := congrArg (fun z => ((φ.symm z : ↥L) : MulAut W)) this
+      show (↑(φ.symm g) : MulAut W) * v = v * ↑(φ.symm g)
       simpa [map_mul] using h2
     · simp
     · intro a b ha hb
@@ -247,7 +249,7 @@ theorem dich_L {A : Set G} {Q : G → Subgroup G}
   set N : Subgroup G := ((Kgrp L y).subgroupOf L).map φ.toMonoidHom with hN
   have hN1 : N ≤ Subgroup.centralizer {φ ⟨y, hy⟩} := by
     rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hkc := Subgroup.mem_centralizer_singleton_iff.1 (Kgrp_le_centralizer L y hk)
     have : k * ⟨y, hy⟩ = ⟨y, hy⟩ * k := Subtype.ext hkc
     simpa [map_mul] using congrArg φ this
@@ -271,7 +273,7 @@ theorem dich_L {A : Set G} {Q : G → Subgroup G}
   · right
     refine le_antisymm (Kgrp_le_cent L y) fun k hk => ?_
     have hmem : φ ⟨k, hk.1⟩ ∈ Subgroup.centralizer {φ ⟨y, hy⟩} := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have := Subgroup.mem_centralizer_singleton_iff.1 hk.2
       have h2 : (⟨k, hk.1⟩ : ↥L) * ⟨y, hy⟩ = ⟨y, hy⟩ * ⟨k, hk.1⟩ := Subtype.ext this
       rw [← map_mul, ← map_mul, h2]

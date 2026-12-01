@@ -380,7 +380,7 @@ theorem u9_dim_eq_nine {n : ℕ} {K : Type} [Field K] [Finite K] {A : GL (Fin n)
   have hmin : minpoly K x ∣ X ^ 3 - C (c : K) := minpoly.dvd K x hx3
   obtain ⟨hirr, hmon, hdvd⟩ := mem_primaryFactors.1 ha
   have hmonic3 : (X ^ 3 - C (c : K)).Monic := monic_X_pow_sub_C _ (by norm_num)
-  have hdeg3 : (X ^ 3 - C (c : K)).natDegree = 3 := natDegree_X_pow_sub_C
+  have hdeg3 : (X ^ 3 - C (c : K)).natDegree = 3 := natDegree_X_pow_sub_C (n := 3) (c : K)
   have ha_eq' : X ^ 3 - C (c : K) = a :=
     eq_of_monic_of_dvd_of_natDegree_le hmon hmonic3 (hdvd.trans hmin) (by rw [hdeg3, hdeg])
   have ha_eq : a = X ^ 3 - C (c : K) := ha_eq'.symm

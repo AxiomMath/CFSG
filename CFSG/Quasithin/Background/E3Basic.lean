@@ -314,8 +314,8 @@ theorem aSet_bddAbove [Finite W] (X : Subgroup (MulAut W)) :
   have h1 := le_mQuot_bot_of_mem_aSet hA
   have h2 : mQuot A ⊥ ≤ Nat.card A := by
     unfold mQuot
-    rw [Subgroup.relIndex_bot_left]
-    exact Nat.padicValNat_le_self _
+    rw [Subgroup.relIndex_bot_left, Nat.padicValNat_def]
+    exact Nat.multiplicity_le_self _
   have h3 : Nat.card A ≤ Nat.card X := Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hA.1)
   omega
 

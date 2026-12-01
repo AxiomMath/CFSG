@@ -23,7 +23,7 @@ theorem map_blockComplProj (ι : K →+* F) (I : Finset (Fin n)) :
 theorem coe_map_specialLinear (ι : K →+* F) (g : SpecialLinearGroup (Fin n) K) :
     ((SpecialLinearGroup.map ι g : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) =
       (g : Matrix (Fin n) (Fin n) K).map ι := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [SpecialLinearGroup.map_apply_coe]
 
 theorem map_conj_map_blockSpecialLinear (ι : K →+* F) {I J : Finset (Fin n)}
     {g : SpecialLinearGroup (Fin n) K}

@@ -39,13 +39,13 @@ theorem pairRot_pow_three {Q : QuadraticForm K V} {x y : V} (hxy : Q x = Q y)
 
 theorem pairRot_apply_y {Q : QuadraticForm K V} {x y : V} (hxy : Q x = Q y)
     (hB : polar Q x y = Q y) (hy : Q y ≠ 0) : pairRot Q x y y = x - y := by
-  rw [pairRot, LinearEquiv.mul_apply, reflect_apply_vec_self hy, map_neg,
+  rw [pairRot, mul_apply_eq_comp, reflect_apply_vec_self hy, map_neg,
     reflect_apply_left hxy hB hy]
   abel
 
 theorem pairRot_apply_of_polar_eq_zero {Q : QuadraticForm K V} {x y w : V}
     (hx : polar Q x w = 0) (hy : polar Q y w = 0) : pairRot Q x y w = w := by
-  rw [pairRot, LinearEquiv.mul_apply, reflect_apply_of_polar_eq_zero hy,
+  rw [pairRot, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hy,
     reflect_apply_of_polar_eq_zero hx]
 
 theorem commute_pairRot {Q : QuadraticForm K V} {x y x' y' : V} (h1 : polar Q x x' = 0)

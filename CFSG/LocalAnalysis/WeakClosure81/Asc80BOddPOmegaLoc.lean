@@ -373,7 +373,7 @@ theorem planeGen_of_stable_singular {K : Type} [Field K] [Finite K] {d : ℕ}
         matrixLinearIso A.val (matrixLinearIso A.val v) = ((c : K)) • v := by
       intro v
       calc matrixLinearIso A.val (matrixLinearIso A.val v)
-          = (matrixLinearIso A.val * matrixLinearIso A.val) v := (LinearEquiv.mul_apply ..).symm
+          = (matrixLinearIso A.val * matrixLinearIso A.val) v := (mul_apply_eq_comp ..).symm
         _ = matrixLinearIso (A.val * A.val) v := by rw [map_mul]
         _ = matrixLinearIso (GeneralLinearGroup.scalar (Fin d) c) v := by
               rw [show A.val * A.val = GeneralLinearGroup.scalar (Fin d) c from by
@@ -403,7 +403,7 @@ theorem planeGen_of_stable_singular {K : Type} [Field K] [Finite K] {d : ℕ}
       exact sub_eq_zero.mp h3
     have hsq1 : matrixLinearIso A.val ^ 2 = 1 := by
       refine LinearEquiv.ext fun v => ?_
-      rw [pow_two, LinearEquiv.mul_apply, hsqv, hc1, Units.val_one, one_smul]
+      rw [pow_two, mul_apply_eq_comp, hsqv, hc1, Units.val_one, one_smul]
       simp
     have hlin1 : matrixLinearIso A.val = 1 := OSeitz.eq_one_of_sq_eq_one_qRad h2 hlin_mem hsq1
     have hA1 : A = 1 := Subtype.ext (by

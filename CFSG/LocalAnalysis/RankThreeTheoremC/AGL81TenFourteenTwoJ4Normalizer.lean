@@ -157,7 +157,6 @@ theorem vElt_not_mem_zpowers :
   rw [e, map_zpow, π_qz, one_zpow] at h1
   have := congrFun h1 0
   simp at this
-  exact absurd this (by decide)
 
 theorem card_eSub :
     Nat.card eSub = 11 ^ 2 := by
@@ -271,8 +270,8 @@ theorem gElt_mem_normalizer :
   exact @mem_normalizer_of_conj_mem J (Subgroup.toGroup J) eSub (by rw [card_eSub]; norm_num) _
     fun a ha => conj_mem_eSub hgQ hcz hgv ha
 
-theorem normalizer_Q11_le_narrowGamma
-    [Finite J] : Subgroup.normalizer (Q11 : Set J) ≤ RankOneCent.narrowGamma 11 Q11 := by
+theorem normalizer_Q11_le_narrowGamma :
+    Subgroup.normalizer (Q11 : Set J) ≤ RankOneCent.narrowGamma 11 Q11 := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hEQ : eSub ≤ Q11 := inf_le_right
   have hEz : eSub ≤ Q11 ⊓ Subgroup.centralizer ({qz} : Set J) := fun a ha =>

@@ -171,7 +171,7 @@ theorem not_isStarTriangle_of_l2Wreath (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
     (hns : ¬ Group.IsSolvable (Halpha D hC.alpha))
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {f k : ℕ} (hf : 2 ≤ f) (hk : k = 3 ∨ k = 4)
     (φ : (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃* L2Wreath f k)
     (x w y : G) : ¬ IsStarTriangle hC x w y := by
@@ -217,7 +217,7 @@ theorem not_isStarTriangle_of_l2Wreath_three (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
     (hns : ¬ Group.IsSolvable (Halpha D hC.alpha))
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {f : ℕ} (hf : 2 ≤ f)
     (φ : (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃* L2Wreath f 3)
     (x w y : G) : ¬ IsStarTriangle hC x w y :=
@@ -225,11 +225,11 @@ theorem not_isStarTriangle_of_l2Wreath_three (h86 : Lemma8_6) (h87 : Theorem8_7)
 
 theorem starWreath_three_of (h86 : Lemma8_6) (h87 : Theorem8_7) : StarWreath 3 := by
   intro G _ _ D hC hrad _ hns hF hO4 hneQ f hf ⟨φ⟩ x w y hst
-  have hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2 := by
+  have hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2 := by
     intro heq
     apply hneQ
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 1,
-      ← map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, heq]
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 1,
+      ← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, heq]
   exact not_isStarTriangle_of_l2Wreath_three h86 h87 hC hrad hO4 hF hns hne hf φ x w y hst
 
 end CFSG.OddTranspositions.PartThree.EightEight

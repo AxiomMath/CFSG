@@ -37,7 +37,7 @@ theorem linAut_pow_apply (α : MulAut A) (j : ℕ) (w : Additive A) :
   induction j generalizing w with
   | zero => rfl
   | succ j ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, pow_succ, map_mul]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, map_mul]
     rfl
 
 theorem linAut_symm (α : MulAut A) : (linAut α).symm = linAut α⁻¹ := by

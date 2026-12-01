@@ -326,7 +326,7 @@ theorem commute_oddCore_centralizer_specialLinear [Finite k] [CharP k 2] (hk : 4
       slGL n k g ∈ gl_centralizer (slGL n k a) := by
     intro g hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map (slGL n k)
   have hNC : N ≤ gl_centralizer (slGL n k a) := by
     rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
     exact hmemH w.2
@@ -407,7 +407,7 @@ theorem commute_oddCore_centralizer_singleton [Finite K] [CharP K 2] (hK : 4 ≤
   have hHCb : ∀ {g}, g ∈ H → proj n K g ∈ Cb := by
     intro g hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map (proj n K)
   have hyH : y ∈ H := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact commute_of_map_commute_of_pow_eq_one (proj n K) hZc
@@ -476,7 +476,7 @@ theorem commute_oddCore_centralizer_of_pow_eq_one [Finite K] [CharP K 2] (hK : 4
     (hz : z ^ 2 ^ e = 1) :
     ∀ w ∈ CFSG.oddCore (centralizer (X : Set (projectiveSL n K))),
       Commute (w : projectiveSL n K) z := by
-  obtain ⟨x, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top X).mp hXc
+  obtain ⟨x, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq X).mp hXc
   rw [Nat.card_zpowers] at hXodd
   have hcen : centralizer ((zpowers x : Subgroup (projectiveSL n K)) : Set (projectiveSL n K)) =
       centralizer ({x} : Set (projectiveSL n K)) := by

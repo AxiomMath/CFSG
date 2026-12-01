@@ -101,7 +101,7 @@ theorem spm_row (σ : ι → ι) (ε : ι → ZMod 2) (i : ι) :
 
 theorem spm_id_zero : spm R (fun i : ι => i) (fun _ => 0) = 1 := by
   ext i j
-  simp only [spm_apply, sgnR_zero, one_apply, eq_comm]
+  simp only [spm_apply, sgnR_zero, Matrix.one_apply, eq_comm]
 
 theorem spm_congr {σ σ' : ι → ι} {ε ε' : ι → ZMod 2} (hσ : ∀ i, σ i = σ' i)
     (hε : ∀ i, ε i = ε' i) : spm R σ ε = spm R σ' ε' := by
@@ -114,7 +114,7 @@ theorem spm_eq_one {σ : ι → ι} {ε : ι → ZMod 2} (hσ : ∀ i, σ i = i)
 theorem sgnR_smul_spm (s : ZMod 2) (σ : ι → ι) (ε : ι → ZMod 2) :
     sgnR R s • spm R σ ε = spm R σ (fun i => s + ε i) := by
   ext i j
-  simp only [smul_apply, spm_apply, smul_eq_mul, mul_ite, mul_zero, sgnR_add]
+  simp only [Matrix.smul_apply, spm_apply, smul_eq_mul, mul_ite, mul_zero, sgnR_add]
 
 theorem neg_spm (σ : ι → ι) (ε : ι → ZMod 2) : -spm R σ ε = spm R σ (fun i => 1 + ε i) := by
   rw [← sgnR_smul_spm, sgnR_one, neg_one_smul]
@@ -156,7 +156,7 @@ theorem vecMul_spm_apply (σ : ι → ι) (ε : ι → ZMod 2) (v : ι → R) (j
 
 theorem spm_mul_apply (σ : ι → ι) (ε : ι → ZMod 2) (M : Matrix ι ι R) (i j : ι) :
     (spm R σ ε * M) i j = sgnR R (ε i) * M (σ i) j := by
-  simp only [mul_apply, spm_apply, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
+  simp only [Matrix.mul_apply, spm_apply, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
     ite_true]
 
 theorem spm_mul_spm (σ τ : ι → ι) (ε φ : ι → ZMod 2) :

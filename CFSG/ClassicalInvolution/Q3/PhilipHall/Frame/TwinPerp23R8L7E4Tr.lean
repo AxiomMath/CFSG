@@ -39,8 +39,7 @@ theorem map_le_centralizer_singleton {H : Type} [Group H] (ψ : G →* H) {L : S
     (h : L ≤ Subgroup.centralizer ({a} : Set G)) :
     L.map ψ ≤ Subgroup.centralizer ({ψ a} : Set H) := by
   rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp (h hx)]
+  exact Subgroup.mem_centralizer_singleton_iff.mpr ((Subgroup.mem_centralizer_singleton_iff.mp (h hx)).map ψ)
 
 theorem Ea_quotFamily {N : Subgroup G} [N.Normal] (c : CentQuotGen Φ N) (a : G) :
     Ea (quotFamily Φ N) (QuotientGroup.mk' N a) = (Ea Φ a).map (QuotientGroup.mk' N) :=

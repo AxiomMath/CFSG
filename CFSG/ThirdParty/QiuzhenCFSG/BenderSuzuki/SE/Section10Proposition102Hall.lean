@@ -164,6 +164,8 @@ public theorem proposition102_part_b_hall_D
     have hNormEnormH : Subgroup.normalizer (E : Set X) ≤
         Subgroup.normalizer (H : Set X) := by
       dsimp [H]
+      have : (derivedSubgroup E).Characteristic :=
+        Subgroup.derivedSeries_characteristic (G := E) 1
       simpa using
         (section8_normalizer_map_subtype_le_of_characteristic
           (H := E) (K := derivedSubgroup E))

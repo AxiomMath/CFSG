@@ -211,7 +211,7 @@ theorem derivedSeries_two_le_ker_rhoW_of_mem_ker (S : Setting z E F) {a : G} {w 
     {α : Hbar z} (hα : α ∈ Rbar S a) (hα1 : α ≠ 1)
     {k : ↥(threeResidualJoin (alphaInX S h hα))}
     (hk : k ∈ (rhoW S a (alphaInX S h hα)).ker) (hk1 : residualProj (alphaInX S h hα) k ≠ 1) :
-    derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
+    Subgroup.derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
       (rhoW S a (alphaInX S h hα)).ker := by
   have hH := hyp_Wbar S h h217 h3 hα hα1
   have hNne : (rhoW S a (alphaInX S h hα)).ker.map (residualProj (alphaInX S h hα)) ≠ ⊥ := by
@@ -258,7 +258,7 @@ theorem derivedSeries_two_le_ker_rhoW_of_actL (S : Setting z E F) {a : G} {w : �
       (LocalQuotient (threeResidualClass (alphaInX S h hα)) (alphaBar S h hα)), x * y ≠ y * x)
     (l : ↥(Lbar S a)) {x : ↥(threeResidualQuot (alphaInX S h hα))}
     (hlx : actL S h hα l = MulAut.conj x) (hx1 : x ≠ 1) (hxα : x ≠ alphaBar S h hα) :
-    derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
+    Subgroup.derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
       (rhoW S a (alphaInX S h hα)).ker := by
   have hH := hyp_Wbar S h h217 h3 hα hα1
   by_cases hX : ∃ y ∈ Xsub S a, rhoZ S y ≠ 1

@@ -237,9 +237,9 @@ theorem exists_dihedral_gens (S : Sylow 2 A) {a₀ b₀ : A} {m : ℕ} (hm : Odd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard := card_closure_eq_eight ha hb hr hnot
   have hfac : (Nat.card A).factorization 2 = 3 := by
-    rw [Nat.factorization_def _ Nat.prime_two, hA, padicValNat.mul (by norm_num) hm.pos.ne',
-      show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hm; omega)]
+    rw [Nat.factorization_def _ Nat.prime_two, hA, Nat.multiplicity_mul (by norm_num) hm.pos.ne',
+      show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.1 hm; omega)]
   let S₀ : Sylow 2 A := Sylow.ofCard (Subgroup.closure ({a₀, b₀} : Set A))
     (by rw [hcard, hfac]; norm_num)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq A S₀ S

@@ -263,7 +263,8 @@ theorem eq_two_of_lieModel_block (hO : LieOrderFormulasInput) (hK : ringChar K �
     have : Nontrivial (blockP K hw I) := by
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
-      exact hq.2.2.elim fun a ha => ha.elim fun b hb => hb (Subsingleton.elim _ _)
+      exact hq.2.2.elim fun a ha => ha.elim fun b hb => hb
+        (@Subsingleton.elim _ (Quotient.instSubsingletonQuotient _) _ _)
     exact Group.IsPerfect.not_isSolvable _ hs
   obtain ⟨b, hb⟩ : ∃ b, Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) =
       2 ^ b * Nat.card (blockP K hw I) := by

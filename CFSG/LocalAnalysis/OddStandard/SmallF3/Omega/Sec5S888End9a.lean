@@ -17,11 +17,11 @@ private noncomputable def slEquivOfRingEquiv {K K' : Type*} [Field K] [Field K']
   left_inv g := by
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   right_inv g := by
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   map_mul' := (Matrix.SpecialLinearGroup.map ρ.toRingHom).map_mul
 
 theorem double_cover_sl2 {Pb L : Type} [Group Pb] [Finite Pb] [Group L] (η : Pb →* L)

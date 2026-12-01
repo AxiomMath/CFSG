@@ -247,7 +247,7 @@ theorem isMultiplyPretransitive_three {C : Set V} (hC : IsSliceMaxClique lab Y C
     (hne y 2 0 (by decide)) (hx'ne 1 2 (by decide)) (hne y 1 2 (by decide))
   refine ⟨⟨setStabPerm act lab Y C ⟨a₂ * a₁, (setStab act lab Y C).mul_mem ha₂ ha₁⟩, ⟨_, rfl⟩⟩,
     Function.Embedding.ext fun i => Subtype.ext ?_⟩
-  rw [Function.Embedding.smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def, setStabPerm_apply,
+  rw [smul_apply, Subgroup.smul_def, Equiv.Perm.smul_def, setStabPerm_apply,
     map_mul, Equiv.Perm.mul_apply]
   fin_cases i
   · change act a₂ (act a₁ (x 0)) = y 0

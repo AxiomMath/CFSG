@@ -174,7 +174,7 @@ theorem l3ClosingQ_holds_corr_F4 (hMS : MS93.AS_C_1_34_corr_F4) (hN : L3YCCommNo
     simp [Subgroup.mem_bot]
 
   have hy3 : ∃ y₃ ∈ YL153 Yp L, orderOf y₃ = 3 := by
-    have h3 : 3 ∣ Nat.card ↥(YL153 Yp L) := dvd_of_one_le_padicValNat (by rw [c12.2.1])
+    have h3 : 3 ∣ Nat.card ↥(YL153 Yp L) := dvd_of_one_le_multiplicity (by rw [← Nat.padicValNat_def, c12.2.1])
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
     exact ⟨x, x.2, by rw [← Subgroup.orderOf_coe] at hx; exact hx⟩

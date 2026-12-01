@@ -87,7 +87,7 @@ theorem exists_block {n r : ℕ} (hr : r.Prime) {F : Type*} [Field F] [Decidable
     ext i j
     by_cases hij : t i = t j
     · have h := congrFun (congrFun (hall (t j)) ⟨i, hij⟩) ⟨j, rfl⟩
-      simpa only [toSquareBlock_def, of_apply, one_apply, Subtype.mk.injEq] using h
+      simpa only [toSquareBlock_def, of_apply, Matrix.one_apply, Subtype.mk.injEq] using h
     · rw [hbd i j hij, one_apply_ne (fun h => hij (by rw [h]))]
   refine ⟨c, ?_, ?_⟩
   · obtain ⟨i, hi⟩ := ht c

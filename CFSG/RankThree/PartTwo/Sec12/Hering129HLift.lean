@@ -78,7 +78,7 @@ theorem map_centralizer_eq {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y) [N.N
     · rintro ⟨y, hy, hyz⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
       rw [← hyz]
-      rw [← map_mul, ← map_mul, hy]
+      exact hy.map _
     · intro hz
       rw [Subgroup.mem_centralizer_singleton_iff] at hz
       have h1 : z⁻¹ * t * z * t⁻¹ ∈ N := by

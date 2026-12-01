@@ -106,17 +106,17 @@ theorem solvable_centralizer_pCore_le_of_primeComplementCore_eq_bot
   let : centralizingGroup.Normal := centralizer_normal_of_normal _ (pCore_normal prime)
   obtain ⟨derivedLength, hderived⟩ := Group.IsSolvable.solvable (G := centralizingGroup)
   have hdescending : ∀ index, Subgroup.map centralizingGroup.subtype
-      (derivedSeries centralizingGroup index) ≤ pCore prime G := by
+      (Subgroup.derivedSeries centralizingGroup index) ≤ pCore prime G := by
     have hstep (index : ℕ)
         (hnext : Subgroup.map centralizingGroup.subtype
-          (derivedSeries centralizingGroup (index + 1)) ≤ pCore prime G) :
+          (Subgroup.derivedSeries centralizingGroup (index + 1)) ≤ pCore prime G) :
         Subgroup.map centralizingGroup.subtype
-          (derivedSeries centralizingGroup index) ≤ pCore prime G := by
+          (Subgroup.derivedSeries centralizingGroup index) ≤ pCore prime G := by
       let derivedGroup := Subgroup.map centralizingGroup.subtype
-        (derivedSeries centralizingGroup index)
+        (Subgroup.derivedSeries centralizingGroup index)
       have hnormal : derivedGroup.Normal := by infer_instance
       have hcommutator : ⁅derivedGroup, derivedGroup⁆ ≤ pCore prime G := by
-        simpa only [derivedGroup, derivedSeries_succ, Subgroup.map_commutator] using hnext
+        simpa only [derivedGroup, Subgroup.derivedSeries_succ, Subgroup.map_commutator] using hnext
       have hcentralizes : derivedGroup ≤ Subgroup.centralizer (pCore prime G : Set G) :=
         (Subgroup.map_subtype_le _)
       have hnilpotent : Group.IsNilpotent derivedGroup := by
@@ -133,12 +133,12 @@ theorem solvable_centralizer_pCore_le_of_primeComplementCore_eq_bot
           prime hprime hcore derivedGroup hnormal hnilpotent)
     intro index
     by_cases hlarge : derivedLength ≤ index
-    · have hzero := derivedSeries_antitone centralizingGroup hlarge
+    · have hzero := Subgroup.derivedSeries_antitone centralizingGroup hlarge
       rw [hderived] at hzero
       rw [le_bot_iff.mp hzero, Subgroup.map_bot]
       exact bot_le
     · have hdown : ∀ offset, Subgroup.map centralizingGroup.subtype
-          (derivedSeries centralizingGroup (derivedLength - offset)) ≤ pCore prime G := by
+          (Subgroup.derivedSeries centralizingGroup (derivedLength - offset)) ≤ pCore prime G := by
         intro offset
         induction offset with
         | zero => simpa only [Nat.sub_zero, hderived, Subgroup.map_bot] using
@@ -153,7 +153,7 @@ theorem solvable_centralizer_pCore_le_of_primeComplementCore_eq_bot
       have hindex : derivedLength - (derivedLength - index) = index := by omega
       simpa only [hindex] using hdown (derivedLength - index)
   have hzero := hdescending 0
-  simpa only [derivedSeries_zero, ← MonoidHom.range_eq_map,
+  simpa only [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map,
     centralizingGroup.subtype_range] using hzero
 
 theorem solvable_hasPrimeConstraint

@@ -208,6 +208,7 @@ theorem Counter.card_centralizer_oTwoUpper {z u₀ : G} (hzZ : z ∈ quasithinOm
         have := congrArg (u₀ * ·) h
         simpa using this
       refine ⟨n₁, ⟨hn₁N, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩, hn₁H, hn₁⟩
+      rw [Commute, SemiconjBy]
       have := congrArg (· * n₁) h2
       simpa [mul_assoc] using this
     · have h2 : n₁ * u₀ * n₁⁻¹ = u₀ * z := by
@@ -242,6 +243,7 @@ theorem Counter.card_centralizer_oTwoUpper {z u₀ : G} (hzZ : z ∈ quasithinOm
             _ = (v * u₀ * v⁻¹) * (v * z * v⁻¹) := by group
             _ = (z * u₀) * z := by rw [hvz, hzcentral v hvU]
             _ = u₀ := by rw [mul_assoc, hu₀z', ← mul_assoc, hzz, one_mul]
+        rw [Commute, SemiconjBy]
         have := congrArg (· * (v * n₁)) hconj
         simpa [mul_assoc] using this
       · have e : (⟨v * n₁, (mcOf T).mul_mem hvH hn₁H⟩ : ↥(mcOf T)) = ⟨v, hvH⟩ * ⟨n₁, hn₁H⟩ := rfl
@@ -379,7 +381,7 @@ theorem oTwoUpper_le_centralizer_d : oTwoUpper (mcOf T) ≤ Subgroup.centralizer
     centralizer_conj_mem (c.hHU hwH) hd.2
   have hmem : w * d * w⁻¹ ∈ Subgroup.zpowers d := hD ▸ ⟨hQ, hC⟩
   have h := conj_fix_of_odd hd4 hw.2 hmem
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
   have := congrArg (· * w) h
   simpa [mul_assoc] using this
 

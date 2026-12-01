@@ -623,17 +623,16 @@ private theorem tau_sq_add_ext [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     ext i j
     exact CharTwo.add_self_eq_zero ((1 : Matrix (Fin ε) (Fin ε) K) i j)
 
-private noncomputable def f2LinearEquivOfF4 {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-    [Module (CFSG.Fischer.F4) W] [Algebra (ZMod 2) CFSG.Fischer.F4]
-    [IsScalarTower (ZMod 2) CFSG.Fischer.F4 W]
-    (e : W ≃ₗ[CFSG.Fischer.F4] W) : W ≃ₗ[ZMod 2] W :=
+private noncomputable def f2LinearEquivOfF4 {A : Type} [Ring A] {W : Type} [AddCommGroup W]
+    [Module (ZMod 2) W] [Module A W] [Algebra (ZMod 2) A] [IsScalarTower (ZMod 2) A W]
+    (e : W ≃ₗ[A] W) : W ≃ₗ[ZMod 2] W :=
   { toFun := e
     invFun := e.symm
     left_inv := e.left_inv
     right_inv := e.right_inv
     map_add' := e.map_add
     map_smul' := fun r v => by
-      rw [← algebraMap_smul CFSG.Fischer.F4 r v, e.map_smul, algebraMap_smul]
+      rw [← algebraMap_smul A r v, e.map_smul, algebraMap_smul]
       rfl }
 
 private theorem centralizer_orderThree_mulEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -706,7 +705,7 @@ private theorem centralizer_orderThree_mulEquiv {ι : Type} [Fintype ι] [Decida
             exact CFSG.GroupTheory.F4ModuleFromOperator.Operator.f4Module_omega_smul C hC (e w)
           have hpoint := congrArg (fun f : W →ₗ[ZMod 2] W => f v) he
           have hw := congrArg (fun x : W => x w) hpoint
-          simpa [LinearEquiv.mul_apply, LinearMap.comp_apply, huCfun] using hw⟩
+          simpa [mul_apply_eq_comp, LinearMap.comp_apply, huCfun] using hw⟩
       map_one' := by
         ext v
         rfl
@@ -727,7 +726,7 @@ private theorem centralizer_orderThree_mulEquiv {ι : Type} [Fintype ι] [Decida
       intro v
       have hg := (Subgroup.mem_centralizer_singleton_iff.mp g.2)
       have hpoint := congrArg (fun f : W ≃ₗ[ZMod 2] W => f v) hg
-      simpa [LinearEquiv.mul_apply, huCfun] using hpoint
+      simpa [mul_apply_eq_comp, huCfun] using hpoint
     · apply Subtype.ext
       ext v
       rfl

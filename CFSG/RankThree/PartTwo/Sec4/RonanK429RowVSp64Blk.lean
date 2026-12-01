@@ -179,10 +179,11 @@ theorem centQuasi_torusHom_const [Finite K] (hK : Nat.card K = 4) {c : Kˣ} (hc1
       simp [Matrix.diagonal_apply, Matrix.one_apply]
   refine ⟨(leviSL (K := K)).range, ?_, ?_, ?_, ⟨d, ?_, ?_, ?_, ?_⟩, ?_⟩
   · rintro _ ⟨B, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hdφ, ← map_mul, ← map_mul, hcS]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hdφ, ← map_mul,
+      ← map_mul, hcS]
   · intro a ha b hb
-    have ha' : a * d = d * a := Subgroup.mem_centralizer_singleton_iff.mp ha
-    have hb' : b * d = d * b := Subgroup.mem_centralizer_singleton_iff.mp hb
+    have ha' : a * d = d * a := (Subgroup.mem_centralizer_singleton_iff.mp ha).eq
+    have hb' : b * d = d * b := (Subgroup.mem_centralizer_singleton_iff.mp hb).eq
     obtain ⟨A, rfl⟩ := mem_range_leviSp_of_commute hcc ha'
     obtain ⟨B, rfl⟩ := mem_range_leviSp_of_commute hcc hb'
     have hdet : Matrix.GeneralLinearGroup.det ⁅A, B⁆ = 1 := by

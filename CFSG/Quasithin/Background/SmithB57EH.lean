@@ -70,7 +70,7 @@ theorem fix_of_perfect {L : Subgroup (MulAut V)} (hperf : commutator ↥L = ⊤)
           conv_lhs => rw [← inv_mul_cancel_right ((l' : MulAut V) v) v]
           rw [map_mul, h1]
         rw [MulAut.mul_apply, h2, mul_assoc, mul_comm] }
-  have hker : commutator ↥L ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥L ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hperf] at hker
   intro l hl
   have h := hker (Subgroup.mem_top ⟨l, hl⟩)

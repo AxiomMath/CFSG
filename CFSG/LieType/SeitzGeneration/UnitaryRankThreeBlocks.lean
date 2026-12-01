@@ -67,7 +67,7 @@ theorem sumOp_eq_zero_of_block {Y V : Type*} [Group Y] [AddCommGroup V] [Module 
       rw [← hgen]
       refine sup_le (sumOp_mem_fixSub ρ F w) (fun f' hf' => ?_)
       show ρ f' (sumOp ρ F w) = sumOp ρ F w
-      rw [← Module.End.mul_apply, hcF f' hf', Module.End.mul_apply, hw.1 f' hf']
+      rw [← mul_apply_eq_comp, hcF f' hf', mul_apply_eq_comp, hw.1 f' hf']
     exact hA'
   have h2 : sumOp ρ A (sumOp ρ F w) = 0 := by
     have hSS : sumOp ρ A * sumOp ρ F = (Fintype.card F : K) • sumOp ρ A := by
@@ -77,7 +77,7 @@ theorem sumOp_eq_zero_of_block {Y V : Type*} [Group Y] [AddCommGroup V] [Module 
       unfold sumOp at this
       simp_rw [this]
       simp [Nat.cast_smul_eq_nsmul]
-    rw [← Module.End.mul_apply, hSS, LinearMap.smul_apply, LinearMap.mem_ker.mp hw.2, smul_zero]
+    rw [← mul_apply_eq_comp, hSS, LinearMap.smul_apply, LinearMap.mem_ker.mp hw.2, smul_zero]
   have h3 := sumOp_apply_of_fix ρ A h1
   rw [h2] at h3
   have h4 := congrArg (fun z => ((Fintype.card A : ℕ) : K)⁻¹ • z) h3.symm
@@ -162,7 +162,7 @@ theorem ordNegQ_dvd_finrank_block (hU : UnitaryFieldData ℓ f K) {p : ℕ} (hp 
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, mul_smul]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_smul]
       rfl
   have hgp : (g : Module.End K W) ^ p = 1 := LinearMap.ext fun w => Subtype.ext (by
     rw [hpow, hxp, one_smul]
@@ -170,7 +170,7 @@ theorem ordNegQ_dvd_finrank_block (hU : UnitaryFieldData ℓ f K) {p : ℕ} (hp 
   have hker : LinearMap.ker ((g : Module.End K W) - 1) = ⊥ := by
     rw [Submodule.eq_bot_iff]
     intro w hw
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
     have hfix : act σ₀ n x w = w := congrArg Subtype.val hw
     exact Subtype.ext (block_fixed_eq_zero (act σ₀ n) hA
       (sup_zpowers_eq hp hFA hF hxA hxF) w.2 hfix)

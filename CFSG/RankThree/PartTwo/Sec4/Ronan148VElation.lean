@@ -149,7 +149,7 @@ theorem map_mem_elationLine {v : Fin 3 → F} {ρ : F ≃+* F} {a : F}
       refine Finset.sum_congr rfl fun i _ => ?_
       ring
     rw [smul_dotProduct, smul_eq_mul, ← h1, hy, map_zero]
-  · rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hgy]
+  · rw [Matrix.SpecialLinearGroup.map_apply_coe, hgy]
     ext i j
     by_cases hij : i = j
     · subst hij
@@ -326,7 +326,7 @@ theorem fieldAut_homology_data {Z : SpecialLinearGroup (Fin 3) F} {κ : F} {v φ
     (∃ a : F, ∀ i, ρ (v i) = a * v i) ∧ ρ ((κ + φ ⬝ᵥ v) / κ) = (κ + φ ⬝ᵥ v) / κ := by
   rw [fieldAut_proj] at h
   obtain ⟨μ, hμ0, hμ⟩ := exists_smul_of_proj_eq h.symm
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hZ] at hμ
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, hZ] at hμ
   have e : (κ • (1 : Matrix (Fin 3) (Fin 3) F) + vecMulVec v φ).map ρ.toRingHom =
       ρ κ • 1 + vecMulVec (fun i => ρ (v i)) (fun i => ρ (φ i)) := by
     ext i j
@@ -531,8 +531,7 @@ theorem exists_elation_model {τ : F ≃+* F} (hτ : orderOf τ = 3) {z t : proj
     · rw [← map_inv, ← map_mul, ← map_mul, fieldAut_proj]
       congr 1
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        coe_conj_homology hκ hZ hyv rfl, ← he', coe_elation]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conj_homology hκ hZ hyv rfl, ← he', coe_elation]
       ext i j
       by_cases hij : i = j
       · subst hij

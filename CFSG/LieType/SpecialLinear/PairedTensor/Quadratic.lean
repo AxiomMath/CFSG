@@ -119,18 +119,18 @@ theorem exists_parameter_line_of_mixed_quadratic
           by_cases hkl : k = l
           · subst hkl
             simp only [ite_true] at h ⊢
-            try ring_nf at h ⊢
+            ring_nf at h ⊢
             linear_combination h
           · simp only [Prod.mk.injEq, hkl, true_and, ite_false] at h ⊢
-            try ring_nf at h ⊢
+            ring_nf at h ⊢
             linear_combination h
         · by_cases hkl : k = l
           · subst hkl
             simp only [Prod.mk.injEq, hij, and_true, ite_false, ite_true] at h ⊢
-            try ring_nf at h ⊢
+            ring_nf at h ⊢
             linear_combination h
           · simp only [Prod.mk.injEq, hij, hkl, false_and, ite_false] at h ⊢
-            try ring_nf at h ⊢
+            ring_nf at h ⊢
             linear_combination h
       have hψLR : ψ L = ψ R := by rw [hLR]
       have hLval : ψ L = (aM.map σ k l) * ψ aM +
@@ -294,28 +294,28 @@ theorem exists_parameter_line_of_mixed_quadratic
           simp only [true_and, ite_true] at h ⊢
           simp only [smul_eq_mul] at h ⊢
           ring_nf at h
-          try rw [CharTwo.two_eq_zero] at h
+          rw [CharTwo.two_eq_zero] at h
           simp only [mul_zero, add_zero, zero_add] at h ⊢
           first | linear_combination h | linear_combination -h
         · simp only [h_kl, true_and, ite_false] at h ⊢
           simp only [zero_add, smul_eq_mul] at h ⊢
           ring_nf at h
-          try rw [CharTwo.two_eq_zero] at h
+          rw [CharTwo.two_eq_zero] at h
           simp only [mul_zero, add_zero] at h ⊢
-          try ring_nf at h ⊢
+          ring_nf at h ⊢
           first | linear_combination h | linear_combination -h
       · by_cases h_kl : k = l
         · subst h_kl
           simp only [h_ij, and_true, ite_false, ite_true] at h ⊢
           simp only [zero_add, smul_eq_mul] at h ⊢
           ring_nf at h
-          try rw [CharTwo.two_eq_zero] at h
+          rw [CharTwo.two_eq_zero] at h
           simp only [mul_zero, add_zero] at h ⊢
           first | linear_combination h | linear_combination -h
         · simp only [h_ij, h_kl, false_and, ite_false] at h ⊢
           simp only [zero_add, smul_eq_mul] at h ⊢
           ring_nf at h
-          try rw [CharTwo.two_eq_zero] at h
+          rw [CharTwo.two_eq_zero] at h
           simp only [mul_zero, add_zero] at h ⊢
           first | linear_combination h | linear_combination -h
     have hyσ : y + σ y = 0 := by

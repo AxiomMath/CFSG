@@ -402,6 +402,6 @@ theorem factL2NatRank_holds : FactL2NatRank := by
     have hpos : 0 < ∏ i, Nat.card (Pb i) :=
       Finset.prod_pos fun i _ => Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos h1
-  rw [rkIdx, hidx, ← pow_mul, padicValNat.prime_pow, mul_comm]
+  rw [rkIdx, hidx, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow, mul_comm]
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

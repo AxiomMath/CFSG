@@ -38,7 +38,7 @@ theorem ggF4_presentation_family {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G
   let F : M.Group →* ↥J := (Subgroup.inclusion hXJ).comp eX.toMonoidHom
   have hFsimple : ∀ i, F (M.simple i) = f i := fun i => rfl
   have hFrange : F.range = Subgroup.closure (Set.range f) := by
-    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroup_closure_range_simple,
+    rw [MonoidHom.range_eq_map, ← M.toCoxeterSystem.subgroupClosure_range_simple,
       MonoidHom.map_closure, ← Set.range_comp]
     congr 1
   have hGrange : (J.subtype.comp F).range = X := by

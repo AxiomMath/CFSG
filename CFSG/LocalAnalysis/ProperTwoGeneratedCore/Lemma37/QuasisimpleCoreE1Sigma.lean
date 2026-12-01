@@ -21,7 +21,7 @@ theorem e1M0_le_centralizer : e1M0 Z z ≤ Subgroup.centralizer {(z : G ⧸ Z)} 
   intro s hs
   obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hs
   rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-  simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, hg]
+  simpa only [QuotientGroup.mk'_apply] using hg.map (QuotientGroup.mk' Z)
 
 variable (he : e ∈ Subgroup.center G) (hZ : ∀ g, g ∈ Z ↔ g = 1 ∨ g = e)
 include he hZ

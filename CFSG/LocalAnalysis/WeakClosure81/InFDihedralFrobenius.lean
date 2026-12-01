@@ -220,10 +220,10 @@ private theorem mul_eGenP_zpowers_eq_top {r p : ℕ} (hr : r.Prime) (hr2 : r ≠
     constructor
     · intro hw
       exact ⟨E.mul_mem (E.mul_mem hbE hw.1) (E.inv_mem hbE),
-        Subgroup.Normal.conj_mem hRnorm w (hWleR hw) b⟩
+        hRnorm.conj_mem w (hWleR hw) b⟩
     · intro hw
       have hthis : w = b⁻¹ * (b * w * b⁻¹) * b := by group
-      have hcm := Subgroup.Normal.conj_mem hRnorm (b * w * b⁻¹) hw.2 b⁻¹
+      have hcm := hRnorm.conj_mem (b * w * b⁻¹) hw.2 b⁻¹
       simp only [inv_inv] at hcm
       exact ⟨hthis.symm ▸ E.mul_mem (E.mul_mem (E.inv_mem hbE) hw.1) hbE,
         hthis.symm ▸ hcm⟩
@@ -233,10 +233,10 @@ private theorem mul_eGenP_zpowers_eq_top {r p : ℕ} (hr : r.Prime) (hr2 : r ≠
     constructor
     · intro hw
       exact ⟨E.mul_mem (E.mul_mem htE hw.1) (E.inv_mem htE),
-        Subgroup.Normal.conj_mem hRnorm w (hWleR hw) t⟩
+        hRnorm.conj_mem w (hWleR hw) t⟩
     · intro hw
       have hthis : w = t⁻¹ * (t * w * t⁻¹) * t := by group
-      have hcm := Subgroup.Normal.conj_mem hRnorm (t * w * t⁻¹) hw.2 t⁻¹
+      have hcm := hRnorm.conj_mem (t * w * t⁻¹) hw.2 t⁻¹
       simp only [inv_inv] at hcm
       exact ⟨hthis.symm ▸ E.mul_mem (E.mul_mem (E.inv_mem htE) hw.1) htE,
         hthis.symm ▸ hcm⟩
@@ -290,7 +290,7 @@ private theorem mul_eGenP_zpowers_eq_top {r p : ℕ} (hr : r.Prime) (hr2 : r ≠
       simp [bq, xq]
     have hbtriv : tq * (bq * xq * bq⁻¹) * tq⁻¹ = bq * xq * bq⁻¹ := by
       rw [← hbxq]
-      exact htRbar (b * x * b⁻¹) (Subgroup.Normal.conj_mem hRnorm x hx b)
+      exact htRbar (b * x * b⁻¹) (hRnorm.conj_mem x hx b)
     have hmain : bq⁻¹ * xq * bq * (bq * xq * bq⁻¹)⁻¹ = 1 := by
       calc bq⁻¹ * xq * bq * (bq * xq * bq⁻¹)⁻¹
           = bq⁻¹ * xq * (tq * bq⁻¹ * tq⁻¹) * (bq * xq * bq⁻¹)⁻¹ := by

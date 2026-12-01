@@ -24,24 +24,24 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
   obtain ⟨hcomm, hfr, hZea⟩ := hS.special hp hP
   have hc : commutator P ≤ center P := hcomm.le
   have hp2 : 2 ≤ p := hp.two_le
-  have hof : ∀ v : Additive (Abelianization P), ∃ x : P,
-      Additive.ofMul (Abelianization.of x) = v := by
+  have hof : ∀ v : Additive (Group.Abelianization P), ∃ x : P,
+      Additive.ofMul (Group.Abelianization.of x) = v := by
     intro v
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
     exact ⟨x, hx⟩
-  have hof1 : ∀ x : P, Additive.ofMul (Abelianization.of x) = 0 ↔ x ∈ center P := by
+  have hof1 : ∀ x : P, Additive.ofMul (Group.Abelianization.of x) = 0 ↔ x ∈ center P := by
     intro x
-    rw [← hcomm, ← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← hcomm, ← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact Additive.ofMul.injective.eq_iff' rfl
-  have hpV : ∀ v : Additive (Abelianization P), p • v = 0 := by
+  have hpV : ∀ v : Additive (Group.Abelianization P), p • v = 0 := by
     intro v
     obtain ⟨x, rfl⟩ := hof v
     rw [← ofMul_pow, ← map_pow]
     exact (hof1 _).mpr (hfr ▸ pth_power_mem_frattini_of_isPGroup x)
-  have _ : Module (ZMod p) (Additive (Abelianization P)) := AddCommGroup.zmodModule hpV
-  have : Finite (Additive (Abelianization P)) :=
-    Finite.of_surjective (fun x : P => Additive.ofMul (Abelianization.of x)) fun v => hof v
-  have : Module.Finite (ZMod p) (Additive (Abelianization P)) := Module.Finite.of_finite
+  have _ : Module (ZMod p) (Additive (Group.Abelianization P)) := AddCommGroup.zmodModule hpV
+  have : Finite (Additive (Group.Abelianization P)) :=
+    Finite.of_surjective (fun x : P => Additive.ofMul (Group.Abelianization.of x)) fun v => hof v
+  have : Module.Finite (ZMod p) (Additive (Group.Abelianization P)) := Module.Finite.of_finite
   let _ : CommGroup (center P) := IsMulCommutative.instCommGroup
   have hpW : ∀ w : Additive (center P), p • w = 0 := by
     intro w
@@ -52,7 +52,7 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
     rfl
   have _ : Module (ZMod p) (Additive (center P)) := AddCommGroup.zmodModule hpW
   have : Module.Finite (ZMod p) (Additive (center P)) := Module.Finite.of_finite
-  let pr : Abelianization P → Abelianization P → center P := fun u v =>
+  let pr : Group.Abelianization P → Group.Abelianization P → center P := fun u v =>
     ⟨CFSG.RankThree.commPairing hc u v, hc (CFSG.RankThree.commPairing hc u v).2⟩
   have pr_mul_right : ∀ x y y', pr x (y * y') = pr x y * pr x y' := fun x y y' => by
     have h := congrArg Subtype.val (CFSG.RankThree.commPairing_mul_right hc x y y')
@@ -68,7 +68,7 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
     have h := pr_mul_left 1 1 y
     rw [mul_one] at h
     exact mul_eq_left.mp h.symm
-  let β₀ : Additive (Abelianization P) →+ Additive (Abelianization P) →+
+  let β₀ : Additive (Group.Abelianization P) →+ Additive (Group.Abelianization P) →+
       Additive (center P) :=
     { toFun := fun u =>
         { toFun := fun v => Additive.ofMul (pr (Additive.toMul u) (Additive.toMul v))
@@ -90,15 +90,15 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
         change Additive.ofMul (pr (Additive.toMul u * Additive.toMul u') _) = _
         rw [pr_mul_left]
         rfl }
-  let β : Additive (Abelianization P) →ₗ[ZMod p] Additive (Abelianization P) →ₗ[ZMod p]
+  let β : Additive (Group.Abelianization P) →ₗ[ZMod p] Additive (Group.Abelianization P) →ₗ[ZMod p]
       Additive (center P) :=
     LinearMap.mk₂ (ZMod p) (fun u v => β₀ u v)
       (fun u u' v => by rw [map_add, AddMonoidHom.add_apply])
       (fun c u v => (AddMonoidHom.toZModLinearMap p (β₀.flip v)).map_smul c u)
       (fun u v v' => map_add _ _ _)
       (fun c u v => (AddMonoidHom.toZModLinearMap p (β₀ u)).map_smul c v)
-  have hβ : ∀ x y : P, β (Additive.ofMul (Abelianization.of x))
-      (Additive.ofMul (Abelianization.of y)) =
+  have hβ : ∀ x y : P, β (Additive.ofMul (Group.Abelianization.of x))
+      (Additive.ofMul (Group.Abelianization.of y)) =
         Additive.ofMul ⟨CFSG.RankThree.lcomm x y, hc (CFSG.RankThree.lcomm_mem_commutator x y)⟩ :=
     fun x y => rfl
   have hβself : ∀ v, β v v = 0 := by
@@ -121,7 +121,7 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
     rw [← hy]
     simp only [CFSG.RankThree.lcomm, commutatorElement_def, inv_inv]
   let Bf : Module.Dual (ZMod p) (Additive (center P)) →
-      LinearMap.BilinForm (ZMod p) (Additive (Abelianization P)) := fun l => β.compr₂ l
+      LinearMap.BilinForm (ZMod p) (Additive (Group.Abelianization P)) := fun l => β.compr₂ l
   have halt : ∀ l : Module.Dual (ZMod p) (Additive (center P)), (Bf l).IsAlt := by
     intro l v
     rw [LinearMap.compr₂_apply, hβself, map_zero]
@@ -137,7 +137,7 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
       ext w
       obtain ⟨⟨z, hz⟩, rfl⟩ : ∃ z : center P, Additive.ofMul z = w := ⟨Additive.toMul w, rfl⟩
       obtain ⟨y, hy⟩ := hsurjZ x hx z hz
-      have h := hv (Additive.ofMul (Abelianization.of y))
+      have h := hv (Additive.ofMul (Group.Abelianization.of y))
       rw [LinearMap.compr₂_apply, hβ] at h
       have heq : (⟨CFSG.RankThree.lcomm x y, hc (CFSG.RankThree.lcomm_mem_commutator x y)⟩ :
           center P) = ⟨z, hz⟩ := Subtype.ext hy
@@ -146,11 +146,11 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
     refine ⟨hsep, fun v hv => hsep v fun w => ?_⟩
     rw [← (halt l).neg_eq, hv w]
     exact neg_zero
-  set d := Module.finrank (ZMod p) (Additive (Abelianization P)) with hd
+  set d := Module.finrank (ZMod p) (Additive (Group.Abelianization P)) with hd
   set m := Module.finrank (ZMod p) (Additive (center P)) with hm
   have hindex : (center P).index = p ^ d := by
     rw [← hcomm, index_eq_card, ← Nat.card_zmod p]
-    exact Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive (Abelianization P))
+    exact Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive (Group.Abelianization P))
   have hcardZ : Nat.card (center P) = p ^ m := by
     rw [← Nat.card_zmod p]
     exact Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive (center P))
@@ -181,7 +181,7 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
   obtain ⟨n, hn⟩ := (halt l₀).even_finrank (hnd l₀ hl₀)
   have hd2 : d = 2 * n := by rw [hd, hn, two_mul]
   have hn1 : 1 ≤ n := by omega
-  let eb := Module.finBasisOfFinrankEq (ZMod p) (Additive (Abelianization P)) (hd.symm.trans hd2)
+  let eb := Module.finBasisOfFinrankEq (ZMod p) (Additive (Group.Abelianization P)) (hd.symm.trans hd2)
   let Ag : Fin m → Matrix (Fin (2 * n)) (Fin (2 * n)) (ZMod p) := fun i =>
     LinearMap.BilinForm.toMatrix eb (Bf (wb.coord i))
   have hmn : 2 * m ≤ 2 * n := by
@@ -206,8 +206,8 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
       rw [hsum]
       exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero eb).mp (hnd la hla)
   refine ⟨n, m, hn1, by rw [hindex, hd2], hcardZ, hm1, by omega, fun A hA => ?_⟩
-  let U : Submodule (ZMod p) (Additive (Abelianization P)) :=
-    AddSubgroup.toZModSubmodule p (Subgroup.toAddSubgroup (A.map Abelianization.of))
+  let U : Submodule (ZMod p) (Additive (Group.Abelianization P)) :=
+    AddSubgroup.toZModSubmodule p (Subgroup.toAddSubgroup (A.map Group.Abelianization.of))
   have hUiso : U ≤ (Bf l₀).orthogonal U := by
     intro v hv
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
@@ -215,8 +215,8 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
     obtain ⟨a, ha, hau⟩ := hu
     obtain ⟨b, hb, hbv⟩ := hv
     rw [LinearMap.compr₂_apply]
-    have hu' : u = Additive.ofMul (Abelianization.of a) := by rw [hau]; rfl
-    have hv' : v = Additive.ofMul (Abelianization.of b) := by rw [hbv]; rfl
+    have hu' : u = Additive.ofMul (Group.Abelianization.of a) := by rw [hau]; rfl
+    have hv' : v = Additive.ofMul (Group.Abelianization.of b) := by rw [hbv]; rfl
     rw [hu', hv', hβ]
     have h1 : (⟨CFSG.RankThree.lcomm a b, hc (CFSG.RankThree.lcomm_mem_commutator a b)⟩ :
         center P) = 1 := by
@@ -233,10 +233,10 @@ theorem IsSemiExtraspecial.rank_data [Finite P] (hp : p.Prime) (hP : IsPGroup p 
     rw [LinearMap.BilinForm.finrank_orthogonal (hnd l₀ hl₀)] at h1
     omega
   have hUcard : Nat.card U = (center P).relIndex A := by
-    have h1 : Nat.card U = Nat.card (A.map Abelianization.of) :=
+    have h1 : Nat.card U = Nat.card (A.map Group.Abelianization.of) :=
       Nat.card_congr (Equiv.subtypeEquiv Additive.toMul fun v => Iff.rfl)
-    have h2 := index_ker (Abelianization.of.domRestrict A)
-    rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, Abelianization.ker_of,
+    have h2 := index_ker (Group.Abelianization.of.domRestrict A)
+    rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, Group.Abelianization.ker_of,
       hcomm] at h2
     rw [h1, ← h2]
     rfl

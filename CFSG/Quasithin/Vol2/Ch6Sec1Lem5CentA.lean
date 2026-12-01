@@ -47,19 +47,19 @@ theorem exists_inl_sl22 (s₁ s₂ : SL22 × SL22) (h₁ : s₁ ≠ 1) (h₂ : s
     Prod.mk_mul_mk] at h₁ h₂ h₁₂ h₁2 h₂2 hc ⊢
   rcases eq_of_commute_sl22 a c h₁2.1 h₂2.1 hc.1 with rfl | rfl | rfl <;>
   rcases eq_of_commute_sl22 b d h₁2.2 h₂2.2 hc.2 with rfl | rfl | rfl <;>
-  (simp_all [sq]; try exact fun h => h₁₂ h.symm)
+  (simp_all [sq, eq_comm])
 
 theorem isSolvable_sl22 : Group.IsSolvable SL22 := by
   rw [Group.isSolvable_def]
   refine ⟨2, ?_⟩
-  have h1 : derivedSeries SL22 1 ≤ Subgroup.zpowers g3_615 := by
-    rw [derivedSeries_succ, derivedSeries_zero, Subgroup.commutator_le]
+  have h1 : Subgroup.derivedSeries SL22 1 ≤ Subgroup.zpowers g3_615 := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, Subgroup.commutator_le]
     intro a _ b _
     rcases commutator_mem_sl22 a b with h | h | h
     · rw [commutatorElement_def, h]; exact Subgroup.one_mem _
     · rw [commutatorElement_def, h]; exact Subgroup.mem_zpowers _
     · rw [commutatorElement_def, h]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _)
-  rw [derivedSeries_succ, eq_bot_iff]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
   refine (Subgroup.commutator_mono h1 h1).trans ?_
   rw [Subgroup.commutator_le]
   intro a ha b hb

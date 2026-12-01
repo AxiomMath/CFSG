@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.WeylTransitive
 public import CFSG.LieType.Steinberg.Bruhat
+import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 

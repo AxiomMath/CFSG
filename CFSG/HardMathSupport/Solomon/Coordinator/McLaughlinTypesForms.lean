@@ -133,17 +133,17 @@ section Symplectic
 
 noncomputable def mclt_bilinIsometryGroupEquiv {K : Type*} [Field K] [Module K V]
     (B : LinearMap.BilinForm K V) :
-    bilinIsometryGroup B ≃* TauCeti.BilinForm.isometryGroup B :=
+    bilinIsometryGroup B ≃* LinearMap.BilinForm.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv K V).subgroupMap (bilinIsometryGroup B)).trans
     (MulEquiv.subgroupCongr (by
       ext g
       constructor
       · rintro ⟨h, hh, rfl⟩
-        exact TauCeti.BilinForm.mem_isometryGroup_iff.mpr hh
+        exact LinearMap.BilinForm.mem_isometryGroup_iff.mpr hh
       · intro hg
         refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv K V).symm g, ?_,
           (LinearMap.GeneralLinearGroup.generalLinearEquiv K V).apply_symm_apply g⟩
-        exact TauCeti.BilinForm.mem_isometryGroup_iff.mp hg))
+        exact LinearMap.BilinForm.mem_isometryGroup_iff.mp hg))
 
 theorem mclt_exists_bilinIsometryGroup_equiv_statedSp {K : Type} [Field K] [Module K V]
     [FiniteDimensional K V] {f : LinearMap.BilinForm K V} (hnd : f.Nondegenerate)

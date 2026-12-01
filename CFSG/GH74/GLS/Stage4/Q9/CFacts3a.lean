@@ -306,7 +306,7 @@ theorem oddC_three
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy3]
   have hN : ψ₁ ⟨m, hm₁⟩ ∈ centralizer ({ψ₁ ⟨y, hy⟩} : Set SL2) := by
     refine mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp hmy)
   have hNodd : Odd (orderOf (ψ₁ ⟨m, hm₁⟩)) := by

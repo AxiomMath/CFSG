@@ -45,7 +45,6 @@ theorem mem_normalizer_centralizer_of_conj_eq_sq {G : Type*} [Group G] {g z : G}
   rw [Subgroup.mem_normalizer_iff]
   intro a
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  change Commute a z ↔ Commute (g * a * g⁻¹) z
   rw [← Commute.conj_iff g, h, ← key]
 
 

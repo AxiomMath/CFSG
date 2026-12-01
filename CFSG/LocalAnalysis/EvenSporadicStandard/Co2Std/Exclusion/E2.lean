@@ -356,8 +356,8 @@ theorem Hyp.P_le_centralizer_z (h : Hyp G L A T z t) :
     exact mem_centralizer_singleton_iff.mpr (h.commute_of_mem (h.set.le ht'))
   · intro w hw
     rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hw with rfl | rfl
-    · exact mem_centralizer_singleton_iff.mpr (by group)
-    · exact mem_centralizer_singleton_iff.mpr (by group)
+    · exact mem_centralizer_singleton_iff.mpr (Commute.one_left z)
+    · exact mem_centralizer_singleton_iff.mpr (Commute.refl _)
 
 theorem Hyp.center_P_cases (h : Hyp G L A T z t) {c : G}
     (hcP : c ∈ T ⊔ zpowers z) (hc : ∀ p ∈ (T ⊔ zpowers z : Subgroup G), p * c = c * p) :

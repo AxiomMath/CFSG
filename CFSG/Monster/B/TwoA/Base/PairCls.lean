@@ -186,7 +186,7 @@ theorem modTwoEnd_gO_mul_PO_pairCls (a : C) (p : AutPerm) {x y : Fin 24} (hxy : 
   have hu := (pairVec_mem hxy b).1
   have hpxy : (p : Equiv.Perm (Fin 24)) x ≠ (p : Equiv.Perm (Fin 24)) y :=
     (p : Equiv.Perm (Fin 24)).injective.ne hxy
-  rw [modTwoEnd_mul, Module.End.mul_apply, pairCls, Griess.classOf_eq_cls hu, modTwoEnd_gO_cls,
+  rw [modTwoEnd_mul, mul_apply_eq_comp, pairCls, Griess.classOf_eq_cls hu, modTwoEnd_gO_cls,
     modTwoEnd_PO_cls, pairCls, ← Griess.classOf_eq_cls]
   rw [signVec_pairVec_comp, classOf_sgnI_smul (pairVec_mem hpxy _).1]
 

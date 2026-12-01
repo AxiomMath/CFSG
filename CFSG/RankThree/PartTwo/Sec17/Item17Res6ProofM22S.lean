@@ -151,7 +151,8 @@ theorem oTwoCY0_eq_kimg [(kerAO2 A Y₀).Normal] {a : ↥Y₀} (ha : (a : G) ∈
   have hcomm : ∀ y : ↥Y₀, ι y ∈ Subgroup.centralizer {alphaY0 A Y₀ a ha} ↔ κ y ∈ C := by
     intro y
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, hαa, hι,
-      MonoidHom.comp_apply, MonoidHom.comp_apply, ← map_mul, ← map_mul, ← map_mul, ← map_mul]
+      commute_iff_eq, commute_iff_eq, MonoidHom.comp_apply, MonoidHom.comp_apply,
+      ← map_mul, ← map_mul, ← map_mul, ← map_mul]
     exact mk_inclusion_eq_iff_mk_eq _ _
   have hmemY : ∀ x, x ∈ imgY0 A Y₀ Y₀ ↔ ∃ y : ↥Y₀, ι y = x := by
     intro x

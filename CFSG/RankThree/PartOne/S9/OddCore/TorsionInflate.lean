@@ -54,7 +54,7 @@ theorem map_inf_centralizer_singleton {G' : Type*} [Group G'] (f : G →* G')
     exact Subgroup.mem_centralizer_singleton_iff.1 hy
   · rintro ⟨d, ⟨hd, hdc⟩, rfl⟩
     refine ⟨Subgroup.mem_map_of_mem f hd, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hdc]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hdc) f
 
 end Inflate
 

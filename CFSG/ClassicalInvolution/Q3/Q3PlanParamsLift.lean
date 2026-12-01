@@ -19,13 +19,13 @@ theorem sl2Three_exists_metabelian_commutator :
     ⟨!![0, 1; 2, 0], by decide⟩, ⟨!![0, 1; 2, 2], by decide⟩, ?_⟩
   decide +kernel
 
-theorem sl2Three_derivedSeries_two_ne_bot : derivedSeries SL(2, ZMod 3) 2 ≠ ⊥ := by
+theorem sl2Three_derivedSeries_two_ne_bot : Subgroup.derivedSeries SL(2, ZMod 3) 2 ≠ ⊥ := by
   obtain ⟨a, b, c, d, h⟩ := sl2Three_exists_metabelian_commutator
   intro hbot
-  have hmem : ⁅⁅a, b⁆, ⁅c, d⁆⁆ ∈ derivedSeries SL(2, ZMod 3) 2 := by
-    have h1 : ∀ x y : SL(2, ZMod 3), ⁅x, y⁆ ∈ derivedSeries SL(2, ZMod 3) 1 := fun x y =>
+  have hmem : ⁅⁅a, b⁆, ⁅c, d⁆⁆ ∈ Subgroup.derivedSeries SL(2, ZMod 3) 2 := by
+    have h1 : ∀ x y : SL(2, ZMod 3), ⁅x, y⁆ ∈ Subgroup.derivedSeries SL(2, ZMod 3) 1 := fun x y =>
       Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_mem_commutator (h1 a b) (h1 c d)
   rw [hbot, Subgroup.mem_bot, h] at hmem
   have : (-1 : SL(2, ZMod 3)) ≠ 1 := by decide +kernel
@@ -340,15 +340,16 @@ theorem exists_oddGenerated_of_isClassicalMember3 (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center K) {L : Subgroup X} {z : X} (h : IsClassicalMember3 L z) :
     ∃ w : K, w * w = 1 ∧ ∃ N : Subgroup K, N ≤ Subgroup.centralizer ({w} : Set K) ∧
       IsSubnormal N (Subgroup.centralizer ({w} : Set K)) ∧ Group.IsSolvable N ∧
-      IsOddGenerated N ∧ derivedSeries N 2 ≠ ⊥ := by
+      IsOddGenerated N ∧ Subgroup.derivedSeries N 2 ≠ ⊥ := by
   obtain ⟨w, hw2, hψw, hCw⟩ := exists_involution_lift_of_isClassicalMember3 ψ hψ hker h
   have hsubN : IsSubnormal (L.comap ψ) (Subgroup.centralizer ({w} : Set K)) := by
     have h1 := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_comap ψ h.subnormal
     have hCC : Subgroup.centralizer ({w} : Set K) ≤
         (Subgroup.centralizer ({z} : Set X)).comap ψ := by
       intro g hg
-      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ← hψw, ← map_mul,
-        ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hg]
+      rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+      rw [← hψw]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map ψ
     have h2 := CFSG.ClassicalInvolution.ModelFacts.isSubnormal_inf h1 hCC
     rwa [inf_eq_left.mpr hCw] at h2
   have hsolvN : Group.IsSolvable ↥(L.comap ψ) := by
@@ -412,7 +413,7 @@ theorem exists_oddGenerated_of_isClassicalMember3 (hψ : Function.Surjective ψ)
       simp only [hφ, MonoidHom.comp_apply, MonoidHom.codRestrict_apply, Subgroup.coe_subtype,
         MulEquiv.coe_toMonoidHom, QuotientGroup.mk'_apply]
       rw [this, hl, MulEquiv.apply_symm_apply]
-    have := map_derivedSeries_eq hφsurj 2
+    have := Subgroup.map_derivedSeries_eq hφsurj 2
     rw [hbot, Subgroup.map_bot] at this
     exact sl2Three_derivedSeries_two_ne_bot this.symm
 
@@ -420,7 +421,7 @@ theorem false_of_isClassicalMember3_of_oddGenerated (hψ : Function.Surjective �
     (hker : ψ.ker ≤ Subgroup.center K)
     (hP : ∀ w : K, w * w = 1 → ∀ N : Subgroup K, N ≤ Subgroup.centralizer ({w} : Set K) →
       IsSubnormal N (Subgroup.centralizer ({w} : Set K)) → Group.IsSolvable N →
-        IsOddGenerated N → derivedSeries N 2 = ⊥)
+        IsOddGenerated N → Subgroup.derivedSeries N 2 = ⊥)
     {L : Subgroup X} {z : X} (h : IsClassicalMember3 L z) : False := by
   obtain ⟨w, hw, N, hNC, hNs, hNsolv, hNodd, hNd⟩ :=
     exists_oddGenerated_of_isClassicalMember3 ψ hψ hker h

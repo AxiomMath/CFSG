@@ -22,7 +22,7 @@ variable {S Z : Subgroup G} (hS : Special S Z)
 include hS
 
 omit [Finite G] in
-theorem card_abelianization_mul : Nat.card (Abelianization ↥S) * Nat.card Z = Nat.card S := by
+theorem card_abelianization_mul : Nat.card (Group.Abelianization ↥S) * Nat.card Z = Nat.card S := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator ↥S)
   have h2 : Nat.card (commutator ↥S) = Nat.card Z := by
     rw [← Subgroup.card_map_of_injective (K := commutator ↥S) S.subtype_injective,
@@ -35,11 +35,11 @@ theorem card_abelianization_mul : Nat.card (Abelianization ↥S) * Nat.card Z = 
 theorem card_commutator_mul_card_le {d : G} (hd : d ∈ normalizer (S : Set G)) {C : Subgroup G}
     (hZC : Z ≤ C) (hCS : C ≤ S) (hC : ∀ c ∈ C, c⁻¹ * (d * c * d⁻¹) ∈ Z) :
     Nat.card (⁅S, zpowers d⁆ ⊔ Z : Subgroup G) * Nat.card C ≤ Nat.card S * Nat.card Z := by
-  set Q := Abelianization ↥S
+  set Q := Group.Abelianization ↥S
   let F : Q →* Q := (MonoidHom.id Q)⁻¹ * abelConj d hd
   have hF : ∀ m, F m = m⁻¹ * abelConj d hd m := fun m => rfl
-  set W : Subgroup G := (F.range.comap Abelianization.of).map S.subtype with hWdef
-  have hmemW : ∀ {s : G} (hs : s ∈ S), Abelianization.of (⟨s, hs⟩ : ↥S) ∈ F.range → s ∈ W :=
+  set W : Subgroup G := (F.range.comap Group.Abelianization.of).map S.subtype with hWdef
+  have hmemW : ∀ {s : G} (hs : s ∈ S), Group.Abelianization.of (⟨s, hs⟩ : ↥S) ∈ F.range → s ∈ W :=
     fun {s} hs h => ⟨⟨s, hs⟩, h, rfl⟩
   have hWS : W ≤ S := map_subtype_le _
   have hFc : ∀ m, abelConj d hd (F m) = F (abelConj d hd m) := fun m => by
@@ -57,7 +57,7 @@ theorem card_commutator_mul_card_le {d : G} (hd : d ∈ normalizer (S : Set G)) 
       have e : s * d * s⁻¹ * d⁻¹ = s * (d * s⁻¹ * d⁻¹) := by group
       rw [e]
       exact mul_mem hs h1
-    refine hmemW hx ⟨(Abelianization.of (⟨s, hs⟩ : ↥S))⁻¹, ?_⟩
+    refine hmemW hx ⟨(Group.Abelianization.of (⟨s, hs⟩ : ↥S))⁻¹, ?_⟩
     rw [hF, inv_inv, ← map_inv, abelConj_of, ← map_mul]
     congr 1
     exact Subtype.ext (by simp only [Subgroup.coe_mul, coe_conjS, Subgroup.coe_inv]; group)
@@ -87,21 +87,21 @@ theorem card_commutator_mul_card_le {d : G} (hd : d ∈ normalizer (S : Set G)) 
   have hcardW : Nat.card W = Nat.card F.range * Nat.card Z := by
     rw [hWdef, Subgroup.card_map_of_injective S.subtype_injective,
       CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.card_comap_of_surjective
-        (f := Abelianization.of) (fun x => QuotientGroup.mk_surjective x),
-      Abelianization.ker_of]
+        (f := Group.Abelianization.of) (fun x => QuotientGroup.mk_surjective x),
+      Group.Abelianization.ker_of]
     congr 1
     rw [← Subgroup.card_map_of_injective (K := commutator ↥S) S.subtype_injective,
       _root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype,
       hS.comm]
-  have hker : (C.subgroupOf S).map Abelianization.of ≤ F.ker := by
+  have hker : (C.subgroupOf S).map Group.Abelianization.of ≤ F.ker := by
     rintro _ ⟨c, hc, rfl⟩
     rw [MonoidHom.mem_ker, hF, abelConj_of, inv_mul_eq_one, abel_of_eq_of_iff hS]
     exact hC c (mem_subgroupOf.mp hc)
-  have hcardC : Nat.card ((C.subgroupOf S).map Abelianization.of) * Nat.card Z = Nat.card C := by
-    let ψ : ↥(C.subgroupOf S) →* Abelianization ↥S :=
-      (Abelianization.of : ↥S →* Abelianization ↥S).comp (C.subgroupOf S).subtype
-    have hrange : ψ.range = (C.subgroupOf S).map Abelianization.of := by
+  have hcardC : Nat.card ((C.subgroupOf S).map Group.Abelianization.of) * Nat.card Z = Nat.card C := by
+    let ψ : ↥(C.subgroupOf S) →* Group.Abelianization ↥S :=
+      (Group.Abelianization.of : ↥S →* Group.Abelianization ↥S).comp (C.subgroupOf S).subtype
+    have hrange : ψ.range = (C.subgroupOf S).map Group.Abelianization.of := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_map, ← MonoidHom.range_eq_map,
         Subgroup.range_subtype]
     have hkerψ : Nat.card ψ.ker = Nat.card Z := by
@@ -111,8 +111,8 @@ theorem card_commutator_mul_card_le {d : G} (hd : d ∈ normalizer (S : Set G)) 
       have e : ψ.ker = (commutator ↥S).subgroupOf (C.subgroupOf S) := by
         ext x
         rw [MonoidHom.mem_ker, mem_subgroupOf]
-        show Abelianization.of (x : ↥S) = 1 ↔ _
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+        show Group.Abelianization.of (x : ↥S) = 1 ↔ _
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
       rw [e, Nat.card_congr (subgroupOfEquivOfLe hle').toEquiv,
         ← Subgroup.card_map_of_injective (K := commutator ↥S) S.subtype_injective,
         _root_.commutator_def,
@@ -129,7 +129,7 @@ theorem card_commutator_mul_card_le {d : G} (hd : d ∈ normalizer (S : Set G)) 
   calc Nat.card (⁅S, zpowers d⁆ ⊔ Z : Subgroup G) * Nat.card C
       ≤ (Nat.card F.range * Nat.card Z) * Nat.card C := Nat.mul_le_mul_right _ h3
     _ = (Nat.card F.range * Nat.card Z) *
-        (Nat.card ((C.subgroupOf S).map Abelianization.of) * Nat.card Z) := by rw [hcardC]
+        (Nat.card ((C.subgroupOf S).map Group.Abelianization.of) * Nat.card Z) := by rw [hcardC]
     _ ≤ (Nat.card F.range * Nat.card Z) * (Nat.card F.ker * Nat.card Z) :=
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ h4)
     _ = (Nat.card F.ker * Nat.card F.range) * Nat.card Z * Nat.card Z := by ring

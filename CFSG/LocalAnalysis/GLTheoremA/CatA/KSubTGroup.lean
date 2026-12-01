@@ -96,7 +96,7 @@ theorem inf_centralizer_singleton_eq [Finite H] {D J : Subgroup H} {a d : H}
       exact inf_le_left
     have hmemT : ∀ y, y ∈ T ↔ y ∈ D ∧ y * x = x * y := by
       intro y
-      rw [hT, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+      rw [hT, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hza_T : Subgroup.zpowers a ≤ T := by
       rw [Subgroup.zpowers_le, hmemT]
       exact ⟨haD, (haJ x hxJ).symm⟩

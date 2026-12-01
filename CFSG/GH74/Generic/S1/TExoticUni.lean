@@ -38,10 +38,10 @@ theorem exists_bar_neg [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) (hq : 2 �
     have hcard := Polynomial.card_le_degree_of_subset_roots
       (p := (Polynomial.X ^ q - Polynomial.X : Polynomial F)) (Z := Finset.univ) (fun x _ => by
         rw [Polynomial.mem_roots', Polynomial.IsRoot.def]
-        refine ⟨FiniteField.X_pow_card_sub_X_ne_zero F hq, ?_⟩
+        refine ⟨Polynomial.X_pow_sub_X_ne_zero (R := F) hq, ?_⟩
         simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X]
         rw [← hbar, hcon, sub_self])
-    rw [FiniteField.X_pow_card_sub_X_natDegree_eq F hq, Finset.card_univ,
+    rw [Polynomial.natDegree_X_pow_sub_X (R := F) hq, Finset.card_univ,
       ← Nat.card_eq_fintype_card, hF] at hcard
     nlinarith
   refine ⟨w - bar w, sub_ne_zero.2 hw.symm, ?_⟩

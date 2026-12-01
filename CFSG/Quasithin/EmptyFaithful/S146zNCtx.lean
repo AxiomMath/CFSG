@@ -487,7 +487,9 @@ theorem CCtx.rank_le_two (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s) {X 
   have hne : (centralizerMod Zz X (U₁ ⊔ U₂)).relIndex X ≠ 0 :=
     (Nat.pos_of_dvd_of_pos hdvd hpos).ne'
   generalize (centralizerMod Zz X (U₁ ⊔ U₂)).relIndex X = n at hle4 hne
-  have h1 : padicValNat 2 n ≤ Nat.log 2 n := padicValNat_le_nat_log n
+  have h1 : padicValNat 2 n ≤ Nat.log 2 n := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_le_nat_log n
   have h2 : Nat.log 2 n < 3 := Nat.log_lt_of_lt_pow hne (by omega : n < 2 ^ 3)
   omega
 

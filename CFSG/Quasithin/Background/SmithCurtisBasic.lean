@@ -13,7 +13,7 @@ variable {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
   (ρ : Representation k G V)
 
 theorem act_mul (g h : G) (v : V) : ρ g (ρ h v) = ρ (g * h) v := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 @[expose] def fixSub (S : Subgroup G) : Submodule k V where
   carrier := {v | ∀ g ∈ S, ρ g v = v}
@@ -83,7 +83,7 @@ theorem augSub_sup_le (S T : Subgroup G) : augSub ρ (S ⊔ T) ≤ augSub ρ S �
     rcases hx with hx | hx
     · exact Submodule.mem_sup_left (sub_mem_augSub ρ hx v)
     · exact Submodule.mem_sup_right (sub_mem_augSub ρ hx v)
-  | one => intro v; rw [map_one, Module.End.one_apply, sub_self]; exact zero_mem _
+  | one => intro v; rw [map_one, one_apply_eq_self, sub_self]; exact zero_mem _
   | mul x y _ _ hx hy =>
     intro v
     have e : ρ (x * y) v - v = (ρ x (ρ y v) - ρ y v) + (ρ y v - v) := by
@@ -93,7 +93,7 @@ theorem augSub_sup_le (S T : Subgroup G) : augSub ρ (S ⊔ T) ≤ augSub ρ S �
   | inv x _ hx =>
     intro v
     have e : ρ x⁻¹ v - v = -(ρ x (ρ x⁻¹ v) - ρ x⁻¹ v) := by
-      rw [act_mul, mul_inv_cancel, map_one, Module.End.one_apply]; abel
+      rw [act_mul, mul_inv_cancel, map_one, one_apply_eq_self]; abel
     rw [e]
     exact neg_mem (hx _)
 
@@ -154,7 +154,7 @@ theorem exists_fixed_ne {p : ℕ} [hp : Fact p.Prime] [CharP k p] {S : Subgroup 
     { smul := fun s v => ρ s v
       one_smul := fun v => by
         change ρ ((1 : S) : G) v = v
-        rw [Subgroup.coe_one, map_one, Module.End.one_apply]
+        rw [Subgroup.coe_one, map_one, one_apply_eq_self]
       mul_smul := fun a b v => by
         change ρ ((a * b : S) : G) v = ρ a (ρ b v)
         rw [Subgroup.coe_mul, act_mul]
@@ -204,7 +204,7 @@ theorem orbitSpan_stable (x : V) (g : G) {w : V} (hw : w ∈ orbitSpan ρ x) :
 theorem mem_orbitSpan_self (x : V) : x ∈ orbitSpan ρ x :=
   Submodule.subset_span ⟨1, by
     show ρ 1 x = x
-    rw [map_one, Module.End.one_apply]⟩
+    rw [map_one, one_apply_eq_self]⟩
 
 theorem orbitSpan_eq_top {ρ : Representation k G V} (hρ : IsSimpleRep ρ) {x : V} (hx : x ≠ 0) :
     orbitSpan ρ x = ⊤ := by
@@ -221,10 +221,10 @@ theorem orbitSpan_eq_top {ρ : Representation k G V} (hρ : IsSimpleRep ρ) {x :
   toFun g := (ρ g).restrict (hW g)
   map_one' := by
     ext w
-    simp only [LinearMap.restrict_apply, map_one, Module.End.one_apply]
+    simp only [LinearMap.restrict_apply, map_one, one_apply_eq_self]
   map_mul' g h := by
     ext w
-    simp only [LinearMap.restrict_apply, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.restrict_apply, map_mul, mul_apply_eq_comp]
 
 theorem restrictRep_apply (W : Submodule k V) (hW : ∀ g : G, ∀ w ∈ W, ρ g w ∈ W) (g : G)
     (w : W) : ((restrictRep ρ W hW g w : W) : V) = ρ g w := rfl
@@ -277,7 +277,7 @@ theorem exists_eigen_of_prod_eq_zero {M : Type*} [AddCommGroup M] [Module k M] [
       simpa using hab
     | cons a t ih =>
       intro hts
-      rw [List.map_cons, List.prod_cons, Module.End.coe_mul]
+      rw [List.map_cons, List.prod_cons, FunLike.coe_mul_eq_comp]
       exact (hinj a (hts a List.mem_cons_self)).comp
         (ih fun b hb => hts b (List.mem_cons_of_mem a hb))
   have h := hprod s fun _ ha => ha
@@ -320,11 +320,11 @@ theorem exists_weight_vector {H : Subgroup G} [Finite H]
       | zero => intro v; rw [pow_zero, pow_zero, map_one]; rfl
       | succ n ih =>
         intro v
-        rw [pow_succ, Module.End.mul_apply, ih, pow_succ, ← act_mul]
+        rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, ← act_mul]
         rfl
     have hAe : A ^ e = 1 := by
       ext v
-      rw [hpow, he, map_one, Module.End.one_apply, Module.End.one_apply]
+      rw [hpow, he, map_one, one_apply_eq_self, one_apply_eq_self]
     have hA : (s.map fun a => A - algebraMap k (Module.End k M') a).prod = 0 := by
       have h1 := congrArg (Polynomial.aeval A) hs
       rw [map_sub, map_pow, Polynomial.aeval_X, map_one, hAe, sub_self, map_list_prod,

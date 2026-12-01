@@ -128,7 +128,7 @@ private theorem lift_component (σ : G →* T) (hσ : Function.Surjective σ)
       intro s hs
       rw [Subgroup.mem_centralizer_singleton_iff] at hs
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hs]
+      exact hs.map σ
     rw [inf_eq_right.2 hle] at h2
     refine IsSubnormal.step (M := H ⊓ Subgroup.centralizer ({l} : Set G)) (le_inf hJ₀H hJ₀C) ?_ h2
     rw [Subgroup.normal_subgroupOf_iff (le_inf hJ₀H hJ₀C)]

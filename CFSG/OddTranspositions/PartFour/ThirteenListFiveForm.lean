@@ -155,7 +155,7 @@ private theorem toLinEquiv_refl {v : Fin 4 → ZMod 5} (hv : minusBilin v v = 1)
 private theorem squareClassHom_eq_one_of_isSquare {u : (ZMod 5)ˣ}
     (hu : IsSquare (u : ZMod 5)) : TauCeti.squareClassHom u = 1 := by
   rw [← MonoidHom.mem_ker, TauCeti.ker_squareClassHom, Subgroup.mem_square]
-  exact TauCeti.isSquare_units_val_iff.mp hu
+  exact Units.isSquare_coe_iff.mp hu
 
 private theorem spinorNorm_eq_one {g : GL (Fin 4) (ZMod 5)} (hg : g ∈ reflGroup minusBilin) :
     (detSpinorNorm Qm_nondegenerate ⟨toLinEquiv (Fin 4) (ZMod 5) g,
@@ -247,16 +247,22 @@ private theorem spinorNorm_negOrthogonal :
     (detSpinorNorm Qm_nondegenerate (QuadraticMap.negOrthogonal Qm)).2 ≠ 1 := by
   rw [bl_prod_reflectO, map_list_prod, List.map_map]
   have hper : ∀ v ∈ bl, (detSpinorNorm Qm_nondegenerate ∘ reflO) v =
-      ((-1 : (ZMod 5)ˣ), TauCeti.squareClassHom (unitQ v)) := fun v hv =>
+      (((-1 : (ZMod 5)ˣ), TauCeti.squareClassHom (unitQ v)) :
+        (ZMod 5)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 5))) := fun v hv =>
     detSpinorNorm_reflO (bl_ne_zero v hv)
   rw [List.map_congr_left hper]
   have hsnd : ∀ l : List (Fin 4 → ZMod 5),
-      ((l.map fun v => ((-1 : (ZMod 5)ˣ), TauCeti.squareClassHom (unitQ v))).prod).2 =
-        TauCeti.squareClassHom ((l.map unitQ).prod) := by
+      ((l.map fun v => (((-1 : (ZMod 5)ˣ), TauCeti.squareClassHom (unitQ v)) :
+        (ZMod 5)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 5)))).prod).2 =
+        (TauCeti.squareClassHom ((l.map unitQ).prod) :
+          Multiplicative (TauCeti.SquareClassGroup (ZMod 5))) := by
     intro l
     induction l with
     | nil => exact (map_one TauCeti.squareClassHom).symm
-    | cons a l ih => simp only [List.map_cons, List.prod_cons, Prod.snd_mul, ih, map_mul]
+    | cons a l ih =>
+      rw [List.map_cons, List.prod_cons, Prod.snd_mul, ih, List.map_cons, List.prod_cons,
+        map_mul]
+      rfl
   rw [hsnd]
   have hval : (((bl.map unitQ).prod : (ZMod 5)ˣ) : ZMod 5) = 3 := by
     change (Units.coeHom (ZMod 5)) ((bl.map unitQ).prod) = 3
@@ -268,9 +274,11 @@ private theorem spinorNorm_negOrthogonal :
       minusBilin_apply]
     decide
   intro h
-  rw [← MonoidHom.mem_ker, TauCeti.ker_squareClassHom, Subgroup.mem_square,
-    ← TauCeti.isSquare_units_val_iff, hval] at h
-  exact absurd h (by decide)
+  have hmem : (bl.map unitQ).prod ∈ (TauCeti.squareClassHom (K := ZMod 5)).ker := by
+    rw [MonoidHom.mem_ker]
+    exact h
+  rw [TauCeti.ker_squareClassHom, Subgroup.mem_square, ← Units.isSquare_coe_iff, hval] at hmem
+  exact absurd hmem (by decide)
 
 theorem neg_one_notMem_reflGroup_minusBilin :
     (-1 : GL (Fin 4) (ZMod 5)) ∉ reflGroup minusBilin := by

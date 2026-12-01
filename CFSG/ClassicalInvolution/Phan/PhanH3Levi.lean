@@ -68,7 +68,7 @@ theorem gen_Lu (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
   rw [HypFrame.spinAction_longRoot]
   ext a b
   rcases a with i | i <;> rcases b with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply, Matrix.transpose_apply,
+    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply,
       polar_quadOdd, Fin.sum_univ_two, Fintype.sum_sum_type, oddVec, Pi.single_apply] <;> ring
 
 theorem gen_Ll (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
@@ -79,7 +79,7 @@ theorem gen_Ll (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
   rw [HypFrame.spinAction_longRoot]
   ext a b
   rcases a with i | i <;> rcases b with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply, Matrix.transpose_apply,
+    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply,
       polar_quadOdd, Fin.sum_univ_two, Fintype.sum_sum_type, oddVec, Pi.single_apply] <;> ring
 
 theorem gen_Su (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
@@ -91,8 +91,9 @@ theorem gen_Su (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
   rw [OddFrame.spinAction_shortRoot]
   ext a b
   rcases a with i | i <;> rcases b with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply, Matrix.transpose_apply,
-      polar_quadOdd, Fin.sum_univ_two, Fintype.sum_sum_type, oddVec, oddZ, Pi.single_apply] <;> ring
+    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply,
+      Function.swap_def, polar_quadOdd, Fin.sum_univ_two, Fintype.sum_sum_type, oddVec, oddZ,
+      Pi.single_apply] <;> ring
 
 theorem gen_Sl (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
     iota5 (spinAction (quadOdd 2 F) ((oddFrame 2 F).shortRoot 1 false (.ofAdd (-c))) v) =
@@ -103,8 +104,9 @@ theorem gen_Sl (c : F) (v : Fin 2 ⊕ Fin 2 ⊕ Unit → F) :
   rw [OddFrame.spinAction_shortRoot]
   ext a b
   rcases a with i | i <;> rcases b with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply, Matrix.transpose_apply,
-      polar_quadOdd, Fin.sum_univ_two, Fintype.sum_sum_type, oddVec, oddZ, Pi.single_apply] <;> ring
+    simp [iota5_apply, Matrix.fromBlocks, blockMat, Matrix.mul_apply,
+      Function.swap_def, polar_quadOdd, Fin.sum_univ_two, Fintype.sum_sum_type, oddVec, oddZ,
+      Pi.single_apply] <;> ring
 
 @[expose] def spGens (F : Type) [Field F] : Set (StatedSp 2 F) :=
   {g | ∃ c : F, g = spBlock F 0 (tv 0 1 c) ∨ g = spBlock F 0 (tv 1 0 c) ∨
@@ -243,14 +245,14 @@ theorem levi_intertwine (hφ : IsLevi φ) (g : StatedSp 2 F) (v : Fin 2 ⊕ Fin 
       exact gen_Ll c v
   | one => simp
   | mul a b _ _ ha hb =>
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, ha, hb, map_mul, Matrix.transpose_mul]
+    rw [map_mul, map_mul, mul_apply_eq_comp, ha, hb, map_mul, Matrix.transpose_mul]
     simp only [Matrix.mul_assoc]
   | inv a _ ha =>
     have h1 : iota5 v = mat 2 F a * iota5 (spinAction (quadOdd 2 F) (φ a⁻¹) v) *
         (mat 2 F a).transpose := by
       rw [← ha]
       congr 1
-      rw [← LinearEquiv.mul_apply, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one]
       rfl
     have hm : mat 2 F a⁻¹ * mat 2 F a = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
     have hmt : (mat 2 F a).transpose * (mat 2 F a⁻¹).transpose = 1 := by

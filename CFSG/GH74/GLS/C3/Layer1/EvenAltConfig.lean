@@ -124,6 +124,7 @@ theorem exists_modelIso {x : G} {K N : Subgroup G} {n : ℕ} (hn : 5 ≤ n ∧ n
       mem_centralizer_singleton_iff.1 (hKC hk)
     have : k * xN = xN * k := Subtype.ext hkx
     simp only [MulEquiv.coe_toMonoidHom, hy]
+    refine (commute_iff_eq _ _).2 ?_
     rw [← map_mul, ← map_mul, this]
   have hcard : Nat.card K' = Nat.card (alternatingGroup (Fin n)) := by
     rw [hK', Nat.card_congr ((K.subgroupOf N).equivMapOfInjective σ.toMonoidHom σ.injective).symm.toEquiv,
@@ -314,13 +315,13 @@ theorem b_even_alt_config_proved
     rw [hCcard] at heq
     rw [hNcard] at hle
     rcases hn' with rfl | rfl
-    · rw [Nat.factorization_def _ Nat.prime_two] at heq hle
+    · rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at heq hle
       have e1 : padicValNat 2 (4 * Nat.factorial 5) = 5 := by decide +kernel
       have e2 : padicValNat 2 ((5 + 4).factorial / 2) = 6 := by decide +kernel
       rw [e1] at heq
       rw [e2] at hle
       omega
-    · rw [Nat.factorization_def _ Nat.prime_two] at heq hle
+    · rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at heq hle
       have e1 : padicValNat 2 (4 * Nat.factorial 6) = 6 := by decide +kernel
       have e2 : padicValNat 2 ((6 + 4).factorial / 2) = 7 := by decide +kernel
       rw [e1] at heq

@@ -175,7 +175,7 @@ theorem str83G4_z2_inf_centralizer_d1
   have hS2 : IsPGroup 2 S := (str83G4_isSylowTwoOf_sup_left hfr').2.1
   have hsolvS : Group.IsSolvable ↥S := by
     let : Group.IsNilpotent ↥S := hS2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS2
   have hcop : Nat.Coprime (Nat.card ↥d.D1) (Nat.card ↥S) := by
     rw [hk]
@@ -373,7 +373,7 @@ theorem str83G4_x_eq_commutator_sup_z1
     (pCoreOf_isPGroup 2 (P2 L1 L2 S)).to_le (omegaOneCenterOf_le (Q2 L1 L2 S))
   have hsolvZ2 : Group.IsSolvable ↥(Z2 L1 L2 S) := by
     let : Group.IsNilpotent ↥(Z2 L1 L2 S) := hZ2p.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ2p
   have hcop : Nat.Coprime (Nat.card ↥d.D1) (Nat.card ↥(Z2 L1 L2 S)) := by
     rw [hk]

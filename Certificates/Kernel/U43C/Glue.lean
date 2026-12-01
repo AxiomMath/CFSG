@@ -353,7 +353,7 @@ theorem uOrbitCheck_kc : uOrbitCheck = true := by
     exact hOX t ht t' ht' (by rw [← (hE t ht).2, ← (hE t' ht').2, h])
   unfold uOrbitCheck uOrbit
   rw [← hEdef, hEs, distinctCheck_of hd]
-  all_goals rfl
+  rfl
 
 theorem uClassCheck_kc : uClassCheck = true := by
   simp only [uClassCheck, uRtCheck_kc, uKindCheck_kc, uCentCheck_kc, uOrbitCheck_kc, uZCheck_kc,

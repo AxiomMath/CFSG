@@ -78,15 +78,15 @@ theorem kleinFun_mul (g h : SpecialLinearGroup (Fin 4) K) (v : Vm 4 K) :
     kleinFun (g * h) v = kleinFun g (kleinFun h v) := by
   funext x
   rcases x with i | i | t
-  · rw [kleinFun_inl, kleinFun_inl, hypPart_kleinFun, map_mul, LinearEquiv.mul_apply]
-  · rw [kleinFun_inr_inl, kleinFun_inr_inl, hypPart_kleinFun, map_mul, LinearEquiv.mul_apply]
+  · rw [kleinFun_inl, kleinFun_inl, hypPart_kleinFun, map_mul, mul_apply_eq_comp]
+  · rw [kleinFun_inr_inl, kleinFun_inr_inl, hypPart_kleinFun, map_mul, mul_apply_eq_comp]
   · rw [kleinFun_inr_inr, kleinFun_inr_inr, kleinFun_inr_inr]
 
 theorem kleinFun_one (v : Vm 4 K) : kleinFun 1 v = v := by
   funext x
   rcases x with i | i | t
-  · rw [kleinFun_inl, map_one, LinearEquiv.coe_one, id_eq, hypPart_inl]
-  · rw [kleinFun_inr_inl, map_one, LinearEquiv.coe_one, id_eq, hypPart_inr]
+  · rw [kleinFun_inl, map_one, FunLike.coe_one_eq_id, id_eq, hypPart_inl]
+  · rw [kleinFun_inr_inl, map_one, FunLike.coe_one_eq_id, id_eq, hypPart_inr]
   · rw [kleinFun_inr_inr]
 
 @[expose] noncomputable def kleinEquiv (g : SpecialLinearGroup (Fin 4) K) :

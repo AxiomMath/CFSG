@@ -44,7 +44,7 @@ theorem mem_centralizer_of_forall_commutator_mem {E N : Subgroup G} (hE : ⁅E, 
           _ = (w * x * w⁻¹ * (x : G)⁻¹) * (w * (y : G) * w⁻¹ * (y : G)⁻¹) := by
             have h3 := hEN _ (hcE y) (hw y y.2) _ (hcE x)
             rw [h3] }
-  have hker : commutator E ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator E ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [Group.IsPerfect.commutator_eq_top] at hker
   rw [mem_centralizer_iff]
   intro x hx

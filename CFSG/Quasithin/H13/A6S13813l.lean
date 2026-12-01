@@ -32,7 +32,8 @@ theorem card_subM_le {G : Type} [Group G] [Finite G] (V₁ IH J : Subgroup G) :
   omega
 
 theorem padicValNat_two_le {n k : ℕ} (hn : 0 < n) (h : n ≤ 2 ^ k) : padicValNat 2 n ≤ k :=
-  (Nat.pow_le_pow_iff_right (by norm_num)).1 ((Nat.le_of_dvd hn pow_padicValNat_dvd).trans h)
+  (Nat.pow_le_pow_iff_right (by norm_num)).1
+    ((Nat.le_of_dvd hn (by rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 n)).trans h)
 
 namespace Setting4
 

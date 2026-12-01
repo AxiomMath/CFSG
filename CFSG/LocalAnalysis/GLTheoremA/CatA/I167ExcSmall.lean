@@ -44,6 +44,7 @@ private theorem card_pSimple_dvd_of_le_aux2 {p : ℕ} {X J : Subgroup Ω} (hp : 
   rw [heq] at h2
   exact (card_pSimple_dvd_of_le_aux1 p J).trans h2
 
+omit [Finite Ω] in
 private theorem card_pSimple_dvd_of_le_aux3 {p : ℕ} {X J : Subgroup Ω} (hp : p.Prime) (hJX : J ≤ X)
     (hdvd : ¬ p ∣ Nat.card ↥X) :
     Nat.card (PSimple p J) ∣ Nat.card (PSimple p X) := by
@@ -61,16 +62,20 @@ private theorem card_pSimple_dvd_of_le_aux3 {p : ℕ} {X J : Subgroup Ω} (hp : 
     refine ⟨inferInstance, ?_⟩
     rwa [Subgroup.card_top]
   have h1X : Nat.card (PSimple p X) = 1 := by
-    have : Subsingleton (PQuot p X) := by
-      change Subsingleton (↥X ⧸ GLAPPrimeCore p ↥X)
-      rw [htopX]
-      exact QuotientGroup.subsingleton_quotient_top
+    have : Subsingleton (PSimple p X) := by
+      have : Subsingleton (PQuot p X) := by
+        change Subsingleton (↥X ⧸ GLAPPrimeCore p ↥X)
+        rw [htopX]
+        exact QuotientGroup.subsingleton_quotient_top
+      exact Quot.Subsingleton
     exact Nat.card_of_subsingleton (1 : PSimple p X)
   have h1J : Nat.card (PSimple p J) = 1 := by
-    have : Subsingleton (PQuot p J) := by
-      change Subsingleton (↥J ⧸ GLAPPrimeCore p ↥J)
-      rw [htopJ]
-      exact QuotientGroup.subsingleton_quotient_top
+    have : Subsingleton (PSimple p J) := by
+      have : Subsingleton (PQuot p J) := by
+        change Subsingleton (↥J ⧸ GLAPPrimeCore p ↥J)
+        rw [htopJ]
+        exact QuotientGroup.subsingleton_quotient_top
+      exact Quot.Subsingleton
     exact Nat.card_of_subsingleton (1 : PSimple p J)
   rw [h1J, h1X]
 

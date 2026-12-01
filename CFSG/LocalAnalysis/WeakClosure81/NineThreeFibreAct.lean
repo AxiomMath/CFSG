@@ -219,7 +219,7 @@ theorem nine3_exists_fibreAct (hc : Nine3Choice V T A K S X p g x) :
         rwa [hqk'] at hq
       have hconj : ((φ (Multiplicative.ofAdd i) : Xsub) : ↥K)⁻¹ * k⁻¹
             * ((φ (Multiplicative.ofAdd i) : Xsub) : ↥K) ∈ CFSG.pCore 2 ↥K := by
-        simpa using Subgroup.Normal.conj_mem (inferInstance : (CFSG.pCore 2 ↥K).Normal)
+        simpa using (inferInstance : (CFSG.pCore 2 ↥K).Normal).conj_mem
           k⁻¹ ((CFSG.pCore 2 ↥K).inv_mem hkR')
           ((φ (Multiplicative.ofAdd i) : Xsub) : ↥K)⁻¹
       have hker : (k • ((φ (Multiplicative.ofAdd i) : Xsub) : ↥K))⁻¹
@@ -272,7 +272,7 @@ theorem nine3_exists_fibreAct (hc : Nine3Choice V T A K S X p g x) :
       rw [Subgroup.mem_subgroupOf]
       exact Subgroup.mem_sup_right hc.x_mem
     have hconj : k * x₀ * k⁻¹ ∈ (pCoreOf 2 K ⊔ X).subgroupOf K :=
-      Subgroup.Normal.conj_mem h.normal_pCoreOf_sup x₀ hx₀Rsup k
+      (h.normal_pCoreOf_sup).conj_mem x₀ hx₀Rsup k
     have hXR : X ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
       h.sylowP.le.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
     have hprod : ((k * x₀ * k⁻¹ : ↥K) : G) ∈ (pCoreOf 2 K : Set G) * (X : Set G) := by

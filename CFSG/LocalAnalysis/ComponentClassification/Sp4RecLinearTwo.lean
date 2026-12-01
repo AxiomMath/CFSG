@@ -19,8 +19,8 @@ theorem PairConfig.false_of_embedding {M Y : Type*} [Group M] [Finite M] [Group 
   refine hc.false_of_solvable ?_
   let ψ : ↥(centralizer ({x} : Set M)) →* ↥(centralizer ({φ x} : Set Y)) :=
     { toFun := fun g => ⟨φ (g : M), by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          mem_centralizer_singleton_iff.mp g.2]⟩
+        simpa only [mem_centralizer_singleton_iff] using
+          (mem_centralizer_singleton_iff.mp g.2).map φ⟩
       map_one' := Subtype.ext (map_one φ)
       map_mul' := fun g h => Subtype.ext (map_mul φ (g : M) (h : M)) }
   exact Group.isSolvable_of_isSolvable_injective (f := ψ) fun g h hgh =>

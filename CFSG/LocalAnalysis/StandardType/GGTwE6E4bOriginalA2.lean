@@ -86,7 +86,7 @@ section Certificates
 
 
 private theorem fixed_predicates_eq_of_framed_fixed
-    {A : Type} [Group A] [Finite A] [CharP GGL 2]
+    {A : Type} [Group A] [Finite A]
     {E W : Subgroup (ModGL Tag.E6 GGL)}
     (f : A →* ModGL Tag.E6 GGL) (hf : Function.Injective f) (hrange : f.range = E)
     (hE : IsElemAbelian 3 E) (hW : W ≤ Wlong GGL E) (hWcard : Nat.card W = 27)

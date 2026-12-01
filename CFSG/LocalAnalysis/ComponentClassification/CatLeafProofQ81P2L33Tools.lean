@@ -59,12 +59,12 @@ theorem not_isPGroup_of_perfect {G : Type*} [Group G] [Finite G] {F X : Subgroup
   set Y := X'.map (QuotientGroup.mk' (pPrimeCore 2 ↥F)) with hY
   have hYp : ⁅Y, Y⁆ = Y := by rw [hY, ← Subgroup.map_commutator, hX'p]
   have : Group.IsNilpotent Q := hP.isNilpotent
-  have hle : ∀ n, Y ≤ derivedSeries Q n := by
+  have hle : ∀ n, Y ≤ Subgroup.derivedSeries Q n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ, ← hYp]
+      rw [Subgroup.derivedSeries_succ, ← hYp]
       exact commutator_mono ih ih
   obtain ⟨n, hn⟩ := (Group.isSolvable_def Q).mp inferInstance
   have hYbot : Y = ⊥ := le_bot_iff.mp (hn ▸ hle n)

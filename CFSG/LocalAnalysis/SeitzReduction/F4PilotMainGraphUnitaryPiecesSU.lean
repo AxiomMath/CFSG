@@ -24,13 +24,13 @@ variable {C : Matrix (Fin n) (Fin n) F} {π : Fin n → Fin n}
 
 theorem IsPermGram.mul_apply_left (hC : IsPermGram C π) (Y : Matrix (Fin n) (Fin n) F)
     (i l : Fin n) : (C * Y) i l = Y (π i) l := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [hC.apply, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
 
 theorem IsPermGram.mul_apply_right (hC : IsPermGram C π) (Y : Matrix (Fin n) (Fin n) F)
     (k j : Fin n) : (Y * C) k j = Y k (π j) := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [hC.apply, hC.invol.eq_iff, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
 
@@ -40,7 +40,7 @@ theorem IsPermGram.conj_apply (hC : IsPermGram C π) (Y : Matrix (Fin n) (Fin n)
 
 theorem IsPermGram.mul_self (hC : IsPermGram C π) : C * C = 1 := by
   ext i j
-  rw [hC.mul_apply_left, hC.apply, hC.invol, one_apply]
+  rw [hC.mul_apply_left, hC.apply, hC.invol, Matrix.one_apply]
 
 theorem IsPermGram.transpose_eq (hC : IsPermGram C π) : Cᵀ = C := by
   ext i j

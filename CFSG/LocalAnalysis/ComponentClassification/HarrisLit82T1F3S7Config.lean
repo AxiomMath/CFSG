@@ -288,7 +288,7 @@ theorem F3S7.false_of_lemma51eOdd (h51e : Harris82Lemma51eOdd) {Y : Type} [Group
     rintro _ ⟨c, hc, rfl⟩
     have hc' : c * t = t * c := mem_centralizer_singleton_iff.mp hc
     change π c ∈ centralizer ({π t} : Set _)
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
   have hCρ : C.map ρ = centralizer {ρ t} := map_centralizer_eq (odd_card_pPrimeCore_two Y) htt
   have hC0n : ((C.map π).subgroupOf Ct).Normal := by
     rw [normal_subgroupOf_iff hC0]

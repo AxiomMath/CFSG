@@ -151,22 +151,22 @@ theorem prime_dvd_card_fixedBy_of_not_dvd_index [Finite Ω] [MulAction.IsPretran
       have e := congrArg Subtype.val (hx ⟨y, hy⟩)
       exact e
     have hPcard :
-        Nat.card P = p ^ padicValNat p (Nat.card (Subgroup.centralizer ({g} : Set W))) := by
+        Nat.card P = p ^ multiplicity p (Nat.card (Subgroup.centralizer ({g} : Set W))) := by
       rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), Sylow.card_eq_multiplicity,
         Nat.factorization_def _ hpp]
     have hW : Nat.card (Subgroup.centralizer ({g} : Set W)) *
         (Subgroup.centralizer ({g} : Set W)).index = Nat.card W := Subgroup.card_mul_index _
-    have hvalW : padicValNat p (Nat.card W) =
-        padicValNat p (Nat.card (Subgroup.centralizer ({g} : Set W))) := by
-      rw [← hW, padicValNat.mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
-        padicValNat.eq_zero_of_not_dvd hg, add_zero]
+    have hvalW : multiplicity p (Nat.card W) =
+        multiplicity p (Nat.card (Subgroup.centralizer ({g} : Set W))) := by
+      rw [← hW, Nat.multiplicity_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
+        multiplicity_eq_zero_of_not_dvd hg, add_zero]
     have hstab : Nat.card (MulAction.stabilizer W (x : Ω)) * Nat.card Ω = Nat.card W := by
       rw [← MulAction.index_stabilizer_of_transitive (x := (x : Ω)) (G := W)]
       exact Subgroup.card_mul_index _
-    have hdvd : p ^ (padicValNat p (Nat.card W) + 1) ∣ Nat.card W := by
+    have hdvd : p ^ (multiplicity p (Nat.card W) + 1) ∣ Nat.card W := by
       rw [pow_succ, hvalW, ← hPcard, ← hstab]
       exact mul_dvd_mul (Subgroup.card_dvd_of_le hle) hp
-    exact pow_succ_padicValNat_not_dvd Nat.card_pos.ne' hdvd
+    exact pow_succ_multiplicity_not_dvd Nat.card_pos.ne' hdvd
   rw [hempty] at hmod
   exact (Nat.modEq_zero_iff_dvd.mp hmod)
 

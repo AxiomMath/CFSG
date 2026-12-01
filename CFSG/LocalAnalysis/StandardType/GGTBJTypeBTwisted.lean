@@ -190,7 +190,7 @@ private theorem tbT_parabolicRestricted
     intro x
     have hx : x ∈ Subgroup.closure (Set.range (MJ.simple)) := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple,
-        (MJ.toCoxeterSystem).subgroup_closure_range_simple]
+        (MJ.toCoxeterSystem).subgroupClosure_range_simple]
       exact Subgroup.mem_top x
     exact hle hx
   let g' : MJ.Group →* ↥(ggAutomizer J Bs) :=
@@ -303,7 +303,7 @@ theorem ggTBJTypeB_sideDatum_twistedPerm {G : Type} [Group G] [Finite G] {p m : 
   have hτi : ∀ i : Fin b, τ (first i) = (eS i : Fin m) := by
     intro i
     have hh := congrArg (fun e : Fin b ↪ Fin m => e i) hτ
-    simpa only [Function.Embedding.smul_apply, Equiv.Perm.smul_def, enumerated,
+    simpa only [smul_apply, Equiv.Perm.smul_def, enumerated,
       Function.Embedding.trans_apply, Equiv.coe_toEmbedding, Function.Embedding.coe_subtype,
       first] using hh
   have hHdτ : (Finset.univ.image (Fin.castLE hbm)).image τ = S := by

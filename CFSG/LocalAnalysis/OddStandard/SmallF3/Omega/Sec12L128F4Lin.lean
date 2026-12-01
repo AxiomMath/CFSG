@@ -25,7 +25,7 @@ theorem sec128_F4_central_three
   have hfun : ∀ w : W, ρ c (ρ c (ρ c w)) = w := by
     intro w
     have h := congrArg (fun e : W ≃ₗ[ZMod 2] W => e w) h3
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hq : ∀ w : W, ρ c (ρ c w) + ρ c w + w = 0 := by
     intro w
     exact hfpf _ (by simp only [map_add, hfun]; abel)
@@ -115,7 +115,7 @@ theorem sec128_F4_central_three
     intro z k w
     change (ρ z : A) (φ k w) = φ k ((ρ z : A) w)
     have h := congrArg (fun f : A => f w) (hcomm z k)
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     exact h.symm
   let lin (z : Z) : W →ₗ[K] W :=
     { toFun := fun w => ρ z w
@@ -139,7 +139,7 @@ theorem sec128_F4_central_three
         rw [map_mul]
         rfl }
   let δ : Z →* Kˣ := (LinearEquiv.det : (W ≃ₗ[K] W) →* Kˣ).comp ρ'
-  have hker : _root_.commutator Z ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : _root_.commutator Z ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   have hδc : δ c = 1 := by
     have hmem : c ∈ δ.ker := by
       have : (⊤ : Subgroup Z) ≤ δ.ker := hZ ▸ hker
@@ -184,7 +184,7 @@ theorem sec128_F4_central_three
     apply LinearEquiv.ext
     intro w
     have h' := congrArg (fun f : A => f w) h
-    rw [Module.End.one_apply] at h'
+    rw [one_apply_eq_self] at h'
     exact h'
   exact hc1 hρc_one
 

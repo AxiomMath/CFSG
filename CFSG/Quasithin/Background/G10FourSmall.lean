@@ -84,7 +84,7 @@ theorem g10Four_n_one_case_one (hyp : G101Hyp B Γ v₁ W X X₀) {U : Submodule
         have heq := g10Four_eq_of_finrank_le_one U hU1.le (hmove b hb) (hmove g₀ hg₀) hbne hgne
         have hbg : b v₁ = g₀ v₁ := sub_left_injective heq
         show (g₀⁻¹ * b) v₁ = v₁
-        rw [LinearEquiv.mul_apply, hbg]
+        rw [mul_apply_eq_comp, hbg]
         simp
     have hone : C.relIndex Γ = 1 := by
       have hodd' : Odd (C.relIndex Γ) := hodd

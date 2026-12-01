@@ -139,7 +139,7 @@ theorem case6 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
   refine ⟨hJ, M.alternatingNatural, ?_, ?_, ?_⟩
   · unfold rk
     rw [hA4, show (4 : ℕ) = 2 ^ 2 by norm_num]
-    exact padicValNat.prime_pow 2
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, B1_4_1 hV hA⟩
     exact one_le_rAV_of_le_index hV hB.isA2 (hle B hB.1 hB.2.1 hB.2.2.1)
   · intro π hR
@@ -295,11 +295,11 @@ theorem case3 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
   have hrk : rk A8 = 3 := by
     unfold rk
     rw [hA8c, show (8 : ℕ) = 2 ^ 3 by norm_num]
-    exact padicValNat.prime_pow 3
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkI : rkIdx (fixV A8) = 2 := by
     unfold rkIdx
     rw [hidx]
-    exact padicValNat.prime_pow 2
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   unfold rAV
   rw [hrk, hrkI]
   norm_num

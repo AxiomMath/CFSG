@@ -174,7 +174,7 @@ theorem sylowShape_of_isSylowOf_layer_D4 {Y : Type} [Group Y] [Finite Y] {s : Y}
     · rintro _ ⟨x, hx, rfl⟩
       have hxs : x ∈ centralizer ({s} : Set Y) := (hCs ▸ hx : x ∈ X ⊓ _).2
       refine ⟨⟨x, hPX hx, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-      rw [hsb, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hxs]
+      exact (mem_centralizer_singleton_iff.1 hxs).map π
   rcases hcase with ⟨heq, hlie⟩ | ⟨hne, hcomm⟩
   ·
     have hsup : Kc ⊔ Kc' = Kc := by rw [heq, sup_idem]

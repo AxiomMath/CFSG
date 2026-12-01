@@ -38,10 +38,10 @@ theorem rkIdx_eq_of_card (hV : Nat.card ↥V = 2 ^ 6) {H : Subgroup ↥V} {k : �
   have e := rk_add_rkIdx H
   have hrkV : rk ↥V = 6 := by
     unfold rk
-    rw [hV, padicValNat.prime_pow]
+    rw [hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkH : rk ↥H = k := by
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 omit [IsMulCommutative ↥V] in

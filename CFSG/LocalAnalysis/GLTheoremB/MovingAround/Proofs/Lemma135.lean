@@ -313,7 +313,7 @@ theorem exists_fixed_three_part {Y : Type} [Group Y] [Finite Y] (K Hh : Subgroup
       (h : Y) * (r : Y) * (h : Y)⁻¹ ∈ (Q : Subgroup Y) ⊓ K := by
     intro h r
     refine ⟨Q.mul_mem (Q.mul_mem (hHQ' h.2) r.2.1) (Q.inv_mem (hHQ' h.2)), ?_⟩
-    exact Subgroup.Normal.conj_mem inferInstance (r : Y) r.2.2 (h : Y)
+    exact Subgroup.Normal.conj_mem (r : Y) r.2.2 (h : Y)
   let : MulAction ↥Hh ↥((Q : Subgroup Y) ⊓ K) :=
     { smul := fun h r => ⟨(h : Y) * (r : Y) * (h : Y)⁻¹, hHnorm h r⟩
       one_smul := fun r => Subtype.ext (by

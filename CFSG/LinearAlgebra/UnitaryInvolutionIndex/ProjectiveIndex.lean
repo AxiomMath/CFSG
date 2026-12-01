@@ -43,7 +43,7 @@ theorem relIndex_centralizer_map_of_injective {f : G →* G'} (hf : Function.Inj
       refine ⟨x, ⟨hx, hf ?_⟩, rfl⟩
       rw [map_mul, map_mul, hxs]
     · rintro ⟨x, ⟨hx, hxs⟩, rfl⟩
-      exact ⟨⟨x, hx, rfl⟩, by rw [← map_mul, ← map_mul, hxs]⟩
+      exact ⟨⟨x, hx, rfl⟩, hxs.map f⟩
   rw [hmap, Subgroup.relIndex_map_map_of_injective _ _ hf]
 
 theorem relIndex_centralizer_le_mul [Finite G] {Q A : Subgroup G} (hAQ : A ≤ Q) (s : G) :

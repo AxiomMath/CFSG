@@ -75,7 +75,7 @@ theorem weylElt_conj_step (s : Fin τ.rank → ℤ) (hs : ∀ m, s m = 1 ∨ s m
     have h := congrArg (Int.cast : ℤ → K) hint
     rw [Int.cast_mul, Int.cast_mul, Int.cast_natCast] at h
     exact h
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     weylElt_inv_hVec, map_sub, map_smul, hU c k, hU c b]
   have hsplit : hVec τ K k + (S * c * ((s k * cartanPair τ δ k : ℤ) : K)) • rootVec τ K δ -
       ((τ.cartan k b).natAbs : K) • (hVec τ K b +
@@ -201,7 +201,7 @@ theorem not_fix_hVec_of_conj {g : (Module.End K (RootModule Tag.E6 K))ˣ}
     intro k
     have h := congrArg (fun f : (Module.End K (RootModule Tag.E6 K))ˣ =>
       (f : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K k)) hconj
-    simp only [Units.val_mul, Module.End.mul_apply, hfix', hX 1 k, hX' u k, map_add, map_smul,
+    simp only [Units.val_mul, mul_apply_eq_comp, hfix', hX 1 k, hX' u k, map_add, map_smul,
       hfix] at h
     exact add_left_cancel h
   have h1 := key k₁
@@ -240,7 +240,7 @@ theorem not_fix_hVec_of_conj {g : (Module.End K (RootModule Tag.E6 K))ˣ}
   apply hne
   have h1 := congrArg (fun f : Module.End K (RootModule Tag.E6 K) => f (rootVec Tag.E6 K δ))
     (Units.inv_mul g)
-  simp only [Module.End.mul_apply, hV0, map_zero, Module.End.one_apply] at h1
+  simp only [mul_apply_eq_comp, hV0, map_zero, one_apply_eq_self] at h1
   exact h1.symm
 
 end E6

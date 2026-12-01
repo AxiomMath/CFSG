@@ -22,44 +22,44 @@ theorem two_pow_dvd_sq_sub_one (p m : ℕ) (hp : Odd p) (hp1 : 1 < p) (hm : m �
   have hxy : 2 ∣ p - 1 := by
     rcases hp with ⟨k, hk⟩
     exact ⟨k, by omega⟩
-  have hlte := padicValNat.pow_two_sub_pow (x := p) (y := 1) hp1 hxy hx (n := 2 * m)
+  have hlte := Nat.multiplicity_pow_two_sub_pow (x := p) (y := 1) hp1 hxy hx (n := 2 * m)
     (by omega) (even_two_mul m)
   rw [one_pow] at hlte
-  have h2m : padicValNat 2 (2 * m) = padicValNat 2 m + 1 := by
-    rw [padicValNat.mul (by norm_num) hm, padicValNat.self (by norm_num)]
+  have h2m : multiplicity 2 (2 * m) = multiplicity 2 m + 1 := by
+    rw [Nat.multiplicity_mul (p := 2) (by norm_num) hm, Nat.multiplicity_self (by norm_num)]
     ring
   have hp1' : p - 1 ≠ 0 := by omega
   have hp2' : p + 1 ≠ 0 := by omega
-  have hsum : 3 ≤ padicValNat 2 (p + 1) + padicValNat 2 (p - 1) := by
+  have hsum : 3 ≤ multiplicity 2 (p + 1) + multiplicity 2 (p - 1) := by
     have h4 : 4 ∣ p + 1 ∨ 4 ∣ p - 1 := by
       rcases hp with ⟨k, hk⟩
       rcases Nat.even_or_odd k with ⟨j, hj⟩ | ⟨j, hj⟩
       · right; exact ⟨j, by omega⟩
       · left; exact ⟨j + 1, by omega⟩
-    have e1 : 1 ≤ padicValNat 2 (p + 1) := by
+    have e1 : 1 ≤ multiplicity 2 (p + 1) := by
       have : 2 ^ 1 ∣ p + 1 := by
         rcases hp with ⟨k, hk⟩
         exact ⟨k + 1, by omega⟩
-      exact (padicValNat_dvd_iff_le (p := 2) (a := p + 1) (n := 1) hp2').mp this
-    have e2 : 1 ≤ padicValNat 2 (p - 1) :=
-      (padicValNat_dvd_iff_le (p := 2) (a := p - 1) (n := 1) hp1').mp (by simpa using hxy)
+      exact (multiplicity_dvd_iff_le (p := 2) (a := p + 1) (n := 1) hp2').mp this
+    have e2 : 1 ≤ multiplicity 2 (p - 1) :=
+      (multiplicity_dvd_iff_le (p := 2) (a := p - 1) (n := 1) hp1').mp (by simpa using hxy)
     rcases h4 with h | h
-    · have : 2 ≤ padicValNat 2 (p + 1) :=
-        (padicValNat_dvd_iff_le (p := 2) (a := p + 1) (n := 2) hp2').mp (by
+    · have : 2 ≤ multiplicity 2 (p + 1) :=
+        (multiplicity_dvd_iff_le (p := 2) (a := p + 1) (n := 2) hp2').mp (by
           have : (4 : ℕ) = 2 ^ 2 := by norm_num
           rw [← this]; exact h)
       omega
-    · have : 2 ≤ padicValNat 2 (p - 1) :=
-        (padicValNat_dvd_iff_le (p := 2) (a := p - 1) (n := 2) hp1').mp (by
+    · have : 2 ≤ multiplicity 2 (p - 1) :=
+        (multiplicity_dvd_iff_le (p := 2) (a := p - 1) (n := 2) hp1').mp (by
           have : (4 : ℕ) = 2 ^ 2 := by norm_num
           rw [← this]; exact h)
       omega
-  have hge : padicValNat 2 m + 3 ≤ padicValNat 2 (p ^ (2 * m) - 1) := by omega
+  have hge : multiplicity 2 m + 3 ≤ multiplicity 2 (p ^ (2 * m) - 1) := by omega
   have hne : p ^ (2 * m) - 1 ≠ 0 := by
     have : 1 < p ^ (2 * m) := Nat.one_lt_pow (by omega) hp1
     omega
-  rw [hpow]
-  exact (padicValNat_dvd_iff_le hne).mpr hge
+  rw [hpow, Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hne).mpr hge
 
 section FG
 
@@ -125,8 +125,9 @@ theorem ivk_1_2f : IVK_1_2f := by
       Subgroup.card_dvd_of_le (inf_le_right : N.R ≤ fieldAutSub e)
     have hFcard : Nat.card (fieldAutSub e) = m := (ivk_1_2e F hF K e).2.2 p m hp hcard
     rw [hj, hFcard] at hRdvd
-    have hjle : j ≤ padicValNat 2 m :=
-      (padicValNat_dvd_iff_le (p := 2) (a := m) (n := j) (by omega)).mp hRdvd
+    have hjle : j ≤ padicValNat 2 m := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := 2) (a := m) (n := j) (by omega)).mp hRdvd
     rw [hj]
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
 

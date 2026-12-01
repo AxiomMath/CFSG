@@ -135,7 +135,7 @@ theorem zOf_ne_one_aux {H H₁ H₂ : Subgroup G} {e : Fin 6 → G} (hH : G23One
   have hcmem : (c : G) ∈ Subgroup.centralizer {e 0} ⊓ H₁ := by
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, c.2⟩
     have := congrArg Subtype.val (hcen ⟨e 0, he0H₁⟩)
-    simpa using this
+    exact this
   rw [hF.centL₁, hz1] at hcmem
   simp only [Subgroup.zpowers_one_eq_bot, sup_bot_eq] at hcmem
   have hdvd := orderOf_dvd_of_mem_zpowers hcmem

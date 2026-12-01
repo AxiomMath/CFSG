@@ -14,7 +14,7 @@ variable {V : Type*} [CommGroup V]
 theorem qr2_rkIdx_eq_two {G : Type*} [Group G] {H : Subgroup G} (h : H.index = 4) :
     rkIdx H = 2 := by
   unfold rkIdx
-  rw [h, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  rw [h, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem qr2_two_le_rk [Finite V] {A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A)
     (h4 : 4 ≤ Nat.card ↥A) : 2 ≤ rk A := by

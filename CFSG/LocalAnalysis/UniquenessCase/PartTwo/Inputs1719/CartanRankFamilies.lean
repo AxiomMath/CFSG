@@ -181,7 +181,7 @@ theorem torusCoordHom_injective_on_pow_eq_one {τ : Tag} {K : Type} [Field K]
     (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hr).2
       fun h => hdet (Int.natCast_dvd.2 h))) hpow fun j => Units.ext ?_
   have h := torusCoordHom_apply_rootVec_single (R := K) t j
-  rw [ht, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+  rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
     rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
   have h' := congrArg (fun v : RootModule τ K =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h

@@ -22,7 +22,7 @@ theorem fh_simFamO_neg_one_one : FHSimFamO (-1) 1 := by
     CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
   obtain ⟨-, h2⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   have haa : a * a = 1 := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, ha2, one_smul]
+    rw [mul_apply_eq_comp, ha2, one_smul]
     rfl
   obtain ⟨θ, hθO, hθ⟩ := exists_standardizing_n h2 (nondegenerate_polarBilin_quadPlus 4 𝔽₃) haa
     (fun v => by rw [hsim, neg_one_mul])

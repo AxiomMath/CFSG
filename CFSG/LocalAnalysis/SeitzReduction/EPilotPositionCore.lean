@@ -16,7 +16,7 @@ variable {G : Type*} [Group G]
 
 theorem mem_centralizer_singleton_comm {x a : G} :
     x ∈ centralizer ({a} : Set G) ↔ a ∈ centralizer ({x} : Set G) := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, eq_comm]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, Commute.symm_iff]
 
 theorem mem_centralizer_singleton_mul_inv {x a b : G} (ha : x ∈ centralizer ({a} : Set G))
     (hb : x ∈ centralizer ({b} : Set G)) : x ∈ centralizer ({a * b⁻¹} : Set G) :=
@@ -93,14 +93,14 @@ private theorem map_centralizer_singleton_of_injective' {A : Type*} [Group A] {�
   constructor
   · rintro ⟨b, hb, rfl⟩
     refine mem_inf.2 ⟨⟨b, rfl⟩, ?_⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hb
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hb]
+    have hb' : Commute b a := by
+      simpa only [SetLike.mem_coe, mem_centralizer_singleton_iff] using hb
+    exact mem_centralizer_singleton_iff.2 (hb'.map φ)
   · intro hx
     obtain ⟨⟨b, rfl⟩, hb⟩ := mem_inf.1 hx
-    refine ⟨b, ?_, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hb
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact hφ hb
+    have hb' : Commute b a :=
+      Commute.of_map hφ (by simpa only [SetLike.mem_coe, mem_centralizer_singleton_iff] using hb)
+    exact ⟨b, mem_centralizer_singleton_iff.2 hb', rfl⟩
 
 end Elementary
 

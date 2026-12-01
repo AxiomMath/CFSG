@@ -18,12 +18,12 @@ theorem symplecticTransvection_conj (hB : B.IsAlt) {g : LinearMap.GeneralLinearG
       symplecticTransvection B hB ((g : V →ₗ[K] V) a) c := by
   refine Units.ext (LinearMap.ext fun x => ?_)
   have hx : (g : V →ₗ[K] V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hB' : B (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) a =
       B x ((g : V →ₗ[K] V) a) := by
     rw [← hg, hx]
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     symplecticTransvection_apply, symplecticTransvection_apply, map_add, map_smul, hx, hB']
 
 theorem symplecticTransvection_smul (hB : B.IsAlt) (μ : K) (a : V) (c : K) :

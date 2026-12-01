@@ -23,7 +23,8 @@ variable {K : Type} [Field K]
 
 theorem mem_suCentralizer {q : ℕ} {t : GL (Fin 3) K} {x : StatedSU 3 q K} :
     x ∈ suCentralizer q t ↔ (x : GL (Fin 3) K) * t = t * x := by
-  rw [suCentralizer, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+  simp only [suCentralizer, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
+    Commute, SemiconjBy]
 
 variable {l m : K}
 

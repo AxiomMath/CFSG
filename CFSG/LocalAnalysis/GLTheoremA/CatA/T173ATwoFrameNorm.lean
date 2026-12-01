@@ -116,7 +116,7 @@ private theorem comSp_le_comSp_mul {g h : V ≃ₗ[ZMod 2] V} (hg3 : g ^ 3 = 1)
   intro a ha
   obtain ⟨u, hu, rfl⟩ := ds_surj_on_comSp hg3 ha
   refine mem_comSp.mpr ⟨u, ?_⟩
-  rw [LinearEquiv.mul_apply, htriv u hu]
+  rw [mul_apply_eq_comp, htriv u hu]
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem li_pair_of_mem_comSp {x : V ≃ₗ[ZMod 2] V} (h3 : x ^ 3 = 1)
@@ -212,7 +212,7 @@ theorem lin_two_frame_inv {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
       rw [← pow_succ']
       exact h3
     rw [he2]
-    simpa [pow_two, LinearEquiv.mul_apply] using hquad
+    simpa [pow_two, mul_apply_eq_comp] using hquad
   have heInv1 : eInvQ (b 1) = b 0 := by
     rw [hb1, hb0]
     apply Subtype.ext
@@ -251,7 +251,7 @@ theorem lin_two_frame_inv {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     have hgu : glue hc g (u:V) = (g u : V) := glue_apply_left hc g u
     have hgu' : glue hc g (u':V) = (u':V) := glue_apply_right hc g u'
     dsimp only [s]
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hgl, show x j (u':V) = (u':V) from mem_fixSp.1 u'.2, hgu', hgu,
       show (x j)⁻¹ (u':V) = (u':V) from inv_apply_of_fix (mem_fixSp.1 u'.2), hgeV u]
   have hgoal_conj : s * x j * s⁻¹ = (x j)⁻¹ := by
@@ -273,7 +273,7 @@ theorem lin_two_frame_inv {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     have hku'' : glue hc g (x k (u':V)) = (x k (u':V)) :=
       glue_apply_right hc g ⟨x k (u':V), hku'⟩
     dsimp only [s]
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hku, hgl, hku'', hgu', hkgu]
   have hmem : ∀ k, s * x k * s⁻¹ ∈ ⨆ m, Subgroup.zpowers (x m) := by
     intro k
@@ -331,7 +331,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
       rw [← hcom j]
       exact mem_comSp.mpr ⟨v, rfl⟩
     have hsum : x i (x j v) - v = (x i (x j v) - x j v) + (x j v - v) := by abel
-    rw [he, LinearEquiv.mul_apply, hsum]
+    rw [he, mul_apply_eq_comp, hsum]
     exact Submodule.add_mem _ (Submodule.mem_sup_left h1) (Submodule.mem_sup_right h2)
   have hQeq : comSp e = P i ⊔ P j := le_antisymm hQle (sup_le hPi_le hPj_le)
   have hPiPj : Disjoint (P i) (P j) := by
@@ -343,7 +343,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     intro w hw
     have hw' : x i (x j w) = w := by
       have h1 := mem_fixSp.1 hw
-      rw [he, LinearEquiv.mul_apply] at h1
+      rw [he, mul_apply_eq_comp] at h1
       exact h1
     have h1 : x j w - w ∈ P j := by
       rw [← hcom j]; exact mem_comSp.mpr ⟨w, rfl⟩
@@ -536,7 +536,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     have hgxu' : glue hc τ (x i (u':V)) = (x i (u':V)) :=
       glue_apply_right hc τ ⟨x i (u':V), hfixi⟩
     dsimp only [σ]
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hgl, hgxu', hgtu, hgu', congrArg Subtype.val (hτ_eq u),
       (hfix_apply u' u'.2).1, (hfix_apply u' u'.2).2]
     rfl
@@ -551,7 +551,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     have hgxu' : glue hc τ (x j (u':V)) = (x j (u':V)) :=
       glue_apply_right hc τ ⟨x j (u':V), hfixj⟩
     dsimp only [σ]
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hgl, hgxu', hgtu, hgu', congrArg Subtype.val (hτ_eq' u),
       (hfix_apply u' u'.2).1, (hfix_apply u' u'.2).2]
     rfl
@@ -588,7 +588,7 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
     have hku'' : glue hc τ (x k (u':V)) = (x k (u':V)) :=
       glue_apply_right hc τ ⟨x k (u':V), hku'⟩
     dsimp only [σ]
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hku, hgl, hku'', hgu', hkgu]
   have hmem : ∀ k, σ * x k * σ⁻¹ ∈ ⨆ m, Subgroup.zpowers (x m) := by
     intro k
@@ -615,11 +615,11 @@ theorem lin_two_frame_swap {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
   · intro v hv
     dsimp only [σ]
     refine glue_apply_right hc τ ⟨v, ?_⟩
-    rw [mem_fixSp, he, LinearEquiv.mul_apply, hV0 j v hv, hV0 i v hv]
+    rw [mem_fixSp, he, mul_apply_eq_comp, hV0 j v hv, hV0 i v hv]
   · intro k hki hkj v hv
     dsimp only [σ]
     refine glue_apply_right hc τ ⟨v, ?_⟩
-    rw [mem_fixSp, he, LinearEquiv.mul_apply, hoff j k (Ne.symm hkj) v hv,
+    rw [mem_fixSp, he, mul_apply_eq_comp, hoff j k (Ne.symm hkj) v hv,
       hoff i k (Ne.symm hki) v hv]
 
 end CFSG.LocalAnalysis.GLTheoremA.T173A

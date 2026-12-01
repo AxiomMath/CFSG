@@ -116,7 +116,7 @@ theorem eq_top_abs' (hW : Module.finrank F3 W = 2) (B : Subgroup (W ≃ₗ[F3] W
         g * μ * g.adjugate := by
       have : (G : W →ₗ[F3] W) ∘ₗ toM.symm μ ∘ₗ (G.symm : W →ₗ[F3] W) =
           (G : W →ₗ[F3] W) * toM.symm μ * (G.symm : W →ₗ[F3] W) :=
-        LinearMap.ext fun x => by simp only [LinearMap.comp_apply, Module.End.mul_apply]
+        LinearMap.ext fun x => by simp only [LinearMap.comp_apply, mul_apply_eq_comp]
       rw [this, map_mul, map_mul, hGg, hGinv, AlgEquiv.apply_symm_apply]
     rw [hmem]
     have h' : toM.symm (g * μ * g.adjugate) =
@@ -347,7 +347,7 @@ theorem na_core' (ε : V →ₗ[F3] V) (hε : ∀ v, ε (ε v) = 0)
         | zero => intro w; rfl
         | succ n ih =>
           intro w
-          rw [pow_succ, pow_succ, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+          rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp,
             ih (hresEquiv ε s (hcomm s hs) w), hresEquiv_apply]
       ext w
       rw [key 3 w, hs3]
@@ -468,9 +468,9 @@ theorem na_core' (ε : V →ₗ[F3] V) (hε : ∀ v, ε (ε v) = 0)
       rw [← hmod, hr] at hk'
       apply hsw₀
       have h2 : (s ^ (2 : ℤ)) w₀ = s (s w₀) := by
-        rw [zpow_two, LinearEquiv.mul_apply]
+        rw [zpow_two, mul_apply_eq_comp]
       have h3 : (s ^ 3) w₀ = s (s (s w₀)) := by
-        rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp]
       rw [h2] at hk'
       have := h3
       rw [hs3, hk'] at this

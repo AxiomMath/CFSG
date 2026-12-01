@@ -145,8 +145,8 @@ theorem centralizer_rDiag_eq_subgroupOf [Finite K] (hK : ringChar K = 2) {c : K�
       (torusLineR K ⊔ rootSpan .F4 K C3Set).subgroupOf (adjointGroup .F4 K) := by
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    ← (toralCentralizer_rDiag_eq_sup hK hc).1, mem_toralCentralizer, Subtype.ext_iff,
-    Subgroup.coe_mul, Subgroup.coe_mul]
+    ← (toralCentralizer_rDiag_eq_sup hK hc).1, mem_toralCentralizer, Commute, SemiconjBy,
+    Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
   constructor
   · intro h
     refine ⟨g.2, ?_⟩

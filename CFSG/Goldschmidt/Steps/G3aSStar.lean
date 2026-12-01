@@ -128,7 +128,7 @@ theorem normalClosureIn_le_of {H A K : Subgroup G} (hKH : K ≤ H) :
     (H.inv_mem (hKH c.2))⟩, ?_, rfl⟩
   have h1 : (⟨(a : G), hKH a.2⟩ : H) ∈ Subgroup.normalClosure
       ((A.subgroupOf H : Subgroup H) : Set H) := Subgroup.subset_normalClosure haA
-  exact Subgroup.Normal.conj_mem inferInstance _ h1 ⟨(c : G), hKH c.2⟩
+  exact Subgroup.Normal.conj_mem _ h1 ⟨(c : G), hKH c.2⟩
 
 theorem oddCoreOf_le_of {H K : Subgroup G} (hKH : K ≤ H) (hOK : oddCoreOf H ≤ K) :
     oddCoreOf H ≤ oddCoreOf K := by

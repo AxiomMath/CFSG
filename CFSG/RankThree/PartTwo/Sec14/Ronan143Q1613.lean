@@ -1340,8 +1340,8 @@ theorem thetaCen_odd_of_pglQ (h1611 : Step1611) (h1612 : Step1612) (h131 : Item1
       obtain ⟨b, hbB, hb1, hbev⟩ := hb
       have hbC : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({b} : Set G) :=
         Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbB)
-      exact ⟨mem_partTwoE_of_thetaCen hEe hE27 (hEB.trans hbC) hbev,
-        mem_partTwoE_of_thetaCen hFe hF27 (hFB.trans hbC) hbev⟩
+      exact ⟨mem_partTwoE_of_thetaCen hEe hE27 (hEB.trans hbC) (Nat.not_odd_iff_even.mpr hbev),
+        mem_partTwoE_of_thetaCen hFe hF27 (hFB.trans hbC) (Nat.not_odd_iff_even.mpr hbev)⟩
     · exact ⟨mem_partTwoE_of_thetaCen hEe hE27 hEB hBo,
         mem_partTwoE_of_thetaCen hFe hF27 hFB hBo⟩
   obtain ⟨hE𝓔, hF𝓔⟩ := hEF𝓔

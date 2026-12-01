@@ -17,18 +17,18 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped commutatorElement MatrixGroups
 
 theorem derivedSeries_perm_three_eq_bot {α : Type*} [Fintype α] [DecidableEq α]
-    (h : Nat.card α = 4) : derivedSeries (Equiv.Perm α) 3 = ⊥ := by
-  have h1 : derivedSeries (Equiv.Perm α) 1 ≤ alternatingGroup α :=
-    Abelianization.commutator_subset_ker (Equiv.Perm.sign : Equiv.Perm α →* ℤˣ)
+    (h : Nat.card α = 4) : Subgroup.derivedSeries (Equiv.Perm α) 3 = ⊥ := by
+  have h1 : Subgroup.derivedSeries (Equiv.Perm α) 1 ≤ alternatingGroup α :=
+    Group.Abelianization.commutator_le_ker (Equiv.Perm.sign : Equiv.Perm α →* ℤˣ)
   have hA : ⁅alternatingGroup α, alternatingGroup α⁆ =
       (alternatingGroup.kleinFour α).map (alternatingGroup α).subtype := by
     rw [alternatingGroup.kleinFour_eq_commutator h, _root_.commutator_def,
       Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h2 : derivedSeries (Equiv.Perm α) 2 ≤
+  have h2 : Subgroup.derivedSeries (Equiv.Perm α) 2 ≤
       (alternatingGroup.kleinFour α).map (alternatingGroup α).subtype := by
-    rw [derivedSeries_succ, ← hA]
+    rw [Subgroup.derivedSeries_succ, ← hA]
     exact Subgroup.commutator_mono h1 h1
-  rw [derivedSeries_succ, eq_bot_iff]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
   refine (Subgroup.commutator_mono h2 h2).trans (Subgroup.commutator_le.2 ?_)
   rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm, ← map_mul, ← map_mul]
@@ -36,20 +36,20 @@ theorem derivedSeries_perm_three_eq_bot {α : Type*} [Fintype α] [DecidableEq �
     (alternatingGroup.exponent_kleinFour_of_card_eq_four h) ⟨v, hv⟩ ⟨w, hw⟩))
 
 theorem derivedSeries_perm_one_eq_bot {α : Type*} [Finite α] (h : Nat.card α ≤ 2) :
-    derivedSeries (Equiv.Perm α) 1 = ⊥ := by
+    Subgroup.derivedSeries (Equiv.Perm α) 1 = ⊥ := by
   have hc := Equiv.Perm.isMulCommutative_iff_card_le_two.2 h
-  rw [derivedSeries_one, _root_.commutator_def, eq_bot_iff]
+  rw [Subgroup.derivedSeries_one, _root_.commutator_def, eq_bot_iff]
   refine Subgroup.commutator_le.2 fun x _ y _ => ?_
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact hc.is_comm.comm x y
 
 theorem derivedSeries_add_le_map {G : Type*} [Group G] {N : Subgroup G} {d : ℕ}
-    (h : derivedSeries G d ≤ N) (n : ℕ) :
-    derivedSeries G (d + n) ≤ (derivedSeries N n).map N.subtype := by
+    (h : Subgroup.derivedSeries G d ≤ N) (n : ℕ) :
+    Subgroup.derivedSeries G (d + n) ≤ (Subgroup.derivedSeries N n).map N.subtype := by
   induction n with
-  | zero => rwa [add_zero, derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  | zero => rwa [add_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   | succ n ih =>
-    rw [← add_assoc, derivedSeries_succ, derivedSeries_succ, Subgroup.map_commutator]
+    rw [← add_assoc, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
     exact Subgroup.commutator_mono ih ih
 
 section Restrict
@@ -145,7 +145,7 @@ theorem apply_eq_self_of_mem_derivedSeries_two [Finite F]
     {A : Type*} [Group A] (ι : A →* MulAut G)
     (hX : ∀ α, (sl2RootX ρ).map (ι α).toMonoidHom = sl2RootX ρ)
     (hY : ∀ α, (sl2RootY ρ).map (ι α).toMonoidHom = sl2RootY ρ)
-    {x : A} (hx : x ∈ derivedSeries A 2) {g : G} (hg : g ∈ ρ.range) : ι x g = g := by
+    {x : A} (hx : x ∈ Subgroup.derivedSeries A 2) {g : G} (hg : g ∈ ρ.range) : ι x g = g := by
   have hH : ∀ α, ρ.range.map (ι α).toMonoidHom = ρ.range := fun α => by
     rw [range_eq_sl2RootX_sup_sl2RootY, Subgroup.map_sup, hX, hY]
   have hker' : ∀ g : SL(2, F), ρ.rangeRestrict g = 1 → ∃ l : Fˣ, l ^ 2 = 1 ∧
@@ -155,7 +155,7 @@ theorem apply_eq_self_of_mem_derivedSeries_two [Finite F]
       pairAutSubgroup (sl2RootX ρ.rangeRestrict) (sl2RootY ρ.rangeRestrict) := fun α =>
     ⟨map_restrictMulAut_eq ι hH (map_subtype_sl2RootX_rangeRestrict ρ) hX α,
       map_restrictMulAut_eq ι hH (map_subtype_sl2RootY_rangeRestrict ρ) hY α⟩
-  have hmap := map_derivedSeries_le_derivedSeries ((restrictMulAut ι ρ.range hH).codRestrict _ hr) 2
+  have hmap := Subgroup.map_derivedSeries_le_derivedSeries ((restrictMulAut ι ρ.range hH).codRestrict _ hr) 2
   rw [exceptional_central_SL2_pair_stabilizer ρ.rangeRestrict ρ.rangeRestrict_surjective hker',
     le_bot_iff, Subgroup.map_eq_bot_iff] at hmap
   have hx1 : restrictMulAut ι ρ.range hH x = 1 := congrArg Subtype.val (hmap hx)
@@ -241,7 +241,7 @@ theorem derivedSeries_two_ker_eq_bot
     (φ : graphFixedUnipotentStabilizer t K σ.toRingHom →* Equiv.Perm (Fin t.foldedTag.rank))
     (hφ : ∀ β : graphFixedUnipotentStabilizer t K σ.toRingHom,
       PermutesSimpleOrbitGroups t K σ.toRingHom β (φ β)) :
-    derivedSeries φ.ker 2 = ⊥ := by
+    Subgroup.derivedSeries φ.ker 2 = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   let ι := (graphFixedUnipotentStabilizer t K σ.toRingHom).subtype.comp φ.ker.subtype
@@ -265,8 +265,8 @@ theorem derivedSeries_two_ker_eq_bot
 theorem exceptional_fixed_root_group_Schreier
     (t : TwistTag) (K : Type) [Field K] [Finite K]
     (σ : K ≃+* K) :
-    (t = .E6 → derivedSeries (Outer (graphFixedRootGroup t K σ.toRingHom)) 5 = ⊥) ∧
-    (t = .D4 → derivedSeries (Outer (graphFixedRootGroup t K σ.toRingHom)) 3 = ⊥) := by
+    (t = .E6 → Subgroup.derivedSeries (Outer (graphFixedRootGroup t K σ.toRingHom)) 5 = ⊥) ∧
+    (t = .D4 → Subgroup.derivedSeries (Outer (graphFixedRootGroup t K σ.toRingHom)) 3 = ⊥) := by
   obtain ⟨-, ⟨φ, hφ⟩, -, -⟩ := diagram_fixed_intrinsic_simple_pairs t K σ
   have hker := derivedSeries_two_ker_eq_bot σ φ hφ
   have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K (ringChar K)⟩
@@ -285,14 +285,14 @@ theorem exceptional_fixed_root_group_Schreier
     change QuotientGroup.mk' _ β = QuotientGroup.mk' _ (MulAut.conj c * β)
     rw [map_mul, QuotientGroup.mk'_apply _ (MulAut.conj c), (QuotientGroup.eq_one_iff _).2 hc,
       one_mul]
-  have key : ∀ d, derivedSeries (Equiv.Perm (Fin t.foldedTag.rank)) d = ⊥ →
-      derivedSeries (Outer (graphFixedRootGroup t K σ.toRingHom)) (d + 2) = ⊥ := by
+  have key : ∀ d, Subgroup.derivedSeries (Equiv.Perm (Fin t.foldedTag.rank)) d = ⊥ →
+      Subgroup.derivedSeries (Outer (graphFixedRootGroup t K σ.toRingHom)) (d + 2) = ⊥ := by
     intro d hd
-    have h1 := map_derivedSeries_le_derivedSeries φ d
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries φ d
     rw [hd, le_bot_iff, Subgroup.map_eq_bot_iff] at h1
     have h2 := derivedSeries_add_le_map h1 2
     rw [hker, Subgroup.map_bot, le_bot_iff] at h2
-    rw [← map_derivedSeries_eq hsurj, h2, Subgroup.map_bot]
+    rw [← Subgroup.map_derivedSeries_eq hsurj, h2, Subgroup.map_bot]
   refine ⟨?_, ?_⟩
   · rintro rfl
     have h4 : Nat.card (Fin TwistTag.E6.foldedTag.rank) = 4 := by

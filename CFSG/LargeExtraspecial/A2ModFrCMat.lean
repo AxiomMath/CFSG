@@ -178,7 +178,7 @@ theorem mat_levZ_tv {v φ : Fin k → ZMod 2} (h : φ ⬝ᵥ v = 0) :
     funext a
     exact CharTwo.neg_eq (φ a)
   rw [levZ, MonoidHom.comp_apply, mat_levi, ← map_inv, hinv,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_tv h,
+    Matrix.SpecialLinearGroup.map_apply_coe, coe_tv h,
     map_one_add_vecMulVec, transpose_add, transpose_one, transpose_vecMulVec]
 
 theorem jElt_conj_levZ_tv {v φ : Fin k → ZMod 2} (h : φ ⬝ᵥ v = 0) :

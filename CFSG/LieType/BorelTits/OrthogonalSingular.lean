@@ -469,7 +469,7 @@ theorem apply_mem_of_noQuotientReflection [FiniteDimensional K V]
     rintro rfl
     rw [zero_smul, add_zero] at hge
     have := hhA' _ (hge ▸ ha₀)
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
     exact heA this
   have hAperp : Φ.polar.perp A ≤ L ⊔ K ∙ f := by
     refine (Submodule.eq_of_le_of_finrank_eq
@@ -650,7 +650,7 @@ theorem holds_of_quadForm_singular [Finite H] [Finite V] (p : ℕ) [Fact p.Prime
       have := (le_flagKernel_singFlag p hQ hstar R hRp hg).2 (Module.finrank K V) v
         (by rw [singFlag_finrank_succ, h0, Φ.polar.perp_bot]; trivial)
       rw [singFlag_finrank, h0, Submodule.mem_bot, sub_eq_zero] at this
-      rw [this, map_one, Module.End.one_apply]
+      rw [this, map_one, one_apply_eq_self]
     · obtain ⟨h, w, hw, hhw⟩ := exists_apply_notMem_of_isTotallySingular hd heich h0
         (isTotallySingular_singSeq Φ ρ R _)
       apply hhw

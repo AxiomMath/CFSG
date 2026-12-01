@@ -145,20 +145,20 @@ theorem mem_of_mem_normalizer_map_conj {K : Type} [Group K]
   exact hiff.symm
 
 theorem commutator_commutator_le_of_hom {G H : Type} [Group G] [Group H] {N M : Subgroup G}
-    (Ψ : N →* H) (hH : derivedSeries H 2 = ⊥) (hker : ∀ x, Ψ x = 1 → (x : G) ∈ M) :
+    (Ψ : N →* H) (hH : Subgroup.derivedSeries H 2 = ⊥) (hker : ∀ x, Ψ x = 1 → (x : G) ∈ M) :
     ⁅⁅N, N⁆, ⁅N, N⁆⁆ ≤ M := by
-  have h1 : ⁅⁅N, N⁆, ⁅N, N⁆⁆ = (derivedSeries N 2).map N.subtype := by
-    rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero, Subgroup.map_commutator,
+  have h1 : ⁅⁅N, N⁆, ⁅N, N⁆⁆ = (Subgroup.derivedSeries N 2).map N.subtype := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero, Subgroup.map_commutator,
       Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [h1]
   rintro _ ⟨x, hx, rfl⟩
   apply hker
-  have h2 := map_derivedSeries_le_derivedSeries Ψ 2 ⟨x, hx, rfl⟩
+  have h2 := Subgroup.map_derivedSeries_le_derivedSeries Ψ 2 ⟨x, hx, rfl⟩
   rwa [hH, Subgroup.mem_bot] at h2
 
 theorem borelMetabelianAt_of_hom {K H : Type} [Group K] [Group H] {U : Subgroup K}
     (Ψ : Subgroup.normalizer ((U.map (MulAut.conj : K →* MulAut K) : Subgroup (MulAut K)) :
-      Set (MulAut K)) →* H) (hH : derivedSeries H 2 = ⊥)
+      Set (MulAut K)) →* H) (hH : Subgroup.derivedSeries H 2 = ⊥)
     (hker : ∀ x, Ψ x = 1 → (x : MulAut K) ∈ U.map (MulAut.conj : K →* MulAut K)) :
     BorelMetabelianAt K U :=
   commutator_commutator_le_of_hom Ψ hH hker
@@ -188,7 +188,7 @@ theorem borelMetabelianAt_of_outer {K : Type} [Group K]
 
 theorem borelMetabelianAt_of_pairAut {K : Type} [Group K]
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {U V : Subgroup K}
-    (hA : derivedSeries (pairAutSubgroup U V) 2 = ⊥)
+    (hA : Subgroup.derivedSeries (pairAutSubgroup U V) 2 = ⊥)
     (htrans : ∀ α : MulAut K, U.map α.toMonoidHom = U →
       ∃ u ∈ U, V.map ((MulAut.conj u)⁻¹ * α).toMonoidHom = V) :
     BorelMetabelianAt K U := by
@@ -237,8 +237,8 @@ theorem borelMetabelianAt_of_pairAut {K : Type} [Group K]
     have h3 : ((MulAut.conj u)⁻¹ * α)⁻¹ * α = α⁻¹ * MulAut.conj u * α := by group
     rw [h3]
     exact h2
-  have hQ : derivedSeries Q 2 = ⊥ := by
-    rw [← map_derivedSeries_eq hsurj, hA, Subgroup.map_bot]
+  have hQ : Subgroup.derivedSeries Q 2 = ⊥ := by
+    rw [← Subgroup.map_derivedSeries_eq hsurj, hA, Subgroup.map_bot]
   exact borelMetabelianAt_of_hom π hQ fun x hx => (QuotientGroup.eq_one_iff x).1 hx
 
 end CFSG.AGLEmbedding.RankOneAut

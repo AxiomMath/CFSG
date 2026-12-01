@@ -495,7 +495,7 @@ theorem dgm_conj_e12 (d : Fˣ) (c : F) :
   have h2 : ((d⁻¹ : Fˣ) : F) * (d : F) = 1 := by simp
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals ring_nf
+  ring_nf
 
 theorem odd_orderOf_dgm [Finite F] [CharP F 2] (d : Fˣ) : Odd (orderOf (dgm d)) := by
   have h1 : orderOf (dghom (F := F) d) ∣ orderOf d := orderOf_map_dvd dghom d

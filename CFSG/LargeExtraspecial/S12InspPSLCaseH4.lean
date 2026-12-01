@@ -56,7 +56,7 @@ theorem card_inf_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ �
     have hℓ : ℓ ∈ S.Xbar12 g ⊓ S.Lbar g :=
       (S.Xbar12 g ⊓ S.Lbar g).mul_mem ((S.Xbar12 g ⊓ S.Lbar g).inv_mem ℓ₁.2) ℓ₂.2
     have hℓe : (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) e = e := by
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← h12', psl_inv_apply_apply]
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, ← h12', psl_inv_apply_apply]
     have hH := P.comm_H_le haQ hne hn ha hℓ.2 hℓ.1
     rcases P.eq_one_or_eq_of_comm_le haQ hne htA htX ha hℓ.2 hℓ.1 (fun w hw => by
         have h1 := hH _ (P.sub_mem_H he he1 hw)

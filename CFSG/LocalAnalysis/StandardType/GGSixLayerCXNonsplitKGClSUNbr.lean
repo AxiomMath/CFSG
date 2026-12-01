@@ -162,7 +162,7 @@ theorem not_ggNbrClauseFiveMarking_nbr_su (hHerm : GGNonsplitNbrHermInput) [Fini
       have hperf := LayerFacts.ggCommutator_eq_of_isQuasisimple (hFy.2.2.1 c')
       have hg' : g ∈ ⁅Y, Y⁆ := by rw [hperf]; exact hg
       exact ((Subgroup.commutator_mono le_top le_top).trans
-        (Abelianization.commutator_subset_ker _)) hg'
+        (Group.Abelianization.commutator_le_ker _)) hg'
     refine ⟨⟨g, (mem_unitarySU_iff_suAdj h).mpr ⟨hgU, ?_⟩⟩, rfl⟩
     rw [MonoidHom.mem_ker, Units.ext_iff, Matrix.GeneralLinearGroup.val_det_apply,
       Units.val_one] at hgdet

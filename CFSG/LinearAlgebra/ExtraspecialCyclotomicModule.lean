@@ -35,8 +35,8 @@ theorem eq_zero_of_aeval_apply_eq_zero {P : F[X]} (hP : Irreducible P) (T : Modu
   obtain ⟨a, b, hab⟩ := isCoprime_of_natDegree_lt hP h0 hdeg
   apply hv
   have e := congrArg (fun q : F[X] => aeval T q v) hab
-  simp only [map_add, map_mul, map_one, LinearMap.add_apply, Module.End.mul_apply, hPv, hh,
-    map_zero, add_zero, Module.End.one_apply] at e
+  simp only [map_add, map_mul, map_one, LinearMap.add_apply, mul_apply_eq_comp, hPv, hh,
+    map_zero, add_zero, one_apply_eq_self] at e
   exact e.symm
 
 theorem natDegree_le_finrank_of_aeval_eq_zero [FiniteDimensional F M] (N : Submodule F M)
@@ -47,7 +47,7 @@ theorem natDegree_le_finrank_of_aeval_eq_zero [FiniteDimensional F M] (N : Submo
     intro i
     induction i with
     | zero => exact hv
-    | succ i ih => rw [pow_succ', Module.End.mul_apply]; exact hT _ ih
+    | succ i ih => rw [pow_succ', mul_apply_eq_comp]; exact hT _ ih
   let f : Fin P.natDegree → N := fun i => ⟨(T ^ (i : ℕ)) v, hpow i⟩
   have hli : LinearIndependent F f := by
     rw [Fintype.linearIndependent_iff]
@@ -62,7 +62,7 @@ theorem natDegree_le_finrank_of_aeval_eq_zero [FiniteDimensional F M] (N : Submo
         fun i _ => (natDegree_C_mul_X_pow_le _ _).trans (by omega)) (by omega)
     have hh : aeval T h v = 0 := by
       simp only [hhdef, map_sum, map_mul, aeval_C, aeval_X_pow, LinearMap.sum_apply,
-        Module.End.mul_apply, Module.algebraMap_end_apply]
+        mul_apply_eq_comp, Module.algebraMap_end_apply]
       exact hc'
     have h0 := eq_zero_of_aeval_apply_eq_zero hP T (hPN v hv) hv0 hdeg hh
     intro i
@@ -76,7 +76,7 @@ theorem coe_aeval_restrict_apply {A : Module.End F M} {N : Submodule F M}
   induction q using Polynomial.induction_on' with
   | add q r hq hr => simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hq, hr]
   | monomial n a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
       Submodule.coe_smul]
     rw [Module.End.pow_restrict n hA, LinearMap.coe_restrict_apply]
 
@@ -197,16 +197,16 @@ theorem mapsTo_centralImage {A : Module.End (ZMod 2) V} (hA : Commute A (ρ z)) 
     ∀ w ∈ centralImage ρ z, A w ∈ centralImage ρ z := by
   rintro _ ⟨v, rfl⟩
   refine ⟨A v, ?_⟩
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, mul_sub, sub_mul, mul_one, one_mul,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_sub, sub_mul, mul_one, one_mul,
     hA.eq]
 
 variable {ρ z} in
 theorem mapsTo_centralFixed {A : Module.End (ZMod 2) V} (hA : Commute A (ρ z)) :
     ∀ u ∈ centralFixed ρ z, A u ∈ centralFixed ρ z := by
   intro u hu
-  simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero] at hu ⊢
-  rw [← Module.End.mul_apply, ← hA.eq, Module.End.mul_apply, hu]
+  rw [← mul_apply_eq_comp, ← hA.eq, mul_apply_eq_comp, hu]
 
 @[expose] noncomputable def centralImageOp : Module.End (ZMod 2) (centralImage ρ z) :=
   (ρ z).restrict (mapsTo_centralImage (Commute.refl _))
@@ -235,18 +235,18 @@ theorem centralImage_eq_ker_cyclotomic (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) :
     centralImage ρ z = LinearMap.ker (aeval (ρ z) (cyclotomic p (ZMod 2))) := by
   apply le_antisymm
   · rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, aeval_cyclotomic_mul_sub_one, hTp, sub_self,
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, aeval_cyclotomic_mul_sub_one, hTp, sub_self,
       LinearMap.zero_apply]
   · intro v hv
     rw [LinearMap.mem_ker] at hv
     obtain ⟨a, b, hab⟩ := isCoprime_X_sub_one_cyclotomic_two (p := p) hp2
     have e := congrArg (fun q : (ZMod 2)[X] => aeval (ρ z) q v) hab
-    simp only [map_add, map_mul, LinearMap.add_apply, Module.End.mul_apply, hv, map_zero,
-      add_zero, map_one, Module.End.one_apply] at e
+    simp only [map_add, map_mul, LinearMap.add_apply, mul_apply_eq_comp, hv, map_zero,
+      add_zero, map_one, one_apply_eq_self] at e
     refine ⟨aeval (ρ z) a v, ?_⟩
     have hc : Commute (ρ z - 1) (aeval (ρ z) a) :=
       commute_aeval_of_commute ((Commute.refl (ρ z)).sub_left (Commute.one_left (ρ z))) a
-    rw [← Module.End.mul_apply, hc.eq, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hc.eq, mul_apply_eq_comp]
     simpa only [map_sub, aeval_X, map_one] using e
 
 theorem isCompl_centralFixed_centralImage (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) :
@@ -279,7 +279,7 @@ theorem sum_pow_apply_eq_zero (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) {u : Q} (hu :
     mapsTo_centralImage (hcomm.pow_left i) w hw
   have hfix : ρ u t = t := by
     have h := congrArg (fun A : Module.End (ZMod 2) V => A w) (mul_geom_sum (ρ u) p)
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.sum_apply, ← map_pow, hup, map_one, sub_self, LinearMap.zero_apply] at h
     rw [sub_eq_zero] at h
     simpa only [htdef, map_pow] using h
@@ -287,14 +287,14 @@ theorem sum_pow_apply_eq_zero (hp2 : p ≠ 2) (hTp : ρ z ^ p = 1) {u : Q} (hu :
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [pow_succ, Module.End.mul_apply, hfix, ih]
+    | succ m ih => rw [pow_succ, mul_apply_eq_comp, hfix, ih]
   have hzt : ρ z t = t := by
     obtain ⟨n, hn⟩ := hzu
     rw [← hn, map_pow]
     exact key n
   have hmem : t ∈ centralFixed ρ z ⊓ centralImage ρ z := by
     refine Submodule.mem_inf.2 ⟨?_, htW⟩
-    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hzt,
+    simp only [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hzt,
       sub_self]
   rw [(isCompl_centralFixed_centralImage hp2 hTp).inf_eq_bot, Submodule.mem_bot] at hmem
   exact hmem
@@ -314,8 +314,8 @@ theorem apply_eq_self_of_mem_centralFixed [FiniteDimensional (ZMod 2) V]
       obtain ⟨hmU, hmK⟩ := Submodule.mem_inf.1 hm
       refine Submodule.mem_inf.2 ⟨hAU m hmU, ?_⟩
       rw [LinearMap.mem_ker] at hmK ⊢
-      rw [← Module.End.mul_apply, ← (commute_aeval_of_commute (Commute.refl A) _).eq,
-        Module.End.mul_apply, hmK, map_zero]
+      rw [← mul_apply_eq_comp, ← (commute_aeval_of_commute (Commute.refl A) _).eq,
+        mul_apply_eq_comp, hmK, map_zero]
     have h := natDegree_le_finrank_of_aeval_eq_zero N A hNinv hΦ
       (fun m hm => (Submodule.mem_inf.1 hm).2) hv hv0
     rw [natDegree_cyclotomic_two] at h
@@ -324,9 +324,9 @@ theorem apply_eq_self_of_mem_centralFixed [FiniteDimensional (ZMod 2) V]
     omega
   have hw : (A - 1) u ∈ N := by
     refine Submodule.mem_inf.2 ⟨Submodule.sub_mem _ (hAU u hu) hu, ?_⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, aeval_cyclotomic_mul_sub_one, hAdef,
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, aeval_cyclotomic_mul_sub_one, hAdef,
       ← map_pow, hgp, map_one, sub_self, LinearMap.zero_apply]
-  rw [hN, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hw
+  rw [hN, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hw
   exact hw
 
 end Decomposition
@@ -376,7 +376,7 @@ theorem apply_mem_of_mem_centralImageAlgebra {S : Submodule (ZMod 2) V}
     rw [LinearMap.add_apply, Submodule.coe_add]
     exact S.add_mem (ha hw) (hb hw)
   | mul a b _ _ ha hb =>
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact ha (hb hw)
 
 end FieldK
@@ -397,7 +397,7 @@ variable {ρ z x}
 
 theorem mem_cosetFixed {j : ℕ} {w : V} :
     w ∈ cosetFixed ρ z x j ↔ w ∈ centralImage ρ z ∧ ρ (x * z ^ j) w = w := by
-  rw [cosetFixed, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [cosetFixed, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero]
 
 omit hp in
@@ -411,7 +411,7 @@ theorem cosetAverage_mem_cosetFixed (hzc : ∀ g : Q, Commute g z) (hexp : ∀ g
       mapsTo_centralImage (((hzc (x * z ^ j)).map ρ).pow_left i) w hw
   · have h := congrArg (fun A : Module.End (ZMod 2) V => A w)
       (mul_geom_sum (ρ (x * z ^ j)) p)
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, ← map_pow,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, ← map_pow,
       hexp, map_one, sub_self, LinearMap.zero_apply, sub_eq_zero] at h
     simpa only [cosetAverage, map_pow] using h
 
@@ -429,11 +429,11 @@ theorem sum_cosetAverage_apply (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g z)
   have hTp : ρ z ^ p = 1 := by rw [← map_pow, hexp, map_one]
   have hterm : ∀ j i : ℕ, (ρ (x * z ^ j) ^ i) w = ρ (x ^ i) ((ρ (z ^ i) ^ j) w) := by
     intro j i
-    rw [← map_pow, ← map_pow, ← Module.End.mul_apply, ← map_mul, ((hzc x).pow_right j).mul_pow,
+    rw [← map_pow, ← map_pow, ← mul_apply_eq_comp, ← map_mul, ((hzc x).pow_right j).mul_pow,
       ← pow_mul, ← pow_mul, mul_comm j i]
   simp only [cosetAverage, LinearMap.sum_apply, hterm]
   rw [Finset.sum_comm, Finset.sum_eq_single_of_mem 0 (Finset.mem_range.2 hp.out.pos)]
-  · simp only [pow_zero, map_one, one_pow, Module.End.one_apply, Finset.sum_const,
+  · simp only [pow_zero, map_one, one_pow, one_apply_eq_self, Finset.sum_const,
       Finset.card_range]
     exact odd_nsmul_eq_self_two hp2 w
   · intro i hi hi0
@@ -457,15 +457,15 @@ theorem cosetAverage_apply_of_mem (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g z)
     intro i
     induction i with
     | zero => simp
-    | succ i ih => rw [pow_succ, map_mul, Module.End.mul_apply, hw.2, ih]
+    | succ i ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hw.2, ih]
   have hpow : ∀ i : ℕ, (ρ (x * z ^ j) ^ i) w = (ρ (z ^ (j + p - k)) ^ i) w := by
     intro i
     rw [← map_pow, hg, ((hzc (x * z ^ k)).pow_right (j + p - k)).symm.mul_pow, map_mul,
-      Module.End.mul_apply, hfix, map_pow]
+      mul_apply_eq_comp, hfix, map_pow]
   simp only [cosetAverage, LinearMap.sum_apply, hpow]
   split_ifs with hjk
   · subst hjk
-    simp only [Nat.add_sub_cancel_left, hexp, map_one, one_pow, Module.End.one_apply,
+    simp only [Nat.add_sub_cancel_left, hexp, map_one, one_pow, one_apply_eq_self,
       Finset.sum_const, Finset.card_range]
     exact odd_nsmul_eq_self_two hp2 w
   · have hnd : ¬ p ∣ j + p - k := by
@@ -490,7 +490,7 @@ theorem mem_cosetFixed_succ (hzc : ∀ g : Q, Commute g z) {y : Q} (hyx : y⁻¹
       _ = y⁻¹ * x * y * z ^ j * y⁻¹ := by rw [hyx]
       _ = y⁻¹ * x * (y * z ^ j * y⁻¹) := by group
       _ = y⁻¹ * (x * z ^ j) := by rw [hzj, mul_assoc]
-  rw [← Module.End.mul_apply, ← map_mul, hconj, map_mul, Module.End.mul_apply, hw.2]
+  rw [← mul_apply_eq_comp, ← map_mul, hconj, map_mul, mul_apply_eq_comp, hw.2]
 
 omit hp in
 theorem cosetFixed_add_self (hexp : ∀ g : Q, g ^ p = 1) (j : ℕ) :
@@ -555,7 +555,7 @@ theorem finrank_centralImageAlgebra_le (hK : IsField (centralImageAlgebra ρ z))
         (c : Module.End (ZMod 2) (centralImage ρ z)) = 1 := by
       rw [← Subalgebra.coe_mul, hK.mul_comm, hd, Subalgebra.coe_one]
     have := congrArg (fun A : Module.End (ZMod 2) (centralImage ρ z) => ((A w' : _) : V)) hd'
-    simp only [Module.End.mul_apply, Module.End.one_apply] at this
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at this
     have hcw' : (c : Module.End (ZMod 2) (centralImage ρ z)) w' = 0 := Subtype.ext hcw
     rw [hcw', map_zero] at this
     exact this.symm
@@ -580,7 +580,7 @@ theorem inf_cosetFixed_ne_bot_add (hzc : ∀ g : Q, Commute g z) {y : Q}
     rw [hbot, Submodule.mem_bot] at hmem
     apply hw0
     have := congrArg (ρ y) hmem
-    rwa [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self,
       map_zero] at this
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -618,8 +618,8 @@ theorem inf_cosetFixed_invariant (hzc : ∀ g : Q, Commute g z) {S : Submodule (
   rw [mem_cosetFixed] at htE
   refine Submodule.mem_inf.2 ⟨hS z t htS, mem_cosetFixed.2 ⟨mapsTo_centralImage
     (Commute.refl _) t htE.1, ?_⟩⟩
-  rw [← Module.End.mul_apply, ← map_mul, (hzc (x * z ^ j)).eq, map_mul,
-    Module.End.mul_apply, htE.2]
+  rw [← mul_apply_eq_comp, ← map_mul, (hzc (x * z ^ j)).eq, map_mul,
+    mul_apply_eq_comp, htE.2]
 
 theorem eq_bot_or_eq_centralImage (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g z)
     (hexp : ∀ g : Q, g ^ p = 1) {y : Q} (hyx : y⁻¹ * x * y = x * z)
@@ -705,7 +705,7 @@ theorem mem_centralImageAlgebra_iff (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g 
     intro g
     refine LinearMap.ext fun w => Subtype.ext ?_
     change ρ g (ρ z w) = ρ z (ρ g w)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ((hzc g).map ρ).eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ((hzc g).map ρ).eq]
   constructor
   · intro hφ g
     exact (commute_of_mem_centralImageAlgebra (hσz g) hφ).symm.eq
@@ -742,7 +742,7 @@ theorem mem_centralImageAlgebra_iff (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g 
         rw [← Subalgebra.coe_mul, hK.mul_comm, he, Subalgebra.coe_one]
       apply hw₀0
       have h := congrArg (fun A : Module.End (ZMod 2) W => ((A w₀' : W) : V)) he'
-      simp only [Module.End.mul_apply, Module.End.one_apply] at h
+      simp only [mul_apply_eq_comp, one_apply_eq_self] at h
       have hcw' : ((c - d : centralImageAlgebra ρ z) : Module.End (ZMod 2) W) w₀' = 0 :=
         Subtype.ext hcw
       rw [hcw', map_zero] at h
@@ -754,7 +754,7 @@ theorem mem_centralImageAlgebra_iff (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g 
     have hφw₀ : ((φ w₀' : W) : V) ∈ W ⊓ cosetFixed ρ z x 0 := by
       refine Submodule.mem_inf.2 ⟨(φ w₀').2, mem_cosetFixed.2 ⟨(φ w₀').2, ?_⟩⟩
       have h := congrArg (fun A : Module.End (ZMod 2) W => ((A w₀' : W) : V)) (hφ (x * z ^ 0))
-      simp only [Module.End.mul_apply] at h
+      simp only [mul_apply_eq_comp] at h
       rw [← hσ, ← h]
       have hfix : σ (x * z ^ 0) w₀' = w₀' :=
         Subtype.ext (mem_cosetFixed.1 (Submodule.mem_inf.1 hw₀).2).2
@@ -784,7 +784,7 @@ theorem mem_centralImageAlgebra_iff (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g 
       have hkv : (k : Module.End (ZMod 2) W) w₀' = v := by
         have h := congrArg Subtype.val hk
         exact Subtype.ext h
-      rw [← hkv, ← Module.End.mul_apply, (hDK k k.2).eq, Module.End.mul_apply, hDdef,
+      rw [← hkv, ← mul_apply_eq_comp, (hDK k k.2).eq, mul_apply_eq_comp, hDdef,
         LinearMap.sub_apply, hcw₀, sub_self, map_zero]
     set S := (LinearMap.ker D).map (centralImage ρ z).subtype with hSdef
     have hSW : S ≤ W := by
@@ -794,7 +794,7 @@ theorem mem_centralImageAlgebra_iff (hp2 : p ≠ 2) (hzc : ∀ g : Q, Commute g 
       rintro g _ ⟨v, hv, rfl⟩
       refine ⟨σ g v, ?_, rfl⟩
       rw [SetLike.mem_coe, LinearMap.mem_ker] at hv ⊢
-      rw [← Module.End.mul_apply, hDσ g, Module.End.mul_apply, hv, map_zero]
+      rw [← mul_apply_eq_comp, hDσ g, mul_apply_eq_comp, hv, map_zero]
     have hS0 : S ≠ ⊥ := by
       intro h
       have hmem : w₀ ∈ S := ⟨w₀', hDE w₀' hw₀, rfl⟩
@@ -872,35 +872,35 @@ theorem exists_centralizer_mulEquiv (hUW : IsCompl U W) (hUtriv : ∀ g : Q, ∀
     intro g
     refine LinearMap.ext fun w => Subtype.ext ?_
     change (a : Module.End (ZMod 2) V) (ρ g w) = ρ g ((a : Module.End (ZMod 2) V) w)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, (commute_of_mem_centralizer ha g).eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, (commute_of_mem_centralizer ha g).eq]
   have hinvU : ∀ a (ha : a ∈ C), rU a ha * rU a⁻¹ (inv_mem ha) = 1 := by
     intro a ha
     refine LinearMap.ext fun u => Subtype.ext ?_
     change (a : Module.End (ZMod 2) V) (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       Module.End (ZMod 2) V) u) = u
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hinvU' : ∀ a (ha : a ∈ C), rU a⁻¹ (inv_mem ha) * rU a ha = 1 := by
     intro a ha
     refine LinearMap.ext fun u => Subtype.ext ?_
     change ((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V)
       ((a : Module.End (ZMod 2) V) u) = u
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hinvW : ∀ a (ha : a ∈ C), rW a ha * rW a⁻¹ (inv_mem ha) = 1 := by
     intro a ha
     refine LinearMap.ext fun w => Subtype.ext ?_
     change (a : Module.End (ZMod 2) V) (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
       Module.End (ZMod 2) V) w) = w
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hinvW' : ∀ a (ha : a ∈ C), rW a⁻¹ (inv_mem ha) * rW a ha = 1 := by
     intro a ha
     refine LinearMap.ext fun w => Subtype.ext ?_
     change ((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V)
       ((a : Module.End (ZMod 2) V) w) = w
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   let F : C →* LinearMap.GeneralLinearGroup (ZMod 2) U × Kˣ :=
     { toFun := fun a => (⟨rU a a.2, rU a⁻¹ (inv_mem a.2), hinvU a a.2, hinvU' a a.2⟩,
         ⟨⟨rW a a.2, hrWK a a.2⟩, ⟨rW a⁻¹ (inv_mem a.2), hrWK _ (inv_mem a.2)⟩,
@@ -951,30 +951,30 @@ theorem exists_centralizer_mulEquiv (hUW : IsCompl U W) (hUtriv : ∀ g : Q, ∀
       fun w => LinearMap.ofIsCompl_apply_right hUW w
     have hαinv : ∀ u : U, (α : U →ₗ[ZMod 2] U) (((α⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) :
         U →ₗ[ZMod 2] U) u) = u := fun u => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have hαinv' : ∀ u : U, (((α⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) U) :
         U →ₗ[ZMod 2] U)) ((α : U →ₗ[ZMod 2] U) u) = u := fun u => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have hcinv : ∀ w : W, ((c : K) : Module.End (ZMod 2) W) ((((c⁻¹ : Kˣ) : K) :
         Module.End (ZMod 2) W) w) = w := fun w => by
-      rw [← Module.End.mul_apply, ← Subalgebra.coe_mul, ← Units.val_mul, mul_inv_cancel,
-        Units.val_one, Subalgebra.coe_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Subalgebra.coe_mul, ← Units.val_mul, mul_inv_cancel,
+        Units.val_one, Subalgebra.coe_one, one_apply_eq_self]
     have hcinv' : ∀ w : W, ((((c⁻¹ : Kˣ) : K) : Module.End (ZMod 2) W))
         (((c : K) : Module.End (ZMod 2) W) w) = w := fun w => by
-      rw [← Module.End.mul_apply, ← Subalgebra.coe_mul, ← Units.val_mul, inv_mul_cancel,
-        Units.val_one, Subalgebra.coe_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Subalgebra.coe_mul, ← Units.val_mul, inv_mul_cancel,
+        Units.val_one, Subalgebra.coe_one, one_apply_eq_self]
     have hBB' : B * B' = 1 := endomorphism_eq_of_isCompl hUW
       (fun u hu => by
-        rw [Module.End.mul_apply, Module.End.one_apply, hB'u ⟨u, hu⟩, hBu, hαinv])
+        rw [mul_apply_eq_comp, one_apply_eq_self, hB'u ⟨u, hu⟩, hBu, hαinv])
       (fun w hw => by
-        rw [Module.End.mul_apply, Module.End.one_apply, hB'w ⟨w, hw⟩, hBw, hcinv])
+        rw [mul_apply_eq_comp, one_apply_eq_self, hB'w ⟨w, hw⟩, hBw, hcinv])
     have hB'B : B' * B = 1 := endomorphism_eq_of_isCompl hUW
       (fun u hu => by
-        rw [Module.End.mul_apply, Module.End.one_apply, hBu ⟨u, hu⟩, hB'u, hαinv'])
+        rw [mul_apply_eq_comp, one_apply_eq_self, hBu ⟨u, hu⟩, hB'u, hαinv'])
       (fun w hw => by
-        rw [Module.End.mul_apply, Module.End.one_apply, hBw ⟨w, hw⟩, hB'w, hcinv'])
+        rw [mul_apply_eq_comp, one_apply_eq_self, hBw ⟨w, hw⟩, hB'w, hcinv'])
     let b : LinearMap.GeneralLinearGroup (ZMod 2) V := ⟨B, B', hBB', hB'B⟩
     have hbC : b ∈ C := by
       rw [hCdef, Subgroup.mem_centralizer_iff]
@@ -983,11 +983,11 @@ theorem exists_centralizer_mulEquiv (hUW : IsCompl U W) (hUtriv : ∀ g : Q, ∀
       rw [Units.val_mul, Units.val_mul, Representation.asGroupHom_apply]
       change ρ g * B = B * ρ g
       refine endomorphism_eq_of_isCompl hUW (fun u hu => ?_) (fun w hw => ?_)
-      · rw [Module.End.mul_apply, Module.End.mul_apply, hBu ⟨u, hu⟩, hUtriv g u hu,
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, hBu ⟨u, hu⟩, hUtriv g u hu,
           hUtriv g _ ((α : U →ₗ[ZMod 2] U) ⟨u, hu⟩).2]
         exact (hBu ⟨u, hu⟩).symm
       · have hgw : ρ g w ∈ W := hW g hw
-        rw [Module.End.mul_apply, Module.End.mul_apply, hBw ⟨w, hw⟩,
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hBw ⟨w, hw⟩,
           show ρ g w = ((⟨ρ g w, hgw⟩ : W) : V) from rfl, hBw ⟨ρ g w, hgw⟩]
         have hcomm := (hEnd ((c : K) : Module.End (ZMod 2) W)).1 (c : K).2 g
         have h := congrArg (fun A : Module.End (ZMod 2) W => ((A ⟨w, hw⟩ : W) : V)) hcomm

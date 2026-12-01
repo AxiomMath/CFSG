@@ -225,7 +225,7 @@ theorem eq_top_of_perfect_of_sup_pGroup {G : Type*} [Group G] [Finite G] (hG : c
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable (G ⧸ M)).solvable
   have hsub : ∀ a : G ⧸ M, a = 1 := by
     intro a
-    have ha : a ∈ derivedSeries (G ⧸ M) n := by
+    have ha : a ∈ Subgroup.derivedSeries (G ⧸ M) n := by
       rw [Group.IsPerfect.derivedSeries_eq_top (G ⧸ M) n]
       exact Subgroup.mem_top a
     rw [hn, Subgroup.mem_bot] at ha
@@ -262,7 +262,7 @@ theorem eq_top_of_quasisimple_normal {G : Type*} [Group G] (hG1 : commutator G =
   have hnh : ∀ n : G, n ∈ N → ∀ h : G, ⁅n, h⁆ ∈ N := by
     intro n hn h
     have hconj : h * n⁻¹ * h⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem inferInstance n⁻¹ (N.inv_mem hn) h
+      Subgroup.Normal.conj_mem (H := N) n⁻¹ (N.inv_mem hn) h
     have h2 : ⁅n, h⁆ = n * (h * n⁻¹ * h⁻¹) := by
       rw [commutatorElement_def]
       group

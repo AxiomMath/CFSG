@@ -324,7 +324,7 @@ theorem exists_perfect_core {L B X : Subgroup G} (hBL : B ≤ L)
     have h : (perfectResidual ↥B).map ρB = perfectResidual (↥L ⧸ pPrimeCore 2 ↥L) :=
       RankThreeCoreUniqueness.Helpers.finite_perfectResidual_map_eq ρB hρB
     rw [h]
-    show (⨅ n : ℕ, derivedSeries (↥L ⧸ pPrimeCore 2 ↥L) n) = ⊤
+    show (⨅ n : ℕ, Subgroup.derivedSeries (↥L ⧸ pPrimeCore 2 ↥L) n) = ⊤
     simp
   refine ⟨(perfectResidual ↥B).map B.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · have hP : Group.IsPerfect ↥(perfectResidual ↥B) :=

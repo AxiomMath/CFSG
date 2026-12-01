@@ -35,7 +35,11 @@ theorem facts_of_isZ3PGLThreePi {e : G} {Y' A : Subgroup G}
       by_contra hnt
       rw [not_nontrivial_iff_subsingleton] at hnt
       obtain ⟨u, w, huw⟩ := hq'.2.2
-      exact huw (Subsingleton.elim _ _)
+      -- the outer quotient is a subsingleton as a quotient of subsingleton
+      have hsub : Subsingleton ((Y' ⧸ aschbacherSolvableCore 3 Y') ⧸
+          Subgroup.center (Y' ⧸ aschbacherSolvableCore 3 Y')) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel _)
+      exact huw (hsub.elim _ _)
     exact Group.IsPerfect.not_isSolvable _ ‹_›
   have hq2 : 2 < p ^ f := by
     by_contra hle

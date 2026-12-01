@@ -55,12 +55,12 @@ theorem centralizer_inf_elementaryGroup_eq (h₁₂ : P₁.Orth P₂) :
     have hmO := leviFix_mem_orthogonalGroup hm
     have hmE := (mem_leviFix.mp hm).1
     have hg'1 : (m⁻¹ * g) P₁.e = P₁.e := by
-      rw [LinearEquiv.mul_apply, h1]
+      rw [mul_apply_eq_comp, h1]
       apply m.injective
       rw [LinearEquiv.apply_inv_apply', hm1]
       module
     have hg'2 : (m⁻¹ * g) P₂.e = P₂.e := by
-      rw [LinearEquiv.mul_apply, h2]
+      rw [mul_apply_eq_comp, h2]
       apply m.injective
       rw [LinearEquiv.apply_inv_apply', hm2]
       module
@@ -81,10 +81,10 @@ theorem centralizer_inf_elementaryGroup_eq (h₁₂ : P₁.Orth P₂) :
     have hqe2 : q P₂.e = P₂.e := hq.2.2.1
     have hg'' : q⁻¹ * (m⁻¹ * g) ∈ omFix Q P₁ P₂ := by
       refine mem_omFix.mpr ⟨mul_mem (inv_mem hqE) (mul_mem (inv_mem hmE) hgE), ?_, ?_, ?_, ?_⟩
-      · rw [LinearEquiv.mul_apply, hg'1, hqi _ hqe1]
-      · rw [LinearEquiv.mul_apply, ← hf1, hqi']
-      · rw [LinearEquiv.mul_apply, hg'2, hqi _ hqe2]
-      · rw [LinearEquiv.mul_apply, ← hf2, hqi']
+      · rw [mul_apply_eq_comp, hg'1, hqi _ hqe1]
+      · rw [mul_apply_eq_comp, ← hf1, hqi']
+      · rw [mul_apply_eq_comp, hg'2, hqi _ hqe2]
+      · rw [mul_apply_eq_comp, ← hf2, hqi']
     have e : g = m * q * (q⁻¹ * (m⁻¹ * g)) := by group
     rw [e]
     exact mul_mem (mul_mem (mem_sup_left (mem_sup_right hm)) (mem_sup_left (mem_sup_left hq)))
@@ -174,10 +174,10 @@ theorem rootRadical_le_of_eichler_mem (h₁₂ : P₁.Orth P₂) {H : Subgroup (
     rw [LinearEquiv.apply_inv_apply']
   have hM : q⁻¹ * g ∈ rootLevi Q P₁ P₂ := by
     refine mem_rootLevi_of_fix (mul_mem (inv_mem hqR.1) hgO) ?_ ?_ ?_ ?_
-    · rw [LinearEquiv.mul_apply, hg1, hqi _ hqR.2.1]
-    · rw [LinearEquiv.mul_apply, ← hf1, hqi']
-    · rw [LinearEquiv.mul_apply, hg2, hqi _ hqR.2.2.1]
-    · rw [LinearEquiv.mul_apply, ← hf2, hqi']
+    · rw [mul_apply_eq_comp, hg1, hqi _ hqR.2.1]
+    · rw [mul_apply_eq_comp, ← hf1, hqi']
+    · rw [mul_apply_eq_comp, hg2, hqi _ hqR.2.2.1]
+    · rw [mul_apply_eq_comp, ← hf2, hqi']
   have hq1 : q⁻¹ * g ∈ rootRadical Q P₁ P₂ ⊓ rootLevi Q P₁ P₂ :=
     Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hqR) hgR, hM⟩
   rw [rootRadical_inf_rootLevi h₁₂, mem_bot] at hq1

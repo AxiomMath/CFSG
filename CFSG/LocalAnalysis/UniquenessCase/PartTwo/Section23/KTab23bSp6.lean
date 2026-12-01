@@ -920,7 +920,7 @@ theorem det_blk2_eq_one (x : ↥(perfectCore (flagStabilizer 3 K {2,3}))) :
     (detHom2 (K := K)).comp (Subgroup.inclusion (perfectCore_le _))
   have hker : ψ.ker = ⊤ := by
     rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   have h1 : ψ x = 1 := by
     have hx : x ∈ ψ.ker := by rw [hker]; exact Subgroup.mem_top x
     exact MonoidHom.mem_ker.mp hx
@@ -935,7 +935,7 @@ theorem lam_eq_one (x : ↥(perfectCore (flagStabilizer 3 K {2,3}))) :
     (lamHom (K := K)).comp (Subgroup.inclusion (perfectCore_le _))
   have hker : ψ.ker = ⊤ := by
     rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker ψ
+    exact Group.Abelianization.commutator_le_ker ψ
   have h1 : ψ x = 1 := by
     have hx : x ∈ ψ.ker := by rw [hker]; exact Subgroup.mem_top x
     exact MonoidHom.mem_ker.mp hx

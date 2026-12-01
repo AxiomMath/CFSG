@@ -94,7 +94,7 @@ theorem flagAct_kapMat_stdFlag (hK : Nat.card K = (2 ^ f) ^ 2) (hd : IsCut (m + 
             Matrix (Fin (m + 1)) (Fin (m + 1)) K) i j) := by
       intro i j
       rw [SpecialLinearGroup.coe_GL_coe_matrix, SpecialLinearGroup.coe_GL_coe_matrix,
-        SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+        SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
       rfl
     have heq1 : flagPsi hK hd (List.replicate (d.length - 1) false)
           (flagAct (SpecialLinearGroup.toGL A) (stdFlag K (m + 1)))

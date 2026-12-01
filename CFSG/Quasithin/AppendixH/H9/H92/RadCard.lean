@@ -25,7 +25,7 @@ theorem finrank_v1Space_eq_rk {n : ℕ} (U : Subgroup (PairN n)) (hU : U ≤ V1n
       exact ⟨⟨a, hx⟩, rfl⟩
   have hpow : Nat.card (v1Space n U) = 2 ^ Module.finrank (ZMod 2) (v1Space n U) := by
     rw [natCard_submodule_fun_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-  rw [rk, ← hcard, hpow, padicValNat.prime_pow]
+  rw [rk, ← hcard, hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem radMat_comm_sq {n : ℕ} (D : Submodule (ZMod 2) (Fin n → ZMod 2)) :
     (∀ a ∈ RadMat n D, ∀ b ∈ RadMat n D, a * b = b * a) ∧ ∀ a ∈ RadMat n D, a * a = 1 := by

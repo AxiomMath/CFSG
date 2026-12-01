@@ -112,17 +112,17 @@ variable {E U : Type*} [Field E] [AddCommGroup U] [Module E U]
     (by
       ext x
       have : (1 + φ v) * (1 + φ v)⁻¹ = 1 := mul_inv_cancel₀ h
-      simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply,
-        LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.smulRight_apply, map_sub, map_smul, Module.End.one_apply]
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply,
+        LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.smulRight_apply, map_sub, map_smul, one_apply_eq_self]
       match_scalars
       · ring
       · linear_combination (-(φ x)) * this)
     (by
       ext x
       have : (1 + φ v) * (1 + φ v)⁻¹ = 1 := mul_inv_cancel₀ h
-      simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply,
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply,
         LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.smulRight_apply, map_add,
-        map_smul, Module.End.one_apply]
+        map_smul, one_apply_eq_self]
       match_scalars
       · ring
       · linear_combination (-(φ x)) * this)
@@ -139,7 +139,7 @@ variable {E U ι : Type*} [Field E] [AddCommGroup U] [Module E U]
 
 theorem gl_apply_inv_apply (g : LinearMap.GeneralLinearGroup E U) (x : U) :
     (g : Module.End E U) (((g⁻¹ : LinearMap.GeneralLinearGroup E U) : Module.End E U) x) = x := by
-  rw [← Module.End.mul_apply, Units.mul_inv]; rfl
+  rw [← mul_apply_eq_comp, Units.mul_inv]; rfl
 
 theorem commutator_pseudoReflection_apply (g h : LinearMap.GeneralLinearGroup E U) (φ : U →ₗ[E] E)
     (v : U) (hh : ∀ x, (h : Module.End E U) x = x + φ x • v) (x : U) :
@@ -222,8 +222,8 @@ theorem eq_smul_one_of_commute_pseudoReflections (e : Basis ι E U) {μ : E} (h�
   · refine ⟨e.coord i₀ (n (e i₀)), e.ext fun i => ?_⟩
     by_cases hi : i = i₀
     · subst hi
-      rw [LinearMap.smul_apply, Module.End.one_apply, ← h1]
-    · rw [LinearMap.smul_apply, Module.End.one_apply, h2 i₀ i (Ne.symm hi)]
+      rw [LinearMap.smul_apply, one_apply_eq_self, ← h1]
+    · rw [LinearMap.smul_apply, one_apply_eq_self, h2 i₀ i (Ne.symm hi)]
       exact h1 i
 
 omit [Fintype ι] in

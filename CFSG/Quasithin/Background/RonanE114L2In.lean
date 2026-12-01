@@ -183,7 +183,7 @@ theorem inner_torus_gen
       intro a ha
       apply embL_injective e
       have := Subgroup.mem_centralizer_singleton_iff.mp (hPy ⟨a, ha, rfl⟩)
-      simpa [map_mul] using this
+      simpa [map_mul] using this.eq
     · rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
       intro a ha
       exact (Subgroup.mem_centralizer_singleton_iff.mp (hA₀C ha))

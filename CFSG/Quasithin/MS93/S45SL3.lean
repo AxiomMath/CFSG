@@ -160,7 +160,7 @@ theorem rootElt10_conj_mem_qLn (c : F) {g : SL3 F} (hg : g ∈ (qLn : Subgroup (
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply]
-  all_goals ring
+  ring
 
 theorem mem_of_ln01_invariant (S : AddSubgroup (Fin 3 → F)) (hS : ∀ y ∈ S, y ∈ ln01)
     (hne : ∃ y ∈ S, y ≠ 0)

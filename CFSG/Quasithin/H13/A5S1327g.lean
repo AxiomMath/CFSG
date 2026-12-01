@@ -107,6 +107,7 @@ theorem card_map_of_A5 {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Norma
   have hKO : K ≤ CFSG.Open.pCore 2 ↥L' := by
     rw [← hker]
     have hn : (K.map φ).Normal := hKn.map φ hφ
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases hn.eq_bot_or_eq_top with h | h
     · intro k hk
       have : φ k ∈ K.map φ := Subgroup.mem_map_of_mem φ hk

@@ -324,7 +324,7 @@ private theorem add_add_eq_zero_of_fpf4 {F V : Type*} [Field F] [AddCommGroup V]
     z (z v) + z v + v = 0 := by
   have hz3 : z (z (z v)) = v := by
     have h := LinearEquiv.congr_fun hz v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   apply hfix
   rw [map_add, map_add, hz3]
   abel
@@ -337,7 +337,7 @@ private theorem eq_one_of_chain4 {F V : Type*} [Field F] [AddCommGroup V] [Modul
   have hneg : ∀ x : V, -x = x := fun x => by rw [neg_eq_iff_add_eq_zero, h2]
   have hg3 : ∀ v, g (g (g v)) = v := fun v => by
     have h := LinearEquiv.congr_fun hg v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hfix2 : ∀ a, g (g a) = a → g a = a := fun a ha => by
     have := hg3 a
     rw [ha] at this
@@ -506,7 +506,7 @@ private theorem sub_mem_of_section4 {F V : Type*} [Field F] [Finite F] [AddCommG
   have hz : ∀ v, z v = c • v := fun v => rfl
   refine sub_mem_of_simple_section4 hF hY α (z := z) ?_ ?_ ?_ hU hU' ?_ ?_ hle hdim y hv
   · refine LinearEquiv.ext fun v => ?_
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hz, hz, hz, smul_smul, smul_smul,
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, hz, hz, hz, smul_smul, smul_smul,
       ← pow_three', hc3, one_smul]
     rfl
   · intro v hv'
@@ -515,7 +515,7 @@ private theorem sub_mem_of_section4 {F V : Type*} [Field F] [Finite F] [AddCommG
     exact (smul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hc1)
   · intro y'
     exact LinearEquiv.ext fun v => by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hz, hz, map_smul]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hz, hz, map_smul]
   · intro v hv'
     rw [hz]
     exact U.smul_mem c hv'
@@ -588,7 +588,7 @@ private theorem false_of_commute_unitary {F V : Type*} [Field F] [Fintype F]
   have hpresX : ∀ {t : V ≃ₗ[F] V}, (∀ y, t * α y = α y * t) → ∀ x ∈ X, t x ∈ X :=
     fun {t} htα x hx => hfixX _ fun y => by
       have := LinearEquiv.congr_fun (htα y) x
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hαX y x hx] at this
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hαX y x hx] at this
       exact this.symm
   have hpresU : ∀ {t : V ≃ₗ[F] V}, (∀ x y, B (t x) (t y) = B x y) → (∀ v, t (t v) = v) →
       (∀ y, t * α y = α y * t) → ∀ u ∈ U, t u ∈ U := fun {t} hu ht htα u hu' => by
@@ -615,7 +615,7 @@ private theorem false_of_commute_unitary {F V : Type*} [Field F] [Fintype F]
     have hUt := hpresU hu ht htα
     have hcomm : ∀ y v, t (α y v) = α y (t v) := fun y v => by
       have := LinearEquiv.congr_fun (htα y) v
-      rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+      rwa [mul_apply_eq_comp, mul_apply_eq_comp] at this
     let N : U →ₗ[F] V := ((t : V →ₗ[F] V) - LinearMap.id).comp U.subtype
     have hN : ∀ u : U, N u = t u - u := fun u => rfl
     let I : Submodule F V := LinearMap.range N
@@ -812,7 +812,7 @@ private theorem eq_of_mem_of_not_dvd {F V : Type*} [Field F] [Finite F] [AddComm
         rfl
       map_mul' := fun a b => by
         refine LinearEquiv.ext fun x => Subtype.ext ?_
-        rw [LinearEquiv.ofSubmodules_apply, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [LinearEquiv.ofSubmodules_apply, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           LinearEquiv.ofSubmodules_apply, LinearEquiv.ofSubmodules_apply] }
   have hρ : ∀ y (x : E), ((ρ y x : E) : V) = α y x := fun y x => rfl
   by_cases htriv : ∀ y, ρ y = 1
@@ -848,7 +848,7 @@ private theorem det_smul_add_one_sub {F V : Type*} [Field F] [AddCommGroup V] [M
     have ha : e a = a := heR a a.2
     have hb : e b = 0 := LinearMap.mem_ker.1 b.2
     simp only [f, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_add, ha, hb, LinearMap.id_apply, Submodule.coe_smul, smul_zero,
+      one_apply_eq_self, map_add, ha, hb, LinearMap.id_apply, Submodule.coe_smul, smul_zero,
       zero_add]
     abel
   have := LinearMap.det_conj f eq.symm
@@ -898,11 +898,11 @@ private theorem false_of_unitary_blocks {F V : Type*} [Field F] [Fintype F]
   have hwh3 : ∀ v, β w (β w (β w v)) = v := fun v => by
     have : β w ^ 3 = 1 := by rw [← map_pow, hw3, map_one]
     have h := LinearEquiv.congr_fun this v
-    simpa [pow_succ, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, mul_apply_eq_comp] using h
   have hwz : ∀ v, β w (z v) = z (β w v) := hβz w
   have hαw : ∀ y v, α y (β w v) = β w (α y v) := fun y v => by
     have := LinearEquiv.congr_fun (congrArg β (hγw y)) v
-    rwa [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    rwa [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at this
   let zl : V →ₗ[F] V := z
   let wl : V →ₗ[F] V := β w
   have hzl : ∀ v, zl v = z v := fun v => rfl
@@ -1038,7 +1038,7 @@ private theorem false_of_unitary_blocks {F V : Type*} [Field F] [Fintype F]
       apply hw1
       refine eq_one_of_central_of_not_prime4 hY₀p fun y => hβ ?_
       refine LinearEquiv.ext fun v => ?_
-      rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       have hsplit : v = cubeProj zl c₀ v + (v - cubeProj zl c₀ v) := by rw [add_sub_cancel]
       have hS : ∀ x ∈ LinearMap.range (cubeProj zl c₀), β w x = μ₁ • x := fun x hx =>
         hwU x (hUeq ▸ hx)
@@ -1118,7 +1118,7 @@ private theorem false_of_unitary_blocks {F V : Type*} [Field F] [Fintype F]
         have hrhs : ((μ₁ • R + (1 - R)) ∘ₗ (ν • E' + (1 - E'))) v =
             μ₁ • R v + (ν • E' v + (v - E' v) - R v) := by
           simp only [LinearMap.comp_apply, LinearMap.add_apply, LinearMap.smul_apply,
-            LinearMap.sub_apply, Module.End.one_apply]
+            LinearMap.sub_apply, one_apply_eq_self]
           rw [hRv]
         rw [hrhs, LinearEquiv.coe_coe]
         conv_lhs => rw [hsplit]
@@ -1136,7 +1136,7 @@ private theorem false_of_unitary_blocks {F V : Type*} [Field F] [Fintype F]
           let : CommGroup Y₀ := { ‹Group Y₀› with mul_comm := hc }
           exact IsSimpleGroup.prime_card
         have hmem : w ∈ (LinearEquiv.det.comp β).ker := by
-          have := Abelianization.commutator_subset_ker (LinearEquiv.det.comp β)
+          have := Group.Abelianization.commutator_le_ker (LinearEquiv.det.comp β)
           rw [commutator_def, hker] at this
           exact this (Subgroup.mem_top w)
         rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hmem
@@ -1230,7 +1230,7 @@ private theorem trivial_of_perfect_of_commute {F V : Type*} [Field F] [Fintype F
         rfl
       map_mul' := fun a b => by
         refine LinearEquiv.ext fun x => Subtype.ext ?_
-        rw [LinearEquiv.ofSubmodules_apply, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [LinearEquiv.ofSubmodules_apply, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
           LinearEquiv.ofSubmodules_apply, LinearEquiv.ofSubmodules_apply] }
   have hρE : ∀ h (x : E), ((ρE h x : E) : V) = ρ h x := fun h x => rfl
   have hkertop : ρE.ker = ⊤ := by
@@ -1254,7 +1254,7 @@ private theorem trivial_of_perfect_of_commute {F V : Type*} [Field F] [Fintype F
           Subgroup.mem_sup_of_normal_right.1 (hMtop ▸ Subgroup.mem_top h : h ∈ ρE.ker ⊔ π.ker)
         obtain ⟨c, hc⟩ := hN n hn
         refine ⟨c, fun x => ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply, (MonoidHom.mem_ker).1 hk]
+        rw [map_mul, mul_apply_eq_comp, (MonoidHom.mem_ker).1 hk]
         apply Subtype.ext
         show ((ρE n x : E) : V) = _
         rw [hρE, hc, Submodule.coe_smul]
@@ -1262,7 +1262,7 @@ private theorem trivial_of_perfect_of_commute {F V : Type*} [Field F] [Fintype F
         obtain ⟨c, hc⟩ := hscal a
         obtain ⟨d, hd⟩ := hscal b
         refine LinearEquiv.ext fun x => ?_
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hc, hd, hd, hc, smul_comm]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hc, hd, hd, hc, smul_comm]
       rw [eq_top_iff, ← hH, Subgroup.commutator_le]
       intro a _ b _
       rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv,
@@ -1490,7 +1490,7 @@ private theorem false_of_matrix_config {n : ℕ} (hn : n ≤ 7) {z : GL (Fin n) 
   have hz3' : ∀ v, zl (zl (zl v)) = v := fun v => by
     have : lin (z ^ 3) = 1 := by rw [hz31, map_one]
     have h := LinearEquiv.congr_fun this v
-    simpa [map_pow, pow_succ, LinearEquiv.mul_apply] using h
+    simpa [map_pow, pow_succ, mul_apply_eq_comp] using h
   have hzs' : ∀ c : F4, ∃ v, zl v ≠ c • v := fun c => by
     obtain ⟨v, hv⟩ := hzs c
     exact ⟨v, by rw [hlin]; exact hv⟩
@@ -1503,7 +1503,7 @@ private theorem false_of_matrix_config {n : ℕ} (hn : n ≤ 7) {z : GL (Fin n) 
   have hρinj : Function.Injective ρ :=
     hlininj.comp (M.subtype_injective.comp G'.subtype_injective)
   have hρz : ∀ g v, ρ g (zl v) = zl (ρ g v) := fun g v => by
-    rw [hρ, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hzG' _ g.2]
+    rw [hρ, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hzG' _ g.2]
   let π' : G' →* W :=
     (π.comp G'.subtype).codRestrict W fun g => Subgroup.mem_comap.1 (hG'G g.2)
   have hπ'apply : ∀ g : G', ((π' g : W) : StatedProj M) = π g := fun g => rfl
@@ -1654,11 +1654,11 @@ private theorem false_of_matrix_config {n : ℕ} (hn : n ≤ 7) {z : GL (Fin n) 
     exact stdHermForm_mulVec_of_mem t.2 x x'
   have hinv : ∀ t : M, (t : GL (Fin n) F4) * t = 1 →
       ∀ v, lin (t : GL (Fin n) F4) (lin (t : GL (Fin n) F4) v) = v := fun t ht v => by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ht, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, ht, map_one]
     rfl
   have hcomm' : ∀ v, lin (t₁ : GL (Fin n) F4) (lin (t₂ : GL (Fin n) F4) v) =
       lin (t₂ : GL (Fin n) F4) (lin (t₁ : GL (Fin n) F4) v) := fun v => by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hcomm12]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hcomm12]
   exact false_of_unitary_blocks F4.card (by rw [Module.finrank_fin_fun]; exact hn)
     (isHerm4_stdHermForm n) (z := zl) hzu' hz3' hzs' (Y₀ := W) (by rw [hWc]; norm_num)
     (by rw [hWc]; norm_num) β hβinj (fun y v => hρz _ v) hwW1 hwW3 hwu (Y := Wk)
@@ -1696,7 +1696,7 @@ theorem false_of_psu_le_seven_pumpUp_config {n : ℕ} (hn : n ≤ 7) {L : Type} 
     apply hζ1
     have hcomm : ∀ u : GL (Fin n) F4, z * u * z⁻¹ = u := fun u => by
       have h1 : glLin n (z * u) = glLin n (u * z) := LinearEquiv.ext fun v => by
-        rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, glLin_apply,
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, glLin_apply,
           glLin_apply, glLin_apply, glLin_apply, hcon, hcon, Matrix.mulVec_smul]
       rw [(glLin n).injective h1, mul_inv_cancel_right]
     refine MulEquiv.ext fun x => ?_

@@ -202,7 +202,7 @@ theorem leviBar_facts (hK : Nat.card K = 2) (htC : t ∈ centralizer (L : Set G)
   refine ⟨F4Pilot.isQuasisimple_open_of_mulEquiv ψ hq₁, F4Pilot.center_eq_bot_congr ψ hZ₁,
     lieModel_quotient_center_congr ψ hLm₁, (Nat.card_congr ψ.toEquiv).symm.trans hcard₁, ?_⟩
   rintro _ ⟨l, hl, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   exact (mem_centralizer_iff.1 htC) l (modelToG_le e _ (mem_subgroupOf.1 hl))

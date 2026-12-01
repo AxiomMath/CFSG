@@ -133,7 +133,8 @@ theorem centralizer_eq_comap
     rw [threeSixEmb'_apply, hx]
     group
   ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_comap, mem_toralCentralizer]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq y x, Subgroup.mem_comap,
+    mem_toralCentralizer]
   have hG := ((mem_range_threeSixEmb' hrange hgG hFg _).1 ⟨y, rfl⟩).1
   rw [← (threeSixEmb'_injective (K := K) (σ := σ) g).eq_iff, map_mul, map_mul, hxa]
   set u := threeSixEmb' Ω K σ g y

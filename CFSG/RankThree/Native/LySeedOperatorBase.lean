@@ -18,7 +18,7 @@ theorem toMat_ne_one_of_lyNeId {X : Array (Array ℕ)} (h : lyNeId X = true) :
   simp only [lyNeId, List.any_eq_true, List.mem_range, bne_iff_ne, ne_eq] at h
   obtain ⟨i, hi, j, hj, hne⟩ := h
   have e := congrFun (congrFun hX ⟨i, hi⟩) ⟨j, hj⟩
-  simp only [toMat, of_apply, one_apply, Fin.mk.injEq] at e
+  simp only [toMat, of_apply, Matrix.one_apply, Fin.mk.injEq] at e
   rw [← ZMod.natCast_mod] at e
   apply hne
   split_ifs at e ⊢ with hij
@@ -38,22 +38,24 @@ theorem toMat_matAB (e : ℕ) : toMat 5 111 (powM 5 111 lyAB e) = (mA * mB) ^ e 
 
 section
 
-variable [CFSG.Sporadic.Ly.LySeed]
+variable (hseed : CFSG.Sporadic.Ly.LySeed)
+
+include hseed
 
 theorem lyG_mul : lyG * ((mB * mA) * (mB * mA)) = 1 := by
   have h1 : (mA * mB ^ 4) * (mB * mA) = 1 := by
     calc (mA * mB ^ 4) * (mB * mA) = mA * (mB ^ 4 * mB) * mA := by
           simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [← pow_succ, mB_pow, Matrix.mul_one, mA_sq]
+      _ = 1 := by rw [← pow_succ, mB_pow hseed, Matrix.mul_one, mA_sq hseed]
   calc lyG * ((mB * mA) * (mB * mA)) =
         (mA * mB ^ 4) * ((mA * mB ^ 4) * (mB * mA)) * (mB * mA) := by
         simp only [lyG, sq, Matrix.mul_assoc]
     _ = 1 := by rw [h1, Matrix.mul_one, h1]
 
-theorem lyG_inv : lyG⁻¹ = (mB * mA) * (mB * mA) := Matrix.inv_eq_right_inv lyG_mul
+theorem lyG_inv : lyG⁻¹ = (mB * mA) * (mB * mA) := Matrix.inv_eq_right_inv (lyG_mul hseed)
 
 theorem lyConj_eq : mA * lyG⁻¹ * mB * lyG = mX := by
-  rw [lyG_inv, lyG, sq]
+  rw [lyG_inv hseed, lyG, sq]
 
 end
 
@@ -81,8 +83,8 @@ theorem rank_of_isRREF {K : Type*} [Field K] {d r : ℕ} {U : Matrix (Fin d) (Fi
   · let Sel : Matrix (Fin r) (Fin d) K := Matrix.of fun l j => if j = p l then 1 else 0
     have hSel : Sel * U = 1 := by
       ext l m
-      rw [mul_apply, Finset.sum_eq_single (p l)]
-      · simp [Sel, hid l m, one_apply]
+      rw [Matrix.mul_apply, Finset.sum_eq_single (p l)]
+      · simp [Sel, hid l m, Matrix.one_apply]
       · intro j _ hj
         simp only [Sel, of_apply, ite_eq_right hj, zero_mul]
       · intro h

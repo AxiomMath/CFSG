@@ -127,7 +127,7 @@ theorem psl_oddCoreIn_cyclic_inner [Finite K] (hK : ringChar K ≠ 2) (hn : 3 �
       rw [Units.val_mul] at this
       rw [← this]
       ext i j
-      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, one_apply, diagonal_apply]
+      simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
     obtain ⟨H, hH⟩ := exists_quad_normal_form hsq hAm
     have hHGL : H * A * H⁻¹ = quadGL (l : K) m hsq := Units.ext hH
     set c := conjAut (m * 2) K H with hc

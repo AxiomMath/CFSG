@@ -217,7 +217,7 @@ theorem opposite_mem_class_of_three_le {n : ℕ} (hn : 3 ≤ n)
       obtain ⟨i, -, rfl⟩ := List.mem_map.mp hz
       exact Subgroup.pow_mem _ (hxs_Y i) _
     have hcomm' := gt2 H hgV hgQ D hτH hτU ha1 hψ Y hYτ hVY hYU hℓY hℓL
-    rw [map_mul, map_sub, aeval_X, map_one, Module.End.mul_apply,
+    rw [map_mul, map_sub, aeval_X, map_one, mul_apply_eq_comp,
       aeval_Top_jf C hτ hτ' hγ p hxQ]
     exact Top_sub_one_jf C hτ hγ hℓL.1 hcomm'
   have hf : ∀ w ∈ Wsp D.γ Q (Q₀ : Set G), Polynomial.aeval (Top Q a τ hτ)

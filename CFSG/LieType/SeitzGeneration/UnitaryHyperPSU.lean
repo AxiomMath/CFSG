@@ -128,7 +128,7 @@ theorem hyperGen_statedProj_unitary_split (h : UnitaryFieldData ℓ f K) {n : �
   have hScomm : ∀ a b : A, Commute (S a) (S b) := by
     intro a b
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, hSapp, hSapp, hSapp, hSapp, ← mul_smul,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hSapp, hSapp, hSapp, hSapp, ← mul_smul,
       ← mul_smul, hAcomm a a.2 b b.2]
   have hSpow : ∀ a : A, S a ^ p = 1 := by
     intro a
@@ -158,7 +158,7 @@ theorem hyperGen_statedProj_unitary_split (h : UnitaryFieldData ℓ f K) {n : �
     apply Subtype.ext
     refine ext_smul σ fun v => ?_
     have := congrArg (fun T : Module.End K (Fin n → K) => T v) hS
-    simp only [Module.End.one_apply, hSapp] at this
+    simp only [one_apply_eq_self, hSapp] at this
     rw [this]
     simp
   obtain ⟨v, w₀, hv0, hvv, -, -, hvS⟩ := exists_hyperbolic_pair_of_ne_one h

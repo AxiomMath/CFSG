@@ -157,13 +157,13 @@ private lemma U_normal_in_H (c : Hyp11 G) : IsNormalIn c.U c.H := by
   · intro u hu
     have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
       simpa [Hyp11.U, oddCoreOf] using hu
-    exact _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
+    exact IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
   · intro h hh u hu
     have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
       simpa [Hyp11.U, oddCoreOf] using hu
     rcases (Subgroup.mem_map.mp huU) with ⟨x, hx, hxeq⟩
     have huH : u ∈ c.H :=
-      _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
+      IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
     have hxeq' : (⟨u, huH⟩ : ↥c.H) = x := by
       ext
       simpa using hxeq.symm
@@ -313,7 +313,7 @@ private lemma mem_normalizer_of_conj_t_in_S (c : Hyp11 G) (hUB : c.U = c.B)
         _ = (g⁻¹ * x) * (b * g) := by group
         _ = (c.t * g⁻¹) * (b * g) := by rw [hgx]
         _ = c.t * (g⁻¹ * b * g) := by group
-    simpa [f, MulAut.conj_apply] using hcalc
+    simpa [f, MulAut.conj_apply, Commute, SemiconjBy] using hcalc
   have hKleH : K ≤ c.H := (Subgroup.map_le_iff_le_comap).2 hBleComap
   have hKleB : K ≤ c.B := by
     intro k hk

@@ -214,7 +214,7 @@ theorem le_ker_rho : C.Q.subgroupOf K ≤ (C.rho hK).ker := by
   rw [MonoidHom.mem_ker]
   refine LinearEquiv.ext fun u => ?_
   obtain ⟨a, ha, rfl⟩ := C.psi_surj u
-  rw [C.rho_psi hK c ha, LinearEquiv.coe_one, id,
+  rw [C.rho_psi hK c ha, FunLike.coe_one_eq_id, id,
     Sec2.psi_eq_iff C.psi_add' C.psi_ker' (C.conj_mem_Q hK c ha) ha]
   have := C.commutator_mem_zpowers (mem_subgroupOf.mp hc) ha
   rwa [commutatorElement_def] at this

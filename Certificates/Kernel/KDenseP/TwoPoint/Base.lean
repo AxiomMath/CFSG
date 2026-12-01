@@ -42,7 +42,7 @@ theorem resPN_four (S x p : ℕ) : (resPN 4 S x p : ZMod (2 ^ 4 - 1)) = (resP S 
   unfold resPN resP
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   congr 1
-  ring
+  ring_nf
 
 theorem resN_four (v : Native.DVec) (k : ℕ) : (resN 4 v k : ZMod (2 ^ 4 - 1)) = (res15 v k : ZMod 15) := by
   unfold resN res15
@@ -317,7 +317,7 @@ theorem apply_ne_of_tauP {l : List (List Native.Gen × List Native.Gen)} {x : Sp
     (h : ∀ e ∈ tauP l, wordLin e.1 x ≠ wordLin e.2 x) : ∀ e ∈ l, wordLin e.1 x ≠ wordLin e.2 x := by
   intro e he h'
   apply h (e.1 ++ [.tau], e.2 ++ [.tau]) (List.mem_map_of_mem he)
-  rw [wordLin_append, wordLin_append, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h']
+  rw [wordLin_append, wordLin_append, mul_apply_eq_comp, mul_apply_eq_comp, h']
 
 end CertificateChecks.KernelKDenseP.TwoPoint
 

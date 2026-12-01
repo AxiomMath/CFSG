@@ -190,7 +190,7 @@ theorem false_of_l2_13820a
     have hdvd := Subgroup.card_dvd_of_surjective hπs
     have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
       rw [nat_card_alternatingGroup, Nat.card_fin]
-      try rfl
+      norm_num
     have hcardL : Nat.card ↥(autSec (autSub (autIH (fsuV1 T V) I H K)
         (subM (fsuV1 T V) (conjClosure I H) I)) ⊤
         ((subM (fsuV1 T V) (conjClosure I H) I ⊓

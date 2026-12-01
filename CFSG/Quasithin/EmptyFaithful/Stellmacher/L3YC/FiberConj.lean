@@ -52,9 +52,11 @@ theorem exists_conj_of_same_image {L : Subgroup G} (hq : IsLnTwoQuot L 3) {F : T
       have hcop : Nat.Coprime 9 (2 ^ j) := Nat.Coprime.pow_right j (by norm_num)
       have := hcop.dvd_of_dvd_mul_right h'
       omega
-    have e1 := (padicValNat_dvd_iff_le (p := 3) hKpos (n := 1)).mp (by simpa using h3)
-    have e2 : ¬ 2 ≤ padicValNat 3 (Nat.card K) := fun h =>
-      h9 (by simpa using (padicValNat_dvd_iff_le (p := 3) hKpos (n := 2)).mpr h)
+    have e1 : 1 ≤ multiplicity 3 (Nat.card K) :=
+      (multiplicity_dvd_iff_le (p := 3) hKpos (n := 1)).mp (by simpa using h3)
+    have e2 : ¬ 2 ≤ multiplicity 3 (Nat.card K) := fun h =>
+      h9 (by simpa using (multiplicity_dvd_iff_le (p := 3) hKpos (n := 2)).mpr h)
+    rw [Nat.padicValNat_def]
     omega
   obtain ⟨k, hkK, hk⟩ := exists_conj_order_three hKval hx'K hxK hx'3 hx3
   obtain ⟨hkL, hkα, hky⟩ := (hmemK k).mp hkK

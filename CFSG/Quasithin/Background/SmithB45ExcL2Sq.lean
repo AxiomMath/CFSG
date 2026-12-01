@@ -69,7 +69,7 @@ theorem fpf_Eb (hp5 : 5 ≤ p) {a b : K} (hb : b ≠ 0) (hab : ∀ l : ZMod p, a
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Nat.cast_succ, add_mul, one_mul, ofAdd_add, map_mul, LinearEquiv.mul_apply, hfix, ih]
+      rw [Nat.cast_succ, add_mul, one_mul, ofAdd_add, map_mul, mul_apply_eq_comp, hfix, ih]
   have h2 : eL U a (Eb U b w) = Eb U b w := by
     unfold eL
     rw [LinearMap.sum_apply]
@@ -92,7 +92,7 @@ theorem fpf_Eb (hp5 : 5 ≤ p) {a b : K} (hb : b ≠ 0) (hab : ∀ l : ZMod p, a
     apply hab l⁻¹
     rw [hl, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hl0, map_one, one_mul]
   have h3 : eU U (Eb U b w) = Eb U b w := by
-    rw [← eL_mul_eL_of_ne hK U a b ha hba, Module.End.mul_apply, h1, h2]
+    rw [← eL_mul_eL_of_ne hK U a b ha hba, mul_apply_eq_comp, h1, h2]
   have h4 : eU U (Eb U b w) = 0 := by
     have := LinearMap.congr_fun (eU_mul_Eb hK U hp5 b) w
     simpa using this

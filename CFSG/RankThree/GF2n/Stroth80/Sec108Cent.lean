@@ -189,8 +189,7 @@ private theorem conj_mem_N_of_mem_R (hC : Levi108 K L R N Y ρ μ T) {r n : 𝓜
   let : (N.subgroupOf R).Normal := N_normal_subgroupOf_R hC
   have hnR : n ∈ R := hC.N_le_R hn
   have hconj : (⟨r, hr⟩ * ⟨n, hnR⟩ * ⟨r, hr⟩⁻¹ : ↥R) ∈ N.subgroupOf R :=
-    Subgroup.Normal.conj_mem (inferInstance : (N.subgroupOf R).Normal)
-      ⟨n, hnR⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨r, hr⟩
+    Subgroup.Normal.conj_mem ⟨n, hnR⟩ (Subgroup.mem_subgroupOf.mpr hn) ⟨r, hr⟩
   exact Subgroup.mem_subgroupOf.mp hconj
 
 omit [Finite 𝓜] in

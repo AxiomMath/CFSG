@@ -146,7 +146,7 @@ theorem iterate_div_id_eq_one {M : Type*} [CommGroup M] {p : ℕ} [hp : Fact p.P
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, ih, hσ'apply, Function.iterate_succ_apply']
+      rw [pow_succ', mul_apply_eq_comp, ih, hσ'apply, Function.iterate_succ_apply']
       rfl
   have hσ'p : σ' ^ p = 1 := LinearMap.ext fun v => by
     rw [hiter, hσ]; rfl
@@ -162,7 +162,7 @@ theorem iterate_div_id_eq_one {M : Type*} [CommGroup M] {p : ℕ} [hp : Fact p.P
     | zero => intro b; rfl
     | succ k ih =>
       intro b
-      rw [pow_succ', Module.End.mul_apply, ih, Function.iterate_succ_apply']
+      rw [pow_succ', mul_apply_eq_comp, ih, Function.iterate_succ_apply']
       show σ' (Additive.ofMul _) - Additive.ofMul _ = _
       rw [hσ'apply]
       rfl

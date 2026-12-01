@@ -304,7 +304,7 @@ theorem isSolvable_centralizer [Finite X] {n : ℕ} (hn : 1 ≤ n) (hiso : Sec4.
     refine Subgroup.mem_inf.mpr ⟨(φ c).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     have hc := Subgroup.mem_centralizer_singleton_iff.mp c.2
     simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype]
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map ψ
   set ι := (ψ.comp (Subgroup.centralizer ({e} : Set X)).subtype).codRestrict
     (S ⊓ Subgroup.centralizer {ψ e}) hmap with hι
   refine Group.isSolvable_of_isSolvable_injective (f := ι) fun a b h => Subtype.ext (hψinj ?_)
@@ -536,9 +536,7 @@ theorem ks1522HessSub_of (hOut : KS1522OutThree) : KS1522HessSub := by
       calc es * ((x : X) * (m₀ : X)) = es * ((x : X) * (m₀ : X)) * es⁻¹ * es := by group
         _ = (x : X) * (m₀ : X) * es := by rw [hm']
     have hxm : (x : X) * (m₀ : X) ∈ C := by
-      refine ⟨mul_mem x.2 m₀.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      first
-        | exact hcomm.symm
+      exact ⟨mul_mem x.2 m₀.2, Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm⟩
     refine ⟨⟨(x : X) * (m₀ : X), hxm⟩, ?_⟩
     rw [hχ, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     apply QuotientGroup.eq.mpr

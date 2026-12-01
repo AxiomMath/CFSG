@@ -440,7 +440,7 @@ private theorem bswPair_first_mem_H_not_mem_K
         have hinv := congrArg Inv.inv huinv
         simpa [mul_inv_rev, mul_assoc] using hinv
   have husC : u * h.s ∈ Subgroup.centralizer ({x} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hcomm := congrArg (fun z : G => z * (u * h.s)) husconj
     simpa [mul_assoc] using hcomm
   have husH : u * h.s ∈ h.H :=
@@ -2966,7 +2966,7 @@ private theorem selected_centralizer_fixed_coset_centralizing_rep
         simpa [mul_assoc] using M.inv_mem hmM
       _ = omega := by
         exact QuotientGroup.out_eq' omega
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hc := congrArg (fun z : G => e * z) hmconj
     simpa [e, g, mul_assoc] using hc.symm
 
@@ -3835,7 +3835,7 @@ private theorem
       (BenderSuzuki.PFAppendixIII.isInvolution_rightConjugateElem
         (x := h.t) (g := f) h.t_involution)
   refine ⟨u, huM, huI, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hc := congrArg (fun z : G => f⁻¹ * z * f) hwt.eq
   simpa [w, u, mul_assoc] using hc
 
@@ -5310,7 +5310,7 @@ private theorem exists_involution_conjugator_of_isConj_inv_of_odd_centralizer
   let gM : M := ⟨g, hgM⟩
   let q := QuotientGroup.mk' N
   have hg2C : g * g ∈ C := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hggconj : (g * g) * y * (g * g)⁻¹ = y := by
       calc
         (g * g) * y * (g * g)⁻¹ =

@@ -285,7 +285,7 @@ theorem V₁_le_normalizer_R (h : YamadaG0 F L t S A₁ V₁ G₀) :
       rw [hu, mul_comm_of_sq h.V₁_sq hv hwV, hw, hti]
       simp only [← mul_assoc, ht2, one_mul]
     have hut : u ∈ centralizer ({t} : Set G) := by
-      rw [mem_centralizer_singleton_iff, e1, e2]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, e1, e2]
     have huS : u ∈ S := h.V₁_fix ⟨huV, hut⟩
     have : v * t * v⁻¹ = u * t := by rw [e1, hvi]
     rw [this]

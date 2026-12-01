@@ -178,7 +178,7 @@ theorem blockMat_unitary (hg : (g : F[X]) = X ^ 2 + X + 1)
             (primaryComponent (spEnd x) (g : F[X]))) :
           primaryComponent (spEnd x) (g : F[X]) →ₗ[AdjoinRoot (g : F[X])]
             primaryComponent (spEnd x) (g : F[X])) v := fun v => by
-      rw [blockSemi_one, Subgroup.coe_one, map_one, Units.val_one, Module.End.one_apply]
+      rw [blockSemi_one, Subgroup.coe_one, map_one, Units.val_one, one_apply_eq_self]
     show semGamma b hE (blockMat_unitary hE b hg htr hb 1) _ = 1
     rw [h1, semGamma_one_eq_inl b hE (blockMat_unitary hE b hg htr hb 1) h2, map_one]
   map_mul' y y' := by

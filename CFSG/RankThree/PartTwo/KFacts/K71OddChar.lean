@@ -29,8 +29,9 @@ theorem padicValNat_ordTwistedA_two {m : ℕ} (hm : 1 ≤ m) :
     padicValNat 2 (ordTwistedA 2 (2 ^ m)) = 3 * m := by
   obtain ⟨s, hs, hseq⟩ :=
     (CFSG.Timmesfeld.Orders.profile_ordTwistedA (n := 2) (g := m) le_rfl hm).two
-  rw [hseq, padicValNat.mul (by positivity) hs.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hs.not_two_dvd_nat, add_zero]
+  simp only [Nat.padicValNat_def]
+  rw [hseq, Nat.multiplicity_mul (by positivity) hs.pos.ne', Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hs.not_two_dvd_nat, add_zero]
   show m * 3 = 3 * m
   exact Nat.mul_comm m 3
 
@@ -150,9 +151,10 @@ theorem not_oddCharStdModel_of_mulEquiv_projSU {X : Type} [Group X] {m : ℕ} (h
         omega
       have hX : Nat.card X = 25920 := (Nat.card_congr e'.toEquiv).trans hN
       have h6 : padicValNat 2 25920 = 6 := by
+        simp only [Nat.padicValNat_def]
         rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-          padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-          padicValNat.eq_zero_of_not_dvd (by norm_num)]
+          Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+          multiplicity_eq_zero_of_not_dvd (by norm_num)]
       rw [hX, h6] at hv
       obtain rfl : m = 2 := by omega
       have h62400 := hcard.symm.trans hX

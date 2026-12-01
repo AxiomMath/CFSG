@@ -200,7 +200,7 @@ private theorem zkg_cube_root_data (hp3 : p ≠ 3)
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, hgv, map_smul, ih, smul_smul, ← pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hgv, map_smul, ih, smul_smul, ← pow_succ']
   have hg3 : (⟨g, hgA⟩ : ↥A) ^ 3 = 1 := by
     apply Subtype.ext
     change g ^ 3 = 1
@@ -231,7 +231,7 @@ private theorem zkg_cube_root_data (hp3 : p ≠ 3)
     intro y
     apply Subtype.ext
     ext v
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [hgv, hgv]
     simp
   exact ⟨hω3, hω1, hg3, hgne, hcenter⟩

@@ -313,7 +313,7 @@ private lemma hdRo7DRedUAux_root_mem_move {V : Type} [AddCommGroup V]
   module
 
 private theorem hdRo7DRedUAux_eq_form_of_same_root {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {A : Subgroup (V ≃ₗ[ZMod 3] V)}
+    [Module (ZMod 3) V] {A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hNoT : ∀ a ∈ A, ¬ C2Transv (p := 3) a)
     {r s : V ≃ₗ[ZMod 3] V} {u : V} {φ ψ : V →ₗ[ZMod 3] ZMod 3}
     (hr : ReflData r u φ) (hs : ReflData s u ψ) (hrA : r ∈ A) (hsA : s ∈ A) :
@@ -328,7 +328,7 @@ private theorem hdRo7DRedUAux_eq_form_of_same_root {V : Type} [AddCommGroup V]
   simpa only [hr', hs'] using htv
 
 private theorem hdRo7DRedUAux_phi_axis_of_neg {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -359,7 +359,7 @@ private theorem hdRo7DRedUAux_phi_axis_of_neg {V : Type} [AddCommGroup V]
   exact (mul_eq_zero.mp h2).resolve_left hdRo7DRedUAux_two_ne_zero
 
 private theorem hdRo7DRedUAux_mul_phi_eq {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -400,7 +400,7 @@ private theorem hdRo7DRedUAux_mul_phi_eq {V : Type} [AddCommGroup V]
         rw [hdRo7DRedUAux_sq_eq_one _ hi, one_mul]
 
 private theorem hdRo7DRedUAux_phi_axis_of_even {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A) (hneven : n % 2 = 0)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -424,7 +424,7 @@ private theorem hdRo7DRedUAux_phi_axis_of_even {V : Type} [AddCommGroup V]
     (hdRo7DRedUAux_signChange_apply_neg b T h hsupp)
 
 private theorem hdRo7DRedUAux_phi_axis_of_zero_coord {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -463,7 +463,7 @@ private theorem hdRo7DRedUAux_phi_axis_of_zero_coord {V : Type} [AddCommGroup V]
     (hdRo7DRedUAux_signChange_apply_neg b T h hsupp)
 
 private theorem hdRo7DRedUAux_full_support_data {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A) (hn : 6 ≤ n)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -529,7 +529,7 @@ private theorem hdRo7DRedUAux_full_support_data {V : Type} [AddCommGroup V]
     _ = (n : ZMod 3) * μ := hsumS
 
 private theorem hdRo7DRedUAux_axis_of_mod_one {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A) (hn : 6 ≤ n)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -730,7 +730,9 @@ private lemma hdRo7DRedUAux_phi_signChange_six {V : Type} [AddCommGroup V]
           2 * (if i ∈ T then b.coord i h * φ (b i) else 0) := by
       intro i
       rw [hcoord i]
-      by_cases hi : i ∈ T <;> (simp [hi]; try ring)
+      by_cases hi : i ∈ T
+      · simp [hi]; ring
+      · simp [hi]
     rw [Finset.sum_congr rfl (fun i _ => hpoint i), Finset.sum_sub_distrib]
     congr 1
     calc (∑ i : Fin (n + 1), 2 * (if i ∈ T then b.coord i h * φ (b i) else 0))
@@ -774,7 +776,7 @@ private lemma hdRo7DRedUAux_mul_phi_of_phi_eq {V : Type} [AddCommGroup V]
     _ = μ := by ring
 
 private theorem hdRo7DRedUAux_axis_of_mod_two {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A) (hn : 6 ≤ n)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -858,7 +860,7 @@ private theorem hdRo7DRedUAux_axis_of_mod_two {V : Type} [AddCommGroup V]
   exact neg_eq_zero.mp hzero
 
 private theorem hdRo7DRedUAux_phi_axis_of_full_support {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] [Fact (Nat.Prime 3)] {n : ℕ}
+    [Module (ZMod 3) V] {n : ℕ}
     {b : Module.Basis (Fin (n + 1)) (ZMod 3) V} {H A : Subgroup (V ≃ₗ[ZMod 3] V)}
     (hD : DLinData 3 n V b H A) (hn : 6 ≤ n)
     {r : V ≃ₗ[ZMod 3] V} {h : V} {φ : V →ₗ[ZMod 3] ZMod 3}
@@ -914,7 +916,7 @@ theorem d_reduceU_holds : DReduceULeaf := by
       mul_mem' := by
         intro a c ha hc
         show (a * c) (b 0) = b 0
-        rw [LinearEquiv.mul_apply, hc, ha]
+        rw [mul_apply_eq_comp, hc, ha]
       inv_mem' := by
         intro a ha
         change a.symm (b 0) = b 0

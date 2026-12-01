@@ -98,7 +98,7 @@ theorem case_ten_of_projSU_four [Finite G] (h211 : Item211) {A E U L : Subgroup 
       padicValNat 2 (Nat.card (lBar L)) = n * 6 := by
     rcases hM with h | h
     · left
-      rw [h, padicValNat_one_right]
+      rw [h, Nat.padicValNat_def, multiplicity_one_right]
     · right
       rw [h, hN]
   have hv2 : ∀ {k x : ℕ}, Odd x → Nat.card (lBar L) = 2 ^ k * x → k = 0 ∨ k = n * 6 := by
@@ -145,7 +145,7 @@ theorem case_ten_of_projSU_four [Finite G] (h211 : Item211) {A E U L : Subgroup 
     rw [← Nat.card_congr f.some.toEquiv] at hvm
     have hMN : Nat.card (lBar L) = Nat.card (projSU 4 2 n) := by
       rcases hM with h | h
-      · rw [h, padicValNat_one_right] at hvm
+      · rw [h, Nat.padicValNat_def, multiplicity_one_right] at hvm
         omega
       · exact h
     rcases hv with h | h
@@ -166,7 +166,7 @@ theorem case_ten_of_projSU_four [Finite G] (h211 : Item211) {A E U L : Subgroup 
         (Item218Res2Proof.odd_sl3Part hm1)]
     have hMN : Nat.card (lBar L) = Nat.card (projSU 4 2 n) := by
       rcases hM with h | h
-      · rw [h, padicValNat_one_right] at hvm
+      · rw [h, Nat.padicValNat_def, multiplicity_one_right] at hvm
         omega
       · exact h
     rcases hv with h | h

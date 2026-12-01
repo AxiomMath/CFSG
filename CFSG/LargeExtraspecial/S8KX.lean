@@ -88,7 +88,7 @@ theorem exists_pair : ∃ w₁ ∈ S.clSub (S.QG ⊓ S.Qa ((D.h : G) * g)) ⊓ W
   have h0 : T (z - (a • w₁ + b • w₂)) = 0 := by
     rw [map_sub, map_add, map_smul, map_smul, hab, sub_self]
   rw [hT, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at h0
-  simpa only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply] using h0
+  simpa only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] using h0
 
 theorem false : False := by
   have haQ := H.conj_mem

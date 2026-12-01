@@ -121,7 +121,8 @@ private theorem rckJB8910_cent_D4_rootGroup
       (Subgroup.centralizer {(x : ModGL d4 F)} : Subgroup (ModGL d4 F)) := by
     rw [Subgroup.mem_inf]
     refine ⟨k.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← Subgroup.coe_mul, ← Subgroup.coe_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← Subgroup.coe_mul,
+      ← Subgroup.coe_mul]
     exact congrArg (fun z : adjointGroup d4 F => (z : ModGL d4 F))
       (Subgroup.mem_centralizer_singleton_iff.1 hk)
   have hmem := rckJB8910_cent_D4_root hα hxmod hx1mod hk'
@@ -412,7 +413,7 @@ theorem rckHB_cent_triD4
     have hxrg1 : (x : adjointGroup d4 F) ≠ 1 := fun h => hx1 (Subtype.ext h)
     have hk' : (k : adjointGroup d4 F) ∈
         (Subgroup.centralizer {(x : adjointGroup d4 F)} : Subgroup (adjointGroup d4 F)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       simpa only [Subgroup.coe_mul] using
         congrArg (fun z : twistedGroup σ => (z : adjointGroup d4 F))
           (Subgroup.mem_centralizer_singleton_iff.1 hk)

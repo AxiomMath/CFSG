@@ -30,7 +30,7 @@ theorem s16c1610_mbar_le_normalizer_lbar (D : Data G) {V₀ V L : Subgroup G}
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   intro φ hφ
   obtain ⟨m, hmM, rfl⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ

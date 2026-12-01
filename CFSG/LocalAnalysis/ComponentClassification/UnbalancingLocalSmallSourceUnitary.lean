@@ -62,7 +62,7 @@ theorem coe_uElt (C : skewHermitian h r) :
     apply Units.ext
     rw [coe_uElt]
     ext a b
-    rcases a with i | k | i <;> rcases b with j | l | j <;> simp [one_apply]
+    rcases a with i | k | i <;> rcases b with j | l | j <;> simp [Matrix.one_apply]
   map_mul' C D := by
     apply Subtype.ext
     apply Units.ext

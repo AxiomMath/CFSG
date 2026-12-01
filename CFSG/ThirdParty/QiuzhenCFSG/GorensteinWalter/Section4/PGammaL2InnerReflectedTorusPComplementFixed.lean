@@ -155,7 +155,7 @@ public theorem pGammaL2_inner_reflected_torus_pComplement_fixed
         _ = a ^ n * a ^ m := by rw [zpow_add]
         _ = (⟨s, hsV⟩ : V) * (⟨x, hx⟩ : V) := by
           simp [← hn, ← hm]
-    simpa using congrArg Subtype.val hc
+    simpa [Commute, SemiconjBy] using congrArg Subtype.val hc
   rcases hUPGLcard with hTminus | hTplus
   · left
     refine ⟨hUcard.trans hTminus, ?_⟩

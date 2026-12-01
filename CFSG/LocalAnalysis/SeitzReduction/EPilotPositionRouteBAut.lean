@@ -232,7 +232,7 @@ theorem not_mem_closure_odd_of_map {C : Type*} [Group C] {φ : C →* G}
     rintro _ ⟨c, ⟨hcx, hco⟩, rfl⟩
     refine ⟨mem_inf.2 ⟨hH ⟨c, rfl⟩, ?_⟩, ?_⟩
     · rw [mem_centralizer_singleton_iff] at hcx ⊢
-      rw [← map_mul, ← map_mul, hcx]
+      exact hcx.map φ
     · rw [orderOf_injective φ hφ c]
       exact hco
   exact hle ⟨x, hx, rfl⟩

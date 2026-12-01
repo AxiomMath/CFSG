@@ -134,7 +134,7 @@ theorem eq_conj_of_perfect (hperf : commutator K = ⊤) (σ : K →* K) (r : K)
             = (r * l * r⁻¹)⁻¹ * ((r * k * r⁻¹)⁻¹ * σ k) * σ l := by group
           _ = (r * k * r⁻¹)⁻¹ * σ k * ((r * l * r⁻¹)⁻¹ * σ l) := by
             rw [hk, mul_assoc]) }
-  have hker : commutator K ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hker : commutator K ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   rw [hperf] at hker
   have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp (hker (Subgroup.mem_top k)))
   exact (inv_mul_eq_one.mp h1).symm

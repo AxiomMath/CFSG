@@ -27,18 +27,18 @@ open NormalInduction (conjClassFun conjClassFun_apply)
 
 variable {L : Type*} [Group L] {K E : Subgroup L}
 
-theorem mulAut_abelianization_ext {G : Type*} [Group G] {f g : MulAut (Abelianization G)}
-    (h : ∀ x : G, f (Abelianization.of x) = g (Abelianization.of x)) : f = g := by
+theorem mulAut_abelianization_ext {G : Type*} [Group G] {f g : MulAut (Group.Abelianization G)}
+    (h : ∀ x : G, f (Group.Abelianization.of x) = g (Group.Abelianization.of x)) : f = g := by
   ext y
   obtain ⟨x, rfl⟩ := abelianization_of_surjective (H := G) y
   exact h x
 
-def abelConjHom (K : Subgroup L) [K.Normal] : L →* MulAut (Abelianization ↥K) :=
+def abelConjHom (K : Subgroup L) [K.Normal] : L →* MulAut (Group.Abelianization ↥K) :=
   abelianizationAut (MulAut.conjNormal (H := K))
 
 theorem abelConjHom_of [K.Normal] (u : L) (x : ↥K) :
-    abelConjHom K u (Abelianization.of x)
-      = Abelianization.of (MulAut.conjNormal (H := K) u x) :=
+    abelConjHom K u (Group.Abelianization.of x)
+      = Group.Abelianization.of (MulAut.conjNormal (H := K) u x) :=
   abelianizationAut_of _ u x
 
 theorem abelConjHom_eq_one_of_mem [K.Normal] {k : L} (hk : k ∈ K) : abelConjHom K k = 1 := by
@@ -47,7 +47,7 @@ theorem abelConjHom_eq_one_of_mem [K.Normal] {k : L} (hk : k ∈ K) : abelConjHo
   have h : MulAut.conjNormal (H := K) k x = ⟨k, hk⟩ * x * ⟨k, hk⟩⁻¹ := by
     refine Subtype.ext ?_
     rw [MulAut.conjNormal_apply, Subgroup.coe_mul, Subgroup.coe_mul, InvMemClass.coe_inv]
-  rw [h, map_mul, map_mul, map_inv, mul_comm (Abelianization.of (⟨k, hk⟩ : ↥K))]
+  rw [h, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of (⟨k, hk⟩ : ↥K))]
   simp
 
 def conjZpowersAut (K : Subgroup L) [K.Normal] (u : L) : ↥(zpowers u) →* MulAut ↥K :=
@@ -79,6 +79,7 @@ theorem fixedPointFree_quotientAut_conjZpowersAut [Finite L] [K.Normal] [Group.I
   simp only [conjZpowersAut_apply, MulAut.conjNormal_apply] at h1
   have h2 : (y : L) ∈ K ⊓ centralizer ({u} : Set L) := by
     refine ⟨y.2, mem_centralizer_singleton_iff.2 ?_⟩
+    rw [commute_iff_eq]
     conv_lhs => rw [← h1]
     group
   obtain ⟨z, hz, hzy⟩ := (Subgroup.map_subtype_commutator K) ▸ hC h2
@@ -102,10 +103,10 @@ theorem fixedPointFree_abelConjHom [Finite L] [K.Normal] [Group.IsSolvable ↥K]
 
 theorem inertiaGroup_comp_of [Finite L] [K.Normal] (hKE : K.IsComplement' E)
     (hFPF : ∀ u ∈ E, u ≠ 1 → MonoidHom.FixedPointFree (abelConjHom K u))
-    {θ : Abelianization ↥K → ℂ} (hθ : θ ∈ Irr (Abelianization ↥K)) (hθ1 : θ ≠ 1) :
-    inertiaGroup K (θ ∘ (Abelianization.of : ↥K →* Abelianization ↥K)) = K := by
+    {θ : Group.Abelianization ↥K → ℂ} (hθ : θ ∈ Irr (Group.Abelianization ↥K)) (hθ1 : θ ≠ 1) :
+    inertiaGroup K (θ ∘ (Group.Abelianization.of : ↥K →* Group.Abelianization ↥K)) = K := by
   have := finite_abelianization ↥K
-  set lam : ↥K → ℂ := θ ∘ (Abelianization.of : ↥K →* Abelianization ↥K) with hlam
+  set lam : ↥K → ℂ := θ ∘ (Group.Abelianization.of : ↥K →* Group.Abelianization ↥K) with hlam
   have hlamIrr : lam ∈ Irr ↥K :=
     irrTrivialOn_subset_Irr (mem_irrTrivialOn_comp_mk (N := _root_.commutator ↥K) hθ)
   refine le_antisymm (fun t ht => ?_) (le_inertiaGroup K (Irr_subset_classFun hlamIrr))
@@ -118,7 +119,7 @@ theorem inertiaGroup_comp_of [Finite L] [K.Normal] (hKE : K.IsComplement' E)
       Subgroup.mul_mem _ (Subgroup.inv_mem _ hkI) ht
     simpa using h
   rw [mem_inertiaGroup] at heI
-  have hinv : ∀ y : Abelianization ↥K, θ (abelConjHom K e⁻¹ y) = θ y := by
+  have hinv : ∀ y : Group.Abelianization ↥K, θ (abelConjHom K e⁻¹ y) = θ y := by
     intro y
     obtain ⟨x, rfl⟩ := abelianization_of_surjective (H := ↥K) y
     rw [abelConjHom_of]
@@ -137,14 +138,14 @@ theorem exists_mem_Irr_indClassFun_mem_Irr_of_centralizer_le_commutator
       indClassFun K lam 1 = (Nat.card ↥E : ℂ) := by
   have := nontrivial_abelianization_of_isSolvable ↥K
   have := finite_abelianization ↥K
-  obtain ⟨q, hq⟩ := exists_ne (1 : Abelianization ↥K)
-  obtain ⟨θ, hθ, hne⟩ := exists_mem_Irr_apply_ne_one (A := Abelianization ↥K) hq
+  obtain ⟨q, hq⟩ := exists_ne (1 : Group.Abelianization ↥K)
+  obtain ⟨θ, hθ, hne⟩ := exists_mem_Irr_apply_ne_one (A := Group.Abelianization ↥K) hq
   have hθ1 : θ ≠ 1 := fun h => hne (by rw [h]; rfl)
-  set lam : ↥K → ℂ := θ ∘ (Abelianization.of : ↥K →* Abelianization ↥K) with hlam
+  set lam : ↥K → ℂ := θ ∘ (Group.Abelianization.of : ↥K →* Group.Abelianization ↥K) with hlam
   have hlamIrr : lam ∈ Irr ↥K :=
     irrTrivialOn_subset_Irr (mem_irrTrivialOn_comp_mk (N := _root_.commutator ↥K) hθ)
   have hlam1 : lam 1 = 1 := by
-    rw [hlam, show (θ ∘ (Abelianization.of : ↥K →* Abelianization ↥K)) 1 = θ 1 from rfl,
+    rw [hlam, show (θ ∘ (Group.Abelianization.of : ↥K →* Group.Abelianization ↥K)) 1 = θ 1 from rfl,
       Irr.apply_one_eq_one hθ]
   have hlamne : lam ≠ 1 := by
     intro h

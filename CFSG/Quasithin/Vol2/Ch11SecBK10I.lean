@@ -17,14 +17,13 @@ variable {K : Type} [Field K]
 theorem map_diagHom {σ : K ≃+* K} {u : Kˣ} (h : σ u = u) :
     SpecialLinearGroup.map σ.toRingHom (diagHom u) = diagHom u := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    diagHom_apply]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, diagHom_apply]
   fin_cases i <;> fin_cases j <;> simp [h]
 
 theorem map_unip_one (σ : K ≃+* K) :
     SpecialLinearGroup.map σ.toRingHom (sl2UpperUnipotent 1) = sl2UpperUnipotent 1 := by
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases i <;> fin_cases j <;> simp [sl2UpperUnipotent]
 
 theorem ringAut_mul_apply (σ τ : K ≃+* K) (x : K) : (σ * τ) x = σ (τ x) := rfl
@@ -109,8 +108,7 @@ theorem torusRigidAt_psl2 : TorusRigidAt (PSL2 K) (psl2UpperUnipotentSubgroup K)
     simp only [coe_conjSL] at h1
     rw [Matrix.trace_mul_cycle, ← Units.val_mul, inv_mul_cancel, Units.val_one,
       Matrix.one_mul, Matrix.trace_fin_two, Matrix.trace_fin_two,
-      SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      Matrix.map_apply] at h1
+      SpecialLinearGroup.map_apply_coe, Matrix.map_apply, Matrix.map_apply] at h1
     rw [← htr, map_add]
     exact h1
   have hτu : τ (u : K) = u ∨ τ (u : K) = ((u⁻¹ : Kˣ) : K) := by

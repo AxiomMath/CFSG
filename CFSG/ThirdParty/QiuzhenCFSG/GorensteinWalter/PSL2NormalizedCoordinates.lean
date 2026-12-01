@@ -301,7 +301,7 @@ public theorem psl2NormalizedAffinePerm_mul
   have hy : y = a ^ 2 - b ^ 2 := by
     dsimp [a, b]
     field_simp [htwo]
-    all_goals ring
+    ring
   let sigmaAdd : K ≃+ K :=
     psl2NormalizedAffineAddEquiv K hKcard hK hcard alpha
   calc

@@ -152,7 +152,7 @@ theorem false_of_isTI (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h611 : U
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hU₂.2.2.2)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hU₀.2.2.2)
   have hrka : rk ↥U₁ = a := by
-    rw [rk, ha, padicValNat.prime_pow]
+    rw [rk, ha, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hk2 : D.k ≤ 2 := by
     unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
     split_ifs <;> norm_num

@@ -38,7 +38,7 @@ private theorem exists_conjEndRing {k : Type} [Field k] {G : Type} [Group G]
       group
     have h1 : (u⁻¹).val ((ρ g) v) = (ρ.toHomUnits g').val ((u⁻¹).val v) := by
       have h := congrArg (fun x : (Module.End k W)ˣ => x.val v) e1'
-      simp only [Units.val_mul, Module.End.mul_apply] at h
+      simp only [Units.val_mul, mul_apply_eq_comp] at h
       rw [hρU_val g] at h
       exact h
     have h2 : epsHom ρ δ ((ρ.toHomUnits g').val ((u⁻¹).val v)) =
@@ -49,10 +49,10 @@ private theorem exists_conjEndRing {k : Type} [Field k] {G : Type} [Group G]
         (ρ g) (u.val (epsHom ρ δ ((u⁻¹).val v))) := by
       have h := congrArg (fun x : (Module.End k W)ˣ =>
         x.val (epsHom ρ δ ((u⁻¹).val v))) e2'
-      simp only [Units.val_mul, Module.End.mul_apply] at h
+      simp only [Units.val_mul, mul_apply_eq_comp] at h
       rw [hρU_val g', hρU_val g] at h
       exact h
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h1, h2, h3]
   obtain ⟨y, hy⟩ := (mem_endRing_iff ρ (u.val * epsHom ρ δ * (u⁻¹).val)).mpr hz
   exact ⟨y, LinearMap.ext fun w => congrFun hy w⟩
@@ -193,8 +193,8 @@ private theorem exists_not_commute_of_mem_normalizer {F : Type} [Field F] [Finty
     apply LinearMap.ext
     intro w
     have h := congrArg (fun z : (Module.End (ZMod 2) W)ˣ => z.val w) ha''2
-    simp only [Units.val_mul, Module.End.mul_apply, Units.val_one,
-      Module.End.one_apply] at h
+    simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one,
+      one_apply_eq_self] at h
     exact h
   have hconjD : ∀ g : SL(2, F), aD * repD ρ g = repD ρ (fieldAut F s g) * aD := by
     intro g
@@ -205,7 +205,7 @@ private theorem exists_not_commute_of_mem_normalizer {F : Type} [Field F] [Finty
       calc a'' * ρ.toHomUnits g = (a'' * ρ.toHomUnits g * a''⁻¹) * a'' := by group
         _ = ρ.toHomUnits (fieldAut F s g) * a'' := by rw [h]
     have h2 := congrArg (fun z : (Module.End (ZMod 2) W)ˣ => z.val w) h'
-    simp only [Units.val_mul, Module.End.mul_apply] at h2
+    simp only [Units.val_mul, mul_apply_eq_comp] at h2
     exact h2
   obtain ⟨hDcard, hDdata⟩ := hD'
   have : Finite (EndRing ρ) := finite_endRing ρ
@@ -477,14 +477,14 @@ private theorem fixV_inf_ne_fixV {F : Type} [Field F] [Fintype F] [CharP F 2]
     exact haδw
   have hδ'w : epsHom ρ δ' w = epsHom ρ δ w := by
     rw [hδ']
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hau', hauδ]
   have hzero : epsHom ρ (δ' - δ) w = 0 := by
     rw [map_sub, LinearMap.sub_apply, hδ'w, sub_self]
   have hne : δ' - δ ≠ 0 := sub_ne_zero.mpr hδ'ne
   have hinv : epsHom ρ ((δ' - δ)⁻¹) (epsHom ρ (δ' - δ) w) = w := by
-    rw [epsHom_apply, epsHom_apply, ← Module.End.mul_apply, inv_mul_cancel₀ hne,
-      Module.End.one_apply]
+    rw [epsHom_apply, epsHom_apply, ← mul_apply_eq_comp, inv_mul_cancel₀ hne,
+      one_apply_eq_self]
   rw [hzero, map_zero] at hinv
   exact hwne hinv.symm
 
@@ -511,7 +511,7 @@ theorem not_mem_aSet_two_of_not_le {F : Type} [Field F] [Fintype F] [CharP F 2]
       · refine Or.inl ⟨A.mul_mem hb haA, ?_⟩
         exact mul_mem_of_mem_not_mem hF θ hLX hLn φ hD hAX hAea hb haA hbL haL
   have hm : E3.mQuot A (A ⊓ L) < 2 := by
-    rw [E3.mQuot, hrel]
+    rw [E3.mQuot, hrel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
     norm_num
   have hfixeq := huniv (A ⊓ L) hBle hm
   exact fixV_inf_ne_fixV hF hI θ hLX hLn φ hD hAX hAea hAL hfixeq

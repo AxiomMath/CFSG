@@ -352,7 +352,7 @@ theorem autQuotCenter_injective [Group.IsPerfect X] :
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by group }
   have hker : d.ker = ⊤ := by
     rw [eq_top_iff, ← (Group.IsPerfect.commutator_eq_top (G := X))]
-    exact Abelianization.commutator_subset_ker d
+    exact Group.Abelianization.commutator_le_ker d
   rw [mem_bot]
   ext x
   have hx : x ∈ d.ker := hker ▸ mem_top x

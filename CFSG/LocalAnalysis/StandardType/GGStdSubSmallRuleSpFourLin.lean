@@ -28,11 +28,11 @@ theorem blocks_of_order_three [Finite K] (hK : Nat.card K = 2) (hm : 1 ≤ m) {x
 
 theorem spEnd_inv_spEnd (g : StatedSp m K) (v : Fin m ⊕ Fin m → K) :
     spEnd g⁻¹ (spEnd g v) = v := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
 
 theorem spEnd_spEnd_inv' (g : StatedSp m K) (v : Fin m ⊕ Fin m → K) :
     spEnd g (spEnd g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
 
 section Gamma
 
@@ -44,16 +44,16 @@ section Gamma
     · have h1 : spEnd a (spEnd b v) = spEnd a (spEnd b v - v) + spEnd a v := by
         rw [map_sub]
         abel
-      rw [spEnd_mul, Module.End.mul_apply, h1, ha2 _ (hb1 v)]
+      rw [spEnd_mul, mul_apply_eq_comp, h1, ha2 _ (hb1 v)]
       have h2 := T.add_mem (hb1 v) (ha1 v)
       convert h2 using 1
       abel
-    · rw [spEnd_mul, Module.End.mul_apply, hb2 t ht, ha2 t ht]
+    · rw [spEnd_mul, mul_apply_eq_comp, hb2 t ht, ha2 t ht]
   one_mem' := by
     refine ⟨fun v => ?_, fun t _ => ?_⟩
-    · rw [spEnd_one, Module.End.one_apply, sub_self]
+    · rw [spEnd_one, one_apply_eq_self, sub_self]
       exact T.zero_mem
-    · rw [spEnd_one, Module.End.one_apply]
+    · rw [spEnd_one, one_apply_eq_self]
   inv_mem' := by
     rintro g ⟨hg1, hg2⟩
     have hinv : ∀ t ∈ T, spEnd g⁻¹ t = t := fun t ht => by
@@ -74,7 +74,7 @@ theorem gammaT_sq (T : Submodule K (Fin m ⊕ Fin m → K)) {g : StatedSp m K}
     (hg : g ∈ gammaT T) : g * g = 1 := by
   apply spEnd_injective
   refine LinearMap.ext fun v => ?_
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_one, Module.End.one_apply]
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_one, one_apply_eq_self]
   have h1 : spEnd g (spEnd g v) = spEnd g (spEnd g v - v) + spEnd g v := by
     rw [map_sub]
     abel
@@ -96,13 +96,13 @@ theorem conj_mem_gammaT {T : Submodule K (Fin m ⊕ Fin m → K)} {a g : StatedS
     (ha : ∀ t ∈ T, spEnd a t ∈ T) (ha' : ∀ t ∈ T, spEnd a⁻¹ t ∈ T) (hg : g ∈ gammaT T) :
     a * g * a⁻¹ ∈ gammaT T := by
   refine ⟨fun v => ?_, fun t ht => ?_⟩
-  · rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply]
+  · rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have h2 : spEnd a (spEnd g (spEnd a⁻¹ v)) - v =
         spEnd a (spEnd g (spEnd a⁻¹ v) - spEnd a⁻¹ v) := by
       rw [map_sub, spEnd_spEnd_inv']
     rw [h2]
     exact ha _ (hg.1 _)
-  · rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply, hg.2 _ (ha' t ht),
+  · rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg.2 _ (ha' t ht),
       spEnd_spEnd_inv']
 
 omit [CharP K 2] in

@@ -47,7 +47,7 @@ theorem q3_hZ (h : Nbhd3Hyp H c y JA JB) {N : Subgroup H} [N.Normal] {ψA : Q8 �
     rw [← map_pow, q8_pow_four, map_one]
   obtain ⟨k, hkA, hk⟩ := sl23_noncomm_conj h.sl2A (hAm q) hg2 hg4
   apply hk
-  have hconj : k * ψA q * k⁻¹ ∈ N := Subgroup.Normal.conj_mem ‹N.Normal› _ hqN k
+  have hconj : k * ψA q * k⁻¹ ∈ N := Subgroup.Normal.conj_mem _ hqN k
   exact hcommA q _ hconj
 
 theorem center_eq_bot_of_simple_nonab {G : Type} [Group G] [IsSimpleGroup G]

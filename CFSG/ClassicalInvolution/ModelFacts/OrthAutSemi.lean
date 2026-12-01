@@ -158,10 +158,10 @@ theorem IsConj.conj (h : IsConj α g) (k : spinGroup Q) :
       spinAction Q k⁻¹ * spinAction Q (α y) * spinAction Q k := by
     simp only [_root_.map_mul]
   have e2 : ∀ w, spinAction Q k (spinAction Q k⁻¹ w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, ← _root_.map_mul, mul_inv_cancel, _root_.map_one]
+    rw [← mul_apply_eq_comp, ← _root_.map_mul, mul_inv_cancel, _root_.map_one]
     rfl
   rw [SemiSim.compIso_apply, MulEquiv.trans_apply, MulAut.conj_apply, inv_inv, e1,
-    LinearEquiv.mul_apply, LinearEquiv.mul_apply, e2, h y z]
+    mul_apply_eq_comp, mul_apply_eq_comp, e2, h y z]
   rfl
 
 theorem IsConj.spinAction_eq_eichler (h : IsConj α g) {y : spinGroup Q} {u w : V}

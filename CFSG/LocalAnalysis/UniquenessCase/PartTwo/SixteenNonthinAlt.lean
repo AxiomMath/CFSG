@@ -37,7 +37,8 @@ theorem s16nt_rk_of_realizes_altDn [Finite X] {n : ℕ} (hn : 1 ≤ n) {L : Subg
   calc rk ↥I = padicValNat 2 (Nat.card ↥I) := rfl
     _ = padicValNat 2 (2 ^ (if Even n then n - 2 else n - 1) * Nat.card ↥Z) := by rw [h1, h2]
     _ = (if Even n then n - 2 else n - 1) + padicValNat 2 (Nat.card ↥Z) := by
-        rw [padicValNat.mul hpow hZ, padicValNat.prime_pow]
+        rw [Nat.padicValNat_def, Nat.multiplicity_mul hpow hZ, Nat.multiplicity_prime_pow,
+              Nat.padicValNat_def]
     _ = rk ↥Z + if Even n then n - 2 else n - 1 := by unfold rk; omega
 
 private theorem s16nt_five_le_of_isAlt {G : Type} [Group G] {n : ℕ} (hAlt : IsAlt G n)

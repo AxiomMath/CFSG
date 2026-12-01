@@ -26,12 +26,12 @@ public theorem CFSG.section13_le_normalizer_msigma {M : Subgroup G} :
   · intro hx
     rcases hx with ⟨s, hs, rfl⟩
     exact Subgroup.mem_map_of_mem M.subtype
-      (Subgroup.Normal.conj_mem inferInstance s hs ⟨m, hm⟩)
+      (Subgroup.Normal.conj_mem s hs ⟨m, hm⟩)
   · intro hx
     rcases hx with ⟨s, hs, hsx⟩
     refine ⟨(⟨m, hm⟩ : M)⁻¹ * s * ⟨m, hm⟩, ?_, ?_⟩
     · simpa using
-        Subgroup.Normal.conj_mem inferInstance s hs ((⟨m, hm⟩ : M)⁻¹)
+        Subgroup.Normal.conj_mem s hs ((⟨m, hm⟩ : M)⁻¹)
     · calc
         ((((⟨m, hm⟩ : M)⁻¹ * s * ⟨m, hm⟩ : M) : G)) =
             m⁻¹ * ((s : M) : G) * m := by rfl
@@ -338,12 +338,12 @@ public theorem CFSG.section13_le_normalizer_malpha {M : Subgroup G} :
   · intro hx
     rcases hx with ⟨s, hs, rfl⟩
     exact Subgroup.mem_map_of_mem M.subtype
-      (Subgroup.Normal.conj_mem inferInstance s hs ⟨m, hm⟩)
+      (Subgroup.Normal.conj_mem s hs ⟨m, hm⟩)
   · intro hx
     rcases hx with ⟨s, hs, hsx⟩
     refine ⟨(⟨m, hm⟩ : M)⁻¹ * s * ⟨m, hm⟩, ?_, ?_⟩
     · simpa using
-        Subgroup.Normal.conj_mem inferInstance s hs ((⟨m, hm⟩ : M)⁻¹)
+        Subgroup.Normal.conj_mem s hs ((⟨m, hm⟩ : M)⁻¹)
     · calc
         ((((⟨m, hm⟩ : M)⁻¹ * s * ⟨m, hm⟩ : M) : G)) =
             m⁻¹ * ((s : M) : G) * m := by rfl
@@ -363,12 +363,12 @@ public theorem CFSG.section13_map_subtype_le_normalizer_of_normal
   · intro hx
     rcases hx with ⟨h, hh, rfl⟩
     exact Subgroup.mem_map_of_mem K.subtype
-      (Subgroup.Normal.conj_mem inferInstance h hh ⟨k, hk⟩)
+      (Subgroup.Normal.conj_mem h hh ⟨k, hk⟩)
   · intro hx
     rcases hx with ⟨h, hh, hhx⟩
     refine ⟨(⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩, ?_, ?_⟩
     · simpa using
-        Subgroup.Normal.conj_mem inferInstance h hh ((⟨k, hk⟩ : K)⁻¹)
+        Subgroup.Normal.conj_mem h hh ((⟨k, hk⟩ : K)⁻¹)
     · calc
         (((⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩ : K) : G) =
             k⁻¹ * ((h : K) : G) * k := by rfl
@@ -787,7 +787,7 @@ private theorem CFSG.section13_sylow_inf_normal_ne_bot_of_prime_dvd_normal
     simpa [hg] using hxSyl
   have hxD : x ∈ D := by
     simpa [x] using
-      Subgroup.Normal.conj_mem (inferInstance : D.Normal) (q : R) hqD g
+      Subgroup.Normal.conj_mem (q : R) hqD g
   have hx_ne : x ≠ 1 := by
     intro hx
     have hq_eq : (q : R) = 1 := by
@@ -820,6 +820,7 @@ private theorem CFSG.section13_sylow_le_derived_of_sigma_or_tau3
         (G := G) S hpodd (by omega)
     rcases corollary_1_19_a (G := M) p.val S hcyc with hbot | hle
     · exfalso
+      have : (derivedSubgroup M).Normal := Subgroup.derivedSeries_normal ↥M 1
       exact section13_sylow_inf_normal_ne_bot_of_prime_dvd_normal
         (R := M) (D := derivedSubgroup M) S hpD hbot
     · exact hle
@@ -855,8 +856,8 @@ public theorem CFSG.section13_commutator_le_ambientDerived_of_le
     {M K P : Subgroup G} (hKle : K ≤ M) (hPle : P ≤ M) :
     ⁅K, P⁆ ≤ ambientDerivedSubgroup M := by
   have hcomm_le : ⁅K, P⁆ ≤ ⁅M, M⁆ := Subgroup.commutator_mono hKle hPle
-  rw [ambientDerivedSubgroup, derivedSubgroup, derivedSeries_one]
-  change ⁅K, P⁆ ≤ (_root_.commutator M).map M.subtype
+  rw [ambientDerivedSubgroup, derivedSubgroup]
+  change ⁅K, P⁆ ≤ (_root_.commutator ↥M).map M.subtype
   rw [Subgroup.map_subtype_commutator]
   exact hcomm_le
 

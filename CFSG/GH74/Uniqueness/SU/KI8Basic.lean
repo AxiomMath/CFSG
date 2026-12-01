@@ -24,12 +24,14 @@ theorem isSylowIn_cen {T : Sylow 2 H} {z : H} (hzc : ∀ t ∈ (T : Subgroup H),
 theorem eq_of_two_pow_mul_odd {k k' m m' : ℕ} (hm : Odd m) (hm' : Odd m')
     (h : 2 ^ k * m = 2 ^ k' * m') : k = k' := by
   have h1 : padicValNat 2 (2 ^ k * m) = k := by
-    rw [padicValNat.mul (by positivity) hm.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by simpa [Nat.odd_iff] using hm)]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero k (by norm_num)) hm.pos.ne',
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by simpa [Nat.odd_iff] using hm)]
     simp
   have h2 : padicValNat 2 (2 ^ k' * m') = k' := by
-    rw [padicValNat.mul (by positivity) hm'.pos.ne', padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by simpa [Nat.odd_iff] using hm')]
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero k' (by norm_num)) hm'.pos.ne',
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by simpa [Nat.odd_iff] using hm')]
     simp
   rw [← h1, h, h2]
 

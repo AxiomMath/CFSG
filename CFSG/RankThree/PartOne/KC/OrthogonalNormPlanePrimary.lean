@@ -20,7 +20,7 @@ theorem pow_apply_phi (hx : ∀ z, x (φ z : V) = (φ (μ * z) : V)) (n : ℕ) (
   induction n generalizing z with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     have h1 : x.toLinearMap (φ z : V) = (φ (μ * z) : V) := hx z
     rw [h1, ih, pow_succ, mul_assoc]
 
@@ -30,7 +30,7 @@ theorem aeval_apply_phi (hx : ∀ z, x (φ z : V) = (φ (μ * z) : V)) (f : K[X]
   | add p q hp hq =>
     rw [map_add, LinearMap.add_apply, hp, hq, map_add, add_mul, map_add, Submodule.coe_add]
   | monomial n a =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, pow_apply_phi φ hx]
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, pow_apply_phi φ hx]
     show (algebraMap K (Module.End K V) a) _ = _
     rw [Module.algebraMap_end_apply, ← Submodule.coe_smul, ← map_smul, Algebra.smul_def,
       mul_assoc]
@@ -75,7 +75,7 @@ theorem mem_primaryFactors_of_primaryComponent_ne_bot {x : Module.End K V} {h : 
   rw [mem_primaryComponent] at hw
   rw [Submodule.mem_bot]
   have h2 : (aeval x u * aeval x h) w = w := by rw [h1]; rfl
-  rw [Module.End.mul_apply, hw, map_zero] at h2
+  rw [mul_apply_eq_comp, hw, map_zero] at h2
   exact h2.symm
 
 theorem mem_of_isOrbitRepresentatives_of_selfdual {Q : QuadraticForm K V} {p : ℕ}

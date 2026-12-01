@@ -424,7 +424,7 @@ theorem d4_coeffOp_comp_of_check_triple (K : Type) [CommRing K] (h2 : (2 : K) = 
       obtain ⟨e1, hv1⟩ := coeffOp_vecOf (k := n - (k + l)) simpleRow_D4_all d4_allValid K y i''
         (by omega) (validVec_g2ToD4Pos p)
       obtain ⟨e2, hv2⟩ := coeffOp_vecOf simpleRow_D4_all d4_allValid K y i' hl4 hv1
-      rw [LinearMap.comp_apply, Module.End.mul_apply, Module.End.mul_apply,
+      rw [LinearMap.comp_apply, mul_apply_eq_comp, mul_apply_eq_comp,
         g2ToD4Module_posVec K hp, e1, e2,
         (coeffOp_vecOf simpleRow_D4_all d4_allValid K y i hk4 hv2).1]
     · rw [ite_eq_right hc, ite_eq_right hc]

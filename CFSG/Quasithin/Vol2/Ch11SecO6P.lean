@@ -151,7 +151,7 @@ theorem out2Closed_of_case1 (hD : Case1Data X)
       have e : y⁻¹ * (f⁻¹ * β y * f) = (y⁻¹ * f⁻¹ * y) * (y⁻¹ * β y) * f := by group
       rw [e]
       refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ (hβN y)) hfF
-      have := Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ hfF) y⁻¹
+      have := Subgroup.Normal.conj_mem (H := F) _ (Subgroup.inv_mem _ hfF) y⁻¹
       rwa [inv_inv] at this
     have hτI := mem_range_conj_of_trivial hX hFodd hs2 hsc hplus hτF hτN
     have e : β = MulAut.conj f * τ := by rw [hτ, mul_inv_cancel_left]

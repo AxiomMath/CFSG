@@ -298,7 +298,9 @@ theorem exists_normal_two_subgroup (h415 : Sec4.Item4_15)
   have hSX2 : IsPGroup 2 SX := (cfg.hS2.comap_subtype).map π
   have hSXC : SX ≤ Subgroup.centralizer ({π aK} : Set X) := by
     rintro _ ⟨s, hs, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show π s * π aK = π aK * π s
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hsS : (s : G) ∈ S := Subgroup.mem_subgroupOf.mp hs

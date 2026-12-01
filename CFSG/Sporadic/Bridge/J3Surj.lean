@@ -25,7 +25,7 @@ open CFSG.Sporadic.J3.Native (j3Data)
 private theorem presentation_eq : SporadicName.J3.presentation = Sporadic.j3Presentation := rfl
 
 theorem generatorCount_eq : Sporadic.j3Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem relators_eval :
     ∀ v ∈ Sporadic.j3Presentation.relatorLetters,

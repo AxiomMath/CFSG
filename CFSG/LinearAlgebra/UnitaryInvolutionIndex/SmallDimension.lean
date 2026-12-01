@@ -37,7 +37,8 @@ instance (ρ : G →* End k V) : (scalarSubgroup ρ).Normal where
       map_one]
 
 theorem eq_zero_of_apply_eq_zero (ρ : G →* End k V) (g : G) {w : V} (hw : ρ g w = 0) : w = 0 := by
-  have h : ρ g⁻¹ (ρ g w) = w := by rw [← mul_apply, ← map_mul, inv_mul_cancel, map_one, one_apply]
+  have h : ρ g⁻¹ (ρ g w) = w := by
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [← h, hw, map_zero]
 
 theorem nontrivial_of_notMem_scalarSubgroup {ρ : G →* End k V} {x : G}
@@ -75,7 +76,7 @@ theorem ne_zero_of_mul_eq_smul (ρ : G →* End k V) {x g : G} {c : k}
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   rw [zero_smul] at hc
   have h := congrArg (fun T : End k V => T v) hc
-  simp only [mul_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h
   exact hv (eq_zero_of_apply_eq_zero ρ x (eq_zero_of_apply_eq_zero ρ g h))
 
 theorem hasEigenvector_apply_of_mul_eq_smul (ρ : G →* End k V) {x g : G} {c : k}
@@ -83,7 +84,7 @@ theorem hasEigenvector_apply_of_mul_eq_smul (ρ : G →* End k V) {x g : G} {c :
     (hv : (ρ x).HasEigenvector μ v) : (ρ x).HasEigenvector (c⁻¹ * μ) (ρ g v) := by
   refine ⟨mem_eigenspace_iff.mpr ?_, fun h => hv.2 (eq_zero_of_apply_eq_zero ρ g h)⟩
   have h := congrArg (fun T : End k V => T v) hc
-  simp only [mul_apply, LinearMap.smul_apply, hv.apply_eq_smul, map_smul] at h
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, hv.apply_eq_smul, map_smul] at h
   rw [mul_smul, h, smul_smul, inv_mul_cancel₀ hc0, one_smul]
 
 end Scalar
@@ -112,19 +113,19 @@ theorem commute_of_sup_eq_top {E F : Submodule k V} (hEF : E ⊔ F = ⊤) {g h :
   show g * h = h * g
   refine LinearMap.ext fun v => ?_
   obtain ⟨e, he, w, hw, rfl⟩ := Submodule.mem_sup.mp (hEF ▸ Submodule.mem_top : v ∈ E ⊔ F)
-  simp only [mul_apply, map_add, hE e he, hF w hw]
+  simp only [mul_apply_eq_comp, map_add, hE e he, hF w hw]
 
 theorem apply_apply_comm_of_commute_restrictRep (ρ : G →* End k V) (W : Submodule k V)
     (hW : ∀ g, ∀ v ∈ W, ρ g v ∈ W) {g h : G}
     (hc : Commute (restrictRep ρ W hW g) (restrictRep ρ W hW h)) (v : V) (hv : v ∈ W) :
     ρ g (ρ h v) = ρ h (ρ g v) := by
   have := congrArg (fun T : End k W => (T ⟨v, hv⟩ : V)) hc.eq
-  simpa only [mul_apply, restrictRep_apply] using this
+  simpa only [mul_apply_eq_comp, restrictRep_apply] using this
 
 theorem apply_mem_eigenspace_of_commute {f g : End k V} (hg : Commute g f) {μ : k} {v : V}
     (hv : v ∈ f.eigenspace μ) : g v ∈ f.eigenspace μ := by
   rw [mem_eigenspace_iff] at hv ⊢
-  rw [← mul_apply, ← hg.eq, mul_apply, hv, map_smul]
+  rw [← mul_apply_eq_comp, ← hg.eq, mul_apply_eq_comp, hv, map_smul]
 
 theorem exists_split_of_ne_smul_one [FiniteDimensional k V] {f : End k V}
     (hf : ⨆ μ, f.eigenspace μ = ⊤) {μ : k} (hμ : f.HasEigenvalue μ) (hne : f ≠ μ • 1) :
@@ -147,7 +148,7 @@ theorem exists_split_of_ne_smul_one [FiniteDimensional k V] {f : End k V}
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ E := hE ▸ Submodule.mem_top
     rw [mem_eigenspace_iff] at hv
-    rw [hv, LinearMap.smul_apply, one_apply]
+    rw [hv, LinearMap.smul_apply, one_apply_eq_self]
   have hFtop : F ≠ ⊤ := by
     intro hF
     rw [hF, disjoint_top] at hdisj

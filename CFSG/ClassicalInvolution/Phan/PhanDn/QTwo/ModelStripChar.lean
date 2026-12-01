@@ -181,7 +181,7 @@ theorem prod_ite_le_eq_one_of_mem_qTwoStdFamily_levi (hK : Nat.card K = 4) {m : 
       have hxe : (x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K))
           (Pi.single c 1) =
           (a : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)) (Pi.single c 1) := by
-        rw [← hab, Subgroup.coe_mul, LinearEquiv.mul_apply, hbfix]
+        rw [← hab, Subgroup.coe_mul, mul_apply_eq_comp, hbfix]
       have hxt : (x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K))
           (Pi.single c 1) =
           (((t c : normOne σ) : Kˣ) : K) • Pi.single c 1 := by

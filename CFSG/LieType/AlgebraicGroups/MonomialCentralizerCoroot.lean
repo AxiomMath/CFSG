@@ -28,7 +28,7 @@ theorem corootCurve_mem_closedIdentityComponent
     intro z a b
     have hpt := diagonalCocharacterBialgHom_rootDiagPoint (k := k) lam (toConv z)
     have h := congrArg (fun p => p.ofConv (glEntry k (Label τ) a b)) hpt
-    rw [TauCeti.AlgHom.mapDomain_apply] at h
+    rw [BialgHom.mapDomain_apply] at h
     simp only [AlgHom.comp_apply, diagonalCocharacterBialgHom_toAlgHom,
       diagonalCocharacterAlgHom_entry, modGLPoint_apply_glEntry] at h
     rw [endMatrix_apply]

@@ -47,7 +47,7 @@ theorem rowsMul_getElem (A B : Array ℕ) {t : ℕ} (ht : t < 22) :
 
 theorem rowsEnd_mul (A B : Array ℕ) : rowsEnd B * rowsEnd A = rowsEnd (rowsMul A B) :=
   eq_rowsEnd_of fun t => by
-    rw [Module.End.mul_apply, rowsEnd_qbW, rowsEnd_decW, rowsMul_getElem _ _ t.2]
+    rw [mul_apply_eq_comp, rowsEnd_qbW, rowsEnd_decW, rowsMul_getElem _ _ t.2]
 
 def idRows : Array ℕ := ((List.range 22).map fun t => 1 <<< t).toArray
 
@@ -63,7 +63,7 @@ theorem decW_one_shiftLeft (t : Fin 22) : decW (1 <<< (t : ℕ)) = qbW t := by
 
 theorem rowsEnd_idRows : rowsEnd idRows = 1 := by
   refine (eq_rowsEnd_of fun t => ?_).symm
-  rw [Module.End.one_apply, idRows, getElem!_pos _ _ (by simp), ← decW_one_shiftLeft]
+  rw [one_apply_eq_self, idRows, getElem!_pos _ _ (by simp), ← decW_one_shiftLeft]
   simp
 
 theorem eq_of_wAct_eq {k k' : Kstab v0} (h : wAct v0 k = wAct v0 k') : k = k' :=

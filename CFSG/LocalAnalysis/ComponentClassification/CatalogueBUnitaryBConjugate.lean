@@ -15,11 +15,11 @@ variable {p f : ℕ} {E : Type} [Field E] {V : Type} [AddCommGroup V] [Module E 
 
 theorem isometryGroup_eq_orthogonalGroup {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
     (B : BilinForm K W) (hsym : B.IsSymm) (h2 : (2 : K) ≠ 0) :
-    TauCeti.BilinForm.isometryGroup B =
+    LinearMap.BilinForm.isometryGroup B =
       TauCeti.QuadraticMap.orthogonalGroup (CatalogueBOrthogonalDescent.originalQuadratic B) := by
   ext g
   rw [CatalogueBOrthogonalDescent.originalQuadratic_isometry_iff B hsym h2 g,
-    TauCeti.BilinForm.mem_isometryGroup_iff]
+    LinearMap.BilinForm.mem_isometryGroup_iff]
 
 section Fixed
 

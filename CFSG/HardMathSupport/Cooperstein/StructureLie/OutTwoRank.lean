@@ -277,10 +277,10 @@ theorem map_conj_eq {R : Type*} [Group R] (I : Subgroup R) [I.Normal] (x : R) :
   ext y
   constructor
   · rintro ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance z hz x
+    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem z hz x
   · intro hy
     refine ⟨x⁻¹ * y * x, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance y hy x⁻¹
+    · simpa using Subgroup.Normal.conj_mem y hy x⁻¹
     · simp [MulAut.conj_apply, mul_assoc]
 
 theorem TwoRankAt.of_odd_index {R : Type*} [Group R] [Finite R] {I H : Subgroup R} [I.Normal]
@@ -353,13 +353,13 @@ theorem TwoRankAt.of_tower_central {R : Type*} [Group R] [Finite R] (I D H : Sub
     have hu := hDn h hh d hd
     have hπu : π (h * d * h⁻¹) = π d := by
       by_cases hdI : d ∈ I
-      · have : h * d * h⁻¹ ∈ I := Subgroup.Normal.conj_mem inferInstance d hdI h
+      · have : h * d * h⁻¹ ∈ I := Subgroup.Normal.conj_mem d hdI h
         rw [(hker _).mpr this, (hker _).mpr hdI]
       · have hdc : d * c ∈ I := (hc d hd).resolve_left hdI
         have huI : h * d * h⁻¹ ∉ I := by
           intro hI
           apply hdI
-          have := Subgroup.Normal.conj_mem inferInstance _ hI h⁻¹
+          have := Subgroup.Normal.conj_mem _ hI h⁻¹
           simpa [mul_assoc] using this
         have huc : h * d * h⁻¹ * c ∈ I := (hc _ hu).resolve_left huI
         have e1 : π (h * d * h⁻¹) * π c = 1 := by
@@ -651,7 +651,7 @@ open CFSG.RankThree.PartOne.OutStructure (orthD inner_le_orthD exists_gen mem_or
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
 private theorem twoRankAt_matrixProjectiveImage (hQ : ∃ v, Q v ≠ 0)
-    (hA : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2) :
+    (hA : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2) :
     TwoRankAt (InnAut (matrixProjectiveDerived Q)) (matrixProjectiveImage Q) := by
   have : Finite (matrixProjectiveDerived Q) := inferInstance
   have : Finite (MulAut (matrixProjectiveDerived Q)) := inferInstance
@@ -697,7 +697,7 @@ theorem outTwoRank_POmegaPlus_ge_five {X : Type} [Group X] {n m : ℕ} (hn : 5 �
     CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaPlus
     (.inr (.inl rfl)) n 2 m h K hK (quadPlus n K) (coe_quadPlus n K) e
-  have hab' : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
+  have hab' : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 2 := by
     rw [show coordinateQuadPlus n K = reindexQuadraticForm (plusIndexEquiv n) (quadPlus n K)
       from rfl, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
@@ -718,7 +718,7 @@ theorem outTwoRank_POmegaMinus {X : Type} [Group X] {n m : ℕ}
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaMinus
     (.inr (.inr rfl)) n 2 m h K hK b c hirr (quadMinus n K b c) (coe_quadMinus n K b c) e
   have hab' :
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 2 := by
     rw [show coordinateQuadMinus n K hn1 b c =
       reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c) from rfl,
       card_abelianization_matrixIsometries_reindex]
@@ -740,7 +740,7 @@ theorem outTwoRank_POmegaPlus_four {X : Type} [Group X] {m : ℕ}
     CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab := orthogonal_model_isometry_abelianization_order_bound X .POmegaPlus
     (.inr (.inl rfl)) 4 2 m h K hK (quadPlus 4 K) (coe_quadPlus 4 K) e
-  have hab' : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
+  have hab' : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hEA := (orthogonal_geometry_plus_model_stabilizer_preserving_image h K hK e).1

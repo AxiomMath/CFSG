@@ -63,8 +63,8 @@ theorem isSolvable_centralizer_perm_of_range_eq (ι : X →* Perm (Fin n))
   set H := centralizer ({ι x} : Set (Perm (Fin n))) with hH
   let f : ↥(centralizer ({x} : Set X)) →* ↥H :=
     (ι.comp (centralizer ({x} : Set X)).subtype).codRestrict H fun c => by
-      rw [MonoidHom.comp_apply, hH, mem_centralizer_singleton_iff, coe_subtype, ← map_mul,
-        ← map_mul, mem_centralizer_singleton_iff.mp c.2]
+      rw [MonoidHom.comp_apply, hH, mem_centralizer_singleton_iff, coe_subtype]
+      exact Commute.map (mem_centralizer_singleton_iff.mp c.2) ι
   let g : ↥H →* ℤˣ := sign.comp H.subtype
   have : Group.IsSolvable ℤˣ := Group.isSolvable_of_comm mul_comm
   refine Group.isSolvable_of_ker_le_range f g fun y hy => ?_

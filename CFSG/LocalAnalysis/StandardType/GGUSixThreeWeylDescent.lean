@@ -28,7 +28,7 @@ private theorem eq_of_forall_inv_mul_mem_of_perfect {L' : Type} [Group L'] {Z : 
           _ = (φ₁ l)⁻¹ * φ₂ l * (φ₁ m)⁻¹ * φ₂ m := by rw [hc]
           _ = (φ₁ l)⁻¹ * φ₂ l * ((φ₁ m)⁻¹ * φ₂ m) := by group) }
   have hf : ∀ l, f l = 1 := fun l =>
-    Abelianization.commutator_subset_ker f (by rw [hperf]; exact Subgroup.mem_top l)
+    Group.Abelianization.commutator_le_ker f (by rw [hperf]; exact Subgroup.mem_top l)
   ext l
   exact inv_mul_eq_one.mp (congrArg Subtype.val (hf l))
 

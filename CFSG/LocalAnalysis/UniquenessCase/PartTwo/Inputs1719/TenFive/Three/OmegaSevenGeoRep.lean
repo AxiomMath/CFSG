@@ -211,7 +211,7 @@ theorem exists_isometry_of_involution {K : Type} [Field K] [Finite K] (hK : Nat.
     apply LinearMap.ext
     intro v
     have hv := congrArg (fun e : (OmegaSevenIdx → K) ≃ₗ[K] (OmegaSevenIdx → K) => e v) hLg
-    simpa [M, L, LinearEquiv.mul_apply, LinearMap.comp_apply] using hv
+    simpa [M, L, mul_apply_eq_comp, LinearMap.comp_apply] using hv
   obtain ⟨c, hc⟩ := (hcentral.1 M).mp hcomm
   have hc0 : c ≠ 0 := by
     intro hc0

@@ -20,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
 theorem exists_rebase_of_l2Wreath (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     (hns : ¬ Group.IsSolvable (Halpha D hC.alpha)) {f k : ℕ} (hf : 2 ≤ f) (hk : k = 3 ∨ k = 4)
     (φ : (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃* L2Wreath f k)
     {x w y : G} (ht : IsTriangle D x w y) {ρ : Set G} (hρ : ρ ∈ blockClass hC.alpha)
@@ -37,7 +37,7 @@ theorem exists_rebase_of_l2Wreath (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypo
   have hns' : ¬ Group.IsSolvable (Halpha D hC'.alpha) :=
     not_isSolvable_Halpha_conj hC g hns
   have hF' : FaithfulOnBlocks hC'.alpha := faithfulOnBlocks_conj_alpha hC g hF
-  have hne' : derivedSeries (Halpha D hC'.alpha) 1 ≠ derivedSeries (Halpha D hC'.alpha) 2 :=
+  have hne' : Subgroup.derivedSeries (Halpha D hC'.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC'.alpha) 2 :=
     derivedSeries_Halpha_conj_ne hC g hne
   let e : (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≃*
       (Halpha D hC'.alpha ⧸ CFSG.solvableRadical (Halpha D hC'.alpha)) :=

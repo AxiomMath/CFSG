@@ -93,7 +93,8 @@ theorem a5_perfect_eq_top (H : Subgroup (alternatingGroup (Fin 5))) (hH : ⁅H, 
     rw [h30, A5SylowAux.card_eq_sixty] at this
     omega
   have hn : H.Normal := Subgroup.normal_of_index_eq_two hidx
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H with h | h
+  have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  rcases hsimple.eq_bot_or_eq_top_of_normal H with h | h
   · exact hne h
   · exact htop h
 

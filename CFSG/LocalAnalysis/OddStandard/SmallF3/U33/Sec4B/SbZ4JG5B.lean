@@ -106,8 +106,9 @@ theorem z4j_gold_lift [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
         have hcb : c * b = b * c := by
           have h := (Subgroup.mem_centralizer_iff).mp hcc
           exact (h b (by rfl)).symm
-        exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-          simpa using congrArg (fun z : ↥NQ => (z : G)) hcb)
+        refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+        show (c : G) * (b : G) = (b : G) * (c : G)
+        simpa using congrArg (fun z : ↥NQ => (z : G)) hcb
       · rintro x ⟨⟨c, hcVc, rfl⟩, hxc⟩
         refine ⟨c, ⟨hcVc, ?_⟩, rfl⟩
         refine Subgroup.mem_centralizer_singleton_iff.mpr ?_

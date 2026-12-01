@@ -46,11 +46,11 @@ theorem not_isSolvable_of_commutator_eq_top {G : Type*} [Group G] [Nontrivial G]
     (h : commutator G = ⊤) : ¬ Group.IsSolvable G := by
   intro hs
   obtain ⟨n, hn⟩ := (Group.isSolvable_def G).mp hs
-  have htop : ∀ m, derivedSeries G m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries G m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, h]
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, h]
   rw [htop n] at hn
   exact top_ne_bot hn
 

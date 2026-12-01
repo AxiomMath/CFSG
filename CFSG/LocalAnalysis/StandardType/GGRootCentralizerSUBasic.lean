@@ -83,7 +83,7 @@ theorem inf_centralizer_le_ggOTwoPrime {U : Type*} [Group U] (ψ : U →* G)
   obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hw
   have hv2 : v * z = z * v := mem_centralizer_singleton_iff.mp hv
   exact Subgroup.mem_inf.mpr ⟨⟨v, rfl⟩,
-    mem_centralizer_singleton_iff.mpr (by rw [← map_mul, hv2, map_mul])⟩
+    mem_centralizer_singleton_iff.mpr (by rw [commute_iff_eq, ← map_mul, hv2, map_mul])⟩
 
 end OTwoPrime
 

@@ -24,7 +24,7 @@ theorem up34_eq_one_of_perfect {A : Type*} [CommGroup A] (hR : Group.IsPerfect R
   have hx : x ∈ commutator R := by
     rw [Group.isPerfect_def.1 hR]
     exact Subgroup.mem_top x
-  exact Abelianization.commutator_subset_ker f hx
+  exact Group.Abelianization.commutator_le_ker f hx
 
 theorem up34_eq_one_of_central_pGroup (hR : Group.IsPerfect R) {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hN : ¬ ℓ ^ 2 ∣ (Subgroup.center R).index) {z : R} (hz : z ∈ Subgroup.center R) {k : ℕ}

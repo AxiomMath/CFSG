@@ -115,7 +115,8 @@ theorem exists_equalParameterData
     have h := (Subgroup.mem_center_iff.mp (CFSG.Semidihedral.z_mem_center n hn))
       (fS.symm ⟨x, hx⟩)
     have h' := congrArg (fun w => ((fS w : S) : G)) h
-    simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply] using h'
+    simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply, Commute, SemiconjBy]
+      using h'
   have hV : IsKleinFour V := Principal.supplied_four_group_isKleinFour hn fS ht
   have htV : t ∈ V := Subgroup.mem_sup_left (Subgroup.mem_zpowers t)
   have hsV : s₀ ∈ V := Subgroup.mem_sup_right (Subgroup.mem_zpowers s₀)
@@ -246,12 +247,13 @@ theorem exists_equalParameterData
       exact hp.one_lt.ne' (Nat.dvd_one.mp h2)
     have hB0 : Nat.card B ≠ 0 := Nat.card_pos.ne'
     have hvC : padicValNat p (Nat.card (C t)) = f := by
-      rw [hCcard, padicValNat.mul (by positivity) (by
+      rw [Nat.padicValNat_def, hCcard, Nat.multiplicity_mul (by positivity) (by
           have : 1 < (p ^ f) ^ 2 := by nlinarith
           omega),
-        padicValNat.mul (by positivity) (by positivity), padicValNat.mul (by norm_num) hB0,
-        padicValNat.eq_zero_of_not_dvd hp2, padicValNat.eq_zero_of_not_dvd hpB,
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hpq2]
+        Nat.multiplicity_mul (by positivity) (by positivity),
+        Nat.multiplicity_mul (by norm_num) hB0,
+        multiplicity_eq_zero_of_not_dvd hp2, multiplicity_eq_zero_of_not_dvd hpB,
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hpq2]
       ring
     have hWcomm : ∀ x ∈ (CFSG.pPrimeCore 2 (Subgroup.centralizer (V : Set G))).map
         (Subgroup.centralizer (V : Set G)).subtype, ∀ y ∈ (CFSG.pPrimeCore 2
@@ -292,8 +294,8 @@ theorem exists_equalParameterData
         exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
     have hvD : padicValNat p (Nat.card (C t ⊓ Subgroup.centralizer ({s₀} : Set G) :
         Subgroup G)) = 0 := by
-      rw [hDeq, hDcard]
-      apply padicValNat.eq_zero_of_not_dvd
+      rw [Nat.padicValNat_def, hDeq, hDcard]
+      apply multiplicity_eq_zero_of_not_dvd
       intro h
       rcases (Nat.Prime.dvd_mul hp).mp h with h1 | h1
       · have h4 : p ∣ 2 ^ 2 := by norm_num; exact h1
@@ -303,7 +305,7 @@ theorem exists_equalParameterData
         2 * (padicValNat p (Nat.card ↥(C t ⊓ Subgroup.centralizer {(fS (s n) : G)})) : ℤ) ≤
         padicValNat p (Nat.card G) := by
       have h3 : 3 * f ≤ padicValNat p (Nat.card G) := by
-        rw [← padicValNat_dvd_iff_le Nat.card_pos.ne', mul_comm, pow_mul]
+        rw [Nat.padicValNat_def, ← multiplicity_dvd_iff_le Nat.card_pos.ne', mul_comm, pow_mul]
         exact hcube
       have e1 : (padicValNat p (Nat.card (C t)) : ℤ) = f := by exact_mod_cast hvC
       have e2 : (padicValNat p (Nat.card ↥(C t ⊓ Subgroup.centralizer {(fS (s n) : G)})) : ℤ) =

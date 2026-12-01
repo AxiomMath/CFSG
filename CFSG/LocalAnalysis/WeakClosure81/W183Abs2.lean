@@ -34,7 +34,7 @@ theorem w183_fixSub_le_of_simple {L X : Subgroup (LGL 2 V)} [IsSimpleGroup ↥L]
       one_mem' := fun _ _ => rfl
       mul_mem' := fun {a b} ha hb p hp => by
         change ((a : LGL 2 V) * (b : LGL 2 V)) p = p
-        rw [LinearEquiv.mul_apply, hb p hp, ha p hp]
+        rw [mul_apply_eq_comp, hb p hp, ha p hp]
       inv_mem' := fun {a} ha p hp => by
         change (a : LGL 2 V)⁻¹ p = p
         calc (a : LGL 2 V)⁻¹ p = (a : LGL 2 V)⁻¹ ((a : LGL 2 V) p) := by rw [ha p hp]
@@ -46,7 +46,7 @@ theorem w183_fixSub_le_of_simple {L X : Subgroup (LGL 2 V)} [IsSimpleGroup ↥L]
       hn ((g : LGL 2 V)⁻¹ p) hgp
     calc ((g * n * g⁻¹ : ↥L) : LGL 2 V) p
         = (g : LGL 2 V) ((n : LGL 2 V) ((g : LGL 2 V)⁻¹ p)) := by
-          simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+          simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
       _ = (g : LGL 2 V) ((g : LGL 2 V)⁻¹ p) := by rw [hn']
       _ = p := LinearEquiv.apply_symm_apply (g : LGL 2 V) p⟩
   have := hNnormal
@@ -93,7 +93,7 @@ theorem w183_fixSub_le_of_not_centralizes {L Y : Subgroup (LGL 2 V)} [IsSimpleGr
       have hxinvP : x⁻¹ p ∈ P := hP x⁻¹ (L.inv_mem hx) p hp
       have hyx : y (x⁻¹ p) = x⁻¹ p := hfix hxinvP y hy
       calc (x * y * x⁻¹ * y⁻¹) p = x (y (x⁻¹ (y⁻¹ p))) := by
-            simp only [LinearEquiv.mul_apply]
+            simp only [mul_apply_eq_comp]
         _ = x (y (x⁻¹ p)) := by rw [hyinv]
         _ = x (x⁻¹ p) := by rw [hyx]
         _ = p := LinearEquiv.apply_symm_apply x p
@@ -202,9 +202,9 @@ theorem false_of_two_kernels (h : Assumption131 G Γ VA i)
     have hfixDinv : ∀ l ∈ L₁, ∀ u ∈ fixSub D, l u ∈ fixSub D := by
       intro l hl u hu g hg
       have hgl : g * l = l * g := ((Subgroup.mem_centralizer_iff.mp (hDFA hg)) l hl).symm
-      calc g (l u) = (g * l) u := (LinearEquiv.mul_apply g l u).symm
+      calc g (l u) = (g * l) u := (mul_apply_eq_comp g l u).symm
         _ = (l * g) u := by rw [hgl]
-        _ = l (g u) := LinearEquiv.mul_apply l g u
+        _ = l (g u) := mul_apply_eq_comp l g u
         _ = l u := by rw [hu g hg]
     have hfixD_L₁ : fixSub D ≤ fixSub L₁ :=
       w183_fixSub_le_of_not_centralizes (L := L₁) (Y := F) hYF hncF hfixDinv hfixDF
@@ -219,7 +219,7 @@ theorem false_of_two_kernels (h : Assumption131 G Γ VA i)
         have hkey : g (l' v - v) - (l' v - v) = l' (g v - v) - (g v - v) := by
           rw [map_sub, map_sub]
           rw [show g (l' v) = l' (g v) from by
-            rw [← LinearEquiv.mul_apply, hgl, LinearEquiv.mul_apply]]
+            rw [← mul_apply_eq_comp, hgl, mul_apply_eq_comp]]
           abel
         exact sub_eq_zero.mp (by rw [hkey, hfixP, sub_self])
       exact hfixD_L₁ hmem l hl

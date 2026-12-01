@@ -99,7 +99,9 @@ theorem kgfniSp_unitaryBlock_negMarking_congr {X H : Type} [Group X] [Group H] {
         Subgroup.center ↥(StatedSU m (2 ^ f) E)) := hqs.2.toNontrivial
     obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial (↥(StatedSU m (2 ^ f) E) ⧸
       Subgroup.center ↥(StatedSU m (2 ^ f) E))).exists_pair_ne
-    exact hxy (Subsingleton.elim x y)
+    have hsub : Subsingleton (↥(StatedSU m (2 ^ f) E) ⧸
+        Subgroup.center ↥(StatedSU m (2 ^ f) E)) := Quotient.instSubsingletonQuotient _
+    exact hxy (hsub.elim x y)
   have hmark : LargeEvenMarking ↥(StatedSU m (2 ^ f) E)
       (fun _ _ _ I _ θ => ¬ ∃ φ ∈ Subgroup.closure I,
         LargeEvenInduces θ (fun j k => k = g j) φ) := by

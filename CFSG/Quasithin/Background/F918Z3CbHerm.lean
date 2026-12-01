@@ -60,7 +60,7 @@ theorem isHerm_hAct (hσσ : ∀ x, σ (σ x) = x) (P : Matrix (Fin 2) (Fin 2) K
 theorem triple_apply (A X B : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
     (A * X * Bᵀ) i j = A i 0 * X 0 0 * B j 0 + A i 0 * X 0 1 * B j 1 +
       A i 1 * X 1 0 * B j 0 + A i 1 * X 1 1 * B j 1 := by
-  simp only [mul_apply, Fin.sum_univ_two, transpose_apply]
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
   ring
 
 theorem hAct_apply (P X : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :

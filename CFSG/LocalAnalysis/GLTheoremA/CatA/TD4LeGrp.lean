@@ -211,8 +211,8 @@ theorem two_part_centralizer_le_of_injective {X Y : Type*} [Group X] [Group Y] [
   have hTC : T ≤ C := Subgroup.map_subtype_le _
   have hle : T.map ψ ≤ Subgroup.centralizer ({ψ z} : Set Y) := by
     rintro _ ⟨t, ht, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff).1 (hTC ht)]
+    exact Subgroup.mem_centralizer_singleton_iff.2
+      ((Subgroup.mem_centralizer_singleton_iff.1 (hTC ht)).map ψ)
   have hdvd : Nat.card (T.map ψ) ∣ Nat.card (Subgroup.centralizer ({ψ z} : Set Y)) :=
     Subgroup.card_dvd_of_le hle
   rw [Subgroup.card_map_of_injective hψ, hTcard] at hdvd

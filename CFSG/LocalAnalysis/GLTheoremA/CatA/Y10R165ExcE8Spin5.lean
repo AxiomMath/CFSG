@@ -196,7 +196,7 @@ private theorem othersSpace_le_spinW1 {p : ℕ} (x : ↥(⨆ k, e8D8Chain K k))
     intro i
     induction i with
     | zero => rw [pow_zero]; rfl
-    | succ i ih => rw [pow_succ, LinearEquiv.mul_apply, hfixu]; exact ih
+    | succ i ih => rw [pow_succ, mul_apply_eq_comp, hfixu]; exact ih
   have hpolar : ∀ r ∈ othersSpace (T.toLinearMap) (Polynomial.X - 1),
       QuadraticMap.polar (quadPlus 8 K) r u = 0 := by
     intro r hr
@@ -275,7 +275,7 @@ private theorem theta_mem_supportedBlock {p : ℕ} (x : ↥(⨆ k, e8D8Chain K k
       rw [← map_mul, ← map_mul, hc]
     have h2 := congrArg (fun z : ↥(orthDerived (quadPlus 8 K)) =>
       (z : (Fin 8 ⊕ Fin 8 → K) ≃ₗ[K] (Fin 8 ⊕ Fin 8 → K))) h1
-    simpa [hg, hT, LinearEquiv.mul_apply] using h2
+    simpa [hg, hT, mul_apply_eq_comp] using h2
   rw [mem_supportedBlock]
   refine ⟨?_, ?_⟩
   · rw [mem_isometryCentralizer]

@@ -54,7 +54,7 @@ theorem fixGen_nine_of_core {Y : Type*} [Group Y] [Finite Y] {x y : Y} (hx : x ^
   · obtain ⟨g, hg1, hg2⟩ := h1
     simpa [Asc83Table.ex27Rep] using fixGen_of_conj_mem h0 hg1 hg2
 
-theorem fixGen_j4 [Finite NativeSporadic.J4]
+theorem fixGen_j4
     (hL : (Nat.card NativeSporadic.J4).factorization 3 = 3) (P : Subgroup NativeSporadic.J4)
     (hP9 : Nat.card P = 9) : FixGen P := by
   obtain ⟨x, y, hx, hy, hzx, hzy, hz1, h0, h1, h2, h3⟩ :=

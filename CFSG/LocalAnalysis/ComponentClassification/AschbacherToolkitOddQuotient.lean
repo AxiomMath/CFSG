@@ -45,7 +45,7 @@ theorem centralizer_quotient_of_isPGroup (N : Subgroup H) [N.Normal] (hN : Odd (
       _ = u * c := by group
   · rintro _ ⟨c, hc, rfl⟩
     have hc' : c * u = u * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
 
 omit [Finite H] in
 theorem isPGroup_zpowers_of_orderOf_eq_two {u : H} (hu : orderOf u = 2) :

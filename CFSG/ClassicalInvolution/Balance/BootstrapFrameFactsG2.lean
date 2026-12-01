@@ -53,7 +53,7 @@ theorem weylTuple_simple_g1_zero (b : Fin Tag.G2.rank → Kˣ) :
   have : reflect Tag.G2 g2i1 (Pi.single g2i0 1) = fun i => if i = g2i0 then 1 else 3 := by
     funext i
     fin_cases i <;> simp [reflect, Tag.cartan, g2i0, g2i1]
-    all_goals decide
+    decide
   rw [this, rootChar, prod_univ_g2]
   simp [g2i0, g2i1]
 
@@ -63,7 +63,7 @@ theorem weylTuple_simple_g1_one (b : Fin Tag.G2.rank → Kˣ) :
   have : reflect Tag.G2 g2i1 (Pi.single g2i1 1) = fun i => if i = g2i1 then -1 else 0 := by
     funext i
     fin_cases i <;> simp [reflect, Tag.cartan, g2i1]
-    all_goals decide
+    decide
   rw [this, rootChar, prod_univ_g2]
   simp [g2i0, g2i1]
 

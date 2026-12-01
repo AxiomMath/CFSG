@@ -1797,7 +1797,7 @@ private theorem CFSG.subgroupCentralizerIn_normalizer_le
         x ∈ subgroupCentralizerIn V K → (n : G) * x * (n : G)⁻¹ ∈ subgroupCentralizerIn V K := by
     intro n x hx
     rcases hx with ⟨hxV, hxC⟩
-    refine ⟨Subgroup.Normal.conj_mem inferInstance x hxV (n : G), ?_⟩
+    refine ⟨Subgroup.Normal.conj_mem x hxV (n : G), ?_⟩
     change (n : G) * x * (n : G)⁻¹ ∈ Subgroup.centralizer (K : Set G)
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
@@ -1837,7 +1837,7 @@ private theorem CFSG.commutator_normalizer_le
       have hk' : (n : G) * k * (n : G)⁻¹ ∈ K := by
         exact ((Subgroup.mem_normalizer_iff.mp (hN_le n.2)) k).1 hk
       refine Subgroup.subset_closure ?_
-      refine ⟨(n : G) * v * (n : G)⁻¹, Subgroup.Normal.conj_mem inferInstance v hv (n : G),
+      refine ⟨(n : G) * v * (n : G)⁻¹, Subgroup.Normal.conj_mem v hv (n : G),
         (n : G) * k * (n : G)⁻¹, hk', ?_⟩
       simp [commutatorElement_def, mul_assoc]
     · simp
@@ -2234,7 +2234,7 @@ public theorem CFSG.theorem_3_6_normalizer_complement_structure
     have hcommK : ⁅k, (x : H)⁆ ∈ K := by
       simpa [commutatorElement_def, mul_assoc] using K.mul_mem hk hconjK
     have hconjV : (k : H) * (x : H) * (k : H)⁻¹ ∈ V :=
-      Subgroup.Normal.conj_mem (inferInstance : V.Normal) x hx.1 (k : H)
+      Subgroup.Normal.conj_mem x hx.1 (k : H)
     have hcommV : ⁅k, (x : H)⁆ ∈ V := by
       simpa [commutatorElement_def, mul_assoc] using V.mul_mem hconjV (V.inv_mem hx.1)
     have hcomm1 : ⁅k, (x : H)⁆ = 1 := (Subgroup.disjoint_def.mp hVK_disj) hcommV hcommK
@@ -5380,7 +5380,7 @@ public theorem CFSG.theorem_3_6_K_frattini_eq_commutator
     exact
       (Subgroup.closure_le (K := commutator (↥K))).2 (by
         rintro x (hx | hx)
-        · rw [derivedSubgroup, derivedSeries_one] at hx
+        · rw [derivedSubgroup] at hx
           change x ∈ ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆
           exact hx
         · rcases hx with ⟨y, rfl⟩
@@ -5393,8 +5393,7 @@ public theorem CFSG.theorem_3_6_K_frattini_eq_commutator
     rw [hfrattini]
     apply Subgroup.subset_closure
     apply Or.inl
-    rw [derivedSubgroup, derivedSeries_one]
-    change x ∈ commutator (↥K) at hx
+    rw [derivedSubgroup]
     exact hx
 
 set_option maxHeartbeats 1000000 in

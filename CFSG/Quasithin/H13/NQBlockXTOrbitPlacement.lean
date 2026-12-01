@@ -32,7 +32,7 @@ theorem sylow_structure_of_le_normalizer {T X P : Subgroup G} {p : ℕ} [Fact p.
     exact ⟨le_top, hT.1, hT.2⟩
   have hqX : pCoreOf 2 X = (CFSG.pCore 2 X).map X.subtype := by
     unfold CFSG.Open.pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   obtain ⟨AX, hAXdef⟩ : ∃ AX : Subgroup G, AX = (CFSG.pCore 2 X).map X.subtype := ⟨_, rfl⟩
   have hAX2 : IsPGroup 2 AX := hAXdef ▸ CFSG.pCore_isPGroup.map _
   have hmemA : ∀ x : X, (x : G) ∈ AX ↔ x ∈ CFSG.pCore 2 X := fun x => by

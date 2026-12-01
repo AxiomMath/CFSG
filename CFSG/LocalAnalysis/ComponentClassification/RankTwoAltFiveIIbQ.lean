@@ -267,7 +267,7 @@ theorem vc_eq_nf : v * c₁ = nf z₀ ![v, t, a, c₁] 0 ![1, 0, 0, 1] := by
   rw [← v_eq_nf, ← c_eq_nf] at e
   rw [e]
   congr 1
-  all_goals decide
+  decide
 
 def nfSub (P : (Fin 4 → ZMod 2) → Prop) (h0 : P 0)
     (hadd : ∀ w w', P w → P w' → P (w + w')) : Subgroup G where

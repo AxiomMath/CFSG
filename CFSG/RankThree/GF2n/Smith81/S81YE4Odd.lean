@@ -76,7 +76,7 @@ theorem xuW_theta4_neg_ne_one [CharP K 2] {a b : K} (ha : a ≠ 0) (_hb : b ≠ 
     rw [xuWUnit_apply, EW_single theta4_mem_Perp, ite_eq_left hb2]
   have hkey := congrArg (fun u : (Module.End K (W K))ˣ =>
     (u : Module.End K (W K)) (Finsupp.single b2 1)) h
-  simp only [Units.val_mul, Module.End.mul_apply, Units.val_one, Module.End.one_apply] at hkey
+  simp only [Units.val_mul, mul_apply_eq_comp, Units.val_one, one_apply_eq_self] at hkey
   rw [hY, hX] at hkey
   have h3 := congrArg (fun f : W K => f (shiftW theta4 b2)) hkey
   simp [hne] at h3
@@ -114,22 +114,22 @@ theorem e4_odd_disj [CharP K 2] {r s : W K ≃ₗ[K] W K} (hr : IsRt4 r) (hs : I
       (xuWUnit theta4_mem_Perp a : Module.End K (W K)) (act4 E u) := by
     intro u
     have h := congrArg (fun f : W K ≃ₗ[K] W K => f u) hcr
-    simpa only [LinearEquiv.mul_apply, vAut0_apply] using h
+    simpa only [mul_apply_eq_comp, vAut0_apply] using h
   have hps : ∀ u : W K, act4 E (s u) =
       (xuWUnit (neg_mem_Perp theta4_mem_Perp) b : Module.End K (W K)) (act4 E u) := by
     intro u
     have h := congrArg (fun f : W K ≃ₗ[K] W K => f u) hcs
-    simpa only [LinearEquiv.mul_apply, vAut0_apply] using h
+    simpa only [mul_apply_eq_comp, vAut0_apply] using h
   have hkr : ∀ w ∈ LinearMap.range ((r : W K →ₗ[K] W K) - 1),
       act4 E w ∈ LinearMap.range ((xuWUnit theta4_mem_Perp a : Module.End K (W K)) - 1) := by
     rintro _ ⟨v, rfl⟩
     refine LinearMap.mem_range.mpr ⟨act4 E v, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hpr]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hpr]
   have hks : ∀ w ∈ LinearMap.range ((s : W K →ₗ[K] W K) - 1),
       act4 E w ∈ LinearMap.range ((xuWUnit (neg_mem_Perp theta4_mem_Perp) b : Module.End K (W K)) - 1) := by
     rintro _ ⟨v, rfl⟩
     refine LinearMap.mem_range.mpr ⟨act4 E v, ?_⟩
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hps]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hps]
   rw [Submodule.eq_bot_iff]
   intro w hw
   obtain ⟨h1, h2⟩ := Submodule.mem_inf.1 hw

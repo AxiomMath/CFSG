@@ -60,7 +60,7 @@ omit [Finite K] [CharP K 2] [FiniteDimensional K E] in
 theorem exists_frame_proj_apply [Fintype K] [DecidableEq K] (T : E →ₗ[K] E) (f : E) :
     (∑ ζ : Kˣ, (∑ j ∈ Finset.range (Fintype.card K - 1), ((ζ : K) • T) ^ j) f) = -f := by
   have h := congrArg (fun F : E →ₗ[K] E => F f) (exists_frame_sum_proj T)
-  simpa only [LinearMap.sum_apply, LinearMap.neg_apply, Module.End.one_apply] using h
+  simpa only [LinearMap.sum_apply, LinearMap.neg_apply, one_apply_eq_self] using h
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K E] in
 theorem exists_frame_eig [Fintype K] [DecidableEq K] (B : LinearMap.BilinForm K E) (a : K)
@@ -90,7 +90,7 @@ theorem exists_frame_eig [Fintype K] [DecidableEq K] (B : LinearMap.BilinForm K 
     have hend := exists_frame_eig_end T (Fintype.card K - 1) hT (ζ : K) ζ.ne_zero
       (FiniteField.pow_card_sub_one_eq_one _ ζ.ne_zero)
     have hx := LinearMap.congr_fun hend f
-    rw [Module.End.mul_apply, LinearMap.smul_apply] at hx
+    rw [mul_apply_eq_comp, LinearMap.smul_apply] at hx
     have ho := exists_frame_orth B a T hTB v _ l ((ζ : K)⁻¹) hTv hx
     have hne : l * (ζ : K)⁻¹ - a ≠ 0 := by
       intro h
@@ -111,7 +111,7 @@ theorem exists_frame_eig [Fintype K] [DecidableEq K] (B : LinearMap.BilinForm K 
   rw [hμζ] at hend₀
   refine ⟨(∑ j ∈ Finset.range (Fintype.card K - 1), ((ζ₀ : K) • T) ^ j) f, ?_, ?_⟩
   · have hx := LinearMap.congr_fun hend₀ f
-    rw [Module.End.mul_apply, LinearMap.smul_apply] at hx
+    rw [mul_apply_eq_comp, LinearMap.smul_apply] at hx
     exact hx
   · rw [hBsum]
     exact neg_ne_zero.2 hf

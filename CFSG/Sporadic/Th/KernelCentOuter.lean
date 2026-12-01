@@ -12,7 +12,7 @@ namespace CFSG.Sporadic.Th.Kernel
 open CFSG.Sporadic.Bridge CFSG.Sporadic.Th CFSG.KC.Th CFSG.KC.ThCent CFSG.KC.Th.Spec.DceStr
   CFSG.KC.Th.Spec.Dce CFSG.KC.Th.Gen CFSG.KC.Th.Spec TauCeti Pointwise
 
-theorem outer_P [Finite P] (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
+theorem outer_P (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 634023936)
     (D : DceStructData) (hD : dceStructChk D = true) {CJ : ℕ → ℕ} {B MU o r : ℕ} {w : List ℕ}
     (hsh : sharedOK D.ThB_LT B D.ThA_CB CJ D.ThB_om = true) (hmu : muOK MU D.ThB_LT = true)
     (hw14 : ∀ c ∈ w, c < 14) (hTq : outerQ D.ThA_CB MU o r (wordM D.ThB_LT w) = true)
@@ -31,7 +31,7 @@ theorem outer_P [Finite P] (hP : Nat.card P = thOrder) (hK : Nat.card K ≤ 6340
   rw [← K_eq] at key
   obtain ⟨ht, hinv, v, hv0, hcov, hstab, hcnt⟩ := key
   refine ⟨ht, hinv, fun c hc => ?_⟩
-  refine card_fix_le_of hP hv0 hcov (fun D' => ?_) hK ⟨wval gen w, ht⟩ hc n fun D' hD0 => ?_
+  refine card_fix_le_of instFiniteThKernelCentJ hP hv0 hcov (fun D' => ?_) hK ⟨wval gen w, ht⟩ hc n fun D' hD0 => ?_
   · by_cases hD0 : D' = 0
     · subst hD0
       have : (1 : ℕ) ≤ Nat.card (stabK (v 0)) := Nat.card_pos

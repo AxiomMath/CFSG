@@ -15,12 +15,12 @@ theorem exists_perfect_of_not_isSolvable {K : Type*} [Group K] [Finite K]
     (h : ¬ Group.IsSolvable K) : ∃ P : Subgroup K, ⁅P, P⁆ = P ∧ P ≠ ⊥ := by
   have : Finite (Subgroup K) :=
     Finite.of_injective (fun H : Subgroup K => (H : Set K)) SetLike.coe_injective
-  have hanti : Antitone (derivedSeries K) := antitone_nat_of_succ_le fun n => by
-    rw [derivedSeries_succ]
+  have hanti : Antitone (Subgroup.derivedSeries K) := antitone_nat_of_succ_le fun n => by
+    rw [Subgroup.derivedSeries_succ]
     exact commutator_le_self _
   obtain ⟨n, hn⟩ := WellFoundedLT.antitone_chain_condition hanti
-  refine ⟨derivedSeries K n, ?_, fun hb => h (Group.IsSolvable.mk ⟨n, hb⟩)⟩
-  rw [← derivedSeries_succ]
+  refine ⟨Subgroup.derivedSeries K n, ?_, fun hb => h (Group.IsSolvable.mk ⟨n, hb⟩)⟩
+  rw [← Subgroup.derivedSeries_succ]
   exact (hn (n + 1) n.le_succ).symm
 
 variable {G : Type} [Group G] [Finite G]

@@ -98,7 +98,6 @@ theorem componentDescent_component {G : Type} [Group G] [Finite G] {L : Subgroup
       Subgroup.centralizer ({d} : Set G) := by
     ext x
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    change Commute x d⁻¹ ↔ Commute x d
     constructor
     · intro hx
       simpa using hx.inv_right

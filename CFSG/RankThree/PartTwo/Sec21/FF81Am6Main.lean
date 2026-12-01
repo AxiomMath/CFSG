@@ -75,7 +75,9 @@ theorem cen_le_range_of_card {F : Type} [Group F] (ψ : F →* G) (hψ : Functio
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨?_, ⟨y, rfl⟩⟩
     have hy' : y * x = x * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-    exact Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hy'])
+    refine Subgroup.mem_centralizer_singleton_iff.2 ?_
+    show ψ y * ψ x = ψ x * ψ y
+    rw [← map_mul, ← map_mul, hy']
   have h2 : Nat.card ↥((Cen x).map ψ) = Nat.card ↥(Cen x) :=
     Subgroup.card_map_of_injective hψ
   have h3 : Cen (ψ x) ⊓ ψ.range = Cen (ψ x) := by

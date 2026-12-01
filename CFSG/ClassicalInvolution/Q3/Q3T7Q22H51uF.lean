@@ -145,8 +145,10 @@ theorem omega4_exactCore3' (hΩ : Q3T7M.HM Ω) {c : G} (hc2 : IsPGroup 2 (Subgro
   have hdvd : Nat.card ↥(exactCore3 c K₀ ⊓ exactCore3 c J₀) ∣ Nat.card ↥(K₀ ⊓ J₀) :=
     Subgroup.card_dvd_of_le (inf_le_inf (exactCore3_le_left c K₀) (exactCore3_le_left c J₀))
   have hle : padicValNat 2 (Nat.card ↥(exactCore3 c K₀ ⊓ exactCore3 c J₀)) ≤
-      padicValNat 2 (Nat.card ↥(K₀ ⊓ J₀)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (dvd_trans pow_padicValNat_dvd hdvd)
+      padicValNat 2 (Nat.card ↥(K₀ ⊓ J₀)) := by
+    simpa [Nat.padicValNat_def] using
+      (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(K₀ ⊓ J₀)) Nat.card_pos.ne').mp
+        (dvd_trans (pow_multiplicity_dvd 2 _) hdvd)
   refine ⟨hle.trans h1, fun h => ?_⟩
   have hv : padicValNat 2 (Nat.card ↥(K₀ ⊓ J₀)) = 1 := le_antisymm h1 (h ▸ hle)
   have hcomm := h2 hv
@@ -363,7 +365,9 @@ theorem hyp51At_u_of3 (hrows : TwinOuterAlphaAll3)
         rw [hS'8] at this
         simpa using this
       have hpos : Nat.card ↥(exactCore3 c J ⊓ exactCore3 c J') ≠ 0 := Nat.card_pos.ne'
-      have h3 := (padicValNat_dvd_iff_le (p := 2) hpos).mp hdvd
+      have h3 : 3 ≤ padicValNat 2 (Nat.card ↥(exactCore3 c J ⊓ exactCore3 c J')) := by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le (p := 2) hpos).mp hdvd
       omega
     have hcomm : ∀ a ∈ modOdd c (exactCore3 c J), ∀ b ∈ modOdd c (exactCore3 c J'),
         a * b = b * a := by

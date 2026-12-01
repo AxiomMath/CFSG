@@ -57,11 +57,11 @@ theorem four_mul_ordProj_le {p f : ℕ} (hp : Odd p) (h5 : 5 ≤ p ^ f) (h1 : p 
     have hp2 : ¬ 2 ∣ p := by
       rcases hp with ⟨k, rfl⟩
       omega
-    have h := padicValNat.pow_two_sub_one_ge hp1 hp2 hf0 hfe
+    have h := Nat.multiplicity_pow_two_sub_one_ge hp1 hp2 hf0 hfe
     show 4 * 2 ^ f.factorization 2 ≤ 2 ^ (p ^ f - 1).factorization 2
     rw [Nat.factorization_def f Nat.prime_two, Nat.factorization_def _ Nat.prime_two]
-    calc 4 * 2 ^ padicValNat 2 f = 2 ^ (padicValNat 2 f + 2) := by ring
-      _ ≤ 2 ^ padicValNat 2 (p ^ f - 1) := Nat.pow_le_pow_right (by norm_num) h
+    calc 4 * 2 ^ multiplicity 2 f = 2 ^ (multiplicity 2 f + 2) := by ring
+      _ ≤ 2 ^ multiplicity 2 (p ^ f - 1) := Nat.pow_le_pow_right (by norm_num) h
   · rw [ordProj_two_eq_one_of_odd hfo, mul_one]
     obtain ⟨n, hn⟩ := ordProj_two_eq_four_mul hN (by omega)
     rw [hn]

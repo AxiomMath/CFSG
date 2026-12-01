@@ -45,7 +45,7 @@ theorem localDeltaIn_eq_bot_of_outer {M : Type*} [Group M] [Finite M] (J H D : S
       rw [this]
       exact N.mul_mem hyN (hNnorm s hsX _ (N.inv_mem hyN))
     have hcomJ : y * s * y⁻¹ * s⁻¹ ∈ J :=
-      J.mul_mem (Subgroup.Normal.conj_mem inferInstance s hs.1 _) (J.inv_mem hs.1)
+      J.mul_mem (Subgroup.Normal.conj_mem s hs.1 _) (J.inv_mem hs.1)
     have hcomC : y * s * y⁻¹ * s⁻¹ ∈ Subgroup.centralizer ({f} : Set M) := by
       have hyC : y ∈ Subgroup.centralizer ({f} : Set M) := (hNX hyN).2
       have hsC : s ∈ Subgroup.centralizer ({f} : Set M) := hs.2
@@ -57,7 +57,7 @@ theorem localDeltaIn_eq_bot_of_outer {M : Type*} [Group M] [Finite M] (J H D : S
       rw [hQ, Subgroup.mem_subgroupOf] at hw ⊢
       refine ⟨?_, ?_⟩
       · exact hNnorm g (hSfX g.2) w hw.1
-      · exact Subgroup.Normal.conj_mem inferInstance _ hw.2 _
+      · exact Subgroup.Normal.conj_mem _ hw.2 _
     have hQc : Nat.Coprime 3 (Nat.card Q) := by
       by_contra h3
       have h3' : 3 ∣ Nat.card Q := by

@@ -68,8 +68,8 @@ private theorem sylow_card_eq_one_of_seven_fixed_four
     exact Subtype.ext (Subtype.ext hh)
   have hle := Nat.card_le_card_of_injective f hf
   rw [hglobal] at hle
-  let a : Function.End F := (rho g).toFun
-  have ha : a ^ 7 = 1 := by
+  let a : F → F := (rho g).toFun
+  have ha : a^[7] = id := by
     funext x
     change ((rho g) ^ 7) x = x
     rw [← map_pow,hg7,map_one]

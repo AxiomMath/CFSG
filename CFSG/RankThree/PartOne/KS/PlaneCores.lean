@@ -49,13 +49,12 @@ theorem planeLocalCoreOdd_of_cores {T : Type} [Group T] [Finite T] {p : ℕ} (hp
     intro g
     constructor
     · intro hg
-      have := Subgroup.mem_centralizer_singleton_iff.mp hg.2
-      rw [← hx, ← map_mul, ← map_mul] at this
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (hinj this)
+      refine Subgroup.mem_centralizer_singleton_iff.mpr (Commute.of_map hinj ?_)
+      simpa [hx] using Subgroup.mem_centralizer_singleton_iff.mp hg.2
     · intro hg
       refine ⟨hB ⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      have := Subgroup.mem_centralizer_singleton_iff.mp hg
-      rw [← hx, ← map_mul, ← map_mul, this]
+      have h1 : Commute g x := Subgroup.mem_centralizer_singleton_iff.mp hg
+      simpa [hx] using Commute.map h1 (MulAut.conj : T →* MulAut T)
   set N0 : Subgroup T := Θ.comap (MulAut.conj : T →* MulAut T) with hN0
   have hN0C : N0 ≤ Subgroup.centralizer ({x} : Set T) := fun g hg =>
     (hKinner g).mp (hΘK hg)

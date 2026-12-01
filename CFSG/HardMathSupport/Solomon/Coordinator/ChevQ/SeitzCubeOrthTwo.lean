@@ -545,7 +545,7 @@ theorem indep_of_fix {z x : elementaryGroup Q} (hz : z ∈ A) (hx : x ∈ A) (hz
   have hxfix : ∀ u ∈ U, ((x ^ j : elementaryGroup Q) : V ≃ₗ[K] V) u = u := by
     intro u hu
     have h1 : ((x ^ j * z ^ i : elementaryGroup Q) : V ≃ₗ[K] V) u = u := by rw [hji]; rfl
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hzi u hu] at h1
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hzi u hu] at h1
     exact h1
   obtain ⟨m, hm⟩ := hxj j hxfix
   have hxj1 : x ^ j = 1 := by
@@ -588,7 +588,7 @@ theorem eichler_mem_pair {P₁ P₂ : Submodule K V} (hP₁ : IsCubePiece A P₁
     have h1 : g₁ u = u := (mem_pieceKer.mp ha₁F₁) u hu
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, h1, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, h1, ih]
   have hfix₂ : ∀ u ∈ P₂, g₂ u = u := fun u hu => (mem_pieceKer.mp ha₂F₂) u hu
   have hst₁ : ∀ u ∈ P₁, g₂ u ∈ P₁ := fun u hu => hP₁.astable a₂ a₂.2 u hu
   have hst₁' : ∀ u ∈ P₁, g₂.symm u ∈ P₁ := fun u hu =>
@@ -603,7 +603,7 @@ theorem eichler_mem_pair {P₁ P₂ : Submodule K V} (hP₁ : IsCubePiece A P₁
     intro u hu
     obtain ⟨g, hg⟩ := hcq
     have h0 : aeval g₁.toLinearMap (q₁.comp (X ^ c)) u = 0 := by
-      rw [hg, mul_comm, map_mul, Module.End.mul_apply, hk₂ u hu, map_zero]
+      rw [hg, mul_comm, map_mul, mul_apply_eq_comp, hk₂ u hu, map_zero]
     rw [aeval_comp, aeval_X_pow, ← toLinearMap_pow, hq₁] at h0
     exact manyTwo_apply_sq_of_aeval (g₁ ^ c).toLinearMap τ u h0
   set b₁ : A := a₁ ^ c with hb₁
@@ -654,7 +654,7 @@ theorem eichler_mem_pair {P₁ P₂ : Submodule K V} (hP₁ : IsCubePiece A P₁
     have e1 : ((x : elementaryGroup Q) ^ j : elementaryGroup Q) =
         ((b₁ ^ j : A) : elementaryGroup Q) * ((a₂ ^ j : A) : elementaryGroup Q) := by
       rw [← Subgroup.coe_zpow, hx, Commute.mul_zpow (S.comm' b₁ a₂), Subgroup.coe_mul]
-    rw [e1, Subgroup.coe_mul, LinearEquiv.mul_apply] at h1
+    rw [e1, Subgroup.coe_mul, mul_apply_eq_comp] at h1
     have hb₁j : b₁ ^ j ∈ F₁ := F₁.zpow_mem hb₁F₁ j
     rwa [(mem_pieceKer.mp hb₁j) _ (hP₁.astable _ (a₂ ^ j).2 u hu)] at h1
   have hyj : ∀ j : ℤ, (∀ u ∈ P₁, (((y : elementaryGroup Q) ^ j : elementaryGroup Q) :
@@ -668,7 +668,7 @@ theorem eichler_mem_pair {P₁ P₂ : Submodule K V} (hP₁ : IsCubePiece A P₁
           ((b₁ ^ j : A) : elementaryGroup Q) * ((a₂ ^ (-j) : A) : elementaryGroup Q) := by
         rw [← Subgroup.coe_zpow, hy, Commute.mul_zpow (S.comm' b₁ a₂⁻¹), inv_zpow',
           Subgroup.coe_mul]
-      rw [e1, Subgroup.coe_mul, LinearEquiv.mul_apply] at h1
+      rw [e1, Subgroup.coe_mul, mul_apply_eq_comp] at h1
       have hb₁j : b₁ ^ j ∈ F₁ := F₁.zpow_mem hb₁F₁ j
       rwa [(mem_pieceKer.mp hb₁j) _ (hP₁.astable _ (a₂ ^ (-j)).2 u hu)] at h1
     exact dvd_neg.mp hneg
@@ -1397,7 +1397,7 @@ theorem exists_twoSetup {G : Type} [Group G] {π : elementaryGroup Q →* G}
       rw [MonoidHom.mem_ker, map_mul, map_inv, hag, inv_mul_cancel]
     obtain ⟨c, hcz⟩ := CFSG.ClassicalGroups.Orthogonal.mem_scalars.1 (hc.ker_scalar _ hz)
     have hga : g = a * (a⁻¹ * g) := by group
-    rw [hga, Subgroup.coe_mul, LinearEquiv.mul_apply, hcz w]
+    rw [hga, Subgroup.coe_mul, mul_apply_eq_comp, hcz w]
     exact hWst a ha _ (W.smul_mem c hw)
   exact ⟨A, ⟨hc.nondegenerate, hp, hpK, hAcomm, hAexp, hAcard.trans hcard, h2, hAaniso⟩, hAE,
     hAdis⟩

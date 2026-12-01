@@ -138,7 +138,7 @@ theorem irgSS_psu_rootGroup_eq_long {F : Type} [Field F] {σ : F ≃+* F}
   · rintro _ ⟨c, rfl⟩
     exact Unitary.SUExtras.longRootHom_mem hσ hl.1 hl.2 c
 
-theorem irgSS_psu_card {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)] [CharP F 2]
+theorem irgSS_psu_card {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) {γ : Fin 1 → ℤ} {i : Fin 2}
     (hl : IsLongPos (n := 2) γ i) :
     Nat.card (Unitary.rootGroup (unitaryInvolution F 2 f)
@@ -148,7 +148,7 @@ theorem irgSS_psu_card {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)] [Cha
     Unitary.card_longRootHom_range,
     CFSG.LieType.Steinberg.card_traceZero (F := F) (p := 2) (f := f) hF]
 
-theorem irgSS_psu_card_neg {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)] [CharP F 2]
+theorem irgSS_psu_card_neg {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) {γ : Fin 1 → ℤ} {i : Fin 2}
     (hl : IsLongPos (n := 2) γ i) :
     Nat.card (Unitary.rootGroup (unitaryInvolution F 2 f)
@@ -188,7 +188,7 @@ theorem irgSS_longRootHom_inf {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ} {i
   rw [hc1]
   exact map_one (Unitary.longRootHom σ hi)
 
-theorem irgSS_psu_inf {F : Type} [Field F] [Finite F] [Fact (Nat.Prime 2)] [CharP F 2]
+theorem irgSS_psu_inf {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) {γ : Fin 1 → ℤ} {i : Fin 2}
     (hl : IsLongPos (n := 2) γ i) :
     Unitary.rootGroup (unitaryInvolution F 2 f) (unitaryInvolution_involutive hF) 2 γ ⊓

@@ -119,7 +119,7 @@ theorem apply_apply_comm_of_finrank_eq_one {W : Submodule K V} (hW : Module.finr
     {f g : Module.End K V} (hf : ∀ x ∈ W, f x ∈ W) (hg : ∀ x ∈ W, g x ∈ W) {v : V}
     (hv : v ∈ W) : f (g v) = g (f v) := by
   obtain ⟨w, hw0⟩ := Module.finrank_pos_iff_exists_ne_zero.mp (by omega : 0 < Module.finrank K W)
-  have hspan := (finrank_eq_one_iff_of_nonzero' w hw0).mp hW
+  have hspan := (finrank_eq_one_iff_of_ne_zero' w hw0).mp hW
   obtain ⟨a, ha⟩ := hspan ⟨f w, hf w w.2⟩
   obtain ⟨b, hb⟩ := hspan ⟨g w, hg w w.2⟩
   obtain ⟨c, hc⟩ := hspan ⟨v, hv⟩
@@ -139,13 +139,13 @@ theorem three_le_finrank_eigenspace (h2 : (2 : K) ≠ 0) {σ₁ σ₂ τ β₁ �
     (hζ : β₁ * β₂ = ζ * β₂ * β₁) (hσ₁ : σ₁ ≠ 1) (hdim : Module.finrank K V ≤ 4) :
     3 ≤ Module.finrank K (ζ.eigenspace 1) := by
   have app : ∀ (f g h : Module.End K V), f * g = h → ∀ v, f (g v) = h v := fun f g h e v => by
-    rw [← e, Module.End.mul_apply]
-  have e11 : ∀ v, σ₁ (σ₁ v) = v := fun v => by rw [app _ _ _ h11, Module.End.one_apply]
-  have e22 : ∀ v, σ₂ (σ₂ v) = v := fun v => by rw [app _ _ _ h22, Module.End.one_apply]
-  have e12 : ∀ v, σ₁ (σ₂ v) = σ₂ (σ₁ v) := fun v => by rw [app _ _ _ h12, Module.End.mul_apply]
-  have eτ₁ : ∀ v, σ₁ (τ v) = τ (σ₂ v) := fun v => by rw [app _ _ _ hτ₁, Module.End.mul_apply]
+    rw [← e, mul_apply_eq_comp]
+  have e11 : ∀ v, σ₁ (σ₁ v) = v := fun v => by rw [app _ _ _ h11, one_apply_eq_self]
+  have e22 : ∀ v, σ₂ (σ₂ v) = v := fun v => by rw [app _ _ _ h22, one_apply_eq_self]
+  have e12 : ∀ v, σ₁ (σ₂ v) = σ₂ (σ₁ v) := fun v => by rw [app _ _ _ h12, mul_apply_eq_comp]
+  have eτ₁ : ∀ v, σ₁ (τ v) = τ (σ₂ v) := fun v => by rw [app _ _ _ hτ₁, mul_apply_eq_comp]
   have eτ₂ : ∀ v, σ₂ (τ v) = τ (σ₁ (σ₂ v)) := fun v => by
-    rw [app _ _ _ hτ₂, Module.End.mul_apply, Module.End.mul_apply]
+    rw [app _ _ _ hτ₂, mul_apply_eq_comp, mul_apply_eq_comp]
   have hneg : ∀ (f : Module.End K V) (v : V), f v = v → f v = -v → v = 0 := fun f v h1 h2' => by
     have hv : v = -v := h1.symm.trans h2'
     have h2v : (2 : K) • v = 0 := by
@@ -208,7 +208,7 @@ theorem three_le_finrank_eigenspace (h2 : (2 : K) ≠ 0) {σ₁ σ₂ τ β₁ �
   obtain ⟨v, hv⟩ : ∃ v, σ₁ v ≠ v := by
     by_contra h
     push Not at h
-    exact hσ₁ (LinearMap.ext fun v => by rw [h v, Module.End.one_apply])
+    exact hσ₁ (LinearMap.ext fun v => by rw [h v, one_apply_eq_self])
   set u := v - σ₁ v with hu
   have hu0 : u ≠ 0 := sub_ne_zero.mpr (Ne.symm hv)
   have hσu : σ₁ u = -u := by rw [hu, map_sub, e11, neg_sub]
@@ -250,8 +250,8 @@ theorem three_le_finrank_eigenspace (h2 : (2 : K) ≠ 0) {σ₁ σ₂ τ β₁ �
     intro β hb1 hb2 s t v hv
     rw [mem] at hv ⊢
     refine ⟨?_, ?_⟩
-    · rw [app _ _ _ hb1.symm, Module.End.mul_apply, hv.1, map_smul]
-    · rw [app _ _ _ hb2.symm, Module.End.mul_apply, hv.2, map_smul]
+    · rw [app _ _ _ hb1.symm, mul_apply_eq_comp, hv.1, map_smul]
+    · rw [app _ _ _ hb2.symm, mul_apply_eq_comp, hv.2, map_smul]
   have hfix : ∀ W : Submodule K V, Module.finrank K W = 1 → (∀ v ∈ W, β₁ v ∈ W) →
       (∀ v ∈ W, β₂ v ∈ W) → ∀ v ∈ W, ζ v = v := by
     intro W hW hb1 hb2 v hv
@@ -403,7 +403,7 @@ theorem exists_involution_three_le_pRank_of_class_two {p : ℕ} [hp : Fact p.Pri
     change E (q (ρ g)) _ = _
     rw [hE, hq]
   have hinv : ∀ g (v : Additive (P ⧸ frattini P)), ρV g⁻¹ (ρV g v) = v := fun g v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinj : ∀ g, Function.Injective (ρV g) := fun g x y h => by
     rw [← hinv g x, h, hinv g y]
   have hdim : Module.finrank (ZMod p) (Additive (P ⧸ frattini P)) ≤ 4 := by
@@ -431,7 +431,7 @@ theorem exists_involution_three_le_pRank_of_class_two {p : ℕ} [hp : Fact p.Pri
     intro x
     have h := congrArg (fun f : Module.End (ZMod p) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h1
-    simp only [hρV, Module.End.one_apply] at h
+    simp only [hρV, one_apply_eq_self] at h
     exact congrArg Additive.toMul h
   have h3 := three_le_finrank_eigenspace (σ₁ := ρV d₁) (σ₂ := ρV d₂) (τ := ρV w₃)
     (β₁ := ρV b₁) (β₂ := ρV b₂) (ζ := ρV zz) (two_ne_zero_zmod hp' hp2)

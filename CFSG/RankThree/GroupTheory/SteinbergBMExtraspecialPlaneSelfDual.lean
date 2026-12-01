@@ -183,14 +183,14 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
   have hzinv : ∀ i, ∀ w ∈ M i, ρ z w ∈ M i := fun i w hw => by
     rw [hMdef, mem_cosetFixed] at hw ⊢
     refine ⟨mapsTo_centralImage (Commute.refl (ρ z)) w hw.1, ?_⟩
-    rw [← Module.End.mul_apply, ← map_mul, (hzc (x * z ^ (i : ℕ))).eq, map_mul,
-      Module.End.mul_apply, hw.2]
+    rw [← mul_apply_eq_comp, ← map_mul, (hzc (x * z ^ (i : ℕ))).eq, map_mul,
+      mul_apply_eq_comp, hw.2]
   have hM : ∀ i, ∀ e ∈ E, ∀ m ∈ M i, ρ e m ∈ M i := by
     intro i e he m hm
     rw [hMdef, mem_cosetFixed] at hm ⊢
     refine ⟨mapsTo_centralImage ((hzc e).map ρ) m hm.1, ?_⟩
     have hxzE : x * z ^ (i : ℕ) ∈ E := mul_mem hxE (pow_mem hzE _)
-    rw [← Module.End.mul_apply, ← map_mul, ← hEcomm e he _ hxzE, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, ← hEcomm e he _ hxzE, map_mul, mul_apply_eq_comp,
       hm.2]
   have hMdim : ∀ i, finrank (ZMod 2) (M i) = p - 1 := by
     intro i
@@ -238,7 +238,7 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
     calc ρ x m = ρ (x * z ^ (i : ℕ) * z ^ (p - i)) m := by
           rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' i.2.le, hexp' z, mul_one]
       _ = ρ (z ^ (p - i)) (ρ (x * z ^ (i : ℕ)) m) := by
-          rw [← Module.End.mul_apply, ← map_mul, ((hzc (x * z ^ (i : ℕ))).pow_right (p - i)).eq]
+          rw [← mul_apply_eq_comp, ← map_mul, ((hzc (x * z ^ (i : ℕ))).pow_right (p - i)).eq]
       _ = ρ (z ^ (p - i)) m := by rw [h]
   have hzM : ∀ (j : Fin p) (n : ℕ), ¬ p ∣ n → ∀ w ∈ M j, ρ (z ^ n) w = w → w = 0 := by
     intro j n hn w hw hfix
@@ -247,10 +247,10 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
       intro t
       induction t with
       | zero => simp
-      | succ t ih => rw [pow_succ, map_mul, Module.End.mul_apply, hfix, ih]
+      | succ t ih => rw [pow_succ, map_mul, mul_apply_eq_comp, hfix, ih]
     have hzw : ρ z w = w := by rw [← hk]; exact hpow k
     have hwU : w ∈ centralFixed ρ z := by
-      rw [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hzw,
+      rw [centralFixed, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hzw,
         sub_self]
     have hmem : w ∈ centralFixed ρ z ⊓ centralImage ρ z := ⟨hwU, hWle j hw⟩
     rw [hUW.inf_eq_bot, Submodule.mem_bot] at hmem
@@ -282,9 +282,9 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
         have := j.2
         omega
       have e' : w = ρ (z ^ (i : ℕ)) (ρ (z ^ (p - (i : ℕ))) w) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← pow_add, Nat.add_sub_cancel' i.2.le, hexp' z,
-          map_one, Module.End.one_apply]
-      rw [e, map_mul, Module.End.mul_apply, ← h2, h1, ← e']
+        rw [← mul_apply_eq_comp, ← map_mul, ← pow_add, Nat.add_sub_cancel' i.2.le, hexp' z,
+          map_one, one_apply_eq_self]
+      rw [e, map_mul, mul_apply_eq_comp, ← h2, h1, ← e']
     have hnd : ¬ p ∣ p + i - j := by
       rintro ⟨c, hc⟩
       have hi := i.2
@@ -341,8 +341,8 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
         exact hu
       have h1 : ((u * (c - d) : centralImageAlgebra ρ z) :
           Module.End (ZMod 2) (centralImage ρ z)) w₀ = w₀ := by
-        rw [hu', Subalgebra.coe_one, Module.End.one_apply]
-      rw [Subalgebra.coe_mul, Module.End.mul_apply, h0, map_zero] at h1
+        rw [hu', Subalgebra.coe_one, one_apply_eq_self]
+      rw [Subalgebra.coe_mul, mul_apply_eq_comp, h0, map_zero] at h1
       have h2 := congrArg Subtype.val h1
       exact h2.symm
     have : Module.Finite (ZMod 2) (centralImageAlgebra ρ z) := Module.Finite.of_finite
@@ -364,7 +364,7 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
       have hAe : Commute Ae (centralImageOp ρ z) := by
         refine LinearMap.ext fun w => Subtype.ext ?_
         change ρ e (ρ z w) = ρ z (ρ e w)
-        rw [← Module.End.mul_apply, ← map_mul, (hzc e).eq, map_mul, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, (hzc e).eq, map_mul, mul_apply_eq_comp]
       have hcomm := (commute_of_mem_centralImageAlgebra hAe α.2).eq
       have hAew₀ : Ae w₀ = (κ : Module.End (ZMod 2) (centralImage ρ z)) w₀ := by
         have hLκ : L κ = ⟨ρ e m₀, hM i e he m₀ hm₀⟩ := L.apply_symm_apply _
@@ -373,7 +373,7 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
         exact h.symm
       have hW : (Ae * (α : Module.End (ZMod 2) (centralImage ρ z))) w₀ =
           ((α * κ : centralImageAlgebra ρ z) : Module.End (ZMod 2) (centralImage ρ z)) w₀ := by
-        rw [hcomm, Module.End.mul_apply, hAew₀, Subalgebra.coe_mul, Module.End.mul_apply]
+        rw [hcomm, mul_apply_eq_comp, hAew₀, Subalgebra.coe_mul, mul_apply_eq_comp]
       have h := congrArg Subtype.val hW
       exact h
     have hact : ∀ (e : Q) (he : e ∈ E) (a : M i),
@@ -392,11 +392,11 @@ theorem extraspecial_cyclotomic_minimal_module_abelian_plane_self_dual {p : ℕ}
       have hpowe : ∀ n : ℕ, ρ (e ^ n) m₀ = ((Λ (κ ^ n) : M i) : V) := by
         intro n
         induction n with
-        | zero => rw [pow_zero, pow_zero, map_one, Module.End.one_apply, hΛone]
+        | zero => rw [pow_zero, pow_zero, map_one, one_apply_eq_self, hΛone]
         | succ n ih =>
-          rw [pow_succ', map_mul, Module.End.mul_apply, ih, hkey e he, pow_succ, ← hκ]
+          rw [pow_succ', map_mul, mul_apply_eq_comp, ih, hkey e he, pow_succ, ← hκ]
       have h1 := hpowe p
-      rw [hexp' e, map_one, Module.End.one_apply, ← hΛone] at h1
+      rw [hexp' e, map_one, one_apply_eq_self, ← hΛone] at h1
       exact hΛinj (Subtype.ext h1.symm)
     have hκq : ∀ (e : Q) (he : e ∈ E),
         (L.symm ⟨ρ e m₀, hM i e he m₀ hm₀⟩) ^ (2 ^ ((p - 1) / 2) + 1) = 1 := by

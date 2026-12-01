@@ -120,7 +120,7 @@ theorem sq_eq_one_of_fixes (h : UnitaryFieldData 2 3 K) {W : Submodule K (HypInd
   have hN2 : N ^ 2 = 0 := by
     apply LinearMap.ext
     intro v
-    rw [pow_two, Module.End.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     simp only [LinearMap.zero_apply]
     exact hN_fix _ (hN_perp v)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

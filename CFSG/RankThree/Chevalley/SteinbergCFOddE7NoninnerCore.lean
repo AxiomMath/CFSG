@@ -146,19 +146,19 @@ theorem mem_inner_of_pow_mul_eq_one {C : Type*} [Group C] [Finite C]
   have hQcard : Nat.card (D ⧸ I.subgroupOf D) ≤ 2 := by
     rw [← Subgroup.index_eq_card]
     exact Nat.le_of_dvd two_pos hidx
-  have hγD : γ * d * γ⁻¹ ∈ D := Subgroup.Normal.conj_mem ‹D.Normal› d hd γ
+  have hγD : γ * d * γ⁻¹ ∈ D := ‹D.Normal›.conj_mem d hd γ
   have hqeq : q ⟨d, hd⟩ = q ⟨γ * d * γ⁻¹, hγD⟩ := by
     by_cases hdI : d ∈ I
     · have h1 : q ⟨d, hd⟩ = 1 := (QuotientGroup.eq_one_iff _).2 hdI
       have h2 : q ⟨γ * d * γ⁻¹, hγD⟩ = 1 :=
-        (QuotientGroup.eq_one_iff _).2 (Subgroup.Normal.conj_mem inferInstance d hdI γ)
+        (QuotientGroup.eq_one_iff _).2 ((inferInstance : I.Normal).conj_mem d hdI γ)
       rw [h1, h2]
     · refine eq_of_ne_one_of_card_le_two hQcard ?_ ?_
       · exact fun h => hdI ((QuotientGroup.eq_one_iff (N := I.subgroupOf D) (⟨d, hd⟩ : D)).1 h)
       · intro h
         have h1 : γ * d * γ⁻¹ ∈ I :=
           (QuotientGroup.eq_one_iff (N := I.subgroupOf D) (⟨γ * d * γ⁻¹, hγD⟩ : D)).1 h
-        have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 γ⁻¹
+        have h2 := (inferInstance : I.Normal).conj_mem _ h1 γ⁻¹
         rw [show γ⁻¹ * (γ * d * γ⁻¹) * γ⁻¹⁻¹ = d by group] at h2
         exact hdI h2
   set o := QuotientGroup.mk' I with ho
@@ -166,7 +166,7 @@ theorem mem_inner_of_pow_mul_eq_one {C : Type*} [Group C] [Finite C]
     have h1 : d⁻¹ * (γ * d * γ⁻¹) ∈ I := by
       have := (QuotientGroup.eq (s := I.subgroupOf D)).1 hqeq
       exact this
-    have h2 := Subgroup.Normal.conj_mem inferInstance _ h1 γ⁻¹
+    have h2 := (inferInstance : I.Normal).conj_mem _ h1 γ⁻¹
     rw [Commute, SemiconjBy, ← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq]
     convert h2 using 1

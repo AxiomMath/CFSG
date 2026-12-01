@@ -113,7 +113,7 @@ private lemma e0e0_phi_range_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
       calc ((a : G) * (lam * (a : G) * lam⁻¹)) * lam
           = (lam * ((a : G) * (lam * (a : G) * lam⁻¹)) * lam⁻¹) * lam := by rw [hfix]
         _ = lam * ((a : G) * (lam * (a : G) * lam⁻¹)) := by group
-    simpa [e0e0_phi_coe h a] using hcomm_goal
+    simpa [e0e0_phi_coe h a, Commute, SemiconjBy] using hcomm_goal
 
 theorem q13e_Ap_onto (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ∀ c ∈ (q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G)), ∃ a ∈ q13A t tau x₁ x₂ rho,

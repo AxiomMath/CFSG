@@ -108,6 +108,7 @@ theorem ruOutRowModel {D : Subgroup (Equiv.Perm (Fin 4060))}
             D_fuse := twoCentralFused_of_sylow hSD' hS64 (ζ := z) ?_ }⟩
   · intro y
     simp only [tmE, Subgroup.mem_inf, mem_centralizer_singleton_iff]
+    exact ⟨fun h => ⟨h.1, h.2.eq⟩, fun h => ⟨h.1, h.2⟩⟩
   · show Nat.card ↥(Subgroup.closure {A, B}) = Nat.card D
     rw [hcl]
   · exact fun x _ => not_conj_of_fixed hfpf hzfix x

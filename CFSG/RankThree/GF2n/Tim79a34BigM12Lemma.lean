@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Open.LocalVocabulary
+public import CFSG.Sporadic.Mathieu.M12
 
 public section
 
@@ -203,8 +204,14 @@ theorem card_mul_card_le_card_mulAut [Finite Mb] {L B R : Subgroup Mb} [L.Normal
 
 end Counting
 
+/-- The permutation group `M₁₂` is simple.  This is recorded as a global instance (with a name
+unique to this file) rather than as a local instance assumption, so that `false_of_m12_data` and its
+use sites can rely on it without assuming a concrete instance. -/
+instance Tim79a34BigM12Lemma_isSimpleGroupM12 : IsSimpleGroup ↥NativeSporadic.M12 :=
+  CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
+
 theorem false_of_m12_data {Mb : Type} [Group Mb] [Finite Mb] (L R B : Subgroup Mb) [L.Normal]
-    (e : L ≃* ↥NativeSporadic.M12) [IsSimpleGroup ↥NativeSporadic.M12]
+    (e : L ≃* ↥NativeSporadic.M12)
     (hM12 : Nat.card ↥NativeSporadic.M12 = 95040)
     (hF1 : ∀ R' : Subgroup ↥NativeSporadic.M12, Nat.card R' = 60 → commutator R' = ⊤ →
       Nat.card (Subgroup.centralizer (R' : Set ↥NativeSporadic.M12)) ≤ 2)

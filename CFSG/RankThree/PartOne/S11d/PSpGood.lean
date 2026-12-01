@@ -121,15 +121,15 @@ theorem sp_commute_of_centralizes [Finite K] [CharP K 2] {a g g' : StatedSp r K}
   obtain ⟨l, hl⟩ := scalar_on_fix_of_centralizes hgD
   apply spEnd_injective
   refine LinearMap.ext fun v => ?_
-  rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   obtain ⟨v₁, hv₁, w, hw, rfl⟩ := exists_fix_add_range hodd hÂp v
   have hv₁' : spEnd g' v₁ ∈ LinearMap.ker (spEnd a - 1) := by
     rw [LinearMap.mem_ker]
     have := congrArg (fun f : Module.End K _ => f v₁) hga'
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have h0 : (spEnd a - 1) v₁ = 0 := LinearMap.mem_ker.mp hv₁
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, ← this, h0]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, ← this, h0]
   rw [map_add, map_add, map_add, map_add, hl _ hv₁', hl _ hv₁, map_smul]
   congr 1
   exact commute_on_range hcyc hga hga' w hw
@@ -155,7 +155,7 @@ theorem spTransvection_sq (u : Fin r ⊕ Fin r → K) :
     spTransvection u (1 : K) ^ 2 = 1 := by
   apply spEnd_injective
   refine LinearMap.ext fun y => ?_
-  rw [pow_two, spEnd_mul, Module.End.mul_apply, spEnd_one, Module.End.one_apply,
+  rw [pow_two, spEnd_mul, mul_apply_eq_comp, spEnd_one, one_apply_eq_self,
     spEnd_spTransvection, spEnd_spTransvection]
   have h0 : spForm r K u u = 0 := spForm_isAlt u
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, h0,
@@ -168,7 +168,7 @@ theorem spTransvection_ne_one {v v' : Fin r ⊕ Fin r → K} (hB : spForm r K v 
   intro h
   have hv : v ≠ 0 := fun h0 => hB (by rw [h0, map_zero, LinearMap.zero_apply])
   have h1 := congrArg (fun g : StatedSp r K => spEnd g v') h
-  simp only [spEnd_one, Module.End.one_apply, spEnd_spTransvection] at h1
+  simp only [spEnd_one, one_apply_eq_self, spEnd_spTransvection] at h1
   have h2 : (1 * spForm r K v' v) • v = 0 := by
     have := h1
     rw [add_eq_left] at this
@@ -182,7 +182,7 @@ theorem spTransvection_noncomm {v v' : Fin r ⊕ Fin r → K} (hB : spForm r K v
   intro h
   have hv' : v' ≠ 0 := fun h0 => hB (by rw [h0, map_zero])
   have h1 := congrArg (fun g : StatedSp r K => spEnd g v') h
-  simp only [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection] at h1
+  simp only [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection] at h1
   have h0 : spForm r K v' v' = 0 := spForm_isAlt v'
   simp only [h0, mul_zero, zero_smul, add_zero, map_add, map_smul, LinearMap.add_apply,
     LinearMap.smul_apply, smul_eq_mul, one_mul] at h1

@@ -13,6 +13,15 @@ open TauCeti
 
 private theorem presentation_eq : SporadicName.Ru.presentation = Sporadic.ruPresentation := rfl
 
+/-- The group presented by the ATLAS presentation of `Ru` is simple: it is isomorphic to the
+native group `Blueprint.NativeSporadic.Ru`, whose simplicity is `CFSG.Sporadic.Ru.isSimpleGroup_Ru`.
+This is a global instance (rather than a local hypothesis of `nonempty_mulEquiv_carrier_Ru`)
+because the type has no free variables, and it is named explicitly so that the name is unique to
+this file. -/
+instance ruGroupIsSimple : IsSimpleGroup SporadicName.Ru.Group :=
+  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Ru.isSimpleGroup_Ru
+    CFSG.Sporadic.Bridge.Ru.nonempty_mulEquiv.some.symm
+
 private theorem seedEquiv_aux
     (P : GroupPresentation) (hP : P = Sporadic.ruPresentation)
     [IsSimpleGroup P.Group] : Nonempty (P.Group ≃* Blueprint.NativeSporadic.Carrier .Ru) := by
@@ -24,8 +33,7 @@ private theorem seedEquiv_aux
     CFSG.Sporadic.Bridge.Ru.bridge_facts.1)).trans
     CFSG.Sporadic.Bridge.Ru.nativeEquiv.symm⟩
 
-theorem nonempty_mulEquiv_carrier_Ru
-    [IsSimpleGroup SporadicName.Ru.Group] :
+theorem nonempty_mulEquiv_carrier_Ru :
     Nonempty (SporadicName.Ru.Group ≃* Blueprint.NativeSporadic.Carrier .Ru) :=
   seedEquiv_aux SporadicName.Ru.presentation presentation_eq
 

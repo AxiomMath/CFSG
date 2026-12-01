@@ -93,7 +93,9 @@ theorem lFiveThompsonFieldQuotInput_holds :
   have hQS : Q ≤ S := map_mono (fun x hx => mem_subgroupOf.2 (hQ₀S₀ (mem_subgroupOf.1 hx)))
   have hQs : Q ≤ centralizer ({s} : Set (seitzBar W₁)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show ν x * s = s * ν x
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact (mem_centralizer_iff.1 htC) x (hQ₀L (mem_subgroupOf.1 hx))

@@ -63,7 +63,7 @@ theorem fixed_le_seventeen
     rw [← map_pow,hg7,map_one]
     rfl
   have hmL := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 11) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by rw [pow_one]; exact ha)
   change Fintype.card F % 11 = Fintype.card (Function.fixedPoints (rho g)) % 11 at hmL
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmL
   let b : Function.End X := g.val.val.toFun
@@ -73,7 +73,7 @@ theorem fixed_le_seventeen
     rw [hg7]
     rfl
   have hmG := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 11) (n := 1)
-    (by simpa only [pow_one] using hb7)
+    (by rw [pow_one]; exact hb7)
   change Fintype.card X % 11 = Fintype.card (Function.fixedPoints g.val.val) % 11 at hmG
   rw [hcard,← Nat.card_eq_fintype_card] at hmG
   change Nat.card (Function.fixedPoints g.val.val) ≤ 17

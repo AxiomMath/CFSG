@@ -84,7 +84,7 @@ theorem le_K_of_normal (R : Subgroup D.X) (hRn : R.Normal) (hR2 : IsPGroup 2 R) 
     have h1 := hv _ hr'
     calc D.ρN r (D.ρN x v) = D.ρN x (D.ρN (x⁻¹ * r * x) v) := by
           rw [map_mul, map_mul, map_inv]
-          simp [LinearEquiv.mul_apply]
+          simp [mul_apply_eq_comp]
       _ = D.ρN x v := by rw [h1]
   intro r hr
   refine D.mem_K.mpr (LinearEquiv.ext fun v => ?_)

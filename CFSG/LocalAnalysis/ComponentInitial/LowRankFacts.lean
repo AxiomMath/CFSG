@@ -78,7 +78,7 @@ theorem perfect_even_sylow_noncyclic {G : Type*} [Group G] [Finite G] [Group.IsP
   set ε : G →* ℤˣ := Equiv.Perm.sign.comp (MulAction.toPermHom G G)
   have hker : ε.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := G)]
-    exact Abelianization.commutator_subset_ker ε
+    exact Group.Abelianization.commutator_le_ker ε
   rw [hker, index_top] at hidx
   exact absurd hidx (by norm_num)
 

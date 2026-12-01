@@ -71,7 +71,7 @@ theorem eq_of_mul_inv_mem_central {β : MulAut Z} {J : Subgroup Z} (hJp : Group.
             = β j * (β k * (k : Z)⁻¹ * (j : Z)⁻¹) := by rw [map_mul]; group
           _ = β j * ((j : Z)⁻¹ * (β k * (k : Z)⁻¹)) := by rw [hc]
           _ = β j * (j : Z)⁻¹ * (β k * (k : Z)⁻¹) := by group }
-  have hker : _root_.commutator J ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hker : _root_.commutator J ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   rw [hJp.commutator_eq_top] at hker
   intro j hj
   have h1 : ψ ⟨j, hj⟩ = 1 := hker (Subgroup.mem_top _)

@@ -179,7 +179,7 @@ theorem two_le_sParam (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
       unfold E3.mQuot
       rw [Subgroup.relIndex_bot_left]
       show padicValNat 2 (Nat.card ↥(fsuUL T L I)) = 4
-      rw [hc16, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+      rw [hc16, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [h4] at h1
     exact lt_of_lt_of_le (by norm_num) h1
   have hm : 1 < E3.mParam (autI hV ⊤) := by
@@ -205,7 +205,7 @@ theorem two_le_sParam (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
           hk ▸ Subgroup.index_dvd_card _
         obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
         unfold rkIdx at hlt
-        rw [hj, padicValNat.prime_pow] at hlt
+        rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hlt
         rw [hj]
         interval_cases j <;> norm_num
       have hgC := mem_centralizer_V h37 h38 hI16 h1029 h h3 hV1 hidx
@@ -218,7 +218,7 @@ theorem two_le_sParam (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
       have hrk : rk (IntMod (fsuVM T L I) hV) = k := by
         unfold rk
         show padicValNat 2 (Nat.card ↥(fsuVM T L I)) = k
-        rw [hk, padicValNat.prime_pow]
+        rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       rw [hrk]
       by_contra hk1
       push Not at hk1

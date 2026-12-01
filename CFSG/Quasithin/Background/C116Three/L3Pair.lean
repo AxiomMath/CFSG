@@ -41,7 +41,7 @@ private theorem fix_of_isPerfect {L : Subgroup (MulAut V)} (hperf : Group.IsPerf
   have hker : ∀ b : ↥L, f b = 1 := by
     intro b
     have : b ∈ commutator ↥L := by rw [hperf.commutator_eq_top]; trivial
-    exact MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker f this)
+    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f this)
   intro b hb
   have := hker ⟨b, hb⟩
   exact mul_inv_eq_one.1 this

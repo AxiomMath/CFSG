@@ -42,7 +42,7 @@ theorem quotient_quadratic {field vector actors : Type*} [Field field]
   obtain ⟨original, rfl⟩ := subspace.mkQ_surjective element
   have original_zero := congrArg (fun operator : Module.End field vector => operator original) square_zero
   have mapped_zero := congrArg subspace.mkQ original_zero
-  simpa only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simpa only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     quotient_apply_mk, ← map_sub, LinearMap.zero_apply, map_zero] using mapped_zero
 
 theorem square_zero_of_subspace_quotient_identity {field vector actors : Type*} [Field field]

@@ -227,7 +227,7 @@ omit [Algebra (ZMod 3) L] [CharP L 3] in
 theorem reeMap_sl2Upper (f : L →+* L) (c : L) :
     Matrix.SpecialLinearGroup.map f (sl2Upper c) = sl2Upper (f c) := by
   ext a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases a <;> fin_cases b <;> simp [sl2Upper]
 
 omit [Algebra (ZMod 3) L] [CharP L 3] in
@@ -235,7 +235,7 @@ theorem reeMap_sl2Lower (f : L →+* L) (c : L) :
     Matrix.SpecialLinearGroup.map f (CFSG.LocalAnalysis.ComponentInitial.sl2Lower L c) =
       CFSG.LocalAnalysis.ComponentInitial.sl2Lower L (f c) := by
   ext a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases a <;> fin_cases b <;> simp [CFSG.LocalAnalysis.ComponentInitial.sl2Lower]
 
 theorem specialIsogeny_phia (A : SL(2, L)) :
@@ -285,7 +285,7 @@ omit [Algebra (ZMod 3) L] in
 theorem map_frobenius_sl2Weyl :
     Matrix.SpecialLinearGroup.map (frobenius L 3) (sl2Weyl L) = sl2Weyl L := by
   ext a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases a <;> fin_cases b <;> simp [sl2Weyl, frobenius_def]
   norm_num
 

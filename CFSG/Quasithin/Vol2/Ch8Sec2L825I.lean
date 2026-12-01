@@ -100,7 +100,7 @@ theorem false_of_code_two_82 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G}
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     rw [hfix, ← mQuot_eq_rkIdx_comap hV (U := ch82ZI V h) inf_le_left]
     unfold mQuot
-    rw [hZs, padicValNat.prime_pow]
+    rw [hZs, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact h167 s hs (autI hV (ch82A V h)) (Subgroup.zpowers (convI hV ⟨x, hXN hxX⟩))
     (autI_mono hV le_top)
     (Subgroup.zpowers_le.mpr (convI_mem_autI hV (Subgroup.mem_top x) (hXN hxX)))

@@ -127,10 +127,10 @@ theorem J0_le_CJs : CJ z s1 ≤ CJ z (s1 * s2⁻¹) := by
   intro a ha
   have ha2 : a ∈ CJ z s2 := hy.heq ▸ ha
   refine mem_CJ.mpr ⟨?_, (CJ_le_J _) ha⟩
-  have h1 : s1 * a = a * s1 := by
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp (mem_CJ.mp ha).1).symm
-  have h2 : s2 * a = a * s2 := by
-    simpa using (Subgroup.mem_centralizer_singleton_iff.mp (mem_CJ.mp ha2).1).symm
+  have h1 : s1 * a = a * s1 :=
+    (Subgroup.mem_centralizer_singleton_iff.mp (mem_CJ.mp ha).1).symm.eq
+  have h2 : s2 * a = a * s2 :=
+    (Subgroup.mem_centralizer_singleton_iff.mp (mem_CJ.mp ha2).1).symm.eq
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h2' : s2⁻¹ * a = a * s2⁻¹ := by
     calc s2⁻¹ * a = s2⁻¹ * (a * s2) * s2⁻¹ := by group

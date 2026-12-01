@@ -658,7 +658,7 @@ private lemma cartanD_reflection_last {ℓ : ℕ} (hp : p ≠ 2) (hℓ : 4 ≤ �
   apply LinearEquiv.ext
   intro z
   have hz := congrArg (fun (f : U →ₗ[ZMod p] U) => f z) hpre
-  simpa only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.mul_apply,
+  simpa only [LinearMap.coe_comp, Function.comp_apply, mul_apply_eq_comp,
     Module.reflection_apply, Module.preReflection_apply, LinearMap.sub_apply] using hz.symm
 
 private lemma monomial_cartanD_of_B (hp : p ≠ 2) {ℓ : ℕ} {u : Fin ℓ → U}
@@ -677,7 +677,7 @@ private lemma monomial_cartanD_of_B (hp : p ≠ 2) {ℓ : ℕ} {u : Fin ℓ → 
   intro i k
   by_cases hi : i = last
   · rw [hi]
-    rw [← hconj, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [← hconj, mul_apply_eq_comp, mul_apply_eq_comp]
     obtain ⟨j1, c1, hc1⟩ := hb last k
     obtain ⟨j2, c2, hc2⟩ := hb sndlast j1
     obtain ⟨j3, c3, hc3⟩ := hb last j2

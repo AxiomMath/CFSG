@@ -97,7 +97,7 @@ private lemma w172_zpow_comm {U : Submodule (ZMod 2) W} {g z : LGL 2 W} {p : ℕ
       have hn := hnat n ((z ^ (-(n : ℤ))) u) hu'
       rw [← zpow_natCast] at hn
       have h2 : (z ^ (n : ℤ)) ((z ^ (-(n : ℤ))) u) = u := by
-        rw [← LinearEquiv.mul_apply]
+        rw [← mul_apply_eq_comp]
         have : (z ^ (n : ℤ)) * (z ^ (-(n : ℤ))) = 1 := by
           rw [← zpow_add, add_neg_cancel, zpow_zero]
         rw [this]; rfl
@@ -106,7 +106,7 @@ private lemma w172_zpow_comm {U : Submodule (ZMod 2) W} {g z : LGL 2 W} {p : ℕ
     have h3 := congrArg (fun w => (z ^ (-(n : ℤ))) w) h1
     have h4 : (z ^ (-(n : ℤ))) ((z ^ (n : ℤ)) (g ((z ^ (-(n : ℤ))) u))) =
         g ((z ^ (-(n : ℤ))) u) := by
-      rw [← LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp]
       have : (z ^ (-(n : ℤ))) * (z ^ (n : ℤ)) = 1 := by
         rw [← zpow_add, neg_add_cancel, zpow_zero]
       rw [this]; rfl
@@ -182,16 +182,16 @@ private lemma w172_eig_T_maps {U : Submodule (ZMod 2) W} {y z : LGL 2 W} {p : �
       calc y (y w) = y ((z ^ i) w) := by rw [hwy]
         _ = (z ^ i) (y w) := hcomm_i.symm
         _ = (z ^ i) ((z ^ i) w) := by rw [hwy]
-        _ = (z ^ (i + i)) w := by rw [← LinearEquiv.mul_apply, ← zpow_add]
+        _ = (z ^ (i + i)) w := by rw [← mul_apply_eq_comp, ← zpow_add]
     have hR : y ((z ^ j) w) = (z ^ (i + j)) w := by
       calc y ((z ^ j) w) = (z ^ j) (y w) := hcomm_j.symm
         _ = (z ^ j) ((z ^ i) w) := by rw [hwy]
-        _ = (z ^ (j + i)) w := by rw [← LinearEquiv.mul_apply, ← zpow_add]
+        _ = (z ^ (j + i)) w := by rw [← mul_apply_eq_comp, ← zpow_add]
         _ = (z ^ (i + j)) w := by congr 1; ring
     have hL2 : (z ^ i) (y w) = (z ^ (i + i)) w := by
-      rw [hwy, ← LinearEquiv.mul_apply, ← zpow_add]
+      rw [hwy, ← mul_apply_eq_comp, ← zpow_add]
     have hR2 : (z ^ i) ((z ^ j) w) = (z ^ (i + j)) w := by
-      rw [← LinearEquiv.mul_apply, ← zpow_add]
+      rw [← mul_apply_eq_comp, ← zpow_add]
     rw [hL, hR, hL2, hR2]
 
 omit [Finite W] in
@@ -207,9 +207,9 @@ private lemma w172_eig_x_maps {U : Submodule (ZMod 2) W} {x y z : LGL 2 W} {p : 
   have h1 : (z ^ m) (x u) = (z ^ i) (y (x u)) := by
     rw [hcomm, ← hxy u huU, huy]
   have h2 : (z ^ (-i)) ((z ^ m) (x u)) = y (x u) := by
-    rw [h1, ← LinearEquiv.mul_apply, ← zpow_add, neg_add_cancel, zpow_zero]
+    rw [h1, ← mul_apply_eq_comp, ← zpow_add, neg_add_cancel, zpow_zero]
     rfl
-  rw [← h2, ← LinearEquiv.mul_apply, ← zpow_add]
+  rw [← h2, ← mul_apply_eq_comp, ← zpow_add]
   congr 1
   ring
 
@@ -229,7 +229,7 @@ private lemma w172_eig_inv_x_maps {U : Submodule (ZMod 2) W} {x y z : LGL 2 W} {
   have h2 : x ((z ^ m) (x⁻¹ v)) = (z ^ m) v := by
     rw [← w172_zpow_comm hp hz hUz hzx m (x⁻¹ v) (hxinv v hvU)]
     exact congrArg (fun w => (z ^ m) w) (x.apply_symm_apply v)
-  rw [h1, h2, hvy, ← LinearEquiv.mul_apply, ← zpow_add]
+  rw [h1, h2, hvy, ← mul_apply_eq_comp, ← zpow_add]
   congr 1
   ring
 
@@ -341,7 +341,7 @@ private lemma w172_eig_indep {U : Submodule (ZMod 2) W} {y z : LGL 2 W} {p : ℕ
         exact hjne (Fin.ext (by omega))
       have heq : (z ^ ((j : ℤ) - (j0 : ℤ))) (v j) = v j := by
         have h2 := congrArg (fun w => (z ^ (-(j0 : ℤ))) w) hjj
-        rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← zpow_add, ← zpow_add] at h2
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← zpow_add, ← zpow_add] at h2
         rw [show -(j0 : ℤ) + (j : ℤ) = (j : ℤ) - (j0 : ℤ) by ring,
           show -(j0 : ℤ) + (j0 : ℤ) = 0 by ring, zpow_zero] at h2
         simpa using h2
@@ -543,7 +543,7 @@ private lemma w172_heis_pair {p : ℕ} (_hp : p.Prime) {Y : Subgroup (LGL 2 W)}
     have hyxu : y (x u) ∈ U := hUY y hyY (x u) (hUY x hxY u hu)
     have h := hi_rel (y (x u)) hyxu
     have hL : (x * y * x⁻¹ * y⁻¹) (y (x u)) = x (y u) := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [hL] at h
     exact h
   refine ⟨x, hxY, i, ?_, hxy_i, u0, hu0U, hu0ne⟩
@@ -793,7 +793,7 @@ private lemma w172_coe_pow_apply (A : LGL 2 W) (n : ℕ) (u : W) :
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, ih]
     rfl
 
 omit [Finite W] in
@@ -874,7 +874,7 @@ private lemma w172NormOf_fixed {U : Submodule (ZMod 2) W} {A : LGL 2 W} {p : ℕ
     exact mul_geom_sum (A : W →ₗ[ZMod 2] W) p
   have h0 : (A : W →ₗ[ZMod 2] W) (w172NormOf A p u) - w172NormOf A p u = 0 := by
     have h1 := congrArg (fun f : W →ₗ[ZMod 2] W => f u) hgeom
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at h1
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at h1
     rw [w172_coe_pow_apply A p u, hAp u hu, sub_self] at h1
     exact h1
   exact sub_eq_zero.mp h0
@@ -901,7 +901,13 @@ private lemma w172Norm_eig {U : Submodule (ZMod 2) W} {y z : LGL 2 W} {p : ℕ}
   have h3 := congrArg (fun w => (z ^ (m : ℤ) : LGL 2 W) w) hfixA'
   rw [w172_zpow_comm hp hz hUz hzy (m : ℤ) _
     (w172_zpow_mem hp hz hUz (-(m : ℤ)) _ hTU)] at h3
-  simpa [← LinearEquiv.mul_apply, ← zpow_add, add_neg_cancel, zpow_zero] using h3
+  have hzn : (z ^ (m : ℤ) : LGL 2 W) ((z ^ (-(m : ℤ)) : LGL 2 W)
+      (w172NormOf (y * z ^ (-(m : ℤ))) p u)) =
+      w172NormOf (y * z ^ (-(m : ℤ))) p u := by
+    rw [← mul_apply_eq_comp, ← zpow_add, add_neg_cancel, zpow_zero]
+    rfl
+  rw [hzn] at h3
+  exact h3
 
 omit [Finite W] in
 private lemma w172_zpow_pow_apply {U : Submodule (ZMod 2) W} {z : LGL 2 W} {p : ℕ}
@@ -953,7 +959,7 @@ private lemma w172_sum_norm {U : Submodule (ZMod 2) W} {y z : LGL 2 W} {p : ℕ}
           = (z ^ (k : ℤ) : LGL 2 W) ((z ^ (-(k : ℤ)) : LGL 2 W)
               (w172NormOf (z ^ (-(k : ℤ))) p u)) := by rw [hw]
         _ = ((z ^ (k : ℤ) : LGL 2 W) * (z ^ (-(k : ℤ)) : LGL 2 W))
-              (w172NormOf (z ^ (-(k : ℤ))) p u) := by rw [LinearEquiv.mul_apply]
+              (w172NormOf (z ^ (-(k : ℤ))) p u) := by rw [mul_apply_eq_comp]
         _ = w172NormOf (z ^ (-(k : ℤ))) p u := by
             rw [show (z ^ (k : ℤ) : LGL 2 W) * (z ^ (-(k : ℤ)) : LGL 2 W) = 1 by
               rw [← zpow_add, add_neg_cancel, zpow_zero]]
@@ -1197,7 +1203,7 @@ theorem w172_heis_dim {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y : Subgroup (LG
                 rw [he (h (g u)) (hUY h (hY1_le_Y hh) (g u) (hUY g (hY1_le_Y hgY1) u hu)), hze]
                 rfl
               have h2 : g (h u) = h (g u) := by
-                simpa [LinearEquiv.mul_apply, h.apply_symm_apply, g.apply_symm_apply] using h1
+                simpa [mul_apply_eq_comp, h.apply_symm_apply, g.apply_symm_apply] using h1
               exact h2.symm
             have hxS : x ∈ w172CenY Y U hUY g ⊓ Cx := by
               refine ⟨⟨hxY, fun u hu => ?_⟩, ⟨hxY, fun u hu => rfl⟩⟩

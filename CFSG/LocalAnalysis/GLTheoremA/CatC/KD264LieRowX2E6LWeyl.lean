@@ -76,7 +76,7 @@ theorem weylAct_simple (k : Fin 6) : weylAct (simple Tag.E6 k) = reflMat k :=
 
 theorem range_weylActGL : (weylActGL).range = W3 := by
   have h1 : (⊤ : Subgroup (WeylGroup Tag.E6)).map weylActGL = W3 := by
-    rw [← (coxeterSystem Tag.E6).subgroup_closure_range_simple, MonoidHom.map_closure]
+    rw [← (coxeterSystem Tag.E6).subgroupClosure_range_simple, MonoidHom.map_closure]
     unfold W3
     congr 1
     ext x

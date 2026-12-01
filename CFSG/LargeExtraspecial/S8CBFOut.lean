@@ -56,10 +56,10 @@ theorem mem_sup_centralizer_of_conjOuterCenterQuot_eq_one (U : Subgroup X) [U.No
 
 theorem exists_derivedSeries_le_sup_centralizer (U : Subgroup X) [U.Normal] (hU : ⁅U, U⁆ = U)
     (hS : Group.IsSolvable (Outer (↥U ⧸ center ↥U))) :
-    ∃ k, derivedSeries X k ≤ U ⊔ centralizer (U : Set X) := by
+    ∃ k, Subgroup.derivedSeries X k ≤ U ⊔ centralizer (U : Set X) := by
   obtain ⟨k, hk⟩ := hS.solvable
   refine ⟨k, fun x hx => mem_sup_centralizer_of_conjOuterCenterQuot_eq_one U hU ?_⟩
-  have h := map_derivedSeries_le_derivedSeries (conjOuterCenterQuot U) k ⟨x, hx, rfl⟩
+  have h := Subgroup.map_derivedSeries_le_derivedSeries (conjOuterCenterQuot U) k ⟨x, hx, rfl⟩
   rw [hk] at h
   exact h
 

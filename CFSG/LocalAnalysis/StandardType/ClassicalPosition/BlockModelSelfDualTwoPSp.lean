@@ -2079,7 +2079,7 @@ private lemma bmSTS_conj_mul {F : Type} [Field F] {A B : Type} [AddCommGroup A] 
       φ.symm.trans ((X * Y).trans φ) := by
   apply LinearEquiv.ext
   intro x
-  simp only [LinearEquiv.mul_apply, LinearEquiv.trans_apply,
+  simp only [mul_apply_eq_comp, LinearEquiv.trans_apply,
     LinearEquiv.symm_apply_apply]
 
 private lemma bmSTS_prodCongr_mul_refl {F : Type} [Field F] {M N : Type}
@@ -2089,7 +2089,7 @@ private lemma bmSTS_prodCongr_mul_refl {F : Type} [Field F] {M N : Type}
       (A * B).prodCongr (LinearEquiv.refl F N) := by
   apply LinearEquiv.ext
   rintro ⟨m, n⟩
-  simp only [LinearEquiv.mul_apply, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
+  simp only [mul_apply_eq_comp, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
 
 private theorem bmSTS_suAction_mul
     (m' f : ℕ) [Algebra (GaloisField 2 f) (GaloisField 2 (2 * max f 1))]
@@ -2200,7 +2200,7 @@ private theorem bmSTS_stdAction_mul
   apply LinearEquiv.ext
   intro x
   simp only [bmSTS_blockEmbeddingEV_PSU_stdAction, LinearEquiv.ofBijective_apply,
-    LinearEquiv.mul_apply, bmSTS_stdActionMap_mul, LinearMap.comp_apply]
+    mul_apply_eq_comp, bmSTS_stdActionMap_mul, LinearMap.comp_apply]
   rfl
 
 private theorem bmSTS_blockAction_mul
@@ -2242,8 +2242,8 @@ private theorem bmSTS_blockAction_mul
   apply LinearEquiv.ext
   intro x
   simp only [bmSTS_blockEmbeddingEV_PSU_blockAction, LinearEquiv.trans_apply,
-    LinearEquiv.mul_apply]
-  rw [bmSTS_stdAction_mul, LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
+  rw [bmSTS_stdAction_mul, mul_apply_eq_comp]
   simp
 
 private theorem bmSTS_blockExtendEquiv_mul
@@ -5721,7 +5721,7 @@ private theorem bmSTS_explicit_data_hKlC
     apply LinearEquiv.ext
     intro w
     apply Subtype.ext
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change (Submodule.subtype W) (φ (z * z') w) =
       (Submodule.subtype W) (φ z (φ z' w))
     rw [hφ (z * z') w, hmat_mul z z', hφ z (φ z' w), hφ z' w]
@@ -6443,7 +6443,7 @@ private theorem bmSTS_rootPair_longRoot
   obtain ⟨γ, hγ, hmax⟩ :=
     exists_maxHeight (D := Unitary.rootDatum (card_galoisField_two_mul 2 (max f 1) hf) m')
       (show 0 < m' / 2 by omega)
-  exact ⟨γ, 1, γ, hγ, hmax, by rfl⟩
+  exact ⟨γ, 1, γ, hγ, hmax, by rw [map_one, one_apply_eq_self]⟩
 
 private theorem bmSTS_rootGroup_fixedTransvection
     {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
@@ -7302,8 +7302,11 @@ private theorem bmSTS_fixed_eq_algebraMap
     apply hτne
     ext x
     exact congrFun (congrArg (fun e : K ≃ₐ[GaloisField 2 f] K => (e : K → K)) h) x
-  obtain ⟨c_F, hc_F⟩ := Algebra.IsQuadraticExtension.mem_range_algebraMap_of_apply_eq
-    (GaloisField 2 f) K hτ'ne (by change τ c = c; exact hc)
+  obtain ⟨c_F, hc_F⟩ : ∃ c_F : GaloisField 2 f, algebraMap (GaloisField 2 f) K c_F = c := by
+    refine (Algebra.IsQuadraticExtension.mem_range_algebraMap_iff_apply_eq_self
+      (GaloisField 2 f) K hτ'ne).mpr ?_
+    change τ c = c
+    exact hc
   exact ⟨c_F, hc_F⟩
 
 private theorem bmSTS_antidiagConj_mulVec_isotropic
@@ -12581,7 +12584,7 @@ theorem exists_linearBlockModel_selfDualTwo_PSp_at_two
         apply heWinj
         have h0 := congrArg (fun t : CFSG.Open.StatedSp n (GaloisField 2 1) =>
           natRep (CFSG.Open.StatedSp n (GaloisField 2 1)) t (eW w)) hgg
-        rw [map_mul, Module.End.mul_apply, hLact w, hLact (L w), map_one, Module.End.one_apply] at h0
+        rw [map_mul, mul_apply_eq_comp, hLact w, hLact (L w), map_one, one_apply_eq_self] at h0
         exact h0
       have hLiso (x y : W) : h (L x) (L y) = h x y :=
         bmSTS_blockAction_isometry n 1 S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h eW m heW heWinj hτ2 hτne hsymm hnd hrank hm hKrank htrace (α.symm g) x y

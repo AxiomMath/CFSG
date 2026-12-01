@@ -80,7 +80,7 @@ theorem coe_gT (t : extension δ) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   refine Matrix.ext fun i j => ?_
   fin_cases i <;> fin_cases j <;> simp [uE, lE, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals ring
+  ring
 
 @[expose] def mT (t : extension δ) : Matrix (Fin 4) (Fin 4) k :=
   !![t.re ^ 2 - δ * t.im ^ 2, 1, -2 * t.re, -2 * δ * t.im; 1, 0, 0, 0; t.re, 0, -1, 0;

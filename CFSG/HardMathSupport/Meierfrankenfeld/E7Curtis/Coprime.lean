@@ -208,7 +208,7 @@ theorem tensor_bound_coprime [Module.Finite k V]
     rw [hM]; push_cast [h4]; linarith
   have hModd : Odd M := by
     rw [hM]
-    exact (Int.odd_coe_nat _).2 (Nat.Even.sub_odd h4 (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one)
+    exact (Int.odd_natCast _).2 (Nat.Even.sub_odd h4 (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one)
   have hMcard : ((Nat.card Kˣ : ℕ) : ℤ) = M := by rw [Nat.card_units, hK]
   have hac : M ∣ a' * c - a := by
     have : a' * c - a = a * ((c : ℤ) * c' - 1) := by rw [ha', ha]; push_cast; ring

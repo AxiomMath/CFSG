@@ -105,11 +105,24 @@ theorem detSpinorNorm_orthIncl [Finite k] (hext : IsExtension k Q₀ Q)
       (isUnit_of_invertible (Q₀ u)).ne_zero
     let : Invertible (Q (vecIncl k u)) := invertibleOfNonzero hQu
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, orthIncl_reflectionOrthogonal,
-      detSpinorNorm_reflectionOrthogonal, detSpinorNorm_reflectionOrthogonal,
-      detSquareClassMap_apply]
+      detSpinorNorm_reflectionOrthogonal, detSpinorNorm_reflectionOrthogonal]
+    -- `orthogonalSpinorNorm` now takes values in the literal quotient `Kˣ ⧸ (Kˣ)²`,
+    -- so these two `detSpinorNorm_reflectionOrthogonal` values must be transported along the
+    -- canonical identification with `Multiplicative (SquareClassGroup K)` before rewriting.
+    have hL : (squareClassHom (unitOfInvertible (Q (vecIncl k u))) :
+        Multiplicative (SquareClassGroup K)) =
+        Multiplicative.ofAdd (squareClass (unitOfInvertible (Q (vecIncl k u)))) := by
+      rw [squareClass_def, squareClassHom_apply]
+      rfl
+    have hR : (squareClassHom (unitOfInvertible (Q₀ u)) :
+        Multiplicative (SquareClassGroup k)) =
+        Multiplicative.ofAdd (squareClass (unitOfInvertible (Q₀ u))) := by
+      rw [squareClass_def, squareClassHom_apply]
+      rfl
+    erw [hR, hL, detSquareClassMap_apply]
     refine Prod.ext (Units.ext (by simp)) ?_
     have hv : Q (vecIncl k u) = ((Q₀ u : k) : K) := hext u
-    simp only [squareClassHom_apply, toAdd_ofAdd, RingHom.squareClassMap_apply]
+    simp only [toAdd_ofAdd, RingHom.squareClassMap_apply]
     exact congrArg (Multiplicative.ofAdd ∘ squareClass) (Units.ext hv)
   exact DFunLike.congr_fun h g
 

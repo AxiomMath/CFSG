@@ -43,14 +43,14 @@ theorem rootOp_xyx {α : Rt} (hα : IsRoot .E7 α) :
     e7Data.rootOp K α * e7Data.rootOp K (-α) * e7Data.rootOp K α = e7Data.rootOp K α := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.mul_apply, rootOp_neg_rootOp hα, rootOp_Pσ_neg_one hα]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, rootOp_neg_rootOp hα, rootOp_Pσ_neg_one hα]
 
 set_option maxRecDepth 20000 in
 theorem rootOp_yxy {α : Rt} (hα : IsRoot .E7 α) :
     e7Data.rootOp K (-α) * e7Data.rootOp K α * e7Data.rootOp K (-α) = e7Data.rootOp K (-α) := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.mul_apply, rootOp_rootOp_neg hα, rootOp_neg_Pσ_one hα]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, rootOp_rootOp_neg hα, rootOp_neg_Pσ_one hα]
 
 @[expose] def hTor (K : Type) [Field K] (α : Rt) (c : K) : (Module.End K (V K))ˣ :=
   e7Data_valid.xu K α c * e7Data_valid.xu K (-α) c⁻¹ * e7Data_valid.xu K α c *
@@ -181,7 +181,7 @@ theorem support_inMtop {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : F
   have hA : ∀ ν, s ν ≠ 0 → ∀ α ∈ A2, pr ν α ≠ -1 := fun ν hν α hα =>
     pr_ne_neg_one_of_support (hA2 α hα) (hker α hα) hν
   have hsμ : ∀ ν, s ν = (tOp K S v) ν - v ν := fun ν => by
-    rw [← hsv, NOp_eq, LinearMap.sub_apply, Module.End.one_apply, Finsupp.sub_apply]
+    rw [← hsv, NOp_eq, LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply]
   have hμtop : ∃ β ∈ S, pr μ β = 1 := by
     by_contra hn
     simp only [not_exists, not_and] at hn

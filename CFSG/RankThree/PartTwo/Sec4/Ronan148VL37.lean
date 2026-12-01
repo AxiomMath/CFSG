@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.Kit
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJRank
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -231,7 +232,7 @@ theorem noNine_psl_three_seven :
   refine ⟨by rw [card_psl_three_seven]; norm_num, fun x hx => ?_⟩
   exact pow_three_of_pow_nine_psl sylow_S_card sylow_S_exp hx
 
-theorem noNine_projSL_three_seven [Fact (Nat.Prime 7)] :
+theorem noNine_projSL_three_seven :
     9 ∣ Nat.card (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) ∧
     ∀ x : CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1), x ^ 9 = 1 → x ^ 3 = 1 := by
   obtain ⟨h9, hpow⟩ := noNine_psl_three_seven
@@ -254,7 +255,7 @@ private lemma center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G] {a
       exact Subgroup.mem_top b
     exact Subgroup.mem_center_iff.mp hb a
 
-theorem center_projSL_three_seven_eq_bot [Fact (Nat.Prime 7)] :
+theorem center_projSL_three_seven_eq_bot :
     Subgroup.center (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) = ⊥ := by
   have hs : IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) :=
     (MulEquiv.isSimpleGroup_congr pslEquivProjSL).mp isSimpleGroup_psl_three_seven

@@ -251,7 +251,7 @@ theorem IsSimpleCover.false_of_rep [Finite G] [Finite T]
     have hcomm : ∀ g, ρ c' * ρ g = ρ g * ρ c' := fun g => by
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hc'c g)]
     have hinv1 : ∀ g, ∀ v ∈ fixSpace (ρ c'), ρ g v ∈ fixSpace (ρ c') := fun g =>
-      fixSpace_invariant fun v => by rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply]
+      fixSpace_invariant fun v => by rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
     let ρ1 := restrictRep ρ (fixSpace (ρ c')) hinv1
     have hz1' : ρ1 z = -1 := by
       apply LinearMap.ext
@@ -266,7 +266,7 @@ theorem IsSimpleCover.false_of_rep [Finite G] [Finite T]
         apply LinearMap.ext
         intro v
         have hv : v ∈ fixSpace (ρ c') := htop ▸ Submodule.mem_top
-        rw [mem_fixSpace.mp hv, Module.End.one_apply]
+        rw [mem_fixSpace.mp hv, one_apply_eq_self]
       have := Submodule.finrank_lt_finrank_of_lt (lt_top_iff_ne_top.mpr hne')
       rwa [finrank_top, h4] at this
     obtain ⟨r, hr⟩ := even_finrank_of_eq_neg_one hm1 ρ1 hz1'
@@ -347,7 +347,7 @@ theorem IsSimpleCover.false_of_rep [Finite G] [Finite T]
     apply LinearMap.ext
     intro v
     have hv : v ∈ fixSpace A := htop ▸ Submodule.mem_top
-    rw [mem_fixSpace.mp hv, Module.End.one_apply]
+    rw [mem_fixSpace.mp hv, one_apply_eq_self]
   have hlift : ∀ n ∈ Subgroup.normalizer (E : Set T), ∃ g : G,
       (∀ x ∈ P, g * x * g⁻¹ ∈ P) ∧ ∃ e ∈ E, π g = e * n := by
     intro n hn
@@ -671,11 +671,11 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
     rw [(show Commute tX zX from hcz t).mul_pow, htX1, hzX1, one_mul]
   have hinvol : ∀ x : X, orderOf x = 2 → ∀ w, φ x (φ x w) = w := by
     intro x hx w
-    rw [← Module.End.mul_apply, ← map_mul, ← sq, ← hx, pow_orderOf_eq_one, map_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← sq, ← hx, pow_orderOf_eq_one, map_one,
+      one_apply_eq_self]
   have hcommφ : ∀ w, φ tX (φ zX w) = φ zX (φ tX w) := by
     intro w
-    rw [← Module.End.mul_apply, ← map_mul, hcz t, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hcz t, map_mul, mul_apply_eq_comp]
   have h4 := finrank_four_group h2p (φ tX) (φ zX) (hinvol tX htX2) (hinvol zX hzX2) hcommφ ⊤
     (fun _ _ => Submodule.mem_top) (fun _ _ => Submodule.mem_top)
   have hdec := finrank_eq_fix_add_neg h2p (φ zX) (hinvol zX hzX2) ⊤
@@ -695,19 +695,19 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
     apply hφα
     apply LinearMap.ext
     intro v
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact mem_fixSpace.mp (hfix ▸ Submodule.mem_top)
   have hinvU : ∀ y : Y, ∀ v ∈ negSpace (φ zX), (φ.comp Y.subtype) y v ∈ negSpace (φ zX) := by
     intro y v hv
     rw [mem_negSpace] at hv ⊢
     change φ zX (φ (y : X) v) = -φ (y : X) v
-    rw [← Module.End.mul_apply, ← map_mul, ← hcz y, map_mul, Module.End.mul_apply, hv, map_neg]
+    rw [← mul_apply_eq_comp, ← map_mul, ← hcz y, map_mul, mul_apply_eq_comp, hv, map_neg]
   let ρ := restrictRep (φ.comp Y.subtype) (negSpace (φ zX)) hinvU
   have hρz : ρ z = -1 := by
     apply LinearMap.ext
     intro v
     apply Subtype.ext
-    rw [restrictRep_apply, LinearMap.neg_apply, Module.End.one_apply, Submodule.coe_neg]
+    rw [restrictRep_apply, LinearMap.neg_apply, one_apply_eq_self, Submodule.coe_neg]
     exact mem_negSpace.mp v.2
   have h3c : ∀ c : Y, πY c = 1 → (∃ k : ℕ, c ^ 3 ^ k = 1) → c ∈ Subgroup.center Y := by
     rintro c hc ⟨k, hk⟩

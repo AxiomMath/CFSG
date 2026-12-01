@@ -130,7 +130,7 @@ private theorem exists_isMinInv_aux {V : Type} [CommGroup V] [Finite V]
     ∀ J : Subgroup V, Nat.card J = n → J ≠ ⊥ → XMod.IsInv ↥L J →
       ∃ Γ : Subgroup V, IsMinInv L Γ ∧ Γ ≤ J := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro J hcard hJne hJinv
     by_cases hmin : ∀ Δ : Subgroup V, Δ ≠ ⊥ → XMod.IsInv ↥L Δ → Δ ≤ J → Δ = J
     · exact ⟨J, ⟨hJne, hJinv, hmin⟩, le_rfl⟩
@@ -1395,7 +1395,7 @@ private theorem isIrrSec_of_isIrrSec_sup_abstract {V : Type} [CommGroup V] [Fini
     have hL : L ⊔ A = L := by rw [hAbot, sup_bot_eq]
     rw [hL] at hirr
     exact hirr
-  · obtain ⟨a, ha, ha1⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hAbot)
+  · obtain ⟨a, ha, ha1⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hAbot)
     have ha1' : a ≠ 1 := fun h => ha1 (by simp [h])
     have ha2 : a * a = 1 := by simpa [pow_two] using hA.2 a ha
     have hXa : IsMinInv L (X.map a.toMonoidHom) := IsMinInv.map (a := a) hX (hAL ha)

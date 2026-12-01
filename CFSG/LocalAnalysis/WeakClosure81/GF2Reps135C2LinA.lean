@@ -263,6 +263,6 @@ theorem w135c2_linear (hW : ∀ w : W, w ^ 2 = 1) (hirr : IsIrrOn L ⊤ ⊥) (ht
   refine ⟨Module.finrank ↥(LEnd L) ↥τ.range, hdrange, ?_⟩
   rw [CFSG.GroupTheory.mQuot_top_eq_rkIdx]
   change padicValNat 2 S.index = k * Module.finrank ↥(LEnd L) ↥τ.range
-  rw [hindex2, padicValNat.prime_pow]
+  rw [hindex2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.WeakClosure81

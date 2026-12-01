@@ -146,21 +146,21 @@ theorem le_clSub_and_four_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
   rw [hae] at hv₂
   have hbE : b ∈ Et := by
     have := sub_mem_clSub_of_polar haQ hne hρ hv₁
-    rwa [Subgroup.coe_mul, LinearEquiv.mul_apply, hv₁e] at this
+    rwa [Subgroup.coe_mul, mul_apply_eq_comp, hv₁e] at this
   have ha₄E : a₄ ∈ Et := by
     have := sub_mem_clSub_of_polar haQ hne hρ hv₂
-    rwa [Subgroup.coe_mul, LinearEquiv.mul_apply, hv₂e] at this
+    rwa [Subgroup.coe_mul, mul_apply_eq_comp, hv₂e] at this
   have hinvh : ∀ x, ((h⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((h : S.Qt ≃ₗ[ZMod 2] S.Qt) x) = x :=
     fun x => by
-      rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+      rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
       rfl
   have hhv : polar S.q ((h : S.Qt ≃ₗ[ZMod 2] S.Qt) v₂) ã = 0 := by
     rw [← hh, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup h.2]
     exact hv₂
   have hha₄E : (h : S.Qt ≃ₗ[ZMod 2] S.Qt) a₄ ∈ Et := by
     have := sub_mem_clSub_of_polar haQ hne hρ' hhv
-    rwa [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-      hinvh, Subgroup.coe_mul, LinearEquiv.mul_apply, ← map_sub, hv₂e] at this
+    rwa [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      hinvh, Subgroup.coe_mul, mul_apply_eq_comp, ← map_sub, hv₂e] at this
   have hãE : ã ∈ Et := S.cl_mem_clSub ⟨haQ, (S.conjBy g).z_mem_QG⟩ haQ
   have hℓE : ℓ ≤ Et := by
     rw [← hspan, Submodule.span_le]
@@ -177,7 +177,7 @@ theorem le_clSub_and_four_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * 
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hx
     have := sub_mem_commSpace ((h * E₄ * h⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
       ((h : S.Qt ≃ₗ[ZMod 2] S.Qt) w)
-    rwa [Subgroup.coe_mul, Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rwa [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hinvh, ← map_sub] at this
   have horth : ∀ x ∈ ℓ₄ ⊔ ℓ₅, x ∈ LinearMap.BilinForm.orthogonal S.q.polarBilin ℓ₄ := by
     intro x hx

@@ -44,7 +44,7 @@ theorem mIdx_uHi_eq
     rw [hd, Subgroup.card_map_of_injective (valK_injective h)]
   have hV : ∀ v : ↥(kOf (rhoH h)), v ^ 2 = 1 := fun v => Subtype.ext (IntMod.sq_eq_one (v : UMod h))
   unfold mIdx
-  rw [h3, card_eq_two_pow hV, padicValNat.prime_pow]
+  rw [h3, card_eq_two_pow hV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem isDecP_of_blocks
     (h : HypF91 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) H)

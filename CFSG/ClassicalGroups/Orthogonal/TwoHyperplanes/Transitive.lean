@@ -30,7 +30,7 @@ theorem mem_orthogonalGroup_of_mem_reflPairsPerp {e : V} {g : V ≃ₗ[K] V}
 theorem apply_self_of_mem_reflPairsPerp {e : V} {g : V ≃ₗ[K] V} (hg : g ∈ reflPairsPerp Q e) :
     g e = e := by
   obtain ⟨a, b, ha, hb, _, rfl⟩ := hg
-  rw [LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp,
     reflect_apply_of_polar_eq_zero (v := b) (x := e) (by rw [polar_comm]; exact hb),
     reflect_apply_of_polar_eq_zero (v := a) (x := e) (by rw [polar_comm]; exact ha)]
 
@@ -297,7 +297,7 @@ private theorem doubly_singular_polar_g_th2b {v b y f : V} {β μ t z γ : K}
     (hγ : γ = β * (1 - 2 * ((μ * (μ - t)) / z))) :
     polar Q f ((reflect Q y * reflect Q b) v) = 2 * (Q f * γ) := by
   have hQbne : Q b ≠ 0 := by rw [hQb]; exact hQy
-  rw [LinearEquiv.mul_apply, polar_reflect_eq_of_polar_eq_zero_th2b hQy hyf]
+  rw [mul_apply_eq_comp, polar_reflect_eq_of_polar_eq_zero_th2b hQy hyf]
   rw [reflect_apply hQbne, polar_sub_right, polar_smul_right_eq, hfv, hbf, hbv, hQb, hzy,
     hγ]
   field_simp [hf, hz]
@@ -433,7 +433,7 @@ theorem exists_mem_closure_reflPairsPerp_polar_eq_zero (h2 : (2 : K) ≠ 0)
       · exact Subgroup.subset_closure (Or.inl hg₃)
       · exact Subgroup.subset_closure (Or.inr hg₂)
     · exact Subgroup.subset_closure (Or.inl hg₁)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact h₃
 
 end CFSG.ClassicalGroups.Orthogonal

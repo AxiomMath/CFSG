@@ -222,7 +222,7 @@ private lemma comm_of_central_isometry (hq3 : q ≠ 3) {ω : ZMod q} (hω : ω ^
   apply LinearMap.ext
   intro w
   obtain ⟨x, hx, y, hy, z, hz, rfl⟩ := hdec w
-  simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, map_add]
+  simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, map_add]
   rw [comm_on_invariant hq3 hT hd₀ (hinv 1) a.2 b.2 hx,
     comm_on_invariant hq3 hT hd₁ (hinv ω) a.2 b.2 hy,
     comm_on_invariant hq3 hT hd₂ (hinv (ω ^ 2)) a.2 b.2 hz]

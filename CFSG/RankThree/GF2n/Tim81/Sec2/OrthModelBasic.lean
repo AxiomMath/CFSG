@@ -303,7 +303,7 @@ theorem commSub_le_herm11 (l : ℕ) (hF : Fintype.card F = 2 ^ (2 * l)) :
   refine iSup₂_le fun g hg => ?_
   rintro _ ⟨Y, rfl⟩
   obtain ⟨t, rfl⟩ := mem_upperSylow_iff.mp hg
-  rw [LinearMap.sub_apply, Module.End.one_apply, hermRep_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, hermRep_apply]
   change ((hermAct l (sig_sig hF) (uMat t) Y - Y : ↥(hermA l F)) :
     Matrix (Fin 2) (Fin 2) F) 1 1 = 0
   rw [AddSubgroup.coe_sub, Matrix.sub_apply, hermAct_uMat_11, sub_self]

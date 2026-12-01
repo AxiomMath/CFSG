@@ -272,6 +272,7 @@ theorem centralizes_commutator_of_commutes {y : G}
       refine ⟨c, ?_, hc⟩
       rw [hC, mem_centralizer_singleton_iff]
       have := congrArg (· * y) hyc'
+      show (c : G) * y = y * (c : G)
       simpa [mul_assoc] using this.symm
     exact hmem
   rw [mem_centralizer_iff]

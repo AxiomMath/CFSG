@@ -13,7 +13,7 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 open scoped commutatorElement
 
 theorem exists_sp62Data_of (hKF : KFactSp62Local) {G : Type} [Group G] [Finite G]
-    [Fact (Nat.Prime 3)] {P : Sylow 3 G} {M H R : Subgroup G}
+    {P : Sylow 3 G} {M H R : Subgroup G}
     {Rbar : Sylow 3 (H ⧸ primeComplementCore (G := H) 3)}
     (hglob : CFSG.AGLEmbeddingD2.AGLGlobal G) (hext : D1Extremal 3 P M H R)
     (hrbar : (Rbar : Subgroup _) = (R.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore 3)))

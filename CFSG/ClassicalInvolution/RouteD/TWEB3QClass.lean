@@ -211,7 +211,7 @@ theorem class_spin_b3_det (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       intro l hl
       have e : g₁ * l * g₁ = g₀ * l * g₀ := by
         refine LinearEquiv.ext fun v => ?_
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hg₁, hg₁]
         simp only [map_neg, neg_neg]
       rw [e]

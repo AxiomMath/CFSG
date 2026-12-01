@@ -132,7 +132,7 @@ theorem exists_conj_eq_mul_t (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : 
       obtain ⟨w, hw⟩ := mem_commSpace.mp hv
       rw [← hw]
       refine mem_commSpace.mpr ⟨(y : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
-      rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← Subgroup.coe_mul,
+      rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, hcomm y hy.2]
     have h2 := hline hyv
     have e : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (p + q) - (p + q) =
@@ -154,7 +154,7 @@ theorem exists_conj_eq_mul_t (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : 
       obtain ⟨p, hp, v₀, hv₀, rfl⟩ := Submodule.mem_sup.mp (hsub hv)
       have e : (((a : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) - 1) (p + v₀) =
           (a : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p := by
-        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_add,
+        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_add,
           (mem_Nbar.mp ha.2).2 v₀ hv₀]
         abel
       rw [e]

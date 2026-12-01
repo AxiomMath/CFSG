@@ -44,7 +44,7 @@ private theorem module_reflection_comm_of_apply_eq_zero {φ ψ : Module.Dual (ZM
     Module.reflection hφa * Module.reflection hψb =
       Module.reflection hψb * Module.reflection hφa := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Module.reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_apply,
     Module.reflection_apply, Module.reflection_apply, Module.reflection_apply,
     map_sub, map_smul, map_sub, map_smul, hφb, hψa, smul_zero]
   module

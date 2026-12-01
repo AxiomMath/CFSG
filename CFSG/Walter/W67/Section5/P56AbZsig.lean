@@ -86,6 +86,7 @@ theorem three_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) : (3 : ZMod 
 theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3)
     (ha : 0 < a) (hn : n = p ^ a * m) (hm : orderOf (3 : ZMod p) = m) (hm0 : 0 < m) :
     padicValNat p ((cyclotomic n ℤ).eval 3).natAbs ≤ 1 := by
+  rw [Nat.padicValNat_def]
   set d := p ^ (a - 1) * m with hd_def
   have hnd : n = d * p := by
     rw [hn, hd_def, mul_right_comm, ← pow_succ, Nat.sub_add_cancel ha]
@@ -105,15 +106,15 @@ theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (
     have h := Int.natAbs_dvd_natAbs.mpr heval
     rw [Int.natAbs_mul, h3pow, h3pow] at h
     exact h
-  have hlte : padicValNat p (3 ^ n - 1) = padicValNat p (3 ^ d - 1) + 1 := by
+  have hlte : multiplicity p (3 ^ n - 1) = multiplicity p (3 ^ d - 1) + 1 := by
     have h1 : 1 < 3 ^ d := Nat.one_lt_pow hd0.ne' (by norm_num)
     have h2 : p ∣ 3 ^ d - 1 :=
       (dvd_three_pow_sub_one_iff d).mpr (orderOf_dvd_iff_pow_eq_one.mp (hm ▸ dvd_mul_left m _))
     have h3 : ¬ p ∣ 3 ^ d := fun h =>
       hp3 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_three).mp (hp.out.dvd_of_dvd_pow h))
-    have := padicValNat.pow_sub_pow (p := p) (x := 3 ^ d) (y := 1)
+    have := Nat.multiplicity_pow_sub_pow (p := p) (x := 3 ^ d) (y := 1)
       (hp.out.odd_of_ne_two hp2) h1 (by simpa using h2) h3 (n := p) hp.out.ne_zero
-    rwa [one_pow, ← pow_mul, ← hnd, padicValNat_self] at this
+    rwa [one_pow, ← pow_mul, ← hnd, Nat.Prime.multiplicity_self] at this
   have hn1 : 3 ^ n - 1 ≠ 0 := by
     have : 1 < 3 ^ n := Nat.one_lt_pow (by rw [hnd]; exact (mul_pos hd0 hp.out.pos).ne')
       (by norm_num)
@@ -125,8 +126,9 @@ theorem padicValNat_le_one {n p a m : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (
   have hd1 : 3 ^ d - 1 ≠ 0 := by
     have : 1 < 3 ^ d := Nat.one_lt_pow hd0.ne' (by norm_num)
     omega
-  have hle := (padicValNat_dvd_iff_le (p := p) hn1).mp (pow_padicValNat_dvd.trans hnat)
-  rw [padicValNat.mul hd1 hΦ0, hlte] at hle
+  have hle := (multiplicity_dvd_iff_le (p := p) hn1).mp
+    ((pow_multiplicity_dvd p _).trans hnat)
+  rw [Nat.multiplicity_mul hd1 hΦ0, hlte] at hle
   omega
 
 theorem le_two_pow_pred (p : ℕ) : p ≤ 2 ^ (p - 1) := by
@@ -217,7 +219,9 @@ theorem exists_orderOf_three_eq {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n) :
     have hpow := Nat.eq_prime_pow_of_unique_prime_dvd (by omega : Φ ≠ 0)
       (fun hd hdΦ => huniq hd hdΦ)
     set k := Φ.primeFactorsList.length
-    have hk : padicValNat p Φ = k := by rw [hpow]; exact padicValNat.prime_pow k
+    have hk : padicValNat p Φ = k := by
+      rw [hpow, Nat.padicValNat_def]
+      exact Nat.multiplicity_prime_pow (p := p) k
     have hk1 : k ≤ 1 := hk ▸ hv
     interval_cases k
     · rw [pow_zero] at hpow; omega

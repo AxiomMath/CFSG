@@ -25,7 +25,7 @@ theorem one_add_one_of_card_eq_two (hF : Nat.card F = 2) : (1 : F) + 1 = 0 := by
 
 theorem rep_eq_zero {ρ : H →* Module.End F V} {r : H} {v : V} (h : ρ r v = 0) : v = 0 := by
   have := congrArg (ρ r⁻¹) h
-  rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
     map_zero] at this
 
 @[expose] def tvForms (ρ : H →* Module.End F V) (R : Subgroup H) (v₁ : V) :
@@ -69,7 +69,7 @@ theorem add_mem_tvForms (hF : Nat.card F = 2) (hv₁ : v₁ ≠ 0) {φ ψ : Modu
     have := h v₁
     rwa [apply_center_of_mem_tvForms hF hv₁ hφ', zero_smul, add_zero] at this
   refine ⟨r * s, R.mul_mem hr hs, fun v => ?_⟩
-  calc ρ (r * s) v = ρ r (ρ s v) := by rw [map_mul, Module.End.mul_apply]
+  calc ρ (r * s) v = ρ r (ρ s v) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ r (v + ψ v • v₁) := by rw [h' v]
     _ = ρ r v + ψ v • ρ r v₁ := by rw [map_add, map_smul]
     _ = (v + φ v • v₁) + ψ v • v₁ := by rw [h v, hr1]
@@ -108,12 +108,12 @@ theorem conj_mem_of_stab [FiniteDimensional F V] (hF : Nat.card F = 2)
     mem_tvForms_of_forall_tvFix hF hv₁ fun w hw => hgW w hw φ hφT
   obtain ⟨r', hr', hr'ψ⟩ := hψ
   have hgg : ∀ y, ρ g (ρ g⁻¹ y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have : g * r * g⁻¹ = r' := by
     apply hρ
     refine LinearMap.ext fun v => ?_
     calc ρ (g * r * g⁻¹) v = ρ g (ρ r (ρ g⁻¹ v)) := by
-          rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+          rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = ρ g (ρ g⁻¹ v + φ (ρ g⁻¹ v) • v₁) := by rw [hφ]
       _ = v + φ (ρ g⁻¹ v) • v₁ := by rw [map_add, map_smul, hgg, hg₁]
       _ = ρ r' v := (hr'ψ v).symm
@@ -128,7 +128,7 @@ theorem mem_normalizer_of_stab [FiniteDimensional F V] (hF : Nat.card F = 2)
     g ∈ Subgroup.normalizer (R : Set H) := by
   have hg₁' : ρ g⁻¹ v₁ = v₁ := by
     conv_lhs => rw [← hg₁]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [Subgroup.mem_normalizer_iff]
   intro h
   constructor

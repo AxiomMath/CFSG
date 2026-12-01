@@ -28,7 +28,7 @@ variable {H : Subgroup (Equiv.Perm (Fin n))} {bs : List Nat}
 
 theorem ordDL_iff (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {f : Nat → Nat}
     {u : Equiv.Perm (Fin n)} (hf : RepF n f u) (hu : u ∈ H) {m : Nat} {ds : List Nat}
-    (hm : 0 < m) (hds : ∀ q, q.Prime → q ∣ m → m / q ∈ ds) (hlt : ∀ d ∈ ds, 0 < d ∧ d < m) :
+    (_hm : 0 < m) (hds : ∀ q, q.Prime → q ∣ m → m / q ∈ ds) (hlt : ∀ d ∈ ds, 0 < d ∧ d < m) :
     ordDL bs f m ds = true ↔ orderOf u = m := by
   unfold ordDL
   rw [bAnd_iff, fixL_iff hH hbs (hf.powF m) (H.pow_mem hu m), listNot_iff]
@@ -36,7 +36,7 @@ theorem ordDL_iff (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {f : Nat 
     rw [Ne, fixL_iff hH hbs (hf.powF d) (H.pow_mem hu d)]
   constructor
   · rintro ⟨h1, h2⟩
-    refine orderOf_eq_of_pow_and_pow_div_prime hm h1 fun q hq hqm => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h1 fun q hq hqm => ?_
     have hq' := hds q hq hqm
     exact (hd _ hq').1 (h2 _ hq')
   · intro h

@@ -67,8 +67,8 @@ section Coordinates
 
 variable {q : Fin 4 → G} {z : G} {M : Matrix (Fin 4) (Fin 4) (ZMod 5)}
 
-@[expose] def ab (u : QG q) : Additive (Abelianization (QG q)) :=
-  Additive.ofMul (Abelianization.of u)
+@[expose] def ab (u : QG q) : Additive (Group.Abelianization (QG q)) :=
+  Additive.ofMul (Group.Abelianization.of u)
 
 theorem ab_surjective : Function.Surjective (ab (q := q)) := by
   intro v
@@ -76,13 +76,13 @@ theorem ab_surjective : Function.Surjective (ab (q := q)) := by
   exact ⟨u, by rw [ab]; exact congrArg Additive.ofMul hu⟩
 
 @[expose] noncomputable def cAb (hD : CommData 5 q z M) :
-    Additive (Abelianization (QG q)) →+ (Fin 4 → ZMod 5) where
-  toFun v := Multiplicative.toAdd (Abelianization.lift hD.coordHom (Additive.toMul v))
+    Additive (Group.Abelianization (QG q)) →+ (Fin 4 → ZMod 5) where
+  toFun v := Multiplicative.toAdd (Group.Abelianization.lift hD.coordHom (Additive.toMul v))
   map_zero' := by simp only [toMul_zero, map_one, toAdd_one]
   map_add' v w := by simp only [toMul_add, map_mul, toAdd_mul]
 
 theorem cAb_ab (hD : CommData 5 q z M) (u : QG q) : cAb hD (ab u) = coord 5 q z M u := by
-  simp [cAb, ab, Abelianization.lift_apply_of, CommData.coordHom_apply]
+  simp [cAb, ab, Group.Abelianization.lift_apply_of, CommData.coordHom_apply]
 
 theorem cAb_surjective (hD : CommData 5 q z M) : Function.Surjective (cAb hD) := by
   intro c
@@ -97,8 +97,8 @@ theorem cAb_q (hD : CommData 5 q z M) (i : Fin 4) :
   rw [cAb_ab]
   exact hD.coord_q i
 
-theorem cAb_smul [Module (ZMod 5) (Additive (Abelianization (QG q)))] (hD : CommData 5 q z M)
-    (c : ZMod 5) (v : Additive (Abelianization (QG q))) : cAb hD (c • v) = c • cAb hD v := by
+theorem cAb_smul [Module (ZMod 5) (Additive (Group.Abelianization (QG q)))] (hD : CommData 5 q z M)
+    (c : ZMod 5) (v : Additive (Group.Abelianization (QG q))) : cAb hD (c • v) = c • cAb hD v := by
   rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul, Nat.cast_smul_eq_nsmul, map_nsmul]
 
 end Coordinates
@@ -125,7 +125,7 @@ theorem cAb_injective [Finite G] : Function.Injective (cAb hR.commData) := by
   have hcomm : u ∈ commutator (QG q) := by
     rw [hR.commData.commutator_eq hR.z_eq, mem_subgroupOf]
     exact hz
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker] at hcomm
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker] at hcomm
   rw [ab, hcomm]
   rfl
 
@@ -141,16 +141,16 @@ theorem cAb_conj [Finite G] {g : G} (hg : g ∈ HG q x r) (u v : QG q)
 
 section Forms
 
-variable [Module (ZMod 5) (Additive (Abelianization (QG q)))]
+variable [Module (ZMod 5) (Additive (Group.Abelianization (QG q)))]
 
 @[expose] noncomputable def cAbLin :
-    Additive (Abelianization (QG q)) →ₗ[ZMod 5] (Fin 4 → ZMod 5) where
+    Additive (Group.Abelianization (QG q)) →ₗ[ZMod 5] (Fin 4 → ZMod 5) where
   toFun := cAb hR.commData
   map_add' := map_add (cAb hR.commData)
   map_smul' := cAb_smul hR.commData
 
 @[expose] noncomputable def formOf (F : Matrix (Fin 4) (Fin 4) (ZMod 5)) :
-    LinearMap.BilinForm (ZMod 5) (Additive (Abelianization (QG q))) :=
+    LinearMap.BilinForm (ZMod 5) (Additive (Group.Abelianization (QG q))) :=
   LinearMap.mk₂ (ZMod 5) (fun v w => cAb hR.commData v ⬝ᵥ (F *ᵥ cAb hR.commData w))
     (fun v₁ v₂ w => by rw [map_add, add_dotProduct])
     (fun c v w => by rw [cAb_smul, smul_dotProduct])
@@ -158,11 +158,11 @@ variable [Module (ZMod 5) (Additive (Abelianization (QG q)))]
     (fun c v w => by rw [cAb_smul, Matrix.mulVec_smul, dotProduct_smul])
 
 theorem formOf_apply (F : Matrix (Fin 4) (Fin 4) (ZMod 5))
-    (v w : Additive (Abelianization (QG q))) :
+    (v w : Additive (Group.Abelianization (QG q))) :
     hR.formOf F v w = cAb hR.commData v ⬝ᵥ (F *ᵥ cAb hR.commData w) := rfl
 
 @[expose] noncomputable def commForm :
-    LinearMap.BilinForm (ZMod 5) (Additive (Abelianization (QG q))) :=
+    LinearMap.BilinForm (ZMod 5) (Additive (Group.Abelianization (QG q))) :=
   hR.formOf M
 
 theorem commForm_ab (u v : QG q) : hR.commForm (ab u) (ab v) = lg 5 z (bcomm (u : G) v) := by
@@ -187,7 +187,7 @@ theorem formOf_smul (c : ZMod 5) (F : Matrix (Fin 4) (Fin 4) (ZMod 5)) :
     Matrix.smul_mulVec, dotProduct_smul]
 
 @[expose] noncomputable def gram
-    (β : LinearMap.BilinForm (ZMod 5) (Additive (Abelianization (QG q)))) :
+    (β : LinearMap.BilinForm (ZMod 5) (Additive (Group.Abelianization (QG q)))) :
     Matrix (Fin 4) (Fin 4) (ZMod 5) :=
   Matrix.of fun i j => β (ab ⟨q i, q_mem i⟩) (ab ⟨q j, q_mem j⟩)
 
@@ -196,26 +196,26 @@ section FormsFinite
 variable [Finite G]
 
 @[expose] noncomputable def cAbEquiv :
-    Additive (Abelianization (QG q)) ≃ₗ[ZMod 5] (Fin 4 → ZMod 5) :=
+    Additive (Group.Abelianization (QG q)) ≃ₗ[ZMod 5] (Fin 4 → ZMod 5) :=
   LinearEquiv.ofBijective hR.cAbLin ⟨hR.cAb_injective, cAb_surjective hR.commData⟩
 
-theorem cAbEquiv_apply (v : Additive (Abelianization (QG q))) :
+theorem cAbEquiv_apply (v : Additive (Group.Abelianization (QG q))) :
     hR.cAbEquiv v = cAb hR.commData v := rfl
 
 @[expose] noncomputable def basisV :
-    Module.Basis (Fin 4) (ZMod 5) (Additive (Abelianization (QG q))) :=
+    Module.Basis (Fin 4) (ZMod 5) (Additive (Group.Abelianization (QG q))) :=
   Module.Basis.ofEquivFun hR.cAbEquiv
 
 theorem basisV_apply (i : Fin 4) : hR.basisV i = ab ⟨q i, q_mem i⟩ := by
   simp only [basisV, Module.Basis.coe_ofEquivFun]
   rw [LinearEquiv.symm_apply_eq, cAbEquiv_apply, cAb_q]
 
-theorem eq_formOf_gram (β : LinearMap.BilinForm (ZMod 5) (Additive (Abelianization (QG q)))) :
+theorem eq_formOf_gram (β : LinearMap.BilinForm (ZMod 5) (Additive (Group.Abelianization (QG q)))) :
     β = hR.formOf (gram β) := by
   apply LinearMap.ext_basis hR.basisV hR.basisV
   intro i j
   rw [hR.basisV_apply, hR.basisV_apply, hR.formOf_apply, cAb_q, cAb_q, Matrix.mulVec_single_one]
-  simp [gram, single_dotProduct, Matrix.col_apply]
+  simp [gram, single_dotProduct]
 
 end FormsFinite
 

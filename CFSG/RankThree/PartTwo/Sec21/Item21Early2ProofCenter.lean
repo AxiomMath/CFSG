@@ -145,7 +145,6 @@ theorem item213Center_of (h211 : Item211) (hOrd : KS213Order)
       obtain ⟨hp3, hne⟩ := hSp p hp hpS
       obtain ⟨D, hD⟩ := Sec4.Census.exists_criticalAt (by omega) hne
       have heven := hO p hp hp3 hpS D hD
-      rw [Nat.not_odd_iff_even] at heven
       obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.centralizer (D : Set L)) 2
         (even_iff_two_dvd.mp heven)
       have ht' : orderOf (t : L) = 2 := by rwa [Subgroup.orderOf_coe]

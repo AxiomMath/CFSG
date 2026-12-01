@@ -196,6 +196,7 @@ theorem twoComponent_quasisimple_image {G H : Type*} [Group G] [Finite G] [Group
   have himageLe : component.map quotient ≤ codomain := by
     rintro member ⟨lift, hlift, rfl⟩
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [commute_iff_eq]
     simpa only [map_mul] using congrArg quotient
       (Subgroup.mem_centralizer_singleton_iff.mp (hcentralizes hlift))
   have hmap : (component.subgroupOf domain).map restriction =

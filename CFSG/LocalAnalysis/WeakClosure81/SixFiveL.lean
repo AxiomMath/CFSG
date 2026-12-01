@@ -192,7 +192,8 @@ theorem mQuot_N_eq_of_U_eq (h : Hyp65 n M V₀ V g) (hU : UOf M V g = V₀ ⊔ N
     rw [s65_SixFiveL_relIndex_eq_card (U := UOf M V g) (V₀ := V₀) (N := NOf M V g)
       hU (V₀_inf_N h)]
     rw [card_eq_two_pow_mSub ((CFSG.Open.IsElemAbelian.isPGroup h.elemAbelian).to_le h.le)]
-    exact padicValNat.prime_pow (mSub V₀)
+    rw [Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow (p := 2) (mSub V₀)
   rw [hUN, hVU]
   exact add_comm _ _
 

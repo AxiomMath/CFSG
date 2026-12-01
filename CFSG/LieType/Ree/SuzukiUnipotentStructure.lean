@@ -134,7 +134,7 @@ theorem suzuki_unipotent_structure
     (∀ z ∈ suzukiZ0 a K, ∀ g ∈ suzukiU a K, z * g = g * z) ∧
     (∃ _ : ((suzukiZ0 a K).subgroupOf (suzukiU a K)).Normal,
       ∀ x y : suzukiU a K ⧸ (suzukiZ0 a K).subgroupOf (suzukiU a K), x * y = y * x) ∧
-    Group.IsSolvable (suzukiU a K) ∧ derivedSeries (suzukiU a K) 2 = ⊥ := by
+    Group.IsSolvable (suzukiU a K) ∧ Subgroup.derivedSeries (suzukiU a K) 2 = ⊥ := by
   have hcent : ∀ z ∈ suzukiZ0 a K, ∀ g ∈ suzukiU a K, z * g = g * z := by
     intro z hz g hg
     obtain ⟨d, rfl⟩ := (mem_suzukiZ0_iff hK).1 hz
@@ -146,13 +146,13 @@ theorem suzuki_unipotent_structure
       have h := hcent _ hn _ g.2
       rw [Subgroup.coe_mul, Subgroup.coe_mul, InvMemClass.coe_inv, ← h, mul_inv_cancel_right]
       exact hn⟩
-  have hder1 : derivedSeries (suzukiU a K) 1 ≤ (suzukiZ0 a K).subgroupOf (suzukiU a K) := by
-    rw [derivedSeries_one, commutator_def, Subgroup.commutator_le]
+  have hder1 : Subgroup.derivedSeries (suzukiU a K) 1 ≤ (suzukiZ0 a K).subgroupOf (suzukiU a K) := by
+    rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
     intro x _ y _
     rw [Subgroup.mem_subgroupOf]
     exact commutatorElement_mem_suzukiZ0 hK x.2 y.2
-  have hder2 : derivedSeries (suzukiU a K) 2 = ⊥ := by
-    rw [eq_bot_iff, show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ]
+  have hder2 : Subgroup.derivedSeries (suzukiU a K) 2 = ⊥ := by
+    rw [eq_bot_iff, show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ]
     refine (Subgroup.commutator_mono hder1 hder1).trans ?_
     rw [Subgroup.commutator_le]
     intro x hx y hy

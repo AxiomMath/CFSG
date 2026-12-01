@@ -138,7 +138,7 @@ theorem pow_nine_eq_one_of_central (hm : 2 ≤ Module.finrank E W)
     | zero => intro w; simp
     | succ n ih =>
       intro w
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih, map_smul, hcx, smul_smul, pow_succ]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih, map_smul, hcx, smul_smul, pow_succ]
   refine Units.ext (LinearMap.ext fun w => ?_)
   rw [hpow 9 w, hc9, one_smul]
   rfl

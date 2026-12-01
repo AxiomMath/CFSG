@@ -27,8 +27,8 @@ theorem X_pow_sub_X_dvd :
     have hs := FiniteField.splits_X_pow_nat_card_sub_X (p := p) (K := GaloisField p (2 * f))
     rw [GaloisField.card p (2 * f) (by omega)] at hs
     refine hs.of_dvd ?_ (Polynomial.map_dvd _ (X_pow_sub_X_dvd p f))
-    exact map_ne_zero (FiniteField.X_pow_card_pow_sub_X_ne_zero (ZMod p) (by omega)
-      (by have := hp.out.two_le; omega)))
+    exact map_ne_zero (Polynomial.X_pow_sub_X_ne_zero (R := ZMod p) (n := p ^ (2 * f))
+      (Nat.one_lt_pow (by omega) (by have := hp.out.two_le; omega))))
 
 theorem frobQ_gfEmbed (hf : 1 ≤ f) (c : GaloisField p f) :
     frobQ p f (gfEmbed p f hf c) = gfEmbed p f hf c := by
@@ -49,10 +49,11 @@ theorem frobQ_eq_iff_mem_range (hf : 1 ≤ f) (c : GaloisField p (2 * f)) :
   · have : Fintype (GaloisField p f) := Fintype.ofFinite _
     have : Fintype (GaloisField p (2 * f)) := Fintype.ofFinite _
     set P : (GaloisField p (2 * f))[X] := X ^ p ^ f - X
-    have hP : P ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero _ (by omega)
-      (by have := hp.out.two_le; omega)
-    have hdeg : P.natDegree = p ^ f := FiniteField.X_pow_card_pow_sub_X_natDegree_eq _
-      (by omega) (by have := hp.out.two_le; omega)
+    have hP : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (R := GaloisField p (2 * f))
+      (n := p ^ f) (Nat.one_lt_pow (by omega) (by have := hp.out.two_le; omega))
+    have hdeg : P.natDegree = p ^ f :=
+      Polynomial.natDegree_X_pow_sub_X (R := GaloisField p (2 * f)) (n := p ^ f)
+        (Nat.one_lt_pow (by omega) (by have := hp.out.two_le; omega))
     set S : Finset (GaloisField p (2 * f)) := Finset.univ.image (gfEmbed p f hf)
     have hS : S ⊆ P.roots.toFinset := by
       intro x hx

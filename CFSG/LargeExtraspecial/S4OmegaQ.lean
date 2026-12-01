@@ -34,7 +34,7 @@ structure RadConfig (β : LinearMap.BilinForm (ZMod 2) V) (X : Subgroup (V ≃�
     (E : Subgroup (V ≃ₗ[ZMod 2] V)) : Prop where
   alt : β.IsAlt
   nondeg : β.Nondegenerate
-  le_sp : X ≤ TauCeti.BilinForm.isometryGroup β
+  le_sp : X ≤ β.isometryGroup
   ne_zero : a ≠ 0
   span_eq : Submodule.span (ZMod 2) (orbitOf X a) = ⊤
   le_X : E ≤ X
@@ -68,7 +68,7 @@ theorem exists_mem_E_apply_eq {x : V} (hx : β x a = 1) {w : V} (hw : β a w = 0
     have h1 : spTransvection β C.alt a (x + a) = x := by
       rw [spTransvection_apply, map_add, LinearMap.add_apply, hx, C.alt.self_eq_zero, add_zero,
         one_smul, add_assoc, vec_add_self, add_zero]
-    rw [LinearEquiv.mul_apply, h1]
+    rw [mul_apply_eq_comp, h1]
     exact C.exists_spRho_apply_eq hx hw
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -120,7 +120,7 @@ theorem mem_iff_add_not_mem_self (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X 
     obtain ⟨g, hgX, rfl⟩ := hbT
     have hgI := C.le_sp hgX
     have h1 : β (g⁻¹ v) a = 1 := by
-      rw [← TauCeti.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
+      rw [← LinearMap.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
         g.apply_symm_apply v, C.symm, hbv]
     have := apply_mem_orbitOf hgX (hall _ h1)
     rwa [show g (g⁻¹ v) = v from g.apply_symm_apply v] at this
@@ -145,7 +145,7 @@ theorem mem_iff_add_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) {b
   obtain ⟨g, hgX, rfl⟩ := hb
   have hgI := C.le_sp hgX
   have h1 : β (g⁻¹ x) a = 1 := by
-    rw [← TauCeti.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ x) = x from
+    rw [← LinearMap.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ x) = x from
       g.apply_symm_apply x, hx]
   have key := C.mem_iff_add_not_mem_self hntr h1
   rw [← apply_mem_orbitOf_iff (inv_mem hgX), ← apply_mem_orbitOf_iff (inv_mem hgX) (v := x + g a),
@@ -185,7 +185,7 @@ theorem mem_iff_add_mem {b : V} (hb : b ∈ orbitOf X a) {v : V} (hvb : β v b =
   obtain ⟨g, hgX, rfl⟩ := hb
   have hgI := C.le_sp hgX
   have h1 : β (g⁻¹ v) a = 0 := by
-    rw [← TauCeti.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
+    rw [← LinearMap.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
       g.apply_symm_apply v, hvb]
   have h2 : g⁻¹ v ∉ Submodule.span (ZMod 2) {a} := by
     intro hmem

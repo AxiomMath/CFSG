@@ -16,11 +16,11 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem s828_derived_le_of_quot {Y N : Subgroup G} (_hN : N ≤ Y) [(N.subgroupOf Y).Normal]
     [hsolv : Group.IsSolvable (↥Y ⧸ N.subgroupOf Y)] :
-    ∃ m : ℕ, derivedSeries ↥Y m ≤ N.subgroupOf Y := by
+    ∃ m : ℕ, Subgroup.derivedSeries ↥Y m ≤ N.subgroupOf Y := by
   obtain ⟨m, hm⟩ := hsolv.solvable
   refine ⟨m, fun x hx => ?_⟩
-  have hmap : (derivedSeries ↥Y m).map (QuotientGroup.mk' (N.subgroupOf Y)) = ⊥ := by
-    rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _) m, hm]
+  have hmap : (Subgroup.derivedSeries ↥Y m).map (QuotientGroup.mk' (N.subgroupOf Y)) = ⊥ := by
+    rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) m, hm]
   have hmem : QuotientGroup.mk' (N.subgroupOf Y) x ∈
       (⊥ : Subgroup (↥Y ⧸ N.subgroupOf Y)) := by
     rw [← hmap]
@@ -37,14 +37,14 @@ theorem s828_perfect_le_of_solvable_quot {Y N W : Subgroup G} (hN : N ≤ Y)
   have hW'perf : ⁅W.subgroupOf Y, W.subgroupOf Y⁆ = W.subgroupOf Y := by
     apply Subgroup.map_injective (f := Y.subtype) Subtype.val_injective
     rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hWY, hperf]
-  have hW'D : ∀ n : ℕ, W.subgroupOf Y ≤ derivedSeries ↥Y n := by
+  have hW'D : ∀ n : ℕ, W.subgroupOf Y ≤ Subgroup.derivedSeries ↥Y n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
       calc W.subgroupOf Y = ⁅W.subgroupOf Y, W.subgroupOf Y⁆ := hW'perf.symm
-        _ ≤ ⁅derivedSeries ↥Y n, derivedSeries ↥Y n⁆ := Subgroup.commutator_mono ih ih
-        _ = derivedSeries ↥Y (n + 1) := (derivedSeries_succ _ _).symm
+        _ ≤ ⁅Subgroup.derivedSeries ↥Y n, Subgroup.derivedSeries ↥Y n⁆ := Subgroup.commutator_mono ih ih
+        _ = Subgroup.derivedSeries ↥Y (n + 1) := (Subgroup.derivedSeries_succ _ _).symm
   intro w hw
   have hw' : (⟨w, hWY hw⟩ : ↥Y) ∈ W.subgroupOf Y := Subgroup.mem_subgroupOf.mpr hw
   exact Subgroup.mem_subgroupOf.mp (hm (hW'D m hw'))

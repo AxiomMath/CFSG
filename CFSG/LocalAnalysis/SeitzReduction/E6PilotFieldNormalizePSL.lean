@@ -27,7 +27,7 @@ theorem map_slConjugation (ι : k →+* K) (A : GL (Fin n) k)
         (Matrix.SpecialLinearGroup.map ι g) := by
   ext i j
   rw [Matrix.SpecialLinearGroup.map_apply_coe, CatalogueBHigherLinearAction.slConjugation_matrix,
-    CatalogueBHigherLinearAction.slConjugation_matrix, ← map_inv, RingHom.mapMatrix_apply,
+    CatalogueBHigherLinearAction.slConjugation_matrix, ← map_inv,
     Matrix.map_mul, Matrix.map_mul, Matrix.SpecialLinearGroup.map_apply_coe]
   rfl
 
@@ -40,7 +40,7 @@ theorem map_slFieldAut (ι : k →+* K) {ρ : k ≃+* k} {ρ' : K ≃+* K}
   change ι (CatalogueBHigherLinearField.slFieldEquiv (Fin n) ρ g i j) =
     CatalogueBHigherLinearField.slFieldEquiv (Fin n) ρ' (Matrix.SpecialLinearGroup.map ι g) i j
   rw [CatalogueBHigherLinearField.slFieldEquiv_entry, CatalogueBHigherLinearField.slFieldEquiv_entry,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, h]
+    Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, h]
 
 theorem map_slGraphAut (ι : k →+* K) (g : Matrix.SpecialLinearGroup (Fin n) k) :
     Matrix.SpecialLinearGroup.map ι (CatalogueBGraphForm.slGraphAut n k g) =

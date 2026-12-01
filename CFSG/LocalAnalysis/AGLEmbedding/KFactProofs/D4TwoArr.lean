@@ -41,7 +41,7 @@ theorem toMat_ofMat (M : Matrix (Fin 8) (Fin 8) GF8) : toMat (ofMat M) = M := by
   ext i j
   simp only [toMat, ofMat, Matrix.of_apply]
   rw [getD_ofFn _ _ (by omega)]
-  congr 1 <;> (ext; simp; try omega)
+  congr 1 <;> ext <;> simp; omega
 
 theorem toMat_mulArr (A B : Array GF8) : toMat (mulArr A B) = toMat A * toMat B := by
   ext i j

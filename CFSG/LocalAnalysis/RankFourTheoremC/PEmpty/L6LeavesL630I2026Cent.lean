@@ -66,7 +66,7 @@ theorem cent_all {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {E : Type} [Group E] [
     · intro h
       obtain ⟨v, hv⟩ := exists_ne (0 : Additive E)
       have h1 := congrArg (fun f : Module.End (ZMod q) (Additive E) => f v) h
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h1
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h1
       have h2 : (k - 1) • v = 0 := by rw [sub_smul, h1, one_smul, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv)
     · rintro rfl
@@ -85,7 +85,7 @@ theorem cent_all {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {E : Type} [Group E] [
     obtain ⟨k, hk⟩ := hscalar g hg
     refine ⟨k.val, fun e => ?_⟩
     apply Additive.ofMul.injective
-    rw [← happ, hk, LinearMap.smul_apply, Module.End.one_apply, ofMul_pow,
+    rw [← happ, hk, LinearMap.smul_apply, one_apply_eq_self, ofMul_pow,
       ← Nat.cast_smul_eq_nsmul (ZMod q), ZMod.natCast_zmod_val]
   refine ⟨fun g hg => ⟨hcent g hg, hpow g hg⟩, ?_⟩
   intro c hc hcc

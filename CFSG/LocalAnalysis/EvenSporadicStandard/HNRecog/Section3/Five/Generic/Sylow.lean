@@ -79,11 +79,11 @@ theorem padicValNat_card_eq_of_normalizer_le {p : ℕ} [Fact p.Prime] {K L : Sub
     exact hAnTnot (hAT ▸ hAnT)
   have hT''card : Nat.card ↥T'' = p ^ padicValNat p (Nat.card ↥K) := by
     rw [hT''eqS, Sylow.card_eq_multiplicity S,
-      Nat.factorization_def _ (Fact.out : p.Prime)]
+      Nat.factorization_def _ (Fact.out : p.Prime), Nat.padicValNat_def]
   have hcardT : Nat.card ↥(T : Subgroup ↥L) = Nat.card ↥T'' :=
     (Subgroup.card_map_of_injective L.subtype_injective).symm.trans
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT'K).toEquiv).symm
-  rw [hcardT, hT''card, padicValNat.prime_pow]
+  rw [hcardT, hT''card, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem exists_conj_mem_of_card_eq {p : ℕ} [Fact p.Prime] {K T₀ : Subgroup G} [Finite K]
     (hTK : T₀ ≤ K) (hcard : Nat.card ↥T₀ = p ^ padicValNat p (Nat.card ↥K)) {t : G} (htK : t ∈ K)
@@ -100,8 +100,8 @@ theorem exists_conj_mem_of_card_eq {p : ℕ} [Fact p.Prime] {K T₀ : Subgroup G
     rw [Nat.card_zpowers, ht_order, pow_one]
   obtain ⟨Q, hQ⟩ := hzp.exists_le_sylow
   let T : Sylow p ↥K := Sylow.ofCard (T₀.subgroupOf K) (by
-    rw [Nat.factorization_def _ (Fact.out : p.Prime)]
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTK).toEquiv, hcard])
+    rw [Nat.factorization_def _ (Fact.out : p.Prime),
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTK).toEquiv, hcard, Nat.padicValNat_def])
   have : Finite (Sylow p ↥K) := T.finite_of_finiteIndex
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq ↥K Q T
   have htQ : tK ∈ Q := hQ (Subgroup.mem_zpowers tK)

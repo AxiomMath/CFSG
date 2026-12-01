@@ -13,7 +13,7 @@ namespace CFSG.LocalAnalysis.WeakClosure81
     CFSG.Timmesfeld.Bridge.Asc72.IsOddTransp {x : X | IsConj s x} →
     Subgroup.normalClosure ({s} : Set X) = ⊤ →
     (∀ N : Subgroup X, N.Normal → Group.IsSolvable N → N = ⊥) →
-    derivedSeries X 1 = derivedSeries X 2 →
+    Subgroup.derivedSeries X 1 = Subgroup.derivedSeries X 2 →
     (∀ d ∈ {x : X | IsConj s x}, ∀ e ∈ {x : X | IsConj s x},
       orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) →
     ∀ (T : Type) [Group T], CFSG.Quasithin.E1.IsCompositionFactor X T →

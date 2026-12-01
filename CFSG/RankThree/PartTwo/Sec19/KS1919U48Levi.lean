@@ -123,7 +123,7 @@ noncomputable def topBlockHom : isoStabilizer h 2 0 (hypFlag h 2 0 2) →* GL (F
         Matrix (HypIndex 2 0) (HypIndex 2 0) K)
       map_one' := by
         ext i j
-        simp [topBlock, one_apply]
+        simp [topBlock, Matrix.one_apply]
       map_mul' := fun _ g' => topBlock_mul (entry_eq_zero_of_mem_isoStabilizer_two g'.2) }
 
 theorem mem_hypUnitriangular_of_topBlock {h : UnitaryFieldData p f K} {g : hypSU h 2 0}
@@ -134,7 +134,7 @@ theorem mem_hypUnitriangular_of_topBlock {h : UnitaryFieldData p f K} {g : hypSU
   have ht : ∀ i j : Fin 2, ((g : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K)
       (.inl i) (.inl j) = if i = j then 1 else 0 := fun i j => by
     have := congrFun (congrFun h1 i) j
-    simpa [topBlock, one_apply] using this
+    simpa [topBlock, Matrix.one_apply] using this
   have hb : ∀ k l : Fin 2, ((g : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K)
       (.inr (.inr k)) (.inr (.inr l)) = if k = l then 1 else 0 := by
     intro k l
@@ -219,7 +219,7 @@ noncomputable def midBlockHom : isoStabilizer h 2 0 (hypFlag h 2 0 1) →* GL (F
         Matrix (HypIndex 2 0) (HypIndex 2 0) K)
       map_one' := by
         ext i j
-        fin_cases i <;> fin_cases j <;> simp [midBlock, midIdx, one_apply]
+        fin_cases i <;> fin_cases j <;> simp [midBlock, midIdx, Matrix.one_apply]
       map_mul' := fun g g' => midBlock_mul (col_eq_zero_of_mem_isoStabilizer_one g.2)
         (row_eq_zero_of_mem_isoStabilizer_one g'.2) }
 
@@ -251,7 +251,7 @@ theorem mem_hypUnitriangular_of_midBlock {h : UnitaryFieldData p f K} (hq : p ^ 
   have hm : ∀ i j : Fin 2, ((g : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K)
       (midIdx i) (midIdx j) = if i = j then 1 else 0 := fun i j => by
     have := congrFun (congrFun h1 i) j
-    simpa [midBlock, one_apply] using this
+    simpa [midBlock, Matrix.one_apply] using this
   have m00 := hm 0 0
   have m01 := hm 0 1
   have m10 := hm 1 0

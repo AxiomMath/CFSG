@@ -35,13 +35,13 @@ private theorem l08tpo1_globalNeg_apply {t : ℕ} (v : V t) :
 private theorem l08tpo1_globalNeg_mul_self (t : ℕ) :
     l08tpo1_globalNeg t * l08tpo1_globalNeg t = 1 := by
   ext v
-  simp only [LinearEquiv.mul_apply, l08tpo1_globalNeg_apply]
+  simp only [mul_apply_eq_comp, l08tpo1_globalNeg_apply]
   simp
 
 private theorem l08tpo1_globalNeg_comm {t : ℕ} (s : V t ≃ₗ[F] V t) :
     l08tpo1_globalNeg t * s = s * l08tpo1_globalNeg t := by
   ext v
-  simp only [LinearEquiv.mul_apply, l08tpo1_globalNeg_apply, map_neg]
+  simp only [mul_apply_eq_comp, l08tpo1_globalNeg_apply, map_neg]
 
 private theorem l08tpo1_globalNeg_inv (t : ℕ) :
     (l08tpo1_globalNeg t)⁻¹ = l08tpo1_globalNeg t :=
@@ -53,9 +53,9 @@ private theorem l08tpo1_orient_smul_neg {t : ℕ} {e : V t} (he : ∀ i, e i ≠
   rcases l08tpo1_zmod3_eq (e i) with h | h | h
   · exact absurd h (he i)
   · have h1 : (1 : F) ≠ -1 := by decide
-    simp [orientEquiv, l08tpo1_globalNeg, LinearEquiv.mul_apply, h, h1]
+    simp [orientEquiv, l08tpo1_globalNeg, h, h1]
   · have h2 : (-1 : F) ≠ 1 := by decide
-    simp [orientEquiv, l08tpo1_globalNeg, LinearEquiv.mul_apply, h, h2]
+    simp [orientEquiv, l08tpo1_globalNeg, h, h2]
 
 private theorem l08tpo1_swapTwist_negSmul {t : ℕ} {e : V t} (he : ∀ i, e i ≠ 0)
     (i j : Fin t) :

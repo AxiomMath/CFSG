@@ -47,7 +47,7 @@ theorem ggDepA_order_ineq {p N : ℕ} (hp : 5 ≤ p) (hN : 11 ≤ N) :
     8 * (p ^ N * (6 * (p - 1) * Nat.factorial N)) < p ^ ((N - 2) * (N - 3) / 2) := by
   have hp0 : 0 < p := by omega
   refine Nat.le_induction (m := 11)
-    (P := fun n _ => 8 * (p ^ n * (6 * (p - 1) * Nat.factorial n)) <
+    (motive := fun n _ => 8 * (p ^ n * (6 * (p - 1) * Nat.factorial n)) <
       p ^ ((n - 2) * (n - 3) / 2)) ?base ?step N hN
   · have hExp : (11 - 2) * (11 - 3) / 2 = 36 := by norm_num
     rw [hExp]

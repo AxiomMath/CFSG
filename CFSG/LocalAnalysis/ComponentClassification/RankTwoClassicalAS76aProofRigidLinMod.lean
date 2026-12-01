@@ -57,7 +57,7 @@ theorem mulVec_single_other (hk : 2 ≤ k) {g : SpecialLinearGroup (Fin (2 + k))
   by_cases hxv : x = idxV hk
   · subst hxv
     rw [stdX_apply_v hk hg, Pi.single_eq_of_ne hjv, Pi.single_eq_of_ne (Ne.symm hjv)]
-  rw [hs x j hxu hxv hju hjv (fun h => hj h.2), one_apply, Pi.single_apply]
+  rw [hs x j hxu hxv hju hjv (fun h => hj h.2), Matrix.one_apply, Pi.single_apply]
 
 end Columns
 
@@ -347,10 +347,10 @@ theorem mulVec_delta_of_torus (hk : 2 ≤ k) {W : Subgroup (SpecialLinearGroup (
       · rw [hx s hs, mul_zero, mul_zero]
       obtain ⟨hsB, hsv⟩ := not_or.mp hs
       by_cases hsu : s = idxU hk
-      · rw [hsu, stdX_apply_u hk (hWX hg), Pi.single_apply, one_apply]
+      · rw [hsu, stdX_apply_u hk (hWX hg), Pi.single_apply, Matrix.one_apply]
       · have hcol := congrFun (mulVec_single_other_eq_self hk hW hWX hWs hsu hsv hsB hg) t
         rw [mulVec_single_one, col_apply] at hcol
-        rw [hcol, Pi.single_apply, one_apply]
+        rw [hcol, Pi.single_apply, Matrix.one_apply]
     ext t
     conv_rhs => rw [← one_mulVec x]
     simp only [mulVec, dotProduct]
@@ -467,7 +467,7 @@ theorem mem_range_blkSL₁_of_apply {g : SpecialLinearGroup (Fin (2 + k)) K}
       (finSumFinEquiv b) = fromBlocks (1 : Matrix (Fin 2) (Fin 2) K) 0 0
         (1 : Matrix (Fin k) (Fin k) K) a b := by
     intro a b
-    rw [fromBlocks_one, one_apply, one_apply]
+    rw [fromBlocks_one, Matrix.one_apply, Matrix.one_apply]
     simp only [EmbeddingLike.apply_eq_iff_eq]
   have hR : ∀ b : Fin k, ¬ IsBlockOne k (finSumFinEquiv (Sum.inr b)) := by
     intro b h
@@ -559,7 +559,7 @@ theorem exists_conj_mem_range_blkSL₁_of_matrix (hk : 2 ≤ k)
       · rw [hyu]
         exact (hWX hg).1
       exact mulVec_single_other_eq_self hk hW hWX hWs hyu hyv hy hg
-    rw [hfix, inv_mulVec_mulVec, Pi.single_apply, one_apply]
+    rw [hfix, inv_mulVec_mulVec, Pi.single_apply, Matrix.one_apply]
 
 theorem exists_conj_mem_range_blkSL₁ (hk : 2 ≤ k)
     {W : Subgroup (SpecialLinearGroup (Fin (2 + k)) K)} (hW : ⁅W, W⁆ = W) (hWX : W ≤ stdX K hk)

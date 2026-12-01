@@ -69,7 +69,7 @@ theorem a2lE6_psiA_da :
       Module.End K (⋀[K]^3 (Fin 6 → K))) x = (-1 : K) • x := by
     rw [coe_cubeHom]
     change cubeEnd ((-1 : K) • (1 : Matrix (Fin 6) (Fin 6) K)) x = (-1 : K) • x
-    rw [cubeEnd_smul_one, LinearMap.smul_apply, Module.End.one_apply,
+    rw [cubeEnd_smul_one, LinearMap.smul_apply, one_apply_eq_self,
       show ((-1 : K) ^ 3) = -1 by norm_num]
   exact hL.trans hR.symm
 

@@ -404,7 +404,7 @@ theorem orth_conj_or_inverted_unipotent_of_sq {k : Type} [Field k] [Finite k]
     have hN3 : N * N * N = 0 := by
       apply LinearMap.ext
       intro y
-      calc (N * N * N) y = N (N (N y)) := by rw [Module.End.mul_apply, Module.End.mul_apply]
+      calc (N * N * N) y = N (N (N y)) := by rw [mul_apply_eq_comp, mul_apply_eq_comp]
         _ = N (-((B s y) * (B t t)) • s) := by rw [hN2 y]
         _ = -((B s y) * (B t t)) • N s := by rw [map_smul]
         _ = 0 := by rw [hNs, smul_zero]

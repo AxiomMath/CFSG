@@ -678,18 +678,18 @@ private theorem core_sl2_stabilizes {W : Type*} [CommGroup W] [Finite W] {K : Ty
     { carrier := {g | ∀ u ∈ sl2OddFix ρ, ρ g u = u}
       one_mem' := fun u _ => by simp
       mul_mem' := fun {g h} hg hh u hu => by
-        rw [map_mul, Module.End.mul_apply, hh u hu, hg u hu]
+        rw [map_mul, mul_apply_eq_comp, hh u hu, hg u hu]
       inv_mem' := fun {g} hg u hu => by
         have h1 : ρ g (ρ g⁻¹ u) = ρ g⁻¹ u := hg _ (apply_mem_sl2OddFix ρ g⁻¹ hu)
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply] at h1
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self] at h1
         exact h1.symm }
   have hNn : N.Normal := by
     refine ⟨fun n hn h u hu => ?_⟩
     have h1 := hn (ρ h⁻¹ u) (apply_mem_sl2OddFix ρ h⁻¹ hu)
     show ρ (h * n * h⁻¹) u = u
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h1,
-      ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1,
+      ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hMN : M ∈ N := fun u hu => (mem_sl2OddFix ρ).mp hu M hModd
   have hA'N : A' ≤ N := fun g hg u hu => hUC hu g hg
   have hNtop : N = ⊤ := by

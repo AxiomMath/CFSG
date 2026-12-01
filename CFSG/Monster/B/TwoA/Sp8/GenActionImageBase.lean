@@ -75,14 +75,14 @@ theorem finrank_V8 : Module.finrank (ZMod 2) V8 = 2 * 4 := by
 abbrev e0 : V8 := Pi.single 0 1
 
 def SpX : Subgroup (V8 ≃ₗ[ZMod 2] V8) :=
-  TauCeti.BilinForm.isometryGroup b0 ⊓ MulAction.stabilizer (V8 ≃ₗ[ZMod 2] V8) e0
+  LinearMap.BilinForm.isometryGroup b0 ⊓ MulAction.stabilizer (V8 ≃ₗ[ZMod 2] V8) e0
 
 instance finite_GLV8 : Finite (V8 ≃ₗ[ZMod 2] V8) :=
   Finite.of_injective (fun f : V8 ≃ₗ[ZMod 2] V8 => (f : V8 → V8))
     fun _ _ h => LinearEquiv.ext (congrFun h)
 
 theorem mem_SpX {f : V8 ≃ₗ[ZMod 2] V8} :
-    f ∈ SpX ↔ f ∈ TauCeti.BilinForm.isometryGroup b0 ∧ f e0 = e0 := by
+    f ∈ SpX ↔ f ∈ LinearMap.BilinForm.isometryGroup b0 ∧ f e0 = e0 := by
   rw [SpX, Subgroup.mem_inf, MulAction.mem_stabilizer_iff, LinearEquiv.smul_def]
 
 theorem ncard_nonzero : {v : V8 | v ≠ 0}.ncard = 255 := by
@@ -94,14 +94,14 @@ theorem ncard_nonzero : {v : V8 | v ≠ 0}.ncard = 255 := by
   rw [h1]
   omega
 
-theorem mem_stab_Sp {g : TauCeti.BilinForm.isometryGroup b0} :
-    g ∈ MulAction.stabilizer (TauCeti.BilinForm.isometryGroup b0) e0 ↔
+theorem mem_stab_Sp {g : LinearMap.BilinForm.isometryGroup b0} :
+    g ∈ MulAction.stabilizer (LinearMap.BilinForm.isometryGroup b0) e0 ↔
       (g : V8 ≃ₗ[ZMod 2] V8) e0 = e0 := by
   rw [MulAction.mem_stabilizer_iff, Submonoid.smul_def, LinearEquiv.smul_def]
 
 theorem SpX_eq_map :
-    SpX = (MulAction.stabilizer (TauCeti.BilinForm.isometryGroup b0) e0).map
-      (TauCeti.BilinForm.isometryGroup b0).subtype := by
+    SpX = (MulAction.stabilizer (LinearMap.BilinForm.isometryGroup b0) e0).map
+      (LinearMap.BilinForm.isometryGroup b0).subtype := by
   ext f
   constructor
   · intro hf

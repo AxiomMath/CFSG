@@ -213,7 +213,7 @@ private theorem blockComponent_fixed_pow_three {K V : Type} [Field K] [Finite K]
       apply_mem_primaryComponent_of_mem_centralizer (Subgroup.mem_inf.mp hy).2 hyv
     have hy3v : y (y (y v)) = v := by
       have := congrArg (fun e : V ≃ₗ[K] V => e v) hy3
-      simpa [pow_succ, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     change yW (yW (yW v)) = v
     by_cases haX : a = X - 1
     · rw [hyW_apply a ha v hv, ite_eq_left haX, hyW_apply a ha (y v) hyv, ite_eq_left haX,

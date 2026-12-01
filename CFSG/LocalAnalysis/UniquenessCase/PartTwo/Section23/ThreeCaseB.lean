@@ -177,8 +177,7 @@ theorem wClos_one_ne_bot (_c : Ctx23L D Ch) (h2 : 2 ≤ rk ↥D.U) :
     rw [conjSubgroup_one]
     show E3.mQuot (uCore D.M D.T) A = 1
     unfold E3.mQuot
-    rw [hArel]
-    norm_num
+    rw [hArel, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
   have hAle : A ≤ E3.wClos D.U 1 D.T := E3.le_wClos hAΓ
   have hcardA : 2 ≤ Nat.card A := by
     have hrel := Subgroup.relIndex_mul_card (H := A) (K := D.U)

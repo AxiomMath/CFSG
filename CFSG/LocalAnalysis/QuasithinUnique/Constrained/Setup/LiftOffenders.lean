@@ -173,7 +173,7 @@ theorem split_offender {A E : Subgroup (V ≃ₗ[ZMod 2] V)} (hAE : A ≤ E)
       have hd : a⁻¹ * e ∈ D := by
         refine ⟨E.mul_mem (E.inv_mem (hAE haA)) he, fun w hw => ?_⟩
         show (a⁻¹ * e) w = w
-        rw [LinearEquiv.mul_apply, hae w hw]
+        rw [mul_apply_eq_comp, hae w hw]
         exact ρ_inv_apply (MonoidHom.id (V ≃ₗ[ZMod 2] V)) a w
       have hee : e = a * (a⁻¹ * e) := by group
       rw [hee]

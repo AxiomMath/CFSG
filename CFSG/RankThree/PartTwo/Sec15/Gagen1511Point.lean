@@ -168,6 +168,10 @@ theorem not_isSolvable_inf_centralizer {X N : Subgroup G} {d : G} (hd3 : d ^ 3 =
     have : Subsingleton (↥X ⧸ CFSG.pCore 2 ↥X) := hsubQ
     have : IsSimpleGroup ((↥X ⧸ CFSG.pCore 2 ↥X) ⧸
         Subgroup.center (↥X ⧸ CFSG.pCore 2 ↥X)) := hq.2.1
+    have : Subsingleton ((↥X ⧸ CFSG.pCore 2 ↥X) ⧸
+        Subgroup.center (↥X ⧸ CFSG.pCore 2 ↥X)) :=
+      Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (Subgroup.center (↥X ⧸ CFSG.pCore 2 ↥X)))
     obtain ⟨a, b, hab⟩ := exists_pair_ne ((↥X ⧸ CFSG.pCore 2 ↥X) ⧸
       Subgroup.center (↥X ⧸ CFSG.pCore 2 ↥X))
     exact hab (Subsingleton.elim a b)

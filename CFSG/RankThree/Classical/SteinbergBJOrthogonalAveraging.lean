@@ -63,7 +63,7 @@ theorem avgOp_apply_of_fixed {D : Subgroup Γ} [Fintype D] (hD : (Fintype.card D
 
 theorem apply_avgOp {D : Subgroup Γ} [Fintype D] {g : Γ} (hg : g ∈ D) (v : V) :
     ρ g (avgOp ρ D v) = avgOp ρ D v := by
-  rw [← Module.End.mul_apply, mul_avgOp hg]
+  rw [← mul_apply_eq_comp, mul_avgOp hg]
 
 theorem avgOp_mul_avgOp_eq_top [Fintype Γ] {D E : Subgroup Γ} [Fintype D] [Fintype E]
     [Fintype (⊤ : Subgroup Γ)] (hDE : D ⊓ E = ⊥)
@@ -103,8 +103,8 @@ theorem bilin_avgOp (B : LinearMap.BilinForm K V) (hB : ∀ g u w, B (ρ g u) (�
     (D : Subgroup Γ) [Fintype D] (u v : V) : B (avgOp ρ D u) v = B u (avgOp ρ D v) := by
   have h1 : ∀ d : D, B (ρ d u) v = B u (ρ (d⁻¹ : D) v) := fun d => by
     have hv : v = ρ d (ρ (d⁻¹ : D) v) := by
-      rw [← Module.End.mul_apply, ← map_mul, Subgroup.coe_inv, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, Subgroup.coe_inv, mul_inv_cancel, map_one,
+        one_apply_eq_self]
     conv_lhs => rw [hv]
     exact hB d u _
   rw [avgOp, LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.map_smul₂, map_sum,
@@ -264,14 +264,14 @@ theorem isInternal_range_of_orthogonal_idempotents {ι : Type*} [Fintype ι] [De
     have hle : ⨆ j, ⨆ (_ : j ≠ i), LinearMap.range (f j) ≤ LinearMap.ker (f i) :=
       iSup₂_le fun j hj => by
         rintro _ ⟨w, rfl⟩
-        rw [LinearMap.mem_ker, ← Module.End.mul_apply, horth i j (Ne.symm hj),
+        rw [LinearMap.mem_ker, ← mul_apply_eq_comp, horth i j (Ne.symm hj),
           LinearMap.zero_apply]
     have h1 := hle hv'
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, hidem] at h1
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hidem] at h1
     exact h1
   · rw [eq_top_iff]
     intro v _
-    have hv : v = ∑ i, f i v := by rw [← LinearMap.sum_apply, hsum, Module.End.one_apply]
+    have hv : v = ∑ i, f i v := by rw [← LinearMap.sum_apply, hsum, one_apply_eq_self]
     rw [hv]
     exact Submodule.sum_mem_iSup fun i => ⟨v, rfl⟩
 

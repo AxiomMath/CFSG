@@ -63,7 +63,7 @@ public theorem CFSG.lemma_4_15 {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact 
       intro hder_bot
       have hcomm_le_bot : commutator S ≤ (⊥ : Subgroup S) := by
         have hcomm_eq_bot : commutator S = (⊥ : Subgroup S) := by
-          rw [← derivedSeries_one]
+          rw [← Subgroup.derivedSeries_one]
           exact hder_bot
         exact hcomm_eq_bot.le
       have hcommS : IsMulCommutative S := by

@@ -70,7 +70,7 @@ theorem exists_section_quotient_center {t : X} (htU : t ∈ U) (hto : orderOf t 
   · rintro _ ⟨n, hn, rfl⟩
     exact ⟨n, mem_subgroupOf.mpr (hNR (mem_subgroupOf.mp hn)), rfl⟩
   · rintro _ ⟨r, hr, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg π (Subtype.ext (hRt r (mem_subgroupOf.mp hr)))
   have hN'n : (N'.subgroupOf R').Normal := by
     constructor

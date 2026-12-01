@@ -58,7 +58,7 @@ theorem not_dvd_card_center_of_torsBound_eq_one
       exact (QuotientGroup.eq_one_iff g).mp (Subsingleton.elim _ _)
     have : Group.IsPerfect K := ⟨hK⟩
     have : IsMulCommutative K := Subgroup.center_eq_top_iff.mp hZ
-    have : Subsingleton K := inferInstance
+    have : Subsingleton K := Group.IsPerfect.subsingleton_of_isMulCommutative
     have hcard : Nat.card (Subgroup.center K) = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨1⟩⟩
     rw [hcard]

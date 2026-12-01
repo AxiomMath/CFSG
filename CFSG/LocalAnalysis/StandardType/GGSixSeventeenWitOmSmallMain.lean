@@ -106,7 +106,7 @@ theorem exists_witness_orth_small (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
     obtain ⟨t, rfl⟩ := F.exists_eq hc
     refine Subgroup.mem_inf.mpr ⟨orthDerived_le_orthogonalGroup (hAΩ hc),
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, mul_comm]
+    simpa using (Commute.all t s₀).map F.ι
   have hLq : CFSG.IsQuasisimple L :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native L).1 hL.2.2
   by_cases hX : h = X - 1

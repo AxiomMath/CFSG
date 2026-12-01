@@ -19,7 +19,7 @@ theorem finrank_commSpace_inf_eq_one_of_commute [CharP K 2] [FiniteDimensional K
   obtain ⟨u, hu, hβu⟩ := hmove
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
   have hβα : β (α v) = α (β v) := by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hc.eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hc.eq]
   have hmem : β (α v - v) - (α v - v) ∈ commSpace α ⊓ commSpace β := by
     refine ⟨mem_commSpace.mpr ⟨β v - v, ?_⟩, sub_mem_commSpace β _⟩
     rw [map_sub, map_sub, hβα]
@@ -48,7 +48,7 @@ private theorem smul_eq_zero_of_mem_commSpace_of_mem_fixSpace [CharP K 2]
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
   have hβu : β (α v - v) = α v - v := mem_fixSpace.mp huβ
   have h := LinearMap.congr_fun h1 v
-  simp only [Module.End.mul_apply, LinearMap.smul_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply] at h
   rw [show ((α : V →ₗ[K] V) - 1) v = α v - v from rfl] at h
   rw [show ((β : V →ₗ[K] V) - 1) (α v - v) = β (α v - v) - (α v - v) from rfl,
     hβu, sub_self] at h

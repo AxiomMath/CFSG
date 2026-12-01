@@ -47,7 +47,7 @@ theorem false_of_fixed_counts
         exact Subtype.ext (Subtype.ext hh))
     exact hb.trans hsmall
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 3 = 1 := by
+  have ha : a^[3] = id := by
     funext x
     change ((rho g) ^ 3) x = x
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
@@ -57,7 +57,7 @@ theorem false_of_fixed_counts
   change Fintype.card F % 3 = Fintype.card (Function.fixedPoints (rho g)) % 3 at hmF
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmF
   let b : Function.End X := g.val.val.toFun
-  have hb : b ^ 3 = 1 := by
+  have hb : b^[3] = id := by
     funext x
     change ((g ^ 3).val.val) x = x
     rw [← hg,pow_orderOf_eq_one]

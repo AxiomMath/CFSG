@@ -41,7 +41,7 @@ theorem excluded433_J2 : Excluded433 (.sporadic .J2) := by
 theorem excluded433_He : Excluded433 (.sporadic .He) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
   exact excluded433_sporadic_of_cubic (T := NativeSporadic.Carrier .He)
-    (fun _ => nonempty_mulEquiv_carrier_He) CFSG.Sporadic.He.card_He (by norm_num)
+    (fun hs => nonempty_mulEquiv_carrier_He (h := hs)) CFSG.Sporadic.He.card_He (by norm_num)
     ⟨x, y, hxy, hc⟩
 
 theorem excluded433_Ru : Excluded433 (.sporadic .Ru) := by

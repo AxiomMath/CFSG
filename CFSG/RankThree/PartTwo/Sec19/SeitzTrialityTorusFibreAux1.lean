@@ -110,8 +110,7 @@ theorem rcfa_central_order_three {ε : ℤ} {p : ℕ} {L : Type} [Field L] [Alge
     have hmapY : Matrix.SpecialLinearGroup.map
         (algebraMap (↥(CFSG.LieType.Chevalley.fixSubfield σ)) L) Y = z := by
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, hY, hz, RingHom.mapMatrix_apply,
-        rcfa_map_scalar]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, hY, hz, rcfa_map_scalar]
     have hc : ∀ g : Matrix.SpecialLinearGroup (Fin 3) L, g * z = z * g :=
       rcfa_scalar_central _ z hz
     have hmem : z ∈ fixSubgroup D.Φ' := by

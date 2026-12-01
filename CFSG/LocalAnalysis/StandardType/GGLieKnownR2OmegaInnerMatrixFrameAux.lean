@@ -273,7 +273,7 @@ theorem imat_commutes_on_Y {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
   calc A' (spinAction Q s x) = (A' * spinAction Q s) x := rfl
     _ = (spinAction Q q * spinAction Q s * A') x := by rw [h1]
     _ = spinAction Q q (spinAction Q s (A' x)) := by
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp]
     _ = spinAction Q s (A' x) := orthSiegelCore_fixes_Y h hq (spinAction Q s (A' x)) hsY
 
 private theorem imat_projLin_mem_perp {F V : Type} [Field F] [AddCommGroup V] [Module F V]

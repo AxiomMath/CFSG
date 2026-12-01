@@ -64,7 +64,7 @@ theorem triv_quot_of_eq_one (I : Subgroup Gx) (N : Submodule (ZMod 2) Vx)
     (hN : ∀ i ∈ I, ∀ n ∈ N, rho i n ∈ N) (i : I) (hφ : quotHom I N hN i = 1) (v : Vx) :
     rho i v - v ∈ N := by
   have h2 := congrArg (fun f : Module.End (ZMod 2) (Vx ⧸ N) => f (Submodule.Quotient.mk v)) hφ
-  simp only [quotHom, MonoidHom.coe_mk, OneHom.coe_mk, Module.End.one_apply] at h2
+  simp only [quotHom, MonoidHom.coe_mk, OneHom.coe_mk, one_apply_eq_self] at h2
   rw [Submodule.mapQ_apply] at h2
   exact (Submodule.Quotient.eq N).1 h2
 
@@ -262,7 +262,7 @@ theorem no_m3 (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7)) {d : Gx} 
     rw [hy]; exact hall v
 
 theorem rho_mul_inv_apply (n : Gx) (x : Vx) : rho n (rho n⁻¹ x) = x := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem wstab {d g : Gx} (hd : d ^ 3 = 1) (hg : ∀ v, rho g (rho d v) = rho d (rho g v)) {w : Vx}
     (hw : w ∈ LinearMap.range (epsE d)) : rho g w ∈ LinearMap.range (epsE d) := by
@@ -301,7 +301,7 @@ theorem rho_mul_inv_self (n : Gx) : rho n * rho n⁻¹ = 1 := by
 
 theorem conj_sub_identity (n g : Gx) (v : Vx) :
     rho g (rho n v) - rho n v = rho n (rho (n⁻¹ * g * n) v - v) := by
-  simp only [map_sub, map_mul, Module.End.mul_apply, rho_mul_inv_apply]
+  simp only [map_sub, map_mul, mul_apply_eq_comp, rho_mul_inv_apply]
 
 theorem fixSub_ne_bot (S : Subgroup Gx) (hS2 : IsPGroup 2 S) : fixSub S ≠ ⊥ := by
   intro h0
@@ -321,12 +321,12 @@ theorem fixSub_norm {S : Subgroup Gx} {n : Gx} (hn : n ∈ Subgroup.normalizer (
   rw [inv_inv] at h1
   have h2 := mem_fixSub.1 hv _ h1
   calc rho s (rho n v) = rho n (rho (n⁻¹ * s * n) v) := by
-        simp only [map_mul, Module.End.mul_apply, rho_mul_inv_apply]
+        simp only [map_mul, mul_apply_eq_comp, rho_mul_inv_apply]
     _ = rho n v := by rw [h2]
 
 theorem comm_pointwise {x y : Gx} (h : x * y = y * x) (v : Vx) : rho y (rho x v) = rho x (rho y v) := by
   have := congrArg (fun g : Gx => rho g v) h
-  simp only [map_mul, Module.End.mul_apply] at this
+  simp only [map_mul, mul_apply_eq_comp] at this
   exact this.symm
 
 theorem S_generic (I : Subgroup Gx) {d : Gx} (hd : d ^ 3 = 1)
@@ -375,13 +375,13 @@ theorem S_generic (I : Subgroup Gx) {d : Gx} (hd : d ^ 3 = 1)
     intro g hg a ha
     refine ⟨fun v => ?_, fun x hx => ?_⟩
     · have h2 : a v = rho g v - v := by
-        rw [ha, LinearMap.add_apply, Module.End.one_apply]; abel
+        rw [ha, LinearMap.add_apply, one_apply_eq_self]; abel
       rw [h2]; exact hF g hg v
     · have h1 : rho g x = x := hXfix g hg x hx
-      rw [ha, LinearMap.add_apply, Module.End.one_apply] at h1
+      rw [ha, LinearMap.add_apply, one_apply_eq_self] at h1
       simpa using h1
   have hab : ∀ a b : Ex, (∀ v, b v ∈ X) → (∀ x ∈ X, a x = 0) → a * b = 0 := fun a b hb ha =>
-    LinearMap.ext fun v => by rw [Module.End.mul_apply, ha _ (hb v), LinearMap.zero_apply]
+    LinearMap.ext fun v => by rw [mul_apply_eq_comp, ha _ (hb v), LinearMap.zero_apply]
   let T : Submodule (ZMod 2) Ex :=
     { carrier := {h | ∃ g ∈ S, rho g = 1 + h}
       add_mem' := by
@@ -427,8 +427,8 @@ theorem S_generic (I : Subgroup Gx) {d : Gx} (hd : d ^ 3 = 1)
     exact sub_eq_zero.1 h0
   have hall : ∀ h : Ex, P0 h → ∃ g ∈ S, rho g = 1 + h := fun h hh => hall' h hh
   have hPS : ∀ g ∈ S, P0 (rho g - 1) := fun g hg =>
-    hP0X _ (fun v => by rw [LinearMap.sub_apply, Module.End.one_apply]; exact hF g hg v)
-      (fun x hx => by rw [LinearMap.sub_apply, Module.End.one_apply, hXfix g hg x hx, sub_self])
+    hP0X _ (fun v => by rw [LinearMap.sub_apply, one_apply_eq_self]; exact hF g hg v)
+      (fun x hx => by rw [LinearMap.sub_apply, one_apply_eq_self, hXfix g hg x hx, sub_self])
   have forward : ∀ k : Gx, (∀ h, P0 h → P0 (rho k * h * rho k⁻¹)) → ∀ g ∈ S, k * g * k⁻¹ ∈ S := by
     intro k hk g hg
     have h1 := hk _ (hPS g hg)
@@ -538,7 +538,7 @@ theorem l62Core_holds : L62Core := by
     apply LinearMap.ext
     intro v
     have hv : v ∈ LinearMap.range (epsE d) := by rw [htop]; exact Submodule.mem_top
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact (range_eps_iff hd3 v).1 hv
   rcases (show r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 by omega) with h0 | h1 | h2 | h3
   ·

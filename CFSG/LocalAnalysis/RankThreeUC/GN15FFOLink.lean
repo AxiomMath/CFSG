@@ -70,7 +70,8 @@ theorem invertsOddOn_psu_of_link_and_noOffender
     have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := hL.2.2.2
     have := hs.toNontrivial
     have : Subsingleton ↥(⊥ : Subgroup G) := inferInstance
-    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := inferInstance
+    have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
+      Quotient.instSubsingletonQuotient _
     exact not_subsingleton _ ‹_›
   have hn3 : 3 ≤ n := hm.1.2.2.1
   by_cases hn : n = 3

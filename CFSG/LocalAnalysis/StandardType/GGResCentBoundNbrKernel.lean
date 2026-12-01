@@ -50,8 +50,7 @@ theorem card_plane_kernel_le_prime_mul_card_range {G : Type} [Group G] [Finite G
       rw [haz, hdz] at hgv
       simpa only [mul_one, mul_zero, add_zero, zero_smul] using hgv
     have hgz : ggLin (p := p) ι (g.1.1 * h.1.1) z = z + (a' g.1 + a' h.1) • y := by
-      rw [map_mul, LinearEquiv.mul_apply]
-      change ggLin (p := p) ι g.1.1 (ggLin (p := p) ι h.1.1 z) = _
+      rw [map_mul, mul_apply_eq_comp]
       rw [hhz0, map_add, map_smul, hgz0]
       have hgy : ggLin (p := p) ι g.1.1 y = y := by
         rw [hshapeU, ha, had]
@@ -216,7 +215,7 @@ theorem plane_scalar_eq_sq_of_nontrivial_kernel {G : Type} [Group G] [Finite G] 
     simp only [map_add, map_smul, hdy, hdz, smul_eq_mul, mul_zero, add_zero]
   have hAmul (u v : U) : A (u.1 * v.1) = A u.1 + A v.1 := by
     have hm : T (u.1 * v.1) z = T u.1 (T v.1 z) := by
-      simp only [T, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply]
+      simp only [T, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
     simp only [hGz, hGy, map_add, map_smul] at hm
     simp only [map_mul, hc u, hc v, one_mul, Units.val_one, one_smul] at hm
     have he : (A (u.1 * v.1) - (A u.1 + A v.1)) • y = 0 := by
@@ -226,7 +225,7 @@ theorem plane_scalar_eq_sq_of_nontrivial_kernel {G : Type} [Group G] [Finite G] 
     exact sub_eq_zero.mp ((smul_eq_zero.mp he).resolve_right hy)
   have hDmul (u v : U) : D (u.1 * v.1) = D u.1 + D v.1 := by
     have hm : a (T (u.1 * v.1) v0) = a (T u.1 (T v.1 v0)) := by
-      simp only [T, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply]
+      simp only [T, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
     rw [haG, haG, haG, hdG, hc u, hc v, hmu v, hdv] at hm
     simp only [map_mul, hc u, hc v, one_mul, Units.val_one, mul_one, add_assoc] at hm
     linear_combination hm
@@ -265,7 +264,7 @@ theorem plane_scalar_eq_sq_of_nontrivial_kernel {G : Type} [Group G] [Finite G] 
   have hcomm (u : U) (v : V) : T (tau u).1 (T g v) = T g (T u.1 v) := by
     have he : (tau u).1 * g = g * u.1 := by dsimp [tau]; group
     have h := congrArg (fun k : H => T k v) he
-    simpa only [T, Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply] using h
+    simpa only [T, Subgroup.coe_mul, map_mul, mul_apply_eq_comp] using h
   have hta (u : U) : A (tau u).1 = (c g : ZMod p)⁻¹ * A u.1 := by
     have hm := hcomm u z
     simp only [hGz, hGy, hc u, hc (tau u), Units.val_one, one_smul, map_add, map_smul] at hm

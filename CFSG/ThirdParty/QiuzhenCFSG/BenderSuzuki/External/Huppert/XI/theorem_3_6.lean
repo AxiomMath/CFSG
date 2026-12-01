@@ -55,7 +55,7 @@ private theorem suzukiMatrixGroup_isPerfect
       htorus_equiv, htorus_conjugation, _, _⟩
   obtain ⟨e, he⟩ := htorus_equiv
   let S : Subgroup (GL (Fin 4) K) := SuzukiMatrixSubgroup m
-  let phi : S →* Abelianization S := Abelianization.of
+  let phi : S →* Group.Abelianization S := Group.Abelianization.of
   have hroot_mem (a b : K) : SuzukiRootGL m a b ∈ S := by
     exact Subgroup.subset_closure (Or.inl ⟨a, b, rfl⟩)
   have htorus_mem (u : Kˣ) : SuzukiTorusGL m u ∈ S := by
@@ -93,7 +93,7 @@ private theorem suzukiMatrixGroup_isPerfect
       intro A hA
       exact Subgroup.subset_closure (Or.inl hA)
     let inclusion : F →* S := Subgroup.inclusion hF_le_S
-    let psi : F →* Abelianization S := phi.comp inclusion
+    let psi : F →* Group.Abelianization S := phi.comp inclusion
     have hcentral_image (y : K) : phi (r 0 y) = 1 := by
       have hroot_F : SuzukiRootGL m 0 y ∈ F := by
         exact Subgroup.subset_closure ⟨0, y, rfl⟩
@@ -101,7 +101,7 @@ private theorem suzukiMatrixGroup_isPerfect
       have hz_commutator : z ∈ commutator F :=
         (hcommutator_coordinates z).2 ⟨y, rfl⟩
       have hz_ker : z ∈ psi.ker :=
-        Abelianization.commutator_subset_ker psi hz_commutator
+        Group.Abelianization.commutator_le_ker psi hz_commutator
       exact hz_ker
     have hforget_second (x y : K) : phi (r x y) = phi (r x 0) := by
       have hmul : r x 0 * r 0 y = r x y := by
@@ -265,7 +265,7 @@ private theorem suzukiMatrixGroup_isPerfect
       rw [hg_eq]
       exact hweyl_image
   apply Group.isPerfect_def.mpr
-  rw [← Abelianization.ker_of S]
+  rw [← Group.Abelianization.ker_of S]
   change phi.ker = ⊤
   apply top_unique
   have hclosure :

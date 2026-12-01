@@ -42,7 +42,6 @@ theorem card_graphFixedRootGroup_D4_orient {f r : ℕ} (hf : 1 ≤ f) (hr : r = 
     Nat.card (graphFixedRootGroup TwistTag.D4 K σ) = ordTrialityD4 (2 ^ f) := by
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hq := card_orbitField_D4_orientation Nat.prime_two hf hK hr hσ
-  have : Fintype (WeylGroup TwistTag.D4.tag) := Fintype.ofFinite _
   have hC := card_graphFixedRootGroup hsurj hq
   rw [sum_length_relWeylTwist_D4, ncard_posRoots_twistedD4] at hC
   have hodd : Odd (Nat.card K - 1) := by

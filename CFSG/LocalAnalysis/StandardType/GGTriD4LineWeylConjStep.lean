@@ -318,7 +318,8 @@ theorem triD4Line_conj_step
           D.α y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) := by
       intro y hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [← D.α_z₀, ← map_mul, ← map_mul, hy]
+      have h := hy.map D.α
+      rwa [D.α_z₀] at h
     refine triD4Line_conj_step_aux hn hev K hK k hk D hZ A hA hEAcard hz e₀ he₀ hline
       f hfA hf3 hdec x hxX0 D.α hαX0 hfx hα3 D.σ D.orderOf_σ ?_
     intro y
@@ -334,7 +335,8 @@ theorem triD4Line_conj_step
           D.α⁻¹ y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) := by
       intro y hy
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [← hαinvz, ← map_mul, ← map_mul, hy]
+      have h := hy.map D.α⁻¹
+      rwa [hαinvz] at h
     have hσinv : orderOf D.σ⁻¹ = 3 := by rw [orderOf_inv, D.orderOf_σ]
     refine triD4Line_conj_step_aux hn hev K hK k hk D hZ A hA hEAcard hz e₀ he₀ hline
       f hfA hf3 hdec x hxX0 D.α⁻¹ hαinvX0 hfx hαinv3 D.σ⁻¹ hσinv ?_

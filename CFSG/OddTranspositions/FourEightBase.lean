@@ -222,6 +222,7 @@ theorem inf_eq_bot_of_mulEquiv_A5 {H O : Subgroup G} (e : H ≃* alternatingGrou
       simpa using hOn g g.2 n hn⟩
   set N : Subgroup (alternatingGroup (Fin 5)) := (O.subgroupOf H).map e.toMonoidHom
   have hN : N.Normal := hn.map _ e.surjective
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · rw [eq_bot_iff]
     intro x hx

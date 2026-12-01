@@ -65,7 +65,7 @@ theorem coe_jordanMul_self (A : symMat ι) :
 
 theorem trace_mul_self_of_symm {Q : Matrix ι ι ℝ} (hQ : Qᵀ = Q) :
     trace (Q * Q) = ∑ x, ∑ y, Q x y ^ 2 := by
-  simp only [trace, diag, mul_apply, sq]
+  simp only [trace, diag, Matrix.mul_apply, sq]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
   rw [← transpose_apply Q x y, hQ]
 
@@ -82,7 +82,7 @@ theorem eq_zero_of_sum_sq_eq_zero [Fintype ι] {Q : Matrix ι ι ℝ}
 theorem exists_eq_vecMulVec {P : Matrix ι ι ℝ} (hs : Pᵀ = P) (hi : P * P = P)
     (ht : trace P = 1) : ∃ v : ι → ℝ, v ⬝ᵥ v = 1 ∧ P = vecMulVec v v := by
   have hsymm : ∀ x y, P y x = P x y := fun x y => by rw [← transpose_apply P x y, hs]
-  have hPP : ∀ x y, ∑ b, P x b * P b y = P x y := fun x y => by rw [← mul_apply, hi]
+  have hPP : ∀ x y, ∑ b, P x b * P b y = P x y := fun x y => by rw [← Matrix.mul_apply, hi]
   have hdiag : ∀ a, P a a = ∑ b, P b a ^ 2 := fun a => by
     rw [← hPP a a]
     refine Finset.sum_congr rfl fun b _ => ?_
@@ -245,7 +245,7 @@ theorem exists_orthogonal_eq_conj :
   set g : Matrix ι ι ℝ := Matrix.of fun i a => v i a with hgdef
   have hggt : g * gᵀ = 1 := by
     ext i j
-    rw [mul_apply, one_apply, ← hv1 i j]
+    rw [Matrix.mul_apply, Matrix.one_apply, ← hv1 i j]
     rfl
   have hgtg : gᵀ * g = 1 := mul_eq_one_comm.1 hggt
   have hgtg' : ∀ X : Matrix ι ι ℝ, gᵀ * (g * X) = X := fun X => by
@@ -256,7 +256,7 @@ theorem exists_orthogonal_eq_conj :
     intro i
     rw [hv2 i]
     ext a b
-    rw [vecMulVec_apply, mul_apply]
+    rw [vecMulVec_apply, Matrix.mul_apply]
     simp only [mul_single_apply_eq, ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
       ite_true]
     rfl

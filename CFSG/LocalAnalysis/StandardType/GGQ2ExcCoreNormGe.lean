@@ -20,13 +20,13 @@ theorem reflection_braid {m : Fin 6} {i j : Root m}
     decide
   rcases hcases _ _ hab with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · ext v
-    simp only [LinearEquiv.mul_apply, reflection_apply, map_sub, map_smul, smul_eq_mul,
+    simp only [mul_apply_eq_comp, reflection_apply, map_sub, map_smul, smul_eq_mul,
       pairing_eq, pairing_self, ha, hb, Pi.sub_apply, Pi.smul_apply]
     ring
   · have ha' : (pairing m i j : ZMod 3) = -1 := by rw [ha]; decide
     have hb' : (pairing m j i : ZMod 3) = -1 := by rw [hb]; decide
     ext v
-    simp only [LinearEquiv.mul_apply, reflection_apply, map_sub, map_smul, smul_eq_mul,
+    simp only [mul_apply_eq_comp, reflection_apply, map_sub, map_smul, smul_eq_mul,
       pairing_eq, pairing_self, ha', hb', Pi.sub_apply, Pi.smul_apply]
     ring
 

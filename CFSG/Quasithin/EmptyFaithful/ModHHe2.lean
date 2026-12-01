@@ -208,7 +208,7 @@ theorem not_config2_he {A : Set (MulAut J)} {Yb : Subgroup J} (hd : Config2 J A 
     · have hnorm := normalizes_of_fixed hl hd (Or.inl rfl) (hZ ▸ Y_le hl (j := 2) (jj := 3)
         (by norm_num) (by norm_num) (by decide)) hfix
       exact not_normal hl (a := 2) (a' := 5) (w := 3) (by norm_num) (by norm_num) (by norm_num) hZ
-        (card_Y2 hl) (card_Y5 hl) (card_Y3 hl) (by decide)
+        (card_Y2 hl) (card_Y5 hl) (card_Y3 hl) (by set_option synthInstance.maxSize 4096 in decide)
         (Y_le hl (by norm_num) (by norm_num) (by decide))
         (Y_le hl (by norm_num) (by norm_num) (by decide)) hnorm
     · obtain ⟨α, hα, hne⟩ : ∃ α ∈ A, (hl.Y 3).map α.toMonoidHom ≠ hl.Y 3 := by
@@ -232,7 +232,7 @@ theorem not_config2_he {A : Set (MulAut J)} {Yb : Subgroup J} (hd : Config2 J A 
     have hnorm := normalizes_of_fixed hl hd (Or.inl rfl) (hZ ▸ Y_le hl (j := 5) (jj := 3)
       (by norm_num) (by norm_num) (by decide)) hfix
     exact not_normal hl (a := 5) (a' := 2) (w := 3) (by norm_num) (by norm_num) (by norm_num) hZ
-      (card_Y5 hl) (card_Y2 hl) (card_Y3 hl) (by decide)
+      (card_Y5 hl) (card_Y2 hl) (card_Y3 hl) (by set_option synthInstance.maxSize 4096 in decide)
       (Y_le hl (by norm_num) (by norm_num) (by decide))
       (Y_le hl (by norm_num) (by norm_num) (by decide)) hnorm
   ·
@@ -248,7 +248,7 @@ theorem not_config2_he {A : Set (MulAut J)} {Yb : Subgroup J} (hd : Config2 J A 
     have hnorm := normalizes_of_fixed hl hd (Or.inr rfl) (hZ ▸ Y_le hl (j := 9) (jj := 4)
       (by norm_num) (by norm_num) (by decide)) hfix
     exact not_normal hl (a := 9) (a' := 2) (w := 4) (by norm_num) (by norm_num) (by norm_num) hZ
-      (card_Y9 hl) (card_Y2 hl) (card_Y4 hl) (by decide)
+      (card_Y9 hl) (card_Y2 hl) (card_Y4 hl) (by set_option synthInstance.maxSize 4096 in decide)
       (Y_le hl (by norm_num) (by norm_num) (by decide))
       (Y_le hl (by norm_num) (by norm_num) (by decide)) hnorm
 

@@ -376,7 +376,7 @@ public theorem CFSG.section12_ambientDerivedSubgroup_mono {H K : Subgroup G} (hH
   rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
   let f : H →* K := H.subtype.codRestrict K (fun h => hHK h.property)
   have hyK : f y ∈ derivedSubgroup K := by
-    exact (map_derivedSeries_le_derivedSeries f 1) (Subgroup.mem_map_of_mem f hy)
+    exact (Subgroup.map_derivedSeries_le_derivedSeries f 1) (Subgroup.mem_map_of_mem f hy)
   change ((y : H) : G) ∈ ambientDerivedSubgroup K
   exact Subgroup.mem_map_of_mem K.subtype hyK
 
@@ -400,8 +400,8 @@ public theorem CFSG.section12_ambientDerivedSubgroup_subgroupOf_eq
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_ambientDerivedSubgroup_eq_commutator {H : Subgroup G} :
     ambientDerivedSubgroup H = ⁅H, H⁆ := by
-  rw [ambientDerivedSubgroup, derivedSubgroup, derivedSeries_one,
-    Subgroup.map_subtype_commutator]
+  rw [ambientDerivedSubgroup, derivedSubgroup]
+  rw [Subgroup.derivedSeries_one, Subgroup.map_subtype_commutator]
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_normalIn_ambientDerivedSubgroup
@@ -409,6 +409,7 @@ public theorem CFSG.section12_normalIn_ambientDerivedSubgroup
     section10NormalIn (ambientDerivedSubgroup E) E := by
   refine ⟨section12_ambientDerivedSubgroup_le, ?_⟩
   rw [section12_ambientDerivedSubgroup_subgroupOf_eq]
+  change (Subgroup.derivedSeries ↑E 1).Normal
   infer_instance
 
 omit [Finite G] [IsMinCE G] in
@@ -440,15 +441,16 @@ omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_map_derived_quotient
     {R : Type*} [Group R] {N : Subgroup R} [N.Normal] :
     (derivedSubgroup R).map (QuotientGroup.mk' N) = derivedSubgroup (R ⧸ N) := by
-  change (derivedSeries R 1).map (QuotientGroup.mk' N) = derivedSeries (R ⧸ N) 1
-  exact map_derivedSeries_eq (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) 1
+  change (Subgroup.derivedSeries R 1).map (QuotientGroup.mk' N) =
+    Subgroup.derivedSeries (R ⧸ N) 1
+  exact Subgroup.map_derivedSeries_eq (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) 1
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_map_derived_mulEquiv
     {R S : Type*} [Group R] [Group S] (e : R ≃* S) :
     (derivedSubgroup R).map e.toMonoidHom = derivedSubgroup S := by
-  change (derivedSeries R 1).map e.toMonoidHom = derivedSeries S 1
-  exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+  change (Subgroup.derivedSeries R 1).map e.toMonoidHom = Subgroup.derivedSeries S 1
+  exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
 
 omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section12_complement_inf_derived_eq
@@ -484,7 +486,7 @@ private theorem CFSG.section12_complement_inf_derived_eq
     rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
     constructor
     · exact (y : K).property
-    · exact (map_derivedSeries_le_derivedSeries K.subtype 1)
+    · exact (Subgroup.map_derivedSeries_le_derivedSeries K.subtype 1)
         (Subgroup.mem_map_of_mem K.subtype hy)
 
 omit [Finite G] [IsMinCE G] in
@@ -772,11 +774,14 @@ public theorem CFSG.section12_tau3_sylow_le_derived
       section12_nilpotent_derivedSubgroup_of_ambient hnilE
     have hQ_normal_D : (Q : Subgroup D).Normal :=
       Group.IsNilpotent.sylow_normal hDnil p.val Q
-    have : (Q : Subgroup D).Characteristic :=
+    have hQchar : (Q : Subgroup D).Characteristic :=
       Sylow.characteristic_of_normal Q hQ_normal_D
+    have hDchar : D.Characteristic := by
+      change (Subgroup.derivedSeries ↑E 1).Characteristic
+      infer_instance
     have : Qmap.Normal := by
       change ((Q : Subgroup D).map D.subtype).Normal
-      infer_instance
+      exact Subgroup.normal_of_characteristic _
     have hQmap_le_P : Qmap ≤ (P : Subgroup E) :=
       section12_normal_pSubgroup_le_sylow (p := p.val) hQmap_p P
     have hQmap_le_D : Qmap ≤ D := by
@@ -1056,8 +1061,8 @@ private theorem CFSG.section12_complement_ne_bot
   have hcomm_lt : commutator M < (⊤ : Subgroup M) :=
     Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M)
   have hcomm_top : commutator M = (⊤ : Subgroup M) := by
-    change derivedSeries M 1 = ⊤ at hder_top
-    rw [derivedSeries_one] at hder_top
+    change Subgroup.derivedSeries ↑M 1 = ⊤ at hder_top
+    rw [Subgroup.derivedSeries_one] at hder_top
     exact hder_top
   exact hcomm_lt.ne hcomm_top
 
@@ -1070,8 +1075,8 @@ public theorem CFSG.section12_ambientDerivedSubgroup_lt
   have : Nontrivial E := (Subgroup.nontrivial_iff_ne_bot (H := E)).2 hE_ne_bot
   have hsolvE : Group.IsSolvable E := section12_solvable_of_complement hM hcomp
   have hDlt : derivedSubgroup E < (⊤ : Subgroup E) := by
-    change derivedSeries E 1 < ⊤
-    rw [derivedSeries_one]
+    change Subgroup.derivedSeries ↑E 1 < ⊤
+    rw [Subgroup.derivedSeries_one]
     exact Group.IsSolvable.commutator_lt_top_of_nontrivial (G := E)
   refine lt_of_le_of_ne section12_ambientDerivedSubgroup_le ?_
   intro hEq

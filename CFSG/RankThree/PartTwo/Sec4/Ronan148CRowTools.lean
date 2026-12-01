@@ -59,7 +59,7 @@ theorem rowS148_of_inner (hZ : Subgroup.center S = ⊥) (hout : ¬ 3 ∣ Nat.car
       intro c hc'
       have hcC : ι c ∈ Subgroup.centralizer ({ι e'} : Set (MulAut S)) := by
         rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
-        rw [← map_mul, ← map_mul, hc']
+        exact hc'.map ι
       have hcX : ι c ∈ X ⊓ Subgroup.centralizer ({ι e'} : Set (MulAut S)) :=
         Subgroup.mem_inf.mpr ⟨hc.inner_le ⟨c, rfl⟩, hcC⟩
       have hn1 := Sec14.le_normalizer_pPrimeCoreOf 3 _ hcX
@@ -120,7 +120,7 @@ theorem comap_inf_inner_le_pPrimeCoreOf (hZ : Subgroup.center S = ⊥) {X R : Su
   · intro c hc'
     have hcC : ι c ∈ Subgroup.centralizer ({ι s} : Set (MulAut S)) := by
       rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
-      rw [← map_mul, ← map_mul, hc']
+      exact hc'.map ι
     have hcX : ι c ∈ X ⊓ Subgroup.centralizer ({ι s} : Set (MulAut S)) :=
       Subgroup.mem_inf.mpr ⟨hX ⟨c, rfl⟩, hcC⟩
     have hn1 := Sec14.le_normalizer_pPrimeCoreOf 3 _ hcX

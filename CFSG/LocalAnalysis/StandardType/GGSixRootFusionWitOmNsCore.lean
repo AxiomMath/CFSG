@@ -109,12 +109,12 @@ theorem exists_frame_of_comm (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp :
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     refine LinearMap.ext fun v => ?_
     show a (b v) = b (a v)
-    rw [← LinearEquiv.mul_apply, hAc a ha b hb, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hAc a ha b hb, mul_apply_eq_comp]
   have hSp : ∀ x ∈ S, x ^ p = 1 := by
     rintro _ ⟨a, ha, rfl⟩
     refine LinearMap.ext fun v => ?_
-    rw [Module.End.pow_apply, Module.End.one_apply, LinearEquiv.coe_coe,
-      ← LinearEquiv.coe_pow, hAp a ha, LinearEquiv.coe_one, id_eq]
+    rw [pow_apply_eq_iterate, one_apply_eq_self, LinearEquiv.coe_coe,
+      ← FunLike.coe_pow_eq_iterate, hAp a ha, FunLike.coe_one_eq_id, id_eq]
   have hSB : ∀ x ∈ S, ∀ u w, polarBilin Q (x u) (x w) = polarBilin Q u w := by
     rintro _ ⟨a, ha, rfl⟩ u w
     simp only [polarBilin_apply_apply, LinearEquiv.coe_coe]
@@ -177,7 +177,7 @@ theorem exists_twoPlane_conj (hQ : (polarBilin Q).Nondegenerate)
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ :=
     hodd d hdO (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hdp))
   have hdA : d ∈ A := hAmax d hdΩ hdp fun a ha => LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact (twoPlane_commute hζ0 (hkA a ha) v).symm
   have hdfix : ∀ l, l ≠ i → l ≠ j → ∀ a, d (blk Φ l a) = blk Φ l a := fun l hli hlj a =>
     twoPlane_fix hζ0 (Pi.single_eq_of_ne (Ne.symm hli) _) (Pi.single_eq_of_ne (Ne.symm hlj) _) 0
@@ -248,13 +248,13 @@ theorem exists_twoPlane_conj (hQ : (polarBilin Q).Nondegenerate)
     calc M * M = g'⁻¹ * (t * t) * g' := by rw [hM]; group
       _ = 1 := by rw [htt]; group
   have hMM : ∀ v, M (M v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hMM']
+    rw [← mul_apply_eq_comp, hMM']
     rfl
   have hginv : ∀ k, g'⁻¹ (e' k) = e k ∧ g'⁻¹ (f' k) = f k := fun k => by
     constructor
-    · rw [← (hge k).1, ← LinearEquiv.mul_apply, inv_mul_cancel]
+    · rw [← (hge k).1, ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
-    · rw [← (hge k).2, ← LinearEquiv.mul_apply, inv_mul_cancel]
+    · rw [← (hge k).2, ← mul_apply_eq_comp, inv_mul_cancel]
       rfl
   have hspanE : ∀ x ∈ Submodule.span K (Set.range e'),
       g'⁻¹ x ∈ Submodule.span K (Set.range e) := by

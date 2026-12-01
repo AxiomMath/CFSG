@@ -156,7 +156,7 @@ theorem dMinDeg_le_rk_of_nontrivial_mulAut {K B : Type} [Group K] [Finite K] [Co
   have hfr : Module.finrank (ZMod 2) (Additive B) = rk B := by
     have hcard := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive B)
     rw [Nat.card_congr Additive.toMul, Nat.card_zmod] at hcard
-    rw [rk, hcard, padicValNat.prime_pow]
+    rw [rk, hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   let b := Module.finBasisOfFinrankEq (ZMod 2) (Additive B) hfr
   let ψ : K →* (Additive B ≃ₗ[ZMod 2] Additive B) := toGL.comp φ
   have hψ : ψ ≠ 1 := by

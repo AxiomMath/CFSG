@@ -83,7 +83,7 @@ theorem mem_of_commute_elemAbelian_nine (hQ : Vol2Native.SQTKHypCat Q) {E : Subg
 theorem map_perfectResidual_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) :
     (CFSG.perfectResidual G).map (φ : G →* H) = CFSG.perfectResidual H := by
   rw [CFSG.perfectResidual, CFSG.perfectResidual, Subgroup.map_iInf _ φ.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq φ.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq φ.surjective n
 
 theorem not_mem_center_sl2 {F : Type} [Field F] {c : Matrix.SpecialLinearGroup (Fin 2) F}
     (hc : orderOf c = 3) : c ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by

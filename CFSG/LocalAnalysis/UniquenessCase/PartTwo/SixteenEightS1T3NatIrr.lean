@@ -398,12 +398,13 @@ private theorem s16t3_summand_one {N : Subgroup (MulAut W) → Subgroup W → Su
     simp
   exact (sup_eq_right.mpr (hZI 0)).symm.trans hsup'
 
+omit [Finite W] in
 private theorem s16t3_quasisimple_ne_bot {L : Subgroup (MulAut W)}
     (hq : CFSG.Open.IsQuasisimple ↥L) : L ≠ ⊥ := by
   intro hbot
   have : Nontrivial (↥L ⧸ Subgroup.center ↥L) := hq.2.toNontrivial
   have : Subsingleton ↥L := by rw [hbot]; infer_instance
-  have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+  have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := Quot.Subsingleton
   exact (not_subsingleton _) ‹Subsingleton _›
 
 omit [Finite W] in
@@ -542,6 +543,7 @@ theorem SumOfNatShape.eq_one_of_trivial (hq : CFSG.Open.IsQuasisimple ↥L)
       (CFSG.Quasithin.FFC.altDn_faithful (n := n) (by have := s16k_five_le_of_isAlt hq hIs; omega))
       hπ hl htriv
 
+omit [Finite W] in
 theorem SumOfNatShape.exists_move (hq : CFSG.Open.IsQuasisimple ↥L) (h : SumOfNatShape L U Z 1) :
     ∃ l ∈ L, ∃ u ∈ U, l u * u⁻¹ ∉ Z := by
   by_contra hcon

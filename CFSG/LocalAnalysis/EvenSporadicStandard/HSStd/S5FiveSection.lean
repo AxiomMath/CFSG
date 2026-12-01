@@ -109,14 +109,12 @@ theorem exists_psi_of_section [Finite G] (hz2 : z * z = 1) (hz1 : z ≠ 1)
 @[expose] def centralizerSingletonEquiv {X Y : Type*} [Group X] [Group Y] (θ : X ≃* Y) (x : X) :
     ↥(centralizer ({x} : Set X)) ≃* ↥(centralizer ({θ x} : Set Y)) where
   toFun c := ⟨θ c.1, by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg θ (mem_centralizer_singleton_iff.1 c.2)⟩
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.1 c.2).map θ⟩
   invFun c := ⟨θ.symm c.1, by
     rw [mem_centralizer_singleton_iff]
-    have h := mem_centralizer_singleton_iff.1 c.2
-    apply θ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h⟩
+    have h := (mem_centralizer_singleton_iff.1 c.2).map θ.symm
+    rwa [MulEquiv.symm_apply_apply] at h⟩
   left_inv c := Subtype.ext (θ.symm_apply_apply _)
   right_inv c := Subtype.ext (θ.apply_symm_apply _)
   map_mul' a b := Subtype.ext (map_mul θ _ _)

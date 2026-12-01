@@ -165,8 +165,8 @@ theorem jOp_poly [CharP K 2] {m : Matrix (Fin 2) (Fin 2) K} {τ : K} (hτ : τ �
   apply Finsupp.ext
   intro i
   have hw : ⇑(jOp m v) = jFun m ⇑v := funext fun c => jOp_apply m v c
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.mul_apply,
-    Module.End.one_apply, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, jOp_apply, hw]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, mul_apply_eq_comp,
+    one_apply_eq_self, Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, jOp_apply, hw]
   rcases pr_mem isRoot_theta i with h | h | h
   · simp only [jFun_of_neg h, jFun_of_pos (pr_shift_self isRoot_theta h),
       shift_neg_shift isRoot_theta h, hA00, hA01]

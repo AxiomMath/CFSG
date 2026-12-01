@@ -19,7 +19,7 @@ variable {K : Type} [Field K] {D : Type} [AddCommGroup D] [Module K D] {p : ℕ}
   (∀ x y, β (T x) (T y) = β x y) ∧ ∀ x, T ((c ^ (u : ZMod p).val) x) = c (T x)
 
 theorem pow_apply_succ (c : D ≃ₗ[K] D) (m : ℕ) (x : D) : (c ^ (m + 1)) x = c ((c ^ m) x) := by
-  rw [pow_succ', LinearEquiv.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem apply_pow_of_conj {c : D ≃ₗ[K] D} (hc : c ^ p = 1) {u : (ZMod p)ˣ} {T : D ≃ₗ[K] D}
     (h : ∀ x, T ((c ^ (u : ZMod p).val) x) = c (T x)) (a : ZMod p) (x : D) :
@@ -115,7 +115,7 @@ variable [NeZero p]
     change SpNS.frameUnit Φ (torD c 0) = 1
     refine Units.ext (LinearMap.ext fun v => ?_)
     obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-    rw [SpNS.frameUnit_apply, torD_apply, Units.val_one, Module.End.one_apply]
+    rw [SpNS.frameUnit_apply, torD_apply, Units.val_one, one_apply_eq_self]
     congr 2
     funext i
     simp
@@ -130,7 +130,7 @@ variable [NeZero p]
     rw [LinearEquiv.trans_apply, torD_apply, torD_apply, torD_apply]
     congr 2
     funext i
-    rw [toAdd_mul, Pi.add_apply, CoordSL.pow_val_add hc, LinearEquiv.mul_apply]
+    rw [toAdd_mul, Pi.add_apply, CoordSL.pow_val_add hc, mul_apply_eq_comp]
 
 theorem coe_torHomD (hc : c ^ p = 1)
     (hdec : ∀ d d' w w', B (Φ (d, w)) (Φ (d', w')) =

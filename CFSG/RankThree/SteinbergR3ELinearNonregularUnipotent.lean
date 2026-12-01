@@ -163,7 +163,7 @@ theorem exists_pow_char_eq_scalar {p : ℕ} [Fact p.Prime] [CharP k p] [NeZero n
     (Commute.smul_left (Commute.one_left X) c), pow_char_eq_zero_of_cube hp3 hX, add_zero,
     smul_pow, one_pow, GeneralLinearGroup.coe_scalar, Units.val_mk0]
   ext a b
-  rw [Matrix.smul_apply, scalar_apply, diagonal_apply, one_apply, smul_eq_mul]
+  rw [Matrix.smul_apply, scalar_apply, diagonal_apply, Matrix.one_apply, smul_eq_mul]
   split_ifs <;> simp
 
 theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
@@ -219,7 +219,7 @@ theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.P
     exact add_left_cancel h3
   have hW0C : U₀.map (proj n k) ≤ C := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hu₀,
@@ -254,7 +254,7 @@ theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.P
       ∀ z ∈ C, y z ∈ C := by
     intro y hy z hz
     rw [hC, Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-    rw [← hy, ← map_mul, hz, map_mul]
+    rw [← hy, commute_iff_eq, ← map_mul, hz, map_mul]
   have hyP0 : ∀ y ∈ L, ∀ x ∈ P0, y x ∈ P0 := by
     intro y hy x hx
     have hyu := hfixu y hy
@@ -280,7 +280,7 @@ theorem normal_prime_complements_trivial_of_commutantIdeal {p f : ℕ} (hp : p.P
     refine Subgroup.mem_inf.2 ⟨hB ⟨x, rfl⟩, ?_⟩
     have hxC := hP0C hx
     rw [hC, Subgroup.mem_centralizer_singleton_iff] at hxC
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxC]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxC]
   have hWnorm : ∀ y ∈ L, ∀ w ∈ W, y * w * y⁻¹ ∈ W := by
     rintro y hy _ ⟨x, hx, rfl⟩
     exact ⟨y x, hyP0 y hy x hx, by rw [conj_apply_mulAut]⟩

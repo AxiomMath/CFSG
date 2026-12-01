@@ -159,6 +159,7 @@ theorem a5_facts {N : Type*} [Group N]
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card]
     decide
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e₅⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   have hB : CFSG.GH74.Uniqueness.Bender.BenderType N 2 1 1 := .linear 2 le_rfl (e.trans e₅)
   refine ⟨CFSG.Quasithin.H13.NQCat.isRankOneSylow_of_benderType hB, fun E hE hodd => ?_⟩
@@ -183,6 +184,7 @@ theorem sl24_of_psl25 {X : Type} [Group X]
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card]
     decide
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e₄⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact ⟨GaloisField 2 2, inferInstance, inferInstance,
@@ -203,6 +205,7 @@ theorem a5_of_sl24 {F : Type} [Field F] [Finite F]
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card]
     decide
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e₄⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   have hc : Fintype.card F = Fintype.card (GaloisField 2 2) := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF,

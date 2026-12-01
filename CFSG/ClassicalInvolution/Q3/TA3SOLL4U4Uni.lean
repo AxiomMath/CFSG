@@ -20,7 +20,7 @@ theorem planeHom_eq_one {a : SL(2, h.fixedField)} (ha : planeHom h a = 1) : a = 
   rw [planeHom_apply, Matrix.map_apply] at this
   change h.fixedField.subtype _ = _
   rw [this]
-  by_cases hij : i = j <;> simp [hij, one_apply]
+  by_cases hij : i = j <;> simp [hij, Matrix.one_apply]
 
 theorem twoSL2Shape_of_t2 (hp : p ≠ 2) {A : hypSU h 2 0} {l : K}
     {v : Fin 2 ⊕ Fin 2 → HypIndex 2 0 → K}
@@ -58,7 +58,10 @@ theorem twoSL2Shape_of_t2 (hp : p ≠ 2) {A : hypSU h 2 0} {l : K}
   have hC : ∀ x, hypProj h 2 0 (ψ x) ∈
       Subgroup.centralizer ({hypProj h 2 0 A} : Set (hypPSU h 2 0)) := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change (hypProj h 2 0) (ψ x) * (hypProj h 2 0) A =
+      (hypProj h 2 0) A * (hypProj h 2 0) (ψ x)
+    rw [← map_mul, ← map_mul]
     congr 1
     refine Subtype.ext (Units.ext ?_)
     simp only [Subgroup.coe_mul, Units.val_mul]
@@ -81,7 +84,7 @@ theorem false_of_D1 (hp : p ≠ 2) (h8 : p ^ f % 8 ≠ 7) {A : hypSU h 2 0} {d :
   have hdA : ((A : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K).det =
       -d ^ 4 := by
     rw [InvClassU.det_of_eigen h (by simp) (G := 1) (Gi := 1)
-      (by ext i j; simp [hv, one_apply]) (Matrix.one_mul 1) hAv]
+      (by ext i j; simp [hv, Matrix.one_apply]) (Matrix.one_mul 1) hAv]
     simp [Fintype.prod_sum_type]
     ring
   have hd4 : d ^ 4 = -1 := by

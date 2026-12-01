@@ -21,7 +21,7 @@ theorem gen_l3_of_normal {A : Type} [Group A] [Finite A] (T : Subgroup A) [T.Nor
   obtain ⟨g, hg⟩ := hconj
   have hsT : s ∈ T := by
     rw [hg]
-    exact Subgroup.Normal.conj_mem inferInstance z hzT g
+    exact (inferInstance : T.Normal).conj_mem z hzT g
   have hs2 : orderOf s = 2 := by
     rw [hg, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hz2
@@ -39,7 +39,7 @@ theorem gen_u3_of_normal {A : Type} [Group A] [Finite A] (T : Subgroup A) [T.Nor
   obtain ⟨g, hg⟩ := hconj
   have hsT : s ∈ T := by
     rw [hg]
-    exact Subgroup.Normal.conj_mem inferInstance z hzT g
+    exact (inferInstance : T.Normal).conj_mem z hzT g
   have hs2 : orderOf s = 2 := by
     rw [hg, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hz2

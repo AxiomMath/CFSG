@@ -166,7 +166,7 @@ theorem map_lin6Torus (t : Fin 3 → Fˣ) :
       lin6Torus F' (fun i => Units.map (φ : F →* F') (t i)) := by
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, lin6Torus, lin6Torus, coe_diagTorusSL, coe_diagTorusSL,
-    lin6Weights_map, RingHom.mapMatrix_apply, diagonal_map (map_zero φ)]
+    lin6Weights_map, diagonal_map (map_zero φ)]
   rfl
 
 theorem map_lin7Torus (t : Fin 3 → Fˣ) :
@@ -174,7 +174,7 @@ theorem map_lin7Torus (t : Fin 3 → Fˣ) :
       lin7Torus F' (fun i => Units.map (φ : F →* F') (t i)) := by
   apply Subtype.ext
   rw [SpecialLinearGroup.map_apply_coe, lin7Torus, lin7Torus, coe_diagTorusSL, coe_diagTorusSL,
-    lin7Weights_map, RingHom.mapMatrix_apply, diagonal_map (map_zero φ)]
+    lin7Weights_map, diagonal_map (map_zero φ)]
   rfl
 
 end ToriMap

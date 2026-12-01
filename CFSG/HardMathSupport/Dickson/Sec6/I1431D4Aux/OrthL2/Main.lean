@@ -52,14 +52,11 @@ theorem map_centralizer_singleton {T : Type} [Group T] (e : S ≃* T) (g : S) :
   constructor
   · rintro ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    simp only [_root_.MonoidHom.coe_ofClass]
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map e
   · intro hx
     refine ⟨e.symm x, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx
+    simpa using hx.map e.symm
 
 end Generic
 

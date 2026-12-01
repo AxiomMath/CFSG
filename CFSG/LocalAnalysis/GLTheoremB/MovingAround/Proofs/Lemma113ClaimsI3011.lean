@@ -311,8 +311,8 @@ theorem input30_11_holds :
   obtain ⟨v, hv⟩ : ∃ v, g v ≠ v := by
     by_contra hcon
     push Not at hcon
-    exact hg1 (LinearMap.ext fun w => by rw [hcon w, Module.End.one_apply])
+    exact hg1 (LinearMap.ext fun w => by rw [hcon w, one_apply_eq_self])
   refine eq_zero_of_moved hV g ?_ hv β hβ hβg
-  rw [← Module.End.pow_apply, h13, Module.End.one_apply]
+  rw [← pow_apply_eq_iterate, h13, one_apply_eq_self]
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround

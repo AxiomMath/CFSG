@@ -113,7 +113,7 @@ theorem false_of_section {E : Type*} [Group E] [Finite E] [Group.IsPerfect E] {G
           rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff d₂).2 hd₂, mul_one]
         rw [e1, e2, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hVcentral v₁ hv₁ v₂]
   have : IsMulCommutative (E ⧸ D') := ⟨⟨hcomm'⟩⟩
-  have hsub : Subsingleton (E ⧸ D') := inferInstance
+  have hsub : Subsingleton (E ⧸ D') := Group.IsPerfect.subsingleton_of_isMulCommutative
   have hζD : X.ζ ∈ D' := (QuotientGroup.eq_one_iff _).1 (Subsingleton.elim _ _)
   have : X.ζ ∈ V ⊓ D' := ⟨hζV, hζD⟩
   rw [hVD] at this

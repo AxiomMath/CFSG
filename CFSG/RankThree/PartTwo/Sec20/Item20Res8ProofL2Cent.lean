@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 import CFSG.Dihedral.Glauberman.DicksonMaxUp
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -101,7 +102,7 @@ theorem card_le_of_odd_psl2_char_two {F : Type} [Field F]
       exact Dvd.dvd.mul_right (dvd_pow_self 2 hm') _
     exact absurd h2 hnot2
 
-theorem card_le_five_of_odd_psl2_five [Fact (Nat.Prime 5)]
+theorem card_le_five_of_odd_psl2_five
     (C : Subgroup (PSL2MatrixGroup (GaloisField 5 1))) (hodd : Odd (Nat.card C)) :
     Nat.card C ≤ 5 := by
   have hF : Nat.card (GaloisField 5 1) = 5 ^ 1 := GaloisField.card 5 1 one_ne_zero

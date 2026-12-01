@@ -2,8 +2,6 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Rep
 
-set_option linter.unusedSectionVars false
-
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Meierfrankenfeld.Proving.E7Curtis
@@ -54,13 +52,13 @@ theorem baseChangeLin_single (f : Module.End K (Fin d →₀ K)) (b : Fin d) :
 theorem baseChangeLin_mul (f g : Module.End K (Fin d →₀ K)) :
     baseChangeLin ι (f * g) = baseChangeLin ι f * baseChangeLin ι g := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply]
-  rw [baseChangeLin_single, baseChangeLin_single, baseChangeLin_mapVec, Module.End.mul_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp]
+  rw [baseChangeLin_single, baseChangeLin_single, baseChangeLin_mapVec, mul_apply_eq_comp]
 
 theorem baseChangeLin_one : baseChangeLin ι (1 : Module.End K (Fin d →₀ K)) = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
-  rw [baseChangeLin_single, Module.End.one_apply, mapVec_single, map_one]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
+  rw [baseChangeLin_single, one_apply_eq_self, mapVec_single, map_one]
 
 @[expose] def baseChangeRep (ρ : Representation K G (Fin d →₀ K)) :
     Representation k G (Fin d →₀ k) where
@@ -82,16 +80,19 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {k : Type} [Field k] [Finit
 @[expose] def e7Rep56k : Representation k ↥(adjointGroup .E7 K) (Fin e7Data.d →₀ k) :=
   baseChangeRep ι (e7Rep56 K)
 
+omit [Finite k] [CharP k 2] in
 theorem e7Rep56k_mapVec (g : ↥(adjointGroup .E7 K)) (v : Fin e7Data.d →₀ K) :
     e7Rep56k ι g (mapVec ι v) = mapVec ι (e7Rep56 K g v) :=
   baseChangeRep_mapVec ι (e7Rep56 K) g v
 
 @[expose] def e7Chi56k (g : ↥(adjointGroup .E7 K)) : k := ι (e7Chi56 g)
 
+omit [Finite k] [CharP k 2] in
 theorem e7Chi56k_dC (s : Fin (Tag.rank .E7)) (u : Kˣ) :
     e7Chi56k ι (dC .E7 K s u) = ι ((u ^ (if s = e7n6 then (1 : ℤ) else 0) : Kˣ) : K) := by
   rw [e7Chi56k, e7Chi56_dC]
 
+omit [Finite k] [CharP k 2] in
 theorem e7Rep56k_isChevType :
     IsChevType .E7 K 2 exists_weyl_neg_E7 (e7Rep56k ι) (mapVec ι e7Y56) (e7Chi56k ι)
       (Finset.univ.erase e7n6) := by
@@ -132,13 +133,14 @@ theorem e7Rep56_xC_one_single (i : Fin (Tag.rank .E7)) (b : Fin e7Data.d) :
       Finsupp.single b 1 + (if e7Data.wt b i = -1 then Finsupp.single (e7Data_valid.sRefl i b) 1
         else 0) := by
   rw [e7Rep56, pullRep_apply, e7Psi_xC, minRep_xm]
-  simp only [LinearMap.add_apply, Module.End.one_apply, one_smul]
+  simp only [LinearMap.add_apply, one_apply_eq_self, one_smul]
   rw [e7Data_valid.rootOp_single_apply]
 
+omit [Finite k] [CharP k 2] in
 theorem e7Rep56k_xC_one (i : Fin (Tag.rank .E7)) :
     e7Rep56k ι (xC .E7 K i 1) = 1 + e7Data.rootOp k (Pi.single i 1) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.add_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.add_apply, one_apply_eq_self]
   rw [e7Data_valid.rootOp_single_apply]
   have h := e7Rep56k_mapVec ι (xC .E7 K i 1) (Finsupp.single b 1)
   rw [mapVec_single, map_one, e7Rep56_xC_one_single] at h
@@ -148,6 +150,7 @@ theorem e7Rep56k_xC_one (i : Fin (Tag.rank .E7)) :
   · simp [mapVec]
 
 set_option maxRecDepth 20000 in
+omit [Finite k] [CharP k 2] in
 theorem e7Rep56k_fixU_le_line :
     ∀ x ∈ (e7Datum (K := K)).fixU (e7Rep56k ι), ∃ c : k, x = c • Finsupp.single (⟨0, by decide⟩ :
       Fin e7Data.d) 1 := by
@@ -159,7 +162,7 @@ theorem e7Rep56k_fixU_le_line :
     (e7Datum (K := K)).X_le i (xC_mem_X (hw := exists_weyl_neg_E7) i 1)
   have h := hx' _ hmem
   rw [e7Rep56k_xC_one] at h
-  simp only [LinearMap.add_apply, Module.End.one_apply] at h
+  simp only [LinearMap.add_apply, one_apply_eq_self] at h
   exact add_eq_left.1 h
 
 theorem e7Rep56_orbitSpan_top :
@@ -167,6 +170,7 @@ theorem e7Rep56_orbitSpan_top :
   (orbitSpan_pullRep e7Data_valid (e7Psi K) (e7Equiv (K := K)).symm.surjective _).trans
     (orbitSpan_minRep (hV := e7Data_valid) e7_reach)
 
+omit [Finite k] [CharP k 2] in
 theorem e7Rep56k_orbitSpan_top :
     orbitSpan (e7Rep56k ι) (mapVec ι (e7Y56 : Fin e7Data.d →₀ K)) = ⊤ := by
   set S := orbitSpan (e7Rep56k ι) (mapVec ι (e7Y56 : Fin e7Data.d →₀ K)) with hS
@@ -191,6 +195,7 @@ theorem e7Rep56k_orbitSpan_top :
     have := S.smul_mem c h1
     rwa [Finsupp.smul_single, smul_eq_mul, mul_one] at this
 
+omit [Finite k] in
 theorem isSimpleRep_e7Rep56k : IsSimpleRep (e7Rep56k ι) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nontrivial (Fin e7Data.d →₀ k) := ⟨⟨Finsupp.single ⟨0, by decide⟩ 1, 0, fun h => by

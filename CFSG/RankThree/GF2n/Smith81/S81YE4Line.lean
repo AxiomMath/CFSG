@@ -38,22 +38,22 @@ theorem UL_fix_a0 [CharP K 2] {u : (Module.End K (V K))ˣ} (hu : u ∈ UL K) :
     obtain ⟨β, hβ, hzero, hpos, c, rfl⟩ := hx
     rw [e7Data_valid.xu_apply, rootOp_single (K := K) hβ,
       ite_eq_right (pr_a0_ne_neg_one hβ hzero hpos), smul_zero, add_zero]
-  | one => rw [Units.val_one, Module.End.one_apply]
-  | mul x y _ _ hx hy => rw [Units.val_mul, Module.End.mul_apply, hy, hx]
+  | one => rw [Units.val_one, one_apply_eq_self]
+  | mul x y _ _ hx hy => rw [Units.val_mul, mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
     calc ((x⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single (a0 : Fin e7Data.d) 1)
         = ((x⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K))
             (((x : (Module.End K (V K))ˣ) : Module.End K (V K)) (Finsupp.single (a0 : Fin e7Data.d) 1)) := by
           rw [hx]
       _ = Finsupp.single (a0 : Fin e7Data.d) 1 := by
-          rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem act7_mul_apply (g h : G7 K) (v : V K) : act7 (g * h) v = act7 g (act7 h v) := by
   rw [act7_mul]
   rfl
 
 theorem act7_one_apply (v : V K) : act7 (1 : G7 K) v = v := by
-  rw [act7_apply, e7Data_valid.endo_one, Module.End.one_apply]
+  rw [act7_apply, e7Data_valid.endo_one, one_apply_eq_self]
 
 theorem act7_mem_V0_of_mem_LG [CharP K 2] {g : G7 K} (hg : g ∈ LG K) {v : V K} (hv : v ∈ V0 K) :
     act7 g v ∈ V0 K := by

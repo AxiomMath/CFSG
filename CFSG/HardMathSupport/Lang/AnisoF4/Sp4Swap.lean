@@ -48,7 +48,7 @@ theorem sp4Graph_longBlock_sl2Upper [Finite F] (t : F) :
     simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two, minorIdx_three,
       antiIdx_inl_zero, antiIdx_inl_one, antiIdx_inr_zero, antiIdx_inr_one, antiIdx_symm_zero,
       antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, Matrix.transvection,
-      sl2Upper, Sp.blockMat]
+      sl2Upper, Sp.blockMat, Function.swap]
 
 theorem sp4Graph_longBlock_sl2Lower [Finite F] (t : F) :
     sp4Graph F (longBlock F 2 1 (sl2Lower t)) =
@@ -67,7 +67,7 @@ theorem sp4Graph_longBlock_sl2Lower [Finite F] (t : F) :
     simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two, minorIdx_three,
       antiIdx_inl_zero, antiIdx_inl_one, antiIdx_inr_zero, antiIdx_inr_one, antiIdx_symm_zero,
       antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, Matrix.transvection,
-      sl2Lower, Sp.blockMat]
+      sl2Lower, Sp.blockMat, Function.swap]
 
 theorem sp4Graph_shortBlock_sl2Upper [Finite F] (t : F) :
     sp4Graph F (shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1) (sl2Upper t)) =
@@ -86,7 +86,7 @@ theorem sp4Graph_shortBlock_sl2Upper [Finite F] (t : F) :
     simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two, minorIdx_three,
       antiIdx_inl_zero, antiIdx_inl_one, antiIdx_inr_zero, antiIdx_inr_one, antiIdx_symm_zero,
       antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, Matrix.transvection,
-      sl2Upper, Sp.blockMat, pow_two, CharTwo.add_self_eq_zero]
+      sl2Upper, Sp.blockMat, pow_two, CharTwo.add_self_eq_zero, Function.swap]
 
 theorem sp4Graph_shortBlock_sl2Lower [Finite F] (t : F) :
     sp4Graph F (shortBlock F (zero_ne_one : (0 : Fin 2) ≠ 1) (sl2Lower t)) =
@@ -105,7 +105,7 @@ theorem sp4Graph_shortBlock_sl2Lower [Finite F] (t : F) :
     simp [minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two, minorIdx_three,
       antiIdx_inl_zero, antiIdx_inl_one, antiIdx_inr_zero, antiIdx_inr_one, antiIdx_symm_zero,
       antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, Matrix.transvection,
-      sl2Lower, Sp.blockMat, pow_two, CharTwo.add_self_eq_zero]
+      sl2Lower, Sp.blockMat, pow_two, CharTwo.add_self_eq_zero, Function.swap]
 
 section Ranges
 

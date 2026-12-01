@@ -20,7 +20,7 @@ theorem bitK_eq (a t : Nat) : bitK a t = a.testBit t := by
   unfold Nat.testBit
   generalize a >>> t = x
   rw [Nat.and_one_is_mod]
-  try rw [Nat.one_and_eq_mod_two]
+  rw [Nat.one_and_eq_mod_two]
   have hx : x % 2 < 2 := Nat.mod_lt _ (by decide)
   generalize x % 2 = y at *
   interval_cases y <;> rfl

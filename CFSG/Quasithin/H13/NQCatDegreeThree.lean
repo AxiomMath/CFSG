@@ -11,10 +11,11 @@ namespace CFSG.Quasithin.H13.NQCat
 open Subgroup Module
 
 theorem derivedSeries_eq_top_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] (n : ℕ) :
-    derivedSeries G n = ⊤ := by
+    Subgroup.derivedSeries G n = ⊤ := by
   induction n with
-  | zero => exact derivedSeries_zero G
-  | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
+  | zero => exact Subgroup.derivedSeries_zero G
+  | succ n ih =>
+    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem map_perfectResidual_comap_eq {G X : Type*} [Group G] [Group X] [Finite G] (π : G →* X)
     (hπ : Function.Surjective π) {B : Subgroup X} (hB : ⁅B, B⁆ = B) :
@@ -27,7 +28,7 @@ theorem map_perfectResidual_comap_eq {G X : Type*} [Group G] [Group X] [Finite G
     exact ⟨⟨g, hb⟩, rfl⟩
   obtain ⟨n, hn, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := B.comap π)
   have hmap : (CFSG.perfectResidual (B.comap π)).map f = ⊤ := by
-    rw [hn, map_derivedSeries_eq hf, derivedSeries_eq_top_of_isPerfect]
+    rw [hn, Subgroup.map_derivedSeries_eq hf, derivedSeries_eq_top_of_isPerfect]
   have hcomp : π.comp (B.comap π).subtype = B.subtype.comp f := rfl
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hmap, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype]

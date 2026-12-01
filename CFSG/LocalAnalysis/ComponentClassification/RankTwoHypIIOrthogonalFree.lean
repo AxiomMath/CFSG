@@ -73,12 +73,12 @@ theorem false_of_linearConfig (hQ : Q.polarBilin.Nondegenerate)
       have htg : t * g ∈ F := mul_mem htF hg
       obtain ⟨v, rfl⟩ := mem_commSpace.mp hz
       have hrel : g v - v = t ((t * g) v - v - (t v - v)) := by
-        rw [LinearEquiv.mul_apply, sub_sub_sub_cancel_right, map_sub,
+        rw [mul_apply_eq_comp, sub_sub_sub_cancel_right, map_sub,
           apply_apply_of_mul_self htt, apply_apply_of_mul_self htt]
       have h1 := hA (t * g) htg htgD f hf _ (sub_mem_commSpace (t * g) v)
       have h2 := hA t htF htD f hf _ (sub_mem_commSpace t v)
       have h3 : f (t ((t * g) v - v - (t v - v))) = t (f ((t * g) v - v - (t v - v))) := by
-        rw [← LinearEquiv.mul_apply, hcomm f hf t htF, LinearEquiv.mul_apply]
+        rw [← mul_apply_eq_comp, hcomm f hf t htF, mul_apply_eq_comp]
       rw [hrel, h3, map_sub, h1, h2]
     · exact hA g hg hgD f hf z hz
   set W : Submodule K V := ⨆ g : F, commSpace (g : V ≃ₗ[K] V) with hWdef

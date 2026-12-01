@@ -141,7 +141,7 @@ theorem exists_autMat_rootElt_eq_rpBlock {α : Fin r → ℤ} (hα : α ∈ root
 theorem upper_mul_lower_mul_upper {c : K} (hc : c ≠ 0) :
     !![1, c; 0, 1] * !![1, 0; -c⁻¹, 1] * !![1, c; 0, 1] = !![0, c; -c⁻¹, (0 : K)] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, hc]
+  fin_cases i <;> fin_cases j <;> simp [hc]
 
 theorem autMat_rootN {α : Fin r → ℤ} {a b : Fin r ⊕ Fin r} (hab : coordIdx a ≠ coordIdx b)
     (h1 : ∀ t : K, autMat (rootElt r K α t) = rpBlock a b !![1, t; 0, 1])
@@ -159,7 +159,7 @@ theorem rootH_eq_torusElt {α : Fin r → ℤ} (hα : α ∈ roots r) (c : Kˣ) 
     ← rpBlock_diag_eq_autMat_torusElt hab c]
   congr 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem rootN_one_sq_eq_torusElt {α : Fin r → ℤ} (hα : α ∈ roots r) :
     rootN r K α 1 ^ 2 = torusElt r K fun i => (-1 : Kˣ) ^ α i := by
@@ -169,13 +169,13 @@ theorem rootN_one_sq_eq_torusElt {α : Fin r → ℤ} (hα : α ∈ roots r) :
     ← rpBlock_diag_eq_autMat_torusElt hab (-1)]
   congr 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem sl2_rank_one_factorization {t : K} (ht : t ≠ 0) :
     !![0, 1; -1, (0 : K)] * !![1, t; 0, 1] =
       !![1, -t⁻¹; 0, 1] * !![-t⁻¹, 0; 0, (-t⁻¹)⁻¹] * !![1, 0; t⁻¹, 1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, ht]
+  fin_cases i <;> fin_cases j <;> simp [ht]
 
 theorem rootN_one_mul_rootElt {α : Fin r → ℤ} (hα : α ∈ roots r) {t : K} (ht : t ≠ 0) :
     rootN r K α 1 * rootElt r K α t =

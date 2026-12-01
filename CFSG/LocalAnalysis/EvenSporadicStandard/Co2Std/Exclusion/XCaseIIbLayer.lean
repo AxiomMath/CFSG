@@ -46,7 +46,7 @@ theorem XHyp.commutator_le_layer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ t₁
         intro x hx
         have hx' : ((x : X)) ∈ Subgroup.centralizer ({z} : Set X) := by
           rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-          simpa [zE] using congrArg Subtype.val hx
+          simpa [zE, Commute, SemiconjBy] using congrArg Subtype.val hx
         have hxJ : (x : X) ∈ J := ⟨x.2, hx'⟩
         rw [hJeq] at hxJ
         obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxJ
@@ -70,7 +70,7 @@ theorem XHyp.commutator_le_layer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ t₁
         have hcomm : ∀ g : ↥S, g * (w : ↥S) = (w : ↥S) * g :=
           Subgroup.mem_center_iff.mp w.2
         have h1 := congrArg (fun t : ↥S => (t : ↥E)) (hcomm ⟨zE, hzS⟩)
-        simpa using h1.symm
+        simpa [Commute, SemiconjBy] using h1.symm
       have hwz' : ((w : ↥S) : ↥E) = zE := by
         rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzEord).mp (hCE hwz) with h1 | h2
         · exact absurd (Subtype.ext h1) hwS
@@ -87,7 +87,7 @@ theorem XHyp.commutator_le_layer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ t₁
         apply hCE
         rw [Subgroup.mem_centralizer_singleton_iff]
         have h1 := Subgroup.mem_center_iff.mp hzS_center (⟨s, hs⟩ : ↥S)
-        simpa using h1
+        simpa [Commute, SemiconjBy] using h1
       have hzpS : Subgroup.zpowers zE ≤ (S : Subgroup ↥E) := Subgroup.zpowers_le.mpr hzS
       have hScard : Nat.card ↥S = 2 := by
         change Nat.card ↥(S : Subgroup ↥E) = 2
@@ -152,6 +152,7 @@ theorem XHyp.commutator_le_layer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ t₁
       have : IsMulCommutative ↥E :=
         IsMulCommutative.of_comm fun a b => (hσfree.commute_all_of_involutive hσinv a b).eq
       exact hE ((Subgroup.eq_bot_iff_forall (layer X)).mpr fun x hx => by
+        have : Subsingleton ↥E := Group.IsPerfect.subsingleton_of_isMulCommutative
         have h1 : (⟨x, hx⟩ : ↥E) = 1 := Subsingleton.elim _ _
         exact congrArg Subtype.val h1)
   · exact hQ'J.trans inf_le_left

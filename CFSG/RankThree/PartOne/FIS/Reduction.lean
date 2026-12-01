@@ -101,7 +101,7 @@ theorem exists_conj_of_mul_mem {X : Type} [Group X] {E : Set X} (hP : Pair X E)
     have hs := tt_sigma4_conj hT haE hd hx hc.symm (Ne.symm hda) (Ne.symm hxa)
     have hdx : d * x ∈ N := by rw [← hc]; exact hxd
     have hmem : a * d * x * a ∈ N := by
-      have := Subgroup.Normal.conj_mem hNn _ hdx a
+      have := hNn.conj_mem _ hdx a
       rw [tt_inv_eq hT haE] at this
       simpa only [mul_assoc] using this
     exact ⟨a * d * x * a, hmem, hs.symm⟩
@@ -125,7 +125,7 @@ theorem normal_le_closure_conjOrbit {X : Type} [Group X] {E : Set X} (hP : Pair 
     rintro _ ⟨n, hn, rfl⟩
     have : n * d * n⁻¹ * d⁻¹ = n * (d * n⁻¹ * d⁻¹) := by group
     rw [this]
-    exact mul_mem hn (Subgroup.Normal.conj_mem hNn _ (inv_mem hn) d)
+    exact mul_mem hn (hNn.conj_mem _ (inv_mem hn) d)
   have hCE : C ≤ Subgroup.closure (conjOrbit N d) := by
     rw [hC, Subgroup.closure_le]
     rintro _ ⟨n, hn, rfl⟩
@@ -173,7 +173,7 @@ theorem normal_le_closure_conjOrbit {X : Type} [Group X] {E : Set X} (hP : Pair 
     intro n hn
     refine (Pair.mem_center_iff hP).2 fun e he => ?_
     obtain ⟨g, rfl⟩ := isConj_iff.1 (Pair.isConj hP hd he)
-    have hn' : g⁻¹ * n * g ∈ N := by simpa using Subgroup.Normal.conj_mem hNn n hn g⁻¹
+    have hn' : g⁻¹ * n * g ∈ N := by simpa using hNn.conj_mem n hn g⁻¹
     have h := hdN _ hn'
     calc g * d * g⁻¹ * n = g * (d * (g⁻¹ * n * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * n * g) * d) * g⁻¹ := by rw [h]
@@ -192,7 +192,7 @@ theorem closure_conjOrbit_eq {X : Type} [Group X] {E : Set X} (hP : Pair X E)
     have h : n * d * n⁻¹ = (n * (d * n⁻¹ * d⁻¹)) * d := by group
     rw [h]
     exact mul_mem (Subgroup.mem_sup_left (mul_mem hn
-      (Subgroup.Normal.conj_mem hNn _ (inv_mem hn) d)))
+      (hNn.conj_mem _ (inv_mem hn) d)))
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers d))
   · rw [Subgroup.zpowers_le]
     exact Subgroup.subset_closure ⟨1, one_mem _, by simp⟩
@@ -209,7 +209,7 @@ theorem centralizer_eq_bot_of_minimal {X : Type} [Group X] {E : Set X} (hP : Pai
   have hCn : (Subgroup.centralizer (N : Set X)).Normal := ⟨fun c hc g => by
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro n hn
-    have hn' : g⁻¹ * n * g ∈ N := by simpa using Subgroup.Normal.conj_mem hNn n hn g⁻¹
+    have hn' : g⁻¹ * n * g ∈ N := by simpa using hNn.conj_mem n hn g⁻¹
     have := (conj_comm_iff g (g⁻¹ * n * g) c).2 (hc _ hn')
     rw [show g * (g⁻¹ * n * g) * g⁻¹ = n by group] at this
     exact this⟩

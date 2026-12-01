@@ -212,7 +212,7 @@ private theorem hdRo7DDSdRAux_backward_aux {G : Type} [Group G] [Finite G] (p : 
         c i * Multiplicative.toAdd (f i)) →
       a ∈ ggAutomizer L Bs := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro a σ c hσ0 hc0 hc hcprod hcount hrel
     let τ : (Fin (k + 1) → Multiplicative (ZMod p)) ≃* ↥Bs :=
       hdRo7CLCoordAux_tau p B Bs x L k τT hτT τC Φ

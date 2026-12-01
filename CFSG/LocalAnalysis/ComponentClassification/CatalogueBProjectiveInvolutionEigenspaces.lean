@@ -26,7 +26,7 @@ theorem positiveProjection_mem (T : Module.End K V) (b : K) (hb : b ≠ 0)
     simpa using congrArg (fun f : Module.End K V => f x) hsquare
   rw [Module.End.mem_eigenspace_iff]
   simp only [positiveProjection, LinearMap.smul_apply, LinearMap.add_apply,
-    Module.End.one_apply, map_smul, map_add, hs, smul_smul, smul_add]
+    one_apply_eq_self, map_smul, map_add, hs, smul_smul, smul_add]
   match_scalars <;> field_simp
 
 theorem negativeProjection_mem (T : Module.End K V) (b : K) (hb : b ≠ 0)
@@ -36,7 +36,7 @@ theorem negativeProjection_mem (T : Module.End K V) (b : K) (hb : b ≠ 0)
     simpa using congrArg (fun f : Module.End K V => f x) hsquare
   rw [Module.End.mem_eigenspace_iff]
   simp only [negativeProjection, LinearMap.smul_apply, LinearMap.sub_apply,
-    Module.End.one_apply, map_smul, map_sub, hs, smul_smul, smul_sub]
+    one_apply_eq_self, map_smul, map_sub, hs, smul_smul, smul_sub]
   match_scalars <;> field_simp
 
 theorem positiveProjection_add_negativeProjection (T : Module.End K V) (b : K)
@@ -44,7 +44,7 @@ theorem positiveProjection_add_negativeProjection (T : Module.End K V) (b : K)
     positiveProjection T b x + negativeProjection T b x = x := by
   have hh : (2 : K)⁻¹ + (2 : K)⁻¹ = 1 := by field_simp; ring
   simp only [positiveProjection, negativeProjection, LinearMap.smul_apply,
-    LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply]
+    LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self]
   calc
     (2 : K)⁻¹ • (x + b⁻¹ • T x) + (2 : K)⁻¹ • (x - b⁻¹ • T x) =
         ((2 : K)⁻¹ + (2 : K)⁻¹) • x := by module

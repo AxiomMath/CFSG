@@ -87,13 +87,14 @@ theorem map_centralizer_singleton {A : Type*} [Group A] {φ : A →* G} (hφ : F
     rw [mem_inf]
     refine ⟨⟨x, rfl⟩, ?_⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    rw [mem_centralizer_singleton_iff]
+    exact hx.map φ
   · intro hg
     obtain ⟨⟨x, rfl⟩, hx⟩ := mem_inf.1 hg
     refine ⟨x, ?_, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hx
+    rw [mem_centralizer_singleton_iff] at hx
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact hφ hx
+    exact hx.of_map hφ
 
 theorem mem_normalizer_sup {Q₁ Q₂ : Subgroup G} {m : G} (h₁ : m ∈ normalizer (Q₁ : Set G))
     (h₂ : m ∈ normalizer (Q₂ : Set G)) : m ∈ normalizer ((Q₁ ⊔ Q₂ : Subgroup G) : Set G) := by

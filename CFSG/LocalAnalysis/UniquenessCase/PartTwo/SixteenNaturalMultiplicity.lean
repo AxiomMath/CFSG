@@ -259,6 +259,7 @@ private theorem binaryNaturalSL_tilde (h : ThreeNat A L T) {I : Subgroup V}
   rw [quotLActionHom_apply]
   exact (congrArg Additive.toMul (quotAlphaL_apply_mk h l v)).symm
 
+omit [Finite V] in
 private theorem exists_natSum3_quot (h : ThreeNat A L T) (hL : IsL3 ↥L 1) :
     NatSum3 (quotLImage h) (⊤ : Subgroup (V ⧸ modFix L (⊤ : Subgroup V))) := by
   have hc : Nat.card ↥L = 168 := CFSG.LocalAnalysis.WeakClosure81.card_eq_of_isL3 hL
@@ -284,7 +285,8 @@ private theorem finrank_quot_eq_nine (h : ThreeNat A L T) (hL : IsL3 ↥L 1) :
   have h3 : padicValNat 2 (2 ^ Module.finrank (ZMod 2) (Additive (V ⧸ modFix L ⊤))) = 9 := by
     rw [← MulAutTwo.card_eq_pow_finrank (V := V ⧸ modFix L (⊤ : Subgroup V))]
     exact h1
-  rwa [padicValNat.prime_pow] at h3
+  rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h3
+  exact h3
 
 end Summands
 

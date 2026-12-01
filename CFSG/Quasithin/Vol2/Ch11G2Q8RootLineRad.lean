@@ -48,7 +48,7 @@ theorem factG2RootLineRad_holds : FactG2RootLineRad := by
     have hm' : padicValNat 2 CE.index = 2 * n := by
       rw [hCE]
       exact hm
-    rw [hk, padicValNat.prime_pow] at hm'
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm'
     rw [hk, hm', hK, ← pow_mul, mul_comm]
   have hZidx : ((Subgroup.centralizer (L : Set G)).subgroupOf V).index = Nat.card K ^ 6 := by
     have htop : hf.img ⊤ = ⊤ := by

@@ -66,8 +66,7 @@ theorem kaFix_slMapN_eq_range (σ : F ≃+* F) :
   · rintro ⟨A, rfl⟩
     rw [mem_kaFix_slMapN]
     intro i j
-    simp only [kaSlInclN, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply]
+    simp only [kaSlInclN, Matrix.SpecialLinearGroup.map_apply_coe]
     exact fixedField_apply σ (A i j)
 
 @[expose] noncomputable def kaFixSlEquivN (σ : F ≃+* F) :

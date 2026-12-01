@@ -237,37 +237,37 @@ theorem false_of_mem_sup_pPrimeCoreOf {A : Subgroup G} (hAF : A ∈ partTwoF G) 
       rw [hr']
       group
     have hk' : F ⟨k, hkLA⟩ ∈ commutator ↥Γ := hFL ⟨k, hKLe hkK⟩
-    have hr3 : Abelianization.of (F ⟨r, hrLA⟩) ^ 3 = 1 := by
+    have hr3 : Group.Abelianization.of (F ⟨r, hrLA⟩) ^ 3 = 1 := by
       have hrexp : (⟨r, hrLA⟩ : ↥(Le ⊔ A)) =
           (⟨k, hkLA⟩ * ⟨e, heLA⟩ ^ i)⁻¹ * ⟨a, haLA⟩ := by
         rw [hsplit]
         group
-      have hkab : Abelianization.of (F ⟨k, hkLA⟩) = 1 := by
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      have hkab : Group.Abelianization.of (F ⟨k, hkLA⟩) = 1 := by
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
         exact hk'
-      have he3 : Abelianization.of (F ⟨e, heLA⟩) ^ 3 = 1 := by
+      have he3 : Group.Abelianization.of (F ⟨e, heLA⟩) ^ 3 = 1 := by
         rw [← map_pow, ← map_pow]
         have : (⟨e, heLA⟩ : ↥(Le ⊔ A)) ^ 3 = 1 := Subtype.ext (by simpa using hA3 e he)
         rw [this, map_one, map_one]
-      have ha3 : Abelianization.of (F ⟨a, haLA⟩) ^ 3 = 1 := by
+      have ha3 : Group.Abelianization.of (F ⟨a, haLA⟩) ^ 3 = 1 := by
         rw [← map_pow, ← map_pow]
         have : (⟨a, haLA⟩ : ↥(Le ⊔ A)) ^ 3 = 1 := Subtype.ext (by simpa using hA3 a ha)
         rw [this, map_one, map_one]
       rw [hrexp, map_mul, map_mul, map_inv, map_inv, map_mul, map_mul, map_zpow, map_zpow, hkab,
         one_mul, mul_pow, inv_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, mul_comm i,
         zpow_mul, zpow_natCast, he3, one_zpow, inv_one, one_mul, zpow_natCast, ha3]
-    have hrm : Abelianization.of (F ⟨r, hrLA⟩) ^ orderOf r = 1 := by
+    have hrm : Group.Abelianization.of (F ⟨r, hrLA⟩) ^ orderOf r = 1 := by
       rw [← map_pow, ← map_pow]
       have : (⟨r, hrLA⟩ : ↥(Le ⊔ A)) ^ orderOf r = 1 :=
         Subtype.ext (by simp)
       rw [this, map_one, map_one]
     have hcop : Nat.Coprime 3 (orderOf r) :=
       Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard N hr) hN
-    have hr1 : Abelianization.of (F ⟨r, hrLA⟩) = 1 := by
+    have hr1 : Group.Abelianization.of (F ⟨r, hrLA⟩) = 1 := by
       have := pow_gcd_eq_one.mpr ⟨hr3, hrm⟩
       rwa [hcop.gcd_eq_one, pow_one] at this
     have hr' : F ⟨r, hrLA⟩ ∈ commutator ↥Γ := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact hr1
     rw [hsplit, map_mul, map_mul, map_zpow]
     exact D.mul_mem (D.mul_mem (Subgroup.mem_sup_left hk')

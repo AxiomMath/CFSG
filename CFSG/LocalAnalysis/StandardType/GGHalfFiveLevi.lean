@@ -34,7 +34,7 @@ theorem trace_low5 : Matrix.trace (low5 : Matrix (Fin 3) (Fin 3) F4) = f4Omega ^
   rw [Matrix.trace_fin_three]
   simp
   rw [f4Omega_sq']
-  try ring
+  ring
 
 theorem trace_up5 : Matrix.trace (up5 : Matrix (Fin 3) (Fin 3) F4) = f4Omega ^ 2 := by
   change Matrix.trace (!![0, 1, 0; 1, f4Omega, 0; 0, 0, 1] : Matrix (Fin 3) (Fin 3) F4) =
@@ -54,7 +54,7 @@ theorem trace_low5_inv :
   rw [Matrix.trace_fin_three]
   simp [CharTwo.neg_eq]
   rw [f4Omega_sq']
-  try ring
+  ring
 
 theorem trace_up5_inv :
     Matrix.trace ((up5⁻¹ : SpecialLinearGroup (Fin 3) F4) : Matrix (Fin 3) (Fin 3) F4) =

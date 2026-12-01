@@ -29,9 +29,9 @@ theorem le_of_normal_of_trivial_centralizer {K P : Subgroup Γ} [K.Normal] [P.No
     rw [Subgroup.mem_bot]
     refine hC p fun k hk => ?_
     have hK : p * k * p⁻¹ * k⁻¹ ∈ K :=
-      K.mul_mem (Subgroup.Normal.conj_mem inferInstance k hk p) (K.inv_mem hk)
+      K.mul_mem (Subgroup.Normal.conj_mem k hk p) (K.inv_mem hk)
     have hPm : p * k * p⁻¹ * k⁻¹ ∈ P := by
-      have := P.mul_mem hp (Subgroup.Normal.conj_mem inferInstance p⁻¹ (P.inv_mem hp) k)
+      have := P.mul_mem hp (Subgroup.Normal.conj_mem p⁻¹ (P.inv_mem hp) k)
       simpa [mul_assoc] using this
     have hmem : (⟨p * k * p⁻¹ * k⁻¹, hK⟩ : ↥K) ∈ P.subgroupOf K := hPm
     rw [h0, Subgroup.mem_bot] at hmem

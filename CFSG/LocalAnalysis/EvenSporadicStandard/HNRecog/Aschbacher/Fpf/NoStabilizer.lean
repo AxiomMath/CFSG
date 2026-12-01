@@ -94,6 +94,7 @@ theorem isEmpty_mulEquiv_stabilizer (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V))
       _ = w := by simp
   have hy0S : (1, y₀) ∈ S := (hmemB y₀).mpr hfixB
   refine ⟨fun e => ?_⟩
+  have : IsSimpleGroup A5 := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup S := e.isSimpleGroup
   let K₁ : Subgroup S := MonoidHom.ker ((MonoidHom.snd A5 A5).comp S.subtype)
   let K₂ : Subgroup S := MonoidHom.ker ((MonoidHom.fst A5 A5).comp S.subtype)

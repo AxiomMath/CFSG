@@ -110,7 +110,7 @@ theorem ggQ2gwElt_coord (C : Fin n → Fin n → ZMod 3) (h : Fin n → U)
     have hroot : α j (ggQ2gwElt h α h2 l v) =
         ggQ2gwRoot C j (ggQ2gwAct C l (ggQ2gwCoord h hli hsp v)) := by
       rw [ggQ2gw_root_eq C h hli hsp α hα j, ih]
-    rw [hstep, LinearEquiv.mul_apply, Module.reflection_apply (h := h2 j), map_sub,
+    rw [hstep, mul_apply_eq_comp, Module.reflection_apply (h := h2 j), map_sub,
       map_smul, ih, ggQ2gwCoord_h, hroot]
     change ggQ2gwAct C l (ggQ2gwCoord h hli hsp v) -
         ggQ2gwRoot C j (ggQ2gwAct C l (ggQ2gwCoord h hli hsp v)) • ggQ2gwE j =
@@ -290,7 +290,7 @@ theorem ggQ2gw_kill_of_entry (C : Fin 4 → Fin 4 → ZMod 3) {U : Type} [AddCom
         ggQ2gwElt h α h2 (E.w m) * Module.reflection (h2 (E.j m)) *
           (ggQ2gwElt h α h2 (E.w m))⁻¹ := by
       ext v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Module.reflection_apply (h := hfc m),
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_apply (h := hfc m),
         Module.reflection_apply (h := h2 (E.j m)), map_sub, map_smul, LinearEquiv.coe_inv,
         LinearEquiv.apply_symm_apply]
       simp only [f, c]
@@ -389,7 +389,7 @@ theorem ggQ2gw_line_of_trans (C : Fin n → Fin n → ZMod 3) (h : Fin n → U)
         (ggQ2gwElt_mem h α h2 (word (ggQ2gwCoord h hli hsp (T.symm d))))
     exact Subgroup.mul_mem _ hrev
       (ggQ2gwElt_mem h α h2 (word (ggQ2gwCoord h hli hsp d)))
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
     rcases key with key | key
     · rw [key, LinearEquiv.apply_symm_apply]
       exact Submodule.mem_span_singleton_self d
@@ -542,7 +542,7 @@ private lemma ggQ2gwForm_closure (C : Fin n → Fin n → ZMod 3) (wt : Fin n �
         simp
       mul_mem' := by
         intro x y hx hy u v
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         rw [hx, hy]
       inv_mem' := by
         intro x hx u v
@@ -588,10 +588,10 @@ private lemma ggQ2gwForm_normalizer_weyl (C : Fin n → Fin n → ZMod 3) (wt : 
   have hconj : T * g * T⁻¹ ∈ ggQ2WeylOf h α :=
     (Subgroup.mem_normalizer_iff.mp hT g).mp hg
   have hTu : (T * g * T⁻¹) (T u) = T (g u) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply]
   have hTv : (T * g * T⁻¹) (T v) = T (g v) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.coe_inv,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv,
       LinearEquiv.symm_apply_apply]
   rw [← hTu, ← hTv]
   exact ggQ2gwForm_mem_weyl C wt hsym h hli hsp α hα hdiag hconj (T u) (T v)

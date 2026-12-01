@@ -50,7 +50,7 @@ theorem commute_fixed_phi3 (β : Fin C.s → ZMod 3) {g h : V ≃ₗ[K] V}
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hh).1).2
   have ex : ∀ (k : V ≃ₗ[K] V), k * x = x * k → ∀ w, k (x w) = x (k w) := fun k hk w => by
     have := congrArg (fun f : V ≃ₗ[K] V => f w) hk
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hg1 : ∀ v₁, x (x v₁) + x v₁ + v₁ = 0 → g v₁ = v₁ := by
     intro v₁ hv₁
     by_cases hk : phi3 K ∈ primaryFactors x.toLinearMap
@@ -82,7 +82,7 @@ theorem commute_fixed_phi3 (β : Fin C.s → ZMod 3) {g h : V ≃ₗ[K] V}
   have hgv₀ : x (g v₀) = g v₀ := by rw [← ex g hgx, hv₀]
   have hhv₁ : x (x (h v₁)) + x (h v₁) + h v₁ = 0 := by
     rw [← ex h hhx, ← ex h hhx, ← map_add, ← map_add, hv₁, map_zero]
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [hg1 v₁ hv₁, hh0 v₀ hv₀, hg1 _ hhv₁, hh0 _ hgv₀]
 
 end Commute

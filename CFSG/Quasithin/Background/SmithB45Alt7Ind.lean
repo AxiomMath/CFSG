@@ -115,7 +115,7 @@ theorem phiI_gen {c : Bool} {ψ : Vec 4 →ₗ[ZMod 2] Additive V}
     rw [wmap_intertwine (fun b' => lin 4 (blkOf (rB c) b'))
       (fun b' => ((sigma6 ι (gen b') : Additive V ≃ₗ[ZMod 2] Additive V) :
         Additive V →ₗ[ZMod 2] Additive V)) ψ (fun b' s => hψ b' s), ← σ_evalG]
-    rw [sigma6_apply, ← LinearEquiv.mul_apply, ← map_mul, ← LinearEquiv.mul_apply, ← map_mul]
+    rw [sigma6_apply, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     have h1 : gen7 b * tk k = tk ((gen7 b : Perm (Fin 7)) k) * j6 (evalG (cosW b k.val)) :=
       Subtype.ext (coset_rel b k)
     rw [h1]

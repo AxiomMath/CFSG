@@ -265,8 +265,8 @@ theorem comp1 (Γ : Subgroup SL(4, F)) (hG : ∀ g : SL(2, F), planar g ∈ Γ) 
     (by
       rw [hcoe]
       ext i; fin_cases i <;> simp [rEinv, Matrix.vecMul, dotProduct, Fin.sum_univ_four]
-      all_goals (try field_simp)
-      all_goals (try ring))
+      field_simp
+      ring)
     (by simp [dotProduct, Fin.sum_univ_four])
   exact peelA Γ hG ![α0 * α0 + α1 * α1, 0, 0, 0] ![0, 0, γ0 * α0 + γ1 * α1, γ1 * α0 - γ0 * α1] ![0, t, 0, 0]
     (by simp) (by simp) (by simp) (by simp) (by simp [dotProduct, Fin.sum_univ_four]) h
@@ -289,7 +289,7 @@ theorem comp2 (Γ : Subgroup SL(4, F)) (hG : ∀ g : SL(2, F), planar g ∈ Γ) 
     (by
       rw [hcoe]
       ext i; fin_cases i <;> simp [rEinv, Matrix.vecMul, dotProduct, Fin.sum_univ_four]
-      all_goals (try field_simp))
+      field_simp)
     (by simp [dotProduct, Fin.sum_univ_four])
   exact peelA Γ hG ![0, α0 * α0 + α1 * α1, 0, 0] ![0, 0, -(γ1 * α0 - γ0 * α1), γ0 * α0 + γ1 * α1] ![t, 0, 0, 0]
     (by simp) (by simp) (by simp) (by simp) (by simp [dotProduct, Fin.sum_univ_four]) h

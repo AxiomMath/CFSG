@@ -186,7 +186,9 @@ theorem perfect_core_of_cover {X Y : Type*} [Group X] [Group Y] (ρ : X →* Y)
       intro g hg
       have : g * a = a * g := Subgroup.mem_centralizer_singleton_iff.1 (hP'C hg)
       show ρ g ∈ centralizer ({ρ a} : Set Y)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, this]
+      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+      show ρ g * ρ a = ρ a * ρ g
+      rw [← map_mul, ← map_mul, this]
     have hP'D : ∀ x ∈ P', ρ x ∈ D := by
       intro x hx
       have h1 : P'.map ρ ≤ D := by

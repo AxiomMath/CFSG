@@ -103,13 +103,13 @@ theorem four_le_finrank_of_act (hsurj : Function.Surjective β) {c : GLV V}
   have f11 : pairFun p (σ p) (β w₁) = 1 := by
     rw [F _ _ _ _ _ hβ₁]; simp [h1, h2, h3, Ne.symm h1]
   have f12 : pairFun p (σ p) (β w₂) = 0 := by
-    rw [F _ _ _ _ _ hβ₂]; simp [h4, h1, h2, h3, Ne.symm h1]; try decide
+    rw [F _ _ _ _ _ hβ₂]; simp [h4, h1, h2, h3, Ne.symm h1]; decide
   have f13 : pairFun p (σ p) (β w₃) = 0 := by
     rw [F _ _ _ _ _ hβ₃]; simp [Ne.symm hdp, Ne.symm hdq, Ne.symm e1, Ne.symm e2, Ne.symm e4, Ne.symm e5]
   have f14 : pairFun p (σ p) (β w₄) = 0 := by
     rw [F _ _ _ _ _ hβ₄]; simp [k4, Ne.symm hdp, Ne.symm hdq, Ne.symm e1, Ne.symm e2, Ne.symm e4, Ne.symm e5]
   have f21 : pairFun p (σ (σ p)) (β w₁) = 0 := by
-    rw [F _ _ _ _ _ hβ₁]; simp [h1, h3, Ne.symm h2, Ne.symm h3]; try decide
+    rw [F _ _ _ _ _ hβ₁]; simp [h1, h3, Ne.symm h2, Ne.symm h3]; decide
   have f22 : pairFun p (σ (σ p)) (β w₂) = 1 := by
     rw [F _ _ _ _ _ hβ₂]; simp [h4, h1, h3, Ne.symm h2, Ne.symm h3]
   have f23 : pairFun p (σ (σ p)) (β w₃) = 0 := by
@@ -123,13 +123,13 @@ theorem four_le_finrank_of_act (hsurj : Function.Surjective β) {c : GLV V}
   have f33 : pairFun d (σ d) (β w₃) = 1 := by
     rw [F _ _ _ _ _ hβ₃]; simp [k1, k2, k3, Ne.symm k1]
   have f34 : pairFun d (σ d) (β w₄) = 0 := by
-    rw [F _ _ _ _ _ hβ₄]; simp [k4, k1, k2, k3, Ne.symm k1]; try decide
+    rw [F _ _ _ _ _ hβ₄]; simp [k4, k1, k2, k3, Ne.symm k1]; decide
   have f41 : pairFun d (σ (σ d)) (β w₁) = 0 := by
     rw [F _ _ _ _ _ hβ₁]; simp [hdp, hdq, hdr, e4, e5, e6]
   have f42 : pairFun d (σ (σ d)) (β w₂) = 0 := by
     rw [F _ _ _ _ _ hβ₂]; simp [h4, hdp, hdq, hdr, e4, e5, e6]
   have f43 : pairFun d (σ (σ d)) (β w₃) = 0 := by
-    rw [F _ _ _ _ _ hβ₃]; simp [k1, k3, Ne.symm k2, Ne.symm k3]; try decide
+    rw [F _ _ _ _ _ hβ₃]; simp [k1, k3, Ne.symm k2, Ne.symm k3]; decide
   have f44 : pairFun d (σ (σ d)) (β w₄) = 1 := by
     rw [F _ _ _ _ _ hβ₄]; simp [k4, k1, k3, Ne.symm k2, Ne.symm k3]
   refine le_finrank_of_dual' (β := β) ![w₁, w₂, w₃, w₄] (fun i => by fin_cases i <;> assumption)

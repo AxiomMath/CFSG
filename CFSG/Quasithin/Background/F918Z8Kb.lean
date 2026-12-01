@@ -130,9 +130,12 @@ theorem d321k_add_copy [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ A : Subgroup �
     rw [hP', Subgroup.map_comap_eq_self_of_surjective (QuotMod.mk_surjective P hP)]
   have h1 := B1More.card_map_mul_card_inf_ker P' (QuotMod.mk P hP)
   rw [QuotMod.ker_mk, hmapP', inf_eq_right.2 hPP'] at h1
+  have hmul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
+      padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := fun ha hb => by
+    simpa only [Nat.padicValNat_def] using Nat.multiplicity_mul (p := 2) ha hb
   have hrkP' : rk ↥P' = rk ↥P + rk ↥V := by
     unfold rk at hrk1 ⊢
-    rw [← h1, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hrk1, add_comm]
+    rw [← h1, hmul Nat.card_pos.ne' Nat.card_pos.ne', hrk1, add_comm]
   refine ⟨P', hPP', hP'inv, hrkP', ?_⟩
   have himg : (P' ⊓ F).map (QuotMod.mk P hP) ≤ S ⊓ F' := by
     rintro _ ⟨x, hx, rfl⟩
@@ -154,7 +157,7 @@ theorem d321k_add_copy [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ A : Subgroup �
   rw [hPF] at h2
   have h2' : rk ↥((P' ⊓ F).map (QuotMod.mk P hP)) + rk ↥(P ⊓ F) = rk ↥(P' ⊓ F) := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h2]
+    rw [← hmul Nat.card_pos.ne' Nat.card_pos.ne', h2]
   have h3 : rk ↥((P' ⊓ F).map (QuotMod.mk P hP)) ≤ rk ↥(S ⊓ F') := rk_mono himg
   have h4 : rk ↥(P ⊓ F) ≤ rk ↥P := rk_mono inf_le_left
   have h5 : rk ↥(V ⊓ F) ≤ rk ↥V := rk_mono inf_le_left

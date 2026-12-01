@@ -36,14 +36,14 @@ theorem map_baseChangeGL_toralCentralizer
   · rintro ⟨g, hg, rfl⟩
     obtain ⟨hgG, hgc⟩ := mem_toralCentralizer.1 hg
     refine ⟨⟨g, hgG, rfl⟩, ?_⟩
-    rw [← map_mul, ← map_mul]
+    rw [commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     calc g * rootDiagUnit τ b = (rootDiagUnit τ b * g * (rootDiagUnit τ b)⁻¹) *
         rootDiagUnit τ b := by rw [hgc]
       _ = rootDiagUnit τ b * g := by group
   · rintro ⟨⟨g, hgG, rfl⟩, hc⟩
     refine ⟨g, mem_toralCentralizer.2 ⟨hgG, ?_⟩, rfl⟩
-    rw [← map_mul, ← map_mul] at hc
+    rw [commute_iff_eq, ← map_mul, ← map_mul] at hc
     have hc' := baseChangeGL_injective ι hc
     calc rootDiagUnit τ b * g * (rootDiagUnit τ b)⁻¹ =
         (g * rootDiagUnit τ b) * (rootDiagUnit τ b)⁻¹ := by rw [← hc']

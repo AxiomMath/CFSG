@@ -277,8 +277,7 @@ theorem mulAut_eq_bot_of_central {K : Type} [Group K] [Finite K] (hZ : center K 
     (fun W hW hWz hTW => h1 W hW hWz fun t ht => hTW ⟨t, ht, rfl⟩) ?_ hV
     (fun _ ⟨t, ht, e⟩ => e ▸ hTV t ht)
   · rintro _ ⟨t, ht, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hTz ht)]
+    exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp (hTz ht)).map ι)
   · intro E hE hEK hTE hEz
     set E₀ := E.comap ι
     have hmap : E₀.map ι = E := map_comap_eq_self hEK
@@ -300,7 +299,7 @@ theorem mulAut_eq_bot_of_central {K : Type} [Group K] [Finite K] (hZ : center K 
       rintro x ⟨hx, hxz⟩
       have hmem : ι x ∈ E ⊓ centralizer ({ι z} : Set (MulAut K)) := by
         refine ⟨hx, mem_centralizer_singleton_iff.mpr ?_⟩
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hxz]
+        exact (mem_centralizer_singleton_iff.mp hxz).map ι
       rw [hEz, mem_bot] at hmem
       exact mem_bot.mpr (hinj (hmem.trans (map_one ι).symm))
     rw [← hmap, h2 E₀ hE₀ab hTE₀ hE₀z, Subgroup.map_bot]

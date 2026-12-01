@@ -126,8 +126,8 @@ theorem s16c11_le_centralizer_of_mem_aSet_two (hW : ∀ w : W, w ^ 2 = 1)
   have hmqD : E3.mQuot A D < 2 := by
     have h1 : E3.mQuot A D = 1 := by
       unfold E3.mQuot
-      rw [hrel]
-      exact padicValNat_self
+      rw [hrel, Nat.padicValNat_def]
+      exact Nat.Prime.multiplicity_self (p := 2)
     omega
   have hfixD : fixV D = fixV A := hAfix D hDA hmqD
   have hD2 : IsPGroup 2 D := fun d => ⟨1, by

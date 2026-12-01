@@ -203,12 +203,12 @@ theorem offender_periodic_data
     have hff' : f * f' = 1 := by
       apply LinearMap.ext
       intro v
-      rw [Module.End.mul_apply, hf', hf, ← Module.End.mul_apply, ← Units.val_mul]
+      rw [mul_apply_eq_comp, hf', hf, ← mul_apply_eq_comp, ← Units.val_mul]
       simp
     have hf'f : f' * f = 1 := by
       apply LinearMap.ext
       intro v
-      rw [Module.End.mul_apply, hf, hf', ← Module.End.mul_apply, ← Units.val_mul]
+      rw [mul_apply_eq_comp, hf, hf', ← mul_apply_eq_comp, ← Units.val_mul]
       simp
     have hMM' : Mf * Mf' = 1 := by
       rw [hMf, hMf', ← LinearMap.toMatrix_mul, hff', LinearMap.toMatrix_one]
@@ -229,13 +229,13 @@ theorem offender_periodic_data
       have hrel : f * repD (repOfSubgroup L') (φS s) = repD (repOfSubgroup L') (φS s') * f := by
         apply LinearMap.ext
         intro v
-        rw [Module.End.mul_apply, Module.End.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         show f ((φS s : (Module.End (ZMod 2) V)ˣ).val v) = (φS s' : (Module.End (ZMod 2) V)ˣ).val (f v)
         rw [hf, hf, hφS, hφS]
         have key : Ψ a * Ψ ((ι s : ↥L) : MulAut W) = Ψ ((ι s' : ↥L) : MulAut W) * Ψ a := by
           rw [hΨ']; group
         have := congrArg (fun u : (Module.End (ZMod 2) V)ˣ => u.val v) key
-        simpa [Units.val_mul, Module.End.mul_apply] using this
+        simpa [Units.val_mul, mul_apply_eq_comp] using this
       have hMrel : Mf * matRep b (φS s) = matRep b (φS s') * Mf := by
         have h1 := congrArg (LinearMap.toMatrix b b) hrel
         rw [LinearMap.toMatrix_mul, LinearMap.toMatrix_mul] at h1

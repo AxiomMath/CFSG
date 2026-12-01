@@ -123,7 +123,7 @@ theorem qtwoD_not_conj_neg (hm : 4 ≤ m) {H : Subgroup (DVec m ≃ₗ[ZMod 3] D
     abel
   have h1 : g (r c) = dNeg m i (g c) := by
     have h := congrArg (fun T : DVec m ≃ₗ[ZMod 3] DVec m => T (g c)) heq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rw [hrc, map_neg] at h1
   have h2 : ∀ k, k ≠ i → g c k = 0 := by
     intro k hk

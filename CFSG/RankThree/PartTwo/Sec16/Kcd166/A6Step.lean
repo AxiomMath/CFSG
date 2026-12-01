@@ -202,7 +202,7 @@ private lemma ker_subset_ofMul_range {G H : Type*} [Group G] [Group H]
   intro v hv
   have hvfix : ρ t₀ v = v := by
     change v ∈ LinearMap.ker ((ρ t₀ : V →ₗ[ZMod p] V) - 1) at hv
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
   obtain ⟨m, hm⟩ := exists_ofMul_mk (W₁ := M) (W₂ := N) v
   have hm' : v = Additive.ofMul ((m : ↥M) : Q) := hm
   have hclass : ((⟨t * (m : G) * t⁻¹,
@@ -256,7 +256,7 @@ private lemma ofMul_range_subset_ker {G H : Type*} [Group G] [Group H]
   let q : ↥F →* Q :=
     (QuotientGroup.mk' (N.subgroupOf M)).comp (Subgroup.inclusion hFM)
   change Additive.ofMul (q f) ∈ LinearMap.ker ((ρ t₀ : V →ₗ[ZMod p] V) - 1)
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   change (ρ t₀) (Additive.ofMul ((⟨(f : G), hFM f.2⟩ : ↥M) : Q)) =
     Additive.ofMul ((⟨(f : G), hFM f.2⟩ : ↥M) : Q)
   exact h1

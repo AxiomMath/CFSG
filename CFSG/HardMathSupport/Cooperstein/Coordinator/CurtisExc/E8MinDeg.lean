@@ -24,7 +24,7 @@ theorem e8_two_min_degree_of_nontrivial {F : Type} [Field F] [CharP F 2] {V : Ty
   have hχ : ∀ h ∈ e8Datum.H, χ h = 1 := by
     intro h hh
     have h1 := ht.2.2.1 h hh
-    have e : ρ h y = y := by rw [torus_eq_one hh, map_one, Module.End.one_apply]
+    have e : ρ h y = y := by rw [torus_eq_one hh, map_one, one_apply_eq_self]
     rw [e] at h1
     exact smul_left_injective F hy0 (show χ h • y = (1 : F) • y by
       rw [one_smul]; exact h1.symm)
@@ -99,7 +99,7 @@ theorem e8_two_min_degree {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finit
   by_contra hcon
   push Not at hcon
   have h1 : xC .E8 (ZMod 2) n8 1 = 1 :=
-    hfaith (by ext v; rw [hcon, map_one, Module.End.one_apply])
+    hfaith (by ext v; rw [hcon, map_one, one_apply_eq_self])
   exact xC_ne_one n8 1 h1
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc

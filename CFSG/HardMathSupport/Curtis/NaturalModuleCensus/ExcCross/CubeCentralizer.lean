@@ -18,7 +18,7 @@ theorem dvd81_card_inf_centralizer_of_cube {G : Type} [Group G] [Finite G] {P V 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C : Subgroup G := Subgroup.centralizer ({s} : Set G) with hC
   have hmemC : ∀ g, g ∈ C ↔ g * s = s * g := fun g => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hcube : 3 ^ 7 ≤ Nat.card (V ⊓ C : Subgroup G) ^ 3 := by
     refine hcard.trans ?_
     have hAc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := hVc

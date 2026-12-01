@@ -1803,7 +1803,7 @@ theorem k1419ClsSympBlock_sized {K : Type} [Field K] [Finite K] {n m : ℕ} (hK 
         exact (Nat.card_eq_one_iff_unique.mp hcard).1
       have hMsub : Subsingleton ↥⁅A₁, A₁⁆ :=
         (Subgroup.inclusion_injective (commutator_le_self' A₁)).subsingleton
-      have : Subsingleton (↥⁅A₁, A₁⁆ ⧸ Subgroup.center ↥⁅A₁, A₁⁆) := inferInstance
+      have : Subsingleton (↥⁅A₁, A₁⁆ ⧸ Subgroup.center ↥⁅A₁, A₁⁆) := Quot.Subsingleton
       have : Nontrivial (↥⁅A₁, A₁⁆ ⧸ Subgroup.center ↥⁅A₁, A₁⁆) := hQ.2.1.toNontrivial
       obtain ⟨a, b, hab⟩ := exists_pair_ne (↥⁅A₁, A₁⁆ ⧸ Subgroup.center ↥⁅A₁, A₁⁆)
       exact hab (Subsingleton.elim a b)

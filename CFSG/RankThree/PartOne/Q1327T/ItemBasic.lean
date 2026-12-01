@@ -64,9 +64,8 @@ theorem Row8Conf.exists_T (h : Row8Conf p g Q Ē) :
     Subgroup.mem_map_of_mem _ hxK, ?_, ?_, ?_⟩
   · rw [← map_pow, CFSG.elemPow_eq_one_of_isElementaryAbelian (A := Ē) c₀ hc₀E, map_one]
   · rintro _ ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact (Subgroup.mem_centralizer_singleton_iff.1 (hKbc hk))
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hKbc hk)).map π
   · refine orderOf_eq_prime ?_ (fun h1 => hx1 (hinj x₀ hxE h1))
     rw [← map_pow]
     have : x₀ ^ p = 1 := by

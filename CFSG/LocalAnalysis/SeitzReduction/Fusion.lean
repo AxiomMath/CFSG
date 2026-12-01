@@ -65,7 +65,7 @@ open Polynomial
 theorem natCard_le_of_forall_pow_eq_self {K : Type*} [Field K] {q : ℕ} (hq : 1 < q) (S : Set K)
     (hS : ∀ x ∈ S, x ^ q = x) : Nat.card S ≤ q := by
   classical
-  have hne := FiniteField.X_pow_card_sub_X_ne_zero K hq
+  have hne : (X ^ q - X : K[X]) ≠ 0 := X_pow_sub_X_ne_zero hq
   have hsub : S ⊆ ((X ^ q - X : K[X]).roots.toFinset : Set K) := fun x hx => by
     simp [Polynomial.mem_roots hne, hS x hx]
   calc Nat.card S ≤ Nat.card ((X ^ q - X : K[X]).roots.toFinset : Set K) :=
@@ -74,7 +74,7 @@ theorem natCard_le_of_forall_pow_eq_self {K : Type*} [Field K] {q : ℕ} (hq : 1
         rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
     _ ≤ Multiset.card (X ^ q - X : K[X]).roots := Multiset.toFinset_card_le _
     _ ≤ (X ^ q - X : K[X]).natDegree := Polynomial.card_roots' _
-    _ = q := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+    _ = q := natDegree_X_pow_sub_X hq
 
 theorem pow_pow_eq_self_of_natCard_eq_sq {K : Type*} [Field K] [Finite K] {q : ℕ}
     (hK : Nat.card K = q ^ 2) (c : K) : (c ^ q) ^ q = c := by

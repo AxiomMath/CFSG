@@ -137,14 +137,14 @@ theorem oe421Three_of_inputs {G : Type} [Group G] [Finite G] (S : Setting G)
       _ = b * (b * y) ^ 2 := by
         simp only [sq, mul_assoc]
         rw [← mul_assoc b b, hbb, one_mul]
-        try simp only [mul_one]
+        simp only [mul_one]
   have hcy : Commute y ((b * y) ^ 2) := by
     show y * (b * y) ^ 2 = (b * y) ^ 2 * y
     calc y * (b * y) ^ 2 = y * (y * b) ^ 2 := by rw [hsq]
       _ = (b * y) ^ 2 * y := by
         simp only [sq, mul_assoc]
         rw [← mul_assoc y y, hyy, one_mul]
-        try simp only [mul_one]
+        simp only [mul_one]
   have hyb4 : orderOf (y * b) = 4 := by
     rw [show y * b = b⁻¹ * (b * y) * b by group, S14.SME.orderOf_conj_inv]
     exact hby4

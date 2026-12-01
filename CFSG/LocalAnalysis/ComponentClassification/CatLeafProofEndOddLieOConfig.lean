@@ -117,7 +117,7 @@ theorem pump_false [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
   obtain ⟨cB, hcB⟩ := exists_scalar_sq Q B hb2
   have hsqB : ∀ x, matrixLinearEquiv B.val (matrixLinearEquiv B.val x) = (cB : K) • x := by
     intro x
-    rw [← LinearEquiv.mul_apply, ← matrixLinearEquiv_mul, hcB]
+    rw [← mul_apply_eq_comp, ← matrixLinearEquiv_mul, hcB]
     exact LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar cB x
   have hM0 : M ≠ ⊥ := by
     intro h
@@ -141,7 +141,7 @@ theorem pump_false [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
     have hsl : matrixProjectiveProjection Q (B * Z) = 1 := by
       refine proj_eq_one_of_smul Q (B * Z) (Units.mk0 (l * s) (mul_ne_zero hl0 hs0)) fun v => ?_
       obtain ⟨m, f, rfl⟩ := LocalAnalysis.ComponentInitial.exists_add_of_isCompl hMF v
-      rw [map_mul, LinearEquiv.mul_apply, derivedLinear_eq, derivedLinear_eq, map_add,
+      rw [map_mul, mul_apply_eq_comp, derivedLinear_eq, derivedLinear_eq, map_add,
         hZM m m.2, hZF f f.2, map_add, map_smul, map_smul, hBM m m.2, hall f f.2, Units.val_mk0,
         smul_smul, smul_smul, smul_add, neg_mul_neg, mul_comm s l]
     rw [map_mul] at hsl

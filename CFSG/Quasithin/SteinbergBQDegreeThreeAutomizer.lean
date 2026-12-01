@@ -228,8 +228,8 @@ theorem bcEnd_mem_weightSpace_of_mem_centralizer {A : Subgroup (LinearMap.Genera
     bcEnd L g v ∈ weightSpace (bcRep L A) ⊤ χ := by
   rw [mem_weightSpace] at hv ⊢
   intro n
-  rw [bcRep_apply, ← Module.End.mul_apply, ← bcEnd_mul,
-    Subgroup.mem_centralizer_iff.1 hg _ n.1.2, bcEnd_mul, Module.End.mul_apply, ← bcRep_apply,
+  rw [bcRep_apply, ← mul_apply_eq_comp, ← bcEnd_mul,
+    Subgroup.mem_centralizer_iff.1 hg _ n.1.2, bcEnd_mul, mul_apply_eq_comp, ← bcRep_apply,
     hv n, map_smul]
 
 theorem commute_of_card_weights_eq_finrank {A : Subgroup (LinearMap.GeneralLinearGroup k V)}
@@ -267,7 +267,7 @@ theorem commute_of_card_weights_eq_finrank {A : Subgroup (LinearMap.GeneralLinea
       obtain ⟨d, hd⟩ := exists_smul_of_finrank_eq_one h1 (bcEnd L h)
         fun w hw => bcEnd_mem_weightSpace_of_mem_centralizer L hh hw
       change bcEnd L (g * h) v = bcEnd L (h * g) v
-      rw [bcEnd_mul, bcEnd_mul, Module.End.mul_apply, Module.End.mul_apply, hd v hv, hc v hv,
+      rw [bcEnd_mul, bcEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, hd v hv, hc v hv,
         map_smul, map_smul, hc v hv, hd v hv, smul_comm]
   have htop' : LinearMap.eqLocus (bcEnd L (g * h)) (bcEnd L (h * g)) = ⊤ := by
     rw [eq_top_iff, ← htop]

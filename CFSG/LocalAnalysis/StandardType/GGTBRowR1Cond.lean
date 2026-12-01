@@ -101,7 +101,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
     have hsimple_range : Set.range M.simple = Set.range (M.toCoxeterSystem).simple := by
       rw [hsimple_eq]
     rw [← hmap, ← MonoidHom.map_closure, hsimple_range,
-      (M.toCoxeterSystem).subgroup_closure_range_simple, Subgroup.map_top, hfr]
+      (M.toCoxeterSystem).subgroupClosure_range_simple, Subgroup.map_top, hfr]
   have hfix_of : ∀ v : V, (∀ i, ggLin (p := p) ιV (φ i) v = v) →
       v ∈ ggFixedSubmodule (p := p) ιV A := by
     intro v hv
@@ -113,7 +113,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
       obtain ⟨i, rfl⟩ := hy
       exact hv i
     | one => simp
-    | mul y z _ _ hy hz => rw [map_mul, LinearEquiv.mul_apply, hz, hy]
+    | mul y z _ _ hy hz => rw [map_mul, mul_apply_eq_comp, hz, hy]
     | inv y _ hy =>
       rw [map_inv]
       exact (LinearEquiv.symm_apply_eq _).mpr hy.symm
@@ -126,7 +126,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
       have := hnorm c⁻¹ (A.inv_mem hc) ψ hψ
       rwa [inv_inv] at this
     have h1 := hu (c⁻¹ * ψ * c) hψ'
-    rw [map_mul, map_mul, map_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h1
+    rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp] at h1
     have h2 := congrArg (ggLin (p := p) ιV c) h1
     rw [show ∀ w, ggLin (p := p) ιV c ((ggLin (p := p) ιV c)⁻¹ w) = w from
       fun w => (ggLin (p := p) ιV c).apply_symm_apply w] at h2
@@ -175,7 +175,7 @@ theorem ggFixedSubmodule_le_of_normal (hp2 : p ≠ 2) {Bs L : Subgroup G}
       have hainv : ggLin (p := p) ιV a⁻¹ (h k) = h k := by
         rw [map_inv]
         exact (LinearEquiv.symm_apply_eq _).mpr (hah k).symm
-      simp only [map_mul, LinearEquiv.mul_apply, hφ, map_sub, map_smul, hainv, hg_def,
+      simp only [map_mul, mul_apply_eq_comp, hφ, map_sub, map_smul, hainv, hg_def,
         LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
       have hinv : ∀ y, ggLin (p := p) ιV a⁻¹ (ggLin (p := p) ιV a y) = y := by
         intro y

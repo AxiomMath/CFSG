@@ -20,7 +20,7 @@ namespace Certificates
 open CertificateChecks
 
 theorem certificate8121 : CFSG.RankThree.Native.Co2FiveStructures :=
-  have : Fact CFSG.RankThree.Native.Co2FiveLit.Co2FiveLitChecks := ⟨KernelMisc.Co2K.litChecks⟩
   CFSG.RankThree.Native.Co2FiveLit.co2FiveStructures_of_checks
+    ⟨KernelMisc.Co2K.litChecks⟩
 
 end Certificates

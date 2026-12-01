@@ -62,7 +62,7 @@ theorem apply_ne_zero (t : P) (hv : v ≠ 0) : ρ t v ≠ 0 := by
   intro h
   refine hv ?_
   have h2 : ρ t⁻¹ (ρ t v) = v := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [← h2, h, map_zero]
 
 theorem exists_weightVector_centerChar_eq (hP : IsExtraspecial p P) (hZB : Subgroup.center P ≤ B)
@@ -172,7 +172,7 @@ theorem mem_span_translate {ι : Type*} (T : ι → P)
   have key : ρ g v = (lam ⟨(T i)⁻¹ * g, hb⟩ : k) • ρ (T i) v := by
     have hg : ρ g = (ρ (T i) : Module.End k V) * ρ ((T i)⁻¹ * g) := by
       rw [← map_mul]; congr 1; group
-    rw [hg, Module.End.mul_apply, hv ⟨(T i)⁻¹ * g, hb⟩, map_smul]
+    rw [hg, mul_apply_eq_comp, hv ⟨(T i)⁻¹ * g, hb⟩, map_smul]
   rw [key]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 

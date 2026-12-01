@@ -40,8 +40,8 @@ theorem padicValNat_card_of_lieModel_psl_three {X : Type} [Group X] {n : ℕ} (h
   have hcodd : Odd c := Nat.Odd.of_mul_right (hc ▸ hB)
   have hd0 : 0 < Nat.gcd 3 (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   rw [hc, ← mul_assoc, mul_comm (q ^ 3), mul_assoc, Nat.mul_div_cancel_left _ hd0,
-    padicValNat.mul (by positivity) hcodd.pos.ne', hq, ← pow_mul,
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hcodd.not_two_dvd_nat]
+    Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hcodd.pos.ne', hq, ← pow_mul,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hcodd.not_two_dvd_nat]
   ring
 
 theorem card_lt_of_lieModel_psl_three {X : Type} [Group X] {n : ℕ}
@@ -106,8 +106,9 @@ theorem not_psp4_of_lieModel_psl_three {X : Type} [Group X] {n : ℕ} (hn : 3 �
     have hN : Nat.card X = 25920 := by norm_num at hc; omega
     rw [hN] at hv
     have h6 : padicValNat 2 25920 = 6 := by
-      rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_mul (by norm_num) (by norm_num),
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     omega
 
 theorem not_psp4_of_card {X : Type} [Group X] {N : ℕ} (hX : Nat.card X = N)

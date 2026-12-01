@@ -60,7 +60,7 @@ theorem ggLang_sl2 {f : ℕ} (hf : 1 ≤ f) :
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_mul]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [z, RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.mul_apply, Fin.sum_univ_two, nSL,
+    simp [z, Matrix.map_apply, Matrix.mul_apply, Fin.sum_univ_two, nSL,
       ggFrobT_apply, hlq, add_pow_char_pow, g5_neg_eq_self, g5_add_one_add_one, one_pow]
 
 end CFSG.StandardType.GGFinModel.G5

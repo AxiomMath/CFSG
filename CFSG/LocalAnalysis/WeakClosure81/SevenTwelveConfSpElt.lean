@@ -88,13 +88,13 @@ private theorem spConf_add_swap {x y : Fin k ⊕ Fin k → F} [CharP F 2] :
 
 private theorem spConfTUT_apply_e {e f : Fin k ⊕ Fin k → F} [CharP F 2]
     (hef : spForm k F e f = 1) : spEnd (spConfT e * spConfU f * spConfT e) e = f := by
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_mul, Module.End.mul_apply,
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp,
     spConfT_apply_e, spConfU_apply_e hef, map_add, spConfT_apply_e, spConfT_apply_f hef,
     spConf_add_self_swap]
 
 private theorem spConfTUT_apply_f {e f : Fin k ⊕ Fin k → F} [CharP F 2]
     (hef : spForm k F e f = 1) : spEnd (spConfT e * spConfU f * spConfT e) f = e := by
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_mul, Module.End.mul_apply,
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp,
     spConfT_apply_f hef, map_add, spConfU_apply_f, spConfU_apply_e hef, map_add,
     spConfT_apply_f hef, map_add, spConfT_apply_e, spConfT_apply_f hef, spConf_add_swap]
 
@@ -130,27 +130,27 @@ theorem spConfY_apply [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) :
   have key : spConfY e f c = spConfN e f c * (spConfT e * spConfU f * spConfT e) := by
     simp only [spConfY, mul_assoc]
   constructor
-  · rw [key, spEnd_mul, Module.End.mul_apply, spConfTUT_apply_e hef, hf]
-  · rw [key, spEnd_mul, Module.End.mul_apply, spConfTUT_apply_f hef, he]
+  · rw [key, spEnd_mul, mul_apply_eq_comp, spConfTUT_apply_e hef, hf]
+  · rw [key, spEnd_mul, mul_apply_eq_comp, spConfTUT_apply_f hef, he]
 
 private theorem spConfY_pow_apply_e {e f : Fin k ⊕ Fin k → F} {c : F} [CharP F 2]
     (hef : spForm k F e f = 1) (hc : c ≠ 0) (m : ℕ) :
     spEnd (spConfY e f c ^ m) e = c ^ m • e := by
   induction m with
-  | zero => simp only [pow_zero, spEnd_one, Module.End.one_apply, one_smul]
+  | zero => simp only [pow_zero, spEnd_one, one_apply_eq_self, one_smul]
   | succ m ih =>
       conv_lhs => rw [pow_succ]
-      rw [spEnd_mul, Module.End.mul_apply, (spConfY_apply hef hc).1, map_smul, ih, smul_smul,
+      rw [spEnd_mul, mul_apply_eq_comp, (spConfY_apply hef hc).1, map_smul, ih, smul_smul,
         ← pow_succ']
 
 private theorem spConfY_pow_apply_f {e f : Fin k ⊕ Fin k → F} {c : F} [CharP F 2]
     (hef : spForm k F e f = 1) (hc : c ≠ 0) (m : ℕ) :
     spEnd (spConfY e f c ^ m) f = (c⁻¹) ^ m • f := by
   induction m with
-  | zero => simp only [pow_zero, spEnd_one, Module.End.one_apply, one_smul]
+  | zero => simp only [pow_zero, spEnd_one, one_apply_eq_self, one_smul]
   | succ m ih =>
       conv_lhs => rw [pow_succ]
-      rw [spEnd_mul, Module.End.mul_apply, (spConfY_apply hef hc).2, map_smul, ih, smul_smul,
+      rw [spEnd_mul, mul_apply_eq_comp, (spConfY_apply hef hc).2, map_smul, ih, smul_smul,
         ← pow_succ']
 
 theorem spConfU_eq [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) :
@@ -183,7 +183,7 @@ theorem spConfN_eq [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) {m : �
   have hcinv : (c⁻¹) ^ m * (c⁻¹) ^ m = c⁻¹ := by
     rw [← pow_add, ← two_mul, inv_pow, hm]
   have hge : spEnd (spConfY e f c ^ m * spConfU f) e = (c⁻¹) ^ m • (c • e + f) := by
-    rw [spEnd_mul, Module.End.mul_apply, spConfU_apply_e hef, map_add, hye, hyf,
+    rw [spEnd_mul, mul_apply_eq_comp, spConfU_apply_e hef, map_add, hye, hyf,
       smul_add, smul_smul, ← hcoef]
   have hconf : (spConfY e f c ^ m * spConfU f) * spConfT e *
       (spConfY e f c ^ m * spConfU f)⁻¹ =
@@ -237,7 +237,7 @@ theorem spConf_comm_tn [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) :
     spConfT e * spConfN e f c ≠ spConfN e f c * spConfT e := by
   intro h
   have hf := congrArg (fun g => spEnd g f) h
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_mul, Module.End.mul_apply,
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp,
     (spConfN_apply hef hc).2, map_smul, spConfT_apply_e, spConfT_apply_f hef, map_add,
     (spConfN_apply hef hc).2, (spConfN_apply hef hc).1] at hf
   have hfz : c⁻¹ • f = 0 := by
@@ -256,7 +256,7 @@ theorem spConf_comm_ytn [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) :
     rw [spConfT, spTransvection_conj, hy]
   have hf := congrArg (fun g => spEnd g f) h
   rw [hw] at hf
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_mul, Module.End.mul_apply,
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp,
     (spConfN_apply hef hc).2] at hf
   have hL : spEnd (spTransvection (c • e) 1) (c • e) = c • e := by
     rw [spEnd_spTransvection, spConf_form_self, mul_zero, zero_smul, add_zero]

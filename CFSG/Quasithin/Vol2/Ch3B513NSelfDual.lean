@@ -58,8 +58,8 @@ theorem dual_psiB {Γ : Type*} [Group Γ] (ρ : Representation (ZMod 2) Γ (ι �
   refine LinearMap.ext fun x => ?_
   rw [Representation.dual_apply]
   show psiB K B u (ρ γ⁻¹ x) = psiB K B (ρ γ u) x
-  rw [psiB_apply, psiB_apply, ← hinv γ u (ρ γ⁻¹ x), ← Module.End.mul_apply, ← map_mul,
-    mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [psiB_apply, psiB_apply, ← hinv γ u (ρ γ⁻¹ x), ← mul_apply_eq_comp, ← map_mul,
+    mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem card_H1_dual_of_selfDual {Γ G : Type*} [Group Γ] [Group G] [Finite Γ]
     (ρ : Representation (ZMod 2) Γ (ι → K)) (B : (ι → K) →ₗ[K] (ι → K) →ₗ[K] K)

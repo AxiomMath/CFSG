@@ -49,13 +49,13 @@ theorem mem_fixSub_zpowers_uc6 (ρ : Representation (ZMod 2) G V) (x : G) (v : V
   clear ha
   induction n using Int.induction_on with
   | zero => simp
-  | succ i ih => rw [zpow_add_one, map_mul, Module.End.mul_apply, hx, ih]
+  | succ i ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hx, ih]
   | pred i ih =>
     have hinv : ρ x⁻¹ v = v := by
       have := congrArg (ρ x⁻¹) hx
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
       simpa using this.symm
-    rw [zpow_sub_one, map_mul, Module.End.mul_apply, hinv, ih]
+    rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hinv, ih]
 
 theorem eq_of_fixed_uc6 [Finite V] (ρ : Representation (ZMod 2) G V) (D : Subgroup G)
     (hD : Module.finrank (ZMod 2) (fixSub ρ D) ≤ 1) (a b : V) (ha : a ≠ 0) (hb : b ≠ 0)

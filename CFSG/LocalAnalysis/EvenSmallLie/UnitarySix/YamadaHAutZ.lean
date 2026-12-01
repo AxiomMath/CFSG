@@ -316,7 +316,7 @@ theorem card_eq_mul_map (hΘ : ThetaSpec t e Θ) {P : Subgroup G}
 
 theorem comm_z_iff (hΘ : ThetaSpec t e Θ) (x : centralizer ({t} : Set G)) :
     (x : G) ∈ centralizer ({(sec3DData e t).z} : Set G) ↔ Θ x * gP 14 = gP 14 * Θ x := by
-  rw [mem_centralizer_singleton_iff, show (sec3DData e t).z = gw e [14] from rfl,
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, show (sec3DData e t).z = gw e [14] from rfl,
     gw_eq [14] (by decide), hΘ.comm_iotaG_iff x _]
   change Θ x * wP [14] = wP [14] * Θ x ↔ _
   rw [wP_single]

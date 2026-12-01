@@ -3966,7 +3966,7 @@ public theorem typeII_section16ASet_subset_notation_A_source_data
     have hcomm : Commute x a :=
       Subgroup.mem_centralizer_singleton_iff.mp hxCentA
     exact ⟨haD, by
-      simpa [Subgroup.mem_centralizer_singleton_iff] using hcomm.symm.eq⟩
+      simpa [Subgroup.mem_centralizer_singleton_iff] using hcomm.symm⟩
   intro x hx
   exact hMem.2 x hSrcII (hASetCentralizer hx)
 

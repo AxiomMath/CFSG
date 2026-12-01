@@ -4348,7 +4348,7 @@ theorem burnsideB46_p3_vpart_act {p : ↥(cayleyGroup K)} (hp : p ∈ stabQ (std
   simp only [vpart_add, vpart_smul, hvu, smul_zero, zero_add]
   funext i
   fin_cases i <;>
-    (simp [vpart, levi1Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, q6]; try ring)
+    (simp [vpart, levi1Mat, Matrix.mulVec, dotProduct, Fin.sum_univ_two, q6]; ring)
 
 theorem burnsideB46_p3_levi1Mat_mul {p q : ↥(cayleyGroup K)} (hp : p ∈ stabQ (stdF K 1))
     (hq : q ∈ stabQ (stdF K 1)) : levi1Mat (p * q) = levi1Mat p * levi1Mat q := by

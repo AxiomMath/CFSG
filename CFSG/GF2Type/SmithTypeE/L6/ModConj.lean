@@ -152,7 +152,7 @@ theorem tv_invol_code {k : Nat} (hk : k < 1953) {c : Nat} (hc : c < 2 ^ 20) :
     applyCols (tvCols k) (applyCols (tvCols k) c) = c := by
   have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode c)) (tvEquiv_mul_self hk)
   have h1 : (1 : V ≃ₗ[ZMod 2] V) (decode c) = decode c := rfl
-  simp only [LinearEquiv.mul_apply, tvEquiv_decode hk, h1] at h
+  simp only [mul_apply_eq_comp, tvEquiv_decode hk, h1] at h
   exact eq_of_decode_eq (applyCols_tv_lt hk _) hc h
 
 theorem decode_tv_comm {k l : Nat} (hk : k < 1953) (hl : l < 1953) (c : Nat) :
@@ -165,7 +165,7 @@ theorem comm_code_of_relC {k l : Nat} (hk : k < 1953) (hl : l < 1953)
         applyCols (tvCols l) (applyCols (tvCols k) c) := by
   intro c _
   have h' := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode c)) h
-  simp only [LinearEquiv.mul_apply, decode_tv_comm hk hl, decode_tv_comm hl hk] at h'
+  simp only [mul_apply_eq_comp, decode_tv_comm hk hl, decode_tv_comm hl hk] at h'
   exact eq_of_decode_eq (applyCols_tv_lt hk _) (applyCols_tv_lt hl _) h'
 
 theorem braid_code_of_relB {k l : Nat} (hk : k < 1953) (hl : l < 1953)
@@ -174,7 +174,7 @@ theorem braid_code_of_relB {k l : Nat} (hk : k < 1953) (hl : l < 1953)
         applyCols (tvCols l) (applyCols (tvCols k) (applyCols (tvCols l) c)) := by
   intro c _
   have h' := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode c)) h
-  simp only [LinearEquiv.mul_apply, tvEquiv_decode hk, tvEquiv_decode hl] at h'
+  simp only [mul_apply_eq_comp, tvEquiv_decode hk, tvEquiv_decode hl] at h'
   exact eq_of_decode_eq (applyCols_tv_lt hk _) (applyCols_tv_lt hl _) h'
 
 theorem dih_code_of_relD {k l : Nat} (hk : k < 1953) (hl : l < 1953)
@@ -185,7 +185,7 @@ theorem dih_code_of_relD {k l : Nat} (hk : k < 1953) (hl : l < 1953)
         (applyCols (tvCols k) c))) := by
   intro c _
   have h' := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode c)) h
-  simp only [LinearEquiv.mul_apply, tvEquiv_decode hk, tvEquiv_decode hl] at h'
+  simp only [mul_apply_eq_comp, tvEquiv_decode hk, tvEquiv_decode hl] at h'
   exact eq_of_decode_eq (applyCols_tv_lt hk _) (applyCols_tv_lt hl _) h'
 
 end Code

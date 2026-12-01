@@ -372,8 +372,8 @@ theorem rank_one_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
     have hb2 : b ^ 2 = 1 := hB.2 b hb
     have hrkB : rk (autOn (tildeOf (fsuV1 T V) (F8.Uγ V H (g : G)))
         (tildeOf (fsuV1 T V) (conjClosure V H))) = 1 := by
-      rw [hBz, rk, Nat.card_zpowers, orderOf_eq_prime hb2 hb1]
-      norm_num
+      rw [hBz, rk, Nat.card_zpowers, orderOf_eq_prime hb2 hb1, Nat.padicValNat_def]
+      exact Nat.Prime.multiplicity_self
     have hmγ : mIdx (F8.Uγ V H (g : G)) (F8.Dγ V (fsuV1 T V) H (g : G)) = 1 := by
       rw [← C.h98.rk_autOn_tilde_Uγ s, hrkB]
     have hmH : mIdx (conjClosure V H) (F8.DH V (fsuV1 T V) H (g : G)) = 1 := by omega

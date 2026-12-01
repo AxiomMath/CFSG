@@ -68,6 +68,7 @@ theorem heldKOrbitData (hLay : HeldTwoALayerFact) (hAK : HeldTwoAKFact)
       have := mem_centralizer_singleton_iff.mp hc
       exact mem_centralizer_singleton_iff.mpr (by
         have h := congrArg Subtype.val this
+        rw [commute_iff_eq]
         simpa [htdef] using h)
     have hcL : (c : X) ∈ normalizer (L : Set X) := hCa hca
     have hcu : (c : X) * u * (c : X)⁻¹ = u := by

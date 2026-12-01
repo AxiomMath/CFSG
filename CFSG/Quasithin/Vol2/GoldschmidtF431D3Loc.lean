@@ -17,7 +17,7 @@ section V
 
 theorem d3V_le_centralizer : d3V ≤ Subgroup.centralizer ({d3t} : Set (MulAut D)) := by
   rintro _ ⟨v, hv, rfl⟩
-  rw [d3t, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [d3t, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   exact congrArg MulAut.conj (Subgroup.mem_centralizer_singleton_iff.1 (d4V_le_centralizer hv))
 
 theorem card_d3V (hs : IsSimpleGroup D) : Nat.card d3V = 4 := by
@@ -89,7 +89,7 @@ theorem d3V_conj : ∀ v ∈ d3V, v ≠ 1 → ∃ x ∈ Subgroup.centralizer ({d
   have hv01 : v0 ≠ 1 := fun h => hv1 (by rw [h, map_one])
   obtain ⟨x, hx, e⟩ := d4V_conj v0 hv0 hv01
   refine ⟨MulAut.conj x, ?_, ?_⟩
-  · rw [d3t, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · rw [d3t, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg MulAut.conj (Subgroup.mem_centralizer_singleton_iff.1 (d4Ct_le_centralizer hx))
   · rw [e, d3z]
     simp [map_mul, map_inv]
@@ -98,7 +98,7 @@ theorem d3_exists_q (hs : IsSimpleGroup D) : ∃ q ∈ Subgroup.centralizer ({d3
     (∀ v ∈ d3V, q * v = v * q) ∧ q ^ 2 ∈ d3V ∧ q ^ 2 ≠ 1 := by
   obtain ⟨q0, hq0, hA, hB, hC, hsq⟩ := exists_q
   refine ⟨MulAut.conj q0, ?_, ?_, ?_, ?_⟩
-  · rw [d3t, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  · rw [d3t, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg MulAut.conj (Subgroup.mem_centralizer_singleton_iff.1 (d4Ct_le_centralizer hq0))
   · rintro _ ⟨v0, hv0, rfl⟩
     rw [← map_mul, ← map_mul]
@@ -144,7 +144,7 @@ theorem centralizer_d3t_inf_range (hs : IsSimpleGroup D) :
   · rintro ⟨g, hg, rfl⟩
     refine ⟨?_, g, rfl⟩
     show MulAut.conj g ∈ Subgroup.centralizer ({d3t} : Set (MulAut D))
-    rw [d3t, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [d3t, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg MulAut.conj (Subgroup.mem_centralizer_singleton_iff.1 hg)
 
 theorem d3_Ct_dvd (hs : IsSimpleGroup D) (hcard : Nat.card (MulAut D) ∣ 3 * Nat.card D) :
@@ -252,9 +252,9 @@ theorem d3_fusion (hs : IsSimpleGroup D) :
   obtain ⟨c', hc'⟩ := exists_aut_d4z c
   have hu0conj : IsConj d4z (c d4z) := isConj_iff.2 ⟨c', hc'.symm⟩
   have hu0 : c d4z ∈ Subgroup.centralizer ({d4t} : Set D) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 hu
-    rw [← hc, d3t, ← map_mul, ← map_mul] at h1
+    rw [commute_iff_eq, ← hc, d3t, ← map_mul, ← map_mul] at h1
     exact hinj h1
   rcases d4_fusion_Q _ hu0 hu0conj with hV | ⟨n, hn, a, ha, b, hb, hun, htn, b', hb', hb'Q, hchain⟩
   · left

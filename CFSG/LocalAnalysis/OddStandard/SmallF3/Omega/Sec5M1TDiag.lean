@@ -35,7 +35,7 @@ private lemma sec5m1t_aux_coord_zero {c : ZMod 3} (fr : NFrame Q (Fin 6) c)
   have h1 : y (((fr.signChange {l, j} : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b l)) =
       ((fr.signChange {l, j} : OGroup Q) : V ≃ₗ[ZMod 3] V) (y (fr.b l)) := by
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e (fr.b l)) hcomm
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have htl : ((fr.signChange {l, j} : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b l) = -fr.b l := by
     rw [fr.signChange_basis {l, j} l, ite_eq_left (by simp)]
   have h2 : ((fr.signChange {l, j} : OGroup Q) : V ≃ₗ[ZMod 3] V) (y (fr.b l)) =
@@ -74,7 +74,7 @@ private lemma sec5m1t_aux_scalar_eq {c : ZMod 3} (fr : NFrame Q (Fin 6) c)
   have h1 : y (((fr.permOrth σ : OGroup Q) : V ≃ₗ[ZMod 3] V) (fr.b l)) =
       ((fr.permOrth σ : OGroup Q) : V ≃ₗ[ZMod 3] V) (y (fr.b l)) := by
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e (fr.b l)) hp
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   rw [fr.permOrth_basis σ l, hl', map_smul, fr.permOrth_basis σ l, hσl'] at h1
   have hsub : (fr.b.repr (y (fr.b l)) l - fr.b.repr (y (fr.b (σ l))) (σ l)) •
       fr.b (σ l) = 0 := by

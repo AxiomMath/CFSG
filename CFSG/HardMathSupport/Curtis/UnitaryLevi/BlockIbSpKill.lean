@@ -30,7 +30,7 @@ theorem fixed_card_modEq {i : ℕ} (hi : i ≤ r) {v : StatedSp r (ZMod 2)} (hv3
   set F := flag r (ZMod 2) i with hFdef
   let f : Function.End F := fun x => ⟨spMat v *ᵥ (x : Fin r ⊕ Fin r → ZMod 2), hF x x.2⟩
   have hv3' : spMat v ^ 3 = 1 := by rw [← spMat_pow, hv3]; rfl
-  have hf3 : f ^ 3 = 1 := by
+  have hf3 : f^[3] = id := by
     funext x
     apply Subtype.ext
     have h3 : spMat v *ᵥ (spMat v *ᵥ (spMat v *ᵥ (x : Fin r ⊕ Fin r → ZMod 2))) = x := by

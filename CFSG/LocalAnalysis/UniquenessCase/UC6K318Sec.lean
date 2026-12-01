@@ -36,7 +36,7 @@ theorem pow_finrank_eq_one {X Y : Module.End K V} (hX : Function.Injective X)
   set YE : Module.End K E := Y.restrict hYE
   have hrelE : YE * XE = ω • (XE * YE) := by
     ext v
-    simp only [XE, YE, Module.End.mul_apply, LinearMap.smul_apply, _root_.LinearMap.coe_restrict_apply,
+    simp only [XE, YE, mul_apply_eq_comp, LinearMap.smul_apply, _root_.LinearMap.coe_restrict_apply,
       SetLike.val_smul]
     exact hrel v v.2
   have hinj : ∀ (Z : Module.End K V) (hZ : ∀ v ∈ E, Z v ∈ E), Function.Injective Z →
@@ -83,9 +83,9 @@ theorem dvd_finrank_of_mul_eq_mul {s : ℕ} [hs : Fact s.Prime] {X Y C : Module.
       induction k with
       | zero => simp
       | succ k ihk =>
-        rw [pow_succ, Module.End.mul_apply, hCw, map_smul, ihk, smul_smul, pow_succ, mul_comm]
+        rw [pow_succ, mul_apply_eq_comp, hCw, map_smul, ihk, smul_smul, pow_succ, mul_comm]
     have h1 := hpow (s ^ j)
-    rw [hC, Module.End.one_apply] at h1
+    rw [hC, one_apply_eq_self] at h1
     have h2 : (ω ^ (s ^ j) - 1) • (w : V) = 0 := by rw [sub_smul, one_smul, ← h1, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hw0)
   set D : Module.End K V := C - ω • 1 with hD
@@ -97,12 +97,12 @@ theorem dvd_finrank_of_mul_eq_mul {s : ℕ} [hs : Fact s.Prime] {X Y C : Module.
     rw [hD, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
   have hcomm : ∀ (Z : Module.End K V), D * Z = Z * D → ∀ v, Z (D v) = D (Z v) := by
     intro Z hZ v
-    rw [← Module.End.mul_apply, ← hZ, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← hZ, mul_apply_eq_comp]
   set E : Submodule K V := W ⊓ LinearMap.ker D with hE
   have hmemE : ∀ v, v ∈ E ↔ v ∈ W ∧ C v = ω • v := by
     intro v
     rw [hE, Submodule.mem_inf, LinearMap.mem_ker, hD, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hinvE : ∀ (Z : Module.End K V), D * Z = Z * D → (∀ v ∈ W, Z v ∈ W) →
       ∀ v ∈ E, Z v ∈ E := by
     intro Z hZ hZW v hv
@@ -113,7 +113,7 @@ theorem dvd_finrank_of_mul_eq_mul {s : ℕ} [hs : Fact s.Prime] {X Y C : Module.
   have hrel : ∀ v ∈ E, Y (X v) = ω • X (Y v) := by
     intro v hv
     have h1 : Y (X v) = C (X (Y v)) := by
-      rw [← Module.End.mul_apply, hXY, Module.End.mul_apply, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, hXY, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [h1]
     exact ((hmemE _).1 (hinvE X hDX hXW _ (hinvE Y hDY hYW v hv))).2
   have hdvdE : s ∣ finrank K E :=
@@ -162,8 +162,8 @@ theorem dvd_of_conj_eq_central_mul {F : Type*} [Field F] {n s : ℕ} [Fact s.Pri
         φ (g : Matrix (Fin n) (Fin n) F) = 1 := by
       rw [← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one]
     have h2 := congrArg (φ ((g⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) hab
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, h1, Module.End.one_apply,
-      Module.End.one_apply] at h2
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, h1, one_apply_eq_self,
+      one_apply_eq_self] at h2
   have hxy' : (y : Matrix (Fin n) (Fin n) F) * x = c * (x * y) := by
     have h := congrArg (fun g : GL (Fin n) F => ((g * y : GL (Fin n) F) :
       Matrix (Fin n) (Fin n) F)) hxy

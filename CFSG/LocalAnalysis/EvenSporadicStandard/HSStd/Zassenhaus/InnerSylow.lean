@@ -56,7 +56,7 @@ theorem exists_std_sylow : ∃ S₀ : Subgroup ↥hsP, IsPGroup 2 S₀ ∧ ¬ 2 
     exact T.not_dvd_index
   · have hx' : (x : Equiv.Perm (Fin 3850)) ∈ hsT0 := hx
     have := mem_centralizer_singleton_iff.1 (mem_inf.1 (hT0C1 hx')).2
-    exact Subtype.ext (by simpa only [Subgroup.coe_mul, coe_zM] using this.symm)
+    exact Subtype.ext (by simpa only [Subgroup.coe_mul, coe_zM] using this.symm.eq)
 
 end Sylow
 

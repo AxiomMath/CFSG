@@ -88,16 +88,16 @@ theorem odd_card_of_perfect_quotient {H Q A : Type*} [Group H] [Finite H] [Group
     [Group.IsSolvable A] (f : H →* A) (hf : Odd (Nat.card f.ker)) (π : H →* Q)
     (hπ : Function.Surjective π) (hQ : Group.IsPerfect Q) : Odd (Nat.card Q) := by
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable A).solvable
-  have h1 : derivedSeries H n ≤ f.ker := by
+  have h1 : Subgroup.derivedSeries H n ≤ f.ker := by
     intro x hx
-    have hfx : f x ∈ derivedSeries A n :=
-      map_derivedSeries_le_derivedSeries f n (Subgroup.mem_map_of_mem f hx)
+    have hfx : f x ∈ Subgroup.derivedSeries A n :=
+      Subgroup.map_derivedSeries_le_derivedSeries f n (Subgroup.mem_map_of_mem f hx)
     rw [hn, Subgroup.mem_bot] at hfx
     exact hfx
   have h2 : f.ker.map π = ⊤ := by
     refine top_le_iff.mp ?_
-    calc (⊤ : Subgroup Q) = derivedSeries Q n := (Group.IsPerfect.derivedSeries_eq_top Q n).symm
-      _ = (derivedSeries H n).map π := (map_derivedSeries_eq hπ n).symm
+    calc (⊤ : Subgroup Q) = Subgroup.derivedSeries Q n := (Group.IsPerfect.derivedSeries_eq_top Q n).symm
+      _ = (Subgroup.derivedSeries H n).map π := (Subgroup.map_derivedSeries_eq hπ n).symm
       _ ≤ f.ker.map π := Subgroup.map_mono h1
   have h3 : Nat.card Q ∣ Nat.card f.ker := by
     have := Subgroup.card_map_dvd (H := f.ker) π

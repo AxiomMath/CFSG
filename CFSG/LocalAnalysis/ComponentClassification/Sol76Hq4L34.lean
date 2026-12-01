@@ -88,7 +88,7 @@ theorem card_sq_dvd_card_centralizer_psl3 [Finite K] {x : projSL 3 K} (hx2 : x *
     group
   have hle : φ.range ≤ centralizer {toProjSL K s} := by
     rintro _ ⟨w, rfl⟩
-    rw [mem_centralizer_singleton_iff, hxφ, ← map_mul, ← map_mul, mul_comm]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hxφ, ← map_mul, ← map_mul, mul_comm]
   have hcard : Nat.card φ.range = Nat.card K * Nat.card K := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv,
       Nat.card_congr (Multiplicative.toAdd : Multiplicative (K × K) ≃ K × K), Nat.card_prod]

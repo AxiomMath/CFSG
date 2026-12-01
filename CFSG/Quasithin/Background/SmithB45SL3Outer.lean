@@ -46,8 +46,8 @@ theorem eq_of_rep_eq {t t' : SL(3, F)} (ht : t * t = 1) (ht' : t' * t' = 1) (h :
         inferInstance _ (b : ↥A).2 _ (b' : ↥A).2
       refine LinearMap.ext fun u => ?_
       have h1 := LinearEquiv.congr_fun hc u
-      simp only [LinearEquiv.mul_apply] at h1
-      rw [Module.End.mul_apply, Module.End.mul_apply, ← hbt, ← hbt', ← hbt, ← hbt']
+      simp only [mul_apply_eq_comp] at h1
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hbt, ← hbt', ← hbt, ← hbt']
       exact h1
     have hcomm : t * t' = t' * t := by
       by_cases ht1 : t' = 1
@@ -126,7 +126,7 @@ theorem stdAut_fix (a : ↥A) {M : GL (Fin 3) F} {σ : F ≃+* F} {ε : ℕ}
     have hc := CFSG.QuasithinUnique.Setup.Layer.Actor.comm_of_isElementaryAbelian_two
       inferInstance _ a.2 _ (b : ↥A).2
     have := LinearEquiv.congr_fun hc u
-    simpa only [LinearEquiv.mul_apply] using this
+    simpa only [mul_apply_eq_comp] using this
   have hρ : ρ (stdAut M σ ε t) = ρ t := by
     refine LinearMap.ext fun u => ?_
     obtain ⟨v, rfl⟩ := (a : U ≃ₗ[ZMod 2] U).surjective u

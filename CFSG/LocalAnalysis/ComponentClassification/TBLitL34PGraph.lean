@@ -32,7 +32,8 @@ theorem Z0_le_C₃ :
   obtain ⟨k, hk, rfl⟩ := mem_Z0.1 ht
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
   rcases hk with rfl | rfl | rfl | rfl
-  · rw [wordPerm_tg_zero, one_mul, mul_one]
+  · rw [wordPerm_tg_zero]
+    exact Commute.one_left r₃
   · exact r₃_comm_tg4
   · exact r₃_comm_tg8
   · exact r₃_comm_tg12

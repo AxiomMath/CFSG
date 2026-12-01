@@ -26,7 +26,7 @@ theorem endo_eq_id_of_central {G : Type*} [Group G] (hP : Group.IsPerfect G) (φ
         calc b⁻¹ * a⁻¹ * (φ a * φ b) = b⁻¹ * (a⁻¹ * φ a) * φ b := by group
           _ = (a⁻¹ * φ a) * b⁻¹ * φ b := by rw [h2]
           _ = (a⁻¹ * φ a) * (b⁻¹ * φ b) := by group }
-  have hf : commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hf : commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Group.isPerfect_def.mp hP] at hf
   have h3 := hf (Subgroup.mem_top g)
   rw [MonoidHom.mem_ker] at h3
@@ -110,7 +110,7 @@ theorem component_fixes_I [Finite V] {G L A C : Subgroup (V ≃ₗ[ZMod 2] V)}
     obtain ⟨b, hb⟩ := hscal y
     apply LinearEquiv.ext
     intro w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hb w, ha (b • w), ha w, hb (a • w),
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hb w, ha (b • w), ha w, hb (a • w),
       smul_smul, smul_smul, mul_comm]
   have hker : commutator ↥C ≤ φ.ker := by
     rw [_root_.commutator_def]
@@ -194,7 +194,7 @@ theorem component_commutes_A [Finite V] (hQ : QuadBestOffendersNormalize (ZMod 2
       have h1 : a⁻¹ i ∈ I := hinvA a⁻¹ (A.inv_mem ha) i hi
       have h2 : c⁻¹ (a⁻¹ i) = a⁻¹ i := hfix c⁻¹ (C.inv_mem hc) _ h1
       show (c * a * c⁻¹ * a⁻¹) i = i
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [h2, gl_apply_inv_apply, hfix c hc i hi]
   have hKC : ⁅C, A⁆ ≤ C := by
     refine Subgroup.commutator_le.2 fun c hc a ha => ?_

@@ -99,8 +99,8 @@ theorem apply_mem_Wt_of_commute (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht :
   have hW := (commSpace_t_eq H C ht ht1 hVQ).2
   rw [← hW] at hw ⊢
   rw [mem_fixSpace] at hw ⊢
-  rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← hxt, Subgroup.coe_mul,
-    LinearEquiv.mul_apply, hw]
+  rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← hxt, Subgroup.coe_mul,
+    mul_apply_eq_comp, hw]
 
 section Five
 

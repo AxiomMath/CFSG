@@ -82,7 +82,7 @@ theorem isSolvable_inf_centralizer_828 {L V : Subgroup G}
         (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).comap_of_injective C.subtype C.subtype_injective
       have hOC : Group.IsSolvable ↥((CFSG.pCore 2 ↥L).subgroupOf C) := by
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-        exact @IsNilpotent.to_isSolvable _ _ hp2.isNilpotent
+        exact @Group.IsNilpotent.to_isSolvable _ _ hp2.isNilpotent
       refine Group.isSolvable_of_ker_le_range
         (((CFSG.pCore 2 ↥L).subgroupOf C).subtype) r ?_
       intro c hc

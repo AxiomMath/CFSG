@@ -26,13 +26,13 @@ theorem pow_preserves (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) (j : ℕ) (v : V) :
     Φ.Q ((T ^ j) v) = Φ.Q v := by
   induction j generalizing v with
   | zero => simp
-  | succ j ih => rw [pow_succ', Module.End.mul_apply, hTQ, ih]
+  | succ j ih => rw [pow_succ', mul_apply_eq_comp, hTQ, ih]
 
 omit [CharP K 2] in
 theorem pow_apply_of_fixed {w : V} (hw : T w = w) (j : ℕ) : (T ^ j) w = w := by
   induction j with
   | zero => simp
-  | succ j ih => rw [pow_succ', Module.End.mul_apply, ih, hw]
+  | succ j ih => rw [pow_succ', mul_apply_eq_comp, ih, hw]
 
 omit [CharP K 2] in
 theorem polar_pow_fixed (hTQ : ∀ v, Φ.Q (T v) = Φ.Q v) {w : V} (hw : T w = w) (j : ℕ) (v : V) :
@@ -44,12 +44,12 @@ omit [CharP K 2] in
 theorem sum_pow_fixed {p : ℕ} (hTp : T ^ p = 1) (v : V) :
     T (∑ j ∈ Finset.range p, (T ^ j) v) = ∑ j ∈ Finset.range p, (T ^ j) v := by
   have h1 : ∀ j, T ((T ^ j) v) = (T ^ (j + 1)) v := fun j => by
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
   rw [map_sum]
   simp only [h1]
   have h2 := Finset.sum_range_succ' (fun j => (T ^ j) v) p
   have h3 := Finset.sum_range_succ (fun j => (T ^ j) v) p
-  simp only [pow_zero, hTp, Module.End.one_apply] at h2 h3
+  simp only [pow_zero, hTp, one_apply_eq_self] at h2 h3
   exact add_right_cancel (h2.symm.trans h3)
 
 theorem fixedSpace_nondegenerate {p : ℕ} (hp : Odd p) (hTp : T ^ p = 1)

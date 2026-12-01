@@ -79,7 +79,7 @@ theorem automorphism_eq_one_of_center_quot {Q : Type*} [Group Q] (hQ : commutato
           _ = x * ((σ x)⁻¹ * (y * (σ y)⁻¹)) := by rw [hy]
           _ = x * (σ x)⁻¹ * (y * (σ y)⁻¹) := by group }
   have hker : commutator Q ≤ c.ker :=
-    Abelianization.commutator_subset_ker c
+    Group.Abelianization.commutator_le_ker c
   refine MulEquiv.ext fun x => ?_
   have hx : x ∈ c.ker := hker (hQ ▸ Subgroup.mem_top x)
   rw [MonoidHom.mem_ker] at hx

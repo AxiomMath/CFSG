@@ -25,7 +25,7 @@ private theorem s65_SixFiveK_mQuot {W V : Subgroup G} (_hWV : W ≤ V)
   have hdvd : W.relIndex V ∣ 2 ^ mSub V := by
     simpa only [card_eq_two_pow_mSub hV.isPGroup] using Subgroup.relIndex_dvd_card W V
   obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  rw [ha, E3.mQuot, ha, padicValNat.prime_pow]
+  rw [ha, E3.mQuot, ha, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem conjV₀_le_K_iff (h : Hyp65 n M V₀ V g) :
     conjSubgroup V₀ g ≤ KOf M V g ↔ V₀ ≤ KOf M V g := by

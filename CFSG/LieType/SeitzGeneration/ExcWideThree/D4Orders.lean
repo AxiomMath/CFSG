@@ -21,7 +21,10 @@ section Orders
 theorem d4Chain_check : chainCheck d4Chain 15 = true := by
   decide +kernel
 
-theorem sum_length_D4 [Fintype (WeylGroup .D4)] (q : ℕ) :
+noncomputable instance instFintypeWeylGroupD4D4Orders : Fintype (WeylGroup Tag.D4) :=
+  Fintype.ofFinite _
+
+theorem sum_length_D4 (q : ℕ) :
     ∑ w : WeylGroup .D4, q ^ (coxeterSystem .D4).length w =
       geomSum 2 1 q * geomSum 4 1 q * geomSum 4 1 q * geomSum 6 1 q := by
   rw [← parabolicSum_univ, ← maskSet_full (m := 15) (by decide),
@@ -51,7 +54,6 @@ theorem card_adjointGroup_D4_eq :
       (geomSum 2 1 (Nat.card K) * geomSum 4 1 (Nat.card K) * geomSum 4 1 (Nat.card K) *
         geomSum 6 1 (Nat.card K)) := by
   classical
-  have : Fintype (WeylGroup .D4) := Fintype.ofFinite _
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_D4, ncard_posRoots_D4]
 
 theorem not_dvd_card_adjointGroup_D4 {r : ℕ} (hr : r.Prime) (hq : ¬ r ∣ Nat.card K)

@@ -50,14 +50,12 @@ theorem StructureB.map {G₁ G₂ : Type} [Group G₁] [Group G₂] (f : G₁ �
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
       refine ⟨⟨z ^ k, B.zpow_mem hzB k, by simp⟩, ?_⟩
       · show f z ^ k ∈ centralizer ({f w} : Set G₂)
-        rw [mem_centralizer_singleton_iff, ← map_zpow, ← map_mul, ← map_mul]
-        congr 1
-        exact (Commute.zpow_left (show Commute z w from hzw') k).eq
+        rw [mem_centralizer_singleton_iff, ← map_zpow]
+        exact (Commute.zpow_left (show Commute z w from hzw') k).map f
     · rintro ⟨⟨b, hb, rfl⟩, hbw⟩
       have hbw' : b * w = w * b := by
-        have := mem_centralizer_singleton_iff.mp hbw
-        apply hf
-        simpa using this
+        have := (mem_centralizer_singleton_iff.mp hbw).eq
+        exact hf (by simpa only [map_mul] using this)
       have hbz : b ∈ zpowers z := hzw ▸ ⟨hb, mem_centralizer_singleton_iff.mpr hbw'⟩
       rw [← MonoidHom.map_zpowers]
       exact ⟨b, hbz, rfl⟩

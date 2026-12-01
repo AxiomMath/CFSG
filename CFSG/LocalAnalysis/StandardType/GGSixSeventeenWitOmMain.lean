@@ -93,6 +93,7 @@ theorem exists_small_supp (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp :
     obtain ⟨t, rfl⟩ := F.exists_eq hc
     refine Subgroup.mem_inf.mpr ⟨orthDerived_le_orthogonalGroup (hAΩ hc),
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+    show F.ι t * F.ι s₀ = F.ι s₀ * F.ι t
     rw [← map_mul, ← map_mul, mul_comm]
   have hApg : IsPGroup p A := fun c => by
     obtain ⟨t, ht⟩ := F.exists_eq c.2
@@ -293,7 +294,8 @@ theorem sixteen_of_splitFour (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (h
   have he'C : e' ∈ isometryCentralizer Q e := by
     refine Subgroup.mem_inf.mpr ⟨orthDerived_le_orthogonalGroup (hAΩ he'A),
       Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [he', he, ← map_mul, ← map_mul, mul_comm]
+    show F.ι (ofAdd (Pi.single k 1)) * F.ι s = F.ι s * F.ι (ofAdd (Pi.single k 1))
+    rw [← map_mul, ← map_mul, mul_comm]
   have he'F : e' ∈ F₀ := by
     refine mem_supportedBlock.mpr ⟨he'C, fun v hv => (F.fix _ v).mpr fun i hi u hu => ?_⟩
     have hik : i = k := by

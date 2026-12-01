@@ -65,7 +65,7 @@ theorem omega_inf_central_of_normalizer_pow {A : Type*} [Group A] [Finite A] {r 
     have h2 : b * (g' * s * g'⁻¹) * b⁻¹ ∈ R ⊓ I := by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · exact R.mul_mem (R.mul_mem hb (Subgroup.mem_inf.mp h1).1) (R.inv_mem hb)
-      · exact Subgroup.Normal.conj_mem inferInstance _ (Subgroup.mem_inf.mp h1).2 b
+      · exact Subgroup.Normal.conj_mem _ (Subgroup.mem_inf.mp h1).2 b
     have h3 := hmem _ h2
     have : (g'⁻¹ * b * g') * s * (g'⁻¹ * b * g')⁻¹ =
         g'⁻¹ * (b * (g' * s * g'⁻¹) * b⁻¹) * g' := by group

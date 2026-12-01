@@ -232,8 +232,8 @@ theorem exists_involution_inverting (hx : OddOrderIsometry Q p x) (hp : p.Prime)
   have hr2 : r * r = 1 := by
     ext v
     apply e.injective
-    simp only [LinearEquiv.mul_apply, her, frobPow_frobPow K E hE,
-      LinearEquiv.coe_one, id]
+    simp only [mul_apply_eq_comp, her, frobPow_frobPow K E hE,
+      FunLike.coe_one_eq_id, id]
   have hrO : r ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro v
@@ -269,7 +269,7 @@ theorem exists_involution_inverting (hx : OddOrderIsometry Q p x) (hp : p.Prime)
       rw [x.apply_symm_apply] at hh
       have hh' := congrArg (fun w : E => (z : E)⁻¹ * w) hh
       simpa [mul_assoc, z.ne_zero] using hh'.symm
-    simp only [LinearEquiv.mul_apply, her, hxe, map_mul, hbarz,
+    simp only [mul_apply_eq_comp, her, hxe, map_mul, hbarz,
       frobPow_frobPow K E hE, hxinv]
 
 end InvertingModel
@@ -660,7 +660,7 @@ theorem movedEquiv_oddOrderIsometry (hx : OddOrderIsometry Q p x) (hp : Odd p) :
       | zero => intro v; rfl
       | succ k ih =>
         intro v
-        rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp,
           movedEquiv_apply, ih]
     apply LinearEquiv.ext
     intro v
@@ -689,7 +689,7 @@ theorem exists_involution_inverting_on_range (hx : OddOrderIsometry Q p x) (hp :
   have hr2 : r * r = 1 := by
     ext v
     obtain ⟨⟨c, u⟩, rfl⟩ := E.surjective v
-    rw [LinearEquiv.mul_apply, hrE, hrE]
+    rw [mul_apply_eq_comp, hrE, hrE]
     have h2 := LinearEquiv.congr_fun hrU2 u
     change rU (rU u) = u at h2
     rw [h2]
@@ -736,10 +736,10 @@ theorem exists_involution_inverting_on_range (hx : OddOrderIsometry Q p x) (hp :
       rw [hxE]
       change x (x.symm (E (c, u))) = E (c, movedEquiv x ((movedEquiv x).symm u))
       rw [x.apply_symm_apply, (movedEquiv x).apply_symm_apply]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hrE, hxE, hrE, hxinvE]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hrE, hxE, hrE, hxinvE]
     apply congrArg (fun u : U => E (c, u))
     have h := LinearEquiv.congr_fun hrUx u
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
 
 end Moved
 

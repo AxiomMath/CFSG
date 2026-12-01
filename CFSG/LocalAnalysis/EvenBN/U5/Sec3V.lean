@@ -288,7 +288,8 @@ theorem Hyp.t_ne_sq (hd : d.Hyp) {w : G} (hw : w ∈ d.B₄) : w * w ≠ d.t := 
   have hwC : w ∈ d.B₂ := by
     rw [← hd.two_core_B₄.2.2.1]
     refine ⟨hw, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← hwt, mul_assoc]
+    rw [← hwt]
+    exact (Commute.refl w).mul_right (Commute.refl w)
   obtain ⟨a, ha, rfl | rfl⟩ := hd.exists_of_mem_zpowers_sup d.A₂_le_L hwC
   · exact hd.t_not_mem_L (hwt ▸ mul_mem (d.A₂_le_L ha) (d.A₂_le_L ha))
   · refine hd.t_not_mem_L ?_

@@ -153,14 +153,14 @@ theorem TBJOmData.commutator_le_supportedDerived_polarPerp
     have hpoint : ∀ u : U, g (h (u : V)) = h (g (u : V)) := by
       intro u
       have h := congrArg (fun e : Module.End K U => ((e u : U) : V)) hcomm.eq
-      simpa [Module.End.mul_apply, coe_restrictEquiv, gRes, hRes] using h
+      simpa [mul_apply_eq_comp, coe_restrictEquiv, gRes, hRes] using h
     intro u
     have hmem : g⁻¹ (h⁻¹ (u : V)) ∈ U := by
       have h1 : h⁻¹ (u : V) ∈ U := by
         simpa using hpiece_inv h hh i hi (u : V) u.2
       simpa using hpiece_inv g hg i hi (h⁻¹ (u : V)) h1
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     calc g (h (g⁻¹ (h⁻¹ (u : V)))) = h (g (g⁻¹ (h⁻¹ (u : V)))) :=
           hpoint ⟨g⁻¹ (h⁻¹ (u : V)), hmem⟩
       _ = h (h⁻¹ (u : V)) := by
@@ -219,7 +219,7 @@ theorem TBJOmData.commutator_le_supportedDerived_polarPerp
   · exact Subgroup.commutator_mem_commutator hgM hhM
   · intro w
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     simp only [hcoe_gM, hcoe_hM, hcoe_gMinv, hcoe_hMinv]
     rfl
 

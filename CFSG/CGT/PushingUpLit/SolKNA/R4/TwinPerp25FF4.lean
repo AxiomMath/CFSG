@@ -51,7 +51,9 @@ theorem mem_normalizer_core_of_isFAut (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
     have hdvd : 2 ^ r ∣ Nat.card ↥(tightCore R ⊓ K') := by
       rw [← card_R₁ hr hP hyp]
       exact Subgroup.card_dvd_of_le hle
-    have h2 := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+    have h2 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+    have h1' : multiplicity 2 (Nat.card ↥(tightCore R ⊓ K')) ≤ 1 := by
+      simpa [Nat.padicValNat_def] using h1
     omega
 
 theorem fBase_of_isFAut (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
@@ -110,7 +112,9 @@ theorem false_of_normalizes_fcore (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
   obtain ⟨k, hk⟩ := hQ.2.1.exists_card_eq
   have h8 := hqQ.eight_le
   rw [hk] at hdvd h8
-  have h2 := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp hdvd
+  have h2 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+  have h1' : multiplicity 2 (Nat.card ↥(tightCore R ⊓ K')) ≤ 1 := by
+    simpa [Nat.padicValNat_def] using h1
   have h3 : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
   omega
 

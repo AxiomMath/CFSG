@@ -305,7 +305,7 @@ theorem planeLocalCoreOdd_of_centralizer_data {T : Type} [Group T] [Finite T] {p
       have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hVC hy)
       apply e.injective
       rw [map_mul, map_mul]
-      simpa using h1
+      simpa using h1.eq
     have hord' : orderOf (e.symm t) = p := by rw [MulEquiv.orderOf_eq]; exact htord
     have h3 := Q2 (e.symm t) hord' V' hV'C hV'ea (hV'card ▸ hVmod)
     have h4 : V = ⊥ := by
@@ -353,7 +353,8 @@ theorem planeLocalCoreOdd_of_conjugate_witnesses {T : Type} [Group T] [Finite T]
     intro g hg
     have hcB : MulAut.conj g ∈ B := hB ⟨g, rfl⟩
     have hcC : MulAut.conj g ∈ Subgroup.centralizer ({t} : Set (MulAut T)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hx, ← map_mul, ← map_mul, hlx g hg]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hx, ← map_mul, ← map_mul,
+        hlx g hg]
     have hcK : MulAut.conj g ∈ K := ⟨hcB, hcC⟩
     obtain ⟨y, hy, hyu⟩ := Subgroup.mem_map.mp huθ
     have h1 : (⟨MulAut.conj g, hcK⟩ * y * ⟨MulAut.conj g, hcK⟩⁻¹ : K) ∈

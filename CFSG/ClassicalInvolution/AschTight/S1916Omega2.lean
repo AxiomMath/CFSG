@@ -118,7 +118,7 @@ theorem padicValNat_le_one_of_forall {H : Subgroup G} {z : G}
   have hcard : Nat.card P = 2 ^ (Nat.card H).factorization 2 := by
     rw [hP, natCard_eq_of_isSylow2In (isSylow2In_map_sylow H P₀)]
   rw [hcard] at hle
-  rw [← Nat.factorization_def _ Nat.prime_two]
+  rw [Nat.padicValNat_def, Nat.multiplicity_eq_factorization Nat.prime_two]
   by_contra hlt
   push Not at hlt
   have : 2 ^ 2 ≤ 2 ^ (Nat.card H).factorization 2 := Nat.pow_le_pow_right (by norm_num) hlt

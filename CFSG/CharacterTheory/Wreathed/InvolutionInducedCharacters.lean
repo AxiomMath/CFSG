@@ -146,7 +146,8 @@ theorem actual_centralizer_involution_induced_characters_and_principal_order_ide
     refine Nat.card_congr ((Equiv.subtypeEquiv Φ.toEquiv ?_).symm)
     intro h
     simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-      MulEquiv.coe_toEquiv, ← map_mul, Φ.injective.eq_iff]
+      MulEquiv.coe_toEquiv]
+    exact ⟨fun hh => hh.map Φ, fun hh => hh.of_map (f := Φ) Φ.injective⟩
   have hclassΦ : Nat.card (ConjClasses.mk (π y)).carrier =
       Nat.card {h : H // IsConj (ι y₀) h} := by
     rw [hyΦ]

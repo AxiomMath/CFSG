@@ -76,7 +76,7 @@ omit [Finite K] in
 theorem cubeU_mul_self {g : Cube n K ≃ₗ[K] Cube n K} (hg : g ∈ cubeU n K) : g * g = 1 := by
   obtain ⟨β, hβ⟩ := mem_cubeU.mp hg
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, hβ, hβ]
+  rw [mul_apply_eq_comp, hβ, hβ]
   have h : kronMap (fun i => uniMat (β i)) ∘ₗ kronMap (fun i => uniMat (β i)) =
       LinearMap.id := by
     rw [← kronMap_mul, ← kronMap_one]

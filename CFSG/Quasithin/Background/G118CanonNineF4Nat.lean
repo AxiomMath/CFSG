@@ -114,6 +114,8 @@ theorem restrictHom_injective_B (D : E11Data H I) (hU : Module.finrank D.F D.U =
     (hdim : Module.finrank (ZMod 2) V = 8) (φH : ↥H ≃* ↥(alternatingGroup (Fin 5)))
     {B : Submodule (ZMod 2) V} (hBH : Invariant H B) (hB4 : Module.finrank (ZMod 2) B = 4) :
     Function.Injective (restrictHom H B hBH) := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥H := φH.isSimpleGroup
   rcases Subgroup.Normal.eq_bot_or_eq_top (restrictHom H B hBH).ker with hbot | htop
   · exact (MonoidHom.ker_eq_bot_iff _).1 hbot

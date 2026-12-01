@@ -110,9 +110,11 @@ theorem IsGomiLeviPackage.factor_sup [Finite G] (h : IsGomiLeviPackage L U P ℳ
       le_inf (le_trans (inf_le_inf_left B le_sup_right) hQ.le) inf_le_right
     have hMD : M ≤ normalizer (D : Set G) := (h.le_parabolic M hM).trans hD.le_normalizer
     have hQ1 : (Q ⊓ M) ⊔ D = Q := by
-      rw [Subgroup.inf_sup_assoc_of_le hMD hDQ, sup_comm M D, inf_eq_left.mpr hQle]
+      rw [Subgroup.inf_sup_assoc_of_le (Subgroup.coe_mul_of_left_le_normalizer_right M D hMD) hDQ,
+        sup_comm M D, inf_eq_left.mpr hQle]
     have hB1 : (B ⊓ M) ⊔ D = B ⊓ (D ⊔ M) := by
-      rw [Subgroup.inf_sup_assoc_of_le hMD hDB', sup_comm M D]
+      rw [Subgroup.inf_sup_assoc_of_le (Subgroup.coe_mul_of_left_le_normalizer_right M D hMD) hDB',
+        sup_comm M D]
     have hne : Q ⊓ M ≠ B ⊓ M := by
       intro heq
       have hQeq : Q = B ⊓ (D ⊔ M) := by rw [← hQ1, heq, hB1]

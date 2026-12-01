@@ -149,7 +149,7 @@ theorem ker_chevQuotHom_eq_center_of_core (I : Subgroup G) (hcomm : commutator �
   have hδ : δ.ker = ⊤ := by
     refine eq_top_iff.2 ?_
     rw [← hcomm]
-    exact Abelianization.commutator_subset_ker δ
+    exact Group.Abelianization.commutator_le_ker δ
   rw [Subgroup.mem_center_iff]
   intro y
   have hy : y ∈ δ.ker := by rw [hδ]; exact Subgroup.mem_top y

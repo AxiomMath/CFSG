@@ -121,7 +121,7 @@ private lemma ggQ2xD5a_parab_fixed_iff (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
       exact (ggQ2xD5a_fixed_iff D (e i) w).mpr (hw i hi)
     · rfl
     · intro x y _ _ hx' hy'
-      rw [LinearEquiv.mul_apply, hy', hx']
+      rw [mul_apply_eq_comp, hy', hx']
     · intro x _ hx'
       apply x.injective
       rw [hx']
@@ -246,7 +246,7 @@ private lemma ggQ2xD5b_conj_reflection {K V : Type*} [CommRing K] [AddCommGroup 
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h) := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -1449,7 +1449,7 @@ private lemma ggQ2xD5e_exists_prod_applyWord
       have hs : ggBCRefl (ggQ2xD5e_vec z) hzn ∈ reflGp A :=
         Subgroup.subset_closure ⟨hzA, hsR⟩
       refine ⟨r' * ggBCRefl (ggQ2xD5e_vec z) hzn, mul_mem hr' hs, fun w => ?_⟩
-      rw [LinearEquiv.mul_apply, hr'w (ggBCRefl (ggQ2xD5e_vec z) hzn w),
+      rw [mul_apply_eq_comp, hr'w (ggBCRefl (ggQ2xD5e_vec z) hzn w),
         ggQ2x_ggBCRefl_apply]
       rfl
 

@@ -297,7 +297,7 @@ theorem rkIdx_fixV_of_card [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (g : M
   rw [h2, pow_add] at h1
   have h3 := Nat.eq_of_mul_eq_mul_left (by positivity) h1
   unfold rkIdx
-  rw [h3, padicValNat.prime_pow]
+  rw [h3, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 omit [DecidableEq ι] in
 theorem le_rkIdx_fixV_of_linear [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)

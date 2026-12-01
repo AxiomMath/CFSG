@@ -159,7 +159,7 @@ theorem good_pinnedElt {b : Fin e7Data.d} (hb : wgrade b = -1)
     rw [Ysp, Finsupp.supported_eq_span_single, Submodule.span_le]
     rintro _ ⟨c, hc, rfl⟩
     show (e7Rep56 (ZMod 2) (pinnedElt .E7 β 1) - 1) (Finsupp.single c 1) ∈ Ysp' b
-    rw [LinearMap.sub_apply, Module.End.one_apply, e7Rep56_pinnedElt_single hβ,
+    rw [LinearMap.sub_apply, one_apply_eq_self, e7Rep56_pinnedElt_single hβ,
       add_sub_cancel_left]
     by_cases hcb : e7Data.wt c ⬝ᵥ β = -1
     · rw [ite_eq_left hcb]

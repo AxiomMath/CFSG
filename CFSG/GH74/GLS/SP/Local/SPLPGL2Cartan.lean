@@ -619,7 +619,7 @@ theorem pgl2_cartan {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) (h
     (w : M) (hw2 : w * w = 1) (hwH : w ∉ H) (hwinv : ∀ h ∈ H, w * h * w⁻¹ = h⁻¹) :
     ∃ T : Subgroup M, IsCyclic ↥T ∧ Nat.card ↥T = Nat.card F - 1 ∧ H ≤ T ∧
       (∀ s ∈ T, ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) ∧ (∀ s ∈ T, w * s * w⁻¹ = s⁻¹) ∧ T ⊓ I = H := by
-  obtain ⟨h, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top H).mp hHc
+  obtain ⟨h, rfl⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq H).mp hHc
   have hhH : h ∈ Subgroup.zpowers h := Subgroup.mem_zpowers h
   have hhord : orderOf h = (Nat.card F - 1) / 2 := by
     rw [← Nat.card_zpowers]

@@ -127,7 +127,7 @@ theorem QTwoSpFrame.no_fixed_coordinate {K : Type} [Field K] [Finite K] [CharP K
     have hsp : CFSG.RankThree.Classical.spEnd x = 1 := by
       refine LinearMap.ext fun v => ?_
       obtain ⟨⟨d, w⟩, rfl⟩ := F.Φ.surjective v
-      rw [hxk, Module.End.one_apply]
+      rw [hxk, one_apply_eq_self]
       congr 2
       funext i
       rw [h i, one_mul]
@@ -350,9 +350,9 @@ theorem QTwoSpFrame.no_fixed_coordinate {K : Type} [Field K] [Finite K] [CharP K
       set v := F.Φ (Pi.single i (1 : AdjoinRoot F.g), 0) with hvdef
       have ht_v : CFSG.RankThree.Classical.spEnd t v = v := by
         rcases ht_cases with h | h | h
-        · rw [h, CFSG.RankThree.PartOne.KCSpFull.spEnd_one, Module.End.one_apply]
+        · rw [h, CFSG.RankThree.PartOne.KCSpFull.spEnd_one, one_apply_eq_self]
         · rw [h]; exact hxv_i
-        · rw [h, pow_two, CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, Module.End.mul_apply,
+        · rw [h, pow_two, CFSG.RankThree.PartOne.KCSpFull.spEnd_mul, mul_apply_eq_comp,
             hxv_i, hxv_i]
       have ht_v' : CFSG.RankThree.Classical.spEnd t v = F.Φ (Pi.single i (F.ζ), 0) := by
         rw [hvdef, ht_act]

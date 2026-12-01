@@ -26,13 +26,13 @@ theorem prime_pow_seven_or_nine {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
 
 theorem padicValNat_two_fortyEight : padicValNat 2 48 = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [show (48 : ℕ) = 2 ^ 4 * 3 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.padicValNat_def, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem padicValNat_two_eighty : padicValNat 2 80 = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [show (80 : ℕ) = 2 ^ 4 * 5 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.padicValNat_def, show (80 : ℕ) = 2 ^ 4 * 5 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eq_five_of_modulus {n : ℕ} (hn : 4 ≤ n) (h : 2 ^ 4 = modulus n) : n = 5 := by
   rw [modulus] at h

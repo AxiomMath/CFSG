@@ -30,7 +30,7 @@ theorem t5_perfect_fix_of_finrank_two {A V : Type} [Group A] [AddCommGroup V]
         simp
       map_mul' := fun a b => by
         refine LinearEquiv.ext fun x => Subtype.ext ?_
-        simp [map_mul, LinearEquiv.mul_apply] }
+        simp [map_mul] }
   have : Module.Finite (ZMod 3) W :=
     Module.finite_of_finrank_pos (by rw [hW]; norm_num)
   let b : Module.Basis (Fin 2) (ZMod 3) W := Module.finBasisOfFinrankEq (ZMod 3) W hW

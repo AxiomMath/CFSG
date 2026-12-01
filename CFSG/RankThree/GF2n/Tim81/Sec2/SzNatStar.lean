@@ -161,7 +161,7 @@ theorem le_commSub_suzukiZ0_of_natural_quotient
     rw [show (∑ e : D, (ρ.dual (d : G)) ((ρ.dual (e : G)) f)) =
         ∑ e : D, (ρ.dual ((d : G) * (e : G))) f from by
       exact Finset.sum_congr rfl fun e _ => by
-        rw [← Module.End.mul_apply, ← map_mul]]
+        rw [← mul_apply_eq_comp, ← map_mul]]
     exact Fintype.sum_equiv (Equiv.mulLeft (⟨d, hd⟩ : D))
       (fun e : D => (ρ.dual ((d : G) * (e : G))) f)
       (fun e : D => (ρ.dual (e : G)) f) (fun e => rfl)
@@ -224,7 +224,7 @@ theorem le_commSub_suzukiZ0_of_natural_quotient
         (ρ.dual (suzukiWElt a K)) πf := by
       calc (ρ.dual (d : G)) ((ρ.dual (suzukiWElt a K)) πf)
           = (ρ.dual ((d : G) * suzukiWElt a K)) πf := by
-              rw [← Module.End.mul_apply, ← map_mul]
+              rw [← mul_apply_eq_comp, ← map_mul]
         _ = (ρ.dual (suzukiWElt a K *
               ((suzukiWElt a K)⁻¹ * (d : G) * suzukiWElt a K))) πf := by
               rw [show (d : G) * suzukiWElt a K =
@@ -232,7 +232,7 @@ theorem le_commSub_suzukiZ0_of_natural_quotient
                   ((suzukiWElt a K)⁻¹ * (d : G) * suzukiWElt a K) by group]
         _ = (ρ.dual (suzukiWElt a K))
               ((ρ.dual ((suzukiWElt a K)⁻¹ * (d : G) * suzukiWElt a K)) πf) := by
-              rw [map_mul, Module.End.mul_apply]
+              rw [map_mul, mul_apply_eq_comp]
         _ = (ρ.dual (suzukiWElt a K)) πf := by
               rw [mem_fixedSub.mp hπD _ hd']
     rw [hconj, mem_fixedSub.mp hπD d hd]
@@ -244,15 +244,15 @@ theorem le_commSub_suzukiZ0_of_natural_quotient
     { carrier := {g | (ρ.dual g) πf = πf}
       mul_mem' := fun {g h} hg hh => by
         show (ρ.dual (g * h)) πf = πf
-        rw [map_mul, Module.End.mul_apply, hh, hg]
+        rw [map_mul, mul_apply_eq_comp, hh, hg]
       one_mem' := by
         show (ρ.dual 1) πf = πf
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       inv_mem' := fun {g} hg => by
         show (ρ.dual g⁻¹) πf = πf
         calc (ρ.dual g⁻¹) πf = (ρ.dual g⁻¹) ((ρ.dual g) πf) := by rw [hg]
-          _ = (ρ.dual (g⁻¹ * g)) πf := by rw [map_mul, Module.End.mul_apply]
-          _ = πf := by rw [inv_mul_cancel, map_one, Module.End.one_apply] }
+          _ = (ρ.dual (g⁻¹ * g)) πf := by rw [map_mul, mul_apply_eq_comp]
+          _ = πf := by rw [inv_mul_cancel, map_one, one_apply_eq_self] }
   have hA : A ≤ H := fun a ha => mem_fixedSub.mp hπA a ha
   have hwH : suzukiWElt a K ∈ H := hwfix
   have htop : H = ⊤ := suzuki_eq_top_of_suzukiZ0_le_of_W_mem hK ha hA hwH

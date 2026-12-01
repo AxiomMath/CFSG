@@ -116,7 +116,7 @@ theorem commSpace_conj (g d : V ≃ₗ[F] V) :
     apply LinearMap.ext
     intro x
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_sub, mul_inv_apply]
+      LinearEquiv.coe_coe, mul_apply_eq_comp, map_sub, mul_inv_apply]
   unfold commSpace
   rw [hkey, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range (g⁻¹ : V ≃ₗ[F] V)),
     LinearMap.range_comp]

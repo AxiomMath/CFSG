@@ -8,7 +8,10 @@ public section
 namespace Certificates
 
 open CFSG.Sporadic.Ly CFSG.RankThree.Native in
-theorem certificate14970 :     ∀ w : J, orderOf w = 5 → ∃ g : J, ∃ r ∈ ({lyFiveXJ, lyFiveVJ 0 * lyFiveVJ 1} : Set J),
-      ∃ e : ℕ, 1 ≤ e ∧ e ≤ 4 ∧ g * w * g⁻¹ = r ^ e := CFSG.RankThree.PartOne.LyFive.l1_final
+open Certificates.certificate3085 (lySeed) in
+theorem certificate14970 : ∀ w : J lySeed, orderOf w = 5 → ∃ g : J lySeed,
+    ∃ r ∈ ({lyFiveXJ, lyFiveVJ 0 * lyFiveVJ 1} : Set (J lySeed)),
+    ∃ e : ℕ, 1 ≤ e ∧ e ≤ 4 ∧ g * w * g⁻¹ = r ^ e :=
+  CFSG.RankThree.PartOne.LyFive.l1_final
 
 end Certificates

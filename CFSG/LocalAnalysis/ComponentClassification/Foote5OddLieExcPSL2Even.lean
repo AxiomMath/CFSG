@@ -66,7 +66,9 @@ theorem exists_pComponent_centralizer_mk_of_center_eq_bot {M : Type} [Group M] [
   have hmem : ∀ c : ↥(centralizer ({x} : Set M)), π c ∈ centralizer ({s} : Set (M ⧸ center M)) := by
     intro c
     have hcx : (c : M) * x = x * c := mem_centralizer_singleton_iff.mp c.2
-    rw [mem_centralizer_singleton_iff, hs, ← map_mul, ← map_mul, hcx]
+    rw [mem_centralizer_singleton_iff, hs]
+    show π c * π x = π x * π c
+    rw [← map_mul, ← map_mul, hcx]
   let φ : ↥(centralizer ({x} : Set M)) →* ↥(centralizer ({s} : Set (M ⧸ center M))) :=
     (π.comp (centralizer ({x} : Set M)).subtype).codRestrict _ hmem
   have hφ : ∀ c, ((φ c : ↥(centralizer ({s} : Set (M ⧸ center M)))) : M ⧸ center M) = π c :=

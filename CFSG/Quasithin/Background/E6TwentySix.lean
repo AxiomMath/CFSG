@@ -76,7 +76,7 @@ theorem e6_26 {T V M H S : Subgroup G} {j : ℕ} (hT : IsPGroup 2 T) (hV1 : V �
   have hm : E3.mQuot V (V ⊓ D₁) ≤ j := by
     unfold E3.mQuot
     calc padicValNat 2 ((V ⊓ D₁).relIndex V) ≤ Nat.log 2 ((V ⊓ D₁).relIndex V) :=
-          padicValNat_le_nat_log _
+          by simpa only [Nat.padicValNat_def] using multiplicity_le_nat_log (p := 2) _
       _ ≤ Nat.log 2 (2 ^ j) := Nat.log_mono_right hrelV
       _ = j := Nat.log_pow (by norm_num) j
   have hCN : Subgroup.centralizer ((V ⊓ D₁ : Subgroup G) : Set G) ≤

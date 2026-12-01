@@ -44,7 +44,7 @@ private theorem spEnd_tau_apply {l : ℕ} {F : Type} [Field F] [CharP F 2]
   have hmul : ∀ (x y : StatedSp l F) (v : Fin l ⊕ Fin l → F),
       spEnd (x * y) v = spEnd x (spEnd y v) := by
     intro x y v
-    rw [spEnd_mul, Module.End.mul_apply]
+    rw [spEnd_mul, mul_apply_eq_comp]
   have h2a : a + a = 0 := by rw [← two_smul F a, CharTwo.two_eq_zero, zero_smul]
   have h2b : b + b = 0 := by rw [← two_smul F b, CharTwo.two_eq_zero, zero_smul]
   have hneg : (-1 : F) = 1 := CharTwo.neg_eq 1
@@ -143,7 +143,7 @@ theorem kFacts_sp_config :
       by_contra hy
       exact hcon ⟨y, hy⟩
     have h4 := congrArg (fun g => spEnd g y) h3
-    simp only [spEnd_spTransvection, spEnd_one, Module.End.one_apply] at h4
+    simp only [spEnd_spTransvection, spEnd_one, one_apply_eq_self] at h4
     have h5 : (1 * spForm l F y c) • c = 0 := by simpa using h4
     rcases smul_eq_zero.mp h5 with h | h
     · exact hy (by simpa using h)

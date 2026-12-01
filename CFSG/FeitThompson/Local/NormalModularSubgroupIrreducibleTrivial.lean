@@ -31,7 +31,7 @@ theorem apply_mem_invariants_comp_subtype [U.Normal] (a : A) {v : V}
   have h1 : a⁻¹ * u * a ∈ U := by simpa using ‹U.Normal›.conj_mem u hu a⁻¹
   have h2 := hv _ h1
   have hcalc : ρ u (ρ a v) = ρ a (ρ (a⁻¹ * u * a) v) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 1
     group
   rw [hcalc, h2]

@@ -64,9 +64,11 @@ theorem S23_9_AdjData.inner_bar (a : S23_9_AdjData D Ch c hV d b hb r)
   rw [hq]
   change a.qX (⟨a.dRoot, a.hdX⟩ * ⟨x, hx⟩ * ⟨a.dRoot, a.hdX⟩⁻¹) =
     a.dhat * a.qX ⟨x, hx⟩ * a.dhat⁻¹
-  simp [S23_9_AdjData.dhat, S23_9_AdjData.qX, map_mul, map_inv]
-  all_goals rw [← QuotientGroup.mk_mul]
-  all_goals rfl
+  rw [show a.qX (⟨a.dRoot, a.hdX⟩ * ⟨x, hx⟩ * ⟨a.dRoot, a.hdX⟩⁻¹) =
+      a.qX ⟨a.dRoot, a.hdX⟩ * a.qX ⟨x, hx⟩ * a.qX ⟨a.dRoot, a.hdX⟩⁻¹ by
+    rw [map_mul, map_mul, map_inv]]
+  rw [S23_9_AdjData.dhat, S23_9_AdjData.qX]
+  rfl
 
 theorem S23_9_AdjData.bar_twoSubgroup_of_sl2 {K : Type*} [Field K] [Finite K] [CharP K 2]
     (a : S23_9_AdjData D Ch c hV d b hb r)

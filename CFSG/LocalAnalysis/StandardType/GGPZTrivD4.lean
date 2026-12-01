@@ -110,7 +110,7 @@ private theorem pztd_central_eq_one_or_negAut
       SpCoord.toAdd_inv_apply, neg_one_mul]
 
 theorem ggPZ_automizer_D4
-    {G : Type} [Group G] [Finite G] {n : ℕ} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {n : ℕ}
     {J EJ : Subgroup G} (hpq : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1)
     (hJ : GGHasLabel ⟨.D, 4, n⟩ (↥J ⧸ Subgroup.center ↥J)) (_hJq : IsQuasisimple ↥J)
     (hZ : ¬ 3 ∣ Nat.card ↥(Subgroup.center ↥J)) (hEJ : EJ ≤ J) (hE : IsElemAbelian 3 EJ)

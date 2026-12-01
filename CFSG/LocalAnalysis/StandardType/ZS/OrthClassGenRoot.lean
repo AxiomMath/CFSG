@@ -22,7 +22,7 @@ theorem reflect_mul_reflect_add_smul {K V : Type*} [Field K] [AddCommGroup V] [M
   have hp : polar Q u ((t / Q w) • w) = 0 := by rw [polar_smul_right_eq, huw, mul_zero]
   refine LinearEquiv.ext fun x => ?_
   have hQw'' : Q (w + t • u) ≠ 0 := by rw [hQw']; exact hw
-  rw [LinearEquiv.mul_apply, reflect_apply hQw'', reflect_apply hw,
+  rw [mul_apply_eq_comp, reflect_apply hQw'', reflect_apply hw,
     eichler_apply hu hp, hQw', polar_sub_right, polar_smul_right_eq, polar_add_right,
     polar_smul_right_eq, polar_self_eq_two_mul, hwu, polar_add_left, polar_smul_left_eq,
     polar_smul_right_eq, map_smul_eq_sq, polar_comm Q x u, polar_comm Q x w]

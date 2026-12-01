@@ -141,6 +141,7 @@ theorem le_of_commutators_mem_of_a5 {M D Kc : Subgroup G}
     simpa using hD (g : G) g.2 (j : G) hj
   have hJm : ((D.subgroupOf M).map π).Normal := hJn.map π hπ
   have := hJm
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((D.subgroupOf M).map π) with h0 | h1
   · exfalso
     have hcen : π ⟨x, hxM⟩ ∈ Subgroup.center (alternatingGroup (Fin 5)) := by

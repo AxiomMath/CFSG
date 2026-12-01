@@ -160,7 +160,7 @@ theorem eq_zero_of_fix_orbit {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x) (
     induction i with
     | zero => simp
     | succ i ih =>
-      rw [pow_succ', Module.End.mul_apply, ih]
+      rw [pow_succ', mul_apply_eq_comp, ih]
       exact hfix
   rw [Finset.sum_congr rfl fun i _ => hpow i, Finset.sum_const, Finset.card_range,
     ← Nat.cast_smul_eq_nsmul K,
@@ -223,7 +223,7 @@ theorem comp_class (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
       rw [Subgroup.mem_centralizer_singleton_iff.mp hgc]
     ext v
     obtain ⟨u, hu, w, hw, rfl⟩ := exists_add_of_isCompl (hx.isCompl_orbit_others hh) v
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hzx u hu, (mem_supportedBlock.mp hzB).2 w hw, (mem_supportedBlock.mp hgB).2 w hw,
       hzx (g u) (mem_orbitSpace_of_apply hgc hu), (mem_supportedBlock.mp hzB).2 w hw, hgx]
   obtain ⟨sz, hsz⟩ := F.exists_eq hzA

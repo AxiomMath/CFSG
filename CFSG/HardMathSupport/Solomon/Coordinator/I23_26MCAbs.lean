@@ -31,7 +31,7 @@ theorem mc_conj_mem_sup {W B : Subgroup G} [B.Normal] {c : G} (hc : ∀ w ∈ W,
   obtain ⟨w, hw, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hn
   have e : c * (w * b) * c⁻¹ = (c * w * c⁻¹) * (c * b * c⁻¹) := by group
   rw [e]
-  exact Subgroup.mul_mem_sup (hc w hw) (Subgroup.Normal.conj_mem inferInstance b hb c)
+  exact Subgroup.mul_mem_sup (hc w hw) (Subgroup.Normal.conj_mem b hb c)
 
 def mcCentralPre (N : Subgroup G) [N.Normal] : Subgroup G :=
   (Subgroup.center (G ⧸ N)).comap (QuotientGroup.mk' N)
@@ -62,7 +62,7 @@ theorem le_mcCentralPre (N : Subgroup G) [N.Normal] : N ≤ mcCentralPre N := by
   intro g
   have : ⁅x, g⁆ = x * (g * x⁻¹ * g⁻¹) := by simp [commutatorElement_def, mul_assoc]
   rw [this]
-  exact N.mul_mem hx (Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem hx) g)
+  exact N.mul_mem hx (Subgroup.Normal.conj_mem _ (N.inv_mem hx) g)
 
 theorem mc_comm_mul_mul {a b z₁ z₂ : G} (h1b : Commute z₁ b) (h12 : Commute z₁ z₂)
     (h2a : Commute z₂ a) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
@@ -140,19 +140,19 @@ theorem mc_min_support {ι : Type*} [Finite ι] (A : ι → Subgroup G) [hA : �
       apply hi
       have : ⁅t, w⁆ = t * (w * t⁻¹ * w⁻¹) := by simp [commutatorElement_def, mul_assoc]
       rw [this]
-      exact (A i).mul_mem hti' (Subgroup.Normal.conj_mem inferInstance _ ((A i).inv_mem hti') w)
+      exact (A i).mul_mem hti' (Subgroup.Normal.conj_mem _ ((A i).inv_mem hti') w)
     have hss : S ⁅t, w⁆ ⊂ S t := by
       rw [Set.ssubset_iff_of_subset hsub]
       refine ⟨i₀, hi₀, fun h => h ?_⟩
       rw [commutatorElement_def]
-      exact (A i₀).mul_mem (Subgroup.Normal.conj_mem inferInstance w hw.2 t)
+      exact (A i₀).mul_mem (Subgroup.Normal.conj_mem w hw.2 t)
         ((A i₀).inv_mem hw.2)
     have hlt := Set.ncard_lt_ncard hss
     have := hmin _ hsT ⟨i1, hi1⟩
     omega
   set W := T ⊓ A i₀ with hW
   have hWT : ∀ c ∈ T, ∀ w ∈ W, c * w * c⁻¹ ∈ W := fun c hc w hw =>
-    ⟨T.mul_mem (T.mul_mem hc hw.1) (T.inv_mem hc), Subgroup.Normal.conj_mem inferInstance w hw.2 c⟩
+    ⟨T.mul_mem (T.mul_mem hc hw.1) (T.inv_mem hc), Subgroup.Normal.conj_mem w hw.2 c⟩
   have hNnorm : (W ⊔ A j).Normal := mc_normal_of_sup (hT j) le_sup_right
     (fun c hc n hn => mc_conj_mem_sup (hWT c hc) hn)
   rcases hmax j _ hNnorm le_sup_right with hN | hN
@@ -166,10 +166,10 @@ theorem mc_min_support {ι : Type*} [Finite ι] (A : ι → Subgroup G) [hA : �
       have e : ⁅t, w * a⁆ = ⁅t, w⁆ * (w * ⁅t, a⁆ * w⁻¹) := by
         simp only [commutatorElement_def]; group
       rw [e]
-      refine (A j).mul_mem (hcomm w hw j) (Subgroup.Normal.conj_mem inferInstance _ ?_ w)
+      refine (A j).mul_mem (hcomm w hw j) (Subgroup.Normal.conj_mem _ ?_ w)
       have : ⁅t, a⁆ = (t * a * t⁻¹) * a⁻¹ := by simp [commutatorElement_def, mul_assoc]
       rw [this]
-      exact (A j).mul_mem (Subgroup.Normal.conj_mem inferInstance a ha t) ((A j).inv_mem ha)
+      exact (A j).mul_mem (Subgroup.Normal.conj_mem a ha t) ((A j).inv_mem ha)
     rcases hmax j (mcCentralPre (A j)) inferInstance (le_mcCentralPre _) with hZ | hZ
     · exact hj (hZ ▸ htz)
     · apply hnab j
@@ -220,7 +220,7 @@ theorem mc_final {ι : Type*} (A : ι → Subgroup G) [hA : ∀ i, (A i).Normal]
     · rw [h]; exact ha
     · have hVj : V ≤ A j := (Subgroup.closure_le _).2 (by
         rintro _ ⟨c, hc, rfl⟩
-        exact Subgroup.Normal.conj_mem inferInstance t htj c)
+        exact Subgroup.Normal.conj_mem t htj c)
       have : a = v⁻¹ * b := by rw [← hva]; group
       rw [this]
       exact (A j).mul_mem ((A j).inv_mem (hVj hv)) (hBj hb)

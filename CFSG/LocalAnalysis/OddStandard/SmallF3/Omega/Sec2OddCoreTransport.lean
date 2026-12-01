@@ -10,8 +10,8 @@ open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
 
 @[expose] def centralizerMulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
     ↥(Subgroup.centralizer ({g} : Set G)) ≃* ↥(Subgroup.centralizer ({e g} : Set H)) where
-  toFun x := ⟨e x, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp x.2])⟩
+  toFun x := ⟨e x, Subgroup.mem_centralizer_singleton_iff.mpr
+    ((Subgroup.mem_centralizer_singleton_iff.mp x.2).map e)⟩
   invFun y := ⟨e.symm y, Subgroup.mem_centralizer_singleton_iff.mpr (by
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply,

@@ -57,7 +57,7 @@ theorem deep_lifts_commute_mod_squares {Ambient : Type groupUniverse} [Group Amb
   have hconjugateFourth : first * commutator * first⁻¹ * commutator⁻¹ ∈ Fourth :=
     hfirstDeep ⟨commutator, hcommutatorNormal⟩
   have hconjugateNormal : first * commutator * first⁻¹ ∈ Normal :=
-    Subgroup.Normal.conj_mem inferInstance commutator hcommutatorNormal first
+    Subgroup.Normal.conj_mem commutator hcommutatorNormal first
   have hcommute : Commute (first * commutator * first⁻¹) commutator := by
     exact congrArg (fun entry : Normal => (entry : Ambient))
       (@mul_comm' Normal _ hcommutative ⟨_, hconjugateNormal⟩ ⟨_, hcommutatorNormal⟩)

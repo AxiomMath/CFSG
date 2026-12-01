@@ -61,7 +61,7 @@ theorem injective_mulAutQuotCenter_82 {K : Type*} [Group K] (hK : commutator K =
   have hf : f.ker = ⊤ := by
     rw [eq_top_iff, ← hK]
     have : IsMulCommutative ↥(Subgroup.center K) := inferInstance
-    refine Abelianization.commutator_subset_ker f
+    refine Group.Abelianization.commutator_le_ker f
   ext x
   have h1 : f x = 1 := (MonoidHom.mem_ker).mp (hf ▸ Subgroup.mem_top x)
   have h2 := congrArg Subtype.val h1

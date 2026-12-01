@@ -39,7 +39,7 @@ theorem eq_sup_inf_ker_sub_one_ker_add_one {K E : Type*} [Field K] [AddCommGroup
           w + (t : E →ₗ[K] E) w := by
         rw [map_add, htt, add_comm]
       have hker : ((t : E →ₗ[K] E) - 1) (w + (t : E →ₗ[K] E) w) = 0 := by
-        rw [LinearMap.sub_apply, Module.End.one_apply, hfix, sub_self]
+        rw [LinearMap.sub_apply, one_apply_eq_self, hfix, sub_self]
       rw [LinearMap.map_smul, hker, smul_zero]
     · exact X.smul_mem _ (X.sub_mem hw (hX w hw))
     · refine LinearMap.mem_ker.mpr ?_
@@ -48,7 +48,7 @@ theorem eq_sup_inf_ker_sub_one_ker_add_one {K E : Type*} [Field K] [AddCommGroup
         rw [map_sub, htt]
         abel
       have hker : ((t : E →ₗ[K] E) + 1) (w - (t : E →ₗ[K] E) w) = 0 := by
-        rw [LinearMap.add_apply, Module.End.one_apply, hneg]
+        rw [LinearMap.add_apply, one_apply_eq_self, hneg]
         abel
       rw [LinearMap.map_smul, hker, smul_zero]
     · rw [← smul_add]
@@ -74,7 +74,7 @@ theorem movedSpace_eq_ker_add_one_of_mul_self {K E : Type*} [Field K] [AddCommGr
     rw [map_sub, htt]
     abel
   · intro hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hx
     refine ⟨-((2 : K)⁻¹) • x, ?_⟩
     change (t : E →ₗ[K] E) (-((2 : K)⁻¹) • x) - (-((2 : K)⁻¹) • x) = x
@@ -101,7 +101,7 @@ theorem apply_mem_movedSpace_of_commute {x y : E ≃ₗ[K] E} (hcomm : x * y = y
   rw [map_sub]
   congr 1
   have h := congrArg (fun e : E ≃ₗ[K] E => e u) hcomm
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 theorem apply_eq_neg_of_mem_movedSpace {t : E ≃ₗ[K] E} (ht : t * t = 1) {x : E}
     (hx : x ∈ movedSpace t) : t x = -x := by
@@ -110,7 +110,7 @@ theorem apply_eq_neg_of_mem_movedSpace {t : E ≃ₗ[K] E} (ht : t * t = 1) {x :
   rw [map_sub]
   have htt : t (t v) = v := by
     have h := congrArg (fun e : E ≃ₗ[K] E => e v) ht
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rw [htt]
   abel
 
@@ -160,7 +160,7 @@ theorem IsRefl.comp_self_eq_id {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t) :
     (t : U →ₗ[ZMod p] U) ∘ₗ (t : U →ₗ[ZMod p] U) = 1 := by
   ext v
   have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) ht.1
-  simpa [LinearMap.comp_apply, LinearEquiv.mul_apply] using h
+  simpa [LinearMap.comp_apply, mul_apply_eq_comp] using h
 
 theorem IsRefl.isCompl_ker_sub_one_ker_add_one (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t) :
@@ -255,14 +255,17 @@ theorem apply_mem_ker_sub_one_of_commute {K E : Type*} [Field K] [AddCommGroup E
   refine ⟨hX w hw.1, ?_⟩
   have hpt : ∀ v, (r2 : E →ₗ[K] E) ((r1 : E →ₗ[K] E) v) =
       (r1 : E →ₗ[K] E) ((r2 : E →ₗ[K] E) v) := fun v => by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun g : E ≃ₗ[K] E => g v) hcomm.symm
+    simpa [mul_apply_eq_comp] using congrArg (fun g : E ≃ₗ[K] E => g v) hcomm.symm
   have hcomp : (r2 : E →ₗ[K] E) ∘ₗ ((r1 : E →ₗ[K] E) - 1) =
       ((r1 : E →ₗ[K] E) - 1) ∘ₗ (r2 : E →ₗ[K] E) := by
     ext v
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self]
     rw [map_sub, hpt v]
-  exact LinearMap.map_mem_ker_of_comp_eq (d := (r1 : E →ₗ[K] E) - 1)
-    (e := (r1 : E →ₗ[K] E) - 1) (r2 : E →ₗ[K] E) hcomp hw.2
+  have hker : ((r1 : E →ₗ[K] E) - 1) ((r2 : E →ₗ[K] E) w) = 0 := by
+    have h := congrArg (fun f : E →ₗ[K] E => f w) hcomp
+    simp only [LinearMap.comp_apply] at h
+    rw [← h, LinearMap.mem_ker.mp hw.2, map_zero]
+  exact LinearMap.mem_ker.mpr hker
 
 theorem mem_reflSubgroupIn_of_movedSpace_le {F : Subgroup (U ≃ₗ[ZMod p] U)}
     {t : U ≃ₗ[ZMod p] U} (htF : t ∈ F) (ht : IsRefl p t) {W : Submodule (ZMod p) U}

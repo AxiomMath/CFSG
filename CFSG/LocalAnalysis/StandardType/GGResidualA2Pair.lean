@@ -194,7 +194,7 @@ theorem pair_of_matched_frame
     (σ : Fin 3 → Fin 3 → Fin (langTag t).rank → ℤ)
     (hpair : CFSG.RankThree.PartOne.KF4.IsA2Frame j σ)
     (hrev : ∀ i k : Fin 3, i ≠ k → ρF (σ i k) = σ k i)
-    (F : Subfield GGL) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield GGL) [CharP F 2] [Finite F]
     (hF : ∀ c : GGL, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     {I₀ I₁ : Type*} [Finite I₀] [Finite I₁]
@@ -296,7 +296,7 @@ theorem pair_of_matched_frame_normalizer_action
     (σ : Fin 3 → Fin 3 → Fin (langTag t).rank → ℤ)
     (hpair : CFSG.RankThree.PartOne.KF4.IsA2Frame j σ)
     (hrev : ∀ i k : Fin 3, i ≠ k → ρF (σ i k) = σ k i)
-    (F : Subfield GGL) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield GGL) [CharP F 2] [Finite F]
     (hF : ∀ c : GGL, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     {I₀ I₁ : Type*} [Finite I₀] [Finite I₁]
@@ -393,7 +393,7 @@ theorem pair_of_matched_frame_original_member
     (σ : Fin 3 → Fin 3 → Fin (langTag t).rank → ℤ)
     (hpair : CFSG.RankThree.PartOne.KF4.IsA2Frame j σ)
     (hrev : ∀ i k : Fin 3, i ≠ k → ρF (σ i k) = σ k i)
-    (F : Subfield GGL) [Fact (Nat.Prime 2)] [CharP F 2] [Finite F]
+    (F : Subfield GGL) [CharP F 2] [Finite F]
     (hF : ∀ c : GGL, c ∈ F ↔ c ^ (2 ^ f) ^ 2 = c)
     (hFcard : Nat.card F = (2 ^ f) ^ 2)
     {I₀ I₁ : Type*} [Finite I₀] [Finite I₁]

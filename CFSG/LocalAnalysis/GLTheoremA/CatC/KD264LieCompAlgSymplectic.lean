@@ -102,7 +102,7 @@ theorem reciprocalPolynomial_eq_self_of_mem_primaryFactors (hK8 : Nat.card K = 8
     rcases eq_X_sub_one_or_X_sq_add_X_add_one_of_mem_primaryFactors hK8 hx3 hmem with h2 | h2
     · exfalso
       have h0 : (X ^ 2 + X + 1 : K[X]).coeff 0 ≠ 0 := by
-        simp [Polynomial.coeff_add, Polynomial.coeff_X_pow]
+        simp [Polynomial.coeff_X_pow]
       have hdeg := CFSG.RankThree.PartOne.KCOrthogonal.natDegree_reciprocalPolynomial h0
       rw [h2, CFSG.AGLEmbedding.ToralCensus.natDegree_X_sq_add_X_add_one] at hdeg
       rw [show (X - 1 : K[X]) = X - C 1 by simp, natDegree_X_sub_C] at hdeg
@@ -273,7 +273,7 @@ private theorem spSupported_singleton_eq_bot_of_not_mem {h : K[X]} {x : StatedSp
   have hsp : spEnd (g : StatedSp r K) = 1 := by
     apply ext_primaryComponent H.squarefree
     intro k hk v hv
-    rw [hfix k hk v hv, Module.End.one_apply]
+    rw [hfix k hk v hv, one_apply_eq_self]
   have hgl : spLin r K (g : StatedSp r K) = 1 := by
     apply Units.val_injective
     simpa [spEnd] using hsp

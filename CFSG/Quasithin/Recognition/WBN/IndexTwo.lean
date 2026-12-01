@@ -201,7 +201,7 @@ private theorem conjNormal_fixes_theta_U {C Ŷ : Type} [Group C] [Group Ŷ]
       · change x * (w : Ŷ) * x⁻¹ ∈ T
         exact (Subgroup.mem_normalizer_iff.mp hx (w : Ŷ)).mp hwT
       · change x * (w : Ŷ) * x⁻¹ ∈ ι.range
-        exact Subgroup.Normal.conj_mem inferInstance (w : Ŷ) hwY x
+        exact (inferInstance : ι.range.Normal).conj_mem (w : Ŷ) hwY x
     · intro hz
       have hzT : (z : Ŷ) ∈ T := (Subgroup.mem_subgroupOf.mp hz).1
       refine ⟨φx.symm z, ?_, MulEquiv.apply_symm_apply φx z⟩

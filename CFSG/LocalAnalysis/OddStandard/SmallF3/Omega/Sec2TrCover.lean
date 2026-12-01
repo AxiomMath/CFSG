@@ -82,13 +82,13 @@ theorem centralizer_singleton_eq_comap (h : OddCentralCover ρ) {w : A} (hw : w 
   rw [mem_comap, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro ha
-    rw [← map_mul, ← map_mul, ha]
+    exact ha.map ρ
   · intro ha
     have hww : (a * w * a⁻¹) * (a * w * a⁻¹) = 1 := by
       calc (a * w * a⁻¹) * (a * w * a⁻¹) = a * (w * w) * a⁻¹ := by group
         _ = 1 := by rw [hw]; group
     have himg : ρ (a * w * a⁻¹) = ρ w := by
-      rw [map_mul, map_mul, map_inv, ha, mul_assoc, mul_inv_cancel, mul_one]
+      rw [map_mul, map_mul, map_inv, ha.eq, mul_assoc, mul_inv_cancel, mul_one]
     have heq := h.eq_of_mul_self_eq_one hww hw himg
     rw [mul_inv_eq_iff_eq_mul] at heq
     exact heq

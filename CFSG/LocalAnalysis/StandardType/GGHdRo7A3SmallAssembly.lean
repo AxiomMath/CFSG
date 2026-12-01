@@ -39,7 +39,7 @@ private theorem hdRo7A9AsmAux_fixes_of_gen {S : Set (V ≃ₗ[ZMod 3] V)}
   induction ha using Subgroup.closure_induction with
   | mem x hx => exact hS x hx
   | one => rfl
-  | mul x y _ _ hx hy => rw [LinearEquiv.mul_apply, hy, hx]
+  | mul x y _ _ hx hy => rw [mul_apply_eq_comp, hy, hx]
   | inv x _ hx =>
       conv_lhs => rw [← hx]
       simp

@@ -110,11 +110,11 @@ theorem card_V3_filter : (Finset.univ.filter fun x : Fin 10 → ZMod 2 =>
 theorem eq_bot_of_perfect {R : Type*} [Group R] [hs : Group.IsSolvable R]
     (h : ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ = ⊤) : (⊤ : Subgroup R) = ⊥ := by
   obtain ⟨n, hn⟩ := hs.solvable
-  have hall : ∀ k, derivedSeries R k = ⊤ := by
+  have hall : ∀ k, Subgroup.derivedSeries R k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih]; exact h
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih]; exact h
   rw [← hall n, hn]
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}

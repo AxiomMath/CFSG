@@ -21,11 +21,11 @@ open CFSG.KC.Fi23Cov CFSG.Sporadic.Fi23 CFSG.StandardType.SporadicShape
 
 theorem val_five : (Nat.card ↥CFSG.Sporadic.Fi23.J).factorization 5 = 2 := by
   rw [CFSG.Sporadic.Fi23.card_J, Nat.factorization_def 4089470473293004800 (p := 5) (by norm_num)]
-  have hc : padicValNat 5 163578818931720192 = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 163578818931720192)
+  have hc : multiplicity 5 163578818931720192 = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 163578818931720192)
   have e1 : (4089470473293004800 : ℕ) = 5 * (5 * 163578818931720192) := by norm_num
-  rw [e1, padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), hc]
+  rw [e1, multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), hc]
 
 
 theorem sporKRestCover_five_J : SporKRestCover 5 ↥CFSG.Sporadic.Fi23.J := by

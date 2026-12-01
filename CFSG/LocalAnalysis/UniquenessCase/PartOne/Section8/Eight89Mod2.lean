@@ -345,7 +345,7 @@ theorem s889_mod2 {G : Type} [Group G] [Finite G] (D : Data G) (hSg : SigmaStd D
     apply LinearMap.ext
     intro w
     obtain ⟨a, rfl⟩ := Additive.ofMul.surjective w
-    rw [hρ_apply, Module.End.one_apply]
+    rw [hρ_apply, one_apply_eq_self]
     have htTg : (t : G) ∈ Tg := by
       rw [hTg, hT]
       exact Subgroup.mem_map_of_mem K.subtype ht

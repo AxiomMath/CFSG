@@ -129,11 +129,12 @@ theorem two_mul_rkIdx_le_gen (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   rw [← B.eq, ← fixV_twoResidual_gen B h hred hJ] at hdec
   have hrk4 : ∀ L ∈ I, rk ↥(commSub (⊤ : Subgroup (IntMod V hV)) L) = 2 := fun L hL => by
     unfold rk
-    rw [B.hb.card_comm L (B.sub hL), show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [B.hb.card_comm L (B.sub hL), show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hrkc : ∀ L ∈ I, rk ↥(Subgroup.zpowers (c L)) = 1 := fun L hL => by
     unfold rk
     rw [Nat.card_zpowers, orderOf_eq_prime (hW _) (hc L hL).2.1]
-    simp
+    simp [Nat.padicValNat_def]
   have hFC : F ≤ C := by
     rw [hF, fixV_twoResidual_gen B h hred hJ]
     exact B1.fixV_le_fixV (autI_mono hV (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT))

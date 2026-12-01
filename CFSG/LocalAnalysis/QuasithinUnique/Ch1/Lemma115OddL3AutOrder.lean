@@ -46,7 +46,7 @@ theorem not_card_dvd_of_sylow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hF : Nat
   have hpodd : p % 2 = 1 := Nat.odd_iff.1 (hp.odd_of_ne_two hp2)
   have hpn : Nat.card (projectiveSL 3 F) ≠ 0 := Nat.card_pos.ne'
   have hz0 : z ≠ 0 := hz.pos.ne'
-  have hP : Nat.card P = 2 ^ padicValNat 2 (Nat.card (projectiveSL 3 F)) := by
+  have hP : Nat.card P = 2 ^ multiplicity 2 (Nat.card (projectiveSL 3 F)) := by
     rw [Sylow.card_eq_multiplicity, Nat.factorization_def _ Nat.prime_two]
   have ha : 2 ∣ p - 1 := by omega
   have hb : 2 ∣ p + 1 := by omega
@@ -69,26 +69,26 @@ theorem not_card_dvd_of_sylow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hF : Nat
   have hab0 : (p - 1) * (p + 1) ≠ 0 := mul_ne_zero ha0 hb0
   have hac0 : (p - 1) * (p ^ 2 + p + 1) ≠ 0 := mul_ne_zero ha0 hc0
   have hp30 : p ^ 3 ≠ 0 := pow_ne_zero 3 hp0
-  have hv1 : padicValNat 2 (Nat.card (projectiveSL 3 F)) ≤
-      padicValNat 2 (p * ((p - 1) * (p + 1))) :=
-    (padicValNat_dvd_iff_le (mul_ne_zero hp0 hab0)).1 hdvd
-  have hvz : padicValNat 2 z = 0 := padicValNat.eq_zero_of_not_dvd (by
+  have hv1 : multiplicity 2 (Nat.card (projectiveSL 3 F)) ≤
+      multiplicity 2 (p * ((p - 1) * (p + 1))) :=
+    (multiplicity_dvd_iff_le (mul_ne_zero hp0 hab0)).1 hdvd
+  have hvz : multiplicity 2 z = 0 := multiplicity_eq_zero_of_not_dvd (by
     rw [← even_iff_two_dvd]
     exact Nat.not_even_iff_odd.2 hz)
-  have hv2 : padicValNat 2 (Nat.card (projectiveSL 3 F)) =
-      padicValNat 2 (p ^ 3 * ((p - 1) * (p + 1)) * ((p - 1) * (p ^ 2 + p + 1))) := by
-    rw [← hmul, padicValNat.mul hpn hz0, hvz, add_zero]
-  have hvp : padicValNat 2 p = 0 := padicValNat.eq_zero_of_not_dvd hpn2
-  have hvc : padicValNat 2 (p ^ 2 + p + 1) = 0 := padicValNat.eq_zero_of_not_dvd hc
-  have hva : 1 ≤ padicValNat 2 (p - 1) := one_le_padicValNat_of_dvd ha0 ha
-  have hM : padicValNat 2 (p ^ 3 * ((p - 1) * (p + 1)) * ((p - 1) * (p ^ 2 + p + 1))) =
-      3 * 0 + (padicValNat 2 (p - 1) + padicValNat 2 (p + 1)) +
-        (padicValNat 2 (p - 1) + 0) := by
-    rw [padicValNat.mul (mul_ne_zero hp30 hab0) hac0, padicValNat.mul hp30 hab0,
-      padicValNat.mul ha0 hb0, padicValNat.mul ha0 hc0, padicValNat.pow p 3, hvp, hvc]
-  have hN : padicValNat 2 (p * ((p - 1) * (p + 1))) =
-      padicValNat 2 (p - 1) + padicValNat 2 (p + 1) := by
-    rw [padicValNat.mul hp0 hab0, padicValNat.mul ha0 hb0, hvp, zero_add]
+  have hv2 : multiplicity 2 (Nat.card (projectiveSL 3 F)) =
+      multiplicity 2 (p ^ 3 * ((p - 1) * (p + 1)) * ((p - 1) * (p ^ 2 + p + 1))) := by
+    rw [← hmul, Nat.multiplicity_mul hpn hz0, hvz, add_zero]
+  have hvp : multiplicity 2 p = 0 := multiplicity_eq_zero_of_not_dvd hpn2
+  have hvc : multiplicity 2 (p ^ 2 + p + 1) = 0 := multiplicity_eq_zero_of_not_dvd hc
+  have hva : 1 ≤ multiplicity 2 (p - 1) := one_le_multiplicity_of_dvd ha0 ha
+  have hM : multiplicity 2 (p ^ 3 * ((p - 1) * (p + 1)) * ((p - 1) * (p ^ 2 + p + 1))) =
+      3 * 0 + (multiplicity 2 (p - 1) + multiplicity 2 (p + 1)) +
+        (multiplicity 2 (p - 1) + 0) := by
+    rw [Nat.multiplicity_mul (mul_ne_zero hp30 hab0) hac0, Nat.multiplicity_mul hp30 hab0,
+      Nat.multiplicity_mul ha0 hb0, Nat.multiplicity_mul ha0 hc0, Nat.multiplicity_pow p 3, hvp, hvc]
+  have hN : multiplicity 2 (p * ((p - 1) * (p + 1))) =
+      multiplicity 2 (p - 1) + multiplicity 2 (p + 1) := by
+    rw [Nat.multiplicity_mul hp0 hab0, Nat.multiplicity_mul ha0 hb0, hvp, zero_add]
   rw [hv2, hM, hN] at hv1
   omega
 

@@ -29,8 +29,8 @@ private theorem CFSG.derivedSubgroup_isCyclic_of_isMetacyclic
   let : S.Normal := hSnorm
   have hquotcomm : IsMulCommutative (R ⧸ S) := hquotcyc.isMulCommutative
   have hder_le_S : derivedSubgroup R ≤ S := by
-    simpa [derivedSubgroup, derivedSeries_one, commutator] using
-      (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := S)).1 hquotcomm
+    rw [show derivedSubgroup R = _root_.commutator R from rfl]
+    exact (Subgroup.Normal.quotient_commutative_iff_commutator_le (N := S)).1 hquotcomm
   exact Subgroup.isCyclic_of_le hder_le_S
 
 private theorem CFSG.exists_maximal_cyclic_invariant_subgroup_containing_derived
@@ -46,7 +46,7 @@ private theorem CFSG.exists_maximal_cyclic_invariant_subgroup_containing_derived
   have hsne : s.Nonempty := by
     refine ⟨derivedSubgroup R, ?_⟩
     refine ⟨le_rfl, hdercyc, ?_⟩
-    exact isInvariant_of_characteristic (A := A) (G := R) (derivedSubgroup R)
+    exact isInvariant_of_characteristic (A := A) (G := R) (Subgroup.derivedSeries R 1)
   obtain ⟨S, hSmax⟩ := hsfin.exists_maximal hsne
   refine ⟨S, hSmax.1.1, hSmax.1.2.1, hSmax.1.2.2, ?_⟩
   intro T hderT hTcyc hTinv hST
@@ -418,11 +418,9 @@ private theorem CFSG.quotient_isMulCommutative_of_derived_le
   rcases QuotientGroup.mk'_surjective S x with ⟨r, rfl⟩
   rcases QuotientGroup.mk'_surjective S y with ⟨s, rfl⟩
   have hrs_mem : ⁅r, s⁆ ∈ S := by
-    exact hD_le_S (by
-      simpa [derivedSubgroup, derivedSeries_one] using
-        (Subgroup.commutator_mem_commutator
-          (H₁ := (⊤ : Subgroup G)) (H₂ := (⊤ : Subgroup G))
-          (by simp) (by simp)))
+    exact hD_le_S (Subgroup.commutator_mem_commutator
+      (H₁ := (⊤ : Subgroup G)) (H₂ := (⊤ : Subgroup G))
+      (by simp) (by simp))
   have hcomm_one : ⁅qS r, qS s⁆ = 1 := by
     rw [← map_commutatorElement]
     exact (QuotientGroup.eq_one_iff (N := S) (x := ⁅r, s⁆)).2 hrs_mem
@@ -436,7 +434,7 @@ public theorem CFSG.theorem_4_12_a_aux (n : ℕ)
     IsMulCommutative (commutatorAction (A := A) (G := R)) := by
   classical
   induction n using Nat.strong_induction_on generalizing R A p with
-  | h n ih =>
+  | ind n ih =>
     let H : Subgroup R := commutatorAction (A := A) (G := R)
     by_cases hHtop : H = ⊤
     · have hdercyc : IsCyclic (derivedSubgroup R) :=
@@ -472,10 +470,10 @@ public theorem CFSG.theorem_4_12_a_aux (n : ℕ)
         have hRcomm_from_D : IsMulCommutative R := by
           refine ⟨⟨fun x y => ?_⟩⟩
           have hcomm_mem : ⁅x, y⁆ ∈ derivedSubgroup R := by
-            simpa [derivedSubgroup, derivedSeries_one] using
-              (Subgroup.commutator_mem_commutator
-                (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R))
-                (by simp) (by simp))
+            rw [show derivedSubgroup R = _root_.commutator R from rfl]
+            exact Subgroup.commutator_mem_commutator
+              (H₁ := (⊤ : Subgroup R)) (H₂ := (⊤ : Subgroup R))
+              (by simp) (by simp)
           have hcomm_bot : ⁅x, y⁆ ∈ (⊥ : Subgroup R) := hD_le_bot hcomm_mem
           have hcomm_one : ⁅x, y⁆ = 1 := by simpa using hcomm_bot
           exact (commutatorElement_eq_one_iff_mul_comm).1 hcomm_one

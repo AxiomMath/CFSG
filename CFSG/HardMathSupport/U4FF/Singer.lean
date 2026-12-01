@@ -21,8 +21,8 @@ theorem orderOf_two_le_finrank_of_orderOf_eq {W : Type} [AddCommGroup W] [Module
     apply LinearMap.ext
     intro w
     have h : (x ^ ℓ) w = w := by simp [hpow]
-    rw [LinearEquiv.pow_apply] at h
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate] at h
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     exact h
   have hfs : Module.End.IsFinitelySemisimple g :=
     (isSemisimple_of_pow_eq_one g hℓodd hgpow).isFinitelySemisimple
@@ -106,7 +106,7 @@ theorem orderOf_two_le_finrank_of_orderOf_eq {W : Type} [AddCommGroup W] [Module
     | zero => intro w; simp
     | succ k ih =>
       intro w
-      rw [pow_succ, Module.End.mul_apply, ih, hγw, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, hγw, pow_succ, mul_apply_eq_comp]
   have hγK : γ ^ ℓ = 1 :=
     LinearMap.ext fun w => Subtype.ext (by rw [hγapp, hgpow]; rfl)
   have hfinord : IsOfFinOrder γ := isOfFinOrder_iff_pow_eq_one.2 ⟨ℓ, hℓ.pos, hγK⟩

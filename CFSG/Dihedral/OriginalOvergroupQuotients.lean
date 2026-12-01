@@ -36,6 +36,7 @@ theorem not_alternatingQuotient_of_normalIndexTwo (H : Subgroup G)
   let _ : Group.IsPerfect (H ⧸ L) := Group.IsPerfect.ofSurjective hpsi
   let _ : IsCyclic (H ⧸ L) := isCyclic_of_prime_card hcard
   let _ : IsMulCommutative (H ⧸ L) := inferInstance
+  let _ : Subsingleton (H ⧸ L) := Group.IsPerfect.subsingleton_of_isMulCommutative
   have hone : Nat.card (H ⧸ L) = 1 := Nat.card_unique
   omega
 

@@ -39,8 +39,9 @@ theorem s3a_perm5_normal (N : Subgroup (Perm (Fin 5))) [N.Normal] (hN : N ≠ �
     apply s3a_perm5_cent
     intro a ha
     have h1 : a * n * a⁻¹ * n⁻¹ ∈ N := by
-      have := N.mul_mem (Normal.conj_mem inferInstance n hn a) (N.inv_mem hn)
-      simpa [mul_assoc] using this
+      have hconj : a * n * a⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hn a
+      have hmem : (a * n * a⁻¹) * n⁻¹ ∈ N := N.mul_mem hconj (N.inv_mem hn)
+      simpa [mul_assoc] using hmem
     have h2 : a * n * a⁻¹ * n⁻¹ ∈ alternatingGroup (Fin 5) := by
       rw [Perm.mem_alternatingGroup] at ha ⊢
       simp [ha]

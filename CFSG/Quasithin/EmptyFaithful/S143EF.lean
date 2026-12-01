@@ -93,7 +93,7 @@ theorem le_of_central_sylow {Γ : Type*} [Group Γ] [Finite Γ] {U Y : Subgroup 
       rwa [e2] at this
     refine (P ⊔ U).mul_mem ((P ⊔ U).mul_mem (Subgroup.mem_sup_right h1)
       (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right ?_)
-    exact (Subgroup.Normal.conj_mem inferInstance b hb y)
+    exact (inferInstance : U.Normal).conj_mem b hb y
   have hNnormal : (P ⊔ U).Normal := by
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨p, hp, y, hy, rfl⟩ := hdec g

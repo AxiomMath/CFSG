@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharStabilizer
 public import CFSG.LieType.Chevalley.SignKernelPositiveRepresentatives
 public import CFSG.LieType.Chevalley.ParabolicRootFactorData
 public import CFSG.Timmesfeld.Orders.ExceptionalWeyl
+public import CFSG.Timmesfeld.Orders.ExceptionalWeylData
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutOutdiagExcPpd
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerSylowLine
 import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
@@ -141,7 +142,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 
 theorem finsum_cellSum_of_familyKernel_eq_parabolicRoots
-    [Fintype (WeylGroup Tag.E6)] {K : Type} [Field K] {b : Fin Tag.E6.rank → Kˣ}
+    {K : Type} [Field K] {b : Fin Tag.E6.rank → Kˣ}
     {J : Set (Fin Tag.E6.rank)} (hkerJ : familyKernel (fun _ : Unit => b) = parabolicRoots Tag.E6 J)
     (q : ℕ) :
     ∑ᶠ w : familyStabilizerSubgroup (fun _ : Unit => b),
@@ -237,7 +238,7 @@ private theorem excE6Fac_bound : ∀ i : Fin Tag.E6.rank, ∀ x ∈ excE6Fac i,
   decide +kernel
 
 theorem not_dvd_parabolicSum_of_ppd
-    [Fintype (WeylGroup Tag.E6)] {f : ℕ} (hf : 1 ≤ f) {J : Set (Fin Tag.E6.rank)}
+    {f : ℕ} (hf : 1 ≤ f) {J : Set (Fin Tag.E6.rank)}
     (hJ : J ≠ Set.univ) {e r : ℕ} (he : e ∈ ggOutdiagExpsE6) (hr : IsTwoPowPpd f e r) :
     ¬ r ∣ parabolicSum Tag.E6 J (2 ^ f) := by
   classical

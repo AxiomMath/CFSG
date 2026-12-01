@@ -24,7 +24,7 @@ theorem isInv_iff (x : T10) : isInv x = true ↔ x * x = 1 ∧ x ≠ 1 := by
   simp [isInv]
 
 theorem commB_iff (g x : T10) : commB g x = true ↔ g ∈ Subgroup.centralizer ({x} : Set T10) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   simp [commB]
 
 theorem natCard_subtype (p : T10 → Bool) :

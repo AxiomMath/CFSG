@@ -32,7 +32,7 @@ theorem rhoOf_eq_congr {N : Type} [Group N] {H : Subgroup N} [H.Normal]
     exact (inv_mul_eq_one.1 h5).symm
   ext x
   set y : ↥H := e.symm x with hy
-  have hm : n * (y : N) * n⁻¹ ∈ H := Subgroup.Normal.conj_mem inferInstance _ y.2 n
+  have hm : n * (y : N) * n⁻¹ ∈ H := Subgroup.Normal.conj_mem _ y.2 n
   have h1 : rhoOf e (n * (y : N) * n⁻¹) = MulAut.conj (e ⟨_, hm⟩) := rhoOf_mem e ⟨_, hm⟩
   have h2 : rhoOf e (n * (y : N) * n⁻¹) = MulAut.conj (rhoOf e n x) := by
     rw [map_mul, map_mul, map_inv, rhoOf_mem e y, hy, MulEquiv.apply_symm_apply]

@@ -50,7 +50,7 @@ theorem rAV_autI_eq_of_exact151b {A V : Subgroup G} (hV : IsElemAbelian 2 V)
       ring
     exact Nat.eq_of_mul_eq_mul_right hcpos this
   unfold rAV rkIdx
-  rw [hindex, hk, padicValNat.prime_pow]
+  rw [hindex, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 section Core
 

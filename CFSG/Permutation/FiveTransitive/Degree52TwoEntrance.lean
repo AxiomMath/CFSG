@@ -81,8 +81,10 @@ theorem fixed_six_and_image
       change ((rho g) ^ 5) x = x
       rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
       rfl
-    have hmod := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1)
-      (by simpa only [pow_one] using ha)
+    have ha5 : a^[5] = id := by
+      change a ^ 5 = 1
+      exact ha
+    have hmod := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 5) (n := 1) ha5
     change Fintype.card F % 5 = Fintype.card (Function.fixedPoints (rho g)) % 5 at hmod
     rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hF] at hmod
     omega

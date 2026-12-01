@@ -576,7 +576,7 @@ theorem dvd_finrank_of_pow_eq_scalar {p : ℕ} (hp : p.Prime) {W : Submodule K (
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', Module.End.mul_apply, hf, LinearMap.coe_restrict_apply, ← hf, ih,
+        rw [pow_succ', mul_apply_eq_comp, hf, LinearMap.coe_restrict_apply, ← hf, ih,
           Matrix.toLin'_apply, Matrix.mulVec_mulVec, pow_succ', Units.val_mul]
     rw [h1, hxp, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
     funext i

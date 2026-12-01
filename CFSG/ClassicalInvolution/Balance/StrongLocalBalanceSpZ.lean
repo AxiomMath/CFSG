@@ -28,7 +28,7 @@ theorem fixedGroup_conj_eq {G : Type*} [Group G] (x : G) :
     fixedGroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
   ext y
   rw [mem_fixedGroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, eq_comm]
+    mul_inv_eq_iff_eq_mul, commute_iff_eq, eq_comm]
 
 theorem longInv_one_eq : longInv F 2 1 = negOne * longInv F 2 0 := by
   refine mat_injective ?_

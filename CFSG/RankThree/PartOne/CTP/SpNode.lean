@@ -69,7 +69,7 @@ theorem two_le_finrank_eig_of_moved {g : StatedSp 2 K} (A : Subgroup (StatedSp 2
   have hline : ∀ b : A, ∃ c : K, ((actHom K).comp A.subtype) b v = c • v := by
     intro b
     have hb : mat 2 K (b : StatedSp 2 K) *ᵥ v ∈ eig g l := mulVec_mem_eig (hc b b.2) hv
-    obtain ⟨c, hcv⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hv⟩ : eig g l)
+    obtain ⟨c, hcv⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hv⟩ : eig g l)
       (fun h => hv0 (congrArg Subtype.val h))).mp h1 ⟨_, hb⟩
     exact ⟨c, (congrArg Subtype.val hcv).symm⟩
   have := perfect_fix_of_line ((actHom K).comp A.subtype) hv0 hline ⟨a, ha⟩

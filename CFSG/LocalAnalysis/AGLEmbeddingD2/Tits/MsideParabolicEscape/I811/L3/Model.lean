@@ -33,7 +33,8 @@ theorem levMat_mul (X Y : Matrix (Fin 2) (Fin 2) F) :
     levMat (X * Y) = levMat X * levMat Y := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (simp [levMat, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_three, Matrix.det_mul]; try ring)
+    simp [levMat, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_three, Matrix.det_mul]
+  ring
 
 @[expose] noncomputable def levSL (X : GL (Fin 2) F) : SL3 F :=
   ⟨levMat (X : Matrix (Fin 2) (Fin 2) F), levMat_det (by

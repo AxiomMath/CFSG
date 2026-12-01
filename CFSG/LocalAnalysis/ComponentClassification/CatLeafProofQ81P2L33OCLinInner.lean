@@ -83,7 +83,7 @@ theorem exists_fixed_odd_conjAut_of_mul_self_eq_one {p : ℕ} [CharP K p] (hp : 
           LinearMap.ker (toLin' (B : Matrix (Fin (2 + m)) (Fin (2 + m)) K) + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
-        Module.End.one_apply, Units.val_neg, neg_mulVec]
+        one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨T, hT, h2T⟩ := key (-B) (by rw [neg_mul_neg, hB]) (by rw [hker]; omega)
     exact ⟨T, fun t ht => ⟨by rw [← conjAut_neg]; exact (hT t ht).1, (hT t ht).2⟩, h2T⟩
@@ -95,7 +95,7 @@ theorem exists_fixed_odd_conjAut_of_mul_self_eq_nonsquare {p : ℕ} [CharP K p] 
       2 ∣ Nat.card (closure T) := by
   classical
   set q : K[X] := X ^ 2 - C c with hqdef
-  have hq : Irreducible q := X_pow_sub_C_irreducible_of_prime Nat.prime_two
+  have hq : Irreducible q := irreducible_X_pow_sub_C_of_prime Nat.prime_two
     (fun μ hμ => hc μ (by rw [← sq]; exact hμ))
   have : Fact (Irreducible q) := ⟨hq⟩
   set T : Module.End K (Fin n → K) := toLin' (A : Matrix (Fin n) (Fin n) K) with hTdef
@@ -114,7 +114,7 @@ theorem exists_fixed_odd_conjAut_of_mul_self_eq_nonsquare {p : ℕ} [CharP K p] 
     rw [map_smul, LinearMap.smul_apply]⟩
   have : Module.Finite (AdjoinRoot q) (Fin n → K) :=
     Module.Finite.of_restrictScalars_finite K _ _
-  have hdeg : q.natDegree = 2 := by rw [hqdef]; exact natDegree_X_pow_sub_C
+  have hdeg : q.natDegree = 2 := by rw [hqdef]; exact natDegree_X_pow_sub_C (R := K) c
   have hE : finrank K (AdjoinRoot q) = 2 := by
     rw [(AdjoinRoot.powerBasis hq.ne_zero).finrank, AdjoinRoot.powerBasis_dim, hdeg]
   have hfr := Module.finrank_mul_finrank K (AdjoinRoot q) (Fin n → K)

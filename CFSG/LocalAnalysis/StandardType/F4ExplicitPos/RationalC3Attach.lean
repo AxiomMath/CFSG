@@ -68,6 +68,7 @@ theorem eq_of_isComponentOf_of_fixed_quasisimple_of_le_actual
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥K).mp hKq
     obtain ⟨a, b, hab⟩ := hq'.2.2
     have : Subsingleton ↥K := by rw [hbot]; infer_instance
+    have hsub : Subsingleton (↥K ⧸ Subgroup.center ↥K) := Quotient.instSubsingletonQuotient _
     exact hab (by rw [Subsingleton.elim a b])
   have hKsub_ne : K.subgroupOf N ≠ ⊥ := by
     intro hbot

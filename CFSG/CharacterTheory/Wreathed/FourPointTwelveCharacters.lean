@@ -892,8 +892,7 @@ theorem four_point_twelve_principal_characters_and_signed_degree_table
       {principal, D.β₁, κ, lam, ξκ, conjLabel basis ξκ, ξl, conjLabel basis ξl} := by
     rw [hodd, hEeq, hJeq, hdisj.symmDiff_eq_sup]
     ext χ
-    simp only [Finset.sup_eq_union, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-      or_assoc]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, or_assoc]
   have hfaith : ∀ χ ∈ ({D.β₁, κ, lam, γ, ψ, D.η₁, conjLabel basis D.η₁, ξκ, conjLabel basis ξκ,
       ξl, conjLabel basis ξl} : Finset basis.index),
       MonoidHom.ker (basis.representation χ).representation = ⊥ ∧ 2 ≤ deg χ := by

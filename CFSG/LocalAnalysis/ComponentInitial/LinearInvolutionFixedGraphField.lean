@@ -47,7 +47,7 @@ theorem map_transpose_mul_self_of_mem {τ : K →+* K}
   ext i j
   have h := hg (Pi.single i 1) (Pi.single j 1)
   rw [stdHermitian_apply, stdHermitian_apply] at h
-  rw [Matrix.mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [transpose_apply, map_apply, LinearMap.toMatrix'_apply]
   rw [h]
   by_cases hij : i = j

@@ -162,7 +162,7 @@ theorem eq_altSubgroup_of_isSimpleGroup (S : Subgroup (DihedralGroup 4 × Equiv.
         have hcard_sub : Nat.card ↥(S'.subgroupOf (alternatingGroup (Fin 5))) = 30 := by
           rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSA).toEquiv, h]
         have hA5simple : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-          (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+          alternatingGroup.isSimpleGroup (by simp : 5 ≤ Nat.card (Fin 5))
         have hidx : (S'.subgroupOf (alternatingGroup (Fin 5))).index = 2 := by
           have hmul := (S'.subgroupOf (alternatingGroup (Fin 5))).card_mul_index
           rw [hcard_sub, card_alternatingGroup_five] at hmul

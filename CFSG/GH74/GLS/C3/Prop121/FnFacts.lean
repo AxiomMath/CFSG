@@ -27,7 +27,7 @@ theorem card_Bgrp_of_ne {d : Perm (Fin 4)} (hd : d * x4 = x4 * d) (h1 : d ≠ 1)
     Nat.card (Bgrp d) = 4 := by
   have e : ↥(Bgrp d) ≃ {g : Perm (Fin 4) // g * x4 = x4 * g ∧ g * d = d * g} :=
     Equiv.subtypeEquivRight (fun g => by
-      simp [Bgrp, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff])
+      simp only [Bgrp, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact F3 d hd h1 h2
 

@@ -322,7 +322,7 @@ theorem dupHom_injective {G : Type*} [CommGroup G] (k : ℕ) :
 theorem swapBlock_mul_self [CharP K 2] {n : ℕ} (hn : 2 ≤ n) :
     swapBlock n K * swapBlock n K = 0 := by
   ext i j
-  simp only [swapBlock, mul_apply, of_apply, Matrix.zero_apply]
+  simp only [swapBlock, Matrix.mul_apply, Matrix.of_apply, Matrix.zero_apply]
   by_cases hij : i.val < 2 ∧ j.val < 2
   · have : ∀ l : Fin n, ((if i.val < 2 ∧ l.val < 2 then (1 : K) else 0) *
         if l.val < 2 ∧ j.val < 2 then 1 else 0) = if l.val < 2 then 1 else 0 := by

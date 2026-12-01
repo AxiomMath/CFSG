@@ -60,8 +60,8 @@ theorem isSolvable_inf_centralizer {L V : Subgroup G}
   have : Group.IsSolvable ↥(commutator ↥K) := by
     have := h2.isNilpotent
     infer_instance
-  exact Group.isSolvable_of_ker_le_range (commutator ↥K).subtype Abelianization.of
-    (by rw [Abelianization.ker_of, Subgroup.range_subtype])
+  exact Group.isSolvable_of_ker_le_range (commutator ↥K).subtype Group.Abelianization.of
+    (by rw [Group.Abelianization.ker_of ↥K, Subgroup.range_subtype])
 
 end Lem12Simp
 

@@ -86,7 +86,7 @@ private theorem cElt_uWordE6_ne_one : cElt uWordE6 ≠ 1 := by
   have h1 : ((wordElt F2 uWordE6 : ModGL .E6 F2) : Module.End F2 (RootModule .E6 F2)) = 1 :=
     congrArg Units.val (congrArg Subtype.val h)
   have hv := LinearMap.congr_fun h1 (toVec F2 (1 <<< 6))
-  rw [Module.End.one_apply, wordElt_toVec (w := uWordE6) (by decide +kernel)] at hv
+  rw [one_apply_eq_self, wordElt_toVec (w := uWordE6) (by decide +kernel)] at hv
   have := CFSG.AGLEmbedding.E6Two.toVec_inj (by decide +kernel) (by decide +kernel) hv
   revert this
   decide +kernel

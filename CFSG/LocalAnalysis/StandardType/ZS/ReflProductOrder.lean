@@ -18,7 +18,7 @@ theorem conj_reflection (g : U ≃ₗ[ZMod p] U) {u : U} {φ : Dual (ZMod p) U}
     (h : φ u = 2) (h' : (φ ∘ₗ (g.symm : U →ₗ[ZMod p] U)) (g u) = 2) :
     g * Module.reflection h * g⁻¹ = Module.reflection h' := by
   ext y
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, Module.reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Module.reflection_apply,
     Module.reflection_apply, LinearMap.comp_apply, map_sub, map_smul]
   simp only [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply, LinearEquiv.coe_toLinearMap]
 
@@ -92,14 +92,14 @@ private theorem zrpo_pow_three_u_sub {u v : U} {φ ψ : Dual (ZMod p) U}
   let w : U ≃ₗ[ZMod p] U := Module.reflection hu * Module.reflection hv
   have hwu : w u = (φ v * ψ u - 1) • u - ψ u • v := by
     dsimp only [w]
-    rw [LinearEquiv.mul_apply, Module.reflection_apply, Module.reflection_apply]
+    rw [mul_apply_eq_comp, Module.reflection_apply, Module.reflection_apply]
     have hφ : φ (u - ψ u • v) = φ u - φ (ψ u • v) :=
       LinearMap.map_sub φ u (ψ u • v)
     rw [hφ, LinearMap.map_smul φ (ψ u) v, smul_eq_mul, hu]
     module
   have hwv : w v = φ v • u - v := by
     dsimp only [w]
-    rw [LinearEquiv.mul_apply, Module.reflection_apply, Module.reflection_apply]
+    rw [mul_apply_eq_comp, Module.reflection_apply, Module.reflection_apply]
     have hφ : φ (v - ψ v • v) = φ v - φ (ψ v • v) :=
       LinearMap.map_sub φ v (ψ v • v)
     rw [hφ, LinearMap.map_smul φ (ψ v) v, smul_eq_mul, hv]
@@ -198,7 +198,7 @@ private theorem zrpo_dependent_N_data {u v : U} {φ ψ : Dual (ZMod p) U}
   have hwN : ∀ x, w x = x + N x := by
     intro x
     dsimp only [w, N]
-    simp only [LinearEquiv.mul_apply, Module.reflection_apply, hl, map_sub, map_smul,
+    simp only [mul_apply_eq_comp, Module.reflection_apply, hl, map_sub, map_smul,
       LinearMap.smulRight_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       smul_smul, hu]
     module
@@ -233,7 +233,7 @@ private theorem zrpo_dependent_three {u v : U} {φ ψ : Dual (ZMod p) U}
   have h3x : ∀ x, w (w (w x)) = x := by
     intro x
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e x) hw3
-    simpa [pow_three, LinearEquiv.mul_apply] using this
+    simpa [pow_three, mul_apply_eq_comp] using this
   have hw2_apply : ∀ x, w (w x) = x + (2 : ZMod p) • N x := by
     intro x
     calc w (w x) = w x + N (w x) := hwN' _
@@ -302,7 +302,7 @@ theorem mul_eq_one_of_orderOf_eq_three {u v : U} {φ ψ : Dual (ZMod p) U}
       ((Module.reflection hu * Module.reflection hv)
         ((Module.reflection hu * Module.reflection hv) u)) = u := by
     have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hw3
-    simpa [pow_three, LinearEquiv.mul_apply] using this
+    simpa [pow_three, mul_apply_eq_comp] using this
   have hzero := zrpo_pow_three_u_sub hu hv h3u
   by_cases hdep : ∃ l : ZMod p, v = l • u
   · exact zrpo_mul_eq_one_dependent hu hv hdep h

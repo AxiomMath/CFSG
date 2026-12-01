@@ -118,9 +118,9 @@ private theorem map_conj_frameJ_le_frameJ [NeZero n] {z : Fin 3 → ↥L}
     have hxL : x ∈ L := hL hx
     have hyL : y ∈ L := hL hy
     have hxz : (⟨x, hxL⟩ : ↥L) * (z 0) = (z 0) * ⟨x, hxL⟩ :=
-      Subtype.ext (by simpa using Subgroup.mem_centralizer_singleton_iff.mp (hC hx))
+      Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hC hx)).eq
     have hyz : (⟨y, hyL⟩ : ↥L) * (z 0) = (z 0) * ⟨y, hyL⟩ :=
-      Subtype.ext (by simpa using Subgroup.mem_centralizer_singleton_iff.mp (hC hy))
+      Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hC hy)).eq
     obtain ⟨a, jx, hjx, hxeq⟩ :=
       (mem_centralizer_iff_of_eq_tOne hφ0 ⟨x, hxL⟩).mp hxz
     obtain ⟨b, jy, hjy, hyeq⟩ :=

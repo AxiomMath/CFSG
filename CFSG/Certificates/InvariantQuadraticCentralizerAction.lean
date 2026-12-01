@@ -21,8 +21,8 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   inv_mem' {g} hg u v := by
     have h := hg (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) u)
       (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) v)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel,
-      Units.val_one, Module.End.one_apply, Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel,
+      Units.val_one, one_apply_eq_self, one_apply_eq_self] at h
     exact h.symm
 
 theorem invariant_quadratic_centralizer_faithful_action [FiniteDimensional (ZMod 2) V]
@@ -86,11 +86,11 @@ theorem invariant_quadratic_centralizer_faithful_action [FiniteDimensional (ZMod
       (((g : LinearMap.GeneralLinearGroup (ZMod 2) V)⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) :
         V →ₗ[ZMod 2] V) with hh
     have hhg : ∀ v, h (g' v) = v := fun v => by
-      rw [hh, hg', ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [hh, hg', ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     have hgh : ∀ v, g' (h v) = v := fun v => by
-      rw [hh, hg', ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [hh, hg', ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have hfix : ∀ q ∈ X, ∀ v, q (h v) = q v := by
       intro q hq v
       have := congrArg (fun f : Equiv.Perm X => ((f ⟨q, hq⟩ : X) : V → ZMod 2) v) hg
@@ -105,7 +105,7 @@ theorem invariant_quadratic_centralizer_faithful_action [FiniteDimensional (ZMod
         rw [map_sub, sub_eq_zero, ← hBh u (g' (T q (h v))), hhg, hT q hq, hT q hq, ← map_add,
           hfix q (hSX hq), hfix q (hSX hq), hfix q (hSX hq)]
       refine LinearMap.ext fun v => ?_
-      rw [Module.End.mul_apply, Module.End.mul_apply, ← hconj (g' v), hhg]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj (g' v), hhg]
     have hmem : g' ∈ {T' : Module.End (ZMod 2) V | ∀ q ∈ S, T' * T q = T q * T'} := hcommute
     rw [hcomm] at hmem
     rcases hmem with h0 | h1

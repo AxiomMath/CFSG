@@ -20,23 +20,23 @@ open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Quasithin.A312Words
 open CFSG.QuasithinUnique.Vol2Native.A312L CFSG.Quasithin
 
 theorem he_hat3_cert :
-    HeHatFacts (heCtx.Y 3) :=
+    HeHatFacts ((heCtx (inferInstance : HeOverFacts)).Y 3) :=
   Certificates.certificate4167.1
 
 theorem he_hat4_cert :
-    HeHatFacts (heCtx.Y 4) :=
+    HeHatFacts ((heCtx (inferInstance : HeOverFacts)).Y 4) :=
   Certificates.certificate4167.2.1
 
 theorem he_ext7_cert :
-    HeExtFacts (heCtx.Y 7) :=
+    HeExtFacts ((heCtx (inferInstance : HeOverFacts)).Y 7) :=
   Certificates.certificate4167.2.2
 
 theorem he_shape_hat3
     {S B : Subgroup CFSG.Sporadic.He.J} (hS : IsPGroup 2 S) (hB : B ∈ lFamily S)
-    (hY : B ⊔ S = heCtx.Y 3) :
+    (hY : B ⊔ S = (heCtx (inferInstance : HeOverFacts)).Y 3) :
     IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsHat Y (alternatingGroup (Fin 6))) := by
-  have hc : Nat.card (heCtx.Y 3) = 138240 := by
-    rw [he_member_card 3 (by norm_num)]; rfl
+  have hc : Nat.card ((heCtx (inferInstance : HeOverFacts)).Y 3) = 138240 := by
+    rw [he_member_card (inferInstance : HeOverFacts) 3 (by norm_num)]; rfl
   obtain ⟨ol, t, hid, pt, hpt, hperm, y1, y2, hy1, hy2, h1, h2, vl, hvol, hVnorm, hvc, hvsq, hvfix,
     hVcard⟩ := he_hat3_cert
   exact isExt_hat_of_data hS hB hY hid hc pt hpt hperm y1 y2 hy1 hy2 h1 h2 vl hvol hVnorm hvc hvsq
@@ -44,10 +44,10 @@ theorem he_shape_hat3
 
 theorem he_shape_hat4
     {S B : Subgroup CFSG.Sporadic.He.J} (hS : IsPGroup 2 S) (hB : B ∈ lFamily S)
-    (hY : B ⊔ S = heCtx.Y 4) :
+    (hY : B ⊔ S = (heCtx (inferInstance : HeOverFacts)).Y 4) :
     IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsHat Y (alternatingGroup (Fin 6))) := by
-  have hc : Nat.card (heCtx.Y 4) = 138240 := by
-    rw [he_member_card 4 (by norm_num)]; rfl
+  have hc : Nat.card ((heCtx (inferInstance : HeOverFacts)).Y 4) = 138240 := by
+    rw [he_member_card (inferInstance : HeOverFacts) 4 (by norm_num)]; rfl
   obtain ⟨ol, t, hid, pt, hpt, hperm, y1, y2, hy1, hy2, h1, h2, vl, hvol, hVnorm, hvc, hvsq, hvfix,
     hVcard⟩ := he_hat4_cert
   exact isExt_hat_of_data hS hB hY hid hc pt hpt hperm y1 y2 hy1 hy2 h1 h2 vl hvol hVnorm hvc hvsq
@@ -59,10 +59,10 @@ theorem card_pCore_of_pCoreOf' {Γ : Type} [Group Γ] {Y : Subgroup Γ} {k : ℕ
   rwa [h1, Subgroup.card_map_of_injective Y.subtype_injective] at h
 
 theorem he_o2_seven :
-    Nat.card (CFSG.pCore 2 ↥(heCtx.Y 7)) = 2 ^ 7 := by
-  obtain ⟨m, hm, h1, h2, -⟩ := he_row 7 (by norm_num)
-  have hc : Nat.card (heCtx.Y 7) = 21504 := by
-    rw [he_member_card 7 (by norm_num)]; rfl
+    Nat.card (CFSG.pCore 2 ↥((heCtx (inferInstance : HeOverFacts)).Y 7)) = 2 ^ 7 := by
+  obtain ⟨m, hm, h1, h2, -⟩ := he_row (inferInstance : HeOverFacts) 7 (by norm_num)
+  have hc : Nat.card ((heCtx (inferInstance : HeOverFacts)).Y 7) = 21504 := by
+    rw [he_member_card (inferInstance : HeOverFacts) 7 (by norm_num)]; rfl
   simp only [heMems, List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals first
@@ -94,14 +94,16 @@ theorem isExt_extra_of_facts {Γ : Type} [Group Γ] [Finite Γ] {S B Y Y₃ W : 
   exact ⟨CFSG.pCore 2 ↥B, inferInstance, IsExtraspecial2.of_mulEquiv e.symm hExtY, hpsl⟩
 
 theorem he_shape_ext7
-    {S B : Subgroup CFSG.Sporadic.He.J} (hB : B ∈ lFamily S) (hY : B ⊔ S = heCtx.Y 7) :
+    {S B : Subgroup CFSG.Sporadic.He.J} (hB : B ∈ lFamily S)
+    (hY : B ⊔ S = (heCtx (inferInstance : HeOverFacts)).Y 7) :
     IsExt ↥B (fun V _ => IsExtraspecial2 3 V) (fun Y _ => IsPSL 3 2 1 Y) := by
-  have hc : Nat.card (heCtx.Y 7) = 2 ^ 10 * 3 * 7 := by
-    rw [he_member_card 7 (by norm_num)]; rfl
-  have hc8 : Nat.card (heCtx.Y 8) = 2 ^ 10 * 3 := by
-    rw [he_member_card 8 (by norm_num)]; rfl
-  have hle : heCtx.Y 8 ≤ heCtx.Y 7 :=
-    (he_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)
+  have hc : Nat.card ((heCtx (inferInstance : HeOverFacts)).Y 7) = 2 ^ 10 * 3 * 7 := by
+    rw [he_member_card (inferInstance : HeOverFacts) 7 (by norm_num)]; rfl
+  have hc8 : Nat.card ((heCtx (inferInstance : HeOverFacts)).Y 8) = 2 ^ 10 * 3 := by
+    rw [he_member_card (inferInstance : HeOverFacts) 8 (by norm_num)]; rfl
+  have hle : (heCtx (inferInstance : HeOverFacts)).Y 8 ≤
+      (heCtx (inferInstance : HeOverFacts)).Y 7 :=
+    (he_Y_le_iff (inferInstance : HeOverFacts) (by norm_num) (by norm_num)).mpr (by decide)
   obtain ⟨ol, W, hdata, hWY, hWn, hWcard, hExt⟩ := he_ext7_cert
   exact isExt_extra_of_facts hB hY hle hc hc8 he_o2_seven hdata hWY hWn hWcard hExt
 

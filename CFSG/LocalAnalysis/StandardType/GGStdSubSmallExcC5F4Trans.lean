@@ -32,9 +32,9 @@ theorem mem_centralizer_map_iff (φ : R ≃* R') {a : R} {c : R'} :
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    simpa using congrArg φ.symm h
+    exact (commute_iff_eq _ _).2 (by simpa using congrArg φ.symm h)
   · intro h
-    simpa using congrArg φ h
+    exact (commute_iff_eq _ _).2 (by simpa using congrArg φ h)
 
 theorem eltHyp_map (φ : R ≃* R') {a : R} {D : Subgroup R} (h : EltHyp a D) :
     EltHyp (φ a) (D.map φ.toMonoidHom) := by

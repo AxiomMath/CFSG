@@ -196,7 +196,7 @@ theorem isL2FieldExt_of_isL2FieldExtCat {p : ℕ} {W : Type} [Group W]
       apply Units.ext
       change ((Matrix.SpecialLinearGroup.map σ.toRingHom A' : Matrix.SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) = ((B : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hB']
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, hB']
       have hAA : (A' : Matrix (Fin 2) (Fin 2) K) =
           ((A : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) := by
         rw [hA', ← CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe,

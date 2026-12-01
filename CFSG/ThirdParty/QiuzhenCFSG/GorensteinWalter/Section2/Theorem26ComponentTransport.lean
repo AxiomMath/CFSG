@@ -668,14 +668,14 @@ public theorem pgl2_reflected_outer_commutator_card
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hyc : y * T.s = T.s * y := Subgroup.mem_centralizer_singleton_iff.mp hy
       have h := congrArg e hyc
-      simpa [he] using h
+      simpa [he, commute_iff_eq] using h
     · intro hx
       rw [Subgroup.mem_map]
       refine ⟨e.symm x, ?_, by simp⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hx' : x * s0 = s0 * x := Subgroup.mem_centralizer_singleton_iff.mp hx
       have h := congrArg e.symm hx'
-      simpa [← he] using h
+      simpa [← he, commute_iff_eq] using h
   have hmap_inf : (commutator (PGL2 K) ⊓
       Subgroup.centralizer ({T.s} : Set (PGL2 K))).map e.toMonoidHom =
       commutator (PGL2 K) ⊓ Subgroup.centralizer ({s0} : Set (PGL2 K)) := by
@@ -773,14 +773,14 @@ public theorem pgl2_reflected_outer_commutator_eq_conj_R
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hyc : y * T.s = T.s * y := Subgroup.mem_centralizer_singleton_iff.mp hy
       have h := congrArg e hyc
-      simpa [he] using h
+      simpa [he, commute_iff_eq] using h
     · intro hx
       rw [Subgroup.mem_map]
       refine ⟨e.symm x, ?_, by simp⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hx' : x * s0 = s0 * x := Subgroup.mem_centralizer_singleton_iff.mp hx
       have h := congrArg e.symm hx'
-      simpa [← he] using h
+      simpa [← he, commute_iff_eq] using h
   have hmap_inf : (commutator (PGL2 K) ⊓
       Subgroup.centralizer ({T.s} : Set (PGL2 K))).map e.toMonoidHom =
       commutator (PGL2 K) ⊓ Subgroup.centralizer ({s0} : Set (PGL2 K)) := by
@@ -1449,7 +1449,7 @@ private theorem pgl2_low_reflected_tori_data_swap
       have hyc : y * T.s = T.s * y :=
         Subgroup.mem_centralizer_singleton_iff.mp hy
       have h := congrArg (MulAut.conj T.k) hyc
-      simpa [s2] using h
+      simpa [s2, commute_iff_eq] using h
     · intro hx
       rw [Subgroup.mem_map]
       refine ⟨(MulAut.conj T.k).symm x, ?_, ?_⟩
@@ -2343,7 +2343,7 @@ public theorem reflected_R_image_outer_torus_t26
           have h := congrArg e hLcomm
           simpa [mul_assoc] using h
         rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa [ceL, f, s0, ← ld.hs0eq] using hecomm
+        simpa [ceL, f, s0, ← ld.hs0eq, commute_iff_eq] using hecomm
     have hCEf_ge : J ⊓ Subgroup.centralizer ({s0} : Set (PGL2 K)) ≤
         CEH'.map f := by
       intro x hx
@@ -2938,7 +2938,7 @@ private theorem reflected_R_conj_image_inner_torus_card_t26
     have hecomm : e xL * e tL = e tL * e xL := by
       have h := congrArg e hcommL
       simpa [mul_assoc] using h
-    simpa [ht0eq] using hecomm
+    simpa [ht0eq, commute_iff_eq] using hecomm
   let n : ℕ := Nat.card ld.T.U / 2
   have hn : n = (Nat.card K - 1) / 2 ∨ n = (Nat.card K + 1) / 2 := by
     dsimp [n]

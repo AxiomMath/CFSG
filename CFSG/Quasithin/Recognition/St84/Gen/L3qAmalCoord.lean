@@ -448,8 +448,6 @@ theorem exists_normalized_lin2 {L S : Subgroup G} {f : ℕ} [Finite G]
     change Multiplicative.toAdd (evec (β₀ z)) =
       (X : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (β₀ z))
     simp [evec, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec]
   have hαS_le_U : (S.subgroupOf L).map α ≤ upperU (F := F) := by
     have hmap : (S.subgroupOf L).map α =
         ((S.subgroupOf L).map α₀).map (MulAut.conj X).toMonoidHom := by

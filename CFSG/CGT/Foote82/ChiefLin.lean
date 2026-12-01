@@ -362,12 +362,12 @@ theorem ρ_eq_one_iff (x : ↥Γ) :
   constructor
   · intro h w hw
     have h1 := lin.ρ_vec x ⟨w, hw⟩ ⟨(x : G) * w * (x : G)⁻¹, hconj w hw⟩ rfl
-    rw [h, LinearEquiv.coe_one, id_eq] at h1
+    rw [h, FunLike.coe_one_eq_id, id_eq] at h1
     exact (lin.vec_eq_vec_iff ⟨(x : G) * w * (x : G)⁻¹, hconj w hw⟩ ⟨w, hw⟩).mp h1.symm
   · intro h
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨u, rfl⟩ := lin.vec_surjective v
-    rw [lin.ρ_vec x u ⟨(x : G) * u * (x : G)⁻¹, hconj u u.2⟩ rfl, LinearEquiv.coe_one, id_eq]
+    rw [lin.ρ_vec x u ⟨(x : G) * u * (x : G)⁻¹, hconj u u.2⟩ rfl, FunLike.coe_one_eq_id, id_eq]
     exact (lin.vec_eq_vec_iff ⟨(x : G) * u * (x : G)⁻¹, hconj u u.2⟩ u).mpr (h u u.2)
 
 include lin in
@@ -455,7 +455,7 @@ theorem ρ_eq_one_of_normal [Finite V] (hc : IsChiefFactor Γ W₀ W₁) {P : Su
     have h1 : lin.ρ (γ⁻¹ * p * γ) v = v := hv _ ⟨_, hconj, rfl⟩
     have h2 : lin.ρ p (lin.ρ γ v) = lin.ρ γ (lin.ρ (γ⁻¹ * p * γ) v) := by
       rw [map_mul, map_mul, map_inv]
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [h2, h1]
   rcases hc.chief (lin.preW F) (lin.le_preW hc.lt.le F) (lin.preW_le F)
       (lin.le_normalizer_preW le_rfl hF) with h | h

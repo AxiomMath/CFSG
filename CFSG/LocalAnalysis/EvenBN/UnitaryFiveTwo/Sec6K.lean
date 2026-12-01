@@ -39,7 +39,7 @@ theorem linear_K_inputs (h : d.Hyp) (hK : d.KLinear) :
   have hMK : d.M ≤ d.K := h.M_le_K hYK hK₃
   have hX₂K : d.X₂ ≤ d.K := (d.pull_mono X₂sub_le_K₃sub').trans hK₃
   have hFK : d.F ≤ d.K := d.F_le_K₃.trans hK₃
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 ↥d.S := IsPGroup.of_card (n := 10) d.card_S
   have hX₂2 : IsPGroup 2 ↥d.X₂ := hS2.to_le X₂_le_S'
   have hY2 : IsPGroup 2 ↥d.Y := IsPGroup.of_card (n := 8) h.card_Y'
@@ -68,7 +68,7 @@ theorem linear_K_inputs (h : d.Hyp) (hK : d.KLinear) :
   have hMQ : d.M ≤ PK.map χ := by
     have hMmem : ∀ {m : G}, m ∈ d.M ↔ m ∈ d.D₁ ∧ m * d.e₂ = d.e₂ * m := fun {m} => by
       show m ∈ d.D₁ ⊓ centralizer ({d.e₂} : Set G) ↔ _
-      rw [Subgroup.mem_inf, mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
     have hFnorm : d.F ≤ normalizer (d.M : Set G) := by
       intro f hf
       have hfS : f ∈ d.S := F_le_S hf

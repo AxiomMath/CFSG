@@ -134,7 +134,7 @@ theorem f12_cen {Sm : ℕ} {T : Subgroup Γ} (hS : mset elt Sm = (T : Set Γ)) {
   rw [cenE_mset hR Sm hy, hS]
   ext x
   simp only [centEl, Subgroup.coe_inf, Set.mem_inter_iff, SetLike.mem_coe, Set.mem_ofPred_eq,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem f12_clos {gs : List ℕ} (hgs : ∀ g ∈ gs, g < 128) {R : ℕ} (hc : closOK C gs R = true)
     {X : Set Γ} (hX : {x | ∃ g ∈ gs, elt g = x} = X) :

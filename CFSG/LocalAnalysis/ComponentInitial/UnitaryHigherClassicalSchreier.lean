@@ -12,7 +12,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 theorem unitary_classical_model_schreier {H : Type} [Group H] {n p f : ℕ}
     (hH : StatedClassicalModel H .PSU n p f) :
-    derivedSeries (Outer H) 2 = ⊥ ∧ Group.IsSolvable (Outer H) := by
+    Subgroup.derivedSeries (Outer H) 2 = ⊥ ∧ Group.IsSolvable (Outer H) := by
   have hn : 3 ≤ n := by
     obtain ⟨⟨-, -, hn, -⟩, -⟩ := hH
     exact hn

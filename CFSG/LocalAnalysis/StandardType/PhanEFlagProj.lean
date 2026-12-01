@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagGate
 public import CFSG.LocalAnalysis.StandardType.PhanEGateMax
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagPart
-import TauCeti.LinearAlgebra.Dimension.Sup
+import TauCeti.LinearAlgebra.Dimension.Submodule
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagOpp
 
 public section
@@ -111,8 +111,9 @@ theorem mem_farSet_of_opp (hd : IsCut n d) {E y : FlagK K n} (hy : y ∈ refSet 
     have hAB : (E.E j ⊓ Vsub n (d.getD i 0)) ⊓ y.E (n - j) = ⊥ := by
       rw [inf_assoc, inf_eq_right.mpr hBsub, hop]
     have hub : finrank K ↥(E.E j ⊓ Vsub n (d.getD i 0)) ≤ j + d.getD i 0 - n := by
-      have hle := TauCeti.finrank_add_finrank_le_of_inf_eq_bot (S := E.E j ⊓ Vsub n (d.getD i 0))
-        (T := y.E (n - j)) (U := Vsub n (d.getD i 0)) inf_le_right hBsub hAB
+      have hle := Submodule.finrank_add_finrank_le_of_disjoint_of_le
+        (S := E.E j ⊓ Vsub n (d.getD i 0)) (T := y.E (n - j)) (U := Vsub n (d.getD i 0))
+        (disjoint_iff.mpr hAB) inf_le_right hBsub
       rw [y.dim (n - j) (by omega), finrank_Vsub hc] at hle
       omega
     have hlb : j + d.getD i 0 - n ≤ finrank K ↥(E.E j ⊓ Vsub n (d.getD i 0)) := by

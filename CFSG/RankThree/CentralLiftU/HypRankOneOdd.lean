@@ -182,10 +182,10 @@ theorem iota3Mat_eq_blockMat (g : SpecialLinearGroup (Fin 2) h.fixedField) :
     | exact (blockMat_apply_e (e := (![0, 2] : Fin 2 → Fin 3)) hinj (iota2Mat h c g) 1 0).symm
     | exact (blockMat_apply_e (e := (![0, 2] : Fin 2 → Fin 3)) hinj (iota2Mat h c g) 1 1).symm
     | (rw [blockMat_apply_of_notMem_left]
-       · simp [iota3Mat, one_apply]
+       · simp [iota3Mat]
        · intro a; fin_cases a <;> simp)
     | (rw [blockMat_apply_of_notMem_right]
-       · simp [iota3Mat, one_apply]
+       · simp [iota3Mat]
        · intro a; fin_cases a <;> simp)
 
 include hc0 in
@@ -198,7 +198,7 @@ theorem iota3Mat_mul (g g' : SpecialLinearGroup (Fin 2) h.fixedField) :
 
 theorem iota3Mat_one : iota3Mat h (c := c) 1 = 1 := by
   ext x y
-  fin_cases x <;> fin_cases y <;> simp [iota3Mat, one_apply]
+  fin_cases x <;> fin_cases y <;> simp [iota3Mat]
 
 include hc hc0 in
 theorem iota3Mat_mem (g : SpecialLinearGroup (Fin 2) h.fixedField) :

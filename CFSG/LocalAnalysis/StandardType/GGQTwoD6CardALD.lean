@@ -99,7 +99,7 @@ private lemma ggQ2d6l_z_diff_mem {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   let a : d6SumZero := ⟨d6PermAct σ (m : Fin 6 → ZMod 3), d6PermAct_mem σ m.2⟩
   have hcomm : Dm.ρ σ (z (Dm.μ m)) = z (Dm.ρ σ (Dm.μ m)) := by
     have h := congrArg (fun (e : V ≃ₗ[ZMod 3] V) => e (Dm.μ m)) (hzc σ)
-    simpa [LinearEquiv.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   have hgoal : Dm.ρ σ (z (Dm.μ m)) - z (Dm.μ m) = z (Dm.μ m') := by
     rw [hcomm, Dm.μ_comm σ m]
     have hm' : m' = a - m := Subtype.ext rfl
@@ -173,7 +173,7 @@ private lemma ggQ2d6l_z_rho {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (σ : Equiv.Perm (Fin 6)) (v : V) :
     Dm.ρ σ (z v) = z (Dm.ρ σ v) := by
   have h := congrArg (fun (e : V ≃ₗ[ZMod 3] V) => e v) (hzc σ)
-  simpa [LinearEquiv.mul_apply] using h.symm
+  simpa [mul_apply_eq_comp] using h.symm
 
 private lemma ggQ2d6l_z0_perm {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (Dm : D6Mod V) (z : V ≃ₗ[ZMod 3] V) (hzc : ∀ σ, z * Dm.ρ σ = Dm.ρ σ * z)
@@ -195,7 +195,7 @@ private lemma ggQ2d6l_z0_involution {V : Type} [AddCommGroup V] [Module (ZMod 3)
   apply Dm.μ_inj
   rw [ggQ2d6l_z0_apply, ggQ2d6l_z0_apply]
   have h := congrArg (fun (e : V ≃ₗ[ZMod 3] V) => e (Dm.μ m)) hz2
-  simpa [LinearEquiv.mul_apply] using h
+  simpa [mul_apply_eq_comp] using h
 
 private lemma ggQ2d6l_eq_neg_self (x : ZMod 3) : x = -x → x = 0 := by
   revert x; decide +kernel
@@ -616,7 +616,7 @@ theorem ggQ2d6l_refl_mul_central {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
   have hzzv : ∀ v : V, z (z v) = v := by
     intro v
     have h := congrArg (fun (e : V ≃ₗ[ZMod 3] V) => e v) hz2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rcases ggQ2d6l_sq_eq_one a ha_sq with ha1 | ha_neg
   ·
     have hzM : ∀ m : d6SumZero, z (Dm.μ m) = Dm.μ m := by
@@ -661,13 +661,13 @@ theorem ggQ2d6l_refl_mul_central {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have hsVm : ∀ w : V, w ∈ Vm → s w = -w := by
       intro w hw
       have hw' : z w = -w := hw
-      rw [show s = Dm.ρ g * z from rfl, LinearEquiv.mul_apply, hw', map_neg, hρtriv g w hw]
+      rw [show s = Dm.ρ g * z from rfl, mul_apply_eq_comp, hw', map_neg, hρtriv g w hw]
     have hF_le_Vp : F ≤ Vp := by
       intro v hv
       have hv' : s v = v := hv
       have hzv_F : z v ∈ F := by
         show s (z v) = z v
-        rw [← LinearEquiv.mul_apply, hsz, LinearEquiv.mul_apply, hv']
+        rw [← mul_apply_eq_comp, hsz, mul_apply_eq_comp, hv']
       have hsub_F : v - z v ∈ F := F.sub_mem hv hzv_F
       have hsub_F' : s (v - z v) = v - z v := hsub_F
       have hsub_Vm : v - z v ∈ Vm := by
@@ -703,7 +703,7 @@ theorem ggQ2d6l_refl_mul_central {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have hmem : Dm.μ m ∈ Vp := hM0_le_Vp ⟨m, rfl⟩
     rw [← hFVp_eq] at hmem
     have hfix : s (Dm.μ m) = Dm.μ m := hmem
-    rw [show s = Dm.ρ g * z from rfl, LinearEquiv.mul_apply, hzM m] at hfix
+    rw [show s = Dm.ρ g * z from rfl, mul_apply_eq_comp, hzM m] at hfix
     exact hfix
   ·
     have hzM : ∀ m : d6SumZero, z (Dm.μ m) = -Dm.μ m := by
@@ -713,7 +713,7 @@ theorem ggQ2d6l_refl_mul_central {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have hsM : ∀ m : d6SumZero, s (Dm.μ m) =
         -Dm.μ (⟨d6PermAct g (m : Fin 6 → ZMod 3), d6PermAct_mem g m.2⟩ : d6SumZero) := by
       intro m
-      rw [show s = Dm.ρ g * z from rfl, LinearEquiv.mul_apply, hzM m, map_neg, Dm.μ_comm g m]
+      rw [show s = Dm.ρ g * z from rfl, mul_apply_eq_comp, hzM m, map_neg, Dm.μ_comm g m]
     have hEiff : ∀ m : d6SumZero, Dm.μ m ∈ F ↔
         (⟨d6PermAct g (m : Fin 6 → ZMod 3), d6PermAct_mem g m.2⟩ : d6SumZero) = -m := by
       intro m

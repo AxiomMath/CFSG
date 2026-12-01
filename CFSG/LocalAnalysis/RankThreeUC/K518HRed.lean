@@ -48,7 +48,7 @@ private theorem mem_of_orderOf_eq_prime {G : Type*} [Group G] [Finite G] {p : �
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hk' : (w₀' : G) ^ k = g * w * g⁻¹ := congrArg Subtype.val hk
   have hgw : g * w * g⁻¹ ∈ Q := by rw [← hk']; exact Q.zpow_mem w₀'.2 k
-  have h3 := Subgroup.Normal.conj_mem ‹Q.Normal› _ hgw g⁻¹
+  have h3 := ‹Q.Normal›.conj_mem _ hgw g⁻¹
   have e : g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w := by group
   rwa [e] at h3
 

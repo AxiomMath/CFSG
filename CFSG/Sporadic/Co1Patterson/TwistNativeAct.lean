@@ -210,7 +210,7 @@ theorem actV_mem {h : centralizer ({aNC} : Set NativeSporadic.Co1)} (hh : h ∈ 
 
 theorem actV_mul {h h' : centralizer ({aNC} : Set NativeSporadic.Co1)} (hh : h ∈ K₀)
     (x : Fin 8 → ZMod 2) : actV (h * h') x = actV h (actV h' x) := by
-  rw [actV, actV, actV, map_mul, Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [actV, actV, actV, map_mul, Subgroup.coe_mul, mul_apply_eq_comp]
   conv_lhs => rw [eq_clean_add (((typeSystemC.φ h' : L₀) :
     (Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) x)]
   rw [map_add, map_smul, phi_e₀ hh, map_add, map_smul, clean_bv_one, smul_zero, add_zero]

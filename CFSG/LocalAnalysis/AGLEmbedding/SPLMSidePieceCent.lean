@@ -145,11 +145,11 @@ theorem D1SPLPairData.centralizer_splBar_eq (D : D1SPLPairData p P M H R Rbar K 
     obtain ⟨m, hmC, rfl⟩ := D.exists_lift_of_mem_centralizer hzM hg
     exact ⟨m, ⟨hmC, m.2⟩, rfl⟩
   · rintro _ ⟨m, hm, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     unfold splBar
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hm.1)
+    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hm.1).eq
 
 theorem D1SPLPairData.card_lt_of_elemAbelian (D : D1SPLPairData p P M H R Rbar K z)
     (hzM : z ∈ M) {Pbar : Sylow p (D1CzQuot p z)} {KC : Subgroup (D1CzQuot p z)}

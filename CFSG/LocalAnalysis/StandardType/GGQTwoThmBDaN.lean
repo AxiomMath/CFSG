@@ -164,7 +164,7 @@ private lemma ggQ2xFN_conj_reflection {K V : Type*} [CommRing K] [AddCommGroup V
         simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
         exact h) := by
   ext w
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
@@ -196,7 +196,7 @@ private lemma ggQ2xFN_refl_conj_isom {n : ℕ} (a : GGBCV n ≃ₗ[ZMod 3] GGBCV
   refine ⟨haz, ?_⟩
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2_DW_bc_apply', ggQ2_DW_bc_apply',
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2_DW_bc_apply', ggQ2_DW_bc_apply',
     map_add, LinearEquiv.apply_symm_apply, map_smul]
   have h1 : (a z) ⬝ᵥ v = z ⬝ᵥ a.symm v := by
     calc (a z) ⬝ᵥ v = (a z) ⬝ᵥ a (a.symm v) := by rw [LinearEquiv.apply_symm_apply]
@@ -289,21 +289,21 @@ private lemma ggQ2xFN_H_u_fix (p m : ℕ) (i : Fin m) (hi1 : 1 ≤ (i:ℕ)) (hi3
     ggQ2xFN_H p m (ggDSimple p m i) = ggDSimple p m i := by
   funext j
   simp only [ggQ2xFN_H_apply, ggQ2xFN_sgn, ggDSimple]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> (first | (exfalso; omega) | norm_num)
 
 private lemma ggQ2xFN_H_u_m2 (p m : ℕ) (hm : 4 ≤ m) :
     ggQ2xFN_H p m (ggDSimple p m ⟨m-2, by omega⟩) =
       ggDSimple p m ⟨m-1, by omega⟩ := by
   funext j
   simp only [ggQ2xFN_H_apply, ggQ2xFN_sgn, ggDSimple]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> (first | (exfalso; omega) | norm_num)
 
 private lemma ggQ2xFN_H_u_m1 (p m : ℕ) (hm : 4 ≤ m) :
     ggQ2xFN_H p m (ggDSimple p m ⟨m-1, by omega⟩) =
       ggDSimple p m ⟨m-2, by omega⟩ := by
   funext j
   simp only [ggQ2xFN_H_apply, ggQ2xFN_sgn, ggDSimple]
-  split_ifs <;> all_goals (first | (exfalso; omega) | norm_num)
+  split_ifs <;> (first | (exfalso; omega) | norm_num)
 
 private lemma ggQ2xFN_dotLin_add_left (p m : ℕ) (u w v : Fin m → ZMod p) :
     ggQ2_DW_dotLin p m (u + w) v = ggQ2_DW_dotLin p m u v + ggQ2_DW_dotLin p m w v := by
@@ -355,7 +355,7 @@ private lemma ggQ2xFN_dconj_reflection (p m : ℕ)
     P * ggQ2xFN_s p m c hc * P.symm = ggQ2xFN_s p m (P c) (by rw [hP c c, hc]) := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xFN_s_apply, ggQ2xFN_s_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xFN_s_apply, ggQ2xFN_s_apply,
     map_sub, map_smul, LinearEquiv.apply_symm_apply]
   rw [← hP c (P.symm v), LinearEquiv.apply_symm_apply]
 
@@ -395,7 +395,7 @@ private lemma ggQ2xFN_H_eq_reflections (p m : ℕ) (hm : 5 ≤ m) :
   have hne : (⟨0, by omega⟩ : Fin m) ≠ ⟨m-1, by omega⟩ := by
     intro h; have := congrArg Fin.val h; simp at this; omega
   ext v j
-  rw [ggQ2xFN_H_apply, LinearEquiv.mul_apply, ggQ2xFN_s_apply, ggQ2xFN_s_apply,
+  rw [ggQ2xFN_H_apply, mul_apply_eq_comp, ggQ2xFN_s_apply, ggQ2xFN_s_apply,
     ggQ2xFN_dotLin_fvec_add]
   have hd : ggQ2_DW_dotLin p m
       (ggQ2_DW_fvec p m ⟨0, by omega⟩ - ggQ2_DW_fvec p m ⟨m-1, by omega⟩)
@@ -429,7 +429,7 @@ private noncomputable def ggQ2xFN_conj {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) 
   invFun k := τ.trans (k.trans τ.symm)
   left_inv g := by ext x; simp [LinearEquiv.trans_apply]
   right_inv k := by ext y; simp [LinearEquiv.trans_apply]
-  map_mul' g h := by ext y; simp [LinearEquiv.mul_apply, LinearEquiv.trans_apply]
+  map_mul' g h := by ext y; simp [LinearEquiv.trans_apply]
 
 private lemma ggQ2xFN_conj_simpleRefl {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {m : ℕ}
     (hm : 4 ≤ m) (e : Fin m ≃ D.ι) (τ : D.V ≃ₗ[ZMod p] (Fin m → ZMod p))
@@ -676,7 +676,7 @@ private lemma ggQ2xFN_fixed_aroots {m : ℕ} (hm : 5 ≤ m) (v : GGBCV m) :
       refine Subgroup.closure_induction (fun x hx => hbase x hx) ?_ ?_ ?_ hg
       · rfl
       · intro x y hx hy ihx ihy
-        rw [LinearEquiv.mul_apply, ihy, ihx]
+        rw [mul_apply_eq_comp, ihy, ihx]
       · intro x hx ihx
         change x.symm (fun _ : Fin m => (1 : ZMod 3)) = (fun _ : Fin m => (1 : ZMod 3))
         have h := congrArg (fun w => x.symm w) ihx
@@ -1059,7 +1059,7 @@ private lemma ggQ2xFN_bc_refl_mul_self {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c 
     ggBCRefl c hc * ggBCRefl c hc = 1 := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change ggBCRefl c hc (ggBCRefl c hc v) = v
   exact ggQ2xFN_bc_refl_invol c hc v
 
@@ -1142,13 +1142,13 @@ private lemma ggQ2xFN_Z_inv_R (D : GGQ2Lin 3) (hbas : D.Basis) {m : ℕ} (hm : 5
   · intro z hz
     simpa using hz
   · intro a ha b hbmem hb z hz
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hgen a ha (b z) (hb z hz)
   · intro a ha b hbmem hb z hz
     obtain ⟨c, hcroot, hc, rfl⟩ := ha
     have hinv : (ggBCRefl c hc)⁻¹ = ggBCRefl c hc :=
       inv_eq_of_mul_eq_one_right (ggQ2xFN_bc_refl_mul_self c hc)
-    rw [LinearEquiv.mul_apply, hinv]
+    rw [mul_apply_eq_comp, hinv]
     exact hgen (ggBCRefl c hc) ⟨c, hcroot, hc, rfl⟩ (b z) (hb z hz)
 
 private lemma ggQ2xFN_wt_one_mem_Z (D : GGQ2Lin 3) (hbas : D.Basis) {m : ℕ} (hm : 5 ≤ m)
@@ -1287,7 +1287,7 @@ private lemma ggQ2xFN_short_mul_short_apply {m : ℕ} (i j : Fin m) (hij : i ≠
     (ggQ2xFN_short i * ggQ2xFN_short j) v =
       v + (v i) • (Pi.single i (1 : ZMod 3) : GGBCV m) +
         (v j) • (Pi.single j (1 : ZMod 3) : GGBCV m) := by
-  rw [LinearEquiv.mul_apply, ggQ2xFN_short_apply, ggQ2xFN_short_apply]
+  rw [mul_apply_eq_comp, ggQ2xFN_short_apply, ggQ2xFN_short_apply]
   have hc : (v + (v j) • (Pi.single j (1 : ZMod 3) : GGBCV m)) i = v i := by
     rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       Pi.single_eq_of_ne (M := fun _ => ZMod 3) hij, mul_zero, add_zero]
@@ -1298,7 +1298,7 @@ private lemma ggQ2xFN_sub_mul_add_apply {m : ℕ} (i j : Fin m) (hij : i ≠ j) 
     (ggQ2xFN_sub_refl i j hij * ggQ2xFN_add_refl i j hij) v =
       v + (v i) • (Pi.single i (1 : ZMod 3) : GGBCV m) +
         (v j) • (Pi.single j (1 : ZMod 3) : GGBCV m) := by
-  rw [LinearEquiv.mul_apply, ggQ2xFN_add_apply i j hij, ggQ2xFN_single_add_dot i j v,
+  rw [mul_apply_eq_comp, ggQ2xFN_add_apply i j hij, ggQ2xFN_single_add_dot i j v,
     ggQ2xFN_sub_apply i j hij]
   have h0 : ((Pi.single i (1 : ZMod 3) : GGBCV m) - Pi.single j 1) ⬝ᵥ
       ((Pi.single i (1 : ZMod 3) : GGBCV m) + Pi.single j 1) = 0 := by
@@ -1533,7 +1533,7 @@ private lemma ggQ2xFN_diag_mem_W_aux {m : ℕ} (k : ℕ) :
       have hb' : ∀ j, (ggQ2xFN_short i * b) (Pi.single j (1 : ZMod 3)) =
           (if j ∈ S.erase i then (-1 : ZMod 3) else 1) • Pi.single j (1 : ZMod 3) := by
         intro j
-        rw [LinearEquiv.mul_apply, hb j, map_smul]
+        rw [mul_apply_eq_comp, hb j, map_smul]
         by_cases hji : j = i
         · subst hji
           rw [ite_eq_left hi, ggQ2xFN_short_apply_self, ite_eq_right (by simp)]
@@ -1702,8 +1702,8 @@ private lemma ggQ2xFN_pm_R_of_Wc (D : GGQ2Lin 3) (hbas : D.Basis) {m : ℕ} (hm 
       · exfalso
         have haeq : a' = LinearEquiv.neg (ZMod 3) * r0 * ggQ2xFN_short i₀ := by
           ext v
-          rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.neg_apply, h v,
-            LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.neg_apply, h v,
+            mul_apply_eq_comp]
         have hmul : a' * ggQ2xFN_short i₀ = LinearEquiv.neg (ZMod 3) * r0 := by
           rw [haeq,
             show (LinearEquiv.neg (ZMod 3) * r0 * ggQ2xFN_short i₀) * ggQ2xFN_short i₀ =
@@ -1724,8 +1724,8 @@ private lemma ggQ2xFN_pm_R_of_Wc (D : GGQ2Lin 3) (hbas : D.Basis) {m : ℕ} (hm 
         · have haeq : a' = r0' * (ggQ2xFN_short i₀ * r0 * ggQ2xFN_short i₀) := by
             have haeq0 : a' = LinearEquiv.neg (ZMod 3) * r0 * ggQ2xFN_short i₀ := by
               ext v
-              rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.neg_apply, h v,
-                LinearEquiv.mul_apply]
+              rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.neg_apply, h v,
+                mul_apply_eq_comp]
             rw [haeq0, hnegeq]
             group
           refine ⟨r0' * (ggQ2xFN_short i₀ * r0 * ggQ2xFN_short i₀), ?_, Or.inl ?_⟩

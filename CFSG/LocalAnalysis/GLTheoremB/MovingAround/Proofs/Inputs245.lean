@@ -860,11 +860,11 @@ theorem not_isPGroup_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] {p : ℕ}
     (hq : CFSG.Open.IsQuasisimple Q) (hQ : IsPGroup p Q) : False := by
   have : Group.IsNilpotent Q := hQ.isNilpotent
   have hperf := hq.1
-  have htop : ∀ n, derivedSeries Q n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries Q n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hperf
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := Q)
   rw [htop n] at hn
   have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hq.2

@@ -56,7 +56,7 @@ theorem range_card_ge' {Γ : Type*} [Group Γ] [Finite Γ] (hperf : commutator �
     (ψ : Γ →* alternatingGroup (Fin 5)) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center Γ) {M : Type*} [Group M] [Finite M]
     (φ : Γ →* M) (x₀ : Γ) (hx₀ : φ x₀ ≠ 1) : 60 ≤ Nat.card φ.range := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hN : φ.ker ≤ ψ.ker := by
     have hnorm : (φ.ker.map ψ).Normal := Subgroup.Normal.map φ.normal_ker ψ hψ
     have := hnorm

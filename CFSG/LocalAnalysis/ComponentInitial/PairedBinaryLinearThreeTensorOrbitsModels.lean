@@ -61,7 +61,7 @@ theorem repN_eq_one_iff {g : S} : repN g = 1 ↔ g = 1 := by
     have h1 : ((g⁻¹ : S) : Mat3) = 1 := by
       ext i j
       have h2 := congrArg (fun f : Module.End (ZMod 2) N => f (Pi.single i 1) j) h
-      simp only [repN_apply, Module.End.one_apply] at h2
+      simp only [repN_apply, one_apply_eq_self] at h2
       rw [Matrix.single_vecMul, one_smul] at h2
       change ((g⁻¹ : S) : Mat3) i j = (Pi.single i (1 : ZMod 2) : N) j at h2
       rw [h2, Matrix.one_apply, Pi.single_apply]

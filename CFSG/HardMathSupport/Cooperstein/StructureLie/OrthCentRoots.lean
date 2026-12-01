@@ -131,7 +131,7 @@ theorem root_node_pos {m : ℕ} {γ : Fin (m + 3) → ℤ} {a b : Fin (m + 3)} {
       clear c1 c2 c3
       simp only [nodeSign] at hs hb
       cases s <;> cases t <;> simp_all [boolSign]
-      all_goals omega
+      omega
 
 theorem longRoot_mem_radical {m : ℕ} {F : Type} [Field F] (hn : 3 ≤ m + 3) (j : Fin (m + 3))
     {a b : Fin (m + 3)} (hab : a ≠ b) (t : Bool)

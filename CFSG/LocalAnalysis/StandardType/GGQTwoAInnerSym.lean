@@ -168,7 +168,7 @@ private lemma ggQ2xS_conj_refl {m : ℕ} (b : ggQ2xS_GL m)
   have hbv : (b c) ⬝ᵥ v = c ⬝ᵥ (b.symm v) := by
     conv_lhs => rw [← LinearEquiv.apply_symm_apply b v]
     rw [hb c (b.symm v)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2x_ggBCRefl_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2x_ggBCRefl_apply,
     ggQ2x_ggBCRefl_apply, map_add, map_smul, LinearEquiv.apply_symm_apply]
   rw [hbc, hbv]
 
@@ -182,7 +182,7 @@ private lemma ggQ2xS_conj_refl' {m : ℕ} (b : ggQ2xS_GL m)
   have hbv : (b c) ⬝ᵥ v = c ⬝ᵥ (b.symm v) := by
     conv_lhs => rw [← LinearEquiv.apply_symm_apply b v]
     rw [hb c (b.symm v)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2x_ggBCRefl_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2x_ggBCRefl_apply,
     ggQ2x_ggBCRefl_apply, map_add, map_smul, LinearEquiv.apply_symm_apply]
   rw [hbc, hbv]
 

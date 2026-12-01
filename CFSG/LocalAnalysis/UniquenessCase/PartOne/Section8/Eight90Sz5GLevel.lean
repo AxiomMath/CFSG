@@ -211,7 +211,7 @@ private theorem sz5e1_fc2_fix_lift {G : Type} [Group G] [Finite G] {p : ℕ} [hp
   have hfixw : ((CFSG.ABGLocalTools.chiefConj hKX ⟨t, htK⟩ w : ↥X) : ↥X ⧸ Y') =
       (w : ↥X ⧸ Y') := by
     have h1 := LinearMap.mem_ker.mp hv
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       CFSG.ABGLocalTools.chiefRep_apply_mk] at h1
     exact congrArg Additive.toMul h1
   set q : ↥X ⧸ Y' := (w : ↥X ⧸ Y') with hq

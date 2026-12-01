@@ -231,7 +231,7 @@ theorem four_le_card_pCoreOf_inf_centralizer_mul (D : Data G) {V₀ V L : Subgro
     rw [hρ l]
     ext v
     have h := congrArg (fun f : Module.End (ZMod 2) V => f v) hEnd
-    simpa [Module.End.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   have hIrr : ∀ W : Submodule (ZMod 2) V,
       (∀ x : Bar2 L, W.map (ρ x) ≤ W) → W.map β ≤ W → W = ⊥ ∨ W = ⊤ := by
     intro W hWρ hWβ

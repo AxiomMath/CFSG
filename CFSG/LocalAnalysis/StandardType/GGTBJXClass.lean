@@ -29,6 +29,7 @@ theorem ggTBJ_class_fix
     · rw [Subgroup.mem_centralizer_singleton_iff]
       have hc' : ψ c = rootDiagUnit τ a * ψ c * (rootDiagUnit τ a)⁻¹ := by
         rw [← hy c, show y c = c from hc]
+      change ψ c * rootDiagUnit τ a = rootDiagUnit τ a * ψ c
       nth_rewrite 1 [hc']
       group
   by_contra hall

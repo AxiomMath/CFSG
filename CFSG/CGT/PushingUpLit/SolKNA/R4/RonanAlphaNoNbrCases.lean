@@ -42,7 +42,7 @@ theorem member_inv_mem_of_normal {X : Type} [Group X] {A : Subgroup X} {Φ : Set
   have h1 := hz.conj g
   rw [hg'] at h1
   rw [hm.eq h1]
-  exact Subgroup.Normal.conj_mem ‹L.Normal› z hzL g
+  exact Subgroup.Normal.conj_mem (H := L) z hzL g
 
 theorem exit_cases (hr : 4 ≤ r) (hA : CIT3Below n) (hB : TightBelowR r n)
     (hG : GH74SectionalModels) (h6 : ∀ m, TightLargeEdgeSR r m) {X : Type} [Group X] [Finite X]

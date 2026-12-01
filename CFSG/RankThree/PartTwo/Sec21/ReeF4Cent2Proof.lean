@@ -285,7 +285,8 @@ theorem reeF4CentThreeSome_holds : ReeF4CentThreeSome := by
       rw [hΨ u, hu, ← hzg', hgh, hv]
       group
     · rintro _ ⟨u, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hy₀, ← map_mul, ← map_mul, hx₀c u]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hy₀, ← map_mul, ← map_mul,
+        hx₀c u]
   have hq : (3, 2 ^ (2 * a + 1)) ≠ (3, 2) := by
     intro h1
     have h2 := (Prod.mk.inj h1).2
@@ -299,14 +300,15 @@ theorem reeF4CentThreeSome_holds : ReeF4CentThreeSome := by
     (MulEquiv.subgroupCongr hcent).trans (MonoidHom.ofInjective hΨinj).symm
   have hpC : Group.IsPerfect C := hperf.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hres : perfectResidual C = ⊤ := by
-    have hD : ∀ n, derivedSeries C n = ⊤ := by
+    have hD : ∀ n, Subgroup.derivedSeries C n = ⊤ := by
       intro n
       induction n with
-      | zero => exact derivedSeries_zero C
+      | zero => exact Subgroup.derivedSeries_zero C
       | succ n ih =>
-        rw [derivedSeries_succ, ih, ← commutator_def]
+        rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
         exact hpC.commutator_eq_top
-    simp only [perfectResidual, hD, iInf_top]
+    rw [perfectResidual]
+    exact iInf_eq_top.mpr hD
   have hin : inSubgroup perfectResidual C = C := by
     rw [inSubgroup, hres, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   refine ⟨y₀, hord, K', inferInstance, inferInstance, hcardK', ⟨?_⟩⟩

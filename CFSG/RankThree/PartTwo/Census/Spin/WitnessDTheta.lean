@@ -20,7 +20,7 @@ theorem epsW_theta_zero : epsW n 0 ⟨0, by omega⟩ + epsW n 1 ⟨0, by omega�
 
 theorem D_zero_one : CartanMatrix.D n ⟨0, by omega⟩ ⟨1, by omega⟩ = -1 := by
   simp only [D_apply']
-  split_ifs <;> (try simp only [false_and, true_and, not_false_eq_true] at *) <;> omega
+  split_ifs <;> simp only [false_and, true_and, not_false_eq_true] at * <;> omega
 
 theorem hasWitness_theta_gen (hR : (rootData n hn K).RootsInCommutator σ F) (h2 : (2 : K) ≠ 0)
     {p f : ℕ} [CharP K p] (hcard : Nat.card (RootData.fixedField σ) = p ^ f) {κ : Type}

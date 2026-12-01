@@ -26,11 +26,11 @@ variable {V : Type u} [AddCommGroup V] [Module K V]
   val_inv := by
     refine LinearMap.ext fun w => Subtype.ext ?_
     change (y : Module.End K V) (((y⁻¹ : (Module.End K V)ˣ) : Module.End K V) w) = w
-    rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
   inv_val := by
     refine LinearMap.ext fun w => Subtype.ext ?_
     change ((y⁻¹ : (Module.End K V)ˣ) : Module.End K V) ((y : Module.End K V) w) = w
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem restrictUnit_apply (y : (Module.End K V)ˣ) (U : Submodule K V)
     (hU : ∀ v ∈ U, (y : Module.End K V) v ∈ U)
@@ -47,7 +47,7 @@ theorem restrictUnit_pow_apply (y : (Module.End K V)ˣ) (U : Submodule K V)
   induction n generalizing w with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
     rfl
 
 theorem restrictUnit_units_pow (y : (Module.End K V)ˣ) (U : Submodule K V)
@@ -58,8 +58,8 @@ theorem restrictUnit_units_pow (y : (Module.End K V)ˣ) (U : Submodule K V)
   induction n generalizing w with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', Units.val_mul, Module.End.mul_apply, pow_succ', Units.val_mul,
-      Module.End.mul_apply, restrictUnit_apply, ih]
+    rw [pow_succ', Units.val_mul, mul_apply_eq_comp, pow_succ', Units.val_mul,
+      mul_apply_eq_comp, restrictUnit_apply, ih]
 
 end Restrict
 
@@ -216,7 +216,7 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
         · rw [hbot]
           exact bot_le
         intro v hv
-        rw [LinearMap.mem_eqLocus, Module.End.one_apply]
+        rw [LinearMap.mem_eqLocus, one_apply_eq_self]
         have h1 := apply_eq_smul_of_mem_jointGen hq.out hqp hAq hv ⟨_, hcA a ha b hb⟩
         rw [hcon μ hbot a b ha hb, one_smul] at h1
         exact h1
@@ -265,7 +265,7 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
       | zero => intro v hv; simpa using hv
       | succ k ih =>
         intro v hv
-        rw [pow_succ', Units.val_mul, Module.End.mul_apply]
+        rw [pow_succ', Units.val_mul, mul_apply_eq_comp]
         exact hUy _ (ih v hv)
     have hinv : y⁻¹ = y ^ (p ^ m - 1) := by
       rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ,
@@ -284,7 +284,7 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
     change (y : Module.End K V) (((g : (Module.End K V)ˣ) : Module.End K V)
       (((y⁻¹ : (Module.End K V)ˣ) : Module.End K V) w)) =
         ((y * (g : (Module.End K V)ˣ) * y⁻¹ : (Module.End K V)ˣ) : Module.End K V) w
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   have hy'P : y' ^ (p ^ m) = 1 := by
     apply Units.ext
     refine LinearMap.ext fun w => Subtype.ext ?_
@@ -405,7 +405,7 @@ theorem hhCore_nonabelian (hqp : q ≠ p) {V : Type u} [AddCommGroup V] [Module 
         have hc := hker _ (mul_mem (mul_mem (mul_mem ht₀ hs₀) (inv_mem ht₀)) (inv_mem hs₀))
         obtain ⟨w, hw⟩ := exists_ne (0 : U)
         have h1 := congrArg (fun F : (Module.End K U)ˣ => (((F : Module.End K U) w : U) : V)) hc
-        simp only [Units.val_one, Module.End.one_apply] at h1
+        simp only [Units.val_one, one_apply_eq_self] at h1
         have h2 := apply_eq_smul_of_mem_jointGen hq.out hqp hAq w.2
           ⟨t₀ * s₀ * t₀⁻¹ * s₀⁻¹, hcA s₀ hs₀ t₀ ht₀⟩
         change ((t₀ * s₀ * t₀⁻¹ * s₀⁻¹ : (Module.End K V)ˣ) : Module.End K V) w = (w : V) at h1

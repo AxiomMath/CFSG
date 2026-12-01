@@ -15,7 +15,7 @@ theorem two_pow_padicValNat_u4_le {q : ℕ} (hq : Odd q) (hq1 : 1 < q) :
   have h2 := pow_sub_one_ne_zero hq1 (j := 2) (by norm_num)
   have h4 := pow_sub_one_ne_zero hq1 (j := 4) (by norm_num)
   have h3 : q ^ 3 + 1 ≠ 0 := by omega
-  rw [padicValNat.mul (Nat.mul_ne_zero h2 h3) h4, padicValNat.mul h2 h3,
+  rw [PadicValNatAux.mul (Nat.mul_ne_zero h2 h3) h4, PadicValNatAux.mul h2 h3,
     padicValNat_pow_three_add_one hq, padicValNat_pow_four_sub_one hq hq1]
   have e1 := two_pow_padicValNat_sq_sub_one_le hq hq1
   have e2 := two_pow_padicValNat_le (n := q + 1) (by omega)
@@ -56,7 +56,7 @@ theorem two_pow_le_of_mul_eq_u4 {q N g : ℕ} (hq : Odd q) (hq5 : 5 ≤ q)
     exact Nat.mul_ne_zero (pow_ne_zero 6 (by omega)) hC0 hN.symm
   have hv : padicValNat 2 N ≤ padicValNat 2 ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) := by
     have h := congrArg (padicValNat 2) hN
-    rw [padicValNat.mul hN0 hg0, padicValNat_odd_pow_mul hq _ hC0] at h
+    rw [PadicValNatAux.mul hN0 hg0, padicValNat_odd_pow_mul hq _ hC0] at h
     omega
   have hb : 2 ^ padicValNat 2 N ≤ 8 * (q + 1) ^ 3 :=
     (Nat.pow_le_pow_right (by norm_num) hv).trans (two_pow_padicValNat_u4_le hq hq1)

@@ -64,7 +64,7 @@ private theorem CFSG.section10_commutator_le_ambientDerived_of_le
     ⁅K, P⁆ ≤ ambientDerivedSubgroup M := by
   have hcomm_le : ⁅K, P⁆ ≤ ⁅M, M⁆ :=
     Subgroup.commutator_mono hKle hPle
-  rw [ambientDerivedSubgroup, derivedSubgroup, derivedSeries_one]
+  rw [ambientDerivedSubgroup, derivedSubgroup]
   change ⁅K, P⁆ ≤ (_root_.commutator M).map M.subtype
   rw [Subgroup.map_subtype_commutator]
   exact hcomm_le
@@ -213,7 +213,7 @@ private theorem CFSG.section10_commutator_centralizerIn_eq_bot_of_coprime
     simpa [Ccomm] using
       commutatorAction_subgroup_conj_map_eq_commutator K P hPnormK
   have hsolvK : Group.IsSolvable K :=
-    _root_.Group.isSolvable_of_comm fun x y => hKcomm.is_comm.comm x y
+    Group.isSolvable_of_comm fun x y => hKcomm.is_comm.comm x y
   have hcompl : IsCompl Cfix Ccomm := by
     simpa [Cfix, Ccomm] using
       (isCompl_fixedPointSubgroup_commutatorAction_of_solvable_coprime_of_isMulCommutative

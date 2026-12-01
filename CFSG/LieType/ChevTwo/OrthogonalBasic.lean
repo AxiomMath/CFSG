@@ -280,14 +280,14 @@ theorem reflect_ne_one (hnd : ∀ v, (∀ w, polar q v w = 0) → v = 0) {a : V}
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd ha0
   intro h
   have h1 := LinearEquiv.congr_fun h x
-  rw [reflect_apply_of_map_eq_one ha, polar_comm, hx, one_smul, LinearEquiv.coe_one, id] at h1
+  rw [reflect_apply_of_map_eq_one ha, polar_comm, hx, one_smul, FunLike.coe_one_eq_id, id] at h1
   exact ha0 (by simpa using h1)
 
 theorem reflect_mul_comm {a c : V} (ha : q a = 1) (hc : q c = 1) (hac : polar q a c = 0) :
     reflect q a * reflect q c = reflect q c * reflect q a := by
   have hca : polar q c a = 0 := by rw [polar_comm]; exact hac
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, reflect_apply_of_map_eq_one ha,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply_of_map_eq_one ha,
     reflect_apply_of_map_eq_one hc, reflect_apply_of_map_eq_one ha,
     reflect_apply_of_map_eq_one hc, polar_add_left, polar_add_left, polar_smul_left,
     polar_smul_left, hca, hac, smul_eq_mul, smul_eq_mul, mul_zero, mul_zero, add_zero, add_zero]
@@ -304,7 +304,7 @@ theorem eq_one_of_commute_reflect [FiniteDimensional (ZMod 2) V]
     refine eq_of_reflect_eq hnd hza ha ?_
     rw [← reflect_conj hz a, hcomm a ha, mul_inv_cancel_right]
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.coe_one, id]
+  rw [FunLike.coe_one_eq_id, id]
   rcases zmod2_eq_zero_or_eq_one (q v) with hv | hv
   · obtain ⟨a, ha, hva⟩ := exists_nonsingular_perp hnd h3 v
     have hva' : q (v + a) = 1 := by

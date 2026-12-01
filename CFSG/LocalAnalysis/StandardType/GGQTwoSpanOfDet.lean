@@ -21,7 +21,7 @@ private theorem ggQ2sp_parab_fixes {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) {u :
     rw [happ, hk', zero_smul, sub_zero]
   · rfl
   · intro a b _ _ ha hb
-    rw [LinearEquiv.mul_apply, hb, ha]
+    rw [mul_apply_eq_comp, hb, ha]
   · intro a _ ha
     apply a.injective
     rw [ha]

@@ -76,8 +76,8 @@ theorem IsCentralQuot.map_le_Ez (hπ : IsCentralQuot π) {g : SL(m, k)} {X : Sub
   set N := Subgroup.centralizer ({g} : Set SL(m, k)) with hN
   have hcomm : ∀ n ∈ N, π n ∈ C := by
     intro n hn
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    exact congrArg π (Subgroup.mem_centralizer_singleton_iff.1 hn)
+    rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hn).map π
   have hXC : X.map π ≤ C := by
     rintro _ ⟨x, hx, rfl⟩
     exact hcomm x (hXN hx)

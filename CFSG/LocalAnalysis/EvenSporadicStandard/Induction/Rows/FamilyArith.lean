@@ -298,16 +298,16 @@ theorem padicValNat_ordG2 {n : ℕ} (hn : 1 ≤ n) : padicValNat 2 (ordG2 (2 ^ n
     have : 2 ^ 2 ≤ (2 ^ n) ^ 2 := Nat.pow_le_pow_left h2 2
     omega
   unfold ordG2
-  rw [padicValNat.mul (by positivity) hne2, padicValNat.mul (by positivity) hne6,
-    padicValNat.eq_zero_of_not_dvd ho6, padicValNat.eq_zero_of_not_dvd ho2, ← pow_mul,
-    padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hne2,
+    Nat.multiplicity_mul (by positivity) hne6, multiplicity_eq_zero_of_not_dvd ho6,
+    multiplicity_eq_zero_of_not_dvd ho2, ← pow_mul, Nat.multiplicity_prime_pow]
   ring
 
 theorem padicValNat_card_co1 : padicValNat 2 4157776806543360000 = 21 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h : (4157776806543360000 : ℕ) = 2 ^ 21 * 1982582476875 := by norm_num
-  rw [h, padicValNat.mul (by positivity) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem ordG2_ne_card_co1 {n : ℕ} (hn : 1 ≤ n) : ordG2 (2 ^ n) ≠ 4157776806543360000 := by
   intro h

@@ -25,7 +25,7 @@ theorem binU_sq (U : Submodule (ZMod 2) V) (v : Multiplicative ↥U) : v * v = 1
 
 theorem rep_mul_apply (ρ : Representation (ZMod 2) G V) (a b : G) (v : V) :
     ρ (a * b) v = ρ a (ρ b v) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem rep_inv_apply (ρ : Representation (ZMod 2) G V) (a : G) (v : V) :
     ρ a⁻¹ (ρ a v) = v := by

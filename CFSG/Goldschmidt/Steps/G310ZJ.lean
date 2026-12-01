@@ -208,7 +208,7 @@ theorem zj_normal_of_core
   have hB'Z : ⁅B, B⁆ ≤ Z := by
     have : Nontrivial B := (Subgroup.nontrivial_iff_ne_bot B).mpr hBne
     have : Group.IsNilpotent B := hBp.isNilpotent
-    have : Group.IsSolvable B := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable B := Group.IsNilpotent.to_isSolvable
     have hlt : ⁅B, B⁆ < B := CFSG.commutator_lt_self_of_isSolvable B
     have hB'n : (⁅B, B⁆ : Subgroup X).Normal := inferInstance
     have hN : (⁅B, B⁆ ⊓ Z).Normal := by

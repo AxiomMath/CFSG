@@ -33,7 +33,7 @@ theorem injective_of_group {F : Type*} [Group F] {M : Type*} [AddCommGroup M] [M
     (τ : F →* Module.End K M) (x : F) : Function.Injective (τ x) := by
   intro a b h
   have h' := congrArg (τ x⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     at h'
 
 theorem eq_one_or_eq_of_sq_eq_one {C : Type*} [Group C] [Finite C] [IsCyclic C] {z c : C}
@@ -198,7 +198,7 @@ theorem false_of_twoLocal (h2 : (2 : K) ≠ 0) (hW : Module.finrank K W ≤ 3) {
         · obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hμ
           have hzv : τ z v = μ • v := Module.End.mem_eigenspace_iff.mp hv
           have h2v := pow_apply_of_apply_eq_smul hzv 2
-          rw [← map_pow, hz2, map_one, Module.End.one_apply] at h2v
+          rw [← map_pow, hz2, map_one, one_apply_eq_self] at h2v
           have hμ2 : (μ - 1) * (μ + 1) = 0 := by
             have h3 : (μ ^ 2 - 1) • v = 0 := by rw [sub_smul, ← h2v, one_smul, sub_self]
             have := (smul_eq_zero.mp h3).resolve_right hv0
@@ -213,11 +213,11 @@ theorem false_of_twoLocal (h2 : (2 : K) ≠ 0) (hW : Module.finrank K W ≤ 3) {
       apply LinearMap.ext
       intro v
       have := Module.End.mem_eigenspace_iff.mp (hle (Submodule.mem_top (x := v)))
-      rw [this, one_smul, Module.End.one_apply]
+      rw [this, one_smul, one_apply_eq_self]
     have hWmInv : ∀ g : F, ∀ w ∈ Wm, τ g w ∈ Wm := by
       intro g w hw
       rw [hWm, Module.End.mem_eigenspace_iff] at hw ⊢
-      rw [← Module.End.mul_apply, ← map_mul, hcen z hzC g, map_mul, Module.End.mul_apply, hw,
+      rw [← mul_apply_eq_comp, ← map_mul, hcen z hzC g, map_mul, mul_apply_eq_comp, hw,
         map_smul]
     let ρ := restrictHom τ Wm hWmInv
     have hρz : ρ z = (-1 : K) • 1 := by
@@ -277,7 +277,7 @@ theorem false_of_twoLocal (h2 : (2 : K) ≠ 0) (hW : Module.finrank K W ≤ 3) {
         rw [e, hρz] at h1
         obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWm0
         have h3 := congrArg (fun T : Module.End K Wm => ((T ⟨w, hw⟩ : Wm) : W)) h1
-        simp only [LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul] at h3
+        simp only [LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul] at h3
         have h4 : (2 : K) • w = 0 := by
           rw [two_smul]
           nth_rewrite 1 [← h3]

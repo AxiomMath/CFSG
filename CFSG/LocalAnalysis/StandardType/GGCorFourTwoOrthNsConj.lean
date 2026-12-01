@@ -1283,7 +1283,7 @@ private theorem conj_inactive {K : Type} [Field K] [Finite K] [CharP K 2] {d : �
     apply eq_of_glin
     intro v
     obtain ⟨⟨d, w⟩, rfl⟩ := DF.Φ.surjective v
-    rw [hkx, glin_one, Module.End.one_apply]
+    rw [hkx, glin_one, one_apply_eq_self]
     congr 2
     funext i
     rw [hk1 i, one_mul]

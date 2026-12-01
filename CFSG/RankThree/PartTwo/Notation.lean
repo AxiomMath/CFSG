@@ -548,7 +548,7 @@ theorem map_map_subtype_mulEquiv (φ : G ≃* G') (X : Subgroup G) (K : Subgroup
 theorem perfectResidual_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     (perfectResidual A).map e.toMonoidHom = perfectResidual B := by
   rw [perfectResidual, perfectResidual, Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 theorem map_inSubgroup_perfectResidual (φ : G ≃* G') (X : Subgroup G) :
     (inSubgroup perfectResidual X).map φ.toMonoidHom =

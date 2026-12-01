@@ -23,7 +23,7 @@ theorem exists_toStdB_weylAction_short {m : ℕ} {l : Fin m} (hl : ¬ l.val + 1 
   induction v using (coxeterMatrix (isFiniteType_cartanB m)).toCoxeterSystem.simple_induction_left
     with
   | one =>
-    exact ⟨l, true, by rw [map_one, Module.End.one_apply, toStdB_single_of_not_lt m hl,
+    exact ⟨l, true, by rw [map_one, one_apply_eq_self, toStdB_single_of_not_lt m hl,
       boolSign_true]⟩
   | mul_simple_left w k ih =>
     obtain ⟨i, s, h⟩ := ih
@@ -79,7 +79,7 @@ theorem spinAction_fix_of_commute_twShortRoot [Finite F] [CharP F 2] {n : ℕ}
         eichler (quadMinus n F b c) (minusVec n i s) (planeVec n P) v := rfl
     rw [e1, e2, spinMatrix_mulVec, spinMatrix_mulVec, ← spinAction_twShortRoot_eq_eichler n hirr]
     have h1 := congrArg (fun u => spinAction (quadMinus n F b c) u v) (hcomm s P)
-    simpa only [map_mul, LinearEquiv.mul_apply] using h1.symm
+    simpa only [map_mul, mul_apply_eq_comp] using h1.symm
   obtain ⟨-, ν, -, hAe, hAf, hAp⟩ :=
     semi_eq_smul_of_commute_eichler_short hirr hF (spinMatrix (quadMinus n F b c) h)
       (RingEquiv.refl F) i hc
@@ -116,7 +116,7 @@ theorem exists_weylAction_short_at (i : Fin 3) :
     funext a
     fin_cases a <;> rfl
   · refine ⟨1, true, ?_⟩
-    rw [map_one, Module.End.one_apply, h2, boolSign_true]
+    rw [map_one, one_apply_eq_self, h2, boolSign_true]
     rfl
 
 private theorem fin3_other (k : Fin 3) :

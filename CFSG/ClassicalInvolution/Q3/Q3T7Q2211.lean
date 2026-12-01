@@ -147,8 +147,8 @@ section Alpha
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ : Subgroup G} {z g₀ g₁ g₂ : G}
 
-theorem mem_normalizer_alpha_of_frame [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z]
-    [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (hs : Q3T8.Asc77.Hyp22Setting Ω K K'
+theorem mem_normalizer_alpha_of_frame (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (hs : Q3T8.Asc77.Hyp22Setting Ω K K'
     K₃ z g₀ g₁ g₂)
     (hb : S22.Big Ω K) {y t : G} (hyu : y * (g₀ * g₁) = (g₀ * g₁) * y)
     (hyz : y * z * y⁻¹ = t) (hzt : z * t = t * z) (ht2 : t * t = 1)
@@ -165,7 +165,7 @@ theorem mem_normalizer_alpha_of_frame [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc
   have hzK' : IsUniqueInvolution K' z := hs.hzK'
   have hzK₃ : IsUniqueInvolution K₃ z := hs.hzK₃
   have hz2 : z * z = 1 := hz.sq
-  have h2 := Q3T8.Asc77.S22.c22_2S G Ω K K' K₃ z g₀ g₁ g₂ hs hb
+  have h2 := Q3T8.Asc77.S22.c22_2S h51z h51u G Ω K K' K₃ z g₀ g₁ g₂ hs hb
   have hcg := Q3T8.Asc77.S22.comm_gen hs
   set u : G := g₀ * g₁ with hu
   set w : G := g₁ * g₂ with hwdef
@@ -265,9 +265,9 @@ theorem mem_normalizer_alpha_of_frame [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc
       _ = ((t * t) * (z * w)) * y := by group
       _ = (w * z) * y := by rw [ht2, czw]; group
 
-theorem oddCore_centralizer_le_normalizer_alpha [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u]
+theorem oddCore_centralizer_le_normalizer_alpha
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
     {u₁ u₂ u₃ : G} (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) (hb : S22.Big Ω K) :
     oddCoreOf (Subgroup.centralizer ({u₁ * u₂} : Set G)) ≤
       Subgroup.normalizer
@@ -275,8 +275,9 @@ theorem oddCore_centralizer_le_normalizer_alpha [Fact
   classical
   have hΩ : Q3T7M.HM Ω := hs.stand.modU
   have hz2 : z * z = 1 := hs.hz.sq
-  have h2 := Q3T8.Asc77.S22.c22_2S G Ω K K' K₃ z u₁ u₂ u₃ hs hb
-  have hCz := Q3T8.Asc77.S22.centralizer_le_normalizer_alpha (Q3T8.Asc77.S22.c22_2S) hs hb
+  have h2 := Q3T8.Asc77.S22.c22_2S h51z h51u G Ω K K' K₃ z u₁ u₂ u₃ hs hb
+  have hCz := Q3T8.Asc77.S22.centralizer_le_normalizer_alpha
+    (Q3T8.Asc77.S22.c22_2S h51z h51u) hs hb
   set α₀ := alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) with hα₀
   obtain ⟨hu1, -⟩ := Q3T8.Asc77.T7S22.mul_ne_one_of_twins hΩ hs.stand.mem hs.hK'.1 hs.hne.symm hs.hz
     hs.hu₁.1 hs.hu₂.1 hs.hu₂.2
@@ -338,9 +339,10 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
     CFSG.ClassicalInvolution.Disconnected
 section Final
 
-theorem hyp22SigmaNeX4_proved [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] : Q3T8.Asc77.T7V.Hyp22SigmaNeX4 := by
+theorem hyp22SigmaNeX4_proved (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) :
+    Q3T8.Asc77.T7V.Hyp22SigmaNeX4 := by
   intro G _ _ _ Ω K K' K₃ z u₁ u₂ u₃ h K₄ hK₄ h1 h2 h3 heq
   have hb : Big Ω K := Q3T8.Asc77.S22.Big.of_four h hK₄ h1 h2 h3
   have hsig : ∀ J ∈ dstarComp Ω K, J ∈ twinSet Ω K := fun J hJ =>
@@ -348,19 +350,19 @@ theorem hyp22SigmaNeX4_proved [Fact Q3T7E.ThmEWithSylow3] [Fact
   have hAall := Q3T8.Asc77.S22.hAall_of_dstarComp h hsig
   have hNT : CFSG.ClassicalInvolution.G2D4Models.G2NonToralGenerate 3 :=
     CFSG.ClassicalInvolution.G2D4Models.g2NonToralGenerate_all
-  have hE : Q3T7E.ThmEWithSylow3 := Q3T8.Asc77.thmEWithSylow_of_nonToral hNT
-  refine Q3T8.Asc77.S22.false_of_abelian hE (Q3T8.Asc77.S22.c22_2S) h hb hsig ?_
+  have hE' : Q3T7E.ThmEWithSylow3 := Q3T8.Asc77.thmEWithSylow_of_nonToral hE hNT
+  refine Q3T8.Asc77.S22.false_of_abelian hE' (Q3T8.Asc77.S22.c22_2S h51z h51u) h hb hsig ?_
   intro L L' L₃ x y w hd
   have hLV : L ∈ twinSet Ω K := ⟨hd.stand.mem, z, h.hz, hd.hz⟩
   obtain ⟨L₄, hL₄, e1, e2, e3⟩ := (hb.of_twin h.hz hLV).fourth L L' L₃
   exact Q3T8.Asc77.S22.cent_of_zstar hd (Q3T8.Asc77.S22.layer_zStar hd hL₄ e1 e2 e3 hAall)
 
-theorem hyp22SettingWyl_of_fourthTwin [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (h3 : Q3T8.Asc77.Hyp22FourthTwin) :
+theorem hyp22SettingWyl_of_fourthTwin (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u) (h3 : Q3T8.Asc77.Hyp22FourthTwin) :
     Q3T8.Asc77.T7V.Hyp22SettingWyl :=
   Q3T8.Asc77.T7V.hyp22SettingWyl_of_sigmaNe (Q3T8.Asc77.T7V.hyp22SigmaNe_of_split h3
-      (Q3T8.Asc77.S22.hyp22SigmaNeX4_proved))
+      (Q3T8.Asc77.S22.hyp22SigmaNeX4_proved hE h51z h51u))
 end Final
 end S22
 end Asc77
@@ -514,9 +516,9 @@ section Frame
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem fuseFrame_alpha [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁
-    u₂ u₃) (hK₄ : K₄ ∈ twinSet Ω K)
+theorem fuseFrame_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
+    (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) (hK₄ : K₄ ∈ twinSet Ω K)
     (h41 : K₄ ≠ K) (h42 : K₄ ≠ K') (h43 : K₄ ≠ K₃)
     (hμ : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W) :
     ∃ a a' : G, a ∈ K ∧ a' ∈ K' ∧ orderOf a = 4 ∧ orderOf a' = 4 ∧ a * a' = a' * a ∧
@@ -814,7 +816,7 @@ theorem fuseFrame_alpha [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z
   have hbig : S22.Big Ω K := Q3T8.Asc77.S22.Big.of_four hs hK₄ h41 h42 h43
   have hyα : y ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({g 0 * g 1, z} : Set G)) : Set G) :=
-    Q3T8.Asc77.C22P.mem_normalizer_alpha_of_frame hKdat hbig
+    Q3T8.Asc77.C22P.mem_normalizer_alpha_of_frame h51z h51u hKdat hbig
         (Subgroup.mem_centralizer_singleton_iff.mp hyC) hyz
       (hcomm z hzW t htW) ht.sq (hcomm t htW _ (W.mul_mem (hgW 1) (hgW 2))) hw
   refine ⟨g 0, g 1, by simpa [hρ0K] using (hg 0).1.1, by simpa [hρ1K] using (hg 1).1.1,
@@ -905,11 +907,13 @@ theorem hyp22FourthTwin_of_ab
 end Ab
 section Wire
 
-theorem hyp22SettingWyl_of_ab [Fact Q3T7E.ThmEWithSylow3] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (h : Q3T8.Asc77.S22.Hyp22FourthTwinAb) :
+theorem hyp22SettingWyl_of_ab (hE : Q3T7E.ThmEWithSylow3)
+    (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
+    (h : Q3T8.Asc77.S22.Hyp22FourthTwinAb) :
     Q3T8.Asc77.T7V.Hyp22SettingWyl :=
-  Q3T8.Asc77.S22.hyp22SettingWyl_of_fourthTwin (Q3T8.Asc77.S22.hyp22FourthTwin_of_ab h)
+  Q3T8.Asc77.S22.hyp22SettingWyl_of_fourthTwin hE h51z h51u
+    (Q3T8.Asc77.S22.hyp22FourthTwin_of_ab h)
 end Wire
 end S22
 end Asc77
@@ -981,9 +985,9 @@ section Frame
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {Ω : Set (Subgroup G)} {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
 
-theorem frame_at_alpha [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z] [Fact
-    CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u] (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z
-    u₁ u₂ u₃) (hK₄ : K₄ ∈ twinSet Ω K)
+theorem frame_at_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z)
+    (h51u : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51u)
+    (hs : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) (hK₄ : K₄ ∈ twinSet Ω K)
     (h41 : K₄ ≠ K) (h42 : K₄ ≠ K') (h43 : K₄ ≠ K₃) (hμ : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W) :
     ∃ (R R' : Subgroup G) (b b' y : G), Q3T8.Asc77.C22P.FrameData Ω K₃ K₄ z (u₁ * u₂) R R' b b' y ∧
       y ∈ Subgroup.normalizer
@@ -998,8 +1002,8 @@ theorem frame_at_alpha [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51z]
   have hz₃ : IsUniqueInvolution K₃ z := hs.hzK₃
   have hz₄ : IsUniqueInvolution K₄ z := isUniqueInvolution_of_mem_twinSet hz hK₄
   obtain ⟨a, a', ha, ha', ha4, ha'4, haa', R, R', b, b', y, hR, hR', hRR', hRc, hR'c, hbR, hb'R',
-    hb4, hb'4, hbz, hb'z, hy, hyz, htz, hzt, hyα⟩ := Q3T8.Asc77.C22P.fuseFrame_alpha hs hK₄ h41 h42
-        h43 hμ
+    hb4, hb'4, hbz, hb'z, hy, hyz, htz, hzt, hyα⟩ :=
+      Q3T8.Asc77.C22P.fuseFrame_alpha h51z h51u hs hK₄ h41 h42 h43 hμ
   have haz : a * a = z := sq_eq_involution_of_orderOf_four hz ha ha4
   have ha'z : a' * a' = z := sq_eq_involution_of_orderOf_four hz' ha' ha'4
   have haa2 : (a * a') * (a * a') = 1 := by

@@ -162,7 +162,7 @@ theorem exists_spinMinus6_equiv_unitaryGroup_even [Algebra F K]
       intro A
       refine ⟨Matrix.SpecialLinearGroup.map (ιe.symm : fixedField θ →+* F) A, ?_⟩
       ext i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      simp [Matrix.SpecialLinearGroup.map_apply_coe]
     rw [hΘ, ← MonoidHom.range_comp, hlb, MonoidHom.range_comp, hmap, ← MonoidHom.range_eq_map]
   · apply Subgroup.map_injective (unitaryGroup θ hθ).subtype_injective
     rw [Subgroup.map_map, hΘ]

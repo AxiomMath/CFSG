@@ -84,7 +84,9 @@ theorem mem_MR_or_of_commute
 theorem mul_tR_mem_MR
     {f : R} (hf : f ∈ LocalClass D24 tR) : f * tR ∈ MR := by
   have hc : f * tR ∈ Subgroup.centralizer ({tR} : Set R) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, tR_mul_tR, mul_one, ← mul_assoc,
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show f * tR * tR = tR * (f * tR)
+    rw [mul_assoc, tR_mul_tR, mul_one, ← mul_assoc,
       ← hf.2.2, mul_assoc, tR_mul_tR, mul_one]
   rcases mem_MR_or_of_commute hc with h | h
   · exact h

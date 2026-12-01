@@ -685,7 +685,7 @@ private theorem qTwoRTwoD_commute_threePlaneFourier
   apply Subtype.ext
   apply LinearEquiv.ext
   intro v
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, qTwoRTwoD_apply,
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp, qTwoRTwoD_apply,
     threePlaneFourier_apply, Matrix.mulVec_smul]
 
 private theorem qTwoRTwoD_conj_threePlaneFourier

@@ -231,7 +231,7 @@ theorem six_ten_calABar_of_ne_bot {M V₀ V : Subgroup G} (h : Hyp62 M V₀ V) {
   have hBne : barSub V₀ V h.isElemAbelian B ≠ ⊥ := hB
   have hBleVg : B ≤ conjSubgroup V g := inf_le_left
   have hBBlt : E3.mQuot B B < j := by
-    have h0 : E3.mQuot B B = 0 := by rw [E3.mQuot, Subgroup.relIndex_self]; simp
+    have h0 : E3.mQuot B B = 0 := E3.mQuot_self B
     rw [h0]
     omega
   refine ⟨?_, ?_, ?_, ?_⟩

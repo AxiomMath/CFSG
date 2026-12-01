@@ -155,7 +155,8 @@ theorem centralizer_sq_eq {G : Type*} [Group G] {u : G} (hu : u ^ 3 = 1) :
       rw [sq, ← mul_assoc, h, mul_assoc, h, ← mul_assoc]
     rwa [hu4] at h'
   · intro h
-    rw [sq, ← mul_assoc, h, mul_assoc, h, ← mul_assoc]
+    rw [pow_two]
+    exact h.mul_right h
 
 theorem exists_centralizer_eq
     {c : G22} (hc : c ∈ P0) (hc1 : c ≠ 1) :

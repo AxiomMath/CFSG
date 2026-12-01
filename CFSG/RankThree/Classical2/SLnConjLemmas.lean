@@ -52,9 +52,7 @@ theorem map_conjSLn (σ : K →+* K) (M : GL (Fin n) K) (A : SL(n, K)) :
     Matrix.SpecialLinearGroup.map σ (conjSLn M A) =
       conjSLn (Matrix.GeneralLinearGroup.map σ M) (Matrix.SpecialLinearGroup.map σ A) := by
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSLn, coe_conjSLn,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
-    Matrix.map_mul, Matrix.map_mul, ← Matrix.GeneralLinearGroup.map_inv]
+  simp only [coe_conjSLn, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_mul]
   rfl
 
 theorem conjSLn_diagGLn (d : Fin n → Kˣ) (A : SL(n, K)) :

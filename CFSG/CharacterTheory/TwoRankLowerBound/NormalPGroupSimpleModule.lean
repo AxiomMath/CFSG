@@ -81,7 +81,7 @@ theorem p_group_representation_exists_fixed_vector {field group vector : Type*}
   have hzero := hannihilated _ hmember
   change representation.asAlgebraHom (MonoidAlgebra.single element 1 - 1) value = 0 at hzero
   rw [map_sub, Representation.asAlgebraHom_single, map_one, one_smul,
-    LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hzero
+    LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hzero
   exact hzero
 
 theorem normal_p_subgroup_irreducible_action_trivial {field group vector : Type*}

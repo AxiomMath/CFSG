@@ -38,7 +38,7 @@ theorem qtwoDB41_restrictEquiv_mem_orthogonalGroup [FiniteDimensional (ZMod 2) V
     rfl
   map_mul' g h := by
     ext w
-    rw [restrictEquiv_apply, LinearEquiv.mul_apply, restrictEquiv_apply, restrictEquiv_apply]
+    rw [restrictEquiv_apply, mul_apply_eq_comp, restrictEquiv_apply, restrictEquiv_apply]
     rfl
 
 theorem qtwoDB41_restrictHom_apply [FiniteDimensional (ZMod 2) V]

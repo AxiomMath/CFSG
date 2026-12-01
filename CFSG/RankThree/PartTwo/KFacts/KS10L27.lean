@@ -133,7 +133,7 @@ theorem coe_conj_upper_sl2QI :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [sl2QI, sl2QJ, sl2UpperUnipotent, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination h3
+  linear_combination h3
 
 theorem coe_conj_upper_sl2QJ :
     ((sl2UpperUnipotent (1 : K) * sl2QJ K * (sl2UpperUnipotent (1 : K))⁻¹ : SL(2, K)) :

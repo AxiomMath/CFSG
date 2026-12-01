@@ -24,10 +24,10 @@ theorem mul_map_eq_of_map (h4 : (4 : F) ≠ 0) (B : GL (Fin 4) F) (σ : F ≃+* 
       (SpecialLinearGroup.map σ.toRingHom v) : SpecialLinearGroup (Fin 4) F) :
         Matrix (Fin 4) (Fin 4) F).trace = 4 := by
     rw [coe_slConjugation, Matrix.trace_mul_cycle, hBB, Matrix.one_mul,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      Matrix.SpecialLinearGroup.map_apply_coe]
     exact hσv
   have e := coe_eq_of_proj_eq_of_trace h4 h htr hu
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] at e
+  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe] at e
   calc (B : Matrix (Fin 4) (Fin 4) F) * (v : Matrix (Fin 4) (Fin 4) F).map σ =
       (B : Matrix (Fin 4) (Fin 4) F) * (v : Matrix (Fin 4) (Fin 4) F).map σ.toRingHom *
         ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * B := by
@@ -98,7 +98,7 @@ theorem apply_of_mem_CA_dual (h4 : (4 : F) ≠ 0) {l : F} (hl : l ≠ 0) (hl1 : 
   rw [MulAut.mul_apply, MulAut.mul_apply, dualAut_proj, fieldAut_proj, conjAut_proj, ← map_inv]
   congr 1
   apply Subtype.ext
-  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe,
     Matrix.SpecialLinearGroup.coe_transpose]
   set V : Matrix (Fin 4) (Fin 4) F := ((U⁻¹ : SpecialLinearGroup (Fin 4) F) :
     Matrix (Fin 4) (Fin 4) F) with hV

@@ -170,9 +170,16 @@ private theorem sl6b_card_quotCenter_of_iso_sl {G : Type} [Group G] {K : Type} [
     Nat.card (G ⧸ Subgroup.center G) = Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL a K)) :=
   Nat.card_congr (sl6b_quotCenter_equiv_projSL e).toEquiv
 
+private theorem sl6b_subsingleton_quotient {G : Type*} [Group G] [Subsingleton G]
+    (N : Subgroup G) : Subsingleton (G ⧸ N) := by
+  change Subsingleton (Quotient (QuotientGroup.leftRel N))
+  infer_instance
+
 private theorem sl6b_card_projSL_zero :
-    Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F2)) = 1 :=
-  Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
+    Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F2)) = 1 := by
+  have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F2)) :=
+    sl6b_subsingleton_quotient (G := CFSG.Open.StatedSL 0 F2) _
+  exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
 
 private theorem sl6b_card_psl_two_eq {a : ℕ} (ha : a ≤ 6)
     (h : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL a F2)) = 20160) : a = 4 := by
@@ -199,8 +206,10 @@ private theorem sl6b_card_psl_four_eq {b : ℕ} (hb : b ≤ 3)
     (h : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL b (GaloisField 2 2))) = 20160) :
     b = 3 := by
   interval_cases b
-  · have h1 : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 (GaloisField 2 2))) = 1 :=
-      Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
+  · have h1 : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 (GaloisField 2 2))) = 1 := by
+      have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 (GaloisField 2 2))) :=
+        sl6b_subsingleton_quotient (G := CFSG.Open.StatedSL 0 (GaloisField 2 2)) _
+      exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
     rw [h1] at h; norm_num at h
   · rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL
         (K := GaloisField 2 2) (n := 1) (by norm_num),

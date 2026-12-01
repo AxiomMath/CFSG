@@ -17,7 +17,7 @@ theorem coord_eq_zero_of_row {n : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod 2))
     (hrow : ∀ m, A r m = (1 : Matrix (Fin n) (Fin n) (ZMod 2)) r m + if m = k then 1 else 0) :
     x k = 0 := by
   have h := congrFun hx r
-  simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, one_apply, ite_mul,
+  simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, Matrix.one_apply, ite_mul,
     one_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   exact add_eq_left.mp h
 
@@ -213,7 +213,7 @@ theorem w0E_inv_coe
 
 theorem antiM_mul (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) (i j : Fin 5) :
     (antiM * M) i j = M (Fin.rev i) j := by
-  rw [mul_apply, Finset.sum_eq_single (Fin.rev i)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev i)]
   · simp [antiM]
   · intro k _ hk
     simp [antiM, hk]
@@ -222,7 +222,7 @@ theorem antiM_mul (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) (i j : Fin 5) :
 
 theorem mul_antiM (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) (i j : Fin 5) :
     (M * antiM) i j = M i (Fin.rev j) := by
-  rw [mul_apply, Finset.sum_eq_single (Fin.rev j)]
+  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev j)]
   · simp [antiM]
   · intro k _ hk
     have : j ≠ Fin.rev k := fun h => hk (by rw [h, Fin.rev_rev])

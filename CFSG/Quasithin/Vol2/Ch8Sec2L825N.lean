@@ -59,8 +59,8 @@ theorem code_values_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     rw [hb] at hrkA
     have : rk ↥(⊥ : Subgroup (MulAut (IntMod (fsuV T I) hV))) = 0 := by
       unfold rk
-      rw [Subgroup.card_bot]
-      exact padicValNat_one_right 2
+      rw [Subgroup.card_bot, Nat.padicValNat_def]
+      exact multiplicity_one_right
     omega
   have hlt := card_lt_of_not_ff_82 hyp hV hNM (autI_mono hV le_top) hA1 hAel2
   rw [card_eq_two_pow_rk hAel2, card_eq_two_pow_of_isPGroup (isPGroup_intMod_82 hV _),

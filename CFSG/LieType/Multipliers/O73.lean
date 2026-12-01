@@ -183,12 +183,13 @@ private theorem evalWord_const {G : Type*} [Group G] (a : G) (w : List ℕ) :
   | cons c w ih => rw [evalWord_cons, ih, List.length_cons, pow_succ']
 
 private theorem commutator_cover : commutator TripleCover = ⊤ := by
-  set a : ℕ → Abelianization TripleCover := fun c => Abelianization.of (eGen c) with ha
+  set a : ℕ → Group.Abelianization TripleCover :=
+    fun c => Group.Abelianization.of (eGen c) with ha
   have hsq : ∀ c, a c * a c = 1 := fun c => by
     simp only [ha, ← map_mul, eGen_mul_self, map_one]
   have hinv : ∀ c, (a c)⁻¹ = a c := fun c => inv_eq_of_mul_eq_one_left (hsq c)
   have hval : ∀ w ∈ eWords, evalWord a w = 1 := fun w hw => by
-    rw [ha, ← map_evalWord' Abelianization.of eGen w, evalWord_eGen_of_mem hw, map_one]
+    rw [ha, ← map_evalWord' Group.Abelianization.of eGen w, evalWord_eGen_of_mem hw, map_one]
   have hedge : ∀ e ∈ [(0, 1), (0, 4), (0, 6), (1, 2), (2, 3), (4, 5), (6, 7)],
       [e.1, e.2, e.1, e.2, e.1, e.2] ∈ eWords := by decide +kernel
   have hadj : ∀ e ∈ [(0, 1), (0, 4), (0, 6), (1, 2), (2, 3), (4, 5), (6, 7)],
@@ -223,13 +224,13 @@ private theorem commutator_cover : commutator TripleCover = ⊤ := by
     rw [hlen, show 63 = 2 * 31 + 1 by norm_num, pow_succ, pow_mul, pow_two, hsq, one_pow,
       one_mul] at hf1
     exact hf1
-  rw [eq_top_iff, ← closure_eGen, Subgroup.closure_le, ← Abelianization.ker_of]
+  rw [eq_top_iff, ← closure_eGen, Subgroup.closure_le, ← Group.Abelianization.ker_of]
   rintro _ ⟨c, hc, rfl⟩
   exact (hall c hc).trans h0
 
 private theorem map_eq_one_of_comm {A : Type*} [CommGroup A] (f : TripleCover →* A)
     (x : TripleCover) : f x = 1 :=
-  Abelianization.commutator_subset_ker f (commutator_cover ▸ Subgroup.mem_top x)
+  Group.Abelianization.commutator_le_ker f (commutator_cover ▸ Subgroup.mem_top x)
 
 private theorem card_y322'
     : Nat.card (YGroup 3 2 2) = 9170703360 := card_y322

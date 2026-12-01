@@ -20,13 +20,13 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
   carrier := {g | ∀ u ∈ U, (g : Module.End K V) u = u}
   mul_mem' {a b} ha hb u hu := by
     change ((a * b : (Module.End K V)ˣ) : Module.End K V) u = u
-    rw [Units.val_mul, Module.End.mul_apply, hb u hu, ha u hu]
+    rw [Units.val_mul, mul_apply_eq_comp, hb u hu, ha u hu]
   one_mem' u _ := rfl
   inv_mem' {a} ha u hu := by
     change ((a⁻¹ : (Module.End K V)ˣ) : Module.End K V) u = u
     conv_lhs => rw [← ha u hu]
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
 
 theorem mem_fixG {U : Submodule K V} {g : (Module.End K V)ˣ} :
     g ∈ fixG U ↔ ∀ u ∈ U, (g : Module.End K V) u = u :=
@@ -53,12 +53,12 @@ theorem sum_apply_eq_zero {x : Module.End K V} (hx3 : x ^ 3 = 1) {U : Submodule 
   have hmem : (1 + x + x ^ 2 : Module.End K V) w ∈ U := by
     have h1 := hxU w hw
     have h2 := hxU _ h1
-    simp only [LinearMap.add_apply, Module.End.one_apply, sq, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, sq, mul_apply_eq_comp]
     exact U.add_mem (U.add_mem hw h1) h2
   apply hfp _ hmem
   have h3 : x * (1 + x + x ^ 2) = (1 + x + x ^ 2) + (x ^ 3 - 1) := by noncomm_ring
   rw [hx3, sub_self, add_zero] at h3
-  rw [← Module.End.mul_apply, h3]
+  rw [← mul_apply_eq_comp, h3]
 
 theorem finite_units_end [Finite K] [FiniteDimensional K V] : Finite (Module.End K V)ˣ := by
   have : Finite V := Module.finite_of_finite K
@@ -72,8 +72,8 @@ theorem val_pow_apply (x : (Module.End K V)ˣ) (k : ℕ) (v : V) :
 
 theorem val_inv_apply_apply (x : (Module.End K V)ˣ) (v : V) :
     ((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) ((x : Module.End K V) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem triple_eq {R : Type*} [Ring R] {x y : R} (hc : x * y = y * x) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) : (y - 1) * (y - x) * (y - x ^ 2) = (1 + x + x ^ 2) * (x * y - y ^ 2) := by
@@ -102,7 +102,7 @@ theorem exists_fixed_of_commute {x y : Module.End K V} (hc : x * y = y * x) (hx3
     | zero => intro u hu; simpa using hu
     | succ k ih =>
       intro u hu
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hxU u hu)
   have hsub : ∀ k : ℕ, k < 3 → ∀ u ∈ U, u ≠ 0 →
       (y - x ^ k) u ∈ U ∧ (y - x ^ k) u ≠ 0 := by
@@ -117,10 +117,10 @@ theorem exists_fixed_of_commute {x y : Module.End K V} (hc : x * y = y * x) (hx3
   obtain ⟨hv2, hv20⟩ := hsub 1 (by norm_num) _ hv1 hv10
   obtain ⟨-, hv30⟩ := hsub 0 (by norm_num) _ hv2 hv20
   apply hv30
-  rw [pow_one, pow_zero, ← Module.End.mul_apply, ← Module.End.mul_apply,
-    triple_eq hc hx3 hy3, Module.End.mul_apply]
+  rw [pow_one, pow_zero, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
+    triple_eq hc hx3 hy3, mul_apply_eq_comp]
   apply sum_apply_eq_zero hx3 hxU hfp
-  rw [LinearMap.sub_apply, Module.End.mul_apply, sq, Module.End.mul_apply]
+  rw [LinearMap.sub_apply, mul_apply_eq_comp, sq, mul_apply_eq_comp]
   exact U.sub_mem (hxU _ (hyU u hu)) (hyU _ (hyU u hu))
 
 theorem two_pow_odd_mod (k : ℕ) : 2 ^ (2 * k + 1) % 3 = 2 := by
@@ -152,7 +152,7 @@ theorem even_finrank_of_fpf [Finite K] (hK : Nat.card K = 2) [FiniteDimensional 
     rw [pow_one, hf3]
     apply Subtype.ext
     change (x ^ 3) u = u
-    rw [hx3, Module.End.one_apply]
+    rw [hx3, one_apply_eq_self]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) hf
   have hfix : Fintype.card (Function.fixedPoints f) = 1 := by
@@ -182,7 +182,7 @@ variable {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module 
 theorem two_eq_zero_end : (2 : Module.End K V) = 0 := by
   ext v
   rw [LinearMap.zero_apply, show (2 : Module.End K V) = 1 + 1 by norm_num, LinearMap.add_apply,
-    Module.End.one_apply, ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
+    one_apply_eq_self, ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem decomp_end (z : Module.End K V) : (z ^ 2 + z + 1) + z * (z - 1) = 1 := by
   have h : (z ^ 2 + z + 1) + z * (z - 1) = 2 * z ^ 2 + 1 := by noncomm_ring
@@ -192,18 +192,18 @@ theorem le_sup_ker_map {z : Module.End K V} (hz3 : z ^ 3 = 1) {U : Submodule K V
     (hzU : ∀ u ∈ U, z u ∈ U) : U ≤ (U ⊓ LinearMap.ker (z - 1)) ⊔ U.map (z - 1) := by
   intro u hu
   have e : (z ^ 2 + z + 1 : Module.End K V) u + (z * (z - 1)) u = u := by
-    rw [← LinearMap.add_apply, decomp_end, Module.End.one_apply]
+    rw [← LinearMap.add_apply, decomp_end, one_apply_eq_self]
   rw [← e]
   refine Submodule.add_mem_sup ⟨?_, ?_⟩ ?_
   · have h1 := hzU u hu
     have h2 := hzU _ h1
-    simp only [LinearMap.add_apply, Module.End.one_apply, sq, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, sq, mul_apply_eq_comp]
     exact U.add_mem (U.add_mem h2 h1) hu
-  · rw [SetLike.mem_coe, LinearMap.mem_ker, ← Module.End.mul_apply]
+  · rw [SetLike.mem_coe, LinearMap.mem_ker, ← mul_apply_eq_comp]
     have h3 : (z - 1) * (z ^ 2 + z + 1) = z ^ 3 - 1 := by noncomm_ring
     rw [h3, hz3, sub_self, LinearMap.zero_apply]
   · refine ⟨z u, hzU u hu, ?_⟩
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     congr 1
     noncomm_ring
 
@@ -212,13 +212,13 @@ theorem inf_ker_map_eq_bot {z : Module.End K V} (hz3 : z ^ 3 = 1) (U : Submodule
   rw [eq_bot_iff]
   rintro w ⟨⟨-, hw⟩, ⟨v, -, rfl⟩⟩
   rw [Submodule.mem_bot]
-  rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+  rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
     sub_eq_zero] at hw
   have h1 : (z ^ 2 + z + 1 : Module.End K V) ((z - 1) v) = (z - 1) v := by
-    simp only [LinearMap.add_apply, Module.End.one_apply, sq, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, sq, mul_apply_eq_comp]
     rw [hw, hw, add_assoc, ← two_smul K, CharTwo.two_eq_zero, zero_smul, add_zero]
   have h2 : (z ^ 2 + z + 1 : Module.End K V) ((z - 1) v) = 0 := by
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     have h3 : (z ^ 2 + z + 1) * (z - 1) = z ^ 3 - 1 := by noncomm_ring
     rw [h3, hz3, sub_self, LinearMap.zero_apply]
   rw [← h1, h2]
@@ -258,17 +258,17 @@ theorem card_sq_le (n : ℕ) : ∀ (U : Submodule K V), finrank K U = n →
       rw [SetLike.mem_coe, LinearMap.mem_ker] at hku ⊢
       have hc' : (z' - 1) * (x : Module.End K V) = (x : Module.End K V) * (z' - 1) := by
         rw [sub_mul, mul_sub, one_mul, mul_one, hcommE x hx z hzX]
-      rw [← Module.End.mul_apply, hc', Module.End.mul_apply, hku, map_zero]
+      rw [← mul_apply_eq_comp, hc', mul_apply_eq_comp, hku, map_zero]
     have hinv₂ : ∀ x ∈ X, ∀ u ∈ U₂, (x : Module.End K V) u ∈ U₂ := by
       rintro x hx _ ⟨u, hu, rfl⟩
       refine ⟨(x : Module.End K V) u, hinv x hx u hu, ?_⟩
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, mul_sub, sub_mul, mul_one, one_mul,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_sub, sub_mul, mul_one, one_mul,
         hcommE x hx z hzX]
     have hle := le_sup_ker_map hz3 (hinv z hzX)
     have hbot := inf_ker_map_eq_bot hz3 U
     have hU₂U : U₂ ≤ U := by
       rintro _ ⟨u, hu, rfl⟩
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       exact U.sub_mem (hinv z hzX u hu) hu
     have hsup : U₁ ⊔ U₂ = U := le_antisymm (sup_le inf_le_left hU₂U) hle
     have hdim := Submodule.finrank_sup_add_finrank_inf_eq U₁ U₂
@@ -276,13 +276,13 @@ theorem card_sq_le (n : ℕ) : ∀ (U : Submodule K V), finrank K U = n →
     have hn₁ : 0 < finrank K U₁ := by
       rw [Module.finrank_pos_iff_exists_ne_zero]
       refine ⟨⟨u₀, hu₀, ?_⟩, fun h => hu₀0 (congrArg Subtype.val h)⟩
-      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hzu₀,
+      rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hzu₀,
         sub_self]
     have hn₂ : 0 < finrank K U₂ := by
       rw [Module.finrank_pos_iff_exists_ne_zero]
       refine ⟨⟨(z' - 1) u₁, u₁, hu₁, rfl⟩, fun h => hzu₁ ?_⟩
       have h1 : (z' - 1) u₁ = 0 := congrArg Subtype.val h
-      rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+      rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     have h1 := ih (finrank K U₁) (by omega) U₁ rfl X hcomm hexp hinv₁
     set X' := X ⊓ fixG U₁ with hX'
     have h2 := ih (finrank K U₂) (by omega) U₂ rfl X'
@@ -334,7 +334,7 @@ theorem card_sq_le (n : ℕ) : ∀ (U : Submodule K V), finrank K U = n →
         refine ⟨k, hk, X.mul_mem (X.inv_mem (X.pow_mem hxX k)) hy, ?_⟩
         have hzX : (x ^ k)⁻¹ * y ∈ X := X.mul_mem (X.inv_mem (X.pow_mem hxX k)) hy
         have hzu : (((x ^ k)⁻¹ * y : (Module.End K V)ˣ) : Module.End K V) u = u := by
-          rw [Units.val_mul, Module.End.mul_apply, hyu, ← val_pow_apply, val_inv_apply_apply]
+          rw [Units.val_mul, mul_apply_eq_comp, hyu, ← val_pow_apply, val_inv_apply_apply]
         intro w hw
         by_contra hzw
         exact hsplit _ hzX ⟨w, hw, hzw⟩ u hu hu0 hzu
@@ -388,7 +388,7 @@ theorem exists_end_node (X : Subgroup (Module.End K V)ˣ)
   set W := LinearMap.ker (g' - 1) with hWdef
   have hg3 : g' ^ 3 = 1 := hval3 g hgX
   have hmemW : ∀ w, w ∈ W ↔ g' w = w := fun w => by
-    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hUW : U ⊓ W = ⊥ := by
     have h := inf_ker_map_eq_bot hg3 ⊤
     rwa [top_inf_eq, Submodule.map_top, inf_comm] at h
@@ -402,12 +402,12 @@ theorem exists_end_node (X : Subgroup (Module.End K V)ˣ)
     rw [mul_sub, sub_mul, mul_one, one_mul, hcommE x hx g hgX]
   have hinvU : ∀ x ∈ X, ∀ u ∈ U, (x : Module.End K V) u ∈ U := by
     rintro x hx _ ⟨v, rfl⟩
-    exact ⟨(x : Module.End K V) v, by rw [← Module.End.mul_apply, ← Module.End.mul_apply,
+    exact ⟨(x : Module.End K V) v, by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp,
       hcomm1 x hx]⟩
   have hinvW : ∀ x ∈ X, ∀ w ∈ W, (x : Module.End K V) w ∈ W := by
     intro x hx w hw
     rw [hWdef, LinearMap.mem_ker] at hw ⊢
-    rw [← Module.End.mul_apply, ← hcomm1 x hx, Module.End.mul_apply, hw, map_zero]
+    rw [← mul_apply_eq_comp, ← hcomm1 x hx, mul_apply_eq_comp, hw, map_zero]
   have hfp : ∀ u ∈ U, g' u = u → u = 0 := fun u hu h => by
     have : u ∈ U ⊓ W := ⟨hu, (hmemW u).mpr h⟩
     rwa [hUW, Submodule.mem_bot] at this
@@ -419,7 +419,7 @@ theorem exists_end_node (X : Subgroup (Module.End K V)ˣ)
     apply LinearMap.ext
     intro v
     have hv : (g' - 1) v ∈ U := LinearMap.mem_range_self _ v
-    rw [hU0, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hU0, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   have hm0 : m ≠ 0 := by
     rw [← hgm]
@@ -474,13 +474,13 @@ theorem exists_end_node (X : Subgroup (Module.End K V)ˣ)
       rw [hy]
       exact Subgroup.pow_mem _ (Subgroup.mem_zpowers g) k
     have hzu : (z : Module.End K V) u = u := by
-      rw [hz, Units.val_mul, Module.End.mul_apply, hyu, ← val_pow_apply, val_inv_apply_apply]
+      rw [hz, Units.val_mul, mul_apply_eq_comp, hyu, ← val_pow_apply, val_inv_apply_apply]
     have hker : W ⊔ Submodule.span K {u} ≤ LinearMap.ker ((z : Module.End K V) - 1) := by
       refine sup_le ?_ ?_
       · intro w hw
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hzZ.2 w hw, sub_self]
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hzZ.2 w hw, sub_self]
       · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe, LinearMap.mem_ker,
-          LinearMap.sub_apply, Module.End.one_apply, hzu, sub_self]
+          LinearMap.sub_apply, one_apply_eq_self, hzu, sub_self]
     have hWu : W ⊓ Submodule.span K {u} = ⊥ := by
       rw [eq_bot_iff]
       rintro v ⟨hvW, hvu⟩

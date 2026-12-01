@@ -262,7 +262,7 @@ theorem Std139.alpha_row_SL (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n
       simp only [φ, MulEquiv.trans_apply]
       rw [hπγ]
       simp only [ρSL, MulEquiv.ofBijective_apply,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+        Matrix.SpecialLinearGroup.map_apply_coe]
       rw [hM]
       rfl
     have hcoe : M = (g : Matrix (Fin k) (Fin k) E) := by

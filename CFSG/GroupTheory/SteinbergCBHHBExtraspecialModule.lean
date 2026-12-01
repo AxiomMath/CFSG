@@ -24,14 +24,14 @@ section Restrict
         refine LinearMap.ext fun w => Subtype.ext ?_
         change ((ρ g : (Module.End K U)ˣ) : Module.End K U)
           (((ρ g⁻¹ : (Module.End K U)ˣ) : Module.End K U) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one,
-          Units.val_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one,
+          Units.val_one, one_apply_eq_self]
       inv_val := by
         refine LinearMap.ext fun w => Subtype.ext ?_
         change ((ρ g⁻¹ : (Module.End K U)ˣ) : Module.End K U)
           (((ρ g : (Module.End K U)ˣ) : Module.End K U) w) = w
-        rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
-          Units.val_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
+          Units.val_one, one_apply_eq_self] }
   map_one' := by
     ext w
     simp
@@ -106,7 +106,7 @@ theorem restrictRep_injective [Finite G] {q : ℕ} [Fact q.Prime] (hGq : IsPGrou
     have := congrArg (fun A : (Module.End K W)ˣ => (((A : Module.End K W) ⟨w, hwW⟩ : W) : U))
       (MonoidHom.mem_ker.1 hcker)
     simpa [restrictRep_apply] using this
-  rw [hμ, LinearMap.smul_apply, Module.End.one_apply] at h1
+  rw [hμ, LinearMap.smul_apply, one_apply_eq_self] at h1
   have hμ1 : μ = 1 := by
     have h2 : (μ - 1) • w = 0 := by rw [sub_smul, one_smul, h1, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hw0)
@@ -203,7 +203,7 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
       Module.End K W) w)) (hφ (θ.symm g))
     have h3 := congrArg (fun F : Module.End K U => F (φ (((A⁻¹ : (Module.End K W)ˣ) :
       Module.End K W) w))) (hyinv g)
-    simp only [Module.End.mul_apply, LinearMap.comp_apply] at h1 h2 h3 ⊢
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply] at h1 h2 h3 ⊢
     rw [h1, h2, h3]
   let τ : Module.End K M :=
     { toFun := fun φ => ⟨(y : Module.End K U) ∘ₗ φ.1 ∘ₗ
@@ -225,14 +225,14 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
       simp
     | succ n ih =>
       intro φ
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       change (y : Module.End K U) ∘ₗ ((τ ^ n) φ : W →ₗ[K] U) ∘ₗ
         ((A⁻¹ : (Module.End K W)ˣ) : Module.End K W) = _
       rw [ih]
       refine LinearMap.ext fun w => ?_
       simp only [LinearMap.comp_apply]
       rw [pow_succ' y n, pow_succ' A n, mul_inv_rev, Units.val_mul, Units.val_mul,
-        Module.End.mul_apply, Module.End.mul_apply]
+        mul_apply_eq_comp, mul_apply_eq_comp]
   have hτP : τ ^ P = 1 := by
     refine LinearMap.ext fun φ => Subtype.ext ?_
     rw [hτpow, hyP, hAP, inv_one, Units.val_one, Units.val_one, Module.End.one_eq_id,
@@ -258,7 +258,7 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
       exact sub_self (1 : Module.End K M)
     have hinjP : Function.Injective (((τ - 1 : Module.End K M) ^ P : Module.End K M) :
         M → M) := by
-      rw [Module.End.coe_pow]
+      rw [FunLike.coe_pow_eq_iterate]
       exact hinj.iterate P
     obtain ⟨φ, hφ⟩ := exists_ne (0 : M)
     exact hφ (hinjP (by rw [hzero, LinearMap.zero_apply, map_zero]))
@@ -269,7 +269,7 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
   have hφy : ∀ w, (y : Module.End K U) (φ w) = φ ((A : Module.End K W) w) := fun w => by
     have h1 := congrArg (fun ψ : M => (ψ : W →ₗ[K] U) ((A : Module.End K W) w)) hφ₀
     simp only [τ, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.comp_apply] at h1
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] at h1
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] at h1
     exact h1
   have hφinj : Function.Injective φ := by
     have hker : ∀ g, ∀ w ∈ LinearMap.ker φ,
@@ -296,7 +296,7 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
     | zero => intro u hu; simpa using hu
     | succ n ih =>
       intro u hu
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp]
       exact hW'y _ (ih u hu)
   have hW'yinv : ∀ u ∈ W', ((y⁻¹ : (Module.End K U)ˣ) : Module.End K U) u ∈ W' := by
     intro u hu
@@ -341,11 +341,11 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
       val_inv := by
         refine LinearMap.ext fun w => Subtype.ext ?_
         change (y : Module.End K U) (((y⁻¹ : (Module.End K U)ˣ) : Module.End K U) w) = w
-        rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
       inv_val := by
         refine LinearMap.ext fun w => Subtype.ext ?_
         change ((y⁻¹ : (Module.End K U)ˣ) : Module.End K U) ((y : Module.End K U) w) = w
-        rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] }
   have hy'apply : ∀ (n : ℕ) (w : W'), ((((y' : Module.End K W') - 1) ^ n) w : U) =
       (((y : Module.End K U) - 1) ^ n) w := by
     intro n
@@ -353,14 +353,14 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp, ← ih]
       rfl
   have hy'θ : ∀ g, y' * ρ' g * y'⁻¹ = ρ' (θ g) := fun g => by
     apply Units.ext
     refine LinearMap.ext fun w => Subtype.ext ?_
     have h1 := congrArg (fun F : Module.End K U => F w) (congrArg Units.val (hyθ g))
-    simp only [Units.val_mul, Module.End.mul_apply] at h1
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+    simp only [Units.val_mul, mul_apply_eq_comp] at h1
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     exact h1
   have hy'P : y' ^ P = 1 := by
     apply Units.ext
@@ -372,8 +372,8 @@ theorem extraspecial_core {p q m : ℕ} [hp : Fact p.Prime] [CharP K p] [hq : Fa
       | zero => intro w; rfl
       | succ n ih =>
         intro w
-        rw [pow_succ', Units.val_mul, Module.End.mul_apply, pow_succ', Units.val_mul,
-          Module.End.mul_apply, ← ih]
+        rw [pow_succ', Units.val_mul, mul_apply_eq_comp, pow_succ', Units.val_mul,
+          mul_apply_eq_comp, ← ih]
         rfl
     rw [hpow, hyP]
     rfl

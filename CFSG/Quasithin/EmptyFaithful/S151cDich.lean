@@ -60,7 +60,7 @@ theorem zpowers_mem_kRle_three (hV : ∀ v : V, v ^ 2 = 1) {c : MulAut V} {r : �
     exact hc1 h
   have hcard : rk (Subgroup.zpowers c) = 1 := by
     unfold rk
-    rw [Nat.card_zpowers, hord]
+    rw [Nat.card_zpowers, hord, Nat.padicValNat_def]
     simp
   have hq := isQuadratic_zpowers hV hc2
   have hser : commSeries (Subgroup.zpowers c) 3 = ⊥ := by

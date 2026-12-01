@@ -141,6 +141,7 @@ theorem noCfgSEps_psl2_char_three {F : Type} [Field F] [Finite F] [CharP F 3]
       apply φ.injective
       simpa only [Subgroup.coe_mul, map_mul] using h
     have : IsMulCommutative K := ⟨⟨hcomm⟩⟩
+    have hsub : Subsingleton K := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact hX (by rw [Nat.card_unique]; exact one_dvd _)
   ·
     set β := MulAut.congr φ σ with hβ

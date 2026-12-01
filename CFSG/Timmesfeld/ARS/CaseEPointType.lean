@@ -74,7 +74,7 @@ theorem exists_eps_weylAction_last (hn : 1 ≤ n) :
     | zero =>
       intro _
       refine ⟨1, ?_⟩
-      rw [map_one, Module.End.one_apply, P.last _ (by simp only; omega)]
+      rw [map_one, one_apply_eq_self, P.last _ (by simp only; omega)]
       rfl
     | succ j ih =>
       intro hj

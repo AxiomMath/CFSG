@@ -304,7 +304,7 @@ theorem centralizer_zP :
     Subgroup.centralizer {zP} = (Subgroup.centralizer {onz}).subgroupOf Pv := by
   ext x
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
   rfl
 
 theorem stabilizer_x0 :

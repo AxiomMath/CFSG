@@ -188,7 +188,7 @@ theorem t200_i_mem_CSc₁ (hm : 1 ≤ m)
     ∃ (v : Torus (StrothTypeIndex.t200 m).k) (l k : Bool),
       y = dD.ofTorus v * dD.d8 false false l * bpow e k := by
   obtain ⟨hyS, hyC⟩ := Subgroup.mem_inf.mp hy
-  have hyc := Subgroup.mem_centralizer_singleton_iff.mp hyC
+  have hyc := (Subgroup.mem_centralizer_singleton_iff.mp hyC).eq
   obtain ⟨v, i, j, l, k, rfl⟩ := hE.mem_sup_zpowers_iff.mp hyS
   have hc₁ : hE.φe (om200 m ![1, 0, 0]) = om200 m ![1, 0, 0] := by
     rw [om200_apply, t200_i_φe dD hE hφe]

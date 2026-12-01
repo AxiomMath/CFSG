@@ -178,10 +178,10 @@ theorem blockSpecialLinear_mul (i : Fin fr.r)
   rw [blockSpecialLinear_apply fr i (B₁ * B₂) v]
   have hvv : (blockSpecialLinear fr i B₁ * blockSpecialLinear fr i B₂) v =
       blockSpecialLinear fr i B₁ (blockSpecialLinear fr i B₂ v) := by
-    simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
   rw [hvv, blockSpecialLinear_apply fr i B₁ (blockSpecialLinear fr i B₂ v),
     blockSpecialLinear_apply fr i B₂ v, Function.update_self, Function.update_idem]
-  simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+  simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
 
 theorem exists_phi_eq (i : Fin fr.r) (x : Fin (fr.m i) → fr.E i) :
     ∃ v : V, fr.Φ v i = x := by
@@ -219,9 +219,9 @@ end SemiFrame
     rintro g₁ g₂ ⟨B₁, hB₁⟩ ⟨B₂, hB₂⟩
     refine ⟨B₁ * B₂, fun v => ?_⟩
     have hvv : (g₁ * g₂) v = g₁ (g₂ v) := by
-      simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
     rw [hvv, hB₁ (g₂ v), hB₂ v, Function.update_self, Function.update_idem]
-    simp only [SpecialLinearGroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [SpecialLinearGroup.coe_mul, mul_apply_eq_comp]
   one_mem' := by
     refine ⟨1, fun v => ?_⟩
     simp

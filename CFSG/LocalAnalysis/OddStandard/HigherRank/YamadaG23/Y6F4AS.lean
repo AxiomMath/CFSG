@@ -80,8 +80,8 @@ theorem y6f4a_tight [Group.IsPerfect ↥A] (hτ : orderOf τ = 2) (hτA : τ ∈
     rw [Subgroup.mem_centralizer_singleton_iff]
     rw [← hconj_y']
     have hwa : a * w = w * a := Subgroup.mem_centralizer_iff.mp hwZ a ha
-    exact (by simpa only [map_mul, MulEquiv.coe_toMonoidHom] using
-      congrArg (MulAut.conj y') hwa)
+    exact (commute_iff_eq _ _).mpr
+      (by simpa only [map_mul, MulEquiv.coe_toMonoidHom] using congrArg (MulAut.conj y') hwa)
   have hA'leA : A.map (MulAut.conj y').toMonoidHom ≤ A :=
     hperf _ hA'le (Group.IsPerfect.map (H := A) (f := (MulAut.conj y').toMonoidHom))
   have hcard : Nat.card ↥(A.map (MulAut.conj y').toMonoidHom) = Nat.card ↥A :=

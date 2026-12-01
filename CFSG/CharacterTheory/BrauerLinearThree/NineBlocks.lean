@@ -413,8 +413,9 @@ theorem not_dvd_finrank_of_defect_fourV [Fintype G] (hq : Nat.card F % 4 = 3) (p
       exact ⟨Nat.card F * k' ^ 2 * k, by ring⟩
     exact (Nat.Coprime.dvd_mul_right (Nat.Coprime.pow_left 4
       (Nat.coprime_two_left.mpr hZodd))).mp h16'
-  have hv : 4 ≤ padicValNat 2 (Nat.card (cT J)) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h16
+  have hv : 4 ≤ padicValNat 2 (Nat.card (cT J)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h16
   have h4 : 4 ∣ Module.finrank ℂ (basisC.representation θ).vector :=
     (pow_dvd_pow 2 (show 2 ≤ padicValNat 2 (Nat.card (cT J)) - 2 by omega)).trans hθdvd
   exact not_dvd_of_four_dvd_of_mem_blocksIrr hZ hZodd h2 (cTHom φ) (cTHom_surjective φ)

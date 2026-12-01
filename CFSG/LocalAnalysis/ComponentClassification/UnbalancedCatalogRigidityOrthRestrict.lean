@@ -96,7 +96,7 @@ theorem eq_one_or_eq_symmetryGL_of_restrict_eq_one {g : symmetryCentralizer Q v}
     intro x hx
     have h1 := congrArg (fun φ : LinearMap.GeneralLinearGroup K (vQuot Q v) =>
       (φ : vQuot Q v →ₗ[K] vQuot Q v) (Submodule.Quotient.mk ⟨x, hx⟩)) hg
-    simp only [symmetryRestrict_mk, Units.val_one, Module.End.one_apply] at h1
+    simp only [symmetryRestrict_mk, Units.val_one, one_apply_eq_self] at h1
     rw [Submodule.Quotient.eq] at h1
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h1
     have hc' : ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ x = x + c • v := by
@@ -194,7 +194,7 @@ theorem reflect_mul_reflect_eq_eichler {V : Type*} [AddCommGroup V] [Module K V]
     linear_combination h22
   have huw : polar Q (z + v) z = 0 := by rw [polar_add_left, hzz, polar_comm, hzv, add_zero]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, reflect_apply (by rw [hz]; exact one_ne_zero),
+  rw [mul_apply_eq_comp, reflect_apply (by rw [hz]; exact one_ne_zero),
     reflect_apply (by rw [hv]; exact one_ne_zero), eichler_apply hu huw, hz, hv]
   simp only [div_one, polar_sub_right, polar_smul_right, polar_add_right, smul_eq_mul, one_mul]
   simp only [hzv, mul_zero, sub_zero]

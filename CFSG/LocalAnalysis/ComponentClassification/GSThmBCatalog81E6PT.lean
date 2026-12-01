@@ -80,11 +80,11 @@ theorem le_card_of_socle [Finite X] {K : Subgroup X} {p f : ℕ} (hp : p.Prime) 
     (Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _))
 
 theorem le_derivedSeries_of_perfect' (K : Subgroup X) (hK : ⁅K, K⁆ = K) (n : ℕ) :
-    K ≤ derivedSeries X n := by
+    K ≤ Subgroup.derivedSeries X n := by
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ, ← hK]
+    rw [Subgroup.derivedSeries_succ, ← hK]
     exact Subgroup.commutator_mono ih ih
 
 theorem conjNormal_injective' (N : Subgroup X) [N.Normal] (hC : centralizer (N : Set X) = ⊥) :
@@ -100,7 +100,7 @@ theorem conjNormal_injective' (N : Subgroup X) [N.Normal] (hC : centralizer (N :
 
 theorem le_fstar_of_perfect {G : Type*} [Group G]
     (hC : centralizer (generalizedFitting X : Set X) = ⊥) (e : ↥(generalizedFitting X) ≃* G)
-    {n : ℕ} (hG : derivedSeries (MulAut G) n ≤ (MulAut.conj : G →* MulAut G).range)
+    {n : ℕ} (hG : Subgroup.derivedSeries (MulAut G) n ≤ (MulAut.conj : G →* MulAut G).range)
     {K : Subgroup X} (hK : ⁅K, K⁆ = K) : K ≤ generalizedFitting X := by
   have : (generalizedFitting X).Normal :=
     (LocalCores.generalized_fitting_characteristic (G := X)).2
@@ -108,8 +108,8 @@ theorem le_fstar_of_perfect {G : Type*} [Group G]
   have hφ : Function.Injective φ :=
     (MulAut.congr e).injective.comp (conjNormal_injective' _ hC)
   intro k hk
-  have h1 : φ k ∈ derivedSeries (MulAut G) n :=
-    map_derivedSeries_le_derivedSeries φ n ⟨k, le_derivedSeries_of_perfect' K hK n hk, rfl⟩
+  have h1 : φ k ∈ Subgroup.derivedSeries (MulAut G) n :=
+    Subgroup.map_derivedSeries_le_derivedSeries φ n ⟨k, le_derivedSeries_of_perfect' K hK n hk, rfl⟩
   obtain ⟨g, hg⟩ := hG h1
   have h2 : φ ((e.symm g : ↥(generalizedFitting X)) : X) = MulAut.conj g := by
     ext x

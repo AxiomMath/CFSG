@@ -12,12 +12,12 @@ open Equiv Equiv.Perm Subgroup
 section Perfect
 
 theorem le_derivedSeries_of_perfect {G : Type*} [Group G] (P : Subgroup G) (hP : ⁅P, P⁆ = P) :
-    ∀ n, P ≤ derivedSeries G n
+    ∀ n, P ≤ Subgroup.derivedSeries G n
   | 0 => le_top
   | n + 1 => by
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ G n]
     calc P = ⁅P, P⁆ := hP.symm
-      _ ≤ ⁅derivedSeries G n, derivedSeries G n⁆ :=
+      _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ :=
         Subgroup.commutator_mono (le_derivedSeries_of_perfect P hP n)
           (le_derivedSeries_of_perfect P hP n)
 

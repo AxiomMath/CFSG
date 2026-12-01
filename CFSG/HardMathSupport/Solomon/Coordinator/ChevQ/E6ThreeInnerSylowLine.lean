@@ -533,8 +533,8 @@ private theorem e6InS_relIndex [Finite K] (hK : 3 ∣ Nat.card K - 1) (h3 : ω ^
     obtain ⟨hyH, hyc⟩ := Subgroup.mem_inf.1 hy
     obtain ⟨g, hg, b, rfl⟩ := hyH
     have hdb : rootDiagUnit .E6 b ∈ Subgroup.centralizer {d} := by
-      rw [Subgroup.mem_centralizer_singleton_iff, hd, ← rootDiagUnit_mul, ← rootDiagUnit_mul,
-        mul_comm]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hd, ← rootDiagUnit_mul,
+        ← rootDiagUnit_mul, mul_comm]
     have hgc : g ∈ Subgroup.centralizer {d} := by
       have h := mul_mem hyc (inv_mem hdb)
       simpa using h

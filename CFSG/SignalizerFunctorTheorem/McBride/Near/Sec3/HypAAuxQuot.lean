@@ -110,7 +110,7 @@ theorem isSolvableSection_qimg {X₁ X₂ : Subgroup Γ} (h₁ : X₁ ≤ nrm N)
     (h : IsSolvableSection X₁ X₂) : IsSolvableSection (qimg N X₁) (qimg N X₂) := by
   obtain ⟨n, hn⟩ := h
   refine ⟨n, ?_⟩
-  refine (derivedSeries_le_map_derivedSeries (qres_surjective (R := N) h₁) n).trans ?_
+  refine (Subgroup.derivedSeries_le_map_derivedSeries (qres_surjective (R := N) h₁) n).trans ?_
   rw [subgroupOf_qimg h₁ h₂]
   exact Subgroup.map_mono hn
 

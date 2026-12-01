@@ -60,7 +60,7 @@ theorem eq_bot_of_normal_coprime {M : Type} [Group M] [Finite M] (hM : IsQuasisi
           rw [e₁, e₂, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
             Subgroup.mem_center_iff.mp hz₁ z₂] }
     have hcomm : commutator M ≤ W := by
-      have := Abelianization.commutator_subset_ker (QuotientGroup.mk' W)
+      have := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' W)
       rwa [QuotientGroup.ker_mk'] at this
     have hWM : W = ⊤ := by
       rw [eq_top_iff]

@@ -74,7 +74,7 @@ theorem TBJOmData.blockG_pieces [Fact p.Prime] (hp2 : p ≠ 2) (Δ : TBJOmData Q
       (fun f => permAut (Equiv.swap i k) (dinv i k f)) ?_ (permAut_swap_dinv_involutive i k)
       (permAut_swap_dinv_eq_self hik ?_)
     · intro v hv₁ hv₂
-      rw [LinearEquiv.mul_apply, hs₂ v hv₁ hv₂, hs₁ v hv₁ hv₂]
+      rw [mul_apply_eq_comp, hs₂ v hv₁ hv₂, hs₁ v hv₁ hv₂]
     · intro f
       rw [show w₁ * w₂ * Δ.τ f * (w₁ * w₂)⁻¹ = w₁ * (w₂ * Δ.τ f * w₂⁻¹) * w₁⁻¹ by group,
         hc₂, hc₁]

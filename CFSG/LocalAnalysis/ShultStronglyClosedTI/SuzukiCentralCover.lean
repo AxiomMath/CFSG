@@ -25,7 +25,7 @@ theorem suzukiCover_matrix_nontrivial_Sylow_centralizer
   let Q : Sylow 2 (SuzukiMatrixGroup a) := suzukiCoverSylow a ha0
   let : IsElementaryAbelian 2 (commutator (Q : Subgroup (SuzukiMatrixGroup a))) :=
     (suzukiCoverRoot_layers_elementary a ha0).1
-  let : IsElementaryAbelian 2 (Abelianization (Q : Subgroup (SuzukiMatrixGroup a))) :=
+  let : IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup (SuzukiMatrixGroup a))) :=
     (suzukiCoverRoot_layers_elementary a ha0).2
   have hclass : commutator (Q : Subgroup (SuzukiMatrixGroup a)) ≤
       Subgroup.center (Q : Subgroup (SuzukiMatrixGroup a)) :=

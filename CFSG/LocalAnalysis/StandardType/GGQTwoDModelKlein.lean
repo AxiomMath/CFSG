@@ -384,7 +384,7 @@ theorem kleinPsiHom_blockEmb_zero_eq (h : Su K 2 1 3) :
         (tauAt E (2 : Fin 3)).toLinearMap := by
   apply LinearMap.ext
   intro x
-  rw [kleinPsiHom_blockEmb_zero, Module.End.mul_apply, Module.End.mul_apply]
+  rw [kleinPsiHom_blockEmb_zero, mul_apply_eq_comp, mul_apply_eq_comp]
   change tauAt E (2 : Fin 3)
       (((revSU3 K 2 1 h : Su K 2 1 3) : GL (Fin 3) K) *ᵥ tauAt E (2 : Fin 3) x) =
     tauAt E (2 : Fin 3)

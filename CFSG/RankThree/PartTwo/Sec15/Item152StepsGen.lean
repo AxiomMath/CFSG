@@ -86,7 +86,7 @@ theorem kS152HJGen_of (hθ : Step152GenTheta) (hS : Step152GenS) (hX : Step152Ge
       rintro _ ⟨s, hs, rfl⟩
       have hs' := hS3d hs
       rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      simpa [hz, hρ] using hs'.map (QuotientGroup.mk' θ)
   have hFz : F ≤ Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) := by
     refine hFd.trans (Subgroup.centralizer_le ?_)
     rw [Set.singleton_subset_iff]

@@ -576,7 +576,7 @@ private theorem card_mul_fix_lt_of_elemAbelian (B' : Subgroup (WeylGroup .E6))
   · exact hlt
   · have hg1 : gE6 i ≠ 1 := by
       intro h
-      exact (testE6_move i).1 (by rw [h]; rfl)
+      exact (testE6_move i).1 (by rw [h, one_smul])
     have hB'card3 : Nat.card ↥B' = 3 := by
       rw [hi, Nat.card_zpowers]
       exact orderOf_eq_prime (gE6_pow_three i) hg1

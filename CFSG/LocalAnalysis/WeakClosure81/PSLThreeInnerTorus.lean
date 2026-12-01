@@ -84,7 +84,7 @@ private theorem fieldAut_stdX (σ : K ≃+* K) : fieldAut 3 K σ (stdX (K := K))
   rw [stdX, fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_oddDiag₃SL]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_oddDiag₃SL]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -93,7 +93,7 @@ private theorem fieldAut_stdY (σ : K ≃+* K) : fieldAut 3 K σ (stdY (K := K))
   rw [stdY, fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_oddDiag₂SL]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_oddDiag₂SL]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -836,7 +836,9 @@ private theorem exists_inner_torus_standard (h2 : (2 : K) ≠ 0) (hq4 : Nat.card
         apply Subtype.ext
         simpa using hcommG
       have hcommPSL := congrArg e hcommL
-      simpa [hx_std] using hcommPSL
+      have hcommPSL' : p * stdX (K := K) = stdX (K := K) * p := by
+        simpa [hx_std] using hcommPSL
+      exact hcommPSL'
     exact not_le_centralizer_stdX_of_mem_d0Orbit h2 hrprime hrodd hHr hPΩ hcent
   have hPG_central_y : PG ≤ Subgroup.centralizer ({y} : Set G) := by
     intro pg hpg

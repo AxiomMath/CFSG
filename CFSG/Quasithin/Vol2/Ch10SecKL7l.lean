@@ -81,8 +81,9 @@ theorem aSet_mQuot_le {A : Subgroup (MulAut W)} (hA : A ∈ E3.aSet 2 Mb) :
     rw [← map_pow, ← map_pow, hx2, map_one, map_one]
   rw [E3.mQuot, hidx]
   have hpos : 0 < Nat.card f.range := Nat.card_pos
-  have h2 : 2 ^ padicValNat 2 (Nat.card f.range) ≤ 2 ^ 2 :=
-    (Nat.le_of_dvd hpos pow_padicValNat_dvd).trans (by omega)
+  have h2 : 2 ^ padicValNat 2 (Nat.card f.range) ≤ 2 ^ 2 := by
+    rw [Nat.padicValNat_def]
+    exact (Nat.le_of_dvd hpos (pow_multiplicity_dvd 2 (Nat.card f.range))).trans (by omega)
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h2
 
 theorem aSet_three_eq_empty : E3.aSet 3 Mb = ∅ := by

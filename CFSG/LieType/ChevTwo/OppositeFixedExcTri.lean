@@ -228,16 +228,16 @@ theorem LayerGood.mul {A : Set (Fin τ.rank)} {g h : ModGL τ K} (hg : LayerGood
   obtain ⟨hh1, hh2, hh3, hh4⟩ := hh
   refine ⟨fun d x hx => ?_, fun d hd => mul_mem (hg2 d hd) (hh2 d hd),
     fun n x u hu hgu hx hxu => ?_, fun n x y hx hy => ?_⟩
-  · rw [Units.val_mul, Module.End.mul_apply]
+  · rw [Units.val_mul, mul_apply_eq_comp]
     exact hg1 d _ (hh1 d x hx)
   · have hhu : h * u * h⁻¹ ∈ levelRadical τ K A (n + 1) :=
       (Subgroup.mem_normalizer_iff.1 (hh2 _ (one_le_succ n)) u).1 hu
     have hghu : g * (h * u * h⁻¹) * g⁻¹ ∈ levelRadical τ K A (n + 1) :=
       (Subgroup.mem_normalizer_iff.1 (hg2 _ (one_le_succ n)) _).1 hhu
-    rw [Units.val_mul, Module.End.mul_apply,
+    rw [Units.val_mul, mul_apply_eq_comp,
       hg3 n _ (h * u * h⁻¹) hhu hghu (hh1 _ x hx) (hh3 n x u hu hhu hx hxu)]
     exact congrArg QuotientGroup.mk (Subtype.ext (by group))
-  · rw [Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  · rw [Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hg4 n _ _ (hh1 _ x hx) (hh1 _ y hy), hh4 n x y hx hy]
 
 theorem layerGood_of_mem_parabolicLevi (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)

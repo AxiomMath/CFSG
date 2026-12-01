@@ -47,7 +47,7 @@ theorem invAutGen_of_statedPSL3
     let _ : CommGroup L := { ‹Group L› with mul_comm := hcomm }
     have hker : (⊤ : Subgroup (SpecialLinearGroup (Fin 3) (ZMod p))) ≤ θ.ker := by
       rw [← hperf.commutator_eq_top]
-      exact Abelianization.commutator_subset_ker θ
+      exact Group.Abelianization.commutator_le_ker θ
     obtain ⟨a, b, hab⟩ := exists_pair_ne L
     obtain ⟨x, rfl⟩ := hθ a
     obtain ⟨y, rfl⟩ := hθ b

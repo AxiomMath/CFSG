@@ -49,8 +49,8 @@ private theorem restrict_pow_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2)
   | zero => intro x; simp
   | succ n ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, LinearMap.coe_restrict_apply, pow_succ,
-        Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, LinearMap.coe_restrict_apply, pow_succ,
+        mul_apply_eq_comp]
 
 private theorem restrict_ne_zero {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {p : Submodule (ZMod 2) V} {f : V →ₗ[ZMod 2] V} (hf : ∀ x ∈ p, f x ∈ p)
@@ -183,7 +183,7 @@ private theorem range_sub_one_invariant {V : Type*} [AddCommGroup V] [Module (ZM
   intro x hx
   obtain ⟨v, rfl⟩ := hx
   refine ⟨(a : V →ₗ[ZMod 2] V) v, ?_⟩
-  simp only [LinearMap.sub_apply, map_sub, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self]
 
 private theorem sq_add_self_add_one_mul_sub_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {a : V →ₗ[ZMod 2] V} (ha3 : a ^ 3 = 1) : (a ^ 2 + a + 1) * (a - 1) = 0 := by
@@ -196,7 +196,7 @@ private theorem sq_add_self_add_one_apply_of_mem_range_sub_one {V : Type*} [AddC
   intro x hx
   obtain ⟨v, rfl⟩ := hx
   have h := congrFun (congrArg (fun f : Module.End (ZMod 2) V => (f : V → V)) hcomp) v
-  simpa only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simpa only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply, LinearMap.id_apply] using h
 
 private theorem restrict_range_sub_one_sq_add_self_add_one {V : Type*}
@@ -218,9 +218,9 @@ private theorem restrict_range_sub_one_sq_add_self_add_one {V : Type*}
       ((a : V →ₗ[ZMod 2] V) ^ 2) x.1 := restrict_pow_apply haP 2 x
   have h2 : ((a : V →ₗ[ZMod 2] V).restrict haP x : V) =
       (a : V →ₗ[ZMod 2] V) x.1 := LinearMap.coe_restrict_apply haP x
-  simp only [LinearMap.add_apply, Module.End.one_apply, Submodule.coe_add]
+  simp only [LinearMap.add_apply, one_apply_eq_self, Submodule.coe_add]
   rw [h1, h2]
-  simpa only [LinearMap.add_apply, Module.End.one_apply, LinearMap.id_apply, LinearMap.zero_apply,
+  simpa only [LinearMap.add_apply, one_apply_eq_self, LinearMap.id_apply, LinearMap.zero_apply,
     Submodule.coe_zero] using hx
 
 private theorem commute_preserves_range_sub_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -231,8 +231,8 @@ private theorem commute_preserves_range_sub_one {V : Type*} [AddCommGroup V] [Mo
   refine ⟨ch v, ?_⟩
   have hcommv := congrFun (congrArg (fun f : Module.End (ZMod 2) V => (f : V → V))
     (show ch * a = a * ch from h)) v
-  simp only [Module.End.mul_apply] at hcommv
-  simp only [LinearMap.sub_apply, map_sub, Module.End.one_apply]
+  simp only [mul_apply_eq_comp] at hcommv
+  simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self]
   rw [hcommv]
 
 private theorem restrict_cube_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -257,7 +257,7 @@ private theorem restrict_cube_fixes {V : Type*} [AddCommGroup V] [Module (ZMod 2
   intro u hu
   have h1 : (((ch.restrict hchP) ^ 3) ⟨u, hu⟩ : V) = u := by rw [h3]; rfl
   rw [restrict_pow_apply hchP 3 ⟨u, hu⟩] at h1
-  have h2 : (ch ^ 3) u = ch (ch (ch u)) := by rw [Module.End.pow_apply]; rfl
+  have h2 : (ch ^ 3) u = ch (ch (ch u)) := by rw [pow_apply_eq_iterate]; rfl
   rwa [h2] at h1
 
 private theorem range_sub_one_restrict_cube {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -288,7 +288,7 @@ private theorem linearMap_cube_eq_one_of_fixes_span {H V : Type*} [Group H]
     refine iSup_le fun γ => ?_
     intro v hv
     obtain ⟨u, hu, rfl⟩ := hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
     change chL (chL (chL (φ γ u))) - φ γ u = 0
     rw [hchφ γ u, hchφ γ (chL u), hchφ γ (chL (chL u)), hfixP u hu, sub_self]
   have htop : LinearMap.ker (chL ^ 3 - 1) = ⊤ := by
@@ -297,9 +297,9 @@ private theorem linearMap_cube_eq_one_of_fixes_span {H V : Type*} [Group H]
   ext v
   have hv : (chL ^ 3) v = v := by
     have hmem : v ∈ LinearMap.ker (chL ^ 3 - 1) := htop ▸ Submodule.mem_top
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
     exact hmem
-  simpa only [Module.End.one_apply] using hv
+  simpa only [one_apply_eq_self] using hv
 
 private theorem orderOf_toLinearMap_eq {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (e : V ≃ₗ[ZMod 2] V) : orderOf (e : V →ₗ[ZMod 2] V) = orderOf e := by
@@ -372,7 +372,7 @@ private theorem iSup_map_le_iSup {H M : Type*} [Group H] [AddCommGroup M] [Modul
     rw [← Submodule.map_comp]
     congr 1
     ext x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap_mul, Module.End.mul_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap_mul, mul_apply_eq_comp,
       map_mul]
   rw [h1]
   exact le_iSup (fun γ'' => P.map (φ γ'').toLinearMap) (γ' * γ)
@@ -568,7 +568,7 @@ theorem r2_H_le_wker (hSymp : SympData) (c : Front45 p G D) :
       c.class_two.2 hcyc (fun g => mem_wker (G := G) (g := g))
   have : Finite W := hWfin
   have hcycD : IsCyclic ↥D := isCyclic_of_prime_card c.card_three
-  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top D).mp hcycD
+  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq D).mp hcycD
   let S : R21Data p G D W :=
     { φ := φ, π := π, hφinj := hφinj, hπsurj := hπsurj, hequiv := hequiv,
       hmem := hmem, horder := horder, d := d, hd := hd }

@@ -213,7 +213,7 @@ theorem alt_final (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : Subgroup X
       have h2 : (QuotientGroup.mk (k : X) : X ⧸ W) = QuotientGroup.mk (a * k * a⁻¹) :=
         congrArg Subtype.val h0
       have h3 : (k : X)⁻¹ * (a * k * a⁻¹) ∈ W := QuotientGroup.eq.1 h2
-      have h4 := Subgroup.Normal.conj_mem inferInstance _ h3 (k : X)
+      have h4 := Subgroup.Normal.conj_mem _ h3 (k : X)
       have h5 : ⁅a, k⁆ = (k : X) * ((k : X)⁻¹ * (a * k * a⁻¹)) * (k : X)⁻¹ := by
         simp only [commutatorElement_def]; group
       rw [h5]

@@ -165,13 +165,10 @@ private theorem layerH_step_spec (nrm : X → X) (enc : X → ℕ) (gens : List 
       · exact ⟨g, hg, x, hx, h2⟩
       · exact hgen y h2
     · intro e
-      try dsimp only
       rw [Std.HashSet.contains_insert, Bool.or_eq_true_iff, beq_iff_eq, hiff e, hex e]
       tauto
-    · try dsimp only
-      simp [Std.HashSet.contains_insert]
+    · simp [Std.HashSet.contains_insert]
     · intro e he
-      try dsimp only
       simp [Std.HashSet.contains_insert, he]
 
 private theorem layerH_inner_spec (nrm : X → X) (enc : X → ℕ) (gens : List X)

@@ -15,6 +15,10 @@ open CFSG.Open Subgroup
 
 namespace LeviFive
 
+/-- `alternatingGroup (Fin 5)` is simple. -/
+private instance instIsSimpleGroupAltFive : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+  alternatingGroup.isSimpleGroup (by simp)
+
 private theorem commutator_alt5 : commutator (alternatingGroup (Fin 5)) = ⊤ := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with
     h | h
@@ -272,7 +276,7 @@ theorem exists_quotient_of_cover {Y : Type} [Group Y] [Finite Y] {L P : Subgroup
       Subgroup.coe_subtype, OneMemClass.coe_one] at h2
     exact Subtype.ext h2
   have : Group.IsSolvable ↥g₀.ker := by
-    apply _root_.Group.isSolvable_of_comm
+    apply Group.isSolvable_of_comm
     intro a b
     apply Subtype.ext; apply Subtype.ext; apply Subtype.ext
     simp only [Subgroup.coe_mul]

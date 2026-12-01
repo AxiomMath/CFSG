@@ -31,7 +31,7 @@ theorem commute_thirdWeyl_of_mem_blockGroup
       Subgroup.centralizer {canonicalRep (coxeterSystem Tag.E6) Ω thirdCox} := by
     refine iSup₂_le fun γ hγ => (Subgroup.closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv Ω thirdCox hγ.1
     have hε1 : ε = 1 := by
       have h2 : (2 : Ω) = 0 := CharTwo.two_eq_zero
@@ -63,11 +63,11 @@ theorem commute_of_mem_thirdTorus
   have hle : thirdTorus Ω ⊔ blockGroup Ω ≤ Subgroup.centralizer {rootDiagUnit Tag.E6 a} := by
     refine sup_le ?_ ?_
     · rintro _ ⟨b, -, -, -, -, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← rootDiagUnit_mul, ← rootDiagUnit_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← rootDiagUnit_mul, ← rootDiagUnit_mul,
         mul_comm]
     · refine iSup₂_le fun γ hγ => (Subgroup.closure_le _).2 ?_
       rintro _ ⟨c, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hχ : rootChar a γ = 1 := by
         refine Finset.prod_eq_one fun i _ => ?_
         by_cases h1 : i = 1

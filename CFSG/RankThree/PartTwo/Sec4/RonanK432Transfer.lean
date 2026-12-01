@@ -22,7 +22,7 @@ theorem eq_one_of_mem_center_of_abelian_sylow {p : ℕ} [Fact p.Prime] {L : Type
     have hg : g ∈ commutator L := by
       rw [hL.commutator_eq_top]
       exact Subgroup.mem_top g
-    exact Abelianization.commutator_subset_ker
+    exact Group.Abelianization.commutator_le_ker
       (MonoidHom.transfer (MonoidHom.id (P : Subgroup L))) hg
   have hkey : ∀ (k : ℕ) (g₀ : L), g₀⁻¹ * z ^ k * g₀ ∈ (P : Subgroup L) →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := by

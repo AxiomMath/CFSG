@@ -336,6 +336,7 @@ theorem central_of_no_distinct_commuting_conjugate
       simpa only [inv_inv] using hh
     have heq := hisolated g (Subgroup.mem_centralizer_singleton_iff.mp htconjC)
     apply Subgroup.mem_centralizer_singleton_iff.mpr
+    show g * t = t * g
     have hh := congrArg (fun x : P => g * x) heq
     simpa only [mul_assoc, mul_inv_cancel_left] using hh.symm
   let : Group.IsNilpotent P := hP.isNilpotent

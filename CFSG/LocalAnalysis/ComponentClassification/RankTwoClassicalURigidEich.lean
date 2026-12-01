@@ -30,20 +30,20 @@ theorem eichM_mul (σ : K →+* K) (a a' : Fin ε → K) (c c' : K) :
     eichM σ a c * eichM σ a' c' = eichM σ (a + a') (c + c' + ∑ k, σ (a k) * a' k) := by
   ext i j
   rcases i with i | k | i <;> rcases j with j | l | j <;>
-    simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, ite_mul, Finset.sum_ite_eq,
+    simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, ite_mul, Finset.sum_ite_eq,
       Finset.sum_ite_eq', add_comm, add_left_comm, add_assoc]
 
 theorem eichM_zero (σ : K →+* K) : eichM (ε := ε) σ 0 0 = 1 := by
   ext i j
   rcases i with i | k | i <;> rcases j with j | l | j <;>
-    simp [eichM, one_apply, Fin.eq_zero]
+    simp [eichM, Matrix.one_apply, Fin.eq_zero]
 
 theorem eichM_isometry [CharP K 2] (σ : K →+* K) (hσ : ∀ x, σ (σ x) = x) (a : Fin ε → K)
     {c : K} (hc : c + σ c = ∑ k, σ (a k) * a k) :
     ((eichM σ a c).map σ)ᵀ * hypGram 1 ε K * eichM σ a c = hypGram 1 ε K := by
   ext i j
   rcases i with i | k | i <;> rcases j with j | l | j <;>
-    simp [eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, hσ, hypGram_apply, hypPartner,
+    simp [eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, hσ, hypGram_apply, hypPartner,
       CharTwo.add_self_eq_zero]
   rw [add_left_comm, hc, CharTwo.add_self_eq_zero]
 
@@ -66,11 +66,11 @@ theorem eichM_det (σ : K →+* K) (a : Fin ε → K) (c : K) : (eichM σ a c).d
   have hE : eichM σ a c = 1 + U * V := by
     ext i j
     rcases i with i | k | i <;> rcases j with j | l | j <;>
-      simp [eichM, U, V, α, δe, δf, β, mul_apply, Fin.sum_univ_two, one_apply, Fin.eq_zero]
+      simp [eichM, U, V, α, δe, δf, β, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply, Fin.eq_zero]
   have hVU : V * U = !![0, 0; ∑ k, σ (a k) * a k, 0] := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [U, V, α, δe, δf, β, mul_apply, Fintype.sum_sum_type]
+      simp [U, V, α, δe, δf, β, Matrix.mul_apply, Fintype.sum_sum_type]
   rw [hE, det_one_add_mul_comm, hVU, det_fin_two]
   simp
 
@@ -106,9 +106,9 @@ theorem blkZM_isometry (σ : K →+* K) {C : Matrix (Fin ε) (Fin ε) K}
     ((blkZM C).map σ)ᵀ * hypGram 1 ε K * blkZM C = hypGram 1 ε K := by
   ext i j
   rcases i with i | k | i <;> rcases j with j | l | j <;>
-    simp [blkZM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, hypGram_apply, hypPartner]
+    simp [blkZM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, hypGram_apply, hypPartner]
   have := congrFun (congrFun hC k) l
-  simp only [mul_apply, transpose_apply, map_apply, one_apply] at this
+  simp only [Matrix.mul_apply, transpose_apply, map_apply, Matrix.one_apply] at this
   rw [this]
   simp only [eq_comm]
 
@@ -117,13 +117,13 @@ theorem blkZM_mul_eichM (σ : K →+* K) {C : Matrix (Fin ε) (Fin ε) K}
     blkZM C * eichM σ a c = eichM σ (C *ᵥ a) c * blkZM C := by
   ext i j
   rcases i with i | k | i <;> rcases j with j | l | j <;>
-    simp [blkZM, eichM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, mulVec, dotProduct]
+    simp [blkZM, eichM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, mulVec, dotProduct]
   simp only [Finset.sum_mul]
   rw [Finset.sum_comm]
   have h2 : ∀ x, ∑ m, σ (C m x) * σ (a x) * C m l = σ (a x) * if x = l then 1 else 0 := by
     intro x
     have := congrFun (congrFun hC x) l
-    simp only [mul_apply, transpose_apply, map_apply, one_apply] at this
+    simp only [Matrix.mul_apply, transpose_apply, map_apply, Matrix.one_apply] at this
     rw [← this, Finset.mul_sum]
     refine Finset.sum_congr rfl fun m _ => ?_
     ring
@@ -210,7 +210,7 @@ omit [Field K] in
 theorem isom_entry [Field K] {σ : K →+* K} {G : Matrix (HypIndex 1 ε) (HypIndex 1 ε) K}
     (hG : (G.map σ)ᵀ * hypGram 1 ε K * G = hypGram 1 ε K) (i j : HypIndex 1 ε) :
     ∑ k, σ (G k i) * G (hypPartner k) j = hypGram 1 ε K i j := by
-  rw [← hG, Matrix.mul_assoc, mul_apply]
+  rw [← hG, Matrix.mul_assoc, Matrix.mul_apply]
   simp only [hypGram_mul_apply, transpose_apply, map_apply]
 
 omit [Field K] in
@@ -264,12 +264,12 @@ theorem exists_eq_eich_mul_blkZHom [CharP K 2] {g : hypSU h 1 ε} (hg : g ∈ st
   have hCapp : ∀ k l, C k l = G (.inr (.inl k)) (.inr (.inl l)) := fun _ _ => rfl
   have hCu' : (C.map h.bar)ᵀ * C = 1 := by
     ext k l
-    simp only [mul_apply, transpose_apply, map_apply, one_apply, hCapp]
+    simp only [Matrix.mul_apply, transpose_apply, map_apply, Matrix.one_apply, hCapp]
     exact hCu k l
   have hM : G = eichM h.bar (fun k => G (.inr (.inl k)) hF) (G hE hF) * blkZM C := by
     ext i j
     rcases i with i | k | i <;> rcases j with j | l | j <;>
-      simp [eichM, blkZM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero, hGe, hff, hfz, hez,
+      simp [eichM, blkZM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero, hGe, hff, hfz, hez,
         hCapp]
   have hdetC : C.det = 1 := by
     rw [← hdet, hM, det_mul, eichM_det, blkZM_det, one_mul]

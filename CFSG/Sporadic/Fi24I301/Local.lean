@@ -30,8 +30,8 @@ theorem conj_pow_eq_of_conj {G : Type*} [Group G] {c d z : G} (hz : d * z = z * 
 theorem mem_centralizer_singleton_subtype_iff {G : Type*} [Group G] {C : Subgroup G} {c d : C} :
     c ∈ Subgroup.centralizer ({d} : Set C) ↔
       (c : G) ∈ Subgroup.centralizer ({(d : G)} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← Subtype.val_inj, Subgroup.coe_mul, Subgroup.coe_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact ⟨fun h => h.map C.subtype, fun h => h.of_map C.subtype_injective⟩
 
 theorem map_subtype_inf_centralizer {G : Type*} [Group G] {C : Subgroup G} (Q : Subgroup C)
     (d : C) : Q.map C.subtype ⊓ Subgroup.centralizer ({(d : G)} : Set G) =
@@ -143,7 +143,7 @@ theorem card_fi24QC_inf_centralizer {d : ↥fi24C} (hd : d ^ 3 = 1)
     ext c
     simp only [Subgroup.mem_inf, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     exact and_congr Iff.rfl
-      ⟨fun hc => by simpa only [map_mul] using congrArg fi24Rho hc, comm_of_fi24Rho_comm hd⟩
+      ⟨fun hc => hc.map fi24Rho, comm_of_fi24Rho_comm hd⟩
   have hle : fi24N ⊓ Subgroup.centralizer ({fi24Rho d} : Set (Equiv.Perm (Fin 504))) ≤
       fi24Rho.range := by
     rw [fi24Rho_range_card.1]

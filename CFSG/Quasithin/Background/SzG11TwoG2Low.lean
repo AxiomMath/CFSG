@@ -281,7 +281,7 @@ theorem mm_mem_vSub_iff (a b c d : K) : mm m a b c d ∈ vSub m ↔ a = 0 ∧ b 
     refine ⟨fun n => ?_, fun n hn => ?_⟩
     · have := (vSub m).add_mem (hσ (ρ n)) (hρ n)
       rwa [sub_add_sub_cancel] at this
-    · rw [LinearEquiv.mul_apply, hρ' n hn, hσ' n hn]
+    · rw [mul_apply_eq_comp, hρ' n hn, hσ' n hn]
   one_mem' := ⟨fun n => by simp, fun n hn => rfl⟩
   inv_mem' := by
     rintro σ ⟨hσ, hσ'⟩
@@ -303,7 +303,7 @@ theorem sBig_mul_self (h2 : ∀ n : M, n + n = 0) {σ : M ≃ₗ[E] M} (hσ : σ
     calc σ (σ n) = σ (n + (σ n - n)) := by rw [add_sub_cancel]
       _ = σ n + σ (σ n - n) := map_add _ _ _
       _ = σ n + (σ n - n) := by rw [hfix]
-  rw [LinearEquiv.mul_apply, e1]
+  rw [mul_apply_eq_comp, e1]
   change _ = n
   calc σ n + (σ n - n) = ((σ n - n) + (σ n - n)) + n := by abel
     _ = n := by rw [h2, zero_add]
@@ -373,7 +373,7 @@ include hker hΞ in
 theorem Xi_fam (β γ α a b c d : K) :
     Ξ (fam β γ α) (mm m a b c d) =
       mm m a b (c + (β * β * a - α * b)) (d + (α * a + γ * γ * b)) := by
-  rw [fam, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, Xi_Xa hker hΞ,
+  rw [fam, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, Xi_Xa hker hΞ,
     Xi_Yb2 hker hΞ, Xi_Yb1 hker hΞ]
   congr 1 <;> ring
 

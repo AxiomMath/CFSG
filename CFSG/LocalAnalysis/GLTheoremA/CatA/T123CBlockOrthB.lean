@@ -24,7 +24,7 @@ theorem det_eq_one_of_mem_orthDerived {Q : QuadraticForm K (Fin n → K)}
   have h1 : orthDerived Q ≤ commutator ((Fin n → K) ≃ₗ[K] (Fin n → K)) := by
     rw [commutator_def]
     exact Subgroup.commutator_mono le_top le_top
-  have h2 := Abelianization.commutator_subset_ker
+  have h2 := Group.Abelianization.commutator_le_ker
     (LinearEquiv.det : ((Fin n → K) ≃ₗ[K] (Fin n → K)) →* Kˣ) (h1 hg)
   rw [MonoidHom.mem_ker] at h2
   rw [← LinearEquiv.coe_det, h2, Units.val_one]
@@ -253,7 +253,7 @@ theorem mem_supportedBlock_of_le (hx : OddOrderIsometry Q p x) {y : V ≃ₗ[K] 
   have hsq := hx.squarefree_minpoly
   have hsum : ∑ a ∈ primaryFactors x.toLinearMap, primaryProjection x.toLinearMap a v = v := by
     have := LinearMap.congr_fun (sum_primaryProjection hsq) v
-    rwa [LinearMap.sum_apply, Module.End.one_apply] at this
+    rwa [LinearMap.sum_apply, one_apply_eq_self] at this
   rw [← hsum, map_sum]
   refine Finset.sum_congr rfl fun a ha => ?_
   have h1 : primaryProjection x.toLinearMap a v ∈ primaryComponent x.toLinearMap a :=
@@ -372,7 +372,7 @@ theorem orth_exists_good_piece (hEQ : ∀ e : ↥E0, ∀ v, Q (act ρ₀ e v) = 
     have hsum : ∑ h ∈ primaryFactors (auxEnd E0 (cL L) 1 L),
         primaryProjection (auxEnd E0 (cL L) 1 L) h u = u := by
       have := LinearMap.congr_fun (sum_primaryProjection hsq) u
-      rwa [LinearMap.sum_apply, Module.End.one_apply] at this
+      rwa [LinearMap.sum_apply, one_apply_eq_self] at this
     rw [← hsum, map_sum]
     refine Finset.sum_congr rfl fun h hh => ?_
     have h1 : primaryProjection (auxEnd E0 (cL L) 1 L) h u ∈
@@ -384,7 +384,7 @@ theorem orth_exists_good_piece (hEQ : ∀ e : ↥E0, ∀ v, Q (act ρ₀ e v) = 
       have h3 : auxEnd E0 (cL L) 1 L (primaryProjection (auxEnd E0 (cL L) 1 L) (X - C 1) u) =
           primaryProjection (auxEnd E0 (cL L) 1 L) (X - C 1) u := by
         have := mem_primaryComponent.mp h1
-        simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply] at this
+        simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self] at this
         exact sub_eq_zero.mp this
       rw [eq_zero_of_mem_range_of_auxEnd_apply hP hpK hL (hcL L hL) 1 h2 h3, map_zero]
     · exact apply_eq_of_isSolvable_supportedBlock hxL hh (hsolL L hL h hh hX) (hRw hL (cL L) 1)

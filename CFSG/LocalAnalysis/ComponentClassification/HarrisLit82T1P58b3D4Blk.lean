@@ -59,7 +59,7 @@ theorem commute_sign_of_odd {J : Finset (Fin d)}
     (hJ : signGL K J ∈ matrixDerived (oQ (diagGL hw))) {B : matrixDerived (oQ (diagGL hw))}
     (hB : projH _ B ∈ centralizer ({projH _ ⟨signGL K J, hJ⟩} : Set _))
     (hodd : Odd (orderOf B)) : (B : GL (Fin d) K) * signGL K J = signGL K J * B := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, projH_eq_projH_iff] at hB
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, projH_eq_projH_iff] at hB
   obtain ⟨c, hc⟩ := mem_subgroupOf.mp hB
   set s := signGL K J with hs
   set b := (B : GL (Fin d) K) with hb

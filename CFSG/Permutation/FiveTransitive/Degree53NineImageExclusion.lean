@@ -34,7 +34,7 @@ theorem excluded
   have hle := Nat.card_le_card_of_injective f hf
   rw [hglobal] at hle
   let a : Function.End F := (rho g).toFun
-  have ha : a ^ 5 = 1 := by
+  have ha : a^[5] = id := by
     funext x
     change ((rho g) ^ 5) x = x
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]

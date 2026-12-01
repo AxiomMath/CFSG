@@ -44,7 +44,7 @@ theorem commute_of_commute_specialMat {K : Type} [Field K] {V : Type}
     have h1 := congrArg (fun w : primaryComponent y.toLinearMap h => (w : V))
       (congrArg (fun T : Module.End (AdjoinRoot h) (primaryComponent y.toLinearMap h) => T u)
         hcomm_end)
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h1
     have h2 : ∀ v : primaryComponent y.toLinearMap h,
         (((specialBlockGL Q y h g : BlockGL y h) : Module.End (AdjoinRoot h)
           (primaryComponent y.toLinearMap h)) v : V) = (g : V ≃ₗ[K] V) (v : V) := by
@@ -74,7 +74,7 @@ theorem commute_of_commute_specialMat {K : Type} [Field K] {V : Type}
   have hcompl : IsCompl (primaryComponent y.toLinearMap h) (othersSpace y.toLinearMap h) := by
     simpa only [horb] using hy.isCompl_orbit_others hh
   obtain ⟨u, hu, r, hr, rfl⟩ := CFSG.RankThree.PartOne.KCOrthogonal.exists_add_of_isCompl hcompl v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_add, map_add, map_add, map_add]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, map_add, map_add, map_add]
   rw [hkey ⟨u, hu⟩, hkey' r hr]
 
 theorem toMatGL_centralizerGL_unitary {K : Type} [Field K] {V : Type}

@@ -110,24 +110,24 @@ theorem inSubgroup_perfectResidual_mono {X Y : Subgroup G} (hXY : X ≤ Y) :
 theorem le_perfectResidual_sup {L X N : Subgroup G} (hLp : Group.IsPerfect L)
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hLXN : L ≤ X ⊔ N) :
     L ≤ inSubgroup perfectResidual X ⊔ N := by
-  have key : ∀ n : ℕ, L ≤ (derivedSeries X n).map X.subtype ⊔ N := by
+  have key : ∀ n : ℕ, L ≤ (Subgroup.derivedSeries X n).map X.subtype ⊔ N := by
     intro n
     induction n with
-    | zero => rwa [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    | zero => rwa [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     | succ n ih =>
-      have hDn : (derivedSeries X n).map X.subtype ≤ Subgroup.normalizer (N : Set G) :=
+      have hDn : (Subgroup.derivedSeries X n).map X.subtype ≤ Subgroup.normalizer (N : Set G) :=
         (Subgroup.map_subtype_le _).trans hXN
       calc L = ⁅L, L⁆ := (commutator_self_eq_of_isPerfect hLp).symm
-        _ ≤ ⁅(derivedSeries X n).map X.subtype ⊔ N, (derivedSeries X n).map X.subtype ⊔ N⁆ :=
+        _ ≤ ⁅(Subgroup.derivedSeries X n).map X.subtype ⊔ N, (Subgroup.derivedSeries X n).map X.subtype ⊔ N⁆ :=
           Subgroup.commutator_mono ih ih
-        _ ≤ ⁅(derivedSeries X n).map X.subtype, (derivedSeries X n).map X.subtype ⊔ N⁆ ⊔ N :=
+        _ ≤ ⁅(Subgroup.derivedSeries X n).map X.subtype, (Subgroup.derivedSeries X n).map X.subtype ⊔ N⁆ ⊔ N :=
           commutator_sup_le_of_le_normalizer hDn (sup_le hDn Subgroup.le_normalizer)
-        _ ≤ ⁅(derivedSeries X n).map X.subtype, (derivedSeries X n).map X.subtype⁆ ⊔ N := by
+        _ ≤ ⁅(Subgroup.derivedSeries X n).map X.subtype, (Subgroup.derivedSeries X n).map X.subtype⁆ ⊔ N := by
           refine sup_le ?_ le_sup_right
           rw [Subgroup.commutator_comm]
           exact commutator_sup_le_of_le_normalizer hDn hDn
-        _ = (derivedSeries X (n + 1)).map X.subtype ⊔ N := by
-          rw [derivedSeries_succ, Subgroup.map_commutator]
+        _ = (Subgroup.derivedSeries X (n + 1)).map X.subtype ⊔ N := by
+          rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   obtain ⟨⟨n, hn, -⟩, -⟩ := perfect_residual_characterization (G := X)
   rw [inSubgroup, hn]
   exact key n

@@ -17,7 +17,7 @@ omit [CharP K 2] [Finite K] in
 theorem scalar_mul0 (B : ↥(EAut0 K) →* (X ≃ₗ[K] X)) {v₀ : X} (hne : v₀ ≠ 0)
     {g₁ g₂ : ↥(EAut0 K)} {c₁ c₂ c : K} (h₁ : B g₁ v₀ = c₁ • v₀) (h₂ : B g₂ v₀ = c₂ • v₀)
     (h : B (g₁ * g₂) v₀ = c • v₀) : c = c₁ * c₂ := by
-  rw [map_mul, LinearEquiv.mul_apply, h₂, map_smul, h₁, smul_smul] at h
+  rw [map_mul, mul_apply_eq_comp, h₂, map_smul, h₁, smul_smul] at h
   exact smul_left_injective K hne (h.symm.trans (by rw [mul_comm]))
 
 variable (B : ↥(EAut0 K) →* (X ≃ₗ[K] X)) (hline : Module.finrank K (fix0 B) = 1) {v₀ : X}
@@ -68,7 +68,7 @@ theorem hhom_E4 (hChar : E4StabChar K) (B : ↥(EAut0 K) →* (X ≃ₗ[K] X))
   set p : ↥(EAut0 K) := g'⁻¹ * g with hp
   have hpw : (p : W K ≃ₗ[K] W K) (p0 K) = c • p0 K := by
     show ((g' : W K ≃ₗ[K] W K)⁻¹ * (g : W K ≃ₗ[K] W K)) (p0 K) = _
-    rw [LinearEquiv.mul_apply, h, map_smul]
+    rw [mul_apply_eq_comp, h, map_smul]
     congr 1
     exact LinearEquiv.symm_apply_apply _ _
   let χ := charOf0 B hline hv₀ hne
@@ -90,7 +90,7 @@ theorem hhom_E4 (hChar : E4StabChar K) (B : ↥(EAut0 K) →* (X ≃ₗ[K] X))
     rw [hχq] at this
     exact this
   calc B g v₀ = B (g' * p) v₀ := by rw [hp, mul_inv_cancel_left]
-    _ = B g' (B p v₀) := by rw [map_mul, LinearEquiv.mul_apply]
+    _ = B g' (B p v₀) := by rw [map_mul, mul_apply_eq_comp]
     _ = c • B g' v₀ := by rw [hBp, map_smul]
 
 end Char

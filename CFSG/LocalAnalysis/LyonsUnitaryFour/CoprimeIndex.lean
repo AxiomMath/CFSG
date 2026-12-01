@@ -47,7 +47,7 @@ theorem card_eq_card_centralFixed_mul_pow_of_module {T : Type} [Group T]
   have hmemW : ∀ x : V, x ∈ W ↔ ∀ e ∈ Subgroup.center (S : Subgroup G), φV e x = x := by
     intro x
     rw [hWdef, Submodule.mem_iInf]
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hρ]
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hρ]
     exact ⟨fun h e he => h ⟨e, he⟩, fun h e => h e e.2⟩
   have hcardV : Nat.card V = p ^ Module.finrank (ZMod p) V := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod p), Nat.card_zmod]

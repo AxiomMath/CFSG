@@ -209,7 +209,7 @@ theorem isMonomialIn_of_mem (S : ImpExtStd G H d e j₀ j₁ ζ) {f : Module.Bas
     intro k
     have h1 : φ ⟨h, hh⟩ (e k) = (diagMap p e d * permMap p e τ) (e k) := by rw [hdτ]
     have h2 := congrArg (fun w : V => (w : U)) h1
-    simpa [φ, restrictHom_apply, LinearEquiv.mul_apply,
+    simpa [φ, restrictHom_apply, mul_apply_eq_comp,
       diagMap_apply_basis,
       permMap_apply_basis] using h2
   intro i
@@ -393,7 +393,7 @@ private lemma zsna_c_hact (S : ImpExtStd G H d e j₀ j₁ ζ)
   fin_cases i <;>
     simp only [πc, τc, uc, t, pairUnit, hσ₀, hσ₁, hσ2ne0, hσ2ne1,
       hπc0, hπc1, hπc2, huc0, huc1, huc2,
-      LinearEquiv.mul_apply, diagMap_apply_basis, permMap_apply_basis,
+      mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis,
       Equiv.swap_apply_left, Equiv.swap_apply_right,
       Equiv.swap_apply_of_ne_of_ne hσ2ne0 hσ2ne1, Fin.reduceFinMk, Fin.zero_eta,
       Fin.mk_one, ↓reduceIte, Ne.symm S.ne, Units.val_one, one_smul]

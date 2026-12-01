@@ -75,14 +75,14 @@ theorem mbarImage_mono (M V : Subgroup G) {X Y : Subgroup G} (h : X ≤ Y) :
   carrier := {g | ρ g w = w}
   mul_mem' {a b} ha hb := by
     change ρ (a * b) w = w
-    rw [map_mul, Module.End.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   one_mem' := by
     change ρ 1 w = w
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' {a} ha := by
     change ρ a⁻¹ w = w
     conv_lhs => rw [← ha]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 variable {Umod : Type} [AddCommGroup Umod] [Module (ZMod 2) Umod] [Finite Umod]
 

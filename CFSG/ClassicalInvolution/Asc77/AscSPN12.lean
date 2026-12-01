@@ -205,7 +205,7 @@ theorem spinGen_core (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     exists_isometry_of_centralizing_at hodd h5 hrange fr hψ (v : MulAut ↥ψ.range) hlift hσ
   have hy_mem : w * w ∈ elementaryGroup Q := sq_mem_of_frame hodd hQ fr hV hwiso
   have hspan_y : ∀ x ∈ fr.span, (w * w) x = x := fun x hx => by
-    rw [LinearEquiv.mul_apply, hwspan x hx, hwspan x hx]
+    rw [mul_apply_eq_comp, hwspan x hx, hwspan x hx]
   obtain ⟨ŷ, hŷ, hαα⟩ := exists_sq_lift hrange α hy_mem hθw
   have hey : e ⟨w * w, hy_mem⟩ = v * v := e_sq_eq e he v α hαψ hy_mem hŷ hαα
   have hvv : v * v = 1 := by

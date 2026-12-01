@@ -37,13 +37,13 @@ theorem centre_of_baseCertS_base (C : LatCtx Γ n Lab) (hk : 0 < C.k) (B : List 
 end Base
 
 theorem he_centre
-    [HeOverFacts] :
-    ∃ z₀ : CFSG.Sporadic.He.J, orderOf z₀ = 2 ∧ centerOf heCtx.S = Subgroup.zpowers z₀ ∧
+    (hHe : HeOverFacts) :
+    ∃ z₀ : CFSG.Sporadic.He.J, orderOf z₀ = 2 ∧ centerOf (heCtx hHe).S = Subgroup.zpowers z₀ ∧
       (tab 8330 z₀).toArray = heSLPC[170]! := by
-  have hk : 0 < heCtx.k := by
-    have : heCtx.k = 10 := rfl
+  have hk : 0 < (heCtx hHe).k := by
+    have : (heCtx hHe).k = 10 := rfl
     omega
-  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base heCtx hk heB he_base_lt he_base_property
+  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base (heCtx hHe) hk heB he_base_lt he_base_property
     CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg he_valid heQp 170 249 253 251 255 heEnum.1
     heEnum.2.1 heEnum.2.2 10 he_cert' rfl
   refine ⟨z₀, hz2, hZ, ?_⟩

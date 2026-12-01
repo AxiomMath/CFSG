@@ -67,7 +67,7 @@ theorem ggStdPos_noTrivRoot {K : Type*} [Group K] {D : UniversalRootDatum K}
       _ = m * x (Pi.single j 1) (s - 1) * m⁻¹ := by rw [he, mul_one, hsub]
   rw [e1] at hu
   have hxc : x (Pi.single j 1) (s - 1) ∈ Subgroup.center K := by
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ hu m⁻¹
+    have h1 := Subgroup.Normal.conj_mem (H := Subgroup.center K) _ hu m⁻¹
     rwa [show m⁻¹ * (m * x (Pi.single j 1) (s - 1) * m⁻¹) * m⁻¹⁻¹ = x (Pi.single j 1) (s - 1) by
       group] at h1
   have hfx : e * x (Pi.single j 1) (s - 1) * e⁻¹ = x (Pi.single j 1) (s - 1) := by

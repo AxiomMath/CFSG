@@ -129,7 +129,7 @@ theorem comm_AN (hσ : ∀ x, q12 (σ x) = q12 x) (hFσ : ∀ y, (σ (0, y)).1 =
       rw [this, LinearMap.toMatrix'_mulVec]
       rfl
     have h3 := congrArg (fun f : V12 ≃ₗ[ZMod 2] V12 => (f (x, 0)).2) hst
-    simp only [LinearEquiv.mul_apply] at h3
+    simp only [mul_apply_eq_comp] at h3
     rw [h1, apply_blocks σ hFσ, apply_blocks σ hFσ x 0, Matrix.mulVec_zero, add_zero, h2] at h3
     exact add_left_cancel h3
   have hDA : Dblk σ * (Ablk σ)ᵀ = 1 := by

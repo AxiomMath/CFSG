@@ -81,7 +81,7 @@ theorem w135c2_exists_involution_pow_mul_conj_of_perfect {G : Type} [Group G] [F
         rcases (by omega : orderOf (t * (l * t * l⁻¹)) = 1 ∨ orderOf (t * (l * t * l⁻¹)) = 2)
           with h | h
         · exact h
-        · exact absurd (h ▸ even_two) hodd
+        · exact absurd (h ▸ even_two) (Nat.not_even_iff_odd.mpr hodd)
       rw [orderOf_eq_one_iff] at h1
       have heq : l * t * l⁻¹ = t := by
         calc l * t * l⁻¹ = t⁻¹ * (t * (l * t * l⁻¹)) := by group
@@ -152,7 +152,7 @@ theorem w135c2_exists_involution_pow_mul_conj_of_perfect {G : Type} [Group G] [F
                   ((y : G) * t * (y : G)⁻¹ * t⁻¹) := hcommw)
     have hker : c.ker = ⊤ := top_le_iff.mp (by
       rw [← hperf.commutator_eq_top]
-      exact Abelianization.commutator_subset_ker c)
+      exact Group.Abelianization.commutator_le_ker c)
     have hc1 : ∀ x : ↥L, c x = 1 := by
       intro x
       have hx : x ∈ c.ker := by rw [hker]; exact Subgroup.mem_top x

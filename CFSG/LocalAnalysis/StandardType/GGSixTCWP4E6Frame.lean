@@ -119,7 +119,19 @@ abbrev FrameL (c₁ d₁ c₂ d₂ c₃ d₃ : List ℤ) : Prop :=
 
 instance (c₁ d₁ c₂ d₂ c₃ d₃ : List ℤ) : Decidable (FrameL c₁ d₁ c₂ d₂ c₃ d₃) := by
   unfold FrameL
-  infer_instance
+  have h₁ : Decidable (e6ip c₃ d₃ = -1) := inferInstance
+  have h₂ : Decidable (∀ g ∈ e6RootList,
+      (g ∈ tcA2L c₁ d₁ ++ tcA2L c₂ d₂ ↔ (e6ip g c₃ = 0 ∧ e6ip g d₃ = 0))) := inferInstance
+  have h₃ : Decidable (∀ g ∈ e6RootList,
+      g ∉ tcA2L c₁ d₁ ++ tcA2L c₂ d₂ → (e6ip g c₃, e6ip g d₃) ∈ tab12) := inferInstance
+  have h₄ : Decidable (∀ g ∈ e6RootList,
+      g ∉ tcA2L c₁ d₁ ++ tcA2L c₂ d₂ → (e6ip g c₃, e6ip g d₃) ∈ tcRootTab →
+        ∀ m ∈ tcA2L c₁ d₁ ++ tcA2L c₂ d₂, e6ip g m = 0) := inferInstance
+  have h₅ : Decidable (∀ g ∈ e6RootList,
+      g ∉ tcA2L c₁ d₁ ++ tcA2L c₂ d₂ → (e6ip g c₃, e6ip g d₃) ∈ wtTab →
+        (∃ m ∈ tcA2L c₁ d₁, e6ip g m ≠ 0) ∧ (∃ m ∈ tcA2L c₂ d₂, e6ip g m ≠ 0)) := inferInstance
+  have h₆ : Decidable (∀ u₀ ∈ wtRep, tcA5L c₁ d₁ c₂ d₂ c₃ d₃ u₀) := inferInstance
+  exact inferInstance
 
 theorem e6_canon_frames_1 :
     ∀ p₁ ∈ e6CanonBases.take 30, ∀ p₂ ∈ e6CanonBases,

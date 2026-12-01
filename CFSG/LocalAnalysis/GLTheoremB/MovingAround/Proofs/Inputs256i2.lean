@@ -391,19 +391,19 @@ theorem mem_iSup_specialBlock_of_blocks_two (H : UnitaryPrimaryData hK.bar B x)
         rw [this, map_mul, map_inv, honeO c hcb, hone c hcb, inv_one, mul_one]
       have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((gO : Module.End K V) u) = u := fun u => by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
         rfl
       have h' : ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ F →
           ∀ v ∈ primaryComponent (x : Module.End K V) c,
           ((gO⁻¹ * y : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v := by
         intro c hc hcF v hv
         by_cases hcO : c ∈ O
-        · rw [Units.val_mul, Module.End.mul_apply, ← hgOeq c hc hcO v hv, hinv]
+        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
         · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
           have hcb : c ∉ insert b F := by
             simp only [Finset.mem_insert, not_or]
             exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, Module.End.mul_apply, h c hc hcb v hv, ← hgo, hinv, hgo]
+          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv, ← hgo, hinv, hgo]
       have hrest := ih _ hy' hdet' hone' h'
       have hg_eq : y = gO * (gO⁻¹ * y) := by simp
       rw [hg_eq]
@@ -2656,7 +2656,6 @@ private theorem compCharElem_of_unitary_frame_three (hK : ringChar K = ℓ) (h�
     simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val]
     have h0 : (ε (π b) (π a) : L) ≠ 0 := Units.ne_zero _
     field_simp
-    ring
   have hcoc : ∀ a b c : Fin ν, a ≠ b → b ≠ c → a ≠ c → β a c = -(β a b * β b c) := by
     intro a b c hab hbc hac
     have hcomm := Matrix.SpecialLinearGroup.commutatorElement_transvection hab hbc hac (1 : L) 1

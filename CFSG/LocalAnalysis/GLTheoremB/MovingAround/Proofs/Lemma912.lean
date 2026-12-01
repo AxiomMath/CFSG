@@ -189,12 +189,12 @@ theorem lemma912TypeWeak :
         exact hw'
       · show π ⟨b * (w : G) * b⁻¹, _⟩ = bt * π w * bt⁻¹
         rw [hbt, ← map_inv, ← map_mul, ← map_mul]
-        try rfl
+        rfl
   have hαℒ : ((alphaStarOf p M).subgroupOf M).map π ≤ sSup ℒ := by
     have hα : alphaStarOf p M = pCoreOf 2 M ⊔ ⨆ x : {J' : Subgroup G // JPredStar p M J'}, x.1 := by
       unfold alphaStarOf
       rw [iSup_subtype']
-      try rfl
+      rfl
     have hle1 : (⨆ x : {J' : Subgroup G // JPredStar p M J'}, x.1) ≤ M :=
       iSup_le fun x => x.2.2.1
     have hle2 : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
@@ -222,7 +222,7 @@ theorem lemma912TypeWeak :
   have hιb : ι.range ≤ Subgroup.centralizer ({bt} : Set (↥M ⧸ N)) := by
     rw [hιr]
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hbt, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hbt, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hyJ : (y : G) ∈ J := (Subgroup.mem_subgroupOf).1 hy
@@ -279,7 +279,7 @@ theorem lemma912TypeWeak :
       have hyX : (y : G) ∈ X := (Subgroup.mem_subgroupOf).1 hy
       refine ⟨hαℒ ⟨y, (Subgroup.mem_subgroupOf).2 hyX.1, rfl⟩, ?_⟩
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [hbt, ← map_mul, ← map_mul]
+      rw [commute_iff_eq, hbt, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       exact Subgroup.mem_centralizer_singleton_iff.1 hyX.2

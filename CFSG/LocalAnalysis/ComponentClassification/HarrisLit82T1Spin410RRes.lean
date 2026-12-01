@@ -71,14 +71,14 @@ theorem perpIncl_perpTransport (h2 : (2 : K) ≠ 0)
     perpIncl (perpTransport g w) = g (perpIncl w) := by
   apply perpIncl_perpCoords h2
   have h1 := LinearEquiv.congr_fun hg (perpIncl w)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, La_neg_one_perpIncl] at h1
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, La_neg_one_perpIncl] at h1
   exact h1.symm
 
 theorem perpTransport_mul (h2 : (2 : K) ≠ 0)
     (hh : h * (frame01 K).La (-1) = (frame01 K).La (-1) * h) :
     perpTransport (g * h) = perpTransport g * perpTransport h := by
   refine LinearMap.ext fun w => ?_
-  rw [Module.End.mul_apply, perpTransport_apply (g := g), perpIncl_perpTransport h2 hh w]
+  rw [mul_apply_eq_comp, perpTransport_apply (g := g), perpIncl_perpTransport h2 hh w]
   rfl
 
 theorem perpTransport_one : perpTransport (1 : (Fin 3 ⊕ Fin 3 ⊕ Unit → K) ≃ₗ[K] _) = 1 :=
@@ -169,7 +169,9 @@ theorem spinAction_mem_isoCentLa
   refine ⟨TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction _ _),
     mem_centralizer_singleton_iff.mpr ?_⟩
   have hct : (c : spinGroup (quadOdd 3 K)) * tSeven K = tSeven K * c :=
-    mem_centralizer_singleton_iff.mp c.2
+    (mem_centralizer_singleton_iff.mp c.2).eq
+  change spinAction (quadOdd 3 K) c * (frame01 K).La (-1) =
+    (frame01 K).La (-1) * spinAction (quadOdd 3 K) c
   rw [← spinAction_tSeven, ← map_mul, ← map_mul, hct]
 
 @[expose] noncomputable def spinCent (K : Type) [Field K] :

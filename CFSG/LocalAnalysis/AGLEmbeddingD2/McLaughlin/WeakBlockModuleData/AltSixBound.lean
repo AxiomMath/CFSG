@@ -101,7 +101,7 @@ theorem exists_le_stabilizer_of_card (K : Subgroup (Perm (Fin 6))) (h20 : 20 ∣
     interval_cases n <;> omega
   have : Subsingleton (Sylow 5 K) := by
     exact (Nat.card_eq_one_iff_unique.1 hn).1
-  have : (P : Subgroup K).Normal := Sylow.normal_of_subsingleton P
+  have hPnorm : (P : Subgroup K).Normal := Sylow.normal_of_subsingleton P
   set σ : Perm (Fin 6) := (c : Perm (Fin 6)) with hσ
   have hσ5 : orderOf σ = 5 := by rw [hσ, Subgroup.orderOf_coe, hc]
   have hsupp := card_support_eq_five hσ5
@@ -111,7 +111,7 @@ theorem exists_le_stabilizer_of_card (K : Subgroup (Perm (Fin 6))) (h20 : 20 ∣
   refine ⟨f, fun g hg => ?_⟩
   have hgc : (⟨g, hg⟩ : K) * c * (⟨g, hg⟩ : K)⁻¹ ∈ Subgroup.zpowers c := by
     rw [← hPeq]
-    exact Subgroup.Normal.conj_mem inferInstance c (hPeq ▸ Subgroup.mem_zpowers c) _
+    exact hPnorm.conj_mem c (hPeq ▸ Subgroup.mem_zpowers c) _
   rw [mem_zpowers_iff_mem_range_orderOf, Finset.mem_image] at hgc
   obtain ⟨m, hm, hgm⟩ := hgc
   rw [hc, Finset.mem_range] at hm

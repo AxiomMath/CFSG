@@ -170,7 +170,9 @@ private theorem twJ27_not_p1ThreeLieList (Q : TauCeti.PrimePower) (hQ2 : Q.card 
       ⟨-, q', -, -, h | h | h | h⟩ | ⟨h5, -⟩
     all_goals first
       | omega
-      | (cases h; try exact h1 ⟨hq'p, hq'e⟩)
+      | cases h
+    -- only the `.twistedA 5 q'` case is left, forcing q' = Q and contradicting `hQ2`
+    exact h1 ⟨hq'p, hq'e⟩
 
 private theorem twJ27_seitzGoodIndex (Q : TauCeti.PrimePower) (hQ2 : Q.card ≠ 2) :
     SeitzGoodIndex 3 (twistedA5Index Q).1 := by

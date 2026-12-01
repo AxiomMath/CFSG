@@ -69,7 +69,9 @@ noncomputable abbrev fiveC : Subgroup G := centralizer ({O.φ fiveCyc} : Set G)
 omit [Finite G] in
 theorem fixSub_comm_five {s : Perm (Fin 16)} (hs : s ∈ fixSub fiveSupp) :
     O.φ s ∈ fiveC O := by
-  rw [fiveC, mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [fiveC, mem_centralizer_singleton_iff]
+  show O.φ s * O.φ fiveCyc = O.φ fiveCyc * O.φ s
+  rw [← map_mul, ← map_mul]
   exact congrArg O.φ (comm_fixSub_compl fiveCyc_mem_fixSub hs).symm
 
 @[expose] noncomputable def fiveIncl (K : Subgroup (Perm (Fin 16))) (hK : K ≤ fixSub fiveSupp) :

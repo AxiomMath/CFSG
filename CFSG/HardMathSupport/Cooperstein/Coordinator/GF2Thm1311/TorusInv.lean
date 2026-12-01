@@ -137,7 +137,7 @@ theorem exists_inverted_matrix (σ : K ≃+* K) (hσσ : ∀ x, σ (σ x) = x) (
     | zero => intro v; simp
     | succ m ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       simp only [t, LinearMap.prodMap_apply, LinearMap.mulLeft_apply, LinearMap.id_apply]
       rw [ih]
       simp only [pow_succ]

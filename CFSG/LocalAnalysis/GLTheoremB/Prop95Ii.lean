@@ -78,6 +78,8 @@ theorem barX_pCoreOf_centralizer_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M 
       CFSG.LieType.BorelTits.pCoreOf_le 2 _ ((Subgroup.mem_subgroupOf).1 hy)
     have h1 : (y : G) * d = d * y := Subgroup.mem_centralizer_singleton_iff.1 hyc
     have h2 : y * (⟨d, hdM⟩ : ↥M) = ⟨d, hdM⟩ * y := Subtype.ext h1
+    change (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) y * db =
+      db * (QuotientGroup.mk' (GLAPPrimeCore p ↥M)) y
     rw [hdb, ← map_mul, ← map_mul, h2]
   have hDn : ((barX p M H).subgroupOf
       (Subgroup.centralizer ((Subgroup.zpowers db : Subgroup _) : Set _))).Normal := by

@@ -35,8 +35,8 @@ theorem GL_lt {l y : Nat} (hl : l < 262144) (hy : y < 31671) : CFSG.KD.Fi23Y.GL 
   rw [GL_eq hl hy]
   exact actN_lt _ hy
 
-theorem CD_eq (l : Nat) : CFSG.KD.Fi23Y.CD l = code (l / 512) (l % 512) := by
-  unfold CFSG.KD.Fi23Y.CD code
+theorem CD_eq (l : Nat) : CFSG.KD.Fi23Y.CD l = CFSG.KD.Fi23S.code (l / 512) (l % 512) := by
+  unfold CFSG.KD.Fi23Y.CD CFSG.KD.Fi23S.code
   congr 1
   change l = l / 512 * 512 + l % 512
   omega

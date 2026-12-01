@@ -55,9 +55,12 @@ theorem exists_index_two_of_isE [Finite G] {H T A K : Subgroup G} (hAel : IsElem
           obtain ⟨a, b, hab⟩ := hL.1.2.2
           apply hab
           subst hL'
-          have hs : Subsingleton (↥(⊥ : Subgroup ↥K) ⧸ Subgroup.center ↥(⊥ : Subgroup ↥K)) := by
+          have hs : Subsingleton (↥(⊥ : Subgroup (↥K ⧸ CFSG.solvableRadical ↥K)) ⧸
+              Subgroup.center ↥(⊥ : Subgroup (↥K ⧸ CFSG.solvableRadical ↥K))) := by
+            show Subsingleton (Quotient (QuotientGroup.leftRel
+              (Subgroup.center ↥(⊥ : Subgroup (↥K ⧸ CFSG.solvableRadical ↥K)))))
             infer_instance
-          exact Subsingleton.elim _ _
+          exact hs.elim _ _
         have h1' : Nat.card (E1.barRad ↥K (A.subgroupOf K)) ≠ 1 := fun h =>
           hne (Subgroup.card_eq_one.mp h)
         have h0 : 0 < Nat.card (E1.barRad ↥K (A.subgroupOf K)) := Nat.card_pos

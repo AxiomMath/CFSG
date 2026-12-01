@@ -160,7 +160,7 @@ theorem iSup_torus_eq_diagonalTorus :
   have hD : (Matrix.diagonal D).det = 1 := by
     rw [show Matrix.diagonal D = (g : Matrix _ _ F) from hg.diagonal_diag]
     exact g.2
-  have hgD : g = (⟨Matrix.diagonal D, hD⟩ : SpecialLinearGroup (Fin (m + 1)) F) :=
+  have hgD : g = SpecialLinearGroup.mk (Matrix.diagonal D) hD :=
     Subtype.ext hg.diagonal_diag.symm
   rw [hgD, SpecialLinearGroup.diag_eq_diag2n_prod (0 : Fin (m + 1)) D hD]
   refine Subgroup.noncommProd_mem _ (SpecialLinearGroup.diag_commute 0 D hD) fun i hi => ?_

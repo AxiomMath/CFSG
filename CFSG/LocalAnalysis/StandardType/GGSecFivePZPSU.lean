@@ -187,13 +187,13 @@ private theorem exists_pow_eight_ne (hF : Nat.card F = 64) : ∃ c : F, c ^ 8 �
   by_contra hcon
   push Not at hcon
   let _ := Fintype.ofFinite F
-  have hp := FiniteField.X_pow_card_sub_X_ne_zero F (p := 8) (by norm_num)
+  have hp := Polynomial.X_pow_sub_X_ne_zero (R := F) (n := 8) (by norm_num)
   have hsub : (Finset.univ : Finset F).val ⊆
       (Polynomial.X ^ 8 - Polynomial.X : Polynomial F).roots := fun c _ => by
     rw [Polynomial.mem_roots hp, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
       Polynomial.eval_X, hcon c, sub_self]
   have h1 := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq F (p := 8) (by norm_num), Finset.card_univ,
+  rw [Polynomial.natDegree_X_pow_sub_X (R := F) (n := 8) (by norm_num), Finset.card_univ,
     ← Nat.card_eq_fintype_card, hF] at h1
   omega
 

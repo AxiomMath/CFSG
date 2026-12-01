@@ -168,8 +168,7 @@ theorem exists_u_J3Plain {Y : Type} [Group Y] [Finite Y] (e : Y ≃* NativeSpora
       have hc : ((n⁻¹ * n' : ↥N) : Y) ∈ centralizer ({l} : Set Y) :=
         (Subgroup.mem_subgroupOf.1 hmem).2
       have hk := Subgroup.mem_centralizer_singleton_iff.1 hc
-      have hk' : ((n : Y)⁻¹ * (n' : Y)) * l = l * ((n : Y)⁻¹ * (n' : Y)) := by
-        simpa using hk
+      have hk' : ((n : Y)⁻¹ * (n' : Y)) * l = l * ((n : Y)⁻¹ * (n' : Y)) := hk.eq
       show (n : Y) * l * (n : Y)⁻¹ = (n' : Y) * l * (n' : Y)⁻¹
       calc (n : Y) * l * (n : Y)⁻¹
           = (n : Y) * (l * ((n : Y)⁻¹ * (n' : Y))) * ((n : Y)⁻¹ * (n' : Y))⁻¹ * (n : Y)⁻¹ := by
@@ -236,10 +235,12 @@ theorem exists_u_J3Plain {Y : Type} [Group Y] [Finite Y] (e : Y ≃* NativeSpora
     constructor
     · intro hx
       refine ⟨x.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      have := congrArg Subtype.val hx
-      simpa using this
+      have hcomm : (x : Y) * l = l * (x : Y) := by
+        simpa using congrArg Subtype.val hx
+      exact hcomm
     · intro hx
-      have hx' := Subgroup.mem_centralizer_singleton_iff.1 hx.2
+      have hx' : (x : Y) * l = l * (x : Y) :=
+        (Subgroup.mem_centralizer_singleton_iff.1 hx.2).eq
       exact Subtype.ext (by simpa using hx')
   have hS := card_normalizer_zpowers_le (X := ↥N) (q := q) hq3
   rw [hcentq, hHcard, h18b] at hS

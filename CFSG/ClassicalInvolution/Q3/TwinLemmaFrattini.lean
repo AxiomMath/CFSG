@@ -26,7 +26,7 @@ private theorem displaced_key {U : Subgroup Y} [U.Normal] (hU : IsPGroup 2 U)
     quotientAction (frattini ↥U) (MulAut.conjNormal (H := U))
   let φ : ↥P →* MulAut (↥U ⧸ frattini ↥U) := σ.comp P.subtype
   have hσ : ∀ (g : Y) (u : ↥U),
-      σ g (ι u) = ι ⟨g * u * g⁻¹, Subgroup.Normal.conj_mem ‹U.Normal› _ u.2 g⟩ := by
+      σ g (ι u) = ι ⟨g * u * g⁻¹, (inferInstance : U.Normal).conj_mem _ u.2 g⟩ := by
     intro g u
     exact (quotientAction_apply (frattini ↥U) (MulAut.conjNormal (H := U)) g u).trans
       (congrArg ι (Subtype.ext (MulAut.conjNormal_apply g u)))

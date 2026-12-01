@@ -54,7 +54,7 @@ theorem card_le_pow_of_weylOfType {p : ℕ} {Bs : Subgroup G} {ι : Type} [Finty
       rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff]
       simpa [f, MulAut.smul_def] using hbfix i
     have htop : (MulAction.stabilizer (MulAut ↥Bs) b).comap f = ⊤ := by
-      rw [eq_top_iff, ← M.toCoxeterSystem.subgroup_closure_range_simple]
+      rw [eq_top_iff, ← M.toCoxeterSystem.subgroupClosure_range_simple]
       exact (Subgroup.closure_le _).mpr (by rintro x ⟨i, rfl⟩; exact hHsimple i)
     intro ψ hψ
     have hmem : e.symm ⟨ψ, hψ⟩ ∈ (MulAction.stabilizer (MulAut ↥Bs) b).comap f := by
@@ -117,7 +117,7 @@ private theorem alg_unitGauge_ne_zero {K : Type*} [Field K] {ι : Type*} [Decida
     ∀ i, alg_unitGauge P par root depth hdepth i ≠ 0 := by
   intro i
   induction hd : depth i using Nat.strong_induction_on generalizing i with
-  | h n ih =>
+  | ind n ih =>
     rw [alg_unitGauge.eq_1]
     split
     · exact one_ne_zero

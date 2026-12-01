@@ -82,7 +82,8 @@ theorem mem_blockGroup_extension_iff {ζ : Multiplicative (ZMod 3) →* SpecialL
     g ∈ blockGroup ζ m (.extension e) ↔
       g ∈ levi m (PlaneRaw.Code.extSupport e) ∧ g * tau ζ m e = tau ζ m e * g := by
   show g ∈ levi m _ ⊓ Subgroup.centralizer _ ↔ _
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute]
+  rfl
 
 theorem tau_mem_blockGroup_extension [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K} (hζ : Function.Injective ζ)

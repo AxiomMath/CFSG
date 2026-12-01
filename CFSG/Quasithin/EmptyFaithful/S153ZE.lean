@@ -176,7 +176,8 @@ theorem nB_chain [Finite Q] (B : Subgroup Γ) (N : Subgroup Q) (hN : ∀ g : Γ,
   rw [QuotMod.ker_mk] at h1
   have h1' : rk ↥(F.map (QuotMod.mk N hN)) + rk ↥(F ⊓ N) = rk ↥F := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
   have h2 : rk ↥(F.map (QuotMod.mk N hN)) ≤ rk ↥F' := rk_mono himg
   have h3 := rk_add_rkIdx N
   have h4 := rk_quotMod_top N hN

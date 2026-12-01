@@ -109,7 +109,7 @@ theorem mem_normalizer_normBlock_of_commute_planeScalars
       have hTv : (T : V ≃ₗ[F] V) v = v := (hfix v).2 hv
       refine (hfix _).1 ?_
       have h := congrArg (fun z : normOmega E r => (z : V ≃ₗ[F] V) v) hw
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, hTv] at h
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp, hTv] at h
       exact h.symm
     refine le_antisymm (hle u hu) ?_
     intro v hv
@@ -118,7 +118,7 @@ theorem mem_normalizer_normBlock_of_commute_planeScalars
       hle u⁻¹ hu' ⟨v, hv, rfl⟩
     refine ⟨(u⁻¹ : normOmega E r).1.toLinearMap v, hv', ?_⟩
     change (u : V ≃ₗ[F] V) (((u⁻¹ : normOmega E r) : V ≃ₗ[F] V) v) = v
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
     rfl
   have hconj : ∀ u : normOmega E r, u * T = T * u → ∀ h ∈ normBlock E r P,
       u * h * u⁻¹ ∈ normBlock E r P := by

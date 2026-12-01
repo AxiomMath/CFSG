@@ -98,7 +98,7 @@ theorem l514c_arith_four {R' x c e : ℕ} (he : 1 ≤ e ∧ e ≤ 2) (hx : x + 1
   obtain ⟨he1, he2⟩ := he
   obtain rfl | rfl : e = 1 ∨ e = 2 := by omega
   all_goals rcases hc with rfl | rfl
-  all_goals interval_cases R' <;> (try norm_num at hx) <;> (try norm_num at h) <;> (try omega)
+  all_goals interval_cases R' <;> norm_num at hx <;> norm_num at h <;> omega
 
 theorem l514c_two_adic {k m : ℕ} (hm : 1 ≤ m) (h : 2 ^ k ∣ m * (m + 1)) : 2 ^ k ≤ m + 1 := by
   have hp : Nat.Prime 2 := Nat.prime_two

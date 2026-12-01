@@ -488,7 +488,7 @@ theorem le_perfectResidual_inf_centralizer_sup {K : Subgroup G} {c : G} (hKp : �
   have : Group.IsPerfect K := (Subgroup.isPerfect_iff).mpr hKp
   obtain ⟨⟨n, hn, -⟩, -, -, -⟩ := CFSG.perfect_residual_characterization (G := P)
   have hmap : (perfectResidual P).map φ = ⊤ := by
-    rw [hn, map_derivedSeries_eq hsurj, Group.IsPerfect.derivedSeries_eq_top]
+    rw [hn, Subgroup.map_derivedSeries_eq hsurj, Group.IsPerfect.derivedSeries_eq_top]
   intro k hk
   have hq : QuotientGroup.mk' (CFSG.pCore 2 K) ⟨k, hk⟩ ∈ (perfectResidual P).map φ :=
     hmap ▸ Subgroup.mem_top _

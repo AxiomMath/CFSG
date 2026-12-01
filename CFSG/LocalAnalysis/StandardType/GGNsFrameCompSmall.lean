@@ -50,10 +50,10 @@ theorem eq_one_of_smul_on (hp : p.Prime) (hpq : ¬ p ∣ 2 ^ f + 1) {c : ↥(uni
     induction k with
     | zero => rw [pow_zero, lin_one, pow_zero, one_smul]; rfl
     | succ k ih =>
-      rw [pow_succ', lin_mul, Module.End.mul_apply, ih, map_smul, hl u hu, smul_smul, pow_succ]
+      rw [pow_succ', lin_mul, mul_apply_eq_comp, ih, map_smul, hl u hu, smul_smul, pow_succ]
   have hlp : l ^ p = 1 := by
     have h2 := hpow p
-    rw [hcp, lin_one, Module.End.one_apply] at h2
+    rw [hcp, lin_one, one_apply_eq_self] at h2
     have h3 : (l ^ p - 1) • u = 0 := by rw [sub_smul, ← h2, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hu0)
   have hlq : l ^ (2 ^ f + 1) = 1 := by
@@ -100,7 +100,7 @@ theorem exists_comp_card_le [Finite K] (hA : MaxElemAb p A) (F : PieceFrame f n 
   have hmemVf : ∀ v, v ∈ Vf ↔ lin e v = v := by
     intro v
     rw [hVf, primaryComponent_X_sub_C_one, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
     rfl
   have hUk : rng (F.y k) ≤ Vf := fun u hu => (hmemVf u).mpr (hfixU k (hzero k hk) u hu)
   have hUl : rng (F.y l) ≤ Vf := fun u hu => (hmemVf u).mpr (hfixU l (hzero l hl) u hu)

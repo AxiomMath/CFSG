@@ -93,19 +93,19 @@ theorem ggQ2gx_D5_one_false (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
     have hPA : Ψ * r 0 * Ψ⁻¹ ∈ A := A.mul_mem (A.mul_mem hΨ (hrA 0)) (A.inv_mem hΨ)
     rcases hl with rfl | rfl | rfl
     · refine ⟨Ψ * r 0 * Ψ⁻¹, hPA, fun v => ?_⟩
-      simp only [LinearEquiv.mul_apply, hκΨ, hr, hκΨi]
+      simp only [mul_apply_eq_comp, hκΨ, hr, hκΨi]
       rfl
     · refine ⟨r 1 * r 2 * r 3 * (Ψ * r 0 * Ψ⁻¹) * r 3 * r 2 * r 1, ?_,
         fun v => ?_⟩
       · exact A.mul_mem (A.mul_mem (A.mul_mem (A.mul_mem (A.mul_mem
           (A.mul_mem (hrA 1) (hrA 2)) (hrA 3)) hPA) (hrA 3)) (hrA 2)) (hrA 1)
-      · simp only [LinearEquiv.mul_apply, hκΨ, hr, hκΨi]
+      · simp only [mul_apply_eq_comp, hκΨ, hr, hκΨi]
         rfl
     · refine ⟨r 1 * r 2 * r 4 * (Ψ * r 0 * Ψ⁻¹) * r 4 * r 2 * r 1, ?_,
         fun v => ?_⟩
       · exact A.mul_mem (A.mul_mem (A.mul_mem (A.mul_mem (A.mul_mem
           (A.mul_mem (hrA 1) (hrA 2)) (hrA 4)) hPA) (hrA 4)) (hrA 2)) (hrA 1)
-      · simp only [LinearEquiv.mul_apply, hκΨ, hr, hκΨi]
+      · simp only [mul_apply_eq_comp, hκΨ, hr, hκΨi]
         rfl
   obtain ⟨N, hNA, hκN⟩ := hex
   obtain ⟨u₀, hκu₀⟩ : ∃ u₀ : D.V, κ u₀ = ggg5x_x :=

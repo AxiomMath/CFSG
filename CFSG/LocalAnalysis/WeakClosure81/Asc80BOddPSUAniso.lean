@@ -703,7 +703,8 @@ theorem uCentre_of_eig {P : Type} [Group P] (π : SUid σ n →* P) {E : Subgrou
   have hsub : (⊤ : Subgroup P) ⊓ centralizer ({π x} : Set P) ≤
       ⨆ a ∈ E, ⨆ (_ : a ≠ 1), (⊤ : Subgroup P) ⊓ centralizer ({a} : Set P) :=
     le_iSup₂_of_le (π x) hxE (le_iSup_of_le hx1 le_rfl)
-  exact hsub ⟨mem_top _, mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hcomm])⟩
+  exact hsub ⟨mem_top _, mem_centralizer_singleton_iff.mpr (by
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hcomm])⟩
 
 end USeitz
 

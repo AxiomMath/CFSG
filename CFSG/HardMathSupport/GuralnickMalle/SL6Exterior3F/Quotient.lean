@@ -158,7 +158,7 @@ theorem exists_independent_transvections (K : Type) [Field K] [Finite K] [CharP 
     exact h4
   have phi_e (a : ↥A) (ha : qhom a = 1) : phi a ha e = 0 := by
     have hzero : (glNatAct K (a : GL (Fin 6) K) - 1) e = 0 := by
-      rw [LinearMap.sub_apply, glNatAct_apply, hfix a.1 a.2, Module.End.one_apply, sub_self]
+      rw [LinearMap.sub_apply, glNatAct_apply, hfix a.1 a.2, one_apply_eq_self, sub_self]
     have h := phi_smul a ha e
     rw [hzero, smul_eq_zero] at h
     exact h.resolve_right he
@@ -166,7 +166,7 @@ theorem exists_independent_transvections (K : Type) [Field K] [Finite K] [CharP 
       glNatAct K (a : GL (Fin 6) K) = 1 + (phi a ha).smulRight e := by
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.add_apply, LinearMap.smulRight_apply, phi_smul a ha v,
-      LinearMap.sub_apply, Module.End.one_apply]
+      LinearMap.sub_apply, one_apply_eq_self]
     abel
   have hQrank : finrank K Q = 5 := by
     have hL1 : finrank K L = 1 := by

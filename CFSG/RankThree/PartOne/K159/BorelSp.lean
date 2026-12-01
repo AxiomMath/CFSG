@@ -230,7 +230,7 @@ omit [Finite K] in
 theorem nonempty_isometryGroup_mulEquiv_statedSp {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (B : LinearMap.BilinForm K V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
     {m : ℕ} (hdim : Module.finrank K V = 2 * m) :
-    Nonempty (↥(TauCeti.BilinForm.isometryGroup B) ≃* StatedSp m K) := by
+    Nonempty (↥(LinearMap.BilinForm.isometryGroup B) ≃* StatedSp m K) := by
   obtain ⟨m', b, hm', hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hnd
   have hmm : m' = m := by omega
@@ -239,7 +239,7 @@ theorem nonempty_isometryGroup_mulEquiv_statedSp {V : Type*} [AddCommGroup V] [M
     rw [CFSG.ClassicalGroups.Symplectic.blueprintGram_eq_neg_J]
     ext i j
     simp [CharTwo.neg_eq]
-  have hmap : (TauCeti.BilinForm.isometryGroup B).map
+  have hmap : (LinearMap.BilinForm.isometryGroup B).map
       (CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv b).toMonoidHom =
       StatedSp m' K := by
     ext M

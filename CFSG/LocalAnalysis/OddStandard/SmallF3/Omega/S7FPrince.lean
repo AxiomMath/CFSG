@@ -101,7 +101,7 @@ theorem s7f_prince_of_frame [Finite G] {t : G} {B E H : Subgroup G}
     obtain ⟨e, he, hkb⟩ := F.kap_surj b hb
     have he' : e ∈ U ⊔ zpowers t := by rw [sup_comm, hsup]; exact he
     obtain ⟨u, hu, y, hy, rfl⟩ :=
-      (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left htnorm).mp he'
+      (Subgroup.mem_sup_of_right_le_normalizer_left htnorm).mp he'
     have hyE : y ∈ E := (Subgroup.zpowers_le.mpr F.t_mem) hy
     have hy1 : s7fKap t y = 1 := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

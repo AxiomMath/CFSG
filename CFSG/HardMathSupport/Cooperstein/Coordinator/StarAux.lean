@@ -264,7 +264,7 @@ theorem pCore_eq_bot_of_surjective (ψ : Y →* H) (hψ : Function.Surjective ψ
       have hK'p : IsPGroup 2 ↥K' := hRp.to_le hKR
       have : Group.IsNilpotent ↥K' := hK'p.isNilpotent
       have hsub : Subsingleton ↥K' := by
-        obtain ⟨n, hn⟩ := (Group.IsSolvable.solvable : ∃ n, derivedSeries ↥K' n = ⊥)
+        obtain ⟨n, hn⟩ := (Group.IsSolvable.solvable : ∃ n, Subgroup.derivedSeries ↥K' n = ⊥)
         rw [Group.IsPerfect.derivedSeries_eq_top] at hn
         exact (Subgroup.subsingleton_iff).mp (subsingleton_of_top_eq_bot hn)
       have hall : ∀ k ∈ K, ψ k = 1 := fun k hk => by

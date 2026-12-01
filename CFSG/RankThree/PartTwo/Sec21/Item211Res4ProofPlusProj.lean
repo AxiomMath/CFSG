@@ -111,8 +111,8 @@ theorem bridge [Finite K] [Nonempty n] (G : Subgroup (GL n K))
   refine ⟨fun s => ?_, fun g hg h hh => ?_, fun x hx => ?_⟩
   ·
     refine Subgroup.mem_inf.mpr ⟨⟨_, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, iotaOf_apply, ← map_mul, ← map_mul, ← map_mul,
-      ← map_mul, hφG]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, iotaOf_apply, ← map_mul,
+      ← map_mul, ← map_mul, ← map_mul, hφG]
   ·
     obtain ⟨⟨y1, rfl⟩, hy1⟩ := Subgroup.mem_inf.mp hg
     obtain ⟨⟨y2, rfl⟩, hy2⟩ := Subgroup.mem_inf.mp hh

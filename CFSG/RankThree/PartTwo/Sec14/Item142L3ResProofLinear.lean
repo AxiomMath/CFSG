@@ -108,7 +108,8 @@ theorem diagSL_one (h : (1 : K) * 1 * 1 = 1) : diagSL 1 1 1 h = 1 := by
 
 theorem mem_torusSL {c : GL (Fin 3) K} {g : SpecialLinearGroup (Fin 3) K} :
     g ∈ torusSL c ↔ (c : Matrix (Fin 3) (Fin 3) K) * g = (g : Matrix (Fin 3) (Fin 3) K) * c := by
-  rw [torusSL, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Units.ext_iff]
+  rw [torusSL, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    Units.ext_iff]
   exact eq_comm
 
 theorem conjUnit_mem_torusSL {c h : GL (Fin 3) K} {s : Kˣ}

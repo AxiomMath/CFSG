@@ -115,7 +115,7 @@ theorem orth2_fixedComponentImage_le_fixSub (hinj : Function.Injective
     (not_coprime_card_of_orderOf_orth hp hmemF hρw)
   rintro _ ⟨t, ht, rfl⟩
   refine Subgroup.mem_inf.2 ⟨hH ⟨t, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 (hle ht)]
+  exact (Subgroup.mem_centralizer_singleton_iff.1 (hle ht)).map MulAut.conj
 
 include hK hQ in
 theorem orth2_fixes_fixedSpace {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q 3 x)

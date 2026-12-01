@@ -19,9 +19,9 @@ theorem fStar_le (M : Subgroup G) : fStar M ≤ M := by
 theorem fStar_normal [Finite G] {M : Subgroup G} {g x : G} (hg : g ∈ M) (hx : x ∈ fStar M) :
     g * x * g⁻¹ ∈ fStar M := by
   obtain ⟨f, hf, rfl⟩ := hx
-  have : (CFSG.generalizedFitting ↥M).Normal :=
+  have hN : (CFSG.generalizedFitting ↥M).Normal :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := ↥M)).2
-  exact ⟨⟨g, hg⟩ * f * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem inferInstance f hf ⟨g, hg⟩, rfl⟩
+  exact ⟨⟨g, hg⟩ * f * ⟨g, hg⟩⁻¹, hN.conj_mem f hf ⟨g, hg⟩, rfl⟩
 
 theorem fStar_cent [Finite G] {M : Subgroup G} {y : G} (hy : y ∈ M)
     (h : ∀ q ∈ fStar M, y * q = q * y) : y ∈ fStar M := by

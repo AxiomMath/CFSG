@@ -262,7 +262,7 @@ theorem oddCore_eq [Finite Γ] (hqs : CFSG.IsQuasisimple Λ) (hfs : generalizedF
       · have h3 : ⁅l, n⁆ = l * (n * l⁻¹ * n⁻¹) := by
           simp only [commutatorElement_def]; group
         rw [h3]
-        exact mul_mem hl (Subgroup.Normal.conj_mem ‹Λ.Normal› l⁻¹ (Λ.inv_mem hl) n)
+        exact mul_mem hl (‹Λ.Normal›.conj_mem l⁻¹ (Λ.inv_mem hl) n)
     have h2 : ⁅⁅Λ, N⁆, Λ⁆ = ⊥ := by
       refine le_bot_iff.mp ?_
       calc ⁅⁅Λ, N⁆, Λ⁆ ≤ ⁅zc Λ, Λ⁆ := Subgroup.commutator_mono h1 le_rfl

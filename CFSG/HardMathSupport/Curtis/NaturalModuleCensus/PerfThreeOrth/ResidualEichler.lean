@@ -32,7 +32,7 @@ theorem res_mem_isometryCentralizer_of_conj {x g : V ≃ₗ[K] V}
     g ∈ isometryCentralizer Q x := by
   refine mem_isometryCentralizer.2 ⟨TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 hg, fun v => ?_⟩
   have := congrArg (fun f : V ≃ₗ[K] V => f (x v)) h
-  simp only [LinearEquiv.mul_apply] at this
+  simp only [mul_apply_eq_comp] at this
   rw [← this]
   simp
 

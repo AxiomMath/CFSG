@@ -38,7 +38,7 @@ theorem hom_eq_of_central_ker3 {n : ℕ} {X : Type*} [Group X] (θ : SL(n, F) �
   have hz : ∀ l, z l = 1 := by
     intro l
     have h3 : z (l ^ 3) = 1 := by
-      have : l ^ 3 ∈ z.ker := Abelianization.commutator_subset_ker z (hL l)
+      have : l ^ 3 ∈ z.ker := Group.Abelianization.commutator_le_ker z (hL l)
       exact this
     rw [map_pow] at h3
     have h3' : ((h l)⁻¹ * f l) ^ 3 = 1 := by

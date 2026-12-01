@@ -15,7 +15,7 @@ open TauCeti
 private theorem presentation_eq : SporadicName.McL.presentation = Sporadic.mclPresentation := rfl
 
 theorem nonempty_mulEquiv_carrier_McL
-    [IsSimpleGroup SporadicName.McL.Group] :
+    (h : IsSimpleGroup SporadicName.McL.Group) :
     Nonempty (SporadicName.McL.Group ≃* Blueprint.NativeSporadic.Carrier .McL) := by
   have : Nontrivial CFSG.Sporadic.McL.J :=
     nontrivial_of_two_le_natCard (k := 898128000) (by norm_num)
@@ -29,7 +29,7 @@ theorem nonempty_mulEquiv_carrier_McL
 theorem tcExcludedSporadic_McL :
     TCExcludedSporadic .McL :=
   tcExcludedSporadic_of_equiv .McL (T := Blueprint.NativeSporadic.Carrier .McL)
-    (fun _ => nonempty_mulEquiv_carrier_McL) (by
+    (fun h => nonempty_mulEquiv_carrier_McL h) (by
       obtain ⟨E, hE, hc⟩ := CFSG.SectionRank.McL_elementary_three_rank_four
       exact ⟨E, hE, 4, by norm_num, hc⟩)
 

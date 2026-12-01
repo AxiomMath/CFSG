@@ -34,7 +34,7 @@ section Final
 
 
 theorem goodK_of_mem_tbL (hinv : letterInvCheck () = true) (hsyl : SylFact)
-    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw) [Finite Gmat]
+    (hP : ∀ P : Subgroup Gmat, P ≤ CQ → IsPGroup 3 P → P ≤ Subgroup.zpowers tbw)
     (hroots : rootsOK () = true) (hfib : ∀ k < 4, FibreRoots k) (ht3 : ∀ k < 4, tG k ^ 3 = 1)
     (hgood : ∀ c ∈ rootClaims, RootGood c) {x : Gmat} (hx : x ∈ tbL) (hx3 : x ^ 3 = 1)
     (hx1 : x ≠ 1) : GoodK x := by

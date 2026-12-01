@@ -59,7 +59,7 @@ theorem card_le_pow_centralizer_of_scalar_pow {K : Type} [Field K] [Finite K] {p
       exact lam.ne_zero hb.symm
     · exact hlam (Units.mk0 b hb0) (Units.ext (by rwa [Units.val_pow_eq_pow_val, Units.val_mk0]))
   have : Fact (Irreducible (X ^ p - C (lam : K) : K[X])) :=
-    ⟨X_pow_sub_C_irreducible_of_prime hp hζ⟩
+    ⟨irreducible_X_pow_sub_C_of_prime hp hζ⟩
   let x : Module.End K (Fin N → K) :=
     Matrix.toLin' ((D : GL (Fin N) K) : Matrix (Fin N) (Fin N) K)
   have hxl : aeval x (X ^ p - C (lam : K) : K[X]) = 0 := by
@@ -196,11 +196,11 @@ theorem card_le_pow_centralizer_of_scalar_pow {K : Type} [Field K] [Finite K] {p
     { toFun := eF
       map_one' := by
         refine LinearEquiv.ext fun v => ?_
-        rw [LinearEquiv.coe_ofLinearMap, hlinF_one, LinearEquiv.coe_one]
+        rw [LinearEquiv.coe_ofLinearMap, hlinF_one, FunLike.coe_one_eq_id]
         rfl
       map_mul' := fun a b => by
         refine LinearEquiv.ext fun v => ?_
-        rw [LinearEquiv.mul_apply, LinearEquiv.coe_ofLinearMap,
+        rw [mul_apply_eq_comp, LinearEquiv.coe_ofLinearMap,
           LinearEquiv.coe_ofLinearMap, LinearEquiv.coe_ofLinearMap, ← hlinF_mul]
         rw [Module.End.mul_eq_comp, LinearMap.comp_apply] }
   let bF : Module.Basis (Fin (Module.finrank (FT K p (lam : K)) (Fin N → K)))

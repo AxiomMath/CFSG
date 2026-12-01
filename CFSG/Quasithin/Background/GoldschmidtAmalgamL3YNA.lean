@@ -100,6 +100,7 @@ omit h [Finite D] in
 theorem mem_centralizer_singleton_iff' {g c : D} :
     g ∈ Subgroup.centralizer ({c} : Set D) ↔ g * c * g⁻¹ = c := by
   rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+  exact Commute.symm_iff
 
 theorem exists_transposition {u β₁ β₂ β₃ : CosetGeom (A ⊔ B) A B} (hu : vtype u = false)
     (h1 : (graph (A ⊔ B) A B).Adj u β₁) (h2 : (graph (A ⊔ B) A B).Adj u β₂)

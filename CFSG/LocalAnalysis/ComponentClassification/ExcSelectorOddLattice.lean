@@ -44,7 +44,7 @@ theorem exists_odd_iform_single {t : ℤ}
   by_contra h
   push Not at h
   have hev : ∀ i, iform s (Pi.single i 1) % 2 = 0 := fun i =>
-    Int.even_iff.1 (Int.not_odd_iff_even.1 (h i))
+    Int.even_iff.1 (h i)
   set r := bitVec (parityBits s) with hr_def
   set w : Fin τ.rank → ℤ := fun i => s i / 2 with hw_def
   have hsr : s = r + (2 : ℤ) • w := eq_bitVec_add s

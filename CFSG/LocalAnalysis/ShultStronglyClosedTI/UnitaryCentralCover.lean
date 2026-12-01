@@ -37,7 +37,7 @@ theorem unitaryCover_hyperbolic_kernel_eq_bot
   let Q : Sylow 2 G := unitaryCoverSylow J f hf hcard hfixed hJ
   let : IsElementaryAbelian 2 (commutator (Q : Subgroup G)) :=
     (unitaryCoverRoot_layers_elementary J (2 ^ f) hcard hfixed hJ).1
-  let : IsElementaryAbelian 2 (Abelianization (Q : Subgroup G)) :=
+  let : IsElementaryAbelian 2 (Group.Abelianization (Q : Subgroup G)) :=
     (unitaryCoverRoot_layers_elementary J (2 ^ f) hcard hfixed hJ).2
   have hclass : commutator (Q : Subgroup G) ≤ Subgroup.center (Q : Subgroup G) := by
     change commutator (unitaryCoverRoot J hJ) ≤ Subgroup.center (unitaryCoverRoot J hJ)

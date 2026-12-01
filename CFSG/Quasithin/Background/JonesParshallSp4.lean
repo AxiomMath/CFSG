@@ -48,8 +48,7 @@ theorem vec4_zero : vec4 (0 : F) 0 0 0 = 0 := by
     x (.inr 1) * y (.inl 1)
 
 theorem bil_eq (x y : Ix → F) : bil x y = x ⬝ᵥ (spJ F *ᵥ y) := by
-  simp [bil, spJ, dotProduct, mulVec, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks,
-    one_apply]
+  simp [bil, spJ, dotProduct, mulVec, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks]
   ring
 
 theorem bil_vec4 (a b c d a' b' c' d' : F) :
@@ -152,14 +151,14 @@ theorem upMat_smul (S : Matrix (Fin 2) (Fin 2) F) (a b c d : F) :
     upMat S *ᵥ vec4 a b c d =
       vec4 (a + S 0 0 * c + S 0 1 * d) (b + S 1 0 * c + S 1 1 * d) c d := by
   rw [upMat, fromBlocks_mulVec_vec4]
-  simp [one_apply]
+  simp
 
 omit [CharP F 2] in
 theorem loMat_smul (S : Matrix (Fin 2) (Fin 2) F) (a b c d : F) :
     loMat S *ᵥ vec4 a b c d =
       vec4 a b (S 0 0 * a + S 0 1 * b + c) (S 1 0 * a + S 1 1 * b + d) := by
   rw [loMat, fromBlocks_mulVec_vec4]
-  simp [one_apply]
+  simp
 
 omit [CharP F 2] in
 theorem leviMat_smul (A D : Matrix (Fin 2) (Fin 2) F) (a b c d : F) :
@@ -223,12 +222,12 @@ theorem spY_smul (a b d x y z w : F) :
 theorem levi_one_mul (t : F) :
     (!![1, t; 0, 1] : Matrix (Fin 2) (Fin 2) F)ᵀ * !![1, 0; t, 1] = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
 
 theorem levi_one_mul' (t : F) :
     (!![1, 0; t, 1] : Matrix (Fin 2) (Fin 2) F)ᵀ * !![1, t; 0, 1] = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
 
 @[expose] def spZ (t : F) : ↥(sp4 F) := spLevi !![1, t; 0, 1] !![1, 0; t, 1] (levi_one_mul t)
 
@@ -250,7 +249,7 @@ omit [CharP F 2] in
 theorem diag_mul_inv {c d : F} (hc : c ≠ 0) (hd : d ≠ 0) :
     (!![c, 0; 0, d] : Matrix (Fin 2) (Fin 2) F)ᵀ * !![c⁻¹, 0; 0, d⁻¹] = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, hc, hd]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hc, hd]
 
 @[expose] def spH (c d : F) (hc : c ≠ 0) (hd : d ≠ 0) : ↥(sp4 F) :=
   spLevi !![c, 0; 0, d] !![c⁻¹, 0; 0, d⁻¹] (diag_mul_inv hc hd)
@@ -270,7 +269,7 @@ theorem iotaMat_mem {a b c d : F} (h : a * d + b * c = 1) :
   rw [iotaMat, sp_fromBlocks, spJ]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   congr 1 <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_two] <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
     first
     | linear_combination h
     | linear_combination (c * a) * h2

@@ -3,7 +3,7 @@ module
 public import TauCeti.Algebra.AlgebraicGroup.Representation.Embedding
 public import TauCeti.Algebra.Coalgebra.Subcoalgebra.Map
 public import TauCeti.LinearAlgebra.End.FiniteOrder
-public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint
+public import TauCeti.Algebra.AlgebraicGroup.Representation.SemisimplePoint.Basic
 public import TauCeti.RingTheory.FiniteType.PointSeparation
 
 public noncomputable section
@@ -72,7 +72,7 @@ theorem basePointsRepresentation_naturality (f : TauCeti.Comodule.Hom k H M N)
 theorem regular_basePointsRepresentation_naturality (f : H →ₐc[k] H)
     (g : WithConv (H →ₐ[k] k)) (x : H) :
     f (TauCeti.Comodule.basePointsRepresentation (H := H) H
-      (TauCeti.AlgHom.mapDomain f g) x) =
+      (BialgHom.mapDomain f g) x) =
       TauCeti.Comodule.basePointsRepresentation (H := H) H g (f x) := by
   have h := LinearMap.congr_fun (f.baseChange_comp_endOfPoint_regular g.ofConv)
     ((1 : k) ⊗ₜ[k] x)
@@ -89,7 +89,7 @@ theorem regular_basePointsRepresentation_naturality (f : H →ₐc[k] H)
     (BialgHom.toAlgHom_toLinearMap f).symm
   simp only [LinearMap.comp_apply, LinearMap.baseChange_tmul, hlid] at h'
   simpa only [
-    TauCeti.AlgHom.mapDomain_apply, WithConv.ofConv_toConv,
+    BialgHom.mapDomain_apply, WithConv.ofConv_toConv,
     BialgHom.coe_toAlgHom, hf, AlgHom.toLinearMap_apply] using h'
 
 end PointAction
@@ -102,11 +102,11 @@ variable [AddCommMonoid M] [Module k M] [TauCeti.Comodule k H M]
 theorem pointsMulEquiv_coordinateBialgHom_eq_toMatrix
     {n : ℕ} (b : Module.Basis (Fin n) k M) (g : WithConv (H →ₐ[k] k)) :
     (TauCeti.GeneralLinear.pointsMulEquiv n
-        (TauCeti.AlgHom.mapDomain (TauCeti.Comodule.coordinateBialgHom (H := H) b) g) :
+        (BialgHom.mapDomain (TauCeti.Comodule.coordinateBialgHom (H := H) b) g) :
       Matrix (Fin n) (Fin n) k) =
     LinearMap.toMatrixAlgEquiv b
       (TauCeti.Comodule.basePointsRepresentation (H := H) M g) := by
-  rw [TauCeti.AlgHom.mapDomain_apply, AlgHom.pointsMulEquiv_comp_coordinateBialgHom]
+  rw [BialgHom.mapDomain_apply, AlgHom.pointsMulEquiv_comp_coordinateBialgHom]
   ext i j
   rw [Matrix.map_apply, TauCeti.Comodule.coefficientMatrix_apply,
     LinearMap.toMatrixAlgEquiv_apply]
@@ -217,7 +217,7 @@ theorem coordinateActor_isSemisimple (h3 : (3 : k) ≠ 0) :
 theorem coordinateActor_intertwines (g : WithConv (H →ₐ[k] k)) :
     (coordinateActor σ D hD : Module.End k D.toRegularSubcomodule) ∘ₗ
         TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-          (TauCeti.AlgHom.mapDomain σ g) =
+          (BialgHom.mapDomain σ g) =
       TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g ∘ₗ
         (coordinateActor σ D hD : Module.End k D.toRegularSubcomodule) := by
   apply LinearMap.ext
@@ -225,7 +225,7 @@ theorem coordinateActor_intertwines (g : WithConv (H →ₐ[k] k)) :
   apply Subtype.ext
   change (coordinateActor σ D hD
       (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-        (TauCeti.AlgHom.mapDomain σ g) x) : H) =
+        (BialgHom.mapDomain σ g) x) : H) =
     (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g
       (coordinateActor σ D hD x) : H)
   rw [coordinateActor_apply, basePointsRepresentation_subcomodule_apply,
@@ -247,7 +247,7 @@ theorem coordinateActorEquiv_toLinearMap :
 include hσ in
 theorem coordinateActor_conj (g : WithConv (H →ₐ[k] k)) :
     TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-        (TauCeti.AlgHom.mapDomain σ g) =
+        (BialgHom.mapDomain σ g) =
       (coordinateActorEquiv σ hσ D hD).symm.toLinearMap ∘ₗ
         TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g ∘ₗ
         (coordinateActorEquiv σ hσ D hD).toLinearMap := by
@@ -260,7 +260,7 @@ theorem coordinateActor_conj (g : WithConv (H →ₐ[k] k)) :
   rw [LinearEquiv.apply_symm_apply]
   change coordinateActor σ D hD
       (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule
-        (TauCeti.AlgHom.mapDomain σ g) x) =
+        (BialgHom.mapDomain σ g) x) =
     TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule g
       (coordinateActor σ D hD x)
   exact h
@@ -320,7 +320,7 @@ structure SemisimpleAffineCoordinatesThree
     Module.End.IsSemisimple actor.toLinearMap
   actor_conj : ∀ g : WithConv (H →ₐ[k] k),
     TauCeti.Comodule.basePointsRepresentation (H := H) coalgebra.toRegularSubcomodule
-        (TauCeti.AlgHom.mapDomain σ g) =
+        (BialgHom.mapDomain σ g) =
       actor.symm.toLinearMap ∘ₗ
         TauCeti.Comodule.basePointsRepresentation (H := H) coalgebra.toRegularSubcomodule g ∘ₗ
         actor.toLinearMap
@@ -378,7 +378,7 @@ theorem conjugatingActor_cube : E.conjugatingActor ^ 3 = 1 := by
   rw [hu, inv_one]
 
 theorem pointRepresentation_mapDomain_eq_conj (g : WithConv (H →ₐ[k] k)) :
-    E.pointRepresentation (TauCeti.AlgHom.mapDomain σ g) =
+    E.pointRepresentation (BialgHom.mapDomain σ g) =
       (E.conjugatingActor : Module.End k E.coalgebra.toRegularSubcomodule) *
         E.pointRepresentation g *
         (((E.conjugatingActor)⁻¹ :
@@ -402,7 +402,7 @@ theorem pointRepresentation_mapDomain_eq_conj (g : WithConv (H →ₐ[k] k)) :
 abbrev matrixRepresentation : WithConv (H →ₐ[k] k) →*
     Matrix.GeneralLinearGroup (Fin E.dimension) k :=
   (TauCeti.GeneralLinear.pointsMulEquiv E.dimension).toMonoidHom.comp
-    (TauCeti.AlgHom.mapDomain (TauCeti.Comodule.coordinateBialgHom (H := H) E.basis))
+    (BialgHom.mapDomain (TauCeti.Comodule.coordinateBialgHom (H := H) E.basis))
 
 def conjugatingMatrix : Matrix.GeneralLinearGroup (Fin E.dimension) k :=
   Units.mapEquiv (LinearMap.toMatrixAlgEquiv E.basis).toMulEquiv E.conjugatingActor
@@ -427,7 +427,7 @@ theorem matrixRepresentation_injective : Function.Injective E.matrixRepresentati
   exact congrArg Units.val heq
 
 theorem matrixRepresentation_mapDomain_eq_conj (g : WithConv (H →ₐ[k] k)) :
-    E.matrixRepresentation (TauCeti.AlgHom.mapDomain σ g) =
+    E.matrixRepresentation (BialgHom.mapDomain σ g) =
       E.conjugatingMatrix * E.matrixRepresentation g * E.conjugatingMatrix⁻¹ := by
   apply Units.ext
   have hm (x : WithConv (H →ₐ[k] k)) :
@@ -447,12 +447,12 @@ theorem matrixRepresentation_mapDomain_eq_conj (g : WithConv (H →ₐ[k] k)) :
 
 theorem mapDomain_cube (E : SemisimpleAffineCoordinatesThree H σ)
     (g : WithConv (H →ₐ[k] k)) :
-    TauCeti.AlgHom.mapDomain σ (TauCeti.AlgHom.mapDomain σ
-      (TauCeti.AlgHom.mapDomain σ g)) = g := by
+    BialgHom.mapDomain σ (BialgHom.mapDomain σ
+      (BialgHom.mapDomain σ g)) = g := by
   apply E.matrixRepresentation_injective
   calc
-    E.matrixRepresentation (TauCeti.AlgHom.mapDomain σ (TauCeti.AlgHom.mapDomain σ
-        (TauCeti.AlgHom.mapDomain σ g))) =
+    E.matrixRepresentation (BialgHom.mapDomain σ (BialgHom.mapDomain σ
+        (BialgHom.mapDomain σ g))) =
         E.conjugatingMatrix ^ 3 * E.matrixRepresentation g * (E.conjugatingMatrix ^ 3)⁻¹ := by
       rw [E.matrixRepresentation_mapDomain_eq_conj,
         E.matrixRepresentation_mapDomain_eq_conj, E.matrixRepresentation_mapDomain_eq_conj]
@@ -470,7 +470,7 @@ theorem coordinateEnd_cube [IsAlgClosed k] [IsReduced H]
   intro g
   have h := congrArg (fun f : WithConv (H →ₐ[k] k) => f.ofConv x)
     (E.mapDomain_cube (WithConv.toConv g))
-  simpa only [TauCeti.AlgHom.mapDomain_apply, WithConv.ofConv_toConv, AlgHom.comp_apply,
+  simpa only [BialgHom.mapDomain_apply, WithConv.ofConv_toConv, AlgHom.comp_apply,
     BialgHom.comp_apply, BialgHom.coe_toAlgHom, BialgHom.id_apply] using h
 
 end SemisimpleAffineCoordinatesThree

@@ -325,7 +325,7 @@ private theorem ker_tauSubOneHom (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
     have h3 : (T : M₀.E →ₗ[K] M₀.E) (M₀.π (x : G)) = M₀.π (x : G) :=
       (comm_mem_iff_fix htQ hTπ x.2).mp hz
     have h2 : ((T : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π (x : G)) = 0 := by
-      simpa only [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using h3
+      simpa only [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using h3
     show Multiplicative.ofAdd (((T : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π (x : G))) = 1
     rw [h2]
     rfl

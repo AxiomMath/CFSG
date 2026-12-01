@@ -80,7 +80,7 @@ private lemma false_of_half {S : Subgroup Y} (e : SylAhat8 ≃* ↥S)
   have hfS : ∀ v, P v → k⁻¹ * ι v * k ∈ S := by
     intro v hv
     apply hC
-    rw [mem_centralizer_singleton_iff, hzk, hconj, hconj, hcomm v b₀ hv hb₀]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hzk, hconj, hconj, hcomm v b₀ hv hb₀]
   let ψ : {v : U4 // P v} → {g : SylAhat8 // g * uAhat8 = uAhat8 * g ∧ g * g = 1} :=
     fun v => ⟨e.symm ⟨k⁻¹ * ι v.1 * k, hfS v.1 v.2⟩, by
       have he : ∀ s : SylAhat8, ((e s : ↥S) : Y) = k⁻¹ * ι v.1 * k →

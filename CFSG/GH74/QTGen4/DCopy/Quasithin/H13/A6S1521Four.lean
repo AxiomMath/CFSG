@@ -47,7 +47,7 @@ theorem input13521Four_of_cent_F4
         ⟨P.b, Subgroup.mem_sup_right (Subgroup.mem_zpowers P.b)⟩ *
           Subgroup.inclusion le_sup_left k :=
       Subtype.ext (QL.comm _ (Subgroup.mem_subgroupOf.mp hk))
-    rw [hf, MonoidHom.comp_apply, ← map_mul, hkb, map_mul]
+    rw [hf, MonoidHom.comp_apply, Commute, SemiconjBy, ← map_mul, hkb, map_mul]
   have hcard : Nat.card ((QL.L.subgroupOf P.K).map f) = Nat.card QL.L := by
     rw [Subgroup.card_map_of_injective hinj]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLK).toEquiv

@@ -361,7 +361,7 @@ theorem conj_rho1_of_mem_Nrho1
 
 theorem mem_Crho1_iff {g : Equiv.Perm (Fin 1782)} :
     g ∈ Crho1 ↔ g * rho1 = rho1 * g ∧ g ∈ suzM := by
-  rw [Crho1, mem_inf, mem_centralizer_singleton_iff]
+  rw [Crho1, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem Crho1_le_Nrho1 :
     Crho1 ≤ Nrho1 := fun g hg => by
@@ -738,7 +738,8 @@ section C1
 theorem mem_invE_one_iff
     {g : Equiv.Perm (Fin 1782)} :
     g ∈ invE 1 ↔ g * suzInv 1 = suzInv 1 * g ∧ g ∈ suzM := by
-  rw [invE_eq_centM (by norm_num : 1 < 4), centM, mem_inf, mem_centralizer_singleton_iff]
+  rw [invE_eq_centM (by norm_num : 1 < 4), centM, mem_inf, mem_centralizer_singleton_iff,
+    commute_iff_eq]
 
 theorem s1_mem_invE :
     s1 ∈ invE 1 := mem_invE_one_iff.2 ⟨comm_facts.2.2.2.2.1, s1_mem_suzM⟩

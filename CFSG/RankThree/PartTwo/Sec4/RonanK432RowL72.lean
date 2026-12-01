@@ -158,25 +158,22 @@ theorem l72_flip :
 
 end Wreath
 
-theorem listRow_sl7 [Finite (Matrix.SpecialLinearGroup (Fin 7) (GaloisField 2 1))] :
+theorem listRow_sl7 :
     ListRow (Matrix.SpecialLinearGroup (Fin 7) (GaloisField 2 1)) :=
   listRow_of_wreath3 l72_wreathFacts l72_card_wreathW
     (by rw [Item434SmallTwoOther.L72.card_SL7]; norm_num) l72_flip
 
-theorem listRow_l72 [Finite (projSL 7 (GaloisField 2 1))] :
-    ListRow (projSL 7 (GaloisField 2 1)) := by
-  have : Finite (Matrix.SpecialLinearGroup (Fin 7) (GaloisField 2 1)) :=
-    Finite.of_injective _ Subtype.val_injective
-  exact ListRow.of_mulEquiv (Item434SmallTwoOther.slEquivProjSL (by norm_num)) listRow_sl7
+theorem listRow_l72 :
+    ListRow (projSL 7 (GaloisField 2 1)) :=
+  ListRow.of_mulEquiv (Item434SmallTwoOther.slEquivProjSL (by norm_num)) listRow_sl7
 
-theorem outerRow_l72 [Finite (projSL 7 (GaloisField 2 1))] :
+theorem outerRow_l72 :
     OuterRow (projSL 7 (GaloisField 2 1)) :=
   outerRow_of_not_three_dvd_outer
     (Item434SmallTwoOther.not_three_dvd_card_outer_projSL_gf2 (by norm_num))
 
 theorem row_l72 : RowOf (projSL 7 (GaloisField 2 1)) := by
   intro S _ _ _ _ ⟨e⟩
-  have : Finite (projSL 7 (GaloisField 2 1)) := Finite.of_equiv S e.toEquiv
   exact GoodRow.of_mulEquiv e.symm ⟨listRow_l72, outerRow_l72⟩
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

@@ -118,7 +118,8 @@ theorem s15_T7_rk_binaryNatural {V : Type*} [CommGroup V] {H : Subgroup (MulAut 
     {U : Subgroup V} (h : BinaryNaturalSL H U ⊥ 3 1) : rk ↥U = 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold rk
-  rw [s15_T7_card_eight h, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+  rw [s15_T7_card_eight h, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+    Nat.multiplicity_prime_pow]
 
 theorem s15_T7_commSub_autSub_top {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     {V : Subgroup W} (hLs : L ≤ stabSub V) (hc : commSub V L = V) :

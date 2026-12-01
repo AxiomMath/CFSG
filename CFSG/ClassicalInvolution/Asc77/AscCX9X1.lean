@@ -139,7 +139,7 @@ theorem block0_le_spM (m n : F) :
   rw [Matrix.det_fin_two] at hb
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [spForm, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [spForm, Matrix.mul_apply, Fin.sum_univ_four] <;>
     first | ring1 | linear_combination m * hb | linear_combination (-m) * hb
 
 theorem block2_le_spM (m n : F) :
@@ -150,7 +150,7 @@ theorem block2_le_spM (m n : F) :
   rw [Matrix.det_fin_two] at hb
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [spForm, Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply] <;>
+    simp [spForm, Matrix.mul_apply, Fin.sum_univ_four] <;>
     first | ring1 | linear_combination n * hb | linear_combination (-n) * hb
 
 end CFSG.ClassicalInvolution.Asc77.CX.MF2L

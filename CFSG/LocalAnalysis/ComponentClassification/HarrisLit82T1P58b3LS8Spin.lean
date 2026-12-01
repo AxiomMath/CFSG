@@ -72,7 +72,7 @@ theorem spin8CentreFixedOutAbelian : Spin8CentreFixedOutAbelian := by
   have hQ := CFSG.RankThree.PartOne.KCOrthComm.exists_ne_zero_of_nondegenerate hnd hT
   have hab0 := orthogonal_model_isometry_abelianization_order_bound _ .POmegaPlus
     (.inr (.inl rfl)) 4 3 f' hmod K hcard (quadPlus 4 K) (coe_quadPlus 4 K) (MulEquiv.refl _)
-  have hab : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4 :=
+  have hab : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 4 :=
     CFSG.RankThree.Automorphisms.card_abelianization_le_four_of_bound (plusIndexEquiv 4)
       (quadPlus 4 K) hab0
   have hE : projectivePointFamilyAut (Q8 K) = matrixProjectiveImage (Q8 K) :=

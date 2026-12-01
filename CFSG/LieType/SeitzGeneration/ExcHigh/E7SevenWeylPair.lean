@@ -40,7 +40,7 @@ theorem mem_closure_of_charVal_int
 theorem closure_rootReflection_eq_top :
     Subgroup.closure {s | ∃ α, IsRoot τ α ∧ s = rootReflection α} =
       (⊤ : Subgroup (WeylGroup τ)) := by
-  rw [eq_top_iff, ← (coxeterSystem τ).subgroup_closure_range_simple, Subgroup.closure_le]
+  rw [eq_top_iff, ← (coxeterSystem τ).subgroupClosure_range_simple, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   refine Subgroup.subset_closure ⟨Pi.single i 1, isRoot_single τ i, ?_⟩
   rw [rootReflection_eq_conj (w := 1) (j := i) (one_smul _ _), one_mul, inv_one, mul_one]

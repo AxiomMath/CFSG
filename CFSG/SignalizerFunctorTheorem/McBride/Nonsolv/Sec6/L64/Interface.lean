@@ -51,8 +51,7 @@ theorem exists_mul_of_mem_centralizer (h : Counterexample p A θ) {Z : Subgroup 
   have hmem : QuotientGroup.mk' Z w ∈ N ⊓ Subgroup.centralizer {QuotientGroup.mk' Z b} := by
     refine Subgroup.mem_inf.mpr ⟨hWN (Subgroup.mem_map_of_mem _ hw), ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [map_mul] using
-      congrArg (QuotientGroup.mk' Z) (Subgroup.mem_centralizer_singleton_iff.mp hwb)
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp hwb) (QuotientGroup.mk' Z)
   obtain ⟨t, ht, hwt⟩ := hfix b hb hb1 hmem
   refine ⟨w * t⁻¹, ?_, t, ht, by group⟩
   rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_mul, map_inv, hwt, mul_inv_cancel]

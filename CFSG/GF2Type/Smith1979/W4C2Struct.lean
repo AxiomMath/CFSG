@@ -177,7 +177,7 @@ theorem dec_apply {E : El} (h : Valid E) (v : Vm) : dec E v = semE E v := by
 
 theorem dec_mul {E E' : El} (h : Valid E) (h' : Valid E') : dec (mulE E E') = dec E * dec E' := by
   refine LinearEquiv.ext fun v => ?_
-  rw [LinearEquiv.mul_apply, dec_apply (valid_mulE h h'), dec_apply h', dec_apply h, semE_mul]
+  rw [mul_apply_eq_comp, dec_apply (valid_mulE h h'), dec_apply h', dec_apply h, semE_mul]
 
 theorem dec_idE : dec idE = 1 := by
   refine LinearEquiv.ext fun v => ?_

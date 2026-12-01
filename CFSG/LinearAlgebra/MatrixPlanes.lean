@@ -15,7 +15,7 @@ variable {F : Type*} [Field F] {n : ℕ}
 
 theorem X_pow_sub_C_irreducible_of_prime_of_units {p : ℕ} (hp : p.Prime) {c : Fˣ}
     (hc : ∀ d : Fˣ, d ^ p ≠ c) : Irreducible (X ^ p - C (c : F)) := by
-  refine X_pow_sub_C_irreducible_of_prime hp fun b hb => ?_
+  refine irreducible_X_pow_sub_C_of_prime hp fun b hb => ?_
   rcases eq_or_ne b 0 with rfl | hb0
   · rw [zero_pow hp.ne_zero] at hb
     exact c.ne_zero hb.symm
@@ -377,7 +377,7 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
     rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hv
     rw [Matrix.mulVec_mulVec, ← hmatGX, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul,
       one_smul]
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero'
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero'
     (K := F) (V := ↥(Module.End.eigenspace (Matrix.toLin' (X : Matrix (Fin n) (Fin n) F)) 1))
     ⟨v, hv⟩ (by simpa using hv0)).1 hD1 ⟨(G : Matrix (Fin n) (Fin n) F) *ᵥ v, hGv⟩
   have hcv : c • v = (G : Matrix (Fin n) (Fin n) F) *ᵥ v := by
@@ -400,7 +400,7 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
     rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec, ← hcv, Matrix.mulVec_smul]
   have hEq : Matrix.toLin' (G : Matrix (Fin n) (Fin n) F) = c • (1 : Module.End F (Fin n → F)) := by
     refine b.ext fun i => ?_
-    rw [Matrix.toLin'_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [Matrix.toLin'_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact hGb i
   have hsc : ((GeneralLinearGroup.scalar (Fin n) (Units.mk0 c hc0) : GL (Fin n) F) :
       Matrix (Fin n) (Fin n) F) = c • (1 : Matrix (Fin n) (Fin n) F) := by
@@ -413,7 +413,7 @@ theorem exists_eq_scalar_of_commute_of_conj_eq_scalar {p : ℕ} (hp : p.Prime)
     apply Matrix.toLin'.injective
     rw [hEq, hsc]
     refine LinearMap.ext fun w => ?_
-    rw [LinearMap.smul_apply, Module.End.one_apply, Matrix.toLin'_apply, Matrix.smul_mulVec,
+    rw [LinearMap.smul_apply, one_apply_eq_self, Matrix.toLin'_apply, Matrix.smul_mulVec,
       Matrix.one_mulVec]
   exact ⟨Units.mk0 c hc0, Units.ext hGmat⟩
 

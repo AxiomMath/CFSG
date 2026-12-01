@@ -171,7 +171,7 @@ theorem linear_cases (h2 : (2 : E) ≠ 0) {S : sesqUnitaryGroup B}
       have hbc' : (h.bar c)⁻¹ = c := inv_eq_of_mul_eq_one_right (by rw [mul_comm]; exact hN)
       refine ⟨c, hN, LinearMap.ext fun v => ?_⟩
       obtain ⟨a, ha, b, hb, rfl⟩ := P.decomp v
-      rw [map_add, hSc a ha, hSm b hb, hbc', LinearMap.smul_apply, Module.End.one_apply, smul_add]
+      rw [map_add, hSc a ha, hSm b hb, hbc', LinearMap.smul_apply, one_apply_eq_self, smul_add]
     · right
       have hbc' : (h.bar c)⁻¹ = -c := inv_eq_of_mul_eq_one_right (by linear_combination -hN)
       have hnorm : h.norm (c * P.l⁻¹) = 1 := by
@@ -197,7 +197,7 @@ theorem linear_cases (h2 : (2 : E) ≠ 0) {S : sesqUnitaryGroup B}
         exact unitaryOp_inv_apply P.T _
       change unitaryOp S (unitaryOp P.T⁻¹ (a + b)) = ((c * P.l⁻¹) • (1 : Module.End E V)) (a + b)
       rw [map_add, hTa, hTb, map_add, map_smul, map_neg, map_smul, hSc a ha, hSm b hb, hbc',
-        LinearMap.smul_apply, Module.End.one_apply]
+        LinearMap.smul_apply, one_apply_eq_self]
       module
   ·
     exfalso

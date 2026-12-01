@@ -20,12 +20,9 @@ theorem card_centralizer_eq_of_mulEquiv {Y : Type*} [Group Y] (e : Y ≃* Native
         left_inv := fun x => Subtype.ext (e.symm_apply_apply x)
         right_inv := fun y => Subtype.ext (e.apply_symm_apply y) }
     · have hx := Subgroup.mem_centralizer_singleton_iff.mp x.2
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (hx.map e)
     · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply]
-      exact hy
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using hy.map e.symm)
   rw [h1, ← CFSG.Sporadic.Schreier.map_centralizer_subtype,
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
 

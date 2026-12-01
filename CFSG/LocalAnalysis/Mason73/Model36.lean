@@ -76,7 +76,8 @@ theorem wT_mem_centralizer_of_piT_s23 (hn : 2 ≤ n) {μ : L4Model n} (hμ : piT
   obtain ⟨d, π, hd, rfl⟩ := exists_eq_el μ
   rw [piT_el] at hμ
   subst hμ
-  rw [mem_centralizer_singleton_iff, wT, eq_comm, el_comm_diag_iff hn, pv_s23]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, wT, eq_comm, el_comm_diag_iff hn,
+    pv_s23]
   refine isConst_of_eq_four 0 ?_ ?_ ?_ ?_ <;> simp only [Pi.sub_apply, Matrix.cons_val] <;> ring1
 
 theorem wT_not_mem_centralizer_of_piT_s01 (hn : 3 ≤ n) {μ : L4Model n} (hμ : piT μ = s01) :
@@ -84,7 +85,8 @@ theorem wT_not_mem_centralizer_of_piT_s01 (hn : 3 ≤ n) {μ : L4Model n} (hμ :
   obtain ⟨d, π, hd, rfl⟩ := exists_eq_el μ
   rw [piT_el] at hμ
   subst hμ
-  rw [mem_centralizer_singleton_iff, wT, eq_comm, el_comm_diag_iff (by omega), pv_s01]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, wT, eq_comm, el_comm_diag_iff (by omega),
+    pv_s01]
   intro h
   have h02 := h 0 2
   simp only [Pi.sub_apply, Matrix.cons_val] at h02
@@ -132,7 +134,7 @@ theorem tT_conj_mem_centralizer_of_piT_s23 (hn : 2 ≤ n) {μ : L4Model n} (h2 :
       el (pv (tP : Perm (Fin 4)) d) s01 hd' := by
     rw [tT_inv hn, tT_mul_el_mul_tT]
     exact el_congr _ _ rfl hσ
-  rw [hx, mem_centralizer_singleton_iff, el_mul, el_mul, el_eq_el_iff hn]
+  rw [hx, mem_centralizer_singleton_iff, commute_iff_eq, el_mul, el_mul, el_eq_el_iff hn]
   refine ⟨by decide, ?_⟩
   rw [pv_s01, pv_s23, pv_tP]
   refine isConst_of_eq_four (d 0 - d 1) ?_ ?_ ?_ ?_ <;>

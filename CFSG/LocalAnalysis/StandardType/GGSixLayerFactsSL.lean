@@ -79,7 +79,7 @@ theorem ggLayer_sl [Finite F] [CharP F 2] {ψ : SpecialLinearGroup (Fin (m + 1))
     rw [← hperf, Subgroup.map_commutator]
     refine (Subgroup.commutator_mono le_top le_top).trans ?_
     rw [← _root_.commutator_def, hιdef, SpecialLinearGroup.range_toGL_eq_ker_det]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have hSmap : ∀ b, (S b).map ι = (blockSL D d b.1).map θ := fun b =>
     Subgroup.map_comap_eq_self (hSrange b)
   have hÑmap : (⨆ b, S b).map ι = (goodSL D d).map θ := by
@@ -110,7 +110,7 @@ theorem ggLayer_sl [Finite F] [CharP F 2] {ψ : SpecialLinearGroup (Fin (m + 1))
     calc ggDer ((ggCentSL ψ E).map ι) k ≤ ggDer θ.range k :=
           ggDer_mono (by rw [hC₀θ]; exact Subgroup.map_comap_le _ _) k
       _ = (ggDer ⊤ k).map θ := by rw [map_ggDer, ← MonoidHom.range_eq_map]
-      _ = (derivedSeries _ k).map θ := by rw [ggDer_top]
+      _ = (Subgroup.derivedSeries _ k).map θ := by rw [ggDer_top]
       _ ≤ (goodSL D d).map θ := Subgroup.map_mono hk
   ·
     intro z hz hzc hz2

@@ -76,7 +76,7 @@ theorem prod_map_ι_mul_ι {l : List V} (hl : ∀ a ∈ l, Q a ≠ 0) (v : V) :
     have ih' := ih fun b hb => hl b (List.mem_cons_of_mem a hb)
     rw [List.map_cons, List.prod_cons, mul_assoc, ih', ← mul_assoc,
       ι_mul_ι_eq_ι_neg_reflect_mul ha, mul_assoc, List.map_cons, List.prod_cons,
-      LinearEquiv.mul_apply, map_smul, List.length_cons, pow_succ, mul_neg_one, neg_smul]
+      mul_apply_eq_comp, map_smul, List.length_cons, pow_succ, mul_neg_one, neg_smul]
 
 theorem exists_list_of_mem_spinGroup (x : spinGroup Q) :
     ∃ l : List V, (∀ a ∈ l, Q a ≠ 0) ∧ (x : CliffordAlgebra Q) = (l.map (ι Q)).prod :=

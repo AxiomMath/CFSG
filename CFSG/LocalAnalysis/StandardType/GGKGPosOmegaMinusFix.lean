@@ -88,7 +88,7 @@ theorem exists_fix_planeVec {g : spinGroup (quadMinus 4 F b c)}
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, ih, pow_succ', map_mul, LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', map_mul, mul_apply_eq_comp]
       rfl
   have hA : A ^ (2 ^ N) = 1 := LinearMap.ext fun v => by rw [hpow, hN, map_one]; rfl
   have hD : (A - 1) ^ (2 ^ N) = 0 := by
@@ -96,17 +96,17 @@ theorem exists_fix_planeVec {g : spinGroup (quadMinus 4 F b c)}
   have hstep : ∀ p : Fin 2 → F, ∃ p', (A - 1) (planeVec 4 p) = planeVec 4 p' := fun p => by
     obtain ⟨p', hp'⟩ := hP p
     refine ⟨p' - p, ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, planeVec_sub]
+    rw [LinearMap.sub_apply, one_apply_eq_self, planeVec_sub]
     exact congrArg (· - planeVec 4 p) hp'
   have hiter : ∀ k, ∃ p : Fin 2 → F,
       ((A - 1) ^ k : Module.End F (Vm 4 F)) (planeVec 4 planeOne) = planeVec 4 p := by
     intro k
     induction k with
-    | zero => exact ⟨planeOne, by rw [pow_zero, Module.End.one_apply]⟩
+    | zero => exact ⟨planeOne, by rw [pow_zero, one_apply_eq_self]⟩
     | succ k ih =>
       obtain ⟨p, hp⟩ := ih
       obtain ⟨p', hp'⟩ := hstep p
-      exact ⟨p', by rw [pow_succ', Module.End.mul_apply, hp, hp']⟩
+      exact ⟨p', by rw [pow_succ', mul_apply_eq_comp, hp, hp']⟩
   have hz : planeVec 4 (planeOne : Fin 2 → F) ≠ 0 := fun h => by
     have h1 := quadMinus_planeOne 4 b c (K := F)
     rw [h, QuadraticMap.map_zero] at h1
@@ -116,7 +116,7 @@ theorem exists_fix_planeVec {g : spinGroup (quadMinus 4 F b c)}
   have hk₀ : Nat.find hex ≠ 0 := by
     intro h0
     have h := Nat.find_spec hex
-    rw [h0, pow_zero, Module.End.one_apply] at h
+    rw [h0, pow_zero, one_apply_eq_self] at h
     exact hz h
   obtain ⟨w, hw⟩ := hiter (Nat.find hex - 1)
   refine ⟨w, fun h0 => ?_, ?_⟩
@@ -124,8 +124,8 @@ theorem exists_fix_planeVec {g : spinGroup (quadMinus 4 F b c)}
     rw [hw, h0, planeVec_zero] at h
     exact h rfl
   · have h := Nat.find_spec hex
-    rw [show Nat.find hex = (Nat.find hex - 1) + 1 by omega, pow_succ', Module.End.mul_apply, hw,
-      LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [show Nat.find hex = (Nat.find hex - 1) + 1 by omega, pow_succ', mul_apply_eq_comp, hw,
+      LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
 
 end Fix
@@ -197,14 +197,14 @@ theorem mem_evenSub_of_fix (hQ : (polarBilin Q).Nondegenerate)
     intro i hi
     have he : g₀ (Pf i).e = (Pf i).e := hg₀z _ fun x hx => polar_e_tailSpace hi hx
     have hf : g₀ (Pf i).f = (Pf i).f := hg₀z _ fun x hx => polar_f_tailSpace hi hx
-    exact ⟨by rw [LinearEquiv.mul_apply, (hfix i hi).1, inv_apply_eq_of_apply_eq he],
-      by rw [LinearEquiv.mul_apply, (hfix i hi).2, inv_apply_eq_of_apply_eq hf]⟩
+    exact ⟨by rw [mul_apply_eq_comp, (hfix i hi).1, inv_apply_eq_of_apply_eq he],
+      by rw [mul_apply_eq_comp, (hfix i hi).2, inv_apply_eq_of_apply_eq hf]⟩
   have hWfix : ∀ x ∈ W, (g₀⁻¹ * g) x = x := by
     intro x hx
     have hx' : g₀ x = g x :=
       (hg₀x ⟨x, hx⟩).trans
         (CFSG.RankThree.PartOne.KCOrthogonal.coe_restrictEquiv W g hgW hgW' ⟨x, hx⟩)
-    rw [LinearEquiv.mul_apply, ← hx']
+    rw [mul_apply_eq_comp, ← hx']
     exact LinearEquiv.inv_apply_apply' g₀ x
   have heq : g₀⁻¹ * g = 1 :=
     CFSG.ClassicalGroups.Orthogonal.eq_one_of_fix hPf (g₀⁻¹ * g) hfix₀ hWfix
@@ -389,9 +389,9 @@ theorem eichler_mem_map_rankOne_short {n : ℕ} (hn : 4 ≤ n) {u w : Vm n F}
       mul_mem' := by
         rintro a a' ⟨h, hh, hx, hz⟩ ⟨h', hh', hx', hz'⟩
         refine ⟨h * h', mul_mem hh hh', fun x => ?_, fun z hz0 => ?_⟩
-        · rw [LinearEquiv.mul_apply, hx', hx]
+        · rw [mul_apply_eq_comp, hx', hx]
           rfl
-        · rw [LinearEquiv.mul_apply, hz' z hz0, hz z hz0]
+        · rw [mul_apply_eq_comp, hz' z hz0, hz z hz0]
       inv_mem' := by
         rintro a ⟨h, hh, hx, hz⟩
         refine ⟨h⁻¹, inv_mem hh, fun x => ?_, fun z hz0 => ?_⟩
@@ -445,13 +445,13 @@ theorem eichler_mem_map_rankOne_short {n : ℕ} (hn : 4 ≤ n) {u w : Vm n F}
       eichler_apply_of_polar_eq_zero (polar_e_tailSpace hi hu) (polar_e_tailSpace hi hw)
     have hf2 : eichler (quadMinus n F b c) u w (Pf i).f = (Pf i).f :=
       eichler_apply_of_polar_eq_zero (polar_f_tailSpace hi hu) (polar_f_tailSpace hi hw)
-    exact ⟨by rw [LinearEquiv.mul_apply, he2, RootCentOmega.inv_apply_eq_of_apply_eq he1],
-      by rw [LinearEquiv.mul_apply, hf2, RootCentOmega.inv_apply_eq_of_apply_eq hf1]⟩
+    exact ⟨by rw [mul_apply_eq_comp, he2, RootCentOmega.inv_apply_eq_of_apply_eq he1],
+      by rw [mul_apply_eq_comp, hf2, RootCentOmega.inv_apply_eq_of_apply_eq hf1]⟩
   have hWeq : ∀ x ∈ W, (hV⁻¹ * eichler (quadMinus n F b c) u w) x = x := by
     intro x hx
     have hx1 : hV x = eichler (quadMinus n F b c) u w x :=
       (hhVx ⟨x, hx⟩).trans (coe_eichler_restrict hu hw ⟨x, hx⟩)
-    rw [LinearEquiv.mul_apply, ← hx1]
+    rw [mul_apply_eq_comp, ← hx1]
     exact LinearEquiv.inv_apply_apply' hV x
   have heq : hV⁻¹ * eichler (quadMinus n F b c) u w = 1 :=
     CFSG.ClassicalGroups.Orthogonal.eq_one_of_fix hPf
@@ -659,7 +659,7 @@ theorem mem_rankOne_long_of_block {k : Fin (4 - 1)} (hk : k.val + 1 < 4 - 1)
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hA, ih, Matrix.mulVec_mulVec, ← pow_succ]
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hA, ih, Matrix.mulVec_mulVec, ← pow_succ]
   have hinj : ∀ v v' : Fin 2 → F, pairVec k j true v = pairVec k j true v' → v = v' := by
     intro v v' h
     have h0 := (polar_pairVec_minusVec (b := b) (c := c) hkj true v).1
@@ -688,26 +688,26 @@ theorem mem_rankOne_long_of_block {k : Fin (4 - 1)} (hk : k.val + 1 < 4 - 1)
   have hle : ∀ v, spinAction (quadMinus 4 F b c) l (pairVec k j true v) =
       pairVec k j true (A *ᵥ v) := by
     intro v
-    simp only [hldef, map_mul, LinearEquiv.mul_apply, hxe, hye, Matrix.mulVec_mulVec, hAd,
+    simp only [hldef, map_mul, mul_apply_eq_comp, hxe, hye, Matrix.mulVec_mulVec, hAd,
       mul_assoc]
   have hlinv : l⁻¹ = x (-e₄) * y (-e₃) * x (-e₂) * y (-e₁) := by
     simp only [hldef, mul_inv_rev, hxinv, hyinv, mul_assoc]
   set h := l⁻¹ * g with hhdef
   have hhe : ∀ v, spinAction (quadMinus 4 F b c) h (pairVec k j true v) = pairVec k j true v := by
     intro v
-    rw [hhdef, map_mul, LinearEquiv.mul_apply, hA, ← hle, map_inv, LinearEquiv.inv_apply_apply']
+    rw [hhdef, map_mul, mul_apply_eq_comp, hA, ← hle, map_inv, LinearEquiv.inv_apply_apply']
   have hhm : ∀ (m : Fin (4 - 1)), m ≠ k → m ≠ j → ∀ u,
       spinAction (quadMinus 4 F b c) h (minusVec 4 m u) = minusVec 4 m u := by
     intro m hmk hmj u
     rw [hhdef, hlinv]
-    simp only [map_mul, LinearEquiv.mul_apply, hm m hmk hmj u, hxm _ m hmk hmj u,
+    simp only [map_mul, mul_apply_eq_comp, hm m hmk hmj u, hxm _ m hmk hmj u,
       hym _ m hmk hmj u]
   have hPres : ∀ v, ∃ v', spinAction (quadMinus 4 F b c) h (pairVec k j false v) =
       pairVec k j false v' := by
     intro v
     obtain ⟨v', hv'⟩ := hf v
     rw [hhdef, hlinv]
-    simp only [map_mul, LinearEquiv.mul_apply, hv', hxf, hyf]
+    simp only [map_mul, mul_apply_eq_comp, hv', hxf, hyf]
     exact ⟨_, rfl⟩
   have hhf : ∀ (i : Fin (4 - 1)), (i = k ∨ i = j) →
       spinAction (quadMinus 4 F b c) h (minusVec 4 i false) = minusVec 4 i false := by
@@ -743,7 +743,7 @@ theorem mem_rankOne_long_of_block {k : Fin (4 - 1)} (hk : k.val + 1 < 4 - 1)
   obtain ⟨w, hw0, hw⟩ := exists_fix_planeVec hP hN
   have hhw : spinAction (quadMinus 4 F b c) h (planeVec 4 w) = planeVec 4 w := by
     rw [hhdef, hlinv]
-    simp only [map_mul, LinearEquiv.mul_apply, hw, hxp, hyp]
+    simp only [map_mul, mul_apply_eq_comp, hw, hxp, hyp]
   have hfix : ∀ i s, spinAction (quadMinus 4 F b c) h (minusVec 4 i s) = minusVec 4 i s := by
     intro i s
     by_cases hik : i = k

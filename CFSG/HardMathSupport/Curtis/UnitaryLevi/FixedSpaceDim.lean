@@ -71,7 +71,7 @@ theorem apply_pow_three {x : LinearMap.GeneralLinearGroup K V} (hx : x ^ 3 = 1) 
   have h : ((x ^ 3 : LinearMap.GeneralLinearGroup K V) : Module.End K V) = 1 := by
     rw [hx]; rfl
   have := congrArg (fun f : Module.End K V => f w) h
-  simpa [pow_succ, Module.End.mul_apply] using this
+  simpa [pow_succ, mul_apply_eq_comp] using this
 
 theorem chainFil_stable {B : V →ₛₗ[σ] V →ₗ[K] K} {s : ℕ} {W : ℕ → Submodule K V}
     (hW0 : W 0 = ⊥) {x : LinearMap.GeneralLinearGroup K V} (hx : x ^ 3 = 1)

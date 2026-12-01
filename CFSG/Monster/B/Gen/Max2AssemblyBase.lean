@@ -51,14 +51,14 @@ theorem kvMat_apply {v : L2} (β : Module.Basis (Fin 22) (ZMod 2) (Wv v)) (k : K
 
 theorem kvMat_one {v : L2} (β : Module.Basis (Fin 22) (ZMod 2) (Wv v)) : kvMat β 1 = 1 := by
   ext i j
-  rw [kvMat_apply, wAct_one_eq, Module.End.one_apply, Module.Basis.repr_self, Matrix.one_apply,
+  rw [kvMat_apply, wAct_one_eq, one_apply_eq_self, Module.Basis.repr_self, Matrix.one_apply,
     Finsupp.single_apply]
 
 theorem kvMat_mul
     {v : L2} (β : Module.Basis (Fin 22) (ZMod 2) (Wv v)) (k k' : Kstab v) :
     kvMat β (k * k') = kvMat β k * kvMat β k' := by
   ext i j
-  rw [kvMat_apply, wAct_mul_rev, Module.End.mul_apply, Matrix.mul_apply]
+  rw [kvMat_apply, wAct_mul_rev, mul_apply_eq_comp, Matrix.mul_apply]
   conv_lhs => rw [← β.sum_repr (wAct v k (β i))]
   simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul,
     Pi.smul_apply, smul_eq_mul, kvMat_apply]

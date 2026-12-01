@@ -92,7 +92,7 @@ theorem isSolvable_comap_pCore_two_oddCore (G : Type*) [Group G] [Finite G] :
       (Subgroup.subgroupOfEquivOfLe hNleK).injective hNsolv
   have hQnil : Group.IsNilpotent Q :=
     (CFSG.pCore_isPGroup (p := 2) (G := G ⧸ N)).isNilpotent
-  have hQsolv : Group.IsSolvable Q := @IsNilpotent.to_isSolvable Q _ hQnil
+  have hQsolv : Group.IsSolvable Q := @Group.IsNilpotent.to_isSolvable Q _ hQnil
   exact @Group.isSolvable_of_ker_le_range _ _ _ _ _ _
     (N.subgroupOf K).subtype ψ
     (by rw [hψker, Subgroup.range_subtype]) hNsub hQsolv

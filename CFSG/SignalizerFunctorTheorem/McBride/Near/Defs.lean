@@ -32,7 +32,7 @@ variable {G : Type*} [Group G]
   Q ≤ Subgroup.normalizer (X : Set G)
 
 @[expose] def IsSolvableSection (X₁ X₂ : Subgroup G) : Prop :=
-  ∃ n : ℕ, derivedSeries X₁ n ≤ X₂.subgroupOf X₁
+  ∃ n : ℕ, Subgroup.derivedSeries X₁ n ≤ X₂.subgroupOf X₁
 
 @[expose] def IsDirectProductMod (N T P Q : Subgroup G) : Prop :=
   N ≤ P ∧ N ≤ Q ∧ P ⊔ Q = T ∧ P ⊓ Q = N ∧ ⁅P, Q⁆ ≤ N

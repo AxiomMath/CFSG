@@ -59,7 +59,7 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
   have hu0 : u ≠ 0 := fun h0 => by rw [h0, map_zero] at hau; exact zero_ne_one hau
   have hw0 : w ≠ 0 := fun h0 => by rw [h0, map_zero] at haw; exact zero_ne_one haw
   set g := spTransvection β hβ u * spTransvection β hβ w with hg
-  have hgSp : g ∈ TauCeti.BilinForm.isometryGroup β :=
+  have hgSp : g ∈ LinearMap.BilinForm.isometryGroup β :=
     mul_mem (spTransvection_mem_isometryGroup hβ u) (spTransvection_mem_isometryGroup hβ w)
   have hgX : g ∈ X := by
     rw [hX, commutator_isometryGroup_eq hβ hnd]
@@ -71,7 +71,7 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
     have e2 : β (b + d) u = 1 := by
       simp only [hu, map_add, LinearMap.add_apply, hbb, hbc, hbd, hdb, hdc, hdd]
       decide
-    rw [hg, LinearEquiv.mul_apply, e1, spTransvection_apply, e2, one_smul, hu]
+    rw [hg, mul_apply_eq_comp, e1, spTransvection_apply, e2, one_smul, hu]
     rw [show b + d + (b + c + d) = c + (b + b) + (d + d) by abel, vec_add_self, vec_add_self,
       add_zero, add_zero]
   obtain ⟨k, hk⟩ : g ∈ π.range := h.range_eq ▸ hgX
@@ -80,8 +80,8 @@ theorem ker_eq_bot_or_card_eq_three_of_a6Pair {K : Type*} [Group K] [Finite K]
   set t := spRho hβ hca 1 with ht
   have htE : t ∈ (Ept π E a c).map π := by
     rw [h.map_Ept hka, hk]
-    have hgi : g⁻¹ ∈ TauCeti.BilinForm.isometryGroup β := inv_mem hgSp
-    have hiso := TauCeti.BilinForm.mem_isometryGroup_iff.mp hgi
+    have hgi : g⁻¹ ∈ LinearMap.BilinForm.isometryGroup β := inv_mem hgSp
+    have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp hgi
     have hgc : g⁻¹ c = a := by rw [← hga]; exact inv_apply_self' g a
     have hca' : β (g⁻¹ c) (g⁻¹ a) = 0 := by rw [hiso, hca]
     have ha' : β a (g⁻¹ a) = 0 := by

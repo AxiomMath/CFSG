@@ -178,6 +178,7 @@ theorem imgA_inf_centralizer (t : ↥G) :
     refine ⟨iotaA_mem e g, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     have hc : (g : GLV V) * t = t * g := Subgroup.mem_centralizer_singleton_iff.1 hg
     have hc' : g * t = t * g := Subtype.ext hc
+    change (iotaA e) g * (iotaA e) t = (iotaA e) t * (iotaA e) g
     rw [← map_mul, ← map_mul, hc']
   · rintro ⟨hA, hc⟩
     refine ⟨e.symm ⟨σ, hA⟩, ⟨(e.symm ⟨σ, hA⟩).2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩,

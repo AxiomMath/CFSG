@@ -15,7 +15,7 @@ variable {k : Type u} [Field k]
 
 theorem pointsMulEquiv_cocharacterPoint {n : ℕ} (ψ₀ : (ULift.{u} (Fin n) →₀ ℤ) →+ ℤ) (v : kˣ) :
     TauCeti.SplitTorus.pointsMulEquiv
-        (toConv (((TauCeti.MultiplicativeGroup.point (R := k) v).comp
+        (toConv (((TauCeti.laurentEval (R := k) v).comp
           (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
             LaurentPolynomial k)).comp (characterMapAlg (k := k) ψ₀))) =
       fun j => v ^ ψ₀ (Finsupp.single j 1) := by
@@ -42,13 +42,14 @@ theorem pointsHom_cocharacterOfAddHom_add {M : Type u} [CommRing M] [HopfAlgebra
 
 theorem mapDomain_injective_of_surjective {M N : Type u} [CommRing M] [HopfAlgebra k M]
     [CommRing N] [HopfAlgebra k N] (π : M →ₐc[k] N) (hπ : Function.Surjective π) :
-    Function.Injective (TauCeti.AlgHom.mapDomain (A := k) π) := by
+    Function.Injective (BialgHom.mapDomain (A := k) π) := by
   intro σ₁ σ₂ h
   apply WithConv.ofConv_injective
-  ext y
+  apply AlgHom.ext
+  intro y
   obtain ⟨x, rfl⟩ := hπ y
   have := congrArg (fun g : WithConv (M →ₐ[k] k) => g.ofConv x) h
-  simpa only [TauCeti.AlgHom.mapDomain_apply_apply] using this
+  simpa only [BialgHom.mapDomain_apply_apply] using this
 
 theorem eq_of_forall_pointsHom_cocharacterOfAddHom_eq [IsAlgClosed k]
     {M : Type u} [CommRing M] [HopfAlgebra k M] {n : ℕ}
@@ -149,9 +150,8 @@ theorem eq_zero_of_forall_pointsHom_mem (hker : ∀ h : M, π h = 0 ↔ h ∈ I)
   intro t
   have h1 := (TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff _ _ _ _).mp (hμ t) h
     ((hker h).mp hh)
-  rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.AlgHom.mapDomain_apply_apply,
-    ofConv_toConv] at h1
-  exact h1
+  rw [TauCeti.Cocharacter.pointsHom_apply] at h1
+  simpa only [BialgHom.mapDomain_apply_apply, WithConv.ofConv_toConv] using h1
 
 variable {M I π}
 
@@ -174,8 +174,11 @@ theorem exists_conj_cocharacterOfAddHom (hπ : Function.Surjective π)
       g * TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ π) t * g⁻¹ := by
     intro t
     rw [TauCeti.Cocharacter.pointsHom_apply, TauCeti.Cocharacter.pointsHom_apply,
-      ← hg', ← TauCeti.HopfAlgebra.mapDomain_pointConjugationBialgEquiv]
-    rfl
+      ← hg',
+      show μ = (cocharacterOfAddHom ψ π).comp
+        (TauCeti.HopfAlgebra.pointConjugationBialgEquiv g).toBialgHom from rfl,
+      BialgHom.mapDomain_comp, MonoidHom.comp_apply,
+      TauCeti.HopfAlgebra.mapDomain_pointConjugationBialgEquiv]
   have hμT : ∀ t : kˣ, TauCeti.Cocharacter.pointsHom k μ t ∈
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I (CommAlgCat.of k k) := by
     intro t
@@ -196,12 +199,12 @@ theorem aeval_apply_of_apply_eq_smul {V : Type*} [AddCommMonoid V] [Module k V]
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, LinearMap.add_apply, hp, hq, Polynomial.eval_add, add_smul]
   | monomial m a =>
-    rw [Polynomial.aeval_monomial, Polynomial.eval_monomial, Module.End.mul_apply,
+    rw [Polynomial.aeval_monomial, Polynomial.eval_monomial, mul_apply_eq_comp,
       Module.algebraMap_end_apply, mul_smul]
     congr 1
     induction m with
     | zero => simp
-    | succ m ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hw, smul_smul, pow_succ]
+    | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hw, smul_smul, pow_succ]
 
 theorem finite_setOf_conj_cocharacterOfAddHom [IsAlgClosed k]
     {M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k} {I : TauCeti.HopfIdeal k M} {n : ℕ}
@@ -236,7 +239,7 @@ theorem finite_setOf_conj_cocharacterOfAddHom [IsAlgClosed k]
           (TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ π) t) v =
         ((t : k) ^ ψ (Multiplicative.toAdd χ.1)) • v := by
     intro ψ t χ v hv
-    rw [pointsHom_cocharacterOfAddHom, TauCeti.AlgHom.mapDomain_apply]
+    rw [pointsHom_cocharacterOfAddHom, BialgHom.mapDomain_apply]
     rw [basePointsRepresentation_comp_pi_eq_smul π _ (χ := χ.1) hv,
       point_cocharacterOfAddHom_single]
   have hinj : ∀ ψ₁ ψ₂ : (ULift.{u} (Fin n) →₀ ℤ) →+ ℤ,
@@ -268,18 +271,18 @@ theorem finite_setOf_conj_cocharacterOfAddHom [IsAlgClosed k]
       apply hv0
       have h1 : ρ g w = v := by
         change ρ g (ρ g⁻¹ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       rw [← h1, hw, map_zero]
     have hDw : D w = ((t : k) ^ c) • w := by
       have h1 : ρ (TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ π) t) v =
           ((t : k) ^ c) • v := hact ψ t χ v hvU
       rw [hψ t] at h1
       change ρ (TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ₀ π) t) (ρ g⁻¹ v) = _
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       have h2 : TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ₀ π) t * g⁻¹ =
           g⁻¹ * (g * TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ₀ π) t * g⁻¹) := by
         group
-      rw [h2, map_mul, Module.End.mul_apply, h1, map_smul]
+      rw [h2, map_mul, mul_apply_eq_comp, h1, map_smul]
     let p : Polynomial k := ∏ χ' : S,
       (Polynomial.X - Polynomial.C ((t : k) ^ ψ₀ (Multiplicative.toAdd χ'.1)))
     have hp : Polynomial.aeval D p = 0 := by
@@ -434,14 +437,14 @@ theorem exists_list_normalizer_conjugate_prod_of_fixed_cocharacter
         ∀ t : kˣ, g * TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ π) t * g⁻¹ =
           TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ π) t) →
       ∀ t : kˣ, TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ π) t ∈
-        (TauCeti.AlgHom.mapDomain (A := k)
+        (BialgHom.mapDomain (A := k)
           (CanonicalReductive.connectedCenterCoordinateMap M)).range) :
     ∃ ns : List (WithConv (M →ₐ[k] k)), ns ≠ [] ∧
       (∀ g ∈ ns, g ∈ Subgroup.normalizer (TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I
         (CommAlgCat.of k k) : Set (WithConv (M →ₐ[k] k)))) ∧
       ∀ t : kˣ, (ns.map fun g =>
         g * TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom ψ₀ π) t * g⁻¹).prod ∈
-        (TauCeti.AlgHom.mapDomain (A := k)
+        (BialgHom.mapDomain (A := k)
           (CanonicalReductive.connectedCenterCoordinateMap M)).range := by
   let O := conjOrbit M I π ψ₀
   let : Fintype O := (finite_setOf_conj_cocharacterOfAddHom (I := I) hπ ψ₀).fintype
@@ -502,8 +505,7 @@ theorem exists_list_normalizer_conjugate_prod_of_fixed_cocharacter
       apply List.map_congr_left
       intro ψ _
       exact (hact ψ t).symm
-    rw [heq]
-    exact hcenter
+    simpa only [heq] using hcenter
 
 end OrbitSum
 

@@ -90,8 +90,8 @@ theorem kl5_commute_of_fourgroup {ι : Type} [Fintype ι] [DecidableEq ι] (hι 
     have : (2 : K) = 1 - (-1) := by ring
     rw [this, h]; ring
   have hμsq : ∀ i j, μ i j * μ i j = 1 := fun i j => by
-    have h1 : (F i ^ 2) (b j) = b j := by rw [hFsq, Module.End.one_apply]
-    rw [sq, Module.End.mul_apply, hb, map_smul, hb, smul_smul] at h1
+    have h1 : (F i ^ 2) (b j) = b j := by rw [hFsq, one_apply_eq_self]
+    rw [sq, mul_apply_eq_comp, hb, map_smul, hb, smul_smul] at h1
     have h3 : (μ i j * μ i j - 1) • b j = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right (b.ne_zero j))
   have hsign : ∀ i j, μ i j = 1 ∨ μ i j = -1 := fun i j => by

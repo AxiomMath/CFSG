@@ -22,7 +22,7 @@ variable {G : Type*} [Group G]
     · have h1 : m * (u * v) * m⁻¹ * (u * v)⁻¹ =
           (m * u * m⁻¹ * u⁻¹) * (u * (m * v * m⁻¹ * v⁻¹) * u⁻¹) := by group
       rw [h1]
-      exact N.mul_mem (hum m hm) (Subgroup.Normal.conj_mem inferInstance _ (hvm m hm) u)
+      exact N.mul_mem (hum m hm) (Subgroup.Normal.conj_mem _ (hvm m hm) u)
     · have ha := hum v hvM
       set a := v * u * v⁻¹ * u⁻¹ with ha_def
       have hvu : v * u = a * (u * v) := by rw [ha_def]; group
@@ -31,7 +31,7 @@ variable {G : Type*} [Group G]
         have e : c = (u * v)⁻¹ * a * ((u * v)⁻¹)⁻¹ := by
           rw [hc_def, hvu]; group
         rw [e]
-        exact Subgroup.Normal.conj_mem inferInstance a ha ((u * v)⁻¹)
+        exact Subgroup.Normal.conj_mem a ha ((u * v)⁻¹)
       have hcx : c * u = u * c := (huc c hcN).symm
       have hcy : c * v = v * c := (hvc c hcN).symm
       have hrel : v * u = u * v * c := by rw [hc_def]; group
@@ -46,27 +46,27 @@ variable {G : Type*} [Group G]
     · have ha := hum m hm
       have h1 : m * u⁻¹ * m⁻¹ * (u⁻¹)⁻¹ = u⁻¹ * (m * u * m⁻¹ * u⁻¹)⁻¹ * (u⁻¹)⁻¹ := by group
       rw [h1]
-      exact Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem ha) u⁻¹
+      exact Subgroup.Normal.conj_mem _ (N.inv_mem ha) u⁻¹
     · rw [inv_pow, hu3, inv_one]
 
 theorem extSubgroup_normal (M N : Subgroup G) [N.Normal] [M.Normal] (hN : IsEA3 N) :
     (extSubgroup M N hN).Normal := by
   refine ⟨fun u hu g => ?_⟩
   obtain ⟨huM, huc, hum, hu3⟩ := hu
-  refine ⟨Subgroup.Normal.conj_mem inferInstance u huM g, fun n hn => ?_, fun m hm => ?_, ?_⟩
+  refine ⟨Subgroup.Normal.conj_mem u huM g, fun n hn => ?_, fun m hm => ?_, ?_⟩
   · have hn' : g⁻¹ * n * g ∈ N := by
-      simpa using Subgroup.Normal.conj_mem inferInstance n hn g⁻¹
+      simpa using Subgroup.Normal.conj_mem n hn g⁻¹
     have := huc _ hn'
     calc g * u * g⁻¹ * n = g * (u * (g⁻¹ * n * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * n * g) * u) * g⁻¹ := by rw [this]
       _ = n * (g * u * g⁻¹) := by group
   · have hm' : g⁻¹ * m * g ∈ M := by
-      simpa using Subgroup.Normal.conj_mem inferInstance m hm g⁻¹
+      simpa using Subgroup.Normal.conj_mem m hm g⁻¹
     have := hum _ hm'
     have h1 : m * (g * u * g⁻¹) * m⁻¹ * (g * u * g⁻¹)⁻¹ =
         g * ((g⁻¹ * m * g) * u * (g⁻¹ * m * g)⁻¹ * u⁻¹) * g⁻¹ := by group
     rw [h1]
-    exact Subgroup.Normal.conj_mem inferInstance _ this g
+    exact Subgroup.Normal.conj_mem _ this g
   · rw [conj_pow, hu3]; simp
 
 theorem exists_normal_ea_extend [Finite G] (hG : IsPGroup 3 G) {M N : Subgroup G} [M.Normal]
@@ -80,7 +80,7 @@ theorem exists_normal_ea_extend [Finite G] (hG : IsPGroup 3 G) {M N : Subgroup G
   have hxW : x ∈ W := ⟨hxM, hxc, hxm, hx3⟩
   have hNW : N ≤ W := fun n hn =>
     ⟨hNM hn, fun n' hn' => hN.1 n hn n' hn',
-      fun m _ => N.mul_mem (Subgroup.Normal.conj_mem inferInstance n hn m) (N.inv_mem hn),
+      fun m _ => N.mul_mem (Subgroup.Normal.conj_mem n hn m) (N.inv_mem hn),
       hN.2 n hn⟩
   have hlt : N < W := lt_of_le_of_ne hNW (fun h => hxN (h ▸ hxW))
   obtain ⟨u, huW, huN, hug⟩ := exists_mem_central_mod hG hlt
@@ -104,7 +104,7 @@ theorem exists_normal_ea_extend [Finite G] (hG : IsPGroup 3 G) {M N : Subgroup G
       exact Y.zpow_mem hgu i
     have h2 : g * (n * w) * g⁻¹ = (g * n * g⁻¹) * (g * w * g⁻¹) := by group
     rw [h2]
-    exact Y.mul_mem (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem inferInstance n hn g)) hgw
+    exact Y.mul_mem (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem n hn g)) hgw
   have hYea : IsEA3 Y := by
     have hcz : ∀ (n : G) (hn : n ∈ N) (i : ℤ), Commute (u ^ i) n :=
       fun n hn i => (hcomm n hn).zpow_left i

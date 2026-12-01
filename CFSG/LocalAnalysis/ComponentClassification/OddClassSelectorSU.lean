@@ -170,7 +170,7 @@ theorem nonempty_quotient_psu {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
       (3, 2) := fun h3 => hnq2 (congrArg Prod.snd h3)
   have hq := specialIsometry_quasisimple_of_three_le h hsym hnd hsigma hne hW hnq
   have hcomm : commutator (isometryGroup h) = specialIsometry h := by
-    refine le_antisymm (Abelianization.commutator_subset_ker _) ?_
+    refine le_antisymm (Group.Abelianization.commutator_le_ker _) ?_
     calc specialIsometry h = ⁅specialIsometry h, specialIsometry h⁆ :=
           (Subgroup.isPerfect_iff.mp hq.1).symm
       _ ≤ ⁅⊤, ⊤⁆ := Subgroup.commutator_mono le_top le_top

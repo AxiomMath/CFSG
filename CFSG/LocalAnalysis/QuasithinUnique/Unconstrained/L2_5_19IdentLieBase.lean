@@ -22,8 +22,7 @@ theorem map_centralizer_mulEquiv {X Γ : Type*} [Group X] [Group Γ] (e : X ≃*
   · rintro ⟨z, hz, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map (e.toMonoidHom : X →* Γ)
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy

@@ -19,7 +19,7 @@ theorem eq_bot_of_normal_odd_gen {X : Set G} (hX2 : ∀ x ∈ X, x * x = 1)
     (hXzmul : ∀ x ∈ X, x * S.z ∈ X) (hXne : X.Nonempty) (hO : ∀ x ∈ X, S.ZInOTwo x)
     {N : Subgroup G} (hNn : N.Normal) (hN : Odd (Nat.card N)) : N = ⊥ := by
   obtain ⟨t, ht⟩ := hXne
-  exact S.eq_bot_of_odd S.QG.one_mem (fun x _ => mem_centralizer_singleton_iff.mpr (by group))
+  exact S.eq_bot_of_odd S.QG.one_mem (fun x _ => mem_centralizer_singleton_iff.mpr (Commute.one_right x))
     (fun c _ k hk => hNn.conj_mem k hk c) hN (by group) (hX2 t ht) (hO t ht)
     (hO _ (hXzmul t ht))
 

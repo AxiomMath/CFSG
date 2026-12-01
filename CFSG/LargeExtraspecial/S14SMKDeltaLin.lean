@@ -29,8 +29,8 @@ theorem sq_sub_one_eq (k : V ≃ₗ[ZMod 2] V) :
     (((k * k : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) - 1) =
       ((k : V →ₗ[ZMod 2] V) - 1).comp ((k : V →ₗ[ZMod 2] V) - 1) := by
   ext v
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.mul_apply,
-    Module.End.one_apply, LinearMap.comp_apply, map_sub]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, mul_apply_eq_comp,
+    one_apply_eq_self, LinearMap.comp_apply, map_sub]
   have h2 : k v + k v = 0 := ZModModule.add_self _
   have : k (k v) - k v - (k v - v) = k (k v) - v + -(k v + k v) + (v + v) := by abel
   rw [this, h2, ZModModule.add_self, neg_zero, add_zero, add_zero]
@@ -51,7 +51,7 @@ theorem commute_of_fix {k k' : V ≃ₗ[ZMod 2] V} (hk : k ∈ TauCeti.Quadratic
     (hC : LinearMap.BilinForm.orthogonal Q.polarBilin C ≤ C) (hkC : ∀ c ∈ C, k c = c)
     (hk'C : ∀ c ∈ C, k' c = c) : k * k' = k' * k := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   have h1 := hk'C _ (hC (sub_mem_orthogonal hk hkC v))
   have h2 := hkC _ (hC (sub_mem_orthogonal hk' hk'C v))
   rw [map_sub] at h1 h2
@@ -64,7 +64,7 @@ theorem mul_self_of_fix {k : V ≃ₗ[ZMod 2] V} (hk : k ∈ TauCeti.QuadraticMa
     {C : Submodule (ZMod 2) V} (hC : LinearMap.BilinForm.orthogonal Q.polarBilin C ≤ C)
     (hkC : ∀ c ∈ C, k c = c) : k * k = 1 := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.coe_one, id]
+  rw [mul_apply_eq_comp, FunLike.coe_one_eq_id, id]
   have h1 := hkC _ (hC (sub_mem_orthogonal hk hkC v))
   rw [map_sub] at h1
   have e1 : k (k v) = k v - v + k v := by rw [← h1]; abel

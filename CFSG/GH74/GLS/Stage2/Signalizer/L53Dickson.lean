@@ -79,11 +79,11 @@ theorem sl2_of_irreducible (hp2 : p ≠ 2) [Finite W] {J : Type} [Group J] (a b 
     rcases hj with rfl | rfl
     · intro k w
       have hna' := (hcomm k w).1
-      simp only [LinearMap.sub_apply, Module.End.one_apply, smul_sub] at hna'
+      simp only [LinearMap.sub_apply, one_apply_eq_self, smul_sub] at hna'
       exact sub_left_inj.mp hna'
     · intro k w
       have hnb' := (hcomm k w).2
-      simp only [LinearMap.sub_apply, Module.End.one_apply, smul_sub] at hnb'
+      simp only [LinearMap.sub_apply, one_apply_eq_self, smul_sub] at hnb'
       exact sub_left_inj.mp hnb'
   let f := ρu.rangeRestrict
   let x : ↥(ρu.range) := ⟨ρu a, ⟨a, rfl⟩⟩

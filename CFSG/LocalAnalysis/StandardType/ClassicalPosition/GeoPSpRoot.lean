@@ -448,7 +448,7 @@ theorem exists_conj_rootGroup_eq_matTransvGroup_PSp (n : ℕ) (F : Type) [Field 
   obtain ⟨θ, hθ, hmax⟩ :=
     CFSG.StandardType.exists_maxHeight (D := Symplectic.rootDatum n F) hn0
   have hlθ : GGLongRoot (Symplectic.rootDatum n F) θ :=
-    ⟨1, θ, hθ, hmax, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, θ, hθ, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨v₀, w₀, hB₀, hX₀, hX₀'⟩ :=
     CFSG.StandardType.LieKnownR2.Geo.exists_matTransvGroup_eq_conj_rootGroup_Sp n F hθ hlθ 1
   obtain ⟨g, hgv, hgw⟩ := gSpr_exists_pair hn0 hB₀ hvw

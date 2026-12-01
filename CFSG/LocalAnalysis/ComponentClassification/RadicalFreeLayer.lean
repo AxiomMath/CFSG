@@ -34,7 +34,7 @@ theorem exists_component {G : Type*} [Group G] [Finite G]
     (hfree : SolvableRadical.Free G) [Nontrivial G] :
     ∃ component : Subgroup G, IsComponentOf component ⊤ := by
   induction hcard : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h cardinal hinduction =>
+  | ind cardinal hinduction =>
       obtain ⟨minimalNormal, _, hminimal⟩ := MinimalNormal.exists_le (⊤ : Subgroup G) top_ne_bot
       let : minimalNormal.Normal := hminimal.prop.1
       by_cases htop : minimalNormal = ⊤
@@ -93,7 +93,8 @@ theorem layer_centralizer_eq_bot {G : Type*} [Group G] [Finite G]
       (hleCentralizer left.property) right.val (hleLayer right.property)).symm)
   let : IsMulCommutative image := hcommutative
   let : Group.IsPerfect image := ⟨hambient.2.2.1⟩
-  have hsubsingleton : Subsingleton image := inferInstance
+  have hsubsingleton : Subsingleton image :=
+    Group.IsPerfect.subsingleton_of_isMulCommutative (G := image)
   have hbot : image = ⊥ := by
     apply le_antisymm _ bot_le
     intro member hmember

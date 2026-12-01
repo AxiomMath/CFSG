@@ -146,8 +146,9 @@ theorem szh1a_conj_mem_sylow (S : Sylow 5 Y) {C : Subgroup Y} [C.Normal]
   let T : Subgroup Y := (S : Subgroup Y).map (MulAut.conj g).toMonoidHom
   have hT : IsPGroup 5 T := S.isPGroup.map _
   have hTC : T ≤ C := by
+    have hCn : C.Normal := inferInstance
     rintro _ ⟨s, hs, rfl⟩
-    have := Subgroup.Normal.conj_mem inferInstance s (hSC hs) g
+    have := hCn.conj_mem s (hSC hs) g
     simpa using this
   have hsup : IsPGroup 5 ↥(T ⊔ (S : Subgroup Y)) :=
     IsPGroup.to_sup_of_normal_right' hT S.isPGroup (hTC.trans hCS)

@@ -313,7 +313,7 @@ private theorem isaacs_15_16_componentOrderIso_one
     Subrepresentation.asSubmodule]
   congr
   ext
-  simp only [Submodule.mem_toAddSubmonoid, Submodule.mem_map, Module.End.one_apply, exists_eq_right]
+  simp only [Submodule.mem_toAddSubmonoid, Submodule.mem_map, one_apply_eq_self, exists_eq_right]
   rfl
 
 @[simp]

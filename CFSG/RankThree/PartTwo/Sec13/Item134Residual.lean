@@ -132,8 +132,8 @@ theorem bar_facts_of_central {z : Λ} (hz1 : z ≠ 1)
     exact Subgroup.mem_map_of_mem π hzS
   · rw [Sylow.coe_mapSurjective]
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (hSz hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (hSz hy)).map π
 
 theorem map_residual_centralizer_eq (h415 : Sec4.Item4_15)
     (hJ2 : Nonempty (Λ ⧸ aschbacherSolvableCore 3 Λ ≃* CFSG.Blueprint.NativeSporadic.J2))

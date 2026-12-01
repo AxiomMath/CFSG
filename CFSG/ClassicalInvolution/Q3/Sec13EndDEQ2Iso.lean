@@ -2217,7 +2217,7 @@ theorem deqi_E_quot_eq_of_mul_inv_mem {α : Type*} [Group α] (S : Subgroup α) 
   have h1 : v * u⁻¹ ∈ S := by
     have := S.inv_mem hS
     simpa [mul_inv_rev] using this
-  have h2 := Subgroup.Normal.conj_mem ‹S.Normal› _ h1 u⁻¹
+  have h2 := Subgroup.Normal.conj_mem (H := S) _ h1 u⁻¹
   have e : u⁻¹ * (v * u⁻¹) * u⁻¹⁻¹ = u⁻¹ * v := by group
   rw [e] at h2
   exact h2

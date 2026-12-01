@@ -40,7 +40,7 @@ private theorem ggKGNo_lte_even {p q d : ℕ} (hp : p.Prime) (hq : 1 < q)
   have hd2 : d / 2 ≠ 0 := by
     rcases hd with ⟨k, hk⟩
     omega
-  have h := padicValNat.pow_sub_pow (p := p) (x := q ^ 2) (y := 1) hpodd hq2 hpq2 hpnq2 hd2
+  have h := Nat.multiplicity_pow_sub_pow (p := p) (x := q ^ 2) (y := 1) hpodd hq2 hpq2 hpnq2 hd2
   rw [one_pow] at h
   have hpow : (q ^ 2) ^ (d / 2) = q ^ d := by
     rw [← pow_mul]
@@ -48,9 +48,9 @@ private theorem ggKGNo_lte_even {p q d : ℕ} (hp : p.Prime) (hq : 1 < q)
     rcases hd with ⟨k, hk⟩
     omega
   rw [hpow] at h
-  rw [hsq, padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd hp_not_dvd_qm1, zero_add] at h
-  exact h
+  rw [hsq, Nat.multiplicity_mul (by omega) (by omega),
+    multiplicity_eq_zero_of_not_dvd hp_not_dvd_qm1, zero_add] at h
+  simpa only [Nat.padicValNat_def] using h
 
 private theorem ggKGNo_val_even_degrees {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hq : 1 < q) (hpq : p ∣ q + 1) (l : List ℕ)
@@ -85,7 +85,10 @@ private theorem ggKGNo_val_even_degrees {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
     intro hl
     have ha : a ≠ 0 ∧ Even a := hl a (by simp)
     have ht : ∀ d ∈ t, d ≠ 0 ∧ Even d := fun d hd => hl d (by simp [hd])
-    have hih := ih ht
+    have hih : multiplicity p (List.map (fun d => q ^ d - 1) t).prod =
+        t.length * multiplicity p (q + 1) +
+          multiplicity p (List.map (fun d => d / 2) t).prod := by
+      simpa only [Nat.padicValNat_def] using ih ht
     have hfa : q ^ a - 1 ≠ 0 := ggKGNo_pow_sub_one_ne_zero hq ha.1
     have hft : (t.map (fun d => q ^ d - 1)).prod ≠ 0 :=
       ggKGNo_prod_map_ne_zero fun d hd => ggKGNo_pow_sub_one_ne_zero hq (ht d hd).1
@@ -97,32 +100,39 @@ private theorem ggKGNo_val_even_degrees {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
         have hd0 := (ht d hd).1
         rcases (ht d hd).2 with ⟨k, hk⟩
         omega
-    rw [List.map_cons, List.prod_cons, padicValNat.mul hfa hft]
-    rw [ggKGNo_lte_even hp hq hpq hpodd hp_not_dvd_q hp_not_dvd_qm1 ha.2 ha.1, hih]
-    rw [List.length_cons, List.map_cons, List.prod_cons, padicValNat.mul hga hgt]
+    have hlte : multiplicity p (q ^ a - 1) =
+        multiplicity p (q + 1) + multiplicity p (a / 2) := by
+      simpa only [Nat.padicValNat_def] using
+        ggKGNo_lte_even hp hq hpq hpodd hp_not_dvd_q hp_not_dvd_qm1 ha.2 ha.1
+    simp only [Nat.padicValNat_def]
+    rw [List.map_cons, List.prod_cons, Nat.multiplicity_mul hfa hft]
+    rw [hlte, hih]
+    rw [List.length_cons, List.map_cons, List.prod_cons, Nat.multiplicity_mul hga hgt]
     ring
 
 private theorem ggKGNo_padicValNat_2903040 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     padicValNat p 2903040 = padicValNat p 22680 := by
   have : Fact p.Prime := ⟨hp⟩
   have hfac : 2903040 = 2 ^ 7 * 22680 := by norm_num
-  rw [hfac, padicValNat.mul (by norm_num) (by norm_num)]
+  simp only [Nat.padicValNat_def]
+  rw [hfac, Nat.multiplicity_mul (by norm_num) (by norm_num)]
   have h2 : ¬ p ∣ 2 ^ 7 := by
     intro hd
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd)
     omega
-  rw [padicValNat.eq_zero_of_not_dvd h2, zero_add]
+  rw [multiplicity_eq_zero_of_not_dvd h2, zero_add]
 
 private theorem ggKGNo_padicValNat_696729600 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     padicValNat p 696729600 = padicValNat p 2721600 := by
   have : Fact p.Prime := ⟨hp⟩
   have hfac : 696729600 = 2 ^ 8 * 2721600 := by norm_num
-  rw [hfac, padicValNat.mul (by norm_num) (by norm_num)]
+  simp only [Nat.padicValNat_def]
+  rw [hfac, Nat.multiplicity_mul (by norm_num) (by norm_num)]
   have h2 : ¬ p ∣ 2 ^ 8 := by
     intro hd
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd)
     omega
-  rw [padicValNat.eq_zero_of_not_dvd h2, zero_add]
+  rw [multiplicity_eq_zero_of_not_dvd h2, zero_add]
 
 private theorem ggKGNo_E7_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1 < q)
     (hpq : p ∣ q + 1) :
@@ -148,13 +158,20 @@ private theorem ggKGNo_E7_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
     exact ggKGNo_pow_sub_one_ne_zero hq hd0
-  have hlist := ggKGNo_val_even_degrees hp hp5 hq hpq [18, 14, 12, 10, 8, 6, 2] (by decide)
-  rw [heq, padicValNat.mul (pow_ne_zero 63 (by omega)) hFne, padicValNat.pow,
-    padicValNat.eq_zero_of_not_dvd hp_not_dvd_q, Nat.mul_zero, zero_add, hlist]
+  have hlist : multiplicity p (([18, 14, 12, 10, 8, 6, 2] : List ℕ).map (fun d => q ^ d - 1)).prod =
+      ([18, 14, 12, 10, 8, 6, 2] : List ℕ).length * multiplicity p (q + 1) +
+        multiplicity p ((([18, 14, 12, 10, 8, 6, 2] : List ℕ).map (fun d => d / 2)).prod) := by
+    simpa only [Nat.padicValNat_def] using
+      ggKGNo_val_even_degrees hp hp5 hq hpq [18, 14, 12, 10, 8, 6, 2] (by decide)
+  have hval : multiplicity p 2903040 = multiplicity p 22680 := by
+    simpa only [Nat.padicValNat_def] using ggKGNo_padicValNat_2903040 hp hp5
+  simp only [Nat.padicValNat_def]
+  rw [heq, Nat.multiplicity_mul (pow_ne_zero 63 (by omega)) hFne, Nat.multiplicity_pow,
+    multiplicity_eq_zero_of_not_dvd hp_not_dvd_q, Nat.mul_zero, zero_add, hlist]
   have hlen : ([18, 14, 12, 10, 8, 6, 2] : List ℕ).length = 7 := by decide
   have hhalf : (([18, 14, 12, 10, 8, 6, 2] : List ℕ).map (fun d => d / 2)).prod = 22680 := by
     decide
-  rw [hlen, hhalf, ggKGNo_padicValNat_2903040 hp hp5]
+  rw [hlen, hhalf, hval]
 
 private theorem ggKGNo_E8_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1 < q)
     (hpq : p ∣ q + 1) :
@@ -181,13 +198,20 @@ private theorem ggKGNo_E8_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
     exact ggKGNo_pow_sub_one_ne_zero hq hd0
-  have hlist := ggKGNo_val_even_degrees hp hp5 hq hpq [30, 24, 20, 18, 14, 12, 8, 2] (by decide)
-  rw [heq, padicValNat.mul (pow_ne_zero 120 (by omega)) hFne, padicValNat.pow,
-    padicValNat.eq_zero_of_not_dvd hp_not_dvd_q, Nat.mul_zero, zero_add, hlist]
+  have hlist : multiplicity p (([30, 24, 20, 18, 14, 12, 8, 2] : List ℕ).map (fun d => q ^ d - 1)).prod =
+      ([30, 24, 20, 18, 14, 12, 8, 2] : List ℕ).length * multiplicity p (q + 1) +
+        multiplicity p ((([30, 24, 20, 18, 14, 12, 8, 2] : List ℕ).map (fun d => d / 2)).prod) := by
+    simpa only [Nat.padicValNat_def] using
+      ggKGNo_val_even_degrees hp hp5 hq hpq [30, 24, 20, 18, 14, 12, 8, 2] (by decide)
+  have hval : multiplicity p 696729600 = multiplicity p 2721600 := by
+    simpa only [Nat.padicValNat_def] using ggKGNo_padicValNat_696729600 hp hp5
+  simp only [Nat.padicValNat_def]
+  rw [heq, Nat.multiplicity_mul (pow_ne_zero 120 (by omega)) hFne, Nat.multiplicity_pow,
+    multiplicity_eq_zero_of_not_dvd hp_not_dvd_q, Nat.mul_zero, zero_add, hlist]
   have hlen : ([30, 24, 20, 18, 14, 12, 8, 2] : List ℕ).length = 8 := by decide
   have hhalf : (([30, 24, 20, 18, 14, 12, 8, 2] : List ℕ).map (fun d => d / 2)).prod = 2721600 := by
     decide
-  rw [hlen, hhalf, ggKGNo_padicValNat_696729600 hp hp5]
+  rw [hlen, hhalf, hval]
 
 theorem padicValNat_card_adjointGroup_E7_nons
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)

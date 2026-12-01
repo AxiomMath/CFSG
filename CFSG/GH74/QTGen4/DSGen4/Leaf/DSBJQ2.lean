@@ -477,15 +477,19 @@ end DSJ2
 
 open DSJ2
 
-theorem leafDSBJQ2 [DSLeaf LeafDSBJQ1] [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBS3Vertex] [DSLeaf LeafM3] [DSLeaf LeafM5] [DSLeaf LeafM7] [DSLeaf LeafZiStructure] [DSLeaf LeafRankBounds] [DSLeaf LeafFrattiniChief] : LeafDSBJQ2 := by
+theorem leafDSBJQ2 (hDSBJQ1 : DSLeaf LeafDSBJQ1) (hDSBJV1 : DSLeaf LeafDSBJV1)
+    (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex)
+    (hM3 : DSLeaf LeafM3) (hM5 : DSLeaf LeafM5) (hM7 : DSLeaf LeafM7)
+    (hZiStructure : DSLeaf LeafZiStructure) (_hRankBounds : DSLeaf LeafRankBounds)
+    (_hFrattiniChief : DSLeaf LeafFrattiniChief) : LeafDSBJQ2 := by
   intro G _ _ L1 L2 S h cJ
-  obtain ⟨hQ1eq, hO2L1, hQ8⟩ := dsbjq1 h cJ
-  obtain ⟨hZcard, hA5, hNat, -, -⟩ := dsbjv1 h cJ
-  obtain ⟨⟨-, -⟩, ⟨hZ2eq, hfixk, hZ2card', -, hdZ2⟩, hZ2Q1⟩ := dsbjz2 h cJ
-  obtain ⟨hSsplit, hrelQ, hcentS3, hQcard⟩ := dsbs3_vertex h
+  obtain ⟨hQ1eq, hO2L1, hQ8⟩ := dsbjq1 hDSBJQ1 h cJ
+  obtain ⟨hZcard, hA5, hNat, -, -⟩ := dsbjv1 hDSBJV1 h cJ
+  obtain ⟨⟨-, -⟩, ⟨hZ2eq, hfixk, hZ2card', -, hdZ2⟩, hZ2Q1⟩ := dsbjz2 hDSBJZ2 h cJ
+  obtain ⟨hSsplit, hrelQ, hcentS3, hQcard⟩ := dsbs3_vertex hDSBS3Vertex h
   have hZSet : ZSetting L1 L2 S := ⟨h.hyp, DSBHyp.bnorm h⟩
   have hZSet2 : ZSetting L2 L1 S := ZSetting.symm hZSet
-  obtain ⟨-, hZle2, -, -, -, hP2Z2, -⟩ := zi_structure hZSet2
+  obtain ⟨-, hZle2, -, -, -, hP2Z2, -⟩ := zi_structure hZiStructure hZSet2
   have hpc1 : Nat.card ↥(pCoreOf 2 L1) = 32 := hQ8.1
   have hQ1card : Nat.card ↥(dsQ L1 L2 S) = 32 := by rw [← hO2L1]; exact hpc1
   have hZc : Nat.card ↥(dsZ S) = 2 := hZcard
@@ -508,7 +512,7 @@ theorem leafDSBJQ2 [DSLeaf LeafDSBJQ1] [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [
     exact hsylS1
   have hpcS : pCoreOf 2 L1 ≤ S := (F7.isSylowTwoOf_pCoreOf_le hsylS1).trans inf_le_left
   have hQ1S : dsQ L1 L2 S ≤ S := (le_of_eq hO2L1.symm).trans hpcS
-  have hm5 := (m5 hq1 hSyl).1
+  have hm5 := (m5 hM5 hq1 hSyl).1
   have hBor : ∀ g ∈ L1 ⊓ Subgroup.normalizer (S : Set G), g ∈ borelOf L1 S := by
     intro g hg
     unfold borelOf
@@ -571,7 +575,7 @@ theorem leafDSBJQ2 [DSLeaf LeafDSBJQ1] [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [
   have hdN : d ∈ Subgroup.normalizer (dsQ L2 L1 S : Set G) := hQN hdP2
   have hS3 : S3Par L2 (L2 ⊔ bigB L2 L1 S) d :=
     ⟨le_sup_left, hP2N, hP2char, h.s3, hdP2, hd3, fun l hl => hcentS3 d hdB hd3 l hl⟩
-  obtain ⟨hΦ16, -, hT⟩ := m7 hS3 hkL2 hk3
+  obtain ⟨hΦ16, -, hT⟩ := m7 hM7 hS3 hkL2 hk3
   have hΦle : dsFrattini (dsQ L2 L1 S) ≤ dsQ L2 L1 S := Subgroup.map_subtype_le _
   have hΦc : Nat.card ↥(dsFrattini (dsQ L2 L1 S)) = 4 := by
     have h1 := relIndex_mul_card_of_le hΦle
@@ -628,7 +632,7 @@ theorem leafDSBJQ2 [DSLeaf LeafDSBJQ1] [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [
       have hNat' : ¬ NatSec L1 (dsZ S) (dsQ L1 L2 S) := by
         rw [hQ1eq]
         exact hNat
-      obtain ⟨hcls, hrelF1, -, -, hfixpt, hfpf⟩ := (m3 hA5' hSyl).2 hNat'
+      obtain ⟨hcls, hrelF1, -, -, hfixpt, hfpf⟩ := (m3 hM3 hA5' hSyl).2 hNat'
       set F1 := ⁅⁅dsQ L1 L2 S, S⁆, S⁆ ⊔ dsZ S with hF1def
       have hZF1 : dsZ S ≤ F1 := le_sup_right
       have hF1c : Nat.card ↥F1 = 4 := by

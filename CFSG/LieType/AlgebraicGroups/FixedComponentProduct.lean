@@ -105,10 +105,11 @@ def productFixedCoordinateMap
     (hσS : (σS.comp σS).comp σS = BialgHom.id k S) :
     fixedCoordinate (productObj T S) (productAut T S σT σS) ⟶
       TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T (fixedCoordinate S σS) :=
-  TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient
-    (fixedHopfIdeal (productObj T S) (productAut T S σT σS))
-    (productTensorMapHom T S σT σS)
-    (fixedHopfIdeal_le_ker_productTensorMap T S σT σS hσT hσS)
+  ObjectProperty.homMk
+    (TauCeti.CommHopfAlgCat.liftQuotient
+      (fixedHopfIdeal (productObj T S) (productAut T S σT σS))
+      (productTensorMapHom T S σT σS).hom
+      (fixedHopfIdeal_le_ker_productTensorMap T S σT σS hσT hσS))
 
 theorem productFixedCoordinateMap_comp_mkQuotient
     (hσT : (σT.comp σT).comp σT = BialgHom.id k T)
@@ -117,7 +118,8 @@ theorem productFixedCoordinateMap_comp_mkQuotient
         (fixedHopfIdeal (productObj T S) (productAut T S σT σS)) ≫
       productFixedCoordinateMap T S σT σS hσT hσS =
     productTensorMapHom T S σT σS :=
-  TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _
+  ObjectProperty.hom_ext _
+    (CommHopfAlgCat.mkQuotient_comp_liftQuotient _ _ _)
 
 omit [Coalgebra.IsCocomm k T] in
 theorem includeLeft_comp_productAut :
@@ -195,30 +197,32 @@ theorem pointsMulEquiv_fst_eq
     (A : CommAlgCat.{u} k)
     (x : TauCeti.HopfAlgebra.points (R := k) (H := productObj T S) A) :
     (TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T S x).1 =
-      TauCeti.AlgHom.mapDomain
+      BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
           (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S)) x := by
   rw [TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv_fst]
   apply WithConv.ofConv_injective
   apply AlgHom.ext
   intro a
-  rw [TauCeti.FiniteTypeCommHopfAlgCat.pointsFunctor_map_app_apply_apply]
-  rfl
+  rw [TauCeti.FiniteTypeCommHopfAlgCat.pointsFunctor_map_app_apply_apply,
+    BialgHom.mapDomain_apply_apply]
+  simp
 
 omit [Coalgebra.IsCocomm k T] in
 theorem pointsMulEquiv_snd_eq
     (A : CommAlgCat.{u} k)
     (x : TauCeti.HopfAlgebra.points (R := k) (H := productObj T S) A) :
     (TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T S x).2 =
-      TauCeti.AlgHom.mapDomain
+      BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
           (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S)) x := by
   rw [TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv_snd]
   apply WithConv.ofConv_injective
   apply AlgHom.ext
   intro b
-  rw [TauCeti.FiniteTypeCommHopfAlgCat.pointsFunctor_map_app_apply_apply]
-  rfl
+  rw [TauCeti.FiniteTypeCommHopfAlgCat.pointsFunctor_map_app_apply_apply,
+    BialgHom.mapDomain_apply_apply]
+  simp
 
 theorem exists_mapDomain_productFixedCoordinateMap_eq_pow_three
     (hσT : (σT.comp σT).comp σT = BialgHom.id k T)
@@ -229,7 +233,7 @@ theorem exists_mapDomain_productFixedCoordinateMap_eq_pow_three
     ∃ y : TauCeti.HopfAlgebra.points (R := k)
         (H := TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T (fixedCoordinate S σS))
         (CommAlgCat.of k k),
-      TauCeti.AlgHom.mapDomain
+      BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
           (productFixedCoordinateMap T S σT σS hσT hσS)) y = x ^ 3 := by
   let A := CommAlgCat.of k k
@@ -246,75 +250,75 @@ theorem exists_mapDomain_productFixedCoordinateMap_eq_pow_three
   let pMapQ := TauCeti.FiniteTypeCommHopfAlgCat.pointsMulEquiv A T (fixedCoordinate S σS)
   let j : P →ₐc[k] Q := productTensorMap T S σT σS
   let xP : TauCeti.HopfAlgebra.points (R := k) (H := P) A :=
-    TauCeti.AlgHom.mapDomain qP x
+    BialgHom.mapDomain qP x
   let t : TauCeti.HopfAlgebra.points (R := k) (H := T) A := (pMapP xP).1
   let s : TauCeti.HopfAlgebra.points (R := k) (H := S) A := (pMapP xP).2
-  have hxP : TauCeti.AlgHom.mapDomain (productAut T S σT σS) xP = xP := by
-    change TauCeti.AlgHom.mapDomain (productAut T S σT σS)
-        (TauCeti.AlgHom.mapDomain qP x) = TauCeti.AlgHom.mapDomain qP x
+  have hxP : BialgHom.mapDomain (productAut T S σT σS) xP = xP := by
+    change BialgHom.mapDomain (productAut T S σT σS)
+        (BialgHom.mapDomain qP x) = BialgHom.mapDomain qP x
     rw [← MonoidHom.comp_apply]
-    rw [← TauCeti.AlgHom.mapDomain_comp (ψ := qP) (φ := productAut T S σT σS)]
+    rw [← BialgHom.mapDomain_comp (ψ := qP) (φ := productAut T S σT σS)]
     rw [fixedCoordinateHom_comp P (productAut T S σT σS)]
-  have hxT : TauCeti.AlgHom.mapDomain σT t = t := by
-    have ht : t = TauCeti.AlgHom.mapDomain
+  have hxT : BialgHom.mapDomain σT t = t := by
+    have ht : t = BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
           (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S)) xP :=
       pointsMulEquiv_fst_eq T S A xP
     calc
-      TauCeti.AlgHom.mapDomain σT t =
-          TauCeti.AlgHom.mapDomain
+      BialgHom.mapDomain σT t =
+          BialgHom.mapDomain
             ((TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
                 (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S)).comp σT) xP := by
-        rw [ht, ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp
+        rw [ht, ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp
           (ψ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S))
           (φ := σT)]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             ((productAut T S σT σS).comp
               (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
                 (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S))) xP := by
         rw [includeLeft_comp_productAut]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S))
-            (TauCeti.AlgHom.mapDomain (productAut T S σT σS) xP) := by
-        rw [TauCeti.AlgHom.mapDomain_comp
+            (BialgHom.mapDomain (productAut T S σT σS) xP) := by
+        rw [BialgHom.mapDomain_comp
           (ψ := productAut T S σT σS)
           (φ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S)), MonoidHom.comp_apply]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S)) xP := by
         rw [hxP]
       _ = t := ht.symm
-  have hxS : TauCeti.AlgHom.mapDomain σS s = s := by
-    have hs : s = TauCeti.AlgHom.mapDomain
+  have hxS : BialgHom.mapDomain σS s = s := by
+    have hs : s = BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
           (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S)) xP :=
       pointsMulEquiv_snd_eq T S A xP
     calc
-      TauCeti.AlgHom.mapDomain σS s =
-          TauCeti.AlgHom.mapDomain
+      BialgHom.mapDomain σS s =
+          BialgHom.mapDomain
             ((TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
                 (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S)).comp σS) xP := by
-        rw [hs, ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp
+        rw [hs, ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp
           (ψ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S))
           (φ := σS)]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             ((productAut T S σT σS).comp
               (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
                 (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S))) xP := by
         rw [includeRight_comp_productAut]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S))
-            (TauCeti.AlgHom.mapDomain (productAut T S σT σS) xP) := by
-        rw [TauCeti.AlgHom.mapDomain_comp
+            (BialgHom.mapDomain (productAut T S σT σS) xP) := by
+        rw [BialgHom.mapDomain_comp
           (ψ := productAut T S σT σS)
           (φ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S)), MonoidHom.comp_apply]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S)) xP := by
         rw [hxP]
@@ -328,17 +332,18 @@ theorem exists_mapDomain_productFixedCoordinateMap_eq_pow_three
       intro a
       have ha := congrArg
         (fun p : TauCeti.HopfAlgebra.points (R := k) (H := S) A => p.ofConv a) hxS
-      rw [TauCeti.AlgHom.mapDomain_apply_apply] at ha
+      rw [BialgHom.mapDomain_apply_apply] at ha
       simpa using ha
     exact RingHom.mem_ker.mp (hker (TauCeti.HopfIdeal.mem_toIdeal.mpr hh))
   let s' : TauCeti.HopfAlgebra.points (R := k) (H := fixedCoordinate S σS) A :=
     TauCeti.CommHopfAlgCat.liftQuotientPoint S.obj IS A s hs0
-  have hs' : TauCeti.AlgHom.mapDomain qS s' = s := by
+  have hs' : BialgHom.mapDomain qS s' = s := by
     apply WithConv.ofConv_injective
     apply AlgHom.ext
     intro a
-    change s'.ofConv ((TauCeti.CommHopfAlgCat.mkQuotient S.obj IS).hom a) = s.ofConv a
-    rw [TauCeti.CommHopfAlgCat.mkQuotient_apply]
+    rw [BialgHom.mapDomain_apply_apply]
+    change s'.ofConv ((CommHopfAlgCat.mkQuotient S.obj IS).hom a) = s.ofConv a
+    rw [CommHopfAlgCat.mkQuotient_apply]
     exact TauCeti.CommHopfAlgCat.liftQuotientPoint_mk S.obj IS A s hs0 a
   let y : TauCeti.HopfAlgebra.points (R := k)
       (H := TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T (fixedCoordinate S σS)) A :=
@@ -349,89 +354,89 @@ theorem exists_mapDomain_productFixedCoordinateMap_eq_pow_three
     rw [hy]
   have hy2 : (pMapQ y).2 = s' ^ 3 := by
     rw [hy]
-  have hnormT : TauCeti.AlgHom.mapDomain (normThreeBialgHom T σT) t = t ^ 3 := by
+  have hnormT : BialgHom.mapDomain (normThreeBialgHom T σT) t = t ^ 3 := by
     calc
-      TauCeti.AlgHom.mapDomain (normThreeBialgHom T σT) t =
-          t * TauCeti.AlgHom.mapDomain σT t *
-            TauCeti.AlgHom.mapDomain (σT.comp σT) t :=
+      BialgHom.mapDomain (normThreeBialgHom T σT) t =
+          t * BialgHom.mapDomain σT t *
+            BialgHom.mapDomain (σT.comp σT) t :=
         normThreeBialgHom_on_points T σT t
       _ = t * t * t := by
         rw [hxT]
-        have h2 : TauCeti.AlgHom.mapDomain (σT.comp σT) t = t := by
-          rw [TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply, hxT, hxT]
+        have h2 : BialgHom.mapDomain (σT.comp σT) t = t := by
+          rw [BialgHom.mapDomain_comp, MonoidHom.comp_apply, hxT, hxT]
         rw [h2]
       _ = t ^ 3 := by simp [pow_succ]
-  have hfst : (pMapP (TauCeti.AlgHom.mapDomain j y)).1 = t ^ 3 := by
+  have hfst : (pMapP (BialgHom.mapDomain j y)).1 = t ^ 3 := by
     calc
-      (pMapP (TauCeti.AlgHom.mapDomain j y)).1 =
-          TauCeti.AlgHom.mapDomain
+      (pMapP (BialgHom.mapDomain j y)).1 =
+          BialgHom.mapDomain
             (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S))
-            (TauCeti.AlgHom.mapDomain j y) :=
+            (BialgHom.mapDomain j y) :=
         pointsMulEquiv_fst_eq T S A _
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             (j.comp (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S))) y := by
-        rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp
+        rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp
           (ψ := j)
           (φ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T S))]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             ((TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T (fixedCoordinate S σS))).comp
               (normThreeBialgHom T σT)) y := by
         rw [productTensorMap_comp_includeLeft]
-      _ = TauCeti.AlgHom.mapDomain (normThreeBialgHom T σT)
-            (TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain (normThreeBialgHom T σT)
+            (BialgHom.mapDomain
               (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
                 (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T (fixedCoordinate S σS))) y) := by
-        rw [TauCeti.AlgHom.mapDomain_comp
+        rw [BialgHom.mapDomain_comp
           (ψ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeLeft T (fixedCoordinate S σS)))
           (φ := normThreeBialgHom T σT), MonoidHom.comp_apply]
-      _ = TauCeti.AlgHom.mapDomain (normThreeBialgHom T σT) t := by
+      _ = BialgHom.mapDomain (normThreeBialgHom T σT) t := by
         rw [← pointsMulEquiv_fst_eq T (fixedCoordinate S σS) A y, hy1]
       _ = t ^ 3 := hnormT
-  have hsnd : (pMapP (TauCeti.AlgHom.mapDomain j y)).2 = s ^ 3 := by
+  have hsnd : (pMapP (BialgHom.mapDomain j y)).2 = s ^ 3 := by
     calc
-      (pMapP (TauCeti.AlgHom.mapDomain j y)).2 =
-          TauCeti.AlgHom.mapDomain
+      (pMapP (BialgHom.mapDomain j y)).2 =
+          BialgHom.mapDomain
             (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S))
-            (TauCeti.AlgHom.mapDomain j y) :=
+            (BialgHom.mapDomain j y) :=
         pointsMulEquiv_snd_eq T S A _
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             (j.comp (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S))) y := by
-        rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp
+        rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp
           (ψ := j)
           (φ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T S))]
-      _ = TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain
             ((TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
               (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T (fixedCoordinate S σS))).comp
               (fixedQuotientMapS S σS)) y := by
         rw [productTensorMap_comp_includeRight]
-      _ = TauCeti.AlgHom.mapDomain (fixedQuotientMapS S σS)
-            (TauCeti.AlgHom.mapDomain
+      _ = BialgHom.mapDomain (fixedQuotientMapS S σS)
+            (BialgHom.mapDomain
               (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
                 (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T (fixedCoordinate S σS))) y) := by
-        rw [TauCeti.AlgHom.mapDomain_comp
+        rw [BialgHom.mapDomain_comp
           (ψ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.includeRight T (fixedCoordinate S σS)))
           (φ := fixedQuotientMapS S σS), MonoidHom.comp_apply]
-      _ = TauCeti.AlgHom.mapDomain qS (s' ^ 3) := by
+      _ = BialgHom.mapDomain qS (s' ^ 3) := by
         rw [← pointsMulEquiv_snd_eq T (fixedCoordinate S σS) A y, hy2]
-      _ = (TauCeti.AlgHom.mapDomain qS s') ^ 3 := by
+      _ = (BialgHom.mapDomain qS s') ^ 3 := by
         rw [map_pow]
       _ = s ^ 3 := by
         rw [hs']
-  have hpair : pMapP (TauCeti.AlgHom.mapDomain j y) = (t ^ 3, s ^ 3) :=
+  have hpair : pMapP (BialgHom.mapDomain j y) = (t ^ 3, s ^ 3) :=
     Prod.ext hfst hsnd
   have hxP_pow : pMapP (xP ^ 3) = (t ^ 3, s ^ 3) := by
     rw [map_pow]
     rfl
-  have hcalc : TauCeti.AlgHom.mapDomain j y = xP ^ 3 := by
+  have hcalc : BialgHom.mapDomain j y = xP ^ 3 := by
     apply pMapP.injective
     rw [hpair, hxP_pow]
   have hΦcomp : (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
@@ -441,21 +446,15 @@ theorem exists_mapDomain_productFixedCoordinateMap_eq_pow_three
     simpa [qP, j, TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom_comp,
       toBialgHom_productTensorMapHom] using h'
   refine ⟨y, ?_⟩
-  apply TauCeti.CommHopfAlgCat.quotientPointsHom_injective P.obj IP A
-  rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply,
-    TauCeti.CommHopfAlgCat.quotientPointsHom_apply]
-  change TauCeti.AlgHom.mapDomain qP
-      (TauCeti.AlgHom.mapDomain
-        (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
-          (productFixedCoordinateMap T S σT σS hσT hσS)) y) =
-    TauCeti.AlgHom.mapDomain qP (x ^ 3)
-  rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp
+  have hsurj : Function.Surjective qP := by
+    dsimp only [qP, TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom,
+      TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient]
+    exact CommHopfAlgCat.mkQuotient_surjective P.obj IP
+  apply BialgHom.mapDomain_injective_of_surjective (A := A) qP hsurj
+  rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp
     (ψ := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
       (productFixedCoordinateMap T S σT σS hσT hσS))
-    (φ := qP)]
-  rw [hΦcomp, map_pow]
-  change TauCeti.AlgHom.mapDomain j y = xP ^ 3
-  exact hcalc
+    (φ := qP), hΦcomp, map_pow, hcalc]
 
 variable [IsAlgClosed k]
 
@@ -482,7 +481,7 @@ theorem componentPointsHom_fixedCoordinate_tensorProduct_pow_three
       T.obj (fixedCoordinate S σS).obj hTgc hSgc
   have hQconn : ConnectedSpace (PrimeSpectrum
       (TauCeti.FiniteTypeCommHopfAlgCat.tensorProduct T (fixedCoordinate S σS))) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k _ hQgc
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace hQgc
   obtain ⟨y, hy⟩ := exists_mapDomain_productFixedCoordinateMap_eq_pow_three
     T S σT σS hσT hσS x
   rw [← hy]

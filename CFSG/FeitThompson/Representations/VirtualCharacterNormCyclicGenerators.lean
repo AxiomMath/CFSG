@@ -28,7 +28,7 @@ theorem cyclicGenerators_subset_coe (D : Subgroup G) : cyclicGenerators D ⊆ (D
 
 theorem isCyclic_of_mem_cyclicGenerators {D : Subgroup G} {x : G}
     (hx : x ∈ cyclicGenerators D) : IsCyclic D :=
-  D.isCyclic_iff_exists_zpowers_eq_top.2 ⟨x, mem_cyclicGenerators.1 hx⟩
+  D.isCyclic_iff_exists_zpowers_eq.2 ⟨x, mem_cyclicGenerators.1 hx⟩
 
 theorem zpowers_pow_eq_zpowers {x : G} {a : ℕ} (ha : a.Coprime (orderOf x)) :
     Subgroup.zpowers (x ^ a) = Subgroup.zpowers x := by
@@ -117,7 +117,7 @@ private theorem character_mem_cyclicPolyValues (V : FDRep ℂ G) {x : G} (hx : I
     induction a with
     | zero => simp
     | succ m ih =>
-        rw [pow_succ, map_mul, Module.End.mul_apply, hd i, map_smul, ih, smul_smul, pow_succ,
+        rw [pow_succ, map_mul, mul_apply_eq_comp, hd i, map_smul, ih, smul_smul, pow_succ,
           mul_comm]
   have h2 := Representation.character_eq_sum_of_eigenbasis (V := V.V) V.ρ b (fun i => d i ^ a)
     (key a)

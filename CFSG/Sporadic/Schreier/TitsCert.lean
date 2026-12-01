@@ -274,7 +274,7 @@ theorem titsT_eq_strongOf {i : ℕ} (hi : i < 13) :
       strongOf 2 titsDGen titsDerivedDerivations j := by
     intro j
     induction j using Nat.strong_induction_on with
-    | h j ih =>
+    | ind j ih =>
       by_cases hj : j < 2
       · rw [strongOf_of_lt hj, strongOf_of_lt hj, titsDerived_perm hj]
       · rw [strongOf_of_le (by omega), strongOf_of_le (by omega)]

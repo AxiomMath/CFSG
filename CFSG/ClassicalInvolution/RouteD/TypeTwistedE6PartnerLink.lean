@@ -72,7 +72,7 @@ theorem suMat_diag_eq_one_of_perfect {ρ : Subgroup (Su K p f (5 + 1))} (hρ : �
         · intro h
           exact absurd (Finset.mem_univ l) h }
   intro g hg
-  have h1 := Abelianization.commutator_subset_ker (χ.toHomUnits)
+  have h1 := Group.Abelianization.commutator_le_ker (χ.toHomUnits)
     (Group.IsPerfect.mem_commutator (G := ↥ρ) (g := ⟨g, hg⟩))
   have h2 : χ.toHomUnits ⟨g, hg⟩ = 1 := h1
   have h3 := congrArg Units.val h2

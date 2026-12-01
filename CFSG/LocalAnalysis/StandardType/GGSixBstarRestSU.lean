@@ -199,7 +199,7 @@ theorem ht_le_of_mem_roots {n : ℕ} {δ : Fin (n / 2) → ℤ}
     have := i.isLt
     omega
 
-variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} [Fact (Nat.Prime 2)]
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
 
 theorem ggTopRoot_longRoot (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 2 ≤ n) :
     GGLongRoot (rootDatum hF n) (ggTopRoot n) := by

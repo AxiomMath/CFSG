@@ -196,12 +196,12 @@ theorem ρ_eq_one_iff (x : ↥X) :
   constructor
   · intro h u hu
     have h1 := lin.ρ_vec x ⟨u, hu⟩ ⟨(x : G) * u * (x : G)⁻¹, hconj u hu⟩ rfl
-    rw [h, LinearEquiv.coe_one, id_eq] at h1
+    rw [h, FunLike.coe_one_eq_id, id_eq] at h1
     exact (lin.vec_eq_vec_iff ⟨(x : G) * u * (x : G)⁻¹, hconj u hu⟩ ⟨u, hu⟩).mp h1.symm
   · intro h
     refine LinearEquiv.ext fun w => ?_
     obtain ⟨u, rfl⟩ := lin.vec_surjective w
-    rw [lin.ρ_vec x u ⟨(x : G) * u * (x : G)⁻¹, hconj u u.2⟩ rfl, LinearEquiv.coe_one, id_eq]
+    rw [lin.ρ_vec x u ⟨(x : G) * u * (x : G)⁻¹, hconj u u.2⟩ rfl, FunLike.coe_one_eq_id, id_eq]
     exact (lin.vec_eq_vec_iff ⟨(x : G) * u * (x : G)⁻¹, hconj u u.2⟩ u).mpr (h u u.2)
 
 theorem ρ_eq_one_of_mem_blockQ {H : Subgroup G} (hJ : IsFooteBlock H J) (x : ↥X)

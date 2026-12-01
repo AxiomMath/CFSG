@@ -77,16 +77,16 @@ theorem exists_commutator_lift {H K : CommHopfAlgCat.{u} k} (q : H ⟶ K)
     rw [hQmap, Algebra.TensorProduct.map_tmul]
     rfl
   have hcen : ∀ {A : CommAlgCat.{u} k} {v w : WithConv (K →ₐ[k] A)},
-      TauCeti.AlgHom.mapDomain q.hom v = TauCeti.AlgHom.mapDomain q.hom w →
+      BialgHom.mapDomain q.hom v = BialgHom.mapDomain q.hom w →
         ∀ y, Commute (v⁻¹ * w) y := by
     intro A v w hvw y
-    have hz : TauCeti.AlgHom.mapDomain q.hom (v⁻¹ * w) = 1 := by
+    have hz : BialgHom.mapDomain q.hom (v⁻¹ * w) = 1 := by
       rw [map_mul, map_inv, hvw, inv_mul_cancel]
     have hm : (v⁻¹ * w : TauCeti.HopfAlgebra.points (R := k) (H := K) A) ∈
         TauCeti.CommHopfAlgCat.quotientPointsSubgroup K
           (TauCeti.CommHopfAlgCat.kernelHopfIdeal q) A := by
       apply (TauCeti.CommHopfAlgCat.mapPointsFunctor_app_eq_one_iff q A _).1
-      rw [← TauCeti.AlgHom.mapDomain_apply]
+      rw [← BialgHom.mapDomain_apply]
       exact hz
     exact (TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup K _
       hq.isCentral_kernelHopfIdeal A hm).commute y
@@ -110,16 +110,16 @@ theorem exists_commutator_lift {H K : CommHopfAlgCat.{u} k} (q : H ⟶ K)
       ext a <;> simp [g₁, g₂]
     have hG' : G' = Algebra.TensorProduct.productMap g₁'.ofConv g₂'.ofConv := by
       ext a <;> simp [g₁', g₂']
-    have h1 : TauCeti.AlgHom.mapDomain q.hom g₁ = TauCeti.AlgHom.mapDomain q.hom g₁' := by
-      rw [TauCeti.AlgHom.mapDomain_apply, TauCeti.AlgHom.mapDomain_apply]
+    have h1 : BialgHom.mapDomain q.hom g₁ = BialgHom.mapDomain q.hom g₁' := by
+      rw [BialgHom.mapDomain_apply, BialgHom.mapDomain_apply]
       congr 1
       ext a
       have := congrArg (fun φ : H ⊗[k] H →ₐ[k] A => φ (a ⊗ₜ 1)) hgQ
       simp only [AlgHom.comp_apply] at this
       erw [hQt] at this
       simpa [g₁, g₁', G, G'] using this
-    have h2 : TauCeti.AlgHom.mapDomain q.hom g₂ = TauCeti.AlgHom.mapDomain q.hom g₂' := by
-      rw [TauCeti.AlgHom.mapDomain_apply, TauCeti.AlgHom.mapDomain_apply]
+    have h2 : BialgHom.mapDomain q.hom g₂ = BialgHom.mapDomain q.hom g₂' := by
+      rw [BialgHom.mapDomain_apply, BialgHom.mapDomain_apply]
       congr 1
       ext a
       have := congrArg (fun φ : H ⊗[k] H →ₐ[k] A => φ (1 ⊗ₜ a)) hgQ
@@ -202,19 +202,19 @@ noncomputable def coverComm {K : CommHopfAlgCat.{u} k} (c : K →ₐ[k] H ⊗[k]
 variable {H} in
 theorem mapDomain_coverComm {K : CommHopfAlgCat.{u} k} (q : H ⟶ K) (c : K →ₐ[k] H ⊗[k] H)
     (hc : c.comp (q.hom : H →ₐ[k] K) = TauCeti.HopfAlgebra.commutatorAlgHom (R := k) (H := H))
-    (n : ℕ) : TauCeti.AlgHom.mapDomain q.hom (coverComm c n) = iterComm H n := by
+    (n : ℕ) : BialgHom.mapDomain q.hom (coverComm c n) = iterComm H n := by
   induction n with
   | zero => exact map_one _
   | succ n ih =>
-    change TauCeti.AlgHom.mapDomain q.hom (AlgHom.mapValue (iterInl H n) (coverComm c n) *
+    change BialgHom.mapDomain q.hom (AlgHom.mapValue (iterInl H n) (coverComm c n) *
       AlgHom.mapValue (iterInr H n) (toConv c)) = _
     rw [iterComm_succ, map_mul, ← ih, ← hc]
     congr 1
     · apply WithConv.ofConv_injective
-      simp only [TauCeti.AlgHom.mapDomain_apply, AlgHom.mapValue_apply,
+      simp only [BialgHom.mapDomain_apply, AlgHom.mapValue_apply,
         WithConv.ofConv_toConv, AlgHom.comp_assoc]
     · apply WithConv.ofConv_injective
-      simp only [TauCeti.AlgHom.mapDomain_apply, AlgHom.mapValue_apply,
+      simp only [BialgHom.mapDomain_apply, AlgHom.mapValue_apply,
         WithConv.ofConv_toConv, AlgHom.comp_assoc]
 
 noncomputable def iterForget (n : ℕ) : iterAlg H (n + 1) →ₐ[k] iterAlg H n :=
@@ -322,7 +322,7 @@ omit [IsAlgClosed k] in
 theorem isDomain_semisimple (S : TauCeti.SemisimpleCommHopfAlgCat.{u} k) : IsDomain S.obj.obj := by
   have : Algebra.Smooth k S.obj.obj := S.property.smooth
   have : ConnectedSpace (PrimeSpectrum S.obj.obj) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k S.obj.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace
       S.property.reductive.geometricallyConnected
   exact isDomain_of_smooth_of_connectedSpace k S.obj.obj
 
@@ -365,7 +365,7 @@ theorem map_centerDefiningIdeal_le (D S : TauCeti.SemisimpleCommHopfAlgCat.{u} k
     intro y hy
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (TauCeti.HopfIdeal.mem_toIdeal.mpr hy)
   let w : TauCeti.HopfAlgebra.points (R := k) (H := D.obj.obj) E :=
-    TauCeti.AlgHom.mapDomain q.hom z
+    BialgHom.mapDomain q.hom z
   have : Algebra.Smooth k D.obj.obj := D.property.smooth
   have : IsReduced D.obj.obj := TauCeti.isReduced_of_smooth k _
   have hft : ((q.hom : D.obj.obj →ₐ[k] S.obj.obj) : D.obj.obj →+* S.obj.obj).FiniteType :=
@@ -384,15 +384,17 @@ theorem map_centerDefiningIdeal_le (D S : TauCeti.SemisimpleCommHopfAlgCat.{u} k
     rw [← hp₀]
     have hnat : AlgHom.mapValue (Algebra.ofId k E)
         (toConv (p₀.ofConv.comp (q.hom : D.obj.obj →ₐ[k] S.obj.obj))) =
-          TauCeti.AlgHom.mapDomain q.hom (AlgHom.mapValue (Algebra.ofId k E) p₀) := by
+          BialgHom.mapDomain q.hom (AlgHom.mapValue (Algebra.ofId k E) p₀) := by
       apply WithConv.ofConv_injective
-      simp only [AlgHom.mapValue_apply, TauCeti.AlgHom.mapDomain_apply,
+      simp only [AlgHom.mapValue_apply, BialgHom.mapDomain_apply,
         WithConv.ofConv_toConv, AlgHom.comp_assoc]
     rw [hnat]
-    exact (hz.commute _).map (TauCeti.AlgHom.mapDomain q.hom)
+    exact (hz.commute _).map (BialgHom.mapDomain q.hom)
   have hmem := (TauCeti.CommHopfAlgCat.mem_centerPointsSubgroup_iff _ E w).2 hw
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at hmem
   have h0 := hmem x (TauCeti.HopfIdeal.mem_toIdeal.mp hx)
+  simp only [w, BialgHom.mapDomain_apply, z, WithConv.ofConv_toConv, AlgHom.comp_apply] at h0
+  rw [Ideal.Quotient.mkₐ_eq_mk] at h0
   exact Ideal.Quotient.eq_zero_iff_mem.mp h0
 
 theorem exists_bound_finrank_center (D : TauCeti.SemisimpleCommHopfAlgCat.{u} k)
@@ -446,7 +448,7 @@ theorem exists_bound_finrank_center (D : TauCeti.SemisimpleCommHopfAlgCat.{u} k)
     { (coverComm c N).ofConv.toRingHom with
       commutes' := fun a => by
         have := congrArg (fun g : WithConv (H →ₐ[k] iterAlg H N) => g.ofConv a) hcov
-        simp only [TauCeti.AlgHom.mapDomain_apply, WithConv.ofConv_toConv,
+        simp only [BialgHom.mapDomain_apply, WithConv.ofConv_toConv,
           AlgHom.comp_apply] at this
         exact this }
   have hrank : Module.finrank H B ≤ d := hd B φ

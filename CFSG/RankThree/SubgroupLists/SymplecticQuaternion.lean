@@ -115,7 +115,7 @@ theorem not_isPerfect_sl2_three {F : Type} [Field F] [Finite F] (hF : Nat.card F
     obtain ⟨i, rfl⟩ := hg a
     obtain ⟨j, rfl⟩ := hg b
     rw [← _root_.zpow_add, ← _root_.zpow_add, add_comm]⟩⟩
-  have hle := Abelianization.commutator_subset_ker (QuotientGroup.mk' N)
+  have hle := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
   rw [QuotientGroup.ker_mk', Group.IsPerfect.commutator_eq_top] at hle
   have htop : N = ⊤ := eq_top_iff.mpr hle
   have := CFSG.ClassicalInvolution.sl2ThreeQ_index

@@ -234,7 +234,7 @@ theorem kronSL_apply (k : Fin n → SL2 K) (v : Cube n K) :
     exact LinearMap.congr_fun (kronMap_one (K := K) (n := n)) v
   map_mul' k l := by
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, kronSL_apply, kronSL_apply, kronSL_apply]
+    rw [mul_apply_eq_comp, kronSL_apply, kronSL_apply, kronSL_apply]
     have : (fun i => (((k * l) i : SL2 K) : Matrix (Fin 2) (Fin 2) K)) =
         (fun i => ((k i : SL2 K) : Matrix (Fin 2) (Fin 2) K)) *
           (fun i => ((l i : SL2 K) : Matrix (Fin 2) (Fin 2) K)) := by

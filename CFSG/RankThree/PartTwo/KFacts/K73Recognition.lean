@@ -423,7 +423,7 @@ theorem eBase_inf_centralizer {y : P} (hyT : y ∈ Subgroup.closure {e, t})
     obtain ⟨hZB, hZc⟩ := Subgroup.mem_inf.mp hZ
     refine Subgroup.mem_inf.mpr ⟨h.map_base ▸ Subgroup.mem_map_of_mem _ hZB, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hZc ⊢
-    rw [← map_mul, ← map_mul, hZc]
+    exact hZc.map h.hom
 
 end WreathData
 

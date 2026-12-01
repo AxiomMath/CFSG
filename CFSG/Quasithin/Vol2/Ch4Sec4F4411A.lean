@@ -22,13 +22,13 @@ theorem commutator_eq_top_of_perfect {Y : Subgroup G} (hY : ⁅Y, Y⁆ = Y) :
 theorem range_eq_bot_of_perfect {A S : Type*} [Group A] [Group S] [Group.IsSolvable S]
     (hA : commutator A = ⊤) (f : A →* S) : f.range = ⊥ := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := S)
-  have h : ∀ k, derivedSeries A k = ⊤ := by
+  have h : ∀ k, Subgroup.derivedSeries A k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hA]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hA]
   rw [MonoidHom.range_eq_map, ← h n, ← le_bot_iff, ← hn]
-  exact map_derivedSeries_le_derivedSeries f n
+  exact Subgroup.map_derivedSeries_le_derivedSeries f n
 
 theorem map_eq_one_of_perfect {Y : Subgroup G} (hY : ⁅Y, Y⁆ = Y) {S : Type*} [Group S]
     [Group.IsSolvable S] (f : Y →* S) (y : Y) : f y = 1 := by

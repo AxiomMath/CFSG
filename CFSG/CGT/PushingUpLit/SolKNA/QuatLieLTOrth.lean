@@ -39,7 +39,7 @@ theorem spinAction_signFlip_vec_aux {j k : Fin n} (hjk : j ≠ k) :
   have b4 := F.spinAction_longWeyl_vec_right hjk true true
   simp only [Bool.not_true, Bool.not_false] at a1 a2 a3 a4 b1 b2 b3 b4
   unfold signFlip
-  simp only [map_mul, LinearEquiv.mul_apply, map_neg, a1, a2, a3, a4, b1, b2, b3, b4, and_self]
+  simp only [map_mul, mul_apply_eq_comp, map_neg, a1, a2, a3, a4, b1, b2, b3, b4, and_self]
 
 theorem spinAction_signFlip_vec_left {j k : Fin n} (hjk : j ≠ k) (r : Bool) :
     spinAction Q (signFlip F hjk) (F.vec j r) = -F.vec j (!r) := by
@@ -51,7 +51,7 @@ theorem spinAction_signFlip_vec_left {j k : Fin n} (hjk : j ≠ k) (r : Bool) :
 theorem spinAction_signFlip_vec_of_ne {j k m : Fin n} (hjk : j ≠ k) (hmj : m ≠ j) (hmk : m ≠ k)
     (r : Bool) : spinAction Q (signFlip F hjk) (F.vec m r) = F.vec m r := by
   unfold signFlip
-  rw [map_mul, LinearEquiv.mul_apply, F.spinAction_longWeyl_vec_of_ne hjk true false hmj hmk,
+  rw [map_mul, mul_apply_eq_comp, F.spinAction_longWeyl_vec_of_ne hjk true false hmj hmk,
     F.spinAction_longWeyl_vec_of_ne hjk true true hmj hmk]
 
 theorem signFlip_conj_longRoot {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)

@@ -71,7 +71,7 @@ theorem map_centralizer (hf : Function.Surjective f) (hk : ¬ 2 ∣ Nat.card f.k
   · intro q hq
     obtain ⟨c, hc, rfl⟩ := mem_map.mp hq
     rw [mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map f
   · intro b hb
     obtain ⟨x, rfl⟩ := hf b
     rw [mem_centralizer_singleton_iff] at hb

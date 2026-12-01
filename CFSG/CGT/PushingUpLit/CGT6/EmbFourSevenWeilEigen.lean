@@ -55,7 +55,7 @@ theorem eigProj_mem (T : Module.End K U) (ζ : K) (hζ : IsPrimitiveRoot ζ 5) (
     rw [h1, h2, map_mul, map_sub, map_pow, aeval_X, map_one, hT5, sub_self, mul_zero]
   rw [map_mul, map_sub, aeval_X, aeval_C] at h3
   have h4 := congrArg (fun f => f u) h3
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.algebraMap_end_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, Module.algebraMap_end_apply,
     LinearMap.zero_apply, sub_eq_zero] at h4
   exact h4
 
@@ -113,7 +113,7 @@ theorem sum_sq_finrank_eigenspace_le [FiniteDimensional K U] (T : Module.End K U
   have hcomm : ∀ b, T * Φ b = Φ b * T := by
     intro b
     ext u
-    simp only [Module.End.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hΦ, hΦ, map_sum]
     refine Finset.sum_congr rfl fun ξ _ => ?_
     have h1 : P ξ (T u) = (ξ : K) • P ξ u := Subtype.ext (by

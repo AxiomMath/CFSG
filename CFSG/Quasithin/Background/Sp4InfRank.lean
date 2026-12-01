@@ -65,7 +65,7 @@ theorem entry_eq_zero_of_comm {C₀ : Matrix (Fin 2) (Fin 2) K} (hC₀ : C₀ᵀ
     rfl
   simp only [hL, hR, fromBlocks_multiply, fromBlocks_apply₁₂] at h'
   have h2 : a * C 1 1 = 0 := by
-    simp [unitri, Matrix.mul_apply, Fin.sum_univ_two, transpose_apply, vecMul, dotProduct] at h'
+    simp [unitri, Matrix.mul_apply, Fin.sum_univ_two, vecMul, dotProduct] at h'
     linear_combination -h'
   exact (mul_eq_zero.mp h2).resolve_left ha
 

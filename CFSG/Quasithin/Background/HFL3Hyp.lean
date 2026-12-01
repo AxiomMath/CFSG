@@ -32,7 +32,8 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 
 omit [Finite K] [CharP K 2] in
 theorem padicValNat_two_le {m j : ℕ} (hm : m ≤ 2 ^ j) : padicValNat 2 m ≤ j := by
-  refine (padicValNat_le_nat_log m).trans ?_
+  rw [Nat.padicValNat_def]
+  refine (multiplicity_le_nat_log m).trans ?_
   rcases Nat.eq_zero_or_pos m with rfl | hpos
   · simp
   · exact Nat.le_of_lt_succ (Nat.log_lt_of_lt_pow (by omega) (lt_of_le_of_lt hm
@@ -162,7 +163,7 @@ theorem mem_gammaCheck_of_Q2 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
         (lt_of_le_of_lt (Nat.pow_le_pow_right (by norm_num) (by omega)) hcard)]
       exact ⟨hu.1, hu.2, hX⟩
     refine fixV_le_gammaCheck le_rfl ?_ hXb
-    simp [mQuot]
+    simp [mQuot, Nat.padicValNat_def]
   set u₀ := mat X 0 2 with hu₀
   set u₁ := mat X 1 2 with hu₁
   let S : AddSubgroup (K × K) :=

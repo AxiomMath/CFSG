@@ -49,8 +49,7 @@ theorem mem_normalizer_of_fundamental_involution_of_odd
     rw [mem_zpowers_pow_iff]
     exact Nat.coprime_iff_gcd_eq_one.mp ((Nat.coprime_two_right.mpr hgo).symm)
   have hgcen : g₀ ∈ centralizer ({z₀} : Set (modelUniv t n p e Fact.out).K) :=
-    (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa [pow_two] using hsq.symm.eq))) hgp
+    (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hsq.symm)) (by simpa [pow_two] using hgp)
   have hgN : g₀ ∈ normalizer (R : Set (modelUniv t n p e Fact.out).K) :=
     CFSG.ClassicalInvolution.ModelFacts.centralizer_le_normalizer_of_mem_fundamentalSubgroups
       hp2 hfund hadm hR hz₀ hgcen

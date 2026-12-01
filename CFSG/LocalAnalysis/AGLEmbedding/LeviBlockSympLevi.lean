@@ -70,7 +70,7 @@ theorem spFlag_submatrix_spEmbedMat {m : ℕ} {σ : Fin m → Fin r}
     (hσe : ∀ i, e i ∉ Set.range (Sum.map σ σ)) : (spEmbedMat σ g).submatrix e e = 1 := by
   ext i j
   rw [submatrix_apply, spEmbedMat_apply_of_not_mem _ (fun h => hσe i h.1)]
-  simp only [one_apply, he.eq_iff]
+  simp only [Matrix.one_apply, he.eq_iff]
 
 theorem lt_of_mem_range_spFlagShift_map {a b : ℕ} (hb : b ≤ r) {k : Fin r ⊕ Fin r}
     (hk : k ∈ Set.range (Sum.map (spFlagShift a b hb) (spFlagShift a b hb))) :
@@ -183,7 +183,7 @@ theorem spFlagCutEmb_entry {a b c : ℕ} (hb : b ≤ r) (hc : c ≤ a ∨ b ≤ 
         omega
       · simp
     · exact absurd hy (by simp)
-  · rw [spEmbedMat_apply_of_not_mem _ hboth, one_apply, ite_eq_right]
+  · rw [spEmbedMat_apply_of_not_mem _ hboth, Matrix.one_apply, ite_eq_right]
     rintro rfl
     exact absurd (hk l rfl) (not_le.mpr hl)
 
@@ -207,7 +207,7 @@ theorem spFlagResEmb_entry {t c : ℕ} (hc : c ≤ t) (M : StatedSp (r - t) K) (
       subst hj
       omega
     · exact Sum.inl_ne_inr hj
-  rw [spFlagResEmb, mat_spEmbed, spEmbedMat_apply_of_not_mem _ hnot, one_apply, ite_eq_right]
+  rw [spFlagResEmb, mat_spEmbed, spEmbedMat_apply_of_not_mem _ hnot, Matrix.one_apply, ite_eq_right]
   rintro rfl
   exact absurd (hk l rfl) (not_le.mpr hl)
 
@@ -238,7 +238,7 @@ theorem mem_unipotent_of_blocks {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ r) {t : �
       obtain ⟨j', rfl⟩ := hshift j hjt
       have := hresE (Sum.inl i') (Sum.inl j')
       rw [spFlagResIdx, Sum.map_inl, Sum.map_inl] at this
-      rw [this, one_apply]
+      rw [this, Matrix.one_apply]
       simp [(spFlagShift_injective t r le_rfl).eq_iff]
     · have hex : ∃ c, c ∈ I ∧ (j : ℕ) < c := ⟨t, htI, not_le.mp hjt⟩
       set b := Nat.find hex with hbdef
@@ -259,7 +259,7 @@ theorem mem_unipotent_of_blocks {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ r) {t : �
             i := Fin.ext (by simp [coe_spFlagShift]; omega)
         have hj' : spFlagShift (spFlagPrev I b) b (hI b hbI) ⟨(j : ℕ) - spFlagPrev I b, by omega⟩ =
             j := Fin.ext (by simp [coe_spFlagShift]; omega)
-        rw [hi', hj', one_apply] at this
+        rw [hi', hj', Matrix.one_apply] at this
         rw [this]
         congr 1
         exact propext ⟨fun h => Fin.ext (by have := congrArg Fin.val h; simp at this; omega),

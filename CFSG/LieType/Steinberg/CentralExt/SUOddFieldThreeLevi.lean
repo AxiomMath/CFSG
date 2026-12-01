@@ -21,11 +21,11 @@ theorem isBlkOn_mul {M N : Matrix (Fin n) (Fin n) F} (hM : IsBlkOn e M) (hN : Is
   intro a b hab
   rcases hab with ha | hb
   · have h1 : (M * N) a b = ((1 : Matrix (Fin n) (Fin n) F) * N) a b := by
-      simp only [mul_apply]
+      simp only [Matrix.mul_apply]
       exact Finset.sum_congr rfl fun t _ => by rw [hM a t (Or.inl ha)]
     rw [h1, Matrix.one_mul, hN a b (Or.inl ha)]
   · have h1 : (M * N) a b = (M * (1 : Matrix (Fin n) (Fin n) F)) a b := by
-      simp only [mul_apply]
+      simp only [Matrix.mul_apply]
       exact Finset.sum_congr rfl fun t _ => by rw [hN t b (Or.inr hb)]
     rw [h1, Matrix.mul_one, hM a b (Or.inr hb)]
 
@@ -120,7 +120,7 @@ theorem iotaMat_isometry {A : Matrix (Fin m) (Fin m) F}
   · rw [Finset.sum_eq_single a]
     · rw [hB a a (Or.inr ha), one_apply_eq, map_one, one_mul,
         hB (Fin.rev a) b (Or.inl (fun h => ha (rev_mem_range_mid_iff.1 h)))]
-      simp only [antidiag, of_apply, one_apply]
+      simp only [antidiag, of_apply, Matrix.one_apply]
       by_cases h : b = Fin.rev a
       · subst h
         simp
@@ -154,14 +154,14 @@ theorem iotaMat_mulVec_e0 (A : Matrix (Fin m) (Fin m) F) : iotaMat A *ᵥ e0 = e
   funext i
   rw [mulVec_single_one, col_apply, iotaMat_isBlkOn A i 0 (Or.inr (fun h => by
     rw [mem_range_mid] at h
-    exact absurd h.1 (by simp))), one_apply]
+    exact absurd h.1 (by simp))), Matrix.one_apply]
   simp only [e0, Pi.single_apply]
 
 theorem iotaMat_mulVec_eL (A : Matrix (Fin m) (Fin m) F) : iotaMat A *ᵥ eL = eL := by
   funext i
   rw [mulVec_single_one, col_apply, iotaMat_isBlkOn A i (Fin.last (m + 1)) (Or.inr (fun h => by
     rw [mem_range_mid] at h
-    exact absurd h.2 (by simp))), one_apply]
+    exact absurd h.2 (by simp))), Matrix.one_apply]
   simp only [eL, Pi.single_apply]
 
 theorem iotaHom_mem_levi (A : SU σ m) : iotaHom A ∈ levi σ :=

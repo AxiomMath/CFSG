@@ -13,7 +13,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensiona
   {B : LinearMap.BilinForm K V} {r : ℕ}
 
 theorem exists_lagrangian_fixed_of_jointQuadratic (hB : B.IsAlt) (hnd : B.Nondegenerate)
-    (hV : finrank K V = 2 * r) (E : Subgroup (TauCeti.BilinForm.isometryGroup B))
+    (hV : finrank K V = 2 * r) (E : Subgroup (LinearMap.BilinForm.isometryGroup B))
     (hE : ∀ a ∈ E, ∀ c ∈ E, ∀ v : V,
       (c : V ≃ₗ[K] V) ((a : V ≃ₗ[K] V) v - v) - ((a : V ≃ₗ[K] V) v - v) = 0) :
     ∃ W : Submodule K V, IsTotallyIsotropic B W ∧ finrank K W = r ∧
@@ -30,7 +30,7 @@ theorem exists_lagrangian_fixed_of_jointQuadratic (hB : B.IsAlt) (hnd : B.Nondeg
       | mem y hy =>
         obtain ⟨c, hc, w, rfl⟩ := hy
         have hiso : ∀ p q : V, B ((c : V ≃ₗ[K] V) p) ((c : V ≃ₗ[K] V) q) = B p q :=
-          TauCeti.BilinForm.mem_isometryGroup_iff.1 c.2
+          LinearMap.BilinForm.mem_isometryGroup_iff.1 c.2
         have hsym : ∀ p q : V,
             B p q = B ((c : V ≃ₗ[K] V).symm p) ((c : V ≃ₗ[K] V).symm q) := by
           intro p q
@@ -111,7 +111,7 @@ theorem exists_lagrangian_fixed_of_jointQuadratic (hB : B.IsAlt) (hnd : B.Nondeg
         rw [map_sub, LinearMap.sub_apply, map_sub]
         congr 1
         conv_lhs => rw [← LinearEquiv.apply_symm_apply (a : V ≃ₗ[K] V) v]
-        rw [TauCeti.BilinForm.mem_isometryGroup_iff.1 a.2]
+        rw [LinearMap.BilinForm.mem_isometryGroup_iff.1 a.2]
         rfl
       rw [hcalc]
       exact hWiso w hw _ (hIW hgenv)
@@ -122,7 +122,7 @@ theorem exists_isometry_map_eq_of_lagrangian (hB : B.IsAlt) (hnd : B.Nondegenera
     (hV : finrank K V = 2 * r) {W W' : Submodule K V}
     (hW : IsTotallyIsotropic B W) (hd : finrank K W = r)
     (hW' : IsTotallyIsotropic B W') (hd' : finrank K W' = r) :
-    ∃ g : TauCeti.BilinForm.isometryGroup B,
+    ∃ g : LinearMap.BilinForm.isometryGroup B,
       W.map ((g : V ≃ₗ[K] V) : V →ₗ[K] V) = W' := by
   obtain ⟨b, hb, hbW⟩ := exists_completeIsotropicFlag hB hnd hV hW
   obtain ⟨b', hb', hbW'⟩ := exists_completeIsotropicFlag hB hnd hV hW'
@@ -142,7 +142,7 @@ theorem exists_isometry_map_eq_of_lagrangian (hB : B.IsAlt) (hnd : B.Nondegenera
     congr 2
     funext i
     exact b.isometryEquivOfToMatrixEq_apply_basis b' (hb.trans hb'.symm) (Sum.inl i)
-  exact ⟨⟨g.toLinearEquiv, TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y =>
+  exact ⟨⟨g.toLinearEquiv, LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y =>
     g.map_app y x⟩, hgW⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag

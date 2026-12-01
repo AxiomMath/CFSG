@@ -222,6 +222,7 @@ theorem isRankOneSylow_of_alt5
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card]
     decide
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e₅⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
   have hR : IsRankOneSylow (alternatingGroup (Fin 5)) :=
     CFSG.Quasithin.H13.NQCat.isRankOneSylow_of_benderType (.linear 2 le_rfl e₅)

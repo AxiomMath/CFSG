@@ -81,7 +81,7 @@ theorem Xel_conj (a : F) (ha : a ≠ 0) (β : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply, ha]
-  all_goals first | done | (field_simp; ring)
+  first | done | (field_simp; ring)
 
 theorem Yel_conj (a : F) (ha : a ≠ 0) (β : F) :
     Yel (-a⁻¹ * β) * (Del a ha * Yel β * Del a⁻¹ (inv_ne_zero ha)) =

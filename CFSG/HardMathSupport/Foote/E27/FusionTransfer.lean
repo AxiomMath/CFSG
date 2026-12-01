@@ -17,14 +17,12 @@ theorem card_inf_centralizer_comap (e : K ≃* J) (T : Subgroup J) (x : K) :
   change (y ∈ (T.comap (e : K →* J)) ⊓ centralizer ({x} : Set K)) ↔
     (e y ∈ T ⊓ centralizer ({e x} : Set J))
   simp only [mem_inf, mem_comap, mem_centralizer_singleton_iff]
-  change (e y ∈ T ∧ y * x = x * y) ↔ (e y ∈ T ∧ e y * e x = e x * e y)
+  change (e y ∈ T ∧ Commute y x) ↔ (e y ∈ T ∧ Commute (e y) (e x))
   constructor
   · rintro ⟨h1, h2⟩
-    exact ⟨h1, by rw [← map_mul, ← map_mul, h2]⟩
+    exact ⟨h1, h2.map (e : K →* J)⟩
   · rintro ⟨h1, h2⟩
-    refine ⟨h1, e.injective ?_⟩
-    rw [map_mul, map_mul]
-    exact h2
+    exact ⟨h1, Commute.of_map e.injective h2⟩
 
 theorem card_centralizer_equiv (e : K ≃* J) (x : K) :
     Nat.card ↥(centralizer ({e x} : Set J)) = Nat.card ↥(centralizer ({x} : Set K)) := by
@@ -33,11 +31,9 @@ theorem card_centralizer_equiv (e : K ≃* J) (x : K) :
   simp only [mem_centralizer_singleton_iff]
   constructor
   · intro h2
-    rw [← map_mul, ← map_mul, h2]
+    exact h2.map (e : K →* J)
   · intro h2
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h2
+    exact Commute.of_map e.injective h2
 
 theorem card_comap_equiv (e : K ≃* J) (T : Subgroup J) :
     Nat.card ↥(T.comap (e : K →* J)) = Nat.card ↥T := by

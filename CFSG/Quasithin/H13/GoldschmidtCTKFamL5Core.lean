@@ -75,13 +75,13 @@ theorem tset_ncard_le [Finite W] (hK : Nat.card K = 2) (hdim : Module.finrank K 
   exact this
 
 theorem act_apply_inv (g : Γ) (w : W) : act g (act g⁻¹ w) = w := by
-  rw [← LinearEquiv.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   simp
 
 @[expose] def stabF (F : Submodule K W) : Subgroup Γ where
   carrier := {h | ∀ w, w ∈ F ↔ act h w ∈ F}
   mul_mem' := fun {a b} (ha : ∀ w, w ∈ F ↔ act a w ∈ F) (hb : ∀ w, w ∈ F ↔ act b w ∈ F) w => by
-    rw [map_mul, LinearEquiv.mul_apply, hb w, ← ha (act b w)]
+    rw [map_mul, mul_apply_eq_comp, hb w, ← ha (act b w)]
   one_mem' := fun w => by simp
   inv_mem' := fun {a} (ha : ∀ w, w ∈ F ↔ act a w ∈ F) w => by
     have := ha (act a⁻¹ w)
@@ -93,11 +93,11 @@ theorem conj_mem_Tset (F : Submodule K W) {h : Γ} (hh : h ∈ stabF act F) {g :
   have hh' : h⁻¹ ∈ stabF act F := (stabF act F).inv_mem hh
   refine ⟨fun f hf => ?_, fun w => ?_⟩
   · have h1 : act h⁻¹ f ∈ F := (hh' f).1 hf
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg.1 _ h1,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg.1 _ h1,
       act_apply_inv]
   · have h1 := (hh (act g (act h⁻¹ w) - act h⁻¹ w)).1 (hg.2 (act h⁻¹ w))
     have h2 : act (h * g * h⁻¹) w - w = act h (act g (act h⁻¹ w) - act h⁻¹ w) := by
-      rw [map_sub, act_apply_inv, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [map_sub, act_apply_inv, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     rw [h2]
     exact h1
 

@@ -166,8 +166,8 @@ theorem normal
     intro e he
     have hle : Subgroup.zpowers (a : G) ≤ Subgroup.centralizer ({(b : G)} : Set G) :=
       Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr (by
-        have := congrArg Subtype.val hab.eq
-        simpa using this))
+        show (a : G) * b = (b : G) * a
+        exact congrArg Subtype.val hab.eq))
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle he)
   obtain ⟨hE₂, hE₂c⟩ := exists_elemAbelian_sup_zpowers hE₁ hb' hcb hbE₁
   set E₂ := Subgroup.zpowers (a : G) ⊔ Subgroup.zpowers (b : G) with hE₂def

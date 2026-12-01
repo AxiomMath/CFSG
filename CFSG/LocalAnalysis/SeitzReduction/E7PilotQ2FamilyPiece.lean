@@ -209,18 +209,18 @@ theorem map_leviPiece_node_eq_perfectCore_iInf [Finite G] {K : Type} [Field K] [
       refine Subgroup.mem_iInf.2 fun m => Subgroup.mem_iInf.2 fun hm => ?_
       have hgm : g ∈ centralizer (frameTorusG e A f m : Set G) :=
         Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hgW m) hm
-      rw [hXm m, mem_centralizer_singleton_iff, ← hFz m hm] at hgm
+      rw [hXm m, mem_centralizer_singleton_iff, commute_iff_eq, ← hFz m hm] at hgm
       rw [← hgf, ← map_mul, ← map_mul] at hgm
       have hcomm := hFinj hgm
-      rw [mem_centralizer_singleton_iff, ← hψz m hm, ← map_mul, ← map_mul, hcomm]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hψz m hm, ← map_mul, ← map_mul, hcomm]
     · rintro ⟨u, hu, rfl⟩
       refine mem_inf.2 ⟨(h.Φ u).2, ?_⟩
       refine Subgroup.mem_iInf.2 fun m => Subgroup.mem_iInf.2 fun hm => ?_
       have hTm := Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1
         (mem_inf.1 (Subgroup.mem_comap.1 hu)).2 m) hm
-      rw [mem_centralizer_singleton_iff, ← hψz m hm, ← map_mul, ← map_mul] at hTm
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hψz m hm, ← map_mul, ← map_mul] at hTm
       have hcomm := hψinj hTm
-      rw [hXm m, mem_centralizer_singleton_iff, ← hFz m hm, ← map_mul, ← map_mul, hcomm]
+      rw [hXm m, mem_centralizer_singleton_iff, commute_iff_eq, ← hFz m hm, ← map_mul, ← map_mul, hcomm]
   have hsplit : ⨅ m : Fin 6, centralizer (frameTorusG e A f m : Set G) =
       centralizer (nonsplitNeighbourE7G e A (f.nbr i) : Set G) ⊓
         ⨅ (m : Fin 6) (_ : m ≠ PairFrame.coverIdx i),

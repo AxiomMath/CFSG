@@ -50,7 +50,7 @@ theorem rows_hlu82_828 (hcard : Mathieu.StmtH13Card) [hc : IsMulCommutative ↥(
       mQuot (ch82A (fsuV T I) h)
         (ch82A (fsuV T I) h ⊓ Subgroup.centralizer (fsuV T I : Set G)) := by
     unfold rk
-    rw [card_autOn_82 hAN hAp, padicValNat.prime_pow]
+    rw [card_autOn_82 hAN hAp, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkU := rk_subgroupOf_828 hUV
   have hidx : rkIdx ((ch82U (fsuV T I) h).subgroupOf (fsuV T I)) =
       mQuot (fsuV T I) (ch82U (fsuV T I) h) := rfl

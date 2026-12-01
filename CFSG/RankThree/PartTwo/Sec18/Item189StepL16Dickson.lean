@@ -93,7 +93,9 @@ theorem eq_top_of_psl2_sixteen189
   · rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup] at h5
     exact absurd h5 (by simp [Nat.factorial])
   · exact absurd h16 (by norm_num)
-  · exact (h60 he (by rw [nat_card_alternatingGroup]; simp [Nat.factorial])).elim
+  · have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
+    exact (h60 he (by rw [nat_card_alternatingGroup]; simp [Nat.factorial])).elim
   · have hab : ∀ a b : H ⧸ P, a * b = b * a := fun a b =>
       (IsCyclic.isMulCommutative (α := H ⧸ P)).is_comm.comm a b
     have key : ∀ u : H ⧸ P, u ^ 3 = 1 → u⁻¹ = u → u = 1 := fun u h3 h1 => by

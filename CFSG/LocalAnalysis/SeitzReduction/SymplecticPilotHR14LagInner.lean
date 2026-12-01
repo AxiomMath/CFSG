@@ -20,7 +20,7 @@ theorem lagRank_sub_one_eq_finrank_commSpace {K : Type} [Field K] {d : ℕ} (A :
     refine LinearMap.ext fun v => ?_
     rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
       LinearEquiv.coe_coe, CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
   rw [Matrix.rank, h]
 
 theorem matrixProjectiveConjugationHom_eq_conj {K : Type} [Field K] {d : ℕ}

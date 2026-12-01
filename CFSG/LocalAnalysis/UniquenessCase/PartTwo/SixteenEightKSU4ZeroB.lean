@@ -134,7 +134,7 @@ private theorem s16k_conj_fix {K : Type} [Field K] {A : GL (Fin 4) K}
         Matrix.one_mulVec],
     hB x hx]
 
-theorem s16k_exists_torus_pair [Fact (Nat.Prime 2)] [CharP K 2] (hK : Nat.card K = 4)
+theorem s16k_exists_torus_pair [CharP K 2] (hK : Nat.card K = 4)
     {F : Subgroup (GL (Fin 4) K)}
     (hFN : F ≤ Subgroup.normalizer (StatedSU 4 2 K : Set (GL (Fin 4) K)))
     (hF : IsElemAbelian 3 F) (hFcard : 81 ≤ Nat.card F) :

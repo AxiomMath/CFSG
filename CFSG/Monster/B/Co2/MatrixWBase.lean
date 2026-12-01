@@ -36,10 +36,10 @@ theorem wAct_one : wAct v0 1 = 1 := by
   simpa [KvAct] using h
 
 theorem wAct_inv_apply (k : Kstab v0) (w : Wv v0) : wAct v0 k⁻¹ (wAct v0 k w) = w := by
-  rw [← Module.End.mul_apply, ← wAct_mul, mul_inv_cancel, wAct_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← wAct_mul, mul_inv_cancel, wAct_one, one_apply_eq_self]
 
 theorem wAct_apply_inv (k : Kstab v0) (w : Wv v0) : wAct v0 k (wAct v0 k⁻¹ w) = w := by
-  rw [← Module.End.mul_apply, ← wAct_mul, inv_mul_cancel, wAct_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← wAct_mul, inv_mul_cancel, wAct_one, one_apply_eq_self]
 
 theorem dec_quotBasis_mem (t : Fin 22) : dec (quotBasis t) ∈ vPerpL v0 := by
   change bL v0 (dec (quotBasis t)) = 0

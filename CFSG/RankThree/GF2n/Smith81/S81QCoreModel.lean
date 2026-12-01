@@ -131,7 +131,7 @@ theorem s_sp0 : (((d6RootDatum K).s : ↥(EAut0 K)) : W K ≃ₗ[K] W K) (sp0 K)
   have h : (((d6RootDatum K).s * (d6RootDatum K).s : ↥(EAut0 K)) : W K ≃ₗ[K] W K) = 1 :=
     congrArg Subtype.val s_mul_s0
   unfold sp0
-  rw [← LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp]
   have h' : (((d6RootDatum K).s : ↥(EAut0 K)) : W K ≃ₗ[K] W K) *
       (((d6RootDatum K).s : ↥(EAut0 K)) : W K ≃ₗ[K] W K) = 1 := h
   rw [h']

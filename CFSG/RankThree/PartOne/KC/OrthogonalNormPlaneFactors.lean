@@ -45,9 +45,9 @@ theorem orth_orthPerp {Q : QuadraticForm K V} {R : Submodule K V} :
   mul_mem' := by
     rintro g₁ g₂ ⟨g₁', h₁', hg₁, hp₁⟩ ⟨g₂', h₂', hg₂, hp₂⟩
     refine ⟨g₁' * g₂', mul_mem h₁' h₂', fun r => ?_, fun w hw => ?_⟩
-    · rw [LinearEquiv.mul_apply, hg₂, hg₁]
+    · rw [mul_apply_eq_comp, hg₂, hg₁]
       rfl
-    · rw [LinearEquiv.mul_apply, hp₂ w hw, hp₁ w hw]
+    · rw [mul_apply_eq_comp, hp₂ w hw, hp₁ w hw]
   one_mem' := ⟨1, one_mem _, fun r => rfl, fun w _ => rfl⟩
   inv_mem' := by
     rintro g ⟨g', h', hg, hp⟩

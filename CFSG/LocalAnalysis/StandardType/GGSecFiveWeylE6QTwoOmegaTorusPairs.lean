@@ -75,13 +75,13 @@ theorem exists_anisoPair_plane_eq_of_isBlock {b : V ≃ₗ[ZMod 2] V}
       have hb2 : (b ^ 2) v = v + b v := by
         have h := orbitSum_eq_zero hb3 hbW hfpf hv
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one,
-          LinearEquiv.coe_one, id_eq] at h
+          FunLike.coe_one_eq_id, id_eq] at h
         rw [← neg_eq_of_add_eq_zero_right (add_self_eq_zero' (v + b v))]
         exact eq_neg_of_add_eq_zero_right h
       have h5 : polar Q w (b v) = polar Q (b w) (b (b v)) :=
         (polar_map_of_mem hbO w (b v)).symm
       have h6 : polar Q (b w) (b (b v)) = polar Q (b w) ((b ^ 2) v) := by
-        rw [pow_two, LinearEquiv.mul_apply]
+        rw [pow_two, mul_apply_eq_comp]
       have h7 : polar Q (b w) ((b ^ 2) v) = polar Q (b w) (v + b v) := by rw [hb2]
       have h8 : polar Q (b w) (v + b v) = polar Q (b w) v + polar Q (b w) (b v) := by
         rw [polar_add_right]
@@ -117,7 +117,7 @@ theorem exists_anisoPair_plane_eq_of_isBlock {b : V ≃ₗ[ZMod 2] V}
   have hb2 : (b ^ 2) a = a + b a := by
     have h := orbitSum_eq_zero hb3 hbW hfpf haW
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one,
-      LinearEquiv.coe_one, id_eq] at h
+      FunLike.coe_one_eq_id, id_eq] at h
     rw [← neg_eq_of_add_eq_zero_right (add_self_eq_zero' (a + b a))]
     exact eq_neg_of_add_eq_zero_right h
   have hQba_eq : Q (b a) = Q a := map_of_mem hbO a

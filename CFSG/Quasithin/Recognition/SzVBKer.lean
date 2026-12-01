@@ -116,7 +116,7 @@ theorem ker_inv_le_of_setting (hRO : RankOneListedFacts.{0}) (h : R1SettingLegac
     rw [Subgroup.mem_subgroupOf]
     have hmem : ((b * x * b⁻¹ : ↥(K1 ⊔ S)) : G) ∈
         (kerAct (K1 ⊔ S) (conjClosure Zs L2)).map (K1 ⊔ S).subtype :=
-      ⟨b * x * b⁻¹, Subgroup.Normal.conj_mem inferInstance x hxY b, rfl⟩
+      ⟨b * x * b⁻¹, Subgroup.Normal.conj_mem x hxY b, rfl⟩
     have e : (b * x * b⁻¹) * (b * x * b⁻¹) = (1 : ↥(K1 ⊔ S)) := by
       calc (b * x * b⁻¹) * (b * x * b⁻¹) = b * (x * x) * b⁻¹ := by group
         _ = 1 := by rw [hx2]; group

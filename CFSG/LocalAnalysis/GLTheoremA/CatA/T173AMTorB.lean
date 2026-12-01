@@ -38,7 +38,7 @@ private lemma mapsTo_eigenspace_of_comm {F V : Type*} [Field F] [AddCommGroup V]
     Set.MapsTo f (h.eigenspace μ) (h.eigenspace μ) := by
   intro x hx
   exact Module.End.mem_eigenspace_iff.mpr (by
-    rw [← Module.End.mul_apply, ← hc.eq, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← hc.eq, mul_apply_eq_comp,
       Module.End.mem_eigenspace_iff.mp hx, map_smul])
 
 private theorem natDegree_dvd_finrank_of_aeval_eq_zero

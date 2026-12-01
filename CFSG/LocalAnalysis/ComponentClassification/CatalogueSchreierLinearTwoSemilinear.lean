@@ -131,11 +131,11 @@ theorem quotient_commutator_le_diagonal (K : Type u) [Field K] [Finite K] :
     commutator (SemilinearQuotient K) ≤ (diagonalHom K).range := by
   let : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   rw [← quotientFieldProjection_ker]
-  exact Abelianization.commutator_subset_ker (quotientFieldProjection K)
+  exact Group.Abelianization.commutator_le_ker (quotientFieldProjection K)
 
 theorem semilinearQuotient_secondDerived_eq_bot
     (K : Type u) [Field K] [Finite K] :
-    derivedSeries (SemilinearQuotient K) 2 = ⊥ := by
+    Subgroup.derivedSeries (SemilinearQuotient K) 2 = ⊥ := by
   apply le_bot_iff.mp
   change ⁅commutator (SemilinearQuotient K), commutator (SemilinearQuotient K)⁆ ≤ ⊥
   exact (Subgroup.commutator_mono (quotient_commutator_le_diagonal K)
@@ -148,8 +148,8 @@ theorem semilinearQuotient_solvable (K : Type u) [Field K] [Finite K] :
 theorem secondDerived_eq_bot_of_surjective
     {G : Type u} {H : Type v} [Group G] [Group H]
     (f : G →* H) (hf : Function.Surjective f)
-    (hG : derivedSeries G 2 = ⊥) : derivedSeries H 2 = ⊥ := by
-  rw [← map_derivedSeries_eq hf, hG, Subgroup.map_bot]
+    (hG : Subgroup.derivedSeries G 2 = ⊥) : Subgroup.derivedSeries H 2 = ⊥ := by
+  rw [← Subgroup.map_derivedSeries_eq hf, hG, Subgroup.map_bot]
 
 end
 

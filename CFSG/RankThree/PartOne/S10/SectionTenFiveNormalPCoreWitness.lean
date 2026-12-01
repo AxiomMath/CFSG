@@ -271,7 +271,8 @@ theorem mem_zpowers_of_centralizes_mod {p : ℕ} (hp : p.Prime) {A Q : Subgroup 
   have hzA : zpowers x ≤ A := zpowers_le.mpr hxA
   have hQA : ∀ a ∈ zpowers x, ∀ q ∈ Q, a * q * a⁻¹ ∈ Q := fun a ha q hq =>
     (mem_normalizer_iff.mp (hAQ (hzA ha)) q).mp hq
-  have hNA : ∀ a : H, ∀ n ∈ N, a * n * a⁻¹ ∈ N := fun a n hn => Normal.conj_mem inferInstance n hn a
+  have hNA : ∀ a : H, ∀ n ∈ N, a * n * a⁻¹ ∈ N := fun a n hn =>
+    (inferInstance : N.Normal).conj_mem n hn a
   have hcommπ : ∀ a ∈ zpowers x, ∀ q ∈ Q, Commute (QuotientGroup.mk' N a)
       (QuotientGroup.mk' N q) := by
     intro a ha q hq

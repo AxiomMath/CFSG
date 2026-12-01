@@ -24,10 +24,11 @@ theorem padicValNat_pow_mul_sub_one {p q m k : ℕ} [Fact p.Prime] (hodd : Odd p
     (hm : 0 < m) (hd : p ∣ q ^ m - 1) (hx' : ¬ p ∣ q ^ m) (hk0 : 0 < k) (hkp : ¬ p ∣ k) :
     padicValNat p (q ^ (m * k) - 1) = padicValNat p (q ^ m - 1) := by
   have hx : 1 < q ^ m := one_lt_pow₀ (by omega) hm.ne'
-  have key := padicValNat.pow_sub_pow (p := p) hodd (x := q ^ m) (y := 1) hx
+  simp only [Nat.padicValNat_def]
+  have key := Nat.multiplicity_pow_sub_pow (p := p) hodd (x := q ^ m) (y := 1) hx
     (by simpa using hd) hx' hk0.ne'
   rw [one_pow, ← pow_mul] at key
-  rw [key, padicValNat.eq_zero_of_not_dvd hkp, add_zero]
+  rw [key, multiplicity_eq_zero_of_not_dvd hkp, add_zero]
 
 theorem padicValNat_ordF4_of_orderOf_eq_three {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 2 ≤ q)
     (hord : orderOf (q : ZMod p) = 3) :
@@ -40,12 +41,15 @@ theorem padicValNat_ordF4_of_orderOf_eq_three {p q : ℕ} (hp : p.Prime) (hp5 : 
   have hne : ∀ d, 0 < d → q ^ d - 1 ≠ 0 := fun d hd0 =>
     Nat.sub_ne_zero_of_lt (one_lt_pow₀ (by omega) hd0.ne')
   have n24 : q ^ 24 ≠ 0 := pow_ne_zero _ (by omega)
-  have v24 : padicValNat p (q ^ 24) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hnd (hp.dvd_of_dvd_pow h))
-  have v8 : padicValNat p (q ^ 8 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 8).1 h; omega)
-  have v2 : padicValNat p (q ^ 2 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 2).1 h; omega)
+  have v24 : padicValNat p (q ^ 24) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => hnd (hp.dvd_of_dvd_pow h))
+  have v8 : padicValNat p (q ^ 8 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 8).1 h; omega)
+  have v2 : padicValNat p (q ^ 2 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 2).1 h; omega)
   have v12 : padicValNat p (q ^ 12 - 1) = padicValNat p (q ^ 3 - 1) := by
     have h12 : q ^ 12 = q ^ (3 * 4) := by norm_num
     rw [h12]
@@ -60,8 +64,9 @@ theorem padicValNat_ordF4_of_orderOf_eq_three {p q : ℕ} (hp : p.Prime) (hp5 : 
   have m2 := mul_ne_zero m1 (hne 8 (by norm_num))
   have m3 := mul_ne_zero m2 (hne 6 (by norm_num))
   unfold CFSG.Open.ordF4
-  rw [padicValNat.mul m3 (hne 2 (by norm_num)), padicValNat.mul m2 (hne 6 (by norm_num)),
-    padicValNat.mul m1 (hne 8 (by norm_num)), padicValNat.mul n24 (hne 12 (by norm_num)),
+  simp only [Nat.padicValNat_def] at v24 v8 v2 v12 v6 ⊢
+  rw [Nat.multiplicity_mul m3 (hne 2 (by norm_num)), Nat.multiplicity_mul m2 (hne 6 (by norm_num)),
+    Nat.multiplicity_mul m1 (hne 8 (by norm_num)), Nat.multiplicity_mul n24 (hne 12 (by norm_num)),
     v24, v8, v2, v12, v6]
   omega
 
@@ -85,20 +90,27 @@ theorem padicValNat_ordE8_of_orderOf_eq_five {p q : ℕ} (hp : p.Prime) (hp5 : 5
   have hne : ∀ d, 0 < d → q ^ d - 1 ≠ 0 := fun d hd0 =>
     Nat.sub_ne_zero_of_lt (one_lt_pow₀ (by omega) hd0.ne')
   have n120 : q ^ 120 ≠ 0 := pow_ne_zero _ (by omega)
-  have v120 : padicValNat p (q ^ 120) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => hnd (hp.dvd_of_dvd_pow h))
-  have v24 : padicValNat p (q ^ 24 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 24).1 h; omega)
-  have v18 : padicValNat p (q ^ 18 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 18).1 h; omega)
-  have v14 : padicValNat p (q ^ 14 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 14).1 h; omega)
-  have v12 : padicValNat p (q ^ 12 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 12).1 h; omega)
-  have v8 : padicValNat p (q ^ 8 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 8).1 h; omega)
-  have v2 : padicValNat p (q ^ 2 - 1) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun h => by have := (hd 2).1 h; omega)
+  have v120 : padicValNat p (q ^ 120) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => hnd (hp.dvd_of_dvd_pow h))
+  have v24 : padicValNat p (q ^ 24 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 24).1 h; omega)
+  have v18 : padicValNat p (q ^ 18 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 18).1 h; omega)
+  have v14 : padicValNat p (q ^ 14 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 14).1 h; omega)
+  have v12 : padicValNat p (q ^ 12 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 12).1 h; omega)
+  have v8 : padicValNat p (q ^ 8 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 8).1 h; omega)
+  have v2 : padicValNat p (q ^ 2 - 1) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (fun h => by have := (hd 2).1 h; omega)
   have v30 : padicValNat p (q ^ 30 - 1) = padicValNat p (q ^ 5 - 1) := by
     have h30 : q ^ 30 = q ^ (5 * 6) := by norm_num
     rw [h30]
@@ -117,10 +129,11 @@ theorem padicValNat_ordE8_of_orderOf_eq_five {p q : ℕ} (hp : p.Prime) (hp5 : 5
   have m6 := mul_ne_zero m5 (hne 12 (by norm_num))
   have m7 := mul_ne_zero m6 (hne 8 (by norm_num))
   unfold CFSG.Open.ordE8
-  rw [padicValNat.mul m7 (hne 2 (by norm_num)), padicValNat.mul m6 (hne 8 (by norm_num)),
-    padicValNat.mul m5 (hne 12 (by norm_num)), padicValNat.mul m4 (hne 14 (by norm_num)),
-    padicValNat.mul m3 (hne 18 (by norm_num)), padicValNat.mul m2 (hne 20 (by norm_num)),
-    padicValNat.mul m1 (hne 24 (by norm_num)), padicValNat.mul n120 (hne 30 (by norm_num)),
+  simp only [Nat.padicValNat_def] at v120 v24 v18 v14 v12 v8 v2 v30 v20 ⊢
+  rw [Nat.multiplicity_mul m7 (hne 2 (by norm_num)), Nat.multiplicity_mul m6 (hne 8 (by norm_num)),
+    Nat.multiplicity_mul m5 (hne 12 (by norm_num)), Nat.multiplicity_mul m4 (hne 14 (by norm_num)),
+    Nat.multiplicity_mul m3 (hne 18 (by norm_num)), Nat.multiplicity_mul m2 (hne 20 (by norm_num)),
+    Nat.multiplicity_mul m1 (hne 24 (by norm_num)), Nat.multiplicity_mul n120 (hne 30 (by norm_num)),
     v120, v24, v18, v14, v12, v8, v2, v30, v20]
   omega
 
@@ -169,9 +182,12 @@ theorem padicValNat_card_SL_of_orderOf_eq (K : Type*) [Field K] [Fintype K] {n p
       Nat.sub_ne_zero_of_lt (pow_lt_pow_right₀ (by omega) (by have := i.isLt; omega))
   have hPval : padicValNat p (∏ i : Fin (m + 1), (q ^ (m + 1) - q ^ (i : ℕ))) =
       padicValNat p (q ^ (m + 1) - 1) := by
-    rw [hfac, padicValNat.mul hA hR0, padicValNat.eq_zero_of_not_dvd hR, add_zero]
+    rw [hfac]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul hA hR0, multiplicity_eq_zero_of_not_dvd hR, add_zero]
   have hU_val : padicValNat p (q - 1) = 0 := by
-    refine padicValNat.eq_zero_of_not_dvd (fun h => ?_)
+    rw [Nat.padicValNat_def]
+    refine multiplicity_eq_zero_of_not_dvd (fun h => ?_)
     have h1 : ((q - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
     rw [Nat.cast_sub (show 1 ≤ q by omega), Nat.cast_one, sub_eq_zero] at h1
     rw [h1, orderOf_one] at hord
@@ -182,7 +198,8 @@ theorem padicValNat_card_SL_of_orderOf_eq (K : Type*) [Field K] [Fintype K] {n p
       Nat.sub_ne_zero_of_lt (pow_lt_pow_right₀ (by omega) (by have := i.isLt; omega))
   obtain ⟨hS0, hU0⟩ := mul_ne_zero_iff.1 hne
   have hv := congrArg (padicValNat p) hmul
-  rw [padicValNat.mul hS0 hU0, hPval, hU_val, add_zero] at hv
+  simp only [Nat.padicValNat_def] at hv hPval hU_val ⊢
+  rw [Nat.multiplicity_mul hS0 hU0, hPval, hU_val, add_zero] at hv
   exact hv
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame

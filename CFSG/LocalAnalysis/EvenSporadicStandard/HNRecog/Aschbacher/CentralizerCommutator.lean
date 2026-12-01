@@ -31,7 +31,7 @@ theorem AschbacherHyp.centralizer_commutator_le_of_le_commutator [Finite C]
     centralizer (commutator C : Set C) ≤ centerOf Q := by
   have hE : IsExtraspecialPGroup 2 Q := hC.plus.isExtraspecialPGroup
   have : Finite Q := hC.plus.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE
   let W : Subgroup C :=
     { carrier := {x | x ∈ Q ∧ ∀ g ∈ commutator C, ⁅g, x⁆ ∈ centerOf Q}

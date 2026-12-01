@@ -57,7 +57,7 @@ theorem ggK1CBl_ff_selfDual {K : Type} [Field K] [Fintype K] {p : ℕ} (hp : p.P
     have hc : (X ^ p - 1 : K[X]).coeff 0 = h.coeff 0 * g.coeff 0 := by
       rw [hg, mul_coeff_zero]
     have hc' : (X ^ p - 1 : K[X]).coeff 0 = -1 := by
-      simp [coeff_X_pow, coeff_one, Ne.symm hp.ne_zero]
+      simp [coeff_X_pow, Ne.symm hp.ne_zero]
     rw [hzero, zero_mul, hc'] at hc
     exact one_ne_zero (neg_eq_zero.mp hc)
   have hζ0 : AdjoinRoot.root h ≠ 0 := by

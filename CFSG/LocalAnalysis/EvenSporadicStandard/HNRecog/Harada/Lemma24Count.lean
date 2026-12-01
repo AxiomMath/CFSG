@@ -20,6 +20,7 @@ private lemma map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
     have h := congrArg (⇑e.symm) hy
+    rw [commute_iff_eq]
     simpa using h
 
 private lemma card_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H]

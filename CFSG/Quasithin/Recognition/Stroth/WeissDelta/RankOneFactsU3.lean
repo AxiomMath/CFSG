@@ -667,7 +667,7 @@ private lemma map_conjNormal_root_eq {X Ω F : Type} [Group X] [Finite X] [Finty
     exact (Subgroup.normal_subgroupOf_iff S.root_le).mp S.root_normal (x : X) g hx hg
   · intro hy
     refine ⟨⟨g⁻¹ * (y : X) * g, ?_⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem ‹N.Normal› (y : X) y.2 g⁻¹
+    · simpa using Subgroup.Normal.conj_mem (y : X) y.2 g⁻¹
     · change g⁻¹ * (y : X) * g ∈ R
       simpa using (Subgroup.normal_subgroupOf_iff S.root_le).mp S.root_normal (y : X) g⁻¹ hy
         ((MulAction.stabilizer X ω).inv_mem hg)

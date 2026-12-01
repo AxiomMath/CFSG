@@ -155,7 +155,7 @@ theorem isA1_of_xStable
     obtain ⟨c, hc, hc'⟩ := hne k hk
     apply hc'
     have h1 := congrArg (fun f : W6 ≃ₗ[ZMod 2] W6 => f (vecOf c)) hkx
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [← map_inv, glLin_vecOf coe_xGL_inv, s0L_vecOf hk₀, glLin_vecOf coe_xGL,
       s0L_vecOf hk] at h1
     exact vecOf_injective (vapp_u6c_lt 3 _) (vapp_s0m_lt hk c) h1

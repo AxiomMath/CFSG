@@ -212,7 +212,7 @@ private theorem two_mul_le_of_dvd {n m i : ℕ} {b : Bool} (hm : 3 ≤ m) (hm4 :
     rw [hprod]
     refine Dvd.dvd.mul_right (Dvd.dvd.mul_left ?_ _) _
     exact Dvd.dvd.mul_left h1 _
-  obtain ⟨j, hj, hpj⟩ := (Nat.Prime.prime hp.prime).dvd_finsetProd_iff _ |>.1 h2
+  obtain ⟨j, hj, hpj⟩ := Prime.dvd_finsetProd_iff (Nat.prime_iff.mp hp.prime) _ |>.1 h2
   have hj' := mem_Icc.1 hj
   have := Nat.le_of_dvd (by omega) ((hp.dvd_sub_one_iff hk j).1 hpj)
   omega

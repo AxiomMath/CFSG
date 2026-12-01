@@ -217,7 +217,7 @@ theorem exists_fifth_root (G : Subgroup (primeFormUnitary h (idGram K 5)))
   push Not at hb
   have hfin := h.finite
   have hirr : Irreducible (X ^ 5 - C (c : K)) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_five hb
+    irreducible_X_pow_sub_C_of_prime Nat.prime_five hb
   have hmin : minpoly K ((toLinU h 5 x : LinearMap.GeneralLinearGroup K (Fin 5 → K)) :
       Module.End K (Fin 5 → K)) = X ^ 5 - C (c : K) :=
     (minpoly.eq_of_irreducible_of_monic hirr (aeval_toLinU_eq_zero h hc)

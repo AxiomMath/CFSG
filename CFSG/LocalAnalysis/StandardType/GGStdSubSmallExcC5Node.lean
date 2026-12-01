@@ -101,6 +101,7 @@ theorem fixSubgroup_conj_eq {G : Type*} [Group G] (x : G) :
   constructor
   · intro h
     have h' := congrArg (· * x) h
+    rw [commute_iff_eq]
     simpa [mul_assoc] using h'.symm
   · intro h
     rw [← h]

@@ -57,7 +57,7 @@ theorem shortBlock_sl2Upper_mem_centralizer_twoCentralElt [CharP K 2] {a : K}
       (shortBlock_sl2Upper_mem_centralizer_siegDiag (K := K) h12 1)
     have h2 := mem_centralizer_singleton_iff.1 (shortBlock_mem_centralizer (K := K) h12
       (sl2Upper (1 : K)) 1)
-    rw [mem_centralizer_singleton_iff, ← mul_assoc, h1, mul_assoc, h2, mul_assoc]
+    exact mem_centralizer_singleton_iff.2 (h1.mul_right h2)
 
 theorem mat_shortBlock_sl2Upper_one_two :
     mat (n + 3) K (shortBlock K (one_ne_two_fin (n := n)) (sl2Upper (1 : K))) (Sum.inl 1)

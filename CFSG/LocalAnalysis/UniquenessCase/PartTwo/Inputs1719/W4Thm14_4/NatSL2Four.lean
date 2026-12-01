@@ -24,7 +24,7 @@ private theorem exists_order_three_diag {K : Type} [Field K] [Fintype K]
       t • psl2ProjectiveInfinity K = psl2ProjectiveInfinity K ∧
       t • psl2ProjectiveZero K = psl2ProjectiveZero K := by
   have h4 : Nat.card K = 4 := by rw [h2]; norm_num
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four h4
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four h4
   have hω0 : ω ≠ 0 := by
     intro h
     rw [h] at hω

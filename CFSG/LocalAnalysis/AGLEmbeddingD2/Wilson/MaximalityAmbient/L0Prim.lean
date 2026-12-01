@@ -48,13 +48,13 @@ theorem subgroupOf_inf_centralizer {G : Type*} [Group G] (z c : G)
       Subgroup.centralizer ({(⟨c, hc⟩ : ↥(Subgroup.centralizer ({z} : Set G)))} :
         Set ↥(Subgroup.centralizer ({z} : Set G))) := by
   ext m
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subtype.ext_iff, Subgroup.coe_mul]
+  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨-, h⟩
-    exact h
+    exact Commute.of_map (Subgroup.subtype_injective _) h
   · intro h
-    exact ⟨Subgroup.mem_centralizer_singleton_iff.1 m.2, h⟩
+    exact ⟨Subgroup.mem_centralizer_singleton_iff.1 m.property,
+      Commute.map h (Subgroup.subtype _)⟩
 
 theorem L0_subgroupOf_eq :
     L0.subgroupOf M2 = Subgroup.centralizer ({(⟨cE, cE_mem_M2 hF.mat⟩ : ↥M2)} : Set ↥M2) :=

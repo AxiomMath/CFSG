@@ -45,7 +45,7 @@ theorem matrixDichotomy_statedSL {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [
     infer_instance
   have hcomm : commutator (Matrix.GeneralLinearGroup (Fin n) K) ≤ (StatedSL n K).subtype.range := by
     rw [Subgroup.range_subtype, statedSL_eq_ker_det]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   exact solvableOrComponent_of_inj (StatedSL n K).subtype Subtype.val_injective hnorm hcomm
     ⟨A, hA⟩ hGL
 

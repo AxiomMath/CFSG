@@ -30,12 +30,10 @@ theorem card_centralizer_singleton_equiv {A B : Type*} [Group A] [Group B] (φ :
   Nat.card_congr
     { toFun := fun k => ⟨φ.symm k, by
         rw [mem_centralizer_singleton_iff]
-        have := mem_centralizer_singleton_iff.1 k.2
-        apply φ.injective
-        simpa using this⟩
+        simpa using (mem_centralizer_singleton_iff.1 k.2).map (φ.symm : B →* A)⟩
       invFun := fun k => ⟨φ k, by
-        rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-          mem_centralizer_singleton_iff.1 k.2]⟩
+        rw [mem_centralizer_singleton_iff]
+        exact (mem_centralizer_singleton_iff.1 k.2).map (φ : A →* B)⟩
       left_inv := fun k => by ext; simp
       right_inv := fun k => by ext; simp }
 
@@ -115,9 +113,10 @@ theorem X3_facts
   have key : ∀ a (ha : a ∈ c.X3),
       c.eL₁ ⟨a, ha.1⟩ ∈ centralizer ({c.eL₁ ⟨c.x, c.x_mem⟩} : Set (alternatingGroup (Fin 6))) := by
     intro a ha
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 ha.2)
+    have h : Commute (⟨a, ha.1⟩ : ↥c.L₁) ⟨c.x, c.x_mem⟩ :=
+      Subtype.ext (mem_centralizer_singleton_iff.1 ha.2)
+    rw [mem_centralizer_singleton_iff]
+    exact h.map c.eL₁
   refine ⟨?_, ?_, ?_⟩
   · rw [← card_centralizer_subtype c.L₁ c.x_mem, ← card_centralizer_singleton_equiv c.eL₁, h9]
   · intro a ha b hb
@@ -341,9 +340,7 @@ theorem card_P_inf_centralizer_x (hsurj : c.rho.range = ⊤)
     simp only [mem_subgroupOf, mem_comap, mem_inf, mem_centralizer_singleton_iff]
     constructor
     · rintro ⟨-, h⟩
-      rw [← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext h
+      exact (show Commute p x' from Subtype.ext h).map c.rho
     · intro h
       refine ⟨mem_centralizer_singleton_iff.1 p.2, ?_⟩
       have hw : c.rho p ∈ centralizer ({base (MulAut.conj (c.eL₁ xh)) 1} :

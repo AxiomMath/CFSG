@@ -166,10 +166,10 @@ noncomputable def QF4Sylow : Sylow 3 (WeylGroup Tag.F4) :=
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   Sylow.ofCard QF4 (by
     rw [QF4_card, card_weylGroup_F4, Nat.factorization_def _ Nat.prime_three]
-    have : padicValNat 3 1152 = 2 := by
+    have : multiplicity 3 1152 = 2 := by
       rw [show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [this]; norm_num)
 
 theorem exists_conj_mem_QF4 (x : WeylGroup Tag.F4) (hx : x ^ 3 = 1) :

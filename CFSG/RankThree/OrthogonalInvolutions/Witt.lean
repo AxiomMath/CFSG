@@ -138,7 +138,7 @@ theorem exists_mem_orthogonalGroup_apply_eq [FiniteDimensional K V] {Q : Quadrat
     set x' := h⁻¹ (u' (Fin.last k)) with hx'
     have hinvO : h⁻¹ ∈ TauCeti.QuadraticMap.orthogonalGroup Q := inv_mem hhO
     have hinv : ∀ i, h⁻¹ (u' (Fin.castSucc i)) = u (Fin.castSucc i) := fun i => by
-      rw [← hh' i, ← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+      rw [← hh' i, ← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
     have hx'U : x' ∉ U₀ := by
       intro hmem
       apply hu'.2
@@ -149,7 +149,7 @@ theorem exists_mem_orthogonalGroup_apply_eq [FiniteDimensional K V] {Q : Quadrat
       rw [← hmap]
       refine ⟨x', hmem, ?_⟩
       change h (h⁻¹ (u' (Fin.last k))) = u' (Fin.last k)
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+      rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
     have hQx' : Q x' = Q (u (Fin.last k)) := by
       rw [hx', TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hinvO, hQu]
     have hpolx' : ∀ y ∈ U₀, polar Q x' y = polar Q (u (Fin.last k)) y := by
@@ -167,9 +167,9 @@ theorem exists_mem_orthogonalGroup_apply_eq [FiniteDimensional K V] {Q : Quadrat
       exists_mem_orthogonalGroup_fix_apply_eq hQ hu.2 hx'U hQx' hpolx'
     refine ⟨h * g', mul_mem hhO hg'O, fun i => ?_⟩
     refine Fin.lastCases ?_ (fun i => ?_) i
-    · rw [LinearEquiv.mul_apply, hg'u, hx', ← LinearEquiv.mul_apply, mul_inv_cancel,
-        LinearEquiv.coe_one, id]
-    · rw [LinearEquiv.mul_apply, hg'fix (u (Fin.castSucc i)) (Submodule.subset_span ⟨i, rfl⟩)]
+    · rw [mul_apply_eq_comp, hg'u, hx', ← mul_apply_eq_comp, mul_inv_cancel,
+        FunLike.coe_one_eq_id, id]
+    · rw [mul_apply_eq_comp, hg'fix (u (Fin.castSucc i)) (Submodule.subset_span ⟨i, rfl⟩)]
       exact hh' i
 
 end CharTwo

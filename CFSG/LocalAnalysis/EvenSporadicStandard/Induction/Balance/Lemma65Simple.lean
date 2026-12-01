@@ -97,7 +97,7 @@ theorem eq_top_of_centralizer_le {Q : Subgroup Γ} (hQ : centralizer ({e} : Set 
     intro h
     apply hqC
     rw [mem_centralizer_singleton_iff]
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm ▸ rfl
+    exact mul_inv_eq_iff_eq_mul.1 h
   by_cases hγ : γ ∈ centralizer ({e} : Set Γ)
   · exact hQ hγ
   · have hω : γ * e * γ⁻¹ ∈ omega e := ⟨γ, rfl⟩
@@ -105,7 +105,7 @@ theorem eq_top_of_centralizer_le {Q : Subgroup Γ} (hQ : centralizer ({e} : Set 
       intro h
       apply hγ
       rw [mem_centralizer_singleton_iff]
-      exact (mul_inv_eq_iff_eq_mul.1 h).symm ▸ rfl
+      exact mul_inv_eq_iff_eq_mul.1 h
     obtain ⟨p, hp, hpeq⟩ := hS.transitive hω1 hω hne1 hne2
     have hpC : p ∈ centralizer ({e} : Set Γ) := hS.H₁_le_centralizer hp
     have hxC : (p * q)⁻¹ * γ ∈ centralizer ({e} : Set Γ) := by

@@ -104,7 +104,7 @@ theorem u1_center_central {M : Type} [Group M] (J : Subgroup M) [J.Normal]
   · subst hz1
     simp
   obtain ⟨w, hw⟩ : ∃ w : J, (w : M) = m * (z : M) * m⁻¹ :=
-    ⟨⟨m * (z : M) * m⁻¹, Subgroup.Normal.conj_mem ‹J.Normal› (z : M) z.2 m⟩, rfl⟩
+    ⟨⟨m * (z : M) * m⁻¹, ‹J.Normal›.conj_mem (z : M) z.2 m⟩, rfl⟩
   have hw1 : w ≠ 1 := by
     intro h
     have h1 : (w : M) = 1 := by simp [h]
@@ -118,7 +118,7 @@ theorem u1_center_central {M : Type} [Group M] (J : Subgroup M) [J.Normal]
     intro g
     apply Subtype.ext
     have hk : m⁻¹ * (g : M) * m ∈ J := by
-      have h := Subgroup.Normal.conj_mem ‹J.Normal› (g : M) g.2 m⁻¹
+      have h := ‹J.Normal›.conj_mem (g : M) g.2 m⁻¹
       rwa [inv_inv] at h
     have hkz : m⁻¹ * (g : M) * m * (z : M) = (z : M) * (m⁻¹ * (g : M) * m) :=
       congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨m⁻¹ * (g : M) * m, hk⟩)

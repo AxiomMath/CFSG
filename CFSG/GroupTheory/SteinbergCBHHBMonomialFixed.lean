@@ -79,7 +79,7 @@ theorem repr_apply_perm_of_fixed (b : Basis X K M) (T : Module.End K M) (π : Eq
 theorem mem_fixedSupported {b : Basis X K M} {T : Module.End K M} {Y : Finset X} {φ : M} :
     φ ∈ fixedSupported b T Y ↔ T φ = φ ∧ ∀ x, x ∉ Y → b.repr φ x = 0 := by
   simp only [fixedSupported, Submodule.mem_inf, LinearMap.mem_ker, LinearMap.sub_apply,
-    Module.End.one_apply, sub_eq_zero, Submodule.mem_iInf, Finset.mem_sdiff, Finset.mem_univ,
+    one_apply_eq_self, sub_eq_zero, Submodule.mem_iInf, Finset.mem_sdiff, Finset.mem_univ,
     true_and, Basis.coord_apply]
 
 theorem finrank_le_finrank_inf_ker_add_one [FiniteDimensional K M] (U : Submodule K M)
@@ -192,7 +192,7 @@ theorem mul_finrank_ker_sub_one_le [FiniteDimensional K M] (b : Basis X K M)
       _ = Y.card - 1 + P := by omega
   have huniv : fixedSupported b T Finset.univ = LinearMap.ker (T - 1) := by
     ext φ
-    rw [mem_fixedSupported, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    rw [mem_fixedSupported, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero]
     simp
   have := key _ Finset.univ rfl (Finset.mem_univ e) fun y _ => Finset.mem_univ _

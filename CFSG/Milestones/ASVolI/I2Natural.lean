@@ -3983,7 +3983,7 @@ theorem fixes_line_of_two_elt (ψ : U ≃* Multiplicative (N × F)) {L : Subgrou
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hlam, map_smul, ih, smul_smul, pow_succ,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hlam, map_smul, ih, smul_smul, pow_succ,
         mul_comm]
   have h1 : A (γ ^ 2 ^ k) e₀ = e₀ := by
     have h2 : ((π (γ ^ 2 ^ k) : ↥L) : MulAut U) = 1 := by
@@ -4189,7 +4189,7 @@ theorem root_classify (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulAu
     obtain ⟨γ', c', hγ', hc'⟩ := hs
     refine ⟨γ * γ', c + c', ?_, fun x => ?_⟩
     · rw [map_mul, Subgroup.coe_mul, hγ, hγ']
-    · rw [map_mul, LinearEquiv.mul_apply, hc', hc, S.tvEquiv_add]
+    · rw [map_mul, mul_apply_eq_comp, hc', hc, S.tvEquiv_add]
   | inv r _ hr =>
     obtain ⟨γ, c, hγ, hc⟩ := hr
     refine ⟨γ⁻¹, c, ?_, fun x => ?_⟩
@@ -4278,7 +4278,7 @@ theorem commV_zpowers_tv (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (Mu
     have h1 : (π (γ ^ 2) : MulAut U) = 1 := by
       apply lifted_tv_zero ψ π hψ
       intro x
-      rw [pow_two, map_mul, LinearEquiv.mul_apply, hγ, hγ, ← S.tvEquiv_add, ← two_mul,
+      rw [pow_two, map_mul, mul_apply_eq_comp, hγ, hγ, ← S.tvEquiv_add, ← two_mul,
         two_eq_zero_F, zero_mul, S.tvEquiv_zero]
     rw [map_pow] at h1
     exact h1
@@ -6454,7 +6454,7 @@ theorem burnsideI23x_tL_eq {F : Type} [Field F] [CharP F 2] (s : F) :
   apply cayley_ext
   intro w
   rw [q6_eta w, g2Act_tL, g2Act_g2A_uSL]
-  refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_ <;> (try simp [q6])
+  refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_ <;> simp [q6]
 
 open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Quasithin.Vol2.Ch11.G2Q8
   CFSG.ClassicalInvolution.ModelFacts.OddCover CFSG.QuasithinUnique.Bridge.Alt57Model
@@ -6577,7 +6577,7 @@ theorem burnsideI23x_g2A_E12_apply {F : Type} [Field F] [CharP F 2] (c : F) (x :
   · funext i
     rw [adjugate_uSL]
     fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.transpose_apply,
-      CharTwo.neg_eq, CharTwo.sub_eq_add]; try ring
+      CharTwo.neg_eq, CharTwo.sub_eq_add]; ring
 open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Quasithin.Vol2.Ch11.G2Q8
   CFSG.ClassicalInvolution.ModelFacts.OddCover CFSG.QuasithinUnique.Bridge.Alt57Model
   CFSG.Quasithin.Vol2.KGNat CFSG.ASVolI.ChIJK in

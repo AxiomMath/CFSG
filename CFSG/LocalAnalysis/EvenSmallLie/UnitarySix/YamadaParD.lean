@@ -265,7 +265,7 @@ theorem exists_candidate (φ : Fin 4 → Mat8) (lam : Fin 2 → Fin 4 → Fin 4 
       exact this
     · rw [hext4]
       ext r c
-      rw [mul_apply, Matrix.zero_apply]
+      rw [Matrix.mul_apply, Matrix.zero_apply]
       refine Finset.sum_eq_zero fun l _ => ?_
       rw [hiM_apply]
       split_ifs with hl

@@ -335,7 +335,7 @@ theorem three_of_k1 (C : AltCtx H R M K n 1) (hK : IsShort2 K) (htype : IsAltTyp
         refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
         · rw [← C.K_map]
           exact (mem_Bmap_iff_of_injective C.inj _).2 hgK
-        · rw [Subgroup.mem_centralizer_singleton_iff, ← hτ, ← map_mul, ← map_mul]
+        · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hτ, ← map_mul, ← map_mul]
           exact congrArg C.ι (Subtype.ext hcomm.symm)
       exact (mem_Bmap_iff_of_injective C.inj _).1 h1
   exact Or.inr (Or.inl ⟨⟨n, α, h5, h8, hK, hα, t, htR, htV, hR, hord, _, hσ, hcompat⟩, hMeq⟩)

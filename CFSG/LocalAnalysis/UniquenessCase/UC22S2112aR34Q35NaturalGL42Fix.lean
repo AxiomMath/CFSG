@@ -249,7 +249,7 @@ theorem mem_of_commute_of_orderOf_five [N.Normal] (hZN : Z ≤ N)
     intro g y hgt hy
     obtain ⟨hyN, hyZ⟩ := (mem_conjFix N hZc t y).mp hy
     rw [mem_conjFix N hZc t (g * y * g⁻¹)]
-    refine ⟨Subgroup.Normal.conj_mem inferInstance y hyN g, ?_⟩
+    refine ⟨(Subgroup.Normal.conj_mem (self := inferInstance) y hyN g), ?_⟩
     have heq : t * (g * y * g⁻¹) * t⁻¹ * (g * y * g⁻¹)⁻¹ =
         g * (t * y * t⁻¹ * y⁻¹) * g⁻¹ := by
       have hginv : g⁻¹ * t⁻¹ = t⁻¹ * g⁻¹ := by
@@ -259,12 +259,12 @@ theorem mem_of_commute_of_orderOf_five [N.Normal] (hZN : Z ≤ N)
         _ = (g * t) * y * (t⁻¹ * g⁻¹) * (g * y⁻¹ * g⁻¹) := by rw [hgt, hginv]
         _ = g * (t * y * t⁻¹ * y⁻¹) * g⁻¹ := by group
     rw [heq]
-    exact Subgroup.Normal.conj_mem inferInstance _ hyZ g
+    exact hZn.conj_mem _ hyZ g
   have hconj_mem_inv : ∀ {g y : Γ}, t * g = g * t → y ∈ F → g⁻¹ * y * g ∈ F := by
     intro g y hgt hy
     obtain ⟨hyN, hyZ⟩ := (mem_conjFix N hZc t y).mp hy
     rw [mem_conjFix N hZc t (g⁻¹ * y * g)]
-    refine ⟨by simpa using Subgroup.Normal.conj_mem inferInstance y hyN g⁻¹, ?_⟩
+    refine ⟨by simpa using Subgroup.Normal.conj_mem (self := inferInstance) y hyN g⁻¹, ?_⟩
     have heq : t * (g⁻¹ * y * g) * t⁻¹ * (g⁻¹ * y * g)⁻¹ =
         g⁻¹ * (t * y * t⁻¹ * y⁻¹) * g := by
       have h1 : t * g⁻¹ = g⁻¹ * t := by
@@ -280,7 +280,7 @@ theorem mem_of_commute_of_orderOf_five [N.Normal] (hZN : Z ≤ N)
         _ = (g⁻¹ * t) * y * (t⁻¹ * g) * (g⁻¹ * y⁻¹ * g) := by rw [h1, h2]
         _ = g⁻¹ * (t * y * t⁻¹ * y⁻¹) * g := by group
     rw [heq]
-    simpa using Subgroup.Normal.conj_mem inferInstance _ hyZ g⁻¹
+    simpa using hZn.conj_mem _ hyZ g⁻¹
   have hcF : c ∈ Subgroup.normalizer (F : Set Γ) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -396,7 +396,7 @@ theorem card_dvd_five_of_isPGroup [N.Normal] (hZN : Z ≤ N)
           have hcoe : ((r • (x : ↥N) : ↥N) : Γ) = (r : Γ) * (x : Γ) * (r : Γ)⁻¹ :=
             Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe R N r (x : ↥N)
           have hxmem : (x : Γ) ∈ Z := by
-            have hconj := Subgroup.Normal.conj_mem hZn
+            have hconj := hZn.conj_mem
               ((r : Γ) * (x : Γ) * (r : Γ)⁻¹) (hcoe ▸ hxZ) (r : Γ)⁻¹
             simpa [mul_assoc] using hconj
           exact x.2 (Subgroup.mem_subgroupOf.mpr hxmem)⟩

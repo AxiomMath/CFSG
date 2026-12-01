@@ -67,7 +67,7 @@ theorem realize_mid_core (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (a : V →�
         have key : ρ (u₁ * u₂) w - w - (a₁ + a₂) w =
             (ρ u₁ w - w - a₁ w) + (ρ u₁ (a₂ w) - a₂ w) + (ρ u₂ w - w - a₂ w) := by
           have e : ρ u₂ w = w + a₂ w + (ρ u₂ w - w - a₂ w) := by abel
-          rw [map_mul, Module.End.mul_apply, LinearMap.add_apply]
+          rw [map_mul, mul_apply_eq_comp, LinearMap.add_apply]
           conv_lhs => rw [e, map_add, map_add, hδ₂]
           abel
         rw [key]

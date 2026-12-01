@@ -42,7 +42,7 @@ theorem exists_perfect_centralizer_of_cube_scalar (hK : Nat.card K = (2 ^ f) ^ 2
       prod_primaryFactors hsq]
     calc (minpoly K y).natDegree ≤ (X ^ 3 - C (c : K)).natDegree :=
           natDegree_le_of_dvd hmin (X_pow_sub_C_ne_zero (by norm_num) _)
-      _ = 3 := natDegree_X_pow_sub_C
+      _ = 3 := natDegree_X_pow_sub_C _
   have hsum : n = ∑ a ∈ primaryFactors y, a.natDegree * primaryMultiplicity y a := by
     have h1 := finrank_eq_sum_degree_mul_multiplicity hsq
     rw [Module.finrank_fin_fun] at h1

@@ -10,6 +10,17 @@ namespace CFSG.KD.Fi24F4.Ck
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Fi24F4W
 open CFSG.KC.Fi24FixP (fixS)
 
+/-- The mask predicate the split lemmas below speak about: the intersection of the point sets fixed
+by the base word `rPl NW NT cs t` and by each of the words in `prods`, required to be contained in
+`bitsL (q0 :: E)`.  This is the shape `CFSG.KC.Fi24F4W.coverOK` had before it was split into the
+conjunction `andB (covA ...) (covB ...)`; it is kept here so that the split lemmas keep their
+original statements. -/
+@[expose] noncomputable def coverOK (NW : Nat → Nat → Nat) (NT : Nat → Nat) (cs : List Nat)
+    (t : Bool) (prods : List (List Nat)) (q0 : Nat) (E : List Nat) : Bool :=
+  letB (List.rec (motive := fun _ => Nat) (fixS (rPl NW NT cs t))
+      (fun c _ ih => Nat.land (fixS (CFSG.KC.Fi24Kit.walkP NW c)) ih) prods) (fun A =>
+    Nat.beq (Nat.land A (bitsL (q0 :: E))) A)
+
 theorem coverOK_of3 {NW : Nat → Nat → Nat} {NT : Nat → Nat} {cs : List Nat} {t : Bool}
     {c0 c1 c2 : List Nat} {q0 : Nat} {E : List Nat} {X Y0 Y1 Y2 : Nat}
     (hb : fixS (rPl NW NT cs t) = X)

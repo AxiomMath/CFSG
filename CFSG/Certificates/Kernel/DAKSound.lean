@@ -68,7 +68,7 @@ theorem mem_dakCells {b c0 mi ni s t u : ℕ} (hs : s < p) (ht : t < p) (hu : u 
       dakCells p N b c0 mi ni := by
   unfold dakCells
   refine List.mem_flatMap.mpr ⟨u, List.mem_range.mpr hu, ?_⟩
-  try dsimp only
+  dsimp only
   rw [ite_eq_left (beq_iff_eq.mpr h0)]
   refine List.mem_flatMap.mpr ⟨s, List.mem_range.mpr hs, ?_⟩
   refine List.mem_filterMap.mpr ⟨t, List.mem_range.mpr ht, ?_⟩

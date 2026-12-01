@@ -75,7 +75,7 @@ theorem sylow_normal_of_cyclic_of_lt {K : Type*} [Group K] [Finite K] {p : ℕ} 
       have := Nat.le_of_dvd Nat.card_pos hdvdN
       omega
     have hNcyc : IsCyclic ↥N := hmin (N ⊔ S) le_sup_right hLlt N le_sup_left hNp
-    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top N).1 hNcyc
+    obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq N).1 hNcyc
     have hgN : g ∈ N := hg ▸ Subgroup.mem_zpowers g
     have hgp : g ^ p = 1 := hexp g (hNP hgN)
     have hcardN : Nat.card ↥N = orderOf g := by rw [← hg, Nat.card_zpowers]

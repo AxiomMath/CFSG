@@ -143,7 +143,7 @@ theorem conj_mem_supportedUnitary {S : Set K[X]} {m g : LinearMap.GeneralLinearG
   have h2 := hg.2 b hb hbS _ h1
   change (m : Module.End K V) ((g : Module.End K V) (((m⁻¹ : LinearMap.GeneralLinearGroup K V) :
     Module.End K V) v)) = v
-  rw [h2, ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+  rw [h2, ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
   rfl
 
 theorem conj_mem_specialBlock {m g : LinearMap.GeneralLinearGroup K V}

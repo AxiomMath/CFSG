@@ -231,7 +231,7 @@ theorem phi_mul {D : Subgroup (Pt b c p)} {x : Fin 3} (hx : ¬ ZeroOn D x)
     (hh : ∀ d ∈ D, h * dh b c p d = dh b c p d * h) (a : Fin 2 → K) :
     phi x (g * h) a = phi x g (phi x h a) := by
   have h1 : (g * h) (planeVec x a) = planeVec x (phi x g (phi x h a)) := by
-    rw [LinearEquiv.mul_apply, planeVec_phi hx hxy hh, planeVec_phi hx hxy hg]
+    rw [mul_apply_eq_comp, planeVec_phi hx hxy hh, planeVec_phi hx hxy hg]
   rw [phi_apply, h1, planeVec]
   simp
 
@@ -258,7 +258,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c] {
   carrier := {g | ∀ a, g (planeVec x a) = planeVec x a}
   one_mem' := fun _ => rfl
   mul_mem' := fun {g h} hg hh a => by
-    rw [LinearEquiv.mul_apply, hh a, hg a]
+    rw [mul_apply_eq_comp, hh a, hg a]
   inv_mem' := fun {g} hg a => by
     have := congrArg g.symm (hg a)
     rw [LinearEquiv.symm_apply_apply] at this
@@ -293,7 +293,7 @@ theorem triv_plane {D : Subgroup (Pt b c p)} {x : Fin 3} (hx : ¬ ZeroOn D x)
     have hj1 := inv_mem hj
     have hj'1 := inv_mem hj'
     rw [commutatorElement_def]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hphi _ hj'1, hphi _ hj1, hphi _ hj', hphi _ hj]
     congr 1
     rw [hcom j' hj' j⁻¹ hj1, hinv j hj, hinv j' hj']
@@ -462,7 +462,7 @@ theorem false_of_fix_planes {D : Subgroup (Pt b c p)} (hD : ∀ x, ¬ ZeroOn D x
       simp [dh_fst]
     have h2 : dh b c p d (s ((0 : Fin 3 → Fin 2 → K), h)) = s ((0 : Fin 3 → Fin 2 → K), h) := by
       have := congrArg (fun e : PV K ≃ₗ[K] PV K => e ((0 : Fin 3 → Fin 2 → K), h)) (hSc s hs d hd)
-      simp only [LinearEquiv.mul_apply, h1] at this
+      simp only [mul_apply_eq_comp, h1] at this
       exact this.symm
     have h3 := congrFun (congrArg Prod.fst h2) y
     rw [dh_fst] at h3
@@ -577,7 +577,7 @@ theorem fix_other_plane {D : Subgroup (Pt b c p)} {i j k : Fin 3} (hij : i ≠ j
     refine LinearMap.ext fun a => ?_
     have h1 : (s * s') (planeVec j a) = planeVec i (blk i j s' a) +
         (planeVec i (blk i j s (blk j j s' a)) + planeVec j (blk j j s (blk j j s' a))) := by
-      rw [LinearEquiv.mul_apply, hα s' hs' a, map_add, hSi s hs, hα s hs (blk j j s' a)]
+      rw [mul_apply_eq_comp, hα s' hs' a, map_add, hSi s hs, hα s hs (blk j j s' a)]
     rw [blk_apply, h1]
     simp [planeVec, Pi.single_eq_of_ne hij.symm]
   obtain ⟨d₀, hd₀, hs₀⟩ := exists_sT_ne_zero hnj
@@ -752,7 +752,7 @@ theorem long_case_fix (hp : p.Prime) (hpq : p ∣ Nat.card K + 1) {D : Subgroup 
     rw [h3] at h1
     have h4 := congrArg (dh b c p t) h1
     have h5 : dh b c p t ((dh b c p t)⁻¹ (s (dh b c p t v))) = s (dh b c p t v) := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     rw [h5] at h4
     exact h4

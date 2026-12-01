@@ -140,7 +140,7 @@ theorem torusWord_mem_orthogonalGroup (P₁ P₂ : HypPair Q) (l : K) :
 include h₁₂ in
 theorem torusWord_apply_e {l : K} (hl : l ≠ 0) : torusWord P₁ P₂ l P₁.e = l • P₁.e := by
   have h₂₁ := h₁₂.symm
-  simp only [torusWord, LinearEquiv.mul_apply]
+  simp only [torusWord, mul_apply_eq_comp]
   rw [eichler_smul_f_apply_e' h₂₁, map_sub, map_smul, eichler_smul_f_apply_e,
     eichler_smul_f_apply_e' h₁₂, map_sub, map_smul, map_sub, map_smul,
     eichler_smul_f_apply_e' h₂₁, eichler_smul_f_apply_e]
@@ -150,7 +150,7 @@ theorem torusWord_apply_e {l : K} (hl : l ≠ 0) : torusWord P₁ P₂ l P₁.e 
 include h₁₂ in
 theorem torusWord_apply_f {l : K} (hl : l ≠ 0) : torusWord P₁ P₂ l P₂.f = l • P₂.f := by
   have h₂₁ := h₁₂.symm
-  simp only [torusWord, LinearEquiv.mul_apply]
+  simp only [torusWord, mul_apply_eq_comp]
   simp only [map_add, map_smul, eichler_smul_f_apply_f h₂₁, eichler_smul_f_apply_f' h₁₂,
     eichler_smul_f_apply_f h₁₂, eichler_smul_f_apply_f' h₂₁]
   have : l * l⁻¹ = 1 := mul_inv_cancel₀ hl

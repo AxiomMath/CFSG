@@ -368,9 +368,9 @@ theorem inf_centralizer_eq_of_caseD {K R T Y : Subgroup G} {g : G}
     rintro ⟨z, hzK₂, hzr⟩
     have hzY : z ∈ Y := hK₂Y hzK₂
     have hzC : ψ ⟨z, hzY⟩ ∈ centralizer ({ψ ⟨r, hrY⟩} : Set PSL(2, GaloisField 2 2)) := by
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (mem_centralizer_singleton_iff.mp hzr)
+      exact Subtype.ext (mem_centralizer_singleton_iff.mp hzr).eq
     obtain ⟨k, hk⟩ := hC ⟨_, hzC⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hk' : ψ (⟨z, hzY⟩ ^ 2 ^ k) = 1 := by

@@ -36,12 +36,12 @@ theorem not_isSolvable_of_open_isQuasisimple {P : Type*} [Group P] (h : CFSG.Ope
   intro hs
   have hne : Nontrivial P := Quasisimple.nontrivial h
   obtain ⟨n, hn⟩ := (Group.isSolvable_def P).mp hs
-  have hperf : ∀ k, derivedSeries P k = ⊤ := by
+  have hperf : ∀ k, Subgroup.derivedSeries P k = ⊤ := by
     intro k
     induction k with
-    | zero => exact derivedSeries_zero P
+    | zero => exact Subgroup.derivedSeries_zero P
     | succ k ih =>
-      rw [derivedSeries_succ, ih, ← commutator_def]
+      rw [Subgroup.derivedSeries_succ, ih, Subgroup.commutator_def]
       exact h.1
   rw [hperf n] at hn
   exact (Subgroup.nontrivial_iff_ne_bot (⊤ : Subgroup P)).mp

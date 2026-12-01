@@ -210,7 +210,7 @@ theorem false_of_transvection_three (hc : IsScalarQuot c S) [Nonempty κ] [Finit
         σ ((s : GL κ K) * z * (s : GL κ K)⁻¹) = σ z)
     (hσ3 : ∀ z : N, c z ∈ TypeA.inducedSub ψ A → (z : GL κ K) ^ 3 = 1 → σ z ^ 3 = 1)
     (hσδ : σ δ ≠ 1)
-    [Fact (Nat.Prime 3)] {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ}
+    {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ}
     {C : Matrix Λ Λ ℤ} (hC : GGIntCartan M C)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥A ≃+ V)
     (φ : Λ → MulAut ↥A) (h : Λ → V) (α : Λ → Module.Dual (ZMod 3) V)
@@ -550,7 +550,7 @@ theorem false_of_transvection_three_of_commute (hc : IsScalarQuot c S) [Nonempty
         σ ((s : GL κ K) * z * (s : GL κ K)⁻¹) = σ z)
     (hσ3 : ∀ z : N, c z ∈ TypeA.inducedSub ψ A → (z : GL κ K) ^ 3 = 1 → σ z ^ 3 = 1)
     (hσδ : σ δ ≠ 1)
-    [Fact (Nat.Prime 3)] {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ}
+    {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ}
     {C : Matrix Λ Λ ℤ} (hC : GGIntCartan M C)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (ι : Additive ↥A ≃+ V)
     (φ : Λ → MulAut ↥A) (h : Λ → V) (α : Λ → Module.Dual (ZMod 3) V)

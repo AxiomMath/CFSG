@@ -135,12 +135,12 @@ theorem le_commutator_pointRadical_of_minus_four {K : Type*} [Group K]
   have hrd : ∀ x, CFSG.ClassicalGroups.Orthogonal.reflect Q d x = x + polar Q x d • d :=
     CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hQd
   have hga : g a = a := by
-    rw [hg, LinearEquiv.mul_apply, hrd, had, zero_smul, add_zero, hrc, hac, zero_smul, add_zero]
+    rw [hg, mul_apply_eq_comp, hrd, had, zero_smul, add_zero, hrc, hac, zero_smul, add_zero]
   have hgc : g c - c = d - c := by
-    rw [hg, LinearEquiv.mul_apply, hrd, hcd, one_smul, hrc, polar_add_left, hcc, hdc, zero_add,
+    rw [hg, mul_apply_eq_comp, hrd, hcd, one_smul, hrc, polar_add_left, hcc, hdc, zero_add,
       one_smul, add_comm c d, add_assoc, vec_add_self, add_zero]
   have hgd : g d - d = c := by
-    rw [hg, LinearEquiv.mul_apply, hrd, hdd, zero_smul, add_zero, hrc, hdc, one_smul,
+    rw [hg, mul_apply_eq_comp, hrd, hdd, zero_smul, add_zero, hrc, hdc, one_smul,
       add_sub_cancel_left]
   have hgX : g ∈ stabIn (omegaGroup Q hQ) a := ⟨hgΩ, hga⟩
   have hcomm : ∀ v : V, polar Q a v = 0 →

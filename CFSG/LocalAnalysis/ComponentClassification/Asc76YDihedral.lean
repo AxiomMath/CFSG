@@ -108,7 +108,7 @@ theorem mem_of_mul_self_ne_one (h : IsDihedralRot U R) {x : G} (hx : x ∈ R)
   exact hx1 (h.mul_self x hx hxU)
 
 theorem exists_gen (h : IsDihedralRot U R) : ∃ ρ : G, zpowers ρ = U ∧ orderOf ρ = Nat.card U := by
-  obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top U).mp h.isCyclic
+  obtain ⟨ρ, hρ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U).mp h.isCyclic
   refine ⟨ρ, hρ, ?_⟩
   rw [← hρ, Nat.card_zpowers]
 
@@ -151,7 +151,7 @@ theorem eq_of_isCyclic (h : IsDihedralRot U R) {U' : Subgroup G} (hle : U' ≤ R
     have h1 := Subgroup.relIndex_mul_card U' R
     rw [inf_eq_left.mpr hle, hidx, h.card_eq] at h1
     omega
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top U').mp hcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U').mp hcyc
   have hgo : orderOf g = Nat.card U := by rw [← hcard, ← hg, Nat.card_zpowers]
   have hgR : g ∈ R := hle (hg ▸ mem_zpowers g)
   have hgU : g ∈ U := h.mem_of_mul_self_ne_one hgR (h.gen_mul_self_ne_one hgo)

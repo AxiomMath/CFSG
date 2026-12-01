@@ -207,7 +207,7 @@ theorem uc22s2112r34_pgl_exists_inv {p : ℕ} [Fact p.Prime] {k : Type*} [Field 
         simpa [show (24 : ℕ) = 8 * 3 by norm_num] using hYdvd24)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hYcyc : IsCyclic Y := isCyclic_of_card_dvd_prime (p := 3) hYdvd3
-    obtain ⟨y₀, hy₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Y).mp hYcyc
+    obtain ⟨y₀, hy₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Y).mp hYcyc
     have hy₀Y : y₀ ∈ Y := by
       rw [← hy₀]
       exact Subgroup.mem_zpowers y₀

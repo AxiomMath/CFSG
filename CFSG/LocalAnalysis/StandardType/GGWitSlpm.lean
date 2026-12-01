@@ -131,7 +131,7 @@ theorem slpm_refl_form {p : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) {U : Type} [Add
     obtain ⟨v, hv⟩ := LinearMap.mem_range.mp haW
     have hrv : (r : U →ₗ[ZMod p] U) ((r : U →ₗ[ZMod p] U) v) = v := by
       have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hr2
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [← hv]
     simp only [LinearMap.sub_apply, LinearMap.id_apply]
     rw [map_sub, hrv]
@@ -185,7 +185,7 @@ theorem slpmRefl_isRefl_det {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type} 
   · constructor
     · rw [wSlpm_slpmRefl_eq_reflection a α hα]
       ext v
-      simpa [LinearEquiv.mul_apply] using
+      simpa [mul_apply_eq_comp] using
         Module.involutive_reflection (x := a) (f := α) hα v
     · rw [wSlpm_slpmRefl_toLinearMap a α hα]
       have hrange : LinearMap.range ((LinearMap.id - α.smulRight a : U →ₗ[ZMod p] U) - LinearMap.id)

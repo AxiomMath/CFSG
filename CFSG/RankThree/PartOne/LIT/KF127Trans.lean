@@ -132,7 +132,7 @@ theorem isInv_map {Γ : Subgroup (V ≃ₗ[K] V)} {W : Submodule K V} (hW : IsIn
   obtain ⟨w, hw, rfl⟩ := hx
   have h1 : g⁻¹ * h * g⁻¹⁻¹ ∈ trGroup Γ := trGroup_conj (Γ.inv_mem hg) hh
   refine ⟨(g⁻¹ * h * g⁻¹⁻¹) w, hW _ h1 w hw, ?_⟩
-  simp [LinearEquiv.mul_apply]
+  simp [mul_apply_eq_comp]
 
 theorem isInv_inf {H : Subgroup (V ≃ₗ[K] V)} {A B : Submodule K V} (hA : IsInv H A)
     (hB : IsInv H B) : IsInv H (A ⊓ B) :=
@@ -179,7 +179,7 @@ theorem fixed_of_inv_line {Γ : Subgroup (V ≃ₗ[K] V)} {w : V}
   · exact fun t ht => hgen t ht
   · rfl
   · intro x y _ _ hx hy
-    rw [LinearEquiv.mul_apply, hy, hx]
+    rw [mul_apply_eq_comp, hy, hx]
   · intro x _ hx
     show x.symm w = w
     rw [LinearEquiv.symm_apply_eq]
@@ -216,7 +216,7 @@ theorem fixed_all {Γ : Subgroup (V ≃ₗ[K] V)}
     have h1 : (g : V ≃ₗ[K] V)⁻¹ * h * (g : V ≃ₗ[K] V)⁻¹⁻¹ ∈ trGroup Γ :=
       trGroup_conj (Γ.inv_mem g.2) hh
     have h2 := hWfix _ h1 w hw
-    simp only [LinearEquiv.mul_apply, inv_inv] at h2
+    simp only [mul_apply_eq_comp, inv_inv] at h2
     have h3 := congrArg (fun y => (g : V ≃ₗ[K] V) y) h2
     simpa using h3
   · simp

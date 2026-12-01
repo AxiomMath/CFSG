@@ -36,12 +36,12 @@ theorem J6_mulVec (y : Fin 6 → K) (i : Fin 6) : (J6 *ᵥ y) i = y (Fin.rev i) 
 
 theorem J6_mul_apply (A : Matrix (Fin 6) (Fin 6) K) (i j : Fin 6) :
     (J6 * A) i j = A (Fin.rev i) j := by
-  simp only [mul_apply, J6_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
+  simp only [Matrix.mul_apply, J6_apply, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem mul_J6_apply (A : Matrix (Fin 6) (Fin 6) K) (i j : Fin 6) :
     (A * J6) i j = A i (Fin.rev j) := by
-  simp only [mul_apply, J6_apply, mul_ite, mul_one, mul_zero]
+  simp only [Matrix.mul_apply, J6_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_eq_single (Fin.rev j)]
   · rw [Fin.rev_rev, ite_eq_left rfl]
   · intro k _ hk

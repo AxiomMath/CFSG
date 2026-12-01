@@ -80,7 +80,7 @@ lemma u_zpow_mul (m n : ℤ) :
   (zpow_add (z * g) m n).symm
 
 lemma u_orderOf_A : orderOf (z * g) = 4 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) (by norm_num) (u_A_four_nat h) ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime (n := 4) (u_A_four_nat h) ?_
   intro p hp hpdvd
   have hp2 : p = 2 := by
     have h2 : p ∣ 2 := hp.dvd_of_dvd_pow (m := 2) (n := 2) (by simpa using hpdvd)

@@ -84,7 +84,7 @@ theorem range_avg [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
       intro i
       induction i with
       | zero => rfl
-      | succ i ih => rw [pow_succ', Module.End.mul_apply, ih, hv']
+      | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hv']
     refine ⟨v, ?_⟩
     unfold avg
     rw [LinearMap.sum_apply]
@@ -100,11 +100,11 @@ theorem ker_avg [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
   · intro hv
     refine ⟨-((∑ i ∈ Finset.range p, ∑ j ∈ Finset.range i, A ^ j) v), ?_⟩
     have h1 := congrArg (fun f : Module.End K V => f v) (avg_sub_one_eq (A := A) hp)
-    simp only [LinearMap.sub_apply, hv, Module.End.one_apply, Module.End.mul_apply] at h1
-    rw [map_neg, LinearMap.sub_apply, Module.End.one_apply, ← h1]
+    simp only [LinearMap.sub_apply, hv, one_apply_eq_self, mul_apply_eq_comp] at h1
+    rw [map_neg, LinearMap.sub_apply, one_apply_eq_self, ← h1]
     simp
   · rintro ⟨u, rfl⟩
-    rw [LinearMap.sub_apply, map_sub, Module.End.one_apply, ← Module.End.mul_apply, avg_mul hA,
+    rw [LinearMap.sub_apply, map_sub, one_apply_eq_self, ← mul_apply_eq_comp, avg_mul hA,
       sub_self]
 
 theorem isCompl_ker_range [CharP K 2] (hp : Odd p) (hA : A ^ p = 1) :
@@ -128,14 +128,14 @@ variable {σ : K →+* K} (B : V →ₛₗ[σ] V →ₗ[K] K)
 
 theorem B_fix_range (hAB : ∀ v w, B (A v) (A w) = B v w) {v : V} (hv : A v = v) (u : V) :
     B v ((A - 1) u) = 0 := by
-  rw [LinearMap.sub_apply, map_sub, Module.End.one_apply]
+  rw [LinearMap.sub_apply, map_sub, one_apply_eq_self]
   have := hAB v u
   rw [hv] at this
   rw [this, sub_self]
 
 theorem B_range_fix (hAB : ∀ v w, B (A v) (A w) = B v w) {v : V} (hv : A v = v) (u : V) :
     B ((A - 1) u) v = 0 := by
-  rw [LinearMap.sub_apply, map_sub, LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.sub_apply, map_sub, LinearMap.sub_apply, one_apply_eq_self]
   have := hAB u v
   rw [hv] at this
   rw [this, sub_self]

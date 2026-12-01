@@ -16,7 +16,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 private theorem apply_apply_eq_self {f : V ≃ₗ[K] V} (hf : f ^ 2 = 1) (x : V) :
     f (f x) = x := by
   have h := congrArg (fun e : V ≃ₗ[K] V => e x) hf
-  simpa [pow_two, LinearEquiv.mul_apply] using h
+  simpa [pow_two, mul_apply_eq_comp] using h
 
 private theorem exists_ne_zero_apply_eq_neg {v : V ≃ₗ[K] V} (hv : v ^ 2 = 1) (hv1 : v ≠ 1) :
     ∃ z : V, z ≠ 0 ∧ v z = -z := by
@@ -68,13 +68,13 @@ private theorem apply_mul_conj_eqs {u v w : V ≃ₗ[K] V}
   refine ⟨?_, ?_, ?_⟩
   · intro x
     have := congrArg (fun e : V ≃ₗ[K] V => e x) h1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   · intro x
     have := congrArg (fun e : V ≃ₗ[K] V => e x) h2
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   · intro x
     have := congrArg (fun e : V ≃ₗ[K] V => e x) h3
-    simpa [pow_two, LinearEquiv.mul_apply] using this
+    simpa [pow_two, mul_apply_eq_comp] using this
 
 private theorem exists_fixed_neg_of_klein {u v w : V ≃ₗ[K] V} (hu : u ^ 2 = 1)
     (hv : v ^ 2 = 1) (huv : Commute u v) (hvw : ∀ x, v (w x) = w (u x))
@@ -84,7 +84,7 @@ private theorem exists_fixed_neg_of_klein {u v w : V ≃ₗ[K] V} (hu : u ^ 2 = 
   have huv' : ∀ x, u (v x) = v (u x) := by
     intro x
     have h := congrArg (fun e : V ≃ₗ[K] V => e x) huv.eq
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hv1 : v ≠ 1 := by
     intro h
     apply hu1
@@ -133,7 +133,7 @@ private theorem step_two (h2 : (2 : K) ≠ 0) {u v w : V ≃ₗ[K] V} (hw : w ^ 
     abel
   have hwxxx : w (w (w x₀)) = x₀ := by
     have h := congrArg (fun e : V ≃ₗ[K] V => e x₀) hw
-    simpa [pow_succ, pow_two, LinearEquiv.mul_apply] using h
+    simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
   have hwx : w x = x := by
     dsimp [x]
     rw [map_add, map_add, hwxxx]

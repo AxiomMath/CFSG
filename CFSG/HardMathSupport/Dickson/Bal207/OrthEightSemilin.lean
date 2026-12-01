@@ -63,10 +63,10 @@ theorem exists_isometry_of_mem_matrixProjectiveImage (hK : Nat.card K = 8) {d : 
     ⟨LinearEquiv.smulOfNeZero K (Fin d → K) l⁻¹ (inv_ne_zero hl0), fun v => rfl⟩
   have hs : ∀ f : (Fin d → K) ≃ₗ[K] (Fin d → K), s * f = f * s := fun f =>
     LinearEquiv.ext fun v => by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsv, hsv, map_smul]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hsv, hsv, map_smul]
   have hG : s * L ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
-    rw [LinearEquiv.mul_apply, hsv, QuadraticMap.map_smul, hQL, hl, smul_eq_mul, ← mul_assoc,
+    rw [mul_apply_eq_comp, hsv, QuadraticMap.map_smul, hQL, hl, smul_eq_mul, ← mul_assoc,
       mul_mul_mul_comm, inv_mul_cancel₀ hl0, one_mul, one_mul]
   have hconj : ∀ f : (Fin d → K) ≃ₗ[K] (Fin d → K), s * L * f * (s * L)⁻¹ = L * f * L⁻¹ := by
     intro f

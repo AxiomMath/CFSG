@@ -25,7 +25,7 @@ private def formL (u : ι → K) : (ι → K) →ₗ[K] K where
 private theorem formL_eq (v w : ι → K) :
     formL v w = v (.inl 0) * w (.inr 0) + v (.inl 1) * w (.inr 1) -
       v (.inr 0) * w (.inl 0) - v (.inr 1) * w (.inl 1) := by
-  simp [formL, dotProduct, mulVec, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks, one_apply]
+  simp [formL, dotProduct, mulVec, Fintype.sum_sum_type, Fin.sum_univ_two, fromBlocks]
   ring
 
 private theorem formL_self (v : ι → K) : formL v v = 0 := by
@@ -140,7 +140,7 @@ private theorem prod_X_sub_C_eq :
   have hm : (Polynomial.X ^ Fintype.card K - Polynomial.X : Polynomial K).Monic :=
     Polynomial.monic_X_pow_sub (by rw [Polynomial.degree_X]; exact_mod_cast hq)
   have h := Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm (by
-    rw [FiniteField.roots_X_pow_card_sub_X, FiniteField.X_pow_card_sub_X_natDegree_eq K hq]; rfl)
+    rw [FiniteField.roots_X_pow_card_sub_X, Polynomial.natDegree_X_pow_sub_X hq]; rfl)
   rw [FiniteField.roots_X_pow_card_sub_X] at h
   exact h
 
@@ -301,7 +301,7 @@ private theorem gram_of_pairs {e₀ f₀ e₁ f₁ : ι → K} (h₀ : formL e�
   have h₄' : formL f₁ e₀ = 0 := by rw [formL_swap, h₄, neg_zero]
   have h₅' : formL f₁ f₀ = 0 := by rw [formL_swap, h₅, neg_zero]
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
-    simp [formL_self, h₀, h₁, h₂, h₃, h₄, h₅, h₀', h₁', h₂', h₃', h₄', h₅', one_apply]
+    simp [formL_self, h₀, h₁, h₂, h₃, h₄, h₅, h₀', h₁', h₂', h₃', h₄', h₅']
 
 private theorem J_mul_J : J * J = -1 := by
   rw [fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]
@@ -321,9 +321,9 @@ private theorem exists_sp_conj (b : ι → ι → K) (hb : ∀ i j, formL (b i) 
   refine ⟨U⁻¹, inv_mem (CFSG.Open.StatedAPI.mem_statedSp_iff.2 hP), fun g d hd => ?_⟩
   have hgP : (g : M) * P = P * diagonal d := by
     ext r c
-    rw [mul_diagonal]
+    rw [mul_diagonal, hPdef, transpose_apply, Matrix.of_apply]
     have := congrFun (hd c) r
-    simpa [hPdef, mul_apply, mulVec, dotProduct, mul_comm] using this
+    simpa [Matrix.mul_apply, mulVec, dotProduct, mul_comm] using this
   rw [MulAut.conj_apply]
   change -(J * Pᵀ * J) * (g : M) * P = diagonal d
   rw [Matrix.mul_assoc, hgP, ← Matrix.mul_assoc, hLP, Matrix.one_mul]

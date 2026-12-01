@@ -100,13 +100,13 @@ theorem eq_of_finrank_movedSpace_mul_le_one {u₁ u₂ : V ≃ₗ[K] V}
     have hu2x : u₂ x = x := by
       rw [hform₂ x, hx2, zero_div, zero_smul, add_zero]
     have hux : (u₁ * u₂) x = x + w₁ := by
-      rw [LinearEquiv.mul_apply, hu2x, hform₁ x, hx1, div_self hQ₁, one_smul]
+      rw [mul_apply_eq_comp, hu2x, hform₁ x, hx1, div_self hQ₁, one_smul]
     have hu2y : u₂ y = y + w₂ := by
       rw [hform₂ y, hy2, div_self hQ₂, one_smul]
     have hu1yw : u₁ (y + w₂) = y + w₂ + (polar Qf w₂ w₁ / Qf w₁) • w₁ := by
       rw [hform₁ (y + w₂), polar_add_left, hy1, zero_add]
     have hyy : (u₁ * u₂) y = y + w₂ + (polar Qf w₂ w₁ / Qf w₁) • w₁ := by
-      rw [LinearEquiv.mul_apply, hu2y, hu1yw]
+      rw [mul_apply_eq_comp, hu2y, hu1yw]
     have hd1 : (u₁ * u₂) x - x = w₁ := by
       rw [hux]
       abel

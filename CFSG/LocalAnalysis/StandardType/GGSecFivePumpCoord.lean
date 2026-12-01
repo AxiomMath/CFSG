@@ -78,7 +78,7 @@ private theorem coord_equivariant {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
       rw [map_zsmul, hxf]
       exact (zsmul_eq_mul _ _).trans (mul_comm _ _)
   · simp
-  · rw [map_mul ρ, map_mul (ggLin (p := p) ι), LinearEquiv.mul_apply, hw', hw,
+  · rw [map_mul ρ, map_mul (ggLin (p := p) ι), mul_apply_eq_comp, hw', hw,
       weylAction_mul_apply]
 
 theorem ggDk_exists_coord {G : Type} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

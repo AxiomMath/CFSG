@@ -23,7 +23,7 @@ theorem ob5_sl_hom [Group.IsPerfect K] (b : Module.Basis (Fin 2) F M) (φ : K �
   let δ : K →* Fˣ := (Units.map (LinearMap.det : (M →ₗ[F] M) →* F)).comp φ
   have hδ : ∀ κ : K, δ κ = 1 := by
     intro κ
-    have hker := Abelianization.commutator_subset_ker δ
+    have hker := Group.Abelianization.commutator_le_ker δ
     have htop : (commutator K : Subgroup K) = ⊤ := by
       rw [← Group.IsPerfect.commutator_eq_top]
     have hκ : κ ∈ (commutator K : Subgroup K) := by

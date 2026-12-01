@@ -209,7 +209,7 @@ theorem dvd_of_hyperbolic_fixedSpace (hx : OddOrderIsometry q p x) (hp : p.Prime
     | zero => intro v; rfl
     | succ k ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
   refine dvd_of_fpf_of_cs hfrR hcsR hp T
     (fun v => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem (v : V)) ?_ ?_
@@ -259,7 +259,7 @@ theorem orthOddCentCoreStrong_of_regular (q : QuadraticForm (ZMod 2) (ι → ZMo
       e g ∈ Subgroup.centralizer ({e d} : Set ((ι → ZMod 2) ≃ₗ[ZMod 2] (ι → ZMod 2))) := by
     intro g
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← map_mul, ← map_mul, e.injective.eq_iff]
+      (commute_map_iff e.injective).symm]
   have hmemM : ∀ g, g ∈ isoGrp ⇑q ⊓ Subgroup.centralizer ({d} : Set (GL ι (ZMod 2))) ↔
       e g ∈ isometryCentralizer q (e d) := by
     intro g

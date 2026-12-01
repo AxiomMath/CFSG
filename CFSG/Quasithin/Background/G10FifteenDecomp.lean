@@ -296,7 +296,7 @@ theorem fullTransvections {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosur
       have hx2 : x (x (u : V) + (u : V)) = (u : V) + x (u : V) := by
         rw [map_add]
         have := congrArg (fun g : GLV V => g (u : V)) (hyp.X_sq x hx)
-        simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at this
+        simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at this
         rw [this]
       rw [hx2]
       abel

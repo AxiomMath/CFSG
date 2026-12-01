@@ -109,7 +109,7 @@ theorem ggQ2_tbwNormAmb_of_weylInnerLeaf (hLB : GGLBalanceInput) (hP : GGStdSubP
   have hcommS' : ∀ g ∈ M.parabL {k | k ≠ M.a}, ∀ v : M.V, S (g v) = g (S v) := by
     intro g hg v
     have h := congrArg (fun e : M.V ≃ₗ[ZMod 3] M.V => e v) (hcommS g hg)
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   obtain ⟨c, hc⟩ := GGQ2Lin.exists_scalar_of_commute rfl M.toLin M.xV M.fixed_lin
     (GGQ2Lin.reflTransGen_compl_leaf rfl M.toLin) (S : M.V →ₗ[ZMod 3] M.V) (fun g hg v => by
       let g₁ : M.V ≃ₗ[ZMod 3] M.V := g
@@ -167,6 +167,6 @@ theorem ggQ2_tbwNormAmb_of_weylInnerLeaf (hLB : GGLBalanceInput) (hP : GGStdSubP
   have hT : T = w₁ * S := by
     rw [hSdef, ← mul_assoc, mul_inv_cancel, one_mul]
   change T (M.coroot i) = c • w₁ (M.coroot i)
-  rw [hT, LinearEquiv.mul_apply, hSh i, map_smul]
+  rw [hT, mul_apply_eq_comp, hSh i, map_smul]
 
 end CFSG.StandardType

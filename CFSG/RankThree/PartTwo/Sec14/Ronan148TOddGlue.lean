@@ -6,6 +6,7 @@ public import CFSG.Milestones.LR_rank_two_isomorphism_types
 import CFSG.Assembly.LowTwoRank
 import CFSG.RankThree.SubgroupLists.RationalFiveExclusions
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -155,7 +156,7 @@ theorem not_eleven_dvd_card_GL_25 {F : Type} [Field F] [Finite F] (hF : Nat.card
   norm_num
 
 omit [Finite X] in
-theorem not_eleven_dvd_of_five [Fact (Nat.Prime 5)] {e : ℕ} (he : 1 ≤ e) (he2 : e ≤ 2)
+theorem not_eleven_dvd_of_five {e : ℕ} (he : 1 ≤ e) (he2 : e ≤ 2)
     (hiso : Sec4.IsoLThreePi X 5 e) : ¬ 11 ∣ Nat.card X := by
   obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
   have hF25 : Nat.card F = 25 := by
@@ -192,7 +193,7 @@ theorem not_eleven_dvd_of_five [Fact (Nat.Prime 5)] {e : ℕ} (he : 1 ≤ e) (he
   exact h11.trans (h2.trans h3)
 
 omit [Finite X] in
-theorem l325_or_u35 [Fact (Nat.Prime 5)] {e : ℕ} (he : 1 ≤ e) (he2 : e ≤ 2)
+theorem l325_or_u35 {e : ℕ} (he : 1 ≤ e) (he2 : e ≤ 2)
     (hiso : Sec4.IsoLThreePi X 5 e) :
     Nonempty (X ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 2)) ∨
       Nonempty (X ≃* CFSG.Assembly.RankThreeEven.projSU 3 5 1) := by

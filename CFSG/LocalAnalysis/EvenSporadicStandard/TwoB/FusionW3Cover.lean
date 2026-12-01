@@ -21,8 +21,7 @@ abbrev preimageCent (w : X) : Subgroup X :=
 theorem centralizer_le_preimageCent (w : X) : centralizer ({w} : Set X) ≤ preimageCent w := by
   intro x hx
   rw [mem_comap, mem_centralizer_singleton_iff]
-  have := mem_centralizer_singleton_iff.1 hx
-  simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+  exact (mem_centralizer_singleton_iff.1 hx).map (QuotientGroup.mk' (center X))
 
 theorem comm_mem_center_of_mem_preimageCent {w x : X} (hx : x ∈ preimageCent w) :
     x * w * x⁻¹ * w⁻¹ ∈ center X := by

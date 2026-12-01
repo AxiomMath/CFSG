@@ -66,9 +66,10 @@ private theorem le_perfectResidual_of_perfect {H : Type*} [Group H] (Q : Subgrou
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ]
+    rw [Subgroup.derivedSeries_succ]
     calc Q = ⁅Q, Q⁆ := hQ.symm
-      _ ≤ ⁅derivedSeries H n, derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
+      _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ :=
+        Subgroup.commutator_mono ih ih
 
 private theorem le_perfectResidualOf' {A : Type*} [Group A] {H Q : Subgroup A} (hQH : Q ≤ H)
     (hQ : ⁅Q, Q⁆ = Q) : Q ≤ CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf H := by

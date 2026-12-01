@@ -203,7 +203,8 @@ variable [Finite X]
 theorem sq_ne_t (g : X) : g ^ 2 ≠ t := by
   intro hg
   have hgt : g ∈ centralizer ({t} : Set X) := by
-    rw [mem_centralizer_singleton_iff, ← hg, ← pow_succ', ← pow_succ]
+    rw [mem_centralizer_singleton_iff, ← hg]
+    exact (Commute.refl g).pow_right 2
   have hg4 : g ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, hg, h.t_sq]
   have hP : IsPGroup 2 (zpowers g) := by

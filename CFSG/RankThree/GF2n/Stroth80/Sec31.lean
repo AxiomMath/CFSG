@@ -189,7 +189,7 @@ theorem Ctx.isA2_QB (hc : Ctx M Q Z B) {w : ℕ} (hw : Width Q Z w) (hw2 : 2 ≤
         (M'.π s) e₁
       have hTe : (T : M'.E →ₗ[GaloisField 2 n] M'.E) e₁ = e₁ := hTe₁
       rw [hTe] at this
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, LinearMap.sub_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, LinearMap.sub_apply]
       rw [this, sub_self]
     have hr₀ : x * s * x⁻¹ * s⁻¹ ∈ QB B ⊓ Subgroup.centralizer (Z : Set G) :=
       ⟨hQB ▸ hrQ, (hcentZ _ hrQ).mpr hBr⟩

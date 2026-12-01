@@ -45,7 +45,8 @@ theorem map_centralizer_singleton (x : D) :
     have hd' : d ∈ Subgroup.centralizer ({x} : Set D) := hd
     rw [Subgroup.mem_centralizer_singleton_iff] at hd'
     show ε d ∈ Subgroup.centralizer ({ε x} : Set C)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hd']
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hd'.map ε.toMonoidHom
   · intro hy
     refine ⟨ε.symm y, ?_, by simp⟩
     have hy' : y ∈ Subgroup.centralizer ({ε x} : Set C) := hy

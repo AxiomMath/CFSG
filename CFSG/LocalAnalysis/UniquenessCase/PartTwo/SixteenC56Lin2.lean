@@ -110,7 +110,7 @@ theorem linear_of_mem_aSet_two {X : Subgroup (MulAut W)}
       · exact Or.inl ((hmulB' b hbA).mpr hb)⟩
   have hmq : E3.mQuot A B' < 2 := by
     unfold E3.mQuot
-    rw [hrel, padicValNat_self (p := 2)]
+    rw [hrel, Nat.padicValNat_def, Nat.Prime.multiplicity_self (p := 2)]
     norm_num
   have hfixBA : fixV B' = fixV A := hA.2.2.2 B' hB'le hmq
   have hB'el : IsElemAbelian2 B' :=

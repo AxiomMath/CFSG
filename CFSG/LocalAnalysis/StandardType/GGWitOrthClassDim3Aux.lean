@@ -160,14 +160,14 @@ theorem owD3_order_criterion {K : Type*} [Field K] {U : Type*} [AddCommGroup U] 
     rw [hrb_b, map_neg, hra_b]
     module
   have hT2a : (T ^ 2) a = (x ^ 2 - 2) • T a - a := by
-    calc (T ^ 2) a = T (T a) := by rw [pow_two, LinearEquiv.mul_apply]
+    calc (T ^ 2) a = T (T a) := by rw [pow_two, mul_apply_eq_comp]
       _ = T ((x ^ 2 - 1) • a - x • b) := by rw [hTa]
       _ = T ((x ^ 2 - 1) • a) - T (x • b) := by rw [map_sub]
       _ = (x ^ 2 - 1) • T a - x • T b := by rw [LinearEquiv.map_smul, LinearEquiv.map_smul]
       _ = (x ^ 2 - 1) • ((x ^ 2 - 1) • a - x • b) - x • (x • a - b) := by rw [hTa, hTb]
       _ = (x ^ 2 - 2) • T a - a := by rw [hTa]; module
   have hT3a : (T ^ 3) a = ((x ^ 2 - 2) ^ 2 - 1) • T a - (x ^ 2 - 2) • a := by
-    calc (T ^ 3) a = T ((T ^ 2) a) := by rw [pow_succ', LinearEquiv.mul_apply]
+    calc (T ^ 3) a = T ((T ^ 2) a) := by rw [pow_succ', mul_apply_eq_comp]
       _ = T ((x ^ 2 - 2) • T a - a) := by rw [hT2a]
       _ = T ((x ^ 2 - 2) • T a) - T a := by rw [map_sub]
       _ = (x ^ 2 - 2) • T (T a) - T a := by rw [LinearEquiv.map_smul]
@@ -176,7 +176,7 @@ theorem owD3_order_criterion {K : Type*} [Field K] {U : Type*} [AddCommGroup U] 
       _ = ((x ^ 2 - 2) ^ 2 - 1) • T a - (x ^ 2 - 2) • a := by module
   have hT4a : (T ^ 4) a
       = ((x ^ 2 - 2) * ((x ^ 2 - 2) ^ 2 - 2)) • T a + (1 - (x ^ 2 - 2) ^ 2) • a := by
-    calc (T ^ 4) a = T ((T ^ 3) a) := by rw [pow_succ', LinearEquiv.mul_apply]
+    calc (T ^ 4) a = T ((T ^ 3) a) := by rw [pow_succ', mul_apply_eq_comp]
       _ = T (((x ^ 2 - 2) ^ 2 - 1) • T a - (x ^ 2 - 2) • a) := by rw [hT3a]
       _ = T (((x ^ 2 - 2) ^ 2 - 1) • T a) - T ((x ^ 2 - 2) • a) := by rw [map_sub]
       _ = ((x ^ 2 - 2) ^ 2 - 1) • T (T a) - (x ^ 2 - 2) • T a := by rw [LinearEquiv.map_smul, LinearEquiv.map_smul]

@@ -69,7 +69,7 @@ variable {Ls : Subgroup (E ≃ₗ[ZMod 2] E)} {Y : Submodule (ZMod 2) E}
 theorem comm_apply {c l : E ≃ₗ[ZMod 2] E} (hc : c ∈ Cent Ls)
     (hl : l ∈ Ls) (x : E) : c (l x) = l (c x) := by
   have h1 := LinearEquiv.congr_fun (Subgroup.mem_centralizer_iff.1 hc l hl) x
-  simp only [LinearEquiv.mul_apply] at h1
+  simp only [mul_apply_eq_comp] at h1
   exact h1.symm
 
 theorem eq_bot_or_le_of_invariant [Module.Finite (ZMod 2) E] (h : Hyp Ls Y)
@@ -315,7 +315,7 @@ theorem coef_mul [Finite E] {e e' : E ≃ₗ[ZMod 2] E} (he : e ∈ Cent Ls) (he
   have := h.nontrivial
   refine act_injective fun f => hbij.1 ?_
   rw [← apply_psi_eq h hc hbij (Subgroup.mul_mem _ he he'), act_mul,
-    ← apply_psi_eq h hc hbij he, ← apply_psi_eq h hc hbij he', LinearEquiv.mul_apply]
+    ← apply_psi_eq h hc hbij he, ← apply_psi_eq h hc hbij he', mul_apply_eq_comp]
 
 @[expose] noncomputable def coefHom [Finite E] : ↥(Cent Ls) →* Matrix (Fin m) (Fin m) (ZMod 2) where
   toFun e := coef hbij (e : E ≃ₗ[ZMod 2] E)

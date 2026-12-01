@@ -70,7 +70,7 @@ theorem exists_lOne_rep_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12_2_2_F4) 
     refine le_antisymm (hσle x) fun w hw => ?_
     refine ⟨σ x⁻¹ w, hσle x⁻¹ ⟨w, hw, rfl⟩, ?_⟩
     show σ x (σ x⁻¹ w) = w
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
 
   let ρX : ↥X →* ((Additive ↥V ⧸ W₁) ≃ₗ[ZMod 2] (Additive ↥V ⧸ W₁)) :=
@@ -152,7 +152,7 @@ theorem exists_lOne_rep_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12_2_2_F4) 
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have h1 := LinearEquiv.congr_fun hx (Submodule.Quotient.mk (Additive.ofMul (⟨v, hv⟩ : ↥V)))
-    rw [hρX, LinearEquiv.coe_one, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf] at h1
+    rw [hρX, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf] at h1
     have hd : (x : G) * v * (x : G)⁻¹ * v⁻¹ ∈ V₁ := by
       have e1 : ((Additive.toMul (σ x (Additive.ofMul ⟨v, hv⟩) - Additive.ofMul ⟨v, hv⟩) :
           ↥V) : G) = (x : G) * v * (x : G)⁻¹ * v⁻¹ := by
@@ -233,7 +233,7 @@ theorem exists_lOne_rep_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222 : Stmt12_2_2_F4) 
   apply LinearEquiv.ext
   intro q
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective W₁ q
-  rw [hρX, LinearEquiv.coe_one, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf]
+  rw [hρX, FunLike.coe_one_eq_id, id_eq, Submodule.Quotient.eq, hW₁, mem_subOf]
   have e1 : ((Additive.toMul (σ x v - v) : ↥V) : G) =
       (x : G) * ((Additive.toMul v : ↥V) : G) * (x : G)⁻¹ * ((Additive.toMul v : ↥V) : G)⁻¹ := by
     rw [toMul_sub, Subgroup.coe_div, hσ, div_eq_mul_inv]

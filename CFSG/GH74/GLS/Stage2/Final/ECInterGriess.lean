@@ -195,7 +195,7 @@ theorem lift_inf_eq_bot (hGA : GriessMultipliersAllModels) {X : Type} [Group X] 
                 simp only [commutatorElement_def]; group
             _ = ⁅w, y₁⁆ * ⁅w, y₂⁆ := by rw [hc] }
     have hg : ∀ y : ↥K, g y = 1 := by
-      have h0 : commutator ↥K ≤ g.ker := Abelianization.commutator_subset_ker g
+      have h0 : commutator ↥K ≤ g.ker := Group.Abelianization.commutator_le_ker g
       have h1 : g.ker = ⊤ := by
         rw [eq_top_iff]
         have := Group.IsPerfect.commutator_eq_top (G := ↥K)
@@ -257,7 +257,7 @@ theorem commute_of_comm_mem {X : Type*} [Group X] (K : Subgroup X) [Group.IsPerf
         calc (⁅a, ((b₁ * b₂ : ↥K) : X)⁆ : X) = ⁅a, (b₁ : X)⁆ * ((b₁ : X) * ⁅a, (b₂ : X)⁆ * (b₁ : X)⁻¹) := by
               simp only [Subgroup.coe_mul, commutatorElement_def]; group
           _ = ⁅a, (b₁ : X)⁆ * ⁅a, (b₂ : X)⁆ := by rw [hc] }
-  have h0 : commutator ↥K ≤ g.ker := Abelianization.commutator_subset_ker g
+  have h0 : commutator ↥K ≤ g.ker := Group.Abelianization.commutator_le_ker g
   have h1 : g.ker = ⊤ := by
     rw [eq_top_iff]
     have := Group.IsPerfect.commutator_eq_top (G := ↥K)

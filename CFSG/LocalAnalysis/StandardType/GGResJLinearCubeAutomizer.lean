@@ -639,7 +639,7 @@ theorem actual_card_eq_six_of_GL_family
   exact actual_card_eq_six_of_model h3K hBJ hBs hSC hNoTr hZ φ' hφ' hker' hdiag' h9
 
 theorem lineJType_eq_A2_or_A3_of_card_eq_factorial
-    {G : Type} [Group G] {Bs J : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] {Bs J : Subgroup G}
     {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T)
     {d : ℕ} (hd : 3 ≤ d)
     (hcard : Nat.card (ggAutomizer J Bs) = d.factorial) :
@@ -682,7 +682,7 @@ theorem lineJType_eq_A2_or_A3_of_card_eq_factorial
     interval_cases d <;> norm_num at hdeq
 
 theorem exists_lineJLabel_of_card_eq_factorial
-    {G : Type} [Group G] [Finite G] {Bs J : Subgroup G} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {Bs J : Subgroup G}
     {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T)
     {d f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hd : 3 ≤ d) (hK : Nat.card K = 2 ^ f) (h3K : 3 ∣ Nat.card K - 1)
@@ -734,7 +734,7 @@ theorem exists_lineJLabel_of_card_eq_factorial
 
 theorem exists_lineJLabel_of_GL_family
     {G : Type} [Group G] [Finite G] {J Bs : Subgroup G} [Finite Bs]
-    [Fact (Nat.Prime 3)] {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T)
+    {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T)
     {d f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hd : 3 ≤ d) (hK : Nat.card K = 2 ^ f) (h3K : 3 ∣ Nat.card K - 1)
     (hBJ : Bs ≤ Subgroup.normalizer (J : Set G))
@@ -769,7 +769,6 @@ theorem exists_lineJLabel_of_GL_family
 theorem exists_lineJLabel_of_GGResHyp_GL_family_of_hZ
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G} [Finite Bs]
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T)
     {d f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -882,7 +881,6 @@ theorem card_bstar_inf_center_le_three_of_scalar_cover
 theorem exists_lineJLabel_of_GGResHyp_GL_family
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G} [Finite Bs]
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     {T : GGResLineJType} (hD : GGResLineJDatum 3 Bs J T)
     {d f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -934,7 +932,6 @@ theorem exists_lineJLabel_of_GGResHyp_GL_family
 theorem card_le_three_pow_rank_of_compatible_splitLinear_marking
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     {rank : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (h3K : 3 ∣ Nat.card K - 1)
@@ -993,7 +990,6 @@ theorem card_le_three_pow_rank_of_compatible_splitLinear_marking
 theorem three_cube_le_card_gamma_of_compatible_splitLinear_marking
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     {d : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (h3K : 3 ∣ Nat.card K - 1) (hd4 : 4 ≤ d)
@@ -1025,7 +1021,6 @@ theorem three_cube_le_card_gamma_of_compatible_splitLinear_marking
 theorem exists_actsDiag_model_of_splitLinear_marking_data
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     {rank : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (h3K : 3 ∣ Nat.card K - 1)
@@ -1101,7 +1096,6 @@ theorem exists_actsDiag_model_of_splitLinear_marking_data
 theorem exists_compatible_splitLinear_marking_factorial
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     (hMark : GGInnerDiagOnLabel
       (fun _ lab => lab.tag = .A ∧ 3 ∣ 2 ^ lab.n - 1) 3 Bs J)
@@ -1151,7 +1145,6 @@ theorem exists_compatible_splitLinear_marking_factorial
 theorem GGResHyp.exists_lineJLabel_A3_of_compatible_splitLinear_marking
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hD : GGResLineJDatum 3 Bs J .A3)
     (hMark : GGInnerDiagOnLabel
@@ -1185,7 +1178,6 @@ theorem GGResHyp.exists_lineJLabel_A3_of_compatible_splitLinear_marking
 theorem GGResHyp.exists_lineJLabel_A2_of_compatible_splitLinear_marking
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y K)
     (hD : GGResLineJDatum 3 Bs J .A2)
     (hMark : GGInnerDiagOnLabel
@@ -1254,7 +1246,6 @@ theorem GGResHyp.exists_lineJLabel_A2_of_compatible_splitLinear_marking
 theorem GGResHyp.not_exists_matched_splitLinear_marking_B3C3
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc) {T : GGResLineJType}
     (hD : GGResLineJDatum 3 Bs J T)
     (hT : T = .B3 ∨ T = .C3)
@@ -1320,7 +1311,6 @@ theorem GGResHyp.not_exists_matched_splitLinear_marking_B3C3
 theorem GGResHyp.matched_splitLinear_marking_B2_rank_two
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-    [Fact (Nat.Prime 3)]
     (hH : GGResHyp 3 B Bs x L D J y Kc)
     (hD : GGResLineJDatum 3 Bs J .B2)
     (hMark : GGInnerDiagOnLabel
@@ -1397,9 +1387,7 @@ open CFSG.StandardType
 
 variable {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
   {L D J : Subgroup G} {y : G} {Kc : Subgroup G}
-  [Fact (Nat.Prime 3)]
 
-omit [Fact (Nat.Prime 3)] in
 theorem commutatorElement_eq_inv_of_conj_eq_central_inv_mul
     {D : Type*} [Group D] {x y s t M : D}
     (hz : ⁅x,y⁆ ∈ Subgroup.center D)
@@ -1629,7 +1617,6 @@ theorem b2_coroot_closure_of_data
 
 section B2Endpoint
 
-omit [Fact (Nat.Prime 3)] in
 theorem isMulCommutative_of_map_eq_range
     {S Q : Type*} [Group S] [Group Q] (ρ : S →* Q)
     (P : Subgroup S) (hmap : P.map ρ = ρ.range)
@@ -1664,7 +1651,6 @@ theorem isMulCommutative_of_map_eq_range
     _ = ⁅p, q⁆ := CFSG.GroupTheory.commutatorElement_mul_center hzcent hwcent
     _ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (congrArg Subtype.val (hP.is_comm.comm ⟨p, hp⟩ ⟨q, hq⟩))
 
-omit [Fact (Nat.Prime 3)] in
 theorem projConj_SL3_eq_of_graphAut {K : Type} [Field K] (A : GL (Fin 3) K)
     (φ : MulAut (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)))
     (hgraph : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSLGroup (Fin 3) K))
@@ -1684,7 +1670,6 @@ theorem projConj_SL3_eq_of_graphAut {K : Type} [Field K] (A : GL (Fin 3) K)
       simp [Subgroup.normalizerMonoidHom_apply_apply_coe]
     exact (hgraph h h' hrel).symm
 
-omit [Fact (Nat.Prime 3)] in
 theorem ker_projConj_comp_subtype_le_center {K : Type} [Field K]
     (U : Subgroup (GL (Fin 3) K)) (Dpre : Subgroup (Subgroup.normalizer (U : Set (GL (Fin 3) K))))
     (hscal : (TableB.projConj U).ker ≤ (LargeEvenScalars (Fin 3) K).subgroupOf
@@ -1706,7 +1691,7 @@ theorem ker_projConj_comp_subtype_le_center {K : Type} [Field K]
   apply Subtype.ext
   simpa using (Subgroup.mem_center_iff.mp hz_center (x : GL (Fin 3) K))
 
-omit [Finite G] [Fact (Nat.Prime 3)] in
+omit [Finite G] in
 theorem isElemAbelian_three_ggGamma_range (hN : Bs ≤ Subgroup.normalizer (J : Set G))
     (hBsElem : IsElemAbelian 3 Bs) : IsElemAbelian 3 (ggGamma J hN).range := by
   have htop : IsElemAbelian 3 (⊤ : Subgroup ↥Bs) := by

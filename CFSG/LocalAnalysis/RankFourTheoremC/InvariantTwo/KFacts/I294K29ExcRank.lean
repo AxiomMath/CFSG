@@ -96,7 +96,7 @@ theorem three_le_pRank_centralizer_of_overgroup (hp : p.Prime) (ι : G →* G')
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hEC hx).2
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply hψi
-    simpa only [map_mul] using h1
+    simpa only [map_mul] using h1.eq
   have := CFSG.SectionRank.le_pRank hp.one_lt hle hE' hcard
   omega
 

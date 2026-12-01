@@ -51,7 +51,7 @@ noncomputable def subgroupCoordinateIso
       (TauCeti.FiniteTypeCommHopfAlgCat.of k (A ⧸ subgroupIdeal K))
       (subgroupHopfIdeal hTK) ≅
         TauCeti.FiniteTypeCommHopfAlgCat.of k (A ⧸ subgroupIdeal T) :=
-  ObjectProperty.isoMk _ (TauCeti.CommHopfAlgCat.quotientKerOfSurjectiveIso
+  ObjectProperty.isoMk _ (CommHopfAlgCat.Hom.quotientKerOfSurjectiveIso
     (CommHopfAlgCat.ofHom (subgroupCoordinateInclusion hTK))
     (subgroupCoordinateInclusion_surjective hTK))
 

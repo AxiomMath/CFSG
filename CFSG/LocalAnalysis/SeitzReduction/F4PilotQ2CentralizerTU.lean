@@ -53,13 +53,13 @@ theorem commutator_sup_eq_self_of_closure_odd [Finite G] {Q M : Subgroup G} (hQ 
     obtain ⟨q, hq, m, hm, hqm⟩ := Set.mem_mul.1 hcN'
     have hqN : q ∈ N := mem_sup_left hq
     have hmN : m ∈ N := mem_sup_right hm
-    set f : N →* Abelianization N := Abelianization.of with hf
+    set f : N →* Group.Abelianization N := Group.Abelianization.of with hf
     have hfm : f ⟨m, hmN⟩ = 1 := by
       have hm' := hMc hm
       rw [hcomm] at hm'
       obtain ⟨m', hm'c, hm'm⟩ := hm'
       rw [show (⟨m, hmN⟩ : N) = m' from Subtype.ext hm'm.symm, ← MonoidHom.mem_ker, hf,
-        Abelianization.ker_of]
+        Group.Abelianization.ker_of]
       exact hm'c
     have hfc : f ⟨c, hcN⟩ = f ⟨q, hqN⟩ := by
       rw [show (⟨c, hcN⟩ : N) = ⟨q, hqN⟩ * ⟨m, hmN⟩ from Subtype.ext hqm.symm, map_mul, hfm,
@@ -82,7 +82,7 @@ theorem commutator_sup_eq_self_of_closure_odd [Finite G] {Q M : Subgroup G} (hQ 
     have hcop : Nat.Coprime (2 ^ n) (orderOf c) :=
       Nat.Coprime.pow_left n ((Nat.coprime_two_left).2 (hSodd c hc))
     have hord : orderOf (f ⟨c, hcN⟩) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-    rw [orderOf_eq_one_iff, ← MonoidHom.mem_ker, hf, Abelianization.ker_of] at hord
+    rw [orderOf_eq_one_iff, ← MonoidHom.mem_ker, hf, Group.Abelianization.ker_of] at hord
     rw [hcomm]
     exact ⟨_, hord, rfl⟩
   have hQc : Q ≤ ⁅N, N⁆ := hQS.trans ((closure_le _).2 hSc)

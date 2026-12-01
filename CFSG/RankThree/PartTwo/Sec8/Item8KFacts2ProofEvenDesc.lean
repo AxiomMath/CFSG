@@ -88,7 +88,7 @@ theorem nonempty_autFix_equiv_secFixEvenG {n : ℕ} (hn1 : 1 ≤ n) {K : Type} [
       CFSG.RankThree.PartOne.KGD.triEmb K σ L x ∈
         Subgroup.centralizer {d4TrialityY0 L * PL⁻¹} := by
     intro x
-    rw [Subgroup.mem_centralizer_singleton_iff, CFSG.RankThree.PartOne.KGD.triEmb_apply,
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, CFSG.RankThree.PartOne.KGD.triEmb_apply,
       ← hιy₀, ← hιP, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
       (baseChangeGL_injective ι).eq_iff]
     rw [MulAut.mul_apply, MulAut.conj_apply]

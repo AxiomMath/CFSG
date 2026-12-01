@@ -104,7 +104,7 @@ theorem eichF_add_w {w u : V6} (hw : qm w = 0) (hu : bil u w = 0) (x : V6) :
   simp only [eichF, Pi.add_apply, Pi.smul_apply, smul_eq_mul, bil_add_right,
     qm_add, hu, hw]
   ring_nf
-  try (simp only [CharTwo.two_eq_zero, mul_zero, add_zero])
+  simp only [CharTwo.two_eq_zero, mul_zero, add_zero]
 
 theorem eichF_conj {g : Equiv.Perm V6} (hg : g ∈ OrthMinus) {w u : V6} (hgw : g w = w) (x : V6) :
     g (eichF w u x) = eichF w (g u) (g x) := by

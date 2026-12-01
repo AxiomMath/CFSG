@@ -23,7 +23,8 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Assembly.Low
     CFSG.ClassicalInvolution.Balance CFSG.ClassicalInvolution.Balance.Bootstrap
 section Main
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem exists_badCompl_of_bad {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {z : G} {S : Sylow 2 G} {R R' : Subgroup G}
     {t u₁ u₂ : G} (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G}
@@ -109,10 +110,11 @@ theorem exists_badCompl_of_bad {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
       · right
         rw [h, mul_assoc, hz2, mul_one]
         exact Subgroup.mem_zpowers b
-  obtain ⟨D, hDA, hD₀D, hDbad, hcov⟩ := exists_bad_complement h6 hyp hD₀A hD₀bad hD₀1 hsmall
+  obtain ⟨D, hDA, hD₀D, hDbad, hcov⟩ := exists_bad_complement facts25V h6 hyp hD₀A hD₀bad hD₀1 hsmall
   exact ⟨D, hDA, hD₀D (Subgroup.mem_zpowers b), hDbad, hcov⟩
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem centExtMix_of (h6 : Layer6Twin 3 1) : C25W.CentExtMix := by
   intro G _ _ _ Ω K K' W S R R' z t u₁ u₂ hyp a haA ha2 ha1 haz hconj hbad y hyA hya hy2 hyc
     hmix
@@ -131,7 +133,7 @@ theorem centExtMix_of (h6 : Layer6Twin 3 1) : C25W.CentExtMix := by
     intro g
     simp only [hN, Subgroup.mem_inf, Subgroup.mem_iInf]
   obtain ⟨D₁, hD₁A, -, hD₁bad, hD₁cov, -⟩ :=
-    exists_bad_complement_of_ext h6 hyp haA ha2 ha1 haz hbad hyA hya hy2 hyV
+    exists_bad_complement_of_ext facts25V h6 hyp haA ha2 ha1 haz hbad hyA hya hy2 hyV
   have hD₁ : D₁ ∈ 𝒟 := ⟨hD₁A, hD₁bad, hD₁cov⟩
   have hzD : ∀ D ∈ 𝒟, z ∉ D := fun D hD => not_mem_of_badSub hyp hD.1 hD.2.1
   have hbadD : ∀ D ∈ 𝒟, ∀ g ∈ D, g ≠ 1 → z ∉ zStarOf (Subgroup.centralizer ({g} : Set G)) :=
@@ -171,8 +173,8 @@ theorem centExtMix_of (h6 : Layer6Twin 3 1) : C25W.CentExtMix := by
           _ = z := by rw [h, one_mul]
       rw [← this]
       exact hND D₁ hD₁ hn
-    obtain ⟨D', hD'A, hnzD', hD'bad, hD'cov⟩ := exists_badCompl_of_bad h6 hyp haA ha2 ha1 haz
-      hconj hyA hya hy2 hyc hyV (A.mul_mem (hNA hn) hzA) hnz1 hng
+    obtain ⟨D', hD'A, hnzD', hD'bad, hD'cov⟩ := exists_badCompl_of_bad facts25V h6 hyp haA ha2 ha1
+      haz hconj hyA hya hy2 hyc hyV (A.mul_mem (hNA hn) hzA) hnz1 hng
     have hD' : D' ∈ 𝒟 := ⟨hD'A, hD'bad, hD'cov⟩
     apply hzD D' hD'
     have e1 : z = n⁻¹ * (n * z) := by group
@@ -185,13 +187,14 @@ theorem centExtMix_of (h6 : Layer6Twin 3 1) : C25W.CentExtMix := by
     exact C25Y.conj_mem_Csub hyp h1.1 h1.2 hc hcS
   have hsc := C25W.stronglyClosed_inter_of_good hz2 hAsc 𝒟 (fun D hD => hD.2.2) hzD hbadD hNA
     hND (fun g hg hall => (hmemN g).mpr ⟨hg, hall⟩) hNgood
-  exact false_of_mixedClosed h6 (ModelFacts.L6C.layer6Cen4_proved 3 1) hyp hNA hN1 hsc hNbad
+  exact false_of_mixedClosed facts25V h6 (ModelFacts.L6C.layer6Cen4_proved 3 1) hyp hNA hN1 hsc hNbad
     hNgood
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem centExt_of_noMixParity (h6 : Layer6Twin 3 1) (h : NoMixParity) :
     C25W.CentExt :=
-  centExt_of h6 (centExtMix_of h6) h
+  centExt_of facts25V h6 (centExtMix_of facts25V h6) h
 end Main
 end Asc77.CX
 
@@ -204,9 +207,10 @@ namespace Asc77.CX
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Asc77.CX
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem centExt_of_noMixParity' (h : NoMixParity) : C25W.CentExt :=
-  centExt_of_noMixParity (layer6Twin_proved 3 1) h
+  centExt_of_noMixParity facts25V (layer6Twin_proved 3 1) h
 end Asc77.CX
 
 end
@@ -325,9 +329,10 @@ theorem noMixParity_of_parityE4 (h : ParityE4) : NoMixParity := by
       calc z = d⁻¹ * (d * z) := by group
         _ = d := by rw [h1, mul_one, inv_eq_of_mul_eq_one_right (hsq d hdD)]
 
-variable [CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V] in
+variable (facts25V : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.Facts25V) in
+include facts25V in
 theorem centExt_of_parityE4 (h : ParityE4) : C25W.CentExt :=
-  centExt_of_noMixParity' (noMixParity_of_parityE4 h)
+  centExt_of_noMixParity' facts25V (noMixParity_of_parityE4 h)
 end Reduction
 end Asc77.CX
 

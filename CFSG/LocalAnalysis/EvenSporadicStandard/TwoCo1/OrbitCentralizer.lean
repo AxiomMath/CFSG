@@ -18,7 +18,7 @@ theorem theta_mem_centralizer_iff
     (s : SM24) (y : Multiplicative (Fin 11 → ZMod 2)) :
     theta s ∈ Subgroup.centralizer ({epsHom y} : Set NativeSporadic.Co1) ↔
       rho s.right (Multiplicative.toAdd y) = Multiplicative.toAdd y := by
-  rw [Subgroup.mem_centralizer_singleton_iff, theta_apply]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, theta_apply]
   have hcomm : epsHom s.left * epsHom y = epsHom y * epsHom s.left := by
     rw [← map_mul, ← map_mul, mul_comm]
   have key : epsHom s.left * iota s.right * epsHom y = epsHom y * (epsHom s.left * iota s.right) ↔

@@ -28,7 +28,7 @@ theorem sub_one_pow_eq_zero_of_commute_flag {N g : V →ₗ[K] V} (hgN : ∀ x, 
       rw [hx, map_zero]
     | succ i ih =>
       intro hi x hx
-      rw [pow_succ, Module.End.mul_apply, hu]
+      rw [pow_succ, mul_apply_eq_comp, hu]
       exact ih (by omega) _ (hstep i (by omega) x hx)
   have hB : ∀ i ≤ k, ∀ x, N x ∈ F i → ((g - 1) ^ (k + 1 + i)) x = 0 := by
     intro i
@@ -36,14 +36,14 @@ theorem sub_one_pow_eq_zero_of_commute_flag {N g : V →ₗ[K] V} (hgN : ∀ x, 
     | zero =>
       intro _ x hx
       rw [hF0, Submodule.mem_bot] at hx
-      rw [Nat.add_zero, pow_succ, Module.End.mul_apply, hu]
+      rw [Nat.add_zero, pow_succ, mul_apply_eq_comp, hu]
       exact hA k le_rfl _ (hFk ▸ hker x hx)
     | succ i ih =>
       intro hi x hx
       have hN : N (g x - x) ∈ F i := by
         rw [map_sub, ← hgN]
         exact hstep i (by omega) _ hx
-      rw [show k + 1 + (i + 1) = k + 1 + i + 1 by ring, pow_succ, Module.End.mul_apply, hu]
+      rw [show k + 1 + (i + 1) = k + 1 + i + 1 by ring, pow_succ, mul_apply_eq_comp, hu]
       exact ih (by omega) _ hN
   ext x
   have h := hB k le_rfl x (by rw [hFk]; exact LinearMap.mem_range_self N x)
@@ -146,7 +146,7 @@ theorem kerQuotMap_mul' {g g' : (Fin d → K) →ₗ[K] (Fin d → K)} (h : ∀ 
     · rw [Subgroup.coe_mul, projLift_mul]
       rfl
     · intro v
-      simp only [Module.End.mul_apply, LinearEquiv.coe_coe]
+      simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
       rw [hXN y y.2, hXN x x.2]
 
 theorem isPGroup_ker_inf_ker :

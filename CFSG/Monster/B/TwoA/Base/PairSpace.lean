@@ -220,13 +220,13 @@ theorem coe_resEndU (k : wSetStab U) (x : U) :
 
 theorem resEndU_mul (k k' : wSetStab U) : resEndU U (k * k') = resEndU U k * resEndU U k' := by
   refine LinearMap.ext fun x => Subtype.ext ?_
-  rw [coe_resEndU, Module.End.mul_apply, coe_resEndU, coe_resEndU, Subgroup.coe_mul, mul_inv_rev,
-    wAct_mul, Module.End.mul_apply]
+  rw [coe_resEndU, mul_apply_eq_comp, coe_resEndU, coe_resEndU, Subgroup.coe_mul, mul_inv_rev,
+    wAct_mul, mul_apply_eq_comp]
 
 theorem resEndU_one : resEndU U 1 = 1 := by
   refine LinearMap.ext fun x => Subtype.ext ?_
-  rw [coe_resEndU, Module.End.one_apply, OneMemClass.coe_one, inv_one, wAct_one,
-    Module.End.one_apply]
+  rw [coe_resEndU, one_apply_eq_self, OneMemClass.coe_one, inv_one, wAct_one,
+    one_apply_eq_self]
 
 @[expose] def resEndHomU (U : Submodule (ZMod 2) (Wv v0)) :
     wSetStab U →* Module.End (ZMod 2) U where

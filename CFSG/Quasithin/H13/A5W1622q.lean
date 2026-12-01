@@ -29,7 +29,7 @@ theorem mem_center_of_comm_mem_center [Group.IsPerfect Q] {x : Q}
         rw [e, hb a, mul_inv_cancel_right] }
   have hker : f.ker = ⊤ := by
     rw [eq_top_iff]
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rwa [Group.IsPerfect.commutator_eq_top] at h1
   rw [Subgroup.mem_center_iff]
   intro y

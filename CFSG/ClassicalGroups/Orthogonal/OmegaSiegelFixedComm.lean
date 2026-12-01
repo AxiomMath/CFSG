@@ -129,7 +129,7 @@ private theorem pow_apply_of_apply_eq {h : N ≃ₗ[K'] N} {x : N} (hx : h x = x
     (h ^ n) x = x := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hx, ih]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
 
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
 private theorem exists_mem_rootGroup_pow_eq {e : N} {s h : N ≃ₗ[K'] N}
@@ -159,7 +159,7 @@ private theorem levi_apply_eq {e f p : N} (he : QN e = 0) (hef : polar QN e f = 
   have h1 : eichler QN e w (h p) = h p - polar QN (h p) w • e := by
     rw [eichler_apply he hw, hqe]
     simp
-  rw [LinearEquiv.mul_apply, h1] at hgp
+  rw [mul_apply_eq_comp, h1] at hgp
   obtain ⟨t, ht⟩ : ∃ t, t = polar QN (h p) w := ⟨_, rfl⟩
   rw [← ht] at hgp
   have h2 : h p = p + (c + t) • e := by
@@ -347,7 +347,7 @@ private theorem Ctx.apply_eq_of_mem_movedSpace (ctx : Ctx Qf ρ e f p p' u v) (h
     (hy : polar QN p y = 0) (hg : (g : N ≃ₗ[K'] N) = eichler QN e w * eichler QN p y) {z : V}
     (hz : z ∈ movedSpace (rhoE ρ e p)) : ρ g z = z := by
   have hz' := ctx.movedSpace_le_inf hz
-  rw [rho_eq_rhoE_mul hg, LinearEquiv.mul_apply, ctx.fix_of_mem ctx.hF.p_sing hp0 hy hz'.2,
+  rw [rho_eq_rhoE_mul hg, mul_apply_eq_comp, ctx.fix_of_mem ctx.hF.p_sing hp0 hy hz'.2,
     ctx.fix_of_mem ctx.hF.e_sing he0 hw hz'.1]
 
 private theorem Ctx.eq_zero_of_hstar (ctx : Ctx Qf ρ e f p p' u v) (he0 : e ≠ 0) (hp0 : p ≠ 0)
@@ -375,7 +375,7 @@ private theorem Ctx.eq_zero_of_hstar (ctx : Ctx Qf ρ e f p p' u v) (he0 : e ≠
     rwa [hρh] at this
   have hgz : ∀ z ∈ axisSpace ρ e, ρ g z - z = rhoE ρ p y z - z := by
     intro z hz
-    rw [rho_eq_rhoE_mul hdec, LinearEquiv.mul_apply,
+    rw [rho_eq_rhoE_mul hdec, mul_apply_eq_comp,
       ctx.fix_of_mem ctx.hF.e_sing he0 hw (hstab z hz)]
   have hdiff : ∀ z ∈ axisSpace ρ e, ρ g z - z ∈ movedSpace (rhoE ρ e p) := by
     intro z hz

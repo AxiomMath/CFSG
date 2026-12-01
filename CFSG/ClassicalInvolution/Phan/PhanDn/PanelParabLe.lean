@@ -353,7 +353,7 @@ private theorem conj_tau_diagHom_exists
   funext i
   by_cases hi : i = Fin.last m
   · subst hi
-    simp only [LinearEquiv.mul_apply, tauAt_apply, ite_true, diagHom_apply,
+    simp only [mul_apply_eq_comp, tauAt_apply, ite_true, diagHom_apply,
       Function.update_self]
     rw [map_mul, E.isUnitary.invol]
     simp [u', u, Units.coe_map]

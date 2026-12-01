@@ -32,12 +32,12 @@ theorem le_or_le_centralizer (hDP : IsDirectProduct (lcalOf Q) (⊤ : Subgroup Q
     have h1 : ⁅y, x⁆ ∈ N := by
       rw [commutatorElement_def]
       have : x * y⁻¹ * x⁻¹ ∈ N := by
-        have := Subgroup.Normal.conj_mem inferInstance y⁻¹ (N.inv_mem hy) x
+        have := (inferInstance : N.Normal).conj_mem y⁻¹ (N.inv_mem hy) x
         simpa using this
       simpa [mul_assoc] using N.mul_mem hy this
     have h2 : ⁅y, x⁆ ∈ J := by
       rw [commutatorElement_def]
-      have : y * x * y⁻¹ ∈ J := Subgroup.Normal.conj_mem hJn x hx y
+      have : y * x * y⁻¹ ∈ J := hJn.conj_mem x hx y
       exact J.mul_mem this (J.inv_mem hx)
     have h3 : ⁅y, x⁆ ∈ N ⊓ J := Subgroup.mem_inf.mpr ⟨h1, h2⟩
     rw [hdis.eq_bot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h3
@@ -203,7 +203,7 @@ theorem deg_add_of_oStar (hK : oStar H = ⊤) (N : Subgroup H) [N.Normal] :
         refine ⟨n⁻¹ * h, hr, ?_⟩
         show (QuotientGroup.mk (n⁻¹ * h) : H ⧸ N) = QuotientGroup.mk h
         rw [QuotientGroup.eq]
-        have := Subgroup.Normal.conj_mem inferInstance n hn h⁻¹
+        have := (inferInstance : N.Normal).conj_mem n hn h⁻¹
         simpa [mul_assoc] using this
       exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
     have : Group.IsSolvable (CFSG.solvableRadical ↥C) := isSolvable_solvableRadical

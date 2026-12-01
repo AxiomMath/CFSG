@@ -230,7 +230,7 @@ theorem fl2_cross (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K) {p : ℕ}
   have hαH : ∀ x ∈ H₀, α x ∈ H₀ := by
     intro x hx
     refine hH₀.centralizer_le hαy₀ hαy₀2 (mem_centralizer_singleton_iff.mpr ?_)
-    rw [← map_mul, ← map_mul, hH₀.comm x hx y₀ hy₀H]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, hH₀.comm x hx y₀ hy₀H]
   have hCle : C ≤ normalizer (H₀ : Set K) := by
     intro c hc
     have hcY : c * y₀ * c⁻¹ ∈ Y := (mem_normalizer_iff.mp (hCN c hc) y₀).mp hy₀Y

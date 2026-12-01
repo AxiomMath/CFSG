@@ -35,8 +35,8 @@ theorem isClassicalMember_map_central {K C : Type} [Group K] [Finite K] [Group C
     set A := (Subgroup.centralizer ({z} : Set K)).map θ with hA'
     have hle : A ≤ B := by
       rintro _ ⟨x, hx, rfl⟩
-      rw [hB, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hx]
+      rw [hB, Subgroup.mem_centralizer_singleton_iff]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hx).map θ
     have hcomm : ⁅B, B⁆ ≤ A := by
       have h1 := commutator_le_map_centralizer θ hker z
       rwa [MonoidHom.range_eq_top.2 hθ, top_inf_eq] at h1

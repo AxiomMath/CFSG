@@ -13,13 +13,13 @@ open CFSG.ClassicalInvolution.RouteD.TWT8 (isCompl_pos_neg)
 open CFSG.ClassicalInvolution.RouteD.TWE.B4 (mem_negSpace_iff' mem_posSpace_iff'
   eq_self_of_perp_plane)
 
-set_option linter.unusedSectionVars false
 
 section Class
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
+omit [Finite K] [FiniteDimensional K V] in
 theorem exists_normalized {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hg2 : g * g = 1) {ε : K} (hε : ε = 1 ∨ ε = -1) :
     ∃ g' : V ≃ₗ[K] V, g' ∈ TauCeti.QuadraticMap.orthogonalGroup Q ∧ g' * g' = 1 ∧
@@ -34,7 +34,7 @@ theorem exists_normalized {g : V ≃ₗ[K] V} (hgO : g ∈ TauCeti.QuadraticMap.
       exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hgO x
     · refine LinearEquiv.ext fun x => ?_
       have := LinearEquiv.congr_fun hg2 x
-      simp only [LinearEquiv.mul_apply, hg'x, map_neg, neg_neg] at this ⊢
+      simp only [mul_apply_eq_comp, hg'x, map_neg, neg_neg] at this ⊢
       simpa using this
 
 theorem negSpace_eq_plane_td4a (h2 : (2 : K) ≠ 0) (hd : Module.finrank K V = 8)

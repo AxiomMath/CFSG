@@ -291,7 +291,7 @@ theorem sixteen_le_relIndex_of_mIdx {A Q : Subgroup G} (hA : IsPGroup 2 A) (h4 :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hA Q
   unfold mIdx at h4
-  rw [hn, padicValNat.prime_pow] at h4
+  rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h4
   rw [hn]
   calc 16 = 2 ^ 4 := by norm_num
     _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h4

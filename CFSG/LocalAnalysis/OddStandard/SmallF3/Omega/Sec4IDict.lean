@@ -19,8 +19,12 @@ theorem natCard_centralizer_singleton_mulEquiv {A B : Type} [Group A] [Group B] 
   have key : ∀ b : B, b ∈ Subgroup.centralizer ({Θ a} : Set B) ↔
       Θ.symm b ∈ Subgroup.centralizer ({a} : Set A) := by
     intro b
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-      ← Θ.injective.eq_iff, map_mul, map_mul, Θ.apply_symm_apply]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    constructor
+    · intro h
+      simpa using h.map Θ.symm
+    · intro h
+      simpa using h.map Θ
   exact Nat.card_congr
     { toFun := fun b => ⟨Θ.symm b, (key b).mp b.2⟩
       invFun := fun c => ⟨Θ c, (key (Θ c)).mpr (by rw [Θ.symm_apply_apply]; exact c.2)⟩

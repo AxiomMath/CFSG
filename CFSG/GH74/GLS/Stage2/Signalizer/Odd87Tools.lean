@@ -23,9 +23,10 @@ theorem exists_fixed_of_odd_coset {K : Type} [Group K] [Finite K] (N : Subgroup 
   have hmem : ∀ x : T, t * x.1 * t⁻¹ ∈ {y : K | ∃ n ∈ N, y = h * n} := by
     intro x
     obtain ⟨n, hn, hx⟩ := x.2
+    have hN : N.Normal := inferInstance
     refine ⟨h⁻¹ * (t * h * t⁻¹ * h⁻¹) * h * (t * n * t⁻¹), ?_, ?_⟩
-    · refine N.mul_mem (by simpa using Subgroup.Normal.conj_mem inferInstance _ hh h⁻¹) ?_
-      simpa using Subgroup.Normal.conj_mem inferInstance n hn t
+    · refine N.mul_mem (by simpa using hN.conj_mem' _ hh h) ?_
+      simpa using hN.conj_mem n hn t
     · rw [hx]; group
   let σ : Function.End T := fun x => ⟨t * x.1 * t⁻¹, hmem x⟩
   have hσ : σ ^ 2 ^ 1 = 1 := by
@@ -164,7 +165,7 @@ theorem le_of_le_sup_centralizer {p : ℕ} [hp : Fact p.Prime] (K : Subgroup A) 
   have hPn : (P : Subgroup ↥T).Normal := inferInstance
   have hPc : (P : Subgroup ↥T).Characteristic := Sylow.characteristic_of_normal P hPn
   set Q : Subgroup A := (P : Subgroup ↥T).map T.subtype with hQ
-  have hQp : IsPGroup p ↥Q := (P.isPGroup).map T.subtype
+  have hQp : IsPGroup p ↥Q := P.isPGroup.map T.subtype
   have hQn : Q.Normal := by
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨t, ht, rfl⟩ := hn

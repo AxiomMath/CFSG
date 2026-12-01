@@ -79,7 +79,8 @@ theorem quatBlock_blockSLE (hK : ringChar K ≠ 2) {l : K} (hl : ¬ IsSquare l) 
           Matrix (Fin ((2 + n) * 2)) (Fin ((2 + n) * 2)) K) (finProdFinEquiv (i, 0))
           (finProdFinEquiv (i, 0)) = quadRep l x 0 0 := by
     intro i x hx
-    rw [coe_blockSLE, blockRep_apply, coe_slBlkR, Matrix.SpecialLinearGroup.map_apply_coe, hx]
+    rw [coe_blockSLE, blockRep_apply, coe_slBlkR, Matrix.SpecialLinearGroup.map_apply_coe,
+      ← RingHom.mapMatrix_apply, hx]
   have e1 := congrFun (congrFun hc (finProdFinEquiv (Fin.castAdd n 0, 0)))
     (finProdFinEquiv (Fin.castAdd n 0, 0))
   have e2 := congrFun (congrFun hc (finProdFinEquiv (Fin.natAdd 2 ⟨0, hn⟩, 0)))

@@ -382,7 +382,7 @@ theorem s16h_H5_eigenvector_one_of_three_subgroup {K : Type} [Field K] [Finite K
     norm_num
   obtain ⟨P, hP⟩ := hpg.nonempty_fixed_point_of_prime_not_dvd_card (ℙ K (Fin 2 → K)) hnot
   let x : Fin 2 → K := P.rep
-  have hx : x ≠ 0 := P.rep_nonzero
+  have hx : x ≠ 0 := P.rep_ne_zero
   have hPx : Projectivization.mk K x hx = P := Projectivization.mk_rep P
   have hfix (d : Dlin) : ∃ c : K, ((d : GL (Fin 2) K)) • x = c • x := by
     have hsm : d • P = P := hP d

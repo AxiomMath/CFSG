@@ -40,12 +40,12 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
   have hN : r₀ + ∑ φ ∈ Rset, r φ = finrank K V := (finrank_eq_sum_isoP ρ).symm
   have heCyc₃ : eCyc ρ ![0, 0, 1] = 1 := by
     ext w
-    simp only [eCyc, LinearMap.add_apply, act_zero, act_add, hz₃, mul_one, Module.End.one_apply]
+    simp only [eCyc, LinearMap.add_apply, act_zero, act_add, hz₃, mul_one, one_apply_eq_self]
     rw [h2, zero_add]
   have hisoP0 : ∀ φ ∈ Rset, dot φ ![0, 0, 1] ≠ 0 → ∀ v, isoP ρ φ v = 0 := by
     intro φ _ hd v
     have h1 := eCyc_isoP ρ φ ![0, 0, 1] v
-    simp only [hd, ↓reduceIte, heCyc₃, Module.End.one_apply] at h1
+    simp only [hd, ↓reduceIte, heCyc₃, one_apply_eq_self] at h1
     exact h1
   have hr0' : ∀ φ ∈ Rset, dot φ ![0, 0, 1] ≠ 0 → r φ = 0 := by
     intro φ hφ hd
@@ -80,8 +80,8 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
     have h1 := eCyc_isoP ρ φ y w
     simp only [hy, ↓reduceIte] at h1
     have hyy : act ρ (y + y) (isoP ρ φ w) = isoP ρ φ w := by
-      rw [act_add, Module.End.mul_apply, hfix, hfix]
-    simp only [eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply, hfix, hyy] at h1
+      rw [act_add, mul_apply_eq_comp, hfix, hfix]
+    simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self, hfix, hyy] at h1
     rw [h2, zero_add] at h1
     exact h1
   have hGe0 : ∀ v, G (e0 ρ v) = e0 ρ (G v) := fun v => by
@@ -104,8 +104,8 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
       exact ⟨G w, (hGiso φ w).symm⟩
     · rintro _ ⟨w, rfl⟩
       have h1 := eCyc_isoP ρ φ y w
-      simp only [hy, ↓reduceIte, eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply,
-        act_add, Module.End.mul_apply] at h1
+      simp only [hy, ↓reduceIte, eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self,
+        act_add, mul_apply_eq_comp] at h1
       rw [← h1]
       abel
     · intro w _
@@ -237,7 +237,7 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
       · push Not at hbig
         have hcomm_le : commSpace G ≤ LinearMap.range (e0 ρ) := by
           rintro _ ⟨w, rfl⟩
-          rw [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, hdecomp w]
+          rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, hdecomp w]
           exact Submodule.sub_mem _ (hGW _ ⟨w, rfl⟩) ⟨w, rfl⟩
         have hle := Submodule.finrank_mono hcomm_le
         have hm1 : finrank K (commSpace G) ≠ 1 := by
@@ -259,7 +259,7 @@ theorem rank_two_cover' (hK : Nat.card K = 2) (ρ : Multiplicative Z3 →* Modul
             intro w hw hGw
             let f : LinearMap.range (e0 ρ) →ₗ[K] LinearMap.range (e0 ρ) :=
               ((G : V →ₗ[K] V) - 1).restrict fun x hx => by
-                rw [LinearMap.sub_apply, Module.End.one_apply]
+                rw [LinearMap.sub_apply, one_apply_eq_self]
                 exact Submodule.sub_mem _ (hGW x hx) hx
             have hsurj : Function.Surjective f := by
               rintro ⟨u, hu⟩

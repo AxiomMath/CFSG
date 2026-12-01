@@ -190,7 +190,7 @@ theorem exists_fixed_of_plane {V : Type*} [AddCommGroup V] [Module K V] [Nontriv
   rw [hsum, htop, add_zero] at key
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   have h1 := congrArg (fun f : Module.End K V => f v) key
-  simp only [LinearMap.zero_apply, LinearMap.smul_apply, Module.End.one_apply] at h1
+  simp only [LinearMap.zero_apply, LinearMap.smul_apply, one_apply_eq_self] at h1
   exact hv ((smul_eq_zero.1 h1.symm).resolve_left hpK)
 
 @[expose] def fixSub {n : ℕ} (x : GL (Fin n) K) : Submodule K (Fin n → K) where

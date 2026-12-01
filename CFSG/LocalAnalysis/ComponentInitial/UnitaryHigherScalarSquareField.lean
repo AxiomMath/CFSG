@@ -62,7 +62,7 @@ theorem smul_add_smul_inj [Nontrivial V] (hA : ∀ c : K, A ≠ c • 1) {a b a'
     linear_combination (norm := module) h
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   have h2 := congrArg (fun φ : Module.End K V => φ v) h1
-  simp only [LinearMap.smul_apply, Module.End.one_apply, LinearMap.zero_apply] at h2
+  simp only [LinearMap.smul_apply, one_apply_eq_self, LinearMap.zero_apply] at h2
   exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv)
 
 theorem isField_scalarSquareField [Nontrivial V] (hAA : A * A = d • 1)
@@ -72,7 +72,7 @@ theorem isField_scalarSquareField [Nontrivial V] (hAA : A * A = d • 1)
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h2 := congrArg (fun φ : Module.End K V => φ v) h1
     simp only [ZeroMemClass.coe_zero, OneMemClass.coe_one, LinearMap.zero_apply,
-      Module.End.one_apply] at h2
+      one_apply_eq_self] at h2
     exact hv h2.symm
   · obtain ⟨a, b, hab⟩ := (mem_scalarSquareField_iff hAA).mp x.2
     have hn : a ^ 2 - d * b ^ 2 ≠ 0 := by

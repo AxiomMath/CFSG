@@ -580,7 +580,7 @@ public theorem CFSG.proposition_2_4_e
       have hgw : g.toLinearMap w = ε ^ i • w := (Module.End.mem_eigenspace_iff).mp hwi
       have hgXw : g.toLinearMap (X w) = ε ^ t • X w := (Module.End.mem_eigenspace_iff).mp hXt
       calc
-        (g.toLinearMap * X) w = g.toLinearMap (X w) := by simp [Module.End.mul_apply]
+        (g.toLinearMap * X) w = g.toLinearMap (X w) := by simp
         _ = ε ^ t • X w := hgXw
         _ = ε ^ ((t - i) + i) • X w := by rw [sub_add_cancel]
         _ = (ε ^ (t - i) * ε ^ i) • X w := by
@@ -589,7 +589,7 @@ public theorem CFSG.proposition_2_4_e
         _ = ε ^ (t - i) • X (ε ^ i • w) := by rw [map_smul]
         _ = ε ^ (t - i) • X (g.toLinearMap w) := by rw [hgw]
         _ = (X * (ε ^ (t - i) • g.toLinearMap)) w := by
-          simp [Module.End.mul_apply]
+          simp
     · by_cases h_eq : A s = A ii
       · have h_bot : A ii = ⊥ := by
           exact submodule_eq_bot_of_eq_of_ne (A := A) (i := ii) (j := s) (h' := hA)
@@ -602,7 +602,7 @@ public theorem CFSG.proposition_2_4_e
         have hw0 : w = 0 := by
           rw [h_bot, Submodule.mem_bot] at hwii
           exact hwii
-        simp [hw0, Module.End.mul_apply]
+        simp [hw0]
       · have hXw : X w = 0 := hX2 s h_eq w hw
         have hgw : g.toLinearMap w = ε ^ (s : ℤ) • w := by
           exact (Module.End.mem_eigenspace_iff).mp (by simpa [A] using hw)
@@ -614,13 +614,13 @@ public theorem CFSG.proposition_2_4_e
           simpa using hXgw
         calc
           (g.toLinearMap * X) w = 0 := by
-            simp [Module.End.mul_apply, hXw]
+            simp [hXw]
           _ = ε ^ (t - i) • X (g w) := by
             rw [hXgw', smul_zero]
           _ = (X * (ε ^ (t - i) • g.toLinearMap)) w := by
-            simp [Module.End.mul_apply]
+            simp
   · intro x y hx hy
-    simp [Module.End.mul_apply, map_add, hx, hy]
+    simp [map_add, hx, hy]
 
 public theorem CFSG.proposition_2_4_f
     {F : Type*} [Field F]
@@ -663,7 +663,7 @@ public theorem CFSG.proposition_2_4_f
     have hcalc : g.toLinearMap (X v) = ε ^ ((i : ℤ) + m) • X v := by
       have htmp := congrArg (fun f : Module.End F V => f v) hXeq
       change (g.toLinearMap * X) v = (X * (ε ^ m • g.toLinearMap)) v at htmp
-      rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.smul_apply, hgv] at htmp
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.smul_apply, hgv] at htmp
       calc
         g.toLinearMap (X v) = X (ε ^ m • (ε ^ (i : ℤ) • v)) := by
           simpa [smul_smul] using htmp

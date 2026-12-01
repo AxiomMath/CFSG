@@ -207,7 +207,7 @@ private theorem block_preserve {K : Type} [Field K] [Finite K] [CharP K 2]
       simpa using congrArg (fun y : ↥(sesqUnitaryGroup B) =>
         (y : LinearMap.GeneralLinearGroup K V)) (hGτ f)
     rw [hH]
-    simpa only [Units.val_mul, Module.End.mul_apply] using
+    simpa only [Units.val_mul, mul_apply_eq_comp] using
       congrArg (fun (y : V →ₗ[K] V) => y v)
         (congrArg (fun y : LinearMap.GeneralLinearGroup K V => (y : V →ₗ[K] V)) h1)
   have hval1 : (1 : ZMod 3).val = 1 := ZMod.val_one 3
@@ -319,7 +319,7 @@ private theorem lam_cube_H3 {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [h1]
     ext j <;> simp [Prod.fst_sum, Prod.snd_sum]
   rw [hd, map_sum, map_sum]
-  simp only [Module.End.one_apply]
+  simp only [one_apply_eq_self]
   rw [show (∑ i, (H ^ 3) (F.Φ (Pi.single i (d i), 0))) =
       ∑ i, F.Φ (Pi.single i (d i), 0) from by
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -352,7 +352,7 @@ theorem centralizer_le_of_selfCent_spForm
     | zero => intro i u; simp
     | succ n ih =>
         intro i u
-        rw [pow_succ', Module.End.mul_apply, ih, hH_block, ← mul_assoc, ← pow_succ']
+        rw [pow_succ', mul_apply_eq_comp, ih, hH_block, ← mul_assoc, ← pow_succ']
   obtain ⟨hlamne, hlamcube, hH3⟩ := lam_cube_H3 F H hK hnd hHiso lam hH_block hH_pow hκ
   have hG3 : G ^ 3 = 1 := by
     apply Subtype.ext; apply Units.ext

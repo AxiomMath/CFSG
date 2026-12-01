@@ -51,7 +51,7 @@ theorem rk_eq_finrank_f2Vec {W : Type} [CommGroup W] [Finite W] (hV : ∀ w : W,
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   have h2 : Nat.card (F2Vec W hV) = Nat.card W := rfl
   unfold rk
-  rw [← h2, h1, padicValNat.prime_pow]
+  rw [← h2, h1, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_commSub_zpowers_eq_rank {W : Type} [CommGroup W] [Finite W] (hV : ∀ w : W, w ^ 2 = 1)
     {n : ℕ} (x : MulAut W) (A : Matrix (Fin n) (Fin n) (ZMod 2))
@@ -92,7 +92,7 @@ theorem rk_commSub_zpowers_eq_rank {W : Type} [CommGroup W] [Finite W] (hV : ∀
           rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
           rfl
   unfold rk
-  rw [hcard, padicValNat.prime_pow]
+  rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem w115_rk_le_four_mul_mParam
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAut W)}
@@ -103,7 +103,8 @@ theorem w115_rk_le_four_mul_mParam
     intro h
     obtain ⟨a, b, hab⟩ := hq.2.2
     have hsub : Subsingleton ↥L := by rw [h]; infer_instance
-    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := inferInstance
+    have : Subsingleton (↥L ⧸ Subgroup.center ↥L) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥L))
     exact hab (Subsingleton.elim (a * b) (b * a))
   have hfix : fixV L = ⊥ := w115_fixV_eq_bot_of_isIrrOn hirr hL1
   unfold E3.mParam

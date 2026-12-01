@@ -13,11 +13,12 @@ open scoped IsMulCommutative
 theorem eq_of_two_pow_mul_odd {k l A B : ℕ} (hA : Odd A) (hB : Odd B)
     (h : 2 ^ k * A = 2 ^ l * B) : k = l := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hA.pos.ne', padicValNat.mul (by positivity) hB.pos.ne',
-    padicValNat.prime_pow, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hA; omega),
-    padicValNat.eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hB; omega)] at h1
+  have h1 := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (by positivity) hA.pos.ne',
+    Nat.multiplicity_mul (by positivity) hB.pos.ne',
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hA; omega),
+    multiplicity_eq_zero_of_not_dvd (by have := Nat.odd_iff.mp hB; omega)] at h1
   simpa using h1
 
 theorem odd_two_pow_sub_one_of_pos {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) :=

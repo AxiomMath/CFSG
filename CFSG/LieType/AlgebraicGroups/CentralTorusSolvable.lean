@@ -35,11 +35,10 @@ theorem exists_mul_isUnipotentPoint_of_isSolvable (H : FiniteTypeCommHopfAlgCat.
   have : ConnectedSpace (PrimeSpectrum H) :=
     connectedSpace_iff_univ.mpr (IrreducibleSpace.isIrreducible_univ _).isConnected
   obtain ⟨T, p, j, hT, -, hker, hj, -⟩ := exists_torus_quotient_section_of_solvable H
-  let π := AlgHom.mapDomain (A := k) p
-  let σ := AlgHom.mapDomain (A := k) j
+  let π := BialgHom.mapDomain (A := k) p
+  let σ := BialgHom.mapDomain (A := k) j
   have hsec : π.comp σ = MonoidHom.id _ := by
-    rw [← AlgHom.mapDomain_comp, hj]
-    rfl
+    rw [← BialgHom.mapDomain_comp, hj, BialgHom.mapDomain_id]
   have hjs : Function.Surjective j := by
     intro t
     exact ⟨p t, congrArg (fun f : T →ₐc[k] T => f t) hj⟩
@@ -59,13 +58,14 @@ theorem exists_mul_isUnipotentPoint_of_isSolvable (H : FiniteTypeCommHopfAlgCat.
     have hiq : CommHopfAlgCat.quotientPointsHom H.obj
         (FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal H) (CommAlgCat.of k k) q =
         unipotentRadicalPointsHom H q := by
-      rw [unipotentRadicalPointsHom, FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap_def]
+      rw [unipotentRadicalPointsHom, BialgHom.mapDomain_apply,
+        FiniteTypeCommHopfAlgCat.unipotentRadicalCoordinateMap_def]
       exact CommHopfAlgCat.quotientPointsHom_apply _ _ _ q
     rw [← hq, hiq]
     exact (unipotentRadical_points_unipotent H q).mapDomain _
   let I' := HopfIdeal.kerOfSurjective j hjs
   have hI' : torusCommHopfAlgProperty k (FiniteTypeCommHopfAlgCat.quotient H I') := by
-    let e := CommHopfAlgCat.quotientKerOfSurjectiveIso (_root_.CommHopfAlgCat.ofHom j) hjs
+    let e := CommHopfAlgCat.Hom.quotientKerOfSurjectiveIso (_root_.CommHopfAlgCat.ofHom j) hjs
     exact (torusCommHopfAlgProperty k).prop_of_iso
       (ObjectProperty.isoMk (finiteTypeCommHopfAlgProperty k) e.symm) hT
   obtain ⟨J, hJI', hJ⟩ := HopfIdeal.exists_isMaximalTorus_le H hI'
@@ -75,8 +75,8 @@ theorem exists_mul_isUnipotentPoint_of_isSolvable (H : FiniteTypeCommHopfAlgCat.
     rw [CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
     intro x hx
     have hxj : j x = 0 := (HopfIdeal.mem_kerOfSurjective j hjs).mp (hJI' hx)
-    change (π (c * g * c⁻¹)).ofConv (j x) = 0
-    rw [hxj, map_zero]
+    change (BialgHom.mapDomain (A := k) j (π (c * g * c⁻¹))).ofConv x = 0
+    rw [BialgHom.mapDomain_apply_apply, hxj, map_zero]
   rw [← hc] at hsJ
   have hπv : π (s⁻¹ * (c * g * c⁻¹)) = 1 := by
     rw [map_mul, map_inv, show π s = π (c * g * c⁻¹) from
@@ -155,8 +155,8 @@ theorem eq_one_of_isUnipotentPoint {M : Type u} [CommRing M] [HopfAlgebra k M]
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, LinearMap.sub_apply, ha,
-        Module.End.one_apply, pow_succ, mul_smul, sub_smul, one_smul]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, LinearMap.sub_apply, ha,
+        one_apply_eq_self, pow_succ, mul_smul, sub_smul, one_smul]
   have h2 := h1 N
   rw [hN, LinearMap.zero_apply, eq_comm, smul_eq_zero] at h2
   rcases h2 with h | h
@@ -216,8 +216,8 @@ theorem exists_ne_zero_mem_forall_eq_smul_of_isSolvable (H : FiniteTypeCommHopfA
   rintro _ ⟨g, rfl⟩
   refine ⟨g.ofConv χ, ?_⟩
   have h2 : CommHopfAlgCat.quotientPointsHom H.obj J (CommAlgCat.of k k) g =
-      TauCeti.AlgHom.mapDomain (A := k) π g := by
-    rw [CommHopfAlgCat.quotientPointsHom_apply]
+      BialgHom.mapDomain (A := k) π g := by
+    rw [CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]
     rfl
   rw [h2, ← TauCeti.Comodule.basePointsRepresentation_corestrict (φ := π) (g := g), hxχ g]
 
@@ -243,15 +243,15 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
       Function.Injective (basePointsRepresentation (H := H) W g) := by
     intro g x y hxy
     have := congrArg (basePointsRepresentation (H := H) W g⁻¹) hxy
-    simpa only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] using this
+    simpa only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] using this
   have hcone : ClosedCone.IsCone k (ClosedCone.orbitCone k H w₀) := by
     rintro c _ ⟨g, d, rfl⟩
     exact ⟨g, c * d, by rw [smul_smul]⟩
   have hG : ∀ g : WithConv (H →ₐ[k] k), ∀ v ∈ ClosedCone.orbitCone k H w₀,
       basePointsRepresentation (H := H) W g v ∈ ClosedCone.orbitCone k H w₀ := by
     rintro g _ ⟨h, d, rfl⟩
-    exact ⟨g * h, d, by rw [map_smul, map_mul, Module.End.mul_apply]⟩
+    exact ⟨g * h, d, by rw [map_smul, map_mul, mul_apply_eq_comp]⟩
   obtain ⟨x, ⟨g, c, rfl⟩, hx0, hxT⟩ :=
     TorusConjugacy.exists_ne_zero_mem_forall_mem_span_of_isMaximalTorus H hI hclosed hcone
       (fun s _ => hG s) ⟨w₀, ⟨1, 1, by simp⟩, hw₀⟩
@@ -267,16 +267,16 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
       have h1 := ha.symm
       rw [map_smul, smul_comm a c] at h1
       exact smul_right_injective W hc h1
-    rw [map_smul, ← h2, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul,
+    rw [map_smul, ← h2, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
       (hcent t ht g).eq]
   choose χ hχ using hTw
   have hχmul : ∀ t (ht : t ∈ T), χ t ht * χ t⁻¹ (inv_mem ht) = 1 := by
     intro t ht
     have h1 : basePointsRepresentation (H := H) W (t * t⁻¹) w₀ =
         (χ t ht * χ t⁻¹ (inv_mem ht)) • w₀ := by
-      rw [map_mul, Module.End.mul_apply, hχ t⁻¹ (inv_mem ht), map_smul, hχ t ht, smul_smul,
+      rw [map_mul, mul_apply_eq_comp, hχ t⁻¹ (inv_mem ht), map_smul, hχ t ht, smul_smul,
         mul_comm]
-    rw [mul_inv_cancel, map_one, Module.End.one_apply] at h1
+    rw [mul_inv_cancel, map_one, one_apply_eq_self] at h1
     have h2 : (χ t ht * χ t⁻¹ (inv_mem ht) - 1) • w₀ = 0 := by
       rw [sub_smul, one_smul, ← h1, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hw₀)
@@ -347,8 +347,12 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
   have hdec : ∀ p ∈ P0, ∃ t ∈ T, ∃ v ∈ P0, HopfAlgebra.IsUnipotentPoint v ∧ p = t * v := by
     rintro _ ⟨q, rfl⟩
     obtain ⟨t', ht', v', hv', rfl⟩ := exists_mul_isUnipotentPoint_of_isSolvable _ hTQ q
+    have hmap : ψ v' = BialgHom.mapDomain (A := k)
+        (FiniteTypeCommHopfAlgCat.toBialgHom (FiniteTypeCommHopfAlgCat.mkQuotient H J)) v' := by
+      rw [CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]
+      rfl
     refine ⟨ψ t', quotientPointsHom_mem_of_mem_map H hJI ht', ψ v', ⟨v', rfl⟩, ?_, map_mul _ _ _⟩
-    rw [CommHopfAlgCat.quotientPointsHom_apply]
+    rw [hmap]
     exact hv'.mapDomain _
   obtain ⟨mm, pr, cc, -, -, hsum, hcomm, hscal⟩ := CartanComponent.exists_weight_projections H hI W
   obtain ⟨i₀, hi₀⟩ : ∃ i, pr i w₀ ≠ 0 := by
@@ -363,9 +367,9 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
     intro t ht
     have h1 : basePointsRepresentation (H := H) W t (pr i₀ w₀) = cc i₀ t • pr i₀ w₀ := by
       have := congrArg (fun f : Module.End k W => f w₀) (hscal t ht i₀)
-      simpa only [Module.End.mul_apply, LinearMap.smul_apply] using this
+      simpa only [mul_apply_eq_comp, LinearMap.smul_apply] using this
     have h2 : basePointsRepresentation (H := H) W t (pr i₀ w₀) = χ t ht • pr i₀ w₀ := by
-      rw [← Module.End.mul_apply, (hcommT t ht i₀).eq, Module.End.mul_apply, hχ t ht, map_smul]
+      rw [← mul_apply_eq_comp, (hcommT t ht i₀).eq, mul_apply_eq_comp, hχ t ht, map_smul]
     exact smul_left_injective k hi₀ (h1.symm.trans h2)
   obtain ⟨φ₀, hφ₀⟩ : ∃ φ : Module.Dual k W, φ (pr i₀ w₀) ≠ 0 := by
     by_contra h
@@ -385,7 +389,7 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
     intro t ht
     ext w
     have hpr : pr i₀ (basePointsRepresentation (H := H) W t⁻¹ w) = cc i₀ t⁻¹ • pr i₀ w := by
-      rw [← Module.End.mul_apply, ← (hcommT t⁻¹ (inv_mem ht) i₀).eq,
+      rw [← mul_apply_eq_comp, ← (hcommT t⁻¹ (inv_mem ht) i₀).eq,
         hscal t⁻¹ (inv_mem ht) i₀, LinearMap.smul_apply]
     rw [basePointsRepresentation_dual_apply, LinearMap.comp_apply, hpr, map_smul,
       hcc t⁻¹ (inv_mem ht), hχinv t ht, LinearMap.smul_apply, LinearMap.comp_apply]
@@ -394,7 +398,7 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
     intro s _ φ hφ
     rw [SetLike.mem_coe, hmemK] at hφ ⊢
     intro t ht
-    rw [← Module.End.mul_apply, ← map_mul, (hcent t ht s).eq, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, (hcent t ht s).eq, map_mul, mul_apply_eq_comp,
       hφ t ht, map_smul]
   have hφne : φ₀ ∘ₗ pr i₀ ≠ 0 := fun h => hφ₀ (by
     have := congrArg (fun f : Module.Dual k W => f w₀) h
@@ -426,7 +430,7 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
       rw [hu_def, ClosedCone.basePointsRepresentation_tmul, ← ha, hb,
         TensorProduct.smul_tmul_smul]
     have hab := eq_one_of_isUnipotentPoint hvu hu0 hvu'
-    rw [map_mul, Module.End.mul_apply, hvu', hab, one_smul, hTu t ht]
+    rw [map_mul, mul_apply_eq_comp, hvu', hab, one_smul, hTu t ht]
   have hfin : {y | ∃ g : WithConv (H →ₐ[k] k), basePointsRepresentation (H := H) W g w₀ ∈ k ∙ w₀ ∧
       y = basePointsRepresentation (H := H) (W ⊗[k] Module.Dual k W) g u}.Finite := by
     have : (P0.subgroupOf S).FiniteIndex := ⟨TorusConjugacy.relIndex_closureIdentityComponent_ne_zero H S⟩
@@ -436,7 +440,7 @@ theorem isSolvable_of_central_of_ringKrullDim_le (n : ℕ) :
     have hgS : g ∈ S := (TorusConjugacy.mem_lineStabilizer_iff hw₀ g).mpr hg
     refine ⟨QuotientGroup.mk ⟨g, hgS⟩, ?_⟩
     obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (P0.subgroupOf S) ⟨g, hgS⟩
-    simp only [hh, Subgroup.coe_mul, map_mul, Module.End.mul_apply,
+    simp only [hh, Subgroup.coe_mul, map_mul, mul_apply_eq_comp,
       hP0u _ (Subgroup.mem_subgroupOf.mp h.2)]
   have hfix := ClosedCone.basePointsRepresentation_eq_of_finite hw₀ hclosed hfin g₀
   apply hg₀

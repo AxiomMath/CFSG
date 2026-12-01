@@ -35,11 +35,11 @@ theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] {A : Subgroup X}
   have htop : ⁅(⊤ : Subgroup ↥A), (⊤ : Subgroup ↥A)⁆ = (⊤ : Subgroup ↥A) := by
     apply Subgroup.map_injective A.subtype_injective
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hA]
-  have hds : ∀ n : ℕ, derivedSeries ↥A n = ⊤ := by
+  have hds : ∀ n : ℕ, Subgroup.derivedSeries ↥A n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, htop]
   obtain ⟨n, hn⟩ := hs.solvable
   rw [hds n] at hn
   rw [Subgroup.eq_bot_iff_forall]
@@ -206,8 +206,9 @@ theorem outSolvable_center_of_alt5 {K : Subgroup G} (α : ↥K →* alternatingG
   · set A := CFSG.LieType.SteinbergBR.AltFiveGL3.autEquivPerm e with hA
     have h1 : A φ ∈ alternatingGroup (Fin 5) := by
       have hc : φ ∈ commutator (MulAut (↥K ⧸ CFSG.pCore 2 ↥K)) := by
-        rwa [derivedSeries_one] at hφ
-      have h2 := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp A.toMonoidHom) hc
+        have hφ' : φ ∈ Subgroup.derivedSeries (MulAut (↥K ⧸ CFSG.pCore 2 ↥K)) 1 := hφ
+        rwa [Subgroup.derivedSeries_one] at hφ'
+      have h2 := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp A.toMonoidHom) hc
       exact h2
     refine ⟨e.symm ⟨A φ, h1⟩, ?_⟩
     rw [← CFSG.LieType.SteinbergBR.AltFiveGL3.autEquivPerm_symm_eq_conj e h1,

@@ -65,13 +65,13 @@ theorem polarNondegOn_fixSub_orthEight (hQ : (polarBilin Q).Nondegenerate) {E : 
         apply Multiplicative.toAdd.injective
         apply Subtype.ext
         show ((g : V ≃ₗ[K] V)⁻¹) ((g : V ≃ₗ[K] V) (Multiplicative.toAdd x : ↥U)) = _
-        rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, inv_mul_cancel]
         rfl
       right_inv := fun x => by
         apply Multiplicative.toAdd.injective
         apply Subtype.ext
         show (g : V ≃ₗ[K] V) (((g : V ≃ₗ[K] V)⁻¹) (Multiplicative.toAdd x : ↥U)) = _
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       map_mul' := fun x y => by
         apply Multiplicative.toAdd.injective
@@ -226,7 +226,7 @@ theorem exists_fix_singular_orthEight (hQ : (polarBilin Q).Nondegenerate) {D : S
     have hw' : g⁻¹ w ∈ W := hDW _ (inv_mem hg) w hw
     have h1 := polar_map_of_mem (hDO hg) x (g⁻¹ w)
     have h2 : g (g⁻¹ w) = w := by
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     rw [h2] at h1
     rw [h1]

@@ -49,16 +49,17 @@ noncomputable def gensB : Gens NativeSporadic.B where
       MonoidHom.map_closure]
     refine Subgroup.closure_mono ?_
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-    refine ⟨i, ?_⟩
+    have hi : i.val < 11 := Nat.lt_of_lt_of_le i.isLt (le_of_eq generatorCount_eq)
+    refine ⟨⟨i.val, hi⟩, ?_⟩
     show tB i.val = φ (PresentedGroup.of i)
     rw [← presGen_eq_of i]
     exact (presHom_presGen pres tB bridgeFacts.rels i.isLt).symm
 
-theorem three_le_pRank_B [Finite NativeSporadic.B] (hc : 2 < Nat.card NativeSporadic.B) :
+theorem three_le_pRank_B (hc : 2 < Nat.card NativeSporadic.B) :
     3 ≤ Open.pRank 3 (⊤ : Subgroup NativeSporadic.B) :=
   three_le_pRank_of_gens gensB hc
 
-theorem tcGenDatum_B_three [Finite NativeSporadic.B] (hc : 2 < Nat.card NativeSporadic.B) :
+theorem tcGenDatum_B_three (hc : 2 < Nat.card NativeSporadic.B) :
     TCGenDatum NativeSporadic.B 3 :=
   tcGenDatum_of_gens gensB hc
 
@@ -70,8 +71,7 @@ theorem fusionGenerationOf_B_three (hc : 2 < Nat.card NativeSporadic.B) :
     FusionGenerationOf NativeSporadic.B 3 :=
   fusionGenerationOf_of_gens gensB hc
 
-theorem sporCaseThreePrimeData_B_three [Finite NativeSporadic.B]
-    (hc : 2 < Nat.card NativeSporadic.B) [Fact (Nat.Prime 3)] :
+theorem sporCaseThreePrimeData_B_three (hc : 2 < Nat.card NativeSporadic.B) :
     SporCaseThreePrimeData NativeSporadic.B 3 :=
   sporCaseThreePrimeData_of_gens gensB hc
 

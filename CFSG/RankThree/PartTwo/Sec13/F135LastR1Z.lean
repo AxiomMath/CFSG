@@ -73,7 +73,7 @@ theorem r1_frattini {X : Type*} [Group X] [Finite X] (O : Subgroup X) [O.Normal]
     calc (x * z * x⁻¹) * (x * z * x⁻¹) = x * (z * z) * x⁻¹ := by group
       _ = 1 := by rw [hz2]; group
   have hmemO : z⁻¹ * (x * z * x⁻¹) ∈ O := by
-    have h1 := Subgroup.Normal.conj_mem inferInstance _ (hzc x) z⁻¹
+    have h1 := Subgroup.Normal.conj_mem _ (hzc x) z⁻¹
     have e : z⁻¹ * (x * z * x⁻¹ * z⁻¹) * z⁻¹⁻¹ = z⁻¹ * (x * z * x⁻¹) := by group
     rwa [e] at h1
   have hyz : (z : X ⧸ O) = ((x * z * x⁻¹ : X) : X ⧸ O) := QuotientGroup.eq.mpr hmemO

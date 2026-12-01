@@ -90,7 +90,7 @@ theorem hsFacts_holds :
           rwa [hσn n] at this
         refine ⟨n.2, ?_⟩
         change (n : Y) ∈ Subgroup.centralizer ({y} : Set Y)
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         conv_lhs => rw [← hval]
         group
       · intro hx
@@ -137,7 +137,7 @@ theorem hsFacts_holds :
           · intro hg
             have h : (MulAut.conj n) g = g := hg
             rw [MulAut.conj_apply] at h
-            rw [Subgroup.mem_centralizer_singleton_iff]
+            rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
             conv_lhs => rw [← h]
             group
           · intro hg

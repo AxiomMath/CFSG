@@ -42,7 +42,7 @@ theorem commRank_eq {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
         have h2 : ρ (t ^ (-(k : ℤ) - 1)) v - v =
             -(ρ t - 1) (ρ (t ^ (-(k : ℤ) - 1)) v) + (ρ (t ^ (-(k : ℤ))) v - v) := by
           have : ρ (t ^ (-(k : ℤ))) v = ρ t (ρ (t ^ (-(k : ℤ) - 1)) v) := by
-            rw [← Module.End.mul_apply, ← map_mul]
+            rw [← mul_apply_eq_comp, ← map_mul]
             congr 2
             rw [← zpow_one_add]; congr 1; ring
           rw [this]; simp

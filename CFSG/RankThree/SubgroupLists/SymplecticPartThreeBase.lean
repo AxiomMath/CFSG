@@ -86,7 +86,7 @@ theorem mul_self_eq_zero_of_isNilpotent_of_commute (h2 : (2 : K) ≠ 0) {u : GL 
     rw [hchar] at hcay
     simp only [map_pow, Polynomial.aeval_X] at hcay
     have := congrArg (fun f : Module.End K E => ((f ⟨v, hv⟩ : E) : V₄ → K)) hcay
-    simp only [pow_two, Module.End.mul_apply, LinearMap.zero_apply, ZeroMemClass.coe_zero] at this
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.zero_apply, ZeroMemClass.coe_zero] at this
     rw [hφ] at this
     simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
   apply Matrix.toLin'.injective

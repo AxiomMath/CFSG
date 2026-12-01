@@ -23,7 +23,7 @@ theorem eq_one_of_central_pElement {K : Type*} [Group K] [Finite K]
   have := hab T
   let f : K →* (T : Subgroup K) := MonoidHom.transfer (MonoidHom.id (T : Subgroup K))
   have hf : ∀ x, f x = 1 := fun x => by
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rw [Group.isPerfect_def.1 hperf] at h1
     exact MonoidHom.mem_ker.1 (h1 (Subgroup.mem_top x))
   have key : ∀ (k : ℕ) (g₀ : K), g₀⁻¹ * z ^ k * g₀ ∈ (T : Subgroup K) →

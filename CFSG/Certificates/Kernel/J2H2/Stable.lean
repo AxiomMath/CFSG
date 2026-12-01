@@ -24,11 +24,11 @@ theorem conj_cob {ρ : G →* Module.End (ZMod 2) V} {c : G → G → V} (hc : I
   rw [e3] at h1
   have hs : ∀ y, ρ s (ρ g⁻¹ y) = ρ g⁻¹ (ρ (g * s * g⁻¹) y) := by
     intro y
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
     congr 2
     group
   have hc' : c s t = ρ g⁻¹ (ρ g (c s t)) := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   simp only [cob]
   rw [hs, hc']
   simp only [← map_sub, ← map_add]

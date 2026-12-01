@@ -95,9 +95,9 @@ theorem sq_add_self_add_one_eq_zero {z : Module.End (ZMod 2) V} (hz3 : z ^ 3 = 1
   ext v
   apply hfix
   have h3 : z (z (z v)) = v := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← pow_two, ← pow_succ, hz3,
-      Module.End.one_apply]
-  simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply, map_add,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_two, ← pow_succ, hz3,
+      one_apply_eq_self]
+  simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, map_add,
     h3]
   abel
 
@@ -146,7 +146,7 @@ theorem omegaModule_smul_eq (a b : ZMod 2) (v : V) :
       (algebraMap (ZMod 2) OmegaField a + algebraMap (ZMod 2) OmegaField b * omega) • v) =
       a • v + b • (z : V →ₗ[ZMod 2] V) v := by
   rw [omegaModule_smul, map_add, map_mul, omegaHom_algebraMap, omegaHom_algebraMap,
-    omegaHom_omega, LinearMap.add_apply, Module.End.mul_apply, Module.algebraMap_end_apply,
+    omegaHom_omega, LinearMap.add_apply, mul_apply_eq_comp, Module.algebraMap_end_apply,
     Module.algebraMap_end_apply]
 
 theorem omegaModule_omega_smul (v : V) :

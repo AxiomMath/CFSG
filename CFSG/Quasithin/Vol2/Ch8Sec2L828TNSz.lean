@@ -150,7 +150,7 @@ theorem szEnd_dihedral (hE3 : E3_828) {X : Type} [Group X] [Finite X] {n : ℕ} 
     have hconj : i⁻¹ * p * i ∈ P₀ := by
       have hpI : p ∈ I₀ := hPI hp
       have hmemsub : (⟨p, hpI⟩ : ↥I₀) ∈ P₀.subgroupOf I₀ := Subgroup.mem_subgroupOf.mpr hp
-      have h1 := Subgroup.Normal.conj_mem (inferInstance : (P₀.subgroupOf I₀).Normal)
+      have h1 := Subgroup.Normal.conj_mem (H := P₀.subgroupOf I₀)
         ⟨p, hpI⟩ hmemsub ⟨i⁻¹, I₀.inv_mem hi⟩
       have h2 := Subgroup.mem_subgroupOf.mp h1
       simpa [mul_assoc] using h2

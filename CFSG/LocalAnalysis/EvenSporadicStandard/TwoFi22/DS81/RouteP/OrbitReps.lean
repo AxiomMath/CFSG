@@ -28,7 +28,7 @@ private theorem edist_map_le {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 private theorem edist_iso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H)
     (a b : V) : H.edist (f a) (f b) = G.edist a b := by
   refine le_antisymm (edist_map_le f.toHom a b) ?_
-  simpa using edist_map_le f.symm.toHom (f a) (f b)
+  simp
 
 private theorem dist_iso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H)
     (a b : V) : H.dist (f a) (f b) = G.dist a b := by

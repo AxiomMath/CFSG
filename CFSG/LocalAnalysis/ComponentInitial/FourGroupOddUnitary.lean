@@ -37,8 +37,8 @@ variable {E : Type*} [Field E] {σ : E →+* E} {V : Type*} [AddCommGroup V] [Mo
     rw [hc] at h1
     ext v
     have := congrArg (fun f : Module.End E V => ((c⁻¹ : Eˣ) : E) • f v) h1
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.id_apply,
-      Module.End.one_apply, smul_smul, Units.inv_mul, one_smul] at this
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, LinearMap.id_apply,
+      one_apply_eq_self, smul_smul, Units.inv_mul, one_smul] at this
     simpa using this
 
 theorem mem_unitaryScalars {g : sesqSpecialUnitaryGroup h} :
@@ -55,8 +55,8 @@ instance unitaryScalars_normal : (unitaryScalars h).Normal := ⟨by
   simp only [Subgroup.coe_mul, Units.val_mul, hc]
   ext v
   have := congrFun (congrArg DFunLike.coe h1) v
-  simp only [Module.End.mul_apply, Module.End.one_apply, Subgroup.coe_inv] at this
-  simp [Module.End.mul_apply, this]⟩
+  simp only [mul_apply_eq_comp, one_apply_eq_self, Subgroup.coe_inv] at this
+  simp [this]⟩
 
 abbrev unitaryProj : Type _ :=
   sesqSpecialUnitaryGroup h ⧸ unitaryScalars h
@@ -218,21 +218,21 @@ variable {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
 
 theorem isCompl_eigen (h2 : (2 : E) ≠ 0) {J : Module.End E V} (hJ : J * J = 1) :
     IsCompl (LinearMap.ker (J - 1)) (LinearMap.ker (J + 1)) := by
-  have hJv : ∀ v, J (J v) = v := fun v => by rw [← Module.End.mul_apply, hJ, Module.End.one_apply]
+  have hJv : ∀ v, J (J v) = v := fun v => by rw [← mul_apply_eq_comp, hJ, one_apply_eq_self]
   refine IsCompl.of_eq ?_ ?_
   · refine (Submodule.eq_bot_iff _).2 fun v hv => ?_
     obtain ⟨h₁, h₂⟩ := Submodule.mem_inf.1 hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h₁
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, h₁] at h₂
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h₁
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, h₁] at h₂
     have : (2 : E) • v = 0 := by rw [two_smul]; exact h₂
     exact (smul_eq_zero.1 this).resolve_left h2
   · refine eq_top_iff.2 fun v _ => Submodule.mem_sup.2
       ⟨(2 : E)⁻¹ • (v + J v), ?_, (2 : E)⁻¹ • (v - J v), ?_, ?_⟩
     · rw [LinearMap.mem_ker]
-      simp only [LinearMap.sub_apply, map_smul, map_add, hJv, Module.End.one_apply]
+      simp only [LinearMap.sub_apply, map_smul, map_add, hJv, one_apply_eq_self]
       module
     · rw [LinearMap.mem_ker]
-      simp only [LinearMap.add_apply, map_smul, map_sub, hJv, Module.End.one_apply]
+      simp only [LinearMap.add_apply, map_smul, map_sub, hJv, one_apply_eq_self]
       module
     · rw [← smul_add, show v + J v + (v - J v) = (2 : E) • v by module, smul_smul,
         inv_mul_cancel₀ h2, one_smul]
@@ -294,11 +294,11 @@ theorem pair_supported {m : ℕ} (k : Fin m) :
         β ∈ ({Sum.inl k, Sum.inr k} : Finset (Fin m ⊕ Fin m))) := by
   rintro (i | i) (j | j) hne
   · simp at hne
-  · rw [fromBlocks_apply₁₂, one_apply] at hne
+  · rw [fromBlocks_apply₁₂, Matrix.one_apply] at hne
     split_ifs at hne with hij
     · subst hij; simp
     · exact absurd rfl hne
-  · rw [fromBlocks_apply₂₁, one_apply] at hne
+  · rw [fromBlocks_apply₂₁, Matrix.one_apply] at hne
     split_ifs at hne with hij
     · subst hij; simp
     · exact absurd rfl hne
@@ -325,12 +325,12 @@ theorem map_pairSwap (σ : E →+* E) : ∀ i j, σ ((pairSwap : Matrix _ _ E) i
 theorem pairSign_gram :
     (pairSign : Matrix _ _ E)ᵀ * fromBlocks 0 1 1 0 * pairSign = fromBlocks 0 1 1 0 := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [pairSign, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply]
+    simp [pairSign, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply]
 
 theorem pairSwap_gram :
     (pairSwap : Matrix _ _ E)ᵀ * fromBlocks 0 1 1 0 * pairSwap = fromBlocks 0 1 1 0 := by
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [pairSwap, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply]
+    simp [pairSwap, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply]
 
 theorem pairSign_diagonal (a : E) :
     (pairSign : Matrix _ _ E) * diagonal (Sum.elim (fun _ => a) (fun _ => -a)) =
@@ -400,7 +400,7 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
   have hAx : ∀ x y, h ((A : V →ₗ[E] V) x) ((A : V →ₗ[E] V) y) = h x y := hA
   have hAA : ∀ x, (A : V →ₗ[E] V) ((A : V →ₗ[E] V) x) = (c : E) • x := fun x => by
     have := congrFun (congrArg DFunLike.coe hAc) x
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   obtain ⟨x₀, hx₀⟩ := exists_ne (0 : V)
   obtain ⟨y₀, hy₀⟩ : ∃ y, h x₀ y ≠ 0 := by
     by_contra hall
@@ -434,7 +434,7 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
   have hJv : ∀ v, J v = a⁻¹ • (A : V →ₗ[E] V) v := fun v => rfl
   have hJJ : J * J = 1 := by
     ext v
-    rw [Module.End.mul_apply, hJv, hJv, map_smul, hAA, smul_smul, smul_smul, Module.End.one_apply,
+    rw [mul_apply_eq_comp, hJv, hJv, map_smul, hAA, smul_smul, smul_smul, one_apply_eq_self,
       ha, show a⁻¹ * a⁻¹ * (a * a) = 1 by field_simp, one_smul]
   have hJform : ∀ x y, h (J x) (J y) = (hE.bar a * a)⁻¹ * h x y := fun x y => by
     rw [hJv, hJv]
@@ -450,10 +450,10 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
   set Vm := LinearMap.ker (J + 1) with hVm
   have hc : IsCompl Vp Vm := isCompl_eigen h2 hJJ
   have hJp : ∀ v ∈ Vp, J v = v := fun v hv => by
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   have hJm : ∀ v ∈ Vm, J v = -v := fun v hv => by
-    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+    rw [hVm, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
       add_eq_zero_iff_eq_neg] at hv
     exact hv
   have hAJ : ∀ v, (A : V →ₗ[E] V) v = a • J v := fun v => by
@@ -486,16 +486,16 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
     set b := sumBasis hc ep em with hb
     have hG : ∀ α β, h (b α) (b β) = (1 : Matrix _ _ E) α β := by
       rintro (i | i) (j | j)
-      · rw [sumBasis_inl, sumBasis_inl, one_apply]
+      · rw [sumBasis_inl, sumBasis_inl, Matrix.one_apply]
         have := hep i j
         rw [LinearMap.domRestrict₁₂_apply] at this
         rw [this]
         simp
-      · rw [sumBasis_inl, sumBasis_inr, horth _ (ep i).2 _ (em j).2, one_apply]
+      · rw [sumBasis_inl, sumBasis_inr, horth _ (ep i).2 _ (em j).2, Matrix.one_apply]
         simp
-      · rw [sumBasis_inr, sumBasis_inl, horth' _ (em i).2 _ (ep j).2, one_apply]
+      · rw [sumBasis_inr, sumBasis_inl, horth' _ (em i).2 _ (ep j).2, Matrix.one_apply]
         simp
-      · rw [sumBasis_inr, sumBasis_inr, one_apply]
+      · rw [sumBasis_inr, sumBasis_inr, Matrix.one_apply]
         have := hem i j
         rw [LinearMap.domRestrict₁₂_apply] at this
         rw [this]
@@ -513,7 +513,7 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
     have h12 : i₁ ≠ i₂ := fun h => by simpa [Fin.ext_iff] using e.injective h
     have h1diag : ∀ S : Finset (Fin (Module.finrank E Vp) ⊕ Fin (Module.finrank E Vm)), ∀ i j,
         (1 : Matrix _ _ E) i j ≠ 0 → (i ∈ S ↔ j ∈ S) := fun S i j hij => by
-      rw [one_apply] at hij
+      rw [Matrix.one_apply] at hij
       split_ifs at hij with hh'
       · rw [hh']
       · exact absurd rfl hij
@@ -595,7 +595,7 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
       rw [← hφ, ← LinearMap.linearEquivOfInjective_apply hφinj
         (by rw [hm', Module.finrank_fin_fun, hmm'])]
       change φe (φe.symm (Pi.basisFun E (Fin m) j)) i = _
-      rw [LinearEquiv.apply_symm_apply, Pi.basisFun_apply, one_apply, Pi.single_apply]
+      rw [LinearEquiv.apply_symm_apply, Pi.basisFun_apply, Matrix.one_apply, Pi.single_apply]
     set b := sumBasis hc u w with hb
     have hG : ∀ α β, h (b α) (b β) =
         (fromBlocks 0 1 1 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) E) α β := by
@@ -603,7 +603,7 @@ theorem odd_unitary_scalar_square_centralizer_projective_four_group {p f : ℕ} 
       · rw [sumBasis_inl, sumBasis_inl, fromBlocks_apply₁₁, Matrix.zero_apply,
           hisop _ (u i).2 _ (u j).2]
       · rw [sumBasis_inl, sumBasis_inr, fromBlocks_apply₁₂, hw]
-      · rw [sumBasis_inr, sumBasis_inl, fromBlocks_apply₂₁, ← hh.eq, hw, one_apply, one_apply]
+      · rw [sumBasis_inr, sumBasis_inl, fromBlocks_apply₂₁, ← hh.eq, hw, Matrix.one_apply, Matrix.one_apply]
         by_cases hij : i = j
         · subst hij
           simp

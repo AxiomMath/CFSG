@@ -98,6 +98,9 @@ theorem card_centralizer_singleton_eq_of_isConj {G : Type*} [Group G] {a b : G} 
       calc c * (x * a) * c⁻¹ = c * x * c⁻¹ * (c * a * c⁻¹) := by group
         _ = c * a * c⁻¹ * (c * x * c⁻¹) := hx
         _ = c * (a * x) * c⁻¹ := by group
-    simpa using this
+    have h3 : x * a = c⁻¹ * (c * (x * a) * c⁻¹) * c := by group
+    have h4 : a * x = c⁻¹ * (c * (a * x) * c⁻¹) * c := by group
+    show x * a = a * x
+    rw [h3, h4, this]
 
 end CFSG.Quasithin

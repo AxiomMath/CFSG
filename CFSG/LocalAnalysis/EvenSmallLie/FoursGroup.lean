@@ -141,8 +141,8 @@ theorem exists_four_map {H : Type*} [Group H] (φ : G →* H) (hφ : Function.In
   obtain ⟨V, hVN, hV4, hVc, hVconj⟩ := h
   refine ⟨V.map φ, (map_mono hVN).trans hNM, by rw [card_map_of_injective hφ, hV4], ?_, ?_⟩
   · rintro _ ⟨v, hv, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hVc hv)]
+    exact mem_centralizer_singleton_iff.mpr
+      ((mem_centralizer_singleton_iff.mp (hVc hv)).map φ)
   · rintro _ ⟨v, hv, rfl⟩ hv1
     rw [← map_mul]
     exact φ.map_isConj (hVconj v hv fun h1 => hv1 (by rw [h1, map_one]))

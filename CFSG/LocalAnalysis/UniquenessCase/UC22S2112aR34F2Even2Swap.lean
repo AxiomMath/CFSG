@@ -284,7 +284,7 @@ private theorem uc22s2112r34_fixed_conj_eq {X : Type} [Group X] (y : X) :
     signalizerFixedSubgroup (MulAut.conj y) = centralizer ({y} : Set X) := by
   ext k
   change y * k * y⁻¹ = k ↔ _
-  rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul, eq_comm]
 
 section Swap
 

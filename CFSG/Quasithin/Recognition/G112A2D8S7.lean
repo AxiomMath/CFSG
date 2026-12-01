@@ -193,7 +193,7 @@ theorem fix_of_order_five {I : Submodule (ZMod 2) V} (hI : finrank (ZMod 2) I = 
     obtain ⟨hwa, hwb⟩ := Submodule.mem_inf.mp hw
     simp only [Ka, Kb, F, LinearMap.mem_ker, LinearMap.domRestrict_apply, sub_apply_eq,
       sub_eq_zero] at hwa hwb ⊢
-    rw [hg, LinearEquiv.mul_apply, hwb, hwa]
+    rw [hg, mul_apply_eq_comp, hwb, hwa]
   have hFr : 2 ≤ finrank (ZMod 2) F := hC.trans (Submodule.finrank_mono hCF)
   have hFle : finrank (ZMod 2) F ≤ 4 := hI ▸ Submodule.finrank_le _
   let : Fintype ↥I := Fintype.ofFinite _
@@ -206,7 +206,7 @@ theorem fix_of_order_five {I : Submodule (ZMod 2) V} (hI : finrank (ZMod 2) I = 
       intro w
       rw [pow_succ, pow_succ]
       show (((f ^ n) (f w)) : V) = (g ^ n * g) w
-      rw [ih, LinearEquiv.mul_apply]
+      rw [ih, mul_apply_eq_comp]
   have hf : f ^ 5 ^ 1 = 1 := by
     funext w
     apply Subtype.ext
@@ -315,10 +315,10 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
   have hAI : ∀ g : ↥Γ, g ∈ Aγ → ∀ v ∈ I, (g : V ≃ₗ[ZMod 2] V) v ∈ I :=
     fun g hg v hv => hEI _ ⟨g, hAE hg, rfl⟩ v hv
   have hinv : ∀ g : V ≃ₗ[ZMod 2] V, ∀ v, g⁻¹ (g v) = v := fun g v => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hinv' : ∀ g : V ≃ₗ[ZMod 2] V, ∀ v, g (g⁻¹ v) = v := fun g v => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   set xx : ↥Γ := ⟨x, hxΓ⟩ with hxx
   set tt : ↥Γ := ⟨t, htΓ⟩ with htt
@@ -364,7 +364,7 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
         have hgJ : ∀ v ∈ I, (g : V ≃ₗ[ZMod 2] V) (x v) = x v := fun v hv => by
           have h1 := hall _ (hconj g hg) v hv
           have h2 : (g : V ≃ₗ[ZMod 2] V) (x v) = x ((x⁻¹ * (g : V ≃ₗ[ZMod 2] V) * x) v) := by
-            rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv']
+            rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv']
           rw [h2]
           exact congrArg x h1
         apply Subtype.ext
@@ -380,8 +380,8 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
     have htI : ∀ v ∈ I, t v ∈ I := hAI tt htA
     have ht'I : ∀ v ∈ I, t' v ∈ I := ht' ▸ hAI _ ht'A
     have htx : ∀ v, t (x v) = x (t' v) := fun v => by
-      rw [ht', Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply]
+      rw [ht', Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       show t (x v) = x (x⁻¹ (t (x v)))
       rw [hinv']
     have hJmap : J.map (t.toLinearMap - LinearMap.id) =
@@ -467,7 +467,7 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
       exact h
     have hbapp : ∀ v, b v = c (t (c⁻¹ v)) := fun v => by
       rw [hb, hbb, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hc,
-        LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        mul_apply_eq_comp, mul_apply_eq_comp]
     have hbmap : I.map (b.toLinearMap - LinearMap.id) =
         (I.map (t.toLinearMap - LinearMap.id)).map (c : V →ₗ[ZMod 2] V) := by
       ext w
@@ -505,7 +505,7 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
       have h1 := hAI _ haA v hv
       refine ⟨_, h1, ?_⟩
       show x ((x⁻¹ * t) v) = t v
-      rw [LinearEquiv.mul_apply, hinv']
+      rw [mul_apply_eq_comp, hinv']
     have hinj : Function.Injective ((t.toLinearMap - LinearMap.id).domRestrict I) := by
       intro u w huw
       have h1 : t ((u : V) - w) = (u : V) - w := by

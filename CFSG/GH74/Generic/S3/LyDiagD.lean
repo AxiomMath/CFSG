@@ -62,7 +62,7 @@ theorem not_mem_commutator_of_swapped {Y H : Type*} [Group Y] [Group H] (π : Y 
       rw [hσ]
       rfl
   intro hmem
-  have hker : g₀ ∈ f.ker := Abelianization.commutator_subset_ker f hmem
+  have hker : g₀ ∈ f.ker := Group.Abelianization.commutator_le_ker f hmem
   rw [MonoidHom.mem_ker] at hker
   have h1 : σ g₀ = 0 := by
     have := congrArg Multiplicative.toAdd hker

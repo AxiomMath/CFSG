@@ -413,7 +413,7 @@ theorem natural_split (ctx : FamilyCtx H T n F r Lc)
       obtain ⟨a, ha, -, hfix⟩ := hact e he
       refine ⟨a, ha, fun w hw => ?_⟩
       have h1 := hfix w hw
-      rw [LinearEquiv.mul_apply] at h1
+      rw [mul_apply_eq_comp] at h1
       calc e w = a (a⁻¹ (e w)) := (gl_apply_inv_apply _ _).symm
         _ = a w := by rw [h1])
   refine ⟨D, hDE, hAD, hED, hDw, fun d hd' l hl => ?_⟩

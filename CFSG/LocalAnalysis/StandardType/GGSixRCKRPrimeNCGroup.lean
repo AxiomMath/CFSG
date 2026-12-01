@@ -33,7 +33,7 @@ theorem rck_eq_one_of_perfect_of_central {P : Type*} [Group P] [Group.IsPerfect 
     exact (mul_left_cancel (a := f 1) (by rw [mul_one]; exact h)).symm
   let F : P →* P := { toFun := f, map_one' := h1, map_mul' := hmul }
   let F' : P →* center P := F.codRestrict (center P) hc
-  have hker : commutator P ≤ F'.ker := Abelianization.commutator_subset_ker F'
+  have hker : commutator P ≤ F'.ker := Group.Abelianization.commutator_le_ker F'
   have htop : F'.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := P)]
     exact hker

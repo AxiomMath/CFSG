@@ -435,7 +435,7 @@ theorem oddQuotMk_centralizes_of_commutator_mem {b : G} {L : Subgroup G}
               simp only [commutatorElement_def]
               group
           _ = ⁅t', (q : OddQuot b)⁆ * ⁅t', (r : OddQuot b)⁆ := by rw [hr']; group }
-  have hker : commutator ↥Q ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro q hqQ
   have hmem : (⟨q, hqQ⟩ : ↥Q) ∈ φ.ker := hker (by rw [hq.1]; exact Subgroup.mem_top _)
   have h1 : ⁅t', q⁆ = 1 := congrArg (fun x => ((x : ↥(Subgroup.center ↥Q)) : ↥Q).1)
@@ -523,14 +523,14 @@ theorem le_perfectResidualOf_of_perfect {H P : Subgroup G} (hPH : P ≤ H) (hP :
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPH).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hPH).symm.surjective
   have hcomm : ⁅P.subgroupOf H, P.subgroupOf H⁆ = P.subgroupOf H := Subgroup.commutator_eq_self
-  have hder : ∀ n : ℕ, P.subgroupOf H ≤ derivedSeries ↥H n := by
+  have hder : ∀ n : ℕ, P.subgroupOf H ≤ Subgroup.derivedSeries ↥H n := by
     intro n
     induction n with
-    | zero => simp
+    | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P.subgroupOf H = ⁅P.subgroupOf H, P.subgroupOf H⁆ := hcomm.symm
-        _ ≤ ⁅derivedSeries ↥H n, derivedSeries ↥H n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥H n, Subgroup.derivedSeries ↥H n⁆ := Subgroup.commutator_mono ih ih
   intro x hx
   refine ⟨⟨x, hPH hx⟩, ?_, rfl⟩
   have : (⟨x, hPH hx⟩ : ↥H) ∈ P.subgroupOf H := hx

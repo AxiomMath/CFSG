@@ -327,7 +327,7 @@ theorem sum_natDegree_nontrivial_le (hx : OddOrderIsometry Q p x) :
   have hle := natDegree_le_of_dvd hprod hne
   rw [natDegree_prod_of_monic _ _ hmon, Finset.sum_insert hnot] at hle
   have hdeg : (X ^ p - 1 : K[X]).natDegree = p := by
-    simpa using natDegree_X_pow_sub_C (n := p) (r := (1 : K))
+    simpa using natDegree_X_pow_sub_C (n := p) (a := (1 : K))
   have hX : (X - 1 : K[X]).natDegree = 1 := by simpa using natDegree_X_sub_C (1 : K)
   rw [hdeg, hX] at hle
   omega
@@ -503,7 +503,7 @@ theorem two_le_finrank_of_fixedPointFree {S : Submodule K V} {T : V ≃ₗ[K] V}
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hcv, smul_smul, pow_succ]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hcv, smul_smul, pow_succ]
   have hcp : c ^ p = 1 := by
     have h1 := hpow p
     rw [hTp] at h1

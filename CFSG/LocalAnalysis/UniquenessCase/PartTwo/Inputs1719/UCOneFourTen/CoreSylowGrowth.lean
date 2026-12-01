@@ -29,7 +29,8 @@ theorem one_le_padicValNat_five_two_pow {n : ℕ} (hn : Odd n) :
   have hdvd : 5 ^ 1 ∣ 2 ^ (2 * n) + 1 := by
     rw [pow_one]
     omega
-  exact (padicValNat_dvd_iff_le (by positivity)).mp hdvd
+  rw [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le (by positivity)).mp hdvd
 
 namespace CoreSetup
 
@@ -50,9 +51,9 @@ theorem lt_padicValNat_card_normalizer (h : CoreSetup X K L T Y n) {r : ℕ} (hr
   have hR : CFSG.ABGLocalTools.IsSylowOf r R K := ⟨Q, rfl⟩
   have hRLR : RL ≤ R := fun x hx => ⟨⟨x, hRLK hx⟩, hQ hx, rfl⟩
   have hcardRL : Nat.card RL = r ^ padicValNat r (Nat.card L) := by
-    rw [hRL.card_eq, Nat.factorization_def _ hr]
+    rw [hRL.card_eq, Nat.factorization_def _ hr, Nat.padicValNat_def]
   have hcardR : Nat.card R = r ^ padicValNat r (Nat.card K) := by
-    rw [hR.card_eq, Nat.factorization_def _ hr]
+    rw [hR.card_eq, Nat.factorization_def _ hr, Nat.padicValNat_def]
   have hlt : RL < R := by
     refine lt_of_le_of_ne hRLR fun heq => ?_
     have h1 := hcardRL
@@ -64,8 +65,9 @@ theorem lt_padicValNat_card_normalizer (h : CoreSetup X K L T Y n) {r : ℕ} (hr
   have hRL1 : RL ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card RL = 1 := by rw [hbot]; exact Subgroup.card_bot
-    have hv : 1 ≤ padicValNat r (Nat.card L) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (by rwa [pow_one])
+    have hv : 1 ≤ padicValNat r (Nat.card L) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le (p := r) Nat.card_pos.ne').mp (by rwa [pow_one])
     have h2 : r ^ 1 ≤ r ^ padicValNat r (Nat.card L) := Nat.pow_le_pow_right hr.pos hv
     rw [← hcardRL, h1, pow_one] at h2
     exact absurd h2 (by have := hr.two_le; omega)
@@ -94,12 +96,13 @@ theorem lt_padicValNat_card_normalizer (h : CoreSetup X K L T Y n) {r : ℕ} (hr
   have hSM : S ≤ M := le_inf (inf_le_left.trans hR.le) (hSA.trans hNA)
   by_contra hcon
   have hcon' := not_lt.mp hcon
-  have hle : padicValNat r (Nat.card L) ≤ padicValNat r (Nat.card M) :=
-    (padicValNat_dvd_iff_le Nat.card_pos.ne').mp
-      (pow_padicValNat_dvd.trans (Subgroup.card_dvd_of_le hLM))
+  have hle : padicValNat r (Nat.card L) ≤ padicValNat r (Nat.card M) := by
+    rw [Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp
+      ((pow_multiplicity_dvd r (Nat.card L)).trans (Subgroup.card_dvd_of_le hLM))
   have hRLM : CFSG.ABGLocalTools.IsSylowOf r RL M := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card (hRL.le.trans hLM) ?_
-    rw [hcardRL, Nat.factorization_def _ hr, le_antisymm hcon' hle]
+    rw [hcardRL, Nat.factorization_def _ hr, ← Nat.padicValNat_def, le_antisymm hcon' hle]
   exact hSgt.ne' (hRLM.eq_of_le hSgt.le hSM hSp)
 
 theorem padicValNat_five_card_L (h : CoreSetup X K L T Y n) :
@@ -131,10 +134,12 @@ theorem padicValNat_five_card_L (h : CoreSetup X K L T Y n) :
   have hB : 2 ^ (2 * n) + 1 ≠ 0 := by positivity
   have hC : 2 ^ n - 1 ≠ 0 := by omega
   have hD : 2 ^ k ≠ 0 := by positivity
-  rw [hL, hSz, hk, padicValNat.mul (mul_ne_zero (mul_ne_zero hA hB) hC) hD,
-    padicValNat.mul (mul_ne_zero hA hB) hC, padicValNat.mul hA hB,
-    padicValNat.eq_zero_of_not_dvd (hpow _), padicValNat.eq_zero_of_not_dvd (hpow _),
-    padicValNat.eq_zero_of_not_dvd hq1]
+  rw [hL, hSz, hk]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (mul_ne_zero (mul_ne_zero hA hB) hC) hD,
+    Nat.multiplicity_mul (mul_ne_zero hA hB) hC, Nat.multiplicity_mul hA hB,
+    multiplicity_eq_zero_of_not_dvd (hpow _), multiplicity_eq_zero_of_not_dvd (hpow _),
+    multiplicity_eq_zero_of_not_dvd hq1]
   simp
 
 end CoreSetup

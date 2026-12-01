@@ -84,7 +84,9 @@ theorem m11_conj_mem_sup_of_data
   have hZc : Z ≤ centralizer ({xb} : Set (M ⧸ O)) := by
     intro z hz
     obtain ⟨m, hm, rfl⟩ := (hZmem z).mp hz
-    rw [mem_centralizer_singleton_iff, hxb, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, hxb]
+    change π m * π ⟨x, hxM⟩ = π ⟨x, hxM⟩ * π m
+    rw [← map_mul, ← map_mul]
     exact congrArg π (Subtype.ext (mem_centralizer_singleton_iff.mp (hK₀C hm)))
   set S : Set (M ⧸ O) := {s | s * xb * s⁻¹ = xb ∧ ∀ z ∈ Z, s * z * s⁻¹ ∈ Z}
   have hirr : ∀ D : Subgroup (M ⧸ O), D ≤ Z → (∀ s ∈ S, ∀ d ∈ D, s * d * s⁻¹ ∈ D) →

@@ -104,7 +104,8 @@ theorem map_centralizer_eq_of_odd {Y E : Type*} [Group Y] [Finite Y] [Group E] (
   refine le_antisymm ?_ fun e he => ?_
   · rintro _ ⟨c, hc, rfl⟩
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hc
-    rw [mem_centralizer_singleton_iff, ← map_mul, hc, map_mul]
+    rw [mem_centralizer_singleton_iff]
+    exact hc.map f
   obtain ⟨y, rfl⟩ := hf e
   rw [mem_centralizer_singleton_iff] at he
   have hA2 : IsPGroup 2 (zpowers t) :=
@@ -149,7 +150,7 @@ theorem exists_centralizer_lift [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type*} [Grou
     { carrier := {g | α g v = v}
       mul_mem' := fun {a b} (ha : α a v = v) (hb : α b v = v) => by
         change α (a * b) v = v
-        rw [map_mul, LinearEquiv.mul_apply, hb, ha]
+        rw [map_mul, mul_apply_eq_comp, hb, ha]
       one_mem' := by
         change α 1 v = v
         rw [map_one]

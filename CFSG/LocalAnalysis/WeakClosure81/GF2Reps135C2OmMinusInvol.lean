@@ -101,7 +101,7 @@ private theorem ommInvol_n0_fVec_two :
 private theorem ommInvolA_minusVec_two (s : Bool) :
     spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (minusVec 4 2 s) = minusVec 4 2 s := by
   unfold ommInvolA
-  rw [map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply, ommInvol_n1_minusVec]
+  rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, ommInvol_n1_minusVec]
   rw [show Equiv.swap (1 : Fin 3) 2 (2 : Fin 3) = 1 from Equiv.swap_apply_right (1 : Fin 3) 2]
   rw [ommInvol_n2_minusVec_of_ne hirrQ (by decide : (1 : Fin 3) ≠ 2), ommInvol_n1_minusVec]
   rw [show Equiv.swap (1 : Fin 3) 2 (1 : Fin 3) = 2 from Equiv.swap_apply_left (1 : Fin 3) 2]
@@ -110,7 +110,7 @@ private theorem ommInvolA_planeVec (p : Fin 2 → K) :
     spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (planeVec 4 p) =
       planeVec 4 (planeRefl b c planeOne p) := by
   unfold ommInvolA
-  rw [map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply,
+  rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp,
     ommInvol_n1_planeVec, ommInvol_n2_planeVec, ommInvol_n1_planeVec]
 
 private theorem ommInvolTheta_eVec_two :
@@ -118,7 +118,7 @@ private theorem ommInvolTheta_eVec_two :
   have hA : spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (eVec 4 2) = eVec 4 2 := by
     simpa using ommInvolA_minusVec_two hirrQ true
   unfold ommInvolTheta
-  rw [map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply, map_inv, hA,
+  rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, map_inv, hA,
     ommInvol_n0_eVec_two]
   have key : (spinAction (quadMinus 4 K b c) (ommInvolA hirrQ))⁻¹
       (spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (eVec 4 2)) = eVec 4 2 :=
@@ -130,7 +130,7 @@ private theorem ommInvolTheta_fVec_two :
   have hA : spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (fVec 4 2) = fVec 4 2 := by
     simpa using ommInvolA_minusVec_two hirrQ false
   unfold ommInvolTheta
-  rw [map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply, map_inv, hA,
+  rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, map_inv, hA,
     ommInvol_n0_fVec_two]
   have key : (spinAction (quadMinus 4 K b c) (ommInvolA hirrQ))⁻¹
       (spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (fVec 4 2)) = fVec 4 2 :=
@@ -142,7 +142,7 @@ private theorem ommInvolTheta_planeVec (p : Fin 2 → K) :
   have hA : spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (planeVec 4 p) =
       planeVec 4 (planeRefl b c planeOne p) := ommInvolA_planeVec hirrQ p
   unfold ommInvolTheta
-  rw [map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply, map_inv, hA,
+  rw [map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp, map_inv, hA,
     ommInvol_n0_planeVec]
   have key : (spinAction (quadMinus 4 K b c) (ommInvolA hirrQ))⁻¹
       (spinAction (quadMinus 4 K b c) (ommInvolA hirrQ) (planeVec 4 p)) = planeVec 4 p :=
@@ -410,19 +410,19 @@ private theorem ommInvol_n2_sub_single_inl (i : Fin 3) :
   · change ((spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) - 1 :
           Vm 4 K →ₗ[K] Vm 4 K)) (Pi.single (.inl (0 : Fin 3)) (1 : K) : Vm 4 K) =
         ommInvolT2 b (Pi.single (.inl (0 : Fin 3)) (1 : K))
-    simp only [LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self,
       ommInvol_n2_single_inl hirrQ (by decide : (0 : Fin 3) ≠ 2)]
     simp [ommInvolT2, eVec, fVec]
   · change ((spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) - 1 :
           Vm 4 K →ₗ[K] Vm 4 K)) (Pi.single (.inl (1 : Fin 3)) (1 : K) : Vm 4 K) =
         ommInvolT2 b (Pi.single (.inl (1 : Fin 3)) (1 : K))
-    simp only [LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self,
       ommInvol_n2_single_inl hirrQ (by decide : (1 : Fin 3) ≠ 2)]
     simp [ommInvolT2, eVec, fVec]
   · change ((spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) - 1 :
           Vm 4 K →ₗ[K] Vm 4 K)) (Pi.single (.inl (2 : Fin 3)) (1 : K) : Vm 4 K) =
         ommInvolT2 b (Pi.single (.inl (2 : Fin 3)) (1 : K))
-    rw [LinearMap.sub_apply, Module.End.one_apply, ommInvol_n2_single_inl_two]
+    rw [LinearMap.sub_apply, one_apply_eq_self, ommInvol_n2_single_inl_two]
     simp [ommInvolT2, eVec, fVec, CharTwo.sub_eq_add, add_comm]
 
 private theorem ommInvol_n2_sub_single_inr_inl (i : Fin 3) :
@@ -433,19 +433,19 @@ private theorem ommInvol_n2_sub_single_inr_inl (i : Fin 3) :
   · change ((spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) - 1 :
           Vm 4 K →ₗ[K] Vm 4 K)) (Pi.single (.inr (.inl (0 : Fin 3))) (1 : K) : Vm 4 K) =
         ommInvolT2 b (Pi.single (.inr (.inl (0 : Fin 3))) (1 : K))
-    simp only [LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self,
       ommInvol_n2_single_inr_inl hirrQ (by decide : (0 : Fin 3) ≠ 2)]
     simp [ommInvolT2, eVec, fVec]
   · change ((spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) - 1 :
           Vm 4 K →ₗ[K] Vm 4 K)) (Pi.single (.inr (.inl (1 : Fin 3))) (1 : K) : Vm 4 K) =
         ommInvolT2 b (Pi.single (.inr (.inl (1 : Fin 3))) (1 : K))
-    simp only [LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self,
       ommInvol_n2_single_inr_inl hirrQ (by decide : (1 : Fin 3) ≠ 2)]
     simp [ommInvolT2, eVec, fVec]
   · change ((spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) - 1 :
           Vm 4 K →ₗ[K] Vm 4 K)) (Pi.single (.inr (.inl (2 : Fin 3))) (1 : K) : Vm 4 K) =
         ommInvolT2 b (Pi.single (.inr (.inl (2 : Fin 3))) (1 : K))
-    rw [LinearMap.sub_apply, Module.End.one_apply, ommInvol_n2_single_inr_inl_two]
+    rw [LinearMap.sub_apply, one_apply_eq_self, ommInvol_n2_single_inr_inl_two]
     simp [ommInvolT2, eVec, fVec, CharTwo.sub_eq_add, add_comm]
 
 private theorem ommInvol_n2_sub_single_inr_inr (t : Fin 2) :
@@ -565,7 +565,7 @@ private theorem ommInvol_n02_apply (v : Vm 4 K) :
     spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 2) v =
       spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0)
         (spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) v) := by
-  simp only [map_mul, LinearEquiv.mul_apply]
+  simp only [map_mul, mul_apply_eq_comp]
 
 private theorem ommInvol_n02_mem_orthogonalGroup :
     spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 2) ∈
@@ -759,7 +759,7 @@ private theorem ommInvol_commSpace_one_eq_bot :
   rw [eq_bot_iff]
   intro y hy
   obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-  rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+  rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
 
 omit [Finite K] [CharP K 2] in
 private theorem ommInvol_spinAction_ne_one {n : spinGroup (quadMinus 4 K b c)}
@@ -820,7 +820,7 @@ private theorem ommInvol_n0_commute_n2_spin :
       spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) *
         spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 0) := by
   ext v
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [ommInvol_n0_apply, ommInvol_n0_apply]
   have h2 : spinAction (quadMinus 4 K b c) ((o8mDatum hirrQ).n 2) (ommInvolT0 v) =
       ommInvolT0 v + ommInvolT2 b (ommInvolT0 v) := by

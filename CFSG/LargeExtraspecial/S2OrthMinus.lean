@@ -66,7 +66,7 @@ theorem eichler_mul_eichler_pow_five {p p₁ c d : V} (hp : q p = 0) (hp₁ : q 
     refine eq_of_one_smul_eq ?_
     match_scalars <;> decide
   have h5 : ∀ v, (r ^ 5) v = r (r (r (r (r v)))) := fun v => by
-    simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply]
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp]
   have h5p : (r ^ 5) p = p := by
     rw [h5]
     simp only [map_add, hrp, hrp₁, hrc, hrd]
@@ -107,7 +107,7 @@ theorem eichler_mul_eichler_pow_five {p p₁ c d : V} (hp : q p = 0) (hp₁ : q 
     rw [hs, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul, h5p, h5p₁, h5c,
       h5d]
   have hv : v = s + (v - s) := by abel
-  rw [hv, map_add, h5s, h5w, LinearEquiv.coe_one, id]
+  rw [hv, map_add, h5s, h5w, FunLike.coe_one_eq_id, id]
 
 variable (q) in
 @[expose] def IsMinusType (F : Submodule (ZMod 2) V) (m : ℕ) : Prop :=

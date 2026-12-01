@@ -23,11 +23,11 @@ theorem isUnitriangular_unitri (a : K) : IsUnitriangular (unitri a) := by
 
 theorem unitri_mul (a b : K) : unitri a * unitri b = unitri (a + b) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [unitri, mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases i <;> fin_cases j <;> simp [unitri, add_comm]
 
 theorem unitri_zero : unitri (0 : K) = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [unitri, one_apply]
+  fin_cases i <;> fin_cases j <;> simp [unitri]
 
 theorem inv_unitri (a : K) : (unitri a)⁻¹ = unitri (-a) := by
   refine inv_eq_left_inv ?_
@@ -150,7 +150,7 @@ theorem unitri_mul_sym2_mul_transpose [CharP K 2] (a b c d : K) :
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [unitri, sym2, mul_apply, Fin.sum_univ_two, transpose_apply] <;>
+    simp [unitri, sym2, Matrix.vecHead, Matrix.vecTail] <;>
     first | linear_combination (a * c) * h2 | ring
 
 theorem mem_unipotent_iff {g : StatedSp 2 K} :

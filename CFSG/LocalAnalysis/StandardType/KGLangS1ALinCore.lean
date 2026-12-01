@@ -76,7 +76,7 @@ private theorem kgLangS1ALinCoreAux_map_diagElt_of_fixed {d : ℕ} {F : Type} [F
       kgLangS1ALinCoreAux_diagElt w hw := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   change σ ((Matrix.diagonal fun i => (w i : F)) i j) =
     (Matrix.diagonal fun i => (w i : F)) i j
   by_cases hij : i = j
@@ -91,7 +91,7 @@ private theorem kgLangS1ALinCoreAux_map_diagElt_mul {d : ℕ} {F : Type} [Field 
       kgLangS1ALinCoreAux_diagElt w hw * kgLangS1ALinCoreAux_diagElt v hv := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   change σ ((Matrix.diagonal fun i => (w i : F)) i j) =
     ((Matrix.diagonal fun i => (w i : F)) * (Matrix.diagonal fun i => (v i : F))) i j
   by_cases hij : i = j

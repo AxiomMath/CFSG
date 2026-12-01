@@ -63,7 +63,7 @@ theorem exists_odd_moves {L V : Subgroup G} [IsMulCommutative ↥V]
   have hf₂e' : f₂ e' = 0 := hf₂S e' (mem_span_singleton_self e')
   set σL := LinearEquiv.transvection hf₁e * LinearEquiv.transvection hf₂e' with hσL
   have hσx : ∀ x, σL x = x + f₂ x • e' + f₁ (x + f₂ x • e') • e := fun x => by
-    rw [hσL, LinearEquiv.mul_apply, transvection_apply, transvection_apply]
+    rw [hσL, mul_apply_eq_comp, transvection_apply, transvection_apply]
   have hσe : σL e = e' := by
     rw [hσx, hf₂e, one_smul, map_add, hf₁e, hf₁e', zero_add, one_smul, add_comm e e',
       add_assoc, two_add_self, add_zero]
@@ -135,7 +135,7 @@ theorem exists_odd_moves {L V : Subgroup G} [IsMulCommutative ↥V]
     rcases h5 with h5 | h5
     · rw [h5, pow_one, hσe] at h2
       exact hd'd (Additive.ofMul.injective h2)
-    · rw [h5, pow_two, LinearEquiv.mul_apply, hσe, hσe'] at h2
+    · rw [h5, pow_two, mul_apply_eq_comp, hσe, hσe'] at h2
       apply hd'1
       apply Additive.ofMul.injective
       rw [← he'def, ofMul_one]

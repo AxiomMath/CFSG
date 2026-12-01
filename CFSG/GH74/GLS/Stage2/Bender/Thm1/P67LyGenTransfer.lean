@@ -17,8 +17,10 @@ theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B] (φ : A ≃*
   simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
+    rw [commute_iff_eq] at hg ⊢
     rw [← map_mul, ← map_mul, hg]
   · intro hb
+    rw [commute_iff_eq] at hb
     refine ⟨φ.symm b, ?_, by simp⟩
     apply φ.injective
     rw [map_mul, map_mul]
@@ -96,7 +98,7 @@ theorem tauP_pow_seven : tauP ^ 7 = x1p := by decide +kernel
 theorem tauP_pow_three : tauP ^ 3 ≠ 1 := by decide +kernel
 
 theorem orderOf_tauP : orderOf tauP = 21 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) tauP_pow_twentyone fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime tauP_pow_twentyone fun p hp hpd => ?_
   have h21 : p ∣ 3 * 7 := hpd
   rcases (Nat.Prime.dvd_mul hp).1 h21 with h | h
   · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h
@@ -115,7 +117,7 @@ theorem cycleType_pow_seven {τ : Perm (Fin 11)} (h : orderOf τ = 21) :
 theorem orderOf_rho_of_orderOf {E : Type*} [Group E] {ρ : E →* Perm (Fin 11)} {z : E}
     (hc : IsCover11 ρ z) {x : E} (hx : orderOf x = 21) : orderOf (ρ x) = 21 := by
   have h21 : ρ x ^ 21 = 1 := by rw [← map_pow, ← hx, pow_orderOf_eq_one, map_one]
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h21 fun p hp hpd h1 => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime h21 fun p hp hpd h1 => ?_
   have hker : x ^ (21 / p) = 1 ∨ x ^ (21 / p) = z :=
     hc.mem_ker_iff.1 (by rw [map_pow]; exact h1)
   have hp' : p = 3 ∨ p = 7 := by

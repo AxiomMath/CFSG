@@ -143,7 +143,9 @@ theorem le_normalizer_thetaPre {A L : Subgroup G} {a : G} (hD : Sec13Data G A a 
     hD.commute (Subgroup.mem_subgroupOf.mp hb) hd.1
   have hdC : π ⟨d, hd.2⟩ ∈
       Subgroup.centralizer ({π b} : Set (↥L ⧸ aschbacherSolvableCore 3 ↥L)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show π ⟨d, hd.2⟩ * π b = π b * π ⟨d, hd.2⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hbd.symm
   have hdN := Sec6.normalizer_le_normalizer_theta

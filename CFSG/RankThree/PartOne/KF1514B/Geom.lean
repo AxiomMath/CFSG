@@ -43,12 +43,12 @@ def chainGroup : Subgroup (V ≃ₗ[K] V) where
       have := W₂.add_mem hw (h12 (gb w hw))
       simpa using this
     refine ⟨fun w hw => ?_, fun w hw => ?_, fun w hw => ?_⟩
-    · rw [LinearEquiv.mul_apply, ha w hw, ga w hw]
+    · rw [mul_apply_eq_comp, ha w hw, ga w hw]
     · have e1 := hb w hw
       have e2 := ga _ e1
       rw [map_sub] at e2
       have : (g * h) w - w = (h w - w) + (g w - w) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         have : g (h w) = h w - w + g w := by
           have e3 : g (h w) - g w = h w - w := e2
           rw [← e3]; abel
@@ -59,7 +59,7 @@ def chainGroup : Subgroup (V ≃ₗ[K] V) where
       have e2 : g (h w - w) ∈ W₂ := gp2 _ e1
       rw [map_sub] at e2
       have : (g * h) w - w = (g (h w) - g w) + (g w - w) := by
-        rw [LinearEquiv.mul_apply]; abel
+        rw [mul_apply_eq_comp]; abel
       rw [this]
       exact W₂.add_mem e2 (gc w hw)
   inv_mem' := by
@@ -190,8 +190,8 @@ variable (b c) in
   one_mem' := ⟨one_mem _, fun _ h => h, fun _ h => h⟩
   mul_mem' := by
     rintro n m ⟨hn, n1, n2⟩ ⟨hm, m1, m2⟩
-    exact ⟨mul_mem hn hm, fun w hw => by rw [LinearEquiv.mul_apply]; exact n1 _ (m1 w hw),
-      fun w hw => by rw [LinearEquiv.mul_apply]; exact n2 _ (m2 w hw)⟩
+    exact ⟨mul_mem hn hm, fun w hw => by rw [mul_apply_eq_comp]; exact n1 _ (m1 w hw),
+      fun w hw => by rw [mul_apply_eq_comp]; exact n2 _ (m2 w hw)⟩
   inv_mem' := by
     rintro n ⟨hn, n1, n2⟩
     exact ⟨inv_mem hn, symm_mem_of_forall n _ n1, symm_mem_of_forall n _ n2⟩
@@ -248,7 +248,7 @@ theorem U0_apply_of_inr_zero (g : ↥(U0 b c)) (v : Vt K) (hy : ∀ i, v.1 (Sum.
     simp [hy]
   have hu3 : (uLin (minusTailForm K b c) (Lp g) (Cp g) v).1 ∘ Sum.inr = 0 :=
     funext fun i => (uLin_apply_inr _ _ v i).trans (hy i)
-  rw [e, LinearEquiv.mul_apply, uMap_apply, dMap_apply]
+  rw [e, mul_apply_eq_comp, uMap_apply, dMap_apply]
   refine ⟨fun i => ?_, ?_, fun i => ?_⟩
   · simp only [Sum.elim_inr, hu3, mulVec_zero, Pi.zero_apply]
   · simp only [hu2]

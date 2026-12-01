@@ -151,7 +151,7 @@ theorem natCard_ne_factorial (X : GGNineDepCtx h α r s x) :
     induction ha using Subgroup.closure_induction with
     | one => rfl
     | mem y hy => exact hvF y hy
-    | mul y z hy hz ihy ihz => rw [LinearEquiv.mul_apply, ihz, ihy]
+    | mul y z hy hz ihy ihz => rw [mul_apply_eq_comp, ihz, ihy]
     | inv y hy ihy =>
         calc y⁻¹ v = y⁻¹ (y v) := by rw [ihy]
           _ = v := by simp

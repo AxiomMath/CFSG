@@ -6,8 +6,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf11Bender
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -18,8 +16,6 @@ namespace TwinThmEW
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section Fin10
-
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 theorem e178BenderQ8_of' (h2 : E178U3Q8) : E178BenderQ8 := by
   have h1 := CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.BenderSz.benderNoQ8'

@@ -171,12 +171,11 @@ theorem false_C3 (hidx : ¬ T.relIndex H ∣ 9)
     have hP'C : P' ≤ Subgroup.centralizer ({φ ⟨(x : G), hxE⟩} : Set Sp5.Sp) := by
       rintro _ ⟨q, hq, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have hqx : (q : G) * x = x * q :=
+      have hqx : Commute (q : G) (x : G) :=
         Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hq).2
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul]
-      congr 1
-      exact Subtype.ext hqx
+      have hqxE : Commute (q : ↥E) (⟨(x : G), hxE⟩ : ↥E) :=
+        (commute_iff_eq _ _).mpr (Subtype.ext hqx.eq)
+      simpa only [MulEquiv.coe_toMonoidHom] using hqxE.map φ.toMonoidHom
     have h2 := Sp5.card_le_two_of_le_centralizer hord hP'2 hP'C
     rw [hP', Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPE).toEquiv] at h2

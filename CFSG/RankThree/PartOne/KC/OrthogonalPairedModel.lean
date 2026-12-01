@@ -80,7 +80,7 @@ theorem coe_pow_invRestrict (n : ℕ) (w : primaryComponent x.toLinearMap (recip
   induction n generalizing w with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih]
+    rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]
     rfl
 
 theorem coe_aeval_invRestrict (f : K[X])

@@ -143,22 +143,23 @@ theorem false_of_sp6_splitM {p : ℕ} {X A₀ F : Subgroup G} (h : Q1327.T123Bas
       · omega
       · exact absurd hp (by norm_num)
     have hvals : ∀ m : ℕ, 1 ≤ m → ¬ p ∣ m →
-        padicValNat p ((2 ^ f) ^ m - 1) = padicValNat p (2 ^ f - 1) := fun m hm1 hmp => by
+        multiplicity p ((2 ^ f) ^ m - 1) = multiplicity p (2 ^ f - 1) := fun m hm1 hmp => by
       have := padicValNat_pow_sub_one_eq (p := p) (q := 2 ^ f) (m := m) hp5 hq2 hpq hm1 hmp
-      simpa using this
+      simpa only [Nat.padicValNat_def] using this
     have hv2 := hvals 2 (by norm_num) hnd2
     have hv4 := hvals 4 (by norm_num) hnd4
     have hv6 := hvals 6 (by norm_num) hnd6
-    have hz : padicValNat p ((2 ^ f) ^ 9) = 0 := padicValNat.eq_zero_of_not_dvd (fun hd =>
+    have hz : multiplicity p ((2 ^ f) ^ 9) = 0 := multiplicity_eq_zero_of_not_dvd (fun hd =>
       hpq1 (hp.dvd_of_dvd_pow hd))
     have hM : padicValNat p (CFSG.Open.ordBC 3 (2 ^ f)) = 3 * padicValNat p (2 ^ f - 1) := by
-      rw [hprod, padicValNat.mul (pow_ne_zero 9 (by omega))
+      simp only [Nat.padicValNat_def]
+      rw [hprod, Nat.multiplicity_mul (pow_ne_zero 9 (by omega))
         (mul_ne_zero (hn2 2 (by omega)) (mul_ne_zero (hn2 4 (by omega)) (hn2 6 (by omega)))),
-        padicValNat.mul (hn2 2 (by omega)) (mul_ne_zero (hn2 4 (by omega)) (hn2 6 (by omega))),
-        padicValNat.mul (hn2 4 (by omega)) (hn2 6 (by omega)), hz, hv2, hv4, hv6]
+        Nat.multiplicity_mul (hn2 2 (by omega)) (mul_ne_zero (hn2 4 (by omega)) (hn2 6 (by omega))),
+        Nat.multiplicity_mul (hn2 4 (by omega)) (hn2 6 (by omega)), hz, hv2, hv4, hv6]
       ring
-    have hT : padicValNat p ((2 ^ f - 1) ^ 3) = 3 * padicValNat p (2 ^ f - 1) :=
-      padicValNat.pow (2 ^ f - 1) 3
+    have hT : padicValNat p ((2 ^ f - 1) ^ 3) = 3 * padicValNat p (2 ^ f - 1) := by
+      simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
     rw [hM, hT]
   let E : Subgroup (↥X ⧸ Subgroup.center ↥X) := bar X F
   have hEel : IsElementaryAbelian p E := barF_elem h

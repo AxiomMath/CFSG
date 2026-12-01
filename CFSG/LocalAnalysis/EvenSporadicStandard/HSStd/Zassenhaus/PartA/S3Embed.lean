@@ -367,7 +367,8 @@ theorem s3e_finish {D : Type} [Group D] {t : D} {K : Subgroup D} (ht_ne : t ≠ 
         ∃ σ : Perm (Fin 5), σ.IsSwap ∧ (ι k = base σ σ ∨ ι k = base σ σ * tau) := by
   have hcent : ∀ k : K, ι (k : D) ∈ centralizer ({tau} : Set (Wr2 (Perm (Fin 5)))) := by
     intro k
-    rw [mem_centralizer_singleton_iff, ← hιt, ← map_mul, ← map_mul, hKt k k.2]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hιt, ← map_mul, ← map_mul,
+      hKt k k.2]
   let θ : K →* Perm (Fin 5) :=
     s3e_diag.comp ((ι.comp K.subtype).codRestrict
       (centralizer ({tau} : Set (Wr2 (Perm (Fin 5))))) hcent)

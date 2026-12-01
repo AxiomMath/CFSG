@@ -32,7 +32,7 @@ theorem six_le_mQuot_of_card_fixV_le {W : Type} [CommGroup W] [Finite W] {g : Mu
     have h3 : S.index * Nat.card S ≤ 2 ^ 5 * 2 ^ 21 := Nat.mul_le_mul h5 hfix
     rw [h1] at h3
     norm_num at h3
-  rw [hjeq, padicValNat.prime_pow]
+  rw [hjeq, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   exact hj6
 
 

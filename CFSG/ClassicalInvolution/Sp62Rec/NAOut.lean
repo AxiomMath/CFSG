@@ -87,12 +87,12 @@ theorem mem_centralizer_iff_nu {e : G} (ν : ↥X' ≃* ↥N0) (heX : e ∈ X')
         alpha * ((ν ⟨x, hx⟩ : ↥N0) : StatedSp 3 (ZMod 2)) := by
     rw [← hνe]
     simp only [Subtype.ext_iff, Subgroup.coe_mul]
-  rw [Subgroup.mem_centralizer_singleton_iff, key, key2]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, key, key2]
   constructor
   · intro h
     exact hαX0 _ (ν ⟨x, hx⟩).2 h
   · intro h
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hHα (X0_le_Hhat h))
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hHα (X0_le_Hhat h))).eq
 
 omit [Finite G] in
 theorem exists_mem_normalizer_not_mem_centralizer {e : G}

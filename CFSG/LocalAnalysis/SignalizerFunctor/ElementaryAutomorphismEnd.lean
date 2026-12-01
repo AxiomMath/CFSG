@@ -36,7 +36,7 @@ theorem elementary_automorphism_end_quadratic (prime : ℕ)
     (elementaryAutomorphismEnd prime automorphism - 1) ^ 2 = 0 := by
   apply LinearMap.ext
   intro element
-  simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply]
+  simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply]
   rw [elementary_automorphism_end_apply, elementary_automorphism_end_apply]
   simp only [sub_eq_add_neg]
   apply Additive.toMul.injective
@@ -55,7 +55,7 @@ theorem elementary_automorphism_end_prime_power (prime : ℕ)
       elementaryAutomorphismEnd prime automorphism := by noncomm_ring
   have cast_zero : (prime : Module.End (ZMod prime) (Additive GroupType)) = 0 := by
     ext element
-    simp only [Module.End.natCast_apply, ← Nat.cast_smul_eq_nsmul (ZMod prime), ZMod.natCast_self, zero_smul,
+    simp only [natCast_apply_eq_smul, ← Nat.cast_smul_eq_nsmul (ZMod prime), ZMod.natCast_self, zero_smul,
       LinearMap.zero_apply]
   rw [one_add, cast_zero, zero_mul, add_zero] at power
   apply elementary_automorphism_end_injective prime

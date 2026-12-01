@@ -72,12 +72,12 @@ theorem ggQ2_e6_automizer_le (hHeart : GGQ2HeartInput) (hLB : GGLBalanceInput)
     rcases hgcase' with h | h
     · left
       intro v
-      rw [map_mul, LinearEquiv.mul_apply, map_inv, hψ₀g]
+      rw [map_mul, mul_apply_eq_comp, map_inv, hψ₀g]
       rw [show ggLin (p := 3) M.model φ v = g' v from h v]
       exact LinearEquiv.symm_apply_apply g' v
     · right
       intro v
-      rw [map_mul, LinearEquiv.mul_apply, map_inv, hψ₀g]
+      rw [map_mul, mul_apply_eq_comp, map_inv, hψ₀g]
       rw [show ggLin (p := 3) M.model φ v = -(g' v) from h v]
       rw [map_neg]
       exact congrArg Neg.neg (LinearEquiv.symm_apply_apply g' v)

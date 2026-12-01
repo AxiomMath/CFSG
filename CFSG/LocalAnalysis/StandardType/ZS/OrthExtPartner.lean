@@ -518,11 +518,11 @@ private theorem exists_t_scaling (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     apply hσ2_ne_σ1
     have := congrArg (fun x => x * σ₁) h
     simpa [mul_assoc, inv_mul_cancel₀ hσ1_0] using this
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
     have h1 : t₁ ∈ H := reflSubgroupIn_le H _ ht1
     have h2 : t₂ ∈ H := reflSubgroupIn_le H _ ht2
     rw [(mem_centralizerSpace.mp hf) t₂ h2, (mem_centralizerSpace.mp hf) t₁ h1]
-  · rw [LinearEquiv.mul_apply, hσ2w, map_smul, hσ1w', smul_smul]
+  · rw [mul_apply_eq_comp, hσ2w, map_smul, hσ1w', smul_smul]
 
 private theorem exists_unipotent_of_t_polar [Module.Finite (ZMod p) U]
     {Q : QuadraticForm (ZMod p) U} (hoH : IsOrthOn p Q H)
@@ -597,10 +597,10 @@ private theorem unipotent_formula {g : U ≃ₗ[ZMod p] U} {f w : U} (hgw : g w 
     change g w - w = 0
     rw [hgw, sub_self]
   have hNf : N f ∈ Submodule.span (ZMod p) ({w} : Set U) := by
-    simpa only [N, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe] using hgf
+    simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hgf
   have hNmem : ∀ x : U, N x ∈ Submodule.span (ZMod p) ({f, w} : Set U) := by
     intro x
-    simpa only [N, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe] using hspan x
+    simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hspan x
   have hNzerow : ∀ y ∈ Submodule.span (ZMod p) ({w} : Set U), N y = 0 := by
     intro y hy
     rw [Submodule.mem_span_singleton] at hy
@@ -624,7 +624,7 @@ private theorem unipotent_formula {g : U ≃ₗ[ZMod p] U} {f w : U} (hgw : g w 
     | zero => intro x; simp
     | succ j ih =>
         intro x
-        rw [pow_succ', LinearEquiv.mul_apply, ih x, hgN]
+        rw [pow_succ', mul_apply_eq_comp, ih x, hgN]
         rw [map_add, map_add, map_smul, map_smul, hN3 x, smul_zero, add_zero]
         have hj : ((j + 1 : ℕ) : ZMod p) = (j : ZMod p) + 1 := by push_cast; ring
         have hc : ((Nat.choose (j + 1) 2 : ℕ) : ZMod p) =
@@ -635,7 +635,7 @@ private theorem unipotent_formula {g : U ≃ₗ[ZMod p] U} {f w : U} (hgw : g w 
         rw [hj, hc]
         module
   intro x
-  simpa only [N, LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe] using hformula k x
+  simpa only [N, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hformula k x
 
 private theorem pow_eq_one_of_unipotent {g : U ≃ₗ[ZMod p] U} {f w : U} (hp : p ≠ 2)
     (hgw : g w = w)
@@ -770,10 +770,10 @@ private theorem exists_conj_unipotent [Module.Finite (ZMod p) U]
       _ = s⁻¹ • w := by rw [← h]
   refine ⟨t * r * t⁻¹, ?_, rfl, ?_, ?_, hrf, hrw⟩
   · exact B.mul_mem (B.mul_mem htB hrB) (B.inv_mem htB)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htinvf, hrf, map_sub, map_neg, map_smul,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, htinvf, hrf, map_sub, map_neg, map_smul,
       htf, htw, smul_smul]
     module
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, htinvw, map_smul, hrw, map_smul, htw,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, htinvw, map_smul, hrw, map_smul, htw,
       smul_smul, inv_mul_cancel₀ hs0, one_smul]
 
 private theorem exists_g_of_conj_unipotent (hp : p ≠ 2) {f w : U}
@@ -783,8 +783,8 @@ private theorem exists_g_of_conj_unipotent (hp : p ≠ 2) {f w : U}
     ∃ g : U ≃ₗ[ZMod p] U, g ∈ B ∧ g = r * u ∧ g w = w ∧
       g f = f + (2 * (1 - s) / α) • w ∧ g f ≠ f := by
   refine ⟨r * u, B.mul_mem hrB huB, rfl, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, huw, hrw]
-  · rw [LinearEquiv.mul_apply, huf, map_sub, map_neg, map_smul, hrf, hrw]
+  · rw [mul_apply_eq_comp, huw, hrw]
+  · rw [mul_apply_eq_comp, huf, map_sub, map_neg, map_smul, hrf, hrw]
     module
   · intro h
     have hcoef : (2 * (1 - s) / α) ≠ 0 := by
@@ -794,7 +794,7 @@ private theorem exists_g_of_conj_unipotent (hp : p ≠ 2) {f w : U}
     apply hcw
     have h0 := congrArg (fun z => z - f) h
     rw [show (r * u) f = f + (2 * (1 - s) / α) • w from by
-      rw [LinearEquiv.mul_apply, huf, map_sub, map_neg, map_smul, hrf, hrw]
+      rw [mul_apply_eq_comp, huf, map_sub, map_neg, map_smul, hrf, hrw]
       module] at h0
     simpa using h0
 
@@ -825,9 +825,9 @@ private theorem mul_conj_reflect_sub_mem_span {Q : QuadraticForm (ZMod p) U} {f 
   have hu_mem : ∀ y : U, u y - y ∈ Submodule.span (ZMod p) ({t a} : Set U) := by
     intro y
     have hy : u y - y = t (r (t⁻¹ y) - t⁻¹ y) := by
-      rw [hu, LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub]
+      rw [hu, mul_apply_eq_comp, mul_apply_eq_comp, map_sub]
       rw [show t (t⁻¹ y) = y by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl]
     rw [hy]
     have hmap : (Submodule.span (ZMod p) ({a} : Set U)).map (t : U →ₗ[ZMod p] U) =
@@ -844,7 +844,7 @@ private theorem mul_conj_reflect_sub_mem_span {Q : QuadraticForm (ZMod p) U} {f 
     rintro y rfl
     exact ha_span
   have hsum : (r * u) x - x = (r (u x) - u x) + (u x - x) := by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [hsum]
   exact Submodule.add_mem _ h2 h1

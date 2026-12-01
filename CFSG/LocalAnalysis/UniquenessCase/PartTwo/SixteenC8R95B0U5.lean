@@ -38,8 +38,8 @@ theorem r95_u3_char_seven_of_le_centralizer {F : Type} [Field F]
     TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hnotcomm
   let L : Subgroup (SU (unitaryInvolution F p f) 3) := (embSU (unitaryInvolution F p f)).range
   let φ : ↥E →* F := (r95_midHom hF hp2).comp (Subgroup.inclusion hEz)
-  have hderiv_le : derivedSeries ↥E 1 ≤ φ.ker := by
-    rw [derivedSeries_one, _root_.commutator_def, Subgroup.commutator_le]
+  have hderiv_le : Subgroup.derivedSeries ↥E 1 ≤ φ.ker := by
+    rw [Subgroup.derivedSeries_one, _root_.commutator_def, Subgroup.commutator_le]
     intro a _ b _
     rw [MonoidHom.mem_ker]
     have h1 : φ.toHomUnits ⁅a, b⁆ = 1 := by
@@ -48,7 +48,7 @@ theorem r95_u3_char_seven_of_le_centralizer {F : Type} [Field F]
     rw [← MonoidHom.coe_toHomUnits φ ⁅a, b⁆, h1]
     simp
   let P : Subgroup ↥E := CFSG.perfectResidual ↥E
-  have hPker : P ≤ φ.ker := (iInf_le (fun n => derivedSeries ↥E n) 1).trans hderiv_le
+  have hPker : P ≤ φ.ker := (iInf_le (fun n => Subgroup.derivedSeries ↥E n) 1).trans hderiv_le
   have hPL : ∀ x : ↥P, (x.1 : SU (unitaryInvolution F p f) 3) ∈ L := by
     intro x
     have hx : φ x.1 = 1 := (MonoidHom.mem_ker).1 (hPker x.2)
@@ -65,7 +65,7 @@ theorem r95_u3_char_seven_of_le_centralizer {F : Type} [Field F]
   have hPmap : P.map π = ⊤ := by
     obtain ⟨k, hk, -⟩ := (CFSG.perfect_residual_characterization (G := ↥E)).1
     change (CFSG.perfectResidual ↥E).map π = ⊤
-    rw [hk, map_derivedSeries_eq hπ k, Group.IsPerfect.derivedSeries_eq_top]
+    rw [hk, Subgroup.map_derivedSeries_eq hπ k, Group.IsPerfect.derivedSeries_eq_top]
   let πP : ↥P →* Qm := π.comp P.subtype
   have hker : ψ.ker ≤ πP.ker := by
     intro z hz

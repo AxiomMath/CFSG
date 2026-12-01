@@ -135,8 +135,8 @@ private theorem omMinus_two_finrank_range_conj {F G V : Type*} [Field F] [Group 
     calc ρ g * ρ y * ρ (g⁻¹) - 1 = (ρ g * ρ y - ρ g) * ρ (g⁻¹) := by rw [sub_mul, h2]
       _ = ρ g * (ρ y - 1) * ρ (g⁻¹) := by rw [mul_sub, mul_one]
   have hsurj : Function.Surjective (ρ (g⁻¹)) := fun b =>
-    ⟨ρ g b, by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply]⟩
+    ⟨ρ g b, by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self]⟩
   have hrange : LinearMap.range (ρ g * (ρ y - 1) * ρ (g⁻¹)) =
       (LinearMap.range (ρ y - 1)).map (ρ g) := by
     rw [show ρ g * (ρ y - 1) * ρ (g⁻¹) =
@@ -144,9 +144,9 @@ private theorem omMinus_two_finrank_range_conj {F G V : Type*} [Field F] [Group 
     rw [LinearMap.range_comp, LinearMap.range_comp,
       LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
   have hleft : Function.LeftInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hright : Function.RightInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   let e : V ≃ₗ[F] V := LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
   rw [hconj, hrange]
   exact e.finrank_map_eq (LinearMap.range (ρ y - 1))
@@ -165,11 +165,11 @@ private theorem omMinus_two_k_orbit_bound {k : Type} [Field k] [CharP k 2] {V : 
     { smul := fun w v => o8mAct w v
       one_smul := fun v => by
         show weylAction (isFiniteType_cartanB 3) 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_smul := fun w w' v => by
         show weylAction (isFiniteType_cartanB 3) (w * w') v =
           weylAction (isFiniteType_cartanB 3) w (weylAction (isFiniteType_cartanB 3) w' v)
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   have hv' : ∀ s : Fin 3, μ s ≠ (o8mDatum hirrQ).dScalar χ s → o8mSimple s • v = v :=
     fun s h => hv s h
   have hu : ∀ a, u a ∈ MulAction.orbit (coxeterMatrix (isFiniteType_cartanB 3)).Group v := by
@@ -335,11 +335,11 @@ private theorem omMinus_two_nW_word_mul_ne {k : Type} [Field k] [CharP k 2] {V' 
     { smul := fun w v => o8mAct w v
       one_smul := fun v => by
         show weylAction (isFiniteType_cartanB 3) 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_smul := fun w w' v => by
         show weylAction (isFiniteType_cartanB 3) (w * w') v =
           weylAction (isFiniteType_cartanB 3) w (weylAction (isFiniteType_cartanB 3) w' v)
-        rw [map_mul, Module.End.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   obtain ⟨t, htmem, htsep⟩ := exists_mem_mu_eq_dScalar_of_smul_ne (D := D) (v := o8mWt 2)
     (fun t htne => hv t htne) hnotfix
   have hcoinv : D.coinvScalar χ μ ω = 0 := by

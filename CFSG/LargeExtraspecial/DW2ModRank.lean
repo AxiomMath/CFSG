@@ -78,7 +78,7 @@ theorem one_le_secRank {D : Set (V ≃ₗ[ZMod 2] V)} (hgen : Y = Subgroup.closu
     obtain ⟨g, hg, rfl⟩ := hcl d hd t ht
     refine mem_secCent_of_isInv hB (hDY _ ht) fun b hb => ?_
     have e : (g * d * g⁻¹) b - b = g (d (g⁻¹ b) - g⁻¹ b) := by
-      simp [LinearEquiv.mul_apply, map_sub]
+      simp [map_sub]
     rw [e]
     exact hA g hg _ (h0' _ (hB.inv_apply_mem hg hb))
   have hle : Y ≤ secCent A B := by

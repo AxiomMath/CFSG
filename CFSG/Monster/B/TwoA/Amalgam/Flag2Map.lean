@@ -274,8 +274,8 @@ theorem ghat_mem_Xgrp_iff
       ((QuotientGroup.mk (PO (q : AutPerm)) : OLq))⁻¹ * QuotientGroup.mk (gO dC) *
         QuotientGroup.mk (PO (q : AutPerm)) = QuotientGroup.mk (gO dC) := by
     have hr : (rK : OLq) = QuotientGroup.mk (gO dC) := alpha12_eq
-    rw [Cr, Subgroup.mem_centralizer_singleton_iff, ← Subtype.coe_inj, Subgroup.coe_mul,
-      Subgroup.coe_mul, coe_jhatToKv0, jhatToKv_ghat, hr]
+    rw [Cr, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← Subtype.coe_inj,
+      Subgroup.coe_mul, Subgroup.coe_mul, coe_jhatToKv0, jhatToKv_ghat, hr]
     constructor
     · intro e
       rw [e, inv_mul_cancel_right]

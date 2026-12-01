@@ -165,7 +165,8 @@ theorem le_centralizer_of_torus_lift {a : ℕ} (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f
         _ = (g₁ * T * g₁⁻¹) * r := by group
     rw [hNR]
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm r hr]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      hcomm r hr]
   · intro a ha
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hmem : ψ (g₁ * T * g₁⁻¹) ∈ (Λ.D.hom Λ.i₁).range := by

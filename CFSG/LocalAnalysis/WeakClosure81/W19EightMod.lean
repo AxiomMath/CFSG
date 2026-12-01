@@ -88,7 +88,7 @@ theorem exists_hyperplane_of_two_orbit {A : Subgroup G} (hAH : A ≤ H) (hA : Is
         obtain ⟨hyH, hyA, hyw⟩ := hy
         refine ⟨H.mul_mem hxH hyH, A.mul_mem hxA hyA, ?_⟩
         change M.ρ (⟨x, hxH⟩ * ⟨y, hyH⟩) w = w
-        rw [map_mul, LinearEquiv.mul_apply, hyw, hxw]
+        rw [map_mul, mul_apply_eq_comp, hyw, hxw]
       inv_mem' := fun {x} hx => by
         obtain ⟨hxH, hxA, hxw⟩ := hx
         refine ⟨H.inv_mem hxH, A.inv_mem hxA, ?_⟩
@@ -117,14 +117,14 @@ theorem exists_hyperplane_of_two_orbit {A : Subgroup G} (hAH : A ≤ H) (hA : Is
       refine ⟨hbB.2 h, fun hba => hmv ?_⟩
       have h2 : M.ρ β (M.ρ a₁ w) = w := by
         have := hbaB.1 hba
-        rwa [map_mul, LinearEquiv.mul_apply] at this
+        rwa [map_mul, mul_apply_eq_comp] at this
       calc M.ρ a₁ w = (M.ρ β)⁻¹ (M.ρ β (M.ρ a₁ w)) :=
           (LinearEquiv.symm_apply_apply _ _).symm
         _ = (M.ρ β)⁻¹ w := by rw [h2]
         _ = w := hinv _ h
     · left
       refine ⟨hbaB.2 ?_, fun hb' => hmv ?_⟩
-      · rw [map_mul, LinearEquiv.mul_apply, ← h, ← LinearEquiv.mul_apply, ← map_mul, hββ, map_one]
+      · rw [map_mul, mul_apply_eq_comp, ← h, ← mul_apply_eq_comp, ← map_mul, hββ, map_one]
         rfl
       · have := hbB.1 hb'
         rw [h] at this

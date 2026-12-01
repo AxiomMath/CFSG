@@ -407,7 +407,7 @@ theorem conjLin_pow_apply (g : GL (Fin p) K) (X : Matrix (Fin p) (Fin p) K) (n :
 
 theorem conjLin_scalar (c : Kˣ) : conjLin (GeneralLinearGroup.scalar (Fin p) c) = 1 := by
   ext X : 1
-  rw [conjLin_apply, Module.End.one_apply, GeneralLinearGroup.coe_scalar, ← map_inv,
+  rw [conjLin_apply, one_apply_eq_self, GeneralLinearGroup.coe_scalar, ← map_inv,
     GeneralLinearGroup.coe_scalar, (Matrix.scalar_commute (c : K) (fun r => Commute.all _ r) X).eq,
     Matrix.mul_assoc, ← map_mul, Units.mul_inv, map_one, Matrix.mul_one]
 
@@ -428,7 +428,7 @@ theorem conjLin_pow_A_pow (hAB : A * B * A⁻¹ * B⁻¹ = GeneralLinearGroup.sc
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [show conjLin B ^ (k + 1) = conjLin B * conjLin B ^ k from pow_succ' _ _, Module.End.mul_apply, ih,
+    rw [show conjLin B ^ (k + 1) = conjLin B * conjLin B ^ k from pow_succ' _ _, mul_apply_eq_comp, ih,
       map_smul, conjLin_A_pow hAB, smul_smul, pow_succ, mul_comm]
 
 theorem conjLin_pow_eq_one {b : Kˣ} (hb : B ^ p = GeneralLinearGroup.scalar (Fin p) b) :
@@ -581,12 +581,12 @@ theorem exists_aeval_of_commute (hp0 : 0 < p) (hω : IsPrimitiveRoot ω p)
     apply eq_smul_pow_of_eigen hp0 hω hAB hpK
     · simp only [fourier, LinearMap.sum_apply, LinearMap.smul_apply, Finset.sum_mul, Finset.mul_sum,
         Matrix.smul_mul, Matrix.mul_smul, hTk]
-    · rw [← Module.End.mul_apply, conjLin_mul_fourier hb (by rw [← pow_mul, mul_comm, pow_mul,
+    · rw [← mul_apply_eq_comp, conjLin_mul_fourier hb (by rw [← pow_mul, mul_comm, pow_mul,
         hω'.pow_eq_one, one_pow]) (pow_ne_zero _ hω0)]
       rfl
   choose d hd using hcomp
   have hsum := congrArg (fun T : Module.End K (Matrix (Fin p) (Fin p) K) => T v) (sum_fourier (B := B) hp0 hω')
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Module.End.one_apply, hd] at hsum
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, one_apply_eq_self, hd] at hsum
   refine ⟨∑ j ∈ Finset.range p, C (d j / p) * X ^ j, ?_⟩
   have hv' : v = (p : K)⁻¹ • ∑ j ∈ Finset.range p, d j • (A : Matrix (Fin p) (Fin p) K) ^ j := by
     rw [hsum, smul_smul, inv_mul_cancel₀ hpK, one_smul]
@@ -622,7 +622,7 @@ theorem det_eq_of_pow_eq_scalar (hp : p.Prime) (hp2 : p ≠ 2) (hω : IsPrimitiv
     have hmon2 : (X ^ p - C (μ : K)).Monic := monic_X_pow_sub_C _ hp.ne_zero
     have hdeg1 : (A : Matrix (Fin p) (Fin p) K).charpoly.natDegree = p := by
       rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
-    have hdeg2 : (X ^ p - C (μ : K)).natDegree = p := natDegree_X_pow_sub_C
+    have hdeg2 : (X ^ p - C (μ : K)).natDegree = p := natDegree_X_pow_sub_C (μ : K)
     have hg0 : (A : Matrix (Fin p) (Fin p) K).charpoly - (X ^ p - C (μ : K)) ≠ 0 := sub_ne_zero.2 hne
     have hlt : ((A : Matrix (Fin p) (Fin p) K).charpoly - (X ^ p - C (μ : K))).natDegree < p := by
       have h1 := degree_sub_lt_left (p := (A : Matrix (Fin p) (Fin p) K).charpoly) (q := X ^ p - C (μ : K))
@@ -890,7 +890,8 @@ theorem commute_conjAut_of_outer (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat
   have hw₀A : w₀ * A = A * w₀ :=
     ((show Commute w A from hw).mul_left ((Commute.refl A).pow_left i).inv_left).eq
   have hw₀C : conjAut p F w₀ ∈ H ⊓ Subgroup.centralizer ({conjAut p F A} : Set (MulAut (projectiveSL p F))) :=
-    ⟨hH hw₀inn, Subgroup.mem_centralizer_singleton_iff.2 (by rw [← map_mul, ← map_mul, hw₀A])⟩
+    ⟨hH hw₀inn, Subgroup.mem_centralizer_singleton_iff.2 (show conjAut p F w₀ * conjAut p F A = conjAut p F A * conjAut p F w₀ from
+        by rw [← map_mul, ← map_mul, hw₀A])⟩
   have hcO : t * conjAut p F w₀ * t⁻¹ * (conjAut p F w₀)⁻¹ ∈
       pCoreOf 2 (H ⊓ Subgroup.centralizer ({conjAut p F A} : Set (MulAut (projectiveSL p F)))) := by
     have h1 : conjAut p F w₀ * t⁻¹ * (conjAut p F w₀)⁻¹ ∈

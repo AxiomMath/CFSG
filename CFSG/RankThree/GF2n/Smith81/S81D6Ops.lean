@@ -76,7 +76,7 @@ theorem EW_mul_self [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ 
   apply LinearMap.ext
   intro w
   apply emb_injective
-  rw [Module.End.mul_apply, emb_EW hγ, emb_EW hγ, ← Module.End.mul_apply,
+  rw [mul_apply_eq_comp, emb_EW hγ, emb_EW hγ, ← mul_apply_eq_comp,
     e7Data_valid.rootOp_mul_self]
   simp
 
@@ -93,7 +93,7 @@ theorem EW_single [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ Pe
 theorem EW_mul_self_apply [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ Perp) (w : W K) :
     EW K γ (EW K γ w) = 0 := by
   have h := LinearMap.congr_fun (EW_mul_self hγ) w
-  simpa only [Module.End.mul_apply, LinearMap.zero_apply] using h
+  simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using h
 
 @[expose] def xuWUnit [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ Perp) (c : K) :
     (Module.End K (W K))ˣ where
@@ -102,15 +102,15 @@ theorem EW_mul_self_apply [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : �
   val_inv := by
     apply LinearMap.ext
     intro w
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.End.one_apply, LinearMap.smul_apply, map_sub, map_smul, EW_mul_self_apply hγ,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+      one_apply_eq_self, LinearMap.smul_apply, map_sub, map_smul, EW_mul_self_apply hγ,
       smul_zero]
     abel_nf
   inv_val := by
     apply LinearMap.ext
     intro w
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply,
-      Module.End.one_apply, LinearMap.smul_apply, map_add, map_smul, EW_mul_self_apply hγ,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply,
+      one_apply_eq_self, LinearMap.smul_apply, map_add, map_smul, EW_mul_self_apply hγ,
       smul_zero]
     abel_nf
 
@@ -165,13 +165,13 @@ theorem exists_induces [CharP K 2] {l : (Module.End K (V K))ˣ} (hl : l ∈ Lam 
   · apply LinearMap.ext
     intro w
     apply emb_injective
-    rw [Module.End.mul_apply, emb_restr h1, emb_restr h2, ← Module.End.mul_apply,
+    rw [mul_apply_eq_comp, emb_restr h1, emb_restr h2, ← mul_apply_eq_comp,
       ← Units.val_mul]
     simp
   · apply LinearMap.ext
     intro w
     apply emb_injective
-    rw [Module.End.mul_apply, emb_restr h2, emb_restr h1, ← Module.End.mul_apply,
+    rw [mul_apply_eq_comp, emb_restr h2, emb_restr h1, ← mul_apply_eq_comp,
       ← Units.val_mul]
     simp
 

@@ -217,7 +217,7 @@ theorem weights_dim_four_five [FiniteDimensional K V] [Fintype (Additive Γ →+
       exact Nat.zero_le 1
 
 theorem eq_one_of_commute_of_pow [FiniteDimensional K V] [Fintype (Additive Γ →+ ZMod 3)]
-    [Fact (Nat.Prime 2)] [CharP K 2] (hζ : IsPrimitiveRoot ζ 3) (hexp : ∀ g : Γ, g ^ 3 = 1)
+    [CharP K 2] (hζ : IsPrimitiveRoot ζ 3) (hexp : ∀ g : Γ, g ^ 3 = 1)
     (hΓ : (Fintype.card Γ : K) ≠ 0)
     (hle : ∀ χ : Additive Γ →+ ZMod 3, finrank K (charSpace ρ ζ χ) ≤ 1)
     {u : Module.End K V} {k : ℕ} (hu : u ^ 2 ^ k = 1) (hcomm : ∀ g, u * ρ g = ρ g * u) :
@@ -227,7 +227,7 @@ theorem eq_one_of_commute_of_pow [FiniteDimensional K V] [Fintype (Additive Γ �
     have huv : u v ∈ charSpace ρ ζ χ := by
       rw [mem_charSpace] at hv ⊢
       intro g
-      rw [← Module.End.mul_apply, ← hcomm g, Module.End.mul_apply, hv g, map_smul]
+      rw [← mul_apply_eq_comp, ← hcomm g, mul_apply_eq_comp, hv g, map_smul]
     by_cases hv0 : v = 0
     · rw [hv0, map_zero]
     · have hspan : charSpace ρ ζ χ = K ∙ v := by
@@ -243,10 +243,10 @@ theorem eq_one_of_commute_of_pow [FiniteDimensional K V] [Fintype (Additive Γ �
         induction j with
         | zero => simp
         | succ j ih =>
-          rw [pow_succ', Module.End.mul_apply, ih, map_smul, ← hc, smul_smul, pow_succ',
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, ← hc, smul_smul, pow_succ',
             mul_comm]
       have h1 := hpow (2 ^ k)
-      rw [hu, Module.End.one_apply] at h1
+      rw [hu, one_apply_eq_self] at h1
       have hc1 : c ^ 2 ^ k = 1 := by
         have h2 : (c ^ 2 ^ k - 1) • v = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
         exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hv0)
@@ -255,7 +255,7 @@ theorem eq_one_of_commute_of_pow [FiniteDimensional K V] [Fintype (Additive Γ �
         exact sub_eq_zero.mp (eq_zero_of_pow_eq_zero h3)
       rw [← hc, hc1', one_smul]
   ext v
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   conv_lhs => rw [eq_sum_charIdem_apply (ρ := ρ) Nat.prime_three hζ hexp hΓ v]
   rw [map_sum]
   conv_rhs => rw [eq_sum_charIdem_apply (ρ := ρ) Nat.prime_three hζ hexp hΓ v]

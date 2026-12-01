@@ -134,7 +134,7 @@ theorem semilinear_apply_center {A : GL (Fin 3) F}
     rw [SpecialLinearGroup.map_apply_coe, up3_coe, up3_coe]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [upMat, Matrix.mul_apply, Fin.sum_univ_three, RingHom.mapMatrix_apply,
+      simp [upMat, Matrix.mul_apply, Fin.sum_univ_three, 
         hA 1 0 (by decide), hA 2 0 (by decide), hA 2 1 (by decide)]
     first | linear_combination hc22 | linear_combination -hc22
   rw [key, Matrix.mul_assoc, hAi, Matrix.mul_one]

@@ -71,7 +71,7 @@ theorem symplectic_normalPrimeComplementsTrivial_of_radical_data {p f : ℕ} (hp
     S hSC hSn hSp
   ·
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hRu y hy]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hRu y hy]
   ·
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, hRp y hy, map_one]

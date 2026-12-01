@@ -319,7 +319,7 @@ omit [Finite F] in
 theorem blkRange_le_centralizer {ι : Type} [Fintype ι] [DecidableEq ι] :
     blkRange (F := F) (ι := ι) ≤ Subgroup.centralizer ({blk ι (c3, 1)} : Set _) := by
   rintro _ ⟨Y, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   simp only [MonoidHom.comp_apply, MonoidHom.inr_apply, ← map_mul]
   congr 1
   ext : 1 <;> simp
@@ -357,7 +357,8 @@ theorem Asub_le_normalizer (h3 : (3 : F) ≠ 0) :
     Asub ν (F := F) ≤ Subgroup.normalizer ((Jsub ν : Subgroup (X ν (F := F))) : Set (X ν)) := by
   rintro _ ⟨x, hx, rfl⟩
   have hc : Φ ν x ∈ Subgroup.centralizer ({a₁ ν} : Set (G ν (F := F))) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← Φ_c3, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← Φ_c3, ← map_mul,
+      ← map_mul]
     exact congrArg (Φ ν) (congrArg Subtype.val
       (isElemAbelian_Adom.1.is_comm.comm ⟨x, hx⟩ ⟨_, c3_one_mem_Adom⟩))
   exact Subgroup.le_normalizer_map (π ν) ⟨_, centralizer_le_normalizer_blkRange h3 hc, rfl⟩
@@ -470,7 +471,7 @@ theorem J2sub_normal (h3 : (3 : F) ≠ 0) :
   have hlift := mem_centralizer_of_mk_mem _ le_rfl (center_noThree ν hF) (a₂_pow_three ν)
     (Subgroup.mem_centralizer_singleton_iff.2 hcomm.symm)
   have hY : Y * blk (Lam ν) (c3, 1) = blk (Lam ν) (c3, 1) * Y := by
-    have e := Subgroup.mem_centralizer_singleton_iff.1 hlift
+    have e := (Subgroup.mem_centralizer_singleton_iff.1 hlift).eq
     simp only [MonoidHom.comp_apply, MonoidHom.inr_apply, a₂, ← map_mul] at e
     simpa using congrArg Prod.snd (blk_injective e)
   obtain ⟨_, ⟨_, ⟨R, rfl⟩, rfl⟩, hnR⟩ := hn
@@ -563,7 +564,7 @@ omit [Finite F] in
 theorem Jsub_le_centralizer_t :
     Jsub ν (F := F) ≤ Subgroup.centralizer ({π ν (tG ν)} : Set (X ν (F := F))) := by
   rintro _ ⟨_, ⟨Y, rfl⟩, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, tG]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, tG]
   simp only [MonoidHom.comp_apply, MonoidHom.inr_apply, ← map_mul]
   congr 2
   ext : 1 <;> simp
@@ -572,8 +573,8 @@ omit hF [Finite F] in
 theorem Asub_le_centralizer_t :
     Asub ν (F := F) ≤ Subgroup.centralizer ({π ν (tG ν)} : Set (X ν (F := F))) := by
   rintro _ ⟨⟨P, Q, R⟩, -, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul, tG,
-    Φ_apply, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul,
+    ← map_mul, tG, Φ_apply, ← map_mul, ← map_mul]
   congr 2
   ext : 1
   · exact (negOne_mul_comm P).symm

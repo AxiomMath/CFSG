@@ -201,7 +201,7 @@ theorem split_false (hp : p ≠ 2) [FiniteDimensional E V] (hB : B.IsSymm)
         refine mk_eq_of_smul (c := -1) ?_ fun v => ?_
         · simp [UnitaryFieldData.norm]
         · have := LinearMap.congr_fun hsT v
-          simp only [Module.End.mul_apply, LinearMap.neg_apply] at this
+          simp only [mul_apply_eq_comp, LinearMap.neg_apply] at this
           show unitaryOp T (unitaryOp s v) = (-1 : E) • unitaryOp s (unitaryOp T v)
           rw [this]
           simp

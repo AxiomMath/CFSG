@@ -38,7 +38,7 @@ private lemma sec9gd_finrank_range_sub_one {n : ℕ} {b : Module.Basis (Fin n) (
     calc (((g : V →ₗ[ZMod 3] V) - 1) (b j))
         = (g : V →ₗ[ZMod 3] V) (b j) - (1 : Module.End (ZMod 3) V) (b j) := by
           rw [LinearMap.sub_apply]
-      _ = μ j • b j - b j := by rw [Module.End.one_apply, hb]
+      _ = μ j • b j - b j := by rw [one_apply_eq_self, hb]
       _ = μ j • b j - (1 : ZMod 3) • b j := by rw [one_smul]
       _ = (μ j - 1) • b j := by rw [sub_smul]
   have hdiag : LinearMap.toMatrix b b ((g : V →ₗ[ZMod 3] V) - 1) =
@@ -88,7 +88,7 @@ theorem sec9g_mul_self_diag {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V} {g :
   rw [Subgroup.coe_mul, Subgroup.coe_one]
   apply b.ext'
   intro i
-  rw [LinearEquiv.mul_apply, h i, map_smul, h i, smul_smul]
+  rw [mul_apply_eq_comp, h i, map_smul, h i, smul_smul]
   by_cases hi : i ∈ T <;> simp [hi]
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -107,7 +107,7 @@ theorem sec9g_mul_diag {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V} {g₁ g�
     ∀ i, ((g₁ * g₂ : OGroup Q) : V ≃ₗ[ZMod 3] V) (b i) =
       (if i ∈ symmDiff T₁ T₂ then (-1 : ZMod 3) else 1) • b i := by
   intro i
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply, h₂ i, map_smul, h₁ i, smul_smul]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp, h₂ i, map_smul, h₁ i, smul_smul]
   rw [sec9gd_sign_mul_symmDiff]
 
 end CFSG.OddStandard.SmallF3.Omega

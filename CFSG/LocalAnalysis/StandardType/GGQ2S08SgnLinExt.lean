@@ -456,7 +456,7 @@ theorem frameFlip2_insert (i : Fin r) (S : Finset (Fin r)) (hi : i ∉ S) :
   apply LinearEquiv.ext
   intro v
   funext k
-  rw [LinearEquiv.mul_apply, sgnFlip2_coord, frameFlip2_apply]
+  rw [mul_apply_eq_comp, sgnFlip2_coord, frameFlip2_apply]
   simp only [frameFlip2_apply]
   cases k using Fin.lastCases with
   | last =>
@@ -494,7 +494,7 @@ theorem sgnSum2_eq (i j : Fin r) (h : i ≠ j) :
   apply LinearEquiv.ext
   intro v
   funext k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [sgnFlip2, sgnSum2, sgnDiff2]
   rw [refl_apply, refl_apply, refl_apply, refl_apply]
   by_cases hki : k = i.castSucc.castSucc
@@ -838,7 +838,7 @@ theorem exists_frame_canonical_D2 {W : Subgroup (Vn (r + 2) ≃ₗ[ZMod 3] Vn (r
     change framePerm2 σ⁻¹ c (Fin.last (r + 1)) = c (Fin.last (r + 1))
     rw [framePerm2_apply_last]
   have hwx_any (T : Finset (Fin r)) : (frameFlip2 T * w1) (xLast2 r) = xLast2 r := by
-    rw [LinearEquiv.mul_apply, framePerm2_xLast2, frameFlip2_xLast2]
+    rw [mul_apply_eq_comp, framePerm2_xLast2, frameFlip2_xLast2]
   have hvalS : ∀ i : Fin r, (frameFlip2 S (w1 c)) i.castSucc.castSucc =
       if r - k ≤ i.val then 1 else 0 := by
     intro i

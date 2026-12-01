@@ -38,10 +38,10 @@ open CFSG.KC.LQT.S CFSG.QuasithinUnique.Vol2Native.L239.RuPairs
 
 @[expose] def lt : List Nat := [172066848, 33623204, 37915712, 67212324, 167807076, 71341152, 104924320, 100828228]
 
-theorem hG : [blockPerm0, blockPerm1].map code = [37814373, 36831394] := by decide +kernel
-theorem hU : [blockTau2, blockTau3].map code = [33623204, 37915712] := by decide +kernel
-theorem hH : blockHList.map code = lh := by decide +kernel
-theorem hT : blockTList.map code = lt := by decide +kernel
+theorem hG : [blockPerm0, blockPerm1].map CFSG.KC.LQT.S.code = [37814373, 36831394] := by decide +kernel
+theorem hU : [blockTau2, blockTau3].map CFSG.KC.LQT.S.code = [33623204, 37915712] := by decide +kernel
+theorem hH : blockHList.map CFSG.KC.LQT.S.code = lh := by decide +kernel
+theorem hT : blockTList.map CFSG.KC.LQT.S.code = lt := by decide +kernel
 theorem hk : c4095 [37814373, 36831394] lh [33623204, 37915712] lt = true := by quickRfl
 
 end CFSG.KD.LQT.C4095

@@ -403,7 +403,7 @@ theorem ggPresentation {U : Type} [Group U] {D : UniversalRootDatum U} {t : Stat
   have hWR : ∀ w : GGWeyl D, ψ (ν w) ∈ R := by
     intro w
     have hle : (⊤ : Subgroup (GGWeyl D)) ≤ R.comap (ψ.comp ν) := by
-      rw [← (coxeterMatrix D.isFiniteType).toCoxeterSystem.subgroup_closure_range_simple,
+      rw [← (coxeterMatrix D.isFiniteType).toCoxeterSystem.subgroupClosure_range_simple,
         Subgroup.closure_le]
       rintro _ ⟨j, rfl⟩
       obtain ⟨r, hr, -⟩ := hsimple j

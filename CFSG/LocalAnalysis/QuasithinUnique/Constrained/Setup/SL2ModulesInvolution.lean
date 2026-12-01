@@ -181,7 +181,7 @@ theorem finrank_ker_sub_one_option (e : Option ι → ℕ) (g : SL(2, F))
     obtain ⟨⟨m, m'⟩, rfl⟩ := hΦsurj v
     have hact : tensorRep F k e g (Φ (m, m')) = Φ (B m', B m) :=
       tensorRep_swapPair e g p hA2 m m'
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero,
       LinearMap.mem_range, LinearMap.comp_apply]
     rw [hact]
     constructor
@@ -324,7 +324,7 @@ theorem finrank_fixed_rootGroup {n : ℕ} (hF : Fintype.card F = 2 ^ n) (e : ι 
   have : (⨅ t : F, LinearMap.ker (tensorRep F k e (uElt t) - 1)) =
       Submodule.span k {(baseVec : (ι → Fin 2) → k)} := by
     ext v
-    simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, Submodule.mem_span_singleton]
     rw [tensorRep_fixed_iff hF e he hlt v]
     constructor

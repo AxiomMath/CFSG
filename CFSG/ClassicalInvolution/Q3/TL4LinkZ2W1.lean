@@ -110,7 +110,7 @@ theorem eq_one_of_perfect_comm {G : Type*} [Group G] (hperf : commutator G = ⊤
 theorem not_perfect_of_surjective_comm {G A : Type*} [Group G] [CommGroup A] (φ : G →* A)
     (hφ : Function.Surjective φ) {a : A} (ha : a ≠ 1) : commutator G ≠ ⊤ := by
   intro hperf
-  have hle := Abelianization.commutator_subset_ker φ
+  have hle := Group.Abelianization.commutator_le_ker φ
   rw [hperf, top_le_iff] at hle
   obtain ⟨x, rfl⟩ := hφ a
   exact ha ((MonoidHom.mem_ker).mp (hle ▸ Subgroup.mem_top x))

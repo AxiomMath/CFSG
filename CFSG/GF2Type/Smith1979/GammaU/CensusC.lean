@@ -97,7 +97,7 @@ theorem orbitOf_inv {H : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {gens : List (Array 
     obtain ⟨g, hgm, rfl⟩ := List.mem_map.1 hf
     obtain ⟨hgc, m, hm, hmx⟩ := hg g hgm
     refine ⟨appN_lt hgc.2 x, m * l, mul_mem hm hl, ?_⟩
-    rw [vecOf_appN, LinearEquiv.mul_apply, ← hlx, hmx]
+    rw [vecOf_appN, mul_apply_eq_comp, ← hlx, hmx]
   · simp only [List.mem_singleton, forall_eq]
     exact ⟨hp, 1, one_mem _, rfl⟩
 
@@ -122,7 +122,7 @@ theorem orbit_eq {gens : List (Array ℕ)} (hg : ∀ g ∈ gens, Realizable g) {
       obtain ⟨x, hx, hxt⟩ := ih
       obtain ⟨g, hgm, hgs⟩ := hs
       refine ⟨appN g x, hcl x hx g hgm, ?_⟩
-      rw [vecOf_appN, LinearEquiv.mul_apply, ← hxt, hgs]
+      rw [vecOf_appN, mul_apply_eq_comp, ← hxt, hgs]
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨-, l, hl, hlx⟩ := orbitOf_inv (inSub_genGrp hg) hp x hx
     exact ⟨⟨l, hl⟩, hlx.symm⟩

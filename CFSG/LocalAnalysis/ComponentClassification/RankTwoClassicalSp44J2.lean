@@ -32,10 +32,9 @@ private theorem map_centralizer_singleton {X₀ X₁ : Type*} [Group X₀] [Grou
     mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← map_mul, ← map_mul, h]
+    exact h.map e.toMonoidHom
   · intro h
-    apply e.injective
-    rw [map_mul, map_mul, h]
+    simpa using h.map e.symm.toMonoidHom
 
 theorem SimpleIn.of_equiv {X₀ X₁ : Type*} [Group X₀] [Group X₁] (e : X₀ ≃* X₁) {x : X₀}
     (h : SimpleIn (e x)) : SimpleIn x := by

@@ -149,7 +149,7 @@ theorem exists_g2Derived_of_cls [DecidableEq K] (hK : Nat.card K = 2) {m m' : qu
         γ b = m → γ' b = m' → ∃ γ ∈ ⁅quasithinG2 K, quasithinG2 K⁆, γ m = m' := by
     intro b γ γ' hγ hγ' hγm hγm'
     refine ⟨γ' * γ⁻¹, Subgroup.mul_mem _ hγ' (Subgroup.inv_mem _ hγ), ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.coe_inv, ← hγm, LinearEquiv.symm_apply_apply, hγm']
+    rw [mul_apply_eq_comp, LinearEquiv.coe_inv, ← hγm, LinearEquiv.symm_apply_apply, hγm']
   by_cases hn0 : zornNorm m = 0
   · obtain ⟨γ, hγ, hγm⟩ := hA hn0
     obtain ⟨γ', hγ', hγm'⟩ := hA' (hn.1 hn0)

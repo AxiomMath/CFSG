@@ -37,10 +37,12 @@ theorem exists_t {H : Type} [Group H] [Finite H] {L S : Subgroup H} [L.Normal]
   have hSX : S ≤ X := le_sup_left
   obtain ⟨R, hR⟩ := (hS.comap_subtype (K := X)).exists_le_sylow
   have hRc : Nat.card R = 2 ^ (a + 1) := by
+    have hvo : multiplicity 2 o = 0 := by
+      simpa only [Nat.padicValNat_def] using
+        P211.v2_odd (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
     rw [R.card_eq_multiplicity, hX2, Nat.factorization_def _ Nat.prime_two,
-      padicValNat.mul (by positivity) (by rintro rfl; exact hodd (dvd_zero 2)),
-      padicValNat.prime_pow, P211.v2_odd (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd)),
-      add_zero]
+      Nat.multiplicity_mul (by positivity) (by rintro rfl; exact hodd (dvd_zero 2)),
+      Nat.multiplicity_prime_pow, hvo, add_zero]
   set R' := (R : Subgroup X).map X.subtype with hR'
   have hR'c : Nat.card R' = 2 ^ (a + 1) := by
     rw [hR', Subgroup.card_map_of_injective X.subtype_injective, hRc]

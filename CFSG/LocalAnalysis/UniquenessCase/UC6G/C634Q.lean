@@ -126,7 +126,8 @@ theorem c634Q_of_inputs (h629 : m.C629) : m.C634Q := by
       have h3 := Subgroup.comap_map_eq (QuotientGroup.mk' P) (commutator ↥m.K)
       rw [h2, Subgroup.comap_top, QuotientGroup.ker_mk'] at h3
       exact h3.symm
-    let ab : ↥m.K →* Abelianization (↥m.K ⧸ T) := (Abelianization.of).comp (QuotientGroup.mk' T)
+    let ab : ↥m.K →* Group.Abelianization (↥m.K ⧸ T) :=
+      (Group.Abelianization.of).comp (QuotientGroup.mk' T)
     have htop : (Subgroup.closure (((↑) : ↥m.K → G) ⁻¹'
         {x | ∃ g ∈ m.M, ∃ z ∈ m.Z, x = g * z * g⁻¹}) : Subgroup ↥m.K) = ⊤ :=
       Subgroup.closure_closure_coe_preimage
@@ -150,7 +151,7 @@ theorem c634Q_of_inputs (h629 : m.C629) : m.C634Q := by
       intro k
       have hk : k ∈ commutator ↥m.K ⊔ P := by rw [hcomsup]; trivial
       obtain ⟨c, hc, u, hu, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hk
-      have hc1 : ab c = 1 := Abelianization.commutator_subset_ker ab hc
+      have hc1 : ab c = 1 := Group.Abelianization.commutator_le_ker ab hc
       have hu1 : ab u = 1 := by
         have h1 : orderOf (ab u) ∣ m.r := orderOf_dvd_of_pow_eq_one (hpow u)
         have h2 : orderOf (ab u) ∣ Nat.card P :=
@@ -162,8 +163,8 @@ theorem c634Q_of_inputs (h629 : m.C629) : m.C634Q := by
     rw [eq_top_iff]
     intro x _
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
-    have : Abelianization.of (QuotientGroup.mk k : ↥m.K ⧸ T) = 1 := hab1 k
-    rw [← Abelianization.ker_of]
+    have : Group.Abelianization.of (QuotientGroup.mk k : ↥m.K ⧸ T) = 1 := hab1 k
+    rw [← Group.Abelianization.ker_of]
     exact this
   ·
     have := hsimple

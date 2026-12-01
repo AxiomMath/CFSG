@@ -65,7 +65,7 @@ theorem sum_eq_zero_of_injective_of_cube {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ 
   have hr : ∀ i, (d i / d 0) ^ 3 = 1 := fun i => by
     rw [div_pow, hd3, hd3, div_self (by rw [← hd3 0]; exact pow_ne_zero 3 hd0)]
   have hne : ∀ i j, i ≠ j → d i / d 0 ≠ d j / d 0 := fun i j hij h =>
-    hij (hd (by rwa [div_left_inj' hd0] at h))
+    hij (hd (by rwa [div_left_inj₀ hd0] at h))
   have h01 := hne 0 1 (by decide)
   have h02 := hne 0 2 (by decide)
   have h12 := hne 1 2 (by decide)
@@ -96,7 +96,7 @@ theorem prod_eq_of_injective_of_cube {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 
   have hr : ∀ i, (d i / d 0) ^ 3 = 1 := fun i => by
     rw [div_pow, hd3, hd3, div_self (by rw [← hd3 0]; exact pow_ne_zero 3 hd0)]
   have hne : ∀ i j, i ≠ j → d i / d 0 ≠ d j / d 0 := fun i j hij h =>
-    hij (hd (by rwa [div_left_inj' hd0] at h))
+    hij (hd (by rwa [div_left_inj₀ hd0] at h))
   have h01 := hne 0 1 (by decide)
   have h02 := hne 0 2 (by decide)
   have h12 := hne 1 2 (by decide)

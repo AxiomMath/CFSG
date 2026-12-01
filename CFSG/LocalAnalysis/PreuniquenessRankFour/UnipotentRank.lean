@@ -84,7 +84,7 @@ theorem prime_order_linear_displacement_nilpotent
   obtain ⟨remainder, hequal⟩ := hcommute.exists_add_pow_prime_eq (Fact.out : prime.Prime)
   have hcast : (prime : Module.End (ZMod prime) space) = 0 := by
     ext member
-    rw [Module.End.natCast_apply]
+    rw [natCast_apply_eq_smul]
     change prime • member = 0
     rw [← Nat.cast_smul_eq_nsmul (ZMod prime), CharP.cast_eq_zero (ZMod prime) prime, zero_smul]
   have hnegPower : (-1 : Module.End (ZMod prime) space) ^ prime = -1 := by

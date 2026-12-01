@@ -278,10 +278,10 @@ theorem te6NotGraphField3_of_productP1 (hP : Q3TC.ProductP1Input3) [IsSimpleGrou
       rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
       refine ⟨hLmem, ?_⟩
       rintro _ ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0, ← map_mul, ← map_mul]
-      have := planeGroupU_le_centralizer hp2 le_rfl hPnd hP2 hPle hx
-      rw [Subgroup.mem_centralizer_singleton_iff] at this
-      rw [this]
+      have hcent := planeGroupU_le_centralizer hp2 le_rfl hPnd hP2 hPle hx
+      rw [Subgroup.mem_centralizer_singleton_iff] at hcent
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hw0]
+      exact hcent.map Θ
     have hLx : (planeGroupU (GaloisField 3 2) 3 1 P).map Θ ∈
         centralizingMembers (conjClass3 K) {z * nd.w 0} :=
       (mem_centralizingMembers_pair.mp hLvis).1

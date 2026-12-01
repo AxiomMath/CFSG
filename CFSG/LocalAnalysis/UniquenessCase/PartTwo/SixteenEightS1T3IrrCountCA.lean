@@ -128,6 +128,7 @@ private theorem s16t3_stableUnder_commSub {J : Subgroup W} (_hJ : StableUnder L 
   | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
   | inv a _ ha => rw [map_inv]; exact inv_mem ha
 
+omit [Finite W] in
 theorem s16t3_commSub_mem_irrSet_of_natural (hq : CFSG.Open.IsQuasisimple ↥L)
     {I : Subgroup W} (hZI : fixV L ≤ I) (hnat : SumOfNatShape L I (fixV L) 1) :
     commSub I L ∈ irrSet L ∧ SumOfNatShape L (commSub I L) (commSub I L ⊓ fixV L) 1 ∧

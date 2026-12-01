@@ -385,14 +385,14 @@ private lemma f_comm_Tij (f : A5Cube.Cube (ZMod 2) →ₗ[ZMod 2] A5Cube.Cube (Z
   have hA' : f ∘ₗ (cubeAct (elem 0 j) - 1) = (cubeAct (elem 0 j) - 1) ∘ₗ f := by
     refine LinearMap.ext fun x => ?_
     change f ((cubeAct (elem 0 j) - 1) x) = (cubeAct (elem 0 j) - 1) (f x)
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     have hx := congrFun (congrArg DFunLike.coe hA) x
     simp only [LinearMap.comp_apply] at hx
     rw [hx]
   have hB' : f ∘ₗ (cubeAct (elem i 5) - 1) = (cubeAct (elem i 5) - 1) ∘ₗ f := by
     refine LinearMap.ext fun x => ?_
     change f ((cubeAct (elem i 5) - 1) x) = (cubeAct (elem i 5) - 1) (f x)
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     have hx := congrFun (congrArg DFunLike.coe hB) x
     simp only [LinearMap.comp_apply] at hx
     rw [hx]
@@ -527,19 +527,19 @@ private lemma transvection_W_mem (x y z : Fin 6) (hxy : x ≠ y) (hyz : y ≠ z)
   rw [LinearMap.sub_apply, cubeAct_elem_w3 0 5 (by decide) x y z]
   by_cases hx : x = 5
   · rw [ite_eq_left hx, ite_eq_right (Ne.symm (hx ▸ hxy)), ite_eq_right (Ne.symm (hx ▸ hxz))]
-    simp only [add_zero, Module.End.one_apply]
+    simp only [add_zero, one_apply_eq_self]
     rw [add_sub_cancel_left]
     exact w3_0_in_spanLines y z (Ne.symm (hx ▸ hxy)) (Ne.symm (hx ▸ hxz))
   · rw [ite_eq_right hx]
     by_cases hy : y = 5
     · rw [ite_eq_left hy, ite_eq_right (Ne.symm (hy ▸ hyz))]
-      simp only [add_zero, Module.End.one_apply]
+      simp only [add_zero, one_apply_eq_self]
       rw [add_sub_cancel_left, ← w3_swap12]
       exact w3_0_in_spanLines x z (hy ▸ hxy) (Ne.symm (hy ▸ hyz))
     · rw [ite_eq_right hy]
       by_cases hz : z = 5
       · rw [ite_eq_left hz]
-        simp only [add_zero, Module.End.one_apply]
+        simp only [add_zero, one_apply_eq_self]
         rw [add_sub_cancel_left, ← w3_swap23, ← w3_swap12]
         exact w3_0_in_spanLines x y (hz ▸ hxz) (hz ▸ hyz)
       · rw [ite_eq_right hz]

@@ -261,9 +261,9 @@ theorem le_centralizer_iff_locImg [Finite G] {Ω : Set (Subgroup G)} (hΩ : InCl
       locImg Ω x L ≤ Subgroup.centralizer ({locMk Ω x y} : Set (locQuot Ω x)) := by
   constructor
   · rintro h _ ⟨b, hb, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (h hb))
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
+    exact congrArg (locMk Ω x)
+      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (h hb)).eq)
   · intro h l hl
     obtain ⟨z, hz⟩ := hΩ.classical L hL.1
     have hperf := (hz.subgroupOf p f (le_centralizingLayer hL)).perfect
@@ -289,8 +289,8 @@ theorem le_centralizer_iff_map {K X : Type*} [Group K] [Group X] (φ : K →* X)
       R.map φ ≤ Subgroup.centralizer ({φ k} : Set X) := by
   constructor
   · rintro h _ ⟨b, hb, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (h hb)]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (Subgroup.mem_centralizer_singleton_iff.mp (h hb)).eq]
   · intro h r hr
     have hperf : Group.IsPerfect ↥R := Subgroup.isPerfect_iff.mpr (le_antisymm
       (Subgroup.commutator_le.mpr fun a ha b hb => by

@@ -83,9 +83,7 @@ theorem harris_skeleton {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite �
     have hle : (centralizer ({t} : Set Γ)).map ρ ≤ R ⊓ centralizer ({ρ t} : Set M) := by
       rintro _ ⟨g, hg, rfl⟩
       refine Subgroup.mem_inf.2 ⟨hρR ⟨g, rfl⟩, ?_⟩
-      rw [mem_centralizer_singleton_iff]
-      have hg' : g * t = t * g := mem_centralizer_singleton_iff.1 hg
-      rw [← map_mul, ← map_mul, hg']
+      exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.1 hg).map ρ)
     have h1 := Subgroup.card_dvd_of_le hle
     rw [hcardC, hc, card_inf_centralizer_conj hcR] at h1
     exact h1
@@ -115,8 +113,8 @@ theorem harris_skeleton {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite �
     have hzR : c⁻¹ * ρ y * c ∈ R := R.mul_mem (R.mul_mem (R.inv_mem hcR) hρyR) hcR
     have hzc : c⁻¹ * ρ y * c ∈ centralizer ({r j} : Set M) := by
       rw [mem_centralizer_singleton_iff]
-      have hyt : ρ y * ρ t = ρ t * ρ y := by
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy]
+      have hyt : ρ y * ρ t = ρ t * ρ y :=
+        (mem_centralizer_singleton_iff.1 hy).map ρ
       rw [hc] at hyt
       calc c⁻¹ * ρ y * c * r j = c⁻¹ * (ρ y * (c * r j * c⁻¹)) * c := by group
         _ = c⁻¹ * ((c * r j * c⁻¹) * ρ y) * c := by rw [hyt]
@@ -130,9 +128,7 @@ theorem harris_skeleton {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite �
     have hle : (centralizer ({y} : Set Γ)).map ρ ≤ R ⊓ centralizer ({ρ y} : Set M) := by
       rintro _ ⟨g, hg, rfl⟩
       refine Subgroup.mem_inf.2 ⟨hρR ⟨g, rfl⟩, ?_⟩
-      rw [mem_centralizer_singleton_iff]
-      have hg' : g * y = y * g := mem_centralizer_singleton_iff.1 hg
-      rw [← map_mul, ← map_mul, hg']
+      exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.1 hg).map ρ)
     rw [← Subgroup.card_map_of_injective hρ]
     exact Subgroup.card_dvd_of_le hle
 

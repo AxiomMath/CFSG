@@ -115,7 +115,7 @@ theorem simpleSystems_conj {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintyp
         TauCeti.coxeterOrder (C k l * C l k) := by
       rw [← hτw k, ← hτw l, ← map_mul, MulEquiv.orderOf_eq,
         (coxeterMatrix hC).toCoxeterSystem.orderOf_simple_mul_simple]
-      simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+      simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
     exact coxeterOrder_injOn hmem (hC.apply_mul_apply_mem_of_ne hkl) (hord.symm.trans hordC)
   obtain ⟨par, root, depth, hpar, hdepth⟩ := hT
   have hC0 : ∀ k l, k ≠ l → C k l = 0 → a k l = 0 := by
@@ -176,9 +176,9 @@ theorem simpleSystems_conj {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintyp
       linear_combination (a k l * a l k * ε l * ε l) * hε2 k + (a k l * a l k) * hε2 l
   have hcox : coxeterMatrix hA' = coxeterMatrix hC := by
     refine CoxeterMatrix.ext (Matrix.ext fun k l => ?_)
-    have := TauCeti.coxeterMatrixOfCartanMatrix_apply A' hA'.apply_self
+    have := CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A' hA'.apply_self
       (fun _ _ h => hA'.apply_mul_apply_mem_of_ne h) k l
-    have h' := TauCeti.coxeterMatrixOfCartanMatrix_apply C hC.apply_self
+    have h' := CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply C hC.apply_self
       (fun _ _ h => hC.apply_mul_apply_mem_of_ne h) k l
     rw [hAA] at this
     exact this.trans h'.symm
@@ -206,7 +206,7 @@ theorem simpleSystems_conj {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintyp
       ext x
       simp [t]
     rw [hr, ← MonoidHom.map_closure,
-      (coxeterMatrix hC).toCoxeterSystem.subgroup_closure_range_simple,
+      (coxeterMatrix hC).toCoxeterSystem.subgroupClosure_range_simple,
       Subgroup.map_top_of_surjective _ τ.surjective]
   have hsurj : Function.Surjective h := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← hgen, Subgroup.closure_le]

@@ -20,10 +20,11 @@ theorem map_inf_centralizer_of_isPGroup {H : Type*} [Group H] [Finite H] {A : Su
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨hxA, hxe⟩ := mem_inf.mp hx
     refine mem_inf.mpr ⟨mem_map_of_mem _ hxA, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hxe]
+    rw [commute_iff_eq, ← map_mul, ← map_mul, (mem_centralizer_singleton_iff.mp hxe).eq]
   · rintro _ ⟨⟨x, hxA, rfl⟩, hxe⟩
     refine mem_map_of_mem _ (mem_inf.mpr ⟨hxA, mem_centralizer_singleton_iff.mpr ?_⟩)
-    have h1 := mem_centralizer_singleton_iff.mp hxe
+    rw [commute_iff_eq]
+    have h1 := (mem_centralizer_singleton_iff.mp hxe).eq
     rw [← map_mul, ← map_mul] at h1
     exact OddQuot.injOn_of_isPGroup hA (mul_mem hxA he) (mul_mem he hxA) h1
 

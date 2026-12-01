@@ -20,7 +20,7 @@ theorem eq_smul_of_mulVec_eq_zero_of_rank {A : Matrix (Fin d) (Fin d) k}
     change A.rank + _ = d at h
     omega
   have hw' : (⟨w, hw⟩ : LinearMap.ker A.mulVecLin) ≠ 0 := fun h => hw0 (congrArg Subtype.val h)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hw').1 hker ⟨x, hx⟩
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hw').1 hker ⟨x, hx⟩
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 
 theorem corank_one_two_sided_spanning_full_algebra (hd : 2 ≤ d)

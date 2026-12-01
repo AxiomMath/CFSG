@@ -46,14 +46,14 @@ theorem exists_g_five
     decide
   have hT32 : Nat.card T = 32 := by
     have := h.sylowT.card_eq
-    rw [hC480, Nat.factorization_def _ Nat.prime_two] at this
+    rw [hC480, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at this
     rw [this]
     decide +kernel
   have hS64 : Nat.card S = 64 := by
     have h1 : Nat.card S = Nat.card φ.range :=
       Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv
     have h2 := hφsyl.card_eq
-    rw [Subgroup.card_top, card_A9, Nat.factorization_def _ Nat.prime_two] at h2
+    rw [Subgroup.card_top, card_A9, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at h2
     rw [h1, h2]
     decide +kernel
   have hidx : (T.subgroupOf S).index = 2 := by

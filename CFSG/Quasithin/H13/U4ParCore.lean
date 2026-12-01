@@ -48,7 +48,7 @@ theorem slU_mul_slL_ne : slU h * slL h ≠ slL h * slU h := by
     (A : Matrix (Fin 2) (Fin 2) h.fixedField)) hc
   simp only [Matrix.SpecialLinearGroup.coe_mul] at hm
   have := congrFun (congrFun hm 0) 0
-  simp [slU, slL, mul_apply, Fin.sum_univ_two] at this
+  simp [slU, slL, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem isSimpleGroup_sl2 (hm : 2 ≤ m) :
     IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) h.fixedField) := by
@@ -148,7 +148,7 @@ theorem rho_bar_of_mem_parH {g : hypSU h 2 0} (hg : g ∈ parH h) :
       ((g : GL Ix K) : Matrix Ix Ix K) k j = hypGram 2 0 K i j := by
     intro i j
     have := congrFun (congrFun hgram i) j
-    rw [mul_apply] at this
+    rw [Matrix.mul_apply] at this
     simpa only [mul_hypGram_apply, transpose_apply, map_apply] using this
   have e1 := entry ie2 ie2
   have e2 := entry ie2 if2
@@ -193,7 +193,7 @@ theorem det_rhoFMat (g : parH h) : (rhoFMat h g).det = 1 := by
     have := congrFun (congrFun (rho_mul h (parH_le_parP h g.2) (parH_le_parP h g'.2)) i) j
     change rho h (g * g' : parH h) i j =
       (((rhoFMat h g * rhoFMat h g') i j : h.fixedField) : K)
-    rw [Subgroup.coe_mul, this, mul_apply, mul_apply, Fin.sum_univ_two, Fin.sum_univ_two]
+    rw [Subgroup.coe_mul, this, Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_two]
     simp [rhoFMat]
 
 theorem rho_levHom (A : Matrix.SpecialLinearGroup (Fin 2) h.fixedField) :
@@ -430,8 +430,8 @@ theorem perfectCore_parP_le_centralizer :
   apply hypSU_ext
   rw [coe_mul_hypSU, coe_mul_hypSU, hz]
   ext i j
-  rw [mul_apply, sum_ix, mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, c2, c3, c4, r2, r4, hchi, hff, add_comm]
+    simp [sMat_apply, c2, c3, c4, r2, r4, hchi, hff, add_comm]
 
 end CFSG.Quasithin.H13.U4Par

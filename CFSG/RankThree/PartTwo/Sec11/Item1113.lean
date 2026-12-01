@@ -258,7 +258,8 @@ theorem Sec11Data.closure_rs_le_normalizer (h45 : Sec4.Item4_5) (h113 : Item113)
     (Subgroup.normalizer (L : Set G)).subtype with hM
   have hrM : r ∈ M := ⟨⟨r, hRL hrR⟩, Subgroup.mem_centralizer_singleton_iff.mpr rfl, rfl⟩
   have hsM : s ∈ M := ⟨⟨s, hRL hsR⟩, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    rw [hρs, one_mul, mul_one]), rfl⟩
+    rw [hρs]
+    exact Commute.one_left _), rfl⟩
   have haM : a ∈ M := by
     have : Subgroup.closure ({r, s} : Set G) ≤ M := by
       rw [Subgroup.closure_le]

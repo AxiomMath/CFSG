@@ -349,7 +349,7 @@ theorem torus5_conj_rootUB (hσσ : ∀ x, σ (σ x) = x) {p : ℕ} {g : ↥(SU 
     fin_cases i <;> fin_cases j <;>
       simp [blkB, tr2, Matrix.transvection, dvec4, Matrix.mul_diagonal, Matrix.diagonal_mul,
         map_mul, map_inv₀, hσa, hσb]
-    all_goals field_simp
+    field_simp
   have : g * suBlockB σ hσσ (tr2 c) * g⁻¹ =
       suBlockB σ hσσ (tr2 ((a : K) * c * (b : K)⁻¹)) := by
     rw [h, mul_inv_cancel_right]

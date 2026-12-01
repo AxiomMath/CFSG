@@ -144,7 +144,7 @@ theorem chi_diagHom_mul (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) (t
     χ (diagHom 3 K (t * t')) = χ (diagHom 3 K t) * χ (diagHom 3 K t') := by
   apply smul_left_injective k ht.2.1
   change χ (diagHom 3 K (t * t')) • y₀ = (χ (diagHom 3 K t) * χ (diagHom 3 K t')) • y₀
-  rw [← rep_diagHom_y₀ ht, map_mul, map_mul, Module.End.mul_apply, rep_diagHom_y₀ ht t',
+  rw [← rep_diagHom_y₀ ht, map_mul, map_mul, mul_apply_eq_comp, rep_diagHom_y₀ ht t',
     map_smul, rep_diagHom_y₀ ht t, smul_smul, mul_comm]
 
 omit [CharP k 2] in
@@ -152,7 +152,7 @@ theorem chi_diagHom_one (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) :
     χ (diagHom 3 K 1) = 1 := by
   apply smul_left_injective k ht.2.1
   change χ (diagHom 3 K 1) • y₀ = (1 : k) • y₀
-  rw [← rep_diagHom_y₀ ht, map_one, map_one, Module.End.one_apply, one_smul]
+  rw [← rep_diagHom_y₀ ht, map_one, map_one, one_apply_eq_self, one_smul]
 
 omit [CharP k 2] in
 theorem epsChar_mul (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) (c : Fin 3) (a b : Kˣ) :
@@ -212,9 +212,9 @@ omit [CharP k 2] in
 theorem rep_diagHom_weyl (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) {n : StatedSp 3 K}
     {π : (Fin 3 → Kˣ) → (Fin 3 → Kˣ)} (hπ : ∀ t, n⁻¹ * diagHom 3 K t * n = diagHom 3 K (π t))
     (t : Fin 3 → Kˣ) : ρ (diagHom 3 K t) (ρ n y₀) = χ (diagHom 3 K (π t)) • ρ n y₀ := by
-  rw [← Module.End.mul_apply, ← map_mul,
+  rw [← mul_apply_eq_comp, ← map_mul,
     show diagHom 3 K t * n = n * (n⁻¹ * diagHom 3 K t * n) by group, hπ, map_mul,
-    Module.End.mul_apply, rep_diagHom_y₀ ht, map_smul]
+    mul_apply_eq_comp, rep_diagHom_y₀ ht, map_smul]
 
 omit [CharP k 2] in
 theorem rep_ne_zero (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) (n : StatedSp 3 K) :
@@ -222,7 +222,7 @@ theorem rep_ne_zero (ht : (spCurtisDatum 3 K).IsCurtisType ρ y₀ χ μ) (n : S
   intro h
   apply ht.2.1
   have := congrArg (ρ n⁻¹) h
-  rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+  rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
     map_zero] at this
 
 omit [CharP k 2] in

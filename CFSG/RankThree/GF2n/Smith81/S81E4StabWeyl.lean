@@ -37,7 +37,7 @@ theorem endo_inv_single {n : e7Data_valid.minGroup K} {a : Fin e7Data.d} {c : K}
     c ≠ 0 ∧ endoE n⁻¹ (Finsupp.single a 1) = c⁻¹ • Finsupp.single a 1 := by
   have hinv : ∀ v, endoE n⁻¹ (endoE n v) = v := fun v => by
     change e7Data_valid.endo K n⁻¹ (e7Data_valid.endo K n v) = v
-    rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hc
@@ -60,7 +60,7 @@ theorem pr_weylAction_of_actsAs [CharP K 2] {n : e7Data_valid.minGroup K} {w : W
   obtain ⟨hc0, hci⟩ := endo_inv_single hc
   have hinv : ∀ v, endoE n⁻¹ (endoE n v) = v := fun v => by
     change e7Data_valid.endo K n⁻¹ (e7Data_valid.endo K n v) = v
-    rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
   have hroot : ∀ δ : Fin (Tag.rank .E7) → ℤ, IsRoot .E7 δ →
       IsRoot .E7 (weylAction (e7Datum K).isFiniteType w δ) := fun δ hδ =>
     (e7Data_valid.mem_minDatum_roots isFiniteType_cartan_E7 K).1
@@ -79,8 +79,8 @@ theorem pr_weylAction_of_actsAs [CharP K 2] {n : e7Data_valid.minGroup K} {w : W
       obtain ⟨x, hx, rfl⟩ := hy
       have hx0 := h x hx
       change e7Data_valid.endo K (n * x * n⁻¹) (Finsupp.single a 1) = Finsupp.single a 1
-      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply,
-        Module.End.mul_apply]
+      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       change endoE n (endoE x (endoE n⁻¹ (Finsupp.single a 1))) = Finsupp.single a 1
       rw [hci, map_smul, hx0, map_smul, hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
     · intro h x hx
@@ -90,8 +90,8 @@ theorem pr_weylAction_of_actsAs [CharP K 2] {n : e7Data_valid.minGroup K} {w : W
         exact ⟨x, hx, rfl⟩
       have h1 := h _ hy
       change e7Data_valid.endo K (n * x * n⁻¹) (Finsupp.single a 1) = Finsupp.single a 1 at h1
-      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply,
-        Module.End.mul_apply] at h1
+      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp] at h1
       change endoE n (endoE x (endoE n⁻¹ (Finsupp.single a 1))) = Finsupp.single a 1 at h1
       rw [hci, map_smul] at h1
       have h2 := congrArg (endoE n⁻¹) h1
@@ -131,7 +131,7 @@ private theorem nW_shift_eq [CharP K 2] {w : W7 K}
         (Finsupp.single a 1 : V K) := by
       change e7Data_valid.endo K (nW K w)⁻¹
         (e7Data_valid.endo K (nW K w) (Finsupp.single a 1)) = _
-      rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
     rwa [hπ a] at h
   have hx : endoE (e7Data_valid.xm K δ 1) (Finsupp.single a 1) =
       Finsupp.single a 1 + Finsupp.single (shift δ a) 1 := by
@@ -143,8 +143,8 @@ private theorem nW_shift_eq [CharP K 2] {w : W7 K}
       Finsupp.single (π a) 1 + Finsupp.single (π (shift δ a)) 1 := by
     change e7Data_valid.endo K (nW K w * e7Data_valid.xm K δ 1 * (nW K w)⁻¹)
       (Finsupp.single (π a) 1) = _
-    rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply,
-      Module.End.mul_apply]
+    rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     rw [hinv a, hx, map_add, hπ a, hπ (shift δ a)]
   have hy : nW K w * e7Data_valid.xm K δ 1 * (nW K w)⁻¹ ∈
       e7Data_valid.rootGroup K δ' := by

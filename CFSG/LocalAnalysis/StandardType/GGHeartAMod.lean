@@ -208,7 +208,7 @@ theorem ggWAut_sym_norm' {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Module
       simp only [S]
       group
     calc a v = ((w : V ≃ₗ[ZMod 3] V) * S) v := by rw [hwS]
-      _ = (w : V ≃ₗ[ZMod 3] V) (S v) := by rw [LinearEquiv.mul_apply]
+      _ = (w : V ≃ₗ[ZMod 3] V) (S v) := by rw [mul_apply_eq_comp]
       _ = (w : V ≃ₗ[ZMod 3] V) v := by rw [h1 v]
   · refine ⟨(w : V ≃ₗ[ZMod 3] V), w.2, Or.inr ?_⟩
     intro v
@@ -216,7 +216,7 @@ theorem ggWAut_sym_norm' {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Module
       simp only [S]
       group
     calc a v = ((w : V ≃ₗ[ZMod 3] V) * S) v := by rw [hwS]
-      _ = (w : V ≃ₗ[ZMod 3] V) (S v) := by rw [LinearEquiv.mul_apply]
+      _ = (w : V ≃ₗ[ZMod 3] V) (S v) := by rw [mul_apply_eq_comp]
       _ = (w : V ≃ₗ[ZMod 3] V) (-v) := by rw [h1 v]
       _ = -((w : V ≃ₗ[ZMod 3] V) v) := by simp
 

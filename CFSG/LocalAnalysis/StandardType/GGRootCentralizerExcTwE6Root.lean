@@ -69,7 +69,7 @@ theorem RootCentExc.exists_conj_xm_highRoot_twE6 {f : ℕ} (hf : 1 ≤ f)
         RootCentExc.f4HighRoot := by
     change (weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) w⁻¹ *
       weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) w) RootCentExc.f4HighRoot = _
-    rw [← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [e] at h
   obtain ⟨c, hcθ, hc⟩ := (mem_twistedRootGroup_iff_of_fixed (frobQ 2 f)
     RootCentExc.isRoot_e6HighRoot RootCentExc.proj_e6HighRoot RootCentExc.rho_e6HighRoot _).1 h

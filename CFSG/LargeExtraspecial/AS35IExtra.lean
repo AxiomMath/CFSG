@@ -14,12 +14,12 @@ open Subgroup Asc77 CFSG.RankThree.Literature.FSmith
 open CFSG.LocalAnalysis.GorensteinLyons.InvolutionTrichotomy
 
 abbrev extraModule {P : Type} [Group P] [Finite P] (hP : IsExtraspecialPGroup 2 P) :
-    Module (ZMod 2) (Additive (Abelianization P)) :=
+    Module (ZMod 2) (Additive (Group.Abelianization P)) :=
   AddCommGroup.zmodModule fun v => by
     obtain ⟨x, rfl⟩ := exists_ofMul_of v
     rw [← ofMul_pow, ← map_pow]
     have hx : x ^ 2 ∈ commutator P := hP.2.1 ▸ sq_mem_center hP x
-    rw [← Abelianization.ker_of] at hx
+    rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
     rfl
 
@@ -28,16 +28,16 @@ theorem card_centralizer_mul_card {P : Type} [Group P] [Finite P] (hP : IsExtras
     Nat.card (centralizer (A : Set P)) * Nat.card A = 2 * Nat.card P := by
   classical
   let _ := extraModule hP
-  have : Module.Finite (ZMod 2) (Additive (Abelianization P)) := Module.Finite.of_finite
-  set S : Submodule (ZMod 2) (Additive (Abelianization P)) :=
-    AddSubgroup.toZModSubmodule 2 (Subgroup.toAddSubgroup (A.map Abelianization.of)) with hSdef
-  have hmemS : ∀ y : P, Additive.ofMul (Abelianization.of y) ∈ S ↔ y ∈ A := by
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization P)) := Module.Finite.of_finite
+  set S : Submodule (ZMod 2) (Additive (Group.Abelianization P)) :=
+    AddSubgroup.toZModSubmodule 2 (Subgroup.toAddSubgroup (A.map Group.Abelianization.of)) with hSdef
+  have hmemS : ∀ y : P, Additive.ofMul (Group.Abelianization.of y) ∈ S ↔ y ∈ A := by
     intro y
     rw [hSdef, AddSubgroup.mem_toZModSubmodule, Additive.mem_toAddSubgroup, Subgroup.mem_map]
     constructor
     · rintro ⟨a, ha, h'⟩
-      have h1 : Abelianization.of a = Abelianization.of y := h'
-      rw [MonoidHom.eq_iff, Abelianization.ker_of, hP.2.1] at h1
+      have h1 : Group.Abelianization.of a = Group.Abelianization.of y := h'
+      rw [MonoidHom.eq_iff, Group.Abelianization.ker_of, hP.2.1] at h1
       have := mul_mem ha (inv_mem (hA h1))
       simpa using this
     · intro hy
@@ -56,11 +56,11 @@ theorem card_centralizer_mul_card {P : Type} [Group P] [Finite P] (hP : IsExtras
       exact (polar_extraspecialQuadForm_eq_zero_iff hP a y).1 h1
     · intro hy v hv
       obtain ⟨a, rfl⟩ := exists_ofMul_of v
-      show QuadraticMap.polar (extraspecialQuadForm hP) (Additive.ofMul (Abelianization.of a))
-        (Additive.ofMul (Abelianization.of y)) = 0
+      show QuadraticMap.polar (extraspecialQuadForm hP) (Additive.ofMul (Group.Abelianization.of a))
+        (Additive.ofMul (Group.Abelianization.of y)) = 0
       rw [polar_extraspecialQuadForm_eq_zero_iff]
       exact hy a ((hmemS a).1 hv)
-  have htop : preim (⊤ : Submodule (ZMod 2) (Additive (Abelianization P))) = ⊤ := by
+  have htop : preim (⊤ : Submodule (ZMod 2) (Additive (Group.Abelianization P))) = ⊤ := by
     ext y
     simp [mem_preim]
   have hdim := LinearMap.BilinForm.finrank_add_finrank_orthogonal' (B := Bf) S
@@ -68,7 +68,7 @@ theorem card_centralizer_mul_card {P : Type} [Group P] [Finite P] (hP : IsExtras
     inf_bot_eq, finrank_bot, add_zero] at hdim
   have h1 := card_preim hP S
   have h2 := card_preim hP (LinearMap.BilinForm.orthogonal Bf S)
-  have h3 := card_preim hP (⊤ : Submodule (ZMod 2) (Additive (Abelianization P)))
+  have h3 := card_preim hP (⊤ : Submodule (ZMod 2) (Additive (Group.Abelianization P)))
   rw [hA'] at h1
   rw [hC'] at h2
   rw [htop, card_top, finrank_top] at h3

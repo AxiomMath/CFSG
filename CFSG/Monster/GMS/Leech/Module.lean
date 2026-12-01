@@ -17,15 +17,15 @@ section Abstract
 variable {H : Type} [Group H] (P : Subgroup H) [P.Normal]
 
 private noncomputable def conjAdd (g : H) :
-    Additive (Abelianization P) →+ Additive (Abelianization P) :=
-  MonoidHom.toAdditive (Abelianization.map (MulAut.conjNormal (H := P) g).toMonoidHom)
+    Additive (Group.Abelianization P) →+ Additive (Group.Abelianization P) :=
+  MonoidHom.toAdditive (Group.Abelianization.map (MulAut.conjNormal (H := P) g).toMonoidHom)
 
 omit [P.Normal] in
-private theorem exists_of (v : Additive (Abelianization P)) :
-    ∃ x : P, Additive.ofMul (Abelianization.of x) = v := by
+private theorem exists_of (v : Additive (Group.Abelianization P)) :
+    ∃ x : P, Additive.ofMul (Group.Abelianization.of x) = v := by
   obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective v.toMul
   refine ⟨q, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk q : Abelianization P) = v
+  change Additive.ofMul (QuotientGroup.mk q : Group.Abelianization P) = v
   rw [hq]
   rfl
 
@@ -57,18 +57,18 @@ theorem exists_vec_of_extraspecial
   have hfr : frattini P = Subgroup.center P := hP.2.2.1
   have hZcard : Nat.card (Subgroup.center P) = 2 := hP.2.2.2
   have hfin : Fact (IsPGroup 2 P) := ⟨hP.1⟩
-  have hsq : ∀ v : Additive (Abelianization P), (2 : ℕ) • v = 0 := by
+  have hsq : ∀ v : Additive (Group.Abelianization P), (2 : ℕ) • v = 0 := by
     intro v
     obtain ⟨x, rfl⟩ := exists_of P v
     rw [← ofMul_pow, ← map_pow]
     have hx : x ^ 2 ∈ commutator P := by
       rw [hc, ← hfr]
       exact CFSG.pth_power_mem_frattini_of_isPGroup (p := 2) x
-    rw [← Abelianization.ker_of] at hx
+    rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
     rfl
-  let _inst : Module (ZMod 2) (Additive (Abelianization P)) := AddCommGroup.zmodModule hsq
-  let π : P → Additive (Abelianization P) := fun x => Additive.ofMul (Abelianization.of x)
+  let _inst : Module (ZMod 2) (Additive (Group.Abelianization P)) := AddCommGroup.zmodModule hsq
+  let π : P → Additive (Group.Abelianization P) := fun x => Additive.ofMul (Group.Abelianization.of x)
   have hπmul : ∀ x y, π (x * y) = π x + π y := fun x y => by
     simp only [π, map_mul, ofMul_mul]
   have hπeq : ∀ x y, π x = π y ↔ x⁻¹ * y ∈ Subgroup.center P := by
@@ -84,19 +84,19 @@ theorem exists_vec_of_extraspecial
   have hπ0 : ∀ x, π x = 0 ↔ x ∈ Subgroup.center P := by
     intro x
     rw [← hπ1, hπeq, mul_one, inv_mem_iff]
-  let conjEnd : H →* Module.End (ZMod 2) (Additive (Abelianization P)) :=
+  let conjEnd : H →* Module.End (ZMod 2) (Additive (Group.Abelianization P)) :=
     { toFun := fun g => (conjAdd P g).toZModLinearMap 2
       map_one' := by
         refine LinearMap.ext fun v => ?_
         obtain ⟨q, rfl⟩ := exists_of P v
-        change Additive.ofMul (Abelianization.of (MulAut.conjNormal (1 : H) q)) = _
+        change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal (1 : H) q)) = _
         rw [map_one]
         rfl
       map_mul' := fun g g' => by
         refine LinearMap.ext fun v => ?_
         obtain ⟨q, rfl⟩ := exists_of P v
-        change Additive.ofMul (Abelianization.of (MulAut.conjNormal (g * g') q)) =
-          Additive.ofMul (Abelianization.of (MulAut.conjNormal g (MulAut.conjNormal g' q)))
+        change Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal (g * g') q)) =
+          Additive.ofMul (Group.Abelianization.of (MulAut.conjNormal g (MulAut.conjNormal g' q)))
         rw [map_mul]
         rfl }
   have hconjEnd : ∀ (g : H) (x : P), conjEnd g (π x) = π (MulAut.conjNormal g x) :=
@@ -118,16 +118,16 @@ theorem exists_vec_of_extraspecial
     calc π (⟨g, hg⟩ : P) + π x + π (⟨g, hg⟩ : P)⁻¹
         = π x + (π (⟨g, hg⟩ : P) + π (⟨g, hg⟩ : P)⁻¹) := by abel
       _ = π x := by rw [h0, add_zero]
-  let ρGL : Co1 →* (Module.End (ZMod 2) (Additive (Abelianization P)))ˣ :=
+  let ρGL : Co1 →* (Module.End (ZMod 2) (Additive (Group.Abelianization P)))ˣ :=
     (MonoidHom.liftOfSurjective φ hφs) ⟨conjEnd.toHomUnits, hker⟩
-  let ρ : Representation (ZMod 2) Co1 (Additive (Abelianization P)) :=
+  let ρ : Representation (ZMod 2) Co1 (Additive (Group.Abelianization P)) :=
     (Units.coeHom _).comp ρGL
-  have hρ : ∀ (c : H) (v : Additive (Abelianization P)), ρ (φ c) v = conjEnd c v := by
+  have hρ : ∀ (c : H) (v : Additive (Group.Abelianization P)), ρ (φ c) v = conjEnd c v := by
     intro c v
     have h := MonoidHom.liftOfRightInverse_comp_apply φ (Function.surjInv hφs)
       (Function.rightInverse_surjInv hφs) ⟨conjEnd.toHomUnits, hker⟩ c
-    show ((ρGL (φ c) : (Module.End (ZMod 2) (Additive (Abelianization P)))ˣ) :
-      Module.End (ZMod 2) (Additive (Abelianization P))) v = _
+    show ((ρGL (φ c) : (Module.End (ZMod 2) (Additive (Group.Abelianization P)))ˣ) :
+      Module.End (ZMod 2) (Additive (Group.Abelianization P))) v = _
     rw [show ρGL (φ c) = conjEnd.toHomUnits c from h]
     rfl
   have hρ1 : ρ ≠ 1 := by
@@ -139,7 +139,7 @@ theorem exists_vec_of_extraspecial
       intro q hq
       have hc1 : ∀ y : P, π (MulAut.conjNormal c y) = π y := by
         intro y
-        have h := congrArg (fun r : Representation (ZMod 2) Co1 (Additive (Abelianization P)) =>
+        have h := congrArg (fun r : Representation (ZMod 2) Co1 (Additive (Group.Abelianization P)) =>
           r (φ c) (π y)) hρ1
         simp only [hρ, hconjEnd] at h
         exact h
@@ -178,21 +178,21 @@ theorem exists_vec_of_extraspecial
     have h3 : (3 : ℕ) ∣ 2 ^ n := by rw [← hn]; norm_num
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
     omega
-  have hfin24 : Module.finrank (ZMod 2) (Additive (Abelianization P)) = 24 := by
-    have h1 := FiniteField.pow_finrank_eq_natCard 2 (Additive (Abelianization P))
-    have hV : Nat.card (Additive (Abelianization P)) = 2 ^ 24 := by
-      have e1 : Nat.card (Additive (Abelianization P)) = Nat.card (Abelianization P) :=
+  have hfin24 : Module.finrank (ZMod 2) (Additive (Group.Abelianization P)) = 24 := by
+    have h1 := FiniteField.pow_finrank_eq_natCard 2 (Additive (Group.Abelianization P))
+    have hV : Nat.card (Additive (Group.Abelianization P)) = 2 ^ 24 := by
+      have e1 : Nat.card (Additive (Group.Abelianization P)) = Nat.card (Group.Abelianization P) :=
         Nat.card_congr Additive.toMul
       have e2 : Nat.card P = Nat.card (P ⧸ commutator P) * Nat.card (commutator P) :=
         Subgroup.card_eq_card_quotient_mul_card_subgroup _
-      have e3 : Nat.card (Abelianization P) = Nat.card (P ⧸ commutator P) := rfl
+      have e3 : Nat.card (Group.Abelianization P) = Nat.card (P ⧸ commutator P) := rfl
       have e4 : Nat.card (commutator P) = 2 := by rw [hc]; exact hZcard
       rw [e1, e3]
       rw [e4, hcard] at e2
       omega
     rw [hV] at h1
     exact Nat.pow_right_injective (le_refl 2) h1
-  obtain ⟨ψ, hψ⟩ := h13 (Additive (Abelianization P)) hfin24 ρ hρ1
+  obtain ⟨ψ, hψ⟩ := h13 (Additive (Group.Abelianization P)) hfin24 ρ hρ1
   refine ⟨fun x => ψ (π x), fun x y => ?_, fun x => ?_, fun c x => ?_, ?_⟩
   · simp only [hπmul, map_add]
   · rw [map_eq_zero_iff _ ψ.injective, hπ0]

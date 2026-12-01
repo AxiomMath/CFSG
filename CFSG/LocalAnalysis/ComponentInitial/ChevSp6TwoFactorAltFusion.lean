@@ -114,8 +114,8 @@ theorem card_comap_centralizer (u : H) :
 omit [Finite H] in
 theorem centralizer_le_comap (u : H) :
     centralizer ({u} : Set H) ≤ (centralizer ({ω u} : Set Ehat)).comap ω := fun x hx => by
-  rw [mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    mem_centralizer_singleton_iff.1 hx]
+  rw [mem_comap, mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+    (mem_centralizer_singleton_iff.1 hx).eq]
 
 omit [Finite H] in
 theorem conjOrbit_subset (u : H) (hu : u * u = 1) :
@@ -194,7 +194,8 @@ theorem not_two_part_ten_of_t1 {u : H} (hu : u * u = 1)
     calc c₁ ^ 7 = (c ^ 7 * c ^ 7) ^ 4 := by rw [hc₁, ← pow_mul, ← pow_add, ← pow_mul]
       _ = 1 := by rw [h1, one_pow]
   have hc₁M : c₁ ∈ M := by
-    rw [hM, mem_comap, mem_centralizer_singleton_iff, hωc₁, hωu, ← map_mul, ← map_mul]
+    rw [hM, mem_comap, mem_centralizer_singleton_iff, commute_iff_eq, hωc₁, hωu,
+      ← map_mul, ← map_mul]
     congr 1
     exact Prod.ext (by simp) (by simp)
   let f : Function.End O := fun x => ⟨c₁ * x.1 * c₁⁻¹, by

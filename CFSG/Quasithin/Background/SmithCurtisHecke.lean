@@ -102,7 +102,7 @@ theorem hecke_of_normalizes {U : Subgroup G} {g : G} (hg : ∀ u ∈ U, g⁻¹ *
 
 theorem hecke_one {U : Subgroup G} {m : V} (hm : m ∈ fixSub ρ U) : hecke ρ U 1 m = m := by
   rw [hecke_of_normalizes ρ (fun u hu => by rwa [inv_one, one_mul, mul_one]) hm, map_one,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 theorem hecke_mul_left {U : Subgroup G} {h : G} (hh : ∀ u ∈ U, h * u * h⁻¹ ∈ U)
     (hh' : ∀ u ∈ U, h⁻¹ * u * h ∈ U) (g : G) {m : V} (hm : m ∈ fixSub ρ U) :

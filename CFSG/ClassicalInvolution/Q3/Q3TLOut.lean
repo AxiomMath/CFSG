@@ -18,14 +18,14 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Ort
 open scoped Pointwise
 
 theorem sq_mem_commutator_of_sq_eq_one {G : Type*} [Group G]
-    (h : ∀ a : Abelianization G, a ^ 2 = 1) (g : G) : g ^ 2 ∈ commutator G := by
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_pow]
+    (h : ∀ a : Group.Abelianization G, a ^ 2 = 1) (g : G) : g ^ 2 ∈ commutator G := by
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_pow]
   exact h _
 
 theorem sq_mem_inner_of_mem_isometryRange {K : Type} [Field K] {d : ℕ}
-    {Q : QuadraticForm K (Fin d → K)} (h : ∀ a : Abelianization (matrixIsometries Q), a ^ 2 = 1)
+    {Q : QuadraticForm K (Fin d → K)} (h : ∀ a : Group.Abelianization (matrixIsometries Q), a ^ 2 = 1)
     {a : MulAut (matrixProjectiveDerived Q)} (ha : a ∈ (isometryConjugationHom Q).range) :
-    a ^ 2 ∈ inner (matrixProjectiveDerived Q) := by
+    a ^ 2 ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
   obtain ⟨g, rfl⟩ := ha
   rw [← map_pow, inner_eq_map_commutator]
   exact Subgroup.mem_map_of_mem _ (sq_mem_commutator_of_sq_eq_one h g)
@@ -77,7 +77,7 @@ theorem mem_isometryRange_or {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
 theorem sq_eq_one_abelianization_reindex {K : Type} [Field K] {ι : Type} [Fintype ι]
     [DecidableEq ι] {d p : ℕ} (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K))
     (hab : IsometryAbelianizationBound p Q₀) :
-    ∀ a : Abelianization (matrixIsometries (reindexQuadraticForm e Q₀)), a ^ 2 = 1 := by
+    ∀ a : Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀)), a ^ 2 = 1 := by
   intro a
   have := hab.1
   apply (MulEquiv.abelianizationCongr (matrixIsometriesReindexEquiv e Q₀)).injective
@@ -120,7 +120,7 @@ theorem sq_mem_inner_or_of_smul_pointFamily
   have hab := orthogonal_model_isometry_abelianization_order_bound _ .POmegaPlus
     (.inr (.inl rfl)) 4 3 1 hT (GaloisField 3 1) hK (quadPlus 4 (GaloisField 3 1))
     (coe_quadPlus 4 (GaloisField 3 1)) (MulEquiv.refl _)
-  have hsq2 : ∀ a : Abelianization (matrixIsometries (coordinateQuadPlus 4 (GaloisField 3 1))),
+  have hsq2 : ∀ a : Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 (GaloisField 3 1))),
       a ^ 2 = 1 :=
     sq_eq_one_abelianization_reindex (plusIndexEquiv 4) (quadPlus 4 (GaloisField 3 1)) hab
   have hQ := exists_nonzero_value _ (coordinate_model_intrinsic_plus hT _ hK (MulEquiv.refl _)).1

@@ -209,7 +209,7 @@ theorem tauSL_smul_one {z : SpecialLinearGroup (Fin 6) K} {l : K}
     (tauSL K σ z : Matrix (Fin 6) (Fin 6) K) = (σ l)⁻¹ • (1 : Matrix (Fin 6) (Fin 6) K) := by
   set w : SpecialLinearGroup (Fin 6) K := SpecialLinearGroup.map σ z with hw
   have hwm : (w : Matrix (Fin 6) (Fin 6) K) = σ l • (1 : Matrix (Fin 6) (Fin 6) K) := by
-    rw [hw, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hz]
+    rw [hw, SpecialLinearGroup.map_apply_coe, hz]
     ext i j
     by_cases hij : i = j <;> simp [Matrix.map_apply, Matrix.smul_apply, hij]
   have hl0 : σ l ≠ 0 := by

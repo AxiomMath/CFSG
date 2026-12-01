@@ -23,12 +23,13 @@ private theorem padicValNat_three_two_pow_sub_one {k : ℕ} (hk : k ≠ 0) (h3 :
   · subst hr
     have hr0 : r ≠ 0 := by omega
     have h4 : (2 : ℕ) ^ (2 * r) = 4 ^ r := by rw [pow_mul]; norm_num
-    have hlte := padicValNat.pow_sub_pow (p := 3) (x := 4) (y := 1) ⟨1, rfl⟩ (by norm_num)
+    have hlte := Nat.multiplicity_pow_sub_pow (p := 3) (x := 4) (y := 1) ⟨1, rfl⟩ (by norm_num)
       (by norm_num) (by norm_num) hr0
     rw [one_pow] at hlte
-    have h33 : padicValNat 3 (4 - 1) = 1 := padicValNat_self (p := 3)
-    rw [h4, hlte, h33, padicValNat.mul (by norm_num) hr0,
-      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
+    have h33 : multiplicity 3 (4 - 1) = 1 := Nat.multiplicity_self (by norm_num)
+    simp only [Nat.padicValNat_def]
+    rw [h4, hlte, h33, Nat.multiplicity_mul (a := 2) (b := r) (by norm_num) hr0,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
     omega
   · exfalso
     subst hr
@@ -49,10 +50,11 @@ private theorem padicValNat_three_two_pow_add_one {k : ℕ} (h3 : 3 ∣ 2 ^ k + 
       norm_num
     generalize 2 ^ (2 * r) = a at h1 h3
     omega
-  · have hlte := padicValNat.pow_add_pow (p := 3) (x := 2) (y := 1) ⟨1, rfl⟩ (by norm_num)
+  · have hlte := Nat.multiplicity_pow_add_pow (p := 3) (x := 2) (y := 1) ⟨1, rfl⟩ (by norm_num)
       (by norm_num) (⟨r, hr⟩ : Odd k)
     rw [one_pow] at hlte
-    have h33 : padicValNat 3 (2 + 1) = 1 := padicValNat_self (p := 3)
+    have h33 : multiplicity 3 (2 + 1) = 1 := Nat.multiplicity_self (by norm_num)
+    simp only [Nat.padicValNat_def]
     rw [hlte, h33]
     omega
 
@@ -222,10 +224,14 @@ theorem kFactL2CentThreePrime_holds : KFactL2CentThreePrime := by
     rwa [Subgroup.orderOf_mk, hx'3] at h
   have hT0 : Nat.card T ≠ 0 := Nat.card_pos.ne'
   obtain ⟨s, hs⟩ : ∃ s, padicValNat 3 kk = s := ⟨_, rfl⟩
-  have hsk : 3 ^ s ∣ kk := by rw [← hs]; exact pow_padicValNat_dvd
+  have hsk : 3 ^ s ∣ kk := by
+    rw [← hs, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 3 kk
   have hv : padicValNat 3 (Nat.card T) = s + 1 := by
     rw [← hs]; exact padicValNat_three_torus (by omega) hTcard h3T
-  have hdvd : 3 ^ (s + 1) ∣ Nat.card T := by rw [← hv]; exact pow_padicValNat_dvd
+  have hdvd : 3 ^ (s + 1) ∣ Nat.card T := by
+    rw [← hv, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 3 (Nat.card T)
   obtain ⟨n', hnn⟩ := hdvd
   have hn'3 : Nat.Coprime n' 3 := by
     rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
@@ -233,7 +239,9 @@ theorem kFactL2CentThreePrime_holds : KFactL2CentThreePrime := by
     have h2 : 3 ^ (s + 1 + 1) ∣ Nat.card T := by
       rw [hnn, pow_succ 3 (s + 1)]
       exact Nat.mul_dvd_mul_left _ h
-    have := (padicValNat_dvd_iff_le hT0).mp h2
+    have hle : s + 2 ≤ padicValNat 3 (Nat.card T) := by
+      have h := (multiplicity_dvd_iff_le (p := 3) hT0).mp h2
+      rwa [← Nat.padicValNat_def] at h
     omega
   obtain ⟨t₁, ht₁⟩ : ∃ t : P, t = ((g₀ ^ 3 ^ (s + 1) : T) : P) := ⟨_, rfl⟩
   have ht₁T : t₁ ∈ T := ht₁ ▸ (g₀ ^ 3 ^ (s + 1)).2

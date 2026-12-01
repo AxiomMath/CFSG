@@ -21,7 +21,7 @@ theorem parent_reach {α : Type*} (mul : α → α → α) (one : α) (gens : Li
       E i = (w.map fun j => gens.getD j one).foldl mul one := by
   intro i
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     intro hi
     by_cases hi0 : i = 0
     · subst hi0

@@ -46,7 +46,7 @@ theorem factorization_card_centralizer_of_mem_A (h4 : S.width = 4) {y : G} (hyA 
   have hyQ : y ∈ S.QG := C.A_le_QG hyA
   by_cases h01 : y = 1 ∨ y = S.z
   · rcases h01 with rfl | rfl
-    · exact hle _ fun g _ => mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul])
+    · exact hle _ fun g _ => mem_centralizer_singleton_iff.mpr (Commute.one_right g)
     · exact le_of_eq hM.symm
   push Not at h01
   have hcl : S.cl y ≠ 0 := fun h => by

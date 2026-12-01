@@ -32,7 +32,7 @@ theorem mem_S_iff {s : G} : s ∈ S ↔ ∃ r ∈ R, s = r ∨ s = r * y := by
   rw [h.S_eq, A3Dich.mem_sup_iff_of_le_normalizer h.R_le_normalizer_zpowers_y]
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
-    rcases (mem_zpowers_iff_of_sq_eq_one h.y_sq).mp hb with rfl | rfl
+    rcases (ZTwoAux.mem_zpowers_iff_of_sq_eq_one h.y_sq).mp hb with rfl | rfl
     · exact ⟨a, ha, Or.inl (by simp)⟩
     · exact ⟨a, ha, Or.inr rfl⟩
   · rintro ⟨r, hr, h1 | h1⟩ <;> rw [h1]
@@ -85,7 +85,7 @@ theorem comm_z_S {s : G} (hs : s ∈ S) : s * z = z * s := by
 theorem central_S {s : G} (hs : s ∈ S) (hc : ∀ t ∈ S, s * t = t * s) :
     s = 1 ∨ s = z ∨ s = y ∨ s = z * y := by
   obtain ⟨r, hr, rfl | rfl⟩ := (h.mem_S_iff).mp hs
-  · rcases (mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp
+  · rcases (ZTwoAux.mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp
       (hd.mem_zpowers_of_central hr fun t ht => hc t (h.R_le ht)) with rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
@@ -100,7 +100,7 @@ theorem central_S {s : G} (hs : s ∈ S) (hc : ∀ t ∈ S, s * t = t * s) :
           _ = t * (r * y) := h1
           _ = t * r * y := by rw [mul_assoc]
       exact mul_right_cancel h2
-    rcases (mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp hr' with rfl | rfl
+    rcases (ZTwoAux.mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp hr' with rfl | rfl
     · exact Or.inr (Or.inr (Or.inl (by simp)))
     · exact Or.inr (Or.inr (Or.inr rfl))
 
@@ -114,7 +114,7 @@ theorem x_inv_z : x⁻¹ * z * x = z := by
       rw [mem_conjSubgroup_iff, e0]
       exact hd.z_mem_V
     rwa [h.U'_conj] at this
-  rcases (mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp (hd.inter _ h2 h1) with e | e
+  rcases (ZTwoAux.mem_zpowers_iff_of_sq_eq_one hd.z_sq).mp (hd.inter _ h2 h1) with e | e
   · exfalso
     apply hd.z_ne_one
     calc z = x * (x⁻¹ * z * x) * x⁻¹ := by group

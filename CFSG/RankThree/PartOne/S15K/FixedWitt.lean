@@ -88,14 +88,14 @@ theorem map_eq_zero_of_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
     rw [mem_primaryComponent]
     calc aeval xe h u = (aeval xe h * aeval xe b) w := rfl
       _ = (aeval xe b * aeval xe h) w := by rw [← map_mul, ← map_mul, mul_comm]
-      _ = 0 := by rw [Module.End.mul_apply, hw0, map_zero]
+      _ = 0 := by rw [mul_apply_eq_comp, hw0, map_zero]
   have hwu : w = x u - u := by
     calc w = (1 : Module.End K V) w := rfl
       _ = (aeval xe a * aeval xe h + aeval xe b * (xe - 1)) w := by rw [hA]
       _ = aeval xe a (aeval xe h w) + (aeval xe b * (xe - 1)) w := by
-        rw [LinearMap.add_apply, Module.End.mul_apply]
+        rw [LinearMap.add_apply, mul_apply_eq_comp]
       _ = ((xe - 1) * aeval xe b) w := by rw [hw0, map_zero, zero_add, key]
-      _ = x u - u := by rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply]; rfl
+      _ = x u - u := by rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self]; rfl
   have hxu : x u ∈ primaryComponent xe h :=
     apply_mem_primaryComponent (Commute.refl xe) huh
   have hpol : polar Q (x u) u = 0 := hx.polar_primaryComponent_eq_zero hh hh h2 hxu huh

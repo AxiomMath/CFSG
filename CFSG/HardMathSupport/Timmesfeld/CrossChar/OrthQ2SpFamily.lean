@@ -238,14 +238,14 @@ theorem even_finrank_fixOf_single [CharP K 2] [FiniteDimensional K V]
         exact hv y hy
       · rw [act_zero]; rfl
       · intro a b _ _ ha hb
-        rw [act_add, Module.End.mul_apply, hb, ha]
+        rw [act_add, mul_apply_eq_comp, hb, ha]
       · intro a _ ha
         calc act ρ (-a) v = act ρ (-a) (act ρ a v) := by rw [ha]
           _ = v := by
             have h0 : -a + a = (0 : Z3) := by
               funext i
               exact neg_add_cancel (a i)
-            rw [← Module.End.mul_apply, ← act_add, h0, act_zero]; rfl
+            rw [← mul_apply_eq_comp, ← act_add, h0, act_zero]; rfl
   rw [← heq]
   exact h
 
@@ -342,7 +342,7 @@ theorem localDeltaIn_eq_bot_psp_three_two [Finite K] (hK : Nat.card K = 2) (hr :
     have hyu' : spEnd y u ≠ u := hyu
     have hker : fixOf ρ {x'} = LinearMap.ker (spEnd z - 1) := by
       ext v
-      rw [mem_fixOf, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [mem_fixOf, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact ⟨fun h => h x' rfl, fun h x hx => by rw [Set.mem_singleton_iff] at hx; rw [hx]; exact h⟩
     have hdim' : 4 ≤ spFixedDim z := by
       rw [spFixedDim_eq_finrank_ker, ← hker]; exact hdim

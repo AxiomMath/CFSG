@@ -1272,7 +1272,7 @@ theorem card_PbarW : Nat.card PbarW = 81 :=
 theorem card_factorization_W :
     (Nat.card Wgrp).factorization 3 = 4 := by
   rw [card_Wgrp, Nat.factorization_def _ Nat.prime_three]
-  decide +kernel
+  exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
 
 instance :
     Finite Wgrp := Nat.finite_of_card_ne_zero (by rw [card_Wgrp]; norm_num)

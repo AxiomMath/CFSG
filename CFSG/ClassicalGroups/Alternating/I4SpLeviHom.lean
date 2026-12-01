@@ -95,7 +95,7 @@ theorem commute_of_commute_of_mul_self [CharP K 2] (hA : finrank K A = 2) {u v w
   show v * w = w * v
   apply LinearEquiv.ext
   intro x
-  simp only [LinearEquiv.mul_apply, hα_v, hα_w, map_add, map_smul, hNN, smul_add, smul_smul,
+  simp only [mul_apply_eq_comp, hα_v, hα_w, map_add, map_smul, hNN, smul_add, smul_smul,
     smul_zero, add_zero]
   module
 
@@ -136,7 +136,7 @@ theorem hom_eq_one_of_invariant_line {L : Type*} [Group L] [IsSimpleGroup L] {x 
     intro g h
     refine smul_left_injective K hv ?_
     show χ (g * h) • v = (χ g * χ h) • v
-    rw [← hχ (g * h), map_mul, LinearEquiv.mul_apply, hχ h, map_smul, hχ g, smul_smul,
+    rw [← hχ (g * h), map_mul, mul_apply_eq_comp, hχ h, map_smul, hχ g, smul_smul,
       mul_comm]
   have hχone : ∀ g : L, χ g = 1 := eq_one_of_mul_char hxy χ hχmul hχne
   have hρv : ∀ g : L, ρ g v = v := fun g => by rw [hχ g, hχone g, one_smul]
@@ -162,7 +162,7 @@ theorem hom_eq_one_of_invariant_line {L : Type*} [Group L] [IsSimpleGroup L] {x 
     intro g h
     have key : β (g * h) • v + α (g * h) • w
         = (β h * χ g + α h * β g) • v + (α h * α g) • w := by
-      rw [hαβ (g * h), map_mul, LinearEquiv.mul_apply, ← hαβ h, map_add, map_smul, map_smul,
+      rw [hαβ (g * h), map_mul, mul_apply_eq_comp, ← hαβ h, map_add, map_smul, map_smul,
         hχ g, ← hαβ g]
       module
     have hz := hpair (β (g * h) - (β h * χ g + α h * β g)) (α (g * h) - α h * α g)

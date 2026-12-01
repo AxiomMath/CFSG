@@ -27,9 +27,9 @@ theorem apply_mem_movedSpan_of_commute {T : Subgroup (V ≃ₗ[K] V)} {g : V ≃
     calc g (t u - u) = g (t u) - g u := map_sub g (t u) u
       _ = t (g u) - g u := by
         rw [show g (t u) = t (g u) from by
-          calc g (t u) = (g * t) u := (LinearEquiv.mul_apply g t u).symm
+          calc g (t u) = (g * t) u := (mul_apply_eq_comp g t u).symm
             _ = (t * g) u := by rw [hc t ht]
-            _ = t (g u) := LinearEquiv.mul_apply t g u]
+            _ = t (g u) := mul_apply_eq_comp t g u]
   exact hspan
 
 section Averaging

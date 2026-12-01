@@ -287,9 +287,9 @@ theorem extr_bar (hC : Cfg5 G z S K₁ K₂) {a : G} (haC : a ∈ Cz z) (haS : a
       refine ⟨?_, ?_⟩
       · rw [← hdc]
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-        rw [← map_mul, ← map_mul]
+        rw [commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hdcent)
+        exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hdcent).eq
       · rw [← hdc]
         exact (mem_normalizer_iff_bar hK1C hK1p).1 hdN
     · rintro ⟨hc1, hc2⟩
@@ -318,9 +318,9 @@ theorem extr_bar (hC : Cfg5 G z S K₁ K₂) {a : G} (haC : a ∈ Cz z) (haS : a
       obtain ⟨c, ⟨⟨hcS, hcca⟩, ⟨⟨hcC, hcN⟩, hcca'⟩⟩, rfl⟩ := mem_barOf.1 hy
       refine ⟨⟨toBar_mem_barOf hcS, (mem_normalizer_iff_bar hK1C hK1p).1 hcN⟩, ?_⟩
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hcca)
+      exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hcca).eq
     · rintro ⟨⟨hyS, hyN⟩, hyC⟩
       obtain ⟨c, hcS, rfl⟩ := mem_barOf.1 hyS
       have hcN : (c : G) ∈ normalizer (K₁ : Set G) := (mem_normalizer_iff_bar hK1C hK1p).2 hyN

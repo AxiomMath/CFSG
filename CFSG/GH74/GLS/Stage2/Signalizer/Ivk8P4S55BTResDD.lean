@@ -17,16 +17,16 @@ variable {X : Type*} [Group X] [Finite X]
 theorem exists_perfect_of_not_isSolvable (h : ¬ Group.IsSolvable X) :
     ∃ D : Subgroup X, ⁅D, D⁆ = D ∧ D ≠ ⊥ := by
   classical
-  have hex : ∃ m : ℕ, ∃ n : ℕ, Nat.card ↥(derivedSeries X n) = m := ⟨_, 0, rfl⟩
+  have hex : ∃ m : ℕ, ∃ n : ℕ, Nat.card ↥(Subgroup.derivedSeries X n) = m := ⟨_, 0, rfl⟩
   obtain ⟨n, hn⟩ := Nat.find_spec hex
-  refine ⟨derivedSeries X n, ?_, fun hbot => h ⟨n, hbot⟩⟩
-  have hle : ⁅derivedSeries X n, derivedSeries X n⁆ ≤ derivedSeries X n :=
+  refine ⟨Subgroup.derivedSeries X n, ?_, fun hbot => h ⟨n, hbot⟩⟩
+  have hle : ⁅Subgroup.derivedSeries X n, Subgroup.derivedSeries X n⁆ ≤ Subgroup.derivedSeries X n :=
     Subgroup.commutator_le.2 fun a ha b hb => by
       rw [commutatorElement_def]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
         (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
   have hmin := Nat.find_min' hex ⟨n + 1, rfl⟩
-  rw [← hn, derivedSeries_succ] at hmin
+  rw [← hn, Subgroup.derivedSeries_succ] at hmin
   exact Subgroup.eq_of_le_of_card_ge hle hmin
 
 theorem exists_perfect_le_of_not_isSolvable {W : Subgroup X} (h : ¬ Group.IsSolvable ↥W) :

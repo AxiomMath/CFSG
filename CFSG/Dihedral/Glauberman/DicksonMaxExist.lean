@@ -122,7 +122,7 @@ theorem nonempty_sup_zpowers_mulEquiv_dihedral {G : Type*} [Group G] (C : Subgro
     refine ⟨φ r, by rw [← map_pow, hr, map_one], ?_⟩
     ext i j
     have h := congrFun (congrFun hrA i) j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, ← h]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, ← h]
     simp only [Matrix.scalar_apply, Matrix.diagonal_apply]
     split_ifs <;> simp)
 
@@ -145,7 +145,7 @@ theorem psl2Map_injective {K : Type u} {L : Type v} [Field K] [Field L] (φ : K 
       φ ((A : Matrix (Fin 2) (Fin 2) K) i j) = if i = j then r else 0 := by
     intro i j
     have h := congrFun (congrFun hrA i) j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply] at h
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h
     rw [← h]
     simp only [Matrix.scalar_apply, Matrix.diagonal_apply]
   have h01 : (A : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 :=

@@ -12,7 +12,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 private theorem swapEquiv_mul_self (t : ℕ) (i j : Fin t) :
     swapEquiv t i j * swapEquiv t i j = 1 := by
   ext u k
-  simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq, swapEquiv_apply]
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, swapEquiv_apply]
   have h : ∀ x : Fin t, Equiv.swap i j (Equiv.swap i j x) = x := by
     intro x
     simp
@@ -29,7 +29,7 @@ private theorem conj_swap_negEquiv (t : ℕ) (i j : Fin t) :
   have hss : ∀ x : Fin t, Equiv.swap i j (Equiv.swap i j x) = x := by
     intro x
     simp
-  simp only [LinearEquiv.mul_apply, swapEquiv_apply, negEquiv_apply, hss]
+  simp only [mul_apply_eq_comp, swapEquiv_apply, negEquiv_apply, hss]
   by_cases h : k = j
   · rw [h, Equiv.swap_apply_right]
     simp
@@ -50,7 +50,7 @@ private theorem negEquiv_mul_swapEquiv (t : ℕ) (i j : Fin t) :
 theorem swapEquiv_eq_rotEquiv_mul_negEquiv (t : ℕ) (i j : Fin t) :
     swapEquiv t i j = rotEquiv t i j * negEquiv t j := by
   ext u k
-  simp only [rotEquiv, LinearEquiv.mul_apply, swapEquiv_apply, negEquiv_apply]
+  simp only [rotEquiv, mul_apply_eq_comp, swapEquiv_apply, negEquiv_apply]
   by_cases h : Equiv.swap i j k = j <;> simp [h]
 
 theorem rotEquiv_sq (t : ℕ) (i j : Fin t) :

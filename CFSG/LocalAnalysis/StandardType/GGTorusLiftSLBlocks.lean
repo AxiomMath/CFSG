@@ -226,7 +226,7 @@ theorem ggTorusLift_of_sl2Blocks
     ext a b
     have h := hc (Sum.inl a) (Sum.inl b)
     simp only [levL_val, fromBlocks_apply₁₁, hc1, Sum.inl.injEq] at h
-    rw [h, Matrix.SpecialLinearGroup.coe_one, one_apply]
+    rw [h, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply]
   have hR : ∀ i, Function.Injective (π.comp ((levR K (Fin 2)).comp (ρ' i))) := by
     intro i
     rw [injective_iff_map_eq_one]
@@ -240,7 +240,7 @@ theorem ggTorusLift_of_sl2Blocks
       ext a b
       have h := hc (Sum.inr a) (Sum.inr b)
       simp only [MonoidHom.comp_apply, levR_val, fromBlocks_apply₂₂, hc1, Sum.inr.injEq] at h
-      rw [h, Matrix.SpecialLinearGroup.coe_one, one_apply]
+      rw [h, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply]
     exact (hρ' i) (hD.trans (map_one (ρ' i)).symm)
   let ρ : Fin (m + 1) → SL2 K →* projectiveSL d K :=
     Fin.cons (π.comp (levL K ι)) fun i => π.comp ((levR K (Fin 2)).comp (ρ' i))
@@ -385,7 +385,7 @@ theorem ggTorusLift_two_split
         rw [h3, CharTwo.two_eq_zero, zero_mul]
       exact sub_eq_zero.mp (sq_eq_zero_iff.mp h)
     ext a b
-    rw [hc, h1, scalar_apply, Matrix.SpecialLinearGroup.coe_one, diagonal_apply, one_apply]
+    rw [hc, h1, scalar_apply, Matrix.SpecialLinearGroup.coe_one, diagonal_apply, Matrix.one_apply]
   let U : Subgroup (projectiveSL 2 K) := (uslHom : Multiplicative K →* SL2 K).range.map (proj 2 K)
   have hU : U ≠ ⊥ := by
     intro hbot

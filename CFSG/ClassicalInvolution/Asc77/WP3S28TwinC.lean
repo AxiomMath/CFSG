@@ -5,8 +5,6 @@ public import CFSG.ClassicalInvolution.Asc77.WP3FrameTwinP1
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Asc77.S28
 
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -70,6 +68,7 @@ variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {K T : Subgroup G} {z w : 
 
 include h
 
+omit h in
 theorem inv_conj_eq {x : G} (hx : x * z * x⁻¹ = z) : x⁻¹ * z * x⁻¹⁻¹ = z := by
   calc x⁻¹ * z * x⁻¹⁻¹ = x⁻¹ * (x * z * x⁻¹) * x := by rw [hx]; group
     _ = z := by group
@@ -82,10 +81,10 @@ theorem conj_mem_of_centralizes {M : Subgroup G} (hM : M ∈ centralizingMembers
     rwa [hx] at this
   · have h1 : M = conjSub x⁻¹ K := by rw [← e, conjSub_inv_conjSub]
     rw [h1]
-    exact h.conj_K_eq (inv_conj_eq h hx)
+    exact h.conj_K_eq (inv_conj_eq hx)
   · have h1 : M = conjSub x⁻¹ T := by rw [← e, conjSub_inv_conjSub]
     rw [h1]
-    exact h.conj_T_eq (inv_conj_eq h hx)
+    exact h.conj_T_eq (inv_conj_eq hx)
 
 section Finite
 
@@ -162,7 +161,7 @@ theorem twinInvolutionRow {tY : StatedLieTag} {nY : ℕ} (hrow : TwinRow tY nY)
       noniso := fun L hL hLK hLT => exists_noncomm_of_ne S.inClass S.exact S.p1 rf d hKΩ hT.mem
         (Ne.symm hT.ne) hT.comm_K hT.comm_T hL hLK hLT }
   obtain ⟨ε, hε⟩ := claimA L₀ hFT S.cls hw hmf
-  obtain ⟨g₀, hg₀, hg₀K, hg₀T⟩ := exists_member L₀ hFT S.cls hw
+  obtain ⟨g₀, hg₀, hg₀K, hg₀T⟩ := exists_member L₀ hFT
   obtain ⟨s, hsK, hsT, hsz, hsw⟩ := hFT.exists_swap
   set u₀ : G := z * w with hu₀
   have hεg₀ : g₀ * u₀ * g₀⁻¹ = ε := hε g₀ hg₀ hg₀K hg₀T

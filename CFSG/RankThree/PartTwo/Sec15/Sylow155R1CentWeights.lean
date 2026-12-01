@@ -149,9 +149,9 @@ private lemma rho_mem_cwSpace_act (ρ : X →* (V →ₗ[F] V)) (U : Subgroup X)
     rw [h2]
     group
   have e0 : ρ u (ρ x v) = ρ ((u : X) * x) v := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have e1 : ρ ((u : X) * x) v = ρ x (ρ (((MulAut.conjNormal x⁻¹ : MulAut U) u : U) : X) v) := by
-    rw [h3, map_mul, Module.End.mul_apply]
+    rw [h3, map_mul, mul_apply_eq_comp]
   show ρ u (ρ x v) = χ ((MulAut.conjNormal x⁻¹ : MulAut U) u) • ρ x v
   rw [e0, e1, h1, map_smul]
 
@@ -175,7 +175,7 @@ private lemma cwSpace_conj_invariant [Finite X] (ρ : X →* (V →ₗ[F] V)) {U
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hχ
     refine (Submodule.ne_bot_iff _).2 ⟨ρ y v, rho_mem_cwSpace_act ρ U y hv, fun h0 => hv0 ?_⟩
     have h1 : ρ y⁻¹ (ρ y v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [← h1, h0, map_zero]
   have hS : (MulAction.stabilizer X χ).index < 5 := by
     rw [MulAction.index_stabilizer]
@@ -208,7 +208,7 @@ private lemma cwSpace_conj_invariant [Finite X] (ρ : X →* (V →ₗ[F] V)) {U
 
 private lemma commutator_mem_of_normal {U : Subgroup X} [U.Normal] {u : X} (hu : u ∈ U)
     (x : X) : ⁅u, x⁆ ∈ U := by
-  have h := U.mul_mem hu (Subgroup.Normal.conj_mem inferInstance u⁻¹ (U.inv_mem hu) x)
+  have h := U.mul_mem hu ((inferInstance : U.Normal).conj_mem u⁻¹ (U.inv_mem hu) x)
   have e : u * (x * u⁻¹ * x⁻¹) = ⁅u, x⁆ := by
     rw [commutatorElement_def]
     group
@@ -264,7 +264,7 @@ theorem res1Cent_rho_commutator_eq_one {X : Type*} [Group X] [Finite X] {F : Typ
   refine b.ext fun j => ?_
   have h := hb g j
   rw [hμg j, one_smul] at h
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact h
 
 theorem res1Cent_finrank_le_two {X : Type*} [Group X] [Finite X] {F : Type*} [Field F]

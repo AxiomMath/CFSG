@@ -30,7 +30,7 @@ theorem ggQ2_threeElt_of_pm {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} 
     exact mem_ggFixedSubmodule_iff.mp hmem w hw
   have hSx : S M.xV = M.xV := by
     change ggLin (p := 3) M.model (φ * w) M.xV = M.xV
-    rw [map_mul, LinearEquiv.mul_apply, hwfix, hfix]
+    rw [map_mul, mul_apply_eq_comp, hwfix, hfix]
   let F : M.V →ₗ[ZMod 3] Submodule.span (ZMod 3) {M.xV} :=
     LinearMap.codRestrict (Submodule.span (ZMod 3) {M.xV})
       (S.toLinearMap - ε • LinearMap.id) (fun v => by

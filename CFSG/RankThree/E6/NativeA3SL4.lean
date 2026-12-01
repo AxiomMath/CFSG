@@ -163,13 +163,13 @@ theorem apply_a3Vec {g : ModGL Tag.E6 K} (hg : g ∈ subsystemGroup Tag.E6 K sup
 
 theorem a3Mat_one : a3Mat (1 : ModGL Tag.E6 K) = 1 := by
   ext i j
-  rw [a3Mat, Matrix.of_apply, Units.val_one, Module.End.one_apply, a3Vec_apply, Matrix.one_apply]
+  rw [a3Mat, Matrix.of_apply, Units.val_one, one_apply_eq_self, a3Vec_apply, Matrix.one_apply]
 
 theorem a3Mat_mul {g h : ModGL Tag.E6 K} (_hg : g ∈ subsystemGroup Tag.E6 K support134)
     (hh : h ∈ subsystemGroup Tag.E6 K support134) :
     a3Mat (g * h) = a3Mat g * a3Mat h := by
   ext i j
-  rw [a3Mat, Matrix.of_apply, Units.val_mul, Module.End.mul_apply, apply_a3Vec hh, map_sum,
+  rw [a3Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_a3Vec hh, map_sum,
     Finsupp.finsetSum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
@@ -497,7 +497,7 @@ theorem list_prod_weylElt_rootVec_E6 (ω : List (Fin Tag.E6.rank)) {β : Fin Tag
         reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) := by
       rw [CoxeterSystem.wordProd_cons, mul_smul]
       exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h, map_smul,
+    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
       weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
 
 theorem canonicalRep_rootVec_E6 (w : WeylGroup Tag.E6) {β : Fin Tag.E6.rank → ℤ}
@@ -799,9 +799,9 @@ theorem a3Rep_injective : Function.Injective (a3Rep K) := by
     have hn' : canonicalRep (coxeterSystem Tag.E6) K w = b⁻¹ * (g : ModGL Tag.E6 K) * v⁻¹ := by
       rw [← hgbv]
       group
-    rw [hn', Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [hn', Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hfix _ (mem_a3Module_of_mem (inv_mem hvS) (a3Vec_mem j)), Units.val_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
   have hprec : ∀ j j', a3Weight j' = w • a3Weight j → ¬j < j' := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_E6 (K := K) w (isRoot_a3Weight j)

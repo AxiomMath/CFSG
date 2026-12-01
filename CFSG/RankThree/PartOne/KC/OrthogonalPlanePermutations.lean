@@ -287,7 +287,7 @@ theorem coordPermHom_mem_orthDerived [Finite K] [FiniteDimensional K V] [CharP K
     (hψ : ∀ v : V, Q v = QR (ψ v).1 + ∑ i, QE ((ψ v).2 i))
     (h8 : 8 ≤ finrank K V) :
     ∀ σ : Equiv.Perm (Fin m), coordPermHom ψ σ ∈ orthDerived Q := by
-  have hcard : Nat.card (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)) ≤ 2 := by
+  have hcard : Nat.card (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q)) ≤ 2 := by
     obtain ⟨T, hT3, hT0⟩ :=
       CFSG.LocalAnalysis.GLTheoremA.Y10F.OmEngine.exists_threeSingular_of_eight_le
         (F := K) (V := V) (Q := Q) hQ h8

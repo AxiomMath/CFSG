@@ -36,7 +36,7 @@ theorem chainFil_trivial_of_pieces {B : V →ₛₗ[σ] V →ₗ[K] K} {s : ℕ}
       · have := hiso (((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) u) v
         have e : (g : Module.End K V) (((g⁻¹ : LinearMap.GeneralLinearGroup K V) :
             Module.End K V) u) = u := by
-          rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one]
+          rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one]
           rfl
         rw [e] at this
         rw [this]

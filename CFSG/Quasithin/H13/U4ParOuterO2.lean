@@ -67,7 +67,7 @@ theorem frobElt_mem_radQ {g : hypSU h 2 0} (hg : g ∈ radQ h) : frobElt h g ∈
     ext i j
     rcases ix_cases i with rfl | rfl | rfl | rfl <;>
       rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [map_apply, sMat_apply, one_apply, ie1, ie2, if1, if2, h.bar_bar]
+      simp [map_apply, sMat_apply, ie1, ie2, if1, if2, h.bar_bar]
 
 theorem frobElt_mem_hypUnitriangular {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular h 2 0) :
     frobElt h g ∈ hypUnitriangular h 2 0 := by

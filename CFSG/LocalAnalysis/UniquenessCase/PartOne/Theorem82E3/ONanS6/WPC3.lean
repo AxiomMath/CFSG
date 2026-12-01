@@ -48,7 +48,7 @@ theorem pCoreOf_inf_centralizer_le_solvableCore (c : Ctx82E3 D) {x : G}
     rw [IsPGroup.iff_card]
     exact ⟨n, (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQW).toEquiv).trans hn⟩
   have hQsolv : Group.IsSolvable ↥(Q.subgroupOf W) :=
-    @IsNilpotent.to_isSolvable _ _ hQ2'.isNilpotent
+    @Group.IsNilpotent.to_isSolvable _ _ hQ2'.isNilpotent
   have hQ3 : ¬ 3 ∣ Nat.card (Q.subgroupOf W) := by
     obtain ⟨n, hn⟩ := hQ2'.exists_card_eq
     intro h

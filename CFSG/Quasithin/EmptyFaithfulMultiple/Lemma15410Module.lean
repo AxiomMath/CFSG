@@ -696,7 +696,7 @@ theorem two_le_rk_piece (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P) {d : MulAut V}
           hw2, one_zpow, one_mul, zpow_one]
       exact hne' this
   have hrk1 : rk (Subgroup.zpowers w) = 1 := by
-    rw [rk, Nat.card_zpowers, hord]
+    rw [rk, Nat.card_zpowers, hord, Nat.padicValNat_def]
     simp
   by_contra hlt2
   have hle : rk (piece P d) ≤ rk (Subgroup.zpowers w) := by omega

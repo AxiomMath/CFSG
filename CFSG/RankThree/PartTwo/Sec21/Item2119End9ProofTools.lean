@@ -38,7 +38,7 @@ theorem card_le_card_inf_mul_card_centralizer {X K : Subgroup G} {e : G} (heX : 
     · rintro ⟨-, hc⟩
       have hc' : ((a : G)⁻¹ * b) * e = e * ((a : G)⁻¹ * b) := by
         have h := Subgroup.mem_centralizer_singleton_iff.mp hc
-        simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h
+        simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h.eq
       apply Subtype.ext
       change (a : G) * e * (a : G)⁻¹ * e⁻¹ = (b : G) * e * (b : G)⁻¹ * e⁻¹
       have hb : (b : G) = a * ((a : G)⁻¹ * b) := by group

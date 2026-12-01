@@ -71,7 +71,7 @@ theorem index_centralizer_inf_eq_two
     Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2
       (commute_mul_of_conj hc (Or.inr ⟨hg1, hg2⟩)), hgK⟩
   have hfix : ∀ x : X, x * a * x⁻¹ = a ↔ x ∈ Subgroup.centralizer ({a} : Set X) := fun x => by
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, commute_iff_eq]
   have hconj : ∀ x : X, x * g * a * (x * g)⁻¹ = x * (g * a * g⁻¹) * x⁻¹ := fun x => by group
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨g, hgC⟩, fun c => ?_⟩
@@ -450,7 +450,7 @@ theorem outTwo_edgeC (hcomp : ∀ φ : MulAut (tauGroup hF), ∃ σ, φ = MulAut
       exact Subgroup.one_mem _
     · rw [show z = ⟨a * b, hab'⟩ from Subtype.ext h]
       have habL : a * b ∈ C ⊓ Subgroup.centralizer ({a} : Set X) := ⟨hab',
-        Subgroup.mem_centralizer_singleton_iff.2 (by rw [mul_assoc, ← hc])⟩
+        Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq, mul_assoc, ← hc])⟩
       have h1 : (⟨a * b, habL⟩ : ↥(C ⊓ Subgroup.centralizer ({a} : Set X))) ∈
           commutator ↥(C ⊓ Subgroup.centralizer ({a} : Set X)) := by
         rw [hLperf]; trivial

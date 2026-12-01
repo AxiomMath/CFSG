@@ -155,7 +155,7 @@ private theorem iSup_wtSpace_invariant {A : Finset (Fin 4 → ZMod (Nat.card Kˣ
     refine Submodule.sum_mem _ fun k hk => ?_
     rw [LinearMap.smul_apply]
     by_cases hk0 : k = 0
-    · rw [hk0, rootOp_zero D ρ β hβ, Module.End.one_apply, pow_zero, one_smul]
+    · rw [hk0, rootOp_zero D ρ β hβ, one_apply_eq_self, pow_zero, one_smul]
       exact Submodule.mem_iSup_of_mem a (Submodule.mem_iSup_of_mem ha hx)
     · by_cases hkN : k = Nat.card Kˣ
       · rw [hkN]
@@ -217,7 +217,7 @@ private theorem rho_x_eq_self_of_rootOp_eq_zero {α : Fin 4 → ℤ} (hα : IsD4
   rw [rho_x_eq_sum D ρ α hα c]
   change (∑ k ∈ Finset.range (Nat.card Kˣ + 1), c ^ k • rootOp D ρ α k) x = x
   rw [LinearMap.sum_apply, Finset.sum_eq_single 0]
-  · rw [rootOp_zero D ρ α hα, LinearMap.smul_apply, Module.End.one_apply, pow_zero,
+  · rw [rootOp_zero D ρ α hα, LinearMap.smul_apply, one_apply_eq_self, pow_zero,
       one_smul]
   · intro k hk hk0
     have hk1 : 1 ≤ k := by
@@ -241,12 +241,12 @@ theorem eq_fixed_of_rootOp_eq_zero {x : X}
         obtain ⟨α, hα, c, rfl⟩ := hg
         exact rho_x_eq_self_of_rootOp_eq_zero D ρ hα (fun k hk1 hkN => hx α hα k hk1 hkN) c
     | one => simp
-    | mul g h _ _ ihg ihh => rw [map_mul, Module.End.mul_apply, ihh, ihg]
+    | mul g h _ _ ihg ihh => rw [map_mul, mul_apply_eq_comp, ihh, ihg]
     | inv g _ ihg =>
         calc ρ g⁻¹ x = ρ g⁻¹ (ρ g x) := by rw [ihg]
           _ = x := by
-              rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                Module.End.one_apply]
+              rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                one_apply_eq_self]
   intro g
   exact key g (by rw [D.closure_eq]; exact Subgroup.mem_top g)
 

@@ -27,11 +27,11 @@ omit [FiniteDimensional k V] in
 theorem blockEnd_mul {A B p : Module.End k V} (hp : IsIdempotentElem p) (hB : Commute B p) :
     blockEnd A p * blockEnd B p = blockEnd (A * B) p := by
   have hpp : ∀ v, p (p v) = p v := fun v => by
-    rw [← Module.End.mul_apply, hp.eq]
+    rw [← mul_apply_eq_comp, hp.eq]
   have hBp : ∀ v, p (B v) = B (p v) := fun v => by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hB.eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hB.eq]
   ext v
-  simp only [Module.End.mul_apply, blockEnd_apply, map_add, map_sub, hpp, hBp, sub_self,
+  simp only [mul_apply_eq_comp, blockEnd_apply, map_add, map_sub, hpp, hBp, sub_self,
     add_zero]
   abel
 
@@ -50,9 +50,9 @@ theorem det_blockEnd_of_mul_eq_smul {A p : Module.End k V} (hp : IsIdempotentEle
     (hA : A * p = c • p) :
     LinearMap.det (blockEnd A p) = c ^ Module.finrank k (LinearMap.range p) := by
   have hpp : ∀ v, p (p v) = p v := fun v => by
-    rw [← Module.End.mul_apply, hp.eq]
+    rw [← mul_apply_eq_comp, hp.eq]
   have hAp : ∀ v, A (p v) = c • p v := fun v => by
-    rw [← Module.End.mul_apply, hA, LinearMap.smul_apply]
+    rw [← mul_apply_eq_comp, hA, LinearMap.smul_apply]
   have he : ∀ v, blockEnd A p v = c • p v + (v - p v) := fun v => by
     rw [blockEnd_apply, hAp]
   let W := LinearMap.range p
@@ -102,7 +102,7 @@ theorem exists_apply_eq_det (P Q : Module.End k W) :
   change g.ofConv (matrixCoefficient (C := M) (b.coord a) (P (b j)) +
     algebraMap k M (b.coord a (Q (b j)))) = _
   rw [map_add, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
-    apply_matrixCoefficient, LinearMap.add_apply, Module.End.mul_apply, map_add]
+    apply_matrixCoefficient, LinearMap.add_apply, mul_apply_eq_comp, map_add]
   rfl
 
 theorem exists_apply_eq_coeff_charpoly :
@@ -203,7 +203,7 @@ theorem exists_weight_projections (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
   obtain ⟨n, π, hπ, hker⟩ := RegularCocharacter.exists_splitCoordinates M I
     ((TauCeti.HopfIdeal.isMaximalTorus_iff k M.obj I).mp hI).1
   have hTmem : ∀ s, s ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup M.obj I
-      (CommAlgCat.of k k) ↔ ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = s :=
+      (CommAlgCat.of k k) ↔ ∃ σ, BialgHom.mapDomain (A := k) π σ = s :=
     RegularCocharacter.mem_quotientPointsSubgroup_iff_exists_mapDomain M I π hπ hker
   have hSfin := TauCeti.DiagonalizableGroup.finite_setOf_weightSpace_ne_bot (V := W)
     (π := (π : M →ₗc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))))
@@ -245,11 +245,11 @@ theorem exists_weight_projections (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
   have hχs : ∀ i, χs i ∈ S := fun i => (e.symm i).2
   let σ : WithConv (M →ₐ[k] k) → WithConv (MonoidAlgebra k
       (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) →ₐ[k] k) := fun s =>
-    if hs : ∃ σ, TauCeti.AlgHom.mapDomain (A := k) π σ = s then hs.choose else 1
+    if hs : ∃ σ, BialgHom.mapDomain (A := k) π σ = s then hs.choose else 1
   refine ⟨S.card, fun i => P (χs i), fun i s => (σ s).ofConv (MonoidAlgebra.single (χs i) 1),
     fun i => ?_, fun i => ?_, fun v => ?_, fun g hg i => ?_, fun s hs i => ?_⟩
   · ext v
-    rw [Module.End.mul_apply, hPself _ (hχs i) _ (hPwt _ (hχs i) v)]
+    rw [mul_apply_eq_comp, hPself _ (hχs i) _ (hPwt _ (hχs i) v)]
   · intro hbot
     refine hSfin.mem_toFinset.mp (hχs i) ((Submodule.eq_bot_iff _).mpr fun v hv => ?_)
     have hmem : v ∈ LinearMap.range (P (χs i)) := ⟨v, hPself _ (hχs i) v hv⟩
@@ -259,12 +259,12 @@ theorem exists_weight_projections (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     rw [Finset.sum_coe_sort S (fun χ => P χ v), hPsum v] at h
     exact h
   · ext v
-    rw [Module.End.mul_apply, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     refine CentralizerUnipotent.aeval_apply_comm ?_ _ v
     have h := (hg _ (hμT t₀)).eq
     change basePointsRepresentation (H := M) W g * _ = _ * basePointsRepresentation (H := M) W g
     rw [← map_mul, ← map_mul, h]
-  · have hσ : TauCeti.AlgHom.mapDomain (A := k) π (σ s) = s := by
+  · have hσ : BialgHom.mapDomain (A := k) π (σ s) = s := by
       have hs' := (hTmem s).mp hs
       simp only [σ, dite_eq_left hs']
       exact hs'.choose_spec
@@ -272,7 +272,7 @@ theorem exists_weight_projections (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     have h := CentralizerUnipotent.basePointsRepresentation_mapDomain_of_mem_wt π (σ s)
       (hPwt _ (hχs i) v)
     rw [hσ] at h
-    rw [Module.End.mul_apply, LinearMap.smul_apply, h]
+    rw [mul_apply_eq_comp, LinearMap.smul_apply, h]
 
 end Weights
 
@@ -302,9 +302,9 @@ theorem isNilpotent_pow_sub_one_of_det_blockEnd {V : Type u} [AddCommGroup V] [M
       induction j with
       | zero => simp
       | succ j ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, map_smul, ← Module.End.mul_apply, hS i,
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, ← mul_apply_eq_comp, hS i,
           LinearMap.smul_apply, smul_smul, ← pow_succ]
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     conv_lhs => rw [← hpsum v]
     rw [map_sum]
     conv_rhs => rw [← hpsum v]
@@ -566,13 +566,15 @@ theorem quotientPointsSubgroup_cartan_le_of_semisimple
     exact hsT
   let π₀ : M →ₐc[k] TauCeti.FiniteTypeCommHopfAlgCat.quotient M J₀ :=
     TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient M J₀)
-  have hrange : (TauCeti.AlgHom.mapDomain (A := k) π₀).range = C0 := by
+  have hrange : (BialgHom.mapDomain (A := k) π₀).range = C0 := by
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      exact ⟨y, by rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]; rfl⟩
+      exact ⟨y, by
+        rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]; rfl⟩
     · rintro ⟨y, rfl⟩
-      exact ⟨y, by rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply]; rfl⟩
+      exact ⟨y, by
+        rw [TauCeti.CommHopfAlgCat.quotientPointsHom_apply, BialgHom.mapDomain_apply]; rfl⟩
   have : IsDomain (TauCeti.FiniteTypeCommHopfAlgCat.quotient M J₀) :=
     TorusConjugacy.isDomain_quotient_closureIdentityComponent M C
   have h := TorusConjugacy.range_mapDomain_le_of_relIndex_ne_zero M π₀ I

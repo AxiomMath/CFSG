@@ -20,7 +20,7 @@ theorem coeffs_eq_zero_of_cube_noncube {a : F} (ha : ∀ b : F, b ^ 3 ≠ a)
     (hv : v ≠ 0) (g : Fin 3 → F)
     (hg : g 0 • v + g 1 • (x.mulVec v) + g 2 • (x.mulVec (x.mulVec v)) = 0) : g = 0 := by
   by_contra hg0
-  have hirr : Irreducible (X ^ 3 - C a : F[X]) := X_pow_sub_C_irreducible_of_prime Nat.prime_three ha
+  have hirr : Irreducible (X ^ 3 - C a : F[X]) := irreducible_X_pow_sub_C_of_prime Nat.prime_three ha
   set p : F[X] := C (g 0) + C (g 1) * X + C (g 2) * X ^ 2 with hp
   have hp0 : p ≠ 0 := by
     intro h

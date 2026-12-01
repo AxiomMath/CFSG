@@ -33,11 +33,11 @@ def actionKernel (ρ : Representation (ZMod p) K V) (W : Submodule (ZMod p) V) :
   one_mem' := by simp
   mul_mem' := by
     intro a b ha hb v hv
-    rw [map_mul, Module.End.mul_apply, hb v hv, ha v hv]
+    rw [map_mul, mul_apply_eq_comp, hb v hv, ha v hv]
   inv_mem' := by
     intro a ha v hv
     have h1 : ρ a⁻¹ (ρ a v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [ha v hv] at h1
 
 @[simp] lemma mem_actionKernel {ρ : Representation (ZMod p) K V} {W : Submodule (ZMod p) V}
@@ -62,13 +62,13 @@ private def vectorStabilizer (ρ : Representation (ZMod p) K V) (v : V) : Subgro
     change ρ a v = v at ha
     change ρ b v = v at hb
     change ρ (a * b) v = v
-    rw [map_mul, Module.End.mul_apply, hb, ha]
+    rw [map_mul, mul_apply_eq_comp, hb, ha]
   inv_mem' := by
     intro a ha
     change ρ a v = v at ha
     change ρ a⁻¹ v = v
     have h1 : ρ a⁻¹ (ρ a v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [ha] at h1
 
 lemma fixedSpace_sup (ρ : Representation (ZMod p) K V) (L L' : Subgroup K) :
@@ -83,14 +83,14 @@ lemma mem_fixedSpace_zpowers {ρ : Representation (ZMod p) K V} {x : K} {v : V}
     (hxv : ρ x v = v) : v ∈ fixedSpace ρ (Subgroup.zpowers x) := by
   have hxinv : ρ x⁻¹ v = v := by
     have h1 : ρ x⁻¹ (ρ x v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rwa [hxv] at h1
   have key : ∀ n : ℤ, ρ (x ^ n) v = v := by
     intro n
     induction n using Int.induction_on with
     | zero => simp
-    | succ k ih => rw [zpow_add_one, map_mul, Module.End.mul_apply, hxv, ih]
-    | pred k ih => rw [zpow_sub_one, map_mul, Module.End.mul_apply, hxinv, ih]
+    | succ k ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hxv, ih]
+    | pred k ih => rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hxinv, ih]
   intro y hy
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   exact key n
@@ -151,7 +151,7 @@ lemma sumOver_apply_mem_fixedSpace (ρ : Representation (ZMod p) K V) (L : Subgr
   · intro y hy; simp only [mem_sgFinset] at hy ⊢; exact mul_mem (inv_mem hx) hy
   · intro y _; simp
   · intro y _; simp
-  · intro y _; rw [← Module.End.mul_apply, ← map_mul]
+  · intro y _; rw [← mul_apply_eq_comp, ← map_mul]
 
 lemma sumOver_apply_of_mem_fixedSpace {ρ : Representation (ZMod p) K V} {L : Subgroup K} {v : V}
     (hv : v ∈ fixedSpace ρ L) : sumOver ρ L v = (Nat.card L : ZMod p) • v := by
@@ -183,7 +183,7 @@ lemma projFixedSpace_eq_zero_of_sup_eq_top [IsMulCommutative K]
     rw [sumOver_apply, map_sum]
     refine Finset.sum_congr rfl fun y _ => ?_
     have hc : x * y = y * x := isMulCommutative_iff.1 inferInstance x y
-    rw [← Module.End.mul_apply, ← map_mul, hc, map_mul, Module.End.mul_apply, hv x hx]
+    rw [← mul_apply_eq_comp, ← map_mul, hc, map_mul, mul_apply_eq_comp, hv x hx]
   have hmem : sumOver ρ L v ∈ fixedSpace ρ (L ⊔ L') :=
     (fixedSpace_sup ρ L L').ge ⟨sumOver_apply_mem_fixedSpace ρ L v, hmem'⟩
   rw [hsup, fixedSpace_top, hV, Submodule.mem_bot] at hmem

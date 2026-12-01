@@ -23,7 +23,7 @@ private lemma fk3_coord_ab {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm ε))
     (m : Fin 2) : fr.b.repr (γ (fr.b (Sum.inr 0))) (Sum.inl m) = 0 := by
   have hy : fr.b.repr (γ⁻¹ (fr.b (Sum.inl m))) (Sum.inr 0) = 0 := hW m 0
   have hγγ : γ (γ⁻¹ (fr.b (Sum.inl m))) = fr.b (Sum.inl m) := by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have h1 : QuadraticMap.polar Q (fr.b (Sum.inl m)) (γ (fr.b (Sum.inr 0))) = 0 := by
     rw [QuadraticMap.polar_comm]

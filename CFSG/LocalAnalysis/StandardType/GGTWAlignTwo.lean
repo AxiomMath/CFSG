@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWSurvDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWAlign
 public import CFSG.LocalAnalysis.StandardType.GGTWPositions
 public import CFSG.LocalAnalysis.StandardType.GGResConjWire
+public import TauCeti.GroupTheory.Coxeter.Length
 
 public section
 

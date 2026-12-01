@@ -57,7 +57,7 @@ theorem coe_sHom3 (m : ℕ) (a : Multiplicative (Fin 3 → ZMod 3)) :
 omit [CharP K 2] in
 theorem yMat3_mul_yMat3 (X X' : Matrix (Fin 2) (Fin 2) K) : yMat3 X * yMat3 X' = 0 := by
   ext ib jb
-  simp only [mul_apply, yMat3, of_apply, Matrix.zero_apply]
+  simp only [Matrix.mul_apply, yMat3, Matrix.of_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun kc _ => ?_
   by_cases h : kc.2 = 1
   · have : ¬ (kc.2 = 0 ∧ jb.2 = 1) := fun h' => by rw [h] at h'; exact absurd h'.1 (by decide)
@@ -111,11 +111,11 @@ theorem sBlockMat3_mul_yMat3 (a : Fin 3 → ZMod 3) (X : Matrix (Fin 2) (Fin 2) 
     rw [hX', mul_assoc _ (threeCycleMat K ^ (-(a 1)).val), ← threeCycleMat_pow_val_add,
       show -(a 1) + a 1 = 0 from neg_add_cancel _, ZMod.val_zero, pow_zero, mul_one]
   ext ⟨i, b⟩ ⟨j, b'⟩
-  simp only [mul_apply, Fintype.sum_prod_type, sBlockMat3, blockDiagonal_apply, yMat3, of_apply]
+  simp only [Matrix.mul_apply, Fintype.sum_prod_type, sBlockMat3, Matrix.blockDiagonal_apply, yMat3, Matrix.of_apply]
   by_cases h : b = 0 ∧ b' = 1
   · obtain ⟨rfl, rfl⟩ := h
     have := congrFun (congrFun key i) j
-    simp only [mul_apply] at this
+    simp only [Matrix.mul_apply] at this
     simpa [ite_mul, mul_ite, Finset.sum_ite_eq, Finset.sum_ite_eq'] using this
   · have h1 : ∀ k c, (if b = c then (threeCycleMat K ^ (a b).val) i k else 0) *
         (if c = 0 ∧ b' = 1 then X k j else 0) = 0 := by

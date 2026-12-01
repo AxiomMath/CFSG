@@ -45,8 +45,9 @@ theorem noFiveOver_M24 :
     norm_num
   exact noFiveOver_of_rows CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Mems hcard (by decide)
     (by decide) (by decide)
-    (fun S H hS hSH => CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups ⟨MulEquiv.refl _⟩ hS
-      hSH)
+    (fun S H hS hSH =>
+      CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
+        CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ⟨MulEquiv.refl _⟩ hS hSH)
 
 theorem noFiveOver_He :
     NoFiveOver (Carrier .He) := by
@@ -57,7 +58,9 @@ theorem noFiveOver_He :
     norm_num
   exact noFiveOver_of_rows CFSG.QuasithinUnique.Ch1.SporLat.He.heMems hcard (by decide)
     (by decide) (by decide)
-    (fun S H hS hSH => CFSG.QuasithinUnique.Ch1.SporLat.He.he_overgroups ⟨MulEquiv.refl _⟩ hS
-      hSH)
+    (fun S H hS hSH =>
+      CFSG.QuasithinUnique.Ch1.SporLat.He.he_overgroups
+        (inferInstance : CFSG.QuasithinUnique.Ch1.SporLat.He.HeOverFacts)
+        ⟨MulEquiv.refl _⟩ hS hSH)
 
 end CFSG.Quasithin.H13.FiveNorm

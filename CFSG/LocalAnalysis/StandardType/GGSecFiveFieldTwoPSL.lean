@@ -238,7 +238,11 @@ theorem block_of_component {X : Type} [Group X] [Finite X] (m f : ℕ) (hf : 1 �
       exact Subgroup.one_mem _
     have hsimple := hL'.2.2.2
     subst hbot
-    exact (not_nontrivial_iff_subsingleton.mpr inferInstance) hsimple.toNontrivial
+    exact (not_nontrivial_iff_subsingleton.mpr (QuotientGroup.subsingleton_iff.mpr (by
+      rw [eq_top_iff]
+      rintro x -
+      rw [Subsingleton.elim x 1]
+      exact Subgroup.one_mem _))) hsimple.toNontrivial
   have hq2 : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf

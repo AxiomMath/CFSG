@@ -346,7 +346,7 @@ homomorphism in the ambient automorphism. -/
         (QuotientGroup.mk' (lowerCentralFactorKernel H i) x) := by
       apply Additive.toMul.injective
       exact hx.symm
-    rw [hv, LinearEquiv.mul_apply]
+    rw [hv, mul_apply_eq_comp]
     apply Additive.toMul.injective
     simp only [lowerCentralFactorLinearAut_toMul]
     apply congrArg (QuotientGroup.mk' (lowerCentralFactorKernel H i))

@@ -42,8 +42,8 @@ theorem mem_cent_of_map {ψ : P →* H} (hψ : Function.Injective ψ) {x : P}
   J_le := by
     rw [← hJ, ← hι]
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (M.J_le hy)]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp (M.J_le hy)).map ψ
   normJ c hc x := by
     rw [← hι, ← hL] at hc
     rw [← hJ]

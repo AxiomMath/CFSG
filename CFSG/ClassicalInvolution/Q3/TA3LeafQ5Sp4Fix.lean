@@ -112,7 +112,7 @@ theorem TightDatum.false_of_model (hD : TightDatum R S t) {N : Subgroup G} [N.No
       rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self hMr, hMp])
     have hM0t : M.comap ι ≤ Subgroup.centralizer ({u} : Set P) := fun x hx => by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hMt hx)
+      have h1 := (Subgroup.mem_centralizer_singleton_iff.mp (hMt hx)).eq
       rw [← hιu, ← map_mul, ← map_mul] at h1
       exact hι h1
     rw [hmap, ← Subgroup.map_comap_eq_self hMr]

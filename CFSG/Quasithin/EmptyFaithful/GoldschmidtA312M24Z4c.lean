@@ -48,12 +48,12 @@ theorem V4_isExtraspecial : IsExtraspecial2 3 ↥V4 := by
   rw [V4g_tab]
   exact hcen
 
-theorem rho4_ker [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem rho4_ker (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     Nat.card rho4.range = 168 ∧ rho4.ker = V4.subgroupOf Z4 := by
   refine ker_eq_of_card rho4 V4_le_Z4
     (fun z hz => listHom_eq_one_of_fix Z4 L4m L4m_nodup Z4_inv z (V4_fix z.1 hz)) (a := 168)
     (b := 2 ^ 7) ?_ card_V4 rho4_dvd (by norm_num) (by norm_num)
-  rw [(Z4_eq).1]
+  rw [(Z4_eq hM24Lat).1]
   norm_num
 
 theorem rho4_gens_check :
@@ -74,14 +74,15 @@ theorem rho4_le_range :
   show indTab actSetSet L4m (tab 24 g) = tab 7 (Seven.rho Seven.lab8 (M4sl i))
   rw [hi, tab_rho_M4, rho4_gens_check]
 
-theorem rho4_range_eq [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem rho4_range_eq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     rho4.range = (Seven.rho Seven.lab8).range :=
-  Subgroup.eq_of_le_of_card_ge rho4_le_range (by exact (card_rho8_range.trans rho4_ker.1.symm).le)
+  Subgroup.eq_of_le_of_card_ge rho4_le_range
+    (by exact (card_rho8_range.trans (rho4_ker hM24Lat).1.symm).le)
 
-theorem rho4_range_perfect [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
+theorem rho4_range_perfect (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
     perfectCore rho4.range = rho4.range := by
   have := Seven.slThree_isSimple
-  rw [rho4_range_eq]
+  rw [rho4_range_eq hM24Lat]
   exact perfectCore_eq_self_of_perfect (Seven.perfect_of_equiv_simple Seven.slThree_nonabelian
     (MonoidHom.ofInjective (Seven.rho_injective Seven.lab8)).symm)
 
@@ -120,9 +121,9 @@ theorem comm_z_of_enum {gens : List G24} {L : List (List ℕ)} {par : List (ℕ 
     rw [tab_mul, tab_mul, tab_mul, tab_mul, htu, hzt]
     exact hsc
 
-theorem V4_le_perfectCore [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z4) : V4 ≤ perfectCore Z4 := by
+theorem V4_le_perfectCore (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z4) : V4 ≤ perfectCore Z4 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hV, hc1, hc2, hs1, hs2, hz⟩ := V4_check
   obtain ⟨c₁, hc₁T, hc₁⟩ := exists_comm_of_enum (gens := wordG m24Sg V4w)
     (by rw [V4g_tab]; exact V4_check.1) (tab_u4) hc1 hs1
@@ -134,28 +135,28 @@ theorem V4_le_perfectCore [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     apply eq_of_tab_eq (n := 24)
     rw [tab_mul, tab_mul, tab_mul, hc₁T, hc₂T, tab_z0]
     exact hz
-  have := le_perfectCore_of_commutators_z m24_S_isPGroup hB (hY ▸ V4_le_Z4) (hY ▸ u4_mem)
+  have := le_perfectCore_of_commutators_z (m24_S_isPGroup hM24Lat) hB (hY ▸ V4_le_Z4) (hY ▸ u4_mem)
     (m := 7) (by norm_num) u4_pow hc₁ hc₂ hcc
     (comm_z_of_enum (gens := wordG m24Sg V4w) enumV4 tab_u4 tab_z0 hV)
   rwa [hY] at this
 
-theorem Z4_perfect [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z4) : perfectCore Z4 = Z4 :=
-  perfectCore_eq_self_of_le_ker rho4 rho4_range_perfect (V4_le_perfectCore hB hY)
-    (le_of_eq rho4_ker.2)
+theorem Z4_perfect (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z4) : perfectCore Z4 = Z4 :=
+  perfectCore_eq_self_of_le_ker rho4 (rho4_range_perfect hM24Lat)
+    (V4_le_perfectCore hM24Lat hB hY) (le_of_eq (rho4_ker hM24Lat).2)
 
-theorem isExt_Z4 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z4) :
+theorem isExt_Z4 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z4) :
     IsExt ↥B (fun V _ => IsExtraspecial2 3 V) (fun Y _ => IsPSL 3 2 1 Y) := by
-  have hperf := Z4_perfect hB hY
+  have hperf := Z4_perfect hM24Lat hB hY
   have hZZ : ⁅Z4, Z4⁆ = Z4 := by
     have := perfectCore_perfect Z4
     rwa [hperf] at this
-  obtain ⟨e⟩ := sl3_quotient_of_range rho4 rho4_le_range (rho4_ker.1.ge)
+  obtain ⟨e⟩ := sl3_quotient_of_range rho4 rho4_le_range ((rho4_ker hM24Lat).1.ge)
   have hV : IsExtraspecial2 3 ↥rho4.ker := by
-    rw [rho4_ker.2]
+    rw [(rho4_ker hM24Lat).2]
     exact IsExtraspecial2.of_mulEquiv (Subgroup.subgroupOfEquivOfLe V4_le_Z4).symm V4_isExtraspecial
   exact A312ExtShapes.isExt_extraspecial_sl3_of_lFamily hB hY le_rfl hZZ.le hZZ rho4.ker hV e
 

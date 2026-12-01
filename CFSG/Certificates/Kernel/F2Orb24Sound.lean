@@ -145,7 +145,7 @@ theorem insK_eq : ∀ (d v : ℕ) (t : BT), insK d v t = ins d v t
       (BT.node (insK d (Nat.shiftRight v 1) (lftK t)) (rgtK t)) (Nat.beq (Nat.land v 1) 0) =
       ins (d + 1) v t
     rw [land1, shr1, insK_eq d, insK_eq d, brec_beq]
-    all_goals cases t <;> by_cases h : v % 2 = 0 <;> simp [h, ins, lftK, rgtK]
+    cases t <;> by_cases h : v % 2 = 0 <;> simp [h, ins, lftK, rgtK]
 
 theorem mulCK_eq : ∀ (l : List ℕ) (v : ℕ), mulCK l v = mulC l v
   | [], _ => rfl

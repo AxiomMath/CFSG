@@ -45,10 +45,10 @@ theorem comm_delta_eq_one {G : Type*} [Group G] (a : G) (A : Subgroup G) [A.Norm
   obtain ⟨u2, hu2⟩ : ∃ u2, u2 = a * u1 * a⁻¹ := ⟨_, rfl⟩
   obtain ⟨v1, hv1⟩ : ∃ v1, v1 = a * v * a⁻¹ := ⟨_, rfl⟩
   obtain ⟨v2, hv2⟩ : ∃ v2, v2 = a * v1 * a⁻¹ := ⟨_, rfl⟩
-  have hu1A : u1 ∈ A := by rw [hu1]; exact Subgroup.Normal.conj_mem inferInstance u hu a
-  have hv1A : v1 ∈ A := by rw [hv1]; exact Subgroup.Normal.conj_mem inferInstance v hv a
-  have hu2A : u2 ∈ A := by rw [hu2]; exact Subgroup.Normal.conj_mem inferInstance u1 hu1A a
-  have hv2A : v2 ∈ A := by rw [hv2]; exact Subgroup.Normal.conj_mem inferInstance v1 hv1A a
+  have hu1A : u1 ∈ A := by rw [hu1]; exact Subgroup.Normal.conj_mem u hu a
+  have hv1A : v1 ∈ A := by rw [hv1]; exact Subgroup.Normal.conj_mem v hv a
+  have hu2A : u2 ∈ A := by rw [hu2]; exact Subgroup.Normal.conj_mem u1 hu1A a
+  have hv2A : v2 ∈ A := by rw [hv2]; exact Subgroup.Normal.conj_mem v1 hv1A a
   have hNu : u2 * u1 * u = 1 := by rw [hu2, hu1]; exact hN u hu
   have hNv : v2 * v1 * v = 1 := by rw [hv2, hv1]; exact hN v hv
   have huv : u * v ∈ A := A.mul_mem hu hv

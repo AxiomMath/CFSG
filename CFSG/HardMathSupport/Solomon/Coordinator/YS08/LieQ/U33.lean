@@ -136,7 +136,7 @@ theorem zk_mem_Tk : zk e ∈ Tk e := by
   rw [mem_Tk, psi_zk]
   exact Z_facts.1
 
-theorem orderOf_zk [Fact (Nat.Prime 2)] : orderOf (zk e) = 4 := by
+theorem orderOf_zk : orderOf (zk e) = 4 := by
   have h1 : orderOf z0 = 4 := by
     have := orderOf_eq_prime_pow (p := 2) (n := 1) (x := z0)
       (by simpa using Z_facts.2.2.1) (by simpa using Z_facts.2.1)

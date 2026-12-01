@@ -17,13 +17,13 @@ theorem finrank_range_rep_conj_sub_one {G k V : Type*} [Group G] [Field k] [AddC
     [Module k V] (ρ : Representation k G V) (g a : G) :
     finrank k (LinearMap.range (ρ (g * a * g⁻¹) - 1)) = finrank k (LinearMap.range (ρ a - 1)) := by
   have hinv : ∀ v, ρ g (ρ g⁻¹ v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hinv' : ∀ v, ρ g⁻¹ (ρ g v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have h : ρ (g * a * g⁻¹) - 1 = ρ g ∘ₗ ((ρ a - 1) ∘ₗ ρ g⁻¹) := by
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply, map_sub, hinv,
-      map_mul, Module.End.mul_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply, map_sub, hinv,
+      map_mul, mul_apply_eq_comp]
   have hsurj : LinearMap.range (ρ g⁻¹) = ⊤ :=
     LinearMap.range_eq_top.mpr fun v => ⟨ρ g v, hinv' v⟩
   have hinj : Function.Injective (ρ g) := fun v w hvw => by
@@ -58,7 +58,7 @@ theorem exists_perm_finrank_range_suRep_sub_one (φ₀ : K →+* k) {m : ℕ} (h
     change ((SpecialLinearGroup.map (suFrob φ₀ f r) (g * y * g⁻¹) :
       SpecialLinearGroup (Fin (n + 2)) k) : Matrix (Fin (n + 2)) (Fin (n + 2)) k) =
         π.permMatrix k
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hconj, permMatrix_map]
+    rw [SpecialLinearGroup.map_apply_coe, hconj, permMatrix_map]
   have h := finrank_range_rep_conj_sub_one (bRep (k := k) ε) G (suTwist φ₀ f (n + 2) x)
   rw [hG] at h
   exact h

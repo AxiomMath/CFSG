@@ -178,7 +178,7 @@ theorem map_uSL (τ : K →+* K) (c : K) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.uSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.uSL]
 
 omit [Finite K] in
 theorem map_vSL (τ : K →+* K) (c : K) :
@@ -187,7 +187,7 @@ theorem map_vSL (τ : K →+* K) (c : K) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.vSL, RingHom.mapMatrix_apply]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Chevalley.vSL]
 
 end Generic
 

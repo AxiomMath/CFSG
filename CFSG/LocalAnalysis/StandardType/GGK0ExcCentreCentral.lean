@@ -27,8 +27,9 @@ private theorem lk0xpb2_connectedCentralizer_le_centralizer
   refine sup_le ?_ ?_
   · rw [Subgroup.closure_le]
     rintro _ ⟨b', rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff,
-      ← CFSG.LieType.Chevalley.rootDiagUnit_mul,
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+    show rootDiagUnit ρ.tau b' * rootDiagUnit ρ.tau b = rootDiagUnit ρ.tau b * rootDiagUnit ρ.tau b'
+    rw [← CFSG.LieType.Chevalley.rootDiagUnit_mul,
       ← CFSG.LieType.Chevalley.rootDiagUnit_mul, mul_comm b' b]
   · refine iSup₂_le ?_
     intro α hα

@@ -300,7 +300,7 @@ theorem exists_finrank_tangent_pointsMulEquiv_of_torus
       Nonempty (WithConv (R →ₐ[L] L) ≃* (ULift.{0} (Fin d) → Lˣ)) := by
   obtain ⟨d, hd, ⟨e⟩⟩ := exists_finrank_tangent_coordinateEquiv_of_torus hR
   let ψ : WithConv (R →ₐ[L] L) ≃* (Fin d → Lˣ) :=
-    (TauCeti.AlgHom.mapDomainMulEquiv (A := L) e).trans
+    (BialgEquiv.mapDomainMulEquiv (A := L) e).trans
       (TauCeti.SplitTorus.pointsMulEquiv (R := L) (A := L) (σ := Fin d))
   let ι : (Fin d → Lˣ) ≃* (ULift.{0} (Fin d) → Lˣ) :=
     { toFun := fun f i => f i.down

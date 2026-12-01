@@ -131,12 +131,12 @@ theorem card_centralizer_pair {a : G} (ha : a ∈ centralizer ({z} : Set G)) :
     ext σ
     constructor
     · rintro ⟨x, rfl⟩
-      rw [mem_centralizer_singleton_iff]
-      have hxa : a * x = x * a := (mem_centralizer_iff.1 x.2) a (by simp)
-      have : (⟨a, ha⟩ : centralizer ({z} : Set G)) * Subgroup.inclusion hle x =
+      rw [mem_centralizer_singleton_iff, commute_iff_eq]
+      have hxa : a * (x : G) = (x : G) * a := (mem_centralizer_iff.1 x.2) a (by simp)
+      have hthis : (⟨a, ha⟩ : centralizer ({z} : Set G)) * Subgroup.inclusion hle x =
           Subgroup.inclusion hle x * ⟨a, ha⟩ := Subtype.ext hxa
       simp only [hf, MonoidHom.coe_comp, Function.comp_apply]
-      rw [← map_mul, ← map_mul, this]
+      rw [← map_mul, ← map_mul, hthis]
     · intro hσ
       rw [mem_centralizer_singleton_iff] at hσ
       have hea : a = D.ι (D.π ⟨a, ha⟩) ∨ a = z * D.ι (D.π ⟨a, ha⟩) := D.eq_or ⟨a, ha⟩
@@ -336,7 +336,7 @@ theorem isSwap_of_swap_partners (hn : 11 ≤ n) {d d₁ d₂ : G} (D : NearData 
   have hmem : ∀ s : Perm {i // σ₁ i = i},
       (D.ι (Perm.ofSubtype s) : G) ∈ centralizer ({d₁} : Set G) := by
     intro s
-    rw [mem_centralizer_singleton_iff, he₁, ← D.ι_mul, ← D.ι_mul, ofSubtype_comm_of_fix]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, he₁, ← D.ι_mul, ← D.ι_mul, ofSubtype_comm_of_fix]
   set f : Perm {i // σ₁ i = i} →* G :=
     D.S.subtype.comp (D.ι.toMonoidHom.comp Perm.ofSubtype) with hf
   set Ψ : Perm {i // σ₁ i = i} →* Perm (Fin n) := D₁.π.comp (f.codRestrict _ hmem) with hΨ

@@ -105,6 +105,7 @@ theorem map_conj_eq_of_alt5_comp {G : Type} [Group G] [Finite G] {x t : G} {J J�
         rw [map_mul, hconj2 (j : G)]
         exact hcomm
       have h2 := congrArg (fun y => y * t) hfix
+      show (j : G) * MulAut.conj t (j : G) * t = t * ((j : G) * MulAut.conj t (j : G))
       simpa [mul_assoc] using h2.symm
   have hRR : ⁅R, R⁆ = R := by
     have : Group.IsPerfect ↥J₁ := hJ₁c.isQuasisimple.1

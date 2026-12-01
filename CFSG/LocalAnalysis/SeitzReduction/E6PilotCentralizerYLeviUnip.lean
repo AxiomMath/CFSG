@@ -374,7 +374,7 @@ theorem yLeviF4_le_centralizer [CharP K 2] :
         = n * m * n⁻¹ * (n * (e6ASRep K 1 : ModGL .E6 K) * n⁻¹) := by group
       _ = n * (e6ASRep K 1 : ModGL .E6 K) * n⁻¹ * (n * m * n⁻¹) := h2
       _ = _ := by group
-  simpa using h3
+  simpa [Commute, SemiconjBy] using h3
 
 theorem parabolicPosRoots_nodes16_eq :
     parabolicPosRoots .E6 nodes16 = {γ | γ ∈ yD4Pos} := by

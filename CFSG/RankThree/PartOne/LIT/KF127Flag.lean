@@ -25,17 +25,17 @@ variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
       simpa using this
     refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
     · have : (g * g') x - x = g (g' x - x) + (g x - x) := by
-        simp only [LinearEquiv.mul_apply, map_sub]; abel
+        simp only [mul_apply_eq_comp, map_sub]; abel
       rw [this]
       exact D₂.add_mem (hgD₂ _ (hg1' x)) (hg1 x)
     · have : (g * g') x - x = (g' x - x) + (g x - x) := by
         have h1 : g (g' x - x) = g' x - x := hg3 _ (hg2' x hx)
         have : (g * g') x - x = g (g' x - x) + (g x - x) := by
-          simp only [LinearEquiv.mul_apply, map_sub]; abel
+          simp only [mul_apply_eq_comp, map_sub]; abel
         rw [this, h1]
       rw [this]
       exact D₁.add_mem (hg2' x hx) (hg2 x hx)
-    · rw [LinearEquiv.mul_apply, hg3' x hx, hg3 x hx]
+    · rw [mul_apply_eq_comp, hg3' x hx, hg3 x hx]
   inv_mem' := by
     rintro g ⟨hg1, hg2, hg3⟩
     have hinvD₂ : ∀ y ∈ D₂, g⁻¹ y ∈ D₂ := fun y hy => by
@@ -76,19 +76,19 @@ theorem conj_mem_flagGroup {D₁ D₂ : Submodule K V} (h12 : D₁ ≤ D₂) {g 
   obtain ⟨hr1, hr2, hr3⟩ := hr
   refine ⟨fun x => ?_, fun x hx => ?_, fun x hx => ?_⟩
   · have : (g * r * g⁻¹) x - x = g (r (g⁻¹ x) - g⁻¹ x) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       have : g (g⁻¹ x) = x := by simp
       rw [this]
     rw [this]
     exact hg₂ _ (hr1 _)
   · have : (g * r * g⁻¹) x - x = g (r (g⁻¹ x) - g⁻¹ x) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       have : g (g⁻¹ x) = x := by simp
       rw [this]
     rw [this]
     exact hg₁ _ (hr2 _ (hgi₂ x hx))
   · have h1 := hr3 _ (hgi₁ x hx)
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h1]
     simp
 
@@ -97,7 +97,7 @@ theorem pow_apply_of_two (g : V ≃ₗ[K] V) (y : V) (hy : g (g y - y) = g y - y
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_smul, hy]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, hy]
     push_cast
     module
 
@@ -109,7 +109,7 @@ theorem pow_apply_of_three (g : V ≃ₗ[K] V) (x : V)
   | zero => simp
   | succ n ih =>
     have e : (g ^ (n + 1)) x = (g ^ n) x + (g ^ n) (g x - x) := by
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       have : g x = x + (g x - x) := by abel
       conv_lhs => rw [this]
       rw [map_add]

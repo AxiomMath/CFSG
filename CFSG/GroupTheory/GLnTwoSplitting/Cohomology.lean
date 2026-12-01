@@ -65,7 +65,7 @@ instance : Group c.Ext :=
   Group.ofLeftAxioms
     (fun x y z => by
       refine Ext.ext ?_ (mul_assoc _ _ _)
-      simp only [mul_fst, mul_snd, map_add, map_mul, LinearEquiv.mul_apply]
+      simp only [mul_fst, mul_snd, map_add, map_mul, mul_apply_eq_comp]
       have := c.cond x.snd y.snd z.snd
       calc _ = x.fst + ρ x.snd y.fst + ρ x.snd (ρ y.snd z.fst) +
             (c.f (x.snd * y.snd, z.snd) + c.f (x.snd, y.snd)) := by abel

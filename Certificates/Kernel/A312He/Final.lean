@@ -149,14 +149,14 @@ theorem letters_of_good {E : List Γ} {T : List (Array ℕ)} (hT : genTabs n E =
 
 theorem he_letters
     {j : ℕ} (hj : j < 11) :
-    heCtx.D.sTabs ++ heCtx.D.mt[j]! = heLetters j := by
-  have hJ : j < heCtx.J := by rw [he_J]; exact hj
-  have hsT : heCtx.D.sTabs = heQp.map (fun p => heSLP[p.1]!) := by
-    rw [← heCtx.hsg]
+    (heCtx inferInstance).D.sTabs ++ (heCtx inferInstance).D.mt[j]! = heLetters j := by
+  have hJ : j < (heCtx inferInstance).J := by rw [he_J]; exact hj
+  have hsT : (heCtx inferInstance).D.sTabs = heQp.map (fun p => heSLP[p.1]!) := by
+    rw [← (heCtx inferInstance).hsg]
     exact he_sGens.1
-  have hmt : heCtx.D.mt[j]! = (heMwLit[j]!).map (fun w => wordTabA #[heTa, heTb] 8330 w) := by
-    have h := (heCtx.membersOK.2.2.2.2 j hJ).2.1
-    have hmw : heCtx.D.mw = heMwLit := he_mw_lit
+  have hmt : (heCtx inferInstance).D.mt[j]! = (heMwLit[j]!).map (fun w => wordTabA #[heTa, heTb] 8330 w) := by
+    have h := ((heCtx inferInstance).membersOK.2.2.2.2 j hJ).2.1
+    have hmw : (heCtx inferInstance).D.mw = heMwLit := he_mw_lit _
     rw [hmw] at h
     exact h
   rw [hsT, hmt]
@@ -164,18 +164,18 @@ theorem he_letters
 
 theorem gen_tabs
     {j : ℕ} (hj : j < 11) :
-    genTabs 8330 (heCtx.sg ++ heCtx.gens j) = heLetters j :=
-  (heCtx.Y_letters (by rw [he_J]; exact hj)).trans (he_letters hj)
+    genTabs 8330 ((heCtx inferInstance).sg ++ (heCtx inferInstance).gens j) = heLetters j :=
+  ((heCtx inferInstance).Y_letters (by rw [he_J]; exact hj)).trans (he_letters hj)
 
 theorem baseLetters
     {j : ℕ} (hj : j < 11) {L : ℕ → ℕ → ℕ}
     (hlen : (heLetters j).length = 5)
     (hg : ∀ l < 5, Good 8330 ((heLetters j).getD l #[]) (L l))
     (hinv : ∀ l < 5, ∀ c < 9, invChk L 8330 5 l c = true) :
-    (heCtx.sg ++ heCtx.gens j).length = 5 ∧
-      BaseLetters 8330 heB L (heCtx.sg ++ heCtx.gens j) := by
+    ((heCtx inferInstance).sg ++ (heCtx inferInstance).gens j).length = 5 ∧
+      BaseLetters 8330 heB L ((heCtx inferInstance).sg ++ (heCtx inferInstance).gens j) := by
   have hT := gen_tabs hj
-  have hE : (heCtx.sg ++ heCtx.gens j).length = 5 := by
+  have hE : ((heCtx inferInstance).sg ++ (heCtx inferInstance).gens j).length = 5 := by
     rw [← hlen, ← hT]
     simp [genTabs]
   refine ⟨hE, ⟨he_base_lt, he_base_property, ?_, ?_⟩⟩
@@ -192,7 +192,7 @@ theorem hat_facts
     (hinv : ∀ l < 5, ∀ c < 9, invChk L 8330 5 l c = true)
     {xs : List (List ℕ × ℕ × ℕ)} {t : List ℕ × ℕ × ℕ} {ws : List (List ℕ)}
     {pts w1 w2 : List ℕ} {vws : List (List ℕ)} {wit ex : List ℕ}
-    (hc : hatChk L 8330 heB 5 xs t ws pts w1 w2 vws wit ex = true) : HeHatFacts (heCtx.Y j) := by
+    (hc : hatChk L 8330 heB 5 xs t ws pts w1 w2 vws wit ex = true) : HeHatFacts ((heCtx inferInstance).Y j) := by
   obtain ⟨hE, hB⟩ := baseLetters hj hlen hg hinv
   rw [← hE] at hc
   exact ⟨_, _, hat_sound hB hc⟩
@@ -205,7 +205,7 @@ theorem ext_facts
     {xs : List (List ℕ × ℕ × ℕ)} {t : List ℕ × ℕ × ℕ} {ws : List (List ℕ)}
     {W : List (List ℕ)} {zw : List ℕ} {sq C idx ex : List ℕ}
     (hc : extChk L heB 5 xs t ws W zw sq C idx ex = true) (ht : t.1 = [])
-    (hidx6 : idx.length = 6) : HeExtFacts (heCtx.Y j) := by
+    (hidx6 : idx.length = 6) : HeExtFacts ((heCtx inferInstance).Y j) := by
   obtain ⟨hE, hB⟩ := baseLetters hj hlen hg hinv
   rw [← hE] at hc
   exact ext_sound hB hc ht hidx6
@@ -229,7 +229,7 @@ theorem ext_ok {L : ℕ → ℕ → ℕ} {xs : List (List ℕ × ℕ × ℕ)} {t
   exact fun k hk => h k (List.mem_range.mp hk)
 
 theorem he4167 :
-    HeHatFacts (heCtx.Y 3) ∧ HeHatFacts (heCtx.Y 4) ∧ HeExtFacts (heCtx.Y 7) := by
+    HeHatFacts ((heCtx inferInstance).Y 3) ∧ HeHatFacts ((heCtx inferInstance).Y 4) ∧ HeExtFacts ((heCtx inferInstance).Y 7) := by
   have l3 : (heLetters 3).length = 5 := by decide
   have l4 : (heLetters 4).length = 5 := by decide
   have l7 : (heLetters 7).length = 5 := by decide

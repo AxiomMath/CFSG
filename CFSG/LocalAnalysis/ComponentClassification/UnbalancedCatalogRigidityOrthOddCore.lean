@@ -206,7 +206,7 @@ theorem eq_one_or_eq_of_commute (hd : 3 ≤ d) {v : Fin d → K} (hv : Q v = 1)
     intro x
     induction x using Submodule.Quotient.induction_on with
     | H x =>
-      rw [symmetryRestrict_mk, Units.val_one, Module.End.one_apply, Submodule.Quotient.eq]
+      rw [symmetryRestrict_mk, Units.val_one, one_apply_eq_self, Submodule.Quotient.eq]
       obtain ⟨a, ha⟩ := hperp x ((mem_vPerp Q v).mp x.2)
       refine Submodule.mem_comap.mpr (Submodule.mem_span_singleton.mpr ⟨a, ?_⟩)
       change a • v = (A : Matrix (Fin d) (Fin d) K) *ᵥ (x : Fin d → K) - x

@@ -80,12 +80,12 @@ theorem qRes_eq_of_threeA {b : X} (h : ThreeA b) : qRes b = Subgroup.centralizer
   apply le_antisymm (qRes_le b)
   set C := Subgroup.centralizer ({b} : Set X) with hC
   have hperf : commutator ↥C = ⊤ := h.1.1.commutator_eq_top
-  have hder : ∀ n, derivedSeries ↥C n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries ↥C n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero _
+    | zero => exact Subgroup.derivedSeries_zero _
     | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       have : ⁅(⊤ : Subgroup ↥C), ⊤⁆ = commutator ↥C := rfl
       rw [this, hperf]
   have hres : CFSG.perfectResidual ↥C = ⊤ := by

@@ -20,13 +20,13 @@ private theorem ffE8Eig_coe_mul_self {t : OGroup Q} (htt : t * t = 1) :
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem ffE8Eig_apply_apply {t : OGroup Q} (htt : t * t = 1) (v : V) :
     (t : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) v) = v := by
-  rw [← LinearEquiv.mul_apply, ffE8Eig_coe_mul_self htt, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, ffE8Eig_coe_mul_self htt, FunLike.coe_one_eq_id, id]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem ffE8Eig_mul_apply (f g : OGroup Q) (v : V) :
     ((f * g : OGroup Q) : V ≃ₗ[ZMod 3] V) v =
       (f : V ≃ₗ[ZMod 3] V) ((g : V ≃ₗ[ZMod 3] V) v) := by
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem ffE8Eig_mem_commSp_of_comm {t e : OGroup Q} (ht : t * t = 1)
@@ -38,7 +38,7 @@ private theorem ffE8Eig_mem_commSp_of_comm {t e : OGroup Q} (ht : t * t = 1)
     simpa using congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) hcomm
   have hte : (t : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) v) =
       (e : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) v) := by
-    rw [← LinearEquiv.mul_apply, hcoe, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hcoe, mul_apply_eq_comp]
   rw [hte, (mem_commSp_iff ht).mp hv, map_neg]
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -50,7 +50,7 @@ private theorem ffE8Eig_mem_fixSp_of_comm {s e : OGroup Q} (hcomm : s * e = e * 
     simpa using congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) hcomm
   have hse : (s : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) v) =
       (e : V ≃ₗ[ZMod 3] V) ((s : V ≃ₗ[ZMod 3] V) v) := by
-    rw [← LinearEquiv.mul_apply, hcoe, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hcoe, mul_apply_eq_comp]
   rw [hse, (mem_fixSp_iff).mp hv]
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -167,11 +167,11 @@ theorem ffE8Eig_lines {t e₁ e₂ : OGroup Q} (ht : t * t = 1) (h₁ : e₁ * e
         (e₁ : V ≃ₗ[ZMod 3] V) ((e₂ : V ≃ₗ[ZMod 3] V) v) := by
       have hc := congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) h₁₂
       rw [Subgroup.coe_mul, Subgroup.coe_mul] at hc
-      rw [← LinearEquiv.mul_apply, ← hc, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, ← hc, mul_apply_eq_comp]
     have h2v : (e₂ : V ≃ₗ[ZMod 3] V) v = -((e₁ : V ≃ₗ[ZMod 3] V) v) := by
       rw [← ffE8Eig_apply_apply h₁ ((e₂ : V ≃ₗ[ZMod 3] V) v), hv', map_neg]
-    rw [ffE8Eig_mul_apply, hcomm, ← LinearEquiv.mul_apply, ffE8Eig_coe_mul_self h₁,
-      LinearEquiv.coe_one, id]
+    rw [ffE8Eig_mul_apply, hcomm, ← mul_apply_eq_comp, ffE8Eig_coe_mul_self h₁,
+      FunLike.coe_one_eq_id, id]
     exact h2v
   have hsplit5 := ffE8Eig_finrank_split (e := e₁) h₁ he₁stab3
   have hc3 : Module.finrank (ZMod 3) (commSp (e₁ * e₂)) = 2 := by

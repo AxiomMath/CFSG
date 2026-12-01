@@ -19,8 +19,8 @@ theorem card_fusS : Nat.card fusS = 2 ^ 7 := Certificates.certificate272038.1
 theorem factorization_card_J3Model : (Nat.card J3Model).factorization 2 = 7 := by
   rw [card_J3Model', Nat.factorization_def _ Nat.prime_two]
   have : (50232960 : ℕ) = 2 ^ 7 * 392445 := by norm_num
-  rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem sylow_eq_fusS : ∃ P : Sylow 2 J3Model, (P : Subgroup J3Model) = fusS := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

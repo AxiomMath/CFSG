@@ -68,6 +68,7 @@ theorem eq_one_or_eq_z_of_triv (h11 : C25_11 p f)
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hmemC : ∀ g : G, g ∈ C ↔ g * z = z * g := fun g => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
+    exact Iff.rfl
   have hSC : (S : Subgroup G) ≤ C := fun s hs => (hmemC s).mpr (h.hyp.hzS s hs)
   have hyC : y ∈ C := (hmemC y).mpr hy.2.1
   obtain ⟨c, hcC, hcS⟩ := C25V.exists_conj_mem_sylow S hSC hyC hord

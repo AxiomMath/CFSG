@@ -119,7 +119,7 @@ theorem s16h_fix_card_of_prime_Z3 {W : Type} [CommGroup W] [Finite W] (hcard : N
       interval_cases r
       all_goals norm_num at hd
       all_goals norm_num at hr
-      all_goals norm_num at ⊢
+      norm_num at ⊢
     refine Or.inl ⟨hr7, ?_⟩
     intro w hw
     have hwF : w ∈ F := by
@@ -136,7 +136,7 @@ theorem s16h_fix_card_of_prime_Z3 {W : Type} [CommGroup W] [Finite W] (hcard : N
       interval_cases r
       all_goals norm_num at hd
       all_goals norm_num at hr
-      all_goals norm_num at ⊢
+      norm_num at ⊢
     exact Or.inr ⟨hr5', by simpa [F] using h4⟩
   · exfalso
     have hd : r ∣ 48 := by simpa [h16] using hrdvd

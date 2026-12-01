@@ -55,9 +55,9 @@ theorem mapsTo_A0 (ρ : omegaGroup q hq →* (M ≃ₗ[ZMod 2] M)) {p : V} (hp0 
       (k : V ≃ₗ[ZMod 2] V)).mp (by rw [hgp]; exact hk)
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using h
   have e : k * g = g * (g⁻¹ * k * g) := by group
-  calc ρ k (ρ g v) = ρ (k * g) v := by rw [map_mul, LinearEquiv.mul_apply]
+  calc ρ k (ρ g v) = ρ (k * g) v := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (g * (g⁻¹ * k * g)) v := by rw [e]
-    _ = ρ g (ρ (g⁻¹ * k * g) v) := by rw [map_mul, LinearEquiv.mul_apply]
+    _ = ρ g (ρ (g⁻¹ * k * g) v) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ g v := by rw [hv _ hk']
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -107,7 +107,7 @@ theorem z_cube (v : M) :
     rw [SubmonoidClass.coe_pow]
     exact P.B.z_pow_three)
   have := congrArg (fun x => ρ x v) h3
-  simpa only [pow_three, map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id_eq]
+  simpa only [pow_three, map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id_eq]
     using this
 
 omit [FiniteDimensional (ZMod 2) M] P in
@@ -116,7 +116,7 @@ theorem rho_eichler_sq {u w : V} (huw : polar q u w = 0) (v : M) :
   have h2 : eichlerElt hq u w * eichlerElt hq u w = 1 :=
     Subtype.ext (eichler_mul_self huw)
   have := congrArg (fun x => ρ x v) h2
-  simpa only [map_mul, LinearEquiv.mul_apply, map_one, LinearEquiv.coe_one, id_eq] using this
+  simpa only [map_mul, mul_apply_eq_comp, map_one, FunLike.coe_one_eq_id, id_eq] using this
 
 omit [FiniteDimensional (ZMod 2) M] P in
 theorem le_fixSpace {e : V} {x : omegaGroup q hq}

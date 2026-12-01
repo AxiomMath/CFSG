@@ -159,7 +159,7 @@ theorem det_f4Action_eq_one (hΓ : Group.IsPerfect Γ) (α : Γ →* (W →ₗ[Z
     (hα : ∀ γ x, α γ (z x) = z (α γ x)) (γ : Γ) :
     LinearMap.det (f4Action z hz α hα γ) = 1 := by
   let du : Γ →* F4ˣ := (LinearMap.det.comp (f4Action z hz α hα)).toHomUnits
-  have hker : commutator Γ ≤ du.ker := Abelianization.commutator_subset_ker du
+  have hker : commutator Γ ≤ du.ker := Group.Abelianization.commutator_le_ker du
   have h1 : du γ = 1 := by
     have : γ ∈ du.ker := hker (by rw [hΓ.commutator_eq_top]; exact Subgroup.mem_top γ)
     exact this

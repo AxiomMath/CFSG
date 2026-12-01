@@ -386,24 +386,24 @@ public theorem CFSG.fixedPointSubgroup_quotient_eq_map_of_solvable_coprime
           (H := (⊥ : Subgroup G')) (hH := hH') hcop_bot)
     · have : Group.IsSolvable H' := by infer_instance
       have : Nontrivial H' := (Subgroup.nontrivial_iff_ne_bot H').2 hHbot
-      let pds : ℕ → Prop := fun i => derivedSeries H' i = ⊥
+      let pds : ℕ → Prop := fun i => Subgroup.derivedSeries H' i = ⊥
       have hpds : ∃ i, pds i := Group.IsSolvable.solvable (G := H')
       let i : ℕ := Nat.find hpds
-      have hi_spec : derivedSeries H' i = ⊥ := Nat.find_spec hpds
+      have hi_spec : Subgroup.derivedSeries H' i = ⊥ := Nat.find_spec hpds
       have hi_ne_zero : i ≠ 0 := by
         intro hi0
         have htop_bot : (⊤ : Subgroup H') = (⊥ : Subgroup H') := by
           calc
-            (⊤ : Subgroup H') = derivedSeries H' 0 := by simp [derivedSeries_zero]
-            _ = derivedSeries H' i := by simp [i, hi0]
+            (⊤ : Subgroup H') = Subgroup.derivedSeries H' 0 := by simp [Subgroup.derivedSeries_zero]
+            _ = Subgroup.derivedSeries H' i := by simp [i, hi0]
             _ = ⊥ := hi_spec
         exact top_ne_bot htop_bot
-      let N0 : Subgroup H' := derivedSeries H' (i - 1)
+      let N0 : Subgroup H' := Subgroup.derivedSeries H' (i - 1)
       have hN0_ne_bot : N0 ≠ ⊥ := by
         have hi_lt : i - 1 < i := Nat.sub_one_lt hi_ne_zero
         have : ¬ pds (i - 1) := Nat.find_min hpds hi_lt
         exact fun hbot => this (by simpa [pds, N0] using hbot)
-      have : N0.Characteristic := derivedSeries_characteristic (G := H') (i - 1)
+      have : N0.Characteristic := Subgroup.derivedSeries_characteristic (G := H') (i - 1)
       let N : Subgroup G' := N0.map H'.subtype
       have hN_le_H' : N ≤ H' := by
         simpa [N] using (Subgroup.map_subtype_le (H := H') (K := N0))
@@ -415,11 +415,11 @@ public theorem CFSG.fixedPointSubgroup_quotient_eq_map_of_solvable_coprime
         exact hN0_ne_bot hN0_bot
       have hcomm_bot0 : ⁅N0, N0⁆ = ⊥ := by
         have hi1 : i - 1 + 1 = i := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi_ne_zero)
-        have hderived : derivedSeries H' i = ⁅N0, N0⁆ := by
+        have hderived : Subgroup.derivedSeries H' i = ⁅N0, N0⁆ := by
           calc
-            derivedSeries H' i = derivedSeries H' (i - 1 + 1) := by simp [hi1]
-            _ = ⁅derivedSeries H' (i - 1), derivedSeries H' (i - 1)⁆ := by
-              simp [derivedSeries_succ]
+            Subgroup.derivedSeries H' i = Subgroup.derivedSeries H' (i - 1 + 1) := by simp [hi1]
+            _ = ⁅Subgroup.derivedSeries H' (i - 1), Subgroup.derivedSeries H' (i - 1)⁆ := by
+              simp [Subgroup.derivedSeries_succ]
             _ = ⁅N0, N0⁆ := by simp [N0]
         simpa [hderived] using hi_spec
       have hcomm_botN : ⁅N, N⁆ = ⊥ := by

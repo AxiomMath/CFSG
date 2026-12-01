@@ -29,7 +29,8 @@ private theorem eq_D4_of_dict {lab : LargeEvenLabel} {n : ℕ} (ht : markTag lab
     · rw [ite_eq_right h3] at hr
       subst hr hf
       rfl
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  all_goals (try split_ifs at ht)
+  all_goals exact absurd ht (by decide)
 
 private theorem eq_triD4_of_dict {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) {n : ℕ}
     (ht : markTag lab = .trialityD4) (hf : markDeg lab = n) : lab = ⟨.triD4, 0, n⟩ := by
@@ -39,7 +40,8 @@ private theorem eq_triD4_of_dict {lab : LargeEvenLabel} (hlab : LargeEvenInLambd
     have hr : r = 0 := hlab.2
     subst hr hf
     rfl
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  all_goals (try split_ifs at ht)
+  all_goals exact absurd ht (by decide)
 
 private theorem eq_twA_of_dict {lab : LargeEvenLabel} {r f : ℕ} (ht : markTag lab = .PSU)
     (hc : markChar lab = 2) (hr : markRank lab = r + 1) (hf : markDeg lab = f) (h4 : r ≠ 3) :
@@ -53,7 +55,8 @@ private theorem eq_twA_of_dict {lab : LargeEvenLabel} {r f : ℕ} (ht : markTag 
   case twD =>
     split_ifs at ht hr; exact absurd (by omega) h4
   case G2der => exact absurd hc (by decide)
-  all_goals ((try split_ifs at ht); try exact absurd ht (by decide))
+  all_goals (try split_ifs at ht)
+  all_goals exact absurd ht (by decide)
 
 theorem largeEvenMarking_k1Labels_of_lieModel {X : Type} [Group X] (hX : commutator X = ⊤)
     {n : ℕ}

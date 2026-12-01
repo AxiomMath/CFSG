@@ -308,7 +308,7 @@ theorem nsOmegaCTData_plus_of_aligned (hK : Nat.card K = 2) (hr : 4 ≤ r)
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, hperfM]
     have hAz : f.range.map ψ ≤ centralizer ({((e.symm (nsElt k) : L) : G)} : Set G) := by
       rintro _ ⟨_, ⟨m, rfl⟩, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← hrot k, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← hrot k, ← map_mul, ← map_mul]
       congr 1
       apply (peRhoMEquiv hn hirr).injective
       have hc := pcOPExt_range_le_centralizer (K := K) k hK hr2 ⟨m, rfl⟩

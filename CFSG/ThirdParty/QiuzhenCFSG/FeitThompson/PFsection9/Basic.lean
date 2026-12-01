@@ -1918,7 +1918,7 @@ public theorem case_9_7_a_second_count_factor_pos_sec9
     rw [hUprimeEq] at hxG
     rcases hxG with ⟨y, hy, hy_eq⟩
     have hxy : x = y := Subtype.ext (by simpa using hy_eq.symm)
-    have hyker : y ∈ f.ker := Abelianization.commutator_subset_ker f hy
+    have hyker : y ∈ f.ker := Group.Abelianization.commutator_le_ker f hy
     simpa [hxy]
   have hidx_ne : (Uprime.subgroupOf U).index ≠ 0 := by
     exact Subgroup.index_ne_zero_of_finite

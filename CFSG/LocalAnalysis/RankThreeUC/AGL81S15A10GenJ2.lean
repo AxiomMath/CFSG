@@ -92,8 +92,8 @@ theorem free_of_perm {G : Type*} [Group G] [Finite G] (ρ : G →* Perm (Fin 10)
       rintro _ ⟨e, he, rfl⟩
       have : (⟨e, he⟩ : E) ∈ (Subgroup.centralizer {x}).subgroupOf E := by rw [htop]; trivial
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff] at this
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-      exact congrArg ρ this
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact this.map ρ
     have h16' : 16 ∣ Nat.card (Subgroup.centralizer {ρ x}) := by
       have := Subgroup.card_dvd_of_le hcen
       rwa [Subgroup.card_map_of_injective hρ, hE16] at this

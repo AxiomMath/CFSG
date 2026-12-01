@@ -73,13 +73,13 @@ theorem expo_mul {n : ℕ} {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbeli
   have hhx : h x ∈ X i := hinv i h hh x hx
   calc (ρf i ^ ((expo ρf X i (g * h) : Fin 3) : ℕ)) x
       = (g * h) x := (expo_spec (hpow (g * h) hgh) x hx).symm
-    _ = g (h x) := LinearEquiv.mul_apply _ _ _
+    _ = g (h x) := mul_apply_eq_comp _ _ _
     _ = (ρf i ^ ((expo ρf X i g : Fin 3) : ℕ)) (h x) := expo_spec (hpow g hg) (h x) hhx
     _ = (ρf i ^ ((expo ρf X i g : Fin 3) : ℕ))
           ((ρf i ^ ((expo ρf X i h : Fin 3) : ℕ)) x) := by
         rw [expo_spec (hpow h hh) x hx]
     _ = (ρf i ^ (((expo ρf X i g : Fin 3) : ℕ) + ((expo ρf X i h : Fin 3) : ℕ))) x := by
-        rw [pow_add, LinearEquiv.mul_apply]
+        rw [pow_add, mul_apply_eq_comp]
     _ = (ρf i ^ ((expo ρf X i g + expo ρf X i h : Fin 3) : ℕ)) x := by
         rw [Fin.val_add, pow_mod_three hρ3]
 

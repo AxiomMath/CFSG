@@ -97,19 +97,19 @@ theorem rckSU_fixes_fixed_space_of_rank_two
   have hrconj : g⁻¹ * r * g = suR hk := by rw [hg]; group
   have hz' : natRep (SU SUσ k) (suR hk) (natRep (SU SUσ k) g⁻¹ z) =
       natRep (SU SUσ k) g⁻¹ z := by
-    rw [← hrconj, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      ← Module.End.mul_apply (natRep (SU SUσ k) g) (natRep (SU SUσ k) g⁻¹),
-      ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply, hz]
+    rw [← hrconj, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      ← mul_apply_eq_comp (natRep (SU SUσ k) g) (natRep (SU SUσ k) g⁻¹),
+      ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self, hz]
   have hfix := rckSU_fixes_fixed_space_of_coreComm hk hFour' hCore' _ hv' _ hz'
   have h := congrArg (natRep (SU SUσ k) g) hfix
   change natRep (SU SUσ k) g
     (natRep (SU SUσ k) (g⁻¹ * v * g) (natRep (SU SUσ k) g⁻¹ z)) =
     natRep (SU SUσ k) g (natRep (SU SUσ k) g⁻¹ z) at h
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-    ← Module.End.mul_apply (natRep (SU SUσ k) g) (natRep (SU SUσ k) g⁻¹),
-    ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h
-  rw [← Module.End.mul_apply (natRep (SU SUσ k) g) (natRep (SU SUσ k) g⁻¹),
-    ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+    ← mul_apply_eq_comp (natRep (SU SUσ k) g) (natRep (SU SUσ k) g⁻¹),
+    ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
+  rw [← mul_apply_eq_comp (natRep (SU SUσ k) g) (natRep (SU SUσ k) g⁻¹),
+    ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h
   exact h
 
 theorem rckSU_core_le_centralizer_of_fix_fixed_space
@@ -136,13 +136,13 @@ theorem rckSU_core_le_centralizer_of_fix_fixed_space
     have hz0 : natRep (SU SUσ k) (suR hk) z = z := rckSU_suR_fixes_perp hk hz
     have hgz : natRep (SU SUσ k) r (natRep (SU SUσ k) g z) =
         natRep (SU SUσ k) g z := by
-      rw [hg, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-        ← Module.End.mul_apply (natRep (SU SUσ k) g⁻¹) (natRep (SU SUσ k) g),
-        ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply, hz0]
+      rw [hg, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp (natRep (SU SUσ k) g⁻¹) (natRep (SU SUσ k) g),
+        ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self, hz0]
     have h := hFix v hv _ hgz
     change natRep (SU SUσ k) (g⁻¹ * v * g) z = z
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hC := rckSU_core_le_centralizer_of_le_suZ0 hk hV'
   intro y hy
   have hy' : e y ∈ CFSG.Open.pCoreOf 2

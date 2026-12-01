@@ -47,7 +47,7 @@ theorem e214_seven
   have hmQ : ∀ m : ℕ, (V ⊓ pCoreOf 2 I).relIndex V = 2 ^ m →
       E3.mQuot V Z = m + rk ↥(autI h.elem (conjSubgroup V g ⊓ pCoreOf 2 I)) := by
     intro m hm
-    rw [E3.mQuot, hVZ, hm, ← pow_add, padicValNat.prime_pow]
+    rw [E3.mQuot, hVZ, hm, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   obtain ⟨k', -, hcase⟩ := hI.2.2.2.2
   rcases hcase with ⟨hk1, hY | hY, -⟩ | ⟨rfl, p, a, hp, hp2, ha, ⟨e⟩⟩ | ⟨-, hk1, hY, -⟩
   ·
@@ -146,7 +146,7 @@ theorem e214_eight
   have hmQ : ∀ m : ℕ, (V ⊓ pCoreOf 2 I).relIndex V = 2 ^ m →
       E3.mQuot V Z = m + rk ↥(autI h.elem (conjSubgroup V g ⊓ pCoreOf 2 I)) := by
     intro m hm
-    rw [E3.mQuot, hVZ, hm, ← pow_add, padicValNat.prime_pow]
+    rw [E3.mQuot, hVZ, hm, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   obtain ⟨k', -, hcase⟩ := hI.2.2.2.2
   rcases hcase with ⟨hk1, hY | hY, -⟩ | ⟨rfl, p, a, hp, hp2, ha, ⟨e⟩⟩ | ⟨-, hk1, hY, -⟩
   ·

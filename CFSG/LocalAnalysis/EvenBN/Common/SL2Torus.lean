@@ -234,7 +234,7 @@ theorem X_pow_card_sub_X_eq_prod {K : Type*} [Field K] [Fintype K] :
   have hm : (X ^ Fintype.card K - X : K[X]).Monic :=
     monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hq)
   have h := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hm (by
-    rw [FiniteField.roots_X_pow_card_sub_X, FiniteField.X_pow_card_sub_X_natDegree_eq K hq]
+    rw [FiniteField.roots_X_pow_card_sub_X, Polynomial.natDegree_X_pow_sub_X hq]
     rfl)
   rw [FiniteField.roots_X_pow_card_sub_X] at h
   rw [← h]
@@ -384,7 +384,7 @@ theorem centralizer_diagSL {μ : kˣ} (hμ : μ ≠ 1) :
     subst hb hc
     exact mkSL_mem_torusSL a d h
   · rintro ⟨ν, rfl⟩
-    rw [diagSLHom_apply, diagSL_mul, diagSL_mul, mul_comm]
+    rw [diagSLHom_apply, commute_iff_eq, diagSL_mul, diagSL_mul, mul_comm]
 
 theorem centralizer_zpowers_diagSL {μ : kˣ} (hμ : μ ≠ 1) :
     centralizer (zpowers (diagSL μ) : Set SL(2, k)) = torusSL k := by

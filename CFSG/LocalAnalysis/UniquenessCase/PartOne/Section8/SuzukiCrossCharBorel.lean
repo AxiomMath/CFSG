@@ -52,17 +52,17 @@ theorem suzuki_borel_cross_char_degree_two_mul
     exact one_ne_zero (suzukiSElt_inj.1 hS1).2
   have hP1_sq : ∀ w : V, P 1 (P 1 w) = w := fun w => by
     have h := congrArg (fun f : Module.End k V => f w) (hP_sq 1)
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   obtain ⟨v₁, hv₁⟩ : ∃ v : V, P 1 v ≠ v := by
     by_contra! h
     exact hP1_ne (LinearMap.ext h)
   have hX : ∀ b : K, ∀ x ∈ LinearMap.ker (P 1 + 1), P b x ∈ LinearMap.ker (P 1 + 1) := by
     intro b x hx
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hx ⊢
-    rw [← Module.End.mul_apply, ← (hP_comm b 1).eq, Module.End.mul_apply, ← map_add, hx,
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hx ⊢
+    rw [← mul_apply_eq_comp, ← (hP_comm b 1).eq, mul_apply_eq_comp, ← map_add, hx,
       map_zero]
   have hv₀X : v₁ - P 1 v₁ ∈ LinearMap.ker (P 1 + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_sub, hP1_sq]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_sub, hP1_sq]
     abel
   have hv₀ : v₁ - P 1 v₁ ≠ 0 := sub_ne_zero.mpr hv₁.symm
   obtain ⟨v, hvX, hv0, χ, hχ⟩ :=
@@ -76,17 +76,17 @@ theorem suzuki_borel_cross_char_degree_two_mul
     apply smul_left_injective k hv0
     change χ 1 • v = (-1 : k) • v
     rw [← hv, neg_one_smul]
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hvX
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hvX
     exact eq_neg_of_add_eq_zero_left hvX
   have hχ0 : χ 0 = 1 := by
     apply smul_left_injective k hv0
     change χ 0 • v = (1 : k) • v
-    rw [← hv 0, hP0, Module.End.one_apply, one_smul]
+    rw [← hv 0, hP0, one_apply_eq_self, one_smul]
   have hχadd : ∀ b c : K, χ (b + c) = χ b * χ c := by
     intro b c
     apply smul_left_injective k hv0
     change χ (b + c) • v = (χ b * χ c) • v
-    rw [← hv, ← hP_mul, Module.End.mul_apply, hv, map_smul, hv, smul_smul, mul_comm]
+    rw [← hv, ← hP_mul, mul_apply_eq_comp, hv, map_smul, hv, smul_smul, mul_comm]
   have hχsq : ∀ b : K, χ b * χ b = 1 := by
     intro b
     rw [← hχadd b b, h2x b, hχ0]
@@ -115,13 +115,13 @@ theorem suzuki_borel_cross_char_degree_two_mul
       group
     change rho (suzukiSElt a K 0 b) (rho (suzukiDElt a K (lam μ)) v) =
       χ ((μ : K) * b) • rho (suzukiDElt a K (lam μ)) v
-    rw [← Module.End.mul_apply, ← map_mul, hcomm, map_mul, Module.End.mul_apply, hv, map_smul,
+    rw [← mul_apply_eq_comp, ← map_mul, hcomm, map_mul, mul_apply_eq_comp, hv, map_smul,
       hlamval μ]
   have hw0 : ∀ μ : Kˣ, w μ ≠ 0 := by
     intro μ h0
     have hleft : rho (suzukiDElt a K (lam μ))⁻¹ (w μ) = v := by
       change rho (suzukiDElt a K (lam μ))⁻¹ (rho (suzukiDElt a K (lam μ)) v) = v
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     exact hv0 (by simpa [h0] using hleft.symm)
   have hχinj : Function.Injective (fun (μ : Kˣ) (b : K) => χ ((μ : K) * b)) :=
     injective_mul_char (F := K) (K := k) (χ := χ) h2 hχadd hχsq hχ1
@@ -146,11 +146,11 @@ theorem suzuki_borel_cross_char_degree_two_mul
       P b (rho (suzukiSElt a K r 0) x)
           = rho (suzukiSElt a K 0 b) (rho (suzukiSElt a K r 0) x) := rfl
       _ = rho (suzukiSElt a K 0 b * suzukiSElt a K r 0) x := by
-            rw [← Module.End.mul_apply, ← map_mul]
+            rw [← mul_apply_eq_comp, ← map_mul]
       _ = rho (suzukiSElt a K r 0 * suzukiSElt a K 0 b) x := by
             rw [suzukiSElt_zero_commute hK b r 0]
       _ = rho (suzukiSElt a K r 0) (rho (suzukiSElt a K 0 b) x) := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
       _ = rho (suzukiSElt a K r 0) (ψ μ b • x) := by rw [hxb]
       _ = ψ μ b • rho (suzukiSElt a K r 0) x := by rw [map_smul]
   have hmu_mul : ∀ μ : Kˣ, (μ : K) * ((μ⁻¹ : Kˣ) : K) = 1 := by
@@ -165,8 +165,8 @@ theorem suzuki_borel_cross_char_degree_two_mul
   have hinj_rho : ∀ g : suzukiGroup a K, Function.Injective (rho g) := by
     intro g x y hxy
     have h := congrArg (fun z => rho g⁻¹ z) hxy
-    simpa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] using h
+    simpa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] using h
   have hneg1 : (-1 : k) ≠ 1 := fun h => h2 (by linear_combination -h)
   have hdim2 : ∀ μ : Kˣ, 2 ≤ Module.finrank k (W μ) := by
     intro μ
@@ -231,9 +231,9 @@ theorem suzuki_borel_cross_char_degree_two_mul
       have hz : rho v (w μ) = 0 := by rw [hcv, hc0, zero_smul]
       exact hw0 μ (hinj_rho v (hz.trans (map_zero (rho v)).symm))
     have hvv : ∀ y : V, rho v (rho v⁻¹ y) = y := fun y => by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have huu : ∀ y : V, rho u (rho u⁻¹ y) = y := fun y => by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     have huinv_w : rho u⁻¹ (w μ) = cu⁻¹ • w μ := by
       apply hinj_rho u
       rw [huu, map_smul, hcu, smul_smul, inv_mul_cancel₀ hcu0, one_smul]
@@ -241,7 +241,7 @@ theorem suzuki_borel_cross_char_degree_two_mul
       apply hinj_rho v
       rw [hvv, map_smul, hcv, smul_smul, inv_mul_cancel₀ hcv0, one_smul]
     have hfix_order : rho (u * v * u⁻¹ * v⁻¹) (w μ) = w μ := by
-      simp only [map_mul, Module.End.mul_apply]
+      simp only [map_mul, mul_apply_eq_comp]
       calc
         rho u (rho v (rho u⁻¹ (rho v⁻¹ (w μ))))
             = rho u (rho v (rho u⁻¹ (cv⁻¹ • w μ))) := by rw [hvinv_w]

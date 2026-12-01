@@ -154,7 +154,7 @@ theorem sym7_not_injective_of_isShapeTwoTwoTimesA8 {X : Type*} [Group X]
   have hg6 : g ^ 6 ≠ 1 := by decide +kernel
   have hg4 : g ^ 4 ≠ 1 := by decide +kernel
   have horder_g : orderOf g = 12 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hg12 ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime hg12 ?_
     intro p hp hpd
     have hpd' : p ∣ 2 * 6 := by simpa using hpd
     rcases (Nat.Prime.dvd_mul hp).1 hpd' with h2 | h6

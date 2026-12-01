@@ -240,7 +240,7 @@ private theorem e7Lift_claim1 {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZM
   | one => intro x; simp
   | mul_simple_left w i ih =>
       intro x
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       rw [ih x, hρ i, e7Lift_alpha_H (p := p) h α hpair (w • x) i,
         ← e7Lift_H_single (p := p) h i, ← e7Lift_H_sub_smul (p := p) h]
       rw [mul_smul, simple_smul, e7Lift_reflect_eq]
@@ -270,7 +270,7 @@ private theorem e7Lift_claim2 {p : ℕ} {V : Type*} [AddCommGroup V] [Module (ZM
   | one => intro x v; simp
   | mul_simple_right w i ih =>
       intro x v
-      rw [map_mul, LinearEquiv.mul_apply, mul_smul]
+      rw [map_mul, mul_apply_eq_comp, mul_smul]
       rw [ih (simple .E7 i • x) (ρ (simple .E7 i) v)]
       exact e7Lift_A_simple (p := p) h α hpair ρ hρ i x v
 
@@ -373,7 +373,7 @@ theorem ggTBJE7Levi_reflSet_eq
       simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
     have hcancel : ggLin (p := p) ι (F u : MulAut ↥Bs)
         (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w) = w := by
-      rw [← LinearEquiv.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       simp
     have hFuh : ggLin (p := p) ι (F u : MulAut ↥Bs) (h j) =
         ∑ k, (c k : ZMod p) • h k := by
@@ -397,7 +397,7 @@ theorem ggTBJE7Levi_reflSet_eq
           = ggLin (p := p) ι (F u : MulAut ↥Bs)
               (ggLin (p := p) ι (F (simple .E7 j) : MulAut ↥Bs)
                 (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w)) := by
-            rw [hFroot, map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply]
+            rw [hFroot, map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp]
       _ = ggLin (p := p) ι (F u : MulAut ↥Bs)
               (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w -
                 α j (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w) • h j) := by

@@ -64,12 +64,12 @@ theorem outerCoreAt_t1 {p f : ℕ} [Fact p.Prime] {K : Type} [Field K] [Finite K
         calc t * s = t * s * t⁻¹ * t := by group
           _ = s * t := by rw [hs']
       refine Subgroup.mem_inf.2 ⟨(t1_preimage hp2 hf hK σ hσ hg₀R).2 ⟨s, rfl⟩, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hΦt, ← map_mul, ← map_mul, hst]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hΦt, ← map_mul, ← map_mul, hst]
     · intro hv
       obtain ⟨hvH, hvd⟩ := Subgroup.mem_inf.1 hv
       obtain ⟨s, rfl⟩ := (t1_preimage hp2 hf hK σ hσ hg₀R).1 hvH
       refine ⟨s, ?_, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hΦapp s, ← hΦt, ← map_mul, ← map_mul] at hvd
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hΦapp s, ← hΦt, ← map_mul, ← map_mul] at hvd
       have hst := hΦinj hvd
       change t * s * t⁻¹ = s
       rw [← hst]

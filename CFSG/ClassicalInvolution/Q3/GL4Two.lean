@@ -42,7 +42,7 @@ theorem natCard_dvd_prod_of_displaced {V P : Type*} [AddCommGroup V] [Module (ZM
     Nat.card P ∣ ∏ i : Fin (finrank (ZMod 2) N), (2 ^ finrank (ZMod 2) N - 2 ^ (i : ℕ)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hρinv : ∀ g x, ρ g (ρ g⁻¹ x) = x := fun g x => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have h2x : ∀ w : V, w + w = 0 := fun w => by
     rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have hK : ∀ t : P, ∀ x, ρ t x - x ∈ N := by
@@ -59,7 +59,7 @@ theorem natCard_dvd_prod_of_displaced {V P : Type*} [AddCommGroup V] [Module (ZM
       simp
     · intro g h _ _ hg hh x
       have := N.add_mem (hg (ρ h x)) (hh x)
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       convert this using 1
       abel
     · intro g _ hg x
@@ -81,7 +81,7 @@ theorem natCard_dvd_prod_of_displaced {V P : Type*} [AddCommGroup V] [Module (ZM
       ext x
       have h1 := ht' _ (hK t x)
       rw [map_sub] at h1
-      rw [pow_two, map_mul, Module.End.mul_apply, Module.End.one_apply]
+      rw [pow_two, map_mul, mul_apply_eq_comp, one_apply_eq_self]
       calc ρ t (ρ t x) = (ρ t (ρ t x) - ρ t x) + ρ t x := by abel
         _ = (ρ t x - x) + ρ t x := by rw [h1]
         _ = (ρ t x + ρ t x) - x := by abel

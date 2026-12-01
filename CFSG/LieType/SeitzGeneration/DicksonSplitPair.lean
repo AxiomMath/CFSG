@@ -496,7 +496,7 @@ theorem exists_common_eigenvector_of_normal_pGroup {H : Subgroup (PSL2MatrixGrou
       ∃ t : K, (X : Matrix (Fin 2) (Fin 2) K) *ᵥ ℓ = t • ℓ := by
     intro X hX
     set h : H := ⟨(X : PSL2MatrixGroup K), hX⟩ with hh
-    have he2 : h * (e : H) * h⁻¹ ∈ E := Subgroup.Normal.conj_mem inferInstance _ e.2 h
+    have he2 : h * (e : H) * h⁻¹ ∈ E := ‹E.Normal›.conj_mem _ e.2 h
     have hcomm : (⟨h * (e : H) * h⁻¹, he2⟩ : E) * e = e * ⟨h * (e : H) * h⁻¹, he2⟩ :=
       IsMulCommutative.is_comm.comm _ _
     have hcomm' : (h * (e : H) * h⁻¹ : H) * (e : H) = (e : H) * (h * (e : H) * h⁻¹ : H) :=

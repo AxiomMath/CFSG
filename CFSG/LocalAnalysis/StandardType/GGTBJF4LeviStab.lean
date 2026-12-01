@@ -49,7 +49,7 @@ theorem f4_root_eq_of_modp
   have hR : (2 : ℤ) ∣ (p : ℤ) ^ 2 * iform v v := by
     rw [← hdd, hexp]
     omega
-  have hP : Odd ((p : ℤ) ^ 2) := ((Int.odd_coe_nat p).mpr (hp.odd_of_ne_two hp2)).pow
+  have hP : Odd ((p : ℤ) ^ 2) := ((Int.odd_natCast p).mpr (hp.odd_of_ne_two hp2)).pow
   have hQ : Even (iform v v) :=
     (Int.even_mul.mp (even_iff_two_dvd.mpr hR)).resolve_left (Int.not_even_iff_odd.mpr hP)
   have hvv : 2 ≤ iform v v := by

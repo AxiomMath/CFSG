@@ -26,8 +26,8 @@ theorem sl2_involution_equal_diagonal (A : Matrix.SpecialLinearGroup (Fin 2) K)
     (hA : orderOf A = 2) : A 0 0 = A 1 1 := by
   have h := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) K => B 0 0)
     (inv_eq_self_of_orderOf_eq_two hA)
-  simpa only [Matrix.SpecialLinearGroup.SL2_inv_expl, Matrix.SpecialLinearGroup.coe_mk,
-    Matrix.cons_val_zero] using h.symm
+  rw [Matrix.SpecialLinearGroup.SL2_inv_expl] at h
+  simpa using h.symm
 
 theorem sl2_scalar_eq_one (A : Matrix.SpecialLinearGroup (Fin 2) K)
     (hscalar : (A : Matrix (Fin 2) (Fin 2) K) ∈ Set.range (Matrix.scalar (Fin 2))) :

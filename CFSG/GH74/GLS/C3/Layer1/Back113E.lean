@@ -64,7 +64,8 @@ variable {x : G} {K M T Q : Subgroup G}
 theorem card_R_eq [Finite G] (hh : Hyp9A x K K M T Q) (e5 : kBar K ≃* alternatingGroup (Fin 5))
     (hQ4 : Nat.card ↥Q = 4) : Nat.card ↥((T ⊓ K) ⊔ Q) = 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs : IsSimpleGroup (kBar K) := e5.isSimpleGroup
+  have hs : IsSimpleGroup (kBar K) :=
+    e5.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (by simp))
   have hn := exists_noncomm_of_equiv_A5 e5
   have hP : Nat.card ↥(T ⊓ K) = 4 := by
     rw [(Setup91.inf_isSylowOf hh).card_eq, factorization_two_card_of_equiv_A5 e5]

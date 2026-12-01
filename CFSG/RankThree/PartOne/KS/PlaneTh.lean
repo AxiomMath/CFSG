@@ -62,6 +62,7 @@ theorem exists_conj_into_M_gen {M : Subgroup G} (h : InvCentConj M) {t : G} (V :
     fun x hx => key x (Subgroup.mem_centralizer_singleton_iff.mpr ?_)⟩
   have hcomm := hVe.toIsMulCommutative.is_comm.comm (⟨x, hx⟩ : V) ⟨v, hvV⟩
   have := congrArg Subtype.val hcomm
+  rw [commute_iff_eq]
   simpa only [Subgroup.coe_mul] using this
 
 theorem conj_subgroup_le_M_gen {M V : Subgroup G} {g : G} (hgV : ∀ x ∈ V, g⁻¹ * x * g ∈ M) :
@@ -163,11 +164,12 @@ section Data
   Q_le := Q_le_M
   norm := fun m hm g hg => (Subgroup.mem_normalizer_iff.mp (M_le_normalizer_Q hm) g).mp hg
   zc := fun m hm => (commute_z_of_mem_M hm).eq.symm
-  π := kappa.toMonoidHom.comp AltQuot.proj
-  surj := kappa.surjective.comp AltQuot.proj_surjective
+  π := kappa.toMonoidHom.comp (AltQuot.proj instNormalQSubgroupOfM)
+  surj := kappa.surjective.comp (AltQuot.proj_surjective instNormalQSubgroupOfM)
   ker := fun m => by
-    have h1 : kappa (AltQuot.proj m) = 1 ↔ AltQuot.proj m = 1 := MulEquiv.map_eq_one_iff kappa
-    exact h1.trans AltQuot.proj_eq_one_iff
+    have h1 : kappa (AltQuot.proj instNormalQSubgroupOfM m) = 1 ↔
+        AltQuot.proj instNormalQSubgroupOfM m = 1 := MulEquiv.map_eq_one_iff kappa
+    exact h1.trans (AltQuot.proj_eq_one_iff instNormalQSubgroupOfM)
 
 theorem thData_π_x : thData.π ⟨x, x_mem_M⟩ = ⟨aPerm, aPerm_mem⟩ := Subtype.ext kappa_mk_x
 

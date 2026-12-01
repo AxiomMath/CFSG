@@ -109,7 +109,7 @@ theorem a6amt_bridge (hA6 : A6Amt) {V₀ H K X W₁ W₂ : Subgroup Y} {s : Y}
     have hc : Nat.card (W₁.subgroupOf V₀) = 16 := by
       rw [← hcard]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hW₁).toEquiv
     unfold rk
-    rw [hc, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+    rw [hc, show (16 : ℕ) = 2 ^ 4 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hirr' : ∀ S : Subgroup ↥V₀, S ≤ W₁.subgroupOf V₀ →
       (∀ l ∈ autOn K V₀, ∀ w ∈ S, l w ∈ S) → S = ⊥ ∨ S = W₁.subgroupOf V₀ := by
     intro S hSW hSinv

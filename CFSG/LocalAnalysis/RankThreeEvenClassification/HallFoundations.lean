@@ -72,7 +72,7 @@ theorem hall_exists_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSolva
     (primes : Set ℕ) : ∃ subgroup : Subgroup G, HallFor primes subgroup := by
   classical
   induction hsize : Nat.card G using Nat.strong_induction_on generalizing G with
-  | h size ih =>
+  | ind size ih =>
     by_cases htrivial : Subsingleton G
     · have : Subsingleton G := htrivial
       refine ⟨⊤, HallFor.top_of_primeSetOrder primes ?_⟩

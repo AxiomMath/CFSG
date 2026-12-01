@@ -28,9 +28,9 @@ theorem JU_le_cent (Y : unitarySU p f K 4) :
     (Subgroup.commutator_le.2 fun a ha b hb =>
       mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)) hg
   rw [Subgroup.mem_comap, Subgroup.coe_subtype, mem_centralizer_singleton_iff] at hgC
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
-  exact Subtype.ext hgC
+  exact Subtype.ext hgC.eq
 
 variable (h : UnitaryFieldData p f K)
 

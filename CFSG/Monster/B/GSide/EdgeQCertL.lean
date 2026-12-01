@@ -257,7 +257,7 @@ theorem edgeL_conj
     rw [← coe_p1Proj, hp]
   have hab : wAct v0 (jhatToKv0 ⟨p, P1_le_Jhat p.2⟩) (psiW (toEhat ha')) =
       psiW (toEhat hb') := by
-    rw [hk, Co2.wAct_mul, Module.End.mul_apply, ← hua', Co2.wAct_inv_apply, hub']
+    rw [hk, Co2.wAct_mul, mul_apply_eq_comp, ← hua', Co2.wAct_inv_apply, hub']
   have hbΔ' : psiW (toEhat hb') ∈ Unitary.DeltaW := by
     rw [← hub', Unitary.usigOrbit_delta.symm]
     exact ⟨ub, hub, rfl⟩

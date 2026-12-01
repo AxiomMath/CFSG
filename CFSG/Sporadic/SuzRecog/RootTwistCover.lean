@@ -304,7 +304,7 @@ theorem rootTwistTrivial' :
     rw [hP xt₁ hxt₁ _ ht1 (congrArg Subtype.val hxt₁p), hz]
   have hdM : Φ d ∈ S.M := by
     show Φ d ∈ centralizer ({S.z} : Set G)
-    rw [mem_centralizer_singleton_iff, ← hΦt, ← map_mul, ← map_mul, d_comm]
+    rw [mem_centralizer_singleton_iff, ← hΦt, commute_iff_eq, ← map_mul, ← map_mul, d_comm]
   set c : ↥(invE 1) := σ ⟨Φ d, hdM⟩ with hcdef
   have hsc : s c = Φ d := by
     show ((σ.symm (σ ⟨Φ d, hdM⟩) : S.M) : G) = Φ d

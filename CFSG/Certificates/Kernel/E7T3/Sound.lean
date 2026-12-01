@@ -425,7 +425,7 @@ theorem perm3K_spec (x : ℕ) (hx : x < BAD) :
     omega
   rw [e1, e2, e3, e4]
   refine ⟨⟨pk_lt h0 h4 h2 h3 h6 h5 h1, ?_⟩, ⟨pk_lt h0 h6 h2 h3 h1 h5 h4, ?_⟩,
-    ⟨pk_lt h0 h2 h4 h3 h1 h5 h6, ?_⟩, ⟨pk_lt h0 h4 h1 h3 h2 h5 h6, ?_⟩⟩ <;>
+    ⟨pk_lt h0 h2 h4 h3 h1 h5 h6, ?_⟩, ⟨pk_lt h0 h4 h1 h3 h2 h5 h6, ?_⟩⟩
   all_goals
     rw [decL_pk h0 h1 h2 h3 h4 h5 h6]
     first

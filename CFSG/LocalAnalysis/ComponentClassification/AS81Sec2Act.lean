@@ -158,7 +158,7 @@ theorem eq_zpowers_or_eq_of_le_normalizer (h216 : Step216) (hQ : Sec2Q G A R g E
 
 theorem derived_acts_nontrivially (h216 : Step216) (hQ : Sec2Q G A R g E F T₀ Q u y z) :
     ∀ B : Subgroup G, zpowers z ≤ B → B < Q → sec2M Q (sec2T E T₀) ≤ normalizer (B : Set G) →
-      ∀ n : ℕ, ∃ k ∈ (derivedSeries (sec2M Q (sec2T E T₀)) n).map (sec2M Q (sec2T E T₀)).subtype,
+      ∀ n : ℕ, ∃ k ∈ (Subgroup.derivedSeries (sec2M Q (sec2T E T₀)) n).map (sec2M Q (sec2T E T₀)).subtype,
         ∃ x ∈ Q, k⁻¹ * x * k * x⁻¹ ∉ B := by
   intro B hzB hBQ hMB n
   have hB : B = zpowers z := by
@@ -168,7 +168,7 @@ theorem derived_acts_nontrivially (h216 : Step216) (hQ : Sec2Q G A R g E F T₀ 
   subst hB
   obtain ⟨ψ, ρ, hadd, hsurj, hker, -, hρ, hrange, -⟩ := h216 G A R g E F T₀ Q u y z hQ
   obtain ⟨k, hk, hk1⟩ := Sec2Omega.exists_mem_derivedSeries_ne_one ρ hrange n
-  have hk' : k⁻¹ ∈ derivedSeries (sec2M Q (sec2T E T₀)) n := inv_mem hk
+  have hk' : k⁻¹ ∈ Subgroup.derivedSeries (sec2M Q (sec2T E T₀)) n := inv_mem hk
   have hk1' : ρ k⁻¹ ≠ 1 := by
     rw [map_inv]
     exact fun h => hk1 (inv_eq_one.mp h)

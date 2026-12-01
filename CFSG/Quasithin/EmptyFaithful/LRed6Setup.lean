@@ -34,8 +34,9 @@ theorem card_map_sylow {S : Subgroup D} (hρ : Function.Injective ρ) (hS : IsPG
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨j, hj⟩ := hS.exists_card_eq
   rw [Subgroup.card_map_of_injective hρ, Subgroup.card_map_of_injective hρ, Subgroup.card_top,
-    ← Subgroup.index_mul_card S, hj, padicValNat.mul Subgroup.index_ne_zero_of_finite (by positivity),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hodd, zero_add]
+    ← Subgroup.index_mul_card S, hj, Nat.padicValNat_def,
+    Nat.multiplicity_mul Subgroup.index_ne_zero_of_finite (pow_ne_zero j (by norm_num)),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd, zero_add]
 
 end Index
 

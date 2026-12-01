@@ -17,11 +17,11 @@ universe u v
   {H : Subgroup K // IsCyclic H ∧ Nat.card H = 4}
 
 @[expose] def cyclicFourGenerator {K : Type u} [Group K] (H : CyclicFourSubgroups K) : K :=
-  ((Subgroup.isCyclic_iff_exists_zpowers_eq_top H.val).mp H.property.1).choose
+  ((Subgroup.isCyclic_iff_exists_zpowers_eq H.val).mp H.property.1).choose
 
 theorem cyclicFourGenerator_zpowers {K : Type u} [Group K] (H : CyclicFourSubgroups K) :
     Subgroup.zpowers (cyclicFourGenerator H) = H.val :=
-  ((Subgroup.isCyclic_iff_exists_zpowers_eq_top H.val).mp H.property.1).choose_spec
+  ((Subgroup.isCyclic_iff_exists_zpowers_eq H.val).mp H.property.1).choose_spec
 
 theorem cyclicFourGenerator_order {K : Type u} [Group K] (H : CyclicFourSubgroups K) :
     orderOf (cyclicFourGenerator H) = 4 := by

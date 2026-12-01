@@ -59,13 +59,13 @@ theorem ker_inf_range_eq_bot (f : V →ₗ[ZMod 2] V) {ℓ : ℕ} (hℓ : Odd �
   obtain ⟨h1, h2⟩ := Submodule.mem_inf.1 hv
   have hker : f v = v := by
     have := LinearMap.mem_ker.1 h1
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
   have hpow : ∀ i : ℕ, (f ^ i) v = v := by
     intro i
     induction i with
     | zero => simp
-    | succ i ih => rw [pow_succ', Module.End.mul_apply, ih, hker]
+    | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hker]
   have hTv : (∑ i ∈ Finset.range ℓ, f ^ i) v = v := by
     rw [LinearMap.sum_apply]
     simp only [hpow, Finset.sum_const, Finset.card_range]
@@ -119,7 +119,7 @@ theorem exists_minimal_invariant (f : V →ₗ[ZMod 2] V) {ℓ : ℕ} (hℓ : Od
     push Not at hall
     apply hSne
     have hle : S ≤ LinearMap.ker (f - 1) := fun s hs => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hall s hs, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hall s hs, sub_self]
     have := ker_inf_range_eq_bot f hℓ hf
     rw [eq_bot_iff, ← this]
     exact le_inf hle hSr

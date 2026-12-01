@@ -454,7 +454,7 @@ theorem ks1411HJCoreA5J2_of (hJs : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J
       · rw [Subgroup.mem_centralizer_singleton_iff]
         have hgE : φ ⟨g, hg.2⟩ ∈ E := ⟨⟨g, hg.2⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
         have h := congrArg (fun z => ((φ.symm z : ↥Xbar) : M)) (hyc _ hgE)
-        simpa [hy0] using h
+        simpa [hy0, Commute, SemiconjBy] using h
       · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_centralizer_singleton_iff.mp (hset.le_centralizer_a hy0Y)).symm
     intro g hg

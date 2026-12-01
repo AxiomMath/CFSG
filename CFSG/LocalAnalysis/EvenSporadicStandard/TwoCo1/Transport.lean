@@ -31,7 +31,7 @@ theorem centIn_map_injective (φ : G →* G') (hφ : Function.Injective φ) (L :
     exact h
   · rintro ⟨x, ⟨hx, h⟩, rfl⟩
     refine ⟨⟨x, hx, rfl⟩, ?_⟩
-    rw [← map_mul, ← map_mul, h]
+    exact h.map φ
 
 variable {L : Subgroup G} {z : G} {c₂ c₃ : ℕ}
 

@@ -329,7 +329,7 @@ theorem sq_dvd_card_centralizer_U4 [Finite K] (hp2 : p ≠ 2) (hq : p ^ f % 4 = 
     have hdA : ((A : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K).det =
         -d ^ 4 := by
       rw [InvClassU.det_of_eigen h (by simp) (G := 1) (Gi := 1)
-        (by ext i j; simp [hv, one_apply]) (Matrix.one_mul 1) hAv]
+        (by ext i j; simp [hv, Matrix.one_apply]) (Matrix.one_mul 1) hAv]
       simp [Fintype.prod_sum_type]
       ring
     have hd4 : d ^ 4 = -1 := by

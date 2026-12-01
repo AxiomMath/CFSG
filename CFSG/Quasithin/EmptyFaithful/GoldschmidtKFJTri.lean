@@ -39,13 +39,13 @@ theorem eq_one_of_commute_triangle {M : Type*} [Group M] {a b : M} (hab : Commut
 variable {G : Type*} [Group G]
 
 theorem mem_derivedSeries_succ_of_triangle {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 3 = 1) {n : ℕ}
-    (hn : n.Coprime 6) (hxy : (x * y) ^ n = 1) (k : ℕ) (hxk : x ∈ derivedSeries G k)
-    (hyk : y ∈ derivedSeries G k) :
-    x ∈ derivedSeries G (k + 1) ∧ y ∈ derivedSeries G (k + 1) := by
-  have : (derivedSeries G (k + 1)).Normal := derivedSeries_normal G (k + 1)
-  let π : G →* G ⧸ derivedSeries G (k + 1) := QuotientGroup.mk' _
-  have hmem : ⁅x, y⁆ ∈ derivedSeries G (k + 1) := by
-    rw [derivedSeries_succ]
+    (hn : n.Coprime 6) (hxy : (x * y) ^ n = 1) (k : ℕ) (hxk : x ∈ Subgroup.derivedSeries G k)
+    (hyk : y ∈ Subgroup.derivedSeries G k) :
+    x ∈ Subgroup.derivedSeries G (k + 1) ∧ y ∈ Subgroup.derivedSeries G (k + 1) := by
+  have : (Subgroup.derivedSeries G (k + 1)).Normal := Subgroup.derivedSeries_normal G (k + 1)
+  let π : G →* G ⧸ Subgroup.derivedSeries G (k + 1) := QuotientGroup.mk' _
+  have hmem : ⁅x, y⁆ ∈ Subgroup.derivedSeries G (k + 1) := by
+    rw [Subgroup.derivedSeries_succ]
     exact commutator_mem_commutator hxk hyk
   have hcomm : Commute (π x) (π y) := by
     rw [← commutatorElement_eq_one_iff_commute, ← map_commutatorElement]
@@ -56,9 +56,9 @@ theorem mem_derivedSeries_succ_of_triangle {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 
 
 theorem mem_derivedSeries_of_triangle {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 3 = 1) {n : ℕ}
     (hn : n.Coprime 6) (hxy : (x * y) ^ n = 1) (k : ℕ) :
-    x ∈ derivedSeries G k ∧ y ∈ derivedSeries G k := by
+    x ∈ Subgroup.derivedSeries G k ∧ y ∈ Subgroup.derivedSeries G k := by
   induction k with
-  | zero => simp [derivedSeries_zero]
+  | zero => simp [Subgroup.derivedSeries_zero]
   | succ k ih => exact mem_derivedSeries_succ_of_triangle hx hy hn hxy k ih.1 ih.2
 
 theorem eq_one_of_isSolvable_of_triangle [Group.IsSolvable G] {x y : G} (hx : x ^ 2 = 1)

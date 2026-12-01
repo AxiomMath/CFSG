@@ -16,7 +16,7 @@ def unipotentRadical (B : Submodule (ZMod p) V) : Subgroup (V ≃ₗ[ZMod p] V) 
   carrier := {h | (∀ b ∈ B, h b = b) ∧ ∀ v, h v - v ∈ B}
   mul_mem' {a b} ha hb := by
     refine ⟨fun x hx => ?_, fun v => ?_⟩
-    · rw [LinearEquiv.mul_apply, hb.1 x hx, ha.1 x hx]
+    · rw [mul_apply_eq_comp, hb.1 x hx, ha.1 x hx]
     · have h := B.add_mem (ha.2 (b v)) (hb.2 v)
       rw [sub_add_sub_cancel] at h
       exact h
@@ -33,11 +33,11 @@ theorem conj_mem_unipotentRadical {B : Submodule (ZMod p) V} {g x : V ≃ₗ[ZMo
     (hg : ∀ b ∈ B, g b ∈ B) (hg' : ∀ b ∈ B, g⁻¹ b ∈ B) (hx : x ∈ unipotentRadical B) :
     g * x * g⁻¹ ∈ unipotentRadical B := by
   refine ⟨fun b hb => ?_, fun v => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx.1 _ (hg' b hb)]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hx.1 _ (hg' b hb)]
     exact LinearEquiv.apply_symm_apply g b
   · have h := hg _ (hx.2 (g⁻¹ v))
     rw [map_sub] at h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     have e : g (g⁻¹ v) = v := LinearEquiv.apply_symm_apply g v
     rwa [e] at h
 
@@ -47,7 +47,7 @@ theorem pow_apply_of_mem_unipotentRadical {B : Submodule (ZMod p) V} {x : V ≃�
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_smul, hx.1 _ (hx.2 v), Nat.cast_succ,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul, hx.1 _ (hx.2 v), Nat.cast_succ,
       add_smul, one_smul]
     abel
 
@@ -140,8 +140,8 @@ theorem exists_invariant_line [Fact p.Prime] [Module.Finite (ZMod p) V]
     refine ⟨fun b hb => ?_, fun v => ?_⟩
     · have hb' := hinv h⁻¹ (Γ.inv_mem hh) b hb
       have e : g⁻¹ b = b := (LinearEquiv.symm_apply_eq g).2 (hgB b hb).symm
-      rw [commutatorElement_def, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, e, hgB _ hb']
+      rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
+        mul_apply_eq_comp, e, hgB _ hb']
       exact LinearEquiv.apply_symm_apply h b
     · have e1 : g (g⁻¹ v) = v := LinearEquiv.apply_symm_apply g v
       have e2 : h (h⁻¹ (g⁻¹ v)) = g⁻¹ v := LinearEquiv.apply_symm_apply h (g⁻¹ v)
@@ -161,7 +161,7 @@ theorem exists_invariant_line [Fact p.Prime] [Module.Finite (ZMod p) V]
   have hgx : g x = lam • x := sub_eq_zero.1 hx
   have hgh : g (h x) = lam • h x := by
     have e : (g * h) x = (h * g) x := by rw [hhg]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgx, map_smul] at e
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgx, map_smul] at e
     exact e
   exact sub_eq_zero.2 hgh
 

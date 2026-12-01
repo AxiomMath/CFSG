@@ -11,13 +11,13 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 
 open Subgroup Module QuadraticMap CFSG.RankThree.Literature.FSmith CFSG.GroupTheory.WeirSylow
 
-variable {H : Type} [Group H] {Q : Subgroup H} [Module (ZMod 2) (Additive (Abelianization Q))]
+variable {H : Type} [Group H] {Q : Subgroup H} [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-private def piAddHom (Q : Subgroup H) : Additive Q →+ Additive (Abelianization Q) :=
-  MonoidHom.toAdditive (Abelianization.of : Q →* Abelianization Q)
+private def piAddHom (Q : Subgroup H) : Additive Q →+ Additive (Group.Abelianization Q) :=
+  MonoidHom.toAdditive (Group.Abelianization.of : Q →* Group.Abelianization Q)
 
 private theorem piAddHom_apply (Q : Subgroup H) (x : Q) :
-    piAddHom Q (Additive.ofMul x) = Additive.ofMul (Abelianization.of x) := rfl
+    piAddHom Q (Additive.ofMul x) = Additive.ofMul (Group.Abelianization.of x) := rfl
 
 private theorem natCard_toAddSubgroup (S : Subgroup H) :
     Nat.card (S.toAddSubgroup) = Nat.card S :=
@@ -30,7 +30,7 @@ private theorem natCard_toAddSubgroup (S : Subgroup H) :
 
 private theorem eq_zero_of_mem_elemAbelian [Finite Q] (hE : IsExtraspecialPGroup 2 Q)
     {E : Subgroup H} (hEelem : CFSG.Open.IsElemAbelian 2 E) {q : Q} (hq : (q : H) ∈ E) :
-    extraspecialQuadForm hE (Additive.ofMul (Abelianization.of q)) = 0 := by
+    extraspecialQuadForm hE (Additive.ofMul (Group.Abelianization.of q)) = 0 := by
   have hq2 : q ^ 2 = 1 := Subtype.ext (by simpa using hEelem.2 (q : H) hq)
   rw [extraspecialQuadForm_apply, ite_eq_left hq2]
 
@@ -42,9 +42,9 @@ theorem IsPlusExtraspecial.isPlusType_extraspecialQuadForm {m : ℕ} (h : IsPlus
   obtain ⟨E, hEQ, hEelem, hEcard⟩ := h.2.2
   let E' : Subgroup Q := E.comap Q.subtype
   let S : AddSubgroup (Additive Q) := Subgroup.toAddSubgroup E'
-  let φ : S →+ Additive (Abelianization Q) := (piAddHom Q).comp S.subtype
-  let Etilde : AddSubgroup (Additive (Abelianization Q)) := φ.range
-  let W : Submodule (ZMod 2) (Additive (Abelianization Q)) :=
+  let φ : S →+ Additive (Group.Abelianization Q) := (piAddHom Q).comp S.subtype
+  let Etilde : AddSubgroup (Additive (Group.Abelianization Q)) := φ.range
+  let W : Submodule (ZMod 2) (Additive (Group.Abelianization Q)) :=
     AddSubgroup.toZModSubmodule (n := 2) Etilde
   have hE'card : Nat.card E' = Nat.card E := by
     have hmap : E'.map Q.subtype = E := by
@@ -66,7 +66,7 @@ theorem IsPlusExtraspecial.isPlusType_extraspecialQuadForm {m : ℕ} (h : IsPlus
       have h' : Additive.toMul y.1 ∈ E.comap Q.subtype :=
         (Additive.mem_toAddSubgroup E' y.1).1 y.2
       simpa [hq0def] using Subgroup.mem_comap.mp h'
-    have hφ : φ y = Additive.ofMul (Abelianization.of q0) := by
+    have hφ : φ y = Additive.ofMul (Group.Abelianization.of q0) := by
       change piAddHom Q (y.1) = _
       rw [show y.1 = Additive.ofMul q0 from (ofMul_toMul y.1).symm]
       exact piAddHom_apply Q q0
@@ -80,17 +80,17 @@ theorem IsPlusExtraspecial.isPlusType_extraspecialQuadForm {m : ℕ} (h : IsPlus
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar]
     rw [hW_sing (y + x) (W.add_mem hy hx), hW_sing y hy, hW_sing x hx]
     ring
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
-  have hVfin : finrank (ZMod 2) (Additive (Abelianization Q)) = 2 * m := h.finrank_quotient
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
+  have hVfin : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 2 * m := h.finrank_quotient
   have hfin_orth : finrank (ZMod 2)
         (LinearMap.BilinForm.orthogonal (extraspecialQuadForm hE).polarBilin W) =
-      finrank (ZMod 2) (Additive (Abelianization Q)) - finrank (ZMod 2) W :=
+      finrank (ZMod 2) (Additive (Group.Abelianization Q)) - finrank (ZMod 2) W :=
     LinearMap.BilinForm.finrank_orthogonal (extraspecialQuadForm_nondegenerate hE) W
   have hle_orth : finrank (ZMod 2) W ≤
       finrank (ZMod 2)
         (LinearMap.BilinForm.orthogonal (extraspecialQuadForm hE).polarBilin W) :=
     Submodule.finrank_mono hW_le_orth
-  have hWV : finrank (ZMod 2) W ≤ finrank (ZMod 2) (Additive (Abelianization Q)) :=
+  have hWV : finrank (ZMod 2) W ≤ finrank (ZMod 2) (Additive (Group.Abelianization Q)) :=
     Submodule.finrank_le W
   have hWV' : finrank (ZMod 2) W ≤ 2 * m := hVfin ▸ hWV
   have hfin_le : finrank (ZMod 2) W ≤ m := by

@@ -455,6 +455,7 @@ theorem centralizer_xElt_le_sup :
 private theorem xElt_mem_centralizer :
     xElt ∈ Subgroup.centralizer ({xElt} : Set (Matrix.SpecialLinearGroup Ix 𝔽₂)) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
+  exact Commute.refl xElt
 
 private theorem centralizer_xElt_eq_sup :
     Subgroup.centralizer ({xElt} : Set (Matrix.SpecialLinearGroup Ix 𝔽₂)) =

@@ -133,8 +133,8 @@ theorem two_le_finrank_ker_quad (hk : Fintype.card k = 4) {W : Type*} [AddCommGr
               rw [map_mul, aeval_X]
           _ = aeval A (X * (X ^ 2 + C b * X + 1)) := by rw [mul_comm]
           _ = A * aeval A (X ^ 2 + C b * X + 1) := by rw [map_mul, aeval_X]
-      rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply, hvN, map_zero]
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hvN⟩ : N)
+      rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp, hvN, map_zero]
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hvN⟩ : N)
       (fun h => hv0 (congrArg Subtype.val h))).1 h1 ⟨A v, hAv⟩
     have hcv : A v = c • v := (congrArg Subtype.val hc).symm
     have hq : (X ^ 2 + C b * X + 1 : k[X]).eval c = 0 := by
@@ -143,7 +143,7 @@ theorem two_le_finrank_ker_quad (hk : Fintype.card k = 4) {W : Type*} [AddCommGr
       exact (smul_eq_zero.1 this.symm).resolve_right hv0
     have h5 : c ^ 5 = 1 := by
       have := Module.End.aeval_apply_of_mem_apply_eq_smul (p := X ^ 5) hcv
-      rw [map_pow, aeval_X, hA, Module.End.one_apply, eval_pow, eval_X] at this
+      rw [map_pow, aeval_X, hA, one_apply_eq_self, eval_pow, eval_X] at this
       have h' : (c ^ 5 - 1) • v = 0 := by rw [sub_smul, ← this, one_smul, sub_self]
       exact sub_eq_zero.1 ((smul_eq_zero.1 h').resolve_right hv0)
     have e : (X ^ 2 + C b * X + 1 : k[X]).eval 1 = b + 2 := by
@@ -183,12 +183,12 @@ theorem A7_small_F4_S5_representations_kill_A5 (hk : Fintype.card k = 4) {W : Ty
   have hAinj : ∀ v : W, A v = 0 → v = 0 := by
     intro v hv
     have h1 : A ^ 4 * A = 1 := by rw [← pow_succ, hA5]
-    calc v = (A ^ 4 * A) v := by rw [h1, Module.End.one_apply]
-      _ = 0 := by rw [Module.End.mul_apply, hv, map_zero]
+    calc v = (A ^ 4 * A) v := by rw [h1, one_apply_eq_self]
+      _ = 0 := by rw [mul_apply_eq_comp, hv, map_zero]
   have hS'inj : ∀ v : W, S' v = 0 → v = 0 := by
     intro v hv
-    calc v = (S * S') v := by rw [hSS', Module.End.one_apply]
-      _ = 0 := by rw [Module.End.mul_apply, hv, map_zero]
+    calc v = (S * S') v := by rw [hSS', one_apply_eq_self]
+      _ = 0 := by rw [mul_apply_eq_comp, hv, map_zero]
   have hω0 : ω ≠ 0 := by
     rintro rfl
     norm_num at hω
@@ -239,10 +239,10 @@ theorem A7_small_F4_S5_representations_kill_A5 (hk : Fintype.card k = 4) {W : Ty
     intro Q Q' e v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have h := LinearMap.congr_fun e v
-    rw [Module.End.mul_apply, Module.End.mul_apply, pow_two, Module.End.mul_apply, hv,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, pow_two, mul_apply_eq_comp, hv,
       map_zero] at h
     have h' := congrArg S' h
-    rwa [← Module.End.mul_apply S' S, hS'S, Module.End.one_apply, map_zero] at h'
+    rwa [← mul_apply_eq_comp S' S, hS'S, one_apply_eq_self, map_zero] at h'
   have hne : ∀ {N N' : Submodule k W}, (∀ v ∈ N, S' v ∈ N') → N ≠ ⊥ → N' ≠ ⊥ := by
     intro N N' hNN' hN hN'
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hN
@@ -256,7 +256,7 @@ theorem A7_small_F4_S5_representations_kill_A5 (hk : Fintype.card k = 4) {W : Ty
     rw [hN2, LinearMap.mem_ker] at hv2
     rw [hN3, LinearMap.mem_ker] at hv3
     have h := LinearMap.congr_fun ed v
-    rw [LinearMap.sub_apply, hv2, hv3, sub_zero, Module.End.mul_apply,
+    rw [LinearMap.sub_apply, hv2, hv3, sub_zero, mul_apply_eq_comp,
       Module.algebraMap_end_apply] at h
     rw [Submodule.mem_bot]
     exact hAinj v ((smul_eq_zero.1 h.symm).resolve_left hd)
@@ -277,20 +277,21 @@ theorem A7_small_F4_S5_representations_kill_A5 (hk : Fintype.card k = 4) {W : Ty
   have hA1 : ∀ v : W, A v = v := by
     intro v
     have h := LinearMap.congr_fun eA v
-    rw [Module.End.mul_apply, Module.End.mul_apply, LinearMap.zero_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.zero_apply] at h
     have h3 : aeval A P3 ((A - 1) v) = 0 := by
       have : aeval A P3 ((A - 1) v) ∈ N2 := LinearMap.mem_ker.2 h
       rwa [hN2bot, Submodule.mem_bot] at this
     have h1 : (A - 1) v = 0 := by
       have : (A - 1) v ∈ N3 := LinearMap.mem_ker.2 h3
       rwa [hN3bot, Submodule.mem_bot] at this
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     exact h1
   have hβc : β c = 1 := by
     ext v
     exact hA1 v
   set K := β.ker.subgroupOf (alternatingGroup (Fin 5)) with hKdef
   have hKn : K.Normal := Subgroup.Normal.subgroupOf inferInstance _
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with hK | hK
   · exfalso
     have hcK : (⟨c, hcA⟩ : alternatingGroup (Fin 5)) ∈ K := by

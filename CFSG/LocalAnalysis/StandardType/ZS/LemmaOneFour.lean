@@ -18,7 +18,7 @@ private theorem transvection_pow_apply {t : U ≃ₗ[ZMod p] U} {u : U} {ψ : Mo
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, htu]
+    rw [pow_succ', mul_apply_eq_comp, ih, htu]
     simp only [map_add, map_smul, hψu, smul_zero, add_zero]
     module
 
@@ -144,7 +144,7 @@ private theorem sup_centralizerSpace_eq_top_of_neg_mem
     intro f hf
     have hzw : (z : U →ₗ[ZMod p] U) (v + z v) = v + z v := by
       have hz2v : (z : U →ₗ[ZMod p] U) (z v) = v := by
-        simpa [LinearEquiv.mul_apply] using congrArg (fun e => e v) hz2
+        simpa [mul_apply_eq_comp] using congrArg (fun e => e v) hz2
       rw [map_add, hz2v]
       exact add_comm _ _
     have hmem : f (v + z v) - (v + z v) ∈
@@ -157,7 +157,7 @@ private theorem sup_centralizerSpace_eq_top_of_neg_mem
       rw [map_sub]
       have hcomm : (z : U →ₗ[ZMod p] U) (f (v + z v)) =
           f ((z : U →ₗ[ZMod p] U) (v + z v)) := by
-        simpa [LinearEquiv.mul_apply] using congrArg (fun e => e (v + z v)) (hzcent f hf)
+        simpa [mul_apply_eq_comp] using congrArg (fun e => e (v + z v)) (hzcent f hf)
       rw [hcomm, hzw]
     rw [hker] at hmem
     have h0 : f (v + z v) - (v + z v) = 0 := by simpa using hmem
@@ -333,14 +333,14 @@ private theorem sup_eq_top_of_neg_mem_range (hp : p ≠ 2) [Module.Finite (ZMod 
     have h : ρ (z * z) = ρ 1 := by
       rw [map_mul, hz, map_one]
       ext w
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     exact congrArg Subtype.val (hinj h)
   have hzcent : ∀ f ∈ F, (z : U ≃ₗ[ZMod p] U) * f = f * z := by
     intro f hf
     have h : ρ ((z : F) * ⟨f, hf⟩) = ρ (⟨f, hf⟩ * z) := by
       rw [map_mul, map_mul, hz]
       ext w
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     exact congrArg Subtype.val (hinj h)
   exact sup_centralizerSpace_eq_top_of_neg_mem hp z.2 hz2 hzcent hzneg
 

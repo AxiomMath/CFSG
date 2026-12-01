@@ -193,7 +193,7 @@ theorem exists_corrector_of_normalizes_range
     ext i j
     fin_cases i <;> fin_cases j <;>
       norm_num [sl2Lower, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.two_eq_zero]
-    all_goals exact h2
+    exact h2
   have hUV3 : (sl2Upper (1 : F) * sl2Lower 1) ^ 3 = 1 := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one,

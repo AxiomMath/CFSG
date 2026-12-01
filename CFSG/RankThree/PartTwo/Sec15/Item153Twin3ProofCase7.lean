@@ -158,7 +158,7 @@ theorem center_eq_bot_and_e9_of_le_factor {D B J : Subgroup Γ} (hBc : IsMulComm
   have hσs : Function.Surjective σ := fun y => ⟨φ.symm (1, y), by simp [hσ]⟩
   set C : Subgroup ↥P := commutator ↥P with hC
   have hC1 : ∀ x ∈ C, (φ x).1 = 1 := fun x hx =>
-    (Abelianization.commutator_subset_ker ((MonoidHom.fst _ _).comp φ.toMonoidHom)) hx
+    (Group.Abelianization.commutator_le_ker ((MonoidHom.fst _ _).comp φ.toMonoidHom)) hx
   have hσinj : ∀ x ∈ C, σ x = 1 → x = 1 := by
     intro x hx h1
     have h2 : φ x = 1 := Prod.ext (hC1 x hx) h1

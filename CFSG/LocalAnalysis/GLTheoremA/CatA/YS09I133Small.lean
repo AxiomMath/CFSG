@@ -136,7 +136,7 @@ theorem card_centralizer_dvd_alt {n : ℕ} (t : alternatingGroup (Fin n)) :
   have hx' : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.1 hx
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h := congrArg (fun y : alternatingGroup (Fin n) => (y : Equiv.Perm (Fin n))) hx'
-  simpa using h
+  exact h
 
 theorem involution_cycleType_of_even {n : ℕ} (hn : n ≤ 6) (σ : Equiv.Perm (Fin n))
     (hσ : orderOf σ = 2) (hsign : Equiv.Perm.sign σ = 1) : σ.cycleType = {2, 2} := by

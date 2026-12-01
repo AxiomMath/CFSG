@@ -83,7 +83,7 @@ theorem q2Uni_linearBlock_false {H : Type} [Group H] {F C : Subgroup H}
       rw [largeEvenSLGroup_eq_statedSL, largeEvenProj_eq_statedProj]
       have : Subsingleton ↥(Open.StatedSL b D) :=
         CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one hble1
-      infer_instance
+      exact Quot.Subsingleton
     have : Subsingleton (LargeEvenProj (LargeEvenSLGroup (Fin b) D)) := hsubSL
     have hsubq : Subsingleton (↥C ⧸ Subgroup.center ↥C) :=
       Equiv.subsingleton (linearBlockQuotientMarking e hC).toEquiv

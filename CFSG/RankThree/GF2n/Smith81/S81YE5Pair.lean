@@ -74,7 +74,7 @@ theorem e7_single_mem_range_theta [CharP K 2] {a : K} {μ : Fin e7Data.d}
       LinearMap.range ((act7 (e7Data_valid.xm K theta a) : V K →ₗ[K] V K) - 1)) :
     pr μ theta = 1 := by
   obtain ⟨v, hv⟩ := h
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, act7_xm] at hv
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, act7_xm] at hv
   have hsm : a • e7Data.rootOp K theta v = Finsupp.single μ 1 := by
     rw [← hv]; abel
   have hr : (Finsupp.single μ 1 : V K) ∈ LinearMap.range (e7Data.rootOp K theta) := by

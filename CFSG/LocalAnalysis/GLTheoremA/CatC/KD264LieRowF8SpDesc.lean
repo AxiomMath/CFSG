@@ -104,7 +104,7 @@ section Descent
 theorem exists_descent_sp {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     (b : MulAut (StatedProj (StatedSp n K))) (hb3 : b ^ 3 = 1)
     (hbout : b ∉ inner (StatedProj (StatedSp n K))) :
-    ∃ ι : ↥(TauCeti.BilinForm.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K),
+    ∃ ι : ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K),
       Function.Injective ι ∧ (∀ v, b (ι v) = ι v) ∧ (∀ x, b x = x → x ∈ ι.range) := by
   classical
   have hchar : CharP K 2 := charP_two_of_card_eight hK
@@ -140,7 +140,7 @@ theorem exists_descent_sp {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite 
   obtain ⟨stdIso⟩ := exists_stdIso n
   have : NeZero n := ⟨by omega⟩
   let φ : StatedSp n (descentField σ) ≃* StatedSp n (ZMod 2) := spFieldEquiv e₀ n
-  let ι₁ : ↥(TauCeti.BilinForm.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K) :=
+  let ι₁ : ↥(LinearMap.BilinForm.isometryGroup (stdForm n)) →* StatedProj (StatedSp n K) :=
     (subfieldSpProj n (descentField σ)).comp ((proj n (descentField σ)).comp
       (φ.symm.toMonoidHom.comp stdIso.symm.toMonoidHom))
   have hproj_inj : Function.Injective (proj n (descentField σ)) := by

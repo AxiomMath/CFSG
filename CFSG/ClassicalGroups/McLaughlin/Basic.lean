@@ -33,7 +33,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 private theorem smulRight_mul_smulRight (φ ψ : Dual K V) (v w : V) :
     φ.smulRight v * ψ.smulRight w = φ w • ψ.smulRight v := by
   ext z
-  simp only [Module.End.mul_apply, LinearMap.smulRight_apply, map_smul, smul_smul,
+  simp only [mul_apply_eq_comp, LinearMap.smulRight_apply, map_smul, smul_smul,
     LinearMap.smul_apply]
   module
 
@@ -92,8 +92,8 @@ theorem mem_axisSpace_iff {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {v x
 
 private theorem units_inv_apply_apply (g : LinearMap.GeneralLinearGroup K V) (y : V) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) y) = y := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem isRootElt_conj {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {v : V} {φ : Dual K V}
     (hx : IsRootElt X v φ) {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ X) :
@@ -156,8 +156,8 @@ private theorem torus_apply (U L : K → LinearMap.GeneralLinearGroup K V) {v w 
       ((U t * L (-t⁻¹) * U t * U (-1) * L 1 * U (-1) : LinearMap.GeneralLinearGroup K V) :
         V →ₗ[K] V) w = t⁻¹ • w := by
   constructor
-  · simp [Units.val_mul, Module.End.mul_apply, hUv, hUw, hLv, hLw, ht]
-  · simp [Units.val_mul, Module.End.mul_apply, hUv, hUw, hLv, hLw, ht]
+  · simp [Units.val_mul, hUv, hUw, hLv, hLw, ht]
+  · simp [Units.val_mul, hUv, hUw, hLv, hLw, ht]
 
 theorem opposite_sl2 {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {v w : V} {φ ψ : Dual K V}
     (hx : IsRootElt X v φ) (hy : IsRootElt X w ψ) (hφw : φ w ≠ 0) (hψv : ψ v ≠ 0) :
@@ -188,17 +188,17 @@ theorem opposite_sl2 {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {v w : V}
         exact hr0 (by simp)
       refine ⟨U α * L (-α⁻¹) * U α * U (-1) * L 1 * U (-1), hTX α, ?_, fun d hd1 hd2 => ?_⟩
       · rw [(torus_apply U L hα hUv hUw hLv hLw).1, zero_smul, add_zero]
-      · simp only [Units.val_mul, Module.End.mul_apply, hUd, hLd, hd1, hd2]
+      · simp only [Units.val_mul, mul_apply_eq_comp, hUd, hLd, hd1, hd2]
     · have hy : β * ((α - 1) / β) = α - 1 := by rw [mul_div_assoc', mul_div_cancel_left₀ _ hβ]
       refine ⟨U ((α - 1) / β) * L β, X.mul_mem (hUX _) (hLX _), ?_, fun d hd1 hd2 => ?_⟩
-      · simp only [Units.val_mul, Module.End.mul_apply, hLv, hUv, hUw, map_add, map_smul,
+      · simp only [Units.val_mul, mul_apply_eq_comp, hLv, hUv, hUw, map_add, map_smul,
           smul_add, smul_smul, hy]
         module
-      · simp only [Units.val_mul, Module.End.mul_apply, hUd, hLd, hd1, hd2]
+      · simp only [Units.val_mul, mul_apply_eq_comp, hUd, hLd, hd1, hd2]
   · intro t ht
     refine ⟨U t * L (-t⁻¹) * U t * U (-1) * L 1 * U (-1), hTX t, (torus_apply U L ht hUv hUw hLv
       hLw).1, (torus_apply U L ht hUv hUw hLv hLw).2, fun d hd1 hd2 => ?_⟩
-    simp only [Units.val_mul, Module.End.mul_apply, hUd, hLd, hd1, hd2]
+    simp only [Units.val_mul, mul_apply_eq_comp, hUd, hLd, hd1, hd2]
 
 theorem isCentre_smul {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
     {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ X) {v : V} (hv : IsCentre X v) :

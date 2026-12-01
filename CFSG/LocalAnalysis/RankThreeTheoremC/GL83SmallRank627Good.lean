@@ -81,7 +81,8 @@ theorem exists_smallRankPoint (hS : Setting G) (hU0 : FullCoreLocal G) {p : ℕ}
     intro y hy
     have hy' : y * x = x * y := mem_centralizer_singleton_iff.mp hy
     have hcomm : (m : G) * y * (m : G)⁻¹ ∈ centralizer ({(m : G) * x * (m : G)⁻¹} : Set G) := by
-      rw [mem_centralizer_singleton_iff, show (m : G) * y * (m : G)⁻¹ * ((m : G) * x * (m : G)⁻¹) =
+      rw [mem_centralizer_singleton_iff, commute_iff_eq,
+        show (m : G) * y * (m : G)⁻¹ * ((m : G) * x * (m : G)⁻¹) =
         (m : G) * (y * x) * (m : G)⁻¹ by group, hy']
       group
     have h2 := M.mul_mem (M.mul_mem (M.inv_mem m.2) (h hcomm)) m.2
@@ -93,7 +94,8 @@ theorem exists_smallRankPoint (hS : Setting G) (hU0 : FullCoreLocal G) {p : ℕ}
     have hs' : s * x = x * s := mem_centralizer_singleton_iff.mp (hS₁C hs)
     rw [mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [show (m : G) * s * (m : G)⁻¹ * ((m : G) * x * (m : G)⁻¹) =
+    rw [commute_iff_eq,
+      show (m : G) * s * (m : G)⁻¹ * ((m : G) * x * (m : G)⁻¹) =
         (m : G) * (s * x) * (m : G)⁻¹ by group, hs']
     group
   have hmax' := hmax _ ⟨hx'P, hx'1, hx'p, hx'M⟩

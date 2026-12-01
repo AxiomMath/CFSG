@@ -68,7 +68,7 @@ theorem fixed_card_eq_six
     rw [← hg,pow_orderOf_eq_one]
     rfl
   have hm := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 11) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by show a ^ 11 = 1; simpa only [pow_one] using ha)
   change Fintype.card X % 11 = Fintype.card (Function.fixedPoints g.val) % 11 at hm
   rw [hcard,← Nat.card_eq_fintype_card] at hm
   omega

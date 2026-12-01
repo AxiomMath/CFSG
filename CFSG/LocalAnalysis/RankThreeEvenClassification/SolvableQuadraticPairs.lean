@@ -27,7 +27,7 @@ theorem solvable_quadratic_pair_isPGroup_algebraically_closed {field : Type u} {
   classical
   generalize hsize : Module.finrank field space = size
   induction size using Nat.strong_induction_on generalizing space with
-  | h size ih =>
+  | ind size ih =>
     by_cases hzero : size = 0
     · have : Subsingleton space := (Module.finrank_eq_zero_iff_of_free field space).mp (hsize.trans hzero)
       have hfirstOne : first = 1 := by

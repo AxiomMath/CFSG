@@ -18,12 +18,12 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : BilinForm (ZMod 2
 variable [FiniteDimensional (ZMod 2) V]
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
-@[expose] def SpInvariant (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+@[expose] def SpInvariant (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
     (F : Submodule (ZMod 2) V) (N : Submodule (ZMod 2) M) : Prop :=
-  ∀ g : TauCeti.BilinForm.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
+  ∀ g : LinearMap.BilinForm.isometryGroup f, (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F →
     ∀ v ∈ N, ρ g v ∈ N
 
-@[expose] def SpRadDecomp (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+@[expose] def SpRadDecomp (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
     (F : Submodule (ZMod 2) V) (N : Submodule (ZMod 2) M) (p p₁ : V) : Prop :=
   (N ⊓ fixOf ρ (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V))) ⊔
       (N ⊓ fixOf ρ (spRadFix f F p₁ : Set (V ≃ₗ[ZMod 2] V))) = N ∧
@@ -31,16 +31,16 @@ variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
       (N ⊓ fixOf ρ (spRadFix f F p₁ : Set (V ≃ₗ[ZMod 2] V))) = ⊥
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem SpRadDecomp.symm {ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)}
+theorem SpRadDecomp.symm {ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)}
     {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M} {p p₁ : V}
     (h : SpRadDecomp ρ F N p p₁) : SpRadDecomp ρ F N p₁ p :=
   ⟨by rw [sup_comm]; exact h.1, by rw [inf_comm]; exact h.2⟩
 
-variable [FiniteDimensional (ZMod 2) M] (ρ : TauCeti.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable [FiniteDimensional (ZMod 2) M] (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem map_eq_of_spInvariant {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M}
-    (hN : SpInvariant ρ F N) (g : TauCeti.BilinForm.isometryGroup f)
+    (hN : SpInvariant ρ F N) (g : LinearMap.BilinForm.isometryGroup f)
     (hg : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F) : N.map (ρ g : M →ₗ[ZMod 2] M) = N :=
   Submodule.eq_of_le_of_finrank_eq (by rintro _ ⟨v, hv, rfl⟩; exact hN g hg v hv)
     (LinearEquiv.finrank_map_eq (ρ g) N)
@@ -48,7 +48,7 @@ theorem map_eq_of_spInvariant {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2)
 omit [FiniteDimensional (ZMod 2) V] in
 theorem map_inf_fixOf_spRadFix (hf : f.IsAlt) (hnd : f.Nondegenerate)
     {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M} (hN : SpInvariant ρ F N)
-    (g : TauCeti.BilinForm.isometryGroup f) (hg : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F) {p : V}
+    (g : LinearMap.BilinForm.isometryGroup f) (hg : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F) {p : V}
     (hpF : p ∈ spPerp f F) (hp0 : p ≠ 0) :
     (N ⊓ fixOf ρ (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V))).map (ρ g : M →ₗ[ZMod 2] M) =
       N ⊓ fixOf ρ (spRadFix f F ((g : V ≃ₗ[ZMod 2] V) p) : Set (V ≃ₗ[ZMod 2] V)) := by
@@ -59,7 +59,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem spRadDecomp_apply (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodule (ZMod 2) V}
     {N : Submodule (ZMod 2) M} (hN : SpInvariant ρ F N) {p p₁ : V} (hpF : p ∈ spPerp f F)
     (hp₁F : p₁ ∈ spPerp f F) (hp0 : p ≠ 0) (hp₁0 : p₁ ≠ 0) (hD : SpRadDecomp ρ F N p p₁)
-    (g : TauCeti.BilinForm.isometryGroup f) (hg : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F) :
+    (g : LinearMap.BilinForm.isometryGroup f) (hg : (g : V ≃ₗ[ZMod 2] V) ∈ fixGroup F) :
     SpRadDecomp ρ F N ((g : V ≃ₗ[ZMod 2] V) p) ((g : V ≃ₗ[ZMod 2] V) p₁) := by
   have h1 := map_inf_fixOf_spRadFix ρ hf hnd hN g hg hpF hp0
   have h2 := map_inf_fixOf_spRadFix ρ hf hnd hN g hg hp₁F hp₁0
@@ -96,7 +96,7 @@ theorem sp_finrank_eq_two_mul (hf : f.IsAlt) (hnd : f.Nondegenerate)
       finrank (ZMod 2) ↥(N ⊓ fixOf ρ (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V))) := by
     rw [← hgp]
     rw [show (g : V ≃ₗ[ZMod 2] V) =
-      ((⟨g, hgS.1⟩ : TauCeti.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) from rfl, ← h1]
+      ((⟨g, hgS.1⟩ : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) from rfl, ← h1]
     exact LinearEquiv.finrank_map_eq _ _
   refine ⟨hdim, ?_⟩
   have h2 := Submodule.finrank_sup_add_finrank_inf_eq
@@ -109,7 +109,7 @@ theorem sp_timmesfeld_2_1_b0 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodu
     (hF : F ⊓ spPerp f F = ⊥) {m : ℕ} (hdim : finrank (ZMod 2) (spPerp f F) = 2 * m)
     {N : Submodule (ZMod 2) M} (hN : SpInvariant ρ F N) {p p₁ : V} (hpF : p ∈ spPerp f F)
     (hp₁F : p₁ ∈ spPerp f F) (hpp₁ : f p p₁ = 1) (hD : SpRadDecomp ρ F N p p₁)
-    (x : TauCeti.BilinForm.isometryGroup f) (hx : (x : V ≃ₗ[ZMod 2] V) ∈ spRadFix f F p₁)
+    (x : LinearMap.BilinForm.isometryGroup f) (hx : (x : V ≃ₗ[ZMod 2] V) ∈ spRadFix f F p₁)
     (hx1 : (x : V ≃ₗ[ZMod 2] V) ≠ 1) (hxa : ¬ IsSpTypeA f x 2) :
     N ⊓ fixSpace (ρ x) = N ⊓ fixOf ρ (spRadFix f F p₁ : Set (V ≃ₗ[ZMod 2] V)) ∧
       N.map ((ρ x : M →ₗ[ZMod 2] M) - 1) =
@@ -119,7 +119,7 @@ theorem sp_timmesfeld_2_1_b0 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodu
       Subgroup.closure (insert (x : V ≃ₗ[ZMod 2] V) (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V))) := by
     rw [← spFix_eq_closure_insert hf hnd hF hdim hpF hp₁F hpp₁ hx hx1 hxa]
     exact fun t ht => spRadFix_le_spFix F p₁ ht
-  have hLX : (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V)) ⊆ TauCeti.BilinForm.isometryGroup f :=
+  have hLX : (spRadFix f F p : Set (V ≃ₗ[ZMod 2] V)) ⊆ LinearMap.BilinForm.isometryGroup f :=
     fun t ht => (spRadFix_le_spFix F p ht).1
   have h1 := inf_fixSpace_eq_of_compl ρ hD.1 hD.2 hLX x hx hgen
   refine ⟨h1, ?_⟩
@@ -177,8 +177,8 @@ theorem sp_timmesfeld_2_1_b2 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodu
     (mem_spRadFix_iff hf hnd hp₁'0 hp₁'K).mpr ⟨0, Submodule.zero_mem _, hzero, 1, rfl⟩
   have hne1 : ∀ {a : V}, a ≠ 0 → spSiegel f hf a 0 1 ≠ 1 := fun {a} ha0 h =>
     one_ne_zero ((spSiegel_eq_one_iff hf hnd ha0 hzero 1).mp h).2
-  set a : TauCeti.BilinForm.isometryGroup f := ⟨spSiegel f hf p' 0 1, haR.1.1⟩ with ha
-  set b : TauCeti.BilinForm.isometryGroup f := ⟨spSiegel f hf p₁' 0 1, hbR.1.1⟩ with hb
+  set a : LinearMap.BilinForm.isometryGroup f := ⟨spSiegel f hf p' 0 1, haR.1.1⟩ with ha
+  set b : LinearMap.BilinForm.isometryGroup f := ⟨spSiegel f hf p₁' 0 1, hbR.1.1⟩ with hb
   have hD' := spRadDecomp_of_pair ρ hf hnd hF hN hpF hp₁F hp'F hp₁'F hpp₁ hpp₁' hD
   have hDa := (sp_timmesfeld_2_1_b0 ρ hf hnd hF hdim hN hp₁'F hp'F hp₁'p' hD'.symm a
     (spRadFix_anti le_sup_left p' haR) (hne1 hp'0) (not_isSpTypeA_spSiegel_one hf hnd hp'0 hzero)).1

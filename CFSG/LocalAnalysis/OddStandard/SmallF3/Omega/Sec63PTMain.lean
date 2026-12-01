@@ -85,8 +85,9 @@ theorem sec63PT_two_bound {A P : Type} [Group A] [Finite A] [Group P] {ρ : A �
       (Subgroup.mem_centralizer_iff (g := q) (s := (Vb : Set A))).mp hqVb
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · exact Subgroup.mem_map.mpr ⟨q, hqV, rfl⟩
-    · exact (Subgroup.mem_centralizer_singleton_iff (g := ρ b) (k := ρ q)).mpr (by
-        rw [← map_mul, ← map_mul, hqb'])
+    · refine (Subgroup.mem_centralizer_singleton_iff (g := ρ b) (k := ρ q)).mpr ?_
+      show ρ q * ρ b = ρ b * ρ q
+      rw [← map_mul, ← map_mul, hqb']
     · refine (Subgroup.mem_centralizer_iff (g := ρ q)
         (s := ((Vb.map ρ : Subgroup P) : Set P))).mpr ?_
       intro y hy

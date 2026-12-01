@@ -42,7 +42,7 @@ theorem lj_peel {r : ℕ} {K : Type} [Field K] (hr2 : 2 ≤ r) (hr : 3 ≤ r)
       have : weylLength r (1 : (Fin r → ℤ) ≃ₗ[ℤ] (Fin r → ℤ)) = 0 := by
         have hempty : inversionSet r (1 : (Fin r → ℤ) ≃ₗ[ℤ] (Fin r → ℤ)) = ∅ := by
           ext β
-          simp only [inversionSet, LinearEquiv.coe_one, id_eq, Set.mem_ofPred_eq,
+          simp only [inversionSet, FunLike.coe_one_eq_id, id_eq, Set.mem_ofPred_eq,
             Set.mem_empty_iff_false, iff_false, not_and]
           intro hβ hβ'
           exact (mem_posRoots_or_neg_mem_posRoots (posRoots_subset_roots hβ)).2 ⟨hβ, hβ'⟩

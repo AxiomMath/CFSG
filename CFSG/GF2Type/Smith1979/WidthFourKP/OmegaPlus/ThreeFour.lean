@@ -92,7 +92,7 @@ theorem isElemAbelian_Obar (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {p 
       show p * j⁻¹ * p⁻¹ = (p * j * p⁻¹)⁻¹ by group, hpj, inv_inv]
   have hjpt : j ∈ Obar S ⊓ Subgroup.centralizer ({p * t} : Set S.O) := by
     refine Subgroup.mem_inf.mpr ⟨hjO, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h := congrArg (fun z => z * (p * t)) hptj
     simpa [mul_assoc] using h.symm
   have hj3 : j ^ 3 = 1 :=

@@ -48,7 +48,7 @@ theorem exists_sigma_of_outer
     have hmem : y ∈ Subgroup.centralizer (K : Set Y) := by
       rw [Subgroup.mem_centralizer_iff]
       intro k hk
-      have hk' : y * k * y⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance k hk y
+      have hk' : y * k * y⁻¹ ∈ K := Subgroup.Normal.conj_mem k hk y
       have h1 := hρ y k hk hk'
       rw [hy] at h1
       have h2 : (⟨y * k * y⁻¹, hk'⟩ : K) = ⟨k, hk⟩ := eK.injective h1.symm
@@ -85,7 +85,7 @@ theorem exists_sigma_of_outer
     rw [← hidx, hidx5]
     exact (Nat.dvd_antisymm hOut h5).symm
   obtain ⟨y, hy⟩ := MonoidHom.range_eq_top.1 hrange (QuotientGroup.mk τ)
-  have hy' : (ρ y)⁻¹ * τ ∈ inner Γ := by
+  have hy' : (ρ y)⁻¹ * τ ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner Γ := by
     have : QuotientGroup.mk (ρ y) = (QuotientGroup.mk τ : Outer Γ) := hy
     exact QuotientGroup.eq.1 this
   obtain ⟨x, hx⟩ := hy'
@@ -296,7 +296,7 @@ theorem exists_outer_sigma
   have hτ : orderOf τ = 5 := by
     rw [hτdef, ← F4.reeGammaFieldAutHom_apply]
     exact (orderOf_injective _ hinj σ₀).trans hσ₀
-  have hni : τ ∉ inner (F4.reeGamma F 2) := by
+  have hni : τ ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma F 2) := by
     intro h
     have h1 := hnf σ₀ h
     rw [h1, orderOf_one] at hσ₀
@@ -334,7 +334,7 @@ theorem exists_outer_sigma
     exact Subtype.ext h1
   have hcentK : ∀ k : K, τ (eK k) = eK k → (k : Y) ∈ Subgroup.centralizer ({σ} : Set Y) := by
     intro k hk
-    have hk' : σ * k * σ⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance (k : Y) k.2 σ
+    have hk' : σ * k * σ⁻¹ ∈ K := Subgroup.Normal.conj_mem (k : Y) k.2 σ
     have h2 := hact k k.2 hk'
     rw [hk] at h2
     have h3 : σ * k * σ⁻¹ = k := congrArg Subtype.val (eK.injective h2)

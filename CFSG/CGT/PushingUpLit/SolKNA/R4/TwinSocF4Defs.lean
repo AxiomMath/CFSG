@@ -55,7 +55,7 @@ section Perfect
 variable {A : Type*} [Group A]
 
 @[expose] noncomputable def perfectCore (H : Subgroup A) : Subgroup A :=
-  (derivedSeries ↥H (Nat.card ↥H)).map H.subtype
+  (Subgroup.derivedSeries ↥H (Nat.card ↥H)).map H.subtype
 
 theorem perfectCore_le (H : Subgroup A) : perfectCore H ≤ H :=
   Subgroup.map_subtype_le _

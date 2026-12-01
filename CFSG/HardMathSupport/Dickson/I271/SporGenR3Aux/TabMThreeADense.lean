@@ -56,9 +56,9 @@ theorem no_comm_aux {t Z : SpaceB ≃ₗ[ℚ] SpaceB} {x : SpaceB}
     (hx : t x = x) (hmv : t ((Z ^ 17) x) ≠ (Z ^ 17) x) : t * Z ^ 17 ≠ Z ^ 17 * t := by
   intro key
   apply hmv
-  calc t ((Z ^ 17) x) = (t * Z ^ 17) x := (LinearEquiv.mul_apply t (Z ^ 17) x).symm
+  calc t ((Z ^ 17) x) = (t * Z ^ 17) x := (mul_apply_eq_comp t (Z ^ 17) x).symm
     _ = (Z ^ 17 * t) x := by rw [key]
-    _ = (Z ^ 17) (t x) := LinearEquiv.mul_apply (Z ^ 17) t x
+    _ = (Z ^ 17) (t x) := mul_apply_eq_comp (Z ^ 17) t x
     _ = (Z ^ 17) x := by rw [hx]
 
 theorem commute_pow_V {G : Type*} [Group G]

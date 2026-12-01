@@ -195,7 +195,7 @@ theorem exists_E6_datum_of_frameAction {G : Type} [Group G] {p : ℕ} [Fact p.Pr
     rw [MulEquiv.subgroupCongr_apply, Subgroup.coe_equivMapOfInjective_apply,
       MonoidHom.ofInjective_apply, ggE6Row_coxeterGroupEquiv_simple]
   have hclos : ggAutomizer X Bs = Subgroup.closure (Set.range φ) := by
-    rw [hX, MonoidHom.range_eq_map, ← (coxeterSystem Tag.E6).subgroup_closure_range_simple,
+    rw [hX, MonoidHom.range_eq_map, ← (coxeterSystem Tag.E6).subgroupClosure_range_simple,
       MonoidHom.map_closure, MonoidHom.map_closure, ← Set.range_comp, ← Set.range_comp]
     rfl
   have hind : LinearIndependent (ZMod p) hv := by

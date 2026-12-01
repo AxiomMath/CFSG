@@ -127,7 +127,7 @@ theorem exists_unitaryInvolution_eq_self_ne_zero_ne_one (hF : Nat.card F = (2 ^ 
           ring
       _ = (t : F) ^ (q + 1) := by rw [hpow, pow_succ, mul_comm]
   have hdeg : (Polynomial.X ^ (q + 1) - Polynomial.C (1 : F)).natDegree = q + 1 :=
-    Polynomial.natDegree_X_pow_sub_C
+    Polynomial.natDegree_X_pow_sub_C (1 : F)
   have hP := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero
     (Polynomial.X ^ (q + 1) - Polynomial.C (1 : F)) (f := ((↑) : Fˣ → F)) Units.val_injective
     (fun t => by simp [hnorm t])

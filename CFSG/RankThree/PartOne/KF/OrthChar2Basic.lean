@@ -82,7 +82,7 @@ theorem Top_zero : Top S (0 : X) = 1 := LinearMap.ext fun d => by
 
 theorem Top_add (w w' : X) : Top S (w + w') = Top S w * Top S w' :=
   LinearMap.ext fun d => by
-    simp only [Module.End.mul_apply, Top_apply]
+    simp only [mul_apply_eq_comp, Top_apply]
     refine Prod.ext ?_ (Prod.ext rfl ?_)
     · simp only [S.Q_add w w', map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply,
         smul_eq_mul, S.B_symm w' w]
@@ -118,7 +118,7 @@ theorem Qh_Gend {g : X →ₗ[K] X} (hg : ∀ x, S.Q (g x) = S.Q x) (d : K × K 
 theorem Gend_mul_Top {g : X →ₗ[K] X} (hg : ∀ x, S.Q (g x) = S.Q x) (w : X) :
     Gend g * Top S w = Top S (g w) * Gend g := by
   refine LinearMap.ext fun d => ?_
-  simp only [Module.End.mul_apply, Gend_apply, Top_apply]
+  simp only [mul_apply_eq_comp, Gend_apply, Top_apply]
   refine Prod.ext ?_ (Prod.ext rfl ?_)
   · simp only [S.B_map hg, hg]
   · simp only [map_add, map_smul]

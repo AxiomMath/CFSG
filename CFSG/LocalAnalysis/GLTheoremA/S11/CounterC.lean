@@ -405,7 +405,8 @@ theorem K_single (hctx : ThmACtx G m) (h183 : Input18_3_4) (hH : Hyp111 G m p B 
     have hC1 : Subgroup.centralizer ({a} : Set G) = ⊤ := by
       rw [ha1, eq_top_iff]
       intro g _
-      rw [Subgroup.mem_centralizer_singleton_iff, one_mul, mul_one]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.one_right g
     rw [hC1] at hK₁
     have hK1top : K₁ = ⊤ := by
       by_contra hne

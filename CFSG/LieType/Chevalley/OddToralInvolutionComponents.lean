@@ -165,7 +165,7 @@ theorem toralQuotient_mul_comm
 theorem derivedSeries_two_toralCentralizer_quotient
     (hK : ringChar K ≠ 2)
     {a : Fin τ.rank → Kˣ} (ha : ∀ i, a i = 1 ∨ a i = -1) :
-    derivedSeries (toralCentralizer τ K a ⧸
+    Subgroup.derivedSeries (toralCentralizer τ K a ⧸
       (rootSpan τ K (rootCharKernel a)).subgroupOf (toralCentralizer τ K a)) 2 = ⊥ := by
   set X := toralCentralizer τ K a
   set N := (rootSpan τ K (rootCharKernel a)).subgroupOf X
@@ -188,13 +188,13 @@ theorem derivedSeries_two_toralCentralizer_quotient
     intro y hy
     exact Subtype.ext ((triangular_borel_structure.{0, 0} τ K).1 _
       (Subgroup.mem_subgroupOf.1 hy) _ (Subgroup.mem_subgroupOf.1 hx))
-  have hD1 : derivedSeries (X ⧸ N) 1 ≤ ((torusGroup τ K).subgroupOf X).map π := by
-    rw [derivedSeries_succ, derivedSeries_zero,
+  have hD1 : Subgroup.derivedSeries (X ⧸ N) 1 ≤ ((torusGroup τ K).subgroupOf X).map π := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero,
       ← Subgroup.map_top_of_surjective π (QuotientGroup.mk'_surjective N),
       ← Subgroup.map_commutator]
     refine (Subgroup.map_mono h1).trans ?_
     rw [h2, Subgroup.map_sup, hN, sup_bot_eq]
-  rw [derivedSeries_succ, eq_bot_iff]
+  rw [Subgroup.derivedSeries_succ, eq_bot_iff]
   refine (Subgroup.commutator_mono hD1 hD1).trans ?_
   rw [← Subgroup.map_commutator, h3, Subgroup.map_bot]
 
@@ -206,7 +206,7 @@ theorem odd_toral_involution_centralizer_p_component_root_reduction
     ((rootSpan τ K (rootCharKernel a)).subgroupOf (toralCentralizer τ K a)).Normal ∧
     Group.IsSolvable (toralCentralizer τ K a ⧸
       (rootSpan τ K (rootCharKernel a)).subgroupOf (toralCentralizer τ K a)) ∧
-    derivedSeries (toralCentralizer τ K a ⧸
+    Subgroup.derivedSeries (toralCentralizer τ K a ⧸
       (rootSpan τ K (rootCharKernel a)).subgroupOf (toralCentralizer τ K a)) 2 = ⊥ ∧
     ∀ p : ℕ, p.Prime → ∀ L : Subgroup (toralCentralizer τ K a),
       (CFSG.IsPComponent p L ↔

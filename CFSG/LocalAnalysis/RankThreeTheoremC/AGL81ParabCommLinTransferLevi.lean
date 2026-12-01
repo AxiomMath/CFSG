@@ -122,7 +122,7 @@ theorem le_ker_linBlockHom_of_normal_isPGroup {K : Type} [Field K] [Finite K] [C
       have h := congrFun hx a
       rw [Pi.mulSingle_eq_same] at h
       exact h
-    refine ⟨x * r * x⁻¹, Subgroup.Normal.conj_mem inferInstance r hr x, ?_⟩
+    refine ⟨x * r * x⁻¹, Subgroup.Normal.conj_mem r hr x, ?_⟩
     rw [map_mul, map_mul, map_inv, hxa]
   intro r hr
   have h : linBlockHom K n I a r ∈ R.map (linBlockHom K n I a) := ⟨r, hr, rfl⟩

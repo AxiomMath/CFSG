@@ -40,11 +40,11 @@ theorem eq_top_of_sup_isPGroup_of_isPerfect [Group.IsPerfect G] {X U : Subgroup 
     have h3 := Subgroup.map_commutator (⊤ : Subgroup G) ⊤ (QuotientGroup.mk' X)
     rw [this, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective X)] at h3
     exact h3.symm
-  have htop : ∀ n, derivedSeries (G ⧸ X) n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries (G ⧸ X) n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def]; exact Group.isPerfect_def.1 hperf
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]; exact Group.isPerfect_def.1 hperf
   obtain ⟨n, hn⟩ := hsolv.solvable
   rw [htop] at hn
   rw [eq_top_iff]
@@ -119,11 +119,11 @@ theorem not_isSolvable_of_simple_card_sixty {N : Type*} [Group N] [IsSimpleGroup
     (hN : Nat.card N = 60) : ¬ Group.IsSolvable N := by
   intro hs
   have hperf := isPerfect_of_simple_card_sixty (N := N) hN
-  have htop : ∀ n, derivedSeries N n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries N n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def]; exact Group.isPerfect_def.1 hperf
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]; exact Group.isPerfect_def.1 hperf
   obtain ⟨n, hn⟩ := hs.solvable
   rw [htop] at hn
   have hsub : Subsingleton N := by

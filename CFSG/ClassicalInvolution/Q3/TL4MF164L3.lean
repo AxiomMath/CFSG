@@ -166,7 +166,8 @@ theorem model164L3_proved : Model164L3 := by
   have hsr : (s : X) ∈ π.range := by
     rw [hrange]
     refine ⟨Subgroup.mem_top _, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← hsz, sq, mul_assoc]
+    rw [← hsz, sq]
+    exact (Commute.refl _).mul_right (Commute.refl _)
   obtain ⟨B, hB⟩ := exists_sl2_of_frame hK hk hz1 hπ1 (by rw [← sq]; exact hsz) hsr
   have hγ4 : γ ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, ← hβ, hβ2]

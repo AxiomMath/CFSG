@@ -194,14 +194,14 @@ variable {G : Type} [Group G] [Finite G]
 theorem map_eq_one_of_commutator_eq_top {Γ A : Type*} [Group Γ] [Group A]
     [hA : Group.IsSolvable A] (hΓ : commutator Γ = ⊤) (f : Γ →* A) (γ : Γ) : f γ = 1 := by
   obtain ⟨n, hn⟩ := hA.solvable
-  have hds : ∀ m : ℕ, derivedSeries Γ m = ⊤ := by
+  have hds : ∀ m : ℕ, Subgroup.derivedSeries Γ m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero Γ
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hΓ
-  have h1 : f γ ∈ (derivedSeries Γ n).map f :=
+    | zero => exact Subgroup.derivedSeries_zero Γ
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hΓ
+  have h1 : f γ ∈ (Subgroup.derivedSeries Γ n).map f :=
     Subgroup.mem_map_of_mem f (by rw [hds n]; trivial)
-  have h2 := map_derivedSeries_le_derivedSeries f n h1
+  have h2 := Subgroup.map_derivedSeries_le_derivedSeries f n h1
   rw [hn, Subgroup.mem_bot] at h2
   exact h2
 

@@ -233,7 +233,7 @@ theorem chi_spec (hp5 : 5 ≤ p) {φ : KBar K →* SL(2, ZMod p)}
       exact (QuotientGroup.eq_one_iff _).mp this
     let f := (φ.comp (l1Map hL)).codRestrict (Subgroup.center _) hc
     have hf : ∀ l : ↥L₁, f l = 1 := fun l => (MonoidHom.mem_ker).mp
-      (Abelianization.commutator_subset_ker f Group.IsPerfect.mem_commutator)
+      (Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator)
     have hO : (l1Map hL).range ≤ CFSG.oddCore (KBar K) := by
       rintro _ ⟨l, rfl⟩
       rw [← hφk, MonoidHom.mem_ker]

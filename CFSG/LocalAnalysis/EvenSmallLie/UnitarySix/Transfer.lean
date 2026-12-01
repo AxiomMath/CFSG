@@ -237,7 +237,7 @@ theorem exists_singular_coset [Finite G] {M M₁ A : Subgroup G} {x : G}
     by_contra hcon
     push Not at hcon
     have hrest : Even (∑ ω ∈ Finset.univ.erase (π p₀), (Fs.filter (fun p => π p = ω)).card) :=
-      Finset.even_sum _ fun ω hω => Nat.not_odd_iff_even.1 (hcon ω (Finset.ne_of_mem_erase hω))
+      Finset.even_sum _ fun ω hω => hcon ω (Finset.ne_of_mem_erase hω)
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (π p₀)), hfib0] at hsum
     rw [hsum] at hFs
     exact (Nat.not_even_iff_odd.2 (Even.one_add hrest)) hFs

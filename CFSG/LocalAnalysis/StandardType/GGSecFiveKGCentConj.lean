@@ -30,7 +30,7 @@ private theorem ker_comp_conj {K : Type*} [Group K] {G : Type*} [Group G] {ψ : 
     (ψ.comp (MulAut.conj m).toMonoidHom).ker ≤ Subgroup.center K := by
   intro z hz
   have hc := hker (show ψ (m * z * m⁻¹) = 1 from hz)
-  have := Subgroup.Normal.conj_mem inferInstance _ hc m⁻¹
+  have := Subgroup.Normal.conj_mem _ hc m⁻¹
   simpa [mul_assoc] using this
 
 private theorem stdPos_comp_conj {K : Type*} [Group K] {D : UniversalRootDatum K} {m : K}

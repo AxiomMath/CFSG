@@ -74,7 +74,9 @@ theorem eq_of_map_center_eq {Δ : Set (Subgroup G)} (hΩ : HypOmegaGen Δ) {J M 
     rw [← this]
     exact h4.trans hdvd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp h4d
+  have hpow : 2 ≤ multiplicity 2 (Nat.card ↥(J ⊓ M)) :=
+    (multiplicity_dvd_iff_le (p := 2) (n := 2) Nat.card_pos.ne').mp h4d
+  rw [← Nat.padicValNat_def] at hpow
   omega
 
 end Lift

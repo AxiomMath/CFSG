@@ -32,11 +32,11 @@ theorem decodeV_129 : Orbit.decodeV 129 = Pi.single 0 1 + Pi.single 7 1 := by de
 
 theorem wedgeRep_mul (a b : SL5) (x : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep (a * b) x = JonesParshall.wedgeRep a (JonesParshall.wedgeRep b x) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem wedgeRep_inv_apply (a : SL5) (x : Fin 10 → ZMod 2) :
     JonesParshall.wedgeRep a⁻¹ (JonesParshall.wedgeRep a x) = x := by
-  rw [← wedgeRep_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← wedgeRep_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem exists_orbit {x : Fin 10 → ZMod 2} (hx : x ≠ 0) :
     ∃ g : SL5, JonesParshall.wedgeRep g (Pi.single 0 1) = x ∨

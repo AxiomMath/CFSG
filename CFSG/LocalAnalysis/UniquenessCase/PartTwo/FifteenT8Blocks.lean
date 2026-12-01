@@ -201,7 +201,7 @@ theorem s15_T8_blocks (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
         rw [hcard, hmod]
         simp
       unfold rk
-      rw [hcardU, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+      rw [hcardU, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have := hγ
     omega
   have htwo : 2 ≤ (conjSet Kb N).ncard := by omega

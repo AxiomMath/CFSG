@@ -142,7 +142,7 @@ theorem commute_La_of_span_le_fixed (fr : OFrame Q) {u : V ≃ₗ[K] V}
     rw [map_add, hfix _ ⟨c, rfl⟩]
   have e2 : fr.coords (u v) = c := by
     rw [e1, map_add, Frame.coords_incl, (Frame.mem_perp_iff fr).mp hur, add_zero]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [Frame.La_apply, Frame.La_apply, e2, map_add, hfix _ ⟨_, rfl⟩]
 
 theorem La_range_le_centralizer_iff [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (fr : OFrame Q)

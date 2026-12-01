@@ -83,7 +83,7 @@ theorem le_normal_of_coprime_element {Y : Type*} [Group Y] [Finite Y] {Gs N V : 
     have h1 : (y * (x : Y) * y⁻¹)⁻¹ * (x : Y) = y * ((x : Y)⁻¹ * y⁻¹ * (x : Y)) := by group
     rw [h1]
     refine Gs.mul_mem hyGs ?_
-    have := Subgroup.Normal.conj_mem inferInstance y⁻¹ (Gs.inv_mem hyGs) ((x : Y)⁻¹)
+    have this := Subgroup.Normal.conj_mem (H := Gs) y⁻¹ (Gs.inv_mem hyGs) ((x : Y)⁻¹)
     simpa [mul_assoc] using this
   · intro x hx
     exact (QuotientGroup.eq_one_iff (x : Y)).mpr (hV hx)
@@ -226,14 +226,14 @@ theorem eq_bot_of_perfect_le_solvable {X : Type*} [Group X] {P S : Subgroup X}
   have hPs : Group.IsSolvable ↥P :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hPS)
   obtain ⟨n, hn⟩ := hPs
-  have key : ∀ m : ℕ, derivedSeries ↥P (m + 1) = ⊤ := by
+  have key : ∀ m : ℕ, Subgroup.derivedSeries ↥P (m + 1) = ⊤ := by
     intro m
     induction m with
     | zero => simpa using hP
-    | succ m ih => rw [derivedSeries_succ, ih]; exact hP
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hP
   have htop : (⊤ : Subgroup ↥P) = ⊥ := by
     cases n with
-    | zero => rw [derivedSeries_zero] at hn; exact hn
+    | zero => rw [Subgroup.derivedSeries_zero] at hn; exact hn
     | succ m => rw [key m] at hn; exact hn
   rw [eq_bot_iff]
   intro x hx
@@ -244,9 +244,9 @@ theorem eq_bot_of_perfect_le_solvable {X : Type*} [Group X] {P S : Subgroup X}
 
 theorem recog_commutator_subgroupOf {Y : Type} [Group Y] {Gs E : Subgroup Y} (hEGs : E ≤ Gs)
     (hE : commutator ↥E = ⊤) : commutator ↥(E.subgroupOf Gs) = ⊤ := by
-  have h1 := map_derivedSeries_eq (f := (Subgroup.subgroupOfEquivOfLe hEGs).toMonoidHom)
+  have h1 := Subgroup.map_derivedSeries_eq (f := (Subgroup.subgroupOfEquivOfLe hEGs).toMonoidHom)
     (Subgroup.subgroupOfEquivOfLe hEGs).surjective 1
-  simp only [derivedSeries_one] at h1
+  simp only [Subgroup.derivedSeries_one] at h1
   rw [hE] at h1
   apply Subgroup.map_injective (f := (Subgroup.subgroupOfEquivOfLe hEGs).toMonoidHom)
     (Subgroup.subgroupOfEquivOfLe hEGs).injective

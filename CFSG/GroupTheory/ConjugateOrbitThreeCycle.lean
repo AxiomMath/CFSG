@@ -24,7 +24,7 @@ theorem exists_three_cycle_of_ncard_conj_eq_three {A D : Subgroup G}
         (MulAut.conj a).toMonoidHom = D := by
   classical
   have hStabNormal : ((A ⊓ normalizer (D : Set G)).subgroupOf A).Normal :=
-    normal_of_isMulCommutative _
+    Subgroup.normal_of_isMulCommutative _
   have : Fintype ↥A := Fintype.ofFinite _
   have : Fintype (Subgroup G) := Fintype.ofFinite _
   let _ : MulAction ↥A (Subgroup G) := MulAction.compHom _ (MulAut.conj.comp A.subtype)

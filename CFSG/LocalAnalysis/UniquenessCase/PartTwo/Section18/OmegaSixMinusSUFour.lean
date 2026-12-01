@@ -34,12 +34,11 @@ theorem exists_sixSU_conjEquiv_SUid (D : EvenNormPlane K E) {σ : E ≃+* E}
     fin_cases i <;> fin_cases j <;>
       simp [Pmat, Matrix.map_apply, Matrix.transpose_apply, Matrix.mul_apply,
         Fin.sum_univ_four, evenSixHerm, hτ'] <;>
-      all_goals
-        first
-        | exact CharTwo.add_self_eq_zero τ
-        | exact CharTwo.add_self_eq_zero τ'
-        | simpa using hτ
-        | simpa [add_comm] using hτ
+      first
+      | exact CharTwo.add_self_eq_zero τ
+      | exact CharTwo.add_self_eq_zero τ'
+      | simpa using hτ
+      | simpa [add_comm] using hτ
   have hPdet : Pmat.det ≠ 0 := by
     intro h0
     have h := congrArg Matrix.det hPform
@@ -231,7 +230,7 @@ theorem exists_statedOmegaMinus_equiv_sixSU (hK : Nat.card K = 2 ^ n)
 
 
 theorem sigma_eq_unitaryInvolution_of_card {K E : Type} [Field K] [Finite K] [CharP K 2]
-    [Field E] [Algebra K E] [Finite E] [CharP E 2] [Fact (Nat.Prime 2)]
+    [Field E] [Algebra K E] [Finite E] [CharP E 2]
     (D : EvenNormPlane K E) {n : ℕ} (hK : Nat.card K = 2 ^ n) :
     ∀ z, D.σ z = CFSG.LieType.BorelTits.unitaryInvolution E 2 n z := by
   intro z

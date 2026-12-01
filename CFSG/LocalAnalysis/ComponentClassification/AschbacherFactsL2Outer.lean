@@ -73,7 +73,7 @@ theorem conclusions_of_mulEquiv_pgl2 {G : Type} [Group G] {A A₀ : Subgroup G} 
       (∀ y ∈ A₀, (∀ m ∈ A₀, y * m = m * y) → y ∈ Subgroup.zpowers a) := by
   have hcorr : ∀ x : A, (x : G) ∈ A₀ ↔ Θ x ∈ Subgroup.centralizer ({g} : Set (PGL2 K)) := by
     intro x
-    rw [hA₀, Subgroup.mem_centralizer_singleton_iff, ← hΘ, ← map_mul, ← map_mul]
+    rw [hA₀, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hΘ, ← map_mul, ← map_mul]
     constructor
     · rintro ⟨-, h⟩
       congr 1

@@ -323,7 +323,7 @@ theorem commutator_eq_top_of_frame (c : Sit16 Ω K K' W z u e g)
     intro y hy
     have h1 : g'⁻¹ * y * g' ∈ K := mem_conjSub_iff.mp hy
     have h2 : g' * (g'⁻¹ * y * g') * g'⁻¹ ∈ commutator G :=
-      Subgroup.Normal.conj_mem inferInstance _ (hK h1) g'
+      (inferInstance : (commutator G).Normal).conj_mem _ (hK h1) g'
     have e' : g' * (g'⁻¹ * y * g') * g'⁻¹ = y := by group
     rw [e'] at h2
     exact h2
@@ -683,7 +683,7 @@ theorem exists_points_sigma (c : Sit16 Ω K K' W z u e g)
   have hpZsurj : ∀ x ∈ 𝓔, ∃ i, pZ i = x := fun x hx => ⟨ε ⟨x, hx⟩, by simp [pZ]⟩
   let pt : Fin 7 → G := fun i => (pZ i).1
   let cj : G → zGroup Ω → zGroup Ω := fun x a =>
-    ⟨x * a.1 * x⁻¹, Subgroup.Normal.conj_mem hD a.1 a.2 x⟩
+    ⟨x * a.1 * x⁻¹, hD.conj_mem a.1 a.2 x⟩
   have hcjE : ∀ (x : G) (a : zGroup Ω), a ∈ 𝓔 → cj x a ∈ 𝓔 := by
     rintro x a ⟨y, hy⟩
     exact ⟨x * y, by show x * a.1 * x⁻¹ = x * y * e * (x * y)⁻¹; rw [hy]; group⟩
@@ -943,9 +943,10 @@ theorem pCore_eq_zGroup (c : Sit16 Ω K K' W z u e g)
     (fun P => ?_)
   have hv : padicValNat 2 2520 = 3 := by
     have h1 : (2520 : ℕ) = 2 ^ 3 * 315 := by norm_num
-    rw [h1, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
-  rw [Sylow.card_eq_multiplicity, hcard, Nat.factorization_def _ Nat.prime_two, hv]
+    rw [h1, Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
+  rw [Sylow.card_eq_multiplicity, hcard, Nat.factorization_def _ Nat.prime_two,
+    ← Nat.padicValNat_def, hv]
   norm_num
 
 theorem natCard_eq_of_frame (c : Sit16 Ω K K' W z u e g)

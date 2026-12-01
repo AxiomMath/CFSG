@@ -38,7 +38,7 @@ theorem antidiag_mul_blockSel :
     (antidiag 6 : Matrix (Fin 6) (Fin 6) F) * blockSel F 6 4 1 =
       blockSel F 6 4 1 * (antidiag 4 : Matrix (Fin 4) (Fin 4) F) := by
   ext a j
-  rw [mul_apply, mul_apply]
+  rw [Matrix.mul_apply, Matrix.mul_apply]
   fin_cases a <;> fin_cases j <;>
     simp [antidiag, blockSel_apply, Fin.sum_univ_succ, Fin.rev]
 

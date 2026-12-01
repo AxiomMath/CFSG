@@ -7,8 +7,6 @@ public import CFSG.ClassicalInvolution.RouteD.TwinYElement
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Asc77.S28
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.RouteD
@@ -44,7 +42,7 @@ theorem commutes_of_commutators_mem_center {H : Type*} [Group H] {L : Subgroup H
             congr 1
             rw [hs']
             group }
-  have hker : commutator ↥L ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥L ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   intro ℓ hℓ
   have hmem : (⟨ℓ, hℓ⟩ : ↥L) ∈ commutator ↥L := by
     rw [Group.IsPerfect.commutator_eq_top]
@@ -281,6 +279,7 @@ theorem claimA (hmf : TwinProductCentral p f tY nY) :
     _ = (g₀ * (z * w) * g₀⁻¹ * y) * y⁻¹ := by rw [← hu]
     _ = g₀ * (z * w) * g₀⁻¹ := by group
 
+omit hcls hclsT in
 theorem exists_member : ∃ g₀ : G, conjSub g₀ K ∈ centralizingMembers Ω {z} ∧
     conjSub g₀ K ≠ K ∧ conjSub g₀ K ≠ T := by
   obtain ⟨J, hJ, hJK, hJT⟩ := exists_big_member L₀.hΩ L₀.hP1 L₀.rf L₀.d hFT.commK hFT.commT

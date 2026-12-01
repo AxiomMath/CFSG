@@ -109,7 +109,7 @@ theorem not_twisted_discrepancy_neg {Ω : Type} [Field Ω] (Fr : Ω →+* Ω)
     apply Units.ext
     rw [coe_invTransposeHom, Matrix.coe_units_inv, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
       coe_invTransposeMapSL, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      Matrix.SpecialLinearGroup.map_apply_coe]
     have hdet : IsUnit ((X : Matrix (Fin 3) (Fin 3) Ω).map Fr).det := isUnit_det_map Fr X
     rw [← Matrix.transpose_nonsing_inv, Matrix.nonsing_inv_nonsing_inv _ hdet,
       Matrix.transpose_transpose]
@@ -125,9 +125,13 @@ theorem not_twisted_discrepancy_neg {Ω : Type} [Field Ω] (Fr : Ω →+* Ω)
       (Matrix.SpecialLinearGroup.map k₂.subtype)))
   let f₂ : SL(3, k₂) →* GL (Fin 3) Ω :=
     Matrix.SpecialLinearGroup.toGL.comp (Matrix.SpecialLinearGroup.map k₂.subtype)
+  have hcomp : ∀ A : SL(3, k₂), Matrix.SpecialLinearGroup.map Fr
+      (Matrix.SpecialLinearGroup.map k₂.subtype A) =
+        Matrix.SpecialLinearGroup.map (Fr.comp k₂.subtype) A :=
+    fun A => DFunLike.congr_fun (Matrix.SpecialLinearGroup.map_comp_map k₂.subtype Fr) A
   have hf := eq_of_central_discrepancy f₁ f₂ _ scalar_range_le_center (fun A => by
     obtain ⟨z, hzZ, hz⟩ := h' A
-    exact ⟨z, hzZ, by simpa [f₁, f₂, MulAut.conj_apply] using hz⟩)
+    exact ⟨z, hzZ, by simpa [f₁, f₂, MulAut.conj_apply, hcomp] using hz⟩)
   obtain ⟨-, hfix⟩ := scalar_and_eq_of_conj_map_naturalSL k₂ (le_refl 3)
     (RingEquiv.ofBijective Fr hFr) M₀ (fun X hX => by
       obtain ⟨A, rfl⟩ := hX

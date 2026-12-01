@@ -116,11 +116,14 @@ theorem exists_equiv_fi22
     mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨-, hx⟩
+    rw [commute_iff_eq]
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext hx
+    exact Subtype.ext hx.eq
   · intro h
+    rw [commute_iff_eq] at h
     refine ⟨x.2, ?_⟩
+    rw [commute_iff_eq]
     have := Φ.injective (by rw [map_mul, map_mul]; exact h : Φ (x * u') = Φ (u' * x))
     exact congrArg Subtype.val this
 

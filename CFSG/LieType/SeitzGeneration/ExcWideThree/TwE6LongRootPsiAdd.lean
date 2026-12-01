@@ -77,7 +77,7 @@ theorem Psi.isUni_mul {f g : Module.End K (RootModule TwistTag.E6.tag K)} (hf : 
     exact add_mem hx (Fil_mono (by omega) h1)
   have h3 := hf i (g x) h2
   have : (f * g) x - x = (f (g x) - g x) + (g x - x) := by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [this]
   exact add_mem h3 h1
@@ -177,7 +177,7 @@ theorem psi_mul
   have h3 := (Finsupp.mem_supported' K _).1 h2 (lab γ) (by simp [lblDeg_lab])
   have h4 : v0 K (lab γ) = 0 := by
     rw [v0_eq, Finsupp.single_apply, ite_eq_right (lab_ne_lab0 γ).symm]
-  simp only [psi_apply, Units.val_mul, Module.End.mul_apply, Pi.add_apply]
+  simp only [psi_apply, Units.val_mul, mul_apply_eq_comp, Pi.add_apply]
   simp only [map_sub, Finsupp.coe_sub, Pi.sub_apply, h4] at h3
   linear_combination h3
 

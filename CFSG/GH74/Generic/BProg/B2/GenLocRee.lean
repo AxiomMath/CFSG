@@ -29,8 +29,7 @@ theorem ReeDatum.map_equiv {T T' : Type} [Group T] [Group T'] (e : T ≃* T') {u
     ⟨(F.equivMapOfInjective e.toMonoidHom e.injective).symm.trans iso⟩⟩
   · rintro _ ⟨x, hx, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.1 (hF1 hx)
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul, this]
+    exact (mem_centralizer_singleton_iff.1 (hF1 hx)).map e.toMonoidHom
   · rintro ⟨x, hx, hxu⟩
     exact hF2 (e.injective hxu ▸ hx)
   · rw [← CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e u, hF3, Subgroup.map_sup,

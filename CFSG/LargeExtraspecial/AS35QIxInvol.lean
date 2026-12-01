@@ -50,7 +50,7 @@ theorem exists_ne_zero_mem_commSpace {σ : V ≃ₗ[ZMod 2] V} (hσ1 : σ ≠ 1)
 omit [FiniteDimensional (ZMod 2) V] in
 theorem apply_apply_of_mul_self {τ : V ≃ₗ[ZMod 2] V} (hττ : τ * τ = 1) (v : V) :
     τ (τ v) = v := by
-  rw [← LinearEquiv.mul_apply, hττ]
+  rw [← mul_apply_eq_comp, hττ]
   rfl
 
 section Comm
@@ -90,7 +90,7 @@ theorem apply_eq_of_mem_commSpace {σ τ : V ≃ₗ[ZMod 2] V} (hσO : σ ∈ or
   have hτu : τ u ∈ commSpace σ := by
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
     refine mem_commSpace.mpr ⟨τ v, ?_⟩
-    rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hστ]
+    rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, hστ]
   rw [hA] at hτu
   obtain ⟨c, d, hcd⟩ := mem_span_pair_zeta.mp hτu
   have hτ2 := apply_apply_of_mul_self hττ u

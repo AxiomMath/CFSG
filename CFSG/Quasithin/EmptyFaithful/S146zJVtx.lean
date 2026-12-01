@@ -100,6 +100,7 @@ theorem IsDecP.A₁_le_uHi (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRe
         (F8.Uγ (VZ T M) H (k : G)) = 1 := Subgroup.relIndex_eq_one.mpr hUD
     unfold mIdx at hpos
     rw [h1] at hpos
+    rw [Nat.padicValNat_def] at hpos
     simp at hpos
   have hx₁ : x ∈ H₁ := hU1 hx
   have hx2 : x * x = 1 := by

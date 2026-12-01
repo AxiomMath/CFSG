@@ -166,7 +166,8 @@ theorem twinTypesAt_of_big
   obtain ⟨U, V, hU, hV, hUp, hVp, hU1, hV1, hUV, hcard, ⟨eY⟩⟩ :=
     exists_pair_of_twin_big h (h149 G A c L h) h152 hY hYb hM hMY hAN
   refine types_of_quot_equiv hY.prop.1 hE eY ?_
-  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) := inferInstance
+  have hA5s : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+    alternatingGroup.isSimpleGroup (by simp)
   have hA6s : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have hA7s : IsSimpleGroup (alternatingGroup (Fin 7)) :=

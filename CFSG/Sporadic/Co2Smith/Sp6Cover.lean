@@ -145,7 +145,7 @@ theorem lift_commWordsN_mul_central {G : Type*} [Group G] {m : ℕ} (g k : Fin m
   show FreeGroup.lift g _ * κ _ = _
   let κ' : FreeGroup (Fin m) →* Subgroup.center G := κ.codRestrict _ hκ
   have h1 : κ' (FreeGroup.mk (Native.commWordsN c)) = 1 :=
-    Abelianization.commutator_subset_ker κ' (mk_commWordsN_mem c)
+    Group.Abelianization.commutator_le_ker κ' (mk_commWordsN_mem c)
   have h2 : κ (FreeGroup.mk (Native.commWordsN c)) = 1 := congrArg Subtype.val h1
   rw [h2, mul_one]
 

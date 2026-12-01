@@ -40,7 +40,7 @@ theorem zComp_mul (h : PairHyp B a b) {y y' : W ≃ₗ[ZMod 2] W} (hy : y ∈ zS
   have hyr := (mem_zStab_iff.mp hy).2 _ hrR
   have hπr := (projP_eq_zero_iff h.nondeg h.ha).mpr (Submodule.mem_inf.mp hrR).2
   have e : y' p = projP h.nondeg h.ha (y' p) + (y' p - projP h.nondeg h.ha (y' p)) := by abel
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   conv_lhs => rw [e, map_add, hyr, map_add, hπr, add_zero]
 
 theorem zComp_a (h : PairHyp B a b) (p : commSp a) : ((zComp h a p : commSp a) : W) = a p := by
@@ -51,7 +51,7 @@ theorem zComp_a_sq (h : PairHyp B a b) : zComp h a ^ 2 + zComp h a + 1 = 0 := by
   ext p
   have e : ∀ q : commSp a, ((zComp h a q : commSp a) : W) = a q := zComp_a h
   have := sq_add_add_one h.ha p.2
-  simp only [LinearMap.add_apply, pow_two, Module.End.mul_apply, Module.End.one_apply,
+  simp only [LinearMap.add_apply, pow_two, mul_apply_eq_comp, one_apply_eq_self,
     LinearMap.zero_apply, Submodule.coe_add, Submodule.coe_zero, e]
   exact this
 

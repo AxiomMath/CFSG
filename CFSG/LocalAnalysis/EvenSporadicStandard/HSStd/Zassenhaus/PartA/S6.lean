@@ -267,7 +267,7 @@ theorem s6_O_solvable (a : PA5 L t E z) :
     rw [e1, e2]
     exact (Commute.zpow_zpow_self a.y n m).eq
   refine ⟨⟨2, ?_⟩⟩
-  rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero]
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
   exact le_bot_iff.1 (hYc ▸ Subgroup.commutator_mono hcomm hcomm)
 
 theorem s6_Z_facts (hb : PAB G L t E W z) (a : PA5 L t E z) :

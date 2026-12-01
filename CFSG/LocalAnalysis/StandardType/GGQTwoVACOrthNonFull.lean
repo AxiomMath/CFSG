@@ -25,7 +25,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal
 variable {G : Type} [Group G] [Finite G]
 
 theorem ggQ2OrthNonFull_torus_frame_of_charSum {K : Type} [Field K] [Finite K] [CharP K 2]
-    [Fact (Nat.Prime 3)]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     {Q : QuadraticForm K V} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hpq : 3 ∣ Nat.card K - 1 ∨ 3 ∣ Nat.card K + 1) {m : ℕ}
@@ -86,7 +85,6 @@ theorem ggQ2OrthNonFull_card_range {K : Type} [Field K] {V : Type} [AddCommGroup
   rw [h2, h1]
 
 theorem ggQ2OrthNonFull_card_of_charSum {K : Type} [Field K] [Finite K] [CharP K 2]
-    [Fact (Nat.Prime 3)]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     {Q : QuadraticForm K V} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hpq : 3 ∣ Nat.card K - 1 ∨ 3 ∣ Nat.card K + 1) {m : ℕ}
@@ -568,7 +566,7 @@ theorem ggQ2OrthNonFull_comp_cases {K : Type} [Field K] [Finite K] [CharP K 2]
     constructor
     · rintro ⟨y, hy, rfl⟩
       refine ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy)
+      exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy)
     · rintro ⟨hgΩ, hgC⟩
       refine ⟨⟨g, hgΩ⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hgC)

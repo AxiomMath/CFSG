@@ -237,7 +237,7 @@ private theorem eichK_delta_mul {q : QuadraticForm (ZMod 2) V} {v y : V}
   have hk : g (h y - y) - (h y - y) ∈ Submodule.span (ZMod 2) {v} :=
     hgt _ (by rw [polar_comm]; exact hhY)
   have hsplit : (g * h) y - y = g (h y - y) + (g y - y) := by
-    rw [LinearEquiv.mul_apply, map_sub]
+    rw [mul_apply_eq_comp, map_sub]
     abel
   have hkey : Submodule.mkQ (Submodule.span (ZMod 2) {v}) (g (h y - y)) =
       Submodule.mkQ (Submodule.span (ZMod 2) {v}) (h y - y) := by

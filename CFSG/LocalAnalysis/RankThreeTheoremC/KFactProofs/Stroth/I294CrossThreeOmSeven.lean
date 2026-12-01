@@ -70,7 +70,7 @@ theorem eq_one_of_mem_scalars_of_pow_three {V : Type*} [AddCommGroup V] [Module 
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ, LinearEquiv.mul_apply, hc, map_smul, ih, smul_smul, pow_succ,
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
         mul_comm]
   have hc3 : c ^ 3 = 1 := by
     have h1 := hpow 3
@@ -113,7 +113,7 @@ theorem i294CrossModelPOmega7_holds : I294CrossModelPOmega7 := by
     rw [Subgroup.coe_pow, Subgroup.coe_one]
     apply (toLinEquiv Idx7 K).injective
     refine LinearEquiv.ext fun w => ?_
-    rw [map_pow, pow_two, LinearEquiv.mul_apply, hc, hc, smul_smul, ← pow_two, hc2, one_smul,
+    rw [map_pow, pow_two, mul_apply_eq_comp, hc, hc, smul_smul, ← pow_two, hc2, one_smul,
       map_one]
     rfl
   have hx3 : x ^ 3 = 1 := by

@@ -89,7 +89,7 @@ theorem pointwiseStab_normal_in_centralizer
   change (((c : ↥(linIsometryGroup B)) : V ≃ₗ[ZMod 2] V) *
       ((d : ↥(linIsometryGroup B)) : V ≃ₗ[ZMod 2] V) *
         ((c : ↥(linIsometryGroup B)) : V ≃ₗ[ZMod 2] V)⁻¹) p = p
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hd_fix]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hd_fix]
   simp
 
 theorem zpowers_normal_in_centralizer

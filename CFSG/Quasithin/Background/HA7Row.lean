@@ -214,7 +214,7 @@ theorem le_mParam
     exact four_le_rkIdx_fix α (hXN hsX) hs2
   · rw [rk, card_pairMod_four]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
 
 theorem exists_fix_ne_one {V : Type*} [CommGroup V] [Finite V] {P : Subgroup (MulAut V)}

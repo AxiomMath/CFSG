@@ -348,9 +348,12 @@ theorem ivk93w_isPCompIn_comap {F : Type} [Field F] [Finite F] {n : ℕ}
     rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hA]
     constructor
     · intro hz
-      exact Subtype.ext (by simpa [hex] using hz)
+      rw [commute_iff_eq]
+      apply Subtype.ext
+      simpa [hex] using hz.eq
     · intro hz
-      simpa [hex] using congrArg Subtype.val hz
+      rw [commute_iff_eq]
+      simpa [hex] using congrArg Subtype.val hz.eq
   rw [h1, h2, ← map_centralizer_singleton_equiv e x] at h
   exact ⟨⟨hLC, (isPComponent_subgroupOf_map_iff e hLC).mpr h⟩, hLT⟩
 

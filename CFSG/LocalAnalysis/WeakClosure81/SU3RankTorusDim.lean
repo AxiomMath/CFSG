@@ -65,7 +65,7 @@ theorem orderOf_two_dvd_finrank_fixSub_inf_commSub {F : Type} [AddCommGroup F]
           change a x = x at ha
           change b x = x at hb
           change (a * b) x = x
-          rw [LinearEquiv.mul_apply, hb, ha]
+          rw [mul_apply_eq_comp, hb, ha]
         one_mem' := by
           change (1 : LGL 2 F) x = x
           simp

@@ -108,7 +108,8 @@ private theorem map_subtype_centralizer_singleton_aux {G : Type*} [Group G]
     Subgroup.coe_subtype]
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
+    exact ⟨y.2, (commute_iff_eq (y : G) (b : G)).mpr
+      (by simpa using congrArg Subtype.val hy)⟩
   · rintro ⟨hx, hxb⟩
     exact ⟨⟨x, hx⟩, Subtype.ext hxb, rfl⟩
 
@@ -219,9 +220,9 @@ theorem ggTBCReflCore_of_surjective {X Y : Type} [Group X] [Group Y] [Finite X] 
       ggAutomizer (Subgroup.centralizer ({dbar} : Set Y)) Hbar := by
     obtain ⟨g, hgC, hgN, hgind⟩ := mem_ggAutomizer_iff.mp hφmem
     have hfgC : f g ∈ Subgroup.centralizer ({dbar} : Set Y) := by
-      rw [Subgroup.mem_centralizer_singleton_iff] at hgC ⊢
-      have h := congrArg f hgC
-      simpa only [map_mul] using h
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+      have hgd : g * d = d * g := (hgC d (by simp)).symm
+      rw [← map_mul, hgd, map_mul]
     have hfgN : f g ∈ Subgroup.normalizer (Hbar : Set Y) := mem_normalizer_map_aux f hgN
     refine mem_ggAutomizer_iff.mpr ⟨f g, hfgC, hfgN, ?_⟩
     intro b'

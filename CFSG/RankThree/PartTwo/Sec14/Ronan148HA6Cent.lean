@@ -72,7 +72,7 @@ theorem exists_centralizer_eq (hperf : Group.IsPerfect X)
     · intro h
       exact φ.injective (by rw [map_mul, map_mul, h])
     · intro h
-      rw [← map_mul, ← map_mul, h]
+      exact h.map φ
   refine ⟨K.comap φ.toMonoidHom, ?_, ?_, ?_, ?_⟩
   · refine Sec4.Sporadic.J2.isExtOf_of_mulEquiv ?_ hK
     exact (φ.subgroupMap (K.comap φ.toMonoidHom)).trans

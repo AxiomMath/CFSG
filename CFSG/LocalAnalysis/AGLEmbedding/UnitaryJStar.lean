@@ -254,16 +254,16 @@ theorem unitary_elim_self (hKU2 : KFactUnitarySylowStructure) (hKU11 : KFactUnit
     have := (Nat.pow_lt_pow_iff_right hp.one_lt).mp (lt_of_le_of_lt h1 h2)
     omega
   obtain ⟨k, hk⟩ := (hKU12 L₀ p d' hd' ⟨e'⟩).solvable
-  set Jk := derivedSeries J k with hJk
+  set Jk := Subgroup.derivedSeries J k with hJk
   have hJkInn : Jk.map J.subtype ≤ inner L₀ := by
     rintro _ ⟨x, hx, rfl⟩
-    have h2 := map_derivedSeries_le_derivedSeries
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries
       ((QuotientGroup.mk' (inner L₀)).comp J.subtype) k ⟨x, hx, rfl⟩
     have : (inner L₀).Normal := inner_normal L₀
     rw [hk, Subgroup.mem_bot] at h2
     exact (QuotientGroup.eq_one_iff _).mp h2
   have hφk : Jk.map φ = ⊤ := by
-    rw [hJk, map_derivedSeries_eq hs, Group.IsPerfect.derivedSeries_eq_top]
+    rw [hJk, Subgroup.map_derivedSeries_eq hs, Group.IsPerfect.derivedSeries_eq_top]
   have hTdvd : Nat.card T ∣ Nat.card L₀ := by
     have h1 : Nat.card T ∣ Nat.card Jk := by
       refine Subgroup.card_dvd_of_surjective (f := φ.comp Jk.subtype) fun t => ?_

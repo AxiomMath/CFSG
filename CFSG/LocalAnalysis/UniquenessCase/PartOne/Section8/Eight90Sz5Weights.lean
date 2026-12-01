@@ -51,7 +51,7 @@ private theorem sz5e1_wdc_iSup_eigenspace_eq_top {F : Type} [Field F] {V : Type}
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
   have hgg : g (g v) = v := by
     have h := congrArg (fun f : Module.End F V => f v) hg
-    simpa [pow_two, Module.End.mul_apply] using h
+    simpa [pow_two, mul_apply_eq_comp] using h
   have hv1 : (2⁻¹ : F) • (v + g v) ∈ Module.End.eigenspace g 1 := by
     rw [Module.End.mem_eigenspace_iff]
     rw [map_smul, map_add, hgg, one_smul]
@@ -115,7 +115,7 @@ theorem sz5e1_weight_decomp {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
     have hmul : ∀ a b : ↥E, μ (a * b) = μ a * μ b := by
       intro a b
       have hzero : (μ (a * b) - μ a * μ b) • v = 0 := by
-        rw [sub_smul, ← hv' (a * b), map_mul, Module.End.mul_apply, hv' b, map_smul, hv' a,
+        rw [sub_smul, ← hv' (a * b), map_mul, mul_apply_eq_comp, hv' b, map_smul, hv' a,
           smul_smul, mul_comm, sub_self]
       rcases smul_eq_zero.1 hzero with h | h
       · exact sub_eq_zero.1 h
@@ -630,7 +630,7 @@ theorem sz5e1_weights_count {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
       (fun χ : ↥E →* Fˣ => χ b = -1) htop
       (fun χ hχ v hv => by
         rw [mem_wt] at hv
-        simp [LinearEquiv.mul_apply, negOne_apply, hv b, hχ])
+        simp [negOne_apply, hv b, hχ])
       (fun χ hχ v hv => by
         rw [mem_wt] at hv
         have hχ1 : χ b = 1 := by
@@ -638,7 +638,7 @@ theorem sz5e1_weights_count {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
           rcases sz5e1_wct_unit_sq (χ b) hsq with h | h
           · exact h
           · exact absurd h hχ
-        simp [LinearEquiv.mul_apply, negOne_apply, hv b, hχ1])
+        simp [negOne_apply, hv b, hχ1])
   refine ⟨a, c, hcpos, hVfin, rfl, hdim, ?_⟩
   intro b hbE hb1
   have hb' : (⟨b, hbE⟩ : ↥E) ≠ 1 := fun h => hb1 (congrArg Subtype.val h)
@@ -871,7 +871,7 @@ theorem sz5e1_weights_forms {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
         s.toLinearMap t.toLinearMap
         (fun y hy => sz5e1_wfm_mem_wt_map E s hs χ hy)
         (fun y hy => sz5e1_wfm_mem_wt_map E t ht χ hy) hx
-      simpa [LinearEquiv.mul_apply, LinearEquiv.coe_toLinearMap] using hcomm
+      simpa [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using hcomm
     · simp
     · intro x y hx hy
       rw [map_add, map_add, hx, hy]

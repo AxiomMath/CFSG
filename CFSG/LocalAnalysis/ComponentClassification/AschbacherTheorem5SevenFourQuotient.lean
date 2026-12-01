@@ -82,7 +82,7 @@ theorem quotient_dihedral_or_semidihedral {P : Type*} [Group P] [Finite P] (hP :
     ⟨_, rfl⟩
   have hmemD : ∀ x : P, x ∈ D ↔ ⁅x, a⁆ ∈ Z₀ := by
     intro x
-    rw [hD, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ht,
+    rw [hD, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, ht, commute_iff_eq,
       ← QuotientGroup.mk'_apply, ← commutatorElement_eq_one_iff_mul_comm,
       ← map_commutatorElement]
     exact QuotientGroup.eq_one_iff _

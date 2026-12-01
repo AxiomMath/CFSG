@@ -36,7 +36,7 @@ theorem centMat_eq_blockMat_of_mem_ker {g : centT F a} (hg : g ∈ (centPi h).ke
   · rw [blockMat_lo_lo, hll]
   · rw [blockMat_lo_hi, h1, Matrix.zero_apply]
   · rw [blockMat_hi_lo, submatrix_apply]
-  · rw [blockMat_hi_hi, h2, hll, one_apply, one_apply]
+  · rw [blockMat_hi_hi, h2, hll, Matrix.one_apply, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij; rw [ite_eq_left rfl, ite_eq_left rfl]
     · rw [ite_eq_right (fun h' => hij (Fin.rev_injective h')), ite_eq_right hij]

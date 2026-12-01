@@ -70,7 +70,7 @@ theorem nMat_zero : nMat (0 : Matrix (Fin 3) (Fin 3) F) = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [nMat, one_apply]
+  all_goals simp [nMat, Matrix.one_apply]
 
 theorem lMat_one : lMat h (1 : Matrix (Fin 3) (Fin 3) F) = 1 := by
   rw [lMat_eq_evenMat, ← nMat_eq_evenMat, nMat_zero]
@@ -258,7 +258,7 @@ theorem ut_congr {a b c a' b' c' : F} (ha : a = a') (hb : b = b') (hc : c = c') 
 theorem utMat_mul (a b c a' b' c' : F) :
     utMat a b c * utMat a' b' c' = utMat (a + a') (b + b') (c + c' + a * b') := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [utMat, mul_apply, Fin.sum_univ_three] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [utMat, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem ut_mul (a b c a' b' c' : F) :
     ut a b c * ut a' b' c' = ut (a + a') (b + b') (c + c' + a * b') :=
@@ -405,7 +405,7 @@ theorem lMat_one_add_single {i j : Fin 3} (hij : i ≠ j) (a : F) :
   ext x y
   rcases x with k | l | k <;> rcases y with m | n | m
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [single_apply, one_apply]
+  all_goals simp [Matrix.single_apply, Matrix.one_apply]
 
 omit [CharP F 2] in
 theorem nMat_hermO (i j : Fin 3) (a : F) :
@@ -415,7 +415,7 @@ theorem nMat_hermO (i j : Fin 3) (a : F) :
   ext x y
   rcases x with k | l | k <;> rcases y with m | n | m
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [single_apply, one_apply]
+  all_goals simp [Matrix.single_apply, Matrix.one_apply]
 
 theorem swap_mul_lMat_a (a : F) :
     (((swapElt h {1, 2} : hypSU h 3 0) : GL (HypIndex 3 0) F) :

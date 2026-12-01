@@ -268,9 +268,9 @@ theorem qtwoOrthStd_tauAt_conj_diagHom {F K : Type} [Field F] [Field K] [Algebra
   funext j
   by_cases hj : j = i
   · rw [hj]
-    simp only [LinearEquiv.mul_apply, diagHom_apply, tauAt_apply, Function.update_self,
+    simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply, Function.update_self,
       ite_true, map_mul, E.isUnitary.invol, qtwoOrthStd_sigma_eq_inv]
-  · simp only [LinearEquiv.mul_apply, diagHom_apply, tauAt_apply, Function.update_of_ne hj,
+  · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply, Function.update_of_ne hj,
       ite_eq_right hj]
 
 end Aux

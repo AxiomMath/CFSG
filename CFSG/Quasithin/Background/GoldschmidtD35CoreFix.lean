@@ -51,7 +51,7 @@ theorem actPerm_fix_iff (hval : IsValentiner K Γ) (hO : IsSixOrbit (valL Γ) pt
         calc (pt i).rep = glLin t.1 (glLin t.1 (pt i).rep) := (hg2 _).symm
           _ = (c * c) • (pt i).rep := by rw [hc, map_smul, hc, smul_smul]
       have h3 : ((c * c) - 1) • (pt i).rep = 0 := by rw [sub_smul, ← h2, one_smul, sub_self]
-      have := (smul_eq_zero.1 h3).resolve_right (pt i).rep_nonzero
+      have := (smul_eq_zero.1 h3).resolve_right (pt i).rep_ne_zero
       exact sub_eq_zero.1 this
     have hc1 : c = 1 := by
       have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2

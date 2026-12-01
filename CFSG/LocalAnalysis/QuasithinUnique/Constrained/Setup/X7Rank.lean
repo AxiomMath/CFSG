@@ -129,11 +129,11 @@ theorem tMap_mul (hquad : ∀ a ∈ A, ∀ b ∈ A, (ρ a - 1) ∘ₗ (ρ b - 1)
     (D : Submodule (ZMod 2) U) (a b : A) : tMap ρ D (a * b) = tMap ρ D a + tMap ρ D b := by
   refine LinearMap.ext fun d => Subtype.ext ?_
   have h := LinearMap.congr_fun (hquad a a.2 b b.2) (d : U)
-  simp only [LinearMap.comp_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub,
+  simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self, map_sub,
     LinearMap.zero_apply] at h
   simp only [tMap, LinearMap.codRestrict_apply, LinearMap.comp_apply, Submodule.subtype_apply,
-    LinearMap.sub_apply, Module.End.one_apply, LinearMap.add_apply, Submodule.coe_add,
-    Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    LinearMap.sub_apply, one_apply_eq_self, LinearMap.add_apply, Submodule.coe_add,
+    Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
   refine sub_eq_zero.mp ?_
   rw [← h]
   abel
@@ -215,7 +215,7 @@ theorem mem_fixedSub_dual {f : Module.Dual (ZMod 2) U} :
   · intro h a ha
     refine LinearMap.ext fun u => ?_
     have h1 : f ((ρ a⁻¹ - 1) u) = 0 := h _ (range_le_commSub (A.inv_mem ha) ⟨u, rfl⟩)
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, sub_eq_zero] at h1
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, sub_eq_zero] at h1
     simpa [Representation.dual_apply, Module.Dual.transpose_apply] using h1
 
 omit [Finite U] in

@@ -1248,7 +1248,7 @@ theorem burnsideB4h_card_of_rk {V : Type} [CommGroup V] [Finite V] (hV : ∀ v :
   have hpg : IsPGroup 2 ↥Y := fun y => ⟨1, Subtype.ext (by simpa using hV y)⟩
   obtain ⟨n, hn⟩ := hpg.exists_card_eq
   unfold CFSG.Quasithin.rk at h
-  rw [hn, padicValNat.prime_pow] at h
+  rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   rw [hn, h]
   norm_num
 

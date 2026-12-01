@@ -38,7 +38,7 @@ private lemma hf_smul_right {K : Type} [Field K] (q : ℕ) (c : K) (u v : Fin 6 
 private theorem X3subC_irreducible {K : Type} [Field K] {lam : K}
     (hlam : ∀ μ : K, μ ^ 3 ≠ lam) :
     Irreducible (Polynomial.X ^ 3 - Polynomial.C lam : Polynomial K) :=
-  X_pow_sub_C_irreducible_of_prime Nat.prime_three hlam
+  irreducible_X_pow_sub_C_of_prime Nat.prime_three hlam
 
 private lemma aeval_X3subC {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     {T : V →ₗ[K] V} {lam : K} (hT : T ^ 3 = lam • 1) :
@@ -166,8 +166,8 @@ private lemma tline_linearIndependent {K : Type} [Field K] {T : (Fin 6 → K) �
     have hpval : Polynomial.aeval T p w = g 0 • w + g 1 • T w + g 2 • (T ^ 2) w := by
       dsimp only [p]
       simp only [Polynomial.aeval_add, Polynomial.aeval_mul, Polynomial.aeval_C, Polynomial.aeval_X, map_pow,
-        Algebra.algebraMap_eq_smul_one', LinearMap.add_apply, Module.End.mul_apply,
-        LinearMap.smul_apply, Module.End.one_apply]
+        Algebra.algebraMap_eq_smul_one', LinearMap.add_apply, mul_apply_eq_comp,
+        LinearMap.smul_apply, one_apply_eq_self]
     rw [hpval, ← hsum, hg]
   have hp2 : p.natDegree ≤ 2 := by
     dsimp only [p]
@@ -581,7 +581,7 @@ private lemma is_scalar_of_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 
   have hpval : Polynomial.aeval T p w0 = u0 • w0 + u1 • T w0 + u2 • (T ^ 2) w0 := by
     dsimp only [p]
     rw [aeval_quad_general]
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   have hST : (MtoLin - Polynomial.aeval T p) * T = T * (MtoLin - Polynomial.aeval T p) := by
     rw [sub_mul, mul_sub, hMT, aeval_mul_T]
   have hSw0 : (MtoLin - Polynomial.aeval T p) w0 = 0 := by
@@ -600,20 +600,20 @@ private lemma is_scalar_of_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 
           pow_mem_of_stable (T := MtoLin) (S := W) hMWl n hw0
         calc ((Polynomial.aeval T p) ^ (n + 1)) w0
             = (Polynomial.aeval T p) (((Polynomial.aeval T p) ^ n) w0) := by
-              rw [pow_succ', Module.End.mul_apply]
+              rw [pow_succ', mul_apply_eq_comp]
           _ = (Polynomial.aeval T p) ((MtoLin ^ n) w0) := by rw [ih]
           _ = MtoLin ((MtoLin ^ n) w0) := (hkey _ hmem).symm
-          _ = (MtoLin ^ (n + 1)) w0 := by rw [pow_succ', Module.End.mul_apply]
+          _ = (MtoLin ^ (n + 1)) w0 := by rw [pow_succ', mul_apply_eq_comp]
   have hP3 : ((Polynomial.aeval T p) ^ 3) w0 = w0 := by
-    rw [hPn 3, hMtoLin3, Module.End.one_apply]
+    rw [hPn 3, hMtoLin3, one_apply_eq_self]
   have hkill : Polynomial.aeval T (p ^ 3 - 1) w0 = 0 := by
-    rw [map_sub, map_pow, map_one, LinearMap.sub_apply, hP3, Module.End.one_apply, sub_self]
+    rw [map_sub, map_pow, map_one, LinearMap.sub_apply, hP3, one_apply_eq_self, sub_self]
   have hdvd : Polynomial.X ^ 3 - Polynomial.C lam ∣ p ^ 3 - 1 :=
     dvd_of_aeval_kills_tline hlam hT hw0ne hkill
   obtain ⟨c, hc3, hc⟩ := eq_smul_one_of_dvd_cube_sub_one hK hq3 hlam hT hdvd
   have hMwc : ∀ w ∈ W, MtoLin w = c • w := by
     intro w hw
-    rw [hkey w hw, hc, LinearMap.smul_apply, Module.End.one_apply]
+    rw [hkey w hw, hc, LinearMap.smul_apply, one_apply_eq_self]
   have hc0 : c ≠ 0 := by
     intro h0
     have h : (0 : K) = 1 := by simp [h0] at hc3
@@ -633,19 +633,19 @@ private lemma is_scalar_of_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 
       rw [map_smul, hMwc w hw, smul_smul, inv_mul_cancel₀ hc0, one_smul]
     have hiso := hMisoL (c⁻¹ • w) v
     rw [h1, hf_smul_left, hinvq] at hiso
-    rw [LinearMap.sub_apply, hf_sub_right, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, hf_sub_right, LinearMap.smul_apply, one_apply_eq_self,
       hf_smul_right, hiso, sub_self]
   set N : (Fin 6 → K) →ₗ[K] (Fin 6 → K) := MtoLin - c • 1 with hNdef
   have hNV' : ∀ v : Fin 6 → K, N v ∈ W := by
     intro v; rw [hNdef]; exact hNV v
   have hNfix : ∀ w ∈ W, N w = 0 := by
     intro w hw
-    rw [hNdef, LinearMap.sub_apply, hMwc w hw, LinearMap.smul_apply, Module.End.one_apply,
+    rw [hNdef, LinearMap.sub_apply, hMwc w hw, LinearMap.smul_apply, one_apply_eq_self,
       sub_self]
   have hNN : N * N = 0 := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, LinearMap.zero_apply]
     exact hNfix (N v) (hNV' v)
   have hMtoLin_eq : MtoLin = c • 1 := by
     set N' : (Fin 6 → K) →ₗ[K] (Fin 6 → K) := c⁻¹ • N with hN'def
@@ -681,7 +681,7 @@ private lemma is_scalar_of_cube_eq_one {K : Type} [Field K] [Finite K] [CharP K 
   rw [Matrix.ext_iff_mulVec]
   intro v
   have h := congrArg (fun f : (Fin 6 → K) →ₗ[K] (Fin 6 → K) => f v) hMtoLin_eq
-  rw [hMtoLin, Matrix.toLin'_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+  rw [hMtoLin, Matrix.toLin'_apply, LinearMap.smul_apply, one_apply_eq_self] at h
   rw [Matrix.smul_mulVec, Matrix.one_mulVec]
   exact h
 private lemma exists_two_pow_of_card {K : Type} [Field K] [Finite K] [CharP K 2] {q : ℕ}

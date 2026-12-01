@@ -178,7 +178,8 @@ theorem not_dvd_card_cent {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))} {T : Lis
     ¬ m ∣ Nat.card ↥(Subgroup.centralizer ({s} : Set (Equiv.Perm (Fin n))) ⊓ H) := by
   have hE := hH.filter (K := Subgroup.centralizer ({s} : Set (Equiv.Perm (Fin n))))
     (fun t => comp n t ts == comp n ts t) (fun t g ht => by
-      rw [(ht.comp hs).beq_iff (hs.comp ht), Subgroup.mem_centralizer_singleton_iff])
+      rw [(ht.comp hs).beq_iff (hs.comp ht), Subgroup.mem_centralizer_singleton_iff]
+      exact (commute_iff_eq g s).symm)
   rw [hE.card]
   exact fun hd => h (Nat.mod_eq_zero_of_dvd hd)
 
@@ -351,7 +352,7 @@ theorem eq_t1_of_centralizes {F : Subgroup (Equiv.Perm (Fin 1782))} (hF1 : F ≤
     have hsub : F' ≤ Subgroup.centralizer ({phiR u'} : Set (Equiv.Perm (Fin 64))) ⊓ R := by
       refine le_inf ?_ hle
       rintro _ ⟨w, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MonoidHom.comp_apply, ← map_mul, ← map_mul]
       have hwF : ((w : ↥(invE 1)) : Equiv.Perm (Fin 1782)) ∈ F := Subgroup.mem_subgroupOf.1 w.2
       have hcomm : ((F.subgroupOf (invE 1)).subtype w) * u' = u' * (F.subgroupOf (invE 1)).subtype w :=
         Subtype.ext (huF _ hwF)

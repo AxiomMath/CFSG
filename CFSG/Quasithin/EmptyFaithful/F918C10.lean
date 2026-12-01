@@ -68,7 +68,7 @@ variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
 omit [Finite G] in
 theorem mIdx_eq_of_card {J : Subgroup G} {k : ℕ} (hJ : (V₁.relIndex J) = 2 ^ k) : mIdx J V₁ = k := by
   unfold mIdx
-  rw [hJ, padicValNat.prime_pow]
+  rw [hJ, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem isNaturalLike_of_naturalType (h : HypF918 T V L V₁ Vp H K) (hV₁I : V₁ ≤ I)
     (hIU : I ≤ conjClosure Vp H) [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]

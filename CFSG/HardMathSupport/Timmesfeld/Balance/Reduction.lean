@@ -40,14 +40,14 @@ theorem map_centralizer_singleton_mulEquiv (φ : M ≃* M') (d : M) :
       Subgroup.centralizer ({φ d} : Set M') := by
   ext y
   rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     have := congrArg φ h
-    simpa [eq_comm] using this
+    simpa using this
   · intro h
-    apply φ.injective
-    simpa [eq_comm] using h
+    have h2 := congrArg φ.symm h
+    simpa using h2
 
 theorem gLAPPrimeCoreOf_map_inf_centralizer (p : ℕ) (φ : M ≃* M') (H : Subgroup M) (d : M) :
     GLAPPrimeCoreOf p (H.map φ.toMonoidHom ⊓ Subgroup.centralizer ({φ d} : Set M')) =

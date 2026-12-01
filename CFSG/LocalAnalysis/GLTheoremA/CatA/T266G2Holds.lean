@@ -668,7 +668,7 @@ theorem isSolvable_centralizer_of_torus3 {ζ : Kˣ} (hζ : orderOf ζ = 3)
     have := hkey g₁ g₁.2 g₂ g₂.2
     simpa [ι, commutatorElement_def] using this
   refine ⟨⟨2, ?_⟩⟩
-  rw [show (2 : ℕ) = 1 + 1 from rfl, derivedSeries_succ, derivedSeries_one, eq_bot_iff, ← hTcomm]
+  rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff, ← hTcomm]
   exact Subgroup.commutator_mono hle hle
 
 theorem rhoV_mem_adjointGroup (M : SL2 K) : rhoV K M ∈ adjointGroup .G2 K := by

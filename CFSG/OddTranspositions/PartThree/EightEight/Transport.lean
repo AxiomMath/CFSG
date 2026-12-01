@@ -169,7 +169,7 @@ theorem xor_exists_mem_blockClass_of_mul_eq (hC : HypothesisC D)
     exact hmem
 
 theorem mem_or_mem_or_mem_of_mem_conjOrbit (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x y e : G} (hx : x ∈ D) (hy : y ∈ D) (he : e ∈ D) (hxy : Commute x y) (hxe : Commute x e)
     (hye : Commute y e) (hyO : y ∈ conjOrbit (localGroup D (x * y * e)) x)
     (heO : e ∈ conjOrbit (localGroup D (x * y * e)) x) {r : G}

@@ -75,12 +75,14 @@ theorem k67BPrimeOneAt_psl2_even {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q
   have hgord : orderOf g = 2 := orderOf_eq_prime hg2 hg1'
   have hgx : g * (⟨x, hxJ⟩ : ↥J) = (⟨x, hxJ⟩ : ↥J) * g := by
     apply Subtype.ext
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hAx haA)
+    have := (Subgroup.mem_centralizer_singleton_iff.mp (hAx haA)).eq
     simpa [hag''] using this
   have hx'3 : orderOf (⟨x, hxJ⟩ : ↥J) = 3 := (Subgroup.orderOf_coe ⟨x, hxJ⟩).symm.trans hx3
   have hte : orderOf (e g) = 2 := by rw [MulEquiv.orderOf_eq]; exact hgord
   have hxe : e ⟨x, hxJ⟩ ∈ centralizer ({e g} : Set (CFSG.GorensteinWalter.PSL2 F)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hgx]
+    have h1 : e g * e ⟨x, hxJ⟩ = e ⟨x, hxJ⟩ * e g := by
+      rw [← map_mul, ← map_mul, hgx]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr h1.symm
   have hsq := CFSG.Walter.psl2_sq_eq_one_of_mem_centralizer_of_charTwo hte hxe
   have hxord : orderOf (e ⟨x, hxJ⟩) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx'3
   have hdvd : orderOf (e ⟨x, hxJ⟩) ∣ 2 := orderOf_dvd_of_pow_eq_one hsq

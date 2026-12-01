@@ -20,7 +20,7 @@ theorem blkN_enc (x : U6Mon) : decide (x.blk = 0) = blkN (enc x) := by
   have h1 : x.d1.val = dig (enc x) 1 := d_val x 1
   have h2 : x.d2.val = dig (enc x) 2 := d_val x 2
   rw [U6Mon.blk, blk_key, h0, h1, h2]
-  all_goals rfl
+  rfl
 
 private theorem tor_key : ∀ a b : ZMod 3,
     decide (a = 0 ∧ b = 0) = (Nat.beq a.val 0 && Nat.beq b.val 0) := by
@@ -47,7 +47,7 @@ theorem trN_enc (x : U6Mon) : x.trB = trN (enc x) := by
   rw [U6Mon.trB, U6Mon.trSum, dec_key, Fin.sum_univ_six, enc2_add, enc2_add, enc2_add, enc2_add,
     enc2_add, ht, term_key, term_key, term_key, term_key, term_key, term_key, d_val, d_val, d_val,
     d_val, d_val, d_val, ← dig_enc_6, ← dig_enc_7]
-  all_goals rfl
+  rfl
 
 theorem recMask_sound : ∀ (l : List (Nat × List Nat × Nat × Nat)) (i : Nat),
     bt (recMask l) i = true → ∃ r ∈ l, r.1 = i

@@ -188,10 +188,11 @@ private theorem tpbc_map_centralizer_singleton {G H : Type*} [Group G] [Group H]
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map e.toMonoidHom
   · intro hh
     refine ⟨e.symm h, e.injective ?_, e.apply_symm_apply h⟩
-    simpa [map_mul] using hh
+    rw [map_mul, map_mul, e.apply_symm_apply]
+    exact hh.eq
 
 private theorem tpbc_isComponentOf_map_mulEquiv {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) {J C : Subgroup G} (h : CFSG.Assembly.IsComponentOf J C) :

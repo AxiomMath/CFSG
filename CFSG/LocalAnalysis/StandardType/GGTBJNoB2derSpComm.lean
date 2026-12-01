@@ -53,7 +53,7 @@ private lemma l48sC_spRep_mul_inv_apply {K : Type} [Field K] [Finite K] [CharP K
         (Module.End K (Fin r ⊕ Fin r → K))ˣ) = 1 := by
       simpa only [map_inv] using mul_inv_cancel (SmallRule.spRep a)
     simp
-  rw [← Module.End.mul_apply, h]
+  rw [← mul_apply_eq_comp, h]
   simp
 
 private lemma l48sC_spRep_inv_mul_apply {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -67,7 +67,7 @@ private lemma l48sC_spRep_inv_mul_apply {K : Type} [Field K] [Finite K] [CharP K
         (Module.End K (Fin r ⊕ Fin r → K))ˣ) = 1 := by
       simpa only [map_inv] using inv_mul_cancel (SmallRule.spRep a)
     simp
-  rw [← Module.End.mul_apply, h]
+  rw [← mul_apply_eq_comp, h]
   simp
 
 private lemma l48sC_conj {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -87,7 +87,7 @@ private lemma l48sC_conj {K : Type} [Field K] [Finite K] [CharP K 2]
     have h2 := SmallRule.spRep_isometry (K := K) (m := r) a⁻¹ x
         ((SmallRule.spRep a : Module.End K (Fin r ⊕ Fin r → K)) v)
     rwa [h1] at h2
-  rw [map_mul, map_mul, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [map_mul, map_mul, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [l48sC_transv_spRep, map_add, map_smul, l48sC_spRep_mul_inv_apply, hB_eq]
 
 private lemma l48sC_transv_mem {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -201,7 +201,7 @@ theorem ggB2der_centralizer_fixperp {K : Type} [Field K] [Finite K] [CharP K 2]
     have hx : x ∈ W ⊔ (SmallRule.spBilin K r).orthogonal W := by
       rw [hcompl.codisjoint.eq_top]; exact Submodule.mem_top
     obtain ⟨w, hw, p, hp, hwp⟩ := Submodule.mem_sup.mp hx
-    simp only [map_mul, Units.val_mul, Module.End.mul_apply]
+    simp only [map_mul, Units.val_mul, mul_apply_eq_comp]
     rw [← hwp]
     simp only [map_add]
     have hsw : (SmallRule.spRep s : Module.End K (Fin r ⊕ Fin r → K)) w ∈ W :=

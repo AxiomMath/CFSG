@@ -75,7 +75,7 @@ theorem coord_uE_one (x : Fin 4 → k) :
   fin_cases i
   all_goals simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
     QuadraticAlgebra.algebraMap_re, QuadraticAlgebra.algebraMap_im]
-  all_goals ring
+  ring
 
 theorem coord_uE_omega (x : Fin 4 → k) :
     (hermitianCoordinates (δ : k) h2).symm
@@ -89,7 +89,7 @@ theorem coord_uE_omega (x : Fin 4 → k) :
   fin_cases i
   all_goals simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
     QuadraticAlgebra.algebraMap_re, QuadraticAlgebra.algebraMap_im]
-  all_goals ring
+  ring
 
 theorem coord_lE_one (x : Fin 4 → k) :
     (hermitianCoordinates (δ : k) h2).symm

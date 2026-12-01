@@ -328,8 +328,8 @@ private lemma final_nonComm_contradiction
   have hbinvL : ∀ w : Fin N → K, ((MbinvG : Module.End K (Fin N → K)))
       ((MblinG : Module.End K (Fin N → K)) w) = w := by
     intro w
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   obtain ⟨x', hx'mem, hx'proj⟩ := hproj (x : Matrix.SpecialLinearGroup (Fin N) K) x.2
   have hscal : (slConjugation N K Mb
       (x : Matrix.SpecialLinearGroup (Fin N) K))⁻¹ * x' ∈ LinearFlag.scalars N K :=
@@ -369,7 +369,7 @@ private lemma final_nonComm_contradiction
     rw [map_mul, hscalarGL] at h
     have h2 := congrArg (fun u : LinearMap.GeneralLinearGroup K (Fin N → K) =>
       (u : Module.End K (Fin N → K)) v) h
-    rw [Units.val_mul, Module.End.mul_apply, glA_scalar_smul] at h2
+    rw [Units.val_mul, mul_apply_eq_comp, glA_scalar_smul] at h2
     have hxv : (slGL N K x' : Module.End K (Fin N → K)) v = v :=
       hfix x' hx'mem hgmem hgf v hv
     have h2' : v = (slGL N K (slConjugation N K Mb
@@ -392,7 +392,7 @@ private lemma final_nonComm_contradiction
       Module.End K (Fin N → K)) w) = ((c⁻¹ : Kˣ) : K) • Mblin w := by
     have h := hact_g (Mblin w) hMv
     rw [hslconj] at h
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       hbinvL] at h
     exact h
   exact hMinj (h1.trans (map_smul Mblin ((c⁻¹ : Kˣ) : K) w).symm)

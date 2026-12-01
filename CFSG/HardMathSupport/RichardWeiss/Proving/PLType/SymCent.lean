@@ -84,7 +84,7 @@ theorem centHom_mem (hab : a ≠ b) (π : Perm (Fin (m - 2))) :
     split_ifs
     · rw [mul_one]
       exact extComp_commute hab π
-    · rw [mul_assoc, swap_mul_self, mul_one, extComp_commute hab π, ← mul_assoc, swap_mul_self,
+    · rw [commute_iff_eq, mul_assoc, swap_mul_self, mul_one, extComp_commute hab π, ← mul_assoc, swap_mul_self,
         one_mul]
   · rw [mem_alternatingGroup, centHom_apply, map_mul, extComp, extendDomainHom_apply,
       sign_extendDomain]
@@ -210,22 +210,22 @@ theorem five_le_of_perfect (ρ : Perm (Fin m) →* LinearMap.GeneralLinearGroup 
   have hsolv : Group.IsSolvable (Perm (Fin m)) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
   obtain ⟨n, hn⟩ := hsolv.solvable
-  have key : ∀ k : ℕ, ⁅H, H⁆ ≤ (derivedSeries (Perm (Fin m)) (k + 1)).map (symEmb ρ β) := by
+  have key : ∀ k : ℕ, ⁅H, H⁆ ≤ (Subgroup.derivedSeries (Perm (Fin m)) (k + 1)).map (symEmb ρ β) := by
     intro k
     induction k with
     | zero =>
-      rw [comm_eq_map ρ β hH, derivedSeries_succ, derivedSeries_zero]
+      rw [comm_eq_map ρ β hH, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     | succ k ih =>
       calc ⁅H, H⁆ = ⁅⁅H, H⁆, ⁅H, H⁆⁆ := hperf.symm
-        _ ≤ ⁅(derivedSeries (Perm (Fin m)) (k + 1)).map (symEmb ρ β),
-            (derivedSeries (Perm (Fin m)) (k + 1)).map (symEmb ρ β)⁆ :=
+        _ ≤ ⁅(Subgroup.derivedSeries (Perm (Fin m)) (k + 1)).map (symEmb ρ β),
+            (Subgroup.derivedSeries (Perm (Fin m)) (k + 1)).map (symEmb ρ β)⁆ :=
           Subgroup.commutator_mono ih ih
-        _ = (derivedSeries (Perm (Fin m)) (k + 1 + 1)).map (symEmb ρ β) := by
-          rw [← Subgroup.map_commutator, ← derivedSeries_succ]
+        _ = (Subgroup.derivedSeries (Perm (Fin m)) (k + 1 + 1)).map (symEmb ρ β) := by
+          rw [← Subgroup.map_commutator, ← Subgroup.derivedSeries_succ]
   apply hne
   rw [eq_bot_iff]
   refine (key n).trans ?_
-  rw [derivedSeries_succ, hn, Subgroup.commutator_bot_left]
+  rw [Subgroup.derivedSeries_succ, hn, Subgroup.commutator_bot_left]
   simp
 
 theorem symCent_of_data (D : SymHeartData m V) (β : W ≃ₗ[ZMod 2] V)
@@ -273,7 +273,7 @@ theorem symCent_of_data (D : SymHeartData m V) (β : W ≃ₗ[ZMod 2] V)
       exact hc
     · rintro ⟨y, ⟨hc, hy⟩, rfl⟩
       refine ⟨⟨y, hy, rfl⟩, ?_⟩
-      rw [← map_mul, ← map_mul]
+      rw [commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg Ψ hc
   exact ⟨(MulEquiv.subgroupCongr hX).trans
     (((Subgroup.equivMapOfInjective _ Ψ hinj).symm).trans (altCentSwapEquiv hab).symm)⟩

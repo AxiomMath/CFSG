@@ -53,7 +53,7 @@ theorem mem_T0_of_rhoL_mem_inner {D : Data G} {X : Subgroup G} (hX : X ∈ calC 
   have hyz : y * z = x := TauCeti.pPart_mul_pFreePart 2 x
   have hypow : ∃ k, orderOf y = 2 ^ k :=
     ⟨(orderOf x).factorization 2,
-      TauCeti.orderOf_pPart Nat.prime_two (orderOf_pos x).ne'⟩
+      TauCeti.orderOf_pPart 2 x⟩
   have hzodd : ¬ 2 ∣ orderOf z :=
     TauCeti.not_dvd_orderOf_pFreePart Nat.prime_two (orderOf_pos x).ne'
   have hzzpow : z ∈ Subgroup.zpowers x := TauCeti.pFreePart_mem_zpowers 2 x

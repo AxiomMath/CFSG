@@ -56,7 +56,7 @@ private theorem exists_smul_one_of_commute_two {K : Type} [Field K]
     (A : Matrix.SpecialLinearGroup (Fin 2) K) :
     Matrix.SpecialLinearGroup.map (RingHom.id K) A = A := by
   apply Subtype.ext
-  simp [Matrix.SpecialLinearGroup.map_apply_coe]
+  simp
 
 private theorem slMap_comp {K L M : Type} [CommRing K] [CommRing L] [CommRing M]
     (f : K →+* L) (g : L →+* M) (A : Matrix.SpecialLinearGroup (Fin 2) K) :
@@ -64,8 +64,8 @@ private theorem slMap_comp {K L M : Type} [CommRing K] [CommRing L] [CommRing M]
       Matrix.SpecialLinearGroup.map (g.comp f) A := by
   apply Subtype.ext
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply, RingHom.comp_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
+    RingHom.comp_apply]
 
 private noncomputable def slMapEquiv {K L : Type} [CommRing K] [CommRing L] (e : K ≃+* L) :
     Matrix.SpecialLinearGroup (Fin 2) K ≃* Matrix.SpecialLinearGroup (Fin 2) L where
@@ -186,12 +186,12 @@ private theorem frobenius_not_inner {X : Type} [Group X]
     ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
   have hfix₁ : Matrix.SpecialLinearGroup.map (frobenius K 2) M₁ = M₁ := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [M₁]
   have hfix₂ : Matrix.SpecialLinearGroup.map (frobenius K 2) M₂ = M₂ := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [M₂]
   have hc₁ : φ' x * M₁ = M₁ * φ' x := by
@@ -248,8 +248,7 @@ private theorem frobenius_not_inner {X : Type} [Group X]
       (M₃ : Matrix (Fin 2) (Fin 2) K) 0 1 := by
     have h4 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) K =>
       (A : Matrix (Fin 2) (Fin 2) K) 0 1) (hconst M₃)
-    rwa [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at h4
+    rwa [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at h4
   have hωsq : ω ^ 2 = ω := by
     rw [frobenius_def] at h3
     simpa [M₃] using h3
@@ -283,8 +282,7 @@ private theorem core {X : Type} [Group X]
       intro A
       apply Subtype.ext
       ext i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-        Matrix.map_apply, FrR]
+      simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, FrR]
     rw [funext hpoint]
     exact (slMapEquiv FrR).bijective
   let eφ' : X ≃* Matrix.SpecialLinearGroup (Fin 2) K := MulEquiv.ofBijective φ' hφ'

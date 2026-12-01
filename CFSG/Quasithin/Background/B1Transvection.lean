@@ -726,19 +726,20 @@ theorem exists_normal_elem_abelian_odd {G : Type*} [Group G] [Finite G]
   classical
   obtain ⟨D, hDn, hDc, hD1⟩ : ∃ D : Subgroup G, D.Normal ∧
       (∀ a ∈ D, ∀ b ∈ D, a * b = b * a) ∧ D ≠ ⊥ := by
-    let p : ℕ → Prop := fun n => derivedSeries G n = ⊥
+    let p : ℕ → Prop := fun n => Subgroup.derivedSeries G n = ⊥
     have h : ∃ n, p n := hG.solvable
     let i := Nat.find h
     have hi : i ≠ 0 := by
       have : ¬ p 0 := by
-        simp [p, derivedSeries_zero]
+        simp [p, Subgroup.derivedSeries_zero]
       exact (Nat.find_eq_zero h).not.mpr this
-    refine ⟨derivedSeries G (i - 1), derivedSeries_normal _ _, ?_, Nat.find_min h (Nat.sub_one_lt hi)⟩
+    refine ⟨Subgroup.derivedSeries G (i - 1), Subgroup.derivedSeries_normal _ _, ?_,
+      Nat.find_min h (Nat.sub_one_lt hi)⟩
     intro a ha b hb
-    have hcomm : ⁅derivedSeries G (i - 1), derivedSeries G (i - 1)⁆ = ⊥ := by
-      rw [← derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
+    have hcomm : ⁅Subgroup.derivedSeries G (i - 1), Subgroup.derivedSeries G (i - 1)⁆ = ⊥ := by
+      rw [← Subgroup.derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
       exact Nat.find_spec h
-    have hc : ⁅a, b⁆ ∈ ⁅derivedSeries G (i - 1), derivedSeries G (i - 1)⁆ :=
+    have hc : ⁅a, b⁆ ∈ ⁅Subgroup.derivedSeries G (i - 1), Subgroup.derivedSeries G (i - 1)⁆ :=
       Subgroup.commutator_mem_commutator ha hb
     rw [hcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
     exact hc

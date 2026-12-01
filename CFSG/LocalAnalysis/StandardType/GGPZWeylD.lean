@@ -18,7 +18,7 @@ private theorem pnd_coxeterMatrixD_eq (r : ℕ) :
     ggCoxeterMatrixD r = coxeterMatrix (isFiniteType_cartanD r) := by
   ext i j
   rw [ggCoxeterMatrixD_apply, ← cartanD_eq r]
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   by_cases hij : i = j
   · subst hij
     rw [ite_eq_left rfl]

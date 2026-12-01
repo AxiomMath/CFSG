@@ -35,8 +35,8 @@ theorem coprime_commuting_cyclic_join_data
     IsCyclic (S ⊔ T : Subgroup G) ∧
       Nat.card (S ⊔ T : Subgroup G) = Nat.card S * Nat.card T ∧
         ∃ g : G, Subgroup.zpowers g = S ⊔ T ∧ orderOf g = Nat.card S * Nat.card T := by
-  obtain ⟨s, hs⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top S).mp inferInstance
-  obtain ⟨t, ht⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top T).mp inferInstance
+  obtain ⟨s, hs⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq S).mp inferInstance
+  obtain ⟨t, ht⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq T).mp inferInstance
   have hsS : s ∈ S := hs ▸ Subgroup.mem_zpowers s
   have htT : t ∈ T := ht ▸ Subgroup.mem_zpowers t
   have hst : Commute s t := hTS htT s hsS
@@ -51,7 +51,7 @@ theorem coprime_commuting_cyclic_join_data
     apply Subgroup.eq_of_le_of_card_ge
     · simpa only [hs, ht] using Subgroup.zpowers_mul_le_sup s t
     · rw [Nat.card_zpowers, horder, hcard]
-  exact ⟨(Subgroup.isCyclic_iff_exists_zpowers_eq_top (S ⊔ T)).mpr ⟨s * t, hgen⟩,
+  exact ⟨(Subgroup.isCyclic_iff_exists_zpowers_eq (S ⊔ T)).mpr ⟨s * t, hgen⟩,
     hcard, s * t, hgen, horder⟩
 
 theorem ambient_odd_actor_quotient_free_of_kernel_dichotomy

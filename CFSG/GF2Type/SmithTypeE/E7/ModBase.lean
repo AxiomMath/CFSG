@@ -302,7 +302,7 @@ theorem relC_of_mf7Commute
   intro m
   have h' := allLoop_spec h m.isLt
   simp only [beq_iff_eq, mf7Ap_eq] at h'
-  simp only [LinearEquiv.mul_apply, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
+  simp only [mul_apply_eq_comp, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
     tvEquiv_decode hl]
   exact congrArg decode32 h'
 
@@ -315,7 +315,7 @@ theorem relB_of_mf7Braid
   intro m
   have h' := allLoop_spec h m.isLt
   simp only [beq_iff_eq, mf7Ap_eq] at h'
-  simp only [LinearEquiv.mul_apply, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
+  simp only [mul_apply_eq_comp, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
     tvEquiv_decode hl]
   exact congrArg decode32 h'
 
@@ -328,7 +328,7 @@ theorem relD_of_mf7Dih
   intro m
   have h' := allLoop_spec h m.isLt
   simp only [beq_iff_eq, mf7Ap_eq] at h'
-  simp only [LinearEquiv.mul_apply, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
+  simp only [mul_apply_eq_comp, tvEquiv_single hk, tvEquiv_single hl, tvEquiv_decode hk,
     tvEquiv_decode hl]
   exact congrArg decode32 h'
 

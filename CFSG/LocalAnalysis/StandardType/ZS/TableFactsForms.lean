@@ -87,7 +87,7 @@ theorem isIsom_basisDiagForm_of_mem_basisClosure {n : ℕ} (f : Module.Basis (Fi
   · intro v
     rfl
   · intro x y hx hy ihx ihy v
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [ihx (y v), ihy v]
   · intro x hx ih v
     have h := ih (x⁻¹ v)

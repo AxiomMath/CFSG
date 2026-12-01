@@ -58,7 +58,7 @@ theorem pinnedX_rootVec_of_not_add_root {δ μ : Fin Tag.E6.rank → ℤ} (hδ :
         xOp Tag.E6 K j (((pinnedData Tag.E6 δ).2.2 • c : K)) *
         ((pinnedWeyl Tag.E6 K δ)⁻¹ : (Module.End K (RootModule Tag.E6 K))ˣ) :=
     rfl
-  rw [hpin, Module.End.mul_apply, Module.End.mul_apply, hWinv, map_smul, hx, map_smul, hW₁,
+  rw [hpin, mul_apply_eq_comp, mul_apply_eq_comp, hWinv, map_smul, hx, map_smul, hW₁,
     smul_smul, hs₁sq, one_smul]
 
 theorem e6LineFactor_fix_rootVec {i j : Fin 3} (hij : i ≠ j) {μ : Fin Tag.E6.rank → ℤ}
@@ -68,15 +68,15 @@ theorem e6LineFactor_fix_rootVec {i j : Fin 3} (hij : i ≠ j) {μ : Fin Tag.E6.
     { carrier := {g | (g : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K μ) =
         rootVec Tag.E6 K μ}
       one_mem' := by
-        simp only [Set.mem_ofPred_eq, Units.val_one, Module.End.one_apply]
+        simp only [Set.mem_ofPred_eq, Units.val_one, one_apply_eq_self]
       mul_mem' := fun {a b} ha hb => by
-        simp only [Set.mem_ofPred_eq, Units.val_mul, Module.End.mul_apply] at ha hb ⊢
+        simp only [Set.mem_ofPred_eq, Units.val_mul, mul_apply_eq_comp] at ha hb ⊢
         rw [hb, ha]
       inv_mem' := fun {a} ha => by
         simp only [Set.mem_ofPred_eq] at ha ⊢
         conv_lhs => rw [← ha]
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self] }
   have hle : e6LineFactor K j ≤ F := by
     refine iSup₂_le fun β hβ => (Subgroup.closure_le F).2 ?_
     rintro _ ⟨c, rfl⟩
@@ -97,7 +97,7 @@ private theorem hVec_fix_of_commute (i : Fin Tag.E6.rank) {u : ModGL Tag.E6 K}
     (u : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K i) = hVec Tag.E6 K i := by
   have h := congrArg (fun g : ModGL Tag.E6 K =>
     (g : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (-Pi.single i 1))) hc
-  simp only [Units.val_mul, Module.End.mul_apply, coe_xUnit, hn,
+  simp only [Units.val_mul, mul_apply_eq_comp, coe_xUnit, hn,
     CFSG.Blueprint.Chevalley.xOp_apply_rootVec_neg_single, map_add, hp, one_smul,
     one_pow] at h
   exact add_left_cancel (add_right_cancel h)
@@ -131,7 +131,7 @@ theorem fix_of_commute_e6LineFactor_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω
     simp only [mul_assoc]
   have hrfix : ∀ μ ∈ e6LineRoots 0, (r : Module.End K (RootModule Tag.E6 K))
       (rootVec Tag.E6 K μ) = rootVec Tag.E6 K μ := fun μ hμ => by
-    rw [hr, Units.val_mul, Module.End.mul_apply,
+    rw [hr, Units.val_mul, mul_apply_eq_comp,
       e6LineFactor_fix_rootVec (by decide) hμ (hmemF 2 _),
       e6LineFactor_fix_rootVec (by decide) hμ (hmemF 1 _)]
   have hrc : ∀ g ∈ e6LineFactor K 0, r * g = g * r := fun g hg => by
@@ -188,7 +188,7 @@ theorem fix_of_commute_e6LineFactor_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω
   have hufix : ∀ μ ∈ e6LineRoots 0,
       ((rootDiagUnit Tag.E6 c * π x : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
         (rootVec Tag.E6 K μ) = rootVec Tag.E6 K μ := fun μ hμ => by
-    rw [hdec, Units.val_mul, Module.End.mul_apply, hrfix μ hμ, hg₀fix μ hμ]
+    rw [hdec, Units.val_mul, mul_apply_eq_comp, hrfix μ hμ, hg₀fix μ hμ]
   refine ⟨hufix, ?_, ?_⟩
   · exact hVec_fix_of_commute 0 (hcomm _ (xUnit_mem_e6LineFactor_zero (by decide)))
       (hufix _ (by decide)) (hufix _ (by decide))
@@ -287,8 +287,8 @@ theorem false_of_commute_e6LineFactor_zero {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : 
           Module.End K (RootModule Tag.E6 K)) - 1) ⊓
         LinearMap.ker ((u : Module.End K (RootModule Tag.E6 K)) - 1) := fun y hy₁ hy₂ =>
     Submodule.mem_inf.2
-      ⟨by rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hy₁, sub_self],
-        by rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hy₂, sub_self]⟩
+      ⟨by rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hy₁, sub_self],
+        by rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hy₂, sub_self]⟩
   have h8 := eight_le_finrank _ (hmemW _ hFV₀.2.1 hFV.2.1) (hmemW _ hFV₀.2.2 hFV.2.2)
     fun μ hμ => hmemW _ (hFV₀.1 μ hμ) (hFV.1 μ hμ)
   omega

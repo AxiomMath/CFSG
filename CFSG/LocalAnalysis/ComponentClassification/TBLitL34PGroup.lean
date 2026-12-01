@@ -76,11 +76,12 @@ theorem eq_bot_of_perfect_of_le {G : Type*} [Group G] {P C : Subgroup G} (hPC : 
       (Subgroup.inclusion_injective hPC)
   have hp : Group.IsPerfect P := (Subgroup.isPerfect_iff (H := P)).2 hperf
   obtain ⟨n, hn⟩ := (Group.isSolvable_def P).1 hsol
-  have htop : ∀ m, derivedSeries P m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries P m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
-    | succ m ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hp.commutator_eq_top]
+    | succ m ih =>
+        rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hp.commutator_eq_top]
   rw [htop n] at hn
   rw [eq_bot_iff]
   intro x hx

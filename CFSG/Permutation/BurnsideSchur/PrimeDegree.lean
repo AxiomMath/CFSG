@@ -86,7 +86,7 @@ private theorem coeff_shiftSub_natDegree_sub {r : ℕ} (hr : ∀ j, 1 ≤ j → 
       Q.leadingCoeff * (∑ u ∈ U, u ^ r) * Q.natDegree.choose r := by
   have hterm (m : ℕ) : (shiftSub U (C (Q.coeff m) * X ^ m)).coeff (Q.natDegree - r) =
       Q.coeff m * (shiftSub U (X ^ m)).coeff (Q.natDegree - r) := by
-    rw [← smul_eq_C_mul, map_smul, coeff_smul, smul_eq_mul]
+    rw [← smul_eq_C_mul, map_smul, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
   rw [congrArg (shiftSub U) Q.as_sum_range_C_mul_X_pow, map_sum, finsetSum_coeff,
     Finset.sum_eq_single_of_mem Q.natDegree (by simp)]
   · rw [hterm, coeff_shiftSub_X_pow, ite_eq_left (by omega), Nat.sub_sub_self hrQ,

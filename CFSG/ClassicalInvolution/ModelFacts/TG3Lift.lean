@@ -52,21 +52,22 @@ theorem range_le_sup_of_lifts (ψ : G →* X) (hker : θ.ker ≤ Subgroup.center
     intro c hc
     have hcc : ∀ y : G, y * c = c * y := fun y => Subgroup.mem_center_iff.mp (hker hc) y
     refine Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨?_, MonoidHom.mem_range.mpr ⟨c, rfl⟩⟩)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcc]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (hcc w₂).symm ψ
   have hS₂ : S₂ ≤ (T.comap ψ).map θ := by
     intro e he
     obtain ⟨h, hh, rfl⟩ := h₂ he
     refine ⟨h, ?_, rfl⟩
     refine Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨?_, MonoidHom.mem_range.mpr ⟨h, rfl⟩⟩)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hh]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp hh) ψ
   have hS₃ : S₃ ≤ (T.comap ψ).map θ := by
     intro e he
     obtain ⟨h, hh, rfl⟩ := h₃ he
     refine ⟨h, ?_, rfl⟩
     refine Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨?_, MonoidHom.mem_range.mpr ⟨h, rfl⟩⟩)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hh]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.map (Subgroup.mem_centralizer_singleton_iff.mp hh) ψ
   rintro _ ⟨g, rfl⟩
   have hθg : θ g ∈ (T.comap ψ).map θ := sup_le hS₂ hS₃ (hcov ⟨g, rfl⟩)
   obtain ⟨m, hm, hmg⟩ := hθg

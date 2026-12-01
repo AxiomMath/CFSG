@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.Recog.G23.P7.LeafWrappers
 public import CFSG.GH74.QTGen4.Recog.G23.P7.TriData
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Assembly
+public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.VertexLetters
+public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.TriClassify
 
 public section
 
@@ -281,8 +283,14 @@ end TriLettersAux
 
 open TriLettersAux
 
-theorem leafTriLetters [G23Leaf LeafVertexLetters] [G23Leaf LeafTriClassify]
-    : LeafTriLetters := by
+/-- The two leaf statements this file relies on, as global instances: `leafVertexLetters` and
+`leafTriClassify` are proved in `...Leaf.VertexLetters` and `...Leaf.TriClassify` respectively, so the
+corresponding `G23Leaf` assumptions can be discharged globally instead of being taken as hypotheses. -/
+instance TriLetters_g23LeafVertexLetters : G23Leaf LeafVertexLetters := ⟨leafVertexLetters⟩
+
+instance TriLetters_g23LeafTriClassify : G23Leaf LeafTriClassify := ⟨leafTriClassify⟩
+
+theorem leafTriLetters : LeafTriLetters := by
   intro G _ _ T H H₁ H₂ M e M₁ M₂ Pb Np Nm W h hF hO hL h5
   have hone : G23One H H₁ H₂ := h.ctx.one
   have hlet : HLetters H H₁ H₂ e := h.lets
@@ -420,8 +428,8 @@ theorem leafTriLetters [G23Leaf LeafVertexLetters] [G23Leaf LeafTriClassify]
       w₁_ne := hw₂ne
       w₂_mem := hw₁W
       w₂_not := hw₁notM₂ }
-  obtain ⟨k₁, hA₁, -, hC₁⟩ := exists_vertexLetters hvh₁
-  obtain ⟨k₂, -, hB₂, -⟩ := exists_vertexLetters hvh₂
+  obtain ⟨k₁, hA₁, -, hC₁⟩ := exists_vertexLetters TriLetters_g23LeafVertexLetters hvh₁
+  obtain ⟨k₂, -, hB₂, -⟩ := exists_vertexLetters TriLetters_g23LeafVertexLetters hvh₂
   set f : Fin 6 → G := ![e 0, e 1, e 2, e 3, w₁, w₂] with hf
   have hc1 : f ∘ v1Map = ![e 0, e 2, e 3, w₁, w₂] := by
     funext i; fin_cases i <;> rfl
@@ -431,7 +439,7 @@ theorem leafTriLetters [G23Leaf LeafVertexLetters] [G23Leaf LeafTriClassify]
     satWords_vertexPart (by rw [hc1]; exact hA₁) (by rw [hc2]; exact hB₂)
   have hK : SatWords relK f :=
     satWords_relK_vec (e 0) (e 1) (e 2) (e 3) w₁ w₂ r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10
-  rcases modelPair_or_collapse k₁ k₂ with hm | hcol
+  rcases modelPair_or_collapse TriLetters_g23LeafTriClassify k₁ k₂ with hm | hcol
   · have hsat0 := satWords_vertexPart_zero_of_model hm hvp
     simp only [modelPairs, List.mem_cons, Prod.mk.injEq,
       List.not_mem_nil, or_false] at hm

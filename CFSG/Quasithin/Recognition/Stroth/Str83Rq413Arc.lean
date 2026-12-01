@@ -25,7 +25,7 @@ theorem IsFixRadius.Lv_le_centralizer_and_Zv_le
     t.Lv ε ≤ centralizer (t.Zv ε : Set G) ∧ t.Zv ε ≤ t.Zv (ε + 1) := by
   have heven : Even ((ε + 1 + b₁) - ε) := by
     rw [show (ε + 1 + b₁ : ℤ) - ε = (b₁ : ℤ) + 1 by ring]
-    rw [Int.even_add_one, Int.even_coe_nat]
+    rw [Int.even_add_one, Int.even_natCast]
     exact Nat.not_even_iff_odd.mpr hb₁
   have hL : t.Lv ε ≤ centralizer (t.Zv ε : Set G) :=
     t.Lv_le_centralizer_of_even_sub hfr (u := ε + 1 + b₁) (v := ε) heven

@@ -183,8 +183,9 @@ theorem a2l_preimage_a5 [Finite H] {π : H →* alternatingGroup (Fin n)} (hπ :
     rw [hmap, Subgroup.comap_top, sup_eq_left.mpr hkerM] at h
     exact h.symm
   obtain ⟨e⟩ := hquot
-  refine ⟨N, hkerN, ⟨Group.isPerfect_def.2 hperf, e.isSimpleGroup, ?_⟩, hrank, hpg, ⟨e⟩⟩
-  refine ⟨e.symm a2lDouble, e.symm a2lThree, fun h => a2lDouble_noncomm ?_⟩
-  simpa using congrArg e h
+  refine ⟨N, hkerN, ⟨Group.isPerfect_def.2 hperf, ?_, ?_⟩, hrank, hpg, ⟨e⟩⟩
+  · exact e.isSimpleGroup_congr.2 (alternatingGroup.isSimpleGroup (by simp))
+  · exact ⟨e.symm a2lDouble, e.symm a2lThree, fun h =>
+      a2lDouble_noncomm (by simpa using congrArg e h)⟩
 
 end CFSG.OddStandard.SmallF3.HypA2Leaves

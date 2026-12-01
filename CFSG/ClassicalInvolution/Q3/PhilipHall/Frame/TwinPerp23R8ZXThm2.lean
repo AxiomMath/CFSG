@@ -565,12 +565,13 @@ theorem eq_one_of_central_commutator {p : ℕ} [hp : Fact p.Prime] (P : Sylow p 
     intro k g₀ _
     rw [mul_assoc, ← Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ hz k) g₀, ← mul_assoc,
       inv_mul_cancel, one_mul]
-  let ϕ : (P : Subgroup G) →* Abelianization (P : Subgroup G) := Abelianization.of
+  let ϕ : (P : Subgroup G) →* Group.Abelianization (P : Subgroup G) :=
+    Group.Abelianization.of
   have h1 : ϕ.transfer z = 1 :=
-    MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker ϕ.transfer hzc)
+    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker ϕ.transfer hzc)
   rw [MonoidHom.transfer_eq_pow ϕ z hkey] at h1
   have h2 := MonoidHom.mem_ker.mpr h1
-  rw [Abelianization.ker_of] at h2
+  rw [Group.Abelianization.ker_of] at h2
   have hcomm : commutator (P : Subgroup G) = ⊥ := by
     rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a _ b _
@@ -588,10 +589,12 @@ theorem eq_one_of_central_commutator {p : ℕ} [hp : Fact p.Prime] (P : Sylow p 
 theorem oddCore_le_commutator {P : Set (Subgroup G)} (hP2 : ∀ L ∈ P, IsPGroup 2 L)
     (hgen : pSpan P = ⊤) : classicalInvolutionOddCore G ≤ commutator G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hab : ∀ x : Abelianization G, x ∈ CommGroup.primaryComponent (Abelianization G) 2 := by
+  have hab : ∀ x : Group.Abelianization G,
+      x ∈ CommGroup.primaryComponent (Group.Abelianization G) 2 := by
     intro x
-    have htop : (pSpan P).map (Abelianization.of : G →* Abelianization G) ≤
-        CommGroup.primaryComponent (Abelianization G) 2 := by
+    have htop : (pSpan P).map (Group.Abelianization.of :
+            G →* Group.Abelianization G) ≤
+        CommGroup.primaryComponent (Group.Abelianization G) 2 := by
       rw [Subgroup.map_le_iff_le_comap]
       refine pSpan_le fun L hL l hl => ?_
       obtain ⟨k, hk⟩ := OddQuot.two_elt (hP2 L hL) hl
@@ -599,14 +602,14 @@ theorem oddCore_le_commutator {P : Set (Subgroup G)} (hP2 : ∀ L ∈ P, IsPGrou
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective (s := commutator G) x
     exact htop ⟨g, by rw [hgen]; exact Subgroup.mem_top g, rfl⟩
   intro z hz
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
-  obtain ⟨k, hk⟩ := CommGroup.mem_primaryComponent.mp (hab (Abelianization.of z))
-  have hodd : Odd (orderOf (Abelianization.of z)) := by
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
+  obtain ⟨k, hk⟩ := CommGroup.mem_primaryComponent.mp (hab (Group.Abelianization.of z))
+  have hodd : Odd (orderOf (Group.Abelianization.of z)) := by
     refine Odd.of_dvd_nat ?_ (orderOf_map_dvd _ z)
     have := orderOf_dvd_natCard (⟨z, hz⟩ : classicalInvolutionOddCore G)
     rw [Subgroup.orderOf_mk] at this
     exact (CFSG.ComponentClassification.OddCore.odd_card G).of_dvd_nat this
-  have hco : Nat.Coprime (2 ^ k) (orderOf (Abelianization.of z)) :=
+  have hco : Nat.Coprime (2 ^ k) (orderOf (Group.Abelianization.of z)) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hco
     (orderOf_dvd_of_pow_eq_one hk) dvd_rfl)
@@ -1667,7 +1670,8 @@ theorem exists_b (hc : P23Cfg n Y R S t K' W u e g)
       (Subgroup.centralizer ({φ t₀} : Set ↥Solomon73.Yamaki.Hhat)).comap φ := by
     ext x
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hφi.eq_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, ← map_mul,
+      ← map_mul, hφi.eq_iff]
     constructor
     · intro h
       exact Subtype.ext h

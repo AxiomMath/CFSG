@@ -38,9 +38,9 @@ theorem lift_mid_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
       (by rw [fw_of_ge (by omega)]; exact Submodule.mem_top)
     rwa [fw_two] at h3
   have hinv : ∀ (g : H) (v : V), ρ g⁻¹ (ρ g v) = v := fun g v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinv' : ∀ (g : H) (v : V), ρ g (ρ g⁻¹ v) = v := fun g v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hrinv : ∀ (r : Equiv.Perm V) (v : V), r (r⁻¹ v) = v := fun r v => r.apply_symm_apply v
   obtain ⟨N, memN⟩ : ∃ N : Subgroup H, ∀ u, u ∈ N ↔
       (u ∈ Urad Φ ρ W' ∧ ∀ w ∈ X m, ρ u w - w ∈ W') :=
@@ -52,7 +52,7 @@ theorem lift_mid_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
          rintro u₁ u₂ ⟨hu₁, hu₁'⟩ ⟨hu₂, hu₂'⟩
          refine ⟨mul_mem hu₁ hu₂, fun w hw => ?_⟩
          have e : ρ (u₁ * u₂) w - w = (ρ u₁ w - w) + ρ u₁ (ρ u₂ w - w) := by
-           rw [map_mul, Module.End.mul_apply, map_sub]
+           rw [map_mul, mul_apply_eq_comp, map_sub]
            abel
          rw [e, fixW hu₁ _ (hu₂' w hw)]
          exact add_mem (hu₁' w hw) (hu₂' w hw)
@@ -86,8 +86,8 @@ theorem lift_mid_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
       exact add_mem hn1 hn2
     have key2 : ρ ((g : H) * (n : H) * (g : H)⁻¹) w - w =
         ρ (g : H) (ρ (n : H) (ρ (g : H)⁻¹ w) - ρ (g : H)⁻¹ w) := by
-      rw [map_sub, hinv' (g : H) w, map_mul, map_mul, Module.End.mul_apply,
-        Module.End.mul_apply]
+      rw [map_sub, hinv' (g : H) w, map_mul, map_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp]
     rw [key2, fixW hgU _ he]
     exact he
   have hN2 : IsPGroup 2 N := (urad_isPGroup (Φ := Φ) (U := W') C.hinj).to_le hNG
@@ -129,7 +129,7 @@ theorem lift_mid_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
       rw [key]
       exact sub_mem hl₁ hl₀
     have e1 : ρ (u₀⁻¹ * h) w - w = ρ u₀⁻¹ (ρ h w - ρ u₀ w) := by
-      rw [map_sub, hinv u₀ w, map_mul, Module.End.mul_apply]
+      rw [map_sub, hinv u₀ w, map_mul, mul_apply_eq_comp]
     rw [e1, fixW (inv_mem hu₀) _ hdiff]
     exact hdiff
   obtain ⟨c, hcG, hcomm, hcN⟩ := exists_fixed_coset_H p hp2 ρ C.hinj Rh C.hR C.hN
@@ -137,7 +137,7 @@ theorem lift_mid_core (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
   refine ⟨c, hcG, hcomm, fun w hw => ?_⟩
   have hδ : ρ c⁻¹ (ρ u₀ w) - w ∈ W' := by
     have h1 := ((memN _).mp hcN).2 w hw
-    rwa [map_mul, Module.End.mul_apply] at h1
+    rwa [map_mul, mul_apply_eq_comp] at h1
   have hfix := fixW hcG _ hδ
   rw [map_sub, hinv' c (ρ u₀ w)] at hfix
   have hδ' : ρ u₀ w - ρ c w ∈ W' := by

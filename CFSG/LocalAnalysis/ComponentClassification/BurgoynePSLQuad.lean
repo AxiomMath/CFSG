@@ -88,7 +88,7 @@ abbrev quadPoly (l : K) : K[X] := X ^ 2 - C l
 abbrev QuadExt (l : K) := AdjoinRoot (quadPoly l)
 
 theorem quadPoly_irreducible {l : K} (hl : ¬ IsSquare l) : Irreducible (quadPoly l) :=
-  X_pow_sub_C_irreducible_of_prime Nat.prime_two fun b hb => hl ⟨b, by rw [← hb, sq]⟩
+  irreducible_X_pow_sub_C_of_prime Nat.prime_two fun b hb => hl ⟨b, by rw [← hb, sq]⟩
 
 @[expose] def compMat (l : K) : Matrix (Fin 2) (Fin 2) K := !![0, l; 1, 0]
 
@@ -252,7 +252,7 @@ theorem exists_quad_normal_form {l : K} (hl : ¬ IsSquare l) {A : GL (Fin (m * 2
     rw [hsmul, hsmul, map_smul, LinearMap.smul_apply]⟩
   have : Module.Finite (QuadExt l) V := Module.Finite.of_restrictScalars_finite K _ V
   have hmonic : (quadPoly l).Monic := monic_X_pow_sub_C l two_ne_zero
-  have hdeg : (quadPoly l).natDegree = 2 := natDegree_X_pow_sub_C
+  have hdeg : (quadPoly l).natDegree = 2 := natDegree_X_pow_sub_C (n := 2) l
   set pb := AdjoinRoot.powerBasis' hmonic with hpb
   have hdim : pb.dim = 2 := hdeg
   set pbb : Basis (Fin 2) K (QuadExt l) := pb.basis.reindex (finCongr hdim) with hpbb

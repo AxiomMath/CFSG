@@ -225,7 +225,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
             rw [LinearMap.mem_ker] at hu
             rw [mem_fixV_zpowers]
             have hu' : (ρ t' - 1) u.1 = 0 := hu
-            rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hu'
+            rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hu'
             have h2 : ρ t' u.1 = Additive.ofMul (t (Additive.toMul u.1)) := rfl
             rw [h2] at hu'
             exact Additive.ofMul.injective hu'
@@ -233,7 +233,7 @@ theorem seventeen_two_four (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V�
             have hw : t w.1 = w.1 :=
               (mem_fixV_zpowers t w.1).1 w.2
             have h1 : ρ t' (Additive.ofMul w.1) = Additive.ofMul (t w.1) := rfl
-            rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, h1, hw]
+            rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, h1, hw]
         have : Module.Finite (ZMod 2)
             ↥(LinearMap.ker ((ρ t' : Additive W →ₗ[ZMod 2] Additive W) - 1)) :=
           Module.Finite.of_finite

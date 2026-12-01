@@ -46,8 +46,8 @@ theorem mem_map_W_of_odd (hW : IsWModel σ φ) {W : Subgroup (Matrix.SpecialLine
     x ∈ W.map (iota b m hm heven Sigma hSigma) := by
   obtain ⟨v, rfl⟩ := hxB
   have hvC : v ∈ Subgroup.centralizer {yV b m hm heven} := by
-    rw [ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, modelY_eq_inl_yV,
-      ← map_mul, ← map_mul] at hxC
+    rw [ModelSignalizers.modelC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      modelY_eq_inl_yV, ← map_mul, ← map_mul] at hxC
     exact Subgroup.mem_centralizer_singleton_iff.mpr (SemidirectProduct.inl_injective hxC)
   have hvodd : Odd (orderOf v) := by
     rwa [orderOf_injective _ SemidirectProduct.inl_injective] at hodd

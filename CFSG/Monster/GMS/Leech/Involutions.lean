@@ -58,7 +58,7 @@ theorem involution_bounds
   have himg : L.image D ≤ Subgroup.centralizer ({s} : Set Co1) := by
     intro x hx
     obtain ⟨c, hcD, rfl⟩ := L.mem_image.1 hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hct : (c : G) * t = t * c :=
       Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hcD).2
     rw [hs, ← map_mul, ← map_mul]

@@ -557,7 +557,7 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
             intro y hy
             apply glEquiv.injective
             refine LinearEquiv.ext fun v => ?_
-            rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+            rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
               glEquiv_involGL hA hp hpK]
             have := invol_comm (glRep Aε) hp hA hpK {Ha, Hb}
               (glRep Aε ⟨y, hle hy⟩).toAddMonoidHom (glRep_preserves_weightFamily _) v
@@ -596,9 +596,9 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
           obtain ⟨H₂, hH₂T, H₃, hH₃T, h21, h31, h23⟩ := hthree H₁ hH₁T ht
           have hodd : Odd (Fintype.card ι) := by
             rw [hNsum, hsum3 H₁ H₂ H₃ hH₁T hH₂T hH₃T h21.symm h31.symm h23 ht]
-            have o1 := Nat.not_even_iff_odd.mp (hev H₁ hH₁T)
-            have o2 := Nat.not_even_iff_odd.mp (hev H₂ hH₂T)
-            have o3 := Nat.not_even_iff_odd.mp (hev H₃ hH₃T)
+            have o1 := (hev H₁ hH₁T)
+            have o2 := (hev H₂ hH₂T)
+            have o3 := (hev H₃ hH₃T)
             rw [Nat.odd_iff] at o1 o2 o3 ⊢
             omega
           have hH₂I : H₂ ∉ ({H₁} : Finset (Hyperplane ↥Aε p)) := fun h =>
@@ -607,7 +607,7 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
             glEquiv.symm (invol (glRep Aε) hp hA hpK {H₁}) with hzdef
           have hglz : ∀ v, glEquiv z v = (-1 : K) • invol (glRep Aε) hp hA hpK {H₁} v := by
             intro v
-            rw [hzdef, map_mul, LinearEquiv.mul_apply, glEquiv_involGL hA hp hpK,
+            rw [hzdef, map_mul, mul_apply_eq_comp, glEquiv_involGL hA hp hpK,
               glEquiv_scalar_apply, Units.val_neg,
               Units.val_one]
           have hneg : Matrix.GeneralLinearGroup.scalar ι (-1 : Kˣ) ∈ isomGL β :=
@@ -618,7 +618,7 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
             rw [hzdef, Units.val_mul, Matrix.det_mul, det_involGL hA hp hpK, Finset.sum_singleton,
               Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
               Finset.prod_const, Finset.card_univ, Units.val_neg, Units.val_one, ← pow_add]
-            exact (hodd.add_odd (Nat.not_even_iff_odd.mp (hev H₁ hH₁T))).neg_one_pow
+            exact (hodd.add_odd (hev H₁ hH₁T)).neg_one_pow
           refine caseSingle H₁ H₂ hH₁T hH₂T h21 hzH (s := -1) (by norm_num) (fun u hu => ?_)
             (fun w hw => ?_) (hU2 H₁ hH₁T) (Or.inr ⟨hF, hEfield H₁ H₂ hH₂T h21 hF
               (hgood {H₁} H₂ hH₂I hH₂T (hU2 H₁ hH₁T)).2⟩)
@@ -694,9 +694,9 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
           have e1 := hd2 H₁ hH₁T
           have e2 := hd2 H₂ hH₂T
           have e3 := hd2 H₃ hH₃T
-          have o1 := Nat.not_even_iff_odd.mp (hev H₁ hH₁T)
-          have o2 := Nat.not_even_iff_odd.mp (hev H₂ hH₂T)
-          have o3 := Nat.not_even_iff_odd.mp (hev H₃ hH₃T)
+          have o1 := (hev H₁ hH₁T)
+          have o2 := (hev H₂ hH₂T)
+          have o3 := (hev H₃ hH₃T)
           rw [Nat.odd_iff] at o1 o2 o3
           omega
     · have hBt : Nat.card B = p ^ (T.card + 2) := by rw [hBc, hLcard]; ring
@@ -734,8 +734,8 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
           rw [hsum2 H₁ H₂ hH₁T hH₂T h21.symm ht] at hNle
           have e1 := hd2 H₁ hH₁T
           have e2 := hd2 H₂ hH₂T
-          have o1 := Nat.not_even_iff_odd.mp (hev H₁ hH₁T)
-          have o2 := Nat.not_even_iff_odd.mp (hev H₂ hH₂T)
+          have o1 := (hev H₁ hH₁T)
+          have o2 := (hev H₂ hH₂T)
           rw [Nat.odd_iff] at o1 o2
           omega
 

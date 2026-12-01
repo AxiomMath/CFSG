@@ -28,14 +28,14 @@ theorem equivariant_section_of_odd_index (ρM : Representation (ZMod 2) G M)
   have hterm_apply : ∀ g m, term g m = ρE g (σ (ρM g⁻¹ m)) := fun g m => rfl
   have hρE_inv : ∀ (g : G) (y : E), ρE g (ρE g⁻¹ y) = y := by
     intro g y
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hρM_inv : ∀ (g : G) (y : M), ρM g (ρM g⁻¹ y) = y := by
     intro g y
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hterm : ∀ g, ∀ t ∈ T, ∀ m, term (g * t) m = term g m := by
     intro g t ht m
-    rw [hterm_apply, hterm_apply, mul_inv_rev, map_mul, map_mul, Module.End.mul_apply,
-      Module.End.mul_apply, hσT t⁻¹ (T.inv_mem ht), hρE_inv]
+    rw [hterm_apply, hterm_apply, mul_inv_rev, map_mul, map_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp, hσT t⁻¹ (T.inv_mem ht), hρE_inv]
   have hrep : ∀ (g : G) (q : G ⧸ T), ∃ t ∈ T, g * q.out = (g • q).out * t := by
     intro g q
     have h1 : (↑((g • q).out) : G ⧸ T) = ↑(g * q.out) := by
@@ -75,16 +75,16 @@ theorem equivariant_section_of_odd_index (ρM : Representation (ZMod 2) G M)
       have e2 : (g * q.out * t⁻¹)⁻¹ * g = t * q.out⁻¹ := by group
       have hh : ρM (g * q.out * t⁻¹)⁻¹ (ρM g m) = ρM t (ρM q.out⁻¹ m) := by
         calc ρM (g * q.out * t⁻¹)⁻¹ (ρM g m) = ρM ((g * q.out * t⁻¹)⁻¹ * g) m := by
-              rw [map_mul, Module.End.mul_apply]
+              rw [map_mul, mul_apply_eq_comp]
           _ = ρM (t * q.out⁻¹) m := by rw [e2]
-          _ = ρM t (ρM q.out⁻¹ m) := by rw [map_mul, Module.End.mul_apply]
+          _ = ρM t (ρM q.out⁻¹ m) := by rw [map_mul, mul_apply_eq_comp]
       rw [hh, hσT t ht]
       have e3 : g * q.out * t⁻¹ * t = g * q.out := by group
       calc ρE (g * q.out * t⁻¹) (ρE t (σ (ρM q.out⁻¹ m)))
           = ρE (g * q.out * t⁻¹ * t) (σ (ρM q.out⁻¹ m)) := by
-            rw [← Module.End.mul_apply, ← map_mul]
+            rw [← mul_apply_eq_comp, ← map_mul]
         _ = ρE (g * q.out) (σ (ρM q.out⁻¹ m)) := by rw [e3]
-        _ = ρE g (ρE q.out (σ (ρM q.out⁻¹ m))) := by rw [map_mul, Module.End.mul_apply]
+        _ = ρE g (ρE q.out (σ (ρM q.out⁻¹ m))) := by rw [map_mul, mul_apply_eq_comp]
     calc ∑ q : G ⧸ T, term q.out (ρM g m)
         = ∑ q : G ⧸ T, term (g • q).out (ρM g m) :=
           (Equiv.sum_comp (MulAction.toPerm g) (fun q : G ⧸ T => term q.out (ρM g m))).symm
@@ -196,7 +196,7 @@ theorem deleted_five_quotient_equivariant_section (h5 : Fintype.card Ω = 5)
     have h1 : ρ c e' = ∑ c' : ↥C, ρ (c₀ * c').1 e := by
       rw [map_sum]
       refine Finset.sum_congr rfl fun c' _ => ?_
-      rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+      rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
     rw [h1]
     exact Equiv.sum_comp (Equiv.mulLeft c₀) (fun c' : ↥C => ρ c'.1 e)
   have hπe' : π e' = bvecAt ω₀ ω₁ := by
@@ -253,7 +253,7 @@ theorem deleted_five_quotient_equivariant_section (h5 : Fintype.card Ω = 5)
           exact (hg1 (φ y)).symm
       have e1 : t * g y = g (φ y) * ((g (φ y))⁻¹ * (t * g y)) := by group
       show ρ (g (φ y)) e' = ρ t (ρ (g y) e')
-      rw [← Module.End.mul_apply, ← map_mul, e1, map_mul, Module.End.mul_apply, he'fix _ hc]
+      rw [← mul_apply_eq_comp, ← map_mul, e1, map_mul, mul_apply_eq_comp, he'fix _ hc]
     rw [hσ_apply, hσ_apply, map_sum, ← Equiv.sum_comp φ]
     refine Finset.sum_congr rfl fun y _ => ?_
     rw [map_smul, ← hs_equiv y]

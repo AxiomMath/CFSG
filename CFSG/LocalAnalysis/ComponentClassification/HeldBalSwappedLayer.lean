@@ -77,7 +77,8 @@ theorem gsFixedLayer_eq_of_isPComponent_swapped {Q : Type} [Group Q] [Finite Q]
       rw [map_mul, map_mul]
       exact hcommR (e a) (e b)
     have : IsMulCommutative ↥(K.subgroupOf C) := IsMulCommutative.of_comm hcommC
-    have : Group.IsPerfect ↥(K.subgroupOf C) := hKperf
+    have hKperf' : Group.IsPerfect ↥(K.subgroupOf C) := hKperf
+    have : Subsingleton ↥(K.subgroupOf C) := hKperf'.subsingleton_of_isMulCommutative
     have hKbot : K ≤ ⊥ := by
       intro x hx
       have h1 : (⟨⟨x, hKC hx⟩, hx⟩ : ↥(K.subgroupOf C)) = 1 := Subsingleton.elim _ _

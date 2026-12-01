@@ -52,12 +52,15 @@ theorem centralizer_inf_mul_eq (a z : G) :
   constructor
   · rintro ⟨hga, hgaz⟩
     refine ⟨hga, ?_⟩
-    have : g * (a * z) = a * g * z := by rw [← mul_assoc, hga]
-    rw [this, mul_assoc, mul_assoc a z g] at hgaz
-    exact mul_left_cancel hgaz
+    show g * z = z * g
+    have key : a * (g * z) = a * (z * g) :=
+      calc a * (g * z) = a * g * z := by rw [mul_assoc]
+        _ = g * (a * z) := by rw [← hga.eq, mul_assoc]
+        _ = (a * z) * g := hgaz.eq
+        _ = a * (z * g) := by rw [mul_assoc]
+    exact mul_left_cancel key
   · rintro ⟨hga, hgz⟩
-    refine ⟨hga, ?_⟩
-    rw [← mul_assoc, hga, mul_assoc, hgz, mul_assoc]
+    exact ⟨hga, hga.mul_right hgz⟩
 
 theorem TableV.swap {a b z u : G} (ha : orderOf a = 2) (h : TableV a b z u) :
     TableV a b (a * z) u := by

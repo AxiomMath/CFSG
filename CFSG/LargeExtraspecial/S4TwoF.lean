@@ -140,8 +140,8 @@ theorem isReducible_or_card_conj_le (H : Hyp4 S g) (C : Cons311 S g)
   have hβ : S.q.polarBilin.IsAlt := fun x => by
     rw [polarBilin_apply_apply]
     exact polar_self_eq_zero S.q x
-  have hiso : ∀ k, φ k ∈ TauCeti.BilinForm.isometryGroup S.q.polarBilin := fun k => by
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+  have hiso : ∀ k, φ k ∈ LinearMap.BilinForm.isometryGroup S.q.polarBilin := fun k => by
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     simp only [polarBilin_apply_apply]
     exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup ((k : S.Mbar) : S.O).2 x y

@@ -14,9 +14,9 @@ theorem exceptional_Chevalley_model_Schreier
     (G : Type) [Group G] (t : StatedLieTag) (p f : ℕ)
     (ht : t ∈ chevalleyExceptionalTags) (h : ChevalleyExceptionalModel G t p f) :
     Group.IsSolvable (Outer G) ∧
-      (t = .G2 ∨ t = .E6 ∨ t = .trialityD4 → derivedSeries (Outer G) 3 = ⊥) ∧
-      (t = .F4 ∨ t = .twistedE6 → derivedSeries (Outer G) 5 = ⊥) ∧
-      (t = .E7 ∨ t = .E8 → derivedSeries (Outer G) 2 = ⊥) := by
+      (t = .G2 ∨ t = .E6 ∨ t = .trialityD4 → Subgroup.derivedSeries (Outer G) 3 = ⊥) ∧
+      (t = .F4 ∨ t = .twistedE6 → Subgroup.derivedSeries (Outer G) 5 = ⊥) ∧
+      (t = .E7 ∨ t = .E8 → Subgroup.derivedSeries (Outer G) 2 = ⊥) := by
   have hcases : t = .G2 ∨ t = .F4 ∨ t = .E6 ∨ t = .E7 ∨ t = .E8 ∨ t = .twistedE6 ∨
       t = .trialityD4 := by
     simpa [chevalleyExceptionalTags] using ht

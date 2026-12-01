@@ -15,7 +15,7 @@ private theorem w135c2_two_mul_finrank_range_sub_one_eq {V : Type} [AddCommGroup
   classical
   have hfix : Nat.card {w : V // τ w = w} = Nat.card (LinearMap.ker (τ - 1)) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun w => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero])
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
   have hW : Nat.card V = 2 ^ finrank (ZMod 2) V := by
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   have hker : Nat.card (LinearMap.ker (τ - 1)) =

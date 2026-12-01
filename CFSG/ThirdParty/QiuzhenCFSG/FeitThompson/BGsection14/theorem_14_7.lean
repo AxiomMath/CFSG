@@ -5486,7 +5486,7 @@ private theorem CFSG.section14_7_complement_ambientDerived_of_k_cyclic
     let : CommGroup (M ⧸ Nsub) := hquotcyc.commGroup
     let q : M →* M ⧸ Nsub := QuotientGroup.mk' Nsub
     have hderLeKer : derivedSubgroup M ≤ q.ker :=
-      Abelianization.commutator_subset_ker q
+      Group.Abelianization.commutator_le_ker q
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨d, hd, rfl⟩
     have hdKer : (d : M) ∈ q.ker := hderLeKer hd

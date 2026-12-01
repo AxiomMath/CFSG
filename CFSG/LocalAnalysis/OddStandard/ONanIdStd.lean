@@ -89,7 +89,8 @@ local notation "𝐉" => centralizer ({xel v1 v2 v3} : Set G)
 
 theorem phi_mem_Cx {e : AlpE} (he : e ∈ centralizer ({xE} : Set AlpE)) : D.E.φ e ∈ 𝐉 := by
   rw [mem_centralizer_singleton_iff] at he ⊢
-  rw [D.x_eq, ← map_mul, ← map_mul, he]
+  rw [D.x_eq]
+  exact he.map D.E.φ
 
 @[expose] noncomputable def phiJ : centralizer ({xE} : Set AlpE) →* 𝐉 where
   toFun e := ⟨D.E.φ e, D.phi_mem_Cx e.2⟩

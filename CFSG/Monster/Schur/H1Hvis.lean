@@ -67,18 +67,18 @@ theorem end_Hvis_L2 (ψ : Module.End (ZMod 2) L2)
         intro g w hw
         have hw' : ψ w = w := by
           have := LinearMap.mem_ker.1 hw
-          rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hψ, hw', sub_self]
+          rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
+        rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hψ, hw', sub_self]
       rcases irreducible_Hvis_L2 _ hinv with h1 | h1
       · exfalso
         have h2 : twoΩCls ∈ LinearMap.ker (ψ - 1) := by
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, h, sub_self]
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
         rw [h1, Submodule.mem_bot] at h2
         exact twoΩCls_ne_zero h2
       · exact h1
     refine LinearMap.ext fun v => ?_
     have := LinearMap.mem_ker.1 (by rw [hker]; trivial : v ∈ LinearMap.ker (ψ - 1))
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
 
 theorem h1_Hvis_dual

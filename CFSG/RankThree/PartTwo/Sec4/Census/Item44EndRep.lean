@@ -35,7 +35,7 @@ theorem map_eq_one_of_isPerfect_comm {G M : Type*} [Group G] [Group.IsPerfect G]
   have h : g ∈ commutator G := by
     rw [Group.IsPerfect.commutator_eq_top]
     exact Subgroup.mem_top g
-  exact Abelianization.commutator_subset_ker f h
+  exact Group.Abelianization.commutator_le_ker f h
 
 section Action
 
@@ -84,7 +84,7 @@ theorem mem_oddCore_of_frattiniLin_eq_one (h : CriticalAt p D) (hp2 : p ≠ 2)
   | H x =>
     have := congrArg (fun f : Module.End (ZMod p) (Additive (D ⧸ frattini D)) =>
       f (Additive.ofMul (x : D ⧸ frattini D))) hy
-    simp only [frattiniLin_apply, Module.End.one_apply] at this
+    simp only [frattiniLin_apply, one_apply_eq_self] at this
     rw [MulAut.one_apply, CriticalAt.frattiniAct, MonoidHom.comp_apply]
     exact (quotientAutomorphism_apply _ _ _).trans (Additive.ofMul.injective this)
 
@@ -246,7 +246,7 @@ theorem exists_rep {K : Subgroup G} [K.Normal] (hyp : PartTwoRankThreeHyp G K) :
     refine LinearMap.ext fun w => ?_
     obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul w)
     have hwx : w = Additive.ofMul (x : D ⧸ frattini D) := by rw [hx]; rfl
-    rw [hwx, hR, LinearMap.neg_apply, Module.End.one_apply, ← ofMul_inv]
+    rw [hwx, hR, LinearMap.neg_apply, one_apply_eq_self, ← ofMul_inv]
     exact congrArg Additive.ofMul (ha₀ x)
   have hfin4 : Module.finrank (ZMod p) (Additive (D ⧸ frattini D)) = 4 := by
     have hpow := Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive (D ⧸ frattini D))

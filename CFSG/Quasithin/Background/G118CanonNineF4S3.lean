@@ -44,7 +44,7 @@ theorem add_eq_sub'' (a b : V) : a + b = a - b := by
 omit [Finite V] in
 theorem cube_apply {c : GLV V} (hc3 : c ^ 3 = 1) (v : V) : c (c (c v)) = v := by
   have h := congrArg (fun g : GLV V => g v) hc3
-  simpa [pow_three, LinearEquiv.mul_apply] using h
+  simpa [pow_three, mul_apply_eq_comp] using h
 
 omit [Finite V] in
 theorem inv_apply_of_cube {c : GLV V} (hc3 : c ^ 3 = 1) (v : V) : c⁻¹ v = c (c v) := by
@@ -69,7 +69,7 @@ theorem fixed_eq_zero_s3 (D : E11Data H I) (hU : Module.finrank D.F D.U = 2)
   have hc3' := cube_apply hc3
   have hy2' : ∀ v, y (y v) = v := fun v => by
     have h := congrArg (fun g : GLV V => g v) hy2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hyc' := conj_apply_s3 hc3 hyc
   have hcommc : ∀ h ∈ H, ∀ v, h (c v) = c (h v) := fun h hh v =>
     congrArg (fun g : GLV V => g v) (hcH h hh)
@@ -182,7 +182,7 @@ theorem fixSub_s3 (hdim : Module.finrank (ZMod 2) V = 8) {c y : GLV V} (hc3 : c 
   have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
   have hy2' : ∀ v, y (y v) = v := fun v => by
     have h := congrArg (fun g : GLV V => g v) hy2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hyc' := conj_apply_s3 hc3 hyc
   have hinf : fixSub y ⊓ conjSub c (fixSub y) = ⊥ := by
     rw [eq_bot_iff]

@@ -68,11 +68,11 @@ theorem commForm_inner_invariant (hc : IsScalarQuot c S) [Nonempty κ]
   | one => intro u v; rw [map_one]; rfl
   | mul f g _ _ hf hg =>
     intro u v
-    rw [map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hf, hg]
+    rw [map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hf, hg]
   | inv f _ hf =>
     intro u v
     have e := hf (ggLin (p := p) ι f⁻¹ u) (ggLin (p := p) ι f⁻¹ v)
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
       map_one] at e
     exact e.symm
 

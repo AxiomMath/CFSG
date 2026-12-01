@@ -24,8 +24,8 @@ theorem cu_card_of_rk {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w ^
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hP
   have h : rk ↥(⊤ : Subgroup W) = n := by
     unfold rk
-    rw [Subgroup.card_top, hn]
-    exact padicValNat.prime_pow n
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow n
   rw [hn, ← hrk, h]
 
 theorem cu_binModel {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w ^ 2 = 1)
@@ -60,7 +60,7 @@ theorem cu_binModel {W : Type} [CommGroup W] [Finite W] (hexp : ∀ w : W, w ^ 2
     rw [hΨ]
     simp [hc]
   have hWnt : Nontrivial V := by
-    obtain ⟨x, -, hx⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hirr.1
     exact ⟨⟨c x, 0, fun h => hx ((Subgroup.mem_bot).mpr ((hc_one x).mp h))⟩⟩
   have hFin : Finite V := inferInstance
   let ρ : Representation (ZMod 2) S V :=

@@ -691,14 +691,14 @@ theorem no_offender2_gamma25
           calc a * hh⁻¹ = hh⁻¹ * (hh * a) * hh⁻¹ := by group
             _ = hh⁻¹ * (a * hh) * hh⁻¹ := by rw [hha]
             _ = hh⁻¹ * a := by group
-        rw [← LinearEquiv.mul_apply, ← map_mul, hha', map_mul, LinearEquiv.mul_apply, hv]
+        rw [← mul_apply_eq_comp, ← map_mul, hha', map_mul, mul_apply_eq_comp, hv]
       have hyF : fixedSub ρ B ≤ LinearMap.ker (disp ρ y) := by
         intro v hv
         rw [LinearMap.mem_ker, disp_apply, sub_eq_zero]
         have hu' : ∀ w ∈ fixedSub ρ B, ρ (u : Hg) w = w := fun w hw => mem_fixedSub.1 hw _ huB
         have h3 : ρ hh⁻¹ (ρ (u : Hg) v) = ρ hh⁻¹ v := by rw [hu' v hv]
-        rw [hy, map_mul, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-          LinearEquiv.mul_apply, hu' v hv, hu' _ (hhF v hv), ← LinearEquiv.mul_apply, ← map_mul,
+        rw [hy, map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          mul_apply_eq_comp, hu' v hv, hu' _ (hhF v hv), ← mul_apply_eq_comp, ← map_mul,
           mul_inv_cancel, map_one]
         rfl
       have hrk_le : finrank (ZMod 2) (LinearMap.range (disp ρ y)) ≤ 6 := by

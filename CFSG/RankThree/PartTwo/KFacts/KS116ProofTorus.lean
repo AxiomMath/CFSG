@@ -297,7 +297,7 @@ theorem torusSelfCentralizingL2 : TorusSelfCentralizingL2 := by
   have h8 : 8 ≤ 2 ^ f := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top T).mp hT
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq T).mp hT
   obtain ⟨M, σ, hMσ⟩ := exists_conj_slFieldAut F φ
   set E := projSLEquiv F
   set t₀ := E.symm g

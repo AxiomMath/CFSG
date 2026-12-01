@@ -132,7 +132,8 @@ theorem nonempty_mulEquiv_J2 (hE : J2LineEndgame) (hcount : involutionClassCount
         _ = (g 0)⁻¹ * (g 0 * z * (g 0)⁻¹) * g 0 := by rw [hc', hg0]
         _ = z := by group
   have hMK : F.M hcount ≤ K := by
-    have hsimp : IsSimpleGroup ↥(F.M hcount) := e.isSimpleGroup_congr.mpr inferInstance
+    have hsimp : IsSimpleGroup ↥(F.M hcount) :=
+      e.isSimpleGroup_congr.mpr (alternatingGroup.isSimpleGroup (α := Fin 5) (by simp))
     have h60 : Nat.card ↥(F.M hcount) = 60 := by
       rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
       rfl

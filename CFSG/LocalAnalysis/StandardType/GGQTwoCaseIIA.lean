@@ -75,7 +75,7 @@ private lemma ggQ2xCA_conj_refl {m : ℕ} (b : GGBCV m ≃ₗ[ZMod 3] GGBCV m)
   have hbv : (b c) ⬝ᵥ v = c ⬝ᵥ (b.symm v) := by
     conv_lhs => rw [← LinearEquiv.apply_symm_apply b v]
     rw [hb c (b.symm v)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xCA_ggBCRefl_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xCA_ggBCRefl_apply,
     ggQ2xCA_ggBCRefl_apply, map_add, map_smul, LinearEquiv.apply_symm_apply]
   rw [hbc, hbv]
 
@@ -168,7 +168,7 @@ private lemma ggQ2xCA_Rs_conj {m : ℕ} (c d : ↥(ggQ2_AH_H m))
   apply LinearEquiv.ext
   intro v
   apply Subtype.ext
-  simp only [LinearEquiv.mul_apply, ggQ2xCA_Rs_coe]
+  simp only [mul_apply_eq_comp, ggQ2xCA_Rs_coe]
   exact congrArg (fun e : GGBCV m ≃ₗ[ZMod 3] GGBCV m => e (v : GGBCV m)) hconj
 
 private lemma ggQ2xCA_Rs_self {m : ℕ} (c : ↥(ggQ2_AH_H m))
@@ -248,7 +248,7 @@ private lemma ggQ2xCA_perm_map_H {m : ℕ} (σ : Equiv.Perm (Fin m)) :
     have h2 : (ggPermHom m σ * ggPermHom m σ⁻¹) v = v := by
       rw [← map_mul, mul_inv_cancel, map_one]
       rfl
-    rwa [LinearEquiv.mul_apply] at h2
+    rwa [mul_apply_eq_comp] at h2
 
 private noncomputable def ggQ2xCA_permH (m : ℕ) (σ : Equiv.Perm (Fin m)) :
     ↥(ggQ2_AH_H m) ≃ₗ[ZMod 3] ↥(ggQ2_AH_H m) :=
@@ -660,7 +660,7 @@ private lemma ggQ2xCA_swap_mem_K {n : ℕ} (i j : Fin (n + 1)) (hi : i ≠ 0) (h
       a ≠ 0 → b ≠ 0 → Equiv.swap a b ∈ ggQ2xCA_K n := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro a b hle hk ha hb
       have ha1 : 1 ≤ a.val := Nat.pos_of_ne_zero (fun h => ha (Fin.ext h))
       have hb1 : 1 ≤ b.val := Nat.pos_of_ne_zero (fun h => hb (Fin.ext h))

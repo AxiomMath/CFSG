@@ -436,12 +436,12 @@ private def specialLinearEquiv_of_ringEquiv
     intro A
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [f, g, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [f, g]
   · apply MonoidHom.ext
     intro A
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [f, g, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [f, g]
 
 private def projectiveSpecialLinearEquiv_of_ringEquiv
     {K L : Type*} [Field K] [Field L] (e : K ≃+* L) :
@@ -2943,7 +2943,7 @@ private theorem theorem_c_of_Q1_ne_bot
             _root_.CFSG.odd_order_theorem d.Q1 d.Q1_odd
           have hSsolv : Group.IsSolvable d.S := by
             let : Group.IsNilpotent d.S := d.S_nilpotent
-            exact IsNilpotent.to_isSolvable
+            exact Group.IsNilpotent.to_isSolvable
           have hQsupSolv : Group.IsSolvable ↥(d.Q1 ⊔ d.S) :=
             hsolvableSup d.Q1 d.S hQ1solv hSsolv
           have hQeq : d.Q1 ⊔ d.S = d.Q := by

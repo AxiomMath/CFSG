@@ -219,8 +219,8 @@ theorem hull_lift (hGA : GriessMultipliersAllModels) (hGC : GriessMultipliersCen
   have hCC : centralizer ({γK} : Set (K ⧸ pPrimeCore 2 K)) ≤
       (centralizer ({u} : Set ρ.range)).comap σ := by
     intro x hx
-    rw [mem_comap, mem_centralizer_singleton_iff, ← hσγ, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp hx]
+    rw [mem_comap, mem_centralizer_singleton_iff, ← hσγ]
+    exact (mem_centralizer_singleton_iff.mp hx).map σ
   have hsub : (T.subgroupOf (centralizer ({γK} : Set (K ⧸ pPrimeCore 2 K)))).IsSubnormal := by
     have h1 := isSubnormal_commutator_comap σ hSu (isPComponent_data hSu hSc).1
     rw [← hT] at h1

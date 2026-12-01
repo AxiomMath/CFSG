@@ -39,7 +39,7 @@ theorem evenMat_one_zero : evenMat h (1 : Matrix (Fin r) (Fin r) K) 0 = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [blk3, one_apply]
+  all_goals simp [blk3, Matrix.one_apply]
 
 theorem det_evenMat_one (B : Matrix (Fin r) (Fin r) K) : (evenMat h 1 B).det = 1 := by
   rw [det_evenMat (by rw [det_one]; exact isUnit_one), det_one, map_one, div_one]
@@ -256,7 +256,7 @@ theorem eq_one_of_hypProj_nElt_mul_lHom (hr : 1 ≤ r) {B : Matrix (Fin r) (Fin 
     Matrix.one_mul] at hm
   refine Subtype.ext ?_
   ext i j
-  simpa [evenMat, one_apply] using congrFun (congrFun hm (.inl i)) (.inl j)
+  simpa [evenMat, Matrix.one_apply] using congrFun (congrFun hm (.inl i)) (.inl j)
 
 theorem eq_one_of_hypProj_lHom (hr : 1 ≤ r) {A : SpecialLinearGroup (Fin r) K}
     (hA : A ∈ LinearFlag.unitriangular r K) (h1 : hypProj h r 0 (lHom h r (slHom h r A)) = 1) :
@@ -315,7 +315,7 @@ theorem evenMat_one_add_single {i j : Fin r} (hij : i ≠ j) (a : K) :
   ext x y
   rcases x with k | l | k <;> rcases y with m | n | m
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [blk3, single_apply, one_apply]
+  all_goals simp [blk3, single_apply, Matrix.one_apply]
 
 omit [CharP K 2] in
 theorem evenMat_offH (i j : Fin r) (a : K) :
@@ -325,7 +325,7 @@ theorem evenMat_offH (i j : Fin r) (a : K) :
   ext x y
   rcases x with k | l | k <;> rcases y with m | n | m
   all_goals try exact isEmptyElim ‹Fin 0›
-  all_goals simp [blk3, single_apply, one_apply]
+  all_goals simp [blk3, single_apply, Matrix.one_apply]
 
 theorem swapElt_mul_evenMat {i j : Fin r} (hij : i ≠ j) (a : K) :
     (((swapElt h j : hypSU h r 0) : GL (HypIndex r 0) K) :

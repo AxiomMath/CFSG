@@ -72,9 +72,8 @@ theorem map_le_centralizer_singleton (e : L ≃* matrixProjectiveDerived Q)
     (B.map e.symm.toMonoidHom).map L.subtype ≤ centralizer ({(e.symm w : G)} : Set G) := by
   rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
   rw [mem_centralizer_singleton_iff]
-  have h := mem_centralizer_singleton_iff.mp (hB hx)
-  simp only [MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-  rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, h]
+  have h : Commute x w := mem_centralizer_singleton_iff.mp (hB hx)
+  exact (h.map e.symm.toMonoidHom).map L.subtype
 
 theorem le_centralizer_stabPairsBar_of_conj_eq_mul (hset : StandardSetting G L)
     (hOut : Group.IsSolvable (Outer L)) (hq : 4 ≤ Nat.card K) (ha : IsHypCoord Q a a')
@@ -163,7 +162,7 @@ theorem orthTorusLin_apply_of_inW (ha : IsHypCoord Q a a') (hb : IsHypCoord Q b 
   simp only [IsHypCoord.hypPair_e, IsHypCoord.hypPair_f, ha.polar_left, ha.polar_right,
     hb.polar_left, hb.polar_right] at x1 x2 x3 x4
   ext i
-  rw [orthTorusLin, LinearEquiv.mul_apply, torusLin_apply, torusLin_apply]
+  rw [orthTorusLin, mul_apply_eq_comp, torusLin_apply, torusLin_apply]
   by_cases h1 : i = a
   · subst h1; rw [x2]; ring
   by_cases h2 : i = a'
@@ -180,7 +179,7 @@ theorem orthTorusLin_e (hd : PairDisjoint a a' b b') (ha : IsHypCoord Q a a')
       orthTorusLin a a' b b' l (Pi.single a' 1) = ((l⁻¹ : Kˣ) : K) • Pi.single a' 1 ∧
       orthTorusLin a a' b b' l (Pi.single b 1) = ((l⁻¹ : Kˣ) : K) • Pi.single b 1 ∧
       orthTorusLin a a' b b' l (Pi.single b' 1) = (l : K) • Pi.single b' 1 := by
-  simp only [orthTorusLin, LinearEquiv.mul_apply]
+  simp only [orthTorusLin, mul_apply_eq_comp]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [torusLin_single_of_ne' hd.left_ne_left.symm hd.right_ne_left.symm,
       torusLin_single_left ha.ne]
@@ -253,7 +252,7 @@ theorem orthTorusElt_spec (ha : IsHypCoord Q a a') (hb : IsHypCoord Q b b')
     have := Fintype.ofFinite K
     have hcomm : Commute (torusLin a a' l) (torusLin b b' l⁻¹) := by
       refine LinearEquiv.ext fun v => funext fun i => ?_
-      simp only [LinearEquiv.mul_apply, torusLin_apply]
+      simp only [mul_apply_eq_comp, torusLin_apply]
       ring
     have hpow : T ^ (Fintype.card K - 1) = 1 := by
       rw [hTdef, orthTorusLin, hcomm.mul_pow, ← map_pow, ← map_pow]

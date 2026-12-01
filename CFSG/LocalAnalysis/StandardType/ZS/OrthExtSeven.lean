@@ -810,7 +810,7 @@ private theorem polar_eq_zero_of_conj [Module.Finite (ZMod p) U]
     rw [hg']
     have hinv : (g⁻¹ * k⁻¹ * g)⁻¹ = g⁻¹ * k * g := by group
     rw [hinv]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     have h := CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO f (g.symm (k (g f)))
     rw [LinearEquiv.apply_symm_apply] at h
     exact h.symm
@@ -964,10 +964,10 @@ private theorem conjRestrictForm_invariant [Module.Finite (ZMod p) U]
   have hiso := hoH.isIsom (hYH hy')
   have hgu : g ((restrictHom Y V hVmap y u : V) : U) =
       (MulAut.conj g (y : U ≃ₗ[ZMod p] U)) (g (u : U)) := by
-    simp [MulAut.conj_apply, LinearEquiv.mul_apply]
+    simp [MulAut.conj_apply]
   have hgv : g ((restrictHom Y V hVmap y v : V) : U) =
       (MulAut.conj g (y : U ≃ₗ[ZMod p] U)) (g (v : U)) := by
-    simp [MulAut.conj_apply, LinearEquiv.mul_apply]
+    simp [MulAut.conj_apply]
   have hpol : QuadraticMap.polar Q
       ((MulAut.conj g (y : U ≃ₗ[ZMod p] U)) (g (u : U)))
       ((MulAut.conj g (y : U ≃ₗ[ZMod p] U)) (g (v : U))) =

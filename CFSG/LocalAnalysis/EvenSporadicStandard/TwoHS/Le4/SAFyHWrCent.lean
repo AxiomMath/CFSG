@@ -80,13 +80,14 @@ theorem mk_mem_centralizer {c d : Perm (Fin 5)}
     (hd : d ∈ centralizer ({b} : Set (Perm (Fin 5)))) :
     mk c d 1 ∈ centralizer ({mk a b 1} : Set Wr) := by
   rw [mem_centralizer_singleton_iff] at hc hd ⊢
-  rw [mk_mul_one, mk_mul_one, hc, hd]
+  rw [commute_iff_eq, mk_mul_one, mk_mul_one, hc.eq, hd.eq]
 
 theorem coords_mem_centralizer {g : Wr} (hg : g ∈ centralizer ({mk a b 1} : Set Wr))
     (h1 : g.right = 1) :
     g.left 1 ∈ centralizer ({a} : Set (Perm (Fin 5))) ∧
       g.left eps ∈ centralizer ({b} : Set (Perm (Fin 5))) := by
-  rw [← mk_eta g, h1, mem_centralizer_singleton_iff, mk_mul_one, mk_mul_one, mk_inj] at hg
+  rw [← mk_eta g, h1, mem_centralizer_singleton_iff, commute_iff_eq, mk_mul_one, mk_mul_one,
+    mk_inj] at hg
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   exact ⟨hg.1, hg.2.1⟩
 
@@ -169,7 +170,8 @@ theorem right_eq_one_of_mem_centralizer {g : Wr}
     (hg : g ∈ centralizer ({mk a 1 1} : Set Wr)) : g.right = 1 := by
   by_contra hr
   have hr' : g.right = eps := (eq_one_or_eps _).resolve_left hr
-  rw [← mk_eta g, hr', mem_centralizer_singleton_iff, mk_mul_one, mk_mul_eps, mk_inj] at hg
+  rw [← mk_eta g, hr', mem_centralizer_singleton_iff, commute_iff_eq, mk_mul_one, mk_mul_eps,
+    mk_inj] at hg
   apply ha
   have h1 := hg.1
   simpa using h1.symm
@@ -186,7 +188,7 @@ theorem secondCoord_apply (g : centralizer ({mk a 1 1} : Set Wr)) :
 
 theorem inSecond_mem_centralizer (u : Perm (Fin 5)) :
     inSecond u ∈ centralizer ({mk a 1 1} : Set Wr) := by
-  rw [mem_centralizer_singleton_iff, inSecond_apply, mk_mul_one, mk_mul_one]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, inSecond_apply, mk_mul_one, mk_mul_one]
   simp
 
 include ha in

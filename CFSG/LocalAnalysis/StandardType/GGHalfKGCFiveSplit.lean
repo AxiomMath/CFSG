@@ -63,7 +63,7 @@ private lemma ggKGCFive_coeff {c : Fin 4 → GGKGCF} {i : Fin 4}
     (h : (∑ j : Fin 4, Polynomial.C (c j) * Polynomial.X ^ (j : ℕ)) = 0) :
     c i = 0 := by
   have hc := congrArg (fun p : GGKGCF[X] => p.coeff (i : ℕ)) h
-  rw [finsetSum_coeff] at hc
+  rw [Polynomial.finsetSum_coeff] at hc
   simp only [Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_zero] at hc
   rw [Finset.sum_eq_single i] at hc
   · simpa using hc
@@ -111,7 +111,7 @@ private lemma ggKGCFive_linearIndependent {M : Type} [AddCommGroup M] [Module GG
     rw [map_add, map_mul, map_mul, LinearMap.add_apply] at h2
     change aeval a s ((aeval a (cyclotomic 5 GGKGCF)) v) +
       aeval a t ((aeval a p) v) = (1 : M →ₗ[GGKGCF] M) v at h2
-    rw [ha, hp_aeval, map_zero, map_zero, add_zero, Module.End.one_apply] at h2
+    rw [ha, hp_aeval, map_zero, map_zero, add_zero, one_apply_eq_self] at h2
     exact hv h2.symm
 
 private lemma ggKGCFive_aeval_comm {M : Type} [AddCommGroup M] [Module GGKGCF M]
@@ -173,7 +173,7 @@ private lemma ggKGCFive_rel
     rw [ggKGCFiveU] at hv
     exact LinearMap.mem_ker.mp hv
   have h : (f ^ 4) v + ((f ^ 3) v + (f ^ 2) v + f v + v) = 0 := by
-    simpa only [LinearMap.add_apply, Module.End.one_apply, add_assoc] using h0
+    simpa only [LinearMap.add_apply, one_apply_eq_self, add_assoc] using h0
   rw [hf]
   calc (f ^ 4) v = -((f ^ 3) v + (f ^ 2) v + f v + v) :=
         (neg_eq_of_add_eq_zero_left h).symm
@@ -341,7 +341,7 @@ theorem ggKGCFive_finrank_U
     have hv : v ∈ ggKGCAFix y := by rw [htop]; exact Submodule.mem_top
     rw [ggKGCAFix, LinearMap.mem_ker] at hv
     have := sub_eq_zero.mp hv
-    simpa [Module.End.one_apply] using this
+    simpa [one_apply_eq_self] using this
   obtain ⟨u₀, hu₀U, hu₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hUne
   set f : V →ₗ[GGKGCF] V := (y : V →ₗ[GGKGCF] V) with hf
   let C : Submodule GGKGCF V :=

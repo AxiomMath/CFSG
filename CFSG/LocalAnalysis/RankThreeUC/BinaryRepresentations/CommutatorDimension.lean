@@ -28,14 +28,14 @@ theorem dimension_formula [Finite G] [Module.Finite (ZMod 2) V]
   have hmulX : ∀ (y : X) (u : V), ∑ x : X, ρ x (ρ y u) = ∑ x : X, ρ x u := by
     intro y u
     have h1 : ∀ x : X, ρ x (ρ y u) = ρ ((x * y : X) : G) u := fun x => by
-      rw [← Module.End.mul_apply, ← map_mul, Subgroup.coe_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, Subgroup.coe_mul]
     simp only [h1]
     exact Equiv.sum_comp (Equiv.mulRight y) (fun x : X => ρ x u)
   have hmulX' : ∀ (y : X) (u : V), ρ y (∑ x : X, ρ x u) = ∑ x : X, ρ x u := by
     intro y u
     rw [map_sum]
     have h1 : ∀ x : X, ρ y (ρ x u) = ρ ((y * x : X) : G) u := fun x => by
-      rw [← Module.End.mul_apply, ← map_mul, Subgroup.coe_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, Subgroup.coe_mul]
     simp only [h1]
     exact Equiv.sum_comp (Equiv.mulLeft y) (fun x : X => ρ x u)
   let f : U →ₗ[ZMod 2] V := (∑ x : X, (ρ x : V →ₗ[ZMod 2] V)).comp U.subtype

@@ -11,12 +11,13 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native
 open scoped commutatorElement
+open Certificates.certificate3085 (lySeed)
 
 @[expose] def sE
-    (i : ℕ) : lyS := if h : i < 256 then ⟨sTree i, sTree_mem i h⟩ else 1
+    (i : ℕ) : lyS lySeed := if h : i < 256 then ⟨sTree lySeed i, sTree_mem i h⟩ else 1
 
 theorem sE_val
-    {i : ℕ} (hi : i < 256) : (sE i : J) = sTree i := by simp [sE, hi]
+    {i : ℕ} (hi : i < 256) : (sE i : J lySeed) = sTree lySeed i := by simp [sE, hi]
 
 theorem tm_sTab (i j : ℕ) : tm sTab i j = stm i j := rfl
 
@@ -28,82 +29,82 @@ theorem sE_mul
 
 theorem sE_inj
     {i j : ℕ} (hi : i < 256) (hj : j < 256) (h : sE i = sE j) : i = j := by
-  apply sTree_inj hi hj
+  apply sTree_inj lySeed hi hj
   rw [← sE_val hi, ← sE_val hj, h]
 
 theorem sE_zero : sE 0 = 1 := by
   apply Subtype.ext
-  rw [sE_val (by norm_num), sTree_zero]
+  rw [sE_val (by norm_num), sTree_zero lySeed]
   rfl
 
 theorem exists_sE
-    (g : lyS) : ∃ i < 256, sE i = g := by
+    (g : lyS lySeed) : ∃ i < 256, sE i = g := by
   obtain ⟨g, hg⟩ := g
-  let K : Subgroup J :=
-    { carrier := {x | ∃ i < 256, sTree i = x}
+  let K : Subgroup (J lySeed) :=
+    { carrier := {x | ∃ i < 256, sTree lySeed i = x}
       mul_mem' := by
         rintro _ _ ⟨i, hi, rfl⟩ ⟨j, hj, rfl⟩
         exact ⟨stm i j, mulTab_parts.1 i hi j hj, (sTree_mul i hi j hj).symm⟩
-      one_mem' := ⟨0, by norm_num, sTree_zero⟩
+      one_mem' := ⟨0, by norm_num, sTree_zero lySeed⟩
       inv_mem' := by
         rintro _ ⟨i, hi, rfl⟩
         obtain ⟨h1, h2⟩ := tableFacts.inv i hi
         refine ⟨stinv i, h1, ?_⟩
         have := sTree_mul i hi (stinv i) h1
-        rw [h2, sTree_zero] at this
+        rw [h2, sTree_zero lySeed] at this
         exact eq_inv_of_mul_eq_one_right this }
-  have hle : lyS ≤ K := by
+  have hle : lyS lySeed ≤ K := by
     rw [lyS, Subgroup.closure_le]
     rintro _ ⟨k, rfl⟩
     refine ⟨(sLam[k.val]!)[0]!, (enum_parts.2.2.2.2.1 k.val k.isLt).2 0 (by norm_num), ?_⟩
-    rw [← sylowGen_mul_sTree k (by norm_num), sTree_zero, mul_one]
+    rw [← sylowGen_mul_sTree lySeed k (by norm_num), sTree_zero lySeed, mul_one]
   obtain ⟨i, hi, he⟩ := hle hg
   exact ⟨i, hi, Subtype.ext (by rw [sE_val hi, he])⟩
 
 @[expose] def sEquiv :
-    Fin 256 ≃ lyS :=
+    Fin 256 ≃ lyS lySeed :=
   Equiv.ofBijective (fun i => sE i) ⟨fun i j h => Fin.ext (sE_inj i.isLt j.isLt h),
     fun g => by obtain ⟨i, hi, he⟩ := exists_sE g; exact ⟨⟨i, hi⟩, he⟩⟩
 
 theorem card_lyS :
-    Nat.card lyS = 256 := by
+    Nat.card (lyS lySeed) = 256 := by
   rw [← Nat.card_congr sEquiv, Nat.card_fin]
 
 theorem sE_six :
-    (sE 6 : J) = lyz := by
+    (sE 6 : J lySeed) = lyz lySeed := by
   rw [sE_val (by norm_num)]
-  have h := (repM_sTree 6 (by norm_num)).1
+  have h := (repM_sTree lySeed 6 (by norm_num)).1
   rw [sylow_parts.2.1] at h
-  exact h.unique repM_matA
+  exact h.unique lySeed (repM_matA lySeed)
 
 theorem lyz_mem_lyS :
-    lyz ∈ lyS := by rw [← sE_six]; exact (sE 6).2
+    lyz lySeed ∈ lyS lySeed := by rw [← sE_six]; exact (sE 6).2
 
-theorem card_J_factorization : (Nat.card J).factorization 2 = 8 := by
+theorem card_J_factorization : (Nat.card (J lySeed)).factorization 2 = 8 := by
   rw [card_J, show (51765179004000000 : ℕ) = 2 ^ 8 * 202207730484375 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 @[expose] def lySylow :
-    Sylow 2 J :=
-  Sylow.ofCard lyS (by rw [card_lyS, card_J_factorization]; norm_num)
+    Sylow 2 (J lySeed) :=
+  Sylow.ofCard (lyS lySeed) (by rw [card_lyS, card_J_factorization]; norm_num)
 
 theorem lySylow_coe :
-    (lySylow : Subgroup J) = lyS := rfl
+    (lySylow : Subgroup (J lySeed)) = lyS lySeed := rfl
 
 @[expose] def zS :
-    lyS := ⟨lyz, lyz_mem_lyS⟩
+    lyS lySeed := ⟨lyz lySeed, lyz_mem_lyS⟩
 
 theorem zS_eq :
     zS = sE 6 := Subtype.ext sE_six.symm
 
 theorem orderOf_zS :
     orderOf zS = 2 := by
-  rw [← Subgroup.orderOf_coe, show ((zS : lyS) : J) = a from rfl, orderOf_a]
+  rw [← Subgroup.orderOf_coe, show ((zS : lyS lySeed) : J lySeed) = a lySeed from rfl, orderOf_a]
 
 theorem mem_zpowers_zS
-    {g : lyS} : g ∈ Subgroup.zpowers zS ↔ g = 1 ∨ g = zS := by
+    {g : lyS lySeed} : g ∈ Subgroup.zpowers zS ↔ g = 1 ∨ g = zS := by
   constructor
   · intro h
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
@@ -116,11 +117,11 @@ theorem mem_zpowers_zS
     · exact Subgroup.mem_zpowers _
 
 theorem center_lyS :
-    Subgroup.center lyS = Subgroup.zpowers zS := by
+    Subgroup.center (lyS lySeed) = Subgroup.zpowers zS := by
   ext g
   obtain ⟨i, hi, rfl⟩ := exists_sE g
   rw [mem_zpowers_zS, Subgroup.mem_center_iff, zS_eq]
-  have key : (∀ h : lyS, h * sE i = sE i * h) ↔ ∀ j < 256, stm i j = stm j i := by
+  have key : (∀ h : lyS lySeed, h * sE i = sE i * h) ↔ ∀ j < 256, stm i j = stm j i := by
     constructor
     · intro H j hj
       have := H (sE j)
@@ -167,7 +168,7 @@ theorem sD_get_mem
   exact Array.getElem_mem_toList _
 
 theorem mem_commutator_lyS
-    (g : lyS) : g ∈ commutator lyS ↔ ∃ d ∈ sD, sE d = g := by
+    (g : lyS lySeed) : g ∈ commutator (lyS lySeed) ↔ ∃ d ∈ sD, sE d = g := by
   have hF := tableFacts
   constructor
   · intro hg
@@ -187,7 +188,7 @@ theorem mem_commutator_lyS
       obtain ⟨d, hd, rfl⟩ := hx
       exact ⟨stinv d, hF.dInv d hd, (sE_inv (hF.dLt d hd)).symm⟩
   · rintro ⟨d, hd, rfl⟩
-    have key : ∀ k < 32, sE (sDT.1[k]!) ∈ commutator lyS := by
+    have key : ∀ k < 32, sE (sDT.1[k]!) ∈ commutator (lyS lySeed) := by
       intro k
       induction k using Nat.strong_induction_on with
       | _ k ih =>
@@ -206,9 +207,9 @@ theorem mem_commutator_lyS
     rwa [getElem!_pos sDT.1 k (by simpa [sD] using hk)] at this
 
 theorem card_commutator_lyS :
-    Nat.card (commutator lyS) = 32 := by
+    Nat.card (commutator (lyS lySeed)) = 32 := by
   have hF := tableFacts
-  have e : (commutator lyS : Set lyS) = (sD.toFinset.image sE : Finset lyS) := by
+  have e : (commutator (lyS lySeed) : Set (lyS lySeed)) = (sD.toFinset.image sE : Finset (lyS lySeed)) := by
     ext g
     simp only [SetLike.mem_coe, mem_commutator_lyS, Finset.coe_image, Set.mem_image,
       List.coe_toFinset, Set.mem_ofPred_eq]
@@ -218,17 +219,17 @@ theorem card_commutator_lyS :
   exact sE_inj (hF.dLt x (by simpa using hx)) (hF.dLt y (by simpa using hy)) h
 
 theorem zS_mem_commutator :
-    zS ∈ commutator lyS :=
+    zS ∈ commutator (lyS lySeed) :=
   (mem_commutator_lyS zS).2 ⟨6, tableFacts.dSix, zS_eq.symm⟩
 
 theorem card_quotient_lyS :
-    Nat.card (lyS ⧸ commutator lyS) = 8 := by
-  have := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator lyS)
+    Nat.card (lyS lySeed ⧸ commutator (lyS lySeed)) = 8 := by
+  have := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator (lyS lySeed))
   rw [card_lyS, card_commutator_lyS] at this
   omega
 
 theorem isElementaryAbelian_quotient :
-    CFSG.IsElementaryAbelian 2 (lyS ⧸ commutator lyS) where
+    CFSG.IsElementaryAbelian 2 (lyS lySeed ⧸ commutator (lyS lySeed)) where
   is_comm := ⟨fun x y => by
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
@@ -260,11 +261,11 @@ theorem mk_ea {G : Type*} [Group G] (E : Subgroup G) (hc : ∀ x ∈ E, ∀ y �
   CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
 
 @[expose] def Lists
-    (l : List ℕ) (E : Subgroup lyS) : Prop :=
+    (l : List ℕ) (E : Subgroup (lyS lySeed)) : Prop :=
   (∀ i ∈ l, i < 256) ∧ ∀ i < 256, (i ∈ l ↔ sE i ∈ E)
 
 theorem eq_of_lists
-    {l : List ℕ} {E F : Subgroup lyS} (hE : Lists l E) (hF : Lists l F) :
+    {l : List ℕ} {E F : Subgroup (lyS lySeed)} (hE : Lists l E) (hF : Lists l F) :
     E = F := by
   ext g
   obtain ⟨i, hi, rfl⟩ := exists_sE g
@@ -298,7 +299,7 @@ theorem mem_spanBy {E : List ℕ} {x i : ℕ} :
   rfl
 
 theorem ea_chain :
-    ∀ k ≤ 4, ∀ E : Subgroup lyS, CFSG.IsElementaryAbelian 2 E →
+    ∀ k ≤ 4, ∀ E : Subgroup (lyS lySeed), CFSG.IsElementaryAbelian 2 E →
     Nat.card E = 2 ^ k → ∃ l ∈ sEA k, Lists l E := by
   intro k
   induction k with
@@ -316,7 +317,7 @@ theorem ea_chain :
     intro hk E hEA hE
     have hdvd : 2 ^ k ∣ Nat.card E := by rw [hE]; exact pow_dvd_pow 2 (Nat.le_succ k)
     obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
-    set E' : Subgroup lyS := K.map E.subtype with hE'def
+    set E' : Subgroup (lyS lySeed) := K.map E.subtype with hE'def
     have hE'card : Nat.card E' = 2 ^ k := by
       rw [hE'def, Subgroup.card_map_of_injective E.subtype_injective, hK]
     have hE'E : E' ≤ E := Subgroup.map_subtype_le K
@@ -327,7 +328,7 @@ theorem ea_chain :
     obtain ⟨x, hxE, hxE'⟩ : ∃ x ∈ E, x ∉ E' := by
       by_contra hcon
       push Not at hcon
-      have := Nat.card_mono (Set.toFinite (E' : Set lyS)) (fun y hy => hcon y hy)
+      have := Nat.card_mono (Set.toFinite (E' : Set (lyS lySeed))) (fun y hy => hcon y hy)
       simp only [SetLike.coe_sort_coe] at this
       rw [hE, hE'card, pow_succ] at this
       have hpos : 0 < 2 ^ k := by positivity
@@ -387,7 +388,7 @@ theorem ea_chain :
 @[expose] def listSubgroup
     (l : List ℕ) (hl : ∀ i ∈ l, i < 256)
     (hc : ∀ a ∈ l, ∀ b ∈ l, stm a b ∈ l) (h0 : 0 ∈ l)
-    (hinv : ∀ a ∈ l, stinv a ∈ l) : Subgroup lyS where
+    (hinv : ∀ a ∈ l, stinv a ∈ l) : Subgroup (lyS lySeed) where
   carrier := {g | ∃ i ∈ l, sE i = g}
   mul_mem' := by
     rintro _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
@@ -428,7 +429,7 @@ theorem ea4_mem
     · exact Or.inr h
 
 @[expose] def eaSub
-    {E : List ℕ} (hE : E ∈ sEA 4) : Subgroup lyS :=
+    {E : List ℕ} (hE : E ∈ sEA 4) : Subgroup (lyS lySeed) :=
   listSubgroup E (ea4_mem hE).1 (ea4_mem hE).2.1 (ea4_mem hE).2.2.1 (ea4_mem hE).2.2.2.1
 
 theorem eaSub_ea
@@ -447,7 +448,7 @@ theorem eaSub_ea
 theorem eaSub_card
     {E : List ℕ} (hE : E ∈ sEA 4) : Nat.card (eaSub hE) = 16 := by
   obtain ⟨hlen, hnd, hlt⟩ := tableFacts.eaLen E hE
-  have e : (eaSub hE : Set lyS) = (E.toFinset.image sE : Finset lyS) := by
+  have e : (eaSub hE : Set (lyS lySeed)) = (E.toFinset.image sE : Finset (lyS lySeed)) := by
     ext g
     simp only [eaSub, listSubgroup, Subgroup.coe_set_mk, Finset.coe_image, List.coe_toFinset]
     rfl
@@ -462,16 +463,16 @@ theorem e16b_mem :
     e16b ∈ sEA 4 := by rw [tableFacts.ea4]; simp
 
 @[expose] def lyE1 :
-    Subgroup lyS := eaSub e16a_mem
+    Subgroup (lyS lySeed) := eaSub e16a_mem
 @[expose] def lyE2 :
-    Subgroup lyS := eaSub e16b_mem
+    Subgroup (lyS lySeed) := eaSub e16b_mem
 
 theorem lists_eaSub
     {E : List ℕ} (hE : E ∈ sEA 4) : Lists E (eaSub hE) :=
   lists_listSubgroup _ _ _ _ _
 
 theorem ea16_iff
-    (E : Subgroup lyS) :
+    (E : Subgroup (lyS lySeed)) :
     (CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 16) ↔ E = lyE1 ∨ E = lyE2 := by
   constructor
   · rintro ⟨hEA, hcard⟩
@@ -495,18 +496,18 @@ theorem lyE1_ne_lyE2 :
   exact h3b ((lists_eaSub e16b_mem).2 3 (by norm_num) |>.2 (this.1 h3a))
 
 @[expose] def qSub :
-    Subgroup lyS :=
+    Subgroup (lyS lySeed) :=
   listSubgroup qList tableFacts.qLt tableFacts.qClosed tableFacts.qZero tableFacts.qInv
 
 theorem lists_qSub :
     Lists qList qSub := lists_listSubgroup _ _ _ _ _
 
 theorem sylowElt_q
-    {q : ℕ} (hq : q ∈ qList) : sylowElt q = (sE q : J) := by
+    {q : ℕ} (hq : q ∈ qList) : sylowElt lySeed q = (sE q : J lySeed) := by
   rw [sylowElt_eq (tableFacts.qLt q hq), sE_val (tableFacts.qLt q hq)]
 
 theorem lyQ_eq_map :
-    lyQ = qSub.map lyS.subtype := by
+    lyQ lySeed = qSub.map (lyS lySeed).subtype := by
   apply le_antisymm
   · rw [lyQ, Subgroup.closure_le]
     rintro _ ⟨q, hq, rfl⟩
@@ -529,11 +530,11 @@ theorem qSub_eq_sup :
 
 theorem lyQ_eq :
 
-    lyQ = (lyE1 ⊔ lyE2).map lyS.subtype := by rw [lyQ_eq_map, qSub_eq_sup]
+    lyQ lySeed = (lyE1 ⊔ lyE2).map (lyS lySeed).subtype := by rw [lyQ_eq_map, qSub_eq_sup]
 
 theorem card_qSub :
     Nat.card qSub = 64 := by
-  have e : (qSub : Set lyS) = (qList.toFinset.image sE : Finset lyS) := by
+  have e : (qSub : Set (lyS lySeed)) = (qList.toFinset.image sE : Finset (lyS lySeed)) := by
     ext g
     simp only [qSub, listSubgroup, Subgroup.coe_set_mk, Finset.coe_image, List.coe_toFinset]
     rfl
@@ -543,19 +544,19 @@ theorem card_qSub :
   exact sE_inj (tableFacts.qLt x (by simpa using hx)) (tableFacts.qLt y (by simpa using hy)) h
 
 theorem card_lyQ :
-    Nat.card lyQ = 64 := by
-  rw [lyQ_eq_map, Subgroup.card_map_of_injective lyS.subtype_injective, card_qSub]
+    Nat.card (lyQ lySeed) = 64 := by
+  rw [lyQ_eq_map, Subgroup.card_map_of_injective (lyS lySeed).subtype_injective, card_qSub]
 
 theorem lyQ_le :
 
-    lyQ ≤ lyS := by rw [lyQ_eq_map]; exact Subgroup.map_subtype_le _
+    lyQ lySeed ≤ lyS lySeed := by rw [lyQ_eq_map]; exact Subgroup.map_subtype_le _
 
 theorem lyQ_subgroupOf :
-    lyQ.subgroupOf lyS = lyE1 ⊔ lyE2 := by
-  rw [lyQ_eq, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective lyS.subtype_injective]
+    (lyQ lySeed).subgroupOf (lyS lySeed) = lyE1 ⊔ lyE2 := by
+  rw [lyQ_eq, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective (lyS lySeed).subtype_injective]
 
 theorem mem_lyQ
-    {x : J} : x ∈ lyQ ↔ ∃ q ∈ qList, (sE q : J) = x := by
+    {x : J lySeed} : x ∈ lyQ lySeed ↔ ∃ q ∈ qList, (sE q : J lySeed) = x := by
   rw [lyQ_eq_map]
   constructor
   · rintro ⟨_, ⟨q, hq, rfl⟩, rfl⟩
@@ -574,14 +575,14 @@ theorem isKleinFour_of_card_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
   · exact h
 
 theorem mem_center_lyQ
-    {q : ℕ} (hq : q ∈ qList) (hqQ : (sE q : J) ∈ lyQ) :
-    (⟨(sE q : J), hqQ⟩ : lyQ) ∈ Subgroup.center lyQ ↔ q ∈ zqList := by
+    {q : ℕ} (hq : q ∈ qList) (hqQ : (sE q : J lySeed) ∈ lyQ lySeed) :
+    (⟨(sE q : J lySeed), hqQ⟩ : lyQ lySeed) ∈ Subgroup.center (lyQ lySeed) ↔ q ∈ zqList := by
   rw [Subgroup.mem_center_iff, ← tableFacts.qCenter q hq]
   have hql := tableFacts.qLt q hq
   constructor
   · intro H r hr
     have hrl := tableFacts.qLt r hr
-    have := congrArg Subtype.val (H ⟨(sE r : J), mem_lyQ.2 ⟨r, hr, rfl⟩⟩)
+    have := congrArg Subtype.val (H ⟨(sE r : J lySeed), mem_lyQ.2 ⟨r, hr, rfl⟩⟩)
     simp only [Subgroup.coe_mul] at this
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, sE_mul hrl hql, sE_mul hql hrl] at this
     exact (sE_inj (mulTab_parts.1 r hrl q hql) (mulTab_parts.1 q hql r hrl)
@@ -594,27 +595,27 @@ theorem mem_center_lyQ
     rw [← hry, ← Subgroup.coe_mul, ← Subgroup.coe_mul, sE_mul hrl hql, sE_mul hql hrl, H r hr]
 
 theorem mem_center_lyQ_iff
-    (x : lyQ) :
-    x ∈ Subgroup.center lyQ ↔ ∃ q ∈ zqList, (sE q : J) = x := by
+    (x : lyQ lySeed) :
+    x ∈ Subgroup.center (lyQ lySeed) ↔ ∃ q ∈ zqList, (sE q : J lySeed) = x := by
   obtain ⟨q, hq, hqx⟩ := mem_lyQ.1 x.2
-  have hxe : x = ⟨(sE q : J), mem_lyQ.2 ⟨q, hq, rfl⟩⟩ := Subtype.ext hqx.symm
+  have hxe : x = ⟨(sE q : J lySeed), mem_lyQ.2 ⟨q, hq, rfl⟩⟩ := Subtype.ext hqx.symm
   constructor
   · intro hx
     rw [hxe, mem_center_lyQ hq] at hx
     exact ⟨q, hx, hqx⟩
   · rintro ⟨r, hr, hrx⟩
     have hrQ := (tableFacts.zq r hr).1
-    have : x = ⟨(sE r : J), mem_lyQ.2 ⟨r, hrQ, rfl⟩⟩ := Subtype.ext hrx.symm
+    have : x = ⟨(sE r : J lySeed), mem_lyQ.2 ⟨r, hrQ, rfl⟩⟩ := Subtype.ext hrx.symm
     rw [this, mem_center_lyQ hrQ]
     exact hr
 
 theorem isKleinFour_center_lyQ :
-    IsKleinFour (Subgroup.center lyQ) := by
+    IsKleinFour (Subgroup.center (lyQ lySeed)) := by
   have hzq : ∀ q ∈ zqList, q < 256 := fun q hq => tableFacts.qLt q (tableFacts.zq q hq).1
   apply isKleinFour_of_card_four
-  · rw [← Subgroup.card_map_of_injective lyQ.subtype_injective]
-    have e : (((Subgroup.center lyQ).map lyQ.subtype : Subgroup J) : Set J) =
-        ((zqList.toFinset.image fun q => (sE q : J)) : Finset J) := by
+  · rw [← Subgroup.card_map_of_injective (lyQ lySeed).subtype_injective]
+    have e : (((Subgroup.center (lyQ lySeed)).map (lyQ lySeed).subtype : Subgroup (J lySeed)) : Set (J lySeed)) =
+        ((zqList.toFinset.image fun q => (sE q : J lySeed)) : Finset (J lySeed)) := by
       ext x
       simp only [Subgroup.coe_map, Set.mem_image, SetLike.mem_coe, Subgroup.coe_subtype,
         Finset.coe_image, List.coe_toFinset, Set.mem_ofPred_eq]
@@ -644,7 +645,7 @@ theorem ea_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
   CFSG.IsElementaryAbelian.of_mulEquiv e hG
 
 theorem map_ea16
-    {E : Subgroup lyS} (hE : E = lyE1 ∨ E = lyE2) (f : lyS →* lyS)
+    {E : Subgroup (lyS lySeed)} (hE : E = lyE1 ∨ E = lyE2) (f : lyS lySeed →* lyS lySeed)
     (hf : Function.Injective f) : E.map f = lyE1 ∨ E.map f = lyE2 := by
   have h := (ea16_iff E).2 hE
   apply (ea16_iff _).1
@@ -652,7 +653,7 @@ theorem map_ea16
   rw [Subgroup.card_map_of_injective hf, h.2]
 
 theorem sup_le_of_maps
-    {f : lyS →* lyS} (hf : Function.Injective f) :
+    {f : lyS lySeed →* lyS lySeed} (hf : Function.Injective f) :
     (lyE1 ⊔ lyE2).map f ≤ lyE1 ⊔ lyE2 := by
   rw [Subgroup.map_sup]
   apply sup_le
@@ -664,43 +665,43 @@ theorem sup_le_of_maps
     · exact le_sup_right
 
 theorem lyQ_characteristic :
-    (lyQ.subgroupOf lyS).Characteristic := by
+    ((lyQ lySeed).subgroupOf (lyS lySeed)).Characteristic := by
   rw [lyQ_subgroupOf, Subgroup.characteristic_iff_map_le]
   intro φ
   exact sup_le_of_maps φ.injective
 
 theorem lyQ_weakly_closed
-    (g : J) (hg : lyQ.map (MulAut.conj g).toMonoidHom ≤ lyS) :
-    lyQ.map (MulAut.conj g).toMonoidHom = lyQ := by
+    (g : J lySeed) (hg : (lyQ lySeed).map (MulAut.conj g).toMonoidHom ≤ lyS lySeed) :
+    (lyQ lySeed).map (MulAut.conj g).toMonoidHom = lyQ lySeed := by
   set φ := (MulAut.conj g).toMonoidHom
   have hφ : Function.Injective φ := (MulAut.conj g).injective
-  have key : ∀ E : Subgroup lyS, (E = lyE1 ∨ E = lyE2) → (E.map lyS.subtype).map φ ≤ lyQ := by
+  have key : ∀ E : Subgroup (lyS lySeed), (E = lyE1 ∨ E = lyE2) → (E.map (lyS lySeed).subtype).map φ ≤ lyQ lySeed := by
     intro E hE
-    have hEQ : E.map lyS.subtype ≤ lyQ := by
+    have hEQ : E.map (lyS lySeed).subtype ≤ lyQ lySeed := by
       rw [lyQ_eq]
       apply Subgroup.map_mono
       rcases hE with rfl | rfl
       · exact le_sup_left
       · exact le_sup_right
-    have hle : (E.map lyS.subtype).map φ ≤ lyS := le_trans (Subgroup.map_mono hEQ) hg
-    set F := ((E.map lyS.subtype).map φ).subgroupOf lyS
+    have hle : (E.map (lyS lySeed).subtype).map φ ≤ lyS lySeed := le_trans (Subgroup.map_mono hEQ) hg
+    set F := ((E.map (lyS lySeed).subtype).map φ).subgroupOf (lyS lySeed)
     have h16 := (ea16_iff E).2 hE
     have eqv : E ≃* F :=
-      ((E.equivMapOfInjective lyS.subtype lyS.subtype_injective).trans
-        ((E.map lyS.subtype).equivMapOfInjective φ hφ)).trans
+      ((E.equivMapOfInjective (lyS lySeed).subtype (lyS lySeed).subtype_injective).trans
+        ((E.map (lyS lySeed).subtype).equivMapOfInjective φ hφ)).trans
         (Subgroup.subgroupOfEquivOfLe hle).symm
     have hF : F = lyE1 ∨ F = lyE2 :=
       (ea16_iff F).1 ⟨ea_of_mulEquiv (G := E) (H := F) eqv h16.1,
         by rw [← Nat.card_congr eqv.toEquiv, h16.2]⟩
-    have hmapF : (E.map lyS.subtype).map φ = F.map lyS.subtype := by
+    have hmapF : (E.map (lyS lySeed).subtype).map φ = F.map (lyS lySeed).subtype := by
       rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hle]
     rw [hmapF, lyQ_eq]
     apply Subgroup.map_mono
     rcases hF with h | h <;> rw [h]
     · exact le_sup_left
     · exact le_sup_right
-  have hle : lyQ.map φ ≤ lyQ := by
-    have e : lyQ.map φ = (lyE1.map lyS.subtype).map φ ⊔ (lyE2.map lyS.subtype).map φ := by
+  have hle : (lyQ lySeed).map φ ≤ lyQ lySeed := by
+    have e : (lyQ lySeed).map φ = (lyE1.map (lyS lySeed).subtype).map φ ⊔ (lyE2.map (lyS lySeed).subtype).map φ := by
       rw [lyQ_eq, Subgroup.map_sup, Subgroup.map_sup]
     rw [e]
     exact sup_le (key lyE1 (Or.inl rfl)) (key lyE2 (Or.inr rfl))
@@ -719,7 +720,7 @@ theorem sE_pow
 
 theorem mem_center_sE
     {i : ℕ} (hi : i < 256) :
-    sE i ∈ Subgroup.center lyS ↔ i = 0 ∨ i = 6 := by
+    sE i ∈ Subgroup.center (lyS lySeed) ↔ i = 0 ∨ i = 6 := by
   rw [center_lyS, mem_zpowers_zS, zS_eq]
   constructor
   · rintro (h | h)
@@ -731,13 +732,13 @@ theorem mem_center_sE
 
 theorem quot_pow_eq_one
     {i : ℕ} (hi : i < 256) (n : ℕ) :
-    ((sE i : lyS) : lyS ⧸ Subgroup.center lyS) ^ n = 1 ↔ tpow sTab i n = 0 ∨ tpow sTab i n = 6 := by
+    ((sE i : lyS lySeed) : lyS lySeed ⧸ Subgroup.center (lyS lySeed)) ^ n = 1 ↔ tpow sTab i n = 0 ∨ tpow sTab i n = 6 := by
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, (sE_pow hi n).2,
     mem_center_sE (sE_pow hi n).1]
 
 theorem orderOf_quotient_center
     (i : ℕ) (hi : i < 256) :
-    orderOf ((sE i : lyS) : lyS ⧸ Subgroup.center lyS) = 8 ↔
+    orderOf ((sE i : lyS lySeed) : lyS lySeed ⧸ Subgroup.center (lyS lySeed)) = 8 ↔
       ord8Mod sTab [0, 6] i = true := by
   have h8 := quot_pow_eq_one hi 8
   have h4 := quot_pow_eq_one hi 4
@@ -759,13 +760,13 @@ theorem orderOf_quotient_center
     exact orderOf_eq_prime_pow (p := 2) (n := 2) e4 e8
 
 theorem isSolvable_mulAut_lyS :
-    Group.IsSolvable (MulAut lyS) := by
-  have hS : IsPGroup 2 lyS := IsPGroup.of_card (n := 8) (by rw [card_lyS]; norm_num)
+    Group.IsSolvable (MulAut (lyS lySeed)) := by
+  have hS : IsPGroup 2 (lyS lySeed) := IsPGroup.of_card (n := 8) (by rw [card_lyS]; norm_num)
   apply CFSG.Sporadic.SchreierLemmas.characteristic_Frattini_coset_automorphisms hS
-    (Subgroup.center lyS) (k := 8) isElementaryAbelian_quotient card_quotient_lyS
+    (Subgroup.center (lyS lySeed)) (k := 8) isElementaryAbelian_quotient card_quotient_lyS
   have hF := tableFacts
   have h38 : (38 : ℕ) < 256 := by norm_num
-  have hmk : ∀ i < 256, ∀ j < 256, ((sE i : lyS) : lyS ⧸ commutator lyS) = (sE j : lyS) ↔
+  have hmk : ∀ i < 256, ∀ j < 256, ((sE i : lyS lySeed) : lyS lySeed ⧸ commutator (lyS lySeed)) = (sE j : lyS lySeed) ↔
       stm (stinv i) j ∈ sD := by
     intro i hi j hj
     rw [QuotientGroup.eq, sE_inv hi, sE_mul (stinv_lt hi) hj, mem_commutator_lyS]
@@ -775,7 +776,7 @@ theorem isSolvable_mulAut_lyS :
       exact hd
     · intro h
       exact ⟨_, h, rfl⟩
-  refine ⟨((sE 38 : lyS) : lyS ⧸ commutator lyS), ⟨?_, ?_⟩, ?_⟩
+  refine ⟨((sE 38 : lyS lySeed) : lyS lySeed ⧸ commutator (lyS lySeed)), ⟨?_, ?_⟩, ?_⟩
   · rw [Ne, QuotientGroup.eq_one_iff, mem_commutator_lyS]
     rintro ⟨d, hd, he⟩
     rw [sE_inj (hF.dLt d hd) h38 he] at hd
@@ -803,7 +804,7 @@ theorem isSolvable_mulAut_lyS :
     · exfalso
       have hdl := hF.dLt d hd
       have hidl := mulTab_parts.1 i hi d hdl
-      have hy : ((sE (stm i d) : lyS) : lyS ⧸ commutator lyS) = (sE i : lyS) := by
+      have hy : ((sE (stm i d) : lyS lySeed) : lyS lySeed ⧸ commutator (lyS lySeed)) = (sE i : lyS lySeed) := by
         rw [QuotientGroup.eq, ← sE_mul hi hdl, mul_inv_rev, mul_assoc, inv_mul_cancel,
           mul_one]
         exact Subgroup.inv_mem _ ((mem_commutator_lyS _).2 ⟨d, hd, rfl⟩)
@@ -812,13 +813,13 @@ theorem isSolvable_mulAut_lyS :
     · exact ((hmk 38 h38 i hi).2 h).symm
 
 theorem sylowGen_mem_lyC'
-    (k : Fin 6) : sylowGen k ∈ lyC := by
+    (k : Fin 6) : sylowGen lySeed k ∈ lyC lySeed := by
   unfold sylowGen
   split_ifs
-  · exact evalWord_mem fun l _ => cStar_mem _
+  · exact evalWord_mem fun l _ => cStar_mem lySeed _
   · exact lyz_mem_lyC
 
-theorem lyS_le_lyC : lyS ≤ lyC := by
+theorem lyS_le_lyC : lyS lySeed ≤ lyC lySeed := by
   rw [lyS, Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
   exact sylowGen_mem_lyC' k
@@ -838,36 +839,36 @@ theorem commutator_alternating_eleven : commutator (alternatingGroup (Fin 11)) =
   · exact h
 
 theorem zC_mem_commutator :
-    zC ∈ commutator lyC := by
-  have hle : (commutator lyS).map (Subgroup.inclusion lyS_le_lyC) ≤ commutator lyC := by
+    zC ∈ commutator (lyC lySeed) := by
+  have hle : (commutator (lyS lySeed)).map (Subgroup.inclusion lyS_le_lyC) ≤ commutator (lyC lySeed) := by
     rw [map_commutator_eq, _root_.commutator_def]
     exact Subgroup.commutator_mono le_top le_top
   exact hle ⟨zS, zS_mem_commutator, rfl⟩
 
 theorem commutator_quotient_zGroup :
-    commutator (lyC ⧸ zGroup) = ⊤ := by
+    commutator (lyC lySeed ⧸ zGroup) = ⊤ := by
   have h : (commutator (alternatingGroup (Fin 11))).map lyCoverEquiv.symm.toMonoidHom =
-      commutator (lyC ⧸ zGroup) := by
+      commutator (lyC lySeed ⧸ zGroup) := by
     rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective _ lyCoverEquiv.symm.surjective,
       _root_.commutator_def]
   rw [← h, commutator_alternating_eleven,
     Subgroup.map_top_of_surjective _ lyCoverEquiv.symm.surjective]
 
 theorem commutator_lyC :
-    commutator lyC = ⊤ := by
+    commutator (lyC lySeed) = ⊤ := by
   rw [eq_top_iff]
   intro c _
-  have hmap : (commutator lyC).map (QuotientGroup.mk' zGroup) = commutator (lyC ⧸ zGroup) := by
+  have hmap : (commutator (lyC lySeed)).map (QuotientGroup.mk' zGroup) = commutator (lyC lySeed ⧸ zGroup) := by
     rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective _
       (QuotientGroup.mk'_surjective zGroup), _root_.commutator_def]
-  have hc : (c : lyC ⧸ zGroup) ∈ (commutator lyC).map (QuotientGroup.mk' zGroup) := by
+  have hc : (c : lyC lySeed ⧸ zGroup) ∈ (commutator (lyC lySeed)).map (QuotientGroup.mk' zGroup) := by
     rw [hmap, commutator_quotient_zGroup]
     exact Subgroup.mem_top _
   obtain ⟨n, hn, hnc⟩ := hc
   have hz : n⁻¹ * c ∈ zGroup := by
     rw [← QuotientGroup.eq]
     exact hnc
-  have hz' : n⁻¹ * c ∈ commutator lyC := by
+  have hz' : n⁻¹ * c ∈ commutator (lyC lySeed) := by
     rcases mem_zGroup.1 hz with h | h
     · rw [h]; exact Subgroup.one_mem _
     · rw [h]; exact zC_mem_commutator
@@ -875,24 +876,24 @@ theorem commutator_lyC :
   rwa [mul_inv_cancel_left] at this
 
 theorem sylow_structure_automorphisms :
-    (∃ P : Sylow 2 J, (P : Subgroup J) = lyS) ∧ Nat.card lyS = 256 ∧
-    Subgroup.center lyS = Subgroup.zpowers ⟨lyz, lyz_mem_lyS⟩ ∧
-    Nat.card (commutator lyS) = 32 ∧ (⟨lyz, lyz_mem_lyS⟩ : lyS) ∈ commutator lyS ∧
-    CFSG.IsElementaryAbelian 2 (lyS ⧸ commutator lyS) ∧ Nat.card (lyS ⧸ commutator lyS) = 8 ∧
-    (∃ E₁ E₂ : Subgroup lyS, E₁ ≠ E₂ ∧
-      (∀ E : Subgroup lyS, (CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 16) ↔
+    (∃ P : Sylow 2 (J lySeed), (P : Subgroup (J lySeed)) = lyS lySeed) ∧ Nat.card (lyS lySeed) = 256 ∧
+    Subgroup.center (lyS lySeed) = Subgroup.zpowers ⟨lyz lySeed, lyz_mem_lyS⟩ ∧
+    Nat.card (commutator (lyS lySeed)) = 32 ∧ (⟨lyz lySeed, lyz_mem_lyS⟩ : lyS lySeed) ∈ commutator (lyS lySeed) ∧
+    CFSG.IsElementaryAbelian 2 (lyS lySeed ⧸ commutator (lyS lySeed)) ∧ Nat.card (lyS lySeed ⧸ commutator (lyS lySeed)) = 8 ∧
+    (∃ E₁ E₂ : Subgroup (lyS lySeed), E₁ ≠ E₂ ∧
+      (∀ E : Subgroup (lyS lySeed), (CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 16) ↔
         E = E₁ ∨ E = E₂) ∧
-      lyQ = (E₁ ⊔ E₂).map lyS.subtype) ∧
-    Nat.card lyQ = 64 ∧ Nonempty (Subgroup.center lyQ ≃* Multiplicative (ZMod 2 × ZMod 2)) ∧
-    lyQ ≤ lyS ∧ (lyQ.subgroupOf lyS).Characteristic ∧
-    (∀ g : J, lyQ.map (MulAut.conj g).toMonoidHom ≤ lyS →
-      lyQ.map (MulAut.conj g).toMonoidHom = lyQ) ∧
-    Group.IsSolvable (MulAut lyS) ∧ commutator lyC = ⊤ := by
+      lyQ lySeed = (E₁ ⊔ E₂).map (lyS lySeed).subtype) ∧
+    Nat.card (lyQ lySeed) = 64 ∧ Nonempty (Subgroup.center (lyQ lySeed) ≃* Multiplicative (ZMod 2 × ZMod 2)) ∧
+    lyQ lySeed ≤ lyS lySeed ∧ ((lyQ lySeed).subgroupOf (lyS lySeed)).Characteristic ∧
+    (∀ g : J lySeed, (lyQ lySeed).map (MulAut.conj g).toMonoidHom ≤ lyS lySeed →
+      (lyQ lySeed).map (MulAut.conj g).toMonoidHom = lyQ lySeed) ∧
+    Group.IsSolvable (MulAut (lyS lySeed)) ∧ commutator (lyC lySeed) = ⊤ := by
   have := isKleinFour_center_lyQ
   exact ⟨⟨lySylow, rfl⟩, card_lyS, center_lyS, card_commutator_lyS, zS_mem_commutator,
     isElementaryAbelian_quotient, card_quotient_lyS,
     ⟨lyE1, lyE2, lyE1_ne_lyE2, ea16_iff, lyQ_eq⟩, card_lyQ,
-    IsKleinFour.nonempty_mulEquiv (G₁ := Subgroup.center lyQ),
+    IsKleinFour.nonempty_mulEquiv (G₁ := Subgroup.center (lyQ lySeed)),
     lyQ_le, lyQ_characteristic, lyQ_weakly_closed, isSolvable_mulAut_lyS, commutator_lyC⟩
 
 end CFSG.Sporadic.LySchreier

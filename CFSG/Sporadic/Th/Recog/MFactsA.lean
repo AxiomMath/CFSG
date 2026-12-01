@@ -516,8 +516,9 @@ theorem exists_swap_z_q0 :
       calc y * z = (y * z * y⁻¹) * y := by group
         _ = z * y := by rw [hyz']
     have hyM : y ∈ M := by
-      have hyC : y ∈ Subgroup.centralizer ({a} : Set J) :=
-        Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [z_eq_a] using hycomm)
+      have hyC : y ∈ Subgroup.centralizer ({a} : Set J) := by
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+        simpa [z_eq_a] using hycomm
       rwa [hCM] at hyC
     have hq0z : (q 0 : J) = z := by
       calc (q 0 : J) = y⁻¹ * z * y := hq0eq.symm
@@ -537,14 +538,15 @@ theorem exists_swap_z_q0 :
       change x ∈ Subgroup.centralizer ({q0M} : Set ↥M) at hx
       refine ⟨x.2, ?_⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        have := Subgroup.mem_centralizer_singleton_iff.mp hx
-        simpa [q0M] using congrArg Subtype.val this)
+        have h := (Subgroup.mem_centralizer_singleton_iff.mp hx).eq
+        rw [commute_iff_eq]
+        simpa [q0M] using congrArg Subtype.val h)
     · rintro ⟨huM, huC⟩
       refine ⟨⟨u, huM⟩, ?_, rfl⟩
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
         apply Subtype.ext
         simpa [q0M] using
-          (Subgroup.mem_centralizer_singleton_iff (g := (q 0 : J)) (k := u)).mp huC)
+          ((Subgroup.mem_centralizer_singleton_iff (g := (q 0 : J)) (k := u)).mp huC).eq)
   have hmap2 : (C0.map M.subtype).map (MulAut.conj y).toMonoidHom =
       Ck.map M.subtype := by
     ext u
@@ -557,7 +559,7 @@ theorem exists_swap_z_q0 :
       have hvz : v * z = z * v := by
         have hvM' : v ∈ Subgroup.centralizer ({a} : Set J) := by
           simpa [hCM] using hvM
-        simpa [z_eq_a] using Subgroup.mem_centralizer_singleton_iff.mp hvM'
+        simpa [z_eq_a] using (Subgroup.mem_centralizer_singleton_iff.mp hvM').eq
       have huM : y * v * y⁻¹ ∈ M := by
         have hcomm : (y * v * y⁻¹) * z = z * (y * v * y⁻¹) := by
           calc (y * v * y⁻¹) * z = y * v * (y⁻¹ * z * y) * y⁻¹ := by group
@@ -566,8 +568,9 @@ theorem exists_swap_z_q0 :
             _ = y * (q 0 * v) * y⁻¹ := by rw [hvq0]
             _ = (y * q 0 * y⁻¹) * (y * v * y⁻¹) := by group
             _ = z * (y * v * y⁻¹) := by rw [hyz]
-        have hc : y * v * y⁻¹ ∈ Subgroup.centralizer ({a} : Set J) :=
-          Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [z_eq_a] using hcomm)
+        have hc : y * v * y⁻¹ ∈ Subgroup.centralizer ({a} : Set J) := by
+          rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+          simpa [z_eq_a] using hcomm
         simpa [hCM] using hc
       have huk : (y * v * y⁻¹) * k = k * (y * v * y⁻¹) := by
         calc (y * v * y⁻¹) * (y * z * y⁻¹) = y * (v * z) * y⁻¹ := by group
@@ -588,7 +591,7 @@ theorem exists_swap_z_q0 :
       have hxz : (x : J) * z = z * (x : J) := by
         have hxM' : (x : J) ∈ Subgroup.centralizer ({a} : Set J) := by
           simp [hCM]
-        simpa [z_eq_a] using Subgroup.mem_centralizer_singleton_iff.mp hxM'
+        simpa [z_eq_a] using (Subgroup.mem_centralizer_singleton_iff.mp hxM').eq
       let v : J := y⁻¹ * (x : J) * y
       have hvM : v ∈ M := by
         have hconj : v * z * v⁻¹ = z := by
@@ -600,8 +603,9 @@ theorem exists_swap_z_q0 :
         have hcomm : v * z = z * v := by
           calc v * z = (v * z * v⁻¹) * v := by group
             _ = z * v := by rw [hconj]
-        have hc : v ∈ Subgroup.centralizer ({a} : Set J) :=
-          Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [z_eq_a] using hcomm)
+        have hc : v ∈ Subgroup.centralizer ({a} : Set J) := by
+          rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+          simpa [z_eq_a] using hcomm
         rw [← hCM]
         exact hc
       have hvq0 : v * q 0 = q 0 * v := by

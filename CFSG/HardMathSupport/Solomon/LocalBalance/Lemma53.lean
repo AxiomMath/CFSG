@@ -617,7 +617,7 @@ theorem A3_false_of_comm {Q : Type} [Group Q] (K : Subgroup Q)
     have hb : (b : Q) ∈ (⊥ : Subgroup Q) := h1 ▸ b.2
     rw [Subgroup.mem_bot] at ha hb
     rw [ha, hb]⟩
-  have : Subsingleton (K ⧸ Subgroup.center K) := inferInstance
+  have : Subsingleton (K ⧸ Subgroup.center K) := Quotient.instSubsingletonQuotient _
   exact (hs.toNontrivial.exists_pair_ne).elim fun a ⟨b, hab⟩ => hab (Subsingleton.elim a b)
 
 theorem not_stronglyBalanced_of_le_lambdaOf {B : Subgroup G} {b : G} {L : Subgroup G}
@@ -827,6 +827,7 @@ theorem core_fixSub_eq_bot (i6 : Input9_2_8) (hY : CFSG.Open.IsQuasisimple Y)
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact i6 Y hY hcore α hα (orderOf_eq_prime hα3 h1)
 
+omit [Finite Y] in
 theorem A4_ne_bot {X L : Subgroup Y} (h : GLAPComponent 3 X L) : L ≠ ⊥ := by
   intro hL
   have h3 := h.2.2.1
@@ -837,7 +838,8 @@ theorem A4_ne_bot {X L : Subgroup Y} (h : GLAPComponent 3 X L) : L ≠ ⊥ := by
   obtain ⟨-, hsimple⟩ := h3.2.2
   have := hsimple.toNontrivial
   have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X))) := inferInstance
+      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X))) :=
+    Quotient.instSubsingletonQuotient _
   exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem eq_one_of_fixes_component (i5 : Input9_5) (i7 : Input14_5Aut)

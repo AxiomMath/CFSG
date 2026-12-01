@@ -25,7 +25,7 @@ open CFSG.Sporadic.HS.Native (hsData)
 private theorem presentation_eq : SporadicName.HS.presentation = Sporadic.hsPresentation := rfl
 
 theorem generatorCount_eq : Sporadic.hsPresentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 noncomputable abbrev JD : Subgroup (GL (Fin hsData.d) (ZMod 2)) :=
   J hsData

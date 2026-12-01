@@ -56,13 +56,13 @@ theorem isTransvectionWith_sq_mul_conj {z g : V ≃ₗ[ZMod 3] V} {u : V} {φ : 
     rw [hu'def]; change φ (g.symm (g u)) = 1; rw [LinearEquiv.symm_apply_apply, hφu]
   have hz' : ∀ y, (g * z * g⁻¹) y = -y - φ (g⁻¹ y) • u' := by
     intro y
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hz, map_sub, map_neg, map_smul]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hz, map_sub, map_neg, map_smul]
     congr 2
     change g (g.symm y) = y
     rw [LinearEquiv.apply_symm_apply]
   have ht : ∀ y, (z * (g * z * g⁻¹)) y = y + φ y • u + φ (g⁻¹ y) • u' := by
     intro y
-    rw [LinearEquiv.mul_apply, hz', map_sub, map_neg, map_smul, hz, hz, hgu, zero_smul,
+    rw [mul_apply_eq_comp, hz', map_sub, map_neg, map_smul, hz, hz, hgu, zero_smul,
       sub_zero]
     module
   have hψlin : ∀ a b : V, φ (g⁻¹ (a + b)) = φ (g⁻¹ a) + φ (g⁻¹ b) := fun a b => by
@@ -76,7 +76,7 @@ theorem isTransvectionWith_sq_mul_conj {z g : V ≃ₗ[ZMod 3] V} {u : V} {φ : 
   ·
     have h2 : ((z * (g * z * g⁻¹)) ^ 2) y - (y + φ y • (p • u')) =
         (3 : ℕ) • (φ y • u + φ (g⁻¹ y) • u') := by
-      rw [pow_two, LinearEquiv.mul_apply, ht y, ht, map_add, map_add, map_smul, map_smul, hφu,
+      rw [pow_two, mul_apply_eq_comp, ht y, ht, map_add, map_add, map_smul, map_smul, hφu,
         hgu, hψlin, hψlin, hψsmul, hψsmul, hψu', ← hpdef]
       simp only [smul_eq_mul, mul_one, mul_zero, add_zero]
       module
@@ -112,14 +112,14 @@ theorem exists_functional_of_quaternion (hV : finrank (ZMod 3) V = 3)
     push Not at hcon
     exact hz1 (LinearEquiv.ext hcon)
   have hzz' : ∀ y, z (z y) = y := fun y => by
-    rw [← LinearEquiv.mul_apply, hzz, LinearEquiv.coe_one, id]
+    rw [← mul_apply_eq_comp, hzz, FunLike.coe_one_eq_id, id]
   set w := z v - v with hwdef
   have hzw : z w = -w := by rw [hwdef, map_sub, hzz', neg_sub]
   have hw0 : w ≠ 0 := sub_ne_zero.mpr hv
   have hzh₀ : ∀ y, z (h₀ y) = h₀ (z y) := fun y => by
-    rw [← hh₀z, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [← hh₀z, mul_apply_eq_comp, mul_apply_eq_comp]
   have hzhw : z (h₀ w) = -h₀ w := by rw [hzh₀, hzw, map_neg]
-  have hhhw : h₀ (h₀ w) = -w := by rw [← LinearEquiv.mul_apply, hh₀z, hzw]
+  have hhhw : h₀ (h₀ w) = -w := by rw [← mul_apply_eq_comp, hh₀z, hzw]
   have hzu : z u = u := huH z hzH
   have hli : LinearIndependent (ZMod 3) ![w, h₀ w, u] := by
     rw [Fintype.linearIndependent_iff]
@@ -177,7 +177,7 @@ theorem exists_functional_of_quaternion (hV : finrank (ZMod 3) V = 3)
       rw [commutatorSpace, Submodule.span_le]
       rintro _ ⟨h, hh, y, rfl⟩
       apply hker
-      rw [map_sub, ← LinearEquiv.mul_apply, ← hzc h hh, LinearEquiv.mul_apply, hP2 y, map_sub,
+      rw [map_sub, ← mul_apply_eq_comp, ← hzc h hh, mul_apply_eq_comp, hP2 y, map_sub,
         map_neg, map_smul, huH h hh]
       abel
     exact hle hy
@@ -222,7 +222,7 @@ theorem apply_eq_zero_of_sq_eq (hφu : φ u = 1) (hz : ∀ y, z y = -y - φ y �
     (hh₀z : h₀ * h₀ = z) {y : V} (hy : φ y = 0) : φ (h₀ y) = 0 := by
   have hu : u ≠ 0 := fun h => by rw [h, map_zero] at hφu; exact zero_ne_one hφu
   have h1 : z (h₀ y) = -h₀ y := by
-    rw [← hh₀z, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply h₀ h₀ y, hh₀z, hz y, hy,
+    rw [← hh₀z, mul_apply_eq_comp, ← mul_apply_eq_comp h₀ h₀ y, hh₀z, hz y, hy,
       zero_smul, sub_zero, map_neg]
   have h2 := hz (h₀ y)
   rw [h1] at h2
@@ -236,7 +236,7 @@ theorem irreducible_of_quaternion (hV : finrank (ZMod 3) V = 3) (hφu : φ u = 1
   have hfill : ∀ y ∈ Y, y ≠ 0 → φ y = 0 → ∀ v, φ v = 0 → v ∈ Y := by
     intro y hy hy0 hφy v hv
     have hli := linearIndependent_pair_of_apply_apply_eq_neg (h := h₀) hy0
-      (by rw [← LinearEquiv.mul_apply, hh₀z, hz, hφy, zero_smul, sub_zero])
+      (by rw [← mul_apply_eq_comp, hh₀z, hz, hφy, zero_smul, sub_zero])
     obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp
       (mem_span_pair_of_apply_eq_zero hV hφu hφy (apply_eq_zero_of_sq_eq hφu hz hh₀z hφy) hli hv)
     exact Y.add_mem (Y.smul_mem a hy) (Y.smul_mem b (hY h₀ hh₀G y hy))
@@ -333,7 +333,7 @@ theorem exists_mem_apply_eq_zero (hV : finrank (ZMod 3) V = 3) (hφu : φ u = 1)
     have hφh₀w₀ : φ (h₀ w₀) = 0 := apply_eq_zero_of_sq_eq hφu hz hh₀z hφw₀
     have hli₀ : LinearIndependent (ZMod 3) ![w₀, h₀ w₀] :=
       linearIndependent_pair_of_apply_apply_eq_neg hw₀0
-        (by rw [← LinearEquiv.mul_apply, hh₀z, hz, hφw₀, zero_smul, sub_zero])
+        (by rw [← mul_apply_eq_comp, hh₀z, hz, hφw₀, zero_smul, sub_zero])
     have hq : φ (x (h₀ w₀)) ≠ 0 := fun hq =>
       false_of_apply_pair hV hφu hxW hφw₀ hφh₀w₀ hli₀ (by rw [hxw₀, hφw₀]) hq
     obtain ⟨h, hhG, hhz, hhu, hxhw₀⟩ : ∃ h ∈ G, h * h = z ∧ h u = u ∧ φ (x (h w₀)) = 1 := by
@@ -342,8 +342,8 @@ theorem exists_mem_apply_eq_zero (hV : finrank (ZMod 3) V = 3) (hφu : φ u = 1)
       · have hzh : z * h₀ = h₀ * z := by rw [← hh₀z, mul_assoc]
         refine ⟨z * h₀, G.mul_mem hzG hh₀G, ?_, ?_, ?_⟩
         · rw [mul_assoc, ← mul_assoc h₀, ← hzh, ← mul_assoc, ← mul_assoc, hzz, one_mul, hh₀z]
-        · rw [LinearEquiv.mul_apply, hh₀u, hzu]
-        · rw [LinearEquiv.mul_apply, hz (h₀ w₀), hφh₀w₀, zero_smul, sub_zero, map_neg, map_neg,
+        · rw [mul_apply_eq_comp, hh₀u, hzu]
+        · rw [mul_apply_eq_comp, hz (h₀ w₀), hφh₀w₀, zero_smul, sub_zero, map_neg, map_neg,
             hq2]
           decide
     have hxinvu : x⁻¹ u = u - w₀ := by
@@ -354,13 +354,13 @@ theorem exists_mem_apply_eq_zero (hV : finrank (ZMod 3) V = 3) (hφu : φ u = 1)
       rw [LinearEquiv.symm_apply_eq, hhu]
     have hhinvw₀ : h⁻¹ w₀ = -h w₀ := by
       change h.symm w₀ = -h w₀
-      rw [LinearEquiv.symm_apply_eq, map_neg, ← LinearEquiv.mul_apply, hhz, hz, hφw₀, zero_smul,
+      rw [LinearEquiv.symm_apply_eq, map_neg, ← mul_apply_eq_comp, hhz, hz, hφw₀, zero_smul,
         sub_zero, neg_neg]
     refine ⟨x * h * x⁻¹, G.mul_mem (G.mul_mem hxG hhG) (G.inv_mem hxG), ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxinvu, map_sub, hhu, map_sub, map_sub,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hxinvu, map_sub, hhu, map_sub, map_sub,
         hp, hxhw₀]
       exact sub_self _
-    · rw [mul_inv_rev, mul_inv_rev, inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    · rw [mul_inv_rev, mul_inv_rev, inv_inv, mul_apply_eq_comp, mul_apply_eq_comp,
         hxinvu, map_sub, hhinvu, hhinvw₀, sub_neg_eq_add, map_add, map_add, hp, hxhw₀]
       decide
   ·
@@ -388,8 +388,8 @@ theorem rank3II_3_13 (hV : finrank (ZMod 3) V = 3) {G H : Subgroup (V ≃ₗ[ZMo
   have hx3 : ∀ y, x (x (x y)) = y := fun y => by
     have h := pow_orderOf_eq_one x
     rw [hx] at h
-    have : (x ^ 3) y = y := by rw [h, LinearEquiv.coe_one, id]
-    rwa [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    have : (x ^ 3) y = y := by rw [h, FunLike.coe_one_eq_id, id]
+    rwa [pow_three, mul_apply_eq_comp, mul_apply_eq_comp] at this
   have hCx' : ∀ y, x y = y → φ y = 0 := fun y hy => (hW y).mp (hCx y hy)
   have hxW' : ∃ w, φ w = 0 ∧ φ (x w) ≠ 0 := by
     obtain ⟨w, hw, hxw⟩ := hxW

@@ -52,7 +52,7 @@ theorem eq_bot_of_normal_odd (hn : 2 ≤ S.width) (hO : ∀ t ∈ S.QG, orderOf 
       _ = S.z := by rw [h, one_mul]
   have hord : ∀ u : G, u * u = 1 → u ≠ 1 → orderOf u = 2 := fun u hu hu1 =>
     orderOf_eq_prime (by rw [pow_two]; exact hu) hu1
-  exact S.eq_bot_of_odd S.QG.one_mem (fun x _ => mem_centralizer_singleton_iff.mpr (by group))
+  exact S.eq_bot_of_odd S.QG.one_mem (fun x _ => mem_centralizer_singleton_iff.mpr (Commute.one_right x))
     (fun c _ k hk => hXn.conj_mem k hk c) hX (by group) ht2 (hO t htQ (hord t ht2 ht1))
     (hO _ htzQ (hord _ htz2 htz1))
 

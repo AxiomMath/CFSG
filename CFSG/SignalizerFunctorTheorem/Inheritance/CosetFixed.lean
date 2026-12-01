@@ -49,7 +49,7 @@ theorem exists_fixed_of_coprime {H : Type*} [Group H] [Finite H] {p : ℕ} (hp :
   have : Fact p.Prime := ⟨hp⟩
   have hmap : ∀ x : {x : H // x * w⁻¹ ∈ N}, a * x.1 * a⁻¹ * w⁻¹ ∈ N := by
     intro x
-    have h1 : a * (x.1 * w⁻¹) * a⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance _ x.2 a
+    have h1 : a * (x.1 * w⁻¹) * a⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem _ x.2 a
     have h2 : a * x.1 * a⁻¹ * w⁻¹ = (a * (x.1 * w⁻¹) * a⁻¹) * (a * w * a⁻¹ * w⁻¹) := by group
     rw [h2]
     exact mul_mem h1 hw

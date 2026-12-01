@@ -105,7 +105,7 @@ theorem inFGroup_quot_of_normal_simple {N : Type} [Group N] [Finite N]
         group
       have h2 : n * l * n⁻¹ * l⁻¹ ∈ C := (QuotientGroup.eq_one_iff _).mp h1
       have h3 : n * l * n⁻¹ * l⁻¹ ∈ L :=
-        L.mul_mem (Subgroup.Normal.conj_mem inferInstance l hl n) (L.inv_mem hl)
+        L.mul_mem ((inferInstance : L.Normal).conj_mem l hl n) (L.inv_mem hl)
       have h4 : n * l * n⁻¹ * l⁻¹ = 1 := by
         have h5 : n * l * n⁻¹ * l⁻¹ ∈ L ⊓ C := ⟨h3, h2⟩
         rw [hLC] at h5

@@ -15,12 +15,12 @@ open Subgroup Module CFSG.RankThree.Literature.FSmith CFSG.EvenSporadicStandard.
 open scoped commutatorElement
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem CSideSetup.cSideFreeSwap_of_four_le [Finite C] (hC : WeakHyp C Q) (S : CSideSetup C Q)
     {t : C} (ht : t ∉ commutator C) (ht2 : (t : C ⧸ Q) ^ 2 = 1)
     (hfree : 4 ≤ finrank (ZMod 2) (LinearMap.range
-      ((conjLinEquiv hQn t : Additive (Abelianization Q) →ₗ[ZMod 2] Additive (Abelianization Q))
+      ((conjLinEquiv hQn t : Additive (Group.Abelianization Q) →ₗ[ZMod 2] Additive (Group.Abelianization Q))
         + 1))) :
     cSideFreeSwap (extraspecialQuadForm hC.isExtraspecialPGroup) S.σ (conjLinEquiv hQn t) := by
   have : Finite Q := hC.finite_Q
@@ -43,16 +43,16 @@ theorem CSideSetup.cSideFreeSwap_of_card_le [Finite C] (hC : WeakHyp C Q) (S : C
     cSideFreeSwap (extraspecialQuadForm hC.isExtraspecialPGroup) S.σ (conjLinEquiv hQn t) := by
   refine CSideSetup.cSideFreeSwap_of_four_le hC S ht ht2 ?_
   have : Finite Q := hC.finite_Q
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
   have hcomm := cSide_card_comm_eq hC.isExtraspecialPGroup t
-  have h2n : 2 * Nat.card {v : Additive (Abelianization Q) // conjLinEquiv hQn t v = v} ≤ 32 := by
+  have h2n : 2 * Nat.card {v : Additive (Group.Abelianization Q) // conjLinEquiv hQn t v = v} ≤ 32 := by
     rw [← hcomm]
     exact hcard
-  have hfix : Nat.card {v : Additive (Abelianization Q) // conjLinEquiv hQn t v = v} ≤ 16 := by
+  have hfix : Nat.card {v : Additive (Group.Abelianization Q) // conjLinEquiv hQn t v = v} ≤ 16 := by
     omega
-  have hV : finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+  have hV : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     rw [hC.plus.finrank_quotient]
   exact cSide_four_le_finrank_range hV (conjLinEquiv hQn t) hfix
 

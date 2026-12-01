@@ -17,7 +17,7 @@ theorem le_center_of_normal_card_two {G : Type*} [Group G] (N : Subgroup G) [N.N
   by_cases h1 : n = 1
   · rw [h1]; simp
   · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : N)).mp hN
-    have hgn : g * n * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hn g
+    have hgn : g * n * g⁻¹ ∈ N := Subgroup.Normal.conj_mem (H := N) n hn g
     have h2 : (⟨n, hn⟩ : N) = y := huniq _ (fun h => h1 (congrArg Subtype.val h))
     have h3 : (⟨g * n * g⁻¹, hgn⟩ : N) = y := by
       apply huniq

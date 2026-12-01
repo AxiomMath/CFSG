@@ -50,7 +50,7 @@ theorem sum_le
   have hmod (m : s) : Nat.card (B m) % p ≤ Nat.card (Z m) := by
     let _ : Fintype (B m) := Fintype.ofFinite _
     let a : Function.End (B m) := (sigma m g).toFun
-    have ha : a ^ p = 1 := by
+    have ha : a^[p] = id := by
       funext x
       change ((sigma m g) ^ p) x = x
       rw [← map_pow,hg,map_one]

@@ -417,9 +417,9 @@ theorem mem_commutator_of_forall_conj {P : Subgroup G} (hP : IsPGroup 3 P)
     exact Nat.Coprime.pow_left _ hcop3
   obtain ⟨K, hK⟩ := Subgroup.exists_right_complement'_of_coprime hcop
   have hKcard : P'.index = Nat.card K := hK.symm.index_eq_card
-  let ψ : N → (P →* Abelianization P) := fun n =>
-    Abelianization.of.comp (P.normalizerMonoidHom n).toMonoidHom
-  have hψ : ∀ (n : N) (y : P), ψ n y = Abelianization.of (P.normalizerMonoidHom n y) :=
+  let ψ : N → (P →* Group.Abelianization P) := fun n =>
+    Group.Abelianization.of.comp (P.normalizerMonoidHom n).toMonoidHom
+  have hψ : ∀ (n : N) (y : P), ψ n y = Group.Abelianization.of (P.normalizerMonoidHom n y) :=
     fun _ _ => rfl
   have hψmul : ∀ (n₁ n₂ : N) (y : P),
       ψ n₁ (P.normalizerMonoidHom n₂ y) = ψ (n₁ * n₂) y := by
@@ -432,7 +432,7 @@ theorem mem_commutator_of_forall_conj {P : Subgroup G} (hP : IsPGroup 3 P)
         ⟨p, hp⟩ * P.normalizerMonoidHom n y * (⟨p, hp⟩ : P)⁻¹ := Subtype.ext rfl
     rw [e, map_mul, map_mul, map_inv, mul_inv_cancel_comm]
   have : Fintype K := Fintype.ofFinite K
-  let T : P →* Abelianization P := ∏ k : K, ψ (k : N)
+  let T : P →* Group.Abelianization P := ∏ k : K, ψ (k : N)
   have hT : ∀ y : P, T y = ∏ k : K, ψ (k : N) y := fun y => by
     simp only [T, MonoidHom.finsetProd_apply]
   have hTp : ∀ p : N, (p : G) ∈ P → ∀ y : P, T (P.normalizerMonoidHom p y) = T y := by
@@ -478,31 +478,31 @@ theorem mem_commutator_of_forall_conj {P : Subgroup G} (hP : IsPGroup 3 P)
     have hwc' : w = ⟨c, hcP⟩ := Subtype.ext hwc
     rw [← hwc']
     exact hw
-  have hfixk : ∀ k : K, ψ (k : N) ⟨c, hcP⟩ = Abelianization.of ⟨c, hcP⟩ := by
+  have hfixk : ∀ k : K, ψ (k : N) ⟨c, hcP⟩ = Group.Abelianization.of ⟨c, hcP⟩ := by
     intro k
     rw [hψ]
     have hmem : (⟨c, hcP⟩ : P)⁻¹ * P.normalizerMonoidHom (k : N) ⟨c, hcP⟩ ∈ commutator P := by
       rw [mem_commutator_subtype_iff]
       exact hfix _ (k : N).2
-    have h1 : Abelianization.of ((⟨c, hcP⟩ : P)⁻¹ * P.normalizerMonoidHom (k : N) ⟨c, hcP⟩) =
+    have h1 : Group.Abelianization.of ((⟨c, hcP⟩ : P)⁻¹ * P.normalizerMonoidHom (k : N) ⟨c, hcP⟩) =
         1 := by
-      rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
       exact hmem
     rw [map_mul, map_inv, inv_mul_eq_one] at h1
     exact h1.symm
-  have hTc : T ⟨c, hcP⟩ = Abelianization.of ⟨c, hcP⟩ ^ Nat.card K := by
+  have hTc : T ⟨c, hcP⟩ = Group.Abelianization.of ⟨c, hcP⟩ ^ Nat.card K := by
     rw [hT, Finset.prod_congr rfl (fun k _ => hfixk k), Finset.prod_const, Finset.card_univ,
       Nat.card_eq_fintype_card]
-  have hpow3 : Abelianization.of (⟨c, hcP⟩ : P) ^ 3 = 1 := by
+  have hpow3 : Group.Abelianization.of (⟨c, hcP⟩ : P) ^ 3 = 1 := by
     rw [← map_pow]
     have h3 : (⟨c, hcP⟩ : P) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
     rw [h3, map_one]
   have hcopK : Nat.Coprime 3 (Nat.card K) := hKcard ▸ hcop3
-  have hord : orderOf (Abelianization.of (⟨c, hcP⟩ : P)) = 1 :=
+  have hord : orderOf (Group.Abelianization.of (⟨c, hcP⟩ : P)) = 1 :=
     Nat.eq_one_of_dvd_coprimes hcopK (orderOf_dvd_of_pow_eq_one hpow3)
       (orderOf_dvd_of_pow_eq_one (hTc ▸ hc1))
   have hmem : (⟨c, hcP⟩ : P) ∈ commutator P := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact orderOf_eq_one_iff.mp hord
   exact (mem_commutator_subtype_iff _).mp hmem
 

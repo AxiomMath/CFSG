@@ -108,8 +108,11 @@ theorem false_of_sl2_psu3_five_three {F : Type} [Field F] [Finite F] (hF : Nat.c
     rw [← hcard]
     exact (Subgroup.card_quotient_dvd_card (frattini ↥X)).trans (Subgroup.card_dvd_of_le hXK)
   have hle : Module.finrank (ZMod 3) (Additive (↥X ⧸ frattini ↥X)) ≤ 2 := by
-    have := (padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd
-    rwa [hK, padicValNat_psu3Order_five_three] at this
+    have h3 : multiplicity 3 (psu3Order 5) = 2 := by
+      rw [← Nat.padicValNat_def]
+      exact padicValNat_psu3Order_five_three
+    have := (multiplicity_dvd_iff_le (p := 3) Nat.card_pos.ne').1 hdvd
+    rwa [hK, h3] at this
   have h2 : Module.finrank (ZMod 3) (Additive (↥X ⧸ frattini ↥X)) = 2 := by
     rw [hF] at h1
     omega

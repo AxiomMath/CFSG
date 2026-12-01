@@ -13,30 +13,30 @@ omit [Finite G] in
 theorem exists_abelian_normal {Y : Subgroup G} (hs : Group.IsSolvable ↥Y) (hY : Y ≠ ⊥) :
     ∃ A : Subgroup G, A ≤ Y ∧ A ≠ ⊥ ∧ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧
       ∀ y ∈ Y, ∀ a ∈ A, y * a * y⁻¹ ∈ A := by
-  have hex : ∃ k, derivedSeries ↥Y k = ⊥ := hs.solvable
+  have hex : ∃ k, Subgroup.derivedSeries ↥Y k = ⊥ := hs.solvable
   classical
   set m := Nat.find hex with hm
-  have hmspec : derivedSeries ↥Y m = ⊥ := Nat.find_spec hex
+  have hmspec : Subgroup.derivedSeries ↥Y m = ⊥ := Nat.find_spec hex
   have hm0 : m ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hmspec
+    rw [h0, Subgroup.derivedSeries_zero] at hmspec
     apply hY
     rw [eq_bot_iff]
     intro y hy
     have : (⟨y, hy⟩ : ↥Y) ∈ (⊥ : Subgroup ↥Y) := by rw [← hmspec]; trivial
     simpa using congrArg Subtype.val (Subgroup.mem_bot.mp this)
   obtain ⟨k, hk⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  have hkne : derivedSeries ↥Y k ≠ ⊥ := Nat.find_min hex (by omega)
-  have hcomm : ⁅derivedSeries ↥Y k, derivedSeries ↥Y k⁆ = ⊥ := by
-    rw [← derivedSeries_succ, ← hk]
+  have hkne : Subgroup.derivedSeries ↥Y k ≠ ⊥ := Nat.find_min hex (by omega)
+  have hcomm : ⁅Subgroup.derivedSeries ↥Y k, Subgroup.derivedSeries ↥Y k⁆ = ⊥ := by
+    rw [← Subgroup.derivedSeries_succ, ← hk]
     exact hmspec
-  have : (derivedSeries ↥Y k).Normal := derivedSeries_normal ↥Y k
-  refine ⟨(derivedSeries ↥Y k).map Y.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
+  have hN : (Subgroup.derivedSeries ↥Y k).Normal := Subgroup.derivedSeries_normal ↥Y k
+  refine ⟨(Subgroup.derivedSeries ↥Y k).map Y.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · intro h
     apply hkne
     rw [eq_bot_iff]
     intro d hd
-    have : (d : G) ∈ (derivedSeries ↥Y k).map Y.subtype := ⟨d, hd, rfl⟩
+    have : (d : G) ∈ (Subgroup.derivedSeries ↥Y k).map Y.subtype := ⟨d, hd, rfl⟩
     rw [h] at this
     exact Subgroup.mem_bot.mpr (Subtype.ext (Subgroup.mem_bot.mp this))
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -49,7 +49,7 @@ theorem exists_abelian_normal {Y : Subgroup G} (hs : Group.IsSolvable ↥Y) (hY 
     exact congrArg Subtype.val h3
   · rintro y hy _ ⟨a, ha, rfl⟩
     refine ⟨⟨y, hy⟩ * a * ⟨y, hy⟩⁻¹, ?_, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance a ha ⟨y, hy⟩
+    exact hN.conj_mem a ha ⟨y, hy⟩
 
 theorem exists_primary_normal {Y : Subgroup G} (hs : Group.IsSolvable ↥Y) (hY : Y ≠ ⊥) :
     ∃ (r : ℕ) (N : Subgroup G), r.Prime ∧ r ∣ Nat.card G ∧ N ≤ Y ∧ N ≠ ⊥ ∧

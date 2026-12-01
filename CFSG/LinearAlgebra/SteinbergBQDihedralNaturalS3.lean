@@ -25,9 +25,9 @@ theorem binary_rank_one_dihedral_action_is_the_natural_S3_module {H : Type*} [Gr
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hzp : z ^ p = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
   have hρinv : ∀ h v, ρ h⁻¹ (ρ h v) = v := fun h v => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hρinv' : ∀ h v, ρ h (ρ h⁻¹ v) = v := fun h v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hρinj : ∀ h, Function.Injective (ρ h) := fun h x y hxy => by
     rw [← hρinv h x, hxy, hρinv]
   set T : Module.End (ZMod 2) I := ρ t with hT
@@ -46,18 +46,18 @@ theorem binary_rank_one_dihedral_action_is_the_natural_S3_module {H : Type*} [Gr
       · rintro ⟨y, rfl⟩
         exact ⟨(T - 1) (ρ z y), LinearMap.mem_range_self _ _, rfl⟩
       · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
-        exact ⟨ρ z⁻¹ y, by rw [Module.End.mul_apply, Module.End.mul_apply, hρinv']⟩
+        exact ⟨ρ z⁻¹ y, by rw [mul_apply_eq_comp, mul_apply_eq_comp, hρinv']⟩
     rw [e, ← (Submodule.equivMapOfInjective (ρ z⁻¹) (hρinj z⁻¹) _).finrank_eq, hrange1]
   set U := LinearMap.range (T - 1) ⊔ LinearMap.range (ρ t' - 1) with hU
   have hUt : ∀ u ∈ U, T u ∈ U := fun u hu => by
     have e : T u = u + (T - 1) u := by
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       abel
     rw [e]
     exact U.add_mem hu (Submodule.mem_sup_left (LinearMap.mem_range_self _ _))
   have hUt' : ∀ u ∈ U, ρ t' u ∈ U := fun u hu => by
     have e : ρ t' u = u + (ρ t' - 1) u := by
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       abel
     rw [e]
     exact U.add_mem hu (Submodule.mem_sup_right (LinearMap.mem_range_self _ _))
@@ -71,10 +71,10 @@ theorem binary_rank_one_dihedral_action_is_the_natural_S3_module {H : Type*} [Gr
   have hpow : ∀ (x : H), (∀ u ∈ U, ρ x u ∈ U) → ∀ n : ℕ, ∀ u ∈ U, ρ (x ^ n) u ∈ U := by
     intro x hx n
     induction n with
-    | zero => intro u hu; rw [pow_zero, map_one, Module.End.one_apply]; exact hu
-    | succ n ih => intro u hu; rw [pow_succ, map_mul, Module.End.mul_apply]; exact ih _ (hx u hu)
+    | zero => intro u hu; rw [pow_zero, map_one, one_apply_eq_self]; exact hu
+    | succ n ih => intro u hu; rw [pow_succ, map_mul, mul_apply_eq_comp]; exact ih _ (hx u hu)
   have hUz2 : ∀ u ∈ U, ρ (z ^ 2) u ∈ U := fun u hu => by
-    rw [← htt', map_mul, Module.End.mul_apply]
+    rw [← htt', map_mul, mul_apply_eq_comp]
     exact hUt _ (hUt' u hu)
   obtain ⟨m, hm⟩ : ∃ m, p = 2 * m + 1 := (hp.out.eq_two_or_odd'.resolve_left hp2)
   have hUz : ∀ u ∈ U, ρ z u ∈ U := by
@@ -103,8 +103,8 @@ theorem binary_rank_one_dihedral_action_is_the_natural_S3_module {H : Type*} [Gr
         exact hUzinv
       · rw [← inv_inv x, hx, htinv]
         exact hUt
-    | one => intro u hu; rw [map_one, Module.End.one_apply]; exact hu
-    | mul x y _ _ hx hy => intro u hu; rw [map_mul, Module.End.mul_apply]; exact hx _ (hy u hu)
+    | one => intro u hu; rw [map_one, one_apply_eq_self]; exact hu
+    | mul x y _ _ hx hy => intro u hu; rw [map_mul, mul_apply_eq_comp]; exact hx _ (hy u hu)
   have hU0 : U ≠ ⊥ := by
     intro h
     have hle : LinearMap.range (T - 1) ≤ U := le_sup_left
@@ -124,9 +124,9 @@ theorem binary_rank_one_dihedral_action_is_the_natural_S3_module {H : Type*} [Gr
     exact h1
   have hTT : ∀ y, (T - 1) ((T - 1) y) = 0 := fun y => by
     have hTy : T (T y) = y := by
-      rw [hT, ← Module.End.mul_apply, ← map_mul, ht2, map_one, Module.End.one_apply]
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, map_sub, Module.End.one_apply,
-      Module.End.one_apply, hTy]
+      rw [hT, ← mul_apply_eq_comp, ← map_mul, ht2, map_one, one_apply_eq_self]
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, map_sub, one_apply_eq_self,
+      one_apply_eq_self, hTy]
     have e : y - T y - (T y - y) = (2 : ZMod 2) • (y - T y) := by module
     rw [e, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have hI2 : finrank (ZMod 2) I = 2 := by
@@ -184,14 +184,14 @@ theorem binary_rank_one_dihedral_action_is_the_natural_S3_module {H : Type*} [Gr
   set g : Module.End (ZMod 2) I := 1 + c.smulRight v with hgdef
   have hg : ∀ x, g x = x + c x • v := fun x => rfl
   have hgg : g * g = 1 := LinearMap.ext fun x => by
-    rw [Module.End.mul_apply, hg, hg, map_add, map_smul, hcv, smul_eq_mul, mul_zero, add_zero,
-      add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero, Module.End.one_apply]
+    rw [mul_apply_eq_comp, hg, hg, map_add, map_smul, hcv, smul_eq_mul, mul_zero, add_zero,
+      add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero, one_apply_eq_self]
   obtain ⟨h, hh⟩ := hsurj ⟨g, g, hgg, hgg⟩
   have hρh : ρ h = g := by
     have := congrArg Units.val hh
     rwa [Representation.asGroupHom_apply] at this
   have h1 := LinearMap.congr_fun (hf h) v
-  rw [Module.End.mul_apply, Module.End.mul_apply, hρh, hg, hg, hcv, zero_smul, add_zero, hcfv,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hρh, hg, hg, hcv, zero_smul, add_zero, hcfv,
     one_smul, left_eq_add] at h1
   exact hli.ne_zero 0 (by simpa using h1)
 

@@ -46,8 +46,8 @@ theorem isAlgClosure_frobeniusFixedSubfield [IsAlgClosed L] (k : ℕ) :
     IsAlgClosure (frobeniusFixedSubfield L p k) L := by
   refine ⟨inferInstance, ⟨fun y => ?_⟩⟩
   obtain ⟨n, hn, hy⟩ := exists_mem_frobeniusFixedSubfield L p y
-  refine ⟨X ^ p ^ n - X, FiniteField.X_pow_card_pow_sub_X_ne_zero _ hn
-    (Fact.out : p.Prime).one_lt, ?_⟩
+  refine ⟨X ^ p ^ n - X, Polynomial.X_pow_sub_X_ne_zero (n := p ^ n) (Nat.one_lt_pow hn
+    (Fact.out : p.Prime).one_lt), ?_⟩
   rw [map_sub, map_pow, aeval_X, mem_frobeniusFixedSubfield.1 hy, sub_self]
 
 theorem exists_unit_zpow_ne_one (E : Type) [Field E] [Finite E] (B : ℕ)

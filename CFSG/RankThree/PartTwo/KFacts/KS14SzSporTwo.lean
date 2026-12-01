@@ -21,7 +21,7 @@ theorem j1_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.j1Presentatio
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, map_pow, map_mul, map_inv,
     FreeGroup.lift_apply_of] at hR
   obtain ⟨-, hb, -⟩ := hR
-  refine commute_of_two (by simp [GroupPresentation.generatorCount]) _ ?_ i j
+  refine commute_of_two (by simp) _ ?_ i j
   rw [eq_one_of_pow_three_eq_one h3 hb]
   exact Commute.one_right _
 
@@ -39,7 +39,7 @@ theorem j3_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.j3Presentatio
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, Relator.toFreeGroup_comm, map_pow, map_mul,
     map_inv, map_commutatorElement, FreeGroup.lift_apply_of] at hR
   obtain ⟨-, hb, -⟩ := hR
-  refine commute_of_two (by simp [GroupPresentation.generatorCount]) _ ?_ i j
+  refine commute_of_two (by simp) _ ?_ i j
   rw [eq_one_of_pow_three_eq_one h3 hb]
   exact Commute.one_right _
 
@@ -51,7 +51,7 @@ theorem m24_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.m24Presentat
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, Relator.toFreeGroup_comm, map_pow, map_mul,
     map_inv, map_commutatorElement, FreeGroup.lift_apply_of] at hR
   obtain ⟨-, hb, -⟩ := hR
-  refine commute_of_two (by simp [GroupPresentation.generatorCount]) _ ?_ i j
+  refine commute_of_two (by simp) _ ?_ i j
   rw [eq_one_of_pow_three_eq_one h3 hb]
   exact Commute.one_right _
 
@@ -63,7 +63,7 @@ theorem co2_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.co2Presentat
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, Relator.toFreeGroup_comm, map_pow, map_mul,
     map_inv, map_commutatorElement, FreeGroup.lift_apply_of] at hR
   obtain ⟨-, -, h9, -⟩ := hR
-  refine commute_of_two (by simp [GroupPresentation.generatorCount]) _ ?_ i j
+  refine commute_of_two (by simp) _ ?_ i j
   have h1 := pow_eq_one_of_pow_three_mul_eq_one (k := 3) h3 h9
   have h2 := eq_one_of_pow_three_eq_one h3 h1
   rw [mul_eq_one_iff_eq_inv] at h2
@@ -78,7 +78,7 @@ theorem fi22_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.fi22Present
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, Relator.toFreeGroup_comm, map_pow, map_mul,
     map_inv, map_commutatorElement, FreeGroup.lift_apply_of] at hR
   obtain ⟨-, -, -, -, hc, -⟩ := hR
-  refine commute_of_two (by simp [GroupPresentation.generatorCount]) _ ?_ i j
+  refine commute_of_two (by simp) _ ?_ i j
   have h1 := eq_one_of_pow_three_eq_one h3 hc
   rw [commutatorElement_eq_one_iff_mul_comm] at h1
   exact Commute.inv_inv_iff.1 h1
@@ -99,7 +99,7 @@ theorem j4_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.j4Presentatio
   obtain ⟨hx2, hy3, hxy, -, -, -, -, -, -, -, ht, -⟩ := hR
   have hy := eq_one_of_pow_three_eq_one h3 hy3
   rw [hy, mul_one] at hxy
-  have hx : presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩ = 1 := by
+  have hx : presGen e ⟨0, by simp⟩ = 1 := by
     have h23 : (23 : ℕ) = 2 * 11 + 1 := by norm_num
     rw [h23, pow_succ, pow_mul, hx2, one_pow, one_mul] at hxy
     exact hxy
@@ -122,9 +122,9 @@ theorem ru_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.ruPresentatio
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, Relator.toFreeGroup_comm, map_pow, map_mul,
     map_inv, map_commutatorElement, FreeGroup.lift_apply_of] at hR
   obtain ⟨-, ht2, hu4, huv, hu2v, -, -, -, huvut, -⟩ := hR
-  set u := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set v := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set t := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
+  set u := presGen e ⟨0, by simp⟩
+  set v := presGen e ⟨1, by simp⟩
+  set t := presGen e ⟨2, by simp⟩
   have h1 := eq_one_of_pow_three_eq_one h3 hu2v
   have hv : v = (u ^ 2)⁻¹ := eq_inv_of_mul_eq_one_right h1
   rw [hv] at huv huvut
@@ -165,7 +165,7 @@ theorem m12_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.m12Presentat
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, map_pow, map_mul, map_inv,
     FreeGroup.lift_apply_of] at hR
   obtain ⟨h1, -, -⟩ := hR
-  refine commute_of_two (by simp [GroupPresentation.generatorCount]) _ ?_ i j
+  refine commute_of_two (by simp) _ ?_ i j
   have hba := eq_one_of_pow_three_eq_one h3 h1
   rw [inv_mul_eq_one] at hba
   rw [← hba]
@@ -180,7 +180,7 @@ theorem m23_commute [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.m23Presentation.Group) (i j) :
     Commute (presGen e i) (presGen e j) := by
   have hP : Sporadic.m23Presentation.generatorCount = 2 := by
-    simp [GroupPresentation.generatorCount]
+    simp
   have hR := lift_presGen_eq_one e
   simp only [Sporadic.m23Presentation_transcribed, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq, Relator.toFreeGroup_pow, Relator.toFreeGroup_mul,
@@ -217,7 +217,7 @@ theorem hs_commute [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.hsPresentation.Group) (i j) :
     Commute (presGen e i) (presGen e j) := by
   have hP : Sporadic.hsPresentation.generatorCount = 2 := by
-    simp [GroupPresentation.generatorCount]
+    simp
   have hR := lift_presGen_eq_one e
   simp only [Sporadic.hsPresentation_transcribed, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq, Relator.toFreeGroup_pow, Relator.toFreeGroup_mul,
@@ -260,7 +260,7 @@ theorem j2_commute [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.j2Presentation.Group) (i j) :
     Commute (presGen e i) (presGen e j) := by
   have hP : Sporadic.j2Presentation.generatorCount = 2 := by
-    simp [GroupPresentation.generatorCount]
+    simp
   have hR := lift_presGen_eq_one e
   simp only [Sporadic.j2Presentation_transcribed, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq, Relator.toFreeGroup_pow, Relator.toFreeGroup_mul,
@@ -305,7 +305,7 @@ variable {G : Type*} [Group G] [Finite G]
 theorem he_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.hePresentation.Group) (i j) :
     Commute (presGen e i) (presGen e j) := by
   have hP : Sporadic.hePresentation.generatorCount = 2 := by
-    simp [GroupPresentation.generatorCount]
+    simp
   have hR := lift_presGen_eq_one e
   simp only [Sporadic.hePresentation_transcribed, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq, Relator.toFreeGroup_pow, Relator.toFreeGroup_mul,
@@ -352,7 +352,7 @@ variable {G : Type*} [Group G] [Finite G]
 theorem mcl_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.mclPresentation.Group) (i j) :
     Commute (presGen e i) (presGen e j) := by
   have hP : Sporadic.mclPresentation.generatorCount = 2 := by
-    simp [GroupPresentation.generatorCount]
+    simp
   have hR := lift_presGen_eq_one e
   simp only [Sporadic.mclPresentation_transcribed, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq, Relator.toFreeGroup_pow, Relator.toFreeGroup_mul,

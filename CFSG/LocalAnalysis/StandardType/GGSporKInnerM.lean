@@ -19,12 +19,17 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.Blueprint
 
-theorem ggSporK_inner_M_of_simple
-    [Finite (TauCeti.CFSGIndex.sporadic .M).Group] :
+theorem ggSporK_inner_M_of_simple :
     IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group →
       ∀ φ : MulAut (TauCeti.CFSGIndex.sporadic .M).Group, ∃ g, φ = MulAut.conj g := by
   intro hS φ
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
+  have hM : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M :=
+    (MulEquiv.isSimpleGroup_congr e).mpr hS
+  have hfinM : Finite CFSG.Blueprint.NativeSporadic.M :=
+    (CFSG.YGroups.Y443.simple_presentation_M_native_surjection_isomorphism_catalog hM).2
+  have hfin : Finite (TauCeti.CFSGIndex.sporadic .M).Group :=
+    Finite.of_equiv CFSG.Blueprint.NativeSporadic.M e.toEquiv
   obtain ⟨g, hg⟩ := CFSG.ComponentClassification.BMCase.catalogM_mulAut_mem_inner _ hS
     ⟨e.symm⟩ φ
   exact ⟨g, hg.symm⟩

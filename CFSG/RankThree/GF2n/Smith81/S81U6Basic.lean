@@ -66,7 +66,7 @@ private theorem rho_one' : rho K (1 : GL (Fin 6) K) = 1 :=
 
 private theorem rho_mul_apply' (g h : GL (Fin 6) K) (ξ : Cube K) :
     rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, Module.End.mul_apply]
+  rw [rho, map_mul, mul_apply_eq_comp]
 
 abbrev Idx : Type := Set.powersetCard (Fin 6) 3
 
@@ -91,7 +91,7 @@ theorem cmat_mul (g h : GL (Fin 6) K) : cmat (g * h) = cmat g * cmat h := by
 theorem cmat_one : cmat (1 : GL (Fin 6) K) = 1 := by
   ext I J
   unfold cmat
-  rw [rho_one', Module.End.one_apply, Matrix.one_apply]
+  rw [rho_one', one_apply_eq_self, Matrix.one_apply]
   unfold coord
   rw [Module.Basis.repr_self, Finsupp.single_apply]
   simp [eq_comm]
@@ -445,7 +445,7 @@ private theorem rho_one_apply_wact (ξ : Cube K) : rho K (1 : GL (Fin 6) K) ξ =
 
 private theorem rho_mul_apply_wact (g h : GL (Fin 6) K) (ξ : Cube K) :
     rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, Module.End.mul_apply]
+  rw [rho, map_mul, mul_apply_eq_comp]
 
 @[expose] noncomputable def wactLin [CharP K 2] (g : SUid σ 6) : Wform σ →ₗ[Fσ σ] Wform σ where
   toFun w := ⟨rho K (g : GL (Fin 6) K) (w : Cube K),

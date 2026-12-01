@@ -22,12 +22,11 @@ theorem of_mulEquiv {M : Type*} [Group M] (e : L ≃* M) (h : CentHyp M) : CentH
   let F : ↥(centralizer ({x} : Set L)) ≃* ↥(centralizer ({e x} : Set M)) :=
     { toFun := fun c => ⟨e c, by
         rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa only [map_mul] using
-          congrArg e (Subgroup.mem_centralizer_singleton_iff.mp c.2)⟩
+        exact (Subgroup.mem_centralizer_singleton_iff.mp c.2).map e⟩
       invFun := fun d => ⟨e.symm d, by
         rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa only [map_mul, MulEquiv.symm_apply_apply] using
-          congrArg e.symm (Subgroup.mem_centralizer_singleton_iff.mp d.2)⟩
+        simpa only [MulEquiv.symm_apply_apply] using
+          (Subgroup.mem_centralizer_singleton_iff.mp d.2).map e.symm⟩
       left_inv := fun c => by ext; simp
       right_inv := fun d => by ext; simp
       map_mul' := fun a b => by ext; simp }

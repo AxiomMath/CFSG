@@ -99,11 +99,11 @@ theorem conj_theta {g : V12 ≃ₗ[ZMod 2] V12} (hg : g ∈ gammaU) :
   rcases (mem_gammaU.1 hg).2 with h | h
   · left
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, omegaE_apply, h, omegaE_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, omegaE_apply, h, omegaE_apply,
       apply_inv_apply]
   · right
     refine LinearEquiv.ext fun x => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, omegaE_apply, h,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, omegaE_apply, h,
       omegaE_apply, omegaE_apply, apply_inv_apply]
 
 theorem conj_comm_theta {g t : V12 ≃ₗ[ZMod 2] V12} (hg : g ∈ gammaU)

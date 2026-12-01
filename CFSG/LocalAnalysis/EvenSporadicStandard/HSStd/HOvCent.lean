@@ -193,7 +193,7 @@ theorem false_of_not_mem_of_inf_le (ht : orderOf t = 2) (S : Subgroup D) [S.Norm
     · exact h
     · exact absurd (h ▸ hn) htS
   have hinv := conj_eq_inv_of_fixed_point_free S ht2
-    (fun n hn => Normal.conj_mem inferInstance n hn t) hbot
+    (fun n hn => Normal.conj_mem n hn t) hbot
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥S) 2
     (dvd_trans (by norm_num) h4)
   have hxx : (x : D) * x = 1 := by
@@ -285,7 +285,7 @@ theorem centralizer_eq_bot_of_normal_of_card
   · have hXn : ∀ τ ∈ centralizer ({t} : Set D), ∀ x ∈ S ⊓ centralizer ({t} : Set D),
         τ * x * τ⁻¹ ∈ S ⊓ centralizer ({t} : Set D) := by
       intro τ hτ x hx
-      refine ⟨Normal.conj_mem inferInstance x hx.1 τ, ?_⟩
+      refine ⟨Normal.conj_mem x hx.1 τ, ?_⟩
       exact (centralizer ({t} : Set D)).mul_mem
         ((centralizer ({t} : Set D)).mul_mem hτ hx.2) ((centralizer ({t} : Set D)).inv_mem hτ)
     have h60 := sixty_le_card_of_not_le_zpowers hC eK hXn inf_le_right hsub

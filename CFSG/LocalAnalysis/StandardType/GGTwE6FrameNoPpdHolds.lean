@@ -83,14 +83,15 @@ private lemma no_ppd_dvd {r e f ℓ : ℕ} (hr : r.Prime) (he : e = 12 ∨ e = 1
       rw [hR6neg]
       exact hneg1
     have hRord : orderOf (-Q) = 12 := by
-      refine orderOf_eq_of_pow_and_pow_div_prime (n := 12) (by norm_num) hR12 ?_
+      refine orderOf_eq_of_pow_and_pow_div_prime (n := 12) hR12 ?_
       intro p hp hpd
       have hp23 : p = 2 ∨ p = 3 := by
         have hle : p ≤ 12 := Nat.le_of_dvd (by norm_num) hpd
         have hp2 : 2 ≤ p := hp.two_le
-        interval_cases p <;> (norm_num at hp; try norm_num at hpd)
+        interval_cases p
         · exact Or.inl rfl
         · exact Or.inr rfl
+        all_goals norm_num at *
       rcases hp23 with rfl | rfl
       · simpa using hR6ne
       · simpa using hR4ne

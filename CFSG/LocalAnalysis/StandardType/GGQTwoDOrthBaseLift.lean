@@ -66,7 +66,7 @@ theorem dLift_mul (n : ℕ) (g h : DVec n ≃ₗ[ZMod 3] DVec n) :
   funext i
   refine Fin.cases ?_ (fun j => ?_) i
   · simp [dLift_apply]
-  · simp [dLift_apply, LinearEquiv.mul_apply, Fin.tail_cons]
+  · simp [dLift_apply, Fin.tail_cons]
 
 theorem dLift_one (n : ℕ) : dLift n 1 = 1 := by
   refine LinearEquiv.ext fun v => ?_
@@ -160,7 +160,7 @@ theorem exists_dLift_of_mem_dEvenStab (n : ℕ) {w : DVec (n + 1) ≃ₗ[ZMod 3]
   have hgact : ∀ i : Fin n, g (dBasis n i) = (u i : ZMod 3) • dBasis n (σ₁ i) := by
     intro i
     rw [show g = ZS.diagMap 3 (dBasis n) (u ∘ σ₁.symm) * dPerm n σ₁ from rfl,
-      LinearEquiv.mul_apply, dPerm_apply, ZS.diagMap_apply_basis, Function.comp_apply,
+      mul_apply_eq_comp, dPerm_apply, ZS.diagMap_apply_basis, Function.comp_apply,
       Equiv.symm_apply_apply]
   have hgmem : g ∈ dEven n := by
     refine ⟨σ₁, fun i => (u i : ZMod 3), ?_, ?_, hgact⟩

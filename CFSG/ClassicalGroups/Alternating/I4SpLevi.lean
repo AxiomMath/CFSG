@@ -386,7 +386,7 @@ theorem card_isPlane_through (hdim : finrank K N = 6) :
       IsPlane BN (ℓ ⊔ p.submodule.map (BN.orthogonal H).subtype) := by
     intro p
     rw [hsub p]
-    exact isPlane_sup_span hBN hH p.rep.2 (fun h => p.rep_nonzero (Subtype.ext h))
+    exact isPlane_sup_span hBN hH p.rep.2 (fun h => p.rep_ne_zero (Subtype.ext h))
   let f : Projectivization K ↥(BN.orthogonal H) →
       {π : Submodule K N // IsPlane BN π ∧ ℓ ≤ π} :=
     fun p => ⟨ℓ ⊔ p.submodule.map (BN.orthogonal H).subtype, key p, le_sup_left⟩

@@ -50,6 +50,7 @@ theorem pcore_check : ∀ x ∈ tk0l, x ∉ q0l → ∃ e ∈ pcoreData, e.1 = x
 @[expose] def commC (e : Code × Code × Code × Code) : Code :=
   cmul (cmul (cmul e.2.1 e.1) e.2.2.1) e.2.2.2
 
+set_option synthInstance.maxSize 4096 in
 theorem comm_check : ∀ a ∈ tk0l, a ∉ q0l → ∃ e ∈ commData, e.1 = a ∧ e.2.1 ∈ r0l ∧
     e.2.2.1 ∈ r0l ∧ e.2.2.2 ∈ tk0l ∧ cmul e.2.1 e.2.2.1 = cone ∧ cmul a e.2.2.2 = cone ∧
     ∀ x ∈ r0l, ∃ q ∈ q0l, x = q ∨ x = cmul (commC e) q ∨ x = cmul (cmul (commC e) (commC e)) q := by

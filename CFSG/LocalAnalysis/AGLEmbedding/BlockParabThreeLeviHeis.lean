@@ -148,7 +148,7 @@ theorem pow_three_mem_zpowers_of_cubeRel (hR : CubeRel x y) (hxy : x * y ≠ y *
     (MonoidHom.toAdditive ψ).toZModLinearMap 3
   have hf : ∀ v, f v = Additive.ofMul (ψ (Additive.toMul v)) := fun v => rfl
   have hf3 : f ^ 3 = 1 := LinearMap.ext fun v => by
-    rw [pow_three, Module.End.mul_apply, Module.End.mul_apply, Module.End.one_apply, hf, hf, hf]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, one_apply_eq_self, hf, hf, hf]
     simp only [toMul_ofMul]
     rw [hψ3]
     rfl
@@ -174,8 +174,8 @@ theorem pow_three_mem_zpowers_of_cubeRel (hR : CubeRel x y) (hxy : x * y ≠ y *
   set g : R := ⟨r, hr⟩ with hg
   have hq : QuotientGroup.mk' C (φ g * φ (φ g) * g) = 1 := by
     have h := LinearMap.congr_fun hnorm (Additive.ofMul (QuotientGroup.mk' C g))
-    rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, Module.End.mul_apply, hf, hf,
-      Module.End.one_apply, LinearMap.zero_apply] at h
+    rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, mul_apply_eq_comp, hf, hf,
+      one_apply_eq_self, LinearMap.zero_apply] at h
     simp only [toMul_ofMul] at h
     change ψ (ψ (QuotientGroup.mk' C g)) * ψ (QuotientGroup.mk' C g) *
       QuotientGroup.mk' C g = 1 at h

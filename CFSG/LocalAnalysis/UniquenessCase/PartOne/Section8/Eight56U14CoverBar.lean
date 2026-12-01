@@ -103,7 +103,7 @@ private theorem covbarrank_simple {B : Type} [Group B] [Finite B] {K S : Subgrou
     have hS3 : 3 ∣ ∏ i, Nat.card (T i) := by
       rw [← Nat.card_pi, Nat.card_congr e.toEquiv]
       exact covbarrank_three_dvd ho3 hSn hS1
-    obtain ⟨i, -, hi⟩ := (Nat.prime_three.prime.dvd_finsetProd_iff _).mp hS3
+    obtain ⟨i, -, hi⟩ := (Prime.dvd_finsetProd_iff Nat.prime_three.prime _).mp hS3
     exact fun j => (hcard j i) ▸ hi
   have hr1 : r = 1 := by
     by_contra hne
@@ -595,8 +595,8 @@ private theorem covbarj2_factorization : (604800 : ℕ).factorization 3 = 3 := b
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three]
   have h : (604800 : ℕ) = 3 ^ 3 * 22400 := by norm_num
-  rw [h, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 private theorem covbarj2_card_q {B : Type} [Group B] {Q : Subgroup B}
     (hQ : CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP 3 1 ↥Q) :

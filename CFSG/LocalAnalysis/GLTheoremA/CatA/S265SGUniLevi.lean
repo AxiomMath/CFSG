@@ -202,7 +202,7 @@ private theorem leviData_of (hσ : ∀ c, σ (σ c) = c) {x y : Fin 2 → Fin d 
     · subst hij
       simp
     · simp [hij, Ne.symm hij]
-  uw := Matrix.ext fun i j => (cT_mul_of x y i j).trans ((hxy i j).trans (by simp [one_apply]))
+  uw := Matrix.ext fun i j => (cT_mul_of x y i j).trans ((hxy i j).trans (by simp [Matrix.one_apply]))
   uu := Matrix.ext fun i j => (cT_mul_of x x i j).trans (hxx i j)
   ww := Matrix.ext fun i j => (cT_mul_of y y i j).trans (hyy i j)
 

@@ -285,7 +285,7 @@ theorem isotropic_a8Vec_Echain
 
 theorem rhoX_mem_isometryGroup
     (x : Xgrp) :
-    (rhoX x : V8 ≃ₗ[ZMod 2] V8) ∈ TauCeti.BilinForm.isometryGroup b0 := rhoX_mem_Sp x
+    (rhoX x : V8 ≃ₗ[ZMod 2] V8) ∈ LinearMap.BilinForm.isometryGroup b0 := rhoX_mem_Sp x
 
 theorem a8Vec_conjSub_Echain
     (x : Xgrp) {i : ℕ} (h1 : 1 ≤ i) (h4 : i ≤ 4) :

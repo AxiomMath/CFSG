@@ -748,6 +748,7 @@ theorem sixThreeOneList_or_isotropic_of_quasisimple {p : ℕ} [Fact p.Prime] (hp
     intro hbot
     obtain ⟨a, b, hab⟩ := hq.2.2
     have : Subsingleton ↥H := by rw [hbot]; infer_instance
+    have : Subsingleton (↥H ⧸ Subgroup.center ↥H) := Quot.Subsingleton
     exact hab (Subsingleton.elim (a * b) (b * a))
   have hpdvdG : p ∣ Nat.card ↥G := by
     have hpdvdH : p ∣ Nat.card ↥H := dvd_card_of_oPPrimeHull_of_ne_bot hH hHne

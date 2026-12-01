@@ -108,7 +108,7 @@ variable {K V : Type} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
   mul_mem' := by
     rintro r₁ r₂ ⟨g₁, hg₁, h₁⟩ ⟨g₂, hg₂, h₂⟩
     refine ⟨g₁ * g₂, B.mul_mem hg₁ hg₂, fun u => ?_⟩
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h₁, h₂]
   one_mem' := ⟨1, B.one_mem, fun u => rfl⟩
   inv_mem' := by
@@ -136,7 +136,7 @@ theorem exists_restrict {U : Submodule K V} {g : V ≃ₗ[K] V} (hgU : ∀ _u �
     Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ w : V, (∀ u ∈ U, F w u = 0) → g w = w}
   mul_mem' := fun {a b} ha hb w hw => by
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hb w hw, ha w hw]
   one_mem' := fun w _ => rfl
   inv_mem' := fun {g} hg w hw => by
@@ -434,10 +434,10 @@ theorem lemmaPSub_of_lemmaP (hP : LemmaPStatement) {K V : Type} [Field K] [Finit
       exact Submodule.add_mem U hUx' (Submodule.smul_mem U _ hUf)
     exact stab_of_span hge hgf hgx hgx' hUspan
   have hg2 : ∀ g ∈ A, ∀ v, g (g v) = v := fun g hg v => by
-    rw [← LinearEquiv.mul_apply, pointRad_mul_self halt hef (hA hg)]
+    rw [← mul_apply_eq_comp, pointRad_mul_self halt hef (hA hg)]
     rfl
   have hg2' : ∀ g ∈ A', ∀ v, g (g v) = v := fun g hg v => by
-    rw [← LinearEquiv.mul_apply, pointRad_mul_self halt hfe (hA' hg)]
+    rw [← mul_apply_eq_comp, pointRad_mul_self halt hfe (hA' hg)]
     rfl
   have hfixA : ∀ g ∈ A, ∀ w : V, (∀ u ∈ U, F w u = 0) → g w = w := fun g hg w hw =>
     fix_of_pointRad halt hef (hA hg) (hωA g hg) hUe w hw

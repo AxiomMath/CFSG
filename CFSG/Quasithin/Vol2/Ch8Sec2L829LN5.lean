@@ -36,7 +36,7 @@ theorem charP_two_end : CharP (Module.End A X) 2 := by
   rw [h2]
   apply LinearMap.ext
   intro y
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply]
   exact hX2 y
 
 theorem card_end_eq_two_pow : ∃ e : ℕ, 1 ≤ e ∧ Nat.card (Module.End A X) = 2 ^ e := by

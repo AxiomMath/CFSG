@@ -73,7 +73,7 @@ theorem quadOm_comp_sq {ω : F4} (hω : ω ^ 2 + ω + 1 = 0) :
 theorem aeval_quadOm_apply (c : F4) (f : Module.End F4 V6) (v : V6) :
     aeval f (quadOm c) v = f (f v) + c • f v + v := by
   simp only [quadOm, map_add, map_mul, aeval_X, aeval_C, map_one, LinearMap.add_apply, pow_two,
-    Module.End.mul_apply, Module.algebraMap_end_apply, Module.End.one_apply]
+    mul_apply_eq_comp, Module.algebraMap_end_apply, one_apply_eq_self]
 
 theorem aeval_cyclo_suppSp {s : SL6} (hs : s ^ 5 = 1) {v : V6} (hv : v ∈ suppSp s) :
     aeval (endo s) (X ^ 4 + X ^ 3 + X ^ 2 + X + 1 : F4[X]) v = 0 := by
@@ -85,7 +85,7 @@ theorem aeval_cyclo_suppSp {s : SL6} (hs : s ^ 5 = 1) {v : V6} (hv : v ∈ suppS
   have hw : ((Matrix.toLin' (s : Matrix (Fin 6) (Fin 6) F4) - LinearMap.id : V6 →ₗ[F4] V6) w) =
       aeval (endo s) (X - 1 : F4[X]) w := by
     simp [endo]
-  rw [hw, ← Module.End.mul_apply, ← map_mul, hfac, map_sub, map_pow, aeval_X, map_one, h5, sub_self,
+  rw [hw, ← mul_apply_eq_comp, ← map_mul, hfac, map_sub, map_pow, aeval_X, map_one, h5, sub_self,
     LinearMap.zero_apply]
 
 theorem aeval_mem_suppSp {s : SL6} (p : F4[X]) {v : V6} (hv : v ∈ suppSp s) :
@@ -97,7 +97,7 @@ theorem aeval_mem_suppSp {s : SL6} (p : F4[X]) {v : V6} (hv : v ∈ suppSp s) :
       aeval (endo s) (X - 1 : F4[X]) u := by
     intro u
     simp [endo]
-  rw [key, key, ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+  rw [key, key, ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 theorem quadOm_dichotomy {s : SL6} (hs : s ^ 5 = 1) (h2 : Module.finrank F4 (suppSp s) = 2)
     (hdisj : Disjoint (suppSp s) (fixSp s)) {ω : F4} (hω : ω ^ 2 + ω + 1 = 0) :
@@ -111,12 +111,12 @@ theorem quadOm_dichotomy {s : SL6} (hs : s ^ 5 = 1) (h2 : Module.finrank F4 (sup
     set w := aeval (endo s) (quadOm ω) v with hwdef
     have hwA : w ∈ suppSp s := aeval_mem_suppSp _ hv
     have hqw : aeval (endo s) (quadOm (ω ^ 2)) w = 0 := by
-      rw [hwdef, ← Module.End.mul_apply, ← map_mul, mul_comm, quadOm_mul_quadOm_sq hω]
+      rw [hwdef, ← mul_apply_eq_comp, ← map_mul, mul_comm, quadOm_mul_quadOm_sq hω]
       exact aeval_cyclo_suppSp hs hv
     have hqsw : aeval (endo s) (quadOm (ω ^ 2)) ((s : Matrix (Fin 6) (Fin 6) F4) *ᵥ w) = 0 := by
       have e : (s : Matrix (Fin 6) (Fin 6) F4) *ᵥ w = aeval (endo s) (X : F4[X]) w := by
         rw [aeval_X, endo_apply]
-      rw [e, ← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply, hqw,
+      rw [e, ← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp, hqw,
         map_zero]
     intro u hu
     rw [← span_pair_eq_suppSp hs h2 hdisj hwA hw0] at hu
@@ -131,7 +131,7 @@ theorem exists_quadOm_pow {s : SL6} (hs : s ^ 5 = 1) (h2 : Module.finrank F4 (su
   · refine ⟨2, Or.inr rfl, fun v hv => ?_⟩
     have e : endo (s ^ 2) = aeval (endo s) (X ^ 2 : F4[X]) := by
       rw [endo_pow, map_pow, aeval_X]
-    rw [e, ← aeval_comp, quadOm_comp_sq hω, map_pow, pow_two, Module.End.mul_apply, h v hv,
+    rw [e, ← aeval_comp, quadOm_comp_sq hω, map_pow, pow_two, mul_apply_eq_comp, h v hv,
       map_zero]
 
 end CFSG.StandardType.N2Chart

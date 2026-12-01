@@ -89,15 +89,15 @@ theorem sl2_five_hom_trivial {H : Type*} [Group H] [Group.IsSolvable H]
     exact ⟨s, hs⟩
   have hperf : commutator SL(2, ZMod 5) = ⊤ :=
     (CFSG.LinearGroups.special_linear_dimension_two_perfect h4).commutator_eq_top
-  have hds : ∀ n, derivedSeries SL(2, ZMod 5) n = ⊤ := by
+  have hds : ∀ n, Subgroup.derivedSeries SL(2, ZMod 5) n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero _
-    | succ n ih => rw [derivedSeries_succ, ih]; exact hperf
+    | zero => exact Subgroup.derivedSeries_zero _
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := H)
   ext x
-  have h1 := map_derivedSeries_le_derivedSeries f n
-  have hx : f x ∈ (derivedSeries SL(2, ZMod 5) n).map f := ⟨x, by rw [hds n]; exact Subgroup.mem_top _, rfl⟩
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries f n
+  have hx : f x ∈ (Subgroup.derivedSeries SL(2, ZMod 5) n).map f := ⟨x, by rw [hds n]; exact Subgroup.mem_top _, rfl⟩
   have := h1 hx
   rw [hn] at this
   simpa using this

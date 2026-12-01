@@ -736,7 +736,8 @@ theorem center_sup_zpowers_eq_centralizer {F : Subgroup G} {b : G}
   have hH_inf_centF : (F ⊔ Subgroup.zpowers b) ⊓ Subgroup.centralizer (F : Set G) = F := by
     have hmod := Subgroup.inf_sup_assoc_of_le
       (H := Subgroup.zpowers b) (K := Subgroup.centralizer (F : Set G)) (N := F)
-      (Subgroup.zpowers_le.mpr hbF) hF_le_centF
+      (Subgroup.coe_mul_of_left_le_normalizer_right _ _ (Subgroup.zpowers_le.mpr hbF))
+      hF_le_centF
     rw [inf_comm (Subgroup.centralizer (F : Set G)) (Subgroup.zpowers b), hb_pow_bot,
       bot_sup_eq] at hmod
     rw [sup_comm (Subgroup.zpowers b) F,

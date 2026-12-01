@@ -95,7 +95,7 @@ theorem toM_mulL {X Y : List (List ℕ)} (hX : wfM X = true) (hY : wfM Y = true)
   ext i j
   have hlenY : Y.length = 14 := (wfM_iff.mp hY).1
   have hrow := getD_of_wfM hX i.val i.isLt
-  simp only [toM, of_apply, mul_apply]
+  simp only [toM, of_apply, Matrix.mul_apply]
   rw [mulL_getD hX i.isLt j.isLt, natCast_mod_five, dotL_eq_sum 14 _ _ hrow (by simp [hlenY])]
   push_cast
   rw [← Fin.sum_univ_eq_sum_range
@@ -130,7 +130,7 @@ theorem wfM_idL : wfM idL = true := by decide
 
 theorem toM_idL : toM idL = 1 := by
   ext i j
-  simp only [toM, idL, of_apply, one_apply]
+  simp only [toM, idL, of_apply, Matrix.one_apply]
   rw [getD_map_lt _ [] 0 (by simp), List.getD_eq_getElem (List.range 14) 0 (by simp),
     List.getElem_range, getD_map_lt _ 0 0 (by simp), List.getD_eq_getElem (List.range 14) 0
     (by simp), List.getElem_range]

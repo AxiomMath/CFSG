@@ -89,7 +89,7 @@ theorem reflBar_not_mem_commutator_of_even (hf : IsF3Form f) (hm : 4 ≤ m) (hev
     · simp [d, h, Matrix.det_neg, heven.neg_one_pow]
   let d' : R3 f →* (ZMod 3)ˣ := QuotientGroup.lift _ d hZ
   intro hc
-  have hk := Abelianization.commutator_subset_ker d' hc
+  have hk := Group.Abelianization.commutator_le_ker d' hc
   rw [MonoidHom.mem_ker] at hk
   have h1 : d' (reflBar f v) = d (reflElt f v) := QuotientGroup.lift_mk _ _ _
   have h2 : ((d (reflElt f v) : (ZMod 3)ˣ) : ZMod 3) = -1 := by

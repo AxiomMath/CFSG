@@ -15,8 +15,9 @@ theorem ncard_conj_orbit {G : Type*} [Group G] (A : Subgroup G) {x : G} (hx : x 
   have h1 := Subgroup.index_centralizer_eq_ncard (⟨x, hx⟩ : A)
   have hc : centralizer ({(⟨x, hx⟩ : A)} : Set A) = (centralizer ({x} : Set G)).subgroupOf A := by
     ext a
-    simp only [mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subtype.ext_iff,
-      Subgroup.coe_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
+      Subgroup.mem_centralizer_singleton_iff]
+    simp only [Commute, SemiconjBy, Subtype.ext_iff, Subgroup.coe_mul]
   rw [hc] at h1
   rw [Subgroup.relIndex, h1]
   have hset : {y : G | ∃ a ∈ A, a * x * a⁻¹ = y} =

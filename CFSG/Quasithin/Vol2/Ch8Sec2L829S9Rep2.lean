@@ -182,7 +182,7 @@ theorem s9r_transv_phi (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W))
     exact (hxw w).symm.trans hw
   have hF : ∀ v : W, (x - 1 : Module.End A W) v ∈ Θ := fun v => by
     refine (hΘ _).mpr ⟨v, ?_⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply, hxw]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hxw]
   have hF0 : x - 1 ≠ 0 := fun h => hxne (sub_eq_zero.mp h)
   have hsq : (x - 1) * (x - 1) = 0 := s9r_sq (s9r_add_self A) hxx
   have hΨsq : s9rPsi σ ε (x - 1) * s9rPsi σ ε (x - 1) = 0 := by

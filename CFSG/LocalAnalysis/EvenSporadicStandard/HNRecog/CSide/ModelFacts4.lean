@@ -14,7 +14,7 @@ theorem cSideOmega_sigma0 (h : cSideModelProp) : CSideOmega q0 sigma0 := by
     intro g
     refine LinearEquiv.ext fun M => ?_
     have hg := omegaFun_actFun (iota g.1, iota g.2) M
-    rw [LinearEquiv.mul_apply, sigma0_apply, LinearEquiv.mul_apply, sigma0_apply]
+    rw [mul_apply_eq_comp, sigma0_apply, mul_apply_eq_comp, sigma0_apply]
     exact hg
   refine ⟨omega0, hcomm, ?_, ?_⟩
   · intro v
@@ -24,9 +24,9 @@ theorem cSideOmega_sigma0 (h : cSideModelProp) : CSideOmega q0 sigma0 := by
     have hca : ∀ x : V0, sigma0 m (omega0 x) = omega0 (sigma0 m x) := by
       intro x
       have hg := congrArg (fun e : V0 ≃ₗ[ZMod 2] V0 => e x) (hcomm m)
-      simpa only [LinearEquiv.mul_apply] using hg.symm
+      simpa only [mul_apply_eq_comp] using hg.symm
     rw [hm]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [show b0 (omega0 v) = omega0 (omega0 (b0 v)) from hK6c.2 v]
     rw [hca (omega0 (b0 v)), hca (b0 v)]
 

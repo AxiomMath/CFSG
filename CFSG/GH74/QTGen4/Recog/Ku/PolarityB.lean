@@ -108,7 +108,7 @@ theorem inv_conj_mem_kuA {n₀ : G} (hn₀ : n₀ ∈ kuN P H) {y : G} (hy : y �
   have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn₀) y).mp hy
   simpa using h1
 
-theorem kuPolar_conj_mul [KuLeaf LeafCardKuA]
+theorem kuPolar_conj_mul (hCard : KuLeaf LeafCardKuA)
     (h : KuHyp G T M H P z) {n₀ : G} (hn₀ : n₀ ∈ kuN P H) {y₁ y₂ : G}
     (hy₁ : y₁ ∈ kuA P H) (hy₂ : y₂ ∈ kuA P H) :
     kuPolar P H z (n₀ * z * n₀⁻¹) (y₁ * y₂) =
@@ -118,17 +118,17 @@ theorem kuPolar_conj_mul [KuLeaf LeafCardKuA]
   have h1 := h.kuPolar_conj_eq_zero_iff hn₀ y₁
   have h2 := h.kuPolar_conj_eq_zero_iff hn₀ y₂
   rw [e12] at h12
-  have hmul := mul_mem_iff_of_card_two h.kuW_le_kuA h.card_kuA h.card_kuW
+  have hmul := mul_mem_iff_of_card_two h.kuW_le_kuA (h.card_kuA hCard) h.card_kuW
     (inv_conj_mem_kuA hn₀ hy₁) (inv_conj_mem_kuA hn₀ hy₂)
   exact zmod2_eq_add h1 h2 (h12.trans hmul) Iff.rfl
 
-theorem kuPolar_mul [KuLeaf LeafCardKuA]
+theorem kuPolar_mul (hCard : KuLeaf LeafCardKuA)
     (h : KuHyp G T M H P z) {y₁ y₂ : G} (hy₁ : y₁ ∈ kuA P H)
     (hy₂ : y₂ ∈ kuA P H) (x : G) :
     kuPolar P H z x (y₁ * y₂) = kuPolar P H z x y₁ + kuPolar P H z x y₂ := by
   by_cases hx : ∃ n ∈ kuN P H, n * z * n⁻¹ = x
   · obtain ⟨n₀, hn₀, rfl⟩ := hx
-    exact h.kuPolar_conj_mul hn₀ hy₁ hy₂
+    exact kuPolar_conj_mul hCard h hn₀ hy₁ hy₂
   · simp [kuPolar_of_not_orbit hx]
 
 end KuHyp

@@ -133,8 +133,8 @@ theorem layer_image {P : Type} [Group P] [Finite P] (L : Subgroup G) {t : G} (ht
   have hQL : Q ≤ L := inf_le_left
   have hrange : ∀ q : ↥Q, psi L t φ q ∈ Z := by
     intro q
-    rw [hZ, mem_centralizer_singleton_iff, psi_apply, hi, ← map_mul, ← map_mul, ← map_mul,
-      ← map_mul]
+    rw [hZ, mem_centralizer_singleton_iff, psi_apply, hi, commute_iff_eq, ← map_mul, ← map_mul,
+      ← map_mul, ← map_mul]
     congr 2
     have h := mem_centralizer_singleton_iff.mp q.2.2
     first
@@ -249,7 +249,7 @@ theorem Eight2.CtxA0.lemmaOmega_of
     (normal_subgroupOf_iff_le_normalizer hLC).mp (Seven.normal_layerIn_subgroupOf C)
   have hωω : ω * ω = t := by rw [← pow_two, hω2]
   have hωY : ω ∈ Y := by
-    rw [hY, mem_centralizer_singleton_iff, ← hωω, mul_assoc]
+    rw [hY, mem_centralizer_singleton_iff, commute_iff_eq, ← hωω, mul_assoc]
   have hωL : ω ∈ normalizer (L : Set X) := hCN hωB
   have hωQ : ω ∈ normalizer (Q : Set X) := by
     rw [mem_normalizer_iff]

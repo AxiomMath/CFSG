@@ -405,7 +405,9 @@ theorem le_mParam [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
       congr 1
       ring
     unfold rk
-    rw [hV, padicValNat.prime_pow]
+    rw [hV]
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 end Sp4

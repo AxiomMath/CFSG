@@ -176,12 +176,14 @@ theorem heisFamA_sylow_psl_of_eq_one {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have h1 : (Nat.card K : ZMod p) ^ 1 = 1 := by rw [← he]; exact pow_orderOf_eq_one _
     rw [pow_one] at h1
     rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (by omega), h1, Nat.cast_one, sub_self]
-  have ha : 1 ≤ padicValNat p (Nat.card K - 1) := one_le_padicValNat_of_dvd (by omega) hq1
+  have ha : 1 ≤ padicValNat p (Nat.card K - 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) hq1
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   let δ : GL (Fin n) K →* Kˣ := GeneralLinearGroup.det
   have hrange : (Nat.card δ.range).factorization p = padicValNat p (Nat.card K - 1) := by
     rw [MonoidHom.range_eq_top.mpr GeneralLinearGroup.det_surjective, Subgroup.card_top,
-      Nat.card_units, Nat.factorization_def _ hp]
+      Nat.card_units, Nat.factorization_def _ hp, Nat.padicValNat_def]
   have hdata := heis_sylow_ker_data p ha hGL δ inferInstance hrange
   exact heisFamA_sylow_psl_of_ker hp hgcd fun T =>
     heisSylGood_of_mem (hdata T).1 (hdata T).2.2

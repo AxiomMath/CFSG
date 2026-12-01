@@ -81,7 +81,7 @@ theorem comm_mem_pCoreOf {K V : Subgroup G} (hK : ⁅K, K⁆ = K)
     obtain ⟨x, hx, hxk⟩ := Subgroup.mem_map.mp this
     have : x = ⟨k, hk⟩ := Subtype.ext hxk
     rwa [← this]
-  have h1 : f ⟨k, hk⟩ = 1 := Abelianization.commutator_subset_ker f hk'
+  have h1 : f ⟨k, hk⟩ = 1 := Group.Abelianization.commutator_le_ker f hk'
   have h2 : π (c ⟨k, hk⟩) = 1 := congrArg Subtype.val h1
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← SecD.pCoreOf_subgroupOf] at h2
   exact h2

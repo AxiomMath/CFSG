@@ -36,7 +36,7 @@ theorem card_center_quotient_eq_sixty {J : Subgroup K} (hq : CFSG.Open.IsQuasisi
     intro y
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective y
     exact ⟨QuotientGroup.mk a, rfl⟩
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (↥J ⧸ primeComplementCore (G := ↥J) 5) := e.isSimpleGroup
   rcases (MonoidHom.normal_ker π).eq_bot_or_eq_top with hk | hk
   · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hk

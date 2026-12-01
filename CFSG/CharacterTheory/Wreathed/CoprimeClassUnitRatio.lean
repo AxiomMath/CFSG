@@ -45,13 +45,13 @@ theorem padicValNat_eq_of_residue_ne_zero (ideal : Ideal ComplexAlgebraicInteger
     padicValNat p N = padicValNat p M := by
   have hp : p.Prime := Fact.out
   have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  obtain ⟨u, hu⟩ := pow_padicValNat_dvd (p := p) (n := N)
-  obtain ⟨w, hw⟩ := pow_padicValNat_dvd (p := p) (n := M)
-  have hu' : ¬ p ∣ u := fun hd => pow_succ_padicValNat_not_dvd hN (by
+  obtain ⟨u, hu⟩ := pow_multiplicity_dvd p N
+  obtain ⟨w, hw⟩ := pow_multiplicity_dvd p M
+  have hu' : ¬ p ∣ u := fun hd => pow_succ_multiplicity_not_dvd hN (by
     rw [pow_succ]
     nth_rw 2 [hu]
     exact mul_dvd_mul_left _ hd)
-  have hw' : ¬ p ∣ w := fun hd => pow_succ_padicValNat_not_dvd hM (by
+  have hw' : ¬ p ∣ w := fun hd => pow_succ_multiplicity_not_dvd hM (by
     rw [pow_succ]
     nth_rw 2 [hw]
     exact mul_dvd_mul_left _ hd)
@@ -62,10 +62,13 @@ theorem padicValNat_eq_of_residue_ne_zero (ideal : Ideal ComplexAlgebraicInteger
   have hresp : localizedComplexIntegerResidue ideal (p : localizedComplexIntegerRing ideal) = 0 :=
     (hres p).mpr dvd_rfl
   have hMN : (x : ℂ) * ((p : ℂ) ^ padicValNat p M * w) = (p : ℂ) ^ padicValNat p N * u := by
-    have e := h
-    rw [hw, hu] at e
-    push_cast at e
-    exact e
+    have hmul : (x : ℂ) * ((p : ℂ) ^ multiplicity p M * w) =
+        (p : ℂ) ^ multiplicity p N * u := by
+      have e := h
+      rw [hw, hu] at e
+      push_cast at e
+      exact e
+    simpa only [Nat.padicValNat_def] using hmul
   rcases lt_trichotomy (padicValNat p N) (padicValNat p M) with hlt | heq | hgt
   · exfalso
     obtain ⟨e, he⟩ : ∃ e, padicValNat p M = padicValNat p N + e + 1 :=

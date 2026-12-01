@@ -114,7 +114,7 @@ private lemma dI2a_phi_range_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
       calc ((a : G) * (lam * (a : G) * lam⁻¹)) * lam
           = (lam * ((a : G) * (lam * (a : G) * lam⁻¹)) * lam⁻¹) * lam := by rw [hfix]
         _ = lam * ((a : G) * (lam * (a : G) * lam⁻¹)) := by group
-    simpa [dI2a_phi_coe h a] using hcomm_goal
+    simpa [dI2a_phi_coe h a, commute_iff_eq] using hcomm_goal
 
 theorem q13d_card_CA_lam_ge (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     4 ≤ Nat.card ↥(q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G)) := by

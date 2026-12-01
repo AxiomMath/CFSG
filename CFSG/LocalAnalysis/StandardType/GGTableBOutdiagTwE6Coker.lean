@@ -121,10 +121,10 @@ theorem edge_pow_three_mem (hσσ : ∀ c, σ (σ c) = c) (y : Kˣ) : edge σ (y
     y ^ 5 * Units.map σ.toMonoidHom y ^ 4, y ^ 6 * Units.map σ.toMonoidHom y ^ 6,
     y ^ 4 * Units.map σ.toMonoidHom y ^ 5, y ^ 2 * Units.map σ.toMonoidHom y ^ 4],
     fun i => ?_, ?_⟩
-  · fin_cases i <;> (apply Units.ext; simp [rhoE6_values, hσσ]; try ring)
+  · fin_cases i <;> (apply Units.ext; simp [rhoE6_values, hσσ]; ring)
   · rw [cartanHom_eq, edge_apply]
     funext l
-    fin_cases l <;> (apply Units.ext; simp; try field_simp)
+    fin_cases l <;> (apply Units.ext; simp; field_simp)
 
 theorem exists_mul_edge_inv_mem [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
     (hσ : ∀ c, σ c = c ^ q) {b : Fin 6 → Kˣ} (hb : b ∈ compat σ) :

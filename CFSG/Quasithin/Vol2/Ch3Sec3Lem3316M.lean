@@ -46,6 +46,7 @@ theorem j1_step {T M L D : Subgroup G} (h : Hyp331 G T M L D) (hJ1 : FactJ1Norm3
     rintro ⟨_, ⟨⟨y, hyH⟩, hy, rfl⟩⟩
     exact ⟨⟨y, hy⟩, rfl⟩
   have hOYH : ∀ o ∈ pCoreOf 2 Y, ∀ hoH : o ∈ H₁, (⟨o, hoH⟩ : ↥H₁) ∈ CFSG.pCore 2 ↥H₁ := by
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     intro o ho hoH
     set f : ↥Y →* alternatingGroup (Fin 5) := eY.toMonoidHom.comp πY with hfdef
     have hfs : Function.Surjective f := eY.surjective.comp hπY

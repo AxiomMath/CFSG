@@ -89,7 +89,7 @@ theorem S36_core {b t b₁ b₂ : G} {L B : Subgroup G} (d : F6Data b L B b₁ b
               group
           _ = l * (n : G) * l⁻¹ := by rw [hcy.eq, mul_inv_cancel_right]
       rw [key]
-      have hc := Subgroup.Normal.conj_mem hQN ⟨(n : G), hQK hn⟩
+      have hc := hQN.conj_mem ⟨(n : G), hQK hn⟩
         (Subgroup.mem_subgroupOf.2 hn) ⟨l, hlK⟩
       exact Subgroup.mem_subgroupOf.1 hc
     · exact hQp

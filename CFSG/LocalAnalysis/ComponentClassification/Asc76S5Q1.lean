@@ -255,7 +255,9 @@ theorem isElemAbelian_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
       rw [this, orderOf_one] at hr₀2
       norm_num at hr₀2
   have hc : ψ ⟨r, hrY⟩ ∈ centralizer ({ψ ⟨r₀, hr₀Y⟩} : Set PSL(2, GaloisField 2 n)) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show ψ ⟨r, hrY⟩ * ψ ⟨r₀, hr₀Y⟩ = ψ ⟨r₀, hr₀Y⟩ * ψ ⟨r, hrY⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have h := congrArg Subtype.val (hRc.is_comm.comm ⟨r, hr⟩ ⟨r₀, hr₀⟩)

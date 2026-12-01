@@ -356,7 +356,7 @@ theorem mem_of_odd_order {Γ : Type*} [Group Γ] {Kh : Subgroup Γ} [Kh.Normal] 
       have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
       have : (a * κ) * (a * κ) = (a * κ * a⁻¹) * κ := by rw [hainv]; group
       rw [this]
-      exact Kh.mul_mem (Subgroup.Normal.conj_mem inferInstance κ hκ a) hκ
+      exact Kh.mul_mem (Subgroup.Normal.conj_mem (H := Kh) κ hκ a) hκ
     obtain ⟨m', hm'⟩ := hp
     have e : p + 1 = 2 * (m' + 1) := by omega
     have h1 : (a * κ) = ((a * κ) * (a * κ)) ^ (m' + 1) := by

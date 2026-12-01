@@ -105,7 +105,7 @@ noncomputable def CT : Subgroup (Equiv.Perm (Fin 315)) :=
 
 theorem mem_CT {c : Equiv.Perm (Fin 315)} : c ∈ CT ↔ c ∈ j2P ∧ c * pT = pT * c := by
   unfold CT
-  rw [mem_inf, mem_centralizer_singleton_iff]
+  rw [mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem enumsCT : EnumsSub 315 j2C2A CT := by
   unfold CT pT

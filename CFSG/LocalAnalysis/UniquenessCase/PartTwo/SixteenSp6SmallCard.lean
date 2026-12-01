@@ -19,7 +19,8 @@ theorem s16sm_mQuot_add_rk {X : Type*} [Group X] [Finite X] {A B : Subgroup X} (
   unfold E3.mQuot rk
   have h := Subgroup.relIndex_mul_card B A
   rw [inf_eq_left.2 hBA] at h
-  rw [← padicValNat.mul (E3.relIndex_ne_zero' A B) Nat.card_pos.ne', h]
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+    ← Nat.multiplicity_mul (p := 2) (E3.relIndex_ne_zero' A B) Nat.card_pos.ne', h]
 
 theorem s16sm_rk_eq_finrank [Finite W] (U : Subgroup W) :
     rk ↥U = Module.finrank (ZMod 2) ↥(s16smSubmod U) := by
@@ -27,7 +28,7 @@ theorem s16sm_rk_eq_finrank [Finite W] (U : Subgroup W) :
   have hcard : Nat.card ↥U = Nat.card ↥(s16smSubmod U) :=
     Nat.card_congr (Equiv.subtypeEquiv Additive.ofMul fun _ => mem_s16smSubmod.symm)
   rw [rk, hcard, Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem s16sm_finrank_invariants [Finite W] {Γ : Type} [Group Γ] {H : Subgroup (MulAut W)}
     (π : Γ →* ↥H) (hπ : Function.Surjective π) {U : Subgroup W} (hU : commSub U H = U) :

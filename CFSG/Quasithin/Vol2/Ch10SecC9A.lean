@@ -17,7 +17,7 @@ theorem relIndex_eq_two_pow {V : Subgroup G} (hV : IsPGroup 2 V) (U : Subgroup G
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2) (G := ↥V)).mp hV
   rw [hn, Nat.dvd_prime_pow Nat.prime_two] at hdvd
   obtain ⟨k, -, hk⟩ := hdvd
-  rw [E3.mQuot, hk, padicValNat.prime_pow]
+  rw [E3.mQuot, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem le_rParam_of_part_one {T L I K : Subgroup G} (hyp : Hyp10 G T L I)
     (hKV : ⁅fsuVM T L I, K⁆ ≤ fsuVM T L I)

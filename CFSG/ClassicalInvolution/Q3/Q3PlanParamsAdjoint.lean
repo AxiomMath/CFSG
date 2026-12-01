@@ -23,7 +23,7 @@ theorem adjoint_derivedSeries_two_eq_bot
     (h5 : 5 ≤ Nat.card K) {w : ↥(adjointGroup τ K)} (hw : w * w = 1)
     {N : Subgroup ↥(adjointGroup τ K)}
     (hNs : IsSubnormal N (Subgroup.centralizer ({w} : Set ↥(adjointGroup τ K))))
-    (hsolv : Group.IsSolvable N) (hodd : IsOddGenerated N) : derivedSeries ↥N 2 = ⊥ := by
+    (hsolv : Group.IsSolvable N) (hodd : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
   have hK2 : ringChar K ≠ 2 := CFSG.ClassicalInvolution.Upgrade.ringChar_ne_two_of_odd_card hKodd
   obtain ⟨g, b, hb, hgb⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.exists_conj_eq_rootDiagUnit_of_involution hτ hKodd w hw

@@ -71,7 +71,7 @@ private theorem mulAut_eq_one_of_central {X : Type*} [Group X] [hX : Group.IsPer
           _ = x⁻¹ * τ x * (y⁻¹ * τ y) := by group }
   have hker : φ.ker = ⊤ := by
     rw [eq_top_iff, ← hX.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker φ
+    exact Group.Abelianization.commutator_le_ker φ
   ext x
   have h1 : φ x = 1 := MonoidHom.mem_ker.mp (by rw [hker]; trivial)
   exact (inv_mul_eq_one.mp (congrArg Subtype.val h1)).symm

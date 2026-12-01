@@ -77,7 +77,7 @@ theorem normalizer_preimOf {V H : Subgroup G} {S : Subgroup (Hbar V H)} [S.Norma
     obtain ⟨x, rfl, hS⟩ := mem_preimOf.mp hg
     refine mem_preimOf.mpr ⟨⟨k, hk⟩ * x * ⟨k, hk⟩⁻¹, by simp, ?_⟩
     rw [map_mul, map_mul, map_inv]
-    exact Subgroup.Normal.conj_mem ‹S.Normal› _ hS _
+    exact Subgroup.Normal.conj_mem _ hS _
   intro g
   refine ⟨fun hg => key h' hh' g hg, fun hg => ?_⟩
   have := key h'⁻¹ (H.inv_mem hh') _ hg

@@ -71,7 +71,7 @@ theorem toLin_scalar (c : Kˣ) :
       LinearMap.GeneralLinearGroup K (HypIndex r ε → K)) :
         Module.End K (HypIndex r ε → K)) = (c : K) • 1 := by
   refine LinearMap.ext fun v => ?_
-  rw [toLin_hyp_apply, GeneralLinearGroup.coe_scalar, LinearMap.smul_apply, Module.End.one_apply]
+  rw [toLin_hyp_apply, GeneralLinearGroup.coe_scalar, LinearMap.smul_apply, one_apply_eq_self]
   funext i
   simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
@@ -81,7 +81,7 @@ theorem eq_scalar_of_toLin (g : GL (HypIndex r ε) K) {c : K} (hc0 : c ≠ 0)
     g = GeneralLinearGroup.scalar (HypIndex r ε) (Units.mk0 c hc0) :=
   eq_scalar_of_mulVec hc0 fun v => by
     have h1 := congrArg (fun φ : Module.End K (HypIndex r ε → K) => φ v) hg
-    simp only [LinearMap.smul_apply, Module.End.one_apply] at h1
+    simp only [LinearMap.smul_apply, one_apply_eq_self] at h1
     rw [← h1, toLin_hyp_apply]
 
 theorem map_normOneScalars_hypUnitaryEquiv :

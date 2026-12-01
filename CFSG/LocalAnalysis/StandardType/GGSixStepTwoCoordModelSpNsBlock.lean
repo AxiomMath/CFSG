@@ -95,12 +95,12 @@ theorem formTransitive_sd [Finite K] [CharP K 2] [Fact p.Prime] (hζ : AdjoinRoo
   · have e1 := sd_comm_eq_mul hζ hζ0 hT
     have e2 := sd_comm_eq_mul hζ hζ0 hT'
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, Module.End.mul_apply, e1 (T' x), e2 x, e2 (T x), e1 x]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e1 (T' x), e2 x, e2 (T x), e1 x]
     ring
   · have e1 := sd_comm_eq_mul hζ hζ0 hT
     have h1 : T 1 * T 1 = 0 := by
       have h2 := congrArg (fun S : Module.End K (AdjoinRoot g) => S 1) h0
-      simp only [Module.End.mul_apply, LinearMap.zero_apply] at h2
+      simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h2
       rwa [e1 (T 1)] at h2
     have h2 : T 1 = 0 := mul_self_eq_zero.mp h1
     refine LinearMap.ext fun x => ?_
@@ -252,14 +252,14 @@ theorem formTransitive_pr [Finite K] [CharP K 2] [Fact p.Prime] (hζ : AdjoinRoo
     have e2 := pr_comm_eq_mul hζ0 hζ0' hζ hprim hσ hT'
     refine LinearMap.ext fun v => ?_
     obtain ⟨x, y⟩ := v
-    rw [Module.End.mul_apply, Module.End.mul_apply, e2 x y,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, e2 x y,
       e1 (x * (T' (1, 0)).1) (y * (T' (0, 1)).2), e1 x y,
       e2 (x * (T (1, 0)).1) (y * (T (0, 1)).2)]
     refine Prod.ext ?_ ?_ <;> dsimp only <;> ring
   · have e1 := pr_comm_eq_mul hζ0 hζ0' hζ hprim hσ hT
     have h1 := congrArg (fun S : Module.End K (AdjoinRoot g × AdjoinRoot g) => S (1, 0)) h0
     have h2 := congrArg (fun S : Module.End K (AdjoinRoot g × AdjoinRoot g) => S (0, 1)) h0
-    simp only [Module.End.mul_apply, LinearMap.zero_apply] at h1 h2
+    simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h1 h2
     rw [e1 1 0, e1 (1 * (T (1, 0)).1)] at h1
     rw [e1 0 1, e1 (0 * (T (1, 0)).1)] at h2
     have ha : (T (1, 0)).1 = 0 := by

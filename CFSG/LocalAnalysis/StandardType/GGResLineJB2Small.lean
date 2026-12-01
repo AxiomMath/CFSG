@@ -104,7 +104,7 @@ private theorem sylow_le_centralizer {J : Type} [Group J] [Finite J]
     have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
     have hlt : Q.subgroupOf P < Subgroup.normalizer (Q.subgroupOf P : Set ↥P) :=
       hnc (Q.subgroupOf P) hQp_lt
-    obtain ⟨g, hgN, hgQ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨g, hgN, hgQ⟩ := IsConcreteLE.exists_of_lt hlt
     have hgNQ : (g : J) ∈ Subgroup.normalizer (Q : Set J) := by
       have hgsub : g ∈ (Subgroup.normalizer (Q : Set J)).subgroupOf (P : Subgroup J) := by
         rw [Subgroup.subgroupOf_normalizer_eq hQle]
@@ -401,8 +401,8 @@ private theorem factorization_three_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 3 ^ k �
     (h2 : ¬ 3 ^ (k + 1) ∣ n) : n.factorization 3 = k := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def n Nat.prime_three]
-  have := (padicValNat_dvd_iff_le hn).1 h1
-  have h' : ¬ k + 1 ≤ padicValNat 3 n := fun h => h2 ((padicValNat_dvd_iff_le hn).2 h)
+  have := (multiplicity_dvd_iff_le hn).1 h1
+  have h' : ¬ k + 1 ≤ multiplicity 3 n := fun h => h2 ((multiplicity_dvd_iff_le hn).2 h)
   omega
 
 private theorem hasNoncommPair_graphFixedD4_two

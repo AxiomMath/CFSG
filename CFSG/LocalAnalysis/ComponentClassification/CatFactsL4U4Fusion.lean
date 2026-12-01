@@ -157,8 +157,8 @@ theorem cfRow516InnerFusion : CFRow516InnerFusion := by
         (imJB h).map e.toMonoidHom ≤ Subgroup.centralizer {e ℓ} := by
       intro M _ e
       rintro _ ⟨x, hx, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp (hJC hx)]
+      rw [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
+      exact (Subgroup.mem_centralizer_singleton_iff.mp (hJC hx)).map e
     have hJp' : ∀ {M : Type} [Group M] (e : OddBar h.K ≃* M),
         ⁅(imJB h).map e.toMonoidHom, (imJB h).map e.toMonoidHom⁆ = (imJB h).map e.toMonoidHom :=
       fun e => by rw [← Subgroup.map_commutator, hJp]

@@ -53,6 +53,8 @@ theorem excres_isTypeL2_of_glaPComponent {S : Type} [Group S] [Finite S] {β : M
             change a⁻¹ * b ∈ GLAPPrimeCore 3 ↥J
             rw [← hN, h]
             exact Subgroup.mem_top _
+      have hs2 : Subsingleton (barOf 3 J ⧸ Subgroup.center (barOf 3 J)) :=
+        (QuotientGroup.mk'_surjective (Subgroup.center (barOf 3 J))).subsingleton
       exact hab (Subsingleton.elim _ _)
     · exact h
   have hperf : Group.IsPerfect ↥J := ⟨hqs.1.1⟩

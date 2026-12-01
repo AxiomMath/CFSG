@@ -15,7 +15,7 @@ theorem commutator_mem_of_zpowers_cyclic {G : Type} [Group G] (I : Subgroup G) [
     (Φ : Subgroup G) (hcyc : IsCyclic ↥Φ) (htop : I ⊔ Subgroup.zpowers t ⊔ Φ = ⊤)
     (hcomm : ∀ x ∈ Φ, ∀ y ∈ I ⊔ Subgroup.zpowers t, ⁅x, y⁆ ∈ I) (α β : G) :
     ⁅α, β⁆ ∈ I := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Φ).mp hcyc
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Φ).mp hcyc
   let π : G →* G ⧸ I := QuotientGroup.mk' I
   have hgΦ : g ∈ Φ := hg ▸ Subgroup.mem_zpowers g
   have htM : t ∈ I ⊔ Subgroup.zpowers t := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)

@@ -84,10 +84,10 @@ theorem s16c1G43_mQuot_le {M V : Subgroup G} {g : G} (hV64 : Nat.card ↥V = 64)
   constructor
   · unfold E3.mQuot
     rw [hrel1]
-    exact le_of_eq padicValNat_self
+    exact le_of_eq (by rw [Nat.padicValNat_def]; simp)
   · unfold E3.mQuot
     rw [hrel2]
-    exact le_of_eq padicValNat_self
+    exact le_of_eq (by rw [Nat.padicValNat_def]; simp)
 
 omit [Finite G] in
 theorem s16c1G43_hyp612Sym {M V : Subgroup G} {g : G} (hV : IsElemAbelian 2 V)
@@ -115,7 +115,7 @@ theorem s16c1G43_mQuot_inv {M V : Subgroup G} {g : G} (hU : (UOf M V g).relIndex
   unfold E3.mQuot
   have hU' : (V ⊓ conjSubgroup M g).relIndex V = 2 := hU
   rw [hU']
-  exact padicValNat_self
+  rw [Nat.padicValNat_def]; simp
 
 omit [Finite G] in
 theorem s16c1G43_not_le_inv {M V : Subgroup G} {g : G} (h : ¬ conjSubgroup V g ≤ M) :

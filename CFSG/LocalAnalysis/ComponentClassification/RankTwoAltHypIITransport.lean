@@ -156,7 +156,7 @@ theorem map_inf_centralizer (X : Subgroup W') (e : W') :
     refine ⟨⟨x, hxX, rfl⟩, ?_⟩
     show f x ∈ centralizer ({f e} : Set W)
     rw [mem_centralizer_singleton_iff] at hxC' ⊢
-    rw [← map_mul, ← map_mul, hxC']
+    exact hxC'.map f
   · rintro ⟨⟨x, hxX, rfl⟩, hC⟩
     have hC' : f x ∈ centralizer ({f e} : Set W) := hC
     refine ⟨x, ⟨hxX, ?_⟩, rfl⟩

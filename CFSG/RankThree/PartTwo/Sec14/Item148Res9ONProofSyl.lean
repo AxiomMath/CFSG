@@ -18,10 +18,10 @@ theorem not_isMulCommutative_of_isPerfect {X : Type*} [Group X] [Finite X]
     (hX : Group.IsPerfect X) {p : ℕ} {z : X} (hz : z ∈ Subgroup.center X) (hzp : orderOf z = p)
     {P : Subgroup X} (hP : ¬ p ∣ P.index) : ¬ IsMulCommutative P := by
   intro hPc
-  let ϕ : ↥P →* Abelianization ↥P := Abelianization.of
+  let ϕ : ↥P →* Group.Abelianization ↥P := Group.Abelianization.of
   have htriv : MonoidHom.transfer ϕ z = 1 := by
     have hker : _root_.commutator X ≤ (MonoidHom.transfer ϕ).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [hX.commutator_eq_top] at hker
     exact hker (Subgroup.mem_top z)
   have hkey : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
@@ -35,7 +35,7 @@ theorem not_isMulCommutative_of_isPerfect {X : Type*} [Group X] [Finite X]
   rw [htriv] at h1
   have h2 : (⟨z ^ P.index, MonoidHom.transfer_eq_pow_aux z hkey⟩ : ↥P) ∈ ϕ.ker := by
     rw [MonoidHom.mem_ker, ← h1]
-  rw [Abelianization.ker_of, commutator_eq_bot_of_isMulCommutative hPc, Subgroup.mem_bot] at h2
+  rw [Group.Abelianization.ker_of, commutator_eq_bot_of_isMulCommutative hPc, Subgroup.mem_bot] at h2
   have h3 : z ^ P.index = 1 := congrArg Subtype.val h2
   exact hP (hzp ▸ orderOf_dvd_of_pow_eq_one h3)
 

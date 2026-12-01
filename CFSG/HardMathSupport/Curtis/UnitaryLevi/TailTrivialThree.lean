@@ -93,7 +93,7 @@ theorem apply_mem_orthogonalBilin {B : V →ₛₗ[σ] V →ₗ[K] K} {W : Submo
   refine Submodule.mem_orthogonalBilin.mpr fun w hw => ?_
   have hw' : (d : Module.End K V)
       (((d⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) w) = w := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]; rfl
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]; rfl
   have := hd (((d⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) w) v
   rw [hw'] at this
   rw [this]
@@ -199,7 +199,7 @@ theorem isometry_perfect_trivial_on_tail' (h : UnitaryFieldData 2 1 K) [FiniteDi
   have h2 := congrArg (fun g : LinearMap.GeneralLinearGroup K (PieceQ W (W.orthogonalBilin B)) =>
     (g : Module.End K (PieceQ W (W.orthogonalBilin B)))
       (Submodule.Quotient.mk (⟨v, hv⟩ : ↥(W.orthogonalBilin B)))) h1
-  simp only [Units.val_one, Module.End.one_apply] at h2
+  simp only [Units.val_one, one_apply_eq_self] at h2
   change quotEnd W (W.orthogonalBilin B) ⟨d, hmem d hd⟩ (Submodule.Quotient.mk ⟨v, hv⟩) = _ at h2
   rw [quotEnd_mk, Submodule.Quotient.eq] at h2
   simpa [Submodule.mem_comap] using h2

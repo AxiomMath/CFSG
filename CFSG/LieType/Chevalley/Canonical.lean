@@ -18,7 +18,7 @@ theorem prod_braidWord_weylElt (hA : TauCeti.IsFiniteType τ.cartan) (R : Type*)
     (i j : Fin τ.rank) :
     ((braidWord (coxeterMatrix hA) i j).map fun k => weylElt τ R k 1).prod =
       ((braidWord (coxeterMatrix hA) j i).map fun k => weylElt τ R k 1).prod := by
-  simp only [braidWord, coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [braidWord, coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   rw [mul_comm (τ.cartan j i)]
   exact prod_alternatingWord_weylElt τ R i j
 

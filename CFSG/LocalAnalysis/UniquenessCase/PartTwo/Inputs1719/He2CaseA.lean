@@ -56,11 +56,13 @@ theorem he_map_Y8_Y10_of_fixes_Y3 {J : Type} [Group J] [Finite J] (hl : HeLat J)
   · exact map_of_below hl hα (a := 8) (b := 3) (c := 7) (a' := 8) (b' := 3) (c' := 7)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (Y_le hl (by norm_num) (by norm_num) (by decide))
-      (Y_le hl (by norm_num) (by norm_num) (by decide)) h3 h7 (by decide)
+      (Y_le hl (by norm_num) (by norm_num) (by decide)) h3 h7
+      (by intro j hj; interval_cases j <;> decide)
   · exact map_of_below hl hα (a := 10) (b := 4) (c := 7) (a' := 10) (b' := 4) (c' := 7)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (Y_le hl (by norm_num) (by norm_num) (by decide))
-      (Y_le hl (by norm_num) (by norm_num) (by decide)) h4 h7 (by decide)
+      (Y_le hl (by norm_num) (by norm_num) (by decide)) h4 h7
+      (by intro j hj; interval_cases j <;> decide)
 
 theorem _root_.CFSG.Quasithin.E2P.SporB.autK_mul {H C : Type} [Group H] [Group C]
     {K : Subgroup H} [K.Normal]

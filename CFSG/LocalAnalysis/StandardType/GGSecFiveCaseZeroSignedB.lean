@@ -148,7 +148,7 @@ private lemma ggCZconj_apply_of_formula {σ τ : V ≃ₗ[ZMod p] V} {y : V}
     exact hσ2 z
   calc
     (σ * τ * σ⁻¹) v = σ (τ (σ v)) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hσinv]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hσinv]
     _ = σ (σ v - g (σ v) • y) := by rw [hτ]
     _ = σ (σ v) - g (σ v) • σ y := by rw [map_sub, map_smul]
     _ = v - g (σ v) • σ y := by rw [hσ2]
@@ -291,7 +291,7 @@ private lemma ggCZreflDE_mem {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod
     this j.val j rfl hij
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro j hjval hij
       by_cases hadj : i.val + 1 = j.val
       · have hmem := ggCZreflDE_mem_adj (φ := φ) hadj
@@ -330,7 +330,7 @@ private lemma ggCZreflS_mem_aux {e : Fin m → V} {φ : Fin m → Module.Dual (Z
       ggCZreflS (φ := φ) i (ggCZdualS_root hd i) ∈ ggCZWB p e φ := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro i hn
       by_cases hi : i.val + 1 = m
       · exact ggCZreflS_mem_last (φ := φ) hi (ggCZdualS_root hd i)
@@ -425,7 +425,7 @@ private lemma ggCZSP_mul {e : Fin m → V}
   · intro k
     show t k * s (τ k) = 1 ∨ t k * s (τ k) = -1
     rcases ht k with h | h <;> rcases hs (τ k) with h' | h' <;> rw [h, h'] <;> norm_num
-  · rw [LinearEquiv.mul_apply, hact', map_smul, hact, smul_smul]
+  · rw [mul_apply_eq_comp, hact', map_smul, hact, smul_smul]
     rfl
 
 private lemma ggCZSP_inv {e : Fin m → V}
@@ -537,7 +537,7 @@ private lemma ggCZ_false_of_two_moves {φ : Fin m → Module.Dual (ZMod p) V}
     {i : Fin m} (hvi : φ i v ≠ 0) (hwi : φ i w = 0) (hw0 : w ≠ 0) : False := by
   have : Module.Finite (ZMod p) (ggLinMove g) :=
     Module.finite_of_finrank_pos (by rw [hr]; norm_num)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (K := ZMod p)
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (K := ZMod p)
     (V := ↥(ggLinMove g)) ⟨v, hv⟩ (by simpa using hv0)).mp hr ⟨w, hw⟩
   have hcw : c • v = w := by simpa using congrArg Subtype.val hc
   have h : c * φ i v = 0 := by
@@ -793,7 +793,7 @@ private lemma ggCZreflDE_conj_swap {e : Fin m → V} {φ : Fin m → Module.Dual
     ext z
     exact ggCZreflDE_involutive hσ z
   refine ggCZ_linearEquiv_eq_of_on_e_fix hd (fun c => ?_) (fun v hv => ?_)
-  · rw [hinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [hinv, mul_apply_eq_comp, mul_apply_eq_comp,
       ggCZreflDE_apply_e hd hab hσ, ggCZreflDE_apply_e hd hij hτ,
       ggCZreflDE_apply_e hd hab hσ, ggCZreflDE_apply_e hd hswapij hτ']
     have hperm : Equiv.swap (Equiv.swap a b i) (Equiv.swap a b j) =
@@ -801,7 +801,7 @@ private lemma ggCZreflDE_conj_swap {e : Fin m → V} {φ : Fin m → Module.Dual
       (Equiv.symm_trans_swap_trans i j (Equiv.swap a b)).symm
     rw [hperm]
     simp [Equiv.trans_apply]
-  · rw [hinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [hinv, mul_apply_eq_comp, mul_apply_eq_comp,
       ggCZreflDE_fix hσ hv, ggCZreflDE_fix hτ hv, ggCZreflDE_fix hσ hv,
       ggCZreflDE_fix hτ' hv]
 
@@ -958,7 +958,7 @@ private lemma ggCZreflS_conj_D {e : Fin m → V} {φ : Fin m → Module.Dual (ZM
   have hτ : ggCZdualS (φ := φ) i (e i) = 2 := ggCZdualS_root hd i
   have hD2 : ggCZD hd i k hik * ggCZD hd i k hik = 1 := by
     ext z
-    rw [ggCZD, LinearEquiv.mul_apply]
+    rw [ggCZD, mul_apply_eq_comp]
     exact ggCZreflDE_involutive _ z
   have hDinv : (ggCZD hd i k hik)⁻¹ = ggCZD hd i k hik :=
     inv_eq_of_mul_eq_one_right hD2

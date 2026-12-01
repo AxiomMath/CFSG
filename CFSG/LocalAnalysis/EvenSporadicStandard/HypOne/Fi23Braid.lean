@@ -31,10 +31,10 @@ theorem perfect_of_braid_tree {n : ℕ} (hn : 0 < n) (T : ℕ → G) (par : ℕ 
   have hmem : ∀ i < n, T i ∈ P := fun i hi => subset_closure ⟨i, hi, rfl⟩
   let t : ℕ → ↥P := fun i => if h : i < n then ⟨T i, hmem i h⟩ else 1
   have ht : ∀ i (h : i < n), t i = ⟨T i, hmem i h⟩ := fun i h => by simp [t, h]
-  let a : ℕ → Abelianization ↥P := fun i => Abelianization.of (t i)
+  let a : ℕ → Group.Abelianization ↥P := fun i => Group.Abelianization.of (t i)
   have ha2 : ∀ i < n, a i * a i = 1 := by
     intro i hi
-    show Abelianization.of (t i) * Abelianization.of (t i) = 1
+    show Group.Abelianization.of (t i) * Group.Abelianization.of (t i) = 1
     rw [← map_mul, ht i hi]
     have : (⟨T i, hmem i hi⟩ : ↥P) * ⟨T i, hmem i hi⟩ = 1 := Subtype.ext (hT2 i hi)
     rw [this, map_one]
@@ -42,7 +42,7 @@ theorem perfect_of_braid_tree {n : ℕ} (hn : 0 < n) (T : ℕ → G) (par : ℕ 
     intro j hj1 hjn
     have hpj := hpar j hj1 hjn
     refine eq_of_braid (ha2 _ (hpj.trans hjn)) (ha2 j hjn) ?_
-    show (Abelianization.of (t (par j)) * Abelianization.of (t j)) ^ 3 = 1
+    show (Group.Abelianization.of (t (par j)) * Group.Abelianization.of (t j)) ^ 3 = 1
     rw [← map_mul, ← map_pow, ht _ (hpj.trans hjn), ht j hjn]
     have : ((⟨T (par j), hmem _ (hpj.trans hjn)⟩ : ↥P) * ⟨T j, hmem j hjn⟩) ^ 3 = 1 :=
       Subtype.ext (by simpa using hbr j hj1 hjn)
@@ -57,7 +57,7 @@ theorem perfect_of_braid_tree {n : ℕ} (hn : 0 < n) (T : ℕ → G) (par : ℕ 
       · rw [hab j hj hjn]
         exact ih _ (hpar j hj hjn) ((hpar j hj hjn).trans hjn)
   have hword : ∀ w : List ℕ, (∀ i ∈ w, i < n) →
-      Abelianization.of (w.map t).prod = a 0 ^ w.length := by
+      Group.Abelianization.of (w.map t).prod = a 0 ^ w.length := by
     intro w hw
     induction w with
     | nil => simp
@@ -97,7 +97,7 @@ theorem perfect_of_braid_tree {n : ℕ} (hn : 0 < n) (T : ℕ → G) (par : ℕ 
   intro i hi
   have hti : t i ∈ _root_.commutator ↥P := by
     rw [← QuotientGroup.eq_one_iff (N := _root_.commutator ↥P)]
-    show Abelianization.of (t i) = 1
+    show Group.Abelianization.of (t i) = 1
     exact (hall i hi).trans h0
   have hmap : (_root_.commutator ↥P).map P.subtype = ⁅P, P⁆ := by
     rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,

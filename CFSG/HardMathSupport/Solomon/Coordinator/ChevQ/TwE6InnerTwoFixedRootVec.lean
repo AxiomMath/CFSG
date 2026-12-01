@@ -77,7 +77,7 @@ private theorem fg_word (ω : List (Fin Tag.E6.rank)) (δ : Fin Tag.E6.rank → 
     obtain ⟨t', h1, h2⟩ := ih
     obtain ⟨t'', h3, h4⟩ := fg_step i ((coxeterSystem Tag.E6).wordProd ω • δ) t'
     refine ⟨t'', ?_, ?_⟩
-    · rw [List.map_cons, List.prod_cons, Units.val_mul, Module.End.mul_apply, h1, h3]
+    · rw [List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h1, h3]
     · have e : (coxeterSystem Tag.E6).wordProd (i :: ω) • δ =
           reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • δ) := by
         rw [CoxeterSystem.wordProd_cons, mul_smul]
@@ -137,7 +137,7 @@ theorem exists_pinnedX_sign_of_rootVec_fixed {τ : Tag} (hτ : τ = Tag.E6) {L :
   have hyh : ((rootDiagUnit Tag.E6 a * canonicalRep (coxeterSystem Tag.E6) L
       ((coxeterSystem Tag.E6).wordProd ω) : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L))
         (hVec Tag.E6 L k) = ∑ m, t m • hVec Tag.E6 L m := by
-    rw [Units.val_mul, Module.End.mul_apply, ht1]
+    rw [Units.val_mul, mul_apply_eq_comp, ht1]
     change rootDiag a (∑ m, t m • hVec Tag.E6 L m) = _
     simp only [map_sum, map_smul, rootDiag_hVec]
   have hXsum : ∀ c : L, (pinnedX Tag.E6 L β c : Module.End L (RootModule Tag.E6 L))
@@ -153,7 +153,7 @@ theorem exists_pinnedX_sign_of_rootVec_fixed {τ : Tag} (hτ : τ = Tag.E6) {L :
     ((coxeterSystem Tag.E6).wordProd ω) = y at hconj hfix hyh
   have key := congrArg (fun g : ModGL Tag.E6 L => (g : Module.End L (RootModule Tag.E6 L))
     (hVec Tag.E6 L k)) hconj
-  simp only [Units.val_mul, Module.End.mul_apply] at key
+  simp only [Units.val_mul, mul_apply_eq_comp] at key
   rw [hXh 1 k, map_add, map_smul, hfix, hyh, hXsum, ht2] at key
   have hne : rootVec Tag.E6 L β ≠ 0 := by
     rw [CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hβ]

@@ -62,7 +62,7 @@ theorem nine3_rank_one_isometry_eq_reflect {K V : Type*} [Field K] [AddCommGroup
     obtain ⟨v, hv⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.mp hxmem
     have htv : t (t v) = v := by
       have := congrArg (fun g : V ≃ₗ[K] V => g v) htt
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have h1 : x = t v - v := hv.symm
     rw [h1, map_sub, htv]
     abel

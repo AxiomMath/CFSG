@@ -120,7 +120,7 @@ theorem coeff_torus_mul_unitriangular {h u : ModGL τ K} (hh : h ∈ torusGroup 
     rw [rootVec_eq_single_of_isRoot hα]
     exact hc
   have hχ : torusRootChar h α = c := torusRootChar_eq_of_apply hα hcv
-  rw [Units.val_mul, Module.End.mul_apply, rootVec_eq_single_of_isRoot hα,
+  rw [Units.val_mul, mul_apply_eq_comp, rootVec_eq_single_of_isRoot hα,
     apply_apply_of_mem_diagonalGroup hdiag _ hc, hu.1, mul_one, hχ]
 
 end Torus
@@ -205,7 +205,7 @@ theorem nuQ_injective : Function.Injective (nuQ τ K) := by
   have hgfix : ∀ v, ((g : ModGL τ K) : Module.End K (RootModule τ K)) (e6Emb τ K v) =
       e6Emb τ K v := by
     intro v
-    rw [nuQ_apply g v, hg, Units.val_one, Module.End.one_apply]
+    rw [nuQ_apply g v, hg, Units.val_one, one_apply_eq_self]
   obtain ⟨⟨v, h, u, u'⟩, ⟨hv, hh, hu, hu', hgeq⟩, -⟩ := existsUnique_supportedCell_factors g.2
   simp only at hv hh hu hu' hgeq
   have hhQ : h ∈ subsystemGroup τ K (d4Set τ) := supportedTorus_le_subsystemGroup _ hh
@@ -239,8 +239,8 @@ theorem nuQ_injective : Function.Injective (nuQ τ K) := by
         (((u'⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K (e6Lat τ γ'))) =
         ((u'⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K (e6Lat τ γ')) := by
       rw [e1, hgfix]
-    rw [hn, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, e2,
-      Units.val_mul, Module.End.mul_apply]
+    rw [hn, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, e2,
+      Units.val_mul, mul_apply_eq_comp]
   have hvγ : ∀ γ ∈ parabolicRoots τ (d4Set τ), v • γ = γ := by
     intro γ hγ
     have hmaps := mapsRootLines_canonicalRep (R := K) v

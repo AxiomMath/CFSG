@@ -130,7 +130,7 @@ theorem rank_spec (hW : Nat.card W = 16) (γ : MulAut W) :
   have hdvd : (fixSub γ).index ∣ 2 ^ 4 := ⟨Nat.card (fixSub γ), by rw [mul_comm]; omega⟩
   obtain ⟨m, -, hidx⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   unfold rkIdx
-  rw [hidx, padicValNat.prime_pow]
+  rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hidx] at hcard
   exact hcard
 

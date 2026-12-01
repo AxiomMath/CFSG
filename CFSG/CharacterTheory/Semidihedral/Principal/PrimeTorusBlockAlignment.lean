@@ -221,7 +221,7 @@ theorem perfect_trivial_core_prime_torus_two_block_alignment_and_local_signs
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
     rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
-    rw [hFcard, h]
+    rw [hFcard, Nat.padicValNat_def, h]
     rfl
   obtain ⟨hf₁, hf₂, hf₃, ho₁, ho₂, ho₃, hsigns, hsum2, hprod, -, -⟩ :=
     perfect_family_degree_data hn fS hcent ht2 hnonab basis ideal₂ principal hprincipal

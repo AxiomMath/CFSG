@@ -187,9 +187,9 @@ theorem mem_statedSL [Finite F] (hF : Nat.card F = 2) (A : GL (Fin 5) F) :
 theorem fixFlag_map_conj (W : Subgroup ↥SLF) (a : ↥SLF) :
     fixFlag ρ (W.map (MulAut.conj a).toMonoidHom) 1 = (fixFlag ρ W 1).map (ρ a) := by
   have hinv : ∀ y, ρ a (ρ a⁻¹ y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hinv' : ∀ y, ρ a⁻¹ (ρ a y) = y := fun y => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   ext v
   constructor
   · intro hv
@@ -197,7 +197,7 @@ theorem fixFlag_map_conj (W : Subgroup ↥SLF) (a : ↥SLF) :
     have h := (mem_fixFlag_succ ρ (k := 0)).1 hv _ ⟨w, hw, rfl⟩
     rw [fixFlag_zero, Submodule.mem_bot, sub_eq_zero] at h ⊢
     have h' : ρ (a * w * a⁻¹) v = v := h
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply] at h'
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h'
     rw [← hinv' (ρ w (ρ a⁻¹ v)), h']
   · rintro ⟨y, hy, rfl⟩
     refine (mem_fixFlag_succ ρ (k := 0)).2 ?_
@@ -205,7 +205,7 @@ theorem fixFlag_map_conj (W : Subgroup ↥SLF) (a : ↥SLF) :
     have h := (mem_fixFlag_succ ρ (k := 0)).1 hy w hw
     rw [fixFlag_zero, Submodule.mem_bot, sub_eq_zero] at h ⊢
     show ρ (a * w * a⁻¹) (ρ a y) = ρ a y
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hinv', h]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv', h]
 
 theorem finrank_fixFlag_map_conj (W : Subgroup ↥SLF) (a : ↥SLF) :
     finrank F ↥(fixFlag ρ (W.map (MulAut.conj a).toMonoidHom) 1) = finrank F ↥(fixFlag ρ W 1) := by

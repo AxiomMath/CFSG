@@ -22,7 +22,7 @@ private theorem apply_mem_commSpace_of_commute {f g : V ≃ₗ[ZMod 2] V} (hc : 
   refine mem_commSpace.mpr ⟨f y, ?_⟩
   have h : f (g y) = g (f y) := by
     have := DFunLike.congr_fun hc.eq y
-    rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+    rwa [mul_apply_eq_comp, mul_apply_eq_comp] at this
   rw [map_sub, h]
 
 private theorem apply_eq_self_of_mem_span_pair {N : Type*} [AddCommGroup N] [Module (ZMod 2) N]
@@ -152,9 +152,9 @@ theorem IsPointMaps.exists_mul_commute_of_apply_eq (hP : IsPointMaps (ρ.comp Ψ
     refine ⟨(g' : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v₀, ?_⟩
     calc P ((g' : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v₀) = ρ (Ψ g') (P v₀) := hmv g' v₀
       _ = ρ (Ψ g') (ρ ℓ (P v₀)) := by rw [hfix]
-      _ = ρ (Ψ g' * ℓ) (P v₀) := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = ρ (Ψ g' * ℓ) (P v₀) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (ℓ * Ψ g) (P v₀) := by rw [mul_inv_eq_iff_eq_mul.mp hg']
-      _ = ρ ℓ (ρ (Ψ g) (P v₀)) := by rw [map_mul, LinearEquiv.mul_apply]
+      _ = ρ ℓ (ρ (Ψ g) (P v₀)) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ ℓ (P ((g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v₀)) := by rw [hmv g v₀]
   obtain ⟨F, hPF⟩ : ∃ F : (Fin n → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2),
       ∀ x, P (F x) = ρ ℓ (P x) :=
@@ -183,15 +183,15 @@ theorem IsPointMaps.exists_mul_commute_of_apply_eq (hP : IsPointMaps (ρ.comp Ψ
   rw [← hc]
   have hcfix : ∀ x, ρ c (P x) = P x := by
     intro x
-    calc ρ c (P x) = ρ ((Ψ g₁)⁻¹) (ρ ℓ (P x)) := by rw [hc, map_mul, LinearEquiv.mul_apply]
+    calc ρ c (P x) = ρ ((Ψ g₁)⁻¹) (ρ ℓ (P x)) := by rw [hc, map_mul, mul_apply_eq_comp]
       _ = ρ ((Ψ g₁)⁻¹) (ρ (Ψ g₁) (P x)) := by rw [← hg₁ x, hmv]
-      _ = ρ ((Ψ g₁)⁻¹ * Ψ g₁) (P x) := by rw [map_mul, LinearEquiv.mul_apply]
-      _ = P x := by rw [inv_mul_cancel, map_one, LinearEquiv.coe_one, id_eq]
+      _ = ρ ((Ψ g₁)⁻¹ * Ψ g₁) (P x) := by rw [map_mul, mul_apply_eq_comp]
+      _ = P x := by rw [inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id_eq]
   have hcinv : ∀ x, ρ c⁻¹ (P x) = P x := by
     intro x
     calc ρ c⁻¹ (P x) = ρ c⁻¹ (ρ c (P x)) := by rw [hcfix x]
-      _ = ρ (c⁻¹ * c) (P x) := by rw [map_mul, LinearEquiv.mul_apply]
-      _ = P x := by rw [inv_mul_cancel, map_one, LinearEquiv.coe_one, id_eq]
+      _ = ρ (c⁻¹ * c) (P x) := by rw [map_mul, mul_apply_eq_comp]
+      _ = P x := by rw [inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id_eq]
   have hcn : c * Ψ g * c⁻¹ = Ψ (g₁⁻¹ * g' * g₁) := by
     rw [hc, map_mul, map_mul, map_inv, ← hg']
     group
@@ -202,7 +202,7 @@ theorem IsPointMaps.exists_mul_commute_of_apply_eq (hP : IsPointMaps (ρ.comp Ψ
           Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = ρ (Ψ (g₁⁻¹ * g' * g₁)) (P x) := hmv _ x
       _ = ρ (c * Ψ g * c⁻¹) (P x) := by rw [hcn]
       _ = ρ c (ρ (Ψ g) (ρ c⁻¹ (P x))) := by
-        rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = ρ c (ρ (Ψ g) (P x)) := by rw [hcinv]
       _ = ρ c (P ((g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x)) := by rw [hmv]
       _ = P ((g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) := hcfix _

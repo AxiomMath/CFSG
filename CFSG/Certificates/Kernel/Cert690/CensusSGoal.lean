@@ -153,7 +153,7 @@ theorem invariant_of_closure {S : Set (V₀ ≃ₗ[ZMod 2] V₀)} {W : Submodule
   have : Finite (V₀ ≃ₗ[ZMod 2] V₀) := finite_linearEquiv
   have hmul : ∀ a b : V₀ ≃ₗ[ZMod 2] V₀, (∀ w ∈ W, a w ∈ W) → (∀ w ∈ W, b w ∈ W) →
       ∀ w ∈ W, (a * b) w ∈ W := fun a b ha hb w hw => by
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact ha _ (hb w hw)
   intro g hg
   induction hg using Subgroup.closure_induction with

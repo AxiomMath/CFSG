@@ -101,13 +101,13 @@ theorem reflect_mul_reflect_mem_omegaO2Cent [Finite K] [CharP K 2] [FiniteDimens
       ← add_assoc, omegaInv_add_self K, zero_add]
   set h₀ := omegaLagSwap Q s x₁ x₃ * omegaLagSwap Q s x₁ x₂ with hh₀
   have f1 : h₀ (omegaInvNil s x₁) = omegaInvNil s x₂ := by
-    rw [hh₀, LinearEquiv.mul_apply, e121, e132]
+    rw [hh₀, mul_apply_eq_comp, e121, e132]
   have f2 : h₀ (omegaInvNil s x₂) = omegaInvNil s x₃ := by
-    rw [hh₀, LinearEquiv.mul_apply, e122, e131]
+    rw [hh₀, mul_apply_eq_comp, e122, e131]
   have f3 : h₀ (omegaInvNil s x₃) = omegaInvNil s x₁ := by
-    rw [hh₀, LinearEquiv.mul_apply, e123, e133]
+    rw [hh₀, mul_apply_eq_comp, e123, e133]
   have hcube : ∀ v, (h₀ ^ 3) v = h₀ (h₀ (h₀ v)) := fun v => by
-    rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp]
   have g1 : (h₀ ^ 3) (omegaInvNil s x₁) = omegaInvNil s x₁ := by rw [hcube, f1, f2, f3]
   have g3 : (h₀ ^ 3) (omegaInvNil s x₃) = omegaInvNil s x₃ := by rw [hcube, f3, f1, f2]
   have h₀s : Commute h₀ s := Commute.mul_left hσ₁₃s hσ₁₂s
@@ -140,7 +140,7 @@ theorem reflect_mul_reflect_mem_omegaO2Cent [Finite K] [CharP K 2] [FiniteDimens
     norm_num
   obtain ⟨q, hq⟩ : ∃ q, 2 ^ (2 * k + 2) = 3 * q + 1 := ⟨2 ^ (2 * k + 2) / 3, by omega⟩
   have hpow : ∀ v, h v = ((h₀ ^ 3) ^ q) (h₀ v) := fun v => by
-    rw [hh, hq, pow_succ, pow_mul, LinearEquiv.mul_apply]
+    rw [hh, hq, pow_succ, pow_mul, mul_apply_eq_comp]
   have hh2 : h (omegaInvNil s x₂) = omegaInvNil s x₃ := by
     rw [hpow, f2, omegaPlane_pow_apply_of_apply_eq g3]
   have hh3 : h (omegaInvNil s x₃) = omegaInvNil s x₁ := by

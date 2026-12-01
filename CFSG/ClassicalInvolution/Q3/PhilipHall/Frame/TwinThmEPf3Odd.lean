@@ -105,7 +105,8 @@ theorem classicalClause_quot_odd (hΩ : HypOmegaGen Ω) (hcls : Q3CL.ClassicalCl
           (K.map (QuotientGroup.mk' N) ⊓ (conjSub g K).map (QuotientGroup.mk' N))
           (x := QuotientGroup.mk' N z) ⟨hz'.mem, hzJ⟩
         rwa [orderOf_eq_prime (by rw [pow_two]; exact hz'.sq) hz'.ne_one] at this
-      have h1 := one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+      have h1 := one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
+      rw [Nat.padicValNat_def] at h4 h4'
       exact (h4' (le_antisymm h4 h1)).trans inf_le_left
   commOdd := by
     rintro _ ⟨J, hJ, rfl⟩ ub ab bb hub hub2 hubb hab hbb hau hbu

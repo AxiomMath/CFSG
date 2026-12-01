@@ -114,7 +114,7 @@ private theorem four_dvd_natCard_inf_centralizer_of_isPerfect_aux {K : Type*} [G
     change (c : K) ∈ centralizer ({z} : Set K)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hcz : c * z' = z' * c := Subgroup.mem_centralizer_singleton_iff.mp hc.2
-    simpa using congrArg Subtype.val hcz
+    exact congrArg Subtype.val hcz
   have hdivCT : Nat.card CT ∣ Nat.card A := by
     rw [← hcardA]
     exact Subgroup.card_dvd_of_le hCTle
@@ -133,7 +133,8 @@ private theorem four_dvd_natCard_inf_centralizer_of_isPerfect_aux {K : Type*} [G
     interval_cases j <;> norm_num
   have hzpw_le : zpowers z' ≤ CT := Subgroup.zpowers_le.mpr ⟨hz'S, by
     change z' ∈ centralizer ({z'} : Set X)
-    rw [Subgroup.mem_centralizer_singleton_iff]⟩
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl z'⟩
   have h2dvd : 2 ∣ Nat.card CT := by
     have h := Subgroup.card_dvd_of_le hzpw_le
     rwa [Nat.card_zpowers, hord] at h

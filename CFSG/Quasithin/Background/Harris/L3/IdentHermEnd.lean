@@ -61,7 +61,7 @@ theorem scalEnd_mem {L : Subgroup (GLV V)} {π : SL(3, F) →* ↥L} (hπ : Func
   intro l hl
   obtain ⟨g, hg⟩ := exists_act_of_mem hπ hK hψ hE hl
   refine LinearMap.ext fun v => hmu_injective E ?_
-  simp only [Module.End.mul_apply, LinearEquiv.coe_coe]
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
   rw [hg, hmu_scalEnd, hmu_scalEnd, hg, tw_smul]
 
 @[expose] noncomputable def vE00 (hK : Nat.card F = (2 ^ n) ^ 2)

@@ -241,7 +241,7 @@ theorem exists_symp_system_aniso (h2 : (2 : K) ≠ 0) (hdet : G.det ≠ 0)
     rw [huu', hw]
     simp only [hf_smul_left, hf_smul_right, hf_sub_left, hf_sub_right,
       hornt]
-    try simp only [UnitaryFieldData.bar_bar]
+    simp only [UnitaryFieldData.bar_bar]
     simp
     ring
   obtain ⟨ι₀, hι, hι0⟩ := h.exists_mem_traceZero_ne_zero

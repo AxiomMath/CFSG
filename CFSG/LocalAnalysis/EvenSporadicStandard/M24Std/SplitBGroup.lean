@@ -224,7 +224,7 @@ theorem exists_split (E : SplitHyp U W z ε) {H : Subgroup G} {m : ℕ} {g : Fin
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := hπ_surj v
-    rw [Module.End.mul_apply, hT_apply, hT_apply, hT_apply]
+    rw [mul_apply_eq_comp, hT_apply, hT_apply, hT_apply]
     congr 1
     apply Subtype.ext
     simp only [conjHom, MonoidHom.coe_mk, OneHom.coe_mk, Subgroup.coe_mul, mul_inv_rev]
@@ -233,7 +233,7 @@ theorem exists_split (E : SplitHyp U W z ε) {H : Subgroup G} {m : ℕ} {g : Fin
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := hπ_surj v
-    rw [hT_apply, Module.End.one_apply]
+    rw [hT_apply, one_apply_eq_self]
     congr 1
     apply Subtype.ext
     simp [conjHom]
@@ -242,7 +242,7 @@ theorem exists_split (E : SplitHyp U W z ε) {H : Subgroup G} {m : ℕ} {g : Fin
     apply LinearMap.ext
     intro v
     obtain ⟨w, rfl⟩ := hπ_surj v
-    rw [hT_apply, Module.End.one_apply]
+    rw [hT_apply, one_apply_eq_self]
     congr 1
     apply Subtype.ext
     show u * (w : G) * u⁻¹ = w
@@ -316,7 +316,7 @@ theorem exists_split (E : SplitHyp U W z ε) {H : Subgroup G} {m : ℕ} {g : Fin
     | nil => intro v; simp
     | cons k l ih =>
       intro v
-      rw [List.map_cons, List.prod_cons, Module.End.mul_apply, hfT, ih]
+      rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, hfT, ih]
   have hfH : ∀ h (hh : h ∈ H) v, f (Tfun ⟨h, hh⟩ v) = f v := by
     intro h hh v
     obtain ⟨l, hl⟩ := exists_word_mul E hHU hgH hcent hgen hact hh
@@ -324,7 +324,7 @@ theorem exists_split (E : SplitHyp U W z ε) {H : Subgroup G} {m : ℕ} {g : Fin
     have hsplit : (⟨h, hh⟩ : ↥H) =
         ⟨(l.map g).prod, prod_map_mem hgH l⟩ * ⟨(l.map g).prod⁻¹ * h, hu⟩ :=
       Subtype.ext (by simp)
-    rw [hsplit, hT_mul, Module.End.mul_apply, hT_U _ hl hu, Module.End.one_apply, ← hTword l,
+    rw [hsplit, hT_mul, mul_apply_eq_comp, hT_U _ hl hu, one_apply_eq_self, ← hTword l,
       hfword]
   let fW : ↥W →* Multiplicative F2 :=
     (AddMonoidHom.toMultiplicativeRight f.toAddMonoidHom).comp

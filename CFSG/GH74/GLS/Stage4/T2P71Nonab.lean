@@ -292,6 +292,7 @@ def stepL (E : List (Vtx × Vtx)) : List (Vtx × Vtx) :=
 def allV : List Vtx :=
   [false, true].flatMap fun t => [false, true].flatMap fun s => [0, 1, 2].map fun k => (t, s, (k : ZMod 3))
 
+set_option synthInstance.maxSize 400 in
 theorem comb : ∀ α β γ δ : Bool, ∃ v ∈ allV, v.2.2 ≠ 0 ∧
     (v, ((true, false, 0) : Vtx)) ∈ stepL (E0L α β γ δ) ∧
       (v, ((true, true, 0) : Vtx)) ∈ stepL (E0L α β γ δ) := by

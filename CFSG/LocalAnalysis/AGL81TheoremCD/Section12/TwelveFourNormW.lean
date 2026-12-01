@@ -186,7 +186,7 @@ theorem not_isPSolvable_inf_centralizer_of_twelveFourWitness (hd : d ∈ sigmaSe
     exact ((Nat.coprime_primes Nat.prime_two Nat.prime_three).mpr (by norm_num)).pow_left k
   have hsolvO : Group.IsSolvable ↥O := by
     have : Group.IsNilpotent ↥O := IsPGroup.isNilpotent hOpg
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hOnormal : (O.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)).mpr
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)

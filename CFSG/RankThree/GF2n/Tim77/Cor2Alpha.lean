@@ -22,7 +22,7 @@ theorem alpha_conj_le_normalClosure (A : Subgroup G) (g : G) :
     conjSubgroup g A ≤ normalClosure (A : Set G) := by
   intro x hx
   rw [mem_conjSubgroup] at hx
-  have h := Subgroup.Normal.conj_mem (normalClosure_normal : (normalClosure (A : Set G)).Normal)
+  have h := (normalClosure_normal : (normalClosure (A : Set G)).Normal).conj_mem
     (g⁻¹ * x * g) (subset_normalClosure hx) g
   have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   rwa [e] at h

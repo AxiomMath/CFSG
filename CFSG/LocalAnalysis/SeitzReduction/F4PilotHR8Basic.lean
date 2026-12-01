@@ -64,7 +64,7 @@ theorem coe_normalizerMonoidHom_mk_apply (k : K) :
 theorem fixedSubgroup_normalizerMonoidHom :
     fixedSubgroup (K.normalizerMonoidHom ⟨s, hsN⟩) = (centralizer ({s} : Set Y)).subgroupOf K := by
   ext k
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff]
+  rw [mem_subgroupOf, mem_centralizer_singleton_iff, commute_iff_eq]
   change K.normalizerMonoidHom ⟨s, hsN⟩ k = k ↔ _
   rw [← Subtype.coe_inj, coe_normalizerMonoidHom_mk_apply, mul_inv_eq_iff_eq_mul, eq_comm]
 

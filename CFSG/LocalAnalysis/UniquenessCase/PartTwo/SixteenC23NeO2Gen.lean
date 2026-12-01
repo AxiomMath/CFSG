@@ -94,8 +94,7 @@ theorem c23ne_relIndex_le_card_of_orbit {U E : Subgroup G} {w : G}
     rw [QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf] at hab
     apply Subtype.ext
     have hv : a.1 * w * a.1⁻¹ = b.1 * w * b.1⁻¹ := by
-      have hc : a.1⁻¹ * b.1 * w = w * (a.1⁻¹ * b.1) := by
-        simpa using Subgroup.mem_centralizer_singleton_iff.mp hab
+      have hc : a.1⁻¹ * b.1 * w = w * (a.1⁻¹ * b.1) := (Subgroup.mem_centralizer_singleton_iff.mp hab).eq
       have key : b.1 * w * b.1⁻¹ = a.1 * w * a.1⁻¹ := by
         calc b.1 * w * b.1⁻¹
             = a.1 * (a.1⁻¹ * b.1 * w) * b.1⁻¹ := by group

@@ -33,18 +33,23 @@ omit [IsAlgClosed k] in
 theorem mem_quotientPointsSubgroup_map_iff {B P : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k}
     (ψ : B →ₐc[k] P) (I : TauCeti.HopfIdeal k B) (x : WithConv (P →ₐ[k] k)) :
     x ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup P.obj (I.map ψ) (CommAlgCat.of k k) ↔
-      TauCeti.AlgHom.mapDomain ψ x ∈
+      BialgHom.mapDomain ψ x ∈
         TauCeti.CommHopfAlgCat.quotientPointsSubgroup B.obj I (CommAlgCat.of k k) := by
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff,
     TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
   constructor
   · intro hx h hh
+    rw [BialgHom.mapDomain_apply_apply]
     exact hx (ψ h) (TauCeti.HopfIdeal.mem_map_of_mem ψ hh)
   · intro hx h hh
+    have hxa : ∀ a ∈ I.toIdeal, x.ofConv (ψ a) = 0 := by
+      intro a ha
+      have h := hx a ha
+      rwa [BialgHom.mapDomain_apply_apply] at h
     have hle : Ideal.map (ψ : B →+* P) I.toIdeal ≤ RingHom.ker x.ofConv.toRingHom := by
       rw [Ideal.map_le_iff_le_comap]
       intro a ha
-      exact hx a ha
+      exact hxa a ha
     have hh' : h ∈ (I.map ψ).toIdeal := hh
     rw [TauCeti.HopfIdeal.map_toIdeal] at hh'
     exact hle hh'
@@ -52,17 +57,17 @@ theorem mem_quotientPointsSubgroup_map_iff {B P : TauCeti.FiniteTypeCommHopfAlgC
 theorem normalUnipotentFree_of_finite_central_kernel_of_unipotent_lift
     {B P : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k} [IsReduced P] (hP : NormalUnipotentFree P)
     (ψ : B →ₐc[k] P)
-    (hfin : ((TauCeti.AlgHom.mapDomain (A := k) ψ).ker :
+    (hfin : ((BialgHom.mapDomain (A := k) ψ).ker :
       Set (WithConv (P →ₐ[k] k))).Finite)
-    (hcen : ∀ z : WithConv (P →ₐ[k] k), TauCeti.AlgHom.mapDomain ψ z = 1 →
+    (hcen : ∀ z : WithConv (P →ₐ[k] k), BialgHom.mapDomain ψ z = 1 →
       ∀ y : WithConv (P →ₐ[k] k), z * y = y * z)
     (m : ℕ) (hm : (m : k) ≠ 0)
     (hlift : ∀ n : WithConv (B →ₐ[k] k), TauCeti.HopfAlgebra.IsUnipotentPoint n →
-      ∃ x : WithConv (P →ₐ[k] k), TauCeti.AlgHom.mapDomain ψ x = n ^ m) :
+      ∃ x : WithConv (P →ₐ[k] k), BialgHom.mapDomain ψ x = n ^ m) :
     NormalUnipotentFree B := by
   classical
   intro I hI hIconn hIred hIunip
-  let g := TauCeti.AlgHom.mapDomain (A := k) ψ
+  let g := BialgHom.mapDomain (A := k) ψ
   let N := TauCeti.CommHopfAlgCat.quotientPointsSubgroup B.obj I (CommAlgCat.of k k)
   have hNunip : ∀ n ∈ N, TauCeti.HopfAlgebra.IsUnipotentPoint n := by
     rintro n ⟨x, rfl⟩
@@ -94,9 +99,9 @@ theorem normalUnipotentFree_of_finite_central_kernel_of_unipotent_lift
       have hqss : q (TauCeti.HopfAlgebra.Point.semisimplePart k _ k y) =
           TauCeti.HopfAlgebra.Point.semisimplePart k P k (q y) :=
         (TauCeti.HopfAlgebra.Point.semisimplePart_mapDomain
-          (TauCeti.CommHopfAlgCat.mkQuotient P.obj J).hom y).symm
+          (CommHopfAlgCat.mkQuotient P.obj J).hom y).symm
       rw [hqss]
-      change TauCeti.AlgHom.mapDomain ψ (TauCeti.HopfAlgebra.Point.semisimplePart k P k (q y)) = 1
+      change BialgHom.mapDomain ψ (TauCeti.HopfAlgebra.Point.semisimplePart k P k (q y)) = 1
       rw [← TauCeti.HopfAlgebra.Point.semisimplePart_mapDomain]
       exact (TauCeti.HopfAlgebra.Point.isUnipotentPoint_iff_semisimplePart_eq_one k B k _).1 hu
   have hJaug := hP J hJn hJc hJr hYunip
@@ -256,16 +261,16 @@ theorem baseChangePointsMulEquivOfIsAlgClosed_mapDomain
     (x : WithConv (TauCeti.FiniteTypeCommHopfAlgCat.baseChange (K := AlgebraicClosure k) P →ₐ[AlgebraicClosure k]
       AlgebraicClosure k)) :
     baseChangePointsMulEquivOfIsAlgClosed B
-        (TauCeti.AlgHom.mapDomain
+        (BialgHom.mapDomain
           (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
             (TauCeti.FiniteTypeCommHopfAlgCat.baseChangeMap (K := AlgebraicClosure k) ψ)) x) =
-      TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ)
+      BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ)
         (baseChangePointsMulEquivOfIsAlgClosed P x) := by
   apply WithConv.ofConv_injective
   apply AlgHom.ext
   intro h
-  rw [baseChangePointsMulEquivOfIsAlgClosed_apply_apply, TauCeti.AlgHom.mapDomain_apply_apply,
-    TauCeti.AlgHom.mapDomain_apply_apply, baseChangePointsMulEquivOfIsAlgClosed_apply_apply,
+  rw [baseChangePointsMulEquivOfIsAlgClosed_apply_apply, BialgHom.mapDomain_apply_apply,
+    BialgHom.mapDomain_apply_apply, baseChangePointsMulEquivOfIsAlgClosed_apply_apply,
     TauCeti.FiniteTypeCommHopfAlgCat.baseChangeMap_apply_tmul]
 
 theorem isUnipotentPoint_baseChangePointsMulEquivOfIsAlgClosed_iff
@@ -333,15 +338,15 @@ theorem reductive_of_finite_central_kernel_of_unipotent_lift
     (hP : TauCeti.reductiveCommHopfAlgProperty k P)
     [Algebra.Smooth k B] (hB : ConnectedSpace (PrimeSpectrum B))
     (ψ : B ⟶ P)
-    (hfin : ((TauCeti.AlgHom.mapDomain (A := k) (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ)).ker :
+    (hfin : ((BialgHom.mapDomain (A := k) (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ)).ker :
       Set (WithConv (P →ₐ[k] k))).Finite)
     (hcen : ∀ z : WithConv (P →ₐ[k] k),
-      TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) z = 1 →
+      BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) z = 1 →
       ∀ y : WithConv (P →ₐ[k] k), z * y = y * z)
     (m : ℕ) (hm : (m : k) ≠ 0)
     (hlift : ∀ n : WithConv (B →ₐ[k] k), TauCeti.HopfAlgebra.IsUnipotentPoint n →
       ∃ x : WithConv (P →ₐ[k] k),
-        TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) x = n ^ m) :
+        BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) x = n ^ m) :
     TauCeti.reductiveCommHopfAlgProperty k B := by
   classical
   let K := AlgebraicClosure k
@@ -349,8 +354,8 @@ theorem reductive_of_finite_central_kernel_of_unipotent_lift
   let eP := baseChangePointsMulEquivOfIsAlgClosed P
   let ψK := TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
     (TauCeti.FiniteTypeCommHopfAlgCat.baseChangeMap (K := K) ψ)
-  have hcomm : ∀ x, eB (TauCeti.AlgHom.mapDomain ψK x) =
-      TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) (eP x) :=
+  have hcomm : ∀ x, eB (BialgHom.mapDomain ψK x) =
+      BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) (eP x) :=
     baseChangePointsMulEquivOfIsAlgClosed_mapDomain ψ
   have hBconn : TauCeti.geometricallyConnectedCommHopfAlgProperty k B.obj :=
     (TauCeti.geometricallyConnectedCommHopfAlgProperty_iff_connectedSpace k _).2 hB
@@ -365,8 +370,8 @@ theorem reductive_of_finite_central_kernel_of_unipotent_lift
     (normalUnipotentFree_baseChange_of_reductive hP) ψK ?_ ?_ m hmK ?_
   · refine (hfin.preimage eP.injective.injOn).subset ?_
     intro x hx
-    change TauCeti.AlgHom.mapDomain ψK x = 1 at hx
-    change TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) (eP x) = 1
+    change BialgHom.mapDomain ψK x = 1 at hx
+    change BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom ψ) (eP x) = 1
     rw [← hcomm, hx, map_one]
   · intro z hz y
     apply eP.injective

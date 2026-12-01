@@ -50,7 +50,7 @@ theorem y6f4a_standard_lift [Finite G] {g : G} (hg : orderOf g = 2)
     · intro ha
       obtain ⟨k, hk, rfl⟩ := (hAmem a).mp ha
       refine (hAmem (x * C.subtype k * x⁻¹)).mpr
-        ⟨⟨x, hx⟩ * k * ⟨x, hx⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk ⟨x, hx⟩, ?_⟩
+        ⟨⟨x, hx⟩ * k * ⟨x, hx⟩⁻¹, Subgroup.Normal.conj_mem k hk ⟨x, hx⟩, ?_⟩
       show C.subtype (⟨x, hx⟩ * k * ⟨x, hx⟩⁻¹) = x * C.subtype k * x⁻¹
       simp only [map_mul, map_inv]
       rfl
@@ -58,7 +58,7 @@ theorem y6f4a_standard_lift [Finite G] {g : G} (hg : orderOf g = 2)
       obtain ⟨k, hk, hk_eq⟩ := (hAmem (x * a * x⁻¹)).mp ha
       have hk' : (⟨x, hx⟩ : ↥C)⁻¹ * k * ⟨x, hx⟩ ∈ K := by
         simpa only [inv_inv] using
-          Subgroup.Normal.conj_mem inferInstance k hk (⟨x, hx⟩ : ↥C)⁻¹
+          Subgroup.Normal.conj_mem k hk (⟨x, hx⟩ : ↥C)⁻¹
       refine (hAmem a).mpr ⟨⟨x, hx⟩⁻¹ * k * ⟨x, hx⟩, hk', ?_⟩
       show C.subtype (⟨x, hx⟩⁻¹ * k * ⟨x, hx⟩) = a
       rw [show C.subtype (⟨x, hx⟩⁻¹ * k * ⟨x, hx⟩) = x⁻¹ * C.subtype k * x by

@@ -145,8 +145,8 @@ theorem mem_fitting_of_barShape {x : X} (hx2 : orderOf x = 2)
   have hkodd := hodd _ hk
   have hcomm : y * xC = xC * y := by
     apply Subtype.ext
-    have := Subgroup.mem_centralizer_singleton_iff.1 y.2
-    simpa [hxCdef] using this
+    have hcy : Commute (↑y : X) x := Subgroup.mem_centralizer_singleton_iff.1 y.2
+    simpa [hxCdef] using hcy.eq
   have hxC2 : xC * xC = 1 := by
     apply Subtype.ext
     have := pow_orderOf_eq_one x

@@ -215,6 +215,7 @@ theorem range_eq_bot_of_not_dvd [Finite G] {S B : Subgroup G}
   set e' : (↥B ⧸ O) ≃* alternatingGroup (Fin 5) := e.trans eA with he'
   have hKn : (((f.ker).map (QuotientGroup.mk' O)).map e'.toMonoidHom).Normal :=
     ((f.normal_ker).map _ (QuotientGroup.mk'_surjective O)).map _ e'.surjective
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (((f.ker).map (QuotientGroup.mk' O)).map e'.toMonoidHom) with h | h
   ·

@@ -81,6 +81,7 @@ theorem twisted_E6_eighteen_cyclic_sylow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 
       p ^ (phi18Matrix.charpoly.eval ((ℓ ^ f : ℕ) : ℤ)).natAbs.factorization p := by
     rw [hnat]
     exact CTTw.ordProj_twisted_eighteen hp hq hpq hord
+  set_option maxRecDepth 10000 in
   obtain ⟨k, hk⟩ := cyclic_sylow_twisted_E6 hℓ hf K hK σ hσ hp hp7 phi18Matrix
     ((coxeterSystem Tag.E6).wordProd (e6Word phi18Word)) hv (Pi.single (e6Index 0) 1) hlin hspan
     hdet hne hreg' hord'

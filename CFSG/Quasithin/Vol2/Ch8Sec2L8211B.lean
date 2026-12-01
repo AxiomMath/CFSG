@@ -323,7 +323,7 @@ theorem eq_rad_of {Q : Subgroup (MulAut V)} (hQ : IsPGroup 2 ↥Q) (hRQ : pCoreO
   rw [card_transvections h.sq _ z' hz'] at hle
   have hrk : rk ↥(commV (pCoreOf 2 P)) = e + 1 := by
     unfold rk
-    rw [h.cardW, padicValNat.prime_pow]
+    rw [h.cardW, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk, Nat.add_sub_cancel] at hle
   exact (Subgroup.eq_of_le_of_card_ge hRQ (by rw [h.cardR, ← hcard]; exact hle)).symm
 

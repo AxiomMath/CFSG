@@ -23,7 +23,7 @@ theorem pairM_mul (X X' Y Y' : Matrix (Fin n) (Fin n) K) :
   · simp [pairM, Matrix.mul_apply, Prod.snd_sum]
 
 theorem pairM_one : pairM (1 : Matrix (Fin n) (Fin n) K) 1 = 1 := by
-  ext i j <;> by_cases h : i = j <;> simp [pairM, one_apply, h]
+  ext i j <;> by_cases h : i = j <;> simp [pairM, Matrix.one_apply, h]
 
 omit [Field K] in
 theorem pairM_transpose (X X' : Matrix (Fin n) (Fin n) K) :

@@ -21,7 +21,7 @@ theorem finrank_map_symm_sub_one (g : V ≃ₗ[K] V) (U : Submodule K V) :
   have : U.map ((g.symm : V →ₗ[K] V) - 1) = (U.map ((g : V →ₗ[K] V) - 1)).map
       ((g.symm.trans (LinearEquiv.neg K) : V ≃ₗ[K] V) : V →ₗ[K] V) := by
     ext y
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       LinearEquiv.trans_apply, LinearEquiv.neg_apply]
     constructor
     · rintro ⟨w, hw, rfl⟩
@@ -50,7 +50,7 @@ theorem OddOrderIsometry.finrank_map_sub_one_orbit (hx : OddOrderIsometry Q p x)
         pairingHom Q x h u (((g.symm : V →ₗ[K] V) - 1).restrict hmaps' w) := by
     intro u w
     simp only [pairingHom_apply, LinearMap.coe_restrict_apply, LinearMap.sub_apply,
-      LinearEquiv.coe_coe, Module.End.one_apply, QuadraticMap.polar_sub_left,
+      LinearEquiv.coe_coe, one_apply_eq_self, QuadraticMap.polar_sub_left,
       QuadraticMap.polar_sub_right]
     have := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hgO (u : V) (g.symm (w : V))
     rw [g.apply_symm_apply] at this
@@ -83,15 +83,15 @@ theorem OddOrderIsometry.even_finrank_map_sub_one_selfDual (hx : OddOrderIsometr
   have hmap : (primaryComponent x.toLinearMap h).map ((g : V →ₗ[K] V) - 1) =
       (U.restrictScalars K).map (primaryComponent x.toLinearMap h).subtype := by
     ext y
-    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    simp only [Submodule.mem_map, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       Submodule.subtype_apply]
     constructor
     · rintro ⟨v, hv, rfl⟩
       refine ⟨(γ - 1) ⟨v, hv⟩, ⟨⟨v, hv⟩, rfl⟩, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Submodule.coe_sub, hγ]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_sub, hγ]
     · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
       refine ⟨(v : V), v.2, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, Submodule.coe_sub, hγ]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, Submodule.coe_sub, hγ]
   rw [hmap, Submodule.finrank_map_subtype_eq,
     LinearEquiv.finrank_eq
       ((Submodule.restrictScalarsEquiv K (AdjoinRoot h) _ U).restrictScalars K),
@@ -129,7 +129,7 @@ theorem OddOrderIsometry.commSpace_eq_map_orbit (hx : OddOrderIsometry Q p x) {r
     obtain ⟨u, hu, o, ho, rfl⟩ := exists_add_of_isCompl (hx.isCompl_orbit_others hr) v
     refine ⟨u, hu, ?_⟩
     have := (mem_supportedBlock.mp hg).2 o ho
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_add, this]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_add, this]
     abel
   · rintro ⟨u, -, rfl⟩
     exact sub_mem_commSpace g u

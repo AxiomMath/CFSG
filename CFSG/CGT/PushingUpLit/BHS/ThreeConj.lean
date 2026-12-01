@@ -56,7 +56,8 @@ theorem rk_eq_two_of_card_eq_four {W : Subgroup V} (h : Nat.card W = 4) : rk W =
   unfold rk
   rw [h]
   show padicValNat 2 (2 ^ 2) = 2
-  exact padicValNat.prime_pow 2
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow (p := 2) 2
 
 theorem three_pow_dvd_of_dvd_card_gl {n r : ℕ} (hr : r ≤ 4)
     (h : 3 ^ n ∣ ∏ i : Fin r, (2 ^ r - 2 ^ (i : ℕ))) : 3 ^ n ∣ 9 ∧ (r ≤ 3 → 3 ^ n ∣ 3) := by

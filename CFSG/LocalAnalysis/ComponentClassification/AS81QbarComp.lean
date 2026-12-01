@@ -114,7 +114,7 @@ theorem exists_derivedSeries_sameOn [Finite Y]
     (htype : goldschmidtSimpleType (K ⧸ center K)) (hind : InducesOmega1 A K S)
     {H : Type*} [Group H] (σ : H →* MulAut Y) (hσA : ∀ h, ∀ a ∈ A, σ h a ∈ A)
     (hσK : ∀ h, ∀ x ∈ K, σ h x ∈ K) :
-    ∃ m : ℕ, ∀ h ∈ derivedSeries H m, ∀ a ∈ A, ∀ x ∈ K,
+    ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries H m, ∀ a ∈ A, ∀ x ∈ K,
       (σ h a)⁻¹ * x * σ h a = a⁻¹ * x * a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup (K ⧸ center K) := hK.1.2.1
@@ -387,7 +387,7 @@ theorem exists_derivedSeries_sameOn_components [Finite Y]
       a⁻¹ * y * a = x⁻¹ * y * x)
     (hcard : Nat.card A < 4 ^ 5) {H : Type*} [Group H] (σ : H →* MulAut Y)
     (hσA : ∀ h, ∀ a ∈ A, σ h a ∈ A) :
-    ∃ m : ℕ, ∀ h ∈ derivedSeries H m, ∀ a ∈ A, ∀ K : ComponentIndex Y, ∀ x ∈ K.1,
+    ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries H m, ∀ a ∈ A, ∀ K : ComponentIndex Y, ∀ x ∈ K.1,
       (σ h a)⁻¹ * x * σ h a = a⁻¹ * x * a := by
   have hc : Nat.card (ComponentIndex Y) ≤ 4 := by
     have h1 := four_pow_card_componentIndex_le S htype hind hcover
@@ -398,9 +398,9 @@ theorem exists_derivedSeries_sameOn_components [Finite Y]
   have : Group.IsSolvable (Equiv.Perm (ComponentIndex Y)) := Equiv.Perm.isSolvable hc
   obtain ⟨m₀, hm₀⟩ := Group.IsSolvable.solvable (G := Equiv.Perm (ComponentIndex Y))
   set π : H →* Equiv.Perm (ComponentIndex Y) := compPermHom.comp σ with hπ
-  have h0 : derivedSeries H m₀ ≤ π.ker := by
+  have h0 : Subgroup.derivedSeries H m₀ ≤ π.ker := by
     intro h hh
-    have h1 := map_derivedSeries_le_derivedSeries π m₀ ⟨h, hh, rfl⟩
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries π m₀ ⟨h, hh, rfl⟩
     rw [hm₀, mem_bot] at h1
     exact h1
   have hfix : ∀ h ∈ π.ker, ∀ K : ComponentIndex Y, ∀ x ∈ K.1, σ h x ∈ K.1 := by
@@ -408,15 +408,16 @@ theorem exists_derivedSeries_sameOn_components [Finite Y]
     rw [MonoidHom.mem_ker] at hh
     have hK : compPerm (σ h) K = K := congrArg (fun e : Equiv.Perm (ComponentIndex Y) => e K) hh
     exact apply_mem_of_compPerm hK hx
-  have hK : ∀ K : ComponentIndex Y, ∃ m : ℕ, ∀ h ∈ derivedSeries π.ker m, ∀ a ∈ A, ∀ x ∈ K.1,
+  have hK : ∀ K : ComponentIndex Y, ∃ m : ℕ, ∀ h ∈ Subgroup.derivedSeries π.ker m, ∀ a ∈ A, ∀ x ∈ K.1,
       (σ h a)⁻¹ * x * σ h a = a⁻¹ * x * a := fun K =>
     exists_derivedSeries_sameOn S K.2 (htype K) (hind K) (σ.comp π.ker.subtype)
       (fun h a ha => hσA h a ha) (fun h x hx => hfix h h.2 K x hx)
   choose mK hmK using hK
   refine ⟨m₀ + Finset.univ.sup mK, fun h hh a ha K x hx => ?_⟩
   obtain ⟨h', hh', rfl⟩ := derivedSeries_add_le h0 (Finset.univ.sup mK) hh
-  have hle : derivedSeries π.ker (Finset.univ.sup mK) ≤ derivedSeries π.ker (mK K) :=
-    derivedSeries_antitone π.ker (Finset.le_sup (f := mK) (Finset.mem_univ K))
+  have hle : Subgroup.derivedSeries π.ker (Finset.univ.sup mK) ≤
+      Subgroup.derivedSeries π.ker (mK K) :=
+    Subgroup.derivedSeries_antitone π.ker (Finset.le_sup (f := mK) (Finset.mem_univ K))
   exact hmK K h' (hle hh') a ha x hx
 
 end CFSG.ComponentClassification.AS81.Qbar

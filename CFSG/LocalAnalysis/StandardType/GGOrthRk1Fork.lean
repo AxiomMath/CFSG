@@ -108,7 +108,7 @@ theorem tbjOm_rankOne_commute_rankOnePos {Q : QuadraticForm K V} {p : ℕ} [Fact
       | zero => intro v; simp
       | succ n ih =>
         intro v
-        rw [pow_succ, pow_succ, Module.End.mul_apply, LinearEquiv.mul_apply, ih (h v), hφh v]
+        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih (h v), hφh v]
     have hk : h ^ (2 ^ m) = 1 := by
       apply LinearMap.ext
       intro v
@@ -124,13 +124,13 @@ theorem tbjOm_rankOne_commute_rankOnePos {Q : QuadraticForm K V} {p : ℕ} [Fact
       have hθu : θ g u = u := hθfix g k hki hkj u hu
       have hyinv : y⁻¹ u = u := by
         simpa using (congrArg (fun z => y⁻¹ z) hyu).symm
-      simp only [y', LinearEquiv.mul_apply]
+      simp only [y', mul_apply_eq_comp]
       rw [hyu, hθu, hyinv]
     have hy'φ : ∀ v : Δ.D × Δ.D, y' (φ v) = φ (rk1ModelAct g v) := by
       intro v
       have hmap : rk1ModelAct g (h v) = h (rk1ModelAct g v) := by
         rw [he v, rk1ModelAct_map, he]
-      simp only [y', LinearEquiv.mul_apply]
+      simp only [y', mul_apply_eq_comp]
       rw [← hφh v, hθφ g (h v), hmap, hφh (rk1ModelAct g v)]
       simp
     have hy' : y' = θ g := hθuniq y' g hy'fix hy'φ

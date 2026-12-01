@@ -68,8 +68,10 @@ theorem four_le_card_range_detSpinorNorm [Finite K] (hQ : Q.Nondegenerate) {ν :
   set c : Multiplicative (SquareClassGroup K) := squareClassHom (unitOfInvertible (Q b)) with hc
   have hΨa : Ψ sa = (-1, 1) := by
     rw [hsa, hΨ, detSpinorNorm_reflectionOrthogonal, hu₁, map_one]
+    rfl
   have hΨb : Ψ sb = (-1, c) := by
     rw [hsb, hΨ, detSpinorNorm_reflectionOrthogonal]
+    exact Prod.ext rfl hc.symm
   have hneg : (-1 : Kˣ) ≠ 1 := by
     intro h
     apply h2
@@ -79,7 +81,7 @@ theorem four_le_card_range_detSpinorNorm [Finite K] (hQ : Q.Nondegenerate) {ν :
   have hc1 : c ≠ 1 := by
     intro h
     have h1 : unitOfInvertible (Q b) ∈ (squareClassHom (K := K)).ker := h
-    rw [ker_squareClassHom, Subgroup.mem_square, ← isSquare_units_val_iff] at h1
+    rw [ker_squareClassHom, Subgroup.mem_square, ← Units.isSquare_coe_iff] at h1
     exact hν (by simpa [hb] using h1)
   have hΨab : Ψ (sa * sb) = (1, c) := by
     rw [map_mul, hΨa, hΨb]

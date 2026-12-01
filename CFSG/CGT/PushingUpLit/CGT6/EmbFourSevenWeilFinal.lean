@@ -121,11 +121,11 @@ theorem exists_hom_of_eigen {Z : Type} [Group Z] (f : Z →* Module.End K W) {φ
     smul_left_injective K hφ hab
   have h1 : μ 1 = 1 := by
     apply huniq
-    rw [← hμ, map_one, Module.End.one_apply, one_smul]
+    rw [← hμ, map_one, one_apply_eq_self, one_smul]
   have hm : ∀ a b, μ (a * b) = μ a * μ b := by
     intro a b
     apply huniq
-    rw [← hμ, map_mul, Module.End.mul_apply, hμ b, map_smul, hμ a, smul_smul, mul_comm, mul_smul]
+    rw [← hμ, map_mul, mul_apply_eq_comp, hμ b, map_smul, hμ a, smul_smul, mul_comm, mul_smul]
   have hne : ∀ z, μ z ≠ 0 := by
     intro z hz
     have := hm z z⁻¹
@@ -168,8 +168,8 @@ theorem mem_wsp {P : Subgroup (MulAut V)} {lam : Subgroup.center ↥P →* Kˣ}
 theorem actP_mem_wsp {P : Subgroup (MulAut V)} {lam : Subgroup.center ↥P →* Kˣ} (g : ↥P)
     {φ : Additive V →ₗ[ZMod 2] K} (hφ : φ ∈ wsp K P lam) : actP K P g φ ∈ wsp K P lam := by
   intro z
-  rw [← Module.End.mul_apply, ← map_mul, ← Subgroup.mem_center_iff.mp z.2 g,
-    map_mul, Module.End.mul_apply, hφ z, map_smul]
+  rw [← mul_apply_eq_comp, ← map_mul, ← Subgroup.mem_center_iff.mp z.2 g,
+    map_mul, mul_apply_eq_comp, hφ z, map_smul]
 
 theorem actHom_mem_wsp {P : Subgroup (MulAut V)} {lam : Subgroup.center ↥P →* Kˣ} {y : MulAut V}
     (hy : ∀ z : Subgroup.center ↥P, y * ((z : ↥P) : MulAut V) = ((z : ↥P) : MulAut V) * y)
@@ -177,7 +177,7 @@ theorem actHom_mem_wsp {P : Subgroup (MulAut V)} {lam : Subgroup.center ↥P →
   intro z
   have h : actP K P (z : ↥P) * actHom K y = actHom K y * actP K P (z : ↥P) := by
     rw [actP_apply, ← map_mul, ← map_mul, (hy z).symm]
-  rw [← Module.End.mul_apply, h, Module.End.mul_apply, hφ z, map_smul]
+  rw [← mul_apply_eq_comp, h, mul_apply_eq_comp, hφ z, map_smul]
 
 section Frobenius
 
@@ -245,7 +245,7 @@ theorem exists_weight (P : Subgroup (MulAut V)) (hodd : Odd (Nat.card ↥P))
     refine ⟨ρ (z : ↥P) w, ?_⟩
     have h : c (ρ (z : ↥P) w) = ρ (z : ↥P) (c w) :=
       congrArg (fun f : Module.End K (Additive V →ₗ[ZMod 2] K) => f w) (hcommZ z₀ z)
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, h]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h]
   obtain ⟨φ₀, hφ₀I, hφ₀ne, hφ₀eig⟩ := WeilJoint.exists_joint_eigenvector
     (fun z : Subgroup.center ↥P => ρ (z : ↥P)) hcommZ Finset.univ I hI hinvI
   obtain ⟨χ, hχ⟩ := exists_hom_of_eigen (ρ.comp (Subgroup.center ↥P).subtype) hφ₀ne

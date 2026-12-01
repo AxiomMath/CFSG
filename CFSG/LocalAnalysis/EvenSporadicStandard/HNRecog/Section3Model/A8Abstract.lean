@@ -163,6 +163,7 @@ theorem card_centralizer_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A
       rw [Subgroup.mem_map]
       refine ⟨e.symm y, ?_, by simp⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
+      rw [commute_iff_eq] at hy ⊢
       apply e.injective
       simpa only [map_mul, e.apply_symm_apply] using hy
   rw [← hmap]

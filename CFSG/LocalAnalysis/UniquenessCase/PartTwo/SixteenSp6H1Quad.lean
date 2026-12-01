@@ -69,7 +69,7 @@ theorem s16sp_exists_invariant_quad [Finite G] [Finite M] [Finite E]
   · intro g m
     dsimp only [Q]
     have hrep : ρE g⁻¹ (ρE g (q m)) = q m := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     have hker : q (m - s (q m)) = 0 := by rw [map_sub, hsq, sub_self]
     have hfix : ρM g (m - s (q m)) = m - s (q m) := hZ g _ hker
     have hdecomp : ρM g m - s (ρE g (q m)) =

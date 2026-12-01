@@ -69,7 +69,7 @@ theorem mQuot_le_one_of_pair {G : Type} [Group G] [Finite G] {A C : Subgroup G} 
       · exact Or.inr (Subgroup.mem_subgroupOf.mpr hb)
       · exact Or.inl (Subgroup.mem_subgroupOf.mpr (h a₀ ha₀A b b.2 ha₀C hb))
     show padicValNat 2 (C.subgroupOf A).index ≤ 1
-    rw [h2, padicValNat_self]
+    rw [h2, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
 
 namespace Setting
 

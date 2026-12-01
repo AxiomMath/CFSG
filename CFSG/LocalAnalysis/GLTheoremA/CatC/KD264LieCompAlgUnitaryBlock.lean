@@ -199,7 +199,7 @@ theorem blockApply_conj_specialBlock
   intro v hv
   rw [hΦ ⟨m * (s : LinearMap.GeneralLinearGroup K V) * m⁻¹,
     conj_mem_specialBlock hm s.2⟩ v hv]
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   rw [← hinv v hv]
   have hsv : ((s : LinearMap.GeneralLinearGroup K V) : Module.End K V)
       (blockApply g⁻¹ v hv) = blockApply (Φ s : blockGL (x : Module.End K V) (a : K[X]))
@@ -235,12 +235,12 @@ private theorem mu_ne_zero_of_mul_commute
   have h1 : lam • ((m : Module.End K V) v) = μ •
       ((x : Module.End K V) ((m : Module.End K V) v)) := by
     have h := congrArg (fun T : Module.End K V => T v) hq
-    simpa [Module.End.mul_apply, hx] using h
+    simpa [mul_apply_eq_comp, hx] using h
   rw [h0, zero_smul] at h1
   have hmv : (m : Module.End K V) v = 0 := (smul_eq_zero.mp h1).resolve_left hlam
   have h2 : ((m⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
       ((m : Module.End K V) v) = 0 := by rw [hmv, map_zero]
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel] at h2
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel] at h2
   simpa using h2
 
 private theorem primaryProjection_inv_apply_eq_zero
@@ -283,16 +283,16 @@ private theorem primaryProjection_inv_apply_eq_zero
           Module.End K V) v) := by
       have hm1 : (m : Module.End K V)
           (((m⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v) = v := by
-        rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
         rfl
       have hm1' : ∀ u : V, ((m⁻¹ : LinearMap.GeneralLinearGroup K V) :
           Module.End K V) ((m : Module.End K V) u) = u := by
         intro u
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
         rfl
       have h1 := congrArg (fun T : Module.End K V =>
         T (((m⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v)) hq
-      simp only [Module.End.mul_apply, LinearMap.smul_apply] at h1
+      simp only [mul_apply_eq_comp, LinearMap.smul_apply] at h1
       rw [hm1, hxlam] at h1
       rw [smul_smul] at h1
       have h2 := congrArg (fun w => ((m⁻¹ : LinearMap.GeneralLinearGroup K V) :
@@ -314,7 +314,7 @@ private theorem primaryProjection_inv_apply_eq_zero
     have hxw : (x : Module.End K V) (p w) = (μ * lam) • (p w) := by
       calc (x : Module.End K V) (p w) = p ((x : Module.End K V) w) := by
             have h := congrArg (fun T : Module.End K V => T w) hcomm.eq
-            simpa [Module.End.mul_apply] using h
+            simpa [mul_apply_eq_comp] using h
         _ = p ((μ * lam) • w) := by rw [hxinv]
         _ = (μ * lam) • (p w) := by rw [map_smul]
     rw [hxp] at hxw
@@ -364,8 +364,8 @@ theorem smul_eq_one_of_normalizes_specialBlock
       have h2 : ((m * s * m⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v' =
           (m : Module.End K V) ((s : Module.End K V)
             (((m⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) v')) := by
-        simp only [Units.val_mul, Module.End.mul_apply]
-      rw [h2, hfix v' hv', ← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel]
+        simp only [Units.val_mul, mul_apply_eq_comp]
+      rw [h2, hfix v' hv', ← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel]
       rfl
     calc s = m⁻¹ * (m * s * m⁻¹) * m := by group
       _ = m⁻¹ * 1 * m := by rw [h1]

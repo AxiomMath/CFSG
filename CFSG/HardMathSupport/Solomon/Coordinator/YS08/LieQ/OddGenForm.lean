@@ -93,7 +93,7 @@ theorem mem_subspStab_of_forward [Finite V] {ρ : H →* Module.End F V} {W : Su
   intro v hv
   refine ⟨hfw v hv, ?_⟩
   have h2 : ∀ w : V, ρ h⁻¹ (ρ h w) = w := fun w => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hinj : Function.Injective (fun w : W => (⟨ρ h w, hfw w w.2⟩ : W)) := by
     intro a b hab
     have : ρ h a = ρ h b := congrArg Subtype.val hab
@@ -207,7 +207,7 @@ theorem exists_moving_elem (Φ : ReflForm F V) (ρ : H →* Module.End F V)
     obtain ⟨cz, hcz⟩ := hZsc z hz
     have hx₁W : x₁ ∈ Submodule.span F {x₁} := Submodule.mem_span_singleton_self x₁
     have h1 : ρ g' x₁ = cz • ρ s x₁ := by
-      rw [hgsz, map_mul, Module.End.mul_apply, hcz, map_smul]
+      rw [hgsz, map_mul, mul_apply_eq_comp, hcz, map_smul]
     have h2 : ρ g' x₁ = x₁ + (ε * Φ.β y' x₁) • x₂ := by
       rw [hg' x₁, h21, zero_smul, add_zero]
     have h3 : ρ s x₁ ∈ Submodule.span F {x₁} := (mem_subspStab.1 hs x₁ hx₁W).1

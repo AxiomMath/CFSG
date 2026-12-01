@@ -99,21 +99,21 @@ theorem order_y6 : orderOf y6 = 7 := by
   revert this
   decide +kernel
 
-theorem S_le_Z6 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    m24CtxE.S ≤ Z6 := by
-  rw [← m24CtxE.hSeq, Z6, Subgroup.closure_le]
+theorem S_le_Z6 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (m24CtxE hM24Lat).S ≤ Z6 := by
+  rw [← (m24CtxE hM24Lat).hSeq, Z6, Subgroup.closure_le]
   intro x hx
   exact Subgroup.subset_closure (List.mem_append_left _ hx)
 
-theorem Z6_eq [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Nat.card Z6 = 21504 ∧ ∃ j, (j = 4 ∨ j = 6) ∧ Z6 = m24CtxE.Y j := by
-  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member S_le_Z6 Z6_ne_top
+theorem Z6_eq (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Nat.card Z6 = 21504 ∧ ∃ j, (j = 4 ∨ j = 6) ∧ Z6 = (m24CtxE hM24Lat).Y j := by
+  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member hM24Lat (S_le_Z6 hM24Lat) Z6_ne_top
   have h7 : 7 ∣ Nat.card Z6 := order_y6 ▸ Subgroup.orderOf_dvd_natCard Z6 y6_mem
   rw [hc] at h7
   rcases idx_7 j hj h7 with rfl | rfl | rfl | rfl
   · exfalso
     have hy : y1 ∈ Z6 := by
-      rw [hZ, ← Z1_eq_Y1.2]
+      rw [hZ, ← (Z1_eq_Y1 hM24Lat).2]
       exact y1_mem
     have h1 := Z6_invT2 _ hy ({0, 2, 3, 7, 10, 15, 17, 21} : Finset ℕ) (by decide)
     rw [hact_set, tab_y1] at h1
@@ -121,7 +121,7 @@ theorem Z6_eq [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
     decide +kernel
   · exfalso
     have hy : y2 ∈ Z6 := by
-      rw [hZ, ← Z2_eq_Y2.2]
+      rw [hZ, ← (Z2_eq_Y2 hM24Lat).2]
       exact y2_mem
     have h1 := Z6_invLO _ hy ([1, 4, 5, 6, 8, 9, 12, 18].toFinset) (by decide)
     rw [hact_set, tab_y2] at h1

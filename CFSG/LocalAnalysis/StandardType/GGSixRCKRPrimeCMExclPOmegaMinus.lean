@@ -125,7 +125,7 @@ theorem rckEq_of_block_unitarySmall_POmegaMinus {F : Type} [Field F] [Finite F] 
       have : Subsingleton (GL (Fin 0) E) :=
         ⟨fun a b => Units.ext (Subsingleton.elim _ _)⟩
       have : Subsingleton (CFSG.Open.StatedProj (ClassicalBlocks.GUFull 0 Q E)) :=
-        inferInstance
+        Quotient.instSubsingletonQuotient _
       have hle1 : Nat.card β'.range ≤ 1 :=
         Finite.card_le_one_iff_subsingleton.mpr inferInstance
       exact hle1.trans (Nat.one_le_pow 2 p hp.pos)

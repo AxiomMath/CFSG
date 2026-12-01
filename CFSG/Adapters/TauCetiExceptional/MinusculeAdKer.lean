@@ -94,7 +94,7 @@ theorem ad_eq_one_iff
       exact eq_of_sRoot_smul_eq K S _ h1
   · intro h
     refine Units.ext (LinearMap.ext fun v => ?_)
-    rw [Units.val_one, Module.End.one_apply, ad_apply_eq_iff,
+    rw [Units.val_one, one_apply_eq_self, ad_apply_eq_iff,
       (commute_adjMap_of_simple hV K S (fun i => (h i).1) (fun i => (h i).2) v).eq, mul_assoc,
       Units.mul_inv, mul_one]
 

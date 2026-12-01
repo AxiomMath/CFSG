@@ -792,7 +792,7 @@ theorem ntElemAbelian_of (hLine : NtLineStatement) : NtElemAbelianStatement := b
     obtain ⟨d, hd'⟩ := hN ⟨y, hNH hy⟩ hy
     have hcomm : AM.φ ⟨x, hNH hx⟩ * AM.φ ⟨y, hNH hy⟩ = AM.φ ⟨y, hNH hy⟩ * AM.φ ⟨x, hNH hx⟩ := by
       refine LinearEquiv.ext fun e => ?_
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [phi_mul_apply β hββ _ _ c d hc' hd' e, phi_mul_apply β hββ _ _ d c hd' hc' e,
         add_comm c d]
     have h1 : AM.φ ⁅(⟨x, hNH hx⟩ : ↥(H0 M Z)), ⟨y, hNH hy⟩⁆ = 1 := by
@@ -805,7 +805,7 @@ theorem ntElemAbelian_of (hLine : NtLineStatement) : NtElemAbelianStatement := b
     have h1 : AM.φ ((⟨x, hNH hx⟩ : ↥(H0 M Z)) ^ 2) = 1 := by
       rw [map_pow, pow_two]
       refine LinearEquiv.ext fun e => ?_
-      rw [LinearEquiv.mul_apply, phi_mul_apply β hββ _ _ c c hc' hc' e, CharTwo.add_self_eq_zero,
+      rw [mul_apply_eq_comp, phi_mul_apply β hββ _ _ c c hc' hc' e, CharTwo.add_self_eq_zero,
         zero_smul, add_zero]
       rfl
     have h3 := (AM.φ_ker _).mp h1

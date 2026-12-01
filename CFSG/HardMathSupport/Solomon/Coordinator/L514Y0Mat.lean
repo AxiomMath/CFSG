@@ -26,7 +26,7 @@ theorem l514y0_D_eq (η : Kˣ) : (l514y0_D η : GL (Fin 3) K) = diagUnits (η ^ 
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.diagonal_apply, Units.val_pow_eq_pow_val,
       Units.val_inv_eq_inv_val]
-  all_goals field_simp
+  field_simp
 
 theorem l514y0_commute_D_iff (η : Kˣ) (s : GL (Fin 3) K) :
     Commute s (l514y0_D η) ↔ Commute s (diagE (η ^ 3)) := by

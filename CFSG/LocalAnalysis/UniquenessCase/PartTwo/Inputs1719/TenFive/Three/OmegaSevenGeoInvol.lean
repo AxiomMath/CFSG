@@ -621,7 +621,7 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
       simp
     let A' : (OmegaSevenIdx → K) ≃ₗ[K] (OmegaSevenIdx → K) := g * A * g⁻¹
     have hA'gv : A' (g v) = ε • (g v) := by
-      simp only [A', LinearEquiv.mul_apply, LinearEquiv.inv_apply_apply', hAv, map_smul]
+      simp only [A', mul_apply_eq_comp, LinearEquiv.inv_apply_apply', hAv, map_smul]
     have hA'perp : ∀ y : OmegaSevenIdx → K, polar (quadOdd 3 K) y (g v) = 0 →
         A' y = -ε • y := by
       intro y hy
@@ -631,7 +631,7 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
         rw [← h]
         exact hy
       have hx := (hperp (g⁻¹ y)).mp hy'
-      calc A' y = g (A (g⁻¹ y)) := by simp [A', LinearEquiv.mul_apply]
+      calc A' y = g (A (g⁻¹ y)) := by simp [A']
         _ = g (-ε • g⁻¹ y) := by rw [hx]
         _ = -ε • g (g⁻¹ y) := by rw [map_smul]
         _ = -ε • y := by rw [LinearEquiv.apply_inv_apply']
@@ -713,12 +713,12 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
     have hAA'_p : ∀ p : OmegaSevenIdx → K, p ∈ P → (A * A') p = -p := by
       intro p hp
       obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hp
-      simp only [LinearEquiv.mul_apply, map_add, map_smul, map_neg, hA'v, hA'gv, hAv, hAgv,
+      simp only [mul_apply_eq_comp, map_add, map_smul, map_neg, hA'v, hA'gv, hAv, hAgv,
         smul_smul, hε2, neg_smul, one_smul, neg_add, smul_neg]
     have hA'Ap : ∀ p : OmegaSevenIdx → K, p ∈ P → (A' * A) p = -p := by
       intro p hp
       obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hp
-      simp only [LinearEquiv.mul_apply, map_add, map_smul, map_neg, hA'v, hA'gv, hAv, hAgv,
+      simp only [mul_apply_eq_comp, map_add, map_smul, map_neg, hA'v, hA'gv, hAv, hAgv,
         smul_smul, hε2, neg_smul, one_smul, neg_add, smul_neg]
     have hAA'_y : ∀ y : OmegaSevenIdx → K,
         y ∈ LinearMap.BilinForm.orthogonal (polarBilin (quadOdd 3 K)) P → (A * A') y = y := by
@@ -735,7 +735,7 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
         simpa [polarBilin_apply_apply] using h
       have hyA : A y = -ε • y := (hperp y).mp hyv
       have hyA' : A' y = -ε • y := hA'perp y hygv
-      rw [LinearEquiv.mul_apply, hyA', map_smul, hyA]
+      rw [mul_apply_eq_comp, hyA', map_smul, hyA]
       simp only [smul_smul, hε2negneg, one_smul]
     have hA'Ay : ∀ y : OmegaSevenIdx → K,
         y ∈ LinearMap.BilinForm.orthogonal (polarBilin (quadOdd 3 K)) P → (A' * A) y = y := by
@@ -752,7 +752,7 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
         simpa [polarBilin_apply_apply] using h
       have hyA : A y = -ε • y := (hperp y).mp hyv
       have hyA' : A' y = -ε • y := hA'perp y hygv
-      rw [LinearEquiv.mul_apply, hyA, map_smul, hyA']
+      rw [mul_apply_eq_comp, hyA, map_smul, hyA']
       simp only [smul_smul, hε2negneg, one_smul]
     have hcomm : A * A' = A' * A := by
       refine LinearEquiv.ext fun z => ?_
@@ -768,7 +768,7 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
       norm_num
       linear_combination -h3
     have hAA'_w : (A * A') (v + g v) = -(v + g v) := by
-      simp only [LinearEquiv.mul_apply, map_add, map_smul, map_neg, hA'v, hA'gv, hAv, hAgv,
+      simp only [mul_apply_eq_comp, map_add, map_smul, map_neg, hA'v, hA'gv, hAv, hAgv,
         smul_smul, hε2, neg_smul, one_smul, neg_add, smul_neg]
     have huw : polar (quadOdd 3 K) (u : OmegaSevenIdx → K) (v + g v) = 0 := by
       rw [polar_add_right, hu_v, hu_gv, add_zero]

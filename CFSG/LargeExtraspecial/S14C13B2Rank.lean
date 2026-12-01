@@ -24,7 +24,7 @@ theorem commSpace_mul_le (e f : M ≃ₗ[ZMod 2] M) :
   intro x hx
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
   have : (e * f) v - v = (e (f v) - f v) + (f v - v) := by
-    rw [LinearEquiv.mul_apply]; abel
+    rw [mul_apply_eq_comp]; abel
   rw [this]
   exact Submodule.add_mem_sup (sub_mem_commSpace e _) (sub_mem_commSpace f v)
 
@@ -156,7 +156,7 @@ theorem sub_mem_fixOf_of_mem_pointRadical {m : ℕ} (hm : 3 ≤ m)
     rw [← hb0.2]; exact sub_mem_commSpace _ v
   have h2 : ρ x (ρ c v - v) = ρ c v - v := (mem_fixOf ρ).mp h1 x hx
   have h3 : ρ c (ρ x v) = ρ x (ρ c v) := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, ← hxc, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← hxc, map_mul, mul_apply_eq_comp]
   rw [map_sub, h3]
   rw [map_sub] at h2
   calc ρ x (ρ c v) - ρ c v = (ρ x (ρ c v) - ρ x v) + ρ x v - ρ c v := by abel

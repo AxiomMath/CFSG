@@ -91,13 +91,13 @@ theorem two_mul_card_eq_of_anticommute (h2 : (2 : K) ≠ 0) {J : Finset (Fin d)}
     by_cases hij : i = j
     · subst hij
       by_cases hi : i ∈ J <;> simp [signMat, hi]; ring
-    · simp [signMat, hij, one_apply]
+    · simp [signMat, hij]
   have hS2 : -signMat K J - 1 = diagonal fun i => if i ∈ J then (0 : K) else -2 := by
     ext i j
     by_cases hij : i = j
     · subst hij
       by_cases hi : i ∈ J <;> simp [signMat, hi]; ring
-    · simp [signMat, hij, one_apply]
+    · simp [signMat, hij]
   have h2' : (-2 : K) ≠ 0 := neg_ne_zero.2 h2
   rw [hS1, hS2, rank_diagonal, rank_diagonal] at hrank
   have c1 : Fintype.card {i // (if i ∈ J then (-2 : K) else 0) ≠ 0} = J.card := by

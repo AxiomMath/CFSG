@@ -36,7 +36,7 @@ theorem Jg_le_Hg (d : Data G) : Jg d ≤ Hg d := Subgroup.map_subtype_le _
 theorem Jg_conj_mem {h : G} (hh : h ∈ Hg d) {g : G} (hg : g ∈ Jg d) : h * g * h⁻¹ ∈ Jg d := by
   obtain ⟨g', hg', rfl⟩ := hg
   refine ⟨(⟨h, hh⟩ : ↥(Hg d)) * g' * (⟨h, hh⟩ : ↥(Hg d))⁻¹, ?_, rfl⟩
-  exact Subgroup.Normal.conj_mem Subgroup.normalClosure_normal g' hg' _
+  exact Subgroup.normalClosure_normal.conj_mem g' hg' _
 
 theorem x5_mem_Jg (h49 : d.Thm49Statement) (hd : d.Hyp) : d.x₅ ∈ Jg d :=
   ⟨⟨d.x₅, x5_mem_H h49 hd⟩, Subgroup.subset_normalClosure

@@ -78,7 +78,7 @@ theorem act_piece (F : Frame Q 3 A r) (s : Multiplicative (Fin r → ZMod 3)) {i
       Multiplicative (Fin r → ZMod 3)) i = 0 := by
     rw [toAdd_ofAdd, Pi.sub_apply, Pi.single_eq_same, sub_self]
   conv_lhs => rw [hs]
-  rw [map_mul, LinearEquiv.mul_apply, F.triv _ i h0 u hu, ofAdd_single_eq_pow, map_pow]
+  rw [map_mul, mul_apply_eq_comp, F.triv _ i h0 u hu, ofAdd_single_eq_pow, map_pow]
   rfl
 
 theorem gen_mem (F : Frame Q 3 A r) (i : Fin r) {j : Fin r} {u : V} (hu : u ∈ F.U j) :
@@ -90,7 +90,7 @@ theorem gen_mem_A (F : Frame Q 3 A r) (i : Fin r) : gen F i ∈ A := F.mem _
 theorem gen_gen_gen (F : Frame Q 3 A r) (i : Fin r) (v : V) :
     gen F i (gen F i (gen F i v)) = v := by
   have h := congrArg (fun g : V ≃ₗ[K] V => g v) (F.pow_p (ofAdd (Pi.single i (1 : ZMod 3))))
-  simpa [pow_succ, LinearEquiv.mul_apply, gen] using h
+  simpa [pow_succ, mul_apply_eq_comp, gen] using h
 
 theorem gen_of_mem_ne (F : Frame Q 3 A r) {i j : Fin r} (hji : j ≠ i) {u : V}
     (hu : u ∈ F.U j) : gen F i u = u :=
@@ -314,7 +314,7 @@ theorem exists_plane (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
   have hzO : z ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => Q_rotL huw hy hyu hyw v
   have hz3 : z ^ 3 = 1 := LinearEquiv.ext fun v => by
-    simpa [pow_succ, LinearEquiv.mul_apply, hzv] using h3 v
+    simpa [pow_succ, mul_apply_eq_comp, hzv] using h3 v
   have hzΩ : z ∈ CFSG.RankThree.Classical2.orthDerived Q :=
     CFSG.RankThree.PartOne.mem_orthDerived_of_pow_eq_one hQ hT (by decide) hzO hz3
   have hprojU : ∀ v, proj Q u w v ∈ F.U i := fun v => by
@@ -323,7 +323,7 @@ theorem exists_plane (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
   have hcomm_gen : ∀ j, z * gen F j = gen F j * z := by
     intro j
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hzv, hzv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hzv, hzv]
     by_cases hji : j = i
     · subst hji
       rw [← hydef]
@@ -343,7 +343,7 @@ theorem exists_plane (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
         rw [← map_mul F.ι, ← map_mul F.ι, mul_comm]
       have hyc : y (gen F j v) = gen F j (y v) := by
         have := congrArg (fun g : V ≃ₗ[K] V => g v) hcm
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       rw [rotL_apply, rotL_apply, hpe, hyc, hpe, map_add, map_sub, hep, hep]
   have hzc : ∀ c ∈ A, z * c = c * z := fun c hc => commute_of_gen F hcomm_gen hc
   have hzA : z ∈ A := hmax z hzΩ hz3 hzc

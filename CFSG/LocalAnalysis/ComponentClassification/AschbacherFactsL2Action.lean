@@ -133,7 +133,7 @@ theorem psl2Action_commute_iff (r : R) (n : N) :
   · intro h
     rw [← map_mul, h, map_mul]
   · intro h
-    let n' : N := ⟨r * n * r⁻¹, Subgroup.Normal.conj_mem inferInstance _ n.2 r⟩
+    let n' : N := ⟨r * n * r⁻¹, (inferInstance : N.Normal).conj_mem _ n.2 r⟩
     have h1 : normalPSL2ToPGammaL2 N K hK hcard e hsurj (n' : R) =
         normalPSL2ToPGammaL2 N K hK hcard e hsurj (n : R) := by
       change normalPSL2ToPGammaL2 N K hK hcard e hsurj (r * n * r⁻¹) = _

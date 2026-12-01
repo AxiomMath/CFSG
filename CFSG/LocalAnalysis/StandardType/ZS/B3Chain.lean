@@ -33,16 +33,16 @@ theorem b3Chain_apply {U : Type} [AddCommGroup U] [Module (ZMod p) U]
   have h1 : i0.succAbove 1 ≠ i0 := Fin.succAbove_ne i0 1
   have h2 : i0.succAbove 2 ≠ i0 := Fin.succAbove_ne i0 2
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagMap_apply_basis,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis,
       ite_eq_right h02, Units.val_one, one_smul, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne h01 h02, permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagMap_apply_basis,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis,
       ite_eq_right h12, Units.val_one, one_smul, permMap_apply_basis, Equiv.swap_apply_left,
       permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_left rfl,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis, ite_eq_left rfl,
       Units.val_neg, Units.val_one, neg_one_smul, map_neg, permMap_apply_basis,
       Equiv.swap_apply_right, map_neg, permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagMap_apply_basis,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis,
       ite_eq_right (Ne.symm h2), Units.val_one, one_smul, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2), permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h0) (Ne.symm h1)]
@@ -69,13 +69,13 @@ private theorem b3Chain_pair12_apply_basis {U : Type} [AddCommGroup U] [Module (
   dsimp only
   obtain ⟨h01, h02, h12, h0, h1, h2⟩ := b3Chain_index_ne i0
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, permMap_apply_basis,
+  · rw [mul_apply_eq_comp, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne h01 h02, permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [LinearEquiv.mul_apply, permMap_apply_basis, Equiv.swap_apply_left,
+  · rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_left,
       permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
-  · rw [LinearEquiv.mul_apply, permMap_apply_basis, Equiv.swap_apply_right,
+  · rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_right,
       permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [LinearEquiv.mul_apply, permMap_apply_basis,
+  · rw [mul_apply_eq_comp, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2), permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h0) (Ne.symm h1)]
 
@@ -89,13 +89,13 @@ private theorem b3Chain_pair23_apply_basis {U : Type} [AddCommGroup U] [Module (
   dsimp only
   obtain ⟨h01, h02, h12, -, h1, h2⟩ := b3Chain_index_ne i0
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_right h02, Units.val_one, one_smul,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h02, Units.val_one, one_smul,
       permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne h01 h02]
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_right h12, Units.val_one, one_smul,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h12, Units.val_one, one_smul,
       permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_left rfl, Units.val_neg, Units.val_one,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_left rfl, Units.val_neg, Units.val_one,
       neg_one_smul, map_neg, permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_right (Ne.symm h2), Units.val_one,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right (Ne.symm h2), Units.val_one,
       one_smul, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2)]
 
@@ -109,14 +109,14 @@ private theorem b3Chain_pair13_apply_basis {U : Type} [AddCommGroup U] [Module (
   dsimp only
   obtain ⟨h01, h02, h12, h0, h1, h2⟩ := b3Chain_index_ne i0
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_right h02, Units.val_one, one_smul,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h02, Units.val_one, one_smul,
       permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_right h12, Units.val_one, one_smul,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h12, Units.val_one, one_smul,
       permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_left rfl, Units.val_neg, Units.val_one,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_left rfl, Units.val_neg, Units.val_one,
       neg_one_smul, map_neg, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, ite_eq_right (Ne.symm h2), Units.val_one,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right (Ne.symm h2), Units.val_one,
       one_smul, permMap_apply_basis,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h0) (Ne.symm h1)]
 
@@ -131,7 +131,7 @@ private theorem orderOf_b3Chain_pair12_basis {U : Type} [AddCommGroup U] [Module
   clear_value g
   have hpow : g ^ 3 = 1 := by
     refine f.ext' fun k => ?_
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     change g (g (g (f k))) = f k
     rcases Fin.eq_self_or_eq_succAbove i0 k with rfl | ⟨j, rfl⟩
     · rw [hi, hi, hi]
@@ -155,17 +155,17 @@ private theorem orderOf_b3Chain_pair23_basis (hp2 : p ≠ 2) {U : Type} [AddComm
     diagMap p f (fun j => if j = i0.succAbove 2 then -1 else 1)
   clear_value g
   have h2a : (g ^ 2) (f (i0.succAbove 0)) = f (i0.succAbove 0) := by
-    rw [pow_two, LinearEquiv.mul_apply, ha, ha]
+    rw [pow_two, mul_apply_eq_comp, ha, ha]
   have h2i : (g ^ 2) (f i0) = f i0 := by
-    rw [pow_two, LinearEquiv.mul_apply, hi, hi]
+    rw [pow_two, mul_apply_eq_comp, hi, hi]
   have h2b : (g ^ 2) (f (i0.succAbove 1)) = - f (i0.succAbove 1) := by
-    rw [pow_two, LinearEquiv.mul_apply, hb, hc]
+    rw [pow_two, mul_apply_eq_comp, hb, hc]
   have h2c : (g ^ 2) (f (i0.succAbove 2)) = - f (i0.succAbove 2) := by
-    rw [pow_two, LinearEquiv.mul_apply, hc, map_neg, hb]
+    rw [pow_two, mul_apply_eq_comp, hc, map_neg, hb]
   have hpow : g ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add]
     refine f.ext' fun k => ?_
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change (g ^ 2) ((g ^ 2) (f k)) = f k
     rcases Fin.eq_self_or_eq_succAbove i0 k with rfl | ⟨j, rfl⟩
     · rw [h2i, h2i]
@@ -199,7 +199,7 @@ private theorem orderOf_b3Chain_pair13_basis {U : Type} [AddCommGroup U] [Module
   clear_value g
   have hpow : g ^ 2 = 1 := by
     refine f.ext' fun k => ?_
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
     change g (g (f k)) = f k
     rcases Fin.eq_self_or_eq_succAbove i0 k with rfl | ⟨j, rfl⟩
     · rw [hi, hi]
@@ -238,7 +238,7 @@ theorem b3Chain_cube {U : Type} [AddCommGroup U] [Module (ZMod p) U]
     diagMap p f (fun j => if j = i0.succAbove 2 then -1 else 1)
   clear_value g
   refine f.ext' fun k => ?_
-  rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagMap_apply_basis]
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis]
   rcases Fin.eq_self_or_eq_succAbove i0 k with rfl | ⟨j, rfl⟩
   · rw [hi, hi, hi, ite_eq_left rfl, Units.val_one, one_smul]
   · rw [ite_eq_right (Fin.succAbove_ne i0 j), Units.val_neg, Units.val_one, neg_one_smul]
@@ -322,7 +322,7 @@ private theorem eq_of_mem_span_of_commute_diagMap_sign {n : ℕ} {U : Type} [Add
     simp
   have hzs : z (s (f k)) = s (z (f k)) := by
     have h := congrArg (fun g : U ≃ₗ[ZMod p] U => g (f k)) hc.symm
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hmem : s (f k) - f k ∈ ZMod p ∙ f i0 := by
     rw [← hspan]
     exact ⟨f k, rfl⟩
@@ -354,7 +354,7 @@ private theorem fix_off_i0_of_commute_diagMap_sign {n : ℕ} {U : Type} [AddComm
   have hzs : ∀ v, z (s v) = s (z v) := by
     intro v
     have h := congrArg (fun g : U ≃ₗ[ZMod p] U => g v) hc.symm
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   set w : U := s (f i0) - f i0 with hw
   have hwne' : w ≠ 0 := by rw [hw]; exact hwne
   have hzw : z w = w := by

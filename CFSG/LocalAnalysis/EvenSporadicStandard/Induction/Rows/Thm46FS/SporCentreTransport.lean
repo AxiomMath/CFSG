@@ -39,7 +39,7 @@ noncomputable def centralizerEquivInf {M : Type*} [Group M] (P : Subgroup M) {S 
   · rintro ⟨x, hx, rfl⟩
     refine ⟨(f x).2, ?_⟩
     have := congrArg (fun w => ((f w : P) : M)) hx
-    simpa using this
+    simpa [Commute, SemiconjBy, map_mul, Subgroup.coe_mul] using this
   · rintro ⟨hyP, hyc⟩
     refine ⟨f.symm ⟨y, hyP⟩, ?_, by simp⟩
     apply f.injective

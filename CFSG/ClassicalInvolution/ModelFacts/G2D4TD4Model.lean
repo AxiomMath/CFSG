@@ -254,7 +254,8 @@ theorem centralizer_le_normalizer_long {σ : K →+* K} (hσ : ∀ c, σ (σ (σ
   subst hτc
   have hga : twistedIncl σ g ∈
       Subgroup.centralizer ({rootDiagUnit d4 (aLongTD4 K)} : Set (ModGL d4 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hτ, ← map_mul, ← map_mul, hgc]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hτ]
+    exact congrArg (twistedIncl σ) hgc
   have h := mem_normalizer_nodeGroup_long σ hσ hK (hgF g) hga
   rw [← map_rankOne_long] at h
   exact mem_normalizer_of_map_injective (twistedIncl_injective σ) h
@@ -277,7 +278,8 @@ theorem centralizer_le_normalizer_short {σ : K →+* K} (hσ : ∀ c, σ (σ (�
   subst hτc
   have hga : twistedIncl σ g ∈
       Subgroup.centralizer ({rootDiagUnit d4 (aShortTD4 K)} : Set (ModGL d4 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hτ, ← map_mul, ← map_mul, hgc]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hτ]
+    exact congrArg (twistedIncl σ) hgc
   have h := mem_normalizer_nodeGroup_short σ hσ hK (hgF g) hga
   rw [← map_rankOne_short] at h
   exact mem_normalizer_of_map_injective (twistedIncl_injective σ) h

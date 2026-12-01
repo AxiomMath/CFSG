@@ -24,7 +24,7 @@ theorem pow_apply_mem_primaryComponent {h : K[X]} {v : V}
   induction n with
   | zero => simpa using hv
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact apply_mem_primaryComponent (Commute.refl _) ih
 
 theorem q_eq_zero_of_paired (hx : OddOrderIsometry Q p x) {h : K[X]}
@@ -78,7 +78,7 @@ theorem apply_ne_smul (hx : OddOrderIsometry Q p x)
     intro n
     induction n with
     | zero => simp
-    | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, map_smul, hc, smul_smul, pow_succ]
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc, smul_smul, pow_succ]
   have h1 : (x ^ p) w = c ^ p • w := hpow p
   rw [hx.pow_eq_one] at h1
   have h2 : (1 - c ^ p) • w = 0 := by
@@ -101,7 +101,7 @@ theorem exists_polar_ne_zero_of_stable (hx : OddOrderIsometry Q p x) {h : K[X]}
   refine hw0 (hreg w hwU fun t ht => ?_)
   have hsum := congrArg (fun f : Module.End K V => f t)
     (sum_primaryProjection (x := x.toLinearMap) hx.squarefree_minpoly)
-  simp only [LinearMap.sum_apply, Module.End.one_apply] at hsum
+  simp only [LinearMap.sum_apply, one_apply_eq_self] at hsum
   have h1 : polar Q w t = ∑ k ∈ primaryFactors x.toLinearMap,
       polar Q w (primaryProjection x.toLinearMap k t) := by
     conv_lhs => rw [← hsum]

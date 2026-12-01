@@ -135,7 +135,7 @@ theorem exists_central_orderOf {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact 
   obtain ⟨z, hzU, hz1, hzc⟩ := CFSG.GH74.Uniqueness.SU.SU1.exists_central_of_normal hp hR
     (inf_le_left : R ⊓ N ≤ R)
     (fun g hg u hu => ⟨R.mul_mem (R.mul_mem hg hu.1) (R.inv_mem hg),
-      Subgroup.Normal.conj_mem inferInstance u hu.2 g⟩) hne
+      Subgroup.Normal.conj_mem u hu.2 g⟩) hne
   have hzle : Subgroup.zpowers z ≤ R ⊓ N := Subgroup.zpowers_le.2 hzU
   have hAp : IsPGroup p (Subgroup.zpowers z) := hR.to_le (hzle.trans inf_le_left)
   have hA1 : Subgroup.zpowers z ≠ ⊥ := fun h => hz1 (by simpa [h] using Subgroup.mem_zpowers z)
@@ -153,7 +153,7 @@ omit [O.Normal] in
 theorem inf_eq_bot_of_isPGroup {p : ℕ} [Fact p.Prime] (hO : p.Coprime (Nat.card O))
     {A : Subgroup Hh} (hA : IsPGroup p A) : A ⊓ O = ⊥ := by
   obtain ⟨n, hn⟩ := hA.exists_card_eq
-  refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
+  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
   rw [hn]
   exact hO.pow_left n
 

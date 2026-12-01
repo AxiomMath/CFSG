@@ -296,7 +296,7 @@ private theorem uc22s2112r34_uniqo_eq_of_mem_inf_orth_aux {X : Type} [Group X] [
       | zero => intro v; simp
       | succ m ih =>
           intro v
-          rw [pow_succ, LinearEquiv.mul_apply, hc, ih, smul_smul, ← pow_succ]
+          rw [pow_succ, mul_apply_eq_comp, hc, ih, smul_smul, ← pow_succ]
     have h1 : ((D.π ζ) ^ orderOf x) (H.e₁ + H.f₁) = H.e₁ + H.f₁ := by
       rw [← map_pow, hζpow, map_one]
       rfl

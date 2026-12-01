@@ -19,7 +19,7 @@ open CFSG.GH74.BNPair CFSG.GH74.GLS.SP CFSG.Quasithin.H13.F431.Un
   Matrix CFSG.Quasithin.Stroth.W80Model
 
 
-variable {F : Type} [Field F] [Finite F] [CharP F 2] [Fact (Nat.Prime 2)]
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
   {k : ℕ}
 
 private theorem root1_eq (hF : Nat.card F = (2 ^ k) ^ 2) :
@@ -139,7 +139,6 @@ private theorem levelTorus_one_le_oct_four_sup_neg_four
   rw [hgw]
   simpa [CFSG.LieType.CurtisTits.rankOne] using hw
 
-omit [Fact (Nat.Prime 2)] in
 theorem un5BorelResidualSplit : Un5BorelResidualSplit := by
   intro k F _ _ _ _ hF ζ hζfact hk
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

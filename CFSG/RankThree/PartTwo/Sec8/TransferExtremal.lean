@@ -171,7 +171,7 @@ theorem commutator_ne_top_of_extremal {G : Type*} [Group G] [Finite G] {p : ℕ}
   intro htop
   have h1 : ϕ.transfer x = 1 := by
     have hmem : x ∈ commutator G := htop ▸ Subgroup.mem_top x
-    exact MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker ϕ.transfer hmem)
+    exact MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker ϕ.transfer hmem)
   rw [hT] at h1
   have hdvd := orderOf_dvd_of_pow_eq_one h1
   rw [orderOf_eq_prime hpow hne] at hdvd

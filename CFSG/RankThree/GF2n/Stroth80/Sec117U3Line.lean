@@ -40,7 +40,7 @@ private theorem act_fix_of_not_mem_range {K : Type} [Field K] {E : Type} [AddCom
   have hmem : S (T e - e) - (T e - e) ∈ LinearMap.range ((T : E →ₗ[K] E) - 1) := by
     refine ⟨S e - e, ?_⟩
     have e1 : ((T : E →ₗ[K] E) - 1) (S e - e) = T (S e) - T e - (S e - e) := by
-      simp only [LinearMap.sub_apply, map_sub, Module.End.one_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, map_sub, one_apply_eq_self, LinearEquiv.coe_coe]
       abel
     rw [e1, ← hST e, map_sub]
     abel
@@ -87,7 +87,7 @@ private theorem Ctx.act_comm_of_mem_LB (hc : Ctx M Q Z B) {K : Type} [Field K] {
     exact Subgroup.commutator_le.mp hc.commutator_LB_le_Q _ hs _ ht
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
   have := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f e) h1
-  simpa [LinearEquiv.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 private theorem Ctx.exists_smul_of_fixed_LB (hc : Ctx M Q Z B) {K : Type} [Field K]
     {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} {φ : ↥(H0 M Z) →* (M₀.E ≃ₗ[K] M₀.E)}
@@ -149,7 +149,7 @@ theorem Ctx.mem_range_act_sub_one_of_mem_LB (hc : Ctx M Q Z B) {K : Type} [Field
   refine ⟨s⁻¹ • e, ?_⟩
   have h1 : ((φ ⟨i, hc.LB_le_H0 hi⟩ : M₀.E →ₗ[K] M₀.E) - 1) (s⁻¹ • e) =
       s⁻¹ • (φ ⟨i, hc.LB_le_H0 hi⟩ e - e) := by
-    simp only [LinearMap.sub_apply, map_smul, Module.End.one_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.sub_apply, map_smul, one_apply_eq_self, LinearEquiv.coe_coe,
       smul_sub]
   rw [h1, hs, smul_smul, inv_mul_cancel₀ hs0, one_smul]
 

@@ -326,7 +326,7 @@ private theorem choose_mul_add_one (q k : ℕ) :
 theorem infE_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     infE τ R i * xCoeff τ R i k = ((k + 1 : ℕ) : R) • xCoeff τ R i (k + 1) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply,
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp,
     LinearMap.smul_apply]
   rcases b with j | ⟨α, hα⟩
   · change infE τ R i (xCoeff τ R i k (hVec τ R j)) =
@@ -365,7 +365,7 @@ theorem infE_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
 theorem infF_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     infF τ R i * yCoeff τ R i k = ((k + 1 : ℕ) : R) • yCoeff τ R i (k + 1) := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.mul_apply,
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp,
     LinearMap.smul_apply]
   rcases b with j | ⟨α, hα⟩
   · change infF τ R i (yCoeff τ R i k (hVec τ R j)) =
@@ -403,7 +403,7 @@ theorem infF_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
 
 theorem xCoeff_zero (i : Fin τ.rank) : xCoeff τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change xCoeff τ R i 0 (hVec τ R j) = hVec τ R j
     rw [xCoeff_hVec, ite_eq_left rfl]
@@ -419,7 +419,7 @@ theorem xCoeff_zero (i : Fin τ.rank) : xCoeff τ R i 0 = 1 := by
 
 theorem yCoeff_zero (i : Fin τ.rank) : yCoeff τ R i 0 = 1 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, one_apply_eq_self]
   rcases b with j | ⟨α, hα⟩
   · change yCoeff τ R i 0 (hVec τ R j) = hVec τ R j
     rw [yCoeff_hVec, ite_eq_left rfl]

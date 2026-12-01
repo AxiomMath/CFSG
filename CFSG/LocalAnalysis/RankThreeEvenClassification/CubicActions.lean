@@ -19,23 +19,23 @@ local instance cubicCenterCommGroup {G : Type u} [Group G] : CommGroup (Subgroup
   element⁻¹ * automorphism element
 
 def additiveAbelianAction {G : Type u} [Group G] (automorphism : MulAut G) :
-    Additive (Abelianization G) →+ Additive (Abelianization G) :=
-  MonoidHom.toAdditive (Abelianization.map automorphism.toMonoidHom)
+    Additive (Group.Abelianization G) →+ Additive (Group.Abelianization G) :=
+  MonoidHom.toAdditive (Group.Abelianization.map automorphism.toMonoidHom)
 
-def additiveAbelianImage {G : Type u} [Group G] (element : G) : Additive (Abelianization G) :=
-  Additive.ofMul (Abelianization.of element)
+def additiveAbelianImage {G : Type u} [Group G] (element : G) : Additive (Group.Abelianization G) :=
+  Additive.ofMul (Group.Abelianization.of element)
 
 theorem additiveAbelianAction_image {G : Type u} [Group G] (automorphism : MulAut G) (element : G) :
     additiveAbelianAction automorphism (additiveAbelianImage element) =
       additiveAbelianImage (automorphism element) := by
-  exact congrArg Additive.ofMul (Abelianization.map_of automorphism.toMonoidHom element)
+  exact congrArg Additive.ofMul (Group.Abelianization.map_of automorphism.toMonoidHom element)
 
 theorem additiveAbelianImage_difference {G : Type u} [Group G] (automorphism : MulAut G) (element : G) :
     additiveAbelianImage (automorphismDifference automorphism element) =
       additiveAbelianAction automorphism (additiveAbelianImage element) - additiveAbelianImage element := by
   rw [additiveAbelianAction_image]
-  change Abelianization.of (element⁻¹ * automorphism element) =
-    Abelianization.of (automorphism element) / Abelianization.of element
+  change Group.Abelianization.of (element⁻¹ * automorphism element) =
+    Group.Abelianization.of (automorphism element) / Group.Abelianization.of element
   rw [map_mul, map_inv, div_eq_mul_inv, mul_comm]
 
 theorem additiveAbelianAction_commute {G : Type u} [Group G]
@@ -44,15 +44,15 @@ theorem additiveAbelianAction_commute {G : Type u} [Group G]
       (additiveAbelianAction second).comp (additiveAbelianAction first) := by
   apply AddMonoidHom.ext
   intro element
-  change Abelianization.map first.toMonoidHom (Abelianization.map second.toMonoidHom (Additive.toMul element)) =
-    Abelianization.map second.toMonoidHom (Abelianization.map first.toMonoidHom (Additive.toMul element))
+  change Group.Abelianization.map first.toMonoidHom (Group.Abelianization.map second.toMonoidHom (Additive.toMul element)) =
+    Group.Abelianization.map second.toMonoidHom (Group.Abelianization.map first.toMonoidHom (Additive.toMul element))
   have hhom : first.toMonoidHom.comp second.toMonoidHom = second.toMonoidHom.comp first.toMonoidHom := by
     ext member
     exact DFunLike.congr_fun hcommute.eq member
   exact DFunLike.congr_fun
-    ((Abelianization.map_comp second.toMonoidHom first.toMonoidHom).trans
-      ((congrArg Abelianization.map hhom).trans
-        (Abelianization.map_comp first.toMonoidHom second.toMonoidHom).symm)) (Additive.toMul element)
+    ((Group.Abelianization.map_comp second.toMonoidHom first.toMonoidHom).trans
+      ((congrArg Group.Abelianization.map hhom).trans
+        (Group.Abelianization.map_comp first.toMonoidHom second.toMonoidHom).symm)) (Additive.toMul element)
 
 theorem odd_pGroup_square_eq_one {G : Type u} [Group G]
     (prime : ℕ) (hodd : Odd prime) (hpgroup : IsPGroup prime G)
@@ -102,8 +102,8 @@ theorem cubic_classTwo_differences_commute {G : Type u} [Group G]
   rw [← additiveAbelianImage_difference, ← additiveAbelianImage_difference] at hvanish
   apply commutatorElement_eq_one_iff_commute.mp
   have hgroup : (classTwoAbelianPairing hclass
-      (Abelianization.of (automorphismDifference first element))
-      (Abelianization.of (automorphismDifference second element)) : G) = 1 :=
+      (Group.Abelianization.of (automorphismDifference first element))
+      (Group.Abelianization.of (automorphismDifference second element)) : G) = 1 :=
     congrArg (fun value : Additive (Subgroup.center G) =>
       ((Additive.toMul value : Subgroup.center G) : G)) hvanish
   rwa [classTwoAbelianPairing_apply] at hgroup

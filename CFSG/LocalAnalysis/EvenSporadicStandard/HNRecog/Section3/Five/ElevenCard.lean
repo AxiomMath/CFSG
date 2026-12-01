@@ -54,12 +54,14 @@ theorem padicValNat_card_Gx_eleven (hI : TwoHSInterface) {G : Type} [Group G] [F
     simpa only [L] using card_Gxy_eleven hI h hωa hω
   have hpad22 : padicValNat 2 22 = 1 := by
     have hmul : padicValNat 2 22 = padicValNat 2 2 + padicValNat 2 11 := by
-      have hh := padicValNat.mul (p := 2) (a := 2) (b := 11) (by norm_num) (by norm_num)
-      simpa using hh
-    rw [hmul, padicValNat_self, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 11)]
+      rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+        show (22 : ℕ) = 2 * 11 from rfl,
+        Nat.multiplicity_mul (p := 2) (a := 2) (b := 11) (by norm_num) (by norm_num)]
+    rw [hmul, Nat.padicValNat_def, Nat.padicValNat_def, Nat.Prime.multiplicity_self,
+      multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 11), add_zero]
   have hTcardS : Nat.card T = 2 := by
     rw [Sylow.card_eq_multiplicity T, Nat.factorization_def (Nat.card ↥L) Nat.prime_two,
-      hLcard, hpad22, pow_one]
+      hLcard, ← Nat.padicValNat_def, hpad22, pow_one]
   have hTcard : Nat.card ↥(T : Subgroup ↥L) = 2 := hTcardS
   have hcard_eq : Nat.card ↥(T : Subgroup ↥L) = Nat.card ↥(Subgroup.zpowers aL) := by
     rw [hTcard, Nat.card_zpowers, haL_order]
@@ -101,7 +103,7 @@ theorem padicValNat_card_Gx_eleven (hI : TwoHSInterface) {G : Type} [Group G] [F
     exact hcomm.symm
   have hpadK := padicValNat_card_eq_of_normalizer_le hLK T hN
   show padicValNat 2 (Nat.card ↥K) = 1
-  rw [hpadK, hTcard]
-  exact padicValNat_self
+  rw [hpadK, hTcard, Nat.padicValNat_def]
+  exact Nat.Prime.multiplicity_self
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

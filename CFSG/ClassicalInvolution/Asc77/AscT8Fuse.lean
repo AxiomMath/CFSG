@@ -149,6 +149,7 @@ theorem centralizer_le_H274_of_sylow_le {K J : Subgroup G} {S : Sylow 2 G} {R T 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : y * (x * y) = x := by
       rw [← mul_assoc, ← hxy, mul_assoc, hy2, mul_one]
+    show y * (x * y) = x * y * y
     rw [h1, mul_assoc, hy2, mul_one]
   have hU2 : IsPGroup 2 (Subgroup.closure ({x, y} : Set G)) := isPGroup_closure_pair hx2 hy2 hxy
   have hUC : Subgroup.closure ({x, y} : Set G) ≤ Subgroup.centralizer ({x * y} : Set G) := by

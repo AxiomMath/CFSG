@@ -35,7 +35,7 @@ theorem s1614_row3_hrow (D : Data G) {V L : Subgroup G} (hV : IsElemAbelian 2 V)
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   have hMN := s16c167_mbar_le_normalizer_lbar D hV hc h3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

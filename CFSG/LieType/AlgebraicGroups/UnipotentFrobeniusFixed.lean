@@ -215,7 +215,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
   have memVU : ∀ {x : V}, x ∈ VU ↔ ∀ u : W, ((u : ModGL τ k) : Module.End k V) x = x := by
     intro x
     simp only [VU, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero]
+      one_apply_eq_self, sub_eq_zero]
   have hVUproper : VU ≠ ⊤ := by
     intro htop
     apply hWne
@@ -286,7 +286,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
       ∀ u : W, ((u : ModGL τ k) : Module.End k V) x - x ∈ VU := by
     intro x
     simp only [W₂, Submodule.mem_iInf, Submodule.mem_comap, LinearMap.sub_apply,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hmkQ : ∀ {x : V}, (Submodule.mkQ VU) x = 0 ↔ x ∈ VU := by
     intro x
     rw [← LinearMap.mem_ker, Submodule.ker_mkQ]
@@ -339,7 +339,7 @@ private lemma exists_fixed_of_dense {W : Subgroup (ModGL τ k)} {N e : ℕ}
       rw [hVUiff]
       refine forall_congr' fun a => ?_
       rw [show (((g : Module.End k V)) - 1) (σv x) = ((g : Module.End k V)) (σv x) - σv x from by
-        rw [LinearMap.sub_apply, Module.End.one_apply], map_sub, sub_eq_zero]
+        rw [LinearMap.sub_apply, one_apply_eq_self], map_sub, sub_eq_zero]
     rw [hset]
     exact isPointClosed_iInter fun a =>
       isPointClosed_setOf_linearMap_apply_eq (Pa a) (σv x) (Pa a (σv x))

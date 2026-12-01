@@ -49,7 +49,7 @@ theorem pow_eq_one_of_commute_uBarW_uBarL (h : UnitaryFieldData 2 f K) (hk : 2 �
   have hd1 : d ^ 2 ^ f * d = 1 := by
     have := congrFun (congrFun hD ⟨0, by omega⟩) ⟨0, by omega⟩
     rw [hDs] at this
-    simpa [Matrix.mul_apply, h.bar_apply, Finset.sum_ite_eq', one_apply] using this
+    simpa [Matrix.mul_apply, h.bar_apply, Finset.sum_ite_eq', Matrix.one_apply] using this
   have hg1 : g ^ (2 ^ f + 1) = 1 := by
     refine Subtype.ext (Units.ext ?_)
     rw [SubgroupClass.coe_pow, Units.val_pow_eq_pow_val, hg, blk_pow, hDs, smul_pow, smul_pow,

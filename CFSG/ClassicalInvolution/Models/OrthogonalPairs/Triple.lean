@@ -99,7 +99,7 @@ theorem embLin_one : T.embLin 1 = 1 := by
 theorem embLin_mul (S S' : Module.End K ((Fin 3 → K) × (Fin 3 → K))) :
     T.embLin (S * S') = T.embLin S * T.embLin S' := by
   ext x
-  simp only [embLin_apply, Module.End.mul_apply, map_add, coords_incl, map_sub]
+  simp only [embLin_apply, mul_apply_eq_comp, map_add, coords_incl, map_sub]
   abel
 
 theorem embLin_incl (S : Module.End K ((Fin 3 → K) × (Fin 3 → K)))
@@ -143,7 +143,7 @@ variable (K) in
     ext z <;> simp
   map_mul' g h := by
     refine LinearMap.ext fun z => ?_
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     simp only [LinearMap.prodMap_apply, Matrix.mulVecLin_apply, Matrix.SpecialLinearGroup.coe_mul,
       _root_.mul_inv_rev, Matrix.transpose_mul, Matrix.mulVec_mulVec]
 

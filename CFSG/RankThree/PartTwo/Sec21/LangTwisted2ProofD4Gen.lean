@@ -4,9 +4,6 @@ public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4Theta
 
 public noncomputable section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-
 namespace CFSG.RankThree.PartTwo.Sec8.LangTwisted2Proof
 
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
@@ -95,8 +92,8 @@ theorem secKappa_two {μ : Lˣ} (hμ3 : μ ^ 3 = 1) : secKappa μ 2 = 1 := by
 theorem inv_apply_of_apply {n : ModGL TwistTag.D4.tag L} {v w : RootModule TwistTag.D4.tag L}
     (h : (n : Module.End L (RootModule TwistTag.D4.tag L)) v = w) :
     ((n⁻¹ : ModGL TwistTag.D4.tag L) : Module.End L (RootModule TwistTag.D4.tag L)) w = v := by
-  rw [← h, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← h, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem nE_secThL1 [CharP L 2] (μ : L) (X : Matrix (Fin 3) (Fin 3) L) :
     nE 2 (secThL μ 1 X) = secThL μ 0 X := by
@@ -110,7 +107,7 @@ theorem nE_secThL2 [CharP L 2] (μ : L) (X : Matrix (Fin 3) (Fin 3) L) :
     (nE (L := L) 0 * nE 1 * nE 3 * nE 2) 1 1
     (fun a b => by
       rw [Matrix.one_mul, Matrix.mul_one, secThL_single]
-      simp only [Module.End.mul_apply]
+      simp only [mul_apply_eq_comp]
       exact nE_secTh2 μ a b) X
   rwa [Matrix.one_mul, Matrix.mul_one] at h
 
@@ -133,7 +130,7 @@ theorem secOrbitX_one_secThL [CharP L 2] (μ : Lˣ) (hμ : (μ : L) ^ 2 + μ + 1
     (secOrbitX μ 1 t : Module.End L (RootModule TwistTag.D4.tag L)) (secThL (μ : L) 0 X) =
       secThL (μ : L) 0 (Matrix.transvection 1 2 t * X * Matrix.transvection 1 2 (-t)) := by
   rw [secOrbitX_eq_conj (CharP.cast_eq_zero L 2), canonicalRep_secW_one, Units.val_mul,
-    Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, coe_xkU, secKappa_one,
+    Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, coe_xkU, secKappa_one,
     inv_apply_of_apply (nE_secThL1 (μ : L) X),
     secThL_conj_of_single _ _ _ _ (fun a b => xk_secTh1 _ hμ t a b) X]
   exact nE_secThL1 (μ : L) _
@@ -147,7 +144,7 @@ theorem secOrbitX_two_secThL [CharP L 2] (μ : Lˣ) (hμ : (μ : L) ^ 2 + μ + 1
     (v := secThL (μ : L) 2 X) (w := secThL (μ : L) 0 X)
     (by rw [coe_canonicalRep_secW_two]; exact nE_secThL2 (μ : L) X)
   rw [secOrbitX_eq_conj (CharP.cast_eq_zero L 2), Units.val_mul, Units.val_mul,
-    Module.End.mul_apply, Module.End.mul_apply, coe_xkU, secKappa_two hμ3, hinv,
+    mul_apply_eq_comp, mul_apply_eq_comp, coe_xkU, secKappa_two hμ3, hinv,
     secThL_conj_of_single _ _ _ _ (fun a b => xk_secTh2 _ hμ t a b) X,
     coe_canonicalRep_secW_two]
   exact nE_secThL2 (μ : L) _
@@ -165,7 +162,7 @@ theorem secOrbitY_one_secThL [CharP L 2] (μ : Lˣ) (hμ : (μ : L) ^ 2 + μ + 1
     (secOrbitY μ 1 t : Module.End L (RootModule TwistTag.D4.tag L)) (secThL (μ : L) 0 X) =
       secThL (μ : L) 0 (Matrix.transvection 2 1 t * X * Matrix.transvection 2 1 (-t)) := by
   rw [secOrbitY_eq_conj (CharP.cast_eq_zero L 2), canonicalRep_secW_one, Units.val_mul,
-    Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, coe_ykU, secKappa_one,
+    Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, coe_ykU, secKappa_one,
     inv_apply_of_apply (nE_secThL1 (μ : L) X),
     secThL_conj_of_single _ _ _ _ (fun a b => yk_secTh1 _ hμ t a b) X]
   exact nE_secThL1 (μ : L) _
@@ -179,7 +176,7 @@ theorem secOrbitY_two_secThL [CharP L 2] (μ : Lˣ) (hμ : (μ : L) ^ 2 + μ + 1
     (v := secThL (μ : L) 2 X) (w := secThL (μ : L) 0 X)
     (by rw [coe_canonicalRep_secW_two]; exact nE_secThL2 (μ : L) X)
   rw [secOrbitY_eq_conj (CharP.cast_eq_zero L 2), Units.val_mul, Units.val_mul,
-    Module.End.mul_apply, Module.End.mul_apply, coe_ykU, secKappa_two hμ3, hinv,
+    mul_apply_eq_comp, mul_apply_eq_comp, coe_ykU, secKappa_two hμ3, hinv,
     secThL_conj_of_single _ _ _ _ (fun a b => yk_secTh2 _ hμ t a b) X,
     coe_canonicalRep_secW_two]
   exact nE_secThL2 (μ : L) _
@@ -211,8 +208,9 @@ theorem rootDiag_secTh0 (μ : L) {a : Fin TwistTag.D4.tag.rank → Lˣ} (ha1 : a
     rootDiag a (secTh0 μ i j) = secThL μ 0 (secTorD a * Matrix.single i j 1 * secTorDinv a) := by
   have h0 : (a 0 : L) ≠ 0 := Units.ne_zero _
   have h2' : (a 2 : L) ≠ 0 := Units.ne_zero _
-  fin_cases i <;> fin_cases j <;>
-  · simp (disch := d4root) only [secTh0, map_add, map_smul, Matrix.cons_val_zero,
+  fin_cases i <;> fin_cases j
+  all_goals
+    simp (disch := d4root) only [secTh0, map_add, map_smul, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, rootDiag_hVec, rootDiag_rootVec,
       rootChar_dv ha1 ha3]
@@ -220,7 +218,7 @@ theorem rootDiag_secTh0 (μ : L) {a : Fin TwistTag.D4.tag.rank → Lˣ} (ha1 : a
       Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.single_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
     simp
-    all_goals (match_scalars <;> field_simp)
+  all_goals (match_scalars <;> field_simp)
 
 theorem rootDiagUnit_secThL (μ : L) {a : Fin TwistTag.D4.tag.rank → Lˣ} (ha1 : a 1 = a 0)
     (ha3 : a 3 = a 0) (X : Matrix (Fin 3) (Fin 3) L) :

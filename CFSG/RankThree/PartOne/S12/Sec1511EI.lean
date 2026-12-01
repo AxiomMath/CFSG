@@ -142,7 +142,7 @@ theorem iSup_autMoved_eq {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {E : Subgroup 
       have h1 : coordLin f (a * b) v - v =
           coordLin f a (coordLin f b v - v) + (coordLin f a v - v) := by
         have : coordLin f (a * b) v = coordLin f a (coordLin f b v) := by
-          have := LinearEquiv.mul_apply (coordHom f a) (coordHom f b) v
+          have := mul_apply_eq_comp (coordHom f a) (coordHom f b) v
           rw [← map_mul] at this
           exact this
         rw [this, map_sub]
@@ -152,7 +152,7 @@ theorem iSup_autMoved_eq {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {E : Subgroup 
     · intro a ha iha v
       have h1 : coordLin f a⁻¹ v - v = -(coordLin f a⁻¹ (coordLin f a v - v)) := by
         have : coordLin f a⁻¹ (coordLin f a v) = v := by
-          have := LinearEquiv.mul_apply (coordHom f a⁻¹) (coordHom f a) v
+          have := mul_apply_eq_comp (coordHom f a⁻¹) (coordHom f a) v
           rw [← map_mul, inv_mul_cancel, map_one] at this
           exact this.symm
         rw [map_sub, this]

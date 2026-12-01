@@ -77,7 +77,7 @@ private theorem dro_sRefl_some {n : ℕ} (k j : Fin n) (m : Option (Fin n) → �
 private theorem dro_roots_single {n : ℕ} (i : Fin n) :
     Pi.single i (1 : ℤ) ∈ roots (isFiniteType_cartanD n) ∅ := by
   refine Or.inl ⟨1, i, ?_⟩
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
 
 private theorem dro_roots_reflection {n : ℕ} (j : Fin n) {γ : Fin n → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartanD n) ∅) :

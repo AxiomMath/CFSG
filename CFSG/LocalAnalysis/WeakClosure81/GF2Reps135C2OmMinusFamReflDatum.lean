@@ -118,7 +118,7 @@ private theorem w135c2_omfMRefl_commute {n : ℕ} {π : Equiv.Perm (Fin (n - 1))
     have hx : (Pi.single j x : Vm n K) = x • Pi.single j 1 := by
       rw [← Pi.single_smul']; simp
     rw [hx]
-    simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_smul, key j]
+    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, map_smul, key j]
   exact congrArg (fun f : Vm n K →ₗ[K] Vm n K => f v) hlin
 
 private theorem w135c2_omfMRefl_twShortRoot {n : ℕ} (hn : 4 ≤ n)

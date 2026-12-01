@@ -13,7 +13,7 @@ abbrev cent₂ (a y : G) : Subgroup G :=
   Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({y} : Set G)
 
 theorem mem_cent₂ {a y g : G} : g ∈ cent₂ a y ↔ g * a * g⁻¹ = a ∧ g * y * g⁻¹ = y := by
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have h : ∀ x : G, g * x = x * g ↔ g * x * g⁻¹ = x := fun x => by
     constructor
     · intro h

@@ -30,7 +30,7 @@ theorem apply_mem_fixSub_Us (ρ : Representation k (StatedSp 3 K) V) (i : Fin 3)
   rw [inv_inv] at hx'
   calc
     ρ x (ρ m v) = ρ m (ρ (m⁻¹ * x * m) v) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     _ = ρ m v := by rw [hv _ hx']

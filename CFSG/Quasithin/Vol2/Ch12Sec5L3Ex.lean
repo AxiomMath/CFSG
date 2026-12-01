@@ -85,7 +85,9 @@ theorem not_config63_he
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.He.card_He]
     norm_num
   have hN := card_N_of_config63 hS hc (by norm_num) hX
-  rcases QuasithinUnique.Ch1.SporLat.He.he_overgroups ⟨e⟩ hS (hc.1.trans hc.2.1) with
+  rcases QuasithinUnique.Ch1.SporLat.He.he_overgroups
+    (inferInstance : QuasithinUnique.Ch1.SporLat.He.HeOverFacts) ⟨e⟩ hS
+    (hc.1.trans hc.2.1) with
     ht | ⟨m, hm, hord, -, -⟩
   · rw [ht, Subgroup.card_top, hX] at hN
     norm_num at hN

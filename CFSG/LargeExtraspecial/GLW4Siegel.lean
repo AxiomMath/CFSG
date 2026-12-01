@@ -166,7 +166,7 @@ theorem exists_mem_apply_eq_pair (h : Pair S X A B) {a b a' b' : S.Qt} (ha : a �
     · rw [hxw, polar_add_right, hpB hb''B hb''B, hpB hb''B hb', add_zero, zero_smul, add_zero, hu,
         one_smul, ← add_assoc, ZModModule.add_self, zero_add]
   refine ⟨x₂ * x₁, X.mul_mem hx₂ hx₁, ?_, ?_⟩
-  · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hx₁a, hx₂a]
-  · rw [Subgroup.coe_mul, LinearEquiv.mul_apply, ← hb'', hx₂b]
+  · rw [Subgroup.coe_mul, mul_apply_eq_comp, hx₁a, hx₂a]
+  · rw [Subgroup.coe_mul, mul_apply_eq_comp, ← hb'', hx₂b]
 
 end CFSG.LargeExtraspecial.GLW4

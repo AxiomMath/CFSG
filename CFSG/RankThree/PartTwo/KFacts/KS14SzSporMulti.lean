@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzSporTools
 import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Thompson
 
 public section
 
@@ -22,13 +23,13 @@ theorem suz_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.suzPresentat
     FreeGroup.lift_apply_of] at hR
   obtain ⟨ha2, hb2, -, hd2, -, -, -, hab5, hbc3, -, hde3, hbf3, -, hgb3, -, -, -, -, -, -, -, -,
     -, -, -, -, -, -, -, hfg, -, -, hbcd, -⟩ := hR
-  set a := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set b := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set c := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
-  set d := presGen e ⟨3, by simp [GroupPresentation.generatorCount]⟩
-  set ee := presGen e ⟨4, by simp [GroupPresentation.generatorCount]⟩
-  set f := presGen e ⟨5, by simp [GroupPresentation.generatorCount]⟩
-  set g := presGen e ⟨6, by simp [GroupPresentation.generatorCount]⟩
+  set a := presGen e ⟨0, by simp⟩
+  set b := presGen e ⟨1, by simp⟩
+  set c := presGen e ⟨2, by simp⟩
+  set d := presGen e ⟨3, by simp⟩
+  set ee := presGen e ⟨4, by simp⟩
+  set f := presGen e ⟨5, by simp⟩
+  set g := presGen e ⟨6, by simp⟩
   have hc : c = b := eq_of_mul_pow_three_eq_one h3 hb2 hbc3
   have he : ee = d := eq_of_mul_pow_three_eq_one h3 hd2 hde3
   have hf : f = b := eq_of_mul_pow_three_eq_one h3 hb2 hbf3
@@ -74,13 +75,13 @@ theorem on_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.onanPresentat
     map_mul, map_inv, FreeGroup.lift_apply_of] at hR
   obtain ⟨ha2, hb2, -, hd2, he2, -, hab3, hbc3, -, hde3, hef3, -, -, -, -, -, -, -, -, -, -, -,
     hg2, hcd4, hc24, -, hbcdg, -, -⟩ := hR
-  set a := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set b := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set c := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
-  set d := presGen e ⟨3, by simp [GroupPresentation.generatorCount]⟩
-  set ee := presGen e ⟨4, by simp [GroupPresentation.generatorCount]⟩
-  set f := presGen e ⟨5, by simp [GroupPresentation.generatorCount]⟩
-  set g := presGen e ⟨6, by simp [GroupPresentation.generatorCount]⟩
+  set a := presGen e ⟨0, by simp⟩
+  set b := presGen e ⟨1, by simp⟩
+  set c := presGen e ⟨2, by simp⟩
+  set d := presGen e ⟨3, by simp⟩
+  set ee := presGen e ⟨4, by simp⟩
+  set f := presGen e ⟨5, by simp⟩
+  set g := presGen e ⟨6, by simp⟩
   have hb : b = a := eq_of_mul_pow_three_eq_one h3 ha2 hab3
   have hc : c = a := (eq_of_mul_pow_three_eq_one h3 hb2 hbc3).trans hb
   have he : ee = d := eq_of_mul_pow_three_eq_one h3 hd2 hde3
@@ -127,14 +128,14 @@ theorem co1_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.co1Presentat
     FreeGroup.lift_apply_of] at hR
   obtain ⟨ha2, -, hc2, hd2, -, -, hg2, -, hab3, -, hah3, hbc5, -, -, hcd3, hce3, -, hdf3, -, -,
     -, hac2, -, -, hag2, -⟩ := hR
-  set a := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set b := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set c := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
-  set d := presGen e ⟨3, by simp [GroupPresentation.generatorCount]⟩
-  set ee := presGen e ⟨4, by simp [GroupPresentation.generatorCount]⟩
-  set f := presGen e ⟨5, by simp [GroupPresentation.generatorCount]⟩
-  set g := presGen e ⟨6, by simp [GroupPresentation.generatorCount]⟩
-  set h := presGen e ⟨7, by simp [GroupPresentation.generatorCount]⟩
+  set a := presGen e ⟨0, by simp⟩
+  set b := presGen e ⟨1, by simp⟩
+  set c := presGen e ⟨2, by simp⟩
+  set d := presGen e ⟨3, by simp⟩
+  set ee := presGen e ⟨4, by simp⟩
+  set f := presGen e ⟨5, by simp⟩
+  set g := presGen e ⟨6, by simp⟩
+  set h := presGen e ⟨7, by simp⟩
   have hb : b = a := eq_of_mul_pow_three_eq_one h3 ha2 hab3
   have hh : h = a := eq_of_mul_pow_three_eq_one h3 ha2 hah3
   have hd : d = c := eq_of_mul_pow_three_eq_one h3 hc2 hcd3
@@ -167,13 +168,13 @@ theorem co3_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.co3Presentat
     Relator.toFreeGroup_gen, map_pow, map_mul, FreeGroup.lift_apply_of] at hR
   obtain ⟨ha2, -, hc2, hd2, -, hf2, hg2, -, -, -, -, -, hdg2, -, hab3, hcd3, hde3, hfag, -,
     hcfg, -, -, hbcfcf, -⟩ := hR
-  set a := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set b := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set c := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
-  set d := presGen e ⟨3, by simp [GroupPresentation.generatorCount]⟩
-  set ee := presGen e ⟨4, by simp [GroupPresentation.generatorCount]⟩
-  set f := presGen e ⟨5, by simp [GroupPresentation.generatorCount]⟩
-  set g := presGen e ⟨6, by simp [GroupPresentation.generatorCount]⟩
+  set a := presGen e ⟨0, by simp⟩
+  set b := presGen e ⟨1, by simp⟩
+  set c := presGen e ⟨2, by simp⟩
+  set d := presGen e ⟨3, by simp⟩
+  set ee := presGen e ⟨4, by simp⟩
+  set f := presGen e ⟨5, by simp⟩
+  set g := presGen e ⟨6, by simp⟩
   have hb : b = a := eq_of_mul_pow_three_eq_one h3 ha2 hab3
   have hd : d = c := eq_of_mul_pow_three_eq_one h3 hc2 hcd3
   have he : ee = c := (eq_of_mul_pow_three_eq_one h3 hd2 hde3).trans hd
@@ -233,11 +234,11 @@ theorem hn_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.hnPresentatio
     Relator.toFreeGroup_inv, Relator.toFreeGroup_gen, Relator.toFreeGroup_comm, map_pow, map_mul,
     map_inv, map_commutatorElement, FreeGroup.lift_apply_of] at hR
   obtain ⟨-, -, -, -, -, -, hca, -, -, hbabc, hd2, -, -, hdconj, ht5, -, -, -, hdt⟩ := hR
-  set a := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set b := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set c := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
-  set d := presGen e ⟨3, by simp [GroupPresentation.generatorCount]⟩
-  set t := presGen e ⟨4, by simp [GroupPresentation.generatorCount]⟩
+  set a := presGen e ⟨0, by simp⟩
+  set b := presGen e ⟨1, by simp⟩
+  set c := presGen e ⟨2, by simp⟩
+  set d := presGen e ⟨3, by simp⟩
+  set t := presGen e ⟨4, by simp⟩
   have ht : t = d := eq_of_mul_pow_three_eq_one h3 hd2 hdt
   rw [ht] at ht5
   have hd : d = 1 := eq_one_of_pow_eq_one_of_coprime ht5 hd2 (by norm_num)
@@ -346,12 +347,12 @@ theorem ly_commute (h3 : ¬ 3 ∣ Nat.card G) (e : G ≃* Sporadic.Lyons.present
   obtain ⟨ha8, hb5, hab4, -, hab3, hc5, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h20, -, -, h23,
     -, -, -, -, -, h29, -, -, -, -, h34, -, h36, h37, -, -, -, -, -, -, -, -, -, h47, h48, -, -,
     -, -⟩ := hR
-  set a := presGen e ⟨0, by simp [GroupPresentation.generatorCount]⟩
-  set b := presGen e ⟨1, by simp [GroupPresentation.generatorCount]⟩
-  set c := presGen e ⟨2, by simp [GroupPresentation.generatorCount]⟩
-  set d := presGen e ⟨3, by simp [GroupPresentation.generatorCount]⟩
-  set ee := presGen e ⟨4, by simp [GroupPresentation.generatorCount]⟩
-  set z := presGen e ⟨5, by simp [GroupPresentation.generatorCount]⟩
+  set a := presGen e ⟨0, by simp⟩
+  set b := presGen e ⟨1, by simp⟩
+  set c := presGen e ⟨2, by simp⟩
+  set d := presGen e ⟨3, by simp⟩
+  set ee := presGen e ⟨4, by simp⟩
+  set z := presGen e ⟨5, by simp⟩
   have hcab : a * b = b * a := by
     have h := eq_one_of_pow_three_eq_one h3 hab3
     calc a * b = b * a * (a⁻¹ * b⁻¹ * a * b) := by group

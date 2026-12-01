@@ -17,11 +17,11 @@ private theorem a2_mul_self : a2 * a2 = 1 := by decide
 private theorem b2_mul_self : b2 * b2 = 1 := by decide
 
 private theorem a2_mem_centralizer : a2 ∈ centralizer ({ρ₄'} : Set (Perm (Fin 8))) := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem b2_mem_centralizer : b2 ∈ centralizer ({ρ₄'} : Set (Perm (Fin 8))) := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem a2_mul_b2_orderOf : orderOf (a2 * b2) = 3 := by

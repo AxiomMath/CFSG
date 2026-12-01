@@ -54,7 +54,9 @@ theorem twin_inf_eq (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω) (h
   obtain ⟨n, hn⟩ := h2KJ.exists_card_eq
   have hn1 : n ≤ 1 := by
     have := (hΩ.omega4 K hK J hJ hKJ).1
-    rwa [hn, padicValNat.prime_pow] at this
+    have hpad : padicValNat 2 (2 ^ n) = n := by
+      rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+    rwa [hn, hpad] at this
   have hcard2 : Nat.card ↥(K ⊓ J) ≤ 2 := by
     rw [hn]
     calc 2 ^ n ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hn1

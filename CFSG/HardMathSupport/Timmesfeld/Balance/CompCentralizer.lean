@@ -25,7 +25,9 @@ theorem commute_of_mem_gLAPPrimeCoreOf_of_isComponent (hp : p.Prime) {C K : Subg
     refine ⟨le_top, hsn.subgroupOf, ?_, hperf.commutator_eq_top, hsimple⟩
     by_contra hns
     rw [not_nontrivial_iff_subsingleton] at hns
-    exact hab (Subsingleton.elim _ _)
+    have hss : Subsingleton (↥(K.subgroupOf C) ⧸ Subgroup.center ↥(K.subgroupOf C)) :=
+      Quotient.instSubsingletonQuotient _
+    exact hab (hss.elim _ _)
   have hN : (GLAPPrimeCore p ↥C).Normal := inferInstance
   have hcard : Nat.card (K.subgroupOf C) = Nat.card K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKC).toEquiv

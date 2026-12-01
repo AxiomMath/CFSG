@@ -51,8 +51,8 @@ theorem exists_conj_eq_z0
   obtain ⟨T₀, hP₀T₀⟩ := IsPGroup.exists_le_sylow hP₀
   have hfac : (Nat.card S).factorization 3 = 2 := by
     rw [card_S, Nat.factorization_def _ Nat.prime_three,
-      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hTzcard : Nat.card (Tz : Subgroup S) = 9 := by
     rw [Sylow.card_eq_multiplicity, hfac]
     norm_num

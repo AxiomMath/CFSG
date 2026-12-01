@@ -142,8 +142,8 @@ variable {Z C : Type} [Group Z] [Group C]
 
 theorem mem_centralizer_map {e : Z ≃* C} {z x : Z} :
     e x ∈ Subgroup.centralizer ({e z} : Set C) ↔ x ∈ Subgroup.centralizer ({z} : Set Z) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul, e.injective.eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_map_iff e.injective]
 
 end Transport
 

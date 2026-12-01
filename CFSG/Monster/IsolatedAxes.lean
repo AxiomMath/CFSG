@@ -131,7 +131,7 @@ theorem exists_leftInverse_of_isUnit {T : Module.End ℚ (Fin n → ℚ)} (hT : 
     ∃ S : (Fin n → ℚ) →ₗ[ℚ] (Fin n → ℚ), ∀ w, S (T w) = w := by
   obtain ⟨u, rfl⟩ := hT
   refine ⟨((u⁻¹ : (Module.End ℚ (Fin n → ℚ))ˣ) : Module.End ℚ (Fin n → ℚ)), fun w => ?_⟩
-  rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
 theorem exists_pos_le (d : Fin n → ℚ) (hd : ∀ j, 0 < d j) : ∃ m > 0, ∀ j, m ≤ d j := by
   refine ⟨(1 + ∑ k, (d k)⁻¹)⁻¹, ?_, fun j => ?_⟩

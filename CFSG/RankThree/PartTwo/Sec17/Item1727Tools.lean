@@ -21,17 +21,26 @@ theorem inf_centralizer_mul_of_mem {V : Subgroup G} {x y : G}
     (hy : y ∈ Subgroup.centralizer (V : Set G)) :
     V ⊓ Subgroup.centralizer ({x * y} : Set G) = V ⊓ Subgroup.centralizer ({x} : Set G) := by
   ext v
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · rintro ⟨hv, h⟩
     refine ⟨hv, ?_⟩
     have hyv : v * y = y * v := (Subgroup.mem_centralizer_iff.mp hy v hv)
-    have h' : v * x * y = x * v * y := by rw [mul_assoc, h, mul_assoc x, ← hyv, ← mul_assoc]
+    have h' : v * x * y = x * v * y := by
+      calc v * x * y = v * (x * y) := by rw [mul_assoc]
+        _ = (x * y) * v := h
+        _ = x * (y * v) := by rw [mul_assoc]
+        _ = x * (v * y) := by rw [hyv]
+        _ = x * v * y := by rw [mul_assoc]
     exact mul_right_cancel h'
   · rintro ⟨hv, h⟩
     refine ⟨hv, ?_⟩
     have hyv : v * y = y * v := (Subgroup.mem_centralizer_iff.mp hy v hv)
-    rw [← mul_assoc, h, mul_assoc, hyv, ← mul_assoc]
+    calc v * (x * y) = v * x * y := by rw [mul_assoc]
+      _ = x * v * y := by rw [h]
+      _ = x * (v * y) := by rw [mul_assoc]
+      _ = x * (y * v) := by rw [hyv]
+      _ = x * y * v := by rw [mul_assoc]
 
 theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup G} {g y : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) (hy : y ∈ Subgroup.centralizer (V : Set G)) :

@@ -124,8 +124,9 @@ theorem pslPerm_pslCoord_conjAut (κ : K ≃+* F4) (A : GL (Fin 3) K) (σ : K �
   have hconj : semΓ A' σ' * slHom (Matrix.SpecialLinearGroup.map κ.toRingHom g) *
       (semΓ A' σ')⁻¹ = slHom M' := by
     apply semΓ_conj_slHom
-    rw [hM', Matrix.SpecialLinearGroup.map_apply_coe, coe_slConjugation, map_mul, map_mul, e1, e2,
-      e3]
+    rw [hM', Matrix.SpecialLinearGroup.map_apply_coe, coe_slConjugation, Matrix.map_mul,
+      Matrix.map_mul, ← RingHom.mapMatrix_apply, ← RingHom.mapMatrix_apply,
+      ← RingHom.mapMatrix_apply, e1, e2, e3]
   rw [fieldAut_proj, conjAut_proj, pslCoord_proj, pslCoord_proj, ← planePerm_slHom,
     ← planePerm_slHom, ← map_inv, ← map_mul, ← map_mul, hconj]
 

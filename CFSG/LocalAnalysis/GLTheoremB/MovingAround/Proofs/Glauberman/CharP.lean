@@ -33,11 +33,11 @@ theorem prod_iterate_eq_one_aux {Y : Type*} [CommGroup Y] (p : ℕ) [hp : Fact p
   have hB : ∀ y : Y, B (Additive.ofMul y) = Additive.ofMul (β y) := fun _ => rfl
   have hBA : B * A = 1 := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, ← ofMul_toMul x, hA, hB, hβα]
+    rw [mul_apply_eq_comp, ← ofMul_toMul x, hA, hB, hβα]
     rfl
   have hAB : A * B = 1 := by
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, ← ofMul_toMul x, hB, hA, hαβ]
+    rw [mul_apply_eq_comp, ← ofMul_toMul x, hB, hA, hαβ]
     rfl
   have hD : ∀ (n : ℕ) (y : Y), ((1 - A) ^ n) (Additive.ofMul y) =
       Additive.ofMul ((fun z => z * (α z)⁻¹)^[n] y) := by
@@ -46,8 +46,8 @@ theorem prod_iterate_eq_one_aux {Y : Type*} [CommGroup Y] (p : ℕ) [hp : Fact p
     | zero => intro y; simp
     | succ n ih =>
       intro y
-      rw [pow_succ', Module.End.mul_apply, ih, Function.iterate_succ_apply', LinearMap.sub_apply,
-        Module.End.one_apply, hA, ofMul_mul, ofMul_inv, sub_eq_add_neg]
+      rw [pow_succ', mul_apply_eq_comp, ih, Function.iterate_succ_apply', LinearMap.sub_apply,
+        one_apply_eq_self, hA, ofMul_mul, ofMul_inv, sub_eq_add_neg]
   have hDp : (1 - A) ^ (p - 1) = 0 := by
     refine LinearMap.ext fun x => ?_
     rw [← ofMul_toMul x, hD, hnil]
@@ -72,7 +72,7 @@ theorem prod_iterate_eq_one_aux {Y : Type*} [CommGroup Y] (p : ℕ) [hp : Fact p
     | zero => intro y; simp
     | succ k ih =>
       intro y
-      rw [pow_succ', Module.End.mul_apply, ih, hB, Function.iterate_succ_apply']
+      rw [pow_succ', mul_apply_eq_comp, ih, hB, Function.iterate_succ_apply']
   have h0 := congrArg (fun F : Module.End (ZMod p) (Additive Y) => F (Additive.ofMul h)) hsum
   rw [LinearMap.sum_apply] at h0
   simp only [hiter, LinearMap.zero_apply] at h0

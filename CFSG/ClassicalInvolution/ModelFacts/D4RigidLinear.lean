@@ -221,7 +221,7 @@ theorem pow_apply_of_eq (M : (Idx → F) ≃ₗ[F] (Idx → F)) {v : Idx → F} 
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
+    rw [pow_succ, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 theorem eq_one_of_pow {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {a : F} (h2 : a ^ 2 = 1)
     (hp : a ^ p = 1) : a = 1 := by

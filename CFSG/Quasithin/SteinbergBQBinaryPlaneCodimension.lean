@@ -276,7 +276,7 @@ theorem card_mul_card_fixed_le_card (hdim : ∀ i, finrank (ZMod 2) (I i) = 2)
       res (g * g') q = res g q * res g' q := by
     intro g _ g' hg' q
     refine LinearMap.ext fun x => ?_
-    rw [Module.End.mul_apply, hres, hres, hres, act_mul]
+    rw [mul_apply_eq_comp, hres, hres, hres, act_mul]
     conv_lhs => rw [hfix g' hg' (Quotient.out q) x]
   have hC' : Nat.card ψ.ker ≤ ∏ q : Quotient r, Nat.card (S q) := by
     let Θ : ψ.ker → (q : Quotient r) → S q := fun g q => ⟨res g q, g, g.2, rfl⟩
@@ -324,7 +324,7 @@ theorem card_mul_card_fixed_le_card (hdim : ∀ i, finrank (ZMod 2) (I i) = 2)
     · rintro _ ⟨g, hg, rfl⟩
       rw [← hres_mul g hg g hg, hsq]
       refine LinearMap.ext fun x => ?_
-      rw [hres, Module.End.one_apply]
+      rw [hres, one_apply_eq_self]
       exact Pi.single_eq_same (Quotient.out q) x
     · rintro _ ⟨g, hg, rfl⟩ _ ⟨g', hg', rfl⟩
       rw [← hres_mul g hg g' hg', ← hres_mul g' hg' g hg, hcomm]

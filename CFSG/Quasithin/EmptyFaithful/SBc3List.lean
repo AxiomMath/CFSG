@@ -59,7 +59,7 @@ theorem false_of_card_dvd_six {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasi
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : IsCyclic (X ⧸ P) := isCyclic_of_prime_card hQc
     let _ := IsCyclic.commGroup (α := X ⧸ P)
-    have hk := Abelianization.commutator_subset_ker (QuotientGroup.mk' P)
+    have hk := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' P)
     rw [hperf] at hk
     have hPtop : P = ⊤ := by
       rw [eq_top_iff]
@@ -209,7 +209,7 @@ theorem qlist_of_perm_five {K X : Subgroup Ω} (hKX : K ≤ X) (hsn : (K.subgrou
   have hKpA : Kp ≤ alternatingGroup (Fin 5) := by
     intro p hp
     set f : ↥Kp →* ℤˣ := Equiv.Perm.sign.comp Kp.subtype
-    have h1 := Abelianization.commutator_subset_ker f
+    have h1 := Group.Abelianization.commutator_le_ker f
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact Equiv.Perm.mem_alternatingGroup.2 (h1 (Subgroup.mem_top ⟨p, hp⟩))
   have hsimple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)

@@ -57,7 +57,8 @@ private theorem eq_of_pow_three_eq_one_of_card_three {X : Type*} [Fintype X] (f 
     (hcard : Fintype.card X = 3) (hf : f ^ 3 = 1) (x : X) (hx : f x = x) : ∀ y, f y = y := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) (by simpa using hf)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1)
+    (by show f ^ 3 = 1; exact hf)
   have hcard_eq : Fintype.card {z : X // f z = z} = Fintype.card ↑(Function.fixedPoints f) :=
     Fintype.card_congr (Equiv.refl _)
   have hmod' : Nat.ModEq 3 (Fintype.card X) (Fintype.card {z : X // f z = z}) := by

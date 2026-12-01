@@ -67,7 +67,7 @@ theorem cover_cent_pow (hπ : TwoCover π) (hn8 : 8 ≤ n) (hn11 : n ≤ 11) {a 
       show π a * π b = π b * π a
       rw [← map_mul, ← map_mul, hab]
     have h' := congrArg (fun k : alternatingGroup (Fin n) => (k : Perm (Fin n))) h.eq
-    simpa [w, y] using h'.symm
+    simpa [w, y, Commute, SemiconjBy] using h'.symm
   exact perm_no_prime_cent hn8 hn11 hw hy hr h5
     (by rw [show orderOf y = orderOf ((π b) ^ (r ^ i)) from Subgroup.orderOf_coe _, hyord])
 

@@ -202,7 +202,7 @@ theorem sA_mem_SK (h2 : (2 : F) ≠ 0) : sA hxy ∈ SK F neg_one_ne_zero' := by
 theorem JK_le_cent : JK F neg_one_ne_zero' ≤
     centralizer ({proj 4 F kSL} : Set (projectiveSL 4 F)) := by
   rintro _ ⟨s, hs, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]

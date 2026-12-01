@@ -103,7 +103,7 @@ theorem outer_dihedral {s : G} (hs : s = D.a * D.w ∨ s = D.a * D.w * D.v) :
   have hs_mem_X : s ∈ D.X := by
     refine mem_centralizer_singleton_iff.mpr ?_
     rw [← hs_sq]
-    group
+    exact Commute.self_pow s 2
   have ht_mem_X : D.t ∈ D.X := mem_centralizer_singleton_iff.mpr D.t_commute_u.eq
   have ha_inv : D.t * D.t = 1 := D.t_mul_t
   have hb_inv : (D.t * s) * (D.t * s) = 1 := by

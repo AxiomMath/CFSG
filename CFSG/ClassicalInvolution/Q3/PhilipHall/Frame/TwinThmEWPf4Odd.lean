@@ -6,8 +6,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf3OddStand
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -20,7 +18,7 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section Pf4Odd
 
-variable [PrintedQuotOdd] [PrintedQuotCent]
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G}
   {S : Sylow 2 G} {R W H : Subgroup G}
@@ -94,11 +92,12 @@ theorem MinCexQ8.oddCoreOf_le (c : MinCexQ8 Ω K S R W H) (hA : EtaAbelian Ω) (
     (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (odd_natCard_oddCoreOf Y)
     (fun e he he1 => inf_le_right.trans (hC e he he1))
 
+include hOdd in
 theorem MinCexQ8.eq_bot_of_odd (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.Normal]
     (hN : Odd (Nat.card N)) (hNH : N ≤ H) : N = ⊥ := by
   by_contra hne
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.odd_quot_stand hN hNH
+  obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.odd_quot_stand hOdd hN hNH
   have hΩ' : HypOmegaGen (quotFamily Ω N) := TwinEdge.hypOmegaGen_quotFamily_odd hΩ hN
   have h1 := c.minimal (G ⧸ N) (AscE186.natCard_quotient_lt hne) (quotFamily Ω N)
     (K.map (QuotientGroup.mk' N)) Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst
@@ -118,9 +117,10 @@ theorem MinCexQ8.oddCore_le_H (c : MinCexQ8 Ω K S R W H) :
     (CFSG.ComponentClassification.OddCore.odd_card G)
     (fun e he he1 => inf_le_right.trans (hC e he he1))
 
+include hOdd in
 theorem MinCexQ8.oddCore_eq_bot (c : MinCexQ8 Ω K S R W H) :
     classicalInvolutionOddCore G = ⊥ :=
-  c.eq_bot_of_odd (CFSG.ComponentClassification.OddCore.odd_card G) c.oddCore_le_H
+  c.eq_bot_of_odd hOdd (CFSG.ComponentClassification.OddCore.odd_card G) c.oddCore_le_H
 
 end Pf4Odd
 

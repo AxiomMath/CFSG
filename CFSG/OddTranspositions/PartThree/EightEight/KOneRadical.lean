@@ -146,7 +146,7 @@ variable {G : Type} [Group G] [Finite G] {D : Set G}
 theorem exists_not_commute_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x) :
@@ -189,7 +189,7 @@ theorem exists_not_commute_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem solvableRadical_closure_conjOrbit_eq_center (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     CFSG.solvableRadical (Subgroup.closure (conjOrbit (localGroup D ((x * y * w) ^ n)) x)) =
@@ -249,7 +249,7 @@ theorem solvableRadical_closure_conjOrbit_eq_center (h86 : Lemma8_6) (h87 : Theo
 theorem injOn_mk_center_closure_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) :
     Set.InjOn (QuotientGroup.mk' (Subgroup.center

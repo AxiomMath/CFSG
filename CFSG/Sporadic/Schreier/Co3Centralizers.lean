@@ -18,9 +18,8 @@ open scoped Pointwise
 theorem co3_centralizer_mk_eq {G : Type*} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
     Subgroup.centralizer {(⟨x, hx⟩ : H)} = (Subgroup.centralizer {x}).subgroupOf H := by
   ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-    Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
-  rfl
+  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Commute,
+    SemiconjBy, Subgroup.coe_mul, Subtype.ext_iff]
 
 theorem co3MArrs_size : co3MArrs.size = 14 := co3Field276_size' 6 rfl
 

@@ -332,8 +332,8 @@ theorem exists_list_reflect_fiveQ_of_mulVec_eq {k : ℕ} (hk : 4 ≤ k) (ε : Bo
             apply CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero
             rw [fiveQ_polar, hgddpc, mul_zero]
           exact eq_of_mem_span_pair_of_map_eq (p := p)
-            (by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfix', hBc, hAc])
-            (by rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg'd, href_gd, href_dp])
+            (by rw [mul_apply_eq_comp, mul_apply_eq_comp, hfix', hBc, hAc])
+            (by rw [mul_apply_eq_comp, mul_apply_eq_comp, hg'd, href_gd, href_dp])
             hp
     ·
       have hQu : fiveQ k ε u ≠ 0 := hu
@@ -353,7 +353,7 @@ theorem exists_list_reflect_fiveQ_of_mulVec_eq {k : ℕ} (hk : 4 ≤ k) (ε : Bo
         rw [List.map_cons, List.prod_cons, List.map_nil, List.prod_nil, mul_one]
         rw [Submodule.mem_span_pair] at hp
         obtain ⟨a, b, rfl⟩ := hp
-        rw [LinearEquiv.mul_apply, map_add, map_smul, map_smul, hfix', hg'd]
+        rw [mul_apply_eq_comp, map_add, map_smul, map_smul, hfix', hg'd]
         rw [map_add, map_smul, map_smul,
           CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero (Q := fiveQ k ε) huc',
           href_ud]

@@ -16,7 +16,7 @@ theorem isLinePerm_mul_single {σ : Equiv.Perm (Fin r ⊕ Fin r)}
     {M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} (hM : IsLinePerm σ M) (a b : Fin r ⊕ Fin r)
     (c : K) : M * single a b c = single (σ a) b (M (σ a) a * c) := by
   ext y z
-  rw [mul_apply, Finset.sum_eq_single a, single_apply, single_apply]
+  rw [Matrix.mul_apply, Finset.sum_eq_single a, single_apply, single_apply]
   · by_cases hy : y = σ a
     · subst hy
       simp
@@ -31,7 +31,7 @@ theorem single_mul_isLinePerm {τ : Equiv.Perm (Fin r ⊕ Fin r)}
     {N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} (hN : IsLinePerm τ N) (a b : Fin r ⊕ Fin r)
     (c : K) : single a b c * N = single a (τ⁻¹ b) (c * N b (τ⁻¹ b)) := by
   ext y z
-  rw [mul_apply, Finset.sum_eq_single b, single_apply, single_apply]
+  rw [Matrix.mul_apply, Finset.sum_eq_single b, single_apply, single_apply]
   · by_cases hz : z = τ⁻¹ b
     · subst hz
       simp
@@ -50,7 +50,7 @@ theorem mul_apply_swap_of_isLinePerm {g : GL (Fin r ⊕ Fin r) K} (hg : g ∈ St
       lineSign K x * lineSign K (σ x) := by
   have hσ := h.mem_signedPermGroup hg
   have hJ := congrFun (congrFun (mem_statedSp_iff.1 hg) x) x.swap
-  rw [mul_apply, Finset.sum_eq_single (σ x.swap), mul_apply, Finset.sum_eq_single (σ x),
+  rw [Matrix.mul_apply, Finset.sum_eq_single (σ x.swap), Matrix.mul_apply, Finset.sum_eq_single (σ x),
     transpose_apply] at hJ
   · rw [J_apply, J_apply, ite_eq_left (hσ x), ite_eq_left rfl] at hJ
     have e := lineSign_mul_self (K := K) (σ x)
@@ -72,7 +72,7 @@ theorem apply_mul_inv_apply {g : GL (Fin r ⊕ Fin r) K} {σ : Equiv.Perm (Fin r
   have hmul : (((g⁻¹ : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *
       (g : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)) x x = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
-  rw [mul_apply, Finset.sum_eq_single (σ x)] at hmul
+  rw [Matrix.mul_apply, Finset.sum_eq_single (σ x)] at hmul
   · rw [mul_comm]
     exact hmul
   · intro z _ hz
@@ -293,19 +293,19 @@ theorem sl2Up_mul_sl2Low_mul_sl2Up :
     sl2Up K 1 * sl2Low K (-1) * sl2Up K 1 = sl2W⁻¹ := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2W_inv]
-  fin_cases i <;> fin_cases j <;> simp [sl2Up, sl2Low, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [sl2Up, sl2Low, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem pairMat_up {ι : Type*} [DecidableEq ι] {a b : ι} (hab : a ≠ b) (t : K) :
     pairMat a b !![1, t; 0, 1] = 1 + single a b t := by
   ext x y
-  simp only [pairMat, Matrix.of_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [pairMat, Matrix.of_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
   by_cases hxa : x = a <;> by_cases hxb : x = b <;> by_cases hya : y = a <;>
     by_cases hyb : y = b <;> simp_all [eq_comm]
 
 theorem pairMat_low {ι : Type*} [DecidableEq ι] {a b : ι} (hab : a ≠ b) (t : K) :
     pairMat a b !![1, 0; t, 1] = 1 + single b a t := by
   ext x y
-  simp only [pairMat, Matrix.of_apply, Matrix.add_apply, single_apply, one_apply]
+  simp only [pairMat, Matrix.of_apply, Matrix.add_apply, single_apply, Matrix.one_apply]
   by_cases hxa : x = a <;> by_cases hxb : x = b <;> by_cases hya : y = a <;>
     by_cases hyb : y = b <;> simp_all [eq_comm]
 
@@ -328,7 +328,7 @@ theorem fromBlocks_one_add_single {i j k l : Fin r} (c d : K) :
     fromBlocks (1 + single i j c) 0 0 (1 + single k l d) =
       (1 + single (Sum.inl i) (Sum.inl j) c + single (Sum.inr k) (Sum.inr l) d :
         Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := by
-  ext (x | x) (y | y) <;> simp [single_apply, one_apply]
+  ext (x | x) (y | y) <;> simp [single_apply, Matrix.one_apply]
 
 theorem pairRootElt_short {i j : Fin r} (hij : i ≠ j) (t : K) :
     pairRootElt (fun h => hij (Sum.inl_injective h) : (Sum.inl i : Fin r ⊕ Fin r) ≠ Sum.inl j) t =

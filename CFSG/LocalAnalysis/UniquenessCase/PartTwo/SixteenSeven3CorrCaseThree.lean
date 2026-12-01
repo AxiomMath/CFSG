@@ -65,7 +65,7 @@ theorem s16c167_mbar_le_normalizer_lbar (D : Data G) {V L : Subgroup G}
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   intro φ hφ
   obtain ⟨m, hmM, rfl⟩ := (mem_barSub ⊥ V hV D.M φ).1 hφ
@@ -275,13 +275,11 @@ theorem s16c167_mQuot_sum_le_one_of_index_le_two {V : Subgroup G} (hV : IsElemAb
     exact h
   interval_cases n
   · have h1 : padicValNat 2 1 = 0 := by
-      have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      simp
-    rw [h1]; omega
+      simp [Nat.padicValNat_def]
+    omega
   · have h2 : padicValNat 2 2 = 1 := by
-      have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      simp
-    rw [h2]
+      simp [Nat.padicValNat_def]
+    omega
 
 theorem s16c167_sum_fixed_codim_le_one_of_case168_3 (D : Data G) {V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D ⊥ V L hV) (h3 : Case168_3 D ⊥ V hV L)
@@ -306,7 +304,7 @@ theorem s16c167_sum_fixed_codim_le_one_of_case168_3 (D : Data G) {V L : Subgroup
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     unfold rk at hrk
-    rw [hn, padicValNat.prime_pow] at hrk
+    rw [hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrk
     rw [hn, hrk]
     norm_num
   have hWsq : ∀ x : Vtil ⊥ V hV, x * x = 1 := by
@@ -322,7 +320,7 @@ theorem s16c167_sum_fixed_codim_le_one_of_case168_3 (D : Data G) {V L : Subgroup
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hp
     have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
     unfold rk at h6
-    rw [Subgroup.card_top, hn, padicValNat.prime_pow] at h6
+    rw [Subgroup.card_top, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h6
     rw [hn, h6]
   exact s16c167_codim_core hWsq hWcard h3.1 hEn hE hEcard
 
@@ -468,7 +466,7 @@ theorem s16c167_false_of_case168_3 (D : Data G) (hcorr : R16_14Corr D) {V L : Su
     generalize ((V ⊓ conjSubgroup D.M g) ⊓ centralizer (conjSubgroup V g : Set G)).relIndex
       (V ⊓ conjSubgroup D.M g) = n at hrel hne ⊢
     have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hne
-    interval_cases n <;> simp
+    interval_cases n <;> simp [Nat.padicValNat_def]
   have hCHV : E3.mQuot V ((V ⊓ conjSubgroup D.M g) ⊓ centralizer (conjSubgroup V g : Set G)) ≤
       2 := by
     have h := E3.mQuot_add hCHle (inf_le_left : V ⊓ conjSubgroup D.M g ≤ V)

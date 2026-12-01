@@ -10,24 +10,25 @@ public section
 namespace CFSG.RankThree.PartOne.LyFive
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier Equiv Equiv.Perm Subgroup
+open Certificates.certificate3085 (lySeed)
 
 theorem inner_of_fixes_C_centralizer
-    {w : J} (hwC : w ∈ lyC) (hw : orderOf w = 5) {α : MulAut J}
-    (hαz : α lyz = lyz) (hα2 : α * α = 1)
-    (hfix : ∀ c ∈ lyC, c * w = w * c → α c = c) :
-    ∃ x : J, MulAut.conj x = α := by
+    {w : J lySeed} (hwC : w ∈ lyC lySeed) (hw : orderOf w = 5) {α : MulAut (J lySeed)}
+    (hαz : α (lyz lySeed) = lyz lySeed) (hα2 : α * α = 1)
+    (hfix : ∀ c ∈ lyC lySeed, c * w = w * c → α c = c) :
+    ∃ x : J lySeed, MulAut.conj x = α := by
   have hαA : α ∈ autZ := mem_autZ.2 hαz
   let a : autZ := ⟨α, hαA⟩
-  let β : MulAut lyC := restrictC a
+  let β : MulAut (lyC lySeed) := restrictC a
   have hββ : β * β = 1 := by
     have h : a * a = 1 := Subtype.ext hα2
     show restrictC a * restrictC a = 1
     rw [← map_mul, h, map_one]
-  have hβapp : ∀ c : lyC, ((β c : lyC) : J) = α c := fun c => restrictC_apply a c
+  have hβapp : ∀ c : lyC lySeed, ((β c : lyC lySeed) : J lySeed) = α c := fun c => restrictC_apply a c
   let γ : MulAut (alternatingGroup (Fin 11)) :=
     lyCoverEquiv.symm.trans ((quotAut β).trans lyCoverEquiv)
-  have hγmk : ∀ u : lyC, γ (lyCoverEquiv (u : lyC ⧸ zGroup)) =
-      lyCoverEquiv ((β u : lyC) : lyC ⧸ zGroup) := by
+  have hγmk : ∀ u : lyC lySeed, γ (lyCoverEquiv (u : lyC lySeed ⧸ zGroup)) =
+      lyCoverEquiv ((β u : lyC lySeed) : lyC lySeed ⧸ zGroup) := by
     intro u
     simp only [γ, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, quotAut_mk]
   have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 11
@@ -44,7 +45,7 @@ theorem inner_of_fixes_C_centralizer
     obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective ū
     rw [← hū, hγmk, hγmk]
     have : β (β u) = u := by
-      have := congrArg (fun f : MulAut lyC => f u) hββ
+      have := congrArg (fun f : MulAut (lyC lySeed) => f u) hββ
       simpa using this
     rw [this]
   have hσσ : σ * σ = 1 := by
@@ -52,7 +53,7 @@ theorem inner_of_fixes_C_centralizer
     rw [map_mul, hσ, map_one]
     refine MulEquiv.ext fun g => ?_
     simpa [MulAut.mul_apply] using hγγ g
-  set wC : lyC := ⟨w, hwC⟩ with hwCdef
+  set wC : lyC lySeed := ⟨w, hwC⟩ with hwCdef
   have hw5 : w ^ 5 = 1 := by
     have := pow_orderOf_eq_one w
     rwa [hw] at this
@@ -79,11 +80,11 @@ theorem inner_of_fixes_C_centralizer
             _ = zC * wC := by rw [h]
         have hz2 : zC ^ 2 = 1 := by rw [← orderOf_dvd_iff_pow_eq_one, orderOf_zC]
         have hzc : Commute zC wC := (Subgroup.mem_center_iff.1 zC_mem_center wC).symm
-        have hz1 : zC = 1 := eq_one_of_conj_eq_mul (G := lyC) hz2 hzc hwC5 h1
+        have hz1 : zC = 1 := eq_one_of_conj_eq_mul (G := lyC lySeed) hz2 hzc hwC5 h1
         have h2 := orderOf_zC
         rw [hz1, orderOf_one] at h2
         omega
-    have hcuJ : (u : J) * w = w * (u : J) := by
+    have hcuJ : (u : J lySeed) * w = w * (u : J lySeed) := by
       have h := congrArg Subtype.val hcu
       simpa [wC] using h
     have hβu : β u = u := Subtype.ext (by rw [hβapp]; exact hfix _ u.2 hcuJ)
@@ -108,38 +109,38 @@ theorem inner_of_fixes_C_centralizer
     have h1 : imgC (β c) = imgC c := by
       rw [imgC_apply, imgC_apply, ← hγmk, hγ1]
     rw [h1, inv_mul_cancel]
-  have hfixC : ∀ c ∈ lyC, α c = c := by
+  have hfixC : ∀ c ∈ lyC lySeed, α c = c := by
     intro c hc
-    have := congrArg (fun f : MulAut lyC => ((f ⟨c, hc⟩ : lyC) : J)) hβ1
+    have := congrArg (fun f : MulAut (lyC lySeed) => ((f ⟨c, hc⟩ : lyC lySeed) : J lySeed)) hβ1
     simpa [hβapp] using this
   rcases fixes_C_cases hfixC with h | h
   · exact ⟨1, by rw [h, map_one]⟩
-  · exact ⟨lyz, h.symm⟩
+  · exact ⟨lyz lySeed, h.symm⟩
 
 theorem hpt_J
-    {w : J} (hw : orderOf w = 5)
-    (hev : ∃ u : J, orderOf u = 2 ∧ u * w = w * u) {v : MulAut J} (hv : v * v = 1)
-    (hfix : ∀ g ∈ Subgroup.centralizer ({w} : Set J), v g = g) :
-    ∃ x : J, MulAut.conj x = v := by
+    {w : J lySeed} (hw : orderOf w = 5)
+    (hev : ∃ u : J lySeed, orderOf u = 2 ∧ u * w = w * u) {v : MulAut (J lySeed)} (hv : v * v = 1)
+    (hfix : ∀ g ∈ Subgroup.centralizer ({w} : Set (J lySeed)), v g = g) :
+    ∃ x : J lySeed, MulAut.conj x = v := by
   obtain ⟨u, hu, huw⟩ := hev
   obtain ⟨g, hg⟩ := (involution_centralizer_fusion_generator.2 u hu)
   have hvu : v u = u := hfix u (Subgroup.mem_centralizer_singleton_iff.2 huw)
   have htw := exists_twist g hv
   obtain ⟨α, hαx, hα2, hback⟩ := htw
-  have hgu : g⁻¹ * u * g = lyz := by
+  have hgu : g⁻¹ * u * g = lyz lySeed := by
     rw [← hg]; group
-  have hαz : α lyz = lyz := by
+  have hαz : α (lyz lySeed) = lyz lySeed := by
     rw [hαx, hg, hvu, hgu]
-  have hwg : (g * lyz * g⁻¹) * w = w * (g * lyz * g⁻¹) := by rw [hg]; exact huw
-  have hwC : g⁻¹ * w * g ∈ lyC := by
+  have hwg : (g * lyz lySeed * g⁻¹) * w = w * (g * lyz lySeed * g⁻¹) := by rw [hg]; exact huw
+  have hwC : g⁻¹ * w * g ∈ lyC lySeed := by
     rw [lyC_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
-    calc (g⁻¹ * w * g) * lyz = g⁻¹ * (w * (g * lyz * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * lyz * g⁻¹) * w) * g := by rw [hwg]
-      _ = lyz * (g⁻¹ * w * g) := by group
+    calc (g⁻¹ * w * g) * lyz lySeed = g⁻¹ * (w * (g * lyz lySeed * g⁻¹)) * g := by group
+      _ = g⁻¹ * ((g * lyz lySeed * g⁻¹) * w) * g := by rw [hwg]
+      _ = lyz lySeed * (g⁻¹ * w * g) := by group
   have hw' : orderOf (g⁻¹ * w * g) = 5 := (orderOf_conj_inv g w).trans hw
-  have hfix' : ∀ c ∈ lyC, c * (g⁻¹ * w * g) = (g⁻¹ * w * g) * c → α c = c := by
+  have hfix' : ∀ c ∈ lyC lySeed, c * (g⁻¹ * w * g) = (g⁻¹ * w * g) * c → α c = c := by
     intro c _ hc
-    have hmem : g * c * g⁻¹ ∈ Subgroup.centralizer ({w} : Set J) := by
+    have hmem : g * c * g⁻¹ ∈ Subgroup.centralizer ({w} : Set (J lySeed)) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc (g * c * g⁻¹) * w = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by group
         _ = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by rw [hc]

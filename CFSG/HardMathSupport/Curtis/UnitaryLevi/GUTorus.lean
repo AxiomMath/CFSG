@@ -38,7 +38,7 @@ theorem blockScalarEnd_mul (hsq : Squarefree (minpoly K x)) (ha : a ∈ primaryF
   ext v
   have h1 : primaryProjection x a (primaryProjection x a v) = primaryProjection x a v :=
     primaryProjection_of_mem hsq ha (primaryProjection_mem hsq ha v)
-  simp only [Module.End.mul_apply, blockScalarEnd_apply, map_add, map_smul, h1]
+  simp only [mul_apply_eq_comp, blockScalarEnd_apply, map_add, map_smul, h1]
   module
 
 omit [FiniteDimensional K V] in
@@ -146,11 +146,11 @@ theorem exists_special_unitary_block_scalar {a b : K[X]}
   · rw [Units.val_mul]
     exact (commute_blockScalarEnd ν).mul_left (commute_blockScalarEnd ν⁻¹)
   · intro v hv
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     change blockScalarEnd (x : Module.End K V) a ν (blockScalarEnd (x : Module.End K V) b ν⁻¹ v) = _
     rw [blockScalarEnd_of_mem_ne hsq hb ha hab ν⁻¹ hv, blockScalarEnd_of_mem hsq ha ν hv]
   · intro v hv
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     change blockScalarEnd (x : Module.End K V) a ν (blockScalarEnd (x : Module.End K V) b ν⁻¹ v) = _
     rw [blockScalarEnd_of_mem hsq hb ν⁻¹ hv, map_smul,
       blockScalarEnd_of_mem_ne hsq ha hb (Ne.symm hab) ν hv]

@@ -23,9 +23,9 @@ theorem exists_mem_ggTorus_vec_eq_smul {n : ℕ} {K : Type} [Field K] [Finite K]
   have hmul : ∀ c c', P c → P c' → P (c * c') := by
     rintro c c' ⟨h, hc⟩ ⟨h', hc'⟩
     refine ⟨h * h', fun i => ⟨?_, ?_⟩⟩
-    · rw [map_mul, LinearEquiv.mul_apply, (hc' i).1, map_smul, (hc i).1, smul_smul, Pi.mul_apply,
+    · rw [map_mul, mul_apply_eq_comp, (hc' i).1, map_smul, (hc i).1, smul_smul, Pi.mul_apply,
         Units.val_mul, mul_comm]
-    · rw [map_mul, LinearEquiv.mul_apply, (hc' i).2, map_smul, (hc i).2, smul_smul, Pi.mul_apply,
+    · rw [map_mul, mul_apply_eq_comp, (hc' i).2, map_smul, (hc i).2, smul_smul, Pi.mul_apply,
         Units.val_mul, mul_inv, mul_comm]
   have hsingle : ∀ (i : Fin n) (a : Kˣ), P (Pi.mulSingle i a) := by
     intro i a
@@ -46,7 +46,7 @@ theorem exists_mem_ggTorus_vec_eq_smul {n : ℕ} {K : Type} [Field K] [Finite K]
         ((u ^ (longCoroot i j true false m r + longCoroot i j true true m r) : Kˣ) : K) •
           F.vec m r := by
       intro m r
-      rw [map_mul, LinearEquiv.mul_apply, F.spinAction_longTorus_vec, map_smul,
+      rw [map_mul, mul_apply_eq_comp, F.spinAction_longTorus_vec, map_smul,
         F.spinAction_longTorus_vec, smul_smul, ← Units.val_mul, ← zpow_add]
     refine ⟨F.longTorus hji.symm true true u * F.longTorus hji.symm true false u, fun m => ?_⟩
     by_cases hmi : m = i

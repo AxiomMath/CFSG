@@ -19,7 +19,7 @@ theorem normalizer_map_mem_fixGL {S : Subgroup (E ≃ₗ[k] E)} {a : E ≃ₗ[k]
     simpa using this
   have h1 : (a⁻¹ * s * a) z = z := hz _ hs'
   have e1 : a ((a⁻¹ * s * a) z) = s (a z) := by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, gl_apply_inv_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, gl_apply_inv_apply]
   show s (a z) = a z
   rw [← e1, h1]
 
@@ -31,7 +31,7 @@ theorem apply_eq_of_mem_commGL {S : Subgroup (E ≃ₗ[k] E)} {a : E ≃ₗ[k] E
     obtain ⟨s, hs, u, -, rfl⟩ := hw
     show a (s u - u) = s u - u
     have e1 : a (s u) = s (a u) := by
-      rw [← LinearEquiv.mul_apply, hcomm s hs]
+      rw [← mul_apply_eq_comp, hcomm s hs]
       rfl
     have e2 : s (a u - u) = a u - u := ht u s hs
     rw [map_sub] at e2

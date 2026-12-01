@@ -22,7 +22,7 @@ theorem exists_mulAut_injective_GL_aux {q : ℕ} [hq : Fact q.Prime] {W : Type*}
       map_one' := LinearMap.ext fun x => Additive.toMul.injective (by
         rw [hf]; rfl)
       map_mul' := fun g h => LinearMap.ext fun x => Additive.toMul.injective (by
-        rw [hf, Module.End.mul_apply, hf, hf]; rfl) }
+        simp only [Module.End.mul_eq_comp, LinearMap.comp_apply, hf, MulAut.mul_apply]) }
   have : Fintype (Additive W) := Fintype.ofFinite _
   have hcard : Fintype.card (Additive W) = q ^ d := by
     rw [← Nat.card_eq_fintype_card, ← hW]

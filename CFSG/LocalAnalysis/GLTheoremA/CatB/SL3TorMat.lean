@@ -186,7 +186,7 @@ theorem isUTri_mul {A B : Matrix (Fin 3) (Fin 3) K} (hA : IsUTri A) (hB : IsUTri
   intro i j
   constructor
   · intro hji
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     apply Finset.sum_eq_zero
     intro k _
     by_cases hki : k < i
@@ -195,7 +195,7 @@ theorem isUTri_mul {A B : Matrix (Fin 3) (Fin 3) K} (hA : IsUTri A) (hB : IsUTri
       simp [(hB k j).1 hjk]
   · intro hij
     subst hij
-    rw [mul_apply, Finset.sum_eq_single i]
+    rw [Matrix.mul_apply, Finset.sum_eq_single i]
     · simp [(hA i i).2 rfl, (hB i i).2 rfl]
     · intro k _ hk
       rcases lt_or_gt_of_ne hk with h | h
@@ -244,7 +244,7 @@ theorem nil3_cube {N : Matrix (Fin 3) (Fin 3) K} (hN : ∀ i j : Fin 3, j ≤ i 
   have h21 := hN 2 1 (by decide)
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [mul_apply, Fin.sum_univ_three, h00, h11, h22, h10, h20, h21]
+    simp [Matrix.mul_apply, Fin.sum_univ_three, h00, h11, h22, h10, h20, h21]
 
 theorem pow_four_of_isUTri [CharP K 2] {A : Matrix (Fin 3) (Fin 3) K} (hA : IsUTri A) :
     A ^ 4 = 1 := by

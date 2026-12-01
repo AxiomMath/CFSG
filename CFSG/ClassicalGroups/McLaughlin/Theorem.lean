@@ -16,7 +16,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 private theorem smulRight_mul_smulRight_same (φ : Dual K V) (u w : V) :
     φ.smulRight u * φ.smulRight w = φ w • φ.smulRight u := by
   ext z
-  simp only [Module.End.mul_apply, LinearMap.smulRight_apply, map_smul, smul_smul, LinearMap.smul_apply]
+  simp only [mul_apply_eq_comp, LinearMap.smulRight_apply, map_smul, smul_smul, LinearMap.smul_apply]
   module
 
 private theorem isRootElt_add_vec {X : Subgroup (LinearMap.GeneralLinearGroup K V)} {u w : V}
@@ -252,14 +252,14 @@ theorem eq_sl_of_axisSpace {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
 omit [FiniteDimensional K V] in
 private theorem gl_inv_val_apply (y : LinearMap.GeneralLinearGroup K V) (x : V) :
     ((y⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((y : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 omit [FiniteDimensional K V] in
 private theorem gl_val_inv_apply (y : LinearMap.GeneralLinearGroup K V) (x : V) :
     (y : V →ₗ[K] V) (((y⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem exists_alt_isometry_of_axisSpace_hyperplane
     {X : Subgroup (LinearMap.GeneralLinearGroup K V)}
@@ -289,7 +289,7 @@ theorem exists_alt_isometry_of_axisSpace_hyperplane
       refine ⟨φ, fun h => absurd h hv, fun _ => ⟨hφ, hφ0, fun ψ hψ => ?_⟩⟩
       have hnz : (⟨φ, hφ⟩ : ↥(centreForms X v)) ≠ 0 := fun h => hφ0 (congrArg Subtype.val h)
       have hfin : finrank K ↥(centreForms X v) = 1 := hW v hv
-      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (⟨φ, hφ⟩ : ↥(centreForms X v)) hnz).mp
+      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨φ, hφ⟩ : ↥(centreForms X v)) hnz).mp
         hfin (⟨ψ, hψ⟩ : ↥(centreForms X v))
       exact ⟨c, (congrArg Subtype.val hc).symm⟩
   choose δ hδ0 hδ using hex
@@ -417,7 +417,7 @@ theorem exists_alt_isometry_of_axisSpace_hyperplane
       have hxv : β x v = -(μ * δ v x) := by rw [anti x v, hμ x]
       have hvy : β v y = μ * δ v y := hμ y
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-        Module.End.one_apply, LinearMap.smulRight_apply]
+        one_apply_eq_self, LinearMap.smulRight_apply]
       rw [hxv, hvy, hvv]
       ring
   have hgen2 : CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup β ≤ X := by
@@ -439,7 +439,7 @@ theorem exists_alt_isometry_of_axisSpace_hyperplane
         intro x
         rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply, hgeq]
         have hxa : β x a = -(μ * δ a x) := by rw [anti x a, hμ x]
-        simp only [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+        simp only [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
           LinearMap.smulRight_apply, hxa]
         module
       rw [h1]

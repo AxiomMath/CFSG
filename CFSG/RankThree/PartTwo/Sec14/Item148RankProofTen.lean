@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Sporadic.J2
 import CFSG.Models.PGLOrders
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -67,11 +68,11 @@ theorem not_isoLThreePi_of_card_443520 {X : Type} [Group X] (hX : Nat.card X = 4
 theorem card_a7_148 : Nat.card (alternatingGroup (Fin 7)) = 2520 :=
   KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
 
-theorem card_projSU_three_five148 [Fact (Nat.Prime 5)] :
+theorem card_projSU_three_five148 :
     Nat.card (CFSG.Assembly.RankThreeEven.projSU 3 5 1) = 126000 :=
   CFSG.PGLModel.card_projSU_three_five
 
-theorem card_projSL_three_twentyfive148 [Fact (Nat.Prime 5)] :
+theorem card_projSL_three_twentyfive148 :
     Nat.card (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 5 2)) = 50778000000 := by
   have h := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 5 2)
   rw [GaloisField.card 5 2 (by norm_num)] at h

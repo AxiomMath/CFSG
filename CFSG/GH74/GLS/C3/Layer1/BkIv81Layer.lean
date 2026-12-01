@@ -177,9 +177,9 @@ theorem dichotomy_group {X : Type} [Group X] [Finite X] {B : Subgroup X} [B.Norm
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact Subgroup.Normal.conj_mem inferInstance y hy u
+      exact Subgroup.Normal.conj_mem y hy u
     · intro hx
-      exact ⟨u⁻¹ * x * u, by simpa using Subgroup.Normal.conj_mem inferInstance x hx u⁻¹,
+      exact ⟨u⁻¹ * x * u, by simpa using Subgroup.Normal.conj_mem x hx u⁻¹,
         by simp [MulAut.conj_apply, mul_assoc]⟩
   obtain ⟨hBinv, hcomm, hBsub⟩ := otherComponents_data' hQ hπt hQinv
   have hLc : TwoComponents.IsTwoComponent

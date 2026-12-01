@@ -37,7 +37,7 @@ theorem apply_mem_span_range_of_mem_e6Weyl (hα : ∀ i, α i (h i) = 2)
   · intro v hv
     simpa using hv
   · intro x y _ _ hx hy v hv
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hx _ (hy v hv)
 
 theorem span_range_eq_of_card_six (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : ZMod 3))

@@ -39,7 +39,7 @@ theorem map_centralizer_mulEquiv {S M : Type*} [Group S] [Group M] (e : S ≃* M
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     apply e.injective

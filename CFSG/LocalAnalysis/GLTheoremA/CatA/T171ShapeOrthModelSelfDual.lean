@@ -308,6 +308,9 @@ theorem orthSelfDualBlock_of_catalogue {K V : Type} [Field K] [Finite K] [CharP 
         rw [hbot]
         infer_instance
       obtain ⟨u, v, huv⟩ := hq.2.2
+      have : Subsingleton (↥(specialBlock Q (x : V ≃ₗ[K] V) h) ⧸
+          Subgroup.center ↥(specialBlock Q (x : V ≃ₗ[K] V) h)) :=
+        Quotient.instSubsingletonQuotient _
       exact huv (Subsingleton.elim (u * v) (v * u))
     rcases Nat.lt_or_ge m 3 with hm_lt | hm_ge
     · have hm2' : m = 2 := by omega

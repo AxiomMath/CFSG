@@ -456,7 +456,7 @@ private theorem CFSG.section10_ambientDerived_le_centralizer_of_cyclic_normal
     change (d : M) ∈ derivedSubgroup M
     exact hd
   have hd_ker : (d : M) ∈ φ.ker :=
-    Abelianization.commutator_subset_ker φ hd_comm
+    Group.Abelianization.commutator_le_ker φ hd_comm
   have hφd : φ d = 1 := by
     simpa [MonoidHom.mem_ker] using hd_ker
   have hfix : φ d zZM = zZM := by

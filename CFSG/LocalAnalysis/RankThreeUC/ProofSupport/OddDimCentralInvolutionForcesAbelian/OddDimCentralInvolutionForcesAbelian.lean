@@ -24,7 +24,7 @@ theorem abelian {H F W : Type*} [Group H] [Finite H] [Field F] [AddCommGroup W] 
   have hzmem : z ∈ commutator H :=
     NormalTwoCentralInvolutionContainment.mem hH2 z hz hz2 hz1 huniq (commutator H) hne
   let f : H →* Fˣ := ((LinearMap.det : (W →ₗ[F] W) →* F).comp σ).toHomUnits
-  have hker := Abelianization.commutator_subset_ker f hzmem
+  have hker := Group.Abelianization.commutator_le_ker f hzmem
   have h1 : ((LinearMap.det : (W →ₗ[F] W) →* F).comp σ) z = 1 := by
     have := congrArg Units.val (MonoidHom.mem_ker.mp hker)
     simpa [f] using this

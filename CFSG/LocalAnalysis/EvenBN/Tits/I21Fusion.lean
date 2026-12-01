@@ -110,7 +110,7 @@ theorem card_conj_inter_C (hy : ∃ y : G, y * t * y⁻¹ = t * u ^ 2) :
   set F : Finset G := insert t ((Finset.range 5).image fun i => t * (x ^ i * u ^ 2)) with hF
   have hsC : ∀ s : G, t * s * t⁻¹ = s ↔ s ∈ centralizer ({t} : Set G) := by
     intro s
-    rw [mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul, eq_comm]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul, eq_comm]
   have hxuC : ∀ i : ℕ, t * (x ^ i * u ^ 2) ∈ centralizer ({t} : Set G) := by
     intro i
     have h1 : x ^ i * u ^ 2 ∈ centralizer ({t} : Set G) := by

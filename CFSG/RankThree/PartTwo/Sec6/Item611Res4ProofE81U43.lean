@@ -482,7 +482,7 @@ theorem e81InvAt_UX (hsyl : uSylCheck = true) : E81InvAt UX := by
         obtain ⟨hr, hrc⟩ := Subgroup.mem_inf.mp hr'
         refine Subgroup.mem_inf.mpr ⟨hD ▸ ⟨r, hr, rfl⟩, ?_⟩
         rw [Subgroup.mem_centralizer_singleton_iff] at hrc ⊢
-        rw [← map_mul, ← map_mul, hrc]
+        exact hrc.map piU
     rw [heq, card_map_piU_of_le hsyl ((inf_le_left).trans d.hRS), d.card_R_inf_centralizer_t]
   intro B hB h81
   obtain ⟨g, Pt, hPt, hPte, hPtn, hmap⟩ := exists_conj_elemAbelian hsyl hB rfl

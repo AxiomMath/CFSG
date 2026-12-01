@@ -247,8 +247,9 @@ theorem s16c1G44_rank {D : Data G} (h22 : R1622 D) (h42 : R16_42 D) {V₀ V L : 
         intro hdvd
         have hle := Nat.le_of_dvd (Nat.pos_of_ne_zero hcardpos) hdvd
         omega
-      have h3 : ¬ 3 ≤ padicValNat 2 (Nat.card (barSub V₀ V hV B)) :=
-        fun hle => hpow ((Nat.pow_dvd_iff_le_padicValNat (p := 2) (k := 3)
+      have h3 : ¬ 3 ≤ padicValNat 2 (Nat.card (barSub V₀ V hV B)) := by
+        rw [Nat.padicValNat_def]
+        exact fun hle => hpow ((Nat.pow_dvd_iff_le_multiplicity (p := 2) (k := 3)
           (n := Nat.card (barSub V₀ V hV B)) (by norm_num) hcardpos).2 hle)
       rw [E3.mQuot, hrel]
       omega

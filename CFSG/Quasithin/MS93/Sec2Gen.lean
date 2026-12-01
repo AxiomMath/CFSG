@@ -197,7 +197,7 @@ theorem normalClosure_eq_iSup_map_conj (Z : Subgroup G) :
     exact Subgroup.mem_iSup_of_mem 1 (by simpa using hz)
   · refine iSup_le fun g => ?_
     rintro _ ⟨z, hz, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance z (Subgroup.subset_normalClosure hz) g
+    exact Subgroup.Normal.conj_mem z (Subgroup.subset_normalClosure hz) g
 
 theorem exists_conj_not_le_normalizer {F Z T X₁ X₂ : Subgroup G}
     (hF : F = (⨆ g ∈ F, Z.map (MulAut.conj g).toMonoidHom) ⊔ T)

@@ -94,10 +94,11 @@ theorem ggE0Model_twistedE6
     rw [map_pow, hEexp (MulAut.conj ε) hε, map_one]
   have hE'cent : E' ≤ Subgroup.centralizer {s} := by
     intro ε hε
-    have h1 : MulAut.conj ε ∈ Subgroup.centralizer {β} := hEβ hε
-    rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
+    have h1 : Commute (MulAut.conj ε) β :=
+      Subgroup.mem_centralizer_singleton_iff.mp (hEβ hε)
+    rw [Subgroup.mem_centralizer_singleton_iff]
     apply hcj
-    simpa only [map_mul, hs] using h1
+    simpa only [map_mul, hs] using h1.eq
   have hfix : CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup β =
       Subgroup.centralizer ({s} : Set C) := by
     rw [← hs]
@@ -112,10 +113,11 @@ theorem ggE0Model_twistedE6
       rw [← hw] at hxc ⊢
       refine ⟨w, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
       apply hcj
-      simpa only [map_mul] using Subgroup.mem_centralizer_singleton_iff.mp hxc
+      simpa only [map_mul] using (Subgroup.mem_centralizer_singleton_iff.mp hxc).eq
     · rintro ⟨w, hw, rfl⟩
       refine ⟨⟨w, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hw]
+      rw [commute_iff_eq, ← map_mul, ← map_mul,
+        (Subgroup.mem_centralizer_singleton_iff.mp hw).eq]
   have hX'map : IsComponentOf (X'.map (MulAut.conj : C →* MulAut C))
       ((Subgroup.centralizer {s}).map (MulAut.conj : C →* MulAut C)) := by
     rw [hXeq, ← hcent]

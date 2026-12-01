@@ -149,9 +149,9 @@ theorem centralizer_eq_comap [Finite G] (hker : π.ker = Z) (hZc : Z ≤ Subgrou
   simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    rw [← map_mul, h, map_mul]
+    exact Commute.map h π
   · intro h
-    have hc : π g * π J * (π g)⁻¹ = π J := by rw [h]; group
+    have hc : π g * π J * (π g)⁻¹ = π J := by rw [h.eq]; group
     obtain ⟨z, hz⟩ : ∃ z, z = J⁻¹ * (g * J * g⁻¹) := ⟨_, rfl⟩
     have hzZ : z ∈ Z := by
       rw [← hker, MonoidHom.mem_ker, hz]

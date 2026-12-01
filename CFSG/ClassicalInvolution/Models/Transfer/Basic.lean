@@ -107,7 +107,8 @@ theorem centralizer_map_eq (hsurj : Function.Surjective θ) {d : G} (hd : KerCon
     exact commutatorElement_eq_one_iff_commute.mp h2
   · rintro ⟨g, hg, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hg.map θ
 
 theorem map_mem_normalizer {J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (J : Set G)) :
     θ g ∈ Subgroup.normalizer ((J.map θ : Subgroup X) : Set X) := by
@@ -135,8 +136,8 @@ theorem isClassicalSL2_map {F : Type*} [Field F] (hsurj : Function.Surjective θ
   orderOf_eq_two := orderOf_map_eq_two hJ h.mem h.orderOf_eq_two
   le_centralizer := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hy)]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hy)).map θ
   centralizer_le_normalizer := by
     rw [centralizer_map_eq θ hsurj hd]
     rintro _ ⟨g, hg, rfl⟩

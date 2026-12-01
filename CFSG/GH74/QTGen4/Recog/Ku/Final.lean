@@ -23,20 +23,21 @@ variable [Finite G] {T M H P : Subgroup G} {z : G}
 section Certs
 
 
-theorem exists_J_iso_of_close [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW] [KuLeaf LeafExistsIsParabolicL1]
-    [KuLeaf LeafOTwoUpperInfL2] [KuLeaf LeafCardOTwoUpperInfL2] [KuLeaf LeafKuNEqL2DoubleCoset]
-    (h : KuHyp G T M H P z)
+theorem exists_J_iso_of_close (h : KuHyp G T M H P z) (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW) (hPar : KuLeaf LeafExistsIsParabolicL1)
+    (hL2 : KuLeaf LeafOTwoUpperInfL2) (hL2c : KuLeaf LeafCardOTwoUpperInfL2)
+    (hDC : KuLeaf LeafKuNEqL2DoubleCoset)
     (Ψ : KuA6Model (kuA P H) (kuW P H) (kuV2 T M) (kuN P H) z) (hc : KuClose' T M H P z Ψ) :
     Nonempty (↥(oTwoUpper M ⊔ Ψ.L2 ⊔ kuN P H) ≃* NativeSporadic.M22) := by
-  obtain ⟨Φ, hΦ₁, hΦ₂⟩ := h.exists_K_iso Ψ hc
-  have hKN := h.K_inf_kuN Ψ hc
+  obtain ⟨Φ, hΦ₁, hΦ₂⟩ := h.exists_K_iso hComm hEq hTC hV2W hPar hL2 hL2c Ψ hc
+  have hKN := h.K_inf_kuN hCard hComm hHC hEq hTC hV2W hPar hL2 hL2c Ψ hc
   unfold KuClose' at hc
   obtain ⟨y₂, t, j, t₁, _hy₂, _hy₂o, htMN, htoT, htt, _hty, hjL2, hjoT, hjj, _hjy, htj,
     _ht₁oT, _ht₁N, _ht₁t, _ht₁y, _ht₁j⟩ := hc
-  exact h.exists_J_iso_of_maximal Ψ htMN htoT htt hjL2 hjoT hjj htj Φ hΦ₁ hΦ₂
-    hKN
+  exact h.exists_J_iso_of_maximal hCard hComm hHC hEq hTC hV2W hDC Ψ htMN htoT htt hjL2
+    hjoT hjj htj Φ hΦ₁ hΦ₂ hKN
 
 end Certs
 

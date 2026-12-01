@@ -99,13 +99,12 @@ theorem normalPSubgroup_quotient_kernel_nilpotent (prime : ℕ) (hprime : prime.
     IsNilpotent (RingHom.ker
       (MonoidAlgebra.mapDomainAlgHom field field (QuotientGroup.mk' subgroup)).toRingHom) := by
   let : IsArtinianRing (MonoidAlgebra field G) := IsArtinianRing.of_finite field _
-  obtain ⟨exponent, hexponent⟩ := IsArtinianRing.isNilpotent_jacobson_bot
-    (R := MonoidAlgebra field G)
+  obtain ⟨exponent, hexponent⟩ := IsArtinianRing.isNilpotent_jacobson (MonoidAlgebra field G)
   refine ⟨exponent, ?_⟩
   apply bot_unique
   change RingHom.ker
     (MonoidAlgebra.mapDomainAlgHom field field (QuotientGroup.mk' subgroup)).toRingHom ^ exponent ≤ ⊥
-  rw [Ideal.jacobson_bot, Ideal.zero_eq_bot] at hexponent
+  rw [Ideal.zero_eq_bot] at hexponent
   rw [← hexponent]
   have hle := normalPSubgroup_quotient_kernel_le_jacobson prime hprime field G subgroup hpGroup
   clear hexponent

@@ -82,8 +82,7 @@ theorem weakShape_quotient_oddCore {t : H} {B : Subgroup H} {m : ℕ} (h : WeakS
       (QuotientGroup.mk' P) B hinj).symm.trans e⟩
   · rintro _ ⟨b, hb, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have := mem_centralizer_singleton_iff.1 (h.le_cent hb)
-    simp only [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, this]
+    exact (mem_centralizer_singleton_iff.1 (h.le_cent hb)).map (QuotientGroup.mk' P)
   · intro x hx
     obtain ⟨c, hc, rfl⟩ := exists_centralizer_preimage hPodd ht1 hx
     rw [mem_normalizer_iff]

@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229SEFZR1
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3ReeU3Excl
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
-import TauCeti.GroupTheory.SemidirectProduct
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 
 public section
@@ -139,7 +139,7 @@ theorem goodZ3_of_m11Row {X : Type} [Group X] [Finite X] {N S : Subgroup X} (P :
     have hcΓ : c ∈ (P : Subgroup X) ⊔ S := by
       rw [hsup]
       exact Subgroup.centralizer_le_normalizer _ hc
-    obtain ⟨x, hx, s, hs, rfl⟩ := (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hSn).1 hcΓ
+    obtain ⟨x, hx, s, hs, rfl⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hSn).1 hcΓ
     have hsC : x⁻¹ * (x * s) ∈ centralizer ((P : Subgroup X) : Set X) :=
       Subgroup.mul_mem _ (Subgroup.inv_mem _ (hPC hx)) hc
     rw [inv_mul_cancel_left] at hsC

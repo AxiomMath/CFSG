@@ -181,9 +181,9 @@ theorem eight70_le_layerLift {p : ℕ} {H X : Subgroup G} (hXH : X ≤ H) (hX : 
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc S = ⁅S, S⁆ := hSperf.symm
-        _ ≤ ⁅derivedSeries ↥A n, derivedSeries ↥A n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥A n, Subgroup.derivedSeries ↥A n⁆ := Subgroup.commutator_mono ih ih
   have hmapS := Subgroup.map_mono (f := A.subtype) hSle
   rw [hmapXA] at hmapS
   exact hmapS

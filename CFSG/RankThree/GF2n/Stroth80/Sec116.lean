@@ -134,7 +134,7 @@ theorem stroth_11_6 [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} (_hw 
     intro x
     have h1 := DFunLike.congr_fun hrel x
     rw [hDinv] at h1
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at h1
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at h1
     have h2 : T (D (T x)) = D x := by
       have := congrArg D h1
       rw [hD2] at this
@@ -163,8 +163,8 @@ theorem stroth_11_6 [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} (_hw 
   have hTk : T ^ (Nat.card (GaloisField 2 mK) ^ 2 - 1) = 1 := by
     refine LinearEquiv.ext fun x => ?_
     have h1 := congrArg (fun f : M₀.E →ₗ[GaloisField 2 mK] M₀.E => f x) hpow
-    simp only [Module.End.coe_pow] at h1
-    rw [LinearEquiv.coe_pow]
+    simp only [FunLike.coe_pow_eq_iterate] at h1
+    rw [FunLike.coe_pow_eq_iterate]
     simpa using h1
   have hgk : (g : G) ^ (Nat.card Z ^ 2 - 1) ∈ Q := by
     have h1 : φ (gH ^ (Nat.card (GaloisField 2 mK) ^ 2 - 1)) = 1 := by

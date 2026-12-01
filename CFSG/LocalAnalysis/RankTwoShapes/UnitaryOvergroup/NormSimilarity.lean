@@ -36,7 +36,7 @@ theorem linearized_coeff_eq_zero [Finite L] {p : ℕ} (hp : p.Prime) {m : ℕ}
               (Nat.pow_le_pow_right hp.pos (by omega))
         _ < p ^ m := Nat.pow_lt_pow_right hp.one_lt (by omega)
   funext j
-  have hc := congrArg (fun P => Polynomial.coeff P (p ^ (j : ℕ))) hP
+  have hc := congrArg (fun P : L[X] => P.coeff (p ^ (j : ℕ))) hP
   simp only [P, finsetSum_coeff, coeff_C_mul, coeff_X_pow, coeff_zero] at hc
   simp only [hinj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at hc
   simpa using hc

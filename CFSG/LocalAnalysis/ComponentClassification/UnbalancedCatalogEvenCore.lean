@@ -48,13 +48,13 @@ theorem oddCore_eq_bot_of_isSimpleGroup [Finite G] [IsSimpleGroup G] (heven : Ev
 theorem map_eq_one_of_commutator_eq_top {P S : Type*} [Group P] [Group S] [Group.IsSolvable S]
     (hP : commutator P = ⊤) (φ : P →* S) (x : P) : φ x = 1 := by
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := S)
-  have hder : ∀ m, derivedSeries P m = ⊤ := by
+  have hder : ∀ m, Subgroup.derivedSeries P m = ⊤ := by
     intro m
     induction m with
-    | zero => exact derivedSeries_zero P
-    | succ m ih => rw [derivedSeries_succ, ih, ← commutator_def, hP]
-  have hx : φ x ∈ (derivedSeries P n).map φ := ⟨x, by rw [hder]; trivial, rfl⟩
-  have := map_derivedSeries_le_derivedSeries φ n hx
+    | zero => exact Subgroup.derivedSeries_zero P
+    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hP]
+  have hx : φ x ∈ (Subgroup.derivedSeries P n).map φ := ⟨x, by rw [hder]; trivial, rfl⟩
+  have := Subgroup.map_derivedSeries_le_derivedSeries φ n hx
   rwa [hn, Subgroup.mem_bot] at this
 
 end CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog

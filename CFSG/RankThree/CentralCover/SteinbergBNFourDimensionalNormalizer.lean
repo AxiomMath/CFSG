@@ -80,7 +80,7 @@ theorem four_dimensional_normalizer_actual_central_cover_local_rank {G : Type*} 
       have := congrArg Subtype.val (show (σ.restrict hσW + 1) w' = ⟨w, hw⟩ by
         rw [← hu]
         simp only [w']
-        rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self])
       simpa using this
     rw [← hw', liftComm_add_right e hφ hker]
     have h1 := hinv v w'
@@ -94,7 +94,7 @@ theorem four_dimensional_normalizer_actual_central_cover_local_rank {G : Type*} 
       have := congrArg Subtype.val (show (σ.restrict hσW - 1) w' = ⟨w, hw⟩ by
         rw [← hu]
         simp only [w']
-        rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply])
+        rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self])
       simpa [sub_eq_add_neg] using this
     rw [← hw', liftComm_add_right e hφ hker, hneg']
     have h1 := hinv v w'

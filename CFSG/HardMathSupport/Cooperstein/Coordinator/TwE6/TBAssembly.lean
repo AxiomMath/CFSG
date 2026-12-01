@@ -165,8 +165,8 @@ theorem twWt_nhat {k : Type} [Field k] [CharP k 2] [Algebra K k] {V : Type} [Add
     simp [hζ, sq, map_mul, map_inv₀]
   show ρ (hatH hf hK σ hσ b w) (ρ ((twistedE6CoverData hf hK σ hσ).nhat a) v) =
     ω ^ (e b - twA f b a * e a) • ρ ((twistedE6CoverData hf hK σ hσ).nhat a) v
-  rw [← Module.End.mul_apply, ← map_mul, hG, map_mul, map_mul, Module.End.mul_apply,
-    Module.End.mul_apply, hv b w, map_smul, hv a (z⁻¹ * z⁻¹), hu, map_smul, map_smul, smul_smul]
+  rw [← mul_apply_eq_comp, ← map_mul, hG, map_mul, map_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp, hv b w, map_smul, hv a (z⁻¹ * z⁻¹), hu, map_smul, map_smul, smul_smul]
   congr 1
   have h2 : ((ζ⁻¹) ^ 2) ^ (e a) = ω ^ (-(twA f b a) * e a) := by
     have h3 : (ζ⁻¹) ^ 2 = ω ^ (-(twA f b a)) := by
@@ -184,7 +184,7 @@ theorem twWt_nhatProd {k : Type} [Field k] [CharP k 2] [Algebra K k] {V : Type} 
   induction l with
   | nil => simpa [twAct] using hv
   | cons a l ih =>
-    rw [List.map_cons, List.prod_cons, map_mul, Module.End.mul_apply]
+    rw [List.map_cons, List.prod_cons, map_mul, mul_apply_eq_comp]
     exact twWt_nhat hf K hK σ hσ ρ a ih
 
 @[expose] def twCls (K : Type) [Field K] [Finite K] [CharP K 2] (σ : K →+* K) (k : Type) [Field k]
@@ -415,7 +415,7 @@ theorem twCopies_core (hCop : TwCopiesNormalize hf K hK σ hσ)
     have h1 : Rhat hf hK σ hσ s g * N i = N i * Rhat hf hK σ hσ s g' := by rw [hg']; group
     refine ⟨ρ (Rhat hf hK σ hσ s g') f0, hFst0 g' f0 hf0, ?_⟩
     show ρ (N i) (ρ (Rhat hf hK σ hσ s g') f0) = ρ (Rhat hf hK σ hσ s g) (ρ (N i) f0)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, h1]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, h1]
   have hfix : ∀ i, ∀ f ∈ Fix i, (∀ c : orbitField TwistTag.E6 K σ s, σ' (uElt c) f = f) →
       ∃ c : k, f = c • ρ (N i) y := by
     intro i f hf hfu
@@ -425,7 +425,7 @@ theorem twCopies_core (hCop : TwCopiesNormalize hf K hK σ hσ)
       obtain ⟨c, hc⟩ := hXsurj i c'
       have h := hfu c
       have h2 : ρ (N i) (ρ (hatX hf hK σ hσ s c') f0) = ρ (N i) f0 := by
-        rw [← Module.End.mul_apply, ← map_mul, ← hc, map_mul, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, ← hc, map_mul, mul_apply_eq_comp]
         exact h
       exact hmap_inj i h2
     obtain ⟨c, hc⟩ := hfix0 f0 hf0 hall
@@ -434,7 +434,7 @@ theorem twCopies_core (hCop : TwCopiesNormalize hf K hK σ hσ)
     intro i c
     obtain ⟨c', hc'⟩ := hXinv i c
     show ρ (hatX hf hK σ hσ s c) (ρ (N i) y) = ρ (N i) y
-    rw [← Module.End.mul_apply, ← map_mul, hc', map_mul, Module.End.mul_apply, hvu0 c']
+    rw [← mul_apply_eq_comp, ← map_mul, hc', map_mul, mul_apply_eq_comp, hvu0 c']
   have hres := CurtisExc.finrank_iSup_orbitSpan σ' (fun i => ρ (N i) y) Fix hvF hFst hfix hvu
     Finset.univ (hli.comp (fun x : (↑(Finset.univ : Finset (Fin m')) : Set (Fin m')) => (x : Fin m'))
       Subtype.val_injective)
@@ -447,14 +447,14 @@ theorem twCopies_core (hCop : TwCopiesNormalize hf K hK σ hσ)
     have e1 : Rhat hf hK σ hσ s g * N i = N i * Rhat hf hK σ hσ s g' := by rw [hg']; group
     refine ⟨σ' g' y, Submodule.subset_span ⟨g', rfl⟩, ?_⟩
     show ρ (N i) (ρ (Rhat hf hK σ hσ s g') y) = ρ (Rhat hf hK σ hσ s g) (ρ (N i) y)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, e1]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, e1]
   · rw [orbitSpan, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨g, rfl⟩, rfl⟩
     obtain ⟨g'', hg''⟩ := hnormF i g
     have e1 : Rhat hf hK σ hσ s g'' * N i = N i * Rhat hf hK σ hσ s g := by rw [hg'']; group
     refine Submodule.subset_span ⟨g'', ?_⟩
     show ρ (Rhat hf hK σ hσ s g'') (ρ (N i) y) = ρ (N i) (ρ (Rhat hf hK σ hσ s g) y)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, e1]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, e1]
 
 include hf hK hσ in
 theorem twCopies_linearIndependent (hCop : TwCopiesNormalize hf K hK σ hσ)
@@ -631,7 +631,7 @@ theorem twDimGeOfSep (hWS : TwWeightShift hf K hK σ hσ) (hCop : TwCopiesNormal
           (ρ ((twistedE6CoverData hf hK σ hσ).nhatW (w p0.1))) := by
         intro a b hab
         have := congrArg (ρ ((twistedE6CoverData hf hK σ hσ).nhatW (w p0.1))⁻¹) hab
-        rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
+        rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
           map_one] at this
         simpa using this
       have := ((hcop p0.2.2).map' (ρ ((twistedE6CoverData hf hK σ hσ).nhatW (w p0.1)))

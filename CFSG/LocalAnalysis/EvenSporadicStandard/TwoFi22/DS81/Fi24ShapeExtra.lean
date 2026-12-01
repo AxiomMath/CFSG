@@ -29,8 +29,8 @@ theorem isExtraspecial_two_of_central_data {C : Type} [Group C] (Q : Subgroup C)
       c * y * c⁻¹ ∈ (center ↥Q).map Q.subtype := by
     intro c y hy
     obtain ⟨hyQ, hy⟩ := (memM y).1 hy
-    refine (memM _).2 ⟨Normal.conj_mem inferInstance y hyQ c, fun q hq => ?_⟩
-    have hq' : c⁻¹ * q * c ∈ Q := by simpa using Normal.conj_mem inferInstance q hq c⁻¹
+    refine (memM _).2 ⟨Normal.conj_mem (H := Q) y hyQ c, fun q hq => ?_⟩
+    have hq' : c⁻¹ * q * c ∈ Q := by simpa using Normal.conj_mem (H := Q) q hq c⁻¹
     have h := hy _ hq'
     calc q * (c * y * c⁻¹) = c * (c⁻¹ * q * c * y) * c⁻¹ := by group
       _ = c * (y * (c⁻¹ * q * c)) * c⁻¹ := by rw [h]

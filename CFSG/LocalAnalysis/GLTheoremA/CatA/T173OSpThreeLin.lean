@@ -57,14 +57,14 @@ theorem eqOn_of_fixes_flag [CharP F 2] {b : ↥(StatedSp ℓ F)} (hb3 : b ^ 3 = 
     have hbinv : spEnd b⁻¹ r = r := by
       have h1 : spEnd b r = r := hbR r hr
       have h2 := congrArg (spEnd b⁻¹) h1
-      rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-        Module.End.one_apply] at h2
+      rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+        one_apply_eq_self] at h2
       exact h2.symm
     have hiso := (CFSG.LocalAnalysis.ComponentInitial.mem_sesqUnitaryGroup).mp
       (spLin_mem b) v (spEnd b⁻¹ r)
     have hbr : spEnd b (spEnd b⁻¹ r) = r := by
-      rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one,
+        one_apply_eq_self]
     rw [hbr, hbinv] at hiso
     rw [map_sub, LinearMap.sub_apply, hiso, sub_self]
   have h2v : spEnd b (spEnd b v) = v := by
@@ -79,7 +79,7 @@ theorem eqOn_of_fixes_flag [CharP F 2] {b : ↥(StatedSp ℓ F)} (hb3 : b ^ 3 = 
   have h3 : spEnd b v = v := by
     have h1 : spEnd b (spEnd b (spEnd b v)) = v := by
       have := congrArg (fun f : Module.End F V => f v) (spEnd_pow (p := 3) hb3)
-      simpa [pow_three', Module.End.mul_apply] using this
+      simpa [pow_three', mul_apply_eq_comp] using this
     rw [h2v] at h1
     exact h1
   exact h3
@@ -99,7 +99,7 @@ theorem card_le_card_mul_pow_restrict [CharP F 2] (hF : Nat.card F = 2)
       map_mul' := by
         intro g h
         ext v
-        simp [spEnd_mul, Module.End.mul_apply] }
+        simp [spEnd_mul] }
   let ψ : E →* (Y ≃ₗ[F] Y) := FlagSplit.repAut ρ
   have hker : ψ.ker ≤ Subgroup.comap E.subtype N := by
     intro g hg
@@ -204,7 +204,7 @@ theorem spEnd_commutator_transvection [CharP F 2] {u v : Fin ℓ ⊕ Fin ℓ →
     rw [show (3 : F) = 1 + 2 by norm_num, htwo, add_zero]
   have h4 : (4 : F) = 0 := by
     rw [show (4 : F) = 2 + 2 by norm_num, htwo, add_zero]
-  simp only [Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul, one_mul,
+  simp only [mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul, one_mul,
     one_smul, hvu, huu, hvv, huv, add_zero, zero_smul, mul_zero, hnegF,
     mul_one]
   have h2V : ∀ w : V, w + w = 0 := fun w => by
@@ -251,7 +251,7 @@ theorem commutator_transvection_pow_three [CharP F 2] {u v : Fin ℓ ⊕ Fin ℓ
       (2 * spForm ℓ F x u + spForm ℓ F x v) • h2V v
   calc (spEnd c ^ 3) x = spEnd c (spEnd c (spEnd c x)) := by
         rw [pow_three']
-        simp only [Module.End.mul_apply]
+        simp only [mul_apply_eq_comp]
     _ = x := by
         rw [hc2, hc]
         simp only [map_add, map_smul, smul_eq_mul, hvu, huu, hvv, huv, LinearMap.add_apply, LinearMap.smul_apply, add_zero, mul_zero,

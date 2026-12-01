@@ -113,7 +113,7 @@ private theorem exists_inner_of_four (hq : 2 < p ^ f) (B : Subgroup (MulAut (uni
     calc g x * g x = g (x * x) := (map_mul g x x).symm
       _ = 1 := by rw [hx', map_one]
   have hrange : Nat.card g.range ≤ 2 := by
-    obtain ⟨σ, hσ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top g.range).mp
+    obtain ⟨σ, hσ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq g.range).mp
       (Subgroup.isCyclic g.range)
     have hσ2 : σ * σ = 1 := by
       have hmem : σ ∈ g.range := by rw [← hσ]; exact Subgroup.mem_zpowers σ

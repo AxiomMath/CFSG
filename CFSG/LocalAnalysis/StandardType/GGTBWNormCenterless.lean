@@ -50,7 +50,7 @@ theorem ggWNormConcl_of_centerless [Nontrivial V] {W : Subgroup (MulAut ↥A)}
   have hsf : s = w * f := by dsimp [f]; group
   have hsact : ∀ v, ggLin (p := p) ι s v = c • ggLin (p := p) ι w v := by
     intro v
-    rw [hsf, map_mul, LinearEquiv.mul_apply, hc, map_smul]
+    rw [hsf, map_mul, mul_apply_eq_comp, hc, map_smul]
   have hwm : ggLin (p := p) ι w ∈ ggHL ι φ h α :=
     ggLin_mem_ggHL_of_closure ι φ h α hW hw
   refine ⟨⟨Units.mk0 c hc0, ggLin (p := p) ι w, hwm, hsact⟩, ?_⟩
@@ -79,7 +79,7 @@ theorem ggWNormConcl_of_centerless [Nontrivial V] {W : Subgroup (MulAut ↥A)}
       rw [← hfw.mul_pow, ← hsf, hsr.1]
     simpa only [hw2, one_mul] using he
   have he := congrArg (fun g : MulAut ↥A => ggLin (p := p) ι g v₀) hf2
-  simp only [pow_two, map_mul, LinearEquiv.mul_apply, map_one] at he
+  simp only [pow_two, map_mul, mul_apply_eq_comp, map_one] at he
   change ggLin (p := p) ι f (ggLin (p := p) ι f v₀) = v₀ at he
   rw [hc, hc, smul_smul] at he
   have hzero : (c * c - 1) • v₀ = 0 := by rw [sub_smul, one_smul, he, sub_self]
@@ -99,7 +99,7 @@ theorem ggWNormConcl_of_centerless [Nontrivial V] {W : Subgroup (MulAut ↥A)}
     have heq : ggLin (p := p) ι s = LinearEquiv.neg (ZMod p) * ggLin (p := p) ι w := by
       apply LinearEquiv.ext
       intro v
-      rw [hsact, hcm', LinearEquiv.mul_apply]
+      rw [hsact, hcm', mul_apply_eq_comp]
       change (- (1 : ZMod p)) • ggLin (p := p) ι w v = -ggLin (p := p) ι w v
       exact _root_.neg_one_smul (R := ZMod p) (ggLin (p := p) ι w v)
     rw [heq]

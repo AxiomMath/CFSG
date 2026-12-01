@@ -55,7 +55,7 @@ theorem apply_single_eq_smul_of_commute {D : Set (Fin τ.rank → Kˣ)}
         diagEig a β • u (Finsupp.single β (1 : K)) := by
       have h2 := congrArg (fun f : Module.End K (RootModule τ K) => f (Finsupp.single β 1))
         (hu a ha)
-      simp only [Module.End.mul_apply] at h2
+      simp only [mul_apply_eq_comp] at h2
       rw [h2, rootDiag_single_eq, map_smul]
     have h3 := congrArg (fun w : RootModule τ K => w c) h1
     simp only [Finsupp.smul_apply, smul_eq_mul] at h3
@@ -85,7 +85,7 @@ theorem exists_unit_smul_of_commute {D : Set (Fin τ.rank → Kˣ)} {u : ModGL �
     have hinj : Function.Injective (u : Module.End K (RootModule τ K)) := by
       intro w w' hww'
       have := congrArg (fun z => ((u⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) z) hww'
-      simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+      simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
     have h1 := hinj (h.trans (map_zero _).symm)
     exact (one_ne_zero : (1 : K) ≠ 0) (by simpa using congrArg (fun w : RootModule τ K => w β) h1)
   refine ⟨Units.mk0 s hs0, h, ?_⟩
@@ -94,8 +94,8 @@ theorem exists_unit_smul_of_commute {D : Set (Fin τ.rank → Kˣ)} {u : ModGL �
     rw [Units.smul_def, map_smul, h, smul_smul, Units.val_inv_eq_inv_val, Units.val_mk0,
       inv_mul_cancel₀ hs0, one_smul]
   have h3 := congrArg (fun z => ((u⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) z) h2
-  simp only [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply] at h3
+  simp only [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self] at h3
   rw [← h3, Units.smul_def]
 
 theorem commutator_apply_single_of_commute {D : Set (Fin τ.rank → Kˣ)} {u v : ModGL τ K}
@@ -106,7 +106,7 @@ theorem commutator_apply_single_of_commute {D : Set (Fin τ.rank → Kˣ)} {u v 
       Finsupp.single β 1 := by
   obtain ⟨s, hs, hs'⟩ := exists_unit_smul_of_commute hu hsep
   obtain ⟨t, ht, ht'⟩ := exists_unit_smul_of_commute hv hsep
-  simp only [Units.val_mul, Module.End.mul_apply, map_smul, hs, hs', ht, ht', smul_smul]
+  simp only [Units.val_mul, mul_apply_eq_comp, map_smul, hs, hs', ht, ht', smul_smul]
   have h0 : (((t⁻¹ : Kˣ) : K) * (((s⁻¹ : Kˣ) : K) * ((t : K) * (s : K)))) = 1 := by
     simp only [Units.val_inv_eq_inv_val]
     field_simp

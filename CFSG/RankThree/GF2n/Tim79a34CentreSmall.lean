@@ -36,8 +36,8 @@ theorem padicValNat_card_statedSp (f : ℕ) (hf : 1 ≤ f) (r : ℕ) :
   obtain ⟨u, hu, hcard⟩ := card_statedSp_gf2f f hf r
   have hu0 : u ≠ 0 := hu.pos.ne'
   have hnd : ¬ 2 ∣ u := fun h => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr h)
-  rw [hcard, padicValNat.mul (by positivity) hu0, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hnd, add_zero]
+  rw [hcard, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hu0,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hnd, add_zero]
 
 theorem statedSp_rank_eq_of_iso {f n' n : ℕ} (hf : 1 ≤ f)
     (e : ↥(StatedSp n' (GaloisField 2 f)) ≃* ↥(StatedSp n (GaloisField 2 1))) :

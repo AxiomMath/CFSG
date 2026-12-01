@@ -262,7 +262,7 @@ theorem le_of_dvd_two_pow_sub {a c : ℕ} (hc : c < a) (h : 13 ∣ 2 ^ a - 2 ^ c
     | zero => norm_num
     | succ m ih =>
       rw [show 12 * (m + 1) = 12 * m + 12 by ring, pow_add, Nat.mul_mod, ih]
-      all_goals norm_num
+      norm_num
   have key : ∀ n : ℕ, 2 ^ n % 13 = 2 ^ (n % 12) % 13 := by
     intro n
     have hn : 2 ^ n = 2 ^ (12 * (n / 12)) * 2 ^ (n % 12) := by

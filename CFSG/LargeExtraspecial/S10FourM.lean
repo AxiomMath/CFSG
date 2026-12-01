@@ -51,7 +51,7 @@ theorem StronglyClosedL.fix_commSpace_conj_of_fix (_hSC : StronglyClosedL S g t)
   have h1 := hfixAll _ hne' hcomm' _ hv
   rw [map_inv, inv_inv] at h1
   have h2 := congrArg (fun y => ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) y) h1
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, apply_inv_apply_O] at h2
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp, apply_inv_apply_O] at h2
   exact h2
 
 theorem exists_fix_of_Abar_of_fix (hSC : StronglyClosedL S g t)
@@ -87,7 +87,7 @@ theorem exists_fix_of_Abar_of_fix (hSC : StronglyClosedL S g t)
   have := LinearMap.mem_ker.mp hwk
   rw [hf] at this
   simp only [LinearMap.domRestrict_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
-    Module.End.one_apply, sub_eq_zero] at this
+    one_apply_eq_self, sub_eq_zero] at this
   exact this
 
 theorem StronglyClosedL.commute_Abar_of_conj_of_fix (hSC : StronglyClosedL S g t)

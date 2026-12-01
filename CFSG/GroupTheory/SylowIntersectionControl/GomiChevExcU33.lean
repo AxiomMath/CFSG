@@ -236,7 +236,7 @@ private theorem eqLocus_map_u33
         calc g2F y * c = (c * g2F y * c⁻¹) * c := congrArg (· * c) h
           _ = c * g2F y := by group
       have h2' := congrArg (fun z : G2P => (z : Equiv.Perm (Fin 28))) h2
-      simpa [g2F_coe] using h2'
+      simpa [g2F_coe, Commute, SemiconjBy] using h2'
 
 theorem GomiExcU33.pCoreOf_inf_centralizer_ne_bot_of_mem_g2CG
     {c : Equiv.Perm (Fin 28)}

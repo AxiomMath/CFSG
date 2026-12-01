@@ -155,7 +155,7 @@ theorem map_psi_cent (φ : ↥L ≃* G) (u : G) :
   constructor
   · rintro ⟨g, hg, rfl⟩
     refine ⟨psi_mem φ g, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hg]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hg).map (psi φ)
   · rintro ⟨hkL, hkc⟩
     refine ⟨φ ⟨k, hkL⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, psi_phi φ k hkL⟩
     apply psi_inj φ
@@ -325,8 +325,10 @@ theorem noIrrFFOffender_of_co2CutData {G : Type} [Group G] (D : Co2CutData G)
       rintro _ ⟨y, ⟨c, hc, hy⟩, rfl⟩
       refine ⟨psi φ c, ?_, ?_⟩
       · refine ⟨psi_mem φ c, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-        have := congrArg (psi φ) (Subgroup.mem_centralizer_singleton_iff.1 hc)
-        simpa only [map_mul] using this
+        show (psi φ c) * ((psi φ) D.a * (psi φ) D.b) =
+          ((psi φ) D.a * (psi φ) D.b) * (psi φ) c
+        simpa only [map_mul] using
+          congrArg (psi φ) ((Subgroup.mem_centralizer_singleton_iff.1 hc).eq)
       · rcases hy with rfl | rfl
         · left
           rw [map_mul, map_mul, map_inv]

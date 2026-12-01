@@ -466,7 +466,7 @@ private lemma p9SignOm_exists_reflection_move_conj_of_odd
         = r * (C.move π η * C.tor f * (C.move π η)⁻¹) * r⁻¹ := by group
       _ = r * C.tor (ChoiceTwo.moveExp π η f) * r⁻¹ := by rw [hmt]; group
       _ = C.tor (ChoiceTwo.moveExp π η f) := by rw [hrt]; group
-  · rw [LinearEquiv.mul_apply, C.move_apply, hfix]
+  · rw [mul_apply_eq_comp, C.move_apply, hfix]
 
 theorem exists_omega_conj_iff_of_W0_eq_bot (hK : Nat.card K = 2)
     (hQ : (polarBilin Q).Nondegenerate) (C : OmCoord K Q A) (hW0 : C.W0 = ⊥)
@@ -693,7 +693,7 @@ theorem mem_of_commute_tor (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegener
   have hact : ∀ d x, g' (C.Φ (d, x)) = C.Φ (d, m x) := by
     intro d x
     have h1 : g' (C.Φ (d, x)) = (C.tor f₀)⁻¹ (C.Φ (torC f₀ d, m x)) := by
-      rw [hg'def, LinearEquiv.mul_apply, hm d x]
+      rw [hg'def, mul_apply_eq_comp, hm d x]
     rw [h1]
     have hcomp : torC (-f₀) (torC f₀ d) = d := by
       rw [← torC_add, neg_add_cancel, torC_zero]
@@ -788,7 +788,7 @@ theorem even_moveExp_iff_fixes_W0
     have hg_eq : g = m * r := by dsimp only [r]; group
     intro x
     calc g (C.Φ (0, x)) = m (r (C.Φ (0, x))) := by
-          rw [hg_eq, LinearEquiv.mul_apply]
+          rw [hg_eq, mul_apply_eq_comp]
       _ = m (C.Φ (0, x)) := by rw [← hf₀]; exact congrArg m (p9SignOm_tor_Φ_zero C f₀ x)
       _ = C.Φ (0, x) := hfix_m x
   · intro hfix
@@ -799,7 +799,7 @@ theorem even_moveExp_iff_fixes_W0
         simpa using h.symm
       calc r (C.Φ (0, x)) = m⁻¹ (g (C.Φ (0, x))) := by
             dsimp only [r]
-            rw [LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp]
         _ = m⁻¹ (C.Φ (0, x)) := by rw [hfix]
         _ = C.Φ (0, x) := hm_inv_fix
     obtain ⟨f₀, m₀, hm₀⟩ := exists_torC_of_commute hK C hcomm_r
@@ -817,7 +817,7 @@ theorem even_moveExp_iff_fixes_W0
     have hr_eq : r = C.tor f₀ := by
       apply C.ext_Φ
       intro d x
-      rw [hm₀ d x, hm₀_one, Module.End.one_apply, C.tor_acts]
+      rw [hm₀ d x, hm₀_one, one_apply_eq_self, C.tor_acts]
     have hrΩ : r ∈ omegaGroup Q hQ := by
       rw [hr_eq]
       exact p9SignOm_tor_mem_omega hQ C f₀

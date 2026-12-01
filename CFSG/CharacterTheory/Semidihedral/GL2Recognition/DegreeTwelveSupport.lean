@@ -38,13 +38,13 @@ theorem invariants_inf_le_sup (ρ : Representation ℂ G V) (A B : Subgroup G) :
   let S : Subgroup G :=
     { carrier := {g | ρ g v = v}
       mul_mem' := fun {g h} hg hh => by
-        simp only [Set.mem_ofPred_eq, map_mul, Module.End.mul_apply] at hg hh ⊢
+        simp only [Set.mem_ofPred_eq, map_mul, mul_apply_eq_comp] at hg hh ⊢
         rw [hh, hg]
       one_mem' := by simp
       inv_mem' := fun {g} hg => by
         simp only [Set.mem_ofPred_eq] at hg ⊢
         conv_lhs => rw [← hg]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have hAS : A ≤ S := fun x hx => hA ⟨x, hx⟩
   have hBS : B ≤ S := fun x hx => hB ⟨x, hx⟩
   intro x

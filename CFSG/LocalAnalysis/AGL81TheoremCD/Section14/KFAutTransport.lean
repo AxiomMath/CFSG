@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S12.InputsSec15
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFAutStrongSup
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8101UIrr
 import TauCeti.GroupTheory.SemidirectProduct
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -43,17 +44,17 @@ theorem ker_autMap_le {F Y R : Subgroup X} (hRF : R ≤ Subgroup.normalizer (F :
   have hgC : (g : X) ∈ Subgroup.centralizer (F : Set X) :=
     mem_centralizer_of_mem_ker_autMap hRF hF hg
   obtain ⟨k, hkF, r, hrR, hgr⟩ :=
-    (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left (H := F) (K := R) hRF).mp g.2
+    (_root_.Subgroup.mem_sup_of_right_le_normalizer_left (H := F) (K := R) hRF).mp g.2
   have hgN : (g : X) ∈ Subgroup.normalizer (Y : Set X) :=
     (Subgroup.centralizer_le_normalizer (Y : Set X)) ((Subgroup.centralizer_le hYF) hgC)
   have hkY : k ∈ Y := by
     refine hFY (Subgroup.mem_inf.mpr ⟨hkF, ?_⟩)
     have hrN : r⁻¹ ∈ Subgroup.normalizer (Y : Set X) := Subgroup.inv_mem _ (hRY hrR)
-    have hkg : k = (g : X) * r⁻¹ := by rw [hgr]; group
+    have hkg : k = (g : X) * r⁻¹ := by rw [← hgr]; group
     rw [hkg]
     exact Subgroup.mul_mem _ hgN hrN
   exact Subgroup.mem_subgroupOf.mpr (by
-    rw [hgr]
+    rw [← hgr]
     exact Subgroup.mul_mem_sup hkY hrR)
 
 theorem not_dvd_card_ker_autMap {F R : Subgroup X} {p : ℕ} [Fact p.Prime] [Finite X]

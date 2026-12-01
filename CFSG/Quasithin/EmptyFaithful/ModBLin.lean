@@ -49,7 +49,7 @@ theorem detRestrict_eq_one (N : Subgroup K) [N.Normal] (hperf : commutator (K �
     (hE : ∀ k : K, ∀ v ∈ E, (ρ k : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ E) (k : K) :
     detRestrict ρ E hE k = 1 := by
   have hcomm : commutator K ≤ (detRestrict ρ E hE).ker :=
-    Abelianization.commutator_subset_ker (detRestrict ρ E hE)
+    Group.Abelianization.commutator_le_ker (detRestrict ρ E hE)
   have hNker : ∀ n ∈ N, detRestrict ρ E hE n = 1 := by
     intro n hn
     apply Units.ext

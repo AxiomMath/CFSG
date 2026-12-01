@@ -548,7 +548,7 @@ theorem rho_repP_cosetAct
     Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, incl_coe]; exact rep_mul_eq k g)
   have h' : (repP (cosetAct k g))⁻¹ = g⁻¹ * (repP k)⁻¹ * incl (factor k g) := by
     rw [eq_inv_mul_of_mul_eq h.symm, mul_inv_rev, mul_inv_rev, inv_inv, mul_assoc]
-  rw [h', map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hv]
+  rw [h', map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hv]
 
 theorem phiL_T
     (ρ : P →* Module.End (ZMod 2) V) {v : V} (hv : ∀ s : S, ρ (incl s) v = v) (g : P)
@@ -570,14 +570,14 @@ theorem phiL_orbit
   have hy3 : y (y (y w)) = w := by
     have : y * y * y = 1 := by
       rw [← map_mul, ← map_mul, ← pow_three', inv_pow, x0P_pow_three, inv_one, map_one]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, this, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, this, one_apply_eq_self]
   apply hfix
   have hyu : y (w + y w + y (y w)) = w + y w + y (y w) := by
     rw [map_add, map_add, hy3]
     abel
   calc ρ x0P (w + y w + y (y w)) = ρ x0P (y (w + y w + y (y w))) := by rw [hyu]
     _ = w + y w + y (y w) := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 end Prop33
 

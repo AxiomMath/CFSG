@@ -211,7 +211,7 @@ theorem ggQ2_bridge {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs
     have heq : M.model (Additive.ofMul ((ψ * φ) b)) =
         w' (ggLin (p := p) M.model φ (M.model (Additive.ofMul b))) := by
       rw [← ggLin_apply_ofMul (p := p) M.model (ψ * φ) b, map_mul,
-        LinearEquiv.mul_apply, hψw]
+        mul_apply_eq_comp, hψw]
     rw [heq]
     exact hw' _ hbspan
   rw [hDxy]

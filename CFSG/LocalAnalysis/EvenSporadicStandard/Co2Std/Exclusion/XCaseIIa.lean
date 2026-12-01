@@ -451,6 +451,7 @@ theorem XHyp.concl_of_le_centralizer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ 
         rw [← hm, ← hn]
         exact zpow_mul_comm z m n
       have : Group.IsPerfect K := hK.1.1
+      have : Subsingleton K := Group.IsPerfect.subsingleton_of_isMulCommutative
       have hbot : K = ⊥ := Subgroup.eq_bot_of_subsingleton K
       exact (Subgroup.nontrivial_iff_ne_bot K).mp (isQuasisimple_nontrivial hK.1) hbot
     · have hKQ' : K ≤ ⁅Q, Q⁆ :=
@@ -484,7 +485,7 @@ theorem XHyp.concl_of_le_centralizer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ 
       intro p
       have htop : (Equiv.Perm.sign.comp πP).ker = ⊤ := by
         rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := P)]
-        exact Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp πP)
+        exact Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp πP)
       have hpker : p ∈ (Equiv.Perm.sign.comp πP).ker := by
         rw [htop]
         exact Subgroup.mem_top p
@@ -507,7 +508,7 @@ theorem XHyp.concl_of_le_centralizer [Finite X] (h : XHyp ρ Q V₁ V₂ z Q₁ 
           ⟨(y : Equiv.Perm α), hrange_alt y.2⟩)
     have : Group.IsPerfect πP.range := Group.IsPerfect.range (f := πP)
     have hrange : πP.range = ⊥ := by
-      have : Subsingleton πP.range := inferInstance
+      have : Subsingleton πP.range := Group.IsPerfect.subsingleton_of_isMulCommutative
       exact Subgroup.eq_bot_of_subsingleton πP.range
     apply le_bot_iff.mp
     intro p hp

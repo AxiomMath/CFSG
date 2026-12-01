@@ -587,8 +587,8 @@ theorem eq_zero_of_forall_mul_add_mul_pow [Finite K] {θ : ℕ} (hθ : 1 < θ)
       (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_X_pow_le θ)
     calc P.natDegree ≤ θ := (Polynomial.natDegree_add_le _ _).trans (max_le hd1 hd2)
       _ < Fintype.card K := by rwa [← Nat.card_eq_fintype_card]
-  have h1 := congrArg (fun p => Polynomial.coeff p 1) hP0
-  have h2 := congrArg (fun p => Polynomial.coeff p θ) hP0
+  have h1 := congrArg (fun p => p.coeff 1) hP0
+  have h2 := congrArg (fun p => p.coeff θ) hP0
   simp [P, Polynomial.coeff_X, Polynomial.coeff_X_pow, hθ.ne] at h1 h2
   exact ⟨h1, h2⟩
 

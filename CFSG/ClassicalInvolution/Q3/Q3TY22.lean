@@ -120,7 +120,7 @@ theorem twinYPatternAtL3_td4 (h3 : OddThreeFreeInput) (hcls : TwinInvolution3) :
     have hαr : α r = r :=
       eq_of_fixed_of_pow3 θ c.d.ker_le c.ker_cop α σ hαθ (cq.pow3 _ hR) hfix r hr
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hconj r v, hαr]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hconj r v, hαr]
   obtain ⟨J₁, hJ₁, N, hN, hKJ₁, hβJ₁, hKN, hβN, hJ₁N⟩ := exists_chain_members_td4_3 hΩ hex
     hP1u' hO3u' hty' hKu hcfg.memβ hR.cls hcfg.clsβ hcfg.linear
   have hJ₁z : J₁ ∈ centralizingMembers (conjClass3 K) {z} :=

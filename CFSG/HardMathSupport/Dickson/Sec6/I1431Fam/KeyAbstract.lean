@@ -55,7 +55,7 @@ theorem lift_blocks_of_orbit_family_sq {Xs : Type} [Group Xs] [Finite Xs] (q : �
       (∀ i, N i ≤ Subgroup.centralizer ({a} : Set Xs)) ∧
       (∀ i, ∀ g ∈ Subgroup.centralizer ({a} : Set Xs), ∀ m ∈ N i, g * m * g⁻¹ ∈ N i) ∧
       (∀ i, CFSG.IsQuasisimple (N i)) ∧
-      (∃ k : ℕ, ∀ g ∈ derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
+      (∃ k : ℕ, ∀ g ∈ Subgroup.derivedSeries ↥(Subgroup.centralizer ({a} : Set Xs)) k,
         (g : Xs) ∈ ⨆ i, N i) ∧
       (∀ i, IsTypeL2 q (N i) → ∀ _b ∈ Subgroup.centralizer ({a} : Set Xs), _b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, _b * m * _b⁻¹ = s * m * s⁻¹) :=

@@ -37,9 +37,9 @@ theorem omqnfActs.mul {n : ℕ} {K : Type*} [Field K] {b c : K} {π₁ π₂ : E
     (hs₂ : SpIsSign s₂) :
     omqnfActs n b c (π₁ * π₂) (fun a => s₂ a * s₁ (π₂ a)) (T₁ * T₂) := by
   refine ⟨fun x => ?_, fun p => ?_⟩
-  · rw [spMonoPerm_mul hs₁ hs₂, LinearEquiv.mul_apply, h₂.1, h₁.1]
+  · rw [spMonoPerm_mul hs₁ hs₂, mul_apply_eq_comp, h₂.1, h₁.1]
     rfl
-  · rw [LinearEquiv.mul_apply, h₂.2, h₁.2]
+  · rw [mul_apply_eq_comp, h₂.2, h₁.2]
     have hprod : ∏ a, s₂ a * s₁ (π₂ a) = (∏ a, s₂ a) * ∏ a, s₁ a := by
       rw [Finset.prod_mul_distrib, Equiv.prod_comp π₂ s₁]
     rw [hprod]
@@ -79,7 +79,7 @@ theorem omqnfActs.mul_self_eq_one {n : ℕ} {K : Type*} [Field K] {b c : K}
       rw [← Pi.single_smul']
       simp
     rw [hx]
-    simp only [LinearEquiv.coe_coe, LinearEquiv.mul_apply, map_smul, hTT, LinearMap.id_apply]
+    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, map_smul, hTT, LinearMap.id_apply]
   exact congrArg (fun f : Vm n K →ₗ[K] Vm n K => f v) hlin
 
 end CFSG.LocalAnalysis.WeakClosure81

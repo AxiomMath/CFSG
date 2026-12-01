@@ -32,7 +32,8 @@ theorem normalizer_le_centralizer_of_sqDerivedEq {P : Subgroup G} {t : G}
       have : t = g⁻¹ * (g * t * g⁻¹) * g := by group
       rw [this, h1]
       group
-    rw [ht1, mul_one, one_mul]
+    rw [ht1]
+    exact Commute.one_right g
   · rw [hsq] at h1
     calc g * t = g * t * g⁻¹ * g := by group
       _ = t * g := by rw [h1]

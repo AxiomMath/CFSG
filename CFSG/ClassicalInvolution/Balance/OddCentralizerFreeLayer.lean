@@ -183,7 +183,7 @@ theorem exists_mem_modOdd_ne_one_centralizes_weak (Fr : WeakPreFrame F Ω E S) {
     exact hf1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hsq h))
   · intro y hy
     obtain ⟨k, hkK, rfl⟩ := mem_modOdd_iff.mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg (oddQuotMk a) (Subtype.ext ((mem_axisSub_iff.mp hfax).2 (k : G) hkK))
 
 theorem FrameGeneratedAt.centralizedGeneratedAt_weak (Fr : WeakPreFrame F Ω E S) {a : G}

@@ -61,8 +61,7 @@ theorem CovModelI4.conj (hQ : Q.Nondegenerate) {g : OGroup Q} (hg : CovModelI4 h
       refine subset_closure ⟨⟨(omegaGroup_normal hQ).conj_mem x hxL.1 a, ?_⟩, ?_⟩
       · change (a * x * a⁻¹) ∈ Subgroup.centralizer ({a * g * a⁻¹} : Set (OGroup Q))
         rw [Subgroup.mem_centralizer_singleton_iff]
-        rw [show (a * x * a⁻¹) * (a * g * a⁻¹) = a * (x * g) * a⁻¹ by group, hxcen]
-        group
+        exact ((commute_iff_eq x g).mpr hxcen).conj a
       · have h1 : orderOf ((MulAut.conj a) x) = orderOf x :=
           MulEquiv.orderOf_eq (MulAut.conj a) x
         rw [MulAut.conj_apply] at h1

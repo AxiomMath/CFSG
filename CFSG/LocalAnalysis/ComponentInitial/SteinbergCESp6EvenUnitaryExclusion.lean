@@ -118,7 +118,9 @@ theorem sp6_lagrangian_branch (hF : Sp6LagrangianFullOddCoreStmt) (hGs : IsSimpl
   have hLbot : L ≠ ⊥ := by
     rintro rfl
     have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ center ↥(⊥ : Subgroup G)) := hL.1.2
-    exact not_nontrivial _ hs.toNontrivial
+    have hsub : Subsingleton (↥(⊥ : Subgroup G) ⧸ center ↥(⊥ : Subgroup G)) :=
+      QuotientGroup.subsingleton_iff.2 (Subgroup.center_eq_top_iff.2 inferInstance)
+    exact @not_nontrivial _ hsub hs.toNontrivial
   have hLn : ¬ L.Normal := fun hN => by
     have := hN
     exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal L).elim hLbot hLtop

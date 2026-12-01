@@ -635,13 +635,17 @@ theorem rkIdx_le_of_map_le {W₁ W₂ : Type*} [CommGroup W₁] [CommGroup W₂]
     have h1' : Nat.card W₁ = Nat.card W₂ * Nat.card q.ker := by
       simpa using h1.symm
     unfold rk
-    rw [h1', padicValNat.mul (Nat.card_pos (α := W₂)).ne'
+    rw [h1']
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (Nat.card_pos (α := W₂)).ne'
       (Nat.card_pos (α := ↥(q.ker))).ne']
   have hH : rk H₁ = rk ↥(H₁.map q) + rk ↥(H₁ ⊓ q.ker) := by
     have h1 := CFSG.Quasithin.B1More.card_map_mul_card_inf_ker H₁ q
     have h1' : Nat.card ↥H₁ = Nat.card ↥(H₁.map q) * Nat.card ↥(H₁ ⊓ q.ker) := h1.symm
     unfold rk
-    rw [h1', padicValNat.mul (Nat.card_pos (α := ↥(H₁.map q))).ne'
+    rw [h1']
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (Nat.card_pos (α := ↥(H₁.map q))).ne'
       (Nat.card_pos (α := ↥(H₁ ⊓ q.ker))).ne']
   have h1 : rk ↥H₁ + rkIdx H₁ = rk W₁ := rk_add_rkIdx H₁
   have h2 : rk ↥H₂ + rkIdx H₂ = rk W₂ := rk_add_rkIdx H₂

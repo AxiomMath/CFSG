@@ -166,7 +166,7 @@ theorem ch36408_eh_all (he : e < 12) : ch36408_eh e = true := by
       exact h1
   have hOK : hOK16 16384 (wrEM e) 128 (wrED e 4) = true := by
     rw [hOK16, hH1, hH2, hcnt]
-    all_goals rfl
+    rfl
   have hT : treeB 16384 4 (wrEM e) (wrED e 5) (wrED e 7) = true := by
     rw [treeB, hG, Bool.true_and, allB_true_iff]
     intro c hc
@@ -174,7 +174,7 @@ theorem ch36408_eh_all (he : e < 12) : ch36408_eh e = true := by
     rw [wrEhU, Bool.and_eq_true] at h
     exact h.2
   rw [ch36408_eh, hOK, hT, hky]
-  all_goals rfl
+  rfl
 
 theorem ch36408_ecm_all (he : e < 12) : ch36408_ecm e = true := by
   interval_cases e

@@ -106,7 +106,7 @@ theorem mk_mem_centralizer_singleton {g x : G} (hgH : g ∈ H) (hxH : x ∈ H)
     QuotientGroup.mk' (CFSG.oddCore H) (⟨g, hgH⟩ : H) ∈
       Subgroup.centralizer ({QuotientGroup.mk' (CFSG.oddCore H) (⟨x, hxH⟩ : H)} :
         Set (H ⧸ CFSG.oddCore H)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg ⊢
   rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext hg

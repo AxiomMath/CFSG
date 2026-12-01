@@ -179,7 +179,7 @@ theorem normal_subgroupOf_of_l34SuzOdd (hS : L34SuzOddSetting A t)
     have hKbar_le_Cbar : Kbar ≤ Cbar := by
       intro y hy
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
@@ -276,7 +276,7 @@ theorem normal_subgroupOf_of_l34SuzOdd (hS : L34SuzOddSetting A t)
         rw [show H = (Kg.subgroupOf A).map qA from rfl, ← Subgroup.map_commutator, hKgsubperf]
       have hHleCbar : H ≤ Cbar := by
         rintro y ⟨x, hx, rfl⟩
-        rw [Subgroup.mem_centralizer_singleton_iff]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
         rw [← map_mul, ← map_mul]
         congr 1
         apply Subtype.ext

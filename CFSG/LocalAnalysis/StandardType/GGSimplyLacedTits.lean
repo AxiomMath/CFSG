@@ -389,11 +389,11 @@ theorem ggSimplyLaced_simple_noncomm [Finite ι] {M : CoxeterMatrix ι} (hM : GG
     have h := congrArg (titsRep hM) hcomm
     simpa [map_mul, titsRep_simple] using h
   have hlhs : (titsRefl M i * titsRefl M j) (titsE i) = titsE j := by
-    rw [Module.End.mul_apply, titsRefl_titsE_of_three M (Ne.symm hne) hji]
+    rw [mul_apply_eq_comp, titsRefl_titsE_of_three M (Ne.symm hne) hji]
     rw [add_comm (titsE j) (titsE i)]
     rw [titsRefl_add_titsE_of_three M hne h]
   have hrhs : (titsRefl M j * titsRefl M i) (titsE i) = - titsE i - titsE j := by
-    rw [Module.End.mul_apply, titsRefl_titsE_self M i,
+    rw [mul_apply_eq_comp, titsRefl_titsE_self M i,
       titsRefl_neg_titsE_of_three M hne h]
   have hcoord : ((titsRefl M i * titsRefl M j) (titsE i)) i =
       ((titsRefl M j * titsRefl M i) (titsE i)) i := by

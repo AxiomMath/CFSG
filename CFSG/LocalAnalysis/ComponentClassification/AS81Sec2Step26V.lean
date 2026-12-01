@@ -257,38 +257,38 @@ theorem coe_conjS {n : G} (hn : n ∈ normalizer (S : Set G)) (a : ↥S) :
   rfl
 
 @[expose] noncomputable def abelConj (n : G) (hn : n ∈ normalizer (S : Set G)) :
-    Abelianization ↥S →* Abelianization ↥S :=
-  Abelianization.map (conjS n hn)
+    Group.Abelianization ↥S →* Group.Abelianization ↥S :=
+  Group.Abelianization.map (conjS n hn)
 
 omit [Finite G] in
 theorem abelConj_of {n : G} (hn : n ∈ normalizer (S : Set G)) (a : ↥S) :
-    abelConj n hn (Abelianization.of a) = Abelianization.of (conjS n hn a) :=
-  Abelianization.map_of _ _
+    abelConj n hn (Group.Abelianization.of a) = Group.Abelianization.of (conjS n hn a) :=
+  Group.Abelianization.map_of _ _
 
 omit [Finite G] in
 theorem abelConj_abelConj {a b : G} (ha : a ∈ normalizer (S : Set G))
-    (hb : b ∈ normalizer (S : Set G)) (m : Abelianization ↥S) :
+    (hb : b ∈ normalizer (S : Set G)) (m : Group.Abelianization ↥S) :
     abelConj a ha (abelConj b hb m) = abelConj (a * b) (mul_mem ha hb) m := by
   induction m using QuotientGroup.induction_on with
   | H x =>
-    show abelConj a ha (abelConj b hb (Abelianization.of x)) =
-      abelConj (a * b) (mul_mem ha hb) (Abelianization.of x)
+    show abelConj a ha (abelConj b hb (Group.Abelianization.of x)) =
+      abelConj (a * b) (mul_mem ha hb) (Group.Abelianization.of x)
     rw [abelConj_of, abelConj_of, abelConj_of]
     congr 1
     exact Subtype.ext (by simp only [coe_conjS]; group)
 
 omit [Finite G] in
-theorem abelConj_one (m : Abelianization ↥S) : abelConj 1 (one_mem _) m = m := by
+theorem abelConj_one (m : Group.Abelianization ↥S) : abelConj 1 (one_mem _) m = m := by
   induction m using QuotientGroup.induction_on with
   | H x =>
-    show abelConj 1 (one_mem _) (Abelianization.of x) = Abelianization.of x
+    show abelConj 1 (one_mem _) (Group.Abelianization.of x) = Group.Abelianization.of x
     rw [abelConj_of]
     congr 1
     exact Subtype.ext (by simp only [coe_conjS]; group)
 
 omit [Finite G] in
 theorem abelConj_congr {a b : G} (ha : a ∈ normalizer (S : Set G))
-    (hb : b ∈ normalizer (S : Set G)) (hab : a = b) (m : Abelianization ↥S) :
+    (hb : b ∈ normalizer (S : Set G)) (hab : a = b) (m : Group.Abelianization ↥S) :
     abelConj a ha m = abelConj b hb m := by
   subst hab
   rfl
@@ -314,12 +314,12 @@ theorem card_sup_mul_card_inf {A B : Subgroup G} (hB : B ≤ normalizer (A : Set
   rw [← h1, ← h2]
   ring
 
-@[expose] noncomputable def coordProd (q : Fin 5 → Abelianization ↥S) (v : Fin 5 → ZMod 2) :
-    Abelianization ↥S :=
+@[expose] noncomputable def coordProd (q : Fin 5 → Group.Abelianization ↥S) (v : Fin 5 → ZMod 2) :
+    Group.Abelianization ↥S :=
   ∏ i, q i ^ (v i).val
 
 omit [Finite G] in
-theorem coordProd_comp (q : Fin 5 → Abelianization ↥S) (σ : Equiv.Perm (Fin 5))
+theorem coordProd_comp (q : Fin 5 → Group.Abelianization ↥S) (σ : Equiv.Perm (Fin 5))
     (v : Fin 5 → ZMod 2) : coordProd (q ∘ σ) v = coordProd q (act σ v) := by
   rw [coordProd, coordProd]
   conv_rhs => rw [← Equiv.prod_comp σ]
@@ -327,8 +327,8 @@ theorem coordProd_comp (q : Fin 5 → Abelianization ↥S) (σ : Equiv.Perm (Fin
   simp [act]
 
 omit [Finite G] in
-theorem map_coordProd (f : Abelianization ↥S →* Abelianization ↥S)
-    (q : Fin 5 → Abelianization ↥S) (v : Fin 5 → ZMod 2) :
+theorem map_coordProd (f : Group.Abelianization ↥S →* Group.Abelianization ↥S)
+    (q : Fin 5 → Group.Abelianization ↥S) (v : Fin 5 → ZMod 2) :
     f (coordProd q v) = coordProd (f ∘ q) v := by
   rw [coordProd, coordProd, map_prod]
   simp [map_pow]
@@ -337,25 +337,25 @@ variable (hS : Special S Z)
 include hS
 
 omit [Finite G] in
-theorem abel_of_eq_one_iff {a : ↥S} : Abelianization.of a = 1 ↔ (a : G) ∈ Z := by
-  rw [← MonoidHom.mem_ker, Abelianization.ker_of, mem_commutator_iff_mem, hS.comm]
+theorem abel_of_eq_one_iff {a : ↥S} : Group.Abelianization.of a = 1 ↔ (a : G) ∈ Z := by
+  rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of, mem_commutator_iff_mem, hS.comm]
 
 omit [Finite G] in
 theorem abel_of_eq_of_iff {a b : ↥S} :
-    Abelianization.of a = Abelianization.of b ↔ (a : G)⁻¹ * b ∈ Z := by
+    Group.Abelianization.of a = Group.Abelianization.of b ↔ (a : G)⁻¹ * b ∈ Z := by
   rw [← inv_mul_eq_one, ← map_inv, ← map_mul, abel_of_eq_one_iff hS]
   rfl
 
 omit [Finite G] in
-theorem abel_mul_self (q : Abelianization ↥S) : q * q = 1 := by
+theorem abel_mul_self (q : Group.Abelianization ↥S) : q * q = 1 := by
   induction q using QuotientGroup.induction_on with
   | H a =>
-    show Abelianization.of a * Abelianization.of a = 1
+    show Group.Abelianization.of a * Group.Abelianization.of a = 1
     rw [← map_mul, abel_of_eq_one_iff hS]
     exact hS.sq a a.2
 
 omit [Finite G] in
-theorem pow_val_add (q : Abelianization ↥S) (α β : ZMod 2) :
+theorem pow_val_add (q : Group.Abelianization ↥S) (α β : ZMod 2) :
     q ^ (α + β).val = q ^ α.val * q ^ β.val := by
   rcases zmod2_cases α with rfl | rfl <;> rcases zmod2_cases β with rfl | rfl
   · simp
@@ -365,14 +365,14 @@ theorem pow_val_add (q : Abelianization ↥S) (α β : ZMod 2) :
     rw [h2, ZMod.val_zero, pow_zero, ZMod.val_one, pow_one, abel_mul_self hS]
 
 omit [Finite G] in
-theorem coordProd_add (q : Fin 5 → Abelianization ↥S) (v w : Fin 5 → ZMod 2) :
+theorem coordProd_add (q : Fin 5 → Group.Abelianization ↥S) (v w : Fin 5 → ZMod 2) :
     coordProd q (v + w) = coordProd q v * coordProd q w := by
   rw [coordProd, coordProd, coordProd, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [Pi.add_apply, pow_val_add hS]
 
 omit [Finite G] hS in
-theorem coordProd_single (q : Fin 5 → Abelianization ↥S) (i : Fin 5) :
+theorem coordProd_single (q : Fin 5 → Group.Abelianization ↥S) (i : Fin 5) :
     coordProd q (Pi.single i 1) = q i := by
   rw [coordProd, Finset.prod_eq_single i]
   · simp
@@ -382,11 +382,11 @@ theorem coordProd_single (q : Fin 5 → Abelianization ↥S) (i : Fin 5) :
     exact absurd (Finset.mem_univ i) h
 
 omit [Finite G] hS in
-theorem coordProd_zero (q : Fin 5 → Abelianization ↥S) : coordProd q 0 = 1 := by
+theorem coordProd_zero (q : Fin 5 → Group.Abelianization ↥S) : coordProd q 0 = 1 := by
   simp [coordProd]
 
 omit [Finite G] in
-theorem coordProd_eq_one_iff {q : Fin 5 → Abelianization ↥S} (hq1 : ∀ i, q i ≠ 1)
+theorem coordProd_eq_one_iff {q : Fin 5 → Group.Abelianization ↥S} (hq1 : ∀ i, q i ≠ 1)
     (hq2 : ∀ i j, i ≠ j → q i ≠ q j) (hall : coordProd q 1 = 1) (v : Fin 5 → ZMod 2) :
     coordProd q v = 1 ↔ v = 0 ∨ v = 1 := by
   constructor
@@ -410,7 +410,7 @@ theorem coordProd_eq_one_iff {q : Fin 5 → Abelianization ↥S} (hq1 : ∀ i, q
     · exact hall
 
 omit [Finite G] in
-theorem exists_isEven_coordProd_eq (q : Fin 5 → Abelianization ↥S) (hall : coordProd q 1 = 1)
+theorem exists_isEven_coordProd_eq (q : Fin 5 → Group.Abelianization ↥S) (hall : coordProd q 1 = 1)
     (v : Fin 5 → ZMod 2) : ∃ w, IsEven w ∧ coordProd q w = coordProd q v := by
   have hcases : ∀ v : Fin 5 → ZMod 2, IsEven v ∨ IsEven (v + 1) := by decide
   rcases hcases v with h | h
@@ -418,12 +418,12 @@ theorem exists_isEven_coordProd_eq (q : Fin 5 → Abelianization ↥S) (hall : c
   · exact ⟨v + 1, h, by rw [coordProd_add hS, hall, mul_one]⟩
 
 open Classical in
-@[expose] noncomputable def coordDecode (q : Fin 5 → Abelianization ↥S) (m : Abelianization ↥S) :
+@[expose] noncomputable def coordDecode (q : Fin 5 → Group.Abelianization ↥S) (m : Group.Abelianization ↥S) :
     Fin 5 → ZMod 2 :=
   if h : ∃ v, IsEven v ∧ coordProd q v = m then Classical.choose h else 0
 
 omit [Finite G] in
-theorem eq_of_coordProd_eq {q : Fin 5 → Abelianization ↥S}
+theorem eq_of_coordProd_eq {q : Fin 5 → Group.Abelianization ↥S}
     (hker : ∀ v, coordProd q v = 1 ↔ v = 0 ∨ v = 1) {v w : Fin 5 → ZMod 2} (hv : IsEven v)
     (hw : IsEven w) (h : coordProd q v = coordProd q w) : v = w := by
   have h1 : coordProd q (v + w) = 1 := by
@@ -437,7 +437,7 @@ theorem eq_of_coordProd_eq {q : Fin 5 → Abelianization ↥S}
     exact absurd hvw (by decide)
 
 omit [Finite G] in
-theorem coordDecode_coordProd {q : Fin 5 → Abelianization ↥S}
+theorem coordDecode_coordProd {q : Fin 5 → Group.Abelianization ↥S}
     (hker : ∀ v, coordProd q v = 1 ↔ v = 0 ∨ v = 1) {v : Fin 5 → ZMod 2} (hv : IsEven v) :
     coordDecode q (coordProd q v) = v := by
   have h : ∃ w, IsEven w ∧ coordProd q w = coordProd q v := ⟨v, hv, rfl⟩
@@ -445,7 +445,7 @@ theorem coordDecode_coordProd {q : Fin 5 → Abelianization ↥S}
   obtain ⟨hw, hwv⟩ := Classical.choose_spec h
   exact eq_of_coordProd_eq hS hker hw hv hwv
 
-@[expose] def coordRange (q : Fin 5 → Abelianization ↥S) : Subgroup (Abelianization ↥S) where
+@[expose] def coordRange (q : Fin 5 → Group.Abelianization ↥S) : Subgroup (Group.Abelianization ↥S) where
   carrier := {m | ∃ v, coordProd q v = m}
   mul_mem' := by
     rintro _ _ ⟨v, rfl⟩ ⟨w, rfl⟩
@@ -455,12 +455,12 @@ theorem coordDecode_coordProd {q : Fin 5 → Abelianization ↥S}
     rintro _ ⟨v, rfl⟩
     exact ⟨v, (inv_eq_of_mul_eq_one_right (abel_mul_self hS _)).symm⟩
 
-@[expose] def summand (q : Fin 5 → Abelianization ↥S) : Subgroup G :=
-  ((coordRange hS q).comap Abelianization.of).map S.subtype
+@[expose] def summand (q : Fin 5 → Group.Abelianization ↥S) : Subgroup G :=
+  ((coordRange hS q).comap Group.Abelianization.of).map S.subtype
 
 omit [Finite G] in
-theorem mem_summand {q : Fin 5 → Abelianization ↥S} {a : G} :
-    a ∈ summand hS q ↔ ∃ ha : a ∈ S, ∃ v, coordProd q v = Abelianization.of ⟨a, ha⟩ := by
+theorem mem_summand {q : Fin 5 → Group.Abelianization ↥S} {a : G} :
+    a ∈ summand hS q ↔ ∃ ha : a ∈ S, ∃ v, coordProd q v = Group.Abelianization.of ⟨a, ha⟩ := by
   constructor
   · rintro ⟨x, ⟨v, hv⟩, rfl⟩
     exact ⟨x.2, v, hv⟩
@@ -469,25 +469,25 @@ theorem mem_summand {q : Fin 5 → Abelianization ↥S} {a : G} :
 
 omit hS in
 open Classical in
-@[expose] noncomputable def summandCoord (q : Fin 5 → Abelianization ↥S) (a : G) :
+@[expose] noncomputable def summandCoord (q : Fin 5 → Group.Abelianization ↥S) (a : G) :
     Fin 5 → ZMod 2 :=
-  if ha : a ∈ S then coordDecode q (Abelianization.of ⟨a, ha⟩) else 0
+  if ha : a ∈ S then coordDecode q (Group.Abelianization.of ⟨a, ha⟩) else 0
 
 section Summand
 
-variable {q : Fin 5 → Abelianization ↥S} (hker : ∀ v, coordProd q v = 1 ↔ v = 0 ∨ v = 1)
+variable {q : Fin 5 → Group.Abelianization ↥S} (hker : ∀ v, coordProd q v = 1 ↔ v = 0 ∨ v = 1)
   (hall : coordProd q 1 = 1)
 include hker
 
 omit [Finite G] in
 theorem summandCoord_eq {a : G} (ha : a ∈ S) {v : Fin 5 → ZMod 2} (hv : IsEven v)
-    (h : coordProd q v = Abelianization.of ⟨a, ha⟩) : summandCoord q a = v := by
+    (h : coordProd q v = Group.Abelianization.of ⟨a, ha⟩) : summandCoord q a = v := by
   rw [summandCoord, dite_eq_left_of_eq_true (eq_true ha), ← h, coordDecode_coordProd hS hker hv]
 
 include hall in
 omit [Finite G] in
 theorem summandCoord_spec {a : G} (h : a ∈ summand hS q) : ∃ ha : a ∈ S,
-    IsEven (summandCoord q a) ∧ coordProd q (summandCoord q a) = Abelianization.of ⟨a, ha⟩ := by
+    IsEven (summandCoord q a) ∧ coordProd q (summandCoord q a) = Group.Abelianization.of ⟨a, ha⟩ := by
   obtain ⟨ha, v, hv⟩ := (mem_summand hS).mp h
   obtain ⟨w, hw, hwv⟩ := exists_isEven_coordProd_eq hS q hall v
   have e : summandCoord q a = w := summandCoord_eq hS hker ha hw (hwv.trans hv)
@@ -527,7 +527,7 @@ omit [Finite G] in
 theorem exists_summandCoord_eq {v : Fin 5 → ZMod 2} (hv : IsEven v) :
     ∃ a ∈ summand hS q, summandCoord q a = v := by
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (coordProd q v)
-  have hx' : Abelianization.of x = coordProd q v := hx
+  have hx' : Group.Abelianization.of x = coordProd q v := hx
   refine ⟨x, (mem_summand hS).mpr ⟨x.2, v, hx'.symm⟩, ?_⟩
   exact summandCoord_eq hS hker x.2 hv hx'.symm
 
@@ -538,7 +538,7 @@ theorem summandCoord_conj {n : G} (hn : n ∈ normalizer (S : Set G)) {σ : Equi
     n * a * n⁻¹ ∈ summand hS q ∧ summandCoord q (n * a * n⁻¹) = act σ (summandCoord q a) := by
   obtain ⟨haS, hv, hp⟩ := summandCoord_spec hS hker hall ha
   have hnaS : n * a * n⁻¹ ∈ S := (mem_normalizer_iff.mp hn a).mp haS
-  have hof : Abelianization.of (⟨n * a * n⁻¹, hnaS⟩ : ↥S) =
+  have hof : Group.Abelianization.of (⟨n * a * n⁻¹, hnaS⟩ : ↥S) =
       coordProd q (act σ (summandCoord q a)) := by
     have e1 : (⟨n * a * n⁻¹, hnaS⟩ : ↥S) = conjS n hn ⟨a, haS⟩ := rfl
     rw [e1, ← abelConj_of hn, ← hp, map_coordProd, ← coordProd_comp]
@@ -591,9 +591,9 @@ include hall in
 theorem card_summand : Nat.card (summand hS q) = 16 * Nat.card Z := by
   rw [summand, Subgroup.card_map_of_injective S.subtype_injective,
     CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.card_comap_of_surjective
-      (f := Abelianization.of) (fun x => QuotientGroup.mk_surjective x),
+      (f := Group.Abelianization.of) (fun x => QuotientGroup.mk_surjective x),
     card_coordRange hS hker hall,
-    Abelianization.ker_of]
+    Group.Abelianization.ker_of]
   congr 1
   rw [← Subgroup.card_map_of_injective (K := commutator ↥S) S.subtype_injective, commutator_def,
     Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hS.comm]
@@ -1203,14 +1203,14 @@ theorem mem_sec2Z_of_forall_mem_sec2H {s : G} (hs : s ∈ sec2S A R E F)
   exact ⟨⟨hEA.1, hFA.1⟩, hEA.2⟩
 
 theorem exists_sec2_family : ∃ (φ : ↥(sec2H E F) →* alternatingGroup (Fin 5))
-    (q : Fin 5 → Abelianization ↥(sec2S A R E F)) (i₀ : Fin 5) (X₀ : G)
+    (q : Fin 5 → Group.Abelianization ↥(sec2S A R E F)) (i₀ : Fin 5) (X₀ : G)
     (hX₀ : X₀ ∈ sec2S A R E F),
     Function.Surjective φ ∧ φ.ker = (sec2S A R E F).subgroupOf (sec2H E F) ∧
     (∀ v, Sec2.coordProd q v = 1 ↔ v = 0 ∨ v = 1) ∧ Sec2.coordProd q 1 = 1 ∧
     (∀ k : ↥(sec2H E F), ∀ i, Sec2.abelConj (k : G)
       (sec2H_le_normalizer_sec2S h11 hE16 hF hL hodd k.2) (q i) =
         q (((φ k : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) i)) ∧
-    q i₀ = Abelianization.of ⟨X₀, hX₀⟩ ∧ X₀ ∈ E ⊓ A ∧ X₀ ∉ sec2Z A E F ∧
+    q i₀ = Group.Abelianization.of ⟨X₀, hX₀⟩ ∧ X₀ ∈ E ⊓ A ∧ X₀ ∉ sec2Z A E F ∧
     ∀ k : ↥(sec2H E F), ((φ k : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) i₀ = i₀ →
       (k : G) ∈ normalizer (E : Set G) := by
   classical
@@ -1260,8 +1260,8 @@ theorem exists_sec2_family : ∃ (φ : ↥(sec2H E F) →* alternatingGroup (Fin
     · intro hkS V hV
       exact sec2S_le_normalizer_of_sec2Z_le h11 hE16 hF hL hodd (hpl V (Or.inl hV)).2.2.1
         (hpl V (Or.inl hV)).2.2.2 hkS
-  set q : Fin 5 → Abelianization ↥(sec2S A R E F) := fun i =>
-    Abelianization.of ⟨X i, hXS i⟩ with hqdef
+  set q : Fin 5 → Group.Abelianization ↥(sec2S A R E F) := fun i =>
+    Group.Abelianization.of ⟨X i, hXS i⟩ with hqdef
   have hqeq : ∀ k : ↥H, ∀ i, Sec2.abelConj (k : G) (hHS k.2) (q i) =
       q (((φ k : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) i) := by
     intro k i
@@ -1290,7 +1290,7 @@ theorem exists_sec2_family : ∃ (φ : ↥(sec2H E F) →* alternatingGroup (Fin
           q ∘ ((φ k : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) := funext (hqeq k)
       rw [h1, Sec2.coordProd_comp, Sec2V4.act_one']
     obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective (Sec2.coordProd q 1)
-    have hy' : Abelianization.of y = Sec2.coordProd q 1 := hy
+    have hy' : Group.Abelianization.of y = Sec2.coordProd q 1 := hy
     have hyZ : (y : G) ∈ sec2Z A E F := by
       refine mem_sec2Z_of_forall_mem_sec2H h11 hE16 hF hL hodd hx hxS hh hhS h4 h4' y.2
         fun k hk => ?_
@@ -1330,7 +1330,7 @@ theorem exists_sec2V : ∃ φ : ↥(sec2H E F) →* alternatingGroup (Fin 5),
     exists_sec2_family h11 hE16 hF hL hodd hx hxS hh hhS h4 h4'
   obtain ⟨ξ, -, hξS, -, -, hF4, hξHS, hξH, hξEA, -, -, -, -, -⟩ :=
     exists_sec2Xi h11 hE16 hF hL hodd hx hxS hh hhS h4 h4'
-  set q' : Fin 5 → Abelianization ↥(sec2S A R E F) := fun i => Sec2.abelConj ξ hξS (q i)
+  set q' : Fin 5 → Group.Abelianization ↥(sec2S A R E F) := fun i => Sec2.abelConj ξ hξS (q i)
     with hq'def
   have hinvξ : ∀ m, Sec2.abelConj ξ⁻¹ (inv_mem hξS) (Sec2.abelConj ξ hξS m) = m := fun m => by
     rw [Sec2.abelConj_abelConj, Sec2.abelConj_congr _ (one_mem _) (inv_mul_cancel ξ),
@@ -1417,7 +1417,7 @@ theorem exists_sec2V : ∃ φ : ↥(sec2H E F) →* alternatingGroup (Fin 5),
       rw [Sec2.coordProd_single, hqi₀]⟩
     have hX₀₃ := hle X₀ hX₀₂
     have hξX₀S : ξ * X₀ * ξ⁻¹ ∈ sec2S A R E F := (mem_normalizer_iff.mp hξS X₀).mp hX₀
-    have hof : Sec2.coordProd q' (Pi.single i₀ 1) = Abelianization.of ⟨ξ * X₀ * ξ⁻¹, hξX₀S⟩ := by
+    have hof : Sec2.coordProd q' (Pi.single i₀ 1) = Group.Abelianization.of ⟨ξ * X₀ * ξ⁻¹, hξX₀S⟩ := by
       rw [Sec2.coordProd_single]
       show Sec2.abelConj ξ hξS (q i₀) = _
       rw [hqi₀, Sec2.abelConj_of]

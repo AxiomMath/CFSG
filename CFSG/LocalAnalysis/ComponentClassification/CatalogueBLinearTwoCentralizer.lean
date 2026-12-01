@@ -137,8 +137,8 @@ theorem projectiveScalarCharacter_kernel_index_le_two {K : Type*} [Field K]
 
 theorem secondDerived_eq_bot_of_abelian_character_kernel
     {G H : Type*} [Group G] [Group H] [IsMulCommutative H]
-    (f : G →* H) [IsMulCommutative f.ker] : derivedSeries G 2 = ⊥ := by
-  have hcommutator : commutator G ≤ f.ker := Abelianization.commutator_subset_ker f
+    (f : G →* H) [IsMulCommutative f.ker] : Subgroup.derivedSeries G 2 = ⊥ := by
+  have hcommutator : commutator G ≤ f.ker := Group.Abelianization.commutator_le_ker f
   apply le_bot_iff.mp
   change ⁅commutator G, commutator G⁆ ≤ ⊥
   exact (Subgroup.commutator_mono hcommutator hcommutator).trans
@@ -147,7 +147,7 @@ theorem secondDerived_eq_bot_of_abelian_character_kernel
 theorem pgl_involution_centralizer_structure {K : Type*} [Field K]
     (a : ProjGenLinGroup (Fin 2) K) (hne : a ≠ 1) (hsquare : a ^ 2 = 1) :
     (∃ N : Subgroup (Subgroup.centralizer {a}), N.Normal ∧ IsMulCommutative N ∧
-      N.index ≤ 2) ∧ derivedSeries (Subgroup.centralizer {a}) 2 = ⊥ ∧
+      N.index ≤ 2) ∧ Subgroup.derivedSeries (Subgroup.centralizer {a}) 2 = ⊥ ∧
         Group.IsSolvable (Subgroup.centralizer {a}) := by
   obtain ⟨A, rfl⟩ := ProjGenLinGroup.mk_surjective a
   let : IsMulCommutative (projectiveScalarCharacter A).ker :=
@@ -199,13 +199,12 @@ theorem coordinatePGLAction_injective_all_fields (K : Type*) [Field K] :
 
 @[expose] def centralizerEquiv {G H : Type*} [Group G] [Group H]
     (e : G ≃* H) (a : G) : Subgroup.centralizer {a} ≃* Subgroup.centralizer {e a} :=
-  { toFun b := ⟨e b.val, Subgroup.mem_centralizer_singleton_iff.mpr (by
-      simpa only [map_mul] using congrArg e
-        (Subgroup.mem_centralizer_singleton_iff.mp b.property))⟩
-    invFun b := ⟨e.symm b.val, Subgroup.mem_centralizer_singleton_iff.mpr (by
-      apply e.injective
-      simpa only [map_mul, e.apply_symm_apply] using
-        (Subgroup.mem_centralizer_singleton_iff.mp b.property))⟩
+  { toFun b := ⟨e b.val, Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp b.property).map e)⟩
+    invFun b := ⟨e.symm b.val, Subgroup.mem_centralizer_singleton_iff.mpr
+      (Commute.of_map (f := e) e.injective (by
+        simpa only [map_mul, e.apply_symm_apply] using
+          (Subgroup.mem_centralizer_singleton_iff.mp b.property)))⟩
     left_inv b := Subtype.ext (e.symm_apply_apply b.val)
     right_inv b := Subtype.ext (e.apply_symm_apply b.val)
     map_mul' _ _ := Subtype.ext (map_mul e _ _) }
@@ -223,7 +222,7 @@ theorem coordinatePGLAction_injective_all_fields (K : Type*) [Field K] :
 theorem coordinate_involution_centralizer_structure (K : Type*) [Field K]
     (_hchar : (2 : K) ≠ 0) (a : coordinateD K) (hne : a ≠ 1) (hsquare : a ^ 2 = 1) :
     (∃ N : Subgroup (Subgroup.centralizer {a}), N.Normal ∧ IsMulCommutative N ∧
-      N.index ≤ 2) ∧ derivedSeries (Subgroup.centralizer {a}) 2 = ⊥ ∧
+      N.index ≤ 2) ∧ Subgroup.derivedSeries (Subgroup.centralizer {a}) 2 = ⊥ ∧
         Group.IsSolvable (Subgroup.centralizer {a}) ∧
           Group.IsSolvable ((Subgroup.centralizer {a.val}).subgroupOf (coordinateG K)) := by
   let e := pglEquivCoordinateD_all_fields K
@@ -247,7 +246,7 @@ theorem coordinate_involution_centralizer_structure (K : Type*) [Field K]
     exact (N.index_map_eq c.surjective (by
       rw [(MonoidHom.ker_eq_bot_iff c.toMonoidHom).mpr c.injective]
       exact bot_le)).le.trans hNindex
-  have hderived' : derivedSeries (Subgroup.centralizer {a}) 2 = ⊥ :=
+  have hderived' : Subgroup.derivedSeries (Subgroup.centralizer {a}) 2 = ⊥ :=
     secondDerived_eq_bot_of_surjective c.toMonoidHom c.surjective hderived
   let : Group.IsSolvable (Subgroup.centralizer {a}) := ⟨⟨2, hderived'⟩⟩
   have hspecial : Group.IsSolvable

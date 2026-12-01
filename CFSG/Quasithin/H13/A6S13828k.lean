@@ -62,7 +62,7 @@ theorem relIndex_eq_four_pow_of_hat {G : Type} [Group G] [Finite G] {L U W : Sub
     refine LinearMap.ext fun v => ?_
     obtain ⟨m, rfl⟩ := Additive.ofMul.surjective v
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective m
-    rw [hρ₁mk, Module.End.one_apply]
+    rw [hρ₁mk, one_apply_eq_self]
     congr 1
     rw [hmk]
     have h1 := hO2 _ hl _ (U.inv_mem x.2)

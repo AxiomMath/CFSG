@@ -6,7 +6,7 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 import CFSG.Walter.J1Props.Facts
 import CFSG.Walter.Models
 import CFSG.Adapters.Certificate43Check
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 
 public section
 

@@ -52,14 +52,14 @@ private theorem suBlock_det_frobenius (F : Type) [Field F] [Fintype F] (K : Type
     FiniteField.minpoly_frobeniusAlgHom F K
   have hdeg : (Polynomial.X ^ Module.finrank F K - 1 : Polynomial F).natDegree =
       Module.finrank F K := by
-    simpa using Polynomial.natDegree_X_pow_sub_C (n := Module.finrank F K) (r := (1 : F))
+    simpa using Polynomial.natDegree_X_pow_sub_C (n := Module.finrank F K) (a := (1 : F))
   have hchar : φ.charpoly = Polynomial.X ^ Module.finrank F K - 1 := by
     have h := Polynomial.eq_of_monic_of_dvd_of_natDegree_le
       (minpoly.monic (LinearMap.isIntegral φ)) (LinearMap.charpoly_monic φ)
       (LinearMap.minpoly_dvd_charpoly φ) (by rw [LinearMap.charpoly_natDegree, hmin, hdeg])
     rw [h, hmin]
   have hcoeff : (Polynomial.X ^ Module.finrank F K - 1 : Polynomial F).coeff 0 = -1 := by
-    simp [Polynomial.coeff_sub, Polynomial.coeff_X_pow, hn.ne]
+    simp [Polynomial.coeff_X_pow, hn.ne]
   rw [LinearMap.det_eq_sign_charpoly_coeff, hchar, hcoeff]
   obtain ⟨k, hk⟩ : ∃ k, Module.finrank F K = k + 1 := ⟨Module.finrank F K - 1, by omega⟩
   rw [hk, Nat.add_sub_cancel, pow_succ]
@@ -142,7 +142,7 @@ theorem exists_suBlock_odd {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
       rw [← zpow_natCast]
       push_cast
       rfl
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgpow]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgpow]
     show φL ((ζ : M) * y) = (ζ : M) ^ ((q : ℤ) ^ 2) * φL y
     rw [map_mul, hφpow (ζ : M), hz]
   have hφgconj : φG * DistribMulAction.toModuleAut L M ζ * φG⁻¹ =
@@ -242,7 +242,7 @@ theorem exists_suBlock_even {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p
       rw [Units.val_inv_eq_inv_val, Units.val_inv_eq_inv_val, hcoeμ, hcoeμ, hcoeφ, hφτ,
         map_inv₀]
     refine LinearEquiv.ext fun v => ?_
-    simp only [LinearEquiv.mul_apply, hφG, suBlock_twist_apply, map_mul, hcoeφ, key]
+    simp only [mul_apply_eq_comp, hφG, suBlock_twist_apply, map_mul, hcoeφ, key]
   have hψζ : Units.map φN.toMonoidHom ζ = ζ ^ ((q : ℤ) ^ 2) := by
     refine Units.ext ?_
     rw [hcoeφ, Units.val_zpow_eq_zpow_val, hφpow, ← zpow_natCast]
@@ -330,7 +330,7 @@ theorem exists_suBlock_two {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
     rfl
   have hgg : gI * gT = 1 := by
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, hgTapp, hgIapp]
+    rw [mul_apply_eq_comp, hgTapp, hgIapp]
     refine Prod.ext ?_ ?_ <;> simp
   have hginv : gI = gT⁻¹ := eq_inv_of_mul_eq_one_left hgg
   obtain ⟨J, hJ⟩ : ∃ J : (L × L) ≃ₗ[L] (L × L), J = (LinearEquiv.prodComm L L L).trans
@@ -350,7 +350,7 @@ theorem exists_suBlock_two {q : ℕ} (hq : Fintype.card L = q ^ 2) (hqf : q = p�
   have hJmem : J ∈ S₀.isom := fun v w => hJiso v w
   have hJg : J * gT = gI * J := by
     refine LinearEquiv.ext fun v => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgTapp, hJapp, hJapp, hgIapp]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hgTapp, hJapp, hJapp, hgIapp]
     simp only [Prod.mk.injEq]
     constructor <;> ring
   have hJconj : J * gT * J⁻¹ = gT ^ (-1 : ℤ) := by

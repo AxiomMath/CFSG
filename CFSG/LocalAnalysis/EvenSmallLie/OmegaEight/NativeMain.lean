@@ -45,7 +45,8 @@ theorem FullOddCore.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
       H' ⊓ Subgroup.centralizer ({α'} : Set (MulAut Y)) := by
     ext z
     rw [Subgroup.mem_map_equiv, Subgroup.mem_inf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · rintro ⟨h1, h2⟩
       refine ⟨by simpa [hHdef] using h1, ?_⟩
@@ -106,7 +107,7 @@ theorem autEquiv_mem_of_dGroup (M : Subgroup (MulAut omegaT))
   refine ⟨d'.2, ?_⟩
   change autEquiv d' ∈ _
   refine Subgroup.mem_inf.2 ⟨hd'M, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff] at hd2 ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hd2 ⊢
   rw [← map_mul, ← map_mul]
   exact congrArg autEquiv (Subtype.ext hd2)
 

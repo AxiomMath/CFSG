@@ -12,10 +12,10 @@ theorem map_conj_eq_of_normal' {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
     N.map (MulAut.conj g).toMonoidHom = N := by
   apply le_antisymm
   · rintro _ ⟨n, hn, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance n hn g
+    exact Subgroup.Normal.conj_mem (H := N) n hn g
   · intro n hn
     refine ⟨g⁻¹ * n * g, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance n hn g⁻¹
+    · simpa using Subgroup.Normal.conj_mem (H := N) n hn g⁻¹
     · simp [MulAut.conj_apply, mul_assoc]
 
 theorem normal_le_weakCore_sylow {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.Normal]

@@ -136,10 +136,10 @@ variable {n : ℕ} {F K : Type} [Field F] [Field K]
     (Matrix.SpecialLinearGroup.map (ε.symm : K →+* F))
     (by
       ext g i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      simp)
     (by
       ext g i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe])
+      simp)
 
 theorem exists_cover_transport {G : Type} [Group G] (ε : F ≃+* K)
     (Φ : Matrix.SpecialLinearGroup (Fin n) F →* G)

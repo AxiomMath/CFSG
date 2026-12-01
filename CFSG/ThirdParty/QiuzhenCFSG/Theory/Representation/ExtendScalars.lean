@@ -94,7 +94,7 @@ lemma baseChange_surj_iff [FiniteDimensional F V] (S : Set (Module.End F V)) :
       set s := s₁.val - s₂.val
       apply Module.Basis.ext b
       intro i
-      have he : (baseChange F' s) (b' i) = 0 := he ▸ zero_apply _
+      have he : (baseChange F' s) (b' i) = 0 := he ▸ LinearMap.zero_apply _
       rw [baseChange_apply, baseChange_tmul, Module.FaithfullyFlat.one_tmul_eq_zero_iff] at he
       rw [LinearMap.zero_apply, he]
     · intro s'
@@ -220,10 +220,6 @@ public def subrepresentation_extendScalars :
     have : (baseChange F' (ρ g)) v' = (baseChange F' ((ρ g).comp φ.toSubmodule.subtype)) v := by rw [← hv, baseChange_comp]; rfl
     rw [extendScalars_apply, this]
     let motive : F' ⊗[F] ↥φ.toSubmodule → Prop := fun v ↦ (baseChange F' (ρ g ∘ₗ φ.toSubmodule.subtype)) v ∈ Submodule.baseChange F' φ.toSubmodule
-    have zero : motive 0 := by
-      unfold motive
-      rw [map_zero]
-      exact Submodule.zero_mem _
     have tmul : ∀ x y, motive <| x ⊗ₜ[F] y := by
       unfold motive
       intro x y

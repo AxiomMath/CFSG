@@ -679,7 +679,10 @@ private theorem hatL_mQuot_U1 (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen
       show Mo.img V = Mo.img (conjSubgroup V 1) from by rw [conjSubgroup_one],
       card_img_conjSubgroup h1 h5 h15 hS c Mo (Subgroup.one_mem H)]
   unfold E3.mQuot
-  rw [hWU, hrel, padicValNat.prime_pow]
+  rw [hWU, hrel]
+  have hpow : padicValNat 2 (2 ^ E3.mQuot V (U ⊔ V₀)) = E3.mQuot V (U ⊔ V₀) := by
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  rw [hpow]
   rfl
 
 omit [Finite G] in
@@ -820,7 +823,9 @@ private theorem hatL_isNaturalSum_rank_le {Q : Type} [Group Q] [Finite Q] {ι F 
     rw [← Nat.card_congr e, Nat.card_fun, hF, Nat.card_eq_fintype_card, ← pow_mul]
   have hdvd : Nat.card ↥W ∣ Nat.card ↥K := Subgroup.card_dvd_of_le hWK
   have hle := padicValNat_two_le_of_dvd (Nat.card_pos (α := ↥K)).ne' hdvd
-  rw [hcardW, padicValNat.prime_pow] at hle
+  have hpow : padicValNat 2 (2 ^ (n * Fintype.card ι)) = n * Fintype.card ι := by
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  rw [hcardW, hpow] at hle
   simpa [Nat.mul_comm] using hle
 
 omit [Finite G] in
@@ -862,10 +867,13 @@ private theorem hatL_padic_card_sup {J E : Subgroup G} (Mo : ModDataE J E)
     padicValNat 2 (Nat.card ↥(A ⊔ B)) = 2 * mSub V₀ := by
   have : Nonempty ↥A := ⟨⟨1, A.one_mem⟩⟩
   have : Nonempty ↥B := ⟨⟨1, B.one_mem⟩⟩
+  have hmul : padicValNat 2 (Nat.card ↥A * Nat.card ↥B) =
+      padicValNat 2 (Nat.card ↥A) + padicValNat 2 (Nat.card ↥B) := by
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul (Nat.card_pos (α := ↥A)).ne' (Nat.card_pos (α := ↥B)).ne']
   rw [CFSG.Goldschmidt.G74.card_sup_of_inf_eq_bot
       (isElemAbelian_wHat (G := Mo.img J) ⊤).1 hA hB hAB,
-    padicValNat.mul (Nat.card_pos (α := ↥A)).ne' (Nat.card_pos (α := ↥B)).ne',
-    hcardA, hcardB, mSub, rk]
+    hmul, hcardA, hcardB, mSub, rk]
   ring
 
 theorem hatL_shape (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (hS : Std15 G)

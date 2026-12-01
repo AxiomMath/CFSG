@@ -223,7 +223,7 @@ theorem omega4_quot (hΩ : HypOmegaGen Ω) (h2 : ∀ K ∈ Ω, IsPGroup 2 K) (hN
   have hXK : ∀ K ∈ Ω, Odd (Nat.card ↥(N ⊓ K)) := fun K _ => odd_natCard_inf hN K
   by_cases heven : 2 ∣ Nat.card ↥(K.map (QuotientGroup.mk' N) ⊓ J.map (QuotientGroup.mk' N))
   swap
-  · rw [padicValNat.eq_zero_of_not_dvd heven]
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd heven]
     exact ⟨zero_le_one, fun h => absurd h (by norm_num)⟩
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hK
   obtain ⟨t, ht⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJ

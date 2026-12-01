@@ -98,7 +98,7 @@ theorem forall_kl {F : ℕ → ℕ → Bool}
     (memK_iff.1 (mem_invC5 hb hb1 hsb))
   have hk : isKlK (enc a) (enc b) = true := by
     rw [isKlK, ← enc_mul h5, ← enc_mul h5, hab, Nat.beq_refl, beq_enc_false h5 hne]
-    all_goals rfl
+    rfl
   rw [hk] at h
   simpa using h
 

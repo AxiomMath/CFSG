@@ -177,7 +177,7 @@ theorem span_ne_top_of_card_six
       rw [reflection_apply, hv i, zero_smul, sub_zero]
     · simp
     · intro a b _ _ ha hb
-      rw [LinearEquiv.mul_apply, hb, ha]
+      rw [mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       have h := congrArg (fun w => a⁻¹ w) ha
       simpa using h.symm
@@ -262,7 +262,7 @@ theorem span_ne_top_of_card_six
     · intro u v
       simp
     · intro a b _ _ ha hb u v
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hb]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
     · intro a _ ha u v
       have h := ha (a⁻¹ u) (a⁻¹ v)
       simpa using h.symm

@@ -86,7 +86,7 @@ theorem almost_simple_of_aut {Q A : Type*} [Group Q] [Group A] [Finite A] (ψ : 
       constructor
       · rintro ⟨x, hx, rfl⟩
         rw [Subgroup.mem_centralizer_singleton_iff] at hx
-        exact ⟨⟨x, rfl⟩, by rw [← map_mul, hx, map_mul]⟩
+        exact ⟨⟨x, rfl⟩, hx.map f⟩
       · rintro ⟨⟨x, rfl⟩, hxt⟩
         refine ⟨x, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_), rfl⟩
         rw [map_mul, map_mul, hxt]

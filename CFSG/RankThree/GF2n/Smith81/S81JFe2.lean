@@ -156,7 +156,7 @@ theorem e3l_special_pair_le_inf [Finite G]
       have e3 : gD (p0 K) = gZ (gZ⁻¹ (gD (p0 K))) := by
         rw [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
       have e4 : gD (p0 K) = gZ (c • h (p0 K)) := e3.trans (congrArg gZ e)
-      rw [mul_inv_rev, inv_inv, LinearEquiv.mul_apply, e4]
+      rw [mul_inv_rev, inv_inv, mul_apply_eq_comp, e4]
     rw [e2, map_smul]
     exact Submodule.smul_mem _ _ hW
   have hD₁Z := hZmem hD₁ hgD₁ e₁ hW₁
@@ -168,7 +168,7 @@ theorem e3l_special_pair_le_inf [Finite G]
     intro gD h c e
     have e3 : gD (p0 K) = gZ (gZ⁻¹ (gD (p0 K))) := by
       rw [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
-    rw [e3, e, map_smul, LinearEquiv.mul_apply]
+    rw [e3, e, map_smul, mul_apply_eq_comp]
   have hspD : Special K (gD₁⁻¹ * gD₂) := by
     refine (special_rel_point ((Gam K).mul_mem hgZ.1 hh₁) ((Gam K).mul_mem hgZ.1 hh₂) hgD₁.1
       hgD₂.1 hc₁ hc₂ (hrel e₁) (hrel e₂)).mpr ?_

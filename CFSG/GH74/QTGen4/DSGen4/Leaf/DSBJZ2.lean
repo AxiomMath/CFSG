@@ -119,18 +119,19 @@ theorem s3_sq_of_pow_two {x : Equiv.Perm (Fin 3)} {n : ℕ} (h : x ^ 2 ^ n = 1) 
     _ = 1 := by rw [pow_mul, hg, one_pow]
 
 
-theorem j1 [Finite4 G] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf LeafZiStructure]
-    [DSLeaf LeafFrattiniChief] [DSLeaf LeafFaithfulA5] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
+theorem j1 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf LeafSylowS)
+    (hZiStructure : DSLeaf LeafZiStructure) (hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (hFaithfulA5 : DSLeaf LeafFaithfulA5) {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
     (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) :
     dsOmega1 (centerOf (dsQ L1 L2 S)) = dsZ S ∧ dsZ S ≤ dsFrattini (dsQ L1 L2 S) := by
   have hyp : Hyp111R L1 L2 S := h.hyp
   have hA : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 hyp h.ns1
   have hZS : ZSetting L1 L2 S := ⟨hyp, DSBHyp.bnorm h⟩
-  obtain ⟨hZne, hZZi, hZY, hYel, hYcard, hPZ, hPY⟩ := zi_structure hZS
-  obtain ⟨hd5S, -, hd5Q⟩ := dsba5_vertex h
-  have hQS : dsQ L1 L2 S ≤ S := (sylow_s hyp).2.2
+  obtain ⟨hZne, hZZi, hZY, hYel, hYcard, hPZ, hPY⟩ := zi_structure hZiStructure hZS
+  obtain ⟨hd5S, -, hd5Q⟩ := dsba5_vertex hDSBA5Vertex h
+  have hQS : dsQ L1 L2 S ≤ S := (sylow_s hSylowS hyp).2.2
   have hchief : A5Chief (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S) (dsFrattini (dsQ L1 L2 S)) :=
-    frattini_chief hA
+    frattini_chief hFrattiniChief hA
   have hZi : dsZi L1 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot cJ
   have hZY' : dsZ S ≤ dsOmega1 (centerOf (dsQ L1 L2 S)) := hZZi.trans hZY
   have hY1Q : dsOmega1 (centerOf (dsQ L1 L2 S)) ≤ dsQ L1 L2 S :=
@@ -162,7 +163,7 @@ theorem j1 [Finite4 G] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf Leaf
       ⟨l, hl, y, hy, fun h1 => hly (commutatorElement_eq_one_iff_mul_comm.mp
         (Subgroup.mem_bot.mp h1))⟩
     have hA5 : A5Chief (L1 ⊔ bigB L1 L2 S) L1 (dsOmega1 (centerOf (dsQ L1 L2 S))) ⊥ :=
-      faithful_a5 le_sup_left hA.norm hY1P hPY (le_normalizer_bot _) hel hcard hA.quot hcore hnt
+      faithful_a5 hFaithfulA5 le_sup_left hA.norm hY1P hPY (le_normalizer_bot _) hel hcard hA.quot hcore hnt
     have hXnorm : (L1 ⊔ bigB L1 L2 S) ≤ Subgroup.normalizer
         ((dsOmega1 (centerOf (dsQ L1 L2 S)) ⊓ Subgroup.centralizer (L1 : Set G) : Subgroup G) :
           Set G) := by
@@ -348,12 +349,12 @@ theorem exists_order3 [Finite G] {L : Subgroup G} (e : oTwoQuot ↥L ≃* Equiv.
   exact ⟨(x : G), x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
 
-theorem exists_t [Finite4 G] [DSLeaf LeafSylowS] [DSLeaf LeafDSBS3Vertex] {L1 L2 S : Subgroup G}
-    (h : DSBHyp L1 L2 S) :
+theorem exists_t [Finite4 G] (hSylowS : DSLeaf LeafSylowS) (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex)
+    {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S) :
     ∃ t ∈ S ⊓ L2, t ∉ dsQ L2 L1 S ∧ t ^ 2 ∈ pCoreOf 2 L2 := by
   have hyp2 : Hyp111R L2 L1 S := h.hyp.symm
-  obtain ⟨hd3, hrel, -, -⟩ := dsbs3_vertex h
-  have hQS : dsQ L2 L1 S ≤ S := (sylow_s hyp2).2.2
+  obtain ⟨hd3, hrel, -, -⟩ := dsbs3_vertex hDSBS3Vertex h
+  have hQS : dsQ L2 L1 S ≤ S := (sylow_s hSylowS hyp2).2.2
   have hsex : ∃ s ∈ S, s ∉ dsQ L2 L1 S := by
     by_contra hcon
     simp only [not_exists, not_and, not_not] at hcon
@@ -386,15 +387,16 @@ theorem exists_t [Finite4 G] [DSLeaf LeafSylowS] [DSLeaf LeafDSBS3Vertex] {L1 L2
   have := (s3Hom_eq_one_iff e _).mp hmem
   simpa using this
 
-theorem c_L2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf LeafDSBS3Vertex]
-    {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S) (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) {y : G}
+theorem c_L2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLeaf LeafSylowS)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) {L1 L2 S : Subgroup G}
+    (h : DSBHyp L1 L2 S) (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) {y : G}
     (hy : y ∈ dsOmega1 (centerOf (dsQ L2 L1 S))) (hcomm : ∀ g ∈ L2, g * y = y * g) : y = 1 := by
   have hyp2 : Hyp111R L2 L1 S := h.hyp.symm
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, DSBHyp.bnorm h⟩
   have hZi : dsZi L1 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot cJ
-  obtain ⟨-, hZZ2, hZY2, hY2el, -, -, -⟩ := zi_structure hZS.symm
-  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hyp2).2.2
-  obtain ⟨hd3, -, -, -⟩ := dsbs3_vertex h
+  obtain ⟨-, hZZ2, hZY2, hY2el, -, -, -⟩ := zi_structure hZiStructure hZS.symm
+  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hSylowS hyp2).2.2
+  obtain ⟨hd3, -, -, -⟩ := dsbs3_vertex hDSBS3Vertex h
   have hZY : dsZ S ≤ dsOmega1 (centerOf (dsQ L2 L1 S)) := hZZ2.trans hZY2
   have hFZ : ∀ f ∈ dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓ Subgroup.centralizer (L2 : Set G),
       f ∈ dsZ S := by
@@ -466,15 +468,16 @@ theorem fix_centralizes [Finite G] {L2 : Subgroup G} (e : oTwoQuot ↥L2 ≃* Eq
   rw [hgo]
   exact hall.eq
 
-theorem c_k [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf LeafDSBS3Vertex]
-    {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S) (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) {k : G}
+theorem c_k [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLeaf LeafSylowS)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
+    (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) {k : G}
     (hk : k ∈ L2) (hk3 : orderOf k = 3) {y : G}
     (hy : y ∈ dsOmega1 (centerOf (dsQ L2 L1 S))) (hcomm : k * y = y * k) : y = 1 := by
   by_contra hy1
   have hyp2 : Hyp111R L2 L1 S := h.hyp.symm
   have hZS2 : ZSetting L2 L1 S := ZSetting.symm ⟨h.hyp, DSBHyp.bnorm h⟩
-  obtain ⟨-, -, -, hY2el, -, -, hP2Y⟩ := zi_structure hZS2
-  obtain ⟨t, htS, htQ, ht2⟩ := exists_t h
+  obtain ⟨-, -, -, hY2el, -, -, hP2Y⟩ := zi_structure hZiStructure hZS2
+  obtain ⟨t, htS, htQ, ht2⟩ := exists_t hSylowS hDSBS3Vertex h
   have htL : t ∈ L2 := (Subgroup.mem_inf.mp htS).2
   obtain ⟨e⟩ := h.s3
   have hO2Q : pCoreOf 2 L2 ≤ dsQ L2 L1 S := F1.pCoreOf_le_pCoreOf_parabolic hyp2
@@ -527,7 +530,7 @@ theorem c_k [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Lea
     have htc : t * y * t⁻¹ = y := hw.symm.trans hwy
     have hall := fix_centralizes e htL hk ht1 ht2 hk3 hcomm htc
       (fun o ho => hcenO o ho y hy)
-    exact hy1 (c_L2 h cJ hy hall)
+    exact hy1 (c_L2 hZiStructure hSylowS hDSBS3Vertex h cJ hy hall)
   · have hyY : y * w ∈ dsOmega1 (centerOf (dsQ L2 L1 S)) := Subgroup.mul_mem _ hy hwY
     have hkc : k * (y * w) = (y * w) * k := by
       calc k * (y * w) = (k * y) * w := by group
@@ -542,11 +545,12 @@ theorem c_k [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Lea
         _ = y * w := hcomm'
     have hall := fix_centralizes e htL hk ht1 ht2 hk3 hkc htc
       (fun o ho => hcenO o ho _ hyY)
-    exact hyw (c_L2 h cJ hyY hall)
+    exact hyw (c_L2 hZiStructure hSylowS hDSBS3Vertex h cJ hyY hall)
 
 
-theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf LeafDSBS3Vertex]
-    [DSLeaf LeafS3Module] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
+theorem j2 [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure) (hSylowS : DSLeaf LeafSylowS)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hS3Module : DSLeaf LeafS3Module)
+    {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
     (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) :
     dsZi L2 S = dsOmega1 (centerOf (dsQ L2 L1 S)) ∧
       (∀ k ∈ L2, orderOf k = 3 → FixFree ⊥ (dsZi L2 S) k) ∧
@@ -554,11 +558,11 @@ theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Leaf
   have hyp2 : Hyp111R L2 L1 S := h.hyp.symm
   have hZS2 : ZSetting L2 L1 S := ZSetting.symm ⟨h.hyp, DSBHyp.bnorm h⟩
   have hZi : dsZi L1 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot cJ
-  obtain ⟨-, hZZ2, hZY2, hY2el, hY2card, hP2Z, hP2Y⟩ := zi_structure hZS2
+  obtain ⟨-, hZZ2, hZY2, hY2el, hY2card, hP2Z, hP2Y⟩ := zi_structure hZiStructure hZS2
   obtain ⟨e⟩ := h.s3
-  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hyp2).2.2
+  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hSylowS hyp2).2.2
   have hO2Q : pCoreOf 2 L2 ≤ dsQ L2 L1 S := F1.pCoreOf_le_pCoreOf_parabolic hyp2
-  obtain ⟨hd3, -, -, -⟩ := dsbs3_vertex h
+  obtain ⟨hd3, -, -, -⟩ := dsbs3_vertex hDSBS3Vertex h
   have hY2Q : dsOmega1 (centerOf (dsQ L2 L1 S)) ≤ dsQ L2 L1 S :=
     (omega_centerOf_le _).trans (centerOf_le _)
   have hZY : dsZ S ≤ dsOmega1 (centerOf (dsQ L2 L1 S)) := hZZ2.trans hZY2
@@ -587,7 +591,7 @@ theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Leaf
       FixFree ⊥ (dsOmega1 (centerOf (dsQ L2 L1 S))) k := by
     intro k hk hk3 y hy hc
     have hc' : y * k = k * y := commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hc)
-    exact Subgroup.mem_bot.mpr (c_k h cJ hk hk3 hy hc'.symm)
+    exact Subgroup.mem_bot.mpr (c_k hZiStructure hSylowS hDSBS3Vertex h cJ hk hk3 hy hc'.symm)
   obtain ⟨k, hk, hk3⟩ := exists_order3 e
   have hcard_eq : Nat.card (dsOmega1 (centerOf (dsQ L2 L1 S))) = Nat.card (dsZ S) ^ 2 := by
     have hLY : L2 ≤ Subgroup.normalizer ((dsOmega1 (centerOf (dsQ L2 L1 S)) : Subgroup G) :
@@ -596,7 +600,7 @@ theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Leaf
         ⁅q, y⁆ = 1 := fun q hq y hy =>
       commutatorElement_eq_one_iff_mul_comm.mpr ((mem_centerOf_iff.mp (omega_centerOf_le _ hy)).2
         q (hO2Q hq))
-    have hS3 := s3_module ⟨e⟩ hY2el hLY hc hk hk3 (hffall k hk hk3) h.hyp.hyp.h2.sylow
+    have hS3 := s3_module hS3Module ⟨e⟩ hY2el hLY hc hk hk3 (hffall k hk hk3) h.hyp.hyp.h2.sylow
     rw [hcen] at hS3
     exact hS3
   have hZ4 : Nat.card (dsZ S) ≤ 4 := by
@@ -632,7 +636,7 @@ theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Leaf
         group
       have hzY : z ∈ dsOmega1 (centerOf (dsQ L2 L1 S)) := hZY hzZ
       have hz'Y : z' ∈ dsOmega1 (centerOf (dsQ L2 L1 S)) := hZY hz'Z
-      obtain ⟨t, htS, htQ, ht2⟩ := exists_t h
+      obtain ⟨t, htS, htQ, ht2⟩ := exists_t hSylowS hDSBS3Vertex h
       have htL : t ∈ L2 := (Subgroup.mem_inf.mp htS).2
       have htS' : t ∈ S := (Subgroup.mem_inf.mp htS).1
       have ht1 : t ∉ pCoreOf 2 L2 := fun h1 => htQ (hO2Q h1)
@@ -667,7 +671,7 @@ theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Leaf
             _ = k * z * k⁻¹ := by rw [hk2, hk2']
         calc k * z = (k * z * k⁻¹) * k := by group
           _ = z * k := by rw [← h1]
-      exact Subgroup.mem_bot.mpr (c_k h cJ hk hk3 hzY hzk)
+      exact Subgroup.mem_bot.mpr (c_k hZiStructure hSylowS hDSBS3Vertex h cJ hk hk3 hzY hzk)
     let f : ↥(dsZ S) × ↥Zc → ↥(dsZi L2 S) := fun p =>
       ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem _ (dsZ_le_dsZi L2 S p.1.2) (hZcle p.2.2)⟩
     have hf : Function.Injective f := by
@@ -698,15 +702,16 @@ theorem j2 [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafSylowS] [DSLeaf Leaf
     exact hffall k' hk' hk'3
   · rw [hZ2eq, hcard_eq]
 
-theorem j2d [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafDSBS3Vertex] {L1 L2 S : Subgroup G}
+theorem j2d [Finite4 G] (hZiStructure : DSLeaf LeafZiStructure)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) {L1 L2 S : Subgroup G}
     (h : DSBHyp L1 L2 S) (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) :
     ∀ d ∈ borelOf L1 S, orderOf d = 3 → ∀ z ∈ dsZi L2 S, ⁅d, z⁆ = 1 := by
   intro d hd hd3
   have hdL1 : d ∈ L1 := (Subgroup.mem_inf.mp hd).1
   have hZS2 : ZSetting L2 L1 S := ZSetting.symm ⟨h.hyp, DSBHyp.bnorm h⟩
   have hZi : dsZi L1 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot cJ
-  obtain ⟨-, hZZ2, hZY2, -, -, -, -⟩ := zi_structure hZS2
-  obtain ⟨-, -, hdconj, -⟩ := dsbs3_vertex h
+  obtain ⟨-, hZZ2, hZY2, -, -, -, -⟩ := zi_structure hZiStructure hZS2
+  obtain ⟨-, -, hdconj, -⟩ := dsbs3_vertex hDSBS3Vertex h
   have hZY : dsZ S ≤ dsOmega1 (centerOf (dsQ L2 L1 S)) := hZZ2.trans hZY2
   have hd3' : orderOf d⁻¹ = 3 := by
     rw [orderOf_inv]
@@ -742,25 +747,26 @@ theorem j2d [Finite4 G] [DSLeaf LeafZiStructure] [DSLeaf LeafDSBS3Vertex] {L1 L2
     (Set.mem_singleton d))
 
 
-theorem j3 [Finite4 G] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf LeafDSBS3Vertex]
-    [DSLeaf LeafZiStructure] [DSLeaf LeafM5] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
+theorem j3 [Finite4 G] (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hSylowS : DSLeaf LeafSylowS)
+    (_hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hZiStructure : DSLeaf LeafZiStructure)
+    (hM5 : DSLeaf LeafM5) {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
     (_cJ : ⁅dsZi L1 S, L1⁆ = ⊥)
     (hdcen : ∀ d ∈ borelOf L1 S, orderOf d = 3 → ∀ z ∈ dsZi L2 S, ⁅d, z⁆ = 1) :
     dsZi L2 S ≤ dsQ L1 L2 S := by
   have hyp : Hyp111R L1 L2 S := h.hyp
   have hyp2 : Hyp111R L2 L1 S := h.hyp.symm
   have hZS2 : ZSetting L2 L1 S := ZSetting.symm ⟨h.hyp, DSBHyp.bnorm h⟩
-  obtain ⟨-, -, hZY2, -, -, hP2Z, -⟩ := zi_structure hZS2
-  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hyp2).2.2
+  obtain ⟨-, -, hZY2, -, -, hP2Z, -⟩ := zi_structure hZiStructure hZS2
+  have hQ2S : dsQ L2 L1 S ≤ S := (sylow_s hSylowS hyp2).2.2
   have hY2Q : dsOmega1 (centerOf (dsQ L2 L1 S)) ≤ dsQ L2 L1 S :=
     (omega_centerOf_le _).trans (centerOf_le _)
   have hZ2S : dsZi L2 S ≤ S := (hZY2.trans hY2Q).trans hQ2S
   have hA5 : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 hyp h.ns1
   have hT : IsSylowTwoOf (S ⊓ L1) L1 := h.hyp.hyp.h1.sylow
   have hq1 : IsL2Quot 2 (oTwoQuot ↥L1) := hA5.quot
-  obtain ⟨hM5a, hM5b⟩ := m5 hq1 hT
-  obtain ⟨hd5S, hd5rel, hd5Q⟩ := dsba5_vertex h
-  have hQS1 : dsQ L1 L2 S ≤ S := (sylow_s hyp).2.2
+  obtain ⟨hM5a, hM5b⟩ := m5 hM5 hq1 hT
+  obtain ⟨hd5S, hd5rel, hd5Q⟩ := dsba5_vertex hDSBA5Vertex h
+  have hQS1 : dsQ L1 L2 S ≤ S := (sylow_s hSylowS hyp).2.2
   have hpc1 : pCoreOf 2 L1 = dsQ L1 L2 S := by
     rw [← F1.inf_pCoreOf_parabolic_eq hyp]
     exact inf_eq_left.mpr hd5Q
@@ -877,10 +883,17 @@ theorem j3 [Finite4 G] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafSylowS] [DSLeaf Leaf
 
 end DSBJZ2
 
-theorem leafDSBJZ2 [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafFrattiniChief] [DSLeaf LeafFaithfulA5] [DSLeaf LeafM5] [DSLeaf LeafS3Module] [DSLeaf LeafM7] [DSLeaf LeafSylowS] [DSLeaf LeafRankBounds] : LeafDSBJZ2 := by
+theorem leafDSBJZ2 (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex)
+    (hZiStructure : DSLeaf LeafZiStructure) (_hZiChief : DSLeaf LeafZiChief)
+    (hFrattiniChief : DSLeaf LeafFrattiniChief) (hFaithfulA5 : DSLeaf LeafFaithfulA5)
+    (hM5 : DSLeaf LeafM5) (hS3Module : DSLeaf LeafS3Module) (_hM7 : DSLeaf LeafM7)
+    (hSylowS : DSLeaf LeafSylowS) (_hRankBounds : DSLeaf LeafRankBounds) : LeafDSBJZ2 := by
   intro G _ _ L1 L2 S h cJ
-  obtain ⟨hJ2a, hJ2b, hJ2c, hJ2d⟩ := DSBJZ2.j2 h cJ
-  have hJ2e := DSBJZ2.j2d h cJ
-  exact ⟨DSBJZ2.j1 h cJ, ⟨hJ2a, hJ2b, hJ2c, hJ2d, hJ2e⟩, DSBJZ2.j3 h cJ hJ2e⟩
+  obtain ⟨hJ2a, hJ2b, hJ2c, hJ2d⟩ :=
+    DSBJZ2.j2 hZiStructure hSylowS hDSBS3Vertex hS3Module h cJ
+  have hJ2e := DSBJZ2.j2d hZiStructure hDSBS3Vertex h cJ
+  exact ⟨DSBJZ2.j1 hDSBA5Vertex hSylowS hZiStructure hFrattiniChief hFaithfulA5 h cJ,
+    ⟨hJ2a, hJ2b, hJ2c, hJ2d, hJ2e⟩,
+    DSBJZ2.j3 hDSBA5Vertex hSylowS hDSBS3Vertex hZiStructure hM5 h cJ hJ2e⟩
 
 end CFSG.GH74.QTGen4.DSGen4

@@ -90,7 +90,7 @@ theorem mem_centralizer_of_param (ρ : S →* X) {a : S} (φ : H →* S)
     ρ (φ A) ∈ centralizer ({ρ a} : Set X) := by
   have h : φ A ∈ centralizer ({a} : Set S) := hrange ▸ ⟨A, rfl⟩
   rw [mem_centralizer_singleton_iff] at h ⊢
-  rw [← map_mul, ← map_mul, h]
+  exact h.map ρ
 
 theorem exists_of_mem_centralizer (ρ : S →* X) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ center S) (h3 : ∀ z ∈ ρ.ker, z ^ 3 = 1) {a : S} (ha : a * a = 1)

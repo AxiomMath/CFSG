@@ -97,13 +97,13 @@ variable (h : α ^ 2 + β ^ 2 = -1) (h2 : (2 : F) ≠ 0)
 
 @[expose] def oddH : GL (Fin 2) F :=
   quatGL h ⟨-2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹⟩ ⟨-2⁻¹, -2⁻¹, -2⁻¹, -2⁻¹⟩
-    (by ext; all_goals simp; all_goals field_simp; all_goals ring)
-    (by ext; all_goals simp; all_goals field_simp; all_goals ring)
+    (by ext <;> simp; field_simp; ring)
+    (by ext <;> simp; field_simp; ring)
 
 @[expose] def oddD : GL (Fin 2) F :=
   quatGL h ⟨0, 1, -1, 0⟩ ⟨0, -2⁻¹, 2⁻¹, 0⟩
-    (by ext; all_goals simp; all_goals field_simp; all_goals ring)
-    (by ext; all_goals simp; all_goals field_simp; all_goals ring)
+    (by ext <;> simp; field_simp; ring)
+    (by ext <;> simp; field_simp; ring)
 
 theorem oddI_sq : oddI h ^ 2 = -1 := by
   apply Units.ext
@@ -129,8 +129,8 @@ theorem oddH_conj_oddI : oddH h h2 * oddI h * (oddH h h2)⁻¹ = oddK h := by
   congr 1
   ext
   all_goals simp
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem oddH_conj_oddK : oddH h h2 * oddK h * (oddH h h2)⁻¹ = oddJ h := by
   apply Units.ext
@@ -140,8 +140,8 @@ theorem oddH_conj_oddK : oddH h h2 * oddK h * (oddH h h2)⁻¹ = oddJ h := by
   congr 1
   ext
   all_goals simp
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 theorem oddH_cube : oddH h h2 ^ 3 = 1 := by
   apply Units.ext
@@ -223,14 +223,14 @@ variable (F : Type) [Field F] [CharP F 2]
 @[expose] def evenM : GL (Fin 2) F :=
   ⟨!![0, 1; 1, 1], !![1, 1; 1, 0],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_two, one_apply, CharTwo.add_self_eq_zero],
+      simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero],
     by ext i j; fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_two, one_apply, CharTwo.add_self_eq_zero]⟩
+      simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]⟩
 
 @[expose] def evenN : GL (Fin 2) F :=
   ⟨!![0, 1; 1, 0], !![0, 1; 1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, one_apply],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, one_apply]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]⟩
 
 omit [Field F] [CharP F 2] in
 theorem transpose_sym (b c d : F) :
@@ -260,21 +260,21 @@ theorem evenSpCycled :
     rw [SubgroupClass.coe_pow, Units.val_pow_eq_pow_val, evenU₁Sp,
       SymplecticFlag.coe_upperUnipotentSp]
     ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-      simp [sq, mul_apply, Fintype.sum_sum_type, one_apply, CharTwo.add_self_eq_zero]
+      simp [sq, Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply, CharTwo.add_self_eq_zero]
   mul_eq := by
     apply SymplecticTorusWeyl.statedSp_ext
     rw [Subgroup.coe_mul, Units.val_mul, evenU₁Sp, evenU₂Sp, evenU₃Sp,
       SymplecticFlag.coe_upperUnipotentSp, SymplecticFlag.coe_upperUnipotentSp,
       SymplecticFlag.coe_upperUnipotentSp]
     ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fintype.sum_sum_type, one_apply, CharTwo.add_self_eq_zero]
+      simp [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.one_apply, CharTwo.add_self_eq_zero]
   conj_one := by
     apply SymplecticTorusWeyl.statedSp_ext
     rw [← map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul,
       SymplecticTorusWeyl.coe_leviSp, SymplecticTorusWeyl.coe_leviSp, inv_inv, evenU₁Sp,
       evenU₂Sp, SymplecticFlag.coe_upperUnipotentSp, SymplecticFlag.coe_upperUnipotentSp]
     ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-      simp [evenM, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply,
+      simp [evenM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply,
         CharTwo.add_self_eq_zero]
   conj_two := by
     apply SymplecticTorusWeyl.statedSp_ext
@@ -282,12 +282,12 @@ theorem evenSpCycled :
       SymplecticTorusWeyl.coe_leviSp, SymplecticTorusWeyl.coe_leviSp, inv_inv, evenU₂Sp,
       evenU₃Sp, SymplecticFlag.coe_upperUnipotentSp, SymplecticFlag.coe_upperUnipotentSp]
     ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-      simp [evenM, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply,
+      simp [evenM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.one_apply,
         CharTwo.add_self_eq_zero]
   cube := by
     rw [← map_pow, show evenM F ^ 3 = 1 from Units.ext (by
       ext i j; fin_cases i <;> fin_cases j <;>
-        simp [evenM, pow_three, mul_apply, Fin.sum_univ_two, one_apply,
+        simp [evenM, pow_three, Matrix.mul_apply, Fin.sum_univ_two,
           CharTwo.add_self_eq_zero]), map_one]
 
 theorem evenSp_conj :
@@ -297,13 +297,13 @@ theorem evenSp_conj :
   congr 1
   apply Units.ext
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [evenM, evenN, mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [evenM, evenN, Matrix.mul_apply, Fin.sum_univ_two]
 
 omit [CharP F 2] in
 theorem evenSp_sq : SymplecticTorusWeyl.leviSp (evenN F) ^ 2 = 1 := by
   rw [← map_pow, show evenN F ^ 2 = 1 from Units.ext (by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [evenN, sq, mul_apply, Fin.sum_univ_two,
-      one_apply]), map_one]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [evenN, sq, Matrix.mul_apply,
+      Fin.sum_univ_two]), map_one]
 
 end Even
 

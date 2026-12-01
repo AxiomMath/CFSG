@@ -146,7 +146,8 @@ theorem exists_gl : ∃ ρ : ↥L₀ →* Matrix.GeneralLinearGroup (Fin (rk ↥
   have hcard := card_sec_mul (V := Y) (W := U) (U := U ⊓ U') inf_le_left
   have h1 : rk (Sec U (U ⊓ U')) + rk ↥(U ⊓ U') = rk ↥U := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
   have h2 : rk (Sec U (U ⊓ U')) = rk ↥U - rk ↥(U ⊓ U') := by omega
   rw [← h2]
   exact ⟨ρ, hρ⟩

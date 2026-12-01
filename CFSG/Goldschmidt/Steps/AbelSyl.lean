@@ -66,7 +66,7 @@ theorem N7 :
   have hfocal : (S : Subgroup G) ⊓ commutator G = ⁅(S : Subgroup G), H⁆ := by
     refine le_antisymm ?_ (le_inf (Subgroup.le_normalizer_iff_commutator_le_left.mp hHN) ?_)
     · have h := CFSG.sylow_inf_derivedSubgroup_eq_focalSubgroup 2 S
-      rw [CFSG.derivedSubgroup, derivedSeries_one] at h
+      rw [show CFSG.derivedSubgroup G = commutator G from Subgroup.derivedSeries_one G] at h
       rw [h, Subgroup.closure_le]
       rintro z ⟨x, hx, y, hy, hxy, rfl⟩
       obtain ⟨c, hc⟩ := isConj_iff.mp hxy

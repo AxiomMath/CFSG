@@ -79,10 +79,12 @@ theorem exactCore_U35 (S : Type) [Group S] [Finite S] (h : Blueprint.LieModel S 
   have hout : (Nat.card (Outer S)).factorization 2 ≤ 1 := by
     rw [hOut]
     norm_num [Nat.factorization_def _ Nat.prime_two]
+    rw [← Nat.padicValNat_def]
     decide +kernel
   have hk : 1 + ((ExactFin.u35FC ()).ctx.chP.order 50).factorization 2 ≤
       ((ExactFin.u35FC ()).ctx.chN.order 50).factorization 2 := by
     rw [hordP, hordN, Nat.factorization_def _ Nat.prime_two, Nat.factorization_def _ Nat.prime_two]
+    simp only [← Nat.padicValNat_def]
     decide +kernel
   exact ExactFin.coreStmt_of_model 50 (ExactFin.u35FC ()) hok eSI hB2.commutator_eq_top hout hk
 

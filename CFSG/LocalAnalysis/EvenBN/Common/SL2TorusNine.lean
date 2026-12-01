@@ -42,7 +42,7 @@ theorem centralizer_eq_upperSL_of_mem [Finite k] {u : SL(2, k)} (hu : u ∈ uppe
     fin_cases i <;> fin_cases j <;> simp [coe_mkSL, coe_unipotent, ha, hc, hd]
   · intro hx
     obtain ⟨γ, rfl⟩ := mem_upperSL_iff.1 hx
-    rw [← unipotent_add, ← unipotent_add, add_comm]
+    rw [commute_iff_eq, ← unipotent_add, ← unipotent_add, add_comm]
 
 theorem centralizer_eq_of_mem_of_card [Finite k] {W : Subgroup SL(2, k)}
     (hW : Nat.card W = Nat.card k) {w : SL(2, k)} (hw : w ∈ W) (hw1 : w ≠ 1) :

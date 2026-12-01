@@ -217,7 +217,7 @@ theorem natural_data {L : Subgroup (MulAut V)} {U : Subgroup V} {m : ℕ}
       rw [Nat.card_congr (Equiv.ofBijective f ⟨hfinj, hfs⟩), Nat.card_congr Multiplicative.toAdd,
         Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin, hFc, ← pow_mul, mul_comm]
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · intro l hl hl1
     obtain ⟨γ, hγ⟩ : ∃ γ : ↥(Assembly.LowTwoRank.StatedSL 3 F), π γ = ⟨l, hl⟩ :=
       hsurj ⟨l, hl⟩
@@ -258,8 +258,9 @@ theorem natural_data {L : Subgroup (MulAut V)} {U : Subgroup V} {m : ℕ}
     have h2 := card_fixSub_le hγ1
     rw [hFc, ← pow_mul] at h2
     have h3 := hle.trans h2
-    have h4 : 2 ^ rk ↥(U ⊓ fixV (Subgroup.zpowers l)) ≤ 2 ^ (m * 2) :=
-      (Nat.le_of_dvd Nat.card_pos pow_padicValNat_dvd).trans h3
+    have h4 : 2 ^ rk ↥(U ⊓ fixV (Subgroup.zpowers l)) ≤ 2 ^ (m * 2) := by
+      rw [rk, Nat.padicValNat_def]
+      exact (Nat.le_of_dvd Nat.card_pos (pow_multiplicity_dvd 2 _)).trans h3
     have h5 := (Nat.pow_le_pow_iff_right (by norm_num)).mp h4
     omega
 

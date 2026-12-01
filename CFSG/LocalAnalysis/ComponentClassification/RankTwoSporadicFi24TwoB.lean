@@ -594,7 +594,7 @@ theorem fi24CR_range :
     obtain ⟨g, rfl⟩ : x ∈ jR.range := by
       rw [range_jR]
       exact hx
-    have h := mem_centralizer_singleton_iff.1 hxc
+    have h := (mem_centralizer_singleton_iff.1 hxc).eq
     unfold zR at h
     rw [← map_mul, ← map_mul] at h
     exact ⟨⟨g, mem_centralizer_singleton_iff.2 (jR_injective h)⟩, rfl⟩

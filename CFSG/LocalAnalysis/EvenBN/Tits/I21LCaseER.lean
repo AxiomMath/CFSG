@@ -330,7 +330,7 @@ theorem e25_abelian {Y : Type*} [Group Y] [Finite Y] {ρ : Y →* (V ≃ₗ[ZMod
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨m, hm, m', hm', rfl⟩ := Submodule.mem_sup.1
       (hc.sup_eq_top ▸ (Submodule.mem_top : v ∈ (⊤ : Submodule (ZMod 2) V)))
-    simp only [LinearEquiv.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hcomm M sM c₁ m hm, hcomm M' sM' c₂ m' hm']
   ·
     have hirrV : ∀ U : Submodule (ZMod 2) V, (∀ g ∈ O', Stable g U) → U = ⊥ ∨ U = ⊤ := by

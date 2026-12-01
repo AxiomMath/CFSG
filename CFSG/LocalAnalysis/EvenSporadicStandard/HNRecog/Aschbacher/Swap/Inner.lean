@@ -134,7 +134,7 @@ theorem exists_eq_of_preservesFactors (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) 
     rw [ha, hb]
   have hBu' : ∀ a b : V, B (((σ g)⁻¹ * u) a) (((σ g)⁻¹ * u) b) = B a b := by
     intro a b
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hBσinv (u a) (u b), hBu a b]
   have h1 : (σ g)⁻¹ * u = 1 :=
     eq_one_of_commute_of_isometry σ hS B hB hBσ ((σ g)⁻¹ * u) hcomm hBu'

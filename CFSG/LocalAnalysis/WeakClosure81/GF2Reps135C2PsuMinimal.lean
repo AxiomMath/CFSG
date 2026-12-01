@@ -118,7 +118,8 @@ theorem w135c2_psu_char_of_hasUnitaryLabel {m f : ℕ} (hm : 2 ≤ m) {K : Type}
       calc (Set.ncard ((X ^ 2 ^ p - X : k[X]).rootSet k))
           ≤ (X ^ 2 ^ p - X : k[X]).natDegree :=
             Polynomial.ncard_rootSet_le (X ^ 2 ^ p - X : k[X]) k
-        _ = 2 ^ p := FiniteField.X_pow_card_pow_sub_X_natDegree_eq k hp0.ne' (by norm_num)
+        _ = 2 ^ p := Polynomial.natDegree_X_pow_sub_X (R := k)
+            (Nat.one_lt_pow hp0.ne' (by norm_num))
     have hle2 : 2 ^ s ≤ 2 ^ p := by
       rw [← hE]
       exact hcardE.trans hcardC

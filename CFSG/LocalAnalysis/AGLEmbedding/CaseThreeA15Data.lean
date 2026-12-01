@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA15DataAux
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTransfer
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 import CFSG.Quasithin.Background.A3ComponentsBasic
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -208,7 +209,7 @@ end Transfer
 open CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.ComponentClassification.CatalogueSchreierAlternating in
 theorem exists_a15Data_of (hL : KFactA15Local) {G : Type} [Group G] [Finite G]
-    [Fact (Nat.Prime 5)] {P : Sylow 5 G} {M H R : Subgroup G}
+ {P : Sylow 5 G} {M H R : Subgroup G}
     {Rbar : Sylow 5 (H ⧸ primeComplementCore (G := H) 5)}
     (hglob : CFSG.AGLEmbeddingD2.AGLGlobal G) (hind : ∀ q ∈ GLBBetaFour G, q < 5 → D1At G q)
     (hext : D1Extremal 5 P M H R)
@@ -352,7 +353,7 @@ theorem exists_a15Data_of (hL : KFactA15Local) {G : Type} [Group G] [Finite G]
     exact hIS.normal_closure W hW hWn hRW
 
 theorem stmtA15Data_of (hL : KFactA15Local) : StmtA15Data := by
-  intro G _ _ _ P M H R Rbar hcfg K hK huniq hcent hZ e
+  intro G _ _ P M H R Rbar hcfg K hK huniq hcent hZ e
   exact exists_a15Data_of hL hcfg.glob hcfg.ind hcfg.ext hcfg.rbar hcfg.red hK huniq
     (hcfg.centralizer_eq_bot hK huniq hcent hZ) hZ e
 

@@ -35,7 +35,7 @@ local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 theorem d4Facts2 {K : Type} [Field K] [Finite K] {r f : ℕ} (hr : r.Prime) (_hr2 : r ≠ 2)
     (hf : 1 ≤ f) (hK : Nat.card K = r ^ f) :
     coordinateQuadPlus 4 K ≠ 0 ∧
-      (∃ m : ℕ, Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m) ∧
+      (∃ m : ℕ, Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) = 2 ^ m) ∧
       Subgroup.center (D4Model K) = ⊥ := by
   let e : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=
     (statedProjectiveReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm

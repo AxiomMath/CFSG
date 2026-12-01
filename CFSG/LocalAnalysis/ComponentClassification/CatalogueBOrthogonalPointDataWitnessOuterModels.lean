@@ -55,12 +55,15 @@ theorem coordinate_plus_familyOuter_witness_thirdDerived
     (h : StatedClassicalModel H .POmegaPlus n p f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = p ^ f)
     (e : H ≃* StatedProj (StatedOmega (StatedQuadPlus n K))) :
-    derivedSeries (familyOuter ((projectivePointAction (coordinateQuadPlus n K)).comp
+    Subgroup.derivedSeries (familyOuter ((projectivePointAction (coordinateQuadPlus n K)).comp
       (coordinatePlusWitnessEquiv K e).toMonoidHom)) 3 = ⊥ := by
-  have he := map_derivedSeries_eq
+  have h3 : Subgroup.derivedSeries
+      (familyOuter (projectivePointAction (coordinateQuadPlus n K))) 3 = ⊥ :=
+    coordinate_plus_familyOuter_thirdDerived h K hK e
+  have he := Subgroup.map_derivedSeries_eq
     (f := (coordinate_plus_familyOuter_witness_equiv h K hK e).symm.toMonoidHom)
     (coordinate_plus_familyOuter_witness_equiv h K hK e).symm.surjective 3
-  rw [coordinate_plus_familyOuter_thirdDerived h K hK e, Subgroup.map_bot] at he
+  rw [h3, Subgroup.map_bot] at he
   exact he.symm
 
 theorem coordinate_plus_familyOuter_witness_solvable

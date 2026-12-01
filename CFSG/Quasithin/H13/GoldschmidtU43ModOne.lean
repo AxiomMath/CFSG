@@ -17,7 +17,7 @@ theorem x0OneClass_of_checks (ho : orbCheck 820 tabA tabB = true)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card X₀).factorization 2 = 7 := by
     rw [card_X₀, Nat.factorization_def _ Nat.prime_two]
-    decide +kernel
+    exact multiplicity_eq_of_dvd_of_not_dvd (by norm_num) (by norm_num)
   let P : Sylow 2 X₀ := Sylow.ofCard Ssub (by rw [hcard, hfac]; norm_num)
   have key : ∀ u : X₀, orderOf u = 2 → IsConj u xElt := by
     intro u hu

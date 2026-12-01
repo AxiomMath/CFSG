@@ -92,7 +92,7 @@ theorem exists_apply_hVec_eq_smul {h : Module.End K (RootModule τ K)} (hh : Pre
   have h2 := hh.apply_rootVec (isRoot_single τ i)
   have key := congrArg (fun f : Module.End K (RootModule τ K) => f (rootVec τ K (-Pi.single i 1)))
     hc
-  simp only [Module.End.mul_apply] at key
+  simp only [mul_apply_eq_comp] at key
   rw [xOp_rootVec_neg_single', h1, map_smul, xOp_rootVec_neg_single', map_add, map_add,
     map_smul, map_smul, h1, h2, one_smul, one_pow, one_smul] at key
   refine ⟨h (rootVec τ K (-Pi.single i 1)) (Sum.inr ⟨_, isRoot_neg_single τ i⟩) * c, ?_⟩
@@ -123,7 +123,7 @@ theorem pow_card_sub_one_eq_one_of_diagonal [Finite K] {ι : Type*}
     rintro rfl
     have := congrArg (fun x => ((h⁻¹ : (Module.End K (ι →₀ K))ˣ) : Module.End K (ι →₀ K)) x) hμ
     simp only [zero_smul, map_zero] at this
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] at this
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] at this
     exact Finsupp.single_ne_zero.mpr one_ne_zero this
   have hpow : ∀ m : ℕ, ((h ^ m : (Module.End K (ι →₀ K))ˣ) : Module.End K (ι →₀ K))
       (Finsupp.single b 1) = μ ^ m • Finsupp.single b 1 := by
@@ -131,9 +131,9 @@ theorem pow_card_sub_one_eq_one_of_diagonal [Finite K] {ι : Type*}
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [pow_succ, Units.val_mul, Module.End.mul_apply, hμ, map_smul, ih, smul_smul, pow_succ,
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hμ, map_smul, ih, smul_smul, pow_succ,
         mul_comm]
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Units.val_one, Module.End.one_apply]
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, Units.val_one, one_apply_eq_self]
   rw [hpow, Nat.card_eq_fintype_card, FiniteField.pow_card_sub_one_eq_one μ hμ0, one_smul]
 
 end CFSG.LieType.Chevalley

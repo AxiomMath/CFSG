@@ -55,7 +55,7 @@ open CFSG.LieType.Multipliers.U43 CFSG.ComponentClassification.HarrisLit.P1.U43
   u43Pt (u43Row k 0 ε i) (u43Row k 1 ε i) (u43Row k 2 ε i) (u43Row k 3 ε i)
 
 theorem u43_code_uncode (x : ℕ) : code (uncode x) = u43Cu x := by
-  simp only [code, uncode, u43Cu, ZMod.val_natCast]
+  simp only [CFSG.LieType.Multipliers.U43.code, uncode, u43Cu, ZMod.val_natCast, Nat.mod_mod]
   omega
 
 theorem u43_code_add : ∀ a b : F9, code (a + b) = u43Add (code a) (code b) := by decide

@@ -19,7 +19,7 @@ theorem pow_apply_mem_of_invariant {T : Module.End K V} {W : Submodule K V}
   | zero => intro w hw; simpa using hw
   | succ n ih =>
     intro w hw
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hW _ (ih w hw)
 
 theorem aeval_apply_mem_of_invariant {T : Module.End K V} {W : Submodule K V}
@@ -31,7 +31,7 @@ theorem aeval_apply_mem_of_invariant {T : Module.End K V} {W : Submodule K V}
     exact W.add_mem (hp w hw) (hq w hw)
   | monomial n c =>
     intro w hw
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact W.smul_mem _ (pow_apply_mem_of_invariant hW n w hw)
 
 variable [FiniteDimensional K V]

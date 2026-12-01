@@ -58,14 +58,14 @@ variable {σ σ' : K →+* K} [RingHomInvPair σ σ'] [RingHomInvPair σ' σ]
   val := semilinearConj s g
   inv := semilinearConj s ↑g⁻¹
   val_inv := LinearMap.ext fun x => by
-    simp only [Module.End.mul_apply, semilinearConj_apply, LinearEquiv.symm_apply_apply,
-      Module.End.one_apply]
-    rw [← Module.End.mul_apply (g : Module.End K V), Units.mul_inv, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, semilinearConj_apply, LinearEquiv.symm_apply_apply,
+      one_apply_eq_self]
+    rw [← mul_apply_eq_comp (g : Module.End K V), Units.mul_inv, one_apply_eq_self,
       LinearEquiv.apply_symm_apply]
   inv_val := LinearMap.ext fun x => by
-    simp only [Module.End.mul_apply, semilinearConj_apply, LinearEquiv.symm_apply_apply,
-      Module.End.one_apply]
-    rw [← Module.End.mul_apply (↑g⁻¹ : Module.End K V), Units.inv_mul, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, semilinearConj_apply, LinearEquiv.symm_apply_apply,
+      one_apply_eq_self]
+    rw [← mul_apply_eq_comp (↑g⁻¹ : Module.End K V), Units.inv_mul, one_apply_eq_self,
       LinearEquiv.apply_symm_apply]
 
 theorem coe_semilinearConjUnit (s : V ≃ₛₗ[σ] V) (g : (Module.End K V)ˣ) :
@@ -89,7 +89,7 @@ theorem conjFamily_semilinearConj (s : V ≃ₛₗ[σ] V) (A : Finset (Module.En
       (conjFamily A g).image (semilinearConj s) := by
   rw [conjFamily, conjFamily, Finset.image_image, Finset.image_image]
   refine Finset.image_congr fun a _ => LinearMap.ext fun x => ?_
-  simp only [Function.comp_apply, Module.End.mul_apply, coe_semilinearConjUnit_inv,
+  simp only [Function.comp_apply, mul_apply_eq_comp, coe_semilinearConjUnit_inv,
     coe_semilinearConjUnit, semilinearConj_apply, LinearEquiv.symm_apply_apply]
 
 end Semilinear

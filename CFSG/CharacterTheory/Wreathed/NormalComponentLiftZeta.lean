@@ -41,9 +41,9 @@ theorem map_centralizer_y :
   ext z
   constructor
   · rintro ⟨k, hk, rfl⟩
-    have hk' := Subgroup.mem_centralizer_singleton_iff.mp hk
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    rw [← map_mul, ← map_mul, hk']
+    have hk' : Commute k (nModel n hn S e (Original.x2 (2 ^ n))) :=
+      Subgroup.mem_centralizer_singleton_iff.mp hk
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hk'.map (liftMap n hn S e Ψ h))
   · intro hz
     have hz' : θ.symm z ∈ Subgroup.centralizer
         {centralizerOddCoreMap n S e (nModel n hn S e (Original.x2 (2 ^ n)))} := by
@@ -70,6 +70,7 @@ theorem mem_centralizer_four_iff' (k : involutionCentralizer n S e) :
         wreathModelHom S e (Original.t (2 ^ n)) ^ (2 ^ n / 2)} : Set G) ↔
       k ∈ Subgroup.centralizer {nModel n hn S e (Original.x2 (2 ^ n))} := by
   rw [mem_centralizer_four_iff hn S e k, Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem map_torusCore_eq [Finite F] :
     ((torusCore n S e).subgroupOf (involutionCentralizer n S e)).map (liftMap n hn S e Ψ h) =

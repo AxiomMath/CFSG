@@ -154,7 +154,7 @@ theorem TrialityData.centralizer_eq_closure {X : Type} [Group X] {s : X}
         symmetryCentralizer (coordinateQuadPlus 4 F)
           (CFSG.SeitzReduction.OmegaPilot.plusUnitVector Triality.one_le_four) := by
       refine Subgroup.mem_inf.2 ⟨(Λ ⟨x, hxL⟩).2, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hΛs₁', ← Subgroup.coe_mul,
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hΛs₁', ← Subgroup.coe_mul,
         ← Subgroup.coe_mul, ← map_mul, ← map_mul, hcomm]
     have hcl := symmetryCentralizer_le_closure hnd hv₀ hC
     have hSO : Subgroup.closure {g : GL (Fin (2 * 4)) F | ∃ z,
@@ -209,7 +209,7 @@ theorem TrialityData.centralizer_eq_closure {X : Type} [Group X] {s : X}
                 ⟨z, hz, hzv, rfl⟩)⟩ :=
             Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, hΛs₁']; exact hcz)
           have h1 := congrArg (fun y => ((Λ.symm y : ↥(ε.ker ⊔ Subgroup.zpowers s)) : X)) hm
-          simpa only [map_mul, Subgroup.coe_mul, MulEquiv.symm_apply_apply] using h1
+          simpa only [map_mul, Subgroup.coe_mul, MulEquiv.symm_apply_apply, commute_iff_eq] using h1
       | one =>
         have h1 : (⟨1, hSO (one_mem _)⟩ : matrixIsometries (coordinateQuadPlus 4 F)) = 1 := rfl
         rw [h1, map_one, Subgroup.coe_one]

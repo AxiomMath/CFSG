@@ -26,7 +26,7 @@ private lemma s9r_ker_iff_isUnit (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W
     LinearMap.ker (s9P1 (x : W →ₗ[ZMod 2] W)) = ⊥ ↔ IsUnit (s9P1 F) := by
   have hfun : ⇑(s9P1 F) = ⇑(s9P1 (x : W →ₗ[ZMod 2] W)) := by
     funext w
-    simp only [s9P1, LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply, hF]
+    simp only [s9P1, LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self, hF]
   rw [LinearMap.ker_eq_bot, Module.End.isUnit_iff, hfun, Finite.injective_iff_bijective]
 
 theorem s9r_bridge (A : Subalgebra (ZMod 2) (Module.End (ZMod 2) W))

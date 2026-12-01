@@ -29,14 +29,16 @@ private lemma ltrspb3a_card_proj_sl_two {F : Type} [Field F] [Finite F] (hF : Na
   norm_num
 
 private lemma ltrspb3a_padicValNat_two_504 : padicValNat 2 504 = 3 := by
-  apply le_antisymm
-  · by_contra h
-    have h4 : 4 ≤ padicValNat 2 504 := by omega
-    have hdvd : 2 ^ 4 ∣ 504 :=
-      (pow_dvd_pow 2 h4).trans (pow_padicValNat_dvd (p := 2) (n := 504))
-    norm_num at hdvd
-  · exact (Nat.pow_dvd_iff_le_padicValNat (p := 2) (k := 3) (n := 504)
+  have h1 : 3 ≤ multiplicity 2 504 :=
+    (Nat.pow_dvd_iff_le_multiplicity (p := 2) (k := 3) (n := 504)
       (by norm_num) (by norm_num)).mp (by norm_num)
+  have h2 : ¬ 4 ≤ multiplicity 2 504 := by
+    intro h4
+    have hdvd : 2 ^ 4 ∣ 504 :=
+      (pow_dvd_pow 2 h4).trans (pow_multiplicity_dvd 2 504)
+    norm_num at hdvd
+  rw [Nat.padicValNat_def]
+  omega
 
 theorem spPairedBlock_false {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {x : ↥(StatedSp m K)} (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1) {A₂ : Subgroup ↥(StatedSp m K)}

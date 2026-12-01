@@ -25,7 +25,7 @@ theorem card_centralizer_x4 :
 
 theorem swap01_mem_centralizer_x4 :
     swap (0 : Fin 4) 1 ∈ Subgroup.centralizer ({x4} : Set (Perm (Fin 4))) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 theorem card_Fgrp_eq (n : ℕ) : Nat.card (Fgrp n) = 4 * n.factorial := by
@@ -76,7 +76,8 @@ theorem isSylow_T0_aux (n : ℕ) [NeZero n] (hn : n = 6 ∨ n = 7) :
     ∃ P : Sylow 2 (Fgrp n), (P : Subgroup (Fgrp n)).map (Fgrp n).subtype = T0 n := by
   have hcardF : (Nat.card (Fgrp n)).factorization 2 = 6 := by
     rw [card_Fgrp_eq, Nat.factorization_def _ Nat.prime_two]
-    rcases hn with rfl | rfl <;> decide +kernel
+    rcases hn with rfl | rfl <;>
+      exact multiplicity_eq_of_dvd_of_not_dvd (k := 6) (by decide) (by decide)
   have hcard : Nat.card ((T0 n).subgroupOf (Fgrp n)) =
       2 ^ (Nat.card (Fgrp n)).factorization 2 := by
     rw [hcardF, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (T0_le_Fgrp n)).toEquiv,

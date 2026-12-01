@@ -132,7 +132,7 @@ theorem imageModTheta_centralizer_eq {d : G} (hd : d ∈ Subgroup.normalizer (L 
 theorem perfectResidual_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     (perfectResidual A).map e.toMonoidHom = perfectResidual B := by
   rw [perfectResidual, perfectResidual, Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 theorem map_inSubgroup_perfectResidual {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (X : Subgroup A) :

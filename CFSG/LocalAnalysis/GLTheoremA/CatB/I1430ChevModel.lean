@@ -83,7 +83,7 @@ theorem chBlk_mul {ℓ : ℕ} (M N : Fin ℓ → Blk2) :
     chBlk (fun i => M i * N i) = chBlk M * chBlk N := by
   unfold chBlk
   rw [fromBlocks_multiply]
-  simp only [diagonal_mul_diagonal, ← diagonal_add, mul_apply, Fin.sum_univ_two]
+  simp only [diagonal_mul_diagonal, ← diagonal_add, Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem chBlk_transpose {ℓ : ℕ} (M : Fin ℓ → Blk2) : (chBlk M)ᵀ = chBlk (fun i => (M i)ᵀ) := by
   unfold chBlk

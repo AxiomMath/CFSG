@@ -100,7 +100,7 @@ theorem inner_simpleVec_heightVec_pos
 theorem weyl_eq_closure :
     D.weyl = Subgroup.closure (Set.range D.simpleReflAmbient) := by
   cases D with
-  | ordinary τ => exact (coxeterSystem τ).subgroup_closure_range_simple.symm
+  | ordinary τ => exact (coxeterSystem τ).subgroupClosure_range_simple.symm
   | fixed t σ hσ => exact (fixed_Weyl_folded_identification t).2.2.1
 
 theorem closure_range_simpleRefl :

@@ -172,7 +172,8 @@ private theorem rckK1Im_markRank_zero_of_tri {lab : LargeEvenLabel}
     (htri : markTag lab = .trialityD4) : markRank lab = 0 := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [markTag, markRank] at htri ⊢
-  all_goals (try (split_ifs at htri)); try simp_all
+  all_goals (try (split_ifs at htri))
+  all_goals simp_all
 
 theorem rckK1I_model
     (hcov : GGLieOddCover) {Jb : Type} [Group Jb] [Finite Jb] (hodd : Odd (Nat.card (Subgroup.center Jb)))

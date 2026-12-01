@@ -73,7 +73,7 @@ theorem coe_mem_of_mem_fix {X : Equiv.Perm (Fin 2457)} (hX : X ^ 3 = 1) {e : ℕ
   refine Subgroup.mem_inf.2 ⟨?_, c.2⟩
   rcases he with rfl | rfl
   · rw [mem_centralizer_singleton_iff]
-    simpa using h1
+    exact h1
   · exact centralizer_pow_two_le hX (mem_centralizer_singleton_iff.2 h1)
 
 theorem mem_fix_of_coe_mem {X : Equiv.Perm (Fin 2457)} {e : ℕ} {z : ↥d4P}

@@ -209,7 +209,7 @@ theorem ggTWUp_false_twoW {G : Type} [Group G] [Finite G] {p N : ℕ} [Fact p.Pr
                 ggLin (p := p) ι (φ (Sum.inr b))) v := by rw [hra_def]
           _ = ggLin (p := p) ι (φ (Sum.inr b)) (ggLin (p := p) ι (φ (Sum.inr a))
                 (ggLin (p := p) ι (φ (Sum.inr b)) v)) := by
-                simp only [LinearEquiv.mul_apply]
+                simp only [mul_apply_eq_comp]
           _ = Module.preReflection (h (Sum.inr b)) (α (Sum.inr b))
                 (Module.preReflection (h (Sum.inr a)) (α (Sum.inr a))
                   (Module.preReflection (h (Sum.inr b)) (α (Sum.inr b)) v)) := by

@@ -84,7 +84,7 @@ theorem rank_one_of_sq_zero (N : Matrix (Fin 3) (Fin 3) F) (hN2 : N * N = 0) (hN
   have hker2 : Module.finrank F (LinearMap.ker f) = 2 := by omega
   refine ⟨x₀, hx₀, ?_, ?_⟩
   · intro y
-    have h1 := (finrank_eq_one_iff_of_nonzero' (⟨u, huR⟩ : LinearMap.range f)
+    have h1 := (finrank_eq_one_iff_of_ne_zero' (⟨u, huR⟩ : LinearMap.range f)
       (fun h => hx₀ (congrArg Subtype.val h))).1 hrange1 ⟨N.mulVec y, ⟨y, rfl⟩⟩
     obtain ⟨a, ha⟩ := h1
     exact ⟨a, by simpa using (congrArg Subtype.val ha).symm⟩

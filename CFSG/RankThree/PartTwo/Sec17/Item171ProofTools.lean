@@ -83,12 +83,12 @@ theorem inf_centralizer_le_commutator {T : Subgroup G} {c : G} (hT : IsPGroup 2 
     rw [hτ, ← map_pow]
     have : (⟨c, hcT⟩ : Subgroup.normalizer (T : Set G)) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
     rw [this, map_one]
-  set σ : Abelianization ↥T →* Abelianization ↥T := Abelianization.map τ.toMonoidHom with hσ
-  set ψ : Abelianization ↥T →* Abelianization ↥T := MonoidHom.id _ * σ * σ.comp σ with hψdef
-  have hσπ : ∀ x : ↥T, σ (Abelianization.of x) = Abelianization.of (τ x) := fun x =>
-    Abelianization.map_of _ _
-  have hψπ : ∀ x : ↥T, ψ (Abelianization.of x) =
-      Abelianization.of x * Abelianization.of (τ x) * Abelianization.of (τ (τ x)) := by
+  set σ : Group.Abelianization ↥T →* Group.Abelianization ↥T := Group.Abelianization.map τ.toMonoidHom with hσ
+  set ψ : Group.Abelianization ↥T →* Group.Abelianization ↥T := MonoidHom.id _ * σ * σ.comp σ with hψdef
+  have hσπ : ∀ x : ↥T, σ (Group.Abelianization.of x) = Group.Abelianization.of (τ x) := fun x =>
+    Group.Abelianization.map_of _ _
+  have hψπ : ∀ x : ↥T, ψ (Group.Abelianization.of x) =
+      Group.Abelianization.of x * Group.Abelianization.of (τ x) * Group.Abelianization.of (τ (τ x)) := by
     intro x
     simp only [hψdef, MonoidHom.mul_apply, MonoidHom.id_apply, MonoidHom.comp_apply, hσπ]
   have hτττ : ∀ x : ↥T, τ (τ (τ x)) = x := by
@@ -96,9 +96,9 @@ theorem inf_centralizer_le_commutator {T : Subgroup G} {c : G} (hT : IsPGroup 2 
     have := congrArg (fun α : MulAut ↥T => α x) hτ3
     simpa [pow_succ, MulAut.mul_apply] using this
   let Fix : Subgroup (MulAut ↥T) :=
-    { carrier := {α | ∀ x, ψ (Abelianization.of (α x)) = ψ (Abelianization.of x)}
+    { carrier := {α | ∀ x, ψ (Group.Abelianization.of (α x)) = ψ (Group.Abelianization.of x)}
       mul_mem' := fun {α β} hα hβ x => by
-        change ψ (Abelianization.of (α (β x))) = _
+        change ψ (Group.Abelianization.of (α (β x))) = _
         rw [hα, hβ]
       one_mem' := fun x => rfl
       inv_mem' := fun {α} hα x => by
@@ -110,7 +110,7 @@ theorem inf_centralizer_le_commutator {T : Subgroup G} {c : G} (hT : IsPGroup 2 
     rw [hψπ, hψπ, hτττ]
     ac_rfl
   have hker : ⁅T, Subgroup.zpowers c⁆ ≤
-      ((ψ.comp Abelianization.of).ker).map T.subtype := by
+      ((ψ.comp Group.Abelianization.of).ker).map T.subtype := by
     rw [Subgroup.commutator_le]
     intro x hx y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -138,7 +138,7 @@ theorem inf_centralizer_le_commutator {T : Subgroup G} {c : G} (hT : IsPGroup 2 
   obtain rfl : s = ⟨t, ht⟩ := Subtype.ext hst
   rw [SetLike.mem_coe, MonoidHom.mem_ker, MonoidHom.comp_apply, hψπ, hτt, hτt] at hs
   have h3 : (⟨t, ht⟩ : ↥T) ^ 3 ∈ _root_.commutator ↥T := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_pow, pow_three, ← mul_assoc]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_pow, pow_three, ← mul_assoc]
     exact hs
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, hm⟩ := hT ⟨t, ht⟩

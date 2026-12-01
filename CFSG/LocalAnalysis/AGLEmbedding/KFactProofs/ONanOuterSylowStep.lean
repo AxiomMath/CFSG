@@ -22,7 +22,8 @@ theorem mul {a b c d k l : ℕ} (h : Stp p a b k) (h' : Stp p c d l) :
   obtain ⟨ha, hb, hv, hba, hak⟩ := h
   obtain ⟨hc, hd, hv', hdc, hcl⟩ := h'
   refine ⟨mul_ne_zero ha hc, mul_ne_zero hb hd, ?_, ?_, ?_⟩
-  · rw [padicValNat.mul hb hd, padicValNat.mul ha hc, hv, hv']
+  · simp only [Nat.padicValNat_def] at hv hv' ⊢
+    rw [Nat.multiplicity_mul hb hd, Nat.multiplicity_mul ha hc, hv, hv']
     ring
   · intro h
     rcases (Nat.Prime.dvd_mul hp.out).1 h with h | h
@@ -67,14 +68,16 @@ theorem pow_q (hp3 : 3 ≤ p) {q N : ℕ} (hq : 1 ≤ q) (hN : 1 ≤ N) :
     Stp p (q ^ N) ((q ^ p) ^ N) (N * (p - 1) * padicValNat p q) := by
   have hq0 : q ≠ 0 := by omega
   refine ⟨pow_ne_zero _ hq0, pow_ne_zero _ (pow_ne_zero _ hq0), ?_, ?_, ?_⟩
-  · simp only [padicValNat.pow]
+  · simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
     obtain ⟨r, rfl⟩ : ∃ r, p = r + 1 := ⟨p - 1, by omega⟩
     simp only [Nat.add_sub_cancel]
     ring
   · intro h
     exact dvd_pow (hp.out.dvd_of_dvd_pow (hp.out.dvd_of_dvd_pow h)) (by omega)
   · intro h
-    have hv := one_le_padicValNat_of_dvd hq0 (hp.out.dvd_of_dvd_pow h)
+    have hv : 1 ≤ padicValNat p q := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd hq0 (hp.out.dvd_of_dvd_pow h)
     have : 1 ≤ (p - 1) * padicValNat p q := Nat.mul_pos (by omega) hv
     calc 1 ≤ (p - 1) * padicValNat p q := this
       _ ≤ N * (p - 1) * padicValNat p q := by
@@ -99,20 +102,22 @@ theorem sub_prime_pow (hodd : Odd p) {x : ℕ} (hx : 2 ≤ x) :
   · have hnx : ¬ p ∣ x := fun hpx' => hp.out.not_dvd_one (by
       have h2 := Nat.dvd_sub hpx' h
       rwa [show x - (x - 1) = 1 by omega] at h2)
-    have := padicValNat.pow_sub_pow (y := 1) hodd (by omega) h hnx hp.out.ne_zero
-    simpa [h, padicValNat_self] using this
+    have := Nat.multiplicity_pow_sub_pow (y := 1) hodd (by omega) h hnx hp.out.ne_zero
+    simpa [h, Nat.padicValNat_def] using this
   · have h' : ¬ p ∣ x ^ p - 1 := fun h'' => h ((dvd_pow_sub_one_iff (by omega)).1 h'')
-    simp [h, padicValNat.eq_zero_of_not_dvd h, padicValNat.eq_zero_of_not_dvd h']
+    simp [h, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h,
+      multiplicity_eq_zero_of_not_dvd h']
 
 theorem add_prime_pow (hodd : Odd p) {x : ℕ} (hx : 1 ≤ x) :
     Stp p (x + 1) (x ^ p + 1) (if p ∣ x + 1 then 1 else 0) := by
   refine ⟨by omega, by omega, ?_, dvd_pow_add_one_iff.1, fun h => by simp [h]⟩
   by_cases h : p ∣ x + 1
   · have hnx : ¬ p ∣ x := fun hpx' => hp.out.not_dvd_one ((Nat.dvd_add_right hpx').1 h)
-    have := padicValNat.pow_add_pow (y := 1) hodd h hnx hodd
-    simpa [h, padicValNat_self] using this
+    have := Nat.multiplicity_pow_add_pow (y := 1) hodd h hnx hodd
+    simpa [h, Nat.padicValNat_def] using this
   · have h' : ¬ p ∣ x ^ p + 1 := fun h'' => h (dvd_pow_add_one_iff.1 h'')
-    simp [h, padicValNat.eq_zero_of_not_dvd h, padicValNat.eq_zero_of_not_dvd h']
+    simp [h, Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h,
+      multiplicity_eq_zero_of_not_dvd h']
 
 theorem sub_pow (hodd : Odd p) {q e : ℕ} (hq : 2 ≤ q) (he : 1 ≤ e) :
     Stp p (q ^ e - 1) ((q ^ p) ^ e - 1) (if p ∣ q ^ e - 1 then 1 else 0) := by

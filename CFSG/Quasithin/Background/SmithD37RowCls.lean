@@ -399,7 +399,7 @@ theorem exists_line_inv [CharP F 2] (Mm : MatModel L₁ L₂ F d) {P : Subgroup 
   obtain ⟨Y₁, hY₁, h1, hinv⟩ := exists_inv_of_odd Mm (pos_of_ne_bot hY0) hP hPN hY (k := 1)
     (by rw [card_le_finrank, card_lines]; exact odd_geom_sum even_card hn)
   obtain ⟨y, hy0, rfl⟩ : ∃ y : Fin d → F, y ≠ 0 ∧ Submodule.span F {y} = Y₁ :=
-    ⟨_, Projectivization.rep_nonzero _,
+    ⟨_, Projectivization.rep_ne_zero _,
       by rw [← Projectivization.submodule_eq, Projectivization.submodule_mk'' _ h1]⟩
   exact ⟨y, hY₁ (Submodule.mem_span_singleton_self y), hy0, hinv⟩
 

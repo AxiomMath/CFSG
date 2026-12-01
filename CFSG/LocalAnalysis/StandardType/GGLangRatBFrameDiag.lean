@@ -110,7 +110,7 @@ private lemma langRatBD_diagUnitOne_fix_HSL {Ω : Type} [Field Ω] (s ζ : Ωˣ)
   have hs : (s : Ω) * (s : Ω)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination (ζ : Ω) * hs
+  linear_combination (ζ : Ω) * hs
 
 theorem langRatB_frame_diag
     {τ : Tag} (hτ : SimplyLacedTag τ) {L : Type} [Field L] [IsAlgClosed L] {ν : ℕ}

@@ -219,11 +219,11 @@ private theorem omSevenGW_exists_mem_elementaryGroup {K : Type} [Field K] [Finit
     CFSG.HardMathSupport.Dickson.Sec6.I1431.OrthL2.exists_mem_elementaryGroup_two hQ
       hS12 hS13 hS23 hT₁'T₂'
   refine ⟨g₂ * g₁⁻¹, mul_mem hg₂ (inv_mem hg₁), ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
     have h1 : g₁⁻¹ u = (omSevenGW_stdPair K 0).e := by
       rw [← hT₁e, ← hg₁a, LinearEquiv.inv_apply_apply']
     rw [h1, hg₂a, hT₁'e]
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
     have h1 : g₁⁻¹ w = (omSevenGW_stdPair K 1).e + (omSevenGW_stdPair K 1).f := by
       rw [← hT₂sum, ← hg₁c, ← hg₁d, ← map_add, LinearEquiv.inv_apply_apply']
     rw [h1, map_add, hg₂c, hg₂d, hT₂'sum]

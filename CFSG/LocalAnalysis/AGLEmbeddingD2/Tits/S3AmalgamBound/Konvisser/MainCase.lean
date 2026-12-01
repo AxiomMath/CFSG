@@ -32,7 +32,7 @@ omit d in
 theorem J_normalized {m : G} (hm : m ∈ c.M) {x : G} (hx : x ∈ c.J) : m * x * m⁻¹ ∈ c.J := by
   have := c.hMn
   have := c.hNn
-  exact ⟨c.hSn m hm x hx.1, Subgroup.Normal.conj_mem c.hNn x hx.2 m⟩
+  exact ⟨c.hSn m hm x hx.1, c.hNn.conj_mem x hx.2 m⟩
 
 theorem comm_NM : ∀ m ∈ c.M, ∀ n ∈ c.N, m * n * m⁻¹ * n⁻¹ ∈ c.J := by
   classical
@@ -41,7 +41,7 @@ theorem comm_NM : ∀ m ∈ c.M, ∀ n ∈ c.N, m * n * m⁻¹ * n⁻¹ ∈ c.J 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, hxN, hxJ, hxm⟩ := exists_mem_central_mod_of_normalizes (p := 3) c.pM c.hNM
     (fun m hm a ha => J_normalized hm ha)
-    (fun m _ b hb => Subgroup.Normal.conj_mem hNn b hb m) c.J_lt_N
+    (fun m _ b hb => hNn.conj_mem b hb m) c.J_lt_N
   let H : Subgroup G :=
     { carrier := {n | n ∈ c.N ∧ ∀ m ∈ c.M, m * n * m⁻¹ * n⁻¹ ∈ c.J}
       one_mem' := ⟨c.N.one_mem, fun m _ => by simp⟩
@@ -88,8 +88,8 @@ theorem J_normal : c.J.Normal := by
   obtain ⟨s, hs, rfl⟩ := d.hsurj x hx
   have hMn := c.hMn
   have hsM : s ∈ c.M := c.hSM hs
-  have hn₀ : g * d.n₀ * g⁻¹ ∈ c.N := Subgroup.Normal.conj_mem c.hNn _ d.hn₀N g
-  have := d.comm_NM (g * s * g⁻¹) (Subgroup.Normal.conj_mem hMn s hsM g) _ hn₀
+  have hn₀ : g * d.n₀ * g⁻¹ ∈ c.N := c.hNn.conj_mem _ d.hn₀N g
+  have := d.comm_NM (g * s * g⁻¹) (hMn.conj_mem s hsM g) _ hn₀
   have e : g * (s * d.n₀ * s⁻¹ * d.n₀⁻¹) * g⁻¹ =
       g * s * g⁻¹ * (g * d.n₀ * g⁻¹) * (g * s * g⁻¹)⁻¹ * (g * d.n₀ * g⁻¹)⁻¹ := by group
   rw [e]; exact this
@@ -99,10 +99,10 @@ theorem J_central : ∀ m ∈ c.M, ∀ x ∈ c.J, m * x = x * m := by
   have hMn := c.hMn
   let T : Subgroup G := c.M ⊓ Subgroup.centralizer (c.J : Set G)
   have hTn : T.Normal := by
-    refine ⟨fun t ht g => ⟨Subgroup.Normal.conj_mem hMn t ht.1 g, ?_⟩⟩
+    refine ⟨fun t ht g => ⟨hMn.conj_mem t ht.1 g, ?_⟩⟩
     refine Subgroup.mem_centralizer_iff.mpr ?_
     intro h hh
-    have hh' : g⁻¹ * h * g⁻¹⁻¹ ∈ c.J := Subgroup.Normal.conj_mem hJn h hh g⁻¹
+    have hh' : g⁻¹ * h * g⁻¹⁻¹ ∈ c.J := hJn.conj_mem h hh g⁻¹
     have h1 := Subgroup.mem_centralizer_iff.mp ht.2 _ hh'
     calc h * (g * t * g⁻¹) = g * ((g⁻¹ * h * g⁻¹⁻¹) * t) * g⁻¹ := by group
       _ = g * (t * (g⁻¹ * h * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
@@ -167,21 +167,21 @@ theorem M_comm : ∀ x ∈ c.M, ∀ y ∈ c.M, x * y * x⁻¹ * y⁻¹ ∈ c.J :
         have e : x * x' * y * (x * x')⁻¹ * y⁻¹ =
             (x * (x' * y * x'⁻¹ * y⁻¹) * x⁻¹) * (x * y * x⁻¹ * y⁻¹) := by group
         rw [e]
-        exact c.J.mul_mem (Subgroup.Normal.conj_mem hJn _ (hx'c y hy) x) (hxc y hy)
+        exact c.J.mul_mem (hJn.conj_mem _ (hx'c y hy) x) (hxc y hy)
       inv_mem' := by
         rintro x ⟨hx, hxc⟩
         refine ⟨c.M.inv_mem hx, fun y hy => ?_⟩
         have e : x⁻¹ * y * x⁻¹⁻¹ * y⁻¹ = x⁻¹ * (x * y * x⁻¹ * y⁻¹)⁻¹ * x⁻¹⁻¹ := by group
         rw [e]
-        exact Subgroup.Normal.conj_mem hJn _ (c.J.inv_mem (hxc y hy)) x⁻¹ }
+        exact hJn.conj_mem _ (c.J.inv_mem (hxc y hy)) x⁻¹ }
   have hZn : Z.Normal := by
-    refine ⟨fun z hz g => ⟨Subgroup.Normal.conj_mem hMn z hz.1 g, fun y hy => ?_⟩⟩
-    have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ c.M := Subgroup.Normal.conj_mem hMn y hy g⁻¹
+    refine ⟨fun z hz g => ⟨hMn.conj_mem z hz.1 g, fun y hy => ?_⟩⟩
+    have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ c.M := hMn.conj_mem y hy g⁻¹
     have := hz.2 _ hy'
     have e : g * z * g⁻¹ * y * (g * z * g⁻¹)⁻¹ * y⁻¹ =
         g * (z * (g⁻¹ * y * g⁻¹⁻¹) * z⁻¹ * (g⁻¹ * y * g⁻¹⁻¹)⁻¹) * g⁻¹ := by group
     rw [e]
-    exact Subgroup.Normal.conj_mem hJn _ this g
+    exact hJn.conj_mem _ this g
   have hSZ : c.S ≤ Z := fun s hs => ⟨c.hSM hs, fun y hy => by
     have := c.J.inv_mem (d.S_comm_M s hs y hy)
     have e : (y * s * y⁻¹ * s⁻¹)⁻¹ = s * y * s⁻¹ * y⁻¹ := by group
@@ -215,7 +215,7 @@ theorem M_exp : ∀ x ∈ c.M, x ^ 3 = 1 := by
         rintro x ⟨hx, hx3⟩
         exact ⟨c.M.inv_mem hx, by rw [inv_pow, hx3, inv_one]⟩ }
   have hEn : E.Normal := by
-    refine ⟨fun z hz g => ⟨Subgroup.Normal.conj_mem hMn z hz.1 g, ?_⟩⟩
+    refine ⟨fun z hz g => ⟨hMn.conj_mem z hz.1 g, ?_⟩⟩
     rw [conj_pow, hz.2]; simp
   have hSE : c.S ≤ E := fun s hs => ⟨c.hSM hs, c.hS.2 s hs⟩
   have hEM : E = c.M := c.hmin E (fun z hz => hz.1) hEn hSE
@@ -233,17 +233,17 @@ theorem C_M_le_N : ∀ x ∈ c.M, (∀ n ∈ c.N, x * n = n * x) → x ∈ c.N :
   by_contra hxN
   let C : Subgroup G := c.M ⊓ Subgroup.centralizer (c.N : Set G)
   have hCn : C.Normal := by
-    refine ⟨fun t ht g => ⟨Subgroup.Normal.conj_mem hMn t ht.1 g, ?_⟩⟩
+    refine ⟨fun t ht g => ⟨hMn.conj_mem t ht.1 g, ?_⟩⟩
     refine Subgroup.mem_centralizer_iff.mpr ?_
     intro h hh
-    have hh' : g⁻¹ * h * g⁻¹⁻¹ ∈ c.N := Subgroup.Normal.conj_mem hNn h hh g⁻¹
+    have hh' : g⁻¹ * h * g⁻¹⁻¹ ∈ c.N := hNn.conj_mem h hh g⁻¹
     have h1 := Subgroup.mem_centralizer_iff.mp ht.2 _ hh'
     calc h * (g * t * g⁻¹) = g * ((g⁻¹ * h * g⁻¹⁻¹) * t) * g⁻¹ := by group
       _ = g * (t * (g⁻¹ * h * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
       _ = g * t * g⁻¹ * h := by group
   have hxC : x ∈ C := ⟨hxM, Subgroup.mem_centralizer_iff.mpr fun h hh => (hxc h hh).symm⟩
-  have hCNn : (C ⊓ c.N).Normal := ⟨fun t ht g => ⟨Subgroup.Normal.conj_mem hCn t ht.1 g,
-    Subgroup.Normal.conj_mem hNn t ht.2 g⟩⟩
+  have hCNn : (C ⊓ c.N).Normal := ⟨fun t ht g => ⟨hCn.conj_mem t ht.1 g,
+    hNn.conj_mem t ht.2 g⟩⟩
   have hlt : C ⊓ c.N < C := lt_of_le_of_ne inf_le_left (fun h => hxN (by
     have : x ∈ C ⊓ c.N := by rw [h]; exact hxC
     exact this.2))
@@ -320,7 +320,7 @@ theorem false_main : False := by
     have hS'M : S' ≤ c.M := by
       intro x hx
       obtain ⟨s, hs, rfl⟩ := (hmemS' x).mp hx
-      exact Subgroup.Normal.conj_mem hMn s (c.hSM hs) g
+      exact hMn.conj_mem s (c.hSM hs) g
     have hcardS' : Nat.card S' = 81 := by
       rw [hS', Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hS81
@@ -336,7 +336,7 @@ theorem false_main : False := by
       intro m hm x hx
       obtain ⟨s, hs, rfl⟩ := (hmemS' x).mp hx
       refine (hmemS' _).mpr ⟨(g⁻¹ * m * g) * s * (g⁻¹ * m * g)⁻¹, ?_, by group⟩
-      exact c.hSn _ (by simpa using Subgroup.Normal.conj_mem hMn m hm g⁻¹) s hs
+      exact c.hSn _ (by simpa using hMn.conj_mem m hm g⁻¹) s hs
     have hlt : c.S < c.S ⊔ S' := by
       refine lt_of_le_of_ne le_sup_left (fun h => hne ?_)
       have hle : S' ≤ c.S := by rw [h]; exact le_sup_right

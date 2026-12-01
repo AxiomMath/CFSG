@@ -7,8 +7,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -19,8 +17,6 @@ namespace TwinThmEW
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section U3Twin
-
-variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
 theorem e178U3Q8_of_twin : E178U3Q8 := by
   intro G _ _ Ω K S R W H c z hz hSyl hFs hnab hFc hP hSE

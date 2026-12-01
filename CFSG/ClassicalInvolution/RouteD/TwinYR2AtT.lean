@@ -419,8 +419,8 @@ theorem map_centralizer_le_locMk {x : G} {w : ↥(locLayer Ω x)} (hw : w * w = 
       (Subgroup.centralizer ({w} : Set ↥(locLayer Ω x))).map (locMk Ω x) := by
   refine le_trans ?_ (centralizer_locMk_le hw)
   rintro _ ⟨c, hc, rfl⟩
-  rw [← hk, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp hc]
+  rw [← hk, Subgroup.mem_centralizer_singleton_iff]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
 
 omit [Finite G] in
 theorem le_oddCoreIn_sup_of_locImg_le {x : G} {L : Subgroup G} {H₀ : Subgroup ↥(locLayer Ω x)}

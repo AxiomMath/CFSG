@@ -18,7 +18,7 @@ theorem not_harrisF_of_cyclic {Y : Type} [Group Y]
   obtain ⟨-, -, P, hP, hc⟩ := harrisF_invariant hY
   exact hc (h P hP)
 
-theorem cyclic_of_sylow {G : Type*} [Group G] [Finite G] [Fact (Nat.Prime 3)]
+theorem cyclic_of_sylow {G : Type*} [Group G] [Finite G]
     (h : ∀ R : Sylow 3 G, IsCyclic R) (P : Subgroup G) (hP : IsPGroup 3 P) : IsCyclic P := by
   obtain ⟨R, hR⟩ := hP.exists_le_sylow
   have := h R

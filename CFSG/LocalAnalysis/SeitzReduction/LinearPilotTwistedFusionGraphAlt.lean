@@ -36,7 +36,7 @@ theorem blockSwapJ_mul_single (hr : r + r = n) {p p' : Fin n}
     (hpp : (p' : ℕ) = p + r ∨ (p : ℕ) = p' + r) (q : Fin n) (c : K) :
     blockSwapJ n r * single p q c = single p' q c := by
   ext u v
-  rw [mul_apply, Finset.sum_eq_single p]
+  rw [Matrix.mul_apply, Finset.sum_eq_single p]
   · rw [blockSwapJ_apply_eq_ite hr hpp, single_apply, single_apply]
     by_cases hu : u = p'
     · subst hu

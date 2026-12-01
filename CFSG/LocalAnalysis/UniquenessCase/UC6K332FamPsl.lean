@@ -94,7 +94,8 @@ theorem exists_frame_statedProj_sl {F : Type} [Field F] [Finite F] {n : ℕ}
     show x (((finRotate 3)⁻¹ : Equiv.Perm (Fin 3)) i) = x (i - 1)
     rw [Wreath.finRotate_three_inv_apply]
   · have hv : (Nat.card (StatedProj (StatedSL n F))).factorization 3 = a * 3 + 1 := by
-      rw [hord, ← Nat.factorization_def _ Nat.prime_three, Wreath.factorization_factorial_three]
+      rw [hord, Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_three,
+        Wreath.factorization_factorial_three]
     intro hdv
     rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three Nat.card_pos.ne', hv] at hdv
     omega

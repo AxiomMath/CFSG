@@ -14,8 +14,11 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R
   CFSG.AGLEmbedding.R3.Co1Three
 
 
-theorem sporCaseThreePrimeData_Co1_three [Finite (NativeSporadic.Carrier .Co1)]
-    [Fact (Nat.Prime 3)] : SporCaseThreePrimeData (NativeSporadic.Carrier .Co1) 3 :=
+instance finite_carrier_Co1_three : Finite (NativeSporadic.Carrier .Co1) :=
+  inferInstanceAs (Finite NativeSporadic.Co1)
+
+theorem sporCaseThreePrimeData_Co1_three :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .Co1) 3 :=
   sporCaseThreePrimeData_of_tc_cp (X := NativeSporadic.Co1) (by norm_num)
     (tcGenDatum_of_check (spec2 24) (D := tcSpec) Nat.prime_three
       Certificates.certificate9503.1)

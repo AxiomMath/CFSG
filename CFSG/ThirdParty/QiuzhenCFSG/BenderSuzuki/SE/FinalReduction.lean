@@ -87,7 +87,7 @@ public theorem theoremSEConclusion_of_minimalStep
   have hP : ∀ n, P n := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro G _ _ hcard N hN
         by_cases hrank : TwoRankAtLeastTwo (involutionCore G)
         · right

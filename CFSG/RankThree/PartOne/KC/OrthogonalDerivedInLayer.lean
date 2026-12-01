@@ -171,7 +171,7 @@ theorem eq_one_of_dicksonHom_eq_one_of_finrank_le_one {W : Type*} [AddCommGroup 
   ext v
   have hv : (g : W ≃ₗ[K] W) v - v ∈ commSpace (g : W ≃ₗ[K] W) := sub_mem_commSpace _ v
   rw [hbot, Submodule.mem_bot, sub_eq_zero] at hv
-  rw [hv, LinearEquiv.coe_one, id]
+  rw [hv, FunLike.coe_one_eq_id, id]
 
 theorem OddOrderIsometry.dickson_restrict_eq_one (hx : OddOrderIsometry Q p x) (hp2 : Odd p)
     (hQ : Q.polarBilin.Nondegenerate) {Rep : Finset K[X]} (hRep : IsOrbitRepresentatives x Rep)

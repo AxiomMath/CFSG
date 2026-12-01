@@ -42,6 +42,7 @@ private theorem eq_top_of_perfect {H : Type} [Group H] [Finite H] [Group.IsPerfe
 private theorem isQuasisimple_of_mulEquiv_alt5 {H : Type} [Group H]
     (e : H ≃* alternatingGroup (Fin 5)) : CFSG.IsQuasisimple H := by
   have : Group.IsPerfect (alternatingGroup (Fin 5)) := isPerfect_alt5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup H := e.isSimpleGroup
   have : Group.IsPerfect H :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -59,10 +60,11 @@ private theorem isQuasisimple_of_mulEquiv_alt5 {H : Type} [Group H]
   unfold CFSG.IsQuasisimple
   exact ⟨inferInstance, hsimp, hnc⟩
 
-theorem leafShort2OfA5 [DSLeaf LeafFaithfulA5] : LeafShort2OfA5 := by
+theorem leafShort2OfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafShort2OfA5 := by
   intro G _ _ L hq hc he hn
   obtain ⟨e⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two hq
   have : Group.IsPerfect (alternatingGroup (Fin 5)) := isPerfect_alt5
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : Group.IsPerfect (oTwoQuot ↥L) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have : IsSimpleGroup (oTwoQuot ↥L) := e.isSimpleGroup
@@ -105,8 +107,8 @@ theorem leafShort2OfA5 [DSLeaf LeafFaithfulA5] : LeafShort2OfA5 := by
   have hcore : ∀ q ∈ pCoreOf 2 L, ∀ e' ∈ blockQ L, ⁅q, e'⁆ ∈ (⊥ : Subgroup G) := fun q hq' e' he' =>
     Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr (hcomm q hq' e' he'))
   have hA : A5Chief L L (blockQ L) ⊥ :=
-    faithful_a5 le_rfl Subgroup.le_normalizer (CFSG.QuasithinUnique.C1.blockQ_le L) hLQn hPK hsec hcard
-      hq hcore hnt
+    faithful_a5 hFaithfulA5 le_rfl Subgroup.le_normalizer (CFSG.QuasithinUnique.C1.blockQ_le L)
+      hLQn hPK hsec hcard hq hcore hnt
   have hsubU : blockU L ≤ blockQ L := by
     show ⁅blockQ L, L⁆ ≤ blockQ L
     refine Subgroup.commutator_le.mpr fun a ha l hl => ?_

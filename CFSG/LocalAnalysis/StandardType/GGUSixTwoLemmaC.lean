@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLemmaB
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTransvectionAutAll
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Lemma5_2
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
-public import TauCeti.GroupTheory.Sylow
+public import TauCeti.GroupTheory.Sylow.Basic
 
 public section
 
@@ -396,7 +396,8 @@ theorem exists_mem_normalizer_torU [Finite G] [Finite K] (hG : IsCharTwoType G)
         rw [huφ]
         have hxtM : (x : M) * ⟨t, htM⟩ = ⟨t, htM⟩ * x :=
           Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxt)
-        simpa only [map_mul] using congrArg φe hxtM
+        exact (commute_iff_eq _ _).mpr (by
+          simpa only [map_mul] using congrArg φe hxtM)
     · rintro y ⟨hytor, hyu⟩
       have hmem : y ∈ ((Be).subgroupOf M).map φe.toMonoidHom := by
         rwa [hBe, hS'.map_inf]
@@ -735,7 +736,7 @@ theorem card_pCoreOf_centralizer_inf_le [Finite G] [Finite K] (hG : IsCharTwoTyp
         have hxt' : (x : G) * t = t * (x : G) :=
           Subgroup.mem_centralizer_singleton_iff.mp hxt
         have hxtm : x * ⟨t, htCe⟩ = ⟨t, htCe⟩ * x := Subtype.ext hxt'
-        simpa only [map_mul] using congrArg ψ hxtm
+        exact (commute_iff_eq _ _).mpr (by simpa only [map_mul] using congrArg ψ hxtm)
     · rintro y ⟨hy_range, hy_cent⟩
       obtain ⟨x, rfl⟩ := hy_range
       let r : G := x.1 * t * x.1⁻¹ * t⁻¹
@@ -749,8 +750,8 @@ theorem card_pCoreOf_centralizer_inf_le [Finite G] [Finite K] (hG : IsCharTwoTyp
         · exact Subgroup.inv_mem _ htCe
       let xr : Subgroup.centralizer ({e} : Set G) := ⟨r, hrCe⟩
       have hψr : ψ xr = 1 := by
-        have hcomm : ψ x * ψ ⟨t, htCe⟩ = ψ ⟨t, htCe⟩ * ψ x := by
-          simpa using Subgroup.mem_centralizer_singleton_iff.mp hy_cent
+        have hcomm : ψ x * ψ ⟨t, htCe⟩ = ψ ⟨t, htCe⟩ * ψ x :=
+          Subgroup.mem_centralizer_singleton_iff.mp hy_cent
         have hr_eq : xr = x * ⟨t, htCe⟩ * x⁻¹ * ⟨t, htCe⟩⁻¹ := by
           apply Subtype.ext
           show r = x.1 * t * x.1⁻¹ * t⁻¹

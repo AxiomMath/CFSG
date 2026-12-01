@@ -280,7 +280,7 @@ theorem eltSmall_diag_two (hK : Nat.card K = (2 ^ 1) ^ 2) (hd3 : ¬ 3 ∣ d) (hd
     rintro _ ⟨y, hy, rfl⟩
     have h1 := blockSU_le_centralizer (hSconst k) hσx hy
     rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-    rw [← map_mul, ← map_mul, h1]
+    exact h1.map π
   have hBn : ∀ k, ∀ c ∈ Subgroup.centralizer ({π x} : Set (LargeEvenProj (unitarySU 2 1 K d))),
       ∀ b ∈ B k, c * b * c⁻¹ ∈ B k := by
     intro k c hc b hb

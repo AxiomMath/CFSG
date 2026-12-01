@@ -80,7 +80,7 @@ private lemma l05nK42d_Tm_apply
     {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (i j k : Fin n) :
     l05nK42d_Tm b i j (b k) =
       (if k = i ∨ k = j then -1 else 1 : ZMod p) • b (Equiv.swap i j k) := by
-  rw [l05nK42d_Tm, LinearEquiv.mul_apply, l05nK42d_diagMap_apply, map_smul,
+  rw [l05nK42d_Tm, mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul,
     l05nK42d_permMap_apply]
   congr 1
   by_cases h : k = i ∨ k = j <;> simp [h]
@@ -91,7 +91,7 @@ private lemma l05nK42d_Tp_mul_self
     l05nK42d_Tp b i j * l05nK42d_Tp b i j = 1 := by
   apply l05nK42d_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42d_Tp_apply, l05nK42d_Tp_apply, Equiv.swap_apply_self]
+  rw [mul_apply_eq_comp, l05nK42d_Tp_apply, l05nK42d_Tp_apply, Equiv.swap_apply_self]
   simp
 
 private lemma l05nK42d_Tm_mul_self
@@ -107,7 +107,7 @@ private lemma l05nK42d_Tm_mul_self
     · by_cases h' : k = j
       · subst h'; simp
       · rw [Equiv.swap_apply_of_ne_of_ne h h']
-  rw [LinearEquiv.mul_apply, l05nK42d_Tm_apply, map_smul, l05nK42d_Tm_apply,
+  rw [mul_apply_eq_comp, l05nK42d_Tm_apply, map_smul, l05nK42d_Tm_apply,
     Equiv.swap_apply_self, smul_smul, hd]
   by_cases h : k = i ∨ k = j <;> simp [h]
 
@@ -123,8 +123,9 @@ private noncomputable def l05nK42d_permHom
   map_mul' σ τ := by
     apply l05nK42d_ext_basis (b := b)
     intro k
-    rw [l05nK42d_permMap_apply, LinearEquiv.mul_apply, l05nK42d_permMap_apply,
-      l05nK42d_permMap_apply]
+    rw [l05nK42d_permMap_apply,
+      mul_apply_eq_comp (f := ZS.permMap p b σ) (g := ZS.permMap p b τ),
+      l05nK42d_permMap_apply, l05nK42d_permMap_apply]
     rfl
 
 private lemma l05nK42d_Tp_eq
@@ -204,7 +205,7 @@ private lemma l05nK42d_Tp_Tm_cube
   have hX : ∀ m, X (b m) = c m • b (σ m) := by
     intro m
     dsimp only [X]
-    rw [hc, hσ, LinearEquiv.mul_apply, l05nK42d_Tm_apply, map_smul, l05nK42d_Tp_apply]
+    rw [hc, hσ, mul_apply_eq_comp, l05nK42d_Tm_apply, map_smul, l05nK42d_Tp_apply]
     rfl
   have h2 : ∀ m, X (X (b m)) = (c m * c (σ m)) • b (σ (σ m)) := by
     intro m
@@ -346,7 +347,7 @@ private lemma l05nK42d_delta_Tp
   change l05nK42d_Tp b i j (b k) - b k = _
   by_cases hki : k = i
   · rw [hki, l05nK42d_Tp_apply, Equiv.swap_apply_left, ite_eq_left rfl]
-    try abel
+    abel
   · by_cases hkj : k = j
     · rw [hkj, l05nK42d_Tp_apply, Equiv.swap_apply_right,
         ite_eq_right (fun h => hki (hkj.trans h)), ite_eq_left rfl]
@@ -363,12 +364,12 @@ private lemma l05nK42d_delta_Tm
   by_cases hki : k = i
   · rw [hki, Equiv.swap_apply_left, ite_eq_left (by left; rfl), ite_eq_left rfl]
     simp only [neg_smul, one_smul]
-    try abel
+    abel
   · by_cases hkj : k = j
     · rw [hkj, Equiv.swap_apply_right, ite_eq_left (by right; rfl),
         ite_eq_right (fun h => hki (hkj.trans h)), ite_eq_left rfl]
       simp only [neg_smul, one_smul]
-      try abel
+      abel
     · rw [Equiv.swap_apply_of_ne_of_ne hki hkj, ite_eq_right hki, ite_eq_right hkj]
       simp [hki, hkj]
 
@@ -519,7 +520,7 @@ private lemma l05nK42d_Tp_Tm_sq
   rw [hdiag, pow_two]
   apply l05nK42d_ext_basis (b := b)
   intro k
-  rw [LinearEquiv.mul_apply, l05nK42d_diagMap_apply, map_smul, l05nK42d_diagMap_apply,
+  rw [mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul, l05nK42d_diagMap_apply,
     smul_smul]
   by_cases h : k = i ∨ k = j
   · rw [ite_eq_left h]; simp
@@ -961,7 +962,7 @@ private lemma l05nK42d_F_range_le
     (hA : ∀ a : V ≃ₗ[ZMod p] V, a ∈ A ↔ ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p),
       (∀ i, c i = 1 ∨ c i = -1) ∧ ∏ i, c i = 1 ∧ ∀ i, a (b i) = c i • b (σ i)) :
     (l05nK42d_F hn b).range ≤ A := by
-  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure]
   rw [Subgroup.closure_le]
   rintro x ⟨y, ⟨i, rfl⟩, rfl⟩
@@ -1076,7 +1077,7 @@ private lemma l05nK42d_conj_Dpair
   rw [l05nK42d_permHom_inv]
   apply l05nK42d_ext_basis (b := b)
   intro k
-  simp only [LinearEquiv.mul_apply, l05nK42d_Dpair, l05nK42d_diagMap_apply,
+  simp only [mul_apply_eq_comp, l05nK42d_Dpair, l05nK42d_diagMap_apply,
     l05nK42d_permHom_apply, map_smul]
   have hiff : (σ⁻¹ k = x ∨ σ⁻¹ k = y) ↔ (k = σ x ∨ k = σ y) := by
     constructor <;> intro h
@@ -1267,7 +1268,7 @@ private lemma l05nK42d_even_diag_mem_closure
           ZS.diagMap p b (fun i => if i ∈ (s.erase a).erase y then (-1 : (ZMod p)ˣ) else 1) := by
       apply l05nK42d_ext_basis (b := b)
       intro k
-      simp only [Finset.mem_insert, Finset.mem_singleton, LinearEquiv.mul_apply,
+      simp only [Finset.mem_insert, Finset.mem_singleton, mul_apply_eq_comp,
         l05nK42d_diagMap_apply, map_smul, smul_smul, l05nK42d_units_ite_val]
       rw [show (if k ∈ (s.erase a).erase y then (-1 : ZMod p) else 1) *
             (if k = a ∨ k = y then -1 else 1) =
@@ -1306,7 +1307,7 @@ private lemma l05nK42d_A_le_closure
       ZS.diagMap p b (fun i => if c i = -1 then (-1 : (ZMod p)ˣ) else 1) := by
     apply l05nK42d_ext_basis (b := b)
     intro k
-    simp only [LinearEquiv.mul_apply, l05nK42d_diagMap_apply, map_smul,
+    simp only [mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul,
       l05nK42d_permHom_apply]
     rw [ha' k]
     congr 1
@@ -1333,7 +1334,7 @@ private lemma l05nK42d_F_range
     · rintro ⟨i, rfl⟩
       exact ⟨(ggCoxeterMatrixD n).toCoxeterSystem.simple i, ⟨i, rfl⟩,
         by rw [CoxeterMatrix.toCoxeterSystem_simple, l05nK42d_F_simple]⟩
-  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroup_closure_range_simple,
+  rw [MonoidHom.range_eq_map, ← CoxeterSystem.subgroupClosure_range_simple,
     MonoidHom.map_closure, hset]
 
 private lemma l05nK42d_F'_surjective
@@ -1419,7 +1420,7 @@ private lemma l05nK42d_evenElem_apply
     {m : ℕ} (b : Module.Basis (Fin (m + 1)) (ZMod p) V) (σ : Equiv.Perm (Fin (m + 1)))
     (v : Fin m → Bool) (i : Fin (m + 1)) :
     l05nK42d_evenElem b σ v (b i) = (l05nK42d_evenSign (p := p) v i : ZMod p) • b (σ i) := by
-  rw [l05nK42d_evenElem, LinearEquiv.mul_apply, l05nK42d_diagMap_apply, map_smul,
+  rw [l05nK42d_evenElem, mul_apply_eq_comp, l05nK42d_diagMap_apply, map_smul,
     l05nK42d_permHom_apply]
 
 private lemma l05nK42d_evenElem_mem
@@ -1531,7 +1532,7 @@ private theorem l05nK42d_coxeterMatrixD_eq (r : ℕ) :
     ggCoxeterMatrixD r = coxeterMatrix (isFiniteType_cartanD r) := by
   ext i j
   rw [ggCoxeterMatrixD_apply, ← cartanD_eq r]
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   by_cases hij : i = j
   · subst hij
     rw [ite_eq_left rfl]

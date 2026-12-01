@@ -37,7 +37,7 @@ theorem conj_action_eq_on_weightSpace {K V Γ : Type*} [Field K] [IsAlgClosed K]
     rw [CFSG.Walter.JT.mem_weightSpace] at hv ⊢
     intro n
     have hnh : (n : Γ) * h = h * n := mem_centralizer_iff.mp h.2 n n.2
-    rw [← Module.End.mul_apply, ← map_mul, hnh, map_mul, Module.End.mul_apply, hv n, map_smul]
+    rw [← mul_apply_eq_comp, ← map_mul, hnh, map_mul, mul_apply_eq_comp, hv n, map_smul]
   intro χ z hz c hc v hv
   set W := CFSG.Walter.JT.weightSpace ρ Z χ with hW
   let σ : Representation K H W :=
@@ -58,7 +58,7 @@ theorem conj_action_eq_on_weightSpace {K V Γ : Type*} [Field K] [IsAlgClosed K]
     have hab : ∀ w : W, (χ ⟨_, hn⟩ * χ ⟨_, hn'⟩) • w = w := by
       intro w
       have h1 : σ n (σ n⁻¹ w) = w := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       rw [hinvσ, map_smul, hσn, smul_smul, mul_comm] at h1
       exact h1
     refine LinearMap.ext fun T => LinearMap.ext fun w => ?_
@@ -90,7 +90,7 @@ theorem conj_action_eq_on_weightSpace {K V Γ : Type*} [Field K] [IsAlgClosed K]
   have hT := LinearMap.congr_fun (LinearMap.congr_fun hconj (σ ⟨c, hCH hc⟩)) ⟨v, hv⟩
   have hT' := congrArg Subtype.val hT
   simp only [hAd, hσ] at hT'
-  simpa [y', map_mul, Module.End.mul_apply, mul_assoc] using hT'
+  simpa [y', map_mul, mul_apply_eq_comp, mul_assoc] using hT'
 
 theorem conj_eq_of_conj_action_eq_on_weightSpace {K V Γ : Type*} [Field K] [IsAlgClosed K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Group Γ] [Finite Γ]

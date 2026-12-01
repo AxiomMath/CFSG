@@ -164,7 +164,7 @@ theorem coe_c3LeviEquiv_sp6Diag (t : Fin 3 → Kˣ) :
     intro z
     apply Subtype.ext
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv, coe_c3LeviEquiv] using
-      mem_centralizer_singleton_iff.1 (hle z.2)
+      (mem_centralizer_singleton_iff.1 (hle z.2)).eq
   rw [center_C3Levi_eq_bot, mem_bot, inv_mul_eq_one] at hc
   rw [hc, hd]
 

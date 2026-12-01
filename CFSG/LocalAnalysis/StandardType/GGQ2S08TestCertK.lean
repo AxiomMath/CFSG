@@ -109,7 +109,7 @@ theorem a7fK_conj {Mg : Subgroup (Vn 7 ≃ₗ[ZMod 3] Vn 7)} (σ : Equiv.Perm (F
         rw [permN_inv]
         exact permN_oneN σ⁻¹
       have happ : (κ * h * κ⁻¹) (oneN 7) = κ (h (oneN 7)) := by
-        simp only [LinearEquiv.mul_apply, LinearEquiv.coe_inv]
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_inv]
         rw [hκinv]
       intro heq
       apply hhne
@@ -327,7 +327,7 @@ private lemma a7f_K_core {W A Mg : Subgroup (Vn 7 ≃ₗ[ZMod 3] Vn 7)}
   have ht_sq : ∀ v : Vn 7, t (t v) = v := by
     intro v
     have := congrArg (fun f => f v) ht_inv
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have ht_ct : t c_t = -c_t := by
     rw [ht_eq, refl_apply, ht2]
     funext i
@@ -402,7 +402,7 @@ private lemma a7f_K_core {W A Mg : Subgroup (Vn 7 ≃ₗ[ZMod 3] Vn 7)}
       intro heq
       apply hu_moves_t
       have := congrArg t heq
-      simpa [LinearEquiv.mul_apply, ht_sq] using this
+      simpa [mul_apply_eq_comp, ht_sq] using this
     by_cases hu'_fix : FixesLine x (t * u * t)
     · have hfixz : FixesLine (t x) u := by
         have hu_eq' : u = t * (t * u * t) * t := by
@@ -443,7 +443,7 @@ private lemma a7f_K_core {W A Mg : Subgroup (Vn 7 ≃ₗ[ZMod 3] Vn 7)}
     induction hh using Subgroup.closure_induction with
     | mem s' hs' => exact hRfix s' hs'
     | one => rfl
-    | mul a b ha hb iha ihb => rw [LinearEquiv.mul_apply, ihb, iha]
+    | mul a b ha hb iha ihb => rw [mul_apply_eq_comp, ihb, iha]
     | inv a ha iha =>
         apply a.injective
         change a ((LinearEquiv.symm a) c_t) = a c_t

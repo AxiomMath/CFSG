@@ -144,8 +144,9 @@ theorem isClassicalMember3_map_center {X : Type} [Group X] [Finite X] {K : Subgr
         Subgroup.centralizer
           ({QuotientGroup.mk' (Subgroup.center X) z} : Set (X ⧸ Subgroup.center X)) := by
       rintro _ ⟨c, hc, rfl⟩
-      have hc' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hc']
+      have hc' : Commute c z := Subgroup.mem_centralizer_singleton_iff.mp hc
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hc'.map (QuotientGroup.mk' (Subgroup.center X))
     refine isSubnormal_trans h1 (isSubnormal_of_normal_subgroupOf h2 ?_)
     rw [Subgroup.normal_subgroupOf_iff h2]
     rintro _ x ⟨c, hc', rfl⟩ hx

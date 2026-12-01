@@ -77,7 +77,7 @@ theorem fT_eq (x : Fin e6Data.d →₀ K) : fT K x = x i12 + x i13 + x i14 := by
 theorem commSub_le_ker : commSub hV K ≤ LinearMap.ker (fT K) := by
   refine iSup₂_le fun g hg => ?_
   rintro _ ⟨x, rfl⟩
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, map_sub, fT_endo hV hg, Module.End.one_apply,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, map_sub, fT_endo hV hg, one_apply_eq_self,
     sub_self]
 
 theorem sub_mem_commSub {g : hV.minGroup K} (hg : g ∈ F4in27 hV K) (x : Fin e6Data.d →₀ K) :

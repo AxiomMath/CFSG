@@ -405,12 +405,12 @@ theorem minusDatum_torus_iSupIndep {K : Type} [Field K] [Finite K] {b c : K}
           ite_eq_left (Finset.mem_univ _), Units.mul_inv]
       · rw [mat_one]
         exact ⟨blockDiag_one n, Finset.prod_eq_one fun l _ => Matrix.one_apply_eq _,
-          fun p => by rw [map_one, LinearEquiv.coe_one, id_eq], one_mem _⟩
+          fun p => by rw [map_one, FunLike.coe_one_eq_id, id_eq], one_mem _⟩
       · refine ⟨by rw [mat_mul]; exact blockDiag_mul n hy.1 hz.1, ?_, fun p => ?_,
           mul_mem hy.2.2.2 hz.2.2.2⟩
         · rw [mat_mul, ← Finset.prod_congr rfl fun l _ => (hy.1.mul_apply_minusPos n l true).symm,
             Finset.prod_mul_distrib, hy.2.1, hz.2.1, mul_one]
-        · rw [map_mul, LinearEquiv.mul_apply, hz.2.2.1, hy.2.2.1]
+        · rw [map_mul, mul_apply_eq_comp, hz.2.2.1, hy.2.2.1]
     rw [minusTorus_of_not_lt n hirr hk] at hxk
     obtain ⟨a, ha, rfl⟩ := (mem_shortTorus_iff n hirr k).mp hxk
     obtain ⟨-, hprod, hA, hT⟩ := hP
@@ -422,10 +422,10 @@ theorem minusDatum_torus_iSupIndep {K : Type} [Field K] [Finite K] {b c : K}
     have hact : spinAction (quadMinus n K b c) (shortTorusElt n hirr k a) = 1 := by
       have := (minusFrame n b c).toHypFrame.spinAction_eq_of_vec (g := shortTorusElt n hirr k a)
         (h := 1) (fun l r => ?_) (fun v hv => ?_) (fun v _ => by
-          rw [map_one, LinearEquiv.coe_one, id_eq])
+          rw [map_one, FunLike.coe_one_eq_id, id_eq])
       · rwa [map_one] at this
       · simp only [minusFrame_vec]
-        rw [spinAction_shortTorusElt_minusVec n hirr k ha, map_one, LinearEquiv.coe_one, id_eq,
+        rw [spinAction_shortTorusElt_minusVec n hirr k ha, map_one, FunLike.coe_one_eq_id, id_eq,
           shortTorusScalar]
         split_ifs <;> simp [hN]
       · rw [eq_planeVec_of_polar_minusVec n b c hv, hA]

@@ -67,7 +67,7 @@ theorem u43CoverOrbit_proved :
         obtain ⟨hxN, hxc⟩ := mem_inf.1 hx
         refine mem_inf.2 ⟨(emb_mem_P_iff (E.map κ) θ hC).2 hxN, ?_⟩
         rw [mem_centralizer_singleton_iff] at hxc ⊢
-        rw [← map_mul, ← map_mul, hxc]
+        exact Commute.map hxc (emb (E.map κ) θ)
       · intro hp
         obtain ⟨hpP, hpc⟩ := mem_inf.1 hp
         obtain ⟨c, hcN, rfl⟩ := exists_emb_eq (E.map κ) θ hpP

@@ -41,7 +41,7 @@ theorem betaOp_comm [Nontrivial V] (y : V) (ξ : Module.Dual K V) :
   have hterm : ∀ k : ℕ, (ξ.comp (ti ^ k)).smulRight ((t ^ k) y) = t ^ k * N * ti ^ k := by
     intro k
     refine LinearMap.ext fun v => ?_
-    simp [hN, Module.End.mul_apply]
+    simp [hN]
   have hβ : betaOp p t ti y ξ = ∑ k ∈ Finset.range p, t ^ k * N * ti ^ k := by
     simp only [betaOp, hterm]
   have hconj : t * betaOp p t ti y ξ * ti = betaOp p t ti y ξ := by

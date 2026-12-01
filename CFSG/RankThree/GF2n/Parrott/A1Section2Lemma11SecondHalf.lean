@@ -322,7 +322,7 @@ private theorem no_conj_z_eq_of_mem₁
     intro x hx
     have h1 := hBj _ ((hmemB' x).mp hx)
     rw [← hg] at h1
-    rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
+    rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h2 : g * (x * z) * g⁻¹ = g * (z * x) * g⁻¹ := by
       calc g * (x * z) * g⁻¹ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
         _ = g * z * g⁻¹ * (g * x * g⁻¹) := h1

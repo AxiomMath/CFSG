@@ -122,7 +122,7 @@ theorem card_centralizer_eq_iff {x : J} (hx3 : x ^ 3 = 1) :
     have hx1 : x ≠ 1 := by
       rintro rfl
       rw [show centralizer ({1} : Set J) = ⊤ from
-        eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (by rw [mul_one, one_mul]),
+        eq_top_iff.mpr fun g _ => mem_centralizer_singleton_iff.mpr (Commute.one_right g),
         card_top, hJ.card_eq] at hc
       norm_num at hc
     have hp1 : ((proj e x : alternatingGroup (Fin 9)) : Perm (Fin 9)) ≠ 1 := fun h =>

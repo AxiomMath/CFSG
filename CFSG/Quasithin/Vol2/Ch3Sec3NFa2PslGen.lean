@@ -76,7 +76,7 @@ theorem psl2GenTransvection_10 (h : (1 : Fin 2) ≠ 0) (n : ℕ) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, psl2GenT_pow_coe,
     Matrix.SpecialLinearGroup.coe_inv]
-  simp only [psl2GenS, Matrix.SpecialLinearGroup.coe_mk, Matrix.adjugate_fin_two]
+  simp only [psl2GenS, Matrix.adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_apply,

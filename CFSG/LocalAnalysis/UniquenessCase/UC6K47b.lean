@@ -52,7 +52,7 @@ theorem σ_comm_nrmAll_uc6 (σ : E →* Module.End (ZMod 2) V) (g : E) (v : V) :
     nrmAll σ (σ g v) = σ g (nrmAll σ v) := by
   have h1 := congrArg (fun f : Module.End (ZMod 2) V => f v) (nrmAll_mul_σ_uc6 σ g)
   have h2 := congrArg (fun f : Module.End (ZMod 2) V => f v) (σ_mul_nrmAll_uc6 σ g)
-  simp only [Module.End.mul_apply] at h1 h2
+  simp only [mul_apply_eq_comp] at h1 h2
   rw [h1, h2]
 
 theorem T_comm_nrmAll_uc6 (σ : E →* Module.End (ZMod 2) V) (T : Module.End (ZMod 2) V)
@@ -82,9 +82,9 @@ theorem decomposition_uc6 (σ : E →* Module.End (ZMod 2) V) {q : ℕ} (hq : q.
   let P : Module.End (ZMod 2) V := 1 - nrmAll σ
   have hPv : P v = v := by simp [P, hv]
   have hPmem : ∀ w, nrmAll σ (P w) = 0 := fun w => by
-    simp only [P, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [P, LinearMap.sub_apply, one_apply_eq_self, map_sub]
     have := congrArg (fun f : Module.End (ZMod 2) V => f w) (nrmAll_mul_nrmAll_uc6 σ hE)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, sub_self]
   have hle : Submodule.map P ⊤ ≤ ⨆ K : {K : Subgroup E // K.index = q}, Wsp σ K.1 := by
     rw [← hsum, sSup_eq_iSup', Submodule.map_iSup]
@@ -102,7 +102,7 @@ theorem decomposition_uc6 (σ : E →* Module.End (ZMod 2) V) {q : ℕ} (hq : q.
       have h3 : σ s (nrmAll σ w) = nrmAll σ w := by
         have := congrArg (fun f : Module.End (ZMod 2) V => f w) (σ_mul_nrmAll_uc6 σ s)
         simpa using this
-      simp only [P, LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [P, LinearMap.sub_apply, one_apply_eq_self, map_sub]
       rw [hKfix s hs w hw, h3]
   have := hle (Submodule.mem_map_of_mem (f := P) (Submodule.mem_top (x := v)))
   rwa [hPv] at this
@@ -129,12 +129,12 @@ theorem exists_second_uc6 (σ : E →* Module.End (ZMod 2) V) (hE : Odd (Nat.car
   refine ⟨σ e u, ⟨?_, fun s hs => ?_⟩, ?_, he⟩
   · rw [σ_comm_nrmAll_uc6, hu1, map_zero]
   · have : σ s (σ e u) = σ e (σ s u) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
     rw [this, hu2 s hs]
   · intro h0
     apply hu0
     have : σ e⁻¹ (σ e u) = u := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rw [← this, h0, map_zero]
 
@@ -177,7 +177,7 @@ theorem regular_case_uc6 (σ : E →* Module.End (ZMod 2) V) (hE : Odd (Nat.card
     induction j with
     | zero => simpa using hv.1
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply, T_comm_nrmAll_uc6 σ T α hTα, ih, map_zero]
+      rw [pow_succ', mul_apply_eq_comp, T_comm_nrmAll_uc6 σ T α hTα, ih, map_zero]
   have hnrm : nrmOp σ K ((∑ i ∈ Finset.range r, T ^ i) v) = v := by
     rw [LinearMap.sum_apply, map_sum, Finset.sum_eq_single 0]
     · simpa using nrmOp_fixed_uc6 σ K hKodd hv.2
@@ -186,7 +186,7 @@ theorem regular_case_uc6 (σ : E →* Module.End (ZMod 2) V) (hE : Odd (Nat.card
         (Finset.mem_range.1 hi)
       refine nrmOp_eq_zero_of_fixed_uc6 σ hq hq2 hexp K hK hk (u := (T ^ i) v) ?_ (hTi i)
       have := congrArg (fun f : Module.End (ZMod 2) V => f v) (pow_mul_σ_uc6 σ T α hTα i k)
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [← this, hv.2 k hkK]
     · intro h0
       exact absurd (Finset.mem_range.2 hr.pos) h0
@@ -213,13 +213,13 @@ theorem fixed_case_uc6 (σ : E →* Module.End (ZMod 2) V) (hE : Odd (Nat.card E
   · intro e w hw
     refine ⟨by rw [σ_comm_nrmAll_uc6, hw.1, map_zero], fun s hs => ?_⟩
     have : σ s (σ e w) = σ e (σ s w) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
     rw [this, hw.2 s hs]
   · intro w hw
     refine ⟨by rw [T_comm_nrmAll_uc6 σ T α hTα, hw.1, map_zero], fun s hs => ?_⟩
     obtain ⟨e, heK, rfl⟩ := hsurj s hs
     have := congrArg (fun f : Module.End (ZMod 2) V => f w) (hTα e)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, hw.2 e heK]
 
 theorem exists_mem_diff_uc6 {q : ℕ} (hq : q.Prime) {K₁ K₂ : Subgroup E} (h1 : K₁.index = q)

@@ -13,7 +13,7 @@ namespace L14325
 theorem s3_commutator_ne_top : commutator (Equiv.Perm (Fin 3)) ≠ ⊤ := by
   intro h
   have h1 : Equiv.swap (0 : Fin 3) 1 ∈ commutator (Equiv.Perm (Fin 3)) := h ▸ Subgroup.mem_top _
-  have h2 := Abelianization.commutator_subset_ker Equiv.Perm.sign h1
+  have h2 := Group.Abelianization.commutator_le_ker Equiv.Perm.sign h1
   rw [MonoidHom.mem_ker, Equiv.Perm.sign_swap (by decide)] at h2
   exact absurd h2 (by decide)
 
@@ -43,7 +43,7 @@ theorem perm_not_surjective {n : ℕ} (hn : 5 ≤ n) (f : Equiv.Perm (Fin n) →
       rw [← hBB]
       refine (Subgroup.commutator_mono le_top le_top).trans ?_
       rw [← commutator_def]
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     rw [← hBB, eq_bot_iff, Subgroup.commutator_le]
     intro b hb b' hb'
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]

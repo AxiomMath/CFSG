@@ -19,13 +19,13 @@ theorem smul_one_eq_blkScal (J : Finset (Fin d)) (μ : K) :
     (μ • 1 : Matrix (Fin d) (Fin d) K) = blkScal K J (μ • 1) μ := by
   ext x y
   by_cases hx : x ∈ J <;> by_cases hy : y ∈ J
-  · rw [blkScal_apply_mem _ _ hx hy, Matrix.smul_apply, Matrix.smul_apply, one_apply, one_apply]
+  · rw [blkScal_apply_mem _ _ hx hy, Matrix.smul_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.one_apply]
     simp only [EmbeddingLike.apply_eq_iff_eq, Subtype.mk.injEq]
-  · rw [blkScal_apply_not_mem _ _ (Or.inr hy), Matrix.smul_apply, one_apply]
+  · rw [blkScal_apply_not_mem _ _ (Or.inr hy), Matrix.smul_apply, Matrix.one_apply]
     split_ifs <;> simp
-  · rw [blkScal_apply_not_mem _ _ (Or.inl hx), Matrix.smul_apply, one_apply]
+  · rw [blkScal_apply_not_mem _ _ (Or.inl hx), Matrix.smul_apply, Matrix.one_apply]
     split_ifs <;> simp
-  · rw [blkScal_apply_not_mem _ _ (Or.inl hx), Matrix.smul_apply, one_apply]
+  · rw [blkScal_apply_not_mem _ _ (Or.inl hx), Matrix.smul_apply, Matrix.one_apply]
     split_ifs <;> simp
 
 theorem smul_blkScal (J : Finset (Fin d)) (μ : K) (Y : Matrix (Fin J.card) (Fin J.card) K)
@@ -45,7 +45,7 @@ theorem signMat_eq_blkScal_compl (J : Finset (Fin d)) :
   ext x y
   simp only [signMat, diagonal_apply]
   by_cases hx : x ∈ Jᶜ <;> by_cases hy : y ∈ Jᶜ
-  · rw [blkScal_apply_mem _ _ hx hy, one_apply]
+  · rw [blkScal_apply_mem _ _ hx hy, Matrix.one_apply]
     simp only [EmbeddingLike.apply_eq_iff_eq, Subtype.mk.injEq]
     rw [Finset.mem_compl] at hx hy
     split_ifs <;> simp_all

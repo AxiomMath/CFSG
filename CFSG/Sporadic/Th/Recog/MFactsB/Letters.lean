@@ -132,8 +132,8 @@ private theorem mem_relWords_R0' {w : List (Fin 8 × Bool)}
     (hw : w ∈ [relCD, relDE, relU2, relUC]) : w ∈ R0' := by
   have hall : ([relCD, relDE, relU2, relUC] : List (List (Fin 8 × Bool))).all
       (fun w => decide (w ∈ R0')) = true := by
-    simp only [relCD, relDE, relU2, relUC, R0', TauCeti.GroupPresentation.relators_def,
-      TauCeti.Sporadic.Thompson.presentation, TauCeti.Sporadic.Thompson.relatorList,
+    simp only [relCD, relDE, relU2, relUC, R0',
+      TauCeti.Sporadic.Thompson.relatorList,
       TauCeti.Sporadic.Thompson.relatorsOne, TauCeti.Sporadic.Thompson.relatorsTwo,
       TauCeti.Sporadic.Thompson.relatorsThree, TauCeti.Sporadic.Thompson.relatorsFour,
       TauCeti.Sporadic.Thompson.relatorsFive, TauCeti.Sporadic.Thompson.relatorsSix,

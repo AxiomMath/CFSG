@@ -108,12 +108,12 @@ theorem index_centralizer_le_card_commutator {X : Type*} [Group X] [Finite X] (t
   exact Quotient.sound (QuotientGroup.leftRel_apply.2 ((hg x y).1 h))
 
 theorem card_abelianization_le_card_centralizer {X : Type*} [Group X] [Finite X] (t : X) :
-    Nat.card (Abelianization X) ≤ Nat.card (Subgroup.centralizer ({t} : Set X)) := by
+    Nat.card (Group.Abelianization X) ≤ Nat.card (Subgroup.centralizer ({t} : Set X)) := by
   have h1 := Subgroup.card_mul_index (commutator X)
   have h2 := Subgroup.card_mul_index (Subgroup.centralizer ({t} : Set X))
   have h3 := index_centralizer_le_card_commutator t
   have hD : 0 < Nat.card (commutator X) := Nat.card_pos
-  have h4 : Nat.card (Abelianization X) = (commutator X).index :=
+  have h4 : Nat.card (Group.Abelianization X) = (commutator X).index :=
     (Subgroup.index_eq_card _).symm
   rw [h4]
   refine Nat.le_of_mul_le_mul_left ?_ hD
@@ -128,9 +128,9 @@ theorem card_abelianization_le_card_centralizer {X : Type*} [Group X] [Finite X]
 theorem card_hom_le_card_centralizer_of_finite {X : Type*} [Group X] [Finite X] (t : X) :
     Nat.card (X →* Multiplicative (ZMod 2)) ≤ Nat.card (Subgroup.centralizer ({t} : Set X)) :=
   calc Nat.card (X →* Multiplicative (ZMod 2))
-      = Nat.card (Abelianization X →* Multiplicative (ZMod 2)) :=
-        Nat.card_congr Abelianization.lift
-    _ ≤ Nat.card (Abelianization X) := card_hom_le_card _
+      = Nat.card (Group.Abelianization X →* Multiplicative (ZMod 2)) :=
+        Nat.card_congr Group.Abelianization.lift
+    _ ≤ Nat.card (Group.Abelianization X) := card_hom_le_card _
     _ ≤ _ := card_abelianization_le_card_centralizer t
 
 theorem card_hom_le_card_inf_centralizer_of_mem {G : Type*} [Group G] {X : Subgroup G}
@@ -141,7 +141,8 @@ theorem card_hom_le_card_inf_centralizer_of_mem {G : Type*} [Group G] {X : Subgr
   have e : Subgroup.centralizer ({(⟨t, htX⟩ : X)} : Set X) =
       (Subgroup.centralizer ({t} : Set G)).subgroupOf X := by
     ext x
-    simp [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Subgroup.mem_subgroupOf]
+    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.map X.subtype, fun h => Commute.of_map X.subtype_injective h⟩
   rw [e] at h
   refine h.trans_eq ?_
   calc Nat.card ((Subgroup.centralizer ({t} : Set G)).subgroupOf X)

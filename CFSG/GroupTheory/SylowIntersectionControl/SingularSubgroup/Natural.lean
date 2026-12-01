@@ -803,7 +803,7 @@ private theorem isSylowOf_inf_comap_g45jd1 {A B : Type*} [Group A] [Group B]
     exact h
   have hEeq : E = D ⊔ φ.ker := by
     have hmod := Subgroup.inf_sup_assoc_of_le (H := S) (K := C) (N := φ.ker)
-      Subgroup.le_normalizer_of_normal hOC
+      (Subgroup.mul_normal S φ.ker) hOC
     rw [inf_comm C S] at hmod
     rw [hEdef, hDdef, inf_comm (S ⊔ φ.ker) C]
     exact hmod.symm

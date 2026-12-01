@@ -79,7 +79,7 @@ theorem apply_mem_ker_aeval {K M : Type*} [Field K] [AddCommGroup M] [Module K M
     calc aeval T p * T = aeval T (p * X) := by rw [map_mul, aeval_X]
       _ = aeval T (X * p) := by rw [mul_comm]
       _ = T * aeval T p := by rw [map_mul, aeval_X]
-  rw [← Module.End.mul_apply, hc, Module.End.mul_apply, hv, map_zero]
+  rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp, hv, map_zero]
 
 theorem coe_aeval_restrict_apply {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
     (T : Module.End K M) {W : Submodule K M} (hW : ∀ v ∈ W, T v ∈ W) (p : K[X]) (w : W) :
@@ -88,7 +88,7 @@ theorem coe_aeval_restrict_apply {K M : Type*} [Field K] [AddCommGroup M] [Modul
   | add p q hp hq => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
       Submodule.coe_add, hp, hq]
   | monomial n a =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, Module.End.pow_restrict,
       Submodule.coe_smul, LinearMap.restrict_apply]
 

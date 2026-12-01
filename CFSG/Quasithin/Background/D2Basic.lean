@@ -23,18 +23,21 @@ theorem card_subgroup_pos [Finite G] (H : Subgroup G) : 0 < Nat.card H := Nat.ca
 
 theorem rk_add_rkIdx [Finite G] (H : Subgroup G) : rk H + rkIdx H = rk G := by
   unfold rk rkIdx
-  rw [← padicValNat.mul (card_subgroup_pos H).ne' H.index_ne_zero_of_finite, H.card_mul_index]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (card_subgroup_pos H).ne' H.index_ne_zero_of_finite,
+    H.card_mul_index]
 
 theorem padicValNat_two_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
     padicValNat 2 a ≤ padicValNat 2 b := by
+  simp only [Nat.padicValNat_def]
   by_cases ha : a = 0
   · subst ha; exact absurd (zero_dvd_iff.mp h) hb
-  · exact (padicValNat_dvd_iff_le hb).mp ((pow_padicValNat_dvd).trans h)
+  · exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd 2 a).trans h)
 
 theorem rk_mono [Finite G] {H K : Subgroup G} (h : H ≤ K) : rk H ≤ rk K :=
   padicValNat_two_le_of_dvd (card_subgroup_pos K).ne' (Subgroup.card_dvd_of_le h)
 
-theorem rk_bot : rk (⊥ : Subgroup G) = 0 := by simp [rk]
+theorem rk_bot : rk (⊥ : Subgroup G) = 0 := by simp [rk, Nat.padicValNat_def]
 
 theorem rk_top : rk (⊤ : Subgroup G) = rk G := by simp [rk]
 
@@ -50,7 +53,8 @@ theorem card_eq_two_pow_of_isPGroup {W : Type*} [Group W] [Finite W] (h : IsPGro
     Nat.card W = 2 ^ rk W := by
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp h
   unfold rk
-  rw [hn, padicValNat.prime_pow]
+  simp only [Nat.padicValNat_def]
+  rw [hn, Nat.multiplicity_prime_pow]
 
 theorem card_eq_two_pow [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (H : Subgroup V) :
     Nat.card H = 2 ^ rk H :=
@@ -71,7 +75,7 @@ theorem rk_eq_zero_iff_of_isPGroup {G : Type*} [Group G] [Finite G] {H : Subgrou
     rw [h0, pow_zero] at this
     exact (Subgroup.card_eq_one).mp this
   · rintro rfl
-    simp [rk]
+    simp [rk, Nat.padicValNat_def]
 
 theorem rk_eq_zero_iff [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {H : Subgroup V} :
     rk H = 0 ↔ H = ⊥ :=
@@ -92,8 +96,10 @@ theorem card_sup_mul_card_inf (U W : Subgroup V) :
 theorem rk_sup_add_rk_inf [Finite V] (U W : Subgroup V) :
     rk ↥(U ⊔ W) + rk ↥(U ⊓ W) = rk U + rk W := by
   unfold rk
-  rw [← padicValNat.mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne',
-    ← padicValNat.mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne', card_sup_mul_card_inf]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne',
+    ← Nat.multiplicity_mul (card_subgroup_pos _).ne' (card_subgroup_pos _).ne',
+    card_sup_mul_card_inf]
 
 theorem rkIdx_anti [Finite V] {H K : Subgroup V} (h : H ≤ K) : rkIdx K ≤ rkIdx H := by
   have := rk_add_rkIdx H

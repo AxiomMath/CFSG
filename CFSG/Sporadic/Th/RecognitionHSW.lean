@@ -15,6 +15,60 @@ open CFSG.Sporadic.Th.Max3
 open CFSG.GH74.QTGen4.Recog.G23
 open CFSG.HardMathSupport.Dickson.I271.TabMThreeC
 
+/-- Mapping over a list transported along an equality of element types maps the transported
+function. -/
+private theorem map_cast_list {α β γ : Type} (h : α = β) (l : List α) (f : β → γ) :
+    (cast (congrArg List h) l).map f = l.map fun a => f (cast h a) := by
+  cases h
+  rfl
+
+/-- Transporting a relator expression along an equality of generator counts transports its compiled
+word letterwise. -/
+private theorem toWord_cast {n m : ℕ} (h : n = m) (r : Relator (Fin n)) :
+    (cast (congrArg (fun k => Relator (Fin k)) h) r : Relator (Fin m)).toWord =
+      r.toWord.map (Prod.map (Fin.cast h) id) := by
+  cases h
+  simp
+
+/-- Forgetting the generator bounds of a compiled word is unaffected by transporting them. -/
+private theorem map_val_toWord_cast {n m : ℕ} (h : n = m) (r : Relator (Fin n)) :
+    (((cast (congrArg (fun k => Relator (Fin k)) h) r : Relator (Fin m)).toWord).map
+      fun l => (l.1.val, l.2)) = r.toWord.map fun l => (l.1.val, l.2) := by
+  rw [toWord_cast h r, List.map_map]
+  apply List.map_congr_left
+  intro l _
+  rfl
+
+/-- The displayed letters of the Thompson row, computed from the transcribed relator list.
+
+`TauCeti.Sporadic.Thompson.presentation` is a sealed row, so its generator count is `8` only
+propositionally, and its transcribed relators are the relator expressions of
+`TauCeti.Sporadic.Thompson.relatorList` transported along that equality. The transport leaves the
+displayed letters of the compiled words unchanged. -/
+private theorem th_relatorLetters_eq :
+    TauCeti.Sporadic.Thompson.presentation.relatorLetters =
+      (TauCeti.Sporadic.Thompson.relatorList.map Relator.toWord).map
+        (List.map fun l => (l.1.val, l.2)) := by
+  have h8 : (8 : ℕ) = TauCeti.Sporadic.Thompson.presentation.generatorCount :=
+    TauCeti.Sporadic.Thompson.presentation_generatorCount.symm
+  have hq : Relator (Fin 8) =
+      Relator (Fin TauCeti.Sporadic.Thompson.presentation.generatorCount) :=
+    congrArg (fun k => Relator (Fin k)) h8
+  have key : ∀ e : List (Relator (Fin 8)) =
+      List (Relator (Fin TauCeti.Sporadic.Thompson.presentation.generatorCount)),
+      ((cast e TauCeti.Sporadic.Thompson.relatorList).map Relator.toWord).map
+          (List.map fun l => (l.1.val, l.2)) =
+        (TauCeti.Sporadic.Thompson.relatorList.map Relator.toWord).map
+          (List.map fun l => (l.1.val, l.2)) := by
+    intro e
+    rw [show e = congrArg List hq from Subsingleton.elim _ _, map_cast_list hq, List.map_map,
+      List.map_map]
+    apply List.map_congr_left
+    intro r _
+    exact map_val_toWord_cast h8 r
+  rw [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def,
+    TauCeti.Sporadic.Thompson.presentation_transcribed, key _]
+
 theorem isSporadic_th_of_hswTuple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (img : ℕ → G)
     (hrel : ∀ v ∈ TauCeti.SporadicName.Th.presentation.relatorLetters,
@@ -32,10 +86,19 @@ theorem isSporadic_th_of_hswTuple {G : Type} [Group G] [Finite G] [IsSimpleGroup
   let φ : T →* G := presHom P img hrelP
   have hA2 : [(0, true), (0, true)] ∈ P.relatorLetters := by
     change [(0, true), (0, true)] ∈ TauCeti.Sporadic.Thompson.presentation.relatorLetters
-    rw [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def]
-    simp [TauCeti.Sporadic.Thompson.presentation, TauCeti.Sporadic.Thompson.relatorList,
-      TauCeti.Sporadic.Thompson.relatorsOne, TauCeti.Sporadic.Thompson.genA,
-      Relator.toWord_gen, Relator.toWord_pow, Relator.toWord_mul]
+    rw [th_relatorLetters_eq]
+    simp only [TauCeti.Sporadic.Thompson.relatorList, TauCeti.Sporadic.Thompson.relatorsOne,
+      TauCeti.Sporadic.Thompson.relatorsTwo, TauCeti.Sporadic.Thompson.relatorsThree,
+      TauCeti.Sporadic.Thompson.relatorsFour, TauCeti.Sporadic.Thompson.relatorsFive,
+      TauCeti.Sporadic.Thompson.relatorsSix, Relator.commInvInv, Relator.conj, Relator.div,
+      TauCeti.Sporadic.Thompson.genA, TauCeti.Sporadic.Thompson.genB,
+      TauCeti.Sporadic.Thompson.genC, TauCeti.Sporadic.Thompson.genD,
+      TauCeti.Sporadic.Thompson.genE, TauCeti.Sporadic.Thompson.genS,
+      TauCeti.Sporadic.Thompson.genT, TauCeti.Sporadic.Thompson.genU,
+      Relator.toWord_gen, Relator.toWord_inv, Relator.toWord_mul, Relator.toWord_pow,
+      Relator.toWord_comm, List.map_cons, List.map_nil, List.append_assoc, List.cons_append,
+      List.nil_append]
+    decide
   have hz2 : z ^ 2 = 1 := by
     have h := hrelP [(0, true), (0, true)] hA2
     simpa [CFSG.Sporadic.Bridge.wordProd, z, pow_two] using h

@@ -38,7 +38,7 @@ theorem SpPlaneSetup.spLineSpace_stable (S : SpPlaneSetup ℓ f p r K Ahat) {M :
     have hcomm : (d : StatedSp r K) * (y : StatedSp r K) =
         (y : StatedSp r K) * (d : StatedSp r K) :=
       congrArg Subtype.val (S.mul_comm_elem d y)
-    rw [← Module.End.mul_apply, ← spEnd_mul, hcomm, spEnd_mul, Module.End.mul_apply, h2]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, hcomm, spEnd_mul, mul_apply_eq_comp, h2]
   · rw [SetLike.mem_coe, LinearMap.BilinForm.mem_orthogonal_iff]
     intro u hu
     have hyu : spEnd (y : StatedSp r K) u = u := mem_fixSub.mp hu y (Subgroup.mem_top y)
@@ -152,12 +152,12 @@ theorem SpPlaneSetup.exists_mixing_factor (S : SpPlaneSetup ℓ f p r K Ahat)
     have hs' := S.spLineSpace_stable tN hs
     have h1 : spEnd ((tL ^ j : ↥Ahat) : StatedSp r K) (spEnd (tN : StatedSp r K) s) =
         spEnd (tN : StatedSp r K) s := mem_fixSub.mp hs'.1 (tL ^ j) (pow_mem htL j)
-    rw [hTfac, Module.End.mul_apply, ← spEnd_npow, ← hcoe]
+    rw [hTfac, mul_apply_eq_comp, ← spEnd_npow, ← hcoe]
     exact h1
   have hTN : ∀ s ∈ spLineSpace N, T s = (spEnd (tL : StatedSp r K) ^ j) s := by
     intro s hs
     have h1 : spEnd (tN : StatedSp r K) s = s := mem_fixSub.mp hs.1 tN htN
-    rw [hTfac, Module.End.mul_apply, h1]
+    rw [hTfac, mul_apply_eq_comp, h1]
   have hUstab : ∀ s ∈ spLineSpace N, (spEnd (tL : StatedSp r K) ^ j) s ∈ spLineSpace N := by
     intro s hs
     rw [← spEnd_npow, ← hcoe]
@@ -171,7 +171,7 @@ theorem SpPlaneSetup.exists_mixing_factor (S : SpPlaneSetup ℓ f p r K Ahat)
         aeval (spEnd (tL : StatedSp r K) ^ j) f₁ := by
       rw [Polynomial.aeval_comp, aeval_X_pow]
     obtain ⟨q, hq⟩ := hdvd
-    rw [← hcomp, hq, mul_comm, map_mul, Module.End.mul_apply, mem_primaryComponent.mp hwg,
+    rw [← hcomp, hq, mul_comm, map_mul, mul_apply_eq_comp, mem_primaryComponent.mp hwg,
       map_zero]
   have hmem : f₁ ∈ primaryFactors T := mem_primaryFactors_of_apply_eq_zero hfirr hfmon hfv hv0
   have : Fact (Irreducible f₁) := ⟨hfirr⟩
@@ -204,7 +204,7 @@ theorem commute_toLin_spLin (A : GL (Fin r ⊕ Fin r) K) (g : StatedSp r K)
     Commute (Matrix.GeneralLinearGroup.toLin A : LinearMap.GeneralLinearGroup K
       (Fin r ⊕ Fin r → K)) (spLin r K g) := by
   refine Units.ext (LinearMap.ext fun u => ?_)
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   exact h u
 
 theorem SpPlaneSetup.mem_spInnerSummand_stable (S : SpPlaneSetup ℓ f p r K Ahat)

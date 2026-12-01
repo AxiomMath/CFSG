@@ -221,7 +221,7 @@ theorem autElliptic_bot {X : Type*} [Group X] [Finite X] (hX : IsQuasisimple X) 
             _ = ((a⁻¹ * p a) * b⁻¹) * p b := by rw [hc]
             _ = (a⁻¹ * p a) * (b⁻¹ * p b) := by group }
     ext x
-    have hx : x ∈ f.ker := Abelianization.commutator_subset_ker f
+    have hx : x ∈ f.ker := Group.Abelianization.commutator_le_ker f
       (hperf.commutator_eq_top.symm ▸ Subgroup.mem_top x)
     rw [MonoidHom.mem_ker] at hx
     have h := congrArg Subtype.val hx

@@ -202,7 +202,7 @@ private theorem stroth80_mem_fst_comm {A B : Type*} [Group A] [Group B]
     (g : A) :
     ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) ∈ N := by
   have h1 : ((g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ : A × B) ∈ N :=
-    Subgroup.Normal.conj_mem hN _ h _
+    hN.conj_mem _ h _
   have h2 := N.mul_mem h1 (N.inv_mem h)
   have heq : ((g * a * g⁻¹ * a⁻¹ : A), (1 : B)) =
       (g, (1 : B)) * (a, b) * (g, (1 : B))⁻¹ * (a, b)⁻¹ := by
@@ -215,7 +215,7 @@ private theorem stroth80_mem_snd_comm {A B : Type*} [Group A] [Group B]
     (g : B) :
     ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) ∈ N := by
   have h1 : (((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ : A × B) ∈ N :=
-    Subgroup.Normal.conj_mem hN _ h _
+    hN.conj_mem _ h _
   have h2 := N.mul_mem h1 (N.inv_mem h)
   have heq : ((1 : A), (g * b * g⁻¹ * b⁻¹ : B)) =
       ((1 : A), g) * (a, b) * ((1 : A), g)⁻¹ * (a, b)⁻¹ := by

@@ -170,7 +170,7 @@ theorem isZStarIn_sup_zpowers {O : Subgroup X} [O.Normal] (hO : Odd (Nat.card O)
       _ = o * (u * u ^ j) * (u ^ j)⁻¹ * o⁻¹ * u⁻¹ := by rw [hcomm]
       _ = o * (u * o⁻¹ * u⁻¹) := by group
   rw [e]
-  exact O.mul_mem ho (Subgroup.Normal.conj_mem inferInstance _ (O.inv_mem ho) u)
+  exact O.mul_mem ho (Subgroup.Normal.conj_mem _ (O.inv_mem ho) u)
 
 end Core
 

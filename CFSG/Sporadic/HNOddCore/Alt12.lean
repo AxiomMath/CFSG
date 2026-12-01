@@ -45,21 +45,21 @@ theorem card_altCentralizer_sig2 :
     Nat.card (Subgroup.centralizer {sig2} ⊓ alternatingGroup (Fin 12) :
       Subgroup (Perm (Fin 12))) = 161280 :=
   card_alt_of_mem (a := 0) (b := 1) (by decide)
-    (Subgroup.mem_centralizer_singleton_iff.2 (by unfold sig2; decide))
+    (Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; unfold sig2; decide))
     (by rw [card_centralizer_sig2])
 
 theorem card_altCentralizer_sig4 :
     Nat.card (Subgroup.centralizer {sig4} ⊓ alternatingGroup (Fin 12) :
       Subgroup (Perm (Fin 12))) = 4608 :=
   card_alt_of_mem (a := 0) (b := 1) (by decide)
-    (Subgroup.mem_centralizer_singleton_iff.2 (by unfold sig4; decide))
+    (Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; unfold sig4; decide))
     (by rw [card_centralizer_sig4])
 
 theorem card_altCentralizer_sig6 :
     Nat.card (Subgroup.centralizer {sig6} ⊓ alternatingGroup (Fin 12) :
       Subgroup (Perm (Fin 12))) = 23040 :=
   card_alt_of_mem (a := 0) (b := 6) (by decide)
-    (Subgroup.mem_centralizer_singleton_iff.2 (by unfold sig6; decide))
+    (Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; unfold sig6; decide))
     (by rw [card_centralizer_sig6])
 
 @[expose] def shift2 : Fin 10 ≃ {i : Fin 12 // 2 ≤ i.val} where
@@ -124,7 +124,8 @@ theorem s10Hom_mem (π : Perm (Fin 10)) :
     split_ifs
     · rw [mul_one]
       exact ext2_commute π
-    · rw [mul_assoc, swap_mul_self, mul_one, ext2_commute π, ← mul_assoc, swap_mul_self, one_mul]
+    · rw [commute_iff_eq, mul_assoc, swap_mul_self, mul_one, ext2_commute π, ← mul_assoc,
+        swap_mul_self, one_mul]
   · rw [mem_alternatingGroup, s10Hom_apply, map_mul, extendDomainHom_apply, sign_extendDomain]
     unfold signTau
     rcases Int.units_eq_one_or (sign π) with h | h

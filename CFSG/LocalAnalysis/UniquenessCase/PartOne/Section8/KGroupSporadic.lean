@@ -426,9 +426,9 @@ theorem kSporadicThreeRank_holds :
   | M =>
     obtain ⟨e⟩ := h
     by_cases hnt : Nontrivial (Carrier .M)
-    · let : Nontrivial CFSG.Blueprint.NativeSporadic.M := hnt
+    · have hntM : Nontrivial CFSG.Blueprint.NativeSporadic.M := hnt
       obtain ⟨E, hE, hcard⟩ :=
-        CFSG.SectionRank.M_nontrivial_elementary_three_rank_four
+        CFSG.SectionRank.M_nontrivial_elementary_three_rank_four hntM
       have hE' : IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
         CFSG.Open.IsElemAbelian.map hE e.symm.toMonoidHom
       have hmap : Nat.card (E.map e.symm.toMonoidHom) = Nat.card E :=

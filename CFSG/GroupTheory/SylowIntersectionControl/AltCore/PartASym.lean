@@ -264,8 +264,11 @@ theorem exists_goodY_sym_of_mem_fixSet_one (hn : 7 ≤ n) (hn2 : ∀ m : ℕ, n 
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hO := orbit_mem_setStab (H := H) x₀
-  have hm : 2 ^ padicValNat 2 (n - 1) ∣ n - 1 ∧ ¬ 2 ^ (padicValNat 2 (n - 1) + 1) ∣ n - 1 :=
-    ⟨pow_padicValNat_dvd, pow_succ_padicValNat_not_dvd (by omega)⟩
+  have hm : 2 ^ padicValNat 2 (n - 1) ∣ n - 1 ∧
+      ¬ 2 ^ (padicValNat 2 (n - 1) + 1) ∣ n - 1 := by
+    rw [Nat.padicValNat_def]
+    exact ⟨pow_multiplicity_dvd 2 (n - 1),
+      pow_succ_multiplicity_not_dvd (p := 2) (by omega)⟩
   have hm1 : 1 ≤ padicValNat 2 (n - 1) := by
     by_contra h0
     rw [show padicValNat 2 (n - 1) = 0 by omega, zero_add, pow_one] at hm

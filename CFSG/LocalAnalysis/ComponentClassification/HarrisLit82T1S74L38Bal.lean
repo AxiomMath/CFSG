@@ -175,7 +175,7 @@ theorem oddCoreOf_inf_cen_le {z : G} {p f : ℕ} (h5 : 5 ≤ p ^ f) {Lb : Subgro
     rintro _ ⟨d, hd, rfl⟩
     have hdx : (d : G) * x = x * d := mem_centralizer_singleton_iff.mp (oddCoreOf_le _ hd.1)
     have hdx₀ : d * x₀ = x₀ * d := Subtype.ext hdx
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hdx₀]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hdx₀]
   have hEodd : Odd (Nat.card E) := by
     refine (odd_card_oddCoreOf (cen x)).of_dvd_nat ((card_map_dvd _ _).trans ?_)
     rw [Nat.card_congr (subgroupOfEquivOfLe (inf_le_right :

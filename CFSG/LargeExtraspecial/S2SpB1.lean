@@ -171,7 +171,7 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
   set x := g₁ p₂ with hx
   have hxF : x ∈ spPerp f F := apply_mem_spPerp hg₁S.1 hg₁S.2 hp₂F
   have hp'x : f p' x = 0 := by
-    rw [hx, ← hg₁p, TauCeti.BilinForm.mem_isometryGroup_iff.mp hg₁S.1, hpp₂]
+    rw [hx, ← hg₁p, LinearMap.BilinForm.mem_isometryGroup_iff.mp hg₁S.1, hpp₂]
   have hxne : x ≠ p' := fun h => hne (g₁.injective (by rw [← hx, h, hg₁p]))
   obtain ⟨p₁', hp₁'F, hpp₁'⟩ := sp_exists_partner hf hnd hF hp'F hp'0
   set K := F ⊔ Submodule.span (ZMod 2) {p', p₁'} with hKdef
@@ -201,8 +201,8 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
   have hg₂G : g₂ ∈ spRadGen f F := spRadGen_sup_span_pair_le hg₂
   by_cases hcc : c = c'
   · refine ⟨g₂ * g₁, mul_mem hg₂G hg₁, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, hg₁p, hg₂p']
-    · rw [LinearEquiv.mul_apply, ← hx, hg₂x, hcc, sub_add_cancel]
+    · rw [mul_apply_eq_comp, hg₁p, hg₂p']
+    · rw [mul_apply_eq_comp, ← hx, hg₂x, hcc, sub_add_cancel]
   · have hc1 : c' = c + 1 := by
       rcases zmod2_eq_zero_or_eq_one c with h | h <;>
         rcases zmod2_eq_zero_or_eq_one c' with h' | h'
@@ -221,9 +221,9 @@ theorem exists_mem_spRadGen_apply_eq_orth (hf : f.IsAlt) (hnd : f.Nondegenerate)
       exact (mem_spPerp_sup_span_pair.mp hs'K).2.1
     refine ⟨spSiegel f hf p' u 0 * g₂ * g₁, mul_mem (mul_mem (spRadFix_le_spRadGen hp'F hp'0 hg₃)
       hg₂G) hg₁, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hg₁p, hg₂p']
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hg₁p, hg₂p']
       exact hg₃.1.2.1
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hx, hg₂x, map_add, map_smul,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hx, hg₂x, map_add, map_smul,
         hg₃.1.2.1, spSiegel_apply hf hp'u, hs'p', isAlt_symm hf, hus', zero_smul, add_zero,
         zero_mul, add_zero, one_smul, hc1, add_smul, one_smul]
       abel
@@ -248,7 +248,7 @@ theorem sp_timmesfeld_2_4 (hf : f.IsAlt) (hnd : f.Nondegenerate) {F : Submodule 
   rw [← hgx, hcomm g (spRadGen_le_spFix F hg) p₀ hp₀F, ← hc, map_smul]
 
 theorem sp_timmesfeld_2_4_sp (hf : f.IsAlt) (hnd : f.Nondegenerate) {φ : V →ₗ[ZMod 2] V}
-    (hcomm : ∀ g ∈ TauCeti.BilinForm.isometryGroup f, ∀ x, φ (g x) = g (φ x)) :
+    (hcomm : ∀ g ∈ LinearMap.BilinForm.isometryGroup f, ∀ x, φ (g x) = g (φ x)) :
     ∃ c : ZMod 2, φ = c • LinearMap.id := by
   obtain ⟨c, hc⟩ := sp_timmesfeld_2_4 hf hnd (bot_inf_eq _)
     (fun x _ => by rw [spPerp_bot]; exact Submodule.mem_top)

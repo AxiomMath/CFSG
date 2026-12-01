@@ -66,7 +66,7 @@ theorem exists_cyclic_inf_commutator_five (P : Sylow 5 X)
     have := hD x hx c hc
     rw [hcx] at this
     simpa using this
-  rwa [CFSG.derivedSubgroup, derivedSeries_one] at hfocal
+  exact hfocal
 
 omit [Finite X] in
 theorem le_commutator_of_simple {K : Subgroup X} (hKs : IsSimpleGroup K)

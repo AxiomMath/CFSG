@@ -57,7 +57,7 @@ theorem form_eq_ite_twChi27 {k : Type} [Field k] [Finite k] [CharP k 2] [Algebra
     have e := twRep27_H hf hK σ hσ h hhH
     rw [h0, zero_smul] at e
     have h1 : twRep27 σ h⁻¹ (twRep27 σ h (e6Y27 : Fin e6Data.d →₀ K)) = e6Y27 := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [e, map_zero] at h1
     exact e6Y27_ne_zero h1.symm
   have hiff : twChi27 σ g = 0 ↔ twN0 ∈ ω := by

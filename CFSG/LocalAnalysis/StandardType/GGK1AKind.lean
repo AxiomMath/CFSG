@@ -332,7 +332,8 @@ theorem ggK1ACo_kind_label {nf : ℕ} {K : Type} [Field K] (kind : ggK1ACo_Kind)
         · exact Matrix.SpecialLinearGroup.subsingleton_of_subsingleton
       have : Subsingleton H :=
         ⟨fun x y => eH.injective (Subsingleton.elim (eH x) (eH y))⟩
-      have : Subsingleton (H ⧸ Subgroup.center H) := inferInstance
+      have : Subsingleton (H ⧸ Subgroup.center H) :=
+        Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center H))
       obtain ⟨-, -, a, b, hab⟩ := hq
       exact hab (Subsingleton.elim _ _)
     · have hlabel : (ggK1ACo_kindOrbit nf (ggK1ACo_Kind.sl m e)).lab =

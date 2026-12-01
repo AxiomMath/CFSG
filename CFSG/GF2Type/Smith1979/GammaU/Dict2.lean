@@ -167,14 +167,14 @@ theorem mem_gammaU_of_conj {x : V12 ≃ₗ[ZMod 2] V12} (hq : ∀ v, q0 (x v) = 
       calc x * thetaU = x * thetaU * x⁻¹ * x := by group
         _ = thetaU * x := by rw [h]
     have := LinearEquiv.congr_fun h' v
-    simpa only [LinearEquiv.mul_apply, thetaU_apply] using this
+    simpa only [mul_apply_eq_comp, thetaU_apply] using this
   · right
     intro v
     have h' : x * thetaU = thetaU⁻¹ * x := by
       calc x * thetaU = x * thetaU * x⁻¹ * x := by group
         _ = thetaU⁻¹ * x := by rw [h]
     have := LinearEquiv.congr_fun h' v
-    simp only [LinearEquiv.mul_apply, thetaU_apply] at this
+    simp only [mul_apply_eq_comp, thetaU_apply] at this
     rw [this, thetaU_inv_apply]
 
 theorem conj_thetaU_tr {φ : S.Qt ≃ₗ[ZMod 2] V12} {θ : S.O} (hθ : ThetaCompat φ θ) {s : S.O}

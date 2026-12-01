@@ -261,8 +261,8 @@ theorem orth2_eq_one_of_isometry_eight (hK : Nat.card K = 2)
     have hE : eCyc ρ z = (xh z : V ≃ₗ[K] V).toLinearMap ^ 2 +
         (xh z : V ≃ₗ[K] V).toLinearMap + 1 := by
       ext w
-      simp only [eCyc, LinearMap.add_apply, act_zero, Module.End.one_apply, act_add,
-        Module.End.mul_apply, hact, pow_two, LinearEquiv.coe_coe]
+      simp only [eCyc, LinearMap.add_apply, act_zero, one_apply_eq_self, act_add,
+        mul_apply_eq_comp, hact, pow_two, LinearEquiv.coe_coe]
       abel
     have hker : LinearMap.ker (eCyc ρ z) =
         primaryComponent (xh z : V ≃ₗ[K] V).toLinearMap (cyc3 K) := by

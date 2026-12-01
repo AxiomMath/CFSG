@@ -227,7 +227,7 @@ theorem twE6CaseI_tau (K : Type) [Field K] [Finite K] (σ : K ≃+* K) (q : ℕ)
           rootVec TwistTag.E6.tag (AlgebraicClosure K) γ₁
       · refine ⟨h₀ * x₁, E₀.mul_mem hh₀ hx₁, rootDiagUnit TwistTag.E6.tag a * t₁, mul_mem haT ht₁,
           by rw [twE6Frame_mul, ha, hx₁w, mul_assoc], ?_⟩
-        rw [twE6Frame_mul, ha, Units.val_mul, Module.End.mul_apply, h1]
+        rw [twE6Frame_mul, ha, Units.val_mul, mul_apply_eq_comp, h1]
         exact fun h => hζ1 ((rootDiagUnit_apply_rootVec_eq_self_iff a hγ₁).1 h)
       · exact ⟨x₁, hx₁, t₁, ht₁, hx₁w, h1⟩
     have hcv : ∀ i : ℕ, ((rootDiagUnit TwistTag.E6.tag c ^ i :
@@ -247,7 +247,7 @@ theorem twE6CaseI_tau (K : Type) [Field K] [Finite K] (σ : K ≃+* K) (q : ℕ)
       refine hS4 _ (E₀.mul_mem (E₀.pow_mem heE i) hyE) _ (mul_mem (pow_mem hcT i) hty)
         (by rw [twE6Frame_mul, twE6Frame_pow, hec, hyw, mul_assoc]) ?_
       rw [(hcomm _ (E₀.pow_mem heE i) y hyE).eq, twE6Frame_mul, twE6Frame_pow, hec, Units.val_mul,
-        Module.End.mul_apply, hcv i]
+        mul_apply_eq_comp, hcv i]
       exact hyv
   ·
     right

@@ -360,7 +360,7 @@ private def sectionKernel (F : Subgroup (U ≃ₗ[ZMod p] U)) : Subgroup (U ≃�
     have h1 : t (s v) - s v ∈ centralizerSpace F :=
       ht (s v) (apply_mem_commutatorSpace hsF hv)
     have h2 : s v - v ∈ centralizerSpace F := hs v hv
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     rw [show t (s v) - v = (t (s v) - s v) + (s v - v) by abel]
     exact (centralizerSpace F).add_mem h1 h2
   inv_mem' := by
@@ -427,7 +427,7 @@ private def copySubgroup (F F₁ D : Subgroup (U ≃ₗ[ZMod p] U)) (hF₁F : F�
     have hdiff : f₂ v - d₂ v ∈ centralizerSpace F := h₂ v hv
     have hd₁diff : d₁ (f₂ v) - d₁ (d₂ v) = f₂ v - d₂ v := by
       rw [← map_sub, (mem_centralizerSpace.mp hdiff) d₁ (hDF hd₁)]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rw [show f₁ (f₂ v) - d₁ (d₂ v) =
       (f₁ (f₂ v) - d₁ (f₂ v)) + (d₁ (f₂ v) - d₁ (d₂ v)) by abel, hd₁diff]
     exact (centralizerSpace F).add_mem hd₁u hdiff
@@ -464,7 +464,7 @@ private theorem copySubgroup_witness_unique {l : ℕ}
       exact h' v hv
     have heq : (d⁻¹ * d') v - v =
         (d⁻¹ (f₁ v) - d⁻¹ (d v)) - (d⁻¹ (f₁ v) - d⁻¹ (d' v)) := by
-      rw [LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp,
         show d⁻¹ (d v) = v from LinearEquiv.symm_apply_apply d v]
       abel
     rw [heq]
@@ -715,7 +715,7 @@ private theorem copySubgroupToD_injective (hp : p ≠ 2) [Module.Finite (ZMod p)
     have hxfix : x.1⁻¹ (y.1 v - x.1 v) = y.1 v - x.1 v :=
       (mem_centralizerSpace.mp hsum) x.1⁻¹ (F.inv_mem (hF₁F x.2.1))
     have heq : (x.1⁻¹ * y.1) v - v = x.1⁻¹ (y.1 v - x.1 v) := by
-      rw [LinearEquiv.mul_apply, map_sub]
+      rw [mul_apply_eq_comp, map_sub]
       congr 1
       exact (LinearEquiv.symm_apply_apply x.1 v).symm
     rw [heq, hxfix]
@@ -1013,7 +1013,7 @@ private theorem lift_map_conj_inv {F F₁ : Subgroup (U ≃ₗ[ZMod p] U)}
   have h2 : f₁ v - MulAut.conj t⁻¹ f₁ v ∈ centralizerSpace F := by
     have hval : MulAut.conj t⁻¹ f₁ v = t⁻¹ (f₁ v) + w := by
       calc MulAut.conj t⁻¹ f₁ v = t⁻¹ (f₁ (t v)) := by
-            simp only [MulAut.conj_apply, inv_inv, LinearEquiv.mul_apply]
+            simp only [MulAut.conj_apply, inv_inv, mul_apply_eq_comp]
         _ = t⁻¹ (f₁ (v + w)) := by rw [htw]
         _ = t⁻¹ (f₁ v + w) := by rw [map_add, hf₁w]
         _ = t⁻¹ (f₁ v) + w := by rw [map_add, hfiw]
@@ -1045,7 +1045,7 @@ private theorem commutatorSpace_sup_le_of_le {A B : Subgroup (U ≃ₗ[ZMod p] U
     | one => intro w; simp
     | mul a b ha hb iha ihb =>
         intro w
-        rw [LinearEquiv.mul_apply,
+        rw [mul_apply_eq_comp,
           show a (b w) - w = (a (b w) - b w) + (b w - w) by abel]
         exact add_mem (iha (b w)) (ihb w)
     | inv a ha iha =>

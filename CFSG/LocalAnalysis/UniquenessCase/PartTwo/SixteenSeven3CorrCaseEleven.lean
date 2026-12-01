@@ -494,6 +494,6 @@ theorem s16c167_rk_le_one_of_case168_11 (D : Data G) {V L : Subgroup G}
     rcases h1 with h1 | h1 <;> simp [h1]
   calc padicValNat 2 (Nat.card X) ≤ padicValNat 2 2 :=
         CFSG.Quasithin.padicValNat_two_le_of_dvd (by norm_num) hdvd
-    _ = 1 := by norm_num
+    _ = 1 := by rw [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num)]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

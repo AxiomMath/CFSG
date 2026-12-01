@@ -158,7 +158,7 @@ theorem G23Two.exists_conj_eq [Finite G] {M : Subgroup G} (hM : G23Two M) {z z' 
   obtain ⟨g, hg⟩ := MonoidHom.mem_range.mp (hu : u ∈ Φ.range)
   have hΦ0 : Φ0 g = Matrix.of B := by
     rw [← hue, ← hg]
-    try rfl
+    rfl
   have hrep : ∀ y : Additive ↥(quasithinGenFitting M),
       (⇑(b.repr (T g y)) : Fin 3 → ZMod 2) = Matrix.mulVec (Matrix.of B) ⇑(b.repr y) := by
     intro y

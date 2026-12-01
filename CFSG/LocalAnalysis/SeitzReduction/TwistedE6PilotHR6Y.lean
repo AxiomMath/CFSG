@@ -247,10 +247,10 @@ theorem rootTorusSL2_mul_rootTorusSL2_eq [CharP K 2] (c : Kˣ) :
   obtain ⟨hhU, hrU⟩ := hvU c
   obtain ⟨hhU', hrU'⟩ := hvU' c
   refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
-  · simp only [Units.val_mul, Module.End.mul_apply]
+  · simp only [Units.val_mul, mul_apply_eq_comp]
     rw [hhU', hhU]
     exact (rootDiag_hVec _ j).symm
-  · simp only [Units.val_mul, Module.End.mul_apply]
+  · simp only [Units.val_mul, mul_apply_eq_comp]
     rw [hrU' δ hδ, map_smul, hrU δ hδ, smul_smul]
     change _ = rootDiag (d4CentralDiag c c) (rootVec Tag.E6 K δ)
     rw [rootDiag_rootVec _ hδ, rootChar_d4CentralDiag]

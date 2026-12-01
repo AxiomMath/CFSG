@@ -44,7 +44,8 @@ theorem rcore_of_four [NeZero n] (h : PairCtx X n z s A A' M M') (hn11 : n ≤ 1
   have hxN : x ∈ normalizer (A : Set X) := h.hNz hxz
   have hxc : M.permX x ∈ centralizer ({M.permX s} : Set (Perm (Fin n))) := by
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    have : x * s = s * x := Subgroup.mem_centralizer_singleton_iff.1 hxs
+    have : x * s = s * x := (Subgroup.mem_centralizer_singleton_iff.1 hxs).eq
+    show M.permX x * M.permX s = M.permX s * M.permX x
     rw [← M.permX_mul h.hn hxN hsN, ← M.permX_mul h.hn hsN hxN, this]
   have hx2 : (M.permX x) ^ (2 ^ j) = 1 := by
     rw [← h.permX_pow hxN, hj, M.permX_one h.hn]

@@ -195,15 +195,15 @@ theorem fixedSub_map_conj {G V : Type*} [Group G] [AddCommGroup V] [Module k V]
     refine ⟨ρ n⁻¹ w, fun u hu => ?_, ?_⟩
     · have h := hw (n * u * n⁻¹) ⟨u, hu, by simp [MulAut.conj_apply]⟩
       calc ρ u (ρ n⁻¹ w) = ρ n⁻¹ (ρ (n * u * n⁻¹) w) := by
-            rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+            rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
             congr 2
             group
         _ = ρ n⁻¹ w := by rw [h]
     · show ρ n (ρ n⁻¹ w) = w
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   · rintro ⟨v, hv, rfl⟩ _ ⟨u, hu, rfl⟩
     change ρ (n * u * n⁻¹) (ρ n v) = ρ n v
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
       hv u hu]
 
 theorem fixSub_eq_fixedSub {G V : Type*} [Group G] [AddCommGroup V] [Module k V]

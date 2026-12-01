@@ -197,7 +197,7 @@ theorem six_le_twoLocalRank_of_PSL_field {p f N : ℕ} (hp : p.Prime) (hp2 : p �
     have h' := congrArg (fun A : SL(4, K) => (A : Matrix (Fin 4) (Fin 4) K) 0 0) h
     rw [hm1] at h'
     change (-1 : Matrix (Fin 4) (Fin 4) K) 0 0 = (1 : Matrix (Fin 4) (Fin 4) K) 0 0 at h'
-    rw [neg_apply, one_apply_eq] at h'
+    rw [Matrix.neg_apply, one_apply_eq] at h'
     exact hne h'
   have hcomm : ∀ A : SL(4, K), m1 * A = A * m1 := fun A => Subtype.ext
     (show (m1 : Matrix (Fin 4) (Fin 4) K) * A = A * m1 by rw [hm1, neg_one_mul, mul_neg_one])

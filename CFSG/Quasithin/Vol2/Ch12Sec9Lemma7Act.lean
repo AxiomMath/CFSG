@@ -212,7 +212,7 @@ theorem exists_mem_lOne_conj {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T 
       intro x hx
       rw [show l ^ (m + 1) * x * (l ^ (m + 1))⁻¹ = l * (l ^ m * x * (l ^ m)⁻¹) * l⁻¹ by group,
         ih x hx, hconj _ (Additive.toMul ((ρ ^ m) (Additive.ofMul ⟨x, hx⟩))).2, pow_succ',
-        LinearEquiv.mul_apply]
+        mul_apply_eq_comp]
       rfl
   have hlV₁ : l ∈ Subgroup.normalizer (V₁ : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
@@ -225,7 +225,7 @@ theorem exists_mem_lOne_conj {T L V : Subgroup G} {n : ℕ} (h : Hyp1281One G T 
   obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper (L ⊓ Subgroup.normalizer (V₁ : Set G))
     (Subgroup.mem_inf.2 ⟨hlL', hlV₁⟩)
   have hρ3' : ρ ^ 3 = 1 := LinearEquiv.ext fun x => by
-    rw [pow_three, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp]
     exact hρ3 x
   obtain ⟨r, hr⟩ : ∃ r : ℕ, (2 ^ k * r) % 3 = 1 ∧ l ^ (2 ^ k * r) ∈ lOne L V₁ := by
     rcases two_pow_mod_three k with h1 | h2

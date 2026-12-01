@@ -133,13 +133,13 @@ private theorem rhoT_inv : (rhoT : SL(3, K))⁻¹ = rhoT := by
   refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
   change (!![0, 0, 1; 0, 1, 0; 1, 0, 0] : M₃) * !![0, 0, 1; 0, 1, 0; 1, 0, 0] = 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 private theorem sigmaT_inv : (sigmaT : SL(3, K))⁻¹ = sigmaT := by
   refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
   change (!![1, 0, 0; 0, 0, 1; 0, 1, 0] : M₃) * !![1, 0, 0; 0, 0, 1; 0, 1, 0] = 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 private theorem sigmaT_mem : (sigmaT : SL(3, K)) ∈ PS :=
   mem_stab_of_entries (by simp [sigmaT]) (by simp [sigmaT])
@@ -148,13 +148,15 @@ private theorem rho_conj {δ : SL(3, K)} {x : K} (h : (δ : M₃) = diagonal ![x
     ((rhoT * δ * rhoT : SL(3, K)) : M₃) = diagonal ![1, x⁻¹, x] := by
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, h]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [rhoT, mul_apply, Fin.sum_univ_three, vecMul_diagonal]
+  fin_cases i <;> fin_cases j <;>
+    simp [rhoT, vecMul_apply_eq_sum, Fin.sum_univ_three]
 
 private theorem sigma_conj {δ : SL(3, K)} {x : K} (h : (δ : M₃) = diagonal ![x, x⁻¹, 1]) :
     ((sigmaT * δ * sigmaT : SL(3, K)) : M₃) = diagonal ![x, 1, x⁻¹] := by
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, h]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [sigmaT, mul_apply, Fin.sum_univ_three, vecMul_diagonal]
+  fin_cases i <;> fin_cases j <;>
+    simp [sigmaT, vecMul_apply_eq_sum, Fin.sum_univ_three]
 
 private theorem conj_eq_commutator {S g : SL(3, K)} {x : K} (hx : x ≠ 0)
     (h : ((S⁻¹ * g * S : SL(3, K)) : M₃) = diagonal ![x, x⁻¹, 1]) :

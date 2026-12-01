@@ -318,7 +318,7 @@ section InnerLang
 variable {K : Type} [Field K] [Finite K]
 
 theorem lang_cocycle_mem_toralRootGroup_inner [CharP K 2] [CharP (AlgebraicClosure K) 2]
-    [Fact (Nat.Prime 2)] (hK : Nat.card K = 4) {ω : Kˣ}
+    (hK : Nat.card K = 4) {ω : Kˣ}
     (hω : orderOf ω = 3) {s : ModGL Tag.E6 K} (hs : s ∈ adjointGroup Tag.E6 K)
     (y₀ : Fin 5 → ZMod 3) {y : ModGL Tag.E6 (AlgebraicClosure K)}
     (hy : y ∈ adjointGroup Tag.E6 (AlgebraicClosure K))
@@ -513,7 +513,6 @@ theorem exists_conj_dE6_four (hK : Nat.card K = 4) {ω : Kˣ} (hω : orderOf ω 
   have : CharP K 2 := charP_two_of_card_four hK
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf hω
   obtain ⟨sL, hsL⟩ : ∃ g, g = baseChangeGL (algebraMap K (AlgebraicClosure K)) s := ⟨_, rfl⟩
   have hsLG : sL ∈ adjointGroup Tag.E6 (AlgebraicClosure K) := by

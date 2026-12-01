@@ -426,7 +426,7 @@ section Sylow
 
 variable {n : ℕ}
 
-theorem exists_conj_sylow [Fact (Nat.Prime 3)] (P P₀ : Sylow 3 (Perm (Fin n))) :
+theorem exists_conj_sylow (P P₀ : Sylow 3 (Perm (Fin n))) :
     ∃ g : Perm (Fin n), (P : Subgroup (Perm (Fin n))).map (MulAut.conj g).toMonoidHom = P₀ := by
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (Perm (Fin n)) P P₀
   refine ⟨g, ?_⟩

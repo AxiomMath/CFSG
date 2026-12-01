@@ -549,7 +549,7 @@ theorem card_le_of_forall_mul_eq_smul_map {f : ℕ} (hf : 1 ≤ f) (hK : Nat.car
     rintro ⟨w, hw⟩ ⟨w', hw'⟩ h
     simp only [Φ, Prod.mk.injEq, Subtype.mk.injEq] at h
     obtain ⟨h1, h2⟩ := h
-    rw [div_left_inj' hd] at h1 h2
+    rw [div_left_inj₀ hd] at h1 h2
     have e1 : w.1 * (p.1 * q.2 - q.1 * p.2) = w'.1 * (p.1 * q.2 - q.1 * p.2) := by
       linear_combination p.1 * h1 + q.1 * h2
     have e2 : w.2 * (p.1 * q.2 - q.1 * p.2) = w'.2 * (p.1 * q.2 - q.1 * p.2) := by

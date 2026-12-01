@@ -57,7 +57,7 @@ theorem isCyclic_modelLayer_inf_modelC {F : Type} [Field F] [Fintype F] {p f : �
       obtain ⟨hv1, hv2⟩ := Subgroup.mem_inf.mp hv
       refine Subgroup.mem_inf.mpr ⟨⟨v, hv1, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hv2 ⊢
-      rw [← map_mul, ← map_mul, hv2]
+      exact hv2.map SemidirectProduct.inl
   rw [key, hMD]
   exact isCyclic_of_surjective ((SemidirectProduct.inl : CentralExtension F b m hm heven →*
     SemilinearExtension F b m hm heven Sigma hSigma).subgroupMap _)

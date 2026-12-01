@@ -133,7 +133,8 @@ theorem linkGen_of_e8 (hd : TightDatum R S t) (hO2 : TightInO2 t) {E : Subgroup 
   · rw [eq_top_iff]
     intro y _
     refine Subgroup.mem_sup_right ?_
-    rw [Subgroup.mem_centralizer_singleton_iff, ← htv, hut.sq, one_mul, mul_one]
+    rw [Subgroup.mem_centralizer_singleton_iff, ← htv, hut.sq]
+    exact Commute.one_right y
   · rw [centralizer_sup_eq_top_of_e8 hE
       (mem_e8_of_isUniqueInvolution hd hO2 hE (CoreAssembly.mem_conjClass_self _) hut)
       (mem_e8_of_isUniqueInvolution hd hO2 hE hL hv) hut.ne_one hv.ne_one htv, top_sup_eq]

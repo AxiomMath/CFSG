@@ -252,8 +252,8 @@ theorem ggWAut_SL_has_transvection {V : Type} [AddCommGroup V] [Module (ZMod 3) 
   have h3N : (3 : ZMod 3) = 0 := by decide
   have hg3 : g ^ 3 = 1 := by
     ext v
-    simp only [LinearEquiv.pow_apply, Function.iterate_succ, Function.iterate_zero,
-      Function.comp_apply, id_eq, LinearEquiv.coe_one]
+    simp only [pow_apply_eq_iterate, Function.iterate_succ, Function.iterate_zero,
+      Function.comp_apply, id_eq, FunLike.coe_one_eq_id]
     simp only [hg_apply]
     simp only [map_add, map_smul, hψu, smul_zero, add_zero]
     rw [show v + ψ v • u + ψ v • u + ψ v • u = v + (3 : ZMod 3) • (ψ v • u) by module]

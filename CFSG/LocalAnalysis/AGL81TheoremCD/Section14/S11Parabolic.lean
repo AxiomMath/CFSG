@@ -197,7 +197,7 @@ theorem perfectCore_comap_fixingSubgroup_eq_bot {R : Subgroup X}
     rw [hker]
     have : Group.IsNilpotent (CFSG.Open.pCoreOf 2 (⊤ : Subgroup X)) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (⊤ : Subgroup X)).isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hSf_solv :
       Group.IsSolvable (fixingSubgroup (Equiv.Perm (Fin n)) ({i, j, k}ᶜ : Set (Fin n))) :=
     CFSG.Permutation.TranspositionCentralizer.isSolvable_fixingSubgroup_compl_triple i j k

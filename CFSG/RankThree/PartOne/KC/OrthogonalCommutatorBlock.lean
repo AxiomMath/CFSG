@@ -33,8 +33,8 @@ theorem pow_apply_of_blockScalar {M : V ≃ₗ[K] V} {h : K[X]} {f : K[X]}
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ M n, LinearEquiv.mul_apply, hf v hv, ih (aeval_mem_primaryComponent f hv),
-      pow_succ f n, map_mul, Module.End.mul_apply]
+    rw [pow_succ M n, mul_apply_eq_comp, hf v hv, ih (aeval_mem_primaryComponent f hv),
+      pow_succ f n, map_mul, mul_apply_eq_comp]
 
 theorem mul_comm_apply_of_blockScalar {M M' : V ≃ₗ[K] V} {h : K[X]} (hM : BlockScalar xe M h)
     (hM' : BlockScalar xe M' h) {v : V} (hv : v ∈ primaryComponent xe.toLinearMap h) :
@@ -43,7 +43,7 @@ theorem mul_comm_apply_of_blockScalar {M M' : V ≃ₗ[K] V} {h : K[X]} (hM : Bl
   obtain ⟨f', hf'⟩ := hM'
   rw [hf' v hv, hf _ (aeval_mem_primaryComponent f' hv), hf v hv,
     hf' _ (aeval_mem_primaryComponent f hv)]
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 theorem mul_comm_of_blockScalar [FiniteDimensional K V]
     (hsq : Squarefree (minpoly K xe.toLinearMap)) {M M' : V ≃ₗ[K] V}
@@ -67,7 +67,7 @@ theorem dvd_of_aeval_eq_zero [FiniteDimensional K V]
   have h1 : aeval xe.toLinearMap (a * h + b * g) v = v := by
     rw [hab, map_one]
     rfl
-  rw [map_add, LinearMap.add_apply, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [map_add, LinearMap.add_apply, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     mem_primaryComponent.mp hv, hg v hv, map_zero, map_zero, add_zero] at h1
   exact h1.symm
 
@@ -111,7 +111,7 @@ theorem semilinConj_apply_eq_of_blockScalar [FiniteDimensional K V]
   have hvan : aeval xe.toLinearMap (f.map (σ : K →+* K)) v = aeval xe.toLinearMap f v := by
     obtain ⟨q, hq⟩ := hdvd2
     have : aeval xe.toLinearMap (f.map (σ : K →+* K) - f) v = 0 := by
-      rw [hq, map_mul, Module.End.mul_apply]
+      rw [hq, map_mul, mul_apply_eq_comp]
       exact mem_primaryComponent.mp (aeval_mem_primaryComponent q hv)
     rw [map_sub, LinearMap.sub_apply, sub_eq_zero] at this
     exact this

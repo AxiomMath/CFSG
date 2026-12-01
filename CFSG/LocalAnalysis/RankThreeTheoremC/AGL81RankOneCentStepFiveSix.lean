@@ -104,8 +104,9 @@ theorem isPSolvable_of_surjective {X W : Type} [Group X] [Group W] [Finite X] (f
 
 omit [Fact (Nat.Prime p)] in
 theorem hasNormalPComplement_of_subsingleton {X : Type*} [Group X] [Subsingleton X] :
-    CFSG.HasNormalPComplement p X :=
-  ⟨⊤, inferInstance, by rw [Subgroup.card_top, Nat.card_unique]; exact Nat.coprime_one_right p,
+    CFSG.HasNormalPComplement p X := by
+  have : Subsingleton (X ⧸ (⊤ : Subgroup X)) := QuotientGroup.subsingleton_quotient_top
+  exact ⟨⊤, inferInstance, by rw [Subgroup.card_top, Nat.card_unique]; exact Nat.coprime_one_right p,
     fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
 
 end PSolvable

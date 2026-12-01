@@ -43,7 +43,7 @@ theorem nonempty_quot_quat (hΩ : TypeRFam r Ω) {K : Subgroup G} (hK : K ∈ Ω
 
 theorem exists_derived_trivialOnQuot (hΩ : TypeRFam r Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ n : ℕ, ∀ {X : Subgroup G} {x b : G}, X ≤ Subgroup.normalizer (K : Set G) → x ∈ X →
-      x * x = 1 → ∀ hb : b ∈ X, (⟨b, hb⟩ : X) ∈ derivedSeries X n →
+      x * x = 1 → ∀ hb : b ∈ X, (⟨b, hb⟩ : X) ∈ Subgroup.derivedSeries X n →
         Odd (orderOf (b⁻¹ * x)) → x ∈ trivialOnQuot K := by
   obtain ⟨e⟩ := nonempty_quot_quat hΩ hK
   obtain ⟨n, hn⟩ := (Group.isSolvable_def (G := MulAut (QuaternionGroup (2 ^ (r - 2))))).mp
@@ -52,8 +52,8 @@ theorem exists_derived_trivialOnQuot (hΩ : TypeRFam r Ω) {K : Subgroup G} (hK 
   set ρ := (NDB.WC.autCongr e).comp (tl3Act K) with hρ
   set φ := ρ.comp (Subgroup.inclusion hXK) with hφ
   have hφb : φ ⟨b, hb⟩ = 1 := by
-    have h1 : φ ⟨b, hb⟩ ∈ (derivedSeries X n).map φ := ⟨_, hb3, rfl⟩
-    have h2 := map_derivedSeries_le_derivedSeries φ n h1
+    have h1 : φ ⟨b, hb⟩ ∈ (Subgroup.derivedSeries X n).map φ := ⟨_, hb3, rfl⟩
+    have h2 := Subgroup.map_derivedSeries_le_derivedSeries φ n h1
     rwa [hn, Subgroup.mem_bot] at h2
   set c : X := (⟨b, hb⟩ : X)⁻¹ * ⟨x, hx⟩ with hc
   have hφx : φ ⟨x, hx⟩ = φ c := by

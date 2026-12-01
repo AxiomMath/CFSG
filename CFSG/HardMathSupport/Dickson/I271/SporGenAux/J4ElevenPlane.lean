@@ -40,7 +40,7 @@ theorem plane_centralizer_trivial {G : Type*} [Group G] [Finite G] {Q E : Subgro
   obtain ⟨C, hC⟩ : ∃ C : Subgroup G, C = Q ⊓ Subgroup.centralizer ({x} : Set G) := ⟨_, rfl⟩
   have hmemC : ∀ g, g ∈ C ↔ g ∈ Q ∧ g * x = x * g := by
     intro g
-    rw [hC, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    rw [hC, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hEC : E ≤ C := by
     intro e he
     refine (hmemC e).2 ⟨hEQ he, ?_⟩

@@ -338,7 +338,7 @@ theorem diagSL_mul_xr01 (a b d : K) (h : a * b * d = 1) (c : K) :
   fin_cases i <;> fin_cases j <;>
     simp [diagSL, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_three,
       Matrix.one_apply, Matrix.single_apply]
-  all_goals field_simp
+  field_simp
 
 end Gen
 

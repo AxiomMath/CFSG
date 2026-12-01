@@ -28,12 +28,12 @@ lemma eq_one_of_sq_eq_one_mem_centralizer {H : Subgroup (GLV V)} (hH : IsIrr H �
     apply LinearMap.ext
     intro v
     have hv := congrArg (fun x : GLV V => (x : V →ₗ[ZMod 2] V) v) hc
-    simpa [Module.End.mul_apply, hfdef] using hv
+    simpa [mul_apply_eq_comp, hfdef] using hv
   have hff : f * f = 1 := by
     apply LinearMap.ext
     intro v
     have hv := congrArg (fun x : GLV V => (x : V →ₗ[ZMod 2] V) v) hsq
-    simpa [Module.End.mul_apply, hfdef] using hv
+    simpa [mul_apply_eq_comp, hfdef] using hv
   have h2f : f + f = 0 := by rw [← two_mul, two_eq_zero_module_end, zero_mul]
   let a : endCommutant H := ⟨f - 1, Subalgebra.sub_mem _ hfmem (Subalgebra.one_mem _)⟩
   have ha2 : a * a = 0 := by

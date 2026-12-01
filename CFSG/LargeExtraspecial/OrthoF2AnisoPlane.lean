@@ -193,12 +193,12 @@ private def fixW {H : Subgroup (orthogonalGroup q)}
     intro s t hs ht w hw
     show ((s * t : H) : V ≃ₗ[ZMod 2] V) w = w
     change ((s : V ≃ₗ[ZMod 2] V) * (t : V ≃ₗ[ZMod 2] V)) w = w
-    rw [LinearEquiv.mul_apply, ht w hw, hs w hw]
+    rw [mul_apply_eq_comp, ht w hw, hs w hw]
   inv_mem' := by
     intro s hs w hw
     have hmem : ((s⁻¹ : H) : V ≃ₗ[ZMod 2] V) w ∈ W := hHW (s⁻¹) (H.inv_mem s.2) w hw
     have h2 : (s : V ≃ₗ[ZMod 2] V) (((s⁻¹ : H) : V ≃ₗ[ZMod 2] V) w) = w := by
-      rw [← LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp]
       have h3 : (s : V ≃ₗ[ZMod 2] V) * ((s⁻¹ : H) : V ≃ₗ[ZMod 2] V) = 1 := by
         rw [← Subgroup.coe_mul]
         simp
@@ -308,7 +308,7 @@ private lemma fixW_normal {H : Subgroup (orthogonalGroup q)}
     exact LinearEquiv.apply_symm_apply _ _
   have hcoe : (((h * x * h⁻¹ : H)) : V ≃ₗ[ZMod 2] V) =
       (h : V ≃ₗ[ZMod 2] V) * ((x : H) : V ≃ₗ[ZMod 2] V) * ((h⁻¹ : H) : V ≃ₗ[ZMod 2] V) := rfl
-  rw [hcoe, LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2, h3]
+  rw [hcoe, mul_apply_eq_comp, mul_apply_eq_comp, h2, h3]
 
 private lemma three_mul_card_fixW_dvd {H : Subgroup (orthogonalGroup q)}
     (hW2 : finrank (ZMod 2) W = 2)

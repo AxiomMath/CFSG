@@ -523,7 +523,7 @@ public theorem corollary713_solvable_of_unique_core_involution
     · intro x hxFM
       refine ⟨hxFM.1, ?_⟩
       change x ∈ Subgroup.centralizer ({u} : Set X)
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       let v : X := rightConjugateElem u x
       have hvF : v ∈ F := by
         dsimp [v, rightConjugateElem]

@@ -128,7 +128,7 @@ instance : MulAction Hm TX where
     exact projU_of_inU _ c.2.1)
   mul_smul g h c := Subtype.ext (by
     show projU ((g.1 * h.1) c.1) = projU (g.1 (projU (h.1 c.1)))
-    rw [projU_comp g.2 _ (inr_zero_of_Hm h.2 c), LinearEquiv.mul_apply])
+    rw [projU_comp g.2 _ (inr_zero_of_Hm h.2 c), mul_apply_eq_comp])
 
 theorem TX_smul_val (g : Hm) (c : TX) : (g • c).1 = projU (g.1 c.1) := rfl
 

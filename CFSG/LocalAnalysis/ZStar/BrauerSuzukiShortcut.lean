@@ -55,7 +55,7 @@ private theorem not_isCyclic_sylow_two_of_commutator_eq_top
   have hkerTop : f.ker = ⊤ := by
     apply top_unique
     rw [← hperfect]
-    exact Abelianization.commutator_subset_ker (A := P) f
+    exact Group.Abelianization.commutator_le_ker f
   have hdisjoint : Disjoint (P : Subgroup G) ⊤ := by
     have h := hcomplement.disjoint.symm
     rwa [hkerTop] at h

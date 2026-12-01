@@ -60,7 +60,7 @@ private theorem card_centralizer_a5_three {x : alternatingGroup (Fin 5)} (hx3 : 
       (Finset.univ.filter fun y : alternatingGroup (Fin 5) => y * x = x * y) := by
     apply Finset.filter_congr
     intro y _
-    simp [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [hfilter]
   have h := a5CentCardOdd_three x hx3 hx1
   simpa [a5CentCardOdd] using h
@@ -74,7 +74,7 @@ private theorem card_centralizer_a5_five {x : alternatingGroup (Fin 5)} (hx5 : x
       (Finset.univ.filter fun y : alternatingGroup (Fin 5) => y * x = x * y) := by
     apply Finset.filter_congr
     intro y _
-    simp [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [hfilter]
   have h := a5CentCardOdd_five x hx5 hx1
   simpa [a5CentCardOdd] using h

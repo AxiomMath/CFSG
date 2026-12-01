@@ -47,7 +47,7 @@ theorem IsNaturalSE.eq_alternatingGroup_of_card_eq_five
   have hF : IsHoltFactor M := Or.inr hM
   have hP := hF.isPerfect
   refine le_antisymm (fun m hm => ?_) ?_
-  · exact Abelianization.commutator_subset_ker (sign.comp M.subtype)
+  · exact Group.Abelianization.commutator_le_ker (sign.comp M.subtype)
       (Group.IsPerfect.mem_commutator (g := (⟨m, hm⟩ : M)))
   obtain ⟨n, k, e, hA⟩ := hM.exists_isBenderAction
   have hcard := hA.card_eq

@@ -179,7 +179,7 @@ private theorem q2cO5s_piece_preserved (Δ : TBJOmData Q p A r)
     have hτf : Δ.τ f = w * Δ.τ gcoord * w⁻¹ := by
       rw [hwconj gcoord, hgcoord, q2cO5s_dinv_dinv hjk f]
     have step : (w * Δ.τ gcoord * w⁻¹) (w u) = w u := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp,
         CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' w u, hgfix]
     rw [hτf]
     exact step
@@ -193,7 +193,7 @@ private theorem q2cO5s_piece_preserved (Δ : TBJOmData Q p A r)
       simp [piMul_apply, hgl]
     have h1 : w (Δ.τ f (w⁻¹ u)) = u := by
       calc w (Δ.τ f (w⁻¹ u)) = (w * Δ.τ f * w⁻¹) u := by
-              rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+              rw [mul_apply_eq_comp, mul_apply_eq_comp]
         _ = Δ.τ gcoord u := by rw [hwconj f, ← hgcoord]
         _ = u := hgfix
     exact w.injective (by rw [h1,
@@ -340,7 +340,7 @@ theorem TBJOmData.fixes_outside_rankOnePos (Δ : TBJOmData Q p A r)
   have hxw : x (w⁻¹ u) = w⁻¹ u :=
     Δ.fixes_outside_rankOne h2 hij x hx l hli hlj (w⁻¹ u) hw'u
   have hconj : (MulAut.conj w).toMonoidHom x = w * x * w⁻¹ := MulAut.conj_apply w x
-  rw [hconj, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxw,
+  rw [hconj, mul_apply_eq_comp, mul_apply_eq_comp, hxw,
     CFSG.ClassicalGroups.Orthogonal.LinearEquiv.apply_inv_apply' w u]
 
 end OrthTorus

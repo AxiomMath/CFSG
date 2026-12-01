@@ -19,12 +19,12 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMo
   map_one' := by
     ext v
     change Multiplicative.ofAdd (ρ 1 (Multiplicative.toAdd v)) = v
-    rw [map_one, LinearEquiv.coe_one, id_eq, ofAdd_toAdd]
+    rw [map_one, FunLike.coe_one_eq_id, id_eq, ofAdd_toAdd]
   map_mul' k k' := by
     ext v
     change Multiplicative.ofAdd (ρ (k * k') (Multiplicative.toAdd v)) =
       Multiplicative.ofAdd (ρ k (ρ k' (Multiplicative.toAdd v)))
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem le_finrank_of_primitive_prime {K : Type*} [Group K] [Finite K]
     (ρ : K →* (V ≃ₗ[ZMod 2] V)) (hρ : Function.Injective ρ) {ℓ m : ℕ} (hℓ : ℓ.Prime)

@@ -55,7 +55,7 @@ theorem map_apply_eq_of_normalizes (hQ : Q.polarBilin.Nondegenerate)
     (hy : y ≠ 0) (hxy : Q x = Q y) : Q (g y) = Q (g x) := by
   obtain ⟨ω, hω, rfl⟩ := exists_mem_omegaGroup_apply_eq hQ h5 hx hy hxy
   have h := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hg ω hω).1 (g x)
-  rwa [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.inv_apply_apply'] at h
+  rwa [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.inv_apply_apply'] at h
 
 theorem ncard_singular_nonsingular (hV : finrank (ZMod 2) V = 6)
     (hQ : Q.polarBilin.Nondegenerate) :

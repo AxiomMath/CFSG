@@ -140,11 +140,11 @@ theorem coe_diagSL2 (t : Kˣ) :
 
 theorem upperSL2_add (b c : K) : upperSL2 (b + c) = upperSL2 b * upperSL2 c := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases i <;> fin_cases j <;> simp [add_comm]
 
 theorem lowerSL2_add (b c : K) : lowerSL2 (b + c) = lowerSL2 b * lowerSL2 c := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two, add_comm]
+  fin_cases i <;> fin_cases j <;> simp
 
 @[simp]
 theorem upperSL2_zero : upperSL2 (0 : K) = 1 := by
@@ -159,31 +159,31 @@ theorem lowerSL2_zero : lowerSL2 (0 : K) = 1 := by
 theorem weylSL2_eq (t : Kˣ) :
     weylSL2 t = upperSL2 (t : K) * lowerSL2 (-(t⁻¹ : Kˣ) : K) * upperSL2 (t : K) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem diagSL2_eq (t : Kˣ) : diagSL2 t = weylSL2 t * weylSL2 (-1) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem weylSL2_one_mul_self : weylSL2 (1 : Kˣ) * weylSL2 1 = diagSL2 (-1) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem weylSL2_one_inv : (weylSL2 (1 : Kˣ))⁻¹ = weylSL2 (-1) := by
   rw [inv_eq_iff_mul_eq_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem weylSL2_mul_diagSL2_mul_inv (t : Kˣ) :
     weylSL2 1 * diagSL2 t * (weylSL2 1)⁻¹ = diagSL2 t⁻¹ := by
   rw [weylSL2_one_inv]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem weylSL2_one_mul_inv (l : Kˣ) : weylSL2 1 * (weylSL2 l)⁻¹ = diagSL2 l⁻¹ := by
   rw [mul_inv_eq_iff_eq_mul]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem exists_eq_lowerSL2_mul_upperSL2_mul_lowerSL2_mul_upperSL2
     (M : SpecialLinearGroup (Fin 2) K) :
@@ -202,14 +202,14 @@ theorem exists_eq_lowerSL2_mul_upperSL2_mul_lowerSL2_mul_upperSL2
     refine ⟨1, (M 0 0 - 1) / (-M 0 0), -M 0 0, (M 1 1 - M 0 1 - 1) / (-M 0 0), ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_two, h, h11] <;> field_simp <;> ring
+      simp [h11, h] <;> field_simp <;> ring
   · have h01 : M 0 1 = (M 0 0 * M 1 1 - 1) / M 1 0 := by
       field_simp
       linear_combination -hdet
     refine ⟨0, (M 0 0 - 1) / M 1 0, M 1 0, (M 1 1 - 1) / M 1 0, ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [mul_apply, Fin.sum_univ_two, h01] <;> field_simp <;> ring
+      simp [h01] <;> field_simp <;> ring
 
 theorem mem_closure_upperSL2_lowerSL2 {G : Type*} [Group G]
     (ρ : SpecialLinearGroup (Fin 2) K →* G) (M : SpecialLinearGroup (Fin 2) K) :

@@ -196,7 +196,7 @@ theorem d4TrialityCentRank_holds : D4TrialityCentRank := by
     have h' : (toLinEquiv (Fin 4 ⊕ Fin 4) K x.1.1) ^ 3 = 1 := by
       rw [← map_pow, ← Subgroup.coe_pow, h, OneMemClass.coe_one, map_one]
     have := congrArg (fun g : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K) => g v) h'
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have heven : ∀ x : E, Even (finrank K (LinearMap.ker (ρ x - 1))) := fun x =>
     even_finrank_ker_sub_one h2 h3 (hO x) (hcube x)
   refine false_of_fixDim_two_four h3 finrank_V8 ρ hρinj

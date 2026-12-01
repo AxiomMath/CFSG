@@ -19,19 +19,20 @@ private theorem map_centralizer_singleton_mulEquiv {G G' : Type*} [Group G] [Gro
   ext x
   constructor
   · rintro ⟨z, hz, rfl⟩
-    have hz' : z * y = y * z := by
+    have hz' : Commute z y := by
       simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hz
-    have hgoal : e.toMonoidHom z * e y = e y * e.toMonoidHom z := by
+    have hgoal : Commute (e.toMonoidHom z) (e y) := by
       change e z * e y = e y * e z
-      rw [← map_mul, ← map_mul, hz']
+      rw [← map_mul, ← map_mul, hz'.eq]
     simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hgoal
   · intro hx
-    have hx' : x * e y = e y * x := by
+    have hx' : Commute x (e y) := by
       simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hx
     refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    have hgoal : e.symm x * y = y * e.symm x := by
+    have hgoal : Commute (e.symm x) y := by
+      change e.symm x * y = y * e.symm x
       apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply, hx']
+      rw [map_mul, map_mul, e.apply_symm_apply, hx'.eq]
     simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hgoal
 
 private theorem isComponentOf_map_mulEquiv' {G G' : Type*} [Group G] [Group G']
@@ -46,17 +47,17 @@ private theorem not_solvable_of_open_isQuasisimple {Q : Type*} [Group Q]
   intro hsol
   obtain ⟨hperf, hsimple⟩ := hQ
   obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, derivedSeries Q m = ⊤ := by
+  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
     intro m
     induction m with
     | zero => rfl
     | succ m ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact hperf
   rw [htop] at hn
   have hall : ∀ x : Q, x = 1 := fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)
   have : Subsingleton Q := ⟨fun a b => by rw [hall a, hall b]⟩
-  have : Subsingleton (Q ⧸ Subgroup.center Q) := inferInstance
+  have : Subsingleton (Q ⧸ Subgroup.center Q) := Quotient.instSubsingletonQuotient _
   exact not_subsingleton (Q ⧸ Subgroup.center Q) inferInstance
 
 theorem uni_component_support {p n d : ℕ} {F : Type} [Field F] [Finite F]
@@ -165,6 +166,7 @@ theorem uni_component_support {p n d : ℕ} {F : Type} [Field F] [Finite F]
       have := CFSG.StandardType.TableBUE.blockSU_le_centralizer (S := I) (τ := σ) hconst hσ' hw
       rwa [Subgroup.mem_centralizer_singleton_iff] at this
     rw [← hπa'']
+    change π' w * π' a' = π' a' * π' w
     rw [← map_mul, ← map_mul, hcomm]
   have hKq : CFSG.Assembly.IsQuasisimple
       ↥((CFSG.StandardType.TableBUE.blockSU (K := F) (n := n) I).map π') := by

@@ -161,7 +161,7 @@ theorem mulEquiv_dihedral_of_noncomm {z : D} (hz2 : z * z = 1) (hz1 : z ≠ 1)
     rw [hz] at this; exact this)
   have hcases := kleinSubgroup_cases hc4 hzD₀ hδ hz1 hδ1 (Ne.symm hδz) hzδ1
   have he : d * δ * d⁻¹ = z * δ := by
-    have hmem : d * δ * d⁻¹ ∈ D₀ := Subgroup.Normal.conj_mem inferInstance δ hδ d
+    have hmem : d * δ * d⁻¹ ∈ D₀ := Subgroup.Normal.conj_mem (H := D₀) δ hδ d
     rcases hcases _ hmem with h | h | h | h
     · exact absurd (by simpa using h) hδ1
     · exfalso

@@ -45,7 +45,7 @@ theorem conjTranspose_adjInv_mul (x : GL (Fin m) K) :
   have h1 : (((x⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K).map h.bar).map h.bar =
       ((x⁻¹ : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) := by
     ext i j
-    simp [UnitaryFieldData.bar_bar]
+    exact h.bar_bar _
   rw [h1, ← Units.val_mul, inv_mul_cancel, Units.val_one]
 
 theorem det_adjInv {x : GL (Fin m) K} (hx : (x : Matrix (Fin m) (Fin m) K).det = 1) :

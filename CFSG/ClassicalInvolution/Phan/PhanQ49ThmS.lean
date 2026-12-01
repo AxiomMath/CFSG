@@ -194,7 +194,7 @@ theorem gK_gK_inv (g : spinGroup (quadPlus 4 F)) (v : V8 K) :
     rw [Pi.basisFun_apply, single_eq_extV (F := F) K i]
     simp only [LinearMap.comp_apply, gK_extV, LinearMap.id_apply]
     congr 1
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
   exact LinearMap.congr_fun h v
 

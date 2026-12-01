@@ -52,11 +52,9 @@ theorem perfectResidual_centralizer_of_mulEquiv {X Y : Type} [Group X] [Group Y]
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro hy
-      have := congrArg e hy
-      simpa using this
+      simpa using hy.map e
     · intro hy
-      apply e.injective
-      simpa using hy
+      simpa using hy.map e.symm
   have hR : (inSubgroup perfectResidual (Subgroup.centralizer ({x} : Set X))).map e.toMonoidHom =
       inSubgroup perfectResidual (Subgroup.centralizer ({e x} : Set Y)) := by
     rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _ e.injective, hC]
@@ -96,6 +94,7 @@ variable (h : UnitaryFieldData 2 f K)
 @[expose] def frameMat (v : Fin 4 → Fin 4 → K) : Matrix (Fin 4) (Fin 4) K :=
   Matrix.of fun r i => v i r
 
+omit [Fact (Nat.Prime 2)] in
 theorem gram_frameMat (v : Fin 4 → Fin 4 → K) :
     ((frameMat v).map h.bar)ᵀ * frameMat v = Matrix.of fun i j => (uF h 4).β (v i) (v j) := by
   ext i j
@@ -103,6 +102,7 @@ theorem gram_frameMat (v : Fin 4 → Fin 4 → K) :
   simp only [frameMat, Matrix.transpose_apply, Matrix.map_apply, Matrix.of_apply,
     UnitaryFieldData.bar_apply]
 
+omit [Fact (Nat.Prime 2)] in
 theorem gram_frameMat_eq_one {v : Fin 4 → Fin 4 → K}
     (hv : ∀ i j, (uF h 4).β (v i) (v j) = if i = j then 1 else 0) :
     ((frameMat v).map h.bar)ᵀ * frameMat v = 1 := by
@@ -110,6 +110,7 @@ theorem gram_frameMat_eq_one {v : Fin 4 → Fin 4 → K}
   ext i j
   rw [Matrix.of_apply, hv, Matrix.one_apply]
 
+omit [Fact (Nat.Prime 2)] in
 @[expose] noncomputable def frameGL {v : Fin 4 → Fin 4 → K}
     (hv : ∀ i j, (uF h 4).β (v i) (v j) = if i = j then 1 else 0) : GL (Fin 4) K where
   val := frameMat v
@@ -117,6 +118,7 @@ theorem gram_frameMat_eq_one {v : Fin 4 → Fin 4 → K}
   val_inv := mul_eq_one_comm.mp (gram_frameMat_eq_one h hv)
   inv_val := gram_frameMat_eq_one h hv
 
+omit [Fact (Nat.Prime 2)] in
 theorem frameGL_mem_uU {v : Fin 4 → Fin 4 → K}
     (hv : ∀ i j, (uF h 4).β (v i) (v j) = if i = j then 1 else 0) : frameGL h hv ∈ uU h 4 := by
   rw [UnitaryHigher.mem_primeFormUnitary, Units.val_one, Matrix.mul_one]

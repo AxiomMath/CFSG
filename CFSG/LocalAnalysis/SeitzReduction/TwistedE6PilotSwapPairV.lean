@@ -87,6 +87,8 @@ theorem rootSubgroup_le_centralizer_pinnedX_classV {α γ : Fin TwistTag.E6.tag.
   by_cases hαγ : α = γ
   · subst hαγ
     obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
+    show pinnedX TwistTag.E6.tag K α c * pinnedX TwistTag.E6.tag K α 1 =
+      pinnedX TwistTag.E6.tag K α 1 * pinnedX TwistTag.E6.tag K α c
     rw [← pinnedX_add, ← pinnedX_add, add_comm]
   · exact ((CFSG.LieType.Chevalley.simply_laced_root_commutator_unit TwistTag.E6.tag
       (Or.inr (Or.inl rfl)) hαr hγr hαγ hneg).2 (fun h => hnr (mem_rootFinset.2 h)) K x hx

@@ -105,7 +105,7 @@ theorem l46e_aut_eq_one_of_perfect {G : Type*} [Group G] [Group.IsPerfect G] (θ
           _ = ((θ a)⁻¹ * a) * ((θ b)⁻¹ * b) := by group }
   have hker : f.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := G)]
-    exact Abelianization.commutator_subset_ker f
+    exact Group.Abelianization.commutator_le_ker f
   ext k
   have hk : f k = 1 := MonoidHom.mem_ker.1 (hker ▸ Subgroup.mem_top k)
   have hk' : (θ k)⁻¹ * k = 1 := congrArg Subtype.val hk

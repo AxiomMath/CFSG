@@ -123,6 +123,6 @@ theorem le_mParam_of_heisCfg_out2 (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (M
       have h2 := two_pow_le_of_pow_le ⟨m, hm⟩ h hρ
       rw [hm] at h2
       have hρm : ρ ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).1 h2
-      rwa [rkIdx, hm, padicValNat.prime_pow]
+      rwa [rkIdx, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row

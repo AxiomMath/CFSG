@@ -88,14 +88,17 @@ private theorem dsa2_le_centMod {G : Type} [Group G] {P L Q Φ : Subgroup G}
   rw [e]
   exact Φ.mul_mem ht ((Subgroup.mem_normalizer_iff.mp (hPΦ (hLP hl)) t⁻¹).mp (Φ.inv_mem ht))
 
-theorem leafDSACaseIIOmega [DSLeaf LeafDSANoField] [DSLeaf LeafZiStructure] [DSLeaf LeafZiChief] [DSLeaf LeafFrattiniChief] [DSLeaf LeafFaithfulA5] [DSLeaf LeafSylowS] : LeafDSACaseIIOmega := by
+theorem leafDSACaseIIOmega (hDSANoField : DSLeaf LeafDSANoField)
+    (hZiStructure : DSLeaf LeafZiStructure) (_hZiChief : DSLeaf LeafZiChief)
+    (hFrattiniChief : DSLeaf LeafFrattiniChief) (hFaithfulA5 : DSLeaf LeafFaithfulA5)
+    (_hSylowS : DSLeaf LeafSylowS) : LeafDSACaseIIOmega := by
   intro G _ _ L1 L2 S h c2 _c1
-  obtain ⟨-, hS2, hB⟩ := dsa_no_field h
+  obtain ⟨-, hS2, hB⟩ := dsa_no_field hDSANoField h
   obtain ⟨hZne, hZZi, hZiY, hYab, hYcard, -, hPY⟩ :=
-    zi_structure (⟨h.hyp, hB⟩ : ZSetting L1 L2 S).symm
+    zi_structure hZiStructure (⟨h.hyp, hB⟩ : ZSetting L1 L2 S).symm
   have hA5 : A5Par L2 (L2 ⊔ bigB L2 L1 S) := A5Par.of_hyp111R Finite4.gen4 h.hyp.symm h.ns2
   have hFC : A5Chief (L2 ⊔ bigB L2 L1 S) L2 (dsQ L2 L1 S) (dsFrattini (dsQ L2 L1 S)) :=
-    frattini_chief hA5
+    frattini_chief hFrattiniChief hA5
   have hQP : dsQ L2 L1 S ≤ L2 ⊔ bigB L2 L1 S := Subgroup.map_subtype_le _
   have hΦQ : dsFrattini (dsQ L2 L1 S) ≤ dsQ L2 L1 S := Subgroup.map_subtype_le _
   have hQS : dsQ L2 L1 S ≤ S := by
@@ -137,7 +140,7 @@ theorem leafDSACaseIIOmega [DSLeaf LeafDSANoField] [DSLeaf LeafZiStructure] [DSL
       refine Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr ?_)
       exact (dsa2_mem_centerOf.mp (dsa2_dsOmega1_le (centerOf (dsQ L2 L1 S)) he)).2 q hq
     have hA : A5Chief (L2 ⊔ bigB L2 L1 S) L2 (dsOmega1 (centerOf (dsQ L2 L1 S))) ⊥ :=
-      faithful_a5 hA5.le hA5.norm (hYQ.trans hQP) hPY hPK hsecY hcardY hA5.quot hcoreY hnt
+      faithful_a5 hFaithfulA5 hA5.le hA5.norm (hYQ.trans hQP) hPY hPK hsecY hcardY hA5.quot hcoreY hnt
     have hX := hA.irred (dsOmega1 (centerOf (dsQ L2 L1 S)) ⊓ Subgroup.centralizer (L2 : Set G))
       bot_le inf_le_left (dsa2_le_normalizer_centralizer hA5.norm hPY)
     rcases hX with hX | hX

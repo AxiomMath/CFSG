@@ -284,14 +284,14 @@ theorem exists_heis_omega_of (hQ : (polarBilin Q).Nondegenerate)
       have hX1 : omegaLin (X x.a) u₁ = u₁ := by
         have h1 : omegaLin (X x.a) = eichler Q u₁ (x.a • z₁) * eichler Q u₂ (x.a • z₂) := by
           rw [hX, map_mul, omegaLin_eMat, omegaLin_eMat]
-        rw [h1, LinearEquiv.mul_apply, eichler_apply_of_polar_eq_zero h12 (hp₂ x.a),
+        rw [h1, mul_apply_eq_comp, eichler_apply_of_polar_eq_zero h12 (hp₂ x.a),
           eichler_apply_self]
       have hZ1 : omegaLin (Z x.c) u₁ = u₁ := by
         rw [hZ, omegaLin_eMat, eichler_apply_self]
       have h1 : omegaLin (ι₁ x) = omegaLin (Y x.b) * omegaLin (X x.a) * omegaLin (Z x.c) := by
         rw [hι₁, map_mul, map_mul]
       change omegaLin (ι₁ x) u₁ = u₁
-      rw [h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hZ1, hX1, hY1]
+      rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hZ1, hX1, hY1]
     have hcU : (c : K) • u₁ = u₁ := by
       have h1 : matrixLinearEquiv (Matrix.GeneralLinearGroup.scalar (Fin d) c) u₁ = u₁ := by
         rw [hc]

@@ -135,7 +135,8 @@ theorem exists_le_mQuot_eq_three (hV2 : IsPGroup 2 V) (h6 : 6 ≤ E3.mQuot V ⊥
     exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h3.symm)
   unfold E3.mQuot
   rw [h2]
-  exact padicValNat.prime_pow 3
+  rw [Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow (p := 2) 3
 
 end Tools
 

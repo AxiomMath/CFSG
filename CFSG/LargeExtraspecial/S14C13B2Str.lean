@@ -72,37 +72,37 @@ theorem cLin_mul {x y : S.O} (hx : x ∈ Ct S t) (hy : y ∈ Ct S t) :
     cLin (g := g) (mul_mem hx hy) = cLin (g := g) hx * cLin (g := g) hy := by
   refine LinearMap.ext fun m => ?_
   obtain ⟨n, rfl⟩ := nqMk_surjective (S := S) (g := g) (t := t) m
-  rw [Module.End.mul_apply, cLin_mk, cLin_mk, cLin_mk]
+  rw [mul_apply_eq_comp, cLin_mk, cLin_mk, cLin_mk]
   exact congrArg nqMk (Subtype.ext (by simp [coe_cConj, mul_assoc]))
 
 theorem cLin_one : cLin (g := g) (one_mem (Ct S t)) = 1 := by
   refine LinearMap.ext fun m => ?_
   obtain ⟨n, rfl⟩ := nqMk_surjective (S := S) (g := g) (t := t) m
-  rw [cLin_mk, Module.End.one_apply]
+  rw [cLin_mk, one_apply_eq_self]
   exact congrArg nqMk (Subtype.ext (by simp [coe_cConj]))
 
 theorem cLin_pow_apply {x : S.O} (hx : x ∈ Ct S t) (k : ℕ) (n : Nbar S g t) :
     (cLin (g := g) hx ^ k) (nqMk n) = nqMk (cConj (pow_mem hx k) n) := by
   induction k with
   | zero =>
-    rw [pow_zero, Module.End.one_apply]
+    rw [pow_zero, one_apply_eq_self]
     exact congrArg nqMk (Subtype.ext (by simp [coe_cConj]))
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, cLin_mk]
+    rw [pow_succ', mul_apply_eq_comp, ih, cLin_mk]
     exact congrArg nqMk (Subtype.ext (by rw [coe_cConj, coe_cConj, coe_cConj]; group))
 
 theorem cLin_pow_eq_one {x : S.O} (hx : x ∈ Ct S t) {k : ℕ} (hk : x ^ k = 1) :
     cLin (g := g) hx ^ k = 1 := by
   refine LinearMap.ext fun m => ?_
   obtain ⟨n, rfl⟩ := nqMk_surjective (S := S) (g := g) (t := t) m
-  rw [cLin_pow_apply, Module.End.one_apply]
+  rw [cLin_pow_apply, one_apply_eq_self]
   exact congrArg nqMk (Subtype.ext (by rw [coe_cConj, hk]; group))
 
 theorem cLin_eq_one_of_mem_Nbar {z : S.O} (hz : z ∈ Ct S t) (hzN : z ∈ Nbar S g t) :
     cLin (g := g) hz = 1 := by
   refine LinearMap.ext fun m => ?_
   obtain ⟨n, rfl⟩ := nqMk_surjective (S := S) (g := g) (t := t) m
-  rw [cLin_mk, Module.End.one_apply, nqMk_eq_iff]
+  rw [cLin_mk, one_apply_eq_self, nqMk_eq_iff]
   have hc := (inferInstance : NQHyp S g t).comm _ hzN _ (inv_mem n.2)
   convert hc using 1
   rw [coe_cConj]

@@ -220,7 +220,7 @@ theorem ext_Φ {g g' : V ≃ₗ[K] V} (h : ∀ d x, g (C.Φ (d, x)) = g' (C.Φ (
 
 theorem lift_mul (m m' : (Fin C.s → K × K) ≃ₗ[K] (Fin C.s → K × K)) :
     C.lift (m * m') = C.lift m * C.lift m' :=
-  C.ext_Φ fun d x => by rw [LinearEquiv.mul_apply, lift_apply, lift_apply, lift_apply]; rfl
+  C.ext_Φ fun d x => by rw [mul_apply_eq_comp, lift_apply, lift_apply, lift_apply]; rfl
 
 theorem lift_one : C.lift 1 = 1 := C.ext_Φ fun d x => by rw [lift_apply]; rfl
 
@@ -247,12 +247,12 @@ theorem finrank_commSpace_lift [FiniteDimensional K V]
       refine ⟨m d - d, ⟨d, rfl⟩, ?_⟩
       simp only [hι₁, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
         LinearMap.inl_apply, LinearMap.sub_apply]
-      rw [lift_apply, Module.End.one_apply, ← map_sub, Prod.mk_sub_mk, sub_self]
+      rw [lift_apply, one_apply_eq_self, ← map_sub, Prod.mk_sub_mk, sub_self]
     · rintro _ ⟨_, ⟨d, rfl⟩, rfl⟩
       refine ⟨C.Φ (d, 0), ?_⟩
       simp only [hι₁, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
         LinearMap.inl_apply, LinearMap.sub_apply]
-      rw [lift_apply, Module.End.one_apply, ← map_sub, Prod.mk_sub_mk, sub_self]
+      rw [lift_apply, one_apply_eq_self, ← map_sub, Prod.mk_sub_mk, sub_self]
       rfl
   rw [heq]
   exact (Submodule.equivMapOfInjective ι₁ hinj _).finrank_eq.symm
@@ -270,10 +270,10 @@ theorem move_mem_O (π : Equiv.Perm (Fin C.s)) (η : Fin C.s → Bool) :
 theorem move_conj (π : Equiv.Perm (Fin C.s)) (η : Fin C.s → Bool) (f : Fin C.s → ZMod 3) :
     C.move π η * C.tor f = C.tor (moveExp π η f) * C.move π η :=
   C.ext_Φ fun d x => by
-    simp only [LinearEquiv.mul_apply, move_apply, C.tor_acts, monoC_torC]
+    simp only [mul_apply_eq_comp, move_apply, C.tor_acts, monoC_torC]
 
 theorem tor_add (f f' : Fin C.s → ZMod 3) : C.tor (f + f') = C.tor f * C.tor f' :=
-  C.ext_Φ fun d x => by simp only [LinearEquiv.mul_apply, C.tor_acts, torC_add]
+  C.ext_Φ fun d x => by simp only [mul_apply_eq_comp, C.tor_acts, torC_add]
 
 theorem tor_zero : C.tor 0 = 1 :=
   C.ext_Φ fun d x => by rw [C.tor_acts, torC_zero]; rfl
@@ -314,7 +314,7 @@ theorem swap_mul_self {i j : Fin C.s} (hij : i ≠ j) (b : Bool) :
         simp [swapSgn, sgnC_sgnC]
       · simp [swapSgn, hli, hlj, Equiv.swap_apply_of_ne_of_ne hli hlj, sgnC_false]
   exact C.ext_Φ fun d x => by
-    rw [LinearEquiv.mul_apply, move_apply, move_apply, hd]
+    rw [mul_apply_eq_comp, move_apply, move_apply, hd]
     rfl
 
 theorem swap_commute_tor {i j : Fin C.s} (b : Bool) {f : Fin C.s → ZMod 3}
@@ -330,7 +330,7 @@ theorem swap_not_commute {i₁ i₂ i₃ : Fin C.s} (h12 : i₁ ≠ i₂) (h13 :
         C.move (Equiv.swap i₁ i₂) (swapSgn i₁ i₂ b) := by
   intro h
   have h1 := congrArg (fun g : V ≃ₗ[K] V => g (C.Φ (Pi.single i₃ ((1 : K), (0 : K)), 0))) h
-  simp only [LinearEquiv.mul_apply, move_apply] at h1
+  simp only [mul_apply_eq_comp, move_apply] at h1
   have h2 := congrFun (congrArg Prod.fst (C.Φ.injective h1)) i₂
   have e1 : swapSgn i₁ i₂ b i₂ = b := by simp [swapSgn]
   have e2 : swapSgn i₁ i₃ b' i₁ = b' := by simp [swapSgn]

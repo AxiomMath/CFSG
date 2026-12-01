@@ -39,7 +39,7 @@ private theorem mem_sylow_centralizer {t : G}
     (T : Sylow 2 (Subgroup.centralizer ({t} : Set G))) (ht : orderOf t = 2) :
     (⟨t, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
       Subgroup.centralizer ({t} : Set G)) ∈ T :=
-  mem_sylow_of_commute (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2))
+  mem_sylow_of_commute (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp g.2).eq)
     ((Subgroup.orderOf_coe _).symm.trans ht) T
 
 private theorem pullback_facts {C X : Type*} [Group C] [Group X] (π : C →* X)

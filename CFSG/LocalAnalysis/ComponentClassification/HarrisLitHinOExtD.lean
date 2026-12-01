@@ -236,7 +236,7 @@ theorem conjugationHom_not_mem_range {Q : QuadraticForm K (Fin d → K)}
   have h4 : coordinateSemilinearMap g.val v = matrixLinearEquiv x.val ((a : K) • v) := by
     rw [coordinateSemilinearMap_apply, hright]
     change matrixLinearEquiv g.val.left v = _
-    rw [hleft, matrixLinearEquiv_mul, LinearEquiv.mul_apply,
+    rw [hleft, matrixLinearEquiv_mul, mul_apply_eq_comp,
       LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
   rw [h4, hxO, QuadraticMap.map_smul, smul_eq_mul] at h3
   have h5 : ((a : K) * a - c) * Q v = 0 := by linear_combination h3

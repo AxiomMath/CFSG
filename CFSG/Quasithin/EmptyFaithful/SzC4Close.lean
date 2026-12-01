@@ -250,7 +250,7 @@ theorem l3ClosingQ_holds_site (hMS : L3ClosingC134) (hN : L3YCCommNotCentral)
     intro h
     simp [Subgroup.mem_bot]
   have hy3 : ∃ y₃ ∈ YL153 Yp L, orderOf y₃ = 3 := by
-    have h3 : 3 ∣ Nat.card ↥(YL153 Yp L) := dvd_of_one_le_padicValNat (by rw [c12.2.1])
+    have h3 : 3 ∣ Nat.card ↥(YL153 Yp L) := dvd_of_one_le_multiplicity (by rw [← Nat.padicValNat_def, c12.2.1])
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
     exact ⟨x, x.2, by rw [← Subgroup.orderOf_coe] at hx; exact hx⟩

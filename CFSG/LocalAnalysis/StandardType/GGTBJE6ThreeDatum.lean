@@ -38,7 +38,7 @@ theorem e6Three_datum_of_coords {G : Type} [Group G] {Bs : Subgroup G} (hBs : Is
   let : Module (ZMod 3) V := hVmod
   let a : Fin Tag.E6.rank → (V →+ ZMod 3) := fun j =>
     AddMonoidHom.mk' (fun v => (Multiplicative.toAdd (cd (Additive.toMul (ι.symm v)))) j)
-      (fun u w => by simp only [map_add, toMul_add, map_mul, toAdd_mul]; try rfl)
+      (fun u w => by simp only [map_add, toMul_add, map_mul, toAdd_mul]; rfl)
   let α : Fin Tag.E6.rank → Module.Dual (ZMod 3) V := fun j => (a j).toZModLinearMap 3
   have hα : ∀ (b : ↥Bs) (j : Fin Tag.E6.rank),
       α j (ι (Additive.ofMul b)) = Multiplicative.toAdd (cd b) j := by

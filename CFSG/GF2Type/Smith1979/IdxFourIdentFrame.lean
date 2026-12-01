@@ -103,13 +103,13 @@ theorem apply_mem_weightSpace (hA3 : ∀ a : A, a ^ 3 = 1) {V : Type*} [AddCommG
   obtain ⟨hfix, h0⟩ := (LemmaW.mem_weightSpace_iff σ hA3 H w).mp hw
   refine (LemmaW.mem_weightSpace_iff σ hA3 H _).mpr
     ⟨(LemmaW.mem_fixedSpace σ).mpr fun h hh => ?_, ?_⟩
-  · rw [← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply,
+  · rw [← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp,
       (LemmaW.mem_fixedSpace σ).mp hfix h hh]
   · have := congrArg (fun x => σ.asAlgebraHom x w)
       (show LemmaW.eSub (⊤ : Subgroup A) * MonoidAlgebra.of (ZMod 2) A a = LemmaW.eSub ⊤ by
         rw [mul_comm]
         exact LemmaW.of_mul_eSub (Subgroup.mem_top a))
-    simpa [map_mul, Representation.asAlgebraHom_of, Module.End.mul_apply, h0] using this
+    simpa [map_mul, Representation.asAlgebraHom_of, mul_apply_eq_comp, h0] using this
 
 theorem exists_iterate_of_weightSpace (hA3 : ∀ a : A, a ^ 3 = 1) {ρ : A →* G12} {θ : A}
     (hθ : ρ θ = theta0e) {H : Subgroup A} (hH : H.index = 3) (hθH : θ ∉ H) (a : A) :
@@ -119,7 +119,7 @@ theorem exists_iterate_of_weightSpace (hA3 : ∀ a : A, a ^ 3 = 1) {ρ : A →* 
   refine ⟨n, (Subgroup.mul_mem_cancel_right H hh).trans (pow_mem_iff hA3 hθH n), fun w hw => ?_⟩
   have hfix : ρ h w = w := (LemmaW.mem_fixedSpace (rep ρ)).mp
     ((LemmaW.mem_weightSpace_iff (rep ρ) hA3 H w).mp hw).1 h hh
-  rw [map_mul, LinearEquiv.mul_apply, hfix, map_pow, hθ, LinearEquiv.pow_apply]
+  rw [map_mul, mul_apply_eq_comp, hfix, map_pow, hθ, pow_apply_eq_iterate]
   rfl
 
 end Group

@@ -10,7 +10,7 @@ public import TauCeti.Algebra.Coalgebra.Subcomodule.PointSeparation
 public import TauCeti.Algebra.Coalgebra.Subcomodule.Finite
 public import TauCeti.Algebra.Bialgebra.GroupLike.Evaluation
 public import TauCeti.Algebra.AlgebraicGroup.Reductive.Basic
-public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Central
+public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Central.Basic
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Basic
 public import TauCeti.Algebra.HopfAlgebra.HopfIdeal.Map
 public import TauCeti.Algebra.HopfAlgebra.HopfIdeal.Comap
@@ -223,7 +223,7 @@ private theorem coe_pow_apply {N : Subcomodule K B V} (φ : Module.End K N)
     (((φ ^ n) x : N) : V) = (ψ ^ n) x := by
   induction n generalizing x with
   | zero => simp
-  | succ n ih => rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, h, ih]
+  | succ n ih => rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, h, ih]
 
 theorem exists_groupLike_genWeightSpace (χ : WithConv (B →ₐ[K] K) → K) :
     ∃ c : B, IsGroupLikeElem K c ∧ ∀ (g : WithConv (B →ₐ[K] K)) (v : V),
@@ -278,7 +278,7 @@ theorem exists_groupLike_genWeightSpace (χ : WithConv (B →ₐ[K] K) → K) :
         algebraMap K (Module.End K W) (χ g))
       (basePointsRepresentation (R := K) (H := B) V g - χ g • 1) (fun y => by
         rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.algebraMap_end_apply,
-          LinearMap.smul_apply, Module.End.one_apply, ← coe_basePointsRepresentation_subcomodule]
+          LinearMap.smul_apply, one_apply_eq_self, ← coe_basePointsRepresentation_subcomodule]
         refine eq_sub_of_add_eq ?_
         rw [← SetLike.val_smul, ← AddMemClass.coe_add, sub_add_cancel])
       (Module.finrank K V) x
@@ -441,7 +441,7 @@ theorem unipotentPart_eq_one [ConnectedSpace (PrimeSpectrum B)]
     calc e * e = e * (a + e) - e * a := by ring
       _ = e := by rw [hae, mul_one, hea, sub_zero]
   have he1 : e = 1 := by
-    rcases eq_zero_or_eq_one_of_isIdempotentElem hidem with h0 | h1
+    rcases hidem.eq_zero_or_eq_one_of_preconnectedSpace with h0 | h1
     · exfalso
       have hεa : (1 : WithConv (B →ₐ[K] K)).ofConv a = 0 :=
         RingHom.mem_ker.mp ((jordanFiberIdeal_le_ker_iff hN 1 1).mpr
@@ -579,7 +579,7 @@ theorem finite_setOf_forall_groupLike_eq_one (B : FiniteTypeCommHopfAlgCat.{u, u
     change (CommHopfAlgCat.mkQuotient Q.obj Rd).hom ((CommHopfAlgCat.mkQuotient B.obj J).hom a) ∈ I0
     rw [h0, map_zero]
     exact I0.toIdeal.zero_mem
-  let eK := CommHopfAlgCat.quotientIsoOfSurjective π hπ I0
+  let eK := CommHopfAlgCat.Hom.quotientIsoOfSurjective π hπ I0
   have hcent : (⊥ : HopfIdeal K B).IsCentral :=
     HopfIdeal.isCentral_bot_iff_isCocomm.mpr inferInstance
   have hIcN : Ic.IsNormal := HopfIdeal.IsCentral.isNormal (H := B.obj) (hcent.mono bot_le)

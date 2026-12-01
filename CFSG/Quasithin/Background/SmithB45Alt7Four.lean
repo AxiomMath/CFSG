@@ -54,7 +54,7 @@ theorem rho7_eval7 : ∀ (w : List Bool) (x : Additive V),
       Additive V →ₗ[ZMod 2] Additive V)) w) x
   | [], x => by simp [eval7, wmap]
   | b :: w, x => by
-    rw [eval7, map_mul, LinearEquiv.mul_apply, rho7_eval7 w x, wmap_cons]
+    rw [eval7, map_mul, mul_apply_eq_comp, rho7_eval7 w x, wmap_cons]
     rfl
 
 theorem exists_four_offender {i : ℕ} (hi : i < 2) (Ψ : Vec 4 ≃ₗ[ZMod 2] Additive V)

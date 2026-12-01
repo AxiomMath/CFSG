@@ -267,7 +267,8 @@ theorem index_centralizer_normX (D : LyData G t ρ) (hx3 : x ^ 3 = 1) (hx : ρ x
         _ = (b : G) * (x : G)⁻¹ * (b : G)⁻¹ := by rw [hhG]
         _ = ((b : G) * (x : G) * (b : G)⁻¹)⁻¹ := by group
     rw [← mul_inv_eq_iff_eq_mul, e1, inv_eq_iff_eq_inv, eq_comm]
-  simp only [Subgroup.mem_subgroupOf, mem_centralizer_singleton_iff, Subgroup.coe_mul]
+  simp only [Subgroup.mem_subgroupOf, mem_centralizer_singleton_iff, Subgroup.coe_mul,
+    commute_iff_eq]
   rw [hiff1, hiff2]
   rcases hb with h1 | h1
   · right

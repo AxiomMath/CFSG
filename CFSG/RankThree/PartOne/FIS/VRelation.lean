@@ -41,7 +41,7 @@ theorem noncomm_imp_mem [Finite G] (hD : IsThreeTranspositions D) (N : Subgroup 
       rw [ha_def, tt_inv_eq hD hd]
       simp only [mul_assoc]
     rw [h1]
-    exact mul_mem (Subgroup.Normal.conj_mem inferInstance m hm d) (inv_mem hm)
+    exact mul_mem (Subgroup.Normal.conj_mem m hm d) (inv_mem hm)
   have ht : y * a = (y * d) * (d * a) := by
     rw [show (y * d) * (d * a) = y * (d * d) * a by simp only [mul_assoc], hdd, mul_one]
   have ht2 : (y * a) ^ 2 ∈ N := by
@@ -51,7 +51,7 @@ theorem noncomm_imp_mem [Finite G] (hD : IsThreeTranspositions D) (N : Subgroup 
       rw [hui]
       simp only [mul_assoc]
     rw [this]
-    exact mul_mem (Subgroup.Normal.conj_mem inferInstance _ hw (y * d)) hw
+    exact mul_mem (Subgroup.Normal.conj_mem _ hw (y * d)) hw
   have htN : y * a ∈ N := by
     have : y * a = ((y * a) ^ 2)⁻¹ := by
       refine eq_inv_of_mul_eq_one_left ?_
@@ -185,7 +185,7 @@ theorem vSet_subset_conjOrbit [Finite G] (hD : IsThreeTranspositions D)
     rw [hdv]
     exact vSet_mul_mem_pCore hD hd hv
   have hmem : a * d * v * a ∈ CFSG.pCore 2 G := by
-    have := Subgroup.Normal.conj_mem inferInstance _ hdvN a
+    have := Subgroup.Normal.conj_mem _ hdvN a
     rw [tt_inv_eq hD haD] at this
     simpa only [mul_assoc] using this
   exact ⟨a * d * v * a, hmem, hs.symm⟩

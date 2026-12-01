@@ -276,14 +276,10 @@ theorem WongHyp.not_isConj_x_of_outer_one [Finite G] (h : WongHyp t i₁.range i
       _ = i₁ hM⁻¹ := by rw [prodHom_apply, map_one, mul_one]
   have hc_inv_y : c⁻¹ * y⁻¹ * c ∈ centralizer ({t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff, ← hcx]
-    rw [show (c⁻¹ * y⁻¹ * c) * (c⁻¹ * x * c) = c⁻¹ * (y⁻¹ * x) * c by group,
-        show (c⁻¹ * x * c) * (c⁻¹ * y⁻¹ * c) = c⁻¹ * (x * y⁻¹) * c by group,
-        (hxy.inv_left).eq]
+    simpa only [inv_inv] using (Commute.conj_iff (h := c⁻¹)).mpr hxy.inv_left
   have hc_inv_m : c⁻¹ * m⁻¹ * c ∈ centralizer ({t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff, ← hcx]
-    rw [show (c⁻¹ * m⁻¹ * c) * (c⁻¹ * x * c) = c⁻¹ * (m⁻¹ * x) * c by group,
-        show (c⁻¹ * x * c) * (c⁻¹ * m⁻¹ * c) = c⁻¹ * (x * m⁻¹) * c by group,
-        (hmx.inv_left).eq]
+    simpa only [inv_inv] using (Commute.conj_iff (h := c⁻¹)).mpr hmx.inv_left
   have heK : c⁻¹ * e * c ∈ i₁.range ⊔ i₂.range := by
     have hconj : c⁻¹ * e * c = ⁅c⁻¹ * y⁻¹ * c, c⁻¹ * m⁻¹ * c⁆ := by
       show c⁻¹ * ⁅y⁻¹, m⁻¹⁆ * c = _

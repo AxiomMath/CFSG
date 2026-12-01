@@ -289,12 +289,11 @@ theorem matOf_shear (e : W ≃ₗ[ZMod 2] (Fin 16 → ZMod 2)) (X : Mat8) (f : W
 
 theorem urBlock_one : urBlock 1 = 0 := by
   ext i j
-  simp only [urBlock, Matrix.of_apply, one_apply, Matrix.zero_apply]
-  rw [ite_eq_right]
-  intro h
-  have := congrArg Fin.val h
-  simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-  omega
+  rw [urBlock, Matrix.of_apply, Matrix.zero_apply]
+  exact Matrix.one_apply_ne fun h => by
+    have := congrArg Fin.val h
+    simp only [Fin.val_castAdd, Fin.val_natAdd] at this
+    omega
 
 theorem list_prod_blk16 (C : Fin 3 → Mat8) (w : List (Fin 3)) :
     (w.map fun s => blk16 (genMat s) (C s)).prod = blk16 (urMat C w).1 (urMat C w).2 := by

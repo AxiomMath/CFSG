@@ -58,7 +58,7 @@ omit [Finite K] [CharP K 2] hadd hsmul haniso in
 theorem exists_addEquiv_of_finrank_eq_one (h1 : finrank K X = 1) {x₀ : X} (hx₀ : x₀ ≠ 0) :
     ∃ ι : K ≃+ X, ι 1 = x₀ ∧ (∀ k z : K, ι (k * z) = k • ι z) ∧
       ∀ z, N (ι z) = N x₀ * (z * z) := by
-  have hspan := (finrank_eq_one_iff_of_nonzero' x₀ hx₀).1 h1
+  have hspan := (finrank_eq_one_iff_of_ne_zero' x₀ hx₀).1 h1
   let ψ : K →+ X := AddMonoidHom.mk' (fun z => z • x₀) fun a b => add_smul a b x₀
   have hψ : ∀ z, ψ z = z • x₀ := fun _ => rfl
   have hinj : Function.Injective ψ := by

@@ -95,7 +95,7 @@ theorem orderOf_conj_mul_mul_and_pow_eq {x w y k : G} {n : ℕ}
 theorem pow_notMem_of_isTriangle (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : HypothesisC D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hO4 : ¬ O4PairData G D)
     (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) : (x * y * w) ^ n ∉ D := by
   intro hz
@@ -107,7 +107,7 @@ theorem pow_notMem_of_isTriangle (h86 : Lemma8_6) (h87 : Theorem8_7) (hC : Hypot
 theorem exists_setOf_commute_mem_conjOrbit_eq (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x) :
@@ -144,7 +144,7 @@ theorem exists_setOf_commute_mem_conjOrbit_eq (h86 : Lemma8_6) (h87 : Theorem8_7
 theorem mul_mul_pow_ne_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a a' : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x)
@@ -198,7 +198,7 @@ theorem mul_mul_pow_ne_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem ncard_setOf_commute_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x) :
@@ -227,7 +227,7 @@ theorem ncard_setOf_commute_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
 theorem commute_iff_of_commute_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a b : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x)
@@ -266,7 +266,7 @@ theorem commute_iff_of_commute_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8
 theorem mul_mul_pow_mem_conjOrbit_and_commute (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a a' : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x)
@@ -313,7 +313,7 @@ theorem mul_mul_pow_mem_conjOrbit_and_commute (h86 : Lemma8_6) (h87 : Theorem8_7
 theorem isTriangle_of_mem_conjOrbit_of_not_commute (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a a' c : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x)
@@ -373,7 +373,7 @@ theorem exists_orderOf_and_pow_eq_of_mul_eq (hD : IsOddTransp D) {z e c a a' : G
 theorem isTriangle_and_pow_eq_of_mem_conjOrbit (h86 : Lemma8_6) (h87 : Theorem8_7)
     (hC : HypothesisC D) (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥)
     (hO4 : ¬ O4PairData G D) (hF : FaithfulOnBlocks hC.alpha)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (ht : IsTriangle D x w y) {n : ℕ} (hn : Odd n)
     (hord : orderOf (x * y * w) = 2 * n) {a a' c : G}
     (ha : a ∈ conjOrbit (localGroup D ((x * y * w) ^ n)) x)

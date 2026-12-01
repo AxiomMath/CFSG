@@ -53,7 +53,8 @@ theorem normalSimpleShape_of_nonsquare (hK : ringChar K ≠ 2) {g : SL(4, K)} {c
   refine ⟨φ.range, ?_, ?_, isSimpleGroup_range_of_ker_eq_center h4 φ hker,
     isPerfect_range_of_ker_eq_center h4 φ hker, ?_⟩
   · rintro _ ⟨x, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hφ, MonoidHom.comp_apply, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hφ, MonoidHom.comp_apply,
+      ← map_mul, ← map_mul]
     congr 1
     apply Matrix.SpecialLinearGroup.toGL_injective
     rw [map_mul, map_mul, toGL_rowSPiSL, ← hU]

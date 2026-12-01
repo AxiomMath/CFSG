@@ -41,7 +41,7 @@ theorem latticeRealExt_pow_toReal (f : (Fin τ.rank → ℤ) →+ (Fin τ.rank �
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, latticeRealExt_toReal,
+    rw [pow_succ', mul_apply_eq_comp, ih, latticeRealExt_toReal,
       Function.iterate_succ_apply']
 
 theorem eq_sum_smul_toReal_single (x : Fin τ.rank → ℝ) :

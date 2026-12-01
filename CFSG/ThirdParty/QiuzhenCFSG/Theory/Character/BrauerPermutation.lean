@@ -26,7 +26,7 @@ variable {L : Type*} [Group L] [Finite L]
     (N : Subgroup L) [N.Normal] (g : L) : N ≃* N where
   toFun x :=
     ⟨g * (x : L) * g⁻¹,
-      Subgroup.Normal.conj_mem (inferInstance : N.Normal) (x : L) x.2 g⟩
+      Subgroup.Normal.conj_mem (x : L) x.2 g⟩
   invFun x :=
     ⟨g⁻¹ * (x : L) * g, by
       simpa using

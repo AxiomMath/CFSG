@@ -135,7 +135,7 @@ theorem Ctx.isA2_of_A0_qf (hc : Ctx M Q Z B) (h : GlobalModelData M Q Z γ M₀)
       conv_lhs => rw [h1]
       rw [map_sub, map_smul, hc']
     have hrange : ((T : M₀.E →ₗ[K] M₀.E) - 1) e = c • b + (-l) • (T f₀ - f₀) := by
-      simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
       rw [hTe]
       module
     have hB' : M₀.B (c • b) ((-l) • (T f₀ - f₀)) = 0 := by

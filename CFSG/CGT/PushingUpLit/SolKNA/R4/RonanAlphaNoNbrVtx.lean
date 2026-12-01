@@ -44,7 +44,7 @@ theorem member_inv_mem_of_normal' {X : Type} [Group X] {R' : Subgroup X} {Φ : S
   have h1 := hz.conj g
   rw [show conjSub g (tightCore R') = M from hg] at h1
   rw [hm.eq h1]
-  exact Subgroup.Normal.conj_mem ‹L₀.Normal› z hzL g
+  exact Subgroup.Normal.conj_mem z hzL g
 
 theorem exitLU_dich_all {X : Type} [Group X] [Finite X] {R' : Subgroup X} {S' : Sylow 2 ↥R'} {z : X}
     (hd : TightDatum R' S' z) (hcore : tightCore R' = R') {L₀ : Subgroup X} [L₀.Normal]
@@ -95,7 +95,7 @@ theorem exitLU_dich_all {X : Type} [Group X] [Finite X] {R' : Subgroup X} {S' : 
     rw [hag, hk]
     calc (c * g⁻¹)⁻¹ * z * (c * g⁻¹) = g * (c⁻¹ * z * c) * g⁻¹ := by group
       _ = g * z * g⁻¹ := by rw [hzc]
-  have hLk : ∀ y ∈ L₀, k * y * k⁻¹ ∈ L₀ := fun y hy => Subgroup.Normal.conj_mem ‹L₀.Normal› y hy k
+  have hLk : ∀ y ∈ L₀, k * y * k⁻¹ ∈ L₀ := fun y hy => Subgroup.Normal.conj_mem y hy k
   have hβ'k : ∀ y₀ : X, β y₀ = k⁻¹ * β' (k * y₀ * k⁻¹) * k := by
     intro y₀
     rw [hβ'app, show k⁻¹ * (k * y₀ * k⁻¹) * k = y₀ by group]
@@ -147,7 +147,7 @@ theorem commute_of_conjAut_conj_restrict {Q Z : Type} [Group Q] [Group Z] {N : S
     exact ⟨⟨y, hLN hy⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
   have h1 := h _ hmem
   rw [S289.conjAut_apply] at h1
-  have h1' : e ⟨w * y * w⁻¹, Subgroup.Normal.conj_mem inferInstance y (hLN hy) w⟩ =
+  have h1' : e ⟨w * y * w⁻¹, Subgroup.Normal.conj_mem y (hLN hy) w⟩ =
       e (⟨a, ha⟩ * ⟨y, hLN hy⟩ * ⟨a, ha⟩⁻¹) := by
     rw [h1, map_mul, map_mul, map_inv]
   have h2 : w * y * w⁻¹ = a * y * a⁻¹ := congrArg Subtype.val (e.injective h1')

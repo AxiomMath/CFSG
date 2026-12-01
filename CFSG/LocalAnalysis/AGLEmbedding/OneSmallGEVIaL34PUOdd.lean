@@ -26,7 +26,7 @@ theorem mem_centralizer_of_stable {O N A : Subgroup X} [O.Normal]
   intro a ha
   set n := o⁻¹ * (a * o * a⁻¹) with hn
   have hnN : n ∈ N := hcomm a ha o ho
-  have hnO : n ∈ O := O.mul_mem (O.inv_mem ho) (Subgroup.Normal.conj_mem ‹_› o ho a)
+  have hnO : n ∈ O := O.mul_mem (O.inv_mem ho) (Subgroup.Normal.conj_mem o ho a)
   have hcn : a * n = n * a := hAN a ha n hnN
   have hpow : ∀ k : ℕ, a ^ k * o * (a ^ k)⁻¹ = o * n ^ k := by
     intro k

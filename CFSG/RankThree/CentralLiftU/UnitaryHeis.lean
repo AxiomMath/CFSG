@@ -106,7 +106,7 @@ theorem heisU_v_ne_zero {X : gramSU h (gramJ3 K)} (hX : X ∈ heisUpper h) (hX1 
   apply Units.ext
   rw [hXm]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [heisUMat, one_apply]
+  fin_cases a <;> fin_cases b <;> simp [heisUMat]
 
 include hc hc0 in
 theorem heisU_mul_iota3_sl2W {u v : K} (huv : v + h.bar v = -(u * h.bar u)) (hv : v ≠ 0) :

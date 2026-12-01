@@ -38,11 +38,12 @@ theorem mulAut_mem_oTwoCent {X : Type} [Group X] (β : MulAut X) {a y : X} (ha :
     ((isPGroup_oTwoCent a).map _) ⟨y, hy, rfl⟩
   · rintro _ ⟨w, hw, rfl⟩
     have hw' := mem_centralizer_singleton_iff.mp (oTwoCent_le_centralizer a hw)
-    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← ha, ← map_mul, ← map_mul, hw']
+    rw [mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, ← ha, Commute, SemiconjBy,
+      ← map_mul, ← map_mul, hw']
   · rintro c hc _ ⟨w, hw, rfl⟩
     have hc' : β.symm c ∈ centralizer ({a} : Set X) := by
       rw [mem_centralizer_singleton_iff] at hc ⊢
-      rw [← hsymm, ← map_mul, ← map_mul, hc]
+      rw [← hsymm, Commute, SemiconjBy, ← map_mul, ← map_mul, hc]
     refine ⟨β.symm c * w * (β.symm c)⁻¹, conj_mem_oTwoCent hc' hw, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, map_mul, map_inv, MulEquiv.apply_symm_apply]
 

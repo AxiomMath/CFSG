@@ -111,7 +111,7 @@ private theorem restrict_hsc {K : Type} [Field K] [Finite K] [CharP K 2]
         (LinearMap.BilinForm.restrict (polarBilin Q) (freeSp A))) =>
       ((((x : LinearMap.GeneralLinearGroup K (freeSp A)) : Module.End K (freeSp A)) w :
         freeSp A) : V)) (hgcomm _ ⟨⟨a, ha⟩, rfl⟩)
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, orthRestrict_apply,
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, orthRestrict_apply,
       coe_restrFree_apply] at h
     rw [gL_apply, gL_apply]
     exact h
@@ -122,7 +122,7 @@ private theorem restrict_hsc {K : Type} [Field K] [Finite K] [CharP K 2]
     · refine Subgroup.mem_centralizer_iff.mpr ?_
       rintro _ ⟨⟨a, haS⟩, ha, rfl⟩
       refine LinearEquiv.ext fun w => Subtype.ext ?_
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, coe_restrFree_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, coe_restrFree_apply]
       exact (hgA a (Subgroup.mem_subgroupOf.mp ha) w).symm
     · exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun w =>
         quad_map_of_polar hodd hAO gL hgB hgA w
@@ -197,9 +197,9 @@ theorem ggTorusCentSC_orthDerivedTwo {K : Type} [Field K] [Finite K] [CharP K 2]
   have hcWcomm : ∀ e ∈ (orthRestrict A A hAO le_stab).range, cW * e = e * cW := by
     rintro _ ⟨a, rfl⟩
     refine Subtype.ext (Units.ext (LinearMap.ext fun w => Subtype.ext ?_))
-    simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, cW, orthRestrict_apply,
+    simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, cW, orthRestrict_apply,
       coe_restrFree_apply]
-    simpa only [LinearEquiv.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congrArg (fun x : V ≃ₗ[K] V => x (w : V)) (hcA a a.2)
   have hEWel : CFSG.Open.IsElemAbelian 3 (orthRestrict A A hAO le_stab).range := by
     refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => Subtype.ext ?_⟩
@@ -233,14 +233,14 @@ theorem ggTorusCentSC_orthDerivedTwo {K : Type} [Field K] [Finite K] [CharP K 2]
       rw [LinearMap.mem_ker, le_stab (A.inv_mem a.2) w, LinearMap.mem_ker.mp hw, map_zero]
     have hd : (d : V ≃ₗ[K] V) w = (c : V ≃ₗ[K] V) (((a : V ≃ₗ[K] V))⁻¹ w) := by
       show (((c * e⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[K] V)) w = _
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, hea', LinearEquiv.mul_apply]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, hea', mul_apply_eq_comp]
     rw [hd, ← hcWact ⟨((a : V ≃ₗ[K] V))⁻¹ w, hmem⟩]
     exact LinearEquiv.apply_symm_apply (a : V ≃ₗ[K] V) w
   have hdWpow : ∀ n, ∀ w ∈ freeSp A, ((d : V ≃ₗ[K] V) ^ n) w = w := by
     intro n
     induction n with
     | zero => intro w hw; rfl
-    | succ n ih => intro w hw; rw [pow_succ', LinearEquiv.mul_apply, ih w hw, hdW w hw]
+    | succ n ih => intro w hw; rw [pow_succ', mul_apply_eq_comp, ih w hw, hdW w hw]
   have hd3 : ∃ k, d ^ 3 ^ k = 1 := by
     obtain ⟨k, hk⟩ := hcp
     refine ⟨k + 1, ?_⟩

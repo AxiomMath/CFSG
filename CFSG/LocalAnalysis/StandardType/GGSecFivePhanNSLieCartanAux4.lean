@@ -40,7 +40,7 @@ lemma ggNSLiePI2_reflection_data (hp : p.Prime) (hp2 : p ≠ 2) (_hel : IsElemAb
   have hTfix : ∀ w ∈ W, T w = w := by
     intro w hw
     have h := LinearMap.mem_ker.mp hw
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
     exact h
   have hWcard : Nat.card ↥W * p = Nat.card (Additive ↥Bs) := by
     have he : Nat.card ↥W = Nat.card {b : ↥Bs // t b = b} := by
@@ -51,7 +51,7 @@ lemma ggNSLiePI2_reflection_data (hp : p.Prime) (hp2 : p ≠ 2) (_hel : IsElemAb
           rw [ggNSLiePI2_linearEquivOfMulAut_apply] at h
           exact Additive.ofMul.injective h⟩
         invFun := fun b => ⟨Additive.ofMul b.1, by
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply]
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self]
           change Additive.ofMul (t b.1) - Additive.ofMul b.1 = 0
           rw [b.2, sub_self]⟩
         left_inv := fun w => by apply Subtype.ext; rfl
@@ -94,7 +94,7 @@ lemma ggNSLiePI2_reflection_data (hp : p.Prime) (hp2 : p ≠ 2) (_hel : IsElemAb
   have hTx : T x = -x := by
     change T (T v0 - v0) = -(T v0 - v0)
     rw [map_sub, show T (T v0) = v0 from by
-      rw [← LinearEquiv.mul_apply, hT2]; rfl]
+      rw [← mul_apply_eq_comp, hT2]; rfl]
     abel
   have hxW : x ∉ W := by
     intro hxW
@@ -108,10 +108,10 @@ lemma ggNSLiePI2_reflection_data (hp : p.Prime) (hp2 : p ≠ 2) (_hel : IsElemAb
   have hrange : LinearMap.range (T.toLinearMap + 1) = W := by
     apply le_antisymm
     · rintro _ ⟨v, rfl⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, one_apply_eq_self,
         map_add]
       change T (T v) + T v - (T v + v) = 0
-      rw [show T (T v) = v from by rw [← LinearEquiv.mul_apply, hT2]; rfl]
+      rw [show T (T v) = v from by rw [← mul_apply_eq_comp, hT2]; rfl]
       abel
     · intro w hw
       refine ⟨(2 : ZMod p)⁻¹ • w, ?_⟩
@@ -125,7 +125,7 @@ lemma ggNSLiePI2_reflection_data (hp : p.Prime) (hp2 : p ≠ 2) (_hel : IsElemAb
     rw [hrange] at hrk
     omega
   have hxL : x ∈ LinearMap.ker (T.toLinearMap + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     change T x + x = 0
     rw [hTx]
     abel
@@ -155,14 +155,14 @@ lemma ggNSLiePI2_reflection_data (hp : p.Prime) (hp2 : p ≠ 2) (_hel : IsElemAb
   intro v
   have hvW : ((2 : ZMod p)⁻¹) • (v + T v) ∈ W := by
     change (T.toLinearMap - 1) (((2 : ZMod p)⁻¹) • (v + T v)) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply]
-    have hTT : T (T v) = v := by rw [← LinearEquiv.mul_apply, hT2]; rfl
+    rw [LinearMap.sub_apply, one_apply_eq_self]
+    have hTT : T (T v) = v := by rw [← mul_apply_eq_comp, hT2]; rfl
     change T (((2 : ZMod p)⁻¹) • (v + T v)) - ((2 : ZMod p)⁻¹) • (v + T v) = 0
     rw [map_smul, map_add, hTT]
     module
   have hvL : ((2 : ZMod p)⁻¹) • (v - T v) ∈ LinearMap.ker (T.toLinearMap + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
-    have hTT : T (T v) = v := by rw [← LinearEquiv.mul_apply, hT2]; rfl
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
+    have hTT : T (T v) = v := by rw [← mul_apply_eq_comp, hT2]; rfl
     change T (((2 : ZMod p)⁻¹) • (v - T v)) + ((2 : ZMod p)⁻¹) • (v - T v) = 0
     rw [map_smul, map_sub, hTT]
     module

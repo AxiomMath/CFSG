@@ -44,7 +44,7 @@ theorem relIndex_inf_centSub_le_two [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hV16
     omega
   have hrkW : rk (fixV (Subgroup.zpowers z)) = 2 := by
     unfold rk
-    rw [hcardW, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+    rw [hcardW, Nat.padicValNat_def, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.multiplicity_prime_pow]
   have h6 : Nat.card (MulAut (fixV (Subgroup.zpowers z))) = 6 := card_mulAut_of_rk_two hW2 hrkW
   have : Finite (MulAut (fixV (Subgroup.zpowers z))) :=
     Nat.finite_of_card_ne_zero (by rw [h6]; norm_num)

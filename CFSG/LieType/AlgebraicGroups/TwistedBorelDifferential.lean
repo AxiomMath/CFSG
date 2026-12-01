@@ -89,7 +89,7 @@ theorem normalizedTwistedBorelDifferential_eq
   rw [show Derivation.compCounit (normalizedTwistedBorelCoordinateMap I θ)
         (counit_comp_normalizedTwistedBorelCoordinateMap I θ) d =
       p.1 + I.quotientLieHom p.2 + -derivationComp θ p.1 from hdiff]
-  simp only [Derivation.add_apply, Derivation.neg_apply, Derivation.sub_apply,
+  simp only [add_apply, neg_apply, sub_apply,
     map_add, map_neg, map_sub]
   abel
 
@@ -148,10 +148,10 @@ theorem toConv_comp_normalizedTwistedBorelCoordinateMap
     toConv (y.comp (normalizedTwistedBorelCoordinateMap I θ)) =
       toConv (y.comp (TauCeti.Bialgebra.TensorProduct.includeLeft
         (R := k) (H₁ := H) (H₂ := H ⧸ I.toIdeal)).toAlgHom) *
-      AlgHom.mapDomain (A := k) (_root_.Bialgebra.Quotient.mkBialgHom I.toIdeal)
+      BialgHom.mapDomain (A := k) (_root_.Bialgebra.Quotient.mkBialgHom I.toIdeal)
         (toConv (y.comp (TauCeti.Bialgebra.TensorProduct.includeRight
           (R := k) (H₁ := H) (H₂ := H ⧸ I.toIdeal)).toAlgHom)) *
-      (AlgHom.mapDomain (A := k) θ
+      (BialgHom.mapDomain (A := k) θ
         (toConv (y.comp (TauCeti.Bialgebra.TensorProduct.includeLeft
           (R := k) (H₁ := H) (H₂ := H ⧸ I.toIdeal)).toAlgHom)))⁻¹ := by
   rw [show toConv (y.comp (normalizedTwistedBorelCoordinateMap I θ)) =
@@ -159,7 +159,7 @@ theorem toConv_comp_normalizedTwistedBorelCoordinateMap
       from by rw [AlgHom.mapValue_apply, ofConv_toConv]]
   rw [normalizedTwistedBorelCoordinateMap, toConv_ofConv, map_mul, map_mul]
   rw [map_inv (AlgHom.mapValue (H := H) y) _]
-  simp only [AlgHom.mapValue_apply, AlgHom.mapDomain_apply]
+  simp only [AlgHom.mapValue_apply, BialgHom.mapDomain_apply]
   congr 2
 
 end CFSG.LieType.AlgebraicGroups

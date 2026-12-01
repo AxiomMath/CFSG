@@ -49,7 +49,7 @@ theorem sq_sub_one_eq_zero_of_paired (H : UnitaryPrimaryData hK.bar B x)
   have hgB : ∀ v w, B ((g : Module.End K V) v) ((g : Module.End K V) w) = B v w :=
     (mem_unitaryCentralizer.mp hg.1).1
   refine ext_primaryComponent H.squarefree fun c hc v hv => ?_
-  simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+  simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   set G := (g : Module.End K V) with hG
   by_cases hca : c = a

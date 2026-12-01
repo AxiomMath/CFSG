@@ -93,7 +93,7 @@ theorem nonempty_quotTheta_perfectResidual {K : Subgroup G}
     (Proof1619.isPerfect_and_two_dvd_of_suzukiModel hSz).1
   obtain ⟨m, hm, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥X')
   have hmap : (perfectResidual ↥X').map g = ⊤ := by
-    rw [hm, map_derivedSeries_eq hgsurj m, Proof1619.derivedSeries_eq_top_of_isPerfect]
+    rw [hm, Subgroup.map_derivedSeries_eq hgsurj m, Proof1619.derivedSeries_eq_top_of_isPerfect]
   have hJK : J ≤ K := (Subgroup.map_subtype_le _).trans inf_le_left
   set f : ↥J →* ↥K ⧸ θK := π.comp (Subgroup.inclusion hJK) with hf
   have hfsurj : Function.Surjective f := by

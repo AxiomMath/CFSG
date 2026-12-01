@@ -267,7 +267,7 @@ omit [Fintype ι] [DecidableEq ι] in
 theorem repV_mul {V : Submodule K S.E} (cV : V ≃ₗ[K] (ι → K)) (e f : V ≃ₗ[K] V) :
     repV S cV (e * f) = repV S cV e * repV S cV f := by
   ext x
-  rw [repV_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, repV_apply, repV_apply]
+  rw [repV_apply, mul_apply_eq_comp, mul_apply_eq_comp, repV_apply, repV_apply]
   simp
 
 theorem ctS_rep_exists {G : Type} [Group G] {V : Submodule K S.E} (ψ : G → (S.E ≃ₗ[K] S.E))
@@ -293,7 +293,7 @@ theorem ctS_rep_exists {G : Type} [Group G] {V : Submodule K S.E} (ψ : G → (S
       rw [← repV_mul S]
       congr 1
       ext v
-      simp only [LinearEquiv.mul_apply, restrV, LinearEquiv.ofSubmodules_apply, Subgroup.coe_mul]
+      simp only [mul_apply_eq_comp, restrV, LinearEquiv.ofSubmodules_apply, Subgroup.coe_mul]
       rw [hmul c.1 c.2 d.1 d.2]
       rfl)
   refine ⟨glEquiv.symm.toMonoidHom.comp ρ, fun c v => ?_⟩
@@ -450,7 +450,7 @@ theorem comm_fixes {G : Type} [Group G] {S : QSpace K} {V : Submodule K S.E}
   rw [e, hmul x hx _ (C.mul_mem hc (C.mul_mem (C.inv_mem hx) (C.inv_mem hc))),
     hmul c hc _ (C.mul_mem (C.inv_mem hx) (C.inv_mem hc)),
     hmul x⁻¹ (C.inv_mem hx) _ (C.inv_mem hc)]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [hinv v hv, hcfix _ hxinv, hx1]
 
 theorem psi_inv_cancel {G : Type} [Group G] {S : QSpace K} (ψ : G → (S.E ≃ₗ[K] S.E))
@@ -463,7 +463,7 @@ theorem psi_inv_cancel {G : Type} [Group G] {S : QSpace K} (ψ : G → (S.E ≃�
   rw [inv_mul_cancel, hψ1] at h2
   have e1 := congrArg (fun f : S.E ≃ₗ[K] S.E => f u) h1
   have e2 := congrArg (fun f : S.E ≃ₗ[K] S.E => f u) h2
-  simp only [LinearEquiv.mul_apply] at e1 e2
+  simp only [mul_apply_eq_comp] at e1 e2
   exact ⟨by simpa using e1.symm, by simpa using e2.symm⟩
 
 theorem commute_of_unipotent {G : Type} [Group G] {S : QSpace K} {V : Submodule K S.E}
@@ -517,7 +517,7 @@ theorem commute_of_unipotent {G : Type} [Group G] {S : QSpace K} {V : Submodule 
       intro u
       have hxR : x ∈ R := hXR hx
       rw [hmul x hxC _ (C.mul_mem hdC (C.inv_mem hxC)), hmul _ hdC x⁻¹ (C.inv_mem hxC)]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       rw [hlam y hy (ψ x⁻¹ u), map_add, map_smul, hβR x hxR,
         (psi_inv_cancel ψ C hψ1 hmul hxC u).1]
     have hcomm_split : ⁅x * y, c⁆ = (x * (⁅y, c⁆ * x⁻¹)) * ⁅x, c⁆ := by
@@ -525,7 +525,7 @@ theorem commute_of_unipotent {G : Type} [Group G] {S : QSpace K} {V : Submodule 
       group
     have hpt : ∀ e, ψ ⁅x * y, c⁆ e = e + (lam x + lam y) • β e := by
       intro e
-      rw [hcomm_split, hmul _ hAC _ hdx, LinearEquiv.mul_apply, hlam x hx e, key,
+      rw [hcomm_split, hmul _ hAC _ hdx, mul_apply_eq_comp, hlam x hx e, key,
         map_add, map_smul, hββ, smul_zero, add_zero, add_smul]
       abel
     have hs : ∀ e, (lam (x * y) - (lam x + lam y)) • β e = 0 := by
@@ -559,7 +559,7 @@ theorem commute_of_unipotent {G : Type} [Group G] {S : QSpace K} {V : Submodule 
     intro u
     rw [commutatorElement_def, hmul _ (C.mul_mem (C.mul_mem hxC hc) (C.inv_mem hxC)) c⁻¹
       (C.inv_mem hc), hmul _ (C.mul_mem hxC hc) x⁻¹ (C.inv_mem hxC), hmul x hxC c hc]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
   have hfix : ψ ⁅x, c⁆ (ψ c (ψ x e)) = ψ c (ψ x e) := by
     rw [hlam x hx, hzero x hx, zero_smul, add_zero]
   rw [hexp, (psi_inv_cancel ψ C hψ1 hmul hc (ψ x e)).2,
@@ -874,7 +874,7 @@ theorem ctStructure_of (hNK : E1NaturalKStatement) (hSplit : RtSplitStatement)
       exact hB
     have hpt : phiG AM c (phiG AM t e) = phiG AM t (phiG AM c e) := by
       have := congrArg (fun f : AM.M₀.E ≃ₗ[AM.K] AM.M₀.E => f e) hcomm'
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     rw [hc0 e, map_add, map_smul, hc0 (phiG AM c e)] at hpt
     exact smul_right_injective _ hc₀ (add_left_cancel hpt)
   have hV : ∀ c ∈ C, ∀ v ∈ V, phiG AM c v ∈ V := fun c hc' v hv =>
@@ -932,7 +932,7 @@ theorem ctStructure_of (hNK : E1NaturalKStatement) (hSplit : RtSplitStatement)
       have hyfix : ∀ v ∈ V, phiG AM y v = v := by
         intro v hv
         have h1 : phiG AM (n * y) v = phiG AM n (phiG AM y v) := by
-          rw [hψmul n (hNC hn) y (hXC hy), LinearEquiv.mul_apply]
+          rw [hψmul n (hNC hn) y (hXC hy), mul_apply_eq_comp]
         have h2 := hfixN n hn _ (hV y (hXC hy) v hv)
         exact h2.symm.trans (h1.symm.trans (hfix v hv))
       have hyQ : y ∈ Q := phiG_ker AM (hXH0 hy) (hcl3 (phiG AM y) (hmemX y hy) hyfix)

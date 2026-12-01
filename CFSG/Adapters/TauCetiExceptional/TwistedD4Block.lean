@@ -2,7 +2,7 @@ module
 
 public import CFSG.Adapters.TauCetiExceptional.TwistedD4Match
 public import CFSG.Adapters.TauCetiExceptional.TwistedBlock
-import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight
+import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight.Basic
 
 public noncomputable section
 

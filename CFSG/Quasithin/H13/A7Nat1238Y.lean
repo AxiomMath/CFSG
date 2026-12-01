@@ -53,6 +53,7 @@ theorem commutator_Ue_Kv_eq
     rw [h1]
     group
   obtain ⟨eK⟩ := autOn_Kv_equiv hyp h he hKU hO2 hnc
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hKs : IsSimpleGroup ↥(autOn K U) := eK.isSimpleGroup
   have h60 : Nat.card ↥(autOn K U) = 60 := by
     rw [Nat.card_congr eK.toEquiv, SteinbergCB.nat_card_alternating_five]

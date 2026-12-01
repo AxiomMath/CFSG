@@ -94,14 +94,14 @@ theorem step1422CentR_of_c
     have huL := hUL hu
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp
       (hVC ((Proof1413Res2.mem_preM ψ huL).mp hu))
-    rw [← map_mul, ← map_mul] at h1
+    rw [commute_iff_eq, ← map_mul, ← map_mul] at h1
     exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val (ψ.injective h1))
   have hCdU : L ⊓ Subgroup.centralizer ({d} : Set G) ≤ Subgroup.normalizer (U : Set G) := by
     rintro l ⟨hlL, hld⟩
     refine (Proof1413Res2.mem_normalizer_preM_iff ψ hlL).mpr (hCV ?_)
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp hld
     have h2 : (⟨l, hlL⟩ : ↥L) * ⟨d, hdL⟩ = ⟨d, hdL⟩ * ⟨l, hlL⟩ := Subtype.ext h1
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h2]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, h2]
   set P := CFSG.Open.pCoreOf 2 (L ⊓ Subgroup.centralizer ({d} : Set G)) with hPdef
   have hUP : U ≤ P :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_inf hUL hUd) hCdU hU2

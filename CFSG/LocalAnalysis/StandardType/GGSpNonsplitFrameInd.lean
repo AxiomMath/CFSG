@@ -21,7 +21,7 @@ theorem block_pow_isometry {D : Type} [AddCommGroup D] [Module K D] {c : D →�
     B (Ψ ((c ^ m) d)) (Ψ ((c ^ m) d')) = B (Ψ d) (Ψ d') := by
   induction m generalizing d d' with
   | zero => rfl
-  | succ m ih => rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hΨ]
+  | succ m ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hΨ]
 
 theorem bilin_add_add_of_orth (hrefl : B.IsRefl) {P : Submodule K V} {p p' q q' : V}
     (hp : p ∈ P) (hp' : p' ∈ P) (hq : q ∈ B.orthogonal P) (hq' : q' ∈ B.orthogonal P) :
@@ -53,7 +53,7 @@ theorem orthogonal_invariant_of_pow {ℓ : ℕ} (hℓ : 1 ≤ ℓ) {x : Module.E
     | zero => exact fun v hv => hv
     | succ m ih =>
       intro v hv
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact hP _ (ih v hv)
   exact orthogonal_invariant (y' := x ^ (ℓ - 1)) (pow_pred_mul hℓ hxℓ) (bilin_pow_pow hxB _)
     (hpow (ℓ - 1))
@@ -82,7 +82,7 @@ theorem exists_spFrame (hD : SpBlockExists K ℓ D c) (hℓ : 1 ≤ ℓ) {V : Ty
     refine ⟨Empty, Fin (finrank K V), inferInstance, inferInstance,
       LinearEquiv.uniqueProd.trans (Module.finBasis K V).equivFun.symm,
       fun x hx => ⟨Empty.elim, fun d w => ?_⟩, fun k d d' w w' => ?_⟩
-    · rw [hS1 x hx, Module.End.one_apply, hE (fun i => (c ^ Empty.elim i) (d i)) d]
+    · rw [hS1 x hx, one_apply_eq_self, hE (fun i => (c ^ Empty.elim i) (d i)) d]
     · rw [hE (fun i => (c ^ k i) (d i)) d, hE (fun i => (c ^ k i) (d' i)) d']
   push Not at hS1
   obtain ⟨P, Ψ, hPnd, hΨB, hΨS⟩ := hD V B S hAlt hnd hSc hSp hSB hS1

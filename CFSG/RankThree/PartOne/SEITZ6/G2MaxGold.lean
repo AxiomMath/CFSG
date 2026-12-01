@@ -64,7 +64,7 @@ theorem normal_pgroup_eq_bot [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n)
     intro a
     have hmem : ((a, 1) : SpecialLinearGroup (Fin 2) F × SpecialLinearGroup (Fin 2) F) *
         (r₁, r₂) * (a, 1)⁻¹ * (r₁, r₂)⁻¹ ∈ R :=
-      R.mul_mem (Subgroup.Normal.conj_mem ‹_› _ hr _) (R.inv_mem hr)
+      R.mul_mem (‹R.Normal›.conj_mem _ hr _) (R.inv_mem hr)
     have hmem' : (a * r₁ * a⁻¹ * r₁⁻¹, (1 : SpecialLinearGroup (Fin 2) F)) ∈ R := by
       simpa using hmem
     have h : a * r₁ * a⁻¹ * r₁⁻¹ ∈ R.comap (MonoidHom.inl _ _) := hmem'
@@ -76,7 +76,7 @@ theorem normal_pgroup_eq_bot [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n)
     intro a
     have hmem : ((1, a) : SpecialLinearGroup (Fin 2) F × SpecialLinearGroup (Fin 2) F) *
         (r₁, r₂) * (1, a)⁻¹ * (r₁, r₂)⁻¹ ∈ R :=
-      R.mul_mem (Subgroup.Normal.conj_mem ‹_› _ hr _) (R.inv_mem hr)
+      R.mul_mem (‹R.Normal›.conj_mem _ hr _) (R.inv_mem hr)
     have hmem' : ((1 : SpecialLinearGroup (Fin 2) F), a * r₂ * a⁻¹ * r₂⁻¹) ∈ R := by
       simpa using hmem
     have h : a * r₂ * a⁻¹ * r₂⁻¹ ∈ R.comap (MonoidHom.inr _ _) := hmem'

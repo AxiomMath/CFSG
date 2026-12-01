@@ -805,7 +805,8 @@ private theorem false_of_count_thirteen {n m : ℕ} (hndvd : n ∣ 1872) (h39 : 
     exact Nat.mul_left_cancel (by norm_num : 0 < 39) h2
   have hmk : m = 120000 / k := Nat.eq_div_of_mul_eq_right hkpos.ne' hkmul
   have hkle : k ≤ 48 := Nat.le_of_dvd (by norm_num) hk48
-  interval_cases k <;> (rw [hmk] at hm; norm_num at hm; try norm_num at hk48)
+  interval_cases k <;> (rw [hmk] at hm; norm_num at hm)
+  all_goals norm_num at hk48
 
 private theorem false_of_d_eq_three {L : Type} [Group L] [Finite L] (e : L ≃* Carrier .Co1)
     {E : Subgroup CFSG.Blueprint.NativeSporadic.Co1} (hEexp : ∀ x ∈ E, x ^ 3 = 1)
@@ -863,7 +864,7 @@ private theorem card_centralizer_zpowers_dvd {L : Type} [Group L] [Finite L] {J 
     have hmem : (⟨x, hxJ⟩ : ↥J) ∈ Subgroup.zpowers (⟨x, hxJ⟩ : ↥J) :=
       Subgroup.mem_zpowers _
     have hcx := Subgroup.mem_centralizer_iff.mp hc (⟨x, hxJ⟩ : ↥J) hmem
-    simpa using (congrArg Subtype.val hcx).symm
+    exact (congrArg Subtype.val hcx).symm
   rw [← Subgroup.card_map_of_injective (f := J.subtype) J.subtype_injective]
   exact Subgroup.card_dvd_of_le hmap
 

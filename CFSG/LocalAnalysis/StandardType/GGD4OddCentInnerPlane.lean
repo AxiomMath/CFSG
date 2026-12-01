@@ -136,7 +136,7 @@ theorem eq_or_eq_mul_of_cyc3 (hQ : Q.polarBilin.Nondegenerate) (h2 : finrank K W
     rw [one_smul] at hab
     right
     have e0 : t' w₀ = (t * t) w₀ := by
-      rw [LinearEquiv.mul_apply, hsq, ← hab, add_comm]
+      rw [mul_apply_eq_comp, hsq, ← hab, add_comm]
     refine hext t' (t * t) e0 ?_
     have htw : t w₀ = t' w₀ + w₀ := by
       rw [← hab, add_comm w₀, add_assoc, ← two_smul K w₀, h2K, zero_smul, add_zero]
@@ -144,7 +144,7 @@ theorem eq_or_eq_mul_of_cyc3 (hQ : Q.polarBilin.Nondegenerate) (h2 : finrank K W
       rw [htw, map_add, hsq' w₀, add_comm (t' w₀) w₀, add_assoc, ← two_smul K (t' w₀), h2K,
         zero_smul, add_zero]
     have hR : (t * t) (t w₀) = w₀ := by
-      rw [LinearEquiv.mul_apply, hsq (t w₀), hsq w₀, add_comm (t w₀) w₀, add_assoc,
+      rw [mul_apply_eq_comp, hsq (t w₀), hsq w₀, add_comm (t w₀) w₀, add_assoc,
         ← two_smul K (t w₀), h2K, zero_smul, add_zero]
     rw [hL, hR]
 
@@ -157,7 +157,7 @@ theorem cyc3_of_mem_rotGroup {hQ : Q.polarBilin.Nondegenerate} (h2 : finrank K W
   refine hfree _ ?_
   have h3 : r (r (r w)) = w := by
     have := LinearEquiv.congr_fun hr3 w
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   rw [map_add, map_add, h3]
   abel
 

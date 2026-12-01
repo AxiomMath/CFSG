@@ -21,7 +21,7 @@ theorem diagMap_mul_permMap_eq (f : Module.Basis (Fin n) (ZMod p) U)
       (d (σ i) : ZMod p) • f (σ i) = (d' (σ' i) : ZMod p) • f (σ' i) := by
     intro i
     have h' := congrArg (fun g : U ≃ₗ[ZMod p] U => g (f i)) h
-    simpa only [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis] using h'
+    simpa only [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] using h'
   have hσd : ∀ i : Fin n, σ i = σ' i ∧ d (σ i) = d' (σ' i) := by
     intro i
     have hrepr : (Finsupp.single (σ i) (↑(d (σ i))) : Fin n →₀ ZMod p) =

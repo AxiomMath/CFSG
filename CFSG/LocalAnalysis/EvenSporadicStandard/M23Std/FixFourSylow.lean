@@ -87,7 +87,7 @@ theorem FixFour.map {G : Type} [Group G] {φ : X →* G} (hφ : Function.Injecti
       obtain ⟨hxF, hxC⟩ := Subgroup.mem_inf.1 hx
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_map_of_mem φ hxF, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
-      rw [← map_mul, ← map_mul, hxC]
+      exact hxC.map φ
     · intro hy
       obtain ⟨hyF, hyC⟩ := Subgroup.mem_inf.1 hy
       obtain ⟨x, hxF, rfl⟩ := hyF

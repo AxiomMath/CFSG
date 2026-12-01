@@ -97,7 +97,7 @@ theorem map_fieldAut_torusPSL_le (H : Subgroup Kˣ)
   obtain ⟨d, hd, hgd⟩ := mem_torusSL.1 hg
   refine mem_torusSL.2 ⟨fun i => Units.map (σ : K →* K) (d i), fun i => hH σ _ (hd i), ?_⟩
   ext i j
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     hgd, Matrix.diagonal_apply]
   split_ifs <;> simp
 

@@ -29,7 +29,7 @@ private theorem commutator_le_of_relIndex_eq_two_sp48 {S T : Subgroup X}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsCyclic (T ⧸ S.subgroupOf T) :=
     isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Abelianization.commutator_subset_ker (QuotientGroup.mk' (S.subgroupOf T))
+  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (S.subgroupOf T))
   rw [QuotientGroup.ker_mk'] at h1
   rw [← Subgroup.map_subtype_commutator]
   rintro _ ⟨x, hx, rfl⟩

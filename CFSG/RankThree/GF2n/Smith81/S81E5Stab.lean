@@ -42,7 +42,7 @@ theorem endo_inv_w0 {n : e7Data_valid.minGroup K} {c : K} (hc : endoE n w0 = c �
     c ≠ 0 ∧ endoE n⁻¹ w0 = c⁻¹ • w0 := by
   have hinv : ∀ v, endoE n⁻¹ (endoE n v) = v := fun v => by
     change e7Data_valid.endo K n⁻¹ (e7Data_valid.endo K n v) = v
-    rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hc
@@ -77,8 +77,8 @@ theorem node7_weylAction_of_actsAs [CharP K 2] {n : e7Data_valid.minGroup K} {w 
       obtain ⟨x, hx, rfl⟩ := hy
       have hx0 := h x hx
       change e7Data_valid.endo K (n * x * n⁻¹) w0 = w0
-      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply,
-        Module.End.mul_apply]
+      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp]
       change endoE n (endoE x (endoE n⁻¹ w0)) = w0
       rw [hci, map_smul, hx0, map_smul, hc, smul_smul, inv_mul_cancel₀ hc0, one_smul]
     · intro h x hx
@@ -88,14 +88,14 @@ theorem node7_weylAction_of_actsAs [CharP K 2] {n : e7Data_valid.minGroup K} {w 
         exact ⟨x, hx, rfl⟩
       have h1 := h _ hy
       change e7Data_valid.endo K (n * x * n⁻¹) w0 = w0 at h1
-      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply,
-        Module.End.mul_apply] at h1
+      rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp] at h1
       change endoE n (endoE x (endoE n⁻¹ w0)) = w0 at h1
       rw [hci, map_smul] at h1
       have h2 := congrArg (endoE n⁻¹) h1
       have hinv : ∀ v, endoE n⁻¹ (endoE n v) = v := fun v => by
         change e7Data_valid.endo K n⁻¹ (e7Data_valid.endo K n v) = v
-        rw [← Module.End.mul_apply, e7Data_valid.endo_inv_mul, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, e7Data_valid.endo_inv_mul, one_apply_eq_self]
       rw [hinv, hci] at h2
       exact smul_right_injective _ (inv_ne_zero hc0) h2
   have h1 := key δ hδ
@@ -115,7 +115,7 @@ theorem endo_nW_w0_of_stab [CharP K 2] {w : W7 K} {b₁ b₂ : e7Data_valid.minG
   have e : nW K w = b₁⁻¹ * (b₁ * nW K w * b₂) * b₂⁻¹ := by group
   rw [e]
   change e7Data_valid.endo K (b₁⁻¹ * (b₁ * nW K w * b₂) * b₂⁻¹) w0 = _
-  rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp, mul_apply_eq_comp]
   change endoE b₁⁻¹ (endoE (b₁ * nW K w * b₂) (endoE b₂⁻¹ w0)) = _
   rw [hc₂, map_smul, hg, map_smul, map_smul, hc₁, smul_smul, smul_smul]
   ring_nf

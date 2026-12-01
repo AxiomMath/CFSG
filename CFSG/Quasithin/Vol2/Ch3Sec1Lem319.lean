@@ -75,7 +75,7 @@ omit [Finite G] in
 theorem secRank_self (N : Subgroup G) : secRank N N = 0 := by
   unfold secRank rkIdx
   rw [Subgroup.subgroupOf_self, Subgroup.index_top]
-  simp
+  simp [Nat.padicValNat_def]
 
 theorem secRank_anti {N L₁ L₂ : Subgroup G} (h : L₁ ≤ L₂) : secRank N L₂ ≤ secRank N L₁ :=
   padicValNat_two_le_of_dvd (Subgroup.index_ne_zero_of_finite (H := L₁.subgroupOf N))
@@ -93,7 +93,7 @@ theorem one_le_secRank_of_not_le {A B : Subgroup G} (hA : IsPGroup 2 A) (hAB : �
     exact hAB (Subgroup.relIndex_eq_one.mp (by simpa using hj))
   unfold secRank rkIdx
   show 1 ≤ padicValNat 2 (B.relIndex A)
-  rw [hj, padicValNat.prime_pow]
+  rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 omit [Finite G] in

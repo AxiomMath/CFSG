@@ -21,13 +21,13 @@ private theorem phi_inv_fix (AM : Smith81.Smith23E1.ActionModel M Q Z) {m : ↥(
   intro e he
   calc AM.φ m⁻¹ e = AM.φ m⁻¹ (AM.φ m e) := by rw [hm e he]
     _ = e := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
 
 omit [Finite G] in
 private theorem phi_mul_inv_apply (AM : Smith81.Smith23E1.ActionModel M Q Z) (m : ↥(H0 M Z))
     (x : AM.M₀.E) : AM.φ m (AM.φ m⁻¹ x) = x := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 private theorem comm_inv (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)
@@ -71,7 +71,7 @@ theorem Sec108Data.comm_mem_CN_of_fix (D : Sec108Data hc t Y) {d : G} (hd : d �
     have hde : AM.φ ⟨d, hd⟩⁻¹ e = e := by
       calc AM.φ ⟨d, hd⟩⁻¹ e = AM.φ ⟨d, hd⟩⁻¹ (AM.φ ⟨d, hd⟩ e) := by rw [hfixd e he]
         _ = e := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
           rfl
     have hrinv : AM.φ ⟨r, hrH⟩⁻¹ e ∈ AM.Vsp hc t :=
       D.phi_mem_Vsp AM (Subgroup.inv_mem _ hr) he
@@ -81,7 +81,7 @@ theorem Sec108Data.comm_mem_CN_of_fix (D : Sec108Data hc t Y) {d : G} (hd : d �
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [commutatorElement_def]
     rw [hsub]
-    simp only [map_mul, LinearEquiv.mul_apply]
+    simp only [map_mul, mul_apply_eq_comp]
     rw [hde, hfixd _ hrinv, phi_mul_inv_apply]
   exact hc.comm_Vt_of_fix AM hcommH hfix v hv
 
@@ -174,11 +174,11 @@ theorem Sec108Data.exists_CN_fix_U (D : Sec108Data hc t Y)
       AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ nH⁻¹ e) := comm_inv D AM htn
   have hV : ∀ e ∈ AM.Vsp hc t, AM.φ (nH⁻¹ * dH) e = e := by
     intro e he
-    rw [map_mul, LinearEquiv.mul_apply, hVd e he, hVni e he]
+    rw [map_mul, mul_apply_eq_comp, hVd e he, hVni e he]
   have ht : ∀ e, AM.φ (nH⁻¹ * dH) (AM.φ ⟨t, D.t_mem_H0⟩ e) =
       AM.φ ⟨t, D.t_mem_H0⟩ (AM.φ (nH⁻¹ * dH) e) := by
     intro e
-    simp only [map_mul, LinearEquiv.mul_apply, htd, htni]
+    simp only [map_mul, mul_apply_eq_comp, htd, htni]
   have hnn : D.phiMat AM (nH * nH⁻¹) = D.phiMat AM nH + D.phiMat AM nH⁻¹ :=
     D.phiMat_mul AM (m := nH) (m' := nH⁻¹) hVn hVni htni
   have hone : D.phiMat AM (1 : ↥(H0 M Z)) = 0 := by

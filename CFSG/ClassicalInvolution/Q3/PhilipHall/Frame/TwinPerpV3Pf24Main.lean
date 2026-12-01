@@ -62,7 +62,8 @@ theorem hyp51At_fusedT_of_cent (hP : PerpHypS n Y R S t)
       rw [hp]; group
     have h2 : (a₁⁻¹ * a₂) * (j * y * j⁻¹) = j * ((a₁ * a₂) * y) * j⁻¹ := by
       rw [hp]; group
-    rw [h1, h2, hyc]
+    show (j * y * j⁻¹) * (a₁⁻¹ * a₂) = (a₁⁻¹ * a₂) * (j * y * j⁻¹)
+    rw [h1, h2, hyc.eq]
   have h := hyp51At_fused_of_cent hP F.invFirst hy' hyc'
   have e : a₁⁻¹ * a₂ * (a₃ * a₄) = a₁ * a₂ * t * (a₃ * a₄) := by rw [F.inv_mul]
   have hcl : Subgroup.closure ({a₁⁻¹ * a₂, t, a₃ * a₄} : Set Y) =

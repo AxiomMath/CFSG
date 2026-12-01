@@ -33,7 +33,7 @@ theorem l2_om_joint {K V : Type} [Field K] [AddCommGroup V] [Module K V]
       have hyy' : ∀ w : V, x i0 (x i0 w) = w := by
         intro w
         have h := congrArg (fun f : V ≃ₗ[K] V => f w) (hx2 i0)
-        simpa [LinearEquiv.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       set vp : V := (2 : K)⁻¹ • (v + x i0 v) with hvp
       set vm : V := (2 : K)⁻¹ • (v - x i0 v) with hvm
       have hyp : x i0 vp = vp := by
@@ -47,7 +47,7 @@ theorem l2_om_joint {K V : Type} [Field K] [AddCommGroup V] [Module K V]
       have hcomm : ∀ i : Fin 4, x i (x i0 v) = x i0 (x i v) := by
         intro i
         have h := congrArg (fun f : V ≃ₗ[K] V => f v) (hxc i i0)
-        simpa [LinearEquiv.mul_apply] using h
+        simpa [mul_apply_eq_comp] using h
       have hyve : ∀ j, polar Q (e j) (x i0 v) = 0 := by
         intro j
         obtain ⟨s, hs⟩ := he i0 j

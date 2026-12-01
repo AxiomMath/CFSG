@@ -90,7 +90,7 @@ theorem isSquare_of_inner {L : Type} [Group L]
   have hiso : ∀ w, qM K b c (matrixLinearEquiv Dm w) = qM K b c w := fun w =>
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (matrixDerived_le_isometries _ hDm) w
   have h1 := matrix_similarity _ D.g D.hg v
-  rw [hDeq, matrixLinearEquiv_mul, LinearEquiv.mul_apply, matrixLinearEquiv_scalar, hiso,
+  rw [hDeq, matrixLinearEquiv_mul, mul_apply_eq_comp, matrixLinearEquiv_scalar, hiso,
     QuadraticMap.map_smul, smul_eq_mul, D.hμc] at h1
   exact ⟨a, (mul_right_cancel₀ hv h1).symm⟩
 

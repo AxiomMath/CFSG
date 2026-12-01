@@ -129,7 +129,7 @@ theorem eq_one_of_barAut_eq_one [Group.IsPerfect M] {α : MulAut M} (h : barAut 
           _ = x⁻¹ * α x * (y⁻¹ * α y) := by group }
   have hφ : ∀ x : M, φ x = 1 := by
     intro x
-    have h1 : x ∈ φ.ker := Abelianization.commutator_subset_ker φ
+    have h1 : x ∈ φ.ker := Group.Abelianization.commutator_le_ker φ
       (by rw [Group.IsPerfect.commutator_eq_top]; exact mem_top x)
     exact h1
   ext x

@@ -97,26 +97,28 @@ private theorem ggKGE6c_padicValNat_prodE6 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h
     omega
   have hV := ggKGE6c_not_dvd_V hp hp5 hpq
-  have hpow : padicValNat p ((q + 1) ^ 3) = 3 * padicValNat p (q + 1) :=
-    padicValNat.pow (q + 1) 3
+  have hpow : multiplicity p ((q + 1) ^ 3) = 3 * multiplicity p (q + 1) :=
+    Nat.multiplicity_pow (q + 1) 3
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd with h | h
     · omega
     · exact Nat.odd_iff.mpr h
-  have hpow3 : padicValNat p (q ^ 3 + 1) = padicValNat p (q + 1) + padicValNat p 3 := by
-    have := padicValNat.pow_add_pow (p := p) (x := q) (y := 1) hpodd hpq hp_not_dvd_q
+  have hpow3 : multiplicity p (q ^ 3 + 1) = multiplicity p (q + 1) + multiplicity p 3 := by
+    have := Nat.multiplicity_pow_add_pow (p := p) (x := q) (y := 1) hpodd hpq hp_not_dvd_q
       (n := 3) (by norm_num)
     simpa using this
+  simp only [Nat.padicValNat_def]
   rw [ggKGE6c_prodE6_eq]
-  calc padicValNat p ((q + 1) ^ 3 * (q ^ 3 + 1) * ggKGE6c_V q)
-      = padicValNat p ((q + 1) ^ 3 * (q ^ 3 + 1)) + padicValNat p (ggKGE6c_V q) :=
-        padicValNat.mul (by positivity) (fun h => hV (h ▸ dvd_zero p))
-    _ = padicValNat p ((q + 1) ^ 3) + padicValNat p (q ^ 3 + 1) + padicValNat p (ggKGE6c_V q) := by
-        rw [padicValNat.mul (by positivity) (by positivity)]
-    _ = 3 * padicValNat p (q + 1) + (padicValNat p (q + 1) + padicValNat p 3) + 0 := by
-        rw [hpow, hpow3, padicValNat.eq_zero_of_not_dvd hV]
-    _ = 4 * padicValNat p (q + 1) := by
-        rw [padicValNat.eq_zero_of_not_dvd hp_not_dvd_3]; ring
+  calc multiplicity p ((q + 1) ^ 3 * (q ^ 3 + 1) * ggKGE6c_V q)
+      = multiplicity p ((q + 1) ^ 3 * (q ^ 3 + 1)) + multiplicity p (ggKGE6c_V q) :=
+        Nat.multiplicity_mul (by positivity) (fun h => hV (h ▸ dvd_zero p))
+    _ = multiplicity p ((q + 1) ^ 3) + multiplicity p (q ^ 3 + 1) +
+          multiplicity p (ggKGE6c_V q) := by
+        rw [Nat.multiplicity_mul (by positivity) (by positivity)]
+    _ = 3 * multiplicity p (q + 1) + (multiplicity p (q + 1) + multiplicity p 3) + 0 := by
+        rw [hpow, hpow3, multiplicity_eq_zero_of_not_dvd hV]
+    _ = 4 * multiplicity p (q + 1) := by
+        rw [multiplicity_eq_zero_of_not_dvd hp_not_dvd_3]; ring
 
 theorem padicValNat_card_adjointGroup
     {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -140,20 +142,21 @@ theorem padicValNat_card_adjointGroup
     have : (Nat.card K + 1) - Nat.card K = 1 := by omega
     rw [this] at h1
     exact hp.not_dvd_one h1
-  have hH0 : padicValNat p (Nat.card (torusGroup .E6 K)) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (fun hd =>
+  have hH0 : multiplicity p (Nat.card (torusGroup .E6 K)) = 0 :=
+    multiplicity_eq_zero_of_not_dvd (fun hd =>
       hp_not_dvd_qminus1 (hp.dvd_of_dvd_pow (dvd_trans hd hHdvd)))
-  have hq360 : padicValNat p (Nat.card K ^ 36) = 0 := by
-    rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hp_not_dvd_q]
-  have hprod : padicValNat p (TableBExc.prodE6 (Nat.card K)) =
-      4 * padicValNat p (Nat.card K + 1) :=
-    ggKGE6c_padicValNat_prodE6 hp hp5 hq1 hpq
+  have hq360 : multiplicity p (Nat.card K ^ 36) = 0 := by
+    rw [Nat.multiplicity_pow, multiplicity_eq_zero_of_not_dvd hp_not_dvd_q]
+  have hprod : multiplicity p (TableBExc.prodE6 (Nat.card K)) =
+      4 * multiplicity p (Nat.card K + 1) := by
+    simpa only [Nat.padicValNat_def] using ggKGE6c_padicValNat_prodE6 hp hp5 hq1 hpq
+  simp only [Nat.padicValNat_def]
   rw [TableBExc.card_adjointGroup_E6_eq]
-  rw [padicValNat.mul (a := Nat.card (torusGroup .E6 K))
+  rw [Nat.multiplicity_mul (a := Nat.card (torusGroup .E6 K))
       (b := Nat.card K ^ 36 * TableBExc.prodE6 (Nat.card K))
       (Nat.card_pos.ne')
       (mul_ne_zero (pow_ne_zero 36 (Nat.card_pos.ne')) (ggKGE6c_prodE6_ne_zero _))]
-  rw [padicValNat.mul (a := Nat.card K ^ 36) (b := TableBExc.prodE6 (Nat.card K))
+  rw [Nat.multiplicity_mul (a := Nat.card K ^ 36) (b := TableBExc.prodE6 (Nat.card K))
       (pow_ne_zero 36 (Nat.card_pos.ne')) (ggKGE6c_prodE6_ne_zero _)]
   rw [hH0, hq360, hprod]
   ring

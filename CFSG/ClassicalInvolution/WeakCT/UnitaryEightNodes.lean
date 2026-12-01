@@ -72,7 +72,7 @@ theorem embSU6_longRootHom (t : Multiplicative (traceZero σ)) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSU6, coe_longRootHom, coe_longRootHom]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [blockMat_apply, longRootMatrix, one_apply, Fin.rev]
+  fin_cases a <;> fin_cases b <;> simp [blockMat_apply, longRootMatrix, Fin.rev]
 
 theorem embSU6_longRootHom_rev (t : Multiplicative (traceZero σ)) :
     embSU6 σ (longRootHom σ (i := (3 : Fin 6)) (by decide) t) =
@@ -80,7 +80,7 @@ theorem embSU6_longRootHom_rev (t : Multiplicative (traceZero σ)) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSU6, coe_longRootHom, coe_longRootHom]
   ext a b
-  fin_cases a <;> fin_cases b <;> simp [blockMat_apply, longRootMatrix, one_apply, Fin.rev]
+  fin_cases a <;> fin_cases b <;> simp [blockMat_apply, longRootMatrix, Fin.rev]
 
 end Long
 

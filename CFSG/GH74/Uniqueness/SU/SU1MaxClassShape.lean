@@ -122,7 +122,7 @@ theorem false_of_sq_central {n : ℕ} (hn : 4 ≤ n) {a y : P} (ha : orderOf a =
       rw [Subgroup.closure_le]
       intro x hx
       rcases hx with rfl | rfl
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+      · exact Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.refl x).pow_right 2)
       · exact Subgroup.mem_centralizer_singleton_iff.mpr hcomm_y
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hg)
   have hle : zpowers (a ^ 2) ≤ center P := Subgroup.zpowers_le.mpr hcent

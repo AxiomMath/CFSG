@@ -54,7 +54,7 @@ theorem ff6m_N2_cover_of_p (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
   have hPP : ∀ u : V, (p : V ≃ₗ[ZMod 3] V) ((p : V ≃ₗ[ZMod 3] V) u) = -u := by
     intro u
     have h := congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V) u) hp
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply, coe_piOrth_apply] using h
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp, coe_piOrth_apply] using h
   have c12 := reflTot_comm hQ₁ hQ₂ h12
   have c1P1 := reflTot_comm hQ₁ hP₁' h1P1
   have c1P2 := reflTot_comm hQ₁ hP₂' h1P2
@@ -152,7 +152,7 @@ theorem ff6m_N2_cover_of_p (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
       (reflTot Q u₂ * reflTot Q ((p : V ≃ₗ[ZMod 3] V) u₂)) : OGroup Q) :
         V ≃ₗ[ZMod 3] V) u₁ = -u₁
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [reflTot_apply_of_polar_eq_zero ((p : V ≃ₗ[ZMod 3] V) u₂) u₁
         ((QuadraticMap.polar_comm Q ((p : V ≃ₗ[ZMod 3] V) u₂) u₁).trans h1P2),
       reflTot_apply_of_polar_eq_zero u₂ u₁
@@ -193,7 +193,7 @@ theorem ff6m_N2_cover_of_p (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
       (reflTot Q u₂ * reflTot Q ((p : V ≃ₗ[ZMod 3] V) u₂)) : OGroup Q) :
         V ≃ₗ[ZMod 3] V) v = v
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [reflTot_apply_of_polar_eq_zero ((p : V ≃ₗ[ZMod 3] V) u₂) v
         ((QuadraticMap.polar_comm Q ((p : V ≃ₗ[ZMod 3] V) u₂) v).trans hv4),
       reflTot_apply_of_polar_eq_zero u₂ v

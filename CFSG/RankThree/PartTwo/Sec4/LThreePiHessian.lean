@@ -166,13 +166,13 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 theorem fourierMat_mul_fourierBar {τ : K} (hs : 1 + τ + τ ^ 2 = 0) :
     fourierMat τ * fourierBar τ = (3 : K) • 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fourierMat, fourierBar, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [fourierMat, fourierBar] <;>
     grind
 
 theorem fourierBar_mul_fourierMat {τ : K} (hs : 1 + τ + τ ^ 2 = 0) :
     fourierBar τ * fourierMat τ = (3 : K) • 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [fourierMat, fourierBar, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [fourierMat, fourierBar] <;>
     grind
 
 theorem one_sub_ne_zero_of_sum {τ : K} (h3 : (3 : K) ≠ 0) (hs : 1 + τ + τ ^ 2 = 0) :
@@ -231,11 +231,27 @@ theorem fourierGL_mem_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {�
       apply h3
       have : (1 - τ) * (1 - τ ^ 2) = 3 := by linear_combination hτ - hs
       rw [← this, h0, mul_zero]
-    rw [coe_fourierGL]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [fourierMat, mul_apply, Fin.sum_univ_three, map_inv₀, hbτ] <;>
-      field_simp <;> grind
+    have hb1 : h.bar (1 - τ) = 1 - τ ^ 2 := by rw [map_sub, map_one, hbτ]
+    have hb2 : h.bar (τ ^ 2) = τ := by
+      rw [map_pow, hbτ, ← pow_mul, show (2 : ℕ) * 2 = 3 + 1 from rfl, pow_add, hτ, one_mul,
+        pow_one]
+    have hbarTA : (((1 - τ)⁻¹ • fourierMat τ).map h.bar)ᵀ =
+        (1 - τ ^ 2)⁻¹ • fourierBar τ := by
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [fourierMat, fourierBar, Matrix.transpose_apply, Matrix.map_apply, map_inv₀, hb1,
+          hbτ, hb2]
+    rw [coe_fourierGL, hbarTA]
+    have h3eq : (1 - τ) * (1 - τ ^ 2) = 3 := by linear_combination hτ - hs
+    have hsc : (1 - τ ^ 2)⁻¹ * (1 - τ)⁻¹ * 3 = 1 := by
+      rw [← _root_.mul_inv_rev, h3eq]
+      exact _root_.inv_mul_cancel₀ h3
+    calc (1 - τ ^ 2)⁻¹ • fourierBar τ * ((1 - τ)⁻¹ • fourierMat τ)
+        = ((1 - τ ^ 2)⁻¹ * (1 - τ)⁻¹) • (fourierBar τ * fourierMat τ) := by
+          rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+      _ = ((1 - τ ^ 2)⁻¹ * (1 - τ)⁻¹ * 3) • (1 : Matrix (Fin 3) (Fin 3) K) := by
+          rw [fourierBar_mul_fourierMat hs, smul_smul]
+      _ = 1 := by rw [hsc, one_smul]
   · rw [mem_slPi_true]
     exact det_fourierGL h3 hs
 
@@ -264,7 +280,7 @@ theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 := by
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, coe_cycThree, Units.val_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [pow_succ]
 
 theorem mk_eq_of_coe_eq_smul {M N : GL (Fin 3) K} {a : K}
     (h : (M : Matrix (Fin 3) (Fin 3) K) = a • (N : Matrix (Fin 3) (Fin 3) K)) :
@@ -296,7 +312,7 @@ theorem mk_fourier_diagTau :
     refine mk_eq_of_coe_eq_smul (a := τ) ?_
     rw [Units.val_mul, Units.val_mul, coe_fourierGL, coe_diagTau, coe_cycThree_inv]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [fourierMat, mul_apply, Fin.sum_univ_three] <;> grind
+    fin_cases i <;> fin_cases j <;> simp [fourierMat] <;> grind
   rw [map_mul, map_mul, map_inv] at h
   rw [h]
   group
@@ -310,7 +326,7 @@ theorem mk_fourier_cycThree :
     refine mk_eq_of_coe_eq_smul (a := τ ^ 2) ?_
     rw [Units.val_mul, Units.val_mul, coe_fourierGL, coe_diagTau, coe_cycThree]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [fourierMat, mul_apply, Fin.sum_univ_three] <;> grind
+    fin_cases i <;> fin_cases j <;> simp [fourierMat] <;> grind
   rw [map_mul, map_mul] at h
   rw [h]
   group
@@ -322,7 +338,7 @@ theorem mk_phase_diagTau :
     apply Units.ext
     rw [Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp
   rw [← map_mul, h, map_mul]
   group
 
@@ -335,7 +351,7 @@ theorem mk_phase_cycThree :
     refine mk_eq_of_coe_eq_smul (a := τ) ?_
     rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau, coe_cycThree]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+    fin_cases i <;> fin_cases j <;> simp <;> grind
   rw [map_mul, map_mul, map_mul] at h
   rw [h]
   group
@@ -348,7 +364,7 @@ theorem mk_diagTau_cycThree :
     refine mk_eq_of_coe_eq_smul (a := τ ^ 2) ?_
     rw [Units.val_mul, Units.val_mul, coe_diagTau, coe_cycThree]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+    fin_cases i <;> fin_cases j <;> simp <;> grind
   rw [map_mul, map_mul] at h
   exact h.symm
 

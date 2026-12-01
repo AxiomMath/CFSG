@@ -214,7 +214,7 @@ variable (K) in
       map_one' := by
         ext a b
         change (1 : Matrix (Fin (2 + k)) (Fin (2 + k)) K) a.1 b.1 = _
-        simp only [one_apply, Subtype.ext_iff]
+        simp only [Matrix.one_apply, Subtype.ext_iff]
       map_mul' := fun g h => stdRhoMat_mul hk g.2 h.2 }
 
 theorem stdX_sub_one_sq_apply (hk : 2 ≤ k) {g : SpecialLinearGroup (Fin (2 + k)) K}
@@ -242,8 +242,8 @@ theorem stdX_sub_one_sq_apply (hk : 2 ≤ k) {g : SpecialLinearGroup (Fin (2 + k
   have hmid : ∀ a b : StdMid hk, N a.1 b.1 = 0 := by
     intro a b
     have := congrFun (congrFun hρ a) b
-    rw [stdRhoMat, submatrix_apply, one_apply] at this
-    rw [hN, Matrix.sub_apply, this, one_apply]
+    rw [stdRhoMat, submatrix_apply, Matrix.one_apply] at this
+    rw [hN, Matrix.sub_apply, this, Matrix.one_apply]
     split_ifs with h1 h2 h2
     · exact sub_self _
     · exact absurd (congrArg Subtype.val h1) h2
@@ -336,8 +336,8 @@ theorem stdRhoMat_trSL (hk : 2 ≤ k) {a b : StdMid hk} (hab : a ≠ b) (c : K) 
       SpecialLinearGroup (Fin (2 + k)) K) : Matrix (Fin (2 + k)) (Fin (2 + k)) K) =
         1 + single a b c := by
   ext x y
-  rw [stdRhoMat, submatrix_apply, coe_trSL, Matrix.add_apply, Matrix.add_apply, one_apply,
-    one_apply, single_apply, single_apply]
+  rw [stdRhoMat, submatrix_apply, coe_trSL, Matrix.add_apply, Matrix.add_apply, Matrix.one_apply,
+    Matrix.one_apply, single_apply, single_apply]
   simp only [Subtype.ext_iff]
 
 end Rho

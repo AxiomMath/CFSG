@@ -68,7 +68,8 @@ theorem gram_ext2 (A : Matrix (Fin 4) (Fin 4) R) :
   rw [det_fin_four]
   ext p q
   fin_cases p <;> fin_cases q <;>
-    simp [ext2, wedgePairing, Matrix.mul_apply, Fin.sum_univ_six, pairFst, pairSnd] <;> ring
+    simp [ext2, wedgePairing, Matrix.mul_apply, Fin.sum_univ_six, pairFst, pairSnd,
+      Function.swap] <;> ring
 
 theorem pfSigned_ext2 (A : Matrix (Fin 4) (Fin 4) R) (x : Fin 6 → R) :
     pfSigned (ext2 A *ᵥ x) = A.det * pfSigned x := by

@@ -197,7 +197,7 @@ theorem isOrdinary_iff_isStrictGallery {y : C} (hy : y ∈ X.residue J x) {η : 
       refine ⟨(hadj y hy p.2 hpR p.1 hp).mpr (Or.inr h1), fun h => ?_,
         (ih hpR hJ').mpr ⟨h2, fun q hq => h3 q (by simp [hq])⟩⟩
       rw [← h, hB.eq_one_self hy] at h1
-      exact cs.simple_ne_one _ h1.symm
+      exact CFSG.LieType.Chevalley.CosetBuilding.simple_ne_one (cs := cs) p.1 h1.symm
 
 theorem eq_of_isOrdinary_of_isBuildingOn {y : C} (hy : y ∈ X.residue J x) {η η' : List (ι × C)}
     (hη : X.IsOrdinary y η) (hη' : X.IsOrdinary y η') (hJ : ∀ i ∈ galleryType η, i ∈ J)

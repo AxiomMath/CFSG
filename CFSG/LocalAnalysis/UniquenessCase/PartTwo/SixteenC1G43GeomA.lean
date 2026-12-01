@@ -89,7 +89,8 @@ theorem s16c1G43_fixed_mem {D : Data G} (h42 : R16_42 D) {V L : Subgroup G}
     omega
   have hmQ : E3.mQuot B X = 3 := by
     unfold E3.mQuot
-    rw [hXB8, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+    rw [hXB8, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   have hmX : E3.mQuot (conjSubgroup V g) X = 4 := by
     rw [E3.mQuot_add hXB hBg, hmQ, hm]
   have hXgam : X ∈ E3.gammaSet V 4 D.M := ⟨hXM, g, hXg, hmX⟩

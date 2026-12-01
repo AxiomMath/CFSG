@@ -332,7 +332,7 @@ private theorem le_centralizer_or_le_normalizer_of_quasisimple
     · exact (hnotFF hFF).elim
 
 theorem center_statedSU_pow_three {n : ℕ} {F : Type} [Field F] [Finite F]
-    [Fact (Nat.Prime 2)] [CharP F 2] (hn : 2 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) :
+    [CharP F 2] (hn : 2 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) :
     ∀ z ∈ Subgroup.center (StatedSU 3 (2 ^ n) F), z ^ 3 = 1 := by
   have hnq : ((3 : ℕ), 2 ^ n) ≠ (3, 2) := by
     intro h

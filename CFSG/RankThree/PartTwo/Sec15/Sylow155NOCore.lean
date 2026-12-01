@@ -135,7 +135,7 @@ private theorem le_or_sup_eq {Q : Type*} [Group Q] (π : Γ →* Q) {T K : Subgr
     (hker : f.ker = K.subgroupOf T) {L : Subgroup Q} (hLS : L ≤ T.map π)
     (hLn : ∀ s ∈ T.map π, ∀ l ∈ L, s * l * s⁻¹ ∈ L) :
     L ≤ K.map π ∨ L ⊔ K.map π = T.map π := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   set L' : Subgroup ↥T := L.comap (π.comp T.subtype) with hL'
   have hmem : ∀ t : ↥T, t ∈ L' ↔ π t ∈ L := fun t => Iff.rfl
   have hL'n : L'.Normal := ⟨fun a ha g => by
@@ -326,19 +326,19 @@ private theorem inf_le_or {J₁ J₂ S N : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = 
     Subgroup.card_dvd_of_le (sup_le inf_le_left inf_le_left)
   rw [hprod] at hsup
   have hSne : Nat.card S ≠ 0 := Nat.card_pos.ne'
-  have hpow : 3 ^ padicValNat 3 (Nat.card S) ∣ Nat.card S := pow_padicValNat_dvd
+  have hpow : 3 ^ multiplicity 3 (Nat.card S) ∣ Nat.card S := pow_multiplicity_dvd 3 _
   have h3a₁ := hdiv _ inf_le_left hs₁ _ hpow
   have h3a₂ := hdiv _ inf_le_left hs₂ _ hpow
-  have h33 : 3 ^ (padicValNat 3 (Nat.card S) + padicValNat 3 (Nat.card S)) ∣ Nat.card S := by
+  have h33 : 3 ^ (multiplicity 3 (Nat.card S) + multiplicity 3 (Nat.card S)) ∣ Nat.card S := by
     rw [pow_add]
     exact (Nat.mul_dvd_mul h3a₁ h3a₂).trans hsup
-  have hle : padicValNat 3 (Nat.card S) + padicValNat 3 (Nat.card S) ≤
-      padicValNat 3 (Nat.card S) := (padicValNat_dvd_iff_le hSne).1 h33
+  have hle : multiplicity 3 (Nat.card S) + multiplicity 3 (Nat.card S) ≤
+      multiplicity 3 (Nat.card S) := (multiplicity_dvd_iff_le hSne).1 h33
   have h3S : 3 ∣ Nat.card S := by
     rw [hSN]
     exact Dvd.dvd.mul_right (by norm_num) _
-  have h1le : 1 ≤ padicValNat 3 (Nat.card S) :=
-    (padicValNat_dvd_iff_le hSne).1 (by simpa using h3S)
+  have h1le : 1 ≤ multiplicity 3 (Nat.card S) :=
+    (multiplicity_dvd_iff_le hSne).1 (by simpa using h3S)
   omega
 
 private theorem core_of_left {J₁ J₂ S N : Subgroup Q}

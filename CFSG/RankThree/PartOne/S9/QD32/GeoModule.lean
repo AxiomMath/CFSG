@@ -109,7 +109,7 @@ theorem frattini_module_geometry {G : Type} [Group G] [Finite G] {q : ℕ} (hq :
     have hρz' : frattiniRep q ρS ⟨z, hzS⟩ = -1 := by rw [hz']; exact hρz
     have h := congrArg (fun f : Module.End (ZMod q) (Additive (↥D ⧸ frattini ↥D)) =>
         f (Additive.ofMul ((⟨d, hd⟩ : ↥D) : ↥D ⧸ frattini ↥D))) hρz'
-    simp only [frattiniRep_apply, LinearMap.neg_apply, Module.End.one_apply] at h
+    simp only [frattiniRep_apply, LinearMap.neg_apply, one_apply_eq_self] at h
     have h' : (((ρS ⟨z, hzS⟩ ⟨d, hd⟩ : ↥D)) : ↥D ⧸ frattini ↥D) =
         ((⟨d, hd⟩ : ↥D) : ↥D ⧸ frattini ↥D)⁻¹ := by
       have := congrArg Additive.toMul h
@@ -130,7 +130,7 @@ theorem frattini_module_geometry {G : Type} [Group G] [Finite G] {q : ℕ} (hq :
       exact pow_orderOf_eq_one r'
     have hTT : ∀ v, T (T v) = v := by
       intro v
-      rw [hT, ← Module.End.mul_apply, ← map_mul, hrr, map_one, Module.End.one_apply]
+      rw [hT, ← mul_apply_eq_comp, ← map_mul, hrr, map_one, one_apply_eq_self]
     have hl : IsPGroup 2 (Subgroup.zpowers (ρS r')) := isPGroup_zpowers_map hR2 ρS r'
     have hbound : 2 * Module.finrank (ZMod q) (Module.End.eigenspace T 1) =
         Module.finrank (ZMod q) (Additive (↥D ⧸ frattini ↥D)) :=

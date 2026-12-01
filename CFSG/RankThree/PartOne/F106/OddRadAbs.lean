@@ -21,25 +21,25 @@ theorem map_perfectResidual_eq_of_commutator_le {G : Type*} [Group G] [Finite G]
     {C N : Subgroup G} (hNC : N ≤ C) (hC : ⁅C, C⁆ ≤ N) :
     (perfectResidual ↥C).map C.subtype = (perfectResidual ↥N).map N.subtype := by
   apply le_antisymm
-  · have key : ∀ k : ℕ, (derivedSeries ↥C (k + 1)).map C.subtype ≤
-        (derivedSeries ↥N k).map N.subtype := by
+  · have key : ∀ k : ℕ, (Subgroup.derivedSeries ↥C (k + 1)).map C.subtype ≤
+        (Subgroup.derivedSeries ↥N k).map N.subtype := by
       intro k
       induction k with
       | zero =>
-        rw [derivedSeries_one, derivedSeries_zero, Subgroup.map_top, Subgroup.range_subtype,
-          commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
+        rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_zero, Subgroup.map_top,
+          Subgroup.range_subtype, commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
         exact hC
       | succ k ih =>
-        rw [derivedSeries_succ, Subgroup.map_commutator, derivedSeries_succ (G := ↥N) k,
+        rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, Subgroup.derivedSeries_succ (G := ↥N) k,
           Subgroup.map_commutator]
         exact Subgroup.commutator_mono ih ih
     have hN : (perfectResidual ↥N).map N.subtype =
-        ⨅ k, (derivedSeries ↥N k).map N.subtype := by
+        ⨅ k, (Subgroup.derivedSeries ↥N k).map N.subtype := by
       rw [perfectResidual, Subgroup.map_iInf _ N.subtype_injective]
     rw [hN]
     refine le_iInf fun k => ?_
     have h1 : (perfectResidual ↥C).map C.subtype ≤
-        (derivedSeries ↥C (k + 1)).map C.subtype :=
+        (Subgroup.derivedSeries ↥C (k + 1)).map C.subtype :=
       Subgroup.map_mono (iInf_le _ (k + 1))
     exact h1.trans (key k)
   · exact le_perfectResidual_map_of_isPerfect (isPerfect_perfectResidual_map N)

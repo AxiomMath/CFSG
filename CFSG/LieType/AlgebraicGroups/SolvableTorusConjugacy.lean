@@ -24,11 +24,11 @@ theorem exists_torus_quotient_sections_of_upperTriangular_embedding
         TauCeti.CommHopfAlgCat.kernelHopfIdeal (_root_.CommHopfAlgCat.ofHom p) =
           TauCeti.FiniteTypeCommHopfAlgCat.unipotentRadicalDefiningIdeal B ∧
         j.comp p = BialgHom.id k T ∧ j'.comp p = BialgHom.id k T ∧
-        (TauCeti.AlgHom.mapDomain (A := k) j).range =
+        (BialgHom.mapDomain (A := k) j).range =
           TauCeti.CommHopfAlgCat.quotientPointsSubgroup B.obj I.val (CommAlgCat.of k k) ∧
-        (TauCeti.AlgHom.mapDomain (A := k) j').range =
+        (BialgHom.mapDomain (A := k) j').range =
           TauCeti.CommHopfAlgCat.quotientPointsSubgroup B.obj J.val (CommAlgCat.of k k) := by
-  let ρ := TauCeti.AlgHom.mapDomain (A := k) f.hom
+  let ρ := BialgHom.mapDomain (A := k) f.hom
   have hρ : Function.Injective ρ := by
     intro g h heq
     apply WithConv.ext
@@ -36,7 +36,7 @@ theorem exists_torus_quotient_sections_of_upperTriangular_embedding
     intro x
     obtain ⟨a, rfl⟩ := hf x
     have h := congrArg (fun t => t.ofConv a) heq
-    simpa only [ρ, TauCeti.AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+    simpa only [ρ, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom] using h
   let : Group.IsSolvable (WithConv
       (TauCeti.GeneralLinear.UpperTriangular.coordinateHopfAlgebra k n →ₐ[k] k)) :=
@@ -50,10 +50,10 @@ theorem exists_torus_quotient_sections_of_upperTriangular_embedding
     ((TauCeti.HopfIdeal.isMaximalTorus_iff k B.obj I.val).mp I.property).1
   have hTJ : TauCeti.torusCommHopfAlgProperty k TJ :=
     ((TauCeti.HopfIdeal.isMaximalTorus_iff k B.obj J.val).mp J.property).1
-  have hresI := hrestrict TI hTI (TauCeti.CommHopfAlgCat.mkQuotient B.obj I.val).hom
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective B.obj I.val)
-  have hresJ := hrestrict TJ hTJ (TauCeti.CommHopfAlgCat.mkQuotient B.obj J.val).hom
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective B.obj J.val)
+  have hresI := hrestrict TI hTI (CommHopfAlgCat.mkQuotient B.obj I.val).hom
+    (CommHopfAlgCat.mkQuotient_surjective B.obj I.val)
+  have hresJ := hrestrict TJ hTJ (CommHopfAlgCat.mkQuotient B.obj J.val).hom
+    (CommHopfAlgCat.mkQuotient_surjective B.obj J.val)
   obtain ⟨jI, hjI, hI⟩ := exists_section_with_maximalTorus_image_of_section B T hT p hRad j hj I hresI
   obtain ⟨jJ, hjJ, hJ⟩ := exists_section_with_maximalTorus_image_of_section B T hT p hRad j hj J hresJ
   exact ⟨T, hT, p, jI, jJ, hRad, hjI, hjJ, hI, hJ⟩
@@ -109,7 +109,7 @@ theorem unipotent_conjugacy_maximalTorusIdeals_of_upperTriangular_embedding
     · rintro ⟨t, ht⟩
       refine ⟨t, ?_⟩
       calc
-        TauCeti.AlgHom.mapDomain j' t = g⁻¹ * TauCeti.AlgHom.mapDomain j t * g := hu t
+        BialgHom.mapDomain j' t = g⁻¹ * BialgHom.mapDomain j t * g := hu t
         _ = x := by rw [ht]; group
     · rintro ⟨t, ht⟩
       refine ⟨t, ?_⟩

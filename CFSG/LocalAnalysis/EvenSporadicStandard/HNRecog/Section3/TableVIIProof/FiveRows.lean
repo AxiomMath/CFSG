@@ -41,7 +41,8 @@ theorem tableVII_row5_iff [Finite G] (hT6 : TableVIFacts a z) {c t : G} (ht : t 
       have hv := hT6.two_part_5E t ht c h6
       have hpos : Nat.card ↥(Gxy a c) ≠ 0 := Nat.card_pos.ne'
       have h16' : 2 ^ 4 ∣ Nat.card ↥(Gxy a c) := by norm_num; exact h16
-      have h4 := (padicValNat_dvd_iff_le hpos).1 h16'
+      have h4 := (multiplicity_dvd_iff_le (p := 2) hpos).1 h16'
+      rw [Nat.padicValNat_def] at hv
       omega
 
 theorem tableVII_mem_orb5A_or_orb5E [Finite G] (h : IsF5Type a z) (hPar : ParityFacts a z)

@@ -164,10 +164,10 @@ theorem r891AutConcl_conj {X : Type} [Group X] [Finite X] {n : ℕ} (hX : Is3D4 
     (hpx : ¬ p ∣ Nat.card (R891Fix (MulAut.conj x))) : R891AutConcl n (MulAut.conj x) := by
   have hFix : R891Fix (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
     ext y
-    simp only [R891Fix, MonoidHom.eqLocus]
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [eq_comm]
-    exact mul_inv_eq_iff_eq_mul
+    rw [show y ∈ R891Fix (MulAut.conj x) ↔ (MulAut.conj x) y = y from MonoidHom.mem_eqLocusM]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute]
+    rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
+    exact eq_comm
   have hp6 : p ∣ (2 ^ n) ^ 6 - 1 := r891_dvd_pow_six_sub_one h3n
   rcases r891_three_classes hX hx3 hx1 with ⟨S, hSle, hScard⟩ | ⟨R, hxR, hRle, hcomm, hRtype⟩
   ·

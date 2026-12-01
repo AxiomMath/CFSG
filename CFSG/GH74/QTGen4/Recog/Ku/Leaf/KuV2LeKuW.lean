@@ -103,7 +103,8 @@ theorem leafHom_surjective (h : KuHyp G T M H P z) {r : G} (hr : r ∈ kuR T M)
   apply Subgroup.eq_top_of_card_eq
   rw [hR, h.card_kuV2]
 
-theorem kuV2_le_P [KuLeaf LeafEqKuAOfElemAbelian] (h : KuHyp G T M H P z) : kuV2 T M ≤ P := by
+theorem kuV2_le_P (h : KuHyp G T M H P z) (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian) :
+    kuV2 T M ≤ P := by
   have hRP : 16 ≤ Nat.card ↥(kuR T M ⊓ P) := by
     have h1 := Subgroup.relIndex_mul_card (H := kuR T M) (K := P)
     rw [h.card_P] at h1
@@ -123,7 +124,7 @@ theorem kuV2_le_P [KuLeaf LeafEqKuAOfElemAbelian] (h : KuHyp G T M H P z) : kuV2
       by_contra hxV
       exact hc ⟨x, hx.1, hx.2, hxV⟩
     have h1 := Subgroup.card_le_of_le hsub
-    have h2 := h.card_pCore_M_inf_P
+    have h2 := h.card_pCore_M_inf_P hKuLeaf
     omega
   intro x hx
   obtain ⟨v, hv⟩ := leafHom_surjective h hpR hpV ⟨x, hx⟩
@@ -134,10 +135,10 @@ theorem kuV2_le_P [KuLeaf LeafEqKuAOfElemAbelian] (h : KuHyp G T M H P z) : kuV2
   rw [← hval, show p⁻¹ * (v : G) * p * (v : G)⁻¹ = p⁻¹ * ((v : G) * p * (v : G)⁻¹) by group]
   exact P.mul_mem (P.inv_mem hpP) hconj
 
-theorem kuV2_le_kuW_core [KuLeaf LeafEqKuAOfElemAbelian] (h : KuHyp G T M H P z) :
+theorem kuV2_le_kuW_core (h : KuHyp G T M H P z) (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian) :
     kuV2 T M ≤ kuW P H := by
   have := h.isEA_quot_P
-  have hV2P : kuV2 T M ≤ P := h.kuV2_le_P
+  have hV2P : kuV2 T M ≤ P := h.kuV2_le_P hKuLeaf
   obtain ⟨u, hu, hcos⟩ := h.exists_u_coset
   have hnu : u ∉ P := fun hup =>
     (hcos 1 (pCoreOf 2 H).one_mem).mp (by rwa [one_mul]) P.one_mem
@@ -243,10 +244,10 @@ theorem kuV2_le_kuW_core [KuLeaf LeafEqKuAOfElemAbelian] (h : KuHyp G T M H P z)
 end KuHyp
 
 theorem leafKuV2LeKuW
-    [KuLeaf LeafEqKuAOfElemAbelian]
+    (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian)
     : LeafKuV2LeKuW := by
   intro G _ _ T M H P z h
-  exact KuHyp.kuV2_le_kuW_core h
+  exact KuHyp.kuV2_le_kuW_core h hKuLeaf
 
 
 end CFSG.GH74.QTGen4.Ku

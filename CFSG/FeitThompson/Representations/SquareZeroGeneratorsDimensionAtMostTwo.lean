@@ -34,7 +34,7 @@ theorem mem_stabilizer_of_mapsTo {U : Submodule k V} {u : (End k V)ˣ}
   have key : U.map (u : End k V) = U := by
     refine le_antisymm (Submodule.map_le_iff_le_comap.mpr fun x hx => h x hx) fun x hx => ?_
     refine Submodule.mem_map.mpr ⟨((u⁻¹ : (End k V)ˣ) : End k V) x, h' x hx, ?_⟩
-    rw [← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp]
     simp
   exact key
 
@@ -78,14 +78,14 @@ theorem rank_le_two_of_sq_eq_zero_of_isIrreducible {X Y : End k V} {t : k} {u w 
   set v : V := X x with hv
   have hXv : X v = 0 := by
     have h1 : (X * X) x = 0 := by rw [← sq, hX]; simp
-    simpa [Module.End.mul_apply] using h1
+    simpa [mul_apply_eq_comp] using h1
   have hXYv : X (Y v) = t • v := by
     have h1 : (X * Y + Y * X) v = (t • (1 : End k V)) v := by rw [hXY]
-    simpa only [LinearMap.add_apply, Module.End.mul_apply, hXv, map_zero, add_zero,
-      LinearMap.smul_apply, Module.End.one_apply] using h1
+    simpa only [LinearMap.add_apply, mul_apply_eq_comp, hXv, map_zero, add_zero,
+      LinearMap.smul_apply, one_apply_eq_self] using h1
   have hYYv : Y (Y v) = 0 := by
     have h1 : (Y * Y) v = 0 := by rw [← sq, hY]; simp
-    simpa [Module.End.mul_apply] using h1
+    simpa [mul_apply_eq_comp] using h1
   set U : Submodule k V := Submodule.span k {v, Y v} with hU
   have hvU : v ∈ U := Submodule.subset_span (by simp)
   have hYvU : Y v ∈ U := Submodule.subset_span (by simp)

@@ -52,7 +52,7 @@ theorem symm_proj_transvection_ne_one (hK : Nat.card K = 2)
     exact e.symm.injective (h1.trans (map_one _).symm)
   have h3 := congrArg (fun A : SpecialLinearGroup (Fin n) K => (A : Matrix (Fin n) (Fin n) K) i j)
     (eq_of_proj_eq_of_card_two hK h2)
-  simp [SpecialLinearGroup.transvection_coe, one_apply, hij] at h3
+  simp [SpecialLinearGroup.transvection_coe] at h3
 
 omit [Finite G] [Finite K] in
 theorem modelToG_sup_sup (e : L ≃* LinearFlag.projectiveSL n K)

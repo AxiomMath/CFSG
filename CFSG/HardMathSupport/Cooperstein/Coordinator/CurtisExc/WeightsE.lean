@@ -60,7 +60,7 @@ theorem wt_nProd (ρ : Representation k (adjointGroup τ K) V) (l : List (Fin τ
     {x : Fin τ.rank → ℤ} {v : V} (hv : v ∈ wtE ρ x) :
     ρ (nProd τ K l) v ∈ wtE ρ (l.foldr (refE τ) x) := by
   induction l with
-  | nil => rw [nProd_nil, map_one, Module.End.one_apply]; exact hv
+  | nil => rw [nProd_nil, map_one, one_apply_eq_self]; exact hv
   | cons j l ih =>
     rw [nProd_cons, ← act_mul, List.foldr_cons]
     exact wt_nC_E ρ j ih

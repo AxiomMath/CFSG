@@ -104,11 +104,11 @@ theorem card_le_of_fixes_isotropic {Q : Type} [Finite Q] (ρ : Q → Module.End 
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, hb x q, map_smul, ih, smul_smul, ← pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hb x q, map_smul, ih, smul_smul, ← pow_succ']
   have hcube : ∀ q (x : I), χ x q ^ 3 = 1 := by
     intro q x
     have h := hpowb q x 3
-    rw [hpow q, Module.End.one_apply] at h
+    rw [hpow q, one_apply_eq_self] at h
     have hc := congrArg (fun v => b.repr v x) h
     simpa [Basis.repr_self] using hc.symm
   let J : Finset I := Finset.univ.filter (fun x => ∃ q, χ x q ≠ 1)
@@ -208,7 +208,7 @@ theorem card_le_of_fixes_isotropic {Q : Type} [Finite Q] (ρ : Q → Module.End 
         have hxJ : x ∈ J := (hJ x).2 ⟨q, h⟩
         rw [hJe] at hxJ
         simp at hxJ
-      rw [hb x q, hxq q, one_smul, Module.End.one_apply]
+      rw [hb x q, hxq q, one_smul, one_apply_eq_self]
     have hsubs : Subsingleton Q := ⟨fun q q' => hρ ((hall q).trans (hall q').symm)⟩
     have hle : Nat.card Q ≤ 1 := Finite.card_le_one_iff_subsingleton.2 hsubs
     exact le_trans hle (Nat.one_le_pow _ _ (by norm_num))

@@ -148,7 +148,7 @@ theorem rotMatrix_symplectic (k : Fin 2) :
   ext a b
   rcases a with a | a <;> rcases b with b | b <;> fin_cases k <;> fin_cases a <;> fin_cases b <;>
     simp [Matrix.mul_apply, Fintype.sum_sum_type, rotMatrix, rotCol, Matrix.fromBlocks,
-      Pi.single_apply]
+      Pi.single_apply, Function.swap_def]
 
 theorem threeRank2_statedSp : ThreeRank2 ↥(StatedSp 2 K) :=
   threeRank2_of_rot (i := Sum.inl 0) (j := Sum.inr 0) (k := Sum.inl 1) (l := Sum.inr 1)

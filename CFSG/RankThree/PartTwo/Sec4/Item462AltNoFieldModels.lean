@@ -13,9 +13,10 @@ theorem A2_padicValNat_pow_mul {l f N0 P : ℕ} [hl : Fact l.Prime] (hP : ¬ l �
     padicValNat l ((l ^ f) ^ N0 * P) = f * N0 := by
   have hl0 : l ≠ 0 := hl.out.ne_zero
   have hP0 : P ≠ 0 := fun h => hP (h ▸ dvd_zero l)
-  rw [padicValNat.mul (p := l) (pow_ne_zero _ (pow_ne_zero _ hl0)) hP0,
-    padicValNat.eq_zero_of_not_dvd hP, add_zero, padicValNat.pow (p := l) (l ^ f) N0,
-    padicValNat.prime_pow, mul_comm]
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := l)
+      (pow_ne_zero _ (pow_ne_zero _ hl0)) hP0,
+    multiplicity_eq_zero_of_not_dvd hP, add_zero, Nat.multiplicity_pow (p := l) (l ^ f) N0,
+    Nat.multiplicity_prime_pow (p := l) f, mul_comm]
 
 theorem A2_generic {l f n z P N0 D : ℕ} [hl : Fact l.Prime]
     (hn : n * z = (l ^ f) ^ N0 * P) (hP : ¬ l ∣ P) (hz : ¬ l ∣ z)
@@ -30,8 +31,11 @@ theorem A2_generic {l f n z P N0 D : ℕ} [hl : Fact l.Prime]
     rw [zero_mul] at hn
     exact mul_ne_zero (pow_ne_zero _ hQ0) hP0 hn.symm
   have hv : padicValNat l n = f * N0 := by
-    have h1 := padicValNat.mul (p := l) hn0 hz0
-    rw [hn, A2_padicValNat_pow_mul hP, padicValNat.eq_zero_of_not_dvd hz, add_zero] at h1
+    rw [Nat.padicValNat_def]
+    have hm : multiplicity l ((l ^ f) ^ N0 * P) = f * N0 := by
+      rw [← Nat.padicValNat_def, A2_padicValNat_pow_mul hP]
+    have h1 := Nat.multiplicity_mul (p := l) hn0 hz0
+    rw [hn, hm, multiplicity_eq_zero_of_not_dvd hz, add_zero] at h1
     exact h1.symm
   refine ⟨hv, ?_⟩
   have hpos : 0 < (l ^ f) ^ N0 := Nat.pos_of_ne_zero (pow_ne_zero _ hQ0)

@@ -50,7 +50,7 @@ theorem finrank_invariants_le_of_basis {K k V : Type*} [Field K] [Field k]
       ⨅ g : G, LinearMap.ker (Matrix.toLin' ((N g).map ι) - 1) := by
     ext x
     simp only [Submodule.mem_map, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-      Module.End.one_apply, sub_eq_zero, Representation.mem_invariants]
+      one_apply_eq_self, sub_eq_zero, Representation.mem_invariants]
     constructor
     · rintro ⟨v, hv, rfl⟩ g
       show Matrix.toLin' ((N g).map ι) (b.equivFun v) = b.equivFun v

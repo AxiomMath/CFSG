@@ -53,7 +53,7 @@ theorem theta_mem_alternatingGroup (hperf : ⁅L, L⁆ = L) (θ : ↥(L ⊔ S) �
   have h2 : commutator ↥L = ⊤ := by
     apply Subgroup.map_injective L.subtype_injective
     rw [Subgroup.map_subtype_commutator, hperf, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h3 : l ∈ f.ker := Abelianization.commutator_subset_ker f (h2 ▸ Subgroup.mem_top l)
+  have h3 : l ∈ f.ker := Group.Abelianization.commutator_le_ker f (h2 ▸ Subgroup.mem_top l)
   exact mem_alternatingGroup.2 (MonoidHom.mem_ker.1 h3)
 
 theorem conj_eq_of_fix (hN : 7 ≤ N)

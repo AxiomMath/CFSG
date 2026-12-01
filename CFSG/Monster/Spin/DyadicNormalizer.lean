@@ -63,7 +63,7 @@ theorem trace_transpose_mul_mem_dyadic {M N : Matrix SpinIdx SpinIdx ℚ}
     (hM : ∀ i j, M i j ∈ dyadic) (hN : ∀ i j, N i j ∈ dyadic) : trace (Mᵀ * N) ∈ dyadic := by
   rw [trace]
   refine dyadic.sum_mem fun i _ => ?_
-  rw [diag_apply, mul_apply]
+  rw [Matrix.diag_apply, Matrix.mul_apply]
   exact dyadic.sum_mem fun j _ => dyadic.mul_mem (hM j i) (hN j i)
 
 theorem inv_4096_mem_dyadic : (4096 : ℚ)⁻¹ ∈ dyadic :=

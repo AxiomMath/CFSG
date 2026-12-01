@@ -31,7 +31,7 @@ theorem torusDiag_mem_sp {m : ℕ} {d : Fin m ⊕ Fin m → Kˣ}
   rw [mul_diagonal, diagonal_mul]
   rcases u with i | i <;> rcases v with j | j
   · simp
-  · simp only [fromBlocks_apply₁₂, one_apply]
+  · simp only [fromBlocks_apply₁₂, Matrix.one_apply]
     split_ifs with hij
     · subst hij
       rw [mul_one]

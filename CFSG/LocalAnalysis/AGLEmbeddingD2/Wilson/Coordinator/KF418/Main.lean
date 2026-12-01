@@ -37,7 +37,7 @@ theorem card_centralizer_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* 
     simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨z, hz, rfl⟩
-      rw [← map_mul, ← map_mul, hz]
+      exact hz.map e.toMonoidHom
     · intro hy
       refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
       apply e.injective

@@ -39,6 +39,7 @@ theorem le_normalizer_commutator49 {S A B : Subgroup G}
 theorem normal_eq_top_of_isAlt_five {G : Type} [Group G]
     (hG : CFSG.LocalAnalysis.UniquenessCase.UC22.IsAlt G 5)
     {H : Subgroup G} [H.Normal] {a : G} (ha : a ∈ H) (ha1 : a ≠ 1) : H = ⊤ := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   obtain ⟨e⟩ := hG
   have hHmap : (H.map e.toMonoidHom).Normal :=
     (inferInstance : H.Normal).map e.toMonoidHom e.surjective
@@ -158,7 +159,7 @@ private noncomputable def base_LkAction {H' : Type} [Group H'] {V : Type*} [AddC
   map_mul' := by
     intro a b
     ext w
-    simp only [LinearMap.restrict_apply, Module.End.mul_apply, map_mul, Units.val_mul]
+    simp only [LinearMap.restrict_apply, mul_apply_eq_comp, map_mul, Units.val_mul]
 
 private theorem base_normal_eq_top_of_pCore_lt {L : Type} [Group L]
     (hLalt : IsAlt (L ⧸ CFSG.pCore 2 L) 5) {K : Subgroup L} [K.Normal]
@@ -264,10 +265,10 @@ theorem chief_struct49_fixed_I_invariant {H X L Q I : Subgroup G} (h : Setup49 H
   have h4 : (ρ (Subgroup.inclusion (I_le_H h) g')).val =
       ((ρ n)⁻¹).val * (ρ (Subgroup.inclusion (I_le_H h) g)).val * (ρ n).val := by
     rw [hρg', Units.val_mul, Units.val_mul]
-  rw [h4, Module.End.mul_apply, Module.End.mul_apply] at h3
+  rw [h4, mul_apply_eq_comp, mul_apply_eq_comp] at h3
   have h5 : (ρ n).val * ((ρ n)⁻¹).val = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  rw [← Module.End.mul_apply, h5, Module.End.one_apply] at h3
+  rw [← mul_apply_eq_comp, h5, one_apply_eq_self] at h3
   exact h3
 
 def CV_I {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {N M : Subgroup G}
@@ -617,13 +618,13 @@ theorem finrank_eq_of_mutual {S Si : Module.End (ZMod 2) V} (hSiS : Si * S = 1)
       intro w
       apply Subtype.ext
       change S (Si (w : V)) = (w : V)
-      rw [← Module.End.mul_apply, hSSi, Module.End.one_apply])
+      rw [← mul_apply_eq_comp, hSSi, one_apply_eq_self])
     (by
       apply LinearMap.ext
       intro v
       apply Subtype.ext
       change Si (S (v : V)) = (v : V)
-      rw [← Module.End.mul_apply, hSiS, Module.End.one_apply])
+      rw [← mul_apply_eq_comp, hSiS, one_apply_eq_self])
   exact e.finrank_eq
 
 omit [Finite V] in
@@ -631,7 +632,7 @@ theorem e2_decomp_vec {P Q : Module.End (ZMod 2) V} (hP : P ^ 3 = 1) (hQ : Q ^ 3
     (hPQ : P * Q = Q * P) (v : V) :
     v = e2 P v + e2 (P * Q) v + e2 (P * Q ^ 2) v + e2 Q v + e2 P (e2 Q v) := by
   have h := LinearMap.congr_fun (e2_end_sum P Q hP hQ hPQ) v
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at h
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at h
   calc v = (v + e2 P (e2 Q v)) + e2 P (e2 Q v) := by
         rw [add_assoc, add_self_eq_zero_zmod2, add_zero]
     _ = _ := by rw [← h]
@@ -643,7 +644,7 @@ theorem le_ker_e2_of_fpf {Z : Module.End (ZMod 2) V} (hZ : Z ^ 3 = 1) {D : Submo
   rw [LinearMap.mem_ker]
   apply hfpf (e2 Z v)
   · rw [e2_eq Z hZ]
-    simp only [LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp]
     exact D.add_mem (D.add_mem hv (hD v hv)) (hD _ (hD v hv))
   · exact g_apply_e2 Z hZ v
 
@@ -695,7 +696,7 @@ private theorem base_S_maps_fixed_AB {A B S : Module.End (ZMod 2) V} (hA : A ^ 3
   rintro v ⟨hvP, hv⟩
   refine ⟨hP v hvP, (mem_range_e2_iff (A * B ^ 2) hg3 (S v)).mpr ?_⟩
   have hv' : (A * B) v = v := (mem_range_e2_iff (A * B) hAB3 v).mp hv
-  have hv2 : ((A * B) ^ 2) v = v := by rw [pow_two, Module.End.mul_apply, hv', hv']
+  have hv2 : ((A * B) ^ 2) v = v := by rw [pow_two, mul_apply_eq_comp, hv', hv']
   calc (A * B ^ 2) (S v) = ((A * B ^ 2) * S) v := rfl
     _ = (S * (A * B) ^ 2) v := by rw [hg]
     _ = S (((A * B) ^ 2) v) := rfl
@@ -900,8 +901,8 @@ theorem eq_zero_of_fixed {v : Additive (N ⧸ M.subgroupOf N)}
       simp only [Subgroup.coe_mul, Subgroup.coe_inclusion, hg_eq]
     change (chiefRep (p := 2) c.chief.2.1 c.chief.2.2.1
       (Subgroup.inclusion (I_le_H c.setup) g)).val v = v
-    rw [hlincl, map_mul, map_mul, Units.val_mul, Units.val_mul, Module.End.mul_apply,
-      Module.End.mul_apply]
+    rw [hlincl, map_mul, map_mul, Units.val_mul, Units.val_mul, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     exact (congrArg _ (congrArg _ (h2 ⟨l2, c.Lc_H 2 hl2⟩ hl2))).trans
       ((congrArg _ (h1 ⟨l1, c.Lc_H 1 hl1⟩ hl1)).trans (h0 ⟨l0, c.Lc_H 0 hl0⟩ hl0))
   rw [CV_I_eq_bot c.setup c.chief c.nontriv] at hmem

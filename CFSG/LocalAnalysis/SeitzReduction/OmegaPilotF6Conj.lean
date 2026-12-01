@@ -87,15 +87,15 @@ theorem eq_conj_torusLin_of_apply {a b : Fin d} (h : IsHypCoord Q a b)
     g = A * torusLin a b c * A⁻¹ := by
   have key : A⁻¹ * g * A = torusLin a b c := by
     refine h.linearEquiv_ext ?_ ?_ fun x hx => ?_
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hAu, hgu, map_smul, ← hAu,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hAu, hgu, map_smul, ← hAu,
         LinearEquiv.inv_apply_apply', torusLin_single_left h.ne]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hAv, hgv, map_smul, ← hAv,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hAv, hgv, map_smul, ← hAv,
         LinearEquiv.inv_apply_apply', torusLin_single_right h.ne]
     · have h1 : polar Q (A x) u = 0 := by
         rw [← hAu, polar_map_of_mem hA, polar_comm, h.polar_left, hx.2]
       have h2 : polar Q (A x) v = 0 := by
         rw [← hAv, polar_map_of_mem hA, polar_comm, h.polar_right, hx.1]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgx _ h1 h2,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hgx _ h1 h2,
         LinearEquiv.inv_apply_apply', torusLin_eq_self_of hx.1 hx.2]
   calc g = A * (A⁻¹ * g * A) * A⁻¹ := by group
     _ = A * torusLin a b c * A⁻¹ := by rw [key]

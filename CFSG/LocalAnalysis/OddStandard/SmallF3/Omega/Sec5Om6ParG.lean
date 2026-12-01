@@ -28,7 +28,7 @@ theorem om6par_comm_t [FiniteDimensional (ZMod 3) V] {y : simGroup Q} (hy : simA
   have h1 := congrArg (fun s : OGroup Q => (s : V ≃ₗ[ZMod 3] V)) hy
   simp only [coe_simAct] at h1
   have h2 := congrArg (fun s : V ≃ₗ[ZMod 3] V => s v) (mul_inv_eq_iff_eq_mul.mp h1)
-  simpa only [LinearEquiv.mul_apply] using h2
+  simpa only [mul_apply_eq_comp] using h2
 
 theorem Om6Par.preserve_W (D : Om6Par Q t) {y : simGroup Q} (hy : simAct Q y t = t) :
     ∀ w ∈ commSp t, (y : V ≃ₗ[ZMod 3] V) w ∈ commSp t := by
@@ -65,7 +65,7 @@ theorem Om6Par.quad_iota (X : Mat2) : Q (D.iota X) = X.det := by
   rw [← detForm_apply]
   exact D.e.map_app X
 
-theorem Om6Par.iota_injective : Function.Injective D.iota := fun _X _Y h =>
+theorem Om6Par.iota_injective : Function.Injective D.iota := fun _ _ h =>
   D.e.toLinearEquiv.injective (Subtype.ext h)
 
 theorem om6par_comm_four_right : ∀ m n : Mat2, m * n = 1 →
@@ -80,7 +80,7 @@ theorem Om6Par.conj_apply {x : simGroup Q} {σ : Mat2 ≃ₗ[ZMod 3] Mat2}
   have hσ' : ∀ Z, (x : V ≃ₗ[ZMod 3] V).symm (D.iota Z) = D.iota (σ.symm Z) := fun Z => by
     rw [LinearEquiv.symm_apply_eq, hσ, LinearEquiv.apply_symm_apply]
   rw [← map_inv D.theta a]
-  simp only [Subgroup.coe_mul, coe_simAct, Subgroup.coe_inv, LinearEquiv.mul_apply, inv_inv]
+  simp only [Subgroup.coe_mul, coe_simAct, Subgroup.coe_inv, mul_apply_eq_comp, inv_inv]
   rw [D.theta_apply_W a⁻¹ X, hσ, D.theta_apply_W a]
   exact hσ' _
 

@@ -51,7 +51,11 @@ theorem false_of_pair_of_conjInvolutions (hΩ : HypOmegaModU (.sl2 p f) Ω) (hex
   have hcard0 : Nat.card ↥(K₀ ⊓ J) ≠ 0 := Nat.card_pos.ne'
   have hcomm : Commutes K₀ J := by
     apply hcommv
-    have := one_le_padicValNat_of_dvd hcard0 hdvd2
+    have hle : padicValNat 2 (Nat.card ↥(K₀ ⊓ J)) ≤ 1 :=
+      (hΩ.omega4_commutes hex hK₀Ω hJ hK₀J).1
+    have hge : 1 ≤ padicValNat 2 (Nat.card ↥(K₀ ⊓ J)) := by
+      rw [Nat.padicValNat_def]
+      exact one_le_multiplicity_of_dvd hcard0 hdvd2
     omega
   obtain ⟨eK⟩ := hzK0.nonempty_equiv_sl2_of_exact (hex K hK)
   obtain ⟨eJ⟩ := hzJ0.nonempty_equiv_sl2_of_exact (hex J hJ)
@@ -106,7 +110,11 @@ theorem false_of_pair_of_conjInvolutions (hΩ : HypOmegaModU (.sl2 p f) Ω) (hex
     have h4 : 2 ^ 2 ∣ Nat.card ↥(K₀ ⊓ J) := by
       have := Subgroup.orderOf_dvd_natCard (K₀ ⊓ J) hmem
       rwa [hjo'] at this
-    have := (padicValNat_dvd_iff_le hcard0).mp h4
+    have hle : padicValNat 2 (Nat.card ↥(K₀ ⊓ J)) ≤ 1 :=
+      (hΩ.omega4_commutes hex hK₀Ω hJ hK₀J).1
+    have h4' : 2 ≤ multiplicity 2 (Nat.card ↥(K₀ ⊓ J)) :=
+      (multiplicity_dvd_iff_le (p := 2) (a := Nat.card ↥(K₀ ⊓ J)) (n := 2) hcard0).mp h4
+    rw [Nat.padicValNat_def] at hle
     omega
   have hm₁1 : m₁ ≠ 1 := fun h => hz₁1 (by rw [← hψm₁, h, map_one])
   obtain ⟨h, hh⟩ := hinv rR m₁ hrR2 hm₁sq hrR1 hm₁1

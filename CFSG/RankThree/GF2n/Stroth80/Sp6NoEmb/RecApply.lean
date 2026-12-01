@@ -616,7 +616,7 @@ theorem slot_pattern_eq_zero (hK : Fintype.card K = 2 ^ n) (hn : 2 ≤ n)
     rw [Representation.mem_invariants]
     constructor
     · rintro ⟨h1, h2⟩ c
-      rw [MonoidHom.comp_apply, torusTwo_apply, map_mul, Module.End.mul_apply]
+      rw [MonoidHom.comp_apply, torusTwo_apply, map_mul, mul_apply_eq_comp]
       change ρ (dSlot l c.1) (ρ (dSlot m c.2) y) = y
       rw [h2 c.2, h1 c.1]
     · intro h

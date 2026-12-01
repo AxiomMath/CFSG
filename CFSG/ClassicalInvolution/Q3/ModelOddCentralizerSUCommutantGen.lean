@@ -59,7 +59,7 @@ end Algebra
 
 section Elements
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] {ω : E}
+variable {E : Type} [Field E] [Finite E] [CharP E 3] {ω : E}
 
 theorem sigma_omega (hω : ω * ω = -1) : unitaryInvolution E 3 1 ω = -ω := by
   rw [sigma_apply]
@@ -228,7 +228,7 @@ end Commutant
 
 section CommutantSU
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3] {ω : E} {m : ℕ}
+variable {E : Type} [Field E] [Finite E] [CharP E 3] {ω : E} {m : ℕ}
 
 theorem commute_blockMat_of_commute_su {ν : Matrix (Fin m) (Fin m) E} (hω : ω * ω = -1)
     (h : ∀ X : SUid (unitaryInvolution E 3 1) m,

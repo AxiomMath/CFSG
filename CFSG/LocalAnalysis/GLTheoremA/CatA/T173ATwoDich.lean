@@ -47,7 +47,7 @@ theorem lin_two_std_dichotomy (hV : 6 ≤ Module.finrank (ZMod 2) V)
       apply LinearEquiv.ext
       intro v
       obtain ⟨a, f, rfl⟩ := S172A.GL.exists_decomp (S172A.GL.isCompl_fixSp_comSp hg3).symm v
-      simp only [LinearEquiv.mul_apply, map_add]
+      simp only [mul_apply_eq_comp, map_add]
       have e1 : y (a : V) = a := hy1 a a.2
       have e2 : y (l (a : V)) = l a := hy1 _ (S172A.GL.cent_com hlg a.2)
       have e3 : l (f : V) = f := hfixL l hl f f.2

@@ -84,11 +84,11 @@ theorem polar_comp_subtype' (U : Submodule K V) (u w : U) :
   LinearEquiv.ofLinearMap ((ρ a).restrict (hU a)) ((ρ a⁻¹).restrict (hU a⁻¹))
     (LinearMap.ext fun v => Subtype.ext (by
       show ρ a (ρ a⁻¹ v) = v
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl))
     (LinearMap.ext fun v => Subtype.ext (by
       show ρ a⁻¹ (ρ a v) = v
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl))
 
 omit [Finite K] [Finite A] [FiniteDimensional K V] in
@@ -129,8 +129,8 @@ theorem int_dvd_of_weightPlane {H : Wt.Hyperplane A p} (hH : Wt.weightSpace ρ H
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ', LinearEquiv.mul_apply, coe_restrictRep_apply, ih, pow_succ', map_mul,
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, coe_restrictRep_apply, ih, pow_succ', map_mul,
+        mul_apply_eq_comp]
   have hgp : (restrictRep ρ U hU a) ^ p = 1 := LinearEquiv.ext fun v => Subtype.ext (by
     rw [hpow, hA a, map_one]; rfl)
   have hg1 : restrictRep ρ U hU a ≠ 1 := by

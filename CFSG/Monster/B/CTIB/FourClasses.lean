@@ -73,9 +73,9 @@ theorem rank_kvMat_sub_one {v : L2} (B : Module.Basis (Fin 22) (ZMod 2) (Wv v)) 
     (kvMat B k - 1).rank = Module.finrank (ZMod 2) (LinearMap.range (wAct v k - 1)) := by
   have e : kvMat B k - 1 = (LinearMap.toMatrix B B (wAct v k - 1))ᵀ := by
     ext i j
-    rw [Matrix.transpose_apply, LinearMap.toMatrix_apply, LinearMap.sub_apply,
-      Module.End.one_apply, map_sub, Finsupp.sub_apply, Module.Basis.repr_self, Matrix.sub_apply,
-      kvMat_apply, Matrix.one_apply, Finsupp.single_apply]
+    simp only [Matrix.transpose_apply, LinearMap.toMatrix_apply, one_apply_eq_self, map_sub,
+      Module.Basis.repr_self, Matrix.sub_apply, kvMat_apply, Matrix.one_apply,
+      Finsupp.single_apply]
   rw [e, Matrix.rank_transpose, Matrix.rank_eq_finrank_range_toLin _ B B, Matrix.toLin_toMatrix]
 
 theorem finrank_wAct_congr {a b : L2} (h : a = b) (k : Kstab a) (k' : Kstab b)

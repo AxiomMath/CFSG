@@ -380,7 +380,7 @@ theorem fendel_sylow_H_aux (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) = 
   set RG := R.map (fendelHom θ) with hRG
   have hRH : RG ≤ H := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [fendelHom_apply, hH, mem_centralizer_singleton_iff, fendel_comm_iff]
+    rw [fendelHom_apply, hH, mem_centralizer_singleton_iff, commute_iff_eq, fendel_comm_iff]
     exact mem_centralizer_singleton_iff.1 (hRt hx)
   have hRGp : IsPGroup 2 (RG.subgroupOf H) := (hR.map _).of_equiv (subgroupOfEquivOfLe hRH).symm
   refine ⟨hRH, hRGp, not_dvd_index_of_normalizer hRGp fun n hn hnp => ?_⟩
@@ -445,7 +445,7 @@ theorem fendel_sylow_H_aux (hD : FendelLocalData C0 z a t0) (hθ : (θ z : G) = 
     rw [mem_subgroupOf, mem_subgroupOf]
     show (y : C0) ∈ R ↔ m * y * m⁻¹ ∈ R
     have hyH : (θ y : G) ∈ H := by
-      rw [hH, mem_centralizer_singleton_iff, fendel_comm_iff]
+      rw [hH, mem_centralizer_singleton_iff, commute_iff_eq, fendel_comm_iff]
       exact mem_centralizer_singleton_iff.1 y.2
     have h1 := hn ⟨θ y, hyH⟩
     rw [mem_subgroupOf, mem_subgroupOf] at h1

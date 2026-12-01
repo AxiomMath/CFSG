@@ -190,7 +190,7 @@ theorem ggSporK_bmPCentralF1F4_gmat_seven :
   exact ⟨fun s hs hno => (key s hs hno).1, fun s hs hno => (key s hs hno).2⟩
 
 theorem ggSporK_bmPCentralF1F4_M_seven_of_simple
-    [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+    (hfin : Finite (TauCeti.CFSGIndex.sporadic .M).Group)
     (hS : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMPCentralF1 7 (TauCeti.CFSGIndex.sporadic .M).Group ∧
       BMPCentralF4 7 (TauCeti.CFSGIndex.sporadic .M).Group := by
@@ -205,11 +205,10 @@ theorem ggSporK_bmPCentralF1F4_M_seven_of_simple
     bmPCentralF4_of_mulEquiv 7 f.symm ggSporK_bmPCentralF1F4_gmat_seven.2⟩
 
 theorem ggSporK_bmCentreZ_M_seven_of_simple
-    [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+    (hfin : Finite (TauCeti.CFSGIndex.sporadic .M).Group)
     (hS : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMCentreZ 7 (TauCeti.CFSGIndex.sporadic .M).Group :=
-  haveI : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  bmCentreZ_of_F1_F4 7 _ (ggSporK_bmPCentralF1F4_M_seven_of_simple hS).1
-    (ggSporK_bmPCentralF1F4_M_seven_of_simple hS).2
+  bmCentreZ_of_F1_F4 7 _ (ggSporK_bmPCentralF1F4_M_seven_of_simple hfin hS).1
+    (ggSporK_bmPCentralF1F4_M_seven_of_simple hfin hS).2
 
 end CFSG.StandardType.SporadicShape

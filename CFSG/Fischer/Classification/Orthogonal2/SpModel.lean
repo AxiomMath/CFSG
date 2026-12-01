@@ -117,7 +117,7 @@ theorem spT_mul_comm_iff (hf : f.IsAlt) (hnd : f.Nondegenerate) {a b : U} (ha : 
   · intro h0
     have hba : f b a = 0 := by rw [OrthoF2.isAlt_symm hf]; exact h0
     refine Subtype.ext (LinearEquiv.ext fun x => ?_)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, spT_apply, map_add, map_smul, h0, hba,
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp, spT_apply, map_add, map_smul, h0, hba,
       zero_smul, add_zero]
     abel
 
@@ -131,20 +131,20 @@ theorem exists_mulEquiv_isometryGroup_of_fischerLinearModel {G : Type} [Group G]
     (halt : ∀ x, b x x = 0)
     (hsp : fischerLinearModel D (fischerMatrixGroup fun A => ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y)
       (fischerTransvections (fun x y => b x y) fun v => v ≠ 0)) :
-    ∃ Φ : G ≃* TauCeti.BilinForm.isometryGroup b,
+    ∃ Φ : G ≃* LinearMap.BilinForm.isometryGroup b,
       ∀ g, g ∈ D ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v := by
   obtain ⟨φ, hφ⟩ := hsp
   have hmap : (fischerMatrixGroup fun A : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2) =>
       ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y).map (toLinEquiv (Fin (2 * m)) (ZMod 2)).toMonoidHom =
-        TauCeti.BilinForm.isometryGroup b := by
+        LinearMap.BilinForm.isometryGroup b := by
     ext L
     rw [Subgroup.mem_map_equiv, CFSG.Fischer.Classification.mem_fischerMatrixGroup_bilin_iff,
-      TauCeti.BilinForm.mem_isometryGroup_iff]
+      LinearMap.BilinForm.mem_isometryGroup_iff]
     refine forall₂_congr fun x y => ?_
     rw [← toLinEquiv_apply, ← toLinEquiv_apply, MulEquiv.apply_symm_apply]
   let Θ := ((toLinEquiv (Fin (2 * m)) (ZMod 2)).subgroupMap _).trans
     (MulEquiv.subgroupCongr hmap)
-  have hΘ : ∀ A x, ((Θ A : TauCeti.BilinForm.isometryGroup b) :
+  have hΘ : ∀ A x, ((Θ A : LinearMap.BilinForm.isometryGroup b) :
       (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x =
       ((A : GL (Fin (2 * m)) (ZMod 2)) : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2)) *ᵥ x :=
     fun _ _ => rfl
@@ -153,7 +153,7 @@ theorem exists_mulEquiv_isometryGroup_of_fischerLinearModel {G : Type} [Group G]
       CFSG.Fischer.Classification.eq_sympTransvectionGL_of_mem_fischerTransvections halt
         ((hφ g).mp hg)
     refine ⟨v, hv, Subtype.ext (LinearEquiv.ext fun x => ?_)⟩
-    change ((Θ (φ g) : TauCeti.BilinForm.isometryGroup b) :
+    change ((Θ (φ g) : LinearMap.BilinForm.isometryGroup b) :
       (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x = x + b x v • v
     rw [hΘ, hgv, CFSG.Fischer.Classification.sympTransvectionGL_mulVec]
   · rintro ⟨v, hv, hgv⟩
@@ -164,7 +164,7 @@ theorem exists_mulEquiv_isometryGroup_of_fischerLinearModel {G : Type} [Group G]
       refine LinearEquiv.ext fun x => ?_
       rw [toLinEquiv_apply, toLinEquiv_apply,
         CFSG.Fischer.Classification.sympTransvectionGL_mulVec, ← hΘ]
-      change ((φ.trans Θ g : TauCeti.BilinForm.isometryGroup b) :
+      change ((φ.trans Θ g : LinearMap.BilinForm.isometryGroup b) :
         (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x = _
       rw [hgv]
       rfl
@@ -179,12 +179,12 @@ theorem nondegenerate_of_isAlt (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b
 
 theorem commutator_eq_top_of_mulEquiv_isometryGroup {K : Type} [Group K] (hm : 3 ≤ m)
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
-    (Φ : K ≃* TauCeti.BilinForm.isometryGroup b) :
+    (Φ : K ≃* LinearMap.BilinForm.isometryGroup b) :
     commutator K = ⊤ := by
   have hb : b.IsAlt := halt
   have hbn := nondegenerate_of_isAlt halt hnd
   have hk : Module.finrank (ZMod 2) (Fin (2 * m) → ZMod 2) = 2 * m := Module.finrank_fin_fun _
-  have : IsSimpleGroup (TauCeti.BilinForm.isometryGroup b) :=
+  have : IsSimpleGroup (LinearMap.BilinForm.isometryGroup b) :=
     Recognition.SymO.isSimpleGroup_isometryGroup b hb hbn hk hm
   have : IsSimpleGroup K := Φ.isSimpleGroup
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with hbot | htop

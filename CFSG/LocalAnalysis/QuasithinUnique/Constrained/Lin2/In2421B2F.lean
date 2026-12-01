@@ -70,7 +70,7 @@ theorem f_sq_eq_one (hn : n = 2) {B : Subgroup G} (hB : Lin2BProps T S (thompson
 theorem commutator_T_le_R (hn : n = 2) : ⁅T, T⁆ ≤ thompsonJ S := by
   obtain ⟨B, hB⟩ := E.exists_B hcfg
   obtain ⟨⟨hFcyc, -, hRFS, -, -⟩, -⟩ := E.h12 G T M H S L D n hcfg B hB
-  obtain ⟨f, hf⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top _).1 hFcyc
+  obtain ⟨f, hf⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq _).1 hFcyc
   have hfF : f ∈ S ⊓ Subgroup.normalizer (B : Set G) := hf ▸ Subgroup.mem_zpowers f
   have hf2 := E.f_sq_eq_one hcfg hn hB hfF
   have hSeq : S = thompsonJ S ⊔ Subgroup.zpowers f := by rw [hf]; exact hRFS.symm

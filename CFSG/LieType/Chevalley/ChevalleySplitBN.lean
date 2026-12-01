@@ -347,7 +347,7 @@ theorem chevalley_split_bn_pair :
   · rw [← MulEquiv.orderOf_eq e, he, orderOf_simple]
   · rw [eq_top_iff, ← Subgroup.map_le_map_iff_of_injective (f := e.toMonoidHom) e.injective,
       Subgroup.map_top_of_surjective _ e.surjective, MonoidHom.map_closure,
-      ← (coxeterSystem τ).subgroup_closure_range_simple]
+      ← (coxeterSystem τ).subgroupClosure_range_simple]
     refine Subgroup.closure_mono ?_
     rintro _ ⟨i, rfl⟩
     exact ⟨_, ⟨i, rfl⟩, he i⟩

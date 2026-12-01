@@ -102,7 +102,7 @@ theorem le_zpowers_of_inf_centralizer_le {S : Subgroup X} (hS : IsPGroup 2 S) {t
   by_cases ht1 : t = 1
   · subst ht1
     intro s hs
-    exact hC (mem_inf.2 ⟨hs, mem_centralizer_singleton_iff.2 (by rw [mul_one, one_mul])⟩)
+    exact hC (mem_inf.2 ⟨hs, mem_centralizer_singleton_iff.2 (Commute.one_right s)⟩)
   have : Nontrivial S := ⟨⟨⟨t, htS⟩, 1, fun h => ht1 (congrArg Subtype.val h)⟩⟩
   have := hS.center_nontrivial
   obtain ⟨z, hz⟩ := exists_ne (1 : center S)
@@ -560,7 +560,7 @@ theorem isSylowOf_V_sup_t_bar {i : Idx} (hi : i.isCenter = false) :
   have hle : (h.VH i).map π ⊔ zpowers tb ≤ centralizer ({tb} : Set (h.CH i ⧸ O)) := by
     refine sup_le ?_ (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
     rintro _ ⟨v, hv, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (h.t_commute_L (h.pull_le_L _ (mem_subgroupOf.1 hv))).symm
   refine isSylowOf_of_forall_card_le hle (hVTmap ▸ hVT2.map π) fun Qb hQb hQb2 => ?_
@@ -777,7 +777,7 @@ theorem sec3_2_sz (hGMS : GMSK.GMSSuzukiSharpKRankOneStatement)
       centralizer ({QuotientGroup.mk' (standardComponentOddCore (h.CH i)) (h.tH i)} :
         Set (h.CH i ⧸ standardComponentOddCore (h.CH i))) := by
     rintro _ ⟨n, hn, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       mem_centralizer_singleton_iff.1 (h.NH_le_centralizer_tH i hn)]
   have hF := h.suzukiSylowFacts_VH_bar hi
   obtain ⟨Wb, hB⟩ := benderSylow_of_sharpOutcome_suzuki hS htt ⟨h.a, rfl⟩

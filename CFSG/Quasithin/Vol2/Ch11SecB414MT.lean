@@ -42,10 +42,12 @@ theorem cnj_aU_sub {M : Matrix (Fin 3) (Fin 3) F} (hM : IsBlock M) :
   fin_cases i <;> fin_cases j <;>
   · simp only [cnj, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply,
       Fin.sum_univ_three]
-    simp [adjugate_fin_three, h01, h02, h10, h20]
-    try first
-      | linear_combination (-M 2 1) * h2
-      | linear_combination (-M 2 1 - M 1 1) * h2
+    first
+      | (simp [adjugate_fin_three, h01, h02, h10, h20]
+         linear_combination (-M 2 1) * h2)
+      | (simp [adjugate_fin_three, h01, h02, h10, h20]
+         linear_combination (-M 2 1 - M 1 1) * h2)
+      | simp [adjugate_fin_three, h01, h02, h10, h20]
 
 theorem cnj_sum {l m x y : F} (hlm : l * m = 1) :
     (x • hatI F + y • e12 F) + cnj (aW l m) (x • hatI F + y • e12 F) +
@@ -54,12 +56,16 @@ theorem cnj_sum {l m x y : F} (hlm : l * m = 1) :
   ext i j
   fin_cases i <;> fin_cases j <;>
   · simp only [cnj, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_three]
-    simp [adjugate_fin_three]
-    try first
-      | linear_combination (-(y * l)) * h2 - x * hlm
-      | linear_combination (-(l ^ 2 * y)) * h2
-      | linear_combination -x * hlm
-      | linear_combination y * h2
+    first
+      | (simp [adjugate_fin_three]
+         linear_combination (-(y * l)) * h2 - x * hlm)
+      | (simp [adjugate_fin_three]
+         linear_combination (-(l ^ 2 * y)) * h2)
+      | (simp [adjugate_fin_three]
+         linear_combination -x * hlm)
+      | (simp [adjugate_fin_three]
+         linear_combination y * h2)
+      | simp [adjugate_fin_three]
 
 omit [CharP F 2] in
 theorem isBlock_aU : IsBlock (aU F) := ⟨rfl, rfl, rfl, rfl⟩

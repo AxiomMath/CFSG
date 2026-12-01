@@ -31,7 +31,7 @@ attribute [local instance] CFSG.Sporadic.Fi24.rAction
 
 @[expose] def HardFacts (r : R) : Prop :=
   ∃ (m : ℕ) (W : Subgroup.centralizer ({r} : Set R)),
-    W ∈ derivedSeries (Subgroup.centralizer ({r} : Set R)) 4 ∧
+    W ∈ Subgroup.derivedSeries (Subgroup.centralizer ({r} : Set R)) 4 ∧
     Nat.card {x : D24 // r * x * r⁻¹ = x ∧ ∀ _i : Fin 1, (W : R) * x * (W : R)⁻¹ = x} = 2 ^ m
 
 @[expose] noncomputable def fi24R2 : J :=

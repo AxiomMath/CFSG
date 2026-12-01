@@ -22,7 +22,7 @@ theorem c8_relIndex_inf_centralizer_le {Y U : Subgroup G} {v : G}
     rw [QuotientGroup.leftRel_apply, Subgroup.mem_subgroupOf] at hab
     have hc : a.1⁻¹ * b.1 * v = v * (a.1⁻¹ * b.1) := by
       have hm := (Subgroup.mem_inf.1 hab).2
-      simpa using Subgroup.mem_centralizer_singleton_iff.mp hm
+      simpa using (Subgroup.mem_centralizer_singleton_iff.mp hm).eq
     apply Subtype.ext
     have hv : a.1 * v * a.1⁻¹ = b.1 * v * b.1⁻¹ := by
       have key : b.1 * v * b.1⁻¹ = a.1 * v * a.1⁻¹ := by

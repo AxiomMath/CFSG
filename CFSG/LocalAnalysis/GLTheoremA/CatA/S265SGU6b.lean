@@ -34,10 +34,10 @@ private theorem two_pow_mul_odd_inj {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
   have hu' : ¬ 2 ∣ u := by have := Nat.odd_iff.mp hu; omega
   have hv' : ¬ 2 ∣ v := by have := Nat.odd_iff.mp hv; omega
   have hab : a = b := by
-    have h1 := congrArg (padicValNat 2) h
-    rwa [padicValNat.mul (by positivity) hu.pos.ne', padicValNat.mul (by positivity) hv.pos.ne',
-      padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hu',
-      padicValNat.eq_zero_of_not_dvd hv', add_zero, add_zero] at h1
+    have h1 := congrArg (multiplicity 2) h
+    rwa [Nat.multiplicity_mul (by positivity) hu.pos.ne', Nat.multiplicity_mul (by positivity) hv.pos.ne',
+      Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hu',
+      multiplicity_eq_zero_of_not_dvd hv', add_zero, add_zero] at h1
   subst hab
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
@@ -115,7 +115,7 @@ theorem SGU6.card_quot_center_of_field (h : UnitaryFieldData 2 n K)
   have hac : (a.1 : K[X]) = X ^ 3 - C (c : K) := honly _ a.1.2
   have hself : dualPoly h.bar (a.1 : K[X]) = a.1 := by
     rw [honly _ (dualPoly_mem_primaryFactors H a.1.2), hac]
-  have hdeg : (a.1 : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C
+  have hdeg : (a.1 : K[X]).natDegree = 3 := by rw [hac]; exact natDegree_X_pow_sub_C (c : K)
   have hV : Module.finrank (AdjoinRoot (a.1 : K[X]))
       (primaryComponent (x : Module.End K (Fin 6 → K)) (a.1 : K[X])) = 2 := by
     have hfr := finrank_primaryComponent (x : Module.End K (Fin 6 → K)) (a.1 : K[X])

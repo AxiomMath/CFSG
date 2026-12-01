@@ -20,6 +20,7 @@ theorem padicValNat_card_inf_le_one_of_commutator {K J : Subgroup G}
     (hcomm : ⁅K, J⁆ ≤ oddCoreOf K)
     (hZ : Nat.card (Subgroup.center (K ⧸ classicalInvolutionOddCore K)) = 2) :
     padicValNat 2 (Nat.card ↥(K ⊓ J)) ≤ 1 := by
+  rw [Nat.padicValNat_def]
   set N : Subgroup ↥K := classicalInvolutionOddCore ↥K with hN
   set A : Subgroup ↥K := (K ⊓ J).subgroupOf K with hA
   have hAcard : Nat.card A = Nat.card ↥(K ⊓ J) :=
@@ -60,8 +61,8 @@ theorem padicValNat_card_inf_le_one_of_commutator {K J : Subgroup G}
   have hmul := Subgroup.card_ker_mul_card_range φ
   have hker0 : Nat.card φ.ker ≠ 0 := Nat.card_pos.ne'
   have hrng0 : Nat.card φ.range ≠ 0 := Nat.card_pos.ne'
-  rw [← hAcard, ← hmul, padicValNat.mul hker0 hrng0,
-    padicValNat.eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr hker |> fun h2 h3 =>
+  rw [← hAcard, ← hmul, Nat.multiplicity_mul hker0 hrng0,
+    multiplicity_eq_zero_of_not_dvd (Nat.not_even_iff_odd.mpr hker |> fun h2 h3 =>
       h2 (even_iff_two_dvd.mpr h3)), zero_add]
   rcases (Nat.dvd_prime Nat.prime_two).mp hrng with h1 | h2
   · rw [h1]; simp
@@ -104,7 +105,7 @@ theorem omega4_of_memberU (hc : t.Cert) (h₀ : IsClassicalMemberU t K₀ z₀)
     obtain ⟨-, -, hcomm, -⟩ := twins_of_memberU hKa hJb' (hint.conj a) hiJ hne
     exact ⟨padicValNat_card_inf_le_one_of_commutator (hcomm.trans inf_le_left)
       hKa.natCard_center_eq_two, fun _ => hcomm⟩
-  · rw [padicValNat.eq_zero_of_not_dvd h2]
+  · rw [Nat.padicValNat_def, multiplicity_eq_zero_of_not_dvd h2]
     exact ⟨Nat.zero_le _, fun h => absurd h (by norm_num)⟩
 
 theorem normalizer_of_twinsU (hc : t.Cert) (h₀ : IsClassicalMemberU t K₀ z₀)
@@ -147,7 +148,8 @@ theorem eq_of_mem_of_memU (hc : t.Cert) (h₀ : IsClassicalMemberU t K₀ z₀)
       exact (pow_dvd_pow 2 hn2 : 2 ^ 2 ∣ 2 ^ n)
     exact h4.trans (Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.mpr ⟨hkK, hkJ⟩))
   have hpos : Nat.card ↥(K ⊓ J) ≠ 0 := Nat.card_pos.ne'
-  have := (padicValNat_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using hdvd)
+  have := (multiplicity_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using hdvd)
+  rw [← Nat.padicValNat_def] at this
   omega
 
 theorem centralizer_le_normalizer_of_memU (hc : t.Cert) (h₀ : IsClassicalMemberU t K₀ z₀)

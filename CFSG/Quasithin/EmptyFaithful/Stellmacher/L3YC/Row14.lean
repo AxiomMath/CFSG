@@ -15,7 +15,7 @@ namespace Stellmacher.L3YC
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem row14_false [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem row14_false (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     (c : Ctx15316 T Mc M V₁ V₂ Yp I L t) (hq : IsLnTwoQuot L 3) (c12 : Concl15312Two Yp L)
@@ -61,7 +61,7 @@ theorem row14_false [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
   have hS₀ : IsSylowTwoOf (Sb ⊓ K) K :=
     B6.isSylowTwoOf_inf_normal hSb le_top (by rw [Subgroup.normalizer_eq_top (H := K)])
   obtain ⟨ω, -, hωN, hω3, hωq, hC⟩ :=
-    Stellmacher.PU.L3YC.M24.row14_M24 hrow.2 hLbK hS₀ (inf_le_left.trans hSbL) hperfb hrow.1
+    Stellmacher.PU.L3YC.M24.row14_M24 hM24Lat hrow.2 hLbK hS₀ (inf_le_left.trans hSbL) hperfb hrow.1
   have hQ := Stellmacher.PU.L3YC.Qbar_eq_pCore hLH le_sup_left (CD.L3YC.sup_le_normalizer hSL) hq
     hperf h4 hC
   obtain ⟨b, hb, hbq⟩ := corN1 h113 h37 h38 c hq c12 hV hYY hSL ht'T ht'S hswap h4 hc₀ hc₀1 rfl hS

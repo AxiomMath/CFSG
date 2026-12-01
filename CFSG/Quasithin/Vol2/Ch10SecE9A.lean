@@ -126,6 +126,7 @@ theorem commute_of_mem_centralizer_involution (hp2 : p ≠ 2) (e : A ≃* PSL(2,
   set C := Subgroup.centralizer ({e z} : Set PSL(2, ZMod p)) with hCdef
   have hmem : ∀ x : A, x * z = z * x → e x ∈ C := fun x hx => by
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
+    show e x * e z = e z * e x
     rw [← map_mul, ← map_mul, hx]
   obtain ⟨m, ⟨d⟩⟩ : ∃ m : ℕ, Nonempty (↥C ≃* DihedralGroup m) := by
     rcases Nat.odd_mod_four_iff.mp (Nat.odd_iff.mp hpo) with h4 | h4

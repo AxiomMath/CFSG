@@ -99,7 +99,7 @@ theorem normalizer_axis_le_of_three_calC
     Subgroup.normalizer (d.A i : Set G) ≤ d.M := by
   classical
   obtain ⟨b, hbgen⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (d.A i)).mp (d.isCyclic_A i)
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (d.A i)).mp (d.isCyclic_A i)
   have hb3 : orderOf b = 3 := by
     rw [← Nat.card_zpowers, hbgen, d.card_A i]
   have hbA : b ∈ d.A i := hbgen ▸ Subgroup.mem_zpowers b

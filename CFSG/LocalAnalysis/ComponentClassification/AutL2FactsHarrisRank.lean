@@ -27,12 +27,12 @@ theorem closure_eq_of_le_sylS0 {Q : Subgroup (PGammaL2 F)} (hQ : Q ≤ sylS0 F) 
   classical
   have := isCyclic_ringAut F
   obtain ⟨σ₀, hσ₀⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (Q.map (fieldProj F))).mp inferInstance
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (Q.map (fieldProj F))).mp inferInstance
   obtain ⟨g, hgQ, hgσ⟩ : σ₀ ∈ Q.map (fieldProj F) := hσ₀ ▸ mem_zpowers σ₀
   set τh : Fˣ →* PGammaL2 F := (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).comp (tor F)
   have hτh : ∀ a, τh a = nm F a false 1 := fun a => inl_tor a
   obtain ⟨b₀, hb₀⟩ :=
-    (Subgroup.isCyclic_iff_exists_zpowers_eq_top (Q.comap τh)).mp inferInstance
+    (Subgroup.isCyclic_iff_exists_zpowers_eq (Q.comap τh)).mp inferInstance
   have hh₁ : nm F b₀ false 1 ∈ Q := by
     rw [← hτh]
     exact (show b₀ ∈ Q.comap τh from hb₀ ▸ mem_zpowers b₀)

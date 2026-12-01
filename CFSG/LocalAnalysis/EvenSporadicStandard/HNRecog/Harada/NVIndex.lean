@@ -38,7 +38,7 @@ theorem card_le_two_mul_card_inf_centralizer_t [Finite G] (ht : t ^ 2 = 1) (hz :
       exact h.2
     have hcomm : ((p : G)⁻¹ * (q : G)) * t = t * ((p : G)⁻¹ * (q : G)) := by
       have h := Subgroup.mem_centralizer_singleton_iff.mp hmem
-      simpa using h
+      simpa using h.eq
     have hconj : (q : G) * t * (q : G)⁻¹ = (p : G) * t * (p : G)⁻¹ := by
       have hc' : ((p : G)⁻¹ * (q : G)) * t * ((p : G)⁻¹ * (q : G))⁻¹ = t :=
         conj_eq_self_iff_comm.mpr hcomm

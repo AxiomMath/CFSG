@@ -53,17 +53,17 @@ theorem coe_ctuEmbed_elt_positiveLong (p : Fin N) (c : K) :
   ext a b
   obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a
   obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b
-  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.add_apply, single_apply, one_apply]
+  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.add_apply, single_apply, Matrix.one_apply]
   simp only [(ctuCoord N ε).injective.eq_iff]
   rcases w with u | i <;> rcases w' with v | j
-  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, one_apply]
+  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
     simp only [E, single_apply, Sum.inl.injEq, smul_eq_mul]
     split_ifs <;> simp_all
   · rw [fromBlocks_apply₁₂, Matrix.zero_apply]
     simp
   · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
     simp
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp
 
 theorem coe_ctuEmbed_elt_negativeLong (p : Fin N) (c : K) :
@@ -74,17 +74,17 @@ theorem coe_ctuEmbed_elt_negativeLong (p : Fin N) (c : K) :
   ext a b
   obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a
   obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b
-  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.add_apply, single_apply, one_apply]
+  rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.add_apply, single_apply, Matrix.one_apply]
   simp only [(ctuCoord N ε).injective.eq_iff]
   rcases w with u | i <;> rcases w' with v | j
-  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, one_apply]
+  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
     simp only [E, single_apply, Sum.inl.injEq, smul_eq_mul]
     split_ifs <;> simp_all
   · rw [fromBlocks_apply₁₂, Matrix.zero_apply]
     simp
   · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
     simp
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp
 
 theorem ctuEmbed_elt_difference_apply {p p' : Fin N} (hpp : p ≠ p') :
@@ -121,7 +121,7 @@ theorem ctua_field_fix {A : GL (Fin (2 * N + ε)) F} {φ : F ≃+* F} {R : Finse
       1 + single a b (φ t) := by
     intro t
     ext i j
-    simp only [map_apply, Matrix.add_apply, one_apply, single_apply]
+    simp only [map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
     split_ifs <;> simp
   rw [hmap] at h1 h0
   rw [map_one, map_one] at h0

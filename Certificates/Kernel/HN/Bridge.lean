@@ -251,7 +251,7 @@ theorem hn_control : ∀ (H : Type) [Group H] (y : ℕ → H),
       ring
 
 theorem hn_gens : TauCeti.Sporadic.hnPresentation.generatorCount = 5 := by
-  simp [TauCeti.GroupPresentation.generatorCount, TauCeti.Sporadic.hnPresentation_generatorNames]
+  exact TauCeti.Sporadic.hnPresentation_generatorCount
 
 noncomputable def hnX (c : ℕ) : TauCeti.Sporadic.hnPresentation.Group :=
   if c = 8 then KB.tcGen TauCeti.Sporadic.hnPresentation 3

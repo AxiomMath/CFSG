@@ -156,7 +156,7 @@ theorem aSet_two_nonempty : (E3.aSet 2 Mb).Nonempty := by
       rw [E3.mQuot, Subgroup.relIndex_bot_left] at hlt
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      rw [hk, padicValNat.prime_pow] at hlt
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hlt
       rw [hk] at hcardA
       interval_cases k <;> omega
     obtain ⟨⟨s, hsB⟩, hs1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hB1

@@ -42,10 +42,10 @@ theorem two_pow_mul_odd_inj {k l u v : ℕ} (hu : Odd u) (hv : Odd v)
   have hv2 : ¬ 2 ∣ v := by
     obtain ⟨m, rfl⟩ := hv
     omega
-  have h1 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hu0, padicValNat.mul (by positivity) hv0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hu2,
-    padicValNat.eq_zero_of_not_dvd hv2] at h1
+  have h1 := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (by positivity) hu0, Nat.multiplicity_mul (by positivity) hv0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hu2, multiplicity_eq_zero_of_not_dvd hv2] at h1
   simp only [add_zero] at h1
   subst h1
   exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩

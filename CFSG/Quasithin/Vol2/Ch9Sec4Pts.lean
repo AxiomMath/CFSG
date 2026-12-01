@@ -31,11 +31,11 @@ theorem commutator_eq_self_of_oTwoUpper {A B : Type*} [Group A] [Group B] [Finit
   have hk' : (c⁻¹ * ⟨x, hxH⟩) ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  have hof : Abelianization.of c = 1 := by
-    rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+  have hof : Group.Abelianization.of c = 1 := by
+    rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
     exact hc
-  set a : Abelianization ↥H := Abelianization.of ⟨x, hxH⟩ with ha
-  have hax : a = Abelianization.of (c⁻¹ * ⟨x, hxH⟩) := by
+  set a : Group.Abelianization ↥H := Group.Abelianization.of ⟨x, hxH⟩ with ha
+  have hax : a = Group.Abelianization.of (c⁻¹ * ⟨x, hxH⟩) := by
     rw [map_mul, map_inv, hof, inv_one, one_mul]
   have ha2 : a ^ 2 ^ k = 1 := by rw [hax, ← map_pow, hk', map_one]
   have hao : a ^ orderOf x = 1 := by
@@ -52,7 +52,7 @@ theorem commutator_eq_self_of_oTwoUpper {A B : Type*} [Group A] [Group B] [Finit
       exact Nat.dvd_gcd h1 h2'
     exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
   have hmem : (⟨x, hxH⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact ha1
   rw [hcomm]
   exact ⟨_, hmem, rfl⟩

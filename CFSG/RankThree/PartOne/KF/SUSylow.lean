@@ -26,8 +26,9 @@ theorem padicValNat_sq_sub_one {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 2 
   have h1 : q ^ 2 - 1 = (q - 1) * (q + 1) := by
     zify [Nat.one_le_pow 2 q (by omega), (by omega : 1 ≤ q)]
     ring
-  rw [h1, padicValNat.mul (by omega) (by omega),
-    padicValNat.eq_zero_of_not_dvd (not_dvd_add_one_of_dvd_sub_one hp hp2 (by omega) hdvd),
+  simp only [Nat.padicValNat_def]
+  rw [h1, Nat.multiplicity_mul (by omega) (by omega),
+    multiplicity_eq_zero_of_not_dvd (not_dvd_add_one_of_dvd_sub_one hp hp2 (by omega) hdvd),
     add_zero]
 
 theorem factorization_card_statedGU_four_five [Finite K] {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -57,11 +58,11 @@ theorem factorization_card_statedGU_four_five [Finite K] {q : ℕ} (hp : p.Prime
     have : (q : ℤ) ^ 2 - 1 = ((q ^ 2 - 1 : ℕ) : ℤ) := by
       push_cast [Nat.cast_sub (Nat.one_le_pow 2 q (by omega))]
       ring
-    rw [this, padicValInt.of_nat]
+    rw [this, padicValInt.of_nat, Nat.padicValNat_def]
   have h2 : padicValNat p 2 = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
-    intro h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd fun h =>
+      hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
   rw [neg_sq, h1]
   rcases hn with rfl | rfl <;> simp [h2, mul_comm]
 
@@ -87,13 +88,14 @@ theorem exists_conj_into_d8Tor_su [NeZero n] [Finite K] [CharP K 2] (hn : n = 4 
   have hSg : Nat.card Sg = p ^ (Nat.card Kˣ).factorization p := Sylow.card_eq_multiplicity S
   have hKu : Nat.card Kˣ = q ^ 2 - 1 := by rw [Nat.card_units, hKq]
   have hva : (Nat.card Kˣ).factorization p = padicValNat p (q - 1) := by
-    rw [hKu, Nat.factorization_def _ hp, padicValNat_sq_sub_one hp hp2 hq2 hdvd]
+    rw [hKu, Nat.factorization_def _ hp, ← Nat.padicValNat_def,
+      padicValNat_sq_sub_one hp hp2 hq2 hdvd]
   have hfix : ∀ s : Sg, σ ((s : Kˣ) : K) = (s : Kˣ) := by
     intro s
     have h1 : s ^ Nat.card Sg = 1 := pow_card_eq_one'
     have h2 : Nat.card Sg ∣ q - 1 := by
-      rw [hSg, hva]
-      exact pow_padicValNat_dvd
+      rw [hSg, hva, Nat.padicValNat_def]
+      exact pow_multiplicity_dvd p (q - 1)
     have h3 : s ^ (q - 1) = 1 := by
       obtain ⟨k, hk⟩ := h2
       rw [hk, pow_mul, h1, one_pow]

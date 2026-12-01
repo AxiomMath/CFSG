@@ -41,7 +41,7 @@ theorem card_altCentralizer_five :
     Nat.card (Subgroup.centralizer {fiveNat} ⊓ alternatingGroup (Fin 12) :
       Subgroup (Perm (Fin 12))) = 12600 :=
   card_alt_of_mem (a := 5) (b := 6) (by decide)
-    (Subgroup.mem_centralizer_singleton_iff.2 (by unfold fiveNat; decide))
+    (Subgroup.mem_centralizer_singleton_iff.2 (by rw [commute_iff_eq]; unfold fiveNat; decide))
     (by rw [card_centralizer_five])
 
 theorem orderOf_fiveNat : orderOf fiveNat = 5 := by

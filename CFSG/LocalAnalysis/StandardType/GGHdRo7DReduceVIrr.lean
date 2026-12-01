@@ -48,7 +48,7 @@ private theorem hdRo7DIrrAux_dsp_mul {p : ℕ} {W : Type} [AddCommGroup W]
     have hcomp : (∏ i, c (τ i)) = ∏ i, c i := Equiv.prod_comp τ c
     rw [hcomp, hprod, mul_one]
   · intro i
-    rw [LinearEquiv.mul_apply, hqact i, map_smul, hact (τ i), smul_smul,
+    rw [mul_apply_eq_comp, hqact i, map_smul, hact (τ i), smul_smul,
       Equiv.Perm.mul_apply]
 
 private lemma hdRo7DIrrAux_perm_dsp {p : ℕ} {W : Type} [AddCommGroup W]
@@ -61,7 +61,7 @@ private lemma hdRo7DIrrAux_perm_dsp {p : ℕ} {W : Type} [AddCommGroup W]
 section
 
 variable {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-  [Fact (Nat.Prime 3)] {b : Module.Basis (Fin (n + 1)) (ZMod 3) V}
+  {b : Module.Basis (Fin (n + 1)) (ZMod 3) V}
 
 private noncomputable def hdRo7DIrrAux_signChangeLin (b : Module.Basis (Fin (n + 1)) (ZMod 3) V)
     (T : Finset (Fin (n + 1))) : V →ₗ[ZMod 3] V :=
@@ -486,7 +486,7 @@ private theorem hdRo7DIrrAux_commute_of_cz_actions {s t : V ≃ₗ[ZMod 3] V}
     hdRo7DIrrAux_sub_smul_mem_U b v
   have hdecomp : v = (v - b.coord 0 v • b 0) + b.coord 0 v • b 0 := by abel
   rw [hdecomp]
-  simp only [LinearEquiv.mul_apply, map_add, map_smul, map_neg, hsU _ hvU, hsz, htz,
+  simp only [mul_apply_eq_comp, map_add, map_smul, map_neg, hsU _ hvU, hsz, htz,
     hsU _ (htU _ hvU)]
 
 private theorem hdRo7DIrrAux_zero_pair_signed
@@ -756,7 +756,7 @@ private theorem hdRo7DIrrAux_cz_of_moves
     rw [← hc, h, one_smul]
   have hc2 : c * c = 1 := by
     have hz : t (t (b 0)) = b 0 := by
-      rw [← LinearEquiv.mul_apply, htrefl.1]
+      rw [← mul_apply_eq_comp, htrefl.1]
       rfl
     have hc2' : (c * c) • b 0 = b 0 := by
       have h1 : t (t (b 0)) = b 0 := hz
@@ -974,7 +974,7 @@ private theorem hdRo7DIrrAux_not_preserves_z
         exact h x hx
       · rfl
       · intro x y hxmem hymem hx hy
-        rw [LinearEquiv.mul_apply, hy, hx]
+        rw [mul_apply_eq_comp, hy, hx]
       · intro x hxmem hx
         have := congrArg (fun w => x⁻¹ w) hx
         simpa using this.symm
@@ -1099,7 +1099,7 @@ private theorem hdRo7DIrrAux_PInv
         · rintro _ ⟨p, hp, rfl⟩
           have hqp : DSP 3 b (q * p) := hdRo7DIrrAux_dsp_mul hq hp
           have hsplit : q (p u - u) = (q * p) u - u - (q u - u) := by
-            rw [map_sub, LinearEquiv.mul_apply]
+            rw [map_sub, mul_apply_eq_comp]
             abel
           rw [hsplit]
           exact V'.sub_mem (Submodule.subset_span ⟨q * p, hqp, rfl⟩)

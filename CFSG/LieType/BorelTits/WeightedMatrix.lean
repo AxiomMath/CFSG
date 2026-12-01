@@ -47,7 +47,7 @@ variable {b wt}
 theorem exists_of_repr_mul_ne_zero {f g : Module.End K V} {i j : ι}
     (h : b.repr ((f * g) (b j)) i ≠ 0) :
     ∃ k, b.repr (f (b k)) i ≠ 0 ∧ b.repr (g (b j)) k ≠ 0 := by
-  rw [Module.End.mul_apply, ← b.linearCombination_repr (g (b j)),
+  rw [mul_apply_eq_comp, ← b.linearCombination_repr (g (b j)),
     Finsupp.linearCombination_apply, map_finsuppSum, map_finsuppSum, Finsupp.sum_apply] at h
   obtain ⟨k, -, hk⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   beta_reduce at hk
@@ -79,7 +79,7 @@ theorem Raises.mono {v : E} {r r' : ℝ} {f : Module.End K V} (h : r' ≤ r)
 theorem raises_one (v : E) : Raises b wt v 0 (1 : Module.End K V) := by
   classical
   intro i j hij
-  rw [Module.End.one_apply, b.repr_self, Finsupp.single_apply] at hij
+  rw [one_apply_eq_self, b.repr_self, Finsupp.single_apply] at hij
   split_ifs at hij with h
   · subst h
     simp

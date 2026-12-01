@@ -76,7 +76,7 @@ theorem exponents {a b c d : ℕ} (ha0 : 1 ≤ a) (ha : a ≤ 20)
   interval_cases a <;> interval_cases b <;> interval_cases c <;> interval_cases d
   all_goals norm_num [forty_sevenResidues] at h47
   all_goals norm_num [twenty_threeResidues] at h23
-  all_goals norm_num [elevenResidues] at h11
+  norm_num [elevenResidues] at h11
   norm_num
 
 theorem eleven_five_dvd {v k : ℕ} (hv : v ∣ 240) (hf : 24 ∣ v)

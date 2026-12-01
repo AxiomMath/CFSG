@@ -43,7 +43,7 @@ theorem l55_isPGroup_of_abelian {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [
       inv_mem' := fun {a} ha => ⟨N.inv_mem ha.1, by rw [inv_pow, ha.2, inv_one]⟩ }
   have hTN : T ≤ N := fun x hx => hx.1
   have hTn : T.Normal :=
-    ⟨fun n hn g => ⟨Subgroup.Normal.conj_mem inferInstance n hn.1 g, by
+    ⟨fun n hn g => ⟨Subgroup.Normal.conj_mem n hn.1 g, by
       rw [conj_pow, hn.2]; simp⟩⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥N) p hdvd
   have hxT : (x : G) ∈ T := by

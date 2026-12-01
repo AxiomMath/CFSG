@@ -345,7 +345,7 @@ private theorem frameSwap_mapsTo_apply_left (hF : IsCoherentFrame Q p U e E u c 
   have hperpb : x ∈ polarPerp Q (U b) :=
     mem_polarPerp_iff.2 fun y hy => hF.perp b a hab.symm y hy x hx
   have heb : (e b : V ≃ₗ[F] V) x = x := hF.apply_of_perp b x hperpb
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hea, heb, ← LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hea, heb, ← mul_apply_eq_comp,
     frameSwap_mul_self hF hab]
   rfl
 
@@ -359,9 +359,9 @@ private theorem frameSwap_mapsTo_apply_right (hF : IsCoherentFrame Q p U e E u c
   · intro y hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, frameSwap_apply_right hF hab,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, frameSwap_apply_right hF hab,
         frameSwap_apply_e_left hF hab]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, frameSwap_apply_e_right hF hab,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, frameSwap_apply_e_right hF hab,
         hF.rot a, map_add, map_smul, frameSwap_apply_e_left hF hab,
         frameSwap_apply_left hF hab, hF.rot b]
   · simp
@@ -390,7 +390,7 @@ theorem frameSwap_conj_left (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ 
     have heb : (e b : V ≃ₗ[F] V) x = x :=
       hF.apply_of_perp b x (mem_polarPerp_iff.2 fun y hy =>
         mem_polarPerp_iff.1 hx y (Submodule.mem_sup_right hy))
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsw, hea, hsw, heb]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hsw, hea, hsw, heb]
 
 omit [Finite F] in
 theorem frameSwap_conj_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ b) :
@@ -406,9 +406,9 @@ theorem frameSwap_conj_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠
       · intro y hy
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
         rcases hy with rfl | rfl
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, frameSwap_apply_left hF hab,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, frameSwap_apply_left hF hab,
             frameSwap_apply_e_right hF hab]
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, frameSwap_apply_e_left hF hab,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, frameSwap_apply_e_left hF hab,
             hF.rot b, map_add, map_smul, frameSwap_apply_e_right hF hab,
             frameSwap_apply_right hF hab, hF.rot a]
       · simp
@@ -425,7 +425,7 @@ theorem frameSwap_conj_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠
       have hperpa : x ∈ polarPerp Q (U a) :=
         mem_polarPerp_iff.2 fun y hy => hF.perp a b hab y hy x hx
       have hea : (e a : V ≃ₗ[F] V) x = x := hF.apply_of_perp a x hperpa
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, heb, hea, ← LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, heb, hea, ← mul_apply_eq_comp,
         frameSwap_mul_self hF hab]
       rfl
   · intro x hx
@@ -436,7 +436,7 @@ theorem frameSwap_conj_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠
     have heb : (e b : V ≃ₗ[F] V) x = x :=
       hF.apply_of_perp b x (mem_polarPerp_iff.2 fun y hy =>
         mem_polarPerp_iff.1 hx y (Submodule.mem_sup_right hy))
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsw, heb, hsw, hea]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hsw, heb, hsw, hea]
 
 omit [Finite F] in
 theorem frameSwap_conj_of_ne (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ b) {j : Fin k}
@@ -459,14 +459,14 @@ theorem frameSwap_conj_of_ne (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠
       have hxW : frameSwap Q e u c t a b x ∈ U b := frameSwap_mapsTo_left hF hab hx
       have hfix : (e j : V ≃ₗ[F] V) (frameSwap Q e u c t a b x) = frameSwap Q e u c t a b x :=
         hej_b _ hxW
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfix, ← LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hfix, ← mul_apply_eq_comp,
         frameSwap_mul_self hF hab]
       exact (hej_a x hx).symm
     · intro x hx
       have hxW : frameSwap Q e u c t a b x ∈ U a := frameSwap_mapsTo_right hF hab hx
       have hfix : (e j : V ≃ₗ[F] V) (frameSwap Q e u c t a b x) = frameSwap Q e u c t a b x :=
         hej_a _ hxW
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hfix, ← LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hfix, ← mul_apply_eq_comp,
         frameSwap_mul_self hF hab]
       exact (hej_b x hx).symm
   · intro x hx
@@ -481,7 +481,7 @@ theorem frameSwap_conj_of_ne (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠
       have hfix : (e j : V ≃ₗ[F] V) y = y := hfixW y hy
       rw [← hfix, polar_map_of_mem hejO]
       exact mem_polarPerp_iff.1 hx y hy
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsw,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hsw,
       frameSwap_apply_of_mem_polarPerp hF hejx]
 
 omit [Finite F] in
@@ -512,9 +512,9 @@ theorem reflect_conj_self (hF : IsCoherentFrame Q p U e E u c t) :
     · intro y hy
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
       rcases hy with rfl | rfl
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρu, hρeu]
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, hρu, hρeu]
         exact hinv.symm
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρeu, map_add, map_smul, hF.rot a,
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, hρeu, map_add, map_smul, hF.rot a,
           hsum, hρu]
         change u a = ((e a : V ≃ₗ[F] V))⁻¹ ((e a : V ≃ₗ[F] V) (u a))
         rw [LinearEquiv.inv_apply_apply']
@@ -531,7 +531,7 @@ theorem reflect_conj_self (hF : IsCoherentFrame Q p U e E u c t) :
       rw [Subgroup.coe_inv]
       conv_lhs => rw [← hea]
       exact LinearEquiv.inv_apply_apply' _ _
-    simp only [LinearEquiv.mul_apply, hρx, hea]
+    simp only [mul_apply_eq_comp, hρx, hea]
     exact hinvx.symm
 
 omit [Finite F] [CharP F 2] in
@@ -550,7 +550,7 @@ theorem reflect_commute_of_ne (hF : IsCoherentFrame Q p U e E u c t) {j : Fin k}
       reflect_apply_of_polar_eq_zero (by
         rw [polar_comm]
         exact hF.perp j a hj ((e j : V ≃ₗ[F] V) x) (hF.maps_to j x hx) (u a) (hF.mem a))
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hρx, hρej]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hρx, hρej]
   · intro x hx
     have hejx : (e j : V ≃ₗ[F] V) x = x := hF.apply_of_perp j x hx
     have hρx : reflect Q (u a) x ∈ polarPerp Q (U j) := by
@@ -563,7 +563,7 @@ theorem reflect_commute_of_ne (hF : IsCoherentFrame Q p U e E u c t) {j : Fin k}
       exact mem_polarPerp_iff.1 hx y hy
     have hfix : (e j : V ≃ₗ[F] V) (reflect Q (u a) x) = reflect Q (u a) x :=
       hF.apply_of_perp j _ hρx
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hejx, hfix]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hejx, hfix]
 
 omit [Finite F] [FiniteDimensional F V] in
 theorem frameSwap_mul_reflect (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ b) :
@@ -752,7 +752,7 @@ theorem signedSwap_apply_of_mem_polarPerp (hF : IsCoherentFrame Q p U e E u c t)
   have ha : reflect Q (u a) x = x :=
     reflect_apply_of_polar_eq_zero
       (mem_polarPerp_iff.1 hx (u a) (Submodule.mem_sup_left (hF.mem a)))
-  rw [signedSwap, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsw, hb, ha]
+  rw [signedSwap, mul_apply_eq_comp, mul_apply_eq_comp, hsw, hb, ha]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem reflect_commute_of_polar_eq_zero {x y : V} (h : polar Q x y = 0) :

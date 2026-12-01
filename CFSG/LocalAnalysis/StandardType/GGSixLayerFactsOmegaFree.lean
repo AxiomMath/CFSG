@@ -159,7 +159,7 @@ theorem isometry_of_polar {A : Subgroup (W ≃ₗ[K] W)} [Fintype A]
     intro a ha w
     show Q (g (a w)) - Q (a w) = Q (g w) - Q w
     have h1 : g (a w) = a (g w) := by
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp,
         Subgroup.mem_centralizer_iff.mp hgc a ha]
     rw [h1, map_of_mem (hAO ha), map_of_mem (hAO ha)]
   refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun w => ?_

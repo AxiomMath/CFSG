@@ -183,7 +183,7 @@ theorem triD4LineTheta_agree
     have hs₀ : (s₀ : Matrix (Fin 3) (Fin 3) k) =
         Matrix.diagonal ![(c : k) * (a'u : k)⁻¹, (a'u : k) ^ 2 * (c : k)⁻¹,
           (a'u : k)⁻¹] := rfl
-    rw [hΨ', Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hs₀]
+    rw [hΨ', Matrix.SpecialLinearGroup.map_apply_coe, hs₀]
     rw [show (Matrix.diagonal ![(c : k) * (a'u : k)⁻¹, (a'u : k) ^ 2 * (c : k)⁻¹,
         (a'u : k)⁻¹] : Matrix (Fin 3) (Fin 3) k).map (algebraMap k L) =
         Matrix.diagonal ![(algebraMap k L) ((c : k) * (a'u : k)⁻¹),

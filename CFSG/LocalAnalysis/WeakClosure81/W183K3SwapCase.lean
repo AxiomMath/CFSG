@@ -147,7 +147,7 @@ theorem false_of_good (h : Assumption131 Y Γ VA i) (c : SwapCfg Y T L₁ L₂ a
     obtain ⟨w, rfl⟩ := hu
     refine ⟨zeta a l w, ?_⟩
     have hcomm := congrArg (fun f : LGL 2 V => f w) (zeta_comm_a c hl)
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hcomm
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at hcomm
     simp only [map_sub, hcomm.symm]
   have hbU : ∀ u ∈ U, b u = u := by
     intro u hu
@@ -169,7 +169,7 @@ theorem w183k3_exists_swapper_moving (htwo : Br3TwoComp Y T L₁ L₂) {D : Subg
       · rw [cj_mul, hdL, hswap]
       · intro h
         have h' : a (d v) = v := by
-          rwa [LinearEquiv.mul_apply] at h
+          rwa [mul_apply_eq_comp] at h
         have hdveq : d v = v := by
           have hcongr := congrArg (fun w => a.symm w) h'
           rw [LinearEquiv.symm_apply_apply] at hcongr

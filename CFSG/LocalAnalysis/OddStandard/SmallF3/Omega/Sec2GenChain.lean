@@ -94,8 +94,8 @@ theorem sl23PocketIn_map_of_chain {A B : Type} [Group A] [Group B] (ρ : A →* 
   refine ⟨Subgroup.mem_map.mpr ⟨z, hzK, rfl⟩, ?_, hsub, hsl⟩
   refine le_inf le_top ?_
   rintro x ⟨k, hk, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp (hMC (hKM hk))]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp (hMC (hKM hk))).map ρ
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
@@ -179,6 +179,7 @@ theorem genPocket_of_block (hQ : Q.Nondegenerate) {y : omegaGroup hQ}
           Subgroup.centralizer ({(y : OGroup Q)} : Set (OGroup Q)) := by
         have h1 := Subgroup.mem_centralizer_singleton_iff.mp hc
         rw [Subgroup.mem_centralizer_singleton_iff]
+        show (c : OGroup Q) * (y : OGroup Q) = (y : OGroup Q) * (c : OGroup Q)
         simpa using congrArg (fun x : omegaGroup hQ => (x : OGroup Q)) h1
       obtain ⟨c₂, hc₂⟩ := blockInr_conj hQ hyy hcc (b : OGroup _)
       have hmem : c₂ * (b : OGroup _) * c₂⁻¹ ∈

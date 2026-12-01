@@ -76,7 +76,7 @@ theorem PFrame.pOrth_mul (fr : PFrame Q (Option (Fin 5)) ffC) (σ τ : Equiv.Per
   apply Subtype.ext
   apply fr.b.ext'
   intro i
-  rw [Submonoid.coe_mul, LinearEquiv.mul_apply, fr.pOrth_basis (σ * τ) i,
+  rw [Submonoid.coe_mul, mul_apply_eq_comp, fr.pOrth_basis (σ * τ) i,
     fr.pOrth_basis τ i, fr.pOrth_basis σ (Equiv.optionCongr τ i)]
   cases i <;> rfl
 
@@ -96,7 +96,7 @@ theorem PFrame.pOrth_mul_signChange (fr : PFrame Q (Option (Fin 5)) ffC)
   apply Subtype.ext
   apply fr.b.ext'
   intro i
-  rw [Submonoid.coe_mul, Submonoid.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [Submonoid.coe_mul, Submonoid.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     fr.signChange_basis J i]
   by_cases hi : i ∈ J
   · have hmem : Equiv.optionCongr σ i ∈ J.map (Equiv.optionCongr σ).toEmbedding := by

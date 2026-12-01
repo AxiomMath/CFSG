@@ -65,7 +65,7 @@ theorem cSideShape_card_centralizer_a5 {p : ℕ} (hp : p = 3 ∨ p = 5)
       (Finset.univ.filter fun y : alternatingGroup (Fin 5) => y * x = x * y) := by
     apply Finset.filter_congr
     intro y _
-    simp [Subgroup.mem_centralizer_singleton_iff]
+    simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [hfilter]
   simpa [cSideShape_a5CentCard] using hcard
 
@@ -134,8 +134,7 @@ theorem cSideShape_t_mul (r r' : Z 2) :
     cSideShape_t (r * r') = cSideShape_t r * cSideShape_t r' := by
   rcases cSideShape_coord_cases r with rfl | rfl <;>
     rcases cSideShape_coord_cases r' with rfl | rfl <;>
-    simp [cSideShape_t, cSideShape_swap, cSideShape_sigma_mul_self,
-      cSideShape_swap_mul_self]
+    simp [cSideShape_t, cSideShape_swap, cSideShape_sigma_mul_self, cSideShape_swap_mul_self]
 
 theorem cSideShape_t_right (r : Z 2) : (cSideShape_t r).right = r := by
   rcases cSideShape_coord_cases r with rfl | rfl

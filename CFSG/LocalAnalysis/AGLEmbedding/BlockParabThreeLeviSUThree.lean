@@ -42,7 +42,7 @@ theorem heisXMat_mem :
   rw [heisXMat, conjTr_fin_three]
   simp only [map_one, map_zero, hσ, sigma_sq_of_sum hσ hs]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp <;> grind
 
 omit hs in
 theorem heisYMat_mem :
@@ -51,7 +51,7 @@ theorem heisYMat_mem :
   refine ⟨by simp [heisYMat, det_fin_three], ?_⟩
   rw [heisYMat, conjTr_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp
 
 include hσ in
 theorem fourierMat_mem :
@@ -61,7 +61,7 @@ theorem fourierMat_mem :
   rw [fourierMatThree, conjTr_fin_three]
   simp only [map_one, hσ, sigma_sq_of_sum hσ hs]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three] <;> grind
+  fin_cases i <;> fin_cases j <;> simp <;> grind
 
 omit [Finite F] hs in
 theorem heis_cube_relations (hs : 1 + ζ + ζ ^ 2 = 0) :
@@ -72,10 +72,10 @@ theorem heis_cube_relations (hs : 1 + ζ + ζ ^ 2 = 0) :
   all_goals try first
     | (ext i j
        fin_cases i <;> fin_cases j <;>
-         simp [heisXMat, heisYMat, pow_succ, mul_apply, Fin.sum_univ_three] <;> grind)
+         simp [heisXMat, heisYMat, pow_succ] <;> grind)
 
   have := congrFun (congrFun h 1) 0
-  simp [heisXMat, heisYMat, mul_apply, Fin.sum_univ_three] at this
+  simp [heisXMat, heisYMat] at this
   grind
 
 omit [Finite F] hσ in
@@ -85,17 +85,17 @@ theorem fourier_conj_relations :
   refine ⟨?_, ?_⟩ <;>
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [heisXMat, heisYMat, fourierMatThree, mul_apply, Fin.sum_univ_three] <;> grind
+      simp [heisXMat, heisYMat, fourierMatThree] <;> grind
 
 omit [Finite F] hσ in
 theorem fourier_order_relations : fourierMatThree ζ ^ 2 ≠ 1 ∧ fourierMatThree ζ ^ 4 = 1 := by
   refine ⟨fun h => ?_, ?_⟩
   · have := congrFun (congrFun h 1) 1
-    simp [fourierMatThree, pow_two, mul_apply, Fin.sum_univ_three] at this
+    simp [fourierMatThree, pow_two] at this
     grind
   · ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [fourierMatThree, pow_succ, mul_apply, Fin.sum_univ_three] <;> grind
+      simp [fourierMatThree, pow_succ] <;> grind
 
 end Matrices
 
@@ -187,7 +187,7 @@ theorem pow_three_eq_one_of_commute_heis (g : SUid (unitaryInvolution F 2 1) 3)
   have hζ1 : ζ ≠ 1 := fun h => by rw [h] at hs; grind
   have hζ2 : ζ ^ 2 ≠ 1 := fun h => by grind
   have hζ3 : ζ ^ 2 ≠ ζ := fun h => by grind
-  simp [heisXMat, heisYMat, mul_apply, Fin.sum_univ_three] at e f
+  simp [heisXMat, heisYMat, Matrix.mul_apply, Fin.sum_univ_three] at e f
   have h01 := e 0 1
   have h02 := e 0 2
   have h10 := e 1 0

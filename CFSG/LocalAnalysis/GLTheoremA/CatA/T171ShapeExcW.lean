@@ -21,7 +21,7 @@ variable {τ : Tag} {K : Type} [Field K]
 
 private theorem kernelReflectionGroup_one_eq_top (τ : Tag) (K : Type) [Field K] :
     kernelReflectionGroup (τ := τ) (1 : Fin τ.rank → Kˣ) = ⊤ := by
-  rw [eq_top_iff, ← (coxeterSystem τ).subgroup_closure_range_simple, Subgroup.closure_le]
+  rw [eq_top_iff, ← (coxeterSystem τ).subgroupClosure_range_simple, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   refine Subgroup.subset_closure ⟨1, i, ⟨IsRoot.smul (isRoot_single τ i) 1, ?_⟩, ?_⟩
   · simp [rootChar]
@@ -37,7 +37,7 @@ private theorem card_weylGroup_G2 : Nat.card (WeylGroup Tag.G2) = 12 := by
   have h := CFSG.GH74.GLS.SP.card_coxeterGroup_fin_two
     (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.G2))
   simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-    TauCeti.coxeterMatrixOfCartanMatrix_apply, Tag.cartan] at h
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, Tag.cartan] at h
   norm_num at h
   exact h
 

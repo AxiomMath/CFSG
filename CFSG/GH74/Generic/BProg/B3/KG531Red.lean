@@ -45,11 +45,11 @@ theorem kg_531a_of_table (hT : KG531Table) {X : Type} [Group X] [Finite X] {M : 
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
       have := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp y.2).1
-      simpa [hu, hκdef] using this
+      simpa [Commute, SemiconjBy, hu, hκdef] using this
     · intro hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
       refine ⟨⟨x, Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, x.2⟩⟩, rfl⟩
-      simpa [hu] using congrArg Subtype.val hx
+      simpa [hu, Commute, SemiconjBy] using congrArg Subtype.val hx
   set ρ : ↥K →* ↥M ⧸ center ↥M := π.comp κ with hρ
   set Cb : Subgroup (↥M ⧸ center ↥M) := centralizer ({π u} : Set (↥M ⧸ center ↥M)) with hCb
   have hcomp : ∀ J : Subgroup ↥K, IsComponent J → IsCompIn Cb (J.map ρ) := fun J hJ =>

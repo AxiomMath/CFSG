@@ -203,7 +203,7 @@ theorem autHom_coe {K : Subgroup G} {Q : Type} [Group Q] (π : ↥K →* Q)
 omit [Finite G] in
 theorem mem_centralizer_singleton_iff_conj {g z : G} :
     g ∈ Subgroup.centralizer ({z} : Set G) ↔ g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 theorem comm_mem_pCoreOf_L_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     (h63 : Thm14_7_63) (h13322 : Stmt13_3_2_two) {y : G} (hyD : y ∈ dK T V)

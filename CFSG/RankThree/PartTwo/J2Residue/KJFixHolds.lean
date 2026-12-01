@@ -31,7 +31,7 @@ theorem exists_sylow_zJ :
     exact Subgroup.mem_map_of_mem _ hzC.1
   · rw [Sylow.coe_ofCard]
     rintro _ ⟨s, hs, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h := Subgroup.mem_centralizer_iff.mp hzC.2 s hs
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, h]

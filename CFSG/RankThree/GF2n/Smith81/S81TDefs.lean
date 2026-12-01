@@ -178,7 +178,7 @@ theorem tOp_single_apply {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) (a b :
     (tOp K S (Finsupp.single a 1)) b = (cntW S a (e7Data.wt b) : K) := by
   induction S generalizing b with
   | nil =>
-    rw [tOp_nil, Module.End.one_apply, Finsupp.single_apply]
+    rw [tOp_nil, one_apply_eq_self, Finsupp.single_apply]
     simp only [cntW]
     by_cases h : a = b
     · subst h; simp
@@ -187,7 +187,7 @@ theorem tOp_single_apply {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) (a b :
   | cons β S ih =>
     have hβ := hS β (List.mem_cons_self ..)
     have hS' : ∀ γ ∈ S, IsRoot .E7 γ := fun γ hγ => hS γ (List.mem_cons_of_mem _ hγ)
-    rw [tOp_cons, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, Finsupp.add_apply,
+    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply,
       rootOp_apply hβ, ih hS' b]
     simp only [cntW]
     by_cases h : pr b β = 1
@@ -269,7 +269,7 @@ theorem rootOp_NOp_apply {α : Rt} (hα : IsRoot .E7 α) {S : List Rt} (hS : ∀
 set_option maxRecDepth 20000 in
 theorem tOp_tOp_apply {S : List Rt} (hS : SOrth S) (v : V K) : tOp K S (tOp K S v) = v := by
   have h := LinearMap.congr_fun (tOp_mul_self (K := K) hS) v
-  rw [Module.End.mul_apply, Module.End.one_apply] at h
+  rw [mul_apply_eq_comp, one_apply_eq_self] at h
   exact h
 
 set_option maxRecDepth 20000 in

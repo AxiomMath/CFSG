@@ -30,6 +30,15 @@ namespace CFSG.Section10
 universe u
 universe v
 
+/-- `CFSG.derivedSubgroup` is an `abbrev` for `derivedSeries G 1`; since the
+Mathlib `derivedSeries` instances are stated for `Subgroup.derivedSeries`, the
+head of `derivedSubgroup` no longer matches them, so record the characteristic
+(and hence normal) instances locally. The declaration is public so that the
+instance is also available in the statements of public theorems. -/
+public local instance instDerivedSubgroupCharacteristic_sec10 (G : Type u) [Group G] :
+    (derivedSubgroup G).Characteristic :=
+  Subgroup.derivedSeries_characteristic G 1
+
 /-- The PF `(8.8)(b)` Type-II pairing input used in PF `(10.3)`, narrowed to
 the fact needed there: the current second cyclic factor has prime order. -/
 @[expose] public def section10TypeIIPairingData
@@ -442,7 +451,7 @@ public theorem inducedCF_supportedOn_subgroup
     have hxfalse : ¬ x * g * x⁻¹ ∈ H := by
       intro hxmem
       have hback : x⁻¹ * (x * g * x⁻¹) * (x⁻¹)⁻¹ ∈ H :=
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal)
+        Subgroup.Normal.conj_mem (H := H)
           (x * g * x⁻¹) hxmem x⁻¹
       have hgmem : g ∈ H := by
         simpa [mul_assoc] using hback
@@ -1004,7 +1013,7 @@ public theorem subgroupInKernel_derivedSubgroup_of_irreducible_degree_one
   let lam : G →* ℂˣ := linearCharacterOfFinOneRepresentation ρ
   intro a
   have hlam : lam (a : G) = 1 :=
-    Abelianization.commutator_subset_ker lam a.2
+    Group.Abelianization.commutator_le_ker lam a.2
   have hchar : ρ.character (a : G) = 1 := by
     have hcoe := congrArg (fun z : ℂˣ => (z : ℂ)) hlam
     simpa [lam, linearCharacterOfFinOneRepresentation] using hcoe
@@ -4491,14 +4500,14 @@ public theorem ambientDerivedSubgroup_subgroupOf_derived_eq
       M.subtype_injective
   have hmap : (derivedSubgroup (derivedSubgroup M)).map e.toMonoidHom =
       derivedSubgroup (ambientDerivedSubgroup M) := by
-    change (derivedSeries (derivedSubgroup M) 1).map e.toMonoidHom =
-      derivedSeries (ambientDerivedSubgroup M) 1
-    exact map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
+    change (Subgroup.derivedSeries (derivedSubgroup M) 1).map e.toMonoidHom =
+      Subgroup.derivedSeries (ambientDerivedSubgroup M) 1
+    exact Subgroup.map_derivedSeries_eq (f := e.toMonoidHom) e.surjective 1
   have hmap_symm : (derivedSubgroup (ambientDerivedSubgroup M)).map e.symm.toMonoidHom =
       derivedSubgroup (derivedSubgroup M) := by
-    change (derivedSeries (ambientDerivedSubgroup M) 1).map e.symm.toMonoidHom =
-      derivedSeries (derivedSubgroup M) 1
-    exact map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 1
+    change (Subgroup.derivedSeries (ambientDerivedSubgroup M) 1).map e.symm.toMonoidHom =
+      Subgroup.derivedSeries (derivedSubgroup M) 1
+    exact Subgroup.map_derivedSeries_eq (f := e.symm.toMonoidHom) e.symm.surjective 1
   ext x
   constructor
   · intro hx
@@ -4718,8 +4727,8 @@ term of `M`. -/
 public theorem derivedSubgroup_derivedSubgroup_map_subtype_eq_derivedSeries_two
     {G : Type u} [Group G] :
     (derivedSubgroup (derivedSubgroup G)).map (derivedSubgroup G).subtype =
-      derivedSeries G 2 := by
-  rw [show derivedSeries G 2 = ⁅derivedSubgroup G, derivedSubgroup G⁆ by rfl]
+      Subgroup.derivedSeries G 2 := by
+  rw [show Subgroup.derivedSeries G 2 = ⁅derivedSubgroup G, derivedSubgroup G⁆ by rfl]
   rw [← Subgroup.map_subtype_commutator (H := derivedSubgroup G)]
   rfl
 
@@ -4729,7 +4738,7 @@ public theorem typeVReduction_Hprime_subgroupOf_eq_derivedSeries_two
     {G : Type u} [Group G] [Finite G]
     {M MF H H' W1 W2 : Subgroup G} {p : ℕ}
     (h : typeVReductionData M MF H H' W1 W2 p) :
-    H'.subgroupOf M = derivedSeries M 2 := by
+    H'.subgroupOf M = Subgroup.derivedSeries M 2 := by
   have hsub := typeVReduction_Hprime_subgroupOf_derived_eq h
   have hmap := congrArg (fun A : Subgroup (derivedSubgroup M) =>
       A.map (derivedSubgroup M).subtype) hsub
@@ -4749,7 +4758,7 @@ public theorem typeVReduction_Hprime_subgroupOf_normal
     (h : typeVReductionData M MF H H' W1 W2 p) :
     (H'.subgroupOf M).Normal := by
   rw [typeVReduction_Hprime_subgroupOf_eq_derivedSeries_two h]
-  exact derivedSeries_normal M 2
+  exact Subgroup.derivedSeries_normal M 2
 
 /-- In the Type V reduction, `W₂` and `H'` define the same subgroup after
 viewing them inside `M`. -/
@@ -5257,7 +5266,7 @@ public theorem fixedPointSubgroup_zpowers_conj_eq_elementCentralizerIn
       simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hAK] using
         congrArg Subtype.val hxfix
     have := congrArg (fun t : G => t * a) hxconj
-    simpa [mul_assoc] using this.symm
+    exact (by simpa [mul_assoc] using this.symm : (x : G) * a = a * x)
   · intro hx
     rcases hx with ⟨_hxK, hxcent⟩
     rw [FixedPoints.mem_subgroup]
@@ -5331,16 +5340,12 @@ public theorem typePDefinitionData_secondDerivedQuotient_fixedPointSubgroup_zpow
   let N : Subgroup (derivedSubgroup M) :=
     ((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf (derivedSubgroup M)
   have hNnormal : N.Normal := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Normal
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   let _ : N.Normal := hNnormal
   have hNchar : N.Characteristic := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Characteristic
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   have _ : N.Characteristic := hNchar
@@ -5446,16 +5451,12 @@ public theorem typePDefinitionData_secondDerivedQuotient_fixed_eq_one_of_W1_ne_o
   let N : Subgroup (derivedSubgroup M) :=
     ((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf (derivedSubgroup M)
   have hNnormal : N.Normal := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Normal
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   let _ : N.Normal := hNnormal
   have hNchar : N.Characteristic := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Characteristic
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   have _ : N.Characteristic := hNchar
@@ -5536,15 +5537,11 @@ public theorem typePDefinitionData_inducedCF_secondDerivedQuotient_isIrreducible
   let N : Subgroup (derivedSubgroup M) :=
     ((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf (derivedSubgroup M)
   have hNnormal : N.Normal := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Normal
+    dsimp only [N]
     infer_instance
   let _ : N.Normal := hNnormal
   have hNchar : N.Characteristic := by
-    dsimp [N]
-    change (((section16SecondDerivedSubgroup M).subgroupOf M).subgroupOf
-      (derivedSubgroup M)).Characteristic
+    dsimp only [N]
     rw [secondDerivedSubgroup_subgroupOf_derived_eq M]
     infer_instance
   have _ : N.Characteristic := hNchar
@@ -6481,8 +6478,6 @@ public theorem typeVReduction_quotientCharacterInflation_conjugate_derived_eq
         (f := (derivedSubgroup M).subtype) (g₁ := k) (g₂ := x)]
       simp only [Subgroup.coe_div]
       simp [y, commutatorElement_def, div_eq_mul_inv]
-      change ((k : M) * (x : M) * (k : M)⁻¹ * (x : M)⁻¹) =
-        ((k : M) * (x : M) * (k : M)⁻¹ * (x : M)⁻¹)
       rfl
     rw [hdiv]
     change ⁅k, x⁆ ∈ ⁅(⊤ : Subgroup (derivedSubgroup M)), ⊤⁆

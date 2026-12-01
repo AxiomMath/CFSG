@@ -175,8 +175,7 @@ theorem eq_bot_of_sup_commuting_center_eq_bot {G : Type} [Group G] [Finite G]
 
 private noncomputable def modrest_chiefFixedSubmodule {H X L Q I : Subgroup G}
     (h : Setup49 H X L Q I) {N M : Subgroup G} (hch : HChief H N M)
-    [(M.subgroupOf N).Normal] [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)]
-    [Fact (Nat.Prime 2)] :
+    [(M.subgroupOf N).Normal] [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)] :
     Submodule (ZMod 2) (Additive (N ⧸ M.subgroupOf N)) where
   carrier := {v | ∀ q : Q, (chiefRep (p := 2) hch.2.1 hch.2.2.1
       (Subgroup.inclusion (Q_le_H49 h) q)).val v = v}
@@ -187,8 +186,7 @@ private noncomputable def modrest_chiefFixedSubmodule {H X L Q I : Subgroup G}
 omit [Finite G] in
 private theorem modrest_chiefFixedSubmodule_invariant {H X L Q I : Subgroup G}
     (h : Setup49 H X L Q I) {N M : Subgroup G} (hch : HChief H N M)
-    [(M.subgroupOf N).Normal] [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)]
-    [Fact (Nat.Prime 2)] :
+    [(M.subgroupOf N).Normal] [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)] :
     ∀ n : H, ∀ v ∈ modrest_chiefFixedSubmodule h hch,
       (chiefRep (p := 2) hch.2.1 hch.2.2.1 n).val v ∈
         modrest_chiefFixedSubmodule h hch := by
@@ -211,10 +209,10 @@ private theorem modrest_chiefFixedSubmodule_invariant {H X L Q I : Subgroup G}
     rw [← map_mul, ← map_mul, hkey]
   calc (ρ (Subgroup.inclusion (Q_le_H49 h) q)).val ((ρ n).val v)
       = ((ρ (Subgroup.inclusion (Q_le_H49 h) q) * ρ n).val) v := by
-        rw [Units.val_mul, Module.End.mul_apply]
+        rw [Units.val_mul, mul_apply_eq_comp]
     _ = ((ρ n * ρ (Subgroup.inclusion (Q_le_H49 h) q')).val) v := by rw [hkey']
     _ = (ρ n).val ((ρ (Subgroup.inclusion (Q_le_H49 h) q')).val v) := by
-        rw [Units.val_mul, Module.End.mul_apply]
+        rw [Units.val_mul, mul_apply_eq_comp]
     _ = (ρ n).val v := by
         rw [show (ρ (Subgroup.inclusion (Q_le_H49 h) q')).val v = v from hv q']
 
@@ -236,8 +234,7 @@ private theorem modrest_two_dvd_card_of_nontrivial {V : Type*} [Group V] [Finite
 
 private theorem modrest_chiefFixedSubmodule_ne_bot {H X L Q I : Subgroup G}
     (h : Setup49 H X L Q I) {N M : Subgroup G} (hch : HChief H N M)
-    [(M.subgroupOf N).Normal] [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)]
-    [Fact (Nat.Prime 2)] :
+    [(M.subgroupOf N).Normal] [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)] :
     modrest_chiefFixedSubmodule h hch ≠ ⊥ := by
   let U : Submodule (ZMod 2) (Additive (N ⧸ M.subgroupOf N)) := modrest_chiefFixedSubmodule h hch
   let ρ : H →* LinearMap.GeneralLinearGroup (ZMod 2) (Additive (N ⧸ M.subgroupOf N)) :=
@@ -730,6 +727,7 @@ private theorem chief_faithful49_kernel_Ctx.core_le
   by_contra hnot
   have hlL : (l : G) ∈ K' := Subgroup.mem_subgroupOf.mp hl.2
   obtain ⟨e⟩ := hK'alt
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (Bar2 K') := e.isSimpleGroup
   have hKnormal : (chief_faithful49_kernel_coreK c.T K').Normal :=
     chief_faithful49_kernel_coreK_normal c.T_normal hK'I hK'norm
@@ -872,7 +870,7 @@ omit [Finite V] in
 theorem two_end : (2 : Module.End (ZMod 2) V) = 0 := by
   ext v
   rw [show (2 : Module.End (ZMod 2) V) = (1 : Module.End (ZMod 2) V) + 1 by norm_num,
-    LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply]
+    LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply]
   rw [← two_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod 2) 2 v]
   rw [ZMod.natCast_self 2, zero_smul]
 
@@ -998,9 +996,9 @@ theorem g_apply_e2 (g : Module.End (ZMod 2) V) (hg : g ^ 3 = 1) (w : V) :
     g (e2 g w) = e2 g w := by
   have h3 : g (g (g w)) = w := by
     have := congrArg (fun f : Module.End (ZMod 2) V => f w) hg
-    simpa [pow_succ, mul_assoc, Module.End.mul_apply] using this
-  simp only [e2, map_add, LinearMap.add_apply, Module.End.one_apply, pow_two,
-    Module.End.mul_apply]
+    simpa [pow_succ, mul_assoc, mul_apply_eq_comp] using this
+  simp only [e2, map_add, LinearMap.add_apply, one_apply_eq_self, pow_two,
+    mul_apply_eq_comp]
   rw [h3]
   abel
 
@@ -1012,7 +1010,7 @@ theorem e2_eq_self_iff (g : Module.End (ZMod 2) V) (hg : g ^ 3 = 1) (w : V) :
     have hfix := g_apply_e2 g hg w
     rwa [h] at hfix
   · intro h
-    simp only [e2, LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply, h]
+    simp only [e2, LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp, h]
     rw [add_assoc, add_self_eq_zero_zmod2, add_zero]
 
 omit [Finite V] in
@@ -1066,9 +1064,8 @@ theorem card_eq_four_pow_of_fpf (W : Submodule (ZMod 2) V) (Z : Module.End (ZMod
     apply Subtype.ext
     change Z (Z (Z w.1)) = w.1
     have h := congrArg (fun g : Module.End (ZMod 2) V => g w.1) hZ
-    simpa [pow_succ, mul_assoc, Module.End.mul_apply] using h
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1)
-    (by simpa using hf3)
+    simpa [pow_succ, mul_assoc, mul_apply_eq_comp] using h
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) hf3
   have hfix : Fintype.card f.fixedPoints = 1 := by
     rw [Fintype.card_eq_one_iff]
     refine ⟨⟨0, ?_⟩, ?_⟩
@@ -1284,19 +1281,19 @@ private theorem sixtyFour_le_index_fixed_end_U_maps {B Z : Module.End (ZMod 2) V
   · intro u hu
     change e2 Z u = 0 at hu
     change e2 Z (e2 B u) = 0
-    rw [← Module.End.mul_apply, hrel.commZeB, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, hrel.commZeB, mul_apply_eq_comp, hu, map_zero]
   · intro u hu
     change e2 Z u = 0 at hu
     change e2 Z (e2 (B * Z) u) = 0
-    rw [← Module.End.mul_apply, hrel.commZeBZ, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, hrel.commZeBZ, mul_apply_eq_comp, hu, map_zero]
   · intro u hu
     change e2 Z u = 0 at hu
     change e2 Z (e2 (B * Z ^ 2) u) = 0
-    rw [← Module.End.mul_apply, hrel.commZeBZ2, Module.End.mul_apply, hu, map_zero]
+    rw [← mul_apply_eq_comp, hrel.commZeBZ2, mul_apply_eq_comp, hu, map_zero]
   · intro u hu
     change e2 Z u = 0 at hu
     have h4 := congrArg (fun f : Module.End (ZMod 2) V => f u) hrel.sum
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at h4
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at h4
     rw [hu, map_zero] at h4
     simpa using h4
 
@@ -1312,19 +1309,19 @@ private theorem sixtyFour_le_index_fixed_end_ann_Wb {B Z : Module.End (ZMod 2) V
     have hxB := hB_idem x hx
     have hxU : e2 Z x = 0 := (Submodule.mem_inf.mp hx).2
     calc e2 (B * Z) x = e2 (B * Z) (e2 B x) := by rw [hxB]
-      _ = (e2 (B * Z) * e2 B) x := by rw [Module.End.mul_apply]
+      _ = (e2 (B * Z) * e2 B) x := by rw [mul_apply_eq_comp]
       _ = (e2 B * e2 (B * Z)) x := by rw [hrel.commBZeB]
       _ = (e2 B * e2 Z) x := by rw [hrel.mulBBZ]
-      _ = e2 B (e2 Z x) := by rw [Module.End.mul_apply]
+      _ = e2 B (e2 Z x) := by rw [mul_apply_eq_comp]
       _ = 0 := by rw [hxU, map_zero]
   · intro x hx
     have hxB := hB_idem x hx
     have hxU : e2 Z x = 0 := (Submodule.mem_inf.mp hx).2
     calc e2 (B * Z ^ 2) x = e2 (B * Z ^ 2) (e2 B x) := by rw [hxB]
-      _ = (e2 (B * Z ^ 2) * e2 B) x := by rw [Module.End.mul_apply]
+      _ = (e2 (B * Z ^ 2) * e2 B) x := by rw [mul_apply_eq_comp]
       _ = (e2 B * e2 (B * Z ^ 2)) x := by rw [hrel.commBZ2eB]
       _ = (e2 B * e2 Z) x := by rw [hrel.mulBBZ2]
-      _ = e2 B (e2 Z x) := by rw [Module.End.mul_apply]
+      _ = e2 B (e2 Z x) := by rw [mul_apply_eq_comp]
       _ = 0 := by rw [hxU, map_zero]
 
 omit [Finite V] in
@@ -1340,18 +1337,18 @@ private theorem sixtyFour_le_index_fixed_end_ann_Wbz {B Z : Module.End (ZMod 2) 
     have hyBZ := hBZ_idem y hy
     have hyU : e2 Z y = 0 := (Submodule.mem_inf.mp hy).2
     calc e2 B y = e2 B (e2 (B * Z) y) := by rw [hyBZ]
-      _ = (e2 B * e2 (B * Z)) y := by rw [Module.End.mul_apply]
+      _ = (e2 B * e2 (B * Z)) y := by rw [mul_apply_eq_comp]
       _ = (e2 B * e2 Z) y := by rw [hrel.mulBBZ]
-      _ = e2 B (e2 Z y) := by rw [Module.End.mul_apply]
+      _ = e2 B (e2 Z y) := by rw [mul_apply_eq_comp]
       _ = 0 := by rw [hyU, map_zero]
   · intro y hy
     have hyBZ := hBZ_idem y hy
     have hyU : e2 Z y = 0 := (Submodule.mem_inf.mp hy).2
     calc e2 (B * Z ^ 2) y = e2 (B * Z ^ 2) (e2 (B * Z) y) := by rw [hyBZ]
-      _ = (e2 (B * Z ^ 2) * e2 (B * Z)) y := by rw [Module.End.mul_apply]
+      _ = (e2 (B * Z ^ 2) * e2 (B * Z)) y := by rw [mul_apply_eq_comp]
       _ = (e2 (B * Z) * e2 (B * Z ^ 2)) y := by rw [hrel.commBZ2eBZ]
       _ = (e2 B * e2 Z) y := by rw [hrel.mulBZBZ2]
-      _ = e2 B (e2 Z y) := by rw [Module.End.mul_apply]
+      _ = e2 B (e2 Z y) := by rw [mul_apply_eq_comp]
       _ = 0 := by rw [hyU, map_zero]
 
 omit [Finite V] in
@@ -1367,17 +1364,17 @@ private theorem sixtyFour_le_index_fixed_end_ann_Wbz2 {B Z : Module.End (ZMod 2)
     have hzBZ2 := hBZ2_idem z hz
     have hzU : e2 Z z = 0 := (Submodule.mem_inf.mp hz).2
     calc e2 B z = e2 B (e2 (B * Z ^ 2) z) := by rw [hzBZ2]
-      _ = (e2 B * e2 (B * Z ^ 2)) z := by rw [Module.End.mul_apply]
+      _ = (e2 B * e2 (B * Z ^ 2)) z := by rw [mul_apply_eq_comp]
       _ = (e2 B * e2 Z) z := by rw [hrel.mulBBZ2]
-      _ = e2 B (e2 Z z) := by rw [Module.End.mul_apply]
+      _ = e2 B (e2 Z z) := by rw [mul_apply_eq_comp]
       _ = 0 := by rw [hzU, map_zero]
   · intro z hz
     have hzBZ2 := hBZ2_idem z hz
     have hzU : e2 Z z = 0 := (Submodule.mem_inf.mp hz).2
     calc e2 (B * Z) z = e2 (B * Z) (e2 (B * Z ^ 2) z) := by rw [hzBZ2]
-      _ = (e2 (B * Z) * e2 (B * Z ^ 2)) z := by rw [Module.End.mul_apply]
+      _ = (e2 (B * Z) * e2 (B * Z ^ 2)) z := by rw [mul_apply_eq_comp]
       _ = (e2 B * e2 Z) z := by rw [hrel.mulBZBZ2]
-      _ = e2 B (e2 Z z) := by rw [Module.End.mul_apply]
+      _ = e2 B (e2 Z z) := by rw [mul_apply_eq_comp]
       _ = 0 := by rw [hzU, map_zero]
 
 private def sixtyFour_le_index_fixed_end_phi {B Z : Module.End (ZMod 2) V}
@@ -1389,15 +1386,15 @@ private def sixtyFour_le_index_fixed_end_phi {B Z : Module.End (ZMod 2) V}
   fun u =>
     ((⟨e2 B u.1, ⟨⟨u.1, rfl⟩, by
         change e2 Z (e2 B u.1) = 0
-        rw [← Module.End.mul_apply, hrel.commZeB, Module.End.mul_apply,
+        rw [← mul_apply_eq_comp, hrel.commZeB, mul_apply_eq_comp,
           LinearMap.mem_ker.mp u.2, map_zero]⟩⟩,
       ⟨e2 (B * Z) u.1, ⟨⟨u.1, rfl⟩, by
         change e2 Z (e2 (B * Z) u.1) = 0
-        rw [← Module.End.mul_apply, hrel.commZeBZ, Module.End.mul_apply,
+        rw [← mul_apply_eq_comp, hrel.commZeBZ, mul_apply_eq_comp,
           LinearMap.mem_ker.mp u.2, map_zero]⟩⟩),
       ⟨e2 (B * Z ^ 2) u.1, ⟨⟨u.1, rfl⟩, by
         change e2 Z (e2 (B * Z ^ 2) u.1) = 0
-        rw [← Module.End.mul_apply, hrel.commZeBZ2, Module.End.mul_apply,
+        rw [← mul_apply_eq_comp, hrel.commZeBZ2, mul_apply_eq_comp,
           LinearMap.mem_ker.mp u.2, map_zero]⟩⟩)
 
 omit [Finite V] in
@@ -1508,23 +1505,23 @@ private theorem sixtyFour_le_index_fixed_end_X_maps {B Z X : Module.End (ZMod 2)
   · intro w hw
     exact ⟨(LinearMap.IsIdempotentElem.mem_range_iff hrel.idemBZ).mpr (by
         change e2 (B * Z) (X w) = X w
-        rw [← Module.End.mul_apply, hBZ_X, Module.End.mul_apply, hB_idem w hw]), by
+        rw [← mul_apply_eq_comp, hBZ_X, mul_apply_eq_comp, hB_idem w hw]), by
       change e2 Z (X w) = 0
-      rw [← Module.End.mul_apply, hXeZ.symm, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, hXeZ.symm, mul_apply_eq_comp,
         (Submodule.mem_inf.mp hw).2, map_zero]⟩
   · intro w hw
     exact ⟨(LinearMap.IsIdempotentElem.mem_range_iff hrel.idemBZ2).mpr (by
         change e2 (B * Z ^ 2) (X w) = X w
-        rw [← Module.End.mul_apply, hBZ2_X, Module.End.mul_apply, hBZ_idem w hw]), by
+        rw [← mul_apply_eq_comp, hBZ2_X, mul_apply_eq_comp, hBZ_idem w hw]), by
       change e2 Z (X w) = 0
-      rw [← Module.End.mul_apply, hXeZ.symm, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, hXeZ.symm, mul_apply_eq_comp,
         (Submodule.mem_inf.mp hw).2, map_zero]⟩
   · intro w hw
     exact ⟨(LinearMap.IsIdempotentElem.mem_range_iff hrel.idemB).mpr (by
         change e2 B (X w) = X w
-        rw [← Module.End.mul_apply, hB_X, Module.End.mul_apply, hBZ2_idem w hw]), by
+        rw [← mul_apply_eq_comp, hB_X, mul_apply_eq_comp, hBZ2_idem w hw]), by
       change e2 Z (X w) = 0
-      rw [← Module.End.mul_apply, hXeZ.symm, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, hXeZ.symm, mul_apply_eq_comp,
         (Submodule.mem_inf.mp hw).2, map_zero]⟩
 
 private theorem sixtyFour_le_index_fixed_end_card_eq
@@ -1541,7 +1538,7 @@ private theorem sixtyFour_le_index_fixed_end_card_eq
   have hXinj : Function.Injective X := by
     intro a b hab
     have h := congrArg Xi hab
-    simpa [← Module.End.mul_apply, hXiX] using h
+    simpa [← mul_apply_eq_comp, hXiX] using h
   obtain ⟨hm1, hm2, hm3⟩ :=
     sixtyFour_le_index_fixed_end_X_maps hrel hXeZ hBZ_X hBZ2_X hB_X
   have hφ : Nat.card ↥(sixtyFour_le_index_fixed_end_Wb B Z) ≤
@@ -1566,9 +1563,9 @@ private theorem sixtyFour_le_index_fixed_end_card_Wb {B Z : Module.End (ZMod 2) 
     refine ⟨?_, ?_⟩
     · exact (LinearMap.IsIdempotentElem.mem_range_iff hrel.idemB).mpr (by
         change e2 B (Z w) = Z w
-        rw [← Module.End.mul_apply, hrel.commZB.symm, Module.End.mul_apply, hB_idem w hw])
+        rw [← mul_apply_eq_comp, hrel.commZB.symm, mul_apply_eq_comp, hB_idem w hw])
     · change e2 Z (Z w) = 0
-      rw [← Module.End.mul_apply, hrel.commZZ.symm, Module.End.mul_apply,
+      rw [← mul_apply_eq_comp, hrel.commZZ.symm, mul_apply_eq_comp,
         (Submodule.mem_inf.mp hw).2, map_zero]
   have hWb_fpf : ∀ w : V, w ∈ sixtyFour_le_index_fixed_end_Wb B Z → Z w = w → w = 0 := by
     intro w hw hZw
@@ -1594,7 +1591,7 @@ private theorem sixtyFour_le_index_fixed_end_U_ne_bot {B Z : Module.End (ZMod 2)
     rw [hbot] at hab'
     exact sub_eq_zero.mp (by simpa using hab')
   have h1 : e2 Z (e2 Z v - v) = 0 := by
-    rw [map_sub, ← Module.End.mul_apply, heZ, sub_self]
+    rw [map_sub, ← mul_apply_eq_comp, heZ, sub_self]
   have h2 : e2 Z v - v = 0 := hinj _ _ (by rw [h1, map_zero])
   have h3 : e2 Z v = v := sub_eq_zero.mp h2
   rw [← h3]
@@ -1936,7 +1933,7 @@ theorem chief_card_le_card_fixed_mul_wIdx {H N M Z : Subgroup G} (hch : HChief H
 
 private theorem modrest_w49_rho_ze_ne_one {H X L Q I : Subgroup G} (h : Setup49 H X L Q I)
     {N M : Subgroup G} (hch : HChief H N M) [(M.subgroupOf N).Normal]
-    [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)] [Fact (Nat.Prime 2)]
+    [IsElementaryAbelian 2 (N ⧸ M.subgroupOf N)]
     (hNQ : N ≤ Q) (hI : ¬ ⁅N, I⁆ ≤ M)
     {z : ↥H} (hzI : (z : G) ∈ I) (hz3 : (z : G) ^ 3 = 1) (hz_ne : (z : G) ≠ 1) :
     chiefRep (p := 2) hch.2.1 hch.2.2.1 z ≠ 1 := by

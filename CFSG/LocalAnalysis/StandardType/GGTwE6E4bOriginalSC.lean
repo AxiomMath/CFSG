@@ -65,7 +65,7 @@ theorem baseChange_originalScalarPoint {F : Type} [Field F] [Finite F] [CharP F 
     rw [fixedA2Scalar_eq_diagSL3 (F := F) ωF,
       fixedA2Scalar_eq_diagSL3 (F := GGL) ωΩ]
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     fin_cases i <;> fin_cases j <;>
       simp [diagSL3, Matrix.map_apply, hωval, pow_two]
   change baseChangeGL (τ := Tag.E6) κ

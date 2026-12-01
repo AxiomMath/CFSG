@@ -112,7 +112,7 @@ class HeOverFacts : Prop where
       Z = memberOrTop 11 (fun j => Subgroup.closure {x | x ∈ heSgK ++
         (heMwLit[j]!).map (wordElt CFSG.Sporadic.He.a CFSG.Sporadic.He.b)}) j
 
-theorem heCertC [HeOverFacts] :
+theorem heCertC (hHe : HeOverFacts) :
     MembersOK ptAct 8330 heTa heTb heDelta heLatK ∧ O2OK ptAct heLatK heOtK ∧
       (∀ j < 11, ∀ jj < 11,
         (Subgroup.closure {x | x ∈ heSgK ++
@@ -125,6 +125,6 @@ theorem heCertC [HeOverFacts] :
       ∀ Z : Subgroup CFSG.Sporadic.He.J, Subgroup.closure {x | x ∈ heSgK} ≤ Z → ∃ j ≤ 11,
         Z = memberOrTop 11 (fun j => Subgroup.closure {x | x ∈ heSgK ++
           (heMwLit[j]!).map (wordElt CFSG.Sporadic.He.a CFSG.Sporadic.He.b)}) j :=
-  HeOverFacts.facts
+  hHe.facts
 
 end CFSG.QuasithinUnique.Ch1.SporLat.He

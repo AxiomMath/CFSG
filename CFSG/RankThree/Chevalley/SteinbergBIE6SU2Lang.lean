@@ -137,7 +137,7 @@ theorem exists_sl2_conj_unitary {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) 
     refine Subtype.ext ?_
     rw [hFcoe]
     ext i j
-    rw [Matrix.map_apply, hA', Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    rw [Matrix.map_apply, hA', Matrix.SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply, ← map_pow, ← hk, Nat.card_eq_fintype_card, FiniteField.pow_card]
   set B : SL(2, Ω) := H'⁻¹ * A' * H'⁻¹⁻¹ with hB
   have hFB : F B = WSL⁻¹ * B * WSL := by

@@ -181,7 +181,7 @@ theorem ivk_1_14 :
     intro u v hu hv hc
     have hA : orderOf (Φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
     have hmem : Φ v ∈ centralizer ({Φ u} : Set (PGL2 F)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       rw [← map_mul, ← map_mul, hc]
     apply not_dvd_card_centralizer_involution hF hp hq hA
     have := Subgroup.orderOf_dvd_natCard (centralizer ({Φ u} : Set (PGL2 F))) hmem

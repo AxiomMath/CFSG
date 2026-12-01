@@ -255,7 +255,7 @@ theorem eq_of_perfect_of_central {H : Type*} [Group H] (hH : commutator H = ⊤)
           _ = (φ h₁)⁻¹ * ψ h₁ * ((φ h₂)⁻¹ * ψ h₂) := by group) }
   have hker : ε.ker = ⊤ := by
     rw [eq_top_iff, ← hH]
-    exact Abelianization.commutator_subset_ker ε
+    exact Group.Abelianization.commutator_le_ker ε
   ext h
   have h1 : ε h = 1 := (MonoidHom.mem_ker).mp (hker ▸ mem_top h)
   have h2 : (φ h)⁻¹ * ψ h = 1 := congrArg Subtype.val h1
@@ -894,7 +894,7 @@ theorem exists_caseB_module (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type} [
       d.t * cW w x * d.t * (cW w x)⁻¹ := fun x => by
     rw [sub_eq_add_neg, cW_add, cW_neg, hcWt]
   have hρmul : ∀ a b : w.Nbar, ∀ x, actB w a (actB w b x) = actB w (a * b) x := fun a b x => by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   let S : SwapData K (Additive w.WN) :=
     { f := f
       two_le := by omega
@@ -914,7 +914,7 @@ theorem exists_caseB_module (hf : 3 ≤ f) (w : WData d Vi (2 ^ f)) {K : Type} [
           have h1 := hρ n x
           rw [hn'] at h1
           have h2 : actB w (σ B) = 1 := hB1
-          rw [h2, Module.End.one_apply] at h1
+          rw [h2, one_apply_eq_self] at h1
           calc cW w x * n = ((n : G) * cW w x * (n : G)⁻¹) * n := by rw [← h1]
             _ = n * cW w x := by group
         have h2 := w.projTil_projBar_eq_one hnC

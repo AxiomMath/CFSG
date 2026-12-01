@@ -214,7 +214,7 @@ theorem e4StabChar_holds (K : Type) [Field K] [CharP K 2] : E4StabChar K := by
       (c₁ * (c * c₂)) • Finsupp.single (a0 : Fin e7Data.d) 1 := by
     rw [e]
     change e7Data_valid.endo K (u₁⁻¹ * gt * (u₂ * t₂)⁻¹) _ = _
-    rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, Module.End.mul_apply, Module.End.mul_apply]
+    rw [e7Data_valid.endo_mul, e7Data_valid.endo_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     change endoE u₁⁻¹ (endoE gt (endoE (u₂ * t₂)⁻¹ _)) = _
     rw [hc₂, map_smul, hgt, map_smul, map_smul, hc₁, smul_smul, smul_smul]
     ring_nf

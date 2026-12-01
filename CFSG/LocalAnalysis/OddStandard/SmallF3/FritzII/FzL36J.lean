@@ -181,15 +181,15 @@ theorem fzl_J_holds (hset : FzSetting7 t L S T₂ x₁ x₂ lam rho tau a₁₂ 
   · rw [← hπrange]
     exact MonoidHom.mem_range.mpr ⟨ny, rfl⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa only [map_mul] using (hπker (ny * ⟨n, 1⟩) (⟨n, 1⟩ * ny)).mpr h1)
+      (by simpa only [map_mul, commute_iff_eq] using (hπker (ny * ⟨n, 1⟩) (⟨n, 1⟩ * ny)).mpr h1)
   · rw [← hπrange]
     exact MonoidHom.mem_range.mpr ⟨nv, rfl⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa only [map_mul] using (hπker (nv * ⟨n, 1⟩) (⟨n, 1⟩ * nv)).mpr h2)
+      (by simpa only [map_mul, commute_iff_eq] using (hπker (nv * ⟨n, 1⟩) (⟨n, 1⟩ * nv)).mpr h2)
   · rw [← hπrange]
     exact MonoidHom.mem_range.mpr ⟨nw, rfl⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by simpa only [map_mul] using (hπker (nw * ⟨n, 1⟩) (⟨n, 1⟩ * nw)).mpr h3)
+      (by simpa only [map_mul, commute_iff_eq] using (hπker (nw * ⟨n, 1⟩) (⟨n, 1⟩ * nw)).mpr h3)
   · intro h
     exact h4 ((hπker (ny * ny) 1).mp (by simpa only [map_mul, map_one, pow_two] using h))
   · intro h

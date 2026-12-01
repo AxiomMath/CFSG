@@ -63,6 +63,7 @@ theorem five_model_Sylow_normalized_perfect_subgroup_eq_top
     (IsSimpleGroup.eq_bot_or_eq_top_of_normal B).resolve_left hB1
   rcases hQ with he | hL | he | ⟨hperf, -, -⟩ | hU
   · obtain ⟨e⟩ := he
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact hsimple e.isSimpleGroup
   · exact hsimple (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL)
   · obtain ⟨e⟩ := he

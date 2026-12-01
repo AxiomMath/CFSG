@@ -382,11 +382,11 @@ private theorem a7U_le_centralizer_t :
   rw [a7U_mem_iff] at hx
   simp [a7UList] at hx
   rcases hx with rfl | rfl | rfl
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simp
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     decide
-  · rw [Subgroup.mem_centralizer_singleton_iff]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     decide
 
 private theorem a7S_le_centralizer_t :
@@ -396,7 +396,7 @@ private theorem a7S_le_centralizer_t :
   rw [a7S_mem_iff] at hx
   simp [a7SList] at hx
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals rw [Subgroup.mem_centralizer_singleton_iff]; decide
+  all_goals rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]; decide
 
 private theorem a7US_le_centralizer_t :
     a7US ≤ Subgroup.centralizer ({a7t} : Set A7) := by

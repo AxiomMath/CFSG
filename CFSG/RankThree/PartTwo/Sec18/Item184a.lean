@@ -68,12 +68,12 @@ theorem perfectResidual_eq_commutator {X : Subgroup Y} [X.Normal]
       (Subgroup.isPerfect_iff).mp hYc.2.2.1
     rw [← hP]
     exact Subgroup.commutator_mono h1 h1
-  · have key : ∀ n : ℕ, ⁅X, X⁆ ≤ derivedSeries Y n := by
+  · have key : ∀ n : ℕ, ⁅X, X⁆ ≤ Subgroup.derivedSeries Y n := by
       intro n
       induction n with
       | zero => exact le_top
       | succ n ih =>
-        rw [derivedSeries_succ, ← hp]
+        rw [Subgroup.derivedSeries_succ, ← hp]
         exact Subgroup.commutator_mono ih ih
     rw [perfectResidual]
     exact le_iInf key

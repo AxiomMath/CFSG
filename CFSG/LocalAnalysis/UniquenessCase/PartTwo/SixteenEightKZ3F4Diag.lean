@@ -28,7 +28,7 @@ private lemma s16k_f4_commute_of_mul_comm (g g' : S16kGL6)
     rw [hf' v, hf, Matrix.mulVec_mulVec, ← Units.val_mul]
   have h2 : f' (f (s16kTheta v)) = s16kTheta ((g' * g).val.mulVec v) := by
     rw [hf v, hf', Matrix.mulVec_mulVec, ← Units.val_mul]
-  rw [Module.End.mul_apply, Module.End.mul_apply, h1, h2, hgg']
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2, hgg']
 
 private lemma s16k_f4_pow_apply (g : S16kGL6)
     (f : (Fin 3 → S16kF4) →ₗ[S16kF4] (Fin 3 → S16kF4))
@@ -40,7 +40,7 @@ private lemma s16k_f4_pow_apply (g : S16kGL6)
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ f n, Module.End.mul_apply, hf v, ih (g.val.mulVec v),
+      rw [pow_succ f n, mul_apply_eq_comp, hf v, ih (g.val.mulVec v),
         Matrix.mulVec_mulVec, ← Units.val_mul, ← pow_succ g n]
 
 theorem s16k_f4_conj_diag {E : Subgroup S16kGL6}
@@ -94,7 +94,7 @@ theorem s16k_f4_conj_diag {E : Subgroup S16kGL6}
       induction n with
       | zero => simp
       | succ n ih =>
-          rw [pow_succ' (f e) n, Module.End.mul_apply, ih, LinearMap.map_smul, hb' e j,
+          rw [pow_succ' (f e) n, mul_apply_eq_comp, ih, LinearMap.map_smul, hb' e j,
             smul_smul, pow_succ]
     have h1 : (f e ^ 3) (b' j) = (μ e j) ^ 3 • b' j := key 3
     rw [hpow e] at h1

@@ -334,6 +334,7 @@ theorem Foote410Config.false_of_seven
   have hyC : y ∈ coreActionKernel M := hVC hyV
   obtain ⟨Sy, hSy, hSyN⟩ := exists_isSylowOf_centralizer_le_normalizer h h47 hST hM hy2 hyC
   have hsy' : s ∈ centralizer ({y} : Set G) := mem_centralizer_singleton_iff.mpr (by
+    show s * y = y * s
     rw [← hsy, sq, mul_assoc])
   have hsp : IsPGroup 2 (zpowers s) := IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
   obtain ⟨c, hcy, hcs⟩ := exists_conj_le_of_isSylowOf hSy (zpowers_le.mpr hsy') hsp

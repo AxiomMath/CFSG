@@ -70,7 +70,7 @@ theorem ratio_lt_two {x y k l : ℕ} (hx : x ∣ 2 ^ k) (hy : y ∣ 2 ^ l) (hy1 
     (hxy : x < y ^ 2) : (padicValNat 2 x : ℚ) / (padicValNat 2 y : ℚ) < 2 := by
   obtain ⟨β, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hx
   obtain ⟨α, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hy
-  rw [padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow]
   have hα : 0 < α := by
     rcases Nat.eq_zero_or_pos α with h0 | h0
     · rw [h0, pow_zero] at hy1
@@ -87,7 +87,7 @@ theorem ratio_le_one {x y k l : ℕ} (hx : x ∣ 2 ^ k) (hy : y ∣ 2 ^ l) (hy1 
     (hxy : x ≤ y) : (padicValNat 2 x : ℚ) / (padicValNat 2 y : ℚ) ≤ 1 := by
   obtain ⟨β, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hx
   obtain ⟨α, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hy
-  rw [padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow]
   have hα : 0 < α := by
     rcases Nat.eq_zero_or_pos α with h0 | h0
     · rw [h0, pow_zero] at hy1
@@ -154,7 +154,7 @@ theorem qhatOf_le_two_of_cubic {X A : Subgroup G} (hAX : A ≤ X)
   obtain ⟨α, -, hα⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdy
   rw [hβ, hα] at hcount ⊢
   rw [hα] at hy1
-  rw [padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow]
   have hα0 : 0 < α := by
     rcases Nat.eq_zero_or_pos α with h0 | h0
     · rw [h0, pow_zero] at hy1

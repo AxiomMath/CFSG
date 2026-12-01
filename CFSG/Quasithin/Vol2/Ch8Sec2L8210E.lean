@@ -108,7 +108,7 @@ theorem card_autOn_82 [Finite G] {X : Subgroup G} (hX : X ≤ Subgroup.normalize
   rw [hn] at hdvd
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   unfold mQuot
-  rw [← h4, hm, padicValNat.prime_pow]
+  rw [← h4, hm, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem autOn_commutator_82 {X Y : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
     (hY : Y ≤ Subgroup.normalizer (V : Set G)) :

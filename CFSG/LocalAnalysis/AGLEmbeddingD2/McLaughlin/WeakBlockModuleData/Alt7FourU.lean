@@ -36,7 +36,7 @@ theorem trivial_of_quad (ρ : Representation (ZMod 2) G W) {L : Subgroup G}
         congr 1
         ext w
         have h1 := h a a.2 b b.2 w w.2
-        simp only [Φ₀, Subgroup.coe_mul, map_mul, Module.End.mul_apply, LinearMap.add_apply,
+        simp only [Φ₀, Subgroup.coe_mul, map_mul, mul_apply_eq_comp, LinearMap.add_apply,
           LinearMap.comp_apply, LinearMap.sub_apply, Submodule.subtype_apply,
           LinearMap.id_apply]
         rw [map_sub] at h1

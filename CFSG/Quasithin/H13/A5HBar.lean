@@ -51,7 +51,7 @@ theorem le_normalizer_preQ (H : Subgroup G) (X : Subgroup (Hstar H)) [X.Normal] 
   · intro hx
     obtain ⟨hxH, hxX⟩ := mem_preQ.1 hx
     refine mem_preQ.2 ⟨H.mul_mem (H.mul_mem hh hxH) (H.inv_mem hh), ?_⟩
-    have := Subgroup.Normal.conj_mem ‹_› _ hxX (piQ H ⟨h, hh⟩)
+    have := (show X.Normal from ‹_›).conj_mem _ hxX (piQ H ⟨h, hh⟩)
     rw [← map_inv, ← map_mul, ← map_mul] at this
     exact this
   · intro hx
@@ -60,7 +60,7 @@ theorem le_normalizer_preQ (H : Subgroup G) (X : Subgroup (Hstar H)) [X.Normal] 
       have := H.mul_mem (H.mul_mem (H.inv_mem hh) hxH) hh
       simpa [mul_assoc] using this
     refine mem_preQ.2 ⟨hx', ?_⟩
-    have := Subgroup.Normal.conj_mem ‹_› _ hxX (piQ H ⟨h, hh⟩)⁻¹
+    have := (show X.Normal from ‹_›).conj_mem _ hxX (piQ H ⟨h, hh⟩)⁻¹
     have e : piQ H ⟨x, hx'⟩ = (piQ H ⟨h, hh⟩)⁻¹ * piQ H ⟨h * x * h⁻¹, hxH⟩ *
         ((piQ H ⟨h, hh⟩)⁻¹)⁻¹ := by
       rw [inv_inv, ← map_inv, ← map_mul, ← map_mul]

@@ -330,8 +330,7 @@ theorem centralizer_map_equiv_eq (e : X ≃* X') (z : X) :
     exact h
   · rintro ⟨y, hy, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hy]
+    simpa only [MulEquiv.coe_toMonoidHom] using hy.map e.toMonoidHom
 
 omit [Finite X] [Finite X'] in
 theorem resCent_top_map (e : X ≃* X') (z : X) :

@@ -20,7 +20,7 @@ theorem prod_map_reflect_apply_of_forall_polar_eq_zero {l : List V} {x : V}
   induction l with
   | nil => rfl
   | cons w l ih =>
-    rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply,
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp,
       ih (fun u hu => h u (List.mem_cons_of_mem _ hu)),
       reflect_apply_of_polar_eq_zero (h w List.mem_cons_self)]
 
@@ -32,7 +32,7 @@ theorem prod_map_reflect_apply_of_mem {l : List V} (hl0 : ∀ a ∈ l, Q a ≠ 0
   | cons w l ih =>
     rw [List.pairwise_cons] at hpair
     obtain ⟨hw, hpair'⟩ := hpair
-    rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply]
+    rw [List.map_cons, List.prod_cons, mul_apply_eq_comp]
     rcases List.mem_cons.1 hv with rfl | hvl
     · rw [prod_map_reflect_apply_of_forall_polar_eq_zero
         (fun u hu => by rw [polar_comm]; exact hw u hu),
@@ -182,7 +182,7 @@ theorem neg_mem_elementaryGroup_iff (hQ : (polarBilin Q).Nondegenerate) {P₁ P�
       exact List.map_congr_left fun v hv => hfactor v hv
     rw [hgprod, hθ] at hθ1
     have hker : (l.map unitQ).prod ∈ (squareClassHom (K := K)).ker := hθ1
-    rw [ker_squareClassHom, Subgroup.mem_square, ← isSquare_units_val_iff] at hker
+    rw [ker_squareClassHom, Subgroup.mem_square, ← Units.isSquare_coe_iff] at hker
     have hval : (((l.map unitQ).prod : Kˣ) : K) = (l.map Q).prod := by
       have := map_list_prod (Units.coeHom K) (l.map unitQ)
       rw [List.map_map] at this

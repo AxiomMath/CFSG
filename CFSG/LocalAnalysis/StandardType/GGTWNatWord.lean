@@ -119,7 +119,7 @@ private lemma l05nE3_refl_conj {p N : ℕ} (c f gc gf : GGDepAE p N)
       ggDepARefl (c - ggDepAdot gf c • gc) (f - ggDepAdot f gc • gf) := by
   apply LinearMap.ext; intro v
   ext j
-  simp only [Module.End.mul_apply, l05nE3_refl_apply, Pi.sub_apply, Pi.smul_apply,
+  simp only [mul_apply_eq_comp, l05nE3_refl_apply, Pi.sub_apply, Pi.smul_apply,
     l05nE3_dot_sub, l05nE3_dot_smul, l05nE3_dot_sub_left, l05nE3_dot_smul_left, h]
   ring
 

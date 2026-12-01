@@ -65,9 +65,11 @@ theorem sl2_centralizes_seven_three {A : Type} [Group A] [Finite A] {F : Type} [
     rw [Nat.card_zmod, Nat.card_congr (Additive.toMul : Additive (↥X ⧸ frattini ↥X) ≃ _)] at hcard
     have hdvd : 3 ^ Module.finrank (ZMod 3) (Additive (↥X ⧸ frattini ↥X)) ∣ Nat.card X :=
       hcard ▸ Subgroup.card_quotient_dvd_card (frattini ↥X)
-    have h2 := (padicValNat_dvd_iff_le Nat.card_pos.ne').1 hdvd
+    have h2 := (multiplicity_dvd_iff_le Nat.card_pos.ne').1 hdvd
+    have hle' : multiplicity 3 (Nat.card ↥X) ≤ 4 := by
+      rwa [← Nat.padicValNat_def]
     obtain ⟨c, hc⟩ := hU
-    exact hc (rep_unip_trivial_of_card_seven hF (h2.trans hle) _ c)
+    exact hc (rep_unip_trivial_of_card_seven hF (h2.trans hle') _ c)
   · push Not at hU
     have hL : ∀ c : F, frattiniRepOf (p := 3) ι X hnorm (sl2L c) = 1 := by
       intro c

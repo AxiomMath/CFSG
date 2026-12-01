@@ -56,7 +56,7 @@ theorem centralizer_eq_bot_of_finrank_ten
     have hcv : (θ.symm x : GLV V) (γ (β.symm w)) =
         γ ((θ.symm x : GLV V) (β.symm w)) := by
       have h := congrArg (fun f : GLV V => f (β.symm w)) (hcomm (θ.symm x))
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hMapply (wedgeRep x w), hβsym, hMapply w]
     rw [show (1 : G5) * x * 1⁻¹ = x by simp]
     rw [← hcv]

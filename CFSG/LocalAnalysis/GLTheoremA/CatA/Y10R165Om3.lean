@@ -77,11 +77,11 @@ theorem finrank_blockSpace_dvd_rk2Ord [Finite F] [CharP F 2] [FiniteDimensional 
       intro v
       calc ((g ^ (k + 1)) v : V)
           = x ((g ^ k) v : U) := by
-            rw [pow_succ', LinearEquiv.mul_apply]
+            rw [pow_succ', mul_apply_eq_comp]
             exact hgval _
         _ = x ((x ^ k) (v : V)) := congrArg x (ih v)
         _ = (x ^ (k + 1)) (v : V) := by
-            rw [pow_succ', LinearEquiv.mul_apply]
+            rw [pow_succ', mul_apply_eq_comp]
   have hgp : g ^ p = 1 := by
     refine LinearEquiv.ext fun v => Subtype.ext ?_
     rw [hpow, hxpow]

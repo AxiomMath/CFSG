@@ -91,7 +91,7 @@ private lemma pow_aeval (h : UnitaryFieldData p f F) (Bm : Matrix (Fin 3) (Fin 3
 
 private lemma irreducible_cubic {c : Fˣ} (hcube : ∀ b : F, b ^ 3 ≠ (c : F)) :
     Irreducible (X ^ 3 - C (c : F) : F[X]) :=
-  X_pow_sub_C_irreducible_of_prime Nat.prime_three hcube
+  irreducible_X_pow_sub_C_of_prime Nat.prime_three hcube
 
 private lemma card_cubicField (h : UnitaryFieldData p f F) (c : Fˣ) :
     Nat.card (AdjoinRoot (X ^ 3 - C (c : F))) = (p ^ f) ^ 6 := by

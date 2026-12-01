@@ -40,7 +40,7 @@ private theorem lin_zero (g : GL ι8 (ZMod 2)) : lin g 0 = 0 :=
 
 private theorem lin_mul_apply (a b : GL ι8 (ZMod 2)) (v : V8) :
     lin (a * b) v = lin a (lin b v) := by
-  rw [lin_mul, LinearEquiv.mul_apply]
+  rw [lin_mul, mul_apply_eq_comp]
 
 private theorem isometry_mem (g : ↥Om8) :
     lin (g : GL ι8 (ZMod 2)) ∈ TauCeti.QuadraticMap.orthogonalGroup Q8 := by

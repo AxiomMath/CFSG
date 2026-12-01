@@ -116,7 +116,7 @@ theorem relIndex_le_two [Finite G] (hW : CFSG.Open.IsElemAbelian 2 V) {V₃ B : 
     rw [← hN]
     exact Subgroup.relIndex_dvd_card B V₃
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  rw [E3.mQuot, hk, padicValNat.prime_pow] at hB
+  rw [E3.mQuot, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hB
   rw [hk]
   calc 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hB
     _ = 2 := pow_one 2

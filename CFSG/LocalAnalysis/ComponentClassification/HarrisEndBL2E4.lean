@@ -169,7 +169,7 @@ theorem A_le_centralizer (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W)
   rw [mem_centralizer_singleton_iff]
   have hβn := hc.beta_comm hnW
   rcases hc.mem_qTilde_cases h4 hy₀ hy₀b hq with rfl | rfl | rfl | rfl
-  · group
+  · exact Commute.one_left n
   · exact hβn.symm
   · exact hn.symm
   · calc y₀ * β₀ * n = y₀ * (β₀ * n) := by group

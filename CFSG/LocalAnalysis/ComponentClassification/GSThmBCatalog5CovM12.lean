@@ -36,7 +36,7 @@ theorem twist_inner
   · exfalso
     have hc : centralizer ({x₀} : Set NativeSporadic.M12) = ⊤ := by
       rw [hx1]
-      exact eq_top_iff.mpr fun z _ => mem_centralizer_singleton_iff.mpr (by group)
+      exact eq_top_iff.mpr fun z _ => mem_centralizer_singleton_iff.mpr (Commute.one_right z)
     rw [hc] at hM
     exact Cov.false_of_top' hLq π hπ (hker.trans hZ.symm) hM hMt
       (fun q => by rw [CFSG.Sporadic.Mathieu.card_M12]; exact ordA_one_ne_95040 q)

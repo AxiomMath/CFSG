@@ -57,7 +57,7 @@ theorem sporKRest_exists_sylow_of_normalizer {G : Type} [Group G] [Finite G] (S 
       exact hSsub
     have hS'solv : Group.IsSolvable ↥S' := by
       have : Group.IsNilpotent ↥S' := IsPGroup.isNilpotent (Sylow.isPGroup S')
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     have hQcard : Nat.card (↥N ⧸ (S' : Subgroup ↥N)) = 2 ^ 4 := by
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (S' : Subgroup ↥N)
       rw [hN, hS'card] at h
@@ -66,7 +66,7 @@ theorem sporKRest_exists_sylow_of_normalizer {G : Type} [Group G] [Finite G] (S 
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have : Group.IsNilpotent (↥N ⧸ (S' : Subgroup ↥N)) :=
         IsPGroup.isNilpotent (IsPGroup.of_card (p := 2) (n := 4) hQcard)
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     have hNsolv : Group.IsSolvable ↥N := by
       have : Group.IsSolvable ↥(S' : Subgroup ↥N) := hS'solv
       have : Group.IsSolvable (↥N ⧸ (S' : Subgroup ↥N)) := hQsolv

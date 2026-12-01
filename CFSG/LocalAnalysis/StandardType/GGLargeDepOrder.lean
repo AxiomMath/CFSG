@@ -100,7 +100,7 @@ private lemma l04fD3_step {p m : ℕ} (hp3 : 3 ≤ p) (hm : 12 ≤ m)
 lemma l04fD3_key12 {p N : ℕ} (hp3 : 3 ≤ p) (hN : 12 ≤ N) :
     8 * (p ^ N * (6 * (p - 1) * (2 ^ N * N.factorial))) < p ^ ((N - 2) * (N - 3) / 2) := by
   refine Nat.le_induction (m := 12)
-    (P := fun N _ => 8 * (p ^ N * (6 * (p - 1) * (2 ^ N * N.factorial))) <
+    (motive := fun N _ => 8 * (p ^ N * (6 * (p - 1) * (2 ^ N * N.factorial))) <
       p ^ ((N - 2) * (N - 3) / 2))
     (l04fD3_base hp3) ?step N hN
   intro m hm ih

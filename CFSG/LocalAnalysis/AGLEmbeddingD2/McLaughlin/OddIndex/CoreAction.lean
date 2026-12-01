@@ -92,7 +92,8 @@ theorem exists_fixed_of_mk_fixed [Finite I] [K.Normal] (hK : ActInv ρ K) {a : Y
       rw [this, map_one]
       rfl
     exact Subtype.ext h3'
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := f) (by simpa using hf3)
+  have hf3' : (f : α → α)^[3] = id := hf3
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 3) (n := 1) (f := f) hf3'
   have hcard : Fintype.card α = Nat.card K := by
     rw [← Nat.card_eq_fintype_card]
     refine Nat.card_congr ⟨fun z => ⟨x⁻¹ * z.1, ?_⟩, fun k => ⟨x * k.1, ?_⟩, ?_, ?_⟩

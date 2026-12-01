@@ -148,10 +148,10 @@ theorem stab_decomp {h : VM ≃ₗ[ZMod 2] VM} (hG : h ∈ GM) (hS : h ∈ stabM
   have h2 : ∀ x, h⁻¹ (mkV x 0) = mkV (Matrix.mulVec (repA h⁻¹) x) 0 :=
     fun x => stab_mkV_zero hS' x
   have hid1 : ∀ w, h (h⁻¹ w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   have hid2 : ∀ w, h⁻¹ (h w) = w := fun w => by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, inv_mul_cancel]
     rfl
   have hxx : ∀ x, Matrix.mulVec (repA h) (Matrix.mulVec (repA h⁻¹) x) = x := by
     intro x
@@ -176,7 +176,7 @@ theorem stab_decomp {h : VM ≃ₗ[ZMod 2] VM} (hG : h ∈ GM) (hS : h ∈ stabM
   let u : GL3 := ⟨repA h, repA h⁻¹, hAA', hA'A⟩
   have hfix : ∀ x, ((LA u)⁻¹ * h) (mkV x 0) = mkV x 0 := by
     intro x
-    rw [LinearEquiv.mul_apply, h1 x]
+    rw [mul_apply_eq_comp, h1 x]
     show mkV (Matrix.mulVec (repA h⁻¹) (Matrix.mulVec (repA h) x)) 0 = mkV x 0
     simp only [hyy]
   obtain ⟨B, hB, hBeq⟩ := GM_fix_Sm (mul_mem (inv_mem (LA_mem_GM u)) hG) hfix
@@ -253,7 +253,7 @@ theorem psiMap_injective : Function.Injective psiMap := by
     apply mat_eq_of_mulVec
     intro x
     have e := congrArg (fun f : VM ≃ₗ[ZMod 2] VM => f (mkV x 0)) h
-    simp only [psiMap, LinearEquiv.mul_apply] at e
+    simp only [psiMap, mul_apply_eq_comp] at e
     rw [gA_mkV_zero, gA_mkV_zero, LA_mkV_zero, LA_mkV_zero] at e
     have := congrArg xp e
     simpa using this

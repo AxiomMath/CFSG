@@ -166,12 +166,12 @@ theorem two_le_pRank_of_repeated (hQ : (QuadraticMap.polarBilin Q).Nondegenerate
       exact orderOf_dvd_iff_zpow_eq_one.mpr (LinearEquiv.ext hn)
     refine ⟨hext a fun w => ?_, hext b fun w => ?_⟩
     · have h1 := congrArg (fun f : V ≃ₗ[K] V => f (ψ.symm (0, Pi.single i₀ w))) hc1
-      simp only [LinearEquiv.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       rw [hother i₀ i₁ b w h01, hcoord] at h1
       have h2 := congrArg (fun v => (ψ v).2 i₀) h1
       simpa using h2
     · have h1 := congrArg (fun f : V ≃ₗ[K] V => f (ψ.symm (0, Pi.single i₁ w))) hc1
-      simp only [LinearEquiv.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       rw [hcoord, hother i₁ i₀ a _ h01.symm] at h1
       have h2 := congrArg (fun v => (ψ v).2 i₁) h1
       simpa using h2
@@ -283,7 +283,7 @@ theorem KCOrthogonal.OddOrderIsometry.commute_of_fixes_fixedSpace (hx : OddOrder
         intro u hu hfu
         refine Units.ext (LinearMap.ext fun v => Subtype.ext ?_)
         have := coe_theta_apply x hsq ⟨u, hu⟩ b v
-        rw [Units.val_one, Module.End.one_apply] at *
+        rw [Units.val_one, one_apply_eq_self] at *
         refine this.trans ?_
         apply hfu
         rw [fixedSpace_eq_primaryComponent, ← hb1]

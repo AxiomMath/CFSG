@@ -93,7 +93,7 @@ theorem rankAux_noncyclic_complement {X : Type} [Group X] [Finite X] {p : ℕ} (
   have hcyc : IsCyclic ↥A := by
     by_contra hnc
     exact hex ⟨A, hAB, hnc, hAC, hAsup⟩
-  obtain ⟨x, hxA⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top A).mp hcyc
+  obtain ⟨x, hxA⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq A).mp hcyc
   have hxB : x ∈ B := hAB (hxA ▸ Subgroup.mem_zpowers x)
   have hxN : x ∈ Subgroup.normalizer (K : Set X) := hBN hxB
   have hxp : x ^ p = 1 := hBel.2 x hxB

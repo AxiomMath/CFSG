@@ -15,11 +15,11 @@ variable {X : Type} [Group X]
 
 theorem inf_normal_mem {T L : Subgroup X} [L.Normal] {t d : X} (ht : t ∈ T) (hd : d ∈ T ⊓ L) :
     t * d * t⁻¹ ∈ T ⊓ L :=
-  ⟨T.mul_mem (T.mul_mem ht hd.1) (T.inv_mem ht), Normal.conj_mem inferInstance d hd.2 t⟩
+  ⟨T.mul_mem (T.mul_mem ht hd.1) (T.inv_mem ht), Normal.conj_mem d hd.2 t⟩
 
 theorem inf_normal_mem_of_normalizer {T L : Subgroup X} [L.Normal] {m d : X}
     (hm : m ∈ normalizer (T : Set X)) (hd : d ∈ T ⊓ L) : m * d * m⁻¹ ∈ T ⊓ L :=
-  ⟨(Subgroup.mem_normalizer_iff.1 hm d).1 hd.1, Normal.conj_mem inferInstance d hd.2 m⟩
+  ⟨(Subgroup.mem_normalizer_iff.1 hm d).1 hd.1, Normal.conj_mem d hd.2 m⟩
 
 theorem exists_pow_mul_mem {H K : Subgroup X} (hKn : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K)
     {m k : X} (hm : m ∈ H) (hk : k ∈ K) (i : ℕ) : ∃ k' ∈ K, (m * k) ^ i = m ^ i * k' := by
@@ -68,7 +68,7 @@ theorem comm_mem_inf {T L H K : Subgroup X} [L.Normal] (hT2 : IsPGroup 2 T) (hTH
   have hκ : k⁻¹ * (s * k * s⁻¹) ∈ K := K.mul_mem (K.inv_mem hk) (hKn s hsH k hk)
   have hκ' : x * (k⁻¹ * (s * k * s⁻¹)) * x⁻¹ ∈ K := hKn x hxH _ hκ
   have hc : x * s * x⁻¹ * s⁻¹ ∈ L := by
-    have h1 : s * x⁻¹ * s⁻¹ ∈ L := Normal.conj_mem inferInstance x⁻¹ (L.inv_mem hxL) s
+    have h1 : s * x⁻¹ * s⁻¹ ∈ L := Normal.conj_mem x⁻¹ (L.inv_mem hxL) s
     have := L.mul_mem hxL h1
     simpa [mul_assoc] using this
   have hsup : m * s * m⁻¹ * s⁻¹ ∈ L ⊔ K := by
@@ -320,7 +320,7 @@ theorem abel_step (hS2 : O2Structure) (hT : IsT (T : Subgroup X))
   · refine halt2 (nzr A ⊓ L) inf_le_left ?_ (le_inf Subgroup.le_normalizer hAL) ?_ g ⟨hgN, hgL⟩
     · intro h hh n hn
       exact ⟨(nzr A).mul_mem ((nzr A).mul_mem hh hn.1) ((nzr A).inv_mem hh),
-        Normal.conj_mem inferInstance n hn.2 h⟩
+        Normal.conj_mem n hn.2 h⟩
     · intro n hn
       exact exists_odd_pow_mem hAL hidx hn.2 hn.1
 

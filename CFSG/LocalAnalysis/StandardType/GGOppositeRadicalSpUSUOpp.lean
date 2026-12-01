@@ -108,7 +108,7 @@ theorem exists_isCompl_of_inf_eq_bot' [FiniteDimensional K V]
     apply hdep
     refine ⟨-(c + F.β y w), ?_⟩
     have h2 := hs w
-    rw [hs1, map_one, Module.End.one_apply, hw, one_smul, add_assoc, left_eq_add] at h2
+    rw [hs1, map_one, one_apply_eq_self, hw, one_smul, add_assoc, left_eq_add] at h2
     rw [neg_smul, eq_neg_iff_add_eq_zero, add_smul, ← add_assoc]
     exact h2
   by_cases hj : 2 * j ≤ N'
@@ -207,7 +207,7 @@ theorem conjTr_adjSU_mul {n : ℕ} (g : Matrix.SpecialLinearGroup (Fin n) F) :
     rw [adjSU, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
     change antidiag n * (((Matrix.SpecialLinearGroup.map (σ : F →+* F) g)⁻¹ :
       Matrix.SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F)ᵀ * antidiag n = _
-    rw [← map_inv, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [← map_inv, Matrix.SpecialLinearGroup.map_apply_coe]
     rfl
   rw [hcoe, conjTr, Matrix.map_mul, Matrix.map_mul, hJσ, ← transpose_map, hσσ,
     transpose_mul, transpose_mul, transpose_transpose, hJt]
@@ -293,7 +293,7 @@ theorem adjSU_mem_stdUop [Finite F] {n C : ℕ} {i : Fin n → ℕ} (hi : IsSULe
   have h0 : Matrix.SpecialLinearGroup.map (σ : F →+* F) g ∈ stdUop (K := F) i := by
     rw [mem_stdUop_iff] at hg ⊢
     intro c a hac
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_apply,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, map_apply,
       hg c a hac]
     by_cases hca : c = a
     · subst hca

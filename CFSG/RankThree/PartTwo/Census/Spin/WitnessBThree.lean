@@ -816,10 +816,10 @@ theorem hasWitness_bthree_gen (hF : (rootData n K).IsFrobenius σ F)
         (rootIntMatrix n (.inl l) * rootIntMatrix n (.inr l)) := (hEl.mul hFl).congr (hzz l)
     have k0 := bracket_intMap hN1 (hMM 0) (hMM 0) ((bracket_mul_of
       (num_cr_ne (b := b) h01.symm) (num_cr_self (b := b) i1)).trans
-        (by rw [zero_mul, zero_add]; try rfl)) K
+        (by rw [zero_mul, zero_add]; rfl)) K
     have k1 := bracket_intMap hN1 (hMM 1) (hMM 1).neg ((bracket_mul_of
       (num_cr_ne (b := b) h01.symm) (num_an_self (b := b) i1)).trans
-        (by rw [zero_mul, zero_add, mul_neg]; try rfl)) K
+        (by rw [zero_mul, zero_add, mul_neg]; rfl)) K
     have k2 := bracket_intMap hN1 (hMM 2) IsIntOp.zero ((bracket_mul_of
       (num_cr_ne (b := b) h01.symm) (bracket_add_of (num_cr_ne (b := b) h1l)
         (num_an_ne (b := b) h1l))).trans (by rw [zero_mul, zero_add, add_zero, mul_zero])) K

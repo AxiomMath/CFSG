@@ -507,7 +507,9 @@ private theorem omega_inner {M K B : Subgroup G} {c : G} (hKM : K ≤ M) (hBK : 
   have hgsurj : Function.Surjective (g.codRestrict _ hgfix) := by
     rintro ⟨z, hz⟩
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 K) z
-    have hz' := Subgroup.mem_centralizer_singleton_iff.mp hz
+    have hz' : QuotientGroup.mk' (CFSG.pCore 2 K) x * QuotientGroup.mk' (CFSG.pCore 2 K) (⟨c, hcK⟩ : K) =
+      QuotientGroup.mk' (CFSG.pCore 2 K) (⟨c, hcK⟩ : K) * QuotientGroup.mk' (CFSG.pCore 2 K) x :=
+      Subgroup.mem_centralizer_singleton_iff.mp hz
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hz'
     have hO := (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp
       (QuotientGroup.eq.mp hz'.symm)

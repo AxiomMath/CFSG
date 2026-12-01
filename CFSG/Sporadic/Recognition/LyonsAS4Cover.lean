@@ -558,7 +558,7 @@ theorem map_centralizer (h : IsCover11 ρ z) {x : E} (hx : x ^ 3 = 1) :
   constructor
   · rintro ⟨g, hg, rfl⟩
     refine ⟨?_, h.sign_rho g⟩
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map ρ
   · rintro ⟨hc, hs⟩
     obtain ⟨g, hg⟩ := h.exists_lift hs
     refine ⟨g, ?_, hg⟩

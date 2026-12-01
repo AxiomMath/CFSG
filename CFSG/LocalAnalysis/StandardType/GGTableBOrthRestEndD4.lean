@@ -54,7 +54,7 @@ theorem mul_mem_of_sq_mem {M : Type*} [Group M] {N : Subgroup M} [N.Normal] {ι 
   have h2 : (ι * c) ^ 2 ∈ N := by
     have e : (ι * c) ^ 2 = ι * (c * ι * c⁻¹) * (c * c) := by rw [sq]; group
     rw [e]
-    exact mul_mem (mul_mem hι (Subgroup.Normal.conj_mem inferInstance ι hι c)) hc
+    exact mul_mem (mul_mem hι ((inferInstance : N.Normal).conj_mem ι hι c)) hc
   have e : ι * c = ((ι * c) ^ 2)⁻¹ * (ι * c) ^ 3 := by group
   rw [e, h3, mul_one]
   exact inv_mem h2

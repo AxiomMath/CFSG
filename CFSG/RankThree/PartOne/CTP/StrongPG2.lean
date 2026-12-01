@@ -102,7 +102,7 @@ theorem xUnit_G2_not_commute :
   intro hc
   have h := congrArg (fun g : (Module.End K (RootModule Tag.G2 K))ˣ =>
     (g : Module.End K (RootModule Tag.G2 K)) (hVec Tag.G2 K g0)) hc.eq
-  simp only [Units.val_mul, Module.End.mul_apply, coe_xUnit] at h
+  simp only [Units.val_mul, mul_apply_eq_comp, coe_xUnit] at h
   have hne : g0 ≠ g1 := by decide
   have hne' : g1 ≠ g0 := by decide
   have key := congrArg (fun v : RootModule Tag.G2 K => v (Sum.inr ⟨_, g2_root_01⟩)) h

@@ -106,6 +106,7 @@ theorem cosetNormalizerAction_stabilizer (Delta : Set G) (x : Delta) :
     have heq := congrArg (fun y : Delta => (y : G)) hn
     change (n : G) * (x : G) * (n : G)⁻¹ = (x : G) at heq
     have hmul := congrArg (fun y : G => y * (n : G)) heq
+    change (n : G) * (x : G) = (x : G) * (n : G)
     simpa only [mul_assoc, inv_mul_cancel, mul_one] using hmul
   · intro hn
     apply Subtype.ext

@@ -43,7 +43,7 @@ theorem card_commutator_pCoreOf (Y : Subgroup X) (b : ↥Y) :
       Nat.card ↥⁅CFSG.pCore 2 ↥Y, Subgroup.zpowers b⁆ := by
   have hcoreY : pCoreOf 2 Y = (CFSG.pCore 2 ↥Y).map Y.subtype := by
     unfold pCoreOf
-    try with_reducible rfl
+    with_reducible rfl
   have h : (⁅CFSG.pCore 2 ↥Y, Subgroup.zpowers b⁆).map Y.subtype =
       ⁅pCoreOf 2 Y, Subgroup.zpowers (b : X)⁆ := by
     rw [Subgroup.map_commutator, MonoidHom.map_zpowers, hcoreY]
@@ -213,7 +213,7 @@ theorem goodLocal_of_cnt_nine {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.si
     have h2 : Nat.card ↥(pCoreOf 2 (C.Y j)) = Nat.card ↥(CFSG.pCore 2 ↥(C.Y j)) := by
       have : pCoreOf 2 (C.Y j) = (CFSG.pCore 2 ↥(C.Y j)).map (C.Y j).subtype := by
         unfold pCoreOf
-        try with_reducible rfl
+        with_reducible rfl
       rw [this]
       exact Subgroup.card_map_of_injective (C.Y j).subtype_injective
     rw [hY, ← h2] at h1

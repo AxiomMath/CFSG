@@ -14,7 +14,7 @@ namespace CFSG.Sporadic.Bridge.J2
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti
 
 theorem generatorCount_eq : Sporadic.j2Presentation.generatorCount = 2 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 private theorem presentation_eq : SporadicName.J2.presentation = Sporadic.j2Presentation := rfl
 
@@ -55,12 +55,12 @@ theorem braid : aElt * bElt * aElt = bElt * aElt * bElt := by
   exact mul_inv_eq_one.mp h'
 
 @[expose] def gWord : List (Fin Sporadic.j2Presentation.generatorCount × Bool) :=
-  [(⟨0, by simp [generatorCount_eq]⟩, true), (⟨1, by simp [generatorCount_eq]⟩, false)]
+  [(⟨0, by simp⟩, true), (⟨1, by simp⟩, false)]
 
 @[expose] def zWord : List (Fin Sporadic.j2Presentation.generatorCount × Bool) :=
-  [(⟨0, by simp [generatorCount_eq]⟩, true), (⟨1, by simp [generatorCount_eq]⟩, true),
-    (⟨0, by simp [generatorCount_eq]⟩, true), (⟨0, by simp [generatorCount_eq]⟩, true),
-    (⟨1, by simp [generatorCount_eq]⟩, true), (⟨0, by simp [generatorCount_eq]⟩, true)]
+  [(⟨0, by simp⟩, true), (⟨1, by simp⟩, true),
+    (⟨0, by simp⟩, true), (⟨0, by simp⟩, true),
+    (⟨1, by simp⟩, true), (⟨0, by simp⟩, true)]
 
 noncomputable def gElt : Sporadic.j2Presentation.Group :=
   PresentedGroup.mk _ (FreeGroup.mk gWord)

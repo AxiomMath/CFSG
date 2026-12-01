@@ -12,7 +12,7 @@ open Matrix
 
 theorem perfect_hom_eq_one {G M : Type*} [Group G] [Group.IsPerfect G] [CommMonoid M]
     (f : G →* M) (g : G) : f g = 1 := by
-  have h := Abelianization.commutator_subset_ker f.toHomUnits
+  have h := Group.Abelianization.commutator_le_ker f.toHomUnits
   rw [Group.IsPerfect.commutator_eq_top] at h
   have hg : f.toHomUnits g = 1 := h (Subgroup.mem_top g)
   rw [← MonoidHom.coe_toHomUnits, hg, Units.val_one]

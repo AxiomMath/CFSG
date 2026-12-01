@@ -144,11 +144,11 @@ theorem conj_mem {L : Subgroup (GLV V)} {d : GLV V}
   (Subgroup.mem_normalizer_iff.mp hd k).mp hk
 
 theorem inv_apply_apply (d : GLV V) (u : V) : d⁻¹ (d u) = u := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel]
+  rw [← mul_apply_eq_comp, inv_mul_cancel]
   rfl
 
 theorem apply_inv_apply (d : GLV V) (u : V) : d (d⁻¹ u) = u := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 theorem d_mem_commSpace {L : Subgroup (GLV V)} {d : GLV V}
@@ -159,7 +159,7 @@ theorem d_mem_commSpace {L : Subgroup (GLV V)} {d : GLV V}
     rintro _ ⟨k, hk, u, -, rfl⟩
     refine Submodule.subset_span ⟨d * k * d⁻¹, conj_mem hd hk, d u, Submodule.mem_top, ?_⟩
     show d (k u - u) = (d * k * d⁻¹) (d u) - d u
-    rw [map_sub, LinearEquiv.mul_apply, LinearEquiv.mul_apply, inv_apply_apply]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_apply]
   exact hle hw
 
 theorem d_mem_fixedSpace {L : Subgroup (GLV V)} {d : GLV V}
@@ -170,7 +170,7 @@ theorem d_mem_fixedSpace {L : Subgroup (GLV V)} {d : GLV V}
     have := conj_mem (inv_mem hd) hk
     rwa [inv_inv] at this
   have h := hv _ hk'
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   calc k (d v) = d (d⁻¹ (k (d v))) := (apply_inv_apply d _).symm
     _ = d v := by rw [h]
 
@@ -292,7 +292,7 @@ theorem exists_perm {L : Subgroup (GLV V)}
         ↥(commSpace L ⊤)) = dU ⟨(ℓ : GLV V) w, smul_mem_commSpace ℓ.2 w.2⟩ := by
       apply Subtype.ext
       show (d * (ℓ : GLV V) * d⁻¹) (d (w : V)) = d ((ℓ : GLV V) (w : V))
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, inv_apply_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_apply]
     have hL1 : φ (heartAct 6 ((αe ℓ : alternatingGroup (Fin 6)) : Perm (Fin 6))
         (QuotientAddGroup.mk z)) =
         heartEquiv (β ⟨(cd ℓ : GLV V) (dU w : V), smul_mem_commSpace (cd ℓ).2 (dU w).2⟩) := by
@@ -435,7 +435,7 @@ theorem basMaximal_altSix {V : Type} [AddCommGroup V]
     ext ℓ
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_comap,
       CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltCent.mem_stabilizer_swap_iff hij,
-      Subgroup.mem_centralizer_singleton_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     let cd : ↥L → ↥L := fun ℓ => ⟨d * ℓ * d⁻¹, conj_mem hd ℓ.2⟩
     have hl : ∀ ℓ : ↥L, (ℓ : GLV V) * d = d * ℓ ↔ cd ℓ = ℓ := fun ℓ => by
       constructor

@@ -96,7 +96,9 @@ theorem le_pCoreOf_of_isRootInvolutionSet {U X : Type} [Group U] [Finite U] [Gro
     · rintro _ ⟨g, hg, rfl⟩
       refine ⟨⟨g, rfl⟩, ?_⟩
       have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp hg
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hgx])
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
+        show φ g * φ x = φ x * φ g
+        rw [← map_mul, ← map_mul, hgx])
     · rintro y ⟨⟨g, rfl⟩, hy⟩
       have hgx : φ g * φ x = φ x * φ g := Subgroup.mem_centralizer_singleton_iff.mp hy
       have hcker : g * x * g⁻¹ * x⁻¹ ∈ φ.ker := by
@@ -127,7 +129,7 @@ theorem le_pCoreOf_of_isRootInvolutionSet {U X : Type} [Group U] [Finite U] [Gro
     intro v hv
     by_cases hv1 : v = 1
     · rw [hv1]
-      simp
+      exact Subgroup.one_mem _
     · obtain ⟨k, hk, hvk⟩ := hconj v hv hv1
       obtain ⟨g, hg⟩ := hk
       rw [← hg] at hvk

@@ -10,11 +10,8 @@ namespace CFSG.RankThree.PartOne.K133H
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.K128 CFSG.Timmesfeld.ExceptionalOrders
 
-set_option linter.unusedSectionVars false
-
 theorem card_weylGroup_G2 : Nat.card (WeylGroup .G2) = 12 := by
   classical
-  have : Fintype (WeylGroup .G2) := Fintype.ofFinite _
   have h := sum_length_G2 1
   simp only [one_pow, Finset.sum_const, smul_eq_mul, mul_one] at h
   rw [Nat.card_eq_fintype_card, ← Finset.card_univ, h]

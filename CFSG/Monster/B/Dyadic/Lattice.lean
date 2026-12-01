@@ -310,7 +310,7 @@ theorem Cnum_mul_Bzq (g : Fin 26) : Cnum g * Bzq = Bzq * Mq g := by
 
 theorem Cnum_num (g : Fin 26) (i t : Fin 4371) :
     ((Cnum g i t).num : ℚ) = Cnum g i t :=
-  Rat.coe_int_num_of_den_eq_one (Certificates.certificate3106 g i t)
+  Rat.intCast_num_of_den_eq_one (Certificates.certificate3106 g i t)
 
 theorem ell_image
     (g : Fin 26) (N : V →ₗ[ℚ] V)

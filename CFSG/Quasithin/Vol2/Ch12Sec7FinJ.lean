@@ -113,7 +113,7 @@ theorem false_of_h1Data (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hAe : IsElemAbelian 2 A := isElemAbelian_conjSubgroup hVe g
   have hS' : IsSylowIn 2 T H :=
     ⟨hHs.1.1, hy.sylow.1, fun h => hy.sylow.2 (h.trans (Subgroup.relIndex_dvd_index_of_le hHs.1.1))⟩
-  have hrk : rk ↥V = 6 := by rw [rk, hV64, padicValNat.prime_pow]
+  have hrk : rk ↥V = 6 := by rw [rk, hV64, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hrkA : rk ↥A = 6 := by rw [hAdef, rk_conjSubgroup, hrk]
   have hrA : rParam A = rParam V := rParam_conj V g
   have h2r : ((2 : ℕ) : ℕ∞) < rParam V := lt_trans (by norm_num) hr

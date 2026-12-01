@@ -192,19 +192,19 @@ theorem x01_mem_of_tau (hall : ∀ a : k, a = 0 ∨ a = 1 ∨ a = ω ∨ a = ω 
     rw [coe_mul Ww (x01 (ω * ω)), c1, cw, coe_x01]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-    all_goals grind
+    grind
   have e2 : Ww = Ww2 * x01 1 := by
     apply Subtype.ext
     rw [coe_mul Ww2 (x01 1), cw, cw2, coe_x01]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-    all_goals grind
+    grind
   have e3 : Ww2 = W1 * x01 ω := by
     apply Subtype.ext
     rw [coe_mul W1 (x01 ω), c1, cw2, coe_x01]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-    all_goals grind
+    grind
   rcases hall c with h | h | h | h <;> rw [h]
   · have : x01 (0 : k) = 1 := by
       apply Subtype.ext

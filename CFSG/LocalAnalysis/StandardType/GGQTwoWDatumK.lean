@@ -79,7 +79,7 @@ theorem mem_span_of_root_smul_coroot_mem {p : ℕ} [Fact p.Prime] (hp : p = 3) (
       rw [D.simpleRefl_apply, hv0 k, zero_smul, sub_zero]
     · rfl
     · intro x y _ _ hx' hy'
-      rw [LinearEquiv.mul_apply, hy', hx']
+      rw [mul_apply_eq_comp, hy', hx']
     · intro x _ hx'
       apply x.injective
       rw [hx']

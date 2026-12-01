@@ -8,6 +8,7 @@ public noncomputable section
 namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Blueprint
+open Certificates.certificate3085 (lySeed)
 open CFSG.ComponentClassification.OuterAutomorphisms
 
 theorem model_schreier
@@ -15,8 +16,8 @@ theorem model_schreier
     Group.IsSolvable (Outer K) := by
   obtain ⟨e⟩ := hK
   have hLy : Group.IsSolvable (Outer NativeSporadic.Ly) :=
-    (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism (G := NativeSporadic.Ly) (H := J)
-      (by exact lyEquivJ)).2.2 matrix_schreier
+    (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism (G := NativeSporadic.Ly) (H := J lySeed)
+      (by exact lyEquivJ lySeed)).2.2 matrix_schreier
   exact (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism (G := K) (H := NativeSporadic.Ly)
     (by exact e)).2.2 hLy
 

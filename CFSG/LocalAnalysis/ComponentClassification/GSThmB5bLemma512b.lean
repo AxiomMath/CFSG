@@ -198,7 +198,8 @@ theorem involution_mem_center (hcl : closure {p, r} = P)
     rw [← hcl, closure_le]
     intro y hy
     rcases hy with rfl | rfl
-    · rw [SetLike.mem_coe, mem_centralizer_singleton_iff, hp₀, ← pow_succ, ← pow_succ']
+    · rw [SetLike.mem_coe, mem_centralizer_singleton_iff, hp₀]
+      exact Commute.self_pow y (orderOf y / 2)
     · rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
       calc y * p₀ = (y * p₀ * y⁻¹) * y := by group
         _ = p₀ * y := by rw [hr]

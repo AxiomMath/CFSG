@@ -41,9 +41,9 @@ private noncomputable def mulAutOfRep {H : Type*} [Group H] (σ : Representation
     { toFun := σ h
       invFun := σ h⁻¹
       left_inv := fun w => by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       right_inv := fun w => by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       map_add' := map_add (σ h) }
   map_one' := by
     ext v
@@ -141,13 +141,13 @@ theorem shortSL2_perp_of_finrank_lt {n : ℕ} {K W : Type} [Field K] [Finite K] 
   · have h1 := (hx (Multiplicative.ofAdd w)).2
     rw [hyw, hdiv, hφw] at h1
     have h : ρ (Θ x) (a w - w) = a w - w := Multiplicative.ofAdd.injective h1
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, LinearMap.zero_apply]
     rw [h, sub_self]
   · have h1 := (hx (Multiplicative.ofAdd w)).1
     rw [hφw, hdiv, hyw] at h1
     have h : a (ρ (Θ x) w - w) = ρ (Θ x) w - w := Multiplicative.ofAdd.injective h1
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearEquiv.coe_coe, LinearMap.zero_apply]
     rw [h, sub_self]
 

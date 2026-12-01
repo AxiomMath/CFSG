@@ -91,11 +91,11 @@ theorem exists_irr_section (hG : Group.IsPerfect G) :
         simpa [hσ₁] using this
       have hdiff : ∀ g x, ρ g x - x ∈ J := fun g x => by
         have := congrArg (fun f : GLV (M ⧸ J) => f (Submodule.Quotient.mk x)) (h2 g)
-        simp only [hσ₂, LinearEquiv.coe_one, id_eq] at this
+        simp only [hσ₂, FunLike.coe_one_eq_id, id_eq] at this
         exact (Submodule.Quotient.eq J).1 this
       have hcomm : ∀ a b : G, ρ a * ρ b = ρ b * ρ a := fun a b => by
         ext x
-        simp only [LinearEquiv.mul_apply]
+        simp only [mul_apply_eq_comp]
         obtain ⟨u, hu, huJ⟩ : ∃ u, ρ b x = x + u ∧ u ∈ J := ⟨ρ b x - x, by abel, hdiff b x⟩
         obtain ⟨v, hv, hvJ⟩ : ∃ v, ρ a x = x + v ∧ v ∈ J := ⟨ρ a x - x, by abel, hdiff a x⟩
         rw [hu, hv, map_add, map_add, hfix a u huJ, hfix b v hvJ, hu, hv]
@@ -159,7 +159,7 @@ theorem forall_eq_one_of_finrank_eq_one (hG : Group.IsPerfect G) {F : Type} [Fie
   obtain ⟨c, rfl⟩ := hv w
   obtain ⟨α, hα⟩ := hv (ρ a v)
   obtain ⟨β, hβ⟩ := hv (ρ b v)
-  simp only [LinearEquiv.mul_apply, map_smul, ← hα, ← hβ]
+  simp only [mul_apply_eq_comp, map_smul, ← hα, ← hβ]
   rw [smul_comm β α v]
 
 theorem tensor_numerics {n : ℕ} (hn : 2 ≤ n) {G₀ G₁ : Type} [Group G₀] [Group G₁]

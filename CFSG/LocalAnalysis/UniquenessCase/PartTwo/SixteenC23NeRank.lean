@@ -19,7 +19,7 @@ omit [Finite G] in
 private theorem c23ne_rk_eq_three_of_card_eight {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     {W : Subgroup (Vtil V₀ V hV)} (hW : Nat.card ↥W = 8) : rk ↥W = 3 := by
   unfold rk
-  rw [hW, show (8 : ℕ) = 2 ^ 3 by norm_num, padicValNat.prime_pow]
+  rw [hW, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem c23ne_rank_preTil_of_card_eight {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     {W : Subgroup (Vtil V₀ V hV)} (hW : Nat.card ↥W = 8) (hV₀V : V₀ ≤ V)
@@ -48,7 +48,7 @@ private theorem c23ne_rank_V_of_eq {D : Data G} {V₀ V L : Subgroup G}
     unfold rk
     rw [Subgroup.card_top]
     have hcard : Nat.card (Vtil V₀ V hV) = 64 := c23_core_card_top h.ctx.core
-    rw [hcard, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+    rw [hcard, show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hrk] at hsum
   omega
 

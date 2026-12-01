@@ -45,7 +45,8 @@ theorem mem_of_mem_normalizer_m24
   have hTS : IsSylowTwoOf T ⊤ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mpr ⟨hTp, hTi⟩
   set N := Subgroup.normalizer (B : Set X) with hN
   have hBN : B ≤ N := Subgroup.le_normalizer
-  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups ⟨e⟩ hTS (hTB.trans hBN) with
+  rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups
+    CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ⟨e⟩ hTS (hTB.trans hBN) with
     htop | ⟨m, hm, hNc, -, -⟩
   · exfalso
     have hS : IsSimpleGroup X :=

@@ -15,7 +15,7 @@ theorem perfect_le_specialLinearRange (n : ℕ) (K : Type u) [Field K]
     L ≤ specialLinearRange n K := by
   rw [specialLinearRange_eq_detKernel]
   intro A hA
-  exact Abelianization.commutator_subset_ker
+  exact Group.Abelianization.commutator_le_ker
     ((Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin n) K →* Kˣ).comp
       L.subtype) (Group.IsPerfect.mem_commutator (g := (⟨A, hA⟩ : L)))
 

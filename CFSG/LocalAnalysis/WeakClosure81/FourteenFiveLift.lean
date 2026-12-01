@@ -43,7 +43,7 @@ private theorem card_imgK_eq_two_pow_mQuot (h : Hyp65 n M V₀ V g) :
   have hrel : (conjSubgroup M g).relIndex V = 2 ^ k := by rw [← hcard, hk]
   have hmq : E3.mQuot V (conjSubgroup M g) = k := by
     change padicValNat 2 ((conjSubgroup M g).relIndex V) = k
-    rw [hrel, padicValNat.prime_pow]
+    rw [hrel, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [hcard, hmq, hrel]
 
 theorem mem_N_of_mk_eq_mul (h : Hyp65 n M V₀ V g) (hgen : GenHyp M V g)

@@ -106,7 +106,7 @@ theorem z4j_fusion_lift {Vc Vsub : Subgroup ↥NQ} {Vh Mc K : Subgroup (↥NQ �
       obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hy
       refine ⟨Subgroup.mem_map_of_mem NQ.subtype hc.1, ?_⟩
       have hcs : c * s₀ = s₀ * c := Subgroup.mem_centralizer_singleton_iff.1 hc.2
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using congrArg (Subtype.val) hcs)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [Commute, SemiconjBy] using congrArg (Subtype.val) hcs)
     · intro y hy
       obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 hy.1
       refine Subgroup.mem_map_of_mem NQ.subtype ⟨hc, ?_⟩

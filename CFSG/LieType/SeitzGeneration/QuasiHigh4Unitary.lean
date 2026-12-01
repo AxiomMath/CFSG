@@ -730,22 +730,22 @@ theorem exists_prime_dvd_pow_add_one {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     have h1 : p ∣ q + 1 - q := Nat.dvd_sub hpq h
     rw [show q + 1 - q = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hval : padicValNat p (q ^ p + 1) = padicValNat p (q + 1) + 1 := by
-    have h1 := padicValNat.pow_add_pow (x := q) (y := 1) (p := p) hodd (by simpa using hpq) hpq0
-      hodd
-    simpa [padicValNat_self] using h1
+  have hval : multiplicity p (q ^ p + 1) = multiplicity p (q + 1) + 1 := by
+    have h1 := Nat.multiplicity_pow_add_pow (x := q) (y := 1) (p := p) hodd (by simpa using hpq)
+      hpq0 hodd
+    simpa [Nat.Prime.multiplicity_self] using h1
   have hm0 : m ≠ 0 := by
     rintro rfl
     rw [mul_zero] at hm
     omega
-  have hvm : padicValNat p m = 1 := by
-    rw [hm, padicValNat.mul (by omega) hm0] at hval
+  have hvm : multiplicity p m = 1 := by
+    rw [hm, Nat.multiplicity_mul (by omega) hm0] at hval
     omega
   obtain ⟨m', hm'⟩ := hpm
   have hpm' : ¬ p ∣ m' := by
     rintro ⟨m'', rfl⟩
     have h1 : p ^ 2 ∣ m := ⟨m'', by rw [hm']; ring⟩
-    have h2 := (padicValNat_dvd_iff_le hm0).1 h1
+    have h2 := (multiplicity_dvd_iff_le hm0).1 h1
     omega
   have hlt := mul_add_one_lt_pow_add_one hq (three_le_of_odd_prime hp hodd)
   have hm'1 : m' ≠ 1 := by

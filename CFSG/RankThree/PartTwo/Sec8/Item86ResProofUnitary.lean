@@ -190,7 +190,8 @@ theorem false_of_isoSUThree_le_projSL {L X K M : Subgroup G} (hKL : K ≤ L) (hK
     have h1 := KFacts.three_dvd_two_pow_three_mul_add_one hn
     have h2 : Q + 1 ∣ Q ^ 3 + 1 := add_one_dvd_pow_add_one Q (by decide)
     exact h1.trans h2
-  have hvdvd : 3 ^ v ∣ Q ^ 2 - 1 := pow_padicValNat_dvd
+  have hvdvd : 3 ^ v ∣ Q ^ 2 - 1 := by
+    simpa only [hv, Nat.padicValNat_def] using pow_multiplicity_dvd 3 (Q ^ 2 - 1)
   have hSU3 : 3 ^ (v + 1) ∣ Nat.card (imageModTheta L K) := by
     rw [hSUcard, pow_succ, mul_assoc]
     exact Dvd.dvd.mul_left (mul_dvd_mul hvdvd h3Q) _
@@ -213,7 +214,8 @@ theorem false_of_isoSUThree_le_projSL {L X K M : Subgroup G} (hKL : K ≤ L) (hK
     exact Nat.Coprime.pow_right _ (by norm_num)
   have h4 : 3 ^ (v + 1) ∣ Q ^ 2 - 1 := hcop.dvd_of_dvd_mul_left hM3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h5 := (padicValNat_dvd_iff_le (by omega)).mp h4
+  have h5 : v + 1 ≤ multiplicity 3 (Q ^ 2 - 1) := (multiplicity_dvd_iff_le (by omega)).mp h4
+  rw [hv, Nat.padicValNat_def] at h5
   omega
 
 end ThreePart

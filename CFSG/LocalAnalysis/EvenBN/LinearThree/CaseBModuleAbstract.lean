@@ -165,7 +165,7 @@ theorem add_self (m : M) : m + m = 0 := by
 theorem neg_eq (m : M) : -m = m := neg_eq_of_add_eq_zero_right (add_self m)
 
 theorem τ_τ (m : M) : S.τ (S.τ m) = m := by
-  rw [← Module.End.mul_apply, S.τ_mul_self, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, S.τ_mul_self, one_apply_eq_self]
 
 @[expose] def β : SL(2, K) →* Module.End (ZMod 2) M where
   toFun B := S.τ * S.α B * S.τ
@@ -181,7 +181,7 @@ theorem β_apply (B : SL(2, K)) (m : M) : S.β B m = S.τ (S.α B (S.τ m)) := r
 theorem α_β (B B' : SL(2, K)) (m : M) : S.α B (S.β B' m) = S.β B' (S.α B m) := by
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m) (S.comm B B')
   rw [S.β_apply, S.β_apply]
-  simpa only [Module.End.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 theorem τ_α (B : SL(2, K)) (m : M) : S.τ (S.α B m) = S.β B (S.τ m) := by
   rw [β_apply, τ_τ]
@@ -191,11 +191,11 @@ theorem τ_β (B : SL(2, K)) (m : M) : S.τ (S.β B m) = S.α B (S.τ m) := by
 
 theorem h₀_α_apply (B : SL(2, K)) (m : M) : S.h₀ (S.α B m) = S.α B (S.h₀ m) := by
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m) (S.h₀_α B)
-  simpa only [Module.End.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 theorem h₀_τ_apply (m : M) : S.h₀ (S.τ m) = S.τ (S.h₀ m) := by
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m) S.h₀_τ
-  simpa only [Module.End.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 theorem h₀_β_apply (B : SL(2, K)) (m : M) : S.h₀ (S.β B m) = S.β B (S.h₀ m) := by
   rw [β_apply, β_apply, S.h₀_τ_apply, S.h₀_α_apply, S.h₀_τ_apply]
@@ -286,10 +286,10 @@ noncomputable def restrictAddEquiv (U : Submodule (ZMod 2) M)
   invFun u := ⟨S.α B⁻¹ u, hU B⁻¹ u u.2⟩
   left_inv u := Subtype.ext (by
     change S.α B⁻¹ (S.α B u) = u
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self])
   right_inv u := Subtype.ext (by
     change S.α B (S.α B⁻¹ u) = u
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self])
   map_add' u v := Subtype.ext (map_add _ _ _)
 
 noncomputable def restrictHom (U : Submodule (ZMod 2) M) (hU : ∀ B, ∀ u ∈ U, S.α B u ∈ U) :
@@ -298,12 +298,12 @@ noncomputable def restrictHom (U : Submodule (ZMod 2) M) (hU : ∀ B, ∀ u ∈ 
   map_one' := by
     ext u
     change S.α 1 ((Multiplicative.toAdd u : U) : M) = ((Multiplicative.toAdd u : U) : M)
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   map_mul' B B' := by
     ext u
     change S.α (B * B') ((Multiplicative.toAdd u : U) : M) =
       S.α B (S.α B' ((Multiplicative.toAdd u : U) : M))
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem trivial_of_finrank_lt [Finite K] [CharP K 2] [Finite M] (U : Submodule (ZMod 2) M)
     (hU : ∀ B, ∀ u ∈ U, S.α B u ∈ U) (hd : finrank (ZMod 2) U < 2 * S.f) :
@@ -368,8 +368,8 @@ theorem h₀_mem_Zof {B : SL(2, K)} {m : M} (hm : m ∈ S.Zof B) : S.h₀ m ∈ 
 theorem sub_one_sq {B : SL(2, K)} (hB : B * B = 1) (m : M) :
     (S.β B - 1) ((S.β B - 1) m) = 0 := by
   have hBB : S.β B (S.β B m) = m := by
-    rw [← Module.End.mul_apply, ← map_mul, hB, map_one, Module.End.one_apply]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hBB]
+    rw [← mul_apply_eq_comp, ← map_mul, hB, map_one, one_apply_eq_self]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hBB]
   rw [sub_eq_add_neg _ (S.β B m - m), neg_sub, add_self]
 
 theorem range_le_Zof {B : SL(2, K)} (hB : B * B = 1) :
@@ -379,12 +379,12 @@ theorem range_le_Zof {B : SL(2, K)} (hB : B * B = 1) :
 
 theorem sub_one_α (B B' : SL(2, K)) (m : M) :
     (S.β B - 1) (S.α B' m) = S.α B' ((S.β B - 1) m) := by
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, S.α_β]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, S.α_β]
 
 theorem eq_one_of_β_eq_one {B : SL(2, K)} (h : ∀ m, S.β B m = m) : B = 1 := by
   apply S.α_injective
   ext m
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   have := S.τ_β B (S.τ m)
   rw [S.τ_τ, h, S.τ_τ] at this
   exact this.symm
@@ -392,7 +392,7 @@ theorem eq_one_of_β_eq_one {B : SL(2, K)} (h : ∀ m, S.β B m = m) : B = 1 := 
 theorem Zof_one : S.Zof 1 = ⊤ := by
   rw [eq_top_iff]
   intro m _
-  rw [S.mem_Zof, map_one, Module.End.one_apply]
+  rw [S.mem_Zof, map_one, one_apply_eq_self]
 
 section Involutions
 
@@ -407,7 +407,7 @@ theorem finrank_Zof (hX : S.fixX = ⊥) {B : SL(2, K)} (hB : B * B = 1) (hB1 : B
     intro hR
     refine hB1 (S.eq_one_of_β_eq_one fun m => ?_)
     have : (S.β B - 1) m ∈ LinearMap.range (S.β B - 1) := ⟨m, rfl⟩
-    rw [hR, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+    rw [hR, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
   have hge : 2 * S.f ≤ finrank (ZMod 2) (LinearMap.range (S.β B - 1)) := by
     by_contra hlt
@@ -451,24 +451,24 @@ theorem Zof_ne_bot (hX : S.fixX = ⊥) {B : SL(2, K)} (hB : B * B = 1) (hB1 : B 
 theorem Zof_eq_of_commute (hX : S.fixX = ⊥) {B B' : SL(2, K)} (hB : B * B = 1) (hB1 : B ≠ 1)
     (hB' : B' * B' = 1) (hB'1 : B' ≠ 1) (hc : B * B' = B' * B) : S.Zof B = S.Zof B' := by
   have hcomm : ∀ m, S.β B (S.β B' m) = S.β B' (S.β B m) := fun m => by
-    rw [← Module.End.mul_apply, ← map_mul, hc, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hc, map_mul, mul_apply_eq_comp]
   have hne : S.Zof B ⊓ S.Zof B' ≠ ⊥ := by
     obtain ⟨z, hz, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (S.Zof_ne_bot hX hB hB1)
     by_cases h1 : (S.β B' - 1) z = 0
     · intro hbot
       have hmem : z ∈ S.Zof B ⊓ S.Zof B' := Submodule.mem_inf.mpr ⟨hz, by
         rw [S.mem_Zof]
-        rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1⟩
+        rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1⟩
       rw [hbot, Submodule.mem_bot] at hmem
       exact hz0 hmem
     · intro hbot
       have hmem : (S.β B' - 1) z ∈ S.Zof B ⊓ S.Zof B' := by
         refine Submodule.mem_inf.mpr ⟨S.mem_Zof.mpr ?_, ?_⟩
-        · simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hcomm,
+        · simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hcomm,
             S.mem_Zof.mp hz]
         · rw [S.mem_Zof]
           have := S.sub_one_sq hB' z
-          rwa [LinearMap.sub_apply (S.β B') 1, Module.End.one_apply, sub_eq_zero] at this
+          rwa [LinearMap.sub_apply (S.β B') 1, one_apply_eq_self, sub_eq_zero] at this
       rw [hbot, Submodule.mem_bot] at hmem
       exact h1 hmem
   have heq := S.eq_Zof_of_le hX hB hB1 (S.Zof B ⊓ S.Zof B')
@@ -507,15 +507,15 @@ theorem Zup_Zlow (hX : S.fixX = ⊥) (hY : S.fixY = ⊥) :
       { carrier := {B | ∀ z ∈ S.Zof (sl2Upper K 1), S.β B z = z}
         mul_mem' := fun {B B'} hB hB' z hz => by
           change S.β (B * B') z = z
-          rw [map_mul, Module.End.mul_apply, hB' z hz, hB z hz]
+          rw [map_mul, mul_apply_eq_comp, hB' z hz, hB z hz]
         one_mem' := fun z _ => by
           change S.β 1 z = z
-          rw [map_one, Module.End.one_apply]
+          rw [map_one, one_apply_eq_self]
         inv_mem' := fun {B} hB z hz => by
           change S.β B⁻¹ z = z
           calc S.β B⁻¹ z = S.β B⁻¹ (S.β B z) := by rw [hB z hz]
-            _ = z := by rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-                  Module.End.one_apply] }
+            _ = z := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+                  one_apply_eq_self] }
     have htop : H = ⊤ := by
       rw [eq_top_iff, ← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower,
         Subgroup.closure_le]
@@ -557,7 +557,7 @@ theorem aeval_h₀_τ (P : (ZMod 2)[X]) (m : M) : aeval S.h₀ P (S.τ m) = S.τ
   | add P Q hP hQ => rw [map_add, LinearMap.add_apply, LinearMap.add_apply, hP, hQ, map_add]
   | monomial k a h =>
     rw [pow_succ, ← mul_assoc, map_mul (aeval S.h₀) (C a * X ^ k) X, aeval_X,
-      Module.End.mul_apply, Module.End.mul_apply, S.h₀_τ_apply, h]
+      mul_apply_eq_comp, mul_apply_eq_comp, S.h₀_τ_apply, h]
 
 omit [Finite K] [Finite M] in
 theorem aeval_h₀_ι [Algebra (ZMod 2) K] (P : (ZMod 2)[X]) (v : Fin 2 → K) :
@@ -571,7 +571,7 @@ theorem aeval_h₀_ι [Algebra (ZMod 2) K] (P : (ZMod 2)[X]) (v : Fin 2 → K) :
   | add P Q hP hQ => rw [map_add, map_add, LinearMap.add_apply, hP, hQ, add_smul, map_add]
   | monomial k a h =>
     rw [pow_succ, ← mul_assoc, map_mul (aeval S.h₀) (C a * X ^ k) X,
-      map_mul (aeval S.c) (C a * X ^ k) X, Module.End.mul_apply, aeval_X, aeval_X,
+      map_mul (aeval S.c) (C a * X ^ k) X, mul_apply_eq_comp, aeval_X, aeval_X,
       S.h₀_ι, h, smul_smul]
 
 theorem aeval_minpoly_eq_zero [Algebra (ZMod 2) K] :
@@ -620,7 +620,7 @@ theorem aeval_minpoly_eq_zero [Algebra (ZMod 2) K] :
   ext m
   obtain ⟨m', rfl⟩ := hsurj m
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m') hQ
-  simpa only [Module.End.mul_apply, LinearMap.zero_apply] using this
+  simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using this
 
 theorem exists_eigen [CharP K 2] (g : Module.End (ZMod 2) M) (hg : g * S.h₀ = S.h₀ * g)
     (hgm : g ^ orderOf S.c = 1) (U : Submodule (ZMod 2) M) (hUg : ∀ u ∈ U, g u ∈ U)
@@ -662,7 +662,7 @@ theorem exists_eigen [CharP K 2] (g : Module.End (ZMod 2) M) (hg : g * S.h₀ = 
       exact add_mem (hx u hu) (hy u hu)
     | mul x y _ _ hx hy =>
       intro u hu
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact hx _ (hy u hu)
   set g' : A := ⟨g, Algebra.subset_adjoin (by simp)⟩
   set h' : A := ⟨S.h₀, Algebra.subset_adjoin (by simp)⟩
@@ -719,7 +719,7 @@ theorem exists_eigen [CharP K 2] (g : Module.End (ZMod 2) M) (hg : g * S.h₀ = 
     | empty => intro _ u _ hu; simpa using hu
     | insert ζ s hζs ih =>
       intro hsub u hu h0
-      rw [Finset.prod_insert hζs, Subalgebra.coe_mul, Module.End.mul_apply] at h0
+      rw [Finset.prod_insert hζs, Subalgebra.coe_mul, mul_apply_eq_comp] at h0
       have hPu : ((∏ ζ ∈ s, (g' - κ.toRingHom ζ) : A) : Module.End (ZMod 2) M) u ∈ U :=
         hApres _ (Subtype.prop _) u hu
       have h3 := hfac ζ (hsub (Finset.mem_insert_self ζ s)) _ hPu h0
@@ -732,21 +732,21 @@ theorem exists_eigen [CharP K 2] (g : Module.End (ZMod 2) M) (hg : g * S.h₀ = 
 omit [Finite K] [Finite M] in
 theorem h₀_pow_ι (n : ℕ) (v : Fin 2 → K) : (S.h₀ ^ n) (S.ι v) = S.ι (S.c ^ n • v) := by
   induction n generalizing v with
-  | zero => rw [pow_zero, pow_zero, one_smul, Module.End.one_apply]
-  | succ n ih => rw [pow_succ, Module.End.mul_apply, S.h₀_ι, ih, smul_smul, ← pow_succ]
+  | zero => rw [pow_zero, pow_zero, one_smul, one_apply_eq_self]
+  | succ n ih => rw [pow_succ, mul_apply_eq_comp, S.h₀_ι, ih, smul_smul, ← pow_succ]
 
 omit [Finite K] [Finite M] in
 theorem h₀_pow_α (n : ℕ) (B : SL(2, K)) (m : M) :
     (S.h₀ ^ n) (S.α B m) = S.α B ((S.h₀ ^ n) m) := by
   have := ((show Commute S.h₀ (S.α B) from S.h₀_α B).pow_left n).eq
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m) this
-  simpa only [Module.End.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 omit [Finite K] [Finite M] in
 theorem h₀_pow_τ (n : ℕ) (m : M) : (S.h₀ ^ n) (S.τ m) = S.τ ((S.h₀ ^ n) m) := by
   have := ((show Commute S.h₀ S.τ from S.h₀_τ).pow_left n).eq
   have := congrArg (fun φ : Module.End (ZMod 2) M => φ m) this
-  simpa only [Module.End.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 theorem h₀_pow_orderOf [CharP K 2] : S.h₀ ^ orderOf S.c = 1 := by
   let : Algebra (ZMod 2) K := ZMod.algebra K 2
@@ -808,12 +808,12 @@ theorem eq_zero_of_odd (g : Module.End (ZMod 2) M) {n : ℕ} (hn : Odd n) (hg : 
   have hpow : ∀ i : ℕ, (g ^ i) z = z + i • u := by
     intro i
     induction i with
-    | zero => rw [pow_zero, zero_smul, add_zero, Module.End.one_apply]
+    | zero => rw [pow_zero, zero_smul, add_zero, one_apply_eq_self]
     | succ i ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_add, map_nsmul, hu, succ_nsmul, hudef]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hu, succ_nsmul, hudef]
       abel
   have h1 := hpow n
-  rw [hg, Module.End.one_apply, left_eq_add] at h1
+  rw [hg, one_apply_eq_self, left_eq_add] at h1
   obtain ⟨m, rfl⟩ := hn
   have h2 : (2 * m) • u = 0 := by rw [two_mul, add_nsmul, add_self]
   rw [succ_nsmul, h2, zero_add] at h1
@@ -866,23 +866,23 @@ theorem eigen_alt {Z : Submodule (ZMod 2) M} (hZX : ∀ B, ∀ z ∈ Z, S.α B z
   have hhjj : S.h₀ ^ (j + j') = 1 := S.h₀_pow_eq_one hjj
   have hinv : S.α S.hc⁻¹ z = (S.h₀ ^ j') z := by
     calc S.α S.hc⁻¹ z = S.α S.hc⁻¹ ((S.h₀ ^ (j' + j)) z) := by
-          rw [add_comm, hhjj, Module.End.one_apply]
+          rw [add_comm, hhjj, one_apply_eq_self]
       _ = (S.h₀ ^ j') (S.α S.hc⁻¹ (S.α S.hc z)) := by
-          rw [pow_add, Module.End.mul_apply, S.h₀_pow_α, ← hj]
+          rw [pow_add, mul_apply_eq_comp, S.h₀_pow_α, ← hj]
       _ = (S.h₀ ^ j') z := by
-          rw [← Module.End.mul_apply (S.α S.hc⁻¹), ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply]
+          rw [← mul_apply_eq_comp (S.α S.hc⁻¹), ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self]
   have h1 : S.α S.hc (S.β S.hc z) = (S.h₀ ^ (k + j)) z := by
-    rw [hk z hz, ← S.h₀_pow_α, hj, pow_add, Module.End.mul_apply]
+    rw [hk z hz, ← S.h₀_pow_α, hj, pow_add, mul_apply_eq_comp]
   set w := sl2Weyl K 1
   have hwz : S.α w z ∈ Z := hZX w z hz
   have hwz0 : S.α w z ≠ 0 := fun h0 => hz0 (by
     have := congrArg (S.α w⁻¹) h0
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       map_zero] at this)
   have h2 : S.α S.hc (S.β S.hc (S.α w z)) = (S.h₀ ^ (k + j')) (S.α w z) := by
-    rw [hk _ hwz, ← S.h₀_pow_α, ← Module.End.mul_apply (S.α S.hc), ← map_mul, S.hc_mul_weyl,
-      map_mul, Module.End.mul_apply, hinv, ← S.h₀_pow_α, pow_add, Module.End.mul_apply]
+    rw [hk _ hwz, ← S.h₀_pow_α, ← mul_apply_eq_comp (S.α S.hc), ← map_mul, S.hc_mul_weyl,
+      map_mul, mul_apply_eq_comp, hinv, ← S.h₀_pow_α, pow_add, mul_apply_eq_comp]
   have e1 := S.eigen_δ hz0 (k + j) h1
   have e2 := S.eigen_δ hwz0 (k + j') h2
   have hcj : S.c ^ j' = (S.c ^ j)⁻¹ :=
@@ -929,7 +929,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
   set w := sl2Weyl K 1 with hw
   set cu : Kˣ := Units.mk0 S.c S.c_ne_zero with hcu
   have hinvβ : ∀ (B : SL(2, K)) (m : M), S.β B⁻¹ (S.β B m) = m := fun B m => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hhZu : ∀ z ∈ Zu, S.β S.hc z ∈ Zu := by
     intro z hz
     have hmat : sl2Upper K 1 * S.hc = S.hc * sl2Upper K (((cu⁻¹ : Kˣ) : K) ^ 2) := by
@@ -940,7 +940,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
       (sl2Upper_comm _ _)
     have hz' : z ∈ S.Zof (sl2Upper K (((cu⁻¹ : Kˣ) : K) ^ 2)) := hZ ▸ hz
     rw [S.mem_Zof] at hz' ⊢
-    rw [← Module.End.mul_apply, ← map_mul, hmat, map_mul, Module.End.mul_apply, hz']
+    rw [← mul_apply_eq_comp, ← map_mul, hmat, map_mul, mul_apply_eq_comp, hz']
   have hwZ : ∀ z ∈ Zu, S.β w z ∈ Zl := by
     intro z hz
     have hmat : sl2Lower K 1 * w = w * sl2Upper K (-1) := by
@@ -952,7 +952,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
       (sl2Upper_comm _ _)
     have hz' : z ∈ S.Zof (sl2Upper K (-1)) := hZ ▸ hz
     rw [S.mem_Zof] at hz' ⊢
-    rw [← Module.End.mul_apply, ← map_mul, hmat, map_mul, Module.End.mul_apply, hz']
+    rw [← mul_apply_eq_comp, ← map_mul, hmat, map_mul, mul_apply_eq_comp, hz']
   have hβw_inj : Function.Injective (S.β w) := fun x y hxy => by
     rw [← hinvβ w x, hxy, hinvβ w y]
   have hZl_eq : ∀ z ∈ Zl, ∃ z' ∈ Zu, S.β w z' = z := by
@@ -970,7 +970,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
   have hβh_pow : S.β S.hc ^ orderOf S.c = 1 := by rw [← map_pow, S.hc_pow, map_one]
   have hβh_h₀ : S.β S.hc * S.h₀ = S.h₀ * S.β S.hc := by
     ext z
-    simp only [Module.End.mul_apply, S.h₀_β_apply]
+    simp only [mul_apply_eq_comp, S.h₀_β_apply]
   obtain ⟨k, z₀, hz₀, hz₀0, hk₀⟩ := S.exists_eigen (S.β S.hc) hβh_h₀ hβh_pow Zu hhZu
     (fun z hz => S.h₀_mem_Zof hz) (S.Zof_ne_bot hX hu1 hu1')
   have hk : ∀ z ∈ Zu, S.β S.hc z = (S.h₀ ^ k) z := by
@@ -997,7 +997,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
     intro hck
     have h1 := S.h₀_pow_eq_one hck
     have hu : ∀ z ∈ Zu, S.β S.hc z = z := fun z hz => by
-      rw [hk z hz, h1, Module.End.one_apply]
+      rw [hk z hz, h1, one_apply_eq_self]
     apply S.hc_ne_one
     refine S.eq_one_of_β_eq_one fun m => ?_
     have hm : m ∈ Zu ⊔ Zl := hsup ▸ Submodule.mem_top
@@ -1005,7 +1005,7 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
     rw [map_add, hu a ha]
     congr 1
     obtain ⟨b', hb', rfl⟩ := hZl_eq b hb
-    rw [← Module.End.mul_apply, ← map_mul, S.hc_mul_weyl, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, S.hc_mul_weyl, map_mul, mul_apply_eq_comp]
     congr 1
     calc S.β S.hc⁻¹ b' = S.β S.hc⁻¹ (S.β S.hc b') := by rw [hu b' hb']
       _ = b' := hinvβ _ _
@@ -1022,29 +1022,29 @@ theorem fixY_ne_bot : S.fixY ≠ ⊥ := by
     have hU'g : ∀ u ∈ U', S.α S.hc u ∈ U' := by
       rintro _ ⟨z, hz, rfl⟩
       refine ⟨S.α S.hc z, S.α_mem_Zof _ hz, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     have hU'h : ∀ u ∈ U', S.h₀ u ∈ U' := by
       rintro _ ⟨z, hz, rfl⟩
       refine ⟨S.h₀ z, S.h₀_mem_Zof hz, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, S.h₀_α_apply]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, S.h₀_α_apply]
     have hU'ne : U' ≠ ⊥ := by
       intro hbot
       have : (S.α S.hc - 1) z₁ ∈ U' := ⟨z₁, hz₁, rfl⟩
-      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
       exact hz₁ne this
     obtain ⟨j, u, hu, hu0, huj⟩ := S.exists_eigen (S.α S.hc) hαh_h₀ hαh_pow U' hU'g hU'h hU'ne
     obtain ⟨z, hz, rfl⟩ := hu
     have hzZ : (S.α S.hc - 1) z ∈ Zu := by
-      rw [LinearMap.sub_apply, Module.End.one_apply]
+      rw [LinearMap.sub_apply, one_apply_eq_self]
       exact sub_mem (S.α_mem_Zof _ hz) hz
     have hfix : S.α S.hc ((S.α S.hc - 1) z) = (S.α S.hc - 1) z := by
-      rw [huj, S.h₀_pow_eq_one (hj _ hzZ hu0 j huj), Module.End.one_apply]
-    rw [LinearMap.sub_apply, Module.End.one_apply] at hfix hu0
+      rw [huj, S.h₀_pow_eq_one (hj _ hzZ hu0 j huj), one_apply_eq_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self] at hfix hu0
     exact hu0 (eq_zero_of_odd (S.α S.hc) S.odd_orderOf_c hαh_pow z hfix)
   apply S.hc_ne_one
   apply S.α_injective
   ext m
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   have hm : m ∈ Zu ⊔ Zl := hsup ▸ Submodule.mem_top
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hm
   obtain ⟨b', hb', rfl⟩ := hZl_eq b hb

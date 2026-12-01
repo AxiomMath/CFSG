@@ -60,8 +60,7 @@ theorem nativeIn_of_nativeData {M : Type} [Group M] (hN : NativeData M) {G : Typ
   · rintro _ ⟨k, hk, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hKf hk)
-    rw [← map_mul, ← map_mul]
-    exact congrArg φ this
+    simpa using this.map φ
   · rintro g ⟨hgL, hgc⟩
     set g₀ : M := e.symm ⟨g, hgL⟩ with hg₀
     have hφg : φ g₀ = g := by rw [hφapp, hg₀, MulEquiv.apply_symm_apply]

@@ -284,27 +284,27 @@ private theorem rckRLt1_pair_cartanC {n : ℕ} (_hn : 2 ≤ n) {β : Fin n → �
     · refine ⟨b, Or.inr (Or.inr (Or.inl ?_))⟩
       by_cases hb : b.val + 1 < n
       · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt hb, ← hr]
-        simp [stdVec, Pi.single_apply, Fin.ext_iff]; (try split_ifs) <;> omega
+        simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
       · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt hb, ← hr]
         simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
     · refine ⟨a, Or.inl ?_⟩
       by_cases ha : a.val + 1 < n
       · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt ha, ← hr]
-        simp [stdVec, Pi.single_apply, Fin.ext_iff]; (try split_ifs) <;> omega
+        simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
       · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt ha, ← hr]
         simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
   | positiveSum a b hab =>
     refine ⟨b, Or.inl ?_⟩
     by_cases hb : b.val + 1 < n
     · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt hb, ← hr]
-      simp [stdVec, Pi.single_apply, Fin.ext_iff]; (try split_ifs) <;> omega
+      simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
     · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt hb, ← hr]
       simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
   | negativeSum a b hab =>
     refine ⟨b, Or.inr (Or.inr (Or.inl ?_))⟩
     by_cases hb : b.val + 1 < n
     · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt hb, ← hr]
-      simp [stdVec, Pi.single_apply, Fin.ext_iff]; (try split_ifs) <;> omega
+      simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
     · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt hb, ← hr]
       simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
 

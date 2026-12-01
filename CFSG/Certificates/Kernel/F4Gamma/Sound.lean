@@ -76,14 +76,14 @@ theorem FlagP.mapsTo {B : ℕ} {f : Module.End K (RootModule ReeTag.F4.tag K)} (
 
 theorem flagP_one (B : ℕ) : FlagP K B 1 := by
   intro j _ v _
-  rw [Module.End.one_apply, sub_self]
+  rw [one_apply_eq_self, sub_self]
   exact Submodule.zero_mem _
 
 theorem flagP_mul {B : ℕ} {f g : Module.End K (RootModule ReeTag.F4.tag K)} (hf : FlagP K B f)
     (hg : FlagP K B g) : FlagP K B (f * g) := by
   intro j hj v hv
   have e : (f * g) v - v = (f (g v) - g v) + (g v - v) := by
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     abel
   rw [e]
   exact add_mem (hf j hj _ (hg.mapsTo _ (by omega) v hv)) (hg j hj v hv)
@@ -94,9 +94,9 @@ theorem flagP_nilp {B : ℕ} {f : Module.End K (RootModule ReeTag.F4.tag K)} (hf
     rw [flagE_zero, Submodule.mem_bot] at hv
     rw [hv, map_zero]
   | n + 1, hn, v, hv => by
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     refine flagP_nilp hf n (by omega) _ ?_
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact hf n (by omega) v hv
 
 theorem algebraMap_end_injective :
@@ -148,7 +148,7 @@ theorem flagP_of_flagChk [CharP K 2] {B G C : ℕ} (h : flagChk B G C = true) :
   intro j hj v hv
   suffices hle : flagE K B (j + 1) ≤ (flagE K B j).comap (toEnd K G - 1) by
     have := hle hv
-    rwa [Submodule.mem_comap, LinearMap.sub_apply, Module.End.one_apply] at this
+    rwa [Submodule.mem_comap, LinearMap.sub_apply, one_apply_eq_self] at this
   rw [flagE, Submodule.span_le]
   rintro _ ⟨i, hi, rfl⟩
   have hi' : i < j + 1 := hi
@@ -291,7 +291,7 @@ theorem form_sq [CharP K 2] {l m B : ℕ} (hl : coordChk l B 48 = true)
     rw [hw'_def, hw_def, hu_def]
     abel
   have hff : f (f (bitVec K (col B 50))) = bitVec K (col B 50) := by
-    rw [← Module.End.mul_apply, h2, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, h2, one_apply_eq_self]
   have key : formR K l (f (f (bitVec K (col B 50)))) = formR K l (f (bitVec K (col B 50))) +
       (formR K m u * formR K l (f (bitVec K (col B 49))) +
         (formR K l w * formR K l (f (bitVec K (col B 48))) + formR K l (f w'))) := by
@@ -345,7 +345,7 @@ theorem flagP_closure [CharP K 2] {B : ℕ} (hB : basisChk B = true)
 
 theorem endOf_inv_apply (x : adjointGroup ReeTag.F4.tag K) (v : RootModule ReeTag.F4.tag K) :
     endOf x (endOf x⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← endOf_mul, mul_inv_cancel, endOf_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← endOf_mul, mul_inv_cancel, endOf_one, one_apply_eq_self]
 
 theorem form_inv [CharP K 2] {r B a b : ℕ} (h : coordChk r B a = true) (hb : a + 1 = b)
     (ha : a + 1 < 52)
@@ -373,18 +373,18 @@ theorem invClosure_ne_of_flag [CharP K 2] {B l m : ℕ} (hB : basisChk B = true)
       formR K l (endOf (x * y) (bitVec K (col B 49))) =
         formR K l (endOf x (bitVec K (col B 49))) + formR K l (endOf y (bitVec K (col B 49))) :=
     fun x hx y hy => by
-      rw [endOf_mul, Module.End.mul_apply]
+      rw [endOf_mul, mul_apply_eq_comp]
       exact form_mul hl (rfl : 48 + 1 = 49) (by norm_num) (hF x hx) (hF y hy)
   have hmulγ : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S,
       formR K m (endOf (x * y) (bitVec K (col B 50))) =
         formR K m (endOf x (bitVec K (col B 50))) + formR K m (endOf y (bitVec K (col B 50))) :=
     fun x hx y hy => by
-      rw [endOf_mul, Module.End.mul_apply]
+      rw [endOf_mul, mul_apply_eq_comp]
       exact form_mul hm (rfl : 49 + 1 = 50) (by norm_num) (hF x hx) (hF y hy)
   have hχ1 : formR K l (endOf (1 : adjointGroup ReeTag.F4.tag K) (bitVec K (col B 49))) = 0 := by
-    rw [endOf_one, Module.End.one_apply, formR_col hl (by norm_num), ite_eq_right (by norm_num)]
+    rw [endOf_one, one_apply_eq_self, formR_col hl (by norm_num), ite_eq_right (by norm_num)]
   have hγ1 : formR K m (endOf (1 : adjointGroup ReeTag.F4.tag K) (bitVec K (col B 50))) = 0 := by
-    rw [endOf_one, Module.End.one_apply, formR_col hm (by norm_num), ite_eq_right (by norm_num)]
+    rw [endOf_one, one_apply_eq_self, formR_col hm (by norm_num), ite_eq_right (by norm_num)]
   have heq : ∀ x ∈ Subgroup.closure S, formR K l (endOf x (bitVec K (col B 49))) =
       formR K m (endOf x (bitVec K (col B 50))) := by
     intro x hx
@@ -463,11 +463,11 @@ theorem orbit_points [CharP K 2] {Q : adjointGroup ReeTag.F4.tag K → Prop} (hQ
     | _ d ih =>
       intro i hi hd
       rcases (orbRow_spec (hrow i hi).1).1.1 with ⟨-, hv⟩ | ⟨⟨hlt, hk⟩, hv⟩
-      · exact ⟨1, hQ1, by rw [endOf_one, Module.End.one_apply, hv]⟩
+      · exact ⟨1, hQ1, by rw [endOf_one, one_apply_eq_self, hv]⟩
       · obtain ⟨y, hy, hyv⟩ := ih _ (hd ▸ hlt) _ (hrow i hi).2 rfl
         obtain ⟨s, hs, hsb⟩ := hgs _ hk
         refine ⟨s * y, hQ s y hs hy, ?_⟩
-        rw [endOf_mul, Module.End.mul_apply, hyv]
+        rw [endOf_mul, mul_apply_eq_comp, hyv]
         change ((s : ModGL ReeTag.F4.tag K) : Module.End K (RootModule ReeTag.F4.tag K)) _ = _
         rw [hsb, toEnd_bitVec, hv]
   refine ⟨fun i hi => reach _ i hi rfl, ?_, fun i hi => (orbRow_spec (hrow i hi).1).2⟩
@@ -502,8 +502,8 @@ theorem card_ge_of_orbits [CharP K 2] [Finite (adjointGroup ReeTag.F4.tag K)]
       exact ⟨s, hs, hb⟩) h₁
   obtain ⟨r2, m2, b2⟩ := orbit_points
     (Q := fun x => x ∈ Subgroup.closure S ∧ endOf x (bitVec K w₁) = bitVec K w₁)
-    ⟨one_mem _, by rw [endOf_one, Module.End.one_apply]⟩
-    (fun s y hs hy => ⟨mul_mem hs.1 hy.1, by rw [endOf_mul, Module.End.mul_apply, hy.2, hs.2]⟩)
+    ⟨one_mem _, by rw [endOf_one, one_apply_eq_self]⟩
+    (fun s y hs hy => ⟨mul_mem hs.1 hy.1, by rw [endOf_mul, mul_apply_eq_comp, hy.2, hs.2]⟩)
     hhs h₂
   obtain ⟨-, -, b1⟩ := orbit_points (Q := (· ∈ Subgroup.closure S)) (one_mem _)
     (fun _ _ => mul_mem) (fun k hk => by
@@ -517,7 +517,7 @@ theorem card_ge_of_orbits [CharP K 2] [Finite (adjointGroup ReeTag.F4.tag K)]
     rintro ⟨i, j⟩ ⟨i', j'⟩ hij
     have e : x i * y j = x i' * y j' := congrArg Subtype.val hij
     have e1 := congrArg (fun z => endOf z (bitVec K w₁)) e
-    simp only [endOf_mul, Module.End.mul_apply, (hy j).2, (hy j').2, hxv] at e1
+    simp only [endOf_mul, mul_apply_eq_comp, (hy j).2, (hy j').2, hxv] at e1
     have hi : i = i' := Fin.ext (eq_of_mono m1 i.2 i'.2 (bitVec_inj (b1 _ i.2) (b1 _ i'.2) e1))
     subst hi
     have e2 := congrArg (fun z => endOf z (bitVec K w₂)) (mul_left_cancel e)

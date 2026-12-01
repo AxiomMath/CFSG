@@ -163,7 +163,7 @@ theorem ggQ2s08_bigA_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
             have h1 : ((f a).1 ⟨u, hu⟩ : V) = a.1 u := hfspec a ⟨u, hu⟩
             have h2 : ((f a').1 ⟨u, hu⟩ : V) = a'.1 u := hfspec a' ⟨u, hu⟩
             rw [← h1, hval, h2]
-          rw [LinearEquiv.mul_apply, heq.symm]
+          rw [mul_apply_eq_comp, heq.symm]
           exact LinearEquiv.symm_apply_apply (a.1) u
         have hw : (a.1)⁻¹ * a'.1 = 1 :=
           hWfaith _ (W.mul_mem (W.inv_mem a.2) a'.2) hfix

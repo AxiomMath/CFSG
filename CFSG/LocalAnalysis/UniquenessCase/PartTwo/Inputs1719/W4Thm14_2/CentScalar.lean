@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallRep
 import CFSG.Quasithin.Background.Harris.L3.ClassifyWide
 import CFSG.Quasithin.Background.HModelType
-import TauCeti.RepresentationTheory.Induction.Restriction
+import TauCeti.RepresentationTheory.Subrepresentation
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
@@ -268,7 +268,7 @@ theorem pow_three_mem_of_isIrrOn {W : Type} [CommGroup W] [Finite W]
     exact h1.trans (h2.trans hrk)
   have hdim : Module.finrank (ZMod 2) Ibin ≤ 12 := by
     have h := hrkQ
-    rw [hcardQ, hcardI, padicValNat.prime_pow] at h
+    rw [hcardQ, hcardI, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
     exact h
   have hUmap : U.map (c : W →* W) = U := by
     have hcard := Subgroup.card_map_of_injective (K := U) (f := (c : W →* W))
@@ -352,7 +352,7 @@ theorem pow_three_mem_of_isIrrOn {W : Type} [CommGroup W] [Finite W]
         have h2 := congrArg (Layer.binPsi θ) (hcQ_commτ g)
         rw [map_mul, map_mul] at h2
         have h3 := congrArg (fun f : Ibin ≃ₗ[ZMod 2] Ibin => f w) h2
-        simpa [C, hρ_apply, LinearEquiv.mul_apply] using h3
+        simpa [C, hρ_apply, mul_apply_eq_comp] using h3
       let f : (Fin 3 → K) →+ (Fin 3 → K) :=
         { toFun := fun v => E (C (E.symm v))
           map_zero' := by simp
@@ -422,7 +422,7 @@ theorem pow_three_mem_of_isIrrOn {W : Type} [CommGroup W] [Finite W]
       have hC3eq : C ^ 3 = 1 := by
         apply LinearEquiv.ext
         intro w
-        simpa [pow_succ, LinearEquiv.mul_apply] using hC3 w
+        simpa [pow_succ, mul_apply_eq_comp] using hC3 w
       have hbin3 : Layer.binPsi θ (cQ ^ 3) = 1 := by
         rw [map_pow]
         change C ^ 3 = 1

@@ -18,8 +18,6 @@ public import CFSG.ClassicalInvolution.Q3.TL3T77
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -31,11 +29,9 @@ section Main
 
 
 
-theorem thmEQ8_of_open (hD : D2Supply) : ThmEQ8 := by
-  have : PrintedQuotOdd := printedQuotOdd_proved
-  have : PrintedHull := printedHull_proved
-  have : PrintedQuotCent := printedQuotCent_proved
-  exact thmEQ8_of_inputs15 t4Supply_of_twoClass hD
+theorem thmEQ8_of_open (hD : D2Supply) : ThmEQ8 :=
+  thmEQ8_of_inputs15 printedQuotOdd_proved printedQuotCent_proved printedHull_proved
+    t4Supply_of_twoClass hD
     { orbit4 := e187Orbit4Q8_proved,
       reduce := e189ReduceQ8'_of_model t4Supply_of_twoClass TwinDisc.ExitE4.e4ModelDStar_of_certs,
       ae5Branch := e189AE5Q8_proved, e4 := TwinThmE.e189E4ModelT_of_certs,

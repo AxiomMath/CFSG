@@ -20,7 +20,7 @@ theorem rho_ne_zero (g : SL(3, ZMod 2)) {m : M} (hm : m ≠ 0) : ρ g m ≠ 0 :=
   intro h
   apply hm
   have e : ρ g⁻¹ (ρ g m) = m := by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   rw [← e, h, map_zero]
 
 theorem exists_fixed_vector [Finite M] (hcard : Nat.card M = 2 ^ 8) :

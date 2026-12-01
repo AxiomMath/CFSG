@@ -552,10 +552,10 @@ theorem reflPairInvariant_intrinsic {x : ↥(CFSG.RankThree.Classical2.orthDeriv
     rw [hx, reflect_mul_reflect_conj hg₁O a b]
     rw [show (CFSG.ClassicalGroups.Orthogonal.reflect Q5 (b - c) *
           CFSG.ClassicalGroups.Orthogonal.reflect Q5 d₁) a = a from by
-        rw [LinearEquiv.mul_apply, hd₁a', hbca],
+        rw [mul_apply_eq_comp, hd₁a', hbca],
       show (CFSG.ClassicalGroups.Orthogonal.reflect Q5 (b - c) *
           CFSG.ClassicalGroups.Orthogonal.reflect Q5 d₁) b = c from by
-        rw [LinearEquiv.mul_apply, hd₁b', hbcb]]
+        rw [mul_apply_eq_comp, hd₁b', hbcb]]
   have hconj₂ : (↑g₂ : V5 ≃ₗ[ZMod 5] V5) * (↑x) * (↑g₂)⁻¹ =
       (↑x) * (↑y) := by
     change (CFSG.ClassicalGroups.Orthogonal.reflect Q5 (a - c') *
@@ -567,10 +567,10 @@ theorem reflPairInvariant_intrinsic {x : ↥(CFSG.RankThree.Classical2.orthDeriv
     rw [hx, reflect_mul_reflect_conj hg₂O a b]
     rw [show (CFSG.ClassicalGroups.Orthogonal.reflect Q5 (a - c') *
           CFSG.ClassicalGroups.Orthogonal.reflect Q5 d₂) a = c' from by
-        rw [LinearEquiv.mul_apply, hd₂a', hac''],
+        rw [mul_apply_eq_comp, hd₂a', hac''],
       show (CFSG.ClassicalGroups.Orthogonal.reflect Q5 (a - c') *
           CFSG.ClassicalGroups.Orthogonal.reflect Q5 d₂) b = b from by
-        rw [LinearEquiv.mul_apply, hd₂b', hac'b]]
+        rw [mul_apply_eq_comp, hd₂b', hac'b]]
     rw [show c' = μ • c from rfl, reflect_smul_ne_zero hμ c]
     exact (CFSG.GH74.Filter.reflect_comm hbc).symm
   simp only [ReflPairInvariant]

@@ -26,27 +26,27 @@ variable {K : Type} [Field K]
 
 @[expose] def swapZO : GL (Fin 3) K :=
   ⟨!![0, 1, 0; 1, 0, 0; 0, 0, 1], !![0, 1, 0; 1, 0, 0; 0, 0, 1],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 @[expose] def swapZT : GL (Fin 3) K :=
   ⟨!![0, 0, 1; 0, 1, 0; 1, 0, 0], !![0, 0, 1; 0, 1, 0; 1, 0, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 theorem swapZO_inv : (swapZO : GL (Fin 3) K)⁻¹ = swapZO := by
   rw [inv_eq_iff_mul_eq_one]
   apply Units.ext
   show !![(0 : K), 1, 0; 1, 0, 0; 0, 0, 1] * !![0, 1, 0; 1, 0, 0; 0, 0, 1] = 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem swapZT_inv : (swapZT : GL (Fin 3) K)⁻¹ = swapZT := by
   rw [inv_eq_iff_mul_eq_one]
   apply Units.ext
   show !![(0 : K), 0, 1; 0, 1, 0; 1, 0, 0] * !![0, 0, 1; 0, 1, 0; 1, 0, 0] = 1
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem swapZO_mul_diagUnits (a b c : Kˣ) :
     swapZO * diagUnits a b c = diagUnits b a c * swapZO := by
@@ -55,7 +55,7 @@ theorem swapZO_mul_diagUnits (a b c : Kˣ) :
   show !![(0 : K), 1, 0; 1, 0, 0; 0, 0, 1] * diagonal ![(a : K), b, c] =
     diagonal ![(b : K), a, c] * !![0, 1, 0; 1, 0, 0; 0, 0, 1]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem swapZT_mul_diagUnits (a b c : Kˣ) :
     swapZT * diagUnits a b c = diagUnits c b a * swapZT := by
@@ -64,7 +64,7 @@ theorem swapZT_mul_diagUnits (a b c : Kˣ) :
   show !![(0 : K), 0, 1; 0, 1, 0; 1, 0, 0] * diagonal ![(a : K), b, c] =
     diagonal ![(c : K), b, a] * !![0, 0, 1; 0, 1, 0; 1, 0, 0]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem swapZO_mul_self : (swapZO : GL (Fin 3) K) * swapZO = 1 := by
   calc (swapZO : GL (Fin 3) K) * swapZO = swapZO * swapZO⁻¹ := by rw [swapZO_inv]

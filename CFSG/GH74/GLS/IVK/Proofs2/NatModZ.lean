@@ -47,7 +47,7 @@ theorem sl2_eq_top_of_sup_center (h4 : 4 ≤ Nat.card F) (N : Subgroup (SpecialL
     obtain ⟨a₂, ha₂, c₂, hc₂, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 h2
     rw [commutator_mul_central a₁ a₂ c₁ c₂ (fun x => (Subgroup.mem_center_iff.1 hc₁ x).symm)
       (fun x => (Subgroup.mem_center_iff.1 hc₂ x).symm), commutatorElement_def]
-    exact N.mul_mem (Subgroup.Normal.conj_mem ‹_› a₂ ha₂ a₁) (N.inv_mem ha₂)
+    exact N.mul_mem (Subgroup.Normal.conj_mem a₂ ha₂ a₁) (N.inv_mem ha₂)
   rw [hperf.commutator_eq_top] at hc
   exact top_le_iff.1 hc
 
@@ -220,7 +220,7 @@ theorem natMod_neg_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card
   have h2F : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   set z : SpecialLinearGroup (Fin 2) F := -1 with hz
   have hTT : ∀ x, ρ z (ρ z x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← map_mul, hz, sl2_neg_one_mul_self, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, hz, sl2_neg_one_mul_self, map_one]
     rfl
   set Vp : Submodule (ZMod p) V := LinearMap.ker (ρ z - LinearMap.id) with hVp
   set Vm : Submodule (ZMod p) V := LinearMap.ker (ρ z + LinearMap.id) with hVm
@@ -303,7 +303,7 @@ theorem natMod_neg_one {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hF : Nat.card
     obtain ⟨w₀, hw₀, hspan⟩ := finrank_eq_one_iff'.1 hVm1'
     obtain ⟨c, hc⟩ := hspan (ρm (weylElt F) w₀)
     have h1 : ρm (weylElt F) (ρm (weylElt F) w₀) = -w₀ := by
-      rw [← Module.End.mul_apply, ← map_mul, weylElt_mul_self]
+      rw [← mul_apply_eq_comp, ← map_mul, weylElt_mul_self]
       exact hρmz w₀
     have h2' : ρm (weylElt F) (ρm (weylElt F) w₀) = (c * c) • w₀ := by
       rw [← hc, map_smul, ← hc, smul_smul]

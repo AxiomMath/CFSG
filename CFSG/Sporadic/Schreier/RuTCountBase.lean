@@ -37,7 +37,7 @@ theorem mem_ruC_of_sq
     x ∈ ruC := by
   rw [ruC_eq_centralizer]
   refine ⟨hx, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  rw [← h, pow_two, mul_assoc]
+  rw [commute_iff_eq, ← h, pow_two, mul_assoc]
 
 theorem ruFibTest_iff
     {gA giA t : Array ℕ} {g r : Equiv.Perm (Fin 4060)} (hg : Rep 4060 gA g)

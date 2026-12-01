@@ -107,7 +107,7 @@ theorem W_le_Q {Γ : Type*} [Group Γ] [Finite Γ] {Q B W : Subgroup Γ} [Q.Norm
     (hfix : ∀ w ∈ W, c * w * c⁻¹ = w → w = 1) : W ≤ Q := by
   classical
   by_contra hWQ
-  have hQc : ∀ q ∈ Q, c * q * c⁻¹ ∈ Q := fun q hq => Normal.conj_mem ‹Q.Normal› q hq c
+  have hQc : ∀ q ∈ Q, c * q * c⁻¹ ∈ Q := fun q hq => ‹Q.Normal›.conj_mem q hq c
   have hWQ' : W ⊓ Q = ⊥ := inf_eq_bot_of_fixed_point_free hc hW hWc hQc hfix hWQ
   have hQpos : 0 < Nat.card Q := Nat.card_pos
   have hquot : Nat.card (Γ ⧸ Q) = 12 := by
@@ -151,9 +151,9 @@ theorem W_le_Q {Γ : Type*} [Group Γ] [Finite Γ] {Q B W : Subgroup Γ} [Q.Norm
     exact (hπone _).2 this
   have hcentral : ∀ g : Γ, π g * π b = π b * π g := by
     intro g
-    have hgb : g * b * g⁻¹ ∈ B := Normal.conj_mem ‹B.Normal› b hbB g
+    have hgb : g * b * g⁻¹ ∈ B := ‹B.Normal›.conj_mem b hbB g
     have hgbQ : g * b * g⁻¹ ∉ Q := fun h => hbQ (by
-      have := Normal.conj_mem ‹Q.Normal› _ h g⁻¹
+      have := ‹Q.Normal›.conj_mem _ h g⁻¹
       simpa [mul_assoc] using this)
     have h := hidx2 b hbB hbQ (g * b * g⁻¹) hgb hgbQ
     have h2 : π b = π (g * b * g⁻¹) := (hπeq _ _).2 h

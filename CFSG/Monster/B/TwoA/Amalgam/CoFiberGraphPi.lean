@@ -42,7 +42,7 @@ theorem labE_eq_iff
   · intro h
     apply Subtype.ext
     have hc : (k' : Dfull) * (k : Dfull)⁻¹ * cQ = cQ * (k' * (k : Dfull)⁻¹) := by
-      have := Subgroup.mem_centralizer_singleton_iff.1 h.2
+      have := (Subgroup.mem_centralizer_singleton_iff.1 h.2).eq
       simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using this
     show (k : Dfull)⁻¹ * cQ * k = (k' : Dfull)⁻¹ * cQ * k'
     calc (k : Dfull)⁻¹ * cQ * k

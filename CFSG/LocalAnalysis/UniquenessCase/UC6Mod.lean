@@ -231,7 +231,7 @@ theorem eq_one_of_odd_of_rep_eq_one_uc6 (hQ : IsPGroup 2 Q₀)
     (h : frattiniRep Q₀ x = 1) : x = 1 :=
   eq_one_of_odd_orderOf_of_fix_uc6 Q₀ hQ hchar hx (fun q => by
     have := congrArg (fun f => f (Additive.ofMul (q : ↥Q₀ ⧸ frattini ↥Q₀))) h
-    simp only [frattiniRep_apply_mk, Module.End.one_apply] at this
+    simp only [frattiniRep_apply_mk, one_apply_eq_self] at this
     exact Additive.ofMul.injective this)
 
 theorem k47_transport_uc6 (hK : UCK.K47) (hMg : CFSG.Open.IsKGroup Mg)

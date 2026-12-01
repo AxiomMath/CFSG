@@ -120,17 +120,37 @@ theorem reflK_xor (u a b : ℕ): reflK u (a ^^^ b) = reflK u a ^^^ reflK u b := 
   change (if polS (a ^^^ b) u % 2 = 1 then _ else _) =
     (if polS a u % 2 = 1 then _ else _) ^^^ (if polS b u % 2 = 1 then _ else _)
   have hab := polS_xor a b u
-  rcases Nat.mod_two_eq_zero_or_one (polS a u) with ha | ha <;>
-    rcases Nat.mod_two_eq_zero_or_one (polS b u) with hb | hb <;>
+  rcases Nat.mod_two_eq_zero_or_one (polS a u) with ha | ha
+  · rcases Nat.mod_two_eq_zero_or_one (polS b u) with hb | hb
+    · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
+      rw [ha, hb] at hab'
+      norm_num at hab'
+      simp only [ha, hb, hab', xorN, ite_false, zero_ne_one]
     · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
       rw [ha, hb] at hab'
       norm_num at hab'
       simp only [ha, hb, hab', xorN, ite_true, ite_false, zero_ne_one]
-      all_goals
-        apply Nat.eq_of_testBit_eq
-        intro i
-        simp only [Nat.testBit_xor]
-        cases a.testBit i <;> cases b.testBit i <;> cases u.testBit i <;> rfl
+      apply Nat.eq_of_testBit_eq
+      intro i
+      simp only [Nat.testBit_xor]
+      cases a.testBit i <;> cases b.testBit i <;> cases u.testBit i <;> rfl
+  · rcases Nat.mod_two_eq_zero_or_one (polS b u) with hb | hb
+    · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
+      rw [ha, hb] at hab'
+      norm_num at hab'
+      simp only [ha, hb, hab', xorN, ite_true, ite_false, zero_ne_one]
+      apply Nat.eq_of_testBit_eq
+      intro i
+      simp only [Nat.testBit_xor]
+      cases a.testBit i <;> cases b.testBit i <;> cases u.testBit i <;> rfl
+    · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
+      rw [ha, hb] at hab'
+      norm_num at hab'
+      simp only [ha, hb, hab', xorN, ite_true, ite_false, zero_ne_one]
+      apply Nat.eq_of_testBit_eq
+      intro i
+      simp only [Nat.testBit_xor]
+      cases a.testBit i <;> cases b.testBit i <;> cases u.testBit i <;> rfl
 
 theorem maskL_bit (L : List ℕ) (k : ℕ) :
     (List.rec (motive := fun _ => ℕ) 0 (fun c _ ih => Nat.lor (Nat.shiftLeft 1 c) ih) L).testBit k =

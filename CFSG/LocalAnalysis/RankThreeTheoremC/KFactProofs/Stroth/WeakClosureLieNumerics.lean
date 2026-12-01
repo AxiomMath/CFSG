@@ -36,10 +36,12 @@ theorem dvd_pow_crossE_sub_one {p q : ℕ} [Fact p.Prime] (hpq : ¬ p ∣ q) :
 
 theorem one_le_crossA {p q : ℕ} [Fact p.Prime] (hpq : ¬ p ∣ q) (hq : 1 < q) : 1 ≤ crossA p q := by
   have hlt : 1 < q ^ crossE p q := Nat.one_lt_pow (crossE_pos hpq).ne' hq
-  exact one_le_padicValNat_of_dvd (Nat.sub_ne_zero_of_lt hlt) (dvd_pow_crossE_sub_one hpq)
+  rw [crossA, Nat.padicValNat_def]
+  exact one_le_multiplicity_of_dvd (Nat.sub_ne_zero_of_lt hlt) (dvd_pow_crossE_sub_one hpq)
 
 theorem pow_crossA_dvd {p q : ℕ} [Fact p.Prime] (_hpq : ¬ p ∣ q) :
-    p ^ crossA p q ∣ q ^ crossE p q - 1 :=
-  pow_padicValNat_dvd
+    p ^ crossA p q ∣ q ^ crossE p q - 1 := by
+  rw [crossA, Nat.padicValNat_def]
+  exact pow_multiplicity_dvd p _
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.CrossNum

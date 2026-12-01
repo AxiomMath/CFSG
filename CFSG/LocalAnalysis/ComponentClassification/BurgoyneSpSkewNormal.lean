@@ -49,9 +49,9 @@ theorem sum_skewNs_smul {V : Type} [AddCommGroup V] [Module K V] (d : K)
   rw [Fintype.sum_sum_type]
   rcases c with i | i
   · rw [Finset.sum_eq_zero (fun x _ => by simp), zero_add,
-      Finset.sum_eq_single i (fun x _ hx => by simp [one_apply, hx]) (by simp)]
+      Finset.sum_eq_single i (fun x _ hx => by simp [hx]) (by simp)]
     simp
-  · rw [Finset.sum_eq_single i (fun x _ hx => by simp [one_apply, hx]) (by simp),
+  · rw [Finset.sum_eq_single i (fun x _ hx => by simp [hx]) (by simp),
       Finset.sum_eq_zero (fun x _ => by simp), add_zero]
     simp
 
@@ -140,10 +140,10 @@ theorem exists_skew_nonsplit_normal_form [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Pr
     rintro (i | i) (j | j)
     · simp only [hu, Sum.elim_inl, formJ, fromBlocks_apply₁₁, Matrix.zero_apply]
       exact hc0 i j
-    · simp only [hu, Sum.elim_inl, Sum.elim_inr, formJ, fromBlocks_apply₁₂, one_apply]
+    · simp only [hu, Sum.elim_inl, Sum.elim_inr, formJ, fromBlocks_apply₁₂]
       exact hc1 i j
     · simp only [hu, Sum.elim_inl, Sum.elim_inr, formJ, fromBlocks_apply₂₁, Matrix.neg_apply,
-        one_apply]
+        Matrix.one_apply]
       rw [← bJ_eq, bJ_swap, bJ_eq, hc1]
       by_cases hij : i = j
       · simp [hij]

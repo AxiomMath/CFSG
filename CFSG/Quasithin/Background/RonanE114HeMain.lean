@@ -31,49 +31,53 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.ModH
 section Native
 
 
-@[expose] noncomputable def heLatNative : HeLat ↥CFSG.Sporadic.He.J where
-  S := He.heCtx.S
-  Y := He.heCtx.Y
-  S_pgroup := He.heCtx.S_isPGroup
-  S_sylow := He.he_S_sylow
-  S_le_Y := He.heCtx.S_le_Y
-  complete := by
-    intro Z hZ
-    obtain ⟨j, hj, hZeq⟩ := He.he_complete Z hZ
-    by_cases h : j < 11
-    · left
-      exact ⟨j, h, by rw [hZeq]; simp [memberOrTop, h]⟩
-    · right
-      rw [hZeq]
-      simp [memberOrTop, h]
-  card_Y := He.he_member_card
-  card_J := He.he_card
-  le_iff := He.he_Y_le_iff
-  o2_ne_bot := by
-    intro j hj
-    obtain ⟨m, hm, hms⟩ := He.he_row j (by omega)
-    have key : ∀ m ∈ He.heMems, m.order = 138240 → m.o2 = 64 := by decide
-    have h1 : Nat.card ↥(He.heCtx.Y j) = 138240 := by
-      rcases hj with rfl | rfl <;> rw [He.he_member_card _ (by norm_num)] <;> rfl
-    have h2 := key m hm (hms.1.symm.trans h1)
-    intro hb
-    have h3 : Nat.card ↥(pCoreOf 2 (He.heCtx.Y j)) = 1 := by rw [hb]; exact Subgroup.card_bot
-    rw [hms.2.1, h2] at h3
-    omega
-  simple := ModH.He3.heLat.simple
+@[expose] noncomputable def heLatNative : HeLat ↥CFSG.Sporadic.He.J :=
+  let hHe : He.HeOverFacts := inferInstance
+  { S := (He.heCtx hHe).S
+    Y := (He.heCtx hHe).Y
+    S_pgroup := (He.heCtx hHe).S_isPGroup
+    S_sylow := He.he_S_sylow hHe
+    S_le_Y := (He.heCtx hHe).S_le_Y
+    complete := by
+      intro Z hZ
+      obtain ⟨j, hj, hZeq⟩ := He.he_complete hHe Z hZ
+      by_cases h : j < 11
+      · left
+        exact ⟨j, h, by rw [hZeq]; simp [memberOrTop, h]⟩
+      · right
+        rw [hZeq]
+        simp [memberOrTop, h]
+    card_Y := He.he_member_card hHe
+    card_J := He.he_card
+    le_iff := He.he_Y_le_iff hHe
+    o2_ne_bot := by
+      intro j hj
+      obtain ⟨m, hm, hms⟩ := He.he_row hHe j (by omega)
+      have key : ∀ m ∈ He.heMems, m.order = 138240 → m.o2 = 64 := by decide
+      have h1 : Nat.card ↥((He.heCtx hHe).Y j) = 138240 := by
+        rcases hj with rfl | rfl <;> rw [He.he_member_card hHe _ (by norm_num)] <;> rfl
+      have h2 := key m hm (hms.1.symm.trans h1)
+      intro hb
+      have h3 : Nat.card ↥(pCoreOf 2 ((He.heCtx hHe).Y j)) = 1 := by
+        rw [hb]; exact Subgroup.card_bot
+      rw [hms.2.1, h2] at h3
+      omega
+    simple := ModH.He3.heLat.simple }
 
-theorem he_card_pCore_Y7 : Nat.card (CFSG.pCore 2 ↥(He.heCtx.Y 7)) = 128 := by
-  obtain ⟨m, hm, hms⟩ := He.he_row 7 (by norm_num)
+theorem he_card_pCore_Y7 : Nat.card (CFSG.pCore 2 ↥(heLatNative.Y 7)) = 128 := by
+  let hHe : He.HeOverFacts := inferInstance
+  have hY : heLatNative.Y 7 = (He.heCtx hHe).Y 7 := rfl
+  obtain ⟨m, hm, hms⟩ := He.he_row hHe 7 (by norm_num)
   have key : ∀ m ∈ He.heMems, m.order = 21504 → m.o2 = 128 := by decide
-  have h1 : Nat.card ↥(He.heCtx.Y 7) = 21504 := by
-    rw [He.he_member_card 7 (by norm_num)]
+  have h1 : Nat.card ↥((He.heCtx hHe).Y 7) = 21504 := by
+    rw [He.he_member_card hHe 7 (by norm_num)]
     rfl
   have h2 := key m hm (hms.1.symm.trans h1)
-  have h3 : Nat.card ↥(pCoreOf 2 (He.heCtx.Y 7)) = 128 := by rw [hms.2.1, h2]
-  have h4 : Nat.card ↥(CFSG.pCore 2 ↥(He.heCtx.Y 7)) =
-      Nat.card ↥(pCoreOf 2 (He.heCtx.Y 7)) :=
-    (Subgroup.card_map_of_injective (He.heCtx.Y 7).subtype_injective).symm
-  rw [h4, h3]
+  have h3 : Nat.card ↥(pCoreOf 2 ((He.heCtx hHe).Y 7)) = 128 := by rw [hms.2.1, h2]
+  have h4 : Nat.card ↥(CFSG.pCore 2 ↥((He.heCtx hHe).Y 7)) =
+      Nat.card ↥(pCoreOf 2 ((He.heCtx hHe).Y 7)) :=
+    (Subgroup.card_map_of_injective ((He.heCtx hHe).Y 7).subtype_injective).symm
+  rw [hY, h4, h3]
 
 end Native
 

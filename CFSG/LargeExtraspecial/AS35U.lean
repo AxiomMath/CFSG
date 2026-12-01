@@ -148,7 +148,7 @@ theorem width_add_two_le (hm : 4 ≤ m) (T : Setting (PG m)) (hn : 1 ≤ T.width
     have h := congrArg (fun y : Phat.map (ι m) =>
       ((y : LinearMap.GeneralLinearGroup K (Fin m → K)) : (Fin m → K) →ₗ[K] (Fin m → K)) f) h1
     simp only [coe_hermTransvectionGL, hermTransvection_apply, one_mul, hef, one_smul,
-      OneMemClass.coe_one, Units.val_one, Module.End.one_apply, add_eq_left] at h
+      OneMemClass.coe_one, Units.val_one, one_apply_eq_self, add_eq_left] at h
     exact he0 h
   have hsq' : hermTransvectionGL (hermB m) he' 1 ^ 2 = 1 := by
     rw [← ι_tvU he', ← map_pow, pow_two, tvU_mul_self he, map_one]

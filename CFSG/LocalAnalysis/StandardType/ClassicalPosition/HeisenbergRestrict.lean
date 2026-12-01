@@ -16,7 +16,7 @@ theorem exists_restrictHom_of_invariant {F V G : Type} [Field F] [AddCommGroup V
       exact hW g w hw
     · intro w hw
       refine ⟨φ g⁻¹ w, hW g⁻¹ w hw, ?_⟩
-      rw [LinearEquiv.coe_coe, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [LinearEquiv.coe_coe, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
   refine ⟨{ toFun := fun g => LinearEquiv.ofSubmodules (φ g) W W (hmap g)
             map_one' := ?_

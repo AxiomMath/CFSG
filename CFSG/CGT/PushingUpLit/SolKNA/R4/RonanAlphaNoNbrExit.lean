@@ -66,7 +66,7 @@ theorem z_mem_L_of_exit (hr : 4 ≤ r) {Q : Type} [Group Q] [Finite Q] {L : Subg
   set c := l⁻¹ * x ^ 2 with hcdef
   have hxlc : x ^ 2 = l * c := by rw [hcdef]; group
   have hcc : ∀ g : Q, g * c = c * g := fun g => Subgroup.mem_center_iff.mp hlc g
-  have hbl : b * l * b⁻¹ ∈ L := Subgroup.Normal.conj_mem ‹L.Normal› l hl b
+  have hbl : b * l * b⁻¹ ∈ L := Subgroup.Normal.conj_mem l hl b
   have hb2 : b * x ^ 2 * b⁻¹ = (x ^ 2)⁻¹ := by rw [← inv_pow, ← hbx, conj_pow]
   have e1 : (b * l * b⁻¹) * c = (x ^ 2)⁻¹ := by
     have hbc : b * c * b⁻¹ = c := by rw [hcc b, mul_inv_cancel_right]
@@ -205,6 +205,7 @@ theorem exitLU_of_ident (hr : 4 ≤ r) {Q : Type} [Group Q] [Finite Q] {R : Subg
   have eL : ↥L ≃* ↥L ⧸ Subgroup.center ↥L :=
     (QuotientGroup.quotientBot (G := ↥L)).symm.trans (QuotientGroup.quotientMulEquivOfEq hZL.symm)
   have hsimp : IsSimpleGroup ↥L := by
+    set_option linter.style.haveILetI false in
     have := hLq.2.1
     exact eL.isSimpleGroup
   have hLperf : ⁅L, L⁆ = L := commutator_self_eq_of_perfect hLq.1
@@ -243,7 +244,7 @@ theorem exitLU_of_ident (hr : 4 ≤ r) {Q : Type} [Group Q] [Finite Q] {R : Subg
           simp only [γ, MulEquiv.trans_apply, MulAut.conj_apply, inv_inv]
           group
         rw [h5]
-        have h7 := Subgroup.Normal.conj_mem (Subgroup.center Q).normal_of_characteristic _ h4 z⁻¹
+        have h7 := Subgroup.Normal.conj_mem _ h4 z⁻¹
         rwa [inv_inv] at h7
       intro y hy
       have h6 := hγ y hy

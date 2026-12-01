@@ -23,7 +23,7 @@ theorem eq_bot_of_le_center {S : Type*} [Group S] [Finite S] {p : ℕ} [Fact p.P
   have hcomp := MonoidHom.ker_transferSylow_isComplement' P hNC
   have hker : (MonoidHom.transferSylow P hNC).ker = ⊤ := by
     rw [eq_top_iff, ← hperf]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   rw [hker] at hcomp
   exact top_disjoint.mp hcomp.disjoint
 

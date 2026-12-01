@@ -42,8 +42,8 @@ theorem mem_normalizer_inftyOf_uc6 {H : Subgroup G} {n : G} (hn : n ∈ normaliz
     intro n' hn' z hz
     obtain ⟨x, hx, rfl⟩ := hz
     refine ⟨Subgroup.normalizerMonoidHom H ⟨n', hn'⟩ x, ?_, by simp⟩
-    have hfix : (derivedSeries ↥H (Nat.card H)).map
-        (Subgroup.normalizerMonoidHom H ⟨n', hn'⟩).toMonoidHom = derivedSeries ↥H (Nat.card H) :=
+    have hfix : (Subgroup.derivedSeries ↥H (Nat.card H)).map
+        (Subgroup.normalizerMonoidHom H ⟨n', hn'⟩).toMonoidHom = Subgroup.derivedSeries ↥H (Nat.card H) :=
       Subgroup.characteristic_iff_map_eq.1 inferInstance _
     rw [← hfix]
     exact Subgroup.mem_map_of_mem _ hx

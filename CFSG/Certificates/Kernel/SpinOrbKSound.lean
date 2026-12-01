@@ -608,7 +608,7 @@ theorem mvAL_eq (k : ℕ → ℕ → Bool) : ∀ (R : List (ℕ × ℕ)) (x A B 
         (A + (lane 64 x 0 * c.1 + 128 * c.2)) (B + (lane 64 x 0 * c.2 + 128 * c.1)) := by
       rw [← land_mask64]
       simp only [mvAL, P.letB_eq]
-      try rfl
+      rfl
     rw [e, mvAL_eq k R]
     simp only [List.length_cons, Finset.sum_range_succ', lane_shift64, List.getD_cons_succ,
       List.getD_cons_zero]

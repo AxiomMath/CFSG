@@ -13,12 +13,14 @@ theorem oPrimeCoreTrivialAt_Ly_five
     (S : Type) [Group S] [Finite S] (hS : Nonempty (S ≃* NativeSporadic.Carrier .Ly)) :
     OPrimeCoreTrivialAt 5 S := by
   obtain ⟨eT⟩ := hS
-  let eJ : S ≃* CFSG.Sporadic.Ly.J := eT.trans CFSG.Sporadic.Ly.lyEquivJ
+  let eJ : S ≃* CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed :=
+    eT.trans (CFSG.Sporadic.Ly.lyEquivJ Certificates.certificate3085.lySeed)
   intro g hg
   have hJ : FiveCoreAt (eJ g) :=
     LyFive.fiveCore_J (eJ g) (by rw [MulEquiv.orderOf_eq]; exact hg)
   have h' : FiveCoreAt' g := by
-    have := @fiveCoreAt'_map CFSG.Sporadic.Ly.J inferInstance S _ eJ.symm (eJ g)
+    have := @fiveCoreAt'_map (CFSG.Sporadic.Ly.J Certificates.certificate3085.lySeed)
+      inferInstance S _ eJ.symm (eJ g)
       (fiveCoreAt'_of_fiveCoreAt hJ)
     rwa [MulEquiv.symm_apply_apply] at this
   exact eq_bot_of_fiveCoreAt' h' _ (GLAPPrimeCoreOf_le _)

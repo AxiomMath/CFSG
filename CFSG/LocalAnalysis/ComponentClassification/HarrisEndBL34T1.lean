@@ -167,8 +167,9 @@ theorem false_of_conj_t_twoPart (hKF : AutPSL2FusionInput) (hs : Setting46e t L 
   have hcardC : Nat.card ↥C = Nat.card ↥(H ⊓ centralizer {τ}) := by
     refine card_eq_of_conj_iff d fun x => ?_
     rw [hC, hH, mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, hconj _ x x, hdt,
-      hconj β x x]
+      mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+      hconj _ x x, hdt, hconj β x x]
+    simp only [commute_iff_eq, ← hτ]
   by_cases hτT : τ ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w
   ·
     obtain ⟨m, hmH, hmX⟩ := hs.setup.exists_conj_mem_X hKF hτT hτ2
@@ -183,8 +184,9 @@ theorem false_of_conj_t_twoPart (hKF : AutPSL2FusionInput) (hs : Setting46e t L 
         rw [mul_assoc, ← mem_centralizer_singleton_iff.mp hmH, inv_mul_cancel_left]
       have hmτ : m⁻¹ * (m * τ * m⁻¹) * m = τ := by group
       rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-        mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, comm_conj_iff m t x,
-        hmt, comm_conj_iff m (m * τ * m⁻¹) x, hmτ]
+        mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+        comm_conj_iff m t x, hmt, comm_conj_iff m (m * τ * m⁻¹) x, hmτ]
+      simp only [commute_iff_eq]
     have h1 := card_le_twoPart (hs.lemma45.isSylowOf_T.isPGroup) hTle
     rw [twoPart, hcard', ← hcardC, ← twoPart, hC, ← hRcard, hT64] at h1
     omega

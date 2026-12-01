@@ -17,7 +17,7 @@ open scoped Matrix
 theorem rk_hMod_one {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = (2 ^ 1) ^ 2) : rk (HMod 1 K) = 9 := by
   have h := CFSG.Quasithin.H.L3Nine.card_HMod (n := 1) (K := K) le_rfl hK
-  rw [rk, h, padicValNat.prime_pow]
+  rw [rk, h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem mQuot_sup_eq_rk_map {V Q : Type} [CommGroup V] [CommGroup Q]
     (q : V →* Q) (A Z : Subgroup V) (hker : q.ker = Z) :
@@ -397,13 +397,13 @@ theorem l34_section_mQuot_core
       have hsplit : rk ↥(commSub (⊤ : Subgroup Q) (Subgroup.zpowers tQ)) +
           rk ↥(commSub (⊤ : Subgroup U) (Subgroup.zpowers tU) ⊓ q.ker) =
           rk ↥(commSub (⊤ : Subgroup U) (Subgroup.zpowers tU)) := by
-        have hpad : padicValNat 2 (Nat.card ↥(commSub (⊤ : Subgroup Q)
+        have hpad : multiplicity 2 (Nat.card ↥(commSub (⊤ : Subgroup Q)
             (Subgroup.zpowers tQ)) * Nat.card ↥(commSub (⊤ : Subgroup U)
               (Subgroup.zpowers tU) ⊓ q.ker)) =
-            padicValNat 2 (Nat.card ↥(commSub (⊤ : Subgroup U) (Subgroup.zpowers tU))) := by
+            multiplicity 2 (Nat.card ↥(commSub (⊤ : Subgroup U) (Subgroup.zpowers tU))) := by
           rw [hcard]
-        rw [padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne'] at hpad
-        simpa [rk] using hpad
+        rw [Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hpad
+        simpa [rk, Nat.padicValNat_def] using hpad
       have hle : rk ↥(commSub U (Subgroup.zpowers t)) ≤
           rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers t)) :=
         rk_mono (commSub_mono le_top le_rfl)

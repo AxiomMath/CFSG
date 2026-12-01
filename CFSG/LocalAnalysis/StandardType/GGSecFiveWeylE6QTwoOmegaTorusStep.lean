@@ -78,7 +78,7 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
           obtain ⟨hwW, hwg⟩ := Submodule.mem_inf.1 hw
           refine Submodule.mem_inf.2 ⟨hWE g' hg' w hwW, mem_fixSp_equiv.2 ?_⟩
           have : g (g' w) = g' (g w) := by
-            rw [← LinearEquiv.mul_apply, hEc g hg g' hg', LinearEquiv.mul_apply]
+            rw [← mul_apply_eq_comp, hEc g hg g' hg', mul_apply_eq_comp]
           rw [this, mem_fixSp_equiv.1 hwg]
         · intro w hw hfix
           exact hWC w (Submodule.mem_inf.1 hw).1 hfix
@@ -106,10 +106,10 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
     obtain ⟨w, hw, hne⟩ := hcon (k * (p - 1))
     apply hne
     have h1 : (e₁ ^ k) ((e₁ ^ (k * (p - 1))) w) = w := by
-      rw [← LinearEquiv.mul_apply, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
+      rw [← mul_apply_eq_comp, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
       rfl
     have h2 := hcon' ((e₁ ^ (k * (p - 1))) w) (pow_apply_mem (hWE e₁ he₁) (k * (p - 1)) hw)
-    rw [LinearEquiv.mul_apply, h1] at h2
+    rw [mul_apply_eq_comp, h1] at h2
     exact h2
   set K := E ⊓ ptw W with hK
   have hKE : K ≤ E := inf_le_left
@@ -125,8 +125,8 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
       obtain ⟨k, hk⟩ := hB' e₁ he₁ hmov₁ g hg
       have hgK : g * e₁ ^ (k * (p - 1)) ∈ K := by
         refine Subgroup.mem_inf.2 ⟨mul_mem hg (pow_mem he₁ _), fun w hw => ?_⟩
-        rw [LinearEquiv.mul_apply, hk _ (pow_apply_mem (hWE e₁ he₁) _ hw),
-          ← LinearEquiv.mul_apply, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
+        rw [mul_apply_eq_comp, hk _ (pow_apply_mem (hWE e₁ he₁) _ hw),
+          ← mul_apply_eq_comp, ← pow_add, hkey k, pow_mul, hEp e₁ he₁, one_pow]
         rfl
       have : g = g * e₁ ^ (k * (p - 1)) * e₁ ^ k := by
         rw [mul_assoc, ← pow_add, add_comm, hkey k, pow_mul, hEp e₁ he₁, one_pow, mul_one]
@@ -166,10 +166,10 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
       intro a ha d hd
       have h1 : a * c = c * a := by
         refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcW w hw,
-            hcW _ (hWE a ha w hw), ← LinearEquiv.mul_apply, hEc a ha e₀ he₀E,
-            LinearEquiv.mul_apply]
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hcW' x hx,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hcW w hw,
+            hcW _ (hWE a ha w hw), ← mul_apply_eq_comp, hEc a ha e₀ he₀E,
+            mul_apply_eq_comp]
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hcW' x hx,
             hcW' _ (hWperpE a ha x hx)]
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
       exact ((Commute.zpow_right h1) j).eq
@@ -240,9 +240,9 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
       have hfiso : IsIsom B f := hG.1 f (hF hf).1
       have h1 : f * b = b * f := by
         refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFW f hf _ (hWE b hbE w hw),
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hFW f hf _ (hWE b hbE w hw),
             hFW f hf w hw]
-        · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbW x hx,
+        · rw [mul_apply_eq_comp, mul_apply_eq_comp, hbW x hx,
             hbW _ (apply_mem_orth_of_ptw hfiso (hFW f hf) hx)]
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
       exact ((Commute.zpow_right h1) j).eq

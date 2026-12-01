@@ -125,16 +125,16 @@ theorem exists_elemOn_conj [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat.c
   ·
     have hA := hx₁ A
     have e1 := congrArg (fun L : S ≃ₗ[F] S => ((L ⟨r, hr⟩ : S) : V)) hA
-    simp only [LinearEquiv.mul_apply] at e1
+    simp only [mul_apply_eq_comp] at e1
     rw [La_toRestrict, ← hh, coe_resHom, La_toRestrict] at e1
     have e2 : ((((resHom Q S) h)⁻¹ ⟨r, hr⟩ : S) : V) = (h.1)⁻¹ r := by
       rw [← map_inv, coe_resHom]
       rfl
     rw [e2] at e1
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact e1
   · exact Frame.La_apply_of_coords_eq_zero fr' A (hz0 fr' hfr' z hz)
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinvS z hz,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hinvS z hz,
       Frame.La_apply_of_coords_eq_zero fr A (hz0 fr hfr z hz)]
     exact (support_of_mem_elemOn h.2).2 z hz
 

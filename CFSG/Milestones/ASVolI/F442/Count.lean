@@ -21,7 +21,7 @@ theorem burnsideF42g_card_conj_pred [Finite G] (a : G) (P : G → Prop) :
   rw [Nat.subtype_card (Finset.univ.filter (fun g => P (g * a * g⁻¹))) (by simp),
     Nat.subtype_card (Finset.univ.filter (fun y => P y ∧ IsConj a y)) (by simp),
     Nat.subtype_card (Finset.univ.filter (fun g : G => g * a = a * g))
-      (by simp [Subgroup.mem_centralizer_singleton_iff])]
+      (by simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])]
   rw [Finset.card_eq_sum_card_fiberwise (f := fun g => g * a * g⁻¹)
       (t := Finset.univ.filter (fun y => P y ∧ IsConj a y)) (by
         intro g hg
@@ -160,7 +160,7 @@ theorem burnsideF42g_lemmaA {zb tb : Eb} {z t : M}
   set Hf : Finset M := Finset.univ.filter (fun y => y ∈ H) with hHf
   set Xf : Finset M := Finset.univ.filter (fun y => y ∈ X) with hXf
   have cΩH : Nat.card {y : M // y * t = t * y ∧ IsConj z y} = ΩH.card :=
-    Nat.subtype_card _ (by simp [hΩH, hHdef, Subgroup.mem_centralizer_singleton_iff])
+    Nat.subtype_card _ (by simp [hΩH, hHdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq])
   have cΩX : Nat.card {y : M // y ∈ X ∧ IsConj z y} = ΩX.card :=
     Nat.subtype_card _ (by simp [hΩX])
   have cH : Nat.card H = Hf.card := Nat.subtype_card _ (by simp [hHf])

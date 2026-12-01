@@ -106,7 +106,7 @@ theorem exists_swap_space [Finite K] [FiniteDimensional K V] (hQ : Q.polarBilin.
       ext x
       simp only [LinearMap.BilinForm.mem_orthogonal_iff, Submodule.mem_comap,
         hβdef, wallForm_apply, polarBilin_apply_apply,
-        LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe]
+        LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
     have h2 := finrank_comap_le ((v : V →ₗ[K] V) - 1)
       (LinearMap.BilinForm.orthogonal (polarBilin Q) H)
     have h3 := LinearMap.BilinForm.finrank_orthogonal hQ H

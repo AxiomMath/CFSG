@@ -247,11 +247,13 @@ theorem hypOmegaGen_tightFamily (hΩ : Uniform.HypOmegaModU (.sl2 3 1) Ω) :
     have hpos' : Nat.card ↥(J ⊓ J') ≠ 0 := Nat.card_pos.ne'
     have hval : padicValNat 2 (Nat.card ↥(tightCore J ⊓ tightCore J')) ≤
         padicValNat 2 (Nat.card ↥(J ⊓ J')) := by
-      rw [← padicValNat_dvd_iff_le hpos']
-      exact (pow_padicValNat_dvd).trans hdvd
+      rw [Nat.padicValNat_def, Nat.padicValNat_def, ← multiplicity_dvd_iff_le hpos']
+      exact (pow_multiplicity_dvd 2 _).trans hdvd
     refine ⟨hval.trans h1, fun heq => ?_⟩
     have h2dvd : 2 ∣ Nat.card ↥(tightCore J ⊓ tightCore J') :=
-      dvd_of_one_le_padicValNat heq.ge
+      by
+        rw [Nat.padicValNat_def] at heq
+        exact dvd_of_one_le_multiplicity heq.ge
     obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' 2 h2dvd
     obtain ⟨z, hz⟩ := hΩ.classical J hJ
     obtain ⟨z', hz'⟩ := hΩ.classical J' hJ'
@@ -272,7 +274,9 @@ theorem hypOmegaGen_tightFamily (hΩ : Uniform.HypOmegaModU (.sl2 3 1) Ω) :
     have hzz : z' = z := hwz'.symm.trans hwz
     subst hzz
     have hJJ'1 : padicValNat 2 (Nat.card ↥(J ⊓ J')) = 1 :=
-      le_antisymm h1 (one_le_padicValNat_of_dvd hpos' (h2dvd.trans hdvd))
+      le_antisymm h1 (by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd hpos' (h2dvd.trans hdvd))
     have hcomm := h2 hJJ'1
     have hN1 : tightCore J' ≤ Subgroup.normalizer (tightCore J : Set Y) :=
       tightCore_le_normalizer_of_twin hΩ hJ hJ' hJJ' hu hz'
@@ -580,7 +584,9 @@ theorem frameTightDatum_of_frame {T : Subgroup Y} [hTn : T.Normal] [IsSimpleGrou
         rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← hP8]
         exact Subgroup.card_dvd_of_le hPKK
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have hval := (padicValNat_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ conjSub g K))).ne').mp hdvd
+      have hval : 3 ≤ padicValNat 2 (Nat.card ↥(K ⊓ conjSub g K)) := by
+        rw [Nat.padicValNat_def]
+        exact (multiplicity_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ conjSub g K))).ne').mp hdvd
       have h1 := (hΩ.omega4 K hK (conjSub g K) hK'Ω (Ne.symm hne)).1
       omega
 

@@ -29,7 +29,7 @@ theorem bijOn_thetaOrbit {γ : Fin τ.rank → ℤ} (hγ : γ ∈ kernelRoots D.
     rintro _ ⟨β, ⟨m, hm⟩, rfl⟩
     have hspec := D.thetaPowVec_spec hγ (m + 1)
     refine ⟨_, hspec.2.1, ?_⟩
-    rw [hspec.1, ← hm, pow_succ', Module.End.mul_apply]
+    rw [hspec.1, ← hm, pow_succ', mul_apply_eq_comp]
   exact (Set.Finite.injOn_iff_bijOn_of_mapsTo ((D.finite_thetaOrbit hγ).image _) hmaps).1
     D.theta_injective.injOn
 
@@ -230,11 +230,11 @@ theorem coe_F_pow_rootSL2 {β : Fin τ.rank → ℤ} (hβ : β ∈ unionSimpleRo
   induction m with
   | zero =>
     rw [pow_zero, MulAut.one_apply, hx, D.map_frobenius_zero,
-      thetaPowVec_eq (by rw [pow_zero, Module.End.one_apply])]
+      thetaPowVec_eq (by rw [pow_zero, one_apply_eq_self])]
   | succ m ih =>
     have hθ : D.θ (toReal (thetaPowVec D.θ m β)) = toReal (thetaPowVec D.θ (m + 1) β) := by
       rw [(D.thetaPowVec_spec hβK m).1, (D.thetaPowVec_spec hβK (m + 1)).1, pow_succ',
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
     rw [pow_succ', MulAut.mul_apply, D.map_rootSL2 _ (hΔ m) _ hθ _ _ ih,
       D.map_frobenius_map_frobenius]
 

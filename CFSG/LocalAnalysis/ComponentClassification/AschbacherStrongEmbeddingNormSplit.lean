@@ -82,7 +82,7 @@ theorem twoRank_le_one_of_odd_kernel [Finite A] [Finite B] (f : A →* B)
 theorem mem_commutator_of_odd_order {Y : Type*} [Group Y] {S : Set Y}
     (hgen : Subgroup.closure S = ⊤) (hS : ∀ s ∈ S, s ^ 2 = 1) {o : Y}
     (ho : Odd (orderOf o)) : o ∈ commutator Y := by
-  have hsq : ∀ y : Y, (Abelianization.of y) ^ 2 = 1 := by
+  have hsq : ∀ y : Y, (Group.Abelianization.of y) ^ 2 = 1 := by
     intro y
     have hy : y ∈ Subgroup.closure S := hgen ▸ Subgroup.mem_top y
     induction hy using Subgroup.closure_induction with
@@ -90,10 +90,10 @@ theorem mem_commutator_of_odd_order {Y : Type*} [Group Y] {S : Set Y}
     | one => rw [map_one, one_pow]
     | mul x y _ _ hx hy => rw [map_mul, mul_pow, hx, hy, one_mul]
     | inv x _ hx => rw [map_inv, inv_pow, hx, inv_one]
-  rw [← Abelianization.ker_of]
-  change Abelianization.of o = 1
+  rw [← Group.Abelianization.ker_of Y]
+  change Group.Abelianization.of o = 1
   obtain ⟨m, hm⟩ := ho
-  have h1 : (Abelianization.of o) ^ (2 * m + 1) = 1 := by
+  have h1 : (Group.Abelianization.of o) ^ (2 * m + 1) = 1 := by
     rw [← map_pow, ← hm, pow_orderOf_eq_one, map_one]
   rw [pow_succ, pow_mul, hsq, one_pow, one_mul] at h1
   exact h1

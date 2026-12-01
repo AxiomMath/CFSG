@@ -29,14 +29,14 @@ theorem realize_levi_mul {W Z : Submodule F V} (hZW : Z ≤ W) {g₁ g₂ : V �
   obtain ⟨a₂, b₂⟩ := hu₂
   refine ⟨fun w hw => ?_, fun y hy => ?_⟩
   · have hg₂w : g₂ w ∈ W := hZW (h₂ w)
-    rw [map_mul, Module.End.mul_apply, a₂ w hw, map_add, a₁ w hw, a₁ _ hg₂w, hz₁ _ (h₂ w),
+    rw [map_mul, mul_apply_eq_comp, a₂ w hw, map_add, a₁ w hw, a₁ _ hg₂w, hz₁ _ (h₂ w),
       LinearMap.add_apply]
     abel
   · obtain ⟨e₂, he₂⟩ : ∃ e₂, e₂ = ρ u₂ y - y := ⟨_, rfl⟩
     have hy₂ : e₂ ∈ W := he₂ ▸ b₂ y hy
     have hρ : ρ u₂ y = y + e₂ := by rw [he₂]; abel
     have e : ρ (u₁ * u₂) y - y = (ρ u₁ y - y) + (e₂ + g₁ e₂) := by
-      rw [map_mul, Module.End.mul_apply, hρ, map_add, a₁ e₂ hy₂]
+      rw [map_mul, mul_apply_eq_comp, hρ, map_add, a₁ e₂ hy₂]
       abel
     rw [e]
     exact W.add_mem (b₁ y hy) (W.add_mem hy₂ (hZW (h₁ e₂)))
@@ -64,8 +64,8 @@ theorem realize_levi_core (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (g : V →�
         rw [LinearMap.add_apply, hz₁ z hz, hz₂ z hz, add_zero],
         u₁ * u₂, realize_levi_mul hZW h₁ h₂ hz₁ hu₁ hu₂⟩)
     ⟨fun v => (LinearMap.range g).zero_mem, fun z _ => rfl, 1,
-      fun w _ => by rw [map_one, Module.End.one_apply, LinearMap.zero_apply, add_zero],
-      fun y _ => by rw [map_one, Module.End.one_apply, sub_self]; exact (X m).zero_mem⟩
+      fun w _ => by rw [map_one, one_apply_eq_self, LinearMap.zero_apply, add_zero],
+      fun y _ => by rw [map_one, one_apply_eq_self, sub_self]; exact (X m).zero_mem⟩
     (fun j _ => by
       obtain ⟨w', hw', hw'v⟩ := split3_exists_dual_W' C.hsplit hW hW' (φ j) (hφD j)
       have hxZ : x j ∈ LinearMap.range g := hx j

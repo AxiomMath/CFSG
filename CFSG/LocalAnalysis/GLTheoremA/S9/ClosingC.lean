@@ -197,7 +197,7 @@ theorem barX_pCoreOf_two_le {X : Subgroup G} {z : G} (hzX : z ∈ X) (hz2 : z ^ 
     have hq' := Subgroup.mem_subgroupOf.1 hq
     have hqc : (q : G) ∈ cx z :=
       CFSG.LieType.BorelTits.pCoreOf_le 2 (cx z) (Subgroup.mem_inf.1 hq').1
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     show (q : G) * z = z * (q : G)

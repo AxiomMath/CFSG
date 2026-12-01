@@ -78,18 +78,18 @@ theorem imgMats_spec (k : ℕ) : rowsMatrix (imgMats[k]?.getD idRows) =
   · rw [imgGL, dite_eq_left hk]
   · have : imgMats[k]? = none := Array.getElem?_eq_none (by rw [bridgeFacts.size]; omega)
     rw [imgGL, dite_eq_right hk, this, Option.getD_none, rowsMatrix_idRows]
-    try rfl
+    rfl
 
 theorem imgInvs_spec
     (k : ℕ) : rowsMatrix ((imgMats.map invRows)[k]?.getD idRows) =
     (((imgGL k)⁻¹ : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2)) := by
   by_cases hk : k < 8
   · rw [imgGL, dite_eq_left hk]
-    try rfl
+    rfl
   · have : (imgMats.map invRows)[k]? = none :=
       Array.getElem?_eq_none (by rw [Array.size_map, bridgeFacts.size]; omega)
     rw [imgGL, dite_eq_right hk, this, Option.getD_none, rowsMatrix_idRows, inv_one]
-    try rfl
+    rfl
 
 theorem rowsMatrix_imgWord (w : List (ℕ × Bool)) :
     rowsMatrix (wordRows imgMats (imgMats.map invRows) w) =
@@ -124,7 +124,8 @@ theorem hrel : ∀ v ∈ pres.relatorLetters, wordProd imgGL v = 1 := by
 noncomputable def φ :
     pres.Group →* GL (Fin 248) (ZMod 2) := presHom _ imgGL hrel
 
-theorem generatorCount_eq : pres.generatorCount = 8 := rfl
+theorem generatorCount_eq : pres.generatorCount = 8 :=
+  TauCeti.Sporadic.Thompson.presentation_generatorCount
 
 theorem imgGL_mem_range (k : ℕ) : imgGL k ∈ φ.range := by
   by_cases hk : k < 8

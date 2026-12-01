@@ -214,7 +214,10 @@ theorem rowSKappa_conj_rowSPi (g : GL (Fin 2) (extension (ν : k))) :
 
 theorem conjAut_rowSKappa_mem_centralizer :
     conjAut m k (rowSKappa ν Ψ) ∈ centralizer {conjAut m k (rowSU ν Ψ)} := by
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, rowSKappa_mul_rowSU]
+  rw [mem_centralizer_singleton_iff]
+  change conjAut m k (rowSKappa ν Ψ) * conjAut m k (rowSU ν Ψ) =
+    conjAut m k (rowSU ν Ψ) * conjAut m k (rowSKappa ν Ψ)
+  rw [← map_mul, ← map_mul, rowSKappa_mul_rowSU]
   simp only [map_mul, conjAut_scalar, one_mul]
 
 end Kappa

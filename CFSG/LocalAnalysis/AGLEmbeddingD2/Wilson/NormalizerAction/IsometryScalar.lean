@@ -32,7 +32,7 @@ theorem bilin_aeval_adjoint (b : LinearMap.BilinForm (ZMod 2) W) (x : Module.End
     b (aeval x P v) w = b v (aeval (x ^ 10) P w) := by
   have hxx : x * x ^ 10 = 1 := by rw [← pow_succ', hx11]
   have hxS : ∀ w : W, x ((x ^ 10) w) = w := fun w => by
-    rw [← Module.End.mul_apply, hxx, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hxx, one_apply_eq_self]
   have hadj : ∀ v w : W, b (x v) w = b v ((x ^ 10) w) := fun v w => by
     conv_lhs => rw [← hxS w]
     exact hx _ _
@@ -42,12 +42,12 @@ theorem bilin_aeval_adjoint (b : LinearMap.BilinForm (ZMod 2) W) (x : Module.End
     | zero => intro v w; simp
     | succ n ih =>
       intro v w
-      rw [pow_succ x n, Module.End.mul_apply, ih, hadj, pow_succ' (x ^ 10) n,
-        Module.End.mul_apply]
+      rw [pow_succ x n, mul_apply_eq_comp, ih, hadj, pow_succ' (x ^ 10) n,
+        mul_apply_eq_comp]
   induction P using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, map_add, hp, hq]
   | monomial n a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply, map_smul,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply, map_smul,
       LinearMap.smul_apply, hpow]
 
 theorem pow_thirtythree_of_isometry_of_mem_adjoin (b : LinearMap.BilinForm (ZMod 2) W)
@@ -63,8 +63,8 @@ theorem pow_thirtythree_of_isometry_of_mem_adjoin (b : LinearMap.BilinForm (ZMod
       rw [show 32 = 11 * 2 + 10 by rfl, pow_add, pow_mul, hx11, one_pow, one_mul]]
   have hinv : aeval (x ^ 10) P * aeval x P = 1 := by
     refine LinearMap.ext fun w => sub_eq_zero.1 (hb _ fun v => ?_)
-    rw [map_sub, Module.End.mul_apply, ← bilin_aeval_adjoint b x hx hx11, hcb,
-      Module.End.one_apply]
+    rw [map_sub, mul_apply_eq_comp, ← bilin_aeval_adjoint b x hx hx11, hcb,
+      one_apply_eq_self]
     exact sub_self _
   rw [pow_succ, h32, hinv]
 
@@ -82,13 +82,13 @@ theorem bilin_centralFixed_centralImage (ρ : Representation (ZMod 2) Q V) (z : 
   · rintro u hu' _ ⟨v, rfl⟩
     have h := hzb u v
     rw [hu u hu'] at h
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     rw [map_sub]
     exact sub_eq_zero.2 h
   · rintro u hu' _ ⟨v, rfl⟩
     have h := hzb v u
     rw [hu u hu'] at h
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact (map_sub (b.flip u) (ρ z v) v).trans (sub_eq_zero.2 h)
 
 theorem scalar_pow_thirtythree_of_isometry
@@ -107,7 +107,7 @@ theorem scalar_pow_thirtythree_of_isometry
     intro n
     induction n with
     | zero => intro w; rfl
-    | succ n ih => intro w; rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply,
+    | succ n ih => intro w; rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp,
         ih, coe_centralImageOp_apply]
   refine Subtype.ext ?_
   change (c : Module.End (ZMod 2) (centralImage ρ z)) ^ 33 = 1

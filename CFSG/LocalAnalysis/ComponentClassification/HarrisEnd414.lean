@@ -263,7 +263,8 @@ theorem cases_of_isQuasisimple [IsSimpleGroup X] (hin : Harris36NonsimpleInput)
       (mem_centralizer_iff.mp hc (e : MBar β) e.2).symm
     have hte : hs.setup.tBar i j = c * e := by rw [hcdef]; group
     have hct : c ∈ centralizer ({hs.setup.tBar i j} : Set (MBar β)) := by
-      rw [mem_centralizer_singleton_iff, hte, mul_assoc c (e : MBar β) c, ← hce]
+      rw [mem_centralizer_singleton_iff, hte]
+      exact Commute.mul_right (Commute.refl c) hce
     have hc' : c ∈ centralizer (E : Set (MBar β)) ⊓ centralizer {hs.setup.tBar i j} := ⟨hc, hct⟩
     rw [hs.centralizer_layer_inf_centralizer_tBar h412] at hc'
     obtain ⟨n, hn⟩ := mem_zpowers_iff.mp hc'

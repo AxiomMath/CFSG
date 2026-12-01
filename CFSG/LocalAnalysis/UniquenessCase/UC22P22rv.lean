@@ -295,7 +295,7 @@ theorem uc22p22r_op_scalar {X : Subgroup H} {F : Type} [Field F] [CharP F 2]
       rw [ψ.apply_symm_apply, hψ, ψ.apply_symm_apply]
     have hcx : ρ c (ρ (x : H) (ψ.symm w)) = ρ (x : H) (ρ c (ψ.symm w)) := by
       have h := Subgroup.mem_centralizer_iff.1 hc (x : H) x.2
-      rw [← Module.End.mul_apply, ← map_mul, ← h, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ← h, map_mul, mul_apply_eq_comp]
     rw [hTapp, hTapp, h1, hcx, hψ]
   exact ⟨μ, fun v => by simpa [hTapp] using hμ (ψ v)⟩
 
@@ -313,11 +313,11 @@ theorem uc22p22r_op_pow_eq_one (hfaith : Function.Injective ρ) {X : Subgroup H}
     | zero => intro v; simp
     | succ j ih =>
       intro v
-      rw [pow_succ, map_mul, Module.End.mul_apply, ih, hμ, smul_smul, ← pow_succ]
+      rw [pow_succ, map_mul, mul_apply_eq_comp, ih, hμ, smul_smul, ← pow_succ]
   have hμ0 : μ ≠ 0 := by
     intro h0
     have h := hpow (orderOf c) (ψ.symm (Pi.single (Sum.inl 0) 1))
-    rw [pow_orderOf_eq_one, map_one, Module.End.one_apply, h0, zero_pow (orderOf_pos c).ne',
+    rw [pow_orderOf_eq_one, map_one, one_apply_eq_self, h0, zero_pow (orderOf_pos c).ne',
       zero_smul, ψ.apply_symm_apply] at h
     simpa using congrFun h (Sum.inl 0)
   let : Fintype F := Fintype.ofFinite F
@@ -327,7 +327,7 @@ theorem uc22p22r_op_pow_eq_one (hfaith : Function.Injective ρ) {X : Subgroup H}
   apply hfaith
   rw [map_one]
   refine LinearMap.ext fun v => ψ.injective ?_
-  rw [hpow, hμ1, one_smul, Module.End.one_apply]
+  rw [hpow, hμ1, one_smul, one_apply_eq_self]
 
 omit [Finite H] [Finite Vmod] in
 theorem uc22p22r_op_card_fix {X K S : Subgroup H} {F : Type} [Field F] [Finite F] [CharP F 2]

@@ -129,7 +129,7 @@ theorem L34Conf.fix_eq_zero (c : L34Conf G S) (Q : Subgroup G) [Q.Normal] (hQ : 
   have hU : ∀ g : G, ∀ w ∈ U, glPermHom (c.ρ g) w ∈ U := by
     intro g w hw q hq
     have hq' : g⁻¹ * q * g ∈ Q := by
-      have := Normal.conj_mem ‹Q.Normal› q hq g⁻¹
+      have := Subgroup.Normal.conj_mem (H := Q) q hq g⁻¹
       simpa using this
     have h1 := hw (g⁻¹ * q * g) hq'
     have h2 : glPermHom (c.ρ q) (glPermHom (c.ρ g) w) =

@@ -95,7 +95,7 @@ theorem owR35g_reflP_conj {p : ℕ} (W : Fin 5 → ZMod p) (b x : Fin 5 → ZMod
   rw [Module.reflection_apply (x := owR35g_formP p W b x)
     (f := owR35g_alphaLinP p W (owR35g_formP p W b x))
     (h := owR35g_alpha_self W (owR35g_formP p W b x) (owR35g_formP_norm W b x hb hx)) (y := v)]
-  simp only [LinearEquiv.mul_apply, Module.reflection_inv]
+  simp only [mul_apply_eq_comp, Module.reflection_inv]
   rw [owR35g_alpha_conj W b v x]
   have h1 : Module.reflection (f := owR35g_alphaLinP p W x) (x := x) (owR35g_alpha_self W x hx)
         (Module.reflection (f := owR35g_alphaLinP p W b) (x := b) (owR35g_alpha_self W b hb) v)

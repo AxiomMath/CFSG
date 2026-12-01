@@ -41,7 +41,7 @@ private lemma d7_frame_mem {P : Set (Vn 8)} (hsub : ∀ a ∈ P, ∀ b ∈ P, a 
       · rw [d7_sgnDiff_coord v hne]
         exact hi₀
       · have h := hv (w * sgnDiff i₀ i hne) (Subgroup.mul_mem _ hw (d7f_sgnDiff_mem i₀ i hne))
-        rwa [LinearEquiv.mul_apply] at h
+        rwa [mul_apply_eq_comp] at h
     · exact ⟨v, hi, hv⟩
   have hv'P : v' ∈ P := by
     simpa using hv'W 1 (Subgroup.one_mem _)

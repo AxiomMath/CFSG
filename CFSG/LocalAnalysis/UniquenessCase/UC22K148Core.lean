@@ -22,7 +22,7 @@ theorem commOn_le_fixSub_of_commute {X Y : Subgroup G} (U : Submodule (ZMod 2) V
   rintro _ ⟨y, hy, w, -, rfl⟩
   refine SetLike.mem_coe.2 (mem_fixSub.2 fun x hx => ?_)
   have h1 : ρ x (ρ y w) = ρ y (ρ x w) := by
-    rw [← Module.End.mul_apply, ← map_mul, hc x hx y hy, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hc x hx y hy, map_mul, mul_apply_eq_comp]
   have h2 : ρ y (ρ x w - w) = ρ x w - w := hY y hy _ (sub_mem_commOn hx Submodule.mem_top)
   rw [map_sub, sub_eq_iff_eq_add] at h2
   rw [map_sub, h1, h2]
@@ -57,7 +57,7 @@ theorem mem_iSup_of_forall_apply_eq {m : ℕ} {Hs : Fin m → Subgroup G}
         exact mem_cenOn.2 ⟨Subgroup.mem_top _, hF0 k hk i hik _ (x i).2⟩
     have hxk : ∀ n ∈ N k, ρ (x k : G) n = n := fun n hn => by
       have h := hg k hk n hn
-      rw [hsplit, map_mul, Subgroup.noncommPiCoprod_mulSingle, map_mul, Module.End.mul_apply,
+      rw [hsplit, map_mul, Subgroup.noncommPiCoprod_mulSingle, map_mul, mul_apply_eq_comp,
         (mem_cenOn.1 hy).2 n hn] at h
       exact h
     exact Subtype.ext (hfaith k hk _ (x k).2 hxk)

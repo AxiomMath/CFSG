@@ -198,7 +198,7 @@ theorem case_d (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z A a p X}
       rw [hCXa, Subgroup.mem_bot] at h4
       subst h4
       refine Subgroup.mem_inf.mpr ⟨by simpa using hj, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      simpa using hkC'
+      exact hkC'
     · exact inf_le_inf_right _ le_sup_left
   have hJaX : J ⊓ centralizer ({a} : Set A) = J ⊓ centralizer (X : Set A) := by
     apply le_antisymm

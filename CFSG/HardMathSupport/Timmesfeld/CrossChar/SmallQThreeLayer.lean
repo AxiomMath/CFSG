@@ -81,6 +81,7 @@ theorem le_fixSub_of_noNormalPPrime [Finite K] {p : ℕ} (hp : p.Prime)
 theorem mem_centralizerOf {e : MulAut K} {x : K} :
     x ∈ centralizerOf e ↔ MulAut.conj x * e = e * MulAut.conj x := by
   rw [centralizerOf, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+  exact iff_of_eq rfl
 
 end Criterion
 

@@ -78,8 +78,8 @@ theorem m23_exists_std
     rw [m23K_eq]
     refine indMap_lin ρ m23t ψ (fun k hk => m23pi_lt z hk) (fun k _ => m23Xcol_lt i z k)
       (fun k hk w => ?_) v
-    rw [hψ z k hk w, ← Module.End.mul_apply, ← map_mul, m23_coset_rel, map_mul,
-      Module.End.mul_apply]
+    rw [hψ z k hk w, ← mul_apply_eq_comp, ← map_mul, m23_coset_rel, map_mul,
+      mul_apply_eq_comp]
   have hsurj := indMap_surjective ρ closure_m23g hirr m23t ψ hK hψ0 (by norm_num)
   have hflag : m23FlagOK i = true := by
     obtain ⟨-, h0, h1, h2⟩ := m23_ind_checks

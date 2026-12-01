@@ -284,8 +284,8 @@ theorem exists_inner_fixed_component [Finite X] {t : X} {J : Subgroup X} {n : �
   have hq₀ : ∀ x : ↥G, q₀ x = θ ((inclusion hGJ x : ↥J) : ↥J ⧸ Oj) := fun _ => rfl
   have hq₀H : ∀ x : ↥G, q₀ x ∈ H := by
     intro x
-    rw [mem_centralizer_singleton_iff, hq₀, hτ'def, ← map_mul, ← map_mul, ← QuotientGroup.mk_mul,
-      ← QuotientGroup.mk_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hq₀, hτ'def, ← map_mul, ← map_mul,
+      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     congr 2
     apply Subtype.ext
     exact mem_centralizer_singleton_iff.mp (mem_inf.mp x.2).2

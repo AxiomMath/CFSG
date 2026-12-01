@@ -14,11 +14,11 @@ variable {G : Type} [Group G] [Finite G]
 
 private lemma s1611e3_c9k1_fac_168 : Nat.factorization (168 * 168) 2 = 6 := by
   rw [Nat.factorization_def (168 * 168) (by norm_num : Nat.Prime 2)]
-  rw [padicValNat.mul (by norm_num) (by norm_num)]
-  have h : padicValNat 2 168 = 3 := by
-    have h := padicValNat_base_pow_mul (p := 2) (n := 21) (by norm_num) (by norm_num) 3
+  rw [Nat.multiplicity_mul (by norm_num) (by norm_num)]
+  have h : multiplicity 2 168 = 3 := by
+    have h := multiplicity_base_pow_mul (p := 2) (n := 21) (by norm_num) (by norm_num) 3
     norm_num at h
-    rw [h, show padicValNat 2 21 = 0 from by rw [padicValNat.eq_zero_iff]; omega]
+    rw [h, show multiplicity 2 21 = 0 from by rw [Nat.multiplicity_eq_zero_iff]; omega]
   rw [h]
 
 private theorem s1611e3_c9k1_mem_centSub_zpowers_iff' {W : Type} [CommGroup W] (l : MulAut W)

@@ -60,7 +60,7 @@ private theorem quad_eq_one_of_normalizes {K V : Type} [Field K] [Finite K] [Cha
     have h1 := hA _ (hn g hg) (symTransvection halt x 1 v)
     have h2 : (symTransvection halt x 1 * g * (symTransvection halt x 1)⁻¹)
         (symTransvection halt x 1 v) = symTransvection halt x 1 (g v) := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [h2] at h1
     rw [hQ'app, hQ'app]
     exact h1

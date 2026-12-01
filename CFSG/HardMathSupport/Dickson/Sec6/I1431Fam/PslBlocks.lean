@@ -79,15 +79,16 @@ theorem centralizer_proj_eq_map :
       _ = a * y := by rw [h2]
   · rintro ⟨y, hy, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hy.map (proj n K))
 
 omit hZ hap in
 omit [Finite K] in
 theorem pslBlock_le_centralizer (h : K[X]) :
     pslBlock a h ≤ Subgroup.centralizer ({proj n K a} : Set (projectiveSL n K)) := by
   rintro _ ⟨g, hg, rfl⟩
-  have hga := Subgroup.mem_centralizer_singleton_iff.mp (comap_linearSpecialBlock_le_centralizer h hg)
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hga]
+  have hga : Commute g a :=
+    Subgroup.mem_centralizer_singleton_iff.mp (comap_linearSpecialBlock_le_centralizer h hg)
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (hga.map (proj n K))
 
 omit [Finite K] in
 theorem pslBlock_normal (h : K[X]) :
@@ -135,23 +136,24 @@ omit hZ hap in
 theorem t6psl_isSolvable_pi {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
     [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
   cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => derivedSeries (G i) m) := by
+  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
+      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
     intro m
     induction m with
     | zero =>
-      simp only [derivedSeries_zero]
+      simp only [Subgroup.derivedSeries_zero]
       rw [Subgroup.pi_top]
     | succ m ih =>
-      rw [derivedSeries_succ]
-      calc ⁅derivedSeries (∀ i, G i) m, derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => derivedSeries (G i) m)⁆ :=
+      rw [Subgroup.derivedSeries_succ]
+      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
+          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
+              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
             Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅derivedSeries (G i) m, derivedSeries (G i) m⁆) :=
+        _ ≤ Subgroup.pi Set.univ
+              (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
             Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => derivedSeries (G i) (m + 1)) := by
-            simp_rw [derivedSeries_succ]
+        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
+            simp_rw [Subgroup.derivedSeries_succ]
   choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
   refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
   rw [eq_bot_iff]
@@ -159,21 +161,21 @@ theorem t6psl_isSolvable_pi {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, 
   rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
   intro i
   rw [eq_bot_iff, ← hd i]
-  exact derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
+  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 omit hZ hap in
 theorem t6psl_derived_le_ker {G Q : Type*} [Group G] [Group Q] [Group.IsSolvable Q]
-    (f : G →* Q) : ∃ k : ℕ, derivedSeries G k ≤ f.ker := by
+    (f : G →* Q) : ∃ k : ℕ, Subgroup.derivedSeries G k ≤ f.ker := by
   obtain ⟨k, hk⟩ := (inferInstance : Group.IsSolvable Q).solvable
   refine ⟨k, fun g hg => ?_⟩
   rw [MonoidHom.mem_ker]
-  have h1 : f g ∈ (derivedSeries G k).map f := ⟨g, hg, rfl⟩
-  have h2 := map_derivedSeries_le_derivedSeries f k h1
+  have h1 : f g ∈ (Subgroup.derivedSeries G k).map f := ⟨g, hg, rfl⟩
+  have h2 := Subgroup.map_derivedSeries_le_derivedSeries f k h1
   rw [hk] at h2
   exact h2
 
 theorem pslBlocks_derived (hpk : (3 : K) ≠ 0) :
-    ∃ k : ℕ, ∀ x ∈ derivedSeries
+    ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries
         ↥(Subgroup.centralizer ({proj n K a} : Set (projectiveSL n K))) k,
       (x : projectiveSL n K) ∈ ⨆ h : PslIdx a, pslBlock a h.1.1 := by
   classical
@@ -209,7 +211,7 @@ theorem pslBlocks_derived (hpk : (3 : K) ≠ 0) :
     obtain ⟨y, hy, hyz⟩ := hz
     exact ⟨⟨y, mem_fixSubgroup_slConjugation_toGL_iff.2 hy⟩, Subtype.ext hyz⟩
   refine ⟨k, fun x hx => ?_⟩
-  rw [← map_derivedSeries_eq hπ's k] at hx
+  rw [← Subgroup.map_derivedSeries_eq hπ's k] at hx
   obtain ⟨g, hg, rfl⟩ := hx
   have hg1 : f g = 1 := MonoidHom.mem_ker.1 (hk hg)
   have hmem := mem_iSup_specialFactor_of_blockDetHom_eq_one hsq g hg1

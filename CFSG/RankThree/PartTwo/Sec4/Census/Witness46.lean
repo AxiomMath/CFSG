@@ -42,7 +42,13 @@ theorem three_le_localRank_projSU_four_odd (p : ℕ) [Fact p.Prime] (hp : 3 < p)
   exact le_localRank_statedSU_torus_odd hu (by omega) (m := 3) Nat.prime_three
     (by rw [pow_one]; omega) (by norm_num) (by norm_num) (Or.inr (by norm_num))
 
-theorem three_le_localRank_projSL_four_four [Finite (projSL 4 (GaloisField 2 2))] :
+instance Witness46_finite_projSL_four_two : Finite ↥(projSL 4 (GaloisField 2 2)) := by
+  have : Finite (ProjGenLinGroup (Fin 4) (GaloisField 2 2)) := by
+    unfold ProjGenLinGroup
+    infer_instance
+  infer_instance
+
+theorem three_le_localRank_projSL_four_four :
     3 ≤ localRank 3 (projSL 4 (GaloisField 2 2)) := by
   have hK : Nat.card (GaloisField 2 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]

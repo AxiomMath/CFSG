@@ -92,10 +92,10 @@ theorem fixed_closure_reflections_iff {V : Type} [AddCommGroup V] [Module (ZMod 
       obtain ⟨i, hi, rfl⟩ := hg
       rw [hr, hv i hi, zero_smul, sub_zero]
     | one => rfl
-    | mul g g' _ _ hg hg' => rw [LinearEquiv.mul_apply, hg', hg]
+    | mul g g' _ _ hg hg' => rw [mul_apply_eq_comp, hg', hg]
     | inv g _ hg =>
       calc g⁻¹ v = g⁻¹ (g v) := by rw [hg]
-        _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+        _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 theorem ggQ2_fixed_excRaw_four {G : Type} [Group G] [Finite G] {H Bs K : Subgroup G}
     (real : Realization H Bs (excRaw 4)) {k : Finset (ExcRaw.Root 4)}

@@ -106,7 +106,7 @@ theorem tauV_conj (a b x : Nat) : tauV a (tauV b (tauV a x)) = tauV (tauV a b) x
     intro j
     simp only [Bool.xor_false, Bool.xor_true, Bool.not_true,
       Bool.not_false, Bool.and_true, Bool.and_false, Bool.false_eq_true, ite_true, ite_false, Nat.testBit_xor, Nat.zero_testBit]
-    all_goals cases x.testBit j <;> cases a.testBit j <;> cases b.testBit j <;> rfl
+  all_goals cases x.testBit j <;> cases a.testBit j <;> cases b.testBit j <;> rfl
 
 end CFSG.KC.Fi23P
 

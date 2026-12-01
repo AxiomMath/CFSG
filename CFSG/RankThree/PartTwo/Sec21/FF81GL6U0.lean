@@ -21,7 +21,8 @@ def pg : G6 := ⟨permM, permMᵀ, by decide, by decide⟩
 theorem permM_conj_apply' (M : Matrix (Fin 6) (Fin 6) (ZMod 2)) (a b : Fin 6) :
     (permM * M * permMᵀ) a b = M (pinv6 a) (pinv6 b) := by
   fin_cases a <;> fin_cases b <;>
-    simp (config := {decide := true}) [Matrix.mul_apply, Fin.sum_univ_six, permM, pi6, pinv6]
+    simp (config := {decide := true}) [Matrix.mul_apply, Function.swap_def,
+      Fin.sum_univ_six, permM, pi6, pinv6]
 
 theorem pg_conj_u0R : pg * Sp4Cen.u0 * pg⁻¹ = u0 := by
   apply Units.ext

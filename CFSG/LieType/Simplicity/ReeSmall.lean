@@ -207,7 +207,7 @@ theorem reeUnipPart_le_derivedSeries_two
       t.prime * ((t.prime ^ a : ℕ) : ℤ) ^ 2 - 1)
     {w₀ : WeylGroup t.tag} (hw₀ : ∀ β : Root t.tag, w₀ • β = -β)
     (hw₀F : nrep t.tag K w₀ ∈ reeFixed t K a) :
-    reeUnipPart t K a ≤ derivedSeries (reeFixed t K a) 2 := by
+    reeUnipPart t K a ≤ Subgroup.derivedSeries (reeFixed t K a) 2 := by
   let _ := reeConjAction t K a
   set A₂ : Subgroup (reeTorusPart t K a) :=
     (commutator (reeFixed t K a)).comap (reeTorusPart t K a).subtype with hA₂
@@ -260,10 +260,10 @@ theorem reeUnipPart_le_derivedSeries_two
   rw [hfix, bot_sup_eq] at htop
   intro x hx
   have hle : CFSG.commutatorAction (A := A₂) (G := reeUnipPart t K a) ≤
-      (derivedSeries (reeFixed t K a) 2).comap (reeUnipPart t K a).subtype := by
+      (Subgroup.derivedSeries (reeFixed t K a) 2).comap (reeUnipPart t K a).subtype := by
     rw [CFSG.commutatorAction_eq_closure, Subgroup.closure_le]
     rintro _ ⟨c, g, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, derivedSeries_succ, derivedSeries_one]
+    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
     have hg : (g : reeFixed t K a) ∈ commutator (reeFixed t K a) :=
       reeUnipPart_le_commutator a ha hK g.2
     have hc : ((c : reeTorusPart t K a) : reeFixed t K a) ∈ commutator (reeFixed t K a) := c.2

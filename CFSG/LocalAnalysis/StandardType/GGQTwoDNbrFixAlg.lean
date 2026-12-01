@@ -87,7 +87,7 @@ theorem dTau_mul_self (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) (v : D
 theorem dTau_inv (m : ℕ) (ε : Bool) {a b : Fin m} (hab : a ≠ b) :
     (dTau m ε a b)⁻¹ = dTau m ε a b := by
   refine inv_eq_of_mul_eq_one_right (LinearEquiv.ext fun v => ?_)
-  rw [LinearEquiv.mul_apply, dTau_mul_self m ε hab]
+  rw [mul_apply_eq_comp, dTau_mul_self m ε hab]
   rfl
 
 theorem dTau_comm_of_disjoint (m : ℕ) (ε ε' : Bool) {c d c' d' : Fin m} (hcd : c ≠ d)

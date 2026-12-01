@@ -46,6 +46,10 @@ namespace CFSG.KD.LQT.C4125
 
 open CFSG.KC.LQT.L CFSG.KC.LQT.S CFSG.QuasithinUnique.Bridge.Over.CertU33
 
+-- `code` is ambiguous with Lean's `_root_.code` (a Verso doc role), so pin it to the
+-- permutation code here.
+local notation "code" => CFSG.KC.LQT.S.code
+
 abbrev WFK (S : SetK) : Prop := CFSG.KC.LQT.L.OrdN S.t ∧ ∀ x, memN S.t x ↔ x ∈ S.elems
 
 abbrev GrowK (st st' : SetK × List ℕ) : Prop :=

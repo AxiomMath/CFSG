@@ -139,8 +139,8 @@ theorem isComponent_map_mk {w t : H} (hwZ : w ∈ center H) (hw : w ^ 2 = 1) [(z
     exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
   have hle : D.map π ≤ centralizer ({π t} : Set (H ⧸ zpowers w)) := by
     rintro _ ⟨d, hd, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hDt hd)]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp (hDt hd)).map π
   have hn : ∀ c ∈ centralizer ({π t} : Set (H ⧸ zpowers w)), ∀ d ∈ D.map π,
       c * d * c⁻¹ ∈ D.map π := by
     intro c hc d hd

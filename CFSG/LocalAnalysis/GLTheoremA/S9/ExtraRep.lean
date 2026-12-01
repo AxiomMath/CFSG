@@ -187,7 +187,7 @@ theorem finrank_eq_pow_of_irreducible (q : ℕ) [Fact q.Prime] (hq2 : q ≠ 2) {
     intro h
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
     have h1 : (2 : Module.End R V) v = v + v := by
-      rw [← one_add_one_eq_two, LinearMap.add_apply, Module.End.one_apply]
+      rw [← one_add_one_eq_two, LinearMap.add_apply, one_apply_eq_self]
     have h2 : (2 : ZMod q) • v = 0 := by
       rw [two_smul, ← h1, h, LinearMap.zero_apply]
     exact hv ((smul_eq_zero.mp h2).resolve_left h2K)
@@ -270,9 +270,9 @@ theorem conjQ_mul (Q : Subgroup G) {s t : G} (hs : s ∈ Subgroup.normalizer (Q 
   ext x
   simp [conjQ_coe, mul_assoc, mul_inv_rev]
 
-abbrev QA (Q : Subgroup G) : Type := Additive (Abelianization ↥Q)
+abbrev QA (Q : Subgroup G) : Type := Additive (Group.Abelianization ↥Q)
 
-@[expose] def piQ (Q : Subgroup G) (x : ↥Q) : QA Q := Additive.ofMul (Abelianization.of x)
+@[expose] def piQ (Q : Subgroup G) (x : ↥Q) : QA Q := Additive.ofMul (Group.Abelianization.of x)
 
 theorem piQ_surjective (Q : Subgroup G) : Function.Surjective (piQ Q) := by
   intro v
@@ -295,7 +295,7 @@ theorem mem_commutator_iff (Q : Subgroup G) (x : ↥Q) :
 
 theorem piQ_eq_zero_iff (Q : Subgroup G) (x : ↥Q) : piQ Q x = 0 ↔ (x : G) ∈ ⁅Q, Q⁆ := by
   rw [← mem_commutator_iff, piQ]
-  exact (ofMul_eq_zero : Additive.ofMul (Abelianization.of x) = 0 ↔ _).trans (QuotientGroup.eq_one_iff x)
+  exact (ofMul_eq_zero : Additive.ofMul (Group.Abelianization.of x) = 0 ↔ _).trans (QuotientGroup.eq_one_iff x)
 
 end Basic
 
@@ -304,7 +304,7 @@ section Module
 variable {G : Type} [Group G] (Q : Subgroup G) (q : ℕ) [Module (ZMod q) (QA Q)]
 
 @[expose] def linQ (f : ↥Q →* ↥Q) : QA Q →ₗ[ZMod q] QA Q :=
-  AddMonoidHom.toZModLinearMap q (MonoidHom.toAdditive (Abelianization.map f))
+  AddMonoidHom.toZModLinearMap q (MonoidHom.toAdditive (Group.Abelianization.map f))
 
 theorem linQ_piQ (f : ↥Q →* ↥Q) (x : ↥Q) : linQ Q q f (piQ Q x) = piQ Q (f x) := by
   simp [linQ, piQ]
@@ -313,7 +313,7 @@ theorem linQ_comp (f g : ↥Q →* ↥Q) : linQ Q q (f.comp g) = linQ Q q f * li
   apply LinearMap.ext
   intro v
   obtain ⟨x, rfl⟩ := piQ_surjective Q v
-  rw [Module.End.mul_apply, linQ_piQ, linQ_piQ, linQ_piQ]
+  rw [mul_apply_eq_comp, linQ_piQ, linQ_piQ, linQ_piQ]
   rfl
 
 theorem linQ_id : linQ Q q (MonoidHom.id ↥Q) = 1 := by
@@ -350,7 +350,7 @@ theorem key_lemma {Q : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer (Q :
   classical
   have hzz : z * z = 1 := by rw [← sq]; exact hz2
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
-  set τ : Abelianization ↥Q →* Abelianization ↥Q := Abelianization.map (conjQ Q hzN) with hτdef
+  set τ : Group.Abelianization ↥Q →* Group.Abelianization ↥Q := Group.Abelianization.map (conjQ Q hzN) with hτdef
   have hc : (conjQ Q hzN).comp (conjQ Q hzN) = MonoidHom.id ↥Q := by
     ext x
     simp only [MonoidHom.comp_apply, MonoidHom.id_apply, conjQ_coe]
@@ -360,15 +360,15 @@ theorem key_lemma {Q : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer (Q :
   have hτ2 : ∀ v, τ (τ v) = v := by
     intro v
     have h : τ.comp τ = MonoidHom.id _ := by
-      rw [hτdef, Abelianization.map_comp, hc, Abelianization.map_id]
+      rw [hτdef, Group.Abelianization.map_comp, hc, Group.Abelianization.map_id]
     exact DFunLike.congr_fun h v
-  let ψ : Abelianization ↥Q →* Abelianization ↥Q :=
+  let ψ : Group.Abelianization ↥Q →* Group.Abelianization ↥Q :=
     MonoidHom.mk' (fun v => τ v * v⁻¹) (fun a b => by
       simp only [map_mul, mul_inv]
       exact mul_mul_mul_comm _ _ _ _)
   set S := ψ.range with hS
   let Lz : Subgroup G :=
-    { carrier := {g | ∃ h : g ∈ Q, Abelianization.of (⟨g, h⟩ : ↥Q) ∈ S}
+    { carrier := {g | ∃ h : g ∈ Q, Group.Abelianization.of (⟨g, h⟩ : ↥Q) ∈ S}
       mul_mem' := by
         rintro a b ⟨ha, hA⟩ ⟨hb, hB⟩
         refine ⟨Q.mul_mem ha hb, ?_⟩
@@ -403,36 +403,36 @@ theorem key_lemma {Q : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer (Q :
       refine ⟨hmem, ?_⟩
       have e1 : (⟨⁅a, z⁆, hmem⟩ : ↥Q) = ⟨a, ha⟩ * ⟨z * a⁻¹ * z⁻¹, hc'⟩ :=
         Subtype.ext (by simp only [Subgroup.coe_mul, e])
-      have e2 : Abelianization.of (⟨z * a⁻¹ * z⁻¹, hc'⟩ : ↥Q) =
-          τ (Abelianization.of (⟨a⁻¹, Q.inv_mem ha⟩ : ↥Q)) := rfl
-      have e3 : Abelianization.of (⟨a⁻¹, Q.inv_mem ha⟩ : ↥Q) =
-          (Abelianization.of (⟨a, ha⟩ : ↥Q))⁻¹ := by
+      have e2 : Group.Abelianization.of (⟨z * a⁻¹ * z⁻¹, hc'⟩ : ↥Q) =
+          τ (Group.Abelianization.of (⟨a⁻¹, Q.inv_mem ha⟩ : ↥Q)) := rfl
+      have e3 : Group.Abelianization.of (⟨a⁻¹, Q.inv_mem ha⟩ : ↥Q) =
+          (Group.Abelianization.of (⟨a, ha⟩ : ↥Q))⁻¹ := by
         rw [← map_inv]
         rfl
       rw [e1, map_mul, e2, e3, map_inv]
-      have hw : (Abelianization.of (⟨a, ha⟩ : ↥Q)) * (τ (Abelianization.of (⟨a, ha⟩ : ↥Q)))⁻¹ =
-          ((ψ (Abelianization.of (⟨a, ha⟩ : ↥Q)))⁻¹) := by
+      have hw : (Group.Abelianization.of (⟨a, ha⟩ : ↥Q)) * (τ (Group.Abelianization.of (⟨a, ha⟩ : ↥Q)))⁻¹ =
+          ((ψ (Group.Abelianization.of (⟨a, ha⟩ : ↥Q)))⁻¹) := by
         simp only [ψ, MonoidHom.mk'_apply, mul_inv, inv_inv]
         rw [mul_comm]
       rw [hw]
       exact S.inv_mem (MonoidHom.mem_range.2 ⟨_, rfl⟩)
   have hQLz : Q ≤ Lz := hQz ▸ hle
-  have hall : ∀ v : Abelianization ↥Q, v ∈ S := by
+  have hall : ∀ v : Group.Abelianization ↥Q, v ∈ S := by
     intro v
     obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective v
     obtain ⟨h, hA⟩ := hQLz u.2
     have e : (⟨(u : G), h⟩ : ↥Q) = u := rfl
     rw [e] at hA
     exact hA
-  have hτv : ∀ v : Abelianization ↥Q, τ v = v⁻¹ := by
+  have hτv : ∀ v : Group.Abelianization ↥Q, τ v = v⁻¹ := by
     intro v
     obtain ⟨w, hw⟩ := MonoidHom.mem_range.1 (hall v)
     have hv : v = τ w * w⁻¹ := hw.symm
     rw [hv, map_mul, map_inv, hτ2, mul_inv, inv_inv, mul_comm]
-  have h1 : τ (Abelianization.of u) = (Abelianization.of u)⁻¹ := hτv _
-  have h2 : Abelianization.of (conjQ Q hzN u * u) = 1 := by
+  have h1 : τ (Group.Abelianization.of u) = (Group.Abelianization.of u)⁻¹ := hτv _
+  have h2 : Group.Abelianization.of (conjQ Q hzN u * u) = 1 := by
     rw [map_mul]
-    have e : Abelianization.of (conjQ Q hzN u) = τ (Abelianization.of u) := rfl
+    have e : Group.Abelianization.of (conjQ Q hzN u) = τ (Group.Abelianization.of u) := rfl
     rw [e, h1, inv_mul_cancel]
   have h3 : conjQ Q hzN u * u ∈ _root_.commutator ↥Q := (QuotientGroup.eq_one_iff _).1 h2
   have h4 := (mem_commutator_iff Q _).1 h3
@@ -725,7 +725,7 @@ theorem repQ_neg_one {q : ℕ} {Q T : Subgroup G} {z : G} (hzT : z ∈ T) (hz2 :
   apply LinearMap.ext
   intro v
   obtain ⟨x, rfl⟩ := piQ_surjective Q v
-  rw [repQ_piQ, LinearMap.neg_apply, Module.End.one_apply]
+  rw [repQ_piQ, LinearMap.neg_apply, one_apply_eq_self]
   apply eq_neg_of_add_eq_zero_left
   rw [← piQ_mul, piQ_eq_zero_iff, Subgroup.coe_mul]
   show z * (x : G) * z⁻¹ * x ∈ _
@@ -798,8 +798,8 @@ theorem card_centralizer_eq {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subg
   have : Fact q.Prime := ⟨hq⟩
   set C : Subgroup G := Q ⊓ Subgroup.centralizer ({t} : Set G) with hC
   set E := Module.End.eigenspace (repQ Q q T hTN ⟨t, htT⟩) (1 : ZMod q) with hE
-  let ψ : ↥C →* Abelianization ↥Q := (Abelianization.of).comp (Subgroup.inclusion inf_le_left)
-  have hψ : ∀ x : ↥C, ψ x = Abelianization.of (⟨(x : G), x.2.1⟩ : ↥Q) := fun x => rfl
+  let ψ : ↥C →* Group.Abelianization ↥Q := (Group.Abelianization.of).comp (Subgroup.inclusion inf_le_left)
+  have hψ : ∀ x : ↥C, ψ x = Group.Abelianization.of (⟨(x : G), x.2.1⟩ : ↥Q) := fun x => rfl
   have hcard := Subgroup.card_ker_mul_card_range ψ
   have hmapk : ψ.ker.map C.subtype = C ⊓ ⁅Q, Q⁆ := by
     ext g
@@ -878,7 +878,7 @@ theorem card_Q_eq (Q : Subgroup G) :
     Subgroup.card_map_of_injective Q.subtype_injective
   rw [map_commutator_subtype_eq] at h2
   have h3 : Nat.card (QA Q) = Nat.card (↥Q ⧸ _root_.commutator ↥Q) :=
-    Nat.card_congr (Additive.toMul : QA Q ≃ Abelianization ↥Q)
+    Nat.card_congr (Additive.toMul : QA Q ≃ Group.Abelianization ↥Q)
   rw [h1, h2, h3]
 
 omit [Finite G] in
@@ -1059,7 +1059,7 @@ theorem exists_scalar_invariant {K : Type*} [Field K] {V : Type*} [AddCommGroup 
   obtain ⟨hWU, hW0, hWinv⟩ := hW𝒮
   have hfsq : ∀ i w, f i (f i w) = w := fun i w => by
     have := DFunLike.congr_fun (hsq i) w
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hA : ∀ i, ∀ w ∈ W, (2 : K)⁻¹ • (w + f i w) ∈ W ⊓ Module.End.eigenspace (f i) 1 := by
     intro i w hw
     refine Submodule.mem_inf.2 ⟨W.smul_mem _ (W.add_mem hw (hWinv i w hw)), ?_⟩
@@ -1089,7 +1089,7 @@ theorem exists_scalar_invariant {K : Type*} [Field K] {V : Type*} [AddCommGroup 
       refine Submodule.mem_inf.2 ⟨hWinv j w hwW, ?_⟩
       rw [Module.End.mem_eigenspace_iff] at hwe ⊢
       have hc : f i (f j w) = f j (f i w) := by
-        rw [← Module.End.mul_apply, (hcomm i j).eq, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, (hcomm i j).eq, mul_apply_eq_comp]
       rw [hc, hwe, map_smul, one_smul]
     have hWm𝒮 : 𝒮 Wm := by
       refine ⟨inf_le_of_left_le hWU, hm, fun j w hw => ?_⟩
@@ -1097,7 +1097,7 @@ theorem exists_scalar_invariant {K : Type*} [Field K] {V : Type*} [AddCommGroup 
       refine Submodule.mem_inf.2 ⟨hWinv j w hwW, ?_⟩
       rw [Module.End.mem_eigenspace_iff] at hwe ⊢
       have hc : f i (f j w) = f j (f i w) := by
-        rw [← Module.End.mul_apply, (hcomm i j).eq, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, (hcomm i j).eq, mul_apply_eq_comp]
       rw [hc, hwe, map_smul]
     have hsum : Wp ⊔ Wm = W := by
       refine le_antisymm (sup_le inf_le_left inf_le_left) (fun w hw => ?_)
@@ -1154,11 +1154,11 @@ variable {G : Type} [Group G] [Finite G]
     rintro a b ⟨ha, hA⟩ ⟨hb, hB⟩
     refine ⟨Subgroup.mul_mem _ ha hb, fun w hw => ?_⟩
     have e : (⟨a * b, (Subgroup.mul_mem _ ha hb).1⟩ : ↥T) = ⟨a, ha.1⟩ * ⟨b, hb.1⟩ := rfl
-    rw [e, map_mul, Module.End.mul_apply, hB w hw, hA w hw]
+    rw [e, map_mul, mul_apply_eq_comp, hB w hw, hA w hw]
   one_mem' := ⟨Subgroup.one_mem _, fun w _ => by
     have e : (⟨1, (Subgroup.one_mem _ : (1 : G) ∈ T ⊓ Subgroup.centralizer (T : Set G)).1⟩ : ↥T) = 1 :=
       rfl
-    rw [e, map_one, Module.End.one_apply]⟩
+    rw [e, map_one, one_apply_eq_self]⟩
   inv_mem' := by
     rintro a ⟨ha, hA⟩
     refine ⟨Subgroup.inv_mem _ ha, fun w hw => ?_⟩
@@ -1168,11 +1168,11 @@ variable {G : Type} [Group G] [Finite G]
         = repQ Q q T hTN ⟨a⁻¹, (Subgroup.inv_mem _ ha).1⟩
             (repQ Q q T hTN ⟨a, ha.1⟩ w) := by rw [hwa]
       _ = w := by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
         have e2 : (⟨a⁻¹, (Subgroup.inv_mem _ ha).1⟩ : ↥T) * ⟨a, ha.1⟩ = 1 := by
           apply Subtype.ext
           simp
-        rw [e2, map_one, Module.End.one_apply]
+        rw [e2, map_one, one_apply_eq_self]
 
 end Kernel
 
@@ -1205,13 +1205,13 @@ theorem cenV0_card {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup G}
   have hV0Z : V₀ ≤ Z := fun g hg => (cenV0_mem_iff hTN W g).1 hg |>.elim fun hg' _ => hg'
   have hsq : ∀ v, repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ (repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ v) = v := by
     intro v
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     have e : (⟨e₀, he₀.1⟩ * ⟨e₀, he₀.1⟩ : ↥T) = 1 := Subtype.ext (by simp [sq] at he₀2 ⊢; exact he₀2)
-    rw [e, map_one, Module.End.one_apply]
+    rw [e, map_one, one_apply_eq_self]
   have hneg : ∀ w ∈ W, repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ w = -w := by
     intro w hw
     obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 (hWU hw)
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hsq]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hsq]
     abel
   have hcover : ∀ g ∈ Z, g ∈ V₀ ∨ e₀ * g ∈ V₀ := by
     intro g hg
@@ -1219,7 +1219,7 @@ theorem cenV0_card {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup G}
     · exact Or.inl ((cenV0_mem_iff hTN W g).2 ⟨hg, hA⟩)
     · refine Or.inr ((cenV0_mem_iff hTN W (e₀ * g)).2 ⟨Subgroup.mul_mem _ he₀ hg, fun w hw => ?_⟩)
       have e : (⟨e₀ * g, (Subgroup.mul_mem _ he₀ hg).1⟩ : ↥T) = ⟨e₀, he₀.1⟩ * ⟨g, hg.1⟩ := rfl
-      rw [e, map_mul, Module.End.mul_apply, hB w hw, map_neg, hneg w hw, neg_neg]
+      rw [e, map_mul, mul_apply_eq_comp, hB w hw, map_neg, hneg w hw, neg_neg]
   have hZ8 : Nat.card ↥Z = 8 := by
     rw [hZcard]
     norm_num
@@ -1324,7 +1324,7 @@ theorem cenE_invariant (q : ℕ) {Q T : Subgroup G} [Module (ZMod q) (QA Q)]
     intro x hx
     have hm : (t : ↥T) * ⟨x, mem_T_of_inf hx⟩ = ⟨x, mem_T_of_inf hx⟩ * t :=
       Subtype.ext (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).2 (t : G) t.2)
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hm]
   constructor
   · intro g
     rw [← key (g : G) (hV g.2), h1 g]
@@ -1357,7 +1357,7 @@ theorem cen_lower_bound {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup
   let ρE : ↥T →* (E →ₗ[ZMod q] E) :=
     { toFun := fun t => (repQ Q q T hTN t).restrict (fun v hv => cenE_invariant q hTN V₀ hV0 he₀ t v hv)
       map_one' := LinearMap.ext fun v => Subtype.ext (by simp)
-      map_mul' := fun s t => LinearMap.ext fun v => Subtype.ext (by simp [Module.End.mul_apply]) }
+      map_mul' := fun s t => LinearMap.ext fun v => Subtype.ext (by simp [mul_apply_eq_comp]) }
   have hker : π.ker ≤ ρE.ker := by
     intro t ht
     rw [hπk, Subgroup.mem_subgroupOf] at ht
@@ -1442,10 +1442,10 @@ theorem repQ_sq_apply {q : ℕ} {Q T : Subgroup G} [Module (ZMod q) (QA Q)]
     (hTN : T ≤ Subgroup.normalizer (Q : Set G)) {e₀ : G} (he₀ : e₀ ∈ T ⊓ Subgroup.centralizer (T : Set G))
     (he₀2 : e₀ ^ 2 = 1) (v : QA Q) :
     repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ (repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
   have e : (⟨e₀, mem_T_of_inf he₀⟩ * ⟨e₀, mem_T_of_inf he₀⟩ : ↥T) = 1 :=
     Subtype.ext (by simpa [sq] using he₀2)
-  rw [e, map_one, Module.End.one_apply]
+  rw [e, map_one, one_apply_eq_self]
 
 omit [Finite G] in
 theorem neg_on_range {q : ℕ} {Q T : Subgroup G} [Module (ZMod q) (QA Q)]
@@ -1454,7 +1454,7 @@ theorem neg_on_range {q : ℕ} {Q T : Subgroup G} [Module (ZMod q) (QA Q)]
     (hu : u ∈ LinearMap.range (repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ - 1)) :
     repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀⟩ u = -u := by
   obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hu
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, repQ_sq_apply hTN he₀ he₀2]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, repQ_sq_apply hTN he₀ he₀2]
   abel
 
 omit [Finite G] in
@@ -1486,7 +1486,7 @@ theorem extraspecialRepCenterAt_holds : CFSG.LocalAnalysis.GLTheoremA.Extraspeci
     intro v
     have hmem : (repQ Q q T hTN ⟨e₀, mem_T_of_inf he₀Z⟩ - 1) v ∈ U := LinearMap.mem_range_self _ v
     rw [hbot, Submodule.mem_bot] at hmem
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
     exact hmem
   have hUinv : ∀ i : ↥(T ⊓ Subgroup.centralizer (T : Set G)), ∀ u ∈ U,
       repQ Q q T hTN ⟨(i : G), mem_T_of_inf i.2⟩ u ∈ U := by
@@ -1494,9 +1494,9 @@ theorem extraspecialRepCenterAt_holds : CFSG.LocalAnalysis.GLTheoremA.Extraspeci
     obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hu
     refine LinearMap.mem_range.2 ⟨repQ Q q T hTN ⟨(i : G), mem_T_of_inf i.2⟩ v, ?_⟩
     have hc := comm_repQ (q := q) hTN he₀Z i.2
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     have hc' := congrArg (fun F : QA Q →ₗ[ZMod q] QA Q => F v) hc
-    simp only [Module.End.mul_apply] at hc'
+    simp only [mul_apply_eq_comp] at hc'
     rw [hc']
   have h2 : (2 : ZMod q) ≠ 0 := two_ne_zero_zmod hq hq2
   obtain ⟨W, hWU, hW0, hWinv, hWscal⟩ := exists_scalar_invariant (K := ZMod q) (V := QA Q)

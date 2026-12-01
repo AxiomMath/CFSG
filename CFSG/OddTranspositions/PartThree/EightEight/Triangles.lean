@@ -102,7 +102,7 @@ theorem eq_of_forall_commute_iff (hC : HypothesisC D) {β β' : Set G}
   exact hβ'eq.symm
 
 theorem not_odd_orderOf_of_derivedSeries_ne (hC : HypothesisC D)
-    (hne : derivedSeries (Halpha D hC.alpha) 1 ≠ derivedSeries (Halpha D hC.alpha) 2)
+    (hne : Subgroup.derivedSeries (Halpha D hC.alpha) 1 ≠ Subgroup.derivedSeries (Halpha D hC.alpha) 2)
     {x w y : G} (hx : x ∈ DalphaStar D hC.alpha) (hy : y ∈ DalphaStar D hC.alpha)
     (ht : IsTriangle D x w y) :
     ¬ Odd (orderOf (x * y * w)) := by
@@ -122,13 +122,13 @@ theorem not_odd_orderOf_of_derivedSeries_ne (hC : HypothesisC D)
   have hcommH : Commute xH yH := Subtype.ext ht.2.2.2.2.1.eq
   have hxH : xH ∈ DstarH hC := (mem_DstarH_iff hC).mpr hxStar
   have hyH : yH ∈ DstarH hC := (mem_DstarH_iff hC).mpr hy
-  have hmul : xH * yH ∈ derivedSeries H 2 :=
+  have hmul : xH * yH ∈ Subgroup.derivedSeries H 2 :=
     mul_mem_derivedSeries_two_of_commute (setup_DstarH hC) hxH hyH hcommH
-  have hzH : zH ∈ derivedSeries H 2 := by
+  have hzH : zH ∈ Subgroup.derivedSeries H 2 := by
     have hz_eq : zH = xH * yH := Subtype.ext rfl
     rwa [hz_eq]
   have hzDstar : zH ∈ DstarH hC := (mem_DstarH_iff hC).mpr hxyStar
-  have hDsub : DstarH hC ⊆ derivedSeries H 2 := by
+  have hDsub : DstarH hC ⊆ Subgroup.derivedSeries H 2 := by
     obtain ⟨d₀, hclass⟩ := DstarH_isClass hC
     intro g hg
     have hg' : IsConj d₀ g := by
@@ -139,13 +139,13 @@ theorem not_odd_orderOf_of_derivedSeries_ne (hC : HypothesisC D)
       rwa [hclass] at hz'
     obtain ⟨c, hc⟩ := isConj_iff.mp ((IsConj.symm hzclass).trans hg')
     rw [← hc]
-    exact (derivedSeries_normal H 2).conj_mem zH hzH c
-  have htop2 : derivedSeries H 2 = ⊤ :=
-    top_le_iff.mp (DstarH_closure_eq_top hC ▸ (Subgroup.closure_le (derivedSeries H 2)).mpr hDsub)
-  have h21 : derivedSeries H 2 ≤ derivedSeries H 1 := by
-    rw [derivedSeries_succ H 1]
+    exact (Subgroup.derivedSeries_normal H 2).conj_mem zH hzH c
+  have htop2 : Subgroup.derivedSeries H 2 = ⊤ :=
+    top_le_iff.mp (DstarH_closure_eq_top hC ▸ (Subgroup.closure_le (Subgroup.derivedSeries H 2)).mpr hDsub)
+  have h21 : Subgroup.derivedSeries H 2 ≤ Subgroup.derivedSeries H 1 := by
+    rw [Subgroup.derivedSeries_succ H 1]
     exact Subgroup.commutator_le_self _
-  have htop1 : derivedSeries H 1 = ⊤ := le_antisymm le_top (htop2 ▸ h21)
+  have htop1 : Subgroup.derivedSeries H 1 = ⊤ := le_antisymm le_top (htop2 ▸ h21)
   exact hne (by rw [htop1, htop2])
 
 end CFSG.OddTranspositions.PartThree.EightEight

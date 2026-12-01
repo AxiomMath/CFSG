@@ -136,7 +136,7 @@ private lemma pow_apply_eq_self (z : V ≃ₗ[ZMod 2] V) {w : V} (hw : z w = w) 
     (z ^ s) w = w := by
   induction s with
   | zero => rfl
-  | succ m ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hw]
+  | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, hw]
 
 omit [Finite V] in
 private lemma mem_of_conj {F : Submodule (ZMod 2) V} (b z : V ≃ₗ[ZMod 2] V) (s : ℕ)
@@ -154,7 +154,7 @@ private lemma mem_of_conj {F : Submodule (ZMod 2) V} (b z : V ≃ₗ[ZMod 2] V) 
   have hv' : z v = v := (hF v).mp hv
   have hzsv : (z ^ s) v = v := pow_apply_eq_self z hv' s
   change z (b v) = b v
-  rw [← LinearEquiv.mul_apply, hzbs, LinearEquiv.mul_apply, hzsv]
+  rw [← mul_apply_eq_comp, hzbs, mul_apply_eq_comp, hzsv]
 
 omit [Finite V] in
 private lemma b_conj_z (b : V ≃ₗ[ZMod 2] V) (hb : b * b = 1) {k k' c d : ℕ}
@@ -208,7 +208,7 @@ private lemma commute_on_of_beta_eq {b : V ≃ₗ[ZMod 2] V} (_hb : b * b = 1) {
     | zero => intro v hv; simpa using hv
     | succ n ih =>
         intro v hv
-        rw [pow_succ', LinearEquiv.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
         exact hαF _ (ih v hv)
   have hβpow : ∀ m v, v ∈ F → ((σ (1, a₀)) ^ m) v = ((σ (a₀, 1)) ^ (e * m)) v := by
     intro m
@@ -219,8 +219,8 @@ private lemma commute_on_of_beta_eq {b : V ≃ₗ[ZMod 2] V} (_hb : b * b = 1) {
         have hmem : ((σ (1, a₀)) ^ m) v ∈ F := by
           rw [ih v hv]
           exact hαpow_mem (e * m) v hv
-        rw [pow_succ', LinearEquiv.mul_apply, hβeq _ hmem, ih v hv]
-        rw [← LinearEquiv.mul_apply, ← pow_add]
+        rw [pow_succ', mul_apply_eq_comp, hβeq _ hmem, ih v hv]
+        rw [← mul_apply_eq_comp, ← pow_add]
         congr 1
         ring
   have hβk : ∀ v ∈ F, ((σ (1, a₀)) ^ k) v = (σ (a₀, 1)) v := by
@@ -235,9 +235,9 @@ private lemma commute_on_of_beta_eq {b : V ≃ₗ[ZMod 2] V} (_hb : b * b = 1) {
   have h1 : b * σ (a₀, 1) = (b * σ (a₀, 1) * b⁻¹) * b := by group
   have hmain : b (σ (a₀, 1) v) = σ (a₀, 1) (b v) := by
     calc b (σ (a₀, 1) v)
-        = (b * σ (a₀, 1)) v := (LinearEquiv.mul_apply b (σ (a₀, 1)) v).symm
+        = (b * σ (a₀, 1)) v := (mul_apply_eq_comp b (σ (a₀, 1)) v).symm
       _ = ((b * σ (a₀, 1) * b⁻¹) * b) v := congrArg (fun (e : V ≃ₗ[ZMod 2] V) => e v) h1
-      _ = (b * σ (a₀, 1) * b⁻¹) (b v) := LinearEquiv.mul_apply _ _ _
+      _ = (b * σ (a₀, 1) * b⁻¹) (b v) := mul_apply_eq_comp _ _ _
       _ = (σ (1, a₀ ^ k)) (b v) := by rw [hα]
       _ = ((σ (1, a₀)) ^ k) (b v) := by rw [hσ1k]
       _ = (σ (a₀, 1)) (b v) := hβk (b v) hbv

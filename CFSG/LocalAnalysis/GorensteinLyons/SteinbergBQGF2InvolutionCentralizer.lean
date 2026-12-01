@@ -24,9 +24,9 @@ theorem card_le_of_commute_extraspecial {K : Type*} [Group K] [Finite K]
     (hK : IsExtraspecialPGroup 2 K) {w : ℕ} (hw : Nat.card K = 2 ^ (1 + 2 * w)) {A : Subgroup K}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) : Nat.card A ≤ 2 ^ (w + 1) := by
   classical
-  let _ : Module (ZMod 2) (Additive (Abelianization K)) :=
+  let _ : Module (ZMod 2) (Additive (Group.Abelianization K)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hK
-  have : Module.Finite (ZMod 2) (Additive (Abelianization K)) := Module.Finite.of_finite
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization K)) := Module.Finite.of_finite
   set A' := A ⊔ center K with hA'def
   have hZA' : center K ≤ A' := le_sup_right
   have hA'c : ∀ x ∈ A', ∀ y ∈ A', x * y = y * x := by
@@ -49,8 +49,8 @@ theorem card_le_of_commute_extraspecial {K : Type*} [Group K] [Finite K]
     intro v hv
     obtain ⟨a, rfl⟩ := exists_ofMul_of u
     obtain ⟨a', rfl⟩ := exists_ofMul_of v
-    show QuadraticMap.polar (extraspecialQuadForm hK) (Additive.ofMul (Abelianization.of a'))
-      (Additive.ofMul (Abelianization.of a)) = 0
+    show QuadraticMap.polar (extraspecialQuadForm hK) (Additive.ofMul (Group.Abelianization.of a'))
+      (Additive.ofMul (Group.Abelianization.of a)) = 0
     rw [polar_extraspecialQuadForm_eq_zero_iff]
     exact hA'c _ ((hS a').mp hv) _ ((hS a).mp hu)
   open CFSG.RankThree.Literature.FSmith TICommutingCenters InvolutionTrichotomy in

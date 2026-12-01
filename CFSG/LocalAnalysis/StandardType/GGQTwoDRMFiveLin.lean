@@ -80,7 +80,7 @@ theorem dEven_le_dNormTwo {m : ℕ} (hm : 4 ≤ m) : dEven m ≤ dNormTwo m := b
   intro g hg
   obtain ⟨w, hw⟩ := e.surjective ⟨g, hg⟩
   have hw' : w ∈ Subgroup.closure (Set.range (ggCoxeterMatrixD m).simple) := by
-    have h := (ggCoxeterMatrixD m).toCoxeterSystem.subgroup_closure_range_simple
+    have h := (ggCoxeterMatrixD m).toCoxeterSystem.subgroupClosure_range_simple
     rw [CoxeterMatrix.toCoxeterSystem_simple] at h
     rw [h]
     exact Subgroup.mem_top w

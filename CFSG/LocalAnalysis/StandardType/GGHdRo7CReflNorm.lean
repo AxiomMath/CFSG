@@ -132,7 +132,7 @@ private theorem hdRo7CNormRAux_coord_ne
   have hr'_apply : ∀ v, r' v = v + φ (hdRo7CNormRAux_z b v) • u := by
     intro v
     show (hdRo7CNormRAux_z b * r * hdRo7CNormRAux_z b) v = _
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hform (hdRo7CNormRAux_z b v),
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hform (hdRo7CNormRAux_z b v),
       map_sub, map_smul, hdRo7CNormRAux_z_invol b v, hzu, smul_neg, sub_neg_eq_add]
   have hzv_add : ∀ v, v + hdRo7CNormRAux_z b v = (2 * b.coord 0 v) • b 0 := by
     intro v
@@ -145,7 +145,7 @@ private theorem hdRo7CNormRAux_coord_ne
       rw [← map_add, hzv_add v, map_smul, hφ0, smul_eq_mul, mul_one]
     have h1 : t v = v - (2 * b.coord 0 v) • u := by
       show (r * r') v = _
-      rw [LinearEquiv.mul_apply, hr'_apply v, map_add, map_smul, hform v, hru, hsum,
+      rw [mul_apply_eq_comp, hr'_apply v, map_add, map_smul, hform v, hru, hsum,
         add_smul, smul_neg]
       abel
     rw [h1]

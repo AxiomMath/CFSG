@@ -158,8 +158,9 @@ theorem hypOmegaModU_conjFamily_sec {z : G} (hK : Q3.IsClassicalMember3 K z)
       exact ⟨le_conjSub_of_mem_sec c₁ hx.1, le_conjSub_of_mem_sec c₂ hx.2⟩
     have hval : padicValNat 2 (Nat.card ↥(conjSub c₁ ((K ⊓ C).subgroupOf C) ⊓
         conjSub c₂ ((K ⊓ C).subgroupOf C))) ≤
-          padicValNat 2 (Nat.card ↥(conjSub (c₁ : G) K ⊓ conjSub (c₂ : G) K)) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').mp (pow_padicValNat_dvd.trans hdvd)
+          padicValNat 2 (Nat.card ↥(conjSub (c₁ : G) K ⊓ conjSub (c₂ : G) K)) := by
+      simpa only [Nat.padicValNat_def] using
+        (multiplicity_dvd_iff_le Nat.card_pos.ne').mp ((pow_multiplicity_dvd 2 _).trans hdvd)
     refine ⟨hval.trans h4a, fun h1 => ?_⟩
     have hc := h4b (le_antisymm h4a (h1 ▸ hval))
     refine le_inf (commutator_le_oddCoreOf_sec c₁ c₂ (hc.trans inf_le_left)) ?_

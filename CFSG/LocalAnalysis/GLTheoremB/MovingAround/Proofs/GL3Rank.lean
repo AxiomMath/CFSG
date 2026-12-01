@@ -44,7 +44,7 @@ abbrev gl3QuotAction {A V : Type*} [Group A] [AddCommGroup V] [Module (ZMod p) V
     change W.mapQ W (ρ (a * b)) (fun w hw => hW (a * b) w hw) (Submodule.Quotient.mk x) =
       W.mapQ W (ρ a) (fun w hw => hW a w hw) (W.mapQ W (ρ b) (fun w hw => hW b w hw)
         (Submodule.Quotient.mk x))
-    simp [Submodule.mapQ_apply, Module.End.mul_apply]
+    simp [Submodule.mapQ_apply]
 
 theorem gl3_exists_fixed_mod {A V : Type*} [Group A] [AddCommGroup V] [Module (ZMod p) V]
     [FiniteDimensional (ZMod p) V] (hA : IsPGroup p A) (ρ : A →* Module.End (ZMod p) V)
@@ -194,7 +194,7 @@ theorem gl3_core {A V : Type*} [Group A] [AddCommGroup V] [Module (ZMod p) V]
     have hab : ρ (a * b) = ρ (b * a) := by rw [hcomm a b]
     have h1 : ρ a (ρ b v3) = ρ b (ρ a v3) := by
       have := congrArg (fun f : Module.End (ZMod p) V => f v3) hab
-      simpa [map_mul, Module.End.mul_apply] using this
+      simpa [map_mul, mul_apply_eq_comp] using this
     simp only [hβγ, hα, hfix1, map_add, map_smul] at h1
     linear_combination (norm := module) h1
   have hαβ : ∀ a b : A, β b * α a = β a * α b := by
@@ -289,7 +289,7 @@ theorem input31_GL3Rank_body :
         Additive.toMul.injective (Subtype.ext (by simp [cjH]))
       map_mul' := fun a b => LinearMap.ext fun y =>
         Additive.toMul.injective (Subtype.ext (by
-          simp [cjH, Module.End.mul_apply, mul_assoc])) }
+          simp [cjH, mul_assoc])) }
   have hcore := gl3_core hrank (IsElemAbelian.isPGroup hA) (fun a b => mul_comm a b) ρ
   have hker : Subgroup.map A.subtype ρ.ker = A ⊓ Subgroup.centralizer (N : Set G) := by
     ext x
@@ -313,7 +313,7 @@ theorem input31_GL3Rank_body :
       have hy := Subgroup.mem_centralizer_iff.1 hxC (Additive.toMul y).1 (Additive.toMul y).2
       have key : x * (Additive.toMul y).1 * x⁻¹ = (Additive.toMul y).1 := by
         rw [← hy, mul_inv_cancel_right]
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       exact Additive.toMul.injective (Subtype.ext (by simpa [ρ, cjH] using key))
   have hkc : Nat.card ρ.ker = Nat.card (A ⊓ Subgroup.centralizer (N : Set G) : Subgroup G) := by
     rw [← hker, Subgroup.card_map_of_injective (f := A.subtype) Subtype.val_injective]

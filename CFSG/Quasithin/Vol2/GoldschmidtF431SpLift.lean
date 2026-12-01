@@ -107,12 +107,12 @@ theorem le_normalizer_inf_normal (N : Subgroup H) :
   constructor
   · rintro ⟨hxN, hxI⟩
     exact ⟨N.mul_mem (N.mul_mem hn hxN) (N.inv_mem hn),
-      Subgroup.Normal.conj_mem inferInstance x hxI n⟩
+      Subgroup.Normal.conj_mem (H := Inn) x hxI n⟩
   · rintro ⟨hxN, hxI⟩
     refine ⟨?_, ?_⟩
     · have := N.mul_mem (N.mul_mem (N.inv_mem hn) hxN) hn
       simpa [mul_assoc] using this
-    · have := Subgroup.Normal.conj_mem inferInstance _ hxI n⁻¹
+    · have := Subgroup.Normal.conj_mem (H := Inn) _ hxI n⁻¹
       simpa [mul_assoc] using this
 
 theorem pCoreOf_eq_inf_of_odd (N : Subgroup H) (hodd : Odd Inn.index) :
@@ -137,9 +137,9 @@ theorem perfectCore_eq_inf_of_odd (N : Subgroup H) (hodd : Odd Inn.index) :
     have : Finite (↥N ⧸ Inn.subgroupOf N) := inferInstance
     obtain ⟨ℓ, hℓ⟩ := (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hq).solvable
     have hle : derivedSeriesOf N ℓ ≤ N ⊓ Inn := by
-      have h1 : (derivedSeries ↥N ℓ).map (QuotientGroup.mk' (Inn.subgroupOf N)) = ⊥ := by
-        rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _), hℓ]
-      have h2 : derivedSeries ↥N ℓ ≤ Inn.subgroupOf N := by
+      have h1 : (Subgroup.derivedSeries ↥N ℓ).map (QuotientGroup.mk' (Inn.subgroupOf N)) = ⊥ := by
+        rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _), hℓ]
+      have h2 : Subgroup.derivedSeries ↥N ℓ ≤ Inn.subgroupOf N := by
         intro x hx
         have : QuotientGroup.mk' (Inn.subgroupOf N) x = 1 := by
           have := Subgroup.mem_map_of_mem (QuotientGroup.mk' (Inn.subgroupOf N)) hx

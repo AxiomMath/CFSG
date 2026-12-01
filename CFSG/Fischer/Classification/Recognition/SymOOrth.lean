@@ -61,7 +61,7 @@ theorem apply_eq_self_of_commute {g t : V ≃ₗ[ZMod 2] V}
     (ht : ∀ x, t x = x + polar Q x v • v) (hgt : g * t = t * g) : g v = v := by
   obtain ⟨x, hx⟩ := exists_polar_eq_one hnd hv
   have key := DFunLike.congr_fun hgt x
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht, ht, map_add, map_smul, hx, one_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ht, ht, map_add, map_smul, hx, one_smul]
     at key
   have key' := add_left_cancel key
   rcases zmod_two_eq_zero_or_eq_one (polar Q (g x) v) with h | h
@@ -147,7 +147,7 @@ theorem restr_mul (hh : h ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hhv : h v
       restr hyv g (restr hyv h w) := by
   rw [restr_apply, restr_apply hyv g, coe_restr hyv hh hhv, LinearEquiv.coe_coe,
     LinearEquiv.coe_coe, map_sub, map_smul, hgv, map_sub, map_smul, proj_left, smul_zero, sub_zero,
-    LinearEquiv.mul_apply]
+    mul_apply_eq_comp]
 
 end Restr
 
@@ -183,7 +183,7 @@ theorem commute_of_restr_eq_id {g h : V ≃ₗ[ZMod 2] V}
   have eg := apply_eq_of_restr_eq_id hv hyv hg hgv h1g
   have eh := apply_eq_of_restr_eq_id hv hyv hh hhv h1h
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eg (h x), eh x, eh (g x), eg x]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, eg (h x), eh x, eh (g x), eg x]
   simp only [polar_sub_right, polar_smul_right, polar_apply_fix hg hgv, polar_apply_fix hh hhv,
     sub_self, smul_zero, sub_zero]
   abel
@@ -236,7 +236,7 @@ theorem reflect_lift_commute {t : V ≃ₗ[ZMod 2] V} (ht : ∀ x, t x = x + pol
   have h1 := polar_lift w
   have h2 : polar Q v (lift Q v w) = 0 := by rw [polar_comm, h1]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ht, ht, reflect_lift_apply hv,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ht, ht, reflect_lift_apply hv,
     reflect_lift_apply hv, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left, h1, h2,
     smul_zero, add_zero, smul_zero, add_zero]
   abel
@@ -262,7 +262,7 @@ theorem separatingLeft_restrict : ((bil Q).restrict (perp Q v y)).SeparatingLeft
   ((bil_isAlt Q).restrict_nondegenerate_orthogonal_span_pair (bil_eq_one hyv) hnd).1
 
 noncomputable def rhoFun (c : Subgroup.centralizer {t}) :
-    TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
   TauCeti.BilinForm.IsIsometry.toIsometryGroup (separatingLeft_restrict hnd hyv)
     (isIsometry_restr hyv (c : TauCeti.QuadraticMap.orthogonalGroup Q).2
       (apply_eq_self_of_mem_centralizer hnd hv t ht c.2))
@@ -273,7 +273,7 @@ theorem rhoFun_apply (c : Subgroup.centralizer {t}) (w : perp Q v y) :
   TauCeti.BilinForm.IsIsometry.toIsometryGroup_apply _ _ _
 
 noncomputable def rho : Subgroup.centralizer {t} →*
-    TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) where
+    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) where
   toFun := rhoFun hnd hv hyv t ht
   map_one' := by
     refine Subtype.ext (LinearEquiv.ext fun w => ?_)
@@ -281,7 +281,7 @@ noncomputable def rho : Subgroup.centralizer {t} →*
     exact proj_coe hyv w
   map_mul' c d := by
     refine Subtype.ext (LinearEquiv.ext fun w => ?_)
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, rhoFun_apply, rhoFun_apply, rhoFun_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, rhoFun_apply, rhoFun_apply, rhoFun_apply]
     exact restr_mul hyv (apply_eq_self_of_mem_centralizer hnd hv t ht c.2)
       (d : TauCeti.QuadraticMap.orthogonalGroup Q).2
       (apply_eq_self_of_mem_centralizer hnd hv t ht d.2) w
@@ -314,9 +314,9 @@ theorem exists_rho_eq (w : perp Q v y) : ∃ c, ∀ x,
     exact restr_reflect_lift hv hyv w x
 
 theorem rho_surjective
-    (hS : IsSimpleGroup (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))))
+    (hS : IsSimpleGroup (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))))
     (hW : ∃ w : perp Q v y, w ≠ 0) : Function.Surjective (rho hnd hv hyv t ht) := by
-  set T : Set (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
+  set T : Set (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
     {σ | ∃ w : perp Q v y, ∀ x, (σ : perp Q v y ≃ₗ[ZMod 2] perp Q v y) x = x + polar Q x w • w}
   have hTρ : T ⊆ (rho hnd hv hyv t ht).range := by
     rintro σ ⟨w, hw⟩
@@ -329,13 +329,13 @@ theorem rho_surjective
     refine ⟨(s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w, fun x => ?_⟩
     have key : polar Q ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x : V) w =
         polar Q x ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w) := by
-      have := TauCeti.BilinForm.mem_isometryGroup_iff.mp s.2
+      have := LinearMap.BilinForm.mem_isometryGroup_iff.mp s.2
         ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x) w
       simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, bil_apply,
         LinearEquiv.apply_inv_apply'] at this
       exact this.symm
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hw, map_add, map_smul, LinearEquiv.apply_inv_apply', key]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp, hw, map_add, map_smul, LinearEquiv.apply_inv_apply', key]
   obtain ⟨w, hw0⟩ := hW
   obtain ⟨x, hx⟩ : ∃ x : perp Q v y, polar Q x w = 1 := by
     by_contra! h
@@ -368,12 +368,12 @@ variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] [FiniteDimensional (ZM
 include hB hnd hk
 
 theorem card_isometryGroup_two :
-    Nat.card (TauCeti.BilinForm.isometryGroup B) =
+    Nat.card (LinearMap.BilinForm.isometryGroup B) =
       2 ^ (k ^ 2) * ∏ j ∈ Finset.Icc 1 k, (2 ^ (2 * j) - 1) := by
   rw [card_isometryGroup k B hB hnd hk, Nat.card_zmod]
 
 theorem isSimpleGroup_isometryGroup (hk3 : 3 ≤ k) :
-    IsSimpleGroup (TauCeti.BilinForm.isometryGroup B) := by
+    IsSimpleGroup (LinearMap.BilinForm.isometryGroup B) := by
   obtain ⟨k', b, hk', hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hnd
   obtain rfl : k' = k := by omega
@@ -416,7 +416,7 @@ theorem componentOrder_orthogonal [Finite V] [FiniteDimensional (ZMod 2) V]
   have : Finite (V ≃ₗ[ZMod 2] V) := Finite.of_injective _ DFunLike.coe_injective
   have : Finite (perp Q v y ≃ₗ[ZMod 2] perp Q v y) := Finite.of_injective _ DFunLike.coe_injective
   set ρ := rho hnd hv hyv t ht
-  set f : K →* TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+  set f : K →* LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
     ρ.comp (Subgroup.inclusion hK.1)
   have hf : ∀ a ∈ f.ker, ∀ b ∈ f.ker, a * b = b * a := fun a ha b hb =>
     Subgroup.inclusion_injective hK.1 (by

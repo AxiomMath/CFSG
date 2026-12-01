@@ -89,7 +89,7 @@ private theorem brg_fixes_below {G : Type*} [Group G] {V : Type*} [AddCommGroup 
           show ρ ((a * b : ↥L) : G) (x : V) - x =
             (ρ (a : G) (x : V) - x) + (ρ (b : G) (x : V) - x)
           rw [show ((a * b : ↥L) : G) = (a : G) * (b : G) from rfl, map_mul,
-            Module.End.mul_apply]
+            mul_apply_eq_comp]
           calc ρ (a : G) (ρ (b : G) (x : V)) - x
               = ρ (a : G) ((ρ (b : G) (x : V) - x) + x) - x := by rw [sub_add_cancel]
             _ = (ρ (a : G) (ρ (b : G) (x : V) - x) + ρ (a : G) x) - x := by rw [map_add]
@@ -148,7 +148,7 @@ private theorem brg_commOn_le_succ {G : Type*} [Group G] {V : Type*} [AddCommGro
               have h := ih hcast p ⟨ρ (q : G) (x : V) - x, hmemq q⟩
               convert h using 1
               rw [show ((p * q : ↥L) : G) = (p : G) * (q : G) from rfl, map_mul,
-                Module.End.mul_apply, map_sub]
+                mul_apply_eq_comp, map_sub]
               simp only
               abel }
         have hθ : θ = 1 := brg_monoidHom_eq_one hperf θ
@@ -209,7 +209,7 @@ private theorem brg_commOn_le_commOn {G : Type*} [Group G] {V : Type*} [AddCommG
           exact Submodule.subset_span ⟨(p : G), p.2, ρ (q : G) u - u, hchoice q, rfl⟩
         convert hgen using 1
         rw [show ((p * q : ↥L) : G) = (p : G) * (q : G) from rfl, map_mul,
-          Module.End.mul_apply, map_sub]
+          mul_apply_eq_comp, map_sub]
         abel }
   have hθ : θ = 1 := brg_monoidHom_eq_one hperf θ
   have hθa : θ ⟨a, ha⟩ = 1 := by rw [hθ]; rfl

@@ -186,8 +186,8 @@ theorem NSCtx.dvd_of_frame_eq_one (hc : NSCtx ε hC p B Bs G₀ ψ A₀) (he : 1
   have hu := hc.cunit (k j) hpj 1
   have hCk : C ^ k j - (1 : F) • (1 : Matrix (Fin e) (Fin e) F) = 0 := by
     ext a b
-    rw [Matrix.sub_apply, hblock j a b, hc1, Matrix.smul_apply, one_apply, smul_eq_mul, one_mul,
-      Matrix.zero_apply, sub_self]
+    rw [Matrix.sub_apply, hblock j a b, hc1, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      one_mul, Matrix.zero_apply, sub_self]
   rw [hCk] at hu
   have : Nontrivial (Matrix (Fin e) (Fin e) F) := by
     have : Nonempty (Fin e) := ⟨⟨0, he⟩⟩
@@ -219,7 +219,7 @@ theorem NSCtx.isComponentOf_gen (hc : NSCtx ε hC p B Bs G₀ ψ A₀) (k : Fin 
       exact ⟨h, (commute_nsSL_of_map_commute ε hC hc.ker_frame hc.nsplit hc.cp k
         hgc.symm).symm, rfl⟩
     · rintro ⟨h, hh, rfl⟩
-      exact ⟨⟨h, rfl⟩, by rw [← map_mul, ← map_mul, hh]⟩
+      exact ⟨⟨h, rfl⟩, hh.map φ⟩
   rw [hcent]
   set J₀ := coordBlockSL F S with hJ₀
   have hJ₀C : J₀ ≤ Subgroup.centralizer {Y} :=

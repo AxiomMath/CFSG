@@ -544,7 +544,7 @@ theorem e6InndiagParabolic_holds : E6InndiagParabolic := by
     have hs_symm : ∀ v, s.symm v =
         ((t₀⁻¹ : ModGL (E6Tag K) K) : Module.End K (RootModule (E6Tag K) K)) v := by
       intro v
-      rw [LinearEquiv.symm_apply_eq, hs_apply, ← Module.End.mul_apply, ← Units.val_mul,
+      rw [LinearEquiv.symm_apply_eq, hs_apply, ← mul_apply_eq_comp, ← Units.val_mul,
         mul_inv_cancel, Units.val_one, Module.End.one_eq_id, LinearMap.id_apply]
     have hs_eq : ∀ g : ModGL (E6Tag K) K, semilinearConjUnit s g = t₀ * g * t₀⁻¹ := by
       intro g
@@ -552,7 +552,7 @@ theorem e6InndiagParabolic_holds : E6InndiagParabolic := by
       apply LinearMap.ext
       intro v
       rw [coe_semilinearConjUnit, semilinearConj_apply, hs_symm, hs_apply, Units.val_mul,
-        Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+        Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
     have hsC : ∀ g : ModGL (E6Tag K) K,
         semilinearConjUnit s g ∈ (RootWeightDatum.ordinary Tag.E6 : RootWeightDatum K).group ↔
           g ∈ (RootWeightDatum.ordinary Tag.E6 : RootWeightDatum K).group := by

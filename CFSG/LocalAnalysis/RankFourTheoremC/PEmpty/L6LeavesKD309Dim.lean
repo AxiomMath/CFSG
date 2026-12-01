@@ -33,12 +33,12 @@ theorem commSub_closure_le [Finite V] (ρ : Representation (ZMod 2) Y V) (S : Se
       refine ⟨?_, fun u hu => ?_⟩
       · rintro _ ⟨v, rfl⟩
         have : (ρ (x * y) - 1) v = ρ x ((ρ y - 1) v) + (ρ x - 1) v := by
-          simp only [LinearMap.sub_apply, Module.End.one_apply, map_mul, Module.End.mul_apply,
+          simp only [LinearMap.sub_apply, one_apply_eq_self, map_mul, mul_apply_eq_comp,
             map_sub]
           abel
         rw [this]
         exact U.add_mem (hx2 _ (hy1 ⟨v, rfl⟩)) (hx1 ⟨v, rfl⟩)
-      · rw [map_mul, Module.End.mul_apply]
+      · rw [map_mul, mul_apply_eq_comp]
         exact hx2 _ (hy2 u hu)
     · rintro x _ ⟨hx1, hx2⟩
       have hinv : ∀ u ∈ U, ρ x⁻¹ u ∈ U := by
@@ -48,20 +48,20 @@ theorem commSub_closure_le [Finite V] (ρ : Representation (ZMod 2) Y V) (S : Se
           intro a b hab
           have h1 : ρ x (a : V) = ρ x (b : V) := congrArg Subtype.val hab
           have h2 := congrArg (ρ x⁻¹) h1
-          simp only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply] at h2
+          simp only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self] at h2
           exact Subtype.ext h2
         obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hf) ⟨u, hu⟩
         have h1 : ρ x v = u := congrArg Subtype.val hv
         have h3 : ρ x⁻¹ u = v := by
-          rw [← h1, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-            Module.End.one_apply]
+          rw [← h1, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+            one_apply_eq_self]
         rw [h3]
         exact v.2
       refine ⟨?_, hinv⟩
       rintro _ ⟨v, rfl⟩
       have : (ρ x⁻¹ - 1) v = -(ρ x⁻¹ ((ρ x - 1) v)) := by
-        simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← Module.End.mul_apply,
+        simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← mul_apply_eq_comp,
           ← map_mul, inv_mul_cancel, map_one, neg_sub]
       rw [this]
       exact U.neg_mem (hinv _ (hx1 ⟨v, rfl⟩))
@@ -73,10 +73,10 @@ theorem rho_conj_apply (ρ : Representation (ZMod 2) Y V) (y t : Y) (v : V) :
   rfl
 
 theorem rho_mul_inv (ρ : Representation (ZMod 2) Y V) (y : Y) (v : V) : ρ y (ρ y⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem rho_inv_mul (ρ : Representation (ZMod 2) Y V) (y : Y) (v : V) : ρ y⁻¹ (ρ y v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem range_conj (ρ : Representation (ZMod 2) Y V) (y t : Y) :
     LinearMap.range (ρ (y * t * y⁻¹) - 1) =
@@ -86,12 +86,12 @@ theorem range_conj (ρ : Representation (ZMod 2) Y V) (y t : Y) :
   · rintro ⟨v, rfl⟩
     refine ⟨(ρ t - 1) (ρ y⁻¹ v), ⟨ρ y⁻¹ v, rfl⟩, ?_⟩
     change ρ y ((ρ t - 1) (ρ y⁻¹ v)) = (ρ (y * t * y⁻¹) - 1) v
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub, rho_conj_apply, rho_mul_inv]
   · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
     refine ⟨ρ y v, ?_⟩
     change (ρ (y * t * y⁻¹) - 1) (ρ y v) = ρ y ((ρ t - 1) v)
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       map_sub, rho_conj_apply, rho_inv_mul]
 
 theorem finrank_range_conj [Module.Finite (ZMod 2) V] (ρ : Representation (ZMod 2) Y V)

@@ -25,7 +25,7 @@ theorem mulAut_eq_one_of_central_diff {K : Type} [Group K] (hK : commutator K = 
         calc φ (a * b) * (a * b)⁻¹ = φ a * ((φ b * b⁻¹) * a⁻¹) := by rw [map_mul]; group
           _ = φ a * (a⁻¹ * (φ b * b⁻¹)) := by rw [← hb a⁻¹]
           _ = (φ a * a⁻¹) * (φ b * b⁻¹) := by group }
-  have hker : commutator K ≤ lam.ker := Abelianization.commutator_subset_ker lam
+  have hker : commutator K ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
   rw [hK] at hker
   ext k
   have h1 : lam k = 1 := hker (Subgroup.mem_top k)

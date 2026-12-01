@@ -9,6 +9,7 @@ public section
 namespace CFSG.RankThree.PartOne.LyFive
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.RankThree.Native Subgroup
+open Certificates.certificate3085 (lySeed)
 open scoped Pointwise
 
 @[expose] def sylowSub {G : Type*} [Group G] (a : G) (Q M : Subgroup G) (ha : a ∈ M)
@@ -87,7 +88,7 @@ theorem exists_fiveDigits (c : ZMod 5) (e : Fin 4 → ZMod 5) :
     · exact natCast_eq_of_val_eq _ _ (by simp; omega)
 
 theorem card_J_factorization_five :
-    (Nat.card J).factorization 5 = 6 := by
+    (Nat.card (J lySeed)).factorization 5 = 6 := by
   rw [card_J, show (51765179004000000 : ℕ) = 5 ^ 6 * 3312971456256 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
@@ -109,7 +110,7 @@ theorem conj_comp {G : Type*} [Group G] (g g' w u r : G) (e : ℕ) (hne : g⁻¹
   rw [← hg', ← hne]
   group
 
-@[expose] noncomputable def uEl (n : ℕ) : J :=
+@[expose] noncomputable def uEl (n : ℕ) : J lySeed :=
   lyFiveAJ ^ (n / 3125) *
     fiveNF lyFiveXJ lyFiveVJ (fiveDigits (n % 3125)).1 (fiveDigits (n % 3125)).2
 
@@ -136,7 +137,8 @@ theorem fiveDigits_inj {q q' : ℕ} (hq : q < 3125) (hq' : q' < 3125)
 theorem uEl_inj :
     ∀ n < 15625, ∀ n' < 15625, uEl n = uEl n' → n = n' := by
   have hQ := lyFiveQRelJ
-  have key : ∀ k k' : ℕ, k' ≤ k → k < 5 → ∀ N N' : J, N ∈ fiveQ lyFiveXJ lyFiveVJ →
+  have key : ∀ k k' : ℕ, k' ≤ k → k < 5 → ∀ N N' : J lySeed,
+      N ∈ fiveQ lyFiveXJ lyFiveVJ →
       N' ∈ fiveQ lyFiveXJ lyFiveVJ → lyFiveAJ ^ k * N = lyFiveAJ ^ k' * N' → k = k' ∧ N = N' := by
     intro k k' hkk hk N N' hN hN' h
     have hj : lyFiveAJ ^ (k - k') = N' * N⁻¹ := by
@@ -179,16 +181,16 @@ theorem uEl_inj :
   omega
 
 theorem exists_V :
-    ∃ V : Subgroup J, (∀ g, g ∈ V ↔ ∃ n < 15625, g = uEl n) ∧ Nat.card V = 15625 := by
+    ∃ V : Subgroup (J lySeed), (∀ g, g ∈ V ↔ ∃ n < 15625, g = uEl n) ∧ Nat.card V = 15625 := by
   obtain ⟨-, -, -, -, h5, h6, -⟩ := lyFiveMRelJ.local_structure lyFiveCertJ
-  have ha : lyFiveAJ ∈ Subgroup.closure ({lyFiveAJ, lyFiveBJ} : Set J) :=
+  have ha : lyFiveAJ ∈ Subgroup.closure ({lyFiveAJ, lyFiveBJ} : Set (J lySeed)) :=
     Subgroup.subset_closure (Set.mem_insert _ _)
-  let V : Subgroup J := sylowSub lyFiveAJ (fiveQ lyFiveXJ lyFiveVJ)
-    (Subgroup.closure ({lyFiveAJ, lyFiveBJ} : Set J)) ha h6
+  let V : Subgroup (J lySeed) := sylowSub lyFiveAJ (fiveQ lyFiveXJ lyFiveVJ)
+    (Subgroup.closure ({lyFiveAJ, lyFiveBJ} : Set (J lySeed))) ha h6
   have hmem : ∀ g, g ∈ V ↔ ∃ n < 15625, g = uEl n := by
     intro g
     have hax : lyFiveAJ ^ 5 = lyFiveXJ := rfl
-    rw [mem_sylowSub_iff_nf (G := J) lyFiveQRelJ hax h5]
+    rw [mem_sylowSub_iff_nf (G := J lySeed) lyFiveQRelJ hax h5]
     constructor
     · rintro ⟨k, hk, c, e, rfl⟩
       obtain ⟨q, hq, hqe⟩ := exists_fiveDigits c e
@@ -246,11 +248,12 @@ theorem cover_of_enum {G : Type} [Group G] [Finite G] (hfac : (Nat.card G).facto
   exact ⟨g' * g⁻¹, r, hr, e, he1, he4, conj_comp g g' w (u n) r e hne hg'⟩
 
 theorem l1_final :
-    ∀ w : J, orderOf w = 5 → ∃ g : J, ∃ r ∈ ({lyFiveXJ, lyFiveVJ 0 * lyFiveVJ 1} : Set J),
+    ∀ w : J lySeed, orderOf w = 5 → ∃ g : J lySeed,
+      ∃ r ∈ ({lyFiveXJ, lyFiveVJ 0 * lyFiveVJ 1} : Set (J lySeed)),
       ∃ e : ℕ, 1 ≤ e ∧ e ≤ 4 ∧ g * w * g⁻¹ = r ^ e := by
   obtain ⟨V, hVmem, -⟩ := exists_V
   have hcov := ly_five_facts.2.2.2.2.2
-  have e : ∀ n, Omega.fiveEl n = uEl n := fun n => by
+  have e : ∀ n, Omega.fiveEl lySeed n = uEl n := fun n => by
     unfold Omega.fiveEl uEl
     rw [fiveA_eq, fiveX_eq, fiveV_eq]
   simp only [e, fiveX_eq, fiveY_eq] at hcov

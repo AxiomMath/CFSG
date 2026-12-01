@@ -239,9 +239,9 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
         calc
           (⟨x, hx⟩ : U) * (⟨tau, htauU⟩ : U) = a ^ m * a ^ n := by
             simp [hm, hn]
-          _ = a ^ (m + n) := by rw [zpow_add]
+          _ = a ^ (m + n) := by rw [_root_.zpow_add]
           _ = a ^ (n + m) := by rw [add_comm]
-          _ = a ^ n * a ^ m := by rw [zpow_add]
+          _ = a ^ n * a ^ m := by rw [_root_.zpow_add]
           _ = (⟨tau, htauU⟩ : U) * (⟨x, hx⟩ : U) := by
             simp [← hm, ← hn]
       exact (congrArg Subtype.val hcomm).symm
@@ -323,18 +323,20 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
             (⟨v, hv⟩ : torus.T) *
                 (⟨tQ, torus.T_contains_t⟩ : torus.T) = b ^ r * b ^ s := by
                   simp [hr, hs]
-            _ = b ^ (r + s) := by rw [zpow_add]
+            _ = b ^ (r + s) := by rw [_root_.zpow_add]
             _ = b ^ (s + r) := by rw [add_comm]
-            _ = b ^ s * b ^ r := by rw [zpow_add]
+            _ = b ^ s * b ^ r := by rw [_root_.zpow_add]
             _ = (⟨tQ, torus.T_contains_t⟩ : torus.T) *
                 (⟨v, hv⟩ : torus.T) := by simp [← hs, ← hr]
-        simpa using congrArg Subtype.val hc
+        rw [commute_iff_eq]
+        exact congrArg Subtype.val hc
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨v, hvT, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hvcent : v * tQ = tQ * v :=
         Subgroup.mem_centralizer_singleton_iff.mp (hTcent hvT)
       have := congrArg αQ hvcent
+      rw [commute_iff_eq]
       simpa [hαQ_t, map_mul] using this
     have hXle : X ≤ torus.T := hTmax X hXcyc htX hXcent
     have hαu : αQ u ∈ torus.T := hXle (Subgroup.mem_map.mpr ⟨u, huT, rfl⟩)
@@ -513,12 +515,13 @@ public theorem secondCase_psl2_fitting_innerAction_of_actionData
           calc
             (⟨x, hx⟩ : V) * (⟨s, hsV⟩ : V) = a ^ m * a ^ n := by
               simp [hm, hn]
-            _ = a ^ (m + n) := by rw [zpow_add]
+            _ = a ^ (m + n) := by rw [_root_.zpow_add]
             _ = a ^ (n + m) := by rw [add_comm]
-            _ = a ^ n * a ^ m := by rw [zpow_add]
+            _ = a ^ n * a ^ m := by rw [_root_.zpow_add]
             _ = (⟨s, hsV⟩ : V) * (⟨x, hx⟩ : V) := by
               simp [← hn, ← hm]
-        simpa using congrArg Subtype.val hc
+        rw [commute_iff_eq]
+        exact congrArg Subtype.val hc
       rcases torus.T_card with hTminus | hTplus
       · left
         refine ⟨hUcard.trans hTminus, ?_⟩

@@ -57,8 +57,8 @@ theorem false_of_good_triple_l34
           centralizer ({rho H ψ e x} : Set ↥R) := by
         rintro _ ⟨y, hy, rfl⟩
         have hy' : y ∈ centralizer ({x} : Set D) := hy
-        rw [mem_centralizer_singleton_iff] at hy' ⊢
-        rw [← map_mul, ← map_mul, hy']
+        rw [mem_centralizer_singleton_iff] at hy'
+        exact mem_centralizer_singleton_iff.2 (hy'.map (rho H ψ e))
       have := Subgroup.card_dvd_of_le hle
       rwa [Subgroup.card_map_of_injective hinj, card_centralizer_of_good ex] at this
     exact isConj_r₃_of_dvd hρx hdvd

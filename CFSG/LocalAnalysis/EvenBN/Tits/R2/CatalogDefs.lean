@@ -20,6 +20,7 @@ theorem map_centralizer_singleton {L : Type} [Group L] (e : K ≃* L) (u : K) :
   simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
+    rw [commute_iff_eq] at hx ⊢
     rw [← map_mul, ← map_mul, hx]
   · intro hy
     refine ⟨e.symm y, e.injective ?_, e.apply_symm_apply y⟩

@@ -212,7 +212,7 @@ theorem blk_one_mulVec_inr (X : Matrix (Fin 2) (Fin 2) K) (j : Fin k) :
   rcases a with a | a
   · rw [fromBlocks_apply₁₂, Matrix.zero_apply,
       Pi.single_eq_of_ne (finSumFinEquiv.injective.ne Sum.inl_ne_inr)]
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp only [Pi.single_apply, finSumFinEquiv.injective.eq_iff, Sum.inr.injEq]
 
 omit [CharP K 2] in
@@ -248,7 +248,7 @@ theorem eq_blk_one_of_fix {T : StatedSU (2 + k) (2 ^ f) K}
     have h1 := congrFun (hT b) (finSumFinEquiv (.inr a))
     rw [mulVec_single_one, col_apply] at h1
     simp only [Pi.single_apply, finSumFinEquiv.injective.eq_iff, Sum.inr.injEq] at h1
-    rw [h1, one_apply]
+    rw [h1, Matrix.one_apply]
 
 end Std
 

@@ -161,7 +161,7 @@ private theorem d33_two (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ π)
     have hk2 : ρ k = 1 := hk.2
     show ρ (g * k * g⁻¹) = 1
     rw [map_mul, map_mul, map_inv, hk2, mul_one, mul_inv_cancel]
-  · refine ⟨Subgroup.Normal.conj_mem inferInstance k hk.1 t, ?_⟩
+  · refine ⟨Subgroup.Normal.conj_mem k hk.1 t, ?_⟩
     have hk2 : ρ k = 1 := hk.2
     show ρ (t * k * t⁻¹) = 1
     rw [map_mul, map_mul, map_inv, hk2, mul_one, mul_inv_cancel]
@@ -216,7 +216,7 @@ private theorem d33_Mp_normal (h : HypD32 Tdot Mdp Qm Qp QV) :
   have : Mdp.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h.normal)
   refine RonanD33.le_normalizer_of_forall_conj_mem ?_
   rintro _ ⟨g, -, rfl⟩ _ ⟨x, hx, rfl⟩
-  exact ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem inferInstance x hx g, by simp⟩
+  exact ⟨g * x * g⁻¹, Subgroup.Normal.conj_mem x hx g, by simp⟩
 
 omit [Finite W] in
 private theorem d33_fixed_eq (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ π) :
@@ -465,7 +465,7 @@ private theorem d33_cases (h : HypD32 Tdot Mdp Qm Qp QV) (d : D33Data QV Qm ρ �
       exact ⟨RonanD33.phiPre_le Mdp hx, hΦ (RonanD33.phiPre_map_le hker ⟨x, hx, rfl⟩)⟩
     have hNT : ∀ t ∈ Tdot, ∀ x ∈ N, t * x * t⁻¹ ∈ N := by
       intro t ht x hx
-      refine ⟨Subgroup.Normal.conj_mem inferInstance x hx.1 t, ?_⟩
+      refine ⟨Subgroup.Normal.conj_mem x hx.1 t, ?_⟩
       show ρ (t * x * t⁻¹) ∈ N'
       rw [map_mul, map_mul, map_inv]
       exact hT (ρ t) (Subgroup.mem_map_of_mem ρ ht) (ρ x) hx.2

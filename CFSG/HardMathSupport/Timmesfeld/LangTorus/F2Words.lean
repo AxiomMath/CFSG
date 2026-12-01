@@ -120,7 +120,7 @@ theorem entriesOp_idE_aux (n : ℕ) (p : ℕ) (hp : p < dim τ) :
 
 theorem entriesOp_idE : entriesOp τ R (idE τ) = 1 := by
   refine ext_posVec fun p hp => ?_
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   unfold idE
   rw [entriesOp_idE_aux _ _ hp, ite_eq_left hp]
 

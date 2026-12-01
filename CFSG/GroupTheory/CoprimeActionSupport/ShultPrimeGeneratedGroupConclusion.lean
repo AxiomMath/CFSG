@@ -138,7 +138,7 @@ theorem conclusion {F : Type*} [Field F] [IsAlgClosed F]
     intro n
     induction n with
     | zero => intro w; simp
-    | succ k ih => intro w; rw [pow_succ, LinearEquiv.mul_apply, ih, hTapply, pow_succ, map_mul]; rfl
+    | succ k ih => intro w; rw [pow_succ, mul_apply_eq_comp, ih, hTapply, pow_succ, map_mul]; rfl
   have hT : T ^ r = 1 := by
     ext w
     rw [hTpow, hdr]; simp
@@ -155,7 +155,7 @@ theorem conclusion {F : Type*} [Field F] [IsAlgClosed F]
       intro n
       induction n with
       | zero => simp
-      | succ k ih => rw [pow_succ, map_mul, Module.End.mul_apply, h1, ih]
+      | succ k ih => rw [pow_succ, map_mul, mul_apply_eq_comp, h1, ih]
     simpa [sub_eq_zero] using this n
   have hcov : ∀ e : E, (T : W →ₗ[F] W) * σ e =
       σ (α e) * (T : W →ₗ[F] W) := by
@@ -176,7 +176,7 @@ theorem conclusion {F : Type*} [Field F] [IsAlgClosed F]
         intro n
         induction n with
         | zero => intro w hw; simpa using hw
-        | succ k ih => intro w hw; rw [pow_succ, LinearEquiv.mul_apply]; exact ih _ (hST hw)
+        | succ k ih => intro w hw; rw [pow_succ, mul_apply_eq_comp]; exact ih _ (hST hw)
       exact this n w hw)
     let S' : Subrepresentation τ := ⟨S, fun g v hv => hall g v hv⟩
     rcases hirr.eq_bot_or_eq_top S' with h | h

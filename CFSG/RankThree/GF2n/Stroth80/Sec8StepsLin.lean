@@ -16,7 +16,7 @@ theorem ker_sub_one_eq_orthogonal_range {F E : Type} [Field F] [AddCommGroup E] 
     LinearMap.ker (x - 1) = β.orthogonal (LinearMap.range (x - 1)) := by
   have key : ∀ u v : E, β ((x - 1) u) v = β (x u) (v - x v) := by
     intro u v
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hiso]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hiso]
   ext v
   constructor
   · intro hv
@@ -327,7 +327,7 @@ theorem thm111_core {F E : Type} [Field F] [AddCommGroup E] [Module F E] [Finite
       have hs1 : s ∈ LinearMap.range (X - 1) := (Submodule.mem_inf.mp hs).1
       have hLs : L s = s := by
         have h2 : (L - 1) s = 0 := congrArg Subtype.val h0
-        rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h2
+        rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h2
         exact h2
       have hsE2 : s ∈ LinearMap.range (X' - 1) := by
         rw [hE'']

@@ -203,9 +203,9 @@ theorem even_of_isSquare_pow {p e : ℕ} (hp : p.Prime) (h : IsSquare (p ^ e)) :
     rintro rfl
     rw [mul_zero] at hm
     exact (pow_pos hp.pos e).ne' hm
-  have hval := congrArg (padicValNat p) hm
-  rw [padicValNat.prime_pow, padicValNat.mul hm0 hm0] at hval
-  exact ⟨padicValNat p m, by omega⟩
+  have hval := congrArg (multiplicity p) hm
+  rw [Nat.multiplicity_prime_pow, Nat.multiplicity_mul hm0 hm0] at hval
+  exact ⟨multiplicity p m, by omega⟩
 
 private theorem le_orbLen_even {p e B : ℕ} (hE : Even e) (hB : B ≤ p ^ e) (_hp : 1 ≤ p) :
     (B - 1) / (2 * (p - 1)) ≤ orbLen p e := by

@@ -30,13 +30,11 @@ theorem inf_centralizer_toG (s : SE) :
     obtain ⟨hgS, hgc⟩ := mem_inf.mp hg
     obtain ⟨c, rfl⟩ := D.exists_toG hgS
     refine mem_map.mpr ⟨c, mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    have h := mem_centralizer_singleton_iff.mp hgc
-    rw [← map_mul, ← map_mul] at h
-    exact D.toG_injective h
+    exact Commute.of_map D.toG_injective (mem_centralizer_singleton_iff.mp hgc)
   · intro hg
     obtain ⟨c, hc, rfl⟩ := mem_map.mp hg
     refine mem_inf.mpr ⟨D.toG_mem c, mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp hc]
+    exact (mem_centralizer_singleton_iff.mp hc).map D.toG
 
 theorem card_inf_centralizer_toG (s : SE) :
     Nat.card ↥((D.S : Subgroup G) ⊓ centralizer ({D.toG s} : Set G)) =

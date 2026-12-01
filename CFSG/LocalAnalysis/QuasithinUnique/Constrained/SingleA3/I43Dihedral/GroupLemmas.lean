@@ -79,10 +79,10 @@ theorem natCard_centralizer_singleton_mulEquiv {H : Type*} [Group H] (φ : G ≃
   · have hx := x.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
     apply φ.injective
-    simpa using hx
+    simpa using hx.eq
   · have hy := y.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map φ
 
 theorem exists_comm_subgroup_of_mulEquiv {H : Type*} [Group H] (φ : G ≃* H) (z : G)
     {T : Subgroup H} (hTC : T ≤ Subgroup.centralizer {φ z})
@@ -96,7 +96,7 @@ theorem exists_comm_subgroup_of_mulEquiv {H : Type*} [Group H] (φ : G ≃* H) (
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := Subgroup.mem_centralizer_singleton_iff.mp (hTC ht)
     apply φ.injective
-    simpa using h
+    simpa using h.eq
   · rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, hcomm s hs t ht]

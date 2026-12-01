@@ -425,7 +425,7 @@ theorem blockDegree_eq_one_or_even_of_formAdj_eq {ι F : Type} [Fintype ι] [Dec
       rw [← hc, Algebra.algebraMap_eq_smul_one]
       exact (Submodule.mem_span_singleton).mpr ⟨c, rfl⟩
     have hfin : Module.finrank F K = 1 :=
-      (finrank_eq_one_iff_of_nonzero (1 : K) one_ne_zero).mpr hspan
+      (finrank_eq_one_iff_of_ne_zero (1 : K) one_ne_zero).mpr hspan
     rw [← hπdeg, hfin]
   · right
     have h2 : tauK ^ 2 = 1 := by

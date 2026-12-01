@@ -62,7 +62,7 @@ theorem exists_conjAut_fieldAut_proj (A : GL (Fin n) K) (σ : K ≃+* K)
       (Matrix.SpecialLinearGroup.map σ.toRingHom g),
     by rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj],
     by
-      rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe]
       rfl⟩
 
 theorem exists_conjAut_fieldAut_dualAut_proj (A : GL (Fin n) K) (σ : K ≃+* K)
@@ -76,7 +76,7 @@ theorem exists_conjAut_fieldAut_dualAut_proj (A : GL (Fin n) K) (σ : K ≃+* K)
       (Matrix.SpecialLinearGroup.map σ.toRingHom (Matrix.SpecialLinearGroup.transpose g⁻¹)),
     by rw [MulAut.mul_apply, MulAut.mul_apply, dualAut_proj, fieldAut_proj, conjAut_proj],
     by
-      rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe]
       rfl⟩
 
 theorem fix_tvec_of_conjAut_fieldAut (hn : 3 ≤ n) {W : Submodule K (Fin n → K)} (hW0 : W ≠ ⊥)

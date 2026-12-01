@@ -239,7 +239,7 @@ theorem split_exists_hom_W (hT : rootDiagUnit τ ta ∈ S.D.torus)
   have hfix : ∀ u, Matrix.SpecialLinearGroup.map σQ.toRingHom (slSubfieldIncl K ν u) =
       slSubfieldIncl K ν u := fun u => by
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       coe_slSubfieldIncl, Matrix.map_apply]
     exact (mem_fixSubfield σQ).1
       (((u : GL (Fin ν) ↥K) : Matrix (Fin ν) (Fin ν) ↥K) i j).2
@@ -248,7 +248,7 @@ theorem split_exists_hom_W (hT : rootDiagUnit τ ta ∈ S.D.torus)
     intro Y hY
     obtain ⟨c, hc⟩ := exists_map_eq_of_forall_mem_range K.subtype_injective Y fun i j => by
       have := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) hY
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe,
         Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
       exact ⟨⟨_, (mem_fixSubfield σQ).2 this⟩, rfl⟩
     refine ⟨Matrix.SpecialLinearGroup.toGLKerEquiv c, ?_⟩

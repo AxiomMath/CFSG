@@ -316,7 +316,7 @@ theorem Setup27.fHhat_conj (hF : H.FacSit S₁ S₂) (g : Hh27 (Sy ⊓ Wt))
   rw [mem_comap] at hx ⊢
   rw [map_mul, map_mul, map_inv]
   rw [hF.sup_eq] at hx ⊢
-  exact Subgroup.Normal.conj_mem inferInstance _ hx _
+  exact Subgroup.Normal.conj_mem (H := layer (Ntil27 (Sy ⊓ Wt))) (H.piH27 x) hx (H.piH27 g)
 
 theorem Setup27.that_conj_lam₁ (hF : H.FacSit S₁ S₂) {x : Hh27 (Sy ⊓ Wt)}
     (hx : x ∈ fLam₁ H.piH27 S₁ S₂) : H.that * x * H.that⁻¹ ∈ fLam₂ H.piH27 S₁ S₂ := by

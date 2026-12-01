@@ -231,7 +231,7 @@ theorem ggQTwoUFrame_of_cfg_sp {K : Type} [Field K] [Finite K] [CharP K 2] (hK :
       apply LinearMap.ext
       intro v
       obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-      simp only [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+      simp only [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
       rw [hρ'act A d w, hA₁ (Matrix.mulVec (((A : GL (Fin n) M)) : Matrix (Fin n) (Fin n) M) d) w]
       conv_rhs => rw [hA₁ d w]
       rw [hρ'act u' (Matrix.mulVec (((A₁ : GL (Fin n) M)) : Matrix (Fin n) (Fin n) M) d) (g₀ w)]

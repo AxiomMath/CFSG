@@ -28,11 +28,12 @@ private theorem CFSG.section11_map_subtype_le_normalizer_of_normal
   · intro hx
     rcases hx with ⟨h, hhH, rfl⟩
     exact Subgroup.mem_map_of_mem K.subtype
-      (Subgroup.Normal.conj_mem inferInstance h hhH ⟨k, hk⟩)
+      (Subgroup.Normal.conj_mem h hhH ⟨k, hk⟩)
   · intro hx
     rcases hx with ⟨h, hhH, hhx⟩
     refine ⟨(⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem inferInstance h hhH ((⟨k, hk⟩ : K)⁻¹)
+    · simpa using
+        Subgroup.Normal.conj_mem h hhH ((⟨k, hk⟩ : K)⁻¹)
     · calc
         (((⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩ : K) : G) =
             k⁻¹ * ((h : K) : G) * k := by rfl

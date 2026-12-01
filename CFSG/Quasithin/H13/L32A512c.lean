@@ -311,8 +311,9 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
       Nat.le_of_mul_le_mul_right (e1.le.trans hcard4) hpos
     have hidx0 : (fixV (autI hWe A)).index ≠ 0 := Subgroup.index_ne_zero_of_finite
     by_contra h
+    rw [Nat.padicValNat_def] at h
     have h8 : 2 ^ 3 ∣ (fixV (autI hWe A)).index :=
-      (Nat.pow_dvd_pow 2 (by omega)).trans pow_padicValNat_dvd
+      (Nat.pow_dvd_pow 2 (by omega)).trans (pow_multiplicity_dvd 2 _)
     have h8' := Nat.le_of_dvd (Nat.pos_of_ne_zero hidx0) h8
     norm_num at h8'
     omega
@@ -468,7 +469,8 @@ theorem lemma14_5_12CaseOne_holds : Lemma14_5_12CaseOne := by
     show ψ ⟨t', hTH ht'⟩ ∈ Subgroup.centralizer ({c} : Set (MulAut (IntMod W hWe)))
     rw [Subgroup.mem_centralizer_singleton_iff]
     by_cases h1 : ψ ⟨t', hTH ht'⟩ = 1
-    · rw [h1, one_mul, mul_one]
+    · rw [h1]
+      exact Commute.one_left c
     · have hmemT : ψ ⟨t', hTH ht'⟩ ∈ autI hWe T := convI_mem_autI hWe ht' (hHW (hTH ht'))
       rw [eq_of_mem_of_card_eq_two hT2 hmemT hσtT h1 hσt1]
       exact hct.symm

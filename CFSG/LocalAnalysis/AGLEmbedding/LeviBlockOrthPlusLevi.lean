@@ -121,7 +121,7 @@ theorem smul_flag_of_plusCut {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ F
   · rintro _ ⟨v, hv, rfl⟩
     exact mapsTo_of_plusCut hg v hv
   · change g (g⁻¹ v) = v
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
 
 @[expose] def plusFinIdx {a b : ℕ} (hb : b ≤ r) (k : Fin (b - a)) : Fin r :=

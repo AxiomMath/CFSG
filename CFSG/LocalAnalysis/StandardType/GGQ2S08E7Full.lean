@@ -173,10 +173,10 @@ theorem e7_closure_maps_roots {w : E7G}
     | mul x y _ _ ihx ihy =>
         refine ⟨?_, ?_⟩
         · intro s hs
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           exact ihx.1 (y s) (ihy.1 s hs)
         · intro s hs
-          rw [_root_.mul_inv_rev, LinearEquiv.mul_apply]
+          rw [_root_.mul_inv_rev, mul_apply_eq_comp]
           exact ihy.2 (x⁻¹ s) (ihx.2 s hs)
     | inv x _ ihx =>
         refine ⟨ihx.2, ?_⟩

@@ -77,7 +77,7 @@ theorem diagTau_pow_three {τ : K} (hτ : τ ^ 3 = 1) : diagTau hτ ^ 3 = 1 := b
     calc τ ^ 2 * (τ ^ 2 * τ ^ 2) = (τ ^ 3) ^ 2 := by ring
       _ = 1 := by rw [hτ, one_pow]
   have h3 : τ * (τ * τ) = 1 := by rw [← hτ]; ring
-  fin_cases i <;> fin_cases j <;> simp [pow_three, mul_apply, Fin.sum_univ_three, h3, h6]
+  fin_cases i <;> fin_cases j <;> simp [pow_three, h3, h6]
 
 theorem cycThree_pow_three : (cycThree : GL (Fin 3) K) ^ 3 = 1 :=
   CFSG.RankThree.PartTwo.Sec4.cycThree_pow_three
@@ -89,7 +89,7 @@ theorem diagTau_mul_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
   have h3 : τ * (τ * τ) = 1 := by rw [← hτ]; ring
   simp only [Units.val_mul, coe_diagTau, coe_cycThree, GeneralLinearGroup.coe_scalar,
     Units.val_mk0]
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h3, sq]
+  fin_cases i <;> fin_cases j <;> simp [h3, sq]
 
 theorem mk_cycThree_ne {D : GL (Fin 3) K} (hD : ((D⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)
     2 0 = 0) : ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) ≠ ProjGenLinGroup.mk D := by
@@ -100,9 +100,9 @@ theorem mk_cycThree_ne {D : GL (Fin 3) K} (hD : ((D⁻¹ : GL (Fin 3) K) : Matri
   obtain ⟨u, hu⟩ := h1
   have h2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) hu
   simp only [GeneralLinearGroup.coe_scalar, Units.val_mul, coe_cycThree] at h2
-  simp [mul_apply, Fin.sum_univ_three] at h2
-  rw [← Matrix.coe_units_inv, hD] at h2
-  exact u.ne_zero h2
+  have h2' : (↑u : K) = ((↑(D⁻¹ : GL (Fin 3) K)) : Matrix (Fin 3) (Fin 3) K) 2 0 := by
+    simpa [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three] using h2
+  exact u.ne_zero (h2'.trans hD)
 
 variable [Finite K]
 
@@ -172,7 +172,7 @@ theorem not_hasType424_projImage_glPi (hK : PiField π p f K) (hq : ModThree π 
     · rw [pow_one, hinv]
       simp
     · rw [← inv_pow, pow_two, Units.val_mul, hinv]
-      simp [mul_apply, Fin.sum_univ_three]
+      simp
 
 theorem not_hasType424_of_isSolvable {Γ : Type} [Group Γ] (hΓ : Group.IsSolvable Γ) :
     ¬ Sec11.KS11Lie2Proof.HasType424 Γ := by
@@ -181,7 +181,23 @@ theorem not_hasType424_of_isSolvable {Γ : Type} [Group Γ] (hΓ : Group.IsSolva
   have hL := Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hLp this
   subst hL
   obtain ⟨-, -, u, v, huv⟩ := hLq
-  exact huv (Subsingleton.elim _ _)
+  -- `HasQuotient.Quotient` is no longer unfolded by instance search, so the
+  -- `Subsingleton` instances of these quotients of the trivial group must be
+  -- unfolded by hand.
+  have h1 : Subsingleton ((⊥ : Subgroup Γ) ⧸
+      aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ)) := by
+    change Subsingleton (Quotient (QuotientGroup.leftRel
+      (aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ))))
+    infer_instance
+  have h2 : Subsingleton (((⊥ : Subgroup Γ) ⧸
+        aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ)) ⧸
+      Subgroup.center ((⊥ : Subgroup Γ) ⧸
+        aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ))) := by
+    change Subsingleton (Quotient (QuotientGroup.leftRel
+      (Subgroup.center ((⊥ : Subgroup Γ) ⧸
+        aschbacherSolvableCore 3 ↥(⊥ : Subgroup Γ)))))
+    infer_instance
+  exact huv (h2.elim _ _)
 
 omit [Finite K] in
 theorem not_hasType424_projImage_glPi_two (hK : PiField false p f K) (h2 : p ^ f = 2) :

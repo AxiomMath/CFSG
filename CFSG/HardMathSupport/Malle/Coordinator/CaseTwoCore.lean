@@ -43,9 +43,9 @@ theorem card_centralizer_subtype (K : Subgroup G) (w : K) :
       Subgroup.coe_subtype]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
+      exact ⟨y.2, hy.map K.subtype⟩
     · rintro ⟨hxK, hx⟩
-      exact ⟨⟨x, hxK⟩, Subtype.ext (by simpa using hx), rfl⟩
+      exact ⟨⟨x, hxK⟩, Commute.of_map K.subtype_injective hx, rfl⟩
   rw [← h, Subgroup.card_map_of_injective K.subtype_injective]
 
 section Core

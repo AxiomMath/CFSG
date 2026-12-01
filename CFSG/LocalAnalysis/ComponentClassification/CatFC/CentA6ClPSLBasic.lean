@@ -14,7 +14,7 @@ namespace PSLA6
 
 theorem det_eq_one_of_perfect {Q : Type*} [Group Q] (hQ : commutator Q = ⊤) {n : ℕ} {K : Type*}
     [Field K] (f : Q →* GL (Fin n) K) (g : Q) : Matrix.GeneralLinearGroup.det (f g) = 1 := by
-  have h := Abelianization.commutator_subset_ker
+  have h := Group.Abelianization.commutator_le_ker
     ((Matrix.GeneralLinearGroup.det (n := Fin n) (R := K)).comp f)
   have hg : g ∈ commutator Q := by rw [hQ]; exact Subgroup.mem_top g
   exact MonoidHom.mem_ker.mp (h hg)

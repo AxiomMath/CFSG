@@ -53,7 +53,7 @@ theorem suppIn_single [DecidableEq (Fin n)] {S : Set (Fin n)} {a b : Fin n} (ha 
 theorem SuppIn.mul_eq_zero {S T : Set (Fin n)} (hST : Disjoint S T)
     {N M : Matrix (Fin n) (Fin n) R} (hN : SuppIn S N) (hM : SuppIn T M) : N * M = 0 := by
   ext a b
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   refine Finset.sum_eq_zero fun c _ => ?_
   by_cases h : N a c = 0
   · rw [h, zero_mul]

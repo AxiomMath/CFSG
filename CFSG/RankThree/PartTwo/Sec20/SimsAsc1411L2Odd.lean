@@ -4,6 +4,7 @@ import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L2OddWords
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.Models.PGLSimple
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Tools
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -53,7 +54,7 @@ private theorem asc82Item1411_L2_sq (X : Type) [Group X] [Finite X] (L S : Subgr
   exact hy
 
 theorem asc82Item1411_L2_25 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
-    [Fact (Nat.Prime 5)] (h : Hyp1411 X L S)
+ (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
       CFSG.Assembly.RankThreeEven.projSL 2 (GaloisField 5 2)))
     (hS : IsCyclic ↥(S.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)))) :
@@ -65,7 +66,7 @@ theorem asc82Item1411_L2_25 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
   exact exists_word1411_L2_25 (by rw [GaloisField.card 5 2 (by norm_num)]; norm_num) α hα
 
 theorem asc82Item1411_L2_49 (X : Type) [Group X] [Finite X] (L S : Subgroup X)
-    [Fact (Nat.Prime 7)] (h : Hyp1411 X L S)
+ (h : Hyp1411 X L S)
     (hL : Nonempty (L.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)) ≃*
       CFSG.Assembly.RankThreeEven.projSL 2 (GaloisField 7 2)))
     (hS : IsCyclic ↥(S.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X)))) :

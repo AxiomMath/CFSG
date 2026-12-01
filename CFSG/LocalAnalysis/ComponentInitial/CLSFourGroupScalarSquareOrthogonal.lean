@@ -44,7 +44,7 @@ theorem apply_of_mem_positiveSquareKernel {A : V ≃ₗ[K] V} {b : K} (hb : b �
     (hv : v ∈ positiveSquareKernel A b) : A v = b • v := by
   have h := LinearMap.mem_ker.1 hv
   simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearEquiv.coe_coe,
-    Module.End.one_apply, sub_eq_zero] at h
+    one_apply_eq_self, sub_eq_zero] at h
   calc A v = b • (b⁻¹ • A v) := by rw [smul_smul, mul_inv_cancel₀ hb, one_smul]
     _ = b • v := by rw [h]
 
@@ -52,7 +52,7 @@ theorem apply_of_mem_negativeSquareKernel {A : V ≃ₗ[K] V} {b : K} (hb : b �
     (hv : v ∈ negativeSquareKernel A b) : A v = (-b) • v := by
   have h := LinearMap.mem_ker.1 hv
   simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearEquiv.coe_coe,
-    Module.End.one_apply, add_eq_zero_iff_eq_neg] at h
+    one_apply_eq_self, add_eq_zero_iff_eq_neg] at h
   calc A v = b • (b⁻¹ • A v) := by rw [smul_smul, mul_inv_cancel₀ hb, one_smul]
     _ = (-b) • v := by rw [h, smul_neg, neg_smul]
 

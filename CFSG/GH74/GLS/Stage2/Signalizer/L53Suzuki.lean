@@ -62,11 +62,11 @@ theorem Kalg_unit [Finite W] (h : SuzukiData na nb) {k : Module.End (ZMod p) W}
     rcases h.irr (LinearMap.ker k) (fun w hw => by
         rw [LinearMap.mem_ker] at hw ⊢
         have := congrArg (fun f => f w) hka
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [this, hw, map_zero]) (fun w hw => by
         rw [LinearMap.mem_ker] at hw ⊢
         have := congrArg (fun f => f w) hkb
-        simp only [Module.End.mul_apply] at this
+        simp only [mul_apply_eq_comp] at this
         rw [this, hw, map_zero]) with hbot | htop
     · exact hbot
     · exfalso; apply hk0; ext w
@@ -117,11 +117,11 @@ theorem suzuki_coord [Finite W] (h : SuzukiData na nb) :
     refine ⟨?_, ?_⟩
     · rw [hsmul, hsmul]
       have := congrArg (fun f => f w) h1
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact this.symm
     · rw [hsmul, hsmul]
       have := congrArg (fun f => f w) h2
-      simp only [Module.End.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       exact this.symm
   obtain ⟨w₀, hw₀⟩ : ∃ w, na w ≠ 0 := by
     by_contra hcon
@@ -138,7 +138,7 @@ theorem suzuki_coord [Finite W] (h : SuzukiData na nb) :
   set r : Kalg na nb := ⟨mu na nb, Algebra.self_mem_adjoin_singleton (ZMod p) (mu na nb)⟩ with hr
   have hna2 : na e₂ = r • e₁ := by
     rw [hsmul]
-    simp only [hr, mu, he₂, LinearMap.add_apply, Module.End.mul_apply]
+    simp only [hr, mu, he₂, LinearMap.add_apply, mul_apply_eq_comp]
     rw [hna1, map_zero, add_zero]
   have hL1 : e₁ ≠ 0 := hw₀
   let f : (Kalg na nb) × (Kalg na nb) →ₗ[Kalg na nb] W :=

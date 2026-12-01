@@ -126,10 +126,10 @@ theorem vXi_eq_iK (h2 : (2 : F) ≠ 0) : vXi D = iK h2 !![1, -D.θ; D.θ, 1] := 
   rcases s with i | i | ⟨⟩
   · fin_cases i
     all_goals simp [vXi, mk7, alg_two]
-    all_goals linear_combination (-1) * h
+    linear_combination (-1) * h
   · fin_cases i
     all_goals simp [vXi, mk7, alg_two]
-    all_goals linear_combination (-1) * h
+    linear_combination (-1) * h
   · simp [vXi, mk7, alg_two]
     linear_combination (-D.θ) * h
 

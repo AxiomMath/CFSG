@@ -94,11 +94,11 @@ def CFSG.proposition_2_2_conjugateMap (x : G) (u : rho →ₗ proposition_2_2_si
   intro h
   ext v
   have hu :
-      u (rho ⟨x * h.val * x⁻¹, Subgroup.Normal.conj_mem hN h h.prop x⟩ v) =
-        (proposition_2_2_sigma H iota) ⟨x * h.val * x⁻¹, Subgroup.Normal.conj_mem hN h h.prop x⟩ (u v) :=
+      u (rho ⟨x * h.val * x⁻¹, hN.conj_mem h h.prop x⟩ v) =
+        (proposition_2_2_sigma H iota) ⟨x * h.val * x⁻¹, hN.conj_mem h h.prop x⟩ (u v) :=
     Representation.IntertwiningMap.isIntertwining
       (ρ := rho) (σ := proposition_2_2_sigma H iota) u
-      (⟨x * h.val * x⁻¹, Subgroup.Normal.conj_mem hN h h.prop x⟩ : H) v
+      (⟨x * h.val * x⁻¹, hN.conj_mem h h.prop x⟩ : H) v
   convert hu using 1 <;> rfl
 
 omit [IsAlgClosed
@@ -474,11 +474,11 @@ def CFSG.p22b_funEval (ρ : Representation F H V) (g : G) :
     ext f
     change f (g * h.val) =
       ρ ⟨(g : G) * h.val * (g : G)⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop (g : G)⟩ (f g)
+        (inferInstance : H.Normal).conj_mem h h.prop (g : G)⟩ (f g)
     simpa [Theory.Representation.conjugateRep_apply, mul_assoc] using
       f.2
         ⟨(g : G) * h.val * (g : G)⁻¹,
-          Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop (g : G)⟩
+          (inferInstance : H.Normal).conj_mem h h.prop (g : G)⟩
         (g : G)
 
 noncomputable def CFSG.p22b_funBaseFunctionAt (ρ : Representation F H V) (g : G) (v : V) :
@@ -557,11 +557,11 @@ noncomputable def CFSG.p22b_funCosetEquiv (ρ : Representation F H V) (g : G) :
     ext f
     change f.1.1 (g * h.val) =
       ρ ⟨g * h.val * g⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⟩ (f.1.1 g)
+        (inferInstance : H.Normal).conj_mem h h.prop g⟩ (f.1.1 g)
     simpa [mul_assoc] using
       f.1.2
         ⟨g * h.val * g⁻¹,
-          Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⟩
+          (inferInstance : H.Normal).conj_mem h h.prop g⟩
         g
   refine RepEquiv.mk (LinearEquiv.ofBijective ev.toLinearMap ⟨?_, ?_⟩) ?_
   · intro f₁ f₂ hfg
@@ -834,9 +834,9 @@ theorem CFSG.p22b_conjugateRep_irreducible
     Representation.IsIrreducible (conjugateRep ρ g) := by
   let e : H ≃* H := {
     toFun := fun h => ⟨g⁻¹ * (h : G) * g, by
-      simpa using Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⁻¹⟩
+      simpa using (inferInstance : H.Normal).conj_mem h h.prop g⁻¹⟩
     invFun := fun h => ⟨g * (h : G) * g⁻¹, by
-      simpa using Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.prop g⟩
+      simpa using (inferInstance : H.Normal).conj_mem h h.prop g⟩
     left_inv := by
       intro a
       apply Subtype.ext

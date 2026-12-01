@@ -99,7 +99,7 @@ theorem trOK_sound (hX : PRep 1365 11 X x) (hY : PRep 1365 11 Y y) (hXi : PRep 1
     ∀ k < n, ∃ g ∈ Subgroup.closure {g | ∃ w ∈ H, wP x y w = g}, (g root : Nat) = tpt R k := by
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro hk
     have hk' := allN_spec h k hk
     simp only [CFSG.KC.Pack.strictB_eq] at hk'

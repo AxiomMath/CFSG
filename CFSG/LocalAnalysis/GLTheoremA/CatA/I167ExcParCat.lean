@@ -43,13 +43,14 @@ private theorem exc_cat_twoPart_aux1 {k j : ℕ} (hk : 1 ≤ k) (hj : 1 ≤ j) :
 private theorem exc_cat_twoPart_aux2 {a x : ℕ} (hx : Odd x) :
     padicValNat 2 (2 ^ a * x) = a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.mul (by positivity) hx.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd
+  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
+    Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd
       (fun hd => Nat.not_even_iff_odd.2 hx (even_iff_two_dvd.2 hd)), Nat.add_zero]
 
 private theorem exc_cat_twoPart_aux3 {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     padicValNat 2 (orderD n (2 ^ k)) = k * (n * (n - 1)) := by
-  rw [← Nat.factorization_def (orderD n (2 ^ k)) Nat.prime_two]
+  rw [Nat.padicValNat_def, Nat.multiplicity_eq_factorization Nat.prime_two]
   exact CFSG.SeitzReduction.OmegaPilot.factorization_two_ordD hk hn
 
 private theorem exc_cat_twoPart_aux4 (k : ℕ) (hk : 1 ≤ k) :

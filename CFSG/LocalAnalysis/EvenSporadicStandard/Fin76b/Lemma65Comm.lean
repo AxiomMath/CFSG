@@ -37,7 +37,7 @@ theorem isPerfect_alternatingGroup_five : Group.IsPerfect (alternatingGroup (Fin
 
 theorem exists_lift_ker_of_solvable {P Γ : Type*} [Group P] [Group Γ] [Group.IsSolvable Γ]
     (N : Subgroup P) [N.Normal] (H : Subgroup P) (hNH : N ⊔ H = ⊤) (ρ : H →* Γ)
-    (hperf : ∀ k, derivedSeries (P ⧸ N) k = ⊤) :
+    (hperf : ∀ k, Subgroup.derivedSeries (P ⧸ N) k = ⊤) :
     ∀ x : P, ∃ c : H, ρ c = 1 ∧ (c : P)⁻¹ * x ∈ N := by
   intro x
   let πH : H →* P ⧸ N := (QuotientGroup.mk' N).comp H.subtype
@@ -53,13 +53,13 @@ theorem exists_lift_ker_of_solvable {P Γ : Type*} [Group P] [Group Γ] [Group.I
     have := (inferInstance : N.Normal).conj_mem n hn h⁻¹
     simpa [mul_assoc] using this
   obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := Γ)
-  have h1 := map_derivedSeries_le_derivedSeries ρ k
-  have h2 := map_derivedSeries_eq hsurj k
+  have h1 := Subgroup.map_derivedSeries_le_derivedSeries ρ k
+  have h2 := Subgroup.map_derivedSeries_eq hsurj k
   rw [hperf k] at h2
-  have hxq : (QuotientGroup.mk x : P ⧸ N) ∈ (derivedSeries H k).map πH := by rw [h2]; trivial
+  have hxq : (QuotientGroup.mk x : P ⧸ N) ∈ (Subgroup.derivedSeries H k).map πH := by rw [h2]; trivial
   obtain ⟨c, hc, hcx⟩ := hxq
   refine ⟨c, ?_, ?_⟩
-  · have : ρ c ∈ derivedSeries Γ k := h1 ⟨c, hc, rfl⟩
+  · have : ρ c ∈ Subgroup.derivedSeries Γ k := h1 ⟨c, hc, rfl⟩
     rw [hk] at this
     exact this
   · have : (QuotientGroup.mk (c : P) : P ⧸ N) = QuotientGroup.mk x := hcx
@@ -169,7 +169,7 @@ theorem B_centralizes_S (h : InnerConfig G L z t T₀) (hE : EConfig L T₀ E t)
     intro g hg
     exact hle hg
   have := hNnormal
-  have hQperf : ∀ k, derivedSeries (↥MB ⧸ M.subgroupOf MB) k = ⊤ := by
+  have hQperf : ∀ k, Subgroup.derivedSeries (↥MB ⧸ M.subgroupOf MB) k = ⊤ := by
     obtain ⟨e⟩ := hB
     let φ : alternatingGroup (Fin 5) →* ↥MB ⧸ M.subgroupOf MB :=
       ((QuotientGroup.mk' (M.subgroupOf MB)).comp (Subgroup.inclusion hBleMB)).comp

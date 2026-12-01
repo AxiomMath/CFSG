@@ -99,7 +99,7 @@ theorem wD_facts :
         c * D.E.φ wDE = D.E.φ wDE * c) ∧
       D.E.φ wDE * D.E.φ wDE = invRep v1 v2 v3 s t 0 := by
   refine ⟨Subgroup.mem_inf.2 ⟨AlpEmb.φ_mem D.E _, ?_⟩, fun c hc => ?_, ?_⟩
-  · rw [mem_centralizer_singleton_iff, D.invRep_eq 3, ← map_mul, ← map_mul, wDE_comm_rep]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq, D.invRep_eq 3, ← map_mul, ← map_mul, wDE_comm_rep]
   · have hc' := hc
     rw [show (3 : Fin 7) = ![3, 5, 6] 0 from rfl, AlpEmb.centralizer_genCent D.E D.hF 0,
       AlpEmb.closure_genCent D.E] at hc'

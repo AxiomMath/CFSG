@@ -59,7 +59,7 @@ theorem zero : BC (τ := τ) f (0 : Module.End R (RootModule τ R)) 0 := fun _ =
 
 theorem mul {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
     (h : BC f A B) (h' : BC f A' B') : BC f (A * A') (B * B') := fun b => by
-  rw [Module.End.mul_apply, h.apply, h' b, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, h.apply, h' b, mul_apply_eq_comp]
 
 theorem add {A A' : Module.End R (RootModule τ R)} {B B' : Module.End S (RootModule τ S)}
     (h : BC f A B) (h' : BC f A' B') : BC f (A + A') (B + B') := fun b => by

@@ -101,7 +101,7 @@ theorem linear_case (hGA : CFSG.Open.GriessAllModelsStatement) {Y : Type} [Group
   have hn0 : 0 < n := by
     rcases Nat.eq_zero_or_pos n with rfl | h
     · have := hq.2
-      have : Subsingleton (StatedProj (StatedSL 0 K)) := inferInstance
+      have : Subsingleton (StatedProj (StatedSL 0 K)) := Quotient.instSubsingletonQuotient _
       exact absurd e.injective.subsingleton (not_subsingleton _)
     · exact h
   have hn5 : 5 ≤ n := Nat.le_of_dvd hn0 hpn

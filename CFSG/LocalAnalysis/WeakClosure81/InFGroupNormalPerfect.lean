@@ -61,7 +61,7 @@ private theorem pCoreOf_le_map_solvableRadical {G : Type} [Group G] [Finite G]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsSolvable ↥(pCoreOf 2 J) := by
       have := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J).isNilpotent
-      exact IsNilpotent.to_isSolvable
+      exact Group.IsNilpotent.to_isSolvable
     exact Group.isSolvable_of_surjective
       (f := (Subgroup.subgroupOfEquivOfLe hQK).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hQK).symm.surjective

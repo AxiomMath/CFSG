@@ -50,19 +50,19 @@ theorem card_J : Nat.card J = 604800 := by
 
 theorem factorization_three : (604800 : ℕ).factorization 3 = 3 := by
   rw [Nat.factorization_def _ Nat.prime_three]
-  have h : padicValNat 3 22400 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 3 22400 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (604800 : ℕ) = 3 * (3 * (3 * 22400)) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem factorization_five : (604800 : ℕ).factorization 5 = 2 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   rw [Nat.factorization_def _ Nat.prime_five]
-  have h : padicValNat 5 24192 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  have h : multiplicity 5 24192 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
   rw [show (604800 : ℕ) = 5 * (5 * 24192) by norm_num,
-    padicValNat_base_mul (by norm_num) (by norm_num),
-    padicValNat_base_mul (by norm_num) (by norm_num), h]
+    multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem top_of_seeds {R : List (List ℕ)} (e0 : nthW R 0 = [0]) (e1 : nthW R 1 = [2])
     {T : Subgroup J} (h : ∀ k, wE (fP a b) (nthW R k) ∈ T) : T = ⊤ := by

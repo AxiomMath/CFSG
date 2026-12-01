@@ -26,13 +26,9 @@ theorem map_centralizer_single {K M : Type*} [Group K] [Group M] (φ : K →* M)
   simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    refine ⟨⟨a, rfl⟩, ?_⟩
-    rw [← map_mul, ← map_mul, ha]
+    exact ⟨⟨a, rfl⟩, ha.map φ⟩
   · rintro ⟨⟨a, rfl⟩, h⟩
-    refine ⟨a, ?_, rfl⟩
-    apply hφ
-    rw [map_mul, map_mul]
-    exact h
+    exact ⟨a, h.of_map hφ, rfl⟩
 
 theorem fiveLocal_top_iff {K M : Type*} [Group K] [Group M] (φ : K →* M)
     (hφ : Function.Injective φ) (x y : K) :
@@ -377,8 +373,7 @@ theorem a_spec : ∃ A : Subgroup (Equiv.Perm (Fin 100)),
           left_inv := fun x => rfl
           right_inv := fun y => rfl }
     rw [h1, hcs, Nat.card_eq_fintype_card, Fintype.card_subtype, ← hacount, aCommCount]
-    congr 1
-    refine Finset.filter_congr fun i _ => ?_
+    refine congrArg Finset.card (Finset.filter_congr fun i _ => ?_)
     have hrk := rep_of_validA (hvalA i.1 i.2)
     rw [mem_centralizer_singleton_iff, commA_iff hrU hrk]
     exact eq_comm
@@ -530,8 +525,7 @@ theorem hs_five_local {G : Type} [Group G] {L : Subgroup G}
       (Subgroup.mem_inf.1 hf).2))
   have hmodel := fiveLocal_model (σ u₁) (σ f₁) ((σ.orderOf_eq u₁).trans hu₁2)
     ((card_centralizer_equiv σ u₁).trans hcu₁)
-    (mem_centralizer_singleton_iff.2 (by
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hf₁c]))
+    (mem_centralizer_singleton_iff.2 (Commute.map (mem_centralizer_singleton_iff.1 hf₁c) σ))
     ((σ.orderOf_eq f₁).trans hf₁5)
   have h1 := FiveLocal.map_equiv σ.symm hmodel
   rw [MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply] at h1

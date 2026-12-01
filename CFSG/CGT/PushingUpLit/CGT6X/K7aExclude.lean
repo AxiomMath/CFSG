@@ -183,7 +183,7 @@ theorem graphField_fixed (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) (x : pro
       Matrix.SpecialLinearGroup.coe_one]
   have hamat : (a : Matrix (Fin 3) (Fin 3) K) = (N.map σ)ᵀ := by
     rw [ha, Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.coe_transpose,
-      RingHom.mapMatrix_apply, transpose_map]
+      transpose_map]
     rfl
   have hMt : Mᵀ = (c : K) • N.map σ := by
     have h1 := congrArg Matrix.transpose hgm

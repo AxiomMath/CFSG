@@ -32,7 +32,7 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic
 
 section Transport
 
-variable {E : Type} [Field E] [Finite E] [Fact (Nat.Prime 3)] [CharP E 3]
+variable {E : Type} [Field E] [Finite E] [CharP E 3]
 
 theorem exists_transport (Pm : GL (Fin 4) E)
     (hPm : conjTr (unitaryInvolution E 3 1) (Pm : Matrix (Fin 4) (Fin 4) E) *

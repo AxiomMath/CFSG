@@ -224,7 +224,7 @@ theorem hdRo7SUReduceUAux_move_map_restrict {p : ℕ} [Fact p.Prime] {V : Type}
     have hsw : s w = -w := by
       rw [← hv]
       change s (s v - v) = -(s v - v)
-      rw [map_sub, show s (s v) = v from by rw [← LinearEquiv.mul_apply, hinv]; rfl]
+      rw [map_sub, show s (s v) = v from by rw [← mul_apply_eq_comp, hinv]; rfl]
       abel
     have hfw : (s.toLinearMap - (LinearMap.id : V →ₗ[ZMod p] V)) w = (-2 : ZMod p) • w := by
       have h1 : s.toLinearMap w = -w := hsw
@@ -250,7 +250,7 @@ theorem hdRo7SUReduceUAux_refl_restrict {p : ℕ} [Fact p.Prime] {V : Type}
   refine ⟨?_, ?_⟩
   · ext u
     change s (s u) = u
-    rw [show s (s u) = (s * s) u from (LinearEquiv.mul_apply s s u).symm, hinv]
+    rw [show s (s u) = (s * s) u from (mul_apply_eq_comp s s (u : V)).symm, hinv]
     rfl
   · rw [← Submodule.finrank_map_subtype_eq U (ggLinMove (hdRo7SUReduceUAux_restrict U s hs)),
       hmap]

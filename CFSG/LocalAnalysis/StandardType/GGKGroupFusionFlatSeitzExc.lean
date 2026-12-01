@@ -108,15 +108,15 @@ theorem ggSeitzExc_quotComponent_equiv_flat
     (Group.isSolvable_of_isSolvable_injective (f := eM.symm.toMonoidHom) eM.symm.injective))
   have hQ := ggIsSolvable_quot_inf_generalizedFitting_flat hSch hyp
   obtain ⟨k, hk⟩ := ggExists_derivedSeries_le_of_isSolvable N hQ
-  have hk' : derivedSeries ↥H (k + 1) ≤ M := by
-    rw [derivedSeries_succ]
+  have hk' : Subgroup.derivedSeries ↥H (k + 1) ≤ M := by
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_mono hk hk
   set Q : Subgroup ↥H := CFSG.pCore 2 ↥H with hQdef
   set π : ↥H →* GGHypQuot H := QuotientGroup.mk' Q with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
   have hCM : C ≤ M.map π := by
     have h1 := ggLe_derivedSeries_of_perfect (ggComponent_perfect hC) (k + 1)
-    rw [← map_derivedSeries_eq hπs (k + 1)] at h1
+    rw [← Subgroup.map_derivedSeries_eq hπs (k + 1)] at h1
     exact h1.trans (Subgroup.map_mono hk')
   have hMQ : Q.subgroupOf M = ⊥ := by
     have hQn : (Q.subgroupOf M).Normal := Subgroup.Normal.subgroupOf inferInstance M
@@ -163,7 +163,7 @@ theorem ggSeitzExc_card_quotComponent_dvd_flat
   set π : ↥H →* GGHypQuot H := QuotientGroup.mk' Q with hπ
   have hCN : C ≤ N.map π := by
     have h1 := ggLe_derivedSeries_of_perfect (ggComponent_perfect hC) k
-    rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective Q) k] at h1
+    rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective Q) k] at h1
     exact h1.trans (Subgroup.map_mono hk)
   calc Nat.card ↥C ∣ Nat.card ↥(N.map π) := Subgroup.card_dvd_of_le hCN
     _ ∣ Nat.card ↥N := Subgroup.card_map_dvd (H := N) π

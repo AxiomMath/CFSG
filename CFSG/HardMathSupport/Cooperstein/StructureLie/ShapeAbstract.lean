@@ -99,7 +99,7 @@ theorem relIndex_map_eq_two (ρ : M →* LinearMap.GeneralLinearGroup (ZMod 2) W
   have hsqM : ρ (s * s) = 1 := by rw [map_mul]; exact hsq
   have hsl : ∀ z ∈ L, ρ s * ρ z * ρ s ∈ L.map ρ := by
     intro z hz
-    refine ⟨s * z * s⁻¹, Subgroup.Normal.conj_mem ‹L.Normal› z hz s, ?_⟩
+    refine ⟨s * z * s⁻¹, Subgroup.Normal.conj_mem z hz s, ?_⟩
     have : ρ (s * z * s⁻¹) = ρ s * ρ z * ρ s⁻¹ := by simp
     rw [this]
     have h1 : (ρ s)⁻¹ = ρ s := inv_eq_of_mul_eq_one_right hsq

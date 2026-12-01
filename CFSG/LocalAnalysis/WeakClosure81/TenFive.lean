@@ -38,7 +38,7 @@ def trivModSub (U : Submodule (ZMod 2) V) : Subgroup (LGL 2 V) where
   mul_mem' := by
     intro a b ha hb v
     have h1 : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-      rw [LinearEquiv.mul_apply]; abel
+      rw [mul_apply_eq_comp]; abel
     rw [h1]
     exact U.add_mem (ha (b v)) (hb v)
   inv_mem' := by

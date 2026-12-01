@@ -662,7 +662,9 @@ theorem lemma13_8_34_three (hNS : ¬ LieModel G .PSp 3 2 1)
   have hle8 : Nat.card fB.range ≤ 8 := Nat.le_of_dvd (by norm_num) hdvd
   have h4 : Nat.card fB.range ∣ 2 ^ 2 :=
     dvd_four_of_dvd_eight ⟨Nat.card fB.range, by omega⟩ hpos hdvd hne8
-  have hv : 2 ^ padicValNat 2 (Nat.card fB.range) ∣ 2 ^ 2 := pow_padicValNat_dvd.trans h4
+  have hv : 2 ^ padicValNat 2 (Nat.card fB.range) ∣ 2 ^ 2 := by
+    rw [Nat.padicValNat_def]
+    exact (pow_multiplicity_dvd 2 (Nat.card fB.range)).trans h4
   exact (pow_dvd_pow_iff (by norm_num) (by simp)).mp hv
 
 end Setting4

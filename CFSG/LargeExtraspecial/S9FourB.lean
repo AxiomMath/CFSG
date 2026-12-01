@@ -86,10 +86,10 @@ theorem timmesfeld_9_4_count (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : N
   obtain ⟨ρ, hρ, hD⟩ := timmesfeld_6_3_three hCE H hNo C ht ht1 hVQ hSp hh hb
   have hτR : x * t * x⁻¹ ∈ Rbar S g t := Lbar_le_Rbar ht hxL
   obtain ⟨r, hr⟩ : ∃ r : Rbar S g t, (r : S.O) = x * t * x⁻¹ := ⟨⟨_, hτR⟩, rfl⟩
-  have heI : resV haQ t r ∈ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
+  have heI : resV haQ t r ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
     rw [← hSp.eq_sp, ← range_resV haQ t]
     exact ⟨r, rfl⟩
-  obtain ⟨e, he⟩ : ∃ e : TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
+  obtain ⟨e, he⟩ : ∃ e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV haQ t r := ⟨⟨_, heI⟩, rfl⟩
   have heU : (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) ∈
       spPointRadical (beta H C ht ht1 hVQ) (aV ht) := by

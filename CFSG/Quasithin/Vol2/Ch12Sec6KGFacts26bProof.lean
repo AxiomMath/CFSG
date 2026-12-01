@@ -366,7 +366,7 @@ theorem eq_of_inv_mul_mem_center [Group.IsPerfect X] {α β : MulAut X}
           _ = (β s)⁻¹ * α s * ((β t)⁻¹ * α t) := by group }
   have hker : z.ker = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X)]
-    exact Abelianization.commutator_subset_ker z
+    exact Group.Abelianization.commutator_le_ker z
   refine MulEquiv.ext fun s => ?_
   have hs : s ∈ z.ker := hker ▸ Subgroup.mem_top s
   have h1 : (β s)⁻¹ * α s = 1 := congrArg Subtype.val hs

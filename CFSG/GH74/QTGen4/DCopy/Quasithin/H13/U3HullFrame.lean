@@ -313,7 +313,7 @@ theorem irred_F4 :
     · rw [h] at hinv
       intro w hw
       have := hinv _ (hinv w hw)
-      rwa [← LinearEquiv.mul_apply, ← map_mul, xGL_pow_four] at this
+      rwa [← mul_apply_eq_comp, ← map_mul, xGL_pow_four] at this
   have hX := pullSub_subSpace (Φ := S.Φ) hWV
   have hP1 : V1sub ≤ subSpace S.Φ W := pullSub_le_iff.1 (by rw [hX]; exact h1)
   have hP3 : subSpace S.Φ W ≤ V3sub := pullSub_le_iff.1 (by rw [hX]; exact h3)

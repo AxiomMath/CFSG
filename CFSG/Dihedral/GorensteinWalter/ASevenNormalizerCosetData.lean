@@ -85,14 +85,15 @@ theorem a7ThreeNormalizer_centralizer_card (x : ASevenCosetGroup)
   let : DecidablePred (fun y : ASevenCosetGroup =>
       y ∈ a7ThreeNormalizer ⊓ Subgroup.centralizer ({x} : Set ASevenCosetGroup)) := fun y => by
     apply decidable_of_iff (y ∈ a7ThreeNormalizer ∧ y * x = x * y)
-    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   let : Fintype (a7ThreeNormalizer ⊓ Subgroup.centralizer ({x} : Set ASevenCosetGroup) :
       Subgroup ASevenCosetGroup) :=
     Subtype.fintype _
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  simpa only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    a7ThreeNormalizer, a7U_normalizer_mem_iff] using
-    a7ThreeNormalizer_centralizer_count x ((a7U_normalizer_mem_iff x).mp hx) hx2 hx1
+  have h := a7ThreeNormalizer_centralizer_count x ((a7U_normalizer_mem_iff x).mp hx) hx2 hx1
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    a7ThreeNormalizer, a7U_normalizer_mem_iff] at h ⊢
+  exact h
 
 theorem a7ThreeNormalizer_involution_representatives :
     ∀ x : ASevenCosetGroup,

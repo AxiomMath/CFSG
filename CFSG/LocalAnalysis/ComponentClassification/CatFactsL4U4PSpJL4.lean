@@ -90,10 +90,8 @@ theorem mem_J₀_of_odd (hF3 : Fintype.card F = 3)
   obtain ⟨E, _, _, ρ, hE, hρ⟩ := exists_centralizer_embedding_card k (-1) toGL_k₀_sq hns
   let ι : C₀ F →* centralizer {k} :=
     (SpecialLinearGroup.toGL.comp (C₀ F).subtype).codRestrict _ fun x => by
-      rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, coe_subtype, hk,
-        ← map_mul, ← map_mul]
-      congr 1
-      exact mem_centralizer_singleton_iff.mp x.2
+      rw [mem_centralizer_singleton_iff, MonoidHom.comp_apply, coe_subtype, hk]
+      exact (mem_centralizer_singleton_iff.mp x.2).map SpecialLinearGroup.toGL
   have hι : Function.Injective ι := fun a b hab => by
     apply Subtype.ext
     apply SpecialLinearGroup.toGL_injective
@@ -228,8 +226,8 @@ theorem J₀_le_centralizer : J₀ F ≤ centralizer {proj 4 F k₀} := by
   have hSC : S₀ F ≤ C₀ F := commutator_le.2 fun a ha b hb =>
     mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
   rintro _ ⟨u, hu, rfl⟩
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    mem_centralizer_singleton_iff.mp (hSC hu)]
+  rw [mem_centralizer_singleton_iff]
+  exact (mem_centralizer_singleton_iff.mp (hSC hu)).map (proj 4 F)
 
 theorem centralizerCore516_k₀ [IsSimpleGroup ↥(J₀ F)]
     (hJ₀p : ⁅J₀ F, J₀ F⁆ = J₀ F)

@@ -280,7 +280,7 @@ private theorem zrf_nondegenerate (hn : 2 ≤ Module.finrank (ZMod 3) U)
       rw [htu z, hz u, zero_smul, add_zero]
     · simp
     · intro a b _ _ ha hb
-      rw [LinearEquiv.mul_apply, hb, ha]
+      rw [mul_apply_eq_comp, hb, ha]
     · intro a _ ha
       calc a⁻¹ z = a⁻¹ (a z) := by rw [ha]
         _ = z := by simp

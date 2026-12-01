@@ -35,7 +35,7 @@ theorem cSideFacts_hyp3_of_free :
   have hC : WeakHyp C Q := WeakHyp.of_cIrreducible hE hI
   have : Finite Q := hC.finite_Q
   have : Finite C := hC.finite
-  let : Module (ZMod 2) (Additive (Abelianization Q)) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
     CFSG.GroupTheory.extraspecialQuotientModule hC.isExtraspecialPGroup
   obtain ⟨S⟩ := hC.nonempty_setup
   have M : CSideModel (extraspecialQuadForm hC.isExtraspecialPGroup) S.σ :=
@@ -51,27 +51,27 @@ theorem cSideFacts_hyp3_of_free :
   have htT : t ∈ T := hT (Subgroup.mem_zpowers t)
   let H : Subgroup C := (T : Subgroup C) ⊓ commutator C
   have hH : IsPGroup 2 H := T.isPGroup.to_inf_left
-  let ρH : ↥H →* (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) :=
+  let ρH : ↥H →* (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) :=
     (conjLinEquiv hQn).comp H.subtype
-  have : Finite (Additive (Abelianization Q)) := by
+  have : Finite (Additive (Group.Abelianization Q)) := by
     change Finite (Q ⧸ _root_.commutator Q)
     infer_instance
-  have hV : finrank (ZMod 2) (Additive (Abelianization Q)) = 8 := by
+  have hV : finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 8 := by
     simpa using hC.plus.finrank_quotient
-  have : Nontrivial (Additive (Abelianization Q)) :=
+  have : Nontrivial (Additive (Group.Abelianization Q)) :=
     Module.nontrivial_of_finrank_pos (by rw [hV]; norm_num)
   obtain ⟨w, hwne, hwfix⟩ := cSide_exists_fixed_of_pGroup hH ρH
-  let W : Set (Additive (Abelianization Q)) :=
+  let W : Set (Additive (Group.Abelianization Q)) :=
     {v | ∀ h : ↥H, conjLinEquiv hQn (h : C) v = v}
   have hwW : w ∈ W := by
     intro h
     exact hwfix h
-  have hωcomm_apply : ∀ g : A5 × A5, ∀ v : Additive (Abelianization Q),
+  have hωcomm_apply : ∀ g : A5 × A5, ∀ v : Additive (Group.Abelianization Q),
       S.σ g (ω v) = ω (S.σ g v) := by
     intro g v
-    have h := congrArg (fun e : Additive (Abelianization Q) ≃ₗ[ZMod 2]
-        Additive (Abelianization Q) => e v) (hωcomm g)
-    simpa [LinearEquiv.mul_apply] using h.symm
+    have h := congrArg (fun e : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+        Additive (Group.Abelianization Q) => e v) (hωcomm g)
+    simpa [mul_apply_eq_comp] using h.symm
   have hωW : ∀ v ∈ W, ω v ∈ W := by
     intro v hv h
     have hl : (h : C) ∈ commutator C :=
@@ -80,7 +80,7 @@ theorem cSideFacts_hyp3_of_free :
       rw [← S.rho_eq hl]
       exact hv h
     rw [S.rho_eq hl, hωcomm_apply (S.θ ⟨(h : C), hl⟩) v, hv']
-  have h_exists : ∃ x : Additive (Abelianization Q),
+  have h_exists : ∃ x : Additive (Group.Abelianization Q),
       x ∈ W ∧ conjLinEquiv hQn t x ≠ x := by
     by_contra hcon
     have hfixW : ∀ x ∈ W, conjLinEquiv hQn t x = x := by
@@ -106,9 +106,9 @@ theorem cSideFacts_hyp3_of_free :
   · intro s hs
     have hfixs : ((extraspecialConjOrth hC.isExtraspecialPGroup hQn s :
         TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hC.isExtraspecialPGroup)) :
-        Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q))
-        (Additive.ofMul (Abelianization.of x0)) =
-        Additive.ofMul (Abelianization.of x0) :=
+        Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q))
+        (Additive.ofMul (Group.Abelianization.of x0)) =
+        Additive.ofMul (Group.Abelianization.of x0) :=
       hxW ⟨s, hs⟩
     have hc : ⁅s, (x0 : C)⁆ ∈ centerOf Q :=
       (extraspecialConjOrth_apply_eq_iff hC.isExtraspecialPGroup s x0).1 hfixs

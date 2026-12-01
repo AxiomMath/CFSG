@@ -107,7 +107,7 @@ theorem fa8fin_oGroup_two_minus_nonabelian (hR : R.Nondegenerate)
   have h1 : (r : W ≃ₗ[ZMod 3] W) ((p : W ≃ₗ[ZMod 3] W) v) =
       (p : W ≃ₗ[ZMod 3] W) ((r : W ≃ₗ[ZMod 3] W) v) := by
     have hc := congrArg (fun e : OGroup R => (e : W ≃ₗ[ZMod 3] W) v) hcomm
-    simpa only [Subgroup.coe_mul, LinearEquiv.mul_apply] using hc
+    simpa only [Subgroup.coe_mul, mul_apply_eq_comp] using hc
   have h1' : (r : W ≃ₗ[ZMod 3] W) ((p : W ≃ₗ[ZMod 3] W) v) =
       -((p : W ≃ₗ[ZMod 3] W) v) := by
     rw [h1, hrv, map_neg]
@@ -134,7 +134,7 @@ theorem fa8fin_oGroup_two_minus_nonabelian (hR : R.Nondegenerate)
   have hp2v : (p : W ≃ₗ[ZMod 3] W) y = -v := by
     have h : ((p * p : OGroup R) : W ≃ₗ[ZMod 3] W) v = -v := by
       rw [hp, coe_piOrth_apply]
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply] at h
+    rw [Subgroup.coe_mul, mul_apply_eq_comp] at h
     simpa [y] using h
   have hp2v' : (p : W ≃ₗ[ZMod 3] W) y = (lam * lam) • v := by
     calc (p : W ≃ₗ[ZMod 3] W) y = (p : W ≃ₗ[ZMod 3] W) (lam • v) := by rw [hylam]

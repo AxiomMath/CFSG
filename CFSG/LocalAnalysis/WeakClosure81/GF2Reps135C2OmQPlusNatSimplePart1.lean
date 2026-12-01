@@ -69,7 +69,7 @@ theorem c2slomqns_longRoot_row_inl_F {n : ℕ} (hn : 3 ≤ n) {i j : Fin n} (hij
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (Sum.inl i) m =
       (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (Sum.inl i) m
         + (if m = (if t then Sum.inr j else Sum.inl j) then 1 else 0) := by
-  rw [coe_spinMatrix, LinearMap.toMatrix'_apply, one_apply]
+  rw [coe_spinMatrix, LinearMap.toMatrix'_apply, Matrix.one_apply]
   rcases m with m | m
   · rw [show Pi.single (Sum.inl m) (1 : F) = plusVec n F m true from rfl]
     erw [c2slomqns_spinAction_longRoot_plusVec (F := F) hn hij true t 1 m true]
@@ -91,7 +91,7 @@ theorem c2slomqns_longRoot_row_inl {n : ℕ} (hn : 3 ≤ n) (φ : F →+* k)
   rw [c2slomqns_mat, Matrix.map_apply, c2slomqns_longRoot_row_inl_F (F := F) hn hij t m]
   by_cases h1 : Sum.inl i = m <;>
     by_cases h2 : m = (if t then Sum.inr j else Sum.inl j) <;>
-    simp [h1, h2, one_apply, map_add, map_one, map_zero]
+    simp [h1, h2, Matrix.one_apply, map_add, map_one, map_zero]
 
 omit [Finite F] in
 theorem c2slomqns_diffRoot_row_inr_F {n : ℕ} (hn : 3 ≤ n) {i j : Fin n} (hij : i ≠ j)
@@ -100,7 +100,7 @@ theorem c2slomqns_diffRoot_row_inr_F {n : ℕ} (hn : 3 ≤ n) {i j : Fin n} (hij
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (Sum.inr j) m =
       (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (Sum.inr j) m
         + (if m = Sum.inr i then 1 else 0) := by
-  rw [coe_spinMatrix, LinearMap.toMatrix'_apply, one_apply]
+  rw [coe_spinMatrix, LinearMap.toMatrix'_apply, Matrix.one_apply]
   rcases m with m | m
   · rw [show Pi.single (Sum.inl m) (1 : F) = plusVec n F m true from rfl]
     erw [c2slomqns_spinAction_longRoot_plusVec (F := F) hn hij true false 1 m true]
@@ -121,13 +121,13 @@ theorem c2slomqns_diffRoot_row_inr {n : ℕ} (hn : 3 ≤ n) (φ : F →+* k)
   intro m
   rw [c2slomqns_mat, Matrix.map_apply, c2slomqns_diffRoot_row_inr_F (F := F) hn hij m]
   by_cases h1 : Sum.inr j = m <;> by_cases h2 : m = Sum.inr i <;>
-    simp [h1, h2, one_apply, map_add, map_one, map_zero]
+    simp [h1, h2, Matrix.one_apply, map_add, map_one, map_zero]
 
 theorem c2slomqns_coord_eq_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
     {k : Type} [Field k] (A : Matrix ι ι k) {x : ι → k} (hx : A *ᵥ x = x) (r : ι) {b : ι}
     (hrow : ∀ m, A r m = (1 : Matrix ι ι k) r m + if m = b then 1 else 0) : x b = 0 := by
   have h := congrFun hx r
-  simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, one_apply, ite_mul,
+  simp only [mulVec, dotProduct, hrow, add_mul, Finset.sum_add_distrib, Matrix.one_apply, ite_mul,
     one_mul, zero_mul, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   exact add_eq_left.mp h
 

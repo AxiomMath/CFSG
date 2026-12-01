@@ -22,16 +22,16 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZM
     (∀ x, polar q a x = 0 → t x - x ∈ (ZMod 2) ∙ a) ∧ ∀ v, polar q a (t v - v) = 0}
   mul_mem' := by
     rintro s t ⟨hs, hsa, hs1, hs2⟩ ⟨ht, hta, ht1, ht2⟩
-    refine ⟨mul_mem hs ht, by rw [LinearEquiv.mul_apply, hta, hsa], fun x hx => ?_, fun v => ?_⟩
+    refine ⟨mul_mem hs ht, by rw [mul_apply_eq_comp, hta, hsa], fun x hx => ?_, fun v => ?_⟩
     · have htx : polar q a (t x) = 0 := by
         rw [← hta, TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup ht, hx]
       have e : (s * t) x - x = (s (t x) - t x) + (t x - x) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         abel
       rw [e]
       exact Submodule.add_mem _ (hs1 _ htx) (ht1 x hx)
     · have e : (s * t) v - v = (s (t v) - t v) + (t v - v) := by
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         abel
       rw [e, polar_add_right, hs2, ht2, add_zero]
   one_mem' := ⟨one_mem _, rfl, fun x _ => by simp, fun v => by simp⟩
@@ -142,7 +142,7 @@ theorem eichler_eq_one_iff [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Non
     intro x hx
     have hxa : polar q a x = 0 := mem_orthogonal_span_singleton_iff.mp hx
     have h := LinearEquiv.congr_fun h1 x
-    rw [eichler_apply_zmod2 ha hau, polar_comm q x a, hxa, LinearEquiv.coe_one, id] at h
+    rw [eichler_apply_zmod2 ha hau, polar_comm q x a, hxa, FunLike.coe_one_eq_id, id] at h
     simp only [zero_smul, mul_zero, add_zero, add_eq_left, smul_eq_zero, ha0, or_false] at h
     rw [polarBilin_apply_apply, h]
   · intro hmem

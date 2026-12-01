@@ -489,9 +489,10 @@ private theorem slAut_mem_cent (m : ℕ) (hm : 5 ≤ m) {i j : Fin m}
     {k : SpecialLinearGroup (Fin m) (ZMod 2)}
     (hk : k ∈ Subgroup.centralizer ({τ} : Set (SpecialLinearGroup (Fin m) (ZMod 2)))) :
     slAut_psi m hm i j k ∈ Cent 1 (m - 2) := by
-  rw [Cent, Subgroup.mem_centralizer_singleton_iff, ← hΨτ, ← map_mul, ← map_mul]
-  exact congrArg (slAut_psi m hm i j)
-    (Subgroup.mem_centralizer_singleton_iff.mp hk)
+  rw [Cent, Subgroup.mem_centralizer_singleton_iff]
+  have h : Commute (slAut_psi m hm i j k) (slAut_psi m hm i j τ) :=
+    (Subgroup.mem_centralizer_singleton_iff.mp hk).map (slAut_psi m hm i j).toMonoidHom
+  rwa [hΨτ] at h
 
 private theorem slAut_exists_mem_cent (m : ℕ) (hm : 5 ≤ m) {i j : Fin m}
     {τ : SpecialLinearGroup (Fin m) (ZMod 2)}

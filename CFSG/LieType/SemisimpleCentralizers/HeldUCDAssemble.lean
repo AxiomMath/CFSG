@@ -165,14 +165,14 @@ theorem natLU_comm_root (H : PrimaryHyp τ s m F a b) (src tgt : ↥(Fset s b F)
     intro y
     have h := natLU_mul H src tgt hpair u u⁻¹
     rw [mul_inv_cancel, natLU_one] at h
-    simp only [Module.End.mul_apply, Module.End.one_apply]
+    simp only [mul_apply_eq_comp, one_apply_eq_self]
     exact (LinearMap.congr_fun h y).symm
   inv_val := by
     apply LinearMap.ext
     intro y
     have h := natLU_mul H src tgt hpair u⁻¹ u
     rw [inv_mul_cancel, natLU_one] at h
-    simp only [Module.End.mul_apply, Module.End.one_apply]
+    simp only [mul_apply_eq_comp, one_apply_eq_self]
     exact (LinearMap.congr_fun h y).symm
 
 theorem hfm_natUnit (H : PrimaryHyp τ s m F a b) (hτ : ∀ x, τ (τ x) = x) (src tgt : ↥(Fset s b F))
@@ -187,7 +187,7 @@ theorem hfm_natUnit (H : PrimaryHyp τ s m F a b) (hτ : ∀ x, τ (τ x) = x) (
   have ha : ∀ z, (u⁻¹).val.restrictScalars L (u.val.restrictScalars L z) = z := by
     intro z
     have h : ((u⁻¹).val * u.val) z = z := by
-      rw [← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+      rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
     exact h
   exact hfm_natL hτ hpair (Pmat_idem_index H tgt) (Pmat_idem_index H src)
     (u.val.restrictScalars L) ((u⁻¹).val.restrictScalars L) ha x y

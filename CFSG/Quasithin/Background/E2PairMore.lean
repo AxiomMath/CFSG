@@ -99,7 +99,7 @@ theorem isPGroup_zpowers_of_pow [Finite G] {a : G} {k : ℕ} (h : a ^ 2 ^ k = 1)
   refine IsPGroup.of_card (n := padicValNat 2 (orderOf a)) ?_
   rw [Nat.card_zpowers]
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  rw [hi, padicValNat.prime_pow]
+  rw [hi, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 namespace Pair
 

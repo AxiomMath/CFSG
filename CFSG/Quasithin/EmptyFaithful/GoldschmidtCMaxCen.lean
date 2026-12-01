@@ -173,12 +173,10 @@ theorem cmax_card_centralizer_equiv {Γ' : Type*} [Group Γ'] (φ : Γ ≃* Γ')
       invFun := fun g => ⟨φ.symm g, ?_⟩
       left_inv := fun g => Subtype.ext (by simp)
       right_inv := fun g => Subtype.ext (by simp) }
-  · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp g.2]
+  · exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp g.2).map φ)
   · have h := Subgroup.mem_centralizer_singleton_iff.mp g.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, h]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using h.map φ.symm)
 
 theorem cmax_isMaxSubgroupIn_centralizer_of_equiv {Γ' : Type} [Group Γ'] (φ : Γ ≃* Γ') {t : Γ}
     (h : IsCoatom (Subgroup.centralizer ({φ t} : Set Γ'))) :
@@ -192,14 +190,11 @@ theorem cmax_isMaxSubgroupIn_centralizer_of_equiv {Γ' : Type} [Group Γ'] (φ :
     constructor
     · rintro ⟨y, hy, rfl⟩
       have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      apply φ.injective
-      simpa using hy'
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa using hy'.map φ.symm)
     · intro hx
       refine ⟨φ x, ?_, by simp⟩
       have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-      show φ x ∈ Subgroup.centralizer ({φ t} : Set Γ')
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx']
+      exact Subgroup.mem_centralizer_singleton_iff.mpr (hx'.map φ)
   rwa [h3] at h2
 
 end Order

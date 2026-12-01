@@ -68,8 +68,8 @@ private theorem CFSG.derived_conj_image_isPGroup_of_narrow_high_rank
   let ψ : G →* A := φ.rangeRestrict
   have hψ_surj : Function.Surjective ψ := φ.rangeRestrict_surjective
   have hmap_eq : (derivedSubgroup G).map ψ = derivedSubgroup A := by
-    simpa [derivedSubgroup, derivedSeries_one] using
-      map_derivedSeries_eq (f := ψ) hψ_surj 1
+    show (Subgroup.derivedSeries G 1).map ψ = Subgroup.derivedSeries A 1
+    exact Subgroup.map_derivedSeries_eq (f := ψ) hψ_surj 1
   have hmap_p : IsPGroup p ((derivedSubgroup G).map ψ) := by
     rw [hmap_eq]
     exact hderA
@@ -761,8 +761,8 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
       apply Subtype.ext
       exact hq
     have hmap_eq : (derivedSubgroup G).map ψ = derivedSubgroup A := by
-      simpa [derivedSubgroup, derivedSeries_one] using
-        map_derivedSeries_eq (f := ψ) hψ_surj 1
+      show (Subgroup.derivedSeries G 1).map ψ = Subgroup.derivedSeries A 1
+      exact Subgroup.map_derivedSeries_eq (f := ψ) hψ_surj 1
     have hmap_subtype_p :
         IsPGroup p (((derivedSubgroup G).map ψ).map A.subtype) := by
       have hmap_map :
@@ -778,7 +778,7 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
         (Subgroup.equivMapOfInjective (f := A.subtype) ((derivedSubgroup G).map ψ)
           A.subtype_injective).symm
     have hderA_le_pcore : derivedSubgroup A ≤ pCore p A :=
-      le_sSup ⟨(inferInstance : (derivedSubgroup A).Normal), hderA_p⟩
+      le_sSup ⟨(Subgroup.derivedSeries_normal A 1), hderA_p⟩
     have hderA_bot : derivedSubgroup A = ⊥ := by
       exact le_antisymm (hderA_le_pcore.trans (by simp [hApcore_bot])) bot_le
     have hderψ_bot : (derivedSubgroup G).map ψ = ⊥ := by
@@ -815,7 +815,7 @@ private theorem CFSG.derivedSubgroup_le_fitting_of_centralizes_restricted_chiefF
       ∀ cf : ChiefFactor G, cf.U ≤ fittingSubgroup G →
         derivedSubgroup G ≤ centralizerOfChiefFactor (G := G) (⊤ : Subgroup G) cf) :
     derivedSubgroup G ≤ fittingSubgroup G := by
-  have hder_norm : (derivedSubgroup G).Normal := by infer_instance
+  have hder_norm : (derivedSubgroup G).Normal := Subgroup.derivedSeries_normal G 1
   have hder_le_fitOf :
       derivedSubgroup G ≤ fittingSubgroupOf (G := G) (derivedSubgroup G) := by
     exact

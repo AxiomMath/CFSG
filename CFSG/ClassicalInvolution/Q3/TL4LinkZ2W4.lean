@@ -683,9 +683,9 @@ private theorem normalizer_secImg_core_eq_top (hL : TightLargeHypR 3 n Y R S t) 
   have hu := isUniqueInvolution_secImg h (xMem_core hL) hL.datum.isUniqueInvolution_core
   refine eq_top_iff.mpr (le_trans (fun g _ => ?_) (hΦ.tight _ hK _ hu))
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ g
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
-  exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (layerY_le_centralizer g.2))
+  exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (layerY_le_centralizer g.2)).eq
 
 private theorem commutes_secImg_core_of_isSylow2In (hL : TightLargeHypR 3 n Y R S t)
     (hJ : J ∈ omegaNbr (CoreAssembly.conjClass (tightCore R)) (tightCore R))

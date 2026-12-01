@@ -420,7 +420,7 @@ theorem not_surj_zero [Finite G] [Group.IsPerfect G] (hG : Nat.card G = 13824465
     (φ : FHat 0 0 0 →* G) (hφ : Function.Surjective φ) : False := by
   have hfin := card_FHat_zero_le.1
   have hle : (⊤ : Subgroup G) ≤ chiZero.ker.map φ := by
-    have hc : commutator (FHat 0 0 0) ≤ chiZero.ker := Abelianization.commutator_subset_ker _
+    have hc : commutator (FHat 0 0 0) ≤ chiZero.ker := Group.Abelianization.commutator_le_ker _
     have hmap := Subgroup.map_mono (f := φ) hc
     rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top.2 hφ, ← commutator_def, Group.IsPerfect.commutator_eq_top] at hmap

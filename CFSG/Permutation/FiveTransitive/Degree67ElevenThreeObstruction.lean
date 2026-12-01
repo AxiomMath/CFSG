@@ -53,7 +53,7 @@ theorem false_of_fixed_counts
     rw [← map_pow,← hg,pow_orderOf_eq_one,map_one]
     rfl
   have hmF := Equiv.Perm.card_fixedPoints_modEq (f := a) (p := 3) (n := 1)
-    (by simpa only [pow_one] using ha)
+    (by rw [pow_one]; exact ha)
   change Fintype.card F % 3 = Fintype.card (Function.fixedPoints (rho g)) % 3 at hmF
   rw [← Nat.card_eq_fintype_card,← Nat.card_eq_fintype_card,hFc] at hmF
   let b : Function.End X := g.val.val.toFun
@@ -63,7 +63,7 @@ theorem false_of_fixed_counts
     rw [← hg,pow_orderOf_eq_one]
     rfl
   have hmX := Equiv.Perm.card_fixedPoints_modEq (f := b) (p := 3) (n := 1)
-    (by simpa only [pow_one] using hb)
+    (by rw [pow_one]; exact hb)
   change Fintype.card X % 3 = Fintype.card (Function.fixedPoints g.val.val) % 3 at hmX
   rw [hX,← Nat.card_eq_fintype_card] at hmX
   omega

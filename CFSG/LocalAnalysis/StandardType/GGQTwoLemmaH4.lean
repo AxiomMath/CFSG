@@ -167,7 +167,7 @@ private theorem ggQ2h4_conj_neg {p : ℕ} [Fact p.Prime] {V : Type*} [AddCommGro
     exact sub_eq_zero.mp ((smul_eq_zero.mp h').resolve_right hu)
   have key : U (T (U u)) = -u := by
     rw [← hc, map_smul, hT, smul_neg, map_neg, map_smul, ← hc, smul_smul, hc2, one_smul]
-  rw [hUinv, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [hUinv, mul_apply_eq_comp, mul_apply_eq_comp]
   exact key
 
 private theorem ggQ2h4_exists_not_adj {Λ : Type} [Fintype Λ]
@@ -228,7 +228,7 @@ theorem ggQ2_lemmaH4 {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (h
         exact h i
       · rw [map_one]; rfl
       · intro a b ha hb ha' hb'
-        rw [map_mul, LinearEquiv.mul_apply, hb', ha']
+        rw [map_mul, mul_apply_eq_comp, hb', ha']
       · intro a ha ha'
         rw [map_inv]
         change (ggLin (p := p) M.model a).symm xV = xV

@@ -80,7 +80,7 @@ private lemma thetaLin_mul (C : (Fin 2 → ZMod p) →ₗ[ZMod p] U)
     intro M M'
     apply LinearMap.ext
     intro x
-    simp only [Module.End.mul_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, hGC',
+    simp only [mul_apply_eq_comp, LinearMap.comp_apply, Matrix.mulVecLin_apply, hGC',
       Matrix.mulVec_mulVec, Matrix.mul_assoc]
   have hsum : ∀ M M' : Matrix (Fin 2) (Fin 2) (ZMod p),
       C.comp (M.mulVecLin.comp Φ) + (C.comp (M'.mulVecLin.comp Φ) +
@@ -251,7 +251,7 @@ private noncomputable def Theta (C : (Fin 2 → ZMod p) →ₗ[ZMod p] U)
   map_mul' N N' := by
     apply LinearEquiv.ext
     intro x
-    simp only [thetaEquiv, LinearEquiv.coe_ofLinearMap, LinearEquiv.mul_apply]
+    simp only [thetaEquiv, LinearEquiv.coe_ofLinearMap, mul_apply_eq_comp]
     exact congrArg (fun f : U →ₗ[ZMod p] U => f x)
       (thetaLin_mul C Φ G hGC hG (N : Matrix (Fin 2) (Fin 2) (ZMod p))
         (N' : Matrix (Fin 2) (Fin 2) (ZMod p))).symm
@@ -268,7 +268,7 @@ private lemma isTransvectionLin_conj {t : U ≃ₗ[ZMod p] U} (e : U ≃ₗ[ZMod
     have h1 : (ψ.comp (e.symm : U →ₗ[ZMod p] U)) (e w) = 0 := by simp [h0]
     simpa [LinearMap.comp_apply] using h1
   · simp [LinearMap.comp_apply, hψu]
-  · simp [LinearEquiv.mul_apply, ht, LinearMap.comp_apply]
+  · simp [ht, LinearMap.comp_apply]
 
 private lemma theta_std_transvection (C : (Fin 2 → ZMod p) →ₗ[ZMod p] U)
     (Φ : U →ₗ[ZMod p] (Fin 2 → ZMod p)) (G : Matrix (Fin 2) (Fin 2) (ZMod p))
@@ -521,7 +521,7 @@ private lemma zs19f_closure_fix (h₁ : IsHomologyWith τ η₁ c₁ φ₁)
     { carrier := {g | ∀ v, φ₁ v = 0 → φ₂ v = 0 → g v = v}
       mul_mem' := by
         intro x y hx hy v hv1 hv2
-        rw [LinearEquiv.mul_apply, hy v hv1 hv2]
+        rw [mul_apply_eq_comp, hy v hv1 hv2]
         exact hx v hv1 hv2
       one_mem' := by intro v _ _; rfl
       inv_mem' := by
@@ -662,7 +662,7 @@ theorem exists_dual_homology_of_not_commute (htv : QTwoLin.TransvectionFree H)
       rw [hAcoe]
       ext i j
       fin_cases i <;> fin_cases j <;>
-        (simp [Matrix.mul_apply, Fin.sum_univ_two]; try ring)
+        simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
     have hAinv : (A : Matrix (Fin 2) (Fin 2) (ZMod p))⁻¹ =
         τ⁻¹ • (!![1, -φ₁ c₂; 0, τ] : Matrix (Fin 2) (Fin 2) (ZMod p)) := by
       apply Matrix.inv_eq_right_inv

@@ -38,8 +38,8 @@ theorem not_isPSolvable_centralizer_of_commute_aux1 {F : Subgroup X} (hF : IsPGr
     (fun a _ => by
       rw [Subgroup.mem_normalizer_iff]
       intro n
-      refine ⟨fun hn => Subgroup.Normal.conj_mem inferInstance n hn a, fun hn => ?_⟩
-      have h1 := Subgroup.Normal.conj_mem inferInstance _ hn a⁻¹
+      refine ⟨fun hn => Subgroup.Normal.conj_mem n hn a, fun hn => ?_⟩
+      have h1 := Subgroup.Normal.conj_mem _ hn a⁻¹
       have e : a⁻¹ * (a * n * a⁻¹) * a⁻¹⁻¹ = n := by group
       rwa [e] at h1) x hl
   refine ⟨x * d, ?_, ?_⟩

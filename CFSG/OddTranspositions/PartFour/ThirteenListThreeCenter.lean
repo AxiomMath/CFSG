@@ -34,29 +34,29 @@ private theorem commutator_sup_le_of_le_center {G : Type*} [Group G] {H K Z : Su
 variable {X : Type} [Group X]
 
 theorem derivedSeries_one_le_sup_center
-    (hder : derivedSeries (X ⧸ Subgroup.center X) 1 = derivedSeries (X ⧸ Subgroup.center X) 2) :
-    derivedSeries X 1 ≤ derivedSeries X 2 ⊔ Subgroup.center X := by
+    (hder : Subgroup.derivedSeries (X ⧸ Subgroup.center X) 1 = Subgroup.derivedSeries (X ⧸ Subgroup.center X) 2) :
+    Subgroup.derivedSeries X 1 ≤ Subgroup.derivedSeries X 2 ⊔ Subgroup.center X := by
   have hs := QuotientGroup.mk'_surjective (Subgroup.center X)
   have h := congrArg (Subgroup.comap (QuotientGroup.mk' (Subgroup.center X))) hder
-  rw [← map_derivedSeries_eq hs 1, ← map_derivedSeries_eq hs 2, Subgroup.comap_map_eq,
+  rw [← Subgroup.map_derivedSeries_eq hs 1, ← Subgroup.map_derivedSeries_eq hs 2, Subgroup.comap_map_eq,
     Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h
   exact le_sup_left.trans h.le
 
 theorem isPerfect_derivedSeries_two
-    (hder : derivedSeries (X ⧸ Subgroup.center X) 1 = derivedSeries (X ⧸ Subgroup.center X) 2) :
-    Group.IsPerfect ↥(derivedSeries X 2) := by
+    (hder : Subgroup.derivedSeries (X ⧸ Subgroup.center X) 1 = Subgroup.derivedSeries (X ⧸ Subgroup.center X) 2) :
+    Group.IsPerfect ↥(Subgroup.derivedSeries X 2) := by
   rw [Subgroup.isPerfect_iff]
   refine le_antisymm (Subgroup.commutator_le_left _ _) ?_
-  calc derivedSeries X 2 = ⁅derivedSeries X 1, derivedSeries X 1⁆ := derivedSeries_succ X 1
-    _ ≤ ⁅derivedSeries X 2 ⊔ Subgroup.center X, derivedSeries X 2 ⊔ Subgroup.center X⁆ :=
+  calc Subgroup.derivedSeries X 2 = ⁅Subgroup.derivedSeries X 1, Subgroup.derivedSeries X 1⁆ := Subgroup.derivedSeries_succ X 1
+    _ ≤ ⁅Subgroup.derivedSeries X 2 ⊔ Subgroup.center X, Subgroup.derivedSeries X 2 ⊔ Subgroup.center X⁆ :=
         Subgroup.commutator_mono (derivedSeries_one_le_sup_center hder)
           (derivedSeries_one_le_sup_center hder)
-    _ ≤ ⁅derivedSeries X 2, derivedSeries X 2⁆ := commutator_sup_le_of_le_center le_rfl
+    _ ≤ ⁅Subgroup.derivedSeries X 2, Subgroup.derivedSeries X 2⁆ := commutator_sup_le_of_le_center le_rfl
 
 theorem center_eq_bot_of_inf_derivedSeries_two [Finite X] {s : X} (hs : s * s = 1)
     (hncl : Subgroup.normalClosure ({s} : Set X) = ⊤) (hZ : Odd (Nat.card (Subgroup.center X)))
-    (hder : derivedSeries (X ⧸ Subgroup.center X) 1 = derivedSeries (X ⧸ Subgroup.center X) 2)
-    (hY : derivedSeries X 2 ⊓ Subgroup.center X = ⊥) : Subgroup.center X = ⊥ := by
+    (hder : Subgroup.derivedSeries (X ⧸ Subgroup.center X) 1 = Subgroup.derivedSeries (X ⧸ Subgroup.center X) 2)
+    (hY : Subgroup.derivedSeries X 2 ⊓ Subgroup.center X = ⊥) : Subgroup.center X = ⊥ := by
   have hgen : Subgroup.closure {x : X | IsConj s x} = ⊤ := by
     rw [closure_setOf_isConj_eq_normalClosure]
     exact hncl
@@ -79,10 +79,10 @@ theorem center_eq_bot_of_inf_derivedSeries_two [Finite X] {s : X} (hs : s * s = 
     refine sup_le (Subgroup.center_le_centralizer _) ?_
     rw [Subgroup.le_centralizer_iff]
     exact sup_le (Subgroup.center_le_centralizer _) (Subgroup.le_centralizer _)
-  have hsup : derivedSeries X 2 ⊔ (Subgroup.center X ⊔ Subgroup.zpowers s) = ⊤ := by
-    rw [eq_top_iff, ← hX's, ← sup_assoc, ← derivedSeries_one]
+  have hsup : Subgroup.derivedSeries X 2 ⊔ (Subgroup.center X ⊔ Subgroup.zpowers s) = ⊤ := by
+    rw [eq_top_iff, ← hX's, ← sup_assoc, ← Subgroup.derivedSeries_one]
     exact sup_le_sup_right (derivedSeries_one_le_sup_center hder) _
-  have hcomm : commutator X ≤ derivedSeries X 2 := by
+  have hcomm : commutator X ≤ Subgroup.derivedSeries X 2 := by
     have : IsMulCommutative ↥(Subgroup.center X ⊔ Subgroup.zpowers s) := hH
     exact Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
   rw [eq_bot_iff, ← hY]

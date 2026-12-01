@@ -66,10 +66,9 @@ theorem mem_normalizer_D_of_swap {n : G} (h1 : n * S.t * n⁻¹ = S.z)
   rw [mem_normalizer_iff]
   intro x
   simp only [mem_inf, mem_centralizer_singleton_iff]
-  have key : ∀ a b : G, n * a * n⁻¹ = b → (x * a = a * x ↔
-      n * x * n⁻¹ * b = b * (n * x * n⁻¹)) := by
+  have key : ∀ a b : G, n * a * n⁻¹ = b → (Commute x a ↔ Commute (n * x * n⁻¹) b) := by
     intro a b hab
-    rw [← hab]
+    rw [Commute, Commute, ← hab]
     constructor
     · intro h
       calc n * x * n⁻¹ * (n * a * n⁻¹) = n * (x * a) * n⁻¹ := by group

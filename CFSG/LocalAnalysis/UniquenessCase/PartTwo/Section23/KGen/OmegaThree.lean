@@ -99,7 +99,7 @@ private theorem commute_flipGL_planeGL (X : GL (Fin 2) K) :
       planeGL X * permGL (K := K) (minusFlip 1 (0 : Fin 1)) := by
   apply (toLinEquiv (Fin 1 ⊕ (Fin 1 ⊕ Fin 2)) K).injective
   ext v c
-  simp only [toLinEquiv_apply, map_mul, LinearEquiv.mul_apply]
+  simp only [toLinEquiv_apply, map_mul, mul_apply_eq_comp]
   rw [mulVec_permGL, mulVec_permGL, minusFlip_inv]
   rcases c with c | c | c
   · have hc : c = 0 := Subsingleton.elim c 0

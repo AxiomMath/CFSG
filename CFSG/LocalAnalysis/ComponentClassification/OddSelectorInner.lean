@@ -50,7 +50,7 @@ theorem commutator_le_centralizer_of_le (hm : 3 ≤ m) (B : GL (Fin m) k)
           _ = (h : GL (Fin m) k) * B * (h : GL (Fin m) k)⁻¹ * B⁻¹ *
                 ((g : GL (Fin m) k) * B * (g : GL (Fin m) k)⁻¹ * B⁻¹) := by group
           _ = _ := hh'.symm) }
-  have hker : commutator G ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator G ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [← Subgroup.map_subtype_commutator]
   rintro _ ⟨g, hg, rfl⟩
   have h1 := congrArg Subtype.val (show φ g = 1 from hker hg)
@@ -82,8 +82,8 @@ theorem inner_component_lift (hm : 3 ≤ m) (B : GL (Fin m) k)
   refine ⟨?_, hmap, hXhI⟩
   have hCB : centralizer {B} ≤ (centralizer {c B}).comap c := by
     intro g hg
-    rw [mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp hg]
+    rw [mem_comap, mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp hg).map c
   have hX₁ : CFSG.Assembly.IsComponentOf Xh
       ((OuterAutomorphisms.inner (projectiveSL m k)).comap c ⊓ centralizer {B}) := by
     refine isComponentOf_of_le hXh (le_inf hXhI hXhC) ?_

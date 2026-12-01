@@ -42,7 +42,7 @@ theorem conjLin_apply (g : GL32) (X : Mat3) :
     simp [conjLin_apply]
   map_mul' g h := by
     refine LinearEquiv.ext fun X => ?_
-    simp only [conjLin_apply, LinearEquiv.mul_apply, _root_.mul_inv_rev, Units.val_mul,
+    simp only [conjLin_apply, mul_apply_eq_comp, _root_.mul_inv_rev, Units.val_mul,
       Matrix.mul_assoc]
 
 theorem conjRep_apply (g : GL32) (X : Mat3) :

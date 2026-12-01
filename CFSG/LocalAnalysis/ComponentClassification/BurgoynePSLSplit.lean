@@ -33,7 +33,7 @@ theorem coe_blockScalarGL (J : Finset (Fin n)) (α β : Kˣ) :
 
 theorem compInd_compl (J : Finset (Fin n)) : compInd K Jᶜ = 1 - compInd K J := by
   ext i j
-  rw [compInd, compInd, Matrix.sub_apply, one_apply, diagonal_apply, diagonal_apply]
+  rw [compInd, compInd, Matrix.sub_apply, Matrix.one_apply, diagonal_apply, diagonal_apply]
   by_cases hij : i = j
   · subst hij
     by_cases hi : i ∈ J <;> simp [hi]
@@ -81,8 +81,8 @@ theorem fieldAut_proj_transvection {i j : Fin n} (hij : i ≠ j) (τ : K ≃+* K
   congr 1
   apply Subtype.ext
   ext k l
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-    Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
+    Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp
 
 theorem eq_one_and_commute_of_fix_transvections {p : ℕ} [Fact p.Prime] [CharP K p]
@@ -275,7 +275,7 @@ theorem split_oddCoreIn [Finite K] (hK : ringChar K ≠ 2) (hn : 3 ≤ n)
     intro I i j hij hi hj c
     rw [mem_coordBlock_iff]
     intro k l hkl
-    rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+    rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply, single_apply]
     have : ¬ (i = k ∧ j = l) := by
       rintro ⟨rfl, rfl⟩
       tauto

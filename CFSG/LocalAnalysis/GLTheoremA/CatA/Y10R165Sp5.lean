@@ -190,7 +190,7 @@ theorem planeThree_commute {s : ℕ} {i j : Fin s} (hij : i ≠ j) :
   refine LinearEquiv.ext fun x => ?_
   funext k
   rcases k with k | k <;> by_cases h : k = i <;> by_cases h' : k = j <;>
-    simp only [LinearEquiv.mul_apply, planeThreeLin_apply_inl, planeThreeLin_apply_inr, h, h',
+    simp only [mul_apply_eq_comp, planeThreeLin_apply_inl, planeThreeLin_apply_inr, h, h',
       hij, Ne.symm hij, ite_true, ite_false]
 
 theorem planeThree_single_inl {s : ℕ} (i : Fin s) :

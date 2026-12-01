@@ -19,11 +19,11 @@ theorem commutator_ne_self_of_isSolvable {N : Subgroup Ω} (hs : Group.IsSolvabl
   have htop : commutator ↥N = ⊤ := by
     apply Subgroup.map_injective N.subtype_injective
     rw [Subgroup.map_subtype_commutator, h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hall : ∀ n, derivedSeries ↥N n = ⊤ := by
+  have hall : ∀ n, Subgroup.derivedSeries ↥N n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih]; exact htop
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact htop
   obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp hs
   rw [hall n] at hn
   apply hN

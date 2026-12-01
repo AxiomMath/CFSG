@@ -138,7 +138,9 @@ theorem goal_of_alt (h : K37Setting X K E S) {n : ℕ} (hn : 5 ≤ n) (hn6 : n �
   have hθs : θ s ∈ R := by
     rw [hR]
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem θ hs, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hse]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show θ s * θ e₀ = θ e₀ * θ s
+    rw [← map_mul, ← map_mul, hse]
   have hR1 : R ≠ ⊥ := by
     intro hbot
     rw [hbot, Subgroup.mem_bot] at hθs

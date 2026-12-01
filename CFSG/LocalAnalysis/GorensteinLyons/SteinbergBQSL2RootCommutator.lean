@@ -60,9 +60,9 @@ theorem dual_inv_ne_one {ρ : Representation (ZMod 2) G W} {g : G} (hg : ρ g �
   have h1 : ∀ f : Module.Dual (ZMod 2) W, f (ρ g w - w) = 0 := fun f => by
     have h2 := LinearMap.congr_fun h f
     rw [Representation.dual_apply, inv_inv, Module.Dual.transpose_apply,
-      Module.End.one_apply] at h2
+      one_apply_eq_self] at h2
     rw [map_sub, ← LinearMap.comp_apply, h2, sub_self]
-  rw [Module.End.one_apply]
+  rw [one_apply_eq_self]
   exact sub_eq_zero.1 ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) _).1 h1)
 
 end Dual

@@ -103,7 +103,8 @@ theorem eq_of_mem_of_mem_same {K₁ K₂ : Subgroup F} (h₁ : Mem3 K₁ z) (h�
       exact (pow_dvd_pow 2 hn2 : 2 ^ 2 ∣ 2 ^ n)
     exact h4.trans (Subgroup.orderOf_dvd_natCard _ (Subgroup.mem_inf.mpr ⟨ha₁, ha₂⟩))
   have hpos : Nat.card ↥(K₁ ⊓ K₂) ≠ 0 := Nat.card_pos.ne'
-  have := (padicValNat_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using hdvd)
+  rw [Nat.padicValNat_def] at hle
+  have := (multiplicity_dvd_iff_le (p := 2) (n := 2) hpos).mp (by simpa using hdvd)
   omega
 
 theorem eq_of_mem_of_mem {K₁ K₂ : Subgroup F} {z₁ z₂ : F} (h₁ : Mem3 K₁ z₁) (h₂ : Mem3 K₂ z₂)

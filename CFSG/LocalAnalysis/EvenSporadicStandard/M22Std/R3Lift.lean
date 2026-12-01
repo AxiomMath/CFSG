@@ -51,7 +51,7 @@ theorem card_ker_mul_card_range_le (f : S →* Q) {y : S} (hy2 : y * y = 1)
   classical
   set S' : Subgroup S := (centralizer ({f y} : Set Q)).comap f with hS'
   have hmemS' : ∀ s, s ∈ S' ↔ f s * f y = f y * f s := fun s => by
-    rw [hS', Subgroup.mem_comap, mem_centralizer_singleton_iff]
+    rw [hS', Subgroup.mem_comap, mem_centralizer_singleton_iff, commute_iff_eq]
   have hyS' : y ∈ S' := (hmemS' y).2 rfl
   have hkerS' : f.ker ≤ S' := fun k hk => by
     rw [hmemS', MonoidHom.mem_ker.1 hk, one_mul, mul_one]

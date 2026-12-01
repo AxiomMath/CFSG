@@ -67,13 +67,13 @@ theorem act_rootVec_of_involution {K : Type} [Field K] [Finite K] (hK : Odd (Nat
   have hnn : ((c₁ : K) * c₂) = 1 := by
     have h1 : (n : Module.End K (RootModule τ K)) (((n⁻¹ : (Module.End K (RootModule τ K))ˣ) :
         Module.End K (RootModule τ K)) (rootVec τ K δ)) = rootVec τ K δ := by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     rw [hc₁, map_smul, hc₂, smul_smul] at h1
     have h2 : ((c₁ : K) * c₂) • rootVec τ K δ = (1 : K) • rootVec τ K δ := by
       rw [h1, one_smul]
     exact smul_left_injective K hv0 h2
-  rw [hsval, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hc₁,
+  rw [hsval, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hc₁,
     map_smul, hd, map_smul, map_smul, hc₂, smul_smul, smul_smul, corootPair_smul_single]
   congr 1
   linear_combination (((-1 : Kˣ) ^ (∑ k, τ.cartan j k * (w⁻¹ • δ) k) : Kˣ) : K) * hnn

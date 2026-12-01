@@ -44,7 +44,7 @@ theorem sourceTuple_ne_ten (i : Fin 10) :
 
 theorem mem_range_targetTuple_iff (z : Fin 24) :
     z ∈ Set.range targetTuple ↔ z.val < 10 := by
-  fin_cases z <;> simp [targetTuple]
+  fin_cases z <;> decide
 
 @[expose] def comparisonCycle (x y : Fin 24) : Perm (Fin 24) :=
   List.formPerm [0, 1, 2, 3, 4, 5, 6, 7, 8, x, y]

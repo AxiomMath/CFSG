@@ -38,7 +38,7 @@ theorem r95_gl2_section_psl2 {F : Type} [Field F] [Finite F]
   let P : Subgroup ↥G := CFSG.perfectResidual ↥G
   have hPmap : P.map π = ⊤ := by
     change (CFSG.perfectResidual ↥G).map π = ⊤
-    rw [hk, map_derivedSeries_eq hπ, Group.IsPerfect.derivedSeries_eq_top]
+    rw [hk, Subgroup.map_derivedSeries_eq hπ, Group.IsPerfect.derivedSeries_eq_top]
   have : Group.IsPerfect ↥P := hPperf
   let πP : ↥P →* Qm := π.comp P.subtype
   have hπP : Function.Surjective πP := by

@@ -39,7 +39,8 @@ theorem mIdx_le_of_lt_of_relIndex_le_two {U A Bp Bq : Subgroup G} (hU : IsPGroup
   obtain ⟨j, hj⟩ := exists_relIndex_eq_two_pow (Y := Bq) hU
   obtain ⟨k, hk⟩ := exists_relIndex_eq_two_pow (Y := A) hU
   unfold mIdx
-  rw [hj, hk, padicValNat.prime_pow, padicValNat.prime_pow]
+  rw [hj, hk, Nat.padicValNat_def, Nat.padicValNat_def, Nat.multiplicity_prime_pow,
+    Nat.multiplicity_prime_pow]
   rw [hj, hk] at hle
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hle
 

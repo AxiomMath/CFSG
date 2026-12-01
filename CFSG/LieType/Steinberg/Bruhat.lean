@@ -274,7 +274,8 @@ theorem not_map_conj_n_borel_le (hext : SteinbergExtras D n H) (i : Fin D.rank) 
     ⟨sup_le (rootGroup_le_borel hα (ht_single_pos i)) hneg (hct.n_mem i), n_mem_weylN i⟩
   rw [borel_inf_weylN hct hext] at hn
   have h1 := (actsAs_n hct i).unique hext (actsAs_of_mem_iSup hct hn)
-  exact (cs).simple_ne_one i h1
+  -- a simple reflection is not the identity, since it has length one
+  exact absurd h1 fun h => by simpa [h] using (cs).length_simple i
 
 theorem exists_mem_bruhatCell (hext : SteinbergExtras D n H) (g : K) :
     ∃ w, g ∈ bruhatCell hct w := by

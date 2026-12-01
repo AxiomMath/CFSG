@@ -106,7 +106,7 @@ theorem pCore_two_eq_bot_of_centralizer_equiv {X : Type} [Group X] [Finite X]
     rw [Subgroup.mem_center_iff]
     intro c
     apply Subtype.ext
-    simpa [uC] using Subgroup.mem_centralizer_singleton_iff.mp c.2
+    exact (Subgroup.mem_centralizer_singleton_iff.mp c.2).eq
   have heuZ : e uC ∈ Subgroup.center (DihedralGroup 4 × Equiv.Perm (Fin 5)) := by
     rw [Subgroup.mem_center_iff]
     intro y

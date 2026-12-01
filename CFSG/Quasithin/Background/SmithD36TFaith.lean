@@ -28,7 +28,7 @@ theorem fix_of_comm_le_fixV {L : Subgroup (MulAut W)} (hL : Group.IsPerfect ↥L
         conv_lhs => rw [e, map_mul, hc]
         rw [mul_comm ((k₁ : MulAut W) w * w⁻¹)]
         group }
-  have hker : commutator ↥L ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥L ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hL.commutator_eq_top] at hker
   have h := hker (Subgroup.mem_top ⟨l, hl⟩)
   rw [MonoidHom.mem_ker] at h

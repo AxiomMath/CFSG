@@ -100,9 +100,9 @@ private theorem ggK1An_noglue_abstract {G R : Type} [Group G] [Finite G] [Group 
     calc y * x = (y * x * y⁻¹) * y := by group
       _ = x * y := by rw [← hwx, hw1, one_mul]
   · rintro _ ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hz' : z * x = x * z := Subgroup.mem_centralizer_singleton_iff.mp hz
-    rw [← map_mul, ← map_mul, hz']
+    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    have hz' : Commute z x := Subgroup.mem_centralizer_singleton_iff.mp hz
+    exact hz'.map π
 
 theorem ggK1A_noglue {p nf N : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (_hp2 : p ≠ 2) (_hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf)

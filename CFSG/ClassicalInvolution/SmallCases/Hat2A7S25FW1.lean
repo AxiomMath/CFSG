@@ -51,11 +51,11 @@ theorem nonempty_evenCentralizer_equiv_perm_four {σ : Perm (Fin 7)}
 
 theorem natCard_perm_five : Nat.card (Perm (Fin 5)) = 120 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  try decide
+  decide
 
 theorem natCard_perm_four : Nat.card (Perm (Fin 4)) = 24 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  try decide
+  decide
 
 theorem nonempty_equiv_alternatingGroup_of_index_two {A : Type*} [Group A] {n : ℕ}
     (e : A ≃* Perm (Fin n)) {P : Subgroup A} (hP : P.index = 2) :
@@ -114,8 +114,7 @@ theorem card_fixedIn_top (h : IsDoubleCoverA7 π z) (α : MulAut E) (hα : α * 
     obtain ⟨B₀, hB₀⟩ := Sylow.exists_subgroup_card_pow_prime 2 h16'
     set Q₀ : Subgroup E := B₀.map H.subtype with hQ₀
     have hQ₀card : Nat.card Q₀ = 2 ^ (Nat.card E).factorization 2 := by
-      rw [hQ₀, Subgroup.card_map_of_injective H.subtype_injective, hB₀, h.card_E,
-        Nat.factorization_def _ Nat.prime_two]
+      rw [hQ₀, Subgroup.card_map_of_injective H.subtype_injective, hB₀, h.card_E]
       decide +kernel
     let Q : Sylow 2 E := Sylow.ofCard Q₀ hQ₀card
     apply hne

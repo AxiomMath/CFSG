@@ -48,7 +48,7 @@ theorem mul_self_of_intertwine (φ : V ≃ₗ[ZMod 2] V') {t : V ≃ₗ[ZMod 2] 
     {t' : V' ≃ₗ[ZMod 2] V'} (ht : ∀ v, t' (φ v) = φ (t v)) (h : t * t = 1) : t' * t' = 1 := by
   refine LinearEquiv.ext fun v' => ?_
   obtain ⟨v, rfl⟩ := φ.surjective v'
-  rw [LinearEquiv.mul_apply, ht, ht, ← LinearEquiv.mul_apply, h]
+  rw [mul_apply_eq_comp, ht, ht, ← mul_apply_eq_comp, h]
   rfl
 
 theorem finrank_commSpace_of_intertwine (φ : V ≃ₗ[ZMod 2] V') {t : V ≃ₗ[ZMod 2] V}

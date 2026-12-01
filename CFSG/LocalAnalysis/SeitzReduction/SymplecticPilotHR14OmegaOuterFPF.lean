@@ -15,7 +15,7 @@ theorem pow_apply_eq_add_of_fix {x : V ≃ₗ[K] V} {u : V} (hv : x (x u - u) = 
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hv, succ_nsmul]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hv, succ_nsmul]
     abel
 
 theorem ker_inf_range_sub_one_eq_bot {x : V ≃ₗ[K] V} {ℓ : ℕ} (hx : x ^ ℓ = 1)
@@ -26,7 +26,7 @@ theorem ker_inf_range_sub_one_eq_bot {x : V ≃ₗ[K] V} {ℓ : ℕ} (hx : x ^ �
   rw [Submodule.mem_bot]
   have hv1' : x (x u - u) = x u - u := by
     have h := LinearMap.mem_ker.mp hv1
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply] at h
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] at h
     exact sub_eq_zero.mp h
   have h0 := pow_apply_eq_add_of_fix hv1' ℓ
   rw [hx] at h0
@@ -35,7 +35,7 @@ theorem ker_inf_range_sub_one_eq_bot {x : V ≃ₗ[K] V} {ℓ : ℕ} (hx : x ^ �
     rw [Nat.cast_smul_eq_nsmul K]
     have := congrArg (fun w => w - u) h1
     simpa using this.symm
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
   exact (smul_eq_zero.mp h2).resolve_left hℓ
 
 
@@ -69,13 +69,13 @@ theorem ker_sub_one_eq_bot_of_isometry [Finite K] {B : LinearMap.BilinForm K V} 
     omega
   have hmemC : ∀ c ∈ C, x c = c := fun c hc => by
     have h := LinearMap.mem_ker.mp hc
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply] at h
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] at h
     exact sub_eq_zero.mp h
   have horth : ∀ c ∈ C, ∀ d ∈ D, B c d = 0 := by
     rintro c hc _ ⟨u, rfl⟩
     have h := hxB c u
     rw [hmemC c hc] at h
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub, h,
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub, h,
       sub_self]
   have hDnd : (B.restrict D).Nondegenerate := by
     refine LinearMap.BilinForm.nondegenerate_restrict_of_disjoint_orthogonal B hB.isRefl ?_
@@ -93,10 +93,10 @@ theorem ker_sub_one_eq_bot_of_isometry [Finite K] {B : LinearMap.BilinForm K V} 
     apply le_antisymm
     · rintro _ ⟨_, ⟨u, rfl⟩, rfl⟩
       refine ⟨x u, ?_⟩
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
     · rintro _ ⟨u, rfl⟩
       refine ⟨((x : V →ₗ[K] V) - 1) (x.symm u), ⟨x.symm u, rfl⟩, ?_⟩
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, map_sub,
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub,
         LinearEquiv.apply_symm_apply]
   set xD := x.ofSubmodules D D hmap with hxD
   have hpow : ∀ (k : ℕ) (d : D), (((xD ^ k) d : D) : V) = (x ^ k) d := by
@@ -105,12 +105,12 @@ theorem ker_sub_one_eq_bot_of_isometry [Finite K] {B : LinearMap.BilinForm K V} 
     | zero => intro d; rfl
     | succ k ih =>
       intro d
-      rw [pow_succ', LinearEquiv.mul_apply, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp]
       change x (((xD ^ k) d : D) : V) = _
       rw [ih]
-  have hxDmem : xD ∈ TauCeti.BilinForm.isometryGroup (B.restrict D) :=
-    TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun a b => hxB a b
-  set y : TauCeti.BilinForm.isometryGroup (B.restrict D) := ⟨xD, hxDmem⟩ with hy
+  have hxDmem : xD ∈ LinearMap.BilinForm.isometryGroup (B.restrict D) :=
+    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun a b => hxB a b
+  set y : LinearMap.BilinForm.isometryGroup (B.restrict D) := ⟨xD, hxDmem⟩ with hy
   have hyℓ : y ^ ℓ = 1 := by
     apply Subtype.ext
     apply LinearEquiv.ext
@@ -136,7 +136,7 @@ theorem ker_sub_one_eq_bot_of_isometry [Finite K] {B : LinearMap.BilinForm K V} 
       exact not_dvd_card_sp_of_prime hℓ hℓq (fun j hj hjm => hord j hj (by omega)) h2
   have hxDfix : ∀ d ∈ D, x d = d := by
     intro d hd
-    have h1 := congrArg (fun z : TauCeti.BilinForm.isometryGroup (B.restrict D) =>
+    have h1 := congrArg (fun z : LinearMap.BilinForm.isometryGroup (B.restrict D) =>
       (((z : D ≃ₗ[K] D) ⟨d, hd⟩ : D) : V)) hy1
     simpa [hy, hxD] using h1
   apply hx1
@@ -160,7 +160,7 @@ theorem exists_apply_ne_of_isometry [Finite K] {B : LinearMap.BilinForm K V} (hB
   rw [eq_bot_iff, ← ker_sub_one_eq_bot_of_isometry hB hnd hdim hxB hℓ hx hx1 hℓK hℓq hord]
   intro u hu
   rw [LinearMap.mem_ker]
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, h u hu, sub_self]
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, h u hu, sub_self]
 
 
 omit [FiniteDimensional K V] in
@@ -207,7 +207,7 @@ theorem le_finrank_of_isometry [Finite K] {B : LinearMap.BilinForm K V} (hB : B.
     | zero => intro u; rfl
     | succ k ih =>
       intro u
-      rw [pow_succ', LinearEquiv.mul_apply, pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_apply_eq_comp]
       change x (((xU ^ k) u : U) : V) = _
       rw [ih]
   have hxUℓ : xU ^ ℓ = 1 := by

@@ -69,7 +69,7 @@ private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1
     refine M.toCoxeterSystem.simple_induction_left (p := fun w => lift w x = x) w ?_ ?_
     · rw [map_one]; rfl
     · intro w i ih
-      rw [map_mul, LinearEquiv.mul_apply, ih, hsimple i, hr i x, hx i, zero_smul, sub_zero]
+      rw [map_mul, mul_apply_eq_comp, ih, hsimple i, hr i x, hx i, zero_smul, sub_zero]
   have hρmem : ∀ σ : Equiv.Perm (Fin (m + 1)),
       ρ σ ∈ Subgroup.closure (Set.range r) := by
     intro σ
@@ -105,10 +105,10 @@ private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1
     · rintro a b ha hb ⟨h1a, h1b⟩ ⟨h2a, h2b⟩
       refine ⟨?_, ?_⟩
       · intro v hv
-        rw [LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp]
         exact h1a (b v) (h2a v hv)
       · intro v hv
-        rw [mul_inv_rev, LinearEquiv.mul_apply]
+        rw [mul_inv_rev, mul_apply_eq_comp]
         exact h2b (a⁻¹ v) (h1b v hv)
     · rintro a ha ⟨h1a, h1b⟩
       exact ⟨h1b, fun v hv => by simpa using h1a v hv⟩
@@ -128,12 +128,12 @@ private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1
       one_mem' := by intro i; rw [map_one]; rfl
       mul_mem' := by
         intro a b ha hb i
-        rw [map_mul, LinearEquiv.mul_apply, hb i, ha i]
+        rw [map_mul, mul_apply_eq_comp, hb i, ha i]
       inv_mem' := by
         intro a ha i
         rw [map_inv]
         have h2 : (ρ a)⁻¹ ((ρ a) (h i)) = h i := by
-          rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+          rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
         rw [ha i] at h2
         exact h2 }
   have hKnormal : K.Normal := ⟨fun n hn σ => by
@@ -141,8 +141,8 @@ private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1
     rw [map_mul, map_mul, map_inv]
     have h1 : (ρ σ)⁻¹ (h i) ∈ H := (hRpres (ρ σ) (hρmem σ)).2 (h i) (hsub i)
     have h2 : ρ n ((ρ σ)⁻¹ (h i)) = (ρ σ)⁻¹ (h i) := hKmem_H n hn _ h1
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h2]
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl⟩
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, h2]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl⟩
   have hKbot : K = ⊥ := by
     by_contra hne
     have hnt : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot K).mpr hne
@@ -188,7 +188,7 @@ private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1
       module
     have hcval : ρ c (h a) = h b := by
       change ρ (Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ) (h a) = h b
-      rw [map_mul, LinearEquiv.mul_apply, hρsimple a, hρsimple b, hrb, map_add,
+      rw [map_mul, mul_apply_eq_comp, hρsimple a, hρsimple b, hrb, map_add,
         hr a (h a), hr a (h b), haa, hab]
       module
     have hne_h : h a ≠ h b := by

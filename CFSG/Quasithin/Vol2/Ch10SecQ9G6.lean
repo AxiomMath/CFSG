@@ -118,7 +118,7 @@ theorem gap10_2_9V1capV2_of
   by_contra hvM
   have hv1 : v ≠ 1 := by
     rintro rfl
-    exact hT1 fun x _ => Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+    exact hT1 fun x _ => Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right x)
   have hvC : v ∈ fsuCVM T L I := inf_V2_le_fsuCVM hyp h1011 ht htn hv
   have hJ : ¬ thompsonJ T ≤ Subgroup.centralizer (fsuVM T L I : Set G) := by
     intro hJ

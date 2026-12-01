@@ -124,7 +124,7 @@ theorem section_bound {Ĝ : Type} [Group Ĝ] [Finite Ĝ] {Q : Subgroup Ĝ} [Q.No
     have h2 : l * w₀ * l⁻¹ * w₀⁻¹ =
         (l * w₀ * l⁻¹) * ((l * w₀ * l⁻¹)⁻¹ * w₀)⁻¹ * (l * w₀ * l⁻¹)⁻¹ := by group
     rw [h2]
-    exact Subgroup.Normal.conj_mem inferInstance _ (Subgroup.inv_mem _ h') _
+    exact Subgroup.Normal.conj_mem _ (Subgroup.inv_mem _ h') _
   have hk := hmod (W ⧸ N) hV2 ρ hne
   rw [hρmk] at hk
   have hrange : Nat.card (Sec3.commHom (ρ₀ t)).range ≤

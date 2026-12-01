@@ -48,14 +48,14 @@ theorem tr_apply (d : F) (v : Fin 2 ⊕ Fin 2 → F) :
 theorem tr_add (d d' : F) : tr d * tr d' = tr (d + d') := by
   apply natRep_injective
   refine LinearMap.ext fun v => ?_
-  rw [map_mul, Module.End.mul_apply, tr_apply, tr_apply, tr_apply, (spForm 2 F).add_right,
+  rw [map_mul, mul_apply_eq_comp, tr_apply, tr_apply, tr_apply, (spForm 2 F).add_right,
     (spForm 2 F).smul_right, β_e₁_self]
   module
 
 theorem tr_zero : tr (0 : F) = 1 := by
   apply natRep_injective
   refine LinearMap.ext fun v => ?_
-  rw [tr_apply, zero_mul, zero_smul, add_zero, map_one, Module.End.one_apply]
+  rw [tr_apply, zero_mul, zero_smul, add_zero, map_one, one_apply_eq_self]
 
 theorem tr_sq (d : F) : tr d * tr d = 1 := by
   rw [tr_add, CharTwo.add_self_eq_zero, tr_zero]

@@ -41,7 +41,7 @@ theorem eq_one_of_mem_center_of_isPerfect [Group.IsPerfect G] (P : Sylow p G)
     (hab : ∀ x ∈ (P : Subgroup G), ∀ y ∈ (P : Subgroup G), x * y = y * x) {z : G}
     (hz : z ∈ Subgroup.center G) (hzp : z ^ p = 1) : z = 1 := by
   have hfin : (P : Subgroup G).FiniteIndex := inferInstance
-  let ϕ : (P : Subgroup G) →* Abelianization (P : Subgroup G) := Abelianization.of
+  let ϕ : (P : Subgroup G) →* Group.Abelianization (P : Subgroup G) := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ (P : Subgroup G) → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
     have h := Subgroup.mem_center_iff.mp (pow_mem hz k) g₀⁻¹

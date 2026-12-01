@@ -114,8 +114,8 @@ theorem i148At_of_td4InnThreeCentLe (G : Type) [Group G] [Finite G]
     refine Equiv.subtypeEquiv eQC.toEquiv (fun g => ?_)
     show g ∈ Subgroup.centralizer ({c} : Set (PQuot 3 L)) ↔
       eQC g ∈ Subgroup.centralizer ({eQC c} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      eQC.injective.eq_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.map eQC, fun h => by simpa only [MulEquiv.symm_apply_apply] using h.map eQC.symm⟩
   have hz3 : eQC c ^ 3 = 1 := by
     rw [← map_pow, hc3, map_one]
   have hz1 : eQC c ≠ 1 := by

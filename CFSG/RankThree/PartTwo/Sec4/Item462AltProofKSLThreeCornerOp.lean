@@ -79,7 +79,7 @@ theorem cornerOpFixed_mulVec {π : Bool} {p f : ℕ} {K : Type} [Field K]
   obtain ⟨y, hydef⟩ : ∃ y : slPi π 3 (p ^ f) K, y = gS⁻¹ * x * gS := ⟨_, rfl⟩
   have hy : y ∈ N := by
     rw [hydef]
-    simpa using Subgroup.Normal.conj_mem ‹N.Normal› x hx gS⁻¹
+    simpa using ‹N.Normal›.conj_mem x hx gS⁻¹
   have hxg : x * gS = gS * y := by
     rw [hydef]
     group

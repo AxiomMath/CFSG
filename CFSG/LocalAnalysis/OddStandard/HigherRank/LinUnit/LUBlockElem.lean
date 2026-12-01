@@ -21,11 +21,11 @@ theorem ActsAsBlock.pow {g : Module.End E V} {ζ : E} {A W : Submodule E V}
     induction j with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, hgA a ha, map_smul, ih, smul_smul, pow_succ']
+      rw [pow_succ, mul_apply_eq_comp, hgA a ha, map_smul, ih, smul_smul, pow_succ']
   · intro w hw
     induction j with
     | zero => simp
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, hgW w hw, ih]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, hgW w hw, ih]
 
 theorem ActsAsBlock.eq_one_iff {g : Module.End E V} {ζ : E} {A W : Submodule E V}
     (h : ActsAsBlock g ζ A W) : g = 1 ↔ ζ = 1 := by
@@ -44,7 +44,7 @@ theorem ActsAsBlock.eq_one_iff {g : Module.End E V} {ζ : E} {A W : Submodule E 
     ext v
     obtain ⟨a, w, ha, hw, rfl⟩ :=
       Submodule.codisjoint_iff_exists_add_eq.mp hc.codisjoint v
-    rw [Module.End.one_apply, map_add, hgA a ha, hgW w hw, hζ, one_smul]
+    rw [one_apply_eq_self, map_add, hgA a ha, hgW w hw, hζ, one_smul]
 
 theorem ActsAsBlock.eq_one_of_eq_smul_one {g : Module.End E V} {ζ : E} {A W : Submodule E V}
     (h : ActsAsBlock g ζ A W) {c : E} (hg : g = c • 1) : ζ = 1 := by

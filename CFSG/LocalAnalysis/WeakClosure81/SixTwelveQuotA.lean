@@ -220,7 +220,7 @@ theorem Hyp612.four_le_card_imgK {n : ℕ} {M V : Subgroup G} {g : G}
     Subgroup.isFiniteRelIndex_iff_finiteIndex.mpr inferInstance
   have hne : (conjSubgroup M g).relIndex V ≠ 0 := Subgroup.relIndex_ne_zero
   have h4 : 2 ^ 2 ∣ (conjSubgroup M g).relIndex V :=
-    (padicValNat_dvd_iff_le_of_ne_one (by norm_num) hne).2 h2
+    (Nat.pow_dvd_iff_le_multiplicity (by norm_num) hne).2 (by simpa only [Nat.padicValNat_def] using h2)
   exact Nat.le_of_dvd (Nat.pos_of_ne_zero hne) (by simpa using h4)
 
 end CFSG.LocalAnalysis.WeakClosure81

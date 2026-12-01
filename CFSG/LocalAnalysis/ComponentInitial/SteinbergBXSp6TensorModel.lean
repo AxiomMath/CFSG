@@ -138,7 +138,7 @@ theorem card_le_four_of_elementary {E : Subgroup S} (hcomm : ∀ x ∈ E, ∀ y 
     simp
   map_mul' k k' := by
     ext X : 1
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, Module.End.mul_apply, Prod.fst_mul, Prod.snd_mul,
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_apply_eq_comp, Prod.fst_mul, Prod.snd_mul,
       Units.val_mul, Matrix.transpose_mul, Matrix.mul_assoc]
 
 theorem repM_apply (k : K) (X : Mat3) : repM k X = (k.1 : Mat3) * X * (k.2 : Mat3)ᵀ := rfl
@@ -428,7 +428,7 @@ theorem exists_conj_std {k : K} (hk : k * k = 1) (h1 : k ≠ 1) :
 theorem left_conj_cond (e : Ehat) (k : K) :
     e ∈ centralizer {(SemidirectProduct.inl k : Ehat)} ↔
       e.left * swapAct e.right k = k * e.left := by
-  rw [mem_centralizer_singleton_iff, SemidirectProduct.ext_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, SemidirectProduct.ext_iff]
   simp
 
 theorem mem_centralizer_t1_iff (e : Ehat) :

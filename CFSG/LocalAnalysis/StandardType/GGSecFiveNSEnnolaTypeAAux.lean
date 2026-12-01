@@ -63,7 +63,7 @@ theorem ggNEA_comm_of_disj_supp {n : ℕ} {t t' : ggOrthA_WA n} {a b p q : Fin (
   apply LinearMap.ext
   intro v
   apply toStd_injective n
-  rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, ggOrthA_refl_action ht,
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, ggOrthA_refl_action ht,
     ggOrthA_refl_action ht', ggOrthA_refl_action ht', ggOrthA_refl_action ht]
   exact ggNEA_ggDReflect_comm_of_dot (ggOrthA_dot_self hab) (ggOrthA_dot_self hpq)
     (ggNEA_dot_sub_sub_eq_zero hap haq hbp hbq) (toStd n v)

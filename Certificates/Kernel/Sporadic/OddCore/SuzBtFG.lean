@@ -349,7 +349,7 @@ theorem card_cent {x : Equiv.Perm (Fin 1782)}
   rw [← h]
   refine card_states (fun y => y ∈ Subgroup.centralizer ({el i} : Set _) ⊓ TT) _
     (fun _ h => (Subgroup.mem_inf.1 h).2) fun j hj => ?_
-  rw [Nat.beq_eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [Nat.beq_eq, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · intro e
     refine ⟨?_, el_mem hj⟩
@@ -422,8 +422,8 @@ theorem tau_V0 : decPerm tauDec ∈ V0 := by
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
   exact h
 
-theorem hfixM21 : ∀ _h ∈ genSub 1782 4 m21gp, (∀ t, _h (c1Base t) = c1Base t) → _h = 1 :=
-  fun _h hh hf => invE1_eq_one (m21_le hh) hf
+theorem hfixM21 : ∀ h ∈ genSub 1782 4 m21gp, (∀ t, h (c1Base t) = c1Base t) → h = 1 :=
+  fun _ hh hf => invE1_eq_one (m21_le hh) hf
 
 theorem tau_conj {i : Nat} (hi : i < 4) :
     decPerm tauDec * lgp i * (decPerm tauDec)⁻¹ ∈ genSub 1782 4 m21gp := by

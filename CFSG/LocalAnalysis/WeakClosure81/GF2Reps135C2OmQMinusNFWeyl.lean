@@ -16,7 +16,7 @@ open CFSG.StandardType
     fun b => s (π.symm b) * toStdB m γ (π.symm b)
 
 theorem omqnfRealizes_one (m : ℕ) : omqnfRealizes m 1 1 1 := fun γ => by
-  rw [map_one, Module.End.one_apply]
+  rw [map_one, one_apply_eq_self]
   funext b
   change toStdB m γ b = 1 * toStdB m γ b
   rw [one_mul]

@@ -66,11 +66,9 @@ theorem UGTAt.of_mulEquiv {G S : Type} [Group G] [Finite G] [IsSimpleGroup G]
       Subgroup.mem_centralizer_singleton_iff]
     constructor
     · intro h
-      apply e.symm.injective
-      simpa only [map_mul] using h
+      simpa using h.map e.toMonoidHom
     · intro h
-      apply e.injective
-      simpa only [map_mul, e.apply_symm_apply] using h
+      simpa using h.map e.symm.toMonoidHom
   have hneG : CFSG.oddCore (Subgroup.centralizer ({e.symm z} : Set G)) ≠ ⊥ := by
     intro hbot
     let iso : (Subgroup.centralizer ({e.symm z} : Set G)) ≃*

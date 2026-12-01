@@ -55,8 +55,8 @@ theorem exists_conj_eq_of_comm_mem_zpowers {X : Type*} [Group X] {N : Subgroup X
                 (y : X)⁻¹ := by rw [hc]
             _ = _ := by group
         rw [Subgroup.coe_mul, e, ind1_mul htt (hg y y.2) (hg y' y'.2), ofAdd_add] }
-  let μ' : Additive (Abelianization N) →+ ZMod 2 := MonoidHom.toAdditive (Abelianization.lift μ)
-  have : Module.Finite (ZMod 2) (Additive (Abelianization N)) := Module.Finite.of_finite
+  let μ' : Additive (Group.Abelianization N) →+ ZMod 2 := MonoidHom.toAdditive (Group.Abelianization.lift μ)
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization N)) := Module.Finite.of_finite
   obtain ⟨u, hu⟩ := (LinearMap.BilinForm.toDual (extraspecialQuadForm hN).polarBilin
     (extraspecialQuadForm_nondegenerate hN)).surjective (AddMonoidHom.toZModLinearMap 2 μ')
   obtain ⟨q₀, rfl⟩ := exists_ofMul_of u
@@ -66,7 +66,7 @@ theorem exists_conj_eq_of_comm_mem_zpowers {X : Type*} [Group X] {N : Subgroup X
     exact Subtype.ext (htc y y.2).symm
   have ht1' : (⟨t, htN⟩ : N) ≠ 1 := fun e => ht1 (congrArg Subtype.val e)
   refine ⟨q₀, q₀.2, fun y hy => ?_⟩
-  have h := LinearMap.congr_fun hu (Additive.ofMul (Abelianization.of (⟨y, hy⟩ : N)))
+  have h := LinearMap.congr_fun hu (Additive.ofMul (Group.Abelianization.of (⟨y, hy⟩ : N)))
   rw [LinearMap.BilinForm.toDual_def, polarBilin_apply_apply,
     polar_extraspecialQuadForm_apply] at h
   have h' : ind ⁅q₀, (⟨y, hy⟩ : N)⁆ = ind1 (g * y * g⁻¹ * y⁻¹) := h
@@ -334,7 +334,7 @@ theorem mem_Nbar_of_centralizes_quotient [IsSimpleGroup G] (hCE : CentralExtInpu
           simp only [Subgroup.coe_mul]
           group
         rw [e, hzr _ (hf s s.2) r r.2, ind1_mul htt (hf s s.2) (hf r r.2), add_comm, ofAdd_add] }
-  have hψ : commutator (Rbar S g t) ≤ ψ.ker := Abelianization.commutator_subset_ker ψ
+  have hψ : commutator (Rbar S g t) ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
   rw [commutator_eq_top_of_perfect hperf] at hψ
   have hcomm : ∀ r ∈ Rbar S g t, (u⁻¹ * x) * r = r * (u⁻¹ * x) := by
     intro r hr
@@ -383,7 +383,7 @@ theorem isPGroup_fstar_Ct (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
     refine eq_bot_iff.mpr (sSup_le fun L hL => ?_)
     exfalso
     have : Group.IsNilpotent N' := hN'2.isNilpotent
-    have : Group.IsSolvable N' := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable N' := Group.IsNilpotent.to_isSolvable
     have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
       L N' hL (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
         hN'n.isSubnormal)
@@ -398,7 +398,7 @@ theorem isPGroup_fstar_Ct (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
     let : Group.IsPerfect L := ⟨hL.2.2.1⟩
     let : Nontrivial L := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
     have : Group.IsNilpotent L := hL2.isNilpotent
-    exact Group.IsPerfect.not_isSolvable L IsNilpotent.to_isSolvable
+    exact Group.IsPerfect.not_isSolvable L Group.IsNilpotent.to_isSolvable
   have hOp : ∀ p : {p : ℕ // p.Prime}, p.val ≠ 2 →
       CFSG.ComponentClassification.PrimeCore.subgroup p.val (Ct S t) = ⊥ := by
     intro p hp2

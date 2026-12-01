@@ -58,7 +58,7 @@ theorem coordinateOuterQuotientEquiv_mk (K : Type u) [Field K] [Finite K]
   QuotientGroup.congr_mk' _ _ _ _ e
 
 theorem coordinateOuter_secondDerived_eq_bot (K : Type u) [Field K] [Finite K] :
-    derivedSeries (Outer (coordinateG K)) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer (coordinateG K)) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (coordinateOuterQuotientEquiv K).toMonoidHom
     (coordinateOuterQuotientEquiv K).surjective (coordinateEG_secondDerived_eq_bot K)
 
@@ -67,7 +67,7 @@ theorem coordinateOuter_solvable (K : Type u) [Field K] [Finite K] :
   ⟨⟨2, coordinateOuter_secondDerived_eq_bot K⟩⟩
 
 theorem projectiveOuter_secondDerived_eq_bot (K : Type u) [Field K] [Finite K] :
-    derivedSeries (Outer (ProjectiveQuotient K)) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer (ProjectiveQuotient K)) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (projectiveOuterEquivCoordinate K).symm.toMonoidHom
     (projectiveOuterEquivCoordinate K).symm.surjective
     (coordinateOuter_secondDerived_eq_bot K)
@@ -77,8 +77,8 @@ theorem projectiveOuter_solvable (K : Type u) [Field K] [Finite K] :
   ⟨⟨2, projectiveOuter_secondDerived_eq_bot K⟩⟩
 
 theorem linear_two_Schreier (K : Type u) [Field K] [Finite K] :
-    derivedSeries (Outer (coordinateG K)) 2 = ⊥ ∧
-      derivedSeries (Outer (ProjectiveQuotient K)) 2 = ⊥ ∧
+    Subgroup.derivedSeries (Outer (coordinateG K)) 2 = ⊥ ∧
+      Subgroup.derivedSeries (Outer (ProjectiveQuotient K)) 2 = ⊥ ∧
       Group.IsSolvable (Outer (coordinateG K)) ∧
       Group.IsSolvable (Outer (ProjectiveQuotient K)) :=
   ⟨coordinateOuter_secondDerived_eq_bot K, projectiveOuter_secondDerived_eq_bot K,
@@ -86,7 +86,7 @@ theorem linear_two_Schreier (K : Type u) [Field K] [Finite K] :
 
 theorem coordinateOuter_secondDerived_eq_bot_of_equiv {G : Type v} [Group G]
     (K : Type u) [Field K] [Finite K] (e : G ≃* coordinateG K) :
-    derivedSeries (Outer G) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer G) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (equivalence e).symm.toMonoidHom
     (equivalence e).symm.surjective (coordinateOuter_secondDerived_eq_bot K)
 
@@ -97,7 +97,7 @@ theorem coordinateOuter_solvable_of_equiv {G : Type v} [Group G]
 
 theorem projectiveOuter_secondDerived_eq_bot_of_equiv {G : Type v} [Group G]
     (K : Type u) [Field K] [Finite K] (e : G ≃* ProjectiveQuotient K) :
-    derivedSeries (Outer G) 2 = ⊥ :=
+    Subgroup.derivedSeries (Outer G) 2 = ⊥ :=
   secondDerived_eq_bot_of_surjective (equivalence e).symm.toMonoidHom
     (equivalence e).symm.surjective (projectiveOuter_secondDerived_eq_bot K)
 

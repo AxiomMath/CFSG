@@ -92,8 +92,8 @@ theorem map_le_centralizer_of_map {B Z : Type*} [Group B] [Group Z] (θ : B →*
   have e : (a * v)⁻¹ * (v * a) = a⁻¹ * (v⁻¹ * (a * v * a⁻¹ * v⁻¹)⁻¹ * v) * a := by group
   rw [e]
   have := θ.ker.inv_mem h1
-  exact (Subgroup.Normal.conj_mem inferInstance _ ((Subgroup.Normal.conj_mem inferInstance _
-    this v⁻¹)) a⁻¹) |> fun h => by simpa [mul_assoc] using h
+  exact ((inferInstance : θ.ker.Normal).conj_mem _ ((inferInstance : θ.ker.Normal).conj_mem _
+    this v⁻¹)) a⁻¹ |> fun h => by simpa [mul_assoc] using h
 
 theorem D1OneSmallData.exists_perfect_section (hd : D1OneSmallData p P M H R Rbar K)
     (hph : D1PhaseThree p P M H R) {T₁ : Sylow p K}

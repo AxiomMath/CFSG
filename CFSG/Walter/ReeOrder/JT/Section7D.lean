@@ -113,6 +113,7 @@ theorem lemma_7_12_b_of_lemma712a
     have hr₀t : r₀ * h.t = h.t * r₀ :=
       (Subgroup.mem_centralizer_iff.mp (c.toSetup.T_le_centralizer_Q htT)) r₀ hr₀
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show (s₀ * r₀) * h.t = h.t * (s₀ * r₀)
     rw [mul_assoc, hr₀t, ← mul_assoc, hs₀t, mul_assoc]
   ·
     exfalso

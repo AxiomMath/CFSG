@@ -177,7 +177,7 @@ theorem secRep_eq_one_iff (r : R) :
   constructor
   · intro h e he
     have h1 := LinearMap.congr_fun h (secMk E A ⟨e, he⟩)
-    rw [secRep_mk, Module.End.one_apply, secMk_eq_secMk_iff, coe_secConj] at h1
+    rw [secRep_mk, one_apply_eq_self, secMk_eq_secMk_iff, coe_secConj] at h1
     have h2 := (inv_mem h1 : _ ∈ A)
     have e2 : ((r * e * r⁻¹)⁻¹ * e)⁻¹ = e⁻¹ * (r * e * r⁻¹) := by group
     rw [e2] at h2
@@ -187,7 +187,7 @@ theorem secRep_eq_one_iff (r : R) :
   · intro h
     refine LinearMap.ext fun v => ?_
     obtain ⟨e, rfl⟩ := secMk_surjective E A v
-    rw [secRep_mk, Module.End.one_apply, secMk_eq_secMk_iff, coe_secConj]
+    rw [secRep_mk, one_apply_eq_self, secMk_eq_secMk_iff, coe_secConj]
     have h1 := h e e.2
     have h2 := ‹A.Normal›.conj_mem _ (inv_mem h1) (e : R)⁻¹
     convert h2 using 1

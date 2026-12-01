@@ -43,7 +43,7 @@ theorem simFam_one_one : SimFam 1 1 := by
     intro v
     rw [hsim, one_mul]
   have hii : φ * φ = 1 := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, hφ2, one_smul]
+    rw [mul_apply_eq_comp, hφ2, one_smul]
     rfl
   have hQ := nondegenerate_polarBilin_quadPlus 4 𝔽₃
   have hc := isCompl_plusSp_minusSp h2 hii

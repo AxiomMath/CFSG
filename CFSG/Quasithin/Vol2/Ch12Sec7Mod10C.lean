@@ -211,7 +211,7 @@ theorem lemma12_7_10_four
       have e := Subgroup.relIndex_mul_card (U.map (MulAut.conj l).toMonoidHom) (V2 T L V)
       rw [inf_eq_left.2 hle, hUl8, hcard2] at e
       have : (U.map (MulAut.conj l).toMonoidHom).relIndex (V2 T L V) = 2 := by omega
-      rw [this, padicValNat.self (by norm_num : 1 < 2)]
+      rw [this, Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
     · intro m' hm'
       have hm'N := mem_normalizer_of_mem_inf_centralizer h1222 h hUlV hUl0 hm'
       have hfix' : ∀ u : ↥V, (u : G) ∈ U.map (MulAut.conj l).toMonoidHom →

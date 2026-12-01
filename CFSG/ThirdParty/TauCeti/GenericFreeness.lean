@@ -62,9 +62,9 @@ adaptations to the pinned API:
   `TauCeti.CommHopfAlgCat.faithfullyFlat_iff_flat_of_injective` and
   `TauCeti.denseRange_kernelPoint` are reused;
 * the TauCeti-specific point construction `AlgHom.kernelPoint` (and
-  `AlgHom.kernelPoint_asIdeal`) is written `TauCeti.AlgHom.kernelPoint` (respectively
-  `TauCeti.AlgHom.kernelPoint_asIdeal`), since it lives in the pinned TauCeti namespace and
-  not in the ported one;
+  `AlgHom.kernelPoint_asIdeal`) is used from the `AlgHom` namespace (as `AlgHom.kernelPoint`,
+  respectively `AlgHom.kernelPoint_asIdeal`), since it lives in the pinned TauCeti `AlgHom`
+  namespace and not in the ported one;
 * the two private upstream lemmas are made public with docstrings.
 
 ## References
@@ -445,10 +445,10 @@ theorem faithfullyFlat_of_dominant [IsAlgClosed k] [Algebra.FiniteType k H] [IsR
   obtain ⟨g, hg⟩ := hd.exists_mem_open isOpen_interior
     (CFSG.ThirdParty.TauCeti.Module.dense_interior_freeLocus_of_finiteType
       (A := H) (B := K) K).nonempty
-  have := (TauCeti.AlgHom.kernelPoint g).isPrime
+  have := (AlgHom.kernelPoint g).isPrime
   have hlocal : Module.Flat H
-      (Localization.AtPrime (TauCeti.AlgHom.kernelPoint g).asIdeal) :=
-    PrimeSpectrum.flat_localization_of_comap_mem_freeLocus (TauCeti.AlgHom.kernelPoint g)
+      (Localization.AtPrime (AlgHom.kernelPoint g).asIdeal) :=
+    PrimeSpectrum.flat_localization_of_comap_mem_freeLocus (AlgHom.kernelPoint g)
       (interior_subset hg)
   have hflat : f.hom.toAlgHom.toRingHom.Flat := by
     apply (TauCeti.CommHopfAlgCat.flat_iff_flat_localization_augmentation f).mpr
@@ -456,9 +456,9 @@ theorem faithfullyFlat_of_dominant [IsAlgClosed k] [Algebra.FiniteType k H] [IsR
     rw [← RingHom.algebraMap_toAlgebra f.hom.toAlgHom.toRingHom,
       ← IsScalarTower.algebraMap_eq H K, RingHom.flat_algebraMap_iff]
     -- Transport the prime together with its primality proof, so localization instances agree.
-    have hp : (TauCeti.AlgHom.kernelPoint g : PrimeSpectrum K) =
+    have hp : (AlgHom.kernelPoint g : PrimeSpectrum K) =
         ⟨RingHom.ker g.toRingHom, RingHom.ker_isPrime _⟩ :=
-      PrimeSpectrum.ext (TauCeti.AlgHom.kernelPoint_asIdeal g)
+      PrimeSpectrum.ext (AlgHom.kernelPoint_asIdeal g)
     exact (congrArg (fun p : PrimeSpectrum K ↦
       Module.Flat H (Localization.AtPrime p.asIdeal)) hp).mp hlocal
   have hinj : Function.Injective f.hom :=

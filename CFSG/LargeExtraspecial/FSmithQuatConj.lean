@@ -310,7 +310,7 @@ private theorem ρL_symm_apply (m : S.M) (v : S.Qt) : (S.ρL m).symm v = S.ρL m
 private def fixesGL (V : Submodule (ZMod 2) S.Qt) : Subgroup (S.Qt ≃ₗ[ZMod 2] S.Qt) where
   carrier := {x | ∀ v ∈ V, x v = v}
   mul_mem' := fun {x y} hx hy v hv => by
-    rw [LinearEquiv.mul_apply, hy v hv, hx v hv]
+    rw [mul_apply_eq_comp, hy v hv, hx v hv]
   one_mem' := fun v _ => rfl
   inv_mem' := fun {x} hx v hv => by
     rw [← hx v hv, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
@@ -325,7 +325,7 @@ private theorem mem_fixesO {V : Submodule (ZMod 2) S.Qt} {x : S.O} :
 private theorem coe_mul_apply (x y : S.O) (v : S.Qt) :
     (((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) v =
       ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
-  rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+  rw [Subgroup.coe_mul, mul_apply_eq_comp]
 
 private theorem coe_inv_apply (x : S.O) (v : S.Qt) :
     (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) v =

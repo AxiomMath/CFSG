@@ -528,7 +528,10 @@ private theorem CFSG.section12_tau1_transfer_of_malpha_products
         simpa [Subgroup.map_subtype_commutator] using hxCommStarG
       rcases Subgroup.mem_map.mp hxmap with ⟨z, hz, hzx⟩
       have hz_eq : z = xStar := Subtype.ext hzx
-      simpa [xStar, hz_eq, derivedSubgroup, derivedSeries_one, commutator] using hz
+      have hz' : xStar ∈ Subgroup.derivedSeries Mstar 1 := by
+        rw [Subgroup.derivedSeries_one]
+        simpa [xStar, hz_eq, commutator] using hz
+      exact hz'
     have hxSMstar : xStar ∈ (SMstar : Subgroup Mstar) := by
       let ystar : Ustar := eU xU
       have hystar_SU : ystar ∈ (SUstar : Subgroup Ustar) := by
@@ -553,6 +556,7 @@ private theorem CFSG.section12_tau1_transfer_of_malpha_products
     exact Subtype.ext hxG_one
   have hrD : r ∉ subgroupPrimeSet (derivedSubgroup M) := by
     intro hrD
+    have : (derivedSubgroup M).Normal := Subgroup.derivedSeries_normal M 1
     exact section12_sylow_inf_normal_ne_bot_of_prime_dvd_normal
       (R := M) (D := derivedSubgroup M) SM hrD hSM_infD_bot
   have hrσ : r ∉ section10SigmaPrimes M := by

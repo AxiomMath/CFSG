@@ -44,24 +44,25 @@ public section
 namespace CFSG.Quasithin.H13.AS91
 
 theorem perm3_derivedSeries_two {α : Type*} [Fintype α] [DecidableEq α]
-    (h : Fintype.card α = 3) : derivedSeries (Equiv.Perm α) 2 = ⊥ := by
+    (h : Fintype.card α = 3) : Subgroup.derivedSeries (Equiv.Perm α) 2 = ⊥ := by
   have : Nontrivial α := Fintype.one_lt_card_iff_nontrivial.1 (by omega)
   have hcardA : Nat.card (alternatingGroup α) = 3 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, h]
     rfl
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : IsCyclic (alternatingGroup α) := isCyclic_of_prime_card hcardA
-  have : IsMulCommutative (alternatingGroup α) := _root_.IsCyclic.isMulCommutative
-  have hD1 : derivedSeries (Equiv.Perm α) 1 ≤ alternatingGroup α := by
-    rw [derivedSeries_one]
-    exact Abelianization.commutator_subset_ker (f := Equiv.Perm.sign)
-  have key : ∀ a ∈ derivedSeries (Equiv.Perm α) 1, ∀ b ∈ derivedSeries (Equiv.Perm α) 1,
+  have : IsMulCommutative (alternatingGroup α) := IsCyclic.isMulCommutative
+  have hD1 : Subgroup.derivedSeries (Equiv.Perm α) 1 ≤ alternatingGroup α := by
+    rw [Subgroup.derivedSeries_one]
+    exact Group.Abelianization.commutator_le_ker (f := Equiv.Perm.sign)
+  have key : ∀ a ∈ Subgroup.derivedSeries (Equiv.Perm α) 1,
+      ∀ b ∈ Subgroup.derivedSeries (Equiv.Perm α) 1,
       a * b = b * a := by
     intro a ha b hb
     exact congrArg Subtype.val
       (IsMulCommutative.is_comm.comm (⟨a, hD1 ha⟩ : alternatingGroup α) ⟨b, hD1 hb⟩)
-  show derivedSeries (Equiv.Perm α) (1 + 1) = ⊥
-  rw [derivedSeries_succ, Subgroup.commutator_eq_bot_iff_le_centralizer]
+  show Subgroup.derivedSeries (Equiv.Perm α) (1 + 1) = ⊥
+  rw [Subgroup.derivedSeries_succ, Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
@@ -109,7 +110,7 @@ theorem perm3_eq_bot_of_normal_pGroup {α : Type*} [Fintype α] [DecidableEq α]
       | exact absurd (hb'.trans h1.symm) hb
   have hcent : ∀ g : Equiv.Perm α, g * n * g⁻¹ = n := by
     intro g
-    have hmem : g * n * g⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance n hnN g
+    have hmem : g * n * g⁻¹ ∈ N := (inferInstance : N.Normal).conj_mem n hnN g
     have hne1 : g * n * g⁻¹ ≠ 1 := by
       intro h'
       apply hn1

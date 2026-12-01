@@ -60,14 +60,14 @@ theorem commute_mapDomain_connectedCenterCoordinateMap
     (M : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (z : TauCeti.HopfAlgebra.points (R := k) (H := connectedCenter M) (CommAlgCat.of k k))
     (y : WithConv (M →ₐ[k] k)) :
-    Commute (TauCeti.AlgHom.mapDomain (connectedCenterCoordinateMap M) z) y := by
+    Commute (BialgHom.mapDomain (connectedCenterCoordinateMap M) z) y := by
   apply TauCeti.HopfAlgebra.IsCentralPoint.commute
   apply TauCeti.CommHopfAlgCat.isCentralPoint_of_mem_quotientPointsSubgroup M.obj
     (TauCeti.CommHopfAlgCat.centerDefiningIdeal M.obj)
     (TauCeti.CommHopfAlgCat.isCentral_centerDefiningIdeal M.obj) (CommAlgCat.of k k)
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
   intro x hx
-  rw [TauCeti.AlgHom.mapDomain_apply_apply, connectedCenterCoordinateMap_kills_centerDefiningIdeal
+  rw [BialgHom.mapDomain_apply_apply, connectedCenterCoordinateMap_kills_centerDefiningIdeal
     M x hx, map_zero]
 
 theorem eq_zero_of_forall_connectedCenter_mul_derived
@@ -75,13 +75,13 @@ theorem eq_zero_of_forall_connectedCenter_mul_derived
     (hM : TauCeti.reductiveCommHopfAlgProperty k M) (x : M)
     (hx : ∀ (z : TauCeti.HopfAlgebra.points (R := k) (H := connectedCenter M) (CommAlgCat.of k k))
       (d : TauCeti.HopfAlgebra.points (R := k) (H := derivedCoordinate M) (CommAlgCat.of k k)),
-      (TauCeti.AlgHom.mapDomain (connectedCenterCoordinateMap M) z *
-        TauCeti.AlgHom.mapDomain (derivedCoordinateMap M) d).ofConv x = 0) :
+      (BialgHom.mapDomain (connectedCenterCoordinateMap M) z *
+        BialgHom.mapDomain (derivedCoordinateMap M) d).ofConv x = 0) :
     x = 0 := by
   classical
   let : Algebra.Smooth k M := hM.smooth
   let : ConnectedSpace (PrimeSpectrum M) :=
-    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace k M.obj
+    TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace
       hM.geometricallyConnected
   let : IsDomain M := CFSG.isDomain_of_smooth_of_connected (k := k) M
   obtain ⟨I, hI, hfin⟩ := exists_isMaximalTorus_relIndex_centralizer_ne_zero M hM
@@ -91,9 +91,9 @@ theorem eq_zero_of_forall_connectedCenter_mul_derived
   let l' := CFSG.ThirdParty.TauCeti.BialgHom.oppositeCocharacter l
   let Λ := TauCeti.Cocharacter.levi k l
   let Zc : Subgroup (WithConv (M →ₐ[k] k)) :=
-    (TauCeti.AlgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range
+    (BialgHom.mapDomain (A := k) (connectedCenterCoordinateMap M)).range
   let Dc : Subgroup (WithConv (M →ₐ[k] k)) :=
-    (TauCeti.AlgHom.mapDomain (A := k) (derivedCoordinateMap M)).range
+    (BialgHom.mapDomain (A := k) (derivedCoordinateMap M)).range
   have hZc : Zc.Normal := by
     refine ⟨fun n hn y => ?_⟩
     obtain ⟨z, rfl⟩ := hn

@@ -51,12 +51,12 @@ theorem prop_3_7 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁) :
         intro a ha
         rw [Subgroup.mem_centralizer_singleton_iff]
         have h := isMulCommutative_iff.mp hcommK (⟨a, ha⟩ : ↥S₁') b
-        simpa using congrArg (fun t : ↥S₁' => (t : G)) h
+        exact congrArg (fun t : ↥S₁' => (t : G)) h
       have hS₁'_le_Cc : S₁' ≤ C (c : G) := by
         intro a ha
         rw [Subgroup.mem_centralizer_singleton_iff]
         have h := isMulCommutative_iff.mp hcommK (⟨a, ha⟩ : ↥S₁') c
-        simpa using congrArg (fun t : ↥S₁' => (t : G)) h
+        exact congrArg (fun t : ↥S₁' => (t : G)) h
       have hS₂'_le_Cb : S₂' ≤ C (b : G) := by
         intro a ha
         rw [Subgroup.mem_centralizer_singleton_iff]

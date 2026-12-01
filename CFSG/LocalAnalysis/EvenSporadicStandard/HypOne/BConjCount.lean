@@ -58,6 +58,6 @@ theorem two_pow_le_card_conj_of_hyperplane {H W : Type*} [Group H] [Finite H] [A
     Subtype.ext (by simp [mul_assoc])
   rw [hsplit, hψ, show (⟨n * ((e⁻¹ : E) : H) * n⁻¹, hnE _ (E.inv_mem e.2)⟩ : E) =
     ⟨n * (e⁻¹ : E) * n⁻¹, hnE (e⁻¹ : E) (e⁻¹ : E).2⟩ from rfl, hT, hψinv, map_neg,
-    LinearMap.sub_apply, Module.End.one_apply, ← sub_eq_add_neg, ← neg_sub, ZModModule.neg_eq_self]
+    LinearMap.sub_apply, one_apply_eq_self, ← sub_eq_add_neg, ← neg_sub, ZModModule.neg_eq_self]
 
 end CFSG.EvenSporadicStandard.HypOne.BabyHyp

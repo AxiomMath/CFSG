@@ -26,13 +26,13 @@ theorem sec7_subquotient_rep {K H E : Type*} [Field K] [AddCommGroup E] [Module 
   refine ⟨{ toFun := f, map_one' := ?_, map_mul' := ?_ }, fun h p => hf h p⟩
   · refine LinearMap.ext fun y => ?_
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective (U.submoduleOf P) y
-    rw [hf, Module.End.one_apply]
+    rw [hf, one_apply_eq_self]
     congr 1
     exact Subtype.ext (by simp)
   · intro h h'
     refine LinearMap.ext fun y => ?_
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective (U.submoduleOf P) y
-    rw [Module.End.mul_apply, hf, hf, hf]
+    rw [mul_apply_eq_comp, hf, hf, hf]
     congr 1
     exact Subtype.ext (by simp [map_mul])
 
@@ -164,7 +164,7 @@ theorem sec7_exists_fixed_of_two_group {K Y Γ : Type*} [Field K] [Finite K] [Ch
           simp)
         mul_smul := fun l m w => Subtype.ext (by
           show ρ ((l * m : L) : Γ) (w : Y) = ρ (l : Γ) (ρ (m : Γ) (w : Y))
-          simp [map_mul, Module.End.mul_apply]) }
+          simp [map_mul]) }
     have hfixmem : ∀ w : D, w ∈ MulAction.fixedPoints (↥L) (↥D) ↔
         ∀ l : L, ρ (l : Γ) (w : Y) = (w : Y) := by
       intro w

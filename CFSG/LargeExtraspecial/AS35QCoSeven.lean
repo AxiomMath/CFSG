@@ -31,7 +31,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem two_eq_zero_end : (2 : Module.End (ZMod 2) V) = 0 := by
   ext v
   rw [show (2 : Module.End (ZMod 2) V) = 1 + 1 from one_add_one_eq_two.symm, LinearMap.add_apply,
-    Module.End.one_apply, LinearMap.zero_apply, ← two_nsmul, two_nsmul_eq_zero]
+    one_apply_eq_self, LinearMap.zero_apply, ← two_nsmul, two_nsmul_eq_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem eX_pow (x : V ≃ₗ[ZMod 2] V) (k : ℕ) : eX x ^ k = eX (x ^ k) :=
@@ -114,7 +114,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem isom_pow (k : ℕ) (v : V) : q ((x ^ k) v) = q v := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ', LinearEquiv.mul_apply, hx.isom, ih]
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, hx.isom, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem polar_pow (k : ℕ) (u v : V) :
@@ -124,7 +124,7 @@ theorem polar_pow (k : ℕ) (u v : V) :
 omit [FiniteDimensional (ZMod 2) V] in
 theorem polar_pow_right {k : ℕ} (hk : k ≤ 7) (u v : V) :
     QuadraticMap.polar q u ((x ^ k) v) = QuadraticMap.polar q ((x ^ (7 - k)) u) v := by
-  rw [← hx.polar_pow k ((x ^ (7 - k)) u) v, ← LinearEquiv.mul_apply, ← pow_add,
+  rw [← hx.polar_pow k ((x ^ (7 - k)) u) v, ← mul_apply_eq_comp, ← pow_add,
     Nat.add_sub_cancel' hk, hx.pow]
   rfl
 
@@ -132,7 +132,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem polar_pB_right (u v : V) :
     QuadraticMap.polar q u (pB x v) = QuadraticMap.polar q ((eX x ^ 4 * pA x) u) v := by
   rw [pow_four_mul_pA hx.pow]
-  simp only [pB, LinearMap.add_apply, Module.End.one_apply, eX_pow_apply]
+  simp only [pB, LinearMap.add_apply, one_apply_eq_self, eX_pow_apply]
   rw [QuadraticMap.polar_add_right, QuadraticMap.polar_add_right, QuadraticMap.polar_add_left,
     QuadraticMap.polar_add_left, hx.polar_pow_right (by norm_num : 3 ≤ 7),
     hx.polar_pow_right (by norm_num : 2 ≤ 7)]
@@ -142,7 +142,7 @@ theorem polar_pA_right (u v : V) :
     QuadraticMap.polar q u (pA x v) = QuadraticMap.polar q ((eX x ^ 4 * pB x) u) v := by
   rw [pow_four_mul_pB hx.pow]
   have e1 : (eX x) v = (x ^ 1) v := by rw [pow_one]; rfl
-  simp only [pA, LinearMap.add_apply, Module.End.one_apply, eX_pow_apply]
+  simp only [pA, LinearMap.add_apply, one_apply_eq_self, eX_pow_apply]
   rw [e1, QuadraticMap.polar_add_right, QuadraticMap.polar_add_right, QuadraticMap.polar_add_left,
     QuadraticMap.polar_add_left, hx.polar_pow_right (by norm_num : 3 ≤ 7),
     hx.polar_pow_right (by norm_num : 1 ≤ 7)]
@@ -161,7 +161,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem pow_apply_of_fixed {v : V} (hx1 : x v = v) (k : ℕ) : (x ^ k) v = v := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [pow_succ, LinearEquiv.mul_apply, hx1, ih]
+  | succ k ih => rw [pow_succ, mul_apply_eq_comp, hx1, ih]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem kA_inf_fixSpace : kA x ⊓ fixSpace x = ⊥ := by
@@ -171,7 +171,7 @@ theorem kA_inf_fixSpace : kA x ⊓ fixSpace x = ⊥ := by
   have hx1 : x v = v := mem_fixSpace.mp hF
   have h0 : pA x v = 0 := hA
   have e1 : (eX x) v = (x ^ 1) v := by rw [pow_one]; rfl
-  rw [pA, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, eX_pow_apply, e1,
+  rw [pA, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, eX_pow_apply, e1,
     pow_apply_of_fixed hx1, pow_apply_of_fixed hx1, three_smul_eq] at h0
   exact (Submodule.mem_bot _).mpr h0
 
@@ -182,14 +182,14 @@ theorem kB_inf_fixSpace : kB x ⊓ fixSpace x = ⊥ := by
   obtain ⟨hB, hF⟩ := Submodule.mem_inf.mp hv
   have hx1 : x v = v := mem_fixSpace.mp hF
   have h0 : pB x v = 0 := hB
-  rw [pB, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, eX_pow_apply,
+  rw [pB, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, eX_pow_apply,
     eX_pow_apply, pow_apply_of_fixed hx1, pow_apply_of_fixed hx1, three_smul_eq] at h0
   exact (Submodule.mem_bot _).mpr h0
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem mem_commSpace_of_eq {w v : V} (h : (eX x + 1) w = v) : v ∈ commSpace x := by
   refine mem_commSpace.mpr ⟨w, ?_⟩
-  rw [← h, LinearMap.add_apply, Module.End.one_apply, sub_eq_add_neg, neg_eq_self']
+  rw [← h, LinearMap.add_apply, one_apply_eq_self, sub_eq_add_neg, neg_eq_self']
   rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -197,7 +197,7 @@ theorem kA_le_commSpace : kA x ≤ commSpace x := by
   intro a ha
   have h0 : pA x a = 0 := ha
   apply mem_commSpace_of_eq (w := (eX x ^ 2 + eX x) a)
-  rw [← Module.End.mul_apply, inv_mod_pA, LinearMap.add_apply, Module.End.one_apply, h0,
+  rw [← mul_apply_eq_comp, inv_mod_pA, LinearMap.add_apply, one_apply_eq_self, h0,
     add_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -205,7 +205,7 @@ theorem kB_le_commSpace : kB x ≤ commSpace x := by
   intro b hb
   have h0 : pB x b = 0 := hb
   apply mem_commSpace_of_eq (w := (eX x ^ 2) b)
-  rw [← Module.End.mul_apply, inv_mod_pB, LinearMap.add_apply, Module.End.one_apply, h0,
+  rw [← mul_apply_eq_comp, inv_mod_pB, LinearMap.add_apply, one_apply_eq_self, h0,
     add_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -215,19 +215,19 @@ theorem commSpace_le_sup (h7 : x ^ 7 = 1) : commSpace x ≤ kA x ⊔ kB x := by
   have hk : (pA x * pB x) (x u - u) = 0 := by
     have e := congrArg (fun T : Module.End (ZMod 2) V => T u) (pA_pB_sub_one h7)
     simp only [LinearMap.zero_apply] at e
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply] at e
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self] at e
     exact e
   have e := congrArg (fun T : Module.End (ZMod 2) V => T (x u - u)) (bezout x)
-  simp only [LinearMap.add_apply, Module.End.one_apply] at e
+  simp only [LinearMap.add_apply, one_apply_eq_self] at e
   rw [← e, add_comm]
   refine Submodule.add_mem_sup ?_ ?_
   · change pA x (((eX x + 1) * pB x) (x u - u)) = 0
-    rw [← Module.End.mul_apply, show pA x * ((eX x + 1) * pB x) =
-      (eX x + 1) * (pA x * pB x) by unfold pA pB; noncomm_ring, Module.End.mul_apply, hk,
+    rw [← mul_apply_eq_comp, show pA x * ((eX x + 1) * pB x) =
+      (eX x + 1) * (pA x * pB x) by unfold pA pB; noncomm_ring, mul_apply_eq_comp, hk,
       map_zero]
   · change pB x ((eX x * pA x) (x u - u)) = 0
-    rw [← Module.End.mul_apply, show pB x * (eX x * pA x) = eX x * (pA x * pB x) by
-      unfold pA pB; noncomm_ring, Module.End.mul_apply, hk, map_zero]
+    rw [← mul_apply_eq_comp, show pB x * (eX x * pA x) = eX x * (pA x * pB x) by
+      unfold pA pB; noncomm_ring, mul_apply_eq_comp, hk, map_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem eX_mul (c d : V ≃ₗ[ZMod 2] V) : eX (c * d) = eX c * eX d :=
@@ -242,7 +242,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem kA_invariant {c : V ≃ₗ[ZMod 2] V} (h : c * x = x * c) : ∀ u ∈ kA x, c u ∈ kA x := by
   intro u hu
   change pA x (eX c u) = 0
-  rw [← Module.End.mul_apply, ← (commute_pA (commute_eX h)).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← (commute_pA (commute_eX h)).eq, mul_apply_eq_comp]
   change c (pA x u) = 0
   rw [show pA x u = 0 from hu, map_zero]
 
@@ -250,7 +250,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem kB_invariant {c : V ≃ₗ[ZMod 2] V} (h : c * x = x * c) : ∀ u ∈ kB x, c u ∈ kB x := by
   intro u hu
   change pB x (eX c u) = 0
-  rw [← Module.End.mul_apply, ← (commute_pB (commute_eX h)).eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← (commute_pB (commute_eX h)).eq, mul_apply_eq_comp]
   change c (pB x u) = 0
   rw [show pB x u = 0 from hu, map_zero]
 
@@ -265,12 +265,12 @@ theorem polar_kA {a a' : V} (ha : a ∈ kA x) (ha' : a' ∈ kA x) :
   have h0 : pA x a = 0 := ha
   have h0' : pA x a' = 0 := ha'
   have e := congrArg (fun T : Module.End (ZMod 2) V => T a') (bezout x)
-  rw [LinearMap.add_apply, Module.End.mul_apply, Module.End.mul_apply, h0', map_zero, zero_add,
-    Module.End.one_apply] at e
+  rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, h0', map_zero, zero_add,
+    one_apply_eq_self] at e
   have hc : Commute (eX x + 1) (eX x) := (Commute.refl (eX x)).add_left (Commute.one_left _)
   have e' : pB x ((eX x + 1) a') = a' := by
-    rw [← Module.End.mul_apply, ← (commute_pB hc).eq, Module.End.mul_apply, e]
-  rw [← e', hx.polar_pB_right, Module.End.mul_apply, h0, map_zero,
+    rw [← mul_apply_eq_comp, ← (commute_pB hc).eq, mul_apply_eq_comp, e]
+  rw [← e', hx.polar_pB_right, mul_apply_eq_comp, h0, map_zero,
     QuadraticMap.polar_zero_left]
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -279,11 +279,11 @@ theorem polar_kB {b b' : V} (hb : b ∈ kB x) (hb' : b' ∈ kB x) :
   have h0 : pB x b = 0 := hb
   have h0' : pB x b' = 0 := hb'
   have e := congrArg (fun T : Module.End (ZMod 2) V => T b') (bezout x)
-  rw [LinearMap.add_apply, Module.End.mul_apply, Module.End.mul_apply, h0', map_zero, add_zero,
-    Module.End.one_apply] at e
+  rw [LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp, h0', map_zero, add_zero,
+    one_apply_eq_self] at e
   have e' : pA x ((eX x) b') = b' := by
-    rw [← Module.End.mul_apply, ← (commute_pA (Commute.refl (eX x))).eq, Module.End.mul_apply, e]
-  rw [← e', hx.polar_pA_right, Module.End.mul_apply, h0, map_zero,
+    rw [← mul_apply_eq_comp, ← (commute_pA (Commute.refl (eX x))).eq, mul_apply_eq_comp, e]
+  rw [← e', hx.polar_pA_right, mul_apply_eq_comp, h0, map_zero,
     QuadraticMap.polar_zero_left]
 
 theorem le_orthogonal {U : Submodule (ZMod 2) V} (hU : U ≤ commSpace x)
@@ -367,7 +367,7 @@ theorem le_fixSpace_of_comm {c : V ≃ₗ[ZMod 2] V} (hcx : c * x = x * c)
         exact absurd hU3 (by norm_num)
       obtain ⟨a, haU, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
       have hcc : ∀ v, c (c v) = v := fun v => by
-        rw [← LinearEquiv.mul_apply, hc2]
+        rw [← mul_apply_eq_comp, hc2]
         rfl
       by_cases hca : c a = a
       · exact Module.finrank_pos_iff_exists_ne_zero.mpr

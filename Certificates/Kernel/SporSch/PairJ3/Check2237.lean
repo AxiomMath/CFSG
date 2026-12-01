@@ -132,7 +132,7 @@ theorem relators : ∀ v ∈ TauCeti.Sporadic.j3Presentation.relatorLetters,
   exact h.unique rep_idA
 
 theorem generatorCount_eq : TauCeti.Sporadic.j3Presentation.generatorCount = 2 := by
-  simp [TauCeti.GroupPresentation.generatorCount]
+  simp
 
 theorem orbits : rawOrbitSizes 6156 j3StrongArrs baseArr = [6156, 1360, 2, 3] := by
   rw [rawOrbitSizesK_orb binds perm PJ3.ho (by norm_num)]

@@ -1344,6 +1344,8 @@ theorem mem_p0_of_two_five (hS : Sec7Hyp M V n f) (h71 : Sec7.Stmt71 M V)
   have hybarh : ybar ∈ Subgroup.centralizer
       ({QuotientGroup.mk' (pCore 2 ↥M) ⟨h, hhM⟩} : Set (MBar M)) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show ybar * QuotientGroup.mk' (pCore 2 ↥M) ⟨h, hhM⟩ =
+      QuotientGroup.mk' (pCore 2 ↥M) ⟨h, hhM⟩ * ybar
     have hyh : h * y = y * h := Subgroup.mem_centralizer_iff.mp hyR.2 h (Subgroup.mem_zpowers h)
     have hcomm : (⟨y, hyM⟩ : ↥M) * ⟨h, hhM⟩ = ⟨h, hhM⟩ * ⟨y, hyM⟩ := Subtype.ext hyh.symm
     rw [← map_mul, ← map_mul, hcomm]

@@ -131,7 +131,8 @@ theorem exists_psl2_of_forall_commute [IsSimpleGroup K] (hnab : ∃ a b : K, a *
       refine le_trans ?_ (hcent x hxP hx1).le
       rintro _ ⟨y, hy, rfl⟩
       obtain ⟨x', hx', rfl⟩ := hxg
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcomm y hy x' hx']
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+        hcomm y hy x' hx']
     exact Subgroup.eq_of_le_of_card_ge hle
       (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
   have hN : Subgroup.normalizer ((P : Subgroup K) : Set K) ≠ ⊤ := by

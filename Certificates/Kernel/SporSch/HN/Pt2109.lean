@@ -714,7 +714,7 @@ theorem threeChecks_ok : threeChecks (hnsData.orbit ()) = true := by
   rw [r2] at T2
   rw [r3] at T3
   unfold threeChecks
-  try dsimp only
+  dsimp only
   rw [hns_n, natTab_alpha, natTab_beta, hreg, regs_get (k := 1) (by omega),
     regs_get (k := 2) (by omega), hS_eq, c3_eq, c1_eq]
   rw [pword_arrJ SJ_arrs _ (hl1 0 (by norm_num)), pword_arrJ SJ_arrs _ (hl1 2 (by norm_num))]

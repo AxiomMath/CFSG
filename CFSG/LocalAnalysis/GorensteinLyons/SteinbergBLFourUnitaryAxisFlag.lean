@@ -59,11 +59,11 @@ variable (B) in
   carrier := {g | g ∈ sesqUnitaryGroup B ∧ (g : W →ₗ[F] W) e = e}
   one_mem' := ⟨one_mem _, rfl⟩
   mul_mem' {g g'} hg hg' := ⟨mul_mem hg.1 hg'.1, by
-    rw [Units.val_mul, Module.End.mul_apply, hg'.2, hg.2]⟩
+    rw [Units.val_mul, mul_apply_eq_comp, hg'.2, hg.2]⟩
   inv_mem' {g} hg := ⟨inv_mem hg.1, by
     conv_lhs => rw [← hg.2]
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]⟩
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]⟩
 
 theorem apply_mem_axisPerp {e : W} {g : LinearMap.GeneralLinearGroup F W}
     (hg : g ∈ axisStab B e) {x : W} (hx : x ∈ axisPerp B e) :
@@ -86,7 +86,7 @@ variable (B) in
   mul_mem' {g g'} hg hg' := ⟨mul_mem hg.1 hg'.1, fun x hx => by
     have h : ((g * g' : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) x - x =
         (g : W →ₗ[F] W) ((g' : W →ₗ[F] W) x - x) + ((g : W →ₗ[F] W) x - x) := by
-      rw [Units.val_mul, Module.End.mul_apply, map_sub]
+      rw [Units.val_mul, mul_apply_eq_comp, map_sub]
       abel
     rw [h]
     refine Submodule.add_mem _ ?_ (hg.2 x hx)

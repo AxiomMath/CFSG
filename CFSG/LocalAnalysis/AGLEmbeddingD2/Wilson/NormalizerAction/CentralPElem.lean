@@ -25,7 +25,7 @@ theorem eq_one_of_mem_center_of_abelian (hperf : Group.IsPerfect L) {p : ℕ} [F
   have hV := MonoidHom.transfer_eq_pow (MonoidHom.id (P : Subgroup L)) z key
   have hone : MonoidHom.transfer (MonoidHom.id (P : Subgroup L)) z = 1 := by
     have hz' : z ∈ commutator L := Group.IsPerfect.mem_commutator
-    have := Abelianization.commutator_subset_ker (MonoidHom.transfer (MonoidHom.id (P : Subgroup L))) hz'
+    have := Group.Abelianization.commutator_le_ker (MonoidHom.transfer (MonoidHom.id (P : Subgroup L))) hz'
     exact this
   rw [hone] at hV
   have hpow : z ^ (P : Subgroup L).index = 1 := by

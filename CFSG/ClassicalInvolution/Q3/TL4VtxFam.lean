@@ -185,7 +185,8 @@ theorem TypeRFam.map {r : ℕ} {Λ : Set (Subgroup A)} (h : TypeRFam r Λ) (ψ :
     have hle : K.map ψ ≤ Subgroup.centralizer ({ψ z} : Set B) := by
       rintro _ ⟨x, hx, rfl⟩
       have hxz := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hK hz hx)
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, hxz, map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact hxz.map ψ
     have hn : ((K.map ψ).subgroupOf (Subgroup.centralizer ({ψ z} : Set B))).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
       intro g hg

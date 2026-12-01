@@ -27,10 +27,10 @@ private theorem qb_span_ub_fixed {K : Type} [Field K] {m : ℕ}
     have hgroup : u * 𝔇.φ₁ g = 𝔇.φ₁ g * ((𝔇.φ₁ g)⁻¹ * u * 𝔇.φ₁ g) := by
       simp only [mul_assoc, mul_inv_cancel_left]
     calc ρ u (ρ (𝔇.φ₁ g) v)
-        = ρ (u * 𝔇.φ₁ g) v := by rw [map_mul, Module.End.mul_apply]
+        = ρ (u * 𝔇.φ₁ g) v := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (𝔇.φ₁ g * ((𝔇.φ₁ g)⁻¹ * u * 𝔇.φ₁ g)) v := by rw [hgroup]
       _ = ρ (𝔇.φ₁ g) (ρ ((𝔇.φ₁ g)⁻¹ * u * 𝔇.φ₁ g) v) := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
       _ = ρ (𝔇.φ₁ g) v := by rw [hfix]
   · intro u _
     rw [map_zero]
@@ -56,9 +56,9 @@ private theorem qb_span_phi2 {K : Type} [Field K] {m : ℕ}
     have hcomm : 𝔇.φ₂ (szD K m l) * 𝔇.φ₁ g = 𝔇.φ₁ g * 𝔇.φ₂ (szD K m l) :=
       (𝔇.comm g (szD K m l)).symm
     calc ρ (𝔇.φ₂ (szD K m l)) (ρ (𝔇.φ₁ g) v)
-        = ρ (𝔇.φ₂ (szD K m l) * 𝔇.φ₁ g) v := by rw [map_mul, Module.End.mul_apply]
+        = ρ (𝔇.φ₂ (szD K m l) * 𝔇.φ₁ g) v := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (𝔇.φ₁ g * 𝔇.φ₂ (szD K m l)) v := by rw [hcomm]
-      _ = ρ (𝔇.φ₁ g) (ρ (𝔇.φ₂ (szD K m l)) v) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ (𝔇.φ₁ g) (ρ (𝔇.φ₂ (szD K m l)) v) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ (𝔇.φ₁ g) (((wchar1 (K := K) k lam₂ l : kˣ) : k) • v) := by rw [hv2 l]
       _ = ((wchar1 (K := K) k lam₂ l : kˣ) : k) • ρ (𝔇.φ₁ g) v := by
             rw [LinearMap.map_smul]
@@ -118,7 +118,7 @@ theorem qb_probe {K : Type} [Field K] [CharP K 2] [Fintype K]
   rw [MonoidHom.comp_apply, SzPairDatum.tau_apply, wchar_apply]
   calc ρ (𝔇.φ₁ (szD K m l₁) * 𝔇.φ₂ (szD K m l₂)) u'
       = ρ (𝔇.φ₁ (szD K m l₁)) (ρ (𝔇.φ₂ (szD K m l₂)) u') := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
     _ = ρ (𝔇.φ₁ (szD K m l₁)) (((wchar1 (K := K) k lam.2 l₂ : kˣ) : k) • u') := by
           rw [h2]
     _ = ((wchar1 (K := K) k lam.2 l₂ : kˣ) : k) • ρ (𝔇.φ₁ (szD K m l₁)) u' := by

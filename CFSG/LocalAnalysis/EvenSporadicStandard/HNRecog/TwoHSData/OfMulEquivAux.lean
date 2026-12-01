@@ -87,8 +87,7 @@ theorem map_centralizer_singleton (e : H ≃* H') (x : H) :
     obtain ⟨w, hw, rfl⟩ := hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hw
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hw]
+    simpa only [MulEquiv.coe_toMonoidHom] using hw.map e
   · intro hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     rw [Subgroup.mem_map]
@@ -117,7 +116,7 @@ theorem mapSubgroupMulEquiv_coe (e : H ≃* H') (K : Subgroup H) (y : K) :
   toFun y := ⟨e y, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [← map_mul, ← map_mul, hy]⟩
+    simpa only [MulEquiv.coe_toMonoidHom] using hy.map e⟩
   invFun y := ⟨e.symm y, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply e.injective

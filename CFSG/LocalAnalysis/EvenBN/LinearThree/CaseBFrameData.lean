@@ -151,7 +151,7 @@ theorem lev_zero_HSL_conj (F : FrameData A V K) (l : Kˣ) (a b c : K) :
     fin_cases i <;> fin_cases j <;>
       simp [CFSG.LieType.Chevalley.coe_HSL, CFSG.LieType.Chevalley.coe_uSL,
         Matrix.mul_apply, Fin.sum_univ_two]
-    all_goals ring
+    ring
   have hdecomp : F.ψ (uelt a b c) =
       (F.leviData 0).ι (Multiplicative.ofAdd ![c - a * b, -a]) *
         (F.leviData 0).lev (uSL b) := by

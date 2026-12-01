@@ -35,9 +35,9 @@ theorem rho_eq_one_or_neg_one {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {X V : Typ
     ρ z = 1 ∨ ∀ v, ρ z v = -v := by
   have h2ne := two_ne_zero_zmod hp
   have hzz : ∀ v, ρ z (ρ z v) = v := fun v => by
-    rw [← Module.End.mul_apply, ← map_mul, hz, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hz, map_one, one_apply_eq_self]
   have hcg : ∀ g v, ρ z (ρ g v) = ρ g (ρ z v) := fun g v => by
-    rw [← Module.End.mul_apply, hc g, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hc g, mul_apply_eq_comp]
   have := hirr
   obtain ⟨Sp, hmSp⟩ : ∃ S : Subrepresentation ρ, ∀ v, v ∈ S.toSubmodule ↔ ρ z v = v :=
     ⟨⟨LinearMap.eqLocus (ρ z) LinearMap.id, fun g v hv => by
@@ -125,7 +125,7 @@ theorem eq_one_of_klein_fixed {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Type*
     (h3 : ∀ v, (a * b) v = v → a v = v) : a = 1 ∧ b = 1 := by
   have ha1 : a = 1 := CFSG.RankThree.PartTwo.Sec13.Res7Proof.eq_one_of_fix_three
     (two_ne_zero_zmod hp) ha hb hab a (fun _ h => h) h2 h3
-  exact ⟨ha1, LinearMap.ext fun v => h1 v (by rw [ha1, Module.End.one_apply])⟩
+  exact ⟨ha1, LinearMap.ext fun v => h1 v (by rw [ha1, one_apply_eq_self])⟩
 
 theorem exists_chiefModule {G : Type} [Group G] [Finite G] {C P : Subgroup G}
     (hP : FooteLit.IsTwoComponentIn P C) (hD : ⁅oddIn P, P⁆ ≠ ⊥) :
@@ -321,7 +321,7 @@ theorem false_of_twoSuz_parity {X : Type} [Group X] [Finite X] (hX : Group.IsPer
       (fun v hv => hS' u₁ hu₁A hu₁1 hu₁z u₂ hu₂A v hv)
       (fun v hv => hS' u₂ hu₂A hu₂1 hu₂z u₁ hu₁A v hv)
       (fun v hv => hS' (u₁ * u₂) hu₃A hu₃1 hu₃z u₁ hu₁A v (by rwa [map_mul]))
-    rcases hAZ u₁ hu₁A (hker u₁ fun v => by rw [hone.1, Module.End.one_apply]) with h | h
+    rcases hAZ u₁ hu₁A (hker u₁ fun v => by rw [hone.1, one_apply_eq_self]) with h | h
     · exact hu₁1 h
     · exact hu₁z h
   ·
@@ -339,7 +339,7 @@ theorem false_of_twoSuz_parity {X : Type} [Group X] [Finite X] (hX : Group.IsPer
       intro w hw
       have h1 : ρ b w = w := hbfix v hv w hw
       have h2 : ρ b w = -w := by
-        rw [hbv, map_mul, Module.End.mul_apply, hneg w, map_neg, hw]
+        rw [hbv, map_mul, mul_apply_eq_comp, hneg w, map_neg, hw]
       have h3 : w = -w := h1.symm.trans h2
       have h4 : (2 : ZMod p) • w = 0 := by
         rw [two_smul]
@@ -349,11 +349,11 @@ theorem false_of_twoSuz_parity {X : Type} [Group X] [Finite X] (hX : Group.IsPer
     have hvneg : ∀ w, ρ v w = -w := by
       intro w
       have hv2 : ρ v (ρ v w) = w := by
-        rw [← Module.End.mul_apply, ← map_mul, hvv, map_one, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, hvv, map_one, one_apply_eq_self]
       have hfix : ρ v (w + ρ v w) = w + ρ v w := by rw [map_add, hv2, add_comm]
       exact eq_neg_of_add_eq_zero_right (hC _ hfix)
     have hbZ : b ∈ Z := hker b fun w => by
-      rw [hbv, map_mul, Module.End.mul_apply, hneg w, map_neg, hvneg w, neg_neg]
+      rw [hbv, map_mul, mul_apply_eq_comp, hneg w, map_neg, hvneg w, neg_neg]
     rcases hAZ b hbA hbZ with h1 | h1 <;> rcases hb with h2 | h2
     · exact hu1 (h2.symm.trans h1)
     · exact huz (mul_right_cancel ((h2.symm.trans h1).trans hz.symm))

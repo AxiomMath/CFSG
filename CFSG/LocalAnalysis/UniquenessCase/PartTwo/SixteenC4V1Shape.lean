@@ -501,7 +501,10 @@ theorem s16c4v1_shape_four (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_Std D) {z 
         Subgroup.inf_relIndex_left]
     rw [h1, hWrel]
   unfold s16c4v1_r1 E3.mQuot
-  rw [hcent_relIndex, show (16 : ℕ) = 2 ^ 4 by norm_num, padicValNat.prime_pow]
+  have hpad : padicValNat 2 (2 ^ 4) = 4 := by
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  rw [hcent_relIndex, show (16 : ℕ) = 2 ^ 4 by norm_num, hpad]
 
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -572,8 +572,8 @@ theorem D2_13_hyperplane (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)}
   set m := rk (commV (Subgroup.zpowers t')) with hmdef
   have hrkA' : rk (autSub A U) = 1 := by
     unfold rk
-    rw [hA'card]
-    simp
+    rw [hA'card, Nat.padicValNat_def]
+    exact Nat.Prime.multiplicity_self
   have hmr : (m : ℚ) = rAV (autSub A U) := by
     rw [rAV, hrkA']
     have : rkIdx (fixV (autSub A U)) = m := by rw [hA'eq, rkIdx_fixV_zpowers]

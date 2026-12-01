@@ -38,9 +38,9 @@ theorem lt_ordCompl_pow_sub_one {q₀ r : ℕ} (hq₀ : 3 ≤ q₀) (hodd : Odd 
       have h1 : r ∣ q₀ - (q₀ - 1) := Nat.dvd_sub h hdvd
       rw [show q₀ - (q₀ - 1) = 1 by omega] at h1
       exact hr.one_lt.ne' (Nat.dvd_one.mp h1)
-    have hv : padicValNat r (q₀ ^ r - 1 ^ r) = padicValNat r (q₀ - 1) + padicValNat r r :=
-      padicValNat.pow_sub_pow hrodd (by omega : 1 < q₀) hdvd hrq hr.ne_zero
-    rw [one_pow, padicValNat_self] at hv
+    have hv : multiplicity r (q₀ ^ r - 1 ^ r) = multiplicity r (q₀ - 1) + multiplicity r r :=
+      Nat.multiplicity_pow_sub_pow hrodd (by omega : 1 < q₀) hdvd hrq hr.ne_zero
+    rw [one_pow, Nat.Prime.multiplicity_self] at hv
     have hproj : ordProj[r] (q₀ ^ r - 1) = r * ordProj[r] (q₀ - 1) := by
       rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr, hv, pow_succ, mul_comm]
     have hproj_le : ordProj[r] (q₀ - 1) ≤ q₀ - 1 := Nat.ordProj_le r (by omega)
@@ -100,9 +100,9 @@ theorem lt_ordCompl_pow_add_one {q₀ r : ℕ} (hq₀ : 3 ≤ q₀) (hodd : Odd 
       have h1 : r ∣ q₀ + 1 - q₀ := Nat.dvd_sub hdvd h
       rw [show q₀ + 1 - q₀ = 1 by omega] at h1
       exact hr.one_lt.ne' (Nat.dvd_one.mp h1)
-    have hv : padicValNat r (q₀ ^ r + 1 ^ r) = padicValNat r (q₀ + 1) + padicValNat r r :=
-      padicValNat.pow_add_pow hrodd hdvd hrq hrodd
-    rw [one_pow, padicValNat_self] at hv
+    have hv : multiplicity r (q₀ ^ r + 1 ^ r) = multiplicity r (q₀ + 1) + multiplicity r r :=
+      Nat.multiplicity_pow_add_pow hrodd hdvd hrq hrodd
+    rw [one_pow, Nat.Prime.multiplicity_self] at hv
     have hproj : ordProj[r] (q₀ ^ r + 1) = r * ordProj[r] (q₀ + 1) := by
       rw [Nat.factorization_def _ hr, Nat.factorization_def _ hr, hv, pow_succ, mul_comm]
     have hproj_le : ordProj[r] (q₀ + 1) ≤ q₀ + 1 := Nat.ordProj_le r (by omega)
@@ -255,7 +255,8 @@ theorem psl2_odd_false_of_mulAut
   have hαD' : ∀ x ∈ D, α x ∈ D := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    rw [← hαS ℓ hℓS, ← map_mul, ← map_mul, hx]
+    have h1 : Commute (α x) (α ℓ) := hx.map α
+    rwa [hαS ℓ hℓS] at h1
   have hn3 : 3 ≤ n := by
     have : 26 ≤ 2 * n := by
       rw [← hDn]

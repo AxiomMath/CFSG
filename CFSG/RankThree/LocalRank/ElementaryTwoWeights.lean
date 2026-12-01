@@ -213,7 +213,7 @@ theorem signProjection_mem (χ : Module.Dual (ZMod 2) (Additive A)) (v : V) :
     calc ∑ a : A, (-1 : K) ^ ZMod.val (χ (Additive.ofMul a)) • ρ b (ρ a v) =
           ∑ a : A, (-1 : K) ^ ZMod.val (χ (Additive.ofMul (b⁻¹ * (b * a)))) • ρ (b * a) v := by
           refine Finset.sum_congr rfl fun a _ => ?_
-          rw [inv_mul_cancel_left, map_mul, Module.End.mul_apply]
+          rw [inv_mul_cancel_left, map_mul, mul_apply_eq_comp]
       _ = ∑ c : A, (-1 : K) ^ ZMod.val (χ (Additive.ofMul (b⁻¹ * c))) • ρ c v :=
           Equiv.sum_comp (Equiv.mulLeft b)
             (fun c => (-1 : K) ^ ZMod.val (χ (Additive.ofMul (b⁻¹ * c))) • ρ c v)
@@ -266,7 +266,7 @@ theorem sum_signProjection (hK : (2 : K) ≠ 0) (v : V) :
   simp only [← Finset.sum_smul]
   rw [Finset.sum_eq_single (1 : A)]
   · simp only [ofMul_one, map_zero, ZMod.val_zero, pow_zero, Finset.sum_const, Finset.card_univ,
-      map_one, Module.End.one_apply]
+      map_one, one_apply_eq_self]
     rw [← Nat.cast_smul_eq_nsmul K, smul_smul, smul_eq_mul, mul_one]
   · intro a _ ha
     rw [sum_dual_neg_one_pow_eq_zero hK ha, zero_smul]
@@ -325,7 +325,7 @@ theorem rep_eq_one_iff_signWeightSpace (hK : (2 : K) ≠ 0) (a : A) :
   · intro ha χ hχ
     obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hχ
     have h := (mem_signWeightSpace ρ χ v).mp hv a
-    rw [ha, Module.End.one_apply] at h
+    rw [ha, one_apply_eq_self] at h
     have hs : (-1 : K) ^ ZMod.val (χ (Additive.ofMul a)) = 1 := by
       by_contra hne
       apply hv0
@@ -339,7 +339,7 @@ theorem rep_eq_one_iff_signWeightSpace (hK : (2 : K) ≠ 0) (a : A) :
     have hv : v ∈ ⨆ χ, signWeightSpace ρ χ := by
       rw [iSup_signWeightSpace_eq_top ρ hK]
       exact Submodule.mem_top
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     refine Submodule.iSup_induction (signWeightSpace ρ) (motive := fun w => ρ a w = w) hv
       (fun χ w hw => ?_) (map_zero _) (fun x y hx hy => by rw [map_add, hx, hy])
     by_cases hχ : signWeightSpace ρ χ = ⊥

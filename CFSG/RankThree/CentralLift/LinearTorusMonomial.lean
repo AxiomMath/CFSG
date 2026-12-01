@@ -30,22 +30,22 @@ theorem coe_wSL (a : kˣ) :
   rw [wSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_uSL,
     coe_vSL]
   ext x y
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem wSL_mul_wSL_neg_one (a : kˣ) : wSL a * wSL (-1) = sl2Diag a := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_wSL, coe_wSL, coe_sl2Diag]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem wSL_one_mul_self : wSL (1 : kˣ) * wSL 1 = sl2Diag (-1) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_wSL, coe_sl2Diag]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two]
+  fin_cases x <;> fin_cases y <;> simp
 
 theorem wSL_mul_wSL (a b : kˣ) : wSL a * wSL b = sl2Diag (-(a * b⁻¹)) := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_wSL, coe_wSL, coe_sl2Diag]
-  fin_cases x <;> fin_cases y <;> simp [mul_apply, Fin.sum_univ_two, mul_comm]
+  fin_cases x <;> fin_cases y <;> simp [mul_comm]
 
 theorem wSL_one_inv : (wSL (1 : kˣ))⁻¹ = wSL (-1) := by
   refine inv_eq_of_mul_eq_one_right ?_
@@ -160,7 +160,7 @@ variable (k n) in
     rw [one_apply_ne hij]
   mul_mem' := fun {A B} hA hB i j hij => by
     show ((A : Matrix (Fin n) (Fin n) k) * (B : Matrix (Fin n) (Fin n) k)) i j = 0
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     by_cases hil : i = l
     · subst hil
@@ -849,12 +849,12 @@ theorem ker_weylPerm : (weylPerm hk hπ).ker = (torusLin π).subgroupOf (monoLin
     induction ω with
     | nil =>
       intro v
-      rw [CoxeterSystem.wordProd_nil, map_one, map_one, map_one, inv_one, Module.End.one_apply,
+      rw [CoxeterSystem.wordProd_nil, map_one, map_one, map_one, inv_one, one_apply_eq_self,
         Equiv.Perm.coe_one, Function.comp_id]
     | cons i ω ih =>
       intro v
       rw [CoxeterSystem.wordProd_cons, map_mul (weylAction (isFiniteType_A m)),
-        Module.End.mul_apply, weylAction_simple, toStd_reflection, ih, map_mul ψ, map_mul φb,
+        mul_apply_eq_comp, weylAction_simple, toStd_reflection, ih, map_mul ψ, map_mul φb,
         hχs, _root_.mul_inv_rev, Equiv.swap_inv, Equiv.Perm.coe_mul]
       rfl
   have hχ : Function.Injective (φb.comp ψ) := by
@@ -864,7 +864,7 @@ theorem ker_weylPerm : (weylPerm hk hπ).ker = (torusLin π).subgroupOf (monoLin
     rw [map_one]
     refine LinearMap.ext fun v => toStd_injective m ?_
     rw [hstd, show φb (ψ w) = 1 from hw, inv_one, Equiv.Perm.coe_one, Function.comp_id,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hle : monoLin π ≤ (ψ.range.comap
       (QuotientGroup.mk' ((torusLin π).subgroupOf (monoLin π)))).map (monoLin π).subtype := by
     show Subgroup.closure ((torusLin π : Set E) ∪ Set.range (wAdj π)) ≤ _

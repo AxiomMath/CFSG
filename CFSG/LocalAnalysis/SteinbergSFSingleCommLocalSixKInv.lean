@@ -219,7 +219,9 @@ theorem sixK_k2_aux_conj_mem (hH : SixHConclusion φ t i) (hT : t ∈ Tplus φ t
     (hy : y ∈ Mhat φ t i i) : t * y * t⁻¹ ∈ Mhat φ t i i := by
   obtain ⟨hle, hnorm, -⟩ := hH.normal_Mhat i
   have hyT : y ∈ Tplus φ t i := hle hy
-  have h := Subgroup.Normal.conj_mem hnorm ⟨y, hyT⟩ (Subgroup.mem_subgroupOf.mpr hy) ⟨t, hT⟩
+  have hmem : (⟨y, hyT⟩ : ↥(Tplus φ t i)) ∈ (Mhat φ t i i).subgroupOf (Tplus φ t i) :=
+    Subgroup.mem_subgroupOf.mpr hy
+  have h := hnorm.conj_mem _ hmem ⟨t, hT⟩
   exact Subgroup.mem_subgroupOf.mp h
 
 omit [IsSimpleGroup G] in
@@ -336,7 +338,9 @@ theorem sixK_k3_aux_conj_mem (hH : SixHConclusion φ t i) {y : G} (hyT : y ∈ T
     {m : G} (hm : m ∈ Mhat φ t i i) : y * m * y⁻¹ ∈ Mhat φ t i i := by
   obtain ⟨hle, hnorm, -⟩ := hH.normal_Mhat i
   have hmT : m ∈ Tplus φ t i := hle hm
-  have h := Subgroup.Normal.conj_mem hnorm ⟨m, hmT⟩ (Subgroup.mem_subgroupOf.mpr hm) ⟨y, hyT⟩
+  have hmem : (⟨m, hmT⟩ : ↥(Tplus φ t i)) ∈ (Mhat φ t i i).subgroupOf (Tplus φ t i) :=
+    Subgroup.mem_subgroupOf.mpr hm
+  have h := hnorm.conj_mem _ hmem ⟨y, hyT⟩
   exact Subgroup.mem_subgroupOf.mp h
 
 theorem sixK_k3_aux_sq_mem {Γ : Type} [Group Γ] {M : Subgroup Γ} {g m' : Γ}

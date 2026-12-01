@@ -111,9 +111,9 @@ theorem map_surjective_of_bijective (Fr : L →+* L) (hFr : Function.Bijective F
   refine ⟨Matrix.SpecialLinearGroup.map (n := Fin 6) (e.symm : L →+* L) Y, ?_⟩
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.map_apply_coe,
-    RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.map_map]
+    Matrix.map_map]
   ext i j
-  simp only [Matrix.map_apply]
+  simp only [Matrix.map_apply, Function.comp_apply]
   exact e.apply_symm_apply _
 
 @[expose] def splitHom (Fr : L →+* L) (d : Fin 6 → Lˣ) (π : Equiv.Perm (Fin 6)) :

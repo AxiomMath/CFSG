@@ -126,7 +126,7 @@ private theorem ggFork_symm (ι : Additive ↥Bs ≃+ V) (hF : GGForkPairing C b
   have hmul : (φ b * φ c) * (φ c * φ b) = 1 := by
     have h : φ c * φ b = (φ b * φ c)⁻¹ := by rw [mul_inv_rev, hb_inv, hc_inv]
     rw [h, mul_inv_cancel]
-  rw [← LinearEquiv.mul_apply, ← map_mul, hmul, map_one]
+  rw [← mul_apply_eq_comp, ← map_mul, hmul, map_one]
   rfl
 
 theorem exists_fork_second_neighbour {Λ : Type} [Fintype Λ] [DecidableEq Λ]
@@ -227,7 +227,7 @@ theorem ggFork_t_apply (ι : Additive ↥Bs ≃+ V) (hF : GGForkPairing C b c h 
       w - αa (ggLin (p := p) ι (φ c * φ b) w) • (ha + h c + (1 - α b ha) • h b) := by
   have hsymm := ggFork_symm ι hF hlin
   have hha : ggLin (p := p) ι (φ b * φ c) ha = ha + h c + (1 - α b ha) • h b := by
-    rw [map_mul, LinearEquiv.mul_apply, hlin c, hlin b, hF.c_a, map_sub, map_smul,
+    rw [map_mul, mul_apply_eq_comp, hlin c, hlin b, hF.c_a, map_sub, map_smul,
       hF.b_c]
     module
   rw [ggLin_conj_apply ι (φ b * φ c) φa hlina w, hsymm, hha]
@@ -244,12 +244,12 @@ theorem ggFork_t_pairing (ι : Additive ↥Bs ≃+ V) (hF : GGForkPairing C b c 
   have hva : α v₂ ha = 0 := by rw [hF.aR v₂ hvb, ite_eq_right hvc]
   refine ⟨?_, ?_, ?_⟩
   · have hc1 : ggLin (p := p) ι (φ c * φ b) (h c) = h b := by
-      rw [map_mul, LinearEquiv.mul_apply, hlin b, hF.b_c, hlin c, map_sub, map_smul,
+      rw [map_mul, mul_apply_eq_comp, hlin b, hF.b_c, hlin c, map_sub, map_smul,
         hF.self c, hF.c_b]
       module
     rw [hc1]
   · have hv2 : ggLin (p := p) ι (φ c * φ b) (h v₂) = h v₂ - (C c v₂ : ZMod p) • h c := by
-      rw [map_mul, LinearEquiv.mul_apply, hlin b, hbv, zero_smul, sub_zero, hlin c,
+      rw [map_mul, mul_apply_eq_comp, hlin b, hbv, zero_smul, sub_zero, hlin c,
         hF.pair]
     rw [hv2, map_sub, map_smul, hav, hF.a_c, smul_eq_mul]
     ring
@@ -269,7 +269,7 @@ theorem ggFork_cross_zero_of_commute (hp2 : p ≠ 2) (ι : Additive ↥Bs ≃+ V
   have hsymm := ggFork_symm ι hF hlin
   have hha : ggLin (p := p) ι (φ b * φ c) ha = ht := by
     dsimp only [ht]
-    rw [map_mul, LinearEquiv.mul_apply, hlin c, hlin b, hF.c_a, map_sub, map_smul,
+    rw [map_mul, mul_apply_eq_comp, hlin c, hlin b, hF.c_a, map_sub, map_smul,
       hF.b_c]
     module
   have hft : f ht = 2 := by
@@ -299,7 +299,7 @@ theorem ggFork_cross_zero_of_commute (hp2 : p ≠ 2) (ι : Additive ↥Bs ≃+ V
   have hfz : f (h c) = 0 :=
     ggReflection_comm_cross_eq_zero hp2 hft (hF.self c) hyz hcomm'
   have hc1 : ggLin (p := p) ι (φ c * φ b) (h c) = h b := by
-    rw [map_mul, LinearEquiv.mul_apply, hlin b, hF.b_c, hlin c, map_sub, map_smul,
+    rw [map_mul, mul_apply_eq_comp, hlin b, hF.b_c, hlin c, map_sub, map_smul,
       hF.self c, hF.c_b]
     module
   have hfc : f (h c) = αa (h b) := by
@@ -319,7 +319,7 @@ theorem ggFork_ne_t (hp2 : p ≠ 2) (ι : Additive ↥Bs ≃+ V) (hF : GGForkPai
   have hsymm := ggFork_symm ι hF hlin
   have hha : ggLin (p := p) ι (φ b * φ c) ha = ht := by
     dsimp only [ht]
-    rw [map_mul, LinearEquiv.mul_apply, hlin c, hlin b, hF.c_a, map_sub, map_smul,
+    rw [map_mul, mul_apply_eq_comp, hlin c, hlin b, hF.c_a, map_sub, map_smul,
       hF.b_c]
     module
   have hft : f ht = 2 := by

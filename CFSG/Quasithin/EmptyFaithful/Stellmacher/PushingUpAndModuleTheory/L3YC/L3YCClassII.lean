@@ -26,7 +26,8 @@ theorem central_of_center_card_two (V : Subgroup B) [V.Normal]
   have hconj : ∀ (b z : B), z ∈ Zs → b * z * b⁻¹ ∈ Zs := by
     intro b z hz
     obtain ⟨v, hv, rfl⟩ := hz
-    have hvV : b * (v : B) * b⁻¹ ∈ V := Subgroup.Normal.conj_mem ‹_› _ v.2 b
+    have hvV : b * (v : B) * b⁻¹ ∈ V :=
+      (inferInstance : V.Normal).conj_mem (v : B) v.2 b
     refine ⟨⟨_, hvV⟩, ?_, rfl⟩
     show _ ∈ Subgroup.center ↥V
     rw [Subgroup.mem_center_iff]
@@ -34,7 +35,7 @@ theorem central_of_center_card_two (V : Subgroup B) [V.Normal]
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     have hw' : b⁻¹ * w * b ∈ V := by
-      simpa using Subgroup.Normal.conj_mem ‹_› w hw b⁻¹
+      simpa using (inferInstance : V.Normal).conj_mem w hw b⁻¹
     have hcen := Subgroup.mem_center_iff.mp hv ⟨_, hw'⟩
     have hcen' : (b⁻¹ * w * b) * (v : B) = (v : B) * (b⁻¹ * w * b) := congrArg Subtype.val hcen
     calc w * (b * (v : B) * b⁻¹) = b * ((b⁻¹ * w * b) * (v : B)) * b⁻¹ := by group

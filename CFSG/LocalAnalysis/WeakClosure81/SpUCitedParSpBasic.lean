@@ -71,8 +71,8 @@ private theorem spUCited_spEnd_injective (g : StatedSp r K) :
     Function.Injective (spEnd g) := by
   intro x y h
   have h1 := congrArg (spEnd g⁻¹) h
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-    Module.End.one_apply, Module.End.one_apply] at h1
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+    one_apply_eq_self, one_apply_eq_self] at h1
 
 private theorem spUCited_single_inl_ne_zero (i : Fin r) :
     (Pi.single (Sum.inl i) (1 : K) : Fin r ⊕ Fin r → K) ≠ 0 := by
@@ -148,8 +148,8 @@ private theorem spUCited_mem_stabilizer_flag_one_iff (hr : 2 ≤ r) (g : StatedS
             Fin r ⊕ Fin r → K) := by
         have h1 := congrArg (spEnd g⁻¹) hc
         rw [map_smul] at h1
-        rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one,
-          Module.End.one_apply] at h1
+        rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one,
+          one_apply_eq_self] at h1
         have h2 := congrArg (fun w => c⁻¹ • w) h1
         rw [smul_smul, inv_mul_cancel₀ hc0, one_smul] at h2
         exact h2.symm

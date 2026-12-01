@@ -16,7 +16,7 @@ theorem det_eq_of_pow_eq_scalar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {s : Matrix (Fin p) (Fin p) K} {ω : K} (hs : s ^ p = Matrix.scalar (Fin p) ω)
     (hω : ∀ b : K, b ^ p ≠ ω) : s.det = ω := by
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hirr : Irreducible (X ^ p - C ω : K[X]) := X_pow_sub_C_irreducible_of_prime hp hω
+  have hirr : Irreducible (X ^ p - C ω : K[X]) := irreducible_X_pow_sub_C_of_prime hp hω
   have hann : aeval s (X ^ p - C ω : K[X]) = 0 := by
     rw [map_sub, map_pow, aeval_X, aeval_C, hs]
     simp [Matrix.algebraMap_eq_diagonal, Matrix.scalar_apply, Pi.algebraMap_def]

@@ -125,7 +125,7 @@ theorem card_le_of_pow_eq_self [Fintype F] {q : ℕ} (hq : 1 < q) (h : ∀ f : F
     Fintype.card F ≤ q := by
   classical
   have hdeg : (Polynomial.X ^ q - Polynomial.X : Polynomial F).natDegree = q :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq F hq
+    Polynomial.natDegree_X_pow_sub_X hq
   have hne : (Polynomial.X ^ q - Polynomial.X : Polynomial F) ≠ 0 := by
     intro h0
     rw [h0, Polynomial.natDegree_zero] at hdeg

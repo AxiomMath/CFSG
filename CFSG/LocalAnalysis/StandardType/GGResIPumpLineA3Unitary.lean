@@ -35,13 +35,14 @@ open CFSG.HardMathSupport.Solomon.Coordinator CFSG.RankThree.PartOne.KCUnitaryMo
 
 theorem padicValNat_field_case_card {n : ℕ} (hn : 1 ≤ n) :
     padicValNat 2 ((2 ^ n) ^ 3 * ((2 ^ n) ^ 6 - 1)) = 3 * n := by
+  rw [Nat.padicValNat_def]
   have h3 : (2 ^ n) ^ 3 = 2 ^ (3 * n) := by ring
   have h6 : (2 ^ n) ^ 6 = 2 ^ (6 * n) := by ring
   rw [h3, h6]
   have hne : 2 ^ (6 * n) - 1 ≠ 0 := by
     have : 1 < 2 ^ (6 * n) := Nat.one_lt_two_pow (by omega)
     omega
-  rw [padicValNat.mul (by positivity) hne, padicValNat.prime_pow]
+  rw [Nat.multiplicity_mul (by positivity) hne, Nat.multiplicity_prime_pow]
   have hodd : Odd (2 ^ (6 * n) - 1) := by
     have heven : Even (2 ^ (6 * n)) := by
       rw [even_iff_two_dvd]
@@ -51,7 +52,7 @@ theorem padicValNat_field_case_card {n : ℕ} (hn : 1 ≤ n) :
       have h1 : 1 ≤ 2 ^ (6 * n) := Nat.one_le_two_pow
       omega
     exact ⟨k - 1, by rw [hk]; omega⟩
-  rw [padicValNat.eq_zero_of_not_dvd hodd.not_two_dvd_nat]
+  rw [multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat]
   ring
 
 theorem padicValNat_card_of_ggHasLabel_twA3

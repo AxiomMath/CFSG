@@ -20,6 +20,9 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
 
 @[expose] def parent (c : ℕ) : ℕ := [0, 0, 1, 2, 3, 0, 5, 6, 0, 8, 9].getD c 0
 
+-- `synthInstance.maxSize` default is too small for the `Decidable` instance of this bounded
+-- universal (`Nat.decidableBallLT` + `DecidablePred` products exceed the default search size).
+set_option synthInstance.maxSize 1000 in
 theorem parent_edge : ∀ c < 11, 0 < c → parent c < c ∧ (parent c, c) ∈ edges := by decide
 
 @[expose] def slideStep (p q : ℕ × ℕ) : Bool :=

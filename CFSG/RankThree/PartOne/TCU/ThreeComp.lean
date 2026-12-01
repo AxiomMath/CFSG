@@ -32,7 +32,7 @@ theorem pow_apply_eigen {A : GL (Fin 3) K} {μ : K} {w : Fin 3 → K} (hw : linO
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ, Module.End.mul_apply, hw, map_smul, ih, smul_smul, pow_succ]
+    rw [pow_succ, mul_apply_eq_comp, hw, map_smul, ih, smul_smul, pow_succ]
     ring_nf
 
 theorem exists_twistSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpQ : p ∣ 2 ^ F + 1)
@@ -55,7 +55,7 @@ theorem exists_twistSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpQ : p ∣ 
     exact h1
   have hμp : μ ^ p = 1 := by
     have h1 := pow_apply_eigen hAw p
-    rw [hAp', Module.End.one_apply] at h1
+    rw [hAp', one_apply_eq_self] at h1
     have h2 : (μ ^ p - 1) • w = 0 := by rw [sub_smul, ← h1, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hw0)
   have hNμ : h.bar μ * μ = 1 := by
@@ -75,7 +75,7 @@ theorem exists_twistSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpQ : p ∣ 
   have hup : u ^ p = 1 := by
     rw [hu, smul_pow, hAp', inv_pow, hμp, inv_one, one_smul]
   have hwV₁ : w ∈ LinearMap.ker (u - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hu,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hu,
       LinearMap.smul_apply, hAw, smul_smul, inv_mul_cancel₀ hμ0, one_smul]
   have hsep := fixSpace_sep (idForm_separatingLeft h 3) hiso hodd hup
   have hge : 2 ≤ Module.finrank K (LinearMap.ker (u - 1)) := by
@@ -110,7 +110,7 @@ theorem exists_twistSetup {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpQ : p ∣ 
     have hu1 : ∀ v, linOf (A : GL (Fin 3) K) v = μ • v := by
       intro v
       have hv : v ∈ LinearMap.ker (u - 1) := htop ▸ Submodule.mem_top
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       rw [hAc, LinearMap.smul_apply, hv]
     have hdet : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = μ ^ 3 := by
       have h1 : linOf (A : GL (Fin 3) K) = μ • LinearMap.id :=

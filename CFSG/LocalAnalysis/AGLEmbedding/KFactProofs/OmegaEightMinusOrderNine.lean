@@ -38,7 +38,7 @@ theorem wordElt_apply : ∀ (w : List ℕ), (∀ i ∈ w, i < 10) → ∀ x : �
   | i :: w, h, x => by
     have h1 := wordElt_apply w (fun j hj => h j (List.mem_cons_of_mem _ hj))
     have h2 := eichGen_apply hK (h i List.mem_cons_self) (wordStep w x)
-    simp only [wordElt, List.map_cons, List.prod_cons, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [wordElt, List.map_cons, List.prod_cons, Subgroup.coe_mul, mul_apply_eq_comp]
       at h1 ⊢
     rw [h1, h2]
     rfl
@@ -49,7 +49,7 @@ theorem wordElt_pow_apply (w : List ℕ) (hw : ∀ i ∈ w, i < 10) :
         vecK K (iterN (wordStep w) k x)
   | 0, _ => rfl
   | k + 1, x => by
-    rw [pow_succ, Subgroup.coe_mul, LinearEquiv.mul_apply, wordElt_apply hK w hw x,
+    rw [pow_succ, Subgroup.coe_mul, mul_apply_eq_comp, wordElt_apply hK w hw x,
       wordElt_pow_apply w hw k, iterN]
 
 end Action
@@ -80,7 +80,7 @@ theorem exists_pow_nine {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     obtain ⟨h1, h2, h3⟩ := iterN_three_noncomm
     have hcomm := Subgroup.mem_center_iff.1 hc (eichGen K 0)
     have h4 := DFunLike.congr_fun (congrArg Subtype.val hcomm) (vecK K 4)
-    simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at h4
+    simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h4
     rw [eichGen_apply hK (by norm_num) 4, wordElt_pow_apply hK nineWord hw 3,
       wordElt_pow_apply hK nineWord hw 3, eichGen_apply hK (by norm_num)] at h4
     exact h3 (vecK_injective h1 h2 h4.symm)

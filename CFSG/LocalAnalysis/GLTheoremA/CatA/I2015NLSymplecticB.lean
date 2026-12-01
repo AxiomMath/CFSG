@@ -31,7 +31,7 @@ private theorem sympCommAct {u v : Fin r ⊕ Fin r → K} (huv : spForm r K u v 
   have h3 : spForm r K v u = -1 := by rw [← spForm_isAlt.neg_eq u v, huv]
   rw [commutatorElement_def, spEnd_mul, spEnd_mul, spEnd_mul, spTransvection_inv,
     spTransvection_inv]
-  simp only [Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul, huv, h1, h2, h3]
+  simp only [mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul, huv, h1, h2, h3]
   module
 
 private theorem sympInvN (k : Subfield K) (W : Submodule K (Fin r ⊕ Fin r → K))

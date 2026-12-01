@@ -380,9 +380,8 @@ theorem nonempty_m23Frame
     ext x
     rw [Subgroup.mem_centralizer_singleton_iff, ← hSX, ← hSP, ← hCa, centralizerIn,
       Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-    have h1 : x * t = t * x ↔ θ x * θ t = θ t * θ x := by
-      rw [← map_mul, ← map_mul, θ.injective.eq_iff]
-    rw [h1, hθt, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
+    have h1 : Commute x t ↔ Commute (θ x) (θ t) := (commute_map_iff θ.injective).symm
+    rw [h1, hθt, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
     exact ⟨fun h => ⟨(θ x).2, h⟩, fun h => h.2⟩
   refine ⟨⟨fun j => θ.symm (kP j), fun e => θ.symm (uP e), θ.symm ⟨m23g, m23g_mem⟩,
     fun he hf => ?_, fun hj he => ?_, fun he => ?_, fun he he0 => ?_, ?_, hcent, ?_⟩⟩

@@ -94,7 +94,7 @@ theorem card_tilde (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 cx N₁ N�
     exact Dvd.intro _ rfl
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hrank := c.h56.rank
-  rw [mIdx, hk, padicValNat.prime_pow] at hrank
+  rw [mIdx, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrank
   rw [hk, hrank]
 
 theorem card_comm_Vs_le (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 cx N₁ N₂ g s y t₁) :

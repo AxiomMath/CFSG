@@ -95,14 +95,14 @@ include C
 
 theorem apply_eq_iff (u : Λ) : ρ u a = a ↔ u ∈ normalizer (T : Set Λ) := by
   have := C.stab u 1
-  simpa only [map_one, LinearEquiv.coe_one, id, conjSubgroup_one] using this
+  simpa only [map_one, FunLike.coe_one_eq_id, id, conjSubgroup_one] using this
 
 theorem apply_eq_of_mem {t : Λ} (ht : t ∈ T) : ρ t a = a :=
   (C.apply_eq_iff t).mpr (le_normalizer ht)
 
 omit C in
 theorem apply_apply (u y : Λ) (v : V) : ρ u (ρ y v) = ρ (u * y) v := by
-  rw [map_mul, LinearEquiv.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem sum_orbit [Fintype Λ] [DecidableEq V] :
     ∑ w ∈ Finset.univ.image (fun y : Λ => ρ y a), w = 0 := by
@@ -136,14 +136,14 @@ theorem apply_mem_erase [Fintype Λ] [DecidableEq V] {t : Λ} (ht : t ∈ T) {v 
   refine Finset.mem_erase.mpr ⟨fun h => hva ?_, Finset.mem_image.mpr
     ⟨t * y, Finset.mem_univ _, (apply_apply t y a).symm⟩⟩
   have h1 := congrArg (ρ t⁻¹) h
-  rwa [apply_apply, inv_mul_cancel, map_one, LinearEquiv.coe_one, id,
+  rwa [apply_apply, inv_mul_cancel, map_one, FunLike.coe_one_eq_id, id,
     C.apply_eq_of_mem (inv_mem ht)] at h1
 
 omit C in
 theorem sum_zm2pow (t : Λ) (w : V) : ∑ e : ZMod 2, ρ (zm2pow t e) w = ρ t w - w := by
   refine (Fin.sum_univ_two (fun e : ZMod 2 => ρ (zm2pow t e) w)).trans ?_
   change ρ (zm2pow t 0) w + ρ (zm2pow t 1) w = ρ t w - w
-  rw [zm2pow_zero, zm2pow_one, map_one, LinearEquiv.coe_one, id, add_apply_eq_sub]
+  rw [zm2pow_zero, zm2pow_one, map_one, FunLike.coe_one_eq_id, id, add_apply_eq_sub]
 
 omit [AddCommGroup V] [Module (ZMod 2) V] C in
 theorem exists_three [Finite Λ] (h8 : 8 ≤ Nat.card T) :
@@ -183,7 +183,7 @@ theorem false_of_SR_eight [Finite Λ] [Finite V] (hSR : SRProp T) (h8 : 8 ≤ Na
     have e1 : ∀ x y z, ρ (word3 t₁ t₂ t₃ (x, y, z)) v =
         ρ (zm2pow t₁ x) (ρ (zm2pow t₂ y) (ρ (zm2pow t₃ z) v)) := by
       intro x y z
-      simp only [word3, map_mul, LinearEquiv.mul_apply]
+      simp only [word3, map_mul, mul_apply_eq_comp]
     simp_rw [e1, ← map_sum, sum_zm2pow]
     exact C.cubic t₁ h1 t₂ h2 t₃ h3 v
   have hfree := free_orbit (D := Multiplicative (ZMod 2 × ZMod 2 × ZMod 2))

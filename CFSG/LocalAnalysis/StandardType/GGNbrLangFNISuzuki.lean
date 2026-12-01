@@ -39,8 +39,9 @@ private theorem fniSz_false_of_suzuki_centralizer {S : Type} [Group S] [Finite S
       hK (e (t : S)) hyo
   have hsS : e s ∈ (S₂ : Subgroup (CFSG.Blueprint.suzukiGroup a K)) := by
     rw [hS₂]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, (hTs t t.2).symm])
+    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
+    change e s * e ↑t = e ↑t * e s
+    rw [← map_mul, ← map_mul, (hTs t t.2).symm]
   have hsord : orderOf (e s) = p :=
     orderOf_eq_prime (by rw [← map_pow, hsp, map_one])
       (fun h1 => hs1 (e.injective (h1.trans (map_one e).symm)))

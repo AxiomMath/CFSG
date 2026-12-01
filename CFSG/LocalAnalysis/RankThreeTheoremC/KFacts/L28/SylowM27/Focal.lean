@@ -66,7 +66,8 @@ theorem exists_cyclic_inf_commutator (P : Sylow 3 X) (hmeta : CFSG.IsMetacyclic 
     have := hD x hx c hc
     rw [hcx] at this
     simpa using this
-  rwa [CFSG.derivedSubgroup, derivedSeries_one] at hfocal
+  have hcomm : CFSG.derivedSubgroup X = commutator X := rfl
+  rwa [hcomm] at hfocal
 
 omit [Finite X] in
 theorem le_commutator {K : Subgroup X} (hKs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) :

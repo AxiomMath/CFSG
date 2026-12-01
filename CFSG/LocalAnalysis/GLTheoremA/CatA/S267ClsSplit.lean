@@ -98,7 +98,7 @@ variable {𝒮 : Set (V →+ V)}
 
 omit [Finite A] in
 theorem rho_rho (x y : A) (v : V) : ρ x (ρ y v) = ρ (x * y) v := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 omit [Finite A] in
 theorem rho_comp (x y : A) : ρ x ∘ₗ ρ y = ρ (x * y) := (map_mul ρ x y).symm
@@ -145,7 +145,7 @@ theorem blkEquiv_pow_apply (i₀ : Option (Hyperplane A p)) (x : A) (n : ℕ) (v
     rw [pow_zero, pow_zero, map_one]
     exact (blk_id ρ i₀ v).symm
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih, blkEquiv_apply,
+    rw [pow_succ, mul_apply_eq_comp, ih, blkEquiv_apply,
       blk_blk ρ hp hA hpK _ (fun w => (apply_asAlgebraHom_comm ρ _ x w).symm), pow_succ,
       map_mul]
     rfl

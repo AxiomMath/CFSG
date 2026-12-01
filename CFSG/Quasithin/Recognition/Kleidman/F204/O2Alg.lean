@@ -396,7 +396,7 @@ theorem tq_sq : tq x t hx ht htx * tq x t hx ht htx = 1 := by
   have : t (t u) = u := by
     have := congrArg (fun g : U ≃ₗ[ZMod 2] U => g u) ht
     simpa using this
-  rw [LinearEquiv.mul_apply, tq_mk, tq_mk, this]
+  rw [mul_apply_eq_comp, tq_mk, tq_mk, this]
   rfl
 
 theorem tq_xq : tq x t hx ht htx * xq x t hx ht htx * tq x t hx ht htx
@@ -404,8 +404,8 @@ theorem tq_xq : tq x t hx ht htx * xq x t hx ht htx * tq x t hx ht htx
   refine LinearEquiv.ext fun q => ?_
   obtain ⟨u, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   have := congrArg (fun g : U ≃ₗ[ZMod 2] U => g u) htx
-  simp only [LinearEquiv.mul_apply] at this
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, tq_mk, xq_mk, tq_mk, qeq_pow_mk, this]
+  simp only [mul_apply_eq_comp] at this
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, tq_mk, xq_mk, tq_mk, qeq_pow_mk, this]
 
 theorem K_main
     (hrk : finrank (ZMod 2) (LinearMap.range ((t : U →ₗ[ZMod 2] U) - LinearMap.id)) ≤ 2)
@@ -483,7 +483,7 @@ theorem K_prime
     have htw : t (t u + u) = t u + u := by
       rw [map_add, t_t_apply x t hx ht htx, add_comm]
     have : (x * t * x ^ 4) (t u + u) = x (x (t u + u)) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, t_x4_apply x t hx ht htx, htw]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, t_x4_apply x t hx ht htx, htw]
     rw [this] at h
     exact x_sq_fix x hx _ h
   have claimA : ∀ u, t (x u + u) = x u + u := by
@@ -548,7 +548,7 @@ include hd3 hdx
 
 theorem fixSub_d_inv (f : U) (hf : f ∈ fixSub x) : d f ∈ fixSub x := by
   have h := congrArg (fun g : U ≃ₗ[ZMod 2] U => g f) hdx
-  simp only [LinearEquiv.mul_apply] at h
+  simp only [mul_apply_eq_comp] at h
   have hf' : x f = f := hf
   rw [hf'] at h
   exact h.symm
@@ -572,8 +572,8 @@ theorem dq_xq_comm : Commute (dq x t hx ht htx d hd3 hdx) (xq x t hx ht htx) := 
   refine LinearEquiv.ext fun q => ?_
   obtain ⟨u, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   have h := congrArg (fun g : U ≃ₗ[ZMod 2] U => g u) hdx
-  simp only [LinearEquiv.mul_apply] at h
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, xq_mk, dq_mk, dq_mk, xq_mk, h]
+  simp only [mul_apply_eq_comp] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, xq_mk, dq_mk, dq_mk, xq_mk, h]
 
 theorem no_form
     (hrk : finrank (ZMod 2) (LinearMap.range ((t : U →ₗ[ZMod 2] U) - LinearMap.id)) ≤ 2)

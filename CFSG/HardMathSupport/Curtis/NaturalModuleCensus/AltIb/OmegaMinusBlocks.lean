@@ -384,7 +384,7 @@ theorem exists_avg {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {p : �
     | zero => exact ⟨by simpa using hb, by simp⟩
     | succ j ih =>
       have h1 : g ((g ^ j) b) - (g ^ j) b ∈ A := hstep _ ih.1
-      have h2 : (g ^ (j + 1)) b = g ((g ^ j) b) := by rw [pow_succ', Module.End.mul_apply]
+      have h2 : (g ^ (j + 1)) b = g ((g ^ j) b) := by rw [pow_succ', mul_apply_eq_comp]
       refine ⟨?_, ?_⟩
       · rw [h2]
         have : g ((g ^ j) b) = (g ((g ^ j) b) - (g ^ j) b) + (g ^ j) b := by abel
@@ -404,7 +404,7 @@ theorem exists_avg {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {p : �
     have h1 : g a = ∑ j ∈ Finset.range p, (g ^ (j + 1)) b := by
       rw [ha, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
     rw [h1, ha, hn, Finset.sum_range_succ, Finset.sum_range_succ' (fun j => (g ^ j) b) n]
     have : (g ^ (n + 1)) b = (g ^ 0) b := by rw [← hn, hpb]; simp
     rw [this]

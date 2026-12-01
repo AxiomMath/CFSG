@@ -185,6 +185,7 @@ theorem gammaP_HSL_xPar (ω : Kˣ) {γ : Fin Tag.D4.rank → ℤ} (hγ : IsRoot 
 @[expose] def dExp (r : Fin Tag.D4.rank → ℤ) : ℤ :=
   ∑ j, Tag.D4.cartan ⟨0, by decide⟩ j * r j - ∑ j, Tag.D4.cartan ⟨1, by decide⟩ j * r j
 
+set_option synthInstance.maxSize 1000 in
 theorem orbitRoots_facts : ∀ r ∈ orbitRoots,
     IsRoot Tag.D4 r ∧ IsRoot Tag.D4 (rhoL r) ∧
     IsRoot Tag.D4 (rhoL (rhoL r)) ∧

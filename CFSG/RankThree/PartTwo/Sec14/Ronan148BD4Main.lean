@@ -42,7 +42,10 @@ theorem mem_centralizer_img148 {X : Subgroup G} {g : G} (hg : g ∈ Y ⊔ A)
       ({QuotientGroup.mk' (ker148 A Y) ⟨g, hg⟩} : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
   intro x hx
   obtain ⟨w, hwM, hwX, rfl⟩ := mem_img148_iff.mp hx
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  change (QuotientGroup.mk' (ker148 A Y) ⟨w, hwM⟩) * (QuotientGroup.mk' (ker148 A Y) ⟨g, hg⟩) =
+    (QuotientGroup.mk' (ker148 A Y) ⟨g, hg⟩) * (QuotientGroup.mk' (ker148 A Y) ⟨w, hwM⟩)
+  rw [← map_mul, ← map_mul]
   congr 1
   exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hXg hwX))
 

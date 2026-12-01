@@ -60,7 +60,7 @@ private lemma ggQ2d6l_transp_conj6 (t : Equiv.Perm (Fin 6)) (ht : t ∈ ggTransp
   exact ⟨π, 0, hπ.symm⟩
 
 theorem ggQ2d6l_modData {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
-    {L D J : Subgroup G} [Fact (Nat.Prime 3)] (hS : GGQTwoSetting 3 B Bs x L D J) {K : Subgroup G}
+    {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {K : Subgroup G}
     (N : GGQ2NbrDatum 3 Bs K) (b : N.Λ) (hb : N.IsD6Fork b) :
     ∃ (Φ : Equiv.Perm (Fin 6) ≃* ↥(Subgroup.closure (N.simple '' {k | k ≠ b}))) (Dm : D6Mod N.V),
       (∀ σ, Dm.ρ σ = ggLin (p := 3) N.model (Φ σ : MulAut ↥Bs)) ∧

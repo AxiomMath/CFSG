@@ -14,11 +14,11 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6KD
 open CFSG CFSG.Open Subgroup
 open scoped commutatorElement
 
-theorem fusionIsSylowIn_of_isSylowOf {Y : Type} [Group Y] [Finite Y] [Fact (Nat.Prime 2)]
+theorem fusionIsSylowIn_of_isSylowOf {Y : Type} [Group Y] [Finite Y]
     {S K : Subgroup Y} (h : CFSG.ABGLocalTools.IsSylowOf 2 S K) : fusionIsSylowIn 2 S K :=
   ⟨h.le, h.isPGroup, fun _P hPK hP hSP => (h.eq_of_le hSP hPK hP)⟩
 
-theorem isSylowOf_subgroupOf_top {Y : Type} [Group Y] [Finite Y] [Fact (Nat.Prime 2)]
+theorem isSylowOf_subgroupOf_top {Y : Type} [Group Y] [Finite Y]
     {Xs Vb : Subgroup Y} (hV : CFSG.ABGLocalTools.IsSylowOf 2 Vb Xs) :
     CFSG.ABGLocalTools.IsSylowOf 2 (Vb.subgroupOf Xs) ⊤ := by
   apply (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff Xs).mp

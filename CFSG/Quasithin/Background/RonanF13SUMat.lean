@@ -203,8 +203,8 @@ theorem frob_of_semilinear (α : MulAut ↥S) (A : GL (Fin 3) F) (φ : F ≃+* F
       induction j with
       | zero => simp
       | succ j ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, map_smul, hw', smul_smul, pow_succ]
-    rw [hx, map_mul, Module.End.mul_apply, hz, map_smul, map_pow, hpow, smul_smul]
+        rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hw', smul_smul, pow_succ]
+    rw [hx, map_mul, mul_apply_eq_comp, hz, map_smul, map_pow, hpow, smul_smul]
   have hkey := eigen_frobenius (K := F) (W := Fin 3 → F) (by simp) (Mv S d₀) (Mv S (α⁻¹ d₀))
     (Mv S (α d₀)) φ ν hν (semiMap A φ) (semiMap_add A φ) (semiMap_smul A φ)
     (semiMap_bijective A φ) hg (semiMap_Mv α A φ hα d₀) hψg' hg'sc r hr ?_ ?_ (fixedSpace T)

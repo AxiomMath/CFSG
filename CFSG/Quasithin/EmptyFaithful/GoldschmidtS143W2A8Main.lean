@@ -68,8 +68,7 @@ theorem false_of_perm8 {L Gc : Type} [Group L] [Group Gc] [Finite Gc] {ρ : Gc �
       rintro _ ⟨g, hg, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨Equiv.Perm.mem_alternatingGroup.mpr (hsign g), ?_⟩
       rw [hCσ, Subgroup.mem_centralizer_singleton_iff]
-      have hg' : g * ž = ž * g := Subgroup.mem_centralizer_singleton_iff.mp hg
-      rw [← map_mul, ← map_mul, hg']
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hg).map ψ
     have hCH : Nat.card C ≤ Nat.card H := by
       have h1 := Subgroup.card_le_of_le hmap
       rwa [← Nat.card_congr (Subgroup.equivMapOfInjective C ψ hψ).toEquiv] at h1

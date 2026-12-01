@@ -154,7 +154,7 @@ theorem f_at_rep {N R : ℕ} {T : ℕ → ℕ} {r : P45} {k : ℕ}
     apply hus
     rw [eu, h, hs]
   obtain ⟨i, hi, hp⟩ := hpts u' (mem_inf.2 ⟨hu'A, mem_centralizer_singleton_iff.2
-    (by simpa using hcomm 0 (by norm_num))⟩)
+    (by show Commute u' (yv k); exact hcomm 0 (by norm_num))⟩)
   have h := allN_spec hchk i hi
   rw [strictB_eq'] at h
   have hinv : isInvK 45 6 (T i) = true := by

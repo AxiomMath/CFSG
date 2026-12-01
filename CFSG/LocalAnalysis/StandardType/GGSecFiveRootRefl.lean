@@ -448,7 +448,7 @@ theorem rootRefl_of_cartan [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection p 
   have hle : LinearMap.ker ((ρ t).toLinearMap + 1) ≤ Submodule.span (ZMod p) (Set.range h) := by
     intro v hv
     have hv' : ρ t v = -v := by
-      rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.add_apply, LinearEquiv.coe_coe, one_apply_eq_self,
         add_eq_zero_iff_eq_neg] at hv
       exact hv
     have hmem := ggRefl_sub_mem hFT h α ρ hρ t v

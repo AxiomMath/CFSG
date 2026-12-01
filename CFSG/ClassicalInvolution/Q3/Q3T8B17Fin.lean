@@ -34,7 +34,7 @@ theorem LinkModelFacts.of_mulEquiv (e : Q ≃* Q') (h : LinkModelFacts Q') : Lin
       refine Subgroup.mem_map.mpr ⟨e.symm y, ?_, by simp⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
       apply e.injective
-      simpa using hy
+      simpa only [map_mul, MulEquiv.apply_symm_apply] using hy.eq
     have hmap : (⊤ : Subgroup Q') ≤
         (Subgroup.centralizer ({u} : Set Q) ⊔ Subgroup.centralizer ({v} : Set Q) ⊔
           Subgroup.centralizer ({u * v} : Set Q)).map e.toMonoidHom := by

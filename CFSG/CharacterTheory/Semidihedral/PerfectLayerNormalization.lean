@@ -563,12 +563,11 @@ theorem isomorphism_maps_actual_centralizer {G : Type u} {G' : Type v}
 
 @[expose] def originalCentralizerEquiv {G : Type u} {G' : Type v}
     [Group G] [Group G'] (e : G ≃* G') (t : G) : C t ≃* C (e t) where
-  toFun x := ⟨e x, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul] using congrArg e
-      (Subgroup.mem_centralizer_singleton_iff.mp x.property))⟩
+  toFun x := ⟨e x, Subgroup.mem_centralizer_singleton_iff.mpr
+    ((Subgroup.mem_centralizer_singleton_iff.mp x.property).map e)⟩
   invFun x := ⟨e.symm x, Subgroup.mem_centralizer_singleton_iff.mpr (by
-    simpa only [map_mul, MulEquiv.symm_apply_apply] using congrArg e.symm
-      (Subgroup.mem_centralizer_singleton_iff.mp x.property))⟩
+    simpa only [MulEquiv.symm_apply_apply] using
+      (Subgroup.mem_centralizer_singleton_iff.mp x.property).map e.symm)⟩
   left_inv x := Subtype.ext (e.symm_apply_apply x)
   right_inv x := Subtype.ext (e.apply_symm_apply x)
   map_mul' x y := Subtype.ext (map_mul e (x : G) (y : G))

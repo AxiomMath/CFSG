@@ -106,11 +106,11 @@ theorem exists_lift_of_mbarEquiv {β u : X} (huβ : u ∈ centralizer ({β} : Se
         exact ⟨k, by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hk]⟩
       ·
         have hxC : (QuotientGroup.mk ⟨x, hxβ⟩ : MBar β) ∈ centralizer {ū} := by
-          rw [mem_centralizer_singleton_iff]
+          rw [mem_centralizer_singleton_iff, commute_iff_eq]
           rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
           congr 1
           apply Subtype.ext
-          exact mem_centralizer_singleton_iff.mp hxu
+          exact (mem_centralizer_singleton_iff.mp hxu).eq
         have hconj := (normal_subgroupOf_iff hYle).mp hYn _ _ hwY hxC
         have heq : (QuotientGroup.mk ⟨x * w * x⁻¹, hc⟩ : MBar β) =
             QuotientGroup.mk ⟨x, hxβ⟩ * QuotientGroup.mk ⟨w, hw⟩ *

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.M24R.RelData
 public import CFSG.Certificates.CosetTableColumns
+public import Certificates.Certificate21192
 public import Mathlib.Algebra.Order.Ring.Star
 
 public section
@@ -21,6 +22,11 @@ theorem index_genSub_le_of_subsetCheckC {m : ℕ} (ws : List (List (Fin m × Boo
       (genSub {r : FreeGroup (Fin m) | r ∈ ws.map FreeGroup.mk} (subsetOf m S)).index ≤ n :=
   index_le_of_check (goodColParams ws _ _ (genSub_words_mem ws (subsetOf m S)))
     (by simpa [colParams, mkParams] using closure_colLetter ws) h
+
+/-- The presentation `PG 10 relsN8Ten` is finite, as certified by the coset-table
+certificate `Certificates.certificate21192`. -/
+instance M24Enum_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
+  Certificates.certificate21192.1.1
 
 @[expose] def N8Bound : Prop := Finite n8Sub ∧ Nat.card n8Sub ≤ 322560
 
@@ -74,7 +80,7 @@ theorem n8Bound_of_presentation (ws : List (List (Fin 10 × Bool)))
     fun ⟨_, g, hg⟩ => ⟨g, Subtype.ext hg⟩
   exact ⟨Finite.of_surjective _ hs, (Nat.card_le_card_of_surjective _ hs).trans hcard⟩
 
-theorem n8Bound_of_relsN8Ten [Finite (PG 10 relsN8Ten)]
+theorem n8Bound_of_relsN8Ten
     (hcard : Nat.card (PG 10 relsN8Ten) ≤ 322560) : N8Bound :=
   n8Bound_of_presentation relsN8Ten (fun w hw => by
     rw [m24Rels, List.mem_append, List.mem_append, relsN8_eq_map]

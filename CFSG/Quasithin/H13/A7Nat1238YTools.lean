@@ -259,7 +259,7 @@ theorem commOf_commV_eq_of_perfect {X : Subgroup (MulAut V)} (hX : Group.IsPerfe
           mul_comm] }
   have hd : d.ker = ⊤ := by
     rw [eq_top_iff, ← Group.isPerfect_def.mp hX]
-    exact Abelianization.commutator_subset_ker d
+    exact Group.Abelianization.commutator_le_ker d
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨x, hx, v, rfl⟩
   have h1 : (⟨x, hx⟩ : ↥X) ∈ d.ker := hd ▸ mem_top _

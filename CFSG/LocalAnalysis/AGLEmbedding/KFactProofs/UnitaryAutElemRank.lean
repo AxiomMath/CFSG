@@ -24,7 +24,7 @@ theorem card_le_card_fixed {W : Type*} (g : W → K) (hg : Function.Injective g)
     refine Nat.card_le_card_of_injective (fun w => ⟨g w / g w₀, h w w₀ hw₀⟩) ?_
     intro w w' hww'
     have := congrArg Subtype.val hww'
-    exact hg ((div_left_inj' hw₀).1 this)
+    exact hg ((div_left_inj₀ hw₀).1 this)
   · push Not at hz
     have hsub : Subsingleton W := ⟨fun w w' => hg ((hz w).trans (hz w').symm)⟩
     have : Nat.card W ≤ 1 := by

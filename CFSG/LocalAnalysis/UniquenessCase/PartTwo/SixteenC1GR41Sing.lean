@@ -153,7 +153,7 @@ theorem s16c1G_psiFun_mul {g h : V₀ ≃ₗ[ZMod 2] V₀}
   funext i
   have ha : (h (vec 2) + vec 2) 1 = 0 := s16c1G_add_perp hh hhz (vec 2)
   have e1 : (g * h) (vec 2) + vec 2 = g (h (vec 2) + vec 2) + (g (vec 2) + vec 2) := by
-    rw [map_add, LinearEquiv.mul_apply]
+    rw [map_add, mul_apply_eq_comp]
     have h2 := s16c1G_add_self (g (vec 2))
     rw [show g (h (vec 2)) + g (vec 2) + (g (vec 2) + vec 2) =
       g (h (vec 2)) + (g (vec 2) + g (vec 2)) + vec 2 by abel, h2, add_zero]

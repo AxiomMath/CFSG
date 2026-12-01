@@ -46,7 +46,7 @@ private theorem conj_mem_sup {Q K₁ K₂ : Subgroup X} [Q.Normal]
   intro a ha y hy
   obtain ⟨b, hb, q, hq, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
   have h1 : a * b * a⁻¹ * b⁻¹ ∈ Q := hcomm a ha b hb
-  have h2 : a * q * a⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance q hq a
+  have h2 : a * q * a⁻¹ ∈ Q := Subgroup.Normal.conj_mem q hq a
   have e : a * (b * q) * a⁻¹ = (a * b * a⁻¹ * b⁻¹) * b * (a * q * a⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_right h1)
@@ -105,7 +105,7 @@ theorem ker_inf_sup_le {Q K₁ : Subgroup X} [Q.Normal] (φ : X →* A) (hQ : Q 
     group
   have hkQ : k ∈ Q := hker k hk hkφ
   have hbQ : (MulAut.conj t).toMonoidHom k ∈ Q := by
-    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem inferInstance k hkQ t
+    simpa [MulAut.conj_apply] using Subgroup.Normal.conj_mem k hkQ t
   exact Q.mul_mem (Q.mul_mem haQ hbQ) hq
 
 end Sup

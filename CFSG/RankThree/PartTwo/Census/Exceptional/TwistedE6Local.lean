@@ -200,20 +200,20 @@ variable {k} {F : Type*} [Field F] (j : k →+* F)
 theorem map_sl2Upper (c : k) :
     Matrix.SpecialLinearGroup.map j (sl2Upper c) = sl2Upper (j c) := by
   ext a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases a <;> fin_cases b <;> simp [sl2Upper]
 
 theorem map_slLower (c : k) :
     Matrix.SpecialLinearGroup.map j (MinData.Valid.slLower k c) =
       MinData.Valid.slLower F (j c) := by
   ext a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases a <;> fin_cases b <;> simp [MinData.Valid.slLower]
 
 theorem map_sl2Diag (t : kˣ) :
     Matrix.SpecialLinearGroup.map j (sl2Diag t) = sl2Diag (Units.map (j : k →* F) t) := by
   ext a b
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   fin_cases a <;> fin_cases b <;> simp [sl2Diag]
 
 theorem map_injective_sl {f : k →+* F} :
@@ -221,8 +221,7 @@ theorem map_injective_sl {f : k →+* F} :
   intro A B h
   ext a b
   have := congrArg (fun M : SL(2, F) => (M : Matrix (Fin 2) (Fin 2) F) a b) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact f.injective this
 
 theorem map_conj_nm_rankOne (i : Fin τ.rank) {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
@@ -286,8 +285,7 @@ variable {F : Type*} [Field F] (j : F →+* k) (hj : ∀ x, θ (j x) = j x)
     rw [MonoidHom.comp_apply, mem_fixedGroup, sigma_simpleSL2 θ ha]
     congr 1
     ext p q
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
-      Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply, hj]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hj]
 
 theorem fixSL2_val {a : Fin (Tag.rank .E6)} (ha : rhoPerm a = a) (A : SL(2, F)) :
     (fixSL2 θ j hj ha A : e6Data_valid.minGroup k) =

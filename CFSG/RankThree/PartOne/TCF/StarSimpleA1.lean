@@ -91,8 +91,7 @@ theorem simpleOrBot_A1Pair [IsAlgClosed L] (ha : 1 ≤ a)
     ext i₀ j₀
     have h1 := congrArg (fun X : Matrix.SpecialLinearGroup (Fin 2) L =>
       (X : Matrix (Fin 2) (Fin 2) L) i₀ j₀) hAB₀
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-      Matrix.map_apply] at h1
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h1
     exact (algebraMap K L).injective h1
   have hconjinj : Function.Injective (conjSL P₀) := fun A₀ B₀ hAB₀ => by
     have h1 := congrArg (conjSL P₀⁻¹) hAB₀

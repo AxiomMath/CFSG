@@ -156,7 +156,7 @@ theorem TBJOmData.commute_of_fixes_outside (Δ : TBJOmData Q p A r)
     q2cO5s_fixes_sup Δ (fun k hk => hgS k (Finset.disjoint_right.mp hSS' hk))
   ext v
   obtain ⟨u, hu, rfl⟩ := Δ.exists_sum_pieces hfix v
-  simp only [LinearEquiv.mul_apply, map_sum]
+  simp only [mul_apply_eq_comp, map_sum]
   apply Finset.sum_congr rfl
   intro k _
   by_cases hkS : k ∈ S

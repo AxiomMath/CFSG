@@ -63,7 +63,7 @@ theorem perfect_le_sup_centralizer_of_isComponent {X : Type} [Group X] [Finite X
     Group.IsPerfect.ofSurjective
       (f := (Subgroup.subgroupOfEquivOfLe hIY').symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hIY').symm.surjective
-  have hIder : I.subgroupOf Y ≤ derivedSeries ↥Y n :=
+  have hIder : I.subgroupOf Y ≤ Subgroup.derivedSeries ↥Y n :=
     CFSG.LieType.HighestRoot.le_derivedSeries_of_isPerfect hperfY n
   have hle : I.subgroupOf Y ≤ L ⊔ Subgroup.centralizer (L : Set ↥Y) := hIder.trans hn
   have hmap := Subgroup.map_mono (f := Y.subtype) hle

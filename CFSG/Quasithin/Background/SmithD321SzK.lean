@@ -494,7 +494,8 @@ theorem rkIdx_fixV_autSec_add_le {A : Subgroup (MulAut Q)} {X U : Subgroup Q} (h
     intro K
     have h1 := B1More.card_map_mul_card_inf_ker K ρ
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
   have e1 := hrkmap J'
   have e1' : rk ↥J' = rk ↥J := by
     unfold rk
@@ -504,7 +505,8 @@ theorem rkIdx_fixV_autSec_add_le {A : Subgroup (MulAut Q)} {X U : Subgroup Q} (h
     rw [hkerρ, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hUX)).toEquiv]
   have e2 : rk (Sec X U) + rk ↥U = rk ↥X := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUX]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sec_mul hUX]
   have e3 : rk ↥(fixV (autSec A X U)) + rkIdx (fixV (autSec A X U)) = rk (Sec X U) :=
     rk_add_rkIdx (fixV (autSec A X U))
   have e4 : rk ↥(J'.map ρ) ≤ rk ↥(fixV (autSec A X U)) := rk_mono himg
@@ -1228,7 +1230,7 @@ theorem exists_mult_pi [Finite I] [IsSimpleModule R I] {d : ℕ}
       | zero => intro y k; rfl
       | succ n ih =>
         intro y k
-        rw [pow_succ', Module.End.mul_apply, hφ, ih, pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, hφ, ih, pow_succ', mul_apply_eq_comp]
     have hl1 : l ≠ 1 := by
       intro h
       rw [h, orderOf_one] at hl
@@ -1251,14 +1253,14 @@ theorem exists_mult_pi [Finite I] [IsSimpleModule R I] {d : ℕ}
       rfl
     · funext k
       have h1 : ((l : D) - 1) (y k) = 0 := by
-        rw [LinearMap.sub_apply, ← hφ, hy, Module.End.one_apply, sub_self]
+        rw [LinearMap.sub_apply, ← hφ, hy, one_apply_eq_self, sub_self]
       have h2 : (l : D) - 1 ≠ 0 := by
         intro h
         apply hl1
         exact Units.ext (sub_eq_zero.1 h)
       have h3 : ((l : D) - 1)⁻¹ * ((l : D) - 1) = 1 := inv_mul_cancel₀ h2
       calc y k = (((l : D) - 1)⁻¹ * ((l : D) - 1)) (y k) := by rw [h3]; rfl
-        _ = 0 := by rw [Module.End.mul_apply, h1, map_zero]
+        _ = 0 := by rw [mul_apply_eq_comp, h1, map_zero]
 
 end Mult
 
@@ -1402,7 +1404,7 @@ theorem exists_mult_sub [Finite Q] {Λ : Subgroup Γ} {J : Subgroup Q} (hJ : XMo
       obtain ⟨k, hk⟩ : ∃ k, p = k + 1 := ⟨p - 1, by have := hp.one_lt; omega⟩
       have ha := hφ₀p a
       have hb := hφ₀p b
-      rw [hk, pow_succ, Module.End.mul_apply] at ha hb
+      rw [hk, pow_succ, mul_apply_eq_comp] at ha hb
       rw [← ha, ← hb, hab]
     let toY : ↥X → ↥Ym := fun x => ⟨Additive.ofMul (x : Q), x.2.1⟩
     have hmapX : ∀ x : ↥X, Additive.toMul (e.symm (φ₀ (e (toY x)))).1 ∈ X := by
@@ -1439,12 +1441,12 @@ theorem exists_mult_sub [Finite Q] {Λ : Subgroup Γ} {J : Subgroup Q} (hJ : XMo
       induction k with
       | zero =>
         intro x
-        rw [pow_zero, pow_zero, MulAut.one_apply, Module.End.one_apply,
+        rw [pow_zero, pow_zero, MulAut.one_apply, one_apply_eq_self,
           LinearEquiv.symm_apply_apply]
       | succ k ih =>
         intro x
         rw [pow_succ', MulAut.mul_apply, hφ, hφXY, ih, LinearEquiv.apply_symm_apply, pow_succ',
-          Module.End.mul_apply]
+          mul_apply_eq_comp]
     refine ⟨φ, MulEquiv.ext fun x => htoY_inj ?_, fun x hx => ?_, fun g hg x y hxy => ?_⟩
     · rw [hpow, hφ₀p, LinearEquiv.symm_apply_apply, MulAut.one_apply]
     · have h1 : toY (φ x) = toY x := by rw [hx]
@@ -2019,7 +2021,8 @@ theorem le_centralizer_of_quasi
         4 * rk ↥(X₁ ⊓ XMod.fixed ↥P (⊤ : Subgroup (W ⧸ modFix Mp (⊤ : Subgroup W)))) := by
     intro P hP
     unfold rk
-    rw [hX₁cnt P hP, padicValNat.pow]
+    simp only [Nat.padicValNat_def]
+    rw [hX₁cnt P hP, Nat.multiplicity_pow]
   have hr1 : rk ↥(Y ⊓ S₀) = 4 * rk ↥S := hrk4 _ hB₁c
   have hr2 := hrk4 _ hAc'
   have hSA : S ⊓ XMod.fixed ↥(A.subgroupOf M) ⊤ = X₁ ⊓ XMod.fixed ↥(A.subgroupOf M) ⊤ := by
@@ -2659,7 +2662,8 @@ theorem szStep_holds
   have hVrk4 : (letI := qAct hS.hD.hyp.Mp_normal; rk ↥(tilde Mp ⊤ V)) = 4 * n := by
     let _i := qAct hS.hD.hyp.Mp_normal
     unfold rk
-    rw [hVc, padicValNat.prime_pow]
+    simp only [Nat.padicValNat_def]
+    rw [hVc, Nat.multiplicity_prime_pow]
   refine hS.false_of_sz_of_comp hSzA hB45 hF hA21 h38 hA23 hSzF hVt hSz (by rw [hVrk4]; omega) ?_
   intro hAC K hK hKq hKC _
   have hNAL : ∀ K₀ : Subgroup (MulAut W), CFSG.IsQuasisimple ↥K₀ →

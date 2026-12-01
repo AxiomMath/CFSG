@@ -92,10 +92,9 @@ theorem s168e3_z3_four_dichotomy [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       rw [hKy]
       exact s168e3_cyc3_not_commute hW hEc hE3 hxE hy₂E hfpf hinv hcom₂ hZ₁
     have hrk : rk ↥Z₁ = 2 := by
-      have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       unfold rk
-      rw [hZ₁, show (4 : ℕ) = 2 ^ 2 by norm_num]
-      exact padicValNat.prime_pow 2
+      rw [hZ₁, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
     obtain ⟨hconc, hcnt⟩ := s168e3_cyc_conc (p := 3) (d := 2) (Or.inl ⟨rfl, rfl⟩) hZ hZtop
       hrk hLn hperm hswap hBdef hKdef hBp hBc hKc hKW hKt
     refine Or.inr ⟨K, hconc, hKc, ?_, hcnt, ?_⟩

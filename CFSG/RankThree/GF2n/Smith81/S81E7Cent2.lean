@@ -15,7 +15,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 omit [Finite K] [CharP K 2] in
 theorem unit_apply_inv_apply (u : (Module.End K (V K))ˣ) (w : V K) :
     (u : Module.End K (V K)) (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) w) = w := by
-  rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
 
 theorem exists_idx0_perp_pr_neg_one : ∃ a ∈ idx0, ∃ β ∈ Perp, pr a β = -1 := by
   have hne : idx0.Nonempty := Finset.card_pos.1 (by have := card_idx0; omega)
@@ -42,7 +42,7 @@ theorem Lam_faithful_V0 {l : (Module.End K (V K))ˣ} (hl : l ∈ Lam K)
          intro x y hx hy v hv
          have hx' : ∀ v ∈ V0 K, ((x : (Module.End K (V K))ˣ) : Module.End K (V K)) v = v := hx
          have hy' : ∀ v ∈ V0 K, ((y : (Module.End K (V K))ˣ) : Module.End K (V K)) v = v := hy
-         rw [Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply, hy' v hv, hx' v hv]
+         rw [Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp, hy' v hv, hx' v hv]
        one_mem' := by
          intro v _
          simp
@@ -61,7 +61,7 @@ theorem Lam_faithful_V0 {l : (Module.End K (V K))ˣ} (hl : l ∈ Lam K)
     have h1 := hn _ hgv
     have h2 := unit_apply_inv_apply (g : (Module.End K (V K))ˣ) v
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, Units.val_mul,
-      Module.End.mul_apply, Module.End.mul_apply, h1, h2]⟩
+      mul_apply_eq_comp, mul_apply_eq_comp, h1, h2]⟩
   rcases Subgroup.Normal.eq_bot_or_eq_top N with hbot | htop
   · have hx : (⟨l, hl⟩ : ↥(Lam K)) ∈ N := (hNdef _).2 h
     rw [hbot, Subgroup.mem_bot] at hx

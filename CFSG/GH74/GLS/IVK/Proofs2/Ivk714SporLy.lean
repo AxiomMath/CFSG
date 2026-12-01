@@ -30,7 +30,7 @@ theorem ivk714_ly
     subst ht
     ext x
     show MulAut.conj t x = x ↔ _
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [MulAut.conj_apply]
     rw [mul_inv_eq_iff_eq_mul, eq_comm]
   have hqC : IsQuasisimple ↥(fixedSubgroup K z) :=

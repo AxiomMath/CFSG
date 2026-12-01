@@ -303,7 +303,8 @@ theorem mem_normalizer_centralizer_singleton {t g : G} (hg : g * t = t * g) :
   intro y
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   refine ⟨fwd hg y, fun hy => ?_⟩
-  have := fwd hgi _ hy
+  have := fwd hgi _ hy.eq
+  show y * t = t * y
   simpa [mul_assoc] using this
 
 theorem pow_card_eq_one_of_mem {H : Subgroup G} {x : G} (hx : x ∈ H) : x ^ Nat.card H = 1 := by

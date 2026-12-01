@@ -30,7 +30,7 @@ theorem conj_map_transvection [Finite K] (u : Fin 3 → Kˣ) (σ : K ≃+* K) :
       Matrix.SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide)
         ((u 0 : K) * ((u 1)⁻¹ : Kˣ)) := by
   apply Subtype.ext
-  rw [LinearFlag.coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  rw [LinearFlag.coe_slConjugation, Matrix.SpecialLinearGroup.map_apply_coe,
     CFSG.LinearGroups.coe_transvection, coe_diag3, coe_diag3_inv, CFSG.LinearGroups.coe_transvection]
   ext a b
   fin_cases a <;> fin_cases b <;>
@@ -57,7 +57,7 @@ theorem slConj_diag2_slFieldAut_anti [Finite K] (a b : Kˣ) {σ : K ≃+* K} (h�
     slConjugation 2 K (diag2 a b) (GLS.IVK.Lifted.slFieldAut σ (anti hβ)) = anti hβ := by
   apply Subtype.ext
   rw [LinearFlag.coe_slConjugation, GLS.IVK.Lifted.slFieldAut_apply,
-    Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_diag2, coe_diag2_inv]
+    Matrix.SpecialLinearGroup.map_apply_coe, coe_diag2, coe_diag2_inv]
   have hb : (b : K) ≠ 0 := b.ne_zero
   have ha : (a : K) ≠ 0 := a.ne_zero
   ext i j

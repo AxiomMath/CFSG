@@ -1072,7 +1072,8 @@ theorem w16h_central (h : Cfg132 t P) (hind : NoDecomp132 t P)
       simp only [hUi]
       norm_num
     unfold rk
-    rw [hcardW, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+    rw [hcardW, show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   rw [hcommTop, rk_top, hrkW]
 
 end CFSG.LocalAnalysis.WeakClosure81

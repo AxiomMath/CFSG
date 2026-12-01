@@ -34,7 +34,7 @@ theorem exists_mem_centralizer_perpLevi_E7_two (hF : Nat.card F = 2) :
     CFSG.SeitzReduction.E6Pilot.exists_nonsplit_le_subgroupOf_highRootSL2 (τ := .E7) (K := F)
   obtain ⟨-, hdisj, hXC⟩ :=
     CFSG.SeitzReduction.E7Pilot.centralizer_nonsplit_E7_of_finite hXJ hX hcyc
-  obtain ⟨y, hy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top X).mp hcyc
+  obtain ⟨y, hy⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq X).mp hcyc
   have hyX : y ∈ X := by rw [← hy]; exact Subgroup.mem_zpowers y
   have hord : orderOf y = 3 := by
     rw [← Nat.card_zpowers, hy, hX, hF]

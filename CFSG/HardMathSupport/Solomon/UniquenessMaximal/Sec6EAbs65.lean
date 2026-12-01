@@ -202,7 +202,7 @@ theorem tp_apply_iff_F (x : V ≃ₗ[ZMod 3] V) (v : V) : v ∈ img x⁻¹ D.F �
     show x⁻¹ (D.t (x v)) = -v
     rw [this, map_neg]
     have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e v) (inv_mul_cancel x)
-    simp only [LinearEquiv.mul_apply, LinearEquiv.coe_one, id_eq] at this
+    simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq] at this
     rw [this]
   · intro h
     apply D.mem_F_of_t_neg
@@ -238,7 +238,7 @@ theorem A_inter_conj_eq_zero (hN1 : ∀ a ∈ D.A, a ≠ 0 → ∀ w ∈ D.W, (w
     have hwa : (x * q * x⁻¹) (x a) = x a ∨ (x * q * x⁻¹) (x a) = -(x a) := by
       left
       have h1 : (x * q * x⁻¹) (x a) = x (q a) := by
-        simp [LinearEquiv.mul_apply]
+        simp [mul_apply_eq_comp]
       rw [h1, D.Q_fix_A q hq a haA]
     have := hN1 (x a) hxa hxa0 _ hw hwa r hr
     refine ⟨_, this, ?_⟩
@@ -452,7 +452,7 @@ theorem Q_inf_conjQ : D.Q ⊓ conjSub x D.Q = ⊥ := by
   rw [hzeq] at hzQ ⊢
   have h1 : (x⁻¹ * r * x) a = a := D.Q_fix_A _ hzQ a ha
   have h2 : (x⁻¹ * r * x) f = f := conj_fix_F hAF hr hf
-  simp only [map_add, h1, h2, LinearEquiv.coe_one, id_eq]
+  simp only [map_add, h1, h2, FunLike.coe_one_eq_id, id_eq]
 
 theorem mem_sup_conjSub :
     ∀ h ∈ D.Q ⊔ conjSub x D.Q, ∃ q ∈ D.Q, ∃ q' ∈ conjSub x D.Q, h = q * q' := by

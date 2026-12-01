@@ -77,6 +77,7 @@ theorem isSylow2In_sup_of_twin (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {K K' R
       (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two hN0).mp hdvd
     have h2 : padicValNat 2 (Nat.card ↥(K ⊓ K')) ≤ 1 :=
       (hΩ.omega4 K hK K' hK' hne.symm).1
+    rw [Nat.padicValNat_def] at h2
     rw [Nat.factorization_def _ Nat.prime_two] at h1 ⊢
     omega
   have hinfR : Nat.card ↥(R ⊓ R') = 2 := by

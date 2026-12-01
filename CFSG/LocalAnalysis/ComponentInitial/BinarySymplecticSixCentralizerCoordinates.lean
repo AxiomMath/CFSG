@@ -19,16 +19,16 @@ theorem exists_commutator_map (φ : G ≃* H) {x : G}
   obtain ⟨g, hg, h, hh, rfl⟩ := hx
   refine ⟨φ g, ?_, φ h, ?_, (map_commutatorElement φ.toMonoidHom g h).symm⟩
   · rw [mem_centralizer_singleton_iff] at hg ⊢
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map φ
   · rw [mem_centralizer_singleton_iff] at hh ⊢
-    rw [← map_mul, ← map_mul, hh]
+    exact hh.map φ
 
 theorem exists_sq_map (φ : G ≃* H) {x : G} (hx : ∃ m ∈ centralizer ({x} : Set G), m ^ 2 = x) :
     ∃ m ∈ centralizer ({φ x} : Set H), m ^ 2 = φ x := by
   obtain ⟨m, hm, rfl⟩ := hx
   refine ⟨φ m, ?_, (map_pow φ m 2).symm⟩
   rw [mem_centralizer_singleton_iff] at hm ⊢
-  rw [← map_mul, ← map_mul, hm]
+  exact hm.map φ
 
 end Transport
 

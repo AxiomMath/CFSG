@@ -212,7 +212,7 @@ theorem equiv_rho_conj (e : Representation.Equiv (ρ.comp N.subtype)
   rw [hsym]
   have hx : x * (n : G) = ((MulAut.conjNormal (H := N) x n : N) : G) * x := by
     rw [coe_conjNormal]; group
-  rw [← Module.End.mul_apply, ← map_mul, hx, map_mul, Module.End.mul_apply, he]
+  rw [← mul_apply_eq_comp, ← map_mul, hx, map_mul, mul_apply_eq_comp, he]
 
 theorem exists_matrix_of_twist [IsAlgClosed k] [FiniteDimensional k M] (hσ : σ.IsIrreducible)
     (e : Representation.Equiv (ρ.comp N.subtype)

@@ -20,7 +20,7 @@ theorem qEGL_zero_commute_of_mem_oXt (a : K) {g : GL ι K} (hg : g ∈ oXt oe Q�
     (mem_centralizer_singleton_iff.mp (h hg)).symm
   refine sup_le ?_ (sup_le ?_ ?_)
   · rintro _ ⟨⟨u, c⟩, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_mul_comm, qE_commutator]
+    rw [mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_commute, qE_commutator]
     apply Units.ext
     rw [coe_qEGL, Units.val_one, ← qE_zero oe Q₂]
     congr 1

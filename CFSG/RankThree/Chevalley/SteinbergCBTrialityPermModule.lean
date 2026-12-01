@@ -37,9 +37,9 @@ theorem permModuleMap_mul {π' : Equiv.Perm (Fin τ.rank)}
     (hππ' : ∀ i j, τ.cartan ((π * π') i) ((π * π') j) = τ.cartan i j) :
     permModuleMap hπ K * permModuleMap hπ' K = permModuleMap hππ' K := by
   refine Units.ext (rootModule_end_ext (fun j => ?_) fun α _ => ?_)
-  · rw [Units.val_mul, Module.End.mul_apply, permModuleMap_hVec, permModuleMap_hVec,
+  · rw [Units.val_mul, mul_apply_eq_comp, permModuleMap_hVec, permModuleMap_hVec,
       permModuleMap_hVec, Equiv.Perm.mul_apply]
-  · rw [Units.val_mul, Module.End.mul_apply, permModuleMap_apply_rootVec,
+  · rw [Units.val_mul, mul_apply_eq_comp, permModuleMap_apply_rootVec,
       permModuleMap_apply_rootVec, permModuleMap_apply_rootVec]
     rfl
 
@@ -66,9 +66,9 @@ theorem permModuleMap_mul_xCoeff (i : Fin τ.rank) (k : ℕ) :
     (permModuleMap hπ K : Module.End K (RootModule τ K)) * xCoeff τ K i k =
       xCoeff τ K (π i) k * (permModuleMap hπ K : Module.End K (RootModule τ K)) := by
   refine rootModule_end_ext (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, permModuleMap_hVec, xCoeff_hVec, hπ]
+  · simp only [mul_apply_eq_comp, permModuleMap_hVec, xCoeff_hVec, hπ]
     split_ifs <;> simp [permModuleMap_hVec, permModuleMap_apply_rootVec, permLattice_single]
-  · simp only [Module.End.mul_apply, permModuleMap_apply_rootVec]
+  · simp only [mul_apply_eq_comp, permModuleMap_apply_rootVec]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [permLattice_single, xCoeff_rootVec_single, xCoeff_rootVec_single]
@@ -93,9 +93,9 @@ theorem permModuleMap_mul_yCoeff (i : Fin τ.rank) (k : ℕ) :
     (permModuleMap hπ K : Module.End K (RootModule τ K)) * yCoeff τ K i k =
       yCoeff τ K (π i) k * (permModuleMap hπ K : Module.End K (RootModule τ K)) := by
   refine rootModule_end_ext (fun j => ?_) (fun α hα => ?_)
-  · simp only [Module.End.mul_apply, permModuleMap_hVec, yCoeff_hVec, hπ]
+  · simp only [mul_apply_eq_comp, permModuleMap_hVec, yCoeff_hVec, hπ]
     split_ifs <;> simp [permModuleMap_hVec, permModuleMap_apply_rootVec, permLattice_neg_single]
-  · simp only [Module.End.mul_apply, permModuleMap_apply_rootVec]
+  · simp only [mul_apply_eq_comp, permModuleMap_apply_rootVec]
     by_cases h₂ : α = -Pi.single i 1
     · subst h₂
       rw [permLattice_neg_single, yCoeff_rootVec_neg_single, yCoeff_rootVec_neg_single]

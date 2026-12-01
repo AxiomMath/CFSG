@@ -383,7 +383,7 @@ private theorem isRootVec_toStd_weylAction {n : ℕ}
   induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
     with
   | one =>
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     exact isRootVec_toStd_single l
   | mul_simple_left w k ih =>
     rw [weylAction_mul_apply, weylAction_simple, toStd_reflection]
@@ -397,7 +397,7 @@ private theorem exists_weight_toStd_weylAction {n : ℕ} (he : ¬Even n)
   induction w using (coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple_induction_left
     with
   | one =>
-    rw [map_one, Module.End.one_apply, toStd_single_of_odd he hl]
+    rw [map_one, one_apply_eq_self, toStd_single_of_odd he hl]
     exact ⟨lowIdx l, lowIdx_ne_rev l l, (weight_lowIdx l).symm⟩
   | mul_simple_left w k ih =>
     rw [weylAction_mul_apply, weylAction_simple, toStd_reflection]
@@ -504,7 +504,7 @@ private theorem orb_neg {n : ℕ} {e : Fin (n / 2) → ℤ} (h : Orb n e) : Orb 
     rw [weylAction_mul_apply, weylAction_simple_single, map_neg, toStd_neg]⟩
 
 private theorem orb_toStd_single {n : ℕ} (l : Fin (n / 2)) : Orb n (toStd n (Pi.single l 1)) :=
-  ⟨1, l, by rw [map_one, Module.End.one_apply]⟩
+  ⟨1, l, by rw [map_one, one_apply_eq_self]⟩
 
 private theorem orb_sub {n : ℕ} {a b : Fin (n / 2)} (hab : a ≠ b) :
     Orb n (Pi.single a 1 - Pi.single b 1) :=
@@ -533,7 +533,7 @@ private theorem orbL_single {n : ℕ} (he : ¬Even n) (b : Fin (n / 2)) :
       exact ⟨(coxeterMatrix (isFiniteType_cartan n)).toCoxeterSystem.simple k * w, l, hl, by
         rw [weylAction_mul_apply, weylAction_simple, toStd_reflection]⟩) 1
     (fun k h => ⟨1, k, h, by
-      rw [map_one, Module.End.one_apply, toStd_single_of_odd he h, one_smul]⟩)
+      rw [map_one, one_apply_eq_self, toStd_single_of_odd he h, one_smul]⟩)
     (n / 2 - b.val - 1) b (by omega)
   rwa [one_smul] at h
 
@@ -835,7 +835,7 @@ private theorem cartan_mul_cartan (i j : Fin (n / 2)) :
 private theorem coxeterMatrix_eq (i j : Fin (n / 2)) :
     coxeterMatrix (isFiniteType_cartan n) i j =
       TauCeti.coxeterOrder (cartan n i j * cartan n j i) :=
-  TauCeti.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
+  CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply _ _ _ i j
 
 private theorem coxeterMatrix_far {i j : Fin (n / 2)} (hij : i ≠ j)
     (h : ¬(i.val + 1 = j.val ∨ j.val + 1 = i.val)) :

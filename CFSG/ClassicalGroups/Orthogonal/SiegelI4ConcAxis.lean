@@ -127,7 +127,7 @@ theorem not_constLine {ℓ : Submodule K N} (hℓ : IsLine BN ℓ) : ¬ ConstLin
     intro g h
     refine smul_left_injective K hp0 ?_
     show c (g * h) • p = (c g * c h) • p
-    rw [← hc' (g * h), map_mul, LinearEquiv.mul_apply, hc' h, map_smul, hc' g, smul_smul,
+    rw [← hc' (g * h), map_mul, mul_apply_eq_comp, hc' h, map_smul, hc' g, smul_smul,
       mul_comm]
   have : IsSimpleGroup (Gsp BN) :=
     isSimpleGroup_Gsp hs.card hBN hs.nondegN (by have := hs.dimN; omega)

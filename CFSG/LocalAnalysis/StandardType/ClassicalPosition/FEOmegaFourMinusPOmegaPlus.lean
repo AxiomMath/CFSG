@@ -1343,11 +1343,11 @@ private noncomputable def feomeg_specialLinearEquiv
   left_inv g := by
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   right_inv g := by
     apply Matrix.SpecialLinearGroup.ext
     intro i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   map_mul' := (Matrix.SpecialLinearGroup.map ρ.toRingHom).map_mul
 
 private noncomputable def feomeg_statedSLRingEquiv

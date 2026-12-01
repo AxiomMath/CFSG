@@ -158,6 +158,7 @@ theorem Sec4Hyp.comm_normIn (h : Sec4Hyp T T₁ a T₂)
     exact elemAbelian_inv h.pair.wc.1 hsT
   have hsC : s ∈ T ⊓ Subgroup.centralizer ({a} : Set G) :=
     ⟨hsT, Subgroup.mem_centralizer_singleton_iff.2 (by
+      rw [commute_iff_eq]
       have := congrArg (· * a) hsa
       simpa [mul_assoc] using this.symm)⟩
   have hsL : s ∈ normIn T T₁ := h.normIn_le_normIn hB (h.inf_centralizer_eq ▸ hsC)

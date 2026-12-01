@@ -70,6 +70,7 @@ theorem oddCoreSpan_eq_of_completed (A B : Subgroup G) (hA : IsElemAbelian 2 A)
         (⟨b, Subgroup.mem_zpowers b⟩ : Subgroup.zpowers b)
       have hc : b.val * r.val * b.val⁻¹ = r.val := congrArg Subtype.val hbfix
       have heq := congrArg (fun y : G => y * b.val) hc
+      refine (commute_iff_eq r.val b.val).mpr ?_
       simpa only [Subgroup.subtype_apply, mul_assoc, inv_mul_cancel, mul_one] using heq.symm
     · rintro ⟨hxR, hxb⟩
       refine ⟨⟨x, hxR⟩, ?_, rfl⟩

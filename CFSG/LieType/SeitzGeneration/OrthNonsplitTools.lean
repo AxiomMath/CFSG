@@ -148,7 +148,7 @@ theorem commute_of_mem_eichlerGroupOn {U : Submodule K V} (hU : PolarNondegOn Q 
     rw [LinearEquiv.apply_symm_apply] at h1
     rw [h1, polar_comm]
     exact hr' _ ((mem_stab.mp hyU) u' hu').2
-  simp only [LinearEquiv.mul_apply, map_add, hc u hu, h2, h3]
+  simp only [mul_apply_eq_comp, map_add, hc u hu, h2, h3]
 
 end Ext
 

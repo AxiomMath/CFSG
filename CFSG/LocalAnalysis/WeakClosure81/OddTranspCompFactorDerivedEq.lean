@@ -11,7 +11,7 @@ namespace CFSG.LocalAnalysis.WeakClosure81
     CFSG.Timmesfeld.Bridge.Asc72.IsOddTransp {x : X | IsConj s x} →
     Subgroup.normalClosure ({s} : Set X) = ⊤ →
     (∀ N : Subgroup X, N.Normal → Group.IsSolvable N → N = ⊥) →
-    derivedSeries X 1 = derivedSeries X 2 →
+    Subgroup.derivedSeries X 1 = Subgroup.derivedSeries X 2 →
     ∀ (T : Type) [Group T], CFSG.Quasithin.E1.IsCompositionFactor X T →
       (∃ a b : T, a * b ≠ b * a) → OddTranspFactor T
 

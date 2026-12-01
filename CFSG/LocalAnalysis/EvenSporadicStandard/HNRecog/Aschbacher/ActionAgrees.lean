@@ -27,7 +27,7 @@ theorem AschbacherHyp.exists_conj_of_isOuterInvolution (hC : AschbacherHyp C Q)
   let γ : ↥(commutator C') ≃* ↥(commutator C') := β.trans (MulAut.conjNormal τ⁻¹)
   have := hC'.plus.finite
   have hE' := hC'.plus.isExtraspecialPGroup
-  let : Module (ZMod 2) (Additive (Abelianization Q')) :=
+  let : Module (ZMod 2) (Additive (Group.Abelianization ↥Q')) :=
     CFSG.GroupTheory.extraspecialQuotientModule hE'
   have hγ : ∀ x : ↥(commutator C'), (x : C') ∈ Q' →
       ((γ x : ↥(commutator C')) : C') * (x : C')⁻¹ ∈ centerOf Q' := by

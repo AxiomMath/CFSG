@@ -705,8 +705,8 @@ private theorem hat_le_normalizer_oPPrimeP (p : ℕ) (X : Subgroup G) :
     refine Subgroup.mem_map.2 ⟨(⟨x, hx⟩ : ↥X) * m * (⟨x, hx⟩ : ↥X)⁻¹, ?_, ?_⟩
     · rw [Subgroup.mem_comap] at hm ⊢
       rw [map_mul, map_mul, map_inv]
-      have : (CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)).Normal := CFSG.pCore_normal
-      exact Subgroup.Normal.conj_mem inferInstance _ hm _
+      have hNorm : (CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)).Normal := CFSG.pCore_normal
+      exact hNorm.conj_mem _ hm _
     · simp
   intro x hx
   rw [Subgroup.mem_normalizer_iff]

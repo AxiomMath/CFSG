@@ -21,8 +21,8 @@ theorem exists_fixed_of_odd_coset_pgroup (N : Subgroup K) [N.Normal] (hodd : Odd
     intro t ht x
     obtain ⟨n, hn, hx⟩ := x.2
     refine ⟨h⁻¹ * (t * h * t⁻¹ * h⁻¹) * h * (t * n * t⁻¹), ?_, ?_⟩
-    · refine N.mul_mem (by simpa using Subgroup.Normal.conj_mem inferInstance _ (hh t ht) h⁻¹) ?_
-      simpa using Subgroup.Normal.conj_mem inferInstance n hn t
+    · refine N.mul_mem (by simpa using (inferInstance : N.Normal).conj_mem _ (hh t ht) h⁻¹) ?_
+      simpa using (inferInstance : N.Normal).conj_mem n hn t
     · rw [hx]; group
   let _ : MulAction ↥R T :=
     { smul := fun t x => ⟨t.1 * x.1 * t.1⁻¹, hmem t.1 t.2 x⟩

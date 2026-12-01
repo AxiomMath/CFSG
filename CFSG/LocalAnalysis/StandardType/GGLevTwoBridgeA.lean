@@ -131,7 +131,7 @@ theorem levTwoPairModel (T : LevTwoType) (hT : T.Valid) (p : ℕ) (Bs : Subgroup
         rw [map_mul, map_mul, map_inv, hRsimple j]
       rw [show ggLin (p := p) ιV ((ρ (w * sg T.rootFT j * w⁻¹) : ↥A) : MulAut ↥Bs) =
           R (w * sg T.rootFT j * w⁻¹) from rfl, hR]
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       constructor
       · intro h
         have h' := congrArg (fun z => (R w)⁻¹ z) h

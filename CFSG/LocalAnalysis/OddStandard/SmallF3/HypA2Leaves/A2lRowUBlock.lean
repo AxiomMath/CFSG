@@ -121,7 +121,7 @@ theorem a2lDatum_psu_block [Finite K] (h : UnitaryFieldData p f K) (h2 : (2 : K)
     rw [hcoe, diagBlock_apply_inl]
     simp
   · rintro _ ⟨X, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     apply Units.ext

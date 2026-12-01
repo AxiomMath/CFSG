@@ -23,6 +23,7 @@ theorem theta_ne_top [Finite G] {L : Subgroup G} (hq : IsQuasisimple L) :
     Group.isSolvable_of_surjective
       (f := (Subgroup.topEquiv : (⊤ : Subgroup L) ≃* L).toMonoidHom) (MulEquiv.surjective _)
   have := subsingleton_of_isPerfect_of_isSolvable hq.1 hsL
+  have : Subsingleton (L ⧸ Subgroup.center L) := Quotient.instSubsingletonQuotient _
   obtain ⟨-, -, a, b, hab⟩ := hq
   exact hab (Subsingleton.elim _ _)
 

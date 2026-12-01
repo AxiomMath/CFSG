@@ -30,7 +30,7 @@ theorem reach_of_reach_subgroup (L : Subgroup G) {a b : L}
 
 theorem Setup.mul_mem_commutator (hS : Setup G D) {x y : G} (hx : x ∈ D) (hy : y ∈ D) :
     x * y ∈ commutator G := by
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hS.abelianization_eq hy hx,
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, hS.abelianization_eq hy hx,
     ← map_mul, hS.oddT.mul_self_eq_one hx, map_one]
 
 theorem commute_of_mem_localGroup {z g : G} (hg : g ∈ localGroup D z) : Commute g z := by

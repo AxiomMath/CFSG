@@ -1,7 +1,5 @@
 module
 
-public import CFSG.ThirdParty.BrauerInduction.Background.LinearChar.OneDimensional
-public import CFSG.ThirdParty.BrauerInduction.Background.FDRep.AbelianGroup
 public import TauCeti.RepresentationTheory.Induction.Clifford.Equivalence
 
 public section
@@ -33,8 +31,10 @@ theorem normal_abelian_scalar_of_small_permutation
   let σFD : FDRep k A := FDRep.of σ.toRepresentation
   have hσirr : Representation.IsIrreducible σFD.ρ :=
     Representation.isIrreducible_toRepresentation_of_isAtom hσ
+  have hσirr' : σ.toRepresentation.IsIrreducible := hσirr
   have : Simple σFD := FDRep.simple_of_isIrreducible σFD
-  have hdimσ : Module.finrank k σFD = 1 := FDRep.abelian_simple_is_linear σFD
+  have hdimσ : Module.finrank k σFD = 1 :=
+    Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative (ρ := σ.toRepresentation)
   obtain ⟨hfinite, e, he, hiso⟩ :=
     FDRep.clifford_restrict_iso_of_isAtom W σ hσ
   let _ : Finite (G ⧸ TauCeti.inertia σFD) := hfinite
@@ -68,7 +68,8 @@ theorem normal_abelian_scalar_of_small_permutation
     have hg := congrArg (fun ψ : G →* Equiv.Perm Ω => ψ g) hφ
     have hg' : eΩ.symm.permCongr (MulAction.toPerm g) = 1 := by
       simpa [φ] using hg
-    rw [← _root_.Equiv.eq_symm_apply] at hg'
+    replace hg' : MulAction.toPerm g = (eΩ.symm.permCongr).symm 1 :=
+      (Equiv.eq_symm_apply (e := eΩ.symm.permCongr)).mpr hg'
     rw [Equiv.permCongr_symm] at hg'
     have h1 : eΩ.symm.symm.permCongr (1 : Equiv.Perm Ω) = 1 := by
       change eΩ.permCongr (Equiv.refl Ω) = Equiv.refl (G ⧸ TauCeti.inertia σFD)
@@ -81,27 +82,30 @@ theorem normal_abelian_scalar_of_small_permutation
   have hItop : TauCeti.inertia σFD = ⊤ := by
     exact top_le_iff.mp (hnc ▸ Subgroup.normalCore_le (TauCeti.inertia σFD))
   have hconj : ∀ g : G, Nonempty
-      ((TauCeti.Representation.conjSubrep rho g σ).asSubmodule ≃ₗ[k[A]] σ.asSubmodule) := by
+      ((Representation.conjSubrep rho g σ).asSubmodule ≃ₗ[k[A]] σ.asSubmodule) := by
     intro g
     exact (Representation.mem_inertia_fdRepOf_toRepresentation_iff
       (ρ := rho) (N := A) (V := V) g σ).mp (by rw [hItop]; exact Subgroup.mem_top g)
   have hisoType : IsIsotypicOfType k[A]
       (Representation.asModule rhoA) σ.asSubmodule :=
-    (TauCeti.Representation.isIsotypicOfType_asSubmodule_iff
+    (Representation.isIsotypicOfType_asSubmodule_iff
       (ρ := rho) (N := A) (V := V) (σ := σ) hσ).mpr hconj
-  obtain ⟨ψ, ⟨eψ⟩⟩ := FDRep.exists_iso_ofLinearChar_of_finrank_one σFD hdimσ
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : A → k, ∀ a : A,
+      σ.toRepresentation a = ψ a • (1 : Module.End k σ.toSubmodule) := by
+    have key : ∀ a : A,
+        ∃ c : k, σ.toRepresentation a = c • (1 : Module.End k σ.toSubmodule) := by
+      intro a
+      obtain ⟨c, hc⟩ := Representation.IsIrreducible.exists_forall_apply_eq_smul
+        (ρ := σ.toRepresentation) (σ.toRepresentation a) (fun g v => by
+          have hcomm : σ.toRepresentation a * σ.toRepresentation g =
+              σ.toRepresentation g * σ.toRepresentation a := by
+            rw [← map_mul, ← map_mul, hA.is_comm.comm a g]
+          simpa only [mul_apply_eq_comp] using DFunLike.congr_fun hcomm v)
+      exact ⟨c, LinearMap.ext fun v => by simpa using hc v⟩
+    choose ψ hψ using key
+    exact ⟨ψ, hψ⟩
   have hσ_scalar_rep (a : A) :
-      σ.toRepresentation a = (ψ a : k) • (1 : Module.End k σ.toSubmodule) := by
-    ext t
-    let E : σ.toSubmodule ≃ₗ[k] k := FDRep.isoToLinearEquiv eψ
-    have hconj' := congrArg (fun f : Module.End k (FDRep.ofLinearChar ψ) => f (E t))
-      (FDRep.Iso.conj_ρ eψ a)
-    simp only [LinearEquiv.conj_apply_apply] at hconj'
-    rw [LinearMap.smul_apply, Module.End.one_apply]
-    rw [← Subtype.ext_iff]
-    apply E.injective
-    rw [map_smul]
-    simpa [σFD, E, FDRep.of_ρ', smul_eq_mul] using hconj'.symm
+      σ.toRepresentation a = (ψ a : k) • (1 : Module.End k σ.toSubmodule) := hψ a
   have hσ_scalar_asModule (a : A) (s : σ.toRepresentation.asModule) :
       (MonoidAlgebra.single a (1 : k)) • s =
         (MonoidAlgebra.single (1 : A) ((ψ a : k)) : k[A]) • s := by
@@ -127,7 +131,7 @@ theorem normal_abelian_scalar_of_small_permutation
     simpa only [map_smul, LinearEquiv.apply_symm_apply] using h'
   have hss : IsSemisimpleModule k[A] (Representation.asModule rhoA) := by
     rw [← Representation.isSemisimpleRepresentation_iff_isSemisimpleModule_asModule]
-    exact TauCeti.Representation.isSemisimpleRepresentation_comp_subtype rho
+    exact Representation.isSemisimpleRepresentation_comp_subtype rho
   have : Module.Finite k[A] (Representation.asModule rhoA) :=
     Module.Finite.of_restrictScalars_finite k k[A] _
   obtain ⟨n, ⟨eM⟩⟩ := hisoType.linearEquiv_fun

@@ -128,9 +128,9 @@ theorem exists_lift_seven {γ : Census.OV} (hγ : γ ∈ hT.hN.range) (hγ7 : γ
 theorem exists_goldschmidtN :
     ∃ N : Subgroup G, N ≤ nSHat Q₀ Q Zs ∧
       (∀ B : Subgroup G, Zs ≤ B → B < sec3SHat (Q₀ ⊔ Q) Zs → ∀ n : ℕ,
-        ∃ k ∈ (derivedSeries N n).map N.subtype, ∃ s ∈ sec3SHat (Q₀ ⊔ Q) Zs,
+        ∃ k ∈ (Subgroup.derivedSeries N n).map N.subtype, ∃ s ∈ sec3SHat (Q₀ ⊔ Q) Zs,
           k⁻¹ * s * k * s⁻¹ ∉ B) ∧
-      (∀ φ : ↥N →* Equiv.Perm (Fin 6), ∃ n : ℕ, derivedSeries ↥N n ≤ φ.ker) := by
+      (∀ φ : ↥N →* Equiv.Perm (Fin 6), ∃ n : ℕ, Subgroup.derivedSeries ↥N n ≤ φ.ker) := by
   obtain ⟨c, hc⟩ : ∃ c : Census.OV, c = G2 * G1 * G2⁻¹ := ⟨_, rfl⟩
   have hcM : Sec3Perfect.linHom c = toLin #[5, 1361, 1029, 261, 80, 69] := by
     rw [hc]
@@ -152,15 +152,15 @@ theorem exists_goldschmidtN :
   set ψ := hT.hN.comp (Subgroup.inclusion hNle) with hψ
   have hψ₁ : ψ ⟨f₁, hf₁N⟩ = G1 := hf₁
   have hψ₂ : ψ ⟨f₂, hf₂N⟩ = c := hf₂
-  have hder : ∀ n : ℕ, G1 ∈ (derivedSeries N n).map ψ ∧ c ∈ (derivedSeries N n).map ψ := by
+  have hder : ∀ n : ℕ, G1 ∈ (Subgroup.derivedSeries N n).map ψ ∧ c ∈ (Subgroup.derivedSeries N n).map ψ := by
     intro n
     induction n with
     | zero =>
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact ⟨⟨_, mem_top _, hψ₁⟩, ⟨_, mem_top _, hψ₂⟩⟩
     | succ n ih =>
       obtain ⟨⟨p, hp, hpa⟩, ⟨q, hq, hqb⟩⟩ := ih
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       refine ⟨⟨⁅p * p, q * q * p * q * q * q * q * q * p * p * q⁆,
         commutator_mem_commutator (mul_mem hp hp) (by apply_rules [mul_mem]), ?_⟩,
         ⟨⁅q * q, p * p * q * p * p * p * p * p * q * q * p⁆,
@@ -212,7 +212,7 @@ theorem exists_goldschmidtN :
     have h1 := mul_mem (hall s₀ hs₀) (hZB ((hT.theta_eq_iff hs hs'S).mp hθs'))
     rwa [mul_inv_cancel_left] at h1
   ·
-    rw [derivedSeries_zero]
+    rw [Subgroup.derivedSeries_zero]
     have hpow : ∀ (f : ↥(nSHat Q₀ Q Zs)) (hfN : (f : G) ∈ N) (k : ℕ), f ^ 7 ^ k = 1 →
         (⟨f, hfN⟩ : ↥N) ∈ φ.ker := by
       intro f hfN k hk

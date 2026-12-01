@@ -145,7 +145,8 @@ theorem exists_gl (h : GluedSwap X A U U') (hY : ∀ y : Y, y ^ 2 = 1)
   have hcard := card_sec_mul (V := Y) (W := U) (U := U ⊓ U') inf_le_left
   have h1 : rk (Sec U (U ⊓ U')) + rk ↥(U ⊓ U') = rk ↥U := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
+    rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def,
+      ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', hcard]
   omega
 
 theorem ubar_le_of_autRankLe (h : GluedSwap X A U U') (hY : ∀ y : Y, y ^ 2 = 1)

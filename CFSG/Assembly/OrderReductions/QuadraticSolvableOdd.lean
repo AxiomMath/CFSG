@@ -49,7 +49,7 @@ theorem exists_prime_power_identity {field vector actors : Type*} [Field field] 
   classical
   generalize dimension_eq : Module.finrank field vector = dimension
   induction dimension using Nat.strong_induction_on generalizing vector with
-  | h dimension induction_hypothesis =>
+  | ind dimension induction_hypothesis =>
       by_cases nontrivial : Nontrivial vector
       · have : Nontrivial vector := nontrivial
         have : CharP (Module.End field vector) prime :=

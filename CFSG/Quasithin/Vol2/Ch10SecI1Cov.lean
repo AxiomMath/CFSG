@@ -99,7 +99,7 @@ theorem card_le_card_H1_of_form [Finite G] [Finite V] [Finite M] (hV2 : ∀ v : 
     rfl
   have hBi' : ∀ γ x y, B (ρ γ x) y = B x (ρ γ⁻¹ y) := fun γ x y => by
     have hy : y = ρ γ (ρ γ⁻¹ y) := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     conv_lhs => rw [hy]
     exact hBi γ x _
   let c := formCoc r s B hB
@@ -122,7 +122,7 @@ theorem card_le_card_H1_of_form [Finite G] [Finite V] [Finite M] (hV2 : ∀ v : 
     intro Λ γ δ
     refine hBinj _ _ fun n => ?_
     rw [← hs' n, LinearMap.map_add₂, hc, hc, hBi', ← hβAe, hc, mul_inv_rev, map_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     abel
   let cZ : (Additive V →ₗ[ZMod 2] ZMod 2) →ₗ[ZMod 2] ↥(Z1 ρ) := LinearMap.codRestrict (Z1 ρ) c hZ1
   let T : Module.Dual (ZMod 2) (Additive V) →ₗ[ZMod 2] H1 ρ :=

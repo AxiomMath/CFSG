@@ -30,7 +30,7 @@ theorem trivial_of_sub_quot (hH : Group.IsPerfect H) (ι : H →* Γ) {V : Type}
     refine LinearMap.ext fun v => ?_
     have h1 : ρ (ι g) (ρ (ι h) v - v) = ρ (ι h) v - v := hfix g _ (hmem h v)
     show (ρ (ι g) - 1) ((ρ (ι h) - 1) v) = 0
-    simp only [LinearMap.sub_apply, Module.End.one_apply] at h1 ⊢
+    simp only [LinearMap.sub_apply, one_apply_eq_self] at h1 ⊢
     rw [h1, sub_self]
   have hmul : ∀ g h : H, ρ (ι (g * h)) - 1 = (ρ (ι g) - 1) + (ρ (ι h) - 1) := fun g h => by
     have e : ρ (ι g) * ρ (ι h) - 1 - ((ρ (ι g) - 1) + (ρ (ι h) - 1)) =
@@ -234,7 +234,7 @@ theorem gamma_reduction (hG : Group.IsPerfect G) (τ : G ≃* G) (n : ℕ)
     intro W _ _ ρ'
     ext v
     simp only [mem_repFixedSpace, Set.mem_singleton_iff, forall_eq, LinearMap.mem_ker,
-      LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, repLinEquiv_apply, sub_eq_zero]
+      LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, repLinEquiv_apply, sub_eq_zero]
   have key := rep_induction (k := F) (G := ↥Γ)
     (fun {W} _ _ _ ρ' => (∃ g, ρ' (ι g) ≠ 1) →
       n ≤ Module.finrank F W - Module.finrank F (repFixedSpace ρ' {t}))
@@ -245,11 +245,11 @@ theorem gamma_reduction (hG : Group.IsPerfect G) (τ : G ≃* G) (n : ℕ)
       let s' : W ≃ₗ[F] W := repLinEquiv ρ' t
       have hs's' : ∀ w, s' (s' w) = w := fun w => by
         show ρ' t (ρ' t w) = w
-        rw [← Module.End.mul_apply, ← map_mul, htt, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, htt, map_one]
         rfl
       have hs'G : ∀ g w, s' ((ρ'.comp ι) g w) = (ρ'.comp ι) (τ g) (s' w) := fun g w => by
         show ρ' t (ρ' (ι g) w) = ρ' (ι (τ g)) (ρ' t w)
-        rw [← Module.End.mul_apply, ← map_mul, htι, map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, htι, map_mul]
         rfl
       have hGS : GSIrreducible (ρ'.comp ι) s' := by
         intro U hUG hUs

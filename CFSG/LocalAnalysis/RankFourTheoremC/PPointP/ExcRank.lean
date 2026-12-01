@@ -30,12 +30,12 @@ theorem pow_dvd_two_mul_factorial {p : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) 
   have hlog : Nat.log p (2 * p) < 2 := by
     apply Nat.log_lt_of_lt_pow (by omega)
     nlinarith [hp.out.two_le]
-  have hv := padicValNat_factorial (p := p) (n := 2 * p) (b := 2) hlog
+  have hv := multiplicity_factorial (p := p) (n := 2 * p) (b := 2) hlog
   have h2 : ∑ i ∈ Finset.Ico 1 2, 2 * p / p ^ i = 2 := by
     simp [Nat.mul_div_cancel _ hp.out.pos]
   rw [h2] at hv
   rw [← hv]
-  exact (padicValNat_dvd_iff_le (Nat.factorial_ne_zero _)).mp h
+  exact (multiplicity_dvd_iff_le (Nat.factorial_ne_zero _)).mp h
 
 theorem card_le_sq_of_alt {p : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) {K : Type} [Group K] [Finite K]
     (e : K ≃* alternatingGroup (Fin (2 * p))) {B : Subgroup K} (hBp : IsPGroup p B) :

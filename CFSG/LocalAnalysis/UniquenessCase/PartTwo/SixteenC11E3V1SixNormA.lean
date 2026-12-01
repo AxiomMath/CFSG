@@ -156,7 +156,7 @@ theorem sixGhat_normalizes : ∀ g ∈ sixGhat, ∀ l ∈ sixLhat, g * l * g⁻�
   · have heq : sixRho σ * sixRho a * (sixRho σ)⁻¹ = sixRho (σ * a * σ⁻¹) := by
       simp only [map_mul, map_inv]
     rw [heq]
-    exact Subgroup.mem_map_of_mem sixRho (Subgroup.Normal.conj_mem inferInstance a ha σ)
+    exact Subgroup.mem_map_of_mem sixRho (Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 6)) a ha σ)
   · have heq : (sixSwap * sixRho σ) * sixRho a * (sixSwap * sixRho σ)⁻¹ =
         sixRho (sixAlpha (σ * a * σ⁻¹)) := by
       calc (sixSwap * sixRho σ) * sixRho a * (sixSwap * sixRho σ)⁻¹
@@ -167,7 +167,7 @@ theorem sixGhat_normalizes : ∀ g ∈ sixGhat, ∀ l ∈ sixLhat, g * l * g⁻�
         _ = sixRho (sixAlpha (σ * a * σ⁻¹)) := sixSwap_conj_rho _
     rw [heq]
     exact Subgroup.mem_map_of_mem sixRho
-      (sixAlpha_mem_alt (Subgroup.Normal.conj_mem inferInstance a ha σ))
+      (sixAlpha_mem_alt (Subgroup.Normal.conj_mem (H := alternatingGroup (Fin 6)) a ha σ))
 
 theorem sixGhat_cent_eq_one : ∀ g ∈ sixGhat, (∀ l ∈ sixLhat, g * l = l * g) → g = 1 := by
   intro g hg hc

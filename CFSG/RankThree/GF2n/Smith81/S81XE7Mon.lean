@@ -19,7 +19,7 @@ theorem IsMon.one : IsMon (1 : Gp K) id id := by
   refine ⟨fun a => ?_, fun γ hγ => hγ, fun γ _ => rfl, fun γ _ c => ?_,
     fun γ' hγ' => ⟨γ', hγ', rfl⟩⟩
   · change e7Data_valid.endo K 1 (Finsupp.single a 1) = Finsupp.single a 1
-    rw [e7Data_valid.endo_one, Module.End.one_apply]
+    rw [e7Data_valid.endo_one, one_apply_eq_self]
   · simp
 
 theorem IsMon.mul {n n' : Gp K} {σ σ' : Fin e7Data.d → Fin e7Data.d}
@@ -28,7 +28,7 @@ theorem IsMon.mul {n n' : Gp K} {σ σ' : Fin e7Data.d → Fin e7Data.d}
   refine ⟨fun a => ?_, fun γ hγ => h.isRoot _ (h'.isRoot γ hγ), fun γ hγ => ?_,
     fun γ hγ c => ?_, fun γ' hγ' => ?_⟩
   · change e7Data_valid.endo K (n * n') (Finsupp.single a 1) = Finsupp.single (σ (σ' a)) 1
-    rw [e7Data_valid.endo_mul, Module.End.mul_apply, h'.weight a, h.weight]
+    rw [e7Data_valid.endo_mul, mul_apply_eq_comp, h'.weight a, h.weight]
   · show ρ (ρ' (-γ)) = -(ρ (ρ' γ))
     rw [h'.neg γ hγ, h.neg _ (h'.isRoot γ hγ)]
   · show n * n' * xE γ c * (n * n')⁻¹ = xE (ρ (ρ' γ)) c
@@ -43,7 +43,7 @@ theorem IsMon.endo_inv_single {n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (h : IsMon n σ ρ) (a : Fin e7Data.d) :
     endoE n⁻¹ (Finsupp.single (σ a) 1) = Finsupp.single a 1 := by
   have key : endoE n⁻¹ * endoE n = 1 := e7Data_valid.endo_inv_mul K n
-  rw [← h.weight a, ← Module.End.mul_apply, key, Module.End.one_apply]
+  rw [← h.weight a, ← mul_apply_eq_comp, key, one_apply_eq_self]
 
 theorem IsMon.sigma_injective {n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (h : IsMon n σ ρ) :
@@ -87,7 +87,7 @@ private theorem mon_rootOp_sigma {n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) (a : Fin e7Data.d) :
     e7Data.rootOp K (ρ γ) (Finsupp.single (σ a) 1) =
       endoE n (e7Data.rootOp K γ (Finsupp.single a 1)) := by
-  rw [← h.rootOp_conj hγ, Module.End.mul_apply, Module.End.mul_apply, h.endo_inv_single a]
+  rw [← h.rootOp_conj hγ, mul_apply_eq_comp, mul_apply_eq_comp, h.endo_inv_single a]
 
 theorem IsMon.pr_neg_one_iff {n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (h : IsMon n σ ρ)
@@ -249,7 +249,7 @@ private theorem mon_orbit_actWord (ω : List ℕ) : ∀ a : Fin e7Data.d,
     have hfold : actWord (i :: ω) (a : ℕ) =
         actWord ω ((e7Data_valid.sRefl (letter i) a : Fin e7Data.d) : ℕ) := by
       rw [e7Data_valid.sRefl_val]
-      try rfl
+      rfl
     obtain ⟨n', σ', ρ', hm'', hs⟩ := ih (e7Data_valid.sRefl (letter i) a)
       ⟨_, _, _, hm', congrArg (e7Data_valid.sRefl (letter i)) ha⟩
     exact ⟨n', σ', ρ', hm'', hs.trans hfold.symm⟩

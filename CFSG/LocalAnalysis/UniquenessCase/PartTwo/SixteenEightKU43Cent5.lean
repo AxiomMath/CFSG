@@ -449,7 +449,7 @@ theorem u43Cent5 : U43Cent5Statement := by
       (card_centralizer_le_five_projSU (e x) (by rw [MulEquiv.orderOf_eq]; exact hx))
     refine Nat.card_le_card_of_injective
       (fun y => ⟨e y, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩) ?_
-    · rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp y.2]
+    · exact (Subgroup.mem_centralizer_singleton_iff.mp y.2).map e
     · intro a b h
       exact Subtype.ext (e.injective (congrArg Subtype.val h))
   have hdvd : 5 ∣ Nat.card (Subgroup.centralizer ({x} : Set S)) := by

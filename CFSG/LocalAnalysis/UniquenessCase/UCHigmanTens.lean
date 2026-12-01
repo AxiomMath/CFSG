@@ -356,7 +356,7 @@ theorem orbitSpan_eq_top [Finite K] {n : ℕ} (hn : Nat.card K = 2 ^ n) (S : Fin
           (Pi.single (0 : ↥S → Fin 2) (1 : k)) :=
       Submodule.subset_span ⟨uMat a * wMat, rfl⟩
     have h0 := hker hmem
-    rw [LinearMap.mem_ker, map_mul, Module.End.mul_apply, TRep_w_delta0,
+    rw [LinearMap.mem_ker, map_mul, mul_apply_eq_comp, TRep_w_delta0,
       LinearMap.pi_apply_eq_sum_univ f] at h0
     calc _ = ∑ i, TRep (K := K) (k := k) S (uMat a)
           (Pi.single (fun _ => (1 : Fin 2) : ↥S → Fin 2) (1 : k)) i •
@@ -438,7 +438,7 @@ theorem heckeT_delta0 [Finite K] [CharP k 2] {n : ℕ} (hn : Nat.card K = 2 ^ n)
       TRep (K := K) (k := k) S (uMat a)
         (Pi.single (fun _ => (1 : Fin 2) : ↥S → Fin 2) (1 : k)) := by
     intro a
-    rw [map_mul, Module.End.mul_apply, TRep_w_delta0]
+    rw [map_mul, mul_apply_eq_comp, TRep_w_delta0]
   simp only [h1]
   funext ε'
   rw [Finset.sum_apply]

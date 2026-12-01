@@ -134,9 +134,11 @@ theorem map_centralizer_singleton {Y : Type} [Group Y] (e : X ≃* Y) (x : X) :
   constructor
   · intro hc
     have := congrArg e hc
+    rw [commute_iff_eq]
     simpa using this
   · intro hc
     have := congrArg e.symm hc
+    rw [commute_iff_eq]
     simpa using this
 
 noncomputable def centralizerEquiv {Y : Type} [Group Y] (e : X ≃* Y) (x : X) :

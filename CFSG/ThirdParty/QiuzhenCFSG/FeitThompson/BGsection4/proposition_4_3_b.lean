@@ -67,6 +67,7 @@ private theorem CFSG.pth_mul_eq_mul_pows_of_derived_le_omega₁
         change ⁅v, u⁆ ∈ ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆
         exact Subgroup.commutator_mem_commutator (by simp) (by simp)
       have hdu_der : du ∈ derivedSubgroup R := by
+        have : (derivedSubgroup R).Normal := Subgroup.derivedSeries_normal R 1
         have hcomm_le : ⁅derivedSubgroup R, (⊤ : Subgroup R)⁆ ≤ derivedSubgroup R :=
           Subgroup.commutator_le_left (H₁ := derivedSubgroup R) (H₂ := (⊤ : Subgroup R))
         apply hcomm_le
@@ -74,6 +75,7 @@ private theorem CFSG.pth_mul_eq_mul_pows_of_derived_le_omega₁
           (Subgroup.commutator_mem_commutator (H₁ := derivedSubgroup R) (H₂ := (⊤ : Subgroup R))
             hc_der (by simp))
       have hdv_der : dv ∈ derivedSubgroup R := by
+        have : (derivedSubgroup R).Normal := Subgroup.derivedSeries_normal R 1
         have hcomm_le : ⁅derivedSubgroup R, (⊤ : Subgroup R)⁆ ≤ derivedSubgroup R :=
           Subgroup.commutator_le_left (H₁ := derivedSubgroup R) (H₂ := (⊤ : Subgroup R))
         apply hcomm_le

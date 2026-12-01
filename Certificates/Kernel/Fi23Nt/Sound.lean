@@ -42,7 +42,7 @@ theorem relK_spec {POS PAR LAB : ℕ → ℕ} (hD : ∀ y < 31671, tb G 43 y = i
   have hv : conjPt v = u * d * u⁻¹ := by
     rw [← hu, ← conjPt_idx u (by norm_num), conjPt_zero]
   have e := mem_centralizer_conjPt_iff (conjPt v) hx
-  rw [Subgroup.mem_centralizer_singleton_iff] at e
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at e
   rw [e, hv, idx_mul, idx_mul]
   constructor
   · intro h

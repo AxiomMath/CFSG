@@ -266,7 +266,7 @@ private theorem finrank_commSpace_swap_eq_one (hN : 7 ≤ N) (φ : ↥G ≃* Equ
     have e : a (((c : V →ₗ[ZMod 2] V) - LinearMap.id : V →ₗ[ZMod 2] V) v) =
         c⁻¹ (a v) - a v := by
       have := congrArg (fun f : GLV V => f v) hac
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       simp [this]
     rw [e]
     exact sub_mem_commSpace (Subgroup.inv_mem _ (Subgroup.mem_zpowers c)) Submodule.mem_top
@@ -428,7 +428,7 @@ private theorem vec_add_of_ne {φ : ↥G ≃* Equiv.Perm (Fin N)}
       have e : (((x * y : GLV V) : V →ₗ[ZMod 2] V) - LinearMap.id : V →ₗ[ZMod 2] V) u =
           x (y u - u) + (x u - u) := by
         simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
-          LinearEquiv.mul_apply, map_sub]
+          mul_apply_eq_comp, map_sub]
         abel
       rw [e]
       exact Submodule.add_mem _

@@ -95,7 +95,7 @@ private theorem isIrr_zpowers_of_apply {E : Type} [CommGroup E] [Finite E] {p : 
   have : FiniteDimensional (ZMod 2) (Additive U) := Module.Finite.of_finite
   have hU_ne : U ≠ ⊥ := by
     intro hbot
-    have h0 : rk ↥U = 0 := by rw [hbot]; simp [rk]
+    have h0 : rk ↥U = 0 := by rw [hbot, rk_bot]
     rw [hU] at h0
     exact (dParam_pos hp hp2).ne' h0
   have : Nontrivial U := (Subgroup.nontrivial_iff_ne_bot U).mpr hU_ne
@@ -184,7 +184,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
       simpa using hxp, map_one]
   have hMne : M ≠ ⊥ := by
     intro hbot
-    have h0 : rk ↥M = 0 := by rw [hbot]; simp [rk]
+    have h0 : rk ↥M = 0 := by rw [hbot, rk_bot]
     rw [hM] at h0
     exact (dParam_pos hp hp2).ne' h0
   have hxMne : xM ≠ 1 := by
@@ -214,7 +214,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
     rw [Subgroup.mem_zpowers_iff] at hh
     obtain ⟨m, rfl⟩ := hh
     have hc : Commute X (X ^ m) := Commute.self_zpow X m
-    simpa [LinearEquiv.mul_apply] using
+    simpa [mul_apply_eq_comp] using
       congrArg (fun f : Additive ↥M ≃ₗ[ZMod 2] Additive ↥M => f v) hc.eq
   have hninv : ∀ m ∈ M, n⁻¹ m ∈ M := inv_mem_of_map_mem hMn
   have hn_stab : n ∈ stabSub M := by

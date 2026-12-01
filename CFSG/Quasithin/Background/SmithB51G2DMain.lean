@@ -400,7 +400,7 @@ theorem exists_mem_fixV_L (hIdent : AsB42Ident) (h42 : AsB42) (hV : ∀ v : V, v
   have hperf : commutator ↥L = ⊤ := (quasi_L h).1.commutator_eq_top
   have hker : χ.ker = ⊤ := by
     rw [eq_top_iff, ← hperf]
-    exact Abelianization.commutator_subset_ker χ
+    exact Group.Abelianization.commutator_le_ker χ
   intro l hl
   have h1 : χ ⟨l, hl⟩ = 1 := by
     have : (⟨l, hl⟩ : ↥L) ∈ χ.ker := by rw [hker]; trivial

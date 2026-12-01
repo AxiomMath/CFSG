@@ -342,7 +342,7 @@ private lemma ggQ2s6_Phi_Mfun (D : GGQ2Lin 3) (f : Fin 6 ≃ {k // k ≠ D.a})
         (ggQ2s6_c1.foldl (fun W j => (D.simpleRefl (f j) : D.V →ₗ[ZMod 3] D.V) * W) 1)),
     ggQ2s6_foldl_W D f ggQ2s6_c2
       (ggQ2s6_c1.foldl (fun W j => (D.simpleRefl (f j) : D.V →ₗ[ZMod 3] D.V) * W) 1),
-    Module.End.mul_apply, Module.End.mul_apply]
+    mul_apply_eq_comp, mul_apply_eq_comp]
 
 private lemma ggQ2s6_Wfun_mem (D : GGQ2Lin 3) (f : Fin 6 ≃ {k // k ≠ D.a}) :
     ggQ2s6_Wfun D f ∈ D.parab {k | k ≠ D.a} := by

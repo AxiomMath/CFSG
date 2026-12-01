@@ -64,7 +64,7 @@ theorem exists_mem_gmmn_apply_eq_smul (f : Module.Basis (Fin 3) (ZMod p) W) {i�
   · intro v hv
     apply f.repr.injective
     ext m
-    rw [LinearEquiv.mul_apply, repr_diagMap, repr_diagMap,
+    rw [mul_apply_eq_comp, repr_diagMap, repr_diagMap,
       map_smul, Finsupp.smul_apply, smul_eq_mul]
     rcases hall m with hmi | hmj | hml
     · subst m
@@ -78,7 +78,7 @@ theorem exists_mem_gmmn_apply_eq_smul (f : Module.Basis (Fin 3) (ZMod p) W) {i�
     · subst m
       rw [hv]
       simp
-  · rw [LinearEquiv.mul_apply, diagMap_apply_basis, map_smul,
+  · rw [mul_apply_eq_comp, diagMap_apply_basis, map_smul,
       diagMap_apply_basis, smul_smul]
     congr 1
     have h1 : pairUnit p j l ζ l = ζ⁻¹ := by simp [pairUnit, Ne.symm hjl]
@@ -180,20 +180,20 @@ theorem symm (hK : IsKleinFrame t₁ t₂ a b y) : IsKleinFrame t₂ t₁ b a y 
 
 theorem mul_self_left (hK : IsKleinFrame t₁ t₂ a b y) : t₁ * t₁ = 1 := by
   refine linearEquiv_eq_of_span hK.span ?_ ?_ ?_
-  · rw [LinearEquiv.mul_apply, hK.left_a, map_neg, hK.left_a, neg_neg]
+  · rw [mul_apply_eq_comp, hK.left_a, map_neg, hK.left_a, neg_neg]
     rfl
-  · rw [LinearEquiv.mul_apply, hK.left_b, hK.left_b]
+  · rw [mul_apply_eq_comp, hK.left_b, hK.left_b]
     rfl
-  · rw [LinearEquiv.mul_apply, hK.left_y, hK.left_y]
+  · rw [mul_apply_eq_comp, hK.left_y, hK.left_y]
     rfl
 
 theorem commute (hK : IsKleinFrame t₁ t₂ a b y) : t₁ * t₂ = t₂ * t₁ := by
   refine linearEquiv_eq_of_span hK.span ?_ ?_ ?_
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hK.right_a, hK.left_a, map_neg,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hK.right_a, hK.left_a, map_neg,
       hK.right_a]
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hK.right_b, map_neg, hK.left_b,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hK.right_b, map_neg, hK.left_b,
       hK.right_b]
-  · simp only [LinearEquiv.mul_apply, hK.left_y, hK.right_y]
+  · simp only [mul_apply_eq_comp, hK.left_y, hK.right_y]
 
 theorem eq_smul_of_apply_eq_self (hp : p ≠ 2) (hK : IsKleinFrame t₁ t₂ a b y) {v : W}
     (h₁ : t₁ v = v) (h₂ : t₂ v = v) : ∃ γ : ZMod p, v = γ • y := by
@@ -237,9 +237,9 @@ private theorem basis_eq_smul_coeffs {f : Module.Basis (Fin 3) (ZMod p) W}
       (α = (d₂ l : ZMod p) * α ∧ -β = (d₂ l : ZMod p) * β ∧
         γ = (d₂ l : ZMod p) * γ) := by
   have hfix₁ : (diagMap p f d₁ * permMap p f σ₁) (f l) = (d₁ l : ZMod p) • f l := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, hl₁, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, hl₁, diagMap_apply_basis]
   have hfix₂ : (diagMap p f d₂ * permMap p f σ₂) (f l) = (d₂ l : ZMod p) • f l := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, hl₂, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, hl₂, diagMap_apply_basis]
   have hleft₁ : (diagMap p f d₁ * permMap p f σ₁) (f l) = (-α) • a + β • b + γ • y := by
     rw [hv]
     simp only [map_add, map_smul, hK.left_a, hK.left_b, hK.left_y, smul_neg, neg_smul]
@@ -468,9 +468,9 @@ private theorem fix_coeffs {f : Module.Basis (Fin 3) (ZMod p) W}
     bi * (d₂ i : ZMod p) = -bi ∧ bj * (d₂ j : ZMod p) = -bj ∧
       yi * (d₂ i : ZMod p) = yi ∧ yj * (d₂ j : ZMod p) = yj := by
   have hti : (diagMap p f d₂ * permMap p f σ₂) (f i) = (d₂ i : ZMod p) • f i := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, hfix, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, hfix, diagMap_apply_basis]
   have htj : (diagMap p f d₂ * permMap p f σ₂) (f j) = (d₂ j : ZMod p) • f j := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, hσj, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, hσj, diagMap_apply_basis]
   have htb : (diagMap p f d₂ * permMap p f σ₂) b =
       (bi * (d₂ i : ZMod p)) • f i + (bj * (d₂ j : ZMod p)) • f j := by
     rw [hb, map_add, map_smul, map_smul, hti, htj, smul_smul, smul_smul]
@@ -531,9 +531,9 @@ private theorem swap_coeffs {f : Module.Basis (Fin 3) (ZMod p) W}
     (hσi : σ₂ i = j) (hσj : σ₂ j = i) (hb : b = bi • f i + bj • f j) :
     bj * (d₂ i : ZMod p) = -bi ∧ bi * (d₂ j : ZMod p) = -bj := by
   have hti : (diagMap p f d₂ * permMap p f σ₂) (f i) = (d₂ j : ZMod p) • f j := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, hσi, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, hσi, diagMap_apply_basis]
   have htj : (diagMap p f d₂ * permMap p f σ₂) (f j) = (d₂ i : ZMod p) • f i := by
-    rw [LinearEquiv.mul_apply, permMap_apply_basis, hσj, diagMap_apply_basis]
+    rw [mul_apply_eq_comp, permMap_apply_basis, hσj, diagMap_apply_basis]
   have htb : (diagMap p f d₂ * permMap p f σ₂) b =
       (bj * (d₂ i : ZMod p)) • f i + (bi * (d₂ j : ZMod p)) • f j := by
     rw [hb, map_add, map_smul, map_smul, hti, htj, smul_smul, smul_smul, add_comm]

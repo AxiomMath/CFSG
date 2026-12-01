@@ -41,11 +41,11 @@ variable (S) in
   mul_mem' := by
     rintro x y ⟨hx1, hx2, hx3⟩ ⟨hy1, hy2, hy3⟩
     refine ⟨fun d hd => ?_, fun d hd => ?_, fun w hw => ?_⟩
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp]
       exact hx1 _ (hy1 d hd)
-    · rw [mul_inv_rev, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    · rw [mul_inv_rev, Subgroup.coe_mul, mul_apply_eq_comp]
       exact hy2 _ (hx2 d hd)
-    · rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    · rw [Subgroup.coe_mul, mul_apply_eq_comp]
       have h1 := hx3 _ (apply_mem_perp hy2 hw)
       have h2 := hx1 _ (hy3 w hw)
       rw [map_sub] at h2

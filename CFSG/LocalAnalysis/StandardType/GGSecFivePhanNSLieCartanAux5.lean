@@ -18,7 +18,7 @@ lemma ggNSLiePI2_same_line {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     x ∈ Submodule.span K {y} := by
   have hsy : s y = -y := by rw [hs y, hgy, two_smul]; abel
   have hcomm' := congrArg (fun T : V ≃ₗ[K] V => T y) hcomm
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hsy, map_neg] at hcomm'
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hsy, map_neg] at hcomm'
   have hry : r y ∈ Submodule.span K {y} := by
     have h := hcomm'.symm
     rw [hs] at h
@@ -50,7 +50,7 @@ lemma ggNSLiePI2_linearEquivOfMulAut_mul (hp : p.Prime) [IsMulCommutative ↥Bs]
       ggNSLiePI2_linearEquivOfMulAut hp t * ggNSLiePI2_linearEquivOfMulAut hp t' := by
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, ggNSLiePI2_linearEquivOfMulAut_apply,
+  rw [mul_apply_eq_comp, ggNSLiePI2_linearEquivOfMulAut_apply,
     ggNSLiePI2_linearEquivOfMulAut_apply, ggNSLiePI2_linearEquivOfMulAut_apply]
   rfl
 
@@ -108,7 +108,7 @@ lemma ggNSLiePI2_transvection_of_same_line (hp : p.Prime) (hp2 : p ≠ 2)
   have hT'x : T' x = -x := by
     rw [← hc, map_smul, hT'x', smul_neg]
   have hUx : U x = x := by
-    rw [show U = T * T' from rfl, LinearEquiv.mul_apply, hT'x, map_neg, hTx, neg_neg]
+    rw [show U = T * T' from rfl, mul_apply_eq_comp, hT'x, map_neg, hTx, neg_neg]
   have hUv : ∀ v, U v - v ∈ Submodule.span (ZMod p) {x} := by
     intro v
     rw [Submodule.mem_span_singleton]
@@ -142,12 +142,12 @@ lemma ggNSLiePI2_transvection_of_same_line (hp : p.Prime) (hp2 : p ≠ 2)
       apply LinearEquiv.ext
       intro v
       have hv : (U.toLinearMap - 1) v = 0 := by rw [h0, LinearMap.zero_apply]
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
       exact hv
     have hrange : LinearMap.range (U.toLinearMap - 1) = Submodule.span (ZMod p) {x} := by
       apply le_antisymm
       · rintro _ ⟨v, rfl⟩
-        rw [LinearMap.sub_apply, Module.End.one_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self]
         exact hUv v
       · rw [Submodule.span_le, Set.singleton_subset_iff]
         obtain ⟨v, hv⟩ : ∃ v, (U.toLinearMap - 1) v ≠ 0 := by
@@ -159,7 +159,7 @@ lemma ggNSLiePI2_transvection_of_same_line (hp : p.Prime) (hp2 : p ≠ 2)
           intro hk0; rw [hk0, zero_smul] at hk; exact hv hk.symm
         refine ⟨k⁻¹ • v, ?_⟩
         change (U.toLinearMap - 1) (k⁻¹ • v) = x
-        rw [map_smul, LinearMap.sub_apply, Module.End.one_apply]
+        rw [map_smul, LinearMap.sub_apply, one_apply_eq_self]
         change k⁻¹ • (U v - v) = x
         rw [← hk, smul_smul, inv_mul_cancel₀ hk0, one_smul]
     have hfin : Module.finrank (ZMod p) (LinearMap.ker (U.toLinearMap - 1)) =
@@ -184,14 +184,14 @@ lemma ggNSLiePI2_transvection_of_same_line (hp : p.Prime) (hp2 : p ≠ 2)
       apply Nat.card_congr
       exact {
         toFun := fun b => ⟨Additive.ofMul b.1, by
-          rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, hUeq]
+          rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, hUeq]
           show ggNSLiePI2_linearEquivOfMulAut hp (t * t') (Additive.ofMul b.1) = Additive.ofMul b.1
           rw [ggNSLiePI2_linearEquivOfMulAut_apply]
           exact congrArg Additive.ofMul b.2⟩
         invFun := fun v => ⟨Additive.toMul v.1, by
           have hv : U v.1 = v.1 := by
             have := LinearMap.mem_ker.mp v.2
-            rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at this
+            rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
           have hv' : ggNSLiePI2_linearEquivOfMulAut hp (t * t') v.1 = v.1 :=
             Eq.mp (congrArg (fun T : Additive ↥Bs ≃ₗ[ZMod p] Additive ↥Bs => T v.1 = v.1) hUeq) hv
           have h := congrArg Additive.toMul hv'

@@ -32,7 +32,12 @@ theorem xElement_mem_U
 theorem titsG1_mem_U :
     titsG1 K ∈ (nativeData ReeTag.F4.tag K).U := by
   refine mul_mem (mul_mem (xElement_mem_U _ _) (xElement_mem_U _ _)) ?_
-  exact weylElement_conj_xElement_mem_U (by decide) 1
+  refine weylElement_conj_xElement_mem_U (by
+    refine (rootCombinatorics ReeTag.F4.tag).pos_refl (2 : Fin 4)
+      (simpleRoot ReeTag.F4.tag (1 : Fin 4))
+      ((rootCombinatorics ReeTag.F4.tag).pos_simple (1 : Fin 4)) ?_
+    intro h
+    exact absurd (congrArg Fin.val (simpleRoot_injective h)) (by decide)) 1
 
 variable [CharP K ReeTag.F4.prime]
 

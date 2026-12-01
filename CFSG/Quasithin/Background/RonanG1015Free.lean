@@ -264,7 +264,6 @@ theorem split_structure_free (hyp : G108Hyp B Γ v₁ W X X₀ L) (h1212 : G1212
     have hPKcard : Nat.card ↥(PK : Subgroup ↥(restrictRange (normalClosure Γ L) I hI.1)) = 4 := by
       rw [Sylow.card_eq_multiplicity PK, hKcard]
       have : (60 : ℕ).factorization 2 = 2 := by
-        rw [Nat.factorization_def _ Nat.prime_two]
         decide +kernel
       rw [this]
       norm_num

@@ -50,8 +50,8 @@ theorem false_of_card_eq_two [Finite k] [CharP k 2] [Finite V] [FiniteDimensiona
   have hw : w ∉ Submodule.span k {u, v} := by
     rw [← line_eq_span, rep_mem_iff_mem_pointsIn]
     exact hzl
-  have hu0 : u ≠ 0 := x.rep_nonzero
-  have hv0 : v ≠ 0 := y.rep_nonzero
+  have hu0 : u ≠ 0 := x.rep_ne_zero
+  have hv0 : v ≠ 0 := y.rep_ne_zero
   have huv : u + v ≠ 0 := fun h => one_ne_zero (hli 1 1 (by rw [one_smul, one_smul, h])).1
   have huw : u + w ≠ 0 := fun h => hw (by
     rw [eq_neg_of_add_eq_zero_right h]
@@ -73,10 +73,10 @@ theorem false_of_card_eq_two [Finite k] [CharP k 2] [Finite V] [FiniteDimensiona
         (Submodule.subset_span (Set.mem_insert_of_mem _ rfl))
     refine hpart p hp q hq hpq _ hmem fun hmΔ => ?_
     rcases (hsec hΔ hp hq hpq).subset (Set.mem_inter hmem hmΔ) with h' | h'
-    · have := hmk hs p.rep_nonzero (h'.trans (mk_rep p).symm)
-      exact q.rep_nonzero (by simpa using this)
-    · have := hmk hs q.rep_nonzero ((Set.mem_singleton_iff.mp h').trans (mk_rep q).symm)
-      exact p.rep_nonzero (by simpa using this)
+    · have := hmk hs p.rep_ne_zero (h'.trans (mk_rep p).symm)
+      exact q.rep_ne_zero (by simpa using this)
+    · have := hmk hs q.rep_ne_zero ((Set.mem_singleton_iff.mp h').trans (mk_rep q).symm)
+      exact p.rep_ne_zero (by simpa using this)
   set m₁ := Projectivization.mk k (u + v) huv
   set m₂ := Projectivization.mk k (u + w) huw
   set m₃ := Projectivization.mk k (v + w) hvw

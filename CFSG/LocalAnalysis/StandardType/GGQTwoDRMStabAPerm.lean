@@ -91,7 +91,7 @@ private lemma p9uRMAP_entry_rel {b : DVec m ≃ₗ[ZMod 3] DVec m}
     (σ : Equiv.Perm (Fin m)) (a k : Fin m) :
     (b (dBasis m (σ a))) k = (b (dBasis m a)) (σ.symm k) := by
   have h := congrArg (fun (g : DVec m ≃ₗ[ZMod 3] DVec m) => g (dBasis m a)) (hb σ)
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h
+  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
   have h2 := congrArg (fun v : DVec m => v k) h
   rw [dPerm_apply, p9uRMAP_dPerm_eval] at h2
   exact h2
@@ -279,10 +279,10 @@ private lemma p9uRMAP_conjPerm_isSwap {b : DVec m ≃ₗ[ZMod 3] DVec m}
     intro v
     set u := b⁻¹ v with hu
     have hv : b u = v := by
-      rw [hu, ← LinearEquiv.mul_apply, mul_inv_cancel]
+      rw [hu, ← mul_apply_eq_comp, mul_inv_cancel]
       rfl
     refine ⟨u b₀ - u a₀, ?_⟩
-    rw [hτ, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← hu]
+    rw [hτ, mul_apply_eq_comp, mul_apply_eq_comp, ← hu]
     rw [← hv]
     rw [← map_sub, p9uRMAP_dPerm_swap_sub hab, map_smul]
   by_contra hns
@@ -365,7 +365,7 @@ theorem qtwoDRMStab_normalizer_dPerm (hm2 : 2 ≤ m)
   have hb_decomp : b = dPerm m β * ((dPerm m β)⁻¹ * b) := by
     rw [← mul_assoc, mul_inv_cancel, one_mul]
   calc b v = (dPerm m β * ((dPerm m β)⁻¹ * b)) v := by conv_lhs => rw [hb_decomp]
-    _ = dPerm m β (((dPerm m β)⁻¹ * b) v) := by rw [LinearEquiv.mul_apply]
+    _ = dPerm m β (((dPerm m β)⁻¹ * b) v) := by rw [mul_apply_eq_comp]
     _ = dPerm m β (p • v + q • (∑ i, v i) • (1 : DVec m)) := by rw [hL]
 
 end CFSG.StandardType.QTwo

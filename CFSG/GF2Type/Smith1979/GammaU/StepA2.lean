@@ -21,7 +21,7 @@ theorem stepA_class
   obtain ⟨h, hh, ha, hD, c, hc, hL⟩ := stepA H
   obtain ⟨i, hi, g, hg, hga, hgD, hgC⟩ := Certificates.certificate16965 c hc
   refine ⟨g⁻¹ * h, mul_mem (inv_mem hg) hh, ?_, ?_, i, hi, fun l => ?_⟩
-  · rw [LinearEquiv.mul_apply, ha]
+  · rw [mul_apply_eq_comp, ha]
     conv_lhs => rw [← hga]
     exact inv_apply_apply g _
   · ext y
@@ -29,14 +29,14 @@ theorem stepA_class
     constructor
     · rintro ⟨x, hx, rfl⟩
       have hx' : h x ∈ spanOf d0 := hD ▸ ⟨x, hx, rfl⟩
-      rw [hgD, LinearEquiv.coe_coe, LinearEquiv.mul_apply, apply_inv_apply]
+      rw [hgD, LinearEquiv.coe_coe, mul_apply_eq_comp, apply_inv_apply]
       exact hx'
     · intro hy
       rw [hgD] at hy
       rw [← hD] at hy
       obtain ⟨x, hx, hxy⟩ := hy
       refine ⟨x, hx, ?_⟩
-      rw [LinearEquiv.coe_coe, LinearEquiv.mul_apply]
+      rw [LinearEquiv.coe_coe, mul_apply_eq_comp]
       change g⁻¹ (h x) = y
       rw [show h x = g y from hxy, inv_apply_apply]
   · have e1 : l ∈ L.map (MulAut.conj (g⁻¹ * h)).toMonoidHom ↔

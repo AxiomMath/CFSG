@@ -588,12 +588,12 @@ theorem five_point_stabilizer_mod_eleven_global_bound
     Nat.le_of_dvd (by norm_num) hconstraints.2.1
   have hcCases : c = 1 ∨ c = 2 ∨ c = 4 := by
     interval_cases c
-    all_goals try norm_num at hconstraints
+    all_goals norm_num at hconstraints
     all_goals omega
   have hrCases :
       r = 1 ∨ r = 2 ∨ r = 5 ∨ r = 10 := by
     interval_cases r
-    all_goals try norm_num at hconstraints
+    all_goals norm_num at hconstraints
     all_goals omega
   rcases hcCases with hc | hc | hc
   all_goals rcases hrCases with hr | hr | hr | hr

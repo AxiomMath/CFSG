@@ -201,7 +201,7 @@ structure Cons311 (g : G) : Prop where
 @[expose] noncomputable def Nbar (g : G) (t : S.O) : Subgroup S.O where
   carrier := {x | x ∈ Rbar S g t ∧ ∀ v ∈ Vt S g t, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v}
   mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, fun v hv => by
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hy.2 v hv, hx.2 v hv]⟩
+    rw [Subgroup.coe_mul, mul_apply_eq_comp, hy.2 v hv, hx.2 v hv]⟩
   one_mem' := ⟨one_mem _, fun _ _ => rfl⟩
   inv_mem' := fun {x} hx => ⟨inv_mem hx.1, fun v hv => by
     conv_lhs => rw [← hx.2 v hv]

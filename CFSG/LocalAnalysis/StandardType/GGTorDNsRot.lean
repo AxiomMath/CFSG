@@ -145,14 +145,14 @@ private theorem dnsRot_planeProj_aux (hF : IsCoherentFrame Q p U e E u c t) (hp 
     ((rotE e a - 1) * (rotE e a + (1 + t) • 1)) x = t • x := by
   have h2 := rotE_rotE_apply_of_mem hF hp hpq hx
   have hz : (rotE e a + (1 + t) • 1) x = rotE e a x + (1 + t) • x := by
-    rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+    rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
   have hz2 : rotE e a (rotE e a x + (1 + t) • x) =
       (t • rotE e a x + x) + (1 + t) • rotE e a x := by
     rw [map_add, map_smul, h2]
   have hmain : ((rotE e a - 1) * (rotE e a + (1 + t) • 1)) x =
       (t • rotE e a x + x) + (1 + t) • rotE e a x -
         (rotE e a x + (1 + t) • x) := by
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, hz, hz2]
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, hz, hz2]
   rw [hmain, dnsRot_sub_eq_add (F := F)]
   simp only [add_smul, one_smul]
   calc (t • rotE e a x + x) + (rotE e a x + t • rotE e a x) +
@@ -176,10 +176,10 @@ theorem planeProj_apply_of_perp (hF : IsCoherentFrame Q p U e E u c t) {x : V}
   have hx' : rotE e a x = x := hF.apply_of_perp a x hx
   change t⁻¹ • (((rotE e a - 1) * (rotE e a + (1 + t) • 1)) x) = 0
   have hz : (rotE e a + (1 + t) • 1) x = x + (1 + t) • x := by
-    rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, hx']
+    rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self, hx']
   have hfix : rotE e a (x + (1 + t) • x) = x + (1 + t) • x := by
     rw [map_add, map_smul, hx']
-  rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, hz, hfix, sub_self,
+  rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, hz, hfix, sub_self,
     smul_zero]
 
 @[expose] noncomputable def planeRotLin (e : Fin k → ↥(orthDerived Q)) (t : F) (a : Fin k)
@@ -193,7 +193,7 @@ theorem planeRotLin_apply_of_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.
   change (1 + (α + β - 1) • planeProj e t a + β • (rotE e a - 1)) x =
     α • x + β • rotE e a x
   rw [LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-    LinearMap.sub_apply, Module.End.one_apply, hpj, smul_sub]
+    LinearMap.sub_apply, one_apply_eq_self, hpj, smul_sub]
   have h1 : x + (α + β - 1) • x - β • x = α • x := by
     calc x + (α + β - 1) • x - β • x
         = (1 : F) • x + (α + β - 1) • x - β • x := by rw [one_smul]
@@ -210,7 +210,7 @@ theorem planeRotLin_apply_of_perp (hF : IsCoherentFrame Q p U e E u c t) {x : V}
   have hx' : rotE e a x = x := dnsRot_apply_of_perp hF a hx
   change (1 + (α + β - 1) • planeProj e t a + β • (rotE e a - 1)) x = x
   rw [LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-    LinearMap.sub_apply, Module.End.one_apply, hpj, hx', sub_self, smul_zero, smul_zero,
+    LinearMap.sub_apply, one_apply_eq_self, hpj, hx', sub_self, smul_zero, smul_zero,
     add_zero, add_zero]
 
 theorem planeRotLin_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
@@ -225,14 +225,14 @@ theorem planeRotLin_mul (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
       planeRotLin e t a (α * γ + β * δ) (α * δ + β * γ + t * β * δ) := by
   refine dnsRot_ext_on_plane (a := a) hF ?_ ?_
   · intro x hx
-    rw [Module.End.mul_apply,
+    rw [mul_apply_eq_comp,
       planeRotLin_apply_of_mem hF hp hpq (planeRotLin_mem hF hp hpq hx γ δ) α β,
       planeRotLin_apply_of_mem hF hp hpq hx γ δ,
       planeRotLin_apply_of_mem hF hp hpq hx (α * γ + β * δ) (α * δ + β * γ + t * β * δ),
       map_add, map_smul, map_smul, rotE_rotE_apply_of_mem hF hp hpq hx]
     module
   · intro x hx
-    rw [Module.End.mul_apply, planeRotLin_apply_of_perp hF hx,
+    rw [mul_apply_eq_comp, planeRotLin_apply_of_perp hF hx,
       planeRotLin_apply_of_perp hF hx, planeRotLin_apply_of_perp hF hx]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -405,7 +405,7 @@ private theorem dnsRot_frameSwap_apply_rotE_left (hF : IsCoherentFrame Q p U e E
     (frameSwap Q e u c t a b : V →ₗ[F] V) (rotE e a x) =
       rotE e b ((frameSwap Q e u c t a b : V →ₗ[F] V) x) := by
   have h := dnsRot_frameSwap_mul_rotE_left hF hab
-  simpa only [Module.End.mul_apply] using congrArg (fun z : V →ₗ[F] V => z x) h
+  simpa only [mul_apply_eq_comp] using congrArg (fun z : V →ₗ[F] V => z x) h
 
 omit [Finite F] in
 private theorem dnsRot_frameSwap_apply_rotE_right (hF : IsCoherentFrame Q p U e E u c t)
@@ -413,7 +413,7 @@ private theorem dnsRot_frameSwap_apply_rotE_right (hF : IsCoherentFrame Q p U e 
     (frameSwap Q e u c t a b : V →ₗ[F] V) (rotE e b x) =
       rotE e a ((frameSwap Q e u c t a b : V →ₗ[F] V) x) := by
   have h := dnsRot_frameSwap_mul_rotE_right hF hab
-  simpa only [Module.End.mul_apply] using congrArg (fun z : V →ₗ[F] V => z x) h
+  simpa only [mul_apply_eq_comp] using congrArg (fun z : V →ₗ[F] V => z x) h
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem dnsRot_frameSwap_apply_of_mem_polarPerp (hF : IsCoherentFrame Q p U e E u c t)
@@ -434,7 +434,7 @@ theorem frameSwap_comp_planeRotLin_left (hF : IsCoherentFrame Q p U e E u c t) (
         dnsRot_frameSwap_mapsTo_left hF hp hpq hab hx
       calc ((frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t a α β) x
           = (frameSwap Q e u c t a b : V →ₗ[F] V) (planeRotLin e t a α β x) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (frameSwap Q e u c t a b : V →ₗ[F] V) (α • x + β • rotE e a x) := by
               rw [planeRotLin_apply_of_mem hF hp hpq hx α β]
         _ = α • (frameSwap Q e u c t a b : V →ₗ[F] V) x +
@@ -446,7 +446,7 @@ theorem frameSwap_comp_planeRotLin_left (hF : IsCoherentFrame Q p U e E u c t) (
         _ = planeRotLin e t b α β ((frameSwap Q e u c t a b : V →ₗ[F] V) x) :=
               (planeRotLin_apply_of_mem hF hp hpq hSx α β).symm
         _ = (planeRotLin e t b α β * (frameSwap Q e u c t a b : V →ₗ[F] V)) x := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
     · intro x hx
       have hSx : (frameSwap Q e u c t a b : V →ₗ[F] V) x ∈ U a :=
         dnsRot_frameSwap_mapsTo_right hF hp hpq hab hx
@@ -456,13 +456,13 @@ theorem frameSwap_comp_planeRotLin_left (hF : IsCoherentFrame Q p U e E u c t) (
         mem_polarPerp_iff.2 fun y hy => hF.perp b a hab.symm y hy _ hSx
       calc ((frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t a α β) x
           = (frameSwap Q e u c t a b : V →ₗ[F] V) (planeRotLin e t a α β x) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (frameSwap Q e u c t a b : V →ₗ[F] V) x := by
               rw [planeRotLin_apply_of_perp hF hxa]
         _ = planeRotLin e t b α β ((frameSwap Q e u c t a b : V →ₗ[F] V) x) :=
               (planeRotLin_apply_of_perp hF hSxp α β).symm
         _ = (planeRotLin e t b α β * (frameSwap Q e u c t a b : V →ₗ[F] V)) x := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
   · intro x hx
     have hxa : x ∈ polarPerp Q (U a) :=
       mem_polarPerp_iff.2 fun y hy => mem_polarPerp_iff.1 hx y (Submodule.mem_sup_left hy)
@@ -470,7 +470,7 @@ theorem frameSwap_comp_planeRotLin_left (hF : IsCoherentFrame Q p U e E u c t) (
       mem_polarPerp_iff.2 fun y hy => mem_polarPerp_iff.1 hx y (Submodule.mem_sup_right hy)
     calc ((frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t a α β) x
         = (frameSwap Q e u c t a b : V →ₗ[F] V) (planeRotLin e t a α β x) := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (frameSwap Q e u c t a b : V →ₗ[F] V) x := by
             rw [planeRotLin_apply_of_perp hF hxa]
       _ = x := by rw [dnsRot_frameSwap_apply_of_mem_polarPerp hF hx]
@@ -478,7 +478,7 @@ theorem frameSwap_comp_planeRotLin_left (hF : IsCoherentFrame Q p U e E u c t) (
       _ = planeRotLin e t b α β ((frameSwap Q e u c t a b : V →ₗ[F] V) x) := by
             rw [dnsRot_frameSwap_apply_of_mem_polarPerp hF hx]
       _ = (planeRotLin e t b α β * (frameSwap Q e u c t a b : V →ₗ[F] V)) x := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
 
 theorem frameSwap_comp_planeRotLin_right (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
     (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) (α β : F) :
@@ -497,19 +497,19 @@ theorem frameSwap_comp_planeRotLin_right (hF : IsCoherentFrame Q p U e E u c t) 
         mem_polarPerp_iff.2 fun y hy => hF.perp a b hab y hy _ hSx
       calc ((frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t b α β) x
           = (frameSwap Q e u c t a b : V →ₗ[F] V) (planeRotLin e t b α β x) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (frameSwap Q e u c t a b : V →ₗ[F] V) x := by
               rw [planeRotLin_apply_of_perp hF hxa]
         _ = planeRotLin e t a α β ((frameSwap Q e u c t a b : V →ₗ[F] V) x) :=
               (planeRotLin_apply_of_perp hF hSxp α β).symm
         _ = (planeRotLin e t a α β * (frameSwap Q e u c t a b : V →ₗ[F] V)) x := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
     · intro x hx
       have hSx : (frameSwap Q e u c t a b : V →ₗ[F] V) x ∈ U a :=
         dnsRot_frameSwap_mapsTo_right hF hp hpq hab hx
       calc ((frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t b α β) x
           = (frameSwap Q e u c t a b : V →ₗ[F] V) (planeRotLin e t b α β x) := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
         _ = (frameSwap Q e u c t a b : V →ₗ[F] V) (α • x + β • rotE e b x) := by
               rw [planeRotLin_apply_of_mem hF hp hpq hx α β]
         _ = α • (frameSwap Q e u c t a b : V →ₗ[F] V) x +
@@ -521,7 +521,7 @@ theorem frameSwap_comp_planeRotLin_right (hF : IsCoherentFrame Q p U e E u c t) 
         _ = planeRotLin e t a α β ((frameSwap Q e u c t a b : V →ₗ[F] V) x) :=
               (planeRotLin_apply_of_mem hF hp hpq hSx α β).symm
         _ = (planeRotLin e t a α β * (frameSwap Q e u c t a b : V →ₗ[F] V)) x := by
-              rw [Module.End.mul_apply]
+              rw [mul_apply_eq_comp]
   · intro x hx
     have hxa : x ∈ polarPerp Q (U a) :=
       mem_polarPerp_iff.2 fun y hy => mem_polarPerp_iff.1 hx y (Submodule.mem_sup_left hy)
@@ -529,7 +529,7 @@ theorem frameSwap_comp_planeRotLin_right (hF : IsCoherentFrame Q p U e E u c t) 
       mem_polarPerp_iff.2 fun y hy => mem_polarPerp_iff.1 hx y (Submodule.mem_sup_right hy)
     calc ((frameSwap Q e u c t a b : V →ₗ[F] V) * planeRotLin e t b α β) x
         = (frameSwap Q e u c t a b : V →ₗ[F] V) (planeRotLin e t b α β x) := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (frameSwap Q e u c t a b : V →ₗ[F] V) x := by
             rw [planeRotLin_apply_of_perp hF hxb]
       _ = x := by rw [dnsRot_frameSwap_apply_of_mem_polarPerp hF hx]
@@ -537,7 +537,7 @@ theorem frameSwap_comp_planeRotLin_right (hF : IsCoherentFrame Q p U e E u c t) 
       _ = planeRotLin e t a α β ((frameSwap Q e u c t a b : V →ₗ[F] V) x) := by
             rw [dnsRot_frameSwap_apply_of_mem_polarPerp hF hx]
       _ = (planeRotLin e t a α β * (frameSwap Q e u c t a b : V →ₗ[F] V)) x := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
 
 omit [Finite F] [FiniteDimensional F V] in
 private theorem dnsRot_reflect_apply_u (hF : IsCoherentFrame Q p U e E u c t) :
@@ -649,7 +649,7 @@ theorem reflect_comp_planeRotLin (hF : IsCoherentFrame Q p U e E u c t) (hp : p.
       reflect_apply_of_polar_eq_zero hpx
     calc ((reflect Q (u a) : V →ₗ[F] V) * planeRotLin e t a α β) x
         = (reflect Q (u a) : V →ₗ[F] V) (planeRotLin e t a α β x) := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (reflect Q (u a) : V →ₗ[F] V) x := by
             rw [planeRotLin_apply_of_perp hF hx]
       _ = x := hρx
@@ -658,7 +658,7 @@ theorem reflect_comp_planeRotLin (hF : IsCoherentFrame Q p U e E u c t) (hp : p.
       _ = planeRotLin e t a (α + t * β) β ((reflect Q (u a) : V →ₗ[F] V) x) := by
             rw [hρx]
       _ = (planeRotLin e t a (α + t * β) β * (reflect Q (u a) : V →ₗ[F] V)) x := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
 
 omit [Finite F] [CharP F 2] in
 theorem reflect_comp_planeRotLin_of_ne (hF : IsCoherentFrame Q p U e E u c t) {j : Fin k}

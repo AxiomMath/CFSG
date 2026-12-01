@@ -79,7 +79,7 @@ lemma CFSG.comap_sSup {G : Type*} [Group G] (φ : G ≃* G) (S : Set (Subgroup G
 lemma CFSG.comap_comap_eq_id {G : Type*} [Group G] (φ : G ≃* G) (N : Subgroup G) :
     (N.comap φ.toMonoidHom).comap φ.symm.toMonoidHom = N := by
   ext x
-  simp only [MulEquiv.toMonoidHom_eq_coe, Subgroup.mem_comap, _root_.MonoidHom.coe_ofClass,
+  simp only [MulEquiv.toMonoidHom_eq_coe, Subgroup.mem_comap, MonoidHom.coe_ofClass,
     MulEquiv.apply_symm_apply]
 
 lemma CFSG.comap_mem_normalNilpotentSubgroups {G : Type*} [Group G] {N : Subgroup G}
@@ -132,18 +132,23 @@ public theorem CFSG.fitting_eq_top_of_nilpotent (G : Type*) [Group G] [Group.IsN
 private lemma CFSG.exists_nontrivial_abelian_normal (G : Type*) [Group G] [Finite G] [hs : Group.IsSolvable G]
     (h : Nontrivial G) : ∃ (H : Subgroup G), H.Normal ∧ IsMulCommutative H ∧ H ≠ ⊥ := by
   classical
-  let p : Nat -> Prop := fun n => derivedSeries G n = ⊥
+  let p : Nat -> Prop := fun n => Subgroup.derivedSeries G n = ⊥
   have h : ∃ n, p n := hs.solvable
   let i := Nat.find h
   have hi : i ≠ 0 := by
     have : ¬ p 0 := by
-      simp [p, derivedSeries_zero]
+      simp only [p, Subgroup.derivedSeries_zero]
+      intro htop
+      obtain ⟨x, hx⟩ := exists_ne (1 : G)
+      exact hx (by
+        have : x ∈ (⊥ : Subgroup G) := htop ▸ Subgroup.mem_top x
+        simpa using this)
     exact (Nat.find_eq_zero h).not.mpr this
-  use derivedSeries G (i - 1)
-  refine ⟨derivedSeries_normal _ _, ?_, Nat.find_min h (Nat.sub_one_lt hi)⟩
+  use Subgroup.derivedSeries G (i - 1)
+  refine ⟨Subgroup.derivedSeries_normal _ _, ?_, Nat.find_min h (Nat.sub_one_lt hi)⟩
   refine Subgroup.le_centralizer_iff_isMulCommutative.mp ?_
   apply Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-  rw [← derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
+  rw [← Subgroup.derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hi)]
   exact Nat.find_spec h
 
 public theorem CFSG.fitting_eq_bot_iff_card_eq_one_of_solvable (G : Type*) [Group G] [Finite G] [Group.IsSolvable G] :

@@ -72,7 +72,7 @@ theorem exists_induced_aut {M Q : Type*} [Group M] [Group Q] (φ : M →* Q)
 theorem eq_one_of_perfect_of_central {M : Type*} [Group M] (u : M →* Subgroup.center M)
     {L : Subgroup M} (hL : Group.IsPerfect L) (x : M) (hx : x ∈ L) : u x = 1 := by
   let φ : L →* Subgroup.center M := u.comp L.subtype
-  have h1 : commutator L ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have h1 : commutator L ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   have h2 : commutator L = ⊤ := hL.commutator_eq_top
   rw [h2] at h1
   have := h1 (Subgroup.mem_top ⟨x, hx⟩)

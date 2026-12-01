@@ -167,7 +167,10 @@ theorem rkIdx_fixV_le_two {V : Type*} [CommGroup V] [Finite V] {v : MulAut V}
     exact (Subgroup.card_le_of_le this).trans hD4
   unfold rkIdx
   have hpos : (fixV (Subgroup.zpowers v)).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h1 := pow_padicValNat_dvd (p := 2) (n := (fixV (Subgroup.zpowers v)).index)
+  have h1 : 2 ^ padicValNat 2 (fixV (Subgroup.zpowers v)).index ∣
+      (fixV (Subgroup.zpowers v)).index := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 _
   have h2 : 2 ^ padicValNat 2 (fixV (Subgroup.zpowers v)).index ≤ 4 :=
     (Nat.le_of_dvd (Nat.pos_of_ne_zero hpos) h1).trans hidx
   by_contra hlt
@@ -232,7 +235,7 @@ theorem fix_of_fix_comm {K : Subgroup (MulAut W)} [Group.IsPerfect ↥K] {U : Su
         simp only [mul_comm, mul_left_comm] }
   intro k hk u hu
   have hker : (⟨k, hk⟩ : ↥K) ∈ δ.ker :=
-    Abelianization.commutator_subset_ker δ (by rw [Group.IsPerfect.commutator_eq_top]; trivial)
+    Group.Abelianization.commutator_le_ker δ (by rw [Group.IsPerfect.commutator_eq_top]; trivial)
   have := congrFun (MonoidHom.mem_ker.mp hker) ⟨u, hu⟩
   simpa [δ, mul_inv_eq_one] using this
 
@@ -927,7 +930,9 @@ theorem exists_chief_b4
       exact isSylowTwoOf_map hS' ψ
     · rintro _ ⟨s, hs, rfl⟩
       have hs' : (s : Y) ∈ S := hs
-      rw [Subgroup.mem_centralizer_singleton_iff, hv, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, hv]
+      show ψ s * ψ ⟨b, hbK'⟩ = ψ ⟨b, hbK'⟩ * ψ s
+      rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hSb _ hs')
   ·

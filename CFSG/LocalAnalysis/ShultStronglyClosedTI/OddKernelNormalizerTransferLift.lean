@@ -41,6 +41,7 @@ theorem coprime_kernel_same_image_noncentral_action
         f.subgroupMap A ⟨a, ha⟩ from Subtype.ext himage))
   have hcomm := congrArg (fun x : G => z * x) hfixed
   apply Subgroup.mem_centralizer_singleton_iff.mpr
+  show a * z = z * a
   simpa only [rightConjugateElem, ← mul_assoc, mul_inv_cancel, one_mul] using hcomm
 
 theorem involution_lift_normalizing_prime_subgroup

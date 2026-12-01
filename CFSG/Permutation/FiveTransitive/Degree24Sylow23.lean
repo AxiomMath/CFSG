@@ -157,7 +157,7 @@ theorem five_point_stabilizer_mod_twentyThree_cases
   have hrCases :
       r = 1 ∨ r = 2 ∨ r = 11 ∨ r = 22 := by
     interval_cases r
-    all_goals try norm_num at hglobal
+    all_goals norm_num at hglobal
     all_goals omega
   rcases hrCases with hr | hr | hr | hr
   all_goals rw [hr] at hresidue

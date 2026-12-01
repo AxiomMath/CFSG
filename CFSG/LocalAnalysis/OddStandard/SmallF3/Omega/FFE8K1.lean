@@ -64,7 +64,7 @@ theorem ffE8K1_mem_normalizer_of_monomial {ε : ZMod 3} (fr : PFrame Q FFE8Idx (
       apply Subtype.ext
       apply fr.b.ext'
       intro i
-      rw [Submonoid.coe_mul, Submonoid.coe_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [Submonoid.coe_mul, Submonoid.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       rcases i with i | k
       · rw [fr.signChange_basis, ite_eq_right (by simp [ffE8Hat]),
           ffE8K1_signChange_fix fr _ (hab i)]

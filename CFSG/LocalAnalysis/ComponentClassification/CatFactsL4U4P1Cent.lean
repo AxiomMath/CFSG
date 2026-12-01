@@ -125,7 +125,9 @@ theorem cent_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subg
       refine ⟨⟨g, hgQ⟩, ?_, rfl⟩
       show π ⟨g, hgQ⟩ ∈ Q81.oddPart (centralizer ({s} : Set (↥Q ⧸ center ↥Q)))
       refine Q81.mem_oddPart ?_ (Odd.of_dvd_nat hodd ?_)
-      · rw [mem_centralizer_singleton_iff, hs, ← map_mul, ← map_mul]
+      · rw [mem_centralizer_singleton_iff, hs]
+        show π ⟨g, hgQ⟩ * π wq = π wq * π ⟨g, hgQ⟩
+        rw [← map_mul, ← map_mul]
         congr 1
         apply Subtype.ext
         exact mem_centralizer_singleton_iff.mp hgw

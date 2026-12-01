@@ -531,7 +531,7 @@ theorem planeCoverCheck_of {es : List (Nat × Nat)} {prs : List (List (Nat × Na
     (hM : recsQ es prs recs = true) (hC : coverQ recs = true) : planeCoverCheck () = true := by
   unfold planeCoverCheck
   rw [sylowCheck_of hL hE hS, rowsCheck_of hL hE hP hR, coverCheck_of hL hE hP hM hC]
-  all_goals rfl
+  rfl
 
 theorem map_wordQ (L : List (List Nat)) : L.map (wordQ ls) = (L.map ChevOuter.wordP).map encQ := by
   simp only [List.map_map, Function.comp_def, encQ_wordP hL]
@@ -640,7 +640,7 @@ theorem classCheck_of {cg ci : List (List (Nat × Nat))} {i : Nat} (h : classQ l
   dsimp only
   rw [cls_ne hL _ hr1, cls_ne hL _ hr2, cls_frob hL _ hfr, cls_fix hL _ _ hc1, cls_fix hL _ _ hc2,
     cls_inv hL _ hinv, cls_slp hL _ _ hslp, cls_cov _ hcov]
-  all_goals rfl
+  rfl
 
 theorem classChecks_of {cg ci : List (List (Nat × Nat))}
     (h : (List.range 6).all (classQ ls cg ci) = true) : classChecks () = true := by

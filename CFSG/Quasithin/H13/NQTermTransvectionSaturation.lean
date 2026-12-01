@@ -62,8 +62,8 @@ theorem tvGL_zero_right (g : Module.Dual (ZMod 2) I) : tvGL 0 g (map_zero g) = 1
 theorem apply_inv_apply (y : LinearMap.GeneralLinearGroup (ZMod 2) I) (x : I) :
     (y : I →ₗ[ZMod 2] I) (((y⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) I) :
       I →ₗ[ZMod 2] I) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem conj_tvGL (y : LinearMap.GeneralLinearGroup (ZMod 2) I) {u : I}
     {g g' : Module.Dual (ZMod 2) I} (hgu : g u = 0)
@@ -308,14 +308,14 @@ theorem finrank_invariants_le {f g : Module.Dual (ZMod 2) I}
     rw [inv_inv] at hconj
     have h2 : S.ρ (y⁻¹ * tvGL w g hw * y) d = d := hd _ (by rw [hconj]; exact ⟨_, _, rfl⟩)
     calc S.ρ (tvGL w g hw) (S.ρ y d)
-        = S.ρ (tvGL w g hw * y) d := by rw [map_mul, Module.End.mul_apply]
+        = S.ρ (tvGL w g hw * y) d := by rw [map_mul, mul_apply_eq_comp]
       _ = S.ρ (y * (y⁻¹ * tvGL w g hw * y)) d := by congr 2; group
-      _ = S.ρ y d := by rw [map_mul, Module.End.mul_apply, h2]
+      _ = S.ρ y d := by rw [map_mul, mul_apply_eq_comp, h2]
   have hinj : Function.Injective (S.ρ y) := by
     intro a b hab
     have := congrArg (S.ρ y⁻¹) hab
-    rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply, Module.End.one_apply] at this
+    rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self, one_apply_eq_self] at this
   calc finrank (ZMod 2) (Representation.invariants (S.ρ.comp (axisGroup f).subtype))
       = finrank (ZMod 2)
           ((Representation.invariants (S.ρ.comp (axisGroup f).subtype)).map (S.ρ y)) :=
@@ -536,7 +536,7 @@ theorem U_le_U_add (hI : finrank (ZMod 2) I = 3)
     rwa [map_zero, sub_zero] at h5
   refine ⟨w, ?_⟩
   show S.ρ (tvGL u (g + h) _) w - w = S.ρ (tvGL u g hgu) d - d
-  rw [← tvGL_mul_center hgu hhu, map_mul, Module.End.mul_apply, sub_eq_zero.mp h2, h1]
+  rw [← tvGL_mul_center hgu hhu, map_mul, mul_apply_eq_comp, sub_eq_zero.mp h2, h1]
 
 theorem U_eq_of_center (hI : finrank (ZMod 2) I = 3)
     (hcod : ∀ g : Module.Dual (ZMod 2) I, g ≠ 0 → S.codim (axisGroup g) = S.r)
@@ -595,7 +595,7 @@ theorem U_le_sup (hI : finrank (ZMod 2) I = 3)
     exact sub_eq_zero.mp hzero
   have hc : S.ρ (tvGL (u₁ + u₂) h (by rw [map_add, h1, h2, add_zero])) d - d =
       (S.ρ (tvGL u₁ h h1) d - d) + (S.ρ (tvGL u₂ h h2) d - d) := by
-    rw [← tvGL_mul_axis h1 h2, map_mul, Module.End.mul_apply]
+    rw [← tvGL_mul_axis h1 h2, map_mul, mul_apply_eq_comp]
     calc S.ρ (tvGL u₁ h h1) (S.ρ (tvGL u₂ h h2) d) - d =
         (S.ρ (tvGL u₁ h h1) (S.ρ (tvGL u₂ h h2) d) - S.ρ (tvGL u₁ h h1) d) +
           (S.ρ (tvGL u₁ h h1) d - d) := by abel
@@ -692,26 +692,26 @@ variable {G D : Type*} [Group G] [AddCommGroup D] [Module (ZMod 2) D]
     Subgroup G where
   carrier := {y | ∀ d, ρ y d - d ∈ W}
   one_mem' d := by
-    rw [map_one, Module.End.one_apply, sub_self]
+    rw [map_one, one_apply_eq_self, sub_self]
     exact W.zero_mem
   mul_mem' {a b} ha hb d := by
-    rw [map_mul, Module.End.mul_apply,
+    rw [map_mul, mul_apply_eq_comp,
       show ρ a (ρ b d) - d = (ρ a (ρ b d) - ρ b d) + (ρ b d - d) by abel]
     exact W.add_mem (ha _) (hb d)
   inv_mem' {a} ha d := by
     have h1 := ha (ρ a⁻¹ d)
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply] at h1
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self] at h1
     rw [show ρ a⁻¹ d - d = -(d - ρ a⁻¹ d) by abel]
     exact W.neg_mem h1
 
 @[expose] def fixOn (ρ : Representation (ZMod 2) G D) (W : Submodule (ZMod 2) D) :
     Subgroup G where
   carrier := {y | ∀ d ∈ W, ρ y d = d}
-  one_mem' d _ := by rw [map_one, Module.End.one_apply]
-  mul_mem' {a b} ha hb d hd := by rw [map_mul, Module.End.mul_apply, hb d hd, ha d hd]
+  one_mem' d _ := by rw [map_one, one_apply_eq_self]
+  mul_mem' {a b} ha hb d hd := by rw [map_mul, mul_apply_eq_comp, hb d hd, ha d hd]
   inv_mem' {a} ha d hd := by
     conv_lhs => rw [← ha d hd]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 end Trivial
 
@@ -756,14 +756,14 @@ theorem binary_GL3_transvection_rank_saturation_lifts_the_whole_commutator
     intro u g hgu d hd
     by_cases hg : g = 0
     · subst hg
-      rw [tvGL_zero_left, map_one, Module.End.one_apply]
+      rw [tvGL_zero_left, map_one, one_apply_eq_self]
     · exact (S.axis_facts hI hg (hcod g hg)).1 _ (tvGL_mem_axisGroup hgu) d hd
   have htv1 : ∀ (u : I) (g : Module.Dual (ZMod 2) I) (hgu : g u = 0),
       tvGL u g hgu ∈ trivOn ρ D₁ := by
     intro u g hgu d
     by_cases hg : g = 0
     · subst hg
-      rw [tvGL_zero_left, map_one, Module.End.one_apply, sub_self]
+      rw [tvGL_zero_left, map_one, one_apply_eq_self, sub_self]
       exact D₁.zero_mem
     · exact (S.axis_facts hI hg (hcod g hg)).2 _ (tvGL_mem_axisGroup hgu) d
   have hgen : ∀ K : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) I),
@@ -793,13 +793,13 @@ theorem binary_GL3_transvection_rank_saturation_lifts_the_whole_commutator
     · subst hu0
       rintro _ ⟨d, rfl⟩
       show ρ (tvGL 0 g hgu) d - d ∈ W
-      rw [show tvGL 0 g hgu = 1 from tvGL_zero_right g, map_one, Module.End.one_apply, sub_self]
+      rw [show tvGL 0 g hgu = 1 from tvGL_zero_right g, map_one, one_apply_eq_self, sub_self]
       exact W.zero_mem
     · by_cases hg : g = 0
       · subst hg
         rintro _ ⟨d, rfl⟩
         show ρ (tvGL u 0 hgu) d - d ∈ W
-        rw [tvGL_zero_left, map_one, Module.End.one_apply, sub_self]
+        rw [tvGL_zero_left, map_one, one_apply_eq_self, sub_self]
         exact W.zero_mem
       · exact S.U_le_W hI hcod b (hcone 1) (hcone 0) (hcone 0) he₀ he₁ he₂ hu0 hg hgu
   have hUker : ∀ t, S.U t ≤ Representation.Coinvariants.ker ρ := by

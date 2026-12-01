@@ -23,7 +23,7 @@ theorem card_eq_of_modO2_psl32 {Γ : Type} [Group Γ] [Finite Γ] {B : Subgroup 
 section Overgroups
 
 
-theorem row17_overgroups [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
+theorem row17_overgroups (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
     (hN : P0 ≤ Subgroup.normalizer (B : Set J)) (hPSL : IsPSL 3 2 1 (ModO2 B)) :
     B ⊔ P0 ≤ Hj ∨ B ⊔ P0 ≤ Subgroup.normalizer (V0 : Set J) := by
   have hF : J4Facts := j4Facts
@@ -45,7 +45,7 @@ theorem row17_overgroups [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subg
     have := (Nat.Prime.dvd_of_dvd_pow (by norm_num) h5')
     omega
   have hns := A312S.not_isSolvable_sup hB
-  rcases CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds (B ⊔ P0) le_sup_right hsupne hns with h | h | h
+  rcases CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds hM24Lat (B ⊔ P0) le_sup_right hsupne hns with h | h | h
   · exact Or.inl h
   · rcases J4M2.J4M2Lattice hF (le_sup_right : P0 ≤ B ⊔ P0) h with h' | h' | h'
     · exact Or.inl h'
@@ -113,7 +113,7 @@ theorem mem_normalizer_of_map_mem {B : Subgroup J} (hperf : ⁅B, B⁆ = B) (hBl
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le (fun x hx => Subgroup.le_normalizer hx) hEB)
   have hEsolv : Group.IsSolvable ↥(Eg uJ 11) :=
-    (@IsNilpotent.to_isSolvable _ _ (isPGroup_Eg (elem_uJ hM)).isNilpotent)
+    (@Group.IsNilpotent.to_isSolvable _ _ (isPGroup_Eg (elem_uJ hM)).isNilpotent)
   have hcore : perfectCore (B ⊔ Eg uJ 11) = B := by
     apply le_antisymm
     · exact perfectCore_le_of_sup_solvable le_sup_left hBN rfl hEsolv
@@ -134,7 +134,7 @@ theorem isPGroup_ker_theta {B : Subgroup J} (hBle : B ≤ Hj) :
   simpa using this
 
 
-theorem row17_hj [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
+theorem row17_hj (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Subgroup J} (hperf : ⁅B, B⁆ = B)
     (hN : P0 ≤ Subgroup.normalizer (B : Set J)) (hPSL : IsPSL 3 2 1 (ModO2 B))
     (hBH : B ⊔ P0 ≤ Hj) :
     (∃ ω : J, Row17Conc B ω) ∨
@@ -182,7 +182,7 @@ theorem row17_hj [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup J} 
       rw [← h2]
       exact Dvd.dvd.mul_left (by norm_num) _
     exact not_five_dvd a h5
-  have h14 := a312C14_of_lFamily isQuasisimple_G24 hTf hBb htop
+  have h14 := a312C14_of_lFamily hM24Lat isQuasisimple_G24 hTf hBb htop
   have h14' := h14.1
   rw [← hrange] at h14'
   rcases h14' with h | h | h | h
@@ -210,7 +210,7 @@ theorem row17_hj [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] {B : Subgroup J} 
         simpa [Subgroup.mem_subgroupOf] using this
       rw [hrange]
       exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map fHj)
-    obtain ⟨x, -, hx⟩ := Stellmacher.PU.L3YC.M24.row14_M24 ⟨Subgroup.topEquiv⟩ le_top hTf hS₀N
+    obtain ⟨x, -, hx⟩ := Stellmacher.PU.L3YC.M24.row14_M24 hM24Lat ⟨Subgroup.topEquiv⟩ le_top hTf hS₀N
       hperfT h
     obtain ⟨ω₁, hω₁3, hω₁x⟩ :=
       exists_pow_three_lift_of_surj fHj fHj_surjective isPGroup_ker_fHj hx.2.1
@@ -287,7 +287,7 @@ theorem pCore_of_isExt_extraspecial {X : Type} [Group X] [Finite X]
 section Main
 
 
-theorem row17_J [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
+theorem row17_J (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     (hM3 : ∀ B : Subgroup J, ⁅B, B⁆ = B → P0 ≤ Subgroup.normalizer (B : Set J) →
       B ⊔ P0 ≤ Subgroup.normalizer (V0 : Set J) → IsPSL 3 2 1 (ModO2 B) →
       ∃ ω : J, Stellmacher.PU.L3YC.M24.Row14Conc B ω)
@@ -296,8 +296,8 @@ theorem row17_J [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
     (∃ ω : J, Row17Conc B ω) ∨
       ∃ hBle : B ≤ Hj, IsExt ↥((fHj.comp (Subgroup.inclusion hBle)).range)
         (fun V _ => IsExtraspecial2 3 V) (fun Y _ => IsPSL 3 2 1 Y) := by
-  rcases row17_overgroups hperf hN hPSL with h | h
-  · exact row17_hj hperf hN hPSL h
+  rcases row17_overgroups hM24Lat hperf hN hPSL with h | h
+  · exact row17_hj hM24Lat hperf hN hPSL h
   · left
     obtain ⟨ω, hω⟩ := hM3 B hperf hN h hPSL
     exact ⟨ω, Row17Conc.of_row14 hω⟩

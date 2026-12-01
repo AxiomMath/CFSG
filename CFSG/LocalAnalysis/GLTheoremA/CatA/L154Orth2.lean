@@ -70,11 +70,11 @@ variable {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
   val := 1 + a • T
   inv := 1 - a • T
   val_inv := LinearMap.ext fun w => by
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, map_sub, map_smul, hT, smul_zero]
     abel
   inv_val := LinearMap.ext fun w => by
-    simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.smul_apply, map_add, map_smul, hT, smul_zero]
     abel
 
@@ -92,8 +92,8 @@ theorem det_orthUnipotent [CharP E 2] [Module.Free E W] [Module.Finite E W] (T :
   have hsq : ((orthUnipotent T hT a : LinearMap.GeneralLinearGroup E W) : W →ₗ[E] W) *
       ((orthUnipotent T hT a : LinearMap.GeneralLinearGroup E W) : W →ₗ[E] W) = 1 := by
     refine LinearMap.ext fun w => ?_
-    rw [Module.End.mul_apply, orthUnipotent_apply, orthUnipotent_apply, map_add, map_smul, hT, smul_zero,
-      add_zero, Module.End.one_apply, add_assoc, ← two_smul E (a • T w), h2, zero_smul, add_zero]
+    rw [mul_apply_eq_comp, orthUnipotent_apply, orthUnipotent_apply, map_add, map_smul, hT, smul_zero,
+      add_zero, one_apply_eq_self, add_assoc, ← two_smul E (a • T w), h2, zero_smul, add_zero]
   have h1 := congrArg LinearMap.det hsq
   rw [map_mul, map_one] at h1
   set δ := LinearMap.det ((orthUnipotent T hT a : LinearMap.GeneralLinearGroup E W) : W →ₗ[E] W)

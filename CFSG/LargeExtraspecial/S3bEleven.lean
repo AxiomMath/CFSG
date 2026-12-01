@@ -124,7 +124,7 @@ theorem lemma_3_11_transvections (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 �
       rw [hcoef _ s.2 w hw, hcoef _ t.2 w hw, h1]
     have h1 : (t : S.O)⁻¹ * s = 1 := by
       refine hC _ (mul_mem (inv_mem t.2) s.2) fun w hw => ?_
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp]
       rw [hfix w hw]
       exact LinearEquiv.symm_apply_apply _ _
     exact Subtype.ext (by

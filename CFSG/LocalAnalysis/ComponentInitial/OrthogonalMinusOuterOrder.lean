@@ -53,9 +53,9 @@ theorem card_outer_dvd_of_pOmegaMinus (T : Type) [Group T] {n p f : ℕ}
     CFSG.HardMathSupport.Timmesfeld.Tables.T1b.card_abelianization_two_pow_of_bound
       (minusIndexEquiv n hn1)
     (quadMinus n K b c) hab
-  have hk' : Nat.card (Abelianization (matrixIsometries Qc)) = 2 ^ k := by
+  have hk' : Nat.card (Group.Abelianization (matrixIsometries Qc)) = 2 ^ k := by
     rw [hQc]
-    change Nat.card (Abelianization (matrixIsometries
+    change Nat.card (Group.Abelianization (matrixIsometries
       (reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c)))) = 2 ^ k
     exact hk
   have hkidx : (matrixProjectiveImage Qc).index = 1 := by
@@ -84,13 +84,13 @@ theorem card_outer_dvd_of_pOmegaMinus (T : Type) [Group T] {n p f : ℕ}
         (linearConjugationHom Qc).range = 1 := by
       apply Nat.dvd_one.mp
       rwa [hgcdK] at hb
-    have hAb2 : Nat.card (Abelianization (matrixIsometries Qc)) ≤ 2 := by
+    have hAb2 : Nat.card (Group.Abelianization (matrixIsometries Qc)) ≤ 2 := by
       rw [hQc]
-      change Nat.card (Abelianization (matrixIsometries
+      change Nat.card (Group.Abelianization (matrixIsometries
         (reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c)))) ≤ 2
       rw [card_abelianization_matrixIsometries_reindex]
       exact hab.2.2 rfl
-    have hAdv : Nat.card (Abelianization (matrixIsometries Qc)) ∣ 2 := by
+    have hAdv : Nat.card (Group.Abelianization (matrixIsometries Qc)) ∣ 2 := by
       rw [hk']
       have hk1 : k ≤ 1 := by
         have hle : 2 ^ k ≤ 2 ^ 1 := by rw [← hk']; exact hAb2
@@ -114,13 +114,13 @@ theorem card_outer_dvd_of_pOmegaMinus (T : Type) [Group T] {n p f : ℕ}
       CFSG.ClassicalInvolution.isSquare_neg_one_pow_iff hK hodd n
     have hpb : (isometryConjugationHom Qc).range.relIndex
         (linearConjugationHom Qc).range ∣ 2 := hb.trans (Nat.gcd_dvd_right _ _)
-    have hAb4 : Nat.card (Abelianization (matrixIsometries Qc)) ≤ 4 := by
+    have hAb4 : Nat.card (Group.Abelianization (matrixIsometries Qc)) ≤ 4 := by
       rw [hQc]
-      change Nat.card (Abelianization (matrixIsometries
+      change Nat.card (Group.Abelianization (matrixIsometries
         (reindexQuadraticForm (minusIndexEquiv n hn1) (quadMinus n K b c)))) ≤ 4
       rw [card_abelianization_matrixIsometries_reindex]
       exact hab.2.1 hp2
-    have hAb4dvd : Nat.card (Abelianization (matrixIsometries Qc)) ∣ 4 := by
+    have hAb4dvd : Nat.card (Group.Abelianization (matrixIsometries Qc)) ∣ 4 := by
       rw [hk']
       have hk2 : k ≤ 2 := by
         have hle : 2 ^ k ≤ 2 ^ 2 := by rw [← hk']; simpa using hAb4
@@ -154,8 +154,11 @@ theorem card_outer_dvd_of_pOmegaMinus (T : Type) [Group T] {n p f : ℕ}
         exact neg_one_not_mem_statedOmega_quadMinus hn h2 hirr hs hO
       have hpa : Inn.relIndex
           (isometryConjugationHom Qc).range ∣ 2 := by
-        have h2a := two_mul_relIndex_inner_le Qc hneg
-        rw [← hInn] at h2a
+        have h2a : 2 * Inn.relIndex (isometryConjugationHom Qc).range ≤
+            Nat.card (Group.Abelianization (matrixIsometries Qc)) := by
+          have h := two_mul_relIndex_inner_le Qc hneg
+          rw [← hInn] at h
+          exact h
         have hpos : 0 < Inn.relIndex
             (isometryConjugationHom Qc).range :=
           Nat.pos_of_dvd_of_pos ha Nat.card_pos

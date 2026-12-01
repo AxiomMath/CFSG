@@ -26,7 +26,7 @@ theorem reflect_mul_reflect_apply (v : V) :
     (reflect Q a * reflect Q b) v =
       v + polar Q v b • b + (polar Q v a + polar Q v b) • a := by
   have hba : polar Q b a = 1 := by rw [polar_comm, hab]
-  rw [LinearEquiv.mul_apply, reflect_apply_of_map_eq_one' hb, reflect_apply_of_map_eq_one' ha,
+  rw [mul_apply_eq_comp, reflect_apply_of_map_eq_one' hb, reflect_apply_of_map_eq_one' ha,
     polar_add_left, polar_smul_left_eq, hba, mul_one]
 
 theorem reflect_mul_reflect_cube : (reflect Q a * reflect Q b) ^ 3 = 1 := by

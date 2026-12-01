@@ -89,7 +89,7 @@ theorem centMod_of_alpha_conj {p : ℕ} {L : Subgroup G} {b : G}
       ((((l' * w⁻¹) * ((conjLE L b hb l')⁻¹ * (w * l' * w⁻¹)) * (l' * w⁻¹)⁻¹ : ↥L)) : G) := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, conjLE_coe, commutatorElement_def, hl']
     group
-  refine mem_glaPPrimeCoreOf_iff'.2 ⟨_, Subgroup.Normal.conj_mem inferInstance _ hn _, hcomm.symm⟩
+  refine mem_glaPPrimeCoreOf_iff'.2 ⟨_, Subgroup.Normal.conj_mem (H := GLAPPrimeCore p ↥L) _ hn _, hcomm.symm⟩
 
 
 end CFSG.LocalAnalysis.GLTheoremA.H81

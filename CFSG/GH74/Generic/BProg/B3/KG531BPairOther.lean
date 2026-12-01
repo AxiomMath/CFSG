@@ -219,6 +219,7 @@ theorem quasisimple_centralizer_mcl
     (CFSG.GH74.GLS.IVK.GHInv.centralizerEquivConj mclP e' u hg hgt).symm hq
 
 open CFSG.Sporadic.Schreier CFSG.ClassicalInvolution CFSG.Sporadic.Ly in
+open Certificates.certificate3085 (lySeed) in
 theorem quasisimple_centralizer_ly
     {S : Type} [Group S] (hSL : NativeSporadic.IsSporadic S .Ly) {u : S} (hu : orderOf u = 2) :
     IsQuasisimple ↥(centralizer ({u} : Set S)) := by
@@ -226,12 +227,12 @@ theorem quasisimple_centralizer_ly
   obtain ⟨hSp, hidx⟩ := LyProof.S_sylow
   obtain ⟨-, hcover⟩ := LyProof.S_facts
   obtain ⟨e⟩ := hSL
-  let e' : S ≃* ↥J := e.trans lyEquivJ
+  let e' : S ≃* ↥(J lySeed) := e.trans (lyEquivJ lySeed)
   have hord : orderOf (e' u) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact hu
   have hSr : ∀ s ∈ LyProof.SJ, orderOf s = 2 →
-      ∃ c ∈ (⊤ : Subgroup J), s = c * LyProof.zJ * c⁻¹ := by
+      ∃ c ∈ (⊤ : Subgroup (J lySeed)), s = c * LyProof.zJ * c⁻¹ := by
     intro s hs hso
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s
@@ -242,16 +243,16 @@ theorem quasisimple_centralizer_ly
       exact absurd hso (by norm_num)
     obtain ⟨C, hC⟩ := hcover s hs hss hs1
     exact ⟨C, Subgroup.mem_top C, hC⟩
-  obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup J) LyProof.SJ hSp hidx LyProof.zJ hSr (e' u)
+  obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup (J lySeed)) LyProof.SJ hSp hidx LyProof.zJ hSr (e' u)
     (Subgroup.mem_top _) hord
   refine CFSG.LocalCores.isQuasisimple_of_mulEquiv ?_
     (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.isQuasisimple_of_open' hq)
   refine MulEquiv.symm ?_
   exact (CFSG.GH74.GLS.IVK.GHInv.centralizerEquivConj
-      (J : Subgroup (GL (Fin 111) (ZMod 5))) e' u
-      (t := ((LyProof.zJ : J) : GL (Fin 111) (ZMod 5)))
+      (J lySeed : Subgroup (GL (Fin 111) (ZMod 5))) e' u
+      (t := ((LyProof.zJ : J lySeed) : GL (Fin 111) (ZMod 5)))
       (g := (c : GL (Fin 111) (ZMod 5))) c.2 (by rw [hc]; simp)).trans
-      ((CFSG.GH74.GLS.IVK.GHInv.centralizerSubtypeEquiv J LyProof.zJ).symm.trans
+      ((CFSG.GH74.GLS.IVK.GHInv.centralizerSubtypeEquiv (J lySeed) LyProof.zJ).symm.trans
         (MulEquiv.subgroupCongr hkey))
 
 end Families
@@ -297,11 +298,13 @@ theorem kg531BPairOther_proved : KG531BPairOther := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       apply Subtype.ext
       have := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp y.2).1
-      simpa [ht', hκdef] using this
+      simpa [ht', hκdef] using this.eq
     · intro hx
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
-      refine ⟨⟨x, Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, x.2⟩⟩, rfl⟩
-      simpa [ht'] using congrArg Subtype.val hx
+      have hc : (↑x : X) * t = t * ↑x := by simpa [ht'] using congrArg Subtype.val hx.eq
+      refine ⟨⟨x, Subgroup.mem_inf.mpr ⟨?_, x.2⟩⟩, rfl⟩
+      rw [Subgroup.mem_centralizer_singleton_iff]
+      exact (commute_iff_eq _ _).mpr hc
   set ρ : ↥K →* ↥M ⧸ center ↥M := π.comp κ with hρ
   have hρker : ρ.ker ≤ center ↥K := by
     intro k hk

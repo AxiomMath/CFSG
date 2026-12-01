@@ -215,7 +215,7 @@ private lemma repr_sum_smul_basis {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U
     (u : Fin n → ZMod p) : (f.repr (∑ i, u i • f i) : Fin n → ZMod p) = u := by
   rw [map_sum]
   ext i
-  simp only [_root_.Finsupp.finsetSum_apply]
+  simp only [Finsupp.finsetSum_apply]
   rw [Finset.sum_eq_single i]
   · simp
   · intro j _ hji; simp [hji]

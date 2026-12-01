@@ -46,7 +46,7 @@ theorem ne_bot_of_isComponent {Q : Type*} [Group Q] {L : Subgroup Q}
   have : Subsingleton (L ⧸ Subgroup.center L) := by
     have : Subsingleton L := by
       rw [h]; infer_instance
-    infer_instance
+    exact Quotient.instSubsingletonQuotient _
   exact Subsingleton.elim _ _
 
 theorem normal_of_isComponent {X : Type} [Group X] [Finite X]

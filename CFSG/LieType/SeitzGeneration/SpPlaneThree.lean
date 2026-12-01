@@ -192,7 +192,7 @@ theorem transCenter_pair_three [Finite K] (h3 : (3 : K) ≠ 0) (hK : ∃ c : K, 
     have h2 : spEnd g₂ u₀ = u₀ := hg₂fix u₀ (fun c hc => horth u₀ hu₀ c hc)
     have h1 : spEnd g₁ y' = y' := hg₁fix y' (fun c hc => horth' y' hy' c hc)
     have := hmix.map ((centralizerSpan E).mul_mem hg₁ hg₂)
-    rwa [spEnd_mul, Module.End.mul_apply, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
+    rwa [spEnd_mul, mul_apply_eq_comp, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
 
 end SpPlaneThree
 

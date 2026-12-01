@@ -34,8 +34,8 @@ theorem linearIndependent_of_eigen {ι D : Type*} [Finite ι] (r : D → V →�
       refine ⟨(r d - (χ j d) • (1 : Module.End K V)) * P, fun m => (χ m d - χ j d) * lam m,
         ?_, ?_, ?_⟩
       · intro m
-        rw [Module.End.mul_apply, hP m, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-          Module.End.one_apply, hr, ← sub_smul, smul_smul, mul_comm (lam m)]
+        rw [mul_apply_eq_comp, hP m, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+          one_apply_eq_self, hr, ← sub_smul, smul_smul, mul_comm (lam m)]
       · exact mul_ne_zero (sub_ne_zero.mpr hd) hlam
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hk'
@@ -192,7 +192,7 @@ private theorem basB_fix_perm [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1)
         rw [← map_mul, Equiv.swap_mul_self_mul]
       intro v hv
       rw [hfac, A.act_mul (pm K (Equiv.swap x (ρ x))) (pm K (Equiv.swap x (ρ x) * ρ))
-        (det_pm (K := K) _) (det_pm (K := K) _), Module.End.mul_apply, hIH v hv]
+        (det_pm (K := K) _) (det_pm (K := K) _), mul_apply_eq_comp, hIH v hv]
       exact basB_swap_fix A h0 hs v hv
     · simp only [not_exists, not_not] at h1
       have hρ1 : ρ = 1 := Equiv.ext h1
@@ -221,7 +221,7 @@ theorem act_pm_eq [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1)
   have hfac : pm K σ = pm K τ * pm K (τ⁻¹ * σ) := by
     rw [← map_mul, mul_inv_cancel_left]
   rw [hfac, A.act_mul (pm K τ) (pm K (τ⁻¹ * σ)) (det_pm (K := K) τ)
-    (det_pm (K := K) (τ⁻¹ * σ)), Module.End.mul_apply, act_pm_fix_of_stab A h0 hρ v hv]
+    (det_pm (K := K) (τ⁻¹ * σ)), mul_apply_eq_comp, act_pm_fix_of_stab A h0 hρ v hv]
 
 noncomputable def vI (v₀ : V) (I : Finset (Fin 6)) : V :=
   if h : I.card = 3 then A.act (pm K (Classical.choose (exists_perm_image_eq I h))) v₀ else 0
@@ -241,7 +241,7 @@ theorem vI_I0 [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {v₀ : V}
     (hv₀ : v₀ ∈ A.Fix (Wc K I0)) : A.vI v₀ I0 = v₀ := by
   have h := vI_eq A h0 hv₀ 1
   have h1 : I0.image (1 : Equiv.Perm (Fin 6)) = I0 := by simp
-  rw [h1, map_one, A.act_one, Module.End.one_apply] at h
+  rw [h1, map_one, A.act_one, one_apply_eq_self] at h
   exact h.symm
 
 theorem vI_mem [CharP K 2] (h0 : finrank K (A.Fix (Wc K I0)) = 1) {v₀ : V}

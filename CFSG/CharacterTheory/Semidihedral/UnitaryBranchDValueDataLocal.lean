@@ -314,7 +314,8 @@ theorem centralizer_closure_pair_eq (t s₀ : G) :
       Subgroup.centralizer {t} ⊓ Subgroup.centralizer {s₀} := by
   ext x
   rw [FieldFactorOneFixedCore.mem_centralizer_closure_pair_iff, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
 
 theorem torus_product_facts {t s₀ : G} (hts : t * s₀ = s₀ * t) (ht2 : t * t = 1)
     (hs2 : s₀ * s₀ = 1) (hVK : IsKleinFour (Subgroup.closure ({t, s₀} : Set G)))

@@ -10,14 +10,14 @@ namespace CFSG.ComponentClassification.AS81.Qbar
 open Subgroup
 
 theorem derivedSeries_add_le {H : Type*} [Group H] {S : Subgroup H} {a : ℕ}
-    (ha : derivedSeries H a ≤ S) (b : ℕ) :
-    derivedSeries H (a + b) ≤ (derivedSeries S b).map S.subtype := by
+    (ha : Subgroup.derivedSeries H a ≤ S) (b : ℕ) :
+    Subgroup.derivedSeries H (a + b) ≤ (Subgroup.derivedSeries S b).map S.subtype := by
   induction b with
   | zero =>
-    rw [add_zero, derivedSeries_zero, ← MonoidHom.range_eq_map, range_subtype]
+    rw [add_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, range_subtype]
     exact ha
   | succ b ih =>
-    rw [← add_assoc, derivedSeries_succ, derivedSeries_succ, map_commutator]
+    rw [← add_assoc, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, map_commutator]
     exact commutator_mono ih ih
 
 section Regular
@@ -50,7 +50,7 @@ theorem mem_of_commute_of_transitive {C : Subgroup (MulAut W)}
 theorem derivedSeries_two_le_ker {H : Type*} [Group H] {C : Subgroup (MulAut W)}
     (hC : IsCyclic C) (htrans : ∀ x y : W, x ≠ 1 → y ≠ 1 → ∃ c ∈ C, c x = y)
     (ρ : H →* MulAut W) (hρ : ∀ h, ρ h ∈ normalizer (C : Set (MulAut W))) :
-    derivedSeries H 2 ≤ ρ.ker := by
+    Subgroup.derivedSeries H 2 ≤ ρ.ker := by
   have hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb => by
     have := hC.commGroup.mul_comm ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val this
@@ -59,7 +59,7 @@ theorem derivedSeries_two_le_ker {H : Type*} [Group H] {C : Subgroup (MulAut W)}
   have : IsMulCommutative (MulAut C) := by
     refine ⟨⟨fun a b => (IsCyclic.mulAutMulEquiv C).injective ?_⟩⟩
     rw [map_mul, map_mul, mul_comm]
-  have hcomm : commutator H ≤ σ.ker := Abelianization.commutator_subset_ker σ
+  have hcomm : commutator H ≤ σ.ker := Group.Abelianization.commutator_le_ker σ
   have hρC : ∀ h ∈ commutator H, ρ h ∈ C := by
     intro h hh
     have h1 := hcomm hh
@@ -71,7 +71,7 @@ theorem derivedSeries_two_le_ker {H : Type*} [Group H] {C : Subgroup (MulAut W)}
     calc ρ h * c = ρ h * c * (ρ h)⁻¹ * ρ h := by group
       _ = c * ρ h := by rw [h3]
   intro h hh
-  rw [derivedSeries_succ, derivedSeries_one] at hh
+  rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one] at hh
   refine (commutator_le.mpr ?_ : ⁅commutator H, commutator H⁆ ≤ ρ.ker) hh
   intro a ha b hb
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def,

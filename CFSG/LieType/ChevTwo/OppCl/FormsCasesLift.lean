@@ -20,11 +20,11 @@ private def permOfRep (ρ : H →* Module.End F V) : H →* Equiv.Perm V where
       invFun := fun v => ρ h⁻¹ v
       left_inv := fun v => by
         show ρ h⁻¹ (ρ h v) = v
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
         rfl
       right_inv := fun v => by
         show ρ h (ρ h⁻¹ v) = v
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
         rfl }
   map_one' := by
     ext v

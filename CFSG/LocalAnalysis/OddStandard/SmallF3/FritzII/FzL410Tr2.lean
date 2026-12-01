@@ -18,7 +18,8 @@ include M
 private theorem mem_CR (y x : FzL410.TM) :
     fz410Mu emb t s lam x ∈ fz410CR R (fz410Mu emb t s lam y) ↔ FzL410.CR y x := by
   unfold fz410CR FzL410.CR
-  rw [Subgroup.mem_inf, M.mem_R, Subgroup.mem_centralizer_singleton_iff, M.mu_comm_iff]
+  rw [Subgroup.mem_inf, M.mem_R, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    M.mu_comm_iff]
 
 private theorem mem_ZCR (y x : FzL410.TM) :
     fz410Mu emb t s lam x ∈ fz410ZCR R (fz410Mu emb t s lam y) ↔ FzL410.ZCR y x := by
@@ -46,7 +47,8 @@ private theorem mem_CS (a b x : FzL410.TM) :
   have h1 := M.mem_S x
   unfold fz410CS FzL410.CS
   rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, M.mu_comm_iff x a, M.mu_comm_iff x b,
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, M.mu_comm_iff x a,
+    M.mu_comm_iff x b,
     ← h1, Subgroup.mem_inf, and_assoc]
 
 private theorem mem_ZCS (a b x : FzL410.TM) :

@@ -37,12 +37,12 @@ private theorem k89di_end_comm_of_finrank_le_one (q : ℕ) [Fact q.Prime]
     refine ⟨c, ?_⟩
     ext w
     obtain ⟨d, rfl⟩ := hv w
-    simp only [map_smul, hc, LinearMap.smul_apply, Module.End.one_apply]
+    simp only [map_smul, hc, LinearMap.smul_apply, one_apply_eq_self]
   obtain ⟨c, hc⟩ := key f
   obtain ⟨d, hd⟩ := key g
   rw [hc, hd]
   ext x
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self]
   rw [smul_comm]
 
 private theorem k89di_pRank_statedSL_two (q : ℕ) [Fact q.Prime] (hq7 : 7 ≤ q) :

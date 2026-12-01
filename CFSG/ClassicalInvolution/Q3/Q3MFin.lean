@@ -61,7 +61,7 @@ theorem sl2_normal_inv (K : Subgroup SL(2, ZMod 3)) [K.Normal] {y w : SL(2, ZMod
   · exact h ▸ K.pow_mem hy 2
   · exact h ▸ K.pow_mem hy 3
   · rw [← ha]
-    exact K.pow_mem (K.mul_mem (Subgroup.Normal.conj_mem inferInstance y hy a)
+    exact K.pow_mem (K.mul_mem (Subgroup.Normal.conj_mem (H := K) y hy a)
       (K.inv_mem hy)) 2
 
 theorem sl2_normal_Q (K : Subgroup SL(2, ZMod 3)) [K.Normal] {y : SL(2, ZMod 3)}
@@ -73,13 +73,13 @@ theorem sl2_normal_Q (K : Subgroup SL(2, ZMod 3)) [K.Normal] {y : SL(2, ZMod 3)}
     intro g hg hg3 hg1
     obtain ⟨a, b, hab⟩ := sl2_Q_of_three g q hg3 hg1 hq4
     rw [hab]
-    exact K.mul_mem (K.mul_mem (Subgroup.Normal.conj_mem inferInstance g hg a) (K.inv_mem hg))
-      (K.mul_mem (Subgroup.Normal.conj_mem inferInstance g hg b) (K.inv_mem hg))
+    exact K.mul_mem (K.mul_mem (Subgroup.Normal.conj_mem (H := K) g hg a) (K.inv_mem hg))
+      (K.mul_mem (Subgroup.Normal.conj_mem (H := K) g hg b) (K.inv_mem hg))
   rcases sl2_order_cases y hy2 with h4 | h3 | ⟨h43, h41⟩
   · obtain ⟨i, j, hij⟩ := sl2_Q_of_four g₀ y q hg₀3 hg₀1 h4 hy2 hq4
     rw [hij]
     exact K.mul_mem (K.pow_mem hy _)
-      (K.pow_mem (Subgroup.Normal.conj_mem inferInstance y hy g₀) _)
+      (K.pow_mem (Subgroup.Normal.conj_mem (H := K) y hy g₀) _)
   · exact key3 y hy h3 (fun h => hy2 (by simp [h]))
   · exact key3 (y ^ 4) (K.pow_mem hy 4) h43 h41
 

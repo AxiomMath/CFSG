@@ -116,9 +116,9 @@ theorem stepOf_inv {W : List (Array ℕ × Array ℕ)} (hW : PairsOK W) {p : Arr
   obtain ⟨hgok, hgiok, h1, h2⟩ := hW p hp
   refine ⟨okRows_mulR hgok hok, okRows_mulR hiok hgiok, eqvOf p.1 p.2 h1 h2 * U,
     mul_mem (genW_mem hW hp) hU, fun x => ?_, fun x => ?_⟩
-  · rw [LinearEquiv.mul_apply, hUx, eqvOf_apply]
+  · rw [mul_apply_eq_comp, hUx, eqvOf_apply]
     exact (linOfRows_mulR p.1 s.2.1 x).symm
-  · rw [mul_inv_rev, LinearEquiv.mul_apply, hUi, eqvOf_inv_apply]
+  · rw [mul_inv_rev, mul_apply_eq_comp, hUi, eqvOf_inv_apply]
     exact (linOfRows_mulR s.2.2 p.2 x).symm
 
 theorem orbitTr_spec {W : List (Array ℕ × Array ℕ)} (hW : PairsOK W) :
@@ -151,10 +151,10 @@ theorem d1Check_spec {W : List (Array ℕ × Array ℕ)} (hW : PairsOK W) {Lc Lg
   obtain ⟨hgok, hgiok, h1, h2⟩ := hW p hp
   set P := eqvOf p.1 p.2 h1 h2
   have hH : ∀ x, (T⁻¹ * P * S) x = linOfRows (mulR t.2.2 (mulR p.1 s.2.1)) x := fun x => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hSx, eqvOf_apply, hTi, linOfRows_mulR,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hSx, eqvOf_apply, hTi, linOfRows_mulR,
       linOfRows_mulR]
   have hHi : ∀ x, (T⁻¹ * P * S)⁻¹ x = linOfRows (mulR s.2.2 (mulR p.2 t.2.1)) x := fun x => by
-    rw [mul_inv_rev, mul_inv_rev, inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTx,
+    rw [mul_inv_rev, mul_inv_rev, inv_inv, mul_apply_eq_comp, mul_apply_eq_comp, hTx,
       eqvOf_inv_apply, hSi, linOfRows_mulR, linOfRows_mulR]
   refine ⟨T⁻¹ * P * S, mul_mem (mul_mem (inv_mem hT) (genW_mem hW hp)) hS, ?_, l, hLg l hl, ?_⟩
   · rw [hH, ← vecOf_appN, hfix]

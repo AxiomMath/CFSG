@@ -49,9 +49,9 @@ theorem card_ker_le_two_of_index_three [Finite L] {x y : L} (hx : x ^ 3 = 1) (hy
     simp only [Subgroup.coe_pow, OneMemClass.coe_one] at hk' ⊢
     rw [pow_succ', pow_mul, hk']
   have : S.FiniteIndex := ⟨by rw [hS3]; norm_num⟩
-  set V := (Abelianization.of (G := S)).transfer
-  have hA2 : IsPGroup 2 (Abelianization S) :=
-    hS2.of_surjective Abelianization.of (QuotientGroup.mk'_surjective _)
+  set V := (Group.Abelianization.of (G := S)).transfer
+  have hA2 : IsPGroup 2 (Group.Abelianization S) :=
+    hS2.of_surjective Group.Abelianization.of (QuotientGroup.mk'_surjective _)
   have hVx : ∀ g : L, g ^ 3 = 1 → V g = 1 := fun g hg =>
     eq_one_of_pow_three_eq_one_of_isPGroup hA2 (by rw [← map_pow, hg, map_one])
   have hV : ∀ g : L, V g = 1 := by
@@ -65,18 +65,18 @@ theorem card_ker_le_two_of_index_three [Finite L] {x y : L} (hx : x ^ 3 = 1) (hy
   have hDcomm : ∀ d (hd : d ∈ ψ.ker), (⟨d, hDS hd⟩ : S) ∈ commutator S := by
     intro d hd
     have hdc := Subgroup.mem_center_iff.mp (hDZ hd)
-    have hpow := MonoidHom.transfer_eq_pow (Abelianization.of (G := S)) d fun k g₀ _ => by
+    have hpow := MonoidHom.transfer_eq_pow (Group.Abelianization.of (G := S)) d fun k g₀ _ => by
       have hc : d ^ k ∈ Subgroup.center L := Subgroup.pow_mem _ (hDZ hd) k
       rw [mul_assoc, ← Subgroup.mem_center_iff.mp hc g₀, inv_mul_cancel_left]
     rw [hV d] at hpow
-    have h3 : (Abelianization.of (⟨d, hDS hd⟩ : S)) ^ 3 = 1 := by
+    have h3 : (Group.Abelianization.of (⟨d, hDS hd⟩ : S)) ^ 3 = 1 := by
       rw [← map_pow]
       convert hpow.symm using 2
       refine Subtype.ext ?_
       change d ^ 3 = d ^ S.index
       rw [hS3]
     have h1 := eq_one_of_pow_three_eq_one_of_isPGroup hA2 h3
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact h1
   have hrep : ∀ s ∈ S, ∃ r : L, (r = 1 ∨ r = u ∨ r = v ∨ r = u * v) ∧ r⁻¹ * s ∈ ψ.ker := by
     intro s hs

@@ -86,7 +86,7 @@ theorem groupJ_fixed :
 theorem mem_centralizer_betaStarElt_iff
     (γ : GStar) :
     γ ∈ Subgroup.centralizer {betaStarElt} ↔ betaG γ.left = γ.left := by
-  rw [Subgroup.mem_centralizer_singleton_iff, SemidirectProduct.ext_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, SemidirectProduct.ext_iff]
   simp only [SemidirectProduct.mul_left, SemidirectProduct.mul_right, SemidirectProduct.left_inr,
     SemidirectProduct.right_inr, Subgroup.subtype_apply, map_one, one_mul, mul_one]
   constructor
@@ -129,10 +129,10 @@ theorem rootInvM_mul_betaGL_eq_iff
       rw [← diagE6GL_conj_eq_betaGL hg]
       exact hmem.1.2
     refine ⟨⟨hg, hβ⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← h, hβ]
+    rw [commute_iff_eq, ← h, hβ]
   · rintro ⟨hJ, hc⟩
     rw [hJ.2]
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hc).symm
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hc).eq.symm
 
 theorem centJ_fixed :
     ∀ h ∈ centJ.subgroupOf stdGroup, betaG h = h := fun h hh =>
@@ -151,7 +151,7 @@ theorem coe_mul_rootInv
 theorem mem_centralizer_tStar_iff
     (γ : GStar) :
     γ ∈ Subgroup.centralizer {tStar} ↔ rootInv * betaG γ.left = γ.left * rootInv := by
-  rw [Subgroup.mem_centralizer_singleton_iff, SemidirectProduct.ext_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, SemidirectProduct.ext_iff]
   simp only [tStar, rootStar, SemidirectProduct.mul_left, SemidirectProduct.mul_right,
     SemidirectProduct.left_inr, SemidirectProduct.right_inr, SemidirectProduct.left_inl,
     SemidirectProduct.right_inl, Subgroup.subtype_apply, map_one, one_mul, mul_one]

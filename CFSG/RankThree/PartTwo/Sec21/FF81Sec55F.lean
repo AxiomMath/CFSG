@@ -151,7 +151,7 @@ theorem le_cenS_of_norm {P Q : Subgroup G} {s z : G} (hPQ : P ≤ Nor Q) (hQP : 
         _ = a * (z * x * z⁻¹) := by rw [← mul_assoc, hza]; group
     · refine Subgroup.mem_inf.mpr ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       rcases hint x (Subgroup.mem_inf.mpr ⟨hx, hfix x hx hfx⟩) with rfl | rfl
-      · rw [one_mul, mul_one]
+      · exact Commute.one_left a
       · exact (hsP a ha).symm
     · have hxa : x * a ≠ a * x := fun h => hxM (Subgroup.mem_inf.mpr ⟨hx,
         Subgroup.mem_centralizer_singleton_iff.mpr h⟩)

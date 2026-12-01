@@ -62,7 +62,7 @@ theorem minusLeviBlock_map {F' : Type} [Field F'] (f : F →+* F')
     (A : SpecialLinearGroup (Fin (n - 1)) F) :
     (minusLeviBlock A).map f = minusLeviBlock (Matrix.SpecialLinearGroup.map f A) := by
   rw [minusLeviBlock, minusLeviBlock, fromBlocks_map, fromBlocks_map, transpose_map, ← map_inv]
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
     Matrix.map_zero _ f.map_zero,
     Matrix.map_one _ f.map_zero f.map_one]
 

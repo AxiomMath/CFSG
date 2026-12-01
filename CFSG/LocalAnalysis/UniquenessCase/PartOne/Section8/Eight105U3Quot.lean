@@ -163,7 +163,7 @@ private theorem subgroupOf_inf_normal {N K J : Subgroup G} [(J.subgroupOf N).Nor
   intro h k hh hk
   have hmem : (⟨h, hKN hh.2⟩ : ↥N) ∈ J.subgroupOf N := Subgroup.mem_subgroupOf.mpr hh.1
   have hconj : (⟨k, hKN hk⟩ : ↥N) * ⟨h, hKN hh.2⟩ * (⟨k, hKN hk⟩ : ↥N)⁻¹ ∈ J.subgroupOf N :=
-    (Subgroup.Normal.conj_mem (inferInstance : (J.subgroupOf N).Normal) _ hmem _)
+    (inferInstance : (J.subgroupOf N).Normal).conj_mem _ hmem _
   exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mp hconj,
     K.mul_mem (K.mul_mem hk hh.2) (K.inv_mem hk)⟩
 

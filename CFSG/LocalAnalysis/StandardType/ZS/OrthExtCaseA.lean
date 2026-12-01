@@ -32,7 +32,7 @@ private theorem ker_sub_one_eq_ker_polarBilin (hp : p ≠ 2) {Q : QuadraticForm 
     simpa using congrArg Neg.neg hpol
   have hval : ∀ y, ((t : U →ₗ[ZMod p] U) - 1) y = 0 ↔ t y = y := by
     intro y
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero, LinearEquiv.coe_coe]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero, LinearEquiv.coe_coe]
   ext x
   change ((t : U →ₗ[ZMod p] U) - 1) x = 0 ↔ QuadraticMap.polarBilin Q e x = 0
   rw [hval x, QuadraticMap.polarBilin_apply_apply]
@@ -94,7 +94,7 @@ private theorem smul_add_apply_mem_reflStab (hp : p ≠ 2) [Module.Finite (ZMod 
         omega) hoH hD.mem hD.isRefl
   have hhx : ∀ y, h (h y) = y := by
     intro y
-    simpa [LinearEquiv.mul_apply] using congrArg (fun f : U ≃ₗ[ZMod p] U => f y) hD.isRefl.1
+    simpa [mul_apply_eq_comp] using congrArg (fun f : U ≃ₗ[ZMod p] U => f y) hD.isRefl.1
   rw [hE]
   refine ⟨Submodule.smul_mem _ _ (Submodule.add_mem _ hx (apply_mem_commutatorSpace hD.mem hx)),
     LinearMap.mem_ker.mpr ?_⟩
@@ -107,7 +107,7 @@ private theorem smul_sub_apply_mem_movedSpace {x : U} (h2 : (2 : ZMod p) ≠ 0)
     (2 : ZMod p)⁻¹ • (x - h x) ∈ HardMathSupport.Kantor79.movedSpace h := by
   have hhx : ∀ y, h (h y) = y := by
     intro y
-    simpa [LinearEquiv.mul_apply] using congrArg (fun f : U ≃ₗ[ZMod p] U => f y) hh
+    simpa [mul_apply_eq_comp] using congrArg (fun f : U ≃ₗ[ZMod p] U => f y) hh
   refine HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 ?_
   have hneg : h (x - h x) = -(x - h x) := by
     rw [map_sub, hhx]
@@ -170,7 +170,7 @@ private theorem exists_mem_reflStab_ne_zero (hp : p ≠ 2) [Module.Finite (ZMod 
     exact ClassicalGroups.Orthogonal.PolarNondegOn.inf_ker h2 hS1 heVH hQe
   have he_ker : e ∉ LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) := by
     intro hmem
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hmem
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
     refine he0 (eq_zero_of_eq_neg h2 ?_)
     exact hmem.symm.trans hee
   have hfin : Module.finrank (ZMod p)
@@ -259,7 +259,7 @@ theorem exists_isOrthOvergroup_of_isOrthType_of_isIsom (hp : p ≠ 2) [Module.Fi
     obtain ⟨x, hx, y, hy, hxr, hyr, hlt⟩ := hd₁ hp3
     exact ⟨x, hD.split.2.2.2.2 hx, y, hD.split.2.2.2.2 hy, hxr, hyr, hlt⟩
   · intro v hv
-    rw [hVB, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hVB, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact mem_centralizerSpace.mp hv h hD.mem
 
 theorem exists_isOrthOvergroup_of_isOrthType_movedGroup (hp : p ≠ 2) [Module.Finite (ZMod p) U]

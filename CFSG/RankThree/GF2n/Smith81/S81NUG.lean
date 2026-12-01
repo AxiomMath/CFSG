@@ -151,11 +151,11 @@ theorem exists_fixed_vec [Finite K] [CharP K 2] (H : Subgroup (GL (Fin 6) K))
     { smul := fun g s => ⟨rho K (g : GL (Fin 6) K) s.1, hinv (g : GL (Fin 6) K) g.2 s.1 s.2⟩
       one_smul := fun s => Subtype.ext (by
         show rho K (1 : GL (Fin 6) K) s.1 = s.1
-        rw [s81n_rho_one (K := K), Module.End.one_apply])
+        rw [s81n_rho_one (K := K), one_apply_eq_self])
       mul_smul := fun g g' s => Subtype.ext (by
         show rho K ((g : GL (Fin 6) K) * (g' : GL (Fin 6) K)) s.1 =
           rho K (g : GL (Fin 6) K) (rho K (g' : GL (Fin 6) K) s.1)
-        rw [rho_mul, Module.End.mul_apply]) }
+        rw [rho_mul, mul_apply_eq_comp]) }
   have hG : IsPGroup 2 H := by
     refine isPGroup_iff_pow_pow_eq_one.2 fun g => ⟨2, ?_⟩
     have h := h4 (g : GL (Fin 6) K) g.2
@@ -198,18 +198,18 @@ theorem exists_fixed_vec_of_gens [Finite K] [CharP K 2] (lev : Fin 6 → ℕ) (h
       exact hinv i j hij c hP
     | one =>
       intro s hs
-      rw [s81n_rho_one (K := K), Module.End.one_apply]
+      rw [s81n_rho_one (K := K), one_apply_eq_self]
       exact hs
     | mul x y _ _ hx hy =>
       intro s hs
-      rw [rho_mul, Module.End.mul_apply]
+      rw [rho_mul, mul_apply_eq_comp]
       exact hx _ (hy s hs)
     | inv x hx ih =>
       intro s hs
       have e : x * (x * (x * x)) = x ^ 4 := by
         simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       have hxinv : x⁻¹ = x * (x * x) := inv_eq_of_mul_eq_one_right (e.trans (hH4 x hx))
-      rw [hxinv, rho_mul, rho_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [hxinv, rho_mul, rho_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       exact ih _ (ih _ (ih _ hs))
   obtain ⟨s, hs, hs0, hfix⟩ :=
     exists_fixed_vec (K := K) (Subgroup.closure (transvSetP Pos)) hH4 S hS hstab

@@ -258,11 +258,11 @@ theorem card_centralizer_x_t' (hn : n = 5 ∨ n = 6 ∨ n = 7) (hG4 : pRank 2 G 
     constructor
     · intro hf
       have := congrArg (fun z : ↥(Fgrp n) => ((z : Fgrp n) : Amb n).1) hf
-      simpa [σ] using this
+      simpa [σ, Commute, SemiconjBy] using this
     · intro hf
       apply Subtype.ext
       refine Prod.ext ?_ ?_
-      · simpa [σ] using hf
+      · simpa [σ, Commute, SemiconjBy] using hf
       · show ((f : Fgrp n) : Amb n).2 * ((ι T' : Fgrp n) : Amb n).2 =
           ((ι T' : Fgrp n) : Amb n).2 * ((f : Fgrp n) : Amb n).2
         rw [hT'f.2]; simp

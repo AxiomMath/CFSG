@@ -133,7 +133,7 @@ theorem phi_pi_mem_Rsp (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B) (hs : S
   have hTy : C.φ (C.M₀.π (x * y * x⁻¹)) = orthTensor g o (C.φ (C.M₀.π y)) := hx y hy
   have h1 : T (C.M₀.π y) - C.M₀.π y = C.M₀.π d := by simpa using he'
   refine ⟨C.φ (C.M₀.π y), ?_⟩
-  simp only [LinearMap.sub_apply, Module.End.one_apply, orthTensorLin_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, orthTensorLin_apply]
   calc orthTensor g o (C.φ (C.M₀.π y)) - C.φ (C.M₀.π y)
       = C.φ (C.M₀.π (x * y * x⁻¹)) - C.φ (C.M₀.π y) := by rw [hTy]
     _ = C.φ (T (C.M₀.π y) - C.M₀.π y) := by rw [hTπ y hy, map_sub]

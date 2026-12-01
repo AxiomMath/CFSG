@@ -35,7 +35,7 @@ theorem Q_le_H (S : ThSetting G) : S.Q ≤ S.H :=
   Subgroup.map_subtype_le (generalizedFitting S.H)
 
 theorem z_mem_Q (S : ThSetting G) : S.z ∈ S.Q := by
-  have hzH : S.z ∈ S.H := Subgroup.mem_centralizer_singleton_iff.mpr (by group)
+  have hzH : S.z ∈ S.H := Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl S.z)
   have hcenter : Subgroup.center S.H ≤ generalizedFitting S.H := by
     rw [generalizedFitting]
     exact le_sup_of_le_left (le_sSup ⟨inferInstance, inferInstance⟩)

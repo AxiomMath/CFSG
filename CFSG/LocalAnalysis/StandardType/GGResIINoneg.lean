@@ -64,7 +64,7 @@ private theorem ggResII_prod_fix {ι : Type} (r : ι → (V ≃ₗ[ZMod p] V)) {
     (hr : ∀ i, r i z = z) (ws : List ι) : (ws.map r).prod z = z := by
   induction ws with
   | nil => rfl
-  | cons i ws ih => rw [List.map_cons, List.prod_cons, LinearEquiv.mul_apply, ih, hr]
+  | cons i ws ih => rw [List.map_cons, List.prod_cons, mul_apply_eq_comp, ih, hr]
 
 private theorem ggResII_prod_mem {ι κ : Type} (g : ι → (V ≃ₗ[ZMod p] V)) (f : κ → ι)
     (ws : List κ) : (ws.map (fun i => g (f i))).prod ∈ Subgroup.closure (Set.range g) := by

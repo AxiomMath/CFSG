@@ -1540,6 +1540,7 @@ theorem f4Phi3UniNative (K : Type) [Field K] [Finite K] (hK3 : 3 ≤ Nat.card K)
   have hcard : (Nat.card (adjointGroup .F4 K)).factorization p =
       2 * (Nat.card SL(3, K)).factorization p := by
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4,
       padicValNat_ordF4_of_orderOf_eq_three hp hp5 hq2 hord,
       padicValNat_card_SL_of_orderOf_eq K hp (by norm_num)
@@ -1605,6 +1606,7 @@ theorem e8Phi5UniNative (K : Type) [Field K] [Finite K]
   have hcard : (Nat.card (adjointGroup .E8 K)).factorization p =
       2 * (Nat.card SL(5, K)).factorization p := by
     rw [Nat.factorization_def _ hp, Nat.factorization_def _ hp,
+      ← Nat.padicValNat_def, ← Nat.padicValNat_def,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E8,
       padicValNat_ordE8_of_orderOf_eq_five hp (by omega) hq2 hord,
       padicValNat_card_SL_of_orderOf_eq K hp (by norm_num)
@@ -2066,7 +2068,7 @@ theorem uniClosure_twistedGroup_three {K : Type} [Field K] [Finite K] (σ : K �
   have hLfix : Matrix.SpecialLinearGroup.map σ.toRingHom L = L := by
     refine Subtype.ext ?_
     ext i j
-    simp only [L, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    simp only [L, Matrix.SpecialLinearGroup.map_apply_coe, 
       Matrix.map_apply]
     exact (M.1 i j).2
   have hnhJ : nh ∈ FixedSub σ :=
@@ -3589,7 +3591,7 @@ theorem uniPlaneClosure_triality_tauA_excD4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
     rintro _ ⟨Y, rfl⟩
     refine Subtype.ext ?_
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact (Y.1 i j).2
   have hRN : sl2Range F K ≤ N := by
     intro Y hY

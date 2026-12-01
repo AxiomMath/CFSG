@@ -67,7 +67,7 @@ theorem mem_center_of_mem_inf_of_quasisimple [Finite Γ] {C R : Subgroup Γ}
       exact ⟨⟨x, hx⟩, hxy⟩
     have hnil : Group.IsNilpotent (↥C ⧸ Subgroup.center ↥C) := hS2.isNilpotent
     have hsolv : Group.IsSolvable (↥C ⧸ Subgroup.center ↥C) := by
-      have := hnil; exact IsNilpotent.to_isSolvable
+      have := hnil; exact Group.IsNilpotent.to_isSolvable
     have hcomm := (IsSimpleGroup.comm_iff_isSolvable (G := ↥C ⧸ Subgroup.center ↥C)).mpr hsolv
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact hab (hcomm a b)

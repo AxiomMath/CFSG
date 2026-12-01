@@ -104,7 +104,7 @@ theorem ivk93w_l3_key {F : Type} [Field F] [Finite F] {x : StatedProj (StatedSL 
   obtain ⟨g₀, hg₀⟩ := Matrix.ProjGenLinGroup.mk_surjective (φ a)
   have hg₀A : Matrix.ProjGenLinGroup.mk g₀ ∈
       centralizer ({Matrix.ProjGenLinGroup.mk A} : Set (Matrix.ProjGenLinGroup (Fin 3) F)) := by
-    rw [mem_centralizer_singleton_iff, hg₀, ← hA, ← map_mul, ← map_mul, hax]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, hg₀, ← hA, ← map_mul, ← map_mul, hax]
   have hcomm := ivk93w_comm_of_odd (by decide : Odd 3) A hinv g₀ hg₀A
   let g : ↥(centralizer ({A} : Set (GL (Fin 3) F))) :=
     ⟨g₀, Subgroup.mem_centralizer_singleton_iff.2 hcomm⟩

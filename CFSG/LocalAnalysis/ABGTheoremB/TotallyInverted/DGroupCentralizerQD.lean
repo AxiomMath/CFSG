@@ -197,7 +197,7 @@ theorem aSeven_exists_le_centralizer_of_kleinFour {H : Type} [Group H] [Finite H
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h := Subgroup.mem_centralizer_singleton_iff.mp (hKv ⟨k, hk, rfl⟩)
   apply φ.injective
-  simpa using h
+  simpa using h.eq
 
 end ASeven
 

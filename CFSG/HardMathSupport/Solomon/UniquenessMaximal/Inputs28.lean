@@ -53,8 +53,8 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
       (∀ φ : MulAut W, φ ^ 3 = 1 → ∃ w : W, φ = MulAut.conj w) ∧
         Subgroup.center W = ⊥ ∧ ∀ q : ℕ, q.Prime → q ∣ Nat.card W → q = 2 ∨ q = 3) ∧
     (¬ Group.IsSolvable W →
-      (IsSimpleGroup ↥(⨅ n : ℕ, derivedSeries W n) ∧
-        ∃ a b : ↥(⨅ n : ℕ, derivedSeries W n), a * b ≠ b * a) ∧
-      ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ Nat.card W → q ∣ Nat.card ↥(⨅ n : ℕ, derivedSeries W n))
+      (IsSimpleGroup ↥(⨅ n : ℕ, Subgroup.derivedSeries W n) ∧
+        ∃ a b : ↥(⨅ n : ℕ, Subgroup.derivedSeries W n), a * b ≠ b * a) ∧
+      ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ Nat.card W → q ∣ Nat.card ↥(⨅ n : ℕ, Subgroup.derivedSeries W n))
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal

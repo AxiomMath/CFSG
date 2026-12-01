@@ -64,7 +64,7 @@ theorem nW_mem_GG_of_mem_FF [CharP K 2] (w : W7 K)
       Finsupp.single a 1 := by
     intro a
     have h := congrArg (fun f : Module.End K (V K) => f (Finsupp.single a 1)) (Units.inv_mul n)
-    simp only [Module.End.mul_apply, Module.End.one_apply] at h
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at h
     rw [hπ a] at h
     exact h
   have hdeg : ∀ a, pr (π a) theta = pr a theta := by
@@ -90,7 +90,7 @@ theorem nW_mem_GG_of_mem_FF [CharP K 2] (w : W7 K)
         (n : Module.End K (V K)) (Finsupp.single a' 1) := by rw [hπ a, hπ a', h]
     have e' : (Finsupp.single a (1 : K) : V K) = Finsupp.single a' 1 := by
       have := congrArg (fun v : V K => ((n⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) v) e
-      simpa only [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply] using this
+      simpa only [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self] using this
     exact Finsupp.single_left_injective one_ne_zero e'
   have hsurj : Function.Surjective π := Finite.injective_iff_surjective.1 hinj
   have hP : PresPiece (n : Module.End K (V K)) := by

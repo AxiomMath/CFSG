@@ -88,7 +88,7 @@ theorem qtwoDL1_orthAut_of_fix_six_of_isometry {V : Type} [AddCommGroup V] [Modu
       (Fin (2 * 4) → K)).toLinearMap - 1) =
       (LinearMap.ker ((b : V ≃ₗ[K] V).toLinearMap - 1)).map e.toLinearEquiv.toLinearMap := by
     ext v
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, Submodule.mem_map]
     constructor
     · intro hv
@@ -187,7 +187,7 @@ theorem qtwoDL1_oChart_finrank_single {p : ℕ} [Fact p.Prime] {G : Type} [Group
   have hker : LinearMap.ker ((Φ.Δ.τ f).toLinearMap - 1) =
       (LinearMap.ker π).map C.χ.symm.toLinearMap := by
     ext v
-    simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero, Submodule.mem_map]
     change Φ.Δ.τ f v = v ↔ ∃ w, π w = 0 ∧ C.χ.symm w = v
     rw [hfix]

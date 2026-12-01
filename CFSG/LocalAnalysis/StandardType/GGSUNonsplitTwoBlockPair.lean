@@ -25,12 +25,12 @@ theorem aeval_eq_of_eqOn {X Y : Module.End K V} {U : Submodule K V} (hX : ∀ u 
     | zero => intro u _; rfl
     | succ k ih =>
       intro u hu
-      rw [pow_succ, Module.End.mul_apply, ih _ (hX u hu), pow_succ, Module.End.mul_apply,
+      rw [pow_succ, mul_apply_eq_comp, ih _ (hX u hu), pow_succ, mul_apply_eq_comp,
         hXY u hu]
   induction P using Polynomial.induction_on' with
   | add P Q hP hQ => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, hP, hQ]
   | monomial k c =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply, hpow k u hu]
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp, hpow k u hu]
 
 theorem range_pow_sub_one_le (Y : Module.End K V) (j : ℕ) :
     LinearMap.range (Y ^ j - 1) ≤ LinearMap.range (Y - 1) := by
@@ -47,7 +47,7 @@ theorem exists_monic_of_irreducible {g : K[X]} (hg : Irreducible g) :
       rw [mul_assoc, ← C_mul, inv_mul_cancel₀ (leadingCoeff_ne_zero.mpr hg0), C_1, mul_one]⟩,
     fun X => ?_⟩
   ext v
-  simp only [LinearMap.mem_ker, map_mul, aeval_C, Module.End.mul_apply,
+  simp only [LinearMap.mem_ker, map_mul, aeval_C, mul_apply_eq_comp,
     Module.algebraMap_end_apply, map_smul, smul_eq_zero, hc, false_or]
 
 end General
@@ -84,8 +84,8 @@ theorem mem_primaryFactors_of_ker {V : Type} [AddCommGroup V] [Module K V] [Fini
   by_contra hnd
   obtain ⟨a, b, hab⟩ := hg.coprime_iff_not_dvd.mpr hnd
   apply hw0
-  have h1 : aeval X (a * g + b * minpoly K X) w = w := by rw [hab, map_one, Module.End.one_apply]
-  rw [map_add, map_mul, map_mul, minpoly.aeval, mul_zero, add_zero, Module.End.mul_apply, hw,
+  have h1 : aeval X (a * g + b * minpoly K X) w = w := by rw [hab, map_one, one_apply_eq_self]
+  rw [map_add, map_mul, map_mul, minpoly.aeval, mul_zero, add_zero, mul_apply_eq_comp, hw,
     map_zero] at h1
   exact h1.symm
 
@@ -95,22 +95,22 @@ theorem le_range_of_fpf {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module
     (hfix : ∀ u ∈ U, Y u = u → u = 0) (hZY : ∀ u ∈ U, Z u = Y u) :
     U ≤ LinearMap.range (Z - 1) := by
   have hT : ∀ u ∈ U, (Y - 1) u ∈ U := fun u hu => by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact U.sub_mem (hYU u hu) hu
   set T := (Y - 1).restrict hT with hTdef
   have hinj : Function.Injective T := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro u hu
     have h1 := congrArg Subtype.val hu
-    rw [LinearMap.coe_restrict_apply, LinearMap.sub_apply, Module.End.one_apply,
+    rw [LinearMap.coe_restrict_apply, LinearMap.sub_apply, one_apply_eq_self,
       Submodule.coe_zero] at h1
     exact Subtype.ext (hfix u u.2 (sub_eq_zero.mp h1))
   intro u hu
   obtain ⟨w, hw⟩ := (LinearMap.injective_iff_surjective.mp hinj) ⟨u, hu⟩
   refine ⟨w, ?_⟩
   have h1 : (Y - 1) (w : V) = u := congrArg Subtype.val hw
-  rw [LinearMap.sub_apply, Module.End.one_apply] at h1
-  rw [LinearMap.sub_apply, Module.End.one_apply, hZY w w.2, h1]
+  rw [LinearMap.sub_apply, one_apply_eq_self] at h1
+  rw [LinearMap.sub_apply, one_apply_eq_self, hZY w w.2, h1]
 
 theorem two_le_finrank_rng (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
     {y : ↥(unitarySU 2 f K n)} (hy : y ∈ A) (hy1 : y ≠ 1) : 2 ≤ finrank K (rng y) := by
@@ -122,7 +122,7 @@ theorem two_le_finrank_rng (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
     apply hy1
     refine eq_of_lin_apply fun v => ?_
     have h1 : (lin y - 1) v ∈ rng y := ⟨v, rfl⟩
-    rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+    rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
     rw [h1, lin_one]
     rfl
   by_contra hlt
@@ -138,10 +138,10 @@ theorem two_le_finrank_rng (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hyv, smul_smul, pow_succ]
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hyv, smul_smul, pow_succ]
   have hcp : c ^ p = 1 := by
     have h2 := hpow p
-    rw [hA.lin_pow hy, Module.End.one_apply] at h2
+    rw [hA.lin_pow hy, one_apply_eq_self] at h2
     have h3 : (c ^ p - 1) • (v : Fin n → K) = 0 := by rw [sub_smul, ← h2, one_smul, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_right hv0')
   have hBv : B v v ≠ 0 := by
@@ -203,7 +203,7 @@ theorem exists_twoCopy (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
     intro Y U hY k u hu
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ, Module.End.mul_apply, hY u hu, ih]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hY u hu, ih]
   have hy₁1 : lin y₁ ≠ 1 := fun h1 => hy₁.ne_one (lin_injective (h1.trans lin_one.symm))
   have hy₂1 : lin y₂ ≠ 1 := fun h1 => hy₂.ne_one (lin_injective (h1.trans lin_one.symm))
   obtain ⟨g₀, hg₀, hg₀d, hg₀k⟩ :=
@@ -230,17 +230,17 @@ theorem exists_twoCopy (h : UnitaryFieldData 2 f K) (hA : MaxElemAb p A)
   have hinv₁ : ∀ u ∈ U₁, lin x u ∈ U₁ := rng_inv hA hy₁.mem hxA
   have hinv₂ : ∀ u ∈ U₂, lin x u ∈ U₂ := rng_inv hA hy₂.mem hxA
   have hxU₁ : ∀ u ∈ U₁, lin x u = lin y₁ u := fun u hu => by
-    rw [hlinx, Module.End.mul_apply, hfixpow hy₂.triv j u hu]
+    rw [hlinx, mul_apply_eq_comp, hfixpow hy₂.triv j u hu]
   have hU₂y₂ : ∀ w ∈ U₂, (lin y₂ ^ j) w ∈ U₂ := fun w hw => by
     rw [← SUTB.lin_pow]
     exact rng_inv hA hy₂.mem (A.pow_mem hy₂.mem j) w hw
   have hxU₂ : ∀ w ∈ U₂, lin x w = (lin y₂ ^ j) w := fun w hw => by
-    rw [hlinx, Module.End.mul_apply, hy₁U₂ _ (hU₂y₂ w hw)]
+    rw [hlinx, mul_apply_eq_comp, hy₁U₂ _ (hU₂y₂ w hw)]
   have hxM : ∀ v ∈ (U₁ ⊔ U₂).orthogonalBilin B, lin x v = v := by
     intro v hv
     have hv₁ := triv_orth_rng hA hy₁.mem v (orth_anti le_sup_left hv)
     have hv₂ := triv_orth_rng hA hy₂.mem v (orth_anti le_sup_right hv)
-    rw [hlinx, Module.End.mul_apply, hfixpow (U := Submodule.span K {v}) (fun u hu => by
+    rw [hlinx, mul_apply_eq_comp, hfixpow (U := Submodule.span K {v}) (fun u hu => by
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hu
       rw [map_smul, hv₂]) j v (Submodule.mem_span_singleton_self v), hv₁]
   obtain ⟨w₁, hw₁, hw₁0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hgk₁

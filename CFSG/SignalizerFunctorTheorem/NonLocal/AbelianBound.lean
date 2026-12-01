@@ -95,7 +95,7 @@ theorem pow_le_card_of_abelian_subgroup {X Γ : Type*} [Group X] [Group Γ] (φ 
         have := congrFun h ⟨0, hm⟩
         simp [v] at this
       have h3 := LinearMap.congr_fun h2 v
-      simp only [LinearMap.smul_apply, Module.End.one_apply] at h3
+      simp only [LinearMap.smul_apply, one_apply_eq_self] at h3
       exact smul_left_injective F hv0 (h3.trans (one_smul F v).symm)
     let ι : Zs → {u : F // u ^ r = 1} := fun g => ⟨c g, hc_root g⟩
     have hι : Function.Injective ι := fun g h hgh => hc_inj (congrArg Subtype.val hgh)

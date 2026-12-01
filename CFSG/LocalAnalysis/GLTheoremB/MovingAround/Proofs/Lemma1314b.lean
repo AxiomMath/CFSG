@@ -120,7 +120,7 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hCM : C ≤ M := inf_le_left
   have hmemC : ∀ {x : G}, x ∈ C ↔ x ∈ M ∧ x * d = d * x := by
     intro x
-    rw [hCdef, Subgroup.mem_inf, Cg, Subgroup.mem_centralizer_singleton_iff]
+    rw [hCdef, Subgroup.mem_inf, Cg, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hAC : A ≤ C := fun a ha => hmemC.2 ⟨hAM ha, (elemAbelian_comm hAel hdA ha).symm⟩
   have hAp' : IsPGroup p ↥A := isPGroup_of_isElemAbelian' hAel
   obtain ⟨Pd, hPd, hAPd⟩ := exists_isSylowIn_above hAC hAp'

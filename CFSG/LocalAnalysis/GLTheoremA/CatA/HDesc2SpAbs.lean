@@ -42,7 +42,7 @@ theorem sq_eq_one_of_trivial_on_lagrangian (F : ReflForm K V) (ρ : E →* Modul
     refine LinearMap.ext fun v => ?_
     have h := hy _ (hmem v)
     rw [map_sub] at h
-    rw [map_mul, Module.End.mul_apply, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp, one_apply_eq_self]
     have h2 := add_self_eq_zero_V (K := K) (ρ y v)
     have h3 := add_self_eq_zero_V (K := K) v
     calc ρ y (ρ y v) = (ρ y v - v) + ρ y v := by rw [← h]; abel
@@ -128,10 +128,10 @@ theorem casePoint (hP3 : ∀ d : K, d ^ 3 = 1 → d = 1) [FiniteDimensional K V]
       _ = π := hsumconst π
   have hππ' : ∀ v, π (π v) = π v := fun v => by
     have := congrArg (fun f : Module.End K V => f v) hππ
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hfixπ : ∀ (u : V) (y : E), ρ y (π u) = π u := fun u y => by
     have := congrArg (fun f : Module.End K V => f u) (hρπ y)
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hπv : ∀ v : V, (∀ y : E, ρ y v = v) → π v = v := by
     intro v hv
     rw [hπ, LinearMap.sum_apply]
@@ -143,7 +143,7 @@ theorem casePoint (hP3 : ∀ d : K, d ^ 3 = 1 → d = 1) [FiniteDimensional K V]
     intro y x hx
     rw [LinearMap.mem_ker] at hx ⊢
     have := congrArg (fun f : Module.End K V => f x) (hπρ y)
-    simpa [Module.End.mul_apply, hx] using this
+    simpa [mul_apply_eq_comp, hx] using this
   have horth : ∀ v ∈ LinearMap.range π, ∀ x ∈ LinearMap.ker π, F.β v x = 0 := by
     intro v hv x hx
     obtain ⟨u, rfl⟩ := hv
@@ -165,7 +165,7 @@ theorem casePoint (hP3 : ∀ d : K, d ^ 3 = 1 → d = 1) [FiniteDimensional K V]
     have : ρ y = 1 := by
       refine LinearMap.ext fun v => ?_
       have hv : v = π v + (v - π v) := by abel
-      rw [Module.End.one_apply]
+      rw [one_apply_eq_self]
       conv_lhs => rw [hv]
       rw [map_add, hfixπ v y, hX _ (hdecomp v)]
       abel
@@ -248,9 +248,9 @@ theorem card_le_three_of_stable_isotropic (hP3 : ∀ d : K, d ^ 3 = 1 → d = 1)
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ', Module.End.mul_apply, ih, map_smul, hc', smul_smul, pow_succ]
+          rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc', smul_smul, pow_succ]
       have h3 : (ρ y ^ 3) (w₀ : V) = (w₀ : V) := by
-        rw [← map_pow, hE3 y, map_one, Module.End.one_apply]
+        rw [← map_pow, hE3 y, map_one, one_apply_eq_self]
       rw [hpow] at h3
       have : (c ^ 3 - 1) • (w₀ : V) = 0 := by rw [sub_smul, h3, one_smul, sub_self]
       rcases smul_eq_zero.mp this with h | h

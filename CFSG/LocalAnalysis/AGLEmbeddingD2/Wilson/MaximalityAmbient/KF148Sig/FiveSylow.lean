@@ -18,7 +18,7 @@ theorem subsingleton_sylow_five {Z : Type*} [Group Z] [Finite Z] (hZ : Nat.card 
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     omega
   have hfac : (Nat.card Z).factorization 5 = 1 := by
-    rw [Nat.factorization_def _ Nat.prime_five]
+    rw [← Nat.primeFactorsList_count_eq]
     rcases hn with h | h | h | h <;> rw [h] <;> decide +kernel
   let P : Sylow 5 Z := default
   have hPcard : Nat.card P = 5 := by rw [Sylow.card_eq_multiplicity, hfac, pow_one]

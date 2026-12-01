@@ -54,7 +54,7 @@ open CFSG.Monster.B.TwoA.Amalgam (e6 Rsp)
 
 theorem wAct_conj (u t : Kstab v0) (x : Wv v0) :
     wAct v0 (u⁻¹ * t * u) x = wAct v0 u (wAct v0 t (wAct v0 u⁻¹ x)) := by
-  rw [wAct_mul, wAct_mul, Module.End.mul_apply, Module.End.mul_apply]
+  rw [wAct_mul, wAct_mul, mul_apply_eq_comp, mul_apply_eq_comp]
 
 @[expose] def wActEquiv (u : Kstab v0) : Wv v0 ≃ₗ[ZMod 2] Wv v0 :=
   LinearEquiv.ofLinearMap (wAct v0 u) (wAct v0 u⁻¹) (LinearMap.ext fun x => wAct_apply_inv u x)
@@ -108,10 +108,10 @@ theorem mem_usigOrbit_iff_wAct
   constructor
   · rintro ⟨v, hv, rfl⟩
     refine ⟨v * u, Usig.mul_mem hv hu, ?_⟩
-    rw [wAct_mul, Module.End.mul_apply]
+    rw [wAct_mul, mul_apply_eq_comp]
   · rintro ⟨v, hv, e⟩
     refine ⟨v * u⁻¹, Usig.mul_mem hv (Usig.inv_mem hu), ?_⟩
-    rw [wAct_mul, Module.End.mul_apply, e, wAct_inv_apply]
+    rw [wAct_mul, mul_apply_eq_comp, e, wAct_inv_apply]
 
 theorem coe_conj_genU
     (u : Usig) :
@@ -213,7 +213,7 @@ theorem singPt_twelve_not_mem :
   rw [singPt_twelve, transvU_sigmaAct isSingPt_Rsp, transvU_Rsp, coe_conj_genU] at h
   have hu : wAct v0 ((genU 3 * genU 0 : Usig) : Kstab v0) (decW 1919652) = tauW := by
     rw [show ((genU 3 * genU 0 : Usig) : Kstab v0) = genK 3 * genK 0 from rfl, wAct_mul,
-      Module.End.mul_apply]
+      mul_apply_eq_comp]
     exact wAct_genK_three_zero_wit
   have hy : wAct v0 ((genU 3 * genU 0 : Usig) : Kstab v0)⁻¹ tauW = decW 1919652 := by
     rw [← hu, wAct_inv_apply]

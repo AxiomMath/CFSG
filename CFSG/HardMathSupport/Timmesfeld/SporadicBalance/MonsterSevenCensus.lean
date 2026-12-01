@@ -198,7 +198,7 @@ theorem gq_five_ne_one :
   rw [h1, isConj_one_right] at h
   exact zG_ne_one h
 
-theorem card_PSub_gq [Finite Gmat] :
+theorem card_PSub_gq :
     Nat.card (CFSG.KC.BM.PcFive.PSub (gq 0) qR) = 7 ^ 6 :=
   CFSG.KC.MonPcSeven.card_P pcHyp_gq gq_five_ne_one
 

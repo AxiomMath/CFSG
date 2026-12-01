@@ -137,17 +137,20 @@ section Pigeon
 open CFSG.QuasithinUnique.Ch1.SporLat CFSG.QuasithinUnique.Ch1.SporLat.M24
 
 
-theorem eq_of_card_9216 {Z : Subgroup G} (hZ : m24Ctx.S ≤ Z) (hc : Nat.card ↥Z = 9216) :
-    Z = m24Ctx.Y 5 ∨ Z = m24Ctx.Y 10 ∨ Z = m24Ctx.Y 12 := by
-  obtain ⟨j, hj, hZeq⟩ := m24_complete Z hZ
+theorem eq_of_card_9216 {Z : Subgroup G} (hZ : (m24Ctx m24Lat_of_cert).S ≤ Z)
+    (hc : Nat.card ↥Z = 9216) :
+    Z = (m24Ctx m24Lat_of_cert).Y 5 ∨ Z = (m24Ctx m24Lat_of_cert).Y 10 ∨
+      Z = (m24Ctx m24Lat_of_cert).Y 12 := by
+  obtain ⟨j, hj, hZeq⟩ := m24_complete m24Lat_of_cert Z hZ
   by_cases hj13 : j < 13
-  · have hmem : memberOrTop 13 m24Ctx.Y j = m24Ctx.Y j := by simp [memberOrTop, hj13]
+  · have hmem : memberOrTop 13 (m24Ctx m24Lat_of_cert).Y j = (m24Ctx m24Lat_of_cert).Y j := by
+      simp [memberOrTop, hj13]
     rw [hmem] at hZeq
-    rw [hZeq, m24_member_card j hj13] at hc
+    rw [hZeq, m24_member_card m24Lat_of_cert j hj13] at hc
     interval_cases j <;> simp_all
   · exfalso
     have hj' : j = 13 := by omega
-    have hmem : memberOrTop 13 m24Ctx.Y j = ⊤ := by simp [memberOrTop, hj13]
+    have hmem : memberOrTop 13 (m24Ctx m24Lat_of_cert).Y j = ⊤ := by simp [memberOrTop, hj13]
     rw [hmem] at hZeq
     rw [hZeq] at hc
     have h4 : Nat.card (⊤ : Subgroup G) = Nat.card G := Subgroup.card_top
@@ -169,10 +172,11 @@ theorem eq_of_three {A B C : Subgroup G} (hSA : Sg ≤ A) (hSB : Sg ≤ B) (hSC 
     (hAB : A ≠ B) (hAC : A ≠ C) (hBC : B ≠ C) {Z : Subgroup G} (hSZ : Sg ≤ Z)
     (hZc : Nat.card ↥Z = 9216) : Z = A ∨ Z = B ∨ Z = C := by
   have : Finite G := (CFSG.Sporadic.Mathieu.fam_m24_simplicity).1
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top Sg_sylow m24_S_sylow
+  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top Sg_sylow (m24_S_sylow m24Lat_of_cert)
   have hmap : ∀ X : Subgroup G, Sg ≤ X → Nat.card ↥X = 9216 →
-      X.map (MulAut.conj g).toMonoidHom = m24Ctx.Y 5 ∨ X.map (MulAut.conj g).toMonoidHom = m24Ctx.Y 10 ∨
-        X.map (MulAut.conj g).toMonoidHom = m24Ctx.Y 12 := by
+      X.map (MulAut.conj g).toMonoidHom = (m24Ctx m24Lat_of_cert).Y 5 ∨
+        X.map (MulAut.conj g).toMonoidHom = (m24Ctx m24Lat_of_cert).Y 10 ∨
+        X.map (MulAut.conj g).toMonoidHom = (m24Ctx m24Lat_of_cert).Y 12 := by
     intro X hSX hX
     refine eq_of_card_9216 ?_ ?_
     · rw [← hg]

@@ -161,14 +161,14 @@ private theorem card_win_eq_pow [Finite G] (c : Conf G n) (a : ℤ) {N : ℕ}
   rw [h, ← pow_add, Nat.sub_add_cancel hs]
 
 private theorem even_one_add_natCast (j : ℕ) : Even ((1 : ℤ) + j) ↔ ¬Even j := by
-  rw [add_comm, Int.even_add_one, Int.even_coe_nat]
+  rw [add_comm, Int.even_add_one, Int.even_natCast]
 
 private theorem card_win_zero_pow [Finite G] (c : Conf G n) {m : ℕ} (hm : 1 ≤ m) :
     (∑ j ∈ Finset.Ico 1 m, if Even j then c.dropExpS j else c.dropExpL j) ≤ 10 ∧
       Nat.card (win c.Q₁ c.Q₂ c.x₁ c.x₂ 0 ((m : ℤ) - 1)) = (2 ^ n) ^ (10 - ∑ j ∈ Finset.Ico 1 m,
         if Even j then c.dropExpS j else c.dropExpL j) := by
   have := c.card_win_eq_pow 0 (N := 10) (by rw [qv_zero_eq, c.card₁]) hm
-  simpa only [zero_add, Int.even_coe_nat] using this
+  simpa only [zero_add, Int.even_natCast] using this
 
 private theorem card_win_one_pow [Finite G] (c : Conf G n) {m : ℕ} (hm : 1 ≤ m) :
     (∑ j ∈ Finset.Ico 1 m, if Even j then c.dropExpL j else c.dropExpS j) ≤ 11 ∧
@@ -294,7 +294,7 @@ theorem pattern_admissible [Finite G] (c : Conf G n) : c.pattern.Admissible := b
     obtain ⟨h0, h0'⟩ := c.card_win_zero_pow hm
     obtain ⟨h1, h1'⟩ := c.card_win_one_pow hm
     have h := c.track.card_win_zero_eq c.le_normalizer₁ c.le_normalizer₂ (m : ℤ)
-      ((Int.even_coe_nat m).mpr he)
+      ((Int.even_natCast m).mpr he)
     rw [h0', h1'] at h
     have h2 := Nat.pow_right_injective (Nat.succ_le_of_lt c.one_lt_q) h
     omega

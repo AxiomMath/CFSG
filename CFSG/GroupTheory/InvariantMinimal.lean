@@ -19,7 +19,7 @@ theorem fixV_le_comap_fixV_of_commute (ρ : Representation (ZMod p) G V) {A : Su
   have hba : ρ a * ρ b = ρ b * ρ a := by
     rw [← map_mul, ← map_mul, hb a ha]
   change ρ a (ρ b v) = ρ b v
-  rw [← Module.End.mul_apply, hba, Module.End.mul_apply, hv a ha]
+  rw [← mul_apply_eq_comp, hba, mul_apply_eq_comp, hv a ha]
 
 theorem exists_minimal_invariant_submodule [Finite G] [Finite V]
     (ρ : Representation (ZMod p) G V) {U : Submodule (ZMod p) V} (hU : U ≠ ⊥)

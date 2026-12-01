@@ -164,19 +164,19 @@ theorem mem_zeroIdx_iff (μ : Fin Tag.E6.rank → ℤ) (n : ℕ) :
       simp [KacData.IsZ, zlC]
     · rw [idxNode_succ' (j := 1) (by decide)]
       simp [KacData.IsZ, zlC]
-      try rfl
+      rfl
     · rw [idxNode_succ' (j := 2) (by decide)]
       simp [KacData.IsZ, zlC]
-      try rfl
+      rfl
     · rw [idxNode_succ' (j := 3) (by decide)]
       simp [KacData.IsZ, zlC]
-      try rfl
+      rfl
     · rw [idxNode_succ' (j := 4) (by decide)]
       simp [KacData.IsZ, zlC]
-      try rfl
+      rfl
     · rw [idxNode_succ' (j := 5) (by decide)]
       simp [KacData.IsZ, zlC]
-      try rfl
+      rfl
   · have : ¬ n < 7 := by omega
     simp only [this, false_and, false_iff]
     unfold zlC

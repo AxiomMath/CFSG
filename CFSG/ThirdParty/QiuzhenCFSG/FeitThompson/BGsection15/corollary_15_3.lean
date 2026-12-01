@@ -1056,7 +1056,7 @@ private theorem CFSG.section15_conjNormal_subgroupOf_map_subtype
     rcases Subgroup.mem_map.mp hx with ⟨y, hyH, rfl⟩
     have hyN : y ∈ N := hHN hyH
     have hconjN : g * y * g⁻¹ ∈ N :=
-      Subgroup.Normal.conj_mem (inferInstance : N.Normal) y hyN g
+      (inferInstance : N.Normal).conj_mem y hyN g
     refine Subgroup.mem_map.mpr ⟨⟨g * y * g⁻¹, hconjN⟩, ?_, rfl⟩
     let z : H.subgroupOf N := ⟨⟨y, hyN⟩, by simpa [Subgroup.mem_subgroupOf] using hyH⟩
     refine Subgroup.mem_map.mpr ⟨z, z.property, ?_⟩

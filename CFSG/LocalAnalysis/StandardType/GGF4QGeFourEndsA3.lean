@@ -100,12 +100,12 @@ theorem ggF4Ends_false_of_A3_join {G : Type} [Group G] [Finite G] {p : ℕ} {Bs 
     (CoxeterMatrix.F₄.toCoxeterSystem.lift ⟨f4ChiB, f4ChiB_liftable⟩).comp e.symm.toMonoidHom
   have hχA : ∀ i, χA (e (CoxeterMatrix.F₄.simple i)) = f4ChiA i := by
     intro i
-    simp only [χA, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
-      ← CoxeterMatrix.toCoxeterSystem_simple, CoxeterSystem.lift_apply_simple]
+    simp only [χA, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    exact CoxeterSystem.lift_apply_simple (cs := CoxeterMatrix.F₄.toCoxeterSystem) f4ChiA_liftable i
   have hχB : ∀ i, χB (e (CoxeterMatrix.F₄.simple i)) = f4ChiB i := by
     intro i
-    simp only [χB, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
-      ← CoxeterMatrix.toCoxeterSystem_simple, CoxeterSystem.lift_apply_simple]
+    simp only [χB, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    exact CoxeterSystem.lift_apply_simple (cs := CoxeterMatrix.F₄.toCoxeterSystem) f4ChiB_liftable i
   have hclass : ∀ a : ↥(AL ⊔ AK), GGIsReflection p (a : MulAut ↥Bs) → χA a = 1 ∨ χB a = 1 := by
     intro a ha
     obtain ⟨i, g, rfl⟩ := hrefl a ha

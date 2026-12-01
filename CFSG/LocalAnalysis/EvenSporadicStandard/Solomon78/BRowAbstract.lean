@@ -69,19 +69,19 @@ theorem centerInvAt_babyInv_zero (hT3 : BabyTableIII) (hT4 : BabyTableIV) {a : B
       _ = 1 := Set.ncard_singleton z
   exact absurd hle1 (not_le.2 (one_lt_babyOrbitSize j))
 
-theorem centerInvAt_of_sylow_center [Finite B] (T : Sylow 2 B) {Z : B}
+theorem centerInvAt_of_sylow_center (T : Sylow 2 B) {Z : B}
     (hZc : ∀ p ∈ (T : Subgroup B), p * Z = Z * p)
     (hZ : ∀ z ∈ (T : Subgroup B), (∀ p ∈ (T : Subgroup B), p * z = z * p) → z = 1 ∨ z = Z)
     {a : B} (h : IsConj a Z) : CenterInvAt a :=
   CenterInvAt.of_isConj h fun _ hzz hzc =>
     centerInvolutionsAt_of_sylow T hZc hZ hzz hzc
 
-theorem centerInvAt_babyInv_one [Finite B] (hT3 : BabyTableIII) (hS : BabySylowCenter) {a : B}
+theorem centerInvAt_babyInv_one (hT3 : BabyTableIII) (hS : BabySylowCenter) {a : B}
     (ha : BabyInv 1 a) : CenterInvAt a := by
   obtain ⟨T, Z, hZ1, hZc, hZ⟩ := hS
   exact centerInvAt_of_sylow_center T hZc hZ (hT3.2 1 a Z ha hZ1)
 
-theorem centerInvolutions_baby [Finite B] (hT3 : BabyTableIII) (hT4 : BabyTableIV)
+theorem centerInvolutions_baby (hT3 : BabyTableIII) (hT4 : BabyTableIV)
     (hS : BabySylowCenter) (hW3 : BabyCenterW3) (hW4 : BabyCenterW4) : CenterInvolutions B := by
   intro a z ha hzz _ hzc
   obtain ⟨k, hk⟩ := hT3.1 a ha
@@ -91,19 +91,19 @@ theorem centerInvolutions_baby [Finite B] (hT3 : BabyTableIII) (hT4 : BabyTableI
   · exact hW3 a hk z hzz hzc
   · exact hW4 a hk z hzz hzc
 
-theorem conjCommutes_baby_zero [Finite B] (hT3 : BabyTableIII) (hF1 : BabyW1Commute) {u a : B}
+theorem conjCommutes_baby_zero (hT3 : BabyTableIII) (hF1 : BabyW1Commute) {u a : B}
     (hu : BabyInv 0 u) (ha : orderOf a = 2) : ConjCommutes u a := by
   obtain ⟨Y', hY', hc⟩ := hF1 a ha
   exact ConjCommutes.congr_left (hT3.2 0 u Y' hu hY') (ConjCommutes.of_commute hc)
 
-theorem conjCommutes_baby_one [Finite B] (hT3 : BabyTableIII) (hS : BabySylowCenter) {u a : B}
+theorem conjCommutes_baby_one (hT3 : BabyTableIII) (hS : BabySylowCenter) {u a : B}
     (hu : BabyInv 1 u) (ha : orderOf a = 2) : ConjCommutes u a := by
   obtain ⟨T, Z, hZ1, hZc, -⟩ := hS
   obtain ⟨h, hh⟩ := exists_conj_commute_of_mem_sylow T hZc
     (mul_self_eq_one_of_orderOf_eq_two' ha)
   exact ConjCommutes.congr_left (hT3.2 1 u Z hu hZ1) ⟨h, hh⟩
 
-theorem involutionsCommute_baby [Finite B] (hT3 : BabyTableIII) (hF1 : BabyW1Commute)
+theorem involutionsCommute_baby (hT3 : BabyTableIII) (hF1 : BabyW1Commute)
     (hS : BabySylowCenter) (hpair : BabyW3W4Commute) : InvolutionsCommute B := by
   refine involutionsCommute_of_conjCommutes fun u a hu ha => ?_
   obtain ⟨k, hk⟩ := hT3.1 u hu

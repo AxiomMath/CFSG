@@ -347,6 +347,7 @@ theorem eq_bot_of_isPerfect_of_relations
     have : Group.IsPerfect (S₁.map δ) := Group.IsPerfect.map _
     have : IsMulCommutative (S₁.map δ) :=
       ⟨⟨fun a b => Subtype.ext (mul_comm (a : (ZMod 11)ˣ) b)⟩⟩
+    have : Subsingleton (S₁.map δ) := Group.IsPerfect.subsingleton_of_isMulCommutative
     exact Subgroup.eq_bot_of_subsingleton _
   have hS₁K : S₁ ≤ I ⊓ δ.ker := le_inf (map_subtype_le S) ((Subgroup.map_eq_bot_iff _).1 hS₁δ)
   have hS₁5 : ¬ 5 ∣ Nat.card S₁ := fun h1 => h5K (h1.trans (card_dvd_of_le hS₁K))

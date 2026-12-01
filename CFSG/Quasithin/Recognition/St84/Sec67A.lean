@@ -1584,7 +1584,8 @@ private theorem Q_one_eq_Vone_sup_inf (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hVle : X.Vone ≤ X.Q 1 := X.Vone_le_Q_one hGT hs hodd h5 hX
   have hQ0N : X.Q 0 ≤ Subgroup.normalizer (X.Vone : Set G) :=
     ((X.Q_le_Gi_adj 0).trans inf_le_right).trans X.Gi_one_le_normalizer_Vone
-  have hded := Subgroup.inf_sup_assoc_of_le (H := X.Q 0) (K := X.Q 1) (N := X.Vone) hQ0N hVle
+  have hded := Subgroup.inf_sup_assoc_of_le (H := X.Q 0) (K := X.Q 1) (N := X.Vone)
+    (Subgroup.coe_mul_of_left_le_normalizer_right (X.Q 0) X.Vone hQ0N) hVle
   have hS := X.S_eq_Vone_sup_Q_zero hb hc hGT hs hodd h5 hX
   have hQ1S : X.Q 1 ≤ X.S := by
     rw [← X.edgeSylow_zero]

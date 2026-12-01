@@ -112,7 +112,7 @@ theorem spAltMap_natRep {x y : SpMod m} {s : SpG m} (hs : SpSiegel x y s) :
   apply LinearMap.ext
   intro v
   rw [← spAct_eq_natRep, spSiegel_apply hs v]
-  simp only [spAltMap_apply, LinearMap.add_apply, Module.End.one_apply]
+  simp only [spAltMap_apply, LinearMap.add_apply, one_apply_eq_self]
   abel
 
 theorem spAltMap_eq_smul_of_mem_span {a b x y : SpMod m}

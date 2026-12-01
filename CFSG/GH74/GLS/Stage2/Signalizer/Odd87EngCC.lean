@@ -63,7 +63,7 @@ theorem perfect_commute_of_weight_spaces
     have h3 : (e • χ) z = χ (e⁻¹ • z) := rfl
     rw [h3]
     have h4 := congrArg (fun T : Module.End K V => T v) h1
-    simp only [Module.End.mul_apply] at h4
+    simp only [mul_apply_eq_comp] at h4
     rw [← h4, hv (e⁻¹ • z), map_smul]
   let S : SubMulAction E (Z → K) :=
     { carrier := {χ | W χ ≠ ⊥}
@@ -74,7 +74,7 @@ theorem perfect_commute_of_weight_spaces
         intro h0
         apply hv0
         have := congrArg (fun T : V => ((g e⁻¹ : (Module.End K V)ˣ) : Module.End K V) T) h0
-        simpa [← Module.End.mul_apply, ← Units.val_mul, ← map_mul] using this }
+        simpa [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul] using this }
   have hScard : Nat.card S ≤ 4 := by
     have h : Nat.card S = Nat.card {χ // W χ ≠ ⊥} := rfl
     rw [h, Nat.card_eq_fintype_card]
@@ -93,7 +93,7 @@ theorem perfect_commute_of_weight_spaces
         exact congrArg Subtype.val this
       have h5 := (hW (e • χ) _).mp (key e χ v hv) z
       rw [hfix] at h5
-      rw [Module.End.mul_apply, Module.End.mul_apply, h5, (hW χ v).mp hv z, map_smul]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, h5, (hW χ v).mp hv z, map_smul]
   rw [htop] at hle
   exact LinearMap.eqLocus_eq_top.mp (top_le_iff.mp hle)
 

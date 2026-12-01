@@ -156,7 +156,7 @@ theorem pCoreOf_two_mem_scriptQ {A : Subgroup G} (hAab : IsMulCommutative A) {a 
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Ca
   have hQCa : Q ≤ Ca := CFSG.LieType.BorelTits.pCoreOf_le 2 Ca
   have hACa : A ≤ Ca := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
-    (by simpa using congrArg Subtype.val (hAab.is_comm.comm ⟨x, hx⟩ ⟨a, ha⟩))
+    (congrArg Subtype.val (hAab.is_comm.comm ⟨x, hx⟩ ⟨a, ha⟩))
   have hCaQ : Ca ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Ca
   have hQ3 : ¬ 3 ∣ Nat.card Q :=

@@ -132,7 +132,7 @@ theorem exists_frameModelData_of_weylAtJoin
       rw [MonoidHom.map_mclosure, ← Set.range_comp, hfun]
     rw [← hmap]
     refine ⟨e.symm φ, ?_, show ρ (e (e.symm φ)) = ρ φ by rw [MulEquiv.apply_symm_apply]⟩
-    rw [← M.toCoxeterSystem_simple, M.toCoxeterSystem.submonoid_closure_range_simple]
+    rw [← M.toCoxeterSystem_simple, M.toCoxeterSystem.submonoidClosure_range_simple]
     exact Submonoid.mem_top _
   have hrefl : ∀ φ ∈ 𝔐.A, GGIsReflection 3 φ → frameRho 𝔐.ψ φ ∈ feT n :=
     fun φ hφ hr => frameRho_mem_feT_of_isReflection hBsE ⟨hMW, he⟩ h3 hnt hact hρ hφ hr

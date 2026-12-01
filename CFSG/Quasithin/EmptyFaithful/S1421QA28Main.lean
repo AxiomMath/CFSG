@@ -76,8 +76,8 @@ theorem card_T_eq {T M H K1 : Subgroup G} (st : Setting1427 T M H K1)
     have h1 := IsSylowTwoOf.card_eq st.notation_.sylow
     rw [h1, twoPart, hK1card, Nat.factorization_def _ Nat.prime_two,
       show (258048 : ℕ) = 2 ^ 12 * 63 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (by norm_num)]
   rwa [inf_eq_left.mpr hTK] at hsyl
 
 omit [Finite G] in

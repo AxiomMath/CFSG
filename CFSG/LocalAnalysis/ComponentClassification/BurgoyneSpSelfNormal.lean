@@ -204,9 +204,9 @@ theorem exists_split_self_lrInv_normal_form (hK : ringChar K ≠ 2) (hr : 1 ≤ 
     · rw [hc11]
       simp [formJ]
     · rw [hc12]
-      simp [formJ, one_apply]
+      simp [formJ, Matrix.one_apply]
     · rw [hc21]
-      simp [formJ, one_apply, eq_comm]
+      simp [formJ, Matrix.one_apply, eq_comm]
     · rw [hc22]
       simp [formJ]
   obtain ⟨H, hH⟩ := exists_sp_of_gram hgram
@@ -229,11 +229,11 @@ theorem exists_split_self_lrInv_normal_form (hK : ringChar K ≠ 2) (hr : 1 ≤ 
       rcases x with i | i
       · simp [formJ]
       · have hi : i ≠ 0 := fun h => hx'.2 (by rw [h])
-        simp [formJ, one_apply, hi]
+        simp [formJ, Matrix.one_apply_ne hi]
     · rw [← hcb, hgram]
       rcases x with i | i
       · have hi : i ≠ 0 := fun h => hx'.1 (by rw [h])
-        simp [formJ, one_apply, hi]
+        simp [formJ, Matrix.one_apply_ne hi]
       · simp [formJ]
 
 end SplitSelf

@@ -201,7 +201,7 @@ private theorem vecOf_eq_zero_of_heisCoord_eq_zero
 
 private theorem cubeAct_mul (a b : SL(6, ZMod 2)) (ξ : A5Cube.Cube (ZMod 2)) :
     cubeAct (a * b) ξ = cubeAct a (cubeAct b ξ) := by
-  simp [cubeAct, A5Cube.rho, map_mul, Module.End.mul_apply]
+  simp [cubeAct, A5Cube.rho, map_mul]
 
 private theorem cubeAct_one (ξ : A5Cube.Cube (ZMod 2)) :
     cubeAct (1 : SL(6, ZMod 2)) ξ = ξ := by

@@ -174,7 +174,8 @@ theorem rc3_gamma_eq_top (hσ3 : ∀ c, σ (σ (σ c)) = c)
     simp only [rOrd, ↓reduceIte]
     exact h1
   have hpm : p ^ padicValNat p (ordTrialityD4 (2 ^ f)) ∣ Nat.card ↥ΓT := by
-    rw [hcardΓ, ← hCT, ← Nat.factorization_def _ hp, ← Sylow.card_eq_multiplicity S]
+    rw [hcardΓ, ← hCT, Nat.padicValNat_def, ← Nat.factorization_def _ hp,
+      ← Sylow.card_eq_multiplicity S]
     exact Subgroup.card_dvd_of_le (rcg_sylow_le Ln)
   have hpΦ : p ∣ phiOrd 3 (2 ^ f) := by
     simp only [phiOrd, ↓reduceIte]

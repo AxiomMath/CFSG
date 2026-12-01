@@ -60,7 +60,7 @@ theorem fl_cls2 {Ξ Y D : Subgroup G} {g : G} (hg2 : g * g = 1)
     rw [show a⁻¹ * b ∈ K ↔
         ((a : G)⁻¹ * (b : G)) * g = g * ((a : G)⁻¹ * (b : G)) by
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
-      simp]
+      exact commute_iff_eq _ _]
     constructor
     · intro hf
       have hAG : (a : G) * g * (a : G)⁻¹ = (b : G) * g * (b : G)⁻¹ := by

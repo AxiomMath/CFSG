@@ -121,8 +121,8 @@ theorem thq_signalizer {p : ℕ} (hp : p.Prime) {K D : Subgroup Y} [K.Normal]
     congrArg Subtype.val (hDab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   refine ⟨?_, ?_, ?_, ?_⟩
   · rintro _ ⟨o, ho, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp (hO.le_centralizer ho)]
+    rw [mem_centralizer_singleton_iff]
+    exact (mem_centralizer_singleton_iff.mp (hO.le_centralizer ho)).map (QuotientGroup.mk' K)
   · intro x hx
     obtain ⟨y, rfl, hy⟩ := hlift x (mem_centralizer_singleton_iff.mp hx)
     exact thq_mem_normalizer_map (hO.normal (mem_centralizer_singleton_iff.mpr hy))

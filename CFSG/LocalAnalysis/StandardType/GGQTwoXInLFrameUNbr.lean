@@ -30,7 +30,10 @@ private theorem ggQTUn_centralizer_inv (y : G) :
     calc g * a⁻¹ = (a * g⁻¹)⁻¹ := by group
       _ = (g⁻¹ * a)⁻¹ := by rw [h2]
       _ = a⁻¹ * g := by group
-  exact ⟨fun h => by simpa using key y⁻¹ h, key y⟩
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · refine (commute_iff_eq g y).2 ?_
+    simpa using key y⁻¹ ((commute_iff_eq g y⁻¹).1 h)
+  · exact (commute_iff_eq g y⁻¹).2 (key y ((commute_iff_eq g y).1 h))
 
 omit [Finite G] in
 private theorem ggQTUn_closure_pair_inv (x y : G) :

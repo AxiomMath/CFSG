@@ -55,7 +55,7 @@ theorem perfect_acts_trivially (ρ : Representation (ZMod 2) Γ V) {W : Submodul
   let K : Subgroup Γ :=
     { carrier := {g | ∀ y ∈ W, ρ g y = y}
       mul_mem' := fun {g h} hg hh y hy => by
-        rw [map_mul, Module.End.mul_apply, hh y hy, hg y hy]
+        rw [map_mul, mul_apply_eq_comp, hh y hy, hg y hy]
       one_mem' := fun y _ => by simp
       inv_mem' := fun {g} hg y hy => by
         calc ρ g⁻¹ y = ρ g⁻¹ (ρ g y) := by rw [hg y hy]
@@ -67,8 +67,8 @@ theorem perfect_acts_trivially (ρ : Representation (ZMod 2) Γ V) {W : Submodul
     have hc := comm_on_block (A := ρ g₂) (B := ρ g₁⁻¹) hspan hx hT2 (hPW g₂ hg₂)
       (hPW g₁⁻¹ (P.inv_mem hg₁)) (hPT g₂ hg₂) (hPT g₁⁻¹ (P.inv_mem hg₁)) _ hy₁
     show ρ (g₁ * g₂ * g₁⁻¹ * g₂⁻¹) y = y
-    rw [map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-      Module.End.mul_apply]
+    rw [map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     rw [hc, rho_apply_inv_apply ρ g₂ y, rho_apply_inv_apply ρ g₁ y]
   intro p hp
   exact hcomm (hperf hp)
@@ -175,7 +175,7 @@ theorem pow_apply_eq_coef {T : Module.End (ZMod 2) V} {x : V} (hT2 : T (T x) = x
   carrier := {g | ρ g x = x}
   mul_mem' := fun {g h} hg hh => by
     show ρ (g * h) x = x
-    rw [map_mul, Module.End.mul_apply, show ρ h x = x from hh, show ρ g x = x from hg]
+    rw [map_mul, mul_apply_eq_comp, show ρ h x = x from hh, show ρ g x = x from hg]
   one_mem' := by simp
   inv_mem' := fun {g} hg => by
     show ρ g⁻¹ x = x
@@ -198,8 +198,8 @@ theorem rho_apply_basis (b : Module.Basis (Fin 12 × Fin 2) (ZMod 2) V) {r : Fin
   have h1 : ρ n (b (i, j)) = ρ (r (σ i)) ((ρ (ι v₀) ^ ((w₁ ⬝ᵥ u i j) * (w₁ ⬝ᵥ v₀)⁻¹).val) x) := by
     rw [hb i j]
     have e : ρ n (ρ (r i) ((ρ (ι v₀) ^ (j : ℕ)) x)) = ρ (n * r i * ι v₀ ^ (j : ℕ)) x := by
-      rw [map_mul, map_mul, map_pow, Module.End.mul_apply, Module.End.mul_apply]
-    rw [e, hdec i j, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hs i j,
+      rw [map_mul, map_mul, map_pow, mul_apply_eq_comp, mul_apply_eq_comp]
+    rw [e, hdec i j, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hs i j,
       apply_ι_of_mem_range_eK ρ ι hv₀ (u i j) hx]
   rw [h1, pow_apply_eq_coef hT2, map_add, map_smul, map_smul, hb (σ i) 0, hb (σ i) 1]
   simp
@@ -263,7 +263,7 @@ variable {Γ : Type*} [Group Γ] {V V' : Type*} [AddCommGroup V] [Module (ZMod 2
   mul_mem' := fun {g h} hg hh v => by
     have hg' : ∀ v, f (ρ g v) = ρ' g (f v) := hg
     have hh' : ∀ v, f (ρ h v) = ρ' h (f v) := hh
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hg', hh']
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg', hh']
   one_mem' := fun v => by simp
   inv_mem' := fun {g} hg v => by
     have hg' : ∀ v, f (ρ g v) = ρ' g (f v) := hg
@@ -290,13 +290,13 @@ theorem intertwine_of_glue (f : V ≃ₗ[ZMod 2] V') {N : Subgroup Γ}
   have hcomm : ∀ k, M * ρ' (x k) = ρ' (g * x k * g⁻¹) * M := by
     intro k
     ext v'
-    simp only [Module.End.mul_apply, hMapp]
+    simp only [mul_apply_eq_comp, hMapp]
     have h1 : f.symm (ρ' (x k) v') = ρ (x k) (f.symm v') := by
       have := hN (x k) (hxN k) (f.symm v')
       rw [LinearEquiv.apply_symm_apply] at this
       rw [← this, LinearEquiv.symm_apply_apply]
     have h2 : ρ g (ρ (x k) (f.symm v')) = ρ (g * x k * g⁻¹) (ρ g (f.symm v')) := by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
       congr 2
       group
     rw [h1, h2, hN _ (hyN k)]

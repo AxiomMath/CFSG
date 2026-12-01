@@ -247,8 +247,8 @@ theorem natCard_centralizer_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* 
       Nat.card (Subgroup.centralizer ({x} : Set G)) := by
   refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
   change y ∈ Subgroup.centralizer ({x} : Set G) ↔ e y ∈ Subgroup.centralizer ({e x} : Set G')
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul, e.injective.eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq, ← map_mul, ← map_mul, e.injective.eq_iff]
 
 theorem natCard_centralizer_inf_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (x y : G) :
@@ -259,7 +259,8 @@ theorem natCard_centralizer_inf_map {G G' : Type*} [Group G] [Group G'] (e : G �
     e z ∈ Subgroup.centralizer ({e x} : Set G') ⊓ Subgroup.centralizer ({e y} : Set G')
   rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, commute_iff_eq,
+    commute_iff_eq, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
     e.injective.eq_iff, e.injective.eq_iff]
 
 theorem fixCount_pow_eq {g : GL (Fin 24) (ZMod 2)} (hg : orderOf g = 7) {m : ℕ} (hm : ¬ 7 ∣ m) :

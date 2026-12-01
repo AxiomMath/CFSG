@@ -172,7 +172,8 @@ theorem e6_good_pair (hK : Nat.card K = 2) (h2 : (2 : K) = 0) :
     exact blk_commute h)
   have hJY : J ≤ Y := by
     rintro _ ⟨_, ⟨h, rfl⟩, rfl⟩
-    rw [hY, Subgroup.mem_centralizer_singleton_iff, ← hT, ← map_mul, ← map_mul, hblkT]
+    rw [hY, Subgroup.mem_centralizer_singleton_iff, ← hT]
+    exact Commute.map (hblkT h) (phi0 K)
   have hJM : J ≤ L ⊓ Y := le_inf hJL hJY
   have hJnorm : (J.subgroupOf (L ⊓ Y)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hJM]

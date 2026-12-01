@@ -22,7 +22,7 @@ omit [Group S] in
 theorem pow_apply_of_fix {g : V ≃ₗ[K] V} {v : V} (h : g v = v) (m : ℕ) : (g ^ m) v = v := by
   induction m with
   | zero => rfl
-  | succ m ih => rw [pow_succ, LinearEquiv.mul_apply, h, ih]
+  | succ m ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
 
 omit [Group S] in
 theorem inv_apply_of_fix {g : V ≃ₗ[K] V} {v : V} (h : g v = v) : g⁻¹ v = v := by
@@ -309,12 +309,12 @@ theorem untw : y * y = x * x ∧ y * x * (y * x) = x * x := by
     · refine eq_of_smul_of_apply_eq (m := ((x * x : ↥(orthDerived Q)) : V ≃ₗ[K] V))
         (m' := ((y * y : ↥(orthDerived Q)) : V ≃ₗ[K] V)) hl₁ (v := v)
         (by simpa only [Subgroup.coe_mul] using hρv0) ?_
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at hρv ⊢
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp] at hρv ⊢
       rw [hρv, e2, map_smul, e2, smul_smul, mul_self_eq_one c.card hc₂0, one_smul]
     · refine eq_of_smul_of_apply_eq (m := ((x * x : ↥(orthDerived Q)) : V ≃ₗ[K] V))
         (m' := ((y * x * (y * x) : ↥(orthDerived Q)) : V ≃ₗ[K] V)) hl₂ (v := v)
         (by simpa only [Subgroup.coe_mul] using hρv0) ?_
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at hρv ⊢
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp] at hρv ⊢
       rw [hρv]
       have h4 : (y : V ≃ₗ[K] V) ((x : V ≃ₗ[K] V) ((y : V ≃ₗ[K] V) ((x : V ≃ₗ[K] V) v))) =
           ((c₁ * c₁) * (c₂ * c₂)) • v := by
@@ -337,14 +337,14 @@ theorem false_of_moved_vec {g : ↥(orthDerived Q)} {m : ℕ} {z : ↥(orthDeriv
   have := c.nontriv
   obtain ⟨l, hl, hlz⟩ := exists_smul_of_mem_ker c.nondeg c.ker hz
   have hlhs : ((g ^ m * x * (g ^ m)⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[K] V) v = (x : V ≃ₗ[K] V) v := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, LinearEquiv.mul_apply]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, mul_apply_eq_comp]
     rw [inv_apply_of_fix (pow_apply_of_fix hgv m), pow_apply_of_fix hgxv m]
   refine false_of_moved c.two c.hYY c.hYX hv hv0 hl ?_
   rcases hm with hm | hm
   · left
-    rw [← hlhs, hm, Subgroup.coe_mul, LinearEquiv.mul_apply, hlz]
+    rw [← hlhs, hm, Subgroup.coe_mul, mul_apply_eq_comp, hlz]
   · right
-    rw [← hlhs, hm, Subgroup.coe_mul, LinearEquiv.mul_apply, hlz, Subgroup.coe_inv]
+    rw [← hlhs, hm, Subgroup.coe_mul, mul_apply_eq_comp, hlz, Subgroup.coe_inv]
 
 theorem plus_gen_comm {u w : V} (hu : u ∈ plusSp (↑x * ↑x : V ≃ₗ[K] V))
     (hw : w ∈ plusSp (↑x * ↑x : V ≃ₗ[K] V)) (huw : polar Q u w = 0) :
@@ -474,7 +474,7 @@ theorem theta_eq_of_smul {G : V ≃ₗ[K] V} (hG : G ∈ orthDerived Q) {T : ↥
   have hk : (⟨G, hG⟩ : ↥(orthDerived Q)) * T⁻¹ ∈ θ.ker := by
     rw [c.ker, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
     refine mem_scalars.mpr ⟨c₀, fun v => ?_⟩
-    rw [LinearEquiv.mul_apply, h, LinearEquiv.apply_inv_apply']
+    rw [mul_apply_eq_comp, h, LinearEquiv.apply_inv_apply']
   rw [MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one] at hk
   exact hk
 
@@ -505,7 +505,7 @@ theorem exists_frame : ∃ F : Frame Q, A = frameMember θ F ∧ r = frameInv θ
     show (↑x * ↑x : V ≃ₗ[K] V) = F.La (-1)
     refine LinearEquiv.ext fun v => ?_
     have h1 : F.La (-1) = F.La sl2I * F.La sl2I := by rw [← map_mul, ← pow_two, sl2I_sq]
-    rw [h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hI v, map_smul, hI, smul_smul, hc₁,
+    rw [h1, mul_apply_eq_comp, mul_apply_eq_comp, hI v, map_smul, hI, smul_smul, hc₁,
       one_smul]
 
 end Ctx

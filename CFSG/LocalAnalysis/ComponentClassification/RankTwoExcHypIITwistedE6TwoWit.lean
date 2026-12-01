@@ -864,7 +864,7 @@ theorem exists_pullback_of_witnessO2 (hZ : center C = ⊥) {ξ : MulAut C}
       have e := conj_apply_eq_mul_conj_mul_inv ξ g
       rw [h] at e
       have := congrArg (· * ξ) e
-      simpa [mul_assoc] using this
+      simpa [mul_assoc, commute_iff_eq] using this
   have hodd : ∀ g : C, Odd (orderOf g) → Odd (orderOf (MulAut.conj g)) := fun g hg =>
     hg.of_dvd_nat (orderOf_map_dvd _ g)
   have hO2ξ : ∀ c ∈ closure {c : C | ξ c = c ∧ Odd (orderOf c)},
@@ -882,7 +882,7 @@ theorem exists_pullback_of_witnessO2 (hZ : center C = ⊥) {ξ : MulAut C}
       centralizer {MulAut.conj x})).comap (MulAut.conj : C →* MulAut C))).2 ?_ hw
     rintro g ⟨hgx, hgo⟩
     exact subset_closure ⟨⟨⟨g, rfl⟩, mem_centralizer_singleton_iff.mpr
-      (by rw [← map_mul, ← map_mul, hgx])⟩, hodd g hgo⟩
+      (by rw [commute_iff_eq, ← map_mul, ← map_mul, hgx])⟩, hodd g hgo⟩
   refine ⟨E₀.comap (MulAut.conj : C →* MulAut C), fun hbot => hne ?_, fun a ha b hb => hinj ?_,
     fun a ha => hinj ?_, fun a ha => (hcξ a).1 (hξ ha), fun c hc a ha => ?_,
     fun x hx hx1 w hw => ?_⟩

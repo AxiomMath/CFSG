@@ -54,7 +54,7 @@ theorem typeAWeylHom_injective (m : ℕ) : Function.Injective (typeAWeylHom m) :
       toStd m (Pi.single k (1 : ℤ)) (π b) = toStd m (Pi.single k (1 : ℤ)) b := by
     intro k b
     have h := congrFun (hreal (Pi.single k 1)) (π b)
-    rw [map_one, Module.End.one_apply] at h
+    rw [map_one, one_apply_eq_self] at h
     simpa using h
   apply Equiv.ext
   intro c

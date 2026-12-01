@@ -167,7 +167,7 @@ private theorem suz_quotient_data {S : Type} [Group S] [Finite S] (hS : IsPGroup
   have hED : E ≤ D := by
     intro x hx
     apply hD
-    have h1 : a * x⁻¹ * a⁻¹ ∈ E := Subgroup.Normal.conj_mem inferInstance _ (E.inv_mem hx) a
+    have h1 : a * x⁻¹ * a⁻¹ ∈ E := Subgroup.Normal.conj_mem (H := E) _ (E.inv_mem hx) a
     have h2 := E.mul_mem hx h1
     rwa [show x * (a * x⁻¹ * a⁻¹) = x * a * x⁻¹ * a⁻¹ by group] at h2
   have hEpos : 0 < Nat.card E := Nat.card_pos

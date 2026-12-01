@@ -8,8 +8,6 @@ public import CFSG.ClassicalInvolution.Q3.AE.Conj
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -91,9 +89,9 @@ theorem map_conj_memBar_not {n : ℕ} (ι : Fin 4 ↪ Fin n) {j : Fin n} (hj : j
 
 section Exit
 
-
 variable [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull]
 
+omit [PrintedQuotOdd] [PrintedQuotCent] [PrintedHull] in
 theorem ae5ExitQ8_proved : AE5ExitQ8 := by
   intro G _ _ Ω K S R W H c F ⟨I⟩
   have hΩ : HypOmegaGen Ω := c.stand.hyp

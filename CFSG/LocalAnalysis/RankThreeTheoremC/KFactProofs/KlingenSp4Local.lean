@@ -88,13 +88,13 @@ theorem kFactKlingenLocal_inSitu_spFour : ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 
   exact hdata.a3pInSitu T hmod hBT hB hBc hY₀ hne
 
 theorem kFactKlingenThreeLocal_spFour : ∀ (d : TauCeti.ValidLieTypeIndex), IsSpFourIndex 3 d →
-    ∀ (Y : Type) [Group Y] [Finite Y] [Fact (Nat.Prime 3)] (K : Subgroup Y), K.Normal →
+    ∀ (Y : Type) [Group Y] [Finite Y] (K : Subgroup Y), K.Normal →
       Nonempty (K ≃* CatGroup d) → Subgroup.centralizer (K : Set Y) = ⊥ →
       ∀ (T : Sylow 3 Y) (B Y₀ : Subgroup Y), B ≤ T → IsElemAbelian 3 B → Nat.card B = 3 ^ 3 →
         GLBWeakCore 3 (T : Subgroup Y) ≤ Y₀ → Y₀ ≠ ⊤ → HasKlingenData 3 T Y₀ →
         A9InSitu (T : Subgroup Y) B Y₀ ∧ Nat.card (T : Subgroup Y) = 3 ^ 4 ∧
           Nat.card (centerOf (T : Subgroup Y)) = 3 := by
-  intro d hd Y _ _ _ K hK he hC T B Y₀ hBT hB hBc hY₀ hne _
+  intro d hd Y _ _ K hK he hC T B Y₀ hBT hB hBc hY₀ hne _
   have := hK
   obtain ⟨e⟩ := he
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
@@ -122,7 +122,7 @@ theorem kFactKlingenLocal_inSitu_of_sp62
 
 theorem kFactKlingenThreeLocal_of_sp62
     (h62 : ∀ (d : TauCeti.ValidLieTypeIndex), IsSpSixTwoIndex d → ∀ (Y : Type) [Group Y]
-      [Finite Y] [Fact (Nat.Prime 3)] (K : Subgroup Y), K.Normal → Nonempty (K ≃* CatGroup d) →
+      [Finite Y] (K : Subgroup Y), K.Normal → Nonempty (K ≃* CatGroup d) →
       Subgroup.centralizer (K : Set Y) = ⊥ → ∀ (T : Sylow 3 Y) (B Y₀ : Subgroup Y),
         B ≤ T → IsElemAbelian 3 B → Nat.card B = 3 ^ 3 → GLBWeakCore 3 (T : Subgroup Y) ≤ Y₀ →
         Y₀ ≠ ⊤ → HasKlingenData 3 T Y₀ →
@@ -131,7 +131,9 @@ theorem kFactKlingenThreeLocal_of_sp62
     KFactKlingenThreeLocal := by
   intro d hd
   rcases hd with hd | ⟨-, hd⟩
-  · exact kFactKlingenThreeLocal_spFour d hd
-  · exact h62 d hd
+  · intro Y _ _ _ K
+    exact kFactKlingenThreeLocal_spFour d hd Y K
+  · intro Y _ _ _ K
+    exact h62 d hd Y K
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs

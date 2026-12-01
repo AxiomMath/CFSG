@@ -25,7 +25,7 @@ theorem pow_three_of_ne_zero [Finite K] (hK : Nat.card K = 4) {a : K} (ha : a �
 theorem toLinearMap_pow_three {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) : (g : V →ₗ[K] V) ^ 3 = 1 := by
   ext v
   have := congrArg (fun e : V ≃ₗ[K] V => e v) hg3
-  simpa [LinearEquiv.pow_apply, Module.End.pow_apply] using this
+  simpa [pow_apply_eq_iterate, pow_apply_eq_iterate] using this
 
 theorem repr_apply_of_eigen {ι : Type*} [Fintype ι] (b : Module.Basis ι K V) (f : V →ₗ[K] V)
     (μ : ι → K) (hf : ∀ j, f (b j) = μ j • b j) (v : V) (i : ι) :

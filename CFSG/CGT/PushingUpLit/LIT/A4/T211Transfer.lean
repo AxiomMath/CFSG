@@ -165,7 +165,7 @@ theorem exists_odd_orbit {H : Type*} [Group H] {Ω : Type*} [MulAction H Ω] [Fi
           · rw [← hY₀q]
             exact Quotient.sound (MulAction.orbitRel_apply.mpr hYo)
       rw [hfib]
-      exact Nat.not_odd_iff_even.mp (hcon Y₀ hY₀F hY₀b)
+      exact hcon Y₀ hY₀F hY₀b
     · rw [Finset.not_nonempty_iff_eq_empty] at hne
       rw [hne]; simp
   have := Finset.even_sum _ hev

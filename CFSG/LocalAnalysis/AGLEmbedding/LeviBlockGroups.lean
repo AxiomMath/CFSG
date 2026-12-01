@@ -165,10 +165,10 @@ theorem isSolvable_pi {κ : Type} [Fintype κ] {H : κ → Type} [∀ j, Group (
   intro x hx
   rw [Subgroup.mem_bot]
   funext j
-  have hle : derivedSeries (H j) (Finset.univ.sup n) ≤ derivedSeries (H j) (n j) :=
-    derivedSeries_antitone (H j) (Finset.le_sup (Finset.mem_univ j))
-  have hmap := map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H j) (Finset.univ.sup n)
-  have hxj : (Pi.evalMonoidHom H j) x ∈ derivedSeries (H j) (n j) :=
+  have hle : Subgroup.derivedSeries (H j) (Finset.univ.sup n) ≤ Subgroup.derivedSeries (H j) (n j) :=
+    Subgroup.derivedSeries_antitone (H j) (Finset.le_sup (Finset.mem_univ j))
+  have hmap := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H j) (Finset.univ.sup n)
+  have hxj : (Pi.evalMonoidHom H j) x ∈ Subgroup.derivedSeries (H j) (n j) :=
     hle (hmap ⟨x, hx, rfl⟩)
   rw [hn j, Subgroup.mem_bot] at hxj
   exact hxj

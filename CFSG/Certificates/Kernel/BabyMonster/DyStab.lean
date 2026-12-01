@@ -1193,7 +1193,6 @@ theorem stSparse_sound {Bs Cs SG : List (List Nat)} {R : Nat → Nat}
     unfold Int.ModEq at hS
     refine ⟨((∑ t ∈ Finset.range 4371, (ent Bs i t : ℤ) * kNumSparse SG t u) -
       8 * ∑ j ∈ Finset.range 4371, (Q j : ℤ) * (ent Bs j u : ℤ)) / 2048, ?_⟩
-    try dsimp only
     generalize (∑ t ∈ Finset.range 4371, (ent Bs i t : ℤ) * kNumSparse SG t u) = S at hS ⊢
     generalize (∑ j ∈ Finset.range 4371, (Q j : ℤ) * (ent Bs j u : ℤ)) = Cb at h3' ⊢
     omega

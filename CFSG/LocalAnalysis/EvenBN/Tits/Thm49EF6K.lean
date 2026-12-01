@@ -16,7 +16,9 @@ theorem conj_titsZ_eq_self_iff
     {e : Equiv.Perm (Fin 1755)} (he : e ∈ titsD) :
     e * titsZ * e⁻¹ = titsZ ↔ e 0 = 0 := by
   have h1 : e * titsZ * e⁻¹ = titsZ ↔ (⟨e, he⟩ : titsD) ∈ Subgroup.centralizer {titsZD} := by
-    rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    change _ ↔ (⟨e, he⟩ : titsD) * titsZD = titsZD * ⟨e, he⟩
+    rw [Subtype.ext_iff]
     change _ ↔ e * titsZ = titsZ * e
     constructor
     · intro h

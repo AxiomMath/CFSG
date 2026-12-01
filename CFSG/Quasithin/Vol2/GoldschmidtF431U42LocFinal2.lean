@@ -42,7 +42,8 @@ theorem X1_G (K : Subgroup G)
   have hKc : ∀ k ∈ C.pre2 K, k * tPrime = tPrime * k := by
     intro k hk
     obtain ⟨hkP, hkK⟩ := C.mem_pre2.1 hk
-    have h1 := Subgroup.mem_centralizer_singleton_iff.1 (hK hkK).2
+    have h1 : C.Φ2 k * C.tG = C.tG * C.Φ2 k :=
+      Commute.eq (Subgroup.mem_centralizer_singleton_iff.1 (hK hkK).2)
     rw [tG_def, ← C.Φ2_mul hkP (Vsub_le_P2 tPrime_mem_Vsub),
       ← C.Φ2_mul (Vsub_le_P2 tPrime_mem_Vsub) hkP] at h1
     exact C.Φ2_inj (P2.mul_mem hkP (Vsub_le_P2 tPrime_mem_Vsub))
@@ -54,7 +55,7 @@ theorem X1_G (K : Subgroup G)
     have he : C.Φ2 e ∈ Subgroup.normalizer (C.V2 : Set G) ⊓
         Subgroup.centralizer ({C.tG} : Set G) := by
       refine ⟨C.Φ2_mem_normalizer heP, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-      rw [tG_def, ← C.Φ2_mul heP (Vsub_le_P2 tPrime_mem_Vsub),
+      rw [commute_iff_eq, tG_def, ← C.Φ2_mul heP (Vsub_le_P2 tPrime_mem_Vsub),
         ← C.Φ2_mul (Vsub_le_P2 tPrime_mem_Vsub) heP, hec]
     have h1 := hn (C.Φ2 e) he (C.Φ2 k) hkK
     refine C.mem_pre2.2 ⟨P2.mul_mem (P2.mul_mem heP hkP) (P2.inv_mem heP), ?_⟩

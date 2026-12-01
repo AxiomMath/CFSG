@@ -91,7 +91,7 @@ theorem reeFr_iterate_apply (n : ℕ) (B : SL(2, d.1.Closure)) (i j : Fin 2) :
   | zero => simp
   | succ n ih =>
     rw [Function.iterate_succ_apply', Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, Matrix.map_apply, ih, frobenius_def, ← pow_mul, pow_succ]
+      Matrix.map_apply, ih, frobenius_def, ← pow_mul, pow_succ]
 
 noncomputable abbrev reeIncl : SL(2, d.1.fixedField) →* SL(2, d.1.Closure) :=
   Matrix.SpecialLinearGroup.map d.1.fixedField.subtype
@@ -103,7 +103,7 @@ theorem reeFr_iterate_incl (A : SL(2, d.1.fixedField)) :
     (reeFr d)^[2 * m + 1] (reeIncl d A) = reeIncl d A := by
   ext i j
   rw [reeFr_iterate_apply, ← hd]
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   have h := ValidLieTypeIndex.mem_fixedField.1
     ((A : Matrix (Fin 2) (Fin 2) d.1.fixedField) i j).2
   rwa [ReeG2LieIndex.fieldOrder_eq_three_pow] at h
@@ -164,8 +164,7 @@ theorem reeMap_injective {K K' : Type*} [Field K] [Field K'] (f : K →+* K') :
   intro A B h
   ext a b
   have := congrArg (fun M : SL(2, K') => (M : Matrix (Fin 2) (Fin 2) K') a b) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
   exact f.injective this
 
 open CFSG.Assembly CFSG.Assembly.RankThreeEven

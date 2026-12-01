@@ -568,7 +568,7 @@ public theorem CFSG.thompson_bender_mem_A_inf_pCore_centralizes_K
   have hcommP : ⁅x, k⁆ ∈ pCore p G := by
     have hxinvP : x⁻¹ ∈ pCore p G := (pCore p G).inv_mem hxP
     have hkxinvkP : k * x⁻¹ * k⁻¹ ∈ pCore p G :=
-      Subgroup.Normal.conj_mem (inferInstance : (pCore p G).Normal) x⁻¹ hxinvP k
+      (inferInstance : (pCore p G).Normal).conj_mem x⁻¹ hxinvP k
     simpa [commutatorElement_def, mul_assoc] using
       (pCore p G).mul_mem hxP hkxinvkP
   have hcommInf : ⁅x, k⁆ ∈ K ⊓ pCore p G := ⟨hcommK, hcommP⟩
@@ -1940,7 +1940,7 @@ public theorem CFSG.thompson_bender_conjAction_displacementSubgroupAll_le_commut
     rw [commutatorAction_eq_closure]
     exact Subgroup.subset_closure ⟨k, xb, rfl⟩
   have hconj : yb * (xb⁻¹ * yb) * yb⁻¹ ∈ C :=
-    Subgroup.Normal.conj_mem hCnorm (xb⁻¹ * yb) hstd yb
+    hCnorm.conj_mem (xb⁻¹ * yb) hstd yb
   refine Subgroup.mem_map.mpr ⟨yb * (xb⁻¹ * yb) * yb⁻¹, hconj, ?_⟩
   have hyb_val : (yb : P) = φ k x := by
     change k • (x : P) = φ k x

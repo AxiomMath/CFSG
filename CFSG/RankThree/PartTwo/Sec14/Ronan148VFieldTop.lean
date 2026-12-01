@@ -234,7 +234,8 @@ theorem img148_le_bot_of_no_twisted_point (h143 : Ronan148Q.Item143QS14) {A L : 
       Subgroup.centralizer ({alpha148 A Y e he} : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
     intro x hx
     obtain ⟨g, hgM, hgK, rfl⟩ := mem_img148_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, alpha148_eq_mk', ← map_mul,
+      ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp ((hKY.trans inf_le_right) hgK)
@@ -436,7 +437,8 @@ theorem step148RankImgGeFieldTopNotK_of_twistR (h422 : Sec4.Item4_22) (h45 : Sec
       Subgroup.centralizer ({alpha148 A Y e he} : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
     intro x hx
     obtain ⟨g, hgM, hgK, rfl⟩ := mem_img148_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, alpha148_eq_mk', ← map_mul,
+      ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp ((hKYC.trans inf_le_right) hgK)
@@ -469,7 +471,8 @@ theorem step148RankImgGeFieldTopNotK_of_twistR (h422 : Sec4.Item4_22) (h45 : Sec
     refine le_inf (img148_mono hRK) ?_
     intro x hx
     obtain ⟨g, hgM, hgR, rfl⟩ := mem_img148_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, alpha148_eq_mk', ← map_mul,
+      ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp ((hRKj.trans inf_le_right) hgR)

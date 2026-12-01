@@ -176,7 +176,7 @@ theorem pPrimeCore_shape_eq_bot (S : Shape Y F₁ F₂)
       · have e : n * a * n⁻¹ * a⁻¹ = n * (a * n⁻¹ * a⁻¹) := by group
         rw [e]
         exact N.mul_mem hn (hN.conj_mem n⁻¹ (N.inv_mem hn) a)
-      · exact I.mul_mem (Subgroup.Normal.conj_mem inferInstance a ha n) (I.inv_mem ha)
+      · exact I.mul_mem ((inferInstance : I.Normal).conj_mem a ha n) (I.inv_mem ha)
     rw [hI, Subgroup.mem_bot] at hmem
     exact (commutatorElement_eq_one_iff_mul_comm (g₁ := n) (g₂ := a)).1
       (by simpa [commutatorElement_def] using hmem)

@@ -44,7 +44,7 @@ theorem permSU_swap_mem_unitaryBlock (a b : Fin n) :
   rcases hij with hi | hj
   · have hia : i ≠ a := fun e => hi (by simp [e])
     have hib : i ≠ b := fun e => hi (by simp [e])
-    rw [Equiv.swap_apply_of_ne_of_ne hia hib, one_apply]
+    rw [Equiv.swap_apply_of_ne_of_ne hia hib, Matrix.one_apply]
   · have hja : j ≠ a := fun e => hj (by simp [e])
     have hjb : j ≠ b := fun e => hj (by simp [e])
     by_cases hij' : i = j

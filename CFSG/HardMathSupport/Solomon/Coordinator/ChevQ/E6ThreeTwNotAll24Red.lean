@@ -22,13 +22,13 @@ theorem ker_inv_sub_one {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     LinearMap.ker (((t⁻¹ : LinearMap.GeneralLinearGroup F V) : Module.End F V) - 1) =
       LinearMap.ker ((t : Module.End F V) - 1) := by
   ext v
-  simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have h1 : ∀ w, (t : Module.End F V) (((t⁻¹ : LinearMap.GeneralLinearGroup F V) :
       Module.End F V) w) = w := fun w => by
-    rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
   have h2 : ∀ w, ((t⁻¹ : LinearMap.GeneralLinearGroup F V) : Module.End F V)
       ((t : Module.End F V) w) = w := fun w => by
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
   constructor
   · intro h
     calc (t : Module.End F V) v = (t : Module.End F V) (((t⁻¹ :

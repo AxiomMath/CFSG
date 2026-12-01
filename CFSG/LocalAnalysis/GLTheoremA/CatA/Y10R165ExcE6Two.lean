@@ -75,7 +75,7 @@ theorem exists_diagonalization_of_orderOf {p : ℕ} [Fact p.Prime] (hp : p ≠ 2
   set A₂ : SL2 K₂ := Matrix.SpecialLinearGroup.map (algebraMap K K₂) A with hA₂
   have hA₂co : (A₂ : Matrix (Fin 2) (Fin 2) K₂) =
       (A : Matrix (Fin 2) (Fin 2) K).map (algebraMap K K₂) := by
-    rw [hA₂, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [hA₂, Matrix.SpecialLinearGroup.map_apply_coe]
   have htrA : Matrix.trace (A₂ : Matrix (Fin 2) (Fin 2) K₂) = algebraMap K K₂ t := by
     rw [hA₂co]
     exact (AddMonoidHom.map_trace (algebraMap K K₂) (A : Matrix (Fin 2) (Fin 2) K)).symm

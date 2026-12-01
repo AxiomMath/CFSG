@@ -301,7 +301,7 @@ theorem eichler_mem_cGenV_of_eig {E : Subgroup P} {h : elementaryGroup Q} (hh : 
       ⨆ a ∈ E, ⨆ (_ : a ≠ 1), (⊤ : Subgroup P) ⊓ Subgroup.centralizer {a} :=
     le_iSup₂_of_le (π h) hh (le_iSup_of_le hh1 le_rfl)
   refine hsub ⟨Subgroup.mem_top _, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-  rw [← map_mul, ← map_mul, hxh]
+  rw [commute_iff_eq, ← map_mul, ← map_mul, hxh]
 
 omit [Finite K] in
 theorem exists_orth_of_finrank_two {U : Submodule K V} (hU : Module.finrank K U = 2) {v : V} :

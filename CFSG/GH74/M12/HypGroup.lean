@@ -120,7 +120,7 @@ theorem eq_bot_of_normal_isPGroup_perm_three (N : Subgroup (Equiv.Perm (Fin 3)))
   have key : ∀ y : Equiv.Perm (Fin 3), y ≠ 1 → ∃ σ : Equiv.Perm (Fin 3),
       y * (σ * y * σ⁻¹) ≠ 1 ∧ (y * (σ * y * σ⁻¹)) ^ 3 = 1 := by decide +kernel
   obtain ⟨σ, h1, h3⟩ := key x hx1
-  have hw : x * (σ * x * σ⁻¹) ∈ N := Subgroup.mul_mem _ hx (Normal.conj_mem inferInstance x hx σ)
+  have hw : x * (σ * x * σ⁻¹) ∈ N := Subgroup.mul_mem _ hx (Normal.conj_mem x hx σ)
   obtain ⟨k, hk⟩ := hN ⟨_, hw⟩
   have hk' : (x * (σ * x * σ⁻¹)) ^ (2 ^ k) = 1 := by
     have := congrArg Subtype.val hk

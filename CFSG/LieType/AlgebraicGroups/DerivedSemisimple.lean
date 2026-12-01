@@ -65,7 +65,7 @@ theorem isNormal_of_forall_le_conjugate (I : HopfIdeal K H)
     FiniteTypeCommHopfAlgCat.tensorProduct_finiteType H (H ⧸ I.toIdeal)
   rw [HopfIdeal.isNormal_iff_conjugation_mem]
   intro x hx
-  rw [← HopfIdeal.ker_tensorProduct_map_id_quotient, RingHom.mem_ker]
+  rw [← Ideal.ker_tensorProduct_map_id_quotient, RingHom.mem_ker]
   apply eq_of_forall_algHom_apply_eq (k := K) (K := K)
   intro f
   let g : H →ₐ[K] K := f.comp Algebra.TensorProduct.includeLeft
@@ -197,10 +197,10 @@ theorem exists_ne_zero_forall_fixed (hI : I.IsNormal)
         (HopfIdeal.mem_toIdeal.mp hx)
     let t : WithConv ((G ⧸ I.toIdeal) →ₐ[K] K) :=
       toConv (Ideal.Quotient.liftₐ I.toIdeal s.ofConv hker)
-    have hts : AlgHom.mapDomain π t = s := by
+    have hts : BialgHom.mapDomain π t = s := by
       apply WithConv.ofConv_injective
       ext x
-      simp only [AlgHom.mapDomain_apply, t, π, ofConv_toConv, AlgHom.comp_apply,
+      simp only [BialgHom.mapDomain_apply, t, π, ofConv_toConv, AlgHom.comp_apply,
         BialgHom.coe_toAlgHom]
       exact Ideal.Quotient.lift_mk _ _ _
     have h := congrArg (fun f => f v)
@@ -208,7 +208,7 @@ theorem exists_ne_zero_forall_fixed (hI : I.IsNormal)
     rw [hts] at h
     rw [← h, Comodule.basePointsRepresentation_apply, Comodule.endOfPoint_tmul, hcoact]
     have htc : t.ofConv (π c') = s.ofConv c' := by
-      rw [← hts, AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
+      rw [← hts, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply]
       rfl
     simp only [LinearMap.lTensor_tmul, TensorProduct.comm_tmul, one_smul, TensorProduct.lid_tmul,
       AlgHom.toLinearMap_apply, htc]
@@ -264,7 +264,7 @@ theorem exists_ne_zero_forall_fixed (hI : I.IsNormal)
     rw [CommHopfAlgCat.mem_derivedDefiningIdeal_iff_forall_commutator_apply_eq_zero]
     intro g
     have hg : (g : WithConv (G →ₐ[K] K)) ∈ Δ.ker :=
-      Abelianization.commutator_subset_ker Δ g.2
+      Group.Abelianization.commutator_le_ker Δ g.2
     rw [MonoidHom.mem_ker] at hg
     rw [map_sub, map_one, ← hΔ, hg, Units.val_one, sub_self]
   have hN1 : ∀ n : N, ((χ n : K)) ^ Module.finrank K U = 1 := by
@@ -283,8 +283,8 @@ theorem exists_ne_zero_forall_fixed (hI : I.IsNormal)
     have : Nontrivial U := ⟨⟨⟨m, hm⟩, 0, fun h => hm0 (congrArg Subtype.val h)⟩⟩
     exact Module.finrank_pos
   have : ConnectedSpace (PrimeSpectrum (G ⧸ I.toIdeal)) :=
-    geometricallyConnectedCommHopfAlgProperty.connectedSpace K
-      (CommHopfAlgCat.quotient G.obj I) hconn
+    geometricallyConnectedCommHopfAlgProperty.connectedSpace
+      (H := CommHopfAlgCat.quotient G.obj I) hconn
   have hfin : (Set.range fun f : (G ⧸ I.toIdeal) →ₐ[K] K ↦ f (π c')).Finite := by
     apply (Polynomial.nthRootsFinset (Module.finrank K U) (1 : K)).finite_toSet.subset
     rintro _ ⟨f, rfl⟩
@@ -353,7 +353,7 @@ theorem isNilpotent_sub_one_of_le_derived (hI : I.IsNormal)
   have hstep : ∀ y : W, F.mkQ ((Comodule.basePointsRepresentation W s - 1) y) =
       (Comodule.basePointsRepresentation (W ⧸ F.toSubmodule) s - 1) (F.mkQ y) := by
     intro y
-    rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
       ← hom_basePointsRepresentation F.mkQ s y, Subcomodule.mkQ_apply, Subcomodule.mkQ_apply,
       Subcomodule.mkQ_apply, Submodule.Quotient.mk_sub]
   have hcomm : ∀ (j : ℕ) (y : W),
@@ -364,13 +364,13 @@ theorem isNilpotent_sub_one_of_le_derived (hI : I.IsNormal)
     | zero => intro y; simp
     | succ j ihj =>
       intro y
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, ihj, hstep]
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ihj, hstep]
   refine ⟨m + 1, ?_⟩
   ext x
-  rw [pow_succ', Module.End.mul_apply, LinearMap.zero_apply]
+  rw [pow_succ', mul_apply_eq_comp, LinearMap.zero_apply]
   have hxF : ((Comodule.basePointsRepresentation W s - 1) ^ m) x ∈ F := by
     rw [← Subcomodule.mkQ_eq_zero_iff, hcomm, hm, LinearMap.zero_apply]
-  rw [LinearMap.sub_apply, Module.End.one_apply, hF _ hxF, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, hF _ hxF, sub_self]
 
 theorem smoothUnipotent_of_le_derived (hI : I.IsNormal)
     (hder : CommHopfAlgCat.derivedDefiningIdeal (R := K) G ≤ I)
@@ -397,11 +397,11 @@ theorem smoothUnipotent_of_le_derived (hI : I.IsNormal)
   rw [HopfAlgebra.isUnipotentPoint_iff_isUnipotent_pointsAction_of_isFaithful
     (FGComoduleCat.of (R := K) (C := G ⧸ I.toIdeal) V) hVQ]
   rw [LinearMap.GeneralLinearGroup.isUnipotent_def]
-  let s : WithConv (G →ₐ[K] K) := AlgHom.mapDomain π t
+  let s : WithConv (G →ₐ[K] K) := BialgHom.mapDomain π t
   have hs : s ∈ ratPoints G I := by
     rw [CommHopfAlgCat.mem_quotientPointsSubgroup_iff]
     intro x hx
-    simp only [s, AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply, BialgHom.coe_toAlgHom]
+    simp only [s, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply, BialgHom.coe_toAlgHom]
     rw [(CommHopfAlgCat.mkQuotient_eq_zero_iff G.obj I x).2 hx, map_zero]
   have hnil := isNilpotent_sub_one_of_le_derived G I hI hder hconn hsolv _ V rfl s hs
   have hρ : Comodule.basePointsRepresentation (H := G ⧸ I.toIdeal) V t =
@@ -424,7 +424,7 @@ variable {K : Type u} [Field K]
 def radicalPullbackQuotientIso (G : FiniteTypeCommHopfAlgCat.{u,u} K) (J : HopfIdeal K G) :
     CommHopfAlgCat.quotient G.obj (radicalPullback G J) ≅
       (FiniteTypeCommHopfAlgCat.solvableRadical (FiniteTypeCommHopfAlgCat.quotient G J)).obj :=
-  CommHopfAlgCat.quotientIsoOfSurjective (CommHopfAlgCat.mkQuotient G.obj J)
+  CommHopfAlgCat.Hom.quotientIsoOfSurjective (CommHopfAlgCat.mkQuotient G.obj J)
     (CommHopfAlgCat.mkQuotient_surjective G.obj J) _
 
 theorem geometricallyConnected_radicalPullback (G : FiniteTypeCommHopfAlgCat.{u,u} K)
@@ -565,7 +565,7 @@ theorem solvableRadicalDefiningIdeal_baseChange_derived_eq_augmentation
   have : Algebra.Smooth k M := hM.smooth
   have : Algebra.Smooth K G := Algebra.Smooth.baseChange k M K
   have : ConnectedSpace (PrimeSpectrum G) :=
-    geometricallyConnectedCommHopfAlgProperty.connectedSpace K G.obj
+    geometricallyConnectedCommHopfAlgProperty.connectedSpace
       (geometricallyConnectedCommHopfAlgProperty.baseChange k K M.obj hM.geometricallyConnected)
   let J := CommHopfAlgCat.baseChangeHopfIdeal (K := K) (CommHopfAlgCat.derivedDefiningIdeal (R := k) M)
   have hJ : J.IsNormal := CommHopfAlgCat.isNormal_baseChangeHopfIdeal

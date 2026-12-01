@@ -150,7 +150,7 @@ private theorem repIndicator_of_fixed (hirr : Representation.IsIrreducible ρ)
       @Module.finrank_zero_of_subsingleton ℂ p _ _ _ _ hsub
     omega
   rcases hp_nonzero with ⟨x, hx⟩
-  have hspan := (finrank_eq_one_iff_of_nonzero' (K := ℂ) (V := p) x hx).mp hpfin
+  have hspan := (finrank_eq_one_iff_of_ne_zero' (K := ℂ) (V := p) x hx).mp hpfin
   rcases hspan (flipP x) with ⟨c, hc⟩
   let b : Module.Basis Unit ℂ p := FiniteDimensional.basisSingleton Unit hpfin x hx
   have htrace_eq_c : LinearMap.trace ℂ p flipP = c := by

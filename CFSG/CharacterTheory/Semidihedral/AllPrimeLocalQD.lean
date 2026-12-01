@@ -69,7 +69,9 @@ private theorem qdloc_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
   rw [hz] at h1
   obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
   have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hxy]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show ι y * ι x = ι x * ι y
+    rw [← map_mul, ← map_mul, hxy]
   rw [hC] at hYC
   have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
     Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
@@ -338,6 +340,8 @@ private theorem qdloc_exists_second_involution {m : ℕ} (hm : 4 ≤ m) (H P : S
   · rw [Subgroup.mem_centralizer_singleton_iff, ← hft]
     have hc := Subgroup.mem_center_iff.mp (z_mem_center m hm) (s m)
     have := congrArg (fun x => ((f x : P) : G)) hc
+    show ((f (s m) : P) : G) * ((f (z m) : P) : G) =
+      ((f (z m) : P) : G) * ((f (s m) : P) : G)
     simpa only [map_mul, Subgroup.coe_mul] using this
   · intro h
     rw [← hft] at h

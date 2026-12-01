@@ -135,7 +135,7 @@ theorem Pt.applyWord_spec (P : Pt) [Fact P.p.Prime] (hwf : P.WF) (w : Word)
         tnw_exists_genSet_of_wf P hwf (P.gens[i]'hw'.1) (List.getElem_mem hw'.1)
       refine ⟨e * γw, P.group.mul_mem (Subgroup.subset_closure he_gen) hγw_mem, ?_⟩
       intro v
-      rw [LinearEquiv.mul_apply, hγw, he]
+      rw [mul_apply_eq_comp, hγw, he]
       have hword : P.applyWord (i :: w) v
           = P.applyRefl (P.gens[i]'hw'.1) (P.applyWord w v) := by
         simp only [Pt.applyWord, List.foldr_cons, List.getElem?_eq_getElem hw'.1]

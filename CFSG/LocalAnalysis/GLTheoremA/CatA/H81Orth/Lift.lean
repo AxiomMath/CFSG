@@ -78,7 +78,7 @@ theorem commute_of_mem_scalars {c g : V ≃ₗ[K] V} (hc : c ∈ scalars K V) : 
   obtain ⟨a, ha⟩ := mem_scalars.mp hc
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, ha, map_smul]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, ha, map_smul]
 
 theorem commute_of_mem_ker_projT {c g : ↥(orthDerived Q)} (hc : projT Q c = 1) :
     g * c = c * g := by

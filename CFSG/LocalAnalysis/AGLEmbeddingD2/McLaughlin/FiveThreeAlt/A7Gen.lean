@@ -152,7 +152,7 @@ theorem rep_trivial_of_normal_two {Hs : Type*} [Group Hs] {Q : Type*} [AddCommGr
   · intro p hp
     ext q
     have : q ∈ fixSub σ P := by rw [h]; exact Submodule.mem_top
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact mem_fixSub.1 this p hp
 
 theorem finrank_le_sum_codim {Q : Type*} [AddCommGroup Q] [Module (ZMod 2) Q] [Finite Q] {k : ℕ}
@@ -193,8 +193,8 @@ theorem finrank_le_of_generation {Hs : Type*} [Group Hs] {Q : Type*} [AddCommGro
   have hinj : ∀ i, Function.Injective (σ (g i)) := by
     intro i x y hxy
     have h1 : σ (g i)⁻¹ (σ (g i) x) = σ (g i)⁻¹ (σ (g i) y) := by rw [hxy]
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h1
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at h1
   let F : Fin k → Submodule (ZMod 2) Q := fun i => C.map (σ (g i))
   have hFbot : ⨅ i, F i = ⊥ := by
     rw [eq_bot_iff]
@@ -204,8 +204,8 @@ theorem finrank_le_of_generation {Hs : Type*} [Group Hs] {Q : Type*} [AddCommGro
       intro i b hb
       obtain ⟨c, hc, hcv⟩ := Submodule.mem_map.1 (hv i)
       have hcb : σ b c = c := mem_fixSub.1 hc b hb
-      rw [← hcv, ← Module.End.mul_apply, ← map_mul, show g i * b * (g i)⁻¹ * g i = g i * b by group,
-        map_mul, Module.End.mul_apply, hcb]
+      rw [← hcv, ← mul_apply_eq_comp, ← map_mul, show g i * b * (g i)⁻¹ * g i = g i * b by group,
+        map_mul, mul_apply_eq_comp, hcb]
     let Stab : Subgroup Hs :=
       { carrier := {h | σ h v = v}
         one_mem' := by simp
@@ -213,12 +213,12 @@ theorem finrank_le_of_generation {Hs : Type*} [Group Hs] {Q : Type*} [AddCommGro
           have hx' : σ x v = v := hx
           have hy' : σ y v = v := hy
           show σ (x * y) v = v
-          rw [map_mul, Module.End.mul_apply, hy', hx']
+          rw [map_mul, mul_apply_eq_comp, hy', hx']
         inv_mem' := fun {x} hx => by
           have hx' : σ x v = v := hx
           show σ x⁻¹ v = v
           have := congrArg (fun w => σ x⁻¹ w) hx'
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at this
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] at this
           exact this.symm }
     let Dg : Subgroup Hs := Subgroup.closure {x | ∃ i, ∃ b ∈ B', x = g i * b * (g i)⁻¹}
     have hDS : Dg ≤ Stab := by
@@ -239,7 +239,7 @@ theorem finrank_le_of_generation {Hs : Type*} [Group Hs] {Q : Type*} [AddCommGro
     have h1 := hker _ hdl v
     have hdv : σ d v = v := hDS hd
     calc σ l v = σ d (σ (d⁻¹ * l) v) := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
       _ = v := by rw [h1, hdv]
   have hsum := finrank_le_sum_codim F hFbot
   have hFeq : ∀ i, Module.finrank (ZMod 2) ↥(F i) = Module.finrank (ZMod 2) ↥C := fun i =>

@@ -24,7 +24,7 @@ theorem eq_zero_of_forall_apply_eq_of_odd_index
         have := congrArg (fun x => g.1.symm x) h
         simpa using this⟩
       one_smul := fun w => Subtype.ext rfl
-      mul_smul := fun g h w => Subtype.ext (LinearEquiv.mul_apply g.1 h.1 w.1) }
+      mul_smul := fun g h w => Subtype.ext (mul_apply_eq_comp g.1 h.1 w.1) }
   have : MulAction.IsPretransitive (SpecialLinearGroup E W) {w : W // w ≠ 0} :=
     ⟨fun a b => by
       obtain ⟨g, hg⟩ := CFSG.LinearAlgebra.RootGroupSL.exists_specialLinear_apply_eq hm a.2 b.2

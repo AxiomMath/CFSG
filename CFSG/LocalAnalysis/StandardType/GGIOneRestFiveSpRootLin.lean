@@ -24,7 +24,7 @@ theorem bilin_fix_sub_one (B : LinearMap.BilinForm K V) (g : Module.End K V)
   have h1 : B w (g y) = B w y := by
     have h := hg w y
     rwa [hw] at h
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, sub_self]
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, sub_self]
 
 omit [FiniteDimensional K V] in
 theorem ker_inf_range_sub_one [CharP K 2] (g : Module.End K V) (hg3 : g ^ 3 = 1) :
@@ -35,18 +35,18 @@ theorem ker_inf_range_sub_one [CharP K 2] (g : Module.End K V) (hg3 : g ^ 3 = 1)
   set x := (g - 1) y with hx
   have hgx : g x = x := by
     have h := LinearMap.mem_ker.mp hxk
-    rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
   have hkey : (g ^ 2 + g + 1) * (g - 1) = 0 := by
     have e : (g ^ 2 + g + 1) * (g - 1) = g ^ 3 - 1 := by noncomm_ring
     rw [e, hg3, sub_self]
   have hx0 : (g ^ 2 + g + 1 : Module.End K V) x = 0 := by
     have h := congrArg (fun f : Module.End K V => f y) hkey
-    simpa [Module.End.mul_apply, hx] using h
+    simpa [mul_apply_eq_comp, hx] using h
   have h2 : x + x = 0 := by
     rw [← two_smul K x, show (2 : K) = 0 by exact_mod_cast CharP.cast_eq_zero K 2, zero_smul]
   have hsum : (g ^ 2 + g + 1 : Module.End K V) x = x := by
-    rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, Module.End.mul_apply, hgx, hgx,
-      Module.End.one_apply]
+    rw [LinearMap.add_apply, LinearMap.add_apply, pow_two, mul_apply_eq_comp, hgx, hgx,
+      one_apply_eq_self]
     calc x + x + x = (x + x) + x := by abel
       _ = x := by rw [h2, zero_add]
   rw [Submodule.mem_bot]
@@ -65,7 +65,7 @@ omit [FiniteDimensional K V] in
 theorem fix_of_mem_ker_sub_one (g : Module.End K V) {w : V} (hw : w ∈ LinearMap.ker (g - 1)) :
     g w = w := by
   have h := LinearMap.mem_ker.mp hw
-  rwa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+  rwa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
 
 omit [FiniteDimensional K V] in
 theorem range_sub_one_le_orth (B : LinearMap.BilinForm K V) (g : Module.End K V)
@@ -95,15 +95,15 @@ omit [Finite K] in
 theorem spRep_inv_apply (a : LargeEvenProj (LargeEvenSpGroup K m)) (v : Fin m ⊕ Fin m → K) :
     (SmallRule.spRep a⁻¹ : Module.End K (Fin m ⊕ Fin m → K))
       ((SmallRule.spRep a : Module.End K (Fin m ⊕ Fin m → K)) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
-    Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul, inv_mul_cancel, map_one,
+    Units.val_one, one_apply_eq_self]
 
 omit [Finite K] in
 theorem spRep_apply_inv (a : LargeEvenProj (LargeEvenSpGroup K m)) (v : Fin m ⊕ Fin m → K) :
     (SmallRule.spRep a : Module.End K (Fin m ⊕ Fin m → K))
       ((SmallRule.spRep a⁻¹ : Module.End K (Fin m ⊕ Fin m → K)) v) = v := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one,
-    Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, ← map_mul, mul_inv_cancel, map_one,
+    Units.val_one, one_apply_eq_self]
 
 theorem exists_ne_one_fix (hK : Nat.card K = 2)
     {A : Subgroup (LargeEvenProj (LargeEvenSpGroup K m))} (_hA : IsElemAbelian 3 A)
@@ -135,7 +135,7 @@ theorem exists_ne_one_fix (hK : Nat.card K = 2)
           Module.End K (Fin m ⊕ Fin m → K)) v =
             (SmallRule.spRep (b : LargeEvenProj (LargeEvenSpGroup K m)) :
               Module.End K (Fin m ⊕ Fin m → K)) v := h1
-      rw [map_mul, Units.val_mul, Module.End.mul_apply, ← h2, spRep_inv_apply]
+      rw [map_mul, Units.val_mul, mul_apply_eq_comp, ← h2, spRep_inv_apply]
     have hone : (a : LargeEvenProj (LargeEvenSpGroup K m))⁻¹ *
         (b : LargeEvenProj (LargeEvenSpGroup K m)) = 1 := by
       by_contra hne
@@ -263,7 +263,7 @@ theorem exists_two_dim_fix (hK : Nat.card K = 2)
     omega
   have hTW : T ≤ W := by
     intro v hv
-    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact htfix v hv
   have hdT : 1 ≤ Module.finrank K T :=
     Nat.pos_of_ne_zero (fun h => hT0 (Submodule.finrank_eq_zero.mp h))
@@ -292,16 +292,16 @@ theorem exists_two_dim_fix (hK : Nat.card K = 2)
       rw [← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul,
         TableB.IsElemAbelian.comm hA htA ha]
     have hw' : (SmallRule.spRep t : Module.End K (Fin m ⊕ Fin m → K)) w = w := hWfix w hw
-    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     calc (SmallRule.spRep t : Module.End K (Fin m ⊕ Fin m → K)) ((SmallRule.spRep a :
             Module.End K (Fin m ⊕ Fin m → K)) w)
         = ((SmallRule.spRep t : Module.End K (Fin m ⊕ Fin m → K)) *
             (SmallRule.spRep a : Module.End K (Fin m ⊕ Fin m → K))) w := by
-          rw [Module.End.mul_apply]
+          rw [mul_apply_eq_comp]
       _ = ((SmallRule.spRep a : Module.End K (Fin m ⊕ Fin m → K)) *
             (SmallRule.spRep t : Module.End K (Fin m ⊕ Fin m → K))) w := by rw [hc]
       _ = (SmallRule.spRep a : Module.End K (Fin m ⊕ Fin m → K)) w := by
-          rw [Module.End.mul_apply, hw']
+          rw [mul_apply_eq_comp, hw']
   have hTiso' : ∀ u ∈ T, ∀ v ∈ T, SmallRule.spBilin K m u v = 0 := by
     intro u hu v hv
     rw [SmallRule.spBilin_apply]
@@ -321,7 +321,7 @@ theorem exists_two_dim_fix (hK : Nat.card K = 2)
     have hyW' : ∀ u ∈ W, (SmallRule.spRep a : Module.End K (Fin m ⊕ Fin m → K)) u = u := hyW
     have haX : a ∈ X := (hmemX a).mpr ⟨ha, fun v hv => hyW' v (hTW hv)⟩
     have hzp := hgmin' a haX (fun w hw => hyW' w (by
-      rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [hWdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       exact hw))
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hzp
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩

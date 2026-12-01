@@ -18,7 +18,7 @@ open CFSG.LocalAnalysis.ComponentInitial
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem ggPZ_fixed_trivial_D4
-    {G : Type} [Group G] [Finite G] {n : ℕ} [Fact (Nat.Prime 3)]
+    {G : Type} [Group G] [Finite G] {n : ℕ}
     {J EJ : Subgroup G} (hpq : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1)
     (hJ : GGHasLabel ⟨.D, 4, n⟩ (↥J ⧸ Subgroup.center ↥J)) (_hJq : IsQuasisimple ↥J)
     (hZ : ¬ 3 ∣ Nat.card ↥(Subgroup.center ↥J)) (hEJ : EJ ≤ J) (hE : IsElemAbelian 3 EJ)

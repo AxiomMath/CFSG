@@ -157,7 +157,7 @@ theorem normalEight_normal_involution_centralizer_card
       rw [hlinear]
       rfl
     simpa only [alpha, LinearMap.comp_apply, LinearMap.id_apply,
-      pow_two, LinearEquiv.mul_apply, LinearEquiv.coe_toLinearMap] using hfixed
+      pow_two, mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using hfixed
   let F := A ⊓ Subgroup.centralizer ({t} : Set S)
   let injection : (alpha - LinearMap.id).ker → F := fun x =>
     ⟨x.val.toMul.val, x.val.toMul.property, by

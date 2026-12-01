@@ -119,19 +119,19 @@ theorem factor_counts [FiniteDimensional K W] (h2 : (2 : K) ≠ 0) (α : Y →* 
   set τ := (α b).toLinearMap with hτdef
   have hσ : ∀ w, σ (σ w) = w := fun w => by
     simp only [hσdef, LinearEquiv.coe_coe]
-    rw [← LinearEquiv.mul_apply, ← map_mul, ha, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, ha, map_one]
     rfl
   have hτ : ∀ w, τ (τ w) = w := fun w => by
     simp only [hτdef, LinearEquiv.coe_coe]
-    rw [← LinearEquiv.mul_apply, ← map_mul, hb, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, hb, map_one]
     rfl
   have hστ : ∀ w, σ (τ w) = τ (σ w) := fun w => by
     simp only [hσdef, hτdef, LinearEquiv.coe_coe]
-    rw [← LinearEquiv.mul_apply, ← map_mul, hab, map_mul, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hab, map_mul, mul_apply_eq_comp]
   have hcomp : (α (a * b)).toLinearMap = σ ∘ₗ τ := by
     ext w
     simp only [hσdef, hτdef, LinearEquiv.coe_coe, LinearMap.comp_apply, map_mul,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
   rw [hcomp] at hcab
   have hσU' : ∀ x ∈ U', σ x ∈ U' := fun x hx => hU' a x hx
   have hτU' : ∀ x ∈ U', τ x ∈ U' := fun x hx => hU' b x hx
@@ -212,7 +212,7 @@ theorem factor_action_of_nontrivial {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2
     constructor
     · intro hy w hw
       have := congrArg (fun e : _ ≃ₗ[ZMod p] _ => e (Submodule.Quotient.mk ⟨w, hw⟩)) hy
-      simp only [LinearEquiv.coe_one, id_eq] at this
+      simp only [FunLike.coe_one_eq_id, id_eq] at this
       exact (sectionRep_mk_eq_mk_iff α h.1 h.2.1 y ⟨w, hw⟩).1 this
     · intro hy
       refine LinearEquiv.ext fun v => ?_

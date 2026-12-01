@@ -103,14 +103,14 @@ theorem commute_lam_of_fixes (i : Fin r) {M : StatedSp r K}
       intro hx
       rw [hcol]
       rcases hx with rfl | rfl
-      · rw [hl]; simp [Pi.single_apply, one_apply, eq_comm]
-      · rw [hr]; simp [Pi.single_apply, one_apply, eq_comm]
+      · rw [hl]; simp [Pi.single_apply, Matrix.one_apply, eq_comm]
+      · rw [hr]; simp [Pi.single_apply, Matrix.one_apply, eq_comm]
     have hy : y = Sum.inl i ∨ y = Sum.inr i → spMat M x y = (1 : Matrix _ _ K) x y := by
       intro hy
       rw [hcol]
       rcases hy with rfl | rfl
-      · rw [he]; simp [Pi.single_apply, one_apply]
-      · rw [hf]; simp [Pi.single_apply, one_apply]
+      · rw [he]; simp [Pi.single_apply, Matrix.one_apply]
+      · rw [hf]; simp [Pi.single_apply, Matrix.one_apply]
     rcases hxy with h | h
     · exact hx (by by_contra hc; push Not at hc; exact h ⟨hc.1, hc.2⟩)
     · exact hy (by by_contra hc; push Not at hc; exact h ⟨hc.1, hc.2⟩)
@@ -139,7 +139,7 @@ theorem lam_transvection_mulVec (i : Fin r) :
   by_cases h2 : x = Sum.inr i
   · subst h2
     simp [Matrix.col_apply, pairMat_apply_snd Sum.inl_ne_inr]
-  · simp [Matrix.col_apply, pairMat_apply_of_ne h1 h2, one_apply, h1, h2]
+  · simp [Matrix.col_apply, pairMat_apply_of_ne h1 h2, h1, h2]
 
 theorem exists_perfect_escape [Finite K] (hK : 4 ≤ Nat.card K) {p : ℕ} {v : StatedSp r K}
     (hvp : v ^ p = 1) (hp : (p : K) ≠ 0) {a : Fin r ⊕ Fin r → K} (ha0 : a ≠ 0)

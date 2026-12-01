@@ -37,8 +37,7 @@ theorem sl2_mul_self_eq_one_of_commute {A B : Matrix.SpecialLinearGroup (Fin 2) 
   have hAinv : A⁻¹ = A := inv_eq_of_mul_eq_one_right hA2
   have hdiag : A 0 0 = A 1 1 := by
     have h := congrArg (fun C : Matrix.SpecialLinearGroup (Fin 2) K => C 0 0) hAinv
-    simp only [Matrix.SpecialLinearGroup.SL2_inv_expl, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.empty_val', Matrix.cons_val_fin_one] at h
+    simp only [Matrix.SpecialLinearGroup.SL2_inv_expl] at h
     exact h.symm
   have hoff : A 0 1 ≠ 0 ∨ A 1 0 ≠ 0 := by
     by_contra h

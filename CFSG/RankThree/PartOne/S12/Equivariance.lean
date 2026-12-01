@@ -61,13 +61,11 @@ theorem map_inSubgroup_of_equivariant {G' : Type} [Group G']
   toFun y := ⟨e y, by
     have h := y.2
     rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-    rw [← map_mul, ← map_mul, h]⟩
+    exact h.map e.toMonoidHom⟩
   invFun y := ⟨e.symm y, by
     have h := y.2
     rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h⟩
+    simpa using h.map e.symm.toMonoidHom⟩
   left_inv y := Subtype.ext (e.symm_apply_apply _)
   right_inv y := Subtype.ext (e.apply_symm_apply _)
   map_mul' x y := Subtype.ext (map_mul e _ _)

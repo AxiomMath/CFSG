@@ -41,7 +41,7 @@ theorem map_centralizer_singleton {X X' : Type*} [Group X] [Group X'] (f : X ≃
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map f.toMonoidHom
   · intro hy
     refine ⟨f.symm y, ?_, f.apply_symm_apply y⟩
     apply f.injective
@@ -334,7 +334,7 @@ theorem ai_ne_one (i : Fin 3) :
   have h2 : Subgroup.centralizer ({ai i} : Set G12) = ⊤ := by
     rw [h]
     exact (Subgroup.eq_top_iff' _).mpr fun g =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (by rw [one_mul, mul_one])
+      Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g)
   rw [h2, Subgroup.card_top] at h1
   have h3 : Nat.card G12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   omega
@@ -718,10 +718,10 @@ theorem m22VSub_le
   · intro u hu
     rw [Subgroup.mem_centralizer_singleton_iff]
     rcases mem_kleinSub.1 hu with rfl | rfl | rfl | rfl
-    · rw [one_mul, mul_one]
+    · exact Commute.one_left _
     · exact hve
     · exact hwe
-    · rw [mul_assoc, hwe, ← mul_assoc, hve, mul_assoc]
+    · exact (commute_iff_eq _ _).mpr (by rw [mul_assoc, hwe, ← mul_assoc, hve, mul_assoc])
   · intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro n

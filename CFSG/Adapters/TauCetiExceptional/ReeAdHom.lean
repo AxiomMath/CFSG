@@ -31,13 +31,13 @@ theorem adConj_one : adConj (1 : Matrix.GeneralLinearGroup (Fin 7) A) = 1 := by
   refine rootModule_ext fun b => ?_
   rw [adOp_single]
   simp only [inv_one, Units.val_one, Matrix.one_mul, Matrix.mul_one]
-  rw [sum_coord_smul_single, Module.End.one_apply]
+  rw [sum_coord_smul_single, one_apply_eq_self]
 
 theorem adConj_mul (g : Matrix.GeneralLinearGroup (Fin 7) A)
     {h : Matrix.GeneralLinearGroup (Fin 7) A} (hh : h ∈ normGroup A) :
     adConj (g * h) = adConj g * adConj h := by
   refine rootModule_ext fun b => ?_
-  rw [Module.End.mul_apply, adOp_single (h : Matrix (Fin 7) (Fin 7) A), map_sum]
+  rw [mul_apply_eq_comp, adOp_single (h : Matrix (Fin 7) (Fin 7) A), map_sum]
   simp only [map_smul, adOp_single, labMat_lab]
   set c : Fin 14 → A := fun u => coord u ((h : Matrix (Fin 7) (Fin 7) A) * labMat A b *
     ((h⁻¹ : Matrix.GeneralLinearGroup (Fin 7) A) : Matrix (Fin 7) (Fin 7) A)) with hc

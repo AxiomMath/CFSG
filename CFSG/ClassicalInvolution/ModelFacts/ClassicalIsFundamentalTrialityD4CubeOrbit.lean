@@ -109,7 +109,7 @@ theorem orbits_eq_singleton_of_forall_class
       obtain ⟨δ, hδ, e⟩ := ih
       obtain ⟨δ', hδ', e'⟩ := D.mapsTo_simpleRootsJ ⟨δ, hδ, rfl⟩
       refine ⟨δ', hδ', ?_⟩
-      rw [pow_succ', Module.End.mul_apply, ← e, e']
+      rw [pow_succ', mul_apply_eq_comp, ← e, e']
   have hpos : ∀ δ ∈ D.simpleRootsJ, 0 < height δ := fun δ hδ => by
     obtain ⟨i, -, hδi⟩ := (D.mem_simpleRootsJ_iff.1 hδ)
     exact simpleRoots_height_pos hδi

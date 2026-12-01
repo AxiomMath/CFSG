@@ -82,7 +82,7 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
         rintro _ ⟨y, rfl⟩
         refine ⟨ρ w y, ?_⟩
         have := LinearMap.congr_fun (opE_mul_lineProj_comm h w u) y
-        simpa [Module.End.mul_apply, opE] using this.symm
+        simpa [mul_apply_eq_comp, opE] using this.symm
       have hfpf : ∀ x ∈ X, (ρ w) x = x → x = 0 := fun x hx hwx =>
         fpf_of_mem_range h hodd hw hK hx hwx
       exact Nat.le_of_dvd (by omega) (orderOf_two_dvd_finrank_of_fpf hvp X hvX hfpf)
@@ -94,9 +94,9 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
         rw [det2_swap]; exact neg_ne_zero.2 (hself u hu))
       simp only [hπdef, LinearMap.add_apply]
       have e1 : lineProj ρ u (lineProj ρ u y) = lineProj ρ u y := by
-        rw [← Module.End.mul_apply, h1]
+        rw [← mul_apply_eq_comp, h1]
       have e2 : lineProj ρ (τ u) (lineProj ρ u y) = 0 := by
-        rw [← Module.End.mul_apply, h4]; rfl
+        rw [← mul_apply_eq_comp, h4]; rfl
       rw [e1, e2, add_zero]
     have hinj : Function.Injective ((sub1 s).domRestrict X) := by
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -110,14 +110,14 @@ theorem ord_mul_card_le_finrank_range_sub1_swap [Module.Finite (ZMod 2) E] {p : 
         rw [det2_swap]; exact neg_ne_zero.2 (hself u hu))
       have h1 := lineProj_mul_self h hodd u
       have hxa : lineProj ρ (τ u) (lineProj ρ u y) = 0 := by
-        rw [← Module.End.mul_apply, h4]; rfl
+        rw [← mul_apply_eq_comp, h4]; rfl
       have hxa' : lineProj ρ (τ u) (lineProj ρ u y) = lineProj ρ u y := by
         have := lineProj_swap hs hτ2 hτk hsρ u
         have h5 := LinearMap.congr_fun this (lineProj ρ u y)
-        simp only [Module.End.mul_apply, LinearEquiv.coe_coe] at h5
+        simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at h5
         have e1 : lineProj ρ u (s (lineProj ρ u y)) = lineProj ρ u y := by
           rw [hsx]
-          rw [← Module.End.mul_apply, h1]
+          rw [← mul_apply_eq_comp, h1]
         rw [e1, hsx] at h5
         exact h5.symm
       apply Subtype.ext

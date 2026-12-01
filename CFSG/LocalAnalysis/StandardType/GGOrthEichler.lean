@@ -18,7 +18,7 @@ private lemma ggOrthE_isIsom_mul {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (Q : QuadraticForm (ZMod 3) V) {g h : V ≃ₗ[ZMod 3] V}
     (hg : ZS.IsIsom 3 Q g) (hh : ZS.IsIsom 3 Q h) : ZS.IsIsom 3 Q (g * h) := by
   intro v
-  rw [LinearEquiv.mul_apply, hg, hh]
+  rw [mul_apply_eq_comp, hg, hh]
 
 private lemma ggOrthE_isIsom_inv {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (Q : QuadraticForm (ZMod 3) V) {g : V ≃ₗ[ZMod 3] V} (hg : ZS.IsIsom 3 Q g) :
@@ -88,7 +88,7 @@ theorem ggOrth_eichler_exists {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     rw [h1] at h2
     have h3 : g (g (g v)) = v := add_neg_eq_zero.mp h2
     rw [show g ^ 3 = (g * g) * g by rw [pow_succ, pow_two]]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     simpa using h3
   have hg_mem : g ∈ ggOmega Q := by
     have hgg_mem : g * g ∈ ggOmega Q := by

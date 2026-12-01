@@ -53,7 +53,7 @@ theorem natCast_eq_zero_of_unipotent {n : ℕ} {r : U ≃ₗ[ZMod p] U} {w : U}
     | zero => intro y; simp
     | succ k ih =>
       intro y
-      rw [pow_succ', LinearEquiv.mul_apply, ih, hN]
+      rw [pow_succ', mul_apply_eq_comp, ih, hN]
       simp only [map_add, map_smul, smul_eq_mul, hχw, mul_zero, add_zero]
       rw [add_assoc, ← add_smul]
       congr 1
@@ -63,13 +63,13 @@ theorem natCast_eq_zero_of_unipotent {n : ℕ} {r : U ≃ₗ[ZMod p] U} {w : U}
     by_contra hcon
     push Not at hcon
     exact hneq (LinearEquiv.ext fun z => by
-      rw [hN z, hcon z, add_zero, LinearEquiv.coe_one, id_eq])
+      rw [hN z, hcon z, add_zero, FunLike.coe_one_eq_id, id_eq])
   obtain ⟨z, hz⟩ := hex
   have hχz : χ z ≠ 0 := fun h0 => hz (by rw [h0, zero_smul])
   have hw : w ≠ 0 := fun h0 => hz (by rw [h0, smul_zero])
   have hz0 : (n * χ z) • w = 0 := by
     have hh := hpow n z
-    rw [hn, LinearEquiv.coe_one, id_eq] at hh
+    rw [hn, FunLike.coe_one_eq_id, id_eq] at hh
     exact (add_left_cancel_iff (a := z)).mp (by simpa using hh)
   have hnw : (n : ZMod p) • w = 0 := by
     rw [mul_comm] at hz0
@@ -280,7 +280,7 @@ theorem span_range_eq_top_of_invariant [Nonempty ι] (hp : p ≠ 2) {u : ι → 
       ⟨fun w hw => by simpa using hw, fun w hw => by simpa using hw⟩
       (fun x y _ _ px py => ⟨fun w hw => px.1 (y w) (py.1 w hw),
         fun w hw => by
-          rw [mul_inv_rev, LinearEquiv.mul_apply]
+          rw [mul_inv_rev, mul_apply_eq_comp]
           exact py.2 (x⁻¹ w) (px.2 w hw)⟩)
       (fun x _ px => ⟨px.2, by simpa using px.1⟩)
       ha
@@ -316,7 +316,7 @@ theorem iInf_ker_eq_bot_of_invariant [Nonempty ι] (hp : p ≠ 2) {u : ι → U}
       (p := fun g _ => ∀ w ∈ W, g w = w)
       (fun x hx => by obtain ⟨i, rfl⟩ := hx; exact hfix i)
       (fun w hw => by simp)
-      (fun x y _ _ px py w hw => by rw [LinearEquiv.mul_apply, py w hw, px w hw])
+      (fun x y _ _ px py w hw => by rw [mul_apply_eq_comp, py w hw, px w hw])
       (fun x _ px w hw => by
         calc x⁻¹ w = x⁻¹ (x w) := by rw [px w hw]
           _ = w := LinearEquiv.symm_apply_apply x w)

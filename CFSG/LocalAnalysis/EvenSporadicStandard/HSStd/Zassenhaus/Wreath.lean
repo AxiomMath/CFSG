@@ -227,24 +227,25 @@ theorem swapChar_base_mul_tau_ne_one (a b : A) : swapChar (base a b * tau) ≠ 1
 
 theorem mem_centralizer_tau_iff (c d : A) :
     base c d ∈ Subgroup.centralizer ({tau} : Set (Wr2 A)) ↔ c = d := by
-  rw [mem_centralizer_singleton_iff, tau_mul_base, base_mul_tau_inj]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, tau_mul_base, base_mul_tau_inj]
   exact ⟨fun h => h.1, fun h => ⟨h, h.symm⟩⟩
 
 theorem mem_centralizer_base_mul_tau_iff (c d a b : A) :
     base c d ∈ Subgroup.centralizer ({base a b * tau} : Set (Wr2 A)) ↔
       c * a * d⁻¹ = a ∧ d * b * c⁻¹ = b := by
-  rw [mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul, conj_base_base_mul_tau,
-    base_mul_tau_inj]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul,
+    conj_base_base_mul_tau, base_mul_tau_inj]
 
 theorem mem_centralizer_base_iff (c d a b : A) :
     base c d ∈ Subgroup.centralizer ({base a b} : Set (Wr2 A)) ↔ c * a = a * c ∧ d * b = b * d := by
-  rw [mem_centralizer_singleton_iff, base_mul_base, base_mul_base, base_injective]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, base_mul_base, base_mul_base,
+    base_injective]
 
 theorem base_mul_tau_mem_centralizer_base_iff (c d a b : A) :
     base c d * tau ∈ Subgroup.centralizer ({base a b} : Set (Wr2 A)) ↔
       c * b = a * c ∧ d * a = b * d := by
-  rw [mem_centralizer_singleton_iff, mul_assoc, tau_mul_base, ← mul_assoc, ← mul_assoc,
-    base_mul_base, base_mul_base, base_mul_tau_inj]
+  rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, mul_assoc, tau_mul_base, ← mul_assoc,
+    ← mul_assoc, base_mul_base, base_mul_base, base_mul_tau_inj]
 
 theorem card_centralizer_tau [Finite A] :
     Nat.card (Subgroup.centralizer ({tau} : Set (Wr2 A))) = 2 * Nat.card A := by

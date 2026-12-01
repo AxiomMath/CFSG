@@ -500,7 +500,7 @@ theorem closure_spec (hSAg : ∀ U ∈ saSet, U ∈ gammaU ∧ U (vecOf 3072) = 
   induction hh using Submonoid.closure_induction with
   | mem x hx => exact hSAg x hx
   | one => exact ⟨one_mem _, rfl⟩
-  | mul x y _ _ hx hy => exact ⟨mul_mem hx.1 hy.1, by rw [LinearEquiv.mul_apply, hy.2, hx.2]⟩
+  | mul x y _ _ hx hy => exact ⟨mul_mem hx.1 hy.1, by rw [mul_apply_eq_comp, hy.2, hx.2]⟩
 
 theorem treeW_spec {GG : List Nat} {SM : Nat}
     (hGG : ∀ g < 4, ∃ U : GL, IsP U (nthD 0 GG g) ∧ U ∈ gammaU) :
@@ -525,7 +525,7 @@ theorem treeW_spec {GG : List Nat} {SM : Nat}
     · exact hm n hn
     · obtain ⟨g, hgg, hgx⟩ := hm _ (testBit_of_land hp)
       obtain ⟨U, hUP, hU⟩ := hGG _ hg
-      exact ⟨U * g, mul_mem hU hgg, by rw [LinearEquiv.mul_apply, hgx, hUP.apply_code, hap]⟩
+      exact ⟨U * g, mul_mem hU hgg, by rw [mul_apply_eq_comp, hgx, hUP.apply_code, hap]⟩
 
 @[expose] noncomputable def repRec (SG : List Nat) (R : List (List Nat)) (ri : Nat) (rs : List (List Nat))
     (c : Nat) : Bool :=

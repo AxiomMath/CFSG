@@ -86,7 +86,9 @@ variable {X : Type*} [Group X] {t : X} {T : Type*} [Group T]
 @[expose] def centMapEquiv {H : Type*} [Group H] (σ : H ≃* T) (u : H) :
     ↥(centralizer ({u} : Set H)) ≃* ↥(centralizer ({σ u} : Set T)) where
   toFun y := ⟨σ y.1, mem_centralizer_singleton_iff.2 (by
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 y.2])⟩
+    have h := (mem_centralizer_singleton_iff.1 y.2)
+    show σ y.1 * σ u = σ u * σ y.1
+    rw [← map_mul, ← map_mul, h.eq])⟩
   invFun v := ⟨σ.symm v.1, mem_centralizer_singleton_iff.2 (by
     have h := congrArg σ.symm (mem_centralizer_singleton_iff.1 v.2)
     rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h)⟩
@@ -105,8 +107,10 @@ theorem card_sq_pCore_cent_eq_of_swap (σ : centralizer ({t} : Set X) ≃* T)
   have h0 := card_sq_pCore_eq_of_swap htu hg1 hg2
   rw [card_sq_pCore_eq β, card_sq_pCore_eq β] at h0
   have et : ((β ⟨t, mem_cent_inf_left htu⟩ : ↥(centralizer ({σ u} : Set T))) : T) =
-      σ ⟨t, mem_centralizer_singleton_self t⟩ := rfl
-  have eu : ((β ⟨u, mem_cent_inf_right htu⟩ : ↥(centralizer ({σ u} : Set T))) : T) = σ u := rfl
+      σ ⟨t, mem_centralizer_singleton_self t⟩ := by
+    simp [β, MulEquiv.trans_apply, centInfEquiv, centMapEquiv]
+  have eu : ((β ⟨u, mem_cent_inf_right htu⟩ : ↥(centralizer ({σ u} : Set T))) : T) = σ u := by
+    simp [β, MulEquiv.trans_apply, centInfEquiv, centMapEquiv]
   have key : ∀ (c : ↥(centralizer ({σ u} : Set T))) (x : ↥(centralizer ({σ u} : Set T))),
       (x ^ 2 = c ↔ (x : T) ^ 2 = (c : T)) := fun c x => by
     rw [← Subtype.coe_inj, Subgroup.coe_pow]

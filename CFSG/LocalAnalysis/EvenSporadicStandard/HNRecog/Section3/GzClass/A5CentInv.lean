@@ -197,7 +197,7 @@ private theorem card_centralizer_A5_involution {x : alternatingGroup (Fin 5)} (h
   rw [← h]
   congr 1
   ext y
-  simp [Subgroup.mem_centralizer_singleton_iff]
+  simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 private theorem card_centralizer_one_A5 :
     Nat.card ↥(Subgroup.centralizer ({(1 : alternatingGroup (Fin 5))} : Set _)) = 60 := by

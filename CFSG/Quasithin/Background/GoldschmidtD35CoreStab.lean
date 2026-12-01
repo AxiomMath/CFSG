@@ -35,7 +35,7 @@ theorem lineAction_of_smul {g : V ≃ₗ[F] V} {c : F} (hc : ∀ v, g v = c • 
     lineAction F V g p = p := by
   have hc0 : c ≠ 0 := by
     rintro rfl
-    apply p.rep_nonzero
+    apply p.rep_ne_zero
     apply g.injective
     rw [hc, zero_smul, map_zero]
   have : g = scalarHom F V (Units.mk0 c hc0) := LinearEquiv.ext fun v => by

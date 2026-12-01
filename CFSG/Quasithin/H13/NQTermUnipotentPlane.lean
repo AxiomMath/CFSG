@@ -297,7 +297,7 @@ theorem exists_sub_smul_mem_flagNil_stdLine {A : Matrix (Fin 3) (Fin 3) F}
     rw [e1]
   have f2 : ∀ i j, (A * lineNil (0 : F) 1) i j = (lineNil (0 : F) 1 * A) i j := fun i j => by
     rw [e2]
-  simp only [mul_apply, Fin.sum_univ_three, lineNil] at f1 f2
+  simp only [Matrix.mul_apply, Fin.sum_univ_three, lineNil] at f1 f2
   have a10 : A 1 0 = 0 := by simpa using f1 1 1
   have a20 : A 2 0 = 0 := by simpa using f1 2 1
   have a11 : A 0 0 = A 1 1 := by simpa using f1 0 1
@@ -307,7 +307,7 @@ theorem exists_sub_smul_mem_flagNil_stdLine {A : Matrix (Fin 3) (Fin 3) F}
   refine ⟨A 0 0, ?_⟩
   have h : A - A 0 0 • 1 = lineNil (A 0 1) (A 0 2) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [lineNil, one_apply, a10, a20, a12, a21, ← a11, ← a22]
+    fin_cases i <;> fin_cases j <;> simp [lineNil, a10, a20, a12, a21, ← a11, ← a22]
   rw [h]
   exact lineNil_mem _ _
 
@@ -320,7 +320,7 @@ theorem exists_sub_smul_mem_flagNil_stdPlane {A : Matrix (Fin 3) (Fin 3) F}
     rw [e1]
   have f2 : ∀ i j, (A * planeNil (0 : F) 1) i j = (planeNil (0 : F) 1 * A) i j := fun i j => by
     rw [e2]
-  simp only [mul_apply, Fin.sum_univ_three, planeNil] at f1 f2
+  simp only [Matrix.mul_apply, Fin.sum_univ_three, planeNil] at f1 f2
   have a10 : A 1 0 = 0 := by simpa using f1 1 2
   have a20 : A 2 0 = 0 := by simpa using f1 2 2
   have a00 : A 0 0 = A 2 2 := by simpa using f1 0 2
@@ -330,7 +330,7 @@ theorem exists_sub_smul_mem_flagNil_stdPlane {A : Matrix (Fin 3) (Fin 3) F}
   refine ⟨A 2 2, ?_⟩
   have h : A - A 2 2 • 1 = planeNil (A 0 2) (A 1 2) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [planeNil, one_apply, a10, a20, a21, a01, a00, a11]
+    fin_cases i <;> fin_cases j <;> simp [planeNil, a10, a20, a21, a01, a00, a11]
   rw [h]
   exact planeNil_mem _ _
 
@@ -342,7 +342,7 @@ theorem not_dual_flagNil_stdLine {B : Matrix (Fin 3) (Fin 3) F} (hB : IsUnit B.d
     rw [e1, Matrix.zero_apply]
   have f2 : ∀ i j, (B * (lineNil (0 : F) 1)ᵀ + lineNil (0 : F) 1 * B) i j = 0 := fun i j => by
     rw [e2, Matrix.zero_apply]
-  simp only [Matrix.add_apply, mul_apply, transpose_apply, Fin.sum_univ_three, lineNil] at f1 f2
+  simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, lineNil] at f1 f2
   have b11 : B 1 1 = 0 := by simpa using f1 1 0
   have b21 : B 2 1 = 0 := by simpa using f1 2 0
   have b12 : B 1 2 = 0 := by simpa using f1 0 2
@@ -359,7 +359,7 @@ theorem not_dual_flagNil_stdPlane {B : Matrix (Fin 3) (Fin 3) F} (hB : IsUnit B.
     rw [e1, Matrix.zero_apply]
   have f2 : ∀ i j, (B * (planeNil (0 : F) 1)ᵀ + planeNil (0 : F) 1 * B) i j = 0 := fun i j => by
     rw [e2, Matrix.zero_apply]
-  simp only [Matrix.add_apply, mul_apply, transpose_apply, Fin.sum_univ_three, planeNil] at f1 f2
+  simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, planeNil] at f1 f2
   have b12 : B 1 2 = 0 := by simpa using f1 1 0
   have b22 : B 2 2 = 0 := by simpa using f1 2 0
   have b02 : B 0 2 = 0 := by simpa using f2 0 1

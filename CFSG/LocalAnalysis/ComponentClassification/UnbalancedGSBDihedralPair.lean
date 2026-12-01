@@ -561,7 +561,7 @@ theorem dihedral_pair_outer_centralizer_square_counts {P : Type*} [Group P] {r b
     rw [map_one, map_one, map_one, pow_zero, mul_one, mul_one]
   have hmemD : ∀ m, elem ψ₀ ψ₁ τ m ∈ D ↔ PairInD μ m := by
     intro m
-    rw [hD, mem_centralizer_singleton_iff, ← hU, hM.elem_mul, hM.elem_mul, eq_comm,
+    rw [hD, mem_centralizer_singleton_iff, commute_iff_eq, ← hU, hM.elem_mul, hM.elem_mul, eq_comm,
       hM.elem_eq_iff]
     rfl
   have hsq : ∀ m t, (elem ψ₀ ψ₁ τ m) ^ 2 = elem ψ₀ ψ₁ τ t ↔ PairEquiv (pairMul μ m m) t := by

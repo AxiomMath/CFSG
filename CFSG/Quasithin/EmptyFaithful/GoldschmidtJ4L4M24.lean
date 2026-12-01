@@ -38,7 +38,7 @@ theorem exists_mul_pCore
   have h20160 : 20160 ∣ Nat.card B := ⟨Nat.card g.ker, by rw [← hcardB]; ring⟩
   have hBYd : Nat.card B ∣ Nat.card Y := Subgroup.card_dvd_of_le hBY
   have hX : Nonempty (X24 ≃* NativeSporadic.Carrier .M24) := ⟨MulEquiv.refl _⟩
-  rcases m24_overgroups hX hT hTY with htop | ⟨m, hm, hord, ho2, -⟩
+  rcases m24_overgroups CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert hX hT hTY with htop | ⟨m, hm, hord, ho2, -⟩
   ·
     exfalso
     have hBn : B.Normal := Subgroup.normalizer_eq_top_iff.1 (eq_top_iff.2 (htop ▸ hYB))

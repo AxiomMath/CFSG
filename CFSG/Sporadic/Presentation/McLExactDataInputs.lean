@@ -19,7 +19,7 @@ private theorem presentation_eq :
 
 theorem gc_eq : gc = 2 := by
   have : TauCeti.SporadicName.McL.presentation.generatorCount = 2 := by
-    rw [presentation_eq]; simp [TauCeti.GroupPresentation.generatorCount]
+    rw [presentation_eq]; simp
   exact this
 
 abbrev ga : Fin gc := ⟨0, by rw [gc_eq]; decide⟩

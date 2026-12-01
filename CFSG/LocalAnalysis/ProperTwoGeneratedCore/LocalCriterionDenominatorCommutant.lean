@@ -26,7 +26,7 @@ theorem irreducible_commuting_map_injective (T S : Module.End K V)
     intro v hv
     rw [LinearMap.mem_ker] at hv ⊢
     have h := congrArg (fun f : Module.End K V => f v) hcomm
-    simpa only [Module.End.mul_apply, hv, map_zero] using h.symm
+    simpa only [mul_apply_eq_comp, hv, map_zero] using h.symm
   apply LinearMap.ker_eq_bot.mp
   rcases hirr S.ker hkerinv with hbot | htop
   · exact hbot
@@ -72,7 +72,7 @@ theorem rationalCommutant_isField [Finite K] [FiniteDimensional K V] [Nontrivial
           have hinj := irreducible_commuting_map_injective T S hirr S.property hSne
           apply hinj
           have h := congrArg (fun Q : rationalCommutant T => (Q : Module.End K V) w) hSR
-          simpa only [Subalgebra.coe_mul, Module.End.mul_apply, ZeroMemClass.coe_zero,
+          simpa only [Subalgebra.coe_mul, mul_apply_eq_comp, ZeroMemClass.coe_zero,
             LinearMap.zero_apply, map_zero] using h }
   let : IsDomain (rationalCommutant T) := NoZeroDivisors.to_isDomain _
   exact Finite.isDomain_to_isField _

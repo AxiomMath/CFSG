@@ -43,6 +43,7 @@ theorem tfc_fStab_CPz2 : FStab h (tfc_CPz2 h) := by
   rw [tfc_CPz2, Subgroup.mem_inf, Subgroup.mem_inf, fStab_Psy h φ x,
     Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   refine and_congr_right fun _ => ?_
+  rw [commute_iff_eq, commute_iff_eq]
   have e : fa h φ x * z2X h = z2X h * fa h φ x ↔ fa h φ (x * z2X h) = fa h φ (z2X h * x) := by
     rw [map_mul, map_mul, fa_z2X]
   rw [e, (fa h φ).injective.eq_iff]

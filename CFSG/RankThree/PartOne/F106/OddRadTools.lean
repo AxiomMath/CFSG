@@ -34,7 +34,7 @@ theorem card_radical_residual_of_embedding {T M : Type*} [Group T] [Group M] (ι
     · rintro ⟨x, hx, rfl⟩
       refine ⟨⟨x, rfl⟩, ?_⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map ι
     · rintro ⟨⟨x, rfl⟩, hy⟩
       refine ⟨x, ?_, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
@@ -81,7 +81,7 @@ theorem card_radical_residual_of_comm {D : Type*} [Group D] (hD : ∀ x y : D, x
       (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := (⊤ : Subgroup D))
         (H₂ := (⊤ : Subgroup D))).2 fun x _ => Subgroup.mem_centralizer_iff.2 fun h _ => hD h x
     refine le_bot_iff.1 ((iInf_le _ 1).trans ?_)
-    rw [derivedSeries_one, commutator_def, h1]
+    rw [Subgroup.derivedSeries_one, commutator_def, h1]
   have : Subsingleton ↥(perfectResidual D) := by
     rw [hbot]
     infer_instance
@@ -92,11 +92,11 @@ theorem card_radical_residual_of_simple_commutator {Y : Type*} [Group Y] [Finite
     Nat.card ↥(solvableRadical ↥(perfectResidual Y)) = 1 := by
   have hcc : ⁅commutator Y, commutator Y⁆ = commutator Y := Subgroup.isPerfect_iff.1 hp
   have hres : perfectResidual Y = commutator Y := by
-    refine le_antisymm ((iInf_le _ 1).trans (by rw [derivedSeries_one])) (le_iInf fun n => ?_)
+    refine le_antisymm ((iInf_le _ 1).trans (by rw [Subgroup.derivedSeries_one])) (le_iInf fun n => ?_)
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       exact hcc ▸ Subgroup.commutator_mono ih ih
   let e : ↥(perfectResidual Y) ≃* ↥(commutator Y) := MulEquiv.subgroupCongr hres
   have : IsSimpleGroup ↥(perfectResidual Y) := e.isSimpleGroup

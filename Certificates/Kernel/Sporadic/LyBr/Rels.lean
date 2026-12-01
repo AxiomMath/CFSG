@@ -97,8 +97,7 @@ theorem hr : ∀ r < lenRels CFSG.KD.OrdLy.rels,
   exact Or.inl (R.all r hr)
 
 theorem gens_eq : TauCeti.Sporadic.Lyons.presentation.generatorCount = nat_lit 6 := by
-  simp [TauCeti.GroupPresentation.generatorCount,
-    TauCeti.Sporadic.Lyons.presentation_generatorNames]
+  simp
 
 theorem le_range : ∃ φ : TauCeti.Sporadic.Lyons.presentation.Group →* GL (Fin 111) (ZMod 5),
     ∀ g : GL (Fin 111) (ZMod 5), g.val = CFSG.Sporadic.Ly.mA ∨ g.val = CFSG.Sporadic.Ly.mB →

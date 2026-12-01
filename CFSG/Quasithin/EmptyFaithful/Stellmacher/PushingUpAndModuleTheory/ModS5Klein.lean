@@ -114,8 +114,8 @@ theorem exists_conj_le_syl {B : Subgroup (Perm (Fin 5))} (hexp : ∀ x ∈ B, x 
     have h120 : (Nat.factorial 5).factorization 2 = 3 := by
       rw [Nat.factorization_def _ Nat.prime_two]
       have : Nat.factorial 5 = 2 ^ 3 * 15 := by decide
-      rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [h120]; norm_num
   obtain ⟨g, hg⟩ := exists_conj_S5Syl hcard
   refine ⟨g⁻¹, ?_⟩

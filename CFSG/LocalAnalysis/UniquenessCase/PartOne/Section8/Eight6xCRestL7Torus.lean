@@ -76,8 +76,8 @@ private theorem three_pow_a_dvd_q_sub_eps_l7t2 {p f : ℕ} (hp : p.Prime) (hf : 
         _ ≤ (p : ℤ) ^ f := le_self_pow₀ (by linarith) (by omega)
     rcases heps with rfl | rfl <;> linarith
   have hdiv : (3 : ℕ) ^ a ∣ Int.natAbs ((p : ℤ) ^ f - eps) := by
-    rw [ha]
-    exact pow_padicValNat_dvd
+    rw [ha, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 3 _
   have hdiv' : (3 : ℤ) ^ a ∣ ((Int.natAbs ((p : ℤ) ^ f - eps)) : ℤ) := by
     rw [show (3 : ℤ) ^ a = ((3 : ℕ) ^ a : ℤ) by norm_num]
     exact Int.natCast_dvd_natCast.mpr hdiv
@@ -251,7 +251,7 @@ private theorem surj_of_zmodEquivZPowers_l7t2 {L : Type} [Field L] {n : ℕ} (hn
   rw [hf]
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
   change ↑(Additive.toMul (hζ.zmodEquivZPowers (k : ZMod n))) = y
-  rw [hζ.zmodEquivZPowers_apply_coe_nat k]
+  rw [hζ.zmodEquivZPowers_apply_natCast k]
   simp
   exact hyk.symm
 
@@ -269,11 +269,11 @@ private theorem gcd_three_pow_l7t2 {n : ℕ} (hn : n ≠ 0) {a : ℕ}
     (ha : a = padicValNat 3 n) :
     Nat.gcd (3 ^ (a + 1)) n = 3 ^ a := by
   have hdvd : 3 ^ a ∣ n := by
-    rw [ha]
-    exact pow_padicValNat_dvd
+    rw [ha, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 3 _
   have hndvd : ¬ (3 ^ (a + 1) ∣ n) := by
-    rw [ha]
-    exact pow_succ_padicValNat_not_dvd hn
+    rw [ha, Nat.padicValNat_def]
+    exact pow_succ_multiplicity_not_dvd (p := 3) hn
   obtain ⟨k, hk_le, hk_eq⟩ :=
     (Nat.dvd_prime_pow (by norm_num : Nat.Prime 3)).1 (Nat.gcd_dvd_left _ _)
   have h3a_dvd_gcd : 3 ^ a ∣ Nat.gcd (3 ^ (a + 1)) n :=
@@ -520,7 +520,7 @@ private theorem zmod_hom_pow_l7t2 {L : Type} [Field L] {n : ℕ} [NeZero n] {ζ 
   rw [hf]
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
   change ↑(Additive.toMul (hζ.zmodEquivZPowers i)) = ζ ^ i.val
-  rw [← ZMod.natCast_zmod_val i, hζ.zmodEquivZPowers_apply_coe_nat i.val]
+  rw [← ZMod.natCast_zmod_val i, hζ.zmodEquivZPowers_apply_natCast i.val]
   simp
 
 end TorusCoords

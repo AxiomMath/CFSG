@@ -648,7 +648,7 @@ public theorem theorem_9_8_initial_constituent_Mtheta_baseActionKernel_uprime_le
   have hxy : x = y := Subtype.ext (by simpa using hy_eq.symm)
   let : IsCyclic ρBase.range := hρcycBase
   let : CommGroup ρBase.range := IsCyclic.commGroup
-  have hyker : y ∈ f.ker := Abelianization.commutator_subset_ker f hy
+  have hyker : y ∈ f.ker := Group.Abelianization.commutator_le_ker f hy
   simpa [hxy]
 
 public theorem theorem_9_8_initial_constituent_Mtheta_clam_kernel_quotient_comm_sec9

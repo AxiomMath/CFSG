@@ -48,6 +48,7 @@ theorem not_isSolvable_of_isQuasisimple {X : Type*} [Group X] (hq : CFSG.IsQuasi
   have : Nontrivial X := by
     by_contra hcon
     rw [not_nontrivial_iff_subsingleton] at hcon
+    have : Subsingleton (X ⧸ Subgroup.center X) := Quotient.instSubsingletonQuotient _
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact hab (Subsingleton.elim _ _)
   exact Group.IsPerfect.not_isSolvable X
@@ -115,7 +116,8 @@ theorem Ctx.exists_solvable_family {G : Type} [Group G] [Finite G] {M Q Z B : Su
   obtain ⟨c, hcΛ, d, hdD, hcd⟩ := hnc
   have hdA : d ∈ A := hDA hdD
   have hΛA : bar M Q (LB M Q B) ⊓ A = ⊥ := by
-    refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
+    rw [← disjoint_iff]
+    refine Subgroup.disjoint_of_coprime_natCard (H := bar M Q (LB M Q B)) (K := A) ?_
     rw [hΛcard, hZ2, ← pow_mul]
     exact (Odd.coprime_two_left hodd).pow_left _
   have hdnorm : d ∉ Subgroup.normalizer ((bar M Q (LB M Q B) : Subgroup (Mbar M Q)) :

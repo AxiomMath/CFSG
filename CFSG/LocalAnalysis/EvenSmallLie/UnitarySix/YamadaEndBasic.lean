@@ -13,11 +13,11 @@ open scoped Pointwise commutatorElement
 variable {G : Type*} [Group G]
 
 theorem le_derivedSeries_of_perfect {Q : Type*} [Group Q] {X : Subgroup Q} (hX : ⁅X, X⁆ = X)
-    (n : ℕ) : X ≤ derivedSeries Q n := by
+    (n : ℕ) : X ≤ Subgroup.derivedSeries Q n := by
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ, ← hX]
+    rw [Subgroup.derivedSeries_succ, ← hX]
     exact commutator_mono ih ih
 
 theorem eq_bot_of_perfect_of_isSolvable {Q : Type*} [Group Q] [Group.IsSolvable Q] {X : Subgroup Q}

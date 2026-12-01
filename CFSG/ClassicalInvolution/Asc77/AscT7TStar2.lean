@@ -84,7 +84,7 @@ theorem mem_zStarOf_centralizer_self (z : G) :
   congr 1
   apply Subtype.ext
   have := Subgroup.mem_centralizer_singleton_iff.mp c0.2
-  simpa using this
+  simpa using this.eq
 
 end T7T
 

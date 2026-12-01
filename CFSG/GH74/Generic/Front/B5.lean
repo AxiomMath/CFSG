@@ -168,7 +168,8 @@ theorem noNoncentralInvolutionConj_of_data (hgen : Gen4 G) {x : G} (hx : orderOf
     have : ∀ y : Q8, y * QuaternionGroup.a 2 = QuaternionGroup.a 2 * y := by decide
     exact this g.1
   have hψ₀cent : ∀ g, ψ₀ g ∈ CU x U₁ := fun g => by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hψ₀U₁, ← map_mul, ← map_mul, hq8cent]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hψ₀U₁, ← map_mul, ← map_mul,
+      hq8cent]
   let ψ₀' : Q8 × Q8 →* ↥(CU x U₁) := ψ₀.codRestrict _ hψ₀cent
   have hJgood : GoodSub (ThreeModel ↥K) (D.J.map K.subtype) := goodSub_map K.subtype D.good
   have hHc : ∀ h ∈ D.J.map K.subtype, h * proj x U₁ = proj x U₁ * h := by

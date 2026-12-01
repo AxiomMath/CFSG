@@ -25,7 +25,7 @@ theorem card_vec_eq_three_mul (P : V → Prop) [DecidablePred P]
       3 * Fintype.card {p : IsoPt // P p.1.rep} := by
   classical
   let G : {p : IsoPt // P p.1.rep} × F4ˣ → {v : V // v ≠ 0 ∧ herm v v = 0 ∧ P v} :=
-    fun x => ⟨(x.2 : F4) • x.1.1.1.rep, smul_ne_zero x.2.ne_zero x.1.1.1.rep_nonzero, by
+    fun x => ⟨(x.2 : F4) • x.1.1.1.rep, smul_ne_zero x.2.ne_zero x.1.1.1.rep_ne_zero, by
       rw [herm_smul_left, herm_smul_right, isIsoPt_of x.1.1, mul_zero, mul_zero],
       (hP _ _ x.2.ne_zero).2 x.1.2⟩
   have hG : Function.Bijective G := by
@@ -41,7 +41,7 @@ theorem card_vec_eq_three_mul (P : V → Prop) [DecidablePred P]
         have h2 : ((a : F4) - b) • p.1.rep = 0 := by rw [sub_smul, h', sub_self]
         rcases smul_eq_zero.1 h2 with h3 | h3
         · exact sub_eq_zero.1 h3
-        · exact absurd h3 p.1.rep_nonzero
+        · exact absurd h3 p.1.rep_ne_zero
       rw [Units.val_inj] at hab
       subst hab
       rfl
@@ -60,7 +60,7 @@ noncomputable instance : Fintype IsoPt := Fintype.ofFinite _
 
 noncomputable instance : DecidableRel isoGraph.Adj := Classical.decRel _
 
-theorem rep_ne_zero (q : IsoPt) : q.1.rep ≠ 0 := q.1.rep_nonzero
+theorem rep_ne_zero (q : IsoPt) : q.1.rep ≠ 0 := q.1.rep_ne_zero
 
 theorem stdPt_eq_iff (j : Fin 6) (q : IsoPt) :
     stdPt j = q ↔ ∀ i, i ≠ j → q.1.rep i = 0 := by
@@ -93,7 +93,7 @@ theorem stdPt_eq_iff (j : Fin 6) (q : IsoPt) :
 
 theorem orth_stdPt_iff (j : Fin 6) (q : IsoPt) :
     Orth (stdPt j).1 q.1 ↔ herm (Pi.single j 1) q.1.rep = 0 := by
-  have h := orth_mk (v := Pi.single j 1) (w := q.1.rep) (by simp) q.1.rep_nonzero
+  have h := orth_mk (v := Pi.single j 1) (w := q.1.rep) (by simp) q.1.rep_ne_zero
   rw [Projectivization.mk_rep] at h
   exact h
 

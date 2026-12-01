@@ -87,10 +87,10 @@ private theorem auxEquiv_eq_mul {M₁ : Subgroup ↥E0} (hM₁ : M₁ ∈ lines 
   have hcomm : ∀ a b : ↥E0, a * b = b * a := fun a b =>
     (IsMulCommutative.is_comm (M := ↥E0)).comm a b
   have h1 : ∀ w, act ρ₀ c₁ (act ρ₀ (â * c₁⁻¹) w) = act ρ₀ â w := fun w => by
-    rw [← Module.End.mul_apply, ← act_mul, hcomm â c₁⁻¹, mul_inv_cancel_left]
+    rw [← mul_apply_eq_comp, ← act_mul, hcomm â c₁⁻¹, mul_inv_cancel_left]
   have h2 : ∀ w, act ρ₀ c₁ (act ρ₀ 1 w) = act ρ₀ c₁ w := fun w => by
-    rw [act_one, Module.End.one_apply]
-  rw [LinearEquiv.mul_apply]
+    rw [act_one, one_apply_eq_self]
+  rw [mul_apply_eq_comp]
   show auxEnd E0 â c₁ M₁ v = act ρ₀ c₁ (auxEnd E0 (â * c₁⁻¹) 1 M₁ v)
   rw [auxEnd_apply, auxEnd_apply, map_add, h1, h2]
 
@@ -108,7 +108,7 @@ private theorem auxEquiv_apply_sub {M₁ : Subgroup ↥E0} (hM₁ : M₁ ∈ lin
     rw [map_sub, projLine_act_apply, fix_range_projLine E0 hc₁M₁ _ (LinearMap.mem_range_self _ v),
       sub_self]
   show auxEnd E0 d 1 M₁ (act ρ₀ c₁ v - v) = act ρ₀ c₁ v - v
-  rw [auxEnd_apply, h0, map_zero, zero_add, sub_zero, act_one, Module.End.one_apply]
+  rw [auxEnd_apply, h0, map_zero, zero_add, sub_zero, act_one, one_apply_eq_self]
 
 private theorem fixedSpace_auxEquiv_le (hEQ : ∀ e : ↥E0, ∀ v, Q (act ρ₀ e v) = Q v)
     (hreg : ∀ v, (∀ w, QuadraticMap.polar Q v w = 0) → v = 0) {M₁ : Subgroup ↥E0}

@@ -142,10 +142,10 @@ theorem ext_of_w_cmp (hw : IsON Q w) (h2 : (2 : F) ≠ 0) {f g : V ≃ₗ[F] V}
 theorem ic_eq (h2 : (2 : F) ≠ 0) :
     (frC hw h3).La (-1) = (frA hw h3).La (-1) * (frB hw h3).La (-1) := by
   refine ext_of_w_cmp hw h2 (fun j => ?_) (fun z hz => ?_)
-  · rw [LinearEquiv.mul_apply, La_b_w, map_smul, La_a_w, La_c_w, smul_smul]
+  · rw [mul_apply_eq_comp, La_b_w, map_smul, La_a_w, La_c_w, smul_smul]
     congr 1
     fin_cases j <;> simp [sgnA, sgnB, sgnC]
-  · rw [LinearEquiv.mul_apply, La_b_cmp hw h3 hz, La_a_cmp hw h3 hz, La_c_cmp hw h3 hz]
+  · rw [mul_apply_eq_comp, La_b_cmp hw h3 hz, La_a_cmp hw h3 hz, La_c_cmp hw h3 hz]
 
 theorem polar_map_sign {g : V ≃ₗ[F] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {s : F}
     (hs : s * s = 1) {u : V} (hu : g u = s • u) (v : V) : polar Q (g v) u = s * polar Q v u := by

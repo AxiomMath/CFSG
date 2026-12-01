@@ -94,7 +94,7 @@ theorem neg_mul_ne (s : V ≃ₗ[F] V) : LinearEquiv.neg F * s ≠ s := by
   intro hs
   obtain ⟨w, hw⟩ := exists_ne (0 : V)
   have h1 := congrArg (fun g : V ≃ₗ[F] V => g (s.symm w)) hs
-  simp only [LinearEquiv.mul_apply, LinearEquiv.neg_apply, LinearEquiv.apply_symm_apply] at h1
+  simp only [mul_apply_eq_comp, LinearEquiv.neg_apply, LinearEquiv.apply_symm_apply] at h1
   have h3 : (2 : F) • w = 0 := by
     rw [two_smul]
     nth_rewrite 2 [← h1]
@@ -120,7 +120,7 @@ theorem eq_or_neg {r₀ r₁ : spinGroup Q} (hr₀2 : r₀ * r₀ = 1) (hr₁2 :
     intro w
     have h1 := hμ (spinAction Q r₀ w)
     rw [map_mul, map_inv, hinv] at h1
-    simpa only [LinearEquiv.mul_apply, hs₀] using h1
+    simpa only [mul_apply_eq_comp, hs₀] using h1
   have hμ2 : μ * μ = 1 := by
     obtain ⟨w, hw⟩ := exists_ne (0 : V)
     have h1 := hs₁ w
@@ -132,7 +132,7 @@ theorem eq_or_neg {r₀ r₁ : spinGroup Q} (hr₀2 : r₀ * r₀ = 1) (hr₁2 :
     exact LinearEquiv.ext fun w => by rw [hrel, h1, one_smul]
   · right
     exact LinearEquiv.ext fun w => by
-      rw [hrel, h1, LinearEquiv.mul_apply, LinearEquiv.neg_apply, neg_one_smul]
+      rw [hrel, h1, mul_apply_eq_comp, LinearEquiv.neg_apply, neg_one_smul]
 
 theorem exists_partner {R : Subgroup (spinGroup Q)} (hR : R ∈ 𝓕) {r : spinGroup Q} (hr : r ∈ R)
     (hr2 : r * r = 1) (hr1 : r ≠ 1) :

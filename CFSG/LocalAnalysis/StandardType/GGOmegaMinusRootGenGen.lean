@@ -217,7 +217,7 @@ private theorem pairSwapGen_eq_frameRootGen [CharP K 2] (h : IsHypFrame Q a b) {
   have e2 : b p ≠ b q := fun e => hpq (h.right_injective e)
   have e3 : ∀ k l, a k ≠ b l := h.left_ne_right
   refine LinearEquiv.ext fun x => funext fun j => ?_
-  simp only [LinearEquiv.mul_apply, frameRootGen_apply_coord h hpq,
+  simp only [mul_apply_eq_comp, frameRootGen_apply_coord h hpq,
     frameRootGen_apply_coord h (Ne.symm hpq), pairSwapGen_apply_coord h hpq, one_mul]
   have e4 : ∀ k l, b l ≠ a k := fun k l => Ne.symm (e3 k l)
   simp only [e1, Ne.symm e1, e2, Ne.symm e2, e3, e4, ite_false, ite_true]

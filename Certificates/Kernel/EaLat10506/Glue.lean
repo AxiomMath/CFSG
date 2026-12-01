@@ -66,7 +66,7 @@ theorem rho_eq_vecMul (p : PM24) (v : Fin 11 → ZMod 2) : rho p v = v ᵥ* matP
 
 theorem matP_mul (p q : PM24) : matP (p * q) = matP q * matP p :=
   Matrix.ext_iff_vecMul.2 fun v => by
-    rw [← rho_eq_vecMul, map_mul, LinearEquiv.mul_apply, rho_eq_vecMul q, rho_eq_vecMul p,
+    rw [← rho_eq_vecMul, map_mul, mul_apply_eq_comp, rho_eq_vecMul q, rho_eq_vecMul p,
       Matrix.vecMul_vecMul]
 
 theorem matP_one : matP 1 = 1 :=
@@ -314,11 +314,11 @@ theorem t24_facts_of_checks : Nat.card t24 = 2 ^ 10 ∧
     | one =>
       rw [map_one]
       rfl
-    | mul x y _ _ hx hy => rw [map_mul, LinearEquiv.mul_apply, hy, hx]
+    | mul x y _ _ hx hy => rw [map_mul, mul_apply_eq_comp, hy, hx]
     | inv x _ hx =>
       calc rho x⁻¹ (toVecD 11 3) = rho x⁻¹ (rho x (toVecD 11 3)) := by rw [hx]
         _ = toVecD 11 3 := by
-          rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
           rfl
   · obtain ⟨f, hf, hfK⟩ := hea K hKT hcomm hsq
     have hf0 : 0 < f := by

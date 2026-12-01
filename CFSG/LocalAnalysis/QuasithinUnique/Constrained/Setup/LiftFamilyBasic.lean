@@ -27,7 +27,7 @@ theorem commGL_conjSub (L : Subgroup (V ≃ₗ[ZMod 2] V)) (t : V ≃ₗ[ZMod 2]
     have hl : t⁻¹ * b * t ∈ L := mem_conjSub.1 hb
     refine ⟨(t⁻¹ * b * t) (t⁻¹ u) - t⁻¹ u, mem_commSub_of hl Submodule.mem_top, ?_⟩
     show t ((t⁻¹ * b * t) (t⁻¹ u) - t⁻¹ u) = (MonoidHom.id (V ≃ₗ[ZMod 2] V)) b u - u
-    simp only [LinearEquiv.mul_apply, map_sub, MonoidHom.id_apply]
+    simp only [mul_apply_eq_comp, map_sub, MonoidHom.id_apply]
     rw [show t (t⁻¹ (b (t (t⁻¹ u)))) = b (t (t⁻¹ u)) from by simp, show t (t⁻¹ u) = u from by simp]
   · rw [Submodule.map_le_iff_le_comap, commSub_le_iff]
     intro l hl u hu
@@ -37,7 +37,7 @@ theorem commGL_conjSub (L : Subgroup (V ≃ₗ[ZMod 2] V)) (t : V ≃ₗ[ZMod 2]
     rw [Submodule.mem_comap]
     have e : (t : V →ₗ[ZMod 2] V) ((MonoidHom.id (V ≃ₗ[ZMod 2] V)) l u - u) =
         (MonoidHom.id (V ≃ₗ[ZMod 2] V)) (t * l * t⁻¹) (t u) - t u := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [e]
     exact h1
 

@@ -189,31 +189,31 @@ theorem exists_mem_fix_apply_eq_e₃ {q : Fin 6 → ZMod 2} (hq : qMinus q = 0)
       rw [ev ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 1] _ (by decide) (by decide)] <;> decide
   · refine ⟨eichler qMinusForm ![0, 0, 0, 1, 0, 0] ![0, 0, 0, 0, 1, 0] *
       eichler qMinusForm ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 0], mul_mem (hE _ _) (hE _ _), ?_,
-      ?_⟩ <;> rw [LinearEquiv.mul_apply,
+      ?_⟩ <;> rw [mul_apply_eq_comp,
         ev ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 0] _ (by decide) (by decide),
         ev ![0, 0, 0, 1, 0, 0] ![0, 0, 0, 0, 1, 0] _ (by decide) (by decide)] <;> decide
   · refine ⟨eichler qMinusForm ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 1, 0], hE _ _, ?_, ?_⟩ <;>
       rw [ev ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 1, 0] _ (by decide) (by decide)] <;> decide
   · refine ⟨eichler qMinusForm ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 1, 0] *
       eichler qMinusForm ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 0], mul_mem (hE _ _) (hE _ _), ?_,
-      ?_⟩ <;> rw [LinearEquiv.mul_apply,
+      ?_⟩ <;> rw [mul_apply_eq_comp,
         ev ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 0] _ (by decide) (by decide),
         ev ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 1, 0] _ (by decide) (by decide)] <;> decide
   · refine ⟨eichler qMinusForm ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 0, 1] *
       eichler qMinusForm ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 0, 1], mul_mem (hE _ _) (hE _ _), ?_,
-      ?_⟩ <;> rw [LinearEquiv.mul_apply,
+      ?_⟩ <;> rw [mul_apply_eq_comp,
         ev ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 0, 1] _ (by decide) (by decide),
         ev ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 0, 1] _ (by decide) (by decide)] <;> decide
   · refine ⟨eichler qMinusForm ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 1, 1] *
       eichler qMinusForm ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 1], mul_mem (hE _ _) (hE _ _), ?_,
-      ?_⟩ <;> rw [LinearEquiv.mul_apply,
+      ?_⟩ <;> rw [mul_apply_eq_comp,
         ev ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 1] _ (by decide) (by decide),
         ev ![1, 0, 0, 0, 0, 0] ![0, 0, 1, 0, 1, 1] _ (by decide) (by decide)] <;> decide
   · refine ⟨eichler qMinusForm ![1, 0, 0, 0, 0, 0] ![0, 0, 0, 1, 1, 0] *
       (eichler qMinusForm ![0, 0, 0, 1, 0, 0] ![0, 0, 0, 0, 1, 0] *
         eichler qMinusForm ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 0]),
       mul_mem (hE _ _) (mul_mem (hE _ _) (hE _ _)), ?_, ?_⟩ <;>
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp,
         ev ![0, 0, 1, 0, 0, 0] ![0, 0, 0, 0, 1, 0] _ (by decide) (by decide),
         ev ![0, 0, 0, 1, 0, 0] ![0, 0, 0, 0, 1, 0] _ (by decide) (by decide),
         ev ![1, 0, 0, 0, 0, 0] ![0, 0, 0, 1, 1, 0] _ (by decide) (by decide)] <;> decide
@@ -232,7 +232,7 @@ theorem card_ten :
 theorem inv_apply_eq_of_apply_eq {x : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2)}
     {v : Fin 6 → ZMod 2} (h : x v = v) : x⁻¹ v = v := by
   conv_lhs => rw [← h]
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
+  rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
 
 theorem eq_of_stabilizer_le_e₀ {Y : Subgroup ((Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2))}
     (hYΩ : Y ≤ Open.timmesfeldOmega qMinus)
@@ -279,7 +279,7 @@ theorem eq_of_stabilizer_le_e₀ {Y : Subgroup ((Fin 6 → ZMod 2) ≃ₗ[ZMod 2
       obtain ⟨x₁, hx₁, hx₁e, hx₁q⟩ := exists_mem_fix_apply_eq_e₃ hq₁ hpol hq₁0 hg
       have he₃B : (![0, 0, 0, 1, 0, 0] : Fin 6 → ZMod 2) ∈ B := by
         have h1 := hmem x₁⁻¹ (inv_mem hx₁) (inv_apply_eq_of_apply_eq hx₁e) _ hgB
-        rwa [← hx₁q, ← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id] at h1
+        rwa [← hx₁q, ← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id] at h1
       rw [← card_ten, ← Set.ncard_coe_finset]
       refine Set.ncard_le_ncard (fun y hy => ?_) hBfin
       rw [Finset.mem_coe, Finset.mem_insert] at hy
@@ -334,15 +334,15 @@ theorem eq_of_stabilizer_le {p : Fin 6 → ZMod 2} (hp : p ≠ 0) (hq : qMinus p
   have hXY' : ∀ h ∈ Open.timmesfeldOmega qMinus,
       h ![1, 0, 0, 0, 0, 0] = ![1, 0, 0, 0, 0, 0] → h ∈ Y' := fun h hh he =>
     (hmemY' h).mpr (hXY _ (mul_mem (mul_mem hk hh) (inv_mem hk)) (by
-      rw [← hkp, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply k⁻¹ k,
-        inv_mul_cancel, LinearEquiv.coe_one, id, he]))
+      rw [← hkp, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp k⁻¹ k,
+        inv_mul_cancel, FunLike.coe_one_eq_id, id, he]))
   have hg' : k⁻¹ * g * k ∈ Y' := (hmemY' _).mpr (by simpa [mul_assoc] using hgY)
   have hmove : (k⁻¹ * g * k) ![1, 0, 0, 0, 0, 0] ≠ ![1, 0, 0, 0, 0, 0] := by
     intro h
     apply hg
     have h1 := congrArg k h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hkp, ← LinearEquiv.mul_apply,
-      mul_inv_cancel, LinearEquiv.coe_one, id] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hkp, ← mul_apply_eq_comp,
+      mul_inv_cancel, FunLike.coe_one_eq_id, id] at h1
     exact h1
   have hY'eq := eq_of_stabilizer_le_e₀ hY'Ω hXY' hg' hmove
   refine le_antisymm hYΩ fun x hx => ?_
@@ -360,7 +360,7 @@ theorem exists_mem_fix_apply_ne {p p' : Fin 6 → ZMod 2} (hp : p ≠ 0) (hq : q
     (by decide) hp' (by rw [hq']; decide)
   set q := k⁻¹ p with hqdef
   have hkq : k q = p := by
-    rw [hqdef, ← LinearEquiv.mul_apply, mul_inv_cancel, LinearEquiv.coe_one, id]
+    rw [hqdef, ← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
   have hqs : qMinus q = 0 := by rw [hqdef, qMinus_apply_of_mem (inv_mem hk), hq]
   have hq0 : q ≠ 0 := fun h => hp (by rw [← hkq, h, map_zero])
   have hqe : q ≠ ![1, 0, 0, 0, 0, 0] := fun h => hne (by rw [← hkq, h, hkp])
@@ -376,10 +376,10 @@ theorem exists_mem_fix_apply_ne {p p' : Fin 6 → ZMod 2} (hp : p ≠ 0) (hq : q
       obtain ⟨x₂, hx₂, hx₂e, hx₂y⟩ :=
         exists_mem_fix_apply_eq_e₃ hy.2.1 hy.2.2.1 hy.2.2.2.1 hy.2.2.2.2
       refine ⟨x₂ * x₁⁻¹, mul_mem hx₂ (inv_mem hx₁), ?_, ?_⟩
-      · rw [LinearEquiv.mul_apply, inv_apply_eq_of_apply_eq hx₁e, hx₂e]
+      · rw [mul_apply_eq_comp, inv_apply_eq_of_apply_eq hx₁e, hx₂e]
       · have he₃ : x₁⁻¹ q = ![0, 0, 0, 1, 0, 0] := by
-          rw [← hx₁q, ← LinearEquiv.mul_apply, inv_mul_cancel, LinearEquiv.coe_one, id]
-        rw [LinearEquiv.mul_apply, he₃, hx₂y]
+          rw [← hx₁q, ← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
+        rw [mul_apply_eq_comp, he₃, hx₂y]
         exact hyq
     · obtain ⟨y, hy, hyq⟩ := Finset.exists_mem_ne
         (s := Finset.univ.filter fun y : Fin 6 → ZMod 2 =>
@@ -390,13 +390,13 @@ theorem exists_mem_fix_apply_ne {p p' : Fin 6 → ZMod 2} (hp : p ≠ 0) (hq : q
         exists_mem_fix_apply_eq_of_polar_ne_zero (by decide) hqs hy.2.1 hpol hy.2.2
       exact ⟨x, hx, hxe, by rw [hxy]; exact hyq⟩
   refine ⟨k * x * k⁻¹, mul_mem (mul_mem hk hx) (inv_mem hk), ?_, ?_⟩
-  · rw [← hkp, LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply k⁻¹ k,
-      inv_mul_cancel, LinearEquiv.coe_one, id, hxe]
+  · rw [← hkp, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp k⁻¹ k,
+      inv_mul_cancel, FunLike.coe_one_eq_id, id, hxe]
   · intro h
     apply hxq
     have h1 := congrArg (fun v => k⁻¹ v) h
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ← LinearEquiv.mul_apply k⁻¹ k,
-      inv_mul_cancel, LinearEquiv.coe_one, id] at h1
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp k⁻¹ k,
+      inv_mul_cancel, FunLike.coe_one_eq_id, id] at h1
     exact h1
 
 end CFSG.ComponentClassification.AS81.Sec2Omega

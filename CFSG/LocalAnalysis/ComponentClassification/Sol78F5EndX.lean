@@ -149,7 +149,9 @@ theorem exists_quotient_data (h3 : Asc76.Asc76Theorem3Large) {B : Subgroup G} (h
     exact inf_le_right
   have hDC : RsB.map π ≤ centralizer ({π zB} : Set _) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show π x * π zB = π zB * π x
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (H.sec5.zS _ (H.Rs_le_S (mem_subgroupOf.mp hx)))
   have hPD : RB.map π ≤ centralizer ((RsB.map π : Subgroup _) : Set _) := by

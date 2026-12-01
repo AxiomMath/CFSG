@@ -52,7 +52,7 @@ theorem isSquare_prod_of_prod_reflect_mem [Finite K] [Invertible (2 : K)]
     exact List.map_congr_left fun v hv => hfactor v hv
   rw [hgprod, hθ] at hθ1
   have hker : (l.map unitQ).prod ∈ (squareClassHom (K := K)).ker := hθ1
-  rw [ker_squareClassHom, Subgroup.mem_square, ← isSquare_units_val_iff] at hker
+  rw [ker_squareClassHom, Subgroup.mem_square, ← Units.isSquare_coe_iff] at hker
   have hval : (((l.map unitQ).prod : Kˣ) : K) = (l.map Q).prod := by
     have := map_list_prod (Units.coeHom K) (l.map unitQ)
     rw [List.map_map] at this

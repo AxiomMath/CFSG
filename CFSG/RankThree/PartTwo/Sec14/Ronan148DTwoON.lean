@@ -327,7 +327,7 @@ theorem le_delta_of_on (hS2 : ONTripleGenE27) (h134 : Item134) (h48 : Sec4.Item4
     refine ⟨(J.subgroupOf K).map π, ⟨D, hD, haD, rfl⟩, ?_, ?_, ?_, ?_⟩
     ·
       rintro _ ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
       show (y : G) * x = x * y

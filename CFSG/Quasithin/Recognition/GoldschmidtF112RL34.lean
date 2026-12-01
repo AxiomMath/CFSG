@@ -139,9 +139,8 @@ theorem l34_vertex {H : Type} [Group H] {N : Subgroup H} {L P : Subgroup G} (hL 
     Subgroup.eq_of_le_of_card_ge hLP (by rw [hP960, hc, hO2L, hQ, hP16])
   subst hLeq
   have hE : IsElemAbelian 2 (pCoreOf 2 L) := isElemAbelian_pCoreOf_of_mulEquiv ψ hNE
-  have : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
-  have : DSLeaf LeafShort2OfA5 := ⟨leafShort2OfA5⟩
-  have hshort := leafShort2OfA5 hL hct hE hP16
+  have hFA5 : DSLeaf LeafFaithfulA5 := ⟨leafFaithfulA5⟩
+  have hshort := leafShort2OfA5 hFA5 hL hct hE hP16
   refine ⟨rfl, Gold14610.isBlock2_of_short hshort le_rfl Subgroup.le_normalizer,
     leafLin2OfNatural hL hct hE hP16 hPnat, ?_⟩
   apply C1GN.isShort2_perfect_of_perfect_quotient hshort

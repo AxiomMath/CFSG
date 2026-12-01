@@ -142,7 +142,7 @@ theorem center_LbarAsc_eq_bot_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
     have hWg := hwc _ hg
     have e1 : v = ((g : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
         (((g : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ v) := (LinearEquiv.apply_symm_apply _ v).symm
-    rw [e1, ← LinearEquiv.mul_apply, hWg, LinearEquiv.mul_apply, hu]
+    rw [e1, ← mul_apply_eq_comp, hWg, mul_apply_eq_comp, hu]
   have hclos : ∀ l ∈ S.LbarAsc, ∀ v, W (((l : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) =
       ((l : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v := by
     intro l hl
@@ -155,7 +155,7 @@ theorem center_LbarAsc_eq_bot_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
           (((a : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((b : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) -
             ((b : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) +
           (((b : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) := by
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp]
         abel
       rw [e, map_add, iha, ihb]
     | inv a _ iha =>
@@ -165,7 +165,7 @@ theorem center_LbarAsc_eq_bot_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
             ((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
         have h1 : ((a : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (((a⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v)
             = v := by
-          rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel]
+          rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, mul_inv_cancel]
           rfl
         rw [h1, neg_sub]
       rw [e, map_neg, iha]
@@ -253,7 +253,7 @@ theorem not_inspNondeg_of_fpf_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
     (Commute.inv_right (show Commute y _ from hyL g hg)).eq
   have hfix : y (((g : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ a) =
       ((g : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ a := by
-    rw [← LinearEquiv.mul_apply, hyg, LinearEquiv.mul_apply, hya]
+    rw [← mul_apply_eq_comp, hyg, mul_apply_eq_comp, hya]
   have h0 := hfpf _ hga hfix
   exact ha0 ((LinearEquiv.map_eq_zero_iff _).mp h0)
 

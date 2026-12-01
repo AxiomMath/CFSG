@@ -80,7 +80,7 @@ theorem mem_fixSpace_of_mem_normalizer {X V : Type*} [Group X] [AddCommGroup V] 
   change ρ g (ρ x w) = ρ x w
   change ρ (x⁻¹ * g * x) w = w at h1
   calc ρ g (ρ x w) = ρ x (ρ (x⁻¹ * g * x) w) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         congr 2
         group
     _ = ρ x w := by rw [h1]

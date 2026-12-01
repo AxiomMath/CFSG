@@ -86,12 +86,12 @@ end Nondeg
   inv_mem' {g} hg := ⟨inv_mem hg.1, fun v => by
     have h1 : ∀ x, (g : V →ₗ[E] V) (((g⁻¹ : LinearMap.GeneralLinearGroup E V) :
         V →ₗ[E] V) x) = x := fun x => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
     have h2 : ∀ x, ((g⁻¹ : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V)
         ((g : V →ₗ[E] V) x) = x := fun x => by
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
     calc ((g⁻¹ : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) (τ₀ v)
         = ((g⁻¹ : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V)
             (τ₀ ((g : V →ₗ[E] V) (((g⁻¹ : LinearMap.GeneralLinearGroup E V) :
@@ -120,14 +120,14 @@ theorem coe_commutingUnitary_mul_inv (g : commutingUnitary Hf τ₀) (x : V) :
     (((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V))
       ((((g⁻¹ : commutingUnitary Hf τ₀) : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) x) =
         x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel,
-    Subgroup.coe_one, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel,
+    Subgroup.coe_one, Units.val_one, one_apply_eq_self]
 
 theorem coe_commutingUnitary_inv_mul (g : commutingUnitary Hf τ₀) (x : V) :
     ((((g⁻¹ : commutingUnitary Hf τ₀) : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V))
       (((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) x) = x := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
-    Subgroup.coe_one, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, ← Subgroup.coe_mul, inv_mul_cancel,
+    Subgroup.coe_one, Units.val_one, one_apply_eq_self]
 
 variable (b) in
 @[expose] noncomputable def restrictConjFixed (g : commutingUnitary Hf τ₀) :
@@ -163,14 +163,14 @@ theorem exists_restrict_equiv [FiniteDimensional E V] (hττ : ∀ v, (b • τ�
     (hc0 : c ≠ 0) (hc : ∀ v w, v ∈ conjFixed h (b • τ₀) → w ∈ conjFixed h (b • τ₀) →
       h.bar (c * Hf v w) = c * Hf v w) :
     ∃ Φ : commutingUnitary Hf τ₀ ≃*
-        TauCeti.BilinForm.isometryGroup (conjDescentForm Hf (b • τ₀) c hc),
+        LinearMap.BilinForm.isometryGroup (conjDescentForm Hf (b • τ₀) c hc),
       ∀ g w, (((Φ g : conjFixed h (b • τ₀) ≃ₗ[h.fixedField] conjFixed h (b • τ₀)) w :
         conjFixed h (b • τ₀)) : V) = ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) w := by
   have hspan := span_conjFixed hττ ht ht0 h2
   have hmemB : ∀ g : commutingUnitary Hf τ₀, restrictConjFixedHom b g ∈
-      TauCeti.BilinForm.isometryGroup (conjDescentForm Hf (b • τ₀) c hc) := by
+      LinearMap.BilinForm.isometryGroup (conjDescentForm Hf (b • τ₀) c hc) := by
     intro g
-    rw [TauCeti.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
     intro x y
     apply Subtype.ext
     rw [conjDescentForm_apply, conjDescentForm_apply]
@@ -178,7 +178,7 @@ theorem exists_restrict_equiv [FiniteDimensional E V] (hττ : ∀ v, (b • τ�
       (((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V) y) = _
     rw [(mem_sesqUnitaryGroup.mp g.2.1) x y]
   obtain ⟨ψ, hψ⟩ : ∃ ψ : commutingUnitary Hf τ₀ →*
-      TauCeti.BilinForm.isometryGroup (conjDescentForm Hf (b • τ₀) c hc),
+      LinearMap.BilinForm.isometryGroup (conjDescentForm Hf (b • τ₀) c hc),
         ∀ g, (ψ g : conjFixed h (b • τ₀) ≃ₗ[h.fixedField] conjFixed h (b • τ₀)) =
           restrictConjFixedHom b g :=
     ⟨(restrictConjFixedHom b).codRestrict _ hmemB, fun _ => rfl⟩
@@ -186,7 +186,7 @@ theorem exists_restrict_equiv [FiniteDimensional E V] (hττ : ∀ v, (b • τ�
     rw [injective_iff_map_eq_one]
     intro g hg
     refine Subtype.ext (Units.ext (LinearMap.ext_on hspan fun w hw => ?_))
-    have h1 := congrArg (fun φ : TauCeti.BilinForm.isometryGroup
+    have h1 := congrArg (fun φ : LinearMap.BilinForm.isometryGroup
       (conjDescentForm Hf (b • τ₀) c hc) =>
         (((φ : conjFixed h (b • τ₀) ≃ₗ[h.fixedField] conjFixed h (b • τ₀)) ⟨w, hw⟩ :
           conjFixed h (b • τ₀)) : V)) hg
@@ -225,7 +225,7 @@ theorem exists_restrict_equiv [FiniteDimensional E V] (hττ : ∀ v, (b • τ�
           τ₀.map_smulₛₗ a (g' x)]
     have hφB : ∀ x y : conjFixed h (b • τ₀), Hf (φ x) (φ y) = Hf x y := by
       intro x y
-      have h1 := congrArg Subtype.val ((TauCeti.BilinForm.mem_isometryGroup_iff.mp hφ) x y)
+      have h1 := congrArg Subtype.val ((LinearMap.BilinForm.mem_isometryGroup_iff.mp hφ) x y)
       rw [conjDescentForm_apply, conjDescentForm_apply] at h1
       exact mul_left_cancel₀ hc0 h1
     have hg'H1 : ∀ (x : V) (y : conjFixed h (b • τ₀)), Hf (g' x) (g' y) = Hf x y := by

@@ -52,7 +52,8 @@ theorem trans_u [Finite X] (hcard : Nat.card S2 = 2 ^ n * Nat.card T)
   have hker : θ₁.ker ⊓ S2' = T.subgroupOf N₁ := by
     ext g
     rw [mem_inf, MonoidHom.mem_ker, hθ₁, stabCosetHom_eq_one_iff, hS2', mem_subgroupOf,
-      mem_subgroupOf, ← cent_S2_u F hu₁ hu₁1, mem_inf, mem_centralizer_singleton_iff]
+      mem_subgroupOf, ← cent_S2_u F hu₁ hu₁1, mem_inf, mem_centralizer_singleton_iff,
+      Commute, SemiconjBy]
   have hcS2' : Nat.card S2' = Nat.card S2 :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS2N₁).toEquiv
   have hcT' : Nat.card (T.subgroupOf N₁) = Nat.card T :=

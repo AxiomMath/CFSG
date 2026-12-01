@@ -51,7 +51,7 @@ theorem suidEquiv_mem_unitaryBlock_of_smul {I : Finset (Fin n)} {g : SUid h.barE
   by_cases hj : j ∈ I
   · have hi : i ∉ I := hij.resolve_right (not_not.2 hj)
     rw [h2 j hj i hi, one_apply_ne (by rintro rfl; exact hi hj)]
-  · rw [h1 j hj, Pi.single_apply, one_apply]
+  · rw [h1 j hj, Pi.single_apply, Matrix.one_apply]
 
 theorem suidEquiv_mem_unitaryBlock_of_tv {I : Finset (Fin n)} {a : Fin n → K}
     (haI : ∀ i ∉ I, a i = 0) {c : K} {g : SUid h.barEquiv n}

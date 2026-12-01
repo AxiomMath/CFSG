@@ -59,7 +59,7 @@ theorem node158D_of_inputs_c (h155 : Node155) (hS : SchreierFor InCatalog)
     rw [Subgroup.card_map_of_injective E.subtype_injective]
     exact ht.1.2
   have hcycM : IsCyclic ↥(autMovedInG E t) := isCyclic_of_prime_card hcardM
-  obtain ⟨a, haz⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (autMovedInG E t)).1 hcycM
+  obtain ⟨a, haz⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (autMovedInG E t)).1 hcycM
   have haM : a ∈ autMovedInG E t := haz ▸ Subgroup.mem_zpowers a
   have haE : a ∈ E := (Subgroup.map_subtype_le _) haM
   have ha1 : a ≠ 1 := by

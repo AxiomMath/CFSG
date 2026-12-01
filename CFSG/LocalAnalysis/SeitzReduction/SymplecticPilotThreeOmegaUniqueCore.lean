@@ -48,7 +48,9 @@ theorem spOmegaBShapeAut_properties (hperf : SpACentralizerPerfectInput) (htor :
   set C := centralizer ({a} : Set (StatedSp n K)) with hC
   have hCle : C.map ψ ≤ centralizer ({ψ a} : Set (spGlobal e)) := by
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hc]
+    rw [mem_centralizer_singleton_iff]
+    show ψ c * ψ a = ψ a * ψ c
+    rw [← map_mul, ← map_mul, (mem_centralizer_singleton_iff.1 hc).eq]
   have haa : ψ a * ψ a = 1 := by rw [← map_mul, ha, spARep_mul_self, map_one]
   have hηa : η (ψ a) = ψ a := by
     have h1 : ψ a ∈ fixedSubgroup η := by
@@ -83,7 +85,7 @@ theorem spOmegaBShapeAut_properties (hperf : SpACentralizerPerfectInput) (htor :
         exact hτ
       rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (hPT hy) τ' hτ']
     · intro y hy
-      have h1 := mem_centralizer_singleton_iff.1 (h ⟨y, hy, rfl⟩)
+      have h1 := (mem_centralizer_singleton_iff.1 (h ⟨y, hy, rfl⟩)).eq
       rw [← map_mul, ← map_mul] at h1
       exact mem_centralizer_singleton_iff.2 (hψ h1)
 

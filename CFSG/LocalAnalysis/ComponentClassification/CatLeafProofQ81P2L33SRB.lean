@@ -211,7 +211,7 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Monster.B CFSG.Monster.B.CTIB
 open CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam CFSG.ComponentClassification.BMCase
 
 theorem not_isPGroup_jbar_centralizer
-    [Finite Sbp] (t : Sbp) {k : ℕ}
+    (t : Sbp) {k : ℕ}
     (hk : (jClass t).ncard = k) (hk0 : 0 < k) (h3 : 3 ∣ 2 ^ 41 * 161382375 / k) :
     ¬ IsPGroup 2 ↥(centralizer ({t} : Set Sbp)) := by
   have hcl : CFSG.Sporadic.Schreier.conjClass Jbar.op t = jClass t := by

@@ -103,10 +103,10 @@ variable {G : Type*} [Group G] {k : Type*} [Field k] {W : Type*} [AddCommMonoid 
   toFun g := c ∘ₗ R g ∘ₗ s
   map_one' := LinearMap.ext fun v => by
     change c (R 1 (s v)) = v
-    rw [map_one, Module.End.one_apply, hcs]
+    rw [map_one, one_apply_eq_self, hcs]
   map_mul' g h := LinearMap.ext fun v => by
     change c (R (g * h) (s v)) = c (R g (s (c (R h (s v)))))
-    rw [map_mul, Module.End.mul_apply, hsc]
+    rw [map_mul, mul_apply_eq_comp, hsc]
 
 end Coord
 

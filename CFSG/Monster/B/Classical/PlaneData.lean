@@ -80,7 +80,7 @@ theorem normIdx_unit_smul (a : F4ˣ) (v : Fin 3 → F4) : normIdx (a • v) = no
     change normIdx (Projectivization.mk F4 (Ω i) (Ω_ne_zero i)).rep = i
     rw [← ha, normIdx_unit_smul, normIdx_Ω]
   right_inv p := by
-    obtain ⟨c, hc, hv⟩ := exists_smul_Ω_normIdx p.rep p.rep_nonzero
+    obtain ⟨c, hc, hv⟩ := exists_smul_Ω_normIdx p.rep p.rep_ne_zero
     change Projectivization.mk F4 (Ω (normIdx p.rep)) (Ω_ne_zero _) = p
     conv_rhs => rw [← Projectivization.mk_rep p]
     rw [Projectivization.mk_eq_mk_iff]

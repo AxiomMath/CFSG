@@ -89,7 +89,7 @@ theorem lin_two_stdVanishes_of_irreducible (hV : 0 < Module.finrank (ZMod 2) V)
       (Subgroup.mem_normalizer_iff''.mp hhn (t : V ≃ₗ[ZMod 2] V)).mp t.2
     have hfix := hw ⟨h⁻¹ * (t : V ≃ₗ[ZMod 2] V) * h, ht⟩
     have hfix' : h⁻¹ ((t : V ≃ₗ[ZMod 2] V) (h w)) = w := by
-      simpa [Subgroup.smul_def, LinearEquiv.smul_def, LinearEquiv.mul_apply] using hfix
+      simpa [Subgroup.smul_def, LinearEquiv.smul_def, mul_apply_eq_comp] using hfix
     have h2 : (t : V ≃ₗ[ZMod 2] V) (h w) = h w := by
       have := congrArg (fun x => h x) hfix'
       simpa using this

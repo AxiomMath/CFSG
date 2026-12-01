@@ -64,7 +64,7 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (Q : QuadraticForm (ZMo
 @[expose] def fixW : Subgroup (V ≃ₗ[ZMod 2] V) where
   carrier := {g | g ∈ orthogonalGroup Q ∧ ∀ w ∈ W, g w = w}
   mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, fun w hw => by
-    rw [LinearEquiv.mul_apply, hb.2 w hw, ha.2 w hw]⟩
+    rw [mul_apply_eq_comp, hb.2 w hw, ha.2 w hw]⟩
   one_mem' := ⟨one_mem _, fun w _ => rfl⟩
   inv_mem' := fun {a} ha => ⟨inv_mem ha.1, fun w hw =>
     (LinearEquiv.symm_apply_eq a).2 (ha.2 w hw).symm⟩
@@ -194,7 +194,7 @@ theorem map_mem_Wspan_of_commute {l : List (V × V)} (hl : IsFrame Q l) {g : V �
     have : g u = rot Q q.1 q.2 (g x) - g x := by
       rw [← hx, map_sub]
       have := congrArg (fun φ : V ≃ₗ[ZMod 2] V => φ x) hc.eq
-      simp only [LinearEquiv.mul_apply] at this
+      simp only [mul_apply_eq_comp] at this
       rw [this]
     rw [this]
     exact rot_sub_mem_span hq (g x)
@@ -209,7 +209,7 @@ theorem fixW_conj_mem {l : List (V × V)} (hl : IsFrame Q l) {g : V ≃ₗ[ZMod 
   have hs' := map_mem_Wspan_of_commute hl hcomm'
   refine ⟨mul_mem (mul_mem hg hh.1) (inv_mem hg), fun w hw => ?_⟩
   have h1 : g⁻¹ w ∈ Wspan l := hs' w hw
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hh.2 _ h1]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hh.2 _ h1]
   exact g.apply_symm_apply w
 
 theorem commutator_fixW_conj {l : List (V × V)} (hl : IsFrame Q l) {g : V ≃ₗ[ZMod 2] V}

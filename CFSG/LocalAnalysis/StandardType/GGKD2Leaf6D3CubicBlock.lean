@@ -28,7 +28,7 @@ theorem cubicFieldBlock_holds : CubicFieldBlockContract := by
   have : Fact (Irreducible P) := ⟨hirr⟩
   have hdeg : P.natDegree = 3 := by
     rw [hP]
-    exact natDegree_X_pow_sub_C
+    exact natDegree_X_pow_sub_C (κ : K)
   have hP0 : P ≠ 0 := by
     rw [hP]
     exact X_pow_sub_C_ne_zero (by norm_num) (κ : K)

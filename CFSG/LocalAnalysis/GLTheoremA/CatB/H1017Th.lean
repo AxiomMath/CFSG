@@ -185,11 +185,10 @@ theorem th_data_a (hQ : ThQCentFact) :
     have hle : (φ.comp (F.subgroupOf M).subtype).range ≤
         Subgroup.centralizer ({ū} : Set (Equiv.Perm (Fin 9))) := by
       rintro _ ⟨w, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hū, MonoidHom.comp_apply, ← map_mul, ← map_mul]
-      have hcomm : (F.subgroupOf M).subtype w * (⟨u, huM⟩ : ↥M) =
-          (⟨u, huM⟩ : ↥M) * (F.subgroupOf M).subtype w :=
+      rw [Subgroup.mem_centralizer_singleton_iff, hū]
+      have hcomm : Commute ((F.subgroupOf M).subtype w) (⟨u, huM⟩ : ↥M) :=
         Subtype.ext ((Subgroup.mem_centralizer_iff.1 huF) _ (Subgroup.mem_subgroupOf.1 w.2))
-      rw [hcomm]
+      exact Commute.map hcomm φ
     have h27 : 27 ∣ Nat.card (Subgroup.centralizer ({ū} : Set (Equiv.Perm (Fin 9)))) := by
       have h1 := Subgroup.card_dvd_of_le hle
       have h2 : Nat.card ((φ.comp (F.subgroupOf M).subtype).range) = 27 := hc.trans hF27

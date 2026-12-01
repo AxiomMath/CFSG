@@ -488,9 +488,9 @@ theorem fieldAut_perm (σ : F ≃+* F) {g : SL(3, F)} (hg : g = wJ ∨ g = cyc3i
   rw [SpecialLinearGroup.map_apply_coe]
   rcases hg with rfl | rfl
   · rw [wJ_coe]
-    fin_cases i <;> fin_cases j <;> simp [wJMat, RingHom.mapMatrix_apply]
+    fin_cases i <;> fin_cases j <;> simp [wJMat]
   · rw [cyc3iSL_coe]
-    fin_cases i <;> fin_cases j <;> simp [cyc3iMat, RingHom.mapMatrix_apply]
+    fin_cases i <;> fin_cases j <;> simp [cyc3iMat]
 
 omit [Finite F] in
 theorem gammaZero_eq (x : projectiveSL 3 F) :

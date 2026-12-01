@@ -82,7 +82,7 @@ theorem commute_torusElt_fibT
 theorem fixedTorusGen_mem_centralizer_fibT
     (d : Fin 5) :
     fixedTorusGen ∈ Subgroup.centralizer {(fibT d : ModGL Tag.E6 K)} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, fixedTorusGen, mul_assoc,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, fixedTorusGen, mul_assoc,
     commute_torusElt_fibT d (fib_torus_check d).2, ← mul_assoc,
     commute_torusElt_fibT d (fib_torus_check d).1, mul_assoc]
 
@@ -109,7 +109,7 @@ theorem nativeRep_mem_centralizer_fibT
   have h := canonicalRep_mul_pinnedX_mul_inv_of_two two_eq_zero_K (nativeRefl i)
     (isRoot_fibYE d) (1 : K)
   rw [hfix] at h
-  rw [Subgroup.mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul, coe_fibT]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul, coe_fibT]
   exact h
 
 theorem fibLevi_le_centralizer
@@ -260,8 +260,8 @@ theorem mem_centralizer_inl_fibT_iff
     {γ : GStar} {d : Fin 5} :
     γ ∈ Subgroup.centralizer {SemidirectProduct.inl (fibT d)} ↔
       (γ.left : ModGL Tag.E6 K) ∈ Subgroup.centralizer {(fibT d : ModGL Tag.E6 K)} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← mul_inv_eq_iff_eq_mul, conj_inl_fibT,
-    SemidirectProduct.inl_injective.eq_iff, Subgroup.mem_centralizer_singleton_iff,
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← mul_inv_eq_iff_eq_mul, conj_inl_fibT,
+    SemidirectProduct.inl_injective.eq_iff, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
     ← mul_inv_eq_iff_eq_mul, ← Subtype.coe_inj]
   rfl
 

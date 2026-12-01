@@ -31,7 +31,7 @@ theorem nm_isLiftable :
   · subst j
     have hm : CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6) i i = 1 := by
       simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-        TauCeti.coxeterMatrixOfCartanMatrix_apply, Tag.cartan_self]
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, Tag.cartan_self]
       norm_num [TauCeti.coxeterOrder_four]
     rw [hm, pow_one, ← pow_two, nm_sq K i]
   by_cases h0 : Tag.E6.cartan i j = 0
@@ -39,7 +39,7 @@ theorem nm_isLiftable :
       (isFiniteType_cartan .E6).apply_eq_zero_iff.mp h0
     have hm : CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6) i j = 2 := by
       simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-        TauCeti.coxeterMatrixOfCartanMatrix_apply, h0, h0', zero_mul]
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, h0, h0', zero_mul]
       exact TauCeti.coxeterOrder_zero
     rw [hm, (show Commute (e6Data_valid.nm K i) (e6Data_valid.nm K j) from
       e6Data_valid.nm_comm K hij h0).mul_pow, nm_sq, nm_sq, one_mul]
@@ -47,7 +47,7 @@ theorem nm_isLiftable :
       e6Data_valid.cartan_mul_cartan hij h0
     have hm : CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6) i j = 3 := by
       simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-        TauCeti.coxeterMatrixOfCartanMatrix_apply, hc]
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, hc]
       exact TauCeti.coxeterOrder_one
     rw [hm]
     have hi := nm_sq K i
@@ -119,7 +119,7 @@ theorem weylHom_conj_xm (w : WeylGroup .E6) {γ : Fin Tag.E6.rank → ℤ}
     weylHom K w * e6Data_valid.xm K γ c * (weylHom K w)⁻¹ =
       e6Data_valid.xm K (w • γ) c := by
   have hw : w ∈ Subgroup.closure (Set.range (simple .E6)) := by
-    rw [(coxeterSystem .E6).subgroup_closure_range_simple]
+    rw [(coxeterSystem .E6).subgroupClosure_range_simple]
     exact Subgroup.mem_top w
   suffices h : ∀ γ : Fin Tag.E6.rank → ℤ, IsRoot .E6 γ → ∀ c : K,
       weylHom K w * e6Data_valid.xm K γ c * (weylHom K w)⁻¹ =

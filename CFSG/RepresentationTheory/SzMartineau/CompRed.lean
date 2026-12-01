@@ -40,7 +40,7 @@ theorem exists_equivariant_of_cocycle (act : G →* AddMonoid.End W₀)
       θ₁ (act g (Y h v) + Y g (act h v))
     rw [map_mul, map_mul]
     change (ρ g * ρ h) (s v) - s (act g (act h v)) = _
-    rw [Module.End.mul_apply, map_add, hθ₁eq, hY h v, hY g (act h v), map_sub]
+    rw [mul_apply_eq_comp, map_add, hθ₁eq, hY h v, hY g (act h v), map_sub]
     abel
   obtain ⟨X, hX⟩ := hcob Y hcoc
   let X' : W₀ →+ W₀ := X

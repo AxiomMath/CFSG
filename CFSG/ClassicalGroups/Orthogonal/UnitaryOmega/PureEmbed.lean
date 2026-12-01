@@ -70,7 +70,7 @@ private theorem coordLin_mul_apply (e : Fin k ↪ Fin n)
   funext j
   by_cases hj : ∃ i, e i = j
   · obtain ⟨i, rfl⟩ := hj
-    rw [e.injective.extend_apply, e.injective.extend_apply, LinearEquiv.mul_apply]
+    rw [e.injective.extend_apply, e.injective.extend_apply, mul_apply_eq_comp]
   · rw [Function.extend_apply' _ _ _ hj, Function.extend_apply' _ _ _ hj,
       Function.extend_apply' _ _ _ hj]
 
@@ -242,8 +242,8 @@ private noncomputable def hypExtHom (n : ℕ) :
   map_mul' g h := by
     apply LinearEquiv.ext
     intro p
-    rw [LinearEquiv.mul_apply, hypExt_apply, hypExt_apply, hypExt_apply,
-      LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, hypExt_apply, hypExt_apply, hypExt_apply,
+      mul_apply_eq_comp]
 
 omit [Finite K] [CharP K 2] in
 private theorem hypExt_injective (n : ℕ) :
@@ -735,7 +735,7 @@ private theorem normPerm_conj_hypExt (hn : 3 ≤ n) (σ : Equiv.Perm (Fin n))
     rw [← Subgroup.coe_inv (H := normOmega E n) (normPerm E hn σ), ← map_inv]
   apply LinearEquiv.ext
   intro v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hinv, normPerm_apply E hn σ⁻¹,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv, normPerm_apply E hn σ⁻¹,
     hypExt_apply, normPerm_apply E hn σ, hypExt_apply]
   refine Prod.ext rfl ?_
   funext j
@@ -925,7 +925,7 @@ private theorem map_planeSupport_tauAt (n : ℕ) (j : Fin n) (S : Finset (Fin n)
       h1 (Submodule.mem_map_of_mem (f := φ.toLinearMap) hv)
     refine Submodule.mem_map.mpr ⟨φ v, hw, ?_⟩
     change φ (φ v) = v
-    rw [← LinearEquiv.mul_apply, hφφ]
+    rw [← mul_apply_eq_comp, hφφ]
     rfl
   exact le_antisymm h1 h2
 
@@ -1026,7 +1026,7 @@ private theorem tauAt_mul_coordExt_of_not_mem (e : Fin k ↪ Fin n)
   apply LinearEquiv.ext
   intro x
   funext t
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   by_cases ht : t = j
   · subst t
     rw [tauAt_apply, ite_eq_left rfl, coordExt_apply_of_not_mem _ _ _ hj,

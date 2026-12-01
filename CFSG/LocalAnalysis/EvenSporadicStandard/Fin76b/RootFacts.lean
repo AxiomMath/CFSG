@@ -43,7 +43,7 @@ theorem RootFactsFor.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y
     rfl
   have hcent : centralizer ({e t} : Set Y) = (centralizer ({t} : Set X)).map e.toMonoidHom := by
     ext y
-    simp only [Subgroup.mem_map, mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, commute_iff_eq]
     constructor
     · intro hy
       refine ⟨e.symm y, ?_, by simp⟩
@@ -76,7 +76,7 @@ theorem RootFactsFor.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y
       rw [hE, Subgroup.map_inf _ _ _ e.injective]
       congr 1
       ext y
-      simp only [Subgroup.mem_map, mem_centralizer_singleton_iff]
+      simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, commute_iff_eq]
       constructor
       · intro hy
         refine ⟨e.symm y, ?_, by simp⟩

@@ -257,7 +257,7 @@ theorem spinAction_comm_sInv {t : spinGroup (quadOdd 3 (GaloisField p f))} (ht :
         (spinAction (quadOdd 3 (GaloisField p f)) (sInv E i) x) =
       spinAction (quadOdd 3 (GaloisField p f)) (sInv E i)
         (spinAction (quadOdd 3 (GaloisField p f)) t x) := by
-  rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul,
     torusSub_comm_sInv ht i]
 
 theorem torus_mapsTo_P (hg : GoodFamily E) (h2K : (2 : GaloisField p (2 * f)) ≠ 0)

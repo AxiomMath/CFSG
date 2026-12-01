@@ -9,15 +9,15 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 theorem natCard_abelianization_eq_index_commutator (G : Type*) [Group G] :
-    Nat.card (Abelianization G) = (commutator G).index :=
+    Nat.card (_root_.Group.Abelianization G) = (commutator G).index :=
   (Subgroup.index_eq_card _).symm
 
 theorem surjective_abelianizationMap {G K : Type*} [Group G] [Group K] {f : G →* K}
-    (hf : Function.Surjective f) : Function.Surjective (Abelianization.map f) := by
+    (hf : Function.Surjective f) : Function.Surjective (_root_.Group.Abelianization.map f) := by
   intro x
   obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (commutator K) x
   obtain ⟨g, rfl⟩ := hf a
-  exact ⟨Abelianization.of g, Abelianization.map_of f g⟩
+  exact ⟨_root_.Group.Abelianization.of g, _root_.Group.Abelianization.map_of f g⟩
 
 theorem index_commutator_dvd_of_surjective {G K : Type*} [Group G] [Group K] {f : G →* K}
     (hf : Function.Surjective f) : (commutator K).index ∣ (commutator G).index := by
@@ -59,7 +59,7 @@ theorem prime_dvd_natCard_iff_dvd_index_commutator {q : ℕ} (hq : q.Prime) :
   ⟨prime_dvd_index_commutator H hq, fun h => h.trans (commutator H).index_dvd_card⟩
 
 theorem prime_dvd_natCard_iff_dvd_natCard_abelianization {q : ℕ} (hq : q.Prime) :
-    q ∣ Nat.card H ↔ q ∣ Nat.card (Abelianization H) := by
+    q ∣ Nat.card H ↔ q ∣ Nat.card (_root_.Group.Abelianization H) := by
   rw [natCard_abelianization_eq_index_commutator]
   exact prime_dvd_natCard_iff_dvd_index_commutator H hq
 

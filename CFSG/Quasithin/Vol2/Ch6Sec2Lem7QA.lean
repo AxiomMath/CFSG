@@ -90,7 +90,7 @@ theorem mem_aSet_two627 (hUHH : UH ≤ H) (hAH : A ≤ H) (hAab : IsElemAbelian 
   have hB'1 : B' ≠ ⊥ := by
     intro h0
     rw [h0, mQuot, Subgroup.relIndex_bot_left, hAs4,
-      show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow] at hm
+      show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm
     omega
   obtain ⟨⟨b, hbB'⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB'1
   obtain ⟨⟨a₁, ha₁H⟩, ha₁A, ha₁b⟩ := hB'As hbB'
@@ -190,9 +190,9 @@ theorem isFFStarOffender627 (hUHH : UH ≤ H) (hAH : A ≤ H) (hAab : IsElemAbel
         omega
       unfold mQuot
       interval_cases hri : B'.relIndex As
-      · simp
-      · simp
-      · simp
+      · simp [Nat.padicValNat_def]
+      · simp [Nat.padicValNat_def]
+      · simp [Nat.padicValNat_def]
     rw [hmem.2.2.2 B' hB' hm]
     exact Nat.mul_le_mul_right _ (Subgroup.card_le_of_le hB')
 

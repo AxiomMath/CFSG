@@ -29,7 +29,7 @@ theorem eq_top_of_mem_GL2 (H : Subgroup (GL (Fin 2) F)) (hup : ∀ c, upperGL c 
       fin_cases i <;> fin_cases j <;>
         simp [lowerGL, upperGL, diagGL, Matrix.mul_apply, Fin.sum_univ_two,
           Matrix.det_fin_two] <;>
-        (field_simp; try ring)
+        field_simp; ring
     rw [hA]
     exact H.mul_mem (H.mul_mem (hlow _) (hdiag _ _)) (hup _)
   rw [eq_top_iff]

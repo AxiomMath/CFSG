@@ -74,7 +74,7 @@ theorem coordinate_card_of_aligned_aSeven_model (hp : d.PureProjectiveNormalizer
       Nat.mul_le_mul h4 (by omega : 15 ≤ q ^ 2 - 1)
     omega
   interval_cases q
-  all_goals try norm_num at h
+  all_goals norm_num at h
   rfl
 
 end CFSG.DihedralBlueprint.OriginalData

@@ -26,9 +26,15 @@ theorem false_of_three_commuting_padic {Y : Type*} [Group Y] [Finite Y]
     (hY : padicValNat 2 (Nat.card Y) ≤ 2 * s) : False := by
   have hdvd : Nat.card A * Nat.card B * Nat.card C ∣ 4 * Nat.card Y := by
     simpa using card_mul_dvd_of_commute_triple (Q := ⊤) le_top le_top le_top cAB cAC cBC zA zB
-  have h2A : 2 ^ s ∣ Nat.card A := by rw [← hA]; exact pow_padicValNat_dvd
-  have h2B : 2 ^ s ∣ Nat.card B := by rw [← hB]; exact pow_padicValNat_dvd
-  have h2C : 2 ^ s ∣ Nat.card C := by rw [← hC]; exact pow_padicValNat_dvd
+  have h2A : 2 ^ s ∣ Nat.card A := by
+    rw [← hA, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (Nat.card A)
+  have h2B : 2 ^ s ∣ Nat.card B := by
+    rw [← hB, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (Nat.card B)
+  have h2C : 2 ^ s ∣ Nat.card C := by
+    rw [← hC, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 (Nat.card C)
   have h2prod : 2 ^ (3 * s) ∣ Nat.card A * Nat.card B * Nat.card C := by
     have h := Nat.mul_dvd_mul (Nat.mul_dvd_mul h2A h2B) h2C
     have hp : 2 ^ s * 2 ^ s * 2 ^ s = 2 ^ (3 * s) := by
@@ -39,12 +45,16 @@ theorem false_of_three_commuting_padic {Y : Type*} [Group Y] [Finite Y]
     exact h
   have hdiv : 2 ^ (3 * s) ∣ 4 * Nat.card Y := h2prod.trans hdvd
   have h4ne : 4 * Nat.card Y ≠ 0 := Nat.mul_ne_zero (by norm_num) (Nat.card_pos.ne')
-  have hle : 3 * s ≤ padicValNat 2 (4 * Nat.card Y) :=
-    (padicValNat_dvd_iff_le (p := 2) h4ne).mp hdiv
-  rw [padicValNat.mul (by norm_num) (Nat.card_pos.ne')] at hle
-  have h4 : padicValNat 2 4 = 2 := by
-    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+  have hle0 : 3 * s ≤ multiplicity 2 (4 * Nat.card Y) :=
+    (multiplicity_dvd_iff_le (p := 2) h4ne).mp hdiv
+  have hle : 3 * s ≤ multiplicity 2 4 + multiplicity 2 (Nat.card Y) := by
+    rwa [Nat.multiplicity_mul (by norm_num) (Nat.card_pos.ne')] at hle0
+  have h4 : multiplicity 2 4 = 2 := by
+    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.multiplicity_prime_pow]
   rw [h4] at hle
+  have hY' : multiplicity 2 (Nat.card Y) ≤ 2 * s := by
+    rw [← Nat.padicValNat_def]
+    exact hY
   omega
 
 theorem padicValNat_card_sl2 (p e : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 ≤ e) :
@@ -61,8 +71,15 @@ theorem padicValNat_card_sl2 (p e : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 
         _ ≤ p ^ e := Nat.pow_le_pow_right (by have := (Fact.out : p.Prime).two_le; omega) he
     have : 1 < (p ^ e) ^ 2 := by nlinarith
     omega
-  rw [hcard, padicValNat.mul (pow_ne_zero e (Fact.out : p.Prime).ne_zero) hne,
-    padicValNat_two_of_odd hodd, zero_add]
+  have hmul : multiplicity 2 (p ^ e * ((p ^ e) ^ 2 - 1)) =
+      multiplicity 2 (p ^ e) + multiplicity 2 ((p ^ e) ^ 2 - 1) :=
+    Nat.multiplicity_mul (pow_ne_zero e (Fact.out : p.Prime).ne_zero) hne
+  have h2pe : multiplicity 2 (p ^ e) = 0 := by
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_two_of_odd hodd
+  rw [hcard]
+  simp only [Nat.padicValNat_def]
+  rw [hmul, h2pe, zero_add]
 
 theorem padicValNat_card_sl2_three (p e : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (he : 1 ≤ e) :
     padicValNat 2 (Nat.card SL(2, GaloisField p (3 * e))) =
@@ -132,7 +149,9 @@ theorem no_three_g2d4 {p : ℕ} [Fact p.Prime] {t : StatedLieTag} {n e : ℕ}
           _ ≤ p ^ e := Nat.pow_le_pow_right (by have := (Fact.out : p.Prime).two_le; omega) hadm.2.1
       have : 1 < (p ^ e) ^ 2 := by nlinarith
       omega
-    exact (padicValNat_dvd_iff_le (p := 2) hne).mp h8
+    show 3 ≤ padicValNat 2 ((p ^ e) ^ 2 - 1)
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (p := 2) hne).mp h8
   have hY : padicValNat 2 (Nat.card (modelUniv t n p e Fact.out).K) ≤ 2 * s := by
     rw [padicValNat_card_modelUniv p e hp2 ht n hadm.2.1]
   have : Finite (modelUniv t n p e Fact.out).K :=

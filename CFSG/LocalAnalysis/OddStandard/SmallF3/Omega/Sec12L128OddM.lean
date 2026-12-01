@@ -80,7 +80,8 @@ theorem sec128_model_oddNormal_bot
     (N : Subgroup (Multiplicative (ZMod 2) × ↥(alternatingGroup (Fin 5)))) [N.Normal]
     (hN : Odd (Nat.card N)) : N = ⊥ := by
   have hNmap : (N.map pi2).Normal := (inferInstance : N.Normal).map pi2 pi2_surjective
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map pi2) with hbot | htop
+  rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (by simp) (N := N.map pi2) with
+      hbot | htop
   · rw [Subgroup.eq_bot_iff_forall]
     intro n hn
     have hn2 : n.2 = 1 := by
@@ -130,8 +131,8 @@ theorem sec128_model_oTwo_le
     exact absurd ha3 (by norm_num)
   have hcomap_top : (Subgroup.closure Sodd).comap iota2 = ⊤ := by
     have : ((Subgroup.closure Sodd).comap iota2).Normal := closure_Sodd_normal.comap iota2
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Subgroup.closure Sodd).comap iota2) with
-      h | h
+    rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (by simp)
+      (N := (Subgroup.closure Sodd).comap iota2) with h | h
     · rw [h] at ha3mem
       exact absurd (Subgroup.mem_bot.mp ha3mem) ha3ne
     · exact h
@@ -155,7 +156,8 @@ theorem sec128_model_oTwo_le
         show iota2 a2 ∈ P
         refine hP' (iota2 a2) (hAall a2) ?_
         rw [← map_mul, ha2sq, map_one]
-      rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (P.comap iota2) with h | h
+      rcases alternatingGroup.normal_subgroup_eq_bot_or_eq_top (by simp) (N := P.comap iota2) with
+        h | h
       · rw [h] at ha2mem
         exact absurd (Subgroup.mem_bot.mp ha2mem) ha2ne
       · exact h

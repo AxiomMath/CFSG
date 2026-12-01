@@ -85,7 +85,7 @@ theorem exists_unit_pow_ne_one {K : Type} [Field K] [Infinite K] {n : ℕ} (hn :
       have hset : {x | (Polynomial.X ^ (n + 1) - Polynomial.X : Polynomial K).IsRoot x} = Set.univ :=
         Set.eq_univ_of_forall hroot
       rw [hset]; exact Set.infinite_univ)
-  have := congrArg (fun P => Polynomial.coeff P 1) h0
+  have := congrArg (fun P => P.coeff 1) h0
   simp only [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_X_one,
     Polynomial.coeff_zero] at this
   rw [ite_eq_right (by omega)] at this
@@ -121,17 +121,17 @@ theorem exists_lattice_map {τ : Tag} {K : Type} [Field K] [Infinite K] (Q : Mod
       intro h0
       have := congrArg (fun x => ((Q⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) x) h0
       simp only [w, map_zero] at this
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply] at this
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self] at this
       exact Finsupp.single_ne_zero.2 one_ne_zero this
     have heig : ∀ t, rootDiag (c t) w = (rootChar t α.1 : K) • w := by
       intro t
       have e := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))) (hc t)
       change ((rootDiagUnit τ (c t) : ModGL τ K) : Module.End K (RootModule τ K)) w = _
-      rw [← e, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply]
+      rw [← e, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       simp only [w]
-      rw [← Module.End.mul_apply (((Q⁻¹ : ModGL τ K)) : Module.End K (RootModule τ K)),
-        ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp (((Q⁻¹ : ModGL τ K)) : Module.End K (RootModule τ K)),
+        ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
       change (Q : Module.End K (RootModule τ K)) (rootDiag t _) = _
       rw [rootDiag_single_inr, map_smul]
       rfl

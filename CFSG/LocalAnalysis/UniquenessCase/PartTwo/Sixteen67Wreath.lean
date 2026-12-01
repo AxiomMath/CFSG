@@ -224,9 +224,10 @@ private theorem isPGroup_of_isElemAbelian {p : ℕ} {A : Subgroup G} (hA : IsEle
 
 private theorem padicValNat_two_le_one_of_le_two {n : ℕ} (h : n ≤ 2) : padicValNat 2 n ≤ 1 := by
   interval_cases n
-  · simp
-  · simp
-  · exact le_of_eq padicValNat_self
+  · simp [Nat.padicValNat_def]
+  · simp [Nat.padicValNat_def]
+  · rw [Nat.padicValNat_def]
+    exact le_of_eq Nat.Prime.multiplicity_self
 
 private theorem isKleinFour_of_card_four_of_sq {W : Subgroup G} (hcard : Nat.card W = 4)
     (hsq : ∀ x ∈ W, x ^ 2 = 1) : IsKleinFour ↥W where
@@ -590,8 +591,8 @@ theorem s1667_relIndex_gammaOneBar_le_two {V W₁ W₂ A : Subgroup G} (hV : IsE
         E3.relIndex_ne_zero' A _
       omega
     have hA₀mQuot : E3.mQuot A (A ⊓ Subgroup.normalizer (W₁ : Set G)) ≤ 1 := by
-      rw [E3.mQuot, hA₀relA]
-      exact le_of_eq padicValNat_self
+      rw [E3.mQuot, hA₀relA, Nat.padicValNat_def]
+      exact le_of_eq Nat.Prime.multiplicity_self
     have hC_le_A₀ : A ⊓ Subgroup.centralizer (V : Set G) ≤
         A ⊓ Subgroup.normalizer (W₁ : Set G) := by
       refine fun x hx => ⟨(Subgroup.mem_inf.mp hx).1, ?_⟩
@@ -750,8 +751,8 @@ theorem s1667_relIndex_gammaOneBar_le_two {V W₁ W₂ A : Subgroup G} (hV : IsE
       omega
     have hB₂mQuot : E3.mQuot A ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔
         Subgroup.zpowers s) ≤ 1 := by
-      rw [E3.mQuot, hB₂relA]
-      exact le_of_eq padicValNat_self
+      rw [E3.mQuot, hB₂relA, Nat.padicValNat_def]
+      exact le_of_eq Nat.Prime.multiplicity_self
     have hXg : V ⊓ Subgroup.centralizer
         ((A ⊓ Subgroup.normalizer (W₁ : Set G) : Subgroup G) : Set G) ≤ gammaOneBar V A :=
       hmem_g (A ⊓ Subgroup.normalizer (W₁ : Set G)) hA₀leA hA₀mQuot

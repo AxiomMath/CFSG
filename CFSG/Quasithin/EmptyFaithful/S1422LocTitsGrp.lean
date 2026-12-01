@@ -156,7 +156,7 @@ theorem card_modEq_fixed {V : Type*} [Group V] [Finite V] {c : MulAut V} (hc5 : 
     apply Subtype.ext
     rw [hfpow, hc5]
     rfl
-  have key := Equiv.Perm.card_fixedPoints_modEq (p := 5) (n := 1) (f := f) (by simpa using hf5)
+  have key := Equiv.Perm.card_fixedPoints_modEq (p := 5) (n := 1) (f := f) (by exact hf5)
   have hfix : Nat.card ↑(Function.fixedPoints f) = Nat.card {w : S // c (w : V) = w} := by
     refine Nat.card_congr (Equiv.subtypeEquivRight fun w => ?_)
     show f w = w ↔ c (w : V) = w

@@ -46,7 +46,7 @@ private theorem actionEnd_mul_sumOp {q : ℕ} (hA : IsElemAbelian q A) (D : Subg
 private theorem actionEnd_sumOp_apply {q : ℕ} (hA : IsElemAbelian q A) (D : Subgroup ↥A) (a : ↥A)
     (v : V) :
     actionEnd A a (sumOp (actionEnd A) D v) = sumOp (actionEnd A) D (actionEnd A a v) := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, actionEnd_mul_sumOp A hA]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, actionEnd_mul_sumOp A hA]
 
 @[expose] def projBlock (_hp : p.Prime) (_hpF : (p : F) ≠ 0) (_hA : IsElemAbelian p A)
     (D : Hyperplane A p) : Module.End F V :=
@@ -83,11 +83,11 @@ private theorem sumOp_top_sumOp {q : ℕ} (hA : IsElemAbelian q A) (D : Subgroup
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun d _ => Finset.sum_congr rfl fun a _ => ?_
     calc actionEnd A (a : ↥A) (actionEnd A (d : ↥A) v)
-        = (actionEnd A (a : ↥A) * actionEnd A (d : ↥A)) v := (Module.End.mul_apply ..).symm
+        = (actionEnd A (a : ↥A) * actionEnd A (d : ↥A)) v := (mul_apply_eq_comp ..).symm
       _ = actionEnd A ((a : ↥A) * (d : ↥A)) v := by rw [map_mul]
       _ = actionEnd A ((d : ↥A) * (a : ↥A)) v := by rw [mul_comm' (a : ↥A) (d : ↥A)]
       _ = (actionEnd A (d : ↥A) * actionEnd A (a : ↥A)) v := by rw [map_mul]
-      _ = actionEnd A (d : ↥A) (actionEnd A (a : ↥A) v) := Module.End.mul_apply ..
+      _ = actionEnd A (d : ↥A) (actionEnd A (a : ↥A) v) := mul_apply_eq_comp ..
   have h2 : sumOp (actionEnd A) D (sumOp (actionEnd A) ⊤ v)
       = ((Fintype.card ↥D : ℕ) : F) • sumOp (actionEnd A) ⊤ v :=
     sumOp_apply_of_fix (actionEnd A) D ((mem_fixSub_iff' A).mpr fun d _ =>
@@ -158,14 +158,14 @@ theorem projBlock_commute (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbeli
     (D : Hyperplane A p) (a : ↥A) :
     actionEnd A a * projBlock A hp hpF hA D = projBlock A hp hpF hA D * actionEnd A a := by
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.mul_apply, Module.End.mul_apply, projBlock_apply_eq, projBlock_apply_eq,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, projBlock_apply_eq, projBlock_apply_eq,
     map_sub, map_smul, map_smul, actionEnd_sumOp_apply A hA, actionEnd_sumOp_apply A hA]
 
 theorem projBlock_apply_of_commute (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbelian p A)
     (D : Hyperplane A p) (a : ↥A) (v : V) :
     projBlock A hp hpF hA D ((a : V ≃ₗ[F] V) v) = (a : V ≃ₗ[F] V) (projBlock A hp hpF hA D v) := by
   have h := congrArg (fun f : Module.End F V => f v) (projBlock_commute A hp hpF hA D a)
-  simpa only [Module.End.mul_apply, actionEnd_apply] using h.symm
+  simpa only [mul_apply_eq_comp, actionEnd_apply] using h.symm
 
 theorem isCompl_blockSpace_ker (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbelian p A)
     (D : Hyperplane A p) :
@@ -237,10 +237,10 @@ theorem blockEnd_pow_apply (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbel
   | succ n ih =>
     have hu' : ((t D : V ≃ₗ[F] V) ^ n) u ∈ blockSpace A D.1 :=
       blockSpace_pow_mem A hp hpF hA (t D) hu
-    rw [pow_succ', LinearEquiv.mul_apply, ih, map_add,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add,
       blockEnd_apply_mem A hp hpF hA t ht D hu',
       blockEnd_apply_of_ker A hp hpF hA t ht D hr,
-      pow_succ', LinearEquiv.mul_apply]
+      pow_succ', mul_apply_eq_comp]
 
 theorem blockEnd_pow (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbelian p A)
     (t : Hyperplane A p → ↥A) (ht : ∀ D, t D ∉ D.1) (D : Hyperplane A p) :
@@ -267,7 +267,7 @@ theorem blockEnd_commute (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbelia
   have hr' : (a : V ≃ₗ[F] V) (r : V) ∈ LinearMap.ker (projBlock A hp hpF hA D) := by
     rw [LinearMap.mem_ker, projBlock_apply_of_commute A hp hpF hA D a (r : V),
       LinearMap.mem_ker.mp r.2, map_zero]
-  simp only [LinearEquiv.mul_apply, map_add]
+  simp only [mul_apply_eq_comp, map_add]
   rw [blockEnd_apply_mem A hp hpF hA t ht D u.2,
     blockEnd_apply_of_ker A hp hpF hA t ht D r.2,
     blockEnd_apply_mem A hp hpF hA t ht D hu',
@@ -275,7 +275,7 @@ theorem blockEnd_commute (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbelia
   congr 1
   have h1 : (a * t D : ↥A) = t D * a := mul_comm' a (t D)
   calc (a : V ≃ₗ[F] V) ((t D : V ≃ₗ[F] V) (u : V))
-      = ((a : V ≃ₗ[F] V) * (t D : V ≃ₗ[F] V)) (u : V) := (LinearEquiv.mul_apply ..).symm
+      = ((a : V ≃ₗ[F] V) * (t D : V ≃ₗ[F] V)) (u : V) := (mul_apply_eq_comp ..).symm
     _ = (((t D : V ≃ₗ[F] V) * (a : V ≃ₗ[F] V)) (u : V)) := by
         have h2 : (a : V ≃ₗ[F] V) * (t D : V ≃ₗ[F] V) = (((a * t D : ↥A)) : V ≃ₗ[F] V) :=
           (map_mul A.subtype a (t D)).symm
@@ -283,7 +283,7 @@ theorem blockEnd_commute (hp : p.Prime) (hpF : (p : F) ≠ 0) (hA : IsElemAbelia
         have h4 : (((t D * a : ↥A)) : V ≃ₗ[F] V) = (t D : V ≃ₗ[F] V) * (a : V ≃ₗ[F] V) :=
           map_mul A.subtype (t D) a
         rw [h2, h3, h4]
-    _ = (t D : V ≃ₗ[F] V) ((a : V ≃ₗ[F] V) (u : V)) := LinearEquiv.mul_apply ..
+    _ = (t D : V ≃ₗ[F] V) ((a : V ≃ₗ[F] V) (u : V)) := mul_apply_eq_comp ..
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F.HypBlocks
 

@@ -227,7 +227,8 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
       have hrC' : r ∈ Subgroup.centralizer ({dl} : Set ↥L) := hrC
       show π r ∈ Subgroup.centralizer ({dt} : Set (PQuot p L))
       rw [Subgroup.mem_centralizer_singleton_iff] at hrC' ⊢
-      rw [← hdl, ← map_mul, ← map_mul, hrC']
+      rw [← hdl]
+      exact hrC'.map π
     · intro t ht
       have htR : t ∈ Rt := ht.1
       have htC : t ∈ Subgroup.centralizer ({dt} : Set (PQuot p L)) := ht.2
@@ -237,11 +238,12 @@ theorem nonempty_sporCfgCore_cover {p : ℕ} {row : Row} (hcov : I301ARowCover r
       have hconj : dl * r * dl⁻¹ ∈ Rl := (Subgroup.mem_normalizer_iff.1 hdlN r).1 hrR
       have h1 : π (dl * r * dl⁻¹) = π r := by
         rw [Subgroup.mem_centralizer_singleton_iff] at htC
-        rw [map_mul, map_mul, map_inv, hdl, ← htC, mul_inv_cancel_right]
+        rw [map_mul, map_mul, map_inv, hdl, ← htC.eq, mul_inv_cancel_right]
       have h2 : (⟨dl * r * dl⁻¹, hconj⟩ : Rl) = ⟨r, hrR⟩ := hRlinj (by simpa using h1)
       have h3 : dl * r * dl⁻¹ = r := congrArg Subtype.val h2
       show r ∈ Subgroup.centralizer ({dl} : Set ↥L)
       rw [Subgroup.mem_centralizer_singleton_iff]
+      show r * dl = dl * r
       calc r * dl = dl * r * dl⁻¹ * dl := by rw [h3]
         _ = dl * r := by group
   let e0 : cfgR0 R D ≃* rowR0Of dt Rt :=

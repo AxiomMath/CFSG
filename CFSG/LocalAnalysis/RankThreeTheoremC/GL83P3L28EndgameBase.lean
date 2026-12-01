@@ -245,7 +245,7 @@ theorem comm_mem_inf (hd : EndData F U M₁ N R x) {A : Subgroup Y} [A.Normal] {
     have : n * e * n⁻¹ * e⁻¹ = n * (e * n⁻¹ * e⁻¹) := by group
     rw [this]
     exact N.mul_mem hn h1
-  · exact A.mul_mem (Normal.conj_mem ‹A.Normal› e heA n) (A.inv_mem heA)
+  · exact A.mul_mem (‹A.Normal›.conj_mem e heA n) (A.inv_mem heA)
 
 theorem eq_bot_of_noComponent (hd : EndData F U M₁ N R x)
     (hcore : primeComplementCore (G := Y) 3 = ⊥) (hno : ∀ K : Subgroup Y, ¬ IsComponentOf K ⊤) :

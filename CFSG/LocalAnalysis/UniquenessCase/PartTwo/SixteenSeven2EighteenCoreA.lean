@@ -29,8 +29,7 @@ private theorem s16c167_conj_centralizer_singleton {g u : G} :
     exact h'
   · intro h
     have h' := congrArg (fun y => g * y * g⁻¹) h
-    group at h' ⊢
-    exact h'
+    exact Commute.conj h g
 
 theorem s16c167_eighteen_u (D : Data G) {V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hHyp : Hyp16 D ⊥ V)

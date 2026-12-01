@@ -244,12 +244,10 @@ theorem card_centralizer_mulEquiv_PH {A B : Type*} [Group A] [Group B] (ε : A �
     simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      rw [← map_mul, ← map_mul, hx]
+      simpa using hx.map ε
     · intro hy
       refine ⟨ε.symm y, ?_, by simp⟩
-      apply ε.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
+      simpa using hy.map ε.symm
   rw [← hmap]
   exact Nat.card_congr (ε.subgroupMap _).toEquiv
 

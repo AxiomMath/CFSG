@@ -101,7 +101,7 @@ private theorem qtwoDB20_normal_form_pair (hm : 7 ≤ m) (hbase : QTwoUnitBase p
     apply Additive.ofMul.injective
     apply βL.injective
     simp only [MulAut.mul_apply, hact, hact']
-    simpa only [LinearEquiv.mul_apply] using
+    simpa only [mul_apply_eq_comp] using
       congrArg (fun T : DVec m ≃ₗ[ZMod 3] DVec m => T (βL (Additive.ofMul s))) h
   obtain ⟨p₀, p₁, p₂, V', hp1, hp2, hc0, hc1, hc2, hV'mem, hV'fix', hV'conj1, hV'conj2⟩ :=
     qtwoDB20_normal_form_pair_lin (by omega) hij hi'j' hci hcj hci' hcj' hnc'
@@ -132,7 +132,7 @@ private theorem qtwoDB20_normal_form_pair (hm : 7 ≤ m) (hbase : QTwoUnitBase p
         dPerm m (Equiv.swap p₀ p₁) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₀ p₁) s
     rw [h1, h2]
-    simpa only [LinearEquiv.mul_apply, qtwoDB20_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, qtwoDB20_dTau_false] using hcomp
   · refine MulEquiv.ext fun s => ?_
     apply Additive.ofMul.injective
     apply βL.injective
@@ -146,7 +146,7 @@ private theorem qtwoDB20_normal_form_pair (hm : 7 ≤ m) (hbase : QTwoUnitBase p
         dPerm m (Equiv.swap p₁ p₂) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₁ p₂) s
     rw [h1, h2]
-    simpa only [LinearEquiv.mul_apply, qtwoDB20_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, qtwoDB20_dTau_false] using hcomp
 theorem ggQTwoDUnit_X_rankOne (hL1 : GGQTwoL1Input) (hcfg : GGQTwoDCfg p B Bs x L D J 𝒦 M e)
     (hm : 7 ≤ m) (hM : M = (ggCoxeterMatrixD m).reindex e') (hbase : QTwoUnitBase p B Bs x L ψ ε)
     (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω) (hdel : QTwoUnitDel Bs βL a b c α g b') :

@@ -16,32 +16,35 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 private lemma pslBT_solvable_of_forall_perfect_eq_bot {G : Type} [Group G] [Finite G]
     (h : ∀ Y : Subgroup G, Group.IsPerfect ↥Y → Y = ⊥) : Group.IsSolvable G := by
   by_contra hns
-  have hne : ∀ n, derivedSeries G n ≠ ⊥ := fun n hn => hns ⟨n, hn⟩
-  have hstrict : ∀ n, derivedSeries G (n + 1) < derivedSeries G n := by
+  have hne : ∀ n, Subgroup.derivedSeries G n ≠ ⊥ := fun n hn => hns ⟨n, hn⟩
+  have hstrict : ∀ n, Subgroup.derivedSeries G (n + 1) < Subgroup.derivedSeries G n := by
     intro n
-    refine lt_of_le_of_ne (derivedSeries_antitone G (Nat.le_succ n)) ?_
+    refine lt_of_le_of_ne (Subgroup.derivedSeries_antitone G (Nat.le_succ n)) ?_
     intro heq
     apply hne n
-    have hperf : Group.IsPerfect ↥(derivedSeries G n) := by
+    have hperf : Group.IsPerfect ↥(Subgroup.derivedSeries G n) := by
       rw [Subgroup.isPerfect_iff]
-      rw [← derivedSeries_succ]
+      rw [← Subgroup.derivedSeries_succ]
       exact heq
-    exact h (derivedSeries G n) hperf
-  have hcard : ∀ n, Nat.card (derivedSeries G n) + n ≤ Nat.card G := by
+    exact h (Subgroup.derivedSeries G n) hperf
+  have hcard : ∀ n, Nat.card (Subgroup.derivedSeries G n) + n ≤ Nat.card G := by
     intro n
     induction n with
     | zero =>
-        rw [derivedSeries_zero, Nat.add_zero]
+        rw [Subgroup.derivedSeries_zero, Nat.add_zero]
         exact le_of_eq (Nat.card_congr (Subgroup.topEquiv).toEquiv)
     | succ n ih =>
-        have hlt : Nat.card (derivedSeries G (n + 1)) < Nat.card (derivedSeries G n) := by
-          have hsub : (derivedSeries G (n + 1) : Set G) ⊂ (derivedSeries G n : Set G) := by
+        have hlt : Nat.card (Subgroup.derivedSeries G (n + 1)) <
+            Nat.card (Subgroup.derivedSeries G n) := by
+          have hsub : (Subgroup.derivedSeries G (n + 1) : Set G) ⊂
+              (Subgroup.derivedSeries G n : Set G) := by
             rw [Set.ssubset_iff_subset_ne]
-            refine ⟨derivedSeries_antitone G (Nat.le_succ n), ?_⟩
+            refine ⟨Subgroup.derivedSeries_antitone G (Nat.le_succ n), ?_⟩
             intro hset
             apply (hstrict n).ne
             exact Subgroup.ext fun x => Iff.of_eq (congrArg (fun s : Set G => x ∈ s) hset)
-          simpa using Set.Finite.card_lt_card (Set.toFinite (derivedSeries G n : Set G)) hsub
+          simpa using Set.Finite.card_lt_card (Set.toFinite (Subgroup.derivedSeries G n : Set G))
+            hsub
         omega
   have hcontra := hcard (Nat.card G + 1)
   omega

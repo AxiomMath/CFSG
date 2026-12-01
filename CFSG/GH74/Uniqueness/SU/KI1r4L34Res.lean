@@ -53,7 +53,7 @@ theorem normal_sup_zpowers (K : Subgroup H) [K.Normal] (x : H) (hcomm : ∀ h : 
     rw [conj_zpow]
     group
   rw [e]
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem inferInstance k hk g))
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.Normal.conj_mem k hk g))
     (Subgroup.zpow_mem _ hgx i)
 
 theorem smul_sylow_le (T : Sylow 2 H) (L : Subgroup H) [L.Normal] (hTL : (T : Subgroup H) ≤ L)
@@ -62,7 +62,7 @@ theorem smul_sylow_le (T : Sylow 2 H) (L : Subgroup H) [L.Normal] (hTL : (T : Su
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hq
   have hq' : g⁻¹ * q * g ∈ (T : Subgroup H) := by
     simpa [MulAut.smul_def, MulAut.conj_inv_apply] using hq
-  have := Subgroup.Normal.conj_mem inferInstance _ (hTL hq') g
+  have := Subgroup.Normal.conj_mem _ (hTL hq') g
   simpa [mul_assoc] using this
 
 theorem isPGroup_zpowers_of_pow_eq_one (y : H) (k : ℕ) (hy : y ^ (2 ^ k) = 1) :

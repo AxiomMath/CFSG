@@ -55,7 +55,7 @@ theorem heisX_pow_three {ω : Ω} (hω : ω ^ 3 = 1) : heisX ω ^ 3 = 1 := by
 theorem heisY_pow_three : (heisY : Matrix (Fin 6) (Fin 6) Ω) ^ 3 = 1 := by
   ext k l
   rw [pow_succ, mul_heisY_apply, pow_two, mul_heisY_apply]
-  fin_cases k <;> fin_cases l <;> simp [heisY, one_apply]
+  fin_cases k <;> fin_cases l <;> simp [heisY]
 
 private theorem heisY_pow_pow_three (n : ℕ) : ((heisY : Matrix (Fin 6) (Fin 6) Ω) ^ n) ^ 3 = 1 := by
   rw [← pow_mul, mul_comm, pow_mul, heisY_pow_three, one_pow]
@@ -152,7 +152,7 @@ private theorem blk_mul (N N' : Matrix (Fin 2) (Fin 2) Ω) : blk N * blk N' = bl
 
 private theorem blk_one : blk (1 : Matrix (Fin 2) (Fin 2) Ω) = 1 := by
   ext k l
-  fin_cases k <;> fin_cases l <;> simp [blk, one_apply]
+  fin_cases k <;> fin_cases l <;> simp [blk]
 
 private theorem blk_smul (c : Ω) (N : Matrix (Fin 2) (Fin 2) Ω) : blk (c • N) = c • blk N := by
   ext k l

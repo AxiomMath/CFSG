@@ -85,11 +85,11 @@ public theorem CFSG.lemma_6_3_a_1
   have hKq_normal : Kq.Normal := (Subgroup.normalizer_eq_top_iff).mp hnormKq_eq_top
   let : Kq.Normal := hKq_normal
   have hderivedQ_le_Kq : derivedSubgroup (G ⧸ N) ≤ Kq := by
-    rw [derivedSubgroup, derivedSeries_one]
+    change _root_.commutator (G ⧸ N) ≤ Kq
     exact Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (N := Kq) (H := Hq)
       (by rw [sup_comm]; exact hCompq.sup_eq_top)
   have hmap_derived : (derivedSubgroup G).map q = derivedSubgroup (G ⧸ N) := by
-    exact map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective N) 1
+    exact Subgroup.map_derivedSeries_eq (f := q) (QuotientGroup.mk'_surjective N) 1
   have hHq_le_derivedQ : Hq ≤ derivedSubgroup (G ⧸ N) := by
     rw [← hmap_derived]
     exact Subgroup.map_mono hld
@@ -151,7 +151,7 @@ public theorem CFSG.lemma_6_3_a_1
   have hcommQ_top : _root_.commutator (H ⧸ Nsub) = ⊤ := by
     calc
       _root_.commutator (H ⧸ Nsub) = (_root_.commutator H).map qH := by
-        exact (map_derivedSeries_eq (f := qH) (QuotientGroup.mk'_surjective Nsub) 1).symm
+        exact (Subgroup.map_derivedSeries_eq (f := qH) (QuotientGroup.mk'_surjective Nsub) 1).symm
       _ = ⊤ := hcommH_map_top
   have hNsub_top : Nsub = ⊤ := by
     by_contra hNsub_ne_top

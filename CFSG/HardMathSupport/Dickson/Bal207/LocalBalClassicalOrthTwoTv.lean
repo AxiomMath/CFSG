@@ -75,7 +75,7 @@ theorem tv_braid {a b : V} (hab : polar Q a b = 1) :
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hba : polar Q b a = 1 := by rw [polar_comm]; exact hab
   ext v
-  simp only [LinearEquiv.mul_apply, tv_apply, map_add, map_smul, hab, hba, polar_self_eq_zero]
+  simp only [mul_apply_eq_comp, tv_apply, map_add, map_smul, hab, hba, polar_self_eq_zero]
   match_scalars <;>
     first
       | ring1
@@ -88,7 +88,7 @@ theorem tv_braid {a b : V} (hab : polar Q a b = 1) :
 
 theorem rot_apply {a b : V} (hab : polar Q a b = 1) (v : V) :
     rot Q a b v = v + polar Q a v • a + polar Q b v • (a + b) := by
-  simp only [rot, LinearEquiv.mul_apply, tv_apply, map_add, map_smul, hab]
+  simp only [rot, mul_apply_eq_comp, tv_apply, map_add, map_smul, hab]
   module
 
 theorem rot_a {a b : V} (hab : polar Q a b = 1) : rot Q a b a = b := by
@@ -177,7 +177,7 @@ theorem three_dvd_of_rot_pow_apply_eq {a b : V} (hab : polar Q a b = 1) {m : ℕ
   · omega
   · rw [h1, pow_one, rot_a hab] at h
     exact absurd h.symm hab'
-  · rw [h2, pow_two, LinearEquiv.mul_apply, rot_a hab, rot_b hab] at h
+  · rw [h2, pow_two, mul_apply_eq_comp, rot_a hab, rot_b hab] at h
     exact absurd (by simpa using h) hb0
 
 end Tv
@@ -218,7 +218,7 @@ theorem fixes_of_commute_rot (hK : Nat.card K = 2) {a b : V} (hab : polar Q a b 
       exact (LinearEquiv.map_eq_zero_iff G).1 this
     · exact ⟨1, by norm_num, by rw [pow_one, hρa]; simpa using hcd.symm⟩
     · exact ⟨0, by norm_num, by rw [pow_zero]; simpa using hcd.symm⟩
-    · exact ⟨2, by norm_num, by rw [pow_two, LinearEquiv.mul_apply, hρa, hρb]; simpa using hcd.symm⟩
+    · exact ⟨2, by norm_num, by rw [pow_two, mul_apply_eq_comp, hρa, hρb]; simpa using hcd.symm⟩
   have hGpow : ∀ m : ℕ, ∀ v, G ((rot Q a b ^ m) v) = (rot Q a b ^ m) (G v) := fun m v => by
     have := congrArg (fun e : V ≃ₗ[K] V => e v) ((Commute.pow_right hGρ m).eq)
     simpa using this
@@ -227,8 +227,8 @@ theorem fixes_of_commute_rot (hK : Nat.card K = 2) {a b : V} (hab : polar Q a b 
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, ih, hGpow, hGj, mul_add, mul_one, pow_add,
-        LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih, hGpow, hGj, mul_add, mul_one, pow_add,
+        mul_apply_eq_comp]
   have h1 : ((rot Q a b) ^ (j * k)) a = a := by
     rw [← hpow k, hGk]
     rfl

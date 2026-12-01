@@ -79,8 +79,8 @@ theorem ncard_orbit_three
     · rintro ⟨hzQ, hzl, hzy⟩
       obtain ⟨g, hgC, hgx, hgy⟩ := exists_conj_three_same I hG co1RootTransitive hw hl hzl hxQ hzQ
         hyC hyQ hxy hzy
-      exact ⟨g, Subgroup.mem_inf.2 ⟨hgC, Subgroup.mem_centralizer_singleton_iff.2 (by
-        rw [← mul_inv_eq_iff_eq_mul]; exact hgy)⟩, hgx⟩
+      exact ⟨g, Subgroup.mem_inf.2 ⟨hgC, Subgroup.mem_centralizer_singleton_iff.2
+        (mul_inv_eq_iff_eq_mul.1 hgy)⟩, hgx⟩
   rw [hSX]
   have hV : L.vec '' Xy = {u : Fin 24 → ZMod 2 | u ∈ co1Orbit 0 ∧
       ∃ v, u = v + co1Act (L.φ ⟨y, hyC⟩) v} := by

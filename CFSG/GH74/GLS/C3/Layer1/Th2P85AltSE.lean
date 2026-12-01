@@ -101,7 +101,7 @@ theorem exists_conj_of_barMk_conj {s u : ↥M} (hs : orderOf s = 2) (hu : orderO
     rw [map_mul, map_inv, this, inv_mul_cancel]
   obtain ⟨g, hg⟩ := C3.Layer1.Bk.exists_conj_of_coset (C := ⊤) (W := pPrimeCore 2 ↥M)
     (B₁ := zpowers u) (B₂ := zpowers (c * s * c⁻¹))
-    (fun c' _ w hw => Subgroup.Normal.conj_mem inferInstance w hw c') (odd_card_pPrimeCore ↥M)
+    (fun c' _ w hw => (inferInstance : (pPrimeCore 2 ↥M).Normal).conj_mem w hw c') (odd_card_pPrimeCore ↥M)
     (s := u) (u := c * s * c⁻¹) (Subgroup.mem_top u) (mem_zpowers u) (hP hu)
     (mem_zpowers _) (hP hs'2) hmem
   refine ⟨(g * c)⁻¹, ?_⟩
@@ -221,7 +221,7 @@ theorem b_thm2_p85_alt_of_cent (h : B_thm2_p85_alt_cent) :
   have hKC : imgM M K ≤ centralizer ({barMk ↥M (⟨x, hxM⟩ : ↥M)} : Set (Mb M)) := by
     intro w hw
     obtain ⟨m, hm', rfl⟩ := mem_imgM_iff.1 hw
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.1 (hstd.K_le_C hm'))
   have h5 : 5 ∣ Nat.card ↥(centralizer ({barMk ↥M (⟨x, hxM⟩ : ↥M)} : Set (Mb M))) := by

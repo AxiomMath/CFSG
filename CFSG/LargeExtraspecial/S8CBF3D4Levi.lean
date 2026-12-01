@@ -107,11 +107,11 @@ theorem eq_bot_of_perfect_of_isPGroup {G : Type*} [Group G] [Finite G] {B : Subg
   have htop : commutator B = ⊤ := by
     apply map_injective B.subtype_injective
     rw [map_subtype_commutator, hB, ← MonoidHom.range_eq_map, range_subtype]
-  have hder : ∀ n, derivedSeries B n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
     intro n
     induction n with
     | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, htop]
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
   rw [hder] at hn
   rw [eq_bot_iff]

@@ -174,7 +174,7 @@ theorem altPermSL_fusionTau_eq :
       coe_rootElt_of_ne (by decide)]
     ext i j
     fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_five] <;>
-      simp [transvection, one_apply]
+      simp [transvection]
   have hX : ((rootElt (0 : Fin 5) 1 (1 : K) * rootElt 2 3 1 : SpecialLinearGroup (Fin 5) K) :
       Matrix (Fin 5) (Fin 5) K) =
       !![1, 1, 0, 0, 0; 0, 1, 0, 0, 0; 0, 0, 1, 1, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1] := by
@@ -182,7 +182,7 @@ theorem altPermSL_fusionTau_eq :
       coe_rootElt_of_ne (by decide)]
     ext i j
     fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_five] <;>
-      simp [transvection, one_apply]
+      simp [transvection]
   apply Subtype.ext
   rw [coe_altPermSL_fusionTau, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul, hg, hX]

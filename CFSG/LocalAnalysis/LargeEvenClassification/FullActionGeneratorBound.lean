@@ -43,7 +43,7 @@ theorem residue_units_kernel (u : Rˣ) :
 theorem principal_outer_commutator_mem_two (u : Rˣ) (v : principalCongruenceSubgroup R 2) :
     u * v.val * u⁻¹ * v.val⁻¹ ∈ principalCongruenceSubgroup R 2 := by
   apply (principalCongruenceSubgroup R 2).mul_mem
-  · exact Subgroup.Normal.conj_mem inferInstance v.val v.property u
+  · exact Subgroup.Normal.conj_mem v.val v.property u
   · exact (principalCongruenceSubgroup R 2).inv_mem v.property
 
 include hkernel hcancelTwo in

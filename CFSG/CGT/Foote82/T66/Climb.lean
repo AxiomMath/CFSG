@@ -157,10 +157,10 @@ private theorem le_normalizer_map_subtype' {H : Subgroup Γ} (N : Subgroup ↥H)
   intro g
   constructor
   · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem inferInstance k hk ⟨h, hh⟩, rfl⟩
+    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, (inferInstance : N.Normal).conj_mem k hk ⟨h, hh⟩, rfl⟩
   · rintro ⟨k, hk, hkg⟩
     refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (inferInstance : N.Normal) k hk ⟨h, hh⟩⁻¹
+    · have := (inferInstance : N.Normal).conj_mem k hk ⟨h, hh⟩⁻¹
       simpa using this
     · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
       rw [hkg]
@@ -286,7 +286,7 @@ private theorem mem_of_sub_mem {W₀ W₁ : Submodule (ZMod 2) V} {y : GLV V}
     | succ i ih =>
       intro w hw
       obtain ⟨h1, h2⟩ := ih w hw
-      rw [pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       refine ⟨hy₁ _ h1, ?_⟩
       have e : y ((y ^ i) w) - w = (y ((y ^ i) w) - (y ^ i) w) + ((y ^ i) w - w) := by abel
       rw [e]
@@ -294,7 +294,7 @@ private theorem mem_of_sub_mem {W₀ W₁ : Submodule (ZMod 2) V} {y : GLV V}
   have htel : ∑ i ∈ Finset.range (orderOf y), (y ^ i) (y u - u) = 0 := by
     have e : ∀ i, (y ^ i) (y u - u) = (y ^ (i + 1)) u - (y ^ i) u := by
       intro i
-      rw [map_sub, pow_succ, LinearEquiv.mul_apply]
+      rw [map_sub, pow_succ, mul_apply_eq_comp]
     simp_rw [e]
     rw [Finset.sum_range_sub (fun i => (y ^ i) u), pow_orderOf_eq_one, pow_zero, sub_self]
   have hsum : ∑ i ∈ Finset.range (orderOf y), ((y ^ i) (y u - u) - (y u - u)) ∈ W₀ :=
@@ -319,7 +319,7 @@ private theorem trivial_of_trivial {L L₀ : Subgroup (GLV V)} (hLL₀ : L ≤ L
       (fun x hx => hx.1) fun g hg x hx => ⟨L₀.mul_mem (L₀.mul_mem hg hx.1) (L₀.inv_mem hg),
         fun j hj => ?_⟩
     have h1 : g⁻¹ j ∈ J := hJ _ (L₀.inv_mem hg) j hj
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hx.2 _ h1]
     simp
   intro x hx j hj
@@ -335,7 +335,7 @@ private theorem commSpace_le_of_le {L L₀ : Subgroup (GLV V)} (hLL₀ : L ≤ L
     { carrier := {x | x ∈ L₀ ∧ ∀ v : V, x v - v ∈ J}
       mul_mem' := fun {a b} ha hb => ⟨L₀.mul_mem ha.1 hb.1, fun v => by
         have e : (a * b) v - v = (a (b v) - b v) + (b v - v) := by
-          rw [LinearEquiv.mul_apply]; abel
+          rw [mul_apply_eq_comp]; abel
         rw [e]
         exact J.add_mem (ha.2 _) (hb.2 v)⟩
       one_mem' := ⟨L₀.one_mem, fun v => by simp⟩
@@ -350,7 +350,7 @@ private theorem commSpace_le_of_le {L L₀ : Subgroup (GLV V)} (hLL₀ : L ≤ L
       (fun x hx => hx.1) fun g hg x hx => ⟨L₀.mul_mem (L₀.mul_mem hg hx.1) (L₀.inv_mem hg),
         fun v => ?_⟩
     have e : (g * x * g⁻¹) v - v = g (x (g⁻¹ v) - g⁻¹ v) := by
-      simp only [LinearEquiv.mul_apply, map_sub]
+      simp only [mul_apply_eq_comp, map_sub]
       simp
     rw [e]
     exact hJ g hg _ (hx.2 _)
@@ -369,7 +369,7 @@ private theorem eq_one_of_odd {L L₀ : Subgroup (GLV V)} {W₀ W₁ : Submodule
   have hmemU : ∀ u : V, y u - u ∈ U := fun u => ⟨u, by simp⟩
   have hcomm : ∀ x ∈ L₀, ∀ v : V, x (y v) = y (x v) := fun x hx v => by
     have := congrArg (fun g : GLV V => g v) (hyc x hx)
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     exact this.symm
   have hUinv : Invariant L₀ U := by
     rintro x hx _ ⟨v, rfl⟩
@@ -381,7 +381,7 @@ private theorem eq_one_of_odd {L L₀ : Subgroup (GLV V)} {W₀ W₁ : Submodule
       ext v
       have h := hyU _ (hmemU v)
       rw [map_sub] at h
-      rw [pow_two, LinearEquiv.mul_apply, LinearEquiv.coe_one, id]
+      rw [pow_two, mul_apply_eq_comp, FunLike.coe_one_eq_id, id]
       have e1 : y (y v) = (y v + y v) - v := by rw [sub_eq_iff_eq_add.1 h]; abel
       rw [e1, add_self_eq_zero', zero_sub]
       exact neg_eq_iff_add_eq_zero.2 (add_self_eq_zero' v)
@@ -449,7 +449,7 @@ private theorem tilde_sect {L L₀ H : Subgroup (GLV V)} {W₀ W₁ : Submodule 
       intro h hh w hw
       refine ⟨h₁ h hh w hw.1, fun x hx => ?_⟩
       have e : x (h w) - h w = h ((h⁻¹ * x * h) w - w) := by
-        simp only [LinearEquiv.mul_apply, map_sub]
+        simp only [mul_apply_eq_comp, map_sub]
         simp
       rw [e]
       have hx' : h⁻¹ * x * h ∈ L₀ := by

@@ -52,10 +52,12 @@ theorem properHull_element_centralizer_right_conjugate (z g : G) :
   constructor
   · intro hx
     have hh := (show Commute (g * x * g⁻¹) z from hx).conj g⁻¹
+    rw [commute_iff_eq]
     simpa only [rightConjugateElem, inv_inv, mul_assoc, inv_mul_cancel_left,
       inv_mul_cancel, mul_one] using hh.eq
   · intro hx
     have hh := (show Commute x (rightConjugateElem z g) from hx).conj g
+    rw [commute_iff_eq]
     simpa only [rightConjugateElem, mul_assoc, mul_inv_cancel_left,
       mul_inv_cancel, mul_one] using hh.eq
 

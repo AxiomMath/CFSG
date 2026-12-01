@@ -317,7 +317,6 @@ private theorem otc_nondegenerate_reindexQuadraticForm {ι K : Type} [Field K] {
     exact hx y
 
 private theorem otc_card_le_pair_of_charSum {K : Type} [Field K] [Finite K] [CharP K 2]
-    [Fact (Nat.Prime 3)]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     {Q : QuadraticForm K V} (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hpq : 3 ∣ Nat.card K - 1 ∨ 3 ∣ Nat.card K + 1) {m : ℕ}

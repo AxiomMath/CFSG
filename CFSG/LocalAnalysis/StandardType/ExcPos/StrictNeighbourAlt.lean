@@ -108,6 +108,7 @@ theorem exists_orderOf_eq_centralizer_of_mulEquiv_alt {X : Type} [Group X] {p : 
   · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, orderOf_eq_prime hlp hl1]
   · rintro _ ⟨j, hj, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    change φ j * φ l = φ l * φ j
     have hjX : (j : X) ∈ J := hj
     have hdj : (j : X) * d = d * j := Subgroup.mem_centralizer_iff.1 hdJ _ hjX
     have h1 : α j = j := by
@@ -116,7 +117,6 @@ theorem exists_orderOf_eq_centralizer_of_mulEquiv_alt {X : Type} [Group X] {p : 
       calc d * (j : X) * d⁻¹ = (j * d) * d⁻¹ := by rw [hdj]
         _ = j := by group
     rw [hl, MulAut.conj_apply] at h1
-    simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul]
     congr 1
     calc j * l = (l * j * l⁻¹) * l := by rw [h1]

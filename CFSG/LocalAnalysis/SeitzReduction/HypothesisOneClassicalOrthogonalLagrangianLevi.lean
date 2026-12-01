@@ -95,7 +95,7 @@ include hu hv huv
 theorem pair_apply_of_ker {x : V} (hx : N x = 0) :
     (leviEichler Q N u * leviEichler Q N v) x =
       x + polar Q x v • N v + (polar Q x u + polar Q x v) • N u := by
-  rw [LinearEquiv.mul_apply, hL.leviEichler_apply_of_ker hv hx, hL.leviEichler_apply_of_ker hu
+  rw [mul_apply_eq_comp, hL.leviEichler_apply_of_ker hv hx, hL.leviEichler_apply_of_ker hu
     (by rw [map_add, map_smul, hx, hL.sq, smul_zero, add_zero]), polar_add_left, polar_smul_left,
     polar_comm Q (N v) u, huv, smul_eq_mul, mul_one]
 
@@ -124,7 +124,7 @@ theorem pair_pow_three_apply_of_ker {x : V} (hx : N x = 0) :
   have s2 := hL.pair_apply_step hu hv huv hx q (p + q)
   have s3 := hL.pair_apply_step hu hv huv hx (q + q + (p + q))
     (q + (p + q) + p + q + (p + q))
-  rw [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply, s1, s2, s3]
+  rw [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp, s1, s2, s3]
   have c1 : q + q + (p + q) + q + (q + (p + q) + p + q + (p + q)) = 0 := by
     linear_combination (2 * (p + 2 * q)) * h2K
   have c2 : q + q + (p + q) + (q + (p + q) + p + q + (p + q)) + p + q +
@@ -136,7 +136,7 @@ omit huv in
 theorem pair_apply_N (x : V) :
     (leviEichler Q N u * leviEichler Q N v) (N x) =
       N ((leviEichler Q N u * leviEichler Q N v) x) := by
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hL.leviEichler_apply_N hv,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hL.leviEichler_apply_N hv,
     hL.leviEichler_apply_N hu]
 
 omit huv in
@@ -146,7 +146,7 @@ theorem pair_pow_apply_N (k : ℕ) (x : V) :
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, hL.pair_apply_N hu hv, ih]
+    rw [pow_succ, mul_apply_eq_comp, hL.pair_apply_N hu hv, ih]
     rfl
 
 theorem pair_pow_six : (leviEichler Q N u * leviEichler Q N v) ^ 6 = 1 := by
@@ -156,7 +156,7 @@ theorem pair_pow_six : (leviEichler Q N u * leviEichler Q N v) ^ 6 = 1 := by
     rw [map_sub, ← hL.pair_pow_apply_N hu hv 3,
       hL.pair_pow_three_apply_of_ker hu hv huv (hL.sq x), sub_self]
   have h3 := hL.pair_pow_three_apply_of_ker hu hv huv hk
-  rw [show (6 : ℕ) = 3 + 3 from rfl, pow_add, LinearEquiv.mul_apply]
+  rw [show (6 : ℕ) = 3 + 3 from rfl, pow_add, mul_apply_eq_comp]
   change (h ^ 3) ((h ^ 3) x) = x
   have e : (h ^ 3) x = x + ((h ^ 3) x - x) := by abel
   rw [e, map_add, h3, ← add_sub_assoc, vec_add_self_eq_zero K, zero_sub,
@@ -171,7 +171,7 @@ theorem leviPair_apply_of_ker {x : V} (hx : N x = 0) :
   have hk : N ((leviEichler Q N u * leviEichler Q N v) x) = 0 := by
     rw [hL.pair_apply_of_ker hu hv huv hx, map_add, map_add, map_smul, map_smul, hx, hL.sq,
       hL.sq, smul_zero, smul_zero, add_zero, add_zero]
-  rw [leviPair, pow_succ, LinearEquiv.mul_apply, hL.pair_pow_three_apply_of_ker hu hv huv hk,
+  rw [leviPair, pow_succ, mul_apply_eq_comp, hL.pair_pow_three_apply_of_ker hu hv huv hk,
     hL.pair_apply_of_ker hu hv huv hx]
 
 omit huv in

@@ -320,19 +320,19 @@ theorem centralizer_le_eGrp (d : LJ Ω K J K' z j u v)
       commutatorElement_def]
     exact B.mul_mem (B.mul_mem (B.mul_mem hb₁ hb₂) (B.inv_mem hb₁)) (B.inv_mem hb₂)
   have hZ2 : IsPGroup 2 Zb := hA2.map π
-  set τ : (G ⧸ E) →* Abelianization ↥H :=
-    (Abelianization.of : ↥H →* Abelianization ↥H).transfer with hτ
+  set τ : (G ⧸ E) →* Group.Abelianization ↥H :=
+    (Group.Abelianization.of : ↥H →* Group.Abelianization ↥H).transfer with hτ
   have hτZ : ∀ c ∈ Zb, τ c = 1 → c = 1 := by
     intro c hc hτc
     have hkey : ∀ (k : ℕ) (g₀ : G ⧸ E), g₀⁻¹ * c ^ k * g₀ ∈ H → g₀⁻¹ * c ^ k * g₀ = c ^ k := by
       intro k g₀ _
       have := Subgroup.mem_center_iff.mp (Subgroup.pow_mem _ (hZc hc) k) g₀
       rw [mul_assoc, ← this, ← mul_assoc, inv_mul_cancel, one_mul]
-    have h1 := MonoidHom.transfer_eq_pow (Abelianization.of : ↥H →* Abelianization ↥H) c hkey
+    have h1 := MonoidHom.transfer_eq_pow (Group.Abelianization.of : ↥H →* Group.Abelianization ↥H) c hkey
     rw [← hτ, hτc] at h1
     have hmem : c ^ H.index ∈ H := MonoidHom.transfer_eq_pow_aux c hkey
     have h2 : (⟨c ^ H.index, hmem⟩ : ↥H) ∈ commutator ↥H := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
       exact h1.symm
     have h3 : c ^ 21 ∈ B := by
       have h' : c ^ H.index ∈ B := Subgroup.mem_subgroupOf.mp (hcommB h2)

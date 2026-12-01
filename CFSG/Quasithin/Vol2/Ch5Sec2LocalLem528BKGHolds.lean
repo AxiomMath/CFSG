@@ -36,7 +36,7 @@ theorem a7Q528Fact_holds : A7Q528Fact := by
     intro w
     induction w using Additive.rec with
     | ofMul q =>
-      rw [hρXapp, Module.End.one_apply]
+      rw [hρXapp, one_apply_eq_self]
       congr 1
       apply Subtype.ext
       rw [SL3Small.coe_conjAut, hQab _ hx _ q.2, mul_inv_cancel_right]

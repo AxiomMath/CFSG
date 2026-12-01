@@ -49,7 +49,9 @@ theorem torusConcl_even {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     refine sup_le (sup_le ?_ ?_) ?_
     · rintro _ ⟨⟨a, b⟩, hab, rfl⟩
       have ha : a = 1 := Subgroup.mem_bot.mp (Subgroup.mem_prod.mp hab).1
-      rw [Subgroup.mem_centralizer_singleton_iff, hg₀, ← map_mul, ← map_mul, ha]
+      rw [Subgroup.mem_centralizer_singleton_iff, hg₀]
+      show B.blkGL (a, b) * B.blkGL (unipSL, 1) = B.blkGL (unipSL, 1) * B.blkGL (a, b)
+      rw [← map_mul, ← map_mul, ha]
       congr 1
       exact Prod.ext (by simp) (by simp)
     · intro y hy

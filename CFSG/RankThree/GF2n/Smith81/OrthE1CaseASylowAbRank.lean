@@ -25,7 +25,7 @@ theorem sub_one_mem_of_beta (S : QSpace K) {V : Submodule K S.E} {β : S.E →�
     (hβ : BetaProps S V β) (T : S.E →ₗ[K] S.E) (hTβ : ∀ e, T (β e) = β (T e))
     {v : S.E} (hv : v ∈ V) : (T - 1) v ∈ V := by
   apply hβ.ker
-  rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← hTβ v, hβ.kills v hv, map_zero,
+  rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← hTβ v, hβ.kills v hv, map_zero,
     sub_zero]
 
 theorem map_sub_one_le_inf (S : QSpace K) {V : Submodule K S.E} {β : S.E →ₗ[K] S.E}
@@ -108,7 +108,7 @@ theorem finrank_map_sub_eq_rank {ι : Type} [Fintype ι] [DecidableEq ι]
       rw [hsub, map_sub, h', Matrix.sub_mulVec, Matrix.one_mulVec]
     have h3 : cV.symm ((A - 1) *ᵥ cV v) = ⟨T (v : S.E) - (v : S.E), hmem⟩ := by
       rw [← h2, LinearEquiv.symm_apply_apply]
-    simp only [hψ, LinearEquiv.symm_apply_apply, h3, LinearMap.sub_apply, Module.End.one_apply]
+    simp only [hψ, LinearEquiv.symm_apply_apply, h3, LinearMap.sub_apply, one_apply_eq_self]
   have hcomp : (T - 1).comp ψ = ψ.comp (A - 1).mulVecLin :=
     LinearMap.ext fun x => hkey x
   calc Module.finrank K (V.map (T - 1))
@@ -128,7 +128,7 @@ theorem rank_le_four (S : QSpace K) (h8 : Module.finrank K S.E = 8) (T : S.E →
     rintro _ ⟨e, rfl⟩
     rw [LinearMap.mem_ker]
     have h := LinearMap.congr_fun hT e
-    rw [Module.End.mul_apply, LinearMap.zero_apply] at h
+    rw [mul_apply_eq_comp, LinearMap.zero_apply] at h
     exact h
   have h1 := LinearMap.finrank_range_add_finrank_ker (T - 1)
   have h2 := Submodule.finrank_mono hle

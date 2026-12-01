@@ -64,7 +64,7 @@ theorem A5WrTwo.commutator_commutator :
     IsMulCommutative.of_comm (fun a b => mul_comm a b)
   have hle : commutator A5WrTwo ≤
       (RegularWreathProduct.rightHom : A5WrTwo →* Multiplicative (ZMod 2)).ker :=
-    Abelianization.commutator_subset_ker _
+    Group.Abelianization.commutator_le_ker _
   apply le_antisymm
   · calc ⁅commutator A5WrTwo, commutator A5WrTwo⁆
         ≤ ⁅(⊤ : Subgroup A5WrTwo), ⊤⁆ := Subgroup.commutator_mono le_top le_top

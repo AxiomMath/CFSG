@@ -25,10 +25,10 @@ theorem two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
   have hw0 : w ≠ 0 := by rintro rfl; exact (Nat.not_odd_zero hw)
   have hu2 : ¬ 2 ∣ u := by have := Nat.odd_iff.mp hu; omega
   have hw2 : ¬ 2 ∣ w := by have := Nat.odd_iff.mp hw; omega
-  have h1 := congrArg (padicValNat 2) h
-  rw [padicValNat.mul (by positivity) hu0, padicValNat.mul (by positivity) hw0,
-    padicValNat.prime_pow, padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd hu2,
-    padicValNat.eq_zero_of_not_dvd hw2] at h1
+  have h1 := congrArg (multiplicity 2) h
+  rw [Nat.multiplicity_mul (by positivity) hu0, Nat.multiplicity_mul (by positivity) hw0,
+    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hu2, multiplicity_eq_zero_of_not_dvd hw2] at h1
   simpa using h1
 
 theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by

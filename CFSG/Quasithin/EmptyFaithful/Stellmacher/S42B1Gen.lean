@@ -129,7 +129,7 @@ theorem exists_double_transposition_of_normal {P N : Subgroup (Perm (Fin 5))}
       Fintype.card {p : Perm (Fin 5) // p * z = z * p} := by
     rw [← Nat.card_eq_fintype_card]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun p => by
-      rw [Subgroup.mem_centralizer_singleton_iff])
+      exact Subgroup.mem_centralizer_singleton_iff)
   rw [hcard] at hdvd
   refine ⟨z, hzN, hz1', ?_⟩
   by_contra hcon

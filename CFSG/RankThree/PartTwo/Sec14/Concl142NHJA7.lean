@@ -127,9 +127,9 @@ theorem ks142SignalA7 : KS142SignalA7 := by
     ?_, ?_⟩
   ·
     intro x hx
-    have hxc : ψ x ∈ Subgroup.centralizer ({ψ b} : Set (Perm (Fin 7))) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hx]
+    have hxc : ψ x ∈ Subgroup.centralizer ({ψ b} : Set (Perm (Fin 7))) :=
+      Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp hx).map ψ)
     have hxA : ψ x ∈ alternatingGroup (Fin 7) := by
       rw [hψ]
       exact (g * x * g⁻¹).2

@@ -34,10 +34,10 @@ theorem mem_of_normal_of_selfCentralizing {M : Type*} [Group M] [Finite M] (E : 
       apply hcen
       intro y hy
       have h1 : k * y * k⁻¹ * y⁻¹ ∈ E := by
-        have := E.mul_mem (Normal.conj_mem ‹E.Normal› y hy k) (E.inv_mem hy)
+        have := E.mul_mem (‹E.Normal›.conj_mem y hy k) (E.inv_mem hy)
         exact this
       have h2 : k * y * k⁻¹ * y⁻¹ ∈ K := by
-        have := K.mul_mem hk (Normal.conj_mem ‹K.Normal› k⁻¹ (K.inv_mem hk) y)
+        have := K.mul_mem hk (‹K.Normal›.conj_mem k⁻¹ (K.inv_mem hk) y)
         simpa [mul_assoc] using this
       have h3 : k * y * k⁻¹ * y⁻¹ ∈ K ⊓ E := ⟨h2, h1⟩
       rw [hKE, Subgroup.mem_bot] at h3
@@ -53,7 +53,7 @@ theorem mem_of_normal_of_selfCentralizing {M : Type*} [Group M] [Finite M] (E : 
       refine ⟨fun k hk g => ?_⟩
       have hk' : (k : M) ∈ K ⊓ E := hk
       have : (g : M) * (k : M) * (g : M)⁻¹ ∈ K ⊓ E :=
-        ⟨Normal.conj_mem ‹K.Normal› _ hk'.1 _, E.mul_mem (E.mul_mem g.2 k.2) (E.inv_mem g.2)⟩
+        ⟨‹K.Normal›.conj_mem _ hk'.1 _, E.mul_mem (E.mul_mem g.2 k.2) (E.inv_mem g.2)⟩
       exact this
     have hK' : K' ≠ ⊥ := by
       intro h

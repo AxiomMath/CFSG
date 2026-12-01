@@ -154,7 +154,9 @@ theorem hypOmegaGen_omegaPrime [IsSimpleGroup G] (ht : S19R.TightStd p f K z)
         have := omega4_conjSub h hbase
         exact ⟨this.1, fun _ => this.2⟩
       · exact absurd (conjSub_eq_of_conj_eq hY.normal egh) hne
-    · have h0 : padicValNat 2 (Nat.card ↥(M ⊓ J)) = 0 := padicValNat.eq_zero_of_not_dvd h2
+    · have h0 : padicValNat 2 (Nat.card ↥(M ⊓ J)) = 0 := by
+        rw [Nat.padicValNat_def]
+        exact multiplicity_eq_zero_of_not_dvd h2
       exact ⟨by omega, fun h1 => by omega⟩
   omega5 := by
     intro M hM J _ _ z' hz' v _ _ _ hvz

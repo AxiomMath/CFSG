@@ -68,11 +68,13 @@ theorem map_centralizer_singleton (φ : G ≃* H) (g : G) :
   rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
-    have h' := congrArg φ h
+    rw [commute_iff_eq]
+    have h' := congrArg φ (Commute.eq h)
     simpa only [map_mul, MulEquiv.apply_symm_apply] using h'
   · intro h
+    rw [commute_iff_eq]
     apply φ.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h
+    simpa only [map_mul, MulEquiv.apply_symm_apply] using (Commute.eq h)
 
 @[expose] noncomputable def centEquiv (φ : G ≃* H) (g : G) :
     centralizer ({g} : Set G) ≃* centralizer ({φ g} : Set H) :=

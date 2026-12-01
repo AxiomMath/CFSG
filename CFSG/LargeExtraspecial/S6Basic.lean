@@ -176,7 +176,7 @@ theorem beta_bV_eq_zero_iff {h : S.M} (hh : S.ρ h ∈ Rbar S g t)
     rw [coe_bV, coe_resV_apply]
     exact (ρ_cl_conj_z S h H.conj_mem).symm)
   have hy : resV H.conj_mem t r (resV H.conj_mem t r⁻¹ y) = y := by
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have e1 : beta H C ht ht1 hVQ (bV hth) y =
       beta H C ht ht1 hVQ (aV ht) (resV H.conj_mem t r⁻¹ y) := by

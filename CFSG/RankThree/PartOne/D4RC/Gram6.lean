@@ -38,8 +38,8 @@ theorem rg_col_ne_zero {m : ModGL d4 L} {a : L}
   rw [zero_smul] at h
   have h2 := congrArg (((m⁻¹ : ModGL d4 L) : Module.End L (RootModule d4 L)) ·) h
   simp only [map_zero] at h2
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply] at h2
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self] at h2
   have h3 := congrArg (· rgHi) h2
   simp at h3
 
@@ -50,15 +50,15 @@ def rgColTheta : Subgroup (ModGL d4 L) where
   mul_mem' := by
     rintro x y ⟨a, ha⟩ ⟨b, hb⟩
     refine ⟨a * b, ?_⟩
-    rw [Units.val_mul, Module.End.mul_apply, hb, map_smul, ha, smul_smul, mul_comm]
+    rw [Units.val_mul, mul_apply_eq_comp, hb, map_smul, ha, smul_smul, mul_comm]
   one_mem' := ⟨1, by simp⟩
   inv_mem' := by
     rintro x ⟨a, ha⟩
     refine ⟨a⁻¹, ?_⟩
     have h := congrArg (((x⁻¹ : ModGL d4 L) : Module.End L (RootModule d4 L)) ·) ha
     simp only [map_smul] at h
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self] at h
     calc ((x⁻¹ : ModGL d4 L) : Module.End L (RootModule d4 L)) (Finsupp.single rgHi 1) =
         a⁻¹ • a • ((x⁻¹ : ModGL d4 L) : Module.End L (RootModule d4 L))
           (Finsupp.single rgHi 1) := by
@@ -210,7 +210,7 @@ theorem rgt_exists_conj [CharP K 2] (hσ3 : ∀ c, σ (σ (σ c)) = c)
     have hv' : (Finsupp.single rgHi 1 : RootModule d4 L) = rootVec d4 L (highRoot d4) :=
       (CFSG.LieType.Chevalley.rootVec_eq_single (isRoot_highRoot d4)).symm
     rw [hk, show F.g0⁻¹ * (F.g0 * D.ρ D.H' * n * m) = D.ρ D.H' * n * m by group,
-      Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, ha, map_smul,
+      Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, ha, map_smul,
       map_smul, hv', hε'v, hw, map_smul, smul_smul]
 
 theorem rgt_entry_triEmb (y : 𝒞[K, σ]) :
@@ -243,9 +243,9 @@ theorem rgt_entry_eq (sp : RclSpecial F x i) (D : RclAlgData F i) {g : 𝒞[K, �
       _ = W * D.ρ X * (F.g0⁻¹ * ι (sp.c * g)) := by
           rw [h, hW]
           group
-  rw [rgEntry, h1, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hcol,
+  rw [rgEntry, h1, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hcol,
     map_smul, map_smul, Finsupp.smul_apply, smul_eq_mul, map_mul]
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
 
 variable (L) in
 @[expose] noncomputable def rgStd : SL(3, L) →* ModGL d4 L := d4rhoStd L
@@ -279,13 +279,13 @@ theorem rgt_rho_rootVec (D : RclAlgData F i) :
       (rootVec d4 L (v • (Pi.single 0 1 : Fin d4.rank → ℤ))) =
         ε₀⁻¹ • rootVec d4 L (Pi.single 0 1 : Fin d4.rank → ℤ) := by
     have h := congrArg (((n⁻¹ : ModGL d4 L) : Module.End L (RootModule d4 L)) ·) hεv
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply, map_smul] at h
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self, map_smul] at h
     rw [h, smul_smul, inv_mul_cancel₀ hε₀, one_smul]
   have hρM : D.ρ M = n * rgStd L M * n⁻¹ := by
     rw [hρ]
     rfl
-  rw [hρM, h01, Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hinv,
+  rw [hρM, h01, Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv,
     map_smul, map_smul, rgt_std_rootVec]
 
 end Conj

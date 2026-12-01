@@ -92,7 +92,7 @@ theorem pow_apply_of_apply {h : ↥(cayleyGroup F)} {q : quasithinZorn F}
     ((h ^ n : ↥(cayleyGroup F)) : quasithinZorn F ≃ₗ[F] quasithinZorn F) q = q := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [pow_succ, Subgroup.coe_mul, LinearEquiv.mul_apply, hq, ih]
+  | succ n ih => rw [pow_succ, Subgroup.coe_mul, mul_apply_eq_comp, hq, ih]
 
 open CFSG.QuasithinUnique.Vol2Native.A312L in
 theorem two_le_pRank_cayley [CharP F 2] [Finite F] {p : ℕ} [hp : Fact p.Prime]

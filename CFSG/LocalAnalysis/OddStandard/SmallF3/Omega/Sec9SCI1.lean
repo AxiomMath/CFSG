@@ -71,8 +71,7 @@ private theorem sec9ci_unit_eq_of_sqclass {u v : (ZMod 3)ˣ}
     (h : TauCeti.squareClassHom u * TauCeti.squareClassHom v = 1) : u = v := by
   have huv : u * v = 1 := by
     apply sec9ci_isSquare_units_zmod3
-    rw [← map_mul, TauCeti.squareClassHom_apply, ofAdd_eq_one,
-      TauCeti.squareClass_eq_zero_iff] at h
+    rw [← map_mul, TauCeti.squareClassHom_eq_one_iff] at h
     exact h
   rcases aux_units_zmod3 u with rfl | rfl <;> rcases aux_units_zmod3 v with rfl | rfl
   · rfl
@@ -118,7 +117,7 @@ theorem sec9ci_norm_const (hQ : Q.Nondegenerate)
   have hg_eq : g = reflOf Q (b i) hbi * reflOf Q (b j) hbj := by
     apply sec9ci_ext
     intro m
-    rw [hgact m, Subgroup.coe_mul, LinearEquiv.mul_apply, sec9ci_reflOf_apply hpol hbj m,
+    rw [hgact m, Subgroup.coe_mul, mul_apply_eq_comp, sec9ci_reflOf_apply hpol hbj m,
       map_smul, sec9ci_reflOf_apply hpol hbi m, smul_smul, sec9ci_pairCoeff hij]
   have hdet : CFSG.ClassicalInvolution.detSpinorNorm hQ g = 1 := (mem_omegaGroup_iff hQ).mp hgΩ
   rw [hg_eq, map_mul] at hdet
@@ -137,7 +136,7 @@ theorem sec9ci_norm_const (hQ : Q.Nondegenerate)
   rw [hii, hjj] at hdet
   have hsq : TauCeti.squareClassHom (unitOfInvertible (Q (b i))) *
       TauCeti.squareClassHom (unitOfInvertible (Q (b j))) = 1 := by
-    simpa using congrArg Prod.snd hdet
+    exact congrArg Prod.snd hdet
   have hunit : unitOfInvertible (Q (b i)) = unitOfInvertible (Q (b j)) :=
     sec9ci_unit_eq_of_sqclass hsq
   have hQi : Q (b i) = Q (b j) := by
@@ -217,7 +216,7 @@ theorem sec9ci_refl_of_i1 (hQ : Q.Nondegenerate) (h6 : Module.finrank (ZMod 3) V
     refine ⟨j, piOrth Q * g, ?_, ?_⟩
     · rw [map_mul, (phiSim_eq_one_iff (Q := Q)).mpr (Or.inr rfl), one_mul, hgx]
     · intro m
-      rw [Subgroup.coe_mul, LinearEquiv.mul_apply, hgT m, sec9ci_piOrth_smul,
+      rw [Subgroup.coe_mul, mul_apply_eq_comp, hgT m, sec9ci_piOrth_smul,
         sec9ci_piCoeff hj m]
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -15,7 +15,7 @@ theorem card_Wn64 : Nat.card (Wn 64) = 2 ^ 64 := card_of_coords (MaskCoords.std 
 
 theorem rk_Wn64 : rk (Wn 64) = 64 := by
   unfold rk
-  rw [card_Wn64, padicValNat.prime_pow]
+  rw [card_Wn64, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem sq_eq_one_Wn64 (v : Wn 64) : v ^ 2 = 1 := by
   rw [sq]

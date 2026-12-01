@@ -38,7 +38,7 @@ theorem mem_centralizer_of_central_comm {P : Subgroup K} (hP : ⁅P, P⁆ = P) {
             = (k * (p : K) * k⁻¹ * (p : K)⁻¹) *
               ((p : K) * (k * (q : K) * k⁻¹ * (q : K)⁻¹) * (p : K)⁻¹) := by group
           _ = _ := by rw [e1] }
-  have hker : commutator ↥P ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator ↥P ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Subgroup.mem_centralizer_iff]
   intro p hp
   have hp1 : f ⟨p, hp⟩ = 1 := by

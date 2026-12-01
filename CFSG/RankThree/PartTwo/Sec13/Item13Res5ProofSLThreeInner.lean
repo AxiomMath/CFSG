@@ -62,8 +62,8 @@ variable {K : Type} [Field K]
 
 @[expose] def swapTwelve (K : Type) [Field K] : GL (Fin 3) K :=
   ⟨!![-1, 0, 0; 0, 0, -1; 0, -1, 0], !![-1, 0, 0; 0, 0, -1; 0, -1, 0],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three],
-    by ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]⟩
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three],
+    by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]⟩
 
 theorem coe_swapTwelve : ((swapTwelve K : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
     !![-1, 0, 0; 0, 0, -1; 0, -1, 0] :=
@@ -83,7 +83,7 @@ theorem swapTwelve_mem_slPi {π : Bool} {p f : ℕ} (hπ : π = false → Unitar
     refine ⟨hdet, ?_⟩
     rw [coe_swapTwelve]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply]
   · rw [mem_slPi_true]
     exact hdet
 
@@ -91,25 +91,25 @@ theorem swapTwelve_comm_diagE (e : Kˣ) : swapTwelve K * diagE e = diagE e * swa
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_swapTwelve, coe_diagE]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
 theorem diagTau_comm_diagE {τ : K} (hτ : τ ^ 3 = 1) (e : Kˣ) :
     diagTau hτ * diagE e = diagE e * diagTau hτ := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagTau, coe_diagE]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, diagonal, mul_comm]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal, mul_comm]
 
 @[expose] def diagOneTau {τ : K} (hτ : τ ^ 3 = 1) : GL (Fin 3) K :=
   ⟨!![1, 0, 0; 0, τ, 0; 0, 0, τ ^ 2], !![1, 0, 0; 0, τ ^ 2, 0; 0, 0, τ],
     by
       have h : τ * τ ^ 2 = 1 := by rw [← pow_succ']; exact hτ
       have h' : τ ^ 2 * τ = 1 := by rw [← pow_succ]; exact hτ
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h, h'],
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h, h'],
     by
       have h : τ * τ ^ 2 = 1 := by rw [← pow_succ']; exact hτ
       have h' : τ ^ 2 * τ = 1 := by rw [← pow_succ]; exact hτ
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h, h']⟩
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h, h']⟩
 
 theorem coe_diagOneTau {τ : K} (hτ : τ ^ 3 = 1) :
     ((diagOneTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -123,7 +123,7 @@ theorem commutator_swapTwelve_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
   rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_swapTwelve, coe_diagTau, coe_diagOneTau]
   have h3 : τ * τ ^ 2 = 1 := by rw [← pow_succ']; exact hτ
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h3]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h3]
 
 theorem diagOneTau_ne_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : diagOneTau hτ ≠ 1 := by
   intro h
@@ -136,7 +136,7 @@ theorem diagOneTau_pow_three {τ : K} (hτ : τ ^ 3 = 1) : diagOneTau hτ ^ 3 = 
   apply Units.ext
   rw [Units.val_pow_eq_pow_val, coe_diagOneTau, Units.val_one]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, mul_apply, Fin.sum_univ_three] <;>
+  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three] <;>
     first | linear_combination hτ | linear_combination (τ ^ 3 + 1) * hτ
 
 theorem diagTau_ne_one {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : diagTau hτ ≠ 1 := by

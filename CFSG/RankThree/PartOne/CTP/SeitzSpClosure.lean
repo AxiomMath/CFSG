@@ -21,14 +21,14 @@ theorem spEnd_isometry (g : StatedSp r K) (y z : Fin r ⊕ Fin r → K) :
 
 theorem spEnd_spEnd_inv (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
     spEnd g (spEnd g⁻¹ y) = y := by
-  rw [← Module.End.mul_apply, ← spEnd_mul, mul_inv_cancel, spEnd_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
 
 theorem spTransvection_conj (g : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
     g * spTransvection v t * g⁻¹ = spTransvection (spEnd g v) t := by
   apply spLin_injective
   rw [map_mul, map_mul]
   refine Units.ext (LinearMap.ext fun y => ?_)
-  simp only [Units.val_mul, Module.End.mul_apply]
+  simp only [Units.val_mul, mul_apply_eq_comp]
   change spEnd g (spEnd (spTransvection v t) (spEnd g⁻¹ y)) =
     spEnd (spTransvection (spEnd g v) t) y
   rw [spEnd_spTransvection, spEnd_spTransvection, map_add, map_smul, spEnd_spEnd_inv]
@@ -104,8 +104,8 @@ theorem exists_mem_fixing_eq (hnd : ((spForm r K).restrict U).Nondegenerate)
     push Not at hcon
     exact hw0 (congrArg Subtype.val (hnd.1 ⟨w, hw⟩ fun z => hcon z z.2))
   by_cases hyy : y = y'
-  · exact ⟨1, H.one_mem, by rw [spEnd_one, Module.End.one_apply, hyy], fun z _ => by
-      rw [spEnd_one, Module.End.one_apply]⟩
+  · exact ⟨1, H.one_mem, by rw [spEnd_one, one_apply_eq_self, hyy], fun z _ => by
+      rw [spEnd_one, one_apply_eq_self]⟩
   by_cases hB : spForm r K y y' = 0
   · obtain ⟨z₁, hz₁, h₁⟩ := hex y hy hy0
     obtain ⟨z₂, hz₂, h₂⟩ := hex y' hy' hy'0
@@ -121,8 +121,8 @@ theorem exists_mem_fixing_eq (hnd : ((spForm r K).restrict U).Nondegenerate)
       rw [← spForm_isAlt.neg_eq, h0, neg_zero])
     obtain ⟨g₁, hg₁, hg₁y, hg₁z⟩ := exists_mem_fixing_eq_of_form_ne_zero hU hy hz₀ hz₀1
     obtain ⟨g₂, hg₂, hg₂y, hg₂z⟩ := exists_mem_fixing_eq_of_form_ne_zero hU hz₀ hy' hz₀'
-    exact ⟨g₂ * g₁, H.mul_mem hg₂ hg₁, by rw [spEnd_mul, Module.End.mul_apply, hg₁y, hg₂y],
-      fun z hz => by rw [spEnd_mul, Module.End.mul_apply, hg₁z z hz, hg₂z z hz]⟩
+    exact ⟨g₂ * g₁, H.mul_mem hg₂ hg₁, by rw [spEnd_mul, mul_apply_eq_comp, hg₁y, hg₂y],
+      fun z hz => by rw [spEnd_mul, mul_apply_eq_comp, hg₁z z hz, hg₂z z hz]⟩
   · exact exists_mem_fixing_eq_of_form_ne_zero hU hy hy' hB
 
 end Transitivity

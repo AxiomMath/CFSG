@@ -29,8 +29,9 @@ theorem map_le_centralizer_forty : (S : Subgroup J).map (QuotientGroup.mk' (Subg
     Subgroup.centralizer {caseC3Word (Subgroup.center J) u m y x 40} := by
   intro s hs
   obtain ⟨v, rfl⟩ := d.caseC3BCD.exists_caseC3Word hs
-  rw [Subgroup.mem_centralizer_singleton_iff, d.caseC3BCD.caseC3Word_mul,
-    d.caseC3BCD.caseC3Word_mul, c3Mul_forty_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  change _ * _ = _ * _
+  rw [d.caseC3BCD.caseC3Word_mul, d.caseC3BCD.caseC3Word_mul, c3Mul_forty_comm]
 
 theorem not_genuine_self : ¬ CaseC3.Genuine (Subgroup.center J) (u : J ⧸ Subgroup.center J) := by
   rw [← CaseC3BCD.caseC3Word_thirtytwo (Z := Subgroup.center J) (m := m) (y := y) (x := x)]

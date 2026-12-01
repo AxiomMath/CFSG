@@ -62,7 +62,7 @@ theorem exists_heisenberg_peel {F V G : Type} [Field F] [IsAlgClosed F] [AddComm
     have hxw : x (((φ (h : G) : V ≃ₗ[F] V) : Module.End F V) w) =
         ((φ (h : G) : V ≃ₗ[F] V) : Module.End F V) (x w) := by
       have h := congrArg (fun e : Module.End F V => e w) (hgx h)
-      simpa only [Module.End.mul_apply] using h.symm
+      simpa only [mul_apply_eq_comp] using h.symm
     rw [hxw, hw]
     simp only [one_smul]
   obtain ⟨ψ, hψ⟩ := exists_restrictHom_of_invariant (φ.comp H.subtype) W hWinv

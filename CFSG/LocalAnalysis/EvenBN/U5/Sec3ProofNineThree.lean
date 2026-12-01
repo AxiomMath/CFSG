@@ -148,13 +148,13 @@ theorem prod_normal_diag_top [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * 
     (N : Subgroup (J × J)) [N.Normal] (hdiag : ∀ a : J, (a, a) ∈ N) : N = ⊤ := by
   have hc1 : ∀ a b : J, (⁅a, b⁆, (1 : J)) ∈ N := by
     intro a b
-    have h1 : ((a, 1) : J × J) * (b, b) * (a, 1)⁻¹ ∈ N := Normal.conj_mem inferInstance _ (hdiag b) _
+    have h1 : ((a, 1) : J × J) * (b, b) * (a, 1)⁻¹ ∈ N := Normal.conj_mem _ (hdiag b) _
     have h2 := mul_mem h1 (inv_mem (hdiag b))
     convert h2 using 1
     ext <;> simp [commutatorElement_def]
   have hc2 : ∀ a b : J, ((1 : J), ⁅a, b⁆) ∈ N := by
     intro a b
-    have h1 : ((1, a) : J × J) * (b, b) * (1, a)⁻¹ ∈ N := Normal.conj_mem inferInstance _ (hdiag b) _
+    have h1 : ((1, a) : J × J) * (b, b) * (1, a)⁻¹ ∈ N := Normal.conj_mem _ (hdiag b) _
     have h2 := mul_mem h1 (inv_mem (hdiag b))
     convert h2 using 1
     ext <;> simp [commutatorElement_def]
@@ -204,7 +204,7 @@ theorem layerSide_prod [IsSimpleGroup J] (hJnab : ∃ x y : J, x * y ≠ y * x)
     set u : Λ := ψ.symm (x, 1) with hu
     have hu' : ψ u = (x, 1) := by rw [hu, MulEquiv.apply_symm_apply]
     have htu : t⁻¹ * (u : X) * t ∈ Λ := by
-      have := Normal.conj_mem (inferInstance : Λ.Normal) (u : X) u.2 t⁻¹
+      have := Normal.conj_mem (u : X) u.2 t⁻¹
       simpa using this
     set v : Λ := ⟨t⁻¹ * (u : X) * t, htu⟩ with hv
     have hv' : ψ v = (1, x) := by
@@ -438,7 +438,7 @@ theorem mem_fixSL_iff [CharP F 2] {e : ℕ} {g : SL(2, F)} :
       (g : Matrix (Fin 2) (Fin 2) F) i j := by
   change Matrix.SpecialLinearGroup.map (frobPow F e) g = g ↔ _
   rw [Matrix.SpecialLinearGroup.ext_iff]
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     frobPow_apply]
 
 end Fix
@@ -1191,7 +1191,7 @@ theorem mem_of_involution_mem_map {A : Subgroup H} {t : H} (R : Subgroup H) [R.N
     · have e : a₀ * r * a₀⁻¹ * r⁻¹ = a₀ * (r * a₀ * r⁻¹)⁻¹ := by group
       rw [e]
       exact mul_mem ha₀ (inv_mem hconj)
-    · exact mul_mem (Normal.conj_mem inferInstance r hr a₀) (inv_mem hr)
+    · exact mul_mem (Normal.conj_mem r hr a₀) (inv_mem hr)
   have hcomm : a₀ * r = r * a₀ := by
     have : a₀ * r = a₀ * r * a₀⁻¹ * r⁻¹ * (r * a₀) := by group
     rw [this, hc, one_mul]

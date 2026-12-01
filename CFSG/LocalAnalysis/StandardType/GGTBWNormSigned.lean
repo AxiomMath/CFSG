@@ -122,7 +122,7 @@ theorem ggWNormConcl_of_signed {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Typ
       Subgroup.subset_closure (Or.inl (Or.inr (Set.mem_singleton _)))
     have heq : ggLin (p := p) ι ψ' = LinearEquiv.neg (ZMod p) * ggLin (p := p) ι w := by
       ext v
-      simpa only [hneg, LinearEquiv.mul_apply, LinearEquiv.neg_apply,
+      simpa only [hneg, mul_apply_eq_comp, LinearEquiv.neg_apply,
         neg_one_smul (ZMod p)] using hscalar v
     exact heq ▸ (Subgroup.mul_mem _ hn hwin)
 

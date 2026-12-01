@@ -132,7 +132,7 @@ theorem dataU (h84 : Pair84A) (h : Sec8Final G A c L a b X Y n) (hbY : b ∉ Y) 
   · exact Item812Res11.isPerfect_imageModTheta hJY (Item87Proof.isPerfect_residual _)
   ·
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     have hxXa : (x : G) ∈ X ⊓ Subgroup.centralizer ({a} : Set G) :=
       (Subgroup.map_subtype_le _) (Subgroup.mem_subgroupOf.mp hx)
@@ -296,7 +296,7 @@ theorem dataV (h45 : Sec4.Item4_5) (h : Sec8Final G A c L a b X Y n)
       h.mem_thetaComponentsAt)
   ·
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     have hxQ : (x : G) ∈ Q := Subgroup.mem_subgroupOf.mp hx
     have hxc : (x : G) * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp

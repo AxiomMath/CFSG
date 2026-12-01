@@ -20,10 +20,10 @@ variable {K : Type} [Field K]
     (Matrix.SpecialLinearGroup.map (ψ.symm : K →+* K))
     (by
       ext A i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply])
+      simp)
     (by
       ext A i j
-      simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply])
+      simp)
 
 theorem coe_fieldAutSL (ψ : K ≃+* K) (d : ℕ) (A : SL(d, K)) :
     ((fieldAutSL ψ d A : SL(d, K)) : Matrix (Fin d) (Fin d) K) =

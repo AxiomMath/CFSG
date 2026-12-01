@@ -65,7 +65,7 @@ theorem sxi_rank_natural {X A : Subgroup (MulAut Y)} {I J : Subgroup Y} {d : ℕ
   have hcard : Nat.card (Sec I J) = 2 ^ d := by
     rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, hKcard,
       Nat.card_fin]
-  refine ⟨by rw [rk, hcard, padicValNat.prime_pow], ?_⟩
+  refine ⟨by rw [rk, hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow], ?_⟩
   obtain ⟨u, hu, hGL⟩ := exists_card_mulAut_of_mulEquiv hKcard e
   have hp : IsPGroup 2 (autSec A I J) :=
     (Bridge.isElemAbelian2_autSec hAel (le_inf hAI hAJ)).isPGroup

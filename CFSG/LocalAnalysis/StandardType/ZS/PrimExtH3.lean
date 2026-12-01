@@ -63,8 +63,8 @@ private theorem h4BlockMat_eq_h4CandMat_0 (h2 : (2 : K) ≠ 0) {α : K} (hα : �
     simp only [h4BlockMat, h4CandMat, h4CandRoot, h4CandCoroot, Matrix.vecMulVec,
       Matrix.one_apply, Matrix.sub_apply,
       Matrix.smul_apply, smul_eq_mul] <;>
-    simp <;> (try field_simp) <;> (try ring_nf) <;>
-    (try simp only [alphaP2 hα]) <;> ring
+    simp <;> (field_simp) <;> (ring_nf) <;>
+    (simp only [alphaP2 hα]) <;> ring
 
 private theorem h4BlockMat_eq_h4CandMat_1 (h2 : (2 : K) ≠ 0) {α : K} (hα : α ^ 2 = α + 1) :
     h4BlockMat α = h4CandMat α 1 * diagSignMat 1 * h4CandMat α 1 := by
@@ -73,8 +73,8 @@ private theorem h4BlockMat_eq_h4CandMat_1 (h2 : (2 : K) ≠ 0) {α : K} (hα : �
     simp only [h4BlockMat, h4CandMat, h4CandRoot, h4CandCoroot, diagSignMat, Matrix.vecMulVec,
       Matrix.mul_apply, Matrix.one_apply, Matrix.diagonal_apply, Matrix.sub_apply,
       Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four] <;>
-    simp <;> (try field_simp) <;> (try ring_nf) <;>
-    (try simp only [alphaP4 hα, alphaP3 hα, alphaP2 hα]) <;> ring
+    simp <;> (field_simp) <;> (ring_nf) <;>
+    (simp only [alphaP4 hα, alphaP3 hα, alphaP2 hα]) <;> ring
 
 private theorem h4BlockMat_eq_h4CandMat_2 (h2 : (2 : K) ≠ 0) {α : K} (hα : α ^ 2 = α + 1) :
     h4BlockMat α = h4CandMat α 2 * (diagSignMat 1 * diagSignMat 2) * h4CandMat α 2 *
@@ -84,8 +84,8 @@ private theorem h4BlockMat_eq_h4CandMat_2 (h2 : (2 : K) ≠ 0) {α : K} (hα : �
     simp only [h4BlockMat, h4CandMat, h4CandRoot, h4CandCoroot, diagSignMat, Matrix.vecMulVec,
       Matrix.mul_apply, Matrix.one_apply, Matrix.diagonal_apply, Matrix.sub_apply,
       Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four] <;>
-    simp <;> (try field_simp) <;> (try ring_nf) <;>
-    (try simp only [alphaP6 hα, alphaP5 hα, alphaP4 hα, alphaP3 hα, alphaP2 hα]) <;> ring
+    simp <;> (field_simp) <;> (ring_nf) <;>
+    (simp only [alphaP6 hα, alphaP5 hα, alphaP4 hα, alphaP3 hα, alphaP2 hα]) <;> ring
 
 theorem h4BlockMat_eq_h4CandMat (h2 : (2 : K) ≠ 0) {α : K} (hα : α ^ 2 = α + 1) :
     h4BlockMat α = h4CandMat α 0 ∧
@@ -268,7 +268,7 @@ private theorem h3Mat3_2 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p
   fin_cases i <;> fin_cases j <;>
     simp only [h3BlockMat, Matrix.vecMulVec, Matrix.one_apply, Matrix.sub_apply,
       Matrix.smul_apply, smul_eq_mul, Matrix.of_apply] <;>
-    simp <;> (try field_simp) <;> (try ring_nf) <;> (try simp only [hα]) <;> (try ring)
+    simp <;> (field_simp) <;> (ring_nf) <;> (simp only [hα]) <;> (ring)
 
 private theorem h3Mat3_3 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p) ≠ 0) :
     diagSignMat (1 : Fin 3) * h3BlockMat α * diagSignMat (1 : Fin 3) =
@@ -278,7 +278,7 @@ private theorem h3Mat3_3 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p
     simp only [h3BlockMat, diagSignMat, Matrix.vecMulVec, Matrix.mul_apply, Matrix.one_apply,
       Matrix.diagonal_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
       Fin.sum_univ_three] <;>
-    simp <;> (try field_simp) <;> (try ring_nf) <;> (try simp only [hα]) <;> (try ring)
+    simp <;> (field_simp) <;> (ring_nf) <;> (simp only [hα]) <;> (ring)
 
 private theorem h3Mat3_4 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p) ≠ 0) :
     h3BlockMat α * diagSignMat (0 : Fin 3) * h3BlockMat α =
@@ -288,8 +288,8 @@ private theorem h3Mat3_4 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p
     simp only [h3BlockMat, diagSignMat, Matrix.vecMulVec, Matrix.mul_apply, Matrix.one_apply,
       Matrix.diagonal_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
       Fin.sum_univ_three] <;>
-    simp <;> (try field_simp) <;> (try simp only [hα]) <;> (try ring_nf) <;>
-    (try simp only [hα]) <;> (try ring)
+    simp <;> (field_simp) <;> (try simp only [hα]) <;> (ring_nf) <;>
+    (simp only [hα]) <;> (ring)
 
 private theorem h3Mat3_5 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p) ≠ 0) :
     diagSignMat (2 : Fin 3) * h3BlockMat α * diagSignMat (0 : Fin 3) * h3BlockMat α *
@@ -300,8 +300,8 @@ private theorem h3Mat3_5 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p
     simp only [h3BlockMat, diagSignMat, Matrix.vecMulVec, Matrix.mul_apply, Matrix.one_apply,
       Matrix.diagonal_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
       Fin.sum_univ_three] <;>
-    simp <;> (try field_simp) <;> (try simp only [hα]) <;> (try ring_nf) <;>
-    (try simp only [hα]) <;> (try ring)
+    simp <;> (field_simp) <;> (try simp only [hα]) <;> (ring_nf) <;>
+    (simp only [hα]) <;> (ring)
 
 private theorem h3Mat3_6 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p) ≠ 0) :
     diagSignMat (2 : Fin 3) * h3BlockMat α * diagSignMat (1 : Fin 3) * h3BlockMat α *
@@ -312,8 +312,8 @@ private theorem h3Mat3_6 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p
     simp only [h3BlockMat, diagSignMat, Matrix.vecMulVec, Matrix.mul_apply, Matrix.one_apply,
       Matrix.diagonal_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
       Fin.sum_univ_three] <;>
-    simp <;> (try field_simp) <;> (try simp only [hα]) <;> (try ring_nf) <;>
-    (try simp only [hα]) <;> (try ring)
+    simp <;> (field_simp) <;> (try simp only [hα]) <;> (ring_nf) <;>
+    (simp only [hα]) <;> (ring)
 
 private theorem h3Mat3_7 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p) ≠ 0) :
     h3BlockMat α * diagSignMat (1 : Fin 3) * h3BlockMat α =
@@ -323,8 +323,8 @@ private theorem h3Mat3_7 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p
     simp only [h3BlockMat, diagSignMat, Matrix.vecMulVec, Matrix.mul_apply, Matrix.one_apply,
       Matrix.diagonal_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
       Fin.sum_univ_three] <;>
-    simp <;> (try field_simp) <;> (try simp only [hα]) <;> (try ring_nf) <;>
-    (try simp only [hα]) <;> (try ring)
+    simp <;> (field_simp) <;> (try simp only [hα]) <;> (ring_nf) <;>
+    (simp only [hα]) <;> (ring)
 
 private theorem h3ReflMat_2 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMod p) ≠ 0) :
     Matrix.blockSucc (h3BlockMat α) =
@@ -555,8 +555,8 @@ private theorem h3ReflCoroot_dot_root {α : ZMod p} (hα : α ^ 2 = α + 1) (j :
     exact ZMod.prime_ne_zero p 2 hp2
   fin_cases j <;>
     simp [h3ReflRoot, h3ReflCoroot, Fin.sum_univ_four] <;>
-    (try field_simp) <;> (try ring_nf) <;>
-    (try simp only [hα]) <;> (try ring)
+    (field_simp) <;> (ring_nf) <;>
+    (simp only [hα]) <;> (ring)
 
 private theorem h3_etaOK_first {α : ZMod p} (f : Module.Basis (Fin 4) (ZMod p) U) {w : U}
     {ψ : Module.Dual (ZMod p) U} (h2 : (2 : ZMod p) ≠ 0) (hψ0 : ψ (f 0) = 0)
@@ -685,29 +685,29 @@ private theorem exists_cand_case1 (hp5 : p ≠ 5) {α w₁ w₂ ψ₁ ψ₂ : ZM
   · have hrel : ψ₁ * w₁ * (ψ₂ * w₂) =
         (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2 := by
       rw [hψ1, hψ2, hC]
-      all_goals (try field_simp)
-      all_goals (try ring_nf)
-      all_goals (try simp only [alphaP3 hα, alphaP2 hα])
-      all_goals ring
+      (field_simp)
+      (ring_nf)
+      (simp only [alphaP3 hα, alphaP2 hα])
+      ring
     obtain ⟨hx, hy⟩ := h3Cross_eq hα hrel
     refine ⟨0, 1, Or.inl rfl, ?_, ?_, ?_, ?_⟩ <;>
-      (try simp [h4CandRoot, h4CandCoroot]) <;>
+      (simp [h4CandRoot, h4CandCoroot]) <;>
       (try rw [hψ1]) <;> (try rw [hψ2]) <;> (try rw [hx]) <;> (try rw [hy]) <;>
-      (try rw [hC]) <;> (try field_simp) <;> (try ring_nf) ;
-      (try simp only [alphaP2 hα]) ; ring
+      (try rw [hC]) <;> (field_simp) <;> (ring_nf) ;
+      (simp only [alphaP2 hα]) ; ring
   · have hrel : ψ₁ * w₁ * (ψ₂ * w₂) =
         (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2 := by
       rw [hψ1, hψ2, hC]
-      all_goals (try field_simp)
-      all_goals (try ring_nf)
-      all_goals (try simp only [alphaP3 hα, alphaP2 hα])
-      all_goals ring
+      (field_simp)
+      (ring_nf)
+      (simp only [alphaP3 hα, alphaP2 hα])
+      ring
     obtain ⟨hx, hy⟩ := h3Cross_eq hα hrel
     refine ⟨0, -1, Or.inr rfl, ?_, ?_, ?_, ?_⟩ <;>
-      (try simp [h4CandRoot, h4CandCoroot]) <;>
+      (simp [h4CandRoot, h4CandCoroot]) <;>
       (try rw [hψ1]) <;> (try rw [hψ2]) <;> (try rw [hx]) <;> (try rw [hy]) <;>
-      (try rw [hC]) <;> (try field_simp) <;> (try ring_nf) ;
-      (try simp only [alphaP2 hα]) ; ring
+      (try rw [hC]) <;> (field_simp) <;> (ring_nf) ;
+      (simp only [alphaP2 hα]) ; ring
 
 private theorem exists_cand_case2 (hp5 : p ≠ 5) {α w₁ w₂ ψ₁ ψ₂ : ZMod p}
     (hα : α ^ 2 = α + 1) (h11 : 2 * (ψ₁ * w₁) = 1 + α) (h22 : 2 * (ψ₂ * w₂) = 2 - α)
@@ -726,29 +726,29 @@ private theorem exists_cand_case2 (hp5 : p ≠ 5) {α w₁ w₂ ψ₁ ψ₂ : ZM
   · have hrel : ψ₁ * w₁ * (ψ₂ * w₂) =
         (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2 := by
       rw [hψ1, hψ2, hC]
-      all_goals (try field_simp)
-      all_goals (try ring_nf)
-      all_goals (try simp only [alphaP3 hα, alphaP2 hα])
-      all_goals ring
+      (field_simp)
+      (ring_nf)
+      (simp only [alphaP3 hα, alphaP2 hα])
+      ring
     obtain ⟨hx, hy⟩ := h3Cross_eq hα hrel
     refine ⟨1, 1, Or.inl rfl, ?_, ?_, ?_, ?_⟩ <;>
-      (try simp [h4CandRoot, h4CandCoroot]) <;>
+      (simp [h4CandRoot, h4CandCoroot]) <;>
       (try rw [hψ1]) <;> (try rw [hψ2]) <;> (try rw [hx]) <;> (try rw [hy]) <;>
-      (try rw [hC]) <;> (try field_simp) ; (try ring_nf) ;
-      (try simp only [alphaP2 hα]) ; ring
+      (try rw [hC]) <;> (field_simp) ; (ring_nf) ;
+      (simp only [alphaP2 hα]) ; ring
   · have hrel : ψ₁ * w₁ * (ψ₂ * w₂) =
         (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2 := by
       rw [hψ1, hψ2, hC]
-      all_goals (try field_simp)
-      all_goals (try ring_nf)
-      all_goals (try simp only [alphaP3 hα, alphaP2 hα])
-      all_goals ring
+      (field_simp)
+      (ring_nf)
+      (simp only [alphaP3 hα, alphaP2 hα])
+      ring
     obtain ⟨hx, hy⟩ := h3Cross_eq hα hrel
     refine ⟨1, -1, Or.inr rfl, ?_, ?_, ?_, ?_⟩ <;>
-      (try simp [h4CandRoot, h4CandCoroot]) <;>
+      (simp [h4CandRoot, h4CandCoroot]) <;>
       (try rw [hψ1]) <;> (try rw [hψ2]) <;> (try rw [hx]) <;> (try rw [hy]) <;>
-      (try rw [hC]) <;> (try field_simp) <;> (try ring_nf) ;
-      (try simp only [alphaP2 hα]) ; ring
+      (try rw [hC]) <;> (field_simp) <;> (ring_nf) ;
+      (simp only [alphaP2 hα]) ; ring
 
 private theorem exists_cand_case3 (hp5 : p ≠ 5) {α w₁ w₂ ψ₁ ψ₂ : ZMod p}
     (hα : α ^ 2 = α + 1) (h11 : 2 * (ψ₁ * w₁) = 1) (h22 : 2 * (ψ₂ * w₂) = 1 + α)
@@ -767,21 +767,21 @@ private theorem exists_cand_case3 (hp5 : p ≠ 5) {α w₁ w₂ ψ₁ ψ₂ : ZM
   · have hrel : ψ₁ * w₁ * (ψ₂ * w₂) =
         (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2 := by
       rw [hψ1, hψ2, hC]
-      all_goals (try field_simp)
+      (field_simp)
     obtain ⟨hx, hy⟩ := h3Cross_eq hα hrel
     refine ⟨2, -1, Or.inr rfl, ?_, ?_, ?_, ?_⟩ <;>
-      (try simp [h4CandRoot, h4CandCoroot]) <;>
+      (simp [h4CandRoot, h4CandCoroot]) <;>
       (try rw [hψ1]) <;> (try rw [hψ2]) <;> (try rw [hx]) <;> (try rw [hy]) <;>
-      (try rw [hC]) <;> (try field_simp) <;> (try ring_nf)
+      (try rw [hC]) <;> (field_simp) <;> (ring_nf)
   · have hrel : ψ₁ * w₁ * (ψ₂ * w₂) =
         (1 + α) * h3Cross α w₁ w₂ ψ₁ ψ₂ ^ 2 := by
       rw [hψ1, hψ2, hC]
-      all_goals (try field_simp)
+      (field_simp)
     obtain ⟨hx, hy⟩ := h3Cross_eq hα hrel
     refine ⟨2, 1, Or.inl rfl, ?_, ?_, ?_, ?_⟩ <;>
-      (try simp [h4CandRoot, h4CandCoroot]) <;>
+      (simp [h4CandRoot, h4CandCoroot]) <;>
       (try rw [hψ1]) <;> (try rw [hψ2]) <;> (try rw [hx]) <;> (try rw [hy]) <;>
-      (try rw [hC]) <;> (try field_simp) <;> (try ring_nf)
+      (try rw [hC]) <;> (field_simp) <;> (ring_nf)
 
 theorem H3EtaConstraints.exists_cand (hp5 : p ≠ 5) {α w₁ w₂ ψ₁ ψ₂ : ZMod p}
     (hα : α ^ 2 = α + 1) (hc : H3EtaConstraints α w₁ w₂ ψ₁ ψ₂) (hw : w₁ ≠ 0 ∨ w₂ ≠ 0)
@@ -873,8 +873,8 @@ private theorem h4Cand_dot_root {α : ZMod p} (hα : α ^ 2 = α + 1) (k : Fin 3
   have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
   fin_cases k <;>
     simp [h4CandRoot, h4CandCoroot, Fin.sum_univ_four] <;>
-    (try field_simp) <;> (try ring_nf) <;>
-    (try simp only [hα]) <;> (try ring)
+    (field_simp) <;> (ring_nf) <;>
+    (simp only [hα]) <;> (ring)
 
 private theorem h4Cand_kappa3_rho3 {α : ZMod p} (hα : α ^ 2 = α + 1) {ρ κ : Fin 4 → ZMod p}
     (hρ0 : ρ 0 = 0) (hκ0 : κ 0 = 0) (hκρ : ∑ i, κ i * ρ i = 2) (k : Fin 3)

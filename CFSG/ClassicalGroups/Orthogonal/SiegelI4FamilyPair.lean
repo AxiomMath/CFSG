@@ -38,13 +38,13 @@ theorem not_isLongRootElement_mul_of_disjoint [FiniteDimensional K V]
     have h1 : s (s' x - x) - (s' x - x) = 0 :=
       (hker hs.isometry _).mp (horth' (sub_mem_movedSpace s' x))
     rw [map_sub] at h1
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     linear_combination (norm := module) h1
   have hkern : LinearMap.ker (((s * s' : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) =
       LinearMap.BilinForm.orthogonal (polarBilin Qf) (movedSpace s ⊔ movedSpace s') := by
     ext x
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
     constructor
     · intro hx
       rw [hn] at hx

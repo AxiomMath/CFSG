@@ -117,7 +117,7 @@ theorem step1918_of
       apply Sec12.mem_normalizer_zpowers_of_commute
       have hx' : x * (y⁻¹ * d₀ * y) = (y⁻¹ * d₀ * y) * x := by
         have := Subgroup.mem_centralizer_singleton_iff.mp hx
-        simpa [MulAut.conj_apply] using this
+        simpa [MulAut.conj_apply] using this.eq
       calc y * x * y⁻¹ * d₀ = y * (x * (y⁻¹ * d₀ * y)) * y⁻¹ := by group
         _ = y * ((y⁻¹ * d₀ * y) * x) * y⁻¹ := by rw [hx']
         _ = d₀ * (y * x * y⁻¹) := by group

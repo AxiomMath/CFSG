@@ -3,6 +3,7 @@ module
 public import CFSG.Models.PGL
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -30,7 +31,7 @@ theorem card_projSU_three_four : Nat.card (projSU 3 2 2) = 62400 :=
     (statedClassicalModel_of_mulEquiv_projSU ⟨Nat.prime_two, by norm_num, le_rfl, by decide⟩
       (MulEquiv.refl _))
 
-theorem card_projSU_three_five [Fact (Nat.Prime 5)] : Nat.card (projSU 3 5 1) = 126000 :=
+theorem card_projSU_three_five : Nat.card (projSU 3 5 1) = 126000 :=
   card_of_statedClassicalModel_psu_three_five
     (statedClassicalModel_of_mulEquiv_projSU ⟨Fact.out, le_rfl, le_rfl, by decide⟩
       (MulEquiv.refl _))

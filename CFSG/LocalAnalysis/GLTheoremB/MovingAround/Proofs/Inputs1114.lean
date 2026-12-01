@@ -120,18 +120,18 @@ theorem l34_mem_of_commute {X : Type} [Group X] (hX : IsLThreeFour X) {E : Subgr
   have hC := CFSG.RankThree.PartTwo.KFacts.L34.centralizer_eq_of_card_eq_nine hk hE'
     (x := φ x) ⟨x, hx, rfl⟩ (by simpa using hx1)
   have hy' : φ y ∈ Subgroup.centralizer ({φ x} : Set (projectiveSL 3 k)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul, hy]
   rw [hC] at hy'
   obtain ⟨z, hz, hzy⟩ := hy'
   have : z = y := φ.injective hzy
   rwa [← this]
 
 theorem le_derivedSeries_of_perfect {X : Type*} [Group X] {H : Subgroup X} (hH : ⁅H, H⁆ = H)
-    (n : ℕ) : H ≤ derivedSeries X n := by
+    (n : ℕ) : H ≤ Subgroup.derivedSeries X n := by
   induction n with
   | zero => exact le_top
   | succ n ih =>
-    rw [derivedSeries_succ, ← hH]
+    rw [Subgroup.derivedSeries_succ, ← hH]
     exact Subgroup.commutator_mono ih ih
 
 theorem l34_perfect_le_inner {X : Type} [Group X] (hX : IsLThreeFour X) {H : Subgroup (MulAut X)}
@@ -141,8 +141,8 @@ theorem l34_perfect_le_inner {X : Type} [Group X] (hX : IsLThreeFour X) {H : Sub
   set P := projectiveSL 3 k
   have h3 := (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.linear_higher_schreier
     (K := k) (n := 3) le_rfl).1
-  have hD : derivedSeries (MulAut P) 3 ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner P := by
-    have hmap := map_derivedSeries_eq
+  have hD : Subgroup.derivedSeries (MulAut P) 3 ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner P := by
+    have hmap := Subgroup.map_derivedSeries_eq
       (QuotientGroup.mk'_surjective (CFSG.ComponentClassification.OuterAutomorphisms.inner P)) 3
     rw [h3] at hmap
     have := (Subgroup.map_eq_bot_iff _).1 hmap

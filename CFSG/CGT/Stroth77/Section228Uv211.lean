@@ -80,7 +80,7 @@ theorem t211_uv_fixes_a_half (m : ℕ) (hm : 2 ≤ m) :
       (Type211.ρM *ᵥ (Type211.tM m *ᵥ Type211.uvA m)) from rfl, ofCols_mulVec]
     funext i
     fin_cases i <;> simp [Type211.uvA]
-    all_goals ring
+    ring
   rw [hmul, Torus.ofInt_eq_ofInt_iff]
   have h4 : (2 : ℤ) ^ m = 4 * 2 ^ (m - 2) := by
     rw [show (2 : ℤ) ^ m = 2 ^ (m - 2) * 2 ^ 2 by rw [← pow_add]; congr 1; omega]

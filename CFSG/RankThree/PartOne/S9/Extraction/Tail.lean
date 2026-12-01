@@ -81,7 +81,7 @@ theorem critical_tail {p q : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hq : q.Prime) 
     have hJ' : u * x * u⁻¹ * x⁻¹ ∈ pCore 2 H := by
       have : u * x * u⁻¹ * x⁻¹ = u * (x * u⁻¹ * x⁻¹) := by group
       rw [this]
-      exact mul_mem (hUJ hu) (Normal.conj_mem hJn u⁻¹ (inv_mem (hUJ hu)) x)
+      exact mul_mem (hUJ hu) (hJn.conj_mem u⁻¹ (inv_mem (hUJ hu)) x)
     have h2 : u * x * u⁻¹ * x⁻¹ ∈ pCore 2 H ⊓ Q := ⟨hJ', hQ'⟩
     rw [hJdisj.eq_bot, mem_bot] at h2
     have h3 : x * u = u * x := by

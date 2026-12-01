@@ -196,13 +196,13 @@ theorem false_of_psl4 (hC : centralizer (generalizedFitting H : Set H) = ⊥) {r
       obtain ⟨j, hj, hjeq⟩ := hmemJ U
       rw [← hjeq, ← hρa]
       refine mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp (hJa hj)]
+      rw [commute_iff_eq, ← map_mul, ← map_mul, (mem_centralizer_singleton_iff.mp (hJa hj)).eq]
     have hcB : ∀ U, conjAut 4 k (fJ U) ∈ centralizer {conjAut 4 k B * dualAut 4 k} := by
       intro U
       obtain ⟨j, hj, hjeq⟩ := hmemJ U
       rw [← hjeq, ← hρb]
       refine mem_centralizer_singleton_iff.mpr ?_
-      rw [← map_mul, ← map_mul, hbJc j hj]
+      rw [commute_iff_eq, ← map_mul, ← map_mul, ← hbJc j hj]
     exact hns (OddSelector.Catalog7L4E.split_of_commute_factor hk2 h5k hA hB ψ hψ hfJ hcA hcB)
 
 end Catalog7L4M

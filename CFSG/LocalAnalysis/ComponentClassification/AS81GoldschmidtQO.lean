@@ -16,7 +16,7 @@ open Subgroup CFSG.ABGLocalTools
     (∀ x ∈ Q, ∀ h ∈ centralizer ({z} : Set G), h⁻¹ * x * h ∈ T → h⁻¹ * x * h ∈ Q) →
     N ≤ centralizer ({z} : Set G) → N ≤ normalizer (Q : Set G) →
     (∀ B : Subgroup G, zpowers z ≤ B → B < Q → N ≤ normalizer (B : Set G) → ∀ n : ℕ,
-      ∃ k ∈ (derivedSeries N n).map N.subtype, ∃ x ∈ Q, k⁻¹ * x * k * x⁻¹ ∉ B) →
+      ∃ k ∈ (Subgroup.derivedSeries N n).map N.subtype, ∃ x ∈ Q, k⁻¹ * x * k * x⁻¹ ∉ B) →
     QbarNoComponent z Q
 
 @[expose] def GoldschmidtQO : Prop :=
@@ -27,7 +27,7 @@ open Subgroup CFSG.ABGLocalTools
     (∀ x ∈ Q, ∀ h ∈ centralizer ({z} : Set G), h⁻¹ * x * h ∈ T → h⁻¹ * x * h ∈ Q) →
     N ≤ centralizer ({z} : Set G) → N ≤ normalizer (Q : Set G) →
     (∀ B : Subgroup G, zpowers z ≤ B → B < Q → N ≤ normalizer (B : Set G) → ∀ n : ℕ,
-      ∃ k ∈ (derivedSeries N n).map N.subtype, ∃ x ∈ Q, k⁻¹ * x * k * x⁻¹ ∉ B) →
+      ∃ k ∈ (Subgroup.derivedSeries N n).map N.subtype, ∃ x ∈ Q, k⁻¹ * x * k * x⁻¹ ∉ B) →
     centralizer ({z} : Set G) ≤
       normalizer ((Q ⊔ AS76b.oddCoreIn (centralizer ({z} : Set G)) : Subgroup G) : Set G)
 

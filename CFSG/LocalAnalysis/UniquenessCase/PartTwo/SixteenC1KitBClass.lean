@@ -1055,7 +1055,7 @@ theorem s16c1b_a2Prop_of_fix {A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {xs : Lis
                 rw [← hbc]
                 exact Bm.mul_mem hb1 hg0B
             rw [E3.mQuot, hAB, Subgroup.relIndex_self]
-            simp
+            simp [Nat.padicValNat_def]
           · have hrel : Bm.relIndex A = 2 := by
               rw [Subgroup.relIndex_eq_two_iff']
               refine ⟨gI I0, hgIA I0, ?_⟩
@@ -1077,7 +1077,7 @@ theorem s16c1b_a2Prop_of_fix {A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {xs : Lis
                   have h2 : b1⁻¹ * b ∈ Bm := Bm.mul_mem (Bm.inv_mem hb1) hb'
                   rwa [← hbc, ← mul_assoc, inv_mul_cancel, one_mul] at h2
             rw [E3.mQuot, hrel]
-            norm_num
+            norm_num [Nat.padicValNat_def]
         · have hAB : A ≤ Bm := by
             intro g hg
             obtain ⟨I, hI, rfl⟩ := (hAeq g).mp hg
@@ -1088,7 +1088,7 @@ theorem s16c1b_a2Prop_of_fix {A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {xs : Lis
             exact Subgroup.subset_closure ⟨I, hI, hparI, rfl⟩
           have hAB' : A = Bm := le_antisymm hAB hBmA
           rw [E3.mQuot, hAB', Subgroup.relIndex_self]
-          simp
+          simp [Nat.padicValNat_def]
       have hfixm := hfix Bm hBmA hmq
       rw [Bool.eq_iff_iff, hfixB, hfixA, hfixm]
     · rw [s16c1b_maskOver_testBit, s16c1b_maskOver_testBit]

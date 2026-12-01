@@ -43,7 +43,7 @@ theorem exists_u3A₁Coords_of_trans {G : Type} [Group G] [Finite G] {A₁ : Sub
     | zero => intro b; simp
     | succ j ih =>
       intro b
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       have e1 : (T ^ j) (Additive.ofMul b) = Additive.ofMul (Additive.toMul ((T ^ j)
           (Additive.ofMul b))) := rfl
       rw [e1, hT, ih b, pow_succ]
@@ -90,7 +90,7 @@ theorem exists_u3A₁Coords_of_trans {G : Type} [Group G] [Finite G] {A₁ : Sub
   have he_mul : ∀ w : Additive A₁, e.symm (T w) = μ * e.symm w := by
     intro w
     apply e.injective
-    rw [Equiv.apply_symm_apply, he, Subalgebra.coe_mul, Module.End.mul_apply, ← he,
+    rw [Equiv.apply_symm_apply, he, Subalgebra.coe_mul, mul_apply_eq_comp, ← he,
       Equiv.apply_symm_apply]
   let v : G → R := fun g => if hg : g ∈ A₁ then e.symm (Additive.ofMul ⟨g, hg⟩) else 0
   have hv : ∀ b (hb : b ∈ A₁), v b = e.symm (Additive.ofMul ⟨b, hb⟩) := fun b hb => by
@@ -99,7 +99,7 @@ theorem exists_u3A₁Coords_of_trans {G : Type} [Group G] [Finite G] {A₁ : Sub
     apply Subtype.ext
     refine LinearMap.ext fun x => ?_
     rw [Subalgebra.coe_add, Subalgebra.coe_one, Subalgebra.coe_zero, LinearMap.add_apply,
-      Module.End.one_apply, LinearMap.zero_apply, ← two_nsmul]
+      one_apply_eq_self, LinearMap.zero_apply, ← two_nsmul]
     exact hx2 x
   have h2R : (2 : R) = 0 := calc (2 : R) = 1 + 1 := one_add_one_eq_two.symm
     _ = 0 := h11

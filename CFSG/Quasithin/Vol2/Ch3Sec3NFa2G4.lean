@@ -30,7 +30,7 @@ theorem leafG4_alt5 (x : alternatingGroup (Fin 5)) : x ^ 2 = 1 ∨ x ^ 3 = 1 ∨
 
 theorem leafG4_comm_of_isCyclic {X : Type} [Group X] (h : IsCyclic X) (x y : X) :
     x * y = y * x := by
-  have : IsMulCommutative X := _root_.IsCyclic.isMulCommutative
+  have : IsMulCommutative X := IsCyclic.isMulCommutative
   exact Std.Commutative.comm x y
 
 theorem leafG4_iso_pow_ne_one {X Y : Type} [Group X] [Group Y] (ι : X ≃* Y) (x : X) (n : ℕ)

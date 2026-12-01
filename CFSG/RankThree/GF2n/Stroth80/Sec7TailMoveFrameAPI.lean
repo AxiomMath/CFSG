@@ -15,7 +15,7 @@ variable {K E X : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensio
 omit [FiniteDimensional K E] in
 theorem opm_mul (a b : E ≃ₗ[K] E) (w : E) :
     opm (a * b) w = opm a w + opm b w + opm a (opm b w) := by
-  simp only [opm_apply, LinearEquiv.mul_apply, map_sub]
+  simp only [opm_apply, mul_apply_eq_comp, map_sub]
   abel
 
 omit [FiniteDimensional K E] in
@@ -23,7 +23,7 @@ theorem opm_sq_eq_zero (h2 : (2 : K) = 0) {g : E ≃ₗ[K] E} (hg : g * g = 1) (
     opm g (opm g w) = 0 := by
   have hgg : g (g w) = w := by
     have h' := DFunLike.congr_fun hg w
-    rw [LinearEquiv.mul_apply] at h'
+    rw [mul_apply_eq_comp] at h'
     exact h'
   simp only [opm_apply, map_sub, hgg]
   have key : (w - g w) - (g w - w) = (2 : K) • (w - g w) := by
@@ -36,7 +36,7 @@ theorem opm_comm_of_comm {a b : E ≃ₗ[K] E} (h : a * b = b * a) (w : E) :
     opm a (opm b w) = opm b (opm a w) := by
   have hab : a (b w) = b (a w) := by
     have h' := DFunLike.congr_fun h w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h'
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h'
     exact h'
   simp only [opm_apply, map_sub, hab]
   abel
@@ -47,7 +47,7 @@ theorem phi_apply_inv_apply (φ : X →* (E ≃ₗ[K] E)) (g : X) (w : E) :
   have hmul : φ g * φ g⁻¹ = 1 := by
     rw [← map_mul, mul_inv_cancel, map_one]
   have h' := DFunLike.congr_fun hmul w
-  rw [LinearEquiv.mul_apply] at h'
+  rw [mul_apply_eq_comp] at h'
   exact h'
 
 omit [FiniteDimensional K E] in
@@ -56,13 +56,13 @@ theorem phi_inv_apply_phi (φ : X →* (E ≃ₗ[K] E)) (g : X) (w : E) :
   have hmul : φ g⁻¹ * φ g = 1 := by
     rw [← map_mul, inv_mul_cancel, map_one]
   have h' := DFunLike.congr_fun hmul w
-  rw [LinearEquiv.mul_apply] at h'
+  rw [mul_apply_eq_comp] at h'
   exact h'
 
 omit [FiniteDimensional K E] in
 theorem opm_conj (φ : X →* (E ≃ₗ[K] E)) (g a : X) (w : E) :
     opm (φ (g * a * g⁻¹)) w = φ g (opm (φ a) (φ g⁻¹ w)) := by
-  rw [opm_apply, opm_apply, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [opm_apply, opm_apply, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     map_sub, phi_apply_inv_apply φ g w]
 
 theorem mem_conjSubgroup_iff' {V : Subgroup X} {h z : X} :

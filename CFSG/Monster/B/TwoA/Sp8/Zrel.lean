@@ -155,7 +155,7 @@ theorem rK_sub_one_qbW
     (t : Fin 22) : (wAct v0 rK - 1)
     (qbW t) = decW
     rImg[(t : ℕ)]! := by
-  rw [LinearMap.sub_apply, wAct_rK, rowsEnd_qbW, Module.End.one_apply, ← decW_two_pow,
+  rw [LinearMap.sub_apply, wAct_rK, rowsEnd_qbW, one_apply_eq_self, ← decW_two_pow,
     sub_eq_add_neg, ZModModule.neg_eq_self, ← decW_xor, rImg_spec t t.2]
 
 theorem range_rK_sub_one :

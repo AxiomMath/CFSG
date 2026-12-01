@@ -110,7 +110,7 @@ private lemma tenCoreBAux_refl_of_hr
     exact h2 hzero
   constructor
   · ext v
-    rw [LinearEquiv.mul_apply, hr (r v), hr v]
+    rw [mul_apply_eq_comp, hr (r v), hr v]
     have hαr : α (v - α v • h) = -α v := by
       rw [map_sub, map_smul, hα, smul_eq_mul]
       ring
@@ -212,7 +212,7 @@ private lemma tenCoreBAux_apply_eq_neg_of_mem_move
   rw [← hv]
   have hφφ : (a : V →ₗ[ZMod p] V) ((a : V →ₗ[ZMod p] V) v) = v := by
     have h : (a * a) v = (1 : V ≃ₗ[ZMod p] V) v := congrArg (fun e => e v) ha
-    rw [LinearEquiv.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     simpa using h
   change (a : V →ₗ[ZMod p] V) ((((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) v) =
     -((((a : V →ₗ[ZMod p] V) - LinearMap.id : V →ₗ[ZMod p] V)) v)

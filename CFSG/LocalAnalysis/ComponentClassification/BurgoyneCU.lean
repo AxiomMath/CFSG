@@ -477,7 +477,7 @@ theorem psu_paired_false (hp2 : p ≠ 2) {m : ℕ} (hm : 2 ≤ m) {l : K} (hl : 
   have hNH : L₀.map (QuotientGroup.mk' ((StatedScalars (Fin (m + m)) K).subgroupOf
       (StatedSU (m + m) (p ^ f) K))) ≤ centralizer ({QuotientGroup.mk' _ A} : Set _) := by
     rintro _ ⟨g, ⟨G, rfl⟩, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     apply Units.ext
@@ -574,11 +574,12 @@ theorem psu_propC_false (hp2 : p ≠ 2) (hn : 3 ≤ n) {x : StatedProj (StatedSU
         · obtain ⟨a, ha⟩ := hne
           refine ⟨-1, neg_ne_zero.2 one_ne_zero, ?_⟩
           ext i j
-          simp [signMat, diagonal_apply, one_apply, hcon a ha i]
+          simp [signMat, Matrix.diagonal_apply, Matrix.one_apply, Matrix.smul_apply,
+            hcon a ha i]
         · rw [Finset.not_nonempty_iff_eq_empty] at hne
           refine ⟨1, one_ne_zero, ?_⟩
           ext i j
-          simp [signMat, diagonal_apply, one_apply, hne]
+          simp [signMat, Matrix.diagonal_apply, Matrix.one_apply, Matrix.smul_apply, hne]
       have e : Am = (l * s) • 1 := by
         calc Am = Hm * ((Hm.map hu.bar)ᵀ * Am * Hm) * (Hm.map hu.bar)ᵀ := by
               simp only [← Matrix.mul_assoc, hHH, Matrix.one_mul]

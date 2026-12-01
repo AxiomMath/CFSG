@@ -54,7 +54,7 @@ theorem BenderType.exists_le_borel_of_normal
     intro g hg v hv
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hv
     refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * x * ⟨g, hg⟩⁻¹, ?_, ?_⟩
-    · exact Normal.conj_mem inferInstance x hx ⟨g, hg⟩
+    · exact Normal.conj_mem x hx ⟨g, hg⟩
     · simp
   exact hnorm.trans (IsStronglyEmbedded.normalizer_le hc.strong (hVQ.trans (le_borel _)) hV2 hVne)
 
@@ -220,7 +220,7 @@ theorem le_normalizer_zpowers_of_card_eq [Finite K] {J : Subgroup K} {x : K} (hx
   intro g hg v hv
   have hvJ : v ∈ J := hle hv
   have hvX : (⟨v, hvJ⟩ : J) ∈ X := hv
-  exact Subgroup.Normal.conj_mem (inferInstance : X.Normal) _ hvX (⟨g, hg⟩ : J)
+  exact Subgroup.Normal.conj_mem _ hvX (⟨g, hg⟩ : J)
 
 end TorusNormalizer
 

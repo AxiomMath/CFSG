@@ -70,7 +70,7 @@ theorem mem_center_of_mem_ker {z : K} (hz : π z = 1) : z ∈ center K :=
 
 theorem Eb_eq_of_apply_eq {k k' : K} (hk : π k a = π k' a) : Eb E k = Eb E k' := by
   have hn : π (k⁻¹ * k') a = a := by
-    rw [map_mul, LinearEquiv.mul_apply, ← hk, map_inv, inv_apply_self']
+    rw [map_mul, mul_apply_eq_comp, ← hk, map_inv, inv_apply_self']
   ext e
   rw [mem_Eb, mem_Eb]
   have key := mem_normalizer_iff.mp (h.le_normalizer _ hn) (k'⁻¹ * e * k')
@@ -99,7 +99,7 @@ theorem map_Eb (k : K) : (Eb E k).map π = E₀.map (MulAut.conj (π k)).toMonoi
 theorem mem_normalizer_Eb {k x : K} (hx : π x (π k a) = π k a) :
     x ∈ normalizer (Eb E k : Set K) := by
   have hn : π (k⁻¹ * x * k) a = a := by
-    rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx, map_inv,
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hx, map_inv,
       inv_apply_self']
   rw [mem_normalizer_iff]
   intro e
@@ -172,7 +172,7 @@ theorem conj_mem_Ept {p : V} (hp : ∃ k, π k a = p) {e : K} (he : e ∈ Ept π
     x * e * x⁻¹ ∈ Ept π E a (π x p) := by
   obtain ⟨k, hk⟩ := hp
   rw [h.Ept_eq hk] at he
-  rw [h.Ept_eq (k := x * k) (by rw [map_mul, LinearEquiv.mul_apply, hk])]
+  rw [h.Ept_eq (k := x * k) (by rw [map_mul, mul_apply_eq_comp, hk])]
   exact mul_conj_mem_Eb he x
 
 theorem mem_normalizer_Ept {p : V} (hp : ∃ k, π k a = p) {x : K} (hx : π x p = p) :
@@ -229,7 +229,7 @@ theorem liftPt_conj {p : V} (hp : ∃ k, π k a = p) {g : V ≃ₗ[ZMod 2] V}
     (hg : g ∈ (Ept π E a p).map π) (x : K) :
     liftPt π E a (π x p) (π x * g * (π x)⁻¹) = x * liftPt π E a p g * x⁻¹ := by
   obtain ⟨k, hk⟩ := hp
-  refine h.liftPt_eq_of_apply_eq ⟨x * k, by rw [map_mul, LinearEquiv.mul_apply, hk]⟩
+  refine h.liftPt_eq_of_apply_eq ⟨x * k, by rw [map_mul, mul_apply_eq_comp, hk]⟩
     (h.conj_mem_Ept ⟨k, hk⟩ (liftPt_mem hg) x) ?_
   rw [map_mul, map_mul, map_inv, apply_liftPt hg]
 

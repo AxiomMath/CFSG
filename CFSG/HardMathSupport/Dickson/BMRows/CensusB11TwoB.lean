@@ -63,8 +63,8 @@ theorem card_inf_centralizer_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K
     Nat.card ↥(Subgroup.centralizer ({e a} : Set K') ⊓ Subgroup.centralizer ({e b} : Set K')) =
       Nat.card ↥(Subgroup.centralizer ({a} : Set K) ⊓ Subgroup.centralizer ({b} : Set K)) := by
   refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    EquivLike.coe_coe]
+  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
   rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, e.injective.eq_iff, e.injective.eq_iff]
 
 section Monster
@@ -123,7 +123,7 @@ theorem card_rhoCQ_inf_centralizer_le {w : Cgen} (hwJ : (w : SpaceB ≃ₗ[ℚ] 
     (card_pCore_inf_centralizer_eleven_le hwho)
   · rw [mem_pCore_cent_xGmat_iff, hcoe]
     exact rhoCQ_le_rhoQ (Subgroup.mem_subgroupOf.1 (Subgroup.mem_inf.1 u.2).1)
-  · rw [Subgroup.mem_centralizer_singleton_iff, hwh, ← map_mul, ← map_mul]
+  · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hwh, ← map_mul, ← map_mul]
     congr 1
     have hu := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 u.2).2
     have h := congrArg (fun t : Cgen => (t : SpaceB ≃ₗ[ℚ] SpaceB)) hu

@@ -389,7 +389,7 @@ theorem dicksonInvariant_mul [FiniteDimensional K V] {X₀ : Submodule K V}
     (hX₀ : Φ.IsLagrangian X₀) {g h : Module.End K V} (hg : ∀ v, Φ.Q (g v) = Φ.Q v)
     (hh : ∀ v, Φ.Q (h v) = Φ.Q v) :
     dicksonInvariant X₀ (g * h) = dicksonInvariant X₀ g + dicksonInvariant X₀ h := by
-  have hgh : ∀ v, Φ.Q ((g * h) v) = Φ.Q v := fun v => by rw [Module.End.mul_apply, hg, hh]
+  have hgh : ∀ v, Φ.Q ((g * h) v) = Φ.Q v := fun v => by rw [mul_apply_eq_comp, hg, hh]
   have hpar := hX₀.even_add_add hX₀.2.symm (hX₀.map hg) (hX₀.map hgh)
   have hmap : X₀.map g ⊓ X₀.map (g * h) = (X₀ ⊓ X₀.map h).map g := by
     rw [Module.End.mul_eq_comp, Submodule.map_comp, Submodule.map_inf g (injective_of_Q hg)]
@@ -614,7 +614,7 @@ theorem map_eq_one_of_mem_statedOmega {A : Type*} [CommGroup A] {Q : (ι → K) 
     rw [Subgroup.map_subtype_commutator]
     exact hg
   obtain ⟨x, hx, rfl⟩ := hg'
-  exact Abelianization.commutator_subset_ker f hx
+  exact Group.Abelianization.commutator_le_ker f hx
 
 namespace QuadForm
 

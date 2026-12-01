@@ -191,7 +191,7 @@ theorem exists_A6s_pair {i j i' j' : Fin 8} (hi : i ∈ six) (hj : j ∈ six) (h
   obtain ⟨τ, hτ⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 8)) e e'
   have hτi : ∀ a : Fin 4, (τ : Equiv.Perm (Fin 8)) (e a) = e' a := fun a => by
     have := congrArg (fun f : Fin 4 ↪ Fin 8 => f a) hτ
-    simpa [Function.Embedding.smul_apply, Subgroup.smul_def] using this
+    simpa [smul_apply, Subgroup.smul_def] using this
   refine ⟨τ, mem_A6s.2 ⟨hτi 0, hτi 1, τ.2⟩, hτi 2, hτi 3⟩
 
 theorem eq_of_beta_eq_of_mem_Vv (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH : Hyp126 G T L V)

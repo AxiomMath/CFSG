@@ -20,7 +20,7 @@ private theorem tw_map_centralizer_subtype {G : Type*} [Group G] (C : Subgroup G
     rw [Subgroup.mem_inf]
     refine ⟨?_, h.2⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    simpa using congrArg Subtype.val hh
+    exact congrArg Subtype.val hh
   · intro hg
     rw [Subgroup.mem_inf] at hg
     obtain ⟨hg1, hg2⟩ := hg
@@ -44,7 +44,7 @@ private theorem tw_map_inf_centralizer_subtype {G : Type*} [Group G] (C : Subgro
     rw [Subgroup.mem_inf, Subgroup.mem_inf]
     refine ⟨⟨?_, h.2⟩, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff] at hhd ⊢
-      simpa using congrArg Subtype.val hhd
+      exact congrArg Subtype.val hhd
     · rw [Subgroup.mem_centralizer_iff] at hhD ⊢
       intro n hn
       have hnC : n ∈ C := hNC hn

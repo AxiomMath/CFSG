@@ -34,7 +34,7 @@ theorem iSup_eigenspace_eq_top_of_pow_card {K V : Type*} [Field K] [Fintype K] [
     monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hq)
   have hroots := FiniteField.roots_X_pow_card_sub_X K
   have hprod := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmon
-    (by rw [hroots, FiniteField.X_pow_card_sub_X_natDegree_eq K hq]; simp)
+    (by rw [hroots, natDegree_X_pow_sub_X hq]; simp)
   rw [hroots] at hprod
   have htop : LinearMap.ker (aeval f (X ^ Fintype.card K - X : K[X])) = ⊤ := by
     rw [LinearMap.ker_eq_top, map_sub, map_pow, aeval_X, hf, sub_self]
@@ -67,10 +67,10 @@ theorem iSupIndep_and_iSup_eq_of_ringHom {K V : Type*} [Field K] [Finite K] [Add
   have hApow : ∀ n : ℕ, ∀ y ∈ W, κ (α ^ n) y = (A ^ n) y := by
     intro n
     induction n with
-    | zero => intro y hy; rw [pow_zero, hone y hy, pow_zero, Module.End.one_apply]
+    | zero => intro y hy; rw [pow_zero, hone y hy, pow_zero, one_apply_eq_self]
     | succ n ih =>
       intro y hy
-      rw [pow_succ', hmul _ _ y hy, ih y hy, pow_succ', Module.End.mul_apply]
+      rw [pow_succ', hmul _ _ y hy, ih y hy, pow_succ', mul_apply_eq_comp]
   let A' : Module.End K W := A.restrict (hW α)
   have hA'apply : ∀ n (v : W), ((A' ^ n) v : V) = (A ^ n) v := by
     intro n
@@ -78,8 +78,8 @@ theorem iSupIndep_and_iSup_eq_of_ringHom {K V : Type*} [Field K] [Finite K] [Add
     | zero => intro v; rfl
     | succ n ih =>
       intro v
-      rw [pow_succ', Module.End.mul_apply, _root_.LinearMap.coe_restrict_apply, ih, pow_succ',
-        Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, LinearMap.coe_restrict_apply, ih, pow_succ',
+        mul_apply_eq_comp]
   have hA'pow : A' ^ Fintype.card K = A' := by
     ext v
     rw [hA'apply, ← hApow _ _ v.2, FiniteField.pow_card]
@@ -94,7 +94,7 @@ theorem iSupIndep_and_iSup_eq_of_ringHom {K V : Type*} [Field K] [Finite K] [Add
       intro v hv n
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv, smul_smul, pow_succ]
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, pow_succ]
     let s : K → K := fun a => if h : a = 0 then 0 else c ^ Classical.choose (hpowα a h)
     have hs : ∀ v : W, v ∈ A'.eigenspace c → ∀ a, κ a v = s a • (v : V) := by
       intro v hv a

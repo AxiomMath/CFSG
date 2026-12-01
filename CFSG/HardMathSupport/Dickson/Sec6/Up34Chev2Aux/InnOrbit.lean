@@ -34,10 +34,10 @@ theorem dsubOrb_le_self (H : Subgroup G) (n : ℕ) : dsubOrb H n ≤ H :=
   dsubOrb_anti H (Nat.zero_le n)
 
 theorem map_subtype_derivedSeries_orb (H : Subgroup G) (n : ℕ) :
-    (derivedSeries ↥H n).map H.subtype = dsubOrb H n := by
+    (Subgroup.derivedSeries ↥H n).map H.subtype = dsubOrb H n := by
   induction n with
-  | zero => rw [derivedSeries_zero, dsubOrb, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  | succ n ih => rw [derivedSeries_succ, dsubOrb, Subgroup.map_commutator, ih]
+  | zero => rw [Subgroup.derivedSeries_zero, dsubOrb, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  | succ n ih => rw [Subgroup.derivedSeries_succ, dsubOrb, Subgroup.map_commutator, ih]
 
 theorem dsubOrb_iSup {ι : Type*} (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b) (n : ℕ) :
@@ -66,7 +66,7 @@ theorem isSolvable_quotient_of_orbit_family_orb {ι : Type*} [Finite ι] (A : ι
   choose k hk using hk
   cases nonempty_fintype ι
   refine ⟨⟨Finset.univ.sup k + 1, ?_⟩⟩
-  rw [← map_derivedSeries_eq (QuotientGroup.mk'_surjective (N.subgroupOf (⨆ i, A i))),
+  rw [← Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective (N.subgroupOf (⨆ i, A i))),
     Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk', Subgroup.subgroupOf,
     ← Subgroup.map_le_iff_le_comap, map_subtype_derivedSeries_orb, dsubOrb_iSup A hc]
   refine iSup_le fun i => ?_

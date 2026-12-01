@@ -699,6 +699,7 @@ theorem fix_w0_of_fix {x : MulAut W6} (hx : x ∈ Gam0) {k : ℕ}
 theorem chk_off1 : ∀ a ∈ S0l, a ≠ idc → mmul a a = idc → fixc [a] ≤ 16 := by
   decide +kernel
 
+set_option synthInstance.maxSize 1024 in
 theorem chk_off2 : ∀ a ∈ S0l, ∀ b ∈ S0l, a ≠ idc → b ≠ idc → a ≠ b → mmul a a = idc →
     mmul b b = idc → mmul a b = mmul b a →
       fixc [a, b] ≤ 16 ∧ (16 ≤ fixc [a, b] → a ∈ A0l ∧ b ∈ A0l) := by

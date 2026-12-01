@@ -102,7 +102,7 @@ theorem zeta_sq_add_of_card (hdim : Module.finrank (ZMod 2) V = 6) (hcard : Nat.
   classical
   have hζ3v : ∀ w, ζ (ζ (ζ w)) = w := fun w => by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f w) hζ3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   set f : V →ₗ[ZMod 2] V := ζ.toLinearMap - LinearMap.id with hf
   have hfw : ∀ w, f w = ζ w - w := fun w => rfl
   set U := LinearMap.range f with hU
@@ -119,7 +119,7 @@ theorem zeta_sq_add_of_card (hdim : Module.finrank (ZMod 2) V = 6) (hcard : Nat.
     rintro x hx u ⟨w, rfl⟩
     refine ⟨x w, ?_⟩
     have hc := congrArg (fun g : V ≃ₗ[ZMod 2] V => g w) (hζc x hx)
-    simp only [LinearEquiv.mul_apply] at hc
+    simp only [mul_apply_eq_comp] at hc
     rw [hfw, hfw, map_sub, hc]
   have hζU : ζ ∈ stabSub U → False := by
     intro h

@@ -89,7 +89,7 @@ variable (U) in
   carrier := {e | ∀ u, e u - u ∈ (ZMod 2) ∙ c}
   mul_mem' := fun {e f} he hf u => by
     have : (e * f) u - u = (e (f u) - f u) + (f u - u) := by
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       abel
     rw [this]
     exact add_mem (he _) (hf u)
@@ -130,7 +130,7 @@ theorem mul_self_of_mem_centreGroup {c : U} (hc : c ≠ 0) {e : U ≃ₗ[ZMod 2]
   refine LinearEquiv.ext fun u => ?_
   obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (he u)
   have heu : e u = u + k • c := by rw [hk]; abel
-  rw [LinearEquiv.mul_apply, heu, map_add, map_smul, apply_centre_of_mem_centreGroup hc he, heu,
+  rw [mul_apply_eq_comp, heu, map_add, map_smul, apply_centre_of_mem_centreGroup hc he, heu,
     add_assoc, ← add_smul, CFSG.LargeExtraspecial.OrthoF2.zmod2_add_self, zero_smul, add_zero]
   rfl
 

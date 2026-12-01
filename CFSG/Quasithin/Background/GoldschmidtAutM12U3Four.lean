@@ -151,8 +151,8 @@ noncomputable def sylowU : Sylow 2 Y :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   Sylow.ofCard uSub (by
     rw [card_uSub, Nat.factorization_def _ Nat.prime_two, card_Y,
-      show (62400 : ℕ) = 2 ^ 6 * 975 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (62400 : ℕ) = 2 ^ 6 * 975 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
     norm_num)
 
 theorem rank_le_four (Q : Sylow 2 Y) (E : Subgroup Y) (hE : E ≤ Q) (hEa : IsElemAbelian 2 E) :

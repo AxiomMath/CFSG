@@ -51,8 +51,8 @@ theorem eq_top_of_involution_mem (K : Subgroup (Equiv.Perm (Fin 3))) [K.Normal]
     {s : Equiv.Perm (Fin 3)} (hs : s ∈ K) (hs1 : s ≠ 1) (hs2 : s * s = 1) : K = ⊤ := by
   refine eq_top_iff.mpr fun g _ => ?_
   obtain ⟨g₁, g₂, h⟩ := s3_conj_cover s g hs1 hs2
-  have c₁ : g₁ * s * g₁⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance s hs g₁
-  have c₂ : g₂ * s * g₂⁻¹ ∈ K := Subgroup.Normal.conj_mem inferInstance s hs g₂
+  have c₁ : g₁ * s * g₁⁻¹ ∈ K := Subgroup.Normal.conj_mem (H := K) s hs g₁
+  have c₂ : g₂ * s * g₂⁻¹ ∈ K := Subgroup.Normal.conj_mem (H := K) s hs g₂
   rcases h with rfl | rfl | rfl
   · exact K.one_mem
   · exact c₁

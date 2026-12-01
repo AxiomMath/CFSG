@@ -81,7 +81,7 @@ theorem exists_adapted_involution (c : Thompson.Ctx p f Ω W) (ρ₁ ρ₂ ρ_L 
     have hval := (hΩ.omega4 ρ₁.K ρ₁.hK ρ₂.K ρ₂.hK h12).1
     have h4le : 2 ≤ padicValNat 2 (Nat.card ↥(ρ₁.K ⊓ ρ₂.K)) := by
       have : 2 ^ 2 ∣ Nat.card ↥(ρ₁.K ⊓ ρ₂.K) := by simpa using hdvd
-      exact (padicValNat_dvd_iff_le Nat.card_pos.ne').mp this
+      simpa only [Nat.padicValNat_def] using (multiplicity_dvd_iff_le Nat.card_pos.ne').mp this
     omega
   have hu₀1 : u₀ ≠ 1 := by
     intro h1

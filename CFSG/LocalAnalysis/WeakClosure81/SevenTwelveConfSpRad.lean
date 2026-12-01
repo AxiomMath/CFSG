@@ -20,20 +20,20 @@ variable {k : ℕ} {F : Type} [Field F]
   carrier := {g | spEnd g e = e ∧ ∀ v, spForm k F v e = 0 → ∃ a : F, spEnd g v = v + a • e}
   mul_mem' := by
     rintro g h ⟨hge, hg⟩ ⟨hhe, hh⟩
-    refine ⟨by rw [spEnd_mul, Module.End.mul_apply, hhe, hge], fun v hv => ?_⟩
+    refine ⟨by rw [spEnd_mul, mul_apply_eq_comp, hhe, hge], fun v hv => ?_⟩
     obtain ⟨a, ha⟩ := hh v hv
     obtain ⟨b, hb⟩ := hg v hv
     refine ⟨b + a, ?_⟩
-    rw [spEnd_mul, Module.End.mul_apply, ha, map_add, map_smul, hge, hb]
+    rw [spEnd_mul, mul_apply_eq_comp, ha, map_add, map_smul, hge, hb]
     module
   one_mem' :=
-    ⟨by rw [spEnd_one, Module.End.one_apply], fun v _ =>
-      ⟨0, by rw [spEnd_one, Module.End.one_apply, zero_smul, add_zero]⟩⟩
+    ⟨by rw [spEnd_one, one_apply_eq_self], fun v _ =>
+      ⟨0, by rw [spEnd_one, one_apply_eq_self, zero_smul, add_zero]⟩⟩
   inv_mem' := by
     rintro g ⟨hge, hg⟩
     have hge' : spEnd g⁻¹ e = e := by
       conv_lhs => rw [← hge]
-      rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
     refine ⟨hge', fun v hv => ?_⟩
     have hw : spForm k F (spEnd g⁻¹ v) e = 0 := by
       have h := spEnd_isometry g (spEnd g⁻¹ v) e
@@ -70,19 +70,19 @@ private theorem spConfRad_pow_four [CharP F 2] {e : Fin k ⊕ Fin k → F}
   have hg2 := hg.2
   set A : Module.End F (Fin k ⊕ Fin k → F) := spEnd g - 1 with hA
   have hAe : A e = 0 := by
-    simp only [hA, LinearMap.sub_apply, Module.End.one_apply, hge, sub_self]
+    simp only [hA, LinearMap.sub_apply, one_apply_eq_self, hge, sub_self]
   have hAorth : ∀ v, spForm k F (A v) e = 0 := by
     intro v
     have h : spForm k F (spEnd g v) e = spForm k F v e := by
       conv_lhs => rw [← hge]
       rw [spEnd_isometry]
-    simp only [hA, LinearMap.sub_apply, Module.End.one_apply, map_sub, h, sub_self]
+    simp only [hA, LinearMap.sub_apply, one_apply_eq_self, map_sub, h, sub_self]
   have hA2 : ∀ v, ∃ a : F, A (A v) = a • e := by
     intro v
     obtain ⟨a, ha⟩ := hg2 (A v) (hAorth v)
     refine ⟨a, ?_⟩
     have h1 : A (A v) = spEnd g (A v) - A v := by
-      simp only [hA, LinearMap.sub_apply, Module.End.one_apply]
+      simp only [hA, LinearMap.sub_apply, one_apply_eq_self]
     rw [h1, ha, add_sub_cancel_left]
   have hA3 : ∀ v, A (A (A v)) = 0 := by
     intro v
@@ -92,22 +92,22 @@ private theorem spConfRad_pow_four [CharP F 2] {e : Fin k ⊕ Fin k → F}
     intro w
     have hgw : spEnd g w = w + A w := by
       have h1 : A w = spEnd g w - w := by
-        simp only [hA, LinearMap.sub_apply, Module.End.one_apply]
+        simp only [hA, LinearMap.sub_apply, one_apply_eq_self]
       rw [h1]; abel
     have hgw' : spEnd g (A w) = A w + A (A w) := by
       have h1 : A (A w) = spEnd g (A w) - A w := by
-        simp only [hA, LinearMap.sub_apply, Module.End.one_apply]
+        simp only [hA, LinearMap.sub_apply, one_apply_eq_self]
       rw [h1]; abel
-    rw [pow_two, spEnd_mul, Module.End.mul_apply]
+    rw [pow_two, spEnd_mul, mul_apply_eq_comp]
     rw [hgw, map_add, hgw, hgw']
     rw [add_assoc w (A w) (A w + A (A w)), ← add_assoc (A w) (A w) (A (A w)),
       spConfRad_add_self (A w), zero_add]
   apply spConfRad_ext
   apply LinearMap.ext
   intro v
-  rw [spEnd_one, Module.End.one_apply]
+  rw [spEnd_one, one_apply_eq_self]
   have hp : (g : ↥(StatedSp k F)) ^ 4 = (g ^ 2) ^ 2 := pow_mul g 2 2
-  rw [hp, pow_two, spEnd_mul, Module.End.mul_apply, hsq (spEnd (g ^ 2) v), hsq v,
+  rw [hp, pow_two, spEnd_mul, mul_apply_eq_comp, hsq (spEnd (g ^ 2) v), hsq v,
     map_add, map_add, hA3 (A v), add_zero, add_assoc v (A (A v)) (A (A v)),
     spConfRad_add_self (A (A v)), add_zero]
 
@@ -149,12 +149,12 @@ private theorem spConfRad_conj_mem {e : Fin k ⊕ Fin k → F} {g : ↥(StatedSp
     g * q * g⁻¹ ∈ spConfRad e := by
   have hginv : spEnd g⁻¹ e = a⁻¹ • e := spConfRad_inv_smul ha hg
   refine ⟨?_, fun v hv => ?_⟩
-  · rw [spEnd_mul, Module.End.mul_apply, spEnd_mul, Module.End.mul_apply, hginv, map_smul,
+  · rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp, hginv, map_smul,
       hq.1, map_smul, hg, smul_smul, inv_mul_cancel₀ ha, one_smul]
   · obtain ⟨b, hb⟩ := hq.2 (spEnd g⁻¹ v) (by
       rw [← spEnd_isometry g (spEnd g⁻¹ v) e, spEnd_spEnd_inv, hg, map_smul, hv, smul_zero])
     refine ⟨b * a, ?_⟩
-    rw [spEnd_mul, Module.End.mul_apply, spEnd_mul, Module.End.mul_apply, hb, map_add,
+    rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp, hb, map_add,
       map_smul, hg, spEnd_spEnd_inv, smul_smul]
 
 theorem mem_normalizer_spConfRad {g : ↥(StatedSp k F)} {a : F} (ha : a ≠ 0)
@@ -182,7 +182,7 @@ private theorem spConfRad_E_apply [CharP F 2] {e v : Fin k ⊕ Fin k → F}
       = spForm k F x e + spForm k F x v := by
     simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, hve, hvv,
       add_zero, smul_zero]
-  rw [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, spEnd_spTransvection]
+  rw [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, spEnd_spTransvection]
   simp only [one_mul]
   rw [hinner]
   simp only [add_smul, smul_add]

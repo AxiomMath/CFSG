@@ -56,7 +56,7 @@ theorem reflect_pair_apply {e₀ e₁ : W} (h₀ : (Q.comp W.subtype) e₀ = 1)
     (h₁ : (Q.comp W.subtype) e₁ = 1) (h₀₁ : polar (Q.comp W.subtype) e₀ e₁ = 0) (x : W) :
     (reflect (Q.comp W.subtype) e₀ * reflect (Q.comp W.subtype) e₁) x =
       x - polar (Q.comp W.subtype) e₀ x • e₀ - polar (Q.comp W.subtype) e₁ x • e₁ := by
-  rw [LinearEquiv.mul_apply, reflect_apply (by rw [h₀]; exact one_ne_zero),
+  rw [mul_apply_eq_comp, reflect_apply (by rw [h₀]; exact one_ne_zero),
     reflect_apply (by rw [h₁]; exact one_ne_zero), h₀, h₁, div_one, div_one,
     polar_sub_right, polar_smul_right, h₀₁, smul_zero, sub_zero]
   abel

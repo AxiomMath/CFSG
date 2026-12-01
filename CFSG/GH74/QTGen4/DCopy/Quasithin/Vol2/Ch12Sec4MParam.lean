@@ -60,7 +60,7 @@ theorem mParam1244_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : P
       rw [hF, h16] at hidx
       have h4' : (fixV (Subgroup.zpowers t)).index = 4 := by omega
       unfold rkIdx
-      rw [h4', show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+      rw [h4', show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hML]
     unfold E3.mParam
     have hev : Even (Nat.card ↥(autOn L V)) := by

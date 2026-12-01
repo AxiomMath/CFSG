@@ -204,10 +204,10 @@ theorem rootPairing_parabolicLevi
   induction hg using Subgroup.closure_induction'' generalizing x y with
   | mem g hgs => exact hgen g hgs x hx y hy
   | inv_mem g hgs => exact hgen g⁻¹ (hinv g hgs) x hx y hy
-  | one => simp only [Units.val_one, Module.End.one_apply]
+  | one => simp only [Units.val_one, one_apply_eq_self]
   | mul g h hg₁ hh₁ ihg ihh =>
     have hhM : h ∈ parabolicLevi τ K J := by rw [hM]; exact hh₁
-    rw [Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+    rw [Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
       ihg (parabolicLevi_preserves hhM _ hx) (parabolicLevi_preserves hhM _ hy), ihh hx hy]
 
 theorem natCast_eq_one_of_odd (h2 : (2 : K) = 0) {m : ℕ} (hm : Odd m) : (m : K) = 1 := by
@@ -254,6 +254,6 @@ theorem exists_fixed_neg_of_fixed
   · intro s hs
     rw [hy, map_sum]
     refine Fintype.sum_equiv (Equiv.mulLeft (⟨s, hs⟩ : S)) _ _ fun t => ?_
-    simp only [Equiv.coe_mulLeft, Subgroup.coe_mul, Units.val_mul, Module.End.mul_apply]
+    simp only [Equiv.coe_mulLeft, Subgroup.coe_mul, Units.val_mul, mul_apply_eq_comp]
 
 end CFSG.LieType.Chevalley.EvenOddRadical

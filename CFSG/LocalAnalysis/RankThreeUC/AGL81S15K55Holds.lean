@@ -325,7 +325,6 @@ theorem K55_holds : K55 := by
   have hS₀card : Nat.card S₀ = 8 := by
     rw [hS₀.card_eq, hLcard]
     have : (168 : ℕ).factorization 2 = 3 := by
-      rw [Nat.factorization_def _ Nat.prime_two]
       decide +kernel
     rw [this]
     norm_num

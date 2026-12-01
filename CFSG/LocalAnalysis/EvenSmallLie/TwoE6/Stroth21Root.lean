@@ -231,7 +231,7 @@ theorem false_of_odd_fixed [Finite H] {k V : Type*} [Field k] [AddCommGroup V] [
       rw [show g⁻¹ * h * g = MulAut.conj g⁻¹ h by simp, MulEquiv.orderOf_eq]
       exact hh
     have e : ρ h (ρ g w) = ρ g (ρ (g⁻¹ * h * g) w) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       congr 2
       group
     rw [e, hw _ hodd]
@@ -295,7 +295,7 @@ theorem exists_noncomm_of_basis {R M ι : Type*} [CommRing R] [Nontrivial R] [Ad
     ∃ f g : Module.End R M, f * g ≠ g * f := by
   refine ⟨(B.coord i).smulRight (B j), (B.coord j).smulRight (B i), fun h => ?_⟩
   have h1 := LinearMap.congr_fun h (B j)
-  simp only [Module.End.mul_apply, LinearMap.smulRight_apply, Module.Basis.coord_apply,
+  simp only [mul_apply_eq_comp, LinearMap.smulRight_apply, Module.Basis.coord_apply,
     Module.Basis.repr_self, Finsupp.single_eq_same, one_smul,
     Finsupp.single_eq_of_ne hij, zero_smul, map_zero] at h1
   exact B.ne_zero j h1

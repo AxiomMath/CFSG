@@ -294,7 +294,7 @@ theorem exists_conj_fElt
   have hN := nArr_mem hw
   refine ⟨fun ht => ?_, fun ht => ?_, fun ht => ?_, ?_⟩
   · split_ifs at hc
-    all_goals first
+    first
       | omega
       | exact ⟨_, hN, conj_eq_of_conjToA hrep (rep_vA (by norm_num)) (rep_fArrs hm) hc⟩
   · split_ifs at hc

@@ -76,15 +76,16 @@ private theorem dsj1_le_of_sup_dsFrattini_eq {G : Type} [Group G] [Finite G] {Q 
     exact Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp hmem
 
-theorem leafDSBJQ1 [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex]
-    [DSLeaf LeafFrattiniChief] [DSLeaf LeafM6] [DSLeaf LeafM8a] [DSLeaf LeafM8b]
-    [DSLeaf LeafSylowS] : LeafDSBJQ1 := by
+theorem leafDSBJQ1 (hDSBJV1 : DSLeaf LeafDSBJV1) (_hDSBJZ2 : DSLeaf LeafDSBJZ2)
+    (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hFrattiniChief : DSLeaf LeafFrattiniChief)
+    (hM6 : DSLeaf LeafM6) (hM8a : DSLeaf LeafM8a) (hM8b : DSLeaf LeafM8b)
+    (_hSylowS : DSLeaf LeafSylowS) : LeafDSBJQ1 := by
   intro G _ _ L1 L2 S h cJ
-  obtain ⟨hZc, hA, hNS, hcomm, hVQ⟩ := dsbjv1 h cJ
-  have hQL1 : dsQ L1 L2 S ≤ L1 := (dsba5_vertex h).2.2
+  obtain ⟨hZc, hA, hNS, hcomm, hVQ⟩ := dsbjv1 hDSBJV1 h cJ
+  have hQL1 : dsQ L1 L2 S ≤ L1 := (dsba5_vertex hDSBA5Vertex h).2.2
   have hA5 : A5Par L1 (L1 ⊔ bigB L1 L2 S) := A5Par.of_hyp111R Finite4.gen4 h.hyp h.ns1
   have hF : A5Chief (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S) (dsFrattini (dsQ L1 L2 S)) :=
-    frattini_chief hA5
+    frattini_chief hFrattiniChief hA5
   have hNV : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer ((dsV1 L1 L2 S : Subgroup G) : Set G) :=
     hA.norm_E
   have hNZ : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer ((dsZ S : Subgroup G) : Set G) :=
@@ -128,12 +129,12 @@ theorem leafDSBJQ1 [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vert
     have h1 := Subgroup.relIndex_mul_card (H := dsZ S) (K := dsV1 L1 L2 S)
     rw [inf_eq_left.mpr hZV, hA.card, hZc] at h1
     omega
-  have hn : Nat.card {x : ↥(dsV1 L1 L2 S) | x ^ 2 = 1} = 12 := m6 hA hNS hZc hVne
+  have hn : Nat.card {x : ↥(dsV1 L1 L2 S) | x ^ 2 = 1} = 12 := m6 hM6 hA hNS hZc hVne
   have hQdec : ∀ q ∈ dsQ L1 L2 S,
       q ∈ (dsQ L1 L2 S ⊓ Subgroup.centralizer (dsV1 L1 L2 S : Set G)) ⊔ dsV1 L1 L2 S := by
     intro q hq
     obtain ⟨v, hv, hc⟩ :=
-      m8a hA.sec hZc hcomm hcZ q (hNV (hQP hq)) (fun x hx => hA.core q hq x hx)
+      m8a hM8a hA.sec hZc hcomm hcZ q (hNV (hQP hq)) (fun x hx => hA.core q hq x hx)
     have hcC : q * v⁻¹ ∈ dsQ L1 L2 S ⊓ Subgroup.centralizer (dsV1 L1 L2 S : Set G) :=
       Subgroup.mem_inf.mpr ⟨(dsQ L1 L2 S).mul_mem hq ((dsQ L1 L2 S).inv_mem (hVQ hv)), hc⟩
     have e : q = q * v⁻¹ * v := by group
@@ -162,6 +163,6 @@ theorem leafDSBJQ1 [DSLeaf LeafDSBJV1] [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vert
     (F1.inf_pCoreOf_parabolic_eq h.hyp).symm.trans (inf_eq_left.mpr hQL1)
   refine ⟨hQV, hO2, ?_⟩
   rw [hO2, hQV]
-  exact m8b hA.sec hZc hcomm hcZ hVcard hn
+  exact m8b hM8b hA.sec hZc hcomm hcZ hVcard hn
 
 end CFSG.GH74.QTGen4.DSGen4

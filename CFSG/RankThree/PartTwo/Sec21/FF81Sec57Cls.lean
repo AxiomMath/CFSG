@@ -403,7 +403,7 @@ theorem h6_syl {s : H6} (hs : orderOf s = 2) (h5 : 5 ∣ Nat.card (Cen s)) :
     SH.map (MulAut.conj c).toMonoidHom, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← hs', Subgroup.mem_centralizer_singleton_iff,
-      conj_comm_iff]
+      commute_iff_eq, conj_comm_iff]
     exact Subgroup.mem_centralizer_singleton_iff.mp (SH_le_cen_t0p hx)
   · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective, card_SH]
   · exact ⟨t0p, t0p_mem_SH, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hs']⟩
@@ -431,7 +431,7 @@ theorem kf_sp6Cls : KF_Sp6Cls := by
   have hcomm : ∀ x y, f x * f y = f y * f x ↔ x * y = y * x := fun x y =>
     ⟨fun h => hf (by rw [map_mul, map_mul, h]), fun h => by rw [← map_mul, h, map_mul]⟩
   have hmemC : ∀ x y, f x ∈ M ⊓ Cen (f y) ↔ x * y = y * x := fun x y => by
-    rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, hcomm]
+    rw [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hcomm]
     exact ⟨fun h => h.2, fun h => ⟨hfM x, h⟩⟩
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro g hg h3

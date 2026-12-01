@@ -351,7 +351,7 @@ theorem exists_card_eq_sixtyFour_commute_eichler (hF : ∀ a : F, a = 0 ∨ a = 
       mul_mem' := by
         rintro g k ⟨hgW, hgE⟩ ⟨hkW, hkE⟩
         refine ⟨fun w hw => hgW (k w) (hkW w hw), fun e he => ?_⟩
-        rw [LinearEquiv.mul_apply, hkE e he, hgE e he]
+        rw [mul_apply_eq_comp, hkE e he, hgE e he]
       inv_mem' := by
         rintro g ⟨hgW, hgE⟩
         refine ⟨fun w hw => ?_, fun e he => ?_⟩
@@ -441,13 +441,13 @@ theorem exists_card_eq_sixtyFour_commute_eichler (hF : ∀ a : F, a = 0 ∨ a = 
       ({eichler Q z y} : Set (V ≃ₗ[F] V)) := by
     intro g hg
     obtain ⟨a, haW, hza, rfl⟩ := (hAmem g).mp hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [eichler_mul hza hzy, eichler_mul hzy hza, add_comm a y]
   have hA'_cent : A' ≤ Subgroup.centralizer
       ({eichler Q z y} : Set (V ≃ₗ[F] V)) := by
     intro g hg
     obtain ⟨b, hbW, hzb, hyb, rfl⟩ := (hA'mem g).mp hg
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rw [hswap]
     have hyz' : polar Q y z = 0 := by rw [polar_comm, hzy]
     rw [eichler_mul hyb hyz', eichler_mul hyz' hyb, add_comm b z]

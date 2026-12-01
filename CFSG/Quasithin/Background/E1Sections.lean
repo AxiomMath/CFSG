@@ -106,12 +106,12 @@ theorem ten_two_core [Finite G] {T X Y K H : Subgroup G} [Y.Normal]
         constructor
         · rintro ⟨hw, hwY⟩
           exact ⟨K.mul_mem (K.mul_mem hzK hw) (K.inv_mem hzK),
-            Subgroup.Normal.conj_mem inferInstance w hwY z⟩
+            Subgroup.Normal.conj_mem w hwY z⟩
         · rintro ⟨hw, hwY⟩
           refine ⟨?_, ?_⟩
           · have := K.mul_mem (K.mul_mem (K.inv_mem hzK) hw) hzK
             simpa [mul_assoc] using this
-          · have := Subgroup.Normal.conj_mem inferInstance _ hwY z⁻¹
+          · have := Subgroup.Normal.conj_mem _ hwY z⁻¹
             simpa [mul_assoc] using this
       exact this)
   have hpow : ∀ z ∈ Z, ∃ k : ℕ, z ^ 2 ^ k ∈ K ⊓ Y := by
@@ -151,7 +151,7 @@ theorem ten_two_core [Finite G] {T X Y K H : Subgroup G} [Y.Normal]
     have hs' : (s : G) ∈ N' := hPN' hs
     have e : (s : G) * y * n = (s * n) * (n⁻¹ * y * n) := by group
     have hc : n⁻¹ * y * n ∈ Y := by
-      have := Subgroup.Normal.conj_mem inferInstance y hy' n⁻¹
+      have := Subgroup.Normal.conj_mem y hy' n⁻¹
       simpa using this
     show (s : G) * y * n ∈ N' ⊔ Y
     rw [e]

@@ -57,7 +57,7 @@ theorem center_le_sl2Range :
     have h1 := congrFun (congrFun hzr i) j
     have h2 := congrFun (congrFun he i) j
     rw [SpecialLinearGroup.map_apply_coe]
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.map_apply]
     rw [h2]
     rw [h1]
     fin_cases i <;> fin_cases j <;> simp

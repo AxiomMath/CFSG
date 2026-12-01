@@ -48,7 +48,7 @@ theorem isExtensionOf_dihedral_of {G : Type*} [Group G] {P N : Subgroup G} [Fini
   have hρpow : ∀ m : ℕ, ρ ^ m = 1 ↔ r ^ m ∈ N := fun m => by
     rw [hρ, ← QuotientGroup.mk_pow, hmk]
     rfl
-  have hρo : orderOf ρ = n := orderOf_eq_of_pow_and_pow_div_prime hn ((hρpow n).mpr hn')
+  have hρo : orderOf ρ = n := orderOf_eq_of_pow_and_pow_div_prime ((hρpow n).mpr hn')
     fun q hq hqn => by rw [Ne, hρpow]; exact hord q hq hqn
   have hσρ : σ ∉ Subgroup.zpowers ρ := by
     intro h1

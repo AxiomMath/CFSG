@@ -110,55 +110,49 @@ private theorem glue0rAux_colWord7_1 :
     (glue0rAux_w 7 [3, 1, 2, 3, 0, 2]).mulVec (feCol 7 0) = feCol 7 1 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord7_2 :
     (glue0rAux_w 7 [0, 2]).mulVec (feCol 7 0) = feCol 7 2 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord7_3 :
     (glue0rAux_w 7 [2, 3, 0, 2]).mulVec (feCol 7 0) = feCol 7 3 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord7_4 :
     (glue0rAux_w 7 [3, 4, 2, 3, 0, 2]).mulVec (feCol 7 0) = feCol 7 4 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord7_5 :
     (glue0rAux_w 7 [4, 5, 3, 4, 2, 3, 0, 2]).mulVec (feCol 7 0) = feCol 7 5 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord7_6 :
     (glue0rAux_w 7 [5, 6, 4, 5, 3, 4, 2, 3, 0, 2]).mulVec (feCol 7 0) = feCol 7 6 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_0 :
     (glue0rAux_w 8 []).mulVec (feCol 8 0) = feCol 8 0 := by
@@ -168,64 +162,57 @@ private theorem glue0rAux_colWord8_1 :
     (glue0rAux_w 8 [3, 1, 2, 3, 0, 2]).mulVec (feCol 8 0) = feCol 8 1 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_2 :
     (glue0rAux_w 8 [0, 2]).mulVec (feCol 8 0) = feCol 8 2 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_3 :
     (glue0rAux_w 8 [2, 3, 0, 2]).mulVec (feCol 8 0) = feCol 8 3 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_4 :
     (glue0rAux_w 8 [3, 4, 2, 3, 0, 2]).mulVec (feCol 8 0) = feCol 8 4 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_5 :
     (glue0rAux_w 8 [4, 5, 3, 4, 2, 3, 0, 2]).mulVec (feCol 8 0) = feCol 8 5 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_6 :
     (glue0rAux_w 8 [5, 6, 4, 5, 3, 4, 2, 3, 0, 2]).mulVec (feCol 8 0) = feCol 8 6 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private theorem glue0rAux_colWord8_7 :
     (glue0rAux_w 8 [6, 7, 5, 6, 4, 5, 3, 4, 2, 3, 0, 2]).mulVec (feCol 8 0) = feCol 8 7 := by
   simp only [glue0rAux_w_cons, glue0rAux_w_nil, mul_one,
     ← Matrix.mulVec_mulVec, feS_mulVec]
-  try
-    ext p
-    simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
-    fin_cases p <;> decide +kernel
+  ext p
+  simp only [glue0rAux_feCol_entry, Pi.sub_apply, Pi.smul_apply]
+  fin_cases p <;> decide +kernel
 
 private abbrev glue0rAux_theta7 : FEVec 7 := Pi.single (0:Fin 7) 1
 private abbrev glue0rAux_theta8 : FEVec 8 := Pi.single (7:Fin 8) 1

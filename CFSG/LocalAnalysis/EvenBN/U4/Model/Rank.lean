@@ -181,7 +181,7 @@ theorem mem_A1_inf_centralizer_iff {a b c d : K} (hb : h.bar b = b) (ha : a ≠ 
   · rintro ⟨c', d', hd', hc', rfl⟩
     refine ⟨(miyamotoXGL_mem_A1 h).2 ⟨rfl, map_zero _, hd'⟩,
       mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← commutatorElement_eq_one_iff_mul_comm, miyamotoXGL_commutator h (map_zero _) hb,
+    rw [← commutatorElement_eq_one_iff_commute, miyamotoXGL_commutator h (map_zero _) hb,
       ← miyamotoXGL_zero h, miyamotoXGL_inj]
     exact ⟨rfl, rfl, by ring, by simpa using hc'⟩
 

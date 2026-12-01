@@ -58,7 +58,8 @@ theorem ker_commHom (hc : commutator P ≤ center P) (x : P) :
     (commHom hc x).ker = centralizer {x} := by
   ext y
   rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_singleton_iff, ← Subtype.coe_inj,
-    commHom_apply, Subgroup.coe_one, commutatorElement_eq_one_iff_mul_comm, eq_comm]
+    commHom_apply, Subgroup.coe_one, commutatorElement_eq_one_iff_mul_comm, commute_iff_eq,
+    eq_comm]
 
 abbrev invCent (r : P) : Subgroup P := centralizer {r}
 

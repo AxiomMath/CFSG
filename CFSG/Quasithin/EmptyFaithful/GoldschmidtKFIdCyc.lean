@@ -16,7 +16,7 @@ theorem sylow_inf_center_eq_bot {L : Type*} [Group L] [Finite L] [Group.IsPerfec
   have hτ : ∀ g : L, τ g = 1 := by
     intro g
     have hg : g ∈ commutator L := Group.IsPerfect.mem_commutator
-    exact MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker τ hg)
+    exact MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker τ hg)
   rw [eq_bot_iff]
   intro z hz
   obtain ⟨hzP, hzZ⟩ := Subgroup.mem_inf.mp hz

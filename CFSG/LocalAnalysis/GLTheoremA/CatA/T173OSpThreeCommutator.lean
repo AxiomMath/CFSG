@@ -213,11 +213,11 @@ private theorem exists_conj_eq_commutator_x [CharP F 2] {u v : Fin 3 ⊕ Fin 3 �
       spEnd g (Pi.single (Sum.inr 0) 1) = Pi.single (Sum.inr 2) 1 :=
     CFSG.ClassicalInvolution.Models.SymplecticPairs.exists_sp_apply_eq (K := F) (m := 2) _ _ h22
   have hinv : ∀ (g : ↥(StatedSp 3 F)) y, spEnd g⁻¹ (spEnd g y) = y := fun g y => by
-    rw [← Module.End.mul_apply, ← spEnd_mul, inv_mul_cancel, spEnd_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
   have hu : spEnd (g₁ * g₂⁻¹) (Pi.single (Sum.inl 2) 1) = u := by
-    rw [spEnd_mul, Module.End.mul_apply, ← e3, hinv, e1]
+    rw [spEnd_mul, mul_apply_eq_comp, ← e3, hinv, e1]
   have hv : spEnd (g₁ * g₂⁻¹) (Pi.single (Sum.inr 2) 1) = v := by
-    rw [spEnd_mul, Module.End.mul_apply, ← e4, hinv, e2]
+    rw [spEnd_mul, mul_apply_eq_comp, ← e4, hinv, e2]
   refine ⟨g₁ * g₂⁻¹, ?_⟩
   rw [← spTransvection_single_inl_two, ← spTransvection_single_inr_two]
   have hconj : ∀ (g a b : ↥(StatedSp 3 F)), g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by

@@ -269,7 +269,7 @@ private theorem letter_eq (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
       have e2 : czLetterAt RW INV (czPack gi) KS KI l a =
           fget (neGet 0 KS (l / 2 - 6)) a 11 := by
         have hb2 : Nat.beq (Nat.mod l 2) 0 = true := Nat.beq_eq.mpr h2
-        unfold czLetterAt; rw [hb, hb2]; try rfl
+        unfold czLetterAt; rw [hb, hb2]; rfl
       rw [e1, e2, hK _ hj a ha]
     · have e1 : letterTab 2048 M inv gi K l = invCand 2048 (K.getD (l / 2 - 6) #[]) := by
         unfold letterTab; rw [ite_eq_right h12, ite_eq_right h2]
@@ -279,7 +279,7 @@ private theorem letter_eq (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
         · exact absurd (Nat.eq_of_beq_eq_true e) h2
       have e2 : czLetterAt RW INV (czPack gi) KS KI l a =
           fget (neGet 0 KI (l / 2 - 6)) a 11 := by
-        unfold czLetterAt; rw [hb, hb2]; try rfl
+        unfold czLetterAt; rw [hb, hb2]; rfl
       rw [e1, e2, hKI _ hj]
       exact invCand_eq (hinj _ hj) (hK _ hj) ha
 

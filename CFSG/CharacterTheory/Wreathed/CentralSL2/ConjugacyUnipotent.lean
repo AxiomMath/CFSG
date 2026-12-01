@@ -80,7 +80,8 @@ theorem centralizer_alpha_unipotent {α : CentralExtension F b m hm heven}
     Subgroup.centralizer {α * unipotentElement F b m hm heven 1} =
       Subgroup.centralizer {unipotentElement F b m hm heven 1} := by
   ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
+    commute_iff_eq, commute_iff_eq]
   constructor
   · intro h
     rw [← mul_assoc, ← cyclicGenerator_sq_zpowers_comm hα g] at h

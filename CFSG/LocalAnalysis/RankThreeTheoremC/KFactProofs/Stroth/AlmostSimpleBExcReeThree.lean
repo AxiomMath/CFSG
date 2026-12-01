@@ -180,7 +180,9 @@ theorem reeF4CentThreeSome_strong : ∀ (a : ℕ) (K : Type) [Field K] [Finite K
       rw [hΨ u, hu, ← hzg', hgh, hv]
       group
     · rintro _ ⟨u, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hy₀, ← map_mul, ← map_mul, hx₀c u]
+      rw [Subgroup.mem_centralizer_singleton_iff, hy₀]
+      change Ψ u * Ψ x₀ = Ψ x₀ * Ψ u
+      rw [← map_mul, ← map_mul, hx₀c u]
   have hcardK' : Nat.card K' = (2 ^ (2 * a + 1)) ^ 2 := by rw [hK', ← pow_mul, mul_comm]
   set C := Subgroup.centralizer ({y₀} : Set (ReeTag.F4.reeGamma K a)) with hC
   have e : C ≃* unitarySU 2 (2 * a + 1) K' 3 :=

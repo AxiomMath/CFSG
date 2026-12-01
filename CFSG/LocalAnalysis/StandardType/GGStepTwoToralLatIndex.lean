@@ -264,10 +264,10 @@ theorem isCompl_and_saturated (hp : p.Prime) (hp2 : p ≠ 2)
         rw [hform α hα v, hv α hα, zero_smul, sub_zero]
       | one => simp
       | mul x y hx hy ihx ihy =>
-        rw [map_mul, Module.End.mul_apply, ihy, ihx]
+        rw [map_mul, mul_apply_eq_comp, ihy, ihx]
       | inv x hx ih =>
         have : ρ x⁻¹ (ρ x v) = v := by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
         rwa [ih] at this
   rw [hspan, hinv] at hcompl
   exact hcompl

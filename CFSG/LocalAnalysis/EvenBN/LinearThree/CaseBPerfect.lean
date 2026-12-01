@@ -17,11 +17,11 @@ theorem eq_bot_of_commutator_eq_of_isSolvable {G : Type*} [Group G] {B : Subgrou
   have htop : commutator B = ⊤ := by
     apply Subgroup.map_injective B.subtype_injective
     rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, derivedSeries B n = ⊤ := by
+  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
     intro n
     induction n with
-    | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, htop]
+    | zero => exact Subgroup.derivedSeries_zero B
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
   rw [hder] at hn
   rw [eq_bot_iff]

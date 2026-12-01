@@ -53,7 +53,7 @@ theorem sylow_le_of_centralizer_eq_bot {W : Type} [Group W] [Finite W] (S : Sylo
       rw [← map_mul, ← map_mul]
       congr 1
       exact congrArg Subtype.val (hcommS ⟨x, hx⟩ ⟨y, hy⟩)
-    have h := Abelianization.commutator_subset_ker (QuotientGroup.mk' L)
+    have h := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' L)
     rwa [QuotientGroup.ker_mk'] at h
   set N := Subgroup.normalizer (Sg : Set W) with hN
   set φ : N →* MulAut Sg := Sg.normalizerMonoidHom with hφ

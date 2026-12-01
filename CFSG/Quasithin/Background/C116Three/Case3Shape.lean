@@ -35,6 +35,7 @@ private theorem case3_perm5_perfect_le_alt (N : Subgroup (Equiv.Perm (Fin 5)))
 
 private theorem case3_perm5_perfect_normal_eq (N : Subgroup (Equiv.Perm (Fin 5)))
     [N.Normal] [Group.IsPerfect N] (hN : N ≠ ⊥) : N = alternatingGroup (Fin 5) := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hle := case3_perm5_perfect_le_alt N
   rcases Subgroup.Normal.eq_bot_or_eq_top (N.subgroupOf (alternatingGroup (Fin 5))) with h | h
   · exfalso

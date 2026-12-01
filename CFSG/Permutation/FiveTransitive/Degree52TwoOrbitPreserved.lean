@@ -86,7 +86,7 @@ theorem preserved_card_eq_sixteen
   have hle : Nat.card (Function.fixedPoints a) ≤ 1 :=
     Finite.card_le_one_iff_subsingleton.mpr hsub
   let b : Function.End O.orbit := a.toFun
-  have hb : b ^ 5 = 1 := by
+  have hb : (b : O.orbit → O.orbit)^[5] = id := by
     funext x
     change (a ^ 5) x = x
     rw [ha5]

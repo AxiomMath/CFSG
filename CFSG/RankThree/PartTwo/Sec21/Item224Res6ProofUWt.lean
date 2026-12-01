@@ -59,31 +59,31 @@ theorem exists_lift_E9 {G : Type*} [Group G] [Finite G] (Z : Subgroup G) [Z.Norm
     rw [map_mul, map_mul]
     exact congrArg Subtype.val (hE.1.is_comm.comm ⟨_, hxE⟩ ⟨_, hyE⟩)
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 variable (h : UnitaryFieldData 2 f K) {n : ℕ}
 
 @[expose] noncomputable def avgE (E₀ : Subgroup (uS h n)) [Fintype E₀] :
     Module.End K (Fin n → K) :=
   ∑ e : E₀, natRep (uS h n) (e : uS h n)
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem avgE_apply (E₀ : Subgroup (uS h n)) [Fintype E₀] (v : Fin n → K) :
     avgE h E₀ v = ∑ e : E₀, natRep (uS h n) (e : uS h n) v := by
   rw [avgE, LinearMap.sum_apply]
 
-omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [Finite K] [CharP K 2] in
 theorem avgE_fixed (E₀ : Subgroup (uS h n)) [Fintype E₀] (v : Fin n → K) {e : uS h n}
     (he : e ∈ E₀) : natRep (uS h n) e (avgE h E₀ v) = avgE h E₀ v := by
   rw [avgE_apply, map_sum]
   exact Fintype.sum_equiv (Equiv.mulLeft (⟨e, he⟩ : E₀)) _ _ fun x => by
-    rw [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+    rw [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
 
-omit [Finite K] [Fact (Nat.Prime 2)] in
+omit [Finite K] in
 theorem nine_eq_one : (9 : K) = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   linear_combination 4 * h2
 
-omit [Finite K] [Fact (Nat.Prime 2)] in
+omit [Finite K] in
 theorem avgE_of_fixed (E₀ : Subgroup (uS h n)) [Fintype E₀] (hcard : Nat.card E₀ = 9)
     {m : Fin n → K} (hm : ∀ e ∈ E₀, natRep (uS h n) e m = m) : avgE h E₀ m = m := by
   rw [avgE_apply]
@@ -171,7 +171,7 @@ theorem weights_uS (hf : Even f) (hn : n = 4 ∨ n = 5) (E₀ : Subgroup (uS h n
         intro e
         rw [avgE_apply, map_sum]
         exact Fintype.sum_equiv (Equiv.mulLeft e) _ _ fun x => by
-          rw [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, Module.End.mul_apply]
+          rw [Equiv.coe_mulLeft, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
       · intro m hm
         rw [hmem0] at hm
         refine ⟨m, ?_⟩

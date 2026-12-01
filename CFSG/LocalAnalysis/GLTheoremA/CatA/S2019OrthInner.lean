@@ -130,7 +130,7 @@ theorem commutator_eq_bot_of_cubicPair {q : ℕ} [hq : Fact q.Prime] [CharP K q]
       apply Subtype.ext
       apply LinearEquiv.ext
       intro v
-      rw [Subgroup.coe_pow, pow_two, LinearEquiv.mul_apply, hc, hc, smul_smul, ← pow_two, hc2,
+      rw [Subgroup.coe_pow, pow_two, mul_apply_eq_comp, hc, hc, smul_smul, ← pow_two, hc2,
         one_smul]
       rfl
     have h1 : q ∣ 2 := hdvd.trans (orderOf_dvd_of_pow_eq_one hw2)

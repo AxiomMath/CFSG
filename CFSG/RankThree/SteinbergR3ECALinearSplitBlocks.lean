@@ -140,7 +140,7 @@ theorem blockOn_apply_not_mem (J : Finset (Fin n)) (X : Matrix (Fin J.card) (Fin
     have hne : i ≠ j := fun h => hi (h ▸ hj)
     simp [hne]
   · rw [Equiv.sumCompl_symm_apply_of_neg hi, Equiv.sumCompl_symm_apply_of_neg hj,
-      fromBlocks_apply₂₂, one_apply]
+      fromBlocks_apply₂₂, Matrix.one_apply]
     by_cases h : i = j
     · subst h
       simp
@@ -396,7 +396,8 @@ theorem linear_split_inner_plane_centralizer_cores_centralize_blocks {p ℓ f : 
   have hmapC : ∀ y : SpecialLinearGroup (Fin n) k, y * a = a * y → φ y ∈ C := by
     intro y hy
     refine ⟨proj n k y, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy,
+      ← map_mul, ← map_mul, hy]
   set Jb : k → Finset (Fin n) := fun μ => Finset.univ.filter fun i => d i = μ with hJb
   have hmemJ : ∀ μ i, i ∈ Jb μ ↔ d i = μ := fun μ i => by simp [hJb]
   have hnotall : ∀ μ, ∃ j, j ∉ Jb μ := by
@@ -506,7 +507,7 @@ theorem linear_split_inner_plane_centralizer_cores_centralize_blocks {p ℓ f : 
           exact absurd (Finset.mem_univ i) h
       · rw [hg i i (Or.inl hi), ite_eq_left rfl]
     ext i j
-    rw [hgd, Matrix.SpecialLinearGroup.coe_one, diagonal_apply, one_apply, hdiag1 i]
+    rw [hgd, Matrix.SpecialLinearGroup.coe_one, diagonal_apply, Matrix.one_apply, hdiag1 i]
   have hblocks : ∀ μ, ∀ s ∈ S, ∀ g ∈ coordBlockSL k (Jb μ), s * φ g = φ g * s := by
     intro μ s hs g hg
     rcases Nat.lt_or_ge (Jb μ).card 2 with h | h
@@ -579,7 +580,7 @@ theorem linear_split_inner_plane_centralizer_cores_centralize_blocks {p ℓ f : 
             · right
               intro hci
               exact h ((hmemJ (d i) c).mpr (hci ▸ rfl))
-          rw [hτ, CFSG.LinearGroups.coe_transvection, Matrix.add_apply, one_apply,
+          rw [hτ, CFSG.LinearGroups.coe_transvection, Matrix.add_apply, Matrix.one_apply,
             single_apply]
           rcases hr with h | h
           · simp [Ne.symm h]

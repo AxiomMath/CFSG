@@ -25,7 +25,7 @@ theorem eq_one_of_forall_mulVec {M : Matrix (Fin d) (Fin d) K} (h : âˆ€ v, M *áµ
   ext i j
   have e := congrFun (h (Pi.single j 1)) i
   rw [mulVec_single_one, Matrix.col_apply] at e
-  rw [e, Pi.single_apply, one_apply]
+  rw [e, Pi.single_apply, Matrix.one_apply]
 
 theorem eigM_neg (A : Matrix (Fin d) (Fin d) K) : eigM (-A) = eigP A := by
   ext v

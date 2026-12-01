@@ -52,7 +52,7 @@ theorem dual_cocycle_transvection_mem_span {b : LinearMap.BilinForm (ZMod 2) E}
       Submodule.span (ZMod 2) {b.flip v} := by
   have hc1 : (c : bilinIsometryGroup b → Module.Dual (ZMod 2) E) 1 = 0 := by
     have h := c.2 1 1
-    simp only [one_mul, map_one, Module.End.one_apply] at h
+    simp only [one_mul, map_one, one_apply_eq_self] at h
     rw [add_self_eq_zero_zmod_two] at h
     exact h
   by_cases hv : v = 0

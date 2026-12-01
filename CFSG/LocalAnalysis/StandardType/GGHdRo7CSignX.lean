@@ -53,9 +53,9 @@ private lemma hdRo7CSignXAux_signx_sq {p : ℕ} [Fact p.Prime] {V : Type} [AddCo
   change (a * a) (b i) = (1 : V ≃ₗ[ZMod p] V) (b i)
   by_cases hi : i = 0
   · subst hi
-    rw [LinearEquiv.mul_apply, ha0, map_neg, ha0, neg_neg]
+    rw [mul_apply_eq_comp, ha0, map_neg, ha0, neg_neg]
     rfl
-  · rw [LinearEquiv.mul_apply, hai i hi, hai i hi]
+  · rw [mul_apply_eq_comp, hai i hi, hai i hi]
     rfl
 
 private lemma hdRo7CSignXAux_commute_signx_sp {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -72,15 +72,15 @@ private lemma hdRo7CSignXAux_commute_signx_sp {p : ℕ} [Fact p.Prime] {V : Type
   by_cases hi : i = 0
   · subst hi
     have hL : (s * t) (b 0) = -b 0 := by
-      rw [LinearEquiv.mul_apply, htdef 0, hσ0, hc0, one_smul, hs0]
+      rw [mul_apply_eq_comp, htdef 0, hσ0, hc0, one_smul, hs0]
     have hR : (t * s) (b 0) = -b 0 := by
-      rw [LinearEquiv.mul_apply, hs0, map_neg, htdef 0, hσ0, hc0, one_smul]
+      rw [mul_apply_eq_comp, hs0, map_neg, htdef 0, hσ0, hc0, one_smul]
     rw [hL, hR]
   · have hσi : σ i ≠ 0 := fun h => hi (σ.injective (by rw [h, hσ0]))
     have hL : (s * t) (b i) = c i • b (σ i) := by
-      rw [LinearEquiv.mul_apply, htdef i, map_smul, hsi (σ i) hσi]
+      rw [mul_apply_eq_comp, htdef i, map_smul, hsi (σ i) hσi]
     have hR : (t * s) (b i) = c i • b (σ i) := by
-      rw [LinearEquiv.mul_apply, hsi i hi, htdef i]
+      rw [mul_apply_eq_comp, hsi i hi, htdef i]
     rw [hL, hR]
 
 private def hdRo7CSignXAux_twoSub {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.CosetTablePresented
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -110,7 +111,7 @@ theorem isSimpleGroup_psl_three_seven :
   CFSG.BenderSuzuki.External.huppert_II_6_13 (K := ZMod 7) 3 (by norm_num)
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
 
-@[expose] noncomputable def pslEquivProjSL [Fact (Nat.Prime 7)] :
+@[expose] noncomputable def pslEquivProjSL :
     ProjectiveSpecialLinearGroup (Fin 3) (ZMod 7) ≃*
       CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1) :=
   (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 3)

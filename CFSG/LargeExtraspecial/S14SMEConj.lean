@@ -30,7 +30,6 @@ theorem mem_M_conj_iff (S : Setting G) (g x : G) :
     g⁻¹ * x * g ∈ S.M ↔ Commute x (g * S.z * g⁻¹) := by
   rw [mem_centralizer_singleton_iff, ← SmithGraph.commute_conj_iff g x (g * S.z * g⁻¹),
     conj_conj_inv]
-  exact ⟨fun h => h, fun h => h⟩
 
 theorem mem_Qa_of_isConj_mul (h34a : SmithE34a) [Finite G] [IsSimpleGroup G] (S : Setting G)
     (hw : S.width = 10) (hU : Nonempty (Mbar0 S ≃* timmesfeldPSU 6)) {g x : G}

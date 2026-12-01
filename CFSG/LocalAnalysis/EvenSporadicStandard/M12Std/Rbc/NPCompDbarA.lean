@@ -53,14 +53,14 @@ theorem card_inf_centralizer_single_of_alt5 (e : ↥A ≃* alternatingGroup (Fin
       rw [Subgroup.mem_map] at hx
       obtain ⟨a, ha, rfl⟩ := hx
       exact Subgroup.mem_inf.mpr ⟨a.2, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp ha)⟩
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+        simpa using congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp ha).eq⟩
     · intro hx
       obtain ⟨hxA, hxc⟩ := Subgroup.mem_inf.mp hx
       rw [Subgroup.mem_map]
       refine ⟨⟨x, hxA⟩, ?_, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subtype.ext (by simpa using Subgroup.mem_centralizer_singleton_iff.mp hxc)
+      exact Subtype.ext (by simpa using (Subgroup.mem_centralizer_singleton_iff.mp hxc).eq)
   refine ⟨?_, ?_⟩
   · calc
       Nat.card ↥(A ⊓ centralizer ({c} : Set K))
@@ -75,7 +75,7 @@ theorem card_inf_centralizer_single_of_alt5 (e : ↥A ≃* alternatingGroup (Fin
   · intro a ha
     obtain ⟨haA, hac⟩ := Subgroup.mem_inf.mp ha
     have hcomm : (⟨a, haA⟩ : ↥A) * ⟨c, hcA⟩ = ⟨c, hcA⟩ * ⟨a, haA⟩ :=
-      Subtype.ext (by simpa using Subgroup.mem_centralizer_singleton_iff.mp hac)
+      Subtype.ext (by simpa using (Subgroup.mem_centralizer_singleton_iff.mp hac).eq)
     have haa := hall ⟨a, haA⟩ hcomm
     simpa using congrArg Subtype.val haa
 

@@ -33,17 +33,17 @@ theorem finrank_ker_sub_one_add_finrank_ker_add_one (h2 : (2 : F) ≠ 0) (σ : V
       rw [LinearMap.mem_ker]
       have h : (σ + 1) * (σ - 1) = σ * σ - 1 := by noncomm_ring
       have := congrArg (fun T : V →ₗ[F] V => T v) h
-      simp only [Module.End.mul_apply, hσ, sub_self, LinearMap.zero_apply] at this
+      simp only [mul_apply_eq_comp, hσ, sub_self, LinearMap.zero_apply] at this
       exact this
     · intro w hw
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hw
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hw
       refine ⟨-(2 : F)⁻¹ • w, ?_⟩
       have hσw : σ w = -w := eq_neg_of_add_eq_zero_left hw
       have hm : σ w - w = (-(2 : F)) • w := by
         rw [hσw, neg_smul, two_smul]
         abel
       calc (σ - 1) (-(2 : F)⁻¹ • w) = (-(2 : F)⁻¹) • (σ w - w) := by
-            rw [LinearMap.sub_apply, Module.End.one_apply, map_smul, smul_sub]
+            rw [LinearMap.sub_apply, one_apply_eq_self, map_smul, smul_sub]
         _ = (-(2 : F)⁻¹) • ((-(2 : F)) • w) := by rw [hm]
         _ = w := by rw [smul_smul, neg_mul_neg, inv_mul_cancel₀ h2, one_smul]
   rw [← hrange, add_comm, LinearMap.finrank_range_add_finrank_ker]
@@ -55,15 +55,15 @@ theorem finrank_le_sum_fixed (h2 : (2 : F) ≠ 0) (a b : V →ₗ[F] V) (ha : a 
   set E := LinearMap.ker (a + 1) with hE
   have hbE : ∀ w ∈ E, b w ∈ E := by
     intro w hw
-    rw [hE, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at hw ⊢
-    rw [← Module.End.mul_apply, hab, Module.End.mul_apply, ← map_add, hw, map_zero]
+    rw [hE, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at hw ⊢
+    rw [← mul_apply_eq_comp, hab, mul_apply_eq_comp, ← map_add, hw, map_zero]
   set b' : E →ₗ[F] E := b.restrict hbE with hb'
   have hb'2 : b' * b' = 1 := by
     apply LinearMap.ext
     intro w
     apply Subtype.ext
     change b (b w) = (w : V)
-    rw [← Module.End.mul_apply, hb, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hb, one_apply_eq_self]
   have h1 := finrank_ker_sub_one_add_finrank_ker_add_one h2 a ha
   have h2' := finrank_ker_sub_one_add_finrank_ker_add_one h2 b' hb'2
   have hle1 : (LinearMap.ker (b' - 1)).map E.subtype ≤ LinearMap.ker (b - 1) := by
@@ -78,12 +78,12 @@ theorem finrank_le_sum_fixed (h2 : (2 : F) ≠ 0) (a b : V →ₗ[F] V) (ha : a 
     rw [LinearMap.mem_ker]
     have hbw : b (w : V) = -(w : V) := by
       have := congrArg Subtype.val hw
-      simp only [hb', LinearMap.add_apply, LinearMap.restrict_apply, Module.End.one_apply,
+      simp only [hb', LinearMap.add_apply, LinearMap.restrict_apply, one_apply_eq_self,
         Submodule.coe_add, ZeroMemClass.coe_zero] at this
       exact eq_neg_of_add_eq_zero_left this
     have haw : a (w : V) = -(w : V) := by
       have : (a + 1) (w : V) = 0 := w.2
-      rw [LinearMap.add_apply, Module.End.one_apply] at this
+      rw [LinearMap.add_apply, one_apply_eq_self] at this
       exact eq_neg_of_add_eq_zero_left this
     change a (b (w : V)) - (w : V) = 0
     rw [hbw, map_neg, haw, neg_neg, sub_self]
@@ -110,13 +110,13 @@ variable {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V] [Finite
     intro u
     apply Subtype.ext
     change α 1 (u : V) = u
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   map_mul' a b := by
     apply LinearMap.ext
     intro u
     apply Subtype.ext
     change α (a * b) (u : V) = α a (α b u)
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 omit [FiniteDimensional F V] [Finite A] in
 theorem repRestrict_apply (α : Representation F A V) (U : Submodule F V)
@@ -139,7 +139,7 @@ theorem thirteen_le_finrank (h3 : (3 : F) ≠ 0) (hA : ∀ a : A, a ^ 3 = 1)
     have hle : U ≤ U.comap (α a) := by
       rw [hU, Submodule.span_le]
       rintro _ ⟨b, v, rfl⟩
-      rw [SetLike.mem_coe, Submodule.mem_comap, map_sub, ← Module.End.mul_apply, ← map_mul]
+      rw [SetLike.mem_coe, Submodule.mem_comap, map_sub, ← mul_apply_eq_comp, ← map_mul]
       have e : α (a * b) v - α a v = (α (a * b) v - v) - (α a v - v) := by abel
       rw [e]
       exact Submodule.sub_mem _ (Submodule.subset_span ⟨a * b, v, rfl⟩)
@@ -702,7 +702,7 @@ theorem frattiniRep_eq_one_of_coprime [IsElementaryAbelian q (P ⧸ frattini P)]
     intro x
     have h1 := congrArg (fun f : Module.End (ZMod q) (Additive (P ⧸ frattini P)) =>
       f (Additive.ofMul (x : P ⧸ frattini P))) h
-    simp only [frattiniRep_apply, Module.End.one_apply] at h1
+    simp only [frattiniRep_apply, one_apply_eq_self] at h1
     exact congrArg Additive.toMul h1
   have hqker := CFSG.OrderReductions.FrattiniAutomorphisms.frattini_automorphism_kernel_isPGroup
     q hP
@@ -1128,7 +1128,7 @@ theorem rank3II_4_20 : Item4_20 := by
       β ((ρV.comp φ) t v) = (ρV.comp φ) (θ t) (β v) := by
     intro t v
     change ρV n (ρV (φ t) v) = ρV (φ (θ t)) (ρV n v)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, hnφ]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, hnφ]
   have horb : ∀ W : Subgroup (Multiplicative F), W.index = 3 → ∀ i j : ℕ, i < 13 → j < 13 →
       W.map ((θ ^ i : Multiplicative F ≃* Multiplicative F) :
           Multiplicative F →* Multiplicative F) =

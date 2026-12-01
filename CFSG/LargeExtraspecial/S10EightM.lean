@@ -74,7 +74,7 @@ variable (S) in
   carrier := {x | (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v}
   mul_mem' := fun {x y} hx hy => by
     change ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
-    rw [Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [Subgroup.coe_mul, mul_apply_eq_comp]
     rw [show ((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v from hy]
     exact hx
   one_mem' := rfl
@@ -82,7 +82,7 @@ variable (S) in
     change ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
     have hx' : ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := hx
     conv_lhs => rw [← hx']
-    rw [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel]
+    rw [← mul_apply_eq_comp, ← Subgroup.coe_mul, inv_mul_cancel]
     rfl
 
 theorem mem_vecFix {v : S.Qt} {x : S.O} : x ∈ vecFix S v ↔ (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v :=

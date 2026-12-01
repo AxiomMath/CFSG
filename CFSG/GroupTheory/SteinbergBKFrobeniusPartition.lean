@@ -34,7 +34,7 @@ theorem frobenius_complement_partition [Finite G] {K R : Subgroup G} [K.Normal]
   · rw [Set.disjoint_right]
     rintro _ ⟨r, ⟨hr, hr1⟩, rfl⟩ hK
     have hrK : r ∈ K := by
-      have h := Subgroup.Normal.conj_mem inferInstance _ hK a
+      have h := (inferInstance : K.Normal).conj_mem _ hK a
       rwa [show a * (a⁻¹ * r * a) * a⁻¹ = r by group] at h
     exact hr1 (hKRd r hrK hr)
   · rw [Function.onFun, Set.disjoint_left]
@@ -50,7 +50,7 @@ theorem frobenius_complement_partition [Finite G] {K R : Subgroup G} [K.Normal]
       refine hKRd _ ?_ (mul_mem hs (inv_mem hr))
       rw [hs', show (b * a⁻¹) * r * (b * a⁻¹)⁻¹ * r⁻¹ =
         (b * a⁻¹) * (r * (b * a⁻¹)⁻¹ * r⁻¹) by group]
-      exact mul_mem hc (Subgroup.Normal.conj_mem inferInstance _ (inv_mem hc) r)
+      exact mul_mem hc ((inferInstance : K.Normal).conj_mem _ (inv_mem hc) r)
     have hsr2 : s = r := mul_inv_eq_one.mp hsr1
     have hcomm : (b * a⁻¹) * r = r * (b * a⁻¹) := by
       calc (b * a⁻¹) * r = (b * a⁻¹) * r * (b * a⁻¹)⁻¹ * (b * a⁻¹) := by group

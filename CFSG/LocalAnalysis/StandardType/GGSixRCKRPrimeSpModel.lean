@@ -79,7 +79,7 @@ theorem rckSp_exists_longRoot {n : ℕ} (hn : 1 ≤ n) (g : ℕ) :
   have hrank : (ggU .PSp n g).D.rank = n := rfl
   obtain ⟨β, hβ, hmax⟩ :=
     CFSG.StandardType.exists_maxHeight (D := (ggU .PSp n g).D) (by rw [hrank]; omega)
-  exact ⟨β, hβ, 1, β, hβ, hmax, by rw [map_one, Module.End.one_apply]⟩
+  exact ⟨β, hβ, 1, β, hβ, hmax, by rw [map_one, one_apply_eq_self]⟩
 
 theorem rckSp_nonempty_equiv (n : ℕ) {K : Type} [Field K] {g : ℕ} (e : K ≃+* GaloisField 2 g) :
     Nonempty (StatedSp n K ≃* (ggU .PSp n g).K) := by

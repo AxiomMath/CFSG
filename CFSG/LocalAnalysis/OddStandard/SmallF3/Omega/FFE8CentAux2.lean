@@ -51,7 +51,7 @@ private lemma fk3_conj_apply_of_mul_eq [FiniteDimensional (ZMod 3) V] {e e'' : O
       (δ : V ≃ₗ[ZMod 3] V) * (e'' : V ≃ₗ[ZMod 3] V) := by
     rw [← h']
     group
-  simpa only [LinearEquiv.mul_apply] using
+  simpa only [mul_apply_eq_comp] using
     congrArg (fun g : V ≃ₗ[ZMod 3] V => g v) hconj
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -67,7 +67,7 @@ private lemma fk3_conj_apply_of_mul_eq_neg [FiniteDimensional (ZMod 3) V] {e e''
       (δ : V ≃ₗ[ZMod 3] V) * ((e'' : V ≃ₗ[ZMod 3] V) * (piOrth Q : V ≃ₗ[ZMod 3] V)) := by
     rw [← h']
     group
-  simpa only [LinearEquiv.mul_apply, coe_piOrth_apply, map_neg] using
+  simpa only [mul_apply_eq_comp, coe_piOrth_apply, map_neg] using
     congrArg (fun g : V ≃ₗ[ZMod 3] V => g v) hconj
 
 theorem ffOutFFE8Cent_conj {E : Subgroup (OGroup Q)} {Ē : Subgroup (ProjSim Q)}

@@ -92,7 +92,7 @@ theorem stab_fixes_lift (ρ : alternatingGroup (Fin 7) →* Module.End (ZMod 2) 
     simp only [hs, Finset.mem_compl, Finset.mem_singleton]
     exact fun h => hi (by rw [h]; exact ha)
   obtain ⟨g, hg⟩ := (alternatingGroup.mem_range_ofSubtype_iff s a).2 hsupp
-  have hψg : ψ' g = 1 := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker ψ'
+  have hψg : ψ' g = 1 := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ψ'
     (by rw [commutator_alternatingGroup_eq_top hcard]; exact Subgroup.mem_top g))
   have h3 : ρ a n0 - n0 = 0 := by
     change Multiplicative.ofAdd (ρ (alternatingGroup.ofSubtype s g) n0 - n0) = 1 at hψg

@@ -39,9 +39,9 @@ private lemma l48dA_P_apply_of_fix {K : Type*} [Field K] [CharP K 2] [Finite K] 
     {Z : Module.End K V} {v : V} (hv : Z v = v) :
     l48dA_P Z v = v := by
   change ((Z ^ 2 + Z + 1 : Module.End K V)) v = v
-  simp only [LinearMap.add_apply, Module.End.one_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self]
   have hZ2 : (Z ^ 2) v = v := by
-    calc (Z ^ 2) v = Z (Z v) := by rw [pow_two, Module.End.mul_apply]
+    calc (Z ^ 2) v = Z (Z v) := by rw [pow_two, mul_apply_eq_comp]
       _ = Z v := congrArg Z hv
       _ = v := hv
   rw [hZ2, hv]
@@ -67,11 +67,11 @@ private lemma l48dA_mem_fix_iff {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
       { carrier := {u | (ρ u : Module.End K V) v = v}
         one_mem' := by
           change (ρ 1 : Module.End K V) v = v
-          rw [map_one, Units.val_one, Module.End.one_apply]
+          rw [map_one, Units.val_one, one_apply_eq_self]
         mul_mem' := by
           intro a b ha hb
           change (ρ (a * b) : Module.End K V) v = v
-          rw [map_mul, Units.val_mul, Module.End.mul_apply, hb, ha]
+          rw [map_mul, Units.val_mul, mul_apply_eq_comp, hb, ha]
         inv_mem' := by
           intro a ha
           change (ρ a⁻¹ : Module.End K V) v = v
@@ -79,7 +79,7 @@ private lemma l48dA_mem_fix_iff {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
               = (ρ a⁻¹ : Module.End K V) ((ρ a : Module.End K V) v) := by rw [ha]
             _ = (ρ (a⁻¹ * a) : Module.End K V) v :=
                   (SmallRule.rho_mul_apply ρ a⁻¹ a v).symm
-            _ = v := by rw [inv_mul_cancel, map_one, Units.val_one, Module.End.one_apply] }
+            _ = v := by rw [inv_mul_cancel, map_one, Units.val_one, one_apply_eq_self] }
     have hzS : z ∈ S := h
     exact Subgroup.zpowers_le.mpr hzS
 
@@ -112,7 +112,7 @@ theorem ggB2der_fix_orth_decomp {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
   have hPmem : ∀ v : V, l48dA_P Z v ∈ W0 := by
     intro v
     rw [hmem (l48dA_P Z v)]
-    rw [← Module.End.mul_apply, hZP]
+    rw [← mul_apply_eq_comp, hZP]
   have hdisj_range : W0 ⊓ LinearMap.range (Z - 1) = ⊥ := by
     rw [eq_bot_iff]
     intro v hv
@@ -121,14 +121,14 @@ theorem ggB2der_fix_orth_decomp {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
     obtain ⟨hvW, u, hu⟩ := hv
     have h1 : l48dA_P Z v = v := l48dA_P_apply_of_fix ((hmem v).mp hvW)
     have h2 : l48dA_P Z v = 0 := by
-      rw [← hu, ← Module.End.mul_apply, hPsub, LinearMap.zero_apply]
+      rw [← hu, ← mul_apply_eq_comp, hPsub, LinearMap.zero_apply]
     rw [h1] at h2
     exact h2
   have hsup_range : W0 ⊔ LinearMap.range (Z - 1) = ⊤ := by
     rw [eq_top_iff]
     intro v _
     have h := congrArg (fun f : Module.End K V => f v) (l48dA_decomp Z)
-    rw [LinearMap.add_apply, Module.End.mul_apply, Module.End.one_apply] at h
+    rw [LinearMap.add_apply, mul_apply_eq_comp, one_apply_eq_self] at h
     rw [← h]
     exact Submodule.add_mem_sup (hPmem v) ⟨Z v, rfl⟩
   have hcompl_range : IsCompl W0 (LinearMap.range (Z - 1)) := by
@@ -139,7 +139,7 @@ theorem ggB2der_fix_orth_decomp {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
       exact hsup_range
   have hker_sub : LinearMap.ker (Z - 1) = W0 := by
     ext v
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     exact (hmem v).symm
   have hfr_range : finrank K (LinearMap.range (Z - 1)) = finrank K V - finrank K W0 := by
     have hrk := LinearMap.finrank_range_add_finrank_ker (Z - 1)
@@ -157,7 +157,7 @@ theorem ggB2der_fix_orth_decomp {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
       calc B w (Z u) = B (Z w) (Z u) := by rw [hwZ]
         _ = B w u := by simpa only [hZ] using hiso z w u
     calc B w ((Z - 1) u) = B w (Z u - u) := by
-            rw [LinearMap.sub_apply, Module.End.one_apply]
+            rw [LinearMap.sub_apply, one_apply_eq_self]
       _ = B w (Z u) - B w u := map_sub (B w) (Z u) u
       _ = 0 := by rw [hisow, sub_self]
   have : FiniteDimensional K (B.orthogonal W0) :=
@@ -196,7 +196,7 @@ theorem ggB2der_fix_orth_decomp {K : Type*} [Field K] [CharP K 2] [Finite K] {V 
         _ = (ρ g⁻¹ : Module.End K V) w := by rw [hwZ]
     have hv' : (ρ g⁻¹ : Module.End K V) ((ρ g : Module.End K V) v) = v := by
       rw [← SmallRule.rho_mul_apply ρ g⁻¹ g v, inv_mul_cancel, map_one, Units.val_one,
-        Module.End.one_apply]
+        one_apply_eq_self]
     calc B w ((ρ g : Module.End K V) v)
         = B ((ρ g⁻¹ : Module.End K V) w)
             ((ρ g⁻¹ : Module.End K V) ((ρ g : Module.End K V) v)) :=

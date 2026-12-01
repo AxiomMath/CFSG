@@ -57,7 +57,7 @@ theorem exists_eichler_of_fix_perp (hQ : (polarBilin Q).Nondegenerate) {o : V �
       neg_smul, sub_neg_eq_add]
   obtain ⟨k, hk⟩ : ∃ k : V ≃ₗ[K] V, k = (eichler Q u w)⁻¹ * o := ⟨_, rfl⟩
   have hkv : ∀ v, k v = (eichler Q u w)⁻¹ (o v) := fun v => by
-    rw [hk, LinearEquiv.mul_apply]
+    rw [hk, mul_apply_eq_comp]
   have hko : k ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rw [hk]
     exact (TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem

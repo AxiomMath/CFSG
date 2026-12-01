@@ -138,7 +138,7 @@ theorem ggModelLayerCyclic_slConjugation {n : ℕ} {F : Type} [Field F] [Finite 
     rw [← hperf, Subgroup.map_commutator]
     refine (Subgroup.commutator_mono le_top le_top).trans ?_
     rw [← _root_.commutator_def, hιdef, SpecialLinearGroup.range_toGL_eq_ker_det]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have hSmap : ∀ b, (S' b).map ι = (blockSL D d b.1).map θ := fun b =>
     Subgroup.map_comap_eq_self (hSrange b)
   have hÑmap : (⨆ b, S' b).map ι = (LayerFacts.goodSL D d).map θ := by
@@ -167,7 +167,7 @@ theorem ggModelLayerCyclic_slConjugation {n : ℕ} {F : Type} [Field F] [Finite 
     calc LayerFacts.ggDer (C₀.map ι) k ≤ LayerFacts.ggDer θ.range k :=
           LayerFacts.ggDer_mono (by rw [hC₀θ]; exact Subgroup.map_comap_le _ _) k
       _ = (LayerFacts.ggDer ⊤ k).map θ := by rw [LayerFacts.map_ggDer, ← MonoidHom.range_eq_map]
-      _ = (derivedSeries _ k).map θ := by rw [LayerFacts.ggDer_top]
+      _ = (Subgroup.derivedSeries _ k).map θ := by rw [LayerFacts.ggDer_top]
       _ ≤ (LayerFacts.goodSL D d).map θ := Subgroup.map_mono hk
   have hZ : ∀ z ∈ ⨆ b, S' b, (∀ y ∈ ⨆ b, S' b, z * y = y * z) → z ^ 2 = 1 → z = 1 := by
     intro z hz hzc hz2

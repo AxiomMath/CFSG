@@ -109,14 +109,16 @@ theorem submatrix_mul_of_cuts [Fintype ι] [Fintype κ] [Semiring R] {pos : κ �
     (hN : ∀ u w, pos w < b → b ≤ pos u → N u w = 0) :
     (M * N).submatrix φ φ = M.submatrix φ φ * N.submatrix φ φ := by
   ext i j
-  simp only [submatrix_apply, mul_apply]
+  simp only [submatrix_apply]
   symm
   refine Fintype.sum_of_injective φ hφ _ _ (fun w hw => ?_) fun _ => rfl
   rw [hrange, not_and_or, not_le, not_lt] at hw
   have hi := (hrange (φ i)).mp ⟨i, rfl⟩
   have hj := (hrange (φ j)).mp ⟨j, rfl⟩
   rcases hw with hw | hw
-  · rw [hM _ _ hw hi.1, zero_mul]
-  · rw [hN _ _ hj.2 hw, mul_zero]
+  · show M (φ i) w * N w (φ j) = 0
+    rw [hM _ _ hw hi.1, zero_mul]
+  · show M (φ i) w * N w (φ j) = 0
+    rw [hN _ _ hj.2 hw, mul_zero]
 
 end CFSG.AGLEmbedding.LeviBlock

@@ -148,7 +148,7 @@ private theorem kgLangCFamAux_cycW_inn {p : ℕ} {R : Type} [Group R] (F : Set (
   let J : Subgroup (MulAut R) := (MulAut.conj : R →* MulAut R).range
   have : J.Normal := ggInnNormal R
   have hJcoe : (J : Set (MulAut R)) = LargeEvenInnSet R := rfl
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (Subgroup.closure F)).mp hcycF
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (Subgroup.closure F)).mp hcycF
   have hgmem : g ∈ Subgroup.closure F := hg ▸ Subgroup.mem_zpowers g
   refine ⟨J, J ⊔ Subgroup.zpowers g, hJcoe, le_sup_left, inferInstance, ?_, ?_⟩
   · refine ⟨g, Subgroup.mem_sup_right (Subgroup.mem_zpowers g), fun s hs => ?_⟩

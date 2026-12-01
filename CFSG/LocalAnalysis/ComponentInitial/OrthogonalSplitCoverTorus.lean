@@ -29,13 +29,13 @@ theorem swapAll_mem_orthogonalGroup :
 
 theorem swapAll_mul_self : swapAll r K * swapAll r K = 1 :=
   LinearEquiv.ext fun v => funext fun c => by
-    rw [LinearEquiv.mul_apply, swapAll_apply, swapAll_apply, Sum.swap_swap]
+    rw [mul_apply_eq_comp, swapAll_apply, swapAll_apply, Sum.swap_swap]
     rfl
 
 theorem swapAll_mul_torusElt_mul_swapAll (d : Fin r → Kˣ) :
     swapAll r K * torusElt r K d * swapAll r K = torusElt r K d⁻¹ := by
   refine LinearEquiv.ext fun v => funext fun c => ?_
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, swapAll_apply, torusElt_apply, swapAll_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, swapAll_apply, torusElt_apply, swapAll_apply,
     Sum.swap_swap, torusElt_apply]
   rcases c with i | i <;> simp
 

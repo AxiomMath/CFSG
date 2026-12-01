@@ -21,6 +21,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -33,7 +34,7 @@ open CFSG.ComponentClassification.SymmetricLocal
 open CFSG.ComponentClassification.CatalogueBLinearTwoModel (pslModelEquivCoordinateG)
 open CFSG.ComponentClassification.ClassicalModelStatedBridge (classicalModel_psl_of_stated)
 
-theorem classicalModel_psl_two_seven_of_mulEquiv {J : Type} [Group J] [Fact (Nat.Prime 7)]
+theorem classicalModel_psl_two_seven_of_mulEquiv {J : Type} [Group J]
     (ψ : J ≃* GL (Fin 3) (ZMod 2)) :
     center J = ⊥ ∧ Assembly.ComponentType.ClassicalModel (J ⧸ center J) .PSL 2 7 1 := by
   let e₃ : SpecialLinearGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
@@ -68,7 +69,7 @@ theorem false_of_alternating_of_psl_two_seven_source {A : Type} [Group A] [Finit
     {W : Subgroup A} [W.Normal] (hWsimple : IsSimpleGroup W) (hWnonab : ∃ x y : W, x * y ≠ y * x)
     (hCW : centralizer (W : Set A) = ⊥) {a : A} (ha : orderOf a = 2) {L : Subgroup A}
     (hLW : L ≤ W) (hL : CFSG.Assembly.IsComponentOf L (centralizer ({a} : Set A)))
-    (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup L) [Fact (Nat.Prime 7)]
+    (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup L)
     (hsrc : Assembly.ComponentType.ClassicalModel (L ⧸ center L) .PSL 2 7 1) {n : ℕ}
     (hn : 5 ≤ n) (φ : W ≃* alternatingGroup (Fin n)) : False := by
   have hsel := faithful_alternating_socle_small_standard_source_selector_of_psl_two_or_alt_seven

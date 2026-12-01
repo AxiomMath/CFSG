@@ -26,7 +26,7 @@ private lemma cSide_linFix_card_fixed_eq_card_ker {V : Type*} [AddCommGroup V]
       Nat.card (LinearMap.ker ((b : V →ₗ[ZMod 2] V) + 1)) := by
   refine Nat.card_congr (Equiv.subtypeEquivRight ?_)
   intro v
-  rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+  rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
   constructor
   · intro h
     have h' : (b : V →ₗ[ZMod 2] V) v = v := by simpa using h
@@ -72,10 +72,10 @@ theorem cSide_card_fix_of_free {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [
       simpa using congrArg (fun e : V ≃ₗ[ZMod 2] V => e w) hb
     have hbb : (b : V →ₗ[ZMod 2] V) ((b : V →ₗ[ZMod 2] V) v) = v := by
       have h := LinearMap.congr_fun hbEnd v
-      rwa [Module.End.mul_apply, Module.End.one_apply] at h
+      rwa [mul_apply_eq_comp, one_apply_eq_self] at h
     rw [LinearMap.comp_apply]
     change ((b : V →ₗ[ZMod 2] V) + 1) (((b : V →ₗ[ZMod 2] V) + 1) v) = 0
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.add_apply, one_apply_eq_self]
     rw [map_add, hbb]
     rw [add_assoc, ← add_assoc ((b : V →ₗ[ZMod 2] V) v) ((b : V →ₗ[ZMod 2] V) v) v,
       cSide_linFix_add_self ((b : V →ₗ[ZMod 2] V) v), zero_add, cSide_linFix_add_self v]
@@ -106,7 +106,7 @@ theorem cSide_exists_fixed_of_pGroup {V : Type} [AddCommGroup V] [Module (ZMod 2
         rw [map_one, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
       mul_smul := fun h₁ h₂ v => by
         change ρ (h₁ * h₂) v = ρ h₁ (ρ h₂ v)
-        rw [map_mul, LinearEquiv.mul_apply] }
+        rw [map_mul, mul_apply_eq_comp] }
   let : MulAction H V := act
   have hfixed : (0 : V) ∈ MulAction.fixedPoints H V := fun h => map_zero (ρ h)
   obtain ⟨b, hb, hb0⟩ := hH.exists_fixed_point_of_prime_dvd_card_of_fixed_point V hdvd hfixed

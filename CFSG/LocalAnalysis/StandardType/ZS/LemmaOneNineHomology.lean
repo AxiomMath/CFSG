@@ -16,7 +16,7 @@ private theorem tv_pow_apply {K V : Type*} [CommRing K] [AddCommGroup V] [Module
   | succ k ih =>
       have hk : (k : K) * ψ v + ψ v = ((k + 1 : ℕ) : K) * ψ v := by
         push_cast; ring
-      rw [pow_succ', LinearEquiv.mul_apply, ih, hg, map_add, map_smul, hψu, smul_zero,
+      rw [pow_succ', mul_apply_eq_comp, ih, hg, map_add, map_smul, hψu, smul_zero,
         add_zero, add_assoc, ← add_smul, ← hk]
 
 private theorem isTransvectionLin_pow {p : ℕ} [Fact p.Prime]
@@ -137,7 +137,7 @@ theorem conj (h : IsHomologyWith τ g c φ) (k : U ≃ₗ[K] U) :
     IsHomologyWith τ (k * g * k⁻¹) (k c) (φ ∘ₗ (k.symm : U →ₗ[K] U)) := by
   refine ⟨?_, fun v => ?_⟩
   · simpa [LinearMap.comp_apply] using h.1
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, h.2, map_add, map_smul]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, h.2, map_add, map_smul]
     simp [LinearMap.comp_apply]
 
 theorem type_ne_zero (h : IsHomologyWith τ g c φ) : τ ≠ 0 := by
@@ -307,13 +307,13 @@ theorem mem_scalarHull_iff {G : Subgroup (U ≃ₗ[K] U)} {g : U ≃ₗ[K] U} :
     obtain ⟨h, hhG, z, hzZ, hzg⟩ := hmem.mp hg
     obtain ⟨a, haz⟩ := exists_smulOfUnit_of_mem_closure hzZ
     refine ⟨h, hhG, a, fun v => ?_⟩
-    rw [← hzg, ← haz, LinearEquiv.mul_apply]
+    rw [← hzg, ← haz, mul_apply_eq_comp]
     change h ((a : K) • v) = (a : K) • h v
     rw [map_smul]
   · rintro ⟨h, hhG, a, ha⟩
     have hg : g = (LinearEquiv.smulOfUnit a : U ≃ₗ[K] U) * h := by
       ext v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       change g v = (a : K) • h v
       exact ha v
     rw [hg, scalarHull]
@@ -350,7 +350,7 @@ theorem transvectionFree_scalarHull {G : Subgroup (U ≃ₗ[ZMod p] U)}
   obtain ⟨h, hhG, a, ha⟩ := hg
   have hg_eq : g = (LinearEquiv.smulOfUnit a : U ≃ₗ[ZMod p] U) * h := by
     ext v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change g v = (a : ZMod p) • h v
     exact ha v
   have hh_eq : h = (LinearEquiv.smulOfUnit a : U ≃ₗ[ZMod p] U)⁻¹ * g := by

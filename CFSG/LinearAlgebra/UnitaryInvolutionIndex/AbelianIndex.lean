@@ -36,8 +36,8 @@ theorem glMap_apply_injective (k : Type*) [Field k] [Algebra F k] (g : GL n F) :
     Function.Injective (glMap k g) := by
   intro v w hvw
   have h := congrArg (glMap k g⁻¹) hvw
-  rwa [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Module.End.one_apply, Module.End.one_apply] at h
+  rwa [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+    one_apply_eq_self, one_apply_eq_self] at h
 
 theorem exists_charP_of_card_eq_sq [Finite F] {q : ℕ} (hq : IsPrimePow q)
     (hF : Nat.card F = q ^ 2) : ∃ ℓ f : ℕ, ℓ.Prime ∧ 0 < f ∧ ℓ ^ f = q ∧ CharP F ℓ := by

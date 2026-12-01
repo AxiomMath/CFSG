@@ -213,7 +213,7 @@ theorem conjσ_conjσ (g : elementaryGroup (quadOdd 3 K)) : X.conjσ (X.conjσ g
     _ = g := by rw [X.σ_mul_σ, one_mul, mul_one]
 
 theorem σ_σ (v : Fin 3 ⊕ Fin 3 ⊕ Unit → K) : X.σ (X.σ v) = v := by
-  rw [← LinearEquiv.mul_apply, X.σ_mul_σ]
+  rw [← mul_apply_eq_comp, X.σ_mul_σ]
   rfl
 
 theorem σ_g₀_σ : X.σ * X.g₀ * X.σ⁻¹ = X.g₂ := by rw [X.sigma_mul_g₀, mul_inv_cancel_right]

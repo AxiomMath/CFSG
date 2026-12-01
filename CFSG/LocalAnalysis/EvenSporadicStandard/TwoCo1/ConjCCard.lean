@@ -53,7 +53,8 @@ theorem card_ker_commHom (π : C →* G) (hz : π.ker ≤ center C) (y : C) :
         ((hmk k.1).1 (MonoidHom.mem_ker.1 k.2))⟩
       invFun := fun d => ⟨⟨d.1, by
           have h := mem_centralizer_singleton_iff.1 d.2
-          rw [mem_comap, mem_centralizer_singleton_iff, ← map_mul, ← map_mul, h]⟩, by
+          rw [mem_comap, mem_centralizer_singleton_iff]
+          exact h.map π⟩, by
           rw [MonoidHom.mem_ker, hmk]
           exact mem_centralizer_singleton_iff.1 d.2⟩
       left_inv := fun k => rfl

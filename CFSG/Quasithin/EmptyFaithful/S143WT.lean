@@ -239,7 +239,7 @@ theorem fixedPointFree_of_card_nine [Finite V] {B : LinearMap.BilinForm (ZMod 2)
     obtain ⟨g, hg, hgc, -⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_isometry_apply_pair (B := B)
         hB.1 hnd hf hf'
-    exact ⟨⟨g, TauCeti.BilinForm.mem_isometryGroup_iff.1 hg⟩, hgc⟩
+    exact ⟨⟨g, LinearMap.BilinForm.mem_isometryGroup_iff.1 hg⟩, hgc⟩
   have horb : MulAction.orbit ↥(spSub B) c = {u : V | u ≠ 0} := by
     ext u
     rw [MulAction.mem_orbit_iff]

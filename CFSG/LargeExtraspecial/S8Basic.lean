@@ -198,7 +198,7 @@ theorem mem_zpowers_of_mem_Nbar_of_fix_Wt (hgen : PairGen S g t)
     have hw' := apply_mem_Wt H (inv_mem hr) hw
     change ((r : S.Qt ≃ₗ[ZMod 2] S.Qt) * (y : S.Qt ≃ₗ[ZMod 2] S.Qt) *
       ((r⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) w = w
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, (hKmem y).mp hy _ hw',
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, (hKmem y).mp hy _ hw',
       apply_inv_apply_O]
   by_contra hxt
   have hne : nqImage S g t K ≠ ⊥ := by

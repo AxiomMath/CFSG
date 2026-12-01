@@ -20,7 +20,7 @@ variable {F : Type*} [Field F] {W : Type*} [AddCommGroup W] [Module F W]
   map_one' := LinearMap.ext fun x => by
     change Submodule.prodEquivOfIsCompl U P hc (LinearMap.prodMap LinearMap.id 1
       ((Submodule.prodEquivOfIsCompl U P hc).symm x)) = x
-    rw [LinearMap.prodMap_apply, LinearMap.id_apply, Module.End.one_apply, Prod.mk.eta,
+    rw [LinearMap.prodMap_apply, LinearMap.id_apply, one_apply_eq_self, Prod.mk.eta,
       LinearEquiv.apply_symm_apply]
   map_mul' g h := LinearMap.ext fun x => by
     change Submodule.prodEquivOfIsCompl U P hc (LinearMap.prodMap LinearMap.id (g * h)
@@ -88,11 +88,11 @@ theorem exists_extGL_eq (hc : IsCompl U P) (g : LinearMap.GeneralLinearGroup F W
     ∃ g' : LinearMap.GeneralLinearGroup F P, extGL hc g' = g ∧
       ∀ p : P, ((g' : P →ₗ[F] P) p : W) = (g : W →ₗ[F] W) p := by
   have h1 : ∀ x, (g : W →ₗ[F] W) (((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) x) = x :=
-    fun x => by rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    fun x => by rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have h2 : ∀ x, ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) ((g : W →ₗ[F] W) x) = x :=
-    fun x => by rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    fun x => by rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   let g' : LinearMap.GeneralLinearGroup F P :=
     ⟨LinearMap.restrict (g : W →ₗ[F] W) hP,
       LinearMap.restrict ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) hP',

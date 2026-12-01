@@ -87,9 +87,7 @@ theorem k33_holds
     exact k33Models_of_index hbr
       (CFSG.GH74.card_of_isSporadic_J1 ⟨MulEquiv.refl _⟩)
       CFSG.SectionRank.sporadicThreeRankWitnesses
-      (fun hN => by
-        have : Nontrivial CFSG.Blueprint.NativeSporadic.M := hN
-        exact CFSG.SectionRank.M_nontrivial_elementary_three_rank_four)
+      (fun hN => CFSG.SectionRank.M_nontrivial_elementary_three_rank_four hN)
       i hs hna (e0.symm.trans e) h2
 
 end CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route

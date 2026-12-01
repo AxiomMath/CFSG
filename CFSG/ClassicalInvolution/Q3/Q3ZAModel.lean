@@ -256,7 +256,8 @@ local macro "act_simp" : tactic =>
     sb_usl_e0, sb_usl_e1, sb_usl_f0, sb_usl_f1, sb_lsl_e0, sb_lsl_e1, sb_lsl_f0, sb_lsl_f1,
     w1_e0, w1_e1, w1_f0, w1_f1, w0_e0, w0_e1, w0_f0, w0_f1, w1i_e0, w1i_e1, w1i_f0, w1i_f1,
     w0i_e0, w0i_e1, w0i_f0, w0i_f1, li0_e0, li0_e1, li0_f0, li0_f1, li1_e0, li1_e1, li1_f0,
-    li1_f1, Matrix.mulVec_add, Matrix.mulVec_neg, Matrix.mulVec_smul, Matrix.mulVec_sub])
+    li1_f1, Matrix.mulVec_add, Matrix.mulVec_neg, Matrix.mulVec_smul, Matrix.mulVec_sub,
+    neg_smul, smul_neg, one_smul, neg_neg, neg_add, neg_sub, sub_neg_eq_add, sub_eq_add_neg])
 
 theorem weyl₁_conj_conj : weyl₁ * (weyl₁ * sbU * weyl₁⁻¹) * weyl₁⁻¹ = sbU⁻¹ := by
   have h : weyl₁ * (weyl₁ * sbU * weyl₁⁻¹) * weyl₁⁻¹ =
@@ -264,11 +265,11 @@ theorem weyl₁_conj_conj : weyl₁ * (weyl₁ * sbU * weyl₁⁻¹) * weyl₁�
     rw [← weyl₁_mul_self]
     group
   rw [h, mul_inv_eq_iff_eq_mul, sbU_eq, sb_usl_inv]
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp
 
 theorem weyl₀_conj : weyl₀ * (weyl₁ * sbU * weyl₁⁻¹) * weyl₀⁻¹ = sbL⁻¹ := by
   rw [mul_inv_eq_iff_eq_mul, sbL_eq, sb_lsl_inv]
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp
 
 @[expose] noncomputable def swapElt : StatedSp 2 F3 := sb wSL * longInv F3 2 1
 
@@ -306,7 +307,8 @@ local macro "act_simp'" : tactic =>
   `(tactic| simp only [map_mul, ← Matrix.mulVec_mulVec, sb_usl_e0, sb_usl_e1, sb_usl_f0,
     sb_usl_f1, sb_lsl_e0, sb_lsl_e1, sb_lsl_f0, sb_lsl_f1, swap_e0, swap_e1, swap_f0, swap_f1,
     li0_e0, li0_e1, li0_f0, li0_f1, Matrix.mulVec_add, Matrix.mulVec_neg, Matrix.mulVec_smul,
-    Matrix.mulVec_sub, map_one, Matrix.one_mulVec])
+    Matrix.mulVec_sub, map_one, Matrix.one_mulVec,
+    neg_smul, smul_neg, one_smul, neg_neg, neg_add, neg_sub, sub_neg_eq_add, sub_eq_add_neg])
 
 theorem swapElt_mul_self : swapElt * swapElt = 1 := by
   refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp'
@@ -335,10 +337,10 @@ theorem iota_apply (x : StatedSp 2 F3) : iotaHom x = longInv F3 2 0 * x * (longI
 
 theorem iota_sb_usl (t : F3) : iotaHom (sb (usl t)) = sb (usl (-t)) := by
   rw [iota_apply, mul_inv_eq_iff_eq_mul]
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp'; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp'
 
 theorem iota_sb_lsl (t : F3) : iotaHom (sb (lsl t)) = sb (lsl (-t)) := by
   rw [iota_apply, mul_inv_eq_iff_eq_mul]
-  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> (act_simp'; try module)
+  refine eq_of_mulVec_basis ?_ ?_ ?_ ?_ <;> act_simp'
 
 end CFSG.ClassicalInvolution.Q3.Q3ZA

@@ -90,11 +90,11 @@ variable {G : Type*} [Group G]
       ∀ z ∈ S, (∀ y ∈ S, z * y = y * z) → z ^ 2 = 1 → z = 1))
 
 theorem ggDer_eq_map_derivedSeries (U : Subgroup G) (k : ℕ) :
-    LayerFacts.ggDer U k = (derivedSeries U k).map U.subtype := by
+    LayerFacts.ggDer U k = (Subgroup.derivedSeries U k).map U.subtype := by
   induction k with
-  | zero => rw [LayerFacts.ggDer_zero, derivedSeries_zero, ← MonoidHom.range_eq_map,
+  | zero => rw [LayerFacts.ggDer_zero, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  | succ k ih => rw [LayerFacts.ggDer_succ, ih, derivedSeries_succ, Subgroup.map_commutator]
+  | succ k ih => rw [LayerFacts.ggDer_succ, ih, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
 
 theorem exists_ggDer_eq_bot {U : Subgroup G} (hU : Group.IsSolvable U) :
     ∃ k, LayerFacts.ggDer U k = ⊥ := by

@@ -581,7 +581,7 @@ theorem solvable_sup_T_centSection
   have hQ2 : IsPGroup 2 (↥Y ⧸ N) :=
     CFSG.GroupTheory.isPGroup_quotient_sup_left (p := 2) D.sylowM.isPGroup
   have hQsolv : Group.IsSolvable (↥Y ⧸ N) :=
-    @IsNilpotent.to_isSolvable (↥Y ⧸ N) _ (hQ2.isNilpotent)
+    @Group.IsNilpotent.to_isSolvable (↥Y ⧸ N) _ (hQ2.isNilpotent)
   exact Group.isSolvable_of_subgroup_quotient N
 
 theorem pRank_five_sup_le_one

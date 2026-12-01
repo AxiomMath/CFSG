@@ -37,7 +37,7 @@ private theorem mem_map_equiv_apply_iff {K : Subgroup M} {a : M} :
 private theorem map_mem_centralizer {s c : M} (hc : c ∈ Subgroup.centralizer ({s} : Set M)) :
     e c ∈ Subgroup.centralizer ({e s} : Set N) := by
   rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-  rw [← map_mul, ← map_mul, hc]
+  exact hc.map e
 
 private theorem mem_centralizer_of_map {s c : M}
     (hc : e c ∈ Subgroup.centralizer ({e s} : Set N)) :

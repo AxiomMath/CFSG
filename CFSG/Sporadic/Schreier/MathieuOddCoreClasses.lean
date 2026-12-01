@@ -22,7 +22,8 @@ variable {M : Type*} [Group M]
 
 theorem mem_centralizerIn {H : Subgroup M} {u x : M} :
     x ∈ centralizerIn H u ↔ x ∈ H ∧ x * u = u * x := by
-  rw [centralizerIn, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+  rw [centralizerIn, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute]
+  rfl
 
 theorem conjClass_finite (H : Subgroup M) [Finite H] (u : M) : (conjClass H u).Finite := by
   have : conjClass H u = Set.range fun c : H => (c : M) * u * (c : M)⁻¹ := by

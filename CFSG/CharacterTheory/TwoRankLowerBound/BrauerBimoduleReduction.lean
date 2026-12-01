@@ -29,7 +29,7 @@ theorem subgroupBimoduleProjection_idempotent {ring group : Type*} [CommRing rin
   apply isIdempotentElem_iff.mpr
   apply LinearMap.ext
   intro value
-  simp only [Module.End.mul_apply, subgroupBimoduleProjection_apply]
+  simp only [mul_apply_eq_comp, subgroupBimoduleProjection_apply]
   have hincluded : MonoidAlgebra.mapDomainRingHom ring subgroup.subtype right *
       MonoidAlgebra.mapDomainRingHom ring subgroup.subtype right =
       MonoidAlgebra.mapDomainRingHom ring subgroup.subtype right := by

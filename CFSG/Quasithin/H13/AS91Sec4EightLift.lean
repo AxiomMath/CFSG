@@ -610,7 +610,7 @@ theorem rowsOf_mem_core {g₁ : G} (hg₁ : g₁ * z * g₁⁻¹ = D.rep 3) {v :
   have hrows : rowsOf (D.Φo (sb⁻¹ * v * sb)) =
       mulR (mulR (Two.sInvRows48 ()) (rowsOf (D.Φo v))) (Two.sRows48 ()) := by
     refine rowsOf_eq (okRows_mulR (okRows_mulR hsiok (rowsOf_okRows _)) hsok) fun x => ?_
-    rw [map_mul, map_mul, map_inv, hsbU, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [map_mul, map_mul, map_inv, hsbU, mul_apply_eq_comp, mul_apply_eq_comp,
       linOfRows_mulR, linOfRows_mulR, linOfRows_rowsOf, hUiU, hUs, hUis]
     rfl
   refine Two.mem_coreList48.mpr ⟨D.rowsOf_mem_enum_p (hLT hv), ?_⟩
@@ -670,7 +670,7 @@ theorem sq_eq_one_of_conj_core (hHat : HatM22SmallModules) {g₁ : G}
     apply LinearEquiv.ext
     intro x
     rw [hρ x, hx1def, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, hx0v,
-      LinearEquiv.mul_apply, LinearEquiv.mul_apply, hvr]
+      mul_apply_eq_comp, mul_apply_eq_comp, hvr]
   obtain ⟨s, hsN, hs2, hsρ⟩ := D.exists_nx_involution hx1 (by rw [hρ1]; exact hinv)
   exact D.sq_eq_one_of_nx hHat hsN hy (hsρ.trans hρ1) hs2
 

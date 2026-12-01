@@ -96,7 +96,7 @@ theorem commute_of_commuteB {a b : Nat} (ha : a < 693)
   show tvEquiv a * tvEquiv b = tvEquiv b * tvEquiv a
   apply linearEquiv_ext_single
   intro m
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, tvEquiv_single hb, tvEquiv_decode ha,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, tvEquiv_single hb, tvEquiv_decode ha,
     tvEquiv_single ha, tvEquiv_decode hb, h m m.2]
 
 theorem commuteB_of_commute {a b : Nat} (ha : a < 693)
@@ -105,7 +105,7 @@ theorem commuteB_of_commute {a b : Nat} (ha : a < 693)
   simp only [commuteB, List.all_eq_true, List.mem_range, beq_iff_eq]
   intro m hm
   have e := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (Pi.single ⟨m, hm⟩ 1)) h.eq
-  simp only [LinearEquiv.mul_apply, tvEquiv_single ha, tvEquiv_single hb, tvEquiv_decode ha,
+  simp only [mul_apply_eq_comp, tvEquiv_single ha, tvEquiv_single hb, tvEquiv_decode ha,
     tvEquiv_decode hb] at e
   exact eq_of_decode_eq (applyCols_tvCols_lt ha _) (applyCols_tvCols_lt hb _) e
 
@@ -241,7 +241,7 @@ theorem decode_rigW (e : Nat) :
 
 theorem commute_apply {A B : V ≃ₗ[ZMod 2] V} (h : Commute A B) (v : V) : A (B v) = B (A v) := by
   have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) h.eq
-  simpa only [LinearEquiv.mul_apply] using this
+  simpa only [mul_apply_eq_comp] using this
 
 theorem fix_tvWordApply {A : V ≃ₗ[ZMod 2] V} {w : List Nat}
     (hw : ∀ r ∈ w, r < 693 ∧ Commute A (tvEquiv r)) {x : Nat} (hx : A (decode x) = decode x) :

@@ -46,7 +46,7 @@ theorem transport_apply (Θ : Matrix (Fin 2) (Fin 2) (GaloisField 2 2) ≃ₗ[ZM
     rw [transport_apply, map_mul]
     show Θ ((P3Ortho.Om4.rho' (GaloisField 2 2) z) ((P3Ortho.Om4.rho' (GaloisField 2 2) z')
       (Θ.symm v))) = _
-    rw [LinearEquiv.mul_apply, transport_apply, transport_apply, LinearEquiv.symm_apply_apply]
+    rw [mul_apply_eq_comp, transport_apply, transport_apply, LinearEquiv.symm_apply_apply]
 
 theorem tensorAction_apply (Θ : Matrix (Fin 2) (Fin 2) (GaloisField 2 2) ≃ₗ[ZMod 2] V)
     (z : SpecialLinearGroup (Fin 2) (GaloisField 2 2) ×

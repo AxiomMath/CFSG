@@ -192,7 +192,7 @@ theorem exists_semilinear_of_aut {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F =
         exact one_mulVec v
       map_mul' := fun g h => by
         refine LinearMap.ext fun v => ?_
-        rw [Module.End.mul_apply, hlin, hlin, hlin, map_mul, mulVec_mulVec, coe_mul_coe] }
+        rw [mul_apply_eq_comp, hlin, hlin, hlin, map_mul, mulVec_mulVec, coe_mul_coe] }
   have hρ : ∀ g v, ρ g v = ((α g : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v :=
     fun _ _ => rfl
   let τ : SL(3, F) →* ((Fin 3 → F) ≃ₗ[ZMod 2] (Fin 3 → F)) :=

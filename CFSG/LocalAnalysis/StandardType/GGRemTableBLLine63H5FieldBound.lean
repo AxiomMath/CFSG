@@ -30,7 +30,7 @@ theorem card_le_nine_of_fieldType {K : Type} [Field K] [Finite K]
       exact l.ne_zero hd.symm
     exact hl (Units.mk0 d hd0) (Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hd]))
   have hirr : Irreducible (X ^ 3 - C (l : K) : K[X]) := by
-    have hdeg : (X ^ 3 - C (l : K) : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+    have hdeg : (X ^ 3 - C (l : K) : K[X]).natDegree = 3 := natDegree_X_pow_sub_C _
     refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
       fun μ hμ => ?_
     rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ

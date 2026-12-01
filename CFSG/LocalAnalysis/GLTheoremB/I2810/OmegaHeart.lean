@@ -42,7 +42,7 @@ theorem comm_mem_kerAct (h : Setup28 W K S) {a : X} (hS2 : ∀ s ∈ S, s ∈ ke
       rw [this]
       exact W.inv_mem hka
     rw [hs', h1]
-    exact hW1 _ (W.mul_mem hka' (Subgroup.Normal.conj_mem inferInstance _ (hWc w hsa) a))
+    exact hW1 _ (W.mul_mem hka' (Subgroup.Normal.conj_mem _ (hWc w hsa) a))
 
 omit [Finite X] in
 theorem centMax_of_model {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → ZMod 2) → ZMod 2)
@@ -105,7 +105,7 @@ theorem centMax_of_model {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → 
       have h4 : ⁅(h₁ : X)⁻¹ * k, s⁆ = ((h₁ : X)⁻¹ * k) * (s * ((h₁ : X)⁻¹ * k)⁻¹ * s⁻¹) := by
         simp only [commutatorElement_def]; group
       rw [h4]
-      exact W.mul_mem hW' (Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem hW') s)
+      exact W.mul_mem hW' (Subgroup.Normal.conj_mem _ (W.inv_mem hW') s)
     exact s0_w_le_kerAct h h3
   have := H.mul_mem hh₁H hPW
   rwa [mul_inv_cancel_left] at this

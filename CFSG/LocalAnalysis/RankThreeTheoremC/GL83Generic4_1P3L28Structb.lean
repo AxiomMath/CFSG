@@ -65,7 +65,7 @@ theorem l28s_bar_center_eq_bot {M : Subgroup G} {x : G} {J : Subgroup G}
     have := r1sBar_perfect_l28 hJ
     have : IsMulCommutative ↥(r1sBar x J) := ⟨⟨fun a b =>
       mem_center_iff.mp (show b ∈ center ↥(r1sBar x J) from h ▸ mem_top b) a⟩⟩
-    have hsub : Subsingleton ↥(r1sBar x J) := inferInstance
+    have hsub : Subsingleton ↥(r1sBar x J) := Group.IsPerfect.subsingleton_of_isMulCommutative
     refine hJ.lt_core.not_ge fun g hg => ?_
     have hk : (⟨g, hg⟩ : ↥J) ∈ (r1sHom x hJC).ker :=
       MonoidHom.mem_ker.mpr (Subsingleton.elim _ _)

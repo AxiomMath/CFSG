@@ -130,7 +130,7 @@ public theorem
   have hUleC : a7U ≤ C := by
     intro x hx
     change x = 1 ∨ x = a7a ∨ x = a7a ^ 2 at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rcases hx with rfl | rfl | rfl <;> decide
   have hUnormalC : IsNormalIn a7U C := by
     refine ⟨hUleC, ?_⟩
@@ -196,7 +196,7 @@ public theorem
   have hVcentA7t : a7V ≤ Subgroup.centralizer ({a7t} : Set A7) := by
     intro v hv
     change v = 1 ∨ v = a7t ∨ v = a7u ∨ v = a7t * a7u at hv
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     rcases hv with rfl | rfl | rfl | rfl <;> decide
   let V : Subgroup A7 := a7V.map e.symm.toMonoidHom
   have hVK : IsKleinFour V :=

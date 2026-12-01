@@ -110,7 +110,7 @@ theorem cover_sylow_geometry (c : L34Cover A) (T : Sylow 2 A) :
       refine ⟨htT, ?_⟩
       have : p t ∈ (projUnip c.k).comap π' ⊓ centralizer {p y} := by
         refine ⟨hpT t htT, mem_centralizer_singleton_iff.mpr ?_⟩
-        rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp htc]
+        exact (mem_centralizer_singleton_iff.mp htc).map p
       rw [hc] at this
       exact this
     · rintro t ⟨htT, htH⟩
@@ -118,7 +118,7 @@ theorem cover_sylow_geometry (c : L34Cover A) (T : Sylow 2 A) :
       have : p t ∈ (projUnip c.k).comap π' ⊓ centralizer {p y} := by
         rw [hc]
         exact htH
-      have hcm := mem_centralizer_singleton_iff.mp this.2
+      have hcm : p t * p y = p y * p t := (mem_centralizer_singleton_iff.mp this.2).eq
       rw [← map_mul, ← map_mul] at hcm
       exact mk'_injOn T.isPGroup hN (T.mul_mem htT hy.1) (T.mul_mem hy.1 htT) hcm
 

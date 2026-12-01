@@ -548,8 +548,14 @@ theorem fixed_dichotomy_seven {g : MulAut W} (hg : g ^ 7 = 1) {V : Subgroup W} (
     apply Subtype.ext
     rw [key 7, hg]
     rfl
+  have hfiter : (f : ↥V → ↥V)^[7] = id := by
+    have h := hom_coe_pow (fun e : Function.End ↥V => e) rfl (fun a b => rfl) f 7
+    rw [hf] at h
+    funext u
+    exact congrFun h.symm u
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 7) (n := 1) (f := f) (by simpa using hf)
+  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := 7) (n := 1) (f := f)
+    (by simpa using hfiter)
   have hcardV : Fintype.card ↥V = 8 := by rw [← Nat.card_eq_fintype_card]; exact hV
   set S : Set ↥V := Function.fixedPoints f with hS
   have hmem : ∀ u : ↥V, u ∈ S ↔ g (u : W) = u := fun u => by

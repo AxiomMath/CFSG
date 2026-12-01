@@ -113,7 +113,7 @@ theorem eq_of_apply_eq_on_commSpace (S : Setting z E F) {a : G} {β : Hbar z}
   have hker : ω⁻¹ * y ∈ kernelTwo S a β := by
     refine (mem_kernelTwo S a β).mpr ⟨hkmem, ?_⟩
     intro u hu
-    rw [rhoLin_mul, rhoLin_inv, LinearEquiv.mul_apply, hcase u hu]
+    rw [rhoLin_mul, rhoLin_inv, mul_apply_eq_comp, hcase u hu]
     simp
   have h1 : ω⁻¹ * y = 1 := by
     rw [hK] at hker
@@ -133,8 +133,8 @@ theorem eq_inv_of_apply_eq_sq_on_commSpace (S : Setting z E F) {a : G} {β : Hba
   have hker : ω⁻¹ * ω⁻¹ * y ∈ kernelTwo S a β := by
     refine (mem_kernelTwo S a β).mpr ⟨hkmem, ?_⟩
     intro u hu
-    rw [rhoLin_mul, rhoLin_mul, rhoLin_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hcase u hu]
+    rw [rhoLin_mul, rhoLin_mul, rhoLin_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp, hcase u hu]
     simp
   have h1 : ω⁻¹ * ω⁻¹ * y = 1 := by
     rw [hK] at hker

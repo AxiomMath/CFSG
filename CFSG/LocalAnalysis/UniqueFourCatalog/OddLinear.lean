@@ -172,7 +172,6 @@ theorem false_of_statedPSL_odd (hS : Standing4 G) {n p f : ℕ} (hp : p ≠ 2)
       obtain rfl : r = 3 := by simpa using hr
       exact localRank_three_PSL_three_le_of_card_eq_three hK3
     · have := Fintype.ofFinite K
-      have := Fintype.ofFinite nineBase
       obtain ⟨rfl, rfl⟩ := hp3
       have hF : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card]; exact hK3
       let f' : nineBase ≃+* K :=

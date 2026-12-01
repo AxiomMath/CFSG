@@ -8,8 +8,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWQuot
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -22,7 +20,7 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 
 section OddStand
 
-variable [PrintedQuotOdd] [PrintedQuotCent]
+variable (hOdd : PrintedQuotOdd) (hCent : PrintedQuotCent)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
@@ -44,6 +42,7 @@ theorem MinCexQ8.odd_quot_trans (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.
     (fun hL hL' hadj => C25J.exists_conj_omegaStarNbr_gen hΩ hΩ' hN hL hL' hadj) c.hyp.trans
     c.stand.mem
 
+include hOdd in
 theorem MinCexQ8.odd_quot_stand (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.Normal]
     (hN : Odd (Nat.card N)) (hNH : N ≤ H) :
     ∃ (Sb : Sylow 2 (G ⧸ N)) (Rb Wb : Subgroup (G ⧸ N)),

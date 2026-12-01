@@ -115,7 +115,7 @@ theorem tabMSeven_not_dvd_of_involutions {C : Subgroup G} {n : ℕ} (hn : 1 ≤ 
   have hle : (P : Subgroup ↥C).map C.subtype ≤ C ⊓ Subgroup.centralizer ({v} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.2 ⟨x.2, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have hzx := Subgroup.mem_center_iff.1 z.2 ⟨x, hx⟩
     have := congrArg (fun y : (P : Subgroup ↥C) => ((y : ↥C) : G)) hzx
     simpa [hvdef] using this

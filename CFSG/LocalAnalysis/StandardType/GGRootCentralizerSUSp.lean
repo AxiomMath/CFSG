@@ -268,7 +268,8 @@ theorem centralizer_elt_eq (r : RootSubgroupIndex n) {c : F} (hc : c ≠ 0) :
       Matrix.mul_one, Matrix.one_mul, add_right_inj, Matrix.mul_smul, Matrix.smul_mul]
     exact (smul_right_injective _ hd).eq_iff
   ext g
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, key c hc, key 1 one_ne_zero]
+  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq,
+    key c hc g, key 1 one_ne_zero g]
 
 theorem swap_plane_mem_Hp (k : Fin n) : Equiv.swap (Sum.inl k) (Sum.inr k) ∈ Hp n := by
   intro a

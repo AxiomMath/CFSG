@@ -7,6 +7,7 @@ public import CFSG.Walter.Cited.CentralSplit
 public import CFSG.Walter.Cited.SuzukiCases
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -90,7 +91,7 @@ namespace Std
 variable (s : Std G) {T₂ : G}
 
 theorem normal_or_psl25
-    [Fact (Nat.Prime 5)] (hp : s.p = 3) (hT₂ : T₂ ∈ s.fr.T)
+ (hp : s.p = 3) (hT₂ : T₂ ∈ s.fr.T)
     (h2 : orderOf T₂ = 2) {X : Subgroup G} (hAX : s.fr.A T₂ ≤ X) (hVX : s.fr.V T₂ ≤ X)
     (hX2 : (Nat.card X).factorization 2 = 2) :
     ((s.fr.V T₂).subgroupOf X).Normal ∨

@@ -132,6 +132,7 @@ public theorem secondCase_psl2_quotient_torus_reflection
           have hcomm : y * tQ = tQ * y :=
             Subgroup.mem_centralizer_singleton_iff.mp hy
           dsimp [tP]
+          show e y * e tQ = e tQ * e y
           rw [← map_mul, ← map_mul]
           exact congrArg e hcomm
         exact Subgroup.mem_map.mpr ⟨e y, hx, by
@@ -161,7 +162,7 @@ public theorem secondCase_psl2_quotient_torus_reflection
         _ = a ^ m * a ^ n := by rw [zpow_add]
         _ = (⟨tQ, torus.T_contains_t⟩ : torus.T) *
             (⟨x, hx⟩ : torus.T) := by simp [← hm, ← hn]
-    simpa using congrArg Subtype.val hab
+    exact congrArg Subtype.val hab
   have hT_le_T0Q : torus.T ≤ T0Q :=
     cyclic_subgroup_containing_involution_le_reflected_torus
       (G := Q) htQ T0Q s0Q hT0Qcyc htQ_T0Q hs0Q_I

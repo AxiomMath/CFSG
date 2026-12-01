@@ -100,10 +100,10 @@ theorem cent_Nsub_le_zpowers_c {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1)
     rw [mem_Nsub]
     refine ⟨fun a ha => ?_, fun w hw => ?_⟩
     · have hb : (e ^ k)⁻¹ a ∈ comSp e := cent_com hekC' ha
-      simp only [LinearEquiv.mul_apply]
-      rw [hk _ hb, ← LinearEquiv.mul_apply, mul_inv_cancel]
+      simp only [mul_apply_eq_comp]
+      rw [hk _ hb, ← mul_apply_eq_comp, mul_inv_cancel]
       rfl
-    · simp only [LinearEquiv.mul_apply]
+    · simp only [mul_apply_eq_comp]
       exact cent_fix hg (cent_fix hekC' hw)
   have hcomm : ∀ h ∈ Nsub h3, (g * (e ^ k)⁻¹) * h = h * (g * (e ^ k)⁻¹) := by
     intro h hh

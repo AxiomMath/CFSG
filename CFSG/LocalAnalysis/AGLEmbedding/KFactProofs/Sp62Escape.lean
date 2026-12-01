@@ -16,7 +16,7 @@ open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 open KFactProofs.Sp62Local
 
 theorem exists_equiv_H6
-    {Y : Type} [Group Y] [Finite Y] [Fact (Nat.Prime 3)]
+    {Y : Type} [Group Y] [Finite Y]
     (K : Subgroup Y) (d : TauCeti.ValidLieTypeIndex) (hd : IsSpSixTwoIndex d) [K.Normal]
     (e : K ≃* CatGroup d) (hC : Subgroup.centralizer (K : Set Y) = ⊥) (T : Sylow 3 Y)
     (Y₀ : Subgroup Y) (hW : GLBWeakCore 3 (T : Subgroup Y) ≤ Y₀) (hY₀ : Y₀ ≠ ⊤)
@@ -85,7 +85,7 @@ theorem kFactSp62Escape :
   have hcomm : ∀ a ∈ Subgroup.centralizer ({elt cW0} : Set H6),
       Ψ.symm a ∈ Subgroup.centralizer ({Ψ.symm (elt cW0)} : Set Y) := fun a ha => by
     rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
-    rw [← map_mul, ← map_mul, ha]
+    exact ha.map Ψ.symm.toMonoidHom
   refine ⟨Ψ.symm (elt cW0), hmemT _ (B0_le_T0 w0_mem_B0), ?_, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
     exact orderOf_w0

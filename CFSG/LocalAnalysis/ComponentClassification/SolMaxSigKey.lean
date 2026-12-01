@@ -229,7 +229,8 @@ theorem factorization_two_le (hT13 : Sol76T13.SolomonThm13Simple)
     have : Subsingleton ↥Ju := by
       rw [h0]
       infer_instance
-    have : Subsingleton (↥Ju ⧸ pPrimeCore 2 ↥Ju) := inferInstance
+    have : Subsingleton (↥Ju ⧸ pPrimeCore 2 ↥Ju) :=
+      inferInstanceAs (Subsingleton (Quotient (QuotientGroup.leftRel (pPrimeCore 2 ↥Ju))))
     have : Subsingleton (alternatingGroup (Fin n)) := eJu.symm.toEquiv.subsingleton
     exact false_of_nontrivial_of_subsingleton (alternatingGroup (Fin n))
   have h1 := factorization_two_le_of_normalizer hJuu hLu hN fun N hJuN hLN =>

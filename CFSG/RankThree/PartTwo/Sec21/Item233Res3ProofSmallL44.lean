@@ -16,7 +16,7 @@ section Perfect
 
 theorem map_eq_one_of_isPerfect {P A : Type*} [Group P] [CommMonoid A]
     (hP : Group.IsPerfect P) (f : P →* A) (x : P) : f x = 1 := by
-  have h1 : commutator P ≤ (f.toHomUnits).ker := Abelianization.commutator_subset_ker _
+  have h1 : commutator P ≤ (f.toHomUnits).ker := Group.Abelianization.commutator_le_ker _
   rw [hP.commutator_eq_top] at h1
   have h2 := MonoidHom.mem_ker.mp (h1 (Subgroup.mem_top x))
   simpa using congrArg Units.val h2

@@ -106,6 +106,8 @@ theorem pslTwoLowDimSections_of (hD : DicksonPSLTwo) (q : ℕ) [Fact q.Prime] (h
     exact (hS ⟨⟨IsSimpleGroup.comm_iff_isSolvable.2 inferInstance⟩⟩).elim
   · exact isLowDimSimpleSection_of_top q hq hS ψ hψ
   · obtain ⟨e⟩ := he
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+      alternatingGroup.isSimpleGroup (by simp)
     let ψ' : alternatingGroup (Fin 5) →* S := ψ.comp e.symm.toMonoidHom
     have hψ' : Function.Surjective ψ' := hψ.comp e.symm.surjective
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl

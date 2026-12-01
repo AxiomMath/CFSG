@@ -363,7 +363,7 @@ theorem d4_isYAmalgamPair :
     · exact ⟨d4N_isMaximalTwoLocal hs, by rw [normalizer_d4U_eq_d4B hs]; exact d4B_le_d4N⟩
 
 omit hs in
-theorem exists_conj_sylow [Finite D] {S₁ S₂ : Subgroup D} (h₁ : IsSylowTwoOf S₁ ⊤)
+theorem exists_conj_sylow {S₁ S₂ : Subgroup D} (h₁ : IsSylowTwoOf S₁ ⊤)
     (h₂ : IsSylowTwoOf S₂ ⊤) : ∃ g : D, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hidx : ∀ S : Subgroup D, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by

@@ -15,39 +15,37 @@ theorem mul_unipU_one_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3)
     (M * (unipU F s 0 0 : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + if j = 1 then s * M i 0 else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem unipU_one_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3) :
     ((unipU F s 0 0 : Matrix (Fin 3) (Fin 3) F) * M) i j =
       M i j + if i = 0 then s * M 1 j else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three])
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem mul_unipU_two_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3) :
     (M * (unipU F 0 s 0 : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + if j = 2 then s * M i 1 else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem unipU_two_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3) :
     ((unipU F 0 s 0 : Matrix (Fin 3) (Fin 3) F) * M) i j =
       M i j + if i = 1 then s * M 2 j else 0 := by
   rw [coe_unipU]
-  fin_cases i <;> fin_cases j <;> (simp [Matrix.mul_apply, Fin.sum_univ_three])
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem mul_unipU_one_transpose_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3) :
     (M * ((unipU F s 0 0).transpose : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + if j = 0 then s * M i 1 else 0 := by
   rw [SpecialLinearGroup.coe_transpose, coe_unipU]
-  fin_cases i <;> fin_cases j <;>
-    (simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem mul_unipU_two_transpose_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3) :
     (M * ((unipU F 0 s 0).transpose : Matrix (Fin 3) (Fin 3) F)) i j =
       M i j + if j = 1 then s * M i 2 else 0 := by
   rw [SpecialLinearGroup.coe_transpose, coe_unipU]
-  fin_cases i <;> fin_cases j <;>
-    (simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply]; try ring)
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
 
 theorem trace_unipU_transpose (a b c : F) :
     trace ((unipU F a b c).transpose : Matrix (Fin 3) (Fin 3) F) =

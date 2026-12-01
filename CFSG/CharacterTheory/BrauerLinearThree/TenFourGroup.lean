@@ -28,7 +28,7 @@ theorem card_centralizer_alternatingGroup_five {x : alternatingGroup (Fin 5)} (h
   rw [← h]
   congr 1
   ext y
-  simp [Subgroup.mem_centralizer_singleton_iff]
+  simp [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 variable {A : Type} [Group A] [Finite A]
 
@@ -162,7 +162,8 @@ theorem le_pPrimeCore_of_kleinFour_sylow
     Odd.of_dvd_nat hπWodd (Subgroup.orderOf_dvd_natCard _ hy)
   have hWle : W.map π ≤ Subgroup.centralizer ({π t} : Set (A ⧸ O)) := by
     rintro _ ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hVW t htV w hw]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      hVW t htV w hw]
   suffices hbot : W.map π = ⊥ by
     rwa [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hbot
   rcases hyp.quotient_cases with ⟨T, hTn, hT4⟩ | ⟨hsimple, h60⟩

@@ -471,7 +471,7 @@ private lemma zs19t_Ainv {A : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)} {τ b 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   all_goals field_simp [hτ0]
-  all_goals ring
+  ring
 
 private lemma zs19t_A2B {A B : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)} {τ b b' : ZMod p}
     (hA : (A : Matrix (Fin 2) (Fin 2) (ZMod p)) = !![τ, b; 0, 1])

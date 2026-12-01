@@ -502,7 +502,7 @@ theorem commutator_mem_of_elementCase {p : ℕ} [Fact p.Prime]
     rw [mem_center_iff]
     intro g
     have := mem_centralizer_singleton_iff.mp (hle g.2)
-    exact Subtype.ext (by simpa only [coe_mul, SubgroupClass.coe_pow] using this)
+    exact Subtype.ext (by simpa only [coe_mul, SubgroupClass.coe_pow] using this.eq)
   have hxqc : π x' ^ p ∈ center (G' ⧸ pPrimeCore p G') := by
     rw [← map_pow, mem_center_iff]
     intro g
@@ -547,7 +547,7 @@ theorem centralizer_case (hS : CatalogueRelativeB.CatalogueSchreier) {p : ℕ} [
       ∀ b ∈ lBalancePrimeCore p (centralizer (P : Set X)), a * b = b * a := by
   have hX : SchreierSections X := schreierSections_of_kGroup hS hK
   induction hn : Nat.card P using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
   by_cases hbot : P = ⊥
   · subst hbot
     have htop : centralizer ((⊥ : Subgroup X) : Set X) = ⊤ :=

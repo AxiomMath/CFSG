@@ -296,11 +296,11 @@ theorem k_J1A5Gen_holds :
   have hPleC₁ : (P : Subgroup X) ≤ C₁ := by
     intro p hp
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using hPab.is_comm.comm ⟨p, hp⟩ ⟨t₁, ht₁P⟩
+    exact congrArg Subtype.val (hPab.is_comm.comm ⟨p, hp⟩ ⟨t₁, ht₁P⟩)
   have hPleC₂ : (P : Subgroup X) ≤ C₂ := by
     intro p hp
     rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using hPab.is_comm.comm ⟨p, hp⟩ ⟨t₂, ht₂P⟩
+    exact congrArg Subtype.val (hPab.is_comm.comm ⟨p, hp⟩ ⟨t₂, ht₂P⟩)
   have hPnormC₁ : (P : Subgroup X) ≤ Subgroup.normalizer (C₁ : Set X) := by
     intro p hp
     have hpt : MulAut.conj p t₁ = t₁ := by

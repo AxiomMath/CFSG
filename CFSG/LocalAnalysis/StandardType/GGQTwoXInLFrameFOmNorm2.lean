@@ -58,7 +58,7 @@ lemma normFrameFrob_mul_self {K M U V : Type} [Field K] [Finite K]
   apply LinearEquiv.ext
   intro v
   obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-  rw [LinearEquiv.mul_apply, normFrameFrob_apply (τ := τ), normFrameFrob_apply (τ := τ)]
+  rw [mul_apply_eq_comp, normFrameFrob_apply (τ := τ), normFrameFrob_apply (τ := τ)]
   change Φ (fun i => τ (τ (d i)), w) = Φ (d, w)
   congr 1
   refine Prod.ext ?_ rfl
@@ -158,7 +158,7 @@ lemma normFrameFrob_commutator_torus {K M U V : Type} [Field K] [Finite K]
           rw [hτ (u i)]
           have hne : (u i : M) ≠ 0 := (u i).ne_zero
           field_simp
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
     ht_inv, normFrameFrob_apply (τ := τ), normFrameTorus_apply,
     normFrameFrob_apply (τ := τ), normFrameTorus_apply]
   congr 1

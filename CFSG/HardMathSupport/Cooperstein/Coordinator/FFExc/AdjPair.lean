@@ -84,7 +84,7 @@ end Abelian
 
 section Abelian2
 
-variable {K : Type*} [Field K] [CharP K 2] [Fintype (Label .E6)]
+variable {K : Type*} [Field K] [CharP K 2]
 
 theorem isShiftL_pinnedE {τ : Tag} {f : (Fin τ.rank → ℤ) →+ ℤ} {α : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) [Fintype (Label τ)] :
@@ -157,7 +157,7 @@ theorem leadSet_abelian {A₀ : Subgroup (Module.End K (RootModule .E6 K))ˣ}
   have hEδ0 := pinnedE_rootVec_of_not (K := K) δ μ hδP.1 hμ hn1 hn2
   have hval : (Ea * Eb - Eb * Ea) (rootVec .E6 K μ) =
       (-(c * d * s * s2)) • rootVec .E6 K (δ + (γ + μ)) := by
-    simp only [hEa, hEb, LinearMap.sub_apply, Module.End.mul_apply, LinearMap.smul_apply, hEδ0,
+    simp only [hEa, hEb, LinearMap.sub_apply, mul_apply_eq_comp, LinearMap.smul_apply, hEδ0,
       hEγ, map_smul, map_zero, smul_zero, hEδ, smul_smul]
     rw [zero_sub, ← neg_smul]
     congr 1
@@ -215,7 +215,7 @@ end Labels
 
 section Lead
 
-variable {K : Type*} [Field K] [CharP K 2] [Fintype (Label .E6)]
+variable {K : Type*} [Field K] [CharP K 2]
 
 theorem pinnedE_deg {τ : Tag} {f : (Fin τ.rank → ℤ) →+ ℤ} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (b j : Label τ) (h : pinnedE τ K α (Finsupp.single b 1) j ≠ 0) :
@@ -412,8 +412,8 @@ theorem adjFix_conj (A : Subgroup ↥(adjointGroup .E6 K)) (g : ↥(adjointGroup
       rw [key a]
       calc (G * ((a : ModGL .E6 K) : Module.End K (RootModule .E6 K)) * Gi) (G w)
           = G (((a : ModGL .E6 K) : Module.End K (RootModule .E6 K)) ((Gi * G) w)) := by
-            simp only [Module.End.mul_apply]
-        _ = G w := by rw [h2, Module.End.one_apply]; exact congrArg G hw'
+            simp only [mul_apply_eq_comp]
+        _ = G w := by rw [h2, one_apply_eq_self]; exact congrArg G hw'
     · intro hv
       refine ⟨e.symm v, fun a ha => ?_, e.apply_symm_apply v⟩
       apply e.injective
@@ -425,7 +425,7 @@ theorem adjFix_conj (A : Subgroup ↥(adjointGroup .E6 K)) (g : ↥(adjointGroup
       rw [hGe]
       have hGi : e.symm v = Gi v := rfl
       rw [hGi]
-      simpa only [Module.End.mul_apply] using hva
+      simpa only [mul_apply_eq_comp] using hva
   rw [← hmap]
   exact (LinearEquiv.finrank_map_eq e _)
 

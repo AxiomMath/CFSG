@@ -206,7 +206,7 @@ theorem toLinAlgEquiv'_unipotentMat {K : Type} [Field K] {n : ℕ} (a : GL (Fin 
     simp [glNaturalRep]
   refine LinearMap.ext fun z => ?_
   simp only [Matrix.toLinAlgEquiv'_apply, unipotentMat, unipotentEnd, LinearMap.sub_apply,
-    Matrix.sub_mulVec, Matrix.one_mulVec, End.one_apply, hz z]
+    Matrix.sub_mulVec, Matrix.one_mulVec, one_apply_eq_self, hz z]
 
 theorem finrank_unipotentMatAlgebra {K : Type} [Field K] {n : ℕ}
     (A : Subgroup (GL (Fin n) K)) :

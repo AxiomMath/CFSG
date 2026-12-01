@@ -29,7 +29,7 @@ theorem spSiegel_mul (hf : f.IsAlt) {p u u' : V} (hpu : f p u = 0) (hpu' : f p u
   have hup : f u p = 0 := by rw [isAlt_symm hf, hpu]
   have hu'p : f u' p = 0 := by rw [isAlt_symm hf, hpu']
   ext x
-  rw [LinearEquiv.mul_apply, spSiegel_apply hf hpu', spSiegel_apply hf hpu,
+  rw [mul_apply_eq_comp, spSiegel_apply hf hpu', spSiegel_apply hf hpu,
     spSiegel_apply hf hpuu]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     hf.self_eq_zero, hu'p, hpu, mul_zero, add_zero]

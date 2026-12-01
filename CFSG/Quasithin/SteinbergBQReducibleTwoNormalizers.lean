@@ -174,7 +174,7 @@ theorem fieldAut_planeElem [NeZero p] [hp : Fact p.Prime] {ζ : F} (hζ : IsPrim
   rw [fieldAut_proj]
   congr 1
   apply Subtype.ext
-  rw [SpecialLinearGroup.map_apply_coe, coe_planeElem, coe_planeElem, RingHom.mapMatrix_apply,
+  rw [SpecialLinearGroup.map_apply_coe, coe_planeElem, coe_planeElem,
     diagPow, diagPow, diagonal_map (map_zero _)]
   congr 1
   funext m

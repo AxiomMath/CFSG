@@ -41,7 +41,8 @@ theorem wFrame_mul_self : wFrame * wFrame = 1 := by
 
 theorem mem_Nfr'_iff {g : SpaceB ≃ₗ[ℚ] SpaceB} :
     g ∈ Nfr' ↔ g ∈ Gvis ∧ g * wFrame * g⁻¹ = wFrame := by
-  rw [Nfr', Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [Nfr', Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
+    mul_inv_eq_iff_eq_mul]
 
 theorem Nfr'_le_Gvis : Nfr' ≤ Gvis := inf_le_left
 

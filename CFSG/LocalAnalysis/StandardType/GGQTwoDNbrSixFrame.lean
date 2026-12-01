@@ -217,7 +217,7 @@ theorem ggQTwoDNbrSix_signedFrame_of_cent
     have h := congrArg (fun L₀ : DVec 6 ≃ₗ[ZMod 3] DVec 6 => L₀ (P (z (Additive.ofMul s))))
       (hPerm σ)
     rw [show (P * φ σ * P⁻¹) (P (z (Additive.ofMul s))) = P (φ σ (z (Additive.ofMul s))) by
-      simp [LinearEquiv.mul_apply]] at h
+      simp [mul_apply_eq_comp]] at h
     rw [← h, hφapp]
   let βQ : Additive ↥(NsQuot.img (Subgroup.normalizer (X : Set G)) f Bs) ≃+ DVec 6 :=
     (MulEquiv.toAdditive τ.symm).trans (z.trans P.toAddEquiv)

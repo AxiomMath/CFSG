@@ -336,13 +336,13 @@ theorem two_cyclic_four_roots_full_four_group_normalizer [Finite G] {z a : G}
   have hC_z : ∀ n : normalizer (closure ({z, a} : Set G) : Set G),
       ψ n 0 = 0 ↔ (n : G) ∈ centralizer ({z} : Set G) := by
     intro n
-    rw [hfix, mem_centralizer_singleton_iff]
+    rw [hfix, mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [fourVec, Matrix.cons_val_zero]
     rw [mul_inv_eq_iff_eq_mul]
   have hC_a : ∀ n : normalizer (closure ({z, a} : Set G) : Set G),
       ψ n 1 = 1 ↔ (n : G) ∈ centralizer ({a} : Set G) := by
     intro n
-    rw [hfix, mem_centralizer_singleton_iff]
+    rw [hfix, mem_centralizer_singleton_iff, commute_iff_eq]
     simp only [fourVec, Matrix.cons_val_one, Matrix.cons_val_zero]
     rw [mul_inv_eq_iff_eq_mul]
   set t' : normalizer (closure ({z, a} : Set G) : Set G) := ⟨t, htN⟩ with ht'

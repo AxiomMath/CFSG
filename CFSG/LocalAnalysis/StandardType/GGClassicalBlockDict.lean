@@ -85,14 +85,14 @@ theorem eigDim_eq_sum_eigDimOn {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
           rw [show S j = E ⊓ LinearMap.range (Pπ j) from ite_eq_left hjP] at h
           exact h.2
         obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hmem
-        rw [← hu, ← Module.End.mul_apply, hidem j hjP]
+        rw [← hu, ← mul_apply_eq_comp, hidem j hjP]
       have hwj : Pπ j (w j) = w j := by
         have hmem : w j ∈ LinearMap.range (Pπ j) := by
           have h := (hv j hj).2
           rw [show S j = E ⊓ LinearMap.range (Pπ j) from ite_eq_left hjP] at h
           exact h.2
         obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hmem
-        rw [← hu, ← Module.End.mul_apply, hidem j hjP]
+        rw [← hu, ← mul_apply_eq_comp, hidem j hjP]
       have h1 : Pπ j (∑ i ∈ s, v i) = v j := by
         rw [map_sum, Finset.sum_eq_single j]
         · exact hvj
@@ -103,7 +103,7 @@ theorem eigDim_eq_sum_eigDimOn {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
               rw [show S i = E ⊓ LinearMap.range (Pπ i) from ite_eq_left hiP] at h
               exact h.2
             obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hmem
-            rw [← hu, ← Module.End.mul_apply, horthπ j hjP i hiP (Ne.symm hij)]
+            rw [← hu, ← mul_apply_eq_comp, horthπ j hjP i hiP (Ne.symm hij)]
             simp
           · have h0 : v i = 0 := by
               have h := (hv i hi).1
@@ -122,7 +122,7 @@ theorem eigDim_eq_sum_eigDimOn {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
               rw [show S i = E ⊓ LinearMap.range (Pπ i) from ite_eq_left hiP] at h
               exact h.2
             obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hmem
-            rw [← hu, ← Module.End.mul_apply, horthπ j hjP i hiP (Ne.symm hij)]
+            rw [← hu, ← mul_apply_eq_comp, horthπ j hjP i hiP (Ne.symm hij)]
             simp
           · have h0 : w i = 0 := by
               have h := (hv i hi).2
@@ -159,9 +159,9 @@ theorem eigDim_eq_sum_eigDimOn {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
         refine ⟨?_, ⟨v, rfl⟩⟩
         refine Module.End.mem_eigenspace_iff.mpr ?_
         have hv' : T v = l • v := Module.End.mem_eigenspace_iff.mp hv
-        calc T (Pπ ε v) = (T * Pπ ε) v := (Module.End.mul_apply T (Pπ ε) v).symm
+        calc T (Pπ ε v) = (T * Pπ ε) v := (mul_apply_eq_comp T (Pπ ε) v).symm
           _ = (Pπ ε * T) v := by rw [hcomm ε hε]
-          _ = Pπ ε (T v) := Module.End.mul_apply (Pπ ε) T v
+          _ = Pπ ε (T v) := mul_apply_eq_comp (Pπ ε) T v
           _ = Pπ ε (l • v) := by rw [hv']
           _ = l • Pπ ε v := (Pπ ε).map_smul l v
       have hvsum : v = ∑ ε ∈ P, Pπ ε v := by
@@ -264,7 +264,7 @@ theorem eigDimOn_eq_zero_or_of_mul_eq_zero {ι K : Type} [Fintype ι] [Decidable
   have hvR : v ∈ LinearMap.range πe := hv.2
   have hvfix : πe v = v := by
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hvR
-    rw [← hu, ← Module.End.mul_apply, hidem]
+    rw [← hu, ← mul_apply_eq_comp, hidem]
   obtain ⟨c, hc⟩ := ggJSf2a_scalar_action he.1 l
   have hc1 : c = 1 := by
     have h1 : πe v = c • v := hc v hvE
@@ -282,7 +282,7 @@ theorem eigDimOn_eq_zero_or_of_mul_eq_zero {ι K : Type} [Fintype ι] [Decidable
   have hv'R : v' ∈ LinearMap.range πe' := hv'.2
   have hv'fix : πe' v' = v' := by
     obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hv'R
-    rw [← hu, ← Module.End.mul_apply, hidem']
+    rw [← hu, ← mul_apply_eq_comp, hidem']
   obtain ⟨c', hc'⟩ := ggJSf2a_scalar_action he'.1 l
   have hc'1 : c' = 1 := by
     have h1 : πe' v' = c' • v' := hc' v' hv'E
@@ -292,7 +292,7 @@ theorem eigDimOn_eq_zero_or_of_mul_eq_zero {ι K : Type} [Fintype ι] [Decidable
   have hc'v : πe' v = v := by rw [hc' v hvE, hc'1, one_smul]
   have hcontra : v = 0 := by
     have h0 : (πe * πe') v = 0 := by rw [hzero]; rfl
-    rw [Module.End.mul_apply, hc'v, hvfix] at h0
+    rw [mul_apply_eq_comp, hc'v, hvfix] at h0
     exact h0
   exact hv0 hcontra
 
@@ -369,13 +369,13 @@ private theorem ggJSf2a_mapsTo_eigenspace {ι K : Type} [Fintype ι] [DecidableE
         (Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K))) v)
       = (Matrix.toLin' (((b : Matrix ι ι K)).map (algebraMap K (AlgebraicClosure K))) *
           Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K)))) v :=
-        (Module.End.mul_apply _ _ _).symm
+        (mul_apply_eq_comp _ _ _).symm
     _ = (Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K))) *
           Matrix.toLin' (((b : Matrix ι ι K)).map (algebraMap K (AlgebraicClosure K)))) v := by
         rw [← hc]
     _ = Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K)))
           (Matrix.toLin' (((b : Matrix ι ι K)).map (algebraMap K (AlgebraicClosure K))) v) :=
-        Module.End.mul_apply _ _ _
+        mul_apply_eq_comp _ _ _
     _ = Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K))) (l • v) := by rw [hv']
     _ = l • Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K))) v :=
         (Matrix.toLin' (a.map (algebraMap K (AlgebraicClosure K)))).map_smul l v
@@ -488,7 +488,7 @@ theorem eigDimOn_one_of_isPrimIdemIn {ι K : Type} [Fintype ι] [DecidableEq ι]
     have hle : LinearMap.range πe ≤ E := by
       rintro v ⟨w, rfl⟩
       refine Module.End.mem_eigenspace_iff.mpr ?_
-      rw [← Module.End.mul_apply, hTe, one_smul]
+      rw [← mul_apply_eq_comp, hTe, one_smul]
     have hinf : E ⊓ LinearMap.range πe = LinearMap.range πe := inf_eq_right.mpr hle
     change Module.finrank k (E ⊓ LinearMap.range πe : Submodule k (ι → k)) =
       Module.finrank K (LinearMap.range (Matrix.toLin' e))
@@ -521,7 +521,7 @@ theorem eigDimOn_one_of_isPrimIdemIn {ι K : Type} [Fintype ι] [DecidableEq ι]
     have hvR : v ∈ LinearMap.range πe := hv.2
     have hvfix : πe v = v := by
       obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hvR
-      rw [← hu, ← Module.End.mul_apply, hidem]
+      rw [← hu, ← mul_apply_eq_comp, hidem]
     have hyE : Matrix.toLin' (y.map φ) v ∈ E :=
       ggJSf2a_mapsTo_eigenspace b hy 1 hvE
     have hkill := ggJSf2a_sub_one_mul_kill b he.1 hyE
@@ -738,13 +738,13 @@ private theorem ggJSf2b_eigenspace_mul {k V : Type*} [Field k] [AddCommGroup V] 
     Module.End.eigenspace (B * E) l = Module.End.eigenspace B l ⊓ LinearMap.range E := by
   ext v
   simp only [Module.End.mem_eigenspace_iff, Submodule.mem_inf, LinearMap.mem_range,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
   constructor
   · intro hv
     have hkey : l • E v = l • v := by
       calc l • E v = E (l • v) := (E.map_smul l v).symm
         _ = E (B (E v)) := by rw [← hv]
-        _ = (E * B * E) v := by simp only [Module.End.mul_apply]
+        _ = (E * B * E) v := by simp only [mul_apply_eq_comp]
         _ = (B * E) v := by
               congr 1
               rw [← hc, mul_assoc, hE]
@@ -755,7 +755,7 @@ private theorem ggJSf2b_eigenspace_mul {k V : Type*} [Field k] [AddCommGroup V] 
     have hv' : B v = l • v := by rw [hEv] at hv; exact hv
     exact ⟨hv', ⟨v, hEv⟩⟩
   · rintro ⟨hvB, ⟨w, hw⟩⟩
-    have hEv : E v = v := by rw [← hw, ← Module.End.mul_apply, hE]
+    have hEv : E v = v := by rw [← hw, ← mul_apply_eq_comp, hE]
     rw [hEv, hvB]
 
 private lemma ggJSf2b_eigDimOn_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
@@ -808,7 +808,7 @@ private lemma ggJSf2b_zero_not_root {K : Type*} [Field K] [Finite K] [CharP K 2]
   have hX : Polynomial.X ∣ g := Polynomial.X_dvd_iff.mpr hcoeff
   have hX2 : Polynomial.X ∣ (Polynomial.X ^ n - 1 : Polynomial K) := hX.trans hg_dvd
   have hc := Polynomial.X_dvd_iff.mp hX2
-  simp [Polynomial.coeff_X_pow, Polynomial.coeff_one, Ne.symm hn0] at hc
+  simp [Polynomial.coeff_X_pow, Ne.symm hn0] at hc
 
 private lemma ggJSf2b_isSemisimple_idem {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     (E : Module.End k V) (hE : E * E = E) : E.IsSemisimple := by
@@ -881,7 +881,7 @@ private lemma ggJSf2b_eigenspace_mul_apply {k V : Type*} [Field k] [AddCommGroup
   have hkey : l • E v = l • v := by
     have h1 : E (B (E v)) = l • E v := (congrArg E hv).trans (E.map_smul l v)
     have h2 : E (B (E v)) = l • v := by
-      calc E (B (E v)) = (E * B * E) v := by simp only [Module.End.mul_apply]
+      calc E (B (E v)) = (E * B * E) v := by simp only [mul_apply_eq_comp]
         _ = (B * E) v := by congr 1; rw [← hc, mul_assoc, hE]
         _ = l • v := hv
     rw [← h1, h2]
@@ -925,8 +925,8 @@ private lemma ggJSf2b_off_R {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K
     have hpow : (Matrix.toLin' B) ^ orderOf b = 1 := by
       rw [ggJSf2b_toLin_eq B, ← map_pow, hBpow, map_one]
     have h2 : v = ((Matrix.toLin' B) ^ (orderOf b - 1)) ((Matrix.toLin' B) v) := by
-      rw [← Module.End.mul_apply, ← pow_succ, Nat.sub_add_cancel (orderOf_pos b), hpow,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← pow_succ, Nat.sub_add_cancel (orderOf_pos b), hpow,
+        one_apply_eq_self]
     rw [hv, LinearMap.map_zero] at h2
     exact h2
   intro l hl
@@ -1012,17 +1012,17 @@ private lemma ggJSf2b_sum_eigDimOn {ι K : Type} [Fintype ι] [DecidableEq ι] [
     apply Function.LeftInverse.injective (g := Matrix.toLin' b')
     intro v
     have h := congrArg (fun f : Module.End k (ι → k) => f v) hB'B
-    simpa [Module.End.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hzero : C.eigenspace 0 = LinearMap.ker E := by
     rw [hCBE]
     ext v
     rw [Module.End.mem_eigenspace_iff, zero_smul, LinearMap.mem_ker]
     constructor
     · intro hv
-      have hv' : B (E v) = 0 := by simpa [Module.End.mul_apply] using hv
+      have hv' : B (E v) = 0 := by simpa [mul_apply_eq_comp] using hv
       exact hinj (by simpa using hv')
     · intro hv
-      simp [Module.End.mul_apply, hv]
+      simp [hv]
   have hEigL : ∀ l ∉ insert 0 R, C.eigenspace l = ⊥ := by
     intro l hl
     have hlR : l ∉ R := fun h => hl (Finset.mem_insert.mpr (Or.inr h))

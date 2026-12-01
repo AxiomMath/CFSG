@@ -125,16 +125,22 @@ theorem centralizer_le_of_offender {T L I : Subgroup G} (hyp : Hyp7_0_2 G T L I)
     have hsum := CFSG.Quasithin.rk_add_rkIdx (fixV A)
     have hrkV : rk (IntMod (fsuV T I) hV) = 9 := by
       unfold rk
-      rw [hcardV, padicValNat.prime_pow]
+      rw [hcardV, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have hrkF : rk ↥(fixV A) ≤ 6 := by
       by_contra hlt
       push Not at hlt
-      have h1 : 2 ^ rk ↥(fixV A) ∣ Nat.card ↥(fixV A) := pow_padicValNat_dvd
+      have h1 : 2 ^ rk ↥(fixV A) ∣ Nat.card ↥(fixV A) := by
+        unfold rk
+        rw [Nat.padicValNat_def]
+        exact pow_multiplicity_dvd 2 _
       have h2 := Nat.le_of_dvd Nat.card_pos h1
       have h3 : 2 ^ 7 ≤ 2 ^ rk ↥(fixV A) := Nat.pow_le_pow_right (by norm_num) hlt
       omega
     have hrkA : 2 ≤ rk ↥A := by omega
-    have h1 : 2 ^ rk ↥A ∣ Nat.card ↥A := pow_padicValNat_dvd
+    have h1 : 2 ^ rk ↥A ∣ Nat.card ↥A := by
+      unfold rk
+      rw [Nat.padicValNat_def]
+      exact pow_multiplicity_dvd 2 _
     have h2 := Nat.le_of_dvd Nat.card_pos h1
     have h3 : 2 ^ 2 ≤ 2 ^ rk ↥A := Nat.pow_le_pow_right (by norm_num) hrkA
     omega
@@ -233,7 +239,7 @@ theorem stmt8_3_11_of
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
     have hj3 : j = 3 := by
       unfold E3.mQuot at hUm
-      rw [hj, padicValNat.prime_pow] at hUm
+      rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hUm
       exact hUm
     rw [hj, hj3] at h1
     omega

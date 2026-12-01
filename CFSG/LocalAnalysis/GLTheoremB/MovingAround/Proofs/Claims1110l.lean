@@ -70,8 +70,8 @@ theorem exists_blocks_of_isometry (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} 
     · rw [glueE_right hWc _ _ hx]; rfl
   have hbℓ : b * ℓ = ℓ * b := by
     refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbW _ (hWℓ w hw), hbW w hw]
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbW' _ (hWperpℓ x hx), hbW' x hx]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hbW _ (hWℓ w hw), hbW w hw]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hbW' _ (hWperpℓ x hx), hbW' x hx]
   have hblock : IsBlock (polarBilin Q) b W := by
     refine ⟨hWnd, hW0, hbWmem, hbW', fun w hw hbw => ?_,
       fun W' hle hW'0 hW'nd hW'b => ?_⟩
@@ -89,10 +89,10 @@ theorem exists_blocks_of_isometry (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} 
     have hc : Commute b⁻¹ ℓ := (Commute.inv_left hbℓ)
     rw [hℓ', hc.mul_pow, inv_pow, hbp, inv_one, one_mul, hℓp]
   have hℓ'W : ∀ w ∈ W, ℓ' w = w := fun w hw => by
-    rw [hℓ', LinearEquiv.mul_apply]
+    rw [hℓ', mul_apply_eq_comp]
     exact inv_apply_eq_of_apply_eq (hbW w hw)
   have hℓ'W' : ∀ x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) W, ℓ' x = ℓ x := fun x hx => by
-    rw [hℓ', LinearEquiv.mul_apply]
+    rw [hℓ', mul_apply_eq_comp]
     exact inv_apply_eq_of_apply_eq (hbW' _ (hWperpℓ x hx))
   have hU'le : commSp ℓ' ≤ U ⊓ LinearMap.BilinForm.orthogonal (polarBilin Q) W := by
     intro y hy
@@ -128,8 +128,8 @@ theorem exists_blocks_of_isometry (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} 
     have hfiso : IsIsom (polarBilin Q) f := hG.1 f (hF'O hf)
     have h1 : f * b = b * f := by
       refine linearEquiv_ext_of_isCompl hWc (fun w hw => ?_) (fun x hx => ?_)
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hF'ptw hf _ (hbWmem w hw), hF'ptw hf w hw]
-      · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hbW' x hx,
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, hF'ptw hf _ (hbWmem w hw), hF'ptw hf w hw]
+      · rw [mul_apply_eq_comp, mul_apply_eq_comp, hbW' x hx,
           hbW' _ (apply_mem_orth_of_ptw hfiso (hF'ptw hf) hx)]
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
     exact ((Commute.zpow_right h1) j).eq

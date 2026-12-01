@@ -163,7 +163,7 @@ theorem transvection_fixes (hp : 5 ≤ p) {n : ℕ} {V : Type*} [AddCommGroup V]
         (ρ (transvection hij s) v₁ - v₁) +
           ρ (transvection hij s) (ρ (transvection hij r) v₁ - v₁) := by
       rw [transvection_add, map_mul]
-      simp [LinearEquiv.mul_apply, map_sub]
+      simp [map_sub]
     have h2 : δ (s + r) = δ s + θ.symm ((transvection hij s).1 *ᵥ θ (δ r)) := by
       apply Subtype.ext
       show ρ (transvection hij (s + r)) v₁ - v₁ = _
@@ -182,7 +182,7 @@ theorem transvection_fixes (hp : 5 ≤ p) {n : ℕ} {V : Type*} [AddCommGroup V]
     intro k s
     have h1 : ρ t (ρ (transvection hij s) v₁) = ρ (transvection hij (a ^ 2 * s)) v₁ := by
       have := congrArg (fun g => ρ g v₁) (diag2n_mul_transvection hij a ha0 s)
-      simp only [map_mul, LinearEquiv.mul_apply] at this
+      simp only [map_mul, mul_apply_eq_comp] at this
       rw [← ht, htv] at this
       exact this
     have h2 : δ (a ^ 2 * s) = θ.symm (t.1 *ᵥ θ (δ s)) := by
@@ -274,7 +274,7 @@ theorem jp_special_linear (hp : 5 ≤ p) {n : ℕ} (hn : 2 ≤ n) {V : Type*} [A
     exact transvection_fixes hp B θ ρ hB hq hv₁ hij a
   · intro A B' hA hB'
     show ρ (A * B') v₁ = v₁
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     have hB'' : ρ B' v₁ = v₁ := hB'
     have hA' : ρ A v₁ = v₁ := hA
     rw [hB'', hA']

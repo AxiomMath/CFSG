@@ -325,7 +325,8 @@ theorem conj_mem_centralizer_conj_iff {G : Type*} [Group G] {t x y : G} :
     have h1 : t⁻¹ * (t * y * t⁻¹ * (t * x * t⁻¹)) * t =
         t⁻¹ * (t * x * t⁻¹ * (t * y * t⁻¹)) * t := by
       rw [h]
-    simpa [mul_assoc] using h1
+    show y * x = x * y
+    simpa using h1
   · intro h
     calc t * y * t⁻¹ * (t * x * t⁻¹) = t * (y * x) * t⁻¹ := by group
       _ = t * (x * y) * t⁻¹ := by rw [h]

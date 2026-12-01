@@ -59,9 +59,9 @@ theorem finrank_commSpace_sup_fixSpace {x t : V ≃ₗ[K] V} (hxt : x * t = t * 
   have hcomm : χ ∘ₗ f = f ∘ₗ χ := by
     ext v
     have e : x (t v) = t (x v) := by
-      rw [← LinearEquiv.mul_apply, hxt, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hxt, mul_apply_eq_comp]
     simp only [hχ, hf, LinearMap.comp_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
-      Module.End.one_apply, map_sub, e]
+      one_apply_eq_self, map_sub, e]
     abel
   have hker : (LinearMap.ker χ).map χ = ⊥ := by
     rw [eq_bot_iff]

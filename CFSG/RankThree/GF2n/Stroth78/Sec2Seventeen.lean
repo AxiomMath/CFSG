@@ -39,7 +39,7 @@ theorem aV_mem_commSpace_rhoBar_of_mem_Rbar
     Additive.ofMul (mkQbar S ⟨a, haQ⟩) ∈
       commSpace ((rhoBar S r : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S))) := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   have hzaZ : z ∉ centerIn (QaOf a) := z_not_mem_centerIn_Qa S haQ hconj haZ hza
@@ -128,7 +128,7 @@ theorem aV_mem_commSpace_rhoBar_of_mem_Rbar
         rw [add_assoc, ← add_smul, hcc2, zero_smul, add_zero]
       rw [hv', map_add, h0, zero_add]
       simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearEquiv.map_smul,
-        Module.End.one_apply, smul_sub]
+        one_apply_eq_self, smul_sub]
     rw [hfv]
     exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
   have hfinle : finrank (ZMod 2) (commSpace (conjQbar S ⟨s, hsH⟩)) ≤ 1 := by
@@ -226,7 +226,7 @@ theorem span_sub_le_CQ (S : Setting z E F) {a : G}
       u = ((rhoBar S y : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S))) v - v} ≤
     QaInterImage S (Q z ⊓ Subgroup.centralizer ({a} : Set G)) := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   have haV0 : aV ≠ 0 := aV_ne_zero S haQ haZ
@@ -333,7 +333,7 @@ theorem commutator_Lbar_span_sub_eq (S : Setting z E F) {a : G}
         u = ((rhoBar S y : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S))) v - v},
         ((rhoBar S l : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S))) w = w := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   let W : Submodule (ZMod 2) V := Submodule.span (ZMod 2) {u | ∃ y ∈ Y, ∃ v : V,
@@ -436,7 +436,7 @@ theorem span_sub_disjoint (S : Setting z E F) {a : G}
         u = ((rhoBar S y : Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S))) v - v} ⊓
       QaInterImage S (Q z ⊓ QaOf a) = ⊥ := by
   classical
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   let W : Submodule (ZMod 2) V := Submodule.span (ZMod 2) {u | ∃ y ∈ Y, ∃ v : V,
@@ -507,7 +507,7 @@ theorem stroth78_2_17_of_span_sub_le
     exact Submodule.zero_mem _
   by_cases hZQa : centerIn (QaOf a) ≤ Q z
   · exact absurd (rbar_eq_bot_of_centerIn_le_Q S a hZQa) hR
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   let V := Additive (QbarOf S)
   let aV : V := Additive.ofMul (mkQbar S ⟨a, haQ⟩)
   let W : Submodule (ZMod 2) V := Submodule.span (ZMod 2) {u | ∃ y ∈ Y, ∃ v : V,

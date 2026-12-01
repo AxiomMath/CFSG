@@ -146,7 +146,7 @@ private lemma comm_D08 {M N : Matrix ιP ιP K} (hM : StabShape_D08 M) (hN : Sta
       rw [mul_apply_D08, mul_apply_D08]
       simp only [hMc, hMa, hM.col1, hM.col2, hM.col3, hM.row1, hM.row2, w, c', d, b, p, q,
         hNc, hNa, hN.col1, hN.col2, hN.col3, hN.row1, hN.row2, w', c'', d', b', p', q']
-      try ring
+    all_goals ring
   exact Matrix.ext key
 
 private theorem isSolvable_of_homs_D08 {G A B C : Type} [Group G] [CommGroup A] [CommGroup B]

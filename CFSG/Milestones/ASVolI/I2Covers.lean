@@ -2114,17 +2114,17 @@ theorem burnsideI22P46_core {J G : Type} [Group J] [Group G] {V : Subgroup G}
 theorem burnsideI22P46_mem_commutator_of_odd_index {G : Type} [Group G] [Finite G] {z : G}
     (hz : z ∈ Subgroup.center G) (hzc : z ∈ commutator G) (hz2 : IsPGroup 2 (Subgroup.zpowers z))
     {H : Subgroup G} (_hzH : z ∈ H) (hodd : Odd H.index) : z ∈ ⁅H, H⁆ := by
-  let ϕ : ↥H →* Abelianization ↥H := Abelianization.of
+  let ϕ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
   have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k :=
     fun k g₀ _ => by
       have hc : z ^ k ∈ Subgroup.center G := Subgroup.pow_mem _ hz k
       rw [Subgroup.mem_center_iff.1 hc g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
   have h1 := MonoidHom.transfer_eq_pow ϕ z key
-  have h2 : MonoidHom.transfer ϕ z = 1 := Abelianization.commutator_subset_ker _ hzc
+  have h2 : MonoidHom.transfer ϕ z = 1 := Group.Abelianization.commutator_le_ker _ hzc
   rw [h2] at h1
   have hzm : ϕ ⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ = 1 := h1.symm
   have h4 : (⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hzm
   have h5 := Subgroup.mem_map_of_mem H.subtype h4
   rw [Subgroup.map_subtype_commutator] at h5
@@ -2697,7 +2697,7 @@ theorem burnsideI22P46_BData.mem_cent_iff (D : burnsideI22P46_BData t y φ S0 h 
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro hp
-    rw [← map_mul, ← map_mul, hp]
+    exact hp.map φ
   · intro hp
     exact (D.centralizer_iff p).2 hp.symm |>.symm
 
@@ -5953,9 +5953,9 @@ theorem burnsideI22P5_centralizer_eq_comap {K X : Type} [Group K] [Finite K] [Gr
   set D : Subgroup K := (Subgroup.centralizer ({π u} : Set X)).comap π with hD
   set T : Subgroup K := S.comap π with hT
   have hmemC : ∀ y : K, y ∈ C ↔ y * u * y⁻¹ = u := fun y => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   have hmemD : ∀ y : K, y ∈ D ↔ π y * π u = π u * π y := fun y => by
-    rw [hD, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+    rw [hD, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hCD : C ≤ D := fun y hy => by
     rw [hmemD, ← map_mul, ← map_mul]
     have := (hmemC y).1 hy
@@ -8247,7 +8247,7 @@ theorem burnsideI22P5_HS_c_z1
     CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_centralizer_eq_of_sq_eq_one hperf hZ hq M.π
       M.π_surj M.ker_pi_eq M.z1E_sq hπz1
   have hmemC : ∀ y : K, y * M.z1E = M.z1E * y → M.π y ∈ C := fun y hy => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hy]
   have hSC : S ≤ C := by
     rintro _ ⟨y, hy, rfl⟩
     exact hmemC y (M.z1E_comm y hy).symm

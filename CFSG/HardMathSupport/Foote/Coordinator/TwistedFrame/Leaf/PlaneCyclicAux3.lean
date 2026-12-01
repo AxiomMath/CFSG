@@ -476,7 +476,7 @@ theorem isCyclic_centralizer_of_injective_hom_gen {G H : Type*} [Group G] [Group
       rintro ⟨x, hx⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
       simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-      rw [← map_mul, ← map_mul, hx])
+      exact hx.map Λ)
   refine isCyclic_of_injective φ ?_
   rintro ⟨x, hx⟩ ⟨y, hy⟩ h
   apply Subtype.ext
@@ -495,7 +495,7 @@ theorem isCyclic_centralizer_of_injective_hom_sl {G : Type*} [Group G] {F : Type
       rintro ⟨x, hx⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
       simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-      rw [← map_mul, ← map_mul, hx])
+      exact hx.map Λ)
   refine isCyclic_of_injective φ ?_
   rintro ⟨x, hx⟩ ⟨y, hy⟩ h
   apply Subtype.ext

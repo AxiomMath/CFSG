@@ -58,7 +58,7 @@ theorem factVMR2Pair_holds : FactVMR2Pair := by
   refine ⟨?_, ?_⟩
   · rw [commutator_eq_map Φ le_rfl hEN, comap_psi_self, commSub_top_axis hf0 hform hsurj,
       mQuot_bot_map_psi, card_sqSub, hker, hK, ← pow_mul, ← pow_mul,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     ring
   · obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_ne_one (K := K) (by
       rw [hK]

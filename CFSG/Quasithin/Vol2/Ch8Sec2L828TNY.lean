@@ -59,8 +59,8 @@ theorem s828N_solvable_of_comm_le {K Z : Subgroup G} (hZK : Z ≤ K)
     exact hKZ (Subgroup.commutator_mem_commutator (hZK a.2) b.2)
   have hD : IsPGroup 2 ↥(commutator ↥Z) := hO2.to_le hcomm
   have : Group.IsNilpotent ↥(commutator ↥Z) := hD.isNilpotent
-  exact Group.isSolvable_of_ker_le_range (commutator ↥Z).subtype (Abelianization.of (G := ↥Z))
-    (by rw [Abelianization.ker_of, Subgroup.range_subtype])
+  exact Group.isSolvable_of_ker_le_range (commutator ↥Z).subtype (Group.Abelianization.of (G := ↥Z))
+    (by rw [Group.Abelianization.ker_of, Subgroup.range_subtype])
 
 theorem s828N_three_mem {U K Y : Subgroup G}
     (hrank : CFSG.Open.pRank 3 (Subgroup.normalizer (U : Set G)) ≤ 2)

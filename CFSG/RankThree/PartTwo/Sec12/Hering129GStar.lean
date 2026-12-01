@@ -48,17 +48,17 @@ theorem not_starConditionAt_of_normal_two {A B W : Subgroup G} {x b : G}
     rw [hHdef, Subgroup.mem_centralizer_singleton_iff]
     apply Subtype.ext
     have := Subgroup.mem_centralizer_singleton_iff.mp (hWb (Subgroup.mem_subgroupOf.mp hw))
-    simpa [hbCe] using this
+    simpa [hbCe] using this.eq
   set WH : Subgroup ↥H := WC.subgroupOf H with hWHdef
   have hWHn : WH.Normal := by
     refine ⟨fun w hw g => ?_⟩
     rw [hWHdef, Subgroup.mem_subgroupOf, hWCdef, Subgroup.mem_subgroupOf] at hw ⊢
     have hgx : (g : ↥C).1 ∈ C := (g : ↥C).2
     have hgb : ((g : ↥C) : G) ∈ Subgroup.centralizer ({b} : Set G) := by
-      have h1 : (g : ↥C) * bC = bC * (g : ↥C) := Subgroup.mem_centralizer_singleton_iff.mp g.2
-      have h2 := congrArg Subtype.val h1
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      simpa [hbCe] using h2
+      have h1 : Commute (g : ↥C) bC := Subgroup.mem_centralizer_singleton_iff.mp g.2
+      have h2 := congrArg Subtype.val h1.eq
+      rw [Subgroup.mem_centralizer_singleton_iff, ← hbCe]
+      exact h2
     exact hWn _ hgx hgb _ hw
   have hWH2 : IsPGroup 2 WH := by
     have h1 : IsPGroup 2 WC := IsPGroup.comap_subtype hW2

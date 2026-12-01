@@ -71,7 +71,7 @@ theorem frobenius_facts_four (hK : Nat.card K = 4) {Fr : K ≃+* K} (hFr : ∀ x
       intro x _
       rw [Multiset.mem_toFinset, Polynomial.mem_roots (by
         intro hz
-        have := congrArg (Polynomial.coeff · 2) hz
+        have := congrArg (fun p : Polynomial K => p.coeff 2) hz
         simp [Polynomial.coeff_X_pow, Polynomial.coeff_X_of_ne_one (by norm_num : (2 : ℕ) ≠ 1)]
           at this)]
       simp [hsq x]

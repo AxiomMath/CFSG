@@ -77,14 +77,14 @@ theorem rankOne_fix_vec_zero_plus (hn : 3 ≤ n) {a : Fin n} (ha : 0 < a.val)
     { carrier := {g | ∀ r, spinAction (quadPlus n K) g ((plusFrame n K hn).vec ⟨0, by omega⟩ r) =
         (plusFrame n K hn).vec ⟨0, by omega⟩ r}
       mul_mem' := fun {g h} hg hh r => by
-        rw [map_mul, LinearEquiv.mul_apply, hh r, hg r]
+        rw [map_mul, mul_apply_eq_comp, hh r, hg r]
       one_mem' := fun r => by simp
       inv_mem' := fun {g} hg r => by
         calc spinAction (quadPlus n K) g⁻¹ ((plusFrame n K hn).vec ⟨0, by omega⟩ r)
             = spinAction (quadPlus n K) g⁻¹ (spinAction (quadPlus n K) g
                 ((plusFrame n K hn).vec ⟨0, by omega⟩ r)) := by rw [hg r]
           _ = (plusFrame n K hn).vec ⟨0, by omega⟩ r := by
-            rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
             rfl }
   have hi : (⟨0, by omega⟩ : Fin n) ≠ rootIdxD n a := fun h => by
     have h1 := congrArg Fin.val h
@@ -191,7 +191,7 @@ theorem pattern_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup G} {
     · refine LinearEquiv.ext fun v => ?_
       show spinAction _ (α y) v = g₀ (spinAction _ y (g₀⁻¹ v))
       have e1 : g₀ (g₀⁻¹ v) = v := by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+        rw [← mul_apply_eq_comp, mul_inv_cancel]
         rfl
       have := hconj y (g₀⁻¹ v)
       rw [e1] at this
@@ -205,8 +205,8 @@ theorem pattern_plus_six (c : TCtx p f .POmegaPlus 6 Ω K z) {β : Subgroup G} {
           (spinAction (quadPlus 6 (GaloisField p f)) x (F₀.vec ⟨0, by omega⟩ r)) =
           spinAction (quadPlus 6 (GaloisField p f)) x (F₀.vec ⟨0, by omega⟩ r) := by
         intro r
-        rw [hshs, map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-          ← LinearEquiv.mul_apply (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
+        rw [hshs, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          ← mul_apply_eq_comp (spinAction _ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
         show spinAction _ x (spinAction _ s (F₀.vec ⟨0, by omega⟩ r)) = _
         rw [rankOne_fix_vec_zero_plus hm3 (by omega : 0 < a.val) hs r]
       have hcomm := commute_of_scalar_on_perp hQ (imgPair F₀ ⟨0, by omega⟩ hg) hg₀O hhO

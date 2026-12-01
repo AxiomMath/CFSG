@@ -76,7 +76,7 @@ theorem pinnedX_single_lab (a b : Fin 78) (ha : 6 ≤ (a : ℕ)) :
     (pinnedX .E6 K (rootOf a) 1 : Module.End K (RootModule .E6 K)) (Finsupp.single (lab b) 1) =
       toVec K (colX a b) := by
   rw [pinnedX_eq (isRoot_rootOf a ha), rootVec_rootOf K a ha]
-  simp only [one_smul, one_pow, LinearMap.add_apply, Module.End.one_apply, ad_apply,
+  simp only [one_smul, one_pow, LinearMap.add_apply, one_apply_eq_self, ad_apply,
     formTensor_apply]
   rw [bracket_lab, form_lab, colX, toVec_xor, toVec_xor, toVec_one_shiftLeft b, toVec_ite,
     toVec_one_shiftLeft a]
@@ -129,7 +129,7 @@ theorem wordElt_toVec {w : List ℕ} (hw : validWord w = true) (m : ℕ) :
   | nil => rfl
   | cons a w ih =>
     obtain ⟨⟨ha6, ha78⟩, hw'⟩ := validWord_cons hw
-    rw [wordElt_cons, Units.val_mul, Module.End.mul_apply, ih hw']
+    rw [wordElt_cons, Units.val_mul, mul_apply_eq_comp, ih hw']
     exact pinnedX_toVec_actXF ⟨a, ha78⟩ ha6 78 _
 
 theorem wordElt_eq_of_wordsAgree {w₁ w₂ : List ℕ} (h : wordsAgree w₁ w₂ = true) :

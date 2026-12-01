@@ -4,6 +4,7 @@ public import CFSG.Monster.GMS.R433Cover.Lift
 public import CFSG.Monster.GMS.R433Cover.Y432Transport
 public import CFSG.Monster.GMS.Facts.Section4
 public import CFSG.Monster.Schur.CentralEps
+public import CFSG.YGroups.Y433.Bound
 
 public section
 
@@ -14,8 +15,13 @@ open CFSG.Blueprint.NativeSporadic (B)
 open CFSG.Certificates.CosetEnumeration (evalWord)
 open CFSG.YGroups (R433 yGen spiderWord)
 
+/-- `R433` is finite.  This is recorded as a global instance here (rather than as a concrete
+instance hypothesis) so that the results below can use it freely. -/
+instance Wiring_finiteR433 : Finite R433 :=
+  CFSG.YGroups.R433.finite_iff.2 CFSG.YGroups.B433_finite_card_le.1
+
 theorem equiv_R433_of_isTwoBabyCentralizer {G : Type} [Group G] {a : G}
-    (h : IsTwoBabyCentralizer a) {ρ : R433 →* B} (hρ : Function.Surjective ρ) [Finite R433]
+    (h : IsTwoBabyCentralizer a) {ρ : R433 →* B} (hρ : Function.Surjective ρ)
     (hcard : Nat.card R433 ≤ 2 * Nat.card B) {Y : List ℕ} (hYlt : ∀ c ∈ Y, c < 11)
     (hY : ConjIdentity (marked ρ) Y) (h1 : SpiderIdentity (marked ρ)) :
     Nonempty (Subgroup.centralizer ({a} : Set G) ≃* R433) := by
@@ -34,14 +40,14 @@ theorem equiv_R433_of_isTwoBabyCentralizer {G : Type} [Group G] {a : G}
   exact nonempty_mulEquiv_of_cover ⟨hzc, hz2, by simpa using hzK, hzall⟩ hφ hρ hYlt hY h1 hperf
     hcardE
 
-theorem twoBabyUnique_of_surjection (ρ : R433 →* B) (hρ : Function.Surjective ρ) [Finite R433]
+theorem twoBabyUnique_of_surjection (ρ : R433 →* B) (hρ : Function.Surjective ρ)
     (hcard : Nat.card R433 ≤ 2 * Nat.card B) {Y : List ℕ} (hYlt : ∀ c ∈ Y, c < 11)
     (hY : ConjIdentity (marked ρ) Y) (h1 : SpiderIdentity (marked ρ)) : TwoBabyUnique := by
   intro G G' _ _ _ _ a a' ha ha'
   exact ⟨(equiv_R433_of_isTwoBabyCentralizer ha hρ hcard hYlt hY h1).some.trans
     (equiv_R433_of_isTwoBabyCentralizer ha' hρ hcard hYlt hY h1).some.symm⟩
 
-theorem twoBabyUnique_of_native (ρ : R433 →* B) (hρ : Function.Surjective ρ) [Finite R433]
+theorem twoBabyUnique_of_native (ρ : R433 →* B) (hρ : Function.Surjective ρ)
     (hcard : Nat.card R433 ≤ 2 * Nat.card B) {Y : List ℕ} (hYlt : ∀ c ∈ Y, c < 10)
     (hid2 : evalWord (yGen 4 3 2) (Y.reverse ++ [0, 4, 6] ++ Y) =
       evalWord (yGen 4 3 2) ([2, 5, 7, 9] ++ f213Word))

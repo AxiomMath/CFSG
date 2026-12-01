@@ -61,7 +61,7 @@ theorem toLinearMap_pow_three (β : Fin C.s → ZMod 3) :
   have h := C.tor_pow_three β
   ext v
   have := congrArg (fun g : V ≃ₗ[K] V => g v) h
-  simpa [pow_succ, LinearEquiv.mul_apply] using this
+  simpa [pow_succ, mul_apply_eq_comp] using this
 
 variable (hK : Nat.card K = 2)
 include hK
@@ -89,7 +89,7 @@ theorem mem_phi3Block_of {β : Fin C.s → ZMod 3} {g : V ≃ₗ[K] V}
   rcases primaryFactor_cases hK (C.toLinearMap_pow_three β) hk with rfl | rfl
   · refine h v ?_
     have := mem_primaryComponent.mp hv
-    simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [map_sub, aeval_X, map_one, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] at this
     exact this
   · exact absurd rfl hk1

@@ -20,7 +20,7 @@ private theorem conjugation_ne_one
   have ht : (Subgroup.centralizer ({b.val} : Set G)).subgroupOf Q = ⊤ := by
     apply top_unique
     intro q _
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have hh : b.val * q.val * b.val⁻¹ = q.val := by
       rw [← Q.normalizerMonoidHom_apply_apply_coe b q, he]
       rfl

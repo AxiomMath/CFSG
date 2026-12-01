@@ -431,7 +431,7 @@ private theorem card_centralizer_suzM_eq_inf (x : ↥suzM) :
     suzM ⊓ Subgroup.centralizer ({(x : Equiv.Perm (Fin 1782))} : Set (Equiv.Perm (Fin 1782)))
   have h : Z.subgroupOf suzM = Subgroup.centralizer ({x} : Set ↥suzM) := by
     ext m
-    simp [Z, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+    simp [Z, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff]
   rw [show suzM ⊓ Subgroup.centralizer
       ({(x : Equiv.Perm (Fin 1782))} : Set (Equiv.Perm (Fin 1782))) = Z from rfl, ← h]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show Z ≤ suzM from inf_le_left)).toEquiv
@@ -855,7 +855,7 @@ private theorem map_centerQuotient_le_centralizer {a : G} (haA : a ∈ A)
         Set (↥A ⧸ center ↥A)) := by
   intro z hz
   obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hz
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext
@@ -869,7 +869,7 @@ private theorem map_centerQuotient_le_centralizer_of_l34SuzOddData
         Set (↥A ⧸ center ↥A)) := by
   intro z hz
   obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hz
-  rw [Subgroup.mem_centralizer_singleton_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [← map_mul, ← map_mul]
   congr 1
   have hkK : (k : G) ∈ K := Subgroup.mem_subgroupOf.mp hk

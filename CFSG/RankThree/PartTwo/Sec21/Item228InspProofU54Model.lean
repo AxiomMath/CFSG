@@ -47,7 +47,7 @@ theorem perfCent_range_zpowers (ι : H →* G) (hι : Function.Injective ι) (h 
     exact Subgroup.mem_centralizer_singleton_iff.mp hy
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hy]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hy).map ι
 
 @[expose] def CmpU54 (Y T ℓ : Subgroup G) : Prop :=
   perfCent ⊤ ℓ = perfCent Y ℓ ∨

@@ -506,7 +506,7 @@ theorem odd_pGroup_noncyclic_has_normal_elementary_rank_two
         ∃ elementary : Subgroup source, elementary.Normal ∧
           IsElemAbelian prime elementary ∧ Nat.card elementary = prime ^ 2 := by
   induction cardinality using Nat.strong_induction_on with
-  | h cardinality hinduction =>
+  | ind cardinality hinduction =>
     intro source _ _ hcardinality hsource hnoncyclic
     classical
     by_contra hnone

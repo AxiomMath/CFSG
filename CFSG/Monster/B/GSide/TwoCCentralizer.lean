@@ -677,7 +677,7 @@ theorem centralizer_le_range_of_twoC
     rw [← map_mul, hx, map_one]
   refine centralizer_le_range_of_twoC_quot hd ψ Φ hΦ hDM hu fun N hN hNodd => ?_
   exact eq_bot_of_odd_normal_quot
-    (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 g.2)) (Subtype.ext ht2)
+    (fun g => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 g.2).eq) (Subtype.ext ht2)
     (oddCore_eq_bot_iff.1 hO) N hN hNodd
 
 theorem centralizer_le_range_of_rankS_eq_2158

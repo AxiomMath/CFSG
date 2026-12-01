@@ -37,7 +37,7 @@ theorem pComponent_eq_top_of_isSimpleGroup {S : Type*} [Group S] [Finite S]
 
 theorem isSolvable_quotient_commutator (G : Type*) [Group G] :
     Group.IsSolvable (G ⧸ commutator G) :=
-  Group.isSolvable_of_comm fun x y => @mul_comm (Abelianization G) _ x y
+  Group.isSolvable_of_comm fun x y => @mul_comm (Group.Abelianization G) _ x y
 
 theorem map_commutator_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
     (commutator G).map e.toMonoidHom = commutator H := by

@@ -48,9 +48,9 @@ theorem even_unitary_all_involution_full_centralizer_odd_core {f n : ℕ} {K : T
         mem_centralizer_singleton_iff, hαT]
       constructor
       · rintro ⟨h1, h2⟩
-        exact ⟨h1, by rw [← map_mul, ← map_mul, h2]⟩
+        exact ⟨h1, h2.map T⟩
       · rintro ⟨h1, h2⟩
-        exact ⟨h1, T.injective (by rw [map_mul, map_mul, h2])⟩
+        exact ⟨h1, Commute.of_map T.injective h2⟩
     let e : ↥(H.comap T.toMonoidHom ⊓ centralizer {primeFormFieldHom h hC₀ φ}) ≃*
         ↥(H ⊓ centralizer {α}) :=
       { toFun := fun x => ⟨T x, (hmem x).mp x.2⟩

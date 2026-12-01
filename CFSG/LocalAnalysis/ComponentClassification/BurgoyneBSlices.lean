@@ -101,8 +101,7 @@ theorem twin_comap {ψ : X →* G} (hψ : Function.Injective ψ) {t : X} {Y : Su
       S.comap ψ ≤ centralizer ({ū} : Set X) := by
     intro S hS hSu x hx
     have h1 := mem_centralizer_singleton_iff.1 (hSu hx)
-    rw [← map_mul, ← map_mul] at h1
-    exact mem_centralizer_singleton_iff.2 (hψ h1)
+    exact mem_centralizer_singleton_iff.2 (Commute.of_map hψ h1)
   have hcomp : ∀ {S : Subgroup G}, S ≤ ψ.range →
       IsPComponent 2 (S.subgroupOf (ψ.range ⊓ centralizer ({ψ ū} : Set G))) →
       IsPComponent 2 ((S.comap ψ).subgroupOf (centralizer ({ū} : Set X))) := by

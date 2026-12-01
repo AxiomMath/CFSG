@@ -45,10 +45,10 @@ theorem mem_spPointRadical_of_add_mem (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h4 : finrank (ZMod 2) V = 4) {a d₁ d₂ : V} (ha : a ≠ 0) (hd₁ : β a d₁ = 0)
     (hd₂ : β a d₂ = 0) (h₁ : d₁ ∉ (ZMod 2) ∙ a) (h₂ : d₂ ∉ (ZMod 2) ∙ a)
     (h₁₂ : d₁ + d₂ ∉ (ZMod 2) ∙ a) {m : V ≃ₗ[ZMod 2] V}
-    (hI : m ∈ TauCeti.BilinForm.isometryGroup β) (hma : m a = a)
+    (hI : m ∈ LinearMap.BilinForm.isometryGroup β) (hma : m a = a)
     (hm₁ : m d₁ + d₁ ∈ (ZMod 2) ∙ a) (hm₂ : m d₂ + d₂ ∈ (ZMod 2) ∙ a) :
     m ∈ spPointRadical β a := by
-  have hI' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hI
+  have hI' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hI
   have hD : ∀ u v : V, m (u + v) + (u + v) = (m u + u) + (m v + v) := fun u v => by
     rw [map_add, add_add_add_comm]
   have hDA : ∀ w ∈ (ZMod 2) ∙ a, m w + w = 0 := by
@@ -81,12 +81,12 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (hEU : E ≤ spPointRadical β a) (hidx : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
     (hτ : spTransvection β hβ a ∉ E) {d₁ : V} (hd₁ : β a d₁ = 0) (hd₁n : d₁ ∉ (ZMod 2) ∙ a)
     (he₁ : spRho hβ hd₁ 0 ∈ E) {h : V ≃ₗ[ZMod 2] V}
-    (hI : h ∈ TauCeti.BilinForm.isometryGroup β) (hha : h a = a)
+    (hI : h ∈ LinearMap.BilinForm.isometryGroup β) (hha : h a = a)
     (hN : h ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V))) {n : ℕ} (hn : Odd n) (hhn : h ^ n = 1) :
     h = 1 := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
   have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
-  have hI' := TauCeti.BilinForm.mem_isometryGroup_iff.mp hI
+  have hI' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hI
   set A := (ZMod 2) ∙ a with hA
   have hperp : ∀ v, β a v = 0 → β a (h v) = 0 := fun v hv => by
     have := hI' a v
@@ -159,8 +159,8 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     exact h12 ((eq_inv_of_mul_eq_one_right hp).trans
       (inv_eq_of_mul_eq_one_right (hsq _ he₁)))
   set k := h * h with hk
-  have hkI : k ∈ TauCeti.BilinForm.isometryGroup β := mul_mem hI hI
-  have hka : k a = a := by rw [hk, LinearEquiv.mul_apply, hha, hha]
+  have hkI : k ∈ LinearMap.BilinForm.isometryGroup β := mul_mem hI hI
+  have hka : k a = a := by rw [hk, mul_apply_eq_comp, hha, hha]
   have hk1 : k d₁ + d₁ ∈ A := step1
   have hkperp : β a (k d₂) = 0 := hperp _ (hperp d₂ hd₂)
   have hkd₂n : k d₂ ∉ A := fun hm => hd₂n ((apply_mem_span_iff hka).mp hm)
@@ -191,7 +191,7 @@ theorem eq_one_of_odd_of_apply_eq (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       exact add_mem_trans e1 e2
   have hkk1 : k (k d₁) + d₁ ∈ A := add_mem_trans (apply_add_mem_span hka hk1) hk1
   have hm := mem_spPointRadical_of_add_mem hβ hnd h4 ha hd₁ hd₂ hd₁n hd₂n h12n
-    (mul_mem hkI hkI) (by rw [LinearEquiv.mul_apply, hka, hka]) hkk1 hkk2
+    (mul_mem hkI hkI) (by rw [mul_apply_eq_comp, hka, hka]) hkk1 hkk2
   have := isElementaryAbelian_spPointRadical hβ hnd ha
   have h8 : h ^ 8 = 1 := by
     have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := spPointRadical β a) _ hm
@@ -228,13 +228,13 @@ theorem false_of_card_eq_nine [Finite V] (hV : Nat.card V = 16)
       (f : V ≃ₗ[ZMod 2] V) v = (f' : V ≃ₗ[ZMod 2] V) v → f = f' := by
     intro f f' v hv h
     have h1 := hfree ((f' : V ≃ₗ[ZMod 2] V)⁻¹ * f) (mul_mem (inv_mem f'.2) f.2) v hv (by
-      rw [LinearEquiv.mul_apply, h]
+      rw [mul_apply_eq_comp, h]
       exact (f' : V ≃ₗ[ZMod 2] V).symm_apply_apply v)
     exact Subtype.ext (inv_mul_eq_one.mp h1).symm
   have hne : ∀ f f' : P, (f : V ≃ₗ[ZMod 2] V) a ≠ (f' : V ≃ₗ[ZMod 2] V) y := by
     intro f f' h
     apply hy ((f' : V ≃ₗ[ZMod 2] V)⁻¹ * f) (mul_mem (inv_mem f'.2) f.2)
-    rw [LinearEquiv.mul_apply, h]
+    rw [mul_apply_eq_comp, h]
     exact (f' : V ≃ₗ[ZMod 2] V).symm_apply_apply y
   have hza : ∀ f : P, (f : V ≃ₗ[ZMod 2] V) a ≠ 0 := fun f h0 =>
     ha ((f : V ≃ₗ[ZMod 2] V).map_eq_zero_iff.mp h0)

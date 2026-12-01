@@ -55,7 +55,7 @@ theorem not_noOrderFour_sp4 :
   have h2 := congrFun₂ h1 (Sum.inl 0) (Sum.inr 0)
   have hD00 : D 0 0 = 1 := by
     rw [hD, hA, coe_upGL]
-    simp [e22, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+    norm_num [e22, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail]
   simp only [fromBlocks_apply₁₂] at h2
   rw [hD00] at h2
   simp at h2

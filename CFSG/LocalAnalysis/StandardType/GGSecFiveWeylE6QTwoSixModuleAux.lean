@@ -56,7 +56,7 @@ theorem apply_mem_spanH_of_mem_e6Weyl (hα : ∀ i, α i (h i) = 2)
   · intro v hv
     simpa using hv
   · intro x y _ _ hx hy v hv
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hx _ (hy v hv)
 
 omit [Finite V] in

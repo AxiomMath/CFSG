@@ -116,7 +116,7 @@ theorem noIndexOvergroup_m24 :
     rw [Nat.card_congr e.toEquiv, hc0]
     norm_num
   have hSc := card_sylow_of_card hS2 hSi hXc (by decide)
-  rcases M24.m24_overgroups ⟨e⟩ (K1.isSylowTwoOf_top_iff.mpr ⟨hS2, hSi⟩) hSH with
+  rcases M24.m24_overgroups M24.m24Lat_of_cert ⟨e⟩ (K1.isSylowTwoOf_top_iff.mpr ⟨hS2, hSi⟩) hSH with
     htop | ⟨m, hm, hmc, -⟩
   · rw [htop, Subgroup.card_top, hXc, hSc] at hH
     norm_num at hH
@@ -144,10 +144,11 @@ theorem noIndexOvergroup_j2 :
 theorem noIndexOvergroup_he :
     NoIndexOvergroup 27 fun (X : Type) [Group X] =>
       Nonempty (X ≃* NativeSporadic.Carrier .He) := by
-  refine noIndexOvergroup_of_model He.he_S_sylow
-    (no_index_of_members He.heCtx.Y #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3] He.he_complete
-      He.he_card_S He.he_member_card (by decide) ?_) fun X _ _ ⟨e⟩ =>
-      ⟨e.trans CFSG.Sporadic.He.heEquivJ⟩
+  have hHe : He.HeOverFacts := inferInstance
+  refine noIndexOvergroup_of_model (He.he_S_sylow hHe)
+    (no_index_of_members (He.heCtx hHe).Y #[1, 3, 9, 135, 135, 9, 3, 21, 3, 9, 3]
+      (He.he_complete hHe) (He.he_card_S hHe) (He.he_member_card hHe) (by decide) ?_)
+    fun X _ _ ⟨e⟩ => ⟨e.trans CFSG.Sporadic.He.heEquivJ⟩
   rw [CFSG.Sporadic.He.card_J]
   norm_num
 

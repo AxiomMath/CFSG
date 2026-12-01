@@ -170,7 +170,7 @@ theorem timmesfeld_12_1 [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
     intro hbot
     have hfix : fixSpace (α * β) = fixSpace α ⊓ fixSpace β := by
       ext v
-      rw [Submodule.mem_inf, mem_fixSpace, mem_fixSpace, mem_fixSpace, LinearEquiv.mul_apply]
+      rw [Submodule.mem_inf, mem_fixSpace, mem_fixSpace, mem_fixSpace, mul_apply_eq_comp]
       constructor
       · intro h
         have hβv : β v = α v := by
@@ -248,24 +248,24 @@ theorem timmesfeld_12_2 [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondeg
   refine ⟨hA, hc, le_antisymm ?_ ?_, le_antisymm ?_ ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     have hxv : polar q v x = 0 := mem_orthogonal_span_singleton_iff.mp hx
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, polar_comm q x v, hxv, hw]
     simp only [zero_smul, mul_zero, add_zero, add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
   · rw [Submodule.span_singleton_le_iff_mem]
     refine ⟨xw, mem_orthogonal_span_singleton_iff.mpr (by rw [polar_comm]; exact hxwv), ?_⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, hxwv, hxww, hw]
     simp
   · rintro _ ⟨x, hx, rfl⟩
     have hxw : polar q w x = 0 := mem_orthogonal_span_singleton_iff.mp hx
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, polar_comm q x w, hxw, hw]
     simp only [zero_smul, zero_mul, add_zero, add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self w)
   · rw [Submodule.span_singleton_le_iff_mem]
     refine ⟨xv, mem_orthogonal_span_singleton_iff.mpr (by rw [polar_comm]; exact hxvw), ?_⟩
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
       eichler_apply_zmod2 hv hvw, hxvv, hxvw, hw]
     simp
 

@@ -15,7 +15,7 @@ omit [FiniteDimensional K V] in
 theorem apply_sq_add_self {J : Module.End K V} (hJ3 : J ^ 2 + J + 1 = 0) (v : V) :
     J (J v) = -v - J v := by
   have h := congrArg (fun f : Module.End K V => f v) hJ3
-  have h' : J (J v) + J v + v = 0 := by simpa [pow_two, Module.End.mul_apply] using h
+  have h' : J (J v) + J v + v = 0 := by simpa [pow_two, mul_apply_eq_comp] using h
   have h'' : J (J v) = -(J v + v) :=
     eq_neg_of_add_eq_zero_left (by simpa [add_assoc] using h')
   rw [h'']
@@ -85,8 +85,8 @@ theorem mul_factor_eq_zero {J : Module.End K V} (hJ2 : ∀ v, J (J v) = -v - J v
     {a b : K} (hsum : a + b = -1) (hprod : a * b = 1) :
     (J - a • (1 : Module.End K V)) * (J - b • (1 : Module.End K V)) = 0 := by
   ext v
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    Module.End.one_apply, map_sub, map_smul, smul_sub]
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply,
+    one_apply_eq_self, map_sub, map_smul, smul_sub]
   rw [hJ2 v]
   have hba : b * a = 1 := by rw [mul_comm, hprod]
   have hc : (1 : K) + a + b = 0 := by rw [add_assoc, hsum]; ring
@@ -477,7 +477,7 @@ theorem polar_eq_zero_of_fixed_of_mem_range {Q : QuadraticForm K V} {Y : V →�
     (hY : ∀ v, Q (Y v) = Q v) {c w : V} (hc : Y c = c) (hw : w ∈ LinearMap.range (Y - 1)) :
     polar Q c w = 0 := by
   obtain ⟨u, rfl⟩ := hw
-  simp only [LinearMap.sub_apply, Module.End.one_apply, polar_sub_right]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, polar_sub_right]
   have h1 : polar Q c (Y u) = polar Q (Y c) (Y u) := by rw [hc]
   have h2 : polar Q (Y c) (Y u) = polar Q c u := by
     rw [polar, polar, ← map_add]
@@ -497,7 +497,7 @@ private theorem proj_mul_self (hK : (3 : K) ≠ 0) {T : Module.End K V}
         = (1 + T + T ^ 2) + (1 + T + T ^ 2) + (1 + T + T ^ 2) := by module
     rw [h3]
     ext v
-    simp only [pow_two, Module.End.mul_apply, LinearMap.add_apply, Module.End.one_apply, map_add]
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, map_add]
     simp only [hT3v]
     abel
   calc proj T * proj T
@@ -520,13 +520,13 @@ private theorem proj_mul_eq (_hK : (3 : K) ≠ 0) {T : Module.End K V}
     proj T * T = proj T ∧ T * proj T = proj T := by
   constructor
   · ext v
-    simp only [proj, pow_two, Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply]
+    simp only [proj, pow_two, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self]
     simp only [hT3v]
     abel
   · ext v
-    simp only [proj, pow_two, Module.End.mul_apply, LinearMap.add_apply, LinearMap.smul_apply,
-      Module.End.one_apply, map_add, map_smul]
+    simp only [proj, pow_two, mul_apply_eq_comp, LinearMap.add_apply, LinearMap.smul_apply,
+      one_apply_eq_self, map_add, map_smul]
     simp only [hT3v]
     abel
 
@@ -540,8 +540,8 @@ private theorem proj_sub_mem_range (hK : (3 : K) ≠ 0) {T : Module.End K V}
     (_hT3v : ∀ v, T (T (T v)) = v) (v : V) :
     (1 - proj T) v ∈ LinearMap.range (T - 1) := by
   refine ⟨-((3⁻¹ : K) • (((2 : K) • (1 : Module.End K V) + T) v)), ?_⟩
-  simp only [proj, pow_two, Module.End.mul_apply, LinearMap.sub_apply, LinearMap.add_apply,
-    LinearMap.smul_apply, Module.End.one_apply, map_add, map_smul, map_neg]
+  simp only [proj, pow_two, mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.add_apply,
+    LinearMap.smul_apply, one_apply_eq_self, map_add, map_smul, map_neg]
   have hc : (3⁻¹ : K) * 3 = 1 := inv_mul_cancel₀ hK
   calc -((3⁻¹ : K) • ((2 : K) • (T v - v) + (T (T v) - T v)))
       = (3⁻¹ : K) • (-((2 : K) • (T v - v) + (T (T v) - T v))) := by rw [smul_neg]
@@ -585,26 +585,26 @@ private theorem proj_mul_proj_eq_zero {Y Z : Module.End K V}
   ext v
   have hcomm : proj Z (proj Y v) = proj Y (proj Z v) := by
     have h := congrArg (fun f : Module.End K V => f v) heez.eq
-    simpa [Module.End.mul_apply] using h.symm
+    simpa [mul_apply_eq_comp] using h.symm
   have hmem : proj Z (proj Y v) ∈ LinearMap.ker (Y - 1) ⊓ LinearMap.ker (Z - 1) := by
     constructor
     · exact LinearMap.mem_ker.mpr (by
         rw [hcomm]
         have h := congrArg (fun f : Module.End K V => f (proj Z v)) hYe
-        simpa [Module.End.mul_apply] using sub_eq_zero.mpr h)
+        simpa [mul_apply_eq_comp] using sub_eq_zero.mpr h)
     · exact LinearMap.mem_ker.mpr (by
         have h := congrArg (fun f : Module.End K V => f (proj Y v)) hZez
-        simpa [Module.End.mul_apply] using sub_eq_zero.mpr h)
+        simpa [mul_apply_eq_comp] using sub_eq_zero.mpr h)
   rw [hfix] at hmem
   have hzero : proj Z (proj Y v) = 0 := by simpa using hmem
-  simpa [Module.End.mul_apply] using hzero
+  simpa [mul_apply_eq_comp] using hzero
 
 omit [FiniteDimensional K V] in
 private theorem apply_composite {J Y Z e : Module.End K V}
     (hJ : J = Z * e + Y * (1 - e)) (v : V) :
     J v = Z (e v) + Y ((1 - e) v) := by
   rw [hJ]
-  simp [Module.End.mul_apply]
+  simp [mul_apply_eq_comp]
 
 omit [FiniteDimensional K V] in
 private theorem composite_e_apply {J Y Z e : Module.End K V}
@@ -614,15 +614,15 @@ private theorem composite_e_apply {J Y Z e : Module.End K V}
   intro v
   have hZev : e (Z (e v)) = Z (e v) := by
     have h := congrArg (fun f : Module.End K V => f (e v)) heZ
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [show e (e v) = e v from congrArg (fun f : Module.End K V => f v) hee] at h
     exact h
   have hYev : e (Y ((1 - e) v)) = 0 := by
     have h := congrArg (fun f : Module.End K V => f ((1 - e) v)) heY
-    rw [Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp] at h
     rw [show e ((1 - e) v) = 0 from by
       have h2 := congrArg (fun f : Module.End K V => f v) he1
-      simpa [Module.End.mul_apply] using h2] at h
+      simpa [mul_apply_eq_comp] using h2] at h
     exact h
   calc e (J v) = e (Z (e v) + Y ((1 - e) v)) := by rw [apply_composite hJ v]
     _ = e (Z (e v)) + e (Y ((1 - e) v)) := map_add e _ _
@@ -641,17 +641,17 @@ private theorem composite_one_sub_e_apply {J Y Z e : Module.End K V}
   intro v
   have hZev : (1 - e) (Z (e v)) = 0 := by
     have h := congrArg (fun f : Module.End K V => f (e v)) h1eZ
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [show (1 - e) (e v) = 0 from by
       have h2 := congrArg (fun f : Module.End K V => f v) h1ee
-      simpa [Module.End.mul_apply] using h2] at h
+      simpa [mul_apply_eq_comp] using h2] at h
     simpa using h
   have hYev : (1 - e) (Y ((1 - e) v)) = Y ((1 - e) v) := by
     have h := congrArg (fun f : Module.End K V => f ((1 - e) v)) h1eY
-    rw [Module.End.mul_apply, Module.End.mul_apply] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
     rw [show (1 - e) ((1 - e) v) = (1 - e) v from by
       have h2 := congrArg (fun f : Module.End K V => f v) h1e1
-      simpa [Module.End.mul_apply] using h2] at h
+      simpa [mul_apply_eq_comp] using h2] at h
     exact h
   calc (1 - e) (J v) = (1 - e) (Z (e v) + Y ((1 - e) v)) := by rw [apply_composite hJ v]
     _ = (1 - e) (Z (e v)) + (1 - e) (Y ((1 - e) v)) := map_add (1 - e) _ _
@@ -700,19 +700,19 @@ private theorem composite_poly_eq_zero {J Y Z e : Module.End K V}
   have hZsum : Z (Z x) + Z x + x = 0 := by
     have h := congrArg (fun f : Module.End K V => f v) hZterm
     rw [show ((Z ^ 2 + Z + 1 : Module.End K V) * e) v = Z (Z x) + Z x + x by
-        rw [Module.End.mul_apply, ← hx]
-        simp only [pow_two, Module.End.mul_apply, LinearMap.add_apply,
-          Module.End.one_apply]] at h
+        rw [mul_apply_eq_comp, ← hx]
+        simp only [pow_two, mul_apply_eq_comp, LinearMap.add_apply,
+          one_apply_eq_self]] at h
     exact h
   have hYsum : Y (Y w) + Y w + w = 0 := by
     have h := congrArg (fun f : Module.End K V => f v) hYterm
     rw [show ((Y ^ 2 + Y + 1 : Module.End K V) * (1 - e)) v = Y (Y w) + Y w + w by
-        rw [Module.End.mul_apply, ← hw]
-        simp only [pow_two, Module.End.mul_apply, LinearMap.add_apply,
-          Module.End.one_apply]] at h
+        rw [mul_apply_eq_comp, ← hw]
+        simp only [pow_two, mul_apply_eq_comp, LinearMap.add_apply,
+          one_apply_eq_self]] at h
     exact h
-  rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, pow_two,
-    Module.End.mul_apply, hJJw, hJvw]
+  rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
+    mul_apply_eq_comp, hJJw, hJvw]
   calc Z (Z x) + Y (Y w) + (Z x + Y w) + v
       = (Z (Z x) + Z x + x) + (Y (Y w) + Y w + w) := by
         rw [hvw]
@@ -721,7 +721,7 @@ private theorem composite_poly_eq_zero {J Y Z e : Module.End K V}
 
 omit [FiniteDimensional K V] in
 private theorem add_sub_proj_apply (e : Module.End K V) (v : V) : e v + (1 - e) v = v := by
-  simp [LinearMap.sub_apply, Module.End.one_apply]
+  simp [LinearMap.sub_apply]
 
 omit [FiniteDimensional K V] in
 private theorem exists_isometry_of_commute_aux (hK : (3 : K) ≠ 0) (Q : QuadraticForm K V)
@@ -761,14 +761,14 @@ private theorem exists_isometry_of_commute_aux (hK : (3 : K) ≠ 0) (Q : Quadrat
     intro v
     have hZev : Z (e v) = e (Z v) := by
       have h := congrArg (fun f : Module.End K V => f v) heZ
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     have hfixZev : Y (Z (e v)) = Z (e v) := by
       rw [hZev]
       have h := congrArg (fun f : Module.End K V => f (Z v)) hYe
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     have hmem : Y ((1 - e) v) ∈ LinearMap.range (Y - 1) := by
       have h := congrArg (fun f : Module.End K V => f v) h1eY
-      rw [Module.End.mul_apply, Module.End.mul_apply] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
       rw [← h]
       exact proj_sub_mem_range hK hY3v (Y v)
     exact polar_eq_zero_of_fixed_of_mem_range hYiso hfixZev hmem
@@ -790,11 +790,11 @@ theorem exists_isometry_of_commute (hK : (3 : K) ≠ 0) (Q : QuadraticForm K V)
   have hY3v : ∀ v, Y (Y (Y v)) = v := by
     intro v
     have h := congrArg (fun f : V ≃ₗ[K] V => f v) hy3
-    simpa [Y, LinearEquiv.pow_apply, Function.iterate_succ, Function.iterate_zero] using h
+    simpa [Y, pow_apply_eq_iterate, Function.iterate_succ, Function.iterate_zero] using h
   have hZ3v : ∀ v, Z (Z (Z v)) = v := by
     intro v
     have h := congrArg (fun f : V ≃ₗ[K] V => f v) hz3
-    simpa [Z, LinearEquiv.pow_apply, Function.iterate_succ, Function.iterate_zero] using h
+    simpa [Z, pow_apply_eq_iterate, Function.iterate_succ, Function.iterate_zero] using h
   have hYZc : Commute Y Z := by
     show Y * Z = Z * Y
     have h := congrArg LinearEquiv.toLinearMap hyz.eq

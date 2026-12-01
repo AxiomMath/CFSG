@@ -151,7 +151,7 @@ theorem plusStab_submatrix_mul {A B : GL (Fin 4 ⊕ Fin 4) k} (hA : A ∈ plusSt
   ext i j
   have hcol := plusStab_col hB j
   have hrow := plusStab_row hA i
-  simp only [submatrix_apply, Units.val_mul, mul_apply, Fintype.sum_sum_type,
+  simp only [submatrix_apply, Units.val_mul, Matrix.mul_apply, Fintype.sum_sum_type,
     Fin.sum_univ_castSucc]
   have e1 : ∀ c : Fin 3, plusEmb (Sum.inl c) = Sum.inl (Fin.castSucc c) := fun _ => rfl
   have e2 : ∀ c : Fin 3, plusEmb (Sum.inr c) = Sum.inr (Fin.castSucc c) := fun _ => rfl
@@ -167,7 +167,7 @@ theorem transpose_mul_spJ_mul_apply (N : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin
       ∑ i : Fin 3, (N (Sum.inl i) a * N (Sum.inr i) b - N (Sum.inr i) a * N (Sum.inl i) b) := by
   simp only [Matrix.mul_apply, Fintype.sum_sum_type, transpose_apply, fromBlocks_apply₁₁,
     fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero,
-    add_zero, zero_add, one_apply, Matrix.neg_apply, mul_ite, mul_one,
+    add_zero, zero_add, Matrix.one_apply, Matrix.neg_apply, mul_ite, mul_one,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, mul_neg, neg_mul,
     Finset.sum_neg_distrib, Finset.sum_const_zero]
   rw [Finset.sum_sub_distrib]
@@ -180,7 +180,7 @@ theorem spJ_apply (a b : Fin 3 ⊕ Fin 3) :
           (Pi.single b (1 : k) : Fin 3 ⊕ Fin 3 → k) (Sum.inr i) -
         (Pi.single a (1 : k) : Fin 3 ⊕ Fin 3 → k) (Sum.inr i) *
           (Pi.single b (1 : k) : Fin 3 ⊕ Fin 3 → k) (Sum.inl i)) := by
-  rcases a with a | a <;> rcases b with b | b <;> simp [Pi.single_apply, one_apply, eq_comm]
+  rcases a with a | a <;> rcases b with b | b <;> simp [Pi.single_apply, Matrix.one_apply, eq_comm]
 
 theorem plusStab_submatrix_symplectic {A : GL (Fin 4 ⊕ Fin 4) k} (hA : A ∈ plusStab k) :
     ((A : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) k).submatrix plusEmb plusEmb)ᵀ *

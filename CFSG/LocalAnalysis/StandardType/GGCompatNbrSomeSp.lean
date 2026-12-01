@@ -184,7 +184,7 @@ theorem ggSecFiveCompat_of_spEndNode {p : ℕ} {B : Subgroup G} {x : G} {L D J :
     (by
       intro w _ _ α hα hwα
       obtain ⟨v, hv, hvα⟩ := spLevi_transitive (by omega) w hα hwα
-      exact ⟨α, hα, hα, 1, one_mem _, v, hv, by rw [map_one, Module.End.one_apply], hvα⟩)
+      exact ⟨α, hα, hα, 1, one_mem _, v, hv, by rw [map_one, one_apply_eq_self], hvα⟩)
     (fun w _ α hα hfix z hz => spFrame_hcent h2 hn2 hT hn3 w α hα hfix z hz)
     (spLevi_orbit _ hn) ⟨(), spLevi_hnt hφ (by omega)⟩
     (fun _ => ((range_spLeviHom φ₁).trans hφL).le.trans hLG)

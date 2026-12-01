@@ -227,7 +227,7 @@ theorem exists_conj_mem {L₁ : Subgroup G} (hL₁X : L₁ ≤ C.X)
           _ = _ := by rw [this]; group) }
   have hψ : ∀ g, ψ g = 1 := by
     intro g
-    have hle := Abelianization.commutator_subset_ker ψ
+    have hle := Group.Abelianization.commutator_le_ker ψ
     have htop : commutator Λ.L = ⊤ := Λ.isPerfect.commutator_eq_top
     rw [htop] at hle
     exact hle (mem_top g)

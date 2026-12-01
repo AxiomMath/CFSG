@@ -64,7 +64,7 @@ theorem character_mem_virtualCharacters {field group vector : Type level} [Field
   have : NeZero (Nat.card group : field) := ⟨Nat.cast_ne_zero.mpr (ne_of_gt Nat.card_pos)⟩
   generalize dimension_eq : Module.finrank field vector = dimension
   induction dimension using Nat.strong_induction_on generalizing vector with
-  | h dimension induction_hypothesis =>
+  | ind dimension induction_hypothesis =>
       by_cases nontrivial : Nontrivial vector
       · have : Nontrivial vector := nontrivial
         by_cases irreducible : representation.IsIrreducible

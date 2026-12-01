@@ -12,14 +12,14 @@ open scoped Matrix
 
 @[expose] def FiveLocalInterface (G : Type*) [Group G] : Prop :=
   ∃ (H Q : Subgroup G) (hQH : Q ≤ H) (_ : (Q.subgroupOf H).Normal)
-    (_ : Module (ZMod 5) (Additive (Abelianization Q)))
+    (_ : Module (ZMod 5) (Additive (Group.Abelianization Q)))
     (R : Subgroup (H ⧸ Q.subgroupOf H)) (_ : R.Normal),
     (∃ P : Sylow 5 G, (P : Subgroup G) ≤ H) ∧ (∀ q ∈ Q, q ^ 5 = 1) ∧
     center Q = commutator Q ∧ Nat.card (center Q) = 5 ∧
     (∀ P : Sylow 5 (H ⧸ Q.subgroupOf H), IsCyclic P) ∧ (Nat.card R).Coprime 5 ∧
     (∀ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R → ∀ z ∈ center Q, conjOnNormal hQH h z = z) ∧
     (∃ h : H, (h : H ⧸ Q.subgroupOf H) ∈ R ∧
-      ∀ q : Q, Abelianization.of (conjOnNormal hQH h q) = (Abelianization.of q)⁻¹) ∧
+      ∀ q : Q, Group.Abelianization.of (conjOnNormal hQH h q) = (Group.Abelianization.of q)⁻¹) ∧
     Module.finrank (ZMod 5) (conjInvariantAltForms 5 hQH R) = 1
 
 theorem finrank_span_single_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 5) V] (v : V)
@@ -54,7 +54,7 @@ theorem pow_five (g : QG q) : g ^ 5 = 1 :=
   Subtype.ext (by simpa using hR.pow_five_of_mem g.2)
 
 @[expose, instance_reducible] noncomputable def vModule :
-    Module (ZMod 5) (Additive (Abelianization (QG q))) :=
+    Module (ZMod 5) (Additive (Group.Abelianization (QG q))) :=
   AddCommGroup.zmodModule fun v => by
     obtain ⟨u, rfl⟩ := ab_surjective v
     rw [ab, ← ofMul_pow, ← map_pow, hR.pow_five u, map_one, ofMul_one]
@@ -62,7 +62,7 @@ theorem pow_five (g : QG q) : g ^ 5 = 1 :=
 section Finite
 
 variable [Finite G] [((QG q).subgroupOf (HG q x r)).Normal]
-  [Module (ZMod 5) (Additive (Abelianization (QG q)))]
+  [Module (ZMod 5) (Additive (Group.Abelianization (QG q)))]
 
 theorem formOf_invariant_iff (F : Matrix (Fin 4) (Fin 4) (ZMod 5)) (g : HG q x r) :
     (∀ u u' : QG q, hR.formOf F (ab (conjOnNormal Q_le_H g u)) (ab (conjOnNormal Q_le_H g u')) =
@@ -114,7 +114,7 @@ theorem commForm_invariant (g : HG q x r) (u u' : QG q) :
   rw [hc.eq, mul_inv_cancel_right]
 
 omit [Finite G] [((QG q).subgroupOf (HG q x r)).Normal] in
-theorem commForm_alt (v : Additive (Abelianization (QG q))) : hR.commForm v v = 0 := by
+theorem commForm_alt (v : Additive (Group.Abelianization (QG q))) : hR.commForm v v = 0 := by
   obtain ⟨u, rfl⟩ := ab_surjective v
   rw [hR.commForm_ab, show bcomm (u : G) u = 1 from bcomm_eq_one_iff.2 rfl, lg_one hR.orderOf_z]
 
@@ -175,11 +175,11 @@ theorem finrank_conjInvariant (T : Subgroup (GL (Fin 4) (ZMod 5))) (hB : ∀ j, 
   rw [hR.conjInvariantAltForms_eq T hB hforms]
   exact finrank_span_single_eq_one hR.commForm hR.commForm_ne_zero
 
-omit [Module (ZMod 5) (Additive (Abelianization (QG q)))] in
+omit [Module (ZMod 5) (Additive (Group.Abelianization (QG q)))] in
 theorem sigma_conj_ab (T : Subgroup (GL (Fin 4) (ZMod 5))) (hB : ∀ j, BU j ∈ T) {s : Fin k}
     (hs : BU s = -1) :
     ∃ g : HG q x r, (g : HG q x r ⧸ (QG q).subgroupOf (HG q x r)) ∈ hR.R T ∧
-      ∀ u : QG q, Abelianization.of (conjOnNormal Q_le_H g u) = (Abelianization.of u)⁻¹ := by
+      ∀ u : QG q, Group.Abelianization.of (conjOnNormal Q_le_H g u) = (Group.Abelianization.of u)⁻¹ := by
   refine ⟨⟨r s, r_mem_H s⟩, ?_, fun u => ?_⟩
   · rw [R, mem_comap, hR.rho_mk, hR.AU_r]
     exact hB s
@@ -211,7 +211,7 @@ theorem interface [Finite G] (T : Subgroup (GL (Fin 4) (ZMod 5))) (hX : XU ≠ 1
     (h5 : (Nat.card G).factorization 5 = 6) : FiveLocalInterface G := by
   have hN : ((QG q).subgroupOf (HG q x r)).Normal := hR.Q_normal_H
   have hRn : (hR.R T).Normal := hR.R_normal T hXn hB
-  let _ : Module (ZMod 5) (Additive (Abelianization (QG q))) := hR.vModule
+  let _ : Module (ZMod 5) (Additive (Group.Abelianization (QG q))) := hR.vModule
   obtain ⟨S, hS⟩ := hR.P_sylow hX h5
   obtain ⟨s, hs⟩ := hs
   refine ⟨HG q x r, QG q, Q_le_H, hN, hR.vModule, hR.R T, hRn, ⟨S, hS ▸ P_le_H⟩,

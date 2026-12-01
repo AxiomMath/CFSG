@@ -37,14 +37,14 @@ theorem Frame.leviEquiv_pow {V : Type*} [AddCommGroup V] [Module K V] {σ : K �
   induction m generalizing v with
   | zero => simp [Frame.levi_one]
   | succ m ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, ih]
     show F.levi (M ^ m) (M' ^ m) (F.levi M M' v) = _
     rw [Frame.levi_levi, pow_succ, pow_succ']
 
 omit [CharP K 2] in
 theorem bigInv_of_frame [Finite K] (Q : QuadraticForm K (Fin d → K)) (g : similarityPairs Q)
     (hgg : g * g = 1) (hZ : matrixDerivedScalars Q = ⊥)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 2)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 2)
     (hσσ : ∀ x, g.val.right (g.val.right x) = x)
     (hTQ : ∀ v, Q (coordSemilinear g.val v) = g.val.right (Q v))
     {r : ℕ} (F : Frame Q (coordSemilinear g.val) r)
@@ -89,19 +89,19 @@ theorem bigInv_of_frame [Finite K] (Q : QuadraticForm K (Fin d → K)) (g : simi
   have htD : t ∈ matrixDerived Q := by
     let tO : matrixIsometries Q := ⟨t, htiso⟩
     have hpow : tO ^ p = 1 := Subtype.ext (by simpa using htp)
-    have h1 : (Abelianization.of tO) ^ p = 1 := by rw [← map_pow, hpow, map_one]
-    have hfin : Finite (Abelianization (matrixIsometries Q)) := inferInstance
-    have h2 : orderOf (Abelianization.of tO) ∣ Nat.card (Abelianization (matrixIsometries Q)) :=
+    have h1 : (Group.Abelianization.of tO) ^ p = 1 := by rw [← map_pow, hpow, map_one]
+    have hfin : Finite (Group.Abelianization (matrixIsometries Q)) := inferInstance
+    have h2 : orderOf (Group.Abelianization.of tO) ∣ Nat.card (Group.Abelianization (matrixIsometries Q)) :=
       orderOf_dvd_natCard _
-    have h3 : orderOf (Abelianization.of tO) ∣ p := orderOf_dvd_of_pow_eq_one h1
-    have hpos : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
-    have h4 : orderOf (Abelianization.of tO) = 1 := by
-      have hle : orderOf (Abelianization.of tO) ≤ 2 := (Nat.le_of_dvd hpos h2).trans hab
+    have h3 : orderOf (Group.Abelianization.of tO) ∣ p := orderOf_dvd_of_pow_eq_one h1
+    have hpos : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
+    have h4 : orderOf (Group.Abelianization.of tO) = 1 := by
+      have hle : orderOf (Group.Abelianization.of tO) ≤ 2 := (Nat.le_of_dvd hpos h2).trans hab
       have hpr := (Nat.dvd_prime hp).mp h3
       rcases hpr with h | h
       · exact h
       · omega
-    have h5 : Abelianization.of tO = 1 := orderOf_eq_one_iff.mp h4
+    have h5 : Group.Abelianization.of tO = 1 := orderOf_eq_one_iff.mp h4
     have h6 : tO ∈ commutator (matrixIsometries Q) := (QuotientGroup.eq_one_iff tO).mp h5
     rw [matrixDerived_eq_map_commutator]
     exact ⟨tO, h6, rfl⟩

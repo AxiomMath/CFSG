@@ -83,20 +83,20 @@ theorem sl2_fix_of_dElt_fix [Fintype K] [CharP K 2] (hK : 3 ≤ Fintype.card K) 
   let S : Subgroup SL(2, K) :=
     { carrier := {g | ∀ w ∈ W, σ g w = w}
       mul_mem' := fun {a b} ha hb w hw => by
-        rw [map_mul, Module.End.mul_apply, hb w hw, ha w hw]
-      one_mem' := fun w _ => by rw [map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, hb w hw, ha w hw]
+      one_mem' := fun w _ => by rw [map_one, one_apply_eq_self]
       inv_mem' := fun {a} ha w hw => by
         have h1 := ha _ (hW a⁻¹ w hw)
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply] at h1
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self] at h1
         exact h1.symm }
   have hcomm : ∀ a b : SL(2, K), a ∈ S → ∀ w ∈ W, σ (a * b * a⁻¹ * b⁻¹) w = w := by
     intro a b ha w hw
     have h1 : σ b⁻¹ w ∈ W := hW _ w hw
     calc σ (a * b * a⁻¹ * b⁻¹) w = σ (a * b) (σ a⁻¹ (σ b⁻¹ w)) := by
-          rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+          rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = σ (a * b) (σ b⁻¹ w) := by rw [S.inv_mem ha _ h1]
-      _ = σ (a * b * b⁻¹) w := by rw [map_mul σ (a * b) b⁻¹, Module.End.mul_apply]
+      _ = σ (a * b * b⁻¹) w := by rw [map_mul σ (a * b) b⁻¹, mul_apply_eq_comp]
       _ = w := by rw [mul_inv_cancel_right, ha w hw]
   obtain ⟨z, hz⟩ := exists_unit_sq_ne_one hK
   have hz' : (z : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr hz
@@ -218,13 +218,13 @@ theorem torus_mul_eq_zero {ρ : Representation K (StatedSp 3 K) Y} (hsc : Single
     have hc : Commute (ρ (dSlot l c)) (ρ (dSlot m c')) := (dSlot_commute l m c c').map ρ
     exact ((hc.sub_right (Commute.one_right _)).sub_left (Commute.one_left _)).eq
   have hb0 : (ρ (dSlot m c') - 1) b = 0 := by
-    rw [LinearMap.sub_apply, hb c', Module.End.one_apply, sub_self]
+    rw [LinearMap.sub_apply, hb c', one_apply_eq_self, sub_self]
   have ha0 : (ρ (dSlot l c) - 1) a = 0 := by
-    rw [LinearMap.sub_apply, ha c, Module.End.one_apply, sub_self]
+    rw [LinearMap.sub_apply, ha c, one_apply_eq_self, sub_self]
   have e1 : ((ρ (dSlot l c) - 1) * (ρ (dSlot m c') - 1)) a = 0 := by
-    rw [hcomm, Module.End.mul_apply, ha0, map_zero]
+    rw [hcomm, mul_apply_eq_comp, ha0, map_zero]
   have e2 : ((ρ (dSlot l c) - 1) * (ρ (dSlot m c') - 1)) b = 0 := by
-    rw [Module.End.mul_apply, hb0, map_zero]
+    rw [mul_apply_eq_comp, hb0, map_zero]
   rw [map_add, e1, e2, add_zero, LinearMap.zero_apply]
 
 end Torus
@@ -239,7 +239,7 @@ local notation "Pt" ρ:max l:max c:max => (ρ (dSlot l c) - 1 : Module.End K Y)
 omit [Fintype K] [CharP K 2] in
 theorem Pt_apply_eq_zero_iff (ρ : Representation K (StatedSp 3 K) Y) (l : Fin 3) (c : Kˣ) (y : Y) :
     (Pt ρ l c) y = 0 ↔ ρ (dSlot l c) y = y := by
-  rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 omit [CharP K 2] in
 theorem two_le_card : 2 ≤ Fintype.card K := by
@@ -302,13 +302,13 @@ theorem zeta_sub_one_pow (hsc : SingleCoord ρ) (c : Kˣ) :
   carrier := {g | σ g y = y}
   mul_mem' {a b} ha hb := by
     show σ (a * b) y = y
-    rw [map_mul, Module.End.mul_apply, show σ b y = y from hb, show σ a y = y from ha]
-  one_mem' := by show σ 1 y = y; rw [map_one, Module.End.one_apply]
+    rw [map_mul, mul_apply_eq_comp, show σ b y = y from hb, show σ a y = y from ha]
+  one_mem' := by show σ 1 y = y; rw [map_one, one_apply_eq_self]
   inv_mem' {a} ha := by
     show σ a⁻¹ y = y
     have h : σ a y = y := ha
     conv_lhs => rw [← h]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 omit [CharP K 2] in
 theorem exists_gen : ∃ c₀ : Kˣ, ∀ c : Kˣ, c ∈ Subgroup.zpowers c₀ :=
@@ -334,14 +334,14 @@ theorem mem_zeroSp_iff (hsc : SingleCoord ρ) {c₀ : Kˣ}
     intro l h
     have hsq : ((Pt ρ l c₀) * (Pt ρ l c₀)) y = 0 := by
       have h1 : (Pt ρ l c₀ * (Pt ρ 0 c₀ + Pt ρ 1 c₀ + Pt ρ 2 c₀)) y = 0 := by
-        rw [Module.End.mul_apply, h, map_zero]
+        rw [mul_apply_eq_comp, h, map_zero]
       fin_cases l <;> simpa [mul_add, hne (show (0 : Fin 3) ≠ 1 by decide),
         hne (show (0 : Fin 3) ≠ 2 by decide), hne (show (1 : Fin 3) ≠ 0 by decide),
         hne (show (1 : Fin 3) ≠ 2 by decide), hne (show (2 : Fin 3) ≠ 0 by decide),
         hne (show (2 : Fin 3) ≠ 1 by decide)] using h1
     have hpow := torus_pow_card ρ l c₀
     have e : Fintype.card K = (Fintype.card K - 2) + 2 := by omega
-    rw [← hpow, e, pow_add, sq, Module.End.mul_apply, hsq, map_zero]
+    rw [← hpow, e, pow_add, sq, mul_apply_eq_comp, hsq, map_zero]
   constructor
   · intro hy
     have h0 : (Pt ρ 0 c₀) y = 0 :=
@@ -364,7 +364,7 @@ theorem mem_zeroSp_iff (hsc : SingleCoord ρ) {c₀ : Kˣ}
 theorem proj0_mem (hsc : SingleCoord ρ) {c₀ : Kˣ} (hgen : ∀ c : Kˣ, c ∈ Subgroup.zpowers c₀)
     (y : Y) : proj0 ρ c₀ y ∈ zeroSp ρ := by
   have hq := two_le_card (K := K)
-  rw [mem_zeroSp_iff hsc hgen, proj0, ← Module.End.mul_apply, mul_sub, mul_one, ← pow_succ',
+  rw [mem_zeroSp_iff hsc hgen, proj0, ← mul_apply_eq_comp, mul_sub, mul_one, ← pow_succ',
     Nat.sub_add_cancel (by omega), zeta_sub_one_pow hsc, sub_self, LinearMap.zero_apply]
 
 omit [CharP K 2] in
@@ -401,7 +401,7 @@ theorem proj0_range (hsc : SingleCoord ρ) (c₀ : Kˣ) (l : Fin 3) (z : Y) :
       rw [pow_succ', mul_assoc, ih, ← mul_assoc, hc, mul_assoc, hQ, ← mul_assoc, ← pow_succ]
   have e := hpow (Fintype.card K - 1)
   rw [← pow_succ, Nat.sub_add_cancel (by omega), torus_pow_card] at e
-  rw [proj0, LinearMap.sub_apply, Module.End.one_apply, ← Module.End.mul_apply, e, sub_self]
+  rw [proj0, LinearMap.sub_apply, one_apply_eq_self, ← mul_apply_eq_comp, e, sub_self]
 
 omit [CharP K 2] in
 theorem proj0_of_mem_M (hsc : SingleCoord ρ) (c₀ : Kˣ) {m : Y}
@@ -410,10 +410,10 @@ theorem proj0_of_mem_M (hsc : SingleCoord ρ) (c₀ : Kˣ) {m : Y}
   have hinv : ∀ v ∈ fixT ρ 1 ⊓ fixT ρ 2, (Pt ρ 0 c₀) v ∈ fixT ρ 1 ⊓ fixT ρ 2 := by
     intro v hv
     refine ⟨fun c => ?_, fun c => ?_⟩
-    · rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← Module.End.mul_apply,
-        ← map_mul, ← (dSlot_commute 0 1 c₀ c).eq, map_mul, Module.End.mul_apply, hv.1 c]
-    · rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, ← Module.End.mul_apply,
-        ← map_mul, ← (dSlot_commute 0 2 c₀ c).eq, map_mul, Module.End.mul_apply, hv.2 c]
+    · rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← mul_apply_eq_comp,
+        ← map_mul, ← (dSlot_commute 0 1 c₀ c).eq, map_mul, mul_apply_eq_comp, hv.1 c]
+    · rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, ← mul_apply_eq_comp,
+        ← map_mul, ← (dSlot_commute 0 2 c₀ c).eq, map_mul, mul_apply_eq_comp, hv.2 c]
   have hagree : ∀ v ∈ fixT ρ 1 ⊓ fixT ρ 2,
       (ρ (zeta c₀) - 1 : Module.End K Y) v = (Pt ρ 0 c₀) v := by
     intro v hv
@@ -427,9 +427,9 @@ theorem proj0_of_mem_M (hsc : SingleCoord ρ) (c₀ : Kˣ) {m : Y}
     | zero => intro v _; simp
     | succ n ih =>
       intro v hv
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply, hagree v hv,
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hagree v hv,
         ih _ (hinv v hv)]
-  rw [proj0, LinearMap.sub_apply, Module.End.one_apply, hpow _ m hm]
+  rw [proj0, LinearMap.sub_apply, one_apply_eq_self, hpow _ m hm]
 
 omit [Fintype K] [CharP K 2] in
 theorem diagGL_conj_transvectionUnit (τ : Fin 3 → Kˣ) {i j : Fin 3} (hij : i ≠ j) (c : K) :
@@ -485,7 +485,7 @@ theorem levi_diagGL_eq_mul (τ : Fin 3 → Kˣ) :
 omit [Fintype K] [CharP K 2] in
 theorem torus_fix_of_mem_zeroSp {y : Y} (hy : y ∈ zeroSp ρ) (τ : Fin 3 → Kˣ) :
     ρ (levi (diagGL τ)) y = y := by
-  rw [levi_diagGL_eq_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [levi_diagGL_eq_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     hy.2 (τ 2), hy.1.2 (τ 1), hy.1.1 (τ 0)]
 
 theorem levi_mem_zeroSp (hsc : SingleCoord ρ) {c₀ : Kˣ}
@@ -494,7 +494,7 @@ theorem levi_mem_zeroSp (hsc : SingleCoord ρ) {c₀ : Kˣ}
   rw [mem_zeroSp_iff hsc hgen] at hy ⊢
   have h : Commute (ρ (levi A)) (ρ (zeta c₀)) := ((zeta_commute c₀ A).map ρ).symm
   have h1 : Commute (ρ (levi A)) (ρ (zeta c₀) - 1) := h.sub_right (Commute.one_right _)
-  rw [← Module.End.mul_apply, ← h1.eq, Module.End.mul_apply, hy, map_zero]
+  rw [← mul_apply_eq_comp, ← h1.eq, mul_apply_eq_comp, hy, map_zero]
 
 theorem rootE_fix_of_mem_zeroSp (hK : 3 ≤ Fintype.card K) (hsc : SingleCoord ρ) {c₀ : Kˣ}
     (hgen : ∀ c : Kˣ, c ∈ Subgroup.zpowers c₀) {i j : Fin 3} (hij : i ≠ j) (c : K) {y : Y}
@@ -525,11 +525,11 @@ theorem rootE_fix_of_mem_zeroSp (hK : 3 ≤ Fintype.card K) (hsc : SingleCoord �
     rw [this]
     exact torus_fix_of_mem_zeroSp hr _
   calc ρ (rootE hij c) y = ρ t (ρ r (ρ t⁻¹ (ρ r⁻¹ y))) := by
-        rw [key, map_mul, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply,
-          Module.End.mul_apply]
+        rw [key, map_mul, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
+          mul_apply_eq_comp]
     _ = ρ t (ρ r (ρ r⁻¹ y)) := by rw [ht]
-    _ = ρ t y := by rw [← Module.End.mul_apply (ρ r), ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+    _ = ρ t y := by rw [← mul_apply_eq_comp (ρ r), ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
     _ = y := torus_fix_of_mem_zeroSp hy τ
 
 omit [Fintype K] [CharP K 2] in
@@ -569,10 +569,10 @@ omit [Fintype K] [CharP K 2] in
 theorem slotSL0_mem_M (g : SL(2, K)) {m : Y} (hm : m ∈ fixT ρ 1 ⊓ fixT ρ 2) :
     ρ (slotSL 0 g) m ∈ fixT ρ 1 ⊓ fixT ρ 2 := by
   refine ⟨fun c => ?_, fun c => ?_⟩
-  · rw [← Module.End.mul_apply, ← (slotSL0_commute_dSlot (show (1 : Fin 3) ≠ 0 by decide) g c).eq,
-      Module.End.mul_apply, hm.1 c]
-  · rw [← Module.End.mul_apply, ← (slotSL0_commute_dSlot (show (2 : Fin 3) ≠ 0 by decide) g c).eq,
-      Module.End.mul_apply, hm.2 c]
+  · rw [← mul_apply_eq_comp, ← (slotSL0_commute_dSlot (show (1 : Fin 3) ≠ 0 by decide) g c).eq,
+      mul_apply_eq_comp, hm.1 c]
+  · rw [← mul_apply_eq_comp, ← (slotSL0_commute_dSlot (show (2 : Fin 3) ≠ 0 by decide) g c).eq,
+      mul_apply_eq_comp, hm.2 c]
 
 omit [Fintype K] [CharP K 2] in
 @[expose] def Msub (ρ : Representation K (StatedSp 3 K) Y) :
@@ -595,9 +595,9 @@ theorem compl12_fixT0 (hsc : SingleCoord ρ) (c₀ : Kˣ) {n : Y} (hn : n ∈ co
   have h1 := torus_mul_eq_zero hsc (show (0 : Fin 3) ≠ 1 by decide) c c₀
   have h2 := torus_mul_eq_zero hsc (show (0 : Fin 3) ≠ 2 by decide) c c₀
   have e1 : (Pt ρ 0 c) ((Pt ρ 1 c₀) u) = 0 := by
-    rw [← Module.End.mul_apply, h1, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, h1, LinearMap.zero_apply]
   have e2 : (Pt ρ 0 c) ((Pt ρ 2 c₀) v) = 0 := by
-    rw [← Module.End.mul_apply, h2, LinearMap.zero_apply]
+    rw [← mul_apply_eq_comp, h2, LinearMap.zero_apply]
   have e3 : (Pt ρ 0 c) ((Pt ρ 1 c₀) u + (Pt ρ 2 c₀) v) = 0 := by
     rw [map_add, e1, e2, add_zero]
   exact (Pt_apply_eq_zero_iff ρ 0 c _).mp e3
@@ -607,7 +607,7 @@ theorem slotSL0_Pt_apply {l : Fin 3} (hl : l ≠ 0) (g : SL(2, K)) (c : Kˣ) (u 
     ρ (slotSL 0 g) ((Pt ρ l c) u) = (Pt ρ l c) (ρ (slotSL 0 g) u) := by
   have h : Commute (ρ (slotSL 0 g)) (Pt ρ l c) :=
     (slotSL0_commute_dSlot hl g c).sub_right (Commute.one_right _)
-  rw [← Module.End.mul_apply, h.eq, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, h.eq, mul_apply_eq_comp]
 
 omit [Fintype K] [CharP K 2] in
 theorem slotSL0_mem_compl12 (c₀ : Kˣ) (g : SL(2, K)) {n : Y} (hn : n ∈ compl12 ρ c₀) :
@@ -641,14 +641,14 @@ theorem exists_M_add_compl12 (hsc : SingleCoord ρ) {c₀ : Kˣ}
   have hP2E1 : Pt ρ 2 c₀ * E1 = 0 := by
     rw [show E1 = Pt ρ 1 c₀ ^ (q - 1) from rfl, e, pow_succ', ← mul_assoc, h21, zero_mul]
   refine ⟨y - E1 y - E2 y, Submodule.mem_inf.mpr ⟨?_, ?_⟩, E1 y + E2 y, ?_, by abel⟩
-  · rw [mem_fixT_iff_gen hgen, ← Pt_apply_eq_zero_iff, map_sub, map_sub, ← Module.End.mul_apply,
-      hP1E1, ← Module.End.mul_apply, hP1E2, LinearMap.zero_apply, sub_self, sub_zero]
-  · rw [mem_fixT_iff_gen hgen, ← Pt_apply_eq_zero_iff, map_sub, map_sub, ← Module.End.mul_apply,
-      hP2E1, ← Module.End.mul_apply, hP2E2, LinearMap.zero_apply, sub_zero, sub_self]
+  · rw [mem_fixT_iff_gen hgen, ← Pt_apply_eq_zero_iff, map_sub, map_sub, ← mul_apply_eq_comp,
+      hP1E1, ← mul_apply_eq_comp, hP1E2, LinearMap.zero_apply, sub_self, sub_zero]
+  · rw [mem_fixT_iff_gen hgen, ← Pt_apply_eq_zero_iff, map_sub, map_sub, ← mul_apply_eq_comp,
+      hP2E1, ← mul_apply_eq_comp, hP2E2, LinearMap.zero_apply, sub_zero, sub_self]
   · refine Submodule.add_mem_sup (LinearMap.mem_range.mpr ⟨(Pt ρ 1 c₀ ^ (q - 2)) y, ?_⟩)
       (LinearMap.mem_range.mpr ⟨(Pt ρ 2 c₀ ^ (q - 2)) y, ?_⟩)
-    · rw [← Module.End.mul_apply, ← pow_succ', ← e]
-    · rw [← Module.End.mul_apply, ← pow_succ', ← e]
+    · rw [← mul_apply_eq_comp, ← pow_succ', ← e]
+    · rw [← mul_apply_eq_comp, ← pow_succ', ← e]
 
 omit [Fintype K] [CharP K 2] in
 theorem invariant_functional_eq_zero (hirr : ρ.IsIrreducible) (hnt : ∃ g y, ρ g y ≠ y)
@@ -684,7 +684,7 @@ theorem slot0_functional_eq_zero (hK : 3 ≤ Fintype.card K) (hirr : ρ.IsIrredu
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [pow_succ', Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply]
+        rw [pow_succ', mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self]
         exact Submodule.sub_mem _ (by
           rw [show ρ (dSlot 0 c₀) = ρ (slotSL 0 (dElt c₀)) from rfl]
           exact slotSL0_mem_M _ ih) ih
@@ -694,7 +694,7 @@ theorem slot0_functional_eq_zero (hK : 3 ≤ Fintype.card K) (hirr : ρ.IsIrredu
         ⟨ρ (slotSL 0 (dElt c₀)) w, slotSL0_mem_M _ w.2⟩ - w := by
       apply Subtype.ext
       simp only [Submodule.coe_sub, w]
-      rw [hvm, e, pow_succ', Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply]
+      rw [hvm, e, pow_succ', mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self]
       rfl
     rw [hv', map_sub, hφ, sub_self]
   have hφproj : ∀ m : (fixT ρ 1 ⊓ fixT ρ 2 : Submodule K Y),
@@ -718,11 +718,11 @@ theorem slot0_functional_eq_zero (hK : 3 ≤ Fintype.card K) (hirr : ρ.IsIrredu
     have htop : {x | ∀ y, Φ (ρ x y) = Φ y} = (Set.univ : Set (StatedSp 3 K)) := by
       let S : Subgroup (StatedSp 3 K) :=
         { carrier := {x | ∀ y, Φ (ρ x y) = Φ y}
-          mul_mem' := fun {a b} ha hb y => by rw [map_mul, Module.End.mul_apply, ha, hb]
-          one_mem' := fun y => by rw [map_one, Module.End.one_apply]
+          mul_mem' := fun {a b} ha hb y => by rw [map_mul, mul_apply_eq_comp, ha, hb]
+          one_mem' := fun y => by rw [map_one, one_apply_eq_self]
           inv_mem' := fun {a} ha y => by
-            rw [← ha (ρ a⁻¹ y), ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-              Module.End.one_apply] }
+            rw [← ha (ρ a⁻¹ y), ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+              one_apply_eq_self] }
       have hS : S = ⊤ := by
         rw [eq_top_iff, ← closure_slot_rootE_eq_top, Subgroup.closure_le]
         rintro x (⟨h, rfl⟩ | ⟨i, j, hij, c, rfl⟩)
@@ -758,7 +758,7 @@ theorem slot0_functional_eq_zero (hK : 3 ≤ Fintype.card K) (hirr : ρ.IsIrredu
           simp only
           have hcomm : proj0 ρ c₀ * ρ (rootE hij c) = ρ (rootE hij c) * proj0 ρ c₀ :=
             (proj0_commute_levi c₀ (TauCeti.transvectionUnit hij c)).eq.symm
-          rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply]
+          rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
           exact rootE_fix_of_mem_zeroSp (by omega) hsc hgen hij c (proj0_mem hsc hgen y)
       exact Set.eq_univ_of_forall fun x => (hS ▸ Subgroup.mem_top x : x ∈ S)
     have : g ∈ {x | ∀ y, Φ (ρ x y) = Φ y} := htop ▸ Set.mem_univ g
@@ -819,7 +819,7 @@ theorem rec_main (hK : 4 ≤ Fintype.card K) [FiniteDimensional K Y] (hirr : ρ.
       have hm0 : m = 0 := congrArg Subtype.val
         (Subsingleton.elim (⟨m, hm⟩ : (Msub ρ).toSubmodule) 0)
       subst hm0
-      rw [zero_add, Module.End.one_apply]
+      rw [zero_add, one_apply_eq_self]
       exact slotSL0_fix_compl12 hK3 hsc c₀ g hn
     omega
   obtain ⟨W, hW⟩ := exists_isCoatom_subrep (Msub ρ).toRepresentation
@@ -852,7 +852,7 @@ theorem rec_main (hK : 4 ≤ Fintype.card K) [FiniteDimensional K Y] (hirr : ρ.
     apply Subtype.ext
     refine slot0_fixed_eq_zero hK3 hirr hnt hsc w.2 fun g => ?_
     have h := LinearMap.congr_fun (hWt g) ⟨w, hw⟩
-    rw [Module.End.one_apply] at h
+    rw [one_apply_eq_self] at h
     exact congrArg (fun x : W.toSubmodule => ((x : (Msub ρ).toSubmodule) : Y)) h
   have hMirr : (Msub ρ).toRepresentation.IsIrreducible := by
     rw [hWbot] at hW

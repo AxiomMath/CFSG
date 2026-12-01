@@ -5,7 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering611KFInvolFinal
 import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
 import CFSG.Adapters.LieModelSimple
 import CFSG.Adapters.LieModelOrders
-import TauCeti.GroupTheory.Sylow
+import TauCeti.GroupTheory.Sylow.Basic
 
 public section
 
@@ -180,10 +180,8 @@ theorem kF611Sp62Cent_holds : KF611Sp62Cent := by
     have hγ1' : e γ ≠ 1 := fun h => hγ1 ((map_eq_one_iff e e.injective).1 h)
     have hPC' : P.map e.toMonoidHom ≤ Subgroup.centralizer ({e γ} : Set H6) := by
       rintro _ ⟨p, hp, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      have := Subgroup.mem_centralizer_singleton_iff.mp (hPC hp)
-      simp only [MulEquiv.coe_toMonoidHom]
-      rw [← map_mul, ← map_mul, this]
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        ((Subgroup.mem_centralizer_singleton_iff.mp (hPC hp)).map e)
     have hPperf' : Group.IsPerfect (P.map e.toMonoidHom) := by
       have := hPperf
       exact Group.IsPerfect.ofSurjective

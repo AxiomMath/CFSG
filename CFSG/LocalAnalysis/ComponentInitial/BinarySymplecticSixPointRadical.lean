@@ -166,11 +166,11 @@ theorem mem_pairStabilizer {u f : V} {g : bilinIsometryGroup b} :
 
 @[expose] def bilinIsometryEquivTauCeti {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (B : BilinForm (ZMod 2) M) :
-    bilinIsometryGroup B ≃ TauCeti.BilinForm.isometryGroup B where
+    bilinIsometryGroup B ≃ LinearMap.BilinForm.isometryGroup B where
   toFun g := ⟨LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M g,
-    TauCeti.BilinForm.mem_isometryGroup_iff.mpr fun x y => g.2 x y⟩
+    LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => g.2 x y⟩
   invFun h := ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).symm h,
-    fun x y => TauCeti.BilinForm.mem_isometryGroup_iff.mp h.2 x y⟩
+    fun x y => LinearMap.BilinForm.mem_isometryGroup_iff.mp h.2 x y⟩
   left_inv _ := Subtype.ext (MulEquiv.symm_apply_apply _ _)
   right_inv _ := Subtype.ext (MulEquiv.apply_symm_apply _ _)
 
@@ -328,7 +328,7 @@ theorem finrank_range_sub_one_le {g : bilinIsometryGroup b} (hg : g ∈ pointRad
     rintro _ ⟨v, rfl⟩
     rw [Finset.coe_pair]
     refine Submodule.mem_span_pair.2 ⟨b v w, b u v, ?_⟩
-    rw [LinearMap.sub_apply, pointMap_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, pointMap_apply, one_apply_eq_self]
     abel
   exact (Submodule.finrank_mono hle).trans ((finrank_span_finset_le_card _).trans
     Finset.card_le_two)
@@ -606,9 +606,9 @@ theorem pairRestrict_surjective (huf : b f u = 1) : Function.Surjective (pairRes
 theorem pairRestrict_bijective (huf : b f u = 1) : Function.Bijective (pairRestrict b u f) :=
   ⟨pairRestrict_injective hb huf, pairRestrict_surjective hb huf⟩
 
-theorem finrank_pairOrth [FiniteDimensional (ZMod 2) V] (hnd : b.Nondegenerate)
+theorem finrank_pairOrth [FiniteDimensional (ZMod 2) V] (_hnd : b.Nondegenerate)
     (huf : b f u = 1) : finrank (ZMod 2) (pairOrth b u f) + 2 = finrank (ZMod 2) V :=
-  hb.finrank_orthogonal_span_pair_add_two hnd huf
+  hb.finrank_orthogonal_span_pair_add_two huf
 
 theorem card_pairStabilizer [FiniteDimensional (ZMod 2) V] (hnd : b.Nondegenerate)
     (huf : b f u = 1) (hV : finrank (ZMod 2) V = 6) : Nat.card (pairStabilizer b u f) = 720 := by

@@ -37,7 +37,7 @@ theorem mul_self_of_red_eq_one {A : Mat4} (hA : redHom A = 1) : A * A = 1 := by
   have hA' : A = 1 + E := by rw [hE]; abel
   have hEE : E * E = 0 := by
     ext i j
-    rw [mul_apply, Fin.sum_univ_three]
+    rw [Matrix.mul_apply, Fin.sum_univ_three]
     simp only [Matrix.zero_apply]
     rw [(cast_sq_zero _ _ (hE0 i 0) (hE0 0 j)).1, (cast_sq_zero _ _ (hE0 i 1) (hE0 1 j)).1,
       (cast_sq_zero _ _ (hE0 i 2) (hE0 2 j)).1]

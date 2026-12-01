@@ -76,7 +76,7 @@ theorem fixedBlocks_primeFormFieldHom (hn : 8 ≤ n) (hC : IsPrimeFormGram (1 : 
     fin_cases k <;> fin_cases l <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   have hW : Matrix.SpecialLinearGroup.map (σ : K →+* K) (WSL : SL2 K) = WSL := by
     apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, coe_WSL]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_WSL]
     ext k l
     fin_cases k <;> fin_cases l <;> simp
   have hcoe : ∀ x y : gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K),

@@ -36,7 +36,9 @@ theorem TK_le_centralizer_tauL {x : twistedGroup σ} (hx : x ∈ TK σ) :
 include hσ in
 theorem slLong_mem_centralizer_tauL (A : SL(2, fixedField σ)) :
     slLong σ hσ A ∈ Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  show slLong σ hσ A * slLong σ hσ (-1) = slLong σ hσ (-1) * slLong σ hσ A
+  rw [← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
 
 include hσ in
 theorem slShort_le_sup_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h7 : 7 ≤ Nat.card K)

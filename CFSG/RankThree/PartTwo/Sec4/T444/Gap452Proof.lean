@@ -348,7 +348,7 @@ theorem three_dvd_finrank_of_central_fpf {p : ℕ} [hp : Fact p.Prime] (hp3 : p 
     have hrel : (ρ c - 1) * (ρ c * ρ c + ρ c + 1) = ρ c ^ 3 - 1 := by noncomm_ring
     have h0 : ((ρ c - 1) * (ρ c * ρ c + ρ c + 1)) v = 0 := by
       rw [hrel, hc3, sub_self, LinearMap.zero_apply]
-    rw [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
+    rw [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
     have hmem : (ρ c * ρ c + ρ c + 1) v ∈ fixSpace (ρ c) := mem_fixSpace.mpr h0
     rw [hfix, Submodule.mem_bot] at hmem
     rw [hmem, LinearMap.zero_apply]
@@ -377,8 +377,8 @@ theorem three_dvd_finrank_of_central_fpf {p : ℕ} [hp : Fact p.Prime] (hp3 : p 
       L g v ∈ LinearMap.ker (L c - μ • 1) := by
     intro μ g v hv
     rw [LinearMap.mem_ker] at hv ⊢
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at hv ⊢
-    rw [← Module.End.mul_apply, hLc g, Module.End.mul_apply, sub_eq_zero.mp hv, map_smul,
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at hv ⊢
+    rw [← mul_apply_eq_comp, hLc g, mul_apply_eq_comp, sub_eq_zero.mp hv, map_smul,
       sub_self]
   have hdvd : ∀ μ : GaloisField p 2, μ * μ + μ + 1 = 0 →
       3 ∣ finrank (GaloisField p 2) (LinearMap.ker (L c - μ • 1)) := by
@@ -395,9 +395,9 @@ theorem three_dvd_finrank_of_central_fpf {p : ℕ} [hp : Fact p.Prime] (hp3 : p 
       intro v
       apply Subtype.ext
       have hv := v.2
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         sub_eq_zero] at hv
-      rw [restrictRep_apply, LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul, hv]
+      rw [restrictRep_apply, LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul, hv]
     rw [hL1c, LinearMap.det_smul, map_one, mul_one] at hdet1
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hord : orderOf μ = 3 := orderOf_eq_prime hμ3 hμ1
@@ -409,18 +409,18 @@ theorem three_dvd_finrank_of_central_fpf {p : ℕ} [hp : Fact p.Prime] (hp3 : p 
     rw [eq_bot_iff]
     rintro v ⟨hv1, hv2⟩
     rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      Module.End.one_apply, sub_eq_zero] at hv1 hv2
+      one_apply_eq_self, sub_eq_zero] at hv1 hv2
     rw [Submodule.mem_bot]
     have h0 : (ω - ω') • v = 0 := by rw [sub_smul, ← hv1, ← hv2, sub_self]
     exact (smul_eq_zero.mp h0).resolve_left hne
   have hw : ∀ w, L c (L c w) + L c w + w = 0 := by
     intro w
     have := congrArg (fun f => f w) hqL
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hprod : ∀ μ ν : GaloisField p 2, μ + ν = -1 → μ * ν = 1 →
       ∀ w, (L c - μ • 1) ((L c - ν • 1) w) = 0 := by
     intro μ ν hs hp' w
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, map_sub,
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub,
       map_smul]
     linear_combination (norm := module) hw w - hs • L c w + hp' • w
   have hs1 : ω + ω' = -1 := by rw [hω'def]; ring
@@ -434,7 +434,7 @@ theorem three_dvd_finrank_of_central_fpf {p : ℕ} [hp : Fact p.Prime] (hp3 : p 
     have hdec : v = (ω - ω')⁻¹ • ((L c - ω' • 1) v) - (ω - ω')⁻¹ • ((L c - ω • 1) v) := by
       rw [← smul_sub]
       have : (L c - ω' • 1) v - (L c - ω • 1) v = (ω - ω') • v := by
-        simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, sub_smul]
+        simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, sub_smul]
         abel
       rw [this, smul_smul, inv_mul_cancel₀ hne, one_smul]
     rw [hdec]
@@ -460,8 +460,8 @@ theorem mem_cubeSpace {σ : Module.End K U} {v : U} : v ∈ cubeSpace σ ↔ σ 
 
 theorem apply_three_eq {σ : Module.End K U} (hσ : σ ^ 3 = 1) (v : U) : σ (σ (σ v)) = v := by
   have := LinearMap.congr_fun hσ v
-  rwa [pow_succ, pow_succ, pow_one, Module.End.mul_apply, Module.End.mul_apply,
-    Module.End.one_apply] at this
+  rwa [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp,
+    one_apply_eq_self] at this
 
 theorem injective_of_pow_three {σ : Module.End K U} (hσ : σ ^ 3 = 1) {v w : U}
     (h : σ v = σ w) : v = w := by
@@ -570,19 +570,19 @@ theorem sum_finrank_fixSpace_nine [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
       finrank K (fixSpace (A * B * B)) =
         finrank K U + 3 * finrank K ↥(fixSpace A ⊓ fixSpace B) := by
   have hc : ∀ v, A (B v) = B (A v) := fun v => by
-    rw [← Module.End.mul_apply, hAB, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp]
   have hA3 := apply_three_eq hA
   have hB3 := apply_three_eq hB
   have hAB3 : (A * B) ^ 3 = 1 := by
     rw [(show Commute A B from hAB).mul_pow, hA, hB, one_mul]
   have cA1 : ∀ v, (A * B) (A v) = A ((A * B) v) := fun v => by
-    simp only [Module.End.mul_apply, hc]
+    simp only [mul_apply_eq_comp, hc]
   have cB1 : ∀ v, (A * B) (B v) = B ((A * B) v) := fun v => by
-    simp only [Module.End.mul_apply, hc]
+    simp only [mul_apply_eq_comp, hc]
   have cA2 : ∀ v, (A * B * B) (A v) = A ((A * B * B) v) := fun v => by
-    simp only [Module.End.mul_apply, hc]
+    simp only [mul_apply_eq_comp, hc]
   have cB2 : ∀ v, (A * B * B) (B v) = B ((A * B * B) v) := fun v => by
-    simp only [Module.End.mul_apply, hc]
+    simp only [mul_apply_eq_comp, hc]
   have cBA : ∀ v, B (A v) = A (B v) := fun v => (hc v).symm
   have cAAB : ∀ v, A ((A * B) v) = (A * B) (A v) := fun v => (cA1 v).symm
   have cBAB : ∀ v, B ((A * B) v) = (A * B) (B v) := fun v => (cB1 v).symm
@@ -606,7 +606,7 @@ theorem sum_finrank_fixSpace_nine [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
   have e5 := finrank_eq_fix_add_cube h3 A hA (fixSpace (A * B)) (fixSpace_invariant cA1)
   have e5a : fixSpace (A * B) ⊓ fixSpace A = fixSpace A ⊓ fixSpace B := by
     ext v
-    simp only [Submodule.mem_inf, mem_fixSpace, Module.End.mul_apply]
+    simp only [Submodule.mem_inf, mem_fixSpace, mul_apply_eq_comp]
     constructor
     · rintro ⟨h1, h2⟩
       exact ⟨h2, injective_of_pow_three hA (h1.trans h2.symm)⟩
@@ -617,7 +617,7 @@ theorem sum_finrank_fixSpace_nine [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
   have e5c : fixSpace (A * B) ⊓ cubeSpace A ⊓ fixSpace B = ⊥ := by
     rw [eq_bot_iff]
     rintro v ⟨⟨h1, h2⟩, h3'⟩
-    rw [SetLike.mem_coe, mem_fixSpace, Module.End.mul_apply] at h1
+    rw [SetLike.mem_coe, mem_fixSpace, mul_apply_eq_comp] at h1
     rw [SetLike.mem_coe, mem_fixSpace] at h3'
     rw [h3'] at h1
     exact (Submodule.mem_bot K).mpr (hfix3 v (mem_fixSpace.mpr h1) h2)
@@ -632,7 +632,7 @@ theorem sum_finrank_fixSpace_nine [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
     (fixSpace_invariant cA2)
   have e6a : fixSpace (A * B * B) ⊓ fixSpace A = fixSpace A ⊓ fixSpace B := by
     ext v
-    simp only [Submodule.mem_inf, mem_fixSpace, Module.End.mul_apply]
+    simp only [Submodule.mem_inf, mem_fixSpace, mul_apply_eq_comp]
     constructor
     · rintro ⟨h1, h2⟩
       have hBB : B (B v) = v := injective_of_pow_three hA (h1.trans h2.symm)
@@ -646,7 +646,7 @@ theorem sum_finrank_fixSpace_nine [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
   have e6c : fixSpace (A * B * B) ⊓ cubeSpace A ⊓ fixSpace B = ⊥ := by
     rw [eq_bot_iff]
     rintro v ⟨⟨h1, h2⟩, h3'⟩
-    rw [SetLike.mem_coe, mem_fixSpace, Module.End.mul_apply, Module.End.mul_apply] at h1
+    rw [SetLike.mem_coe, mem_fixSpace, mul_apply_eq_comp, mul_apply_eq_comp] at h1
     rw [SetLike.mem_coe, mem_fixSpace] at h3'
     rw [h3', h3'] at h1
     exact (Submodule.mem_bot K).mpr (hfix3 v (mem_fixSpace.mpr h1) h2)
@@ -662,7 +662,7 @@ theorem sum_finrank_fixSpace_nine [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
   have e7a : cubeSpace A ⊓ cubeSpace B ⊓ cubeSpace (A * B) =
       cubeSpace A ⊓ cubeSpace B ⊓ fixSpace (A * B * B) := by
     ext v
-    simp only [Submodule.mem_inf, mem_cubeSpace, mem_fixSpace, Module.End.mul_apply]
+    simp only [Submodule.mem_inf, mem_cubeSpace, mem_fixSpace, mul_apply_eq_comp]
     constructor
     · rintro ⟨⟨ha, hb⟩, hab⟩
       have hAv := eq_of_mem_cube_three h3 hA hc hB3 ha hb hab
@@ -697,7 +697,7 @@ theorem false_of_nine_dim_four [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
   have hf1 : finrank K (fixSpace A) = 1 := by omega
   have hf0 : finrank K ↥(fixSpace A ⊓ fixSpace B) = 0 := by omega
   have hc : ∀ x, A (B x) = B (A x) := fun x => by
-    rw [← Module.End.mul_apply, hAB, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp]
   obtain ⟨v, hvA, hv0⟩ : ∃ v ∈ fixSpace A, v ≠ 0 := by
     by_contra h
     push Not at h
@@ -706,7 +706,7 @@ theorem false_of_nine_dim_four [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
     exact zero_ne_one hf1
   have hspan : ∀ w ∈ fixSpace A, ∃ c : K, c • v = w := by
     intro w hw
-    obtain ⟨c, hcw⟩ := (finrank_eq_one_iff_of_nonzero' (⟨v, hvA⟩ : fixSpace A)
+    obtain ⟨c, hcw⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨v, hvA⟩ : fixSpace A)
       (fun h => hv0 (congrArg Subtype.val h))).mp hf1 ⟨w, hw⟩
     exact ⟨c, congrArg Subtype.val hcw⟩
   have hBv : B v ∈ fixSpace A := fixSpace_invariant hc v hvA
@@ -714,7 +714,7 @@ theorem false_of_nine_dim_four [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
     have hvA' := mem_fixSpace.mp hvA
     have h1 : S v = A (A (S v)) := by
       have := LinearMap.congr_fun hSA v
-      rwa [Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, hvA'] at this
+      rwa [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, hvA'] at this
     rw [mem_fixSpace]
     calc A (S v) = A (A (A (S v))) := by rw [← h1]
       _ = S v := apply_three_eq hA _
@@ -725,14 +725,14 @@ theorem false_of_nine_dim_four [FiniteDimensional K U] (h3 : (3 : K) ≠ 0)
   have hB2 : B (B v) = (l * l) • v := by rw [← hl, hBc]
   have hB3' : B (B (B v)) = (l * l * l) • v := by rw [hB2, hBc]
   have hSB' := LinearMap.congr_fun hSB v
-  rw [Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, ← hl, map_smul, ← hm,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp, ← hl, map_smul, ← hm,
     smul_smul, hBc, hBc] at hSB'
   have hm0 : m ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hm
     apply hv0
     have := LinearMap.congr_fun hSi v
-    rwa [Module.End.mul_apply, ← hm, map_zero, Module.End.one_apply, eq_comm] at this
+    rwa [mul_apply_eq_comp, ← hm, map_zero, one_apply_eq_self, eq_comm] at this
   have hl3 : l * l * l = 1 := by
     have h1 := apply_three_eq hB v
     rw [hB3'] at h1
@@ -775,17 +775,17 @@ theorem finrank_fixSpace_conj {K U : Type*} [Field K] [AddCommGroup U] [Module K
   let e : U ≃ₗ[K] U := LinearEquiv.ofLinearMap S Si h2 h1
   have hmap : (fixSpace A).map (e : U →ₗ[K] U) = fixSpace (S * A * Si) := by
     ext v
-    simp only [Submodule.mem_map, mem_fixSpace, Module.End.mul_apply]
+    simp only [Submodule.mem_map, mem_fixSpace, mul_apply_eq_comp]
     constructor
     · rintro ⟨x, hx, rfl⟩
       change S (A (Si (S x))) = S x
-      rw [← Module.End.mul_apply Si S, h1, Module.End.one_apply, hx]
+      rw [← mul_apply_eq_comp Si S, h1, one_apply_eq_self, hx]
     · intro hv
       refine ⟨Si v, ?_, ?_⟩
       · have := congrArg Si hv
-        rwa [← Module.End.mul_apply Si S, h1, Module.End.one_apply] at this
+        rwa [← mul_apply_eq_comp Si S, h1, one_apply_eq_self] at this
       · change S (Si v) = v
-        rw [← Module.End.mul_apply, h2, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, h2, one_apply_eq_self]
   rw [← hmap, LinearEquiv.finrank_map_eq]
 
 theorem neg_one_ne_one_end {K U : Type*} [Field K] [AddCommGroup U] [Module K U]
@@ -795,7 +795,7 @@ theorem neg_one_ne_one_end {K U : Type*} [Field K] [AddCommGroup U] [Module K U]
   have : Nontrivial U := Module.finrank_pos_iff.mp hU
   obtain ⟨v, hv⟩ := exists_ne (0 : U)
   have h1 := LinearMap.congr_fun h v
-  rw [LinearMap.neg_apply, Module.End.one_apply, neg_eq_iff_add_eq_zero, ← two_smul K] at h1
+  rw [LinearMap.neg_apply, one_apply_eq_self, neg_eq_iff_add_eq_zero, ← two_smul K] at h1
   exact hv ((smul_eq_zero.mp h1).resolve_left h2)
 
 theorem det_eq_one_of_isPerfect {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -865,7 +865,7 @@ theorem IsL34Cover.false_of_rep [Finite G] (hπ : IsL34Cover π)
     have hcomm : ∀ g, ρ c' * ρ g = ρ g * ρ c' := fun g => by
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hc'c g)]
     have hinv1 : ∀ g, ∀ v ∈ fixSpace (ρ c'), ρ g v ∈ fixSpace (ρ c') := fun g =>
-      fixSpace_invariant fun v => by rw [← Module.End.mul_apply, hcomm, Module.End.mul_apply]
+      fixSpace_invariant fun v => by rw [← mul_apply_eq_comp, hcomm, mul_apply_eq_comp]
     let ρ1 := restrictRep ρ (fixSpace (ρ c')) hinv1
     have hz1' : ρ1 z = -1 := by
       apply LinearMap.ext
@@ -880,7 +880,7 @@ theorem IsL34Cover.false_of_rep [Finite G] (hπ : IsL34Cover π)
         apply LinearMap.ext
         intro v
         have hv : v ∈ fixSpace (ρ c') := htop ▸ Submodule.mem_top
-        rw [mem_fixSpace.mp hv, Module.End.one_apply]
+        rw [mem_fixSpace.mp hv, one_apply_eq_self]
       have := Submodule.finrank_lt_finrank_of_lt (lt_top_iff_ne_top.mpr hne')
       rwa [finrank_top, h4] at this
     obtain ⟨r, hr⟩ := even_finrank_of_eq_neg_one hm1 ρ1 hz1'
@@ -967,7 +967,7 @@ theorem IsL34Cover.false_of_rep [Finite G] (hπ : IsL34Cover π)
     apply LinearMap.ext
     intro v
     have hv : v ∈ fixSpace A := htop ▸ Submodule.mem_top
-    rw [mem_fixSpace.mp hv, Module.End.one_apply]
+    rw [mem_fixSpace.mp hv, one_apply_eq_self]
   have hTW : (T : Subgroup G) ≤ E.comap π := Subgroup.le_comap_map π _
   have hlift : ∀ n ∈ Subgroup.normalizer (E : Set L34), ∃ g : G,
       g ∈ Subgroup.normalizer ((T : Subgroup G) : Set G) ∧ ∃ e ∈ E, π g = e * n := by
@@ -1341,11 +1341,11 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
     rw [(show Commute tX zX from hcz t).mul_pow, htX1, hzX1, one_mul]
   have hinvol : ∀ x : X, orderOf x = 2 → ∀ w, φ x (φ x w) = w := by
     intro x hx w
-    rw [← Module.End.mul_apply, ← map_mul, ← sq, ← hx, pow_orderOf_eq_one, map_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, ← sq, ← hx, pow_orderOf_eq_one, map_one,
+      one_apply_eq_self]
   have hcommφ : ∀ w, φ tX (φ zX w) = φ zX (φ tX w) := by
     intro w
-    rw [← Module.End.mul_apply, ← map_mul, hcz t, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hcz t, map_mul, mul_apply_eq_comp]
   have h4 := finrank_four_group h2p (φ tX) (φ zX) (hinvol tX htX2) (hinvol zX hzX2) hcommφ ⊤
     (fun _ _ => Submodule.mem_top) (fun _ _ => Submodule.mem_top)
   have hdec := finrank_eq_fix_add_neg h2p (φ zX) (hinvol zX hzX2) ⊤
@@ -1365,19 +1365,19 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
     apply hφα
     apply LinearMap.ext
     intro v
-    rw [Module.End.one_apply]
+    rw [one_apply_eq_self]
     exact mem_fixSpace.mp (hfix ▸ Submodule.mem_top)
   have hinvU : ∀ y : Y, ∀ v ∈ negSpace (φ zX), (φ.comp Y.subtype) y v ∈ negSpace (φ zX) := by
     intro y v hv
     rw [mem_negSpace] at hv ⊢
     change φ zX (φ (y : X) v) = -φ (y : X) v
-    rw [← Module.End.mul_apply, ← map_mul, ← hcz y, map_mul, Module.End.mul_apply, hv, map_neg]
+    rw [← mul_apply_eq_comp, ← map_mul, ← hcz y, map_mul, mul_apply_eq_comp, hv, map_neg]
   let ρ := restrictRep (φ.comp Y.subtype) (negSpace (φ zX)) hinvU
   have hρz : ρ z = -1 := by
     apply LinearMap.ext
     intro v
     apply Subtype.ext
-    rw [restrictRep_apply, LinearMap.neg_apply, Module.End.one_apply, Submodule.coe_neg]
+    rw [restrictRep_apply, LinearMap.neg_apply, one_apply_eq_self, Submodule.coe_neg]
     exact mem_negSpace.mp v.2
   have h3c : ∀ c : Y, πY c = 1 → (∃ k : ℕ, c ^ 3 ^ k = 1) → c ∈ Subgroup.center Y := by
     rintro c hc ⟨k, hk⟩

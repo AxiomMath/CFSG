@@ -43,7 +43,7 @@ private theorem w183_natCard_ker_map_eq {F : Type} [Field F] {V : Type} [AddComm
       Nat.card (LinearMap.ker (matRepE b ιD h - 1)) := by
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
   rw [LinearMap.mem_ker]
-  rw [LinearMap.sub_apply, Module.End.one_apply, matRepE_apply]
+  rw [LinearMap.sub_apply, one_apply_eq_self, matRepE_apply]
   rw [Matrix.map_sub _ (fun a b => ιD.map_sub a b), Matrix.map_one ιD (map_zero ιD) (map_one ιD),
     Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
 
@@ -143,7 +143,7 @@ theorem finL28_card_range_eq_pow {F : Type} [Field F] {V : Type} [AddCommGroup V
   have hker : Nat.card (LinearMap.ker (ρ h - 1)) = Nat.card {v : V // ρ h v = v} := by
     refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
     rw [LinearMap.mem_ker]
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hiso : Nat.card (LinearMap.range (ρ h - 1)) * Nat.card (LinearMap.ker (ρ h - 1)) =
       Nat.card V := by
     have hq : Nat.card (LinearMap.range (ρ h - 1)) =
@@ -184,8 +184,8 @@ theorem finL28_finrank_range_sub_one_equiv {G k V₁ V₂ : Type*} [Group G] [Fi
     ext v
     show Φ.toLinearEquiv ((ρ₁ g - 1) v) = (ρ₂ g - 1) (Φ.toLinearEquiv v)
     have h := equiv_apply Φ g v
-    rw [LinearMap.sub_apply, Module.End.one_apply, map_sub]
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, map_sub]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     rw [show Φ.toLinearEquiv (ρ₁ g v) = ρ₂ g (Φ.toLinearEquiv v) from h]
   have hmap : LinearMap.range (ρ₂ g - 1) =
       Submodule.map (Φ.toLinearEquiv : V₁ →ₗ[k] V₂) (LinearMap.range (ρ₁ g - 1)) := by

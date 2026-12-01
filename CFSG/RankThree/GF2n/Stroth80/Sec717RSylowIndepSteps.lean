@@ -90,7 +90,7 @@ theorem mem_of_isPGroup_of_agree (φ : X →* (E ≃ₗ[K] E)) (T : Submodule K 
     rwa [inv_mul_cancel_left] at h
   have hcT : ∀ w ∈ T, φ c w = w := fun w hw => by
     have h := hsr w hw
-    rw [map_mul, LinearEquiv.mul_apply] at h
+    rw [map_mul, mul_apply_eq_comp] at h
     exact (φ r).injective h
   have hcTpow : ∀ (k : ℕ), ∀ w ∈ T, φ (c ^ k) w = w := by
     intro k
@@ -98,7 +98,7 @@ theorem mem_of_isPGroup_of_agree (φ : X →* (E ≃ₗ[K] E)) (T : Submodule K 
     | zero => intro w _; simp
     | succ k ih =>
       intro w hw
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hcT w hw, ih w hw]
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hcT w hw, ih w hw]
   have hpow : ∀ k : ℕ, ∃ ρ ∈ Rb, (r * c) ^ k = ρ * c ^ k := by
     intro k
     induction k with

@@ -234,8 +234,8 @@ theorem card_centralizer_e6Two :
 theorem factorization_1152 : (1152 : ℕ).factorization 3 = 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three, show (1152 : ℕ) = 3 ^ 2 * 128 by norm_num,
-    padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+    Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_mem_sylow_threeC {G : Type*} [Group G] [Finite G] (Q : Sylow 3 G) (x : G)
     (hx : x ^ 3 = 1) : ∃ w : G, w * x * w⁻¹ ∈ (Q : Subgroup G) := by

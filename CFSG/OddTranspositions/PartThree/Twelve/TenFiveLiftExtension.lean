@@ -163,7 +163,7 @@ theorem monoidHom_eq_of_center_diff_mem {A B : Type*} [Group A] [Group B]
   let h : A →* Subgroup.center B := MonoidHom.mk' g hmul
   have hker : h.ker = ⊤ := by
     rw [eq_top_iff, ← hperf]
-    exact Abelianization.commutator_subset_ker h
+    exact Group.Abelianization.commutator_le_ker h
   have h1 : h = 1 := MonoidHom.ext fun x => by
     have hx : x ∈ h.ker := by rw [hker]; exact Subgroup.mem_top x
     rwa [MonoidHom.mem_ker] at hx

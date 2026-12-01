@@ -76,7 +76,7 @@ theorem centralizer_le_normalizer_of_map (hker : θ.ker ≤ Subgroup.center G)
     intro g hg
     have hθg : θ g ∈ Subgroup.normalizer (((A ⊔ B).map θ : Subgroup C) : Set C) := by
       refine hCZ (Subgroup.mem_centralizer_singleton_iff.2 ?_)
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hg]
+      exact Commute.map (Subgroup.mem_centralizer_singleton_iff.1 hg) θ
     have hconj : ∀ P : Subgroup G, P ≤ A ⊔ B → IsPGroup p P →
         P.map (MulAut.conj g).toMonoidHom ≤ A ⊔ B := by
       intro P hPle hP

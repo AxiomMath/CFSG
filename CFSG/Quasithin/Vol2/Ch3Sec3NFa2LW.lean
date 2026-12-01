@@ -245,14 +245,14 @@ theorem nfa2_two_factor_bounds (hG1 : Leaf_G1) (hG2 : Leaf_G2) (hG3 : Leaf_G3)
         show ((ρ₁ i * ρ₂ i).toLinearMap - LinearMap.id : W →ₗ[ZMod 2] W) x =
           ((ρ₂ i).toLinearMap - LinearMap.id : W →ₗ[ZMod 2] W) x
         simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
-          LinearEquiv.mul_apply, h1]
+          mul_apply_eq_comp, h1]
       · rintro _ ⟨y, hy, rfl⟩
         refine LinearMap.mem_range.2 ⟨y, ?_⟩
         have h1 : ρ₂ i y = y := nfa2_mem_fix.1 hy i
         show ((ρ₁ i * ρ₂ i).toLinearMap - LinearMap.id : W →ₗ[ZMod 2] W) y =
           ((ρ₁ i).toLinearMap - LinearMap.id : W →ₗ[ZMod 2] W) y
         simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
-          LinearEquiv.mul_apply, h1]
+          mul_apply_eq_comp, h1]
     have hfin := Submodule.finrank_sup_add_finrank_inf_eq
       (Submodule.map ((ρ₂ i).toLinearMap - LinearMap.id) (nfa2Fix ρ₁))
       (Submodule.map ((ρ₁ i).toLinearMap - LinearMap.id) (nfa2Fix ρ₂))

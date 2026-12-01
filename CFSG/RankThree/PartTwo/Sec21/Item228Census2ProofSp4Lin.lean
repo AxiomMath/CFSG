@@ -136,15 +136,15 @@ theorem ker_sub_one_eq_bot (hV : finrank K V = 4)
     have hinv : ∀ x ∈ LinearMap.range (c - 1), c x ∈ LinearMap.range (c - 1) := by
       rintro _ ⟨y, rfl⟩
       refine ⟨c y, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     have hdim : finrank K (LinearMap.range (c - 1)) ≤ 3 := by
       have := Submodule.finrank_lt hR
       omega
     have hNN : (c - 1) * (c - 1) = 0 := by
       ext y
       have h := apply_eq_of_invariant hq hc5 hinv hdim (LinearMap.mem_range_self (c - 1) y)
-      rw [Module.End.mul_apply, LinearMap.zero_apply]
-      rw [LinearMap.sub_apply (c) 1 ((c - 1) y), Module.End.one_apply, h, sub_self]
+      rw [mul_apply_eq_comp, LinearMap.zero_apply]
+      rw [LinearMap.sub_apply (c) 1 ((c - 1) y), one_apply_eq_self, h, sub_self]
     have hpow := one_add_pow_of_mul_self_eq_zero hNN 5
     rw [add_sub_cancel, hc5] at hpow
     have h5N : (5 : Module.End K V) * (c - 1) = 0 := by
@@ -156,7 +156,7 @@ theorem ker_sub_one_eq_bot (hV : finrank K V = 4)
     have h5 := five_ne_zero_of_card_mod hq
     ext y
     have := LinearMap.congr_fun h5N y
-    rw [Module.End.mul_apply, LinearMap.zero_apply] at this
+    rw [mul_apply_eq_comp, LinearMap.zero_apply] at this
     have h5' : (5 : Module.End K V) ((c - 1) y) = (5 : K) • (c - 1) y := by
       rw [show (5 : Module.End K V) = (5 : K) • (1 : Module.End K V) by
         rw [← Nat.cast_ofNat, ← Nat.cast_ofNat (R := K), Nat.cast_smul_eq_nsmul, nsmul_eq_mul,
@@ -177,7 +177,7 @@ theorem eq_bot_of_invariant (hV : finrank K V = 4)
   intro x hx
   have h := apply_eq_of_invariant hq hc5 hU hdim hx
   have hk : x ∈ LinearMap.ker (c - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, h, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
   rwa [ker_sub_one_eq_bot hV hq hc5 hc1] at hk
 
 omit [Fintype K] [FiniteDimensional K V] in
@@ -201,9 +201,9 @@ theorem exists_polynomial_eq (hV : finrank K V = 4)
     refine Submodule.sum_mem _ fun i _ => ?_
     rw [map_smul]
     refine Submodule.smul_mem _ _ ?_
-    rw [← Module.End.mul_apply, ← pow_succ']
+    rw [← mul_apply_eq_comp, ← pow_succ']
     by_cases hi : (i : ℕ) = 4
-    · rw [hi, hc5, Module.End.one_apply]
+    · rw [hi, hc5, one_apply_eq_self]
       exact Submodule.subset_span ⟨0, by simp⟩
     · exact Submodule.subset_span ⟨⟨i + 1, by omega⟩, rfl⟩
   have hvU : v ∈ U := Submodule.subset_span ⟨0, by simp⟩
@@ -221,8 +221,8 @@ theorem exists_polynomial_eq (hV : finrank K V = 4)
   obtain ⟨p, hp⟩ := hspan (a v)
   refine ⟨p, LinearMap.ext fun w => ?_⟩
   obtain ⟨r, rfl⟩ := hspan w
-  rw [← Module.End.mul_apply, commute_aeval hac r, Module.End.mul_apply, hp,
-    ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, mul_comm]
+  rw [← mul_apply_eq_comp, commute_aeval hac r, mul_apply_eq_comp, hp,
+    ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, mul_comm]
 
 omit [Fintype K] [FiniteDimensional K V] in
 theorem bilin_pow_pow (B : LinearMap.BilinForm K V) {c : Module.End K V}
@@ -230,7 +230,7 @@ theorem bilin_pow_pow (B : LinearMap.BilinForm K V) {c : Module.End K V}
     B ((c ^ i) x) ((c ^ i) y) = B x y := by
   induction i generalizing x y with
   | zero => simp
-  | succ i ih => rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply, ih, hc]
+  | succ i ih => rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih, hc]
 
 omit [Fintype K] [FiniteDimensional K V] in
 theorem bilin_aeval_left (B : LinearMap.BilinForm K V) {c : Module.End K V}
@@ -239,8 +239,8 @@ theorem bilin_aeval_left (B : LinearMap.BilinForm K V) {c : Module.End K V}
   have hmono : ∀ i : ℕ, B ((c ^ i) x) y = B x (((c ^ 4) ^ i) y) := by
     intro i
     have h1 : (c ^ i) (((c ^ 4) ^ i) y) = y := by
-      rw [← Module.End.mul_apply, ← pow_mul, ← pow_add, show i + 4 * i = 5 * i by ring, pow_mul,
-        hc5, one_pow, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← pow_mul, ← pow_add, show i + 4 * i = 5 * i by ring, pow_mul,
+        hc5, one_pow, one_apply_eq_self]
     conv_lhs => rw [← h1]
     exact bilin_pow_pow B hc i x _
   rw [Polynomial.aeval_eq_sum_range, Polynomial.aeval_eq_sum_range, LinearMap.sum_apply,
@@ -271,7 +271,7 @@ theorem no_commuting_isometries_three_five (hV : finrank K V = 4)
   have hadj : aeval (c ^ 4) p * a = 1 := by
     ext y
     refine sub_eq_zero.mp (hB _ fun x => ?_)
-    rw [map_sub, Module.End.mul_apply, Module.End.one_apply, ← bilin_aeval_left B hc hc5, ← hp,
+    rw [map_sub, mul_apply_eq_comp, one_apply_eq_self, ← bilin_aeval_left B hc hc5, ← hp,
       ha, sub_self]
   have hq2 : Fintype.card K ^ 2 % 5 = 4 := by
     rw [Nat.pow_mod]

@@ -22,8 +22,11 @@ private theorem rk_inf_fixV_sup_of_disjoint [Finite W] {X : Subgroup (MulAut W)}
     {A B : Subgroup W} (hA : StableUnder X A) (hB : StableUnder X B) (h : A ⊓ B = ⊥) :
     rk ↥((A ⊔ B) ⊓ fixV X) = rk ↥(A ⊓ fixV X) + rk ↥(B ⊓ fixV X) := by
   have hcard := card_inf_fixV_sup hA hB h
+  have hmul : multiplicity 2 (Nat.card ↥(A ⊓ fixV X) * Nat.card ↥(B ⊓ fixV X)) =
+      multiplicity 2 (Nat.card ↥(A ⊓ fixV X)) + multiplicity 2 (Nat.card ↥(B ⊓ fixV X)) :=
+    Nat.multiplicity_mul (Nat.card_pos.ne') (Nat.card_pos.ne')
   unfold rk
-  rw [hcard, padicValNat.mul (Nat.card_pos.ne') (Nat.card_pos.ne')]
+  simp only [hcard, Nat.padicValNat_def, hmul]
 
 private theorem rk_eq_of_isoMod {L : Subgroup (MulAut W)} {J I : Subgroup W}
     (h : CFSG.Quasithin.H.Pair.IsoMod L J I) : rk ↥J = rk ↥I := by
@@ -110,7 +113,7 @@ theorem rk_inf_fixV_mul_rk [Finite W] {L : Subgroup (MulAut W)} (hfix : fixV L =
     exact h (Nat.card S) S rfl hS
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro T hcard hT
     by_cases hTbot : T = ⊥
     · rw [hTbot]

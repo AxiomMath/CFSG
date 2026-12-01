@@ -19,18 +19,20 @@ theorem bialgHom_eq_of_comp_eq_of_isogeny
     (f g : S →ₐc[k] X) (hfg : f.comp q.hom = g.comp q.hom) : f = g := by
   let δ : S →ₐ[k] X := ((toConv f.toAlgHom)⁻¹ * toConv g.toAlgHom).ofConv
   have hδq : δ.comp q.hom.toAlgHom = (Algebra.ofId k X).comp (Bialgebra.counitAlgHom k D) := by
-    have hmaps : TauCeti.AlgHom.mapDomain q.hom (toConv f.toAlgHom) =
-        TauCeti.AlgHom.mapDomain q.hom (toConv g.toAlgHom) := by
+    have hmaps : BialgHom.mapDomain q.hom (toConv f.toAlgHom) =
+        BialgHom.mapDomain q.hom (toConv g.toAlgHom) := by
       apply WithConv.ofConv_injective
+      rw [BialgHom.mapDomain_apply, BialgHom.mapDomain_apply]
       exact congrArg BialgHom.toAlgHom hfg
-    have h := map_mul (TauCeti.AlgHom.mapDomain q.hom)
+    have h := map_mul (BialgHom.mapDomain q.hom)
       (toConv f.toAlgHom)⁻¹ (toConv g.toAlgHom)
     rw [map_inv, hmaps, inv_mul_cancel] at h
+    rw [BialgHom.mapDomain_apply] at h
     exact congrArg ofConv h
   have hkill : (TauCeti.CommHopfAlgCat.kernelHopfIdeal q).toIdeal ≤
       RingHom.ker δ.toRingHom :=
     (TauCeti.CommHopfAlgCat.kernelHopfIdeal_toIdeal_le_ker_iff q δ).2 hδq
-  let K := TauCeti.CommHopfAlgCat.quotient S.obj (TauCeti.CommHopfAlgCat.kernelHopfIdeal q)
+  let K := CommHopfAlgCat.quotient S.obj (TauCeti.CommHopfAlgCat.kernelHopfIdeal q)
   let δK : K →ₐ[k] X := Ideal.Quotient.liftₐ _ δ (fun _ h => hkill h)
   let : Module.Finite k K := TauCeti.CommHopfAlgCat.moduleFinite_quotient_kernelHopfIdeal hq.finite
   have hδ : ∀ a, δ a = algebraMap k X (Bialgebra.counitAlgHom k X (δ a)) := by
@@ -159,10 +161,10 @@ theorem isCentralPoint_of_mapDomain_of_isCentralIsogeny_of_separating_commutator
       (TauCeti.HopfAlgebra.points (R := k) (H := S) (CommAlgCat.of k k)), p.val.ofConv a = 0) → a = 0)
     {A : CommAlgCat.{u} k}
     (z : TauCeti.HopfAlgebra.points (R := k) (H := S) A)
-    (hz : TauCeti.HopfAlgebra.IsCentralPoint (TauCeti.AlgHom.mapDomain q.hom z)) :
+    (hz : TauCeti.HopfAlgebra.IsCentralPoint (BialgHom.mapDomain q.hom z)) :
     TauCeti.HopfAlgebra.IsCentralPoint z := by
   let P := AlgHom.mapValue (H := S) (Algebra.ofId k A)
-  let Q := TauCeti.AlgHom.mapDomain (A := A) q.hom
+  let Q := BialgHom.mapDomain (A := A) q.hom
   have hQker : Q.ker ≤ Subgroup.center
       (TauCeti.HopfAlgebra.points (R := k) (H := S) A) := by
     have hker := TauCeti.CommHopfAlgCat.quotientPointsSubgroup_kernelHopfIdeal_eq_ker_mapPointsFunctor
@@ -202,7 +204,7 @@ theorem isCentralPoint_of_mapDomain_of_isCentralIsogeny_of_separating_commutator
   apply isCentralPoint_of_commute_of_separating S (fun p : commutator
     (TauCeti.HopfAlgebra.points (R := k) (H := S) (CommAlgCat.of k k)) => p.val) hsep z
   intro p
-  have hδ : δ p.val = 1 := (Abelianization.commutator_subset_ker δ) p.property
+  have hδ : δ p.val = 1 := (Group.Abelianization.commutator_le_ker δ) p.property
   have hd : z * P p.val * z⁻¹ * (P p.val)⁻¹ = 1 := congrArg Subtype.val hδ
   rw [commute_iff_eq]
   have h := congrArg (fun x => x * P p.val * z) hd

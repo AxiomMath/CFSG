@@ -414,7 +414,7 @@ theorem psuFlagCharTwo_holds :
     refine MonoidHom.mem_range.mpr ⟨g', ?_⟩
     show (QuotientGroup.mk (g' : gramSU h (leM K r ε)) : primeFormP h (leM K r ε)) = _
     rw [hg', QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    try rfl
+    rfl
   have hcent : ∀ x ∈ Hc, (∀ n ∈ N, x * n = n * x) → x ∈ N := by
     intro x _ hx
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective x

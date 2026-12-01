@@ -85,7 +85,7 @@ theorem exists_conj_diagonal_of_cube_scalar {ω : K} (hω : IsPrimitiveRoot ω 3
         rw [hTd, Matrix.scalar_apply, Matrix.diagonal_mul_diagonal]
   · exfalso
     push Not at hcube
-    have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C
+    have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C c
     have hirr : Irreducible (X ^ 3 - C c : K[X]) := by
       refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; decide) ?_
       intro x hx

@@ -1464,7 +1464,7 @@ theorem burnsideF4f_L3_clause5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
     burnsideF4f_L3_centralizer_le φ hsurj hker hgU ha hc hb02 (Subgroup.mem_centralizer_singleton_iff.mp hx)
   have hUC : Subgroup.map φ (burnsideF4f_U0 K) ≤ Subgroup.centralizer ({φ g} : Set E) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       burnsideF4f_U0_comm_E02 hgU hu ha hc |>.symm]
   exact (burnsideF4f_pCoreOf_eq hUC (fun h hh => burnsideF4f_L3_U0_normal φ h (hCB hh))
     (burnsideF4f_L3_U0_isPGroup φ)

@@ -22,7 +22,7 @@ include hc
 
 theorem rk_fsuV (h2 : n = 2) : rk ↥(fsuV T I) = 8 := by
   unfold rk
-  rw [hc.card_fsuV h2, show (256 : ℕ) = 2 ^ 8 by norm_num, padicValNat.prime_pow]
+  rw [hc.card_fsuV h2, show (256 : ℕ) = 2 ^ 8 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem false_of_nParam_eq_one (h36 : A36ForSQTK)
     (h312 : A312ForSQTK) (h314 : A314Facts) (h37 : A37ForSQTK) (h38 : A38ForSQTK)

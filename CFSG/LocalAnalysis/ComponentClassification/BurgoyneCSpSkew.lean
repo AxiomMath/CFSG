@@ -82,7 +82,7 @@ theorem psp_skewSplit_false (hK : ringChar K ≠ 2) (hr : 2 ≤ r) {l : K} (hl0 
       centralizer ({A} : Set (StatedSp r K))⁆ ≤ (leviSL r K).range := by
     rw [hcent, commutator_le]
     intro g hg h hh
-    have hk := Abelianization.commutator_subset_ker (leviDet h2).toHomUnits
+    have hk := Group.Abelianization.commutator_le_ker (leviDet h2).toHomUnits
       (commutator_mem_commutator (mem_top (⟨g, hg⟩ : spCent r K (stdSkewGsp r K)))
         (mem_top (⟨h, hh⟩ : spCent r K (stdSkewGsp r K))))
     rw [MonoidHom.mem_ker, Units.ext_iff, MonoidHom.coe_toHomUnits, Units.val_one] at hk
@@ -97,7 +97,8 @@ theorem psp_skewSplit_false (hK : ringChar K ≠ 2) (hr : 2 ≤ r) {l : K} (hl0 
     have hy : leviSL r K y ∈ centralizer ({A} : Set (StatedSp r K)) := by
       rw [hcent]
       exact leviSL_mem_spCent y
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      (mem_centralizer_singleton_iff.1 hy).eq]
   have hN : Group.IsSolvable ((leviSL r K).range.map (QuotientGroup.mk'
         ((StatedScalars (Fin r ⊕ Fin r) K).subgroupOf (StatedSp r K)))) ∨
       IsQuasisimple ((leviSL r K).range.map (QuotientGroup.mk'
@@ -211,7 +212,7 @@ theorem unitary_layer_abstract {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
     refine ⟨(CatalogueBUnitaryIsometry.specialIsometry h').comap Φ.toMonoidHom,
       Subgroup.Normal.comap (MonoidHom.normal_ker _) _, isQuasisimple_comap_equiv Φ hquasi, ?_⟩
     rw [CatalogueBUnitaryIsometry.specialIsometry, MonoidHom.comap_ker]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   · left
     push Not at hrq
     have hr2 : r = 2 := by omega
@@ -288,7 +289,8 @@ theorem psp_skewNs_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
         centralizer ({QuotientGroup.mk' _ A} : Set (StatedProj (StatedSp r K))) := by
       rintro _ ⟨g, hg, rfl⟩
       rw [← hcent] at hg
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hg]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+        (mem_centralizer_singleton_iff.1 hg).eq]
     refine propCData_false_of_layer hC hNH (fun L' hL' hp => ?_) hN
     refine (le_map_commutator_of_perfect_mk hZ A hL' hp).trans (map_mono ?_)
     rw [hcent]
@@ -309,8 +311,8 @@ theorem psp_skewNs_false {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
       rintro _ ⟨g, hg, rfl⟩
       have hg' := hL'C hg
       rw [← hcent] at hg'
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-        mem_centralizer_singleton_iff.1 hg']
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+        (mem_centralizer_singleton_iff.1 hg').eq]
     exact propCData_false_of_layer hC hNH
       (fun L₀ hL₀ hp => (le_map_commutator_of_perfect_mk hZ A hL₀ hp).trans (map_mono hcomm))
       (solvable_or_quasisimple_map (Or.inr hL'q) _)

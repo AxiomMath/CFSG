@@ -178,7 +178,7 @@ theorem comm_scalar {y : G12} (hθ : ∀ v, y (theta0 v) = theta0 (y v)) (k : ZM
     rfl
   · rw [diagE_const_one, theta0e_apply, theta0e_apply]
     exact hθ v
-  · rw [h2, diagE_add, diagE_const_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [h2, diagE_add, diagE_const_one, mul_apply_eq_comp, mul_apply_eq_comp,
       theta0e_apply, theta0e_apply, theta0e_apply, theta0e_apply, hθ, hθ]
 
 end FLStructAux
@@ -286,11 +286,11 @@ theorem adjacent_structure {y : G12} (hy : y ∈ gammaU) (hyu : y * theta0e = th
   have hc''π : ∀ i, c'' (π i) = k i := fun i => congrArg k (π.symm_apply_apply i)
   have hyeq : y = Umat a₀ b₀ * (diagE c'' * permE π) := by
     refine ext_pairVec (fun i => ?_) (fun i => ?_)
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, permE_pairVec, diagE_pairVec, hc''π,
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, permE_pairVec, diagE_pairVec, hc''π,
         hπ, hfk i]
       rfl
     · have e01 : ((0 : ZMod 2), (1 : ZMod 2)) = thPair (1, 0) := by decide
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, permE_pairVec, diagE_pairVec, hc''π,
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, permE_pairVec, diagE_pairVec, hc''π,
         hπ, omegaPow_unit_hi_succ, e01, ← theta0_pairVec, hθ, hfk i, fv_theta]
       rfl
   refine ⟨a₀, b₀, ∑ i, c'' i, c'' - fun i => if i = 0 then ∑ i, c'' i else 0, π, ?_, ?_⟩

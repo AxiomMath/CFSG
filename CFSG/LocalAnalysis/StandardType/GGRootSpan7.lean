@@ -31,7 +31,7 @@ theorem ggRS7_pair_symm (A : Subgroup (V ≃ₗ[ZMod 3] V))
   have hgv : ∀ v, g v = v - (b h * a v) • k := by
     intro v
     rw [hgdef]
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     have e1 : s v = v - a v • h := hsv v
     have e2 : t (s v) = s v - b (s v) • k := htv (s v)
     have e3 : s (t (s v)) = t (s v) - a (t (s v)) • h := hsv (t (s v))
@@ -314,7 +314,7 @@ theorem ggRS7_w0 {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
   have hprod : ∀ c, (rD 0 * rD 1 * rD 2 * rD 3 * rD 4 * rD 5) (T6 c) =
       T6 ((Rm 0 * Rm 1 * Rm 2 * Rm 3 * Rm 4 * Rm 5).mulVec c) := by
     intro c
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [hT6 5 c, hT6 4, hT6 3, hT6 2, hT6 1, hT6 0]
     simp only [Matrix.mulVec_mulVec, mul_assoc]
   have hpow : ∀ n c, ((rD 0 * rD 1 * rD 2 * rD 3 * rD 4 * rD 5) ^ n) (T6 c) =
@@ -324,7 +324,7 @@ theorem ggRS7_w0 {hD : Fin 6 → V} {aD : Fin 6 → Module.Dual (ZMod 3) V}
     | zero => intro c; simp
     | succ n ih =>
         intro c
-        rw [pow_succ, LinearEquiv.mul_apply, hprod, ih, pow_succ, Matrix.mulVec_mulVec]
+        rw [pow_succ, mul_apply_eq_comp, hprod, ih, pow_succ, Matrix.mulVec_mulVec]
   have hmat : (Rm 0 * Rm 1 * Rm 2 * Rm 3 * Rm 4 * Rm 5) ^ 5 = -1 := by
     decide +kernel
   intro j
@@ -383,7 +383,7 @@ theorem ggRS7_span_top (hdim : Module.finrank (ZMod 3) V = 7)
       (fun x _hx v => hgen x _hx v) (fun v => by simp) ?_ ?_ hg
     · intro x y _hx hy ihx ihy v
       have hsub : (x * y) v - v = (x (y v) - y v) + (y v - v) := by
-        rw [LinearEquiv.mul_apply]; module
+        rw [mul_apply_eq_comp]; module
       rw [hsub]
       exact T.add_mem (ihx (y v)) (ihy v)
     · intro x _hx ihx v
@@ -463,12 +463,12 @@ theorem ggRS7_span_top (hdim : Module.finrank (ZMod 3) V = 7)
   have hww : w * w = 1 := by
     apply hinj (w * w) (A.mul_mem hwA hwA)
     intro v hv
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have h1 : w v = -v := hw_neg v hv
     have h2 : w (w v) = -(w v) := hw_neg (w v) (hT_stable' w hwA v hv)
     rw [h2, h1, neg_neg]
   have hww_apply : ∀ v, w (w v) = v := fun v => by
-    rw [← LinearEquiv.mul_apply, hww]
+    rw [← mul_apply_eq_comp, hww]
     rfl
   have hcentral : ∀ a ∈ A, a * w = w * a := by
     intro a ha
@@ -476,7 +476,7 @@ theorem ggRS7_span_top (hdim : Module.finrank (ZMod 3) V = 7)
       apply hinj (a * w * a⁻¹ * w⁻¹)
         (A.mul_mem (A.mul_mem (A.mul_mem ha hwA) (A.inv_mem ha)) (A.inv_mem hwA))
       intro v hv
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
       have h1 : a⁻¹ v ∈ T := hT_stable' a⁻¹ (A.inv_mem ha) v hv
       have h2 : w (a⁻¹ v) = -(a⁻¹ v) := hw_neg (a⁻¹ v) h1
       have h3 : w⁻¹ = w := inv_eq_of_mul_eq_one_right hww
@@ -537,7 +537,7 @@ theorem ggRS7_span_top (hdim : Module.finrank (ZMod 3) V = 7)
   have hfixf : ∀ a ∈ A, a f = f := by
     intro a ha
     have hafF : a f ∈ F := (hFmem (a f)).mpr (by
-      rw [← LinearEquiv.mul_apply, ← hcentral a ha, LinearEquiv.mul_apply, hwf])
+      rw [← mul_apply_eq_comp, ← hcentral a ha, mul_apply_eq_comp, hwf])
     have hmem : a f - f ∈ F ⊓ T := ⟨F.sub_mem hafF hfF, hT_stable a ha f⟩
     rw [hFT, Submodule.mem_bot] at hmem
     exact sub_eq_zero.mp hmem
@@ -587,7 +587,7 @@ theorem ggRootSpan7_holds
       (fun x hx => hgen x hx) ?_ ?_ ?_ hg
     · simp
     · intro x y hx hy ihx ihy
-      rw [LinearEquiv.mul_apply, ihy, ihx]
+      rw [mul_apply_eq_comp, ihy, ihx]
     · intro x hx ihx
       calc x⁻¹ w = x⁻¹ (x w) := by rw [ihx]
         _ = w := by

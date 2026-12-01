@@ -25,18 +25,18 @@ theorem mcl_good_of_not_solvable {W : Type} [Group W] (h : ¬ Group.IsSolvable W
   fun hs => absurd hs h
 
 theorem mcl_not_solvable_of_derived {W : Type} [Group W] (L : Subgroup W) (k : ℕ)
-    (hk : derivedSeries W k = L) (hs : IsSimpleGroup L) (hna : ∃ a b : L, a * b ≠ b * a) :
+    (hk : Subgroup.derivedSeries W k = L) (hs : IsSimpleGroup L) (hna : ∃ a b : L, a * b ≠ b * a) :
     ¬ Group.IsSolvable W := by
   have hperf := mcltf_commutator_eq_self L hna
-  have hD : ∀ j : ℕ, derivedSeries W (k + j) = L := by
+  have hD : ∀ j : ℕ, Subgroup.derivedSeries W (k + j) = L := by
     intro j
     induction j with
     | zero => exact hk
-    | succ j ih => rw [← add_assoc, derivedSeries_succ, ih, hperf]
+    | succ j ih => rw [← add_assoc, Subgroup.derivedSeries_succ, ih, hperf]
   rintro ⟨n, hn⟩
-  have hle : L ≤ derivedSeries W n := by
+  have hle : L ≤ Subgroup.derivedSeries W n := by
     rcases le_total n k with hnk | hkn
-    · exact hk.symm.le.trans (derivedSeries_antitone W hnk)
+    · exact hk.symm.le.trans (Subgroup.derivedSeries_antitone W hnk)
     · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hkn
       exact (hD j).symm.le
   rw [hn, le_bot_iff] at hle
@@ -48,7 +48,7 @@ theorem mcl_not_solvable_of_derived {W : Type} [Group W] (L : Subgroup W) (k : �
 
 theorem mcl_not_solvable_of_simple {W : Type} [Group W] [IsSimpleGroup W]
     (hna : ∃ a b : W, a * b ≠ b * a) : ¬ Group.IsSolvable W := by
-  refine mcl_not_solvable_of_derived ⊤ 0 (derivedSeries_zero W) (Subgroup.topEquiv.isSimpleGroup) ?_
+  refine mcl_not_solvable_of_derived ⊤ 0 (Subgroup.derivedSeries_zero W) (Subgroup.topEquiv.isSimpleGroup) ?_
   obtain ⟨a, b, hab⟩ := hna
   exact ⟨⟨a, Subgroup.mem_top a⟩, ⟨b, Subgroup.mem_top b⟩, fun h => hab (by
     simpa using congrArg Subtype.val h)⟩
@@ -59,7 +59,7 @@ theorem mcl_good_perm {n : ℕ} (hn : 5 ≤ n) : mcl_Good (Equiv.Perm (Fin n)) :
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
   have hs := alternatingGroup.isSimpleGroup h5
   refine mcl_not_solvable_of_derived (alternatingGroup (Fin n)) 1 ?_ hs ?_
-  · rw [derivedSeries_one]
+  · rw [Subgroup.derivedSeries_one]
     exact alternatingGroup.commutator_perm_eq h5
   · exact mcltf_exists_ne_of_perfect (commutator_alternatingGroup_eq_top h5)
 
@@ -101,7 +101,7 @@ theorem mcl_not_solvable_orth [Finite V] (Q : QuadraticForm (ZMod 2) V)
   have hle : ⁅O, O⁆ ≤ O := Subgroup.commutator_le_self O
   let e : ↥(⁅O, O⁆.subgroupOf O) ≃* ↥⁅O, O⁆ := Subgroup.subgroupOfEquivOfLe hle
   refine mcl_not_solvable_of_derived (⁅O, O⁆.subgroupOf O) 1 ?_ e.isSimpleGroup ?_
-  · rw [derivedSeries_one, mcltf_commutator_subgroupOf_self]
+  · rw [Subgroup.derivedSeries_one, mcltf_commutator_subgroupOf_self]
   · obtain ⟨a, b, hab⟩ := hna
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 

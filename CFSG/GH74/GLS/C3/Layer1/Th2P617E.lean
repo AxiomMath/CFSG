@@ -301,7 +301,8 @@ theorem centralizes_of_no_involution_outside {T R Q : Subgroup G} (hQT : Q ≤ T
     calc t * q = (t * q * t⁻¹) * t := by group
       _ = q * t := by rw [h4]
   have hcx : q' * q = x := (hCmem _ hcC).resolve_left hc1
-  have haC : t * t ∈ C := ⟨hat, mem_centralizer_singleton_iff.2 (by group)⟩
+  have haC : t * t ∈ C :=
+    ⟨hat, mem_centralizer_singleton_iff.2 (by show (t * t) * t = t * (t * t); group)⟩
   have hat1 : t * t ≠ 1 := by
     intro h1
     have ht1 : t ≠ 1 := fun h => htR (h ▸ one_mem R)

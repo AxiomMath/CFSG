@@ -50,28 +50,28 @@ theorem exists_negPerm {K : Type} [Field K] {p f : ℕ} {π : Bool} (hK : Sec4.P
   ·
     refine Hering129KN5.of_matrix hK hτ !![-1, 0, 0; 0, 0, -1; 0, -1, 0] ?_ ?_ ?_ ?_ ?_
       ⟨τ ^ 2, τ, h3', h3⟩ ?_
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
     · rw [det_fin_three]; simp
     · ext i j; fin_cases i <;> fin_cases j <;> simp
     · intro φ; ext i j; fin_cases i <;> fin_cases j <;> simp
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h3', h4]
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
+    · ext i j; fin_cases i <;> fin_cases j <;> simp [h3', h4]
   ·
     refine Hering129KN5.of_matrix hK hτ !![0, 0, -1; 0, -1, 0; -1, 0, 0] ?_ ?_ ?_ ?_ ?_
       ⟨τ, τ ^ 2, h3, h3'⟩ ?_
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
     · rw [det_fin_three]; simp
     · ext i j; fin_cases i <;> fin_cases j <;> simp
     · intro φ; ext i j; fin_cases i <;> fin_cases j <;> simp
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h2, h3]
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
+    · ext i j; fin_cases i <;> fin_cases j <;> simp [h2, h3]
   ·
     refine Hering129KN5.of_matrix hK hτ !![0, -1, 0; -1, 0, 0; 0, 0, -1] ?_ ?_ ?_ ?_ ?_ 1 ?_
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
     · rw [det_fin_three]; simp
     · ext i j; fin_cases i <;> fin_cases j <;> simp
     · intro φ; ext i j; fin_cases i <;> fin_cases j <;> simp
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
-    · ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three]
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
+    · ext i j; fin_cases i <;> fin_cases j <;> simp
 
 end CFSG.RankThree.PartTwo.Sec12

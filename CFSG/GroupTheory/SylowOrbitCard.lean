@@ -152,9 +152,12 @@ theorem pow_padicValNat_dvd_card_orbit_of_sylow {N X : Type*} [Group N] [MulActi
       p ^ m ∣ Nat.card ↥(P : Subgroup N) := by
     intro m hm
     exact Sylow.pow_dvd_card_of_pow_dvd_card P (by simpa using hm)
+  have hdvd : p ^ padicValNat p (Nat.card X) ∣ Nat.card X := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd p (Nat.card X)
   exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.pow_dvd_card_orbit_of_le
     (H := N) (Ω := X) (T := ⊤) (P := (P : Subgroup N)) le_top hT hPc hP
-    (padicValNat p (Nat.card X)) pow_padicValNat_dvd x
+    (padicValNat p (Nat.card X)) hdvd x
 
 theorem exists_orbit_card_eq_pow_padicValNat_of_sylow {N X : Type*} [Group N] [MulAction N X]
     [Finite N] [Finite X] [IsPretransitive N X] [Nonempty X] {p : ℕ} [Fact p.Prime]
@@ -162,10 +165,12 @@ theorem exists_orbit_card_eq_pow_padicValNat_of_sylow {N X : Type*} [Group N] [M
     ∃ x : X, Nat.card (MulAction.orbit (↥P) x) = p ^ padicValNat p (Nat.card X) := by
   classical
   have hX0 : Nat.card X ≠ 0 := Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩
+  have hnot : ¬p ^ (padicValNat p (Nat.card X) + 1) ∣ Nat.card X := by
+    rw [Nat.padicValNat_def]
+    exact pow_succ_multiplicity_not_dvd hX0
   exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.exists_orbit_card_eq_of_not_dvd
     (K := ↥P) (Ω := X) (p := p) P.isPGroup (padicValNat p (Nat.card X))
-    (fun x => pow_padicValNat_dvd_card_orbit_of_sylow P x)
-    (pow_succ_padicValNat_not_dvd hX0)
+    (fun x => pow_padicValNat_dvd_card_orbit_of_sylow P x) hnot
 
 theorem pow_padicValNat_dvd_card_orbit_of_sylow_of_pretransitive {N X : Type*} [Group N]
     [MulAction N X] [Finite N] [Finite X] (hpre : IsPretransitive N X) {p : ℕ} [Fact p.Prime]

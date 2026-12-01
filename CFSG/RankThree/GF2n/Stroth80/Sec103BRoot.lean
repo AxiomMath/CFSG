@@ -200,7 +200,7 @@ private theorem action_sub_one_comm {_hc : Ctx M Q Z B}
   have h3 : (φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) ((φ ⟨j, hLC j.2⟩ : M₀.E →ₗ[K] M₀.E) e) =
       (φ ⟨j, hLC j.2⟩ : M₀.E →ₗ[K] M₀.E) ((φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) e) :=
     congrArg (fun f => f e) h2
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   rw [h3]
   abel
 
@@ -220,7 +220,7 @@ private theorem action_sub_one_sq {_hc : Ctx M Q Z B}
   have hge : (φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E)
       ((φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) e) = e := by
     simpa using congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f e) hsq
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   rw [hge]
   have hx : e - (φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) e =
       -((φ ⟨i, hLC i.2⟩ : M₀.E →ₗ[K] M₀.E) e - e) := by abel
@@ -248,7 +248,7 @@ private theorem action_sub_one_mem_span {hc : Ctx M Q Z B}
   have hform : M₀.π ⁅s, v⁆ = φ ⟨s, hC.LB_le_H0 hsLB⟩ (M₀.π v) - M₀.π v :=
     pi_comm_eq (hc := hC) hφπ (hC.LB_le_H0 hsLB) hvQ
   have h : ((φ ⟨i, hC.LB_le_H0 i.2⟩ : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π v) = M₀.π ⁅s, v⁆ := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, hφi]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hφi]
     exact hform.symm
   rw [h]
   obtain ⟨a, ha⟩ := (he _).mp (M₀.pi_mem_img hsv (hC.le hsv))
@@ -276,7 +276,7 @@ private theorem action_sub_one_kernel {hc : Ctx M Q Z B}
     have hxQ' : ⁅i, x⁆ ∈ Q := by
       rw [commutatorElement_def]
       exact Q.mul_mem (conj_mem_Q (H := hc.hyp) (hC.LB_le_H0 hi).1 hxQ) (Q.inv_mem hxQ)
-    rw [LinearMap.sub_apply, Module.End.one_apply] at h0
+    rw [LinearMap.sub_apply, one_apply_eq_self] at h0
     have h0' : M₀.π ⁅i, x⁆ = 0 := by
       rw [hform]
       exact h0

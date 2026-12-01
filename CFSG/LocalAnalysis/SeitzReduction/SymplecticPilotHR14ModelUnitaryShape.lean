@@ -29,7 +29,7 @@ theorem coe_uModelSU_siegDiag
       1 + single (spModelIdx n (Sum.inl p)) (spModelIdx n (Sum.inr p)) 1 := by
   rw [coe_uModelSU, coe_spModelSL_siegDiag]
   ext i j
-  simp only [Matrix.map_apply, Matrix.add_apply, one_apply, single_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp
 
 omit [CharP h.fixedField 2] in

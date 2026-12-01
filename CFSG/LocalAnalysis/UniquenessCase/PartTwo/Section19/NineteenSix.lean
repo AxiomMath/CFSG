@@ -272,7 +272,8 @@ theorem eq_left_or_right_of_mem_calC_le_sup {D : Data G} {J L K : Subgroup G}
     have hy' : y = x := Subtype.ext hyx
     rwa [hy'] at hy
   have : Subsingleton (Bar2 J) := QuotientGroup.subsingleton_iff.mpr htop
-  have : Subsingleton (Bar2 J ⧸ Subgroup.center (Bar2 J)) := inferInstance
+  have : Subsingleton (Bar2 J ⧸ Subgroup.center (Bar2 J)) :=
+    Quotient.instSubsingletonQuotient _
   have : Nontrivial (Bar2 J ⧸ Subgroup.center (Bar2 J)) := hJ.2.2.2.toNontrivial
   obtain ⟨a, b, hab⟩ := exists_pair_ne (Bar2 J ⧸ Subgroup.center (Bar2 J))
   exact hab (Subsingleton.elim a b)

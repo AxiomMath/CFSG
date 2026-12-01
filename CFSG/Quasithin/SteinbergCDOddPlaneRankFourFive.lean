@@ -40,31 +40,31 @@ theorem map_mem_glFixedSpace_of_mem_normalizer
     have h := (mem_normalizer_iff.1 (inv_mem hg) x).1 hx
     rwa [inv_inv] at h
   have h := hv _ hx'
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply] at h
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp] at h
   have e := congrArg (g : V →ₗ[ZMod 2] V) h
-  rw [← Module.End.mul_apply (g : V →ₗ[ZMod 2] V), ← Units.val_mul, mul_inv_cancel,
-    Units.val_one, Module.End.one_apply] at e
+  rw [← mul_apply_eq_comp (g : V →ₗ[ZMod 2] V), ← Units.val_mul, mul_inv_cancel,
+    Units.val_one, one_apply_eq_self] at e
   exact e
 
 theorem map_mem_ker_of_commute {g t : LinearMap.GeneralLinearGroup (ZMod 2) V} (hgt : g * t = t * g)
     {v : V} (hv : v ∈ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1)) :
     (g : V →ₗ[ZMod 2] V) v ∈ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1) := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
-  rw [← Module.End.mul_apply, ← Units.val_mul, ← hgt, Units.val_mul, Module.End.mul_apply, hv]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
+  rw [← mul_apply_eq_comp, ← Units.val_mul, ← hgt, Units.val_mul, mul_apply_eq_comp, hv]
 
 theorem mem_glFixedSpace_sup {H K : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)} {v : V}
     (hH : v ∈ glFixedSpace H) (hK : v ∈ glFixedSpace K) : v ∈ glFixedSpace (H ⊔ K) := by
   let S : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V) :=
     { carrier := {x | (x : V →ₗ[ZMod 2] V) v = v}
       mul_mem' := fun {x y} hx hy => by
-        simp only [Set.mem_ofPred_eq, Units.val_mul, Module.End.mul_apply] at hx hy ⊢
+        simp only [Set.mem_ofPred_eq, Units.val_mul, mul_apply_eq_comp] at hx hy ⊢
         rw [hy, hx]
       one_mem' := rfl
       inv_mem' := fun {x} hx => by
         simp only [Set.mem_ofPred_eq] at hx ⊢
         conv_lhs => rw [← hx]
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self] }
   have hle : H ⊔ K ≤ S := sup_le (fun x hx => hH x hx) fun x hx => hK x hx
   exact fun x hx => hle hx
 
@@ -99,10 +99,10 @@ theorem klein_split [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime] (hp2
     fun y hy => mem_normalizer_of_commute fun x hx => (hQ12 x hx y hy).symm
   have hker : ∀ (t : LinearMap.GeneralLinearGroup (ZMod 2) V) (w : V),
       (t : V →ₗ[ZMod 2] V) w = w → w ∈ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1) :=
-    fun t w h => by rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, h, sub_self]
+    fun t w h => by rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
   have hfixt : ∀ (t : LinearMap.GeneralLinearGroup (ZMod 2) V) (w : V),
       w ∈ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1) → (t : V →ₗ[ZMod 2] V) w = w := fun t w h => by
-    rwa [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h
+    rwa [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h
   have hQ₂C : ∀ y ∈ Q₂, ∀ w ∈ commSpan Q₁, (y : V →ₗ[ZMod 2] V) w ∈ commSpan Q₁ :=
     fun y hy w hw => map_mem_commSpan_of_mem_normalizer (hQ₂N₁ y hy) hw
   intro v hv
@@ -404,7 +404,7 @@ theorem odd_plane_two_action_bound_rank_four_five_support [FiniteDimensional (ZM
     have := IsElementaryAbelian.zpowers_of_pow_eq_one hyp
     have h := finrank_commSpan_le hp2 (hA2 t ht) (hzinv t y hty)
     have hle : glFixedSpace A ≤ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1) := fun v hv => by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hv t ht, sub_self]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hv t ht, sub_self]
     have := Submodule.finrank_mono hle
     omega
   have hA4 : Nat.card A ≤ 4 := by
@@ -481,7 +481,7 @@ theorem odd_plane_two_action_bound_rank_four_five_support [FiniteDimensional (ZM
         have hle : glFixedSpace A ≤ LinearMap.ker ((t₁ : V →ₗ[ZMod 2] V) - 1) ⊓
             LinearMap.ker ((t₂ : V →ₗ[ZMod 2] V) - 1) := fun v hv => by
           refine Submodule.mem_inf.2 ⟨?_, ?_⟩ <;>
-            rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+            rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
           · exact hv _ ht₁
           · exact hv _ ht₂
         have := Submodule.finrank_mono hle

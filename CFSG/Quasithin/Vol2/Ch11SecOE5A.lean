@@ -55,8 +55,8 @@ theorem block_unitary (h : UnitaryFieldData 5 1 K) {g : Matrix (Fin 3) (Fin 3) K
     ((block g).map h.bar)ᵀ * block g = 1 := by
   ext i j
   have e := congrFun (congrFun hg i.castSucc) j.castSucc
-  simp only [mul_apply, transpose_apply, map_apply, Fin.sum_univ_three, Fin.sum_univ_two,
-    block, of_apply] at e ⊢
+  simp only [Matrix.mul_apply, transpose_apply, map_apply, Fin.sum_univ_three, Fin.sum_univ_two,
+    block, Matrix.of_apply] at e ⊢
   fin_cases i <;> fin_cases j <;> simp_all
 
 theorem det_eq_block {g : Matrix (Fin 3) (Fin 3) K} (h02 : g 0 2 = 0) (h12 : g 1 2 = 0)

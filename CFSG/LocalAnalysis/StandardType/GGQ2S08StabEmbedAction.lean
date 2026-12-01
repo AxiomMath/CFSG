@@ -71,7 +71,7 @@ theorem ggQ2s08x2_action_mem_ggHL
       rw [heq]; exact hw
     · have heq : ggLin (p := 3) ι φ' = LinearEquiv.neg (ZMod 3) * w :=
         LinearEquiv.ext fun v => by
-          rw [hcw v, hc, LinearEquiv.mul_apply, LinearEquiv.neg_apply]
+          rw [hcw v, hc, mul_apply_eq_comp, LinearEquiv.neg_apply]
           exact neg_one_smul (ZMod 3) (w v)
       rw [heq]
       exact Subgroup.mul_mem _ (ggQ2s08x2b_neg_mem_ggHL ι φ h α) hw

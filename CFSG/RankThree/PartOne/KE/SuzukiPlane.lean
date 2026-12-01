@@ -87,13 +87,13 @@ theorem eq_bot_of_normal_of_isSolvable {S : Type*} [Group S] [IsSimpleGroup S]
       exact Group.isSolvable_of_surjective (f := (Subgroup.topEquiv (G := S)).toMonoidHom)
         (Subgroup.topEquiv (G := S)).surjective
     obtain ⟨n, hn⟩ := hS.solvable
-    have htop : ∀ m, derivedSeries S m = ⊤ := by
+    have htop : ∀ m, Subgroup.derivedSeries S m = ⊤ := by
       intro m
       induction m with
-      | zero => exact derivedSeries_zero S
-      | succ m ih => rw [derivedSeries_succ, ih]; exact hperf.1
+      | zero => exact Subgroup.derivedSeries_zero S
+      | succ m ih => rw [Subgroup.derivedSeries_succ, ih]; exact hperf.1
     obtain ⟨x, hx⟩ := exists_ne (1 : S)
-    have hx' : x ∈ derivedSeries S n := by rw [htop n]; exact Subgroup.mem_top x
+    have hx' : x ∈ Subgroup.derivedSeries S n := by rw [htop n]; exact Subgroup.mem_top x
     rw [hn, Subgroup.mem_bot] at hx'
     exact hx hx'
 

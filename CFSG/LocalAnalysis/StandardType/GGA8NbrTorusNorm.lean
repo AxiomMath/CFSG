@@ -114,7 +114,7 @@ private theorem a8tn_mon_conj (π : Equiv.Perm (Fin 3)) (k : Fin 3 → ZMod 3)
   apply LinearEquiv.ext
   intro v
   funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, a8tn_mon_apply, ggSL9TorusCoord_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, a8tn_mon_apply, ggSL9TorusCoord_apply,
     a8tn_mon_inv_apply, ggSL9TorusCoord_apply, a8tn_vecMul_a8MonK3]
   simp only [Equiv.apply_symm_apply]
   rw [mul_pow, a8tn_pow_two_cancel', a8tn_zeta_pow_two]
@@ -342,7 +342,7 @@ private theorem a8tn_map_W_eq_fix_conj (n : GGSL9V ≃ₗ[ZMod 2] GGSL9V) (i : F
     have hconj : t * n = n * (n⁻¹ * t * n) := by group
     calc t (n w) = (t * n) w := rfl
       _ = (n * (n⁻¹ * t * n)) w := by rw [hconj]
-      _ = n ((n⁻¹ * t * n) w) := by rw [LinearEquiv.mul_apply]
+      _ = n ((n⁻¹ * t * n) w) := by rw [mul_apply_eq_comp]
       _ = n w := by rw [hwt]
   · intro hv
     refine ⟨n⁻¹ v, ?_, by simp⟩
@@ -353,7 +353,7 @@ private theorem a8tn_map_W_eq_fix_conj (n : GGSL9V ≃ₗ[ZMod 2] GGSL9V) (i : F
       rwa [show n⁻¹ * (n * s * n⁻¹) * n = s by group]
     have hfix := hv _ hs'
     have h2 : n (s (n⁻¹ v)) = v := by
-      simpa only [LinearEquiv.mul_apply] using hfix
+      simpa only [mul_apply_eq_comp] using hfix
     calc s (n⁻¹ v) = n⁻¹ (n (s (n⁻¹ v))) :=
           (LinearEquiv.symm_apply_apply n (s (n⁻¹ v))).symm
       _ = n⁻¹ v := by rw [h2]
@@ -390,7 +390,7 @@ private theorem a8tn_exists_pi (n : GGSL9V ≃ₗ[ZMod 2] GGSL9V)
         = (t * n) (Pi.single i (1 : GaloisField 2 3)) := rfl
       _ = (n * (n⁻¹ * t * n)) (Pi.single i (1 : GaloisField 2 3)) := by rw [hconj]
       _ = n ((n⁻¹ * t * n) (Pi.single i (1 : GaloisField 2 3))) := by
-            rw [LinearEquiv.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = n (Pi.single i (1 : GaloisField 2 3)) := by rw [hfix]
   rw [a8tn_mem_H]
   refine ⟨toAdd x, ?_, ?_⟩
@@ -582,7 +582,7 @@ private theorem a8tn_semilinear (n : GGSL9V ≃ₗ[ZMod 2] GGSL9V)
   rw [a8tn_alpha_spec n hn f]
   rw [show n (ggSL9TorusCoord (Multiplicative.ofAdd f) v) =
       (n * ggSL9TorusCoord (Multiplicative.ofAdd f) * n⁻¹) (n v) by
-    conv_rhs => rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    conv_rhs => rw [mul_apply_eq_comp, mul_apply_eq_comp]
     simp]
 
 private theorem a8tn_semilinear_scalar (n : GGSL9V ≃ₗ[ZMod 2] GGSL9V)

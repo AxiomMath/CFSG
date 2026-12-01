@@ -67,7 +67,7 @@ theorem eq_one_of_weights {n : ℕ} (b : Basis (Fin n) K V) (w : Fin n → Addit
   apply hfaith
   apply b.ext
   intro i
-  rw [hb, hg i, ZMod.val_zero, pow_zero, one_smul, Module.End.one_apply]
+  rw [hb, hg i, ZMod.val_zero, pow_zero, one_smul, one_apply_eq_self]
 
 theorem sum_weights_eq_zero (hζ : IsPrimitiveRoot ζ 3) {n : ℕ} (b : Basis (Fin n) K V)
     (w : Fin n → Additive Γ →+ ZMod 3)
@@ -197,9 +197,9 @@ end Pattern
 
 section Unitary
 
-variable {f : ℕ} {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable {f : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Fact (Nat.Prime 2)] [CharP K 2] in
+omit [CharP K 2] in
 theorem exists_cube_root_bar_inv (h : UnitaryFieldData 2 f K) (hf : Odd f) :
     ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ h.bar ω = ω⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -232,7 +232,7 @@ theorem exists_cube_root_bar_inv (h : UnitaryFieldData 2 f K) (hf : Odd f) :
 
 variable (h : UnitaryFieldData 2 f K)
 
-omit [Finite K] [Fact (Nat.Prime 2)] in
+omit [Finite K] in
 theorem twentyseven_eq_one : (27 : K) = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   linear_combination 13 * h2

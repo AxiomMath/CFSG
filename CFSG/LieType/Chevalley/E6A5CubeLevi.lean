@@ -47,7 +47,7 @@ theorem key_identity (σ : K →+* K) {ζ : K} (hσζ : σ ζ = -ζ) :
 theorem coe_map_sl (σ : K →+* K) (h : SpecialLinearGroup (Fin 6) K) :
     ((SpecialLinearGroup.map σ h : SpecialLinearGroup (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) =
       (h : Matrix (Fin 6) (Fin 6) K).map σ := by
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  exact SpecialLinearGroup.map_apply_coe σ h
 
 theorem tauSL_eq_iff (σ : K →+* K) (h : SpecialLinearGroup (Fin 6) K) :
     tauSL K σ h = h ↔

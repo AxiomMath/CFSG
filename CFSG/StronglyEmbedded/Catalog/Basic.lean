@@ -52,7 +52,8 @@ theorem exists_galoisEmbedding_eq_iff {k : ℕ} (hk : k ≠ 0) (x : K) :
     let ι := galoisEmbedding p K k
     let S := ((X ^ (p ^ k) - X : K[X]).roots).toFinset
     have hp : 1 < p := (Fact.out : p.Prime).one_lt
-    have hne : (X ^ (p ^ k) - X : K[X]) ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero K hk hp
+    have hpk : 1 < p ^ k := Nat.one_lt_pow hk hp
+    have hne : (X ^ (p ^ k) - X : K[X]) ≠ 0 := X_pow_sub_X_ne_zero hpk
     have hmem : ∀ z : K, z ∈ S ↔ z ^ (p ^ k) = z := fun z => by
       simp [S, Multiset.mem_toFinset, mem_roots hne, sub_eq_zero]
     have hsub : Finset.univ.image ι ⊆ S := fun z hz => by
@@ -63,7 +64,7 @@ theorem exists_galoisEmbedding_eq_iff {k : ℕ} (hk : k ≠ 0) (x : K) :
         ← Nat.card_eq_fintype_card, GaloisField.card p k hk]
       calc S.card ≤ (X ^ (p ^ k) - X : K[X]).roots.card := Multiset.toFinset_card_le _
         _ ≤ (X ^ (p ^ k) - X : K[X]).natDegree := card_roots' _
-        _ = p ^ k := FiniteField.X_pow_card_pow_sub_X_natDegree_eq K hk hp
+        _ = p ^ k := natDegree_X_pow_sub_X hpk
     have hxS : x ∈ S := (hmem x).mpr hx
     rw [← Finset.eq_of_subset_of_card_le hsub hcard] at hxS
     obtain ⟨y, -, hy⟩ := Finset.mem_image.mp hxS

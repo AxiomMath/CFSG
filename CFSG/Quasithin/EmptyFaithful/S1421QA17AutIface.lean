@@ -194,13 +194,14 @@ theorem mem_inf_centralizer_iff
   · rintro ⟨hxT, hxc⟩
     obtain ⟨c, hc, rfl⟩ := exists_eC hxT
     refine ⟨c, Finset.mem_filter.2 ⟨Finset.mem_range.2 hc, ?_⟩, rfl⟩
-    have h := Subgroup.mem_centralizer_singleton_iff.1 hxc
+    have h : eC c * eC u = eC u * eC c :=
+      (Subgroup.mem_centralizer_singleton_iff.1 hxc).eq
     rw [eC_mul hc hu, eC_mul hu hc] at h
     exact (eC_injOn (mulC_lt hc hu) (mulC_lt hu hc) h).symm
   · rintro ⟨c, hc, rfl⟩
     have hc256 := lt_of_mem_centF hc
     refine ⟨eC_mem_T c, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [eC_mul hc256 hu, eC_mul hu hc256]
+    rw [commute_iff_eq, eC_mul hc256 hu, eC_mul hu hc256]
     exact congrArg eC (Finset.mem_filter.1 hc).2.symm
 
 theorem natCard_eq_card_of_codes

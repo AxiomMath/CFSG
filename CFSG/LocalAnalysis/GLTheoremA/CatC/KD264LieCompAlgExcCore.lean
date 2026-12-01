@@ -187,7 +187,7 @@ private theorem slMap_mem_unitaryFix_kd264alg {σ τ' : L ≃+* L} (hc : ∀ c, 
     {X : SL(ν, L)} (hX : X ∈ unitaryFix_kd264alg σ) :
     Matrix.SpecialLinearGroup.map τ'.toRingHom X ∈ unitaryFix_kd264alg σ := by
   rw [mem_unitaryFix_iff_kd264alg] at hX ⊢
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe]
   have e1 : (((X : Matrix (Fin ν) (Fin ν) L).map τ'.toRingHom).map σ)ᵀ *
       (X : Matrix (Fin ν) (Fin ν) L).map τ'.toRingHom =
       (((X : Matrix (Fin ν) (Fin ν) L).map σ)ᵀ * X).map τ'.toRingHom := by

@@ -229,8 +229,8 @@ private theorem m3_vector {j : ℕ} {β : W ≃+ ↥(hermA l F)}
   obtain ⟨p, hp, hp_eq⟩ := Submodule.mem_map.mp hbw
   have hp_def : p = hermRep l hF c⁻¹ (β w) := by
     have h := congrArg (hermRep l hF c⁻¹) hp_eq
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at h
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at h
     exact h
   have hβw_not : β w ∉ fixedSub (hermRep l hF) B := by
     intro h
@@ -274,7 +274,7 @@ private theorem m3_action_iff {j : ℕ} {β : W ≃+ ↥(hermA l F)}
       calc hermRep l hF (c⁻¹ * fieldAut F j a * c) p
           = hermRep l hF c⁻¹ (hermRep l hF (fieldAut F j a)
               (hermRep l hF c p)) := by
-              simp only [map_mul, Module.End.mul_apply]
+              simp only [map_mul, mul_apply_eq_comp]
         _ = hermRep l hF c⁻¹ (hermRep l hF (fieldAut F j a) (β w)) := by rw [hp_eq]
         _ = hermRep l hF c⁻¹ (β w) := by rw [hβh]
         _ = p := hp_def.symm
@@ -283,13 +283,13 @@ private theorem m3_action_iff {j : ℕ} {β : W ≃+ ↥(hermA l F)}
           hermRep l hF c p := by rw [h]
       have h3 : hermRep l hF (c * (c⁻¹ * fieldAut F j a * c)) p =
           hermRep l hF c p := by
-        simpa [map_mul, Module.End.mul_apply] using h2
+        simpa [map_mul, mul_apply_eq_comp] using h2
       have hmul : c * (c⁻¹ * fieldAut F j a * c) = fieldAut F j a * c := by group
       have h4 : hermRep l hF (fieldAut F j a * c) p = hermRep l hF c p := by
         rwa [hmul] at h3
       have h5 : hermRep l hF (fieldAut F j a) (hermRep l hF c p) =
           hermRep l hF c p := by
-        simpa [map_mul, Module.End.mul_apply] using h4
+        simpa [map_mul, mul_apply_eq_comp] using h4
       have h6 : hermRep l hF (fieldAut F j a) (β w) = β w := by
         rwa [hp_eq] at h5
       apply β.injective
@@ -792,7 +792,7 @@ theorem IsOrthModule.eq_of_commute_of_iterate (horth : IsOrthModule hF ρ)
   have hψfun : (ψ : W → W) = φ := by rw [hψ]; rfl
   have hψpow : ψ ^ (2 ^ k) = 1 := by
     ext w
-    rw [Module.End.pow_apply, Module.End.one_apply]
+    rw [pow_apply_eq_iterate, one_apply_eq_self]
     have hiter : ψ^[2 ^ k] w = φ^[2 ^ k] w := by rw [hψfun]
     rw [hiter, hk w]
   have hψ1 : ψ = 1 := by
@@ -803,7 +803,7 @@ theorem IsOrthModule.eq_of_commute_of_iterate (horth : IsOrthModule hF ρ)
       rw [iterateFrobenius_def, iterateFrobenius_def, one_pow, hψpow]
     exact iterateFrobenius_inj (EndRing ρ) 2 k hiter
   intro w
-  have hw : ψ w = w := by rw [hψ1, Module.End.one_apply]
+  have hw : ψ w = w := by rw [hψ1, one_apply_eq_self]
   simpa [hψfun] using hw
 
 omit [Fintype F] [CharP F 2] [Algebra (ZMod 2) F] [Finite W] in
@@ -820,7 +820,7 @@ private theorem linearMap_map_commSub_eq {N : Type} [AddCommGroup N] [Module (ZM
       (P := fun x => f x ∈ commSub ρ (Subgroup.zpowers a)) ?_ ?_ ?_ hx
     · intro g hg n
       have heq : f ((σ g - 1) n) = (ρ g - 1) (f n) := by
-        rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, hf]
+        rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, hf]
         rfl
       rw [heq]
       exact range_le_commSub hg ⟨f n, rfl⟩
@@ -836,7 +836,7 @@ private theorem linearMap_map_commSub_eq {N : Type} [AddCommGroup N] [Module (ZM
     · intro g hg w
       obtain ⟨n, rfl⟩ := hsurj w
       refine ⟨(σ g - 1) n, range_le_commSub hg ⟨n, rfl⟩, ?_⟩
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, hf]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, hf]
     · exact Submodule.zero_mem _
     · intro x y hx hy
       exact Submodule.add_mem _ hx hy

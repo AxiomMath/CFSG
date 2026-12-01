@@ -82,7 +82,7 @@ theorem orthBlockThree_heis [CharP K 3] (hQ : (polarBilin Q).Nondegenerate)
     have hc3 : c ^ 3 = 1 := by
       have h1 : u (u (u D.a)) = D.a := by
         have : (u ^ 3) D.a = D.a := by rw [hu3]; rfl
-        rwa [pow_succ, pow_succ, pow_one, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at this
+        rwa [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp] at this
       rw [hcw, hcw, hcw, smul_smul, smul_smul] at h1
       have h2' : (c * c * c - 1) • D.a = 0 := by rw [sub_smul, h1, one_smul, sub_self]
       have := (smul_eq_zero.1 h2').resolve_right ha0
@@ -298,28 +298,28 @@ theorem orthBlockThree_split_factors [CharP K 3] (hK9 : 9 ≤ Nat.card K)
     have h1 : ∀ w, (((φL a : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) w =
         ψ.symm ((!![1, Multiplicative.toAdd a; 0, 1] - 1) * ψ w) := by
       intro w
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, hφL, sub_mul, one_mul,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hφL, sub_mul, one_mul,
         map_sub, LinearEquiv.symm_apply_apply]
     have hN : (!![1, Multiplicative.toAdd a; 0, 1] - 1) *
         (!![1, Multiplicative.toAdd a; 0, 1] - 1 : Matrix (Fin 2) (Fin 2) K) = 0 := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
     refine LinearMap.ext fun w => ?_
-    rw [pow_two, Module.End.mul_apply, h1, h1, LinearEquiv.apply_symm_apply, ← mul_assoc, hN,
+    rw [pow_two, mul_apply_eq_comp, h1, h1, LinearEquiv.apply_symm_apply, ← mul_assoc, hN,
       zero_mul, map_zero, LinearMap.zero_apply]
   have hsqR : ∀ a, ((((φR a : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) ^ 2) = 0 := by
     intro a
     have h1 : ∀ w, (((φR a : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) w =
         ψ.symm (ψ w * (!![1, Multiplicative.toAdd a; 0, 1] - 1)) := by
       intro w
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply, hφR, mul_sub, mul_one,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hφR, mul_sub, mul_one,
         map_sub, LinearEquiv.symm_apply_apply]
     have hN : (!![1, Multiplicative.toAdd a; 0, 1] - 1) *
         (!![1, Multiplicative.toAdd a; 0, 1] - 1 : Matrix (Fin 2) (Fin 2) K) = 0 := by
       ext i j
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
     refine LinearMap.ext fun w => ?_
-    rw [pow_two, Module.End.mul_apply, h1, h1, LinearEquiv.apply_symm_apply, mul_assoc, hN,
+    rw [pow_two, mul_apply_eq_comp, h1, h1, LinearEquiv.apply_symm_apply, mul_assoc, hN,
       mul_zero, map_zero, LinearMap.zero_apply]
   have hinjL : Function.Injective φL := by
     intro a b h
@@ -339,7 +339,7 @@ theorem orthBlockThree_split_factors [CharP K 3] (hK9 : 9 ≤ Nat.card K)
     refine ⟨((e.symm (specialRho (A', 1)) : TauCeti.QuadraticMap.orthogonalGroup Q) :
       W ≃ₗ[K] W), ⟨_, ⟨_, ⟨A', rfl⟩, rfl⟩, rfl⟩, fun h => ?_⟩
     have h1 := congrArg (fun g : W ≃ₗ[K] W => ψ (g (ψ.symm 1))) h
-    simp only [LinearEquiv.mul_apply, hφL, hact, specialRho_apply, LinearEquiv.apply_symm_apply,
+    simp only [mul_apply_eq_comp, hφL, hact, specialRho_apply, LinearEquiv.apply_symm_apply,
       mul_one, inv_one, Matrix.SpecialLinearGroup.coe_one] at h1
     have ha' : Multiplicative.toAdd a ≠ 0 := fun h0 =>
       ha (Multiplicative.toAdd.injective (by rw [h0, toAdd_one]))
@@ -349,7 +349,7 @@ theorem orthBlockThree_split_factors [CharP K 3] (hK9 : 9 ≤ Nat.card K)
     refine ⟨((e.symm (specialRho (1, A'⁻¹)) : TauCeti.QuadraticMap.orthogonalGroup Q) :
       W ≃ₗ[K] W), ⟨_, ⟨_, ⟨A'⁻¹, rfl⟩, rfl⟩, rfl⟩, fun h => ?_⟩
     have h1 := congrArg (fun g : W ≃ₗ[K] W => ψ (g (ψ.symm 1))) h
-    simp only [LinearEquiv.mul_apply, hφR, hact, specialRho_apply, LinearEquiv.apply_symm_apply,
+    simp only [mul_apply_eq_comp, hφR, hact, specialRho_apply, LinearEquiv.apply_symm_apply,
       one_mul, inv_inv, Matrix.SpecialLinearGroup.coe_one] at h1
     have ha' : Multiplicative.toAdd a ≠ 0 := fun h0 =>
       ha (Multiplicative.toAdd.injective (by rw [h0, toAdd_one]))
@@ -568,22 +568,22 @@ theorem orthBlockThree_of_fixedFactor [CharP K 3] (hx : OddOrderIsometry Q p x)
         (((((y : fixedSpace x ≃ₗ[K] fixedSpace x) : fixedSpace x →ₗ[K] fixedSpace x) - 1) w :
           fixedSpace x) : V) := by
       intro w
-      rw [LinearMap.sub_apply, LinearMap.sub_apply, Module.End.one_apply, Module.End.one_apply,
+      rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
         LinearEquiv.coe_coe, LinearEquiv.coe_coe, Submodule.coe_sub, hιact]
     obtain ⟨hc, -⟩ := hx.fixed_others
     ext v
     obtain ⟨w, hw, r, hr, rfl⟩ := exists_add_of_isCompl hc v
     have hr0 : (((ι y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) r = 0 := by
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hιoth y r hr, Module.End.one_apply, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hιoth y r hr, one_apply_eq_self, sub_self]
     have hw0 : (((((ι y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ^ 2 : V →ₗ[K] V) w) = 0 := by
       have h1 := congrArg (fun f => (f ⟨w, hw⟩ : V)) hq
-      simp only [pow_two, Module.End.mul_apply, LinearMap.zero_apply, Submodule.coe_zero] at h1
-      rw [pow_two, Module.End.mul_apply]
+      simp only [pow_two, mul_apply_eq_comp, LinearMap.zero_apply, Submodule.coe_zero] at h1
+      rw [pow_two, mul_apply_eq_comp]
       change (((ι y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ((((ι y : V ≃ₗ[K] V) : V →ₗ[K] V) - 1)
         ((⟨w, hw⟩ : fixedSpace x) : V)) = 0
       rw [hNW, hNW]
       exact h1
-    rw [map_add, hw0, pow_two, Module.End.mul_apply, hr0, map_zero, zero_add,
+    rw [map_add, hw0, pow_two, mul_apply_eq_comp, hr0, map_zero, zero_add,
       LinearMap.zero_apply]
 
 end Fixed

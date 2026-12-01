@@ -106,7 +106,7 @@ theorem omC_sound {act : Array Nat → List Nat → List Nat} {letters : Array (
     intro k hk
     simp [omOf, ← hF, Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?,
       List.getD_eq_getElem?_getD]
-    try rfl
+    rfl
   have hsz : (omOf C rows par via).lbl.size = F.length := by simp [omOf, ← hF]
   have hnd : F.Nodup := by
     have hnd' := sortedLt_nodup hs
@@ -135,7 +135,7 @@ theorem omC_sound {act : Array Nat → List Nat → List Nat} {letters : Array (
       ((omOf C rows par via).pn[l]!)[i]! = (rows.getD l []).getD i 0 := by
     intro l hl i hi
     simp [omOf, Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
-    try rfl
+    rfl
   have himg : ∀ l < letters.size, ∀ i < F.length,
       ((omOf C rows par via).pn[l]!)[i]! < F.length ∧
         (omOf C rows par via).lbl[((omOf C rows par via).pn[l]!)[i]!]! =

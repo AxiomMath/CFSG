@@ -191,8 +191,8 @@ theorem centralizer_eq_map {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂R 
       rw [hc'] at h1
       rwa [show (x : G)⁻¹ * (z⁻¹ * ((x : G) * z * (x : G)⁻¹)) * (x : G)⁻¹⁻¹ =
         (z * (x : G))⁻¹ * ((x : G) * z) by group] at h1
-  rw [key, exists_mul_iff_mem hzC hsup hinf hz hb hnd hV φ he halt hC₂D hC₂R hC₂z hC₂e hC₂comm
-    x.2]
+  rw [commute_iff_eq, key, exists_mul_iff_mem hzC hsup hinf hz hb hnd hV φ he halt hC₂D hC₂R
+    hC₂z hC₂e hC₂comm x.2]
   constructor
   · intro hxN
     exact ⟨x, hxN, rfl⟩

@@ -207,7 +207,7 @@ theorem act_eq_self_of_commute (F : Frame Q) (h2 : (2 : K) ≠ 0)
     | zero => intro y hy; simp
     | succ n ih =>
       intro y hy
-      rw [pow_succ, LinearEquiv.mul_apply, hgy y hy, map_smul, ih y hy, smul_smul, pow_succ,
+      rw [pow_succ, mul_apply_eq_comp, hgy y hy, map_smul, ih y hy, smul_smul, pow_succ,
         mul_comm]
   have he₁ : F.incl 1 ∈ F.span := ⟨1, rfl⟩
   have he₁0 : F.incl 1 ≠ 0 := fun h => one_ne_zero (F.incl_injective (by simpa using h))
@@ -255,7 +255,7 @@ theorem exists_eigen_pair_perp (h2 : (2 : K) ≠ 0) (hQ : (polarBilin Q).Nondege
   have hwL : ∀ y, w (L y) = -L (w y) := by
     intro y
     have h1 := LinearEquiv.congr_fun hwinv (w y)
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     have h2' : w⁻¹ (w y) = y := LinearEquiv.inv_apply_apply' w y
     rw [h2', hg, map_add, hginv] at h1
     have : w y + w (L y) = w y - L (w y) := h1

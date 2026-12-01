@@ -19,8 +19,8 @@ theorem factorization_three : (495766656000 : ℕ).factorization 3 = 7 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Nat.factorization_def _ Nat.prime_three]
   have e : (495766656000 : ℕ) = 3 ^ 7 * 226688000 := by norm_num
-  rw [e, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 226688000), add_zero]
+  rw [e, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 226688000), add_zero]
 
 theorem sporKRestCover_three_J :
     SporKRestCover 3 ↥(J co3Data) := by

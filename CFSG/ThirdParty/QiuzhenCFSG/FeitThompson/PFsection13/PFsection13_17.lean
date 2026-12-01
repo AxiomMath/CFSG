@@ -728,7 +728,8 @@ private theorem section13_frobenius_complement_centralizerIn_eq_bot
     have hcCent : (c : G) ∈ Section2.centralizerIn K (rR : G) := by
       refine ⟨c.2, ?_⟩
       change (c : G) ∈ Subgroup.centralizer ({(rR : G)} : Set G)
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [c, rR] using hcomm)
+      exact Subgroup.mem_centralizer_singleton_iff.mpr
+        (by simpa [Commute, SemiconjBy, c, rR] using hcomm)
     have hcBot : (c : G) ∈ (⊥ : Subgroup G) := by
       simpa [hcent rR hrne] using hcCent
     have hc_eq : (c : G) = 1 := by simpa using hcBot
@@ -751,7 +752,8 @@ private theorem section13_frobenius_complement_centralizerIn_eq_bot
   intro y hy
   rcases hy with ⟨hyK, hycent⟩
   have hycomm : y * x = x * y := by
-    simpa [Section2.elementCentralizer] using Subgroup.mem_centralizer_singleton_iff.mp hycent
+    simpa [Commute, SemiconjBy, Section2.elementCentralizer] using
+      Subgroup.mem_centralizer_singleton_iff.mp hycent
   let z : K := ⟨(a : G)⁻¹ * y * (a : G), by
     simpa using (inferInstance : K.Normal).conj_mem y hyK (a : G)⁻¹⟩
   have hzComm : (z : G) * r = r * (z : G) := by
@@ -766,7 +768,8 @@ private theorem section13_frobenius_complement_centralizerIn_eq_bot
   have hzCent : (z : G) ∈ Section2.centralizerIn K (rR : G) := by
     refine ⟨z.2, ?_⟩
     change (z : G) ∈ Subgroup.centralizer ({(rR : G)} : Set G)
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [rR] using hzComm)
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      (by simpa [Commute, SemiconjBy, rR] using hzComm)
   have hzBot : (z : G) ∈ (⊥ : Subgroup G) := by
     simpa [hcent rR hrne] using hzCent
   have hz_eq : (z : G) = 1 := by simpa using hzBot
@@ -800,7 +803,8 @@ public theorem section13_frobeniusWithKernel_centralizerIn_eq_bot_of_not_mem
     · simpa [Hloc, yL, Subgroup.mem_subgroupOf] using hyH
     · change yL ∈ Subgroup.centralizer ({xL} : Set L)
       have hycomm : y * x = x * y := by
-        simpa [Section2.elementCentralizer] using Subgroup.mem_centralizer_singleton_iff.mp hycent
+        simpa [Commute, SemiconjBy, Section2.elementCentralizer] using
+          Subgroup.mem_centralizer_singleton_iff.mp hycent
       exact Subgroup.mem_centralizer_singleton_iff.mpr (by
         apply Subtype.ext
         exact hycomm)

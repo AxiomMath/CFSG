@@ -581,7 +581,7 @@ theorem actual_global_principal_column {G : Type} [Group G] [Fintype G]
     subst hc₁eq
     rcases hXcases with ⟨-, hXv⟩ | hXv | hXv <;> subst hXv <;>
       rcases hδ₁ with rfl | rfl <;> rcases hδ₂ with rfl | rfl <;> rcases hε with rfl | rfl <;>
-      rcases he with rfl | rfl <;> try (rcases hδ₄ with rfl | rfl) <;> omega
+      rcases he with rfl | rfl <;> rcases hδ₄ with rfl | rfl <;> omega
   ·
     exfalso
     rw [hc, ite_eq_right (Ne.symm h13), ite_eq_right (Ne.symm h23), ite_eq_left rfl] at hc₁eq
@@ -591,7 +591,7 @@ theorem actual_global_principal_column {G : Type} [Group G] [Fintype G]
     subst hc₁eq
     rcases hXcases with ⟨-, hXv⟩ | hXv | hXv <;> subst hXv <;>
       rcases hδ₁ with rfl | rfl <;> rcases hδ₃ with rfl | rfl <;> rcases hε with rfl | rfl <;>
-      rcases he with rfl | rfl <;> try (rcases hδ₄ with rfl | rfl) <;> omega
+      rcases he with rfl | rfl <;> rcases hδ₄ with rfl | rfl <;> omega
 
 theorem extendedCentralizer_le_centralizer_of_pow {G : Type*} [Group G] {x t : G}
     (ht2 : t * t = 1) {m : ℕ} (hm : x ^ m = t) :

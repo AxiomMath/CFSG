@@ -86,7 +86,7 @@ theorem exists_langConjugator
   have hL15 := padicValNat_card_adjointGroup (K := K) (p := p) hp hp5 hpq
   have : Fact p.Prime := ⟨hp⟩
   have hcardSyl : Nat.card P = p ^ (Nat.card (adjointGroup .E6 K)).factorization p := by
-    rw [Nat.factorization_def _ hp, hL15, hPcard]
+    rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def, hL15, hPcard]
   let P₀ : Sylow p (adjointGroup .E6 K) := Sylow.ofCard P hcardSyl
   have hP₀ : (P₀ : Subgroup (adjointGroup .E6 K)) = P := Sylow.coe_ofCard P hcardSyl
   obtain ⟨Q, hEQ⟩ := IsPGroup.exists_le_sylow hE.isPGroup

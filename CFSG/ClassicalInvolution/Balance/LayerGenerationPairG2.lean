@@ -47,7 +47,7 @@ theorem g2_toral_data (hK : Odd (Nat.card K)) {a : Fin Tag.G2.rank → Kˣ}
         rootSubgroup .G2 K β ⊔ rootSubgroup .G2 K (-β)⁆ = ⊥ ∧
       rootSpan .G2 K (rootCharKernel a) ≤ toralCentralizer .G2 K a ∧
       ((rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)).Normal ∧
-      derivedSeries (toralCentralizer .G2 K a ⧸
+      Subgroup.derivedSeries (toralCentralizer .G2 K a ⧸
         (rootSpan .G2 K (rootCharKernel a)).subgroupOf (toralCentralizer .G2 K a)) 2 = ⊥ := by
   obtain ⟨-, -, hcases, hker, -⟩ := odd_G2_toral_involution_fixed_p_components K hK a ha
   have hcase : (a = ![-1, 1] ∨ a = ![1, -1] ∨ a = ![-1, -1]) := by
@@ -156,23 +156,23 @@ section Derived
 variable {X T : Type*} [Group X] [Group T]
 
 theorem map_le_derivedSeries_of_perfect (f : X →* T) {P : Subgroup X} (hP : ⁅P, P⁆ = P) (n : ℕ) :
-    P.map f ≤ derivedSeries T n := by
+    P.map f ≤ Subgroup.derivedSeries T n := by
   induction n with
-  | zero => simp [derivedSeries_zero]
+  | zero => simp [Subgroup.derivedSeries_zero]
   | succ n ih =>
     calc P.map f = (⁅P, P⁆).map f := by rw [hP]
       _ = ⁅P.map f, P.map f⁆ := Subgroup.map_commutator _ _ _
-      _ ≤ ⁅derivedSeries T n, derivedSeries T n⁆ := Subgroup.commutator_mono ih ih
-      _ = derivedSeries T (n + 1) := (derivedSeries_succ _ _).symm
+      _ ≤ ⁅Subgroup.derivedSeries T n, Subgroup.derivedSeries T n⁆ := Subgroup.commutator_mono ih ih
+      _ = Subgroup.derivedSeries T (n + 1) := (Subgroup.derivedSeries_succ _ _).symm
 
 theorem le_ker_of_isPerfect_of_derivedSeries_eq_bot (π : X →* T) {n : ℕ}
-    (hT : derivedSeries T n = ⊥) {P : Subgroup X} (hP : ⁅P, P⁆ = P) : P ≤ π.ker := fun x hx => by
+    (hT : Subgroup.derivedSeries T n = ⊥) {P : Subgroup X} (hP : ⁅P, P⁆ = P) : P ≤ π.ker := fun x hx => by
   have h := map_le_derivedSeries_of_perfect π hP n (Subgroup.mem_map_of_mem π hx)
   rw [hT, Subgroup.mem_bot] at h
   exact h
 
 theorem le_of_isPerfect_of_derivedSeries_eq_bot {G : Type*} [Group G] {S X : Subgroup G}
-    (hN : (S.subgroupOf X).Normal) (hD : derivedSeries (X ⧸ S.subgroupOf X) 2 = ⊥)
+    (hN : (S.subgroupOf X).Normal) (hD : Subgroup.derivedSeries (X ⧸ S.subgroupOf X) 2 = ⊥)
     {P : Subgroup G} (hPX : P ≤ X) (hperf : ⁅P, P⁆ = P) : P ≤ S := by
   have := hN
   have hmap : (P.subgroupOf X).map X.subtype = P := by

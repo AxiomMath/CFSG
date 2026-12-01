@@ -415,7 +415,7 @@ open Classical in
   if g (Pi.single (plusIndexEquiv 1 (.inl 0)) 1) (plusIndexEquiv 1 (.inr 0)) = 0 then 0 else 1
 
 theorem orthOneType_one : orthOneType (1 : (Fin (2 * 1) → K) ≃ₗ[K] (Fin (2 * 1) → K)) = 0 := by
-  simp [orthOneType, LinearEquiv.coe_one]
+  simp [orthOneType]
 
 theorem mul_single_inl_apply_inr_one (g g' : (Fin (2 * 1) → K) ≃ₗ[K] (Fin (2 * 1) → K)) :
     (g * g') (Pi.single (plusIndexEquiv 1 (.inl 0)) 1) (plusIndexEquiv 1 (.inr 0)) =
@@ -423,7 +423,7 @@ theorem mul_single_inl_apply_inr_one (g g' : (Fin (2 * 1) → K) ≃ₗ[K] (Fin 
         g (Pi.single (plusIndexEquiv 1 (.inl 0)) 1) (plusIndexEquiv 1 (.inr 0)) +
       g' (Pi.single (plusIndexEquiv 1 (.inl 0)) 1) (plusIndexEquiv 1 (.inr 0)) *
         g (Pi.single (plusIndexEquiv 1 (.inr 0)) 1) (plusIndexEquiv 1 (.inr 0)) := by
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   conv_lhs => rw [eq_smul_single_add_smul_single_one (g' (Pi.single (plusIndexEquiv 1 (.inl 0)) 1))]
   simp only [map_add, map_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
 
@@ -504,7 +504,7 @@ theorem commute_of_mem_orthOneDiag {g g' : (Fin (2 * 1) → K) ≃ₗ[K] (Fin (2
   obtain ⟨a', d', hE', hF'⟩ := exists_diag_of_mem_orthOneDiag hg'
   refine Module.Basis.ext' (Pi.basisFun K (Fin (2 * 1))) fun c => ?_
   obtain ⟨s, rfl⟩ := (plusIndexEquiv 1).surjective c
-  rw [Pi.basisFun_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [Pi.basisFun_apply, mul_apply_eq_comp, mul_apply_eq_comp]
   rcases s with i | i <;> obtain rfl := Subsingleton.elim i 0
   · rw [hE', map_smul, hE, map_smul, hE', smul_smul, smul_smul, mul_comm a' a]
   · rw [hF', map_smul, hF, map_smul, hF', smul_smul, smul_smul, mul_comm d' d]

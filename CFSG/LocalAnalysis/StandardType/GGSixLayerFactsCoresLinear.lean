@@ -50,7 +50,7 @@ theorem hasCore_top_GL (m : ℕ) : HasCore (⊤ : Subgroup (GL (Fin m) E)) := by
     · rw [SpecialLinearGroup.range_toGL_eq_ker_det] at hs ⊢
       exact (MonoidHom.normal_ker _).conj_mem s hs u
     · rw [LayerFacts.ggDer_succ, LayerFacts.ggDer_zero, SpecialLinearGroup.range_toGL_eq_ker_det]
-      exact Abelianization.commutator_subset_ker _
+      exact Group.Abelianization.commutator_le_ker _
     · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective)
         (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hg.1 hg.2)

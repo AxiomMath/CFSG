@@ -154,12 +154,12 @@ theorem flag_mul (hb : IsFlagBasis G b) {g h : V ≃ₗ[ZMod p] V} (hg : g ∈ G
       flagC b (g * h) = flagC b g + flagC b h + flagA b g * flagB b h := by
   have h0 : g (b 0) = b 0 := (hb g hg).1
   have hgh1 : (g * h) (b 1) = b 1 + (flagA b g + flagA b h) • b 0 := by
-    rw [LinearEquiv.mul_apply, flag_apply_one hb hh, map_add, map_smul, h0, flag_apply_one hb hg,
+    rw [mul_apply_eq_comp, flag_apply_one hb hh, map_add, map_smul, h0, flag_apply_one hb hg,
       add_smul]
     abel
   have hgh2 : (g * h) (b 2) = b 2 + (flagB b g + flagB b h) • b 1 +
       (flagC b g + flagC b h + flagA b g * flagB b h) • b 0 := by
-    rw [LinearEquiv.mul_apply, flag_apply_two hb hh, map_add, map_add, map_smul, map_smul, h0,
+    rw [mul_apply_eq_comp, flag_apply_two hb hh, map_add, map_add, map_smul, map_smul, h0,
       flag_apply_two hb hg, flag_apply_one hb hg, add_smul, add_smul, add_smul, smul_add,
       smul_smul, mul_comm (flagB b h)]
     abel

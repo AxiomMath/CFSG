@@ -187,7 +187,7 @@ theorem sdMatB_conj : sdMatB * sdMatA x * sdMatB = !![x, -x, 0; x, x, 0; 0, 0, -
 theorem sdMatB_sq : (sdMatB : Matrix (Fin 3) (Fin 3) K) * sdMatB = 1 := by
   rw [sdMatB, mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 theorem sdMat_fourth :
     (!![0, -1, 0; 1, 0, 0; 0, 0, 1] : Matrix (Fin 3) (Fin 3) K) * !![0, -1, 0; 1, 0, 0; 0, 0, 1] =
@@ -201,7 +201,7 @@ theorem sdMat_eighth :
       1 := by
   rw [mul_fin_three]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [one_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 @[expose] def sdA (hx : 2 * x ^ 2 = -1) : SpecialLinearGroup (Fin 3) K :=
   ⟨sdMatA x, det_sdMatA hx⟩

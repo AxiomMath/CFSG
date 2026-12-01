@@ -238,7 +238,7 @@ theorem exists_comm_toFrame_of_pairs {a b c d : Fin m} (hab : a ≠ b) (hcd : c 
   have hT₂σ : ∀ i r, T₂ (F₀.vec i r) = σ₂ i • F₀.vec i r := fun i r =>
     La_neg_one_toFrame_vec F₀ hcd true true i r
   have hT₁₂σ : ∀ i r, (T₁ * T₂) (F₀.vec i r) = (σ₁ i * σ₂ i) • F₀.vec i r := fun i r => by
-    rw [LinearEquiv.mul_apply, hT₂σ, map_smul, hT₁σ, smul_smul, mul_comm]
+    rw [mul_apply_eq_comp, hT₂σ, map_smul, hT₁σ, smul_smul, mul_comm]
   have hO₁₂ : T₁ * T₂ ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     (TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem hO₁ hO₂
   by_cases h1 : σ₁ k = σ₁ l
@@ -330,7 +330,7 @@ theorem comm_La_neg_one_of_preserves (fr : Frame Q) {h : V ≃ₗ[F] V}
   have e2 : h y = h (fr.incl (fr.coords y)) + (y - fr.incl (fr.coords y)) := by
     conv_lhs => rw [hy]
     rw [map_add, hperp _ hr]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, e1, map_add, map_neg, hperp _ hr, e2, map_add,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, map_add, map_neg, hperp _ hr, e2, map_add,
     La_neg_one_of_mem_span fr hhu, La_neg_one_of_mem_perp fr hr]
 
 theorem exists_spin_conj_orth_pair [Finite F] [FiniteDimensional F V] [Nontrivial V]
@@ -414,7 +414,7 @@ theorem exists_spin_conj_orth_pair [Finite F] [FiniteDimensional F V] [Nontrivia
     obtain ⟨X, rfl⟩ := hy
     exact hstd X Y
   have hθ2 : ∀ Y, spinAction Q x (std₂.incl Y) = fr₂.incl Y := fun Y => by
-    rw [← hg2 Y, hg, LinearEquiv.mul_apply, hfix2]
+    rw [← hg2 Y, hg, mul_apply_eq_comp, hfix2]
   refine ⟨x, ?_, ?_⟩
   · have h1 := Frame.map_La std₁ hgO (-1)
     rw [Frame.map_eq_of_incl hgO hg1] at h1

@@ -158,19 +158,19 @@ theorem N_rho_eq_zero : ∀ u : M, (1 + c.ρ + c.ρ * c.ρ) u = 0 := by
 theorem three_smul_mem : ∀ t : M, (3 : ℤ) • t ∈ c.G 3 := by
   intro t
   have hN := c.N_rho_eq_zero t
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at hN
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at hN
   set s : M := -(t + c.ρ t) with hs
   have hρs : c.ρ s = t := by
     rw [hs, map_neg, map_add]
     linear_combination (norm := module) (-1 : ℤ) • hN
   have hN2 := c.N_rho_eq_zero s
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at hN2
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at hN2
   have hmem : (c.ρ - 1) ((c.ρ - 1) s) ∈ c.G 3 := by
     have := c.pow_mem (c.ρ - 1) c.hρ 2 1 le_rfl s (by rw [c.G1]; trivial)
     simpa [pow_two] using this
   have key : (3 : ℤ) • t = -((c.ρ - 1) ((c.ρ - 1) s)) := by
     rw [← hρs]
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     linear_combination (norm := module) hN2
   rw [key]
   exact AddSubgroup.neg_mem _ hmem
@@ -181,8 +181,8 @@ theorem G3_le_three : ∀ v ∈ c.G 3, ∃ t : M, v = (3 : ℤ) • t := by
   obtain ⟨w, -, rfl⟩ := c.delta_onto (j := 1) (by omega) (by have := c.hn; omega) u hu
   refine ⟨-(c.ρ w), ?_⟩
   have hN := c.N_rho_eq_zero w
-  simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at hN
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at hN
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   linear_combination (norm := module) hN
 
 theorem shift2 (T : Module.End ℤ M) (hTρ : T * (c.ρ - 1) = (c.ρ - 1) * T)
@@ -375,16 +375,16 @@ theorem false_aux : False := by
   have h35 : ∀ t : M, (3 : ℤ) • t ∈ c.G 5 := by
     intro t
     have hN := c.N_f_eq_zero t
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at hN
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at hN
     set s : M := -(t + c.f t) with hs
     have hfs : c.f s = t := by
       rw [hs, map_neg, map_add]
       linear_combination (norm := module) (-1 : ℤ) • hN
     have hN2 := c.N_f_eq_zero s
-    simp only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply] at hN2
+    simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at hN2
     have key : (3 : ℤ) • t = -((c.f - 1) ((c.f - 1) s)) := by
       rw [← hfs]
-      simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
       linear_combination (norm := module) hN2
     rw [key]
     exact AddSubgroup.neg_mem _ (hg35 _ (hg3 s))

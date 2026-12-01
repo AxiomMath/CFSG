@@ -92,7 +92,7 @@ theorem plh_torE₁_isKLinear (E : QuadExt F K (unitaryInvolution K 2 1))
     intro z
     have h := congrArg
       (fun e : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K) => e z) hcomm
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hpres : ∀ v ∈ torStdV₁ (F := F) m a, g v ∈ torStdV₁ (F := F) m a := by
     intro v hv
     rw [← hV₁] at hv ⊢
@@ -278,7 +278,7 @@ theorem plh_diagHom_comm_qtwoStdWin (m k d : ℕ) (h : k + d ≤ m + 1)
       qtwoStdWin (F := F) (K := K) m k d h s *
         diagHom F (unitaryInvolution K 2 1) (m + 1) u := by
   apply LinearEquiv.ext; intro v; funext i
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, diagHom_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, diagHom_apply]
   by_cases hi : k ≤ i.val ∧ i.val < k + d
   · have hix : i = blockIdx k h ⟨i.val - k, by omega⟩ := by
       ext; simp only [blockIdx_val]; omega

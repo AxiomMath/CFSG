@@ -55,7 +55,7 @@ theorem twRefl_conj {e d : Module.End (ZMod p) (GGDepAE p N)} (hde : d * e = 1)
     d * ggDepARefl c f * e = ggDepARefl (d c) f' := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, l05nPT_refl_apply, map_sub, map_smul, hf,
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, map_sub, map_smul, hf,
     twApply_of_mul hde]
 
 @[expose] def twC {e d : Module.End (ZMod p) (GGDepAE p N)} (hed : e * d = 1) (hde : d * e = 1) :
@@ -119,7 +119,7 @@ theorem e6_back {e d : Module.End (ZMod 3) (GGDepAE 3 6)} (hed : e * d = 1) (hde
   · intro k
     exact hle (hwT k)
   · intro k j hkj
-    simp only [twC_apply, Module.End.mul_apply, hc, map_smul] at hkj
+    simp only [twC_apply, mul_apply_eq_comp, hc, map_smul] at hkj
     have h1 := smul_right_injective _ hc0 hkj
     apply hinj
     change w k (ggDepAx 3 6) = w j (ggDepAx 3 6)

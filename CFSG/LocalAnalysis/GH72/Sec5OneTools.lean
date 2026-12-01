@@ -25,10 +25,11 @@ theorem mem_of_isSylowOf_of_le_normalizer {T N : Subgroup G} (hT : IsSylowOf 2 T
   have hc' := (mem_normalizer_iff.mp (hNT (N.inv_mem hcN)) (c * x * c⁻¹)).mp hc
   simpa [mul_assoc] using hc'
 
+omit [Finite G] in
 theorem isPGroup_zpowers_pPart (x : G) : IsPGroup 2 (zpowers (TauCeti.pPart 2 x)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine IsPGroup.of_card (n := (orderOf x).factorization 2) ?_
-  rw [Nat.card_zpowers, TauCeti.orderOf_pPart Nat.prime_two (orderOf_pos x).ne']
+  rw [Nat.card_zpowers, TauCeti.orderOf_pPart]
 
 theorem odd_orderOf_pFreePart (x : G) : Odd (orderOf (TauCeti.pFreePart 2 x)) := by
   have h := TauCeti.not_dvd_orderOf_pFreePart (x := x) Nat.prime_two (orderOf_pos x).ne'

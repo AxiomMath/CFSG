@@ -37,8 +37,8 @@ theorem card_projSL_three_galois {n : ℕ} (hn : 1 ≤ n) :
 
 theorem padicValNat_ordA_two {n : ℕ} (hn : 1 ≤ n) : padicValNat 2 (ordA 2 (2 ^ n)) = 3 * n := by
   obtain ⟨s, hs, hseq⟩ := (profA2 hn).two
-  rw [hseq, padicValNat.mul (by positivity) hs.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hs.not_two_dvd_nat, add_zero]
+  rw [hseq, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hs.pos.ne',
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hs.not_two_dvd_nat, add_zero]
   ring
 
 theorem ordA_two_le (q : ℕ) : ordA 2 q ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
@@ -128,9 +128,9 @@ theorem not_oddCharStdModel_of_mulEquiv_projSL {X : Type} [Group X] {n : ℕ} (h
       _ = 2 ^ (8 * (3 * n)) := by rw [← pow_mul]; ring_nf
   · intro h
     have h6 : padicValNat 2 25920 = 6 := by
-      rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-        padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num)]
     rw [hcard] at h
     rw [h, h6] at hv
     obtain rfl : n = 2 := by omega

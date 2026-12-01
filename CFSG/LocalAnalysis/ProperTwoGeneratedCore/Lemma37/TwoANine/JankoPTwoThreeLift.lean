@@ -117,7 +117,7 @@ theorem liftOddSubgroup_inf_centralizer {Y : Subgroup (alternatingGroup (Fin 9))
     mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨⟨hxY, hxo⟩, hxu⟩
-    exact ⟨⟨hxY, by rw [← map_mul, hxu, map_mul]⟩, hxo⟩
+    exact ⟨⟨hxY, hxu.map (proj e)⟩, hxo⟩
   · rintro ⟨⟨hxY, hxu⟩, hxo⟩
     exact ⟨⟨hxY, hxo⟩, (hJ.commute_of_odd_orderOf e hxo hxu.symm).eq.symm⟩
 

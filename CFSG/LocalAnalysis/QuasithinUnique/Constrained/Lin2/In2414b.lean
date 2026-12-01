@@ -74,7 +74,7 @@ theorem card_twisted_fixed {k : Type*} [Field k] [Finite k] (hk2 : (2 : k) = 0) 
       field_simp
     · intro a b h
       have h1 : a.1 / a₀ = b.1 / a₀ := congrArg Subtype.val h
-      exact Subtype.ext ((div_left_inj' ha₀).1 h1)
+      exact Subtype.ext ((div_left_inj₀ ha₀).1 h1)
   have hS_sq : Nat.card {a : k // σ a = a} * Nat.card {a : k // σ a = a} ≤ Nat.card k := by
     have : Nat.card ({a : k // σ a = a} × {a : k // σ a = a}) ≤ Nat.card k := by
       refine Nat.card_le_card_of_injective (fun p => p.1.1 + p.2.1 * θ) ?_
@@ -140,7 +140,7 @@ theorem singer_involution {Z D : Subgroup G} {e : ℕ} (he1 : 1 ≤ e)
     · intro hn x hx
       have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (Additive Z) =>
         (((g : Module.End (ZMod 2) (Additive Z)) (Additive.ofMul ⟨x, hx⟩)).toMul : G)) hn
-      simp only [hρ₀, toMul_ofMul, Units.val_one, Module.End.one_apply] at h1
+      simp only [hρ₀, toMul_ofMul, Units.val_one, one_apply_eq_self] at h1
       calc (n : G) * x = (n : G) * x * (n : G)⁻¹ * n := by group
         _ = x * n := by rw [h1]
     · intro hn

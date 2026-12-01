@@ -103,7 +103,7 @@ theorem IsPlaneFrame.exists_pow_apply_eq (hF : IsPlaneFrame Q p U e Bb) {d : ↥
     | zero => intro x hx; simpa using hx
     | succ k ih =>
       intro x hx
-      rw [pow_succ, LinearEquiv.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       exact ih _ (hF.maps_to j x hx)
   have hep : (e j : V ≃ₗ[F] V) ^ p = 1 := by
     have := congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V))
@@ -127,13 +127,13 @@ theorem IsPlaneFrame.exists_pow_apply_eq (hF : IsPlaneFrame Q p U e Bb) {d : ↥
     obtain ⟨k₂, h₂⟩ := hb
     refine ⟨k₁ + k₂, fun x hx => ?_⟩
     show (a : V ≃ₗ[F] V) ((b : V ≃ₗ[F] V) x) = _
-    rw [h₂ x hx, h₁ _ (hpow k₂ x hx), pow_add, LinearEquiv.mul_apply]
+    rw [h₂ x hx, h₁ _ (hpow k₂ x hx), pow_add, mul_apply_eq_comp]
   | inv a _ ha =>
     obtain ⟨k, hk⟩ := ha
     refine ⟨(p - 1) * k, fun y hy => ?_⟩
     show ((a : V ≃ₗ[F] V)⁻¹) y = _
     refine (LinearEquiv.symm_apply_eq _).2 ?_
-    rw [hk _ (hpow _ y hy), ← LinearEquiv.mul_apply, ← pow_add]
+    rw [hk _ (hpow _ y hy), ← mul_apply_eq_comp, ← pow_add]
     have : k + (p - 1) * k = p * k := by
       obtain ⟨p', rfl⟩ : ∃ p', p = p' + 1 := ⟨p - 1, by omega⟩
       simp [Nat.add_mul]
@@ -173,7 +173,7 @@ theorem IsPlaneFrame.apply_eq_or_eq_zero (hF : IsPlaneFrame Q p U e Bb) (hp : p.
       intro t
       induction t with
       | zero => simp
-      | succ t ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hkx]
+      | succ t ih => rw [pow_succ', mul_apply_eq_comp, ih, hkx]
     have hfix : (ρ ^ (k * n)) x = x := by
       rw [pow_mul]
       exact hfixpow n
@@ -400,7 +400,7 @@ private theorem IsPlaneFrame.mem_zpowers_of_apply_eq_aux1 (hF : IsPlaneFrame Q p
   | zero => intro x hx; simpa using hx
   | succ n ih =>
     intro x hx
-    rw [pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     exact ih _ (hF.maps_to j x hx)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -441,7 +441,7 @@ theorem IsPlaneFrame.mem_zpowers_of_apply_eq (hF : IsPlaneFrame Q p U e Bb) {b :
     intro i x hx
     by_cases hij : i = j
     · subst hij
-      rw [hcoe, LinearEquiv.mul_apply, hk _ (hpow K x hx), ← LinearEquiv.mul_apply,
+      rw [hcoe, mul_apply_eq_comp, hk _ (hpow K x hx), ← mul_apply_eq_comp,
         ← pow_add, hkadd, pow_mul, hep, one_pow]
       simp
     · have hxperp : x ∈ polarPerp Q (U j) := mem_polarPerp_iff.2 fun y hy =>
@@ -450,7 +450,7 @@ theorem IsPlaneFrame.mem_zpowers_of_apply_eq (hF : IsPlaneFrame Q p U e Bb) {b :
         mem_fixedSpace.1 (fixedSpace_eq_of_mem_zpowers_aux1
           (Subgroup.npow_mem_zpowers (e j : V ≃ₗ[F] V) K)
           (mem_fixedSpace.2 (hF.apply_of_perp j x hxperp)))
-      rw [hcoe, LinearEquiv.mul_apply, hxfix]
+      rw [hcoe, mul_apply_eq_comp, hxfix]
       exact h i hij x hx
   have hb_eq : b = (e j) ^ (-(K : ℤ)) := by
     have h1 : b = (e j ^ K)⁻¹ := by
@@ -482,7 +482,7 @@ theorem IsPlaneFrame.exists_mul_zpow_apply (hF : IsPlaneFrame Q p U e Bb) {d : �
     simp [Subgroup.coe_mul, zpow_natCast]
   refine ⟨(K : ℤ), ?_, ?_⟩
   · intro v hv
-    rw [hcoe, LinearEquiv.mul_apply, hk₀ _ (hpow K v hv), ← LinearEquiv.mul_apply,
+    rw [hcoe, mul_apply_eq_comp, hk₀ _ (hpow K v hv), ← mul_apply_eq_comp,
       ← pow_add, hkadd, pow_mul, hep, one_pow]
     simp
   · intro i hij v hv
@@ -492,7 +492,7 @@ theorem IsPlaneFrame.exists_mul_zpow_apply (hF : IsPlaneFrame Q p U e Bb) {d : �
       mem_fixedSpace.1 (fixedSpace_eq_of_mem_zpowers_aux1
         (Subgroup.npow_mem_zpowers (e j : V ≃ₗ[F] V) K)
         (mem_fixedSpace.2 (hF.apply_of_perp j v hvperp)))
-    rw [hcoe, LinearEquiv.mul_apply, hvfix]
+    rw [hcoe, mul_apply_eq_comp, hvfix]
 
 end Calculus
 

@@ -58,21 +58,23 @@ theorem factorization_sl2 (hp : p ≠ 2) {e₀ f : ℕ} (hf : f = 2 * e₀) (he�
   rw [hfac, hm2]
   have hm0 : m ≠ 0 := by omega
   have hmm0 : m * m + 1 ≠ 0 := by omega
-  have hv : ∀ n : ℕ, n.factorization 2 = padicValNat 2 n := fun n =>
+  have hv : ∀ n : ℕ, n.factorization 2 = multiplicity 2 n := fun n =>
     Nat.factorization_def n Nat.prime_two
-  rw [hv, hv, padicValNat.mul (mul_ne_zero hm0 hm0) (mul_ne_zero hmm1 hmm0),
-    padicValNat.mul hmm1 hmm0, padicValNat.mul hm0 hm0, padicValNat.mul hm0 hmm1]
-  have hv0 : padicValNat 2 m = 0 := padicValNat.eq_zero_of_not_dvd (by
+  rw [hv, hv, Nat.multiplicity_mul (mul_ne_zero hm0 hm0) (mul_ne_zero hmm1 hmm0),
+    Nat.multiplicity_mul hmm1 hmm0, Nat.multiplicity_mul hm0 hm0,
+    Nat.multiplicity_mul hm0 hmm1]
+  have hv0 : multiplicity 2 m = 0 := multiplicity_eq_zero_of_not_dvd (by
     intro h
     exact (Nat.not_even_iff_odd.mpr hmodd) (even_iff_two_dvd.mpr h))
-  have hv1 : padicValNat 2 (m * m + 1) = 1 := by
+  have hv1 : multiplicity 2 (m * m + 1) = 1 := by
     obtain ⟨j, hj⟩ := hmodd
     have e : m * m + 1 = 2 * (2 * j * j + 2 * j + 1) := by rw [hj]; ring
     have hodd : Odd (2 * j * j + 2 * j + 1) := ⟨j * j + j, by ring⟩
-    have hk : padicValNat 2 (2 * j * j + 2 * j + 1) = 0 := padicValNat.eq_zero_of_not_dvd (by
-      intro h
-      exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h))
-    rw [e, padicValNat.mul (by norm_num) (Nat.succ_ne_zero _), hk]
+    have hk : multiplicity 2 (2 * j * j + 2 * j + 1) = 0 :=
+      multiplicity_eq_zero_of_not_dvd (by
+        intro h
+        exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h))
+    rw [e, Nat.multiplicity_mul (by norm_num) (Nat.succ_ne_zero _), hk]
     simp
   rw [hv0, hv1]
   ring

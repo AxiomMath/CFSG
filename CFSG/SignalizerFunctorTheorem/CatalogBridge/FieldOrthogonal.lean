@@ -34,7 +34,7 @@ namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 
 theorem mem_E_not_D_of_orderOf {K : Type} [Field K] [Finite K] {d : ℕ}
     (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
-    (hab : Nat.card (Abelianization (matrixIsometries Q)) ≤ 4)
+    (hab : Nat.card (Group.Abelianization (matrixIsometries Q)) ≤ 4)
     (hidx : (matrixProjectiveImage Q).index ≤ 3) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpP : ¬ p ∣ Nat.card (matrixProjectiveDerived Q))
     {a : MulAut (matrixProjectiveDerived Q)} (ha : orderOf a = p) :
@@ -72,7 +72,7 @@ theorem mem_E_not_D_of_orderOf {K : Type} [Field K] [Finite K] {d : ℕ}
       rw [inner_eq_map_commutator Q]
       exact Subgroup.map_le_range _ _
     have hOD := isometryConjugationHom_range_le Q
-    have hA0 : 0 < Nat.card (Abelianization (matrixIsometries Q)) := Nat.card_pos
+    have hA0 : 0 < Nat.card (Group.Abelianization (matrixIsometries Q)) := Nat.card_pos
     have hsq : (powMonoidHom 2 : Kˣ →* Kˣ).range.index ≤ 2 := by
       rw [IsCyclic.index_powMonoidHom_range, Nat.card_units]
       exact Nat.gcd_le_right _ two_pos
@@ -95,7 +95,7 @@ theorem orthOdd_hyps {T : Type} [Group T] {n ℓ f : ℕ}
     (hm : StatedClassicalModel T .POmegaOdd n ℓ f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = ℓ ^ f) (e : T ≃* StatedProj (StatedOmega (StatedQuadOdd n K))) :
     coordinateQuadOdd n K ≠ 0 ∧
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadOdd n K))) ≤ 4 ∧
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadOdd n K))) ≤ 4 ∧
       (matrixProjectiveImage (coordinateQuadOdd n K)).index ≤ 3 := by
   have hab := orthogonal_model_isometry_abelianization_order_bound T .POmegaOdd (.inl rfl)
     n ℓ f hm K hK (quadOdd n K) (coe_quadOdd n K) e
@@ -112,7 +112,7 @@ theorem orthPlus_hyps {T : Type} [Group T] {n ℓ f : ℕ}
     (hm : StatedClassicalModel T .POmegaPlus n ℓ f) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = ℓ ^ f) (e : T ≃* StatedProj (StatedOmega (StatedQuadPlus n K))) :
     coordinateQuadPlus n K ≠ 0 ∧
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 4 ∧
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus n K))) ≤ 4 ∧
       (matrixProjectiveImage (coordinateQuadPlus n K)).index ≤ 3 := by
   have hn : 4 ≤ n := hm.1.2.2
   have hab := orthogonal_model_isometry_abelianization_order_bound T .POmegaPlus
@@ -138,7 +138,7 @@ theorem orthMinus_hyps {T : Type} [Group T] {n ℓ f : ℕ}
     (hK : Nat.card K = ℓ ^ f) (b c : K) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hn1 : 1 ≤ n) (e : T ≃* StatedProj (StatedOmega (StatedQuadMinus n K b c))) :
     coordinateQuadMinus n K hn1 b c ≠ 0 ∧
-      Nat.card (Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 4 ∧
+      Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadMinus n K hn1 b c))) ≤ 4 ∧
       (matrixProjectiveImage (coordinateQuadMinus n K hn1 b c)).index ≤ 3 := by
   have hab := orthogonal_model_isometry_abelianization_order_bound T .POmegaMinus
     (.inr (.inr rfl)) n ℓ f hm K hK b c hirr (quadMinus n K b c) (coe_quadMinus n K b c) e

@@ -99,7 +99,7 @@ theorem bridge_ineq (h135 : W4Lem13_5) (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgrou
     have : Subsingleton ↥L := by rw [hbot]; infer_instance
     have : Nontrivial (↥L ⧸ Subgroup.center ↥L) := c.comp.2.2.2.toNontrivial
     exact (not_subsingleton_iff_nontrivial.mpr (inferInstance : Nontrivial _))
-      (inferInstance : Subsingleton (↥L ⧸ Subgroup.center ↥L))
+      (Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (Subgroup.center ↥L)))
   have htbar1 : tbar ≠ 1 := by
     intro h1
     have hsec_t : secSub (Wd L) (Cd L) (Subgroup.zpowers t) = ⊥ := by

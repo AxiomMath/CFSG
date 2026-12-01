@@ -66,7 +66,7 @@ theorem centralizer_eq_of_q3 (hNine : CF81L2NineCent) (hSp : CF81Sp4Three) {v : 
     refine ⟨k, hNodd _ ?_ (Odd.of_dvd_nat ho hyo)⟩
     refine mem_inf.mpr ⟨(mem_inf.mp hyW).1, (rhoE_eq_one_iff hyN).mp ?_⟩
     have hρΓ : rhoE h.J (x ^ 2 ^ k) ∈ centralizer ({rhoE h.J d.z} : Set (MulAut _)) := by
-      rw [mem_centralizer_singleton_iff, ← rhoE_mul hyN hzN, ← rhoE_mul hzN hyN,
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← rhoE_mul hyN hzN, ← rhoE_mul hzN hyN,
         d.comm_z_of_mem_W hyW]
     rw [rhoE_of_mem_J d.z_mem_J] at hρΓ
     obtain ⟨n, hn⟩ := hΓ ⟨_, hρΓ⟩

@@ -273,8 +273,8 @@ theorem pair_struct (_F : ConcXFacts) {Us : Set (Fin 4 × Fin 4 × Bool)} (hU : 
       x.e = false ∧ x * a' = a' * x ∧ x * y' = y' * x := by
     intro x hx
     obtain ⟨⟨hxX, hxa⟩, hxy⟩ := hx
-    have ca := mem_centralizer_singleton_iff.1 hxa
-    have cy := mem_centralizer_singleton_iff.1 hxy
+    have ca : x * a' = a' * x := mem_centralizer_singleton_iff.1 hxa
+    have cy : x * y' = y' * x := mem_centralizer_singleton_iff.1 hxy
     refine ⟨?_, ca, cy⟩
     cases hxe : x.e
     · rfl
@@ -452,6 +452,7 @@ theorem concX (F : ConcXFacts) {Us : Set (Fin 4 × Fin 4 × Bool)} (hU : Us = U1
         (fun pq => ⟨⟨pq.1.1, pq.2.1, false⟩, h.mem_X_ns hU hX (i := false) pq.1.2 pq.2.2.1, ?_⟩)
         ?_
       · refine mem_centralizer_singleton_iff.2 ?_
+        rw [commute_iff_eq]
         have hq := pq.2.2.2.1
         rw [wmul_ns b _ rfl, wmul_ns _ b hbe]
         simp only [ha1, one_mul, mul_one, hbe, hq]
@@ -467,6 +468,7 @@ theorem concX (F : ConcXFacts) {Us : Set (Fin 4 × Fin 4 × Bool)} (hU : Us = U1
         (fun pq => ⟨⟨pq.2.1, pq.1.1, false⟩, h.mem_X_ns hU hX (i := false) pq.2.2.1 pq.1.2, ?_⟩)
         ?_
       · refine mem_centralizer_singleton_iff.2 ?_
+        rw [commute_iff_eq]
         have hq := pq.2.2.2.1
         rw [wmul_ns b _ rfl, wmul_ns _ b hbe]
         simp only [hb1, one_mul, mul_one, hbe, hq]

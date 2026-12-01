@@ -61,7 +61,7 @@ theorem conclZ_eight {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K
       (spinMatrix (quadPlus 4 K)).ker := by
     rw [ker_spinMatrix, MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one]
     refine LinearEquiv.ext fun v => ?_
-    rw [map_mul, LinearEquiv.mul_apply, hta, T1.spinAction_longSL2, T1.spinAction_longSL2]
+    rw [map_mul, mul_apply_eq_comp, hta, T1.spinAction_longSL2, T1.spinAction_longSL2]
     exact spinAction_neg_mul_eight v
   obtain ⟨s, hs⟩ := ker_mul_longSL2 F hQ hker h23 hz
   rw [inv_mul_cancel_right] at hs

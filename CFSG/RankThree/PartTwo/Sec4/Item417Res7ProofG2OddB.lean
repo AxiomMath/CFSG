@@ -423,12 +423,13 @@ theorem conjTr_threeB_form [CharP L 2] (σ : L ≃+* L) {A₀ : SL2 L}
     Matrix.transpose_map, Matrix.transpose_transpose]
   have h1 : (((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L).map σ)ᵀ =
       ((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L) := by
-    rw [← RingEquiv.coe_toRingHom, ← RingHom.mapMatrix_apply,
-      ← Matrix.SpecialLinearGroup.map_apply_coe, hσW, hWt]
+    have h := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L)) hσW
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingEquiv.coe_toRingHom] at h
+    rw [h, hWt]
   have h2 : (M₀ : Matrix (Fin 2) (Fin 2) L).map σ =
       ((M₀⁻¹ : SL2 L) : Matrix (Fin 2) (Fin 2) L) := by
-    rw [← RingEquiv.coe_toRingHom, ← RingHom.mapMatrix_apply,
-      ← Matrix.SpecialLinearGroup.map_apply_coe, hMσ]
+    have h := congrArg (fun M : SL2 L => (M : Matrix (Fin 2) (Fin 2) L)) hMσ
+    simpa only [Matrix.SpecialLinearGroup.map_apply_coe, RingEquiv.coe_toRingHom] using h
   rw [h1, h2]
   calc ((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L) * ((M₀⁻¹ : SL2 L) : Matrix (Fin 2) (Fin 2) L) =
       (M₀ : Matrix (Fin 2) (Fin 2) L)ᵀ * ((WSL : SL2 L) : Matrix (Fin 2) (Fin 2) L) *

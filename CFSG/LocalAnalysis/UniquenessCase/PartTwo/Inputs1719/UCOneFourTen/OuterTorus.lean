@@ -228,7 +228,7 @@ private noncomputable def diagAntiSp {F : Type} [Field F] (lam : Fˣ) : antiSp F
         Matrix.diagonal ![(lam : F), 1, 1, (↑(lam⁻¹) : F)] = minorJ F
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.diagonal, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]⟩
+      simp [Matrix.diagonal_apply, Matrix.mul_apply, Fin.sum_univ_four, minorJ_apply]⟩
 
 private theorem diagAntiSp_apply_zero_zero {F : Type} [Field F] (lam : Fˣ) :
     glMat (diagAntiSp lam : GL (Fin 4) F) 0 0 = (lam : F) := rfl

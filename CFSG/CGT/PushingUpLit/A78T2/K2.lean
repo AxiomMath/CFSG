@@ -57,7 +57,7 @@ theorem exists_pow_six_ne_one {K : Type*} [Field K] [Finite K] (hK : 7 < Nat.car
   have hp0 : (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K) ≠ 0 :=
     Polynomial.X_pow_sub_C_ne_zero (by norm_num) 1
   have hdeg : (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K).natDegree = 6 :=
-    Polynomial.natDegree_X_pow_sub_C
+    Polynomial.natDegree_X_pow_sub_C (n := 6) 1
   obtain ⟨t, ht⟩ := CFSG.CGT.PushingUpLit.A78Sp4.exists_avoid
     (insert 0 (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K).roots.toFinset) (by
       calc _ ≤ (Polynomial.X ^ 6 - Polynomial.C 1 : Polynomial K).roots.toFinset.card + 1 :=

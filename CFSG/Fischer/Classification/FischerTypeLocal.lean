@@ -464,7 +464,8 @@ theorem fi24_localQuotient_equiv {Y : Type} [Group Y] {F : Set Y} (hP : Pair Y F
   have hL_eq : L = (L ⊓ A) ⊔ B := by
     have hAnorm : A ≤ Subgroup.normalizer (B : Set Y) :=
       hdL'.trans (Subgroup.centralizer_le_normalizer _)
-    have h := Subgroup.inf_sup_assoc_of_le (H := A) (K := L) (N := B) hAnorm hBL
+    have h := Subgroup.inf_sup_assoc_of_le (H := A) (K := L) (N := B)
+      (Subgroup.coe_mul_of_left_le_normalizer_right A B hAnorm) hBL
     rw [← hC', inf_eq_left.mpr hLC] at h
     exact h.symm
   have hA'_le_center : A.subgroupOf L ≤ Subgroup.center L := by

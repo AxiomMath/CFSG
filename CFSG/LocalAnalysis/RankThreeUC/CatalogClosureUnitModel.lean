@@ -41,7 +41,7 @@ variable {K : Type} [Field K] {f : ℕ} (n : ℕ)
 
 variable {n}
 
-variable [Finite K] [Fact (Nat.Prime 2)] [CharP K 2]
+variable [Finite K] [CharP K 2]
 
 theorem unitData_statedSU (hK : Nat.card K = (2 ^ f) ^ 2) :
     UnitClosure.UnitData (unitaryForm 2 f hK n) (suGamma n K f) where

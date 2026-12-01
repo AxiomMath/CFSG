@@ -171,7 +171,7 @@ private theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Grou
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    rw [← map_mul, ← map_mul, hz]
+    exact hz.map e.toMonoidHom
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
     apply e.injective
@@ -236,7 +236,7 @@ theorem orderOf_g3J_pow_three :
   have hP10 : (g3J ^ 3) ^ 10 = 1 := matJ_injective (by rw [hpow, matJ_one]; exact e10)
   have hP5 : (g3J ^ 3) ^ 5 ≠ 1 := fun h => n5 (by rw [← hpow, h, matJ_one])
   have hP2 : (g3J ^ 3) ^ 2 ≠ 1 := fun h => n2 (by rw [← hpow, h, matJ_one])
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) hP10 fun p hp hpd => ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime hP10 fun p hp hpd => ?_
   have hpd' : p ∣ 2 * 5 := hpd
   rcases (Nat.Prime.dvd_mul hp).1 hpd' with h | h
   · rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h]

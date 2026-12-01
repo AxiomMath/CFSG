@@ -23,7 +23,7 @@ theorem sec11KB_oddCore_norm (X : Subgroup G) {x : G} (hx : x ∈ X) {n : G}
   obtain ⟨y, hy, rfl⟩ := hn
   rw [oddCoreIn, CFSG.inSubgroup, Subgroup.mem_map]
   refine ⟨⟨x, hx⟩ * y * ⟨x, hx⟩⁻¹, ?_, ?_⟩
-  · exact Subgroup.Normal.conj_mem (inferInstance) y hy ⟨x, hx⟩
+  · exact Subgroup.Normal.conj_mem y hy ⟨x, hx⟩
   · rfl
 
 theorem sec11KB_le_oddCore [Finite G] {X Y : Subgroup G} (hYX : Y ≤ X)

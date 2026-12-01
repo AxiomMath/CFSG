@@ -223,7 +223,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
   mul_mem' := by
     rintro y y' ⟨hy, hyv⟩ ⟨hy', hy'v⟩
     refine ⟨by rw [mul_assoc, hy', ← mul_assoc, hy, mul_assoc], fun v hv => ?_⟩
-    rw [map_mul, LinearEquiv.mul_apply, hy'v v hv, hyv v hv]
+    rw [map_mul, mul_apply_eq_comp, hy'v v hv, hyv v hv]
   one_mem' := ⟨by rw [one_mul, mul_one], fun v _ => by rw [map_one]; rfl⟩
   inv_mem' := by
     rintro y ⟨hy, hyv⟩
@@ -232,7 +232,7 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
         _ = y⁻¹ * (y * F₀.longSL2 hij s t (-1)) * y⁻¹ := by rw [hy]
         _ = F₀.longSL2 hij s t (-1) * y⁻¹ := by group
     · calc spinAction Q y⁻¹ v = spinAction Q y⁻¹ (spinAction Q y v) := by rw [hyv v hv]
-        _ = v := by rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]; rfl
+        _ = v := by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]; rfl
 
 theorem mem_planeFixer {y : spinGroup Q} :
     y ∈ planeFixer F₀ hij s t ↔ y * F₀.longSL2 hij s t (-1) = F₀.longSL2 hij s t (-1) * y ∧
@@ -255,8 +255,8 @@ theorem conj_mem_planeFixer (h2 : (2 : K) ≠ 0) {c : spinGroup Q}
     (planeFixer_le_centralizer F₀ hij s t hy)) (inv_mem hc)), fun v hv => ?_⟩
   have hg' := commute_La_of_mem_centralizer F₀ hij s t (inv_mem hc)
   have hv' := Frame.map_mem_span h2 hg' hv
-  rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hy.2 _ hv',
-    ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hy.2 _ hv',
+    ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem centralizer_le_normalizer_planeFixer (h2 : (2 : K) ≠ 0) :
@@ -392,7 +392,7 @@ theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.
       have hy := rootElt_mem_planeFixer F₀ hij s t hu0 huw' huU
         ((F₀.toFrame hij s t).perp.smul_mem a hwU) hcoe
       have hcomm := congrArg (fun g : spinGroup Q => spinAction Q g v) (hc₂ _ hy).eq
-      simp only [map_mul, LinearEquiv.mul_apply] at hcomm
+      simp only [map_mul, mul_apply_eq_comp] at hcomm
       rw [spinAction_apply_of_coe_eq Q hu0 huw' hcoe, spinAction_apply_of_coe_eq Q hu0 huw' hcoe]
         at hcomm
       simpa only [LinearEquiv.coe_coe] using hcomm)
@@ -400,7 +400,7 @@ theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.
     have he := hμ _ (hlP true)
     simp only [LinearEquiv.coe_coe] at he
     have h3e : spinAction Q (x ^ 3) (F₀.vec l true) = μ ^ 3 • F₀.vec l true := by
-      simp only [pow_three, map_mul, LinearEquiv.mul_apply, he, map_smul, smul_smul, mul_assoc]
+      simp only [pow_three, map_mul, mul_apply_eq_comp, he, map_smul, smul_smul, mul_assoc]
     rw [hx3, map_one] at h3e
     have h3e' : F₀.vec l true = μ ^ 3 • F₀.vec l true := h3e
     have h0 : (μ ^ 3 - 1) • F₀.vec l true = 0 := by
@@ -413,7 +413,7 @@ theorem mem_range_longSL2_of_orderOf_eq_three [FiniteDimensional K V] (hK : Nat.
     intro X B
     have hcomm := congrArg (fun g : spinGroup Q => spinAction Q g ((F₀.toFrame hij s t).incl X))
       (hc₁ _ ⟨Frame.sigmaSL B, rfl⟩).eq
-    simp only [map_mul, LinearEquiv.mul_apply, spinAction_longSL2, toFrame_not] at hcomm
+    simp only [map_mul, mul_apply_eq_comp, spinAction_longSL2, toFrame_not] at hcomm
     rw [swap_La_incl, ← Frame.incl_transport h2 hg, ← Frame.incl_transport h2 hg, swap_La_incl,
       Frame.coe_sigmaSL, sigmaLin_sigmaLin] at hcomm
     have := congrArg (F₀.toFrame hij s t).coords hcomm
@@ -467,7 +467,7 @@ theorem centralizerCondition_longSL2 [FiniteDimensional K V] (h2 : (2 : K) ≠ 0
     hLc hLn hLe hzL
   · rw [← centralizer_longSL2_not_neg_one F₀ hij s t]
     rintro _ ⟨B, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       Subgroup.mem_center_iff.mp ((CFSG.ClassicalInvolution.mem_center_sl2_iff (-1)).mpr
         (Or.inr rfl)) B]
   · rw [← centralizer_longSL2_not_neg_one F₀ hij s t]

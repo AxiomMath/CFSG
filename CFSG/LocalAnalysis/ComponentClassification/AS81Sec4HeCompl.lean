@@ -324,10 +324,10 @@ theorem map_centralizer_singleton_eq {A B : Type*} [Group A] [Group B] (e : A �
   constructor
   · intro h
     have := congrArg e h
-    simpa using this
+    simpa [commute_iff_eq] using this
   · intro h
     apply e.injective
-    simpa using h
+    simpa [commute_iff_eq] using h
 
 theorem exists_mulEquiv_hexa {G : Type*} [Group G] [Finite G] (hF : HexaFacts)
     {X L : Subgroup G} (hXL : X ≤ L) (hX2 : ∀ x ∈ X, x * x = 1) (ι : ↥X ≃* ↥hexaT)

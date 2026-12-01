@@ -46,7 +46,7 @@ theorem unitary_eichler_conjugate_sub
     CFSG.StandardType.GGOppRadSpU.isIsometric_natRep_SU SUσ
       (unitaryInvolution_involutive rckSU_suF_card) k
   have hrev : natRep (SU SUσ k) s (natRep (SU SUσ k) s⁻¹ x) = x := by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have heval : H.β e (natRep (SU SUσ k) s⁻¹ x) = H.β e x := by
     have h := hiso s e (natRep (SU SUσ k) s⁻¹ x)
     rw [hse, hrev] at h
@@ -63,7 +63,7 @@ theorem unitary_eichler_conjugate_sub
   have hconj : natRep (SU SUσ k) (s * q * s⁻¹) x =
       x + H.β e x • (natRep (SU SUσ k) s a + c • e) +
         H.β (natRep (SU SUσ k) s a) x • e := by
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, hq',
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hq',
       map_add, map_add, map_smul, map_smul, map_add, map_smul, hse, hrev]
   rw [hconj, hq]
   change _ = H.β e x • (natRep (SU SUσ k) s a - a) +
@@ -106,12 +106,12 @@ theorem unitary_conjugate_sub_eq_zero_or_nilpotent
       rw [ReflForm.β_sub_left, rckSU_N_selfAdjoint, rckSU_N_selfAdjoint]
       have hI := hiso q⁻¹ (natRep (SU SUσ k) q x) (rckSU_Nlin hk y)
       rw [show natRep (SU SUσ k) q⁻¹ (natRep (SU SUσ k) q x) = x from by
-          rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply],
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self],
         hqinv _ (show rckSU_Nlin hk y ∈ rckSU_A hk from ⟨y, rfl⟩)] at hI
       have hEq : (suH rckSU_suF_card k).β (natRep (SU SUσ k) q x) (rckSU_Nlin hk y) =
           (suH rckSU_suF_card k).β x (rckSU_Nlin hk y) := hI.symm
       exact sub_eq_zero.mpr hEq
-    rw [hs, map_mul, Module.End.mul_apply, natRep_apply, rckSUc_suR_eq,
+    rw [hs, map_mul, mul_apply_eq_comp, natRep_apply, rckSUc_suR_eq,
       Matrix.add_mulVec, Matrix.one_mulVec]
     change natRep (SU SUσ k) q x + rckSU_Nlin hk (natRep (SU SUσ k) q x) -
       natRep (SU SUσ k) q x = _

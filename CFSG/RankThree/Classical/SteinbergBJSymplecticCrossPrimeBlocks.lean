@@ -742,7 +742,7 @@ theorem symplectic_cross_prime_primary_centralizer_blocks {ℓ f p : ℕ} (hℓ 
     · rintro ⟨g, hg, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← hxa, ← map_mul, ← map_mul, hg]
+      simpa only [hxa] using hg.map (proj r K)
 
 end Proof
 

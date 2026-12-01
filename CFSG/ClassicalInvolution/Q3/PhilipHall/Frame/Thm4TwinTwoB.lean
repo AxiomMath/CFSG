@@ -149,7 +149,7 @@ theorem TwinT4Hyp.le_four_of_not_mem_normalizer (h : TwinT4Hyp r G Δ) {J L : Su
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hI2
     have hΩ4 := (h.hyp.omega4 J hJ _ hJv hne).1
     have hk1 : k ≤ 1 := by
-      rw [hk, padicValNat.prime_pow] at hΩ4
+      rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hΩ4
       exact hΩ4
     have hsq : ∀ y ∈ J ⊓ conjSub v J, y ^ 2 = 1 := by
       intro y hy

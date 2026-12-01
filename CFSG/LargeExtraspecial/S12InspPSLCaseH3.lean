@@ -96,7 +96,7 @@ theorem false_of_eq_add (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻�
   have hfX : f ∈ S.Xbar12 g := (S.Xbar12 g).mul_mem hx₁ hx₂
   have hfw : ∀ w ∈ P.W, (f : S.Qt ≃ₗ[ZMod 2] S.Qt) w =
       (x₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := fun w _ => by
-    rw [hfdef, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [hfdef, Subgroup.coe_mul, mul_apply_eq_comp]
   have hfe : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) e = e := by
     rw [hfw e he, hx₂w e he, hψ₂e, zero_smul, add_zero, hx₁w e he, hψ₁ e heT, zero_smul,
       add_zero]
@@ -128,7 +128,7 @@ theorem false_of_eq_add (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻�
   have hcomm : ℓ * (f * ℓ * f⁻¹) = (f * ℓ * f⁻¹) * ℓ :=
     congrArg Subtype.val ((S.isElementaryAbelian_Lbar haQ).is_comm.comm ⟨ℓ, hℓ⟩ ⟨_, hℓ'⟩)
   have hev := congrArg (fun y : S.O => (y : S.Qt ≃ₗ[ZMod 2] S.Qt) e) hcomm
-  simp only [Subgroup.coe_mul, LinearEquiv.mul_apply] at hev
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp] at hev
   have hfie : ((f⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) e = e := by
     conv_lhs => rw [← hfe]
     exact psl_inv_apply_apply f e

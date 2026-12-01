@@ -51,7 +51,7 @@ theorem weyl_one_mul_self (h2 : (2 : K) ≠ 0) {a : V} (ha : a ∈ P.perp) (hc :
     have hWz : W z = z := weyl_apply_of_perp P hzP hza 1 (Q a)⁻¹
     rw [hy', map_add, map_smul, hWa, hWz, map_add, map_smul, map_neg, hWa, hWz, neg_neg]
   refine LinearEquiv.ext fun x => ?_
-  rw [LinearEquiv.mul_apply, P.eq_add_proj x]
+  rw [mul_apply_eq_comp, P.eq_add_proj x]
   simp only [map_add, map_smul, hWee, hWff, hperp _ (P.proj_mem_perp x)]
   rfl
 

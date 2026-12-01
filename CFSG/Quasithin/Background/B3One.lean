@@ -368,7 +368,7 @@ theorem rk_Vut0 (hn : 1 ≤ n) :
         omega
       omega
     simp only [hev, ite_true]
-    rw [h4, padicValNat.prime_pow]
+    rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · have hE : Esub n ⊓ U0 n = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -382,7 +382,7 @@ theorem rk_Vut0 (hn : 1 ≤ n) :
     rw [h2, hE, Subgroup.card_bot, h3] at h1
     have h4 : Nat.card (Mod.V n Mod.ut0) = 2 ^ (n - 1) := by omega
     simp only [hev, ite_false]
-    rw [h4, padicValNat.prime_pow]
+    rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem not_mem_U0_exists (hn : 1 ≤ n) : ∃ w : U n, w ∉ U0 n := by
   obtain ⟨w, hw⟩ := wt_surjective hn (Multiplicative.ofAdd 1)

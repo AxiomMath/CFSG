@@ -227,8 +227,7 @@ theorem burnsideF429a_ctr_L2_le [Finite K] [CharP K 2] :
     simpa using this
   have c11 : C 1 1 = 0 := by
     have := congrFun (congrFun eN2 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct,
-      Matrix.transpose_apply] at this
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct] at this
     linear_combination this + c10 + C 0 1 * h2
   have hL : IsUnit (!![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) K).det := by
     simp [Matrix.det_fin_two_of]
@@ -252,8 +251,7 @@ theorem burnsideF429a_ctr_L2_le [Finite K] [CharP K 2] :
   rw [hLi] at eL2
   have c00 : C 0 0 = 0 := by
     have := congrFun (congrFun eL2 0) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct,
-      Matrix.transpose_apply] at this
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct] at this
     exact this
   refine burnsideF4gSpInv_mem_Xs.2 ⟨C 0 1, ?_⟩
   apply CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.statedSp_ext

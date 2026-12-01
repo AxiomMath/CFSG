@@ -117,6 +117,7 @@ theorem sup_centralizer_a_eq_top
     have heq := Subgroup.eq_of_le_of_card_ge hle hcard.ge
     have hsM : s ∈ M := by
       rw [← hCa, ← heq, Subgroup.mem_centralizer_singleton_iff]
+      exact Commute.refl s
     have hsc : ∀ m ∈ M, s * m = m * s := by
       intro m hm
       have : m ∈ Subgroup.centralizer ({s} : Set J) := by rw [heq, hCa]; exact hm
@@ -194,7 +195,7 @@ theorem th_sup_centralizer_eq_top
     intro t
     ext u
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, MonoidHom.coe_ofClass]
-    rw [← map_mul, ← map_mul, e.injective.eq_iff]
+    exact (commute_map_iff (f := (e : Blueprint.NativeSporadic.Th →* J)) e.injective).symm
   rw [hc, hc, Subgroup.comap_sup_eq (f := (e : Blueprint.NativeSporadic.Th →* J)) _ _ e.surjective,
     key, Subgroup.comap_top]
 

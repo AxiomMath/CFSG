@@ -65,7 +65,7 @@ theorem goodFusion_of_placed (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQT :
   classical
   by_cases he1 : e = 1
   · subst he1
-    exact ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (by group), rfl⟩
+    exact ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g), rfl⟩
   set t₀ := g * z * g⁻¹ with ht₀
   have hs : Hyp23Setting Ω K K' z := hyp.std.setting
   have hst := hs.stand

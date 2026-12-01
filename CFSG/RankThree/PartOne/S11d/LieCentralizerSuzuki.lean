@@ -30,7 +30,7 @@ theorem false_of_twistedB2 {T : Type} [Group T] [Finite T]
       (e y) hyo
   have hxS : e x ∈ (S : Subgroup (suzukiGroup a K)) := by
     rw [hS]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hxy])
+    exact Subgroup.mem_centralizer_singleton_iff.mpr ((show Commute x y from hxy).map e)
   have hxord : orderOf (e x) = p :=
     orderOf_eq_prime (by rw [← map_pow, hxp, map_one])
       (fun h1 => hx1 (e.injective (h1.trans (map_one e).symm)))

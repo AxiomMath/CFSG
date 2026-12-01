@@ -392,7 +392,7 @@ theorem E25_map_stable {J : Subgroup (V ≃ₗ[ZMod 2] V)} {n : V ≃ₗ[ZMod 2]
     ∀ g ∈ J, Stable g (U.map (n : V →ₗ[ZMod 2] V)) := by
   rintro g hg _ ⟨u, hu, rfl⟩
   refine ⟨(n⁻¹ * g * n) u, hU _ (hn g hg) u hu, ?_⟩
-  simp [LinearEquiv.mul_apply]
+  simp [mul_apply_eq_comp]
 
 theorem E25_perm {M₁ M₂ : Submodule (ZMod 2) V} {n : V ≃ₗ[ZMod 2] V} (hc : IsCompl M₁ M₂)
     (h1 : M₁ ≠ ⊥) (a1 : M₁.map (n : V →ₗ[ZMod 2] V) = M₁ ∨ M₁.map (n : V →ₗ[ZMod 2] V) = M₂)

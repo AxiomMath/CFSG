@@ -39,7 +39,7 @@ private lemma ggDepA_r_mem_span_of_commute {p : ℕ} [Fact p.Prime] (hp2 : p ≠
     abel
   have h_eq : s (r c) = r (s c) := by
     have h := congrArg (fun f => f c) hcomm
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have h2smul : (2 : ZMod p) • (r c) = β (r c) • c := by
     have h1 : s (r c) = r c - β (r c) • c := hs (r c)
     have h2 : s (r c) = -(r c) := by
@@ -193,6 +193,7 @@ private lemma ggWeyl_key_lemma {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Typ
   have hg_eq : ∀ v, g v = v - (β - β'') v • c := by
     intro v
     dsimp [g]
+    rw [mul_apply_eq_comp]
     rw [hs'' v]
     rw [map_sub, map_smul]
     rw [hs v]

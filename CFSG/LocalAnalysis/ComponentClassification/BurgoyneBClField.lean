@@ -90,7 +90,7 @@ theorem quatBlock_fieldFixed (hK : ringChar K ≠ 2) (hn : 3 ≤ n) (σ : K ≃+
     exact ⟨_, rfl⟩
   · intro hmem
     refine not_mem_scalars_of_diag (i := Fin.castAdd m 0) (j := Fin.natAdd 2 ⟨0, hm⟩) ?_ hmem
-    rw [MonoidHom.comp_apply, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+    rw [MonoidHom.comp_apply, SpecialLinearGroup.map_apply_coe,
       Matrix.map_apply, Matrix.map_apply, coe_slBlkR, blkMatR_castAdd, blkMatR_natAdd,
       coe_neg_one_SL2', Matrix.neg_apply, Matrix.one_apply_eq]
     intro h

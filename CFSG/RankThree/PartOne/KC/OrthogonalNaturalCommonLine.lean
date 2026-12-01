@@ -38,8 +38,9 @@ theorem fix_of_isComponent (hinj : Function.Injective (MulAut.conj : T →* MulA
   have hjc : j ∈ Subgroup.centralizer ({a} : Set T) := hCa hj
   have hmem : MulAut.conj j ∈ D ⊓ Subgroup.centralizer ({MulAut.conj a} : Set (MulAut T)) := by
     refine Subgroup.mem_inf.mpr ⟨hD ⟨j, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      (Subgroup.mem_centralizer_singleton_iff.mp hjc).symm]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hjc).map
+      (MulAut.conj : T →* MulAut T)
   have hlayer := CFSG.LocalCores.component_le_layer hC
     (show (⟨MulAut.conj j, hmem⟩ : ↥(D ⊓ Subgroup.centralizer ({MulAut.conj a} :
       Set (MulAut T)))) ∈ (C.map (MulAut.conj : T →* MulAut T)).subgroupOf

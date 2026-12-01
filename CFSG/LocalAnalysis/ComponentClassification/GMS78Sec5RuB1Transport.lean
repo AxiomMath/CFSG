@@ -389,6 +389,7 @@ theorem exists_b1Transport
       have hφa : ((φ ⟨a, haL₀⟩ : ruP) : Equiv.Perm (Fin 4060)) = a' := coe_equiv_symm φ ha'P
       have hcf : c ∈ L₀ ⊓ centralizer ({f} : Set G) := by
         refine mem_inf.mpr ⟨hcL₀, mem_centralizer_singleton_iff.mpr ?_⟩
+        show c * f = f * c
         rw [commute_iff_coe_equiv φ hcL₀ hfL₀, hφf, hφc]
         exact hc'z
       have haA : a ∈ gmsA L T := by
@@ -411,6 +412,7 @@ theorem exists_b1Transport
   have hφg5 : ((φ ⟨g₅, hg5L₀⟩ : ruP) : Equiv.Perm (Fin 4060)) = g₅n := coe_equiv_symm φ hg5P
   have hg5f : g₅ ∈ L₀ ⊓ centralizer ({f} : Set G) := by
     refine mem_inf.mpr ⟨hg5L₀, mem_centralizer_singleton_iff.mpr ?_⟩
+    show g₅ * f = f * g₅
     rw [commute_iff_coe_equiv φ hg5L₀ hfL₀, hφf, hφg5]
     exact (hCcent g₅n hN.g5_mem).2
   have hφpow : ∀ (k : ℕ),

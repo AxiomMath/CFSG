@@ -30,7 +30,7 @@ theorem nonempty_centerQuotient_equiv_range {S G : Type*} [Group S] [Group G]
 theorem eq_commutator_of_isComponent {G : Type*} [Group G] (hq : IsQuasisimple (commutator G))
     {M : Subgroup G} (hM : IsComponent M) : M = commutator G := by
   have hsolv : Group.IsSolvable (G ⧸ commutator G) := by
-    have : Group.IsSolvable (Abelianization G) := inferInstance
+    have : Group.IsSolvable (Group.Abelianization G) := inferInstance
     exact this
   exact eq_of_isComponent_of_normal_quasisimple hq hsolv hM
 

@@ -111,7 +111,7 @@ theorem ggQ2s08r4_singleEquiv_involutive {G : Type} [Group G] {Bs L : Subgroup G
     (k : Fin N) :
     ggQ2s08r4_singleEquiv M b k * ggQ2s08r4_singleEquiv M b k = 1 := by
   refine LinearEquiv.ext (R := ZMod 3) (M := M.V) fun v => ?_
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   exact congrArg (fun e : M.V →ₗ[ZMod 3] M.V => e v)
     (ggQ2s08r4_diagLin_involutive M b (ggQ2s08r4_singleSign k)
       (ggQ2s08r4_singleSign_sq k))

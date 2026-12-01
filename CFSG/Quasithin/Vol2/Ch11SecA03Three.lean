@@ -88,7 +88,7 @@ theorem stmt11_0_3_three (h325 : Stmt3_2_5) (h1102 : Stmt11_0_2) (h324 : TmpL6_3
     · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       obtain ⟨k, hk⟩ := ((isPGroup_fsuV h).to_le
         (inf_le_left : fsuV T I ⊓ Subgroup.centralizer (L : Set G) ≤ fsuV T I)).exists_card_eq
-      rw [E3.mQuot, Subgroup.relIndex_bot_left, hk, padicValNat.prime_pow]
+      rw [E3.mQuot, Subgroup.relIndex_bot_left, hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       rw [hk] at hcard
       exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hcard
     · have hne : fsuCVM T L I ≠ ⊥ := by

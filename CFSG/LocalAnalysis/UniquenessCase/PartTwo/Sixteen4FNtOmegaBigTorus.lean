@@ -76,7 +76,7 @@ theorem w183_torus_exists {K V : Type} [Field K] [Finite K] [CharP K 2] [AddComm
     congr 1
     field_simp
   · intro z hz
-    rw [LinearEquiv.mul_apply, shortWeyl_inv P hav hdav, shortWeyl_perp P hav hdav hz]
+    rw [mul_apply_eq_comp, shortWeyl_inv P hav hdav, shortWeyl_perp P hav hdav hz]
     have hw : z - (polar Q z (α • v) * (Q (α • v))⁻¹) • α • v =
         z - (polar Q z v * (Q v)⁻¹) • v := by
       rw [polar_smul_right_eq, hQav, smul_smul, hα]
@@ -105,9 +105,9 @@ theorem w183_torus_hom {K V : Type} [Field K] [AddCommGroup V] [Module K V]
       W183Torus P (c * c') (d * d') := by
     rintro c c' d d' ⟨h1, h2, h3⟩ ⟨h1', h2', h3'⟩
     refine ⟨?_, ?_, fun z hz => ?_⟩
-    · rw [LinearEquiv.mul_apply, h1', map_smul, h1, smul_smul, mul_comm]
-    · rw [LinearEquiv.mul_apply, h2', map_smul, h2, smul_smul, mul_inv, mul_comm]
-    · rw [LinearEquiv.mul_apply, h3' z hz, h3 z hz]
+    · rw [mul_apply_eq_comp, h1', map_smul, h1, smul_smul, mul_comm]
+    · rw [mul_apply_eq_comp, h2', map_smul, h2, smul_smul, mul_inv, mul_comm]
+    · rw [mul_apply_eq_comp, h3' z hz, h3 z hz]
   have hone : W183Torus P 1 (1 : V ≃ₗ[K] V) :=
     ⟨by simp, by simp, fun z _ => rfl⟩
   choose! D hDE hDT using hex

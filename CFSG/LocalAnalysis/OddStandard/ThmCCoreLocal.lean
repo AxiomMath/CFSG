@@ -41,6 +41,7 @@ theorem alt2_action {Y : Type*} [Group Y] [Finite Y] (P : Subgroup Y) [P.Normal]
       ∀ m ∈ N, θ m = 1 := by
     intro θ hθ hPθ m hm
     have hnorm : (N.map θ).Normal := Subgroup.Normal.map inferInstance θ hθ
+    have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     rcases hnorm.eq_bot_or_eq_top with hbot | htop
     · have : θ m ∈ N.map θ := ⟨m, hm, rfl⟩
       rw [hbot] at this

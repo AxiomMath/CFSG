@@ -98,9 +98,8 @@ theorem sec8t84_rank_lift {A : Type} [Group A] [Finite A] (N V : Subgroup A) [N.
       have hc : ∀ a ∈ Ē, ∀ b ∈ zpowers sbar, a * b = b * a := by
         intro a ha b hb
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-        have hcomm : Commute a sbar := by
-          rw [commute_iff_eq, ← Subgroup.mem_centralizer_singleton_iff]
-          exact hĒle ha
+        have hcomm : Commute a sbar :=
+          Subgroup.mem_centralizer_singleton_iff.mp (hĒle ha)
         exact (hcomm.zpow_right k).eq
       have hd : Ē ⊓ zpowers sbar = ⊥ := by
         have h2 : Nat.card (zpowers sbar) = 2 := by rw [Nat.card_zpowers, horder]

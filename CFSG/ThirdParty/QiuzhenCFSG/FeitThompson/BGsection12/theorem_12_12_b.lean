@@ -501,7 +501,9 @@ private theorem CFSG.section12_complementToMsigma_ne_bot
   have hcomm_lt : commutator M < (⊤ : Subgroup M) :=
     Group.IsSolvable.commutator_lt_top_of_nontrivial (G := M)
   have hcomm_top : commutator M = (⊤ : Subgroup M) := by
-    simpa [derivedSubgroup, derivedSeries_one, _root_.commutator_def] using hder_top
+    have h := hder_top
+    rw [show derivedSubgroup M = commutator M from Subgroup.derivedSeries_one M] at h
+    exact h
   exact hcomm_lt.ne hcomm_top
 
 private theorem CFSG.section12_frobeniusJoinWithKernel_of_trivial_centralizers
@@ -1555,7 +1557,7 @@ private theorem CFSG.section12_quotientPrime_of_sylow_not_le_normal
       simpa [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def, Subgroup.conjBy,
         Subgroup.mem_map] using hx
     rcases hxconj with ⟨a, haE, haP, rfl⟩
-    exact Subgroup.Normal.conj_mem inferInstance _ (hP_le_Ksub haP) g
+    exact Subgroup.Normal.conj_mem _ (hP_le_Ksub haP) g
   have hQE_le_K : section10AmbientSylowSubgroup E Qe ≤ K := by
     intro x hxQ
     rcases Subgroup.mem_map.mp hxQ with ⟨y, hyQe, rfl⟩

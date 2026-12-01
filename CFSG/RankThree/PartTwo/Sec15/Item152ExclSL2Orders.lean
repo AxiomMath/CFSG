@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Defs
 import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Tools
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -37,7 +38,7 @@ theorem isEmpty_mulEquiv_PSL2_of_card {X : Type*} [Group X] {N : ℕ} (hp2 : p �
   refine ⟨fun e => hne ?_⟩
   rw [← two_mul_card_PSL2 hp2, Nat.card_congr e.toEquiv, hX]
 
-theorem card_projSL_three_seven [Fact (Nat.Prime 7)] :
+theorem card_projSL_three_seven :
     Nat.card (projSL 3 (GaloisField 7 1)) = 1876896 := by
   have h := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 7 1)
   rw [GaloisField.card 7 1 (by norm_num)] at h

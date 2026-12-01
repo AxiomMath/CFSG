@@ -77,12 +77,12 @@ theorem exists_rep_of_isSL3
     calc
       Layer.binPsi θ y (ρ s u) =
           Layer.binPsi θ (y * ((α s : ↥L) : MulAut I)) u := by
-        rw [hρapply, map_mul, LinearEquiv.mul_apply]
+        rw [hρapply, map_mul, mul_apply_eq_comp]
       _ = Layer.binPsi θ (((α s' : ↥L) : MulAut I) * y) u := by
         rw [show y * ((α s : ↥L) : MulAut I) =
           ((α s' : ↥L) : MulAut I) * y by rw [hval]; group]
       _ = Layer.binPsi θ ((α s' : ↥L) : MulAut I) (Layer.binPsi θ y u) := by
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
   obtain ⟨t, htX, htord, htval⟩ :=
     CFSG.Quasithin.E3.exists_involution_rkIdx_fixV_eq_mParam X hX
   have ht2 : t * t = 1 := by
@@ -98,7 +98,8 @@ theorem exists_rep_of_isSL3
     change Module.finrank (ZMod 2)
         (LinearMap.range ((Layer.binPsi θ t).toLinearMap - 1)) =
       padicValNat 2 (fixV (Subgroup.zpowers t)).index
-    rw [CFSG.Quasithin.B45Sz.index_fixV_zpowers_eq θ t, padicValNat.prime_pow]
+    rw [CFSG.Quasithin.B45Sz.index_fixV_zpowers_eq θ t, Nat.padicValNat_def,
+      Nat.multiplicity_prime_pow]
   refine ⟨K, hKf, Fintype.ofFinite K, hKchar, U, hUadd, hUmod, hUfin, θ, α, ρ,
     ?_, ⟨hαsurj, hαker, hαscal⟩, ?_, hρapply, hρirr, hinter, ⟨t, htX, ht2, htne, htrank⟩⟩
   · rw [← Nat.card_eq_fintype_card]

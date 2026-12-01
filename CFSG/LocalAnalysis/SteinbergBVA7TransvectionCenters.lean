@@ -33,7 +33,7 @@ theorem id_add_smulRight_mul {u : V} {f g : Dual (ZMod 2) V} (hf : f u = 0) :
       (LinearMap.id + (f + g).smulRight u : Module.End (ZMod 2) V) := by
   ext x
   have h1 : f (x + g x • u) = f x := by rw [map_add, map_smul, hf, smul_zero, add_zero]
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply,
     LinearMap.smulRight_apply, h1, add_smul]
   abel
 
@@ -42,7 +42,7 @@ theorem id_add_smulRight_mul_same {x y : V} {h : Dual (ZMod 2) V} (hy : h y = 0)
       (LinearMap.id + h.smulRight (x + y) : Module.End (ZMod 2) V) := by
   ext z
   have h1 : h (z + h z • y) = h z := by rw [map_add, map_smul, hy, smul_zero, add_zero]
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply,
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply,
     LinearMap.smulRight_apply, h1, smul_add]
   abel
 
@@ -55,8 +55,8 @@ theorem conj_id_add_smulRight (a : LinearMap.GeneralLinearGroup (ZMod 2) V) (u :
   ext x
   have h1 : (a : Module.End (ZMod 2) V)
       (((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) x) = x := by
-    rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
-  simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.id_apply,
+    rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
+  simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.id_apply,
     LinearMap.smulRight_apply, map_add, map_smul, h1, LinearMap.comp_apply]
 
 theorem eq_of_id_add_smulRight_eq {u v : V} {f g : Dual (ZMod 2) V} (hu : u ≠ 0) (hf : f ≠ 0)
@@ -144,11 +144,11 @@ theorem finrank_centerFunctionals_le [FiniteDimensional (ZMod 2) V]
   set A := (a : Module.End (ZMod 2) V)
   set A' := ((a⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V)
   have hA'A : ∀ x, A' (A x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
   have hAA' : ∀ x, A (A' x) = x := fun x => by
-    rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
   have hmaps : ∀ k ∈ centerFunctionals N (A u), A.dualMap k ∈ centerFunctionals N u := by
     rintro k ⟨hk, n, hn, hnk⟩
     refine ⟨by rw [LinearMap.dualMap_apply]; exact hk, a⁻¹ * n * a, ?_, ?_⟩
@@ -174,8 +174,8 @@ theorem finrank_centerFunctionals_eq [FiniteDimensional (ZMod 2) V]
       finrank (ZMod 2) (centerFunctionals N u) := by
   refine le_antisymm (finrank_centerFunctionals_le ha u) ?_
   have h := finrank_centerFunctionals_le (inv_mem ha) ((a : Module.End (ZMod 2) V) u)
-  rwa [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply] at h
+  rwa [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self] at h
 
 theorem mem_transvectionCenters {u : V} :
     u ∈ transvectionCenters N ↔ u ≠ 0 ∧ centerFunctionals N u ≠ ⊥ :=
@@ -192,7 +192,7 @@ theorem exists_mem_apply_eq_of_incidence {x y : V} {f g : Dual (ZMod 2) V}
   have h2 : (LinearMap.id + f.smulRight x : Module.End (ZMod 2) V) (x + y) = y := by
     rw [LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply, map_add, hfx, hfy,
       zero_add, one_smul, add_comm x y, add_assoc, add_self_eq_zero, add_zero]
-  rw [Units.val_mul, Module.End.mul_apply, hnf, hmg, h1, h2]
+  rw [Units.val_mul, mul_apply_eq_comp, hnf, hmg, h1, h2]
 
 theorem le_of_one_way {x y : V} {f : Dual (ZMod 2) V} (hf : f ∈ centerFunctionals N x)
     (hfy : f y = 1) (hyx : ∀ g ∈ centerFunctionals N y, g x = 0) :
@@ -443,7 +443,7 @@ theorem binary_transvection_center_reciprocity [FiniteDimensional (ZMod 2) V]
       obtain ⟨hb, hc, f, hf, hfc⟩ := hbc
       obtain ⟨g, hg, hgb⟩ := hrecip _ hb _ hc ⟨f, hf, hfc⟩
       obtain ⟨a, ha, hab⟩ := exists_mem_apply_eq_of_incidence hf hfc hg hgb
-      exact ⟨a * n, mul_mem ha hn, by rw [Units.val_mul, Module.End.mul_apply, hnu, hab]⟩
+      exact ⟨a * n, mul_mem ha hn, by rw [Units.val_mul, mul_apply_eq_comp, hnu, hab]⟩
   obtain ⟨t₀, ht₀⟩ := hDne
   have hu₀ := (hcenter t₀ ht₀).1
   have hdim : ∀ u ∈ transvectionCenters N,

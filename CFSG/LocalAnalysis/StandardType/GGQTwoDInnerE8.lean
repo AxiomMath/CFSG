@@ -944,7 +944,7 @@ private lemma ggQ2xE8_isIso_one {n : ℕ} : ggQ2xE8_IsIso (1 : GGBCV n ≃ₗ[ZM
 private lemma ggQ2xE8_isIso_mul {n : ℕ} {a b : GGBCV n ≃ₗ[ZMod 3] GGBCV n}
     (ha : ggQ2xE8_IsIso a) (hb : ggQ2xE8_IsIso b) : ggQ2xE8_IsIso (a * b) := by
   intro x y
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ha, hb]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ha, hb]
 
 private lemma ggQ2xE8_isIso_inv {n : ℕ} {a : GGBCV n ≃ₗ[ZMod 3] GGBCV n}
     (ha : ggQ2xE8_IsIso a) : ggQ2xE8_IsIso a⁻¹ := by
@@ -965,7 +965,7 @@ lemma ggQ2xE8_conj_refl {n : ℕ} (b : GGBCV n ≃ₗ[ZMod 3] GGBCV n)
   have hbv : (b c) ⬝ᵥ v = c ⬝ᵥ (b.symm v) := by
     conv_lhs => rw [← LinearEquiv.apply_symm_apply b v]
     rw [hb c (b.symm v)]
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, ggQ2xE8_refl_apply, ggQ2xE8_refl_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ggQ2xE8_refl_apply, ggQ2xE8_refl_apply,
     map_add, map_smul, LinearEquiv.apply_symm_apply, hbc, hbv]
 
 private lemma ggQ2xE8_Drefl_conj (ε : ZMod 3) (hε : ε = 1 ∨ ε = -1)

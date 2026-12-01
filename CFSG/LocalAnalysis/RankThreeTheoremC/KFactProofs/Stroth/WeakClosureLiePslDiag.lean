@@ -55,7 +55,7 @@ theorem wcOn_projSL_of_dvd_sub_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {F :
   have hva : (Nat.card F - 1).factorization p = CrossNum.crossA p (Nat.card F) := by
     rw [Nat.factorization_def _ hp]
     unfold CrossNum.crossA
-    rw [he1, pow_one]
+    rw [he1, pow_one, Nat.padicValNat_def]
   have hdvd : p ^ CrossNum.crossA p (Nat.card F) ∣ Nat.card F - 1 := by
     have := CrossNum.pow_crossA_dvd (q := Nat.card F) (p := p) hpq'
     rwa [he1, pow_one] at this
@@ -101,7 +101,8 @@ theorem wcOn_projSL_of_dvd_sub_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {F :
   · push Not at hnp
     have hv : (Nat.card (StatedProj (StatedSL n F))).factorization p = a * (n - 1) := by
       have h0 : padicValNat p n.factorial = 0 := by
-        apply padicValNat.eq_zero_of_not_dvd
+        rw [Nat.padicValNat_def]
+        apply multiplicity_eq_zero_of_not_dvd
         intro hdvd'
         have := (Nat.Prime.dvd_factorial hp).1 hdvd'
         omega

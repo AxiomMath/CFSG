@@ -28,7 +28,7 @@ theorem solvable_of_card_five_mul_two_pow {T : Type*} [Group T] [Finite T] {j : 
   have : Subsingleton (Sylow 5 T) := (Finite.card_le_one_iff_subsingleton).1 hn.le
   have hFn : (F : Subgroup T).Normal := Sylow.normal_of_subsingleton F
   have : Group.IsSolvable (F : Subgroup T) :=
-    @IsNilpotent.to_isSolvable _ _ (F.isPGroup).isNilpotent
+    @Group.IsNilpotent.to_isSolvable _ _ (F.isPGroup).isNilpotent
   have hidx : ¬ 5 ∣ (F : Subgroup T).index := F.not_dvd_index
   have hidx2 : (F : Subgroup T).index ∣ 2 ^ j := by
     have h1 : (F : Subgroup T).index ∣ 5 * 2 ^ j := hT ▸ Subgroup.index_dvd_card _
@@ -36,7 +36,7 @@ theorem solvable_of_card_five_mul_two_pow {T : Type*} [Group T] [Finite T] {j : 
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hidx2
   have hQ : IsPGroup 2 (T ⧸ (F : Subgroup T)) :=
     IsPGroup.of_card (n := k) (by rw [← Subgroup.index_eq_card, hk])
-  have : Group.IsSolvable (T ⧸ (F : Subgroup T)) := @IsNilpotent.to_isSolvable _ _ hQ.isNilpotent
+  have : Group.IsSolvable (T ⧸ (F : Subgroup T)) := @Group.IsNilpotent.to_isSolvable _ _ hQ.isNilpotent
   exact Group.isSolvable_of_ker_le_range (F : Subgroup T).subtype
     (QuotientGroup.mk' (F : Subgroup T)) (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
@@ -48,7 +48,7 @@ theorem index_five_two_subgroup_solvable {P : Type*} [Group P] [Finite P] (Q : S
     rw [hφ, ← Subgroup.normalCore_eq_ker]
     exact Subgroup.normalCore_le Q
   have hK2 : IsPGroup 2 φ.ker := hQ.to_le hker
-  have : Group.IsSolvable φ.ker := @IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
+  have : Group.IsSolvable φ.ker := @Group.IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
   have hcardQ : Nat.card (P ⧸ Q) = 5 := by rw [← Subgroup.index_eq_card, hidx]
   have hperm : Nat.card (Equiv.Perm (P ⧸ Q)) = 120 := by
     classical

@@ -160,6 +160,7 @@ theorem no_perfect_centralizing_invol {J H : Subgroup G} (hJ : IsA7Bar J) (hHJ :
   have hcentρ : Hρ ≤ centralizer {ρ v'} := by
     rintro _ ⟨h, hh, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show ρ h * ρ v' = ρ v' * ρ h
     have hhH : (h : G) ∈ H := hh
     rw [← map_mul, ← map_mul]
     congr 1

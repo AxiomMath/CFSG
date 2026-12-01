@@ -31,7 +31,7 @@ theorem short_Ccomponent_centralizes_every_distinct_Ccomponent {H : Type*} [Grou
   have hinj := map_injOn_cComp_top π hCsolv
   have hQ : blockQ K₁ = (CFSG.pCore 2 K₁).map K₁.subtype := by
     show (CFSG.Open.pCore 2 K₁).map K₁.subtype = _
-    try with_reducible rfl
+    with_reducible rfl
   have hQC : blockQ K₁ = K₁ ⊓ C := by
     have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {⟨2, Nat.prime_two⟩}
       hK₁.2.2.1

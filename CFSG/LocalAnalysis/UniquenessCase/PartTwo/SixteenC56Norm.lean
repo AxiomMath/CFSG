@@ -57,7 +57,7 @@ theorem card_fixed_le_of_singular_commutator {g : MulAut W}
   · exact S.card_fixed_le_of_semilinear hσ1 hσ
 
 theorem rk_top_eq {m : ℕ} (hSK : Nat.card S.K = 2 ^ m) : rk (⊤ : Subgroup W) = 4 * m := by
-  rw [rk_top, rk, S.card_eq, hSK, ← pow_mul, padicValNat.prime_pow]
+  rw [rk_top, rk, S.card_eq, hSK, ← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ring
 
 end OmegaModel

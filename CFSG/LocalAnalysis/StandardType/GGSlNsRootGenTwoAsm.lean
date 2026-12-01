@@ -16,7 +16,7 @@ private abbrev PairIndex (s : ℕ) : Type := {x : Fin s × Fin s // x.1 ≠ x.2}
 
 private theorem cover_avoid_of_one_le
     {K : Type} [Field K] [Finite K] [Fintype K] [CharP K 2] {n s r : ℕ}
-    {g : K[X]} [Fact (Irreducible g)] [Fact (Nat.Prime 3)]
+    {g : K[X]} [Fact (Irreducible g)]
     {ε : Fin n ≃ (Fin (rootPB g).dim × Fin s) ⊕ Fin r}
     {hC : (rootMat g).det = 1} {hCp : rootMat g ^ 3 = 1}
     {hgd : g ∣ cyclotomic 3 K} {hpK : 3 ∣ Nat.card K + 1}
@@ -139,7 +139,7 @@ private theorem cover_avoid_of_one_le
 
 private theorem cover_avoid_of_eq_zero
     {K : Type} [Field K] [Finite K] [Fintype K] [CharP K 2] {n s r : ℕ}
-    {g : K[X]} [Fact (Irreducible g)] [Fact (Nat.Prime 3)]
+    {g : K[X]} [Fact (Irreducible g)]
     {ε : Fin n ≃ (Fin (rootPB g).dim × Fin s) ⊕ Fin r}
     {hC : (rootMat g).det = 1} {hCp : rootMat g ^ 3 = 1}
     {hgd : g ∣ cyclotomic 3 K} {hpK : 3 ∣ Nat.card K + 1}

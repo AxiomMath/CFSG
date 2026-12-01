@@ -35,7 +35,7 @@ theorem sq_eq_one_of_mem_scalars (hQ : (polarBilin Q).Nondegenerate) [Nontrivial
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right ha₀)
   apply LinearEquiv.ext
   intro v
-  rw [pow_two, LinearEquiv.mul_apply, hc, hc, smul_smul, ← pow_two, hc2, one_smul]
+  rw [pow_two, mul_apply_eq_comp, hc, hc, smul_smul, ← pow_two, hc2, one_smul]
   rfl
 
 theorem scalarKernel_data (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]

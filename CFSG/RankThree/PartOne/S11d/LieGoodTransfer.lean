@@ -301,11 +301,11 @@ theorem lieGoodComponent_of_tags (hOdd : OddCenterLie)
     intro g hg hgo
     obtain ⟨hgJu, hgd⟩ := Subgroup.mem_inf.mp hg
     obtain ⟨hgJ, hgu⟩ := Subgroup.mem_inf.mp hgJu
-    have hgd' : g * d = d * g := Subgroup.mem_centralizer_singleton_iff.mp hgd
-    have hgu' : g * u = u * g := Subgroup.mem_centralizer_singleton_iff.mp hgu
+    have hgd' : g * d = d * g := (Subgroup.mem_centralizer_singleton_iff.mp hgd).eq
+    have hgu' : g * u = u * g := (Subgroup.mem_centralizer_singleton_iff.mp hgu).eq
     set gJ : ↥J := ⟨g, hgJ⟩ with hgJdef
     have hgC : π gJ ∈ Subgroup.centralizer ({π dJ} : Set (↥J ⧸ Subgroup.center ↥J)) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       exact congrArg π (Subtype.ext hgd')
     have hgα : α (π gJ) = π gJ := by
       change centerQuotientConj J ⟨u, hu⟩ (gJ : ↥J ⧸ Subgroup.center ↥J) =

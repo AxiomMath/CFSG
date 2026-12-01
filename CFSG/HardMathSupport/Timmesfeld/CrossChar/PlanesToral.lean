@@ -32,7 +32,7 @@ theorem isAlgebraic_zmod_algebraicClosure_of_finite (K : Type) [Field K] [Finite
     congrArg Subtype.val (FiniteField.pow_card (⟨y, IntermediateField.mem_adjoin_simple_self K y⟩ :
       K⟮y⟯))
   refine ⟨Polynomial.X ^ Fintype.card K⟮y⟯ - Polynomial.X,
-    FiniteField.X_pow_card_sub_X_ne_zero (ZMod ℓ) Fintype.one_lt_card, ?_⟩
+    Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, ?_⟩
   rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
 
 section Descent
@@ -184,8 +184,8 @@ theorem mem_kernelWeylGroup_one (w : WeylGroup τ) :
       kernelWeylGroup (1 : Multiplicative (Fin τ.rank → ℤ) →* Unit) := by
     rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
-    exact Subgroup.subset_closure ⟨1, i, ⟨isRoot_single τ i, rfl⟩, by group⟩
-  rw [(coxeterSystem τ).subgroup_closure_range_simple] at hle
+    exact Subgroup.subset_closure ⟨1, i, ⟨IsRoot.smul (isRoot_single τ i) 1, rfl⟩, by group⟩
+  rw [(coxeterSystem τ).subgroupClosure_range_simple] at hle
   exact hle (Subgroup.mem_top w)
 
 theorem weylQuotientHom_torus_mul {L : Type} [Field L] {k : ModGL τ L}

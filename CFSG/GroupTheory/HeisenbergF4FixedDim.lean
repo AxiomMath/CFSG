@@ -341,12 +341,12 @@ theorem fixedSpace_finrank_eq_one
     · rintro w ⟨v, rfl⟩
       have hsub : (T - 1) * P = 0 := by
         rw [sub_mul, hTP, one_mul, sub_self]
-      simpa [Module.End.mul_apply] using congrArg (fun f : W →ₗ[F4] W => f v) hsub
+      simpa [mul_apply_eq_comp] using congrArg (fun f : W →ₗ[F4] W => f v) hsub
     · intro w hw
       have hTw : T w = w := by
-        simpa [Module.End.one_apply] using sub_eq_zero.mp hw
+        simpa [one_apply_eq_self] using sub_eq_zero.mp hw
       have hT2w : (T ^ 2) w = w := by
-        rw [pow_two, Module.End.mul_apply, hTw, hTw]
+        rw [pow_two, mul_apply_eq_comp, hTw, hTw]
       refine ⟨w, ?_⟩
       change w + T w + (T ^ 2) w = w
       rw [hTw, hT2w]

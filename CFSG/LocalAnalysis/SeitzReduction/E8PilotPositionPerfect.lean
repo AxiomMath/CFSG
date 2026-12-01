@@ -347,7 +347,7 @@ theorem exists_perfect_le_of_mulEquiv_of_forall {G : Type*} [Group G] {L : Subgr
     exact (e.symm p).2
   · rintro _ ⟨p, hp, rfl⟩
     have h := mem_centralizer_singleton_iff.1 (hPc hp)
-    rw [mem_centralizer_singleton_iff, ← hφw, ← map_mul, ← map_mul, h]
+    simpa [mem_centralizer_singleton_iff, hφw] using h.map φ
 
 theorem exists_perfect_le_of_mulEquiv_E8 {G : Type*} [Group G] {L : Subgroup G} {K : Type}
     [Field K] [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) (e : L ≃* adjointGroup .E8 K) :

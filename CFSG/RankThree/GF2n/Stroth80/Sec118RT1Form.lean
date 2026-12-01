@@ -184,7 +184,7 @@ theorem Ctx.action_fixes_orthogonal_of_mem_XbarH (hc : Ctx M Q Z B)
       hc.mem_cmComm_of_act h φ hφπ ((s : ↥(H0 M Z))⁻¹).2 hy
     have hiso := (isometry_of_π h (s : ↥(H0 M Z)) (hφπ s)).2
     have e1 : φ (s : ↥(H0 M Z)) (φ ((s : ↥(H0 M Z))⁻¹) y) = y := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
       rfl
     have e2 := hiso (φ ((s : ↥(H0 M Z))⁻¹) y) z
     rw [e1] at e2

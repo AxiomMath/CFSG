@@ -11,7 +11,7 @@ open CFSG.Open Equiv
 
 theorem hom_apply_eq_one_of_isPerfect {J : Type*} [Group J] (hJ : Group.IsPerfect J) {B : Type*}
     [CommGroup B] (f : J →* B) (j : J) : f j = 1 := by
-  have h1 : commutator J ≤ f.ker := Abelianization.commutator_subset_ker f
+  have h1 : commutator J ≤ f.ker := Group.Abelianization.commutator_le_ker f
   have h2 : commutator J = ⊤ := hJ.commutator_eq_top
   exact h1 (h2 ▸ Subgroup.mem_top j)
 

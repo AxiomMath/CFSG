@@ -103,7 +103,7 @@ theorem eichler_mul {u v w : V} (hv : polar Q u v = 0) (hw : polar Q u w = 0) :
   by_cases hu : Q u = 0
   · have hvw : polar Q u (v + w) = 0 := by rw [polar_add_right, hv, hw, add_zero]
     exact LinearEquiv.ext fun x => by
-      rw [LinearEquiv.mul_apply, eichler_apply hu hv, eichler_apply hu hw, eichler_apply hu hvw]
+      rw [mul_apply_eq_comp, eichler_apply hu hv, eichler_apply hu hw, eichler_apply hu hvw]
       exact eichlerLin_comp hu hv hw x
   · rw [eichler_of_map_ne_zero hu, eichler_of_map_ne_zero hu, eichler_of_map_ne_zero hu, mul_one]
 
@@ -145,7 +145,7 @@ theorem eichler_conj {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthog
     refine LinearEquiv.ext fun x => ?_
     have hx : ∀ y, polar Q (g⁻¹ x) y = polar Q x (g y) := fun y => by
       rw [← polar_map_of_mem hg, LinearEquiv.apply_inv_apply']
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, eichler_apply h.1 h.2, eichler_apply hgu hgw,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, eichler_apply h.1 h.2, eichler_apply hgu hgw,
       map_sub, map_add, map_smul, map_smul, LinearEquiv.apply_inv_apply', hx, hx, map_of_mem hg]
   · have h' : ¬(Q (g u) = 0 ∧ polar Q (g u) (g w) = 0) := by
       rwa [map_of_mem hg, polar_map_of_mem hg]

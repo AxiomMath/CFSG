@@ -50,7 +50,7 @@ theorem exists_mem_closure_rootRefl_apply_eq
     rw [LinearEquiv.coe_inv]
     apply a.injective
     rw [LinearEquiv.apply_symm_apply, hav]
-  rw [LinearEquiv.mul_apply, hinv, hbw]
+  rw [mul_apply_eq_comp, hinv, hbw]
 
 theorem e6Weyl_le_closure_insert (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : ZMod 3))
     (hV : Nat.card V = 3 ^ 5) (hB : ∀ i v, B (h i) v = α i v) (hα : ∀ i, α i (h i) = 2)

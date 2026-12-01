@@ -71,14 +71,14 @@ theorem exists_common_basis_aux (m : ℕ) :
     have hcG := isPairCompatible_of_least hG hj1 hjN hej hfG
     set Z := B.orthogonal (span K {e, f}) with hZdef
     have hZ : finrank K Z = 2 * m := by
-      have h : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hnd hfe
+      have h : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hfe
       omega
     obtain ⟨c, hc, hcF', hcG'⟩ := ih (B.restrict Z) (fun z => hB.self_eq_zero z)
       (hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd) hZ N _ N' _
       (isSelfDualChain_comap hB hfe hF hcF) (isSelfDualChain_comap hB hfe hG hcG)
     have hc' : ∀ x y, B (c x) (c y) = Matrix.J (Fin m) K x y := fun x y => by
       rw [← hc x y, BilinForm.restrict_apply, LinearMap.domRestrict_apply]
-    obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hnd hfe c hc'
+    obtain ⟨b, hb, hbd⟩ := hB.exists_basis_apply_eq_J_of_basis_orthogonal_span_pair hfe c hc'
     have hb_inl0 : b (Sum.inl 0) = e := by rw [hbd]; simp
     have hb_inr0 : b (Sum.inr 0) = f := by rw [hbd]; simp
     have hb_inl : ∀ y : Fin m, b (Sum.inl y.succ) = c (Sum.inl y) := fun y => by

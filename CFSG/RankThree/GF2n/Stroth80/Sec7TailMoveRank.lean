@@ -56,7 +56,7 @@ theorem finrank_range_opm_mul_ge (B : LinearMap.BilinForm K E) (hnd : B.Nondegen
   have hmul : ∀ c d : E ≃ₗ[K] E, ∀ x : E,
       opm (c * d) x = opm c x + opm d x + opm c (opm d x) := by
     intro c d x
-    simp only [opm_apply, LinearEquiv.mul_apply, map_sub]
+    simp only [opm_apply, mul_apply_eq_comp, map_sub]
     abel
   have hcomm : ∀ x : E, opm a (opm b x) = opm b (opm a x) := by
     intro x

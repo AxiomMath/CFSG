@@ -169,7 +169,9 @@ theorem normalizer_inf_eq_centralizer_inf {E : Type} [Field E] [Finite E]
     exact hXodd _ this
   have hYc : X'.map Ψ ≤ centralizer ({Ψ A'} : Set (PSL2 E)) := by
     rintro _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    show Ψ x * Ψ A' = Ψ A' * Ψ x
+    rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hx' : (x : M) ∈ X := hx

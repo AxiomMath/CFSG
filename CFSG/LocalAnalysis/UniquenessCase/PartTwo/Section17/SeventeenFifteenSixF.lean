@@ -286,7 +286,7 @@ theorem s1715six_sig_eq_three (D : Data G) {V L : Subgroup G}
   have hconj_mem : ∀ g ∈ Y, ∀ c ∈ Cc, (g : A) * c * (g : A)⁻¹ ∈ Cc := by
     intro g hg c hc
     have hcY : c ∈ Y := hCY hc
-    have hmem := Subgroup.Normal.conj_mem hCn ⟨c, hcY⟩ (Subgroup.mem_subgroupOf.mpr hc) ⟨g, hg⟩
+    have hmem := @Subgroup.Normal.conj_mem _ _ _ hCn ⟨c, hcY⟩ (Subgroup.mem_subgroupOf.mpr hc) ⟨g, hg⟩
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using Subgroup.mem_subgroupOf.mp hmem
   have hmapconj : ∀ g ∈ Y, Cc.map (MulAut.conj g).toMonoidHom = Cc := by
     intro g hg

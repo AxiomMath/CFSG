@@ -136,7 +136,7 @@ private lemma exists_agree_of_isMultiplyPretransitive
   obtain ⟨k, hk⟩ := exists_smul_eq (M := G) ι₁ ι₂
   refine ⟨(k : Perm α), k.2, fun b hb => ?_⟩
   have happ : (k • ι₁) (e.symm ⟨b, hb⟩) = ι₂ (e.symm ⟨b, hb⟩) := by rw [hk]
-  rw [Function.Embedding.smul_apply] at happ
+  rw [smul_apply] at happ
   have hb1 : ι₁ (e.symm ⟨b, hb⟩) = b := by
     rw [hι₁]
     exact congrArg Subtype.val (e.apply_symm_apply ⟨b, hb⟩)

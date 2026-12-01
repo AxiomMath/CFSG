@@ -107,7 +107,7 @@ private theorem l04fD1_r_refl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : GGLinRefl (r i) := by
   constructor
   · ext v
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     change r i (r i v) = v
     rw [C.lin.refl_form i (r i v),
       C.lin.refl_form i v, map_sub, map_smul, l04fD1_pair_diag C i]

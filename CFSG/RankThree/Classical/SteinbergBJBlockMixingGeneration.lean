@@ -39,10 +39,10 @@ theorem blockLower_apply (C : U →ₗ[K] V) (p : U × V) : blockLower C p = (p.
   rfl
 
 theorem blockUpper_add (B B' : V →ₗ[K] U) : blockUpper (B + B') = blockUpper B * blockUpper B' := by
-  ext p <;> simp [blockUpper_apply, LinearEquiv.mul_apply, add_assoc, add_comm (B p.2)]
+  ext p <;> simp [blockUpper_apply, add_assoc, add_comm (B p.2)]
 
 theorem blockLower_add (C C' : U →ₗ[K] V) : blockLower (C + C') = blockLower C * blockLower C' := by
-  ext p <;> simp [blockLower_apply, LinearEquiv.mul_apply, add_assoc, add_comm (C p.1)]
+  ext p <;> simp [blockLower_apply, add_assoc, add_comm (C p.1)]
 
 theorem blockUpper_zero : blockUpper (0 : V →ₗ[K] U) = 1 := by
   ext p <;> simp [blockUpper_apply]
@@ -60,25 +60,25 @@ theorem conj_left_blockUpper (g : U ≃ₗ[K] U) (D : V →ₗ[K] U) :
     g.prodCongr (LinearEquiv.refl K V) * blockUpper D * (g.prodCongr (LinearEquiv.refl K V))⁻¹ =
       blockUpper ((g : U →ₗ[K] U) ∘ₗ D) := by
   rw [mul_inv_eq_iff_eq_mul]
-  ext p <;> simp [blockUpper_apply, LinearEquiv.mul_apply]
+  ext p <;> simp [blockUpper_apply]
 
 theorem conj_right_blockUpper (h : V ≃ₗ[K] V) (D : V →ₗ[K] U) :
     (LinearEquiv.refl K U).prodCongr h * blockUpper D * ((LinearEquiv.refl K U).prodCongr h)⁻¹ =
       blockUpper (D ∘ₗ (h.symm : V →ₗ[K] V)) := by
   rw [mul_inv_eq_iff_eq_mul]
-  ext p <;> simp [blockUpper_apply, LinearEquiv.mul_apply]
+  ext p <;> simp [blockUpper_apply]
 
 theorem conj_right_blockLower (h : V ≃ₗ[K] V) (C : U →ₗ[K] V) :
     (LinearEquiv.refl K U).prodCongr h * blockLower C * ((LinearEquiv.refl K U).prodCongr h)⁻¹ =
       blockLower ((h : V →ₗ[K] V) ∘ₗ C) := by
   rw [mul_inv_eq_iff_eq_mul]
-  ext p <;> simp [blockLower_apply, LinearEquiv.mul_apply]
+  ext p <;> simp [blockLower_apply]
 
 theorem conj_left_blockLower (g : U ≃ₗ[K] U) (C : U →ₗ[K] V) :
     g.prodCongr (LinearEquiv.refl K V) * blockLower C * (g.prodCongr (LinearEquiv.refl K V))⁻¹ =
       blockLower (C ∘ₗ (g.symm : U →ₗ[K] U)) := by
   rw [mul_inv_eq_iff_eq_mul]
-  ext p <;> simp [blockLower_apply, LinearEquiv.mul_apply]
+  ext p <;> simp [blockLower_apply]
 
 section RankOne
 
@@ -149,7 +149,7 @@ variable {W : Type*} [AddCommGroup W] [Module K W] {ι : Type*} [Fintype ι] [De
     rw [Matrix.toLinearEquiv_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin_one]
     rfl
   map_mul' A B := LinearEquiv.ext fun x => by
-    rw [LinearEquiv.mul_apply, Matrix.toLinearEquiv_apply, Matrix.toLinearEquiv_apply,
+    rw [mul_apply_eq_comp, Matrix.toLinearEquiv_apply, Matrix.toLinearEquiv_apply,
       Matrix.toLinearEquiv_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin_mul b b b]
     rfl
 

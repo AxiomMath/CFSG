@@ -238,7 +238,7 @@ theorem isSolvable_of_isolated_pair [Finite G] {z t : G} (hz : z * z = 1) (ht : 
   set Kx := centralizer ({z'} : Set X) with hKx
   have hmemM : ∀ g ∈ M, g⁻¹ * z' * g = z' ∨ g⁻¹ * z' * g = z' * d' := by
     intro g hg
-    rw [hM, mem_comap, mem_centralizer_singleton_iff, hzb, ← map_mul, ← map_mul, hπeq] at hg
+    rw [hM, mem_comap, mem_centralizer_singleton_iff, commute_iff_eq, hzb, ← map_mul, ← map_mul, hπeq] at hg
     rcases hmemD _ hg with h1 | h1
     · left
       have h2 : z' * g = g * z' := by

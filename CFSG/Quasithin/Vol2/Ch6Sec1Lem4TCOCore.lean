@@ -189,7 +189,7 @@ theorem l216CoreFact_holds : L216CoreFact := by
       exact (upper_conj_zero_zero hτup hxup).symm
     have hmapentry : ∀ g : SL(2, F), ((Matrix.SpecialLinearGroup.map σ.toRingHom g : SL(2, F)) :
         Matrix (Fin 2) (Fin 2) F) = (g : Matrix (Fin 2) (Fin 2) F).map σ := fun g => by
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe]
       rfl
     have hψσ₀up : ((ψ σ₀ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
       rw [hψσ₀]

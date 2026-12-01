@@ -25,7 +25,7 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Bridge.SurjD.Native TauCeti
 private theorem presentation_eq : SporadicName.Ru.presentation = Sporadic.ruPresentation := rfl
 
 theorem generatorCount_eq : Sporadic.ruPresentation.generatorCount = ruSpec.m := by
-  simp [GroupPresentation.generatorCount, ruSpec]
+  simp [ruSpec]
 
 theorem relatorLetters_eq : Sporadic.ruPresentation.relatorLetters = ruSpec.rels := by
   rw [Sporadic.ruPresentation_relatorLetters]

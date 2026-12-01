@@ -80,7 +80,7 @@ private theorem s16k_pow_three_eq_one (hK : Nat.card K = 4) (c : K) (hc : c ≠ 
 
 section Unitary
 
-variable [Fact (Nat.Prime 2)] [CharP K 2]
+variable [CharP K 2]
 
 private theorem s16k_sigma_mul_self (hK : Nat.card K = 4) (c : K) (hc : c ≠ 0) :
     unitaryInvolution K 2 1 c * c = 1 := by

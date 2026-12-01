@@ -97,7 +97,7 @@ theorem fr_comm (s t : Fin 4 → ZMod 3) : fr ι₁ s * fr ι₁ t = fr ι₁ t 
 omit [CharP K 2] in
 theorem fr_comm_apply (s t : Fin 4 → ZMod 3) (v : Fin (2 * 4) → K) :
     fr ι₁ s (fr ι₁ t v) = fr ι₁ t (fr ι₁ s v) := by
-  rw [← Module.End.mul_apply, fr_comm, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, fr_comm, mul_apply_eq_comp]
 
 omit [CharP K 2] in
 theorem fr_cube (s : Fin 4 → ZMod 3) : fr ι₁ s ^ 3 = 1 := by
@@ -107,7 +107,7 @@ omit [CharP K 2] in
 theorem fr_cube_apply (s : Fin 4 → ZMod 3) (v : Fin (2 * 4) → K) :
     fr ι₁ s (fr ι₁ s (fr ι₁ s v)) = v := by
   have h : (fr ι₁ s ^ 3) v = v := by rw [fr_cube]; rfl
-  rwa [pow_succ, pow_succ, pow_one, Module.End.mul_apply, Module.End.mul_apply] at h
+  rwa [pow_succ, pow_succ, pow_one, mul_apply_eq_comp, mul_apply_eq_comp] at h
 
 omit [CharP K 2] in
 theorem fr_injective (s : Fin 4 → ZMod 3) : Function.Injective (fr ι₁ s) := by
@@ -120,7 +120,7 @@ theorem add_self (v : Fin (2 * 4) → K) : v + v = 0 := CharTwo.add_self_eq_zero
 omit [CharP K 2] in
 theorem pr_apply (i : Fin 4) (v : Fin (2 * 4) → K) :
     pr ι₁ i v = fr ι₁ (uvec i) v + fr ι₁ (uvec i) (fr ι₁ (uvec i) v) := by
-  rw [pr, LinearMap.add_apply, sq, Module.End.mul_apply]
+  rw [pr, LinearMap.add_apply, sq, mul_apply_eq_comp]
 
 omit [CharP K 2] in
 theorem finrank_ker_b (h : Frame4 ι₁) (i : Fin 4) :
@@ -146,16 +146,16 @@ omit [CharP K 2] in
 theorem eq_zero_of_fix (h : Frame4 ι₁) {i : Fin 4} {v : Fin (2 * 4) → K}
     (hc : fr ι₁ (1 - uvec i) v = v) (hb : fr ι₁ (uvec i) v = v) : v = 0 := by
   have h1 : fr ι₁ 1 v = v := by
-    rw [← one_sub_uvec_add i, fr_add, Module.End.mul_apply, hb, hc]
+    rw [← one_sub_uvec_add i, fr_add, mul_apply_eq_comp, hb, hc]
   have h2 : v ∈ LinearMap.ker (fr ι₁ 1 - 1) := by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, h1, Module.End.one_apply, sub_self]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, h1, one_apply_eq_self, sub_self]
   rw [h.ker_one_eq_bot] at h2
   exact (Submodule.mem_bot K).mp h2
 
 omit [CharP K 2] in
 theorem mem_plane_iff {i : Fin 4} {v : Fin (2 * 4) → K} :
     v ∈ plane ι₁ i ↔ fr ι₁ (1 - uvec i) v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 theorem eq_of_add_eq_zero {f : Module.End K (Fin (2 * 4) → K)} {v : Fin (2 * 4) → K}
     (h : v + f v = 0) : f v = v := by
@@ -186,7 +186,7 @@ theorem pr_apply_of_mem (h : Frame4 ι₁) {i : Fin 4} {v : Fin (2 * 4) → K}
 
 theorem ker_pr (i : Fin 4) : LinearMap.ker (pr ι₁ i) = LinearMap.ker (fr ι₁ (uvec i) - 1) := by
   ext v
-  rw [LinearMap.mem_ker, LinearMap.mem_ker, pr_apply, LinearMap.sub_apply, Module.End.one_apply]
+  rw [LinearMap.mem_ker, LinearMap.mem_ker, pr_apply, LinearMap.sub_apply, one_apply_eq_self]
   constructor
   · intro h0
     have h1 : fr ι₁ (uvec i) (v + fr ι₁ (uvec i) v) = fr ι₁ (uvec i) 0 := by
@@ -217,7 +217,7 @@ omit [CharP K 2] in
 theorem fix_of_mem_plane (h : Frame4 ι₁) {i j : Fin 4} (hji : j ≠ i) {v : Fin (2 * 4) → K}
     (hv : v ∈ plane ι₁ i) : fr ι₁ (uvec j) v = v := by
   have h1 := (h.kerle (uvec j) (1 - uvec i)).mpr (suppLE_uvec_one_sub hji) hv
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
   exact h1
 
 theorem pr_eq_zero (h : Frame4 ι₁) {i j : Fin 4} (hji : j ≠ i) {v : Fin (2 * 4) → K}
@@ -237,12 +237,12 @@ theorem eq_sum_pr (h : Frame4 ι₁) (v : Fin (2 * 4) → K) : v = ∑ i, pr ι�
   have hfix : ∀ j, fr ι₁ (uvec j) w = w := by
     intro j
     have h2 : w ∈ LinearMap.ker (pr ι₁ j) := hpr j
-    rw [ker_pr, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
+    rw [ker_pr, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
       sub_eq_zero] at h2
     exact h2
   have hc : fr ι₁ (1 - uvec 0) w = w := by
     have e : (1 : Fin 4 → ZMod 3) - uvec 0 = uvec 1 + (uvec 2 + uvec 3) := by decide
-    rw [e, fr_add, fr_add, Module.End.mul_apply, Module.End.mul_apply, hfix 3, hfix 2, hfix 1]
+    rw [e, fr_add, fr_add, mul_apply_eq_comp, mul_apply_eq_comp, hfix 3, hfix 2, hfix 1]
   have hw0 := h.eq_zero_of_fix hc (hfix 0)
   rw [hw, sub_eq_zero] at hw0
   exact hw0
@@ -358,7 +358,7 @@ theorem exists_commute_eq (h : Frame4 ι₁) (h3 : ¬ 3 ∣ Nat.card K - 1)
   have hgP : ∀ w ∈ plane ι₁ i, g w ∈ plane ι₁ i := by
     intro w hw
     rw [mem_plane_iff] at hw ⊢
-    rw [← Module.End.mul_apply, ← hg, Module.End.mul_apply, hw]
+    rw [← mul_apply_eq_comp, ← hg, mul_apply_eq_comp, hw]
   obtain ⟨v, hv, hv0⟩ : ∃ v ∈ plane ι₁ i, v ≠ 0 := by
     by_contra hne
     push Not at hne
@@ -370,7 +370,7 @@ theorem exists_commute_eq (h : Frame4 ι₁) (h3 : ¬ 3 ∣ Nat.card K - 1)
   refine ⟨α, β, fun w hw => ?_⟩
   obtain ⟨a, c, rfl⟩ := h.exists_eq_smul_add h3 hv hv0 hw
   have hgb : g (fr ι₁ (uvec i) v) = fr ι₁ (uvec i) (g v) := by
-    rw [← Module.End.mul_apply, hg, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, hg, mul_apply_eq_comp]
   simp only [map_add, map_smul, hgb, hαβ]
   module
 
@@ -394,11 +394,11 @@ theorem pow_card_sq_eq [Finite K] (h : Frame4 ι₁) (h3 : ¬ 3 ∣ Nat.card K -
         intro w hw
         obtain ⟨h1, h2⟩ := ih w hw
         refine ⟨?_, ?_⟩
-        · rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, h1, hαβ _ h2,
+        · rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, h1, hαβ _ h2,
             hT, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.smul_apply,
-            Module.End.one_apply]
-        · rw [pow_succ', Module.End.mul_apply, hT, LinearMap.add_apply, LinearMap.smul_apply,
-            LinearMap.smul_apply, Module.End.one_apply]
+            one_apply_eq_self]
+        · rw [pow_succ', mul_apply_eq_comp, hT, LinearMap.add_apply, LinearMap.smul_apply,
+            LinearMap.smul_apply, one_apply_eq_self]
           exact Submodule.add_mem _ (Submodule.smul_mem _ _ h2)
             (Submodule.smul_mem _ _ (fr_mem_plane _ h2))
     have hTq : T ^ (Nat.card K ^ 2) = T := by
@@ -421,7 +421,7 @@ theorem pow_card_sq_eq [Finite K] (h : Frame4 ι₁) (h3 : ¬ 3 ∣ Nat.card K -
       rw [hα, hβ, hb]
     intro w hw
     rw [(hgT _ w hw).1, hTq, hαβ w hw, hT, LinearMap.add_apply, LinearMap.smul_apply,
-      LinearMap.smul_apply, Module.End.one_apply]
+      LinearMap.smul_apply, one_apply_eq_self]
   refine LinearMap.ext fun v => ?_
   rw [h.eq_sum_pr v, map_sum, map_sum]
   exact Finset.sum_congr rfl fun i _ => hplane i _ (h.pr_mem i v)

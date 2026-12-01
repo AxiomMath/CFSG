@@ -83,7 +83,7 @@ theorem rhoZ_commutator_Xsub_eq_one_s6 (S : Setting z E F) {a : G} {w : ℕ} (h 
   have hsignX : ∀ x ∈ commutator ↥(Xsub S a), Ψ x ∈ alternatingGroup (Fin 6) := by
     intro x hx
     have h1 : (Perm.sign.comp Ψ.toMonoidHom) x = 1 :=
-      MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker (Perm.sign.comp Ψ.toMonoidHom) hx)
+      MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker (Perm.sign.comp Ψ.toMonoidHom) hx)
     exact mem_alternatingGroup.mpr h1
   have hinj : Set.InjOn ρ (Subtype.val ⁻¹' Eset S a : Set ↥(Xsub S a)) := by
     intro e he e' he' hee'

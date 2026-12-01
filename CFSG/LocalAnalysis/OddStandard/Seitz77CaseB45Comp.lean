@@ -68,7 +68,7 @@ theorem G₁_ne_bot (c : CompData G₁ G₂ t) : G₁ ≠ ⊥ := by
   have hn : Nontrivial (G₁ ⧸ center G₁) := IsSimpleGroup.toNontrivial
   have hs : Subsingleton (↥G₁ ⧸ center ↥G₁) := by
     have : Subsingleton ↥G₁ := by rw [h]; infer_instance
-    infer_instance
+    exact Quot.Subsingleton
   exact (not_subsingleton _) hs
 
 theorem G₁_ne_G₂ (c : CompData G₁ G₂ t) : G₁ ≠ G₂ := by

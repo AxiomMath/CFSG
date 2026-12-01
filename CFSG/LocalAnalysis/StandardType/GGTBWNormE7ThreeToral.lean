@@ -18,7 +18,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 theorem ggWNormConcl_of_original_cover_toral
     {R L K : Type} [Group R] [Group L] [Finite L] [Field K] [Finite K] [CharP K 2]
-    [Fact (Nat.Prime 3)]
     (ψ : L →* R) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center L) (hR : Subgroup.center R = ⊥)
     (Λ : R →* MulAut L) (hΛψ : ∀ l, Λ (ψ l) = MulAut.conj l)
@@ -55,7 +54,6 @@ theorem ggWNormConcl_of_original_cover_toral
 
 theorem ggWNormConcl_of_original_cover_card_ge
     {R L K : Type} [Group R] [Group L] [Finite L] [Field K] [Finite K] [CharP K 2]
-    [Fact (Nat.Prime 3)]
     (ψ : L →* R) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center L) (hR : Subgroup.center R = ⊥)
     (Λ : R →* MulAut L) (hΛ : Function.Injective Λ)
@@ -106,7 +104,7 @@ theorem ggWNormConcl_of_original_cover_card_ge
 theorem ggWNormConcl_of_recipe_torusTBGroup
     {K : Type} [Field K] [Finite K] [CharP K 2] {n r : ℕ}
     (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) (hr : 6 ≤ r)
-    {L : Type} [Group L] [Finite L] [Fact (Nat.Prime 3)]
+    {L : Type} [Group L] [Finite L]
     (ψ : L →* TableBExc.RecipeGroup .E7 K) (A : Subgroup (MulAut L))
     (hTB : GGTorusTBGroup 3 r (TableBExc.RecipeGroup .E7 K)
       (TableBExc.RecipeID .E7 K) L ψ A)

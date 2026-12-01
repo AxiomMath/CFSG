@@ -172,7 +172,7 @@ theorem stage146BranchACore_of_parts (h4 : Stage1461Four) (h12 : Stage14612) (h1
     have hr := hdec.rank₁.2 hp3
     have h0 : mIdx (uHi T M H H₁) (quasithinOmegaOneCenter T) = 0 := by
       rw [← heq]
-      simp [mIdx]
+      simp [mIdx, padicValNat]
     omega
   obtain ⟨u, hu1, huZ, hu⟩ := exists_fixed_mod hT₀2 huhiT₀ hlt hT₀Nuhi hT₀NZ
   have huU : u ∈ conjClosure (VZ T M) H := huHi_le hu1

@@ -123,8 +123,9 @@ theorem card_le_of_elemAbelian_mulAut_projectiveSL_three {m : ℕ} (hK : Nat.car
         (MulAut.conj : Y →* MulAut Y)).toEquiv.symm]
       exact Subgroup.card_quotient_dvd_card _
     have hY0 : Nat.card Y ≠ 0 := Nat.card_pos.ne'
-    have hle : k ≤ padicValNat 2 (Nat.card Y) :=
-      (padicValNat_dvd_iff_le hY0).mp (hk ▸ hdvd1.trans hdvd2)
+    have hle : k ≤ padicValNat 2 (Nat.card Y) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le hY0).mp (hk ▸ hdvd1.trans hdvd2)
     rw [hk]
     exact Nat.pow_le_pow_right (by norm_num) (hv ▸ hle)
   rw [hsplit, pow_add, mul_comm (2 ^ (3 * m))]

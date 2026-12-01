@@ -1677,7 +1677,7 @@ private theorem s45_R_le_Z_pred (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X
   have hodd1 : Odd d₁ := (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
   have hodd1Z : Odd ((d₁ : ℤ) + 1 - 1) := by
     rw [show (d₁ : ℤ) + 1 - 1 = (d₁ : ℤ) by ring]
-    exact (Int.odd_coe_nat d₁).mpr hodd1
+    exact (Int.odd_natCast d₁).mpr hodd1
   have hcardZ : Nat.card (X.Z ((d₁ : ℤ) + 1 - 1)) = 2 ^ X.n 0 :=
     X.card_Z_of_odd H hd₀ hd₁ hna hodd₀ hodd1Z
   have hZhm1le : X.Z ((d₁ : ℤ) + 1 - 1) ≤ X.Qg r := by
@@ -1737,7 +1737,7 @@ private theorem Z_pred_le_Z_h (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.H
     (hodd₀ : Odd d₀) : X.Z (d₁ : ℤ) ≤ X.Z ((d₁ : ℤ) + 1) := by
   obtain ⟨hlt, hodd1, -, -⟩ := X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna
   have hd1ge : 5 ≤ d₁ := (X.s45_facts H hd₀ hd₁ hna hodd₀).2.2.1
-  have hodd1Z : Odd (d₁ : ℤ) := (Int.odd_coe_nat d₁).mpr hodd1
+  have hodd1Z : Odd (d₁ : ℤ) := (Int.odd_natCast d₁).mpr hodd1
   have hZ1 : X.Z 1 = centerOf (X.L 1) := (X.s45_step11 H hd₀ hd₁ hna hodd₀).1
   have hB1 : X.HasB (d₁ : ℤ) d₁ := X.hasB_of_odd hd₁ hodd1Z
   have hZc : X.Z (d₁ : ℤ) = centerOf (X.L (d₁ : ℤ)) :=
@@ -1799,7 +1799,7 @@ private theorem Z_pred_inf_Z_succ_eq_bot (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ}
     X.Z (d₁ : ℤ) ⊓ X.Z ((d₁ : ℤ) + 2) = ⊥ := by
   have hZ1 : X.Z 1 = centerOf (X.L 1) := (X.s45_step11 H hd₀ hd₁ hna hodd₀).1
   have hodd1 : Odd (d₁ : ℤ) :=
-    (Int.odd_coe_nat d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
+    (Int.odd_natCast d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
   have hodd2 : Odd ((d₁ : ℤ) + 2) := by
     obtain ⟨k, hk⟩ := hodd1
     exact ⟨k + 1, by omega⟩
@@ -1869,7 +1869,7 @@ private theorem s45_card_W (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.HasB
   have hinf : X.Z (d₁ : ℤ) ⊓ X.Z ((d₁ : ℤ) + 2) = ⊥ :=
     X.Z_pred_inf_Z_succ_eq_bot H hd₀ hd₁ hna hodd₀
   have hodd1 : Odd (d₁ : ℤ) :=
-    (Int.odd_coe_nat d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
+    (Int.odd_natCast d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
   have hodd2 : Odd ((d₁ : ℤ) + 2) := by
     obtain ⟨k, hk⟩ := hodd1
     exact ⟨k + 1, by omega⟩
@@ -2338,7 +2338,7 @@ private theorem card_Z_h (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.HasB 0
     rw [show v * p * v⁻¹ * p⁻¹ = v * (p * v⁻¹ * p⁻¹) by group]
     exact V.mul_mem hv ((Subgroup.mem_normalizer_iff.mp (hLV (hP.1 hp)) (v⁻¹)).mp (V.inv_mem hv))
   have hodd1 : Odd (d₁ : ℤ) :=
-    (Int.odd_coe_nat d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
+    (Int.odd_natCast d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
   have hZc : X.Z (d₁ : ℤ) = centerOf (X.L (d₁ : ℤ)) :=
     X.Z_eq_centerOf_of_even_sub (hodd1.sub_odd odd_one) (X.s45_step11 H hd₀ hd₁ hna hodd₀).1
   have hfZ : Finite ↥(X.Z (d₁ : ℤ)) :=
@@ -2720,7 +2720,7 @@ theorem s45_false_of_b₀_odd (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.H
       (X.s45_card_W H hd₀ hd₁ hna hodd₀).symm).le
   have hpred2 : X.Z (d₁ : ℤ) ≤ X.Gi 2 := by
     have hodd1 : Odd (d₁ : ℤ) :=
-      (Int.odd_coe_nat d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
+      (Int.odd_natCast d₁).mpr (X.s45_lt_odd_of_not_comm_le H hd₀ hd₁ hna).2.1
     have hB1 : X.HasB (d₁ : ℤ) d₁ := X.hasB_of_odd hd₁ hodd1
     have hmem : (2 : ℤ) ∈ X.fixSet (X.Z (d₁ : ℤ)) := by
       rw [X.fixSet_Z (d₁ : ℤ) hB1]

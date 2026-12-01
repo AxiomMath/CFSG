@@ -146,8 +146,8 @@ theorem card_eq_two_mul_inf_centralizer {x e : G} (hx3 : orderOf x = 3) {U : Sub
     norm_num at this
   set K : Subgroup U := (centralizer ({x} : Set G)).subgroupOf U with hK
   have hmem : ∀ y : U, y ∈ K ↔ (y : G) * x * (y : G)⁻¹ = x := fun y => by
-    rw [hK, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff,
-      ← mul_inv_eq_iff_eq_mul]
+    rw [hK, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff, Commute,
+      SemiconjBy, mul_inv_eq_iff_eq_mul]
   have hidx : K.index = 2 := by
     rw [Subgroup.index_eq_two_iff]
     refine ⟨⟨e, heU⟩, fun b => ?_⟩

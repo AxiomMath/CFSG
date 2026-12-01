@@ -96,7 +96,7 @@ theorem eq_zero_of_evalAt_eq_zero (S : Finset k) (h : Polynomial (Module.End k V
       simp only [LinearMap.sum_apply, map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
-        RingHom.id_apply, Module.End.mul_apply, ← map_pow, Module.algebraMap_end_apply,
+        RingHom.id_apply, mul_apply_eq_comp, ← map_pow, Module.algebraMap_end_apply,
         map_smul, map_smul, smul_eq_mul, mul_comm]
     have hQdeg : Q.natDegree < S.card := by
       refine lt_of_le_of_lt (Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj => ?_) hdeg
@@ -117,7 +117,9 @@ theorem eq_zero_of_evalAt_eq_zero (S : Finset k) (h : Polynomial (Module.End k V
         exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hi)) hi'
     · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_not_ge hi)]
       simp
-  refine Polynomial.ext fun i => ?_
+  apply AddMonoidAlgebra.coeff_injective
+  apply Finsupp.ext
+  intro i
   rw [Polynomial.coeff_zero]
   refine LinearMap.ext fun v => ?_
   exact (Module.forall_dual_apply_eq_zero_iff k _).mp (fun φ => hco i v φ)
@@ -153,7 +155,9 @@ theorem coeff_X_pow_mul_window (m N i : ℕ) (R : Polynomial A) (hR : R.natDegre
 theorem window_eq_zero (N : ℕ) (R : ℕ → Polynomial A) (hR : ∀ m, (R m).natDegree < N)
     (h : ∑ m ∈ Finset.range 4, X ^ (m * N) * R m = 0) : ∀ m < 4, R m = 0 := by
   intro m hm
-  refine Polynomial.ext fun i => ?_
+  apply AddMonoidAlgebra.coeff_injective
+  apply Finsupp.ext
+  intro i
   rw [Polynomial.coeff_zero]
   by_cases hi : i < N
   · have hc := congrArg (fun p : Polynomial A => p.coeff (m * N + i)) h

@@ -128,9 +128,10 @@ theorem sxi_nt_sub {X A : Subgroup (MulAut Y)}
 
 theorem sxi_rk_autSec_add {A : Subgroup (MulAut Y)} {I J : Subgroup Y} (hAI : A ≤ stabSub I)
     (hAJ : A ≤ stabSub J) : rk (autSec A I J) + rk ↥(A ⊓ centSec I J) = rk A := by
-  have := card_autSec_mul hAI hAJ
+  have h := card_autSec_mul hAI hAJ
   unfold rk
-  rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', this]
+  simp only [Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
 
 theorem sxi_qhat_le {X A : Subgroup (MulAut Y)} (hAel : IsElemAbelian2 A) {M I J : Subgroup Y}
     (hIM : I ≤ M) (hAM : A ≤ stabSub M) (hAI : A ≤ stabSub I)

@@ -45,7 +45,7 @@ theorem nodup_of_nodupB : ∀ {l : List (List ℕ)}, nodupB l = true → l.Nodup
 
 theorem exists_list_of_codes {S : Set P10} :
     ∀ {L : List (List ℕ)}, (∀ c ∈ L, ∃ x ∈ S, code x = c) →
-      ∃ l : List P10, l.map code = L ∧ ∀ x ∈ l, x ∈ S
+      ∃ l : List P10, l.map (code : P10 → List ℕ) = L ∧ ∀ x ∈ l, x ∈ S
   | [], _ => ⟨[], rfl, by simp⟩
   | c :: L, h => by
     obtain ⟨x, hx, rfl⟩ := h c List.mem_cons_self
@@ -57,7 +57,7 @@ theorem exists_list_of_codes {S : Set P10} :
       · exact hlS y hy⟩
 
 theorem SubData.spec {D : SubData} (hD : D.ok = true) {gens : List P10}
-    (hg : gens.map code = D.gc) :
+    (hg : gens.map (code : P10 → List ℕ) = D.gc) :
     Desc (closure {g | g ∈ gens}) D.lit ∧ D.lit.Nodup := by
   simp only [SubData.ok, Bool.and_eq_true, beq_iff_eq] at hD
   obtain ⟨⟨hlit, htbl⟩, hnd⟩ := hD

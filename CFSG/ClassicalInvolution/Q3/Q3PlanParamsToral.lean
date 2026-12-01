@@ -136,7 +136,7 @@ theorem derivedSeries_two_eq_bot_of_toral (hK : ringChar K ≠ 2) (h5 : 5 ≤ Na
     (hJC : J ≤ toralCentralizer τ K a) (hJs : IsSubnormal J (toralCentralizer τ K a))
     (hsolv : Group.IsSolvable J)
     (hodd : J ≤ Subgroup.closure {x : ModGL τ K | x ∈ J ∧ Odd (orderOf x)}) :
-    derivedSeries ↥J 2 = ⊥ := by
+    Subgroup.derivedSeries ↥J 2 = ⊥ := by
   have hJM : J ≤ toralRootGroup τ K a :=
     hodd.trans ((Subgroup.closure_le _).mpr fun x hx =>
       mem_toralRootGroup_of_odd_orderOf hK ha (hJC hx.1) hx.2)

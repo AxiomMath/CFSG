@@ -209,7 +209,7 @@ private theorem om4_class_full {K : Type} [Field K] [Finite K] [CharP K 2] {V : 
       exact (hdich j).2 hPj) u huo
     have hfix : x u = u := by
       have h1 : F.ι (ofAdd t) u = u := by rw [ht0, ofAdd_zero, map_one]; rfl
-      rw [htx, LinearEquiv.mul_apply, hyu] at h1
+      rw [htx, mul_apply_eq_comp, hyu] at h1
       exact h1
     exact hu0 (eq_zero_of_fix_orbit hx hp hp2 hh hX huo hfix)
   have hti₀ : t i₀ ≠ 0 := by

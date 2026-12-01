@@ -203,7 +203,7 @@ theorem ggQTwoDUnit_perm_standard {m : ℕ} (hm : 5 ≤ m)
     have h2 := (heps j k hjk).2
     have h3 := (heps i k hik).2
     have h := congrArg (fun T : DVec m ≃ₗ[ZMod 3] DVec m => T (dBasis m i)) hrel
-    rw [qtwoDB32_dTauZ_apply_left h3 hik, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+    rw [qtwoDB32_dTauZ_apply_left h3 hik, mul_apply_eq_comp, mul_apply_eq_comp,
       qtwoDB32_dTauZ_apply_left h1 hij, map_smul, qtwoDB32_dTauZ_apply_left h2 hjk,
       map_smul, map_smul, qtwoDB32_dTauZ_apply_of_ne h1 (Ne.symm hik) (Ne.symm hjk),
       smul_smul] at h
@@ -256,7 +256,7 @@ theorem ggQTwoDUnit_perm_standard {m : ℕ} (hm : 5 ≤ m)
     have h1 := (heps a b hab).1
     have h2 := (heps a b hab).2
     refine (dBasis m).ext' fun i => ?_
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hD_inv_apply i, map_smul, map_smul, h1]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hD_inv_apply i, map_smul, map_smul, h1]
     by_cases hia : i = a
     · rw [hia, qtwoDB32_dTauZ_apply_left h2 hab, map_smul, hD_apply b, dPerm_apply,
         Equiv.swap_apply_left]
@@ -290,7 +290,7 @@ theorem ggQTwoDUnit_perm_standard {m : ℕ} (hm : 5 ≤ m)
     exact hD_conj a b hab
   refine ⟨D * (dPerm m π₀)⁻¹, π₀⁻¹, fun i => t (π₀⁻¹ i), fun i => ht (π₀⁻¹ i), ?_, ?_⟩
   · intro i
-    rw [LinearEquiv.mul_apply, qtwoDB32_dPerm_inv, dPerm_apply, hD_apply]
+    rw [mul_apply_eq_comp, qtwoDB32_dPerm_inv, dPerm_apply, hD_apply]
   · intro σ
     have h := congrArg (fun F : Equiv.Perm (Fin m) →* (DVec m ≃ₗ[ZMod 3] DVec m) =>
       F σ) hF

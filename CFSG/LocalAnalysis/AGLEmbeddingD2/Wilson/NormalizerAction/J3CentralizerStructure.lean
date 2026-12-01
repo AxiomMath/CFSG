@@ -130,7 +130,7 @@ theorem centralizer_structure_J3Cover {X : Type} [Group X] [Finite X]
       rw [hkerψ, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZC).toEquiv, hZ3]
     have hrange : ψ.range ≤ centralizer ({π a} : Set (X ⧸ center X)) := by
       rintro _ ⟨⟨w, hw⟩, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hψ]
+      rw [Subgroup.mem_centralizer_singleton_iff, hψ, commute_iff_eq]
       have hw' : w * a = a * w := (Subgroup.mem_centralizer_singleton_iff.1 hw)
       rw [← map_mul, ← map_mul, hw']
     have hcentr : Nat.card (centralizer ({π a} : Set (X ⧸ center X))) = 1080 := by

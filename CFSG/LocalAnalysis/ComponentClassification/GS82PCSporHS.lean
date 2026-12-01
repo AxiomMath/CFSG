@@ -306,7 +306,7 @@ theorem false_of_hs (hMcard : Nat.card Open.MonsterY443Derived = Open.monsterOrd
           have hTle : T.map (QuotientGroup.mk' (center Y)) ≤
               centralizer ({s} : Set (Y ⧸ center Y)) := by
             rintro _ ⟨x, hx, rfl⟩
-            rw [mem_centralizer_singleton_iff, hsdef, ← map_mul, ← map_mul]
+            rw [mem_centralizer_singleton_iff, hsdef, commute_iff_eq, ← map_mul, ← map_mul]
             have h1 := mem_center_iff.mp hSL.mem_center ⟨x, hx⟩
             have h2 : (x : Y) * (t : Y) = (t : Y) * x := congrArg Subtype.val h1
             rw [h2]

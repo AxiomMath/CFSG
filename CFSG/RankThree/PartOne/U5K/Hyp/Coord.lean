@@ -19,7 +19,7 @@ theorem oddUni_mul (x x' : Fin r → K) (C C' : Matrix (Fin r) (Fin r) K) :
   · ext i k
     simp [add_comm]
   · ext i j
-    simp [vecMulVec, mul_apply, sub_eq_add_neg, add_comm]
+    simp [vecMulVec, Matrix.mul_apply, Finset.univ_unique, sub_eq_add_neg, add_comm]
     ring
   · simp
   · ext k j
@@ -31,7 +31,7 @@ theorem blk3_one : (blk3 (1 : Matrix (Fin r) (Fin r) K) (0 : Matrix (Fin r) (Fin
     (0 : Matrix (Fin 1) (Fin r) K) (1 : Matrix (Fin r) (Fin r) K)) = 1 := by
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>
-    simp [one_apply]
+    simp [Matrix.one_apply]
 
 theorem oddUni_zero : oddUni hK (0 : Fin r → K) 0 = 1 := by
   rw [oddUni, ← blk3_one]
@@ -42,7 +42,7 @@ theorem oddDiag_mul (A A' : Matrix (Fin r) (Fin r) K) (d d' : K) :
     oddDiag hK A d * oddDiag hK A' d' = oddDiag hK (A * A') (d * d') := by
   rw [oddDiag, oddDiag, oddDiag, blk3_mul, barInvT_mul]
   congr 1
-  all_goals first | simp | (ext k l; simp [mul_apply])
+  all_goals first | simp | (ext k l; simp [Matrix.mul_apply, Finset.univ_unique])
 end CFSG.RankThree.PartOne.U5K.Hyp
 
 namespace CFSG.RankThree.PartOne.U5K.Hyp
@@ -57,7 +57,7 @@ theorem barInvT_one : barInvT hK (1 : Matrix (Fin r) (Fin r) K) = 1 := by
 theorem oddDiag_one : oddDiag hK (1 : Matrix (Fin r) (Fin r) K) 1 = 1 := by
   rw [oddDiag, barInvT_one, ← blk3_one]
   congr 1
-  ext k l; simp [one_apply, Subsingleton.elim k l]
+  ext k l; simp [Matrix.one_apply, Subsingleton.elim k l]
 
 theorem oddDiag_mul_oddUni_comm {A : Matrix (Fin r) (Fin r) K} (hA : IsUnit A.det) {d : K}
     (hd : hK.bar d * d = 1) (x : Fin r → K) (C : Matrix (Fin r) (Fin r) K) :
@@ -69,7 +69,7 @@ theorem oddDiag_mul_oddUni_comm {A : Matrix (Fin r) (Fin r) K} (hA : IsUnit A.de
   congr 1
   · simp
   · ext i k
-    simp [mul_apply, mulVec, dotProduct]
+    simp [Matrix.mul_apply, mulVec, dotProduct, replicateCol_apply, of_apply]
     field_simp
   · ext i j
     simp
@@ -79,9 +79,9 @@ theorem oddDiag_mul_oddUni_comm {A : Matrix (Fin r) (Fin r) K} (hA : IsUnit A.de
     have hent : ∀ k j, ∑ i, hK.bar (A i k) * barInvT hK A i j = if k = j then 1 else 0 := by
       intro k j
       have := congrFun (congrFun hAD k) j
-      simpa [mul_apply, one_apply] using this
+      simpa [Matrix.mul_apply, Matrix.one_apply] using this
     have hbd : (hK.bar d)⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-    simp [mul_apply, mulVec, dotProduct]
+    simp [Matrix.mul_apply, mulVec, dotProduct]
     have hL : d * hK.bar (x j) = (hK.bar d)⁻¹ * hK.bar (x j) := by rw [hbd]
     rw [hL]
     calc (hK.bar d)⁻¹ * hK.bar (x j)
@@ -689,7 +689,7 @@ theorem elemAb_card_le {F : Subgroup (hypSU hK 2 1)} (hFU : F ≤ hypUnitriangul
         simp only [φ] at h1 h2'
         obtain ⟨hV, hY, -⟩ := hkd _ k.1.2 (aOf_eq_zero_of_mem_ker k)
         obtain ⟨hV', hY', -⟩ := hkd _ k'.1.2 (aOf_eq_zero_of_mem_ker k')
-        exact Subtype.ext (Subtype.ext (Yof_ext hV hV' h1 ((div_left_inj' hα).1 h2')
+        exact Subtype.ext (Subtype.ext (Yof_ext hV hV' h1 ((div_left_inj₀ hα).1 h2')
           (by rw [hY, hY'])))
       calc Nat.card (aHom F hFU).ker ≤ Nat.card (hK.fixedField × hK.fixedField) :=
             Nat.card_le_card_of_injective φ hinj
@@ -702,7 +702,7 @@ theorem elemAb_card_le {F : Subgroup (hypSU hK 2 1)} (hFU : F ≤ hypUnitriangul
         exact hi g g.2⟩
       have hinj : Function.Injective ψ := by
         intro r r' h
-        have h3 := (div_left_inj' hα).1 (congrArg Subtype.val h)
+        have h3 := (div_left_inj₀ hα).1 (congrArg Subtype.val h)
         exact Subtype.ext (Multiplicative.toAdd.injective h3)
       calc Nat.card (aHom F hFU).range ≤ Nat.card hK.fixedField :=
             Nat.card_le_card_of_injective ψ hinj

@@ -186,7 +186,7 @@ theorem kW_mem_K₀ {w : List ℕ} (hw : ∀ j ∈ w, j < 2) : kW w ∈ K₀ := 
 
 theorem mem_R₀_of_phi {q : CA} (hq : typeSystemC.φ q = 1) (hk : q ∈ K₀) : q ∈ R₀ := by
   refine ⟨hk, fun x hx => ?_⟩
-  rw [actV, hq, OneMemClass.coe_one, LinearEquiv.coe_one, id, clean_of_mem hx]
+  rw [actV, hq, OneMemClass.coe_one, FunLike.coe_one_eq_id, id, clean_of_mem hx]
 
 theorem z_mem_K₀ : typeSystemC.z ∈ K₀ := mem_K₀.2 (typeSystemC.z_comm (yH 0)).symm
 

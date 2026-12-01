@@ -34,9 +34,9 @@ theorem exists_pow_two_eq_one_of_isUni {d : ℕ} (dg : Fin d → ℤ) {f : Modul
       intro m w hw
       have h1 : N w ∈ filt dg (m + 1) := by
         have := hf m w hw
-        rwa [hN, LinearMap.sub_apply, Module.End.one_apply]
+        rwa [hN, LinearMap.sub_apply, one_apply_eq_self]
       have := ih (m + 1) _ h1
-      rw [pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp]
       simpa [add_assoc, add_comm 1 (t : ℤ)] using this
   set S : ℕ := ∑ a, (dg a).natAbs with hS
   have hle : ∀ a, (dg a).natAbs ≤ S := fun a =>
@@ -59,7 +59,7 @@ theorem exists_pow_two_eq_one_of_isUni {d : ℕ} (dg : Fin d → ℤ) {f : Modul
   have h2 : (2 : Module.End K (Fin d →₀ K)) = 0 := by
     rw [← one_add_one_eq_two]
     refine LinearMap.ext fun v => ?_
-    rw [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply, ← two_smul K v,
+    rw [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply, ← two_smul K v,
       CharTwo.two_eq_zero, zero_smul]
   have hsq : ∀ M : Module.End K (Fin d →₀ K), (1 + M) ^ 2 = 1 + M ^ 2 := fun M => by
     have : (1 + M) ^ 2 = 1 + 2 * M + M ^ 2 := by noncomm_ring

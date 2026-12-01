@@ -75,7 +75,7 @@ theorem GGQ2Lin.innerNormal_of_normalizer (D : GGQ2Lin 3) (xV : D.V)
   have hcommS' : ∀ g ∈ D.parab {k | k ≠ D.a}, ∀ v : D.V, S (g v) = g (S v) := by
     intro g hg v
     have h := congrArg (fun e : D.V ≃ₗ[ZMod 3] D.V => e v) (hcommS g hg)
-    simpa only [LinearEquiv.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   obtain ⟨c, hc⟩ := GGQ2Lin.exists_scalar_of_commute rfl D xV hfix
     (GGQ2Lin.reflTransGen_compl_leaf rfl D) (S : D.V →ₗ[ZMod 3] D.V) (fun g hg v => by
       let g₁ : D.V ≃ₗ[ZMod 3] D.V := g
@@ -128,7 +128,7 @@ theorem GGQ2Lin.innerNormal_of_normalizer (D : GGQ2Lin 3) (xV : D.V)
   refine ⟨c, hc0, w, hw, fun i => ?_⟩
   have hT' : T = w * S := by
     rw [hSdef, ← mul_assoc, mul_inv_cancel, one_mul]
-  rw [hT', LinearEquiv.mul_apply, hSh i, map_smul]
+  rw [hT', mul_apply_eq_comp, hSh i, map_smul]
 
 theorem GGQ2Lin.normalForm_of_normalizer (D : GGQ2Lin 3) [Module.Finite (ZMod 3) D.V]
     (h4 : 4 ≤ Module.finrank (ZMod 3) D.V) (xV : D.V)

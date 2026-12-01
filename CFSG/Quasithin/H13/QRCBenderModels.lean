@@ -44,7 +44,7 @@ theorem BenderData.map {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G'
     rintro ⟨x, hx⟩
     have hx' : e.symm x ∈ centralizer ({e.symm g} : Set G) := by
       rw [mem_centralizer_singleton_iff] at hx ⊢
-      rw [← map_mul, ← map_mul, hx]
+      exact hx.map e.symm
     obtain ⟨k, hk⟩ := hC ⟨_, hx'⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hk' : (e.symm x) ^ 2 ^ k = 1 := congrArg Subtype.val hk

@@ -231,7 +231,7 @@ theorem str83G4_x1_le_commutator_sup_z1
         Additive.ofMul (Ch3z.chiefIota hNLZ ⟨u, hu⟩) ∈
         LinearMap.range (ρ (e (QuotientGroup.mk ⟨v, hvH⟩)) - 1) := by
       refine LinearMap.mem_range.mpr ⟨Additive.ofMul (Ch3z.chiefIota hNLZ ⟨u, hu⟩), ?_⟩
-      rw [LinearMap.sub_apply, Module.End.one_apply, hsec]
+      rw [LinearMap.sub_apply, one_apply_eq_self, hsec]
     have hcommv : Additive.ofMul (Ch3z.chiefIota hNLZ ⟨v * u * v⁻¹, hvuX⟩) -
         Additive.ofMul (Ch3z.chiefIota hNLZ ⟨u, hu⟩) =
         -Additive.ofMul (Ch3z.chiefIota hNLZ ⟨⁅u, v⁆, hcommX'⟩) := by
@@ -372,7 +372,7 @@ theorem str83G4_x1_le_commutator_sup_z1
     have hsec := sectionRep_chiefIota hHLZ hHNZ hNLZ hEZ hOZ e cH x hcxX
     have hdiff : (ρ z - 1) (Additive.ofMul (Ch3z.chiefIota hNLZ x)) =
         Additive.ofMul (Ch3z.chiefIota hNLZ d) := by
-      rw [LinearMap.sub_apply, Module.End.one_apply, ← hce, hsec]
+      rw [LinearMap.sub_apply, one_apply_eq_self, ← hce, hsec]
       have h1 : (⟨(cH : G) * x * (cH : G)⁻¹, hcxX⟩ : ↥X) = d * ⟨x, x.2⟩ := by
         apply Subtype.ext
         show (cH : G) * (x : G) * (cH : G)⁻¹ = ⁅(cH : G), (x : G)⁆ * (x : G)

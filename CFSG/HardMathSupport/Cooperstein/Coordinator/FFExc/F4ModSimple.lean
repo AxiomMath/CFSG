@@ -77,7 +77,7 @@ theorem fT_endo_f4Embed (θ : adjointGroup Tag.F4 K ≃* adjointGroup Tag.F4 K)
   map_one' := LinearMap.ext fun w => by
     simp only [map_one, MinData.Valid.endo_one, LinearMap.comp_apply, pRes_jExt, Module.End.one_eq_id, LinearMap.id_apply]
   map_mul' g h := LinearMap.ext fun w => by
-    simp only [map_mul, MinData.Valid.endo_mul, LinearMap.comp_apply, Module.End.mul_apply]
+    simp only [map_mul, MinData.Valid.endo_mul, LinearMap.comp_apply, mul_apply_eq_comp]
     rw [jExt_pRes K _ (by rw [fT_endo_f4Embed, fT_jExt])]
 
 theorem m26Rep_apply (g : adjointGroup Tag.F4 K) (w : Idx26 → K) :

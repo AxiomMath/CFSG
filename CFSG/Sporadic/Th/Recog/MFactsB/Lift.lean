@@ -45,17 +45,20 @@ theorem exists_conj_of_isConj_kap {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {x y :
     rw [hcard, show (512 : ℕ) = 2 ^ 9 by norm_num]
     intro h
     exact hp (Nat.prime_eq_prime_of_dvd_pow Fact.out Nat.prime_two h)
-  have hconjproj : IsConj (AltQuot.proj x) (AltQuot.proj y) := by
+  have hconjproj : IsConj (AltQuot.proj instNormalQSubgroupOfM x)
+      (AltQuot.proj instNormalQSubgroupOfM y) := by
     obtain ⟨a, ha⟩ := isConj_iff.mp hxy
     obtain ⟨m, hm⟩ := Max3.InvRep.kap_surjective a
-    refine isConj_iff.mpr ⟨AltQuot.proj m, ?_⟩
+    refine isConj_iff.mpr ⟨AltQuot.proj instNormalQSubgroupOfM m, ?_⟩
     have hkap : Max3.InvRep.kap (m * x * m⁻¹) = Max3.InvRep.kap y := by
       rw [map_mul, map_mul, map_inv, hm, ha]
-    have hproj : AltQuot.proj (m * x * m⁻¹) = AltQuot.proj y :=
-      AltQuot.proj_eq_proj_iff.mpr (Max3.InvRep.kap_eq_iff.1 hkap)
-    calc AltQuot.proj m * AltQuot.proj x * (AltQuot.proj m)⁻¹
-        = AltQuot.proj (m * x * m⁻¹) := by rw [map_mul, map_mul, map_inv]
-      _ = AltQuot.proj y := hproj
+    have hproj : AltQuot.proj instNormalQSubgroupOfM (m * x * m⁻¹) =
+        AltQuot.proj instNormalQSubgroupOfM y :=
+      (AltQuot.proj_eq_proj_iff instNormalQSubgroupOfM).mpr (Max3.InvRep.kap_eq_iff.1 hkap)
+    calc AltQuot.proj instNormalQSubgroupOfM m * AltQuot.proj instNormalQSubgroupOfM x *
+          (AltQuot.proj instNormalQSubgroupOfM m)⁻¹
+        = AltQuot.proj instNormalQSubgroupOfM (m * x * m⁻¹) := by rw [map_mul, map_mul, map_inv]
+      _ = AltQuot.proj instNormalQSubgroupOfM y := hproj
   have hconjM : IsConj x y :=
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309L.isConj_of_mk_isConj
       (Y := ↥Max3.M) (Max3.Q.subgroupOf Max3.M) hO hx hy (by

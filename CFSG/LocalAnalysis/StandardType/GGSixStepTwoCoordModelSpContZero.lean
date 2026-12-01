@@ -36,7 +36,7 @@ theorem mem_nonzero_of_primaryComponent {β : Fin s → ZMod p} {k : F[X]}
   have hvw : v = spEnd (torElt hc hdec hcω β) (aeval (spEnd (torElt hc hdec hcω β)) b v) -
       aeval (spEnd (torElt hc hdec hcω β)) b v := by
     have h2 := congrArg (fun q => aeval (spEnd (torElt hc hdec hcω β)) q v) hab
-    simp only [map_add, map_mul, map_one, Module.End.mul_apply, Module.End.one_apply, map_sub,
+    simp only [map_add, map_mul, map_one, mul_apply_eq_comp, one_apply_eq_self, map_sub,
       aeval_X, LinearMap.add_apply, LinearMap.sub_apply] at h2
     rw [mem_primaryComponent.mp hv, map_zero, zero_add] at h2
     exact h2.symm

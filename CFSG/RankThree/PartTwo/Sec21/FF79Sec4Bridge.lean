@@ -236,9 +236,8 @@ private theorem br_le_J_of_simple {b : G} {J : Subgroup G} (hb3 : b ^ 3 = 1) (hd
 
 omit [Finite G] in
 private theorem br_cen_iff (φ : G ≃* G) (x y : G) : y ∈ Cen x ↔ φ y ∈ Cen (φ x) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← map_mul, ← map_mul]
-  exact φ.injective.eq_iff.symm
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact ⟨fun h => h.map φ, fun h => h.of_map φ.injective⟩
 
 omit [Finite G] in
 private theorem br_map_cen (φ : G ≃* G) (x : G) :
@@ -544,6 +543,7 @@ private theorem br_baseL5 {b b₁ b₂ : G} {J B : Subgroup G} (h4 : FF79Sec4 b 
 
 theorem ff79_KleJ_of (h41 : FF79_4_1) (h43 : FF79_4_3) : FF79_KleJ := by
   intro G _ _ b J B b₁ b₂ h4 K hK ⟨eK⟩
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup K := eK.isSimpleGroup
   have hd := br_baseDec h4 (h41 G b J B b₁ b₂ h4) (h43 G b J B b₁ b₂ h4).2
   have hev : Even (Nat.card K) := by

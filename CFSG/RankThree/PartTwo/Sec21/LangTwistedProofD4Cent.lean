@@ -195,7 +195,7 @@ theorem values_d4FixedTorusCurve :
     refine Subgroup.mem_inf.2 ⟨hmem, Subgroup.mem_inf.2
       ⟨(exceptional_Lang_adjoint_diagonal_lift TwistTag.D4.tag k
         (fun l => s (d4Fold l) ^ (4 : ℤ))).1, ?_⟩⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     beta_reduce
     rw [rootDiagUnit_commute_diagramMap_iff]
     funext i

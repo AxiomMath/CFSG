@@ -47,10 +47,10 @@ variable (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
 include hn hQ in
 theorem card_eNorm_liftB {k : ℕ} {v : Fin k → Perm (Fin n)} (hvH : ∀ i, v i ∈ Q.originalSubgroup)
     (hv : EBasis v) {bs : List Table} (hbs : List.Forall₂ (Rep n) bs (List.ofFn v)) :
-    Nat.card (eNorm (liftB_basis hvH hv)) =
+    Nat.card (CFSG.Quasithin.KGC31.eNorm (liftB_basis hvH hv)) =
       countProducts n (conjIn n bs (spanTabs n bs)) (levelTables Q) (idT n) := by
   classical
-  have hf : ∀ T g, Rep n T g → (conjIn n bs (spanTabs n bs) T = true ↔ g ∈ eNorm hv) :=
+  have hf : ∀ T g, Rep n T g → (conjIn n bs (spanTabs n bs) T = true ↔ g ∈ CFSG.Quasithin.KGC31.eNorm hv) :=
     fun T g hT => normAll_iff hn hv hbs hT
   rw [← card_subtype_eq_countProducts hn Q hQ hf]
   exact Nat.card_congr ⟨fun x => ⟨x, (mem_normalizer_liftB_iff hvH hv x).mp x.2⟩,
@@ -75,11 +75,11 @@ theorem cn_of_scan {k k' l : ℕ} {u : Fin k → Perm (Fin n)} {v : Fin k' → P
     (hus : List.Forall₂ (Rep n) us (List.ofFn u)) (hvs : List.Forall₂ (Rep n) vs (List.ofFn v))
     (hws : List.Forall₂ (Rep n) ws (List.ofFn w))
     (ht : cnTestS n us vs (spanTabs n vs) (spanTabs n ws) ∈ tests) (x : Q.originalSubgroup)
-    (hx : ∀ i, (x : Perm (Fin n)) * u i = u i * x) (hxv : (x : Perm (Fin n)) ∈ eNorm hv) :
+    (hx : ∀ i, (x : Perm (Fin n)) * u i = u i * x) (hxv : (x : Perm (Fin n)) ∈ CFSG.Quasithin.KGC31.eNorm hv) :
     (x : Perm (Fin n)) ∈ eSub hw := by
   by_contra hxw
   refine forall_of_tests_count' hn Q hQ hcnt ht
-    (P := fun g => (∀ i, g * u i = u i * g) ∧ g ∈ eNorm hv ∧ g ∉ eSub hw) ?_ x ⟨hx, hxv, hxw⟩
+    (P := fun g => (∀ i, g * u i = u i * g) ∧ g ∈ CFSG.Quasithin.KGC31.eNorm hv ∧ g ∉ eSub hw) ?_ x ⟨hx, hxv, hxw⟩
   rintro T g hT ⟨hgu, hgv, hgw⟩
   have h1 : conjIn n vs (spanTabs n vs) T = true := by
     have hnorm : conjIn n vs (spanTabs n vs) T = normAll n vs T := rfl
@@ -143,12 +143,12 @@ theorem perm3_of_scan {l k : ℕ} {w : Fin l → Perm (Fin n)} (hw : EBasis w) {
     (hws : List.Forall₂ (Rep n) ws (List.ofFn w)) {a : Fin 3 → Fin k → Perm (Fin n)}
     {as : List (List Table)} (has : ∀ i : Fin 3, List.Forall₂ (Rep n) (as.getD i []) (List.ofFn (a i)))
     (ht : perm3TestS n ws (spanTabs n ws) as (as.map (spanTabs n)) ∈ tests)
-    (hal : as.length = 3) (x : Q.originalSubgroup) (hxw : (x : Perm (Fin n)) ∈ eNorm hw) :
+    (hal : as.length = 3) (x : Q.originalSubgroup) (hxw : (x : Perm (Fin n)) ∈ CFSG.Quasithin.KGC31.eNorm hw) :
     ∀ i : Fin 3, ∃ j : Fin 3, ConjInto (x : Perm (Fin n)) (a i) (a j) := by
   by_contra hne
   push Not at hne
   refine forall_of_tests_count' hn Q hQ hcnt ht
-    (P := fun g => g ∈ eNorm hw ∧ ∃ i : Fin 3, ∀ j : Fin 3, ¬ ConjInto g (a i) (a j)) ?_ x
+    (P := fun g => g ∈ CFSG.Quasithin.KGC31.eNorm hw ∧ ∃ i : Fin 3, ∀ j : Fin 3, ¬ ConjInto g (a i) (a j)) ?_ x
     ⟨hxw, hne⟩
   rintro T g hT ⟨hgw, i, hi⟩
   have h1 : conjIn n ws (spanTabs n ws) T = true := by

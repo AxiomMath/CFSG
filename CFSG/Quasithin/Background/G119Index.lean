@@ -52,7 +52,7 @@ theorem isNatAltModule_of_natSym {n : ℕ} {x₀ : GLV V} (hx₀ : x₀ ∈ X)
   have hψinj : Function.Injective ψ := θ.injective.comp hιinj
   have hsign : ∀ h : ↥H, Equiv.Perm.sign (ψ h) = 1 := by
     have hperf : Group.IsPerfect ↥H := c.isPerfect_H
-    have hker1 := Abelianization.commutator_subset_ker
+    have hker1 := Group.Abelianization.commutator_le_ker
       ((Equiv.Perm.sign : Equiv.Perm (Fin n) →* ℤˣ).comp ψ)
     rw [Group.IsPerfect.commutator_eq_top] at hker1
     intro h

@@ -45,10 +45,12 @@ theorem RigidInvolution.map_mulEquiv' {X : Subgroup W} {X' : Subgroup W'} {t : W
     rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor
     · intro hs
-      apply Φ.injective
-      simp [map_mul, hs]
+      show Φ.symm s * t = t * Φ.symm s
+      have := congrArg Φ.symm hs.eq
+      simpa [map_mul] using this
     · intro hs
-      have := congrArg Φ hs
+      show s * Φ t = Φ t * s
+      have := congrArg Φ hs.eq
       simpa [map_mul] using this
   refine ⟨L.map Φ.toMonoidHom, ?_, ?_, ?_, ?_, hL.map_mulEquiv Φ, ?_⟩
   · rw [← hΦX]

@@ -306,7 +306,7 @@ theorem uThree_block (h3 : p ^ f = 3) {i j : Fin n} (hij : i ≠ j) {D : uU h n}
       !![(0 : K), 1; -1, 0] := by
     rw [hQ₂, coe_uRot]
     ext a b
-    fin_cases a <;> fin_cases b <;> simp [pairBlk, hij, Ne.symm hij, one_apply]
+    fin_cases a <;> fin_cases b <;> simp [pairBlk, hij, Ne.symm hij]
   have hB₃ : pairBlk i j (((Q₁ * Q₂ : StatedSU n (p ^ f) K) : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K) = !![0, ι; ι, 0] := by
     rw [Subgroup.coe_mul, Units.val_mul, pairBlk_mul hij (pairDiag_of_mem_uBlock hQ₁m), hB₁, hB₂]

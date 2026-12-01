@@ -219,9 +219,10 @@ theorem ggCover_component {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
       exact hφrange.trans (Subgroup.center_le_centralizer (φ.range : Set ↥X))
     have : Group.IsPerfect ↥J := ⟨hcomp.2.2.1⟩
     have : Group.IsPerfect ↥φ.range := Group.IsPerfect.range φ
+    have hsub : Subsingleton ↥φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     have hφone : ∀ j : ↥J, φ j = 1 := by
       intro j
-      have h1 : (⟨φ j, ⟨j, rfl⟩⟩ : φ.range) = 1 := Subsingleton.elim _ _
+      have h1 : (⟨φ j, ⟨j, rfl⟩⟩ : φ.range) = 1 := hsub.allEq _ _
       exact congrArg Subtype.val h1
     have hzone : ∀ j : ↥J, zX j = 1 := by
       intro j

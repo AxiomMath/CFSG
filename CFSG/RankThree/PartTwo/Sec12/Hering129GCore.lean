@@ -126,7 +126,8 @@ theorem commutator_eq_self_of_not_mem_thetaQuotCentralizer {x c : G} {Y : Subgro
       obtain ⟨_, l, rfl⟩ := a
       obtain ⟨_, l', rfl⟩ := b
       exact (Subgroup.mem_center_iff.mp (g l).2 (g l').1).symm))⟩⟩
-    have : Subsingleton g.range := inferInstance
+    have : Subsingleton g.range :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative (G := g.range)
     refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hcN, fun l hl => ?_⟩
     have h1 : g ⟨l, hl⟩ = 1 := by
       have := Subsingleton.elim (⟨g ⟨l, hl⟩, ⟨l, hl⟩, rfl⟩ : g.range) 1

@@ -93,7 +93,7 @@ theorem sq_eq_one_of_torusElt_eq_one
   have hv := congrArg (fun g : ModGL τ K =>
     (g : Module.End K (RootModule τ K)) (rootVec τ K (Pi.single i 1))) h
   simp only [torusElt_rootVec i a (isRoot_single τ i), sum_cartan_mul_single, Units.val_one,
-    Module.End.one_apply] at hv
+    one_apply_eq_self] at hv
   rw [rootVec_eq_single_of_isRoot (isRoot_single τ i)] at hv
   have hv' := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨_, isRoot_single τ i⟩)) hv
   simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hv'

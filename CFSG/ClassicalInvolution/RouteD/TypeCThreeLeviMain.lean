@@ -249,7 +249,7 @@ theorem oddCore_levi_le_center (S : CSetupW p f 2 Ω K z) (hconn : DeltaConnecte
   have hN₀norm : ∀ y ∈ Y, ∀ n ∈ N₀, y * n * y⁻¹ ∈ N₀ := by
     rintro y hy _ ⟨n, hn, rfl⟩
     exact ⟨⟨y, hy⟩ * n * ⟨y, hy⟩⁻¹,
-      Subgroup.Normal.conj_mem (inferInstance : (classicalInvolutionOddCore ↥Y).Normal) n hn
+      (inferInstance : (classicalInvolutionOddCore ↥Y).Normal).conj_mem n hn
         ⟨y, hy⟩, rfl⟩
   have hN₀odd : Odd (Nat.card N₀) := by
     rw [hN₀, Subgroup.card_map_of_injective Y.subtype_injective]

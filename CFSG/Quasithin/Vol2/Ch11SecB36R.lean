@@ -43,8 +43,9 @@ theorem lt_rParam_VM (hFV : FactsVM) (h612 : ASInputs.AS_E_6_12) (h331 : Stmt3_3
       rw [← Subgroup.relIndex_bot_left, ← hcV, hV3]
     have h2 : Nat.card V ∣ Nat.card W := Subgroup.card_dvd_of_le hfl.le_W
     rw [h1] at h2
-    have h4 : 3 * n ≤ padicValNat 2 (Nat.card W) :=
-      (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h2
+    have h4 : 3 * n ≤ padicValNat 2 (Nat.card W) := by
+      rw [Nat.padicValNat_def]
+      exact (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h2
     have h3 : E3.mQuot W ⊥ = padicValNat 2 (Nat.card W) := by
       unfold E3.mQuot
       rw [Subgroup.relIndex_bot_left]

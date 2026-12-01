@@ -401,7 +401,7 @@ theorem commute_of_sq_eq_one_of_normalizes {r : ℕ} (hr : r.Prime) (hF : ringCh
     push Not at hall
     exact hπ0 (LinearMap.ext hall)
   have hχw : ∀ e ∈ E, ((e : (Module.End F W)ˣ) : Module.End F W) (π w₀) = χ e • π w₀ :=
-    fun e he => by rw [← Module.End.mul_apply, hχ e he, LinearMap.smul_apply]
+    fun e he => by rw [← mul_apply_eq_comp, hχ e he, LinearMap.smul_apply]
   have hbn : ∀ (n : ℕ) (g : (Module.End F W)ˣ), (b ^ n)⁻¹ * g * b ^ n ∈ E ↔ g ∈ E := by
     intro n g
     have hbnE : (b ^ n)⁻¹ ∈ normalizer (E : Set (Module.End F W)ˣ) := inv_mem (pow_mem hbE n)
@@ -414,8 +414,8 @@ theorem commute_of_sq_eq_one_of_normalizes {r : ℕ} (hr : r.Prime) (hF : ringCh
     intro j h0
     apply hw₀
     have h1 := congrArg (((((b ^ j)⁻¹ : (Module.End F W)ˣ)) : Module.End F W)) h0
-    rwa [map_zero, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-      Module.End.one_apply] at h1
+    rwa [map_zero, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self] at h1
   have hφv : ∀ j g, φ g (v j) = ((fun s : (Module.End F W)ˣ → F => fun g => s (b⁻¹ * g * b))^[j]
       s₀) g • v j := by
     intro j g
@@ -430,7 +430,7 @@ theorem commute_of_sq_eq_one_of_normalizes {r : ℕ} (hr : r.Prime) (hF : ringCh
         congr 1
         group
       simp only [φ, s₀, v, ite_eq_left hg, ite_eq_left hg']
-      rw [← Module.End.mul_apply, hconj, Module.End.mul_apply, hχw _ hg', map_smul]
+      rw [← mul_apply_eq_comp, hconj, mul_apply_eq_comp, hχw _ hg', map_smul]
     · have hg' : (b ^ j)⁻¹ * g * b ^ j ∉ E := fun h1 => hg ((hbn j g).mp h1)
       simp only [φ, s₀, ite_eq_right hg, ite_eq_right hg', LinearMap.zero_apply, zero_smul]
   have hT : (fun s : (Module.End F W)ˣ → F => fun g => s (b⁻¹ * g * b))^[r ^ k] s₀ = s₀ := by

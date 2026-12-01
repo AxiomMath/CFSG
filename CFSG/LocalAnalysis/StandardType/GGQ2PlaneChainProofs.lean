@@ -1077,7 +1077,7 @@ private theorem pcc_swapEquiv_conj {t : ℕ} {i₁ i₂ k : Fin t} (h : i₁ ≠
     (hk₂ : k ≠ i₂) :
     swapEquiv t i₁ i₂ = swapEquiv t i₁ k * swapEquiv t k i₂ * swapEquiv t i₁ k := by
   refine LinearEquiv.ext fun v => funext fun x => ?_
-  simp only [swapEquiv, LinearEquiv.mul_apply, LinearEquiv.funCongrLeft_apply,
+  simp only [swapEquiv, mul_apply_eq_comp, LinearEquiv.funCongrLeft_apply,
     LinearMap.funLeft_apply]
   have h' := Ne.symm h
   have hk₁' := Ne.symm hk₁

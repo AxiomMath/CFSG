@@ -109,7 +109,7 @@ theorem lift_cent {g' : N} (hg' : (g' : N ⧸ C') = z2) (hg3 : g' * g' * g' = 1)
         QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← hcomm]
       group
     refine ⟨(e⁻¹ * (g' ^ k * e * (g' ^ k)⁻¹)) * (g' ^ k * c * (g' ^ k)⁻¹),
-      C'.mul_mem hc0 (Normal.conj_mem inferInstance c hc _), ?_⟩
+      C'.mul_mem hc0 (Normal.conj_mem c hc _), ?_⟩
     show g' ^ k * (e * c) * (g' ^ k)⁻¹ = _
     group
   have hcard : ¬ 3 ∣ Nat.card S := by

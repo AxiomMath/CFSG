@@ -68,7 +68,7 @@ theorem three_nonsolv {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     apply hfpf
     have h3 : w (w (w v)) = v := by
       have := DFunLike.congr_fun hw3 v
-      simpa [pow_succ, LinearEquiv.mul_apply] using this
+      simpa [pow_succ, mul_apply_eq_comp] using this
     rw [map_add, map_add, h3]
     abel
   have hFP : (genFittingFitting ↥Γ).map Γ.subtype = P := fitting_eq_of_card_three hyp hV hR5 hP

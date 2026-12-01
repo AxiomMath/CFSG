@@ -65,7 +65,7 @@ theorem pslRingCongr_dualAut (ρ : K ≃+* L) (n : ℕ) (x : LinearFlag.projecti
   congr 1
   rw [← map_inv]
   ext i j
-  simp only [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     SpecialLinearGroup.coe_transpose, Matrix.transpose_apply]
 
 end PSLCongr

@@ -266,7 +266,7 @@ theorem s168e3_cyc7_main [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.car
       norm_num at hW₁card
   have hrkW₁ : rk ↥W₁ = 3 := by
     have h8 : (8 : ℕ) = 2 ^ 3 := by norm_num
-    rw [CFSG.Quasithin.rk, hW₁card, h8, padicValNat.prime_pow]
+    rw [CFSG.Quasithin.rk, hW₁card, h8, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hperm : ∀ g ∈ A, (W₁.map g.toMonoidHom = W₁ ∧ W₂.map g.toMonoidHom = W₂) ∨
       (W₁.map g.toMonoidHom = W₂ ∧ W₂.map g.toMonoidHom = W₁) := by
     intro g hgA

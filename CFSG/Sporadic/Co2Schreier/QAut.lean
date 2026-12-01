@@ -65,7 +65,7 @@ theorem qmod_cent
   rcases qmod_commutant φ.val h0 h1 with h | h
   · exfalso
     have h2 := congrArg (fun m : Module.End (ZMod 2) QV => m kV) φ.inv_val
-    simp only [Module.End.mul_apply, h, LinearMap.zero_apply, map_zero, Module.End.one_apply] at h2
+    simp only [mul_apply_eq_comp, h, LinearMap.zero_apply, map_zero, one_apply_eq_self] at h2
     exact kV_ne_zero h2.symm
   · exact Units.ext h
 

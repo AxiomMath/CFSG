@@ -54,13 +54,13 @@ private noncomputable def g5 : OmG :=
 
 private theorem g3_apply (x : Fin 6 → ZMod 2) : g3 • x = trv b1 (trv b2 x) := by
   change (reflect qMinusForm b1 * reflect qMinusForm b2) x = _
-  rw [LinearEquiv.mul_apply, reflect_apply_trv qb2, reflect_apply_trv qb1]
+  rw [mul_apply_eq_comp, reflect_apply_trv qb2, reflect_apply_trv qb1]
 
 private theorem g5_apply (x : Fin 6 → ZMod 2) :
     g5 • x = trv a1 (trv b1 (trv a2 (trv b2 x))) := by
   change ((reflect qMinusForm a1 * reflect qMinusForm b1) *
     (reflect qMinusForm a2 * reflect qMinusForm b2)) x = _
-  simp only [LinearEquiv.mul_apply, reflect_apply_trv qa1, reflect_apply_trv qb1,
+  simp only [mul_apply_eq_comp, reflect_apply_trv qa1, reflect_apply_trv qb1,
     reflect_apply_trv qa2, reflect_apply_trv qb2]
 
 private theorem g3_mem : g3 ∈ P2pair := by

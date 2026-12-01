@@ -196,7 +196,7 @@ theorem negOnePow_add (a b : ZMod 2) : negOnePow R (a + b) = negOnePow R a * neg
     simp
   map_mul' x y := by
     refine LinearMap.ext fun f => funext fun j => ?_
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, Module.End.mul_apply, vec_mul, right_mul,
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_apply_eq_comp, vec_mul, right_mul,
       mul_inv_rev, Perm.mul_apply, Pi.add_apply, permVec_apply, negOnePow_add]
     ring
 

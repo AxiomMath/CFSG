@@ -103,11 +103,11 @@ theorem perfect_fix_of_line {H : Type*} [Group H] [Group.IsPerfect H] {V : Type*
   have hcmul : ∀ g h, c (g * h) = c g * c h := by
     intro g h
     have e : (c (g * h)) • v = (c g * c h) • v := by
-      rw [← hc (g * h), map_mul, Module.End.mul_apply, hc h, map_smul, hc g, smul_smul, mul_comm]
+      rw [← hc (g * h), map_mul, mul_apply_eq_comp, hc h, map_smul, hc g, smul_smul, mul_comm]
     exact smul_left_injective K hv e
   have hc1 : c 1 = 1 := by
     have e : (c 1) • v = (1 : K) • v := by
-      rw [← hc 1, map_one, Module.End.one_apply, one_smul]
+      rw [← hc 1, map_one, one_apply_eq_self, one_smul]
     exact smul_left_injective K hv e
   let χ : H →* K :=
     { toFun := c
@@ -117,7 +117,7 @@ theorem perfect_fix_of_line {H : Type*} [Group H] [Group.IsPerfect H] {V : Type*
     intro g
     have hsub : Subsingleton χ.toHomUnits.range := by
       have : Group.IsPerfect χ.toHomUnits.range := Group.IsPerfect.range χ.toHomUnits
-      infer_instance
+      exact Group.IsPerfect.subsingleton_of_isMulCommutative
     have h1 : (⟨χ.toHomUnits g, ⟨g, rfl⟩⟩ : χ.toHomUnits.range) = 1 := Subsingleton.elim _ _
     have h2 : χ.toHomUnits g = 1 := congrArg Subtype.val h1
     have h3 := congrArg Units.val h2

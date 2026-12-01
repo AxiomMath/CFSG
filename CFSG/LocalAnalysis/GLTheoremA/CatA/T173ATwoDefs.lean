@@ -24,8 +24,8 @@ instance linTwoFiniteAut [FiniteDimensional (ZMod 2) V] : Finite (V ≃ₗ[ZMod 
     rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
     show (∀ v ∈ fixSp g, (a * b) v = v) ∧ ∀ w, w ∈ comSp g ↔ (a * b) w ∈ comSp g
     refine ⟨fun v hv => ?_, fun w => ?_⟩
-    · rw [LinearEquiv.mul_apply, hb1 v hv, ha1 v hv]
-    · rw [LinearEquiv.mul_apply]
+    · rw [mul_apply_eq_comp, hb1 v hv, ha1 v hv]
+    · rw [mul_apply_eq_comp]
       exact (hb2 w).trans (ha2 (b w))
   one_mem' := by
     show (∀ v ∈ fixSp g, (1 : V ≃ₗ[ZMod 2] V) v = v) ∧

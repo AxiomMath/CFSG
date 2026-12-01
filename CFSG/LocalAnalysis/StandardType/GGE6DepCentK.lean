@@ -31,10 +31,7 @@ private theorem zmod3_ne_zero : ∀ w : ZMod 3, w ≠ 0 → w = 1 ∨ w = 2 := b
 private theorem smul_xs_xx (a d c : ZMod 3) :
     a • (xs : Vec6) + d • xx + (-a) • (xs + c • xx) = (d - a * c) • xx := by
   funext j
-  fin_cases j <;> simp [xs, xx]
-  all_goals
-    first
-      | rw [sub_eq_add_neg]
+  fin_cases j <;> simp [xs, xx, sub_eq_add_neg]
 
 theorem ggE6Dep_centK {Bs K : Subgroup G} {x y : G} (hxBs : x ∈ Bs) (hyBs : y ∈ Bs)
     {ι : Additive ↥Bs ≃+ Vec6} (hι : ι (Additive.ofMul ⟨x, hxBs⟩) = Pi.single 5 1)

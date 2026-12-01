@@ -194,7 +194,7 @@ theorem exists_gen_of_mem_USet (hΩ : TypeRFam r Ω) {A U : Subgroup G} (_hA : A
   have hUcard : Nat.card U = 2 ^ (r - 1) := by
     rw [hpow]
     omega
-  obtain ⟨x, hx⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top U).mp hcyc
+  obtain ⟨x, hx⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U).mp hcyc
   have hox : orderOf x = 2 ^ (r - 1) := by
     rw [← Nat.card_zpowers, hx, hUcard]
   refine ⟨x, hx.symm, hox, ?_⟩

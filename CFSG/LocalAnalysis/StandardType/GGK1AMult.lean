@@ -44,7 +44,7 @@ private lemma mem_primaryFactors_iff_exists_isPrimitiveRoot_pow {p N : ℕ} {K :
     have hxv : x v = (ζ ^ (j : ℕ)) • v := by
       have h0 := mem_primaryComponent.mp hv
       rw [map_sub, aeval_X, aeval_C, Algebra.algebraMap_eq_smul_one] at h0
-      simpa [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] using h0
+      simpa [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] using h0
     have hev : x.HasEigenvalue (ζ ^ (j : ℕ)) :=
       Module.End.hasEigenvalue_of_hasEigenvector
         ⟨Module.End.mem_eigenspace_iff.mpr hxv, hv0⟩

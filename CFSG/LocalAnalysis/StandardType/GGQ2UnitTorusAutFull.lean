@@ -68,7 +68,7 @@ private theorem utf_mul_mem_unitTorusAut (h : UnitaryFieldData 2 1 K)
   refine ⟨y * z, X.mul_mem hy hz, ?_⟩
   intro w w' hD hD' hw
   obtain ⟨u, hu⟩ := Submodule.mkQ_surjective (UnitRaw.oneLine N) (ψ ((UnitRaw.oneLine N).mkQ w))
-  rw [LinearEquiv.mul_apply] at hw
+  rw [mul_apply_eq_comp] at hw
   have h1 := hzψ w u (diagOf_mem_normalizer ζ h w) (diagOf_mem_normalizer ζ h u) hu
   have h2 := hyφ u w' (diagOf_mem_normalizer ζ h u) (diagOf_mem_normalizer ζ h w')
     (by rw [hu]; exact hw)

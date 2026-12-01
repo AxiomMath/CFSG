@@ -78,7 +78,8 @@ theorem map_centralizer_matOf {U : Subgroup G} {D : HatModelU U}
   constructor
   · rintro ⟨z, hz, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hz]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hz.map (matOf e)
   · intro hy
     let z : D.V ≃ₗ[ZMod 2] D.V := e.trans ((linOf y).trans e.symm)
     have hz : matOf e z = y := by
@@ -88,8 +89,9 @@ theorem map_centralizer_matOf {U : Subgroup G} {D : HatModelU U}
     refine ⟨z, ?_, hz⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply matOf_injective e
-    rw [map_mul, map_mul, hz, hy]
+    rw [← hz] at hy
+    exact Commute.of_map (f := matOf e) (matOf_injective e) hy
+
 
 namespace Ctx
 

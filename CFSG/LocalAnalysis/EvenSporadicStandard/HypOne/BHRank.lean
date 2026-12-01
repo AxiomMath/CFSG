@@ -80,7 +80,7 @@ theorem finrank_range_sub_one_of_apply_eq
     Module.finrank (ZMod 2) (LinearMap.range (f - 1)) = (M - 1).rank := by
   have h : f - 1 = theta.toLinearMap ∘ₗ Matrix.mulVecLin (M - 1) ∘ₗ theta.symm.toLinearMap := by
     refine LinearMap.ext fun w => ?_
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply,
       LinearEquiv.coe_coe, Matrix.mulVecLin_apply]
     rw [hf w, Matrix.sub_mulVec, Matrix.one_mulVec, map_sub, LinearEquiv.apply_symm_apply]
   rw [h, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range _),

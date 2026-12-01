@@ -85,8 +85,8 @@ theorem SPLAutData.le_inn [Finite S] (h : SPLAutData p r S E ζ γ) (hR : OutPTw
       (fun a ha => Subgroup.mem_bot.2 (h.elem.2 a ha)) hrel
   have hyI : γ ∈ Subgroup.normalizer (inn S : Set (MulAut S)) := by
     rw [Subgroup.mem_normalizer_iff]
-    exact fun x => ⟨fun hx => Subgroup.Normal.conj_mem inferInstance x hx γ,
-      fun hx => by simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _ hx γ⁻¹⟩
+    exact fun x => ⟨fun hx => Subgroup.Normal.conj_mem x hx γ,
+      fun hx => by simpa [mul_assoc] using Subgroup.Normal.conj_mem _ hx γ⁻¹⟩
   exact le_of_two_generated h.isPGroup h.commutator_eq_bot.symm h.irrAct hrank
     h.gamma_mem_normalizer hyI ha hb hgen
 

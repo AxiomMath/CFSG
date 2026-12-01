@@ -156,7 +156,7 @@ private theorem ne_three_of_orderOf_pow_two {f r e : ℕ}
   rcases he with rfl | rfl <;> omega
 
 private theorem exists_retyped_lang
-    {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2] [Fact (Nat.Prime 2)]
+    {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2]
     {f : ℕ} (hf : 1 ≤ f)
     {y : ModGL Tag.E6 Ω} (hy : y ∈ adjointGroup Tag.E6 Ω)
     {a : Fin Tag.E6.rank → Ωˣ} {u v : WeylGroup Tag.E6}
@@ -232,7 +232,6 @@ theorem ggTwE6FrameFixPpdInput_holds :
     GGTwE6FrameFixPpdInput := by
   intro f hf h3 M' S hInn hSM hSI hSel hmax α hαM hαI hα3 hαS
   classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let K := GaloisField 2 (2 * f)
   let σ : K ≃+* K := frobQEquiv hf
   have hK : Nat.card K = (2 ^ f) ^ 2 := by

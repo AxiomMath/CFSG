@@ -330,7 +330,7 @@ omit [CharP K 2] in
 theorem rootOp_zero (hx0 : x 0 = 1) : rootOp ρ x 0 = 1 := by
   ext v
   rw [rootOp_apply, Finset.sum_eq_single (0 : K)]
-  · rw [rootCoeff_zero, ite_eq_left rfl, one_smul, hx0, map_one, Module.End.one_apply]
+  · rw [rootCoeff_zero, ite_eq_left rfl, one_smul, hx0, map_one, one_apply_eq_self]
   · intro d _ hd
     rw [rootCoeff_zero, ite_eq_right hd, zero_smul]
   · intro h
@@ -375,14 +375,14 @@ theorem rootOp_conj {α : Fin n → ZMod (Nat.card Kˣ)}
     rw [hlamdef]
     exact_mod_cast (wtChar α t).ne_zero
   ext v
-  rw [Module.End.mul_apply, LinearMap.smul_apply, Module.End.mul_apply, rootOp_apply,
+  rw [mul_apply_eq_comp, LinearMap.smul_apply, mul_apply_eq_comp, rootOp_apply,
     rootOp_apply, map_sum]
   have hterm : ∀ d : K, ρ (h t) (rootCoeff k d • ρ (x d) v) =
       rootCoeff k d • ρ (x (lam * d)) (ρ (h t) v) := by
     intro d
     rw [map_smul]
     congr 1
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
     rw [show ρ (h t) * ρ (x d) = ρ (x (lam * d)) * ρ (h t) from by
       rw [← map_mul, ← map_mul]
       congr 1
@@ -418,7 +418,7 @@ theorem rootOp_mem_wtSpace {α : Fin n → ZMod (Nat.card Kˣ)}
   rw [mem_wtSpace] at hv ⊢
   intro t
   have h := congrArg (fun f : Module.End K X => f v) (rootOp_conj h ρ x hconj t k)
-  simp only [Module.End.mul_apply, LinearMap.smul_apply] at h
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply] at h
   rw [h, hv t, map_smul, smul_smul, wtChar_add, wtChar_natCast_smul, Units.val_mul,
     Units.val_pow_eq_pow_val, mul_comm]
 
@@ -427,26 +427,26 @@ theorem rootOp_conj_elt {g : G} {x x' : K → G}
     (hg : ∀ c, g * x c * g⁻¹ = x' c) (k : ℕ) :
     rootOp ρ x' k = ρ g * rootOp ρ x k * ρ g⁻¹ := by
   ext v
-  simp only [rootOp_apply, Module.End.mul_apply]
+  simp only [rootOp_apply, mul_apply_eq_comp]
   rw [map_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [map_smul]
   congr 1
   have hc : ρ (x' c) = ρ g * ρ (x c) * ρ g⁻¹ := by
     rw [← hg c, map_mul, map_mul]
-  rw [hc, Module.End.mul_apply, Module.End.mul_apply]
+  rw [hc, mul_apply_eq_comp, mul_apply_eq_comp]
 
 omit [CharP K 2] in
 theorem commute_rootOp {T : Module.End K X} (hT : ∀ c, Commute (ρ (x c)) T) (k : ℕ) :
     Commute (rootOp ρ x k) T := by
   rw [Commute]
   ext v
-  simp only [rootOp_apply, Module.End.mul_apply]
+  simp only [rootOp_apply, mul_apply_eq_comp]
   rw [map_sum]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [map_smul]
   congr 1
-  simp only [← Module.End.mul_apply]
+  simp only [← mul_apply_eq_comp]
   rw [(hT c).eq]
 
 private theorem rootCoeff_sum_mul' {i r : ℕ} (hr : r ≤ Nat.card Kˣ) :
@@ -534,12 +534,12 @@ private theorem rootOp_mul_expand (hadd : ∀ c d, x (c + d) = x c * x d) (i j :
     (rootOp ρ x i * rootOp ρ x j) v =
       ∑ c : K, ∑ d : K,
         (rootCoeff i c * rootCoeff j d) • ρ (x (c + d)) v := by
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   simp only [rootOp_apply]
   refine Finset.sum_congr rfl fun c _ => ?_
   rw [map_sum, Finset.smul_sum]
   refine Finset.sum_congr rfl fun d _ => ?_
-  rw [map_smul, smul_smul, ← Module.End.mul_apply, ← map_mul, ← hadd c d]
+  rw [map_smul, smul_smul, ← mul_apply_eq_comp, ← map_mul, ← hadd c d]
 
 private theorem rootOp_mul_expand' (i j : ℕ) (v : X) :
     (∑ c : K, ∑ d : K, (rootCoeff i c * rootCoeff j d) • ρ (x (c + d)) v) =
@@ -625,7 +625,7 @@ theorem bilin_rootOp_left {B : LinearMap.BilinForm K X}
   have hsym : ∀ c : K, B (ρ (x c) u) v = B u (ρ (x c) v) := by
     intro c
     have hcancel : ρ (x c) (ρ (x c) v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, hsq c, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hsq c, map_one, one_apply_eq_self]
     calc B (ρ (x c) u) v
         = B (ρ (x c) u) (ρ (x c) (ρ (x c) v)) := by rw [hcancel]
       _ = B u (ρ (x c) v) := hB (x c) u (ρ (x c) v)
@@ -665,7 +665,7 @@ theorem forall_rho_eq_iff (hx0 : x 0 = 1) {v : X} :
     rw [LinearMap.sum_apply]
     simp only [LinearMap.smul_apply]
     rw [Finset.sum_eq_single 0]
-    · rw [pow_zero, one_smul, rootOp_zero ρ x hx0, Module.End.one_apply]
+    · rw [pow_zero, one_smul, rootOp_zero ρ x hx0, one_apply_eq_self]
     · intro k _ hk0
       rw [hroot k (by omega), smul_zero]
     · intro hnot

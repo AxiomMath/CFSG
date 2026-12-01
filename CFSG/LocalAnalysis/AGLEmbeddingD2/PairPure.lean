@@ -23,6 +23,7 @@ theorem centralizer_conj_eq_map (h x : G) :
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     have e : h⁻¹ * y * h * x = h⁻¹ * (y * (h * x * h⁻¹)) * h := by group
     have e' : x * (h⁻¹ * y * h) = h⁻¹ * ((h * x * h⁻¹) * y) * h := by group
+    show h⁻¹ * y * h * x = x * (h⁻¹ * y * h)
     rw [e, e', hy]
   · rintro ⟨z, hz, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz

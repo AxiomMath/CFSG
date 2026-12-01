@@ -61,24 +61,24 @@ private theorem exists_prime_pCoreOf_ne_bot {D : Subgroup G} (hO : rankThreePrim
   have hodd : Odd (Nat.card N) := Nat.coprime_two_left.1 hcop
   have hsolv : Group.IsSolvable ↥N := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   classical
-  have hex : ∃ n, derivedSeries ↥N n = ⊥ := hsolv.solvable
-  have hk : derivedSeries ↥N (Nat.find hex) = ⊥ := Nat.find_spec hex
+  have hex : ∃ n, Subgroup.derivedSeries ↥N n = ⊥ := hsolv.solvable
+  have hk : Subgroup.derivedSeries ↥N (Nat.find hex) = ⊥ := Nat.find_spec hex
   have hk0 : Nat.find hex ≠ 0 := by
     intro h0
-    rw [h0, derivedSeries_zero] at hk
+    rw [h0, Subgroup.derivedSeries_zero] at hk
     refine hO (eq_bot_iff.2 fun x hx => ?_)
     have : (⟨x, hx⟩ : ↥N) ∈ (⊥ : Subgroup ↥N) := hk ▸ Subgroup.mem_top _
     simpa using congrArg Subtype.val (Subgroup.mem_bot.1 this)
   obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := Nat.exists_eq_succ_of_ne_zero hk0
-  let A : Subgroup ↥N := derivedSeries ↥N m
-  have hchar : A.Characteristic := derivedSeries_characteristic ↥N m
+  let A : Subgroup ↥N := Subgroup.derivedSeries ↥N m
+  have hchar : A.Characteristic := Subgroup.derivedSeries_characteristic ↥N m
   have hAne : A ≠ ⊥ := Nat.find_min hex (by omega)
   have hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
     intro x hx y hy
     have hc : ⁅x, y⁆ ∈ ⁅A, A⁆ := Subgroup.commutator_mem_commutator hx hy
     have : ⁅A, A⁆ = ⊥ := by
       have := hk
-      rw [hm, derivedSeries_succ] at this
+      rw [hm, Subgroup.derivedSeries_succ] at this
       exact this
     rw [this, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
     exact hc

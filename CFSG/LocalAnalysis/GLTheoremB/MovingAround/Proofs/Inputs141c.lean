@@ -100,7 +100,7 @@ theorem eq_one_of_mul_inv_mem_center {Q : Type*} [Group Q] (hQ : commutator Q = 
         calc γ (y₁ * y₂) * (y₁ * y₂)⁻¹ = γ y₁ * (γ y₂ * y₂⁻¹ * y₁⁻¹) := by rw [map_mul]; group
           _ = γ y₁ * (y₁⁻¹ * (γ y₂ * y₂⁻¹)) := by rw [← hc]
           _ = γ y₁ * y₁⁻¹ * (γ y₂ * y₂⁻¹) := by group }
-  have hker : commutator Q ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator Q ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hQ] at hker
   ext y
   have h1 : φ y = 1 := hker (Subgroup.mem_top y)

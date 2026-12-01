@@ -447,6 +447,7 @@ theorem RecHyp.card_CR_le :
     · right
       refine ⟨w⁻¹ * g, Subgroup.mem_inf.2 ⟨?_, H.Rw g hgR hgP⟩, by simp⟩
       rw [Subgroup.mem_centralizer_singleton_iff] at hgx ⊢
+      rw [commute_iff_eq] at hgx ⊢
       rw [mul_assoc, hgx, ← mul_assoc, hw', mul_assoc]
   have hfin : (B : Set G).Finite := Set.toFinite _
   calc Nat.card A = (A : Set G).ncard := (Nat.card_coe_set_eq _).symm

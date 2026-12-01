@@ -66,14 +66,14 @@ theorem fL_mul_gL : fL * gL = X ^ 7 + 1 := by
 
 theorem aeval_fL_apply {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
     (T : Module.End (ZMod 2) M) (v : M) : aeval T fL v = T (T (T v)) + T v + v := by
-  simp [fL, pow_succ, Module.End.mul_apply]
+  simp [fL, pow_succ]
 
 theorem aeval_fL_mul_gL_eq_zero {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
     {T : Module.End (ZMod 2) M} (hT : T ^ 7 = 1) : aeval T (fL * gL) = 0 := by
   rw [fL_mul_gL]
   simp only [map_add, map_pow, aeval_X, map_one, hT]
   ext v
-  simp only [LinearMap.add_apply, Module.End.one_apply, LinearMap.zero_apply]
+  simp only [LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply]
   rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 section Conj
@@ -87,11 +87,11 @@ theorem apply_aeval_of_intertwine (φ : E →ₗ[K] E') {T : Module.End K E} {T'
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp only [map_add, LinearMap.add_apply, hp, hq]
   | monomial n a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply, map_smul]
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply, map_smul]
     congr 1
     induction n generalizing v with
     | zero => simp
-    | succ n ih => rw [pow_succ, Module.End.mul_apply, ih, h, pow_succ, Module.End.mul_apply]
+    | succ n ih => rw [pow_succ, mul_apply_eq_comp, ih, h, pow_succ, mul_apply_eq_comp]
 
 theorem finrank_ker_aeval_eq_of_equiv (e : E ≃ₗ[K] E') {T : Module.End K E}
     {T' : Module.End K E'} (h : ∀ v, e (T v) = T' (e v)) (p : K[X]) :
@@ -183,7 +183,7 @@ theorem kerDim_le_kerDim_conj (ρ : Representation (ZMod 2) G W) (p : (ZMod 2)[X
   have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
   have hint : ∀ v, ρ h (ρ x v) = ρ (h * x * h⁻¹) (ρ h v) := by
     intro v
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   have hmaps : ∀ v ∈ U ⊓ LinearMap.ker (aeval (ρ x) p),
@@ -199,7 +199,7 @@ theorem kerDim_le_kerDim_conj (ρ : Representation (ZMod 2) G W) (p : (ZMod 2)[X
     intro a b hab
     have h1 : ρ h (a : W) = ρ h (b : W) := congrArg Subtype.val hab
     have h2 : ρ h⁻¹ (ρ h (a : W)) = ρ h⁻¹ (ρ h (b : W)) := by rw [h1]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, ← Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, ← mul_apply_eq_comp,
       ← map_mul, inv_mul_cancel, map_one] at h2
     exact Subtype.ext h2
   exact LinearMap.finrank_le_finrank_of_injective hinj

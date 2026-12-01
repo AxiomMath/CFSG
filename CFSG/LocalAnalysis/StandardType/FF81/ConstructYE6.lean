@@ -308,7 +308,8 @@ theorem le_of_ggHasLabel_E6 {Y M : Subgroup G} {b' w u : G} (hY : GGHasLabel ⟨
     exact hb
   have h31 : 31 ∣ Nat.card (Subgroup.centralizer ({ψ ⟨b', hbY⟩} : Set EC)) := by
     have hmem : ψ ⟨w, hwY⟩ ∈ Subgroup.centralizer ({ψ ⟨b', hbY⟩} : Set EC) := by
-      rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcommY hwY hwb]
+      rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul,
+        hcommY hwY hwb]
     have h := Subgroup.orderOf_dvd_natCard _ hmem
     rwa [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe (⟨w, hwY⟩ : ↥Y), hw] at h
   obtain ⟨h, hh⟩ := e6Two_order3Conj e6TwoCentT31_holds _ hxord h31
@@ -324,7 +325,8 @@ theorem le_of_ggHasLabel_E6 {Y M : Subgroup G} {b' w u : G} (hY : GGHasLabel ⟨
   have hCY : ∀ {x : G} (hx : x ∈ Y), x * b' = b' * x →
       χ ⟨x, hx⟩ ∈ Subgroup.zpowers zE ⊔ lE := by
     intro x hx hxb
-    rw [← hCχ, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcommY hx hxb]
+    rw [← hCχ, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul,
+      hcommY hx hxb]
   set M' : Subgroup G := (lE.map χ.symm.toMonoidHom).map Y.subtype with hM'
   have hM'Y : M' ≤ Y := by
     rw [hM']
@@ -333,7 +335,8 @@ theorem le_of_ggHasLabel_E6 {Y M : Subgroup G} {b' w u : G} (hY : GGHasLabel ⟨
     rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
     have hyc : y ∈ Subgroup.centralizer ({χ ⟨b', hbY⟩} : Set EC) :=
       hCχ ▸ Subgroup.mem_sup_right hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy] at hyc
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]
     have h' := congrArg (fun v : EC => ((χ.symm v : ↥Y) : G)) hyc
     simpa [map_mul] using h'
   have hM'card : Nat.card M' = Nat.card lE := by

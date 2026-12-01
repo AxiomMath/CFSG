@@ -111,6 +111,7 @@ theorem TabData.card_inf_centralizer (h : TabData g par L n m) {T : Subgroup G}
     refine mem_centralizer_singleton_iff.mpr ?_
     obtain ⟨-, h1⟩ := h.mul b.1 hbn a ha
     obtain ⟨-, h2⟩ := h.mul a ha b.1 hbn
+    change tabElt g par b.1 * tabElt g par a = tabElt g par a * tabElt g par b.1
     rw [h1, h2, hb.2]
   have hbij : Function.Bijective fun b : {b // b ∈ s} =>
       (⟨tabElt g par b.1, hmem b⟩ : ↥(T ⊓ centralizer ({tabElt g par a} : Set G))) := by
@@ -125,6 +126,7 @@ theorem TabData.card_inf_centralizer (h : TabData g par L n m) {T : Subgroup G}
       obtain ⟨hlt1, h1⟩ := h.mul b hbn a ha
       obtain ⟨hlt2, h2⟩ := h.mul a ha b hbn
       refine ⟨⟨b, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hbn, ?_⟩⟩, rfl⟩
+      change tabElt g par b * tabElt g par a = tabElt g par a * tabElt g par b at hxC'
       rw [h1, h2] at hxC'
       exact (h.inj _ hlt2 _ hlt1 hxC'.symm)
   rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_eq_fintype_card, Fintype.card_coe]

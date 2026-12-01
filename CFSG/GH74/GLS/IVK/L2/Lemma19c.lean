@@ -46,7 +46,7 @@ theorem exists_z (hC : centralizer (Khat : Set H) ≤ Khat)
       exact congrArg Subtype.val this
   have hcentral : ∀ h : H, h * (z₀ : H) = (z₀ : H) * h := by
     intro h
-    have hmem : h * (z₀ : H) * h⁻¹ ∈ Khat := Subgroup.Normal.conj_mem ‹Khat.Normal› _ z₀.2 h
+    have hmem : h * (z₀ : H) * h⁻¹ ∈ Khat := (inferInstance : Khat.Normal).conj_mem (z₀ : H) z₀.2 h
     have hsq : (h * (z₀ : H) * h⁻¹) * (h * (z₀ : H) * h⁻¹) = 1 := by
       calc (h * (z₀ : H) * h⁻¹) * (h * (z₀ : H) * h⁻¹) = h * ((z₀ : H) * (z₀ : H)) * h⁻¹ := by
             group
@@ -154,7 +154,7 @@ theorem ivk_1_9_c : IVK_1_9_c := by
     intro y hy
     rw [hTb, Sylow.coe_mapSurjective] at hy
     obtain ⟨t, ht, rfl⟩ := hy
-    obtain ⟨k, hk⟩ := (T.isPGroup) ⟨t, ht⟩
+    obtain ⟨k, hk⟩ := T.isPGroup ⟨t, ht⟩
     exact Subgroup.subset_closure ⟨k, by
       rw [← map_pow]
       have : t ^ (2 ^ k) = 1 := congrArg Subtype.val hk

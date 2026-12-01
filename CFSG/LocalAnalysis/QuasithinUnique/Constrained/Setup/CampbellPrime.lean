@@ -158,7 +158,7 @@ theorem mem_normalizer_commutator {G : Type*} [Group G] {x : G} {A B : Subgroup 
 theorem pCoreOf_eq {E : Type*} [Group E] (p : ℕ) (X : Subgroup E) :
     CFSG.Open.pCoreOf p X = (CFSG.pCore p X).map X.subtype := by
   unfold CFSG.Open.pCoreOf
-  try with_reducible rfl
+  with_reducible rfl
 
 theorem prime_residual_subnormal_p_signalizer_action {E : Type*} [Group E] [Finite E] {p : ℕ}
     [Fact p.Prime] {X R : Subgroup E} (hX : X.IsSubnormal) (hno : NoPQuotient p X)

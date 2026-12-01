@@ -21,7 +21,7 @@ lemma aux_p_apply_apply {p : OGroup Q} (hp : p * p = piOrth Q) (v : V) :
   have h : (p : V ≃ₗ[ZMod 3] V) * (p : V ≃ₗ[ZMod 3] V) = (piOrth Q : V ≃ₗ[ZMod 3] V) := by
     simpa using congrArg Subtype.val hp
   have := congrArg (fun e : V ≃ₗ[ZMod 3] V => e v) h
-  simpa [LinearEquiv.mul_apply, coe_piOrth_apply] using this
+  simpa [mul_apply_eq_comp, coe_piOrth_apply] using this
 
 omit [FiniteDimensional (ZMod 3) V] in
 lemma aux_Q_p {p : OGroup Q} (v : V) :
@@ -75,7 +75,7 @@ theorem aux_complex_forward :
       Even n ∧ quadSign Q = (-1) ^ (n / 2) := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro V _ _ _ Q hdim hQ p hp
     rcases Nat.eq_zero_or_pos n with hn0 | hnpos
     · subst hn0
@@ -159,7 +159,7 @@ theorem aux_complex_forward :
         intro x
         apply Subtype.ext
         unfold pC
-        simp only [Subgroup.coe_mul, LinearEquiv.mul_apply, LinearEquiv.ofSubmodules_apply,
+        simp only [Subgroup.coe_mul, mul_apply_eq_comp, LinearEquiv.ofSubmodules_apply,
           coe_piOrth_apply]
         rw [aux_p_apply_apply hp (x : V)]
         simp

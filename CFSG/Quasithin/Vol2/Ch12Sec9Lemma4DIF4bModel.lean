@@ -162,7 +162,7 @@ theorem LA_apply (A : GL3) (v : VM) : LA A v = LAfun A v := rfl
 
 theorem LA_mul (A B : GL3) : LA (A * B) = LA A * LA B := by
   ext v
-  rw [LinearEquiv.mul_apply, LA_apply, LA_apply, LA_apply, LAfun_mul]
+  rw [mul_apply_eq_comp, LA_apply, LA_apply, LA_apply, LAfun_mul]
 
 theorem LA_one : LA (1 : GL3) = 1 := by
   ext v

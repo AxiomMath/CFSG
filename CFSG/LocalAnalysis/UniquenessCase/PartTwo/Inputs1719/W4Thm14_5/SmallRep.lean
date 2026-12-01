@@ -107,7 +107,7 @@ theorem finrank_quotient_fixSub_subRep [Finite I] (θ : I ≃* Multiplicative W)
     have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W ⧸ U)
     rwa [Nat.card_zmod] at this
   unfold rkIdx
-  rw [hidx, hpow, padicValNat.prime_pow]
+  rw [hidx, hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem mGV_subRep [Finite I] (θ : I ≃* Multiplicative W) (X : Subgroup (MulAut I)) :
     F05.mGV (subRep θ X) = E3.mParam X := by
@@ -134,7 +134,7 @@ theorem mGV_subRep [Finite I] (θ : I ≃* Multiplicative W) (X : Subgroup (MulA
       have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W)
       rwa [Nat.card_zmod] at this
     unfold rk
-    rw [← hcardW, hpow, padicValNat.prime_pow]
+    rw [← hcardW, hpow, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem isComponentOf_subgroupOf {X L : Subgroup (MulAut I)} (hLX : L ≤ X)
     (hLn : (L.subgroupOf X).Normal) (hq : CFSG.Open.IsQuasisimple ↥L) :

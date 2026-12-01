@@ -51,15 +51,15 @@ variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U] {f : LinearMap.BilinFor
 theorem smul_add_smul_self (c : ZMod 2) (v : U) : c • v + c • v = 0 := by
   rw [← add_smul, OrthoF2.zmod2_add_self, zero_smul]
 
-theorem isometry_apply (g : TauCeti.BilinForm.isometryGroup f) (x y : U) :
+theorem isometry_apply (g : LinearMap.BilinForm.isometryGroup f) (x y : U) :
     f ((g : U ≃ₗ[ZMod 2] U) x) ((g : U ≃ₗ[ZMod 2] U) y) = f x y :=
-  TauCeti.BilinForm.mem_isometryGroup_iff.mp g.2 x y
+  LinearMap.BilinForm.mem_isometryGroup_iff.mp g.2 x y
 
 noncomputable abbrev spRadical (f : LinearMap.BilinForm (ZMod 2) U) (u : U) :
-    Subgroup (TauCeti.BilinForm.isometryGroup f) :=
-  (spPointRadical f u).subgroupOf (TauCeti.BilinForm.isometryGroup f)
+    Subgroup (LinearMap.BilinForm.isometryGroup f) :=
+  (spPointRadical f u).subgroupOf (LinearMap.BilinForm.isometryGroup f)
 
-theorem mem_spRadical_iff (hf : f.IsAlt) {u : U} {g : TauCeti.BilinForm.isometryGroup f} :
+theorem mem_spRadical_iff (hf : f.IsAlt) {u : U} {g : LinearMap.BilinForm.isometryGroup f} :
     g ∈ spRadical f u ↔ (g : U ≃ₗ[ZMod 2] U) u = u ∧
       ∀ x, f x u = 0 → (g : U ≃ₗ[ZMod 2] U) x = x ∨ (g : U ≃ₗ[ZMod 2] U) x = x + u := by
   rw [Subgroup.mem_subgroupOf, mem_spPointRadical]
@@ -87,51 +87,51 @@ theorem spT_mem_spRadical (hf : f.IsAlt) (u : U) : spT hf u ∈ spRadical f u :=
   spTransvection_mem_spPointRadical hf u
 
 theorem spRadical_ext (hf : f.IsAlt) {u a' : U} (ha' : f a' u = 1)
-    {g h : TauCeti.BilinForm.isometryGroup f} (hg : g ∈ spRadical f u) (hh : h ∈ spRadical f u)
+    {g h : LinearMap.BilinForm.isometryGroup f} (hg : g ∈ spRadical f u) (hh : h ∈ spRadical f u)
     (hgh : (g : U ≃ₗ[ZMod 2] U) a' = (h : U ≃ₗ[ZMod 2] U) a') : g = h := by
   have hua : f u a' = 1 := by rw [OrthoF2.isAlt_symm hf]; exact ha'
   exact Subtype.ext (spPointRadical_ext hua hg hh hgh)
 
 theorem apply_eq_of_commute_spT (hf : f.IsAlt) (hnd : f.Nondegenerate) {u : U} (hu : u ≠ 0)
-    {g : TauCeti.BilinForm.isometryGroup f} (hg : g * spT hf u = spT hf u * g) :
+    {g : LinearMap.BilinForm.isometryGroup f} (hg : g * spT hf u = spT hf u * g) :
     (g : U ≃ₗ[ZMod 2] U) u = u := by
   have h1 : g * spT hf u * g⁻¹ = spT hf u := by rw [hg, mul_inv_cancel_right]
   rw [spT_conj] at h1
   exact eq_of_spT_eq hf hnd (fun h0 => hu ((LinearEquiv.map_eq_zero_iff _).mp h0)) h1
 
-theorem conj_mem_spRadical (hf : f.IsAlt) {u : U} {g k : TauCeti.BilinForm.isometryGroup f}
+theorem conj_mem_spRadical (hf : f.IsAlt) {u : U} {g k : LinearMap.BilinForm.isometryGroup f}
     (hg : (g : U ≃ₗ[ZMod 2] U) u = u) (hk : k ∈ spRadical f u) :
     g * k * g⁻¹ ∈ spRadical f u := by
   rw [mem_spRadical_iff hf] at hk ⊢
   obtain ⟨hku, hk1⟩ := hk
-  have hgi : (g⁻¹ : TauCeti.BilinForm.isometryGroup f) = ⟨(g : U ≃ₗ[ZMod 2] U)⁻¹, inv_mem g.2⟩ :=
+  have hgi : (g⁻¹ : LinearMap.BilinForm.isometryGroup f) = ⟨(g : U ≃ₗ[ZMod 2] U)⁻¹, inv_mem g.2⟩ :=
     rfl
-  have hginv : ∀ x, (g : U ≃ₗ[ZMod 2] U) (((g⁻¹ : TauCeti.BilinForm.isometryGroup f) :
+  have hginv : ∀ x, (g : U ≃ₗ[ZMod 2] U) (((g⁻¹ : LinearMap.BilinForm.isometryGroup f) :
       U ≃ₗ[ZMod 2] U) x) = x := fun x => OrthoF2.apply_inv_apply _ x
-  have hgu' : ((g⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
+  have hgu' : ((g⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
     conv_lhs => rw [← hg]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' _ u
   refine ⟨?_, fun x hx => ?_⟩
   · change (g : U ≃ₗ[ZMod 2] U) ((k : U ≃ₗ[ZMod 2] U)
-      (((g⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u)) = u
+      (((g⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u)) = u
     rw [hgu', hku, hg]
-  · have hx' : f (((g⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) u = 0 := by
+  · have hx' : f (((g⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) u = 0 := by
       rw [← hgu', isometry_apply]; exact hx
     change (g : U ≃ₗ[ZMod 2] U) ((k : U ≃ₗ[ZMod 2] U)
-      (((g⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x)) = x ∨
+      (((g⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x)) = x ∨
       (g : U ≃ₗ[ZMod 2] U) ((k : U ≃ₗ[ZMod 2] U)
-      (((g⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x)) = x + u
+      (((g⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x)) = x + u
     rcases hk1 _ hx' with h | h
     · left; rw [h, hginv]
     · right; rw [h, map_add, hginv, hg]
 
 theorem spT_mul_apply (hf : f.IsAlt) (a b x : U) :
-    ((spT hf a * spT hf b : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x =
+    ((spT hf a * spT hf b : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x =
       ((spT hf a : _) : U ≃ₗ[ZMod 2] U) (((spT hf b : _) : U ≃ₗ[ZMod 2] U) x) :=
   rfl
 
 theorem spSiegel_apply (hf : f.IsAlt) {u y : U} (hy : f y u = 0) (x : U) :
-    ((spT hf y * spT hf (y + u) : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x =
+    ((spT hf y * spT hf (y + u) : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x =
       x + f x u • y + (f x y + f x u) • u := by
   have huy : f u y = 0 := by rw [OrthoF2.isAlt_symm hf]; exact hy
   rw [spT_mul_apply, spT_apply, spT_apply]
@@ -144,7 +144,7 @@ theorem spSiegel_apply (hf : f.IsAlt) {u y : U} (hy : f y u = 0) (x : U) :
     _ = x + f x u • y + (f x y + f x u) • u := by rw [h1, add_zero]
 
 theorem spSiegel_apply_self (hf : f.IsAlt) {u y : U} (hy : f y u = 0) :
-    ((spT hf y * spT hf (y + u) : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
+    ((spT hf y * spT hf (y + u) : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
   have huy : f u y = 0 := by rw [OrthoF2.isAlt_symm hf]; exact hy
   rw [spSiegel_apply hf hy, hf.self_eq_zero, huy, zero_smul, add_zero, zero_add, zero_smul,
     add_zero]
@@ -167,16 +167,16 @@ theorem spSiegel_mul_spSiegel (hf : f.IsAlt) {u y z : U} (hy : f y u = 0) (hz : 
   have hzy : f z y = 0 := by rw [OrthoF2.isAlt_symm hf]; exact hyz
   have hyzu : f (y + z) u = 0 := by rw [map_add, LinearMap.add_apply, hy, hz, add_zero]
   refine Subtype.ext (LinearEquiv.ext fun x => ?_)
-  change ((spT hf y * spT hf (y + u) : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
-      (((spT hf z * spT hf (z + u) : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) =
-    ((spT hf (y + z) * spT hf (y + z + u) : TauCeti.BilinForm.isometryGroup f) :
+  change ((spT hf y * spT hf (y + u) : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
+      (((spT hf z * spT hf (z + u) : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) =
+    ((spT hf (y + z) * spT hf (y + z + u) : LinearMap.BilinForm.isometryGroup f) :
       U ≃ₗ[ZMod 2] U) (((spT hf u : _) : U ≃ₗ[ZMod 2] U) x)
   rw [spSiegel_apply hf hz, spSiegel_apply hf hy, spSiegel_apply hf hyzu, spT_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     hf.self_eq_zero, huy, huz, hzy, hz, mul_zero, add_zero]
   module
 
-noncomputable def spOmega (hf : f.IsAlt) (u : U) : Subgroup (TauCeti.BilinForm.isometryGroup f) :=
+noncomputable def spOmega (hf : f.IsAlt) (u : U) : Subgroup (LinearMap.BilinForm.isometryGroup f) :=
   Subgroup.closure {g | ∃ v w, f v u = 0 ∧ f w u = 0 ∧ v ≠ 0 ∧ v ≠ u ∧ w ≠ 0 ∧ w ≠ u ∧
     g = spT hf v * spT hf w}
 
@@ -387,7 +387,7 @@ theorem exists_mem_spRadical_apply (hf : f.IsAlt) (hn : 5 ≤ finrank (ZMod 2) U
   · refine ⟨(spT hf s * spT hf (s + u)) * spT hf u,
       mul_mem (spSiegel_mem_spRadical hf hs) (spT_mem_spRadical hf u),
       mul_mem (spSiegel_mem_spOmega hf hs hs0 hsu) (spT_mem_spOmega hf hn u), ?_⟩
-    change ((spT hf s * spT hf (s + u) : TauCeti.BilinForm.isometryGroup f) :
+    change ((spT hf s * spT hf (s + u) : LinearMap.BilinForm.isometryGroup f) :
       U ≃ₗ[ZMod 2] U) (((spT hf u : _) : U ≃ₗ[ZMod 2] U) a') = a' + s
     rw [spT_apply, ha', one_smul, map_add, spSiegel_apply hf hs, spSiegel_apply_self hf hs, ha',
       h0, one_smul, zero_add, one_smul, add_assoc, OrthoF2.vec_add_self, add_zero]
@@ -397,7 +397,7 @@ theorem exists_mem_spRadical_apply (hf : f.IsAlt) (hn : 5 ≤ finrank (ZMod 2) U
 
 omit [FiniteDimensional (ZMod 2) U] in
 theorem apply_sub_perp_of_mem_spRadical (hf : f.IsAlt) {u : U}
-    {g : TauCeti.BilinForm.isometryGroup f} (hg : g ∈ spRadical f u) (a' : U) :
+    {g : LinearMap.BilinForm.isometryGroup f} (hg : g ∈ spRadical f u) (a' : U) :
     f ((g : U ≃ₗ[ZMod 2] U) a' - a') u = 0 := by
   rw [OrthoF2.isAlt_symm hf]
   exact (Subgroup.mem_subgroupOf.mp hg).2.2.2 a'
@@ -414,7 +414,7 @@ theorem spRadical_le_spOmega (hf : f.IsAlt) (hnd : f.Nondegenerate)
 
 theorem card_spRadical (hf : f.IsAlt) (hnd : f.Nondegenerate) {u : U} (hu : u ≠ 0) :
     Nat.card ↥(spRadical f u) = 2 ^ (finrank (ZMod 2) U - 1) := by
-  have hle : spPointRadical f u ≤ TauCeti.BilinForm.isometryGroup f := fun t ht => ht.1
+  have hle : spPointRadical f u ≤ LinearMap.BilinForm.isometryGroup f := fun t ht => ht.1
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
   exact card_spPointRadical hf hnd hu
 
@@ -562,7 +562,7 @@ theorem eq_zero_of_perp_plane (hf : f.IsAlt) (hnd : f.Nondegenerate) {u a' v : U
 
 omit [FiniteDimensional (ZMod 2) U] in
 theorem eq_one_of_fix_plane {u a' : U} (hf : f.IsAlt) (ha' : f a' u = 1)
-    {g : TauCeti.BilinForm.isometryGroup f} (hgu : (g : U ≃ₗ[ZMod 2] U) u = u)
+    {g : LinearMap.BilinForm.isometryGroup f} (hgu : (g : U ≃ₗ[ZMod 2] U) u = u)
     (hga : (g : U ≃ₗ[ZMod 2] U) a' = a')
     (h0 : ∀ x, f x u = 0 → f x a' = 0 → (g : U ≃ₗ[ZMod 2] U) x = x) : g = 1 := by
   refine Subtype.ext (LinearEquiv.ext fun x => ?_)
@@ -572,7 +572,7 @@ theorem eq_one_of_fix_plane {u a' : U} (hf : f.IsAlt) (ha' : f a' u = 1)
     map_smul, hgu, hga]
 
 omit [FiniteDimensional (ZMod 2) U] in
-theorem perp_apply_of_fix {u a' : U} {g : TauCeti.BilinForm.isometryGroup f}
+theorem perp_apply_of_fix {u a' : U} {g : LinearMap.BilinForm.isometryGroup f}
     (hgu : (g : U ≃ₗ[ZMod 2] U) u = u) (hga : (g : U ≃ₗ[ZMod 2] U) a' = a') {x : U}
     (hxu : f x u = 0) (hxa : f x a' = 0) :
     f ((g : U ≃ₗ[ZMod 2] U) x) u = 0 ∧ f ((g : U ≃ₗ[ZMod 2] U) x) a' = 0 := by
@@ -595,16 +595,16 @@ theorem mem_planePerp {u a' x : U} : x ∈ planePerp f u a' ↔ f x u = 0 ∧ f 
     · exact h1
 
 theorem exists_fix_planePerp (hn : 5 ≤ finrank (ZMod 2) U) {u a' : U}
-    {R : Subgroup (TauCeti.BilinForm.isometryGroup f)} (h2 : IsPGroup 2 R) {g}
+    {R : Subgroup (LinearMap.BilinForm.isometryGroup f)} (h2 : IsPGroup 2 R) {g}
     (hgR : g ∈ R) (hgu : (g : U ≃ₗ[ZMod 2] U) u = u) (hga : (g : U ≃ₗ[ZMod 2] U) a' = a') :
     ∃ w, f w u = 0 ∧ f w a' = 0 ∧ w ≠ 0 ∧ (g : U ≃ₗ[ZMod 2] U) w = w := by
   have : Finite U := Module.finite_of_finite (ZMod 2)
   have hP : IsPGroup 2 (Subgroup.zpowers g) := h2.to_le (Subgroup.zpowers_le.mpr hgR)
   let φ : ↥(Subgroup.zpowers g) →* (U ≃ₗ[ZMod 2] U) :=
-    (TauCeti.BilinForm.isometryGroup f).subtype.comp (Subgroup.zpowers g).subtype
+    (LinearMap.BilinForm.isometryGroup f).subtype.comp (Subgroup.zpowers g).subtype
   have hle : Subgroup.zpowers g ≤
-      MulAction.stabilizer (TauCeti.BilinForm.isometryGroup f) u ⊓
-        MulAction.stabilizer (TauCeti.BilinForm.isometryGroup f) a' := by
+      MulAction.stabilizer (LinearMap.BilinForm.isometryGroup f) u ⊓
+        MulAction.stabilizer (LinearMap.BilinForm.isometryGroup f) a' := by
     rw [Subgroup.zpowers_le]
     refine ⟨MulAction.mem_stabilizer_iff.mpr ?_, MulAction.mem_stabilizer_iff.mpr ?_⟩
     · rw [Subgroup.smul_def, LinearEquiv.smul_def]; exact hgu
@@ -614,10 +614,10 @@ theorem exists_fix_planePerp (hn : 5 ≤ finrank (ZMod 2) U) {u a' : U}
     intro x v hv
     rw [mem_planePerp] at hv ⊢
     have hx := hle x.2
-    have hxu : (((x : TauCeti.BilinForm.isometryGroup f)) : U ≃ₗ[ZMod 2] U) u = u := by
+    have hxu : (((x : LinearMap.BilinForm.isometryGroup f)) : U ≃ₗ[ZMod 2] U) u = u := by
       have := MulAction.mem_stabilizer_iff.mp hx.1
       rwa [Subgroup.smul_def, LinearEquiv.smul_def] at this
-    have hxa : (((x : TauCeti.BilinForm.isometryGroup f)) : U ≃ₗ[ZMod 2] U) a' = a' := by
+    have hxa : (((x : LinearMap.BilinForm.isometryGroup f)) : U ≃ₗ[ZMod 2] U) a' = a' := by
       have := MulAction.mem_stabilizer_iff.mp hx.2
       rwa [Subgroup.smul_def, LinearEquiv.smul_def] at this
     exact perp_apply_of_fix hxu hxa hv.1 hv.2
@@ -632,7 +632,7 @@ theorem exists_fix_planePerp (hn : 5 ≤ finrank (ZMod 2) U) {u a' : U}
   exact ⟨w, hw.1, hw.2, hw0, hwfix ⟨g, Subgroup.mem_zpowers g⟩⟩
 
 omit [FiniteDimensional (ZMod 2) U] in
-theorem commutatorElement_spT (hf : f.IsAlt) {g : TauCeti.BilinForm.isometryGroup f} {y w : U}
+theorem commutatorElement_spT (hf : f.IsAlt) {g : LinearMap.BilinForm.isometryGroup f} {y w : U}
     (hgw : (g : U ≃ₗ[ZMod 2] U) w = w) :
     g * (spT hf y * spT hf w) * g⁻¹ * (spT hf y * spT hf w)⁻¹ =
       spT hf ((g : U ≃ₗ[ZMod 2] U) y) * spT hf y := by
@@ -662,13 +662,13 @@ theorem isPGroup_spRadical (hf : f.IsAlt) (hnd : f.Nondegenerate) {u : U} (hu : 
   IsPGroup.of_card (card_spRadical hf hnd hu)
 
 omit [FiniteDimensional (ZMod 2) U] in
-theorem mem_normalizer_spRadical (hf : f.IsAlt) {u : U} {g : TauCeti.BilinForm.isometryGroup f}
+theorem mem_normalizer_spRadical (hf : f.IsAlt) {u : U} {g : LinearMap.BilinForm.isometryGroup f}
     (hg : (g : U ≃ₗ[ZMod 2] U) u = u) :
-    g ∈ Subgroup.normalizer (spRadical f u : Set (TauCeti.BilinForm.isometryGroup f)) := by
+    g ∈ Subgroup.normalizer (spRadical f u : Set (LinearMap.BilinForm.isometryGroup f)) := by
   rw [Subgroup.mem_normalizer_iff]
   intro k
   refine ⟨fun hk => conj_mem_spRadical hf hg hk, fun hk => ?_⟩
-  have hg' : ((g⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
+  have hg' : ((g⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
     conv_lhs => rw [← hg]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' _ u
   have := conj_mem_spRadical hf hg' hk
@@ -676,14 +676,14 @@ theorem mem_normalizer_spRadical (hf : f.IsAlt) {u : U} {g : TauCeti.BilinForm.i
 
 omit [FiniteDimensional (ZMod 2) U] in
 theorem apply_eq_of_mem_spOmega (hf : f.IsAlt) (hnd : f.Nondegenerate) {u : U} (hu : u ≠ 0)
-    {ρ : TauCeti.BilinForm.isometryGroup f} (hρ : ρ ∈ spOmega hf u) :
+    {ρ : LinearMap.BilinForm.isometryGroup f} (hρ : ρ ∈ spOmega hf u) :
     (ρ : U ≃ₗ[ZMod 2] U) u = u :=
   apply_eq_of_commute_spT hf hnd hu
     (Subgroup.mem_centralizer_singleton_iff.mp (spOmega_le_centralizer hf hnd hρ))
 
 omit [FiniteDimensional (ZMod 2) U] in
 theorem spT_mul_spT_apply_self (hf : f.IsAlt) {a y : U} (hya : f y a = 0) (x : U) :
-    f (((spT hf a * spT hf y : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) x =
+    f (((spT hf a * spT hf y : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) x =
       f x y + f x a := by
   rw [spT_mul_apply, spT_apply, spT_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hya,
@@ -693,19 +693,19 @@ theorem spT_mul_spT_apply_self (hf : f.IsAlt) {a y : U} (hya : f y a = 0) (x : U
 
 theorem le_spRadical_of_isPGroup (hf : f.IsAlt)
     (hnd : f.Nondegenerate) (hn : 5 ≤ finrank (ZMod 2) U) {u : U} (hu : u ≠ 0)
-    {R : Subgroup (TauCeti.BilinForm.isometryGroup f)}
+    {R : Subgroup (LinearMap.BilinForm.isometryGroup f)}
     (hR : ∀ g ∈ R, (g : U ≃ₗ[ZMod 2] U) u = u) (h2 : IsPGroup 2 R)
-    (hN : spOmega hf u ≤ Subgroup.normalizer (R : Set (TauCeti.BilinForm.isometryGroup f))) :
+    (hN : spOmega hf u ≤ Subgroup.normalizer (R : Set (LinearMap.BilinForm.isometryGroup f))) :
     R ≤ spRadical f u := by
   obtain ⟨a', ha'⟩ := exists_apply_eq_one_of_ne_zero hnd hu
   have hua : f u a' = 1 := by rw [OrthoF2.isAlt_symm hf]; exact ha'
   have hRK : R ≤ Subgroup.normalizer
-      (spRadical f u : Set (TauCeti.BilinForm.isometryGroup f)) := fun g hg =>
+      (spRadical f u : Set (LinearMap.BilinForm.isometryGroup f)) := fun g hg =>
     mem_normalizer_spRadical hf (hR g hg)
   have hR' : IsPGroup 2 (R ⊔ spRadical f u : Subgroup _) :=
     IsPGroup.to_sup_of_normal_right' h2 (isPGroup_spRadical hf hnd hu) hRK
   have hN' : spOmega hf u ≤ Subgroup.normalizer
-      ((R ⊔ spRadical f u : Subgroup _) : Set (TauCeti.BilinForm.isometryGroup f)) :=
+      ((R ⊔ spRadical f u : Subgroup _) : Set (LinearMap.BilinForm.isometryGroup f)) :=
     fun ρ hρ => Subgroup.inf_normalizer_le_normalizer_sup R (spRadical f u)
       ⟨hN hρ, mem_normalizer_spRadical hf (apply_eq_of_mem_spOmega hf hnd hu hρ)⟩
   have hcomm : ∀ g ∈ (R ⊔ spRadical f u : Subgroup _), ∀ ρ ∈ spOmega hf u,
@@ -748,10 +748,10 @@ theorem le_spRadical_of_isPGroup (hf : f.IsAlt)
       rw [OrthoF2.isAlt_symm hf]; exact hgya
     have ht := hC g hg hgu hga y hyu hya
     have htu : ((spT hf ((g : U ≃ₗ[ZMod 2] U) y) * spT hf y :
-        TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
+        LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
       rw [spT_mul_apply, spT_apply_of_eq_zero hf huy, spT_apply_of_eq_zero hf hugy]
     have hta : ((spT hf ((g : U ≃ₗ[ZMod 2] U) y) * spT hf y :
-        TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' = a' := by
+        LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' = a' := by
       rw [spT_mul_apply, spT_apply_of_eq_zero hf hay, spT_apply_of_eq_zero hf hagy]
     have hAt := hA _ ht htu hta
     have hyy : f y ((g : U ≃ₗ[ZMod 2] U) y) = 0 := by
@@ -777,17 +777,17 @@ theorem le_spRadical_of_isPGroup (hf : f.IsAlt)
     mul_mem (inv_mem ((le_sup_right : spRadical f u ≤ R ⊔ spRadical f u) hk))
       ((le_sup_left : R ≤ R ⊔ spRadical f u) hz)
   have hku : (k : U ≃ₗ[ZMod 2] U) u = u := ((mem_spRadical_iff hf).mp hk).1
-  have hkinv : ∀ x, ((k⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
+  have hkinv : ∀ x, ((k⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
       ((k : U ≃ₗ[ZMod 2] U) x) = x := fun x =>
     CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' _ x
-  have hgu : ((k⁻¹ * z : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
-    change ((k⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
+  have hgu : ((k⁻¹ * z : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
+    change ((k⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
       ((z : U ≃ₗ[ZMod 2] U) u) = u
     rw [hzu]
     conv_lhs => rw [← hku]
     exact hkinv u
-  have hga : ((k⁻¹ * z : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' = a' := by
-    change ((k⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
+  have hga : ((k⁻¹ * z : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' = a' := by
+    change ((k⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U)
       ((z : U ≃ₗ[ZMod 2] U) a') = a'
     rw [show (z : U ≃ₗ[ZMod 2] U) a' = (k : U ≃ₗ[ZMod 2] U) a' by rw [hka]; abel]
     exact hkinv a'
@@ -800,9 +800,9 @@ theorem le_spRadical_of_isPGroup (hf : f.IsAlt)
 
 theorem eq_zpowers_or_eq_spRadical (hf : f.IsAlt)
     (hnd : f.Nondegenerate) (hn : 5 ≤ finrank (ZMod 2) U) {u : U} (hu : u ≠ 0)
-    {E : Subgroup (TauCeti.BilinForm.isometryGroup f)} (h1 : spT hf u ∈ E)
+    {E : Subgroup (LinearMap.BilinForm.isometryGroup f)} (h1 : spT hf u ∈ E)
     (h2 : E ≤ spRadical f u)
-    (hN : spOmega hf u ≤ Subgroup.normalizer (E : Set (TauCeti.BilinForm.isometryGroup f))) :
+    (hN : spOmega hf u ≤ Subgroup.normalizer (E : Set (LinearMap.BilinForm.isometryGroup f))) :
     E = Subgroup.zpowers (spT hf u) ∨ E = spRadical f u := by
   obtain ⟨a', ha'⟩ := exists_apply_eq_one_of_ne_zero hnd hu
   have hua : f u a' = 1 := by rw [OrthoF2.isAlt_symm hf]; exact ha'
@@ -842,30 +842,30 @@ theorem eq_zpowers_or_eq_spRadical (hf : f.IsAlt)
     have hρu := apply_eq_of_mem_spOmega hf hnd hu hρ
     have hsu : f s u = 0 := hPperp s ⟨e, he, hes⟩
     have hconj : ρ * e * ρ⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp (hN hρ) e).mp he
-    set r := ((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' - a' with hr
+    set r := ((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' - a' with hr
     have hρinv : ∀ x, (ρ : U ≃ₗ[ZMod 2] U)
-        (((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) = x := fun x =>
+        (((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) x) = x := fun x =>
       OrthoF2.apply_inv_apply _ x
-    have hρinvu : ((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
+    have hρinvu : ((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) u = u := by
       conv_lhs => rw [← hρu]
       exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' _ u
     have hru : f r u = 0 := by
       rw [hr, map_sub, LinearMap.sub_apply, ha']
-      conv_lhs => rw [show f (((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) :
-        U ≃ₗ[ZMod 2] U) a') u = f (((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) :
-          U ≃ₗ[ZMod 2] U) a') (((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) :
+      conv_lhs => rw [show f (((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) :
+        U ≃ₗ[ZMod 2] U) a') u = f (((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) :
+          U ≃ₗ[ZMod 2] U) a') (((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) :
             U ≃ₗ[ZMod 2] U) u) by rw [hρinvu]]
       rw [isometry_apply, ha', sub_self]
-    have key : ((ρ * e * ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' =
+    have key : ((ρ * e * ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' =
         a' + ((ρ : U ≃ₗ[ZMod 2] U) s + f r s • u) := by
       change (ρ : U ≃ₗ[ZMod 2] U) ((e : U ≃ₗ[ZMod 2] U)
-        (((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a')) = _
-      have hra : ((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' = a' + r := by
+        (((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a')) = _
+      have hra : ((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) : U ≃ₗ[ZMod 2] U) a' = a' + r := by
         rw [hr]; abel
       rw [hra, map_add, hes, hK e (h2 he) r hru, hes, add_sub_cancel_left, map_add, map_add,
         map_add, map_smul, hρu]
       have : (ρ : U ≃ₗ[ZMod 2] U) a' + (ρ : U ≃ₗ[ZMod 2] U) r = a' := by
-        rw [← map_add, show a' + r = ((ρ⁻¹ : TauCeti.BilinForm.isometryGroup f) :
+        rw [← map_add, show a' + r = ((ρ⁻¹ : LinearMap.BilinForm.isometryGroup f) :
           U ≃ₗ[ZMod 2] U) a' by rw [hr]; abel, hρinv]
       calc (ρ : U ≃ₗ[ZMod 2] U) a' + (ρ : U ≃ₗ[ZMod 2] U) s +
             ((ρ : U ≃ₗ[ZMod 2] U) r + f r s • u)
@@ -882,7 +882,7 @@ theorem eq_zpowers_or_eq_spRadical (hf : f.IsAlt)
     have hsu : f s u = 0 := hPperp s hs
     obtain ⟨w, hwu, hws, hwv, hw0, hwu'⟩ := exists_perp_three (f := f) hn u s v
     have hρ := spT_mul_spT_mem_spOmega hf hvu hwu hv0 hvu' hw0 hwu'
-    have hρs : ((spT hf v * spT hf w : TauCeti.BilinForm.isometryGroup f) :
+    have hρs : ((spT hf v * spT hf w : LinearMap.BilinForm.isometryGroup f) :
         U ≃ₗ[ZMod 2] U) s = s + v := by
       have hsw : f s w = 0 := by rw [OrthoF2.isAlt_symm hf]; exact hws
       rw [spT_mul_apply, spT_apply_of_eq_zero hf hsw, spT_apply_of_eq_one hf hsv]

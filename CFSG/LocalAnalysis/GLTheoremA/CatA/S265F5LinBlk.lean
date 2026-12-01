@@ -208,7 +208,7 @@ theorem glaPLayer_ne_bot_of_diagonal_block [CharP k 2] {p : ℕ} (hp : p.Prime) 
         SpecialLinearGroup.map k₀.subtype g := by
     intro g
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     exact hσk₀ _ ((g : Matrix (Fin p) (Fin p) k₀) i j).2
   set ψ : ↥(coordBlockSL k₀ J) →* projectiveSL p k :=
     (proj p k).comp ((SpecialLinearGroup.map k₀.subtype).comp (coordBlockSL k₀ J).subtype)
@@ -308,7 +308,7 @@ theorem glaPLayer_ne_bot_of_diagonal_block [CharP k 2] {p : ℕ} (hp : p.Prime) 
       intro i j
       have := congrArg (fun A : SpecialLinearGroup (Fin p) k => (A : Matrix (Fin p) (Fin p) k) i j)
         hZσ
-      simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply] at this
       exact RingHom.mem_eqLocusField.mpr this
     obtain ⟨Z₀, hZ₀⟩ := exists_sl_subfield_eq hZmem

@@ -85,7 +85,7 @@ theorem commute_of_mem_oddCore {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀
   have hu_eq : e * (x⁻¹ * e * x) = (e * x⁻¹ * e⁻¹) * x := by rw [he_inv]; group
   have hu : e * (x⁻¹ * e * x) ∈ CFSG.oddCore Y := by
     rw [hu_eq]
-    exact Subgroup.mul_mem _ (Subgroup.Normal.conj_mem inferInstance x⁻¹ (inv_mem hx) e) hx
+    exact Subgroup.mul_mem _ (Subgroup.Normal.conj_mem x⁻¹ (inv_mem hx) e) hx
   have hu2 : (e * (x⁻¹ * e * x)) * (e * (x⁻¹ * e * x)) = 1 := by
     calc e * (x⁻¹ * e * x) * (e * (x⁻¹ * e * x))
         = e * ((x⁻¹ * e * x) * e) * (x⁻¹ * e * x) := by group
@@ -421,7 +421,7 @@ theorem d0_mem {Y : Type} [Group Y] [Finite Y] {D : Set Y} {d₀ : Y} (h : Hyp Y
     rw [← hc]
     group
   rw [hdc]
-  have := Subgroup.Normal.conj_mem inferInstance g hgN c⁻¹
+  have := Subgroup.Normal.conj_mem g hgN c⁻¹
   simpa using this
 
 theorem pCore_quot_bot (Y : Type) [Group Y] [Finite Y] :
@@ -649,7 +649,7 @@ theorem tim77Lemma21_holds : Tim77Lemma21Statement := by
         rw [hD₀] at hd
         exact hd
       obtain ⟨c, rfl⟩ := isConj_iff.mp hdc
-      exact Subgroup.Normal.conj_mem inferInstance d₀ hd0 c
+      exact Subgroup.Normal.conj_mem d₀ hd0 c
     rw [hgen] at hDle
     have htop : CFSG.pCore 2 Y = ⊤ := eq_top_iff.mpr hDle
     have : Subsingleton (Y ⧸ CFSG.pCore 2 Y) := ⟨fun a b => by

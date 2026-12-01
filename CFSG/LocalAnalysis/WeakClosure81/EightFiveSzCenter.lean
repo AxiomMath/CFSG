@@ -68,14 +68,14 @@ theorem suzuki_center_suzukiU
         exact Nat.pow_lt_pow_right (by norm_num) (by omega)
       have hdeg : (Polynomial.X ^ 2 ^ (a + 1) - Polynomial.X : K[X]).natDegree <
           Cardinal.mk K := by
-        rw [FiniteField.X_pow_card_pow_sub_X_natDegree_eq (K' := K) (p := 2) (n := a + 1)
-          (by omega) (by norm_num)]
+        rw [Polynomial.natDegree_X_pow_sub_X (R := K) (n := 2 ^ (a + 1))
+          (Nat.one_lt_pow (by omega) (by norm_num))]
         rw [← Nat.cast_card (α := K)]
         exact_mod_cast hθ_lt
       obtain ⟨t, ht⟩ := Polynomial.exists_eval_ne_zero_of_natDegree_lt_card
         (Polynomial.X ^ 2 ^ (a + 1) - Polynomial.X : K[X])
-        (FiniteField.X_pow_card_pow_sub_X_ne_zero (K' := K) (p := 2) (n := a + 1)
-          (by omega) (by norm_num)) hdeg
+        (Polynomial.X_pow_sub_X_ne_zero (R := K) (n := 2 ^ (a + 1))
+          (Nat.one_lt_pow (by omega) (by norm_num))) hdeg
       have ht' : t ^ 2 ^ (a + 1) - t ≠ 0 := by
         simpa [Polynomial.eval_sub, Polynomial.eval_pow] using ht
       have ht_ne : t ^ 2 ^ (a + 1) ≠ t := sub_ne_zero.mp ht'

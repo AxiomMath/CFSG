@@ -25,7 +25,7 @@ theorem ker_eq_bot_of_naturalPair_lin (ha : a ≠ 0)
 theorem ker_eq_bot_of_naturalPair_sp
     (ha : a ≠ 0)
     (hpair : 4 ≤ finrank (ZMod 2) V ∧ ∃ (β : LinearMap.BilinForm (ZMod 2) V) (_ : β.IsAlt),
-      β.Nondegenerate ∧ X = TauCeti.BilinForm.isometryGroup β ∧ E₀ = spPointRadical β a)
+      β.Nondegenerate ∧ X = LinearMap.BilinForm.isometryGroup β ∧ E₀ = spPointRadical β a)
     (h : CEHyp π E a X E₀) : π.ker = ⊥ := by
   obtain ⟨hdim, β, hβ, hnd, rfl, rfl⟩ := hpair
   exact ker_eq_bot_of_spPair hβ hnd ha hdim h

@@ -37,7 +37,7 @@ theorem exists_add_smul_of_commute {Y : Module.End K U} (hYX : Y * X = X * Y) :
     rw [← h]
     simp
   · change Y (b 1) = (α • 1 + β • X) (b 1)
-    rw [hb1, ← Module.End.mul_apply, hYX, Module.End.mul_apply, ← h]
+    rw [hb1, ← mul_apply_eq_comp, hYX, mul_apply_eq_comp, ← h]
     simp [map_add, map_smul]
 
 theorem exists_sq_eq_add_smul : ∃ t d : K, X ^ 2 = t • X + d • 1 := by
@@ -52,7 +52,7 @@ theorem eq_zero_of_smul_add_smul_eq_zero {α β : K} (h : α • (1 : Module.End
     have : Nontrivial U := Module.nontrivial_of_finrank_pos (R := K) (by omega)
     obtain ⟨v, hv⟩ := exists_ne (0 : U)
     have := congrArg (fun f : Module.End K U => f v) h
-    simp only [zero_smul, add_zero, LinearMap.smul_apply, Module.End.one_apply,
+    simp only [zero_smul, add_zero, LinearMap.smul_apply, one_apply_eq_self,
       LinearMap.zero_apply] at this
     exact ⟨(smul_eq_zero.1 this).resolve_right hv, rfl⟩
   · exfalso

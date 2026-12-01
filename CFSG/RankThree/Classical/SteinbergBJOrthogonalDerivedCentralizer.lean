@@ -35,14 +35,14 @@ theorem eichler_mem_commutator_orthogonalGroup {c : K} (hc0 : c ≠ 0) (hc1 : c 
       polar_smul_left_eq, P.polar_ef, P.polar_ff, mul_zero, add_zero, neg_div, div_inv_eq_mul,
       one_mul, neg_smul, sub_neg_eq_add, smul_add, smul_smul, mul_inv_cancel₀ hc0, one_smul]
     abel
-  have hde : d P.e = c • P.e := by rw [hd, LinearEquiv.mul_apply, hs1, hs2]
+  have hde : d P.e = c • P.e := by rw [hd, mul_apply_eq_comp, hs1, hs2]
   have hdw : ∀ x : W, polar Q P.e x = 0 → polar Q P.f x = 0 → d x = x := by
     intro x hxe hxf
     have h1 : reflect Q (P.e + P.f) x = x :=
       reflect_apply_of_polar_eq_zero (by rw [polar_add_left, hxe, hxf, add_zero])
     have h2 : reflect Q (P.e + c⁻¹ • P.f) x = x := reflect_apply_of_polar_eq_zero
       (by rw [polar_add_left, polar_smul_left_eq, hxe, hxf, mul_zero, add_zero])
-    rw [hd, LinearEquiv.mul_apply, h1, h2]
+    rw [hd, mul_apply_eq_comp, h1, h2]
   set w' := (c - 1)⁻¹ • w with hw'
   have hw'e : polar Q P.e w' = 0 := by rw [hw', polar_smul_right_eq, hw.1, mul_zero]
   have hw'f : polar Q P.f w' = 0 := by rw [hw', polar_smul_right_eq, hw.2, mul_zero]

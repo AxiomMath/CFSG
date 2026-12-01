@@ -232,7 +232,7 @@ theorem exists_inner_involution_card_fix {R Y : Type*} [Ring R] [AddCommGroup Y]
     have hwy : w y = y := by
       have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
       calc w y = x (c (x⁻¹ (c⁻¹ y))) := by
-            simp only [w, LinearEquiv.mul_apply]
+            simp only [w, mul_apply_eq_comp]
         _ = x (c (x (c⁻¹ y))) := by rw [hxinv]
         _ = x (c (c⁻¹ y)) := by rw [hxcy]
         _ = x y := by
@@ -241,7 +241,7 @@ theorem exists_inner_involution_card_fix {R Y : Type*} [Ring R] [AddCommGroup Y]
         _ = y := hxA
     rw [Submodule.mem_toAddSubgroup, LinearMap.mem_fixedSubmodule_iff]
     change (w ^ j) y = y
-    rw [LinearEquiv.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.iterate_fixed hwy j
   have hcard_inf : Nat.card ↥(A ⊓ B) ≤
       Nat.card {y : Y // (w ^ j) y = y} := by

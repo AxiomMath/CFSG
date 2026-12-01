@@ -199,7 +199,7 @@ theorem eq_one_of_card_commMap_le_four {Γ W : Type} [Group Γ] [CommGroup W] [F
       _ = 16 := by norm_num
   have hmod3 : Nat.card X % 3 = 1 := by
     let φ : Function.End ↥X := fun x => ⟨σ x, hσX x x.2⟩
-    have hφ3 : φ ^ 3 = 1 := by
+    have hφ3 : φ^[3] = id := by
       funext x
       apply Subtype.ext
       show σ (σ (σ x)) = x

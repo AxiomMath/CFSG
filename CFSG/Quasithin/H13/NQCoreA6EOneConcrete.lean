@@ -15,6 +15,9 @@ open CFSG.QuasithinUnique.A6Facts.Core (cmul cid autL pslLit autReps autRepsInv 
 open CFSG.QuasithinUnique.Setup.X3Aut (invC code_inv)
 open scoped commutatorElement
 
+-- `code` is ambiguous with Lean's `_root_.code` (doc), so pin it to the permutation code here.
+local notation "code" => CFSG.QuasithinUnique.A6Facts.code
+
 theorem checkAll_spec : checkAll = true :=
   Certificates.certificate7095
 

@@ -200,7 +200,8 @@ theorem false_of_linear (hL : OrthLinearConfigFree) {f : ℕ} (hf : 1 ≤ f)
       ⟨matrixProjectiveProjection Q ⟨g, hgD⟩, by rw [← kappa_derived_eq_conj]; rfl⟩
     have hgc : g' * A = A * g' := Subtype.ext (mem_centralizer_singleton_iff.mp hgx)
     have hgC : isoKappa Q g' ∈ centralizer ({isoKappa Q A} : Set _) :=
-      mem_centralizer_singleton_iff.mpr (by rw [← map_mul, ← map_mul, hgc])
+      mem_centralizer_singleton_iff.mpr (by
+        rw [commute_iff_eq, ← map_mul, ← map_mul, hgc])
     have hgN := h.centralizer_le_normalizer (OuterAutomorphisms.inner_normal _) hA
       (fun h1 => hA1 (hψ (h1.trans (map_one _).symm)))
       (oddCore_centralizer_eq_bot hQ hT hE hK hn h hEQ hA hA1) ⟨hgX, hgC⟩

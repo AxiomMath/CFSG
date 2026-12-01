@@ -44,7 +44,7 @@ theorem binRep_ne_one {G : Type} [Group G] (L : Subgroup (MulAut S)) (η : ↥L 
     apply LinearEquiv.ext
     intro w
     have := LinearMap.congr_fun h w
-    rwa [binRep_apply, MulEquiv.symm_apply_apply, Module.End.one_apply] at this
+    rwa [binRep_apply, MulEquiv.symm_apply_apply, one_apply_eq_self] at this
   have h2 := binaryLin_injective (W := S) (h1.trans (map_one binaryLin).symm)
   exact Subtype.ext h2
 

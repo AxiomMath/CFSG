@@ -69,7 +69,7 @@ theorem noFusionAt_of_nbrComp {x : G} {K : Subgroup (CentralizerBar x)} (hN : Nb
     rw [Subgroup.mem_centralizer_singleton_iff]
     have e1 : x₁ * x = g⁻¹ * (x * y) * g := by rw [← hg]; simp only [hx₁]; group
     have e2 : x * x₁ = g⁻¹ * (y * x) * g := by rw [← hg]; simp only [hx₁]; group
-    rw [e1, e2, hnd.comm]
+    rw [commute_iff_eq, e1, e2, hnd.comm]
   have hx₁N : ∀ i ∈ Iw, x₁ * i * x₁⁻¹ ∈ Iw := hnd.comp_w.conj x₁ hx₁C
   have heven : 2 ∣ Nat.card ↥Iw := by
     have h1 : orderOf (⟨y, hnd.y_Iw⟩ : ↥Iw) ∣ Nat.card ↥Iw := orderOf_dvd_natCard _

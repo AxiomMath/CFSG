@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportA
+public import CFSG.Milestones.FAM_sporadic_finiteness
 public import CFSG.Sporadic.Bridge.BBound
 public import CFSG.Sporadic.Bridge.MonsterModels
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Fuse
@@ -106,7 +107,18 @@ theorem bmPPrimeCore_of_oPrimeCoreTrivialAt {p : ℕ} {K : Type} [Group K] [Fini
   intro x hx _
   exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp (h x hx)
 
-theorem ggSporK_bmPPrimeCore_B_three [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+/-- The presented carrier `TauCeti.CFSGIndex.sporadic .B` is the Baby Monster, hence finite;
+recorded as a global instance so it need not be assumed locally. -/
+instance GGSporKPPrimeCore_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group :=
+  CFSG.Sporadic.Bridge.B.finite_card_le.1
+
+/-- The presented carrier `TauCeti.CFSGIndex.sporadic .M` is the Monster, hence finite; recorded as
+a global instance so it need not be assumed locally. -/
+instance GGSporKPPrimeCore_finiteSporadicM : Finite (TauCeti.CFSGIndex.sporadic .M).Group :=
+  CFSG.Milestones.fam_sporadic_finiteness_tauCeti (TauCeti.CFSGIndex.sporadic .M).Group
+    ⟨TauCeti.SporadicName.M, ⟨MulEquiv.refl _⟩⟩
+
+theorem ggSporK_bmPPrimeCore_B_three :
     BMPPrimeCore 3 (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
   let e' : CFSG.Blueprint.NativeSporadic.B ≃* (TauCeti.CFSGIndex.sporadic .B).Group :=
@@ -119,7 +131,7 @@ theorem ggSporK_bmPPrimeCore_B_three [Finite (TauCeti.CFSGIndex.sporadic .B).Gro
   exact @bmPPrimeCore_of_mulEquiv CFSG.Blueprint.NativeSporadic.B
     (TauCeti.CFSGIndex.sporadic .B).Group _ _ _ _ 3 e' h'
 
-theorem ggSporK_bmPPrimeCore_B_five [Finite (TauCeti.CFSGIndex.sporadic .B).Group] :
+theorem ggSporK_bmPPrimeCore_B_five :
     BMPPrimeCore 5 (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
   let e' : CFSG.Blueprint.NativeSporadic.B ≃* (TauCeti.CFSGIndex.sporadic .B).Group :=
@@ -132,14 +144,13 @@ theorem ggSporK_bmPPrimeCore_B_five [Finite (TauCeti.CFSGIndex.sporadic .B).Grou
     (TauCeti.CFSGIndex.sporadic .B).Group _ _ _ _ 5 e' h'
 
 private theorem gkG_bmPPrimeCore_M_of_holds {p : ℕ} (h : SporadicOPrimeHolds .M p)
-    [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
     (hS : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group)
     (e : CFSG.Blueprint.NativeSporadic.MonsterModel.y443Derived.Carrier ≃*
       (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMPPrimeCore p (TauCeti.CFSGIndex.sporadic .M).Group :=
   bmPPrimeCore_of_oPrimeCoreTrivialAt (h _ ⟨e.symm⟩)
 
-theorem ggSporK_bmPPrimeCore_M_three_of_simple [Finite (TauCeti.CFSGIndex.sporadic .M).Group] :
+theorem ggSporK_bmPPrimeCore_M_three_of_simple :
     IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group →
       BMPPrimeCore 3 (TauCeti.CFSGIndex.sporadic .M).Group := by
   intro hS
@@ -149,7 +160,7 @@ theorem ggSporK_bmPPrimeCore_M_three_of_simple [Finite (TauCeti.CFSGIndex.sporad
       (uninvertedOPrimeTrivial_gmat_of_twoAPureKlein Nat.prime_three (by norm_num)
         BThreeFi23.oPrimeCoreTrivialAt_B_three ThreeBNF.twoAPureKlein_three_Gmat))) hS e
 
-theorem ggSporK_bmPPrimeCore_M_five_of_simple [Finite (TauCeti.CFSGIndex.sporadic .M).Group] :
+theorem ggSporK_bmPPrimeCore_M_five_of_simple :
     IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group →
       BMPPrimeCore 5 (TauCeti.CFSGIndex.sporadic .M).Group := by
   intro hS
@@ -160,7 +171,7 @@ theorem ggSporK_bmPPrimeCore_M_five_of_simple [Finite (TauCeti.CFSGIndex.sporadi
         oPrimeCoreTrivialAt_B_five sporadicOPrimeHolds_Co1_five
         MonsterFiveGmat.twoATwoCommuting_five_Gmat))) hS e
 
-theorem ggSporK_bmPPrimeCore_M_seven_of_simple [Finite (TauCeti.CFSGIndex.sporadic .M).Group] :
+theorem ggSporK_bmPPrimeCore_M_seven_of_simple :
     IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group →
       BMPPrimeCore 7 (TauCeti.CFSGIndex.sporadic .M).Group := by
   intro hS
@@ -168,7 +179,7 @@ theorem ggSporK_bmPPrimeCore_M_seven_of_simple [Finite (TauCeti.CFSGIndex.sporad
   exact gkG_bmPPrimeCore_M_of_holds (sporadicOPrimeHolds_M_of_gmat
     (oPrimeCoreTrivialAt_seven_Gmat_of_classes MonsterSevenCensus.monsterSevenClasses)) hS e
 
-theorem ggSporK_bmPPrimeCore_M_thirteen_of_simple [Finite (TauCeti.CFSGIndex.sporadic .M).Group] :
+theorem ggSporK_bmPPrimeCore_M_thirteen_of_simple :
     IsSimpleGroup (TauCeti.CFSGIndex.sporadic .M).Group →
       BMPPrimeCore 13 (TauCeti.CFSGIndex.sporadic .M).Group := by
   intro hS

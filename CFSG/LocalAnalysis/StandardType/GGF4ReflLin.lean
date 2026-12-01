@@ -191,7 +191,7 @@ theorem GGIsReflection.eq_of_apply_eq_inv (hp2 : p ≠ 2) (hBs : IsElemAbelian p
     · change gs bv - fs bv = 0
       rw [hgsv, hfsv, sub_self]
     · intro w
-      rw [map_mul, LinearEquiv.mul_apply, hgs w]
+      rw [map_mul, mul_apply_eq_comp, hgs w]
       have h1 : ggLin (p := p) ι s (w - gs w • bv) = w - fs w • bv - gs w • (-bv) := by
         rw [map_sub, map_smul, hfs w, hSb]
       rw [h1]

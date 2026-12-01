@@ -117,7 +117,7 @@ theorem eq_bot_or_line {F : Submodule K (Fin 3 → K)} (hF : Module.finrank K �
     have h1 : Module.finrank K ↥F = 1 := by
       have : Module.finrank K ↥F ≠ 0 := fun h0 => h (Submodule.finrank_eq_zero.1 h0)
       omega
-    have h2 := (finrank_eq_one_iff_of_nonzero' (⟨a, haF⟩ : ↥F)
+    have h2 := (finrank_eq_one_iff_of_ne_zero' (⟨a, haF⟩ : ↥F)
       (fun h0 => ha0 (congrArg Subtype.val h0))).1 h1
     refine ⟨a, haF, ha0, fun v hv => ?_⟩
     obtain ⟨μ, hμ⟩ := h2 ⟨v, hv⟩

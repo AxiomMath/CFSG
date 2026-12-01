@@ -17,13 +17,13 @@ theorem cartan_sl_of_coxeter
     ∀ i j, i ≠ j → A i j = 0 ∨ A i j = -1 := by
   intro i j hij
   have hM : coxeterMatrix hA i j = TauCeti.coxeterOrder (A i j * A j i) :=
-    TauCeti.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
       (fun _ _ h => hA.apply_mul_apply_mem_of_ne h) i j
   have hmem := hA.apply_mul_apply_mem_of_ne hij
   rcases h i j hij with h2 | h3
   · left
     have h2' : TauCeti.coxeterOrder (A i j * A j i) = 2 := by rw [← hM]; exact h2
-    rcases (TauCeti.coxeterOrder_eq_two_iff hmem).mp h2' with h0
+    rcases (TauCeti.coxeterOrder_eq_two_iff).mp h2' with h0
     rcases mul_eq_zero.mp h0 with h0 | h0
     · exact h0
     · exact hA.apply_eq_zero_symm h0
@@ -40,11 +40,11 @@ theorem cartan_sl_of_coxeter
     · have := hA.apply_le_zero_of_ne hij; omega
     · exact h1
 
-theorem coxeter_eq_two_of_cartan_eq_zero {i j : Fin n} (hij : i ≠ j) (h : A i j = 0) :
+theorem coxeter_eq_two_of_cartan_eq_zero {i j : Fin n} (_hij : i ≠ j) (h : A i j = 0) :
     coxeterMatrix hA i j = 2 := by
-  exact (TauCeti.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
+  exact (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
     (fun _ _ h => hA.apply_mul_apply_mem_of_ne h)
-    (fun _ _ h => hA.apply_eq_zero_symm h) hij).mpr h
+    (fun _ _ h => hA.apply_eq_zero_symm h)).mpr h
 
 theorem path_cartan_of_match {c : PhanCode} (hc : c.IsFlagCode) (σ : Fin c.rank → Fin n)
     (hdiag : ∀ i, A (σ i) (σ i) = 2)

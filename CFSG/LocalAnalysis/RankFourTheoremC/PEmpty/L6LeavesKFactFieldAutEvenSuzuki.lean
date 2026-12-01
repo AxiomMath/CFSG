@@ -118,9 +118,10 @@ theorem overgroupLocalAt_twistedB2 :
     simp only [lieOrderNumerator]
     have h1 : 2 ^ f₀ - 1 ≠ 0 := by omega
     positivity
-  rw [padicValNat.eq_zero_of_not_dvd h5]
-  simp only [lieOrderDivisor, padicValNat_one_right, add_zero]
-  exact one_le_padicValNat_of_dvd hnum0 h5num
+  rw [Nat.padicValNat_def, Nat.padicValNat_def, Nat.padicValNat_def]
+  simp only [lieOrderDivisor, multiplicity_one_right, multiplicity_eq_zero_of_not_dvd h5,
+    add_zero]
+  exact one_le_multiplicity_of_dvd hnum0 h5num
 
 end KFAE
 

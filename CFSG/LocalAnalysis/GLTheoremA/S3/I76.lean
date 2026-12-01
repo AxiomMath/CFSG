@@ -31,7 +31,7 @@ private theorem i76_conj_mem {p : ℕ} {L : Subgroup G} {l y : G} (hl : l ∈ L)
     (hy : y ∈ GLAPPrimeCoreOf p L) : l * y * l⁻¹ ∈ GLAPPrimeCoreOf p L := by
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
   exact Subgroup.mem_map.2 ⟨⟨l, hl⟩ * z * (⟨l, hl⟩ : ↥L)⁻¹,
-    Subgroup.Normal.conj_mem (GLAPPrimeCore.normal p ↥L) z hz ⟨l, hl⟩, rfl⟩
+    (GLAPPrimeCore.normal p ↥L).conj_mem z hz ⟨l, hl⟩, rfl⟩
 
 private theorem i76_coe_normalizerMonoidHom {L : Subgroup G}
     (γ : ↥(Subgroup.normalizer (L : Set G))) (x : ↥L) :

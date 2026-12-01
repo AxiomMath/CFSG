@@ -26,16 +26,13 @@ theorem CentOverLocal.map {R : Subgroup X} (e : X ≃* Y) (h : CentOverLocal R) 
   refine ⟨e z, ⟨z, hz, rfl⟩, by simpa using hz1, ?_, fun W hW => ?_⟩
   · rintro _ ⟨r, hr, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.1 (hRz hr)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 (hRz hr)).map e.toMonoidHom
   have hW' : Subgroup.centralizer {z} ≤ W.comap e.toMonoidHom := by
     intro g hg
     rw [Subgroup.mem_comap]
     apply hW
     rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map e.toMonoidHom
   rcases hY _ hW' with h | h
   · left
     intro y hy

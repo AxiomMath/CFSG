@@ -23,7 +23,7 @@ theorem false_of_slpm (X : GGSmallD2Ctx p N A T AT)
   let σ : ↥T ≃ₗ[ZMod p] ↥T := LinearEquiv.neg (ZMod p)
   have hσ2 : σ * σ = 1 := by
     ext v
-    simp [σ, LinearEquiv.mul_apply]
+    simp [σ]
   have hσdet : LinearEquiv.det σ = 1 ∨ LinearEquiv.det σ = -1 := by
     have h2 : ((LinearEquiv.det σ : ZMod p)) ^ 2 = 1 := by
       have h1 : LinearEquiv.det σ * LinearEquiv.det σ = 1 := by

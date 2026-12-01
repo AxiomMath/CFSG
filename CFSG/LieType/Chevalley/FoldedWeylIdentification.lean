@@ -334,7 +334,7 @@ theorem foldedWeylHom_injective :
 theorem foldedWeylHom_surjective :
     Function.Surjective (foldedWeylHom t) := by
   rw [← MonoidHom.range_eq_top, eq_top_iff,
-    ← (coxeterSystem t.foldedTag).subgroup_closure_range_simple, Subgroup.closure_le]
+    ← (coxeterSystem t.foldedTag).subgroupClosure_range_simple, Subgroup.closure_le]
   rintro _ ⟨a, rfl⟩
   exact ⟨_, foldedWeylHom_orbitReflection t a⟩
 

@@ -275,8 +275,8 @@ private theorem pdDvd_units {p : ℕ} [Fact p.Prime] {L : Type} [Field L] {q : �
   rw [hq]
   have h1 := Nat.sq_sub_sq q 1
   rw [one_pow] at h1
-  rw [h1]
-  exact Dvd.dvd.mul_right pow_padicValNat_dvd _
+  rw [h1, Nat.padicValNat_def]
+  exact Dvd.dvd.mul_right (pow_multiplicity_dvd p (q + 1)) _
 
 private theorem pdCard_projSU {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L : Type} [Field L]
     [Finite L] {q n : ℕ} (hq : Nat.card L = q ^ 2) (hn : 1 ≤ n) (hpq : p ∣ q + 1)
@@ -303,14 +303,12 @@ private theorem pdCard_projSU {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L : Type
     rw [h2, orderOf_one]
   have h3 : padicValInt p ((-(q : ℤ)) ^ 1 - 1) = padicValNat p (q + 1) := by
     have : (-(q : ℤ)) ^ 1 - 1 = -((q + 1 : ℕ) : ℤ) := by push_cast; ring
-    rw [this]
-    show padicValNat p (-((q + 1 : ℕ) : ℤ)).natAbs = padicValNat p (q + 1)
-    rw [Int.natAbs_neg]
-    rfl
+    rw [this, padicValInt, Int.natAbs_neg, Int.natAbs_natCast, ← Nat.padicValNat_def]
   have hGU : padicValNat p (Nat.card (StatedGU n q L)) =
       padicValNat p (q + 1) * n + padicValNat p n.factorial := by
     have h2 := CFSG.GroupTheory.WeirSylow.factorization_card_statedGU hodd L hqL hpq' hn
     rw [hord1, Nat.div_one, h3] at h2
+    simp only [Nat.padicValNat_def] at h2 ⊢
     rw [← Nat.factorization_def (Nat.card (StatedGU n q L)) hp, h2]
   set D := (Matrix.GeneralLinearGroup.det : GL (Fin n) L →* Lˣ).comp (StatedGU n q L).subtype
     |>.range
@@ -321,8 +319,8 @@ private theorem pdCard_projSU {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L : Type
   obtain ⟨ζ, hζ⟩ := CFSG.GroupTheory.WeirSylow.exists_units_orderOf_eq hdvdL
   have hζpow : ζ ^ (q + 1) = 1 := by
     apply orderOf_dvd_iff_pow_eq_one.1
-    rw [hζ]
-    exact pow_padicValNat_dvd
+    rw [hζ, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd p (q + 1)
   have hζq : ((ζ : Lˣ) : L) ^ (q + 1) = 1 := by
     rw [← Units.val_pow_eq_pow_val, hζpow, Units.val_one]
   have hζD : ζ ∈ D := by
@@ -333,24 +331,33 @@ private theorem pdCard_projSU {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L : Type
     rwa [Subgroup.orderOf_mk, hζ] at h1
   have hD0 : Nat.card D ≠ 0 := Nat.card_pos.ne'
   have hDval : padicValNat p (Nat.card D) = padicValNat p (q + 1) := by
+    simp only [Nat.padicValNat_def]
     apply le_antisymm
-    · exact (padicValNat_dvd_iff_le (by omega : q + 1 ≠ 0)).1 ((pow_padicValNat_dvd).trans hD')
-    · exact (padicValNat_dvd_iff_le hD0).1 hpaD
+    · exact (multiplicity_dvd_iff_le (by omega : q + 1 ≠ 0)).1
+        ((pow_multiplicity_dvd p (Nat.card D)).trans hD')
+    · rw [Nat.padicValNat_def] at hpaD
+      exact (multiplicity_dvd_iff_le hD0).1 hpaD
   have hSU2 : Nat.card (StatedSU n q L) = Nat.card (StatedProj (StatedSU n q L)) *
       Nat.card ((StatedScalars (Fin n) L).subgroupOf (StatedSU n q L)) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  have hZ : padicValNat p (Nat.card ((StatedScalars (Fin n) L).subgroupOf (StatedSU n q L))) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (pdNotDvd_scalars hpn)
+  have hZ : padicValNat p (Nat.card ((StatedScalars (Fin n) L).subgroupOf (StatedSU n q L))) = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd (pdNotDvd_scalars hpn)
   have hK0 : Nat.card (StatedProj (StatedSU n q L)) ≠ 0 := Nat.card_pos.ne'
   have hZ0 : Nat.card ((StatedScalars (Fin n) L).subgroupOf (StatedSU n q L)) ≠ 0 :=
     Nat.card_pos.ne'
   have hSU0 : Nat.card (StatedSU n q L) ≠ 0 := Nat.card_pos.ne'
   have hA : padicValNat p (Nat.card (StatedGU n q L)) =
       padicValNat p (Nat.card D) + padicValNat p (Nat.card (StatedSU n q L)) := by
-    rw [hGU1, padicValNat.mul hD0 hSU0]
+    rw [hGU1]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul hD0 hSU0]
   have hB : padicValNat p (Nat.card (StatedSU n q L)) =
       padicValNat p (Nat.card (StatedProj (StatedSU n q L))) + 0 := by
-    rw [hSU2, padicValNat.mul hK0 hZ0, hZ]
+    rw [hSU2]
+    simp only [Nat.padicValNat_def]
+    rw [Nat.multiplicity_mul hK0 hZ0, Nat.padicValNat_def] at *
+    simp [hZ]
   omega
 
 private noncomputable def pdSUProj (n q : ℕ) (L : Type) [Field L] :
@@ -529,7 +536,8 @@ private theorem pdWCOn_of_lt {p : ℕ} [Fact p.Prime] {L : Type} [Field L] [Fini
   obtain ⟨f, hqf, hU⟩ := CFSG.GroupTheory.WeirSylow.exists_unitaryFieldData L hqL
   obtain ⟨k₀⟩ : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   have hpn0 : padicValNat p n.factorial = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro hdvd'
     have := (Nat.Prime.dvd_factorial hp).1 hdvd'
     omega
@@ -550,7 +558,7 @@ private theorem pdWCOn_of_lt {p : ℕ} [Fact p.Prime] {L : Type} [Field L] [Fini
   have hcard : Nat.card A = p ^ (Nat.card (StatedProj (StatedSU n q L))).factorization p := by
     have h1 := card_prodOneSubgroup_mul (Multiplicative (ZMod (p ^ a))) (r := n) (by omega)
     rw [hCcard] at h1
-    rw [Nat.factorization_def _ hp, hv]
+    rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def, hv]
     have hpos : 0 < p ^ a := pow_pos hp.pos _
     refine Nat.eq_of_mul_eq_mul_right hpos ?_
     have h2 : a * (n - 1) + a = a * n := by
@@ -611,11 +619,11 @@ theorem wcOn_projSU_of_dvd_add_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L :
   obtain ⟨a, ha⟩ : ∃ a, padicValNat p (q + 1) = a := ⟨_, rfl⟩
   rw [ha] at hord
   have ha1 : 1 ≤ a := by
-    rw [← ha]
-    exact one_le_padicValNat_of_dvd (by omega) hpq
+    rw [← ha, Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) hpq
   have hpa : p ^ a ∣ q + 1 := by
-    rw [← ha]
-    exact pow_padicValNat_dvd
+    rw [← ha, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd p (q + 1)
   have hdvdL : p ^ a ∣ Nat.card L - 1 := by
     rw [← ha]
     exact pdDvd_units hq hpq

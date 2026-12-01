@@ -22,9 +22,9 @@ omit [Finite V] in
 private theorem linOf_pow_apply_TB (θ : MulAut V) (n : ℕ) (x : V) :
     (linOf θ ^ n) (Additive.ofMul x) = Additive.ofMul ((θ ^ n) x) := by
   induction n generalizing x with
-  | zero => simp only [pow_zero, Module.End.one_apply, MulAut.one_apply]
+  | zero => simp only [pow_zero, one_apply_eq_self, MulAut.one_apply]
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, linOf_apply, pow_succ', MulAut.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, linOf_apply, pow_succ', MulAut.mul_apply]
 
 omit [Finite V] in
 private theorem polyAct_X_pow_TB (θ : MulAut V) (n : ℕ) (x : V) :
@@ -50,7 +50,7 @@ omit [Finite V] in
 theorem polyAct_mul (θ : MulAut V) (p q : Polynomial (ZMod 2)) (x : V) :
     polyAct θ (p * q) x = polyAct θ p (polyAct θ q x) := by
   unfold polyAct
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
   rfl
 
 omit [Finite V] in
@@ -81,7 +81,7 @@ theorem polyAct_comm {θ f : MulAut V} (hf : f * θ = θ * f) (p : Polynomial (Z
   have h1 : linOf f (Polynomial.aeval (linOf θ) p (Additive.ofMul x)) =
       Polynomial.aeval (linOf θ) p (Additive.ofMul (f x)) := by
     have h := congrArg (fun F : Module.End (ZMod 2) (Additive V) => F (Additive.ofMul x)) hc.eq
-    simp only [Module.End.mul_apply, linOf_apply] at h
+    simp only [mul_apply_eq_comp, linOf_apply] at h
     exact h
   exact congrArg Additive.toMul h1
 
@@ -122,7 +122,7 @@ private theorem exists_annihilator_gen (θ : MulAut V) (x : V) :
         intro c p hp
         have hp' : Polynomial.aeval (linOf θ) p (Additive.ofMul x) = 0 := hp
         show Polynomial.aeval (linOf θ) (c • p) (Additive.ofMul x) = 0
-        rw [smul_eq_mul, map_mul, Module.End.mul_apply, hp', map_zero] }
+        rw [smul_eq_mul, map_mul, mul_apply_eq_comp, hp', map_zero] }
   obtain ⟨g, hg⟩ : ∃ g : Polynomial (ZMod 2), I = Ideal.span {g} :=
     ⟨_, (Ideal.span_singleton_generator I).symm⟩
   refine ⟨g, fun p => ?_⟩
@@ -136,7 +136,7 @@ theorem polyAct_semisimple {θ : MulAut V} {N : ℕ} (hN : Odd N) (hθN : θ ^ N
   have hXN : Polynomial.aeval (linOf θ) (Polynomial.X ^ N - 1 : Polynomial (ZMod 2))
       (Additive.ofMul x) = 0 := by
     rw [map_sub, map_pow, Polynomial.aeval_X, map_one, LinearMap.sub_apply,
-      linOf_pow_apply_TB, hθN, MulAut.one_apply, Module.End.one_apply, sub_self]
+      linOf_pow_apply_TB, hθN, MulAut.one_apply, one_apply_eq_self, sub_self]
   have hN2 : (N : ZMod 2) ≠ 0 := by
     rw [ZMod.natCast_eq_one_iff_odd.mpr hN]
     exact one_ne_zero

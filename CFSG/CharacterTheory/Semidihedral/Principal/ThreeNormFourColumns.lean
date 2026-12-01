@@ -138,8 +138,7 @@ theorem three_norm_four_integral_columns_odd_gram_entry (k : ℕ) (_hk : 1 ≤ k
     push Not at hnone
     have heven : ∀ i i', Even ((supp i ∩ supp i').card) := by
       intro i i'
-      have h := hnone i i'
-      rw [Int.not_odd_iff_even] at h
+      have h : Even ((U * Uᵀ) i i') := hnone i i'
       have h' := (hparity _ _ (hgram i i')).not
       rw [Int.not_odd_iff_even, Int.not_odd_iff_even] at h'
       have := h'.mp h

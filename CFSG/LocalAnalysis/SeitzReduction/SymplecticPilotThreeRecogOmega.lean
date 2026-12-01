@@ -196,7 +196,7 @@ theorem coe_tauSp_longBlock_one (A : SL(2, K)) :
   rw [CFSG.QuasithinUnique.Lin2.Five.tauMat_apply]
   fin_cases r <;> fin_cases c <;>
     simp [CFSG.QuasithinUnique.Lin2.Five.tauPair, CFSG.LieType.Steinberg.Sp.blockMat,
-      Matrix.fromBlocks, hneg, mul_comm] <;> rfl
+      Matrix.fromBlocks, hneg, mul_comm]
 
 theorem spModelSL_statedSpMap_tauSp_longBlock_one (σ : K →+* F) (A : SL(2, K)) :
     spModelSL 2 F (statedSpMap σ 2 (tauSp (longBlock K 2 1 A))) =

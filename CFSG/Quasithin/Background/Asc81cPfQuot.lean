@@ -115,7 +115,9 @@ theorem rkIdx_le_two {Γ : Type*} [Group Γ] {K : Subgroup Γ} (h0 : K.index ≠
   unfold rkIdx
   by_contra hlt
   push Not at hlt
-  have h1 : 2 ^ padicValNat 2 K.index ∣ K.index := pow_padicValNat_dvd
+  have h1 : 2 ^ padicValNat 2 K.index ∣ K.index := by
+    rw [Nat.padicValNat_def]
+    exact pow_multiplicity_dvd 2 K.index
   have h2 : 2 ^ 3 ≤ 2 ^ padicValNat 2 K.index := Nat.pow_le_pow_right (by norm_num) hlt
   have h3 := Nat.le_of_dvd (Nat.pos_of_ne_zero h0) h1
   omega
@@ -195,7 +197,10 @@ variable [Finite W] {G X Y : Subgroup (MulAut W)}
 theorem index_fixV_eq_four (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp101 G X) (hX3 : Nat.card X = 3) :
     (fixV X).index = 4 ∧ rk (commSub (⊤ : Subgroup W) X) = 2 := by
   have h4 : Nat.card (commSub (⊤ : Subgroup W) X) = 4 := by rw [card_commSub hX, hX3]
-  refine ⟨?_, by rw [rk, h4, show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]⟩
+  have hrk : rk (commSub (⊤ : Subgroup W) X) = 2 := by
+    rw [rk, h4, show (4 : ℕ) = 2 ^ 2 by norm_num]
+    simpa [Nat.padicValNat_def] using Nat.multiplicity_prime_pow (p := 2) 2
+  refine ⟨?_, hrk⟩
   have h1 := card_fixV_mul_card_commSub hW hX.2.2.2.1
   have h2 := (fixV X).card_mul_index
   rw [h4] at h1

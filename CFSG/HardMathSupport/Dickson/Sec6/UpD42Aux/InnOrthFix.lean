@@ -206,7 +206,7 @@ theorem d42_orthogonal_dim_two
     intro x hx
     rw [← hJ, Subgroup.mem_map] at hx
     obtain ⟨y, hy, rfl⟩ := hx
-    exact ⟨y, (Abelianization.commutator_subset_ker
+    exact ⟨y, (Group.Abelianization.commutator_le_ker
       (CFSG.RankThree.OrthogonalInvolutions.dicksonHom R hR)) hy, rfl⟩
   have hcommΩ : ∀ a b : ↥(orthDerived R), a * b = b * a := by
     intro a b

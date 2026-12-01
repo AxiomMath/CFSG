@@ -90,11 +90,11 @@ variable [NeZero p] {cE : D ≃ₗ[K] D}
   map_mul' t t' := by
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨⟨d, w⟩, rfl⟩ := Φ.surjective v
-    rw [LinearEquiv.mul_apply, fc_apply, fc_apply, fc_apply, CoordSpNs.torD_apply,
+    rw [mul_apply_eq_comp, fc_apply, fc_apply, fc_apply, CoordSpNs.torD_apply,
       CoordSpNs.torD_apply, CoordSpNs.torD_apply, toAdd_mul, extC_add]
     congr 2
     funext i
-    rw [Pi.add_apply, CoordSL.pow_val_add hcp, LinearEquiv.mul_apply]
+    rw [Pi.add_apply, CoordSL.pow_val_add hcp, mul_apply_eq_comp]
 
 theorem coordHom_apply (a : Fin r → Fin s) (hcp : cE ^ p = 1) (t : Fin r → ZMod p)
     (d : Fin s → D) (w : κ → K) :
@@ -130,7 +130,7 @@ theorem powE_apply {c : D →ₗ[K] D} {cE : D ≃ₗ[K] D} (hcE : ∀ x, cE x =
     (cE ^ m) x = (c ^ m) x := by
   induction m generalizing x with
   | zero => simp
-  | succ m ih => rw [CoordSpNs.pow_apply_succ, ih, hcE, pow_succ', Module.End.mul_apply]
+  | succ m ih => rw [CoordSpNs.pow_apply_succ, ih, hcE, pow_succ', mul_apply_eq_comp]
 
 theorem pow_fix_eq_zero [Fact p.Prime] {cE : D ≃ₗ[K] D} (hcp : cE ^ p = 1)
     (hfix : ∀ x, cE x = x → x = 0) {m : ZMod p} (hm : m ≠ 0) {y : D}

@@ -70,14 +70,18 @@ theorem centralizer_stdTransvection {i j : Fin n} (hij : i ≠ j) :
     obtain ⟨g, rfl⟩ := unitaryProj_surjective h n x
     refine ⟨g, mem_centralizer_singleton_iff.2 ?_, rfl⟩
     have hx' := mem_centralizer_singleton_iff.1 hx
-    rw [stdTransvection, ← map_mul, ← map_mul] at hx'
+    rw [stdTransvection, Commute, SemiconjBy, ← map_mul, ← map_mul] at hx'
     refine commute_of_mul_inv_mem (unitaryScalars_le_center h n)
       (fun z hz hzz => eq_one_of_mem_unitaryScalars_of_mul_self h hz hzz)
       (tvTransSU_mul_self h hij) ?_
     rw [← ker_unitaryProj, MonoidHom.mem_ker, map_mul, map_inv, hx', inv_mul_cancel]
   · rintro _ ⟨g, hg, rfl⟩
-    rw [mem_centralizer_singleton_iff, stdTransvection, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 hg]
+    have hg' : g * tvTransSU h hij = tvTransSU h hij * g := by
+      have h1 : Commute g (tvTransSU h hij) := mem_centralizer_singleton_iff.1 hg
+      rw [Commute, SemiconjBy] at h1
+      exact h1
+    rw [mem_centralizer_singleton_iff, Commute, SemiconjBy, stdTransvection, ← map_mul, ← map_mul,
+      hg']
 
 theorem isPGroup_stdTransvectionRadical {i j : Fin n} (hij : i ≠ j) :
     IsPGroup 2 (stdTransvectionRadical h hij) :=

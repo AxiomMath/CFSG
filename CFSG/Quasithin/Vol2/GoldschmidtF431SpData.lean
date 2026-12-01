@@ -100,7 +100,7 @@ theorem centralizer_singleton_inf_range (hΦ : Function.Injective Φ) (a : D) :
     have hc' : c ∈ Subgroup.centralizer ({a} : Set D) := hc
     show Φ c ∈ Subgroup.centralizer ({Φ a} : Set H)
     rw [Subgroup.mem_centralizer_singleton_iff] at hc' ⊢
-    rw [← map_mul, ← map_mul, hc']
+    exact hc'.map Φ
 
 theorem centralizer_le_normalizer_of_pCoreOf [Finite H] (hΦ : Function.Injective Φ)
     [Φ.range.Normal] (a : D) {P : Subgroup D}

@@ -14,14 +14,12 @@ import CFSG.ClassicalInvolution.Asc77.AscT8YC2Eng
 
 public section
 
-set_option linter.unusedSectionVars false
 set_option autoImplicit false
 
 namespace CFSG.ClassicalInvolution.Q3.Q3T8
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -60,7 +58,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -114,12 +111,14 @@ theorem exists_fuzzyFrame (hs : Std8 Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W)
   exact ⟨_, fuzzyFrame3_of_triFrame hΩ hs.stand.modU hnt hF
     (by simpa using hind)⟩
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem alphaOf_eq_of_mem_dComp [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hframe : ∃ A₀, Q3NL.FuzzyFrame3 Ω A₀) {L : Subgroup G} (hL : L ∈ dComp Ω K) :
     L ∈ Ω ∧ ∀ L' ∈ omegaNbr Ω L, ∀ y y' : G, IsUniqueInvolution L y → IsUniqueInvolution L' y' →
       alphaOf (Subgroup.closure ({y', y} : Set G)) =
         alphaOf (Subgroup.closure ({t, z} : Set G)) := by
+  have := hAF
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
     T8.noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM
@@ -128,7 +127,7 @@ theorem alphaOf_eq_of_mem_dComp [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     refine ⟨hs.stand.mem, fun L' hL' y y' hy hy' => ?_⟩
     have hyz : y = z := hy.eq hs.hz
     subst hyz
-    exact T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz hs.ht hy' hs.hJ hL'
+    exact T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz hs.ht hy' hs.hJ hL'
   | @tail b c hbk hbc ih =>
     obtain ⟨hbΩ, hPb⟩ := ih
     obtain ⟨hcΩ, hadj⟩ := hbc
@@ -140,27 +139,30 @@ theorem alphaOf_eq_of_mem_dComp [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     obtain ⟨yb, hyb⟩ := hΩ.exists_uniqueInvolution hbΩ
     have h1 : alphaOf (Subgroup.closure ({y'', y₂} : Set G)) =
         alphaOf (Subgroup.closure ({yb, y₂} : Set G)) :=
-      T8U.alphaOf_eq_of_omegaNbr_frame (hs.stand.of_mem hcΩ) (hnt c hcΩ) hframe hy₂ hyb hy''
+      T8U.alphaOf_eq_of_omegaNbr_frame hAF (hs.stand.of_mem hcΩ) (hnt c hcΩ) hframe hy₂ hyb hy''
         hcb.2 hL''
     have h2 : alphaOf (Subgroup.closure ({y₂, yb} : Set G)) =
         alphaOf (Subgroup.closure ({t, z} : Set G)) := hPb c hcb.1 yb y₂ hyb hy₂
     rw [h1, Set.pair_comm]
     exact h2
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem sigmaNorm_le_normalizer_alpha [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hframe : ∃ A₀, Q3NL.FuzzyFrame3 Ω A₀) :
     sigmaNorm Ω K ≤ Subgroup.normalizer (alphaOf (Subgroup.closure ({t, z} : Set G)) : Set G) := by
+  have := hAF
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   intro n hn
   have hKn : conjSub n K ∈ dComp Ω K := (T8.mem_sigmaNorm_iff hΩ.conjInvariant hs.stand.mem).1 hn
-  obtain ⟨-, hP⟩ := alphaOf_eq_of_mem_dComp hs hframe hKn
+  obtain ⟨-, hP⟩ := alphaOf_eq_of_mem_dComp hAF hs hframe hKn
   have h := hP (conjSub n J) (omegaNbr_conj hΩ.conjInvariant hs.hJ n) (n * z * n⁻¹)
     (n * t * n⁻¹) (hs.hz.conj n) (hs.ht.conj n)
   rw [← conjSub_closure_pair, alphaOf_conjSub] at h
   exact mem_normalizer_iff_conjSub_eq.mpr h
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem centralizer_le_normalizer_alpha_of_nbr [IsSimpleGroup G]
     (hs : Std8 Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (hdisc : ¬ DConnected Ω) (hframe : ∃ A₀, Q3NL.FuzzyFrame3 Ω A₀)
@@ -170,6 +172,7 @@ theorem centralizer_le_normalizer_alpha_of_nbr [IsSimpleGroup G]
     (hconn : DConnected (Q3T7.layerFam3 Ω (z * s))) :
     Subgroup.centralizer ({z * s} : Set G) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({t, z} : Set G)) : Set G) := by
+  have := hAF
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hK : K ∈ Ω := hs.stand.mem
   have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
@@ -209,7 +212,7 @@ theorem centralizer_le_normalizer_alpha_of_nbr [IsSimpleGroup G]
     (lemma54_odd_and_eq hHyp hDB hD).2
   have hα : alphaOf (Subgroup.closure ({s, z} : Set G)) =
       alphaOf (Subgroup.closure ({t, z} : Set G)) :=
-    (T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM hs.hJ).symm
+    (T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM hs.hJ).symm
   intro c hc
   have hx : z * s * (z * s) = 1 := Q3CL.T8.mul_self_zt hΩ hs.hz hM hs'
   have hKx : T8.XMem Ω (z * s) K := Layer.xMem_zt3 hstd
@@ -241,7 +244,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -289,20 +291,22 @@ theorem layerJoin_le_sigmaNorm_of_lift {x : G} (L : Layer.LayerHyp Ω x)
     hνN
   simpa [mul_assoc] using h2
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem false_of_caseA_uniform [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
     (hdisc : ¬ DConnected Ω) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (hconn : DConnected (Q3T7.layerFam3 Ω (z * t)))
     (huni : ∀ M ∈ omegaNbr Ω K, ∀ s : G, IsUniqueInvolution M s →
       DConnected (Q3T7.layerFam3 Ω (z * s))) : False := by
+  have := hAF
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hnc : ¬ DbarConnected Ω W := T8X.not_dbarConnected_of_ne hs hne
   have hframe := exists_fuzzyFrame hs hμ hnc
-  have hN := sigmaNorm_le_normalizer_alpha hs hframe
+  have hN := sigmaNorm_le_normalizer_alpha hAF hs hframe
   have hH : T8.H274 Ω K z ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({t, z} : Set G)) : Set G) :=
     sup_le hN (iSup₂_le fun M hM => iSup_le fun s => iSup_le fun hs' =>
-      centralizer_le_normalizer_alpha_of_nbr hs hμ hne hdisc hframe hN hM hs' (huni M hM s hs'))
+      centralizer_le_normalizer_alpha_of_nbr hAF hs hμ hne hdisc hframe hN hM hs' (huni M hM s hs'))
   have htop : T8.H274 Ω K z = ⊤ := h274_eq_top hs hdisc hμ hne
   rw [htop, top_le_iff] at hH
   have hnorm : (alphaOf (Subgroup.closure ({t, z} : Set G))).Normal :=
@@ -338,7 +342,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -380,7 +383,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -409,7 +411,8 @@ open CFSG.ClassicalInvolution.Asc77.T8YY
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem centralizer_le_normalizer_alpha_of_edge [IsSimpleGroup G] (hV : LayerFrattiniFact)
     (hs : Std8 Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W) (hne : dComp Ω K ≠ dstarComp Ω K)
     (hdisc : ¬ DConnected Ω) (hframe : ∃ A₀, Q3NL.FuzzyFrame3 Ω A₀)
@@ -418,8 +421,9 @@ theorem centralizer_le_normalizer_alpha_of_edge [IsSimpleGroup G] (hV : LayerFra
     {M : Subgroup G} (hM : M ∈ omegaNbr Ω K) {s : G} (hs' : IsUniqueInvolution M s) :
     Subgroup.centralizer ({z * s} : Set G) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({t, z} : Set G)) : Set G) := by
+  have := hAF
   by_cases hconn : DConnected (Q3T7.layerFam3 Ω (z * s))
-  · exact centralizer_le_normalizer_alpha_of_nbr hs hμ hne hdisc hframe hN hM hs' hconn
+  · exact centralizer_le_normalizer_alpha_of_nbr hAF hs hμ hne hdisc hframe hN hM hs' hconn
   · have hΩ : HypOmegaMod Ω := hs.stand.hyp
     obtain ⟨S', R', T', W', hstd⟩ :=
       c27_setup_proved G Ω K hs.stand hs.noTwins hdisc z hs.hz M hM s hs'
@@ -429,20 +433,22 @@ theorem centralizer_le_normalizer_alpha_of_edge [IsSimpleGroup G] (hV : LayerFra
     have hfr := hV G Ω K M S' R' T' W' z s hstd hdisc hμ' hne hconn F'
     have hα : alphaOf (Subgroup.closure ({s, z} : Set G)) =
         alphaOf (Subgroup.closure ({t, z} : Set G)) :=
-      (T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM hs.hJ).symm
+      (T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM hs.hJ).symm
     rw [← hα]
     exact centralizer_le_normalizer_alpha_of_frattini hstd F' hfr
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem alphaOf_eq_bot_of_frattini [IsSimpleGroup G] (hV : LayerFrattiniFact)
     (hs : Std8 Ω K J S R T W z t) (hdisc : ¬ DConnected Ω) (hμ : MuIsoWylD4 Ω W)
     (hne : dComp Ω K ≠ dstarComp Ω K) :
     alphaOf (Subgroup.closure ({t, z} : Set G)) = ⊥ := by
+  have := hAF
   have hnc : ¬ DbarConnected Ω W := T8X.not_dbarConnected_of_ne hs hne
   have hframe := exists_fuzzyFrame hs hμ hnc
-  have hN := sigmaNorm_le_normalizer_alpha hs hframe
+  have hN := sigmaNorm_le_normalizer_alpha hAF hs hframe
   exact CFSG.ClassicalInvolution.Asc77.T8YY.alphaOf_eq_bot_of_frattiniE hs.hz hN
-    (fun hM => fun hs' => centralizer_le_normalizer_alpha_of_edge hV hs hμ hne hdisc hframe hN hM hs')
+    (fun hM => fun hs' => centralizer_le_normalizer_alpha_of_edge hAF hV hs hμ hne hdisc hframe hN hM hs')
     (h274_eq_top hs hdisc hμ hne) (alphaOf_odd hs hμ hne)
 
 theorem false_of_caseA_of_alpha_bot [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
@@ -466,13 +472,15 @@ theorem false_of_caseA_of_alpha_bot [IsSimpleGroup G] (hs : Std8 Ω K J S R T W 
   rw [F.hz0, F.hz1] at hM
   exact mgrp_not_le_sigmaNorm hs hne (hM.trans hC)
 
-variable [Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3] in
+variable (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3) in
+include hAF in
 theorem w2caseB_of_facts (hV : LayerFrattiniFact) (hP : PureBCase) : T8X.W2CaseB3 := by
+  have := hAF
   intro G _ _ _ Ω K J S R T W z t hs hdisc hμ hne _
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hnc : ¬ DbarConnected Ω W := T8X.not_dbarConnected_of_ne hs hne
   have hframe := exists_fuzzyFrame hs hμ hnc
-  have hα := alphaOf_eq_bot_of_frattini hV hs hdisc hμ hne
+  have hα := alphaOf_eq_bot_of_frattini hAF hV hs hdisc hμ hne
   by_cases huni : ∀ M ∈ omegaNbr Ω K, ∀ s : G, IsUniqueInvolution M s →
       ¬ DConnected (Q3T7.layerFam3 Ω (z * s))
   · exact hP G Ω K J S R T W z t hs hdisc hμ hne huni hα
@@ -483,7 +491,7 @@ theorem w2caseB_of_facts (hV : LayerFrattiniFact) (hP : PureBCase) : T8X.W2CaseB
       c27_setup_proved G Ω K hs.stand hs.noTwins hdisc z hs.hz M hM s hs'
     have hμ' := muIsoWylD4_transfer hs.stand.modU hs.hW.1 hstd.hW.1 hμ
     have hα' : alphaOf (Subgroup.closure ({s, z} : Set G)) = ⊥ := by
-      rw [(T8U.alphaOf_eq_of_omegaNbr_frame hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM
+      rw [(T8U.alphaOf_eq_of_omegaNbr_frame hAF hs.stand hs.noTwins hframe hs.hz hs' hs.ht hM
         hs.hJ).symm]
       exact hα
     exact false_of_caseA_of_alpha_bot hstd hμ' hne hconnM hα'
@@ -494,7 +502,6 @@ end
 
 section
 
-set_option linter.unusedSectionVars false
 namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic

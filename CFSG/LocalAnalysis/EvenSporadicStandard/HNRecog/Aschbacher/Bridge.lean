@@ -13,17 +13,17 @@ namespace CFSG.EvenSporadicStandard.HNRecog
 open Subgroup CFSG.RankThree.Literature.FSmith
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
-  [Module (ZMod 2) (Additive (Abelianization Q))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
 theorem AschbacherHyp.exists_hom_baseEmb [Finite C] (hC : AschbacherHyp C Q) :
     ∃ (e : C ⧸ Q ≃* A5WrTwo)
       (θ : ↥(commutator C) →* alternatingGroup (Fin 5) × alternatingGroup (Fin 5))
       (σ : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →*
-        (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q))),
+        (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q))),
       Function.Surjective θ ∧ (∀ l : ↥(commutator C), θ l = 1 ↔ (l : C) ∈ Q) ∧
       (∀ l : ↥(commutator C), A5WrTwo.baseEmb (θ l) = e (QuotientGroup.mk (l : C))) ∧
       (∀ l : ↥(commutator C), σ (θ l) = conjLinEquiv hQn (l : C)) ∧ Function.Injective σ ∧
-      (∀ U : Submodule (ZMod 2) (Additive (Abelianization Q)),
+      (∀ U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
         (∀ g : alternatingGroup (Fin 5) × alternatingGroup (Fin 5), ∀ u ∈ U, σ g u ∈ U) →
           U = ⊥ ∨ U = ⊤) := by
   classical
@@ -69,14 +69,14 @@ theorem AschbacherHyp.exists_hom_baseEmb [Finite C] (hC : AschbacherHyp C Q) :
     intro l
     rw [← A5WrTwo.baseEmb_injective.eq_iff, hθ_base, map_one]
     exact hΦ_eq_one (l : C)
-  let ρL : ↥(commutator C) →* (Additive (Abelianization Q) ≃ₗ[ZMod 2]
-      Additive (Abelianization Q)) := (conjLinEquiv hQn).comp (commutator C).subtype
+  let ρL : ↥(commutator C) →* (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2]
+      Additive (Group.Abelianization Q)) := (conjLinEquiv hQn).comp (commutator C).subtype
   have hker : θ.ker ≤ ρL.ker := by
     intro l hl
     rw [MonoidHom.mem_ker] at hl ⊢
     exact conjLinEquiv_eq_one_of_mem ((hθker l).1 hl)
   let σ : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →*
-      (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) :=
+      (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) :=
     MonoidHom.liftOfRightInverse θ (Function.surjInv hθsurj)
       (Function.rightInverse_surjInv hθsurj) ⟨ρL, hker⟩
   have hσ_apply : ∀ l : ↥(commutator C), σ (θ l) = ρL l := by
@@ -118,10 +118,10 @@ theorem AschbacherHyp.exists_hom_baseEmb [Finite C] (hC : AschbacherHyp C Q) :
 theorem AschbacherHyp.exists_hom [Finite C] (hC : AschbacherHyp C Q) :
     ∃ (θ : ↥(commutator C) →* alternatingGroup (Fin 5) × alternatingGroup (Fin 5))
       (σ : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →*
-        (Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q))),
+        (Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q))),
       Function.Surjective θ ∧ (∀ l : ↥(commutator C), θ l = 1 ↔ (l : C) ∈ Q) ∧
       (∀ l : ↥(commutator C), σ (θ l) = conjLinEquiv hQn (l : C)) ∧ Function.Injective σ ∧
-      (∀ U : Submodule (ZMod 2) (Additive (Abelianization Q)),
+      (∀ U : Submodule (ZMod 2) (Additive (Group.Abelianization Q)),
         (∀ g : alternatingGroup (Fin 5) × alternatingGroup (Fin 5), ∀ u ∈ U, σ g u ∈ U) →
           U = ⊥ ∨ U = ⊤) := by
   obtain ⟨-, θ, σ, h1, h2, -, h3, h4, h5⟩ := hC.exists_hom_baseEmb

@@ -134,10 +134,10 @@ private theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H] (φ 
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [← map_mul, ← map_mul, hg]
+    exact hg.map φ.toMonoidHom
   · intro hh
-    refine ⟨φ.symm h, φ.injective ?_, φ.apply_symm_apply h⟩
-    simpa [map_mul] using hh
+    refine ⟨φ.symm h, ?_, φ.apply_symm_apply h⟩
+    simpa using hh.map φ.symm.toMonoidHom
 
 private theorem noHatSix_of_isConj {S : Type*} [Group S] {s x : S} (hc : IsConj s x)
     (H : ∀ K : Subgroup S, IsComponentOf K (Subgroup.centralizer ({x} : Set S)) →
@@ -229,8 +229,8 @@ private theorem no_hatSix_of_class_two {S : Type} [Group S] [Finite S] {t : S}
     rintro _ ⟨k, hk, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hk' : (k : S) ∈ K := hk
-    have : k * D.x₂M St = D.x₂M St * k := Subtype.ext (hK2 _ hk').symm
-    rw [← map_mul, ← map_mul, this]
+    have hcomm : Commute k (D.x₂M St) := Subtype.ext (hK2 _ hk').symm
+    exact hcomm.map φ
   obtain ⟨-, -, ⟨e6⟩⟩ := h
   let f₀ : ↥K →* alternatingGroup (Fin 6) :=
     e6.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥K))

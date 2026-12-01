@@ -129,7 +129,7 @@ theorem det_blkMon_eq_one (H : Subgroup (SpecialLinearGroup (Fin n) K)) (a m : �
     (Matrix.detMonoidHom).comp ((blkMon H a m h hL hR).comp (Subgroup.inclusion hNH))
   have hker : (φ.toHomUnits).ker = ⊤ := by
     rw [eq_top_iff, ← hN.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker _
+    exact Group.Abelianization.commutator_le_ker _
   have hg : φ.toHomUnits g = 1 := by
     have : g ∈ (φ.toHomUnits).ker := by rw [hker]; exact Subgroup.mem_top g
     exact this

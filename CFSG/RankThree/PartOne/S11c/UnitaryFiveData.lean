@@ -11,6 +11,8 @@ open Matrix CFSG.LieType.Universal.Unitary CFSG.SectionRank.OddCover CFSG.Assemb
   CFSG.LieType.BorelTits
 open scoped commutatorElement
 
+local instance instFactPrimeFive : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+
 section Torus
 
 variable {K : Type} [Field K] {σ : K ≃+* K}
@@ -40,9 +42,9 @@ end Torus
 
 section Data
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 5)] [CharP K 5]
+variable {K : Type} [Field K] [Finite K] [CharP K 5]
 
-omit [Finite K] [Fact (Nat.Prime 5)] [CharP K 5] in
+omit [Finite K] [CharP K 5] in
 theorem torusSU_conj_heisSU_zero {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c) {t1 t2 t3 : K}
     (h1 : t1 ≠ 0) (h2 : t2 ≠ 0) (h3 : t3 ≠ 0) (hdet : t1 * t2 * t3 = 1)
     (hiso1 : σ t1 * t3 = 1) (hiso2 : σ t2 * t2 = 1) (hiso3 : σ t3 * t1 = 1) (β : K)
@@ -66,9 +68,9 @@ end Data
 
 section Data2
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 5)] [CharP K 5]
+variable {K : Type} [Field K] [Finite K] [CharP K 5]
 
-omit [Finite K] [Fact (Nat.Prime 5)] in
+omit [Finite K] in
 theorem heisSU_pow_five {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c) (a b : K)
     (hab : b + σ b + σ a * a = 0) : (heisSU hσ a b hab) ^ 5 = 1 := by
   apply SU_ext
@@ -78,7 +80,7 @@ theorem heisSU_pow_five {σ : K ≃+* K} (hσ : ∀ c, σ (σ c) = c) (a b : K)
     zero_mul, zero_mul, sub_zero, CFSG.LieType.Universal.Unitary.heisenbergMatrix_zero]
   rfl
 
-omit [Finite K] [Fact (Nat.Prime 5)] in
+omit [Finite K] in
 theorem eq_natCast_of_pow_four {u : K} (hu : u ^ 4 = 1) :
     u = 1 ∨ u = 2 ∨ u = 3 ∨ u = 4 := by
   have h5 : (5 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 5
@@ -96,7 +98,7 @@ end Data2
 
 section SUData
 
-variable {K : Type} [Field K] [Finite K] [Fact (Nat.Prime 5)] [CharP K 5]
+variable {K : Type} [Field K] [Finite K] [CharP K 5]
 
 theorem exists_heisenberg_data_SU (hK : Nat.card K = (5 ^ 1) ^ 2) :
     ∃ (x y h : SU (unitaryInvolution K 5 1) 3) (m : ℕ), (m % 5 = 2 ∨ m % 5 = 3) ∧ x ^ 5 = 1 ∧

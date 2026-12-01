@@ -52,7 +52,7 @@ private theorem TBJOmData.mapsTo_orthogonal_inv_of_conj_tau_mulSingle [Fact p.Pr
   have hvei : Δ.τ (Pi.mulSingle i (ofAdd (1 : ZMod p))) (w.symm v) = w.symm v := by
     have h := congrArg (fun g : V ≃ₗ[K] V => g (w.symm v)) hconj
     have h' : w.symm v = Δ.τ (Pi.mulSingle i (ofAdd (1 : ZMod p))) (w.symm v) := by
-      simpa [LinearEquiv.mul_apply, hvek] using h
+      simpa [mul_apply_eq_comp, hvek] using h
     exact h'.symm
   exact (Δ.tau_mulSingle_apply_iff i (w.symm v)).mp hvei u hu
 

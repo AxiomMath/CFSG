@@ -280,8 +280,8 @@ theorem endCard_eq_two (θ : Q ≃* Multiplicative M) {L : Subgroup (MulAut Q)}
     change repD (B45Sz.repOfG π) y v = d • v
     rw [hd]
     rfl
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, hx, hy, hx, hy, smul_smul, smul_smul, mul_comm]
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp, hx, hy, hx, hy, smul_smul, smul_smul, mul_comm]
 
 end Eight
 

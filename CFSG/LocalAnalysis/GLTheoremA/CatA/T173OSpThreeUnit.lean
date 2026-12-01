@@ -153,13 +153,13 @@ theorem split_primary [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1)
     rw [show aeval T (X - 1 : F[X]) = T - 1 from by simp [map_sub, map_one, aeval_X]]
     change (T - 1 : Module.End F (Fin ℓ ⊕ Fin ℓ → F))
       ((T ^ 2 + T + 1 : Module.End F (Fin ℓ ⊕ Fin ℓ → F)) v) = 0
-    rw [LinearMap.sub_apply, ← Module.End.mul_apply, hTe1, Module.End.one_apply, sub_self]
+    rw [LinearMap.sub_apply, ← mul_apply_eq_comp, hTe1, one_apply_eq_self, sub_self]
   · rw [mem_primaryComponent]
     rw [show aeval T (X ^ 2 + X + 1 : F[X]) = T ^ 2 + T + 1 from he1eq]
     change (T ^ 2 + T + 1 : Module.End F (Fin ℓ ⊕ Fin ℓ → F))
       ((T ^ 2 + T : Module.End F (Fin ℓ ⊕ Fin ℓ → F)) v) = 0
-    rw [← Module.End.mul_apply, hprod, LinearMap.zero_apply]
-  · rw [← LinearMap.add_apply, hsum, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hprod, LinearMap.zero_apply]
+  · rw [← LinearMap.add_apply, hsum, one_apply_eq_self]
 
 omit [Finite F] in
 private theorem nondegenerate_primary [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 1)
@@ -285,7 +285,7 @@ private lemma unitTransv_ratio_of_eq_one [CharP F 2] (hF : Nat.card F = 2)
   have hrel : ∀ v, spForm ℓ F v u • spEnd d u + spForm ℓ F v (spEnd d u) • u = 0 := by
     intro v
     have hv := spEnd_unitTransv hd3 hu hQ v
-    rw [h1, spEnd_one, Module.End.one_apply] at hv
+    rw [h1, spEnd_one, one_apply_eq_self] at hv
     have hva : v + (spForm ℓ F v u • spEnd d u +
         spForm ℓ F v (spEnd d u) • u) = v + 0 := by
       rw [add_zero]
@@ -400,7 +400,7 @@ private theorem conj_unitTransv {x d : ↥(StatedSp ℓ F)} (hxd : x * d = d * x
     have h := congrArg spEnd hxd
     rwa [spEnd_mul, spEnd_mul] at h
   have hxdu : spEnd x (spEnd d u) = spEnd d (spEnd x u) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcomm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm]
   unfold unitTransv
   calc x * (spTransvection u (1 : F) * spTransvection (spEnd d u) (1 : F) *
         spTransvection (u + spEnd d u) (1 : F)) * x⁻¹
@@ -425,11 +425,11 @@ theorem commute_unitTransv [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 
     rw [conj_unitTransv hxd u, hxu, pow_eq_pow_mod j hd3]
     have h3 : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
     rcases h3 with h | h | h
-    · rw [h, pow_zero, spEnd_one, Module.End.one_apply]
+    · rw [h, pow_zero, spEnd_one, one_apply_eq_self]
     · rw [h, pow_one]
       exact unitTransv_shift hd3 hu hQ
     · rw [h, show (2 : ℕ) = 1 + 1 by norm_num, pow_add, pow_one, spEnd_mul,
-        Module.End.mul_apply]
+        mul_apply_eq_comp]
       exact (unitTransv_shift hd3 (spEnd_mem_primary_and_isotropic hd3 hu hQ).1
         (spEnd_mem_primary_and_isotropic hd3 hu hQ).2).trans (unitTransv_shift hd3 hu hQ)
   exact mul_inv_eq_iff_eq_mul.mp hconj
@@ -469,14 +469,14 @@ private lemma rotation_comm_d [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3
   have hcomm : y * d = d * y := by
     apply eq_of_spEnd_eq_of_apply
     intro z
-    rw [spEnd_mul, spEnd_mul, Module.End.mul_apply, Module.End.mul_apply, hy, hy,
+    rw [spEnd_mul, spEnd_mul, mul_apply_eq_comp, mul_apply_eq_comp, hy, hy,
       map_add, map_add, map_smul, map_smul, spEnd_sq_apply_of_mem_primary hw]
     have hd2 : spEnd (d ^ 2) (spEnd d z) = z := by
-      rw [pow_two, spEnd_mul, Module.End.mul_apply, spEnd_cube_apply hd3 z]
+      rw [pow_two, spEnd_mul, mul_apply_eq_comp, spEnd_cube_apply hd3 z]
     have hB1 : spForm ℓ F (spEnd d z) w =
         spForm ℓ F z w + spForm ℓ F z (spEnd d w) := by
       have hd2w : spEnd (d ^ 2) w = w + spEnd d w := by
-        rw [pow_two, spEnd_mul, Module.End.mul_apply, spEnd_sq_apply_of_mem_primary hw]
+        rw [pow_two, spEnd_mul, mul_apply_eq_comp, spEnd_sq_apply_of_mem_primary hw]
       have h := CFSG.RankThree.PartOne.CTP.spEnd_isometry (d ^ 2) (spEnd d z) w
       rw [hd2, hd2w, map_add] at h
       exact h.symm

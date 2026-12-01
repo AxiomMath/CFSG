@@ -54,12 +54,12 @@ noncomputable abbrev ofLinearChar (ψ : G →* kˣ) : FDRep k G :=
   { toFun := fun g => (ψ g : k) • LinearMap.id,
     map_one' := by
       ext
-      simp only [map_one, Units.val_one, one_smul, LinearMap.id_coe, id_eq, Module.End.one_apply]
+      simp only [map_one, Units.val_one, one_smul, LinearMap.id_coe, id_eq, one_apply_eq_self]
     map_mul' := by
       intro x y
       ext
       simp only [map_mul, Units.val_mul, LinearMap.smul_apply, LinearMap.id_coe, id_eq, smul_eq_mul,
-        mul_one, Algebra.mul_smul_comm, Algebra.smul_mul_assoc, Module.End.mul_apply]
+        mul_one, Algebra.mul_smul_comm, Algebra.smul_mul_assoc, mul_apply_eq_comp]
       apply CommMonoid.mul_comm
   }
   FDRep.of ρ

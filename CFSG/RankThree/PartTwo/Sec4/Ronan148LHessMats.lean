@@ -160,10 +160,10 @@ theorem hessPhi_mul_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hω : τ ^ 2 + τ + 1 
   ⟨!![1, 0, 0; 0, 1, 0; 0, 0, τ], !![1, 0, 0; 0, 1, 0; 0, 0, τ ^ 2],
     by
       have h : τ * τ ^ 2 = 1 := by rw [← pow_succ']; exact hτ
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h],
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h],
     by
       have h : τ ^ 2 * τ = 1 := by rw [← pow_succ]; exact hτ
-      ext i j; fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, h]⟩
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, h]⟩
 
 theorem coe_diagOneOneTau {τ : K} (hτ : τ ^ 3 = 1) :
     ((diagOneOneTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -180,7 +180,7 @@ theorem diagOneOneTau_mem_glPi {π : Bool} (hπ : π = false → UnitaryFieldDat
       exact hτ
     rw [mem_glPi_false h, coe_diagOneOneTau]
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [mul_apply, Fin.sum_univ_three, transpose_apply, hbar]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, hbar]
   · exact mem_glPi_true _ _
 
 theorem diagOneOneTau_mul_diagTau {τ : K} (hτ : τ ^ 3 = 1) :

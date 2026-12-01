@@ -210,12 +210,12 @@ theorem involution_eq_one_or_neg_one {V : Type*} [AddCommGroup V] [Module F V]
   have hmemW : ∀ x, x ∈ LinearMap.ker (z + 1) ↔ z x = -x := by
     intro x
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.add_apply, Module.End.one_apply]
+    simp only [LinearMap.add_apply, one_apply_eq_self]
     exact add_eq_zero_iff_eq_neg
   have hmemU : ∀ x, x ∈ LinearMap.ker (z - 1) ↔ z x = x := by
     intro x
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     exact sub_eq_zero
   have stabW : ∀ f : V →ₗ[F] V, (∀ x, z (f x) = f (z x)) →
       ∀ x ∈ LinearMap.ker (z + 1), f x ∈ LinearMap.ker (z + 1) := by

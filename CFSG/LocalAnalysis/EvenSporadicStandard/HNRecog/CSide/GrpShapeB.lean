@@ -35,7 +35,7 @@ private theorem gsb_card_centralizer_five {x : alternatingGroup (Fin 5)}
         y ∈ Subgroup.centralizer ({x} : Set (alternatingGroup (Fin 5)))) =
       (Finset.univ.filter fun y : alternatingGroup (Fin 5) => y * x = x * y) := by
     ext y
-    simp [Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   rw [hfilter]
   exact h
 

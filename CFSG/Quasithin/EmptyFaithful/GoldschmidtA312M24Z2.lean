@@ -116,22 +116,22 @@ theorem card_E92 : Nat.card E92 = 9 := by
   rw [E92, hcard]
   exact lenE92
 
-theorem S_le_Z2 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    m24CtxE.S ≤ Z2 := by
-  rw [← m24CtxE.hSeq, Z2, Subgroup.closure_le]
+theorem S_le_Z2 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    (m24CtxE hM24Lat).S ≤ Z2 := by
+  rw [← (m24CtxE hM24Lat).hSeq, Z2, Subgroup.closure_le]
   intro x hx
   exact Subgroup.subset_closure (List.mem_append_left _ hx)
 
-theorem Z2_eq_Y2 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat] :
-    Nat.card Z2 = 64512 ∧ Z2 = m24CtxE.Y 2 := by
-  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member S_le_Z2 Z2_ne_top
+theorem Z2_eq_Y2 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) :
+    Nat.card Z2 = 64512 ∧ Z2 = (m24CtxE hM24Lat).Y 2 := by
+  obtain ⟨j, hj, hZ, hc⟩ := overgroup_member hM24Lat (S_le_Z2 hM24Lat) Z2_ne_top
   have h7 : 7 ∣ Nat.card Z2 := order_u2 ▸ Subgroup.orderOf_dvd_natCard Z2 u2_mem
   have h9 : 9 ∣ Nat.card Z2 := card_E92 ▸ Subgroup.card_dvd_of_le E92_le_Z2
   rw [hc] at h7 h9
   rcases idx_9_7 j hj h9 h7 with rfl | rfl
   · exfalso
     have hy : y1 ∈ Z2 := by
-      rw [hZ, ← Z1_eq_Y1.2]
+      rw [hZ, ← (Z1_eq_Y1 hM24Lat).2]
       exact y1_mem
     have h1 := Z2_inv _ hy ({0, 2, 3, 7, 10, 15, 17, 21} : Finset ℕ) (by decide)
     rw [hact_set, tab_y1] at h1
@@ -151,13 +151,14 @@ theorem rho2_y2 : rho2 ⟨y2, y2_mem⟩ ≠ 1 := by
   revert this
   decide +kernel
 
-theorem false_Z2 [CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat]
-    {B : Subgroup G24} (hB : B ∈ lFamily m24CtxE.S)
-    (hY : B ⊔ m24CtxE.S = Z2) : False := by
+theorem false_Z2 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
+    {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
+    (hY : B ⊔ (m24CtxE hM24Lat).S = Z2) : False := by
   have : Group.IsSolvable (Equiv.Perm (Fin T2.length)) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; decide)
   have hyA : y2 ∈ perfectCore Z2 := by
-    have := odd_mem_perfectCore m24_S_isPGroup hB (hY ▸ y2_mem) (m := 21) (by norm_num) y2_pow
+    have := odd_mem_perfectCore (m24_S_isPGroup hM24Lat) hB (hY ▸ y2_mem) (m := 21)
+      (by norm_num) y2_pow
     rwa [hY] at this
   exact rho2_y2 (map_eq_one_of_mem_perfectCore rho2 y2_mem hyA)
 

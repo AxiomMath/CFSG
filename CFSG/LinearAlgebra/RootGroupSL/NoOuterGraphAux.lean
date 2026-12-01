@@ -290,7 +290,7 @@ lemma action_flagW_and_second
       simp [SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_inv]
     rw [hαw]
     calc
-      (u * z) (h w) = u (z (h w)) := LinearEquiv.mul_apply _ _ _
+      (u * z) (h w) = u (z (h w)) := mul_apply_eq_comp _ _ _
       _ = u ((c : k) • h w) := by rw [hc (h w)]
       _ = (c : k) • u (h w) := map_smul _ _ _
       _ = (c : k) • h w := by rw [QK_apply_eq_self_of_mem_flagW hu hhw]
@@ -307,7 +307,7 @@ lemma action_flagW_and_second
     have huz_apply : (u * z) (h v) = u (z (h v)) := by
       change ((↑u : DSpace E X ≃ₗ[k] DSpace E X) *
         (↑z : DSpace E X ≃ₗ[k] DSpace E X)) (h v) = u (z (h v))
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
     rw [huz_apply, hc (h v)]
     have hsmul : u ((c : k) • h v) = (c : k) • u (h v) :=
       LinearEquiv.map_smul (u : DSpace E X ≃ₗ[k] DSpace E X) (c : k) (h v)

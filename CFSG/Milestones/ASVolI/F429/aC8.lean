@@ -28,7 +28,7 @@ theorem burnsideF429a_U4_eq_one_of_comm {ω : K} (hω : h.bar ω ≠ ω)
   have e12 := congrFun (congrFun hM ie1) if2
   have e21 := congrFun (congrFun hM ie2) if1
   have e22 := congrFun (congrFun hM ie2) if2
-  rw [mul_apply, mul_apply, sum_ix, sum_ix] at e11 e12 e21 e22
+  rw [Matrix.mul_apply, Matrix.mul_apply, sum_ix, sum_ix] at e11 e12 e21 e22
   simp [lev2Mat_apply, hd, a1, a2, a3, a4, a7, a8, a11, a12] at e11 e12 e21 e22
   have hne : h.bar ω - ω ≠ 0 := sub_ne_zero.2 hω
   have z21 : ((g : GL Ix K) : Matrix Ix Ix K) ie2 if1 = 0 := by
@@ -45,7 +45,7 @@ theorem burnsideF429a_U4_eq_one_of_comm {ω : K} (hω : h.bar ω ≠ ω)
   apply hypSU_ext
   ext i j
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, z11, z12, z21, z22, one_apply]
+    simp [a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, z11, z12, z21, z22]
 
 theorem burnsideF429a_U4_radQ2_le_perfectCore : radQ2 h ≤ perfectCore (parP2 h) := by
   have := CFSG.Quasithin.H13.U4Par.finite_hypSU h

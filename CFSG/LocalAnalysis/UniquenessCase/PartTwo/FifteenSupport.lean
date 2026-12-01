@@ -160,7 +160,9 @@ private theorem rk_sup_of_comm {H K : Subgroup G}
     (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
     rk ↥(H ⊔ K) = rk ↥H + rk ↥K := by
   unfold rk
-  rw [card_sup_of_comm hcomm hinf, padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne']
+  rw [card_sup_of_comm hcomm hinf]
+  simp only [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul (p := 2) Nat.card_pos.ne' Nat.card_pos.ne']
 
 private theorem mQuot_inf_sup {Y Y₁ Y₂ : Subgroup G} (hY : IsElemAbelian 2 Y)
     (hY₁ : Y₁ ≤ Y) (hY₂ : Y₂ ≤ Y) (hsup : Y₁ ⊔ Y₂ = Y) (hinf : Y₁ ⊓ Y₂ = ⊥)

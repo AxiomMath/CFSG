@@ -66,7 +66,7 @@ theorem bilin_eq_zero_of_subrep_ne {b : LinearMap.BilinForm k V}
     rw [Representation.dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply]
     change b (ρ a x) y = b x (ρ a⁻¹ y)
     calc b (ρ a x) y = b (ρ a x) (ρ a (ρ a⁻¹ y)) := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
       _ = b x (ρ a⁻¹ y) := hρb a x _
   have h0 := subrep_linearMap_eq_zero h₁ h₂ hne (ψ.symm.toLinearMap ∘ₗ f) fun a x => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, hf]
@@ -277,11 +277,11 @@ theorem multiplicity_free_self_dual_isometry_action_excludes_normalized_defining
   have hmemF : ∀ v, v ∈ F ↔ ∀ r ∈ R, (r : Module.End k V) v = v := fun v => Iff.rfl
   have hmemFp : ∀ w, w ∈ Fp ↔ ∀ u ∈ F, b u w = 0 := fun w => Iff.rfl
   have hρinv : ∀ a v, ρ a (ρ a⁻¹ v) = v := fun a v => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hFA : ∀ a, ∀ v ∈ F, ρ a v ∈ F := by
     intro a v hv r hr
     have h1 := hv _ (hRA a⁻¹ r hr)
-    rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, ← map_inv,
+    rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, ← map_inv,
       inv_inv, Representation.asGroupHom_apply, Representation.asGroupHom_apply] at h1
     calc (r : Module.End k V) (ρ a v) = ρ a (ρ a⁻¹ ((r : Module.End k V) (ρ a v))) :=
           (hρinv a _).symm

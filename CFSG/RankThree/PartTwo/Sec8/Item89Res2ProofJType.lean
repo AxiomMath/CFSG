@@ -135,8 +135,8 @@ namespace Item89Res2
 theorem perfectResidual_eq_commutator {Q : Type} [Group Q] (h : Group.IsPerfect (commutator Q)) :
     perfectResidual Q = commutator Q := by
   refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect h)
-  have h1 : perfectResidual Q ≤ derivedSeries Q 1 := iInf_le _ 1
-  rwa [derivedSeries_one] at h1
+  have h1 : perfectResidual Q ≤ Subgroup.derivedSeries Q 1 := iInf_le _ 1
+  rwa [Subgroup.derivedSeries_one] at h1
 
 theorem perfectResidual_perm_six :
     perfectResidual (Equiv.Perm (Fin 6)) = alternatingGroup (Fin 6) := by

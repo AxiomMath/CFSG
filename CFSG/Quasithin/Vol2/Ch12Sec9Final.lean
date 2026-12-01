@@ -237,7 +237,7 @@ theorem config_of_cx1291 (h1222 : Stmt12_2_2) (h1283 : Lemma12_8_3) (h1293 : Lem
       H.mul_mem (H.mul_mem hh (hV₂.1.trans (hVT.trans hSH) hv)) (H.inv_mem hh)
     have hQeq : CFSG.inSubgroup (CFSG.pCore 2) H = pCoreOf 2 H := by
       show (CFSG.pCore 2 ↥H).map H.subtype = (CFSG.Open.pCore 2 ↥H).map H.subtype
-      try with_reducible rfl
+      with_reducible rfl
     rw [hQeq, Subgroup.commutator_le]
     intro u hu q hq
     have hu' : u ∈ conjClosure V₂ H := hUcc hu

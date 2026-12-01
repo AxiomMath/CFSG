@@ -40,7 +40,8 @@ private lemma s1614e3_mem_of_card_sq_of_central {G : Type*} [Group G] [Finite G]
     (hz : z ∈ Subgroup.center G) (hnc : ¬ ∀ a b : G, a * b = b * a)
     {R : Subgroup G} (hR : Nat.card R = p ^ 2) : z ∈ R := by
   by_contra hzR
-  have hRc : ∀ a b : R, a * b = b * a := (IsPGroup.isMulCommutative_of_card_eq_prime_sq hR).is_comm.comm
+  have hRc : ∀ a b : R, a * b = b * a :=
+    (IsPGroup.isMulCommutative_of_card_eq_prime_sq hR).is_comm.comm
   set H : Subgroup G := Subgroup.closure ((R : Set G) ∪ {z}) with hH
   have hRH : R ≤ H := fun x hx => Subgroup.subset_closure (Or.inl hx)
   have hzH : z ∈ H := Subgroup.subset_closure (Or.inr rfl)
@@ -91,7 +92,7 @@ theorem s1614e3_row3_lin {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x 
   have hT : ∀ x : W, x ^ 2 = 1 := fun x => by rw [pow_two]; exact hW x
   have hrkW : rk W = 6 := by
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   let C : Subgroup W := fixV (Subgroup.zpowers t)
   have hC4 : rk C ≤ 4 := by
     have hkC : 1 < rkIdx C := hk
@@ -153,7 +154,7 @@ theorem s1614e3_row3_inv {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x 
   have hT : ∀ x : W, x ^ 2 = 1 := fun x => by rw [pow_two]; exact hW x
   have hrkW : rk W = 6 := by
     unfold rk
-    rw [hcard, padicValNat.prime_pow]
+    rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   let C : Subgroup W := fixV (Subgroup.zpowers t)
   have hinf : C ⊓ C.map z.toMonoidHom = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]

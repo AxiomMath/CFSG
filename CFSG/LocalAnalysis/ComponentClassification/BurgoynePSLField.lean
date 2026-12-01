@@ -119,7 +119,7 @@ theorem transvection_mem_fieldFixedSL {σ : K ≃+* K} {i j : Fin n} (hij : i �
     (hc : σ c = c) : SpecialLinearGroup.transvection hij c ∈ fieldFixedSL n σ := by
   rw [mem_fieldFixedSL]
   intro k l
-  simp only [SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+  simp only [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply, single_apply]
   split_ifs <;> simp_all
 
 theorem isQuasisimple_fieldFixed [Finite K] (hn : 3 ≤ n) (σ : K ≃+* K)

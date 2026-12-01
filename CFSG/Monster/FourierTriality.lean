@@ -195,7 +195,7 @@ theorem finrank_ker_fourier_sign_sub_one (hb : (QuadraticMap.polarBilin Q).Nonde
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       show (T * P) y = P y
       rw [hP, mul_smul_comm]
       congr 1
@@ -205,10 +205,10 @@ theorem finrank_ker_fourier_sign_sub_one (hb : (QuadraticMap.polarBilin Q).Nonde
         abel
       rw [this]
     · intro hx
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hx
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hx
       refine ⟨x, ?_⟩
-      have hx2 : (T ^ 2) x = x := by rw [pow_two, Module.End.mul_apply, hx, hx]
-      rw [hP, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply,
+      have hx2 : (T ^ 2) x = x := by rw [pow_two, mul_apply_eq_comp, hx, hx]
+      rw [hP, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self,
         hx, hx2]
       module
   have hker : LinearMap.ker (Matrix.toLin' (τ - 1)) = LinearMap.ker (T - 1) := by

@@ -40,7 +40,7 @@ theorem le_cent_sup_oddCore_of_mem_zStarOf {H : Subgroup Y} {z : Y} (hz2 : z * z
   have hc : v⁻¹ * y ∈ H ⊓ Subgroup.centralizer ({z} : Set Y) := by
     refine ⟨H.mul_mem (H.inv_mem hvH) hy, ?_⟩
     show v⁻¹ * y ∈ Subgroup.centralizer ({z} : Set Y)
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h2 : v⁻¹ * y * z = v⁻¹ * (y * z * y⁻¹) * y := by group
     rw [h2, hva]
     group

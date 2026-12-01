@@ -149,8 +149,8 @@ theorem exists_mem_C₃_of_commute_r₃ {r : Equiv.Perm (Fin 42)}
     have hcC := mem_inf.mp c.2
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_,
       R.mul_mem (S_le_R hcC.2) (huR i)⟩
-    have hc3 := mem_centralizer_singleton_iff.mp hcC.1
-    rw [mul_assoc, huc i, ← mul_assoc, hc3, mul_assoc]
+    have hc3 : Commute (c : Equiv.Perm (Fin 42)) r₃ := mem_centralizer_singleton_iff.mp hcC.1
+    exact hc3.mul_left (huc i)
   let f : ↥C₃ × Fin 4 → ↥T := fun p => ⟨(p.1 : Equiv.Perm (Fin 42)) * u p.2, hmemT p.1 p.2⟩
   have hf : Function.Injective f := by
     rintro ⟨c, i⟩ ⟨c', j⟩ h

@@ -95,7 +95,7 @@ theorem invol_of_commuting (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hqq 
         simp [BD_eq, mul_comm] }
   have hcube : ∀ l : Su K p f 2, (lam.toHomUnits l) ^ 3 = 1 := by
     intro l
-    have := Abelianization.commutator_subset_ker lam.toHomUnits
+    have := Group.Abelianization.commutator_le_ker lam.toHomUnits
       (su2_pow_three_mem_commutator hK hp2 hqq l)
     rwa [MonoidHom.mem_ker, map_pow] at this
   have hlam : ∀ l : Su K p f 2, suMat (θ l) 0 0 = 1 := by

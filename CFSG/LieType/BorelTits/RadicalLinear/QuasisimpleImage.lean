@@ -64,7 +64,7 @@ theorem exists_map_eq_of_isQuasisimple {I : Type*} {Y : I → Type*} [∀ i, Gro
       rw [Subgroup.mem_subgroupOf]
       show (g : Y i) * (n : Y i) * (g : Y i)⁻¹ ∈ S.map (Ψ i)
       rw [← hx, ← hsn, ← map_inv, ← map_mul, ← map_mul]
-      exact Subgroup.mem_map_of_mem (Ψ i) (Subgroup.Normal.conj_mem hSn s hs x)
+      exact Subgroup.mem_map_of_mem (Ψ i) (hSn.conj_mem s hs x)
     rcases hN.eq_bot_or_eq_top with h | h
     · left
       rw [eq_bot_iff]

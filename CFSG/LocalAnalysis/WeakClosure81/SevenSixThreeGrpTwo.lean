@@ -100,7 +100,7 @@ theorem relIndex_centralizer_le_card_commutator [Finite G] {Q : Subgroup G} {a :
           = (x : G)⁻¹ * ((y : G) * a * (y : G)⁻¹) * (y : G) := by group
         _ = (x : G)⁻¹ * ((x : G) * a * (x : G)⁻¹) * (y : G) := by rw [key]
         _ = a * ((x : G)⁻¹ * (y : G)) := by group
-    simpa using hcomm
+    exact hcomm
   rw [hcard]
   exact Nat.card_le_card_of_injective f hf
 

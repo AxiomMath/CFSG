@@ -75,7 +75,7 @@ private theorem eq_two_and_eq_five_of_card_eq {m n : ℕ} (hm : 1 ≤ m) (hn2 : 
     have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < (2 : ℕ))).mp hlt
     omega
   interval_cases n <;> interval_cases m <;> norm_num at hcard
-  all_goals norm_num
+  norm_num
 
 theorem eq_two_and_eq_five_of_isSLn_of_isAlt {X : Type} [Group X] {m n : ℕ} (hm : 1 ≤ m)
     (h : IsSLn X 2 m) (h' : IsAlt X n) : m = 2 ∧ n = 5 := by

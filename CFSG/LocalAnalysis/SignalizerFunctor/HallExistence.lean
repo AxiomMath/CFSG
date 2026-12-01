@@ -67,7 +67,7 @@ theorem solvable_hall_subgroup_exists
     exact general_result (Nat.card GroupType) GroupType rfl
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ target_card
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial
     · let := trivial

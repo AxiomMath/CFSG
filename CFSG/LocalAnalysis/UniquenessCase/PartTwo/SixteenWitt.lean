@@ -20,7 +20,7 @@ private theorem s16b_padicValNat_card_eq_finrank {M : Type*} [AddCommGroup M]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Module.Finite (ZMod 2) M := Module.Finite.of_finite
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2) (V := M), Nat.card_zmod,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem two_mul_rk_le_of_totallySingular (hW : ∀ x : W, x * x = 1) {Q : W → ZMod 2}
     (hQ : IsNondegQuadF2 Q) (U : Subgroup W) (hU : ∀ u ∈ U, Q u = 0) :
@@ -152,7 +152,7 @@ theorem le_rMV_of_forall_rk_imgTil_le (D : Data G) {V₀ V : Subgroup G} (h : Hy
   have hmU : mSub U = rk ↥(imgTil V₀ V hV U) := by
     have := s15_Infra_mSub_eq_rk_imgTil_add V₀ V U hV hUV
     rw [hinf] at this
-    simpa [mSub, rk] using this
+    simpa [mSub, rk, Nat.padicValNat_def] using this
   have hq := mSub_eq_mQuot_add V U hV hUV
   have hbU := hb U hUV hUC
   exact_mod_cast (by omega : c ≤ E3.mQuot V U)

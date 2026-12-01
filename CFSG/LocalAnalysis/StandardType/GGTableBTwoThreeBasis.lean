@@ -27,18 +27,18 @@ theorem exists_conj_eq_g0 (hK : Nat.card K = 2) {g : Matrix (Fin (m + 2)) (Fin (
     rw [LinearMap.finrank_range_add_finrank_ker, Module.finrank_fin_fun]
   have hWm : finrank K W = m := by omega
   have hmemW : ∀ w, w ∈ W ↔ f w = w := fun w => by
-    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hfU : ∀ u ∈ U, f u ∈ U := by
     rintro _ ⟨v, rfl⟩
     refine ⟨f v, ?_⟩
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, sub_mul, mul_sub, one_mul, mul_one]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, sub_mul, mul_sub, one_mul, mul_one]
   have hfp : ∀ u ∈ U, f u = u → u = 0 := fun u hu h => by
     have : u ∈ U ⊓ W := ⟨hu, (hmemW u).mpr h⟩
     rwa [hUW, Submodule.mem_bot] at this
   have hf2 : ∀ u ∈ U, f (f u) = u + f u := by
     intro u hu
     have h := sum_apply_eq_zero hf3 hfU hfp hu
-    simp only [LinearMap.add_apply, Module.End.one_apply, sq, Module.End.mul_apply] at h
+    simp only [LinearMap.add_apply, one_apply_eq_self, sq, mul_apply_eq_comp] at h
     have h2 : f (f u) = -(u + f u) := eq_neg_of_add_eq_zero_right h
     rw [h2, ← neg_one_smul K (u + f u), CharTwo.neg_eq, one_smul]
   have hUne : U ≠ ⊥ := by

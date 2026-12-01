@@ -23,7 +23,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
         (∀ x ∈ A, ∃ n ∈ oddCoreOf A, v * ι x * v⁻¹ = ι (n * x)) →
         a * a = ι z → v * v = 1 → v * a * v⁻¹ = a⁻¹ → False
 
-theorem false_of_m11_section [Fact M11NoInverted3] {X : Type} [Group X] [Finite X]
+theorem false_of_m11_section (hM11 : Fact M11NoInverted3) {X : Type} [Group X] [Finite X]
     {Φ : Set (Subgroup X)}
     (hS : Q3T8.Asc77.TransSection Φ) (htop : (⊤ : Subgroup X) ∉ Φ)
     (hM : Uniform.HasM11TypeU 3 1 Φ)
@@ -34,7 +34,7 @@ theorem false_of_m11_section [Fact M11NoInverted3] {X : Type} [Group X] [Finite 
     (haA : ∀ x ∈ A, ∃ n ∈ oddCoreOf A, a * ι x * a⁻¹ = ι (n * x))
     (hvA : ∀ x ∈ A, ∃ n ∈ oddCoreOf A, v * ι x * v⁻¹ = ι (n * x))
     (ha2 : a * a = ι z) (hv2 : v * v = 1) (hav : v * a * v⁻¹ = a⁻¹) : False := by
-  have h : M11NoInverted3 := @Fact.out M11NoInverted3 inferInstance
+  have h : M11NoInverted3 := hM11.out
   exact h hS htop hM ι hι a v ha hv hA hzA haA hvA ha2 hv2 hav
 
 end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.S16

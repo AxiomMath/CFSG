@@ -276,7 +276,8 @@ theorem v2c_coreG3 {G : Type*} [Group G] {M : Type*} [CommGroup M] [Finite M]
     have h := B1More.card_map_mul_card_inf_ker Z π₁
     rw [hmapZ, hinfZ] at h
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
   have hrkN : rk ↥(V ⊔ P₁) = rk ↥V + rk ↥P₁ := by
     have h := rk_sup_add_rk_inf V P₁
     rw [hVP₁, rk_bot] at h

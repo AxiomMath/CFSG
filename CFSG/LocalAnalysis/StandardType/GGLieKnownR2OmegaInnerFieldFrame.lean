@@ -201,7 +201,7 @@ theorem fieldPart_eq_one_frame {ι F : Type} [Fintype ι] [DecidableEq ι] [Fiel
       exact h1
     have hcongr_scalar : spinAction Q (y ŝ) P.e = (lam : F) • P.e := by
       have hcalc : spinAction Q (y ŝ * ŝ⁻¹) P.e = spinAction Q (y ŝ) ((lam : F)⁻¹ • P.e) := by
-        rw [map_mul, LinearEquiv.mul_apply, hw]
+        rw [map_mul, mul_apply_eq_comp, hw]
       have hfixP : spinAction Q (y ŝ * ŝ⁻¹) P.e = P.e :=
         hfix P.e (Submodule.subset_span (by simp))
       have h2 : spinAction Q (y ŝ) ((lam : F)⁻¹ • P.e) = P.e := by

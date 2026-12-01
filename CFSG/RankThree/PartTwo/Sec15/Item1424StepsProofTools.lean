@@ -222,9 +222,9 @@ theorem aschbacherSolvableCore_eq_bot {A L Y : Subgroup G} {c : G} {n : ℕ}
   · exfalso
     have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hctx.std.toSec13Data.mem_lA.1
     obtain ⟨-, -, a, b, hab⟩ := hq
-    have : Subsingleton (↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
+    have hsub : Subsingleton (↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
       rw [h]
       exact QuotientGroup.subsingleton_quotient_top
-    exact hab (Subsingleton.elim _ _)
+    exact hab (@Subsingleton.elim _ (@Quot.Subsingleton _ _ hsub) _ _)
 
 end CFSG.RankThree.PartTwo.Sec15.Proof1424Steps

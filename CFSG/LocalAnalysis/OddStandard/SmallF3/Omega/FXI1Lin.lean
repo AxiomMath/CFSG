@@ -44,7 +44,7 @@ theorem fx_pow_finrank_apply_eq_zero [FiniteDimensional (ZMod 3) V] (N : Module.
     rfl
   have hf : f ^ (m + Module.finrank (ZMod 3) W) = 0 := by
     ext x
-    rw [LinearMap.zero_apply, Submodule.coe_zero, hpow, pow_add, Module.End.mul_apply, hN]
+    rw [LinearMap.zero_apply, Submodule.coe_zero, hpow, pow_add, mul_apply_eq_comp, hN]
     simp
   have hker : LinearMap.ker (f ^ (m + Module.finrank (ZMod 3) W)) =
       LinearMap.ker (f ^ Module.finrank (ZMod 3) W) :=

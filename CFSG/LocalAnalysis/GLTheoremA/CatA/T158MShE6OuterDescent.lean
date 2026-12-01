@@ -150,7 +150,7 @@ theorem exists_finite_model_descent (S : LangSetup Tag.E6 L p₀) (hS : E6ShapeS
   have : Algebra.IsAlgebraic (ZMod 2) L₀ := algebraicClosure.isAlgebraic (ZMod 2) L
   have halg : ∀ {c : L} {N : ℕ}, 1 < N → c ^ N = c → c ∈ L₀ := fun {c N} hN hc =>
     mem_algebraicClosure_iff.2 ⟨Polynomial.X ^ N - Polynomial.X,
-      FiniteField.X_pow_card_sub_X_ne_zero (ZMod 2) hN, by simp [hc]⟩
+      Polynomial.X_pow_sub_X_ne_zero (R := ZMod 2) hN, by simp [hc]⟩
   have hm : 0 < orderOf v := orderOf_pos v
   have hentry : ∀ y ∈ S.D.model, ∀ a b,
       (y : Module.End L (RootModule Tag.E6 L)) (Finsupp.single b 1) a ∈ L₀ := by

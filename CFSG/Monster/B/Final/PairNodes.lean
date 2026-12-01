@@ -193,7 +193,7 @@ theorem native_pair_binary_facts :
   · rw [orderOf_betaRow hinj, betaRow_bB hβ]
     exact orderOf_eq_prime hQ3 hQne
   · rw [orderOf_betaRow hinj, betaRow_aB_bB hβ]
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h55 fun p hp hpd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h55 fun p hp hpd => ?_
     have hp' : p = 5 ∨ p = 11 := by
       have h55' : (55 : ℕ) = 5 * 11 := by norm_num
       rw [h55'] at hpd
@@ -300,19 +300,19 @@ theorem pinned_B_explicit_embedding :
     rw [h, orderOf_one] at e1
     exact absurd e1 (by norm_num)
   ·
-    have hα : ∀ x ∈ ({bA₁, bA₂} : Set NativeSporadic.B), Abelianization.of x = 1 := by
+    have hα : ∀ x ∈ ({bA₁, bA₂} : Set NativeSporadic.B), Group.Abelianization.of x = 1 := by
       have q1 := pow_orderOf_eq_one bA₁
       have q2 := pow_orderOf_eq_one bA₂
       have q3 := pow_orderOf_eq_one (bA₁ * bA₂)
       rw [e1] at q1
       rw [e2] at q2
       rw [e3] at q3
-      have p1 : Abelianization.of bA₁ ^ 2 = 1 := by rw [← map_pow, q1, map_one]
-      have p2 : Abelianization.of bA₂ ^ 3 = 1 := by rw [← map_pow, q2, map_one]
-      have p3 : (Abelianization.of bA₁ * Abelianization.of bA₂) ^ 55 = 1 := by
+      have p1 : Group.Abelianization.of bA₁ ^ 2 = 1 := by rw [← map_pow, q1, map_one]
+      have p2 : Group.Abelianization.of bA₂ ^ 3 = 1 := by rw [← map_pow, q2, map_one]
+      have p3 : (Group.Abelianization.of bA₁ * Group.Abelianization.of bA₂) ^ 55 = 1 := by
         rw [← map_mul, ← map_pow, q3, map_one]
-      set x := Abelianization.of bA₁
-      set y := Abelianization.of bA₂
+      set x := Group.Abelianization.of bA₁
+      set y := Group.Abelianization.of bA₂
       have p6 : (x * y) ^ 6 = 1 := by
         rw [mul_pow, show 6 = 2 * 3 by norm_num, pow_mul, p1, one_pow, one_mul, pow_mul', p2,
           one_pow]
@@ -331,11 +331,11 @@ theorem pinned_B_explicit_embedding :
       · exact hx
       · show y = 1
         rw [hy, hx, inv_one]
-    have hle : (⊤ : Subgroup NativeSporadic.B) ≤ Abelianization.of.ker := by
+    have hle : (⊤ : Subgroup NativeSporadic.B) ≤ Group.Abelianization.of.ker := by
       rw [← closure_bA_eq_top, Subgroup.closure_le]
       intro z hz
       exact hα z hz
-    rw [Abelianization.ker_of] at hle
+    rw [Group.Abelianization.ker_of] at hle
     exact eq_top_iff.2 hle
   · have d1 : 2 ∣ Nat.card NativeSporadic.B := e1 ▸ orderOf_dvd_natCard bA₁
     have d2 : 3 ∣ Nat.card NativeSporadic.B := e2 ▸ orderOf_dvd_natCard bA₂

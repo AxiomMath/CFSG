@@ -89,6 +89,7 @@ theorem card_centralizer_transport {G H : Type} [Group G] [Group H] (e : G ≃* 
       Nat.card (Subgroup.centralizer ({x} : Set G)) := by
   refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, ← map_mul, ← map_mul, e.injective.eq_iff]
+    MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv]
+  exact (commute_map_iff e.injective).symm
 
 end CFSG.GF2Type.Aschbacher1976Full.LeafDihedral

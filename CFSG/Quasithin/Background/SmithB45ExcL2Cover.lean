@@ -125,7 +125,7 @@ theorem primeLinearTwoExclusion2F
           show g * (n : MulAut W) * g⁻¹ ∈ L
           exact L.mul_mem (L.mul_mem hg hnL) (L.inv_mem hg)
         have hgg : ∀ u : Additive W, binaryLin g⁻¹ (binaryLin g u) = u := fun u => by
-          rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
           rfl
         have hkey : binaryLin g (ρH n v - v) =
             ρH (⟨g, hgH⟩ * n * ⟨g, hgH⟩⁻¹) (binaryLin g v) - binaryLin g v := by
@@ -133,7 +133,7 @@ theorem primeLinearTwoExclusion2F
           congr 1
           show binaryLin g (binaryLin (n : MulAut W) v) =
             binaryLin (g * (n : MulAut W) * g⁻¹) (binaryLin g v)
-          rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgg]
+          rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hgg]
         show binaryLin g (ρH n v - v) ∈ D
         rw [hkey]
         exact Submodule.subset_span ⟨_, hn', binaryLin g v, rfl⟩
@@ -145,7 +145,7 @@ theorem primeLinearTwoExclusion2F
         push Not at hcon
         have hsub : Subsingleton ↥L := ⟨fun x y => Subtype.ext
           ((hcon x x.2).trans (hcon y y.2).symm)⟩
-        have : Subsingleton (CQ L) := inferInstance
+        have : Subsingleton (CQ L) := Quotient.instSubsingletonQuotient _
         have hnt := (p2_isSimpleGroup (p := p) hp5).toNontrivial
         have : Subsingleton (projectiveSL 2 (ZMod p)) := α.symm.injective.subsingleton
         exact not_subsingleton _ this

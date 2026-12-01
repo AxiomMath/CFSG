@@ -89,7 +89,7 @@ theorem pow_card_sub_one_mul_self_eq_one [Fintype K] [CharP K 2] {T : (Module.En
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ (T ^ N) n, Units.val_mul, Module.End.mul_apply, hμ, map_smul, ih, smul_smul,
+      rw [pow_succ (T ^ N) n, Units.val_mul, mul_apply_eq_comp, hμ, map_smul, ih, smul_smul,
         ← pow_succ']
   have hq : (T ^ N) ^ (N + 1) = T ^ N := by
     apply Units.ext

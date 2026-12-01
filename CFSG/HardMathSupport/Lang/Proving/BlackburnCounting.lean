@@ -30,14 +30,14 @@ def cSub (x : G) (H : Subgroup G) (K : Subgroup G) [K.Normal] : Subgroup G where
     refine ⟨H.mul_mem ha hb, ?_⟩
     rw [cmap_mul]
     refine K.mul_mem ?_ hcb
-    have := Subgroup.Normal.conj_mem (inferInstance : K.Normal) (cmap x a) hca b⁻¹
+    have := (inferInstance : K.Normal).conj_mem (cmap x a) hca b⁻¹
     simpa using this
   one_mem' := ⟨H.one_mem, by rw [cmap_one]; exact K.one_mem⟩
   inv_mem' := by
     rintro a ⟨ha, hca⟩
     refine ⟨H.inv_mem ha, ?_⟩
     rw [cmap_inv]
-    exact Subgroup.Normal.conj_mem (inferInstance : K.Normal) _ (K.inv_mem hca) a
+    exact (inferInstance : K.Normal).conj_mem _ (K.inv_mem hca) a
 
 lemma mem_cSub {x : G} {H K : Subgroup G} [K.Normal] {y : G} :
     y ∈ cSub x H K ↔ y ∈ H ∧ cmap x y ∈ K := Iff.rfl

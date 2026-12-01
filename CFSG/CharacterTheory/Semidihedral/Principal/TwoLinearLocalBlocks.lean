@@ -57,13 +57,15 @@ theorem oddSectionMatrix_column_ne_zero {G : Type*} [Group G] [Fintype G]
     oddSectionMatrix basis χ ρ ≠ 0 := by
   obtain ⟨-, -, hdeg⟩ := block_class_defect_witness_character_degree_dvd basis ideal 2 label P hP
   obtain ⟨ha2, hdiv⟩ := hdeg 2 (by rw [hP4]; norm_num)
-  obtain ⟨N, hN⟩ := pow_padicValNat_dvd (p := 2) (n := Nat.card G)
+  obtain ⟨N, hN⟩ := pow_multiplicity_dvd 2 (Nat.card G)
+  rw [← Nat.padicValNat_def] at hN
   have hNodd : ¬ 2 ∣ N := by
     rintro ⟨M, rfl⟩
-    apply pow_succ_padicValNat_not_dvd (p := 2) (Nat.card_pos (α := G)).ne'
+    apply pow_succ_multiplicity_not_dvd (p := 2) (Nat.card_pos (α := G)).ne'
     refine ⟨M, ?_⟩
     rw [pow_succ]
     conv_lhs => rw [hN]
+    rw [Nat.padicValNat_def]
     ring
   have hd : ∀ χ ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) label,
       ∃ dχ : ℕ, 0 < dχ ∧ Module.finrank ℂ (basis.representation χ).vector =

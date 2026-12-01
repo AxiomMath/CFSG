@@ -101,7 +101,7 @@ theorem map_eq_pow_of_mem_Tor {p : ℕ} [NeZero p] {ζ : Kˣ} (hζ : IsPrimitive
   have hmap : ((Matrix.diagonal fun i => (v i : K)).map σ.toRingHom : Matrix (Fin 3) (Fin 3) K) =
       Matrix.diagonal fun i => σ (v i : K) :=
     Matrix.diagonal_map (map_zero σ.toRingHom)
-  rw [RingHom.mapMatrix_apply, hmap]
+  rw [hmap]
   congr 1
   funext i
   have h1 : ((v i : Kˣ) : K) ^ p = 1 := by

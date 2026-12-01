@@ -103,7 +103,7 @@ theorem reflect_mul_reflect_ne {w₁ w₂ : Fin 6 → ZMod 2} (h1 : qMinus w₁ 
     rw [reflect_apply_of_map_eq_one hq1, QuadraticMap.polar_add_left, polar_self, hp', zero_add,
       one_smul, add_comm w₁ w₂, add_assoc, add_self, add_zero]
   have e := congrArg (fun f : (Fin 6 → ZMod 2) ≃ₗ[ZMod 2] (Fin 6 → ZMod 2) => f w₁) h
-  simp only [LinearEquiv.mul_apply] at e
+  simp only [mul_apply_eq_comp] at e
   rw [e1, e3, e2, e1] at e
   apply hw₁
   have := congrArg (· + w₂) e
@@ -233,7 +233,7 @@ theorem mem_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 :
     refine Subtype.ext (LinearEquiv.ext fun v => ?_)
     obtain ⟨x, rfl⟩ := CFSG.RankThree.Literature.FSmith.exists_ofMul_of v
     rw [CFSG.RankThree.Literature.FSmith.extraspecialConjOrth_apply, OneMemClass.coe_one,
-      LinearEquiv.coe_one, id, CFSG.RankThree.Literature.FSmith.ofMul_of_eq_iff hQ',
+      FunLike.coe_one_eq_id, id, CFSG.RankThree.Literature.FSmith.ofMul_of_eq_iff hQ',
       CFSG.RankThree.Literature.FSmith.mem_center_iff_coe hQ' hz₀ hz₀1 hzQ]
     have hmem := hrQ ((x : H) : G) x.2
     have e : (((CFSG.RankThree.Literature.FSmith.conjAut hQn ⟨r, hrH⟩ x * x⁻¹ :

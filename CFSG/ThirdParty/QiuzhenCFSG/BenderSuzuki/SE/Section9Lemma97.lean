@@ -86,7 +86,7 @@ public theorem lemma97_centralizer_eq
       simpa [xk, rightConjugateElem] using
         D.mul_mem (D.mul_mem hkD hx.1) (D.inv_mem hkD)
     have hxkCu : xk ∈ Subgroup.centralizer ({d83.u} : Set X) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have h := congrArg (fun z : X => k * z * k⁻¹) hxuk.eq
       simpa [xk, uk, rightConjugateElem, mul_assoc] using h
     have hxkCt : xk ∈ Subgroup.centralizer ({t} : Set X) := by

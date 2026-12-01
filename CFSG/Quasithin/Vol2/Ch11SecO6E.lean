@@ -45,7 +45,7 @@ theorem mem_center_of_comm_mem_center {X : Type*} [Group X] [Group.IsPerfect X] 
               by group
           _ = w * x * w⁻¹ * x⁻¹ * (w * y * w⁻¹ * y⁻¹ * x * x⁻¹) := by rw [hc]
           _ = w * x * w⁻¹ * x⁻¹ * (w * y * w⁻¹ * y⁻¹) := by rw [mul_inv_cancel_right] }
-  have hker : commutator X ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [Subgroup.mem_center_iff]
   intro x
   have hx : f x = 1 := (MonoidHom.mem_ker).mp (hker Group.IsPerfect.mem_commutator)

@@ -28,7 +28,7 @@ theorem range_mul_le_sup (ρ : Representation (ZMod 2) G V) (a b : G) :
   rintro _ ⟨v, rfl⟩
   have h : ((ρ (a * b) : V →ₗ[ZMod 2] V) - 1) v =
       ((ρ a : V →ₗ[ZMod 2] V) - 1) (ρ b v) + ((ρ b : V →ₗ[ZMod 2] V) - 1) v := by
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_mul, mul_apply_eq_comp]
     abel
   rw [h]
   exact Submodule.add_mem_sup ⟨_, rfl⟩ ⟨_, rfl⟩
@@ -40,8 +40,8 @@ theorem finrank_range_conj (ρ : Representation (ZMod 2) G V) (a l : G) :
       (LinearMap.range ((ρ a : V →ₗ[ZMod 2] V) - 1)).map
         (InvolutionDimensionBounds.toEquivHom ρ l⁻¹ : V →ₗ[ZMod 2] V) := by
     ext w
-    simp only [LinearMap.mem_range, Submodule.mem_map, LinearMap.sub_apply, Module.End.one_apply,
-      LinearEquiv.coe_coe, InvolutionDimensionBounds.toEquivHom_apply, map_mul, Module.End.mul_apply]
+    simp only [LinearMap.mem_range, Submodule.mem_map, LinearMap.sub_apply, one_apply_eq_self,
+      LinearEquiv.coe_coe, InvolutionDimensionBounds.toEquivHom_apply, map_mul, mul_apply_eq_comp]
     constructor
     · rintro ⟨v, rfl⟩
       exact ⟨ρ a (ρ l v) - ρ l v, ⟨ρ l v, rfl⟩, by rw [map_sub, Representation.inv_self_apply]⟩
@@ -78,7 +78,7 @@ theorem four_mul_le_of_commute [Finite G] [Finite V] (ρ : Representation (ZMod 
     rintro c hcL _ ⟨v, rfl⟩
     refine ⟨ρ c v, ?_⟩
     have h1 : ρ t (ρ c v) = ρ c (ρ t v) := by
-      rw [← Module.End.mul_apply, ← map_mul, hc c hcL, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, hc c hcL, map_mul, mul_apply_eq_comp]
     simp [h1]
   have hne : ∃ w ∈ W, ρ (x : G) w ≠ w := by
     by_contra hcon
@@ -87,8 +87,8 @@ theorem four_mul_le_of_commute [Finite G] [Finite V] (ρ : Representation (ZMod 
     have hmemN : ∀ y : ↥L, y ∈ N ↔ ∀ w ∈ W, ρ (y : G) w = w := fun y => Iff.rfl
     have hN : N.Normal := ⟨fun a ha b => (hmemN _).2 fun w hw => by
       have hb' : ρ ((b : G)⁻¹) w ∈ W := hWinv _ (inv_mem b.2) w hw
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_mul, Module.End.mul_apply,
-        Module.End.mul_apply, (hmemN a).1 ha _ hb', Representation.self_inv_apply]⟩
+      rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp, (hmemN a).1 ha _ hb', Representation.self_inv_apply]⟩
     have hxN : x ∈ N := (hmemN x).2 hcon
     have hNtop : N = ⊤ := (IsSimpleGroup.eq_bot_or_eq_top_of_normal N).resolve_left fun hbot => by
       rw [hbot, Subgroup.mem_bot] at hxN
@@ -108,19 +108,19 @@ theorem four_mul_le_of_commute [Finite G] [Finite V] (ρ : Representation (ZMod 
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨y, hy, v, rfl⟩
       have h1 : ρ t (ρ y v) = ρ y (ρ t v) := by
-        rw [← Module.End.mul_apply, ← map_mul, hc y hy, map_mul, Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, hc y hy, map_mul, mul_apply_eq_comp]
       have hw : ρ t v - v ∈ W := ⟨v, by simp⟩
       have h2 : ρ y (ρ t v - v) = ρ t v - v := hfix y hy _ hw
       rw [map_sub, sub_eq_iff_eq_add] at h2
       show ((ρ t : V →ₗ[ZMod 2] V) - 1) (ρ y v - v) = 0
-      rw [LinearMap.sub_apply, Module.End.one_apply, map_sub, h1, h2]
+      rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1, h2]
       abel
     apply ht1
     apply hρ
     rw [map_one]
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ LinearMap.ker ((ρ t : V →ₗ[ZMod 2] V) - 1) := hker (by rw [htop]; exact Submodule.mem_top)
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     exact hv
   have := Excl147.orderOf_two_le_finrank_of_stable ρ hℓ hℓ2 hxℓ W (hWinv x x.2)
     (hWinv _ (inv_mem x.2)) hne

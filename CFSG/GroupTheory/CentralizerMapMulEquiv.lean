@@ -18,10 +18,11 @@ theorem centralizer_singleton_map_mulEquiv {G H : Type*} [Group G] [Group H] (e 
       rw [← map_mul, ← map_mul, hz'])
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
-    have hy' : y * e x = e x * y := (Subgroup.mem_centralizer_singleton_iff).mp hy
+    have hy' : Commute y (e x) := (Subgroup.mem_centralizer_singleton_iff).mp hy
     exact (Subgroup.mem_centralizer_singleton_iff).mpr (by
-      have := congrArg e.symm hy'
-      simpa only [map_mul, MulEquiv.symm_apply_apply] using this)
+      show e.symm y * x = x * e.symm y
+      have h := congrArg e.symm hy'.eq
+      simpa only [map_mul, MulEquiv.symm_apply_apply] using h)
 
 theorem card_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
     Nat.card (Subgroup.centralizer ({x} : Set G)) =

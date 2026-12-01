@@ -42,7 +42,7 @@ theorem exists_fusion_z1 [Finite K] (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) 
       reflect (Q8 K b c) (vu1 c₀ ξ) * reflect (Q8 K b c) (vu2 c₀ ξ)) v) =
     (reflect (Q8 K b c) (vw1 c₀ ξ) * reflect (Q8 K b c) (vw2 c₀ ξ) *
       reflect (Q8 K b c) (vu1 c₀ ξ) * reflect (Q8 K b c) (vu2 c₀ ξ)) (A (z v))
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   apply ξ.injective
   rw [xi_A c₀ d χ A hχA, reflect_four c₀ hc₀ (Q8 K b c) ξ hpol hQu h2K,
     reflect_four c₀ hc₀ (Q8 K b c) ξ hpol hQu h2K, xi_A c₀ d χ A hχA,

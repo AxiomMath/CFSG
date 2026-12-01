@@ -122,7 +122,7 @@ theorem exists_phi_d (hn : 3 ≤ n) (f : ∀ i j : Fin n, i ≠ j → F → F)
     exact e1
   have φf_inj : Function.Injective φf := by
     intro s s' h
-    exact hinj r1 r2 h12 ((div_left_inj' (c_ne r1 r2 h12)).mp h)
+    exact hinj r1 r2 h12 ((div_left_inj₀ (c_ne r1 r2 h12)).mp h)
   let φr : F →+* F :=
     { toFun := φf, map_one' := φf_one, map_mul' := φf_mul, map_zero' := φf_zero,
       map_add' := φf_add }

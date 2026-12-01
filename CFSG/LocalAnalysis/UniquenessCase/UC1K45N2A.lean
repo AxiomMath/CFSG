@@ -25,13 +25,13 @@ def orbitAction (ρ : Alt5 →* (W ≃ₗ[ZMod 2] W)) (w₀ : W) :
     exact ⟨g * h, by
       show ρ (g * h) w₀ = ρ g (x : W)
       change ρ h w₀ = (x : W) at hh
-      rw [map_mul, LinearEquiv.mul_apply, hh]⟩⟩
+      rw [map_mul, mul_apply_eq_comp, hh]⟩⟩
   one_smul x := Subtype.ext (by
     show ρ 1 (x : W) = (x : W)
     simp)
   mul_smul g h x := Subtype.ext (by
     show ρ (g * h) (x : W) = ρ g (ρ h (x : W))
-    rw [map_mul, LinearEquiv.mul_apply])
+    rw [map_mul, mul_apply_eq_comp])
 
 omit [Finite W] in
 lemma orbit_ncard_of_stab_twelve (ρ : Alt5 →* (W ≃ₗ[ZMod 2] W)) (w₀ : W)
@@ -116,7 +116,7 @@ lemma eta_range_le_alternating (η : Alt5 →* Equiv.Perm (Fin 5)) :
   obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hx
   rw [Equiv.Perm.mem_alternatingGroup]
   have hker : (Equiv.Perm.sign.comp η).ker = ⊤ := by
-    have h := Abelianization.commutator_subset_ker (Equiv.Perm.sign.comp η)
+    have h := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign.comp η)
     rwa [commutator_alternatingGroup_eq_top (by simp : 5 ≤ Nat.card (Fin 5)),
       top_le_iff] at h
   have hgker : g ∈ (Equiv.Perm.sign.comp η).ker := by

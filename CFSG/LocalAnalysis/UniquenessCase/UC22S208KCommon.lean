@@ -138,7 +138,7 @@ theorem s208k_hinf_eq_bot_of_isSolvable {P : Subgroup X} (h : Group.IsSolvable �
   obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥P)
   unfold Hinf CFSG.inSubgroup
   rw [map_eq_bot_iff_of_injective _ P.subtype_injective, ← le_bot_iff]
-  exact (iInf_le (fun k => derivedSeries ↥P k) n).trans hn.le
+  exact (iInf_le (fun k => Subgroup.derivedSeries ↥P k) n).trans hn.le
 
 theorem s208k_one_lt_card {P : Subgroup X} {n : ℕ} (hQ : S208kQ P n) :
     1 < Nat.card (Bar2 (Hinf P)) := by

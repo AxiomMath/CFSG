@@ -65,13 +65,13 @@ theorem eq_iotaL_of_fixed {T : Tensor3 K} (hT : act2E (unipSL (1 : K)) T = T) :
 theorem apply_iotaL {g : T3E K} (hg : act2E (unipSL (1 : K)) * g = g * act2E (unipSL 1))
     (x : V4 K) : g (iotaL x) = iotaL (resL g x) := by
   apply eq_iotaL_of_fixed
-  rw [← LinearEquiv.mul_apply, hg, LinearEquiv.mul_apply, act2E_unip_one_iotaL]
+  rw [← mul_apply_eq_comp, hg, mul_apply_eq_comp, act2E_unip_one_iotaL]
 
 theorem resL_mul (g : T3E K) {h : T3E K}
     (hh : act2E (unipSL (1 : K)) * h = h * act2E (unipSL 1)) :
     resL (g * h) = resL g ∘ₗ resL h := by
   refine LinearMap.ext fun x => ?_
-  rw [LinearMap.comp_apply, resL_apply, LinearEquiv.mul_apply, apply_iotaL hh]
+  rw [LinearMap.comp_apply, resL_apply, mul_apply_eq_comp, apply_iotaL hh]
   rfl
 
 theorem resL_one : resL (1 : T3E K) = LinearMap.id :=
@@ -130,7 +130,7 @@ variable [CharP K 2]
 theorem swapE_comm {g : T3E K} (hg : ∀ A, act2E A * g = g * act2E A) (S : Tensor3 K) :
     g (swapE S) = swapE (g S) := by
   have h := LinearEquiv.congr_fun (hg swapSL) S
-  simpa [LinearEquiv.mul_apply, swapE] using h.symm
+  simpa [mul_apply_eq_comp, swapE] using h.symm
 
 theorem eq_one_of_resL {g : T3E K} (hg : ∀ A, act2E A * g = g * act2E A)
     (h : resL g = LinearMap.id) : g = 1 := by
@@ -261,7 +261,7 @@ theorem resL_uf (c : K) (F : Matrix.SpecialLinearGroup (Fin 2) K) (x : V4 K) (a 
     resL (act0E (unipSL c) * act1E F) x a b =
       ∑ a', (unipSL c : Matrix (Fin 2) (Fin 2) K) a a' *
         ∑ b', (F : Matrix (Fin 2) (Fin 2) K) b b' * x a' b' := by
-  simp [resL_apply, LinearEquiv.mul_apply, act0E_apply, act1E_apply, tensor3Act0, tensor3Act1,
+  simp [resL_apply, mul_apply_eq_comp, act0E_apply, act1E_apply, tensor3Act0, tensor3Act1,
     iotaL_apply, piL_apply]
 
 omit [CharP K 2] in
@@ -407,7 +407,8 @@ theorem c_eq_kappa (hKF11a : Sp4InvolutionStatement) [Finite K] (hK : 4 ≤ Nat.
     linear_combination h - κ * h2'
   have hP := hKF11a K hK (psi κ n) h1 (by rw [psi_val]; exact h2) h3
   have hmem : psi κ Y ∈ Subgroup.centralizer ({psi κ n} : Set (StatedSp 2 K)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hnY]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Commute.map hnY (psi κ)).symm
   obtain ⟨k, hk⟩ := hP ⟨psi κ Y, hmem⟩
   have hk' : psi κ (Y ^ 2 ^ k) = 1 := by
     rw [map_pow]

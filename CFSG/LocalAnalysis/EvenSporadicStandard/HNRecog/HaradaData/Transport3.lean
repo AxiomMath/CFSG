@@ -197,8 +197,7 @@ theorem HaradaFacts3.toHData3 {G : Type} [Group G] {t : G} (ht : orderOf t = 2)
       rw [MonoidHom.map_closure, ← tT_image hx ha]
     refine ⟨f s', s'.2, ?_, ?_, ?_, ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      simpa [f] using congrArg (fun w : ↥(centralizer ({t} : Set G)) => (w : G))
-        (Subgroup.mem_centralizer_singleton_iff.mp hs'x)
+      exact (Subgroup.mem_centralizer_singleton_iff.mp hs'x).map f
     · simpa [f] using congrArg (fun w : ↥(centralizer ({t} : Set G)) => (w : G)) hs'2
     · intro h
       exact hs'1 (Subtype.ext h)

@@ -46,7 +46,7 @@ theorem l514y0_barX_inf_cs_cs {K : Subgroup G} {g y : G} (hgN : g ∈ Subgroup.n
       rw [← hF] at this
       exact this
     · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      rw [← map_mul, ← map_mul]
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext ((l514y0_mem_cs_iff_commute.1 hx'.2).eq.symm)
   · rintro ⟨hz1, hz2⟩
@@ -56,7 +56,7 @@ theorem l514y0_barX_inf_cs_cs {K : Subgroup G} {g y : G} (hgN : g ∈ Subgroup.n
     have hxgC : Commute g x := l514y0_mem_cs_iff_commute.1 hx'.2
     have hfixO : y * x * y⁻¹ * x⁻¹ ∈ GLAPPrimeCoreOf 3 K := by
       have h1 := Subgroup.mem_centralizer_singleton_iff.1 hz2
-      rw [← map_mul, ← map_mul] at h1
+      rw [Commute, SemiconjBy, ← map_mul, ← map_mul] at h1
       have h1' := QuotientGroup.eq.1 h1
       rw [mem_gLAPPrimeCoreOf_iff]
       refine ⟨K.mul_mem (K.mul_mem (K.mul_mem hyK hxK) (K.inv_mem hyK)) (K.inv_mem hxK), ?_⟩

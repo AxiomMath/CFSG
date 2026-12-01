@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.OpenLeaves
 public import CFSG.GH74.QTGen4.Recog.Ku.HStruct
+public import CFSG.GH74.QTGen4.Recog.Ku.Leaf.CardKuA
 
 public section
 
@@ -81,13 +82,11 @@ theorem card_le_eight_of_isMulCommutative_le_P (h : KuHyp G T M H P z) {B : Subg
 
 end KuHyp
 
-theorem leafEqKuAOfElemAbelian
-    [KuLeaf LeafCardKuA]
-    : LeafEqKuAOfElemAbelian := by
+theorem leafEqKuAOfElemAbelian : LeafEqKuAOfElemAbelian := by
   intro G _ _ T M H P z h E' hE' hel hc
   have := h.isEA_quot_P
   have : Module.Finite (ZMod 2) (Additive (↥P ⧸ Subgroup.center ↥P)) := Module.Finite.of_finite
-  have hA : Nat.card (kuA P H) = 16 := KuLeaf.holds (L := LeafCardKuA) h
+  have hA : Nat.card (kuA P H) = 16 := leafCardKuA h
   obtain ⟨u, huQ, hcos⟩ := h.exists_u_coset
   have hnu : u ∉ P := fun hup =>
     (hcos 1 (pCoreOf 2 H).one_mem).mp (by rwa [one_mul]) P.one_mem

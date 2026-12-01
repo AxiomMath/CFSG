@@ -49,8 +49,8 @@ theorem t6psub_component_cube_central (H : UnitaryPrimaryData hK.bar B x) {O : S
           rw [Units.val_pow_eq_pow_val]
           exact hyc.pow_left k
         exact apply_mem_primaryComponent hck hw
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih c hc hcO w hw, pow_succ',
-        Units.val_mul, Module.End.mul_apply]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih c hc hcO w hw, pow_succ',
+        Units.val_mul, mul_apply_eq_comp]
       exact hgy c hc hcO _ hbw
   have hpowo : ∀ k : ℕ, ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ O →
       ∀ w ∈ primaryComponent (x : Module.End K V) c,
@@ -60,7 +60,7 @@ theorem t6psub_component_cube_central (H : UnitaryPrimaryData hK.bar B x) {O : S
     | zero => intro c _ _ w _; rfl
     | succ k ih =>
       intro c hc hcO w hw
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih c hc hcO w hw]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih c hc hcO w hw]
       exact hg.2 c hc hcO w hw
   refine Units.ext (ext_primaryComponent hsq fun c hc v hv => ?_)
   change ((g ^ 3 : LinearMap.GeneralLinearGroup K V) : Module.End K V)
@@ -131,7 +131,7 @@ theorem t6psub_block_key (hO : CFSG.ComponentClassification.CatLeaf.LieOrderForm
   have hm2 := t6psuh_rank_two hO H (t6psuh_hq h) i.1 i.2 hq (p6_isTypeL2_of_equiv e hT)
   have hHc : t6psub_toLin B' ∈ gl_centralizer (t6psub_toLin B) := by
     show t6psub_toLin B' ∈ Subgroup.centralizer ({t6psub_toLin B} : Set _)
-    rw [Subgroup.mem_centralizer_singleton_iff]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     unfold t6psub_toLin
     rw [← map_mul, ← map_mul, hcomm]
   have hy : t6psub_toLin B' ∈ unitaryCentralizer (idForm h n) (t6psub_toLin B) :=

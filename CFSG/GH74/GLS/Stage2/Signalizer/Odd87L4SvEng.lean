@@ -17,9 +17,10 @@ theorem l4_sl2_engine {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (hnorm : ∀ g, ι g ∈ normalizer (X₀ : Set SL(4, F))) :
     ∀ g, ∀ x ∈ X₀, ι g * x = x * ι g := by
   have hN0 : Nat.card SL(4, F) ≠ 0 := Nat.card_pos.ne'
-  have hv : padicValNat p (Nat.card X₀) ≤ padicValNat p (Nat.card SL(4, F)) :=
-    (padicValNat_dvd_iff_le hN0).1
-      (pow_padicValNat_dvd.trans (Subgroup.card_subgroup_dvd_card X₀))
+  have hv : padicValNat p (Nat.card X₀) ≤ padicValNat p (Nat.card SL(4, F)) := by
+    rw [Nat.padicValNat_def, Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hN0).1
+      ((pow_multiplicity_dvd p (Nat.card X₀)).trans (Subgroup.card_subgroup_dvd_card X₀))
   by_cases hexc : p = 3 ∧ (Nat.card F = 5 ∨ Nat.card F = 7)
   · obtain ⟨rfl, h57⟩ := hexc
     rcases h57 with h | h

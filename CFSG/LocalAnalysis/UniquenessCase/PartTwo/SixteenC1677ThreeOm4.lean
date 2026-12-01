@@ -34,7 +34,7 @@ private theorem s168e3_om4_card_aut_five :
 private theorem s168e3_om4_card_mulAut_square_dvd :
     Nat.card (MulAut (alternatingGroup (Fin 5) × alternatingGroup (Fin 5))) ∣
       2 * 120 ^ 2 := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have h := CFSG.GroupTheory.card_mulAut_square_dvd (A := alternatingGroup (Fin 5))
     (fun N hN => by
       have := hN

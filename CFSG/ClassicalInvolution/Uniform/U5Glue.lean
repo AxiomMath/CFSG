@@ -39,8 +39,9 @@ theorem commutes_of_twins (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : ExactMembers
     orderOf_eq_prime (by ext; simpa [pow_two] using hzK.sq)
       (fun h => hzK.ne_one (by simpa using congrArg Subtype.val h))
   have h2 : 2 ∣ Nat.card ↥(K ⊓ J) := hord ▸ orderOf_dvd_natCard _
-  have h2' : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) :=
-    (padicValNat_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ J))).ne').mp
+  have h2' : 1 ≤ padicValNat 2 (Nat.card ↥(K ⊓ J)) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (Nat.card_pos (α := ↥(K ⊓ J))).ne').mp
       (by simpa using h2 : 2 ^ 1 ∣ Nat.card ↥(K ⊓ J))
   omega
 
@@ -59,7 +60,8 @@ theorem card_sup_of_sylow_normalizes {K J Q : Subgroup G} (hK24 : Nat.card K = 2
     have h4' : 2 ^ 2 ∣ Nat.card ↥(K ⊓ J) := by
       have := h4.trans hcdvdKJ
       simpa using this
-    have := (padicValNat_dvd_iff_le Nat.card_pos.ne').mp h4'
+    rw [Nat.padicValNat_def] at hv
+    have := (multiplicity_dvd_iff_le Nat.card_pos.ne').mp h4'
     omega
   have hc12 : Nat.card ↥(K ⊓ Q) = 1 ∨ Nat.card ↥(K ⊓ Q) = 2 := by
     obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hcdvd8

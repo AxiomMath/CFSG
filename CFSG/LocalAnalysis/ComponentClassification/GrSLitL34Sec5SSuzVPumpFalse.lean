@@ -446,6 +446,7 @@ theorem false_of_suz_pump
     have hqvM : q * vM = vM * q := by
       apply Subtype.ext
       simpa [vM] using hqv
+    show π q * π vM = π vM * π q
     rw [← map_mul, ← map_mul, hqvM]
   let C : Subgroup ↥M := Subgroup.centralizer ({vM} : Set ↥M)
   have hQC : Q.subgroupOf M ≤ C := by
@@ -465,6 +466,7 @@ theorem false_of_suz_pump
     have hcG : (c : G) ∈ Subgroup.centralizer ({v} : Set G) := by
       have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
       rw [Subgroup.mem_centralizer_singleton_iff]
+      show (c : G) * v = v * (c : G)
       simpa [vM] using congrArg (fun z : ↥M => (z : G)) hc'
     have hcN : (c : G) ∈ Subgroup.normalizer (Q : Set G) := hQN_G hcG
     have hxQ : (x : G) ∈ Q := Subgroup.mem_subgroupOf.mp hx

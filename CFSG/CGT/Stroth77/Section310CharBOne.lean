@@ -16,7 +16,8 @@ omit [Finite G] in
 theorem ofTorus_mem_centralizer_iff (dD : StrothWeakTypeData D τ) {b : G}
     {ψ : Torus τ.k →+ Torus τ.k} (hb : ∀ v, b * dD.ofTorus v = dD.ofTorus (ψ v) * b)
     (v : Torus τ.k) : dD.ofTorus v ∈ Subgroup.centralizer ({b} : Set G) ↔ ψ v = v := by
-  rw [Subgroup.mem_centralizer_singleton_iff, hb, mul_left_inj, dD.ofTorus_inj.eq_iff, eq_comm]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hb, mul_left_inj,
+    dD.ofTorus_inj.eq_iff, eq_comm]
 
 omit [Finite G] in
 theorem card_le_card_filter (dD : StrothWeakTypeData D τ) {H : Subgroup G} (hHD : H ≤ D)

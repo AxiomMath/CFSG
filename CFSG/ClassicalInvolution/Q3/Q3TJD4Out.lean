@@ -21,7 +21,7 @@ theorem relIndex_inner_matrixImage_dvd_two_pow {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 3) {ι : Type} [Fintype ι] [DecidableEq ι] {d : ℕ} (e : ι ≃ Fin d)
     (Q₀ : QuadraticForm K (ι → K)) (hab : IsometryAbelianizationBound 3 Q₀)
     {Qc : QuadraticForm K (Fin d → K)} (hQc : Qc = reindexQuadraticForm e Q₀) (hQ : Qc ≠ 0) :
-    ∃ a : ℕ, (inner (matrixProjectiveDerived Qc)).relIndex (matrixProjectiveImage Qc) ∣ 2 ^ a := by
+    ∃ a : ℕ, (CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Qc)).relIndex (matrixProjectiveImage Qc) ∣ 2 ^ a := by
   subst hQc
   have ha := relIndex_inner_dvd (reindexQuadraticForm e Q₀)
   have hb := relIndex_isometryRange_dvd (reindexQuadraticForm e Q₀) (exists_nonzero_value _ hQ)
@@ -35,12 +35,12 @@ theorem relIndex_inner_matrixImage_dvd_two_pow {K : Type} [Field K] [Finite K]
       (ringEquiv_eq_refl_of_card_three hK a).trans (ringEquiv_eq_refl_of_card_three hK b).symm⟩
     exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨RingEquiv.refl K⟩⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ : ∃ m, Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) =
+  obtain ⟨m, hm⟩ : ∃ m, Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) =
       2 ^ m := by
     have := hab.1
     exact IsPGroup.iff_card.mp ((CFSG.IsElementaryAbelian.isPGroup 2 _).of_equiv
       (MulEquiv.abelianizationCongr (matrixIsometriesReindexEquiv e Q₀)).symm)
-  have h1 : inner (matrixProjectiveDerived (reindexQuadraticForm e Q₀)) ≤
+  have h1 : CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived (reindexQuadraticForm e Q₀)) ≤
       (isometryConjugationHom (reindexQuadraticForm e Q₀)).range := by
     rw [inner_eq_map_commutator (reindexQuadraticForm e Q₀)]
     exact Subgroup.map_le_range _ _
@@ -102,11 +102,11 @@ theorem exists_eq_conj_of_smul_statedPointFamily
     (Qc := coordinateQuadPlus 4 (GaloisField 3 1)) rfl
     (coordinate_model_intrinsic_plus hT _ hK (MulEquiv.refl _)).1
   have hpow := Subgroup.pow_index_mem
-    ((inner (matrixProjectiveDerived (coordinateQuadPlus 4 (GaloisField 3 1)))).subgroupOf
+    ((CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived (coordinateQuadPlus 4 (GaloisField 3 1)))).subgroupOf
       (matrixProjectiveImage (coordinateQuadPlus 4 (GaloisField 3 1)))) ⟨γ, hγ⟩
   rw [Subgroup.mem_subgroupOf, SubgroupClass.coe_pow] at hpow
   obtain ⟨c, hc⟩ := ha
-  have hγpow : γ ^ (2 ^ a) ∈ inner (matrixProjectiveDerived
+  have hγpow : γ ^ (2 ^ a) ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived
       (coordinateQuadPlus 4 (GaloisField 3 1))) := by
     rw [hc, pow_mul]
     exact Subgroup.pow_mem _ hpow c

@@ -70,7 +70,7 @@ theorem transfer_fusion_contradiction [Finite G] [Group.IsPerfect G] {Q : Subgro
     rw [ZMod.natCast_eq_one_iff_odd, Nat.odd_iff]
     omega
   have h1 : ψ.transfer s = 1 :=
-    Abelianization.commutator_subset_ker ψ.transfer Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker ψ.transfer Group.IsPerfect.mem_commutator
   rw [htr, hodd] at h1
   exact absurd h1 (by decide)
 

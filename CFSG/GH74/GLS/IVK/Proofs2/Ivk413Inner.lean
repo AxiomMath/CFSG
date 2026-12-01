@@ -31,7 +31,7 @@ theorem eq_of_forall_central_mul {G A : Type*} [Group G] [Group A] (hP : Group.I
           _ = ψ g₁ * (φ g₁)⁻¹ * (ψ g₂ * (φ g₂)⁻¹) := by
             rw [mul_assoc, ← hc ((φ g₁)⁻¹), ← mul_assoc]
           _ = _ := rfl }
-  have hker : commutator G ≤ θ.ker := Abelianization.commutator_subset_ker θ
+  have hker : commutator G ≤ θ.ker := Group.Abelianization.commutator_le_ker θ
   have hθ : ∀ g, θ g = 1 := fun g => by
     have : g ∈ θ.ker := hker (by rw [hP.commutator_eq_top]; trivial)
     exact this

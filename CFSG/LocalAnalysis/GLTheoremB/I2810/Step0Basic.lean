@@ -20,7 +20,7 @@ theorem s0_w_le_kerAct (h : Setup28 W K S) : W ≤ kerAct W K S := fun w hw =>
   ⟨h.hWS hw, fun k _ => by
     have h1 : ⁅w, k⁆ = w * (k * w⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
     rw [h1]
-    exact W.mul_mem hw (Subgroup.Normal.conj_mem inferInstance _ (W.inv_mem hw) k)⟩
+    exact W.mul_mem hw (Subgroup.Normal.conj_mem _ (W.inv_mem hw) k)⟩
 
 theorem s0_kerAct_le_S : kerAct W K S ≤ S := fun _s hs => hs.1
 
@@ -48,7 +48,7 @@ theorem s0_kerAct_conj_of_mem {n w : X} (hn : n ∈ Subgroup.normalizer (K : Set
   have h1 : ⁅n * w * n⁻¹, k⁆ = n * ⁅w, n⁻¹ * k * n⁆ * n⁻¹ := by
     simp only [commutatorElement_def]; group
   rw [h1]
-  exact Subgroup.Normal.conj_mem inferInstance _ (hw.2 _ hk') n
+  exact Subgroup.Normal.conj_mem _ (hw.2 _ hk') n
 
 theorem s0_w1_nrm_aux (h : Setup28 W K S) :
     ∀ n ∈ K ⊔ S, ∀ w ∈ kerAct W K S, n * w * n⁻¹ ∈ kerAct W K S := by

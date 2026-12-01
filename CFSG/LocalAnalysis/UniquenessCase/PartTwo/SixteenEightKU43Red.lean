@@ -23,7 +23,7 @@ theorem s16ku43_card_of_rk_twelve {W : Type} [CommGroup W] [Finite W]
   have h : rk ↥(⊤ : Subgroup W) = n := by
     unfold rk
     rw [Subgroup.card_top, hn]
-    exact padicValNat.prime_pow n
+    simpa only [Nat.padicValNat_def] using Nat.multiplicity_prime_pow (p := 2) n
   rw [hn, ← hrk, h]
 
 theorem s16kU43Noncyclic3_of_subgroup (h : S16kU43SubgroupNoncyclic3) : S16kU43Noncyclic3 := by

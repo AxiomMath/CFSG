@@ -81,15 +81,15 @@ theorem exists_natSyl {H : Subgroup (MulAut V)} {U Z : Subgroup V} {e : ℕ}
       omega
     have hrelpos : 0 < P.relIndex H := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
     have hv1 : padicValNat 2 (Nat.card P * P.relIndex H) = m := by
-      rw [padicValNat.mul Nat.card_pos.ne' hrelpos.ne', hm, padicValNat.prime_pow,
-        padicValNat.eq_zero_of_not_dvd hodd, add_zero]
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul Nat.card_pos.ne' hrelpos.ne', hm,
+        Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd, add_zero]
     have hq0 : Nat.card K ^ 2 - 1 ≠ 0 := by
       intro h0
       have : 1 < Nat.card K ^ 2 := Nat.one_lt_pow two_ne_zero h1K
       omega
     have hv2 : padicValNat 2 (Nat.card K * (Nat.card K ^ 2 - 1)) = e := by
-      rw [padicValNat.mul hKpos.ne' hq0, padicValNat.eq_zero_of_not_dvd hq, add_zero, hK,
-        padicValNat.prime_pow]
+      rw [Nat.padicValNat_def, Nat.multiplicity_mul hKpos.ne' hq0,
+        multiplicity_eq_zero_of_not_dvd hq, add_zero, hK, Nat.multiplicity_prime_pow]
     rw [hrel, hHcard, hv2] at hv1
     rw [hm, hK, ← hv1]
   let S₀ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K) :=

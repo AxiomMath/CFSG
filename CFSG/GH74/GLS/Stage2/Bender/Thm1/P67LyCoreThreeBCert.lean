@@ -9,17 +9,18 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.LyCore
 open Subgroup Equiv Equiv.Perm CFSG CFSG.Blueprint CFSG.GH74.GLS.Stage12
   CFSG.Sporadic.Recognition.LyonsSims
 
-theorem lyThreeBOrder_of_J
-    (hJ : ∃ y : CFSG.Sporadic.Ly.J, orderOf y = 3 ∧
-      Nat.card ↥(centralizer ({y} : Set CFSG.Sporadic.Ly.J)) ≤ 174960) : LyThreeBOrder := by
+theorem lyThreeBOrder_of_J {hseed : CFSG.Sporadic.Ly.LySeed}
+    (hJ : ∃ y : CFSG.Sporadic.Ly.J hseed, orderOf y = 3 ∧
+      Nat.card ↥(centralizer ({y} : Set (CFSG.Sporadic.Ly.J hseed))) ≤ 174960) :
+    LyThreeBOrder := by
   intro Y _ _ hY t ρ D x₁ x₂ x₃ S
   classical
   obtain ⟨e⟩ := hY
   obtain ⟨y₀, hy₀, hc₀⟩ := hJ
-  let e' : Y ≃* CFSG.Sporadic.Ly.J := e.trans CFSG.Sporadic.Ly.lyEquivJ
+  let e' : Y ≃* CFSG.Sporadic.Ly.J hseed := e.trans (CFSG.Sporadic.Ly.lyEquivJ hseed)
   have hy3 : orderOf (e'.symm y₀) = 3 := by rw [MulEquiv.orderOf_eq]; exact hy₀
   have hcy : Nat.card ↥(centralizer ({e'.symm y₀} : Set Y)) ≤ 174960 := by
-    have h : Nat.card ↥(centralizer ({y₀} : Set CFSG.Sporadic.Ly.J)) =
+    have h : Nat.card ↥(centralizer ({y₀} : Set (CFSG.Sporadic.Ly.J hseed))) =
         Nat.card ↥(centralizer ({e'.symm y₀} : Set Y)) := by
       refine Nat.card_congr
         { toFun := fun c => ⟨e'.symm c.1, ?_⟩
@@ -28,12 +29,10 @@ theorem lyThreeBOrder_of_J
           right_inv := fun d => Subtype.ext (by simp) }
       · have h1 := mem_centralizer_singleton_iff.1 c.2
         rw [mem_centralizer_singleton_iff]
-        have h := congrArg e'.symm h1
-        simpa using h
+        exact Commute.map h1 e'.symm
       · have h1 := mem_centralizer_singleton_iff.1 d.2
         rw [mem_centralizer_singleton_iff]
-        have h := congrArg e' h1
-        simpa using h
+        simpa using Commute.map h1 e'
     omega
   have hcen := D.center_centralizer S
   have hc3 := D.card_center_centralizer S

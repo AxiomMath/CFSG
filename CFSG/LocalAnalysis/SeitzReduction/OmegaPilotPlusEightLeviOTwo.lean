@@ -194,7 +194,7 @@ theorem rootLeviBar_normal_isPGroup_eq_bot_of_frame (hi : IsHypCoord Q a a')
     rintro m hm v hv _ ⟨X, hX, rfl⟩
     have h := hv _ ⟨m⁻¹ * X * m, hNlconj m hm X hX, rfl⟩
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv,
-      LinearEquiv.mul_apply] at h ⊢
+      mul_apply_eq_comp] at h ⊢
     calc (X : (Fin d → K) ≃ₗ[K] (Fin d → K))
           ((m : (Fin d → K) ≃ₗ[K] (Fin d → K)) v) =
         (m : (Fin d → K) ≃ₗ[K] (Fin d → K))

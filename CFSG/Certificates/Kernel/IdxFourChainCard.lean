@@ -121,7 +121,7 @@ theorem fix {l : Nat} (hl1 : 1 ≤ l) (hl : l ≤ k) {U : V12 ≃ₗ[ZMod 2] V12
       rw [hlk', hC.tlk] at hg
       exact absurd hg List.not_mem_nil
   | one => rfl
-  | mul U V _ _ hU hV => rw [LinearEquiv.mul_apply, hV, hU]
+  | mul U V _ _ hU hV => rw [mul_apply_eq_comp, hV, hU]
   | inv U _ hU =>
     calc U⁻¹ (vecOf (B.getD q 0)) = U⁻¹ (U (vecOf (B.getD q 0))) := by rw [hU]
       _ = (U⁻¹ * U) (vecOf (B.getD q 0)) := rfl
@@ -178,7 +178,7 @@ theorem card_succ_le {i : Nat} (hi : i < k) :
     rintro ⟨x, h⟩ ⟨x', h'⟩ hxx
     have heq : Tr x * h = Tr x' * h' := congrArg Subtype.val hxx
     have hb := congrArg (fun U : V12 ≃ₗ[ZMod 2] V12 => U (vecOf (B.getD i 0))) heq
-    simp only [LinearEquiv.mul_apply] at hb
+    simp only [mul_apply_eq_comp] at hb
     rw [hC.fix (by omega) (by omega) h.2 (Nat.lt_succ_self i),
       hC.fix (by omega) (by omega) h'.2 (Nat.lt_succ_self i)] at hb
     have hxx' : (x : Nat) = x' := hC.idx_eq hi x.2 x'.2 (hTrP _ x.2) (hTrP _ x'.2) hb
@@ -287,7 +287,7 @@ theorem card_succ {i : Nat} (hi : i < k) :
     · rintro ⟨x, h⟩ ⟨x', h'⟩ hxx
       have heq : Tr x * h = Tr x' * h' := congrArg Subtype.val hxx
       have hb := congrArg (fun U : V12 ≃ₗ[ZMod 2] V12 => U (vecOf (B.getD i 0))) heq
-      simp only [LinearEquiv.mul_apply] at hb
+      simp only [mul_apply_eq_comp] at hb
       rw [hC.fix (by omega) (by omega) h.2 (Nat.lt_succ_self i),
         hC.fix (by omega) (by omega) h'.2 (Nat.lt_succ_self i)] at hb
       have hxx' : (x : Nat) = x' := hC.idx_eq hi x.2 x'.2 (hTrP _ x.2) (hTrP _ x'.2) hb
@@ -340,7 +340,7 @@ theorem eq_one_of_fix {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ lvlGrp SP TL 0)
       have hhb := hC.fix (by omega) (by omega) hh (Nat.lt_succ_self i)
       have hVb : V (vecOf (B.getD i 0)) = (1 : V12 ≃ₗ[ZMod 2] V12) (vecOf (B.getD i 0)) := by
         have := hf i le_rfl hik
-        rw [LinearEquiv.mul_apply, hhb] at this
+        rw [mul_apply_eq_comp, hhb] at this
         exact this
       have h1 : IsP (1 : V12 ≃ₗ[ZMod 2] V12) (look (T.getD i 0) 0) := by rw [h0]; exact IsP.one
       have hx0 := hC.idx_eq hik hx (by omega) hV h1 hVb

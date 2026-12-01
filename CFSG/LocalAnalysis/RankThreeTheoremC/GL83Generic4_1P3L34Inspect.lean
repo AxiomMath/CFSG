@@ -164,7 +164,7 @@ theorem l34_stepG (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hWtC : l34Img x J (S₁ ⊓ centralizer (U : Set G)) ≤
       centralizer ({l34Hom x J ⟨u, huC⟩} : Set (L34Quot x J)) := by
     rintro _ ⟨c, hc, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hWu c (Subgroup.mem_subgroupOf.mp hc))
   obtain ⟨hWtcard, hWtgraph⟩ := hK5 _ (l34Img x J J) hKn hKc hKt (l34Img x J (S₁ ⊓ J)) hsyl.le

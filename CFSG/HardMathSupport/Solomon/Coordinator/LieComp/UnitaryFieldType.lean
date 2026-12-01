@@ -82,7 +82,7 @@ private theorem ne_zero_of_isComponentOf_fixSubgroup (h : UnitaryFieldData ℓ f
   have : Subsingleton (GL (Fin 0) K) := ⟨fun a b => Units.ext (Subsingleton.elim _ _)⟩
   have : Subsingleton ↥(gramSU h (idGram K 0)) :=
     ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-  have : Subsingleton (primeFormP h (idGram K 0)) := inferInstance
+  have : Subsingleton (primeFormP h (idGram K 0)) := Quotient.instSubsingletonQuotient _
   have : Subsingleton ↥(fixSubgroup (primeFormConjHom h (idGram K 0) A)) :=
     ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
   have : Subsingleton ↥T := ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
@@ -137,7 +137,7 @@ theorem unitary_fieldType_component {p : ℕ} (hp : p.Prime) {ℓ f n : ℕ} {K 
       have h := CFSG.HardMathSupport.Curtis.Coordinator.SPLCell.eq_minpoly_of_mem_primaryFactors
         (y := (A : GL (Fin n) K)) (K := K) hmin.2 hy
       rwa [hmin.1] at h
-  have hdeg : (X ^ p - C (c : K) : K[X]).natDegree = p := natDegree_X_pow_sub_C
+  have hdeg : (X ^ p - C (c : K) : K[X]).natDegree = p := natDegree_X_pow_sub_C (c : K)
   obtain ⟨a, haT⟩ := exists_good_primaryFactor_of_component hq A hx hH T hT
   have haf : (a.1 : K[X]) = X ^ p - C (c : K) := by
     have hmem : (a.1 : K[X]) ∈ ({X ^ p - C (c : K)} : Finset K[X]) := by

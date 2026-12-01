@@ -15,10 +15,10 @@ open scoped commutatorElement Pointwise
 theorem mem_commutator_of_perfect {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hperf : commutator G = ⊤) {H : Subgroup G} (hidx : ¬ p ∣ H.index) {z : G}
     (hz : z ∈ center G) (hzH : z ∈ H) {n : ℕ} (hzp : z ^ p ^ n = 1) : z ∈ ⁅H, H⁆ := by
-  let φ : ↥H →* Abelianization ↥H := Abelianization.of
+  let φ : ↥H →* Group.Abelianization ↥H := Group.Abelianization.of
   have hτ1 : MonoidHom.transfer φ z = 1 := by
     have hker : commutator G ≤ (MonoidHom.transfer φ).ker :=
-      Abelianization.commutator_subset_ker _
+      Group.Abelianization.commutator_le_ker _
     rw [hperf] at hker
     exact hker (mem_top z)
   have hτ2 := MonoidHom.transfer_eq_pow φ z fun k g₀ _ => by
@@ -26,7 +26,7 @@ theorem mem_commutator_of_perfect {G : Type*} [Group G] [Finite G] {p : ℕ} [hp
     rw [mem_center_iff] at hk
     rw [mul_assoc, ← hk g₀, ← mul_assoc, inv_mul_cancel, one_mul]
   have hmem : (⟨z ^ H.index, pow_mem hzH _⟩ : ↥H) ∈ commutator ↥H := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hτ2.symm.trans hτ1
   have hzi : z ^ H.index ∈ ⁅H, H⁆ := by
     rw [← map_subtype_commutator]
@@ -93,9 +93,9 @@ theorem card_E_eq : Nat.card E = Nat.card E₀ := by
   exact ⟨⟨e, he⟩, rfl⟩
 
 theorem commutator_eq_top (hperf : E₀ ≤ ⁅E₀, stabIn X a⁆) : commutator K = ⊤ := by
-  have hle := h.le_ker_of_le_commutator hperf (Abelianization.of (G := K))
+  have hle := h.le_ker_of_le_commutator hperf (Group.Abelianization.of (G := K))
     fun x y => Commute.all _ _
-  rw [Abelianization.ker_of] at hle
+  rw [Group.Abelianization.ker_of] at hle
   exact h.eq_top_of_normal (k := 1) (by rwa [Eb_one])
 
 theorem commutator_stabIn_le : ⁅E₀, stabIn X a⁆ ≤ E₀ := by

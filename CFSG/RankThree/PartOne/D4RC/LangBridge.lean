@@ -47,7 +47,7 @@ theorem rcg_exists_of_pow_eq {L : Type} [Field L] [Finite X] [Algebra X L] (ρ :
     rw [hS, Finset.card_image_of_injective _ hinj, Finset.card_univ, ← Nat.card_eq_fintype_card,
       hF]
   set P : Polynomial L := Polynomial.X ^ q - Polynomial.X with hP
-  have hPdeg : P.natDegree = q := FiniteField.X_pow_card_sub_X_natDegree_eq L hq2
+  have hPdeg : P.natDegree = q := Polynomial.natDegree_X_pow_sub_X hq2
   have hP0 : P ≠ 0 := Polynomial.ne_zero_of_natDegree_gt (n := 0) (by rw [hPdeg]; omega)
   have hroot : ∀ y : L, y ^ q = y → y ∈ P.roots.toFinset := by
     intro y hy

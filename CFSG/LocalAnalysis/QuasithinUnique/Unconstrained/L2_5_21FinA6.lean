@@ -152,7 +152,7 @@ theorem length_cosetList (tC : List ℕ) : (cosetList tC).length = 720 := by
 
 theorem card_le_of_cosets {X : Subgroup P10} {t : P10}
     (hX : ∀ x ∈ X, ∃ r ∈ [(1 : P10), t], x * r⁻¹ ∈ A6Models.psl29) : Nat.card X ≤ 720 := by
-  have himg : code '' (X : Set P10) ⊆ ↑(cosetList (code t)).toFinset := by
+  have himg : A6Facts.code '' (X : Set P10) ⊆ ↑(cosetList (A6Facts.code t)).toFinset := by
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨r, hr, hxr⟩ := hX x hx
     have hy := (mem_psl29_iff _).mp hxr
@@ -163,17 +163,17 @@ theorem card_le_of_cosets {X : Subgroup P10} {t : P10}
       subst h1
       simpa using hy
     · right
-      refine ⟨code (x * r⁻¹), hy, ?_⟩
+      refine ⟨A6Facts.code (x * r⁻¹), hy, ?_⟩
       subst h1
       rw [← code_mul]
       congr 1
       group
-  calc Nat.card X = Nat.card (code '' (X : Set P10)) :=
+  calc Nat.card X = Nat.card (A6Facts.code '' (X : Set P10)) :=
         (Nat.card_image_of_injective code_injective _).symm
-    _ ≤ Nat.card ↥(↑(cosetList (code t)).toFinset : Set (List ℕ)) :=
+    _ ≤ Nat.card ↥(↑(cosetList (A6Facts.code t)).toFinset : Set (List ℕ)) :=
         Nat.card_mono (Set.toFinite _) himg
-    _ = (cosetList (code t)).toFinset.card := by rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
-    _ ≤ (cosetList (code t)).length := List.toFinset_card_le _
+    _ = (cosetList (A6Facts.code t)).toFinset.card := by rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
+    _ ≤ (cosetList (A6Facts.code t)).length := List.toFinset_card_le _
     _ = 720 := length_cosetList _
 
 theorem psl29_le_m10 : A6Models.psl29 ≤ A6Models.m10 := by

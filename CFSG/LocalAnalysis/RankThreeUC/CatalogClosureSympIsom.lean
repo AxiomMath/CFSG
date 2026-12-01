@@ -15,7 +15,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 @[expose] def isom (B : LinearMap.BilinForm K V) : Subgroup (V ≃ₗ[K] V) where
   carrier := {g | ∀ x y, B (g x) (g y) = B x y}
   mul_mem' {a b} ha hb := fun x y => by
-    simp only [LinearEquiv.mul_apply]; rw [ha, hb]
+    simp only [mul_apply_eq_comp]; rw [ha, hb]
   one_mem' := fun x y => rfl
   inv_mem' {a} ha := fun x y => by
     have := ha (a.symm x) (a.symm y)

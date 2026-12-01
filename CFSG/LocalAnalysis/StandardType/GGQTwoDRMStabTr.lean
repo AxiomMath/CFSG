@@ -193,7 +193,7 @@ theorem qtwoDRMStab_transfer {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ} (h
     have heq : T * w * T⁻¹ = w' := by
       refine LinearEquiv.ext fun x => ?_
       obtain ⟨b, rfl⟩ := β.surjective x
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       have hTinv : T⁻¹ (β b) = β₀ b := by
         rw [← hTβ b]
         exact LinearEquiv.symm_apply_apply T (β₀ b)
@@ -210,7 +210,7 @@ theorem qtwoDRMStab_transfer {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ} (h
     have heq : T⁻¹ * w * T = w' := by
       refine LinearEquiv.ext fun x => ?_
       obtain ⟨b, rfl⟩ := β₀.surjective x
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hTβ b]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hTβ b]
       have ha' : β (Additive.ofMul (a (Additive.toMul b))) = w (β b) := by
         simpa using ha (Additive.toMul b)
       have hw'eq' : β₀ (Additive.ofMul (a (Additive.toMul b))) = w' (β₀ b) := by
@@ -270,11 +270,11 @@ theorem qtwoDRMStab_transfer {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ} (h
       obtain ⟨w, hw, hwact⟩ := hA.1 a haA
       refine ⟨T * w * T⁻¹, ⟨hconj w hw.1, ?_⟩, ?_⟩
       · change (T * w * T⁻¹) (T v) = T v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp]
         rw [show T⁻¹ (T v) = v from LinearEquiv.symm_apply_apply T v, hw.2]
       · intro b
-        rw [← hTβ (Additive.ofMul (a b)), hwact b, LinearEquiv.mul_apply,
-          LinearEquiv.mul_apply]
+        rw [← hTβ (Additive.ofMul (a b)), hwact b, mul_apply_eq_comp,
+          mul_apply_eq_comp]
         congr 1
         rw [← hTβ (Additive.ofMul b)]
         exact congrArg w (LinearEquiv.symm_apply_apply T (β₀ (Additive.ofMul b))).symm
@@ -282,12 +282,12 @@ theorem qtwoDRMStab_transfer {G : Type} [Group G] {Bs : Subgroup G} {m : ℕ} (h
       have hw₀ : T⁻¹ * w * T ∈ dEvenStab m v := by
         refine ⟨hconj_inv w hw.1, ?_⟩
         change (T⁻¹ * w * T) v = v
-        rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hw.2]
+        rw [mul_apply_eq_comp, mul_apply_eq_comp, hw.2]
         exact LinearEquiv.symm_apply_apply T v
       obtain ⟨a, haA, hact⟩ := hA.2 (T⁻¹ * w * T) hw₀
       refine ⟨a, haA, fun b => ?_⟩
-      rw [← hTβ (Additive.ofMul (a b)), hact b, LinearEquiv.mul_apply,
-        LinearEquiv.mul_apply, hTβ (Additive.ofMul b)]
+      rw [← hTβ (Additive.ofMul (a b)), hact b, mul_apply_eq_comp,
+        mul_apply_eq_comp, hTβ (Additive.ofMul b)]
       rw [show T (T⁻¹ (w (β (Additive.ofMul b)))) = w (β (Additive.ofMul b)) from
         LinearEquiv.apply_symm_apply T (w (β (Additive.ofMul b)))]
 

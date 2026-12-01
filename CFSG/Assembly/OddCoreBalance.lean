@@ -44,7 +44,7 @@ theorem component_free_oddCore_balance (G : Type) [Group G] [Finite G]
     dsimp only [P]
     rw [Subgroup.zpowers_eq_closure, Subgroup.closure_le]
     simpa only [Set.singleton_subset_iff, SetLike.mem_coe,
-      Subgroup.mem_centralizer_singleton_iff] using htu.eq
+      Subgroup.mem_centralizer_singleton_iff] using htu
   have hchar (v : G) (hv : orderOf v = 2) :
       CFSG.IsCharacteristicP 2
         (Subgroup.centralizer ({v} : Set G) ⧸

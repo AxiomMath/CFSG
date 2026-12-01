@@ -16,7 +16,7 @@ variable {K : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {σ : (Q0 ≃* Q0) → Q0}
 theorem v_mul_apply_of {φ ψ : Q0 ≃* Q0} {g h : V₀ ≃ₗ[ZMod 2] V₀}
     (hφ : ∀ x, (φ x).v = g x.v) (hψ : ∀ x, (ψ x).v = h x.v) (x : Q0) :
     ((φ * ψ) x).v = (g * h) x.v := by
-  rw [MulAut.mul_apply, hφ, hψ, LinearEquiv.mul_apply]
+  rw [MulAut.mul_apply, hφ, hψ, mul_apply_eq_comp]
 
 theorem v_inv_apply_of {φ : Q0 ≃* Q0} {g : V₀ ≃ₗ[ZMod 2] V₀}
     (hφ : ∀ x, (φ x).v = g x.v) (x : Q0) : (φ⁻¹ x).v = g⁻¹ x.v := by

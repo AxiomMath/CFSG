@@ -218,7 +218,9 @@ theorem exists_split_of_twinE4 {Q : Type} [Group Q] (hE4 : E4SplitModel) {R R' :
           (x := φ t) ⟨hs.mem, hsJ⟩
         rwa [orderOf_eq_prime (by rw [pow_two]; exact hs.sq) hs.ne_one] at this
       obtain ⟨h4, h4'⟩ := hqbar.omega4 _ hmemΩbar _ hJ (Ne.symm hcK)
-      have h1 := one_le_padicValNat_of_dvd Nat.card_pos.ne' hdvd
+      have h1 : 1 ≤ padicValNat 2 (Nat.card ↥(R.map φ ⊓ conjSub c (R.map φ))) := by
+        rw [Nat.padicValNat_def]
+        exact one_le_multiplicity_of_dvd Nat.card_pos.ne' hdvd
       have hc := h4' (le_antisymm h4 h1)
       have hKb2 : IsPGroup 2 ↥(R.map φ) := hR2.map φ
       rw [OddQuot.oddCoreOf_eq_bot_of_isPGroup hKb2, bot_inf_eq, le_bot_iff] at hc

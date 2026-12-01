@@ -87,7 +87,7 @@ theorem finrank_range_kuDeltaLin [Module.Finite (ZMod 2) V] (γ : V →ₗ[ZMod 
     obtain ⟨s, hs0⟩ := exists_ne (0 : LinearMap.range (kuDeltaLin γ))
     have hs0' : (s : V) ≠ 0 := fun h => hs0 (Subtype.ext h)
     let xs : LinearMap.range (kuDeltaLin γ) := ⟨x s, hxS s s.2⟩
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' s hs0).mp h1 xs
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' s hs0).mp h1 xs
     have hc' : c • (s : V) = x s := congrArg Subtype.val hc
     rcases zmod2_eq_zero_or_one c with rfl | rfl
     ·

@@ -105,7 +105,7 @@ private theorem ggReflFormula
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
   have hcancel : ggLin (p := p) ι (F u : MulAut ↥Bs)
       (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w) = w := by
-    rw [← LinearEquiv.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     simp
   have hFuh : ggLin (p := p) ι (F u : MulAut ↥Bs) (h j) =
       ∑ k, (c k : ZMod p) • h k := by
@@ -129,7 +129,7 @@ private theorem ggReflFormula
         = ggLin (p := p) ι (F u : MulAut ↥Bs)
             (ggLin (p := p) ι (F (simple .E8 j) : MulAut ↥Bs)
               (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w)) := by
-          rw [hFroot, map_mul, LinearEquiv.mul_apply, map_mul, LinearEquiv.mul_apply]
+          rw [hFroot, map_mul, mul_apply_eq_comp, map_mul, mul_apply_eq_comp]
     _ = ggLin (p := p) ι (F u : MulAut ↥Bs)
             (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w -
               α j (ggLin (p := p) ι (F u⁻¹ : MulAut ↥Bs) w) • h j) := by

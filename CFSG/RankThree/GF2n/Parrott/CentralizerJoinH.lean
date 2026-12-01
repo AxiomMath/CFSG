@@ -73,7 +73,8 @@ theorem map_centralizer_qH_of_orderOf_three (x : ↥(H z)) (hx : orderOf x = 3) 
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hk' : (k : ↥(H z)) * x = x * (k : ↥(H z)) := Subgroup.mem_centralizer_singleton_iff.mp hk
     have hq := congrArg (qH D) hk'
-    simpa only [map_mul] using hq
+    rw [map_mul, map_mul] at hq
+    exact hq
   have hfinal : f.range = Subgroup.centralizer ({qH D x} : Set QA45.originalSubgroup) :=
     Subgroup.eq_of_le_of_card_ge hle (le_of_eq hrangecard.symm)
   rw [← hrange]

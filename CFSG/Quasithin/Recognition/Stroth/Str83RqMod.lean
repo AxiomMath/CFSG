@@ -199,8 +199,12 @@ private theorem exists_quadratic_root {l : ℕ} (hF : Fintype.card F = 2 ^ (2 * 
   obtain ⟨x, hx⟩ : ∃ x : F, algebraMap F (AdjoinRoot p) x = α := by
     have hq : 1 < Fintype.card F := Fintype.one_lt_card
     set P : (AdjoinRoot p)[X] := X ^ Fintype.card F - X with hP
-    have hP0 : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero _ hq
-    have hPdeg : P.natDegree = Fintype.card F := FiniteField.X_pow_card_sub_X_natDegree_eq _ hq
+    have hP0 : P ≠ 0 := by
+      rw [hP]
+      exact Polynomial.X_pow_sub_X_ne_zero hq
+    have hPdeg : P.natDegree = Fintype.card F := by
+      rw [hP]
+      exact Polynomial.natDegree_X_pow_sub_X hq
     have hmem : ∀ y : AdjoinRoot p, y ^ Fintype.card F = y → y ∈ P.roots.toFinset := by
       intro y hy
       rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, Polynomial.IsRoot, hP]

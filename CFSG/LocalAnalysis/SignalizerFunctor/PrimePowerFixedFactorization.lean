@@ -113,7 +113,7 @@ theorem prime_power_order_fixed_factorization
       second_invariant first_fixed_normalized local_factorization
   intro order
   induction order using Nat.strong_induction_on with
-  | h order induction_hypothesis =>
+  | ind order induction_hypothesis =>
     intro TargetType _ _ _ target_card target_coprime target_pgroup left right
       left_invariant right_invariant left_normalized local_products
     rcases subsingleton_or_nontrivial TargetType with trivial | nontrivial

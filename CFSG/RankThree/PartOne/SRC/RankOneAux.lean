@@ -69,8 +69,8 @@ theorem padicValNat_pow_sub_pow {p : ℕ} (hp : p.Prime) {i k : ℕ} (hik : i < 
     rw [Nat.mul_sub, mul_one, ← pow_add, add_assoc]
   have hpos : 1 < p ^ (d + 1) := Nat.one_lt_pow (Nat.succ_ne_zero d) hp.one_lt
   have h2 : p ^ (d + 1) - 1 ≠ 0 := by omega
-  rw [h1, padicValNat.mul (pow_ne_zero _ hp.ne_zero) h2, padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd, add_zero]
+  rw [Nat.padicValNat_def, h1, Nat.multiplicity_mul (pow_ne_zero _ hp.ne_zero) h2,
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd, add_zero]
   intro hdvd
   have hpd : p ∣ p ^ (d + 1) := dvd_pow_self p (Nat.succ_ne_zero d)
   have h3 : p ∣ p ^ (d + 1) - (p ^ (d + 1) - 1) := Nat.dvd_sub hpd hdvd
@@ -91,22 +91,27 @@ theorem not_pow_four_dvd_card_GL {p : ℕ} [Fact p.Prime] {k : ℕ} (hk : k ≤ 
     rw [Finset.prod_ne_zero_iff]
     intro i _
     exact pow_sub_pow_ne_zero hp i.2
-  have h4 := (padicValNat_dvd_iff_le (p := p) hne).mp hdvd
+  have h4 := (multiplicity_dvd_iff_le (p := p) hne).mp hdvd
+  have hmul : ∀ {i k : ℕ}, i < k → multiplicity p (p ^ k - p ^ i) = i := by
+    intro i k hik
+    rw [← Nat.padicValNat_def]
+    exact padicValNat_pow_sub_pow hp hik
   interval_cases k
   · simp at h4
   · simp only [Fin.prod_univ_one, Fin.val_zero] at h4
-    rw [padicValNat_pow_sub_pow hp (by norm_num)] at h4
+    rw [hmul (by norm_num)] at h4
     omega
   · simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one] at h4
-    rw [padicValNat.mul (pow_sub_pow_ne_zero hp (by norm_num)) (pow_sub_pow_ne_zero hp (by norm_num)),
-      padicValNat_pow_sub_pow hp (by norm_num), padicValNat_pow_sub_pow hp (by norm_num)] at h4
+    rw [Nat.multiplicity_mul (pow_sub_pow_ne_zero hp (by norm_num))
+        (pow_sub_pow_ne_zero hp (by norm_num)),
+      hmul (by norm_num), hmul (by norm_num)] at h4
     omega
   · simp only [Fin.prod_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two] at h4
-    rw [padicValNat.mul (mul_ne_zero (pow_sub_pow_ne_zero hp (by norm_num))
+    rw [Nat.multiplicity_mul (mul_ne_zero (pow_sub_pow_ne_zero hp (by norm_num))
         (pow_sub_pow_ne_zero hp (by norm_num))) (pow_sub_pow_ne_zero hp (by norm_num)),
-      padicValNat.mul (pow_sub_pow_ne_zero hp (by norm_num)) (pow_sub_pow_ne_zero hp (by norm_num)),
-      padicValNat_pow_sub_pow hp (by norm_num), padicValNat_pow_sub_pow hp (by norm_num),
-      padicValNat_pow_sub_pow hp (by norm_num)] at h4
+      Nat.multiplicity_mul (pow_sub_pow_ne_zero hp (by norm_num))
+        (pow_sub_pow_ne_zero hp (by norm_num)),
+      hmul (by norm_num), hmul (by norm_num), hmul (by norm_num)] at h4
     omega
 
 theorem isElementaryAbelian_range {A G : Type*} [CommGroup A] [Group G] {p : ℕ} (f : A →* G)

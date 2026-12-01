@@ -843,8 +843,10 @@ theorem exists_index_three {R N : Subgroup G} (hR : IsPGroup 3 R) (hNR : N ≤ R
     rw [← hN'c, hb, ha]
     exact Nat.pow_le_pow_right (by norm_num) (by omega)
   have hRc : Nat.card ↥R = 3 ^ a := ha
-  obtain ⟨Q', hQ'c, hNQ'⟩ := Sylow.exists_subgroup_card_pow_prime_le 3 (n := b) (m := a - 1)
-    (show 3 ^ (a - 1) ∣ Nat.card ↥R by rw [hRc]; exact pow_dvd_pow 3 (by omega)) N' hb (by omega)
+  obtain ⟨Q', hQ'c, hNQ', -⟩ := Sylow.exists_subgroup_card_pow_prime_le_le (p := 3) Nat.prime_three
+    (n := a - 1) (H := N') (L := ⊤)
+    (by rw [hb]; exact pow_dvd_pow 3 (by omega))
+    (by rw [Subgroup.card_top, hRc]; exact pow_dvd_pow 3 (by omega)) le_top
   have hidx : Q'.index = 3 := by
     have h := Q'.index_mul_card
     rw [hQ'c, hRc] at h

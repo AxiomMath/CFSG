@@ -55,7 +55,7 @@ variable {w : Fin 4 → V4}
 
 theorem mul {M N : M4} {g h : GL4} (hM : ActsAs w M g) (hN : ActsAs w N h) :
     ActsAs w (M * N) (g * h) := fun c => by
-  rw [← Matrix.mulVec_mulVec, hM, hN, LinearEquiv.mul_apply]
+  rw [← Matrix.mulVec_mulVec, hM, hN, mul_apply_eq_comp]
 
 theorem one (w : Fin 4 → V4) : ActsAs w 1 1 := fun c => by
   rw [Matrix.one_mulVec]
@@ -106,15 +106,15 @@ theorem exists_actsAs {w : Fin 4 → V4} (hw : Function.Bijective (comb w)) (g :
   exact β.apply_symm_apply _
 
 theorem pow_succ_apply (b : GL4) (k : ℕ) (v : V4) : (b ^ (k + 1)) v = b ((b ^ k) v) := by
-  rw [pow_succ', LinearEquiv.mul_apply]
+  rw [pow_succ', mul_apply_eq_comp]
 
 theorem pow_two_apply (b : GL4) (v : V4) : (b ^ 2) v = b (b v) := by
-  rw [sq, LinearEquiv.mul_apply]
+  rw [sq, mul_apply_eq_comp]
 
 theorem pow_four_apply {b : GL4} (hb5 : b ^ 5 = 1) (hfix : ∀ v : V4, b v = v → v = 0)
     (v : V4) : (b ^ 4) v = v + b v + (b ^ 2) v + (b ^ 3) v := by
   have h5 : b ((b ^ 4) v) = v := by rw [← pow_succ_apply, hb5]; rfl
-  have e2 : b (b v) = (b ^ 2) v := by rw [sq, LinearEquiv.mul_apply]
+  have e2 : b (b v) = (b ^ 2) v := by rw [sq, mul_apply_eq_comp]
   have e3 : b ((b ^ 2) v) = (b ^ 3) v := (pow_succ_apply b 2 v).symm
   have e4 : b ((b ^ 3) v) = (b ^ 4) v := (pow_succ_apply b 3 v).symm
   have hy := hfix (v + b v + (b ^ 2) v + (b ^ 3) v + (b ^ 4) v) (by
@@ -158,11 +158,11 @@ theorem eq_one_of_commute_of_fix {b : GL4} (hb5 : b ^ 5 = 1) (hfix : ∀ v : V4,
   have hrep : ActsAs (cyc b w) 1 r := ActsAs.of_single fun j => by
     rw [Matrix.one_mulVec, comb_single]
     change (b ^ (j : ℕ)) w = r ((b ^ (j : ℕ)) w)
-    rw [← LinearEquiv.mul_apply, (hrb.pow_right _).eq, LinearEquiv.mul_apply, hrw]
+    rw [← mul_apply_eq_comp, (hrb.pow_right _).eq, mul_apply_eq_comp, hrw]
   exact ActsAs.elem_eq (comb_cyc_bijective hb5 hfix hw).2 hrep (ActsAs.one _)
 
 theorem sq_add_apply (r : GL4) (v : V4) : r (r v + v) + (r v + v) = (r * r) v + v := by
-  rw [map_add, LinearEquiv.mul_apply, add_assoc, ← add_assoc (r v) (r v) v, v4_add_self, zero_add]
+  rw [map_add, mul_apply_eq_comp, add_assoc, ← add_assoc (r v) (r v) v, v4_add_self, zero_add]
 
 theorem exists_fix_of_pow_four {r : GL4} (hr : r ^ 4 = 1) : ∃ w : V4, w ≠ 0 ∧ r w = w := by
   have hr' : r * r * (r * r) = 1 := by rw [← hr]; simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -191,7 +191,7 @@ theorem actsAs_fr {b τ : GL4} (hb5 : b ^ 5 = 1) (hfix : ∀ v : V4, b v = v →
   refine ActsAs.of_single fun j => ?_
   rw [fr_mulVec_single, hc.pow (2 * (j : ℕ)) (Pi.single 0 1), comb_single, cyc_zero]
   have h1 : τ * b ^ (j : ℕ) * τ⁻¹ = b ^ (2 * (j : ℕ)) := by rw [← conj_pow, hτb, ← pow_mul]
-  rw [← h1, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hτw']
+  rw [← h1, mul_apply_eq_comp, mul_apply_eq_comp, hτw']
   rfl
 
 theorem exists_cand {b τ t : GL4} (hb5 : b ^ 5 = 1) (hfix : ∀ v : V4, b v = v → v = 0) {w : V4}
@@ -236,7 +236,7 @@ theorem exists_cand {b τ t : GL4} (hb5 : b ^ 5 = 1) (hfix : ∀ v : V4, b v = v
   carrier := {g | ∃ x : SigmaL2F4, ∀ v, κ (g v) = sigmaAct x (κ v)}
   mul_mem' := by
     rintro g h ⟨x, hx⟩ ⟨y, hy⟩
-    exact ⟨x * y, fun v => by rw [LinearEquiv.mul_apply, hx, hy, sigmaAct_mul]⟩
+    exact ⟨x * y, fun v => by rw [mul_apply_eq_comp, hx, hy, sigmaAct_mul]⟩
   one_mem' := ⟨1, fun v => by rw [sigmaAct_one]; rfl⟩
   inv_mem' := by
     rintro g ⟨x, hx⟩
@@ -280,7 +280,7 @@ theorem le_of_stab_of_orbit {Γ K : Subgroup GL4} {w : V4} (hw : w ≠ 0)
   intro g hg
   obtain ⟨k, hkK, hkΓ, hkw⟩ := hO (g w) ((LinearEquiv.map_ne_zero_iff g).2 hw)
   have h1 : k⁻¹ * g ∈ K := hS _ (Γ.mul_mem (Γ.inv_mem hkΓ) hg) (by
-    rw [LinearEquiv.mul_apply, ← hkw, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply])
+    rw [mul_apply_eq_comp, ← hkw, LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply])
   have h2 := K.mul_mem hkK h1
   rwa [mul_inv_cancel_left] at h2
 
@@ -826,7 +826,7 @@ theorem dempwolff218 {H J X Z : Subgroup G} (hX : IsElemAbelian 2 X) (hXc : Nat.
     { toFun := φ0
       map_one' := huniq (ρ 1) _ _ (hφ0 1) fun v => by rw [map_one, sigmaAct_one]; rfl
       map_mul' := fun h h' => huniq (ρ (h * h')) _ _ (hφ0 _) fun v => by
-        rw [map_mul, LinearEquiv.mul_apply, hφ0, hφ0, sigmaAct_mul] }
+        rw [map_mul, mul_apply_eq_comp, hφ0, hφ0, sigmaAct_mul] }
   have hφ : ∀ (h : H) (v : V4), κ (ρ h v) = sigmaAct (φ h) (κ v) := hφ0
   have hφker : φ.ker = J.subgroupOf H := by
     rw [← hker]

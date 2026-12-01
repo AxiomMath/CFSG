@@ -83,7 +83,7 @@ theorem v4_of_tn {p : Fin 5} {c r : Perm (Fin 5)} (hcp : c p = p) (hc3 : c * c *
   have ht : tnK (enc c) (enc r) = true := by
     rw [tnK, ← enc_conj, ← enc_conjI, ← enc_mul h5, ← enc_mul h5, ← enc_mul h5, p4K_of h1,
       p4K_of h2, p4K_of h3, p4K_of h4]
-    all_goals rfl
+    rfl
   rw [fixK_of hrp, ht] at hr
   simp only [Bool.not_true, Bool.false_or] at hr
   exact (evInvK_iff r).1 hr

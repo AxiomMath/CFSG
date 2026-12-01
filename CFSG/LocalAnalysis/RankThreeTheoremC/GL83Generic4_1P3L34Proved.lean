@@ -51,10 +51,13 @@ theorem kFactL34SylowCentralizer : KFactL34SylowCentralizer := by
   have hc := CFSG.RankThree.PartTwo.KFacts.L34.centralizer_eq_of_card_eq_nine hF hE9
     (Subgroup.mem_map_of_mem _ hu) (by simpa using hu1)
   ext z
+  have key : ∀ a b : K, ψ a * ψ b = ψ b * ψ a ↔ a * b = b * a := by
+    intro a b
+    rw [← map_mul, ← map_mul, ψ.injective.eq_iff]
   have h1 : z ∈ Subgroup.centralizer ({u} : Set K) ↔
       ψ.toMonoidHom z ∈ Subgroup.centralizer ({ψ.toMonoidHom u} : Set _) := by
-    simp only [Subgroup.mem_centralizer_singleton_iff, ← map_mul, MulEquiv.coe_toMonoidHom,
-      ψ.apply_eq_iff_eq]
+    simpa only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, Commute,
+      SemiconjBy] using (key z u).symm
   rw [h1, hc]
   simp
 

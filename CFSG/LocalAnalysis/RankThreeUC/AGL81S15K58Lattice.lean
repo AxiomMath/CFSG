@@ -60,7 +60,7 @@ theorem fixed_eq_pair_of_lattice (ρ : Representation (ZMod 2) G W) {n : ℕ}
   have : Finite W := Nat.finite_of_card_ne_zero (by omega)
   let _ : MulAction G W := MulAction.compHom W ρ
   have hinv : ∀ (g : G) (w : W), ρ g⁻¹ (ρ g w) = w := fun g w => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hne0 : ∀ (g : G) (w : W), w ≠ 0 → ρ g w ≠ 0 := fun g w hw h =>
     hw (by rw [← hinv g w, h, map_zero])
   have hcard1 : {w : W | w ≠ 0}.ncard = n := by

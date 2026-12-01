@@ -657,7 +657,7 @@ private lemma ggQ2gd_pair_flip_eq {n : ℕ} (hn : 1 ≤ n) (i : Fin n)
       ggBCRefl ((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single (ggQ2gd_last n hn) 1)
         (by rw [ggQ2_DW_sub_norm i (ggQ2gd_last n hn) hi]; decide) := by
   ext v k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp,
     ggQ2_DW_bc_apply', ggQ2_DW_bc_apply', ggQ2gd_negCoord_apply, ggQ2gd_negCoord_apply]
   have hdadd : ((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single (ggQ2gd_last n hn) 1) ⬝ᵥ
       ((Pi.single i (1 : ZMod 3) : GGBCV n) + Pi.single (ggQ2gd_last n hn) 1) = 2 :=
@@ -698,7 +698,7 @@ private lemma ggQ2gd_pair_flip_apply {n : ℕ} (hn : 1 ≤ n) (i : Fin n)
       (ggBCRefl ((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single (ggQ2gd_last n hn) 1)
         (by rw [ggQ2_DW_sub_norm i (ggQ2gd_last n hn) hi]; decide) x) =
       ggQ2gd_negLast hn x := by
-  rw [← LinearEquiv.mul_apply, ← ggQ2gd_pair_flip_eq hn i hi, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, ← ggQ2gd_pair_flip_eq hn i hi, mul_apply_eq_comp]
   funext k
   rw [ggQ2gd_negCoord_apply, ggQ2gd_negCoord_apply, ggQ2gd_negLast_apply]
   by_cases hk : k = ggQ2gd_last n hn
@@ -810,7 +810,7 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
       have hτu : τ (ggLinConj τ.symm (A * B) d) = ggQ2gd_negLast (by omega : 1 ≤ n) δ := by
         rw [ggLinConj_apply]
         change τ (τ.symm ((A * B) (τ d))) = ggQ2gd_negLast (by omega : 1 ≤ n) δ
-        rw [LinearEquiv.apply_symm_apply, LinearEquiv.mul_apply, hδeq]
+        rw [LinearEquiv.apply_symm_apply, mul_apply_eq_comp, hδeq]
         exact ggQ2gd_pair_flip_apply (by omega : 1 ≤ n) i hil δ hzi
       rw [hτu, ggQ2gd_tau_s hn hsp τ hτ s hsfork d, hδeq]
   obtain ⟨u₁, hu₁W, hu₁d⟩ := hu₁
@@ -819,7 +819,7 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
     Submodule.smul_mem _ _ (Submodule.subset_span rfl)
   have hwd : ∀ w : U ≃ₗ[ZMod 3] U, w (w⁻¹ d) = d := by
     intro w
-    rw [← LinearEquiv.mul_apply, mul_inv_cancel]
+    rw [← mul_apply_eq_comp, mul_inv_cancel]
     rfl
   rcases hcases with ⟨w, hw, hTw | hTw⟩ | ⟨w, hw, hTw | hTw⟩
   · refine ⟨w⁻¹, (ggQ2WeylOf h α).inv_mem hw, ?_⟩
@@ -831,14 +831,14 @@ private theorem ggQ2gd_caseB {n : ℕ} (hn : 5 ≤ n) {U : Type} [AddCommGroup U
   · refine ⟨w⁻¹ * u₁, (ggQ2WeylOf h α).mul_mem ((ggQ2WeylOf h α).inv_mem hw) hu₁W, ?_⟩
     rw [hTw]
     have hw1 : w ((w⁻¹ * u₁) d) = u₁ d := by
-      rw [← LinearEquiv.mul_apply, ← mul_assoc, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, ← mul_assoc, mul_inv_cancel]
       rfl
     rw [hw1, hu₁d, hss]
     simp
   · refine ⟨w⁻¹ * u₁, (ggQ2WeylOf h α).mul_mem ((ggQ2WeylOf h α).inv_mem hw) hu₁W, ?_⟩
     rw [hTw]
     have hw1 : w ((w⁻¹ * u₁) d) = u₁ d := by
-      rw [← LinearEquiv.mul_apply, ← mul_assoc, mul_inv_cancel]
+      rw [← mul_apply_eq_comp, ← mul_assoc, mul_inv_cancel]
       rfl
     rw [hw1, hu₁d, hss]
     simp

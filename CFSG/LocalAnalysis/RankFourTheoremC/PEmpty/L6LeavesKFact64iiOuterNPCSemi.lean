@@ -121,7 +121,7 @@ theorem exists_fixed_normalizing {K : Type*} [Group K] [Finite K] [IsSimpleGroup
       exact ⟨k, hk, rfl⟩
     · intro hx
       exact ⟨hPhKS hx, by obtain ⟨y, -, rfl⟩ := hx; exact ⟨y, rfl⟩⟩
-  obtain ⟨γ, hγ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (PK : Subgroup K)).1 (hcyc PK)
+  obtain ⟨γ, hγ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (PK : Subgroup K)).1 (hcyc PK)
   have hγP : γ ∈ (PK : Subgroup K) := by
     rw [← hγ]
     exact Subgroup.mem_zpowers γ

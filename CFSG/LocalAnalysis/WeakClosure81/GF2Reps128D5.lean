@@ -153,7 +153,7 @@ theorem w4t_o4_mem_sup_iff [CharP K 2] [Finite K] {x : MulAut (VM K)} {P Q : SL(
         refine eq_of_addMap fun X => ?_
         rw [addMap_mul, addMap_trn]
         show a X = ((⟨a, ha⟩ * tau : DeterminantIsometries K) : Mat K ≃ₗ[K] Mat K) Xᵀ
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply, tau_apply, Matrix.transpose_transpose]
+        rw [Subgroup.coe_mul, mul_apply_eq_comp, tau_apply, Matrix.transpose_transpose]
       rw [e, htrn]
       exact mul_mem ((le_sup_left : Lm K ≤ _) (hspec _ h)) (mul_mem (inv_mem
         ((le_sup_left : Lm K ≤ _) ⟨(P, Q), rfl⟩)) ((le_sup_right : _ ≤ Lm K ⊔ _)

@@ -138,14 +138,14 @@ theorem omega_bound_YS [FiniteDimensional (ZMod 2) V] [Finite V]
       obtain ⟨ga, gb, gc, gc'⟩ := Frame.refl1_fix hw hw1
       have hg := mul_mem (refl1_mem hv1) (refl1_mem hw1)
       have hfa : (refl1 q v hv1 * refl1 q w hw1) F.a = F.a := by
-        rw [LinearEquiv.mul_apply, ga, fa]
+        rw [mul_apply_eq_comp, ga, fa]
       have hfb : (refl1 q v hv1 * refl1 q w hw1) F.b = F.b := by
-        rw [LinearEquiv.mul_apply, gb, fb]
-      have hgY := hR.apply_mem_Y hg hfa hfb (by rw [LinearEquiv.mul_apply, gc, fc])
-        (by rw [LinearEquiv.mul_apply, gc', fc'])
+        rw [mul_apply_eq_comp, gb, fb]
+      have hgY := hR.apply_mem_Y hg hfa hfb (by rw [mul_apply_eq_comp, gc, fc])
+        (by rw [mul_apply_eq_comp, gc', fc'])
         (hs _ hg (even_finrank_commSpace_refl1_mul hq hv1 hw1)
           (comm_t_of_fix_YS F hq hg hfa hfb)) hz
-      rwa [LinearEquiv.mul_apply] at hgY
+      rwa [mul_apply_eq_comp] at hgY
     · obtain ⟨sa, sb, sc, sc'⟩ := Frame.siegel_fix hu hw hu0 hw0 huw
       have hg := eichler_mem_orthogonalGroup q u w
       exact hR.apply_mem_Y hg sa sb sc sc'
@@ -191,7 +191,7 @@ theorem omega_bound_YS [FiniteDimensional (ZMod 2) V] [Finite V]
       have hline : ∀ z ∈ Y'', z = 0 ∨ z = y₀ := by
         intro z hz
         have hy₀0' : (⟨y₀, hy₀⟩ : Y'') ≠ 0 := fun h0 => hy₀0 (congrArg Subtype.val h0)
-        obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' _ hy₀0').mp h1 ⟨z, hz⟩
+        obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hy₀0').mp h1 ⟨z, hz⟩
         have hc' : c • y₀ = z := congrArg Subtype.val hc
         rcases Frame.zmod2_cases_YR c with rfl | rfl
         · left; rw [← hc', zero_smul]

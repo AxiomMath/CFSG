@@ -21,7 +21,7 @@ theorem single_mem_range_root [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ
       LinearMap.range ((act7 (e7Data_valid.xm K γ a) : V K →ₗ[K] V K) - 1)) :
     pr μ γ = 1 := by
   obtain ⟨v, hv⟩ := h
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, act7_xm] at hv
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, act7_xm] at hv
   have hsm : a • e7Data.rootOp K γ v = Finsupp.single μ 1 := by
     rw [← hv]; abel
   have hr : (Finsupp.single μ 1 : V K) ∈ LinearMap.range (e7Data.rootOp K γ) := by
@@ -53,22 +53,22 @@ theorem move_normal_form4 [CharP K 2] {a : K} {δ : Fin (Tag.rank .E7) → ℤ} 
     intro x
     have h1 : act7 (u⁻¹ * e7Data_valid.xm K theta4 a) x =
         act7 u⁻¹ (act7 (e7Data_valid.xm K theta4 a) x) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     have h2 : act7 (e7Data_valid.xm K theta4 a * u⁻¹) x =
         act7 (e7Data_valid.xm K theta4 a) (act7 u⁻¹ x) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     rw [← h1, ← h2, hucomm' a]
   have hinv : ∀ s : V K, act7 u⁻¹ (act7 u s) = s := by
     intro s
     have h1 : act7 (u⁻¹ * u) s = act7 u⁻¹ (act7 u s) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     rw [← h1, inv_mul_cancel]
     simp [act7_one]
   have hkey : ∀ x : V K,
       act7 u⁻¹ (((act7 (e7Data_valid.xm K theta4 a) : V K →ₗ[K] V K) - 1) x) =
         ((act7 (e7Data_valid.xm K theta4 a) : V K →ₗ[K] V K) - 1) (act7 u⁻¹ x) := by
     intro x
-    simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe, map_sub, hcomm]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm]
   have hμ1 : pr μ theta4 = 1 := by
     refine single_mem_range_root isRoot_theta4 (a := a) ?_
     rw [hline, LinearMap.mem_range] at hqr
@@ -81,7 +81,7 @@ theorem move_normal_form4 [CharP K 2] {a : K} {δ : Fin (Tag.rank .E7) → ℤ} 
   have hN : ∀ s : V K, act7 (n * u⁻¹) (act7 u s) = act7 n s := by
     intro s
     have h1 : act7 (n * u⁻¹) (act7 u s) = act7 n (act7 u⁻¹ (act7 u s)) := by
-      rw [act7_mul, LinearEquiv.mul_apply]
+      rw [act7_mul, mul_apply_eq_comp]
     rw [h1, hinv]
   have hval : act7 (n * u⁻¹) (c • act7 g (Finsupp.single (a0 : Fin e7Data.d) 1)) =
       c₀ • (Finsupp.single γ 1 : V K) := by

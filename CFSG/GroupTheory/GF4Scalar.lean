@@ -152,7 +152,7 @@ theorem even_mQuot_of_gf4 {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v
   rw [hrel]
   have h4 : 4 ^ (aW - aU) = 2 ^ (2 * (aW - aU)) := by
     rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul]
-  rw [h4, padicValNat.prime_pow]
+  rw [h4, Nat.padicValNat_def, multiplicity_base_pow (by norm_num : 1 < 2)]
   exact even_two_mul _
 
 theorem even_mQuot_fixV_of_gf4 (hW : ∀ w : W, w ^ 2 = 1) {ω : MulAut W}

@@ -306,7 +306,7 @@ theorem not_comm_Nbar_of_bad (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     have h1 := cl_a_mem_Vt ht
     rw [← hcs] at h1
     obtain ⟨y, hy⟩ := mem_commSpace.mp h1
-    rw [OneMemClass.coe_one, LinearEquiv.coe_one, id_eq, sub_self] at hy
+    rw [OneMemClass.coe_one, FunLike.coe_one_eq_id, id_eq, sub_self] at hy
     exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne hy.symm
   exact hσ1 (eq_t_of_commSpace_eq_of_comm D hm2 hmin hσM hσt hσ1' hσV hcs hN)
 

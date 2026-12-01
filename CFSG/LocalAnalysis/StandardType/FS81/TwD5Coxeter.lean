@@ -402,7 +402,7 @@ theorem card_wE6_dvd
             MonoidHom.range_eq_map φ
       _ = (Subgroup.closure (Set.range
             (CoxeterMatrix.E₆).toCoxeterSystem.simple)).map φ := by
-            rw [(CoxeterMatrix.E₆).toCoxeterSystem.subgroup_closure_range_simple]
+            rw [(CoxeterMatrix.E₆).toCoxeterSystem.subgroupClosure_range_simple]
       _ = Subgroup.closure (φ '' Set.range
             (CoxeterMatrix.E₆).toCoxeterSystem.simple) := MonoidHom.map_closure φ _
       _ = Subgroup.closure (Set.range (wE6Gen ε)) := by

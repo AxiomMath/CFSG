@@ -98,6 +98,7 @@ theorem gensL_smul
   change wAct v0 (genK ⟨k, hk⟩)⁻¹⁻¹ x = _
   rw [inv_inv]
 
+open scoped Pointwise in
 theorem closure_gensL :
     Subgroup.closure (gensL '' {k | k < 17}) = H6K := by
   have e : gensL '' {k | k < 17} = (Set.range genK)⁻¹ := by

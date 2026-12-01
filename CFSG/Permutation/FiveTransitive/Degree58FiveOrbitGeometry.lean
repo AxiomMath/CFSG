@@ -29,8 +29,8 @@ private theorem seven_fixed_le_twentyThree
     have hs := Finset.card_le_univ g.val.support
     rw [hcard] at hs
     omega
-  let a : Function.End X := g.val.toFun
-  have ha : a ^ 7 = 1 := by
+  let a : X → X := g.val.toFun
+  have ha : a^[7] = id := by
     funext x
     change (g ^ 7).val x = x
     rw [← hg,pow_orderOf_eq_one]

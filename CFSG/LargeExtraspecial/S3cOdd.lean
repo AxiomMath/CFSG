@@ -22,7 +22,7 @@ theorem commSpace_mul_le (g h : V ≃ₗ[ZMod 2] V) :
     commSpace (g * h) ≤ commSpace g ⊔ commSpace h := by
   intro y hy
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
-  rw [show (g * h) v - v = (g (h v) - h v) + (h v - v) by rw [LinearEquiv.mul_apply]; abel]
+  rw [show (g * h) v - v = (g (h v) - h v) + (h v - v) by rw [mul_apply_eq_comp]; abel]
   exact Submodule.add_mem_sup (mem_commSpace.mpr ⟨h v, rfl⟩) (mem_commSpace.mpr ⟨v, rfl⟩)
 
 theorem commSpace_pow_le (g : V ≃ₗ[ZMod 2] V) (k : ℕ) : commSpace (g ^ k) ≤ commSpace g := by
@@ -68,7 +68,7 @@ theorem apply_u_of_commute [FiniteDimensional (ZMod 2) V] {x s : V ≃ₗ[ZMod 2
   have hsuC : s u ∈ commSpace x := by
     obtain ⟨v, hv⟩ := mem_commSpace.mp huC
     refine mem_commSpace.mpr ⟨s v, ?_⟩
-    rw [← hv, map_sub, ← LinearEquiv.mul_apply, ← hsx, LinearEquiv.mul_apply]
+    rw [← hv, map_sub, ← mul_apply_eq_comp, ← hsx, mul_apply_eq_comp]
   rw [hcomm] at hsuC
   obtain ⟨c, d, hcd⟩ := Submodule.mem_span_pair.mp hsuC
   rcases zmod2_eq_zero_or_eq_one c with rfl | rfl <;>
@@ -151,7 +151,7 @@ theorem card_commute_le_two [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.No
         rw [hx', map_sub, CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply']
         rfl
       have htι' : Commute t ι⁻¹ := (Commute.inv_right htι)
-      rw [e, ← LinearEquiv.mul_apply, htι'.eq, LinearEquiv.mul_apply, hfix1 _ hy']
+      rw [e, ← mul_apply_eq_comp, htι'.eq, mul_apply_eq_comp, hfix1 _ hy']
     have htw : t w = w := by
       obtain ⟨y, hy, y', hy', rfl⟩ := Submodule.mem_sup.mp (hcommι hwι)
       rw [map_add, hfix1 y hy, hfix2 y' hy']
@@ -171,7 +171,7 @@ theorem card_commute_le_two [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.No
     have hcι : (s⁻¹ * s') * ι = ι * (s⁻¹ * s') :=
       ((Commute.inv_left hsι).mul_left hs'ι).eq
     have h1 := hZ (s⁻¹ * s') (mul_mem (inv_mem hs) hs') hcι (by
-      rw [LinearEquiv.mul_apply, ← heq,
+      rw [mul_apply_eq_comp, ← heq,
         CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply'])
     have : s = s' := by
       calc s = s * (s⁻¹ * s') := by rw [h1, mul_one]

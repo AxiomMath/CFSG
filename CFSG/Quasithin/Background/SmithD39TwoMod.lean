@@ -173,7 +173,8 @@ theorem rk_le_two_mul_rk_fixed [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {b : Γ} (
   have h1 := B1More.card_map_mul_card_inf_ker R f
   have h2 : rk ↥(R.map f) + rk ↥(R ⊓ f.ker) = rk ↥R := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
   rw [hker] at h2
   have h3 : rk ↥(R.map f) ≤ rk ↥F := rk_mono hmap
   omega
@@ -457,10 +458,12 @@ theorem nB_map_le {Q : Type*} [CommGroup Q] [Finite Q] [MulDistribMulAction ↥M
   have h2 := B1More.card_map_mul_card_inf_ker (U ⊓ fixV A) π
   have h1' : rk ↥(U.map π) + rk ↥(U ⊓ π.ker) = rk ↥U := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
   have h2' : rk ↥((U ⊓ fixV A).map π) + rk ↥(U ⊓ fixV A ⊓ π.ker) = rk ↥(U ⊓ fixV A) := by
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h2]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h2]
   have h3 : rk ↥((U ⊓ fixV A).map π) ≤ rk ↥(U.map π ⊓ F) := rk_mono himg
   have h4 : rk ↥(U.map π ⊓ F) ≤ rk ↥(U.map π) := rk_mono inf_le_left
   have h5 : rk ↥(U ⊓ fixV A ⊓ π.ker) ≤ rk ↥(U ⊓ π.ker) :=
@@ -500,7 +503,8 @@ theorem rk_fixV_sub_lt (hW : ∀ w : W, w ^ 2 = 1) {X A B₁ : Subgroup (MulAut 
     have hrkaut : rk ↥(autSub A U) + rk ↥(A ⊓ centSub U) = rk ↥A := by
       have h1 := card_autSub_mul hU
       unfold rk
-      rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
+      simp only [Nat.padicValNat_def]
+      rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
     have hrkB : rk ↥B₁ ≤ rk ↥(A ⊓ centSub U) := rk_mono hcentLe
     have hpos : 0 < rk ↥(autSub A U) := by
       have h2 : IsPGroup 2 ↥(autSub A U) := fun g =>

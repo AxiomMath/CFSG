@@ -118,7 +118,7 @@ theorem specialLinearGroup_map_transvection (ι : K →+* F) {n : ℕ} {a b : Fi
       SpecialLinearGroup.transvection hab (ι c) := by
   apply Subtype.ext
   ext i j
-  rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
     Matrix.add_apply, Matrix.add_apply, single_apply, single_apply, Matrix.one_apply,
     Matrix.one_apply]

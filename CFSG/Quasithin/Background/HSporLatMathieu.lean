@@ -319,29 +319,30 @@ open CFSG.Sporadic.Mathieu (m24a m24b m24_hyp)
 
 noncomputable def m24Ctx' :
     LatCtx ↥CFSG.Blueprint.NativeSporadic.M24 24 (List ℕ) :=
-  m24Ctx
+  m24Ctx m24Lat_of_cert
 
 theorem m24_J' :
-    m24Ctx'.J = 13 := m24_J
+    m24Ctx'.J = 13 := m24_J m24Lat_of_cert
 
 theorem m24_indexThree :
     IndexThree (⊤ : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24) := by
-  have hO : m24Ctx'.D.O.lbl.size = 239085 := m24_O_size
+  have hO : m24Ctx'.D.O.lbl.size = 239085 := m24_O_size m24Lat_of_cert
   have hsz : ∀ j < m24Ctx'.J,
       m24Ctx'.D.Om[j]!.lbl.size = 1 ∨ 3 ∣ m24Ctx'.D.Om[j]!.lbl.size := by
     intro j hj
     rw [m24_J'] at hj
-    change m24Ctx.D.Om[j]!.lbl.size = 1 ∨ 3 ∣ m24Ctx.D.Om[j]!.lbl.size
-    rw [om_size_eq m24_Om_map (by simpa using hj)]
+    change (m24Ctx m24Lat_of_cert).D.Om[j]!.lbl.size = 1 ∨
+      3 ∣ (m24Ctx m24Lat_of_cert).D.Om[j]!.lbl.size
+    rw [om_size_eq (m24_Om_map m24Lat_of_cert) (by simpa using hj)]
     interval_cases j <;> decide
   exact latIndexThree m24Ctx' (by rw [hO]; decide) (by rw [hO]; norm_num) hsz
 
 theorem m24_two_le_nPrime :
     2 ≤ nPrime (⊤ : Subgroup ↥CFSG.Blueprint.NativeSporadic.M24) := by
-  have hO : m24Ctx'.D.O.lbl.size = 239085 := m24_O_size
+  have hO : m24Ctx'.D.O.lbl.size = 239085 := m24_O_size m24Lat_of_cert
   refine latTwoLeNPrime m24Ctx' (j := 7) (by rw [hO]; decide) (by rw [m24_J']; norm_num) ?_
-  change m24Ctx.D.Om[7]!.lbl.size = 3
-  rw [om_size_eq m24_Om_map (by decide)]
+  change (m24Ctx m24Lat_of_cert).D.Om[7]!.lbl.size = 3
+  rw [om_size_eq (m24_Om_map m24Lat_of_cert) (by decide)]
   decide
 
 end M24

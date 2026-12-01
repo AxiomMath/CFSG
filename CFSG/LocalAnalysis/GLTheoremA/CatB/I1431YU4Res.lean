@@ -45,14 +45,14 @@ theorem resW_mul {W : Submodule K (HypIndex 2 0 → K)} {x y : GL (HypIndex 2 0)
     (hxy : ∀ w ∈ W, ((x * y : GL (HypIndex 2 0) K) : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *ᵥ w ∈ W) :
     resW (x * y) hxy = resW x hx * resW y hy := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  rw [Module.End.mul_apply, resW_apply, resW_apply, resW_apply, Units.val_mul,
+  rw [mul_apply_eq_comp, resW_apply, resW_apply, resW_apply, Units.val_mul,
     Matrix.mulVec_mulVec]
 
 omit [Finite K] [CharP K 2] in
 theorem resW_one {W : Submodule K (HypIndex 2 0 → K)} (hW : ∀ w ∈ W, (1 : GL (HypIndex 2 0) K) *ᵥ w ∈ W) :
     resW (1 : GL (HypIndex 2 0) K) hW = 1 := by
   refine LinearMap.ext fun w => Subtype.ext ?_
-  rw [resW_apply, Module.End.one_apply, Units.val_one, Matrix.one_mulVec]
+  rw [resW_apply, one_apply_eq_self, Units.val_one, Matrix.one_mulVec]
 
 @[expose] noncomputable def restrMat {h : UnitaryFieldData 2 3 K} {W : Submodule K (HypIndex 2 0 → K)}
     (b : Module.Basis (Fin 2) K W) (X : Subgroup (hypSU h 2 0)) (hX : X ≤ isoStabilizer h 2 0 W)

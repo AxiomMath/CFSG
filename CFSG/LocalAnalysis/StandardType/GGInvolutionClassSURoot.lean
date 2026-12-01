@@ -187,7 +187,7 @@ theorem exists_conj_ggInvSU_of_mat_eq {σ : F ≃+* F} {n : ℕ} (hn : 2 ≤ n) 
   calc x = x * (xb * yβ * xb) * (xb * yβ * xb)⁻¹ := by group
     _ = xb * yβ * xb * ggInvSU σ n 1 * (xb * yβ * xb)⁻¹ := by rw [hxa]
 
-variable {f : ℕ} [Fact (Nat.Prime 2)]
+variable {f : ℕ}
 
 theorem exists_conj_ggInvSU_of_longRoot (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ}
     {γ : Fin (rootDatum hF n).rank → ℤ} (hγ : GGLongRoot (rootDatum hF n) γ)

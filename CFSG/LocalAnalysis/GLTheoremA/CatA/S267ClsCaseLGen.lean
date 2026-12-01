@@ -328,9 +328,9 @@ theorem glaPLayer_ne_bot_of_subBlock_supp (hp : p.Prime) (hA : ∀ a : ↥Aε, a
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply glEquiv.injective
     refine linearEquiv_ext_of_isCompl hU'W' (fun u hu => ?_) fun w hw => ?_
-    · rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hxfix u hu,
+    · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hxfix u hu,
         hxfix _ (hgU u hu)]
-    · rw [map_mul, map_mul, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgW w hw,
+    · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hgW w hw,
         hgW _ (hxW' w hw)]
   have hJ'C : J' ≤ C := by
     refine le_inf ?_ ((blkI_le_blkSub β U' W').trans hcent)
@@ -343,7 +343,7 @@ theorem glaPLayer_ne_bot_of_subBlock_supp (hp : p.Prime) (hA : ∀ a : ↥Aε, a
       intro v
       have hgx2 : g * (x : GL ι K) = x * g := Subgroup.mem_centralizer_singleton_iff.mp hgx
       simp only [glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
-      rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, ← map_mul, ← map_mul, hgx2]
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx2]
     obtain ⟨hgJU, hgJW⟩ := preserves_of_comm_supported (glRep Aε) hp hA hpK hJ hJ' _ hgx'
     have hFU : ∀ v ∈ U, projI (glRep Aε) F v = 0 := fun v hv => by
       rw [hPF, show projI (glRep Aε) I v = 0 from hv, map_zero]
@@ -404,7 +404,7 @@ theorem semiMap_preserves_of_semiConj (A : GL ι K) (σ : K ≃+* K) {y : GL ι 
   have hay : ∀ v, a (glEquiv y v) = (c : K) • glEquiv y (a v) := by
     intro v
     have h := ModelGen.glEquiv_semiConj_apply A σ y v
-    rw [hconj, map_mul, LinearEquiv.mul_apply, glEquiv_scalar_apply] at h
+    rw [hconj, map_mul, mul_apply_eq_comp, glEquiv_scalar_apply] at h
     exact h.symm
   have hfixU : ∀ v, glEquiv y v = v → v ∈ U := by
     intro v hv

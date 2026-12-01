@@ -65,7 +65,7 @@ private theorem apply_mem_fixedSubmodule_of_commute {V : Type} [AddCommGroup V] 
   rw [QuadraticSetConjugationTransport.mem_fixedSubmodule_iff] at hu ⊢
   intro d hd
   have h1 : ρ d (ρ x u) = ρ x (ρ d u) := by
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, ← hx d hd]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, ← hx d hd]
   rw [h1, hu d hd]
 
 theorem lt_commRank_of_centralizes_fittingSubgroup {p : ℕ} {P T B : Subgroup G} {e : ℕ}

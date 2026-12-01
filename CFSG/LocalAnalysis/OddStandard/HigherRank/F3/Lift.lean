@@ -362,7 +362,7 @@ theorem HasCleanFullClassBMember.lift {L Q : Type} [Group L] [Finite L] [Group Q
       rw [Subgroup.mem_centralizer_singleton_iff] at hx
       rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       rw [← hπu]
-      simpa using congrArg π hx
+      simpa [Commute, SemiconjBy] using congrArg π hx
     have h := hchain.inf_of_le hcentle
     rwa [inf_eq_left.mpr hJcent] at h
   have hu'_not_center : u' ∉ center L := by

@@ -31,8 +31,8 @@ theorem td4_abelian_of_isSubnormal_of_isSolvable (hK : (-1 : K0ˣ) ≠ 1) [Finit
   set C := Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) with hC
   set Q := (slB σ hσ).range with hQ
   have hBc : ∀ B : SL(2, K0), slB σ hσ B ∈ C := fun B => by
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← slB_neg_one hσ, ← map_mul, ← map_mul,
-      ← neg_one_mul_comm_SL2]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul,
+      ← map_mul, ← neg_one_mul_comm_SL2]
   have hQC : Q ≤ C := by
     rintro _ ⟨B, rfl⟩
     exact hBc B
@@ -57,7 +57,7 @@ theorem td4_abelian_of_isSubnormal_of_isSolvable (hK : (-1 : K0ˣ) ≠ 1) [Finit
   set QA := (slLong σ hσ).range with hQA
   have hQAC : QA ≤ C := by
     rintro _ ⟨A, rfl⟩
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
       ← neg_one_mul_comm_SL2]
   have hQAqs : CFSG.IsQuasisimple QA :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (slLong_injective hσ))

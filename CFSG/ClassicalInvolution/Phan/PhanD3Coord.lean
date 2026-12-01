@@ -102,7 +102,7 @@ theorem frame1_comm_frame0 (ε : F) (hε : ε ≠ 0) (h4 : (4 : F) ≠ 0) :
       (frame1 ε hε h4).La (-1) * (frame0 (F := F)).La (-1) := by
   refine LinearEquiv.ext fun x => ?_
   rw [vecXY_eta x]
-  simp only [LinearEquiv.mul_apply, La_neg_one_frame0, La_neg_one_frame1]
+  simp only [mul_apply_eq_comp, La_neg_one_frame0, La_neg_one_frame1]
   ext s
   rcases s with i | i <;> fin_cases i <;> simp [neg_div]
 
@@ -111,7 +111,7 @@ theorem frame2_comm_frame1 (ε : F) (hε : ε ≠ 0) (h4 : (4 : F) ≠ 0) :
       (frame1 ε hε h4).La (-1) * (frame2 (F := F)).La (-1) := by
   refine LinearEquiv.ext fun x => ?_
   rw [vecXY_eta x]
-  simp only [LinearEquiv.mul_apply, La_neg_one_frame2, La_neg_one_frame1]
+  simp only [mul_apply_eq_comp, La_neg_one_frame2, La_neg_one_frame1]
   ext s
   rcases s with i | i <;> fin_cases i <;> simp [neg_div]
 

@@ -146,13 +146,17 @@ theorem s1611e3_case9_cent_seven {D : Data G} (h : S1611e3Std D) {V₀ V L : Sub
       have hprod := Subgroup.card_mul_index (H := F.subgroupOf Mb)
       rw [h0, mul_zero] at hprod
       exact Nat.card_pos.ne' hprod.symm
+    rw [Nat.padicValNat_def] at hMb7 hF7
     have hprod := Subgroup.card_mul_index (H := F.subgroupOf Mb)
-    rw [hcardF] at hprod
-    have hmul := padicValNat.mul (p := 7) (Nat.card_pos (α := ↥F)).ne' hidxne
-    rw [hprod, hMb7, hF7] at hmul
-    have hzero : padicValNat 7 (F.subgroupOf Mb).index = 0 := by omega
+    have hcardMb : Nat.card ↥Mb = Nat.card ↥F * (F.subgroupOf Mb).index := by
+      rw [← hprod, hcardF]
+    have hmul := Nat.multiplicity_mul (p := 7) (a := Nat.card ↥F)
+      (b := (F.subgroupOf Mb).index) (Nat.card_pos (α := ↥F)).ne' hidxne
+    have hzero : multiplicity 7 (F.subgroupOf Mb).index = 0 := by
+      rw [hcardMb, hmul, hF7] at hMb7
+      omega
     intro h7dvd
-    exact ((dvd_iff_padicValNat_ne_zero (p := 7) hidxne).mp h7dvd) hzero
+    exact ((dvd_iff_multiplicity_ne_zero (p := 7) hidxne).mp h7dvd) hzero
   have hPF : Pm ≤ F :=
     s1611e3_c9centb_le_of_isPGroup_of_index_not_dvd hFM hnormF hPmMb hPm7 hidx
   have hPmE : Pm ⊓ E = ⊥ := by
@@ -218,7 +222,7 @@ theorem s1611e3_case9_cent_seven {D : Data G} (h : S1611e3Std D) {V₀ V L : Sub
   have hcardP : Nat.card (P : Subgroup ↥C) = Nat.card Pm :=
     (Subgroup.card_map_of_injective (K := (P : Subgroup ↥C)) C.subtype_injective).symm
   have h7pow : Nat.card (P : Subgroup ↥C) = 7 ^ padicValNat 7 (Nat.card C) := by
-    rw [Sylow.card_eq_multiplicity P, Nat.factorization_def _ (Fact.out : Nat.Prime 7)]
+    rw [Sylow.card_eq_multiplicity P, Nat.factorization_def _ (Fact.out : Nat.Prime 7), Nat.padicValNat_def]
   have hk : padicValNat 7 (Nat.card C) ≤ 1 := by
     have h1 : 7 ^ padicValNat 7 (Nat.card C) ≤ 7 ^ 1 := by
       rw [pow_one, ← h7pow, hcardP]

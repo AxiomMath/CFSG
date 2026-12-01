@@ -29,7 +29,7 @@ theorem nat_card_centralizer_eq_ccardB (f : F7) :
   rw [← ccard_eq_ccardB]
   unfold ccard
   refine Nat.card_congr (Equiv.subtypeEquivRight fun c => ?_)
-  rw [mem_centralizer_singleton_iff, and_self]
+  simp [mem_centralizer_singleton_iff, Commute, SemiconjBy]
 
 theorem F7_nm4_forced : ∀ f : F7, IsInv f → nm7 (f : Amb 7) = 4 →
     (f : Amb 7).2 = 1 ∨ ¬ (Nat.card (centralizer ({f} : Set F7)) ∣ 1152) := by

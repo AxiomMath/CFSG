@@ -86,7 +86,7 @@ theorem Setup.centralizes_of_perfect (h : Setup G L z) {P : Subgroup G} (hPL : P
       exact hperf hp
     obtain ⟨q, hq, hqp⟩ := Subgroup.mem_map.1 this
     exact (Subtype.ext hqp : q = ⟨p, hp⟩) ▸ hq
-  have h1 : κ ⟨p, hp⟩ = 1 := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker κ hmem)
+  have h1 : κ ⟨p, hp⟩ = 1 := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker κ hmem)
   have h2 : y * p * y⁻¹ = p := mul_inv_eq_one.1 (congrArg Subtype.val h1)
   rw [mem_centralizer_singleton_iff]
   calc p * y = y * p * y⁻¹ * y := by rw [h2]
@@ -127,8 +127,8 @@ theorem perfect_map {A B : Type*} [Group A] [Group B] (φ : A →* B) {P : Subgr
 theorem factorization_order_twoSuz : (896690995200 : ℕ).factorization 2 = 14 := by
   rw [Nat.factorization_def _ Nat.prime_two]
   have : (896690995200 : ℕ) = 2 ^ 14 * 54729675 := by norm_num
-  rw [this, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [this, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 end Counting
 

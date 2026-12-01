@@ -50,18 +50,16 @@ theorem sylowNoDouble_of_sylow_overgroups [Finite Γ] {S : Subgroup Γ} (hS : Is
 
 section HS
 
-variable [HSLat]
-
-theorem hs_overgroups : ∀ Z : Subgroup (J hsData), hsCtx.S ≤ Z → Z ≠ ⊤ →
+theorem hs_overgroups : ∀ Z : Subgroup (J hsData), (hsCtx hsLat_of_cert).S ≤ Z → Z ≠ ⊤ →
     ∃ N ∈ [7680, 10752], Nat.card Z ∣ N := by
   intro Z hSZ hZ
-  obtain ⟨j, hj, rfl⟩ := hs_complete Z hSZ
+  obtain ⟨j, hj, rfl⟩ := hs_complete hsLat_of_cert Z hSZ
   have hj5 : j < 5 := by
     by_contra h
     apply hZ
     simp [memberOrTop, h]
-  have e : memberOrTop 5 hsCtx.Y j = hsCtx.Y j := by simp [memberOrTop, hj5]
-  rw [e, hs_member_card j hj5]
+  have e : memberOrTop 5 (hsCtx hsLat_of_cert).Y j = (hsCtx hsLat_of_cert).Y j := by simp [memberOrTop, hj5]
+  rw [e, hs_member_card hsLat_of_cert j hj5]
   interval_cases j
   · exact ⟨7680, by simp, by norm_num⟩
   · exact ⟨7680, by simp, by norm_num⟩
@@ -70,10 +68,10 @@ theorem hs_overgroups : ∀ Z : Subgroup (J hsData), hsCtx.S ≤ Z → Z ≠ ⊤
   · exact ⟨7680, by simp, by norm_num⟩
 
 theorem oddIndexBound_HS_lat : OddIndexBound ↥(J hsData) [7680, 10752] :=
-  oddIndexBound_of_sylow_overgroups hs_S_sylow hs_overgroups
+  oddIndexBound_of_sylow_overgroups (hs_S_sylow hsLat_of_cert) hs_overgroups
 
 theorem sylowNoDouble_HS_lat : SylowNoDouble ↥(J hsData) :=
-  sylowNoDouble_of_sylow_overgroups hs_S_sylow hs_overgroups (by
+  sylowNoDouble_of_sylow_overgroups (hs_S_sylow hsLat_of_cert) hs_overgroups (by
     intro N hN
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hN
     rcases hN with rfl | rfl <;> refine ⟨by norm_num, ?_⟩ <;> simp [Nat.primeFactors] <;> decide)

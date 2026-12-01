@@ -287,6 +287,7 @@ theorem mem_zpowers_of_commute_titsX13
   set Z := Subgroup.zpowers titsX13A
   have hZC : Z ≤ C := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.refl _
   have hcC : c ∈ C := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hc

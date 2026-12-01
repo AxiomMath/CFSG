@@ -27,7 +27,7 @@ theorem inv_apply_mem_of_forall (u : (Module.End (ZMod 2) S)ˣ) (N : Submodule (
   obtain ⟨w, hw, rfl⟩ := hv
   have : ((u⁻¹ : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S)
       ((u : Module.End (ZMod 2) S) w) = w := by
-    rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one]
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one]
     rfl
   show ((u⁻¹ : (Module.End (ZMod 2) S)ˣ) : Module.End (ZMod 2) S)
     ((u : Module.End (ZMod 2) S) w) ∈ N
@@ -50,7 +50,7 @@ theorem sup_invariant {Y A : Subgroup (Module.End (ZMod 2) S)ˣ} {N : Submodule 
   · intro v hv
     simpa using hv
   · intro x y _ _ hx hy v hv
-    rw [Units.val_mul, Module.End.mul_apply]
+    rw [Units.val_mul, mul_apply_eq_comp]
     exact hx _ (hy v hv)
   · intro x _ hx
     exact inv_apply_mem_of_forall x N hx
@@ -165,7 +165,7 @@ theorem a6_irreducible
       have h2 : eY ⟨y, hy⟩ ∈ (restrictHom σ M hMσ).ker := by rw [hk]; trivial
       have h3 : restrictHom σ M hMσ (eY ⟨y, hy⟩) = 1 := h2
       have h4 := congrArg (fun f : M ≃ₗ[ZMod 2] M => ((f ⟨v, hv⟩ : M) : S)) h3
-      simp only [restrictHom_apply, LinearEquiv.coe_one, id_eq] at h4
+      simp only [restrictHom_apply, FunLike.coe_one_eq_id, id_eq] at h4
       rw [hσ, MulEquiv.symm_apply_apply] at h4
       exact h4
   have hdimM : Module.finrank (ZMod 2) M ≤ 6 := (Submodule.finrank_le M).trans hdim

@@ -99,7 +99,7 @@ theorem pow_apply_mem {v : E ≃ₗ[ZMod 2] E} (M : Submodule (ZMod 2) E)
   | zero => intro x hx; simpa using hx
   | succ n ih =>
     intro x hx
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact hvM _ (ih x hx)
 
 
@@ -142,12 +142,12 @@ theorem finrank_half [Module.Finite (ZMod 2) E] {s v : E ≃ₗ[ZMod 2] E}
   have hsw' : ∀ x, s (w x) = w⁻¹ (s x) := by
     intro x
     have := congrArg (fun f : E ≃ₗ[ZMod 2] E => f (s x)) hsw
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [mul_self_apply hs] at this
     exact this
   have hwM : ∀ x ∈ M, w x ∈ M := pow_apply_mem M hvM (k + 1)
   have hwfpf : ∀ x ∈ M, w x = x → x = 0 := fun x hx hwx =>
-    hfpf x hx (by rw [← hww, LinearEquiv.mul_apply, hwx, hwx])
+    hfpf x hx (by rw [← hww, mul_apply_eq_comp, hwx, hwx])
   have hTM : ∀ x ∈ M, sub1 w x ∈ M := fun x hx => by
     rw [sub1_apply]; exact M.sub_mem (hwM x hx) hx
   have hinj : Function.Injective ((sub1 w).restrict hTM) := by
@@ -176,7 +176,7 @@ theorem finrank_half [Module.Finite (ZMod 2) E] {s v : E ≃ₗ[ZMod 2] E}
     have h3 : s x + w (s x) = w m := by
       have := congrArg w h2
       have hww' : ∀ y, w (w⁻¹ y) = y := fun y => by
-        rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl
+        rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl
       rw [map_add, hww'] at this
       exact this
     have hu : w ((s x : E) + x + m) = (s x : E) + x + m := by
@@ -238,12 +238,12 @@ theorem finrank_biSup_eq_sum {ι : Type*} [DecidableEq ι] [Module.Finite (ZMod 
       have hπa : π a * π a = π a := hπ a (Finset.mem_insert_self a S)
       have hfix : π a x = x := by
         obtain ⟨y, rfl⟩ := hY a (Finset.mem_insert_self a S) hxa
-        rw [← Module.End.mul_apply, hπa]
+        rw [← mul_apply_eq_comp, hπa]
       have hker : (⨆ i ∈ S, Y i) ≤ LinearMap.ker (π a) := by
         refine iSup₂_le fun i hi => ?_
         intro z hz
         obtain ⟨y, rfl⟩ := hY i (hS i hi) hz
-        rw [LinearMap.mem_ker, ← Module.End.mul_apply,
+        rw [LinearMap.mem_ker, ← mul_apply_eq_comp,
           horth a (Finset.mem_insert_self a S) i (hS i hi) (fun h => ha (h ▸ hi))]
         rfl
       have h0 : π a x = 0 := LinearMap.mem_ker.1 (hker hxS)
@@ -265,7 +265,7 @@ theorem sum_le_finrank_range_sub1 [Module.Finite (ZMod 2) E] (s : E ≃ₗ[ZMod 
     rintro _ ⟨x, ⟨y, rfl⟩, rfl⟩
     refine ⟨s y - y, ?_⟩
     have := congrArg (fun f : Module.End (ZMod 2) E => f y) (hcomm i hi)
-    simp only [Module.End.mul_apply, LinearEquiv.coe_coe] at this
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at this
     rw [sub1_apply, map_sub, ← this]
   have h1 := finrank_biSup_eq_sum S π hπ horth Y hY
   have h2 : (⨆ i ∈ S, Y i : Submodule (ZMod 2) E) ≤ LinearMap.range (sub1 s) := by
@@ -585,11 +585,11 @@ theorem fpf_of_mem_range {u w : K × K} (hd : det2 u w ≠ 0) (hK : ∀ k : K, �
   set x := lineProj ρ u y with hxdef
   have hfull : fullSum ρ x = 0 := by
     have := LinearMap.congr_fun (fullSum_mul_lineProj h hodd u) y
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hu : ∀ k : K, opE ρ (k • u) x = x := by
     intro k
     have := LinearMap.congr_fun (opE_mul_lineProj h k u) y
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hw' : ∀ k : K, opE ρ (k • w) x = x := by
     intro k
     obtain ⟨n, rfl⟩ := hK k
@@ -597,7 +597,7 @@ theorem fpf_of_mem_range {u w : K × K} (hd : det2 u w ≠ 0) (hK : ∀ k : K, �
       intro n
       induction n with
       | zero => simp
-      | succ n ih => rw [pow_succ', LinearEquiv.mul_apply, ih, hw]
+      | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hw]
     rw [Nat.cast_smul_eq_nsmul, opE, map_nsmul_eq_pow h]
     exact hpow n
   have hlu : lineSum ρ u x = x := by
@@ -613,7 +613,7 @@ theorem fpf_of_mem_range {u w : K × K} (hd : det2 u w ≠ 0) (hK : ∀ k : K, �
     rw [Finset.sum_const, Finset.card_univ]
     exact e_odd_nsmul _ hodd
   have hfx : fullSum ρ x = x := by
-    rw [← lineSum_mul_lineSum h hd, Module.End.mul_apply, hlw, hlu]
+    rw [← lineSum_mul_lineSum h hd, mul_apply_eq_comp, hlw, hlu]
   rw [← hfx, hfull]
 
 end Rank
@@ -637,9 +637,9 @@ theorem conj_ne_zero {g : E ≃ₗ[ZMod 2] E} {P : Module.End (ZMod 2) E} (hP : 
   apply hP
   ext x
   have := LinearMap.congr_fun h0 (g x)
-  simp only [Module.End.mul_apply, LinearEquiv.coe_coe, LinearMap.zero_apply] at this
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, LinearMap.zero_apply] at this
   have h1 : g⁻¹ (g x) = x := by
-    rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+    rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
   rw [h1] at this
   simpa using this
 
@@ -698,12 +698,12 @@ theorem card_le_finrank_range_sub1 [Module.Finite (ZMod 2) E]
       rintro _ ⟨y, rfl⟩
       refine ⟨s y, ?_⟩
       have := LinearMap.congr_fun (hcomm u) y
-      simpa [Module.End.mul_apply] using this.symm
+      simpa [mul_apply_eq_comp] using this.symm
     have hvM : ∀ x ∈ M, (ρ w) x ∈ M := by
       rintro _ ⟨y, rfl⟩
       refine ⟨ρ w y, ?_⟩
       have := LinearMap.congr_fun (opE_mul_lineProj_comm h w u) y
-      simpa [Module.End.mul_apply, opE] using this.symm
+      simpa [mul_apply_eq_comp, opE] using this.symm
     have hfpf : ∀ x ∈ M, (ρ w) x = x → x = 0 := fun x hx hwx =>
       fpf_of_mem_range h hodd hw hK hx hwx
     have := finrank_half M hs hsv hm hvm hsM hvM hfpf

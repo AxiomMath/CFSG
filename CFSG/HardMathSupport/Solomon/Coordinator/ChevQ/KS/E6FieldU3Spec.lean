@@ -100,10 +100,10 @@ theorem no_entrywise_conj_rootSL2_HSL {α a₂ : Fin Tag.E6.rank → ℤ} (hα :
       have hinv : ∀ w : RootModule Tag.E6 L,
           ((u⁻¹ : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L))
             (((u : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L)) w) = w := fun w => by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+          one_apply_eq_self]
       have h3 := congrArg (((u⁻¹ : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L))) h1
-      rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, hinv,
+      rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hinv,
         map_smul] at h3
       exact h3
     have hw0 : ((u⁻¹ : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L))
@@ -111,8 +111,8 @@ theorem no_entrywise_conj_rootSL2_HSL {α a₂ : Fin Tag.E6.rank → ℤ} (hα :
       intro h0
       apply hv0
       have := congrArg ((u : ModGL Tag.E6 L) : Module.End L (RootModule Tag.E6 L)) h0
-      rw [← Module.End.mul_apply, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Module.End.one_apply, map_zero] at this
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self, map_zero] at this
       exact this
     exact hspec hw0 h2
   rcases hη with h4 | h7

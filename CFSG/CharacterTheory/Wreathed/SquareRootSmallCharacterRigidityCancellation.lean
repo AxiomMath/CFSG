@@ -13,7 +13,7 @@ private theorem power_apply_of_eigenvector {V : Type*} [AddCommGroup V] [Module 
   induction k with
   | zero => simp
   | succ k hk =>
-    rw [pow_succ', Module.End.mul_apply, hk, map_smul, hv, smul_smul, pow_succ]
+    rw [pow_succ', mul_apply_eq_comp, hk, map_smul, hv, smul_smul, pow_succ]
 
 theorem eigenspace_power_eq_of_inverse_power {V : Type*} [AddCommGroup V] [Module ℂ V]
     (operator : Module.End ℂ V) (μ : ℂ) (k l : ℕ)

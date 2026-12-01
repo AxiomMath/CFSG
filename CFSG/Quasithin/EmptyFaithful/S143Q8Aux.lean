@@ -332,7 +332,7 @@ theorem card_centralizer_of_not_mem_center (hcard : Nat.card P = 32)
     Nat.card (Subgroup.centralizer ({v} : Set P)) = 16 := by
   have hker : (commToCenter hc v).ker = Subgroup.centralizer ({v} : Set P) := by
     ext w
-    rw [mem_ker_commToCenter, Subgroup.mem_centralizer_singleton_iff]
+    rw [mem_ker_commToCenter, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hrange : Nat.card (commToCenter hc v).range = 2 := by
     have hdvd : Nat.card (commToCenter hc v).range ∣ Nat.card (Subgroup.center P) :=
       Subgroup.card_subgroup_dvd_card _

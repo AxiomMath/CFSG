@@ -26,15 +26,16 @@ theorem le_map_perfectResidual {G : Type*} [Group G] {P Y : Subgroup G}
     induction m with
     | zero => exact le_top
     | succ m ih =>
-      rw [derivedSeries_succ, ← Subgroup.isPerfect_iff.mp hint]
+      rw [Subgroup.derivedSeries_succ, ← Subgroup.isPerfect_iff.mp hint]
       exact Subgroup.commutator_mono ih ih
   have h2 := Subgroup.map_mono (f := Y.subtype) hle
   rwa [Subgroup.map_subgroupOf_eq_of_le hPY] at h2
 
 theorem map_perfectResidual_le {G : Type*} [Group G] (Y : Subgroup G) :
     (CFSG.perfectResidual Y).map Y.subtype ≤ ⁅⁅Y, Y⁆, ⁅Y, Y⁆⁆ := by
-  have h2 : (derivedSeries Y 2).map Y.subtype = ⁅⁅Y, Y⁆, ⁅Y, Y⁆⁆ := by
-    rw [derivedSeries_succ, derivedSeries_succ, derivedSeries_zero, Subgroup.map_commutator,
+  have h2 : (Subgroup.derivedSeries Y 2).map Y.subtype = ⁅⁅Y, Y⁆, ⁅Y, Y⁆⁆ := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero,
+      Subgroup.map_commutator,
       Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [← h2]
   exact Subgroup.map_mono (iInf_le _ 2)

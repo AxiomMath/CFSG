@@ -60,7 +60,7 @@ theorem projUnip_le_centralizer_projW :
     projUnip k ≤ centralizer {proj 3 k (unipU k 0 0 1)} := by
   intro x hx
   obtain ⟨a, b, c, rfl⟩ := mem_projUnip.1 hx
-  rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, unipU_mul, unipU_mul]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, unipU_mul, unipU_mul]
   congr 2 <;> ring
 
 section FieldFour

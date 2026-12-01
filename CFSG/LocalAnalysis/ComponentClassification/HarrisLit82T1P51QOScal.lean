@@ -103,7 +103,7 @@ theorem blkScal_isometry {J : Finset (Fin d)} (hJc : Jᶜ.Nonempty) {w : Fin d �
       if x = y then w x else 0 := by
     intro x y
     have e := congrFun (congrFun h x) y
-    rw [mul_apply] at e
+    rw [Matrix.mul_apply] at e
     simp only [mul_diagonal, transpose_apply, diagonal_apply] at e
     exact e
   refine ⟨?_, ?_⟩
@@ -117,7 +117,7 @@ theorem blkScal_isometry {J : Finset (Fin d)} (hJc : Jᶜ.Nonempty) {w : Fin d �
       rw [Subtype.coe_inj, Equiv.apply_eq_iff_eq]
     simp only [blkScal_apply_mem _ _ (J.equivFin.symm _).2 (J.equivFin.symm _).2,
       Subtype.coe_eta, Equiv.apply_symm_apply, hiff] at e
-    rw [mul_apply]
+    rw [Matrix.mul_apply]
     simp only [mul_diagonal, transpose_apply, diagonal_apply]
     exact e
   · obtain ⟨x, hx⟩ := hJc

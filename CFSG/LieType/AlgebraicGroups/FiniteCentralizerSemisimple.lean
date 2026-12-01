@@ -21,7 +21,7 @@ public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Kernel.Finitenes
 public import TauCeti.Algebra.Coalgebra.Comodule.MatrixCoefficient.ChangeBasis
 public import TauCeti.LinearAlgebra.Matrix.Rank
 public import TauCeti.RingTheory.FiniteType.Tensor.PointSeparation
-public import TauCeti.RingTheory.Polynomial.BinomialBasis
+public import TauCeti.RingTheory.Polynomial.Binomial.Basis
 public import TauCeti.RingTheory.Spectrum.Prime.Topology
 public import TauCeti.RingTheory.TensorProduct.PointSeparation
 

@@ -213,7 +213,7 @@ private lemma hmbSL_coxeter_apply (i j : Fin D.rank) :
     (coxeterMatrix D.isFiniteType) i j =
       TauCeti.coxeterOrder (D.cartan i j * D.cartan j i) := by
   simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-    TauCeti.coxeterMatrixOfCartanMatrix_apply]
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
 
 private lemma hmbSL_coxeter_eq_A {M : ChevModel2 D n H Fld} {m : ℕ} (L : SLPath M m)
     (k l : Fin m) :

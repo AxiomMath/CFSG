@@ -125,7 +125,7 @@ theorem commute_orbitFactor_of_scalar (H : UnitaryPrimaryData hK.bar B x)
         change (Y : Module.End K V) ((g : Module.End K V) v) = _ at e2
         change (Y : Module.End K V) v = _ at e3
         rw [e2, e3, e4]
-      rw [Units.val_mul, Module.End.mul_apply, e1, ← Module.End.mul_apply, ← Units.val_mul,
+      rw [Units.val_mul, mul_apply_eq_comp, e1, ← mul_apply_eq_comp, ← Units.val_mul,
         inv_mul_cancel]
       rfl
     have h2 := eq_one_of_paired H a.2 hκ h1
@@ -289,8 +289,8 @@ theorem apply_eq_of_exceptional (H : UnitaryPrimaryData hK.bar B x) {p : ℕ} (h
           rw [Units.val_pow_eq_pow_val]
           exact hbc.pow_left k
         exact apply_mem_primaryComponent hck hw
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih w hw, pow_succ', Units.val_mul,
-        Module.End.mul_apply]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih w hw, pow_succ', Units.val_mul,
+        mul_apply_eq_comp]
       exact hgb (a : K[X]) a.2 rfl _ hbw
   have hpowo : ∀ k : ℕ, ∀ c ∈ primaryFactors (x : Module.End K V), c ≠ (a : K[X]) →
       ∀ w ∈ primaryComponent (x : Module.End K V) c,
@@ -300,7 +300,7 @@ theorem apply_eq_of_exceptional (H : UnitaryPrimaryData hK.bar B x) {p : ℕ} (h
     | zero => intro c _ _ w _; rfl
     | succ k ih =>
       intro c hc hca w hw
-      rw [pow_succ', Units.val_mul, Module.End.mul_apply, ih c hc hca w hw]
+      rw [pow_succ', Units.val_mul, mul_apply_eq_comp, ih c hc hca w hw]
       exact hg.2 c hc (fun h => hca (Set.mem_singleton_iff.mp h)) w hw
   have hgp : g ^ p = 1 := by
     refine eq_one_of_forall_apply_eq hsq fun c hc w hw => ?_

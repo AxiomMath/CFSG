@@ -81,7 +81,7 @@ theorem exists_two_p_of_ext1521 {A : Subgroup G} (hA : IsE27 A) (h146 : Item146 
   have hT₀solv : Group.IsSolvable T₀ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Group.IsNilpotent T₀ := hT₀2.isNilpotent
-    exact IsNilpotent.to_isSolvable
+    exact Group.IsNilpotent.to_isSolvable
   have hZsolv : Group.IsSolvable Z := by
     dsimp only [Z]
     exact CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hT₀R₀ hR₀solv hT₀solv

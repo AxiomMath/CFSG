@@ -46,6 +46,7 @@ theorem conjBy_centralizer_singleton {w c : G} (h : w * c = c * w) :
   have e2 : c * (w⁻¹ * x * w) = w⁻¹ * (c * x) * w := by
     calc c * (w⁻¹ * x * w) = w⁻¹ * ((w * c * w⁻¹) * x) * w := by group
       _ = w⁻¹ * (c * x) * w := by rw [hc]
+  simp only [Commute, SemiconjBy]
   rw [e1, e2]
   constructor
   · intro h'

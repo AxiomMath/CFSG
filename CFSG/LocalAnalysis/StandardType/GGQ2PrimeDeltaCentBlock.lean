@@ -36,16 +36,16 @@ private theorem deltaCentExt {M N : Matrix (Fin 6) (Fin 6) F4} (h00 : M 0 0 = N 
 private def deltaCentBlock : Matrix (Fin 5) (Fin 5) F4 →* Matrix (Fin 6) (Fin 6) F4 where
   toFun := deltaCentBlockMat
   map_one' := deltaCentExt rfl
-    (fun j => by simp [deltaCentBlockMat_zero_succ, one_apply, (Fin.succ_ne_zero j).symm])
-    (fun i => by simp [deltaCentBlockMat_succ_zero, one_apply, Fin.succ_ne_zero i])
-    (fun i j => by simp [deltaCentBlockMat_succ_succ, one_apply])
-  map_mul' A B := deltaCentExt (by simp [deltaCentBlockMat_zero_zero, mul_apply, Fin.sum_univ_succ,
+    (fun j => by simp [deltaCentBlockMat_zero_succ, (Fin.succ_ne_zero j).symm])
+    (fun i => by simp [deltaCentBlockMat_succ_zero, Fin.succ_ne_zero i])
+    (fun i j => by simp [deltaCentBlockMat_succ_succ, Matrix.one_apply])
+  map_mul' A B := deltaCentExt (by simp [deltaCentBlockMat_zero_zero, Matrix.mul_apply, Fin.sum_univ_succ,
       deltaCentBlockMat_zero_succ, deltaCentBlockMat_succ_zero])
-    (fun j => by simp [deltaCentBlockMat_zero_succ, mul_apply, Fin.sum_univ_succ,
+    (fun j => by simp [deltaCentBlockMat_zero_succ, Matrix.mul_apply, Fin.sum_univ_succ,
       deltaCentBlockMat_zero_succ, deltaCentBlockMat_zero_zero])
-    (fun i => by simp [deltaCentBlockMat_succ_zero, mul_apply, Fin.sum_univ_succ,
+    (fun i => by simp [deltaCentBlockMat_succ_zero, Matrix.mul_apply, Fin.sum_univ_succ,
       deltaCentBlockMat_zero_zero])
-    (fun i j => by simp [deltaCentBlockMat_succ_succ, mul_apply, Fin.sum_univ_succ,
+    (fun i j => by simp [deltaCentBlockMat_succ_succ, Matrix.mul_apply, Fin.sum_univ_succ,
       deltaCentBlockMat_succ_zero, deltaCentBlockMat_zero_succ])
 
 private theorem deltaCentBlockMat_transpose (A : Matrix (Fin 5) (Fin 5) F4) :
@@ -134,7 +134,7 @@ theorem exists_deltaCentBlock_of_block_shape {g : GL (Fin 6) F4} (hg : g ∈ SU0
   obtain ⟨-, hisom⟩ := mem_SU0.1 hg
   have ha : (g : Matrix (Fin 6) (Fin 6) F4) 0 0 ^ 2 * (g : Matrix (Fin 6) (Fin 6) F4) 0 0 = 1 := by
     have := congrFun (congrFun (CFSG.RankThree.PartOne.isIsom_iff_stated.1 hisom) 0) 0
-    simpa [mul_apply, Fin.sum_univ_succ, h0] using this
+    simpa [Matrix.mul_apply, Fin.sum_univ_succ, h0] using this
   let s : F4ˣ := ⟨(g : Matrix (Fin 6) (Fin 6) F4) 0 0 ^ 2, (g : Matrix (Fin 6) (Fin 6) F4) 0 0,
     ha, by rw [mul_comm]; exact ha⟩
   have hg' : g * scalarGL s ∈ SU0 := SU0.mul_mem hg (scalarGL_mem s)

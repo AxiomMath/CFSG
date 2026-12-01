@@ -33,7 +33,7 @@ theorem coxeterM_G2_zero_one
     : (coxeterMatrix (g2Shape X).isFiniteType).M 0 1 = 6 := by
   have h01 : cartanG2 0 1 = -1 := by decide
   have h10 : cartanG2 1 0 = -3 := by decide
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply]
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply]
   show TauCeti.coxeterOrder (cartanG2 0 1 * cartanG2 1 0) = 6
   rw [h01, h10]
   norm_num

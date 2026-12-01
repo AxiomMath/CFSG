@@ -181,7 +181,9 @@ theorem exists_threeElts_centralizer [CharP K 2] (hp : p.Prime) (h : JGood p A c
     have hsn : s ^ (3 ^ n) = 1 := Matrix.SpecialLinearGroup.toGL_injective (by
       rw [map_pow, hn, map_one])
     refine ⟨Subgroup.mem_inf.2 ⟨hρ.range_eq ▸ ⟨s, rfl⟩, ?_⟩, n, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hsm]
+    · rw [Subgroup.mem_centralizer_singleton_iff]
+      change ρ s * ρ m = ρ m * ρ s
+      rw [← map_mul, ← map_mul, hsm]
     · rw [← map_pow, hsn, map_one]
   · rintro ⟨hu, n, hn⟩
     obtain ⟨hJ, hcent⟩ := Subgroup.mem_inf.1 hu

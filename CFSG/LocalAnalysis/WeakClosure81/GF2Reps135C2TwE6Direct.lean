@@ -229,8 +229,8 @@ private theorem tw2e6_seven_le_outer {f : ℕ} {K : Type} [Field K] [Finite K] [
           intro h0
           apply ht.2.1
           have hinv : ρ h⁻¹ (ρ h y) = y := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply]
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self]
           rw [h0, map_zero] at hinv
           exact hinv.symm
         have hhy : ρ h y = χ h • y := ht.2.2.1 h hh

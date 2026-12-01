@@ -34,7 +34,7 @@ private theorem eq_top_of_index_le_four
 private theorem not_perfect_seven : ¬ Group.IsPerfect (Equiv.Perm (Fin 7)) := by
   intro hp
   let := hp
-  have h := Abelianization.commutator_subset_ker (Equiv.Perm.sign : Equiv.Perm (Fin 7) →* ℤˣ)
+  have h := Group.Abelianization.commutator_le_ker (Equiv.Perm.sign : Equiv.Perm (Fin 7) →* ℤˣ)
     (Group.IsPerfect.mem_commutator (g := Equiv.swap (0 : Fin 7) 1))
   have hsign : Equiv.Perm.sign (Equiv.swap (0 : Fin 7) 1) = 1 := h
   norm_num [Equiv.Perm.sign_swap] at hsign

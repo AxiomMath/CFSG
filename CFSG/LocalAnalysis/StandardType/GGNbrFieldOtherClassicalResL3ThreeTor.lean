@@ -90,7 +90,7 @@ theorem entry_eq_zero_of_simple {r : Fin 3 → K} {i₀ : Fin 3} (hi₀ : ∀ j,
 
 theorem mul_apply_simple {i₀ : Fin 3} {M N : Matrix (Fin 3) (Fin 3) K}
     (hM : ∀ j, j ≠ i₀ → M i₀ j = 0) : (M * N) i₀ i₀ = M i₀ i₀ * N i₀ i₀ := by
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine Finset.sum_eq_single i₀ (fun j _ hj => ?_) (fun h => absurd (Finset.mem_univ _) h)
   rw [hM j hj, zero_mul]
 

@@ -374,6 +374,7 @@ theorem zero_model
     have hxE : τ⁻¹ * d ∈ invE 0 := by
       rw [invE_eq_centM (i := 0) (by norm_num)]
       refine ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, hx⟩
+      show τ⁻¹ * d * suzInv 0 = suzInv 0 * (τ⁻¹ * d)
       rw [mul_assoc, hdt, ← mul_assoc, h1, mul_assoc]
     have hρx : rho0 ⟨τ⁻¹ * d, hxE⟩ = hL.restrPerm d hdF := by
       ext i

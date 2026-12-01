@@ -117,7 +117,7 @@ theorem ne_one_of_isComponentOf {E : Type} [Group E] [Finite E] (θ : E ≃* EC)
       ⟨fun a b => Subtype.ext (by
         rw [Subgroup.mem_bot.mp a.2, Subgroup.mem_bot.mp b.2])⟩
     have : Subsingleton (↥(⊥ : Subgroup E) ⧸ Subgroup.center ↥(⊥ : Subgroup E)) :=
-      inferInstance
+      Quotient.instSubsingletonQuotient _
     obtain ⟨a, b, hab⟩ :=
       exists_pair_ne (↥(⊥ : Subgroup E) ⧸ Subgroup.center ↥(⊥ : Subgroup E))
     exact hab (Subsingleton.elim a b)

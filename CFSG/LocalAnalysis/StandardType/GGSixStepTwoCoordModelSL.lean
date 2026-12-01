@@ -61,7 +61,7 @@ theorem frameHom_injective [NeZero p] (hCp : C ^ p = 1)
     have h1 := congrFun (congrFun hc (ε.symm (Sum.inl (a', i)))) (ε.symm (Sum.inl (b', i)))
     change scalar (Fin n) c _ _ = SLNS.nsMat ε C (fun i => (t i).val) _ _ at h1
     rw [SLNS.nsMat_block, scalar_apply, diagonal_apply] at h1
-    rw [← h1, Matrix.smul_apply, one_apply, smul_eq_mul]
+    rw [← h1, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     simp only [EmbeddingLike.apply_eq_iff_eq, Sum.inl.injEq, Prod.mk.injEq, and_true, mul_ite,
       mul_one, mul_zero]
   have hne : Nonempty (Fin e) := ⟨⟨0, he⟩⟩

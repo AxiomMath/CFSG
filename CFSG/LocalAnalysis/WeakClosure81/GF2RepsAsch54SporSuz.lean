@@ -425,8 +425,8 @@ theorem tM_mul_self : tM * tM = 1 := Subtype.ext (suzInv_sq (i := 1) (by norm_nu
 
 theorem mem_pairA {x : ↥suzM} :
     x ∈ pairA ↔ (x : Equiv.Perm (Fin 1782)) * suzInv 1 = suzInv 1 * x := by
-  rw [pairA, mem_centralizer_singleton_iff, Subtype.ext_iff]
-  rfl
+  rw [pairA, mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff]
+  simp only [Subgroup.coe_mul, coe_tM]
 
 theorem card_pairA : Nat.card pairA = 3317760 := by
   have hmap : pairA.map suzM.subtype = invE 1 := by

@@ -62,13 +62,13 @@ theorem not_mem_commutator_of_conj_actions {X : Type*} [Group X] [Finite X] (X�
   set H : Subgroup X := normalizer (X₁ : Set X) with hH
   have : H.FiniteIndex := inferInstance
   have : Fintype (X ⧸ H) := Fintype.ofFinite _
-  let ab : MulAut ↥X₁ →* Abelianization (MulAut ↥X₁) := Abelianization.of
-  let N' : Subgroup (Abelianization (MulAut ↥X₁)) := N₁.map ab
-  let q : Abelianization (MulAut ↥X₁) →* (Abelianization (MulAut ↥X₁) ⧸ N') :=
+  let ab : MulAut ↥X₁ →* Group.Abelianization (MulAut ↥X₁) := Group.Abelianization.of
+  let N' : Subgroup (Group.Abelianization (MulAut ↥X₁)) := N₁.map ab
+  let q : Group.Abelianization (MulAut ↥X₁) →* (Group.Abelianization (MulAut ↥X₁) ⧸ N') :=
     QuotientGroup.mk' N'
-  let ϕ : H →* (Abelianization (MulAut ↥X₁) ⧸ N') := (q.comp ab).comp X₁.normalizerMonoidHom
+  let ϕ : H →* (Group.Abelianization (MulAut ↥X₁) ⧸ N') := (q.comp ab).comp X₁.normalizerMonoidHom
   intro hxc
-  have hV : ϕ.transfer x = 1 := Abelianization.commutator_subset_ker (ϕ.transfer) hxc
+  have hV : ϕ.transfer x = 1 := Group.Abelianization.commutator_le_ker (ϕ.transfer) hxc
   have hfix : ∀ Y : X ⧸ H, x • Y = Y := by
     intro Y
     rw [smul_eq_self_iff_out]
@@ -104,7 +104,7 @@ theorem not_mem_commutator_of_conj_actions {X : Type*} [Group X] [Finite X] (X�
   apply hx₁
   have hker : X₁.normalizerMonoidHom ⟨x, hx1⟩ * n⁻¹ ∈ ab.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hn', mul_inv_cancel]
-  rw [Abelianization.ker_of] at hker
+  rw [Group.Abelianization.ker_of] at hker
   have := N₁.mul_mem (hN₁ hker) hn
   simpa using this
 

@@ -403,7 +403,7 @@ theorem eichler_mul_eichler_ne_of_quadrangle {a b a' b' : N} (ha : Q a = 0) (hb 
       add_zero, one_smul]
     linear_combination (norm := module) two_smul_vec (K := K) a'
   have h1 := congrArg (fun g => g a') h
-  simp only [LinearEquiv.mul_apply, e1, e2, e3] at h1
+  simp only [mul_apply_eq_comp, e1, e2, e3] at h1
   have h2 : a' = 0 := by
     have := congrArg (fun x => x - b') h1
     simpa using this.symm
@@ -460,10 +460,10 @@ private theorem MinusThreeFrame.torus_aux {e f p p' u v : N} (hF : MinusThreeFra
   refine ⟨eichler Q p d * eichler Q p' d' * eichler Q p d, mul_mem (mul_mem
     (eichler_mem_elementaryGroup Q _ _) (eichler_mem_elementaryGroup Q _ _))
     (eichler_mem_elementaryGroup Q _ _), ?_, ?_, ?_, ?_⟩
-  · simp only [LinearEquiv.mul_apply, he1, he2]
-  · simp only [LinearEquiv.mul_apply, hf1, hf2]
-  · simp only [LinearEquiv.mul_apply, E1p, step1]
-  · simp only [LinearEquiv.mul_apply, step2, eichler_apply_smul_self]
+  · simp only [mul_apply_eq_comp, he1, he2]
+  · simp only [mul_apply_eq_comp, hf1, hf2]
+  · simp only [mul_apply_eq_comp, E1p, step1]
+  · simp only [mul_apply_eq_comp, step2, eichler_apply_smul_self]
 
 theorem MinusThreeFrame.exists_torus [Finite K] {e f p p' u v : N}
     (hF : MinusThreeFrame Q e f p p' u v) {μ : K} (hμ : μ ≠ 0) :
@@ -482,9 +482,9 @@ theorem MinusThreeFrame.exists_torus [Finite K] {e f p p' u v : N}
     (by rw [polar_smul_left_eq, hue, mul_zero]) (by rw [polar_smul_left_eq, huf, mul_zero])
     (by rw [polar_smul_left_eq, hup, mul_zero]) (by rw [polar_smul_left_eq, hup', mul_zero]) hQνu
   refine ⟨n₂ * n₁, mul_mem hn₂ hn₁, ?_, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hn₁e, hn₂e]
-  · rw [LinearEquiv.mul_apply, hn₁f, hn₂f]
-  · rw [LinearEquiv.mul_apply, hn₁p, map_smul, hn₂p', hF.Qu, inv_one, one_smul, map_smul_eq_sq,
+  · rw [mul_apply_eq_comp, hn₁e, hn₂e]
+  · rw [mul_apply_eq_comp, hn₁f, hn₂f]
+  · rw [mul_apply_eq_comp, hn₁p, map_smul, hn₂p', hF.Qu, inv_one, one_smul, map_smul_eq_sq,
       hF.Qu, mul_one, hν, _root_.sq]
 
 omit [CharP K 2] in
@@ -500,9 +500,9 @@ private theorem exists_mem_elementaryGroup_hypPair' (hQ : (polarBilin Q).Nondege
   have hQf : Q (g₁ P.f) = Q P'.f := by rw [map_of_mem hg₁o, P.Q_f, P'.Q_f]
   refine ⟨eichler Q P'.e ((1 : K)⁻¹ • (P'.f - g₁ P.f)) * g₁,
     mul_mem (eichler_mem_elementaryGroup Q _ _) hg₁, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hg₁e]
+  · rw [mul_apply_eq_comp, hg₁e]
     exact eichler_apply_self _ _
-  · rw [LinearEquiv.mul_apply]
+  · rw [mul_apply_eq_comp]
     exact eichler_apply_eq_of_polar_eq P'.Q_e hQf hx P'.polar_ef one_ne_zero
 
 private theorem MinusThreeFrame.exists_fix_to_smul {e f p p' u v : N}
@@ -570,10 +570,10 @@ theorem MinusThreeFrame.exists_mem_elementaryGroup_flag [Finite K] {e f p p' u v
   obtain ⟨g₂, hg₂, hg₂e, hg₂f, κ, hκ, hg₂a⟩ := hF.exists_fix_to_smul h1 h2 h3 h4
   obtain ⟨g₃, hg₃, hg₃e, hg₃f, hg₃p⟩ := hF.exists_torus (inv_ne_zero hκ)
   refine ⟨g₃ * g₂ * g₁, mul_mem (mul_mem hg₃ hg₂) hg₁, ?_, ?_, ?_⟩
-  · simp only [LinearEquiv.mul_apply, hg₂a, map_smul, hg₃p, smul_smul, mul_inv_cancel₀ hκ,
+  · simp only [mul_apply_eq_comp, hg₂a, map_smul, hg₃p, smul_smul, mul_inv_cancel₀ hκ,
       one_smul]
-  · simp only [LinearEquiv.mul_apply, hg₁b, hg₂e, hg₃e]
-  · simp only [LinearEquiv.mul_apply, hg₁c, hg₂f, hg₃f]
+  · simp only [mul_apply_eq_comp, hg₁b, hg₂e, hg₃e]
+  · simp only [mul_apply_eq_comp, hg₁c, hg₂f, hg₃f]
 
 omit [CharP K 2] in
 theorem MinusThreeFrame.eichler_injOn {e f p p' u v : N} (hF : MinusThreeFrame Q e f p p' u v)

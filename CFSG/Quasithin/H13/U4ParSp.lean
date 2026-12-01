@@ -388,7 +388,7 @@ theorem radQ_inf_frobFix_le (hm : 2 ≤ m) :
       ext i j
       rcases ix_cases i with rfl | rfl | rfl | rfl <;>
         rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-        simp [map_apply, sMat_apply, one_apply, ie1, ie2, if1, if2, hx, hy, hc]
+        simp [map_apply, sMat_apply, ie1, ie2, if1, if2, hx, hy, hc]
     have hl : levHom h A ∈ Pc := hlev ⟨A, rfl⟩
     have hmem : s * levHom h A * s⁻¹ * (levHom h A)⁻¹ ∈ Pc :=
       Pc.mul_mem ((Subgroup.mem_normalizer_iff.mp (hnorm hsP) _).mp hl) (Pc.inv_mem hl)
@@ -401,16 +401,16 @@ theorem radQ_inf_frobFix_le (hm : 2 ≤ m) :
     intro t w
     have := hcomm (x := 0) (y := (w : K)) (c := 0) (map_zero _) (hfix w) (map_zero _) (slUt h t)
     refine hcongr this ?_ ?_ ?_
-    all_goals (try simp [slMat, slUt, hfix])
-    all_goals (try ring_nf)
-    all_goals (try simp [h2K])
+    all_goals simp [slMat, slUt, hfix]
+    all_goals ring_nf
+    simp [h2K]
   have h2 : ∀ t : h.fixedField, PiC 0 (t : K) (t : K) := by
     intro t
     have := hcomm (x := 1) (y := 0) (c := 0) (map_one _) (map_zero _) (map_zero _) (slLt h t)
     refine hcongr this ?_ ?_ ?_
-    all_goals (try simp [slMat, slLt])
-    all_goals (try ring_nf)
-    all_goals (try simp [h2K])
+    all_goals simp [slMat, slLt]
+    ring_nf
+    simp [h2K]
   obtain ⟨w₀, hw0, hw1⟩ : ∃ w₀ : h.fixedField, w₀ ≠ 0 ∧ w₀ ≠ 1 := by
     have : Fintype h.fixedField := Fintype.ofFinite _
     have hcard : 4 ≤ Fintype.card h.fixedField := by
@@ -453,24 +453,24 @@ theorem radQ_inf_frobFix_le (hm : 2 ≤ m) :
     intro u
     have := hmul (h1 u 1) (h3 u)
     refine hcongr this ?_ ?_ ?_
-    all_goals (try simp)
-    all_goals (try ring_nf)
-    all_goals (try simp [h2K])
+    all_goals simp
+    ring_nf
+    simp [h2K]
   have h5 : ∀ v : h.fixedField, PiC 0 (v : K) 0 := by
     intro v
     have := hmul (h2 v) (h3 v)
     refine hcongr this ?_ ?_ ?_
-    all_goals (try simp)
-    all_goals (try ring_nf)
-    all_goals (try simp [h2K])
+    all_goals simp
+    ring_nf
+    simp [h2K]
   have h6 : ∀ x y c : h.fixedField, PiC (x : K) (y : K) (c : K) := by
     intro x y c
     have hxy := hmul (h4 x) (h5 y)
     have := hmul hxy (h3 (c + x * y))
     refine hcongr this ?_ ?_ ?_
-    all_goals (try simp [hfix])
-    all_goals (try ring_nf)
-    all_goals (try simp [h2K])
+    all_goals simp [hfix]
+    ring_nf
+    simp [h2K]
   rintro g ⟨hgQ, hgF⟩
   obtain ⟨x, y, c, hc, hG⟩ := hgQ
   have hbar : ∀ i j, h.bar ((((g : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) i j) =

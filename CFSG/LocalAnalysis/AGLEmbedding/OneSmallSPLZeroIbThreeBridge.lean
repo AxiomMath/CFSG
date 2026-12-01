@@ -26,7 +26,7 @@ variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M H R : Subgroup G}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) 3)}
 
 theorem exists_mul_pow_mem_of_blockThreeIb {Y : Type*} [Group Y] [Finite Y]
-    [Fact (Nat.Prime 3)] {L B E X D : Subgroup Y} (hEp : IsPGroup 3 E) (hEc : IsMulCommutative E)
+    {L B E X D : Subgroup Y} (hEp : IsPGroup 3 E) (hEc : IsMulCommutative E)
     (hE3 : 3 ≤ CFSG.Open.pRank 3 E) (hB : CFSG.Open.pRank 3 B ≤ 3) (hEB : E ≤ B)
     (hEL : E ≤ Subgroup.normalizer (L : Set Y))
     (hcopL : ∀ w ∈ L, w ∈ Subgroup.centralizer (L : Set Y) → w ^ 3 = 1 → w = 1)
@@ -37,6 +37,7 @@ theorem exists_mul_pow_mem_of_blockThreeIb {Y : Type*} [Group Y] [Finite Y]
     (hEz : ∀ e ∈ E, ∃ x ∈ X, ∃ m : ℕ, e = x * z ^ m)
     {j : Y} (hj : j ∈ L ⊓ B) (hzj : z * j⁻¹ ∈ Subgroup.centralizer (L : Set Y)) :
     ∃ x ∈ X, ∃ a : ℕ, ¬ 3 ∣ a ∧ x * z ^ a ∈ L := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y, hyE, hyL, hy1, hy3, k, hyk⟩ := exists_pElem_inf_component_pow hEp hEc hE3 hB hEB
     hEL (fun w hw => hcopL w hw.1) hzE hzp hzL hj hzj
   obtain ⟨x, hx, m, rfl⟩ := hEz y hyE
@@ -154,7 +155,9 @@ theorem D1OneSmallData.le_centralizer_blocks_of_altSix (h84 : Asc81bEightFour)
     rw [this, map_one]
   have hXbz : Xb ≤ Subgroup.centralizer ({zb} : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     rintro _ ⟨⟨x, hxM⟩, hxX, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, hzb, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, hzb]
+    change mk ⟨x, hxM⟩ * mk ⟨z, hzM⟩ = mk ⟨z, hzM⟩ * mk ⟨x, hxM⟩
+    rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext
       (Subgroup.mem_centralizer_singleton_iff.mp (hXz (Subgroup.mem_subgroupOf.mp hxX)))

@@ -29,8 +29,8 @@ theorem exists_irreducible_target {N : Type} [AddCommGroup N] [Module (ZMod 2) N
   set S : Set X := {x | ∃ a v, f a v = x} with hSdef
   have hfv : ∀ g a v, ρX g (f a v) = f (ρN g a) (ρV g v) := by
     intro g a v
-    rw [hf, linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← Module.End.mul_apply,
-      ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [hf, linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← mul_apply_eq_comp,
+      ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   let W₀ : Subrepresentation ρX :=
     ⟨Submodule.span K S, fun g x hx => by
       have hle : Submodule.span K S ≤ (Submodule.span K S).comap (ρX g) := by
@@ -76,7 +76,7 @@ theorem exists_irreducible_target {N : Type} [AddCommGroup N] [Module (ZMod 2) N
     congr 1
     apply Subtype.ext
     change f (ρN g a) v = ρX g (f a (ρV g⁻¹ v))
-    rw [hfv, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [hfv, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   refine ⟨_, _, _, inferInstance, W₁.quotient, hZirr, ?_, f', hf'eq, ?_⟩
   · calc finrank K (W₀.toSubmodule ⧸ W₁.toSubmodule) ≤ finrank K W₀.toSubmodule :=
           Submodule.finrank_quotient_le _

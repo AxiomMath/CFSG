@@ -373,8 +373,8 @@ theorem exists_planeSylow [Finite K] (h2 : (2 : K) ≠ 0) (ε : ℤ) (hε : ε =
     exact_mod_cast hpos
   have hm0 : m ≠ 0 := Nat.pos_iff_ne_zero.mp hmpos
   have hfac : m = 2 ^ r * m' := by
-    rw [hr, hm']
-    exact (Nat.pow_padicValNat_mul_divMaxPow 2 m).symm
+    rw [hr, hm', mul_comm]
+    exact (Nat.divMaxPow_mul_pow_padicValNat 2 m).symm
   have hodd : Odd m' := by
     have hnd : ¬ 2 ∣ m' := Nat.not_dvd_divMaxPow (p := 2) (n := m) (by norm_num) hm0
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hnd)

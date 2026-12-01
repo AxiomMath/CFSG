@@ -163,10 +163,10 @@ private theorem commute_of_normal_pGroup_and_normal_pPrime
 private theorem divMaxPow_dvd_of_coprime_dvd
     (p m n : ℕ) (hcop : Nat.Coprime p m) (h : m ∣ n) :
     m ∣ n.divMaxPow p := by
-  have hdecomp := Nat.pow_padicValNat_mul_divMaxPow p n
+  have hdecomp := Nat.pow_multiplicity_mul_divMaxPow p n
   rw [← hdecomp] at h
-  have hcop' : Nat.Coprime m (p ^ padicValNat p n) :=
-    hcop.symm.pow_right (padicValNat p n)
+  have hcop' : Nat.Coprime m (p ^ multiplicity p n) :=
+    hcop.symm.pow_right (multiplicity p n)
   rw [mul_comm] at h
   exact hcop'.dvd_of_dvd_mul_right h
 
@@ -182,9 +182,9 @@ private theorem divMaxPow_eq_two_mul_half (n p : ℕ) (hp : p.Prime) (hpodd : Od
     have h2p : ¬ 2 ∣ p := by
       intro h
       exact hpodd.not_two_dvd_nat h
-    let v := padicValNat p n
+    let v := multiplicity p n
     let d := n.divMaxPow p
-    have hdecomp : p ^ v * d = n := Nat.pow_padicValNat_mul_divMaxPow p n
+    have hdecomp : p ^ v * d = n := Nat.pow_multiplicity_mul_divMaxPow p n
     have hpd : ¬ p ∣ d := Nat.not_dvd_divMaxPow hp1 hn0
     have hcop : Nat.Coprime 2 (p ^ v) := by
       by_cases hv : v = 0

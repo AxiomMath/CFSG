@@ -198,8 +198,8 @@ theorem hess_isSolvable_ker (hnorm : ∀ g ∈ G, ∀ x ∈ H, g * x * g⁻¹ �
     rw [map_mul, map_mul]
     exact Subgroup.mem_center_iff.mp (hc a b) (ι n)
   refine ⟨⟨2, ?_⟩⟩
-  rw [show derivedSeries N 2 = ⁅derivedSeries N 1, derivedSeries N 1⁆ from derivedSeries_succ N 1,
-    derivedSeries_one]
+  rw [show Subgroup.derivedSeries ↥N 2 = ⁅Subgroup.derivedSeries ↥N 1, Subgroup.derivedSeries ↥N 1⁆ from
+    Subgroup.derivedSeries_succ ↥N 1, Subgroup.derivedSeries_one]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
     (hcN.trans (Subgroup.center_le_centralizer _))
 

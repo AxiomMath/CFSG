@@ -92,7 +92,7 @@ theorem exists_of_not_tight {J T : Subgroup G} (hfr : Frame J T) (hT1 : T ≠ �
     fun h => hnt ⟨heven, h⟩
   push Not at hnot
   obtain ⟨y, hyN, hyodd⟩ := hnot
-  have hyeven := Nat.not_odd_iff_even.1 hyodd
+  have hyeven := hyodd
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card'
     (G := ↥(T.subgroupOf (J ⊔ T) ⊓ rightConjugate (T.subgroupOf (J ⊔ T)) y)) 2
     (even_iff_two_dvd.1 hyeven)

@@ -13,17 +13,17 @@ open scoped commutatorElement
 
 theorem eq_bot_of_commutator_eq_self {G : Type*} [Group G] [Group.IsSolvable G] {H : Subgroup G}
     (hH : ⁅H, H⁆ = H) : H = ⊥ := by
-  obtain ⟨N, hN⟩ := (Group.IsSolvable.solvable : ∃ n : ℕ, derivedSeries G n = ⊥)
-  have key : ∀ n : ℕ, H ≤ derivedSeries G n := by
+  obtain ⟨N, hN⟩ := (Group.IsSolvable.solvable : ∃ n : ℕ, Subgroup.derivedSeries G n = ⊥)
+  have key : ∀ n : ℕ, H ≤ Subgroup.derivedSeries G n := by
     intro n
     induction n with
     | zero =>
-      rw [derivedSeries_zero]
+      rw [Subgroup.derivedSeries_zero]
       exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc H = ⁅H, H⁆ := hH.symm
-        _ ≤ ⁅derivedSeries G n, derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
   have hN' := key N
   rw [hN] at hN'
   exact le_bot_iff.mp hN'

@@ -18,7 +18,7 @@ theorem map_centralizer_singleton_of_injective {G H : Type*} [Group G] [Group H]
   constructor
   · rintro ⟨g, hg, rfl⟩
     refine ⟨⟨g, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hg]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 hg).map f
   · rintro ⟨⟨g, rfl⟩, hy⟩
     refine ⟨g, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_), rfl⟩
     rw [map_mul, map_mul]

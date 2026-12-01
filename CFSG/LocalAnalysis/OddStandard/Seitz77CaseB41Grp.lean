@@ -211,18 +211,18 @@ theorem Lam₂_norm {x : HH} (hx : x ∈ fHhat π S₁ S₂) {y : HH} (hy : y �
 
 omit [Finite HH] in
 theorem le_Hhat_of_perfect [Finite Q] {P : Subgroup HH} (hP : ⁅P, P⁆ = P) : P ≤ fHhat π S₁ S₂ := by
-  have hder : ∀ n : ℕ, P ≤ derivedSeries HH n := by
+  have hder : ∀ n : ℕ, P ≤ Subgroup.derivedSeries HH n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc P = ⁅P, P⁆ := hP.symm
-        _ ≤ ⁅derivedSeries HH n, derivedSeries HH n⁆ := commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries HH n, Subgroup.derivedSeries HH n⁆ := commutator_mono ih ih
   have h2 := derivedSeries_two_le_layer_of_twoComp D.twoComp D.card₁ D.card₂
   have hPl : P ≤ (S₁ ⊔ S₂).comap π := by
     intro x hx
-    have h3 : π x ∈ derivedSeries Q 2 := map_derivedSeries_le_derivedSeries π 2
+    have h3 : π x ∈ Subgroup.derivedSeries Q 2 := Subgroup.map_derivedSeries_le_derivedSeries π 2
       ⟨x, hder 2 hx, rfl⟩
     rw [mem_comap, D.twoComp.sup_eq]
     exact h2 h3

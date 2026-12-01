@@ -129,7 +129,7 @@ theorem pauliGen_comm : ∀ k < 23, Model.Pauli.mul (pauliGen k) (false, 0, 191)
 
 theorem pauliQ_pauliGen_mem (k : ℕ) (hk : k < 23) :
     pauliQ (pauliGen k) ∈ Subgroup.centralizer {rStar} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, B.rStar_eq, ← pauliQ_mul, ← pauliQ_mul,
-    pauliGen_comm k hk]
+  rw [Subgroup.mem_centralizer_singleton_iff, B.rStar_eq, Commute, SemiconjBy, ← pauliQ_mul,
+    ← pauliQ_mul, pauliGen_comm k hk]
 
 end CFSG.Monster.B.TwoA.Sp8

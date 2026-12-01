@@ -108,7 +108,7 @@ theorem ggRootKer_eq_one_or_conj {I : Type} [Fintype I] [DecidableEq I] {A : Mat
   have hγ : γ ∈ roots hA ∅ := Or.inl ⟨u, i, rfl⟩
   have hqγ : cartanPair A γ γ = 2 := cartanForm_eq_two hA hsymm hγ
   have hsingle : ∀ j : I, (Pi.single j 1 : I → ℤ) ∈ roots hA ∅ := fun j =>
-    Or.inl ⟨1, j, by rw [map_one, Module.End.one_apply]⟩
+    Or.inl ⟨1, j, by rw [map_one, one_apply_eq_self]⟩
   have hext : ∀ w : (coxeterMatrix hA).Group,
       (∀ j, weylAction hA v (Pi.single j 1) = weylAction hA w (Pi.single j 1)) → v = w :=
     fun w hw => weylAction_injective hA ((Pi.basisFun ℤ I).ext fun j => by
@@ -118,7 +118,7 @@ theorem ggRootKer_eq_one_or_conj {I : Type} [Fintype I] [DecidableEq I] {A : Mat
   rcases h γ hγ with hv | hv
   · left
     refine hext 1 fun j => ?_
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
     rcases h _ (hsingle j) with h1 | h1
     · exact h1
     · have := hinv (Pi.single j 1)

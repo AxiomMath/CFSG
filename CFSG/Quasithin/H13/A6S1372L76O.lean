@@ -56,9 +56,9 @@ theorem inv_of_gen8 {C : Submodule (ZMod 2) M}
   let T : Subgroup (alternatingGroup (Fin 8)) :=
     { carrier := {g | ∀ c ∈ C, ρ g c ∈ C}
       mul_mem' := fun {a b} ha hb c hc => by
-        rw [map_mul, Module.End.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact ha _ (hb c hc)
-      one_mem' := fun c hc => by rwa [map_one, Module.End.one_apply]
+      one_mem' := fun c hc => by rwa [map_one, one_apply_eq_self]
       inv_mem' := fun {a} ha c hc => by
         let f : C → C := fun x => ⟨ρ a x, ha x x.2⟩
         have hf : Function.Injective f := fun x y hxy => Subtype.ext (by
@@ -94,8 +94,8 @@ theorem eq_bot_of_split8 {U : Submodule (ZMod 2) M} (hU : ∀ g, ∀ u ∈ U, ρ
     · obtain ⟨hs3, hc1, hd3, hc2⟩ := chain8 k hk
       have e : ρ (carmichaelCycle k * t8 * (carmichaelCycle k)⁻¹) (ρ (carmichaelCycle k) w) =
           ρ (carmichaelCycle k) (ρ t8 w) := by
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul,
-          Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul,
+          mul_apply_eq_comp]
       rw [map_sub, ← e]
       have hfd := A7Q528.fpf_conj hinvU hfpf (h8 k)
       obtain ⟨w1, hw1⟩ := A7Q528.exists_sub_eq_of_comm hU hs3 hfd hc1 (ρ (carmichaelCycle k) w)
@@ -107,8 +107,8 @@ theorem eq_bot_of_split8 {U : Submodule (ZMod 2) M} (hU : ∀ g, ∀ u ∈ U, ρ
     intro g v
     set n := v + ρ t8 v + ρ t8 (ρ t8 v) with hn
     have hρt3 : ρ t8 (ρ t8 (ρ t8 v)) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, ← pow_three',
-        t8_pow_three, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, ← pow_three',
+        t8_pow_three, map_one, one_apply_eq_self]
     have hnU : n ∈ U := by
       apply hfpf n
       have : ρ t8 n = n := by

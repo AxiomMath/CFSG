@@ -56,7 +56,7 @@ theorem img_of_le {k : ℕ} (hk : 7 ≤ k) : img k = 1 := by
 private theorem presentation_eq : SporadicName.Suz.presentation = Sporadic.suzPresentation := rfl
 
 theorem generatorCount_eq : Sporadic.suzPresentation.generatorCount = 7 := by
-  simp [GroupPresentation.generatorCount]
+  simp
 
 theorem relators_eval :
     ∀ v ∈ Sporadic.suzPresentation.relatorLetters, wordProd img v = 1 := by

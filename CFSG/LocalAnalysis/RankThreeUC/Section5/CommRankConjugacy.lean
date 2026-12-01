@@ -25,7 +25,7 @@ theorem commRank_conj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     ext x
     have := congrArg (fun f => f x) (map_mul ρ (g * t) g⁻¹)
     have h3 := congrArg (fun f => f (ρ g⁻¹ x)) (map_mul ρ g t)
-    simp only [Module.End.mul_apply] at this h3
+    simp only [mul_apply_eq_comp] at this h3
     simp [h1]
   have h : LinearMap.range (ρ (g * t * g⁻¹) - 1) =
       (LinearMap.range (ρ t - 1)).map (e : V →ₗ[ZMod 2] V) := by

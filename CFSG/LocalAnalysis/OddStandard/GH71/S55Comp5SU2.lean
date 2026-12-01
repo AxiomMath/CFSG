@@ -144,7 +144,7 @@ theorem eq_one_of_blockMat_eq {m k l j : ℕ} (hk : 0 + k ≤ m) (hj : k ≤ j)
   have e1 := congrFun (congrFun e (blockIdx 0 hk x)) (blockIdx 0 hk y)
   rw [blockMat_apply_blockIdx,
     blockMat_apply_of_not_mem_left _ (by simp only [blockIdx_val]; omega)] at e1
-  rw [e1, one_apply, one_apply]
+  rw [e1, Matrix.one_apply, Matrix.one_apply]
   simp [Fin.ext_iff]
 
 theorem blkGU_injective (k : ℕ) : Function.Injective (blkGU h k) := by

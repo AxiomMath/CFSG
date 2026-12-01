@@ -14,13 +14,13 @@ namespace CFSG.EvenSporadicStandard.HNRecog.ML1
 open CFSG.RankThree.Literature.FSmith
 
 variable {Q Q' : Type} [Group Q] [Group Q'] [Finite Q] [Finite Q']
-  [Module (ZMod 2) (Additive (Abelianization Q))] [Module (ZMod 2) (Additive (Abelianization Q'))]
+  [Module (ZMod 2) (Additive (Group.Abelianization Q))] [Module (ZMod 2) (Additive (Group.Abelianization Q'))]
 
 theorem exists_mulEquiv_of_isometry (hE : IsExtraspecialPGroup 2 Q) (hE' : IsExtraspecialPGroup 2 Q')
-    (a : Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q'))
+    (a : Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q'))
     (ha : ∀ v, extraspecialQuadForm hE' (a v) = extraspecialQuadForm hE v) :
     ∃ φ : Q ≃* Q', ∀ x : Q,
-      a (Additive.ofMul (Abelianization.of x)) = Additive.ofMul (Abelianization.of (φ x)) := by
+      a (Additive.ofMul (Group.Abelianization.of x)) = Additive.ofMul (Group.Abelianization.of (φ x)) := by
   classical
   obtain ⟨z0, hz0ne, -⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center Q)).1 hE.2.2.2
   let z : Q := (z0 : Q)
@@ -30,8 +30,8 @@ theorem exists_mulEquiv_of_isometry (hE : IsExtraspecialPGroup 2 Q) (hE' : IsExt
   let z' : Q' := (z0' : Q')
   have hz'center : z' ∈ Subgroup.center Q' := z0'.2
   have hz'1 : z' ≠ 1 := fun h => hz0'ne (Subtype.ext h)
-  let ofQ : Q → Additive (Abelianization Q) := fun x => Additive.ofMul (Abelianization.of x)
-  let ofQ' : Q' → Additive (Abelianization Q') := fun x => Additive.ofMul (Abelianization.of x)
+  let ofQ : Q → Additive (Group.Abelianization Q) := fun x => Additive.ofMul (Group.Abelianization.of x)
+  let ofQ' : Q' → Additive (Group.Abelianization Q') := fun x => Additive.ofMul (Group.Abelianization.of x)
   have ofQ_mul : ∀ x y : Q, ofQ (x * y) = ofQ x + ofQ y := fun x y => ofMul_of_mul x y
   have ofQ'_mul : ∀ x y : Q', ofQ' (x * y) = ofQ' x + ofQ' y := fun x y => ofMul_of_mul x y
   have ofQ_one : ofQ 1 = 0 := by simp [ofQ]
@@ -75,7 +75,7 @@ theorem exists_mulEquiv_of_isometry (hE : IsExtraspecialPGroup 2 Q) (hE' : IsExt
     intro l'
     obtain ⟨l, hl⟩ := exists_ofMul_of (a.symm (ofQ' l'))
     refine ⟨l, ?_⟩
-    change a (Additive.ofMul (Abelianization.of l)) = ofQ' l'
+    change a (Additive.ofMul (Group.Abelianization.of l)) = ofQ' l'
     rw [hl, LinearEquiv.apply_symm_apply]
   have hk₁ : ∀ l' : Q', ((1 : Q), l') ∈ F → l' = 1 ∨ l' = z' := by
     intro l' hl'
@@ -175,7 +175,7 @@ theorem exists_mulEquiv_of_isometry (hE : IsExtraspecialPGroup 2 Q) (hE' : IsExt
         (ha (ofQ x)).symm
       rw [h1, hf]
     have hx0 : extraspecialQuadForm hE (ofQ x) = 0 ↔ x ^ 2 = 1 := by
-      change extraspecialQuadForm hE (Additive.ofMul (Abelianization.of x)) = 0 ↔ x ^ 2 = 1
+      change extraspecialQuadForm hE (Additive.ofMul (Group.Abelianization.of x)) = 0 ↔ x ^ 2 = 1
       rw [extraspecialQuadForm_apply]
       constructor
       · intro h
@@ -185,7 +185,7 @@ theorem exists_mulEquiv_of_isometry (hE : IsExtraspecialPGroup 2 Q) (hE' : IsExt
       · intro h
         rw [ite_eq_left h]
     have hy0 : extraspecialQuadForm hE' (ofQ' y) = 0 ↔ y ^ 2 = 1 := by
-      change extraspecialQuadForm hE' (Additive.ofMul (Abelianization.of y)) = 0 ↔ y ^ 2 = 1
+      change extraspecialQuadForm hE' (Additive.ofMul (Group.Abelianization.of y)) = 0 ↔ y ^ 2 = 1
       rw [extraspecialQuadForm_apply]
       constructor
       · intro h

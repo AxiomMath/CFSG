@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeAFarPerm
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTypeAIrred
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarActsVec
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -544,7 +545,7 @@ private theorem a11chi_ne_inv {χ : ZMod 7 → A11Fˣ}
   have hthis : (1 : ZMod 7) = (-1 : ZMod 7) := hχinj h1
   exact (by decide : ¬ ((1 : ZMod 7) = (-1 : ZMod 7))) hthis
 
-theorem ggExcReflTBData_of_slFourLift [Fact (Nat.Prime 7)] {G : Type} [Group G] [Finite G]
+theorem ggExcReflTBData_of_slFourLift {G : Type} [Group G] [Finite G]
     {Bs L J : Subgroup G} {x : G} (hBs : IsElemAbelian 7 Bs)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 7 = 1 → g ∈ Bs)
     (hz : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x) (hx : x ≠ 1)

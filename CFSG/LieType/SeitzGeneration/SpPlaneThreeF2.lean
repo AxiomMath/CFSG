@@ -52,7 +52,7 @@ theorem PairCenters.of_one [Finite K] (hcard : Nat.card E = 9) (D : SpPlaneDecom
   have h2 : spEnd g₂ y₀ = y₀ := hg₂fix y₀ (fun c hc => D.orth i j hij y₀ hy₀ c hc)
   have h1 : spEnd g₁ y' = y' := hg₁fix y' (fun c hc => D.orth j i hij.symm y' hy' c hc)
   have := hmix.map ((centralizerSpan E).mul_mem hg₁ hg₂)
-  rwa [spEnd_mul, Module.End.mul_apply, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
+  rwa [spEnd_mul, mul_apply_eq_comp, map_add, h2, hg₂w, map_add, hg₁u, h1] at this
 
 theorem PairCenters.pivot [Finite K] (hcard : Nat.card E = 9) (D : SpPlaneDecomp 3 E)
     {i j k : LineIdx E} (hik : i ≠ k) (hkj : k ≠ j) (hij : i ≠ j)

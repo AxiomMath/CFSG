@@ -54,8 +54,8 @@ theorem derivedPreimage_le_centralizer {π : 𝒢 →* P} (hker : π.ker ≤ Sub
     intro a ha
     have : ⁅y, a⁆ ∈ (⊥ : Subgroup 𝒢) := h4 ▸ Subgroup.commutator_mem_commutator hy ha
     exact Subgroup.mem_bot.mp this
-  rw [Subgroup.mem_centralizer_singleton_iff, ← commutatorElement_eq_one_iff_mul_comm]
-  exact hyX A (Subgroup.mem_zpowers A)
+  exact Subgroup.mem_centralizer_singleton_iff.mpr
+    (commutatorElement_eq_one_iff_commute.mp (hyX A (Subgroup.mem_zpowers A)))
 
 theorem isQuasisimple_derivedPreimage {π : 𝒢 →* P} (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center 𝒢) {D : Subgroup P} (hq : CFSG.IsQuasisimple ↥D) :
@@ -111,7 +111,7 @@ theorem isSubnormal_derivedPreimage {π : 𝒢 →* P} (hker : π.ker ≤ Subgro
     intro g hg
     rw [hN, Subgroup.mem_comap, hC, Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp hg
-    rw [← map_mul, ← map_mul, this]
+    exact this.map π
   have hHN : H ≤ N := fun g hg => hcent hg
   have hD'H : D' ≤ H := derivedPreimage_le_comap π D
   have hD'C : D' ≤ Subgroup.centralizer ({A} : Set 𝒢) := derivedPreimage_le_centralizer hker hcent
@@ -127,7 +127,7 @@ theorem isSubnormal_derivedPreimage {π : 𝒢 →* P} (hker : π.ker ≤ Subgro
   have hD'map : (commutator ↥H).map H.subtype = D' := by
     rw [hD']
     unfold derivedPreimage
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
+    rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
   have hnorm : ∀ g ∈ H, ∀ y ∈ D', g * y * g⁻¹ ∈ D' := by
     intro g hg y hy

@@ -94,6 +94,6 @@ theorem centralizer_conjAut_eq_map [Finite K] {p : ℕ} (hn : 3 ≤ n)
     show conjAut n K Y ∈ Subgroup.centralizer ({conjAut n K a} :
       Set (MulAut (projectiveSL n K)))
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hY']
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hY').map (conjAut n K)
 
 end CFSG.RankThree.PartOne.KCLinComm

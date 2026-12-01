@@ -36,7 +36,7 @@ theorem exists_level
 
 theorem units_inv_apply_apply (g : ModGL τ K) (y : RootModule τ K) :
     (↑g⁻¹ : Module.End K (RootModule τ K)) ((g : Module.End K (RootModule τ K)) y) = y := by
-  rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
 
 theorem isPGroup_levelRadical
     [Finite K] [CharP K 2] (J : Set (Fin τ.rank)) (d : ℤ) :
@@ -68,7 +68,7 @@ theorem exists_fixed_mem_oppRadical
   have hx'S : ∀ s ∈ S', (s : Module.End K (RootModule τ K))
       ((n₀ : Module.End K (RootModule τ K)) y) = (n₀ : Module.End K (RootModule τ K)) y := by
     rintro _ ⟨s, hs, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Units.val_mul, Module.End.mul_apply,
+    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Units.val_mul, mul_apply_eq_comp,
       units_inv_apply_apply, hyS s hs]
   obtain ⟨u', hu', hu'', hcos⟩ :=
     exists_invariant_coset_of_fixed_vector hτ h2 (δ '' J) n hS'M hx' hx'0 hx'S

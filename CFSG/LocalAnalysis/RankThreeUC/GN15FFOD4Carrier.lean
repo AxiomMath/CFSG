@@ -99,7 +99,7 @@ theorem card_eq_card_fix_mul_two_pow [Finite V] (hK : Nat.card K = 2) (hV : ∀ 
   let f : Module.End K (Additive V) := binRep hK hV ι g - 1
   have hf : ∀ v : V, f (Additive.ofMul v) = Additive.ofMul (ι g v) - Additive.ofMul v := by
     intro v
-    simp only [f, LinearMap.sub_apply, Module.End.one_apply, binRep_apply]
+    simp only [f, LinearMap.sub_apply, one_apply_eq_self, binRep_apply]
   have hker : Nat.card (LinearMap.ker f) = Nat.card {v : V // ι g v = v} := by
     refine Nat.card_congr ?_
     refine

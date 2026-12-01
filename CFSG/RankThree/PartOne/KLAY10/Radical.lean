@@ -75,7 +75,7 @@ theorem tvAut_comm {e e' : QV K (Fin 3)} (h : Bf e e' = 0) :
     tvAut e * tvAut e' = tvAut e' * tvAut e := by
   refine LinearEquiv.ext fun x => ?_
   have h' : Bf e' e = 0 := by rw [Bf_comm]; exact h
-  simp only [LinearEquiv.mul_apply, tvAut_apply, map_add, map_smul, h, h', zero_smul, add_zero]
+  simp only [mul_apply_eq_comp, tvAut_apply, map_add, map_smul, h, h', zero_smul, add_zero]
   abel
 
 theorem conj_tvAut {g : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3)} (hg : g ∈ M10 K) (e : QV K (Fin 3)) :

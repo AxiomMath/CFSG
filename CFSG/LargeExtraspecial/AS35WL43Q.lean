@@ -392,13 +392,14 @@ theorem false_of_u1 (hz : W2Data (projectiveSL 4 (ZMod 3)) (proj 4 (ZMod 3) dSL)
         negOne_mul]
   have hPC : P ≤ centralizer ({proj 4 (ZMod 3) dSL} : Set (projectiveSL 4 (ZMod 3))) := by
     rintro _ ⟨g, hg, rfl⟩
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hcommD g hg]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hcommD g hg]
   have hPn : ∀ c ∈ centralizer ({proj 4 (ZMod 3) dSL} : Set (projectiveSL 4 (ZMod 3))),
       ∀ p ∈ P, c * p * c⁻¹ ∈ P := by
     intro c hc p hp
     obtain ⟨h, rfl⟩ := proj_surjective 4 (ZMod 3) c
     obtain ⟨g, hg, rfl⟩ := hp
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul, proj_eq_proj_iff] at hc
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul,
+      proj_eq_proj_iff] at hc
     set X := (h * dSL)⁻¹ * (dSL * h) with hX
     obtain ⟨u, -, hu⟩ := mem_scalars.1 hc
     have e : dSL * h = h * dSL * X := by rw [hX]; group

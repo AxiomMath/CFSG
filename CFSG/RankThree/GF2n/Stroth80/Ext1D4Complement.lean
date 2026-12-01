@@ -135,7 +135,7 @@ theorem preserves_of_mem_closure {G : Type*} [Group G] [Finite G] (ρ : G →* M
     | zero => intro c hc; simpa using hc
     | succ n ih =>
       intro c hc
-      rw [pow_succ, map_mul, Module.End.mul_apply]
+      rw [pow_succ, map_mul, mul_apply_eq_comp]
       exact ih _ (hx c hc)
   intro g hg
   induction hg using Subgroup.closure_induction with
@@ -143,7 +143,7 @@ theorem preserves_of_mem_closure {G : Type*} [Group G] [Finite G] (ρ : G →* M
   | one => intro c hc; simpa using hc
   | mul x y _ _ hx hy =>
     intro c hc
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hx _ (hy c hc)
   | inv x _ hx =>
     have hn : x⁻¹ = x ^ (orderOf x - 1) := by

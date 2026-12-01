@@ -383,8 +383,7 @@ theorem slLong_injective
   ext p q
   have := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
     (M : Matrix (Fin 2) (Fin 2) K) p q) h''
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
-    Matrix.map_apply] at this
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe] at this
   exact this
 
 end LongSL

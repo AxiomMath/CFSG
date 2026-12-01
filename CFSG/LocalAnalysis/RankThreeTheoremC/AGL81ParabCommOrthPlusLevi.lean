@@ -64,7 +64,7 @@ theorem le_ker_plusEBlockHom_of_normal (hr : 3 ≤ r) {b : ℕ} (hb : b ∈ D) :
     refine Lin.eq_bot_of_isPGroup_of_normalized_range_toGL (hR.map _) ?_
     rintro s hs _ ⟨r', hr', rfl⟩
     obtain ⟨q, hq1, -, -⟩ := exists_plusFlagLevi_of_mem hr hD hb hs
-    refine ⟨q * r' * q⁻¹, Subgroup.Normal.conj_mem inferInstance r' hr' q, ?_⟩
+    refine ⟨q * r' * q⁻¹, Subgroup.Normal.conj_mem r' hr' q, ?_⟩
     rw [map_mul, map_mul, map_inv, hq1]
   intro r' hr'
   have h : plusEBlockHom hD hb r' ∈ R.map (plusEBlockHom hD hb) := ⟨r', hr', rfl⟩
@@ -86,7 +86,7 @@ theorem plusResAut_eq_one_of_normal_three (hDt : ∀ d ∈ D, d ≤ t) (hm : 3 �
     have hqe : plusResExt K htm e ∈ plusFlagStab K r D :=
       plusResExt_mem_plusFlagStab htm hm hDt he
     refine ⟨⟨plusResExt K htm e, hqe⟩ * q * ⟨plusResExt K htm e, hqe⟩⁻¹,
-      Subgroup.Normal.conj_mem inferInstance q hq _, ?_⟩
+      Subgroup.Normal.conj_mem q hq _, ?_⟩
     rw [map_mul, map_mul, map_inv, plusResAut_plusResExt hD ht htm hqe]
   have hcomm : ∀ t' ∈ T, ∀ e ∈ Em, t' * e * t'⁻¹ * e⁻¹ = 1 := by
     intro t' ht' e he
@@ -154,7 +154,7 @@ theorem plusResBlockHom_eq_one_of_normal_two (hr : 3 ≤ r) (hD₂ : ∀ d ∈ D
           exact ⟨⟨_, hq⟩, (plusFamHom_iotaTwo hr hD₂ hD ht ht2 hq).1⟩
         · have hq := plusResExt_iotaOne_mem hr ht2 (D := D) hDt A
           exact ⟨⟨_, hq⟩, (plusFamHom_iotaOne hr hD₂ hD ht ht2 hq).2⟩
-      refine ⟨q * r' * q⁻¹, Subgroup.Normal.conj_mem inferInstance r' hr' q, ?_⟩
+      refine ⟨q * r' * q⁻¹, Subgroup.Normal.conj_mem r' hr' q, ?_⟩
       rw [map_mul, map_mul, map_inv, hq1]
     intro r' hr'
     have h : plusFamHom K hr hD₂ hD ht ht2 j r' ∈

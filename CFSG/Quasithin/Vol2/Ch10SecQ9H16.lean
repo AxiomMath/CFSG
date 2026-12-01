@@ -33,7 +33,7 @@ theorem presStd_one : PresStd (1 : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)) 
 theorem presStd_mul {M N : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)} (hM : PresStd M)
     (hN : PresStd N) : PresStd (M * N) := by
   intro i j
-  rw [mul_apply, Fin.sum_univ_add]
+  rw [Matrix.mul_apply, Fin.sum_univ_add]
   have h1 : ∑ l : Fin m, M (Fin.natAdd m i) (Fin.castAdd k l) * N (Fin.castAdd k l)
       (Fin.castAdd k j) = 0 := Finset.sum_eq_zero fun l _ => by rw [hM i l, zero_mul]
   have h2 : ∑ l : Fin k, M (Fin.natAdd m i) (Fin.natAdd m l) * N (Fin.natAdd m l)
@@ -43,7 +43,7 @@ theorem presStd_mul {M N : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)} (hM : Pr
 theorem topB_mul {M N : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)} (hN : PresStd N) :
     topB (M * N) = topB M * topB N := by
   ext i j
-  simp only [topB, submatrix_apply, mul_apply]
+  simp only [topB, submatrix_apply, Matrix.mul_apply]
   rw [Fin.sum_univ_add]
   have h2 : ∑ l : Fin k, M (Fin.castAdd k i) (Fin.natAdd m l) * N (Fin.natAdd m l)
       (Fin.castAdd k j) = 0 := Finset.sum_eq_zero fun l _ => by rw [hN l j, mul_zero]
@@ -52,7 +52,7 @@ theorem topB_mul {M N : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)} (hN : PresS
 theorem botB_mul {M N : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)} (hM : PresStd M) :
     botB (M * N) = botB M * botB N := by
   ext i j
-  simp only [botB, submatrix_apply, mul_apply]
+  simp only [botB, submatrix_apply, Matrix.mul_apply]
   rw [Fin.sum_univ_add]
   have h1 : ∑ l : Fin m, M (Fin.natAdd m i) (Fin.castAdd k l) * N (Fin.castAdd k l)
       (Fin.natAdd m j) = 0 := Finset.sum_eq_zero fun l _ => by rw [hM i l, zero_mul]
@@ -60,11 +60,11 @@ theorem botB_mul {M N : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)} (hM : PresS
 
 theorem topB_one : topB (1 : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)) = 1 := by
   ext i j
-  simp [topB, one_apply, Fin.castAdd_inj]
+  simp [topB, Matrix.one_apply]
 
 theorem botB_one : botB (1 : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2)) = 1 := by
   ext i j
-  simp [botB, one_apply, Fin.natAdd_inj]
+  simp [botB, Matrix.one_apply]
 
 @[expose] def stabStd (m k : ℕ) : Subgroup (Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)) where
   carrier := {g | PresStd (g : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2))}
@@ -132,7 +132,7 @@ theorem sq_eq_one_of_blocks {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2
   set M := (g : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2))
   have hsq : (M - 1) * (M - 1) = 0 := by
     ext i j
-    rw [mul_apply, Matrix.zero_apply]
+    rw [Matrix.mul_apply, Matrix.zero_apply]
     refine Finset.sum_eq_zero fun l _ => ?_
     refine Fin.addCases (fun a => ?_) (fun b => ?_) l
     ·
@@ -141,14 +141,14 @@ theorem sq_eq_one_of_blocks {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2
           have h1 := congrFun (congrFun ht a) c
           simp only [topB, submatrix_apply] at h1
           rw [Matrix.sub_apply, h1]
-          simp [one_apply, Fin.castAdd_inj]
+          simp [Matrix.one_apply, Fin.castAdd_inj]
         rw [this, mul_zero]
       · refine Fin.addCases (fun e => ?_) (fun f => ?_) i
         · have : (M - 1) (Fin.castAdd k e) (Fin.castAdd k a) = 0 := by
             have h1 := congrFun (congrFun ht e) a
             simp only [topB, submatrix_apply] at h1
             rw [Matrix.sub_apply, h1]
-            simp [one_apply, Fin.castAdd_inj]
+            simp [Matrix.one_apply, Fin.castAdd_inj]
           rw [this, zero_mul]
         · have : (M - 1) (Fin.natAdd m f) (Fin.castAdd k a) = 0 := by
             rw [Matrix.sub_apply, hg f a, one_apply_ne]
@@ -172,7 +172,7 @@ theorem sq_eq_one_of_blocks {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2
           have h1 := congrFun (congrFun hb b) d
           simp only [botB, submatrix_apply] at h1
           rw [Matrix.sub_apply, h1]
-          simp [one_apply, Fin.natAdd_inj]
+          simp [Matrix.one_apply, Fin.natAdd_inj]
         rw [this, mul_zero]
   have h2 : M * M = 1 + ((M - 1) + (M - 1)) + (M - 1) * (M - 1) := by noncomm_ring
   have h3 : (M - 1) + (M - 1) = 0 := by

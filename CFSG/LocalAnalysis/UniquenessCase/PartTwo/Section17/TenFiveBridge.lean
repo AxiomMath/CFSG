@@ -56,7 +56,7 @@ theorem o2zIn17_eq_solvableRadical {M L : Subgroup G} (hL : L ∈ calC M) :
   have hkerB : π.ker ≤ CFSG.solvableRadical ↥L := by
     rw [show π.ker = CFSG.pCore 2 ↥L from QuotientGroup.ker_mk' _]
     have : Group.IsSolvable ↥(CFSG.pCore 2 ↥L) :=
-      @IsNilpotent.to_isSolvable _ _
+      @Group.IsNilpotent.to_isSolvable _ _
         ((CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 ↥L)).isNilpotent)
     exact le_sSup ⟨inferInstance, inferInstance⟩
   calc O2ZIn17 L = ((O2ZIn17 L).map π).comap π := (Subgroup.comap_map_eq_self hkerA).symm

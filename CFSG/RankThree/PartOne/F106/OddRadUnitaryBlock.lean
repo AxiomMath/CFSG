@@ -223,7 +223,7 @@ theorem apply_eq_of_mem_RadMS_good (H : UnitaryPrimaryData hK.bar B x)
     have h3 : (((r : LinearMap.GeneralLinearGroup K V) : Module.End K V) *
         ((r : LinearMap.GeneralLinearGroup K V) : Module.End K V)) w = w := by
       rw [hrr]; rfl
-    rw [Module.End.mul_apply] at h3
+    rw [mul_apply_eq_comp] at h3
     change ((r : LinearMap.GeneralLinearGroup K V) : Module.End K V)
       (((r : LinearMap.GeneralLinearGroup K V) : Module.End K V) w) = w at h3
     rw [hw1] at h3

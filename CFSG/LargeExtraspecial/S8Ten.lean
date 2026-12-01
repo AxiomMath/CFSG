@@ -68,7 +68,7 @@ theorem comm_mem_Nbar_of_transvection (D : Std H C ht ht1 hVQ) {τ r : S.O} (hτ
     exact (mem_omegaGroup.mp this).1
   set u : Vt S g t := resV H.conj_mem t ⟨r, hr⟩⁻¹ ⟨v, hv⟩ with hu
   have hru : resV H.conj_mem t ⟨r, hr⟩ u = ⟨v, hv⟩ := by
-    rw [hu, ← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [hu, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   have hpu : polar D.Q u d = polar D.Q (⟨v, hv⟩ : Vt S g t) d := by
     rw [← hru, ← TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hreO u d, hrd]

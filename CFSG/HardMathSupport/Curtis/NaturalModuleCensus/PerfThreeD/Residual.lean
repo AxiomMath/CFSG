@@ -124,7 +124,7 @@ theorem fixPerfThreeResidualD :
       apply Subtype.ext
       have := (mem_isometryCentralizer.1 hgC).2
       refine LinearEquiv.ext fun v => ?_
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp]
       exact this v
     have hc : ⁅g₀, l⁆ ∈ Subgroup.center ↥L := by
       apply hker

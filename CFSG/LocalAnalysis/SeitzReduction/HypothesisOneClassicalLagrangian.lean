@@ -28,7 +28,7 @@ theorem sub_smul_mul_self_eq_zero {A N : Module.End R V} {W : Submodule R V} {c 
     (hA : ∀ v, A v - c • v ∈ W) : (A - c • 1) * (A - c • 1) = 0 := by
   ext v
   have h := apply_eq_smul_of_mem hWN hNW hAN hA (hA v)
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
     LinearMap.zero_apply]
   rw [h, sub_self]
 
@@ -40,9 +40,9 @@ theorem mul_self_eq_smul_one [CharP R 2] {A N : Module.End R V} {W : Submodule R
     rw [← two_smul R x, CharTwo.two_eq_zero, zero_smul]
   ext v
   have hv := LinearMap.congr_fun h v
-  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+  simp only [mul_apply_eq_comp, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
     LinearMap.zero_apply] at hv
-  simp only [Module.End.mul_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [mul_apply_eq_comp, LinearMap.smul_apply, one_apply_eq_self]
   rw [← sub_eq_zero]
   have e : A (A v) - (c * c) • v = (A (A v - c • v) - c • (A v - c • v)) + (c • A v + c • A v) -
       ((c * c) • v + (c * c) • v) := by

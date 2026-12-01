@@ -30,7 +30,8 @@ theorem img148_le_pPrimeCoreOf_centralizer (hAY : A ≤ Subgroup.normalizer (Y :
   ·
     intro x hx
     obtain ⟨r, hrM, hrR, rfl⟩ := mem_img148_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, alpha148_eq_mk', Commute, SemiconjBy,
+      ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_centralizer_singleton_iff.mp (hRle hrR).2

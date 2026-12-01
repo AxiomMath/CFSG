@@ -81,12 +81,12 @@ end Plane
     ∀ x, polar Q x P₁.e = 0 → polar Q x P₂.e = 0 → ∃ a b : K, g x = x + a • P₁.e + b • P₂.e}
   mul_mem' := by
     rintro g h ⟨hgO, hg1, hg2, hg⟩ ⟨hhO, hh1, hh2, hh⟩
-    refine ⟨mul_mem hgO hhO, by rw [LinearEquiv.mul_apply, hh1, hg1],
-      by rw [LinearEquiv.mul_apply, hh2, hg2], fun x hx1 hx2 => ?_⟩
+    refine ⟨mul_mem hgO hhO, by rw [mul_apply_eq_comp, hh1, hg1],
+      by rw [mul_apply_eq_comp, hh2, hg2], fun x hx1 hx2 => ?_⟩
     obtain ⟨a, b, hab⟩ := hh x hx1 hx2
     obtain ⟨a', b', hab'⟩ := hg x hx1 hx2
     refine ⟨a + a', b + b', ?_⟩
-    rw [LinearEquiv.mul_apply, hab, map_add, map_add, map_smul, map_smul, hg1, hg2, hab']
+    rw [mul_apply_eq_comp, hab, map_add, map_add, map_smul, map_smul, hg1, hg2, hab']
     module
   one_mem' := ⟨one_mem _, rfl, rfl, fun x _ _ => ⟨0, 0, by simp⟩⟩
   inv_mem' := by
@@ -140,7 +140,7 @@ theorem pow_four_of_mem_rootRadical [CharP K 2] {g : V ≃ₗ[K] V}
   have hfix : g (g (a • P₁.e + b • P₂.e)) = a • P₁.e + b • P₂.e := by
     simp only [map_add, map_smul, hg1, hg2]
   have e4 : (g ^ 4) x = g (g (g (g x))) := by
-    simp only [pow_succ, pow_zero, one_mul, LinearEquiv.mul_apply]
+    simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp]
   rw [e4, hab, map_add, map_add, map_neg, map_neg, hab, hfix]
   change _ = x
   abel
@@ -179,9 +179,9 @@ theorem conj_mem_rootRadical (h₁₂ : P₁.Orth P₂) {m g : V ≃ₗ[K] V}
   have hgP' : ∀ a b : K, g (a • P₂.e - b • P₁.e) = a • P₂.e - b • P₁.e := fun a b => by
     rw [map_sub, map_smul, map_smul, hg1, hg2]
   refine ⟨mul_mem (mul_mem hm hgO) (inv_mem hm), ?_, ?_, fun x hx1 hx2 => ?_⟩
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hi1, hgP, ← hi1,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hi1, hgP, ← hi1,
       LinearEquiv.apply_inv_apply']
-  · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hi2, hgP', ← hi2,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, hi2, hgP', ← hi2,
       LinearEquiv.apply_inv_apply']
   · have hy1 : polar Q (m⁻¹ x) P₁.e = 0 := by
       have h := polar_map_of_mem hm (m⁻¹ x) P₁.e
@@ -198,7 +198,7 @@ theorem conj_mem_rootRadical (h₁₂ : P₁.Orth P₂) {m g : V ≃ₗ[K] V}
     obtain ⟨a, b, hab⟩ := hg (m⁻¹ x) hy1 hy2
     refine ⟨a * polar Q (m P₂.f) P₂.e - b * polar Q (m P₁.f) P₂.e,
       b * polar Q (m P₁.f) P₁.e - a * polar Q (m P₂.f) P₁.e, ?_⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hab, map_add, map_add,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hab, map_add, map_add,
       LinearEquiv.apply_inv_apply', map_smul, map_smul, hm1, hm2]
     module
 
@@ -333,10 +333,10 @@ theorem exists_word_of_ne_zero (H : Subgroup (V ≃ₗ[K] V))
     linear_combination d * hαc + hγc - hdet
   refine ⟨eichler Q P₁.e (α • P₂.f) * eichler Q P₂.e ((-c) • P₁.f) * eichler Q P₁.e (γ • P₂.f),
     mul_mem (mul_mem (hx α) (hy _)) (hx γ), ?_, ?_⟩
-  · simp only [LinearEquiv.mul_apply, eichler_smul_f_apply_e, eichler_smul_f_apply_e' h₂₁,
+  · simp only [mul_apply_eq_comp, eichler_smul_f_apply_e, eichler_smul_f_apply_e' h₂₁,
       map_sub, map_smul, eichler_smul_f_apply_e' h₁₂]
     linear_combination (norm := module) (-(1 : K)) • hαc • P₁.e
-  · simp only [LinearEquiv.mul_apply, eichler_smul_f_apply_e, eichler_smul_f_apply_e' h₂₁,
+  · simp only [mul_apply_eq_comp, eichler_smul_f_apply_e, eichler_smul_f_apply_e' h₂₁,
       map_sub, map_smul, eichler_smul_f_apply_e' h₁₂]
     linear_combination (norm := module) (-(1 : K)) • hb • P₁.e + α • hγc • P₁.e - hγc • P₂.e
 
@@ -353,10 +353,10 @@ theorem exists_word (H : Subgroup (V ≃ₗ[K] V))
     obtain ⟨m, hm, hm1, hm2⟩ := exists_word_of_ne_zero h₁₂ H hx hy (a := a) (b := b) (c := -a)
       (d := d - b) (by linear_combination hdet) (neg_ne_zero.mpr ha)
     refine ⟨eichler Q P₂.e ((-1 : K) • P₁.f) * m, mul_mem (hy _) hm, ?_, ?_⟩
-    · rw [LinearEquiv.mul_apply, hm1, map_add, map_smul, map_smul, eichler_smul_f_apply_e' h₂₁,
+    · rw [mul_apply_eq_comp, hm1, map_add, map_smul, map_smul, eichler_smul_f_apply_e' h₂₁,
         eichler_smul_f_apply_e]
       module
-    · rw [LinearEquiv.mul_apply, hm2, map_add, map_smul, map_smul, eichler_smul_f_apply_e' h₂₁,
+    · rw [mul_apply_eq_comp, hm2, map_add, map_smul, map_smul, eichler_smul_f_apply_e' h₂₁,
         eichler_smul_f_apply_e]
       module
   · exact exists_word_of_ne_zero h₁₂ H hx hy hdet hc
@@ -429,7 +429,7 @@ theorem exists_eichler_mul_apply_f {g : V ≃ₗ[K] V}
       rw [hE, sub_eq_add_neg, ← neg_smul, QuadraticMap.map_add Q, QuadraticMap.map_smul, P₁.Q_e,
         hQ1, polar_smul_right_eq, h11] at hQE
       linear_combination -hQE
-    rw [LinearEquiv.mul_apply, hA, hE, hs, zero_smul, sub_zero]
+    rw [mul_apply_eq_comp, hA, hE, hs, zero_smul, sub_zero]
   · have hf₂y₂ : polar Q P₂.f y₂ = 0 := by
       rw [polar_comm, hy₂]
       simp only [polar_sub_left, polar_smul_left_eq, P₂.polar_ff, P₂.polar_ef, h₁₂.ef]
@@ -461,7 +461,7 @@ theorem exists_eichler_mul_apply_f {g : V ≃ₗ[K] V}
       rw [hC, sub_eq_add_neg, ← neg_smul, QuadraticMap.map_add Q, QuadraticMap.map_smul, P₂.Q_e,
         hQ2, polar_smul_right_eq, h22] at hQC
       linear_combination -hQC
-    rw [LinearEquiv.mul_apply, hC, hs, zero_smul, sub_zero]
+    rw [mul_apply_eq_comp, hC, hs, zero_smul, sub_zero]
 
 theorem mem_sup_of_commute (H : Subgroup (V ≃ₗ[K] V))
     (hHO : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q) (hE : ∀ u w, eichler Q u w ∈ H)
@@ -478,12 +478,12 @@ theorem mem_sup_of_commute (H : Subgroup (V ≃ₗ[K] V))
     (d := polar Q (g P₁.f) P₁.e) (by linear_combination hdet)
   have hmO := hHO hm.2
   have hg'1 : (m⁻¹ * g) P₁.e = P₁.e := by
-    rw [LinearEquiv.mul_apply, h1]
+    rw [mul_apply_eq_comp, h1]
     apply m.injective
     rw [LinearEquiv.apply_inv_apply', hm1]
     module
   have hg'2 : (m⁻¹ * g) P₂.e = P₂.e := by
-    rw [LinearEquiv.mul_apply, h2]
+    rw [mul_apply_eq_comp, h2]
     apply m.injective
     rw [LinearEquiv.apply_inv_apply', hm2]
     module
@@ -506,10 +506,10 @@ theorem mem_sup_of_commute (H : Subgroup (V ≃ₗ[K] V))
     mul_mem (inv_mem (hHO hq.2)) hg'O
   have hg'' : q⁻¹ * (m⁻¹ * g) ∈ rootLevi Q P₁ P₂ := by
     refine mem_rootLevi_of_fix hg''O ?_ ?_ ?_ ?_
-    · rw [LinearEquiv.mul_apply, hg'1, hqi _ hqe1]
-    · rw [LinearEquiv.mul_apply, ← hf1, hqi']
-    · rw [LinearEquiv.mul_apply, hg'2, hqi _ hqe2]
-    · rw [LinearEquiv.mul_apply, ← hf2, hqi']
+    · rw [mul_apply_eq_comp, hg'1, hqi _ hqe1]
+    · rw [mul_apply_eq_comp, ← hf1, hqi']
+    · rw [mul_apply_eq_comp, hg'2, hqi _ hqe2]
+    · rw [mul_apply_eq_comp, ← hf2, hqi']
   have hg''H : q⁻¹ * (m⁻¹ * g) ∈ H := mul_mem (inv_mem hq.2) (mul_mem (inv_mem hm.2) hgH)
   have e : g = m * (q * (q⁻¹ * (m⁻¹ * g))) := by group
   rw [e]

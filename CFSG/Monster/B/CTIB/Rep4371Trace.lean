@@ -83,7 +83,7 @@ theorem rhoV_pow_apply (h : Shat) (n : ℕ) (v : Vst) :
   induction n with
   | zero => rw [pow_zero, pow_zero, map_one]; rfl
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, pow_succ', map_mul, LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', map_mul, mul_apply_eq_comp]
     rfl
 
 theorem rhoV_pow_orderOf
@@ -100,10 +100,10 @@ theorem abs_eq_one_of_rhoV_eq_smul
     induction k with
     | zero => rw [pow_zero, pow_zero, map_one, one_smul]; rfl
     | succ k ih =>
-      rw [pow_succ, map_mul, LinearEquiv.mul_apply, hc, map_smul, ih, smul_smul, pow_succ,
+      rw [pow_succ, map_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
         mul_comm]
   have h1 := hk (orderOf h)
-  rw [pow_orderOf_eq_one, map_one, LinearEquiv.coe_one, id_eq] at h1
+  rw [pow_orderOf_eq_one, map_one, FunLike.coe_one_eq_id, id_eq] at h1
   obtain ⟨k, hk0⟩ : ∃ k, Rbasis.repr v k ≠ 0 := by
     by_contra hc
     push Not at hc
@@ -210,7 +210,7 @@ theorem trace_rhoV_conj (g s : Shat) :
   have e2 : (rhoV g : Vst →ₗ[ℚ] Vst) * (rhoV g⁻¹ : Vst →ₗ[ℚ] Vst) = 1 := by
     refine LinearMap.ext fun v => ?_
     show rhoV g (rhoV g⁻¹ v) = v
-    rw [← LinearEquiv.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     rfl
   rw [e, LinearMap.trace_mul_comm, ← mul_assoc, e2, one_mul]
 

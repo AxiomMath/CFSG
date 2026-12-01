@@ -21,7 +21,8 @@ theorem exists_conj_order_three {H : Subgroup G} (hH : padicValNat 3 (Nat.card H
   have hcard : ∀ c : H, orderOf c = 3 →
       Nat.card (Subgroup.zpowers c) = 3 ^ (Nat.card H).factorization 3 := by
     intro c hc
-    rw [Nat.card_zpowers, hc, Nat.factorization_def _ Nat.prime_three, hH]
+    rw [Nat.card_zpowers, hc, Nat.factorization_def _ Nat.prime_three, ← Nat.padicValNat_def,
+      hH]
     simp
   have ha' : orderOf a' = 3 := by rw [Subgroup.orderOf_mk]; exact ha3
   have hb' : orderOf b' = 3 := by rw [Subgroup.orderOf_mk]; exact hb3

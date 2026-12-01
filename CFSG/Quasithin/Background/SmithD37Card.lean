@@ -44,7 +44,7 @@ theorem exists_tensor_card (hU : ∀ u : U, u ^ 2 = 1) [Nontrivial U]
       rw [LinearEquiv.coe_toLinearMap_one]
       exact factorEnd_one i
     have h := hact i g u
-    rw [hg, h2, Module.End.one_apply] at h
+    rw [hg, h2, one_apply_eq_self] at h
     exact Additive.ofMul.injective (e.injective h)
   have hirrV : ∀ i, ∀ P : Submodule F (V i),
       (∀ g : ↥(pair L₁ L₂ i), ∀ v ∈ P, ρ i g v ∈ P) → P = ⊥ ∨ P = ⊤ := by

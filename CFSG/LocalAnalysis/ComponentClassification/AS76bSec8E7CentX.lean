@@ -26,7 +26,7 @@ theorem commute_e7FrameLine_root
       centralizer ({pinnedX .E7 K γ c} : Set (ModGL .E7 K)) ⊓ adjointGroup .E7 K := by
     refine ⟨mem_centralizer_singleton_iff.2 ?_, g.2⟩
     have h := congrArg Subtype.val (mem_centralizer_singleton_iff.1 hg)
-    simpa [coe_e7FrameElt] using h
+    simpa [commute_iff_eq, coe_e7FrameElt] using h
   rw [EPilot.centralizer_pinnedX_inf_eq hτ hγ hc] at hg'
   have hle : rootSpan .E7 K (EPilot.radicalRoots .E7 γ) ⊔ rootSpan .E7 K (EPilot.rootPerp .E7 γ) ≤
       centralizer ({pinnedX .E7 K γ d} : Set (ModGL .E7 K)) := by
@@ -38,6 +38,6 @@ theorem commute_e7FrameLine_root
       exact mem_centralizer_singleton_iff.2 (classD4_commute_pinnedX hτ' hδ.1 hγ hδ.2.ge e d).eq
   have h2 := mem_centralizer_singleton_iff.1 (hle hg')
   apply Subtype.ext
-  simpa [coe_e7FrameElt] using h2.symm
+  simpa [coe_e7FrameElt] using h2.eq.symm
 
 end CFSG.ComponentClassification.RankTwoExceptional.E7Sec8

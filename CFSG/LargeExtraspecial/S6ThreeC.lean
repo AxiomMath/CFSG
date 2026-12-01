@@ -99,7 +99,7 @@ theorem LhmodN_eq_spPointRadical (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   set e := resV H.conj_mem t ⟨S.ρ h, hh⟩ with he
   have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
   have hea := resV_aV H.conj_mem ht hh hth
-  have heI : e ∈ TauCeti.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ heR
+  have heI : e ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ heR
   rw [LhmodN_eq_map_conj H ht hth heR hea, hSp.LmodN_eq]
   apply le_antisymm
   · rintro _ ⟨w, hw, rfl⟩

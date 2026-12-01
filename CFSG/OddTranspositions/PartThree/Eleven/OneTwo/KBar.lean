@@ -536,7 +536,8 @@ theorem not_dvd_card_kbar (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
   have hΓval : padicValNat 2 (Nat.card ↥(localSet D e)) = 2 := by
     have hle := padicValNat_two_card_eq_width hSetupK.isClass hSetupK.oddT P
     have h2 : padicValNat 2 (4 : ℕ) = 2 := by
-      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
+      rw [show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.padicValNat_def,
+        Nat.multiplicity_prime_pow]
     rw [hright, h2] at hle
     exact hle
   have hnorm : CFSG.GroupTheory.NormalizesSet (⊤ : Subgroup K) (localSet D e) :=
@@ -562,8 +563,8 @@ theorem not_dvd_card_kbar (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
       { toFun := fun x => ⟨(x.1 : G), by
           refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
           · rw [Subgroup.mem_centralizer_singleton_iff]
-            have hx := (Subgroup.mem_centralizer_singleton_iff.mp x.2 : x.1 * uK = uK * x.1)
-            simpa [uK] using congrArg (fun z : K => (z : G)) hx
+            have hx : Commute (x.1 : K) uK := Subgroup.mem_centralizer_singleton_iff.mp x.2
+            simpa [uK] using hx.map (Subgroup.subtype K)
           · rw [Subgroup.mem_centralizer_singleton_iff]
             exact (commute_of_mem_localGroup x.1.2).eq⟩
         map_one' := by ext; rfl
@@ -575,20 +576,27 @@ theorem not_dvd_card_kbar (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
       exact congrArg (fun z : ↥CKuG => (z : G)) hxy)
   have h480 : Nat.card CKuG = 480 := by simpa [CKuG, e] using hF.card_centralizer_d_inf h
   have hCKu_val : padicValNat 2 (Nat.card CKu) ≤ 5 := by
-    have hpow : 2 ^ padicValNat 2 (Nat.card CKu) ∣ 480 := by
+    have hpow : (2 : ℕ) ^ multiplicity 2 (Nat.card CKu) ∣ 480 := by
       rw [← h480]
-      exact (pow_padicValNat_dvd).trans hCKu_dvd
-    have hle := (padicValNat_dvd_iff_le (show (480 : ℕ) ≠ 0 by norm_num)).mp hpow
-    have h480val : padicValNat 2 (480 : ℕ) = 5 := by
+      exact (pow_multiplicity_dvd 2 (Nat.card CKu)).trans hCKu_dvd
+    have hle : multiplicity 2 (Nat.card CKu) ≤ multiplicity 2 480 :=
+      (multiplicity_dvd_iff_le (show (480 : ℕ) ≠ 0 by norm_num)).mp hpow
+    have h480val : multiplicity 2 (480 : ℕ) = 5 := by
       rw [show (480 : ℕ) = 2 ^ 5 * 15 by norm_num,
-        padicValNat.mul (pow_ne_zero _ (by norm_num)) (by norm_num),
-        padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15),
+        Nat.multiplicity_mul (pow_ne_zero _ (by norm_num)) (by norm_num),
+        Nat.multiplicity_prime_pow,
+        multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15),
         add_zero]
-    omega
+    have h5 : multiplicity 2 (Nat.card CKu) ≤ 5 := by omega
+    simpa only [Nat.padicValNat_def] using h5
   have hKval : padicValNat 2 (Nat.card K) ≤ 7 := by
     have hC0 : Nat.card CKu ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, CKu.one_mem⟩, inferInstance⟩
     have hΓ0 : Nat.card ↥(localSet D e) ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨xu⟩, inferInstance⟩
-    rw [hcardK, padicValNat.mul hC0 hΓ0, hΓval]
+    have hΓval' : multiplicity 2 (Nat.card ↥(localSet D e)) = 2 := by
+      simpa only [Nat.padicValNat_def] using hΓval
+    have hCKu_val' : multiplicity 2 (Nat.card CKu) ≤ 5 := by
+      simpa only [Nat.padicValNat_def] using hCKu_val
+    rw [hcardK, Nat.padicValNat_def, Nat.multiplicity_mul hC0 hΓ0, hΓval']
     omega
   have hRcard : Nat.card R = 2 := by
     have hmap : Nat.card (R.map K.subtype) = Nat.card R :=
@@ -609,7 +617,9 @@ theorem not_dvd_card_kbar (h : ElevenTwoHyp hC) (hF : ElevenTwoFrame hC S T r) :
     have hpow : (2 : ℕ) ^ 8 = 2 ^ 7 * 2 := by norm_num
     rwa [hpow]
   have hK0 : Nat.card K ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, K.one_mem⟩, inferInstance⟩
-  have h8 : 8 ≤ padicValNat 2 (Nat.card K) := (padicValNat_dvd_iff_le hK0).mp h256
+  have h8 : 8 ≤ padicValNat 2 (Nat.card K) := by
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le hK0).mp h256
   omega
 
 end ElevenTwoFrame

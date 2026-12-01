@@ -23,9 +23,9 @@ theorem neg_eq_self_zmod2 (v : V) : -v = v := by
 theorem isNormCoc_cob (ρ : G →* Module.End (ZMod 2) V) {b : G → V} (hb : b 1 = 0) :
     IsNormCoc ρ (cob ρ b) := by
   refine ⟨fun h => ?_, fun g => ?_, fun g h k => ?_⟩
-  · simp only [cob, map_one, Module.End.one_apply, one_mul, hb, add_zero, sub_self]
+  · simp only [cob, map_one, one_apply_eq_self, one_mul, hb, add_zero, sub_self]
   · simp only [cob, hb, map_zero, mul_one, zero_sub, neg_add_cancel]
-  · simp only [cob, map_add, map_sub, map_mul, Module.End.mul_apply, mul_assoc]
+  · simp only [cob, map_add, map_sub, map_mul, mul_apply_eq_comp, mul_assoc]
     abel
 
 theorem isNormCoc_zero (ρ : G →* Module.End (ZMod 2) V) : IsNormCoc ρ (0 : G → G → V) :=
@@ -99,7 +99,7 @@ include hr
 omit [Fintype I] in
 theorem rho_inv_mul_coef (ρ : G →* Module.End (ZMod 2) V) (i : I) (g : G) (v : V) :
     ρ (r i)⁻¹ (ρ (hr.coef i g) v) = ρ g (ρ (r (hr.act i g))⁻¹ v) := by
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, hr.coe_coef]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hr.coe_coef]
   congr 2
   group
 
@@ -168,7 +168,7 @@ theorem eq_tr₂_add_cob (ρ : G →* Module.End (ZMod 2) V)
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [rho_inv_mul_coef]
   have hcard : ∑ i : I, ρ (r i)⁻¹ (ρ (r i) (c g k)) = c g k := by
-    simp only [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply,
+    simp only [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self,
       Finset.sum_const, Finset.card_univ]
     exact hodd _
   rw [hmid, hcard] at hsum

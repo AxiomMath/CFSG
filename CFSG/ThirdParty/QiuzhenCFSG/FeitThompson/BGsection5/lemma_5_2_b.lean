@@ -160,8 +160,8 @@ public theorem CFSG.lemma_5_2_b
     let Ωsub : Subgroup (Subgroup.upperCentralSeries R 2) :=
       omega₁ (G := ↥(Subgroup.upperCentralSeries R 2)) (p := p)
     have hmapcyc : IsCyclic (Ωsub.map (Subgroup.upperCentralSeries R 2).subtype) := by
-      rcases (Subgroup.isCyclic_iff_exists_zpowers_eq_top W).mp hWcyc with ⟨g, hg⟩
-      apply (Subgroup.isCyclic_iff_exists_zpowers_eq_top
+      rcases (Subgroup.isCyclic_iff_exists_zpowers_eq W).mp hWcyc with ⟨g, hg⟩
+      apply (Subgroup.isCyclic_iff_exists_zpowers_eq
         (Ωsub.map (Subgroup.upperCentralSeries R 2).subtype)).mpr
       exact ⟨g, by simpa [W, Ω₁Z₂, z2OmegaCandidate, Ωsub] using hg⟩
     let : IsCyclic (Ωsub.map (Subgroup.upperCentralSeries R 2).subtype) := hmapcyc

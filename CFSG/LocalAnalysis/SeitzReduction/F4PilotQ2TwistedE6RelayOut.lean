@@ -245,7 +245,7 @@ public import TauCeti.Algebra.Central.TensorProduct
 public import TauCeti.Algebra.Group.Subgroup.Map
 public import TauCeti.GroupTheory.FixedSubgroup
 public import TauCeti.LinearAlgebra.ExteriorAlgebra.Dimension
-public import TauCeti.LinearAlgebra.GeneralLinearGroup.Congr
+public import TauCeti.Algebra.Module.Equiv.AutCongr
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.GraphAutomorphism
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Levi
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration

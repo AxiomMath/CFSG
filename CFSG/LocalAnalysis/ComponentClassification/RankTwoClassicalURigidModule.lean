@@ -45,7 +45,7 @@ theorem eichM_mul_blkZM_apply (σ : K →+* K) (a : Fin ε → K) (c : K)
       (∀ l, (eichM σ a c * blkZM C) hE (.inr (.inl l)) = ∑ k, σ (a k) * C k l) ∧
       (∀ k l, (eichM σ a c * blkZM C) (.inr (.inl k)) (.inr (.inl l)) = C k l) := by
   refine ⟨?_, ?_, ?_, fun k => ?_, fun l => ?_, ?_, fun l => ?_, fun k l => ?_⟩ <;>
-    simp [eichM, blkZM, mul_apply, Fintype.sum_sum_type, Fin.eq_zero]
+    simp [eichM, blkZM, Matrix.mul_apply, Fintype.sum_sum_type, Fin.eq_zero]
 
 section Witt
 
@@ -128,8 +128,8 @@ theorem exists_su_std [Finite K] (hε : 2 ≤ ε) (S C : Submodule K (Fin ε →
   set U₀ : Matrix (Fin ε) (Fin ε) K := Matrix.of fun i j => b j i with hU₀
   have hU₀u : adjM h.bar U₀ * U₀ = 1 := by
     ext i j
-    rw [one_apply, ← hbb i j]
-    simp [hU₀, adjM, mul_apply, hform, dotProduct]
+    rw [Matrix.one_apply, ← hbb i j]
+    simp [hU₀, adjM, Matrix.mul_apply, hform, dotProduct]
   set d := U₀.det with hd
   have hdd : h.bar d * d = 1 := by
     have := congrArg Matrix.det hU₀u
@@ -160,7 +160,7 @@ theorem exists_su_std [Finite K] (hε : 2 ≤ ε) (S C : Submodule K (Fin ε →
     change adjM h.bar (U₀ * diagonal D) * (U₀ * diagonal D) = 1
     rw [adjM_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (adjM h.bar U₀), hU₀u, Matrix.one_mul]
     ext i j
-    simp [adjM, diagonal, mul_apply, one_apply]
+    simp [adjM, diagonal, Matrix.mul_apply, Matrix.one_apply]
     by_cases hij : i = j
     · subst hij
       simp [hDD]
@@ -212,7 +212,7 @@ theorem smat_apply_f_f (g : stabE (ε := ε) h) : smat h g hF hF = 1 := by
 theorem cval_mul_of_avec (g : stabE (ε := ε) h) {g' : stabE (ε := ε) h} (hg' : avec h g' = 0) :
     cval h (g * g') = cval h g + cval h g' := by
   have hz : ∀ k, smat h g' (.inr (.inl k)) hF = 0 := fun k => congrFun hg' k
-  simp only [cval, smat_mul, mul_apply, Fintype.sum_sum_type, Finset.univ_unique,
+  simp only [cval, smat_mul, Matrix.mul_apply, Fintype.sum_sum_type, Finset.univ_unique,
     Finset.sum_singleton, Fin.default_eq_zero]
   rw [show (Sum.inl 0 : HypIndex 1 ε) = hE from rfl, show (Sum.inr (Sum.inr 0) : HypIndex 1 ε) = hF
     from rfl, smat_apply_e_e, smat_apply_f_f]

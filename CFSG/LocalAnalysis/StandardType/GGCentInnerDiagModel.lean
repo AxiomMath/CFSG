@@ -334,7 +334,7 @@ theorem ggE0Concl_centralizer_statedSp {K : Type} [Field K] [Finite K] [CharP K 
       (Subgroup.centralizer {(u : GL (Fin n ⊕ Fin n) K)}).comap (StatedSp n K).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Submonoid.commute_coe_coe]
   rw [hcent, ← hsup] at hC ⊢
   refine ggE0Concl_biSup P _ hc (fun ε hε C' hC' => ?_) hC
   rcases blockGroup_iso_Sp_cases (u : GL (Fin n ⊕ Fin n) K) u.2 hodd (hP ε hε) with
@@ -358,7 +358,7 @@ theorem ggE0Concl_centralizer_statedOmega {ι K : Type} [Fintype ι] [DecidableE
       (Subgroup.centralizer {(u : GL ι K)}).comap (StatedOmega ⇑Φ).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Submonoid.commute_coe_coe]
   rw [hcent, ← hsup] at hC ⊢
   refine ggE0Concl_biSup P _ hc (fun ε hε C' hC' => ?_) hC
   rcases blockGroup_iso_Omega_cases Φ hΦ h8 (u : GL ι K) u.2 hodd (hP ε hε) with
@@ -383,7 +383,7 @@ theorem largeEvenMarking_of_isComponentOf_centralizer_statedOmega {ι K : Type} 
       (Subgroup.centralizer {(u : GL ι K)}).comap (StatedOmega ⇑Φ).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Submonoid.commute_coe_coe]
   rw [hcent, ← hsup] at hC
   obtain ⟨ε, hε, hCε⟩ := exists_isComponentOf_block P _ hc hC
   rcases blockGroup_iso_Omega_cases Φ hΦ h8 (u : GL ι K) u.2 hodd (hP ε hε) with
@@ -500,7 +500,7 @@ theorem largeEvenMarking_of_isComponentOf_centralizer_statedSp {K : Type} [Field
       (Subgroup.centralizer {(u : GL (Fin n ⊕ Fin n) K)}).comap (StatedSp n K).subtype := by
     ext g
     simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, Subgroup.coe_subtype,
-      Subtype.ext_iff, Subgroup.coe_mul]
+      Submonoid.commute_coe_coe]
   rw [hcent, ← hsup] at hC
   obtain ⟨ε, hε, hCε⟩ := exists_isComponentOf_block P _ hc hC
   rcases blockGroup_iso_Sp_cases (u : GL (Fin n ⊕ Fin n) K) u.2 hodd (hP ε hε) with

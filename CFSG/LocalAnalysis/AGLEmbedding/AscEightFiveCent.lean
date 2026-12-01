@@ -21,11 +21,11 @@ theorem eq_top_of_perfect_of_isSolvable {P : Type*} [Group P] (hP : commutator P
   have hc : commutator (P ⧸ N) = ⊤ := by
     rw [commutator_def, ← Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N),
       ← Subgroup.map_commutator, ← commutator_def, hP]
-  have hd : ∀ k, derivedSeries (P ⧸ N) k = ⊤ := by
+  have hd : ∀ k, Subgroup.derivedSeries (P ⧸ N) k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← commutator_def, hc]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hc]
   obtain ⟨k, hk⟩ := (Group.isSolvable_def _).mp hs
   have htb : (⊤ : Subgroup (P ⧸ N)) = ⊥ := (hd k).symm.trans hk
   rw [eq_top_iff]

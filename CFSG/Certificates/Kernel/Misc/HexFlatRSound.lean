@@ -48,10 +48,8 @@ private theorem stepHR_dig (hj : Nat.beq j N = false)
       ih j e (Nat.succ t) (Nat.add (Nat.mul v 16) (hexV (Char.toNat ch))) acc := by
   unfold stepHR
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
 
@@ -64,15 +62,11 @@ private theorem stepHR_ent (hj : Nat.beq j N = false)
         (Nat.lor acc (Nat.shiftLeft (Nat.add (Nat.mul v 16) (hexV (Char.toNat ch))) (Nat.mul w e))) := by
   unfold stepHR
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
-  try dsimp only
   rw [hv]
-  try dsimp only
   rw [strictB_eqP]
   rw [he]
 
@@ -85,15 +79,11 @@ private theorem stepHR_tab (hj : Nat.beq j N = false)
         (Nat.mul w e))) (F j), ih (Nat.succ j) 0 0 0 0) := by
   unfold stepHR
   rw [hj]
-  try dsimp only
   rw [strictB_eqP]
   rw [hh]
-  try dsimp only
   rw [strictB_eqP]
   rw [ht]
-  try dsimp only
   rw [hv]
-  try dsimp only
   rw [strictB_eqP]
   rw [he]
 

@@ -94,8 +94,8 @@ theorem swap_inner_on_D_wreath {z t y : K} (hz2 : z * z = 1)
   have hPN : P ≤ N₁ ⊔ N₂ := by
     rintro _ ⟨x, hx, rfl⟩
     apply commutator_le_of_index_two hidx
-    have := map_derivedSeries_le_derivedSeries q 1
-    rw [derivedSeries_one, derivedSeries_one] at this
+    have := Subgroup.map_derivedSeries_le_derivedSeries q 1
+    rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
     exact this ⟨x, hDK hx, rfl⟩
   have hqσ : q z = σ := rfl
   have hPσ : ∀ x ∈ P, σ * x * σ⁻¹ = x := by

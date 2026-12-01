@@ -347,7 +347,7 @@ theorem exists_rootPlane_spin_d4 (e : ι ≃ Fin d) {Q₀ : QuadraticForm K (ι 
     · rw [_root_.sq, ← map_mul, ← ofAdd_add, CharTwo.add_self_eq_zero, ofAdd_zero, map_one]
     · intro h1
       have h2 := congrArg (fun z => spinAction Q₀ z (F.vec j (!t))) h1
-      simp only [map_one, LinearEquiv.coe_one, id_eq] at h2
+      simp only [map_one, FunLike.coe_one_eq_id, id_eq] at h2
       rw [F.spinAction_longRoot, F.polar_not_vec, F.polar_vec_of_ne hij.symm, mul_zero,
         zero_smul, sub_zero, one_mul, one_smul, add_eq_left] at h2
       have h3 := F.polar_vec_not i s

@@ -153,7 +153,7 @@ theorem poly_eq_zero (h : KronData p ζ c A B C u₀) {q : F[X]}
     exact h.hu h2
   have hmax : (Ideal.span {(X ^ p - Polynomial.C c : F[X])}).IsMaximal :=
     PrincipalIdealRing.isMaximal_of_irreducible
-      (X_pow_sub_C_irreducible_of_prime h.prime h.notPow)
+      (irreducible_X_pow_sub_C_of_prime h.prime h.notPow)
   have hle : Ideal.span {(X ^ p - Polynomial.C c : F[X])} ≤ annIdeal C u₀ :=
     (Ideal.span_singleton_le_iff_mem _).2 hf
   have heq := hmax.eq_of_le hne hle

@@ -114,23 +114,23 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
   have hTinj : ∀ v : V, T v = 0 → v = 0 := by
     intro v hv
     have h1 : T ^ 2 * T = 1 := by rw [← pow_succ, hT3]
-    calc v = (T ^ 2 * T) v := by rw [h1, Module.End.one_apply]
-      _ = 0 := by rw [Module.End.mul_apply, hv, map_zero]
+    calc v = (T ^ 2 * T) v := by rw [h1, one_apply_eq_self]
+      _ = 0 := by rw [mul_apply_eq_comp, hv, map_zero]
   have hTinj' : Function.Injective T := fun a b h =>
     sub_eq_zero.1 (hTinj _ (by rw [map_sub, h, sub_self]))
   have hCeq : fixSpace ρ D = LinearMap.ker (T - 1) := by
     ext v
-    rw [mem_fixSpace, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [mem_fixSpace, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     constructor
     · intro h
       exact h d hdD
     · intro h x hx
       rcases hDel x hx with rfl | rfl | rfl
       · show ρ' 1 v = v
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       · exact h
       · show ρ' (d ^ 2) v = v
-        rw [map_pow, pow_two, Module.End.mul_apply]
+        rw [map_pow, pow_two, mul_apply_eq_comp]
         rw [← hT, h, h]
   have hWeq : commSpace ρ D = LinearMap.range (T - 1) := by
     apply le_antisymm
@@ -140,11 +140,11 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
       rcases hDel x hx with rfl | rfl | rfl
       · refine ⟨0, ?_⟩
         show (T - 1) 0 = ρ' 1 v - v
-        rw [map_one, Module.End.one_apply, sub_self, map_zero]
+        rw [map_one, one_apply_eq_self, sub_self, map_zero]
       · exact ⟨v, rfl⟩
       · refine ⟨T v + v, ?_⟩
         show (T - 1) (T v + v) = ρ' (d ^ 2) v - v
-        rw [map_pow, pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+        rw [map_pow, pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
           map_add, ← hT]
         abel
     · intro w hw
@@ -153,7 +153,7 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
   set C := LinearMap.ker (T - 1) with hCdef
   set W := LinearMap.range (T - 1) with hWdef
   have hmemC : ∀ v : V, v ∈ C ↔ T v = v := fun v => by
-    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hCdef, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hcompl : IsCompl C W := by
     constructor
     · rw [Submodule.disjoint_def]
@@ -161,8 +161,8 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
       obtain ⟨u, rfl⟩ := LinearMap.mem_range.1 hvW
       have hTv := (hmemC _).1 hv
       have h1 := LinearMap.congr_fun heT u
-      rw [Module.End.mul_apply, LinearMap.zero_apply, LinearMap.add_apply, LinearMap.add_apply,
-        Module.End.one_apply, pow_two, Module.End.mul_apply, hTv, hTv, ZModModule.add_self,
+      rw [mul_apply_eq_comp, LinearMap.zero_apply, LinearMap.add_apply, LinearMap.add_apply,
+        one_apply_eq_self, pow_two, mul_apply_eq_comp, hTv, hTv, ZModModule.add_self,
         zero_add] at h1
       exact h1
     · rw [codisjoint_iff, eq_top_iff]
@@ -170,10 +170,10 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
       rw [Submodule.mem_sup]
       refine ⟨(T ^ 2 + T + 1 : Module.End (ZMod 2) V) v, ?_,
         v - (T ^ 2 + T + 1 : Module.End (ZMod 2) V) v, ?_, add_sub_cancel _ _⟩
-      · rw [hCdef, LinearMap.mem_ker, ← Module.End.mul_apply, hTe, LinearMap.zero_apply]
+      · rw [hCdef, LinearMap.mem_ker, ← mul_apply_eq_comp, hTe, LinearMap.zero_apply]
       · refine LinearMap.mem_range.2 ⟨T v, ?_⟩
-        rw [LinearMap.sub_apply, Module.End.one_apply, LinearMap.add_apply, LinearMap.add_apply,
-          Module.End.one_apply, pow_two, Module.End.mul_apply]
+        rw [LinearMap.sub_apply, one_apply_eq_self, LinearMap.add_apply, LinearMap.add_apply,
+          one_apply_eq_self, pow_two, mul_apply_eq_comp]
         calc T (T v) - T v = -T (T v) - T v := by rw [ZModModule.neg_eq_self]
           _ = v - (T (T v) + T v + v) := by abel
   have hcommT : ∀ x : Perm (Fin 5) × Perm (Fin 3), x * d = d * x → ρ' x * T = T * ρ' x := by
@@ -184,12 +184,12 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
     obtain ⟨u, rfl⟩ := LinearMap.mem_range.1 hw
     refine LinearMap.mem_range.2 ⟨ρ x u, ?_⟩
     show T (ρ' x u) - ρ' x u = ρ' x (T u - u)
-    rw [map_sub, ← Module.End.mul_apply T, ← hcommT x hx, Module.End.mul_apply]
+    rw [map_sub, ← mul_apply_eq_comp T, ← hcommT x hx, mul_apply_eq_comp]
   have hpresC : ∀ x, x * d = d * x → ∀ v ∈ C, ρ x v ∈ C := by
     intro x hx v hv
     rw [hmemC] at hv ⊢
     show T (ρ' x v) = ρ' x v
-    rw [← Module.End.mul_apply T, ← hcommT x hx, Module.End.mul_apply, hv]
+    rw [← mul_apply_eq_comp T, ← hcommT x hx, mul_apply_eq_comp, hv]
   have hkd : ∀ g : Perm (Fin 5), ((g, 1) : Perm (Fin 5) × Perm (Fin 3)) * d = d * (g, 1) :=
     fun g => Prod.ext (by simp [hddef]) (by simp [hddef])
   have hTW : ∀ w ∈ W, T w ∈ W := hpresW d rfl
@@ -212,7 +212,7 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
   have hτT : τ * T = T ^ 2 * τ := by rw [hτ, hT, ← map_mul, hbd, map_mul, map_pow]
   set Ub := LinearMap.ker (τ - 1) with hUb
   have hmemU : ∀ v : V, v ∈ Ub ↔ τ v = v := fun v => by
-    rw [hUb, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [hUb, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
   have hFT : (W ⊓ Ub) ⊓ (W ⊓ Ub).map T = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -221,7 +221,7 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
     replace hyU := (hmemU _).1 hyU
     replace hwU := (hmemU _).1 hwU
     have h1 : τ (T w) = T (T w) := by
-      rw [← Module.End.mul_apply, hτT, Module.End.mul_apply, hwU, pow_two, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, hτT, mul_apply_eq_comp, hwU, pow_two, mul_apply_eq_comp]
     have h2 : T w = w := by
       have : T (T w - w) = 0 := by rw [map_sub, ← h1, hyU, sub_self]
       exact sub_eq_zero.1 (hTinj _ this)
@@ -255,8 +255,8 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
     · intro w hw
       refine ⟨ρ (g⁻¹, 1) w, hpresW _ (hkd g⁻¹) w hw, ?_⟩
       show ρ' (g, 1) (ρ' (g⁻¹, 1) w) = w
-      rw [← Module.End.mul_apply, ← map_mul, Prod.mk_mul_mk, mul_inv_cancel, mul_one,
-        ← Prod.one_eq_mk, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, mul_inv_cancel, mul_one,
+        ← Prod.one_eq_mk, map_one, one_apply_eq_self]
   let β : Perm (Fin 5) →* (W ≃ₗ[ZMod 2] W) :=
     { toFun := fun g => (ρ (g, 1)).ofSubmodules W W (hmapW g)
       map_one' := LinearEquiv.ext fun w => Subtype.ext (by
@@ -265,7 +265,7 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
       map_mul' := fun g h => LinearEquiv.ext fun w => Subtype.ext (by
         rw [LinearEquiv.ofSubmodules_apply]
         show ρ' (g * h, 1) w = ρ' (g, 1) (ρ' (h, 1) w)
-        rw [← Module.End.mul_apply, ← map_mul, Prod.mk_mul_mk, mul_one]) }
+        rw [← mul_apply_eq_comp, ← map_mul, Prod.mk_mul_mk, mul_one]) }
   have hβapp : ∀ g (w : W), (β g w : V) = ρ (g, 1) w := fun _ _ => rfl
   set J : Module.End (ZMod 2) W := T.restrict hTW with hJdef
   have hJapp : ∀ w : W, (J w : V) = T w := fun _ => rfl
@@ -273,10 +273,10 @@ theorem A7_S5_S3_action_inequality_commutator_split {V : Type*} [AddCommGroup V]
     refine LinearMap.ext fun w => Subtype.ext ?_
     obtain ⟨u, hu⟩ := LinearMap.mem_range.1 w.2
     have h := LinearMap.congr_fun heT u
-    rw [Module.End.mul_apply, LinearMap.zero_apply, hu, LinearMap.add_apply,
-      LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply] at h
-    rw [LinearMap.add_apply, LinearMap.add_apply, Module.End.one_apply, pow_two,
-      Module.End.mul_apply, LinearMap.zero_apply, Submodule.coe_add, Submodule.coe_add,
+    rw [mul_apply_eq_comp, LinearMap.zero_apply, hu, LinearMap.add_apply,
+      LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp] at h
+    rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
+      mul_apply_eq_comp, LinearMap.zero_apply, Submodule.coe_add, Submodule.coe_add,
       ZeroMemClass.coe_zero]
     simp only [hJapp]
     exact h

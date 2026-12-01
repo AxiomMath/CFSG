@@ -93,7 +93,7 @@ theorem ordProj_fac_le (h : Setup s q Q) {d : ℕ} (hd : d ≠ 0) : ordProj[s] (
 theorem factorization_fac_cast (h : Setup s q Q) {d : ℕ} (hd : d ≠ 0) :
     ((fac Q d).factorization s : ℕ∞) = emultiplicity (s : ℤ) (Q ^ d - 1) := by
   have : Fact s.Prime := ⟨h.prime⟩
-  rw [Nat.factorization_def _ h.prime, padicValNat_eq_emultiplicity (h.fac_ne_zero hd), fac,
+  rw [Nat.factorization_def _ h.prime, multiplicity_eq_emultiplicity (h.fac_ne_zero hd), fac,
     Int.emultiplicity_natAbs]
 
 theorem ordProj_fac_ord_mul (h : Setup s q Q) {m : ℕ} (hm : m ≠ 0) :
@@ -108,7 +108,7 @@ theorem ordProj_fac_ord_mul (h : Setup s q Q) {m : ℕ} (hm : m ≠ 0) :
   have key := Int.emultiplicity_pow_sub_pow h.prime h.odd_s (x := Q ^ ord s Q) (y := 1) hdvd hx m
   rw [one_pow] at key
   have e3 : (m.factorization s : ℕ∞) = emultiplicity s m := by
-    rw [Nat.factorization_def _ h.prime, padicValNat_eq_emultiplicity hm]
+    rw [Nat.factorization_def _ h.prime, multiplicity_eq_emultiplicity hm]
   have hval : ((fac Q (ord s Q * m)).factorization s : ℕ∞) =
       ((fac Q (ord s Q)).factorization s : ℕ∞) + (m.factorization s : ℕ∞) := by
     rw [h.factorization_fac_cast (Nat.mul_ne_zero he.ne' hm), h.factorization_fac_cast he.ne', e3,
@@ -230,10 +230,9 @@ theorem prod_ordProj_fac_le (h : Setup s q Q) {ι : Type*} [DecidableEq ι] {S :
         rw [← pow_add]
         congr 1
         omega
-  · push Not at hj
-    rw [← Finset.prod_pow_eq_pow_sum]
+  · rw [← Finset.prod_pow_eq_pow_sum]
     exact Finset.prod_le_prod fun i hi =>
-      h.ordProj_fac_le_pred (hdeg i hi) fun ⟨h1, h2⟩ => hj i hi h1 h2
+      h.ordProj_fac_le_pred (hdeg i hi) fun hpair => hj ⟨i, hi, hpair⟩
 
 end Setup
 

@@ -72,14 +72,14 @@ theorem fix_iff_of_klein_uc64 (ρ : Representation (ZMod 2) G V) {x a b : G} (hx
   have hX3 : ρ x * ρ x * ρ x = 1 := by rw [← map_mul, ← map_mul, hx3, map_one]
   have h3 : ∀ w : V, ρ x (ρ x (ρ x w)) = w := fun w => by
     have := congrArg (fun F : Module.End (ZMod 2) V => F w) hX3
-    simpa only [Module.End.mul_apply, Module.End.one_apply] using this
+    simpa only [mul_apply_eq_comp, one_apply_eq_self] using this
   have hN : 1 + ρ x + ρ x * ρ x = 0 := by
     apply LinearMap.ext
     intro w
     have hfix : ρ x (w + ρ x w + ρ x (ρ x w)) = w + ρ x w + ρ x (ρ x w) := by
       rw [map_add, map_add, h3]
       abel
-    simpa only [LinearMap.add_apply, Module.End.one_apply, Module.End.mul_apply,
+    simpa only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp,
       LinearMap.zero_apply] using hCV _ hfix
   have hb' : b = x * a * (x * x) := by rw [hb, hxinv]
   have hab' : a * b = x * x * a * x := by
@@ -97,7 +97,7 @@ theorem fix_iff_of_klein_uc64 (ρ : Representation (ZMod 2) G V) {x a b : G} (hx
   have hAB : (ρ a - 1) * (ρ b - 1) = 0 := by
     apply LinearMap.ext
     intro w
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply]
     rw [hq w, sub_self]
   have hCq : ρ (a * b) - 1 = (ρ a - 1) + (ρ b - 1) := by
     have : ρ (a * b) - 1 = (ρ a - 1) * (ρ b - 1) + (ρ a - 1) + (ρ b - 1) := by
@@ -135,9 +135,9 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     (hgen : centralizer ({a} : Set G) ⊔ centralizer ({b} : Set G) = ⊤) : False := by
   have hfix := fix_iff_of_klein_uc64 ρ hx3 hCV hb hxb hq
   have hgi : ∀ (g : G) (w : V), ρ g⁻¹ (ρ g w) = w := fun g w => by
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   have hig : ∀ (g : G) (w : V), ρ g (ρ g⁻¹ w) = w := fun g w => by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hinj : ∀ (g : G) {w w' : V}, ρ g w = ρ g w' → w = w' := fun g w w' h => by
     rw [← hgi g w, h, hgi]
   let St : Subgroup G :=
@@ -147,7 +147,7 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
         simp
       mul_mem' := fun {g h} hg hh v => by
         simp only [Set.mem_ofPred_eq] at hg hh
-        rw [map_mul, Module.End.mul_apply, hg, hh]
+        rw [map_mul, mul_apply_eq_comp, hg, hh]
       inv_mem' := fun {g} hg v => by
         simp only [Set.mem_ofPred_eq] at hg
         have := hg (ρ g⁻¹ v)
@@ -157,14 +157,14 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     intro g hg v
     have hc : g * a = a * g := Subgroup.mem_centralizer_singleton_iff.1 hg
     have hcv : ρ a (ρ g v) = ρ g (ρ a v) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← hc, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ← hc, map_mul, mul_apply_eq_comp]
     rw [hcv]
     exact ⟨hinj g, fun h => by rw [h]⟩
   have hCb : centralizer ({b} : Set G) ≤ St := by
     intro g hg v
     have hc : g * b = b * g := Subgroup.mem_centralizer_singleton_iff.1 hg
     have hcv : ρ b (ρ g v) = ρ g (ρ b v) := by
-      rw [← Module.End.mul_apply, ← map_mul, ← hc, map_mul, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ← hc, map_mul, mul_apply_eq_comp]
     rw [← hfix (ρ g v), ← hfix v, hcv]
     exact ⟨hinj g, fun h => by rw [h]⟩
   have hSt : St = ⊤ := by
@@ -186,11 +186,11 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
         obtain ⟨hh1, hh2⟩ := hh v
         refine ⟨?_, fun hv => ?_⟩
         · have e : ρ (g * h) v - v = (ρ g (ρ h v) - ρ h v) + (ρ h v - v) := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
             abel
           rw [e]
           exact hZadd _ _ hg1 hh1
-        · rw [map_mul, Module.End.mul_apply, hh2 hv]
+        · rw [map_mul, mul_apply_eq_comp, hh2 hv]
           exact (hg v).2 hv
       inv_mem' := fun {g} hg v => by
         simp only [Set.mem_ofPred_eq] at hg ⊢
@@ -208,11 +208,11 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     obtain ⟨hg1, -⟩ := hg (ρ k⁻¹ v)
     refine ⟨?_, fun hv => ?_⟩
     · have e : ρ (k * g * k⁻¹) v - v = ρ k (ρ g (ρ k⁻¹ v) - ρ k⁻¹ v) := by
-        rw [map_sub, hig, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+        rw [map_sub, hig, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       rw [e]
       exact (hinv k _).2 hg1
     · have hv' : ρ a (ρ k⁻¹ v) = ρ k⁻¹ v := (hinv k⁻¹ v).2 hv
-      rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, (hg (ρ k⁻¹ v)).2 hv', hig]⟩
+      rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, (hg (ρ k⁻¹ v)).2 hv', hig]⟩
   have ha1 : a ≠ 1 := by
     rintro rfl
     apply hab
@@ -221,7 +221,7 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     intro v
     refine ⟨?_, fun hv => hv⟩
     have hrr : ρ a (ρ a v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, ha2, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, ha2, map_one, one_apply_eq_self]
     rw [map_sub, hrr, ← neg_sub]
     exact neg_eq_of_add_eq_zero_right (add_self_uc64 _)
   have hNtop : N = ⊤ := by
@@ -241,7 +241,7 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     have e2 : ρ h (ρ g v) = (ρ g v - v) + ρ h v := by
       calc ρ h (ρ g v) = ρ h (ρ g v - v) + ρ h v := by rw [← map_add, sub_add_cancel]
         _ = (ρ g v - v) + ρ h v := by rw [(hall h (ρ g v - v)).2 (hall g v).1]
-    rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, e1, e2]
+    rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, e1, e2]
     abel
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ρ.ker with hk | hk
   · have hxa : x * a = a * x := ((MonoidHom.ker_eq_bot_iff ρ).1 hk) (hcomm x a)
@@ -249,7 +249,7 @@ theorem false_of_klein_uc64 [IsSimpleGroup G] (ρ : Representation (ZMod 2) G V)
     rw [hb, hxa, mul_inv_cancel_right]
   · obtain ⟨k, v, hkv⟩ := hV
     have hk1 : ρ k = 1 := MonoidHom.mem_ker.1 (hk ▸ Subgroup.mem_top k)
-    exact hkv (by rw [hk1, Module.End.one_apply])
+    exact hkv (by rw [hk1, one_apply_eq_self])
 
 end Klein
 
@@ -266,7 +266,8 @@ theorem centralizer_sup_eq_top_uc64 {K : Type} [Group K] {p f : ℕ}
     intro w
     ext g
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, E.injective.eq_iff]
+      Subgroup.mem_centralizer_singleton_iff]
+    exact ⟨fun h => h.map E, fun h => h.of_map E.injective⟩
   have hgen : centralizer ({E u} : Set (CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup F)) ⊔
       centralizer ({E u'} : Set (CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup F)) = ⊤ :=
     CFSG.GH74.Generic.BProg.B2.psl2_sup_centralizer_eq_top hF hp2 hq

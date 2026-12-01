@@ -89,7 +89,6 @@ private lemma rckConverseSU_exists_preimage {m g : ℕ} {F E : Type} [Field F] [
   exact hc
 
 private lemma rckConverseSU_exists_kappa {m g : ℕ} {E : Type} [Field E]
-    [Fact (Nat.Prime 2)]
     (hF : Nat.card (GaloisField 2 (2 * (g + 1))) = (2 ^ (g + 1)) ^ 2)
     (h : UnitaryFieldData 2 (g + 1) (GaloisField 2 (2 * (g + 1))))
     (σ : GaloisField 2 (2 * (g + 1)) ≃+* E)
@@ -161,7 +160,6 @@ private lemma rckConverseSU_exists_kappa {m g : ℕ} {E : Type} [Field E]
       simpa using hAy
 
 private lemma rckConverseSU_converse {m g : ℕ} {E X : Type} [Field E] [Group X]
-    [Fact (Nat.Prime 2)]
     (hm : 4 ≤ m)
     (hF : Nat.card (GaloisField 2 (2 * (g + 1))) = (2 ^ (g + 1)) ^ 2)
     (h : UnitaryFieldData 2 (g + 1) (GaloisField 2 (2 * (g + 1))))

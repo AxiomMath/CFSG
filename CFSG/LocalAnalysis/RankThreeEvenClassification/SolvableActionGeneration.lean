@@ -26,7 +26,7 @@ theorem solvable_action_fixed_generated_eq_top {actor : Type u} {acted : Type v}
     actionFixedGenerated (actor := actor) (acted := acted) = ⊤ := by
   classical
   induction hsize : Nat.card acted using Nat.strong_induction_on generalizing acted with
-  | h size ih =>
+  | ind size ih =>
     by_cases htrivial : Subsingleton acted
     · have : Subsingleton acted := htrivial
       exact Subsingleton.elim _ _
@@ -55,17 +55,17 @@ theorem solvable_action_fixed_generated_eq_top {actor : Type u} {acted : Type v}
       rw [hderivedTop] at hmap
       intro element helement
       exact hmap ⟨⟨element, helement⟩, Subgroup.mem_top _, rfl⟩
-    let : MulDistribMulAction actor (Abelianization acted) :=
+    let : MulDistribMulAction actor (Group.Abelianization acted) :=
       invariantQuotientAction (commutator acted) hinvariant
-    let quotient : acted →* Abelianization acted := Abelianization.of
+    let quotient : acted →* Group.Abelianization acted := Group.Abelianization.of
     have hsurjective : Function.Surjective quotient := QuotientGroup.mk'_surjective _
     have hequivariant : ∀ member : actor, ∀ element : acted,
         quotient (member • element) = member • quotient element := fun _ _ => rfl
-    have hquotientComplement : ¬prime ∣ Nat.card (Abelianization acted) :=
+    have hquotientComplement : ¬prime ∣ Nat.card (Group.Abelianization acted) :=
       fun hdiv => hcomplement (hdiv.trans (Subgroup.card_quotient_dvd_card (commutator acted)))
     have hquotientTop := abelian_action_fixed_generated_eq_top prime hprime hpower
-      hcard hquotientComplement (acted := Abelianization acted)
-    have hkernel : quotient.ker = commutator acted := Abelianization.ker_of acted
+      hcard hquotientComplement (acted := Group.Abelianization acted)
+    have hkernel : quotient.ker = commutator acted := Group.Abelianization.ker_of acted
     have hmapTop := actionFixedGenerated_map_eq_of_pGroup_prime_complement_kernel
       prime hprime (IsPGroup.of_card hcard) quotient hsurjective hequivariant
       (hkernel.symm ▸ hderivedComplement)

@@ -219,7 +219,7 @@ theorem factL5TenRow1321 : FactL5TenRow1321 := by
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have hrk := hc.rank
   unfold rkIdx at hrk
-  rw [hk, padicValNat.prime_pow] at hrk
+  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hrk
   rw [hk] at hidx
   interval_cases k <;> norm_num at hidx
 

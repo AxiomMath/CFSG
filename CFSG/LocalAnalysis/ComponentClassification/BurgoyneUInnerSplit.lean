@@ -115,12 +115,15 @@ theorem innerSplit_propAConclusion (hp2 : p ≠ 2) (hn : 3 ≤ n)
       by_cases hne : J.Nonempty
       · obtain ⟨a, ha⟩ := hne
         refine ⟨-1, neg_ne_zero.2 one_ne_zero, ?_⟩
+        have hJu : J = Finset.univ := Finset.eq_univ_iff_forall.2 fun b => hcon a ha b
         ext i j
-        simp [signMat, diagonal_apply, one_apply, hcon a ha i]
+        simp only [signMat, diagonal_apply, Matrix.smul_apply, Matrix.one_apply]
+        by_cases hij : i = j <;> simp [hij, hJu]
       · rw [Finset.not_nonempty_iff_eq_empty] at hne
         refine ⟨1, one_ne_zero, ?_⟩
         ext i j
-        simp [signMat, diagonal_apply, one_apply, hne]
+        simp only [signMat, diagonal_apply, Matrix.smul_apply, Matrix.one_apply]
+        by_cases hij : i = j <;> simp [hij, hne]
     have e : l⁻¹ • M = s • 1 := by
       calc l⁻¹ • M = (l⁻¹ • M) * (Hm * (Hm.map h.bar)ᵀ) := by rw [hHH, Matrix.mul_one]
         _ = (Hm * signMat K J) * (Hm.map h.bar)ᵀ := by rw [← Matrix.mul_assoc, hHA]

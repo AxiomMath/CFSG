@@ -113,13 +113,13 @@ theorem exists_noncentral_normal {Y : Type*} [Group Y] [Finite Y] [Group.IsPerfe
     induction k with
     | zero => rw [hD0]; infer_instance
     | succ k ih => rw [hDs]; exact @Subgroup.commutator_normal _ _ (D k) (D k) ih ih
-  have hDle : ∀ k, D k ≤ (derivedSeries M k).map M.subtype := by
+  have hDle : ∀ k, D k ≤ (Subgroup.derivedSeries M k).map M.subtype := by
     intro k
     induction k with
     | zero =>
-      rw [hD0, derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+      rw [hD0, Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     | succ k ih =>
-      rw [hDs, derivedSeries_succ, Subgroup.map_commutator]
+      rw [hDs, Subgroup.derivedSeries_succ, Subgroup.map_commutator]
       exact Subgroup.commutator_mono ih ih
   obtain ⟨n, hn⟩ := hM.solvable
   have hex : ∃ k, D k ≤ Z := ⟨n, by

@@ -306,7 +306,7 @@ theorem eq_reflect_or_eq_reflect_of_fix (hK : Nat.card K = 2) (hQ : (polarBilin 
     exact zero_ne_one hav
   have hfor := onApply_eq_of_fix hav hW
   have hτ2' : ∀ y, τ (τ y) = y := fun y => by
-    rw [← LinearEquiv.mul_apply, hτ2]
+    rw [← mul_apply_eq_comp, hτ2]
     rfl
   have hset : ∀ x, x ≠ 0 → τ x = polar Q v (τ x) • a + polar Q a (τ x) • v →
       τ x = a ∨ τ x = v ∨ τ x = a + v := by
@@ -407,7 +407,7 @@ theorem exists_tau_of_commute_conj (hK : Nat.card K = 2) (hQ : (polarBilin Q).No
     have hfx : α ⟨_, hD hx hv⟩ = ⟨_, hD hx hv⟩ := by
       refine hfix _ ?_
       change (reflect Q x * reflect Q v) v = v
-      rw [LinearEquiv.mul_apply, hvv, reflect_apply_of_polar_eq_zero hxv]
+      rw [mul_apply_eq_comp, hvv, reflect_apply_of_polar_eq_zero hxv]
     rw [hfx]
     change reflect Q x * reflect Q v * reflect Q v = reflect Q x
     rw [mul_assoc, reflect_mul_self, mul_one]
@@ -455,7 +455,7 @@ theorem exists_tau_of_commute_conj (hK : Nat.card K = 2) (hQ : (polarBilin Q).No
       set Ru : Ω := ⟨_, hD hv hu⟩ with hRu
       have hαRu : α Ru = Ru := hfix Ru (by
         change (reflect Q v * reflect Q u) v = v
-        rw [LinearEquiv.mul_apply, hsuv, hvv])
+        rw [mul_apply_eq_comp, hsuv, hvv])
       have e1 : (A : V ≃ₗ[K] V) * reflect Q v * reflect Q u =
           ((α (⟨_, hD hx hv⟩ * Ru) : Ω) : V ≃ₗ[K] V) := by
         rw [map_mul, hαRu, Subgroup.coe_mul, ← hA, mul_assoc]
@@ -581,13 +581,13 @@ theorem eq_one_or_eq_conj_reflect_of_commute_conj (hK : Nat.card K = 2)
     have hx : Q (reflect Q v y) = 1 := by rw [map_of_mem hsvO, hy]
     have hgx : Q ((g : V ≃ₗ[K] V) (reflect Q v y)) = 1 := by rw [map_of_mem hgO, hx]
     have hss : reflect Q v (reflect Q v y) = y := by
-      rw [← LinearEquiv.mul_apply, reflect_mul_self]
+      rw [← mul_apply_eq_comp, reflect_mul_self]
       rfl
     have e := hconj g (reflect Q v y) hx
     rw [hall _ hgx, hall _ hx, reflect_conj hαgO, hss] at e
     have e' := onReflect_injective hK hQ (by rw [map_of_mem hsvO, hgx])
       (by rw [map_of_mem hαgO, hy]) e
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     exact e'.symm
 
 end Twist

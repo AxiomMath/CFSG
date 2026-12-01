@@ -134,7 +134,7 @@ theorem injective_of_rows {M : Matrix (Fin 24) (Fin 24) ℚ} (hM : M * Mᵀ = 1)
   intro i i' h
   by_contra hne
   have h1 := congrFun (congrFun hM i) i'
-  rw [mul_apply, one_apply_ne hne] at h1
+  rw [Matrix.mul_apply, one_apply_ne hne] at h1
   have h2 : ∑ k, M i k * Mᵀ k i' = sgn (a i) * sgn (a i') := by
     simp only [transpose_apply, hrow, Pi.smul_apply, smul_eq_mul, h, Pi.single_apply]
     rw [Finset.sum_eq_single (σ i')]
@@ -258,6 +258,6 @@ theorem modTwoEnd_frameClass_eq_iff (g : latticeO) :
     obtain ⟨a, p, h⟩ := exists_of_fix hfix
     exact ⟨a, p, mat_injective (by rw [mat_mul, mat_gO, mat_PO, h])⟩
   · rintro ⟨a, p, rfl⟩
-    rw [modTwoEnd_mul, Module.End.mul_apply, modTwoEnd_gO_frameClass, modTwoEnd_PO_frameClass]
+    rw [modTwoEnd_mul, mul_apply_eq_comp, modTwoEnd_gO_frameClass, modTwoEnd_PO_frameClass]
 
 end CFSG.Monster.Visible

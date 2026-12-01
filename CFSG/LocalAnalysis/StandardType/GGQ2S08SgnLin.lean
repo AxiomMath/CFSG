@@ -415,7 +415,7 @@ theorem frameFlip_insert (i : Fin r) (S : Finset (Fin r)) (hi : i ∉ S) :
   apply LinearEquiv.ext
   intro v
   funext k
-  rw [LinearEquiv.mul_apply, sgnFlip_coord, frameFlip_apply]
+  rw [mul_apply_eq_comp, sgnFlip_coord, frameFlip_apply]
   simp only [frameFlip_apply]
   cases k using Fin.lastCases with
   | last =>
@@ -454,7 +454,7 @@ theorem sgnSum_eq (i j : Fin r) (h : i ≠ j) :
   apply LinearEquiv.ext
   intro v
   funext k
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   simp only [sgnFlip, sgnSum, sgnDiff]
   rw [refl_apply, refl_apply, refl_apply, refl_apply]
   by_cases hki : k = i.castSucc
@@ -723,7 +723,7 @@ theorem exists_frame_canonical_B {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r 
       _ = r := by simp
   have hwx : w (xLast r) = xLast r := by
     dsimp only [w]
-    rw [LinearEquiv.mul_apply, framePerm_xLast, frameFlip_xLast]
+    rw [mul_apply_eq_comp, framePerm_xLast, frameFlip_xLast]
   exact ⟨w, hwW, k, hk1, hk2, hwx, hlast, hval⟩
 
 theorem exists_frame_canonical_D {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r + 1))}
@@ -816,7 +816,7 @@ theorem exists_frame_canonical_D {W : Subgroup (Vn (r + 1) ≃ₗ[ZMod 3] Vn (r 
     change framePerm σ⁻¹ c (Fin.last r) = c (Fin.last r)
     rw [framePerm_apply_last]
   have hwx_any (T : Finset (Fin r)) : (frameFlip T * w1) (xLast r) = xLast r := by
-    rw [LinearEquiv.mul_apply, framePerm_xLast, frameFlip_xLast]
+    rw [mul_apply_eq_comp, framePerm_xLast, frameFlip_xLast]
   have hvalS : ∀ i : Fin r, (frameFlip S (w1 c)) i.castSucc =
       if r - k ≤ i.val then 1 else 0 := by
     intro i

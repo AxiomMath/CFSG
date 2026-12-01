@@ -549,9 +549,9 @@ theorem uc22p22r_fixSub_inv {A : Subgroup H} {g : H} (hg : g ∈ normalizer (A :
   intro a ha
   have h1 : g⁻¹ * a * g ∈ A := (Subgroup.mem_normalizer_iff''.1 hg a).1 ha
   have e : a * g = g * (g⁻¹ * a * g) := by group
-  calc ρ a (ρ g w) = ρ (a * g) w := by rw [map_mul, Module.End.mul_apply]
+  calc ρ a (ρ g w) = ρ (a * g) w := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ (g * (g⁻¹ * a * g)) w := by rw [e]
-    _ = ρ g (ρ (g⁻¹ * a * g) w) := by rw [map_mul, Module.End.mul_apply]
+    _ = ρ g (ρ (g⁻¹ * a * g) w) := by rw [map_mul, mul_apply_eq_comp]
     _ = ρ g w := by rw [hw _ h1]
 
 theorem uc22p22r_exists_fixed_ne_zero [Finite Vmod] {p : ℕ} (hp : p.Prime) {P : Subgroup H} (hP : IsPGroup p P)
@@ -562,10 +562,10 @@ theorem uc22p22r_exists_fixed_ne_zero [Finite Vmod] {p : ℕ} (hp : p.Prime) {P 
     { smul := fun g z => ⟨ρ g z, hZ g g.2 z z.2⟩
       one_smul := fun z => Subtype.ext (by
         show ρ ((1 : ↥P) : H) z = z
-        rw [Subgroup.coe_one, map_one, Module.End.one_apply])
+        rw [Subgroup.coe_one, map_one, one_apply_eq_self])
       mul_smul := fun g g' z => Subtype.ext (by
         show ρ ((g * g' : ↥P) : H) z = ρ g (ρ g' z)
-        rw [Subgroup.coe_mul, map_mul, Module.End.mul_apply]) }
+        rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]) }
   have hcongr := hP.card_modEq_card_fixedPoints ↥Z
   by_contra hcon
   push Not at hcon

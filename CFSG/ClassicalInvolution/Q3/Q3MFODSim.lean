@@ -105,7 +105,7 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
   have haO : a * a ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro v
-    rw [LinearEquiv.mul_apply, hsim, hsim, ← mul_assoc, hμ2, one_mul]
+    rw [mul_apply_eq_comp, hsim, hsim, ← mul_assoc, hμ2, one_mul]
   obtain ⟨c, hc⟩ := exists_smul_of_commute_elementary hodd hQ h3 haO (fun h hh => hcomm h hh)
   have hc' : ∀ v, a (a v) = c • v := fun v => hc v
   have hc0 : c ≠ 0 := by
@@ -132,7 +132,7 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
     · exact absurd h0 hc0
     · left
       refine ⟨hμ1, LinearEquiv.ext fun v => ?_⟩
-      rw [LinearEquiv.mul_apply, hc', hc1, one_smul]
+      rw [mul_apply_eq_comp, hc', hc1, one_smul]
       rfl
     · right
       left
@@ -143,7 +143,7 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
     · right
       right
       refine ⟨hμ1, LinearEquiv.ext fun v => ?_⟩
-      rw [LinearEquiv.mul_apply, hc', hc1, one_smul]
+      rw [mul_apply_eq_comp, hc', hc1, one_smul]
       rfl
     · exfalso
       have hh2 : h * h = -1 := by rw [hhc, hc1, neg_smul, one_smul]

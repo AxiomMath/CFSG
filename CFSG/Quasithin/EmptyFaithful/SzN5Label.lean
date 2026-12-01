@@ -417,7 +417,7 @@ theorem szN5_fpf_false (h113 : StageLemma14113) (kS : Lin2Setup) (kR : Lin2RLSyl
     refine ⟨μ, hμ3, fun v hv => ?_⟩
     have : (φ.1 (IntMod.mk hV ⟨v, hv⟩)).val = g * v * (g : G)⁻¹ := by
       rw [← hg, convI_apply_val]
-      try rfl
+      rfl
     rw [this]
     exact hμ v hv
   choose f hf3 hfθ using hex

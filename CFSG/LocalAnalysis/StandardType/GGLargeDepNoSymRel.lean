@@ -58,7 +58,7 @@ private lemma l04fRE_q_sq {p m : ℕ} [Fact p.Prime] {W : Type} [AddCommGroup W]
     {q : Fin m → (W ≃ₗ[ZMod p] W)} (hq : ∀ i w, q i w = w - a i w • u i) (i : Fin m) :
     q i * q i = 1 := by
   ext w
-  rw [LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp]
   change q i (q i w) = w
   rw [hq i (q i w), hq i w]
   simp only [map_sub, map_smul, l04fRE_pair_diag hpair i]
@@ -72,7 +72,7 @@ private lemma l04fRE_braid {p m : ℕ} [Fact p.Prime] {W : Type} [AddCommGroup W
   have haij : a i (u j) = -1 := l04fRE_pair_adj hpair (Or.inl hij)
   have haji : a j (u i) = -1 := l04fRE_pair_adj hpair (Or.inr hij)
   ext w
-  simp only [LinearEquiv.mul_apply, hq, map_sub, map_smul, l04fRE_pair_diag hpair i,
+  simp only [mul_apply_eq_comp, hq, map_sub, map_smul, l04fRE_pair_diag hpair i,
     l04fRE_pair_diag hpair j, haij, haji]
   module
 
@@ -134,7 +134,7 @@ private lemma l04fRE_far_comm {p m : ℕ} [Fact p.Prime] {W : Type} [AddCommGrou
   have haij : a i (u j) = 0 := l04fRE_pair_far hpair (Or.inl hij)
   have haji : a j (u i) = 0 := l04fRE_pair_far hpair (Or.inr (by omega))
   ext w
-  simp only [LinearEquiv.mul_apply, hq, map_sub, map_smul, haij, haji]
+  simp only [mul_apply_eq_comp, hq, map_sub, map_smul, haij, haji]
   module
 
 private lemma l04fRE_far_ne {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W : Type}

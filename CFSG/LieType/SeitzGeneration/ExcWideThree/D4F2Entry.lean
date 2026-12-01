@@ -23,9 +23,9 @@ private theorem d4F2_cartan_eq {z : RootModule τ K}
   classical
   ext a
   rcases a with j | ⟨β, hβ⟩
-  · simp [hVec, _root_.Finsupp.finsetSum_apply, Finsupp.single_apply]
+  · simp [hVec, Finsupp.finsetSum_apply, Finsupp.single_apply]
   · have h : z (Sum.inr ⟨β, hβ⟩) = 0 := hz β hβ
-    simp [hVec, _root_.Finsupp.finsetSum_apply, h]
+    simp [hVec, Finsupp.finsetSum_apply, h]
 
 private theorem d4F2_fix_of_coord (op : K → Module.End K (RootModule τ K)) (A : Fin τ.rank → K)
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {z : RootModule τ K}
@@ -70,7 +70,7 @@ theorem d4F2_vanishSub_le_top {k : Subfield K} {R : Subgroup ↥(adjointGroup Ta
         vanishSub R (negLabel hθ.1) := by
     intro γ hγ
     refine Submodule.sub_mem _ (mem_vanishSub.2 fun r hr => ?_) hz
-    rw [← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     exact mem_vanishSub.1 hz _ (R.mul_mem hr (hrat γ hγ 1 k.one_mem))
   have hxfix : ∀ (i : Fin Tag.D4.rank) (c : K), xOp Tag.D4 K i c z = z := by
     intro i c
@@ -90,14 +90,14 @@ theorem d4F2_vanishSub_le_top {k : Subfield K} {R : Subgroup ↥(adjointGroup Ta
     { carrier := {g | endHom K g z = z}
       one_mem' := by
         show endHom K 1 z = z
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       mul_mem' := fun {g₁ g₂} (h1 : endHom K g₁ z = z) (h2 : endHom K g₂ z = z) => by
         show endHom K (g₁ * g₂) z = z
-        rw [map_mul, Module.End.mul_apply, h2, h1]
+        rw [map_mul, mul_apply_eq_comp, h2, h1]
       inv_mem' := fun {g} (h : endHom K g z = z) => by
         show endHom K g⁻¹ z = z
         conv_lhs => rw [← h]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self] }
   have htop : Stab = ⊤ := by
     set S : Set (ModGL Tag.D4 K) := {g | ∃ (i : Fin Tag.D4.rank) (c : K),
       (g : Module.End K (RootModule Tag.D4 K)) = xOp Tag.D4 K i c ∨
@@ -143,10 +143,9 @@ theorem d4F2_mem_subfieldGroup_of_entries [Finite K] (σ : K ≃+* K) (hK3 : 3 �
     have h1 := hent r hr r' hr'
     unfold entry at h1
     rw [hv]
-    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, ← Module.End.mul_apply,
-      ← map_mul] at h1 ⊢
+    simp only [LinearMap.sub_apply, map_sub, Finsupp.sub_apply]
     rw [sub_eq_zero]
-    simpa [mul_assoc, Module.End.mul_apply] using h1
+    simpa only [map_mul, mul_apply_eq_comp] using h1
   have hle : Submodule.span K {x | ∃ r ∈ R, x = endHom K r (rootVec Tag.D4 K θ)} ≤
       Z.comap (endHom K g₂ - endHom K g) := by
     refine Submodule.span_le.2 ?_
@@ -158,9 +157,9 @@ theorem d4F2_mem_subfieldGroup_of_entries [Finite K] (σ : K ≃+* K) (hK3 : 3 �
     intro v
     have h1 : (endHom K g₂ - endHom K g) (endHom K g⁻¹ v) ∈ Z := hle Submodule.mem_top
     have e1 : endHom K g (endHom K g⁻¹ v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
     rw [LinearMap.sub_apply, e1] at h1
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact d4F2_vanishSub_le_top hrat hθ h1
   have h3 : 3 ≤ Nat.card (⊤ : Subfield K) := by
     rw [Nat.card_congr (Subfield.topEquiv : (⊤ : Subfield K) ≃+* K).toEquiv]

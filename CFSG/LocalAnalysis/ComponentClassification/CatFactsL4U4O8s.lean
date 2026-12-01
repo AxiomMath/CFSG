@@ -44,6 +44,7 @@ theorem hypQ8_orth {i j : Fin 3} (hij : i ≠ j) : (hypQ8 (K := K) (b := b) (c :
   exact ⟨(polar_isometryEquiv _ _ _).trans h.ee, (polar_isometryEquiv _ _ _).trans h.ef,
     (polar_isometryEquiv _ _ _).trans h.fe, (polar_isometryEquiv _ _ _).trans h.ff⟩
 
+set_option backward.isDefEq.respectTransparency false in
 theorem reflect_four_mem [Finite K] (h2K : (2 : K) ≠ 0) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (a₁ a₂ a₃ a₄ : Fin (2 * 4) → K) (h₁ : Q8 K b c a₁ ≠ 0) (h₂ : Q8 K b c a₂ ≠ 0)
     (h₃ : Q8 K b c a₃ ≠ 0) (h₄ : Q8 K b c a₄ ≠ 0)
@@ -91,7 +92,7 @@ theorem reflect_four_mem [Finite K] (h2K : (2 : K) ≠ 0) (hirr : ∀ s : K, s ^
     refine Prod.ext (by norm_num) ?_
     change squareClassHom _ = 1
     rw [← MonoidHom.mem_ker, ker_squareClassHom, Subgroup.mem_square,
-      ← isSquare_units_val_iff]
+      ← Units.isSquare_coe_iff]
     simpa [Units.val_mul] using hsq
   have hE := (hidx.2 g).mpr hdet
   rw [← commutator_coordinateQuadMinus 4 K b c (by norm_num) hirr,

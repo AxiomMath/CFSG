@@ -22,12 +22,12 @@ theorem mem_omega_of_odd [Finite K] [FiniteDimensional K V] (hK : ringChar K ≠
   obtain ⟨hab, -, -, -⟩ := odd_orthogonal_abelianization_order_bound hK hQ
   set O := TauCeti.QuadraticMap.orthogonalGroup Q
   set y : O := ⟨g, hg⟩
-  have hx2 : (Abelianization.of y) ^ 2 = 1 :=
+  have hx2 : (Group.Abelianization.of y) ^ 2 = 1 :=
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 _) _
-  have hd2 : orderOf (Abelianization.of y) ∣ orderOf g := by
+  have hd2 : orderOf (Group.Abelianization.of y) ∣ orderOf g := by
     rw [← Subgroup.orderOf_mk g hg]
     exact orderOf_map_dvd _ _
-  have h1 : orderOf (Abelianization.of y) = 1 :=
+  have h1 : orderOf (Group.Abelianization.of y) = 1 :=
     Nat.Coprime.eq_one_of_dvd (Nat.coprime_two_right.2 (Odd.of_dvd_nat hodd hd2))
       (orderOf_dvd_of_pow_eq_one hx2)
   have hy : y ∈ commutator O := (QuotientGroup.eq_one_iff y).1 (orderOf_eq_one_iff.1 h1)

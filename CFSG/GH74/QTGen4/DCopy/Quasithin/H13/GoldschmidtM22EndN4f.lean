@@ -72,8 +72,8 @@ theorem centralizer_V0_le_normalizer_V_F4 (h6110 : Stmt6_1_10_F4) (h6211 : Stmt6
   have hle := rParam_le_mQuot (inf_le_left : V ⊓ CHU T L V ≤ V) hC
   have hm : mQuot V (V ⊓ CHU T L V) = 1 := by
     unfold mQuot
-    rw [relIndex_V_CHU_F4 h h6211]
-    simp
+    rw [relIndex_V_CHU_F4 h h6211, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   rw [hm] at hle
   have := hr.trans hle
   norm_num at this

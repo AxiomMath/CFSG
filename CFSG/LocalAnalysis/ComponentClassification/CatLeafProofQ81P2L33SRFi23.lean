@@ -22,7 +22,8 @@ theorem fi22J_centralizer_not_isPGroup
     have htop : centralizer ({1} : Set CFSG.Sporadic.Fi22.J) = ⊤ := by
       rw [eq_top_iff]
       intro g _
-      rw [mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [mem_centralizer_singleton_iff]
+      exact Commute.one_right g
     rw [htop]
     exact not_isPGroup_of_three_dvd
       (by rw [Subgroup.card_top, CFSG.Sporadic.Fi22.card_J]; norm_num)
@@ -67,7 +68,8 @@ theorem fi23J_centralizer_not_isPGroup
     have htop : centralizer ({1} : Set CFSG.Sporadic.Fi23.J) = ⊤ := by
       rw [eq_top_iff]
       intro g _
-      rw [mem_centralizer_singleton_iff, mul_one, one_mul]
+      rw [mem_centralizer_singleton_iff]
+      exact Commute.one_right g
     rw [htop]
     exact not_isPGroup_of_three_dvd
       (by rw [Subgroup.card_top, CFSG.Sporadic.Fi23.card_J]; norm_num)

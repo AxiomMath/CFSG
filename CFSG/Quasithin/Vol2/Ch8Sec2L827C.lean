@@ -129,7 +129,8 @@ theorem range_le_of_zeta_mem_827 {Q : Subgroup (MulAut ↥(G6.coreMod 5))}
     rw [map_mul, map_mul, map_inv]
     exact hQ g _ hn⟩
   have hζN : (⟨zeta828, zeta828_mem⟩ : ↥(alternatingGroup (Fin 5))) ∈ N := hζ
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
+  have hsimple := alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
+  rcases hsimple.eq_bot_or_eq_top_of_normal N with h | h
   · exfalso
     have h1 := (Subgroup.mem_bot.mp (h ▸ hζN))
     have h2 := congrArg Subtype.val h1

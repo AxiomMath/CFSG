@@ -114,7 +114,9 @@ theorem chi_two_column_false {Gc c m q f₂ n : ℕ} {e δ δ₂ A : ℤ} {x : �
     have hmoddZ : Odd (m : ℤ) := by exact_mod_cast hmodd
     have hqu : (q : ℤ) - 1 = 2 * m := by linear_combination hqe
     have hdvd : 2 ^ (n - 1) ∣ q ^ 2 - 1 := by
-      have h' := pow_padicValNat_dvd (p := 2) (n := q ^ 2 - 1)
+      have h' : 2 ^ padicValNat 2 (q ^ 2 - 1) ∣ q ^ 2 - 1 := by
+        rw [Nat.padicValNat_def]
+        exact pow_multiplicity_dvd 2 (q ^ 2 - 1)
       rwa [hv2] at h'
     have hq2 : q ^ 2 - 1 = 2 * (m * (q + 1)) := by
       apply Nat.sub_eq_of_eq_add
@@ -167,7 +169,7 @@ theorem chi_three_column_false {Gc c m q f₃ n : ℕ} {δ δ₃ A : ℤ} {x : �
     omega
   have hqdec := Nat.ordProj_mul_ordCompl_eq_self (q ^ 2 - 1) 2
   have huodd := Nat.not_dvd_ordCompl Nat.prime_two hq21
-  rw [Nat.factorization_def _ Nat.prime_two, hv2] at hqdec huodd
+  rw [Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, hv2] at hqdec huodd
   set u := (q ^ 2 - 1) / 2 ^ (n - 1) with hudef
   set g := Gc / 2 ^ n with hgdef
   have hcdec : (c : ℤ) = 2 ^ n * ((q : ℤ) * u) := by
@@ -333,7 +335,7 @@ theorem card_torus_dvd_index
     hnonab hcentral hnc p f hp hpodd hf hmodel
   have hqM : 2 ^ padicValNat 2 (Nat.card F ^ 2 - 1) = modulus n := by
     have h := hdata.two_part
-    rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two] at h
+    rw [hdata.field_card, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def] at h
     rw [hFcard, h]
     rfl
   have hv2 : padicValNat 2 (q ^ 2 - 1) = n - 1 := by

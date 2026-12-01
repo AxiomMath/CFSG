@@ -16,7 +16,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem mem_comm2 {f : Module.End (ZMod 2) V} {v : V} : v ∈ comm2 f ↔ ∃ w, f w + w = v := by
   simp only [comm2, LinearMap.mem_range, ZModModule.sub_eq_add, LinearMap.add_apply,
-    Module.End.one_apply]
+    one_apply_eq_self]
 
 theorem f3_apply {f : Module.End (ZMod 2) V} (h3 : f * f * f = 1) (v : V) : f (f (f v)) = v := by
   have := LinearMap.congr_fun h3 v

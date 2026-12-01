@@ -35,10 +35,17 @@ theorem t220_uv_b {s : ℕ} {i F H : ℤ} (h : Type220.Data s i F H) :
         (5 * i ^ 2 - 4 * i * F : ℤ) • Torus.b := by
   refine (matAct_gen_of (Type220.uvM i F H) (Type220.compat_uv h) 2
     (-10 * H * i ^ 2 + i ^ 2 * F - 30 * i ^ 2 - 4 * i * F)
-    (-26 * i ^ 2 - 8 * i * F) (5 * i ^ 2 - 4 * i * F) ?_ ?_ ?_).trans ?_ <;>
-    first
-      | (simp [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM, ofCols,
-          Matrix.mulVec, dotProduct, Fin.sum_univ_three]; try ring1)
+    (-26 * i ^ 2 - 8 * i * F) (5 * i ^ 2 - 4 * i * F) ?_ ?_ ?_).trans ?_
+  · simp [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM, ofCols,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    ring1
+  · simp [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM, ofCols,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    ring1
+  · simp [Type220.uvM, Type220.uvA, Type220.tM, Type220.ρM, ofCols,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    ring1
+  · simp
 
 theorem t220_u_c {s : ℕ} {i F H : ℤ} (h : Type220.Data s i F H) :
     (Type220.action h).φu Torus.c = (-1 : ℤ) • Torus.c := by

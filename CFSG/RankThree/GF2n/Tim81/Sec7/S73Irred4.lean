@@ -668,7 +668,7 @@ private theorem twist_comm_slAct {C D : Subgroup G}
       ρ a (secRep ((p0Of M V (A ⊔ B)).subgroupOf (M ⊓ cenOf (A ⊔ B)))
         (V.subgroupOf (M ⊓ cenOf (A ⊔ B))) ⟨c, hcK⟩ (e.symm u)) := by
     rw [hρa]
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcomm]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm]
   calc T (slAct a u) =
       e (secRep ((p0Of M V (A ⊔ B)).subgroupOf (M ⊓ cenOf (A ⊔ B)))
         (V.subgroupOf (M ⊓ cenOf (A ⊔ B))) ⟨c, hcK⟩ (e.symm (slAct a u))) := hT _
@@ -721,7 +721,7 @@ private theorem twist_iterate_pow (hS : Sec7Hyp M V n f)
         intro w
         rw [Function.iterate_succ_apply', ih, hT, e.symm_apply_apply, pow_succ']
         rfl
-  rw [hFq, hiter, hLpow, Module.End.one_apply, e.apply_symm_apply]
+  rw [hFq, hiter, hLpow, one_apply_eq_self, e.apply_symm_apply]
 
 omit [Finite G] in
 private theorem twist_ne_one

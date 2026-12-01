@@ -109,7 +109,7 @@ theorem specialSubgroupEquiv_eq_smul_one {J : HermitianForm 3 K}
     ((specialSubgroupEquiv hK hJbar g : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :
       (Fin 3 → K) →ₗ[K] Fin 3 → K) = c • 1 := by
   refine LinearMap.ext fun x => ?_
-  rw [coe_specialSubgroupEquiv, toLin_apply', hg, LinearMap.smul_apply, Module.End.one_apply]
+  rw [coe_specialSubgroupEquiv, toLin_apply', hg, LinearMap.smul_apply, one_apply_eq_self]
   ext i
   simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
 

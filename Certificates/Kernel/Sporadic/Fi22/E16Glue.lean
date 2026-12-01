@@ -91,9 +91,8 @@ public theorem fi22E16Check_true : fi22E16Check () = true := by
   unfold fi22E16Check
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · have h := CFSG.KS.SporSch.hexBind_layout Fi22E16T.all (w' := 3) (n' := 3510) rfl
-    rw [← Fi22E16T.eq] at h
-    exact h
+  · rw [fi22E16Bytes, Fi22E16T.eq, Fi22E2067.layout_eq]
+    exact CFSG.KS.SporSch.hexBind_layout Fi22E16T.all (w' := 3) (n' := 3510) rfl
   · refine allLt_iff.2 fun L hL => ?_
     exact Fi22E2067.isInv_of (arr_eq hL) (allN_spec e16perm L hL)
   · refine allLt_iff.2 fun L hL => ?_

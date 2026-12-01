@@ -89,7 +89,7 @@ theorem ChainPairData.map {𝓕 : Set (Subgroup K)} {𝓕' : Set (Subgroup K')} 
     rintro R a hRa _ ⟨r, hr, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := Subgroup.mem_centralizer_singleton_iff.mp (hRa hr)
-    simpa using congrArg e this
+    simpa [Commute, SemiconjBy] using congrArg e this
   refine ⟨(hmapmem R₁ τ₁).mp h.mem₁, (hmapmem R₂ τ₂).mp h.mem₂, ?_, ?_,
     by rw [← map_mul, h.sq₁, map_one], by rw [← map_mul, h.sq₂, map_one],
     by rw [← map_mul, ← map_mul, h.comm],

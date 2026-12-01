@@ -412,7 +412,7 @@ theorem primeFormConjHom_eq_of_mem_blockImage_of_eq_on {f N : ℕ} {K : Type} [F
     apply Matrix.GeneralLinearGroup.toLin.injective
     have hcomm := Subgroup.mem_centralizer_singleton_iff.mp hgc
     rw [map_mul, map_mul]
-    simpa [x, toLinSU_apply] using hcomm
+    simpa [x, toLinSU_apply] using hcomm.eq
   let cP := MulAut.conj (P : GL (Fin N) K)
   let G : GL (Fin N) K := cP.symm (g : GL (Fin N) K)
   let D : GL (Fin N) K := cP.symm (A : GL (Fin N) K)

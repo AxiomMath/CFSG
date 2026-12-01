@@ -88,7 +88,7 @@ theorem eq_bot_of_stable_isotropic_cube_scalar {K : Type} [Field K] [Finite K] [
       prod_primaryFactors hsq]
     calc (minpoly K (x : Module.End K (Fin n → K))).natDegree ≤ (X ^ 3 - C (c : K)).natDegree :=
           natDegree_le_of_dvd hmin (X_pow_sub_C_ne_zero (by norm_num) _)
-      _ = 3 := natDegree_X_pow_sub_C
+      _ = 3 := natDegree_X_pow_sub_C (n := 3) (c : K)
   have hn' : 4 ≤ Module.finrank K (Fin n → K) := by simpa using hn
   obtain ⟨ν, hν, hν2⟩ : ∃ ν : K, h.bar ν * ν = 1 ∧ ν ≠ ν⁻¹ := by
     have : Fintype K := Fintype.ofFinite K

@@ -24,7 +24,7 @@ private theorem map_inf_centralizer_singleton {X : Type} [Group X] (f : X →* G
     obtain ⟨hwY, hwy⟩ := Subgroup.mem_inf.mp hw
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem f hwY, ?_⟩
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp hwy]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hwy).map f
   · intro z hz
     obtain ⟨hzY, hzc⟩ := Subgroup.mem_inf.mp hz
     rcases Subgroup.mem_map.mp hzY with ⟨w, hwY, rfl⟩

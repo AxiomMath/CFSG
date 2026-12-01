@@ -105,7 +105,7 @@ theorem coe_conjAround_map (W : GL (Fin ν) L) (σ : L →+* L) (X : SL(ν, L)) 
           ((W : Matrix (Fin ν) (Fin ν) L).map σ * (↑W⁻¹ : Matrix (Fin ν) (Fin ν) L)) := by
   simp only [conjAround, MonoidHom.comp_apply]
   rw [coe_conjSLn, Matrix.SpecialLinearGroup.map_apply_coe, coe_conjSLn, inv_inv,
-    RingHom.mapMatrix_apply, Matrix.map_mul, Matrix.map_mul]
+    Matrix.map_mul, Matrix.map_mul]
   simp only [Matrix.mul_assoc]
 
 theorem conjAround_mul_inv (W : GL (Fin ν) L) (σ : L →+* L) :
@@ -201,7 +201,7 @@ theorem commutator_fix_map_two {σ : L ≃+* L} (hfin : Finite (fixSubfield σ))
     · rintro ⟨Y, rfl⟩
       apply Subtype.ext
       ext i j
-      simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+      simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe, 
         Matrix.map_apply, MonoidHom.id_apply]
       exact (Y i j).2
     · intro hX

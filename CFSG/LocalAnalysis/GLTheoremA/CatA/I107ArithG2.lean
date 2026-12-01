@@ -83,7 +83,7 @@ theorem arithC_m2 (ℓ n e : ℕ) (hn : 1 ≤ n) (he : e ≤ 1) (he3 : e = 1 →
       rw [Nat.le_div_iff_mul_le (by norm_num)]
       nlinarith
     omega
-  interval_cases ℓ <;> interval_cases e <;> (try norm_num at he3 hl2 hg hA) <;> omega
+  interval_cases ℓ <;> interval_cases e <;> norm_num at he3 hl2 hg hA <;> omega
 
 theorem fam_B {lab : GLALabel} {p : ℕ} (hlab : GLAInLambda2 lab) (ht : lab.tag = .B) (hp : p.Prime) (hp2 : p ≠ 2)
     (hA : 3 ≤ upA107 lab p) (hg : exempt107 lab ∨ twoRankLow107 lab ≤ upA107 lab p + 2) :

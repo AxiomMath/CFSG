@@ -199,7 +199,7 @@ theorem unitary_four_involution_centralizer_index_fourth_power {T : Type} [Group
     rw [eq_top_iff]
     intro c _
     obtain ⟨d, hd, k, ⟨k', hk', rfl⟩, hc⟩ := hDK c c.2
-    have hc' : c = ((⟨d, hDC hd⟩ : C) * ⟨k'.1, k'.2⟩ : C) := Subtype.ext (by rw [hc]; try rfl)
+    have hc' : c = ((⟨d, hDC hd⟩ : C) * ⟨k'.1, k'.2⟩ : C) := Subtype.ext (by rw [hc]; rfl)
     rw [hc']
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mpr hd) hk'
   have h1 := Subgroup.card_mul_index D'

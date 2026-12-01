@@ -289,7 +289,7 @@ private theorem map_commSub_eq_of_intertwines {V : Type} [AddCommGroup V]
     refine commSub_induction σ S (P := fun u => e u ∈ commSub τ S) ?_ ?_ ?_ hu
     · intro a ha u
       have h : e ((σ a - 1) u) = (τ a - 1) (e u) := by
-        simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, he]
+        simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, he]
       rw [h]
       exact range_le_commSub ha ⟨e u, rfl⟩
     · simp
@@ -302,7 +302,7 @@ private theorem map_commSub_eq_of_intertwines {V : Type} [AddCommGroup V]
       · intro a ha u
         have h2 : e.symm ((τ a - 1) u) = (σ a - 1) (e.symm u) := by
           apply e.injective
-          simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub, he,
+          simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, he,
             e.apply_symm_apply]
         rw [h2]
         exact range_le_commSub ha ⟨e.symm u, rfl⟩
@@ -394,7 +394,7 @@ private theorem commSub_zpowers_upperElt_eq (k : ℕ) {t : F} (ht : t ≠ 0) :
         ![t * (w i) 1, 0] := by
       rw [show ((natSumRep F k (upperElt F t) - 1) w) i =
           (upperElt F t : Matrix (Fin 2) (Fin 2) F) *ᵥ (w i) - w i by
-        simp [LinearMap.sub_apply, Module.End.one_apply, natSumRep_apply, Pi.smul_apply,
+        simp [LinearMap.sub_apply, natSumRep_apply, Pi.smul_apply,
           smul_eq_mulVec']]
       rw [upperElt_mulVec_sub]
     rw [h]
@@ -408,7 +408,7 @@ private theorem commSub_zpowers_upperElt_eq (k : ℕ) {t : F} (ht : t ≠ 0) :
         ![t * (w i) 1, 0] := by
       rw [show ((natSumRep F k (upperElt F t) - 1) w) i =
           (upperElt F t : Matrix (Fin 2) (Fin 2) F) *ᵥ (w i) - w i by
-        simp [LinearMap.sub_apply, Module.End.one_apply, natSumRep_apply, Pi.smul_apply,
+        simp [LinearMap.sub_apply, natSumRep_apply, Pi.smul_apply,
           smul_eq_mulVec']]
       rw [upperElt_mulVec_sub]
     rw [h]
@@ -797,7 +797,7 @@ theorem IsNatSumModule.exists_card_fixedSub_eq {N : Type} [AddCommGroup N]
         have hcomp : φ (σ x u) = σ x (φ' u) := by
           rw [show φ' u = σ x⁻¹ (φ (σ x u)) from rfl]
           change (φ * σ x) u = (σ x * σ x⁻¹) ((φ * σ x) u)
-          rw [← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         rw [hcomp, hu', sub_self]
     · intro hv
       have hvC : v ∈ (fixedSub σ (utri F)).map (σ x) := hfixA ▸ hv.1

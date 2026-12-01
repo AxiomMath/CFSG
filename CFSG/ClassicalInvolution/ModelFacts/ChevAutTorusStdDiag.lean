@@ -246,7 +246,7 @@ theorem eq_one_of_char_eq_sub [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
     omega
   refine ⟨(step ⟨0, hr⟩).1, hw1, Equiv.ext fun k => ?_⟩
   have h1 := (step k).2
-  rw [hw1, map_one, Module.End.one_apply] at h1
+  rw [hw1, map_one, one_apply_eq_self] at h1
   have h2 : π.symm k = k := by
     by_contra hne
     have := congrFun h1 k

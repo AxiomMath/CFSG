@@ -131,7 +131,7 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
   have hPw : P w := by
     intro u v hu hv huw hvw
     refine hC _ (hpair u v hu hv) ?_
-    rw [LinearEquiv.mul_apply, hrefl_fix v w hv (by rw [polar_comm]; exact hvw),
+    rw [mul_apply_eq_comp, hrefl_fix v w hv (by rw [polar_comm]; exact hvw),
       hrefl_fix u w hu (by rw [polar_comm]; exact huw)]
   have hPX : ∀ c ∈ X, P c := by
     rintro c ⟨h, hh, rfl⟩ u v hu hv huc hvc
@@ -167,11 +167,11 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
     have hk : reflect Q (w₁ + b) * reflect Q u ∈ H :=
       hPX c hc (w₁ + b) u hQd hQu hdc (by rw [polar_comm]; exact hu1)
     have hcomp : (reflect Q (w₁ + b) * reflect Q u) w₁ = b := by
-      rw [LinearEquiv.mul_apply, hrefl_fix u w₁ hQu hu2, reflect_apply_f2 hQd]
+      rw [mul_apply_eq_comp, hrefl_fix u w₁ hQu hu2, reflect_apply_f2 hQd]
       have : polar Q w₁ (w₁ + b) = 1 := by rw [polar_add_right, polar_self_f2, zero_add, hw1b]
       rw [this, one_smul, ← add_assoc, add_self_eq_zero_f2 K, zero_add]
     obtain ⟨h₁, hh₁, rfl⟩ := hw₁
-    exact ⟨_, H.mul_mem hk hh₁, by rw [LinearEquiv.mul_apply]; exact hcomp⟩
+    exact ⟨_, H.mul_mem hk hh₁, by rw [mul_apply_eq_comp]; exact hcomp⟩
   have caseI : ∀ x ∈ X, polar Q w x = 1 → ∀ b : V, Q b = 1 → b ∈ X := by
     intro x hx hwx b hb
     have hxQ := hXQ x hx
@@ -230,7 +230,7 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
     have hxv : polar Q v x = 0 := by rw [polar_comm]; exact hv1
     have hwx' : polar Q w x = 0 := hwx
     refine ⟨w + v, ⟨reflect Q x * reflect Q v, hk, ?_⟩, ?_⟩
-    · rw [LinearEquiv.mul_apply, reflect_apply_f2 hvQ, hv2, one_smul, reflect_apply_f2 hxQ,
+    · rw [mul_apply_eq_comp, reflect_apply_f2 hvQ, hv2, one_smul, reflect_apply_f2 hxQ,
         polar_add_left, hwx', hxv, add_zero, zero_smul, add_zero]
     · rw [polar_add_right, polar_self_f2, zero_add, hv2]
   have hT : ∀ b : V, Q b = 1 → b ∈ X := by
@@ -245,7 +245,7 @@ theorem primitive {w : V} (hw : Q w = 1) {H : Subgroup (V ≃ₗ[K] V)}
   have hmem : h⁻¹ * g ∈ elementaryGroup Q :=
     (elementaryGroup Q).mul_mem ((elementaryGroup Q).inv_mem (hHE hh)) hg
   have hfix : (h⁻¹ * g) w = w := by
-    rw [LinearEquiv.mul_apply, ← hhw, LinearEquiv.inv_apply_apply']
+    rw [mul_apply_eq_comp, ← hhw, LinearEquiv.inv_apply_apply']
   have := H.mul_mem hh (hC _ hmem hfix)
   rwa [mul_inv_cancel_left] at this
 

@@ -55,9 +55,9 @@ theorem card_centralizer_subtype_eq {X : Type*} [Group X] {P : Subgroup X} (x : 
       Subgroup.coe_subtype]
     constructor
     · rintro ⟨p, hp, rfl⟩
-      exact ⟨p.2, by simpa using congrArg Subtype.val hp⟩
+      exact ⟨p.2, Commute.map hp P.subtype⟩
     · rintro ⟨hg, hgx⟩
-      exact ⟨⟨g, hg⟩, Subtype.ext (by simpa using hgx), rfl⟩
+      exact ⟨⟨g, hg⟩, Subtype.ext (by simpa using Commute.eq hgx), rfl⟩
   rw [← heq, Subgroup.card_map_of_injective P.subtype_injective]
 
 section Quot

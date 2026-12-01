@@ -220,7 +220,7 @@ theorem hjE16_not_mem_aSet_three {A₀ : Subgroup (MulAut W12)} {w₁ w₂ wg : 
     unfold E3.mQuot
     rw [hBrel]
     have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-    rw [h4, padicValNat.prime_pow]
+    rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hlt : E3.mQuot A₀ B < 3 := by rw [hmq]; norm_num
   have hfix := hA.2.2.2 B hBA hlt
   let v : W12 := Multiplicative.ofAdd (vecOf c)
@@ -329,7 +329,7 @@ theorem mQuot_zpowers_eq_two {A : Subgroup (MulAut W12)} (hcardA : Nat.card A = 
   unfold E3.mQuot
   rw [hrel]
   have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-  rw [h4, padicValNat.prime_pow]
+  rw [h4, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem aSet_not_mixed {A : Subgroup (MulAut W12)} (hA : A ∈ E3.aSet 3 hjT1)
     (hcardA : Nat.card A = 8) {u v : MulAut W12} (hu : u ∈ A) (hv : v ∈ A)

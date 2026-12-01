@@ -136,21 +136,30 @@ private lemma exists_inv_good_E7_twist_mask2 {K k : Type} [Field K] [Finite K]
     exact rootsCommute_of_list (by decide) (by decide) (by decide)
   · refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
     exact isRoot_iff_mem_artifactRoots.2 (by decide)
-  · refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
+  · rw [hθα, hθβ]
+    refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
     exact isRoot_iff_mem_artifactRoots.2 (by decide)
   · intro γ hγ
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hγ
     rcases hγ with rfl | rfl | rfl | rfl
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-  · exact rootsCommute_of_list (by decide) (by decide) (by decide)
-  · exact ⟨by decide, by decide⟩
+    · refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα, hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · rw [hθα]
+      refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα, hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · rw [hθβ]
+      refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+  · rw [hθα, hθβ]
+    exact rootsCommute_of_list (by decide) (by decide) (by decide)
+  · rw [hθα, hθβ]
+    exact ⟨by decide, by decide⟩
   · rw [rootChar_signCharTuple]
     have h : signMaskChar .E7 2 (Multiplicative.ofAdd β) = -1 := by decide
     rw [h]
@@ -208,21 +217,30 @@ private lemma exists_inv_good_E7_twist_mask3 {K k : Type} [Field K] [Finite K]
     exact rootsCommute_of_list (by decide) (by decide) (by decide)
   · refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
     exact isRoot_iff_mem_artifactRoots.2 (by decide)
-  · refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
+  · rw [hθα, hθβ]
+    refine ⟨ne_of_list_ne (by decide), ne_of_list_ne (by decide), ?_⟩
     exact isRoot_iff_mem_artifactRoots.2 (by decide)
   · intro γ hγ
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hγ
     rcases hγ with rfl | rfl | rfl | rfl
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-    · exact ⟨rootsCommute_of_list (by decide) (by decide) (by decide),
-        rootsCommute_of_list (by decide) (by decide) (by decide)⟩
-  · exact rootsCommute_of_list (by decide) (by decide) (by decide)
-  · exact ⟨by decide, by decide⟩
+    · refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα, hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · rw [hθα]
+      refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα, hθβ]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+    · rw [hθβ]
+      refine ⟨rootsCommute_of_list (by decide) (by decide) (by decide), ?_⟩
+      rw [hθα]
+      exact rootsCommute_of_list (by decide) (by decide) (by decide)
+  · rw [hθα, hθβ]
+    exact rootsCommute_of_list (by decide) (by decide) (by decide)
+  · rw [hθα, hθβ]
+    exact ⟨by decide, by decide⟩
   · rw [rootChar_signCharTuple]
     have h : signMaskChar .E7 3 (Multiplicative.ofAdd β) = -1 := by decide
     rw [h]

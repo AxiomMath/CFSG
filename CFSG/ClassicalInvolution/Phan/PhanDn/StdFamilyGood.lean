@@ -50,9 +50,9 @@ private theorem eq_diagHom_of_forall_single {m : ℕ} {g : (Fin (m + 1) → K) �
     (MonoidHom.map_inv (diagHom F (unitaryInvolution K 2 f) (m + 1)) t).symm
   have h1 : (diagHom F (unitaryInvolution K 2 f) (m + 1) t)⁻¹ * g = 1 := by
     refine eq_one_of_forall_single (fun c v => ?_) (fun c => ?_)
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hlin, hinv, diagHom_smul (F := F)]
-    · rw [LinearEquiv.mul_apply, h c, ← diagHom_single (F := F) t c, ← LinearEquiv.mul_apply,
-        inv_mul_cancel, LinearEquiv.coe_one, id_eq]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hlin, hinv, diagHom_smul (F := F)]
+    · rw [mul_apply_eq_comp, h c, ← diagHom_single (F := F) t c, ← mul_apply_eq_comp,
+        inv_mul_cancel, FunLike.coe_one_eq_id, id_eq]
   have h2 : diagHom F (unitaryInvolution K 2 f) (m + 1) t *
       ((diagHom F (unitaryInvolution K 2 f) (m + 1) t)⁻¹ * g) = g := by
     rw [← mul_assoc, mul_inv_cancel, one_mul]
@@ -116,7 +116,7 @@ theorem stdConj_diagHom (m : ℕ) (t : Fin (m + 1) → normOne (unitaryInvolutio
   change (MulAut.conj (stdTau E m) (diagHom F (unitaryInvolution K 2 f) (m + 1) t)) v =
     (diagHom F (unitaryInvolution K 2 f) (m + 1)
       (Function.update t (Fin.last m) ((t (Fin.last m))⁻¹))) v
-  rw [MulAut.conj_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply, stdTau_self_inv]
+  rw [MulAut.conj_apply, mul_apply_eq_comp, mul_apply_eq_comp, stdTau_self_inv]
   funext i
   rw [stdTau, tauAt_apply E, diagHom_apply, tauAt_apply E]
   by_cases hi : i = Fin.last m
@@ -181,7 +181,7 @@ theorem diagHom_mul_suEndN_blockEmb_mul_inv
     rw [ht, hs]
     rw [show (diagHom F (unitaryInvolution K 2 f) n d)⁻¹ =
       diagHom F (unitaryInvolution K 2 f) n d⁻¹ from (map_inv _ _).symm]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [hdiag, hdiag_inv, suEndN_apply, CFSG.ClassicalGroups.Unitary.smul_def,
       coe_coe_blockEmb]
     rw [hM, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
@@ -800,7 +800,7 @@ private theorem pair_fork_fork_inf_torus_le (m : ℕ) (hm : 3 ≤ m)
     intro c h1 h2
     have hfix : (stdChainIota (F := F) (f := f) m ⟨m - 1, by omega⟩ a *
         stdForkIota E m hm b) (Pi.single c (1 : K)) = Pi.single c (1 : K) := by
-      rw [LinearEquiv.mul_apply, stdForkIota_single_of_not_mem E hm b h1 h2]
+      rw [mul_apply_eq_comp, stdForkIota_single_of_not_mem E hm b h1 h2]
       exact stdChainIota_single_of_not_mem (⟨m - 1, by omega⟩ : Fin m) a
         (by rw [hkval]; exact h1)
         (by rw [hkval]; omega)

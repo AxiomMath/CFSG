@@ -23,7 +23,7 @@ theorem mem_center_of_commutators_central {K : Type*} [Group K] (hK : Group.IsPe
             calc (k * z * k⁻¹ * z⁻¹) * (k * y * k⁻¹) * y⁻¹
                 = ((k * z * k⁻¹ * z⁻¹) * (k * y * k⁻¹ * y⁻¹)) := by group
               _ = (k * y * k⁻¹ * y⁻¹) * (k * z * k⁻¹ * z⁻¹) := hc' }
-  have hker : commutator K ≤ c.ker := Abelianization.commutator_subset_ker c
+  have hker : commutator K ≤ c.ker := Group.Abelianization.commutator_le_ker c
   have htop : commutator K = ⊤ := hK.commutator_eq_top
   rw [Subgroup.mem_center_iff]
   intro y

@@ -24,7 +24,7 @@ theorem sec5c3q_finite_end [FiniteDimensional (ZMod 3) V] :
 
 theorem sec5c3q_apply_apply {t : Module.End (ZMod 3) V} (ht : t * t = 1) (v : V) :
     t (t v) = v := by
-  rw [← Module.End.mul_apply, ht, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ht, one_apply_eq_self]
 
 theorem sec5c3q_neg_sub_self (v : V) : -v - v = v := by
   have h2 : (-1 - 1 : ZMod 3) = 1 := by decide
@@ -39,14 +39,14 @@ theorem sec5c3q_range_sub_one {t : Module.End (ZMod 3) V} (ht : t * t = 1) :
   rw [LinearMap.mem_range, LinearMap.mem_ker]
   constructor
   · rintro ⟨w, rfl⟩
-    simp only [LinearMap.add_apply, LinearMap.sub_apply, Module.End.one_apply, map_sub,
+    simp only [LinearMap.add_apply, LinearMap.sub_apply, one_apply_eq_self, map_sub,
       sec5c3q_apply_apply ht]
     abel
   · intro hv
     refine ⟨v, ?_⟩
     have hv' : t v + v = 0 := by simpa using hv
     have htv : t v = -v := eq_neg_of_add_eq_zero_left hv'
-    simp only [LinearMap.sub_apply, Module.End.one_apply]
+    simp only [LinearMap.sub_apply, one_apply_eq_self]
     rw [htv]
     exact sec5c3q_neg_sub_self v
 
@@ -55,8 +55,8 @@ private lemma sec5c3q_mu_eq {ι : Type*} {f : ι → Module.End (ZMod 3) V} {n :
     (hb : ∀ i j, f i (b j) = μ i j • b j) (hsq : ∀ i, f i * f i = 1) :
     ∀ i j, μ i j = 1 ∨ μ i j = -1 := by
   intro i j
-  have h1 : (f i * f i) (b j) = b j := by rw [hsq i, Module.End.one_apply]
-  rw [Module.End.mul_apply, hb, map_smul, hb, smul_smul] at h1
+  have h1 : (f i * f i) (b j) = b j := by rw [hsq i, one_apply_eq_self]
+  rw [mul_apply_eq_comp, hb, map_smul, hb, smul_smul] at h1
   have h3 : (μ i j * μ i j - 1) • b j = 0 := by rw [sub_smul, h1, one_smul, sub_self]
   have h4 : μ i j * μ i j = 1 :=
     sub_eq_zero.1 ((smul_eq_zero.1 h3).resolve_right (b.ne_zero j))
@@ -71,7 +71,7 @@ private lemma sec5c3q_card_neg {ι : Type*} {f : ι → Module.End (ZMod 3) V} {
     intro j
     calc (f i - 1) (b j) = f i (b j) - (1 : Module.End (ZMod 3) V) (b j) := by
           rw [LinearMap.sub_apply]
-      _ = μ i j • b j - b j := by rw [Module.End.one_apply, hb]
+      _ = μ i j • b j - b j := by rw [one_apply_eq_self, hb]
       _ = μ i j • b j - (1 : ZMod 3) • b j := by rw [one_smul]
       _ = (μ i j - 1) • b j := by rw [sub_smul]
   have hdiag : LinearMap.toMatrix b b (f i - 1) = Matrix.diagonal (fun j => μ i j - 1) := by

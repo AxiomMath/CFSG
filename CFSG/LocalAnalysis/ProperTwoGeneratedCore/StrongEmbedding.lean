@@ -22,7 +22,7 @@ theorem involution_transporter_mem_of_centralizer_closure
     (g : G) (hgH : g⁻¹ * t * g ∈ H) : g ∈ H := by
   obtain ⟨h, hhH, hh⟩ := two_generated_core_controls_involution_fusion S H hSH hcore t htH ht g hgH
   have hdiscrepancy : g * h⁻¹ ∈ Subgroup.centralizer ({t} : Set G) := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have heq := congrArg (fun x : G => g * x * h⁻¹) hh
     simpa only [mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left] using heq
   have hprod := H.mul_mem (hcentralizers t htH ht hdiscrepancy) hhH

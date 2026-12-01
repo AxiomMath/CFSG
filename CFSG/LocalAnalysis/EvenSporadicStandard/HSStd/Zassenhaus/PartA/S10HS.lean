@@ -29,9 +29,9 @@ theorem card_inf_centralizer_conj {Z : Subgroup M} {u : M} (hu : u ∈ normalize
     · intro h
       have := congrArg (fun z => u⁻¹ * z * u) h
       simpa [mul_assoc] using this
-  rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, hcomm,
+  rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, commute_iff_eq,
+    commute_iff_eq, show (MulAut.conj u).toEquiv x = u * x * u⁻¹ from rfl, hcomm,
     mem_normalizer_iff.1 hu x]
-  rfl
 
 end General
 
@@ -205,8 +205,7 @@ theorem eq_top_of_card_centralizer_hs
     · rintro ⟨x, hx, rfl⟩
       refine mem_inf.2 ⟨h.embed_mem S θ x, ?_⟩
       rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hx
-      rw [mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hx]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hx.eq]
     · intro hy
       have hyR := (mem_inf.1 hy).1
       have hyC := (mem_inf.1 hy).2
@@ -214,10 +213,10 @@ theorem eq_top_of_card_centralizer_hs
       obtain ⟨x, rfl⟩ := hyR
       refine ⟨x, ?_, rfl⟩
       rw [mem_centralizer_singleton_iff] at hyC
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
+      rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq]
       apply hinj
       rw [map_mul, map_mul]
-      exact hyC
+      exact hyC.eq
   have hcard' : Nat.card ↥(hsR ⊓ centralizer ({τ} : Set (Equiv.Perm (Fin 3850)))) = 2880 := by
     rw [← hmap, Subgroup.card_map_of_injective hinj]
     exact hcard

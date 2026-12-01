@@ -42,7 +42,7 @@ theorem l56u_range_pairing {T : M₀.E ≃ₗ[K] M₀.E} (hTB : ∀ e f, M₀.B 
     intro x hx z w hzw
     have hfix : T (z - w) = z - w := by
       have h0 : ((T : M₀.E →ₗ[K] M₀.E) - 1) (z - w) = 0 := by rw [map_sub, hzw, sub_self]
-      rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h0
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h0
       exact h0
     have h0 := (Tim79.QuadModel.mem_range_sub_one_iff' hTB x).mp hx _ hfix
     rw [map_sub, sub_eq_zero] at h0
@@ -63,7 +63,7 @@ theorem l56u_range_pairing {T : M₀.E ≃ₗ[K] M₀.E} (hTB : ∀ e f, M₀.B 
     rw [hperp _ (by rw [← hg]; exact hι _) (s (S (ι u'))) (S (s (ι u'))) ?_, hSB]
     rw [hs _ hSU]
     have h0 := hs _ (hι u')
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, Module.End.one_apply] at h0 ⊢
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] at h0 ⊢
     rw [← hST, ← map_sub, h0]
   · rw [hβ]
     exact hperp _ (hι u) _ _ (by rw [hs _ (hι u'), hz])

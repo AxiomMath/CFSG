@@ -30,7 +30,7 @@ private theorem fix_of_comm_central' {H : Type*} [Group H] {I : Subgroup H}
         calc (j : H) * k * ((ψ k)⁻¹ * (ψ j)⁻¹) = j * ((k * (ψ k)⁻¹) * (ψ j)⁻¹) := by group
           _ = j * ((ψ j)⁻¹ * (k * (ψ k)⁻¹)) := by rw [hk]
           _ = j * (ψ j)⁻¹ * (k * (ψ k)⁻¹) := by group }
-  have hker : commutator ↥I ≤ δ.ker := Abelianization.commutator_subset_ker δ
+  have hker : commutator ↥I ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
   rw [hperf] at hker
   intro j hj
   have h1 : δ ⟨j, hj⟩ = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top _))
@@ -170,7 +170,7 @@ theorem concA_of_lift_diag (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p
   have ht2 : π z ^ 2 = 1 := by rw [← map_pow, hz2, map_one]
   have htJ : I.map π ≤ Subgroup.centralizer ({π z} : Set ↥S) := by
     rintro _ ⟨j, hj, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hzI j hj]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hzI j hj]
   have htD : ∀ x : ↥B, (x : Ω) ∈ D → α x (π z) = π z := fun x hx => by
     rw [← hαβ, hzD x hx]
   exact ModelGen.concA_of_action hp hB hBC S.subtype S.subtype_injective S.range_subtype α hα

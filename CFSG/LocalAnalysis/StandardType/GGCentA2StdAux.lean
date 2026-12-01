@@ -160,7 +160,7 @@ def ntpA2S_splitFixedEquiv {L : Type} [Field L] (n : ℕ) (F : L →+* L) :
     intro Y
     apply Subtype.ext
     ext i j
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe]
     exact hFix (Y i j)
   have hmem : ∀ Y, toFun Y ∈
       (Matrix.SpecialLinearGroup.map (n := Fin n) F).eqLocus (MonoidHom.id _) := by
@@ -224,7 +224,7 @@ theorem ntpA2S_entries_fixed {n q : ℕ} {L : Type} [Field L] (F : L →+* L)
       Matrix.SpecialLinearGroup.map (F.comp F) X
     rw [CFSG.SeitzReduction.E6Pilot.map_slGraphAut, ← MulAut.mul_apply, ← pow_two,
       slGraphAut_sq, MulAut.one_apply]
-    exact DFunLike.congr_fun (Matrix.SpecialLinearGroup.map_comp F F) X
+    exact DFunLike.congr_fun (Matrix.SpecialLinearGroup.map_comp_map F F) X
   have hfix2 : Matrix.SpecialLinearGroup.map (F.comp F) X = X := by
     rw [← hcomp, hΦ2]
   intro i j
@@ -248,7 +248,7 @@ theorem ntpA2S_unitaryEquation {n q : ℕ} {L : Type} [Field L] (F : L →+* L)
       Matrix (Fin n) (Fin n) L) with hZ
   set W : Matrix (Fin n) (Fin n) L := (X : Matrix (Fin n) (Fin n) L) with hW
   have hZeq : Z = F.mapMatrix W := by
-    rw [hZ, hW, Matrix.SpecialLinearGroup.map_apply_coe]
+    rw [hZ, hW, Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
   have hZdet : Z.det = 1 := by
     rw [hZeq, ← RingHom.map_det, X.2, map_one]
   have hZW : Z * Wᵀ = 1 := by
@@ -290,7 +290,7 @@ theorem ntpA2S_graph_eq_self_iff {n f : ℕ} {L : Type} [Field L]
     have hZq : Z = W.map (· ^ 2 ^ f) := by
       rw [hZ, hW, Matrix.SpecialLinearGroup.map_apply_coe]
       ext i j
-      simp only [Matrix.map_apply, RingHom.mapMatrix_apply, hF]
+      simp only [Matrix.map_apply, hF]
     have huni' : Zᵀ * W = 1 := by
       rw [hZq]
       simpa only [hW, Matrix.SpecialLinearGroup.coe_GL_coe_matrix] using huni

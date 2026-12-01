@@ -27,6 +27,9 @@ theorem mem_of_transfer {G : Type} [Group G] [Finite G] [Group.IsPerfect G]
   have htriv : ∀ g : G, MonoidHom.transfer ϕ g = 1 := by
     intro g
     have : Group.IsPerfect (MonoidHom.transfer ϕ).range := Group.IsPerfect.range _
+    -- `Group.IsPerfect.subsingleton_of_isMulCommutative` is no longer an instance (Mathlib #45864)
+    have : Subsingleton (MonoidHom.transfer ϕ).range :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative
     have hmem : MonoidHom.transfer ϕ g ∈ (MonoidHom.transfer ϕ).range :=
       MonoidHom.mem_range.mpr ⟨g, rfl⟩
     exact congrArg Subtype.val (Subsingleton.elim (⟨_, hmem⟩ : (MonoidHom.transfer ϕ).range) 1)

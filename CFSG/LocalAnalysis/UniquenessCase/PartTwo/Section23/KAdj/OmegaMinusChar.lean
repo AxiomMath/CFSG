@@ -23,7 +23,7 @@ private theorem perfectResidual_le_ker_of_range_E14 {G H : Type*} [Group G] [Gro
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable S).solvable
   have h1 : (CFSG.perfectResidual G).map (φ.codRestrict S hS) ≤ CFSG.perfectResidual S :=
     CFSG.RankThree.PartTwo.Sec18.map_perfectResidual_le _
-  have h2 : CFSG.perfectResidual S ≤ derivedSeries S n := iInf_le _ n
+  have h2 : CFSG.perfectResidual S ≤ Subgroup.derivedSeries S n := iInf_le _ n
   have h3 : (CFSG.perfectResidual G).map (φ.codRestrict S hS) ≤ ⊥ := by
     rw [← hn]
     exact h1.trans h2

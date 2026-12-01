@@ -66,7 +66,7 @@ theorem sign_toPermHom_eq_one_of_setting (h : R1SettingLegacyBare K1 L2 S Zs)
   let φ : ↥K1 →* ℤˣ := Equiv.Perm.sign.comp (ρ.comp (Subgroup.inclusion hK1P))
   have hφ : φ ⟨k0, hk0⟩ = 1 := by
     have : Group.IsPerfect φ.range := Group.IsPerfect.range φ
-    have hsub : Subsingleton φ.range := inferInstance
+    have hsub : Subsingleton φ.range := Group.IsPerfect.subsingleton_of_isMulCommutative (G := φ.range)
     have := congrArg Subtype.val (Subsingleton.elim (⟨φ ⟨k0, hk0⟩, ⟨_, rfl⟩⟩ : φ.range) 1)
     simpa using this
   rw [hρx]

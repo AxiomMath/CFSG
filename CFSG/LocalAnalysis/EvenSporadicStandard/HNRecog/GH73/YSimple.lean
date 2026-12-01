@@ -100,7 +100,7 @@ theorem isSimpleGroup_quotient_of_perfect {X : Type*} [Group X] [Finite X] (V : 
               isMulCommutative_iff.mpr fun a b =>
                 hab a (hNtop2.symm ▸ Subgroup.mem_top a)
                     b (hNtop2.symm ▸ Subgroup.mem_top b)
-            have : Subsingleton (X ⧸ V) := inferInstance
+            have : Subsingleton (X ⧸ V) := Group.IsPerfect.subsingleton_of_isMulCommutative
             exact (not_subsingleton_iff_nontrivial.mpr
               (inferInstance : Nontrivial (X ⧸ V))) inferInstance
           · have : Nontrivial ((X ⧸ V) ⧸ N) :=

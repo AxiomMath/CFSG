@@ -79,8 +79,26 @@ theorem thRelatorList_letters :
   rfl
 
 theorem thRelatorLetters_eq : Sporadic.Thompson.presentation.relatorLetters = thRelsL := by
-  rw [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def]
-  exact thRelatorList_letters
+  -- `Sporadic.Thompson.presentation` is a sealed row, so its generator count is `8` only
+  -- propositionally and its transcribed relators are the relators as written over `Fin 8`
+  -- transported along that equality. Transporting the generator bounds of a relator does not
+  -- change the displayed letters, so the comparison with `thRelsL` is the one for `relatorList`.
+  have letters_cast : ∀ {n m : ℕ} (h : n = m) (l : List (Relator (Fin n))),
+      ((cast (congrArg List (congrArg (fun k => Relator (Fin k)) h)) l).map Relator.toWord).map
+          (List.map fun (letter : Fin m × Bool) => (letter.1.val, letter.2)) =
+        (l.map Relator.toWord).map
+          (List.map fun (letter : Fin n × Bool) => (letter.1.val, letter.2)) := by
+    intro n m h l
+    cases h
+    rfl
+  have h8 : (8 : ℕ) = Sporadic.Thompson.presentation.generatorCount :=
+    Sporadic.Thompson.presentation_generatorCount.symm
+  have htrans : Sporadic.Thompson.presentation.transcribed =
+      cast (congrArg List (congrArg (fun k => Relator (Fin k)) h8))
+        Sporadic.Thompson.relatorList := by
+    rw [Sporadic.Thompson.presentation_transcribed]
+  rw [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def, htrans]
+  exact (letters_cast h8 Sporadic.Thompson.relatorList).trans thRelatorList_letters
 
 @[expose] def thRK (idx : List ℕ) : Pairs := idx.map fun i => (thRelW thRelsL[i]!, [])
 

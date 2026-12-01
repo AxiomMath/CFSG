@@ -168,7 +168,7 @@ theorem ch5253_j3_conj :
     · rw [j3VX2_eq]
       exact j3conj_r2
   rw [e5, j3VA_eq, j3VAi_eq, j3VX1_eq, j3VQ_eq, j3VQi_eq, j3conj_c1, j3conj_c2, j3conj_c3, j3conj_c4]
-  all_goals rfl
+  rfl
 
 theorem ch5253_j3_sch : schV j3Strong #v[0, 2] = true := by quickRfl
 

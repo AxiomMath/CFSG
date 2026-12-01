@@ -129,7 +129,7 @@ theorem exists_D1Hom {A : GL (HypIndex 2 0) K} (hA : A ∈ hypUnitary h 2 0) {d 
             (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K) := by
   have hG : (Matrix.of fun i j => hypForm h 2 0 (v i) (v j)) = 1 := by
     ext i j
-    rw [Matrix.of_apply, hv, one_apply]
+    rw [Matrix.of_apply, hv, Matrix.one_apply]
   obtain ⟨ψ, hψs, hψA⟩ := exists_frameHom h (by simp) hG (Matrix.one_mul 1) blkSU
     (blkSU_isometry h) (det_blkSU h)
   exact ⟨ψ, fun x => (hypProj_eq_one_iff h (ψ x)).trans (exists_congr fun c => hψs x c),
@@ -226,7 +226,7 @@ theorem exists_pairFrameHom {A : GL (HypIndex 2 0) K} (hA : A ∈ hypUnitary h 2
     · simp [hij, Ne.symm hij]
   have hG : (Matrix.of fun i j => hypForm h 2 0 (Sum.elim e g i) (Sum.elim e g j)) =
       (fromBlocks 0 1 1 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) := by
-    ext (i | i) (j | j) <;> simp [hee, hgg, heg, hge, one_apply]
+    ext (i | i) (j | j) <;> simp [hee, hgg, heg, hge, Matrix.one_apply]
   have hGG : (fromBlocks 0 1 1 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *
       fromBlocks 0 1 1 0 = 1 := by
     rw [fromBlocks_multiply]
@@ -242,7 +242,7 @@ theorem exists_pairFrameHom {A : GL (HypIndex 2 0) K} (hA : A ∈ hypUnitary h 2
 
 theorem pairHom_sq_quatI : pairHom h (slQuatI K ^ 2) = (-1 : K) • 1 := by
   rw [pairHom_apply, coe_slQuatI_sq]
-  ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp [adjugate_fin_two, one_apply]
+  ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp [adjugate_fin_two]
 
 theorem pair_involution {P : Type*} [Group P] {ρ : SpecialLinearGroup (Fin 2) K →* P}
     (hρ : ∀ x, ρ x = 1 ↔ ∃ c : K, pairHom h x = c • 1) :

@@ -48,8 +48,7 @@ theorem ggE0ModelDataAt_E7
     have hψ : ψ u' = ψ (u₁⁻¹ * u * u₁) := by rw [← h, h1, h2]
     have hu' : u' = u₁⁻¹ * u * u₁ := hinj hψ
     rw [hu']
-    simp [MulAut.conj_apply, map_mul, map_inv]
-    exact inv_inv _
+    simp [map_mul, map_inv]
   · exact ggE0Model_adjointGroup (Or.inr (Or.inl rfl)) hS2 (GaloisField 2 f)
 
 theorem ggE0At_E7

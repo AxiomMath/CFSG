@@ -228,11 +228,11 @@ theorem kA5NatSum_holds : KA5NatSum := by
     obtain ⟨i, hi⟩ := exists_card_eq_of_isIrrOn I hind hsup
       (fun i => (natTensor_isIrrOn le_rfl (hT i)).1) hJirr
     show padicValNat 2 (Nat.card ↥J) = 8
-    rw [hi, hcard i, padicValNat.prime_pow]
+    rw [hi, hcard i, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ·
     show padicValNat 2 (Nat.card W) = 8 * n
     rw [card_eq_prod_of_indep I hind hsup]
     simp only [hcard, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    rw [← pow_mul, padicValNat.prime_pow]
+    rw [← pow_mul, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

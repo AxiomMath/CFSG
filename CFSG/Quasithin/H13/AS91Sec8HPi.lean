@@ -101,7 +101,7 @@ noncomputable def piC (c : Loc41 G z) : ↥c.CX →* ↥hatM22Γ₀ where
     intro v
     rw [← c.piCMat_spec,
       show c.toSM (h₁ * h₂) = c.toSM h₁ * c.toSM h₂ from Subtype.ext rfl, map_mul,
-      Subgroup.coe_mul, LinearEquiv.mul_apply,
+      Subgroup.coe_mul, mul_apply_eq_comp,
       c.piCMat_spec h₁ ((c.S.ρ (c.toSM h₂) : c.S.Qt ≃ₗ[ZMod 2] c.S.Qt) v),
       c.piCMat_spec h₂ v, Matrix.mulVec_mulVec]
     rw [Subgroup.coe_mul, Units.val_mul]

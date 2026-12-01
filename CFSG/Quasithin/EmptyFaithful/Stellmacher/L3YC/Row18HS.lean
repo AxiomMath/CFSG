@@ -22,16 +22,16 @@ namespace Row18
 open CFSG.Sporadic.HS.Native (hsData)
 
 theorem hs_overgroup_cases
-    {Z : Subgroup (J hsData)} (hZ : hsCtx.S ≤ Z) :
+    {Z : Subgroup (J hsData)} (hZ : (hsCtx hsLat_of_cert).S ≤ Z) :
     (Z = ⊤ ∧ Nat.card Z = 2 ^ 9 * 86625) ∨
-      ∃ j < 5, Z = hsCtx.Y j ∧ Nat.card Z = #[1, 15, 21, 3, 3][j]! * 512 := by
-  obtain ⟨j, hj, rfl⟩ := hs_complete Z hZ
+      ∃ j < 5, Z = (hsCtx hsLat_of_cert).Y j ∧ Nat.card Z = #[1, 15, 21, 3, 3][j]! * 512 := by
+  obtain ⟨j, hj, rfl⟩ := hs_complete hsLat_of_cert Z hZ
   by_cases hj5 : j < 5
   · right
-    have hm : memberOrTop 5 hsCtx.Y j = hsCtx.Y j := by simp [memberOrTop, hj5]
-    exact ⟨j, hj5, hm, by rw [hm]; exact hs_member_card j hj5⟩
+    have hm : memberOrTop 5 (hsCtx hsLat_of_cert).Y j = (hsCtx hsLat_of_cert).Y j := by simp [memberOrTop, hj5]
+    exact ⟨j, hj5, hm, by rw [hm]; exact hs_member_card hsLat_of_cert j hj5⟩
   · left
-    have hm : memberOrTop 5 hsCtx.Y j = ⊤ := by simp [memberOrTop, hj5]
+    have hm : memberOrTop 5 (hsCtx hsLat_of_cert).Y j = ⊤ := by simp [memberOrTop, hj5]
     rw [hm, Subgroup.card_top]
     exact ⟨rfl, hs_card⟩
 
@@ -47,10 +47,10 @@ theorem hs_ratio_five {j : ℕ} (hj : j < 5) (h : ¬ 5 ∣ #[1, 15, 21, 3, 3][j]
   interval_cases j <;> simp_all
 
 theorem hs_J_overgroup_le
-    {B P Z₁ Z₂ : Subgroup (J hsData)} (hB : hsCtx.S ≤ B)
-    (hBc : Nat.card B = 10752) (h₁ : hsCtx.S ≤ Z₁) (h₁B : Z₁ ≤ B) (h₁c : Nat.card Z₁ = 1536)
-    (h₂ : hsCtx.S ≤ Z₂) (h₂B : Z₂ ≤ B) (h₂c : Nat.card Z₂ = 1536) (hne : Z₁ ≠ Z₂)
-    (hP : hsCtx.S ≤ P) (hP5 : ¬ 5 ∣ Nat.card P) : P ≤ B := by
+    {B P Z₁ Z₂ : Subgroup (J hsData)} (hB : (hsCtx hsLat_of_cert).S ≤ B)
+    (hBc : Nat.card B = 10752) (h₁ : (hsCtx hsLat_of_cert).S ≤ Z₁) (h₁B : Z₁ ≤ B) (h₁c : Nat.card Z₁ = 1536)
+    (h₂ : (hsCtx hsLat_of_cert).S ≤ Z₂) (h₂B : Z₂ ≤ B) (h₂c : Nat.card Z₂ = 1536) (hne : Z₁ ≠ Z₂)
+    (hP : (hsCtx hsLat_of_cert).S ≤ P) (hP5 : ¬ 5 ∣ Nat.card P) : P ≤ B := by
   rcases hs_overgroup_cases hB with ⟨-, hc⟩ | ⟨jB, hjB, hBe, hBr⟩
   · rw [hBc] at hc; omega
   rw [hBc] at hBr
@@ -74,9 +74,9 @@ theorem hs_J_overgroup_le
     exact hne (h₁e.trans h₂e.symm)
   rcases hs_ratio_five hj hP5 with rfl | hj2 | hj3 | hj4
   ·
-    have hS : Nat.card hsCtx.S = 512 := hs_card_S
+    have hS : Nat.card (hsCtx hsLat_of_cert).S = 512 := hs_card_S hsLat_of_cert
     have hPc : Nat.card P = 512 := by rw [hPr]; rfl
-    have : hsCtx.S = P := Subgroup.eq_of_le_of_card_ge hP (by rw [hS, hPc])
+    have : (hsCtx hsLat_of_cert).S = P := Subgroup.eq_of_le_of_card_ge hP (by rw [hS, hPc])
     rw [← this]
     exact hB
   · subst hj2
@@ -111,8 +111,8 @@ theorem hs_overgroup_le
     (h₁c : Nat.card Z₁ = 1536) (h₂ : T ≤ Z₂) (h₂B : Z₂ ≤ B) (h₂c : Nat.card Z₂ = 1536)
     (hne : Z₁ ≠ Z₂) (hP : T ≤ P) (hP5 : ¬ 5 ∣ Nat.card P) : P ≤ B := by
   obtain ⟨e⟩ := hX
-  obtain ⟨ψ, hψ⟩ := exists_equiv_sylow hs_S_sylow (e.trans (seedEquiv hs_facts.toBaseFacts)) hT
-  have key : ∀ A : Subgroup X, T ≤ A → hsCtx.S ≤ A.map ψ.toMonoidHom := fun A hA =>
+  obtain ⟨ψ, hψ⟩ := exists_equiv_sylow (hs_S_sylow hsLat_of_cert) (e.trans (seedEquiv hs_facts.toBaseFacts)) hT
+  have key : ∀ A : Subgroup X, T ≤ A → (hsCtx hsLat_of_cert).S ≤ A.map ψ.toMonoidHom := fun A hA =>
     hψ ▸ Subgroup.map_mono hA
   have hcard : ∀ A : Subgroup X, Nat.card (A.map ψ.toMonoidHom) = Nat.card A := fun A =>
     Subgroup.card_map_of_injective ψ.injective

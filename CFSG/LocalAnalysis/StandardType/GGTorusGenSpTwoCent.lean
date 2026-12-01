@@ -56,6 +56,8 @@ theorem ggTorusCentSC_spTwo {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Na
   · subst hm
     intro E _ h3 _ c _ _
     exfalso
+    have : Subsingleton (LargeEvenProj (LargeEvenSpGroup K 0)) :=
+      Quotient.instSubsingletonQuotient _
     have h1 : Nat.card E ≤ 1 :=
       Finite.card_le_one_iff_subsingleton.mpr
         (Subsingleton.intro fun a b =>

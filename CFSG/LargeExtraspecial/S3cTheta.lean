@@ -51,7 +51,7 @@ theorem polar_apply_apply {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x y : V) :
   TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (C.mem_orthogonalGroup hs) x y
 
 theorem apply_apply {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x : V) : s (s x) = x := by
-  rw [← LinearEquiv.mul_apply, C.sq s hs]
+  rw [← mul_apply_eq_comp, C.sq s hs]
   rfl
 
 theorem polar_sub_left {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x y : V) :
@@ -73,7 +73,7 @@ theorem polar_a_sub {s : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (x : V) : polar q a 
 
 theorem apply_comm {s t : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (ht : t ∈ L) (x : V) :
     s (t x) = t (s x) := by
-  rw [← LinearEquiv.mul_apply, C.comm s hs t ht, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, C.comm s hs t ht, mul_apply_eq_comp]
 
 theorem sub_sub_mem_span {s t : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (ht : t ∈ L) {x : V}
     (hx : polar q a x = 0) : s (t x - x) - (t x - x) ∈ (ZMod 2) ∙ a :=
@@ -83,7 +83,7 @@ theorem eq_of_eqOn {s t : V ≃ₗ[ZMod 2] V} (hs : s ∈ L) (ht : t ∈ L)
     (h : ∀ w ∈ W, s w = t w) : s = t := by
   have h1 : t * s = 1 := by
     refine C.faithful _ (mul_mem ht hs) fun w hw => ?_
-    rw [LinearEquiv.mul_apply, h w hw, C.apply_apply ht]
+    rw [mul_apply_eq_comp, h w hw, C.apply_apply ht]
   calc s = t * t * s := by rw [C.sq t ht, one_mul]
     _ = t := by rw [mul_assoc, h1, mul_one]
 
@@ -113,7 +113,7 @@ theorem sOf_apply (φ : C.K) (w : W) :
 
 theorem sOf_add (φ ψ : C.K) : C.sOf (φ + ψ) = C.sOf φ * C.sOf ψ := by
   refine C.eq_of_eqOn (C.sOf_mem _) (mul_mem (C.sOf_mem φ) (C.sOf_mem ψ)) fun w hw => ?_
-  rw [LinearEquiv.mul_apply, show w = ((⟨w, hw⟩ : W) : V) from rfl, C.sOf_apply,
+  rw [mul_apply_eq_comp, show w = ((⟨w, hw⟩ : W) : V) from rfl, C.sOf_apply,
     C.sOf_apply, map_add, map_smul, C.fix _ (C.sOf_mem φ), C.sOf_apply, LinearMap.add_apply,
     add_smul]
   abel
@@ -129,7 +129,7 @@ theorem sOf_eq_one_iff (φ : C.K) : C.sOf φ = 1 ↔ φ = 0 := by
     refine C.lineW.linearMap_qext (LinearMap.ext fun w => ?_)
     have h1 := C.sOf_apply φ w
     rw [h] at h1
-    simp only [LinearEquiv.coe_one, id, left_eq_add, smul_eq_zero, C.ha0, or_false] at h1
+    simp only [FunLike.coe_one_eq_id, id, left_eq_add, smul_eq_zero, C.ha0, or_false] at h1
     simpa using h1
   · rintro rfl
     exact C.sOf_zero
@@ -178,7 +178,7 @@ theorem theta_def (v : V) (φ ψ χ : C.K) : C.theta v φ ψ χ =
 theorem sOf_add_sub (φ φ' : C.K) (x : V) :
     C.sOf (φ + φ') x - x = (C.sOf φ x - x) + (C.sOf φ' x - x) +
       (C.sOf φ (C.sOf φ' x - x) - (C.sOf φ' x - x)) := by
-  rw [C.sOf_add, LinearEquiv.mul_apply, map_sub]
+  rw [C.sOf_add, mul_apply_eq_comp, map_sub]
   abel
 
 theorem isAltTrilin_theta (v : V) : IsAltTrilin (C.theta v) where

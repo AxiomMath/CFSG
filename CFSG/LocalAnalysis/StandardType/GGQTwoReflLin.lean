@@ -32,7 +32,7 @@ theorem transvection_of_same_centre {K V : Type*} [Field K] [AddCommGroup V] [Mo
   refine ⟨c, φ - φ', ?_, sub_ne_zero.mpr hne, by simp [h, h'], fun v => ?_⟩
   · rintro rfl
     exact two_ne_zero_of_charP_three (K := K) (by simpa using h.symm)
-  · rw [LinearEquiv.mul_apply, reflection_apply, reflection_apply]
+  · rw [mul_apply_eq_comp, reflection_apply, reflection_apply]
     simp only [map_sub, map_smul, h', smul_eq_mul, LinearMap.sub_apply]
     module
 
@@ -47,7 +47,7 @@ theorem transvection_of_pair {K V : Type*} [Field K] [AddCommGroup V] [Module K 
     have := congrArg (fun f : Dual K V => f c) h0
     simp only [LinearMap.smul_apply, hφ, smul_eq_mul, LinearMap.zero_apply] at this
     exact mul_ne_zero hb h2 this
-  · rw [pow_two, LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
+  · rw [pow_two, mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp,
       reflection_apply, reflection_apply, reflection_apply, reflection_apply]
     simp only [map_sub, map_smul, hφ, hα, ha, smul_eq_mul, LinearMap.smul_apply]
     module
@@ -105,7 +105,7 @@ theorem transvection_of_same_functional
     exact two_ne_zero_of_charP_three h2
   · rw [map_sub, hd, hc, sub_self]
   · intro v
-    rw [LinearEquiv.mul_apply, Module.reflection_apply, Module.reflection_apply]
+    rw [mul_apply_eq_comp, Module.reflection_apply, Module.reflection_apply]
     simp only [map_sub, map_smul, hc, smul_eq_mul]
     module
 

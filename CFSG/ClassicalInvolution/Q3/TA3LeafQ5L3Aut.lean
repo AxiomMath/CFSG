@@ -71,7 +71,7 @@ theorem eq_one_of_fix [Finite K] (h4 : 4 ≤ Nat.card K) (φ : SL(2, K) →* SL(
         ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
     show ((ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 K A
       (SpecialLinearGroup.map τ.toRingHom (φ B)) : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) = _
-    rw [LinearFlag.coe_slConjugation, SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [LinearFlag.coe_slConjugation, SpecialLinearGroup.map_apply_coe]
     rfl
   rw [hcoe, Matrix.trace_units_conj, ← AddMonoidHom.map_trace, hφ] at hB
   have htr : trace (B : Matrix (Fin 2) (Fin 2) K) = x := by

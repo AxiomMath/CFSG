@@ -378,7 +378,7 @@ theorem exists_mul_self_eq_one {p : G} (hp : p ∈ T) (hpV : p ∉ T ⊓ L ⊔ z
     have h1 := (mem_normalizer_iff.mp (inv_mem (hTU hp)) u).mp hu
     rwa [inv_inv] at h1
   have hpC : p * p ∈ T ⊓ L ⊓ centralizer ({p} : Set G) :=
-    mem_inf.mpr ⟨hp2, mem_centralizer_singleton_iff.mpr (by group)⟩
+    mem_inf.mpr ⟨hp2, mem_centralizer_singleton_iff.mpr (mul_assoc p p p)⟩
   obtain ⟨u, hu, hu'⟩ := exists_mul_conj_eq_of_card hU2 hpU (fun a ha => hUcomm _ hp2 _ ha)
     ((hfix p hp hpV).trans hUcard.ge) (p * p) hpC
   refine ⟨u, hu, ?_⟩

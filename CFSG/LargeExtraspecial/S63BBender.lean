@@ -35,7 +35,7 @@ theorem isPGroup_iota_range_sup {τ : X} (hτ : τ ∈ CorB.conjCent ζ) :
     rw [← hC.orderOf_piU hs hτ.2]
     exact pow_orderOf_eq_one t
   have htC : t ∈ centralizer ({piU ζ (zetaU ζ)} : Set (UZ ζ)) := by
-    rw [mem_centralizer_singleton_iff, ht, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, ht, Commute, SemiconjBy, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hτ.1
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right (by rw [← pow_two, ht2])

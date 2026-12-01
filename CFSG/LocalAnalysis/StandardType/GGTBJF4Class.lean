@@ -40,8 +40,8 @@ theorem ggTBJ_f4_class
     · rw [← hstd.2.1]
       exact ⟨c, rfl⟩
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      rw [← hstd.2.2.2 f₀, ← map_mul, ← map_mul,
-        Subgroup.mem_centralizer_singleton_iff.mp hc]
+      simpa only [hstd.2.2.2 f₀] using
+        (Subgroup.mem_centralizer_singleton_iff.mp hc).map ψ
   have hne : (kernelRoots (rootCharHom (ggTBJa p ζ f₀))).Nonempty := by
     by_contra hempty
     rw [Set.not_nonempty_iff_eq_empty] at hempty

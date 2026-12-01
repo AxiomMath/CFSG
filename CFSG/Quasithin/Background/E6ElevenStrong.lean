@@ -46,7 +46,7 @@ theorem singer_autI {U X : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V) (hUV :
         x ∈ Subgroup.centralizer (V : Set G) := by
   classical
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := IntMod.sq_eq_one
-  obtain ⟨ξ, hξ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (autI hV X)).1 hXc
+  obtain ⟨ξ, hξ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (autI hV X)).1 hXc
   have hord : orderOf ξ = 2 ^ E3.mQuot V U - 1 := by
     rw [← Nat.card_zpowers, hξ, hXcard]
   set U' : Subgroup (IntMod V hV) := U.comap (E3.valHom hV) with hU'def
@@ -199,8 +199,9 @@ theorem not_dvd_card_inf_centralizer_of_borel [Finite G] (hBK : E68BorelKernel)
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have hpos1 : 2 ^ n - 1 ≠ 0 := by omega
   have hpos2 : Nat.card ↥((L ⊓ M) ⊓ Subgroup.centralizer (V : Set G)) ≠ 0 := Nat.card_pos.ne'
-  rw [padicValNat.mul hpos1 hpos2] at h2
-  have h5 := one_le_padicValNat_of_dvd hpos2 hpK
+  simp only [Nat.padicValNat_def] at h2
+  rw [Nat.multiplicity_mul hpos1 hpos2] at h2
+  have h5 := one_le_multiplicity_of_dvd hpos2 hpK
   omega
 
 theorem e611Data_of {M V U L : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V)

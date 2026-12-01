@@ -41,9 +41,10 @@ theorem card_inf_centralizer_conj {G : Type*} [Group G] (K : Subgroup G) {g : G}
     (a b : G) : Nat.card ↥(K ⊓ centralizer {a} ⊓ centralizer {b}) =
       Nat.card ↥(K ⊓ centralizer {g⁻¹ * a * g} ⊓ centralizer {g⁻¹ * b * g}) := by
   refine Nat.card_congr ((MulAut.conj g⁻¹).toEquiv.subtypeEquiv fun x => ?_)
-  have key : ∀ u v : G, u * v = v * u ↔ (g⁻¹ * u * g) * (g⁻¹ * v * g) =
-      (g⁻¹ * v * g) * (g⁻¹ * u * g) := by
+  have key : ∀ u v : G, Commute u v ↔ Commute (g⁻¹ * u * g) (g⁻¹ * v * g) := by
     intro u v
+    show u * v = v * u ↔ (g⁻¹ * u * g) * (g⁻¹ * v * g) =
+      (g⁻¹ * v * g) * (g⁻¹ * u * g)
     rw [show (g⁻¹ * u * g) * (g⁻¹ * v * g) = g⁻¹ * (u * v) * g by group,
       show (g⁻¹ * v * g) * (g⁻¹ * u * g) = g⁻¹ * (v * u) * g by group, mul_left_inj,
       mul_right_inj]

@@ -118,7 +118,7 @@ theorem kd309_of_lieW (hO : KD309LieOrderW) (hM : KD309LieMono) : I291P65.KD309 
   have hD2 : ∀ p ∈ Pg, V₀.map (ρ p - 1) ≤ V₀ ⊓ LinearMap.range (ρ p - 1) := by
     rintro p hp _ ⟨v, hv, rfl⟩
     refine ⟨?_, ⟨v, rfl⟩⟩
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
     exact V₀.sub_mem (hV₀inv p hp v hv) hv
   have hI1 : ∀ g' ∈ Pg, g' ∉ J →
       16 ≤ Module.finrank (ZMod 2) (V₀ ⊓ LinearMap.range (ρ g' - 1) : Submodule (ZMod 2) V) := by

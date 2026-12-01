@@ -104,7 +104,7 @@ theorem d4ThreeSixW_mapsRootLines_conj_diagramMap {g : ModGL TwistTag.D4.tag L}
     have := weylTwist_smul_permLattice TwistTag.D4 w (permLattice TwistTag.D4.perm.symm α)
     rw [CFSG.RankThree.PartOne.KGD.permLattice_permLattice_symm] at this
     exact this.symm
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply, h1, hc, map_smul,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, h1, hc, map_smul,
     diagramMap_rootVec _ _ _ (IsRoot.smul hβ w), h2]
 
 theorem d4ThreeSixW_conj_diagramMap_mem_closure {h : ModGL TwistTag.D4.tag L}

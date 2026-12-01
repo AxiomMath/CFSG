@@ -90,7 +90,7 @@ theorem uniqueMax_conjSubgroup_of_mem {M X : Subgroup G} {g a : G}
     · rintro ⟨hxM, hxw⟩
       refine ⟨hxM, ?_⟩
       have h := congrArg (fun t => g⁻¹ * t * g) hxw
-      simpa [mul_assoc] using h
+      simpa [mul_assoc, Commute, SemiconjBy] using h
     · rintro ⟨hxM, hxa⟩
       refine ⟨hxM, ?_⟩
       calc g * x * g⁻¹ * (g * a * g⁻¹)

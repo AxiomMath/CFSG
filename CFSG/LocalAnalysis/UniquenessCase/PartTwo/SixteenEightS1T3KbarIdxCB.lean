@@ -15,6 +15,7 @@ variable {W : Type} [CommGroup W] [Finite W] {A L T : Subgroup (MulAut W)}
 omit [Finite W] in
 theorem s16t3_toMonoidHom_one : (1 : MulAut W).toMonoidHom = MonoidHom.id W := rfl
 
+omit [Finite W] in
 theorem s16t3_map_mem_irrSet (h : ThreeNat A L T) {a : MulAut W}
     (ha : a ∈ Subgroup.normalizer (L : Set (MulAut W))) {J : Subgroup W}
     (hJ : J ∈ irrSet L) : J.map a.toMonoidHom ∈ irrSet L := by

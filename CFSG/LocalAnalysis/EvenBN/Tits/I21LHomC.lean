@@ -81,16 +81,16 @@ theorem centralize_of_odd (K : Subalgebra (ZMod 2) (Module.End (ZMod 2) V)) (hK 
 theorem exists_normal_prime_index (G : Type u) [Group G] [Finite G] [Nontrivial G]
     [Group.IsSolvable G] : ∃ M : Subgroup G, M.Normal ∧ ∃ q : ℕ, q.Prime ∧ M.index = q := by
   have hlt : commutator G < ⊤ := Group.IsSolvable.commutator_lt_top_of_nontrivial G
-  have hne : Nat.card (Abelianization G) ≠ 1 := by
+  have hne : Nat.card (Group.Abelianization G) ≠ 1 := by
     intro h
     have : (commutator G).index = 1 := h
     rw [Subgroup.index_eq_one] at this
     exact hlt.ne this
   obtain ⟨q, hq, hqd⟩ := Nat.exists_prime_and_dvd hne
   obtain ⟨H, hHi, hHn⟩ := Group.IsNilpotent.exists_normal_index_eq_of_dvd_card hqd
-  refine ⟨H.comap (Abelianization.of : G →* Abelianization G), Subgroup.Normal.comap hHn _, q, hq,
+  refine ⟨H.comap (Group.Abelianization.of : G →* Group.Abelianization G), Subgroup.Normal.comap hHn _, q, hq,
     ?_⟩
-  have hs : Function.Surjective (Abelianization.of : G →* Abelianization G) :=
+  have hs : Function.Surjective (Group.Abelianization.of : G →* Group.Abelianization G) :=
     QuotientGroup.mk'_surjective _
   rw [Subgroup.index_comap_of_surjective _ hs, hHi]
 

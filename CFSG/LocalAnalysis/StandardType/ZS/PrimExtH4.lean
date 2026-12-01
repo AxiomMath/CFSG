@@ -115,8 +115,8 @@ theorem exists_mem_h4Mats (hp : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1)
     ext r c
     fin_cases r <;> fin_cases c <;>
       simp [h3BlockMat] <;>
-      (try field_simp [h2ne]) <;> (try linear_combination (norm := ring_nf) hα) <;>
-      (try linear_combination (norm := ring_nf) (-hα))
+      field_simp [h2ne] <;>
+      linear_combination (norm := ring_nf) hα <;> linear_combination (norm := ring_nf) (-hα)
   have h3mem : Matrix.blockSucc (h3BlockMat α) ∈ h4BlockMats α :=
     Set.mem_insert_of_mem (h4BlockMat α) ⟨h3BlockMat α, by simp [h3BlockMats], rfl⟩
   have hdmem : ∀ j : Fin 3, Matrix.blockSucc (diagSignMat j) ∈ h4BlockMats α := by
@@ -144,9 +144,9 @@ private theorem mMat_sq (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     simp [mMat, diagSignMat, h4BlockMat, Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.of_apply]
   all_goals field_simp [h2ne]
-  all_goals (try ring_nf)
-  all_goals (try simp only [hα])
-  all_goals (try ring)
+  all_goals ring_nf
+  all_goals simp only [hα]
+  all_goals ring
 
 private theorem mMat_pow_four (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     (mMat α) ^ 4 =
@@ -163,9 +163,9 @@ private theorem mMat_pow_four (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α +
     simp [Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.of_apply]
   all_goals field_simp [h2ne]
-  all_goals (try ring_nf)
-  all_goals (try simp only [hα])
-  all_goals (try ring)
+  all_goals ring_nf
+  all_goals simp only [hα]
+  all_goals ring
 
 private theorem mMat_pow_five (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     (mMat α) ^ 5 = 1 := by
@@ -178,9 +178,9 @@ private theorem mMat_pow_five (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α +
     simp [mMat, diagSignMat, h4BlockMat, Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.of_apply]
   all_goals field_simp [h2ne]
-  all_goals (try ring_nf)
-  all_goals (try simp only [hα])
-  all_goals (try ring)
+  all_goals ring_nf
+  all_goals simp only [hα]
+  all_goals ring
 
 private def nzMat (α : ZMod p) : Matrix (Fin 4) (Fin 4) (ZMod p) :=
   Matrix.of ![![1, 0, 0, 0], ![0, α / 2, (α - 2) / 2, -1 / 2],
@@ -206,9 +206,9 @@ private theorem nzMat_sq (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     simp [nzMat, Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   all_goals field_simp [h2ne]
-  all_goals (try ring_nf)
-  all_goals (try simp only [hα])
-  all_goals (try ring)
+  all_goals ring_nf
+  all_goals simp only [hα]
+  all_goals ring
 
 private theorem nzMat_pow_three (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1) :
     (nzMat α) ^ 3 = 1 := by
@@ -221,9 +221,9 @@ private theorem nzMat_pow_three (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α
     simp [nzMat, Matrix.mul_apply, Fin.sum_univ_four,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   all_goals field_simp [h2ne]
-  all_goals (try ring_nf)
-  all_goals (try simp only [hα])
-  all_goals (try ring)
+  all_goals ring_nf
+  all_goals simp only [hα]
+  all_goals ring
 
 private theorem diag12_sq :
     ((diagSignMat (1 : Fin 4) : Matrix (Fin 4) (Fin 4) (ZMod p)) *
@@ -425,9 +425,9 @@ private theorem h4BlockMat_eq_one_sub_vecMulVec (hp2 : p ≠ 2) {α : ZMod p}
   fin_cases i <;> fin_cases j <;>
     simp [h4BlockMat]
   all_goals field_simp [h2ne]
-  all_goals (try ring_nf)
-  all_goals (try simp only [hα])
-  all_goals (try ring)
+  all_goals ring_nf
+  simp only [hα]
+  ring
 
 private theorem isRefl_diagSignMat5 (hp2 : p ≠ 2) (f : Module.Basis (Fin 5) (ZMod p) U)
     {h : U ≃ₗ[ZMod p] U} {i : Fin 5}

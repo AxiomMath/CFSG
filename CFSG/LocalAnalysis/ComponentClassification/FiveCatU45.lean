@@ -256,13 +256,13 @@ theorem no_inverting_of_card_25 (hK : Nat.card K = 25) (hV : Module.finrank K V 
     intro i v hv
     induction i with
     | zero => rfl
-    | succ i ih => rw [pow_succ', Module.End.mul_apply, ih]; exact hv
+    | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih]; exact hv
   have hfixW : ∀ w ∈ W, A w = w → w = 0 := by
     rintro _ ⟨v, rfl⟩ hfix
     have h1 : (∑ i ∈ Finset.range 7, (A : V →ₗ[K] V) ^ i) * ((A : V →ₗ[K] V) - 1) = 0 := by
       rw [geom_sum_mul, hAf7, sub_self]
     have h2 := congrArg (fun f : V →ₗ[K] V => f v) h1
-    simp only [Module.End.mul_apply, LinearMap.zero_apply, LinearMap.sum_apply] at h2
+    simp only [mul_apply_eq_comp, LinearMap.zero_apply, LinearMap.sum_apply] at h2
     have h3 : ∑ i ∈ Finset.range 7, ((A : V →ₗ[K] V) ^ i) (N v) = (7 : ℕ) • N v := by
       rw [Finset.sum_congr rfl (fun i _ => hApow i (N v) hfix), Finset.sum_const,
         Finset.card_range]
@@ -292,7 +292,7 @@ theorem no_inverting_of_card_25 (hK : Nat.card K = 25) (hV : Module.finrank K V 
     exact Subtype.ext (by simpa using h1)
   have hrel : b * q * c = (-1 : K) • (c * q) := by
     refine LinearMap.ext fun w => Subtype.ext ?_
-    simp only [Module.End.mul_apply, LinearMap.smul_apply, hb, hq, hc, map_sub, hAQA,
+    simp only [mul_apply_eq_comp, LinearMap.smul_apply, hb, hq, hc, map_sub, hAQA,
       neg_smul, one_smul, Submodule.coe_neg]
     abel
   have hdc : LinearMap.det c ≠ 0 :=
@@ -312,7 +312,7 @@ theorem no_inverting_of_card_25 (hK : Nat.card K = 25) (hV : Module.finrank K V 
     | zero => intro w; rfl
     | succ n ih =>
       intro w
-      rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, hb, ih]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, hb, ih]
       rfl
   have hb7 : b ^ 7 = 1 := by
     refine LinearMap.ext fun w => Subtype.ext ?_

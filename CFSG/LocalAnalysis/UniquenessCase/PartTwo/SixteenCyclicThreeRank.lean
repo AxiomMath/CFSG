@@ -56,7 +56,7 @@ theorem three_le_rk_witness_of_card_three_rk_six
         intro l
         rw [← hcoe l, hα l]
         rfl
-      obtain ⟨x, hx⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top L).mp hcyc
+      obtain ⟨x, hx⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq L).mp hcyc
       have hxL : x ∈ L := by
         rw [← hx]
         exact Subgroup.mem_zpowers x

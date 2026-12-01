@@ -175,10 +175,14 @@ variable (cs) in
 theorem rankOneDist_eq_one_iff {Z : Type*} {z : ι} {s t : Z} :
     rankOneDist cs z s t = 1 ↔ s = t := by
   classical
+  have hne : cs.simple z ≠ 1 := fun h' => by
+    have := cs.length_simple z
+    rw [h', cs.length_one] at this
+    exact absurd this (by norm_num)
   rw [rankOneDist]
   split_ifs with h
   · exact ⟨fun _ => h, fun _ => rfl⟩
-  · exact ⟨fun e => absurd e (cs.simple_ne_one z), fun e => absurd e h⟩
+  · exact ⟨fun e => absurd e hne, fun e => absurd e h⟩
 
 theorem rankOneDist_of_eq {Z : Type*} {z : ι} {s t : Z} (h : s = t) : rankOneDist cs z s t = 1 :=
   rankOneDist_eq_one_iff.mpr h

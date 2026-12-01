@@ -193,6 +193,11 @@ theorem exists_involution_of_isTwoGenQuasi {L : Subgroup X} (hq : IsTwoGenQuasi 
     by_contra hnot
     rw [not_nontrivial_iff_subsingleton] at hnot
     obtain ⟨a, b, hab⟩ := hq.2.2.2
+    have hss : Subsingleton (↥L ⧸ pPrimeCore 2 ↥L) :=
+      Quotient.instSubsingletonQuotient (QuotientGroup.leftRel (pPrimeCore 2 ↥L))
+    have hss' : Subsingleton ((↥L ⧸ pPrimeCore 2 ↥L) ⧸ center (↥L ⧸ pPrimeCore 2 ↥L)) :=
+      Quotient.instSubsingletonQuotient
+        (QuotientGroup.leftRel (center (↥L ⧸ pPrimeCore 2 ↥L)))
     exact hab (Subsingleton.elim (a * b) (b * a))
   have hdvd : 2 ∣ Nat.card ↥L := by
     by_contra hnd

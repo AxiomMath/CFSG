@@ -44,7 +44,7 @@ theorem conjL_apply_last (hr : 1 ≤ r) {D' : GL (Fin r) F}
       SymplecticFlag.IsUnitriangular (((D'⁻¹ : GL (Fin r) F) : Matrix (Fin r) (Fin r) F)) := by
     rw [Matrix.coe_units_inv]
     exact hD'.inv
-  simp only [conjL, inv_one, LinearEquiv.coe_one, id_eq]
+  simp only [conjL, inv_one, FunLike.coe_one_eq_id, id_eq]
   rw [Finset.sum_eq_single ⟨r - 1, by omega⟩]
   · rw [hinv.2, one_smul]
   · intro i _ hi

@@ -91,13 +91,12 @@ elab "#ym_texts " pre:ident sId:ident wN:num sgnN:num : command => do
     let tyEq := mkApp3 (mkConst ``Eq [1]) strE (mkConst sN) rhs
     let pfEq := mkApp2 (mkConst ``Eq.refl [1]) strE (mkConst sN)
     withOptions (maxRecDepth.set · 400000) do
-      CFSG.KC.addThmDecl <| (mkTheoremValEx (P ++ `eq) [] tyEq pfEq [])
+      CFSG.KC.addThmDecl <| ({ name := P ++ `eq, levelParams := [], type := tyEq, value := pfEq, all := [] } : TheoremVal)
       let b := mkAppN (mkConst ``CFSG.KC.YModel.decBind)
         #[mkApp (mkConst ``CFSG.KC.YModel.bytesOf) (mkConst (P ++ `CH)), mkRawNatLit w,
           mkConst (P ++ `lines), mkRawNatLit sgn,
           mkApp (mkConst ``CFSG.KC.YModel.lgetL) (mkConst (P ++ `Cl)),
           mkApp (mkConst ``CFSG.KC.YModel.lget) (mkConst (P ++ `El))]
-      CFSG.KC.addThmDecl <| (mkTheoremValEx (P ++ `ok) []
-        (mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) b (mkConst ``Bool.true)) reflBoolTrue [])
+      CFSG.KC.addThmDecl <| ({ name := P ++ `ok, levelParams := [], type := mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) b (mkConst ``Bool.true), value := reflBoolTrue, all := [] } : TheoremVal)
 
 end CFSG.KC.YModel.GenS

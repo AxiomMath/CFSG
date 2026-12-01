@@ -425,7 +425,7 @@ theorem comm_of_eps {g₀ : V ≃ₗ[F3] V} {ε₀ : V →ₗ[F3] V} (hg₀ : �
     rw [hg₀, hg₀, map_add, h]
   · intro h v
     have := congrArg (fun f : V ≃ₗ[F3] V => f v) h
-    simp only [LinearEquiv.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [hg₀, hg₀, map_add] at this
     exact add_left_cancel this
 

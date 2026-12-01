@@ -383,7 +383,7 @@ theorem eq_smul_of_perp_b4 (h2 : (2 : K) ≠ 0) (hd : Module.finrank K V = 9)
     have hg'2 : g' * g' = 1 := by
       refine LinearEquiv.ext fun x => ?_
       have := LinearEquiv.congr_fun hg2 x
-      simp only [LinearEquiv.mul_apply, hg'x, map_neg, neg_neg] at this ⊢
+      simp only [mul_apply_eq_comp, hg'x, map_neg, neg_neg] at this ⊢
       simpa using this
     have hg'O : g' ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
       refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun x => ?_

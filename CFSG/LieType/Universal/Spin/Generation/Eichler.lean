@@ -176,7 +176,7 @@ theorem exists_mem_smul_vec_eq_smul_vec {i j : Fin n} (hij : i ≠ j) (r r' : Bo
         F.polar_vec_of_ne hij.symm]
       simp)
     (by rw [polar_smul_right, F.polar_not_vec, smul_eq_mul, mul_one]) hb
-  exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [LinearEquiv.mul_apply, h₁, h₂]⟩
+  exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [mul_apply_eq_comp, h₁, h₂]⟩
 
 theorem exists_mem_smul_vec_eq_vec (hn : 2 ≤ n) (i : Fin n) (r : Bool) {a : K} (ha : a ≠ 0)
     (j : Fin n) (r' : Bool) : ∃ g ∈ H, g (a • F.vec i r) = F.vec j r' := by
@@ -188,7 +188,7 @@ theorem exists_mem_smul_vec_eq_vec (hn : 2 ≤ n) (i : Fin n) (r : Bool) {a : K}
       one_ne_zero
     obtain ⟨g₂, hg₂, h₂⟩ := F.exists_mem_smul_vec_eq_smul_vec hlong hperp (hij ▸ hk) true r'
       (one_ne_zero (α := K)) one_ne_zero
-    exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [LinearEquiv.mul_apply, h₁, h₂, one_smul]⟩
+    exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [mul_apply_eq_comp, h₁, h₂, one_smul]⟩
   · obtain ⟨g, hg, h⟩ := F.exists_mem_smul_vec_eq_smul_vec hlong hperp hij r r' ha
       (one_ne_zero (α := K))
     exact ⟨g, hg, by rw [h, one_smul]⟩
@@ -198,7 +198,7 @@ theorem exists_mem_apply_eq_vec
     (j : Fin n) (r : Bool) {v : V} (hv : Q v = 0) (hv0 : v ≠ 0) : ∃ g ∈ H, g v = F.vec j r := by
   obtain ⟨g₁, hg₁, i, s, t, ht, h₁⟩ := F.exists_mem_apply_eq_smul_vec hlong hperp hrest hv hv0
   obtain ⟨g₂, hg₂, h₂⟩ := F.exists_mem_smul_vec_eq_vec hlong hperp hn i s ht j r
-  exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [LinearEquiv.mul_apply, h₁, h₂]⟩
+  exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [mul_apply_eq_comp, h₁, h₂]⟩
 
 theorem exists_mem_apply_eq
     (hrest : ∀ v : V, (∀ k r, polar Q v (F.vec k r) = 0) → Q v = 0 → v = 0) (hn : 2 ≤ n)
@@ -206,7 +206,7 @@ theorem exists_mem_apply_eq
   obtain ⟨a, ha, hax⟩ := F.exists_mem_apply_eq_vec hlong hperp hrest hn ⟨0, by omega⟩ true hx hx0
   obtain ⟨b, hb, hby⟩ := F.exists_mem_apply_eq_vec hlong hperp hrest hn ⟨0, by omega⟩ true hy hy0
   refine ⟨b⁻¹ * a, mul_mem (inv_mem hb) ha, ?_⟩
-  rw [LinearEquiv.mul_apply, hax, ← hby, LinearEquiv.inv_apply_apply']
+  rw [mul_apply_eq_comp, hax, ← hby, LinearEquiv.inv_apply_apply']
 
 theorem elementaryGroup_le
     (hrest : ∀ v : V, (∀ k r, polar Q v (F.vec k r) = 0) → Q v = 0 → v = 0) :

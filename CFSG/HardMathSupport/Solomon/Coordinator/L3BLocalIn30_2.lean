@@ -135,6 +135,7 @@ theorem l3b_P3 (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hφ : L3Model
         show φ a ∈ Subgroup.centralizer {φ xh}
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := Subgroup.mem_centralizer_singleton_iff.1 ha
+        rw [commute_iff_eq] at this ⊢
         rw [← map_mul, ← map_mul, this]
       · rintro ⟨hs, hc⟩
         obtain ⟨a, rfl⟩ := hφ.exists_of_mem_sl hs

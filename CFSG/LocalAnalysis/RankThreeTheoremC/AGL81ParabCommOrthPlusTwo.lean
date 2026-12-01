@@ -43,7 +43,7 @@ theorem iotaOne_elem01 (s : K) :
   refine LinearEquiv.ext fun v => funext fun c => ?_
   rw [rpElt_apply (by simp), plusIotaOne_apply]
   fin_cases c <;>
-  simp [LinearEquiv.mul_apply, swapPair_apply, Equiv.swap_apply_def, plusIotaTwo_apply_inl,
+  simp [swapPair_apply, Equiv.swap_apply_def, plusIotaTwo_apply_inl,
     plusIotaTwo_apply_inr, Matrix.SpecialLinearGroup.transvection_inv,
     Matrix.SpecialLinearGroup.transvection_coe, Fin.sum_univ_two, Matrix.one_apply,
     Matrix.single_apply]; ring
@@ -54,7 +54,7 @@ theorem iotaOne_elem10 (s : K) :
   refine LinearEquiv.ext fun v => funext fun c => ?_
   rw [rpElt_apply (by simp), plusIotaOne_apply]
   fin_cases c <;>
-  simp [LinearEquiv.mul_apply, swapPair_apply, Equiv.swap_apply_def, plusIotaTwo_apply_inl,
+  simp [swapPair_apply, Equiv.swap_apply_def, plusIotaTwo_apply_inl,
     plusIotaTwo_apply_inr, Matrix.SpecialLinearGroup.transvection_inv,
     Matrix.SpecialLinearGroup.transvection_coe, Fin.sum_univ_two, Matrix.one_apply,
     Matrix.single_apply] <;> ring

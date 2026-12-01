@@ -118,7 +118,7 @@ private theorem inv_mul_comp_mem {φ₀ φ₁ : P →* P} (hφ₀Z : ∀ z ∈ S
   obtain ⟨c₀, hc₀, hx₀⟩ : ∃ c ∈ Subgroup.center P, φ₀ x = x⁻¹ * c := ⟨x * φ₀ x, h0 x, by group⟩
   rw [hx₁, map_mul, map_inv, hx₀, hφ₀Z c₁ hc₁,
     show x⁻¹ * ((x⁻¹ * c₀)⁻¹ * c₁) = x⁻¹ * c₀⁻¹ * x⁻¹⁻¹ * c₁ by group]
-  exact mul_mem (Subgroup.Normal.conj_mem inferInstance _ (inv_mem hc₀) x⁻¹) hc₁
+  exact mul_mem (Subgroup.Normal.conj_mem _ (inv_mem hc₀) x⁻¹) hc₁
 
 private theorem exists_eq_id (hP : Nat.card P = 27) (hZ : Nat.card (Subgroup.center P) = 3)
     (hc : ∀ g h : P, g * h * g⁻¹ * h⁻¹ ∈ Subgroup.center P) {φ₀ φ₁ φ₂ : P →* P}

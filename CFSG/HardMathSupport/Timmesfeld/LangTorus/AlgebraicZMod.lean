@@ -25,7 +25,7 @@ theorem LangSetup.exists_charP_isAlgebraic_zmod (S : LangSetup τ L p) (hAlg : S
   obtain ⟨n, hn, hc⟩ := hAlg c
   have hq1 : 1 < S.D.q := S.hqpow.1.one_lt
   refine ⟨Polynomial.X ^ (S.D.q ^ n) - Polynomial.X,
-    FiniteField.X_pow_card_sub_X_ne_zero (ZMod l) (Nat.one_lt_pow hn.ne' hq1), ?_⟩
+    Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hn.ne' hq1), ?_⟩
   simp only [map_sub, map_pow, Polynomial.aeval_X]
   rw [hc, sub_self]
 

@@ -10,15 +10,15 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Deg
 
 theorem eq_one_of_isPerfect_of_isSolvable {P S : Type*} [Group P] [Group S] [Group.IsPerfect P]
     [Group.IsSolvable S] (φ : P →* S) (x : P) : φ x = 1 := by
-  have hP : ∀ n, derivedSeries P n = ⊤ := by
+  have hP : ∀ n, Subgroup.derivedSeries P n = ⊤ := by
     intro n
     induction n with
-    | zero => exact derivedSeries_zero P
+    | zero => exact Subgroup.derivedSeries_zero P
     | succ n ih =>
-      rw [derivedSeries_succ, ih]
+      rw [Subgroup.derivedSeries_succ, ih]
       exact (Group.IsPerfect.commutator_eq_top (G := P))
   obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable S).solvable
-  have h := map_derivedSeries_le_derivedSeries φ n
+  have h := Subgroup.map_derivedSeries_le_derivedSeries φ n
   rw [hP n, hn, Subgroup.map_top, le_bot_iff] at h
   exact Subgroup.mem_bot.mp (h ▸ MonoidHom.mem_range.mpr ⟨x, rfl⟩)
 

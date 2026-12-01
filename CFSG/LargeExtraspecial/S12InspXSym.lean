@@ -57,7 +57,7 @@ theorem commutator_centralizer_swap (hab : a ≠ b) (hm : 7 ≤ m) :
       (by rw [hΩ]; omega), _root_.commutator_def, map_commutator]
     refine commutator_mono ?_ ?_ <;>
     · rintro _ ⟨σ, -, rfl⟩
-      rw [mem_centralizer_singleton_iff, mul_swap_eq_swap_mul,
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, mul_swap_eq_swap_mul,
         ofSubtype_apply_of_not_mem σ fun h => h.1 rfl,
         ofSubtype_apply_of_not_mem σ fun h => h.2 rfl]
 
@@ -145,13 +145,13 @@ theorem false_of_perm_ge_seven {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     · rintro ⟨hcX, hct⟩
       refine ⟨φ ⟨c, hcX⟩, ?_, ?_⟩
       · rw [mem_centralizer_singleton_iff] at hct ⊢
-        rw [← hτ, ← map_mul, ← map_mul]
-        exact congrArg φ (Subtype.ext hct)
+        rw [commute_iff_eq, ← hτ, ← map_mul, ← map_mul]
+        exact congrArg φ (Subtype.ext hct.eq)
       · simp [hθ]
     · rintro ⟨y, hy, rfl⟩
       refine ⟨by simp [hθ], ?_⟩
       rw [mem_centralizer_singleton_iff] at hy ⊢
-      rw [← hθt, ← map_mul, ← map_mul, hy]
+      rw [commute_iff_eq, ← hθt, ← map_mul, ← map_mul, hy.eq]
   set K : Subgroup S.O := ⁅C, C⁆ with hK
   have hKmap : K = ⁅centralizer {swap a b}, centralizer {swap a b}⁆.map θ := by
     rw [hK, hCmap, map_commutator]

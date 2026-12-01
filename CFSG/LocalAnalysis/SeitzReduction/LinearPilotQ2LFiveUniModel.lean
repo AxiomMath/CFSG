@@ -103,7 +103,7 @@ theorem unitri_of_isPGroup (hF : 2 ∣ Nat.card F) (n : ℕ) {P : Type*} [Group 
           exact submatrix_one _ (Fin.succ_injective n)
         map_mul' := fun p q => by
           ext i j
-          simp only [submatrix_apply, mul_apply, map_mul]
+          simp only [submatrix_apply, Matrix.mul_apply, map_mul]
           rw [Fin.sum_univ_succ, hcol p i.succ, ite_eq_right (Fin.succ_ne_zero i), zero_mul,
             zero_add] }
     have hρ' : ∀ i j : Fin n, i.val + 1 = j.val → ∃ p, ρ' p = 1 + single i j 1 := by
@@ -112,8 +112,8 @@ theorem unitri_of_isPGroup (hF : 2 ∣ Nat.card F) (n : ℕ) {P : Type*} [Group 
       refine ⟨q, ?_⟩
       ext a b
       change (ρ q).submatrix Fin.succ Fin.succ a b = _
-      rw [hq, submatrix_apply, Matrix.add_apply, Matrix.add_apply, one_apply, one_apply,
-        single_apply, single_apply]
+      rw [hq, submatrix_apply, Matrix.add_apply, Matrix.add_apply, Matrix.one_apply,
+        Matrix.one_apply, single_apply, single_apply]
       simp only [Fin.succ_inj]
     obtain ⟨hlow, hdiag⟩ := ih hP ρ' hρ' p
     refine ⟨fun i j hij => ?_, fun i => ?_⟩
@@ -172,7 +172,7 @@ theorem exists_inv_mul_mul_fieldAut_eq_one {n : ℕ} {σ : F ≃+* F} (hσσ : �
   obtain ⟨hlow, hdiag⟩ := mem_unitriangular.1 hU
   have hσU : ∀ i j, ((SpecialLinearGroup.map σ.toRingHom U : SpecialLinearGroup (Fin n) F) :
       Matrix (Fin n) (Fin n) F) i j = σ ((U : Matrix (Fin n) (Fin n) F) i j) := fun i j => by
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+    rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
     rfl
   have hσUmem : SpecialLinearGroup.map σ.toRingHom U ∈ unitriangular n F :=
     mem_unitriangular.2 ⟨fun i j hij => by rw [hσU, hlow i j hij, map_zero],
@@ -205,7 +205,7 @@ theorem exists_inv_mul_mul_fieldAut_eq_one {n : ℕ} {σ : F ≃+* F} (hσσ : �
         σ β • ((SpecialLinearGroup.map σ.toRingHom U : SpecialLinearGroup (Fin n) F) :
           Matrix (Fin n) (Fin n) F) := by
     ext i j
-    rw [SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+    rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
       Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, hσU]
     change σ (V i j) = _
     rw [hVdef, Matrix.add_apply, Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul,

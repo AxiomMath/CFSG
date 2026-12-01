@@ -50,7 +50,7 @@ theorem card_inf_centralizer_conj₂ {G : Type*} [Group G] (h u f : G) :
         Subgroup G) := by
   refine Nat.card_congr ((MulAut.conj h⁻¹).toEquiv.subtypeEquiv fun y => ?_)
   simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, MulAut.conj_apply, inv_inv,
-    Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+    Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have key : ∀ a : G, y * (h * a * h⁻¹) = h * a * h⁻¹ * y ↔ h⁻¹ * y * h * a = a * (h⁻¹ * y * h) := by
     intro a
     constructor
@@ -115,7 +115,7 @@ theorem not_three_normalized_of {H Q : Type*} [Group H] [Group Q] [Finite H]
   have hcomm : ∀ a ∈ Subgroup.centralizer ({x} : Set H),
       e (QuotientGroup.mk a) ∈ Subgroup.centralizer ({e (QuotientGroup.mk x)} : Set Q) := by
     intro a ha
-    rw [Subgroup.mem_centralizer_singleton_iff] at ha ⊢
+    simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at ha ⊢
     rw [← map_mul, ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, ha]
   have hwy : w * (y : H) * w⁻¹ ∈ Subgroup.zpowers (y : H) := by
     rw [← hYz]; exact hwY _ y.2

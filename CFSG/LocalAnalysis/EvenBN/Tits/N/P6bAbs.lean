@@ -45,7 +45,7 @@ private theorem p6b_coe_pow {Q : Type*} [AddCommGroup Q] [Module (ZMod 2) Q] (x 
   induction m generalizing u with
   | zero => rfl
   | succ m ih =>
-    rw [pow_succ', pow_succ', LinearEquiv.mul_apply, ← ih u, ← hf]
+    rw [pow_succ', pow_succ', mul_apply_eq_comp, ← ih u, ← hf]
     rfl
 
 private theorem p6b_card_modEq {Q : Type*} [AddCommGroup Q] [Module (ZMod 2) Q] [Finite Q]
@@ -112,7 +112,7 @@ theorem trivial_of_commuting_involution {Q : Type*} [AddCommGroup Q] [Module (ZM
     rintro v ⟨hv, htv⟩
     refine ⟨hUx v hv, ?_⟩
     have h := congrArg (fun g : Q ≃ₗ[ZMod 2] Q => g v) htx
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [h, htv]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 : Nat.card U ≡ Nat.card K [MOD 2] :=

@@ -179,7 +179,7 @@ theorem map_top_le_centralizer :
   intro s hs
   obtain ⟨v, rfl⟩ := hb.exists_caseC3Word hs
   rw [← caseC3Word_forty (m := m) (y := y), Subgroup.mem_centralizer_singleton_iff,
-    hb.caseC3Word_mul, hb.caseC3Word_mul, c3Mul_forty_comm]
+    commute_iff_eq, hb.caseC3Word_mul, hb.caseC3Word_mul, c3Mul_forty_comm]
 
 theorem caseC3Word_mem_centralizer (v : Fin 64) :
     caseC3Word Z u m y x v ∈ Subgroup.centralizer {((u * (x * u * x⁻¹) : G) : G ⧸ Z)} :=

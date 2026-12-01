@@ -157,9 +157,9 @@ theorem false_of_outerFusion_of_card_mulAut_lt {X : Type} [Group X] [Finite X] {
   obtain ⟨b, hbmem, hb2, hb1, hconj⟩ := hF
   obtain ⟨c', hc', rfl⟩ := Subgroup.mem_map.1 hbmem
   have hφ1 : (φ c').1 = 1 :=
-    Abelianization.commutator_subset_ker ((MonoidHom.fst _ _).comp φ.toMonoidHom) hc'
+    Group.Abelianization.commutator_le_ker ((MonoidHom.fst _ _).comp φ.toMonoidHom) hc'
   have hsgn : sign (φ c').2 = 1 := by
-    have h := MonoidHom.mem_ker.1 (Abelianization.commutator_subset_ker
+    have h := MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker
       (sign.comp ((MonoidHom.snd _ _).comp φ.toMonoidHom)) hc')
     simpa using h
   set s : Perm (Fin 6) := (φ c').2 with hs

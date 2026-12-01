@@ -248,7 +248,7 @@ theorem stabTree_eq (hG : ∀ l < 16, ∀ x, (gs0[l]!)[x]! = G l x) (hok : (stab
   case hst =>
     simp only [decC, dec_zero, dec_dInit hD]
   · simp only [pure_bind, Id.run, decC, outK, stabTreeK]
-    try rfl
+    rfl
   case cstep =>
     intro c hc t hI hokc
     have hc8 : c < 2 ^ 8 := by simp [List.mem_range'] at hc; norm_num; omega

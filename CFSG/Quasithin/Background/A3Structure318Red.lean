@@ -55,7 +55,7 @@ theorem eq_one_of_centralizes {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : F
   have hCn : (Subgroup.centralizer (S : Set G)).Normal := ⟨fun c hc g => by
     rw [Subgroup.mem_centralizer_iff]
     intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := by simpa using Subgroup.Normal.conj_mem ‹S.Normal› s hs g⁻¹
+    have hs' : g⁻¹ * s * g ∈ S := by simpa using ‹S.Normal›.conj_mem' s hs g
     have h1 := Subgroup.mem_centralizer_iff.1 hc (g⁻¹ * s * g) hs'
     calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
       _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]

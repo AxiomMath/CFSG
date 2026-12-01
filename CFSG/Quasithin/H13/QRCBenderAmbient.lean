@@ -331,7 +331,7 @@ theorem semilinearCoord_right_eq_one (hcard : Nat.card k = 2 ^ n) (θ : K ≃* S
   have hσσ : ∀ g : SL(2, k), Matrix.SpecialLinearGroup.map σ.toRingHom
       (Matrix.SpecialLinearGroup.map σ.symm.toRingHom g) = g := fun g => by
     ext i j
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe]
   have hN : h ∈ normalizer (sl2UpperUnipotentSubgroup k : Set SL(2, k)) := by
     refine mem_normalizer_iff.2 fun g => ⟨fun hg => ?_, fun hg => ?_⟩
     · have hg₀ := sl2_map_mem_upperUnipotent σ.symm hg

@@ -390,7 +390,7 @@ theorem false_of_finrank_one {K V : Type*} [Field K] [AddCommGroup V] [Module K 
   have hpos : 0 < Module.finrank K V := by omega
   have : Nontrivial V := Module.nontrivial_of_finrank_pos hpos
   obtain ⟨x, hx⟩ := exists_ne (0 : V)
-  have hall := (finrank_eq_one_iff_of_nonzero' x hx).mp hdim
+  have hall := (finrank_eq_one_iff_of_ne_zero' x hx).mp hdim
   apply hx
   refine eq_zero_of_polar_eq_zero hQ fun y => ?_
   obtain ⟨c, rfl⟩ := hall y

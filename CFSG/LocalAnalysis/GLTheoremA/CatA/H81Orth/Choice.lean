@@ -157,6 +157,8 @@ theorem h81Choice_of_config [Finite (ProjOrthDerived Q)] (hQ : (polarBilin Q).No
       have htO := oddOrderIsometry_of_mem hQ hpK hPt htP
       have htC : (t : V ≃ₗ[K] V) ∈ isometryCentralizer Q ((yy : V ≃ₗ[K] V) * zz) := by
         refine ⟨htO.mem, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
+        show (t : V ≃ₗ[K] V) * ((yy : V ≃ₗ[K] V) * zz) =
+          ((yy : V ≃ₗ[K] V) * zz) * t
         rw [← mul_assoc, coe_mul_comm_of_mem hPt htP hyy, mul_assoc,
           coe_mul_comm_of_mem hPt htP hzz, mul_assoc]
       have hzz1 : zz ≠ 1 := fun h => hzy (h ▸ Subgroup.one_mem _)

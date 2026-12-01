@@ -145,7 +145,7 @@ theorem inv_mul_mem_CHbar_of_fix_Xsub (S : Setting z E F) {a : G} {w : ℕ} (h :
   let Y : Subgroup (Hbar z) :=
     { carrier := {y | y ∈ Xsub S a ∧ rhoLin S y (aVec S h.mem_Q) = aVec S h.mem_Q}
       mul_mem' := fun {x y} hx hy => ⟨(Xsub S a).mul_mem hx.1 hy.1, by
-        rw [rhoLin_mul, LinearEquiv.mul_apply, hy.2, hx.2]⟩
+        rw [rhoLin_mul, mul_apply_eq_comp, hy.2, hx.2]⟩
       one_mem' := ⟨(Xsub S a).one_mem, by
         have : rhoLin S 1 = 1 := by rw [rhoLin, map_one]; rfl
         rw [this]; rfl⟩
@@ -153,7 +153,7 @@ theorem inv_mul_mem_CHbar_of_fix_Xsub (S : Setting z E F) {a : G} {w : ℕ} (h :
         rw [rhoLin_inv]
         calc (rhoLin S x)⁻¹ (aVec S h.mem_Q) = (rhoLin S x)⁻¹ (rhoLin S x (aVec S h.mem_Q)) := by
               rw [hx.2]
-          _ = aVec S h.mem_Q := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl⟩ }
+          _ = aVec S h.mem_Q := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl⟩ }
   exact inv_mul_mem_CHbar_of_not_mem S h hZ4 (Y := Y) (fun y hy => hy.2)
     (fun y hy => hZX y hy.1) ⟨h₁, f₁⟩ ⟨h₂, f₂⟩ n₁ n₂
 

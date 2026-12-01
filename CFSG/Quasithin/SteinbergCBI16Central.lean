@@ -36,7 +36,7 @@ theorem Z1_le_B1_of_central (ρ : Representation (ZMod 2) Γ W) (z : Γ)
     linear_combination (norm := abel_nf) this
   rw [h3, ← hm]
   have hzg : ρ z (ρ g m) = ρ g (ρ z m) := by
-    rw [← Module.End.mul_apply, ← map_mul, hc g, map_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, hc g, map_mul, mul_apply_eq_comp]
   simp only [map_sub, hzg]
   abel
 

@@ -190,7 +190,7 @@ theorem sec3D_model
         (mem_centralizer_iff.mp (hRA hr) _ hfcA).symm
       rw [← hM.E_eq]
       rintro _ ⟨z, hz, rfl⟩
-      rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+      rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       exact congrArg f (Subtype.ext (mem_centralizer_iff.mp hcZ _ (mem_subgroupOf.mp hz)))
     rw [mem_centralizer_iff]
     intro e he

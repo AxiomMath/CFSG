@@ -180,7 +180,6 @@ theorem card_le_eight_of_exp_two (X : Subgroup ↥A6Models.autA6) (hsq : ∀ x �
     rw [pow_one, pow_two]
     exact Subtype.ext (hsq x x.2)⟩
   have hfac : (1440 : ℕ).factorization 2 = 5 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
     decide +kernel
   have hcard : Nat.card (P0.subgroupOf A6Models.autA6) =
       2 ^ (Nat.card ↥A6Models.autA6).factorization 2 := by

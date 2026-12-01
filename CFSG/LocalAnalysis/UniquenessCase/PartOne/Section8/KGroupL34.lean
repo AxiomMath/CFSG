@@ -67,9 +67,9 @@ theorem kL34Data_holds :
       have h5not : ¬ 5 ∣ (2 ^ 6 * 3 ^ 2 * 7 : ℕ) := by norm_num
       have hmul : (2 ^ 6 * 3 ^ 2 * 5 * 7 : ℕ) = 5 * (2 ^ 6 * 3 ^ 2 * 7) := by ring
       rw [Nat.factorization_def _ (by norm_num : Nat.Prime 5), hmul,
-        padicValNat.mul (p := 5) (a := 5) (b := 2 ^ 6 * 3 ^ 2 * 7)
+        Nat.multiplicity_mul (p := 5) (a := 5) (b := 2 ^ 6 * 3 ^ 2 * 7)
           (by norm_num) (by norm_num),
-        padicValNat.eq_zero_of_not_dvd h5not, padicValNat_self, Nat.add_zero]
+        multiplicity_eq_zero_of_not_dvd h5not, Nat.Prime.multiplicity_self, Nat.add_zero]
     rw [hfac] at hle
     omega
   ·

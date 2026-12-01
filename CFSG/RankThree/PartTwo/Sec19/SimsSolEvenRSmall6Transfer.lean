@@ -342,7 +342,7 @@ theorem false_of_odd_of_involutions (D : C.PiData) (π : Perm (Fin 6)) {y₀ : G
     rw [← h1, commutator_X_eq_top C,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)]
   have hker : z ∈ (MonoidHom.transfer ϕ).ker :=
-    Abelianization.commutator_subset_ker _ (by rw [hcomm]; exact Subgroup.mem_top z)
+    Group.Abelianization.commutator_le_ker _ (by rw [hcomm]; exact Subgroup.mem_top z)
   rw [MonoidHom.mem_ker, htr, hϕz] at hker
   exact absurd hker (by decide)
 

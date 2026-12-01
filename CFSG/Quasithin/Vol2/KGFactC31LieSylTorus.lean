@@ -21,8 +21,8 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
 theorem units_inv_apply_of_apply {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (x : (Module.End K V)ˣ) {v w : V} (h : (x : Module.End K V) v = w) :
     ((x⁻¹ : (Module.End K V)ˣ) : Module.End K V) w = v := by
-  rw [← h, ← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    Module.End.one_apply]
+  rw [← h, ← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+    one_apply_eq_self]
 
 theorem units_pow_apply_of_eigen {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     (x : (Module.End K V)ˣ) (v : V) (c : K) (h : (x : Module.End K V) v = c • v) (n : ℕ) :
@@ -30,7 +30,7 @@ theorem units_pow_apply_of_eigen {K V : Type*} [Field K] [AddCommGroup V] [Modul
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Units.val_mul, Module.End.mul_apply, h, map_smul, ih, smul_smul, pow_succ,
+    rw [pow_succ, Units.val_mul, mul_apply_eq_comp, h, map_smul, ih, smul_smul, pow_succ,
       mul_comm]
 
 theorem units_list_prod_apply {K V : Type*} [Field K] [AddCommGroup V] [Module K V] :
@@ -39,7 +39,7 @@ theorem units_list_prod_apply {K V : Type*} [Field K] [AddCommGroup V] [Module K
       ((List.ofFn F).prod : Module.End K V) v = (∏ i, c i) • v
   | 0, F, c, v, _ => by simp
   | n + 1, F, c, v, h => by
-    rw [List.ofFn_succ, List.prod_cons, Units.val_mul, Module.End.mul_apply,
+    rw [List.ofFn_succ, List.prod_cons, Units.val_mul, mul_apply_eq_comp,
       units_list_prod_apply n (fun i => F i.succ) (fun i => c i.succ) _ (fun i => h i.succ),
       map_smul, h 0, smul_smul, Fin.prod_univ_succ, mul_comm]
 
@@ -62,8 +62,8 @@ theorem torus_mem_char {τ : Tag}
     obtain ⟨θx, hxf, hxr⟩ := hx
     obtain ⟨θy, hyf, hyr⟩ := hy
     refine ⟨θx * θy, fun j => ?_, fun β hβ => ?_⟩
-    · rw [Units.val_mul, Module.End.mul_apply, hyf j, hxf j]
-    · rw [Units.val_mul, Module.End.mul_apply, hyr β hβ, map_smul, hxr β hβ, smul_smul,
+    · rw [Units.val_mul, mul_apply_eq_comp, hyf j, hxf j]
+    · rw [Units.val_mul, mul_apply_eq_comp, hyr β hβ, map_smul, hxr β hβ, smul_smul,
         MonoidHom.mul_apply, Units.val_mul, mul_comm]
   | inv x _ hx =>
     obtain ⟨θx, hxf, hxr⟩ := hx
@@ -161,7 +161,7 @@ theorem omega_one_torusGroup_eq {τ : Tag} {K : Type} [Field K] [Finite K] {ζ :
       (rootVec τ K (Pi.single j 1)) _ (hroot _ hr) 11
     have h2 : ((g : (Module.End K (RootModule τ K))ˣ) ^ 11 :
         (Module.End K (RootModule τ K))ˣ) = 1 := hg11
-    rw [h2, Units.val_one, Module.End.one_apply, rootVec_eq_single_of_isRoot hr] at h1
+    rw [h2, Units.val_one, one_apply_eq_self, rootVec_eq_single_of_isRoot hr] at h1
     have h3 := congrArg (fun w => w (Sum.inr ⟨Pi.single j 1, hr⟩)) h1
     simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
     exact h3.symm
@@ -254,13 +254,13 @@ theorem omega_one_torusGroup_eq {τ : Tag} {K : Type} [Field K] [Finite K] {ζ :
         _ = ((θ (Multiplicative.ofAdd (Pi.single j 1)) : Kˣ) : K)⁻¹ •
               rootVec τ K (Pi.single j 1) := by
             rw [h1]
-    rw [Units.val_mul, Module.End.mul_apply, hinv, map_smul, hroot _ hr, smul_smul,
+    rw [Units.val_mul, mul_apply_eq_comp, hinv, map_smul, hroot _ hr, smul_smul,
       inv_mul_cancel₀ hc0, one_smul]
   have hy_hVec : ∀ l : Fin τ.rank,
       ((g * h⁻¹ : (Module.End K (RootModule τ K))ˣ) : Module.End K (RootModule τ K))
         (hVec τ K l) = hVec τ K l := by
     intro l
-    rw [Units.val_mul, Module.End.mul_apply, units_inv_apply_of_apply h (hact_h l), hfix l]
+    rw [Units.val_mul, mul_apply_eq_comp, units_inv_apply_of_apply h (hact_h l), hfix l]
   have hθy_e : ∀ j : Fin τ.rank, θy (Multiplicative.ofAdd (Pi.single j 1)) = 1 := by
     intro j
     have hr := isRoot_single τ j

@@ -174,7 +174,7 @@ variable {F}
 theorem ActsBy.mul {g h : spinGroup Q} {σ τ : Fin n → K} (hg : ActsBy F g σ) (hh : ActsBy F h τ) :
     ActsBy F (g * h) (σ * τ) := by
   intro m r
-  rw [map_mul, LinearEquiv.mul_apply, hh, map_smul, hg, smul_smul, Pi.mul_apply, mul_comm]
+  rw [map_mul, mul_apply_eq_comp, hh, map_smul, hg, smul_smul, Pi.mul_apply, mul_comm]
 
 theorem ActsBy.congr {g : spinGroup Q} {σ τ : Fin n → K} (hg : ActsBy F g σ) (h : σ = τ) :
     ActsBy F g τ :=
@@ -202,7 +202,7 @@ theorem actsBy_longTorus_mul_longTorus {i j : Fin n} (hij : i ≠ j) {ι : Kˣ} 
     ActsBy F (F.longTorus hij true true ι * F.longTorus hij true false ι)
       (fun m => if m = i then -1 else 1) := by
   intro m r
-  rw [map_mul, LinearEquiv.mul_apply, F.spinAction_longTorus_vec, map_smul,
+  rw [map_mul, mul_apply_eq_comp, F.spinAction_longTorus_vec, map_smul,
     F.spinAction_longTorus_vec, smul_smul, ← Units.val_mul, ← zpow_add]
   congr 1
   have h2 : ((ι ^ (2 : ℤ) : Kˣ) : K) = -1 := by
@@ -416,9 +416,9 @@ theorem eq_of_mem_of_actsBy_neg {z : spinGroup (quadPlus n K)}
       have h := spinAction_eq_smul_of_actsBy hn hz (-v)
       rw [neg_one_smul, neg_neg] at h
       conv_lhs => rw [← h]
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
-    rw [map_mul, LinearEquiv.mul_apply, hzinv, map_neg, hxc, neg_one_smul, neg_neg]
+    rw [map_mul, mul_apply_eq_comp, hzinv, map_neg, hxc, neg_one_smul, neg_neg]
 
 end Center
 

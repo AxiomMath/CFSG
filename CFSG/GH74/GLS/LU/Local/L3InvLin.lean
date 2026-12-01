@@ -110,7 +110,7 @@ variable (F) in
 
 theorem mem_torusSub (A : SpecialLinearGroup (Fin 2) F) :
     A ∈ torusSub F ↔ β₃ F A * t₂ F = t₂ F * β₃ F A := by
-  rw [torusSub, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
+  rw [torusSub, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem mem_torusSub_iff (h2 : (2 : F) ≠ 0) (A : SpecialLinearGroup (Fin 2) F) :
     A ∈ torusSub F ↔
@@ -178,7 +178,7 @@ theorem centralizer_inf_range₃ :
     exact Subgroup.mem_centralizer_singleton_iff.1 hx
   · rintro ⟨A, hA, rfl⟩
     refine ⟨?_, A, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← projSL_t₂, MonoidHom.comp_apply, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← projSL_t₂, MonoidHom.comp_apply, ← map_mul,
       ← map_mul, (mem_torusSub A).1 hA]
 
 theorem card_centralizer_inf_Ez (h2 : (2 : F) ≠ 0) [Finite F] (h4 : 4 ≤ Nat.card F) :
@@ -200,7 +200,8 @@ theorem card_centralizer_inf_Ez_of_iso (φ : J ≃* X) (a b : J) :
       centralizer ({φ b} : Set X) ⊓ Ez (φ a) := by
     rw [← Ez_map φ a]
     ext x
-    simp only [Subgroup.mem_inf, Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff]
+    simp only [Subgroup.mem_inf, Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
+      commute_iff_eq]
     refine and_congr_left fun _ => ?_
     constructor
     · intro h

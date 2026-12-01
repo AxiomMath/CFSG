@@ -27,7 +27,7 @@ theorem hud_bar (x : F9) : hud.bar x = barF x := by
 
 theorem isPrimeFormGram_one4 : IsPrimeFormGram (1 : GL (Fin 4) F9) := by
   refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, one_apply]
+  rw [Units.val_one, Matrix.one_apply]
   split_ifs
   · exact one_mem _
   · exact zero_mem _

@@ -99,7 +99,7 @@ theorem claim36 (hFV : FactsVM) (hPT : FactPointTrans) (hyp : Hyp11 G T L I n)
     rw [E3.conjSubgroup_bot] at this
     rw [this]
     unfold E3.mQuot
-    rw [hi2, padicValNat.prime_pow]
+    rw [hi2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     ring
   have hEcomm : ∀ e ∈ E, e ∉ Subgroup.centralizer (W : Set G) →
       ⁅Subgroup.zpowers e, W⁆ = conjSubgroup V₂ y'⁻¹ := by

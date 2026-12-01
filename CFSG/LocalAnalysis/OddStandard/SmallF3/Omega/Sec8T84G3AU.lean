@@ -21,7 +21,7 @@ private lemma sec8t84g_gu_map_cent (c : G ≃* G) (y : G) :
     MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨a, ha, rfl⟩
-    rw [← map_mul, ← map_mul, ha]
+    exact ha.map c
   · intro hx
     refine ⟨c.symm x, ?_, c.apply_symm_apply x⟩
     apply c.injective

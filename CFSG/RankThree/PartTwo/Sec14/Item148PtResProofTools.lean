@@ -286,8 +286,7 @@ theorem isThreeCentralIn_map_conj {L : Subgroup G} {x : G} (hx : IsThreeCentralI
     rintro _ ⟨s, hs, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff, ← hex]
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hSx hs)
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, h1]
+    exact h1.map e.toMonoidHom
 
 end Item148PtRes
 

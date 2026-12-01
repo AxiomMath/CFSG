@@ -8,7 +8,7 @@ public section
 
 namespace Certificates
 
-theorem certificate8152 : ∀ [Finite CFSG.Blueprint.NativeSporadic.B],
+theorem certificate8152 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 CFSG.Blueprint.NativeSporadic.B :=
   CFSG.RankThree.PartTwo.Census.four_le_localRank_three_B
 

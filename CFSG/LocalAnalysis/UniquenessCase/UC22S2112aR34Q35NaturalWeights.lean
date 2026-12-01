@@ -211,9 +211,9 @@ theorem exists_blocks_of_not_le_scalars [Finite Γ] (hK : ringChar K ≠ 2) (ρ 
     have hχ : W i = V χ := hχi i
     have hχne : V χ ≠ ⊥ := by rw [← hχ]; exact i.2.1
     have hmemA : ∀ a : A, g⁻¹ * (a : Γ) * g ∈ A := fun a =>
-      by simpa using Subgroup.Normal.conj_mem (H := A) ‹A.Normal› (a : Γ) a.2 g⁻¹
+      by simpa using Subgroup.Normal.conj_mem (H := A) (a : Γ) a.2 g⁻¹
     have hmemA' : ∀ a : A, g * (a : Γ) * g⁻¹ ∈ A := fun a =>
-      Subgroup.Normal.conj_mem ‹A.Normal› (a : Γ) a.2 g
+      Subgroup.Normal.conj_mem (H := A) (a : Γ) a.2 g
     let χ' : A → L := fun a => χ ⟨g⁻¹ * (a : Γ) * g, hmemA a⟩
     have hχ'' : (fun a : A => χ' ⟨g * (a : Γ) * g⁻¹, hmemA' a⟩) = χ := by
       funext a

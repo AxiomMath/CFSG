@@ -58,7 +58,7 @@ theorem tInv3_det : ((tInv3 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).det = 
 omit [CharP F 2] in
 private theorem h62_rho_mul_apply (g g' : GL (Fin 6) F) (v : Cube F) :
     rho F (g * g') v = rho F g (rho F g' v) := by
-  rw [rho_mul, Module.End.mul_apply]
+  rw [rho_mul, mul_apply_eq_comp]
 
 omit [CharP F 2] in
 private theorem h62_conj_apply (g h : GL (Fin 6) F) (v : Cube F) :
@@ -67,11 +67,11 @@ private theorem h62_conj_apply (g h : GL (Fin 6) F) (v : Cube F) :
 
 omit [CharP F 2] in
 private theorem h62_inv_rho (g : GL (Fin 6) F) (v : Cube F) : rho F g⁻¹ (rho F g v) = v := by
-  rw [← Module.End.mul_apply, ← rho_mul, inv_mul_cancel, rho_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h62_rho_inv_rho (g : GL (Fin 6) F) (v : Cube F) : rho F g (rho F g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, ← rho_mul, mul_inv_cancel, rho_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← rho_mul, mul_inv_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h62_conj_rho (g h : GL (Fin 6) F) (v : Cube F) :
@@ -89,12 +89,12 @@ theorem tSU3_CR_F (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1)
             (rho F (tInv3 F) (rho F (frameGL σ ω hω)⁻¹ η))) := (h62_inv_rho _ _).symm
       _ = rho F (frameGL σ ω hω)⁻¹ η := by rw [← h62_conj_apply, hη]
   have hker : (rho F (tInv3 F) - 1) (rho F (frameGL σ ω hω)⁻¹ η) = 0 := by
-    rw [LinearMap.sub_apply, Module.End.one_apply, hfix, sub_self]
+    rw [LinearMap.sub_apply, one_apply_eq_self, hfix, sub_self]
   obtain ⟨ζ', hζ'⟩ :=
     LinearMap.mem_range.mp (model3_CR (K := F) (LinearMap.mem_ker.mpr hker))
   refine ⟨rho F (frameGL σ ω hω) ζ', ?_⟩
   have h2 : rho F (tInv3 F) ζ' - ζ' = rho F (frameGL σ ω hω)⁻¹ η := by
-    rw [← hζ', LinearMap.sub_apply, Module.End.one_apply]
+    rw [← hζ', LinearMap.sub_apply, one_apply_eq_self]
   rw [h62_conj_rho, ← map_sub, h2, h62_rho_inv_rho]
 
 private theorem h62_long_mem (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) {a b : Fin 6}

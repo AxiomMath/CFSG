@@ -20,7 +20,7 @@ private lemma ggLinMove_mul_le
       = ((g.toLinearMap : V →ₗ[ZMod p] V) - (LinearMap.id : V →ₗ[ZMod p] V)) (h v)
         + ((h.toLinearMap : V →ₗ[ZMod p] V) - (LinearMap.id : V →ₗ[ZMod p] V)) v := by
     simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
-      LinearEquiv.mul_apply]
+      mul_apply_eq_comp]
     abel
   rw [hsplit]
   exact Submodule.add_mem_sup
@@ -85,7 +85,7 @@ private lemma ggLin_closure_fix
       mul_mem' := by
         intro a b ha hb
         change (a * b) u = u
-        rw [LinearEquiv.mul_apply, hb, ha]
+        rw [mul_apply_eq_comp, hb, ha]
       inv_mem' := by
         intro a ha
         change a⁻¹ u = u

@@ -71,7 +71,7 @@ theorem realizedIn_swap [FiniteDimensional K D] (hQ : (polarBilin Q).Nondegenera
     intro t
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨⟨d, x⟩, rfl⟩ := Φ.surjective v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFι, hw, fc_apply, SpNS.monoEquiv_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hFι, hw, fc_apply, SpNS.monoEquiv_apply,
       coordHom_apply, coordHom_apply, fc_apply, SpNS.monoEquiv_apply]
     congr 2
     funext i
@@ -118,7 +118,7 @@ theorem realizedIn_twist
     intro t
     refine LinearEquiv.ext fun v => ?_
     obtain ⟨⟨d, x⟩, rfl⟩ := Φ.surjective v
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hFι, hw, fc_apply, SpNS.monoEquiv_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hFι, hw, fc_apply, SpNS.monoEquiv_apply,
       coordHom_apply, coordHom_apply, fc_apply, SpNS.monoEquiv_apply]
     congr 2
     funext i

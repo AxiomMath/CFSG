@@ -88,7 +88,7 @@ theorem orderOf_localY : orderOf localY = 3 := by
 theorem orderOf_localX_mul_localY : orderOf (localX * localY) = 21 := by
   obtain ⟨-, -, -, -, h21, h3, h7, -⟩ := native_matrix_facts
   have hxy := isRows_localX.mul isRows_localY
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) (eq_one_of_isRows (hxy.pow 21) h21)
+  refine orderOf_eq_of_pow_and_pow_div_prime (eq_one_of_isRows (hxy.pow 21) h21)
     fun p hp hpd => ?_
   have hp' : p = 3 ∨ p = 7 := by
     have h21' : (21 : ℕ) = 3 * 7 := by norm_num

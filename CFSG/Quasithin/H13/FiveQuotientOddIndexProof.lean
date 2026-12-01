@@ -118,7 +118,7 @@ theorem index_ne_nine_of_simple [Finite Q] [IsSimpleGroup Q] {g : Q} (hg : order
   have hperf := isPerfect_of_simple (nonabelian_of_simple_of_orderOf_eq_eight hg)
   let _ : Fintype (Q ⧸ X) := Fintype.ofFinite _
   have hsign : Perm.sign (φ g) = 1 := by
-    have hle : commutator Q ≤ (Perm.sign.comp φ).ker := Abelianization.commutator_subset_ker _
+    have hle : commutator Q ≤ (Perm.sign.comp φ).ker := Group.Abelianization.commutator_le_ker _
     rw [Group.IsPerfect.commutator_eq_top] at hle
     exact (MonoidHom.mem_ker).1 (hle (Subgroup.mem_top g))
   have hcard : Fintype.card (Q ⧸ X) = 9 := by

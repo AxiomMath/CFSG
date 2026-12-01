@@ -174,8 +174,8 @@ theorem conj_S0_eq
     _ = s' := by rw [hfix, mul_inv_cancel_right]
 
 @[expose] noncomputable def trS (s : G) :
-    Cen s →* Abelianization (M.S3.subgroupOf (Cen s)) :=
-  MonoidHom.transfer (Abelianization.of (G := M.S3.subgroupOf (Cen s)))
+    Cen s →* Group.Abelianization (M.S3.subgroupOf (Cen s)) :=
+  MonoidHom.transfer (Group.Abelianization.of (G := M.S3.subgroupOf (Cen s)))
 
 theorem odd_index_S3
     {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
@@ -193,7 +193,7 @@ theorem trS_ne_one
     M.trS s ⟨s', M.S3_le_Cen hs hs1 (M.S0_le_S3 hs')⟩ ≠ 1 := by
   set x : Cen s := ⟨s', M.S3_le_Cen hs hs1 (M.S0_le_S3 hs')⟩ with hxdef
   have hxH : x ∈ M.S3.subgroupOf (Cen s) := Subgroup.mem_subgroupOf.mpr (M.S0_le_S3 hs')
-  have htr := transfer_eq_pow_of_forall (Abelianization.of (G := M.S3.subgroupOf (Cen s)))
+  have htr := transfer_eq_pow_of_forall (Group.Abelianization.of (G := M.S3.subgroupOf (Cen s)))
     hxH (by
       intro k a ha
       congr 1
@@ -209,7 +209,7 @@ theorem trS_ne_one
   rw [trS, htr]
   intro h1
   have hodd := M.odd_index_S3 hs hs1
-  have hx2 : (Abelianization.of (⟨x, hxH⟩ : M.S3.subgroupOf (Cen s))) ^ 2 = 1 := by
+  have hx2 : (Group.Abelianization.of (⟨x, hxH⟩ : M.S3.subgroupOf (Cen s))) ^ 2 = 1 := by
     rw [← map_pow]
     have : (⟨x, hxH⟩ : M.S3.subgroupOf (Cen s)) ^ 2 = 1 := by
       apply Subtype.ext
@@ -217,13 +217,13 @@ theorem trS_ne_one
       simp only [SubgroupClass.coe_pow, OneMemClass.coe_one, hxdef]
       exact M.S0_elem.2 _ hs'
     rw [this, map_one]
-  have hone : Abelianization.of (⟨x, hxH⟩ : M.S3.subgroupOf (Cen s)) = 1 := by
+  have hone : Group.Abelianization.of (⟨x, hxH⟩ : M.S3.subgroupOf (Cen s)) = 1 := by
     have hcop : Nat.Coprime 2 (M.S3.subgroupOf (Cen s)).index :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd
     have := pow_gcd_eq_one.2 ⟨hx2, h1⟩
     rwa [hcop, pow_one] at this
   have hmem : (⟨x, hxH⟩ : M.S3.subgroupOf (Cen s)) ∈ commutator (M.S3.subgroupOf (Cen s)) := by
-    rw [← Abelianization.ker_of]
+    rw [← Group.Abelianization.ker_of]
     exact hone
   have hle : commutator (M.S3.subgroupOf (Cen s)) ≤
       ((ruV M.L).subgroupOf (Cen s)).subgroupOf (M.S3.subgroupOf (Cen s)) := by

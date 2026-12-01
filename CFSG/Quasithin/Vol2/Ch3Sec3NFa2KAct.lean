@@ -262,7 +262,7 @@ theorem mem_one_or_self_of_zpowers {Q : Type} [Group Q] {z w : Q} (hord : orderO
     rw [h, zpow_one] at hmod
     exact hmod.symm
 
-theorem orderOf_mk_eq_three [Finite G] [Fact (Nat.Prime 2)] [Fact (Nat.Prime 3)] {K : Subgroup G} {x : G}
+theorem orderOf_mk_eq_three [Finite G] {K : Subgroup G} {x : G}
     (hxK : x ∈ K) (hx3 : orderOf x = 3) :
     orderOf (QuotientGroup.mk (⟨x, hxK⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K) = 3 := by
   apply orderOf_eq_prime

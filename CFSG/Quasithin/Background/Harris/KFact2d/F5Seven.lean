@@ -89,7 +89,7 @@ theorem zt_pow_16 : zt ^ 16 ≠ 1 := by
   decide +kernel
 
 theorem orderOf_zt : orderOf zt = 48 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) zt_pow_48 ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime zt_pow_48 ?_
   intro q hq hqd
   have : q = 2 ∨ q = 3 := by
     have h48 : q ∣ 2 ^ 4 * 3 := by norm_num; exact hqd

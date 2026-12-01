@@ -250,7 +250,7 @@ theorem exists_translate (H : ℕ) : ∀ n : NU K, (∃ β : ↥(Phi a7), n β �
           (Or.inl (by rw [pr_neg, hγpr, neg_zero])) 1⟩ n) ⟨δ, by rw [hcoord, hnδ, zero_add]; exact hβn, hhtδ⟩
         refine ⟨g * ⟨xE (-(Pi.single i 1 : Rt)) 1, xE_mem_linNorm (isRoot_neg hγroot)
           (Or.inl (by rw [pr_neg, hγpr, neg_zero])) 1⟩, ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply]
+        rw [map_mul, mul_apply_eq_comp]
         exact hg
 
 theorem lemmaS_N (n : NU K) (hn : n ≠ 0) : ∃ g : ↥(PN K), tauN (AdN K g n) ≠ 0 := by

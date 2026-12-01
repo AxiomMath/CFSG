@@ -50,8 +50,7 @@ theorem eqpA_inv_mul_map (f : ℕ) {ω : Ω} (hω : ω ^ 2 ^ f = ω + 1) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
     Matrix.SpecialLinearGroup.map_apply_coe]
   fin_cases i <;> fin_cases j <;>
-    simp [eqpA, eqpW, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, hF, hF1,
-      RingHom.mapMatrix_apply] <;>
+    simp [eqpA, eqpW, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, hF, hF1] <;>
     first | linear_combination h2 | linear_combination (-1 : Ω) * h2
 end A
 

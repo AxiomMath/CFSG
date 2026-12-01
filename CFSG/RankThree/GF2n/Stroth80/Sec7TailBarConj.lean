@@ -35,7 +35,7 @@ theorem Q_le_conjSubgroup {S : Subgroup G} (hQS : Q ≤ S) (hQM : Q ≤ M) (g : 
   intro y hy
   rw [mem_conjSubgroup]
   have h1 : (g⁻¹ : M) * ⟨y, hQM hy⟩ * (g⁻¹ : M)⁻¹ ∈ Q.subgroupOf M :=
-    Subgroup.Normal.conj_mem inferInstance _ (Subgroup.mem_subgroupOf.mpr hy) g⁻¹
+    (inferInstance : (Q.subgroupOf M).Normal).conj_mem _ (Subgroup.mem_subgroupOf.mpr hy) g⁻¹
   exact hQS (by simpa using Subgroup.mem_subgroupOf.mp h1)
 
 omit [Finite G] in

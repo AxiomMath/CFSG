@@ -13,6 +13,7 @@ open Representation
 
 variable {k A V : Type*} [Field k] [Group A] [Finite A] [AddCommGroup V] [Module k V]
 
+omit [Finite A] in
 theorem exists_invariant_isCompl_of_natCard_ne_zero (hA : (Nat.card A : k) ≠ 0)
     (ρ : Representation k A V) (W : Submodule k V)
     (hW : ∀ a : A, ∀ v ∈ W, ρ a v ∈ W) :
@@ -29,12 +30,14 @@ theorem exists_invariant_isCompl_of_natCard_ne_zero (hA : (Nat.card A : k) ≠ 0
     rw [Subrepresentation.toSubmodule_sup, htop] at h
     simpa [codisjoint_iff] using h
 
+omit [Finite A] in
 theorem exists_invariant_isCompl_of_generalLinearGroup (hA : (Nat.card A : k) ≠ 0)
     (ρ : A →* LinearMap.GeneralLinearGroup k V) (W : Submodule k V)
     (hW : ∀ a : A, ∀ v ∈ W, (ρ a : V →ₗ[k] V) v ∈ W) :
     ∃ U : Submodule k V, (∀ a : A, ∀ v ∈ U, (ρ a : V →ₗ[k] V) v ∈ U) ∧ IsCompl W U :=
   exists_invariant_isCompl_of_natCard_ne_zero hA ((Units.coeHom (V →ₗ[k] V)).comp ρ) W hW
 
+omit [Finite A] in
 theorem exists_invariant_sup_eq_top_inf_eq_bot_of_generalLinearGroup (hA : (Nat.card A : k) ≠ 0)
     (ρ : A →* LinearMap.GeneralLinearGroup k V) (W : Submodule k V)
     (hW : ∀ a : A, ∀ v ∈ W, (ρ a : V →ₗ[k] V) v ∈ W) :

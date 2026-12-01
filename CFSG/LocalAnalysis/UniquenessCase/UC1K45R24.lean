@@ -200,7 +200,7 @@ private theorem uc45_commSpace_finrank (c : Ctx45 p G D)
   change ∀ g : ↥(alternatingGroup (Fin 5)), orderOf g = 3 →
     Module.finrank (ZMod 2) ↥(LinearMap.range ((ρ g : W →ₗ[ZMod 2] W) - LinearMap.id)) = 2
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top D).mp
+  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq D).mp
     (isCyclic_of_prime_card c.card_three)
   have hιd : orderOf (ι (QuotientGroup.mk d : G ⧸ Wker G)) = 3 :=
     (MulEquiv.orderOf_eq ι _).trans (uc45_orderOf_mk_of_zpowers c.toPre45 hd)

@@ -78,7 +78,7 @@ theorem isCyclic_scalars {n : ℕ} (hn : 1 ≤ n) : IsCyclic (scalars n F) := by
 theorem map_mulAut_eq_of_le_cyclic {G : Type*} [Group G] [Finite G] {Z K : Subgroup G}
     (hKZ : K ≤ Z) (hZ : IsCyclic Z) (φ : MulAut G)
     (hφ : Z.map (φ : G →* G) = Z) : K.map (φ : G →* G) = K := by
-  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top Z).mp hZ
+  obtain ⟨g, hg⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq Z).mp hZ
   have hKle : K ≤ Subgroup.zpowers g := hKZ.trans_eq hg.symm
   obtain ⟨m, hm⟩ := (Subgroup.le_zpowers_iff g K).mp hKle
   have hgZ : g ∈ Z := hg ▸ Subgroup.mem_zpowers g

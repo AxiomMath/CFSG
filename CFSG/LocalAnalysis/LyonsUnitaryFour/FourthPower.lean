@@ -50,8 +50,8 @@ theorem isCompl_ker_sub_one_ker_add_one (hk : (2 : k) ≠ 0) (R : U →ₗ[k] U)
   constructor
   · rw [Submodule.disjoint_def]
     intro v h1 h2
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at h1
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply] at h2
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h2
     rw [h1] at h2
     have h3 : (2 : k) • v = 0 := by rw [two_smul]; exact h2
     exact (smul_eq_zero.mp h3).resolve_left hk
@@ -62,9 +62,9 @@ theorem isCompl_ker_sub_one_ker_add_one (hk : (2 : k) ≠ 0) (R : U →ₗ[k] U)
         smul_smul, inv_mul_cancel₀ hk, one_smul]
     rw [← h2]
     apply Submodule.add_mem_sup
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, hR']
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hR']
       rw [add_comm (R v) v, sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub, hR']
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hR']
       rw [← smul_add]
       simp
 
@@ -80,20 +80,20 @@ theorem finrank_ker_sub_one_eq_ker_add_one (R T Tinv : U →ₗ[k] U) (hT : Tinv
   have hmaps : ∀ (A : U →ₗ[k] U), A * R = -(R * A) → ∀ v ∈ LinearMap.ker (R - 1),
       A v ∈ LinearMap.ker (R + 1) := by
     intro A hA v hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     have := congrArg (fun f : U →ₗ[k] U => f v) hA
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, hv] at this
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, hv] at this
     rw [eq_neg_iff_add_eq_zero] at this
     rw [add_comm]
     exact this
   have hmaps' : ∀ (A : U →ₗ[k] U), A * R = -(R * A) → ∀ v ∈ LinearMap.ker (R + 1),
       A v ∈ LinearMap.ker (R - 1) := by
     intro A hA v hv
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg] at hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg] at hv
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have := congrArg (fun f : U →ₗ[k] U => f v) hA
-    simp only [Module.End.mul_apply, LinearMap.neg_apply, hv, map_neg] at this
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply, hv, map_neg] at this
     exact (neg_inj.mp this).symm
   have hinjT : Function.Injective T := by
     intro a b h
@@ -132,7 +132,7 @@ variable {k : Type*} [Field k] {V : Type*} [AddCommGroup V] [Module k V]
     simp
   map_mul' g h := by
     ext w
-    simp [Module.End.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem restrictRep_apply (ρ : P →* Module.End k V) (W : Submodule k V)
     (hW : ∀ g, ∀ w ∈ W, ρ g w ∈ W) (g : P) (w : W) :
@@ -182,7 +182,7 @@ theorem four_dvd_finrank_of_sign_pattern [FiniteDimensional k V] (hk : (2 : k) �
       intro w
       exact ⟨1, one_ne_zero, by rw [one_smul]; exact hall w⟩
     have h1 := congrArg (fun f : Module.End k W => f w) h
-    simp only [Module.End.one_apply, LinearMap.neg_apply] at h1
+    simp only [one_apply_eq_self, LinearMap.neg_apply] at h1
     have h2 : (2 : k) • w = 0 := by rw [two_smul]; nth_rewrite 1 [h1]; exact neg_add_cancel w
     exact hw ((smul_eq_zero.mp h2).resolve_left hk)
   have hinv_m : ∀ x : P, ρU x = -1 → ρU x⁻¹ = -1 := by
@@ -219,9 +219,9 @@ theorem four_dvd_finrank_of_sign_pattern [FiniteDimensional k V] (hk : (2 : k) �
   set Vp := LinearMap.ker (R - 1) with hVp
   have hpres : ∀ A : Module.End k W, A * R = R * A → ∀ v ∈ Vp, A v ∈ Vp := by
     intro A hA v hv
-    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv ⊢
+    rw [hVp, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv ⊢
     have := congrArg (fun f : Module.End k W => f v) hA
-    simp only [Module.End.mul_apply, hv] at this
+    simp only [mul_apply_eq_comp, hv] at this
     exact this.symm
   have hdc : ρU d * R = R * ρU d := by rw [hR, ← map_mul, ← map_mul, hcd]
   have hdic : ρU d⁻¹ * R = R * ρU d⁻¹ := by
@@ -239,18 +239,18 @@ theorem four_dvd_finrank_of_sign_pattern [FiniteDimensional k V] (hk : (2 : k) �
   set T₂inv := (ρU s'⁻¹).restrict (hpres _ hs'iR)
   have hX : X * Xinv = 1 := by
     ext v
-    simp only [X, Xinv, Module.End.mul_apply, LinearMap.restrict_apply, Module.End.one_apply]
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    simp only [X, Xinv, mul_apply_eq_comp, LinearMap.restrict_apply, one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hT₂ : T₂ * T₂inv = 1 := by
     ext v
-    simp only [T₂, T₂inv, Module.End.mul_apply, LinearMap.restrict_apply, Module.End.one_apply]
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    simp only [T₂, T₂inv, mul_apply_eq_comp, LinearMap.restrict_apply, one_apply_eq_self]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hanti₂ : T₂ * X = -(X * T₂) := by
     have h := hanti_of s' d hs'd
     ext v
-    simp only [T₂, X, Module.End.mul_apply, LinearMap.restrict_apply, LinearMap.neg_apply]
+    simp only [T₂, X, mul_apply_eq_comp, LinearMap.restrict_apply, LinearMap.neg_apply]
     have := congrArg (fun f : Module.End k W => f v) h
-    simp only [Module.End.mul_apply, LinearMap.neg_apply] at this
+    simp only [mul_apply_eq_comp, LinearMap.neg_apply] at this
     rw [this]
     rfl
   have heven := even_finrank_of_anticomm hk X Xinv T₂ T₂inv hX hT₂ hanti₂
@@ -468,11 +468,11 @@ theorem finrank_inf_ker_add_finrank_inf_ker {k : Type*} [Field k] {V : Type*} [A
     apply Submodule.add_mem_sup
     · refine ⟨K.smul_mem _ (K.add_mem hv (hK v hv)), ?_⟩
       show (2 : k)⁻¹ • (v + R v) ∈ LinearMap.ker (R - 1)
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, map_smul, map_add, hR']
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hR']
       rw [add_comm (R v) v, sub_self]
     · refine ⟨K.smul_mem _ (K.sub_mem hv (hK v hv)), ?_⟩
       show (2 : k)⁻¹ • (v - R v) ∈ LinearMap.ker (R + 1)
-      rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply, map_smul, map_sub, hR']
+      rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hR']
       rw [← smul_add]
       simp
   have h := Submodule.finrank_sup_add_finrank_inf_eq (K ⊓ LinearMap.ker (R - 1))
@@ -582,13 +582,13 @@ theorem unitary_four_cross_characteristic_central_codimension {T : Type} [Group 
       intro w
       rw [hWdef, Submodule.mem_iInf]
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-        Module.End.one_apply, sub_eq_zero]
+        one_apply_eq_self, sub_eq_zero]
     have hW : ∀ g, ∀ w ∈ W, ρ g w ∈ W := by
       intro g w hw
       rw [hmemW] at hw ⊢
       intro e
       have hc := congrArg (fun F : Module.End k V => F w) (hcentral e e.2 g)
-      simp only [Module.End.mul_apply] at hc
+      simp only [mul_apply_eq_comp] at hc
       rw [hc, hw e, map_smul]
     have hsignE : ∀ e ∈ Subgroup.center (S : Subgroup G),
         (∀ w ∈ W, ρ e w = w) ∨ (∀ w ∈ W, ρ e w = -w) := by
@@ -636,20 +636,20 @@ theorem unitary_four_cross_characteristic_central_codimension {T : Type} [Group 
         ρ e (ρ g v) = ρ g (ρ e v) := by
       intro e he g v
       have := congrArg (fun F : Module.End k V => F v) (hcentral e he g)
-      simpa [Module.End.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     set K₁ := LinearMap.ker (R₁ - 1) with hK₁
     set K₂ := LinearMap.ker (R₁ + 1) with hK₂
     set L₁ := LinearMap.ker (R₂ - 1) with hL₁
     set L₂ := LinearMap.ker (R₂ + 1) with hL₂
     have hmemK₁ : ∀ v, v ∈ K₁ ↔ R₁ v = v := fun v => by
-      rw [hK₁, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [hK₁, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have hmemK₂ : ∀ v, v ∈ K₂ ↔ R₁ v = -v := fun v => by
-      rw [hK₂, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+      rw [hK₂, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg]
     have hmemL₁ : ∀ v, v ∈ L₁ ↔ R₂ v = v := fun v => by
-      rw [hL₁, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      rw [hL₁, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have hmemL₂ : ∀ v, v ∈ L₂ ↔ R₂ v = -v := fun v => by
-      rw [hL₂, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply,
+      rw [hL₂, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg]
     have hV := Submodule.finrank_add_eq_of_isCompl (isCompl_ker_sub_one_ker_add_one h2 R₁ hR₁R₁)
     have hR₂K₁ : ∀ v ∈ K₁, R₂ v ∈ K₁ := by
@@ -662,7 +662,7 @@ theorem unitary_four_cross_characteristic_central_codimension {T : Type} [Group 
         LinearMap.ker (ρ (e : (S : Subgroup G)) - 1) : Submodule k V) = K₁ ⊓ L₁ := by
       ext v
       rw [Submodule.mem_iInf, Submodule.mem_inf, hmemK₁, hmemL₁]
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
       constructor
       · intro h; exact ⟨h ⟨e₁, he₁⟩, h ⟨e₂, he₂⟩⟩
       · rintro ⟨h1, h2'⟩ ⟨e, he⟩
@@ -680,7 +680,7 @@ theorem unitary_four_cross_characteristic_central_codimension {T : Type} [Group 
         intro v
         rw [hW', Submodule.mem_inf]
         simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-          Module.End.one_apply, sub_eq_zero]
+          one_apply_eq_self, sub_eq_zero]
       have hinv : ∀ g, ∀ w ∈ W', ρ g w ∈ W' := by
         intro g w hw
         rw [hmem] at hw ⊢

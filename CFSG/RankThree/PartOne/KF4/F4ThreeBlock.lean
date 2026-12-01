@@ -36,7 +36,7 @@ theorem f4ThreeP_natDegree (δ : ℤ) : (f4ThreeP δ).natDegree = 2 := by
   compute_degree!
 
 theorem f4ThreeP_coeff_zero (δ : ℤ) : (f4ThreeP δ).coeff 0 = 1 := by
-  simp [f4ThreeP, Polynomial.coeff_add, Polynomial.coeff_X_pow]
+  simp [f4ThreeP, Polynomial.coeff_X_pow]
 
 theorem f4ThreeP_eval (δ q : ℤ) : (f4ThreeP δ).eval q = q ^ 2 + δ * q + 1 := by
   simp [f4ThreeP]

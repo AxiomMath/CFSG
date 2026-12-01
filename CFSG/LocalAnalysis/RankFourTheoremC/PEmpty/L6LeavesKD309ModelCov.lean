@@ -41,7 +41,8 @@ theorem sylow_statedSL {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Fin
     card_unitsPPart K 5
   have hKc : Fintype.card K - 1 = Nat.card K - 1 := by rw [Nat.card_eq_fintype_card]
   have ha : 1 ≤ padicValNat 5 (Fintype.card K - 1) := by
-    refine one_le_padicValNat_of_dvd ?_ (by rw [hKc]; exact hpK)
+    rw [Nat.padicValNat_def]
+    refine one_le_multiplicity_of_dvd ?_ (by rw [hKc]; exact hpK)
     have := Fintype.one_lt_card (α := K)
     omega
   have hmem : ∀ m : ↥(monSub ↥(unitsPPart K 5)),
@@ -73,7 +74,9 @@ theorem sylow_statedSU {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Fin
   have hF : Fintype.card K = (r ^ f) ^ 2 := by rw [Fintype.card_eq_nat_card]; exact hK
   have hC : Nat.card (unitsPPart K 5) = 5 ^ padicValNat 5 (r ^ f + 1) :=
     card_unitsPPart_of_dvd_add_one (by norm_num) hF hpq
-  have ha : 1 ≤ padicValNat 5 (r ^ f + 1) := one_le_padicValNat_of_dvd (by omega) hpq
+  have ha : 1 ≤ padicValNat 5 (r ^ f + 1) := by
+    rw [Nat.padicValNat_def]
+    exact one_le_multiplicity_of_dvd (by omega) hpq
   have hnorm : ∀ u : ↥(unitsPPart K 5), hU.norm ((((unitsPPart K 5).subtype u : Kˣ)) : K) = 1 := by
     intro u
     have h1 := pow_add_one_eq_one_of_mem_unitsPPart (by norm_num) hF hpq u.2

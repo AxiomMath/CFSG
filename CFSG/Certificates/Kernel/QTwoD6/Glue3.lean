@@ -15,8 +15,8 @@ open Module CFSG.KC.QTwoD6K CFSG.StandardType.QTwoLin
   mul_mem' := by
     rintro a b ⟨σ, ε, ha0, ha⟩ ⟨τ, δ, hb0, hb⟩
     refine ⟨σ * τ, δ * ε, ?_, fun j => ?_⟩
-    · rw [LinearEquiv.mul_apply, hb0, map_smul, ha0, smul_smul, Units.val_mul]
-    · rw [LinearEquiv.mul_apply, hb, ha]
+    · rw [mul_apply_eq_comp, hb0, map_smul, ha0, smul_smul, Units.val_mul]
+    · rw [mul_apply_eq_comp, hb, ha]
       rfl
   inv_mem' := by
     rintro a ⟨σ, ε, ha0, ha⟩
@@ -125,8 +125,8 @@ theorem exists_J6_perm (σ : Equiv.Perm (Fin 6)) :
       mul_mem' := by
         rintro σ τ ⟨g, hg, hg0, hgk⟩ ⟨h, hh, hh0, hhk⟩
         refine ⟨g * h, J6.mul_mem hg hh, ?_, fun k => ?_⟩
-        · rw [LinearEquiv.mul_apply, hh0, hg0]
-        · rw [LinearEquiv.mul_apply, hhk, hgk]
+        · rw [mul_apply_eq_comp, hh0, hg0]
+        · rw [mul_apply_eq_comp, hhk, hgk]
           rfl }
   have hgen : Set.range (fun i : Fin 5 => Equiv.swap i.castSucc i.succ) ⊆ M := by
     rintro _ ⟨i, rfl⟩

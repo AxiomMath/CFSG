@@ -201,10 +201,10 @@ theorem twistHom_apply_diagramMap_mapRange (σ : K →+* K) (g : ModGL TwistTag.
         (Finsupp.mapRange σ σ.map_zero v)) =
       (diagramMap TwistTag.E6 K : Module.End K (RootModule TwistTag.E6.tag K))
         (Finsupp.mapRange σ σ.map_zero ((g : Module.End K (RootModule TwistTag.E6.tag K)) v)) := by
-  rw [coe_twistHom, Module.End.mul_apply, Module.End.mul_apply, ← Module.End.mul_apply
+  rw [coe_twistHom, mul_apply_eq_comp, mul_apply_eq_comp, ← mul_apply_eq_comp
     (((diagramMap TwistTag.E6 K)⁻¹ : ModGL TwistTag.E6.tag K) :
       Module.End K (RootModule TwistTag.E6.tag K)), ← Units.val_mul, inv_mul_cancel,
-    Units.val_one, Module.End.one_apply, entrywise_apply_mapRange]
+    Units.val_one, one_apply_eq_self, entrywise_apply_mapRange]
 
 theorem d4Psi_d4Frob_d4Tau (σ : K ≃+* K) (g : d4Levi K) (x : Fin 4 ⊕ Fin 4 → K) :
     d4Psi K (d4Frob (σ : K →+* K) g) (d4Tau σ x) = d4Tau σ (d4Psi K g x) := by

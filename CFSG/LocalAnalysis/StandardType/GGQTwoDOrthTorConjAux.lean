@@ -153,7 +153,7 @@ theorem plh_centralizer_conj {t μ : Φ.V ≃ₗ[Φ.F] Φ.V} :
           _ = (μ⁻¹ * g * μ) * t := by group
       simpa using h'
     · ext v
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
 
 theorem plh_fixTorus_conj {μ : Φ.V ≃ₗ[Φ.F] Φ.V}
     {w : MulAut (Fin Φ.r → Multiplicative (ZMod p))}

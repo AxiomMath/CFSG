@@ -69,7 +69,7 @@ theorem g2Act_y12q (β γ a b c d e f : F) :
   rw [g2Act_g2Y]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons]
-  congr 1 <;> funext k <;> fin_cases k <;> (simp; try ring)
+  congr 1 <;> funext k <;> fin_cases k <;> ring_nf
 
 theorem g2Act_uSL_p00 (p a b c d e f : F) :
     g2Act (g2A (uSL p 0 0)) (q6 a b c d e f) = q6 (a + p * b) b c d (e + p * d) f := by

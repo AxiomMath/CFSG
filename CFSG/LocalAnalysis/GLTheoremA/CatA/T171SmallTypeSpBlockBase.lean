@@ -327,13 +327,13 @@ theorem sum_projBlock_eq_self {n : ℕ} (A : Subgroup (SpV n ≃ₗ[ZMod 2] SpV 
             (fun h => hED (Subtype.ext h.symm)) hw
         · intro h
           exact absurd (Finset.mem_univ D) h
-      simp only [L, P, LinearMap.sub_apply, Module.End.one_apply, LinearMap.sum_apply,
+      simp only [L, P, LinearMap.sub_apply, one_apply_eq_self, LinearMap.sum_apply,
         hsum, projBlock_apply_of_mem A hp hpF hAe D.1 hw, sub_self]
   have hLzero : L = 0 := by
     rw [← LinearMap.ker_eq_top]
     exact hLker
   have h := congrArg (fun f : Module.End (ZMod 2) (SpV n) => f v) hLzero
-  simp only [L, LinearMap.sub_apply, Module.End.one_apply, LinearMap.zero_apply] at h
+  simp only [L, LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply] at h
   simpa [P] using (sub_eq_zero.mp h).symm
 
 theorem not_all_planes_of_invariant_isotropic {n : ℕ}

@@ -182,7 +182,7 @@ theorem sylowModel [Finite G] : ∃ S : Subgroup G, SylowModel ε t TH (Q ⊔ zp
       · intro h
         apply Subtype.ext
         have := mem_centralizer_singleton_iff.1 (hB.TH_le h)
-        simpa [t'] using this
+        simpa [t'] using this.eq
     have hsub : centralizer ({t'} : Set S) = TH.subgroupOf S := by
       ext s
       rw [hCS]

@@ -385,7 +385,7 @@ theorem CFSG.theorem_1_11_direct {G : Type uG} {A : Type uA} [Group G] [Finite G
       ActsTrivially (A := A) (G := H)
   have hP : ∀ n, P n := by
     intro n
-    exact Nat.strong_induction_on (p := P) n <| fun n ih {H} _ _ _ _ hcard hHcop hΩH => by
+    exact Nat.strong_induction_on (motive := P) n <| fun n ih {H} _ _ _ _ hcard hHcop hΩH => by
       by_cases htriv : Subsingleton H
       · let : Subsingleton H := htriv
         intro a x
@@ -466,7 +466,7 @@ theorem CFSG.theorem_1_11_direct {G : Type uG} {A : Type uA} [Group G] [Finite G
             have hcomm_le_frattini : _root_.commutator H ≤ frattini H := by
               intro x hx
               rw [lemma_1_7_d (R := H) (p := p)]
-              exact Subgroup.subset_closure (Or.inl (by simpa [derivedSubgroup] using hx))
+              exact Subgroup.subset_closure (Or.inl hx)
             have hcomm_center : _root_.commutator H ≤ Subgroup.center H :=
               le_trans hcomm_le_frattini (le_trans hΦ_le_C hC_le_center)
             have hpow_frattini : ∀ x : H, x ^ p ∈ frattini H := by

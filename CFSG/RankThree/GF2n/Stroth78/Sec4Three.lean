@@ -99,7 +99,7 @@ theorem actL_eq_residualConj (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp 
 
 theorem exists_actL_conj_of_ker (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp S a w)
     {α : Hbar z} (hα : α ∈ Rbar S a) (hα1 : α ≠ 1)
-    (hker : derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
+    (hker : Subgroup.derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
       (rhoW S a (alphaInX S h hα)).ker)
     {j : ↥(threeResidualJoin (alphaInX S h hα))} (hj : j ∈ J0W (alphaInX S h hα))
     (ℓ : ↥(Lbar S a)) :
@@ -162,7 +162,7 @@ theorem false_of_stroth78_43_data_of_ker (S : Setting z E F) {a : G} {w : ℕ}
       Rbar S a = ⊥ ∨ Y = ⊥)
     (h3 : ∀ α ∈ Eset S a, ∀ α' ∈ Eset S a, orderOf (α * α') ≤ 3)
     {α : Hbar z} (hα : α ∈ Rbar S a) (hα1 : α ≠ 1)
-    (hker : derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
+    (hker : Subgroup.derivedSeries ↥(threeResidualJoin (alphaInX S h hα)) 2 ≤
       (rhoW S a (alphaInX S h hα)).ker)
     (hT : CFSG.Fischer.Classification.TripleProperty
       (threeResidualClass (alphaInX S h hα)))

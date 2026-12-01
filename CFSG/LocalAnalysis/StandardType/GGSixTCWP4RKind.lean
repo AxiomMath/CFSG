@@ -344,7 +344,7 @@ theorem tcrInnerW_sound
     (psi delta : List ℕ) (hlt : ∀ i ∈ psi, i < S.tcrN) (h : tcrInnerW S pe psi delta = true) :
     twistInner (tcrSet S τ psi) (fun γ => (φ ^ e) γ) := by
   unfold tcrInnerW at h
-  try dsimp only at h
+  dsimp only at h
   split at h
   · simp at h
   · rename_i _ wd _

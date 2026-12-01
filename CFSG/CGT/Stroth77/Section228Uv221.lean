@@ -191,7 +191,7 @@ theorem t221_u_fixes_ab_half (s : ℕ) :
       funext r
       fin_cases r
       all_goals simp
-      all_goals ring
+      ring
     rw [hmul, Torus.ofInt_eq_ofInt_iff]
     intro r
     rw [Int.modEq_iff_dvd]

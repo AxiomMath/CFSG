@@ -137,7 +137,9 @@ theorem exists_sylow_conj_le_torus
   have : NeZero (((p ^ a : ℕ)) : L) := ⟨by
     rw [Nat.cast_pow]
     exact pow_ne_zero _ (NeZero.ne (p : L))⟩
-  have hpq' : p ^ a ∣ Nat.card K + 1 := by rw [ha]; exact pow_padicValNat_dvd
+  have hpq' : p ^ a ∣ Nat.card K + 1 := by
+    rw [ha, Nat.padicValNat_def]
+    exact pow_multiplicity_dvd p (Nat.card K + 1)
   let V := rootsOfUnity (p ^ a) L
   have hcardV : Nat.card V = p ^ a :=
     HasEnoughRootsOfUnity.natCard_rootsOfUnity L (p ^ a)

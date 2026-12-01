@@ -32,17 +32,17 @@ theorem coe_ctuEmbed_elt_positiveSum (p p' : Fin N) (hpp : p < p') (c : K) :
   obtain ⟨w, rfl⟩ := (ctuCoord N ε).surjective a
   obtain ⟨w', rfl⟩ := (ctuCoord N ε).surjective b
   rw [ctuEmbed_apply_ctuCoord, mat_elt, Matrix.add_apply, Matrix.add_apply, single_apply,
-    single_apply, one_apply]
+    single_apply, Matrix.one_apply]
   simp only [(ctuCoord N ε).injective.eq_iff]
   rcases w with u | i <;> rcases w' with v | j
-  · rw [fromBlocks_apply₁₁, map_apply, Matrix.add_apply, Matrix.smul_apply, one_apply]
+  · rw [fromBlocks_apply₁₁, Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
     simp only [E, Matrix.add_apply, single_apply, Sum.inl.injEq, smul_eq_mul]
     split_ifs <;> simp_all <;> ring
   · rw [fromBlocks_apply₁₂, Matrix.zero_apply]
     simp
   · rw [fromBlocks_apply₂₁, Matrix.zero_apply]
     simp
-  · rw [fromBlocks_apply₂₂, one_apply]
+  · rw [fromBlocks_apply₂₂, Matrix.one_apply]
     simp
 
 end Mat

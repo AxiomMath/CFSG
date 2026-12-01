@@ -90,9 +90,10 @@ theorem le_delta_of_map_eq_centralizer
       exact ⟨⟨d, hdL⟩, hdS3, rfl⟩
     · rw [Sylow.coe_mapSurjective]
       rintro _ ⟨s, hs, rfl⟩
-      have hs' := hS3d hs
-      rw [Subgroup.mem_centralizer_singleton_iff] at hs' ⊢
-      rw [hz, ← map_mul, ← map_mul, hs']
+      have hs' : Commute s ⟨d, hdL⟩ :=
+        Subgroup.mem_centralizer_singleton_iff.mp (hS3d hs)
+      rw [Subgroup.mem_centralizer_singleton_iff, hz]
+      exact hs'.map π
   set C := Subgroup.centralizer ({z} : Set (↥L ⧸ θ)) with hC
   have hlift : ∀ W : Subgroup (↥L ⧸ θ), IsPGroup 2 W → W ≤ C →
       (A.subgroupOf L).map π ≤ Subgroup.normalizer (W : Set (↥L ⧸ θ)) → W ≤ H₀ := by
@@ -117,11 +118,11 @@ theorem le_delta_of_map_eq_centralizer
   set Abar := (A.subgroupOf L).map π with hAbar
   have hAbarC : Abar ≤ C := by
     rintro _ ⟨a, ha, rfl⟩
-    rw [hC, Subgroup.mem_centralizer_singleton_iff, hz, ← map_mul, ← map_mul]
+    rw [hC, Subgroup.mem_centralizer_singleton_iff, hz]
     have hcomm : (a : G) * d = d * (a : G) := congrArg Subtype.val
       (hA.1.1.is_comm.comm ⟨(a : G), Subgroup.mem_subgroupOf.mp ha⟩ ⟨d, hdA⟩)
     have hcomm' : a * ⟨d, hdL⟩ = ⟨d, hdL⟩ * a := Subtype.ext hcomm
-    rw [hcomm']
+    exact (show Commute a ⟨d, hdL⟩ from hcomm').map π
   set B := Abar.subgroupOf C with hB
   have hzAbar : z ∈ Abar := ⟨⟨d, hdL⟩, Subgroup.mem_subgroupOf.mpr hdA, rfl⟩
   have hZB : Zc ≤ B := by

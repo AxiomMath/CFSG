@@ -23,7 +23,7 @@ theorem inducedFunction_apply_of_notMem (N : Subgroup H) [N.Normal] (f : N → �
   refine dite_eq_right ?_
   intro hg
   apply hx
-  have h := Subgroup.Normal.conj_mem inferInstance _ hg g
+  have h := Subgroup.Normal.conj_mem _ hg g
   have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   rwa [e] at h
 
@@ -37,7 +37,7 @@ theorem inducedFunction_apply_of_index_two (N : Subgroup H) [N.Normal] (hN : N.i
     (f : N → ℂ) (hf : ∀ n m : N, f (m * n * m⁻¹) = f n) {s : H} (hs : s ∉ N) {x : H}
     (hx : x ∈ N) :
     inducedFunction N f x =
-      f ⟨x, hx⟩ + f ⟨s * x * s⁻¹, Subgroup.Normal.conj_mem inferInstance x hx s⟩ := by
+      f ⟨x, hx⟩ + f ⟨s * x * s⁻¹, Subgroup.Normal.conj_mem x hx s⟩ := by
   classical
   have hcard : (Nat.card N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   set F : H → ℂ := fun g => f ⟨g⁻¹ * x * g, Subgroup.Normal.conj_mem' inferInstance x hx g⟩
@@ -87,7 +87,7 @@ theorem inducedFunction_apply_of_index_two (N : Subgroup H) [N.Normal] (hN : N.i
     congr 1
     apply Subtype.ext
     simp
-  have e2 : F s⁻¹ = f ⟨s * x * s⁻¹, Subgroup.Normal.conj_mem inferInstance x hx s⟩ := by
+  have e2 : F s⁻¹ = f ⟨s * x * s⁻¹, Subgroup.Normal.conj_mem x hx s⟩ := by
     simp only [hF]
     congr 1
     apply Subtype.ext

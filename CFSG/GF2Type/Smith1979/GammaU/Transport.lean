@@ -25,8 +25,8 @@ theorem NLMem.inv {i : ℕ} {h : V12 ≃ₗ[ZMod 2] V12} (hh : NLMem i h) : NLMe
 theorem NLMem.mul {i : ℕ} {g h : V12 ≃ₗ[ZMod 2] V12} (hg : NLMem i g) (hh : NLMem i h) :
     NLMem i (g * h) where
   mem := mul_mem hg.mem hh.mem
-  fix := by rw [LinearEquiv.mul_apply, hh.fix, hg.fix]
-  d0 y := by rw [LinearEquiv.mul_apply, hg.d0, hh.d0]
+  fix := by rw [mul_apply_eq_comp, hh.fix, hg.fix]
+  d0 y := by rw [mul_apply_eq_comp, hg.d0, hh.d0]
   norm l := by
     rw [show g * h * l * (g * h)⁻¹ = g * (h * l * h⁻¹) * g⁻¹ by group, hg.norm, hh.norm]
 
@@ -97,11 +97,11 @@ theorem inFrame_conj {i : ℕ} {h : V12 ≃ₗ[ZMod 2] V12} (hh : NLMem i h)
     Viol.InFrame (compOf i) (h * u * h⁻¹) r₁ := by
   obtain ⟨r', hr', hr'x⟩ := hf
   have hm : RowsSet (compOf i) (u⁻¹ * l * u) := ⟨r', hr', fun x => by
-    rw [← hr'x x, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hl]⟩
+    rw [← hr'x x, mul_apply_eq_comp, mul_apply_eq_comp, hl]⟩
   obtain ⟨r'', hr'', hr''x⟩ := (hh.norm _).2 hm
   refine ⟨r'', hr'', fun x => ?_⟩
   rw [← hr''x x, ← hr₁]
-  simp only [LinearEquiv.mul_apply, mul_inv_rev, inv_inv, inv_apply_apply]
+  simp only [mul_apply_eq_comp, mul_inv_rev, inv_inv, inv_apply_apply]
 
 theorem f2Indep3_map {x y w : V12} (h : V12 ≃ₗ[ZMod 2] V12) (hi : Viol.F2Indep3 x y w) :
     Viol.F2Indep3 (h x) (h y) (h w) := fun a b c habc => hi a b c (h.injective (by
@@ -116,24 +116,24 @@ theorem violation_conj_of_gens {i : ℕ}
       ⟨r, hr, hanti, u₁, hu₁, u₂, hu₂, u₃, hu₃, hf₁, hf₂, hf₃, hind⟩
   · obtain ⟨l, hl, r₁, hr₁, hr₁l⟩ := exists_rows_conj_of_gens hcg hh hr
     refine Or.inl ⟨h * h₀ * h⁻¹, mem_map_conj.2 ⟨h₀, hh₀, rfl⟩, ?_, r₁, hr₁, ?_⟩
-    · rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hh.inv.fix, hfix, hh.fix]
+    · rw [mul_apply_eq_comp, mul_apply_eq_comp, hh.inv.fix, hfix, hh.fix]
     · rintro ⟨r', hr', hr'x⟩
       apply hnot
       have hm : RowsSet (compOf i) (h * (h₀ * l * h₀⁻¹) * h⁻¹) := ⟨r', hr', fun x => by
         rw [← hr'x x, ← hr₁l]
-        simp only [LinearEquiv.mul_apply, mul_inv_rev, inv_inv, inv_apply_apply]⟩
+        simp only [mul_apply_eq_comp, mul_inv_rev, inv_inv, inv_apply_apply]⟩
       obtain ⟨r'', hr'', hr''x⟩ := (hh.norm _).1 hm
       refine ⟨r'', hr'', fun x => ?_⟩
-      rw [← hr''x x, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hl]
+      rw [← hr''x x, mul_apply_eq_comp, mul_apply_eq_comp, hl]
   · exact absurd hr hrH
   · obtain ⟨l, hl, r₁, hr₁, hr₁l⟩ := exists_rows_conj_of_gens hcg hh hr
     refine Or.inr (Or.inr ⟨r₁, hr₁, fun x => ?_, h * u₁ * h⁻¹, mem_map_conj.2 ⟨u₁, hu₁, rfl⟩,
       h * u₂ * h⁻¹, mem_map_conj.2 ⟨u₂, hu₂, rfl⟩, h * u₃ * h⁻¹, mem_map_conj.2 ⟨u₃, hu₃, rfl⟩,
       inFrame_conj hh hl hr₁l hf₁, inFrame_conj hh hl hr₁l hf₂, inFrame_conj hh hl hr₁l hf₃, ?_⟩)
     · rw [← hr₁l, ← hr₁l]
-      simp only [LinearEquiv.mul_apply]
+      simp only [mul_apply_eq_comp]
       exact anti_conj hh.mem (f := l) (fun y => by rw [hl, hl]; exact hanti y) x
-    · simp only [LinearEquiv.mul_apply, hh.inv.fix]
+    · simp only [mul_apply_eq_comp, hh.inv.fix]
       exact f2Indep3_map h hind
 
 theorem violation_conj (hfr : CompFacts) {i : ℕ} (hi : i < 32)
@@ -231,9 +231,9 @@ theorem thetaU_conj {h : V12 ≃ₗ[ZMod 2] V12} (hh : h ∈ gammaU) :
     h * thetaU * h⁻¹ = thetaU ∨ h * thetaU * h⁻¹ = thetaU⁻¹ := by
   rcases gammaU_theta hh with ⟨h1, -⟩ | ⟨h1, -⟩
   · refine Or.inl (LinearEquiv.ext fun x => ?_)
-    simp only [LinearEquiv.mul_apply, thetaU_apply, h1, apply_inv_apply]
+    simp only [mul_apply_eq_comp, thetaU_apply, h1, apply_inv_apply]
   · refine Or.inr (LinearEquiv.ext fun x => ?_)
-    simp only [LinearEquiv.mul_apply, thetaU_apply, h1, apply_inv_apply, thetaU_inv_apply]
+    simp only [mul_apply_eq_comp, thetaU_apply, h1, apply_inv_apply, thetaU_inv_apply]
 
 theorem closure_theta_inv (S : Set (V12 ≃ₗ[ZMod 2] V12)) :
     Subgroup.closure (S ∪ {thetaU⁻¹}) = Subgroup.closure (S ∪ {thetaU}) := by
@@ -311,7 +311,7 @@ theorem census_conj_of {i : ℕ} (hi : i < 32) (h16964 : StepATFacts)
   have hs' : ∃ l ∈ Le.map (MulAut.conj h⁻¹).toMonoidHom, ∀ y, l y = linOfRows r0 y := by
     obtain ⟨l, hl, hlr⟩ := hs
     refine ⟨h⁻¹ * l * h⁻¹⁻¹, mem_map_conj.2 ⟨l, hl, rfl⟩, fun y => ?_⟩
-    rw [hrr, inv_inv, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hlr]
+    rw [hrr, inv_inv, mul_apply_eq_comp, mul_apply_eq_comp, hlr]
   have ha' : vecOf a0 ∈ De.map ((h⁻¹ : V12 ≃ₗ[ZMod 2] V12) : V12 →ₗ[ZMod 2] V12) :=
     ⟨vecOf a0, ha, hh.inv.fix⟩
   have hconj := closure_conj hh.inv Le

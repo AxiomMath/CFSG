@@ -341,7 +341,9 @@ theorem pair_facts {a b : Nat} (ha : a < 87) (hb : b < 87) {u v : PG}
   refine ⟨hcm', hm, fun q hq' => ?_⟩
   rw [← (hq q hq').2, hu q hq', hv _ (act_lt _ hq'), ← act_mul _ _ hq']
 
-theorem card_filter_E {E : Subgroup PG} [Fintype PG] [DecidablePred (· ∈ E)]
+noncomputable instance E16Fix_fintypePG : Fintype PG := Fintype.ofFinite PG
+
+theorem card_filter_E {E : Subgroup PG} [DecidablePred (· ∈ E)]
     (hcard : Nat.card E = 16) : (Finset.univ.filter fun z => z ∈ E ∧ z ≠ 1).card = 15 := by
   have e : (Finset.univ.filter fun z => z ∈ E ∧ z ≠ 1) = (Finset.univ.filter (· ∈ E)).erase 1 := by
     ext z
@@ -357,7 +359,6 @@ theorem mask_of_le_Sg {E : Subgroup PG} (hES : E ≤ Sg) (h2 : ∀ x ∈ E, x * 
       (∀ x ∈ xs, ∃ z ∈ E, ∀ q < 100, IF x q = act 100 z q) ∧
       ∀ z ∈ E, z ≠ 1 → ∃ x ∈ xs, ∀ q < 100, IF x q = act 100 z q := by
   classical
-  have : Fintype PG := Fintype.ofFinite PG
   have hc : ∀ {a b : PG}, a ∈ E → b ∈ E → a * b = b * a := fun ha hb => comm_of_sq h2 ha hb
   have hι : ∀ z : PG, ∃ i, z ∈ E → z ≠ 1 → i < 87 ∧ ∀ q < 100, IF i q = act 100 z q := by
     intro z

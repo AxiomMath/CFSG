@@ -99,8 +99,8 @@ theorem no_strong : ∀ B, ¬ IsStrongFFStarOffender (autI h.hVe (pCoreOf 2 P)) 
   unfold rAV at hr
   have h8 : rk ↥B = 3 := by
     unfold rk
-    rw [hA.card]
-    exact padicValNat.prime_pow (p := 2) 3
+    rw [hA.card, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow (p := 2) 3
   rw [hA.rk, h8] at hr
   norm_num at hr
 

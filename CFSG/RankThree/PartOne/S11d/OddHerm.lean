@@ -70,7 +70,7 @@ theorem orth_invariantH (hAB : ∀ v w, B (A v) (A w) = B v w) (hA : A ^ p = 1) 
   rw [Submodule.mem_orthogonalBilin] at hv ⊢
   intro m hm
   have hx : A ((A ^ (p - 1)) m) = m := by
-    rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp, hA, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp, hA, one_apply_eq_self]
   have hx' : (A ^ (p - 1)) m ∈ M := invariant_pow hM _ m hm
   calc B m (A v) = B (A ((A ^ (p - 1)) m)) (A v) := by rw [hx]
     _ = B ((A ^ (p - 1)) m) v := hAB _ _
@@ -218,8 +218,8 @@ theorem exists_independentH (hpp : p.Prime) (hH : ∀ x y, B y x = σ (B x y))
     | zero => intro m hm z hz; simp
     | succ i ih =>
       intro m hm z hz
-      rw [pow_succ, Module.End.mul_apply, map_add u m z, hu1 m hm, hu2 z hz,
-        ih _ (hMinv m hm) z hz, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, map_add u m z, hu1 m hm, hu2 z hz,
+        ih _ (hMinv m hm) z hz, pow_succ, mul_apply_eq_comp]
   have hiso : ∀ v w, B (u v) (u w) = B v w := by
     intro v w
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec v
@@ -231,7 +231,7 @@ theorem exists_independentH (hpp : p.Prime) (hH : ∀ x y, B y x = σ (B x y))
   have hcomm : u * A = A * u := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨m, hm, z, hz, rfl⟩ := hdec v
-    simp only [Module.End.mul_apply, map_add]
+    simp only [mul_apply_eq_comp, map_add]
     rw [hu1 (A m) (hMinv m hm), hu2 (A z) (hNinv z hz), hu1 m hm, hu2 z hz]
   have hup : u ^ p = 1 := by
     refine LinearMap.ext fun v => ?_
@@ -252,17 +252,17 @@ theorem exists_independentH (hpp : p.Prime) (hH : ∀ x y, B y x = σ (B x y))
     exact W.sub_mem hwW (hMW hm)
   have hj : p ∣ j := by
     have h1 := congrArg (fun f : Module.End K V => f z) hij
-    simp only [Module.End.mul_apply, Module.End.one_apply] at h1
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at h1
     have h2 := hpow i 0 M.zero_mem ((A ^ j) z) (invariant_pow hNinv j z hzN)
     rw [zero_add, map_zero, zero_add] at h2
     rw [h2] at h1
     exact dvd_of_pow_fixed hpp hp hA hzW hz0 h1
   have hij' : p ∣ i + j := by
     have h1 := congrArg (fun f : Module.End K V => f m) hij
-    simp only [Module.End.mul_apply, Module.End.one_apply] at h1
+    simp only [mul_apply_eq_comp, one_apply_eq_self] at h1
     have h2 := hpow i ((A ^ j) m) (invariant_pow hMinv j m hm) 0 N.zero_mem
     rw [add_zero, add_zero] at h2
-    rw [h2, ← Module.End.mul_apply, ← pow_add] at h1
+    rw [h2, ← mul_apply_eq_comp, ← pow_add] at h1
     exact dvd_of_pow_fixed hpp hp hA (hMW hm) hm0 h1
   exact ⟨(Nat.dvd_add_left hj).mp hij', hj⟩
 

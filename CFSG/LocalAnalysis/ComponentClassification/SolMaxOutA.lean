@@ -12,14 +12,14 @@ open scoped commutatorElement
 theorem eq_bot_of_perfect_of_le_range {G G' : Type*} [Group G] [Group G'] [Group.IsSolvable G]
     (f : G →* G') {K : Subgroup G'} (hK : ⁅K, K⁆ = K) (hKf : K ≤ f.range) : K = ⊥ := by
   obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := G)
-  have h1 : ∀ j : ℕ, K ≤ (derivedSeries G j).map f := by
+  have h1 : ∀ j : ℕ, K ≤ (Subgroup.derivedSeries G j).map f := by
     intro j
     induction j with
     | zero =>
-      rw [derivedSeries_zero, ← MonoidHom.range_eq_map]
+      rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map]
       exact hKf
     | succ j ih =>
-      rw [derivedSeries_succ, Subgroup.map_commutator, ← hK]
+      rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hK]
       exact commutator_mono ih ih
   have h2 := h1 k
   rw [hk, Subgroup.map_bot] at h2
@@ -44,7 +44,7 @@ theorem le_coreActionKernel_of_le_centralizer_of_ne_one (hρ : IsPermAction θ �
   have hAK₀ : A ≤ K₀ := by
     rintro _ ⟨y, hy, rfl⟩
     refine mem_inf.2 ⟨?_, ?_⟩
-    · rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    · rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (mem_centralizer_singleton_iff.mp (hLs hy))
     · have hyo : (y : X) ∈ oddGen L := by rw [oddGen_eq_of_perfect hperf]; exact hy

@@ -106,15 +106,15 @@ theorem ggSeitzExc_quotComponent_equiv
     (Group.isSolvable_of_isSolvable_injective (f := eM.symm.toMonoidHom) eM.symm.injective))
   have hQ := ggIsSolvable_quot_inf_generalizedFitting hSch hyp
   obtain ⟨k, hk⟩ := ggExists_derivedSeries_le_of_isSolvable N hQ
-  have hk' : derivedSeries ↥H (k + 1) ≤ M := by
-    rw [derivedSeries_succ]
+  have hk' : Subgroup.derivedSeries ↥H (k + 1) ≤ M := by
+    rw [Subgroup.derivedSeries_succ]
     exact Subgroup.commutator_mono hk hk
   set Q : Subgroup ↥H := CFSG.pCore 2 ↥H with hQdef
   set π : ↥H →* GGHypQuot H := QuotientGroup.mk' Q with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Q
   have hCM : C ≤ M.map π := by
     have h1 := ggLe_derivedSeries_of_perfect (ggComponent_perfect hC) (k + 1)
-    rw [← map_derivedSeries_eq hπs (k + 1)] at h1
+    rw [← Subgroup.map_derivedSeries_eq hπs (k + 1)] at h1
     exact h1.trans (Subgroup.map_mono hk')
   have hMQ : Q.subgroupOf M = ⊥ := by
     have hQn : (Q.subgroupOf M).Normal := Subgroup.Normal.subgroupOf inferInstance M

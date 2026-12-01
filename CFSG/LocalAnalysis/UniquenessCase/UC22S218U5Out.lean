@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.U5K.Kf.Assist
 import CFSG.RankThree.PartOne.U5K.Kf.Std
 import CFSG.RankThree.PartOne.U5K.Kf.Atil
 import CFSG.RankThree.PartOne.U5K.Kf.Diagz
+public import CFSG.Foundations.FactPrime
 
 public section
 
@@ -21,7 +22,7 @@ section Model
 
 variable {n : ℕ} {K : Type} [Field K]
 
-private theorem u5_frame (h : UnitaryFieldData 2 n K) (h5 : 5 ∣ 2 ^ n + 1) [Fact (Nat.Prime 5)]
+private theorem u5_frame (h : UnitaryFieldData 2 n K) (h5 : 5 ∣ 2 ^ n + 1)
     (V : Subgroup (MulAut (primeFormP h (idGram K 5)))) (hV : IsElementaryAbelian 5 ↥V)
     (hVc : Nat.card V = 5 ^ 4) (hD : V ≤ primeFormD h (idGram K 5)) :
     ∃ (Z : ZetaData h 5) (P : primeFormUnitary h (idGram K 5)),

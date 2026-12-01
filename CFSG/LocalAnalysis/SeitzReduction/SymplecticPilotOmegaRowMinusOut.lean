@@ -28,11 +28,11 @@ theorem frobeniusEquiv_pow_ne_one {K : Type} [Field K] [Finite K] [CharP K 2] {f
     rw [CFSG.RankThree.PartOne.AUTSL.frobeniusEquiv_pow_apply] at h1
     exact h1
   have hp : 1 < 2 ^ m := Nat.one_lt_two_pow hm0.ne'
-  apply FiniteField.X_pow_card_sub_X_ne_zero K hp
-  refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ Finset.univ
+  apply Polynomial.X_pow_sub_X_ne_zero (R := K) hp
+  refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' (R := K) _ Finset.univ
     (fun x _ => ?_) ?_
   · simp [hx x]
-  · rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hp, Finset.card_univ,
+  · rw [Polynomial.natDegree_X_pow_sub_X (R := K) hp, Finset.card_univ,
       ← Nat.card_eq_fintype_card, hK]
     exact Nat.pow_lt_pow_right (by norm_num) hmf
 

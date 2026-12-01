@@ -126,10 +126,10 @@ theorem secTuple_mem_secM {μ : Lˣ} (hμ : (μ : L) ^ 2 + μ + 1 = 0) :
   have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2
   rw [← graphCentralizer_secElt_eq h2 hμ]
   refine Subgroup.mem_inf.2 ⟨(exceptional_Lang_adjoint_diagonal_lift TwistTag.D4.tag L _).1, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, secElt, mul_assoc _ (diagramMap TwistTag.D4 L),
-    ← diagramMap_commute_secTuple]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, secElt,
+    mul_assoc _ (diagramMap TwistTag.D4 L), ← diagramMap_commute_secTuple]
 
-theorem exists_secM_lang [Fact (Nat.Prime 2)] {μ : Lˣ} (hμ : (μ : L) ^ 2 + μ + 1 = 0) {f : ℕ}
+theorem exists_secM_lang {μ : Lˣ} (hμ : (μ : L) ^ 2 + μ + 1 = 0) {f : ℕ}
     (hf : 1 ≤ f) (hFr : iterateFrobenius L 2 f (μ : L) = μ) :
     ∃ w ∈ secM μ, w⁻¹ * twistHom TwistTag.D4 L (iterateFrobenius L 2 f) w =
       rootDiagUnit TwistTag.D4.tag (secTuple μ) := by
@@ -232,7 +232,7 @@ theorem map_graphCentralizer_eq (L : Type) [Field L] [Algebra K L] [Algebra.IsAl
     obtain ⟨hgG, hgc⟩ := Subgroup.mem_inf.1 hg
     rw [Subgroup.mem_centralizer_singleton_iff] at hgc
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨baseChangeGL_mem_adjointGroup _ hgG, ?_⟩, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hgc]
+    · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hgc]
     · exact units_map_entrywiseHom_baseChangeGL_algebraMap Fr hFr g
   · intro hh
     obtain ⟨hh1, hhF⟩ := Subgroup.mem_inf.1 hh

@@ -387,7 +387,7 @@ theorem exists_j2Model_hom {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) (hKn
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, ?_⟩
     show ρ y ∈ Subgroup.centralizer {permTwoA}
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hρc₀, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hρc₀, ← map_mul, ← map_mul]
     exact congrArg ρ ((Subgroup.mem_centralizer_iff.1 hy) c₀ hc₀Z).symm
   have hCK0 : ∀ k ∈ K, k * c₀ = c₀ * k →
       k ∈ Subgroup.centralizer (((Subgroup.center S).map S.subtype) : Set Y) := by

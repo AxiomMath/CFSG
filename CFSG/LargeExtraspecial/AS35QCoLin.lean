@@ -30,7 +30,7 @@ theorem two_pow_modEq [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime]
     | zero => intro w; rfl
     | succ k ih =>
       intro w
-      rw [pow_succ', pow_succ', LinearEquiv.mul_apply]
+      rw [pow_succ', pow_succ', mul_apply_eq_comp]
       exact congrArg g (ih w)
   have hf : f ^ p ^ 1 = 1 := by
     funext w
@@ -123,7 +123,7 @@ theorem fixSpace_inf_commSpace {g : V ≃ₗ[ZMod 2] V} {n : ℕ} (hn : Odd n) (
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ', LinearEquiv.mul_apply, ih, map_add, map_nsmul, hvf, hgw,
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_nsmul, hvf, hgw,
         add_nsmul, one_nsmul]; abel
   have h := key n
   rw [hg, odd_nsmul_eq hn] at h
@@ -179,13 +179,13 @@ omit [FiniteDimensional (ZMod 2) V]
 theorem apply_mem_fixSpace {g k : V ≃ₗ[ZMod 2] V} (h : g * k = k * g) {v : V}
     (hv : v ∈ fixSpace k) : g v ∈ fixSpace k := by
   rw [mem_fixSpace] at hv ⊢
-  rw [← LinearEquiv.mul_apply, ← h, LinearEquiv.mul_apply, hv]
+  rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp, hv]
 
 theorem apply_mem_commSpace {g k : V ≃ₗ[ZMod 2] V} (h : g * k = k * g) {v : V}
     (hv : v ∈ commSpace k) : g v ∈ commSpace k := by
   obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
   refine mem_commSpace.mpr ⟨g w, ?_⟩
-  rw [map_sub, ← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, h]
+  rw [map_sub, ← mul_apply_eq_comp, ← mul_apply_eq_comp, h]
 
 theorem fixSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
     fixSpace (P * g * P⁻¹) = (fixSpace g).map (P : V →ₗ[ZMod 2] V) := by
@@ -196,11 +196,11 @@ theorem fixSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
     refine ⟨P⁻¹ v, ?_, ?_⟩
     · rw [mem_fixSpace]
       have := congrArg (P⁻¹ : V ≃ₗ[ZMod 2] V) h
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     · simp
   · rintro ⟨w, hw, rfl⟩
     rw [mem_fixSpace] at hw
-    simp [LinearEquiv.mul_apply, hw]
+    simp [hw]
 
 theorem commSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
     commSpace (P * g * P⁻¹) = (commSpace g).map (P : V →ₗ[ZMod 2] V) := by
@@ -209,11 +209,11 @@ theorem commSpace_conj (P g : V ≃ₗ[ZMod 2] V) :
   constructor
   · rintro ⟨w, rfl⟩
     refine ⟨g (P⁻¹ w) - P⁻¹ w, sub_mem_commSpace _ _, ?_⟩
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨x, rfl⟩ := mem_commSpace.mp hw
     refine ⟨P x, ?_⟩
-    simp [LinearEquiv.mul_apply]
+    simp [mul_apply_eq_comp]
 
 theorem one_apply' (v : V) : (1 : V ≃ₗ[ZMod 2] V) v = v := rfl
 
@@ -221,10 +221,10 @@ theorem neg_eq_self' (v : V) : -v = v :=
   neg_eq_of_add_eq_zero_left (by rw [← two_nsmul]; exact two_nsmul_eq_zero v)
 
 theorem mul_inv_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v := by
-  rw [← LinearEquiv.mul_apply, mul_inv_cancel, one_apply']
+  rw [← mul_apply_eq_comp, mul_inv_cancel, one_apply']
 
 theorem inv_mul_apply (g : V ≃ₗ[ZMod 2] V) (v : V) : g⁻¹ (g v) = v := by
-  rw [← LinearEquiv.mul_apply, inv_mul_cancel, one_apply']
+  rw [← mul_apply_eq_comp, inv_mul_cancel, one_apply']
 
 theorem fixSpace_inv (g : V ≃ₗ[ZMod 2] V) : fixSpace g⁻¹ = fixSpace g := by
   ext v
@@ -256,7 +256,7 @@ omit [FiniteDimensional (ZMod 2) V]
 
 theorem pow_three_apply {g : V ≃ₗ[ZMod 2] V} (hg : g ^ 3 = 1) (v : V) : g (g (g v)) = v := by
   have := congrArg (fun h : V ≃ₗ[ZMod 2] V => h v) hg
-  simpa [pow_succ, LinearEquiv.mul_apply] using this
+  simpa [pow_succ, mul_apply_eq_comp] using this
 
 theorem sq_add_add_eq_zero {g : V ≃ₗ[ZMod 2] V} (hg : g ^ 3 = 1) {U : Submodule (ZMod 2) V}
     (hU : ∀ u ∈ U, g u ∈ U) (hfree : U ⊓ fixSpace g = ⊥) {u : V} (hu : u ∈ U) :
@@ -325,7 +325,7 @@ theorem le_sup_split {A B : V ≃ₗ[ZMod 2] V} (hA : A ^ 3 = 1) (hB : B ^ 3 = 1
     (hUB : ∀ u ∈ U, B u ∈ U) (hfA : U ⊓ fixSpace A = ⊥) (hfB : U ⊓ fixSpace B = ⊥) :
     U ≤ (U ⊓ fixSpace (A * B)) ⊔ (U ⊓ fixSpace (A * B * B)) := by
   have hc : ∀ v, A (B v) = B (A v) := fun v => by
-    rw [← LinearEquiv.mul_apply, hAB, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hAB, mul_apply_eq_comp]
   intro x hx
   have hAx := eq_add_of_add_add (sq_add_add_eq_zero hA hUA hfA hx)
   have hBx := eq_add_of_add_add (sq_add_add_eq_zero hB hUB hfB hx)
@@ -337,12 +337,12 @@ theorem le_sup_split {A B : V ≃ₗ[ZMod 2] V} (hA : A ^ 3 = 1) (hB : B ^ 3 = 1
   have h1 : x + y + A (B y) ∈ U ⊓ fixSpace (A * B) := by
     refine Submodule.mem_inf.mpr ⟨U.add_mem (U.add_mem hx (hUA _ (hUB _ hx)))
       (hUA _ (hUB _ (hUA _ (hUB _ hx)))), ?_⟩
-    rw [mem_fixSpace, LinearEquiv.mul_apply, map_add, map_add, map_add, map_add, hy, hC3]
+    rw [mem_fixSpace, mul_apply_eq_comp, map_add, map_add, map_add, map_add, hy, hC3]
     abel
   have h2 : y + A (B y) ∈ U ⊓ fixSpace (A * B * B) := by
     refine Submodule.mem_inf.mpr ⟨U.add_mem (hUA _ (hUB _ hx))
       (hUA _ (hUB _ (hUA _ (hUB _ hx)))), ?_⟩
-    rw [mem_fixSpace, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mem_fixSpace, mul_apply_eq_comp, mul_apply_eq_comp]
     exact split_aux hA hB hc hAx hBx hABx
   have e : x = (x + y + A (B y)) + (y + A (B y)) := by
     have h := two_nsmul_eq_zero (y + A (B y))
@@ -360,8 +360,8 @@ theorem inf_split_eq_bot {A B : V ≃ₗ[ZMod 2] V} {U : Submodule (ZMod 2) V}
   obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.mp hv
   obtain ⟨hvU, h1⟩ := Submodule.mem_inf.mp hv1
   have h2 := (Submodule.mem_inf.mp hv2).2
-  rw [mem_fixSpace, LinearEquiv.mul_apply] at h1
-  rw [mem_fixSpace, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at h2
+  rw [mem_fixSpace, mul_apply_eq_comp] at h1
+  rw [mem_fixSpace, mul_apply_eq_comp, mul_apply_eq_comp] at h2
   have hB : B v = v := by
     have := h2.trans h1.symm
     exact B.injective (A.injective this)
@@ -405,27 +405,27 @@ theorem finrank_split {A B S : V ≃ₗ[ZMod 2] V} (hA : A ^ 3 = 1) (hB : B ^ 3 
   have h3B := pow_three_apply hB
   have hBS : ∀ v, B (S v) = S (B (B v)) := fun v => by
     have e1 : S (B (S v)) = B (B v) := by
-      rw [← LinearEquiv.mul_apply S B, hSB, LinearEquiv.mul_apply, LinearEquiv.mul_apply,
-        ← LinearEquiv.mul_apply S S, hS2, one_apply']
+      rw [← mul_apply_eq_comp S B, hSB, mul_apply_eq_comp, mul_apply_eq_comp,
+        ← mul_apply_eq_comp S S, hS2, one_apply']
     have := congrArg S e1
-    rwa [← LinearEquiv.mul_apply S S, hS2, one_apply'] at this
+    rwa [← mul_apply_eq_comp S S, hS2, one_apply'] at this
   have hSA' : ∀ v, S (A v) = A (S v) := fun v => by
-    rw [← LinearEquiv.mul_apply, hSA, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hSA, mul_apply_eq_comp]
   have hSB' : ∀ v, S (B v) = B (B (S v)) := fun v => by
-    rw [← LinearEquiv.mul_apply, hSB, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, hSB, mul_apply_eq_comp, mul_apply_eq_comp]
   have h12 : ∀ w ∈ U ⊓ fixSpace (A * B), S w ∈ U ⊓ fixSpace (A * B * B) := by
     intro w hw
     obtain ⟨hwU, hwf⟩ := Submodule.mem_inf.mp hw
-    rw [mem_fixSpace, LinearEquiv.mul_apply] at hwf
+    rw [mem_fixSpace, mul_apply_eq_comp] at hwf
     refine Submodule.mem_inf.mpr ⟨hUS w hwU, ?_⟩
-    rw [mem_fixSpace, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hBS w, hBS (B (B w)),
+    rw [mem_fixSpace, mul_apply_eq_comp, mul_apply_eq_comp, hBS w, hBS (B (B w)),
       h3B (B w), ← hSA' (B w), hwf]
   have h21 : ∀ w ∈ U ⊓ fixSpace (A * B * B), S w ∈ U ⊓ fixSpace (A * B) := by
     intro w hw
     obtain ⟨hwU, hwf⟩ := Submodule.mem_inf.mp hw
-    rw [mem_fixSpace, LinearEquiv.mul_apply, LinearEquiv.mul_apply] at hwf
+    rw [mem_fixSpace, mul_apply_eq_comp, mul_apply_eq_comp] at hwf
     refine Submodule.mem_inf.mpr ⟨hUS w hwU, ?_⟩
-    rw [mem_fixSpace, LinearEquiv.mul_apply, hBS w, ← hSA' (B (B w)), hwf]
+    rw [mem_fixSpace, mul_apply_eq_comp, hBS w, ← hSA' (B (B w)), hwf]
   have hd := le_antisymm (finrank_le_of_map_le S h12) (finrank_le_of_map_le S h21)
   have hsup : U = (U ⊓ fixSpace (A * B)) ⊔ (U ⊓ fixSpace (A * B * B)) :=
     le_antisymm (le_sup_split hA hB hAB hUA hUB hfA hfB) (sup_le inf_le_left inf_le_left)

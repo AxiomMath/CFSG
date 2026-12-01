@@ -15,9 +15,10 @@ namespace KuHyp
 
 variable [Finite G] {T M H P : Subgroup G} {z : G}
 
-theorem exists_kuPolar_ne_zero [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutativeKuA]
-    [KuLeaf LeafHInfCentralizerKuA] [KuLeaf LeafEqKuAOfElemAbelian]
-    [KuLeaf LeafTInfCentralizerKuWLeKuA] [KuLeaf LeafKuV2LeKuW]
+theorem exists_kuPolar_ne_zero (hCard : KuLeaf LeafCardKuA)
+    (hComm : KuLeaf LeafIsMulCommutativeKuA) (hHC : KuLeaf LeafHInfCentralizerKuA)
+    (hEq : KuLeaf LeafEqKuAOfElemAbelian) (hTC : KuLeaf LeafTInfCentralizerKuWLeKuA)
+    (hV2W : KuLeaf LeafKuV2LeKuW)
     (h : KuHyp G T M H P z) {y : G} (hy : y ∈ kuA P H)
     (hy1 : y ≠ 1) : ∃ x ∈ kuA P H, kuPolar P H z x y ≠ 0 := by
   by_contra hcon
@@ -27,8 +28,8 @@ theorem exists_kuPolar_ne_zero [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutative
     by_cases he1 : e = 1
     · rw [he1]
       exact (kuW P H).one_mem
-    obtain ⟨d, hd, hde⟩ := h.conj_transitive_kuA he he1
-    obtain ⟨c, hc, hcy⟩ := h.conj_transitive_kuA hy hy1
+    obtain ⟨d, hd, hde⟩ := h.conj_transitive_kuA hCard hComm hHC hEq hTC hV2W he he1
+    obtain ⟨c, hc, hcy⟩ := h.conj_transitive_kuA hCard hComm hHC hEq hTC hV2W hy hy1
     have hk : d * c⁻¹ ∈ kuN P H := Subgroup.mul_mem _ hd (Subgroup.inv_mem _ hc)
     have hkinv : (d * c⁻¹)⁻¹ ∈ kuN P H := Subgroup.inv_mem _ hk
     have hke : (d * c⁻¹) * y * (d * c⁻¹)⁻¹ = e := by
@@ -43,7 +44,7 @@ theorem exists_kuPolar_ne_zero [KuLeaf LeafCardKuA] [KuLeaf LeafIsMulCommutative
     rw [← hke]
     exact h1
   have hcard := Subgroup.card_le_of_le hAW
-  rw [h.card_kuA, h.card_kuW] at hcard
+  rw [h.card_kuA hCard, h.card_kuW] at hcard
   omega
 
 end KuHyp

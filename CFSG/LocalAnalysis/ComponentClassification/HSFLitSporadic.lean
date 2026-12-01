@@ -16,6 +16,7 @@ public section
 namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Blueprint CFSG.Certificates CFSG.Sporadic.Schreier CFSG.ClassicalInvolution
+open Certificates.certificate3085 (lySeed)
 
 theorem excluded_M12 : ∀ y : NativeSporadic.M12, orderOf y = 2 → Excluded y := by
   obtain ⟨hcov, hcent⟩ := m12_cover_and_centralizers
@@ -131,14 +132,14 @@ theorem excluded_McL : ∀ y : NativeSporadic.McL, orderOf y = 2 → Excluded y 
       McLProof.K_quasisimple.1)
 
 theorem excluded_Ly : ∀ y : NativeSporadic.Ly, orderOf y = 2 → Excluded y := by
-  refine excluded_of_mulEquiv_all (Y := ↥Sporadic.Ly.J) ?e ?_
-  case e => exact Sporadic.Ly.lyEquivJ
+  refine excluded_of_mulEquiv_all (Y := ↥(Sporadic.Ly.J lySeed)) ?e ?_
+  case e => exact Sporadic.Ly.lyEquivJ lySeed
   intro y hy
   obtain ⟨hCK, hq, -, -⟩ := LyProof.K_facts
   obtain ⟨hSp, hidx⟩ := LyProof.S_sylow
   obtain ⟨-, hcover⟩ := LyProof.S_facts
   have hz : Excluded LyProof.zJ := Or.inr (Or.inr (Or.inl (by rw [hCK]; exact hq)))
-  have hSz : ∀ s ∈ LyProof.SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup Sporadic.Ly.J),
+  have hSz : ∀ s ∈ LyProof.SJ, orderOf s = 2 → ∃ c ∈ (⊤ : Subgroup (Sporadic.Ly.J lySeed)),
       s = c * LyProof.zJ * c⁻¹ := by
     intro s hs hord
     have hss : s * s = 1 := by

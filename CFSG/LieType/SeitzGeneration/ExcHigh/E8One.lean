@@ -53,7 +53,7 @@ theorem not_dvd_index_E8_of_dvd_sub_one {p q : ℕ} (hp : p.Prime) (hp7 : 7 ≤ 
 section Index
 
 
-theorem parabolicSum_E8_univ [Fintype (WeylGroup .E8)] (q : ℕ) :
+theorem parabolicSum_E8_univ (q : ℕ) :
     parabolicSum .E8 Set.univ q = parabolicSum .E8 (maskSet .E8 127) q *
       (geomSum 24 1 q * geomSum 2 10 q * geomSum 5 6 q) := by
   have h255 := parabolicSum_eq_of_chainCheck q _ _ e8Chain_check
@@ -70,7 +70,7 @@ section RelIndex
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem relIndex_parabolicSubgroup_E8 [Fintype (WeylGroup .E8)] :
+theorem relIndex_parabolicSubgroup_E8 :
     (parabolicSubgroup .E8 K (maskSet .E8 127)).relIndex (adjointGroup .E8 K) =
       geomSum 24 1 (Nat.card K) * geomSum 2 10 (Nat.card K) * geomSum 5 6 (Nat.card K) := by
   have h := parabolicSum_univ_eq_mul_index (τ := .E8) (K := K) (maskSet .E8 127)

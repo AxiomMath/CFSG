@@ -119,7 +119,7 @@ theorem commute_of_thetaP {T : Subgroup Y} {x : Y} (hxT : x ∈ normalizer (T : 
         (thetaP L eP t * thetaP L eP x * (thetaP L eP t)⁻¹) * (thetaP L eP x)⁻¹ := by
       simp only [map_mul, map_inv, mul_assoc]
     rw [this]
-    exact mul_mem (Normal.conj_mem ‹D.Normal› _ hxD _) (inv_mem hxD)
+    exact mul_mem (‹D.Normal›.conj_mem _ hxD _) (inv_mem hxD)
   have h1 := hD _ hs hsD
   calc t * x = t * x * t⁻¹ * x⁻¹ * (x * t) := by group
     _ = x * t := by

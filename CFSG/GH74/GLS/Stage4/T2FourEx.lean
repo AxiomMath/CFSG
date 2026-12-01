@@ -32,7 +32,7 @@ theorem t2Par_mul {M C : Subgroup G} (hidx : M.relIndex C = 2) {x y : G} (hx : x
   change x * y ∈ M ↔ (x ∈ M ↔ y ∈ M) at key
   unfold t2Par
   by_cases hxM : x ∈ M <;> by_cases hyM : y ∈ M <;> simp [hxM, hyM] at key ⊢ <;> simp [key]
-  all_goals decide
+  decide
 
 theorem t2Par_inv {M : Subgroup G} (g : G) : t2Par M g⁻¹ = t2Par M g := by
   classical

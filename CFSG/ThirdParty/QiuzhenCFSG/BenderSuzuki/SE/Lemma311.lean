@@ -61,7 +61,9 @@ private theorem lemma311_conjugates_eq_inv_of_fixedPoint_free_involution
   have hdC : d ∈ Subgroup.centralizer ({z} : Set G) := by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have hmul := congrArg (fun t : G => t * z) hdFix
-    simpa [mul_assoc] using hmul.symm
+    show d * z = z * d
+    rw [← hmul]
+    group
   have hdBot : d ∈ F ⊓ Subgroup.centralizer ({z} : Set G) := ⟨hdF, hdC⟩
   have hdOne : d = 1 := by
     rw [hfixedFree] at hdBot
@@ -1475,7 +1477,9 @@ private theorem lemma311_quotient_centralizer_le_map
   have hdC : (dO : G) ∈ Subgroup.centralizer ({z} : Set G) := by
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     have hmul := congrArg (fun t : G => t * z) hdConj
-    simpa [mul_assoc] using hmul.symm
+    show (dO : G) * z = z * (dO : G)
+    rw [← hmul]
+    group
   have hdoL : dO / oO ∈ L := by
     exact QuotientGroup.eq_iff_div_mem.mp hdEq
   have hdoN : (dO : G) / o ∈ N := by

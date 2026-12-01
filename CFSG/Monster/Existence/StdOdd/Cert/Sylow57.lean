@@ -119,7 +119,7 @@ theorem rgrpMat_mul
   rw [map_mul, ha, hb, toMat_mul]
 
 theorem sylowFusionCheck_sound
-    {p : ℕ} [Fact p.Prime] [Finite Rgrp] {x y : Rgrp}
+    {p : ℕ} [Fact p.Prime] {x y : Rgrp}
     {X Y : Native.Mat} {C r : ℕ → Native.Mat}
     (hx : rgrpMat x = toMat X) (hy : rgrpMat y = toMat Y)
     (hxp : orderOf x = p) (h : sylowFusionCheck p X Y C r = true) :

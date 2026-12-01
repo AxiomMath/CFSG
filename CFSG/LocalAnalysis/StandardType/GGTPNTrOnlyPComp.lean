@@ -151,7 +151,7 @@ theorem tpo_ggTPNOnlyAmb_le_of_pComp (hQ : GGPCompCentQuasisimple fun _ => True)
     have hSbot : S = ⊥ := by rw [← hSperf, hSS]
     have hsub : Subsingleton (↥S ⧸ Subgroup.center ↥S) := by
       rw [hSbot]
-      infer_instance
+      exact Quotient.instSubsingletonQuotient _
     have hnt : Nontrivial (↥S ⧸ Subgroup.center ↥S) := hquasiS.2.1.toNontrivial
     exact (not_subsingleton_iff_nontrivial (α := ↥S ⧸ Subgroup.center ↥S)).mpr hnt hsub
 

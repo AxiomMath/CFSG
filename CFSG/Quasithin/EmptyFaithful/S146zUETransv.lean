@@ -55,8 +55,8 @@ theorem mIdx_sup_le_one {X C Z : Subgroup G} (hXC : X ≤ C) (hC : Nat.card C = 
         rw [this, ← mul_assoc, hyy, one_mul]
         exact hz
   rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · simp [mIdx, h]
-  · simp [mIdx, h]
+  · simp [mIdx, h, Nat.padicValNat_def]
+  · simp [mIdx, h, Nat.padicValNat_def]
 
 end Sup
 

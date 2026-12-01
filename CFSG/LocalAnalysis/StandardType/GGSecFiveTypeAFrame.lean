@@ -13,7 +13,7 @@ open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.CurtisTits Spec
 theorem coxeterMatrix_A_apply {m : ℕ} (i j : Fin m) :
     coxeterMatrix (isFiniteType_A m) i j =
       if i = j then 1 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then 3 else 2 := by
-  simp only [coxeterMatrix, TauCeti.coxeterMatrixOfCartanMatrix_apply, CartanMatrix.A,
+  simp only [coxeterMatrix, CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, CartanMatrix.A,
     Matrix.of_apply]
   by_cases hij : i = j
   · subst hij

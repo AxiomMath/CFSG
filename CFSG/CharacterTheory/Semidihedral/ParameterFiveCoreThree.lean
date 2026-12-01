@@ -52,7 +52,7 @@ theorem sylow_le_centralizer {G : Type} [Group G] {n : ℕ} (hn : 4 ≤ n) {S : 
   rw [Subgroup.mem_centralizer_singleton_iff, ← hzt]
   have h := (Subgroup.mem_center_iff.mp (CFSG.Semidihedral.z_mem_center n hn)) (fS.symm ⟨x, hx⟩)
   have h' := congrArg (fun w => ((fS w : S) : G)) h
-  simpa only [map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply] using h'
+  simpa only [Commute, SemiconjBy, map_mul, Subgroup.coe_mul, MulEquiv.apply_symm_apply] using h'
 
 theorem involution_isConj_of_le {G : Type} [Group G] [Finite G]
     (hG : ∀ U : Subgroup G, U.index ≠ 2) {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G)
@@ -215,8 +215,8 @@ theorem theta_conj_eq_of_mem_centralizer
   have hDcard : Nat.card D = 36 := by
     have hDeq : D = C t ⊓ Subgroup.centralizer {s₀} := by
       ext x
-      rw [hmemD, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-        Subgroup.mem_centralizer_singleton_iff]
+      simp only [hmemD, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, Commute,
+        SemiconjBy]
     rw [hDeq]
     exact hD36
   have hTS : T ≤ (S : Subgroup G) := by
@@ -708,7 +708,7 @@ theorem card_oddCore_eq_one_of_extension
   obtain ⟨lam, hlam⟩ := hext G hG 4 hn S fS t ht hnonab hcentral hnc 5 1 Nat.prime_five
     (by decide) le_rfl hmodel (by rw [hG378, hC720, hD36]; norm_num) θ hθS hθT
   have hlam1 : ∀ g : G, lam g = 1 := fun g =>
-    Abelianization.commutator_subset_ker lam Group.IsPerfect.mem_commutator
+    Group.Abelianization.commutator_le_ker lam Group.IsPerfect.mem_commutator
   apply hι
   have h := hlam ((N t).subtype u)
   rw [hlam1] at h

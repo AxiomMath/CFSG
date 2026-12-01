@@ -45,9 +45,9 @@ theorem trivial_on_of_irred {U ι F : Type} [Group U] [Fintype ι] [DecidableEq 
         map_mul' := by
           intro s t
           ext w
-          simp [Matrix.mulVec_mulVec, Module.End.mul_apply] }
+          simp [Matrix.mulVec_mulVec] }
     obtain ⟨v, hv0, hvfix⟩ :=
-      Representation.exists_common_fixed_vector_of_isPGroup (k := F) (G := T) (V := W) 2 hT ρ
+      Representation.exists_common_fixed_vector_of_isPGroup (p := 2) hT ρ
     let P : Submodule F (ι → F) :=
       { carrier := {x | x ∈ W ∧ ∀ t : T, (j (t : U) : Matrix ι ι F).mulVec x = x}
         zero_mem' := ⟨W.zero_mem, by intro t; simp⟩

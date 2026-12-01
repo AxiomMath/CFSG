@@ -122,7 +122,7 @@ theorem fixedPointFree_factorConj [Finite L] [H.Normal] [K.Normal] [N.Normal]
     [Group.IsNilpotent ↥H] (hKH : K ≤ H)
     (hC : ∀ v ∈ E, v ≠ 1 → H ⊓ Subgroup.centralizer {v} = ⊥) (hu : u ∈ E) (hu1 : u ≠ 1) :
     MonoidHom.FixedPointFree (factorConj K N u : ↥K ⧸ N.subgroupOf K → ↥K ⧸ N.subgroupOf K) := by
-  have : Group.IsSolvable ↥H := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable ↥H := Group.IsNilpotent.to_isSolvable
   have : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKH)
   exact fixedPointFree_factorConj_of_isSolvable

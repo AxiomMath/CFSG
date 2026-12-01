@@ -38,7 +38,7 @@ theorem exists_centralizing_element_of_regular {ρ : G →* LGL 2 V} {T T₀ : S
       mul_mem' := by
         rintro a b ⟨ha, hfa⟩ ⟨hb, hfb⟩
         refine ⟨T.mul_mem ha hb, fun z hz => ?_⟩
-        rw [map_mul, LinearEquiv.mul_apply, hfb z hz, hfa z hz]
+        rw [map_mul, mul_apply_eq_comp, hfb z hz, hfa z hz]
       one_mem' := ⟨T.one_mem, fun z _ => by rw [map_one]; rfl⟩
       inv_mem' := by
         rintro a ⟨ha, hfa⟩
@@ -66,7 +66,7 @@ theorem exists_centralizing_element_of_regular {ρ : G →* LGL 2 V} {T T₀ : S
     have hwT : y⁻¹ * x ∈ T := T.mul_mem (T.inv_mem (hT₀ hy)) hx
     refine ⟨y, hy, y⁻¹ * x, ⟨hwT, ?_⟩, by group⟩
     have hw0 : ρ (y⁻¹ * x) z₀ = z₀ := by
-      rw [map_mul, LinearEquiv.mul_apply, ← hyz, map_inv]
+      rw [map_mul, mul_apply_eq_comp, ← hyz, map_inv]
       exact (ρ y).symm_apply_apply z₀
     intro z hz
     by_cases hz0 : z = 0

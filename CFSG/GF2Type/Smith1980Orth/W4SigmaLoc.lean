@@ -280,7 +280,7 @@ theorem exists_conj_eq_of_mem_V
     fun h => hcl0 hw hw1 hwz (congrArg Subtype.val h)
   have he : e₂ * e₁⁻¹ ∈ RmodN S D.g D.t := mul_mem he₂ (inv_mem he₁)
   have hevw : (e₂ * e₁⁻¹) ⟨S.cl v, hv.2⟩ = ⟨S.cl w, hw.2⟩ := by
-    rw [LinearEquiv.mul_apply, ← h₁, show e₁⁻¹ (e₁ (aV D.good.ht)) = aV D.good.ht from
+    rw [mul_apply_eq_comp, ← h₁, show e₁⁻¹ (e₁ (aV D.good.ht)) = aV D.good.ht from
       e₁.symm_apply_apply _, h₂]
   obtain ⟨r, hr, her⟩ := mem_RmodN.mp he
   obtain ⟨m, rfl⟩ := MonoidHom.mem_range.mp (Rbar_le_Mbar hr)

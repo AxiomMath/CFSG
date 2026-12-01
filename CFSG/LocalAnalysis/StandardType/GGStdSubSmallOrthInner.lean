@@ -85,7 +85,8 @@ theorem ggStdSubTwoTorusInnerSmall_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} 
   have hDC : D ≤ Subgroup.centralizer ({χ a₀} : Set R) := by
     rintro _ ⟨e, he, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hEcomp'.1 he)
-    rw [Subgroup.mem_centralizer_singleton_iff, ← ht', ← map_mul, ← map_mul, h1]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← ht', ← map_mul,
+      ← map_mul, h1.eq]
   have hCR := TableBUE.centralizer_map_eq_of_noTorsion ψ hψ hker hnp htp'
   have hDn : ∀ c ∈ Subgroup.centralizer ({χ a₀} : Set R), ∀ d ∈ D, c * d * c⁻¹ ∈ D := by
     intro c hc d hd

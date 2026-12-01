@@ -41,7 +41,7 @@ theorem card_N_centralizer :
     rw [CertificateChecks.KernelLC.Fi24B.pt_get hi] at hr ⊢
     have hP : PRep 504 9 (CertificateChecks.KernelLC.Fi24BN.T i)
         (permOfArr 504 (unpack 504 9 (CertificateChecks.KernelLC.Fi24BN.T i))) := prep_of_rep hr
-    rw [Subgroup.mem_centralizer_singleton_iff, beq_iff_eq,
+    rw [Subgroup.mem_centralizer_singleton_iff, beq_iff_eq, commute_iff_eq,
       ← comm_iff (by norm_num) (by norm_num) hP prep_Y.1]
 
 end CertificateChecks.KernelSpor.Fi24F4

@@ -779,7 +779,7 @@ private theorem lemma6_action_order_sync_of_brackets
         simp
     | succ k ih =>
         intro x
-        simpa only [pow_succ, LinearEquiv.mul_apply] using
+        simpa only [pow_succ, mul_apply_eq_comp] using
           (calc
             e ((R ^ k) (R x)) = (S ^ k) (e (R x)) := ih (R x)
             _ = (S ^ k) (S (e x)) := congrArg (fun y => (S ^ k) y) (he x))
@@ -810,7 +810,7 @@ private theorem lemma6_action_order_sync_of_brackets
         simp
     | succ k ih =>
         intro x y
-        simpa only [pow_succ, LinearEquiv.mul_apply] using
+        simpa only [pow_succ, mul_apply_eq_comp] using
           (calc
             B ((T ^ k) (T x)) ((T ^ k) (T y)) =
                 (S ^ k) (B (T x) (T y)) := ih (T x) (T y)
@@ -846,7 +846,7 @@ private theorem lemma6_action_order_sync_of_brackets
         simp
     | succ k ih =>
         intro x y
-        simpa only [pow_succ, LinearEquiv.mul_apply] using
+        simpa only [pow_succ, mul_apply_eq_comp] using
           (calc
             C ((T ^ k) (T x)) ((S ^ k) (S y)) =
                 (R ^ k) (C (T x) (S y)) := ih (T x) (S y)
@@ -1033,7 +1033,7 @@ private theorem lemma6_irreducible_pow_fixedPointFree
     change (T ^ k) x - x = 0 at hx
     change (T ^ k) (T x) - T x = 0
     have hcomm : (T ^ k) (T x) = T ((T ^ k) x) := by
-      simpa only [← LinearEquiv.mul_apply] using
+      simpa only [← mul_apply_eq_comp] using
         LinearEquiv.congr_fun (Commute.pow_self T k).eq x
     rw [hcomm, ← map_sub, hx, map_zero]
   rcases hV_irreducible D.ker hD_invariant with hD_bot | hD_top
@@ -1075,7 +1075,7 @@ private theorem lemma6_transitive_pow_fixedPointFree
       rw [← hj]
       calc
         (T ^ k) ((T ^ j) x) = (T ^ j) ((T ^ k) x) := by
-          rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
           exact LinearEquiv.congr_fun ((Commute.refl T).pow_pow k j).eq x
         _ = (T ^ j) x := by rw [hx]
   have hT_pow : T ^ k = 1 := by
@@ -1104,7 +1104,7 @@ private theorem lemma6_pow_fixedPointFree_transfer
         simp
     | succ j ih =>
         intro x
-        simpa only [pow_succ, LinearEquiv.mul_apply] using
+        simpa only [pow_succ, mul_apply_eq_comp] using
           (calc
             e ((S ^ j) (S x)) = (T ^ j) (e (S x)) := ih (S x)
             _ = (T ^ j) (T (e x)) :=
@@ -2326,7 +2326,7 @@ public theorem lemma6_irreducible_of_transitive
       induction j with
       | zero => simpa using hxW
       | succ j ih =>
-          simpa only [pow_succ', LinearEquiv.mul_apply] using hW _ ih
+          simpa only [pow_succ', mul_apply_eq_comp] using hW _ ih
     rw [← hk]
     exact hxpow k
 set_option backward.isDefEq.respectTransparency false in
@@ -2442,7 +2442,7 @@ public theorem lemma6_coordinate_unit_order
     induction k generalizing alpha with
     | zero => simp
     | succ k ih =>
-        rw [pow_succ, LinearEquiv.mul_apply, hcoordinates, ih]
+        rw [pow_succ, mul_apply_eq_comp, hcoordinates, ih]
         simp [lambdaUnit, pow_succ, mul_assoc]
   have hiff (k : ℕ) : T ^ k = 1 ↔ lambdaUnit ^ k = 1 := by
     constructor

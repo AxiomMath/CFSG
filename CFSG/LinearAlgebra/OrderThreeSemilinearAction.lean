@@ -179,7 +179,7 @@ theorem coordinateConj_linear_of_commute
   have hcommLin : gLin * zLin = zLin * gLin := by
     apply LinearEquiv.ext
     intro x
-    simp only [gLin, zLin, LinearEquiv.mul_apply]
+    simp only [gLin, zLin, mul_apply_eq_comp]
     rw [coordinateConjLin_apply, coordinateConjLin_apply,
       coordinateConjLin_apply, coordinateConjLin_apply,
       coordinateConj_z_eq_omega_smul e he x,
@@ -215,7 +215,7 @@ theorem coordinateConj_semilinear_of_conj_sq
   have hconjLin : gLin * zLin * gLin⁻¹ = zLin ^ 2 := by
     apply LinearEquiv.ext
     intro x
-    simp only [gLin, zLin, LinearEquiv.coe_inv, LinearEquiv.mul_apply, pow_two]
+    simp only [gLin, zLin, LinearEquiv.coe_inv, mul_apply_eq_comp, pow_two]
     rw [coordinateConjLin_apply, coordinateConjLin_apply,
       coordinateConjLin_symm_apply, coordinateConjLin_apply, coordinateConjLin_apply,
       coordinateConj_z_eq_omega_smul e he ((coordinateConj e g).symm x),

@@ -121,7 +121,7 @@ variable {Q Z : Type} [Group Q] [Group Z] {N : Subgroup Q} [N.Normal]
   e.symm.trans ((MulAut.conjNormal w).trans e)
 
 theorem conjAut_apply (e : ↥N ≃* Z) (w : Q) {y : Q} (hy : y ∈ N) :
-    conjAut e w (e ⟨y, hy⟩) = e ⟨w * y * w⁻¹, Subgroup.Normal.conj_mem inferInstance y hy w⟩ := by
+    conjAut e w (e ⟨y, hy⟩) = e ⟨w * y * w⁻¹, Subgroup.Normal.conj_mem (self := inferInstance) y hy w⟩ := by
   show e (MulAut.conjNormal w (e.symm (e ⟨y, hy⟩))) = _
   rw [MulEquiv.symm_apply_apply]
   congr 1

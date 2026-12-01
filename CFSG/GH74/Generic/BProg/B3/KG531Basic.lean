@@ -106,6 +106,7 @@ theorem kg531_mcl :
     fun K hK => CFSG.GH74.GLS.IVK.mclCt_isComponent_top hK
 
 open CFSG.Sporadic.Schreier CFSG.ClassicalInvolution CFSG.Sporadic.Ly in
+open Certificates.certificate3085 (lySeed) in
 theorem kg531_ly :
     KG531Empty (fun X _ => NativeSporadic.IsSporadic X .Ly) := by
   obtain ⟨hkey, hq, -, -⟩ := LyProof.K_facts
@@ -114,12 +115,12 @@ theorem kg531_ly :
   have hperf : Group.IsPerfect ↥LyProof.KJ := Group.isPerfect_def.2 hq.1
   intro S _ _ hS hnab hSL t B₁ B₂ p f h
   obtain ⟨e⟩ := hSL
-  let e' : S ≃* ↥J := e.trans lyEquivJ
+  let e' : S ≃* ↥(J lySeed) := e.trans (lyEquivJ lySeed)
   have hord : orderOf (e' t) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact h.t_ord
   have hSr : ∀ s ∈ LyProof.SJ, orderOf s = 2 →
-      ∃ c ∈ (⊤ : Subgroup J), s = c * LyProof.zJ * c⁻¹ := by
+      ∃ c ∈ (⊤ : Subgroup (J lySeed)), s = c * LyProof.zJ * c⁻¹ := by
     intro s hs hso
     have hss : s * s = 1 := by
       have := pow_orderOf_eq_one s
@@ -130,14 +131,14 @@ theorem kg531_ly :
       exact absurd hso (by norm_num)
     obtain ⟨C, hC⟩ := hcover s hs hss hs1
     exact ⟨C, Subgroup.mem_top C, hC⟩
-  obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup J) LyProof.SJ hSp hidx LyProof.zJ hSr (e' t)
-    (Subgroup.mem_top _) hord
+  obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup (J lySeed)) LyProof.SJ hSp hidx LyProof.zJ
+    hSr (e' t) (Subgroup.mem_top _) hord
   refine h.false_of_comp_top (C₀ := ↥LyProof.KJ) ?_ fun K hK => ?_
   · exact (CFSG.GH74.GLS.IVK.GHInv.centralizerEquivConj
-      (J : Subgroup (GL (Fin 111) (ZMod 5))) e' t
-      (t := ((LyProof.zJ : J) : GL (Fin 111) (ZMod 5)))
+      (J lySeed : Subgroup (GL (Fin 111) (ZMod 5))) e' t
+      (t := ((LyProof.zJ : J lySeed) : GL (Fin 111) (ZMod 5)))
       (g := (c : GL (Fin 111) (ZMod 5))) c.2 (by rw [hc]; simp)).trans
-      ((CFSG.GH74.GLS.IVK.GHInv.centralizerSubtypeEquiv J LyProof.zJ).symm.trans
+      ((CFSG.GH74.GLS.IVK.GHInv.centralizerSubtypeEquiv (J lySeed) LyProof.zJ).symm.trans
         (MulEquiv.subgroupCongr hkey))
   · exact CFSG.GH74.GLS.IVK.GHInv.isComponent_eq_top_of_perfect hperf
       (QuotientGroup.mk' (center ↥LyProof.KJ)) (QuotientGroup.mk'_surjective _) hq.2

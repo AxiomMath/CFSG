@@ -65,7 +65,7 @@ omit [Module.Finite k VJ] [Module.Finite k V₀] in
 private theorem conjSL_apply (z : (VJ × V₀) ≃ₗ[k] (VJ × V₀))
     (g : SpecialLinearGroup k (VJ × V₀)) (p : VJ × V₀) :
     conjSL z g p = z (g (z⁻¹ p)) := by
-  simp only [conjSL, SpecialLinearGroup.coe_mk, LinearEquiv.mul_apply]
+  simp only [conjSL, SpecialLinearGroup.coe_mk, mul_apply_eq_comp]
   rfl
 
 omit [Module.Finite k VJ] [Module.Finite k V₀] in
@@ -188,7 +188,7 @@ theorem diagE_comm_modelJ (s : Eˣ) {g : SpecialLinearGroup k (VJ × V₀)}
   apply LinearEquiv.ext
   intro p
   obtain ⟨v, w⟩ := p
-  simp only [LinearEquiv.mul_apply, blockSLE_apply, diagE_apply, map_smul]
+  simp only [mul_apply_eq_comp, blockSLE_apply, diagE_apply, map_smul]
 
 omit [Module.Finite k VJ] [Module.Finite k V₀] in
 theorem diagY_conj_mem_modelA1 (y : V₀ ≃ₗ[k] V₀) {g : SpecialLinearGroup k (VJ × V₀)}
@@ -242,7 +242,7 @@ theorem diagY_comm_modelK1 (y : V₀ ≃ₗ[k] V₀) {g : SpecialLinearGroup k (
   apply LinearEquiv.ext
   intro p
   obtain ⟨v, w⟩ := p
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp]
   rw [modelK1_apply g hg v w]
   rw [show diagY y (v, w) = (v, y w) from diagY_apply y v w]
   rw [modelK1_apply g hg v (y w)]

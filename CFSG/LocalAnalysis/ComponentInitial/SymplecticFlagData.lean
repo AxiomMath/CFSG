@@ -143,7 +143,7 @@ theorem mem_borelSubgroup_iff_isoFlag {g : StatedSp r K} :
 theorem mul_apply_self_of_isUpperTriangular {A D : Matrix (Fin r) (Fin r) K}
     (hA : A.IsUpperTriangular) (hD : D.IsUpperTriangular) (i : Fin r) :
     (A * D) i i = A i i * D i i := by
-  rw [mul_apply, Finset.sum_eq_single i]
+  rw [Matrix.mul_apply, Finset.sum_eq_single i]
   · intro k _ hki
     rcases lt_or_gt_of_ne hki with h | h
     · rw [hA h, zero_mul]
@@ -369,7 +369,7 @@ theorem transpose_signedPerm {ι : Type*} [DecidableEq ι] (π : Equiv.Perm ι) 
 theorem blueprintJ_eq_signedPerm :
     (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       signedPerm (Equiv.sumComm (Fin r) (Fin r)) (Sum.elim (fun _ => -1) fun _ => 1) := by
-  ext (a | a) (b | b) <;> by_cases h : a = b <;> simp [signedPerm_apply, one_apply, h, eq_comm]
+  ext (a | a) (b | b) <;> by_cases h : a = b <;> simp [signedPerm_apply, h, eq_comm]
 
 theorem signedPerm_dotSign_symplectic {w : Equiv.Perm (Fin r ⊕ Fin r)}
     (hw : w ∈ SymplecticTorusWeyl.signedPermGroup r) :

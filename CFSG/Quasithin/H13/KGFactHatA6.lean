@@ -19,7 +19,7 @@ theorem pow_index_eq_one_of_mem_center {G : Type*} [Group G] (hG : commutator G 
     have hc := Subgroup.mem_center_iff.mp (pow_mem hz k) g₀
     rw [mul_assoc, ← hc, inv_mul_cancel_left]
   have hker : z ∈ (MonoidHom.transfer (MonoidHom.id H)).ker :=
-    Abelianization.commutator_subset_ker _ (hG ▸ Subgroup.mem_top z)
+    Group.Abelianization.commutator_le_ker _ (hG ▸ Subgroup.mem_top z)
   rw [MonoidHom.mem_ker, hτ] at hker
   exact congrArg Subtype.val hker
 

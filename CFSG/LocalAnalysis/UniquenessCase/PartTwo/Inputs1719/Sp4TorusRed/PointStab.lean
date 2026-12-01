@@ -417,8 +417,8 @@ theorem conj_sl2Up_sl2Diag (s : K) (u : Kˣ) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul, coe_sl2Diag, coe_sl2Diag]
   fin_cases i <;> fin_cases j <;> simp [sl2Up, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals field_simp
-  all_goals ring
+  field_simp
+  ring
 
 variable [Finite K]
 

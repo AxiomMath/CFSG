@@ -18,7 +18,7 @@ theorem exists_eigen_of_involution {W : Submodule ℂ V} (hW : W ≠ ⊥) {S : M
     ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ ∃ w ∈ W, w ≠ 0 ∧ S w = ε • w := by
   obtain ⟨w, hw, hw0⟩ := (Submodule.ne_bot_iff W).1 hW
   have hSS : S (S w) = w := by
-    rw [← Module.End.mul_apply, hS, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hS, one_apply_eq_self]
   by_cases h : S w + w = 0
   · refine ⟨-1, Or.inr rfl, w, hw, hw0, ?_⟩
     rw [neg_one_smul]
@@ -52,7 +52,7 @@ theorem exists_common_eigen : ∀ (Ts : List (Module.End ℂ V)), (∀ T ∈ Ts,
       rw [mem_eigenIn] at hw ⊢
       refine ⟨hTW T' (List.mem_cons_of_mem _ hT') w hw.1, ?_⟩
       have hc := hcomm T (List.mem_cons_self ..) T' (List.mem_cons_of_mem _ hT')
-      rw [← Module.End.mul_apply, hc, Module.End.mul_apply, hw.2, map_smul]
+      rw [← mul_apply_eq_comp, hc, mul_apply_eq_comp, hw.2, map_smul]
     obtain ⟨w, hw, hw0, hTs⟩ := exists_common_eigen Ts hinv' hcomm' _ hW' hTW'
     rw [mem_eigenIn] at hw
     refine ⟨w, hw.1, hw0, fun T' hT' => ?_⟩

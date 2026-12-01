@@ -39,7 +39,7 @@ theorem trivial_on_commSpace {Y S : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
     (hdim : finrank (ZMod 2) (commSpace Y) = 2) (hSY : S * Y = Y * S) (hS : S * S = 1) :
     ∀ v ∈ commSpace Y, S v = v := by
   have hfix : ∀ v, S (S v - v) = S v - v := fun v => by
-    rw [map_sub, ← LinearEquiv.mul_apply, hS, one_apply', ← neg_sub, neg_eq_self']
+    rw [map_sub, ← mul_apply_eq_comp, hS, one_apply', ← neg_sub, neg_eq_self']
   have hne : commSpace Y ≠ ⊥ := fun h => by
     rw [h, finrank_bot] at hdim
     exact absurd hdim (by norm_num)
@@ -81,7 +81,7 @@ theorem exists_ne_on_commSpace {Y S : V ≃ₗ[ZMod 2] V} (hY : Y ^ 3 = 1)
   rw [eq_bot_iff]
   intro v hv
   have e1 : S (Y (S v)) = Y (Y v) := by
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hsy, LinearEquiv.mul_apply]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hsy, mul_apply_eq_comp]
   rw [hcon v hv, hcon _ (apply_mem_commSpace rfl hv)] at e1
   have e2 : v = Y v := Y.injective e1
   have : v ∈ commSpace Y ⊓ fixSpace Y := Submodule.mem_inf.mpr ⟨hv, mem_fixSpace.mpr e2.symm⟩
@@ -98,7 +98,7 @@ theorem range_sub1 (S : V ≃ₗ[ZMod 2] V) : LinearMap.range (sub1 S) = commSpa
 omit [FiniteDimensional (ZMod 2) V] in
 theorem sub1_mem_fixSpace {S : V ≃ₗ[ZMod 2] V} (hS : S * S = 1) (v : V) :
     sub1 S v ∈ fixSpace S := by
-  rw [mem_fixSpace, sub1_apply, map_sub, ← LinearEquiv.mul_apply, hS, one_apply', ← neg_sub,
+  rw [mem_fixSpace, sub1_apply, map_sub, ← mul_apply_eq_comp, hS, one_apply', ← neg_sub,
     neg_eq_self']
 
 theorem finrank_map_sub1_lt {S : V ≃ₗ[ZMod 2] V} (hS : S * S = 1) {U : Submodule (ZMod 2) V}
@@ -266,8 +266,8 @@ theorem exists_f₀ (hq : q.polarBilin.Nondegenerate) (hV : finrank (ZMod 2) V =
     intro P hPS hPF
     apply huniq
     · refine ⟨P u, hPF u hu, ?_⟩
-      rw [← hufo, sub1_apply, sub1_apply, map_sub, ← LinearEquiv.mul_apply P F.S₁, hPS,
-        LinearEquiv.mul_apply]
+      rw [← hufo, sub1_apply, sub1_apply, map_sub, ← mul_apply_eq_comp P F.S₁, hPS,
+        mul_apply_eq_comp]
     · intro h
       exact hf₀0 (P.injective (h.trans (map_zero P).symm))
   have hf₀Y : ∀ {Y : V ≃ₗ[ZMod 2] V}, (∀ v ∈ F.F₀, Y v = v) → Y f₀ = f₀ := fun h => h f₀ hf₀F
@@ -301,8 +301,8 @@ theorem exists_f₀ (hq : q.polarBilin.Nondegenerate) (hV : finrank (ZMod 2) V =
       exact Submodule.mem_inf.mpr ⟨Submodule.mem_inf.mpr ⟨apply_mem_fixSpace_conj F.p₁₂y₂ hv2,
         apply_mem_fixSpace_conj F.p₁₂y₁ hv1⟩, apply_mem_fixSpace_conj F.p₁₂y₃ hv3⟩
     have hPf : F.P₁₂ f₀ = F.S₂ (F.P₁₂ u) - F.P₁₂ u := by
-      rw [← hufo, sub1_apply, map_sub, ← LinearEquiv.mul_apply F.P₁₂ F.S₁, F.p₁₂s₁,
-        LinearEquiv.mul_apply]
+      rw [← hufo, sub1_apply, map_sub, ← mul_apply_eq_comp F.P₁₂ F.S₁, F.p₁₂s₁,
+        mul_apply_eq_comp]
     have hS2F : ∀ v ∈ F.F₀, F.S₂ v ∈ F.F₀ := F.F₀_preserved
       (fun v hv => apply_mem_fixSpace F.s₂y₁ hv)
       (fun v hv => apply_mem_fixSpace_of_inv F.y₂ (s_mul_y F.s₂ F.sy₂) hv)

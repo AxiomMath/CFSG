@@ -66,7 +66,7 @@ theorem transvectionGL_ne_one (hBl : B.SeparatingLeft) {v : W} (hv0 : v ≠ 0) (
   intro h1
   obtain ⟨y, hy⟩ := exists_ne_zero_of_ne_zero hBl hv0
   have h := congrArg (fun g : LinearMap.GeneralLinearGroup F W => (g : W →ₗ[F] W) y) h1
-  simp only [coe_hermTransvectionGL, transvection_one_apply, Units.val_one, Module.End.one_apply,
+  simp only [coe_hermTransvectionGL, transvection_one_apply, Units.val_one, one_apply_eq_self,
     add_eq_left] at h
   exact smul_ne_zero hy hv0 h
 

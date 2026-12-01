@@ -116,10 +116,10 @@ private theorem L_zero_two_trans (Y : Setup Γ G) (hn0 : Y.n 0 = 2)
   obtain ⟨h, hh, hval⟩ := Subgroup.mem_map.mp hσmem
   have hx : Y.nbrRep 0 hn0 h (e (x 0)) = e (y 0) := by
     have h0 := congrArg (fun f : Fin 2 ↪ Fin 5 => f 0) hσ
-    simpa [xE, yE, x, y, hval, Function.Embedding.smul_apply, MulAction.subgroup_smul_def] using h0
+    simpa [xE, yE, x, y, hval, smul_apply, MulAction.subgroup_smul_def] using h0
   have hy : Y.nbrRep 0 hn0 h (e (x 1)) = e (y 1) := by
     have h1 := congrArg (fun f : Fin 2 ↪ Fin 5 => f 1) hσ
-    simpa [xE, yE, x, y, hval, Function.Embedding.smul_apply, MulAction.subgroup_smul_def] using h1
+    simpa [xE, yE, x, y, hval, smul_apply, MulAction.subgroup_smul_def] using h1
   have hux : h • x 0 = y 0 := by
     apply e.injective
     rw [← Y.nbrRep_apply 0 hn0 h (x 0)]
@@ -1666,7 +1666,7 @@ private theorem three_dvd_ncard_sq_fibre (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
       (isElemSec_Z_one_Q_one Y H hZ h5).2.2 (y : G) y.2
     have hcomm : k * ((y : G) * (y : G)) = ((y : G) * (y : G)) * k := by
       simpa [pow_two] using
-        (Subgroup.mem_centralizer_singleton_iff.mp (hZ1cent hy2Z1)).symm
+        (Subgroup.mem_centralizer_singleton_iff.mp (hZ1cent hy2Z1)).symm.eq
     rw [conjOnQ_apply, pow_two, pow_two]
     calc (k * (y : G) * k⁻¹) * (k * (y : G) * k⁻¹)
         = k * ((y : G) * (y : G)) * k⁻¹ := by group

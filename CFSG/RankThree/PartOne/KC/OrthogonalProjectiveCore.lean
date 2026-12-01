@@ -15,10 +15,10 @@ theorem commute_of_central_p_element {G : Type*} [Group G] [Finite G] {p : ℕ} 
     {R N : Subgroup G} [R.Normal] [N.Normal] (hR : ¬ p ∣ Nat.card R) {z : G} (hzN : z ∈ N)
     (hzc : ∀ n ∈ N, z * n = n * z) (hz : z ^ p = 1) {r : G} (hr : r ∈ R) : r * z = z * r := by
   set w : G := r * z * r⁻¹ with hw
-  have hwN : w ∈ N := Subgroup.Normal.conj_mem inferInstance z hzN r
+  have hwN : w ∈ N := Subgroup.Normal.conj_mem z hzN r
   have hzw : Commute z⁻¹ w := (Commute.inv_left ((hzc w hwN))).symm.symm
   have hu : r * z * r⁻¹ * z⁻¹ ∈ R := by
-    have h1 : z * r⁻¹ * z⁻¹ ∈ R := Subgroup.Normal.conj_mem inferInstance r⁻¹ (inv_mem hr) z
+    have h1 : z * r⁻¹ * z⁻¹ ∈ R := Subgroup.Normal.conj_mem r⁻¹ (inv_mem hr) z
     have := mul_mem hr h1
     simpa [mul_assoc] using this
   have hup : (r * z * r⁻¹ * z⁻¹) ^ p = 1 := by
@@ -66,8 +66,8 @@ theorem conj_mem_inf_centralizer (hB : (MulAut.conj : T →* MulAut T).range ≤
     MulAut.conj n ∈ B ⊓ Subgroup.centralizer ({MulAut.conj a} : Set (MulAut T)) := by
   refine ⟨hB ⟨n, rfl⟩, ?_⟩
   show MulAut.conj n ∈ Subgroup.centralizer ({MulAut.conj a} : Set (MulAut T))
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-    Subgroup.mem_centralizer_singleton_iff.mp hn]
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  exact (Subgroup.mem_centralizer_singleton_iff.mp hn).map (MulAut.conj : T →* MulAut T)
 
 @[expose] def conjToCentralizer (hB : (MulAut.conj : T →* MulAut T).range ≤ B) (a : T) :
     ↥(Subgroup.centralizer ({a} : Set T)) →*

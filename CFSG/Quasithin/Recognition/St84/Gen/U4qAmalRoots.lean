@@ -22,9 +22,9 @@ theorem u4xbMat_apply (t : K) (i j : Ix) :
 
 theorem u4xbMat_mul (t t' : K) : u4xbMat t * u4xbMat t' = u4xbMat (t + t') := by
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4xbMat_apply, one_apply, ie1, ie2, if1, if2]; ring
+    simp [u4xbMat_apply, ie1, ie2, if1, if2]; ring
 
 theorem u4xbMat_zero : u4xbMat (0 : K) = 1 := by
   simp [u4xbMat]
@@ -41,10 +41,10 @@ theorem u4xbMat_gram {t : K} (ht : h.bar t = t) :
     ((u4xbMat t).map h.bar)ᵀ * hypGram 2 0 K * u4xbMat t = hypGram 2 0 K := by
   have := h.charP
   ext i j
-  rw [mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix]
   simp only [mul_hypGram_apply, transpose_apply, map_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4xbMat_apply, one_apply, hypGram_apply, hypPartner, ie1, ie2, if1, if2, ht];
+    simp [u4xbMat_apply, hypGram_apply, hypPartner, ie1, ie2, if1, if2, ht];
     grind
 
 @[expose] noncomputable def u4xbElt {t : K} (ht : h.bar t = t) : hypSU h 2 0 :=
@@ -70,9 +70,9 @@ theorem u4xbMat_mul_sMat {t : K} (ht : h.bar t = t) (x y c : K) :
     u4xbMat t * sMat h x y c = sMat h (x + t * y) y c * u4xbMat t := by
   have := h.charP
   ext i j
-  rw [mul_apply, sum_ix, mul_apply, sum_ix]
+  rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4xbMat_apply, sMat_apply, one_apply, ie1, ie2, if1, if2, map_add, map_mul, ht];
+    simp [u4xbMat_apply, sMat_apply, ie1, ie2, if1, if2, map_add, map_mul, ht];
     grind
 
 theorem u4xbMat_comm_sMat {t : K} (ht : h.bar t = t) (y : K) :
@@ -156,9 +156,9 @@ theorem radQ_le_hypUnitriangular_u4 : radQ h ≤ hypUnitriangular h 2 0 := by
   · intro i j hij
     rw [hg, sMat_apply]
     rcases ix_cases i with rfl | rfl | rfl | rfl <;>
-      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> simp [one_apply]
+      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> simp
   · rw [hg, sMat_apply]
-    rcases ix_cases a with rfl | rfl | rfl | rfl <;> simp [one_apply]
+    rcases ix_cases a with rfl | rfl | rfl | rfl <;> simp
 
 theorem radQ_le_inf_u4 : radQ h ≤ parP h ⊓ parP2 h :=
   (radQ_le_hypUnitriangular_u4 h).trans (hypUnitriangular_le_inf_u4 h)
@@ -169,9 +169,9 @@ theorem u4xbElt_mem_hypUnitriangular {t : K} (ht : h.bar t = t) :
   · intro i j hij
     rw [coe_u4xbElt, u4xbMat_apply]
     rcases ix_cases i with rfl | rfl | rfl | rfl <;>
-      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> simp [one_apply]
+      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> simp
   · rw [coe_u4xbElt, u4xbMat_apply]
-    rcases ix_cases a with rfl | rfl | rfl | rfl <;> simp [one_apply]
+    rcases ix_cases a with rfl | rfl | rfl | rfl <;> simp
 
 theorem u4RootA_le_inf : u4RootA h ≤ parP h ⊓ parP2 h := by
   rintro g ⟨y, hg⟩
@@ -189,12 +189,12 @@ theorem u4RootB_le_inf : u4RootB h ≤ parP h ⊓ parP2 h :=
 theorem u4xbMat_mul_sMat_apply (t x y c : K) :
     (u4xbMat t * sMat h x y c) ie1 ie2 = h.bar y ∧ (u4xbMat t * sMat h x y c) ie1 if2 = h.bar x ∧
       (u4xbMat t * sMat h x y c) ie1 if1 = c ∧ (u4xbMat t * sMat h x y c) ie2 if2 = t := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [mul_apply, sum_ix] <;>
-    simp [u4xbMat_apply, sMat_apply, one_apply]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [Matrix.mul_apply, sum_ix] <;>
+    simp [u4xbMat_apply, sMat_apply]
 
 theorem u4xbMat_mul_sMat_if2_if1 (t x y c : K) : (u4xbMat t * sMat h x y c) if2 if1 = y := by
-  rw [mul_apply, sum_ix]
-  simp [u4xbMat_apply, sMat_apply, one_apply]
+  rw [Matrix.mul_apply, sum_ix]
+  simp [u4xbMat_apply, sMat_apply]
 
 theorem exists_u4xbElt_mul_of_mem {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular h 2 0) :
     ∃ (t : K) (ht : h.bar t = t), ∃ r ∈ radQ h, g = u4xbElt h ht * r := by
@@ -207,7 +207,7 @@ theorem exists_u4xbElt_mul_of_mem {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular
       ((g : GL Ix K) : Matrix Ix Ix K) ie2 if2 := by
     have hgram := (mem_gramSU.mp g.2).1
     have h1 := congrFun (congrFun hgram if2) if2
-    rw [mul_apply, sum_ix] at h1
+    rw [Matrix.mul_apply, sum_ix] at h1
     simp only [mul_hypGram_apply, transpose_apply, map_apply, hypPartner_ie1, hypPartner_ie2,
       hypPartner_if1, hypPartner_if2, e34, hd if2, map_zero, zero_mul, mul_zero, map_one,
       one_mul, mul_one, zero_add, add_zero, hypGram_apply] at h1
@@ -218,12 +218,12 @@ theorem exists_u4xbElt_mul_of_mem {g : hypSU h 2 0} (hg : g ∈ hypUnitriangular
   refine ⟨_, ht, u4xbElt h ht * g, ?_, ?_⟩
   · refine mem_radQ_of_chi_rho h ((parP h).mul_mem hxP' hgP) ?_ ?_
     · rw [chi_mul h hgP]
-      simp [chi, coe_u4xbElt, u4xbMat_apply, one_apply, hd ie1]
+      simp [chi, coe_u4xbElt, u4xbMat_apply, hd ie1]
     · rw [rho_mul h hxP' hgP]
       have h1 : rho h (u4xbElt h ht) =
           !![1, ((g : GL Ix K) : Matrix Ix Ix K) ie2 if2; 0, 1] := by
         ext i j
-        fin_cases i <;> fin_cases j <;> simp [rho, coe_u4xbElt, u4xbMat_apply, one_apply]
+        fin_cases i <;> fin_cases j <;> simp [rho, coe_u4xbElt, u4xbMat_apply]
       have h2 : rho h g = !![1, ((g : GL Ix K) : Matrix Ix Ix K) ie2 if2; 0, 1] := by
         ext i j
         fin_cases i <;> fin_cases j <;> simp [rho, hd, e42]
@@ -335,7 +335,7 @@ theorem radQ2_le_inf_u4 : radQ2 h ≤ parP h ⊓ parP2 h := by
 
 theorem u4xbElt_mem_radQ2 {t : K} (ht : h.bar t = t) : u4xbElt h ht ∈ radQ2 h := by
   show IsQ2Mat (u4xbMat t)
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [u4xbMat_apply, one_apply]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [u4xbMat_apply]
 
 theorem commutator_radQ2_u4RootA : ⁅radQ2 h, u4RootA h⁆ = radQ h ⊓ radQ2 h := by
   have := h.charP
@@ -454,7 +454,7 @@ theorem coe_conj_syElt_of_diag {d : hypSU h 2 0} {q : Ix → K}
   ext i j
   rw [mul_diagonal, diagonal_mul]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [sMat_apply, one_apply, map_mul, map_inv₀, b1, b2, n1, n2, n3, n4] <;> ring
+    simp [sMat_apply, map_mul, map_inv₀, b1, b2, n1, n2, n3, n4] <;> ring
 
 theorem coe_conj_u4xbElt_of_diag {d : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q) {t : K} (ht : h.bar t = t) :
@@ -468,7 +468,7 @@ theorem coe_conj_u4xbElt_of_diag {d : hypSU h 2 0} {q : Ix → K}
   ext i j
   rw [mul_diagonal, diagonal_mul]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [u4xbMat_apply, one_apply, n1, n2, n3, n4]; ring
+    simp [u4xbMat_apply, n1, n2, n3, n4]; ring
 
 theorem mem_u4RootB_of_comm_diag {d u : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q) (h12 : q ie1 ≠ q ie2)
@@ -572,7 +572,7 @@ theorem comm_of_mem_u4RootB {d g : hypSU h 2 0} {q : Ix → K}
   refine (comm_diag_iff_u4 h hd).mpr fun i j => ?_
   rw [hgm, u4xbMat_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [one_apply, h24, mul_comm]
+    simp [h24, mul_comm]
 
 theorem comm_of_mem_u4RootA {d g : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q) (h43 : q if2 = q if1)
@@ -585,7 +585,7 @@ theorem comm_of_mem_u4RootA {d g : hypSU h 2 0} {q : Ix → K}
   refine (comm_diag_iff_u4 h hd).mpr fun i j => ?_
   rw [hgm, sMat_apply]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-    simp [one_apply, h12, h43, mul_comm]
+    simp [h12, h43, mul_comm]
 
 omit [Field K] in
 private theorem eq_one_of_mul_self_u4 {F : Type} [Field F] [CharP F 2] {x : F} (hx : x * x = 1) :
@@ -647,8 +647,8 @@ theorem mem_radQ_inf_radQ2_iff_comm {g : hypSU h 2 0} :
     have H := congrFun (congrFun (congrArg (fun z : hypSU h 2 0 => ((z : GL Ix K) : Matrix Ix Ix K))
       (hcomm _ (u4xbElt_mem_u4RootB h h1))) ie2) if1
     simp only [coe_mul_hypSU, hgm, coe_u4xbElt] at H
-    rw [mul_apply, sum_ix, mul_apply, sum_ix] at H
-    simp [u4xbMat_apply, sMat_apply, one_apply] at H
+    rw [Matrix.mul_apply, sum_ix, Matrix.mul_apply, sum_ix] at H
+    simp [u4xbMat_apply, sMat_apply] at H
     subst H
     exact (mem_radQ_inf_radQ2_iff h).mpr ⟨x, c, (sAdm_of_y_zero_iff h).mp hadm, hgm⟩
 

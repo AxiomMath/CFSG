@@ -40,7 +40,7 @@ theorem isSolvable_dihedral (n : ℕ) : Group.IsSolvable (DihedralGroup n) := by
     rw [hi, hj, DihedralGroup.r_mul_r, DihedralGroup.r_mul_r, add_comm]⟩⟩
   have hquot : IsMulCommutative (DihedralGroup n ⧸ (dihedralSign n).ker) :=
     Subgroup.Normal.quotient_commutative_iff_commutator_le.mpr
-      (Abelianization.commutator_subset_ker _)
+      (Group.Abelianization.commutator_le_ker (dihedralSign n))
   exact Group.isSolvable_of_subgroup_quotient (dihedralSign n).ker
 
 theorem sl2_three_perfect_eq_bot (K : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)))

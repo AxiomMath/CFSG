@@ -62,11 +62,12 @@ theorem isTwoQuasisimple_of_surjective {A B : Type*} [Group A] [Group B] [Finite
 
 theorem subsingleton_of_isPerfect_of_isSolvable {A : Type*} [Group A] (hA : Group.IsPerfect A)
     (hs : Group.IsSolvable A) : Subsingleton A := by
-  have htop : ∀ k, derivedSeries A k = ⊤ := by
+  have htop : ∀ k, Subgroup.derivedSeries A k = ⊤ := by
     intro k
     induction k with
     | zero => rfl
-    | succ k ih => rw [derivedSeries_succ, ih, ← _root_.commutator_def, hA.commutator_eq_top]
+    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def,
+        hA.commutator_eq_top]
   obtain ⟨n, hn⟩ := hs.solvable
   rw [htop] at hn
   exact ⟨fun a b => by

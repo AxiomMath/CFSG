@@ -102,8 +102,8 @@ theorem perfectResidual_reeFixed_zero (hk : Nat.card k = 2) :
   have hT := CFSG.LieType.Simplicity.titsData k hk
   refine le_antisymm ?_ ((CFSG.perfect_residual_transport (MonoidHom.id _)).2.2 _
     (hT.isPerfect hk))
-  have h := iInf_le (fun i => derivedSeries (reeFixed ReeTag.F4 k 0) i) 1
-  rwa [derivedSeries_one] at h
+  have h := iInf_le (fun i => Subgroup.derivedSeries (reeFixed ReeTag.F4 k 0) i) 1
+  rwa [Subgroup.derivedSeries_one] at h
 
 theorem isSimpleGroup_commutator_reeFixed_zero (hk : Nat.card k = 2) :
     IsSimpleGroup (commutator (reeFixed ReeTag.F4 k 0)) := by

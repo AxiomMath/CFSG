@@ -60,13 +60,14 @@ theorem map_centralizer_eq {G M : Type*} [Group G] [Group M] {φ : G →* M}
   · rintro ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, ?_⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hx]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact hx.map φ
   · intro hy
     obtain ⟨⟨x, rfl⟩, hxc⟩ := Subgroup.mem_inf.mp hy
     refine ⟨x, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hxc
+    rw [Subgroup.mem_centralizer_singleton_iff] at hxc
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact hφ hxc
+    exact hφ (by simpa only [map_mul] using hxc.eq)
 
 @[expose] noncomputable def centralizerRangeEquiv {G M : Type*} [Group G] [Group M] {φ : G →* M}
     (hφ : Function.Injective φ) (g : G) :

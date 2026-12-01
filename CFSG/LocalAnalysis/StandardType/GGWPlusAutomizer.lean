@@ -181,7 +181,7 @@ theorem wplus_of_automizer {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
   have hsolv : Group.IsSolvable (X ⧸ K₁) := by
     have hpker : IsPGroup p g.ker := hgker.symm ▸ hHp
     have hnil : Group.IsNilpotent ↥g.ker := IsPGroup.isNilpotent (p := p) hpker
-    have : Group.IsSolvable ↥g.ker := IsNilpotent.to_isSolvable
+    have : Group.IsSolvable ↥g.ker := Group.IsNilpotent.to_isSolvable
     have : Group.IsSolvable ↥g.range := by
       have : IsCyclic ↥g.range := Subgroup.isCyclic g.range
       exact Group.isSolvable_of_comm fun a b => (IsCyclic.commGroup).mul_comm a b

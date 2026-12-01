@@ -56,7 +56,7 @@ theorem ggSeven_e6Nbr_noReflection
   exact hnoref φ (mem_ggAutomizer_iff.mp hφ)
 
 theorem ggSeven_K_absurd_of_leviLE3
-    {G : Type} [Group G] [Finite G] [Fact (Nat.Prime 7)]
+    {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     {sel : Prop → Prop → Prop}
     {typ : ∀ {Λ Λ' : Type}, CoxeterMatrix Λ → CoxeterMatrix Λ' → Prop}

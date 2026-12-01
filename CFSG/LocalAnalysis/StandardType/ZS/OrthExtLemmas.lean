@@ -134,10 +134,10 @@ private theorem span_pair_inf_ker_add_one_le_span_sub {K : Type*} [Field K] {E :
   intro w hw
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hw.1
   have hyy : (y : E →ₗ[K] E) ((y : E →ₗ[K] E) v) = v := by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : E ≃ₗ[K] E => e v) hy
+    simpa [mul_apply_eq_comp] using congrArg (fun e : E ≃ₗ[K] E => e v) hy
   have hker : (y : E →ₗ[K] E) (α • v + β • (y : E →ₗ[K] E) v) +
       (α • v + β • (y : E →ₗ[K] E) v) = 0 := by
-    simpa [LinearMap.add_apply, Module.End.one_apply] using LinearMap.mem_ker.mp hw.2
+    simpa [LinearMap.add_apply, one_apply_eq_self] using LinearMap.mem_ker.mp hw.2
   rw [map_add, map_smul, map_smul, hyy] at hker
   change α • (y : E →ₗ[K] E) v + β • v +
     (α • v + β • (y : E →ₗ[K] E) v) = 0 at hker
@@ -172,10 +172,10 @@ private theorem span_pair_inf_ker_sub_one_le_span_add {K : Type*} [Field K] {E :
   intro w hw
   obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.mp hw.1
   have hyy : (y : E →ₗ[K] E) ((y : E →ₗ[K] E) v) = v := by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : E ≃ₗ[K] E => e v) hy
+    simpa [mul_apply_eq_comp] using congrArg (fun e : E ≃ₗ[K] E => e v) hy
   have hker : (y : E →ₗ[K] E) (α • v + β • (y : E →ₗ[K] E) v) -
       (α • v + β • (y : E →ₗ[K] E) v) = 0 := by
-    simpa [LinearMap.sub_apply, Module.End.one_apply] using LinearMap.mem_ker.mp hw.2
+    simpa [LinearMap.sub_apply, one_apply_eq_self] using LinearMap.mem_ker.mp hw.2
   rw [map_add, map_smul, map_smul, hyy] at hker
   change α • (y : E →ₗ[K] E) v + β • v -
     (α • v + β • (y : E →ₗ[K] E) v) = 0 at hker
@@ -219,7 +219,7 @@ private theorem pow_apply_sub_pow_apply_mem_of_sub_mem {K : Type*} [Field K] {E 
       have h2 : c ((y ^ k) u) - y ((y ^ k) u) ∈ W := h _
       have heq : (c ^ (k + 1)) u - (y ^ (k + 1)) u =
           c ((c ^ k) u - (y ^ k) u) + (c ((y ^ k) u) - y ((y ^ k) u)) := by
-        rw [pow_succ', pow_succ', LinearEquiv.mul_apply, LinearEquiv.mul_apply, map_sub]
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, map_sub]
         abel
       rw [heq]
       exact W.add_mem h1 h2
@@ -259,7 +259,7 @@ private theorem pow_apply_sub_pow_apply_mem_span_pair (hp : p ≠ 2) {a y : U �
   let W : Submodule (ZMod p) U := Submodule.span (ZMod p) ({v, y v} : Set U)
   have hroot := movedSpace_eq_span_of_reflection_root hp ha hv hv0
   have hyy : y (y v) = v := by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hy
+    simpa [mul_apply_eq_comp] using congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hy
   have haW : ∀ w ∈ W, a w ∈ W := by
     intro w hw
     have hdiff : a w - w ∈ W := by
@@ -279,11 +279,11 @@ private theorem pow_apply_sub_pow_apply_mem_span_pair (hp : p ≠ 2) {a y : U �
       (W.smul_mem β (Submodule.subset_span (by simp)))
   have hcW : ∀ w ∈ W, (a * y) w ∈ W := by
     intro w hw
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     exact haW _ (hyW w hw)
   have hcy : ∀ u, (a * y) u - y u ∈ W := by
     intro u
-    rw [LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp]
     have hmem : a (y u) - y u ∈ HardMathSupport.Kantor79.movedSpace a := ⟨y u, rfl⟩
     rw [hroot] at hmem
     exact Submodule.span_le.2 (by
@@ -451,7 +451,7 @@ private theorem movedSpace_le_ker_add_one_of_eq_on_ker_sub_one (hp : p ≠ 2)
   have h2' : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hyy : ∀ w, y (y w) = w := by
     intro w
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hy
+    simpa [mul_apply_eq_comp] using congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hy
   have hyy' : ∀ w, (y : U →ₗ[ZMod p] U) ((y : U →ₗ[ZMod p] U) w) = w := fun w => hyy w
   rintro _ ⟨u, rfl⟩
   let up : U := (2 : ZMod p)⁻¹ • (u + y u)
@@ -471,11 +471,11 @@ private theorem movedSpace_le_ker_add_one_of_eq_on_ker_sub_one (hp : p ≠ 2)
     rw [← hu, map_add, hfix up hup]
     abel
   change t u - u ∈ LinearMap.ker ((y : U →ₗ[ZMod p] U) + 1)
-  rw [htu, LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+  rw [htu, LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
   have hum' : (y : U →ₗ[ZMod p] U) um = -um := hum
   have htyum : (y : U →ₗ[ZMod p] U) (t um) = - t um := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e um) hty
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hum, map_neg] at h
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hum, map_neg] at h
     exact h.symm
   rw [map_sub, htyum, hum']
   abel
@@ -552,18 +552,18 @@ private theorem yv_mem_span_of_movedSpace_eq_span_pair (hp : p ≠ 2) [Module.Fi
     have h := hyv_mem
     rw [hxker] at h
     rw [LinearMap.mem_ker] at h
-    rw [LinearMap.add_apply, Module.End.one_apply] at h
+    rw [LinearMap.add_apply, one_apply_eq_self] at h
     exact eq_neg_of_add_eq_zero_left h
   have hyy : y (y v) = v := by
-    simpa [LinearEquiv.mul_apply] using congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hy
+    simpa [mul_apply_eq_comp] using congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hy
   have htv : t v = -(y v) := by
-    rw [hxdef, LinearEquiv.mul_apply, hyy] at hx_yv
+    rw [hxdef, mul_apply_eq_comp, hyy] at hx_yv
     exact hx_yv
   have htv_ker : t v ∈ LinearMap.ker ((a : U →ₗ[ZMod p] U) + 1) := by
-    rw [LinearMap.mem_ker, LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self]
     have hat : (a : U →ₗ[ZMod p] U) (t v) = t (a v) := by
       have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hta
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [hat, hav, map_neg]
     abel
   rw [hker_a] at htv_ker
@@ -643,10 +643,10 @@ private theorem isPairInvolution_of_data {a y x : U ≃ₗ[ZMod p] U} {v : U}
   · intro u hu
     refine hW1 ⟨hxW u, ?_⟩
     change ((y : U →ₗ[ZMod p] U) + 1) (x u - u) = 0
-    rw [LinearMap.add_apply, Module.End.one_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self]
     have hyx : y (x u) = -x u := by
       have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hxy
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hu, map_neg] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hu, map_neg] at h
       exact h.symm
     have hyx' : (y : U →ₗ[ZMod p] U) (x u) = -x u := hyx
     have hu' : (y : U →ₗ[ZMod p] U) u = -u := hu
@@ -658,10 +658,10 @@ private theorem isPairInvolution_of_data {a y x : U ≃ₗ[ZMod p] U} {v : U}
   · intro u hu
     refine hW2 ⟨hxW u, ?_⟩
     change ((y : U →ₗ[ZMod p] U) - 1) (x u - u) = 0
-    rw [LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero]
+    rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
     have hyx : y (x u) = x u := by
       have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hxy
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hu] at h
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, hu] at h
       exact h.symm
     have hyx' : (y : U →ₗ[ZMod p] U) (x u) = x u := hyx
     have hu' : (y : U →ₗ[ZMod p] U) u = u := hu
@@ -750,8 +750,8 @@ private theorem exists_pairInvolution_odd (hp : p ≠ 2) [Module.Finite (ZMod p)
     intro u
     have h := hpow r (y u)
     rw [hyr, ← htdef] at h
-    simpa [LinearEquiv.mul_apply, show y (y u) = u from by
-      simpa [LinearEquiv.mul_apply] using congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hy] using h
+    simpa [mul_apply_eq_comp, show y (y u) = u from by
+      simpa [mul_apply_eq_comp] using congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hy] using h
   have hxcl : t * y ∈ Subgroup.closure ({a, y} : Set (U ≃ₗ[ZMod p] U)) :=
     Subgroup.mul_mem _ (by
       rw [htdef]
@@ -833,7 +833,7 @@ private theorem ker_conj_sub_one (g t : U ≃ₗ[ZMod p] U) :
     refine Submodule.mem_map.mpr ⟨g⁻¹ x, ?_, by simp⟩
     rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
     have h := congrArg (fun y => g⁻¹ y) hx
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   · rintro ⟨y, hy, hxy⟩
     have hy0 : ((t : U →ₗ[ZMod p] U) - 1) y = 0 := hy
     have hyt : t y = y := by
@@ -973,7 +973,7 @@ private theorem preserves_commutatorSpace_of_isRefl (hp : p ≠ 2) [Module.Finit
       have hcomm : t * r = r * t := (Subgroup.mem_centralizer_iff.mp (hHc hr)) t rfl
       have h1 : ((t : U →ₗ[ZMod p] U)) (r u) = r (((t : U →ₗ[ZMod p] U)) u) := by
         have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hcomm
-        simpa [LinearEquiv.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       rw [h1]
       exact Submodule.subset_span ⟨r, hr, ((t : U →ₗ[ZMod p] U)) u, rfl⟩
     exact hmaple hw
@@ -987,7 +987,7 @@ private theorem mem_of_mem_closure_map [Module.Finite (ZMod p) U] {W : Submodule
       one_mem' := by intro w hw; simpa using hw
       mul_mem' := by
         intro x y hx hy w hw
-        simpa [LinearEquiv.mul_apply] using hx (y w) (hy w hw)
+        simpa [mul_apply_eq_comp] using hx (y w) (hy w hw)
       inv_mem' := by
         intro x hx w hw
         have hmap : W.map (x : U →ₗ[ZMod p] U) ≤ W := by
@@ -1150,7 +1150,7 @@ private theorem apply_eq_self_of_commute_of_not_mem_sup (hp : p ≠ 2)
     refine ⟨z w, ?_⟩
     have hcomm : ((a : U →ₗ[ZMod p] U)) (z w) = ((z : U →ₗ[ZMod p] U)) (a w) := by
       change a (z w) = z (a w)
-      rw [← LinearEquiv.mul_apply a z w, ← LinearEquiv.mul_apply z a w, haz]
+      rw [← mul_apply_eq_comp a z w, ← mul_apply_eq_comp z a w, haz]
     change ((a : U →ₗ[ZMod p] U)) (z w) - z w = z v
     rw [hcomm]
     change ((z : U →ₗ[ZMod p] U)) (a w) - ((z : U →ₗ[ZMod p] U)) w =
@@ -1161,7 +1161,7 @@ private theorem apply_eq_self_of_commute_of_not_mem_sup (hp : p ≠ 2)
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hzv_span
   have hz2v : z (z v) = v := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hz2
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hcc : c * c = 1 := by
     have hvv : v = (c * c) • v := by
       calc v = z (z v) := hz2v.symm
@@ -1192,9 +1192,9 @@ theorem exists_pair_of_commute (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     intro u hu
     apply mem_movedSpace_of_apply_eq_neg (ZMod.prime_ne_zero p 2 hp)
     have hzu : z u = -u := apply_eq_neg_of_mem_movedSpace hF.z_mul_self hu
-    calc z (a u) = (z * a) u := (LinearEquiv.mul_apply z a u).symm
+    calc z (a u) = (z * a) u := (mul_apply_eq_comp z a u).symm
       _ = (a * z) u := by rw [haz]
-      _ = a (z u) := LinearEquiv.mul_apply a z u
+      _ = a (z u) := mul_apply_eq_comp a z u
       _ = a (-u) := by rw [hzu]
       _ = -a u := map_neg a u
   have hle : ¬ movedSpace a ≤ movedSpace z :=
@@ -1217,7 +1217,7 @@ private theorem exists_eq_add_fixed_neg {t : U ≃ₗ[ZMod p] U} (ht : t * t = 1
     ∃ up un : U, t up = up ∧ t un = -un ∧ up + un = u := by
   have htt : t (t u) = u := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) ht
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   refine ⟨(2 : ZMod p)⁻¹ • (u + t u), (2 : ZMod p)⁻¹ • (u - t u), ?_, ?_, ?_⟩
   · rw [map_smul, map_add, htt, add_comm]
   · rw [map_smul, map_sub, htt, show t u - u = -(u - t u) by abel, smul_neg]
@@ -1295,7 +1295,7 @@ private theorem mem_inf_of_ker_mul_add_one [Module.Finite (ZMod p) U] (hp : p �
   have hzw : z (un - x un) = -(un - x un) := by
     have hzx : z * x = x * z := hxcz.symm
     have hxn : z (x un) = x (z un) := by
-      rw [← LinearEquiv.mul_apply, hzx, LinearEquiv.mul_apply]
+      rw [← mul_apply_eq_comp, hzx, mul_apply_eq_comp]
     rw [map_sub, hzn, hxn, hzn, map_neg]
     abel
   have hz0 : (2 : ZMod p) • up + -(un - x un) = 0 := by
@@ -1370,7 +1370,7 @@ private theorem apply_eq_self_on_ker_mul_add_one (hp : p ≠ 2) [Module.Finite (
     have h1 : ((x * z : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) (a w) =
         a (((x * z : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) w) := by
       have := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hcomm_xz_a
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     have hw' : ((x * z : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) w + w = 0 := by
       simpa [LinearMap.add_apply] using hw
     rw [LinearMap.mem_ker]
@@ -1397,7 +1397,7 @@ theorem exists_pair_caseA (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   obtain ⟨hxrefl, hVx⟩ := isRefl_of_pairInvolution hp hx hx2 hF.z_mul_self
   have hz2v : z (z v) = v := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hF.z_mul_self
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hvzv : v - z v ∈ movedSpace z := by
     apply mem_movedSpace_of_apply_eq_neg (ZMod.prime_ne_zero p 2 hp)
     rw [map_sub, hz2v]
@@ -1469,7 +1469,7 @@ private theorem apply_mem_movedSpace_of_commute_zsc {t x : U ≃ₗ[ZMod p] U}
   rw [map_sub]
   have h : t (x w) = x (t w) := by
     have hh := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hxt
-    simpa [LinearEquiv.mul_apply] using hh.symm
+    simpa [mul_apply_eq_comp] using hh.symm
   rw [h]
 
 private theorem apply_mem_ker_sub_one_of_commute_zsc {t x : U ≃ₗ[ZMod p] U}
@@ -1481,7 +1481,7 @@ private theorem apply_mem_ker_sub_one_of_commute_zsc {t x : U ≃ₗ[ZMod p] U}
   change t (x u) - x u = 0
   have h : t (x u) = x (t u) := by
     have hh := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hxt
-    simpa [LinearEquiv.mul_apply] using hh.symm
+    simpa [mul_apply_eq_comp] using hh.symm
   rw [h, sub_eq_zero.mp hu, sub_self]
 
 private theorem apply_mem_of_movedSpace_le_zsc {b : U ≃ₗ[ZMod p] U}
@@ -1502,7 +1502,7 @@ private theorem apply_mem_centralizerSpace_of_conj_refl_zsc [Module.Finite (ZMod
   have hxx : ∀ w : U, x (x w) = w := by
     intro w
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hx
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   rw [mem_centralizerSpace]
   intro h hh
   have hh' : h ∈ Subgroup.closure {t : U ≃ₗ[ZMod p] U | t ∈ H ∧ IsRefl p t} := by
@@ -1513,12 +1513,12 @@ private theorem apply_mem_centralizerSpace_of_conj_refl_zsc [Module.Finite (ZMod
     have hrx : x * r * x⁻¹ ∈ H := hconj r hr.1 hr.2
     have h1 : (x * r * x⁻¹) f = f := hf' (x * r * x⁻¹) hrx
     have h2 : x (r (x f)) = f := by
-      simpa [LinearEquiv.mul_apply, hxinv] using h1
+      simpa [mul_apply_eq_comp, hxinv] using h1
     calc r (x f) = x (x (r (x f))) := (hxx _).symm
       _ = x f := by rw [h2]
   · simp
   · intro a b _ _ iha ihb
-    rw [LinearEquiv.mul_apply, ihb, iha]
+    rw [mul_apply_eq_comp, ihb, iha]
   · intro a _ iha
     have h := congrArg (fun y => a⁻¹ y) iha
     simpa using h.symm
@@ -1860,7 +1860,7 @@ private theorem caseC_conj_props_zsc (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have hxx : ∀ w : U, x (x w) = w := by
     intro w
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hx.2.1
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hbG : x * τ * x ∈ G := G.mul_mem (G.mul_mem hxG (hF.le hτ.1)) hxG
   have hbRefl : IsRefl p (x * τ * x) := by
     have h := IsRefl.conj hτ.2.1 x
@@ -1878,7 +1878,7 @@ private theorem caseC_conj_props_zsc (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have hbVz : ∀ u ∈ Vz, (x * τ * x) u = u := by
     intro u hu
     have hxu : x u ∈ Vz := apply_mem_movedSpace_of_commute_zsc hxz hu
-    calc (x * τ * x) u = x (τ (x u)) := by simp [LinearEquiv.mul_apply]
+    calc (x * τ * x) u = x (τ (x u)) := by simp [mul_apply_eq_comp]
       _ = x (x u) := by rw [hτVz (x u) hxu]
       _ = u := hxx u
   exact ⟨hbG, hbRefl, hbVH, hbVz⟩
@@ -1930,7 +1930,7 @@ private theorem map_commutatorSpace_le_of_centralizes_zsc {b : U ≃ₗ[ZMod p] 
   have hbk : b * k = k * b := hbc k hk
   have hkey : b (k u - u) = k (b u) - b u := by
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hbk
-    simp only [LinearEquiv.mul_apply] at h
+    simp only [mul_apply_eq_comp] at h
     rw [map_sub, h]
   change b (k u - u) ∈ HardMathSupport.Kantor79.commutatorSpace H
   rw [hkey]
@@ -1951,7 +1951,7 @@ private theorem apply_mem_inf_of_conj_root_zsc (hp : p ≠ 2) [Module.Finite (ZM
   have hxx : ∀ w : U, x (x w) = w := by
     intro w
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hx
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hbG : x * r * x ∈ G := G.mul_mem (G.mul_mem hxG (hF.le hr)) hxG
   have hbRefl : IsRefl p (x * r * x) := by
     have h := IsRefl.conj hr' x
@@ -1970,7 +1970,7 @@ private theorem apply_mem_inf_of_conj_root_zsc (hp : p ≠ 2) [Module.Finite (ZM
   refine ⟨hbVH v hv.1, ?_⟩
   rcases Submodule.mem_map.mp hv.2 with ⟨u, hu, rfl⟩
   have hbexpr : (x * r * x) (x u) = x (r u) := by
-    simp [LinearEquiv.mul_apply, hxx]
+    simp [hxx]
   change (x * r * x) (x u) ∈
     (HardMathSupport.Kantor79.commutatorSpace H).map (x : U →ₗ[ZMod p] U)
   rw [hbexpr]
@@ -1984,7 +1984,7 @@ private theorem apply_mem_inf_map_self_zsc {x : U ≃ₗ[ZMod p] U} (hx : x * x 
   have hxx : ∀ v : U, x (x v) = v := by
     intro v
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hx
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   refine ⟨?_, Submodule.mem_map_of_mem (f := (x : U →ₗ[ZMod p] U)) hw.1⟩
   rcases Submodule.mem_map.mp hw.2 with ⟨u, hu, rfl⟩
   change x (x u) ∈ HardMathSupport.Kantor79.commutatorSpace H
@@ -2004,13 +2004,13 @@ private theorem apply_mem_inf_map_of_conj_refl_zsc (hp : p ≠ 2) [Module.Finite
   have hxx : ∀ v : U, x (x v) = v := by
     intro v
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hx
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   have hxw := apply_mem_inf_map_self_zsc hx hw
   have hbY := apply_mem_inf_of_conj_root_zsc hp hF hx hxG hr hr' hroot
   have h1 : (x * r * x) (x w) ∈ HardMathSupport.Kantor79.commutatorSpace H ⊓
       (HardMathSupport.Kantor79.commutatorSpace H).map (x : U →ₗ[ZMod p] U) := hbY (x w) hxw
   have h2 : (x * r * x) (x w) = x (r w) := by
-    simp [LinearEquiv.mul_apply, hxx]
+    simp [hxx]
   rw [h2] at h1
   have h3 := apply_mem_inf_map_self_zsc hx h1
   simpa [hxx] using h3
@@ -2206,7 +2206,7 @@ private theorem sup_movedSpace_ker_sub_one_eq_top_zsc (hp : p ≠ 2)
     change z (u + z u) - (u + z u) = 0
     have hzz : z (z u) = u := by
       have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hz
-      simpa [LinearEquiv.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     rw [map_add, hzz]
     abel
 
@@ -2375,7 +2375,7 @@ private theorem caseD_apply_not_mem_centralizerSpace_zsc (hp : p ≠ 2)
   have hxx : ∀ w : U, x (x w) = w := by
     intro w
     have h := congrArg (fun e : U ≃ₗ[ZMod p] U => e w) hx.2.1
-    simpa [LinearEquiv.mul_apply] using h
+    simpa [mul_apply_eq_comp] using h
   intro hxtCH
   have hzt : z (x t) = x t := (mem_centralizerSpace.mp hxtCH) z hF.z_mem
   have hxtK : x t ∈ K := by

@@ -24,15 +24,15 @@ private def ζ₀ : Perm (Fin 9) := w₁ * w₂
 private def κ₀ : Perm (Fin 9) := τ₀ * ζ₀ * τ₀⁻¹ * ζ₀⁻¹
 
 private theorem w₁_mem : w₁ ∈ centralizer ({σ₀} : Set (Perm (Fin 9))) := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem w₂_mem : w₂ ∈ centralizer ({σ₀} : Set (Perm (Fin 9))) := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem τ₀_mem : τ₀ ∈ centralizer ({σ₀} : Set (Perm (Fin 9))) := by
-  rw [mem_centralizer_singleton_iff]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq]
   decide
 
 private theorem w₁_mul_self : w₁ * w₁ = 1 := by decide
@@ -144,7 +144,7 @@ private theorem mem_map_of_mul_self_eq_one {G' : Type*} [Group G'] [Finite G']
   obtain ⟨r, hr, hrz⟩ := hzw w (mem_zpowers w)
   obtain ⟨g, hg⟩ : z ∈ π.range := hrange ▸ hz
   refine ⟨g⁻¹ * r * g, ?_, ?_⟩
-  · have := Subgroup.Normal.conj_mem (inferInstance : F.Normal) r (hRF hr) g⁻¹
+  · have := Subgroup.Normal.conj_mem (self := (inferInstance : F.Normal)) r (hRF hr) g⁻¹
     simpa using this
   · rw [map_mul, map_mul, map_inv, hg, hrz]
     group
@@ -217,7 +217,7 @@ theorem card_le_of_normal_mod_O {G' : Type*} [Group G'] [Finite G']
   obtain ⟨g, hg⟩ : τ₀ ∈ π.range := hrange ▸ τ₀_mem
   have hconj : τ₀ * ζ₀ * τ₀⁻¹ ∈ (pPrimeCore 2 G').map π := by
     obtain ⟨o, ho, hoζ⟩ := hζO
-    refine ⟨g * o * g⁻¹, Subgroup.Normal.conj_mem pPrimeCore_normal o ho g, ?_⟩
+    refine ⟨g * o * g⁻¹, Subgroup.Normal.conj_mem (self := pPrimeCore_normal) o ho g, ?_⟩
     rw [map_mul, map_mul, map_inv, hg, hoζ]
   have hκ : κ₀ ∈ (pPrimeCore 2 G').map π := mul_mem hconj (inv_mem hζO)
   have hord : orderOf κ₀ = 2 := orderOf_eq_prime (by rw [sq]; exact κ₀_mul_self) κ₀_ne_one
@@ -293,7 +293,7 @@ theorem frattini_E32 {X : Type} [Group X] [Finite X] {G : Subgroup X}
           rw [hE₁, hΛ₁, ← Subgroup.subgroupOf_sup hEG hΛG]
           exact hEΛ g g.2 e he
         exact sup_le_sup_left hΛ₁O E₁ h1
-      · exact mem_sup_right (Subgroup.Normal.conj_mem pPrimeCore_normal o ho g)
+      · exact mem_sup_right (Subgroup.Normal.conj_mem (self := pPrimeCore_normal) o ho g)
     exact hle hx
   obtain ⟨g, hg⟩ := conj_of_normal_mod_O π hrange hker φ hE₁2 hE₁c hN
   refine ⟨(g : X), g.2, ?_⟩

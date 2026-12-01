@@ -92,8 +92,8 @@ theorem s16h_dc_fixed_of_rank {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : 
     exact orderOf_eq_prime (p := 2) (hW z) hz_ne
   have hZ_rk : rk ↥Z = 1 := by
     unfold rk
-    rw [hZcard]
-    simp
+    rw [hZcard, Nat.padicValNat_def]
+    exact Nat.multiplicity_self (by norm_num)
   let φ : W →* W := s16h_dc_commHom t
   let I : Subgroup W := (Δ a).map φ
   have hφ_ker : ∀ y ∈ Δ a, φ y = 1 → y = 1 := by
@@ -131,7 +131,7 @@ theorem s16h_dc_fixed_of_rank {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : 
   have hI_rk : rk ↥I = 3 := by
     unfold rk
     rw [hI_card, card_eq_two_pow hW (Δ a), hrk a]
-    simpa using (padicValNat.prime_pow (p := 2) (n := 3))
+    simpa [Nat.padicValNat_def] using (Nat.multiplicity_prime_pow (p := 2) (n := 3))
   have hI_le_comm : I ≤ commSub (⊤ : Subgroup W) (Subgroup.zpowers t) := by
     intro y hy
     change y ∈ (Δ a).map φ at hy

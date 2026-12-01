@@ -16,7 +16,7 @@ private theorem heisStr_pow_eigenspace {F V : Type} [Field F] [AddCommGroup V] [
   induction n with
   | zero => simp
   | succ n ih =>
-    conv_lhs => rw [pow_succ, Module.End.mul_apply]
+    conv_lhs => rw [pow_succ, mul_apply_eq_comp]
     rw [hv, map_smul, ih, smul_smul, ← pow_succ']
 
 private theorem heisStr_y_injective {F V : Type} [Field F] [AddCommGroup V] [Module F V]
@@ -27,8 +27,8 @@ private theorem heisStr_y_injective {F V : Type} [Field F] [AddCommGroup V] [Mod
   have hleft : y ^ (p - 1) * y = 1 := by
     rw [← pow_succ, Nat.sub_add_cancel hp1, hy]
   have h2 : (y ^ (p - 1) * y) a = (y ^ (p - 1) * y) b := by
-    rw [Module.End.mul_apply, Module.End.mul_apply, hab]
-  rwa [hleft, Module.End.one_apply, Module.End.one_apply] at h2
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hab]
+  rwa [hleft, one_apply_eq_self, one_apply_eq_self] at h2
 
 private theorem heisStr_mul_pow_comm {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     {g y : Module.End F V} (h : g * y = y * g) (n : ℕ) : g * y ^ n = y ^ n * g := by
@@ -77,7 +77,7 @@ theorem eigenspace_structure {F V : Type} [Field F] [AddCommGroup V] [Module F V
   have hxy_apply : ∀ v : V, x (y v) = ζ • y (x v) := by
     intro v
     have h := congrArg (fun f : Module.End F V => f v) hxy
-    simpa [Module.End.mul_apply, LinearMap.smul_apply] using h
+    simpa [mul_apply_eq_comp, LinearMap.smul_apply] using h
   have hmap : ∀ j : ℕ, ∀ v ∈ En j, y v ∈ En (j + 1) := by
     intro j v hv
     change v ∈ Module.End.eigenspace x (ζ ^ j) at hv
@@ -95,7 +95,7 @@ theorem eigenspace_structure {F V : Type} [Field F] [AddCommGroup V] [Module F V
       have h1 : (y ^ k) v ∈ En (j + k) := ih j v hv
       have h2 : y ((y ^ k) v) ∈ En ((j + k) + 1) := hmap (j + k) _ h1
       have h3 : (y ^ (k + 1)) v = y ((y ^ k) v) := by
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       rw [h3]
       simpa only [Nat.add_assoc] using h2
   have hmul : ∀ i : ℕ, i + (p - 1) * i = p * i := by
@@ -148,10 +148,10 @@ theorem eigenspace_structure {F V : Type} [Field F] [AddCommGroup V] [Module F V
     have hpre : (y ^ (i : ℕ)) ((y ^ ((p - 1) * (i : ℕ))) w) = w := by
       calc (y ^ (i : ℕ)) ((y ^ ((p - 1) * (i : ℕ))) w)
           = (y ^ ((i : ℕ) + (p - 1) * (i : ℕ))) w := by
-            rw [← Module.End.mul_apply, ← pow_add]
+            rw [← mul_apply_eq_comp, ← pow_add]
         _ = (y ^ (p * (i : ℕ))) w := by rw [hmul]
         _ = ((y ^ p) ^ (i : ℕ)) w := by rw [pow_mul]
-        _ = w := by rw [hy, one_pow, Module.End.one_apply]
+        _ = w := by rw [hy, one_pow, one_apply_eq_self]
     have hgw0 : g ((y ^ ((p - 1) * (i : ℕ))) w) =
         c • ((y ^ ((p - 1) * (i : ℕ))) w) :=
       hg0 _ (by simpa [En] using hw0)
@@ -159,10 +159,10 @@ theorem eigenspace_structure {F V : Type} [Field F] [AddCommGroup V] [Module F V
       heisStr_mul_pow_comm hgy (i : ℕ)
     calc g w = g ((y ^ (i : ℕ)) ((y ^ ((p - 1) * (i : ℕ))) w)) := by rw [hpre]
       _ = (g * y ^ (i : ℕ)) ((y ^ ((p - 1) * (i : ℕ))) w) := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (y ^ (i : ℕ) * g) ((y ^ ((p - 1) * (i : ℕ))) w) := by rw [hcommi]
       _ = (y ^ (i : ℕ)) (g ((y ^ ((p - 1) * (i : ℕ))) w)) := by
-            rw [Module.End.mul_apply]
+            rw [mul_apply_eq_comp]
       _ = (y ^ (i : ℕ)) (c • ((y ^ ((p - 1) * (i : ℕ))) w)) := by rw [hgw0]
       _ = c • ((y ^ (i : ℕ)) ((y ^ ((p - 1) * (i : ℕ))) w)) := by rw [map_smul]
       _ = c • w := by rw [hpre]

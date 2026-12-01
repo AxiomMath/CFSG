@@ -259,7 +259,7 @@ private theorem commutator_l2Wreath_two {m : ℕ} (hm : 2 ≤ m) :
   apply le_antisymm
   · have hcomm : ∀ σ τ : Equiv.Perm (Fin 2), σ * τ = τ * σ := by decide
     have : IsMulCommutative (Equiv.Perm (Fin 2)) := ⟨⟨hcomm⟩⟩
-    have h := Abelianization.commutator_subset_ker
+    have h := Group.Abelianization.commutator_le_ker
       (SemidirectProduct.rightHom : L2Wreath m 2 →* Equiv.Perm (Fin 2))
     rw [← SemidirectProduct.range_inl_eq_ker_rightHom] at h
     exact h
@@ -392,14 +392,14 @@ end Lift
 private theorem mul_self_mem_commutator {K : Type*} [Group K] {Θ : Set K} (hS : Setup K Θ)
     (y : K) : y * y ∈ commutator K := by
   have hle : (⊤ : Subgroup K) ≤
-      ((powMonoidHom 2 : Abelianization K →* Abelianization K).ker).comap Abelianization.of := by
+      ((powMonoidHom 2 : Group.Abelianization K →* Group.Abelianization K).ker).comap Group.Abelianization.of := by
     rw [← hS.gen, Subgroup.closure_le]
     intro x hx
-    show Abelianization.of x ^ 2 = 1
+    show Group.Abelianization.of x ^ 2 = 1
     rw [← map_pow, pow_two, hS.oddT.mul_self_eq_one hx, map_one]
   have h := hle (Subgroup.mem_top y)
   rw [Subgroup.mem_comap, MonoidHom.mem_ker, powMonoidHom_apply, ← map_pow, pow_two] at h
-  rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+  rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
   exact h
 
 section Chain
@@ -479,7 +479,7 @@ theorem exists_translationSubgroup_of_orthogonal {L L₀ : Subgroup G} {Γ : Set
     rw [e]
     refine ⟨?_, (P : Subgroup Y).mul_mem ((P : Subgroup Y).inv_mem (hΔP' _ huΔ))
       (hΔP' _ (hzΔ z hz))⟩
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv,
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_inv,
       hS.abelianization_eq (hΔΓ' _ huΔ) (hΔΓ' _ (hzΔ z hz)), inv_mul_cancel]
   set V : Subgroup G := ((P : Subgroup Y) ⊓ commutator Y).map Y.subtype with hVdef
   have hVY : V ≤ Y := Subgroup.map_subtype_le _

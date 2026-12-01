@@ -26,12 +26,11 @@ theorem isType419_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
 
 theorem padicValNat_two_pow_mul_odd {a u : ℕ} (hu : Odd u) : padicValNat 2 (2 ^ a * u) = a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hu2 : ¬ 2 ∣ u := by
     obtain ⟨k, rfl⟩ := hu
     omega
-  rw [padicValNat.mul (by positivity) hu.pos.ne', padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd hu2, add_zero]
+  rw [Nat.padicValNat_def, multiplicity_base_pow_mul (p := 2) (n := u) (by norm_num) hu.pos.ne' a,
+    multiplicity_eq_zero_of_not_dvd hu2, zero_add]
 
 theorem eq_of_two_pow_mul_odd {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
     (h : 2 ^ a * u = 2 ^ b * v) : a = b ∧ u = v := by

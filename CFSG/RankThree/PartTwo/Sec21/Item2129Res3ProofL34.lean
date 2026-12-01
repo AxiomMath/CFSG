@@ -80,6 +80,7 @@ theorem exists_mem_inv_mul_mem_theta {Le H : Subgroup G}
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : (⟨u, hu⟩ : Le) * ⟨h₀, hHL hh₀⟩ = ⟨h₀, hHL hh₀⟩ * ⟨u, hu⟩ :=
       Subtype.ext (Subgroup.mem_centralizer_iff.mp huH h₀ hh₀).symm
+    show f ⟨u, hu⟩ * f ⟨h₀, hHL hh₀⟩ = f ⟨h₀, hHL hh₀⟩ * f ⟨u, hu⟩
     rw [← map_mul, h1, map_mul]
   rw [hC] at huC
   obtain ⟨h', hh', hfh⟩ := huC

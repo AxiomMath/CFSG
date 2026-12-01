@@ -178,9 +178,10 @@ theorem exists_graph : ∃ (E : MulAut (Om8 K) →* Equiv.Perm (Fin 3))
     refine Subgroup.centralizer_le_normalizer _ ?_
     have hle : Bb ≤ Subgroup.centralizer {π (AutOm.fieldAutP 4 σ)} := by
       refine sup_le ((Subgroup.zpowers_le).2 ?_) ((Subgroup.zpowers_le).2 ?_)
-      · rw [Subgroup.mem_centralizer_singleton_iff, hb, ← map_mul, ← map_mul, hρ,
+      · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, hb, ← map_mul, ← map_mul, hρ,
           AutOm.plusRefl_mul_fieldAutP]
-      · rw [Subgroup.mem_centralizer_singleton_iff, ha, ← map_mul, ← map_mul, theta_fieldAutP]
+      · rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ha, ← map_mul, ← map_mul,
+          theta_fieldAutP]
     rw [Subgroup.mem_centralizer_iff]
     exact fun h hh => Subgroup.mem_centralizer_singleton_iff.1 (hle hh)
   have hnorm : ∀ x : Outer (Om8 K), x ∈ Subgroup.normalizer (Bb : Set (Outer (Om8 K))) := by

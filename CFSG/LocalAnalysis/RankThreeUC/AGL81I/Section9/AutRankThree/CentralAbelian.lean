@@ -60,7 +60,7 @@ theorem mk_smul_eq_of_isPerfect [Finite K] [Finite S] (hG : Group.IsPerfect G) (
   let := Ideal.Quotient.field m
   have : Finite (S ⧸ m) := Finite.of_surjective _ Ideal.Quotient.mk_surjective
   have h1 : residueHom (K := K) m hm g = 1 :=
-    Abelianization.commutator_subset_ker _ (Group.IsPerfect.mem_commutator (hP := hG))
+    Group.Abelianization.commutator_le_ker _ (Group.IsPerfect.mem_commutator (hP := hG))
   have h2 := congrArg (fun σ => σ (Ideal.Quotient.mk m s)) h1
   simp only [residueHom, MonoidHom.coe_mk, OneHom.coe_mk] at h2
   exact h2
@@ -138,7 +138,7 @@ private theorem conjMat_mem (A : Subgroup Y) [A.Normal] (y : Y) {x : Matrix ι �
   induction hx using Algebra.adjoin_induction with
   | mem x hx =>
     obtain ⟨a, rfl⟩ := hx
-    refine Algebra.subset_adjoin ⟨⟨y * a * y⁻¹, Subgroup.Normal.conj_mem ‹_› _ a.2 y⟩, ?_⟩
+    refine Algebra.subset_adjoin ⟨⟨y * a * y⁻¹, (inferInstance : A.Normal).conj_mem a.1 a.2 y⟩, ?_⟩
     simp [glMatHom, conjMat]
   | algebraMap r =>
     rw [conjMat, ← Algebra.commutes, mul_assoc, Units.mul_inv, mul_one]

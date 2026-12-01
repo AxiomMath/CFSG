@@ -110,7 +110,7 @@ theorem factG2RootLine_holds : SecB.FactG2RootLine := by
     have hm' : padicValNat 2 CE.index = 2 * n := by
       rw [hCE]
       exact hm
-    rw [hk, padicValNat.prime_pow] at hm'
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow] at hm'
     rw [hk, hm', hK, ← pow_mul, mul_comm]
   have hcardCE : Nat.card CE = Nat.card K ^ 4 := by
     have h1 := CE.card_mul_index

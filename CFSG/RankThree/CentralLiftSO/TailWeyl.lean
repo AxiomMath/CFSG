@@ -479,13 +479,13 @@ theorem ker_weylHom_le : (weylHom hS).ker ≤ (liftTorus T π).subgroupOf (liftW
       rw [CFSG.LieType.RootSystem.weylAction_mul_apply,
         CFSG.LieType.RootSystem.weylAction_simple,
         CFSG.LieType.Universal.Symplectic.toStd_reflection, ih, map_mul, map_mul,
-        Subgroup.coe_mul, LinearEquiv.mul_apply, hsimple, simpleReflB_apply_eq_stdRefl]
+        Subgroup.coe_mul, mul_apply_eq_comp, hsimple, simpleReflB_apply_eq_stdRefl]
   have hinj : ∀ w, φbar (Lc w) = 1 → w = 1 := by
     intro w hw
     apply CFSG.LieType.RootSystem.weylAction_injective hA
     rw [map_one]
     refine LinearMap.ext fun v => CFSG.LieType.Universal.Symplectic.toStd_injective r ?_
-    rw [hact, hw, Module.End.one_apply]
+    rw [hact, hw, one_apply_eq_self]
     rfl
   have hsurj : Function.Surjective Lc := by
     have key : ∀ x (hx : x ∈ liftWeyl T π),

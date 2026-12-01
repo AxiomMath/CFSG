@@ -89,7 +89,7 @@ theorem commSpace_one : commSpace (1 : V ≃ₗ[ZMod 2] V) = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
   obtain ⟨x, rfl⟩ := mem_commSpace.mp hy
-  rw [Submodule.mem_bot, LinearEquiv.coe_one, id, sub_self]
+  rw [Submodule.mem_bot, FunLike.coe_one_eq_id, id, sub_self]
 
 theorem exists_polar_eq_one_polar_eq_zero [FiniteDimensional (ZMod 2) V]
     (hq : q.polarBilin.Nondegenerate) {v w : V} (h : LinearIndependent (ZMod 2) ![v, w]) :

@@ -383,7 +383,6 @@ private theorem p4b_conj_transport {L1 L2 S : Subgroup G} {k : ℕ} {A : Subgrou
       rw [map_mulDistrib_eq_smul, smul_centralizer,
         ← Subgroup.coe_pointwise_smul (MulAut.conj g)
           (MulAut.conj g⁻¹ • (A ⊓ Q1 L1 L2 S)), hXD, Subgroup.coe_inf]
-      rfl
     have hmapZ : (Z2 L1 L2 S).map
         (MulDistribMulAction.toMonoidHom G (MulAut.conj g)) =
         MulAut.conj g • Z2 L1 L2 S := by

@@ -48,10 +48,10 @@ theorem exists_bar_ne (h : UnitaryFieldData p f K) : ∃ c : K, h.bar c ≠ c :=
     (Polynomial.X ^ p ^ f - Polynomial.X : Polynomial K) (f := id) Function.injective_id
     (fun a => by simp [← bar_apply h, hc a])
     (by
-      rw [FiniteField.X_pow_card_sub_X_natDegree_eq K hq, ← Nat.card_eq_fintype_card, h.card,
+      rw [Polynomial.natDegree_X_pow_sub_X hq, ← Nat.card_eq_fintype_card, h.card,
         pow_mul']
       nlinarith)
-  have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+  have hdeg := Polynomial.natDegree_X_pow_sub_X (R := K) hq
   rw [hP, Polynomial.natDegree_zero] at hdeg
   omega
 

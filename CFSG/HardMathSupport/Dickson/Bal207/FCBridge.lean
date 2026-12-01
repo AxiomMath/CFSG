@@ -41,7 +41,7 @@ theorem commute_of_actHom_eq_one {J : Subgroup X} (hJ : commutator ↥J = ⊤) {
             group
           _ = ((k : X) * s * (k : X)⁻¹ * s⁻¹) * ((l : X) * s * (l : X)⁻¹ * s⁻¹) :=
             (hcomm ⟨_, hJm k⟩ l).symm)) }
-  have hker : commutator ↥J ≤ φ.ker := Abelianization.commutator_subset_ker φ
+  have hker : commutator ↥J ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
   rw [hJ] at hker
   intro j hj
   have h2 : φ ⟨j, hj⟩ = 1 := hker (Subgroup.mem_top _)

@@ -32,7 +32,7 @@ section Facts
 
 theorem mem_centralizer_conjPt_iff (g : CFSG.Sporadic.Fi23.J) {k : ℕ} (hk : k < 31671) :
     g ∈ Subgroup.centralizer ({conjPt k} : Set CFSG.Sporadic.Fi23.J) ↔ idx 31671 g k = k := by
-  rw [idx_eq_iff hk hk, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  rw [idx_eq_iff hk hk, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 theorem mem_lvl_two_iff (g : CFSG.Sporadic.Fi23.J) :
     g ∈ lvl 2 ↔ g ∈ Subgroup.centralizer ({d} : Set CFSG.Sporadic.Fi23.J) ⊓ Subgroup.centralizer ({d1} : Set CFSG.Sporadic.Fi23.J) := by

@@ -18,7 +18,7 @@ variable {F G V : Type*} [Group G] [Field F] [AddCommGroup V] [Module F V] {H : 
 /-- The conjugate representation of `ρ` by the element `x`. -/
 @[expose]
 public def conjugateRep (x : G) : Representation F H V := {
-  toFun := fun h => ρ (⟨x * h.val * x⁻¹, Subgroup.Normal.conj_mem hH h h.prop x⟩)
+  toFun := fun h => ρ (⟨x * h.val * x⁻¹, hH.conj_mem h h.prop x⟩)
   map_one' := by
     simp only [OneMemClass.coe_one, mul_one, mul_inv_cancel]
     rw [(Subgroup.mk_eq_one _).mpr rfl, map_one]
@@ -27,7 +27,7 @@ public def conjugateRep (x : G) : Representation F H V := {
     simp only [Subgroup.coe_mul, MulMemClass.mk_mul_mk, conj_mul]
 }
 
-public theorem conjugateRep_apply (x : G) (h : H) : (conjugateRep ρ x) h = ρ (⟨x * h.val * x⁻¹, Subgroup.Normal.conj_mem hH h h.prop x⟩) := rfl
+public theorem conjugateRep_apply (x : G) (h : H) : (conjugateRep ρ x) h = ρ (⟨x * h.val * x⁻¹, hH.conj_mem h h.prop x⟩) := rfl
 
 
 /-- Transport a subrepresentation of a normal subgroup through the inverse of an
@@ -43,7 +43,7 @@ ambient representation operator. -/
     rcases hv with ⟨w, hw, rfl⟩
     let h' : H :=
       ⟨g * (h : G) * g⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 g⟩
+        (inferInstance : H.Normal).conj_mem (h : G) h.2 g⟩
     refine ⟨rho h' w, W.apply_mem_toSubmodule h' hw, ?_⟩
     change rho g⁻¹ (rho (h' : G) w) = rho (h : G) (rho g⁻¹ w)
     simp [h', map_mul, Module.End.mul_eq_comp, mul_assoc]
@@ -117,7 +117,7 @@ public noncomputable def conjugateRepEquiv
   simpa [Theory.Representation.conjugateRep_apply] using
     Theory.Representation.RepEquiv.isIntertwining e
       ⟨g * (h : G) * g⁻¹,
-        Subgroup.Normal.conj_mem (inferInstance : H.Normal) h h.2 g⟩ v
+        (inferInstance : H.Normal).conj_mem (h : G) h.2 g⟩ v
 /-- Conjugation by an ambient representation operator is an order automorphism
 of the lattice of subrepresentations of a normal subgroup. -/
 public noncomputable def conjugateSubrepresentationOrderIso
@@ -154,7 +154,7 @@ public noncomputable def conjugateSubrepresentationOrderIso
     have hinj : Function.Injective (rho g) := by
       intro x y hxy
       have hxy' := congrArg (rho g⁻¹) hxy
-      simpa [← Module.End.mul_apply, ← map_mul] using hxy'
+      simpa [← mul_apply_eq_comp, ← map_mul] using hxy'
     simpa only [inv_inv] using
       (Submodule.map_le_map_iff_of_injective
         hinj W.toSubmodule U.toSubmodule)

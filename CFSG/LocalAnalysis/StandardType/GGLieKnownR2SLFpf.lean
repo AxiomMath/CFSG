@@ -76,7 +76,7 @@ private theorem mulLeftEquiv_pow_apply {k : Type} [Field k] (l : kˣ) (n : ℕ) 
   induction n generalizing x with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, mulLeftEquiv_apply, ih, pow_succ]
+    rw [pow_succ, mul_apply_eq_comp, mulLeftEquiv_apply, ih, pow_succ]
     ring
 
 private theorem exists_fpf_large {k X : Type} [Field k] [Finite k] [CharP k 2] [AddCommGroup X]
@@ -177,7 +177,7 @@ private theorem exists_singer_aux {k X L : Type} [Field k] [AddCommGroup X] [Mod
     | zero => intro x; simp
     | succ n ih =>
       intro x
-      rw [pow_succ, LinearEquiv.mul_apply, ih, hgx, LinearEquiv.apply_symm_apply, pow_succ]
+      rw [pow_succ, mul_apply_eq_comp, ih, hgx, LinearEquiv.apply_symm_apply, pow_succ]
       congr 1
       ring
   have hfix : ∀ x, (e.trans ((mulLeftEquiv k ν).trans e.symm)) x = x → x = 0 := by

@@ -154,6 +154,6 @@ theorem eq_one_of_selIndep {B : Matrix (Fin 6) (Fin 6) (ZMod 2)} {vs : List ℕ}
   have e := congrFun (key (Pi.single j 1) Submodule.mem_top) i
   rw [mulVec_single_one] at e
   rw [col_apply, Pi.single_apply] at e
-  rw [e, one_apply]
+  rw [e, Matrix.one_apply]
 
 end CFSG.GF2Type.SmithTypeE.L6

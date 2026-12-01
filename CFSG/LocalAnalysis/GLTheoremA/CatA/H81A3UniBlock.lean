@@ -75,8 +75,8 @@ theorem toSLU_diagU (d : Fin 4 → K) (hn : ∀ i, h.bar (d i) * d i = 1) (hd : 
 theorem mem_centralizer_iff_toSLU {x g : ↥(SG h)} :
     g ∈ Subgroup.centralizer ({x} : Set ↥(SG h)) ↔
       toSLU h g ∈ Subgroup.centralizer ({toSLU h x} : Set (SpecialLinearGroup (Fin 4) K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← map_mul,
-    ← map_mul, (toSLU_injective h).eq_iff]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  exact ⟨fun hc => hc.map (toSLU h), fun hc => hc.of_map (toSLU_injective h)⟩
 
 variable {d : Fin 4 → K} {hn : ∀ i, h.bar (d i) * d i = 1} {hd : ∏ i, d i = 1}
 

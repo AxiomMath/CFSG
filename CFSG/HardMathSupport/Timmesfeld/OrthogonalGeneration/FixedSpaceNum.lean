@@ -58,7 +58,7 @@ theorem coe_restrictPerp_pow {Q : QuadraticForm (ZMod 2) V} {g : V ≃ₗ[ZMod 2
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, ih, pow_succ, LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
     rfl
 
 theorem polarPerp_eq_perpSub (Q : QuadraticForm (ZMod 2) V) (W : Submodule (ZMod 2) V) :

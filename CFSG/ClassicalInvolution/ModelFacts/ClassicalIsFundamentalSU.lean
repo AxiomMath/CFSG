@@ -122,7 +122,7 @@ theorem det_partOn_eq_one_of_perfect (h2 : (2 : F) ≠ 0) {D : Matrix (Fin n) (F
         show (partOn (eMinus D) (ePlus D) (suMat ((x : Su F p f n) * (y : Su F p f n)))).det = _ * _
         rw [suMat_mul, partOn_mul hsum hef hfe (commute_eMinus' hx) (commute_eMinus' hy)
             (commute_ePlus' hy), det_mul] }
-  have hker : commutator ↥L ≤ (δ₀.toHomUnits).ker := Abelianization.commutator_subset_ker _
+  have hker : commutator ↥L ≤ (δ₀.toHomUnits).ker := Group.Abelianization.commutator_le_ker _
   rw [hL.commutator_eq_top] at hker
   have h1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top ⟨x, hx⟩))
   have h2' : ((δ₀.toHomUnits ⟨x, hx⟩ : Fˣ) : F) = 1 := by rw [h1]; rfl

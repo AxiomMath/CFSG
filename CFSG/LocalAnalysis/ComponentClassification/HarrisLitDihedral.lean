@@ -38,7 +38,7 @@ theorem dihedral_normal_le_center (hm : 3 ≤ m) (N : Subgroup (DihedralGroup (2
     rw [sq, r_mul_r, ← r_zero] at h2
     exact r_mem_center_of_two_mul i (by rw [two_mul]; exact r.inj h2)
   · exfalso
-    have hc : r 1 * sr j * (r 1)⁻¹ ∈ N := Normal.conj_mem inferInstance _ hx _
+    have hc : r 1 * sr j * (r 1)⁻¹ ∈ N := Subgroup.Normal.conj_mem _ hx _
     rw [inv_r, r_mul_sr, sr_mul_r] at hc
     have hp := N.mul_mem hx hc
     rw [sr_mul_sr] at hp

@@ -61,7 +61,7 @@ theorem l6m7_R_sq
     l6m7_R b * l6m7_R b = 1 := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply, Module.End.one_apply, l6m7_R_apply, l6m7_R_apply,
+  rw [mul_apply_eq_comp, one_apply_eq_self, l6m7_R_apply, l6m7_R_apply,
     map_sub, map_smul]
   simp only [l6m7_form_apply]
   rw [hb]
@@ -74,7 +74,7 @@ theorem l6m7_R_comm_of_form_zero
     l6m7_R b * l6m7_R b' = l6m7_R b' * l6m7_R b := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply, l6m7_R_apply, map_sub, map_smul, h, l6m7_form_apply, iform_comm b' b]
+  simp only [mul_apply_eq_comp, l6m7_R_apply, map_sub, map_smul, h, l6m7_form_apply, iform_comm b' b]
   module
 
 private theorem l6m7_R_braid
@@ -87,13 +87,13 @@ private theorem l6m7_R_braid
     have hc' : iform (τ := .E8) b' b = 1 := (iform_comm b' b).trans hc
     apply LinearMap.ext
     intro v
-    simp only [Module.End.mul_apply, l6m7_R_apply, map_sub, map_smul, hb, hb', hc, hc', l6m7_form_apply]
+    simp only [mul_apply_eq_comp, l6m7_R_apply, map_sub, map_smul, hb, hb', hc, hc', l6m7_form_apply]
     module
   · rw [hcn1] at hc
     have hc' : iform (τ := .E8) b' b = -1 := (iform_comm b' b).trans hc
     apply LinearMap.ext
     intro v
-    simp only [Module.End.mul_apply, l6m7_R_apply, map_sub, map_smul, hb, hb', hc, hc', l6m7_form_apply]
+    simp only [mul_apply_eq_comp, l6m7_R_apply, map_sub, map_smul, hb, hb', hc, hc', l6m7_form_apply]
     module
 
 theorem l6m7_R_pow_three_of_sq_one
@@ -134,7 +134,7 @@ theorem l6m7_weylAction_conj_eq_R
       ∑ j, (Tag.cartan .E8) i j * weylAction (isFiniteType_cartan .E8) w⁻¹ v j := by
     rw [← l6m7_iform_smul w⁻¹ v (weylAction (isFiniteType_cartan .E8) w (Pi.single i 1)),
       show w⁻¹ • (weylAction (isFiniteType_cartan .E8) w (Pi.single i 1)) = Pi.single i 1 by
-        rw [smul_def, ← weylAction_mul_apply, inv_mul_cancel, map_one, Module.End.one_apply],
+        rw [smul_def, ← weylAction_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self],
       smul_def, iform_comm, iform_single_left, l6m7_symmetrizer_E8 i, one_mul]
   rw [hc]
 

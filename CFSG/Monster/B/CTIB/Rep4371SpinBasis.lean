@@ -141,14 +141,14 @@ theorem linearIndependent_blkM
     (fun h' => absurd hi h')] at h
   exact (mul_eq_zero.1 h).resolve_right (trace_blkM_mul_self_ne_zero _)
 
-theorem card_Wv
-    [Fintype (Wv v0)] : Fintype.card (Wv v0) = 2 ^ 22 := by
+noncomputable instance Rep4371SpinBasis_fintypeWv : Fintype (Wv v0) := Fintype.ofFinite _
+
+theorem card_Wv : Fintype.card (Wv v0) = 2 ^ 22 := by
   rw [Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card, Co2.finrank_W]
 
 theorem span_blkM
     (sec : Wv v0 → Ehat) (hsec : ∀ w, psiW (sec w) = w) :
     Submodule.span ℚ (Set.range fun w => blkM (ehatS (sec w))) = ⊤ := by
-  have : Fintype (Wv v0) := Fintype.ofFinite _
   refine (linearIndependent_blkM sec hsec).span_eq_top_of_card_eq_finrank' ?_
   rw [card_Wv, Module.finrank_matrix, Fintype.card_fin, Module.finrank_self]
   norm_num

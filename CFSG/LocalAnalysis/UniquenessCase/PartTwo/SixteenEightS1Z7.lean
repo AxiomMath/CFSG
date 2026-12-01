@@ -68,7 +68,7 @@ private lemma s16e_z7_norm3_mul (hW : ∀ w : W, w ^ 2 = 1) (a b : MulAut W)
     simpa [pow_three, MulAut.mul_apply] using this
   simp [s16e_z7_norm3, MulAut.mul_apply, map_mul, hab', hb3', mul_assoc, mul_comm,
     mul_left_comm]
-  try rw [← mul_assoc, s16e_z7_mul_self hW w, one_mul]
+  rw [← mul_assoc, s16e_z7_mul_self hW w, one_mul]
 
 private lemma s16e_z7_fixSub_eq_one [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     (hcard : Nat.card W = 2 ^ 6) {ℓ : MulAut W} (hℓ7 : ℓ ^ 7 = 1)
@@ -130,7 +130,7 @@ theorem s16e_pRank_three_lt_three_of_z7 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
   by_contra hge
   rw [not_lt] at hge
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨ℓ, hℓ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top L).mp hL.1
+  obtain ⟨ℓ, hℓ⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq L).mp hL.1
   have hℓL : ℓ ∈ L := hℓ ▸ Subgroup.mem_zpowers ℓ
   have hoddL : Odd (Nat.card L) := by
     rw [hL.2]

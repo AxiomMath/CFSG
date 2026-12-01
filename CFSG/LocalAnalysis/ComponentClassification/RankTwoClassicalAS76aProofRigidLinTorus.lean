@@ -42,7 +42,7 @@ theorem mul_single_uv_of_col (hk : 2 ≤ k) {M : Matrix (Fin (2 + k)) (Fin (2 + 
   rw [Matrix.mul_apply, Finset.sum_eq_single (idxU hk)
     (fun t _ ht => mul_eq_zero_of_right _ (single_apply_of_row_ne (Ne.symm ht) _ _ _))
     (fun h => absurd (Finset.mem_univ _) h)]
-  simp only [hM, one_apply, single_apply]
+  simp only [hM, Matrix.one_apply, single_apply]
   by_cases hx : x = idxU hk <;> by_cases hy : y = idxV hk <;> simp [hx, hy, eq_comm]
 
 theorem single_uv_mul_of_row (hk : 2 ≤ k) {M : Matrix (Fin (2 + k)) (Fin (2 + k)) K}
@@ -52,7 +52,7 @@ theorem single_uv_mul_of_row (hk : 2 ≤ k) {M : Matrix (Fin (2 + k)) (Fin (2 + 
   rw [Matrix.mul_apply, Finset.sum_eq_single (idxV hk)
     (fun t _ ht => mul_eq_zero_of_left (single_apply_of_col_ne _ _ (Ne.symm ht) _) _)
     (fun h => absurd (Finset.mem_univ _) h)]
-  simp only [hM, one_apply, single_apply]
+  simp only [hM, Matrix.one_apply, single_apply]
   by_cases hx : x = idxU hk <;> by_cases hy : y = idxV hk <;> simp [hx, hy, eq_comm]
 
 theorem midSL_range_le_perfectCore (hk : 2 ≤ k) (h4 : ∃ s : Finset K, s.card = 4) :
@@ -128,7 +128,7 @@ theorem linTorus_commute_blkSL₁ (hk : 3 ≤ k) {l : K} (hl : l ≠ 0)
 theorem linTorus_mem_perfectCore (hk : 3 ≤ k) (h4 : ∃ s : Finset K, s.card = 4) {l : K}
     (hl : l ≠ 0) : linTorus K hk hl ∈ perfectCore (stdCen K (by omega : 2 ≤ k)) := by
   refine midSL_range_le_perfectCore (by omega) h4 (mem_range_midSL_of_apply _ fun x y hxy => ?_)
-  rw [coe_linTorus, diagonal_apply, one_apply]
+  rw [coe_linTorus, diagonal_apply, Matrix.one_apply]
   split_ifs with hxy'
   · subst hxy'
     have hx : x = idxU (by omega : 2 ≤ k) ∨ x = idxV (by omega : 2 ≤ k) := by

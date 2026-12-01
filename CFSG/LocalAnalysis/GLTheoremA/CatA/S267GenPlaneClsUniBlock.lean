@@ -28,7 +28,7 @@ theorem sub_mem_primaryComponent_of_mem_specialBlock {g : LinearMap.GeneralLinea
   have hv : v = ∑ b ∈ primaryFactors (x : Module.End K V),
       primaryProjection (x : Module.End K V) b v := by
     have h := congrArg (fun T : Module.End K V => T v) (sum_primaryProjection hsq)
-    simp only [LinearMap.sum_apply, Module.End.one_apply] at h
+    simp only [LinearMap.sum_apply, one_apply_eq_self] at h
     exact h.symm
   rw [hv, map_sum, ← Finset.sum_sub_distrib]
   refine Submodule.sum_mem _ fun b hb => ?_

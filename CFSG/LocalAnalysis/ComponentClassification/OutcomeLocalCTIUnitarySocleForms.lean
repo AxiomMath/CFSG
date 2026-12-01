@@ -204,7 +204,7 @@ theorem nonempty_isometryGroup_mulEquiv_of_isometryEquiv {K V W : Type*} [Field 
     have h1 := e.map_app ((e : V ≃ₗ[K] W).symm y) ((e : V ≃ₗ[K] W).symm x)
     rw [← h1, ← LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv,
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
-  exact ⟨(TauCeti.BilinForm.isometryGroupCongr B (e : V ≃ₗ[K] W)).trans
+  exact ⟨(LinearMap.BilinForm.isometryGroupCongr B (e : V ≃ₗ[K] W)).trans
     (MulEquiv.subgroupCongr (by rw [hcongr]))⟩
 
 theorem nonempty_altIsometry_mulEquiv_statedSp {K : Type} [Field K] {V : Type*}

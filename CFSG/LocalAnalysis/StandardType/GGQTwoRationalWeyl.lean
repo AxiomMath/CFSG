@@ -915,7 +915,7 @@ theorem exists_A_frame_and_weyl_mem
     obtain ⟨n, hnpos, hc⟩ := hAlg c
     refine ⟨Polynomial.X ^ (S.D.q ^ n) - Polynomial.X, ?_, ?_⟩
     · have hq1 : 1 < S.D.q ^ n := Nat.one_lt_pow hnpos.ne' S.hqpow.1.one_lt
-      exact FiniteField.X_pow_card_sub_X_ne_zero K hq1
+      exact Polynomial.X_pow_sub_X_ne_zero (R := K) hq1
     · simp only [map_sub, map_pow, Polynomial.aeval_X]
       rw [hc, sub_self]⟩⟩
   let : IsAlgClosure K L := hKclos
@@ -987,7 +987,7 @@ theorem exists_orthogonal_weyl_pair_of_subframe
     obtain ⟨n, hnpos, hc⟩ := hAlg c
     refine ⟨Polynomial.X ^ (S.D.q ^ n) - Polynomial.X, ?_, ?_⟩
     · have hq1 : 1 < S.D.q ^ n := Nat.one_lt_pow hnpos.ne' S.hqpow.1.one_lt
-      exact FiniteField.X_pow_card_sub_X_ne_zero K hq1
+      exact Polynomial.X_pow_sub_X_ne_zero (R := K) hq1
     · simp only [map_sub, map_pow, Polynomial.aeval_X]
       rw [hc, sub_self]⟩⟩
   let : IsAlgClosure K L := hKclos

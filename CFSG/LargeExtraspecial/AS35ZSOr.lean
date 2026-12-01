@@ -159,7 +159,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem cube_apply_rs {s : SUid frob n} (hs3 : s ^ 3 = 1) (v : V) :
     rs ρ s (rs ρ s (rs ρ s v)) = v := by
   have := congrArg (fun g => rs ρ g v) hs3
-  simp only [pow_succ, pow_zero, one_mul, map_mul, LinearEquiv.mul_apply, map_one] at this
+  simp only [pow_succ, pow_zero, one_mul, map_mul, mul_apply_eq_comp, map_one] at this
   exact this.trans rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -188,7 +188,7 @@ theorem apply_eq_oLine {x : Fin n → K} (hx0 : x ≠ 0) (hx : herm frob x x = 0
   have hc : s' * (s' * s') = 1 := by rw [← hs'3, pow_succ, pow_succ, pow_one, mul_assoc]
   have hinv : s'⁻¹ = s' * s' := inv_eq_of_mul_eq_one_right hc
   rw [hinv, show (s' * s' * s) ^ 2 = s' * s' * s * (s' * s' * s) by rw [_root_.sq]] at hsq
-  simp only [map_mul, LinearEquiv.mul_apply] at hsq
+  simp only [map_mul, mul_apply_eq_comp] at hsq
   have e := congrArg (rs ρ s') hsq
   rw [cube_apply_rs hs'3] at e
   exact e
@@ -216,8 +216,8 @@ theorem oLine_smul (g : SUid frob n) {x : Fin n → K} (hx0 : x ≠ 0) (hx : her
   have hsgx : (g * s * g⁻¹) • (g • x) = ω • (g • x) := by
     rw [mul_smul, mul_smul, inv_smul_smul, hsx, smul_comm]
   rw [← h.apply_eq_oLine hgx0 hgx h3 hsgx (apply_mem_lineA g hx ha),
-    ← h.apply_eq_oLine hx0 hx hs3 hsx ha, map_mul, map_mul, LinearEquiv.mul_apply,
-    LinearEquiv.mul_apply, ← LinearEquiv.mul_apply (rs ρ g⁻¹), ← map_mul, inv_mul_cancel,
+    ← h.apply_eq_oLine hx0 hx hs3 hsx ha, map_mul, map_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp, ← mul_apply_eq_comp (rs ρ g⁻¹), ← map_mul, inv_mul_cancel,
     map_one]
   rfl
 

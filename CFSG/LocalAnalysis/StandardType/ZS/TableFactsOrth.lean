@@ -804,7 +804,7 @@ private theorem tfor_mem_map_of_polar_eq_zero {V W : Submodule (ZMod p) U}
       simp [smul_eq_mul]
     have h2 : QuadraticMap.polar Q w (x⁻¹ w) = 0 := by
       have h := (hiso.polar_apply w (x⁻¹ w)).symm
-      rw [show x (x⁻¹ w) = w by rw [← LinearEquiv.mul_apply, mul_inv_cancel]; rfl] at h
+      rw [show x (x⁻¹ w) = w by rw [← mul_apply_eq_comp, mul_inv_cancel]; rfl] at h
       rw [h, QuadraticMap.polar_comm, hxw]
     rw [h1] at h2
     exact (mul_eq_zero.mp h2).elim id (fun h => absurd h hQw)

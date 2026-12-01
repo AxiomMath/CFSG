@@ -46,7 +46,7 @@ theorem enc_mul (X Y : M₃) : enc (X * Y) = mul9 (enc X) (enc Y) := by
   obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8⟩ := nb_enc X
   obtain ⟨y0, y1, y2, y3, y4, y5, y6, y7, y8⟩ := nb_enc Y
   rw [mul9, x0, x1, x2, x3, x4, x5, x6, x7, x8, y0, y1, y2, y3, y4, y5, y6, y7, y8]
-  simp only [enc, mul_apply, Fin.sum_univ_three, val_dot3]
+  simp only [enc, Matrix.mul_apply, Fin.sum_univ_three, val_dot3]
 
 theorem enc_add (X Y : M₃) : enc (X + Y) = add9 (enc X) (enc Y) := by
   obtain ⟨x0, x1, x2, x3, x4, x5, x6, x7, x8⟩ := nb_enc X

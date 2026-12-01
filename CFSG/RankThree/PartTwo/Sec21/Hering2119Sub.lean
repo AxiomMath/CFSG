@@ -227,7 +227,7 @@ theorem slConjugation_diagUnits_xSL (a b c : Fˣ) (t : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, diagonal_apply, ha, hb, hc];
-      (try field_simp)
+      field_simp
 
 theorem conjAut_diagUnits_xHom (a b c : Fˣ) (t : F) :
     conjAut 3 F (diagUnits a b c) (xHom F (Multiplicative.ofAdd t)) =
@@ -242,7 +242,7 @@ theorem fieldAut_xHom (σ : F ≃+* F) (t : F) :
   rw [SpecialLinearGroup.map_apply_coe σ.toRingHom (xSL t)]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_xSL, RingHom.mapMatrix_apply, Matrix.map_apply]
+    simp [coe_xSL]
 
 theorem conjAut_diagUnits_mem_rootSub (a b c : Fˣ) {u : projectiveSL 3 F} (hu : u ∈ rootSub F) :
     conjAut 3 F (diagUnits a b c) u ∈ rootSub F := by
@@ -271,7 +271,7 @@ theorem diagSL_mul_xSL (a b c : F) (h : a * b * c = 1) (hb : b ≠ 0) (t : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, diagonal_apply];
-      (try field_simp)
+      field_simp
 
 theorem diagSL_xSL_conj (a b c : F) (h : a * b * c = 1) (hb : b ≠ 0) (t : F) :
     diagSL a b c h * xSL t * (diagSL a b c h)⁻¹ = xSL (a * b⁻¹ * t) := by

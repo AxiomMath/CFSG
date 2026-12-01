@@ -15,40 +15,41 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley
 
 private theorem ggKGE7n_padicValNat_2903040_le_one {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     padicValNat p 2903040 ≤ 1 := by
+  rw [Nat.padicValNat_def]
   have : Fact p.Prime := ⟨hp⟩
-  have h2 : padicValNat p (2 ^ 10) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+  have h2 : multiplicity p (2 ^ 10) = 0 := by
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h2d : p ∣ 2 := hp.dvd_of_dvd_pow h
     have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2d
     omega
-  have h3 : padicValNat p (3 ^ 4) = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+  have h3 : multiplicity p (3 ^ 4) = 0 := by
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h3d : p ∣ 3 := hp.dvd_of_dvd_pow h
     have : p ≤ 3 := Nat.le_of_dvd (by norm_num) h3d
     omega
-  have hsum : padicValNat p 5 + padicValNat p 7 ≤ 1 := by
+  have hsum : multiplicity p 5 + multiplicity p 7 ≤ 1 := by
     by_cases h5 : p = 5
     · subst p
-      rw [padicValNat_base (by norm_num : 1 < 5),
-        padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 7)]
+      rw [Nat.multiplicity_self (by norm_num : 1 < 5),
+        multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 7)]
     · by_cases h7 : p = 7
       · subst p
-        rw [padicValNat_base (by norm_num : 1 < 7),
-          padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 5)]
+        rw [Nat.multiplicity_self (by norm_num : 1 < 7),
+          multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 5)]
       · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
         have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-        rw [padicValNat_primes (p := p) (q := 5) h5,
-          padicValNat_primes (p := p) (q := 7) h7]; omega
-  calc padicValNat p 2903040
-      = padicValNat p (2 ^ 10 * 3 ^ 4) + padicValNat p (5 * 7) := by
+        rw [multiplicity_primes (p := p) (q := 5) h5,
+          multiplicity_primes (p := p) (q := 7) h7]; omega
+  calc multiplicity p 2903040
+      = multiplicity p (2 ^ 10 * 3 ^ 4) + multiplicity p (5 * 7) := by
         rw [show (2903040 : ℕ) = (2 ^ 10 * 3 ^ 4) * (5 * 7) by norm_num,
-          padicValNat.mul (by norm_num) (by norm_num)]
-    _ = (padicValNat p (2 ^ 10) + padicValNat p (3 ^ 4)) +
-          (padicValNat p 5 + padicValNat p 7) := by
-        rw [padicValNat.mul (by norm_num) (by norm_num),
-          padicValNat.mul (by norm_num) (by norm_num)]
+          Nat.multiplicity_mul (by norm_num) (by norm_num)]
+    _ = (multiplicity p (2 ^ 10) + multiplicity p (3 ^ 4)) +
+          (multiplicity p 5 + multiplicity p 7) := by
+        rw [Nat.multiplicity_mul (by norm_num) (by norm_num),
+          Nat.multiplicity_mul (by norm_num) (by norm_num)]
     _ ≤ 1 := by rw [h2, h3]; omega
 
 private theorem ggKGE7n_not_dvd_2903040 {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
@@ -108,7 +109,7 @@ theorem excSCTorusInput_E7_nonsplit
   · subst p
     have hord : (Nat.card (adjointGroup .E7 K)).factorization 5 ≤
         7 * padicValNat 5 (Nat.card K + 1) + 1 := by
-      rw [Nat.factorization_def _ hp,
+      rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def,
         ExcNons.padicValNat_card_adjointGroup_E7_nons (K := K) hp hp5 hpq]
       have hb := ggKGE7n_padicValNat_2903040_le_one hp hp5
       omega
@@ -123,7 +124,7 @@ theorem excSCTorusInput_E7_nonsplit
   · subst p
     have hord : (Nat.card (adjointGroup .E7 K)).factorization 7 ≤
         7 * padicValNat 7 (Nat.card K + 1) + 1 := by
-      rw [Nat.factorization_def _ hp,
+      rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def,
         ExcNons.padicValNat_card_adjointGroup_E7_nons (K := K) hp hp5 hpq]
       have hb := ggKGE7n_padicValNat_2903040_le_one hp hp5
       omega
@@ -137,7 +138,7 @@ theorem excSCTorusInput_E7_nonsplit
     exact ggKGE7n_toral_of_weyl hp hp5 hpq (m := 2) (by norm_num) hord hW
   · have hord : (Nat.card (adjointGroup .E7 K)).factorization p ≤
         7 * padicValNat p (Nat.card K + 1) + 1 := by
-      rw [Nat.factorization_def _ hp,
+      rw [Nat.factorization_def _ hp, ← Nat.padicValNat_def,
         ExcNons.padicValNat_card_adjointGroup_E7_nons (K := K) hp hp5 hpq]
       have hb := ggKGE7n_padicValNat_2903040_le_one hp hp5
       omega

@@ -190,7 +190,7 @@ theorem conj_mem_of_card (C L : Subgroup G) [Finite C] {x : G} (hxC : x ∈ C) (
   intro g hg l hl
   let c : L →* M := ((MulAut.conj g).toMonoidHom.comp L.subtype).codRestrict M
     (fun l => hconjM g hg l (hLM l l.2))
-  have hker := Abelianization.commutator_subset_ker (ψ.comp c)
+  have hker := Group.Abelianization.commutator_le_ker (ψ.comp c)
   rw [hperf] at hker
   have h1 : (ψ.comp c) ⟨l, hl⟩ = 1 := hker (mem_top _)
   exact hψ (c ⟨l, hl⟩) h1

@@ -51,7 +51,7 @@ theorem centralizer_mk_eq {t : Y} (hnt : ∀ y : Y, ∀ n ∈ N, y * t * y⁻¹ 
       _ = t * g := by rw [h3]
   · rintro ⟨g', hg', hgg⟩
     have hg'' : g' * t = t * g' := Subgroup.mem_centralizer_singleton_iff.mp hg'
-    rw [← hgg, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hg'']
+    rw [← hgg, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul, hg'']
 
 variable [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
@@ -109,7 +109,7 @@ theorem datum (hd : TightDatum R S t) (hN2 : IsPGroup 2 ↥N) (htN : t ∉ N)
   have hcent : R.map (QuotientGroup.mk' N) ≤
       Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) := by
     rintro _ ⟨r, hr, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
+    rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, ← map_mul, ← map_mul,
       Subgroup.mem_centralizer_singleton_iff.mp (hd.cent hr)]
   refine ⟨?_, ?_, ?_, hcent, ?_, ?_⟩
   · obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
@@ -240,7 +240,7 @@ theorem acts3_map (hd : TightDatum R S t) (hRN : R ⊓ N = ⊥) (h : TightActs3 
   refine ⟨QuotientGroup.mk' N x, k, ?_, by rw [← map_pow, hx3, map_one],
     QuotientGroup.mk' N r, ⟨r, hr, rfl⟩, fun hmem => hxr ?_⟩
   · rw [Subgroup.mem_centralizer_singleton_iff] at hxC ⊢
-    rw [← map_mul, ← map_mul, hxC]
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hxC]
   · rw [← map_commutatorElement] at hmem
     have hxr' : ⁅x, r⁆ ∈ R := by
       rw [commutatorElement_def]

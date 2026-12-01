@@ -36,7 +36,7 @@ theorem eq_one_of_three_fixed [CharP K 2] {g : Matrix.SpecialLinearGroup (Fin 2)
   obtain ⟨c₃, hc₃⟩ := exists_eigen_of_smul_eq h₃
   have hd : ∀ {P P' : ℙ K (Fin 2 → K)}, P ≠ P' → CFSG.LinearGroups.pairDet P.rep P'.rep ≠ 0 := by
     intro P P' hPP'
-    rw [← CFSG.LinearGroups.mk_ne_mk_iff_pairDet_ne_zero (rep_nonzero P) (rep_nonzero P'),
+    rw [← CFSG.LinearGroups.mk_ne_mk_iff_pairDet_ne_zero (rep_ne_zero P) (rep_ne_zero P'),
       mk_rep, mk_rep]
     exact hPP'
   have hprod : ∀ {P P' : ℙ K (Fin 2 → K)} {c c' : K}, P ≠ P' →
@@ -198,7 +198,7 @@ theorem smul_mk_e0_eq {g : Matrix.SpecialLinearGroup (Fin 2) K} {v : Fin 2 → K
 
 theorem exists_smul_mk_e0 (P : ℙ K (Fin 2 → K)) :
     ∃ g₀ : Matrix.SpecialLinearGroup (Fin 2) K, g₀ • mk K ![(1 : K), 0] (by simp) = P := by
-  have hv0 : P.rep ≠ 0 := rep_nonzero P
+  have hv0 : P.rep ≠ 0 := rep_ne_zero P
   by_cases h0 : P.rep 0 = 0
   · have h1 : P.rep 1 ≠ 0 := fun h1 => hv0 (by funext i; fin_cases i <;> simp [h0, h1])
     refine ⟨⟨!![0, -(P.rep 1)⁻¹; P.rep 1, 0], by simp [det_fin_two, h1]⟩, ?_⟩

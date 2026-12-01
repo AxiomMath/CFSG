@@ -170,14 +170,14 @@ theorem split_full_intertwining {ℓ f : ℕ} {k : Type} [Field k] {Ω : Type} [
   have hΦB : ∀ X : SL(n, Ω), Φ X = B * Matrix.SpecialLinearGroup.map σ X * B⁻¹ := fun X =>
     Subtype.ext (by
       rw [hA' X, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, hB, hσ])
+        Matrix.SpecialLinearGroup.map_apply_coe, hB, hσ])
   obtain ⟨-, hlang⟩ := matrix_frobenius_lang hℓ hf hk (by omega : 1 ≤ n)
     (Matrix.SpecialLinearGroup.toGL B)
   obtain ⟨H, hHdet, hBH⟩ := hlang B.2
   set Hs : SL(n, Ω) := ⟨H, hHdet⟩ with hHsdef
   have hBHs : B = Hs⁻¹ * Matrix.SpecialLinearGroup.map σ Hs := Subtype.ext (by
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.map_apply_coe,
-      RingHom.mapMatrix_apply, hσ, coe_inv_eq_nonsing_inv]
+      hσ, coe_inv_eq_nonsing_inv]
     change (Matrix.SpecialLinearGroup.toGL B : Matrix (Fin n) (Fin n) Ω) = _
     rw [hBH, Matrix.coe_units_inv])
   have hΦH : ∀ X, Φ X = Hs⁻¹ * Matrix.SpecialLinearGroup.map σ (Hs * X * Hs⁻¹) * Hs := fun X => by
@@ -190,10 +190,10 @@ theorem split_full_intertwining {ℓ f : ℕ} {k : Type} [Field k] {Ω : Type} [
     constructor
     · intro h
       have := congrArg (fun Z : SL(n, Ω) => (Z : Matrix (Fin n) (Fin n) Ω)) h
-      simpa only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply] using this
+      simpa only [Matrix.SpecialLinearGroup.map_apply_coe] using this
     · intro h
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, h]
+      rw [Matrix.SpecialLinearGroup.map_apply_coe, h]
   have hfix : ∀ X : SL(n, Ω), X ∈ fixSubgroup Φ ↔
       ∃ Y : SL(n, k), X = Hs⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap k Ω) Y * Hs⁻¹⁻¹ := by
     intro X

@@ -149,8 +149,7 @@ theorem f4Compl_nondeg :
   exact congrArg Subtype.val h0
 
 theorem finrank_f4Compl : finrank (GaloisField p f) (f4Compl p f) = 4 := by
-  have h := isAlt_toBilin'_J.finrank_orthogonal_span_pair_add_two nondegenerate_toBilin'_J
-    (f4_hfe (p := p) (f := f))
+  have h := isAlt_toBilin'_J.finrank_orthogonal_span_pair_add_two (f4_hfe (p := p) (f := f))
   have hV : finrank (GaloisField p f) (Fin 3 ⊕ Fin 3 → GaloisField p f) = 6 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
   have h' : finrank (GaloisField p f) (f4Compl p f) + 2 = 6 := hV ▸ h

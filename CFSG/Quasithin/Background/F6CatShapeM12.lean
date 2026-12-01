@@ -181,7 +181,7 @@ theorem B_shape (hB : Nat.card ↥m12Data.B = 192) : IsExtensionOf ↥m12Data.B 
     rw [hρ, ← QuotientGroup.mk_pow, hmk]
     rfl
   have hρo : orderOf ρ = 6 := by
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    refine orderOf_eq_of_pow_and_pow_div_prime
       ((hρpow 6).mpr (mem_N_of_reprG (reprG_rhoPow 6) rho_six_chk)) fun q hq hq6 => ?_
     have hq23 : q = 2 ∨ q = 3 := by
       have := Nat.le_of_dvd (by norm_num) hq6

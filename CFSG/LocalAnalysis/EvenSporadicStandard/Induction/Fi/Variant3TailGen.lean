@@ -26,7 +26,7 @@ theorem le_of_isPerfect_of_index_le_two [Finite H] {N L : Subgroup H} [N.Normal]
     have : IsMulCommutative (H ⧸ N) := IsCyclic.isMulCommutative
     let f : L →* H ⧸ N := (QuotientGroup.mk' N).comp L.subtype
     have : Group.IsPerfect f.range := Group.IsPerfect.range f
-    have : Subsingleton f.range := inferInstance
+    have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     intro x hx
     have hfx : f ⟨x, hx⟩ = 1 :=
       congrArg Subtype.val (Subsingleton.elim (f.rangeRestrict ⟨x, hx⟩) 1)
@@ -132,7 +132,7 @@ theorem eq_one_of_mul_self_eq_one [Finite H] {C N : Subgroup H} [N.Normal] {t c 
     apply htN
     have : t = (g : H)⁻¹ * c * g := by rw [← h2]; group
     rw [this]
-    simpa using Subgroup.Normal.conj_mem inferInstance c hcN (g : H)⁻¹
+    simpa using Subgroup.Normal.conj_mem c hcN (g : H)⁻¹
 
 theorem mem_normalizer_of_mem_centralizer {K L : Subgroup H} {u l x : H}
     (h35 : K = componentProduct K u) (hu₁ : l * u * l⁻¹ ∈ K)

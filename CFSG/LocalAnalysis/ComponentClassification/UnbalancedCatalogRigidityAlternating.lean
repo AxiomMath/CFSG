@@ -52,7 +52,7 @@ theorem oddCore_isometryGroup_eq_bot_of_isAlt {f r : ℕ} (hf : 1 ≤ f) {K : Ty
     rw [← h1, ← LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv,
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   let φ : isometryGroup B ≃* isometryGroup (pairedSympForm K r) :=
-    (TauCeti.BilinForm.isometryGroupCongr B (e : V ≃ₗ[K] (Fin r ⊕ Fin r → K))).trans
+    (LinearMap.BilinForm.isometryGroupCongr B (e : V ≃ₗ[K] (Fin r ⊕ Fin r → K))).trans
       (MulEquiv.subgroupCongr (by rw [hcongr]))
   exact EvenCatalog.oddCore_eq_bot_of_mulEquiv
     (φ.trans CatalogueBSymplecticB.statedSpIsometryEquiv.symm).symm

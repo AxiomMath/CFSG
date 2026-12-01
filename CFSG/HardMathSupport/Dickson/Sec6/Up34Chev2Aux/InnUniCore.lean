@@ -196,19 +196,19 @@ theorem mem_iSup_specialBlock_of_blocks (H : UnitaryPrimaryData hK.bar B x)
         rw [this, map_mul, map_inv, hbadO c hcb, hbad c hcb, inv_one, mul_one]
       have hinv : ∀ u, ((gO⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V)
           ((gO : Module.End K V) u) = u := fun u => by
-        rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel]
+        rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
         rfl
       have h' : ∀ c ∈ primaryFactors (x : Module.End K V), c ∉ F →
           ∀ v ∈ primaryComponent (x : Module.End K V) c,
           ((gO⁻¹ * y : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = v := by
         intro c hc hcF v hv
         by_cases hcO : c ∈ O
-        · rw [Units.val_mul, Module.End.mul_apply, ← hgOeq c hc hcO v hv, hinv]
+        · rw [Units.val_mul, mul_apply_eq_comp, ← hgOeq c hc hcO v hv, hinv]
         · have hgo : (gO : Module.End K V) v = v := hgO.2 c hc hcO v hv
           have hcb : c ∉ insert b F := by
             simp only [Finset.mem_insert, not_or]
             exact ⟨fun h => hcO (h ▸ hbO), hcF⟩
-          rw [Units.val_mul, Module.End.mul_apply, h c hc hcb v hv, ← hgo, hinv, hgo]
+          rw [Units.val_mul, mul_apply_eq_comp, h c hc hcb v hv, ← hgo, hinv, hgo]
       have hrest := ih _ hy' hdet' hbad' h'
       have hg_eq : y = gO * (gO⁻¹ * y) := by simp
       rw [hg_eq]
@@ -226,23 +226,24 @@ variable {ℓ f : ℕ} {K : Type} [Field K]
 theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {G : ι → Type*}
     [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
   cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => derivedSeries (G i) m) := by
+  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
+      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
     intro m
     induction m with
     | zero =>
-      simp only [derivedSeries_zero]
+      simp only [Subgroup.derivedSeries_zero]
       rw [Subgroup.pi_top]
     | succ m ih =>
-      rw [derivedSeries_succ]
-      calc ⁅derivedSeries (∀ i, G i) m, derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => derivedSeries (G i) m)⁆ :=
+      rw [Subgroup.derivedSeries_succ]
+      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
+          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
+              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
             Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅derivedSeries (G i) m, derivedSeries (G i) m⁆) :=
+        _ ≤ Subgroup.pi Set.univ
+              (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
             Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => derivedSeries (G i) (m + 1)) := by
-            simp_rw [derivedSeries_succ]
+        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
+            simp_rw [Subgroup.derivedSeries_succ]
   choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
   refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
   rw [eq_bot_iff]
@@ -250,7 +251,7 @@ theorem isSolvable_pi_of_finite_index {ι : Type*} [Finite ι] {G : ι → Type*
   rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
   intro i
   rw [eq_bot_iff, ← hd i]
-  exact derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
+  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 theorem squarefree_minpoly_toLin_of_pow_scalar {n p : ℕ} (hpK : (p : K) ≠ 0)
     {a : GL (Fin n) K} {c : Kˣ} (hap : a ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
@@ -314,7 +315,7 @@ theorem mem_fixSubgroup_primeFormConjSU_iff (A : primeFormUnitary h (idGram K n)
     (g : ↥(gramSU h (idGram K n))) :
     g ∈ fixSubgroup (primeFormConjSU h (idGram K n) A) ↔ toLinSU h n g ∈ gl_centralizer x := by
   subst hx
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
+  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have e : toLinSU h n g * Matrix.GeneralLinearGroup.toLin (A : GL (Fin n) K) =
       Matrix.GeneralLinearGroup.toLin (A : GL (Fin n) K) * toLinSU h n g ↔
       (g : GL (Fin n) K) * (A : GL (Fin n) K) = (A : GL (Fin n) K) * (g : GL (Fin n) K) := by

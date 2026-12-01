@@ -198,7 +198,7 @@ theorem norm_rot_mul [CharP K 2] (p s p' s' : K) :
     rintro g g' ⟨p, s, hN, hg⟩ ⟨p', s', hN', hg'⟩
     refine ⟨p * p' + c * s * s', p * s' + p' * s + b * s * s', ?_, fun v => ?_⟩
     · rw [norm_rot_mul, hN, hN', one_mul]
-    · rw [LinearEquiv.mul_apply, hg', hg, anisoRotLin_comp_apply hne]
+    · rw [mul_apply_eq_comp, hg', hg, anisoRotLin_comp_apply hne]
   inv_mem' := by
     rintro g ⟨p, s, hN, hg⟩
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -222,7 +222,7 @@ theorem anisoRotSub_comm [CharP K 2] (hne : a ≠ a') {g g' : (ι → K) ≃ₗ[
   obtain ⟨p, s, -, hgp⟩ := hg
   obtain ⟨p', s', -, hgp'⟩ := hg'
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgp', hgp, hgp, hgp',
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, hgp', hgp, hgp, hgp',
     anisoRotLin_comm_apply hne]
 
 theorem eq_one_of_mem_anisoRotSub_of_mul_self [CharP K 2] (hne : a ≠ a') (hb : b ≠ 0)
@@ -230,8 +230,8 @@ theorem eq_one_of_mem_anisoRotSub_of_mul_self [CharP K 2] (hne : a ≠ a') (hb :
   obtain ⟨p, s, hN, hgp⟩ := hg
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have h1 := congrFun (LinearEquiv.congr_fun hgg (Pi.single a 1)) a'
-  rw [LinearEquiv.mul_apply, hgp, hgp, anisoRotLin_comp_apply hne, anisoRotLin_apply_right hne,
-    LinearEquiv.coe_one, id] at h1
+  rw [mul_apply_eq_comp, hgp, hgp, anisoRotLin_comp_apply hne, anisoRotLin_apply_right hne,
+    FunLike.coe_one_eq_id, id] at h1
   simp only [Pi.single_eq_same, Pi.single_eq_of_ne hne.symm, mul_one, mul_zero, add_zero] at h1
   have hs : s = 0 := by
     have : b * s ^ 2 = 0 := by linear_combination h1 - (p * s) * h2
@@ -241,7 +241,7 @@ theorem eq_one_of_mem_anisoRotSub_of_mul_self [CharP K 2] (hne : a ≠ a') (hb :
     rw [hs] at hN
     linear_combination hN
   ext v
-  rw [hgp, hp, hs, anisoRotLin_one_zero, LinearEquiv.coe_one, id]
+  rw [hgp, hp, hs, anisoRotLin_one_zero, FunLike.coe_one_eq_id, id]
 
 end Rotation
 
@@ -366,7 +366,7 @@ theorem IsAnisoCoord.anisoRotSub_le_orthDerived [Finite K] [CharP K 2] [Fintype 
       linear_combination hN
     have hg1 : g = 1 := by
       ext v
-      rw [hgp, hp, hs, anisoRotLin_one_zero, LinearEquiv.coe_one, id]
+      rw [hgp, hp, hs, anisoRotLin_one_zero, FunLike.coe_one_eq_id, id]
     rw [hg1]
     have : commSpace (1 : (ι → K) ≃ₗ[K] (ι → K)) = ⊥ := by
       rw [eq_bot_iff]

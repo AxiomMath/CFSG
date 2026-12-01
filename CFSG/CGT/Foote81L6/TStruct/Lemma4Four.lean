@@ -189,11 +189,11 @@ theorem elem32_of_mem_CB₀B₁s (hm : m = 2) {w : G} (hw : w ∈ (D.B₀ ⊔ D.
         card_sup_of_le_normalizer (le_normalizer_of_comm hCs) hiCs, hA4, hC4, Nat.card_zpowers,
         D.orderOf_s]
     exact h.trans (by norm_num)
-  · rw [mem_centralizer_singleton_iff]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 : x * a₁ = a₁ * x := comm_of_mul_self hA2 hx ha₁
     have h2 : x * D.s = D.s * x := D.A_comm_B x hx D.s D.s_mem_B
     rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
-  · rw [mem_centralizer_singleton_iff]
+  · rw [mem_centralizer_singleton_iff, commute_iff_eq]
     have h1 : x * a₁ = a₁ * x := (D.A_comm_B a₁ ha₁ x (hCsB hx)).symm
     have h2 : x * D.s = D.s * x :=
       comm_of_mem_sup (fun y hy => mem_centralizer_singleton_iff.1 (mem_inf.1 (hCC hy)).2)

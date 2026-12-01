@@ -79,7 +79,7 @@ theorem linearIndependent_rKVec : LinearIndependent (ZMod 2) rKVec := by
 
 theorem rKm1_qbW (t : Fin 22) :
     (wAct v0 rK - 1) (qbW t) = decW ((genQuotMatrix 12)[(t : ℕ)]! ^^^ (1 <<< (t : ℕ))) := by
-  rw [LinearMap.sub_apply, wAct_rK, rowsEnd_qbW, Module.End.one_apply, ← decW_one_shiftLeft,
+  rw [LinearMap.sub_apply, wAct_rK, rowsEnd_qbW, one_apply_eq_self, ← decW_one_shiftLeft,
     decW_xor, sub_eq_add_neg, ZModModule.neg_eq_self]
 
 theorem rKm1_rows : ∀ t < 22, (genQuotMatrix 12)[t]! ^^^ (1 <<< t) = 0 ∨

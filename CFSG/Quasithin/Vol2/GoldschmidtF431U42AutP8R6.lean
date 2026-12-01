@@ -35,6 +35,7 @@ theorem UG_le_TfG : UG c ≤ TfG c := by
   refine ⟨c.iso.mem_imgG.2 ⟨b, Uh_le_That hb, rfl⟩, ?_⟩
   refine Subgroup.mem_centralizer_singleton_iff.2 ?_
   have h1 : b * fhB = fhB * b := Subtype.ext (Uh_comm_f hb)
+  show c.iso.toG b * c.iso.toG fhB = c.iso.toG fhB * c.iso.toG b
   rw [← AutIso.toG_mul, ← AutIso.toG_mul, h1]
 
 theorem UG_le_R (h : F55Ctx c R) : UG c ≤ R := (UG_le_TfG c).trans h.hTR

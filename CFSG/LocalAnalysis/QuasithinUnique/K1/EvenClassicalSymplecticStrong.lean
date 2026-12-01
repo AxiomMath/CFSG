@@ -35,7 +35,7 @@ theorem key_conjugation (c : K) :
   simp only [Subgroup.coe_mul, Units.val_mul, coe_tauS, coe_lam]
   change weylAMat K * _ * (_ * _) = _ * (weylAMat K * _)
   ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;>
-    simp [weylAMat, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, one_apply, unitri, sym2,
+    simp [weylAMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, unitri, sym2,
       h1] <;>
     first | linear_combination (c) * h2 | ring
 

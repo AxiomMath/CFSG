@@ -661,8 +661,8 @@ theorem uc2_17_39_case_succ (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
       Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
     have hrel_cases : (Ab ⊓ Lb).relIndex Ab = 1 ∨ (Ab ⊓ Lb).relIndex Ab = 2 := by omega
     rcases hrel_cases with h1 | h2
-    · simp [E3.mQuot, h1]
-    · simp [E3.mQuot, h2]
+    · simp [E3.mQuot, h1, padicValNat]
+    · simp [E3.mQuot, h2, padicValNat]
   set B : Subgroup G := preBarSub A V₀ V hV (Ab ⊓ Lb) with hB
   have hAst : A ≤ stabTil V₀ V := hAM.trans (le_stabTil hP.le_normalizer hP.le_normalizer₀)
   have hC_le : Ab ⊓ Lb ≤ Ab := inf_le_left

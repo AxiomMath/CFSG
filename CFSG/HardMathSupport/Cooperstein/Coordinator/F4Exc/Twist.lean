@@ -45,7 +45,7 @@ theorem chi_eq_of_twist_phiPow (ρ : Representation k (adjointGroup Tag.F4 K) (F
     intro u' hu'
     obtain ⟨u, hu, rfl⟩ := phiPow_surj_U e hu'
     have := congrArg (fun f : Module.End k (Fin m → k) => f y) (hBρ u)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, ht.1 u hu]
   have hy10 : B' y ≠ 0 := by
     intro h0
@@ -58,7 +58,7 @@ theorem chi_eq_of_twist_phiPow (ρ : Representation k (adjointGroup Tag.F4 K) (F
   refine ⟨c, hc0, hc, fun h hh => ?_⟩
   have e1 : ρ ((phiF4 K ^ e) h) (B' y) = χ h • B' y := by
     have := congrArg (fun f : Module.End k (Fin m → k) => f y) (hBρ h)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [← this, ht.2.2.1 _ hh, map_smul]
   have e2 : ρ ((phiF4 K ^ e) h) (B' y) = χ ((phiF4 K ^ e) h) • B' y := by
     rw [hc, map_smul, ht.2.2.1 _ (phiPow_mem_H K e hh), smul_comm]
@@ -153,7 +153,7 @@ theorem J_stable_of_twist_one (ρ : Representation k (adjointGroup Tag.F4 K) (Fi
     refine Finset.sum_congr rfl fun c' _ => ?_
     have h1 := congrArg (fun f : Module.End k (Fin m → k) => f y)
       (hBρ (xC Tag.F4 K i c' * nC Tag.F4 K i))
-    simp only [Module.End.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [h1, hc, map_smul, phi_xC_nC]
   have hT0 : (DF4 K).heckeT ρ i y = 0 ↔ (DF4 K).heckeT ρ (permF4 i) y = 0 := by
     constructor

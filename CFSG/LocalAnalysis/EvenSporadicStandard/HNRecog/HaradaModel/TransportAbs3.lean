@@ -38,7 +38,7 @@ private theorem map_invol_set (e : H ≃* K) (a z z₁ x : H) :
     obtain ⟨hyc, hy2, hy1, hyt⟩ := hy
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
-      rw [← map_mul, ← map_mul, hyc]
+      simpa using hyc.map e.toMonoidHom
     · rw [← map_pow, hy2, map_one]
     · intro h
       apply hy1

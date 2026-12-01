@@ -770,8 +770,9 @@ variable {S G : Type*} [Group S] [Group G] {Φ : S →* G}
 
 theorem map_mem_centralizer_map_iff (hinj : Function.Injective Φ) {s t : S} :
     Φ s ∈ Subgroup.centralizer {Φ t} ↔ s ∈ Subgroup.centralizer {t} := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  change Φ s * Φ t = Φ t * Φ s ↔ s * t = t * s
+  rw [← map_mul, ← map_mul]
   exact hinj.eq_iff
 
 theorem eq_subgroupOf_map_comap {C : Subgroup G} {R : Subgroup C}

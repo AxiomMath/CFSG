@@ -82,7 +82,7 @@ theorem eq_one_of_mulVec_eq {M : Matrix σ σ K} (h : ∀ v, M *ᵥ v = v) : M =
   ext i j
   have := congrFun (h (Pi.single j 1)) i
   rw [mulVec_single_one] at this
-  simpa [one_apply, Pi.single_apply, eq_comm] using this
+  simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 theorem false_of_statedProj_statedOmega [Finite X] (hQ₀ : ⇑Q = Q₀)
     (hQ : Q.polarBilin.Nondegenerate)
@@ -126,10 +126,10 @@ theorem false_of_statedProj_statedOmega [Finite X] (hQ₀ : ⇑Q = Q₀)
   have ht : t ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ := (hcomm _).1 B.2
   have htt : t * t = 1 := LinearEquiv.ext fun v => by
-    rw [LinearEquiv.mul_apply, htv, htv, mulVec_mulVec, hMM, one_mulVec, LinearEquiv.coe_one,
+    rw [mul_apply_eq_comp, htv, htv, mulVec_mulVec, hMM, one_mulVec, FunLike.coe_one_eq_id,
       id_eq]
   have ht1 : t ≠ 1 := fun h => hM1 (eq_one_of_mulVec_eq fun v => by
-    rw [← htv, h, LinearEquiv.coe_one, id_eq])
+    rw [← htv, h, FunLike.coe_one_eq_id, id_eq])
   obtain ⟨u, hu, hQNu, hNu⟩ := hpair t ht htt ht1
   obtain ⟨z, hzu, hhu, hhw⟩ := exists_eichler_plane hQ (hcO ht) htt hu hQNu hNu s
   have hEz : eichler Q u z ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
@@ -213,7 +213,7 @@ theorem exists_singular_quadMinus (hn : 4 ≤ n) {b c : K} (hirr : ∀ s : K, s 
   obtain ⟨y₀, hy₀⟩ : ∃ y₀, t y₀ - y₀ ≠ 0 := by
     by_contra! h
     exact ht1 (LinearEquiv.ext fun y => by
-      rw [LinearEquiv.coe_one, id_eq]
+      rw [FunLike.coe_one_eq_id, id_eq]
       exact sub_eq_zero.1 (h y))
   apply not_line_of_mem_commutator hQ ht ht1 (t y₀ - y₀)
   intro y

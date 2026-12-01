@@ -60,7 +60,7 @@ theorem commV_le_commV_commV {Y : Subgroup (MulAut V)} (hY : Group.IsPerfect ↥
         rw [e1, QuotientGroup.mk_mul, e2, mul_comm] }
   have hf : f ⟨y₀, hy₀⟩ = 1 := by
     have htop : commutator ↥Y = ⊤ := Group.isPerfect_def.1 hY
-    have hle : commutator ↥Y ≤ f.ker := Abelianization.commutator_subset_ker f
+    have hle : commutator ↥Y ≤ f.ker := Group.Abelianization.commutator_le_ker f
     rw [htop] at hle
     exact hle (Subgroup.mem_top _)
   have h2 := (QuotientGroup.eq_one_iff _).1 hf
@@ -226,7 +226,7 @@ theorem le_centralizer_V3_of_mem_V1 {K : Subgroup G} (hKp : ⁅K, K⁆ = K) (hKG
           _ = ((a : G) * v * (a : G)⁻¹ * v⁻¹) * ((b : G) * v * (b : G)⁻¹ * v⁻¹) :=
             setLike_mul_comm hb (hK' a a.2) }
   have htop : commutator ↥K = ⊤ := Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hKp)
-  have hle : commutator ↥K ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hle : commutator ↥K ≤ f.ker := Group.Abelianization.commutator_le_ker f
   rw [htop] at hle
   have h1 : f ⟨k₀, hk₀⟩ = 1 := hle (Subgroup.mem_top _)
   have h2 : k₀ * v * k₀⁻¹ * v⁻¹ = 1 := congrArg Subtype.val h1

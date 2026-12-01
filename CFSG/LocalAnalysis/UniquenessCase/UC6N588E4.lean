@@ -13,19 +13,19 @@ open scoped commutatorElement
 namespace N588
 
 theorem derivedSeries_succ_eq_of_card_le {X : Type} [Group X] [Finite X] {n : ℕ}
-    (hn : Nat.card X ≤ n) : derivedSeries X (n + 1) = derivedSeries X n := by
+    (hn : Nat.card X ≤ n) : Subgroup.derivedSeries X (n + 1) = Subgroup.derivedSeries X n := by
   classical
   set c := Nat.card X with hc
-  have hconst : ∀ k, derivedSeries X (k + 1) = derivedSeries X k →
-      ∀ j, derivedSeries X (k + j) = derivedSeries X k := by
+  have hconst : ∀ k, Subgroup.derivedSeries X (k + 1) = Subgroup.derivedSeries X k →
+      ∀ j, Subgroup.derivedSeries X (k + j) = Subgroup.derivedSeries X k := by
     intro k hk j
     induction j with
     | zero => rfl
     | succ j ih =>
-      have h1 : derivedSeries X (k + (j + 1)) = derivedSeries X ((k + j) + 1) := rfl
-      rw [h1, derivedSeries_succ X (k + j), ih, ← derivedSeries_succ, hk]
-  have key : ∀ j : ℕ, j ≤ c → (∃ k < j, derivedSeries X (k + 1) = derivedSeries X k) ∨
-      Nat.card (derivedSeries X j) + j ≤ c := by
+      have h1 : Subgroup.derivedSeries X (k + (j + 1)) = Subgroup.derivedSeries X ((k + j) + 1) := rfl
+      rw [h1, Subgroup.derivedSeries_succ X (k + j), ih, ← Subgroup.derivedSeries_succ, hk]
+  have key : ∀ j : ℕ, j ≤ c → (∃ k < j, Subgroup.derivedSeries X (k + 1) = Subgroup.derivedSeries X k) ∨
+      Nat.card (Subgroup.derivedSeries X j) + j ≤ c := by
     intro j
     induction j with
     | zero =>
@@ -36,21 +36,21 @@ theorem derivedSeries_succ_eq_of_card_le {X : Type} [Group X] [Finite X] {n : �
       intro hj
       rcases ih (Nat.le_of_succ_le hj) with ⟨k, hk, hkeq⟩ | hcard
       · exact Or.inl ⟨k, hk.trans (Nat.lt_succ_self j), hkeq⟩
-      · by_cases heq : derivedSeries X (j + 1) = derivedSeries X j
+      · by_cases heq : Subgroup.derivedSeries X (j + 1) = Subgroup.derivedSeries X j
         · exact Or.inl ⟨j, Nat.lt_succ_self j, heq⟩
         · right
-          have hle : derivedSeries X (j + 1) ≤ derivedSeries X j :=
-            derivedSeries_antitone X (Nat.le_succ j)
-          have hlt : derivedSeries X (j + 1) < derivedSeries X j := lt_of_le_of_ne hle heq
+          have hle : Subgroup.derivedSeries X (j + 1) ≤ Subgroup.derivedSeries X j :=
+            Subgroup.derivedSeries_antitone X (Nat.le_succ j)
+          have hlt : Subgroup.derivedSeries X (j + 1) < Subgroup.derivedSeries X j := lt_of_le_of_ne hle heq
           have := Subgroup.card_lt_of_lt hlt
           omega
-  obtain ⟨k, hkc, hk⟩ : ∃ k < c, derivedSeries X (k + 1) = derivedSeries X k := by
+  obtain ⟨k, hkc, hk⟩ : ∃ k < c, Subgroup.derivedSeries X (k + 1) = Subgroup.derivedSeries X k := by
     rcases key c le_rfl with h | h
     · exact h
     · exfalso
-      have : 0 < Nat.card (derivedSeries X c) := Nat.card_pos
+      have : 0 < Nat.card (Subgroup.derivedSeries X c) := Nat.card_pos
       omega
-  have hge : ∀ j, k ≤ j → derivedSeries X j = derivedSeries X k := by
+  have hge : ∀ j, k ≤ j → Subgroup.derivedSeries X j = Subgroup.derivedSeries X k := by
     intro j hj
     obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hj
     exact hconst k hk i

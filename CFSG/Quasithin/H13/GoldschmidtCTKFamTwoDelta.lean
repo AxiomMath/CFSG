@@ -15,6 +15,7 @@ theorem exists_commutator_decomp_five : ∀ w : Fin 5 → ZMod 2, (∑ i, w i = 
   decide +kernel
 
 theorem commutator_alt5_eq_top : _root_.commutator (alternatingGroup (Fin 5)) = ⊤ := by
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (_root_.commutator (alternatingGroup (Fin 5))) with h | h
   · exfalso
@@ -84,6 +85,7 @@ theorem IsDelta5Ext.le_of_normal_pGroup (h : IsDelta5Ext K V) {W : Subgroup K} [
   obtain ⟨α, hα, hαk, -⟩ := h
   have hn : (W.map α).Normal := Subgroup.Normal.map inferInstance α hα
   have hW' : IsPGroup 2 (W.map α) := hW.map α
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (W.map α) with h0 | h0
   · intro x hx
     rw [← hαk, MonoidHom.mem_ker]

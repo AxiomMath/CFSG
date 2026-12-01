@@ -154,7 +154,7 @@ theorem commute_of_singer_comm {Z D B : Subgroup G} {e : ℕ} (he1 : 1 ≤ e)
     · intro hn x hx
       have h1 := congrArg (fun g : LinearMap.GeneralLinearGroup (ZMod 2) (Additive Z) =>
         (((g : Module.End (ZMod 2) (Additive Z)) (Additive.ofMul ⟨x, hx⟩)).toMul : G)) hn
-      simp only [hρ₀, toMul_ofMul, Units.val_one, Module.End.one_apply] at h1
+      simp only [hρ₀, toMul_ofMul, Units.val_one, one_apply_eq_self] at h1
       calc (n : G) * x = (n : G) * x * (n : G)⁻¹ * n := by group
         _ = x * n := by rw [h1]
     · intro hn

@@ -58,7 +58,7 @@ private theorem nq_commute_of_perfect {G S : Type*} [Group G] [Group S] [Group.I
   have hsup : commutator ↥X ⊔ φ.ker = ⊤ := by
     rw [← Subgroup.comap_map_eq, hS, Subgroup.comap_top]
   have hle : commutator ↥X ⊔ φ.ker ≤ δ.ker := by
-    refine sup_le (Abelianization.commutator_subset_ker δ) fun x hx => ?_
+    refine sup_le (Group.Abelianization.commutator_le_ker δ) fun x hx => ?_
     rw [MonoidHom.mem_ker] at hx ⊢
     apply Subtype.ext
     show w⁻¹ * ((x : G) * w * (x : G)⁻¹) = 1

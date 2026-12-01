@@ -56,10 +56,10 @@ theorem torus_image_of_groupAlgebra
   have hsm : smoothCommHopfAlgProperty k Q.obj := smoothCommHopfAlgProperty.image F
     (smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k H.obj)
   let : IsReduced Q := (smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed k Q.obj).mp hsm
-  let : ConnectedSpace (PrimeSpectrum Q) := hc.connectedSpace k Q.obj
+  let : ConnectedSpace (PrimeSpectrum Q) := hc.connectedSpace
   apply torus_of_groupLikeSetSpan_eq_top Q
-  exact TauCeti.GroupLike.groupLikeSetSpan_eq_top_of_surjective
-    (CommHopfAlgCat.mkImage F).hom (CommHopfAlgCat.mkImage_surjective F)
+  exact CoalgHom.groupLikeSetSpan_eq_top_of_surjective
+    (CommHopfAlgCat.mkImage F).hom.toCoalgHom (CommHopfAlgCat.mkImage_surjective F)
     (TauCeti.MonoidAlgebra.groupLikeSetSpan_eq_top k M)
 
 def triangularDiagonalCharacterMap
@@ -173,7 +173,7 @@ theorem triangularDiagonalCharacterMap_points_eq_one_iff
     {n : ℕ} (b : Module.Basis (Fin n) k V)
     (hdiag : ∀ i, IsGroupLikeElem k (Comodule.coefficientMatrix (C := H) b i i))
     (g : WithConv (H →ₐ[k] k)) :
-    AlgHom.mapDomain (triangularDiagonalCharacterMap H b hdiag) g = 1 ↔
+    BialgHom.mapDomain (triangularDiagonalCharacterMap H b hdiag) g = 1 ↔
       ∀ i, g.ofConv (Comodule.coefficientMatrix (C := H) b i i) = 1 := by
   let E := SplitTorus.pointsMulEquiv
     (R := k) (σ := ULift.{u} (Fin n)) (A := k)
@@ -181,14 +181,14 @@ theorem triangularDiagonalCharacterMap_points_eq_one_iff
   constructor
   · intro h i
     have hi := congrArg (fun c : ULift.{u} (Fin n) → kˣ => (c (ULift.up i) : k)) h
-    simpa [E, SplitTorus.pointsMulEquiv_apply_coe, AlgHom.mapDomain_apply,
+    simpa [E, SplitTorus.pointsMulEquiv_apply_coe, BialgHom.mapDomain_apply,
       triangularDiagonalCharacterMap_single] using hi
   · intro h
     funext i
     cases i with
     | up i =>
       apply Units.ext
-      simpa [E, SplitTorus.pointsMulEquiv_apply_coe, AlgHom.mapDomain_apply,
+      simpa [E, SplitTorus.pointsMulEquiv_apply_coe, BialgHom.mapDomain_apply,
         triangularDiagonalCharacterMap_single] using h i
 
 omit [IsAlgClosed k] in
@@ -198,7 +198,7 @@ theorem triangularDiagonalImageMap_points_eq_one_iff
     {n : ℕ} (b : Module.Basis (Fin n) k V)
     (hdiag : ∀ i, IsGroupLikeElem k (Comodule.coefficientMatrix (C := H) b i i))
     (g : WithConv (H →ₐ[k] k)) :
-    AlgHom.mapDomain (CommHopfAlgCat.imageι
+    BialgHom.mapDomain (CommHopfAlgCat.imageι
       (_root_.CommHopfAlgCat.ofHom (triangularDiagonalCharacterMap H b hdiag))).hom g = 1 ↔
       ∀ i, g.ofConv (Comodule.coefficientMatrix (C := H) b i i) = 1 := by
   let a := triangularDiagonalCharacterMap H b hdiag
@@ -207,23 +207,23 @@ theorem triangularDiagonalImageMap_points_eq_one_iff
   let p : T →ₐc[k] H := (CommHopfAlgCat.imageι F).hom
   rw [← triangularDiagonalCharacterMap_points_eq_one_iff H b hdiag g]
   let q := (CommHopfAlgCat.mkImage F).hom
-  have hq : Function.Injective (AlgHom.mapDomain (A := k) q) := by
+  have hq : Function.Injective (BialgHom.mapDomain (A := k) q) := by
     intro x y hxy
     apply WithConv.ext
     ext z
     obtain ⟨a, rfl⟩ := CommHopfAlgCat.mkImage_surjective F z
     have h := congrArg (fun t => t.ofConv a) hxy
-    simpa only [AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+    simpa only [BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom] using h
   have hsquare : p.comp q = a := by
     exact congrArg (fun f : _root_.CommHopfAlgCat.of k
       (MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ))) ⟶ H.obj => f.hom)
         (CommHopfAlgCat.mkImage_comp_imageι F)
-  have hpoint : AlgHom.mapDomain q (AlgHom.mapDomain p g) = AlgHom.mapDomain a g := by
+  have hpoint : BialgHom.mapDomain q (BialgHom.mapDomain p g) = BialgHom.mapDomain a g := by
     apply WithConv.ext
     apply AlgHom.ext
     intro x
-    change g.ofConv (p (q x)) = g.ofConv (a x)
+    simp only [BialgHom.mapDomain_apply_apply]
     exact congrArg (fun z : H => g.ofConv z) (DFunLike.congr_fun hsquare x)
   constructor
   · intro h

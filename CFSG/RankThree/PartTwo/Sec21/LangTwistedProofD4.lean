@@ -138,7 +138,7 @@ theorem isAlgebraic_zmod_algebraicClosure (K : Type) [Field K] [Finite K] (p : �
   have hpow : y ^ Fintype.card E = y :=
     congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
   refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-    FiniteField.X_pow_card_sub_X_ne_zero (ZMod p) Fintype.one_lt_card, ?_⟩
+    Polynomial.X_pow_sub_X_ne_zero (R := ZMod p) Fintype.one_lt_card, ?_⟩
   rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
 
 section Lang
@@ -146,7 +146,7 @@ section Lang
 variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
 
 theorem frobTwistGL_mem_adjointGroup
-    [Fact (Nat.Prime 2)] (e : ℕ)
+    (e : ℕ)
     {g : ModGL TwistTag.D4.tag L} (hg : g ∈ adjointGroup TwistTag.D4.tag L) :
     frobTwistGL TwistTag.D4.tag L 2 e (diagramMap TwistTag.D4 L) g ∈
       adjointGroup TwistTag.D4.tag L := by
@@ -155,7 +155,7 @@ theorem frobTwistGL_mem_adjointGroup
   exact hQ _ (entrywiseFrobGL_mem 2 e hg)
 
 theorem exists_inv_mul_frob_of_irred
-    [Fact (Nat.Prime 2)] {e : ℕ}
+    {e : ℕ}
     (he : 1 ≤ e) {A : ModGL TwistTag.D4.tag L}
     (hA : frobTwistGL TwistTag.D4.tag L 2 e (diagramMap TwistTag.D4 L) A = A)
     (hirr : IsPointIrreducible L (transportPoints (modGLPoint TwistTag.D4.tag L)
@@ -171,14 +171,16 @@ theorem exists_inv_mul_frob_of_irred
     rw [Subgroup.mem_centralizer_singleton_iff] at hgc
     refine Subgroup.mem_inf.2 ⟨frobTwistGL_mem_adjointGroup e hgG, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show (frobTwistGL TwistTag.D4.tag L 2 e (diagramMap TwistTag.D4 L)) g * A =
+      A * (frobTwistGL TwistTag.D4.tag L 2 e (diagramMap TwistTag.D4 L)) g
     conv_lhs => rw [← hA]
     conv_rhs => rw [← hA]
-    rw [← map_mul, ← map_mul, hgc]
+    rw [← map_mul, ← map_mul, hgc.eq]
   obtain ⟨-, -, -, hlang⟩ := exists_frobTwist_restriction 2 hZ he (diagramMap TwistTag.D4 L) hFZ
   exact hlang
 
 theorem exists_fixed_conj_of_lang
-    [Fact (Nat.Prime 2)] {e : ℕ}
+    {e : ℕ}
     (he : 1 ≤ e) {A s x : ModGL TwistTag.D4.tag L}
     (hA : frobTwistGL TwistTag.D4.tag L 2 e (diagramMap TwistTag.D4 L) A = A)
     (hs : frobTwistGL TwistTag.D4.tag L 2 e (diagramMap TwistTag.D4 L) s = s)

@@ -44,6 +44,6 @@ theorem trHPlanes_true : rfHTable.all (fun t => trHPlaneCheck t.1 t.2.1 t.2.2) =
   rw [trAll_take_drop rfHTable 10, trAll_take_drop (rfHTable.drop 10) 10,
     trAll_take_drop ((rfHTable.drop 10).drop 10) 10, trHPlanes_0, trHPlanes_1, trHPlanes_2,
     trHPlanes_3]
-  all_goals decide
+  decide
 
 end CFSG.LieType.SeitzGeneration.ExcHighThree

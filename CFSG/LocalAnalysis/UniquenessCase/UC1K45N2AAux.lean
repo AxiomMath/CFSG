@@ -168,7 +168,7 @@ theorem exists_fixed_of_invariant_card_seven
         simp only at hh
         exact htO ⟨g⁻¹ * h, by
           show ρ (g⁻¹ * h) s = t
-          rw [map_mul, LinearEquiv.mul_apply, hh]
+          rw [map_mul, mul_apply_eq_comp, hh]
           simp⟩
       have hle : ((↑S : Set W) \ Set.range (fun g : Alt5 => ρ g s)).ncard ≤ 2 := by
         rw [Set.ncard_sdiff' (orbit_subset_of_invariant ρ S hInv hs) (Finset.finite_toSet S)]

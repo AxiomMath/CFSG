@@ -72,7 +72,7 @@ theorem isotropic_of_involution {h : V ≃ₗ[K] V} (hO : h ∈ TauCeti.Quadrati
   obtain ⟨v, rfl⟩ := CFSG.RankThree.PartOne.LIT.mem_commSpace.mp hy'
   have hpres := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hO
   have hhv : h (h v) = v := by
-    rw [← LinearEquiv.mul_apply, h2]
+    rw [← mul_apply_eq_comp, h2]
     rfl
   have e1 : QuadraticMap.polar Q u (h v) = QuadraticMap.polar Q (h u) v := by
     rw [← hpres u (h v), hhv]
@@ -146,9 +146,9 @@ theorem isotropic_of_two_subgroup {V₀ : Subgroup (orthDerived Q)} (hV₀ : V�
       rw [hmemF] at hu ⊢
       intro s hs
       have h1 := hu _ (haS s hs)
-      simp only [LinearEquiv.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       have h2 := congrArg (a : V ≃ₗ[K] V) h1
-      rw [← LinearEquiv.mul_apply, mul_inv_cancel] at h2
+      rw [← mul_apply_eq_comp, mul_inv_cancel] at h2
       exact h2
     refine Submodule.mem_inf.mpr ⟨haF y hyF, ?_⟩
     rw [hmemF'] at hyF' ⊢
@@ -162,12 +162,12 @@ theorem isotropic_of_two_subgroup {V₀ : Subgroup (orthDerived Q)} (hV₀ : V�
         obtain ⟨v, hv, rfl⟩ := hs
         exact ⟨a * v * a⁻¹, hnorm a ha v hv, by simp⟩
       have h1 := hf _ hs'
-      simp only [LinearEquiv.mul_apply] at h1
+      simp only [mul_apply_eq_comp] at h1
       have h2 := congrArg (⇑((a : V ≃ₗ[K] V)⁻¹)) h1
-      rw [← LinearEquiv.mul_apply ((a : V ≃ₗ[K] V)⁻¹) (a : V ≃ₗ[K] V), inv_mul_cancel] at h2
+      rw [← mul_apply_eq_comp ((a : V ≃ₗ[K] V)⁻¹) (a : V ≃ₗ[K] V), inv_mul_cancel] at h2
       exact h2
     have := hyF' _ hainv
-    rw [← hpres, ← LinearEquiv.mul_apply, mul_inv_cancel] at this
+    rw [← hpres, ← mul_apply_eq_comp, mul_inv_cancel] at this
     exact this
   · intro y hy y' hy'
     rw [QuadraticMap.polar_comm]

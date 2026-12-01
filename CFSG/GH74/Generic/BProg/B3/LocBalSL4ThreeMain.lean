@@ -73,9 +73,9 @@ theorem hP_three [Finite P] {F : Type} [Field F] [Finite F] {z : P} (hF3 : Nat.c
   have hQ : Q = ⊥ :=
     Q_eq_bot (π := π) (QuotientGroup.mk'_surjective _) hzc hz2 hz1 hker hO hQC hQn hQo
   obtain ⟨g, hg, rfl⟩ := hw
-  have hπg : π g ∈ centralizer ({π u} : Set (P ⧸ Subgroup.center P)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.mp hg]
+  have hπg : π g ∈ centralizer ({π u} : Set (P ⧸ Subgroup.center P)) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp hg).map π)
   have h1 := hzmem (π g) hπg
   rw [hQ, Subgroup.mem_bot, mul_inv_eq_one] at h1
   exact h1

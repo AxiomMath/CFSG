@@ -150,7 +150,7 @@ theorem apply_eq_of_eq {s s' : Multiplicative (Fin 4 → ZMod p)} {k : Fin 4}
     rw [toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply, hss', neg_add_cancel]
   calc glin (ι₀ s) v = glin (ι₀ (s' * (s'⁻¹ * s))) v := by rw [mul_inv_cancel_left]
     _ = glin (ι₀ s') v := by
-      rw [map_mul, glin_mul, Module.End.mul_apply, hF.apply_eq_self h2 hv]
+      rw [map_mul, glin_mul, mul_apply_eq_comp, hF.apply_eq_self h2 hv]
 
 theorem polar_sum {x : Fin 4 → Fin d → K} (hx : ∀ i, x i ∈ U i) {l : Fin 4} {n : Fin d → K}
     (hn : n ∈ U l) : polar Q n (∑ i, x i) = polar Q n (x l) := by
@@ -267,7 +267,7 @@ theorem toAdd_eq_zero_of_sq (hp : p.Prime) (hp2 : p ≠ 2) {s : Multiplicative (
     exact mul_ne_zero h2 hs
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (hF.ne l)
   refine hv0 (hF.eq_zero_of_apply_eq_self hss hv ?_)
-  rw [map_mul, glin_mul, Module.End.mul_apply, h v hv]
+  rw [map_mul, glin_mul, mul_apply_eq_comp, h v hv]
 
 omit [CharP K 2] in
 theorem eq_zero_of_sqRel {s : Multiplicative (Fin 4 → ZMod p)} {k : Fin 4} (hs : toAdd s k = 0)
@@ -362,9 +362,9 @@ theorem exists_pair_of_matched (hp : p.Prime) (hp2 : p ≠ 2)
     | succ n ih =>
       obtain ⟨α, β, γ, δ, h₁, h₂, hdet⟩ := ih
       refine ⟨β, α + β * t₀, δ, γ + δ * t₀, ?_, ?_, ?_⟩
-      · rw [pow_succ', Module.End.mul_apply, h₁, map_add, map_smul, map_smul, hw₂, hzw₂]
+      · rw [pow_succ', mul_apply_eq_comp, h₁, map_add, map_smul, map_smul, hw₂, hzw₂]
         module
-      · rw [pow_succ', Module.End.mul_apply, h₂, map_add, map_smul, map_smul, hw₂, hzw₂]
+      · rw [pow_succ', mul_apply_eq_comp, h₂, map_add, map_smul, map_smul, hw₂, hzw₂]
         module
       · linear_combination (-1 : K) * hdet - (CharTwo.two_eq_zero : (2 : K) = 0)
   refine ⟨u + c • v₀, glin (ι₀ s₀) u + glin (ι₀ s₀) (c • v₀), ?_, ?_, ?_, ?_, ?_⟩
@@ -427,7 +427,7 @@ theorem exists_commute_of_not_matched {S : Subgroup (Multiplicative (Fin 4 → Z
   choose t ht using fun s k => hF.exists_sqRel s k
   have hHz : ∀ h ∈ H, ∀ s ∈ S, ∀ v, glin h (glin (ι₀ s) v) = glin (ι₀ s) (glin h v) := by
     intro h hh s hs v
-    rw [← Module.End.mul_apply, ← glin_mul, hHS h hh s hs, glin_mul, Module.End.mul_apply]
+    rw [← mul_apply_eq_comp, ← glin_mul, hHS h hh s hs, glin_mul, mul_apply_eq_comp]
   have hpres : ∀ h ∈ H, ∀ k, ∀ u ∈ U k, glin h u ∈ U k := by
     intro h hh k u hu
     obtain ⟨x, hx, hxs⟩ := hF.span (glin h u)
@@ -486,8 +486,8 @@ theorem exists_commute_of_not_matched {S : Subgroup (Multiplicative (Fin 4 → Z
       intro h₁ hh₁ h₂ hh₂ u hu
       have hu₂ : glin h₂⁻¹ u ∈ U k := hpres _ (H.inv_mem hh₂) k u hu
       have hu₁ : glin h₁⁻¹ (glin h₂⁻¹ u) ∈ U k := hpres _ (H.inv_mem hh₁) k _ hu₂
-      rw [commutatorElement_def, glin_mul, glin_mul, glin_mul, Module.End.mul_apply,
-        Module.End.mul_apply, Module.End.mul_apply, hcomm h₁ hh₁ h₂ hh₂ _ hu₁, glin_apply_inv,
+      rw [commutatorElement_def, glin_mul, glin_mul, glin_mul, mul_apply_eq_comp,
+        mul_apply_eq_comp, mul_apply_eq_comp, hcomm h₁ hh₁ h₂ hh₂ _ hu₁, glin_apply_inv,
         glin_apply_inv]
     intro h hh u hu
     exact (hle (hH.symm ▸ hh : h ∈ ⁅H, H⁆)) u hu
@@ -508,7 +508,7 @@ theorem exists_commute_of_not_matched {S : Subgroup (Multiplicative (Fin 4 → Z
   rw [glin_mul, glin_mul]
   refine LinearMap.ext fun v => ?_
   obtain ⟨x, hx, rfl⟩ := hF.span v
-  simp only [Module.End.mul_apply, map_sum]
+  simp only [mul_apply_eq_comp, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hi : i = k₀
   · subst hi

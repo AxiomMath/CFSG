@@ -36,7 +36,7 @@ theorem mem_eigenPlus {A : gsp r K} {l : K} (hl0 : l ≠ 0) {v : Fin r ⊕ Fin r
       Module.End K (Fin r ⊕ Fin r → K)) ↔
       ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v = l • v := by
   rw [eigenPlus, LinearMap.mem_ker, LinearMap.sub_apply, invSMulOp, LinearMap.smul_apply,
-    linA_apply, Module.End.one_apply, sub_eq_zero]
+    linA_apply, one_apply_eq_self, sub_eq_zero]
   constructor
   · intro h
     calc ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v =
@@ -52,7 +52,7 @@ theorem mem_eigenMinus {A : gsp r K} {l : K} (hl0 : l ≠ 0) {v : Fin r ⊕ Fin 
       ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v =
         (-l) • v := by
   rw [eigenMinus, LinearMap.mem_ker, LinearMap.add_apply, invSMulOp, LinearMap.smul_apply,
-    linA_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg]
+    linA_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg]
   constructor
   · intro h
     calc ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ v =
@@ -70,8 +70,8 @@ theorem linA_mul_self {A : gsp r K} {d : K}
       ((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) = d • 1 := by
   refine LinearMap.ext fun v => ?_
-  rw [Module.End.mul_apply, linA_apply, linA_apply, mulVec_mulVec, hAA, LinearMap.smul_apply,
-    Module.End.one_apply, smul_mulVec, one_mulVec]
+  rw [mul_apply_eq_comp, linA_apply, linA_apply, mulVec_mulVec, hAA, LinearMap.smul_apply,
+    one_apply_eq_self, smul_mulVec, one_mulVec]
 
 theorem form_mulVec (M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) (v w : Fin r ⊕ Fin r → K) :
     pairedSympForm K r (M *ᵥ v) (M *ᵥ w) = v ⬝ᵥ ((Mᵀ * formJ r K * M) *ᵥ w) := by
@@ -93,7 +93,8 @@ theorem transpose_mul_formJ {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {
 theorem map_one_add_smul {ι : Type} [Fintype ι] [DecidableEq ι] (τ : K ≃+* K) (c : K)
     (N : Matrix ι ι K) : (1 + c • N).map τ = 1 + τ c • N.map τ := by
   ext i j
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, one_apply]
+  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+    Matrix.one_apply]
   split_ifs <;> simp
 
 section Split

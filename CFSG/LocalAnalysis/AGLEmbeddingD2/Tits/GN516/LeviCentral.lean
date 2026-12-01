@@ -42,7 +42,7 @@ theorem exists_normal_two_subgroup_of_nilpotent {A : Type} [Group A] [Finite A]
     obtain ⟨x', hx', rfl⟩ := hx
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 P₂.isPGroup) ⟨x', hx'⟩
     exact ⟨k, by simpa using hk⟩
-  refine key _ (Subgroup.Normal.conj_mem inferInstance x hxN a) ?_
+  refine key _ ((inferInstance : N.Normal).conj_mem x hxN a) ?_
   obtain ⟨k, hk⟩ := hxo
   exact ⟨k, by rw [← hk]; exact (MulAut.conj a).orderOf_eq x⟩
 
@@ -134,7 +134,7 @@ theorem centerQuotientEquiv {E Ē : Type*} [Group E] [Group Ē] (ψ : E →* Ē)
             have hy' := Subgroup.mem_center_iff.1 (hc y') y
             show ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆
             rw [e, show y * ⁅x, y'⁆ * y⁻¹ = ⁅x, y'⁆ by rw [hy']; group]) }
-      have hd : commutator E ≤ d.ker := Abelianization.commutator_subset_ker d
+      have hd : commutator E ≤ d.ker := Group.Abelianization.commutator_le_ker d
       rw [hperfE] at hd
       refine Subgroup.mem_center_iff.2 fun y => ?_
       have := congrArg Subtype.val (MonoidHom.mem_ker.1 (hd (Subgroup.mem_top y)))
@@ -202,18 +202,18 @@ theorem leviAlt_of_central_cover {A Ā : Type} [Group A] [Finite A] [Group Ā] (
       obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
         (hk ▸ orderOf_map_dvd (QuotientGroup.mk' pA) x)
       exact ⟨j, hj⟩
-    have hab : ∀ x : Abelianization (A ⧸ pA), ∃ k : ℕ, x ^ 2 ^ k = 1 := by
+    have hab : ∀ x : Group.Abelianization (A ⧸ pA), ∃ k : ℕ, x ^ 2 ^ k = 1 := by
       have h1 : (Subgroup.closure {x : A ⧸ pA | ∃ k : ℕ, orderOf x = 2 ^ k}).map
-          (Abelianization.of : (A ⧸ pA) →* Abelianization (A ⧸ pA)) = ⊤ := by
+          (Group.Abelianization.of : (A ⧸ pA) →* Group.Abelianization (A ⧸ pA)) = ⊤ := by
         have hofs : Function.Surjective
-            (Abelianization.of : (A ⧸ pA) →* Abelianization (A ⧸ pA)) := fun y => by
+            (Group.Abelianization.of : (A ⧸ pA) →* Group.Abelianization (A ⧸ pA)) := fun y => by
           obtain ⟨t, ht⟩ := QuotientGroup.mk_surjective y
           exact ⟨t, ht⟩
         rw [hgenE, Subgroup.map_top_of_surjective _ hofs]
       rw [MonoidHom.map_closure] at h1
       intro x
       have hx : x ∈ Subgroup.closure
-          ((Abelianization.of : (A ⧸ pA) →* Abelianization (A ⧸ pA)) ''
+          ((Group.Abelianization.of : (A ⧸ pA) →* Group.Abelianization (A ⧸ pA)) ''
             {x : A ⧸ pA | ∃ k : ℕ, orderOf x = 2 ^ k}) := h1 ▸ Subgroup.mem_top x
       induction hx using Subgroup.closure_induction with
       | mem y hy =>
@@ -249,11 +249,11 @@ theorem leviAlt_of_central_cover {A Ā : Type} [Group A] [Finite A] [Group Ā] (
       have hodd' : Odd (orderOf (c⁻¹ * e)) := by
         rw [hzeq]
         exact Odd.of_dvd_nat hodd (orderOf_map_dvd (QuotientGroup.mk' pA) z)
-      obtain ⟨k, hk⟩ := hab (Abelianization.of (c⁻¹ * e))
-      have hdvd : orderOf (Abelianization.of (c⁻¹ * e)) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-      have hodd'' : Odd (orderOf (Abelianization.of (c⁻¹ * e))) :=
+      obtain ⟨k, hk⟩ := hab (Group.Abelianization.of (c⁻¹ * e))
+      have hdvd : orderOf (Group.Abelianization.of (c⁻¹ * e)) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
+      have hodd'' : Odd (orderOf (Group.Abelianization.of (c⁻¹ * e))) :=
         Odd.of_dvd_nat hodd' (orderOf_map_dvd _ _)
-      have h1' : orderOf (Abelianization.of (c⁻¹ * e)) = 1 := by
+      have h1' : orderOf (Group.Abelianization.of (c⁻¹ * e)) = 1 := by
         obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
         rw [hj] at hodd'' ⊢
         have : j = 0 := by
@@ -261,8 +261,8 @@ theorem leviAlt_of_central_cover {A Ā : Type} [Group A] [Finite A] [Group Ā] (
           exact (Nat.not_even_iff_odd.2 hodd'') (Nat.even_pow.2 ⟨even_two, hj0⟩)
         rw [this, pow_zero]
       have h2 : c⁻¹ * e ∈ commutator (A ⧸ pA) := by
-        have : (Abelianization.of (c⁻¹ * e)) = 1 := orderOf_eq_one_iff.1 h1'
-        rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+        have : (Group.Abelianization.of (c⁻¹ * e)) = 1 := orderOf_eq_one_iff.1 h1'
+        rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
         exact this
       have : e = c * (c⁻¹ * e) := by group
       rw [this]

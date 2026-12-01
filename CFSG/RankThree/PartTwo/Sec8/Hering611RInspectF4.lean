@@ -88,12 +88,12 @@ theorem simple_commutator_reeGamma {Y : Type} [Group Y] {b : ℕ} {k : Type} [Fi
         exact Subgroup.mem_top r
       obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.1 hr
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-      rw [hD, ← Abelianization.ker_of R, MonoidHom.mem_ker]
-      have hy1 : Abelianization.of y = 1 := by
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      rw [hD, ← Group.Abelianization.ker_of R, MonoidHom.mem_ker]
+      have hy1 : Group.Abelianization.of y = 1 := by
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
         exact hy
-      have hg1 : Abelianization.of (hT.g₁ ^ 2) = 1 := by
-        rw [← MonoidHom.mem_ker, Abelianization.ker_of]
+      have hg1 : Group.Abelianization.of (hT.g₁ ^ 2) = 1 := by
+        rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
         exact hT.g₁_sq_mem
       rw [map_pow, map_mul, hy1, one_mul, map_zpow, ← zpow_natCast, ← zpow_mul, mul_comm,
         zpow_mul, zpow_natCast, ← map_pow, hg1, one_zpow]

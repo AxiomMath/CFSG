@@ -191,7 +191,8 @@ theorem false_of_isPComponent_one {H : Type} [Group H] [Finite H] {p f : ℕ} (h
   have hCtop : centralizer ({1} : Set H) = ⊤ := by
     rw [eq_top_iff]
     intro x _
-    rw [mem_centralizer_singleton_iff, mul_one, one_mul]
+    rw [mem_centralizer_singleton_iff]
+    exact Commute.one_right x
   obtain ⟨-, -, hsub, -, -⟩ := hcomp
   have hsubH : J₁.IsSubnormal := by
     have hsurj : Function.Surjective (centralizer ({1} : Set H)).subtype := by

@@ -424,7 +424,7 @@ theorem hyperGen_of_nonab_two_gu (hp : p.Prime) (hp2 : p ≠ 2)
   have hYr_lin : Matrix.toLin' Ym * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Ym := by
     apply LinearMap.ext
     intro v
-    rw [Module.End.mul_apply, Module.End.mul_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
       Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hrY]
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
     W ij.1 ⊓ Module.End.eigenspace (Matrix.toLin' rm) (ρ * ζ ^ (ij.2 : ℕ)) with hJ
@@ -648,8 +648,8 @@ theorem indep_three_gu {r : primeFormUnitary h (idGram K n)} (hp : p.Prime) (hp3
     rw [Fin.sum_univ_three, map_add, map_add, map_mul, map_mul, map_mul, Polynomial.aeval_C,
       Polynomial.aeval_C, Polynomial.aeval_C, Polynomial.aeval_X_pow, Polynomial.aeval_X_pow,
       Polynomial.aeval_X_pow]
-    simp only [LinearMap.add_apply, Module.End.mul_apply, Module.algebraMap_end_apply,
-      Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, Module.End.one_apply, sq, hT1,
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, Module.algebraMap_end_apply,
+      Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, one_apply_eq_self, sq, hT1,
       hT2]
     rfl
   have hq := NonPth.eq_zero_of_aeval_eq_zero hp hrT hα hv0

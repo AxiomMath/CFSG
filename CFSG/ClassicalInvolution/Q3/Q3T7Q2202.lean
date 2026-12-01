@@ -268,9 +268,9 @@ namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Generic
 
-theorem thmEWithSylow_of_nonToral [Fact Q3T7E.ThmEWithSylow3] (_hNT : G2D4Models.G2NonToralGenerate
+theorem thmEWithSylow_of_nonToral (hE : Q3T7E.ThmEWithSylow3) (_hNT : G2D4Models.G2NonToralGenerate
     3) :
-    Q3T7E.ThmEWithSylow3 := Fact.out
+    Q3T7E.ThmEWithSylow3 := hE
 end Asc77
 
 end

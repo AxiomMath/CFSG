@@ -161,7 +161,7 @@ theorem e6_rootSL2_conj (B : SL(2, L)) :
   have h := htw (RingEquiv.refl L) B
   have hmapid : SpecialLinearGroup.map (RingEquiv.refl L).toRingHom B = B := by
     ext i j
-    simp [SpecialLinearGroup.map_apply_coe]
+    simp
   have e : Units.map (entrywiseHom (RingEquiv.refl L).toRingHom)
       (rootSL2 TwistTag.E6.tag L e6HighestRoot B) = rootSL2 TwistTag.E6.tag L e6HighestRoot B :=
     Units.ext (entrywise_id _)
@@ -279,7 +279,7 @@ open Polynomial in
         Algebra.algebraMap_eq_smul_one, sub_self]
     rw [h0, Matrix.zero_mulVec]
   hdet := by
-    rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_sub, Polynomial.coeff_X_pow]
+    rcases hδ with rfl | rfl <;> simp [Polynomial.coeff_X_pow]
 
 end SignedBlock
 

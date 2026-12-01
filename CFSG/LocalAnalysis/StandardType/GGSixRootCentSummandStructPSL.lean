@@ -26,7 +26,7 @@ theorem mem_centralizer_of_map [CharP F 2] (hm : 1 ≤ m)
     B ∈ Subgroup.centralizer {ggInvSL (m + 1) 1 F} := by
   set T := ggInvSL (m + 1) 1 F with hTdef
   have hT : T * T = 1 := ggInvSL_mul_self (by omega)
-  rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
+  rw [Subgroup.mem_centralizer_singleton_iff, Commute] at h ⊢
   set c := B * T * B⁻¹ with hc
   set z := c * T⁻¹ with hz
   have h1 : ψ c = ψ T := by
@@ -59,9 +59,9 @@ theorem range_inf_centralizer [CharP F 2] (hm : 1 ≤ m)
   · rintro _ ⟨B, hB, rfl⟩
     refine ⟨⟨B, rfl⟩, ?_⟩
     have hB' : B ∈ Subgroup.centralizer {ggInvSL (m + 1) 1 F} := hB
-    rw [Subgroup.mem_centralizer_singleton_iff] at hB'
     show ψ B ∈ Subgroup.centralizer {ψ (ggInvSL (m + 1) 1 F)}
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, hB', map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hB').map ψ
 
 theorem pow_mem_core [Fintype F] (hm : 1 ≤ m) {B : SpecialLinearGroup (Fin (m + 1)) F}
     (hB : B ∈ Subgroup.centralizer {(LinFusion.ggTransPlacement hm).mat F}) :

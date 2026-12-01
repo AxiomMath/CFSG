@@ -218,9 +218,8 @@ theorem isSubnormal_qact_image {K : Subgroup X} [Group.IsPerfect K]
     ⟨_, (qact_of_mem K x hx).symm⟩
   have hcomm_a : ∀ x : N, (x : X) * t = t * x → qact K x ∈ centralizer ({a} : Set A) := by
     intro x hx
-    rw [mem_centralizer_singleton_iff, ha, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hx
+    rw [mem_centralizer_singleton_iff, ha]
+    exact Commute.map (show Commute x ⟨t, ht⟩ from Subtype.ext hx) (qact K)
   have hB₁B₂ : B₁ ≤ B₂ := by
     rintro _ ⟨x, hx, rfl⟩
     exact ⟨hW_of x hx.1, hcomm_a x (mem_centralizer_singleton_iff.1 hx.2)⟩
@@ -387,8 +386,8 @@ theorem LocalDatum.exists_perm_action (h : LocalDatum t D Ω) (η : D ≃* alter
     exact (eW _).2
   have hPc : P ≤ centralizer ({τ} : Set (Perm (Fin N))) := by
     rintro _ ⟨b, hb, rfl⟩
-    rw [mem_centralizer_singleton_iff, hτa, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.1 (hBsub.le hb)]
+    rw [mem_centralizer_singleton_iff, hτa]
+    exact Commute.map (mem_centralizer_singleton_iff.1 (hBsub.le hb)) ι
   have hCWt : (W ⊓ centralizer ({a} : Set A)).map ι =
       alternatingGroup (Fin N) ⊓ centralizer ({τ} : Set (Perm (Fin N))) := by
     ext x
@@ -397,7 +396,8 @@ theorem LocalDatum.exists_perm_action (h : LocalDatum t D Ω) (η : D ≃* alter
       refine ⟨?_, mem_centralizer_singleton_iff.2 ?_⟩
       · rw [show ι y = ι ((⟨y, hy.1⟩ : W) : A) from rfl, hιW]
         exact (eW _).2
-      · rw [hτa, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hy.2]
+      · rw [hτa]
+        exact Commute.map (mem_centralizer_singleton_iff.1 hy.2) ι
     · rintro ⟨hx, hxc⟩
       obtain ⟨w, hw⟩ := lookup_exists_of_mem_alt eW ι hιW hx
       refine ⟨w, ⟨w.2, mem_centralizer_singleton_iff.2 ?_⟩, hw⟩

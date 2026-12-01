@@ -50,19 +50,19 @@ theorem l3Free_44352000 : L3Free1515e 44352000 0 :=
 theorem l3Free_145926144000 : L3Free1515e 145926144000 0 :=
   L3Free1515e.of_check_bound (B := 32) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-theorem two_le_pRank_J4_1515e [Finite NativeSporadic.J4] :
+theorem two_le_pRank_J4_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.J4) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := J4_sylow3_cubic_witness
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 
-theorem two_le_pRank_HS_1515e [Finite NativeSporadic.HS] :
+theorem two_le_pRank_HS_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.HS) := by
   obtain ⟨x, y, -, hx, hy, hxy, hcard, -⟩ := HS_sylow3_square_witness
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_square hx hy hxy hcard
 
-theorem two_le_pRank_Ru_1515e [Finite NativeSporadic.Ru] :
+theorem two_le_pRank_Ru_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.Ru) := by
   obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := Ru_sylow3_cubic_witness
   have := Fact.mk Nat.prime_three

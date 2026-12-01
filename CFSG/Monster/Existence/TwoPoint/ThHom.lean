@@ -163,7 +163,8 @@ theorem thRels_length : thP.relatorLetters.length = 39 := by
   rw [TauCeti.Sporadic.Thompson.map_length_relators_presentation] at h
   simpa using congrArg List.length h
 
-theorem thP_generatorCount : thP.generatorCount = 8 := rfl
+theorem thP_generatorCount : thP.generatorCount = 8 :=
+  TauCeti.Sporadic.Thompson.presentation_generatorCount
 
 theorem thRelCheck_all :
     ∀ v ∈ thP.relatorLetters, wordLin (thRelW v) = 1 := by
@@ -192,7 +193,9 @@ theorem thRels_lt :
   rw [TauCeti.GroupPresentation.relatorLetters_def] at hv
   obtain ⟨r, -, rfl⟩ := List.mem_map.1 hv
   obtain ⟨x, -, rfl⟩ := List.mem_map.1 hl
-  exact x.1.2
+  have h := x.1.isLt
+  simp only [thP_generatorCount] at h
+  simpa using h
 
 theorem thE_rel :
     ∀ v ∈ thP.relatorLetters, wordProd thE v = 1 := by
@@ -254,7 +257,8 @@ theorem thE_zero : thE 0 = xGriess := by
   exact wordLin_rho_z
 
 theorem thHom_injective
-    [IsSimpleGroup thP.Group] : Function.Injective thHom := by
+    (hs : IsSimpleGroup thP.Group) : Function.Injective thHom := by
+  have := hs
   rw [← MonoidHom.ker_eq_bot_iff]
   rcases Subgroup.Normal.eq_bot_or_eq_top thHom.ker with h | h
   · exact h
@@ -292,7 +296,7 @@ theorem exists_th_two_point_of_equiv
       ∃ K : Subgroup MGriess, K ≤ cent2 α β ∧
         Nonempty (K ≃* CFSG.Blueprint.NativeSporadic.Th) := by
   have := hs
-  have hinj := thHom_injective
+  have hinj := thHom_injective hs
   have hw : xGriess ∈ cent2 thAlpha thBeta := by
     obtain ⟨hA, hB, -⟩ := notTau_words
     have h1 := thMkW_mem_cent_xGriess hA

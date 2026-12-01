@@ -157,7 +157,7 @@ theorem e6Eight_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : (p : ℤ) ∣
   · obtain ⟨x, hxdef⟩ : ∃ x : ZMod p, x = (q : ZMod p) := ⟨_, rfl⟩
     rw [← hxdef] at hx ⊢
     have h8 : x ^ 8 = 1 := by linear_combination (x ^ 4 - 1) * hx
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h8 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h8 fun ℓ hℓ hdvd => ?_
     obtain rfl := prime_dvd_eight hℓ hdvd
     intro h4
     have h4' : x ^ 4 = 1 := by simpa using h4
@@ -194,7 +194,7 @@ theorem e6Twelve_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     rw [← hxdef] at hx ⊢
     have h12 : x ^ 12 = 1 := by
       linear_combination ((x - 1) * (x + 1) * (x ^ 2 + x + 1) * (x ^ 2 + 1) * (x ^ 2 - x + 1)) * hx
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h12 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h12 fun ℓ hℓ hdvd => ?_
     rcases prime_dvd_twelve hℓ hdvd with rfl | rfl
     · intro h6
       have h6' : x ^ 6 = 1 := by simpa using h6
@@ -245,7 +245,7 @@ theorem e6Nine_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   · obtain ⟨x, hxdef⟩ : ∃ x : ZMod p, x = (q : ZMod p) := ⟨_, rfl⟩
     rw [← hxdef] at hx ⊢
     have h9 : x ^ 9 = 1 := by linear_combination (x ^ 3 - 1) * hx
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h9 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h9 fun ℓ hℓ hdvd => ?_
     obtain rfl := prime_dvd_nine hℓ hdvd
     intro h3
     have h3' : x ^ 3 = 1 := by simpa using h3
@@ -302,7 +302,7 @@ theorem e7Eighteen_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
   · obtain ⟨x, hxdef⟩ : ∃ x : ZMod p, x = (q : ZMod p) := ⟨_, rfl⟩
     rw [← hxdef] at hx ⊢
     have h18 : x ^ 18 = 1 := by linear_combination ((x ^ 9 - 1) * (x ^ 3 + 1)) * hx
-    refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) h18 fun ℓ hℓ hdvd => ?_
+    refine orderOf_eq_of_pow_and_pow_div_prime h18 fun ℓ hℓ hdvd => ?_
     rcases prime_dvd_eighteen hℓ hdvd with rfl | rfl
     · intro h9
       have h9' : x ^ 9 = 1 := by simpa using h9

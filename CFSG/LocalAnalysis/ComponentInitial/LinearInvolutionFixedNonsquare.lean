@@ -21,7 +21,7 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_nonsquare
   have : Group.IsPerfect (SpecialLinearGroup (Fin 2) K) :=
     CFSG.LinearGroups.special_linear_dimension_two_perfect h4
   set q : K[X] := X ^ 2 - C c with hqdef
-  have hq : Irreducible q := X_pow_sub_C_irreducible_of_prime Nat.prime_two
+  have hq : Irreducible q := irreducible_X_pow_sub_C_of_prime Nat.prime_two
     (fun μ hμ => hc μ (by rw [← sq]; exact hμ))
   have : Fact (Irreducible q) := ⟨hq⟩
   set T : Module.End K (Fin n → K) := toLin' (A : Matrix (Fin n) (Fin n) K) with hTdef
@@ -39,8 +39,8 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_nonsquare
     change φ (a • e) v = a • φ e v
     rw [map_smul, LinearMap.smul_apply]⟩
   have : Module.Finite (AdjoinRoot q) (Fin n → K) :=
-    Module.Finite.of_restrictScalars_finite K _ _
-  have hdeg : q.natDegree = 2 := by rw [hqdef]; exact natDegree_X_pow_sub_C
+    Module.Finite.of_restrictScalars_finite K (AdjoinRoot q) (Fin n → K)
+  have hdeg : q.natDegree = 2 := by rw [hqdef]; exact natDegree_X_pow_sub_C c
   have hE : finrank K (AdjoinRoot q) = 2 := by
     rw [(AdjoinRoot.powerBasis hq.ne_zero).finrank, AdjoinRoot.powerBasis_dim, hdeg]
   have hfr := Module.finrank_mul_finrank K (AdjoinRoot q) (Fin n → K)

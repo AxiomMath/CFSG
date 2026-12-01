@@ -263,7 +263,7 @@ theorem ggFive_not_dvd_of_fixes {G : Type} [Group G] {p : ℕ} [Fact p.Prime] (h
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, hTq_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, hTq_apply, ih]
       congr 1
   have hTq5 : Tq ^ 5 = 1 := by
     apply LinearEquiv.ext
@@ -313,7 +313,7 @@ theorem ggFive_not_dvd_of_fixes {G : Type} [Group G] {p : ℕ} [Fact p.Prime] (h
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, LinearEquiv.mul_apply, ih]
+      rw [pow_succ, mul_apply_eq_comp, ih]
       calc T v + n • (T (T v) - T v)
           = T v + n • (T v - v) := by rw [← map_sub, hTN]
         _ = v + (n + 1) • (T v - v) := by

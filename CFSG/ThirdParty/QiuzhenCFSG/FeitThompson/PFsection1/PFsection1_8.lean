@@ -84,7 +84,7 @@ private def orbitSpanSubrepresentation {G V : Type*} [Group G]
       rcases hv with ⟨⟨x, w⟩, rfl⟩
       refine Submodule.subset_span ?_
       refine ⟨(g * x, w), ?_⟩
-      simp [map_mul, Module.End.mul_apply]
+      simp [map_mul]
     · simp
     · intro x y _ _ hx hy
       simpa [map_add] using Submodule.add_mem _ hx hy
@@ -168,7 +168,7 @@ private theorem orbit_generator_mem_cosetOrbitMap_range
       · intro hq
         simp at hq
     _ = ρ g (w : V) := by
-      simp [u, c, map_mul, Module.End.mul_apply]
+      simp [u, c, map_mul]
 
 private theorem orbitSpan_le_cosetOrbitMap_range
     {G V : Type*} [Group G] [Finite G]

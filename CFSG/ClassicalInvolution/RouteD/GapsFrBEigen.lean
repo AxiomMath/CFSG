@@ -26,8 +26,8 @@ theorem frame_eigen_of_commute_La (h2 : (2 : K) ≠ 0)
       F.transport g ((A : Matrix (Fin 2) (Fin 2) K) * X) =
         (A : Matrix (Fin 2) (Fin 2) K) * F.transport g X := by
     intro A X
-    rw [transport_apply, transport_apply, ← La_apply_incl, ← LinearEquiv.mul_apply, hcomm A,
-      LinearEquiv.mul_apply, coords_La]
+    rw [transport_apply, transport_apply, ← La_apply_incl, ← mul_apply_eq_comp, hcomm A,
+      mul_apply_eq_comp, coords_La]
   have hT2 : ∀ X, F.transport g (F.transport g X) = X := by
     intro X
     have := LinearMap.congr_fun (transport_mul (F := F) (g := g) (h := g) h2 hg) X

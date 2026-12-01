@@ -269,7 +269,7 @@ theorem triality_three_six_tori_Sylow_and_root_kernels
       · rw [show ((ℓ ^ f : ℕ) : ℤ) ^ 2 + -1 * ((ℓ ^ f : ℕ) : ℤ) + 1 =
           (((ℓ ^ f : ℕ) : ℤ) - 1) * (((ℓ ^ f : ℕ) : ℤ) - 1 + 1) + 1 by ring]
         exact (Int.even_mul_succ_self _).add_one
-    exact Int.odd_coe_nat d |>.1 hZ
+    exact Int.odd_natCast d |>.1 hZ
   refine ⟨hTcι, ⟨(eT.trans eT₀).trans (MulEquiv.prodCongr eμ eμ)⟩, fun p hp hp3 hpd => ?_⟩
   have : Fact p.Prime := ⟨hp⟩
   have hidx := not_dvd_index_threeSixTorus hℓ hf hK σ hσ hε hd hp hp3 hpd _ hcardT

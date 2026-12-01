@@ -42,9 +42,9 @@ theorem map_inf_centralizer {ι : Y →* Y'} (hι : Function.Injective ι) (H : 
   simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · rintro ⟨w, ⟨hwH, hwC⟩, rfl⟩
-    exact ⟨⟨w, hwH, rfl⟩, by rw [← map_mul, ← map_mul, hwC]⟩
+    exact ⟨⟨w, hwH, rfl⟩, hwC.map ι⟩
   · rintro ⟨⟨w, hwH, rfl⟩, hwC⟩
-    exact ⟨w, ⟨hwH, hι (by rw [map_mul, map_mul, hwC])⟩, rfl⟩
+    exact ⟨w, ⟨hwH, Commute.of_map hι hwC⟩, rfl⟩
 
 theorem map_inf_centralizer_subgroup {ι : Y →* Y'} (hι : Function.Injective ι)
     (A B : Subgroup Y) :

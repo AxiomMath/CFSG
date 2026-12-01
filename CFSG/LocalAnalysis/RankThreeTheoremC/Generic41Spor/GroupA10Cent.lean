@@ -43,7 +43,7 @@ theorem a10c_card_centralizer_perm_five_five (σ : Perm (Fin 10)) (h : σ.cycleT
 theorem a10c_card_centralizer_equiv {K L : Type} [Group K] [Group L] (e : K ≃* L) (k : K) :
     Nat.card (centralizer ({k} : Set K)) = Nat.card (centralizer ({e k} : Set L)) := by
   refine Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)
-  simp only [mem_centralizer_singleton_iff]
+  simp only [mem_centralizer_singleton_iff, commute_iff_eq]
   constructor
   · intro h
     have := congrArg e h

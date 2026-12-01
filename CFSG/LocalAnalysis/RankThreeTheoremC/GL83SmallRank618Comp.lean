@@ -120,7 +120,7 @@ private theorem comp618_eq_one_of_mem_center {E : Type} [Group E] [Finite E] {p 
     have hzc : z ∈ commutator E := by
       rw [hperf]
       trivial
-    exact Abelianization.commutator_subset_ker tr hzc
+    exact Group.Abelianization.commutator_le_ker tr hzc
   have hkey : ∀ (k : ℕ) (g₀ : E), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup E) →
       g₀⁻¹ * z ^ k * g₀ = z ^ k := by
     intro k g₀ _
@@ -164,7 +164,7 @@ private theorem comp618_exists_ne_comm {G : Type} [Group G] [Nontrivial G]
   by_contra h
   push Not at h
   have : IsMulCommutative G := ⟨⟨h⟩⟩
-  have h1 := Abelianization.commutator_subset_ker (MonoidHom.id G)
+  have h1 := Group.Abelianization.commutator_le_ker (MonoidHom.id G)
   rw [hperf, MonoidHom.ker_id, top_le_iff] at h1
   exact bot_ne_top h1
 

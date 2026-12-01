@@ -48,9 +48,8 @@ lemma commutator_le_sup_ker (ρ : G →* MulAut V) (π : G →* K)
 
 lemma derivedSeries_two_le_ker (ρ : G →* MulAut V) (π : G →* K)
     (hker : π.ker ≤ Subgroup.center G) (hG' : commutator G ≤ ρ.ker ⊔ π.ker) :
-    derivedSeries G 2 ≤ ρ.ker := by
-  rw [show derivedSeries G 2 = ⁅commutator G, commutator G⁆ by
-    simp [derivedSeries_succ, commutator_def]]
+    Subgroup.derivedSeries G 2 ≤ ρ.ker := by
+  rw [show Subgroup.derivedSeries G 2 = ⁅commutator G, commutator G⁆ from rfl]
   refine Subgroup.commutator_le.mpr ?_
   intro x hx y hy
   rw [MonoidHom.mem_ker, map_commutatorElement]
@@ -686,7 +685,7 @@ theorem isSymplecticType_or_derivedSeries_le_ker
     (h3 : ∀ d ∈ D, ∀ e ∈ D, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ))
     (htv : ∀ d ∈ D, ∃ c : V, ∀ u : V, ρ d u = u ∨ ρ d u = u * c)
     (hK : CFSG.Fischer.Classification.Hyp K (π '' D)) :
-    CFSG.Fischer.Classification.IsSymplecticType D ∨ derivedSeries G 2 ≤ ρ.ker := by
+    CFSG.Fischer.Classification.IsSymplecticType D ∨ Subgroup.derivedSeries G 2 ≤ ρ.ker := by
   classical
   by_cases hinj : Set.InjOn ρ D
   · exact Or.inl (isSymplecticType_of_transvections h2V ρ hconj hinv h3 htv hinj)

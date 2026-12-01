@@ -48,7 +48,7 @@ theorem IsDx.mul (hA : Hyp S W) {h : G} (hx : IsDx S W h) (m : S.M) : IsDx S W (
   refine ⟨by rw [e]; exact S.conj_mem_QG m.2 hx.1, fun hW => hx.2 ?_⟩
   rw [e, ← S.ρ_cl m hx.1] at hW
   have := hA.inv m⁻¹ _ hW
-  rwa [← LinearEquiv.mul_apply, ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one] at this
+  rwa [← mul_apply_eq_comp, ← Subgroup.coe_mul, ← map_mul, inv_mul_cancel, map_one] at this
 
 section Abar
 

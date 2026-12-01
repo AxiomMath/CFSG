@@ -118,7 +118,7 @@ theorem sub_mem_rootSpace (ρ : Perm (Fin 5) →* (V ≃ₗ[ZMod 5] V)) (σ : Pe
     have h1 := mem_rootSpace_swap (ρ := ρ) hxy (ρ f v)
     have h2 := ih v
     have e : ρ (swap x y * f) v - v = (ρ (swap x y) (ρ f v) - ρ f v) + (ρ f v - v) := by
-      rw [map_mul, LinearEquiv.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       abel
     rw [e]
     exact add_mem h1 h2

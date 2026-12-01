@@ -22,8 +22,14 @@ theorem wcOn_McL_three_of_equiv
     CFSG.RankThree.PartTwo.Sec21.Item21Res9Proof.exists_noncentral_McL e P
   exact hst (congrArg Subtype.val (hcomm.is_comm.comm ⟨s, hs⟩ ⟨t, ht⟩))
 
-theorem wcOn_McL_three
-    [Finite (Carrier .McL)] : WCOn 3 (Carrier .McL) := by
+/-- `Finite (Carrier .McL)`, obtained from the global finiteness of `NativeSporadic.McL`.  The
+linter `linter.concreteInstances` requires a finiteness assumption on a concrete type to be a
+global instance rather than a hypothesis, so the instance is recorded here and the results below
+no longer assume it. -/
+instance wcSporCo_finite_McL : Finite (Carrier .McL) := by
+  dsimp [Carrier]; infer_instance
+
+theorem wcOn_McL_three : WCOn 3 (Carrier .McL) := by
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.McL :=
     CFSG.Sporadic.McL.isSimpleGroup_McL
   have hcen : Subgroup.center CFSG.Blueprint.NativeSporadic.McL = ⊥ :=
@@ -32,8 +38,7 @@ theorem wcOn_McL_three
   exact wcOn_McL_three_of_equiv (X := CFSG.Blueprint.NativeSporadic.McL)
     ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot)
 
-theorem wcSporadicAt_McL
-    [Finite (Carrier .McL)] : WCSporadicAt .McL := by
+theorem wcSporadicAt_McL : WCSporadicAt .McL := by
   refine wcSporadicAt_of_card .McL (N := 898128000) CFSG.Sporadic.McL.card_McL ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 898128000 = {2, 3, 5, 7, 11} := by norm_num [Nat.primeFactors]
@@ -63,14 +68,15 @@ theorem wcOn_co2P_three :
     exact (congrArg Subtype.val this).symm
   exact Subgroup.mem_subgroupOf.2 hxD
 
-theorem wcOn_Co2_three
-    [Finite (Carrier .Co2)] :
-    WCOn 3 (Carrier .Co2) := by
+/-- `Finite (Carrier .Co2)`; see `wcSporCo_finite_McL` for the reason. -/
+instance wcSporCo_finite_Co2 : Finite (Carrier .Co2) := by
+  dsimp [Carrier]; infer_instance
+
+theorem wcOn_Co2_three : WCOn 3 (Carrier .Co2) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact WCOn.of_mulEquiv co2PermEquiv wcOn_co2P_three
 
-theorem wcSporadicAt_Co2
-    [Finite (Carrier .Co2)] : WCSporadicAt .Co2 := by
+theorem wcSporadicAt_Co2 : WCSporadicAt .Co2 := by
   refine wcSporadicAt_of_card .Co2 (N := 42305421312000) CFSG.Sporadic.Co2.card_Co2 ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 42305421312000 = {2, 3, 5, 7, 11, 23} := by
@@ -98,14 +104,15 @@ theorem wcOn_co3P_three :
   rw [card_centralizer_subgroup co3P ⟨yPerm, yPerm_mem⟩]
   exact Cy_eq.1 ▸ Cy_eq.2
 
-theorem wcOn_Co3_three
-    [Finite (Carrier .Co3)] :
-    WCOn 3 (Carrier .Co3) := by
+/-- `Finite (Carrier .Co3)`; see `wcSporCo_finite_McL` for the reason. -/
+instance wcSporCo_finite_Co3 : Finite (Carrier .Co3) := by
+  dsimp [Carrier]; infer_instance
+
+theorem wcOn_Co3_three : WCOn 3 (Carrier .Co3) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact WCOn.of_mulEquiv co3PermEquiv wcOn_co3P_three
 
-theorem wcSporadicAt_Co3
-    [Finite (Carrier .Co3)] : WCSporadicAt .Co3 := by
+theorem wcSporadicAt_Co3 : WCSporadicAt .Co3 := by
   refine wcSporadicAt_of_card .Co3 (N := 495766656000) CFSG.Sporadic.Co3.card_Co3 ?_
   intro q hq hq2 hdvd
   have hpf : Nat.primeFactors 495766656000 = {2, 3, 5, 7, 11, 23} := by

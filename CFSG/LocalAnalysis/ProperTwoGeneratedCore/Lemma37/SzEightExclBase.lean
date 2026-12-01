@@ -74,7 +74,7 @@ theorem exists_involution_sylowJ : ∃ x : J, x ∈ (sylowJ hs.central J : Subgr
   rw [coe_sylowBarSylow, sylowBar_range] at hg
   have hx' : orderOf (g * x * g⁻¹) = 2 := by
     simpa only [MulAut.conj_apply] using ((MulAut.conj g).orderOf_eq x).trans hx
-  refine ⟨⟨g * x * g⁻¹, Subgroup.Normal.conj_mem inferInstance x hxJ g⟩,
+  refine ⟨⟨g * x * g⁻¹, Subgroup.Normal.conj_mem x hxJ g⟩,
     (mem_sylowJ_iff hs.central _).mpr hg, Subtype.ext ?_, ?_⟩
   · change g * x * g⁻¹ * (g * x * g⁻¹) = 1
     rw [← pow_two]

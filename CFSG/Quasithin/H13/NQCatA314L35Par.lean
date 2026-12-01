@@ -342,7 +342,7 @@ theorem isCoatom_Ppl : IsCoatom Ppl := by
 theorem commutator_Pl_le : ⁅Pl, Pl⁆ ≤ Kl := by
   have h : ⁅(⊤ : Subgroup ↥Pl), (⊤ : Subgroup ↥Pl)⁆ ≤ Kl.subgroupOf Pl := by
     rw [← ker_chiPl]
-    exact Abelianization.commutator_subset_ker chiPl
+    exact Group.Abelianization.commutator_le_ker chiPl
   intro x hx
   have h1 : x ∈ (⁅(⊤ : Subgroup ↥Pl), (⊤ : Subgroup ↥Pl)⁆).map Pl.subtype := by
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -353,7 +353,7 @@ theorem commutator_Pl_le : ⁅Pl, Pl⁆ ≤ Kl := by
 theorem commutator_Ppl_le : ⁅Ppl, Ppl⁆ ≤ Kpl := by
   have h : ⁅(⊤ : Subgroup ↥Ppl), (⊤ : Subgroup ↥Ppl)⁆ ≤ Kpl.subgroupOf Ppl := by
     rw [← ker_chiPpl]
-    exact Abelianization.commutator_subset_ker chiPpl
+    exact Group.Abelianization.commutator_le_ker chiPpl
   intro x hx
   have h1 : x ∈ (⁅(⊤ : Subgroup ↥Ppl), (⊤ : Subgroup ↥Ppl)⁆).map Ppl.subtype := by
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]

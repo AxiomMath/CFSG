@@ -159,8 +159,8 @@ theorem mem_centralizer_tauLine_iff {L₀ : NonisoLine F} (hL₀ : L₀.1 = F �
     g ∈ Subgroup.centralizer {(tauLine h hF L₀ : StatedSU 3 3 F)} ↔
       ∃ A : GL (Fin 2) F, ((A : Matrix (Fin 2) (Fin 2) F).map (· ^ 3))ᵀ * A = 1 ∧
         ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = blk A := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff, Units.ext_iff, Subgroup.coe_mul,
-    Subgroup.coe_mul, Units.val_mul, Units.val_mul, coe_tauLine_e0 hL₀]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff, Units.ext_iff,
+    Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, coe_tauLine_e0 hL₀]
   exact commute_diag_iff hF g
 
 theorem card_centralizer_tauLine {L₀ : NonisoLine F} (hL₀ : L₀.1 = F ∙ ![1, 0, 0]) :

@@ -174,7 +174,7 @@ theorem stab_of_normal_of {Q O U : Subgroup (GL (Fin 3) K)} (hUQ : U ≤ Q) (hU 
     ext i j
     have h1 := congrFun (hmemW.mp (h (Pi.single j 1)) o ho) i
     rw [hcol] at h1
-    rw [h1, Units.val_one, one_apply, Pi.single_apply]
+    rw [h1, Units.val_one, Matrix.one_apply, Pi.single_apply]
   have hm0 : m ≠ 0 := by
     rintro rfl
     rw [LinearFlag.flagSpace_zero] at hWm

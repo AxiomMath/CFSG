@@ -19,7 +19,7 @@ private theorem symplecticTransvection_mul_comm_of_fix {K V : Type} [Field K] [A
     (hga : (g : V →ₗ[K] V) a = a) :
     symplecticTransvection B hB a 1 * g = g * symplecticTransvection B hB a 1 := by
   refine Units.ext (LinearMap.ext fun x => ?_)
-  rw [Units.val_mul, Units.val_mul, Module.End.mul_apply, Module.End.mul_apply,
+  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     symplecticTransvection_apply, symplecticTransvection_apply, map_add, map_smul, hga,
     ← hg x a, hga]
 
@@ -31,7 +31,7 @@ private theorem symplecticTransvection_mul_pow_three {K V : Type} [Field K] [Cha
   set T := symplecticTransvection B hB u 1 * symplecticTransvection B hB v 1 with hT
   have hTx : ∀ x, (T : V →ₗ[K] V) x = x + (B x u + B x v) • u + B x v • v := by
     intro x
-    rw [hT, Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply,
+    rw [hT, Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply,
       symplecticTransvection_apply]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hvu,
       one_mul, mul_one]
@@ -49,8 +49,8 @@ private theorem symplecticTransvection_mul_pow_three {K V : Type} [Field K] [Cha
       hB.self_eq_zero, huv]
     linear_combination (B x v) * (CharTwo.two_eq_zero : (2 : K) = 0)
   refine Units.ext (LinearMap.ext fun x => ?_)
-  rw [pow_succ, pow_succ, pow_one, Units.val_mul, Units.val_mul, Module.End.mul_apply,
-    Module.End.mul_apply, Units.val_one, Module.End.one_apply]
+  rw [pow_succ, pow_succ, pow_one, Units.val_mul, Units.val_mul, mul_apply_eq_comp,
+    mul_apply_eq_comp, Units.val_one, one_apply_eq_self]
   rw [hTx ((T : V →ₗ[K] V) ((T : V →ₗ[K] V) x)), hTu, hTv, hTu, hTv,
     hTx ((T : V →ₗ[K] V) x), hTu, hTv, hTx x]
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -188,7 +188,7 @@ private theorem card_eq_pow_of_selfCent_two {K : Type} [Field K] [Finite K] (hK 
     have hTu : (T : V →ₗ[K] V) u = u := hfixu _ ⟨_, hTE, rfl⟩
     have hvu : B v u = 1 := by rw [← hAlt.neg_eq, huv, CharTwo.neg_eq]
     have hTu' : (T : V →ₗ[K] V) u = v := by
-      rw [hT, Units.val_mul, Module.End.mul_apply, symplecticTransvection_apply,
+      rw [hT, Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply,
         symplecticTransvection_apply, huv, one_mul, one_smul, map_add, LinearMap.add_apply,
         hAlt.self_eq_zero, hvu, zero_add, one_mul, one_smul, add_comm u v, add_assoc,
         ← two_smul K u, CharTwo.two_eq_zero, zero_smul, add_zero]

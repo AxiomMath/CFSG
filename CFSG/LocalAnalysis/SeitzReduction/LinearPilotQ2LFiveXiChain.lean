@@ -24,14 +24,14 @@ variable {H : Type*} [Group H]
       simp only [commutatorElement_def]
       group
     rw [h1]
-    exact mul_mem (Subgroup.Normal.conj_mem inferInstance _ (hb y hy) a) (ha y hy)
+    exact mul_mem (Subgroup.Normal.conj_mem _ (hb y hy) a) (ha y hy)
   inv_mem' := by
     intro a ha y hy
     have h1 : ⁅a⁻¹, y⁆ = a⁻¹ * ⁅a, y⁆⁻¹ * a⁻¹⁻¹ := by
       simp only [commutatorElement_def]
       group
     rw [h1]
-    exact Subgroup.Normal.conj_mem inferInstance _ (inv_mem (ha y hy)) a⁻¹
+    exact Subgroup.Normal.conj_mem _ (inv_mem (ha y hy)) a⁻¹
 
 instance seitzChainStep_characteristic (N : Subgroup H) [N.Characteristic] :
     (seitzChainStep N).Characteristic := by

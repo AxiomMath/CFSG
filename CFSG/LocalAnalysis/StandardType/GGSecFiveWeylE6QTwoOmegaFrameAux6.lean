@@ -136,14 +136,14 @@ theorem nine_dvd_card_closure_rootRefl
     intro u
     show frameCoord hV hf ((rootRefl (B := B) a ha * rootRefl (B := B) b hb) u) =
       a5RhoL (frameCoord hV hf u)
-    rw [LinearEquiv.mul_apply, frameCoord_rootRefl hV hf ha,
+    rw [mul_apply_eq_comp, frameCoord_rootRefl hV hf ha,
       frameCoord_rootRefl hV hf hb, hca, hcb]
     rfl
   have hσcoord : ∀ u : V, frameCoord hV hf (σ u) = a5SigmaL (frameCoord hV hf u) := by
     intro u
     show frameCoord hV hf ((rootRefl (B := B) c hc * rootRefl (B := B) d hd) u) =
       a5SigmaL (frameCoord hV hf u)
-    rw [LinearEquiv.mul_apply, frameCoord_rootRefl hV hf hc,
+    rw [mul_apply_eq_comp, frameCoord_rootRefl hV hf hc,
       frameCoord_rootRefl hV hf hd, hcc, hcd]
     rfl
   have hinj := (frameCoord hV hf).injective
@@ -196,7 +196,7 @@ theorem nine_dvd_card_closure_rootRefl
   have hσ2c : (σ ^ 2) c ≠ c := by
     intro h2
     have h3 := congrArg (frameCoord hV hf) h2
-    rw [pow_two, LinearEquiv.mul_apply, hσcoord, hσcoord, hcc] at h3
+    rw [pow_two, mul_apply_eq_comp, hσcoord, hσcoord, hcc] at h3
     exact a5SigmaL2_move h3
   have hρstab : ρ ∈ MulAction.stabilizer (V ≃ₗ[ZMod 3] V) c := by
     rw [MulAction.mem_stabilizer_iff]

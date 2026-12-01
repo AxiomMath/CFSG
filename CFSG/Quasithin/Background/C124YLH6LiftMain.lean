@@ -55,7 +55,7 @@ theorem exists_A5_of_hat (q : Γ →* P6) (hq : q.range = alternatingGroup (Fin 
     let S : Sylow 3 ↥Hh := default
     have hS : Nat.card S = 3 ^ 2 := by
       rw [Sylow.card_eq_multiplicity, hcardH, Nat.factorization_def _ Nat.prime_three]
-      have h9 : padicValNat 3 180 = 2 := by decide +kernel
+      have h9 : multiplicity 3 180 = 2 := by rw [← Nat.padicValNat_def]; decide +kernel
       rw [h9]
     have hcomm : IsMulCommutative (S : Subgroup ↥Hh) :=
       IsPGroup.isMulCommutative_of_card_eq_prime_sq hS

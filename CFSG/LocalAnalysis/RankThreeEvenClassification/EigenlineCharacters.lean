@@ -37,7 +37,7 @@ theorem invariant_eigenline_has_character {actor : Type w} {field : Type u} {spa
         apply smul_left_injective field hne
         change coefficient (first * second) • vector =
           (coefficient first * coefficient second) • vector
-        rw [← hcoefficient, map_mul, LinearEquiv.mul_apply, hcoefficient second,
+        rw [← hcoefficient, map_mul, mul_apply_eq_comp, hcoefficient second,
           map_smul, hcoefficient first, smul_smul]
         congr 1
         exact mul_comm _ _ }
@@ -47,11 +47,11 @@ theorem distinct_projective_representatives_independent {field : Type u} {space 
     [Field field] [AddCommGroup space] [Module field space]
     (first second : Projectivization field space) (hne : first ≠ second) :
     LinearIndependent field ![first.rep, second.rep] := by
-  apply (LinearIndependent.pair_iff' first.rep_nonzero).mpr
+  apply (LinearIndependent.pair_iff' first.rep_ne_zero).mpr
   intro scalar heq
   apply hne
-  have hprojective : Projectivization.mk field second.rep second.rep_nonzero =
-      Projectivization.mk field first.rep first.rep_nonzero :=
+  have hprojective : Projectivization.mk field second.rep second.rep_ne_zero =
+      Projectivization.mk field first.rep first.rep_ne_zero :=
     (Projectivization.mk_eq_mk_iff' field _ _ _ _).mpr ⟨scalar, heq⟩
   simpa only [Projectivization.mk_rep] using hprojective.symm
 

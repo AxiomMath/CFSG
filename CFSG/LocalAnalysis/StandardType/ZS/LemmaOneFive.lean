@@ -41,7 +41,7 @@ theorem mem_kerSection_iff {F : Subgroup (U ≃ₗ[ZMod p] U)} {t : U ≃ₗ[ZMo
           have h1 : s (u v) - u v ∈ centralizerSpace F := hs (u v) huv
           have h2 : u v - v ∈ centralizerSpace F := hu v hv
           have heq : (s * u) v - v = (s (u v) - u v) + (u v - v) := by
-            rw [LinearEquiv.mul_apply]; abel
+            rw [mul_apply_eq_comp]; abel
           rw [heq]
           exact (centralizerSpace F).add_mem h1 h2
         inv_mem' := by
@@ -392,7 +392,7 @@ private theorem degenerate_fixes_line {F H : Subgroup (U ≃ₗ[ZMod p] U)} {a :
       · exact hafix w hw
       · exact (mem_centralizerSpace.mp hw.2) g hgH
   | one => rfl
-  | mul x y hx hy ihx ihy => rw [LinearEquiv.mul_apply, ihy, ihx]
+  | mul x y hx hy ihx ihy => rw [mul_apply_eq_comp, ihy, ihx]
   | inv x hx ihx =>
       calc x⁻¹ w = x⁻¹ (x w) := by rw [ihx]
         _ = w := LinearEquiv.symm_apply_apply x w
@@ -473,7 +473,7 @@ private theorem exists_kerSection_ne_one {F H : Subgroup (U ≃ₗ[ZMod p] U)}
     have hfix : h⁻¹ (a v - h v) = a v - h v :=
       (mem_centralizerSpace.mp (hha v hv)) h⁻¹ (F.inv_mem (hHF hhH))
     have h1 : (h⁻¹ * a) v - v = h⁻¹ (a v - h v) := by
-      simp [LinearEquiv.mul_apply]
+      simp [mul_apply_eq_comp]
     rw [h1, hfix]
     exact hha v hv
 

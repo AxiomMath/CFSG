@@ -248,7 +248,7 @@ theorem ivk_1_3g : IVK_1_3g := by
           exact Subgroup.mul_mem _ ((Subgroup.zpowers_le).mpr hcl h1) hal
     have hc : c ∈ P₀ ↔ ρ * c * ρ⁻¹ ∈ P₀ := by
       rw [hu, ← zpow_natCast]
-      exact (zpow_odd_mem_iff hidx hcP ((Int.odd_coe_nat u).mpr hu_odd)).symm
+      exact (zpow_odd_mem_iff hidx hcP ((Int.odd_natCast u).mpr hu_odd)).symm
     have ha : a ∈ P₀ ↔ ρ * a * ρ⁻¹ ∈ P₀ := by rw [hρa]
     exact ((conj_mem_iff_of_gen hidx hgen (hPnorm ρ hρT) hc ha) y (hP₀P hy)).mp hy
   have htN : N.t ∉ Subgroup.normalizer (P₀ : Set (MulAut K)) := by

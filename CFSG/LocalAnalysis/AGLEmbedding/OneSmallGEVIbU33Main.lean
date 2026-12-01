@@ -190,7 +190,7 @@ theorem D1PhaseThree.false_of_u33_three_ib (h : D1PhaseThree p P M H R) (hp3 : p
       hzL₁ hzb3 hzC₁ hVz hfix (barM M E₃) ((barM_mono hE₃R).trans hRA) ?_
       (isElemAbelian_barM hE₃el) ?_
     · rintro _ ⟨⟨e, heM⟩, he, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, hzb, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, hzb, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hc.commute_z (hE₃R (Subgroup.mem_subgroupOf.mp he)))
     · rw [card_barM_of_isPGroup hp hp2 (hE₃R.trans hRM) (IsPGroup.of_card (n := 3) hE₃card),

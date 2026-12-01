@@ -31,12 +31,12 @@ theorem coord_sigmaC (τ : F ≃+* F) (ξ : Cube F) (I : Set.powersetCard (Fin 6
     coord F (sigmaC τ ξ) I = τ (coord F ξ I) := by
   rw [h55_sigmaC_apply]
   unfold coord
-  simp only [map_sum, map_smul, _root_.Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
     Module.Basis.repr_self, smul_eq_mul]
   rw [Finset.sum_eq_single I]
-  · simp
+  · rw [Finsupp.single_eq_same, mul_one]
   · intro J _ hJ
-    simp [hJ]
+    rw [Finsupp.single_eq_of_ne (Ne.symm hJ), mul_zero]
   · intro h
     exact absurd (Finset.mem_univ I) h
 
@@ -351,7 +351,7 @@ private theorem h58_rho_conj_transv (P : GL (Fin 6) F) {a b : Fin 6} (hab : a �
       ξ + d • rho F P (Nop F a b hab (rho F P⁻¹ ξ)) := by
   rw [rho_mul_apply, rho_mul_apply, rho_transvGL_eq_add_Nop, map_add, map_smul]
   congr 1
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, Module.End.one_apply]
+  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
 
 omit [CharP F 2] in
 private theorem h58_glAut_transv (τ : F ≃+* F) {a b : Fin 6} (hab : a ≠ b) (d : F) :
@@ -431,7 +431,7 @@ theorem tau_fixes_Fq (hσ : IsUnitaryInvolution σ) {T : Wform σ ≃ₗ[Fσ σ]
     intro d hd w
     obtain ⟨gB, hgB, hTg⟩ := htwist d hd
     have h1 := congrArg (fun φ : Wform σ ≃ₗ[Fσ σ] Wform σ => φ w) hTg
-    simp only [LinearEquiv.mul_apply] at h1
+    simp only [mul_apply_eq_comp] at h1
     rw [h1, Wact_apply, hgB, h58_rho_conj_transv P hab (τ d)]
   have hT3 : ∀ (d : F) (hd : σ d = d) (w : Wform σ),
       d • ((T (⟨_, hÑmem w⟩ : Wform σ) : Wform σ) : Cube F) =
@@ -493,9 +493,9 @@ private theorem h59_conj {B g gB : GL (Fin 6) F} {τ : F ≃+* F}
     rho F B (sigmaC τ (rho F g ξ)) = rho F gB (rho F B (sigmaC τ ξ)) := by
   have key : gB * B = B * glAut τ g := by rw [hgB, inv_mul_cancel_right]
   have e1 : rho F B (rho F (glAut τ g) (sigmaC τ ξ)) = rho F (B * glAut τ g) (sigmaC τ ξ) := by
-    rw [rho_mul, Module.End.mul_apply]
+    rw [rho_mul, mul_apply_eq_comp]
   have e2 : rho F gB (rho F B (sigmaC τ ξ)) = rho F (B * glAut τ g) (sigmaC τ ξ) := by
-    rw [← key, rho_mul, Module.End.mul_apply]
+    rw [← key, rho_mul, mul_apply_eq_comp]
   rw [sigmaC_rho, e1, e2]
 
 private theorem h59_mem {B : GL (Fin 6) F} {τ : F ≃+* F} {μ₀ : F}
@@ -510,7 +510,7 @@ private theorem h59_mem {B : GL (Fin 6) F} {τ : F ≃+* F} {μ₀ : F}
 omit [CharP F 2] in
 private theorem h59_rho_eq_zero {B : GL (Fin 6) F} {y : Cube F} (h : rho F B y = 0) : y = 0 := by
   have h1 : rho F (B⁻¹) (rho F B y) = y := by
-    rw [← Module.End.mul_apply, ← rho_mul, inv_mul_cancel, rho_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← rho_mul, inv_mul_cancel, rho_one, one_apply_eq_self]
   rw [h, map_zero] at h1
   exact h1.symm
 
@@ -638,7 +638,7 @@ theorem mem_Gam_of_innerTypeU_pow [Finite F] (_hσ : IsUnitaryInvolution σ)
     | succ n ih =>
       intro w
       rw [pow_succ T n, pow_succ μ n, pow_succ P n, LinearEquiv.mul_eq_trans,
-        LinearEquiv.trans_apply, ih, hT w, map_smul, rho_mul, Module.End.mul_apply, smul_smul]
+        LinearEquiv.trans_apply, ih, hT w, map_smul, rho_mul, mul_apply_eq_comp, smul_smul]
   have hw0 : pt0W σ ≠ 0 := by
     intro h
     exact pt0_ne_zero (K := F) (congrArg (fun x : Wform σ => (x : Cube F)) h)
@@ -723,6 +723,6 @@ theorem innerType_mul_of_fieldType (hσ : IsUnitaryInvolution σ)
   · rw [Units.val_mul]
     exact h60_unitary_mul hP₁ hQ
   · rw [LinearEquiv.mul_eq_trans, LinearEquiv.trans_apply, h₁, h₂, sigmaC_smul, sigmaC_rho,
-      sigmaC_sigmaC hσ.invol, map_smul, rho_mul, Module.End.mul_apply, smul_smul]
+      sigmaC_sigmaC hσ.invol, map_smul, rho_mul, mul_apply_eq_comp, smul_smul]
 
 end CFSG.RankThree.GF2n.Smith81.U6Cube

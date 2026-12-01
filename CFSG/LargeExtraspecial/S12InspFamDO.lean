@@ -23,11 +23,9 @@ theorem nonempty_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (ψ : A 
     rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     constructor
     · intro hb
-      have := congrArg ψ hb
-      simpa using this
+      simpa using Commute.map hb ψ
     · intro hb
-      apply ψ.injective
-      simpa using hb
+      simpa using Commute.map hb ψ.symm
   exact ⟨(ψ.subgroupMap _).trans (MulEquiv.subgroupCongr h)⟩
 
 theorem nonempty_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
@@ -95,7 +93,7 @@ theorem commutator_eq_alternatingGroup_six {R : Subgroup (Equiv.Perm (Fin 6))}
 theorem nonempty_isometryGroup_mulEquiv_perm_six {W : Type*} [AddCommGroup W]
     [Module (ZMod 2) W] [FiniteDimensional (ZMod 2) W] (B : LinearMap.BilinForm (ZMod 2) W)
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hdim : finrank (ZMod 2) W = 4) :
-    Nonempty (TauCeti.BilinForm.isometryGroup B ≃* Equiv.Perm (Fin 6)) := by
+    Nonempty (LinearMap.BilinForm.isometryGroup B ≃* Equiv.Perm (Fin 6)) := by
   obtain ⟨k, b, hk, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hnd
   obtain rfl : k = 2 := by omega
@@ -174,9 +172,9 @@ theorem rho_ker_eq (hnd : (polarBilin Q).Nondegenerate) {v y : V} (hv : Q v = 1)
 theorem exists_normal_le_range_rho (hnd : (polarBilin Q).Nondegenerate) {v y : V}
     (hv : Q v = 1) (hyv : polar Q y v = 1) (t : TauCeti.QuadraticMap.orthogonalGroup Q)
     (ht : ∀ x, (t : V ≃ₗ[ZMod 2] V) x = x + polar Q x v • v) (hW : ∃ w : perp Q v y, w ≠ 0) :
-    ∃ N : Subgroup (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))),
+    ∃ N : Subgroup (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))),
       N.Normal ∧ N ≠ ⊥ ∧ N ≤ (rho hnd hv hyv t ht).range := by
-  set T : Set (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
+  set T : Set (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) :=
     {σ | ∃ w : perp Q v y, ∀ x, (σ : perp Q v y ≃ₗ[ZMod 2] perp Q v y) x = x + polar Q x w • w}
   have hTρ : T ⊆ (rho hnd hv hyv t ht).range := by
     rintro σ ⟨w, hw⟩
@@ -189,13 +187,13 @@ theorem exists_normal_le_range_rho (hnd : (polarBilin Q).Nondegenerate) {v y : V
     refine ⟨(s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w, fun x => ?_⟩
     have key : polar Q ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x : V) w =
         polar Q x ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y) w) := by
-      have := TauCeti.BilinForm.mem_isometryGroup_iff.mp s.2
+      have := LinearMap.BilinForm.mem_isometryGroup_iff.mp s.2
         ((s : perp Q v y ≃ₗ[ZMod 2] perp Q v y)⁻¹ x) w
       simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply, bil_apply,
         LinearEquiv.apply_inv_apply'] at this
       exact this.symm
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, LinearEquiv.mul_apply,
-      LinearEquiv.mul_apply, hw, map_add, map_smul, LinearEquiv.apply_inv_apply', key]
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, mul_apply_eq_comp,
+      mul_apply_eq_comp, hw, map_add, map_smul, LinearEquiv.apply_inv_apply', key]
   obtain ⟨w, hw0⟩ := hW
   obtain ⟨x, hx⟩ : ∃ x : perp Q v y, polar Q x w = 1 := by
     by_contra! h
@@ -247,10 +245,10 @@ theorem exists_orth_mulEquiv {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
     rw [hψ, hφt, toLinEquiv_orthTransvectionGL, reflect_apply_of_map_eq_one hv]⟩
 
 theorem finrank_perp {m : ℕ} {Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
-    (hQ : (polarBilin Q).Nondegenerate) {v y : Fin (2 * m) → ZMod 2} (hyv : polar Q y v = 1) :
+    (_hQ : (polarBilin Q).Nondegenerate) {v y : Fin (2 * m) → ZMod 2} (hyv : polar Q y v = 1) :
     finrank (ZMod 2) (perp Q v y) = 2 * (m - 1) := by
   have h : finrank (ZMod 2) (perp Q v y) + 2 = finrank (ZMod 2) (Fin (2 * m) → ZMod 2) :=
-    (bil_isAlt Q).finrank_orthogonal_span_pair_add_two hQ (bil_eq_one hyv)
+    (bil_isAlt Q).finrank_orthogonal_span_pair_add_two (bil_eq_one hyv)
   rw [Module.finrank_fin_fun] at h
   omega
 
@@ -281,7 +279,7 @@ theorem false_of_orth_ge_four {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g
   have : Finite (perp Q v y ≃ₗ[ZMod 2] perp Q v y) :=
     Finite.of_injective _ DFunLike.coe_injective
   have hns : ¬ Group.IsSolvable
-      (TauCeti.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+      (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
     refine s12_not_isSolvable_of_simple ?_
     rw [card_isometryGroup_two _ hB' hnd' hdim]
     exact S12InspO.not_prime_card_sp (by omega)

@@ -138,7 +138,7 @@ theorem eq_zpowers_of_fix (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp m K)}
       refine LinearMap.ext fun v => ?_
       obtain ⟨v₁, hv₁, w, hw, rfl⟩ := OddIso.exists_fix_add_range (p := 3) ⟨1, by norm_num⟩
         (spEnd_pow hy3) v
-      rw [map_add, ha.2 v₁ hv₁, haf w hw, spEnd_one, Module.End.one_apply]
+      rw [map_add, ha.2 v₁ hv₁, haf w hw, spEnd_one, one_apply_eq_self]
     rw [h2, map_one]
   rw [hbot, Subgroup.card_bot, one_pow, mul_one] at h1
   have hcardX : Nat.card X = Nat.card Z :=

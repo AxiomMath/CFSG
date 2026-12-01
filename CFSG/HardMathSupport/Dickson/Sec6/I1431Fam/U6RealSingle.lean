@@ -32,7 +32,7 @@ theorem u6r_single (_hf : Odd f) (g : primeFormUnitary h (idGram K 6)) {μ : Kˣ
   set p : K[X] := X ^ 3 - C (μ : K) with hp
   have hpirr : Irreducible p := u6r_irreducible hμ
   have hpmon : p.Monic := monic_X_pow_sub_C _ (by norm_num)
-  have hpdeg : p.natDegree = 3 := natDegree_X_pow_sub_C
+  have hpdeg : p.natDegree = 3 := natDegree_X_pow_sub_C (μ : K)
   have hx3 : x ^ 3 = algebraMap K (Module.End K (Fin 6 → K)) (μ : K) := by
     have e : (t6psub_toLin g) ^ 3 = Matrix.GeneralLinearGroup.toLin
         (Matrix.GeneralLinearGroup.scalar (Fin 6) μ) := by

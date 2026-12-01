@@ -35,8 +35,7 @@ theorem eq_top_of_isComponentOf_quasisimple {X : Type} [Group X] {K : Subgroup X
   · exfalso
     have hnt := hq.2.1
     rw [h] at hnt
-    exact not_nontrivial_iff_subsingleton.2 (by
-      infer_instance) hnt
+    exact not_nontrivial_iff_subsingleton.2 (Quotient.instSubsingletonQuotient _) hnt
   · exact h
 
 end Basic

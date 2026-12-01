@@ -429,7 +429,8 @@ theorem relCent_Q1 (B : X.U4qBase) :
     rw [hA, hC]
     exact B.Q0_eq_sup.symm
   have hDsup : D = A ⊔ (D ⊓ C) := by
-    have hmod := Subgroup.inf_sup_assoc_of_le (H := C) (K := D) (N := A) hCN hAD
+    have hmod := Subgroup.inf_sup_assoc_of_le (H := C) (K := D) (N := A)
+      (Subgroup.coe_mul_of_left_le_normalizer_right C A hCN) hAD
     have hCA : C ⊔ A = X.Q 0 := by rw [sup_comm]; exact hAC
     rw [hCA, inf_eq_left.mpr hDle, sup_comm] at hmod
     exact hmod.symm
@@ -508,7 +509,8 @@ theorem relCent_Qm1 (B : X.U4qBase) :
     rw [hBs, hC, sup_comm]
     exact B.Q0_eq_sup.symm
   have hDsup : D = Bs ⊔ (D ⊓ C) := by
-    have hmod := Subgroup.inf_sup_assoc_of_le (H := C) (K := D) (N := Bs) hCN hBD
+    have hmod := Subgroup.inf_sup_assoc_of_le (H := C) (K := D) (N := Bs)
+      (Subgroup.coe_mul_of_left_le_normalizer_right C Bs hCN) hBD
     have hCB : C ⊔ Bs = X.Q 0 := by rw [sup_comm]; exact hBC
     rw [hCB, inf_eq_left.mpr hDle, sup_comm] at hmod
     exact hmod.symm

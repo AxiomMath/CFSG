@@ -46,13 +46,13 @@ theorem E187C.exists_two_twins_of {z : G} (hc : ConjInvariant Ω)
   have hB'z : conjSub g⁻¹ B ≤ Subgroup.centralizer ({z} : Set G) := by
     intro x hx
     rw [mem_conjSub_iff, inv_inv] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hβt := Subgroup.mem_centralizer_singleton_iff.mp (hBt hx)
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
+    have hβt := (Subgroup.mem_centralizer_singleton_iff.mp (hBt hx)).eq
     have e1 : g⁻¹ * (t * (g * x * g⁻¹)) * g = z * x := by rw [ht]; group
     have e2 : g⁻¹ * ((g * x * g⁻¹) * t) * g = x * z := by rw [ht]; group
     rw [← e1, ← e2, hβt]
   obtain ⟨c₀, hc₀, hBc₀⟩ := exists_conj_of_isSylow2In hSylz (isPGroup_conjSub g⁻¹ hBp) hB'z
-  have hc₀cent := Subgroup.mem_centralizer_singleton_iff.mp hc₀
+  have hc₀cent := (Subgroup.mem_centralizer_singleton_iff.mp hc₀).eq
   have hc₀H : c₀ ∈ H := hzH hc₀
   have hg'H : g * c₀ ∉ H := by
     intro hh

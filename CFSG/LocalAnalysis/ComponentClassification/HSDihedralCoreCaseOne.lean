@@ -159,7 +159,7 @@ theorem false_of_caseOne_sigma (hH : HaradaInput) (hA : AutFacts Δ)
       · rw [hd1]; exact one_mem _
       have hmem : ∀ e ∈ Δ.D, e * σ = σ * e → Δ.ψe e ∈ Δ.Dbar ⊓ centralizer {Δ.ψe σ} :=
         fun e he heσ => mem_inf.mpr ⟨Δ.ψe_mem_Dbar he, mem_centralizer_singleton_iff.mpr
-          (by rw [← Δ.ψe_mul (Δ.D_le he) hσS, ← Δ.ψe_mul hσS (Δ.D_le he), heσ])⟩
+          (by rw [commute_iff_eq, ← Δ.ψe_mul (Δ.D_le he) hσS, ← Δ.ψe_mul hσS (Δ.D_le he), heσ])⟩
       have h := eq_of_mem_card_le_two (hA.inv_one h1 _ (Δ.ψe_mem_R hσS) hσD
         (by rw [← Δ.ψe_pow hσS, hσ2, Δ.ψe_one])) (hmem z hzD (hzS σ hσS).symm) (hmem d hd hdσ)
         (fun h => hz1 (Δ.eq_one_of_ψe hzD h)) (fun h => hd1 (Δ.eq_one_of_ψe hd h))

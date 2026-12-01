@@ -143,8 +143,7 @@ theorem ly_control : ∀ (H : Type) [Group H] (y : ℕ → H),
       ring
 
 theorem ly_gens : TauCeti.Sporadic.Lyons.presentation.generatorCount = 6 := by
-  simp [TauCeti.GroupPresentation.generatorCount,
-    TauCeti.Sporadic.Lyons.presentation_generatorNames]
+  exact TauCeti.Sporadic.Lyons.presentation_generatorCount
 
 noncomputable def lyX (c : ℕ) : TauCeti.Sporadic.Lyons.presentation.Group :=
   if c % 2 = 0 then KB.tcGen TauCeti.Sporadic.Lyons.presentation (c / 2)

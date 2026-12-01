@@ -276,7 +276,7 @@ theorem eq_of_normal_Ebar
     (hR : ∀ h ∈ Jbar, ∀ r ∈ R, h * r * h⁻¹ ∈ R) : R = Ebar ∨ R = Jbar := by
   obtain ⟨hsimple, -, -⟩ := Kv_rStar_facts
   have : IsSimpleGroup (Jbar ⧸ Ebar.subgroupOf Jbar) :=
-    isSimpleGroup_Jbar_quot jbarToKv_surjective
+    isSimpleGroup_Jbar_quot jbarToKv_surjective hsimple
   have hRn : (R.subgroupOf Jbar).Normal :=
     ⟨fun n hn g => Subgroup.mem_subgroupOf.2 (hR _ g.2 _ (Subgroup.mem_subgroupOf.1 hn))⟩
   have hNn : ((R.subgroupOf Jbar).map (QuotientGroup.mk' (Ebar.subgroupOf Jbar))).Normal :=

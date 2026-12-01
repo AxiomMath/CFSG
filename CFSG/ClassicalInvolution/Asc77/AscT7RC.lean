@@ -22,8 +22,8 @@ theorem conj_mem_oddCoreOf {Y : Subgroup G} {y o : G} (hy : y ∈ Y) (ho : o ∈
   obtain ⟨hoY, ho'⟩ := mem_oddCoreOf_iff.mp ho
   have hyoy : y * o * y⁻¹ ∈ Y := Y.mul_mem (Y.mul_mem hy hoY) (Y.inv_mem hy)
   refine mem_oddCoreOf_iff.mpr ⟨hyoy, ?_⟩
-  have hmem := Subgroup.Normal.conj_mem (inferInstance : (classicalInvolutionOddCore ↥Y).Normal)
-    _ ho' ⟨y, hy⟩
+  have hmem := Subgroup.Normal.conj_mem (H := classicalInvolutionOddCore ↥Y)
+    (self := inferInstance) _ ho' ⟨y, hy⟩
   have e : (⟨y * o * y⁻¹, hyoy⟩ : ↥Y) = (⟨y, hy⟩ : ↥Y) * ⟨o, hoY⟩ * (⟨y, hy⟩ : ↥Y)⁻¹ := rfl
   rw [e]
   exact hmem

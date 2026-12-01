@@ -268,7 +268,7 @@ theorem Hyp167.le_mSub_of_F (hMult : SchurMultiplierInput)
   have hbot : E3.mQuot V₀ ⊥ = mSub V₀ := by
     change padicValNat 2 ((⊥ : Subgroup G).relIndex V₀) = mSub V₀
     rw [Subgroup.relIndex_bot_left, card_eq_two_pow_mSub hX.cex.hyp.elemAbelian₀.isPGroup,
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rwa [hbot] at hres
 
 end CFSG.LocalAnalysis.WeakClosure81

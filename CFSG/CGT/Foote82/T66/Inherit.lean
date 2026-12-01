@@ -197,7 +197,7 @@ private theorem exists_pow_sub_one_eq_zero_inh {H : Subgroup (GLV V)}
     have hlt : Module.finrank (ZMod 2) U' < n := hn ▸ Submodule.finrank_lt_finrank_of_lt hU'lt
     obtain ⟨k, hk⟩ := ih _ hlt U' rfl hU'inv
     refine ⟨k + 1, fun x hx u hu => ?_⟩
-    rw [pow_succ, Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp]
     have e : ((x : Module.End (ZMod 2) V) - 1) u = x u - u := by simp
     rw [e]
     exact hk x hx _ (htriv U' U hU'inv hU hirr x hx u hu)
@@ -452,7 +452,7 @@ private theorem sect_tildeVIso {H L : Subgroup (GLV V)} {W₀ W₁ : Submodule (
         intro l hl y hy
         refine ⟨fun l' hl' => ?_, hAinv l hl y hy.2⟩
         have e : l' (l y) - l y = ((l' * l) y - y) - (l y - y) := by
-          rw [LinearEquiv.mul_apply]
+          rw [mul_apply_eq_comp]
           abel
         rw [e]
         exact W₀.sub_mem (hy.1 _ (L.mul_mem hl' hl)) (hy.1 l hl)

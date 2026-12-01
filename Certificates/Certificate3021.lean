@@ -24,7 +24,7 @@ theorem entry (d : ℕ) (a : Array ℕ) (i j : Fin 24) :
 theorem sq_entry (d : ℕ) (a : Array ℕ) (i k : Fin 24) (ha : a[(i : ℕ)]! < 24) :
     ((dsgn d * pmatA a) * (dsgn d * pmatA a)) i k =
       sg d i * (if a[a[(i : ℕ)]!]! = k then sg d ⟨a[(i : ℕ)]!, ha⟩ else 0) := by
-  rw [mul_apply, Fintype.sum_eq_single ⟨a[(i : ℕ)]!, ha⟩]
+  rw [Matrix.mul_apply, Fintype.sum_eq_single ⟨a[(i : ℕ)]!, ha⟩]
   · rw [entry, ite_eq_left rfl, entry]
   · intro j hj
     rw [entry, ite_eq_right (fun h => hj (Fin.ext h.symm)), zero_mul]
@@ -42,7 +42,7 @@ theorem sq_eq (d : ℕ) (a : Array ℕ) (neg : Bool) (h : sqCheck d a neg = true
     revert hs
     cases d.testBit i <;> cases d.testBit a[(i : ℕ)]! <;> cases neg <;> simp
   · rw [ite_eq_right (fun e => hik (Fin.ext e))]
-    cases neg <;> simp [one_apply, hik]
+    cases neg <;> simp [hik]
 
 theorem kSq : sqCheck 255 (seedA 0) false = true ∧ sqCheck 212822 (seedA 0) false = true ∧
     sqCheck 3346236 (seedA 2) true = true := by decide +kernel

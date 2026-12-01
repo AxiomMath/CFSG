@@ -14,13 +14,13 @@ theorem spForm_mulVec_inl (k : Fin n) :
     (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ
       Pi.single (Sum.inl k) 1 = -Pi.single (Sum.inr k) 1 := by
   rw [mulVec_single_one]
-  ext (a | a) <;> simp [one_apply, Pi.single_apply]
+  ext (a | a) <;> simp [Matrix.one_apply, Pi.single_apply]
 
 theorem spForm_mulVec_inr (k : Fin n) :
     (fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ
       Pi.single (Sum.inr k) 1 = Pi.single (Sum.inl k) 1 := by
   rw [mulVec_single_one]
-  ext (a | a) <;> simp [one_apply, Pi.single_apply]
+  ext (a | a) <;> simp [Matrix.one_apply, Pi.single_apply]
 
 theorem rotMatrix_inl_inr_symplectic (k : Fin n) :
     (rotMatrix (K := K) (Sum.inl k) (Sum.inr k))ᵀ * fromBlocks 0 1 (-1) 0 *

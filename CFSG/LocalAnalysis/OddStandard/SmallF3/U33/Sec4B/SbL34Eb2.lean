@@ -32,14 +32,14 @@ theorem false_of_involution_commutes_seven_sq (hE : Module.finrank (ZMod 2) E = 
     ext x
     have haa : (a : Module.End (ZMod 2) E) ((a : Module.End (ZMod 2) E) x) = x := by
       have h := congrArg (fun f : Module.End (ZMod 2) E => f x) ha2'
-      simpa only [Module.End.mul_apply, Module.End.one_apply] using h
-    simp only [Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+      simpa only [mul_apply_eq_comp, one_apply_eq_self] using h
+    simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       LinearMap.zero_apply, map_sub, haa]
     rw [sub_eq_zero, sub_eq_sub_iff_add_eq_add, ZModModule.add_self, ZModModule.add_self]
   have hAA_apply : ∀ e : E, A (A e) = 0 := by
     intro e
     have h := congrArg (fun f : Module.End (ZMod 2) E => f e) hAA
-    simpa only [Module.End.mul_apply, LinearMap.zero_apply] using h
+    simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using h
   have hAcomp : A.comp A = 0 := by
     rw [← Module.End.mul_eq_comp]
     exact hAA
@@ -66,8 +66,8 @@ theorem false_of_involution_commutes_seven_sq (hE : Module.finrank (ZMod 2) E = 
         have h := congrArg (fun f : E ≃ₗ[ZMod 2] E => (f : Module.End (ZMod 2) E)) hg
         simpa only [LinearEquiv.coe_toLinearMap_mul] using h
       have h2 := congrArg (fun f : Module.End (ZMod 2) E => f e) h1
-      simpa only [Module.End.mul_apply, LinearEquiv.coe_toLinearMap] using h2
-    simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+      simpa only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] using h2
+    simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
     rw [hc]
   let : MulAction ↥R ↥K :=
     { smul := fun g k => ⟨(g : E ≃ₗ[ZMod 2] E) k.1, by
@@ -82,7 +82,7 @@ theorem false_of_involution_commutes_seven_sq (hE : Module.finrank (ZMod 2) E = 
       mul_smul := fun g hh k => Subtype.ext (by
         change ((g * hh : ↥R) : E ≃ₗ[ZMod 2] E) k.1 =
           (g : E ≃ₗ[ZMod 2] E) ((hh : E ≃ₗ[ZMod 2] E) k.1)
-        rw [Subgroup.coe_mul, LinearEquiv.mul_apply]) }
+        rw [Subgroup.coe_mul, mul_apply_eq_comp]) }
   have : Finite ↥K := Module.finite_of_finite (R := ZMod 2) (M := ↥K)
   have hfixed_subsingleton : Subsingleton (MulAction.fixedPoints ↥R ↥K) := by
     constructor
@@ -205,7 +205,7 @@ theorem false_of_involution_commutes_seven_sq (hE : Module.finrank (ZMod 2) E = 
     rwa [ZModModule.neg_eq_self] at h1
   have hh2 : (h : E ≃ₗ[ZMod 2] E) * (h : E ≃ₗ[ZMod 2] E) = 1 := by
     ext e
-    rw [LinearEquiv.mul_apply, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
+    rw [mul_apply_eq_comp, LinearEquiv.one_eq_refl, LinearEquiv.refl_apply]
     exact hsq e
   have hord7 : orderOf (h : E ≃ₗ[ZMod 2] E) = 7 :=
     hord (h : E ≃ₗ[ZMod 2] E) h.2 (fun hh => hh_ne (Subtype.ext hh))

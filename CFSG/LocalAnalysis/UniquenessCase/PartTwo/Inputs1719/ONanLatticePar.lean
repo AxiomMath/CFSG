@@ -477,7 +477,7 @@ theorem piR_mem_CR
   have hv : vP ∈ Vp := mem_Vp.2 (Or.inr (Or.inr (Or.inl rfl)))
   have h := (Subgroup.mem_normalizer_iff.1 hgP vP).1 hv
   rw [mem_Vp] at h
-  rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   rcases h with h | h | h | h
   · exfalso
     apply vP_ne_one
@@ -577,7 +577,7 @@ theorem card_CR :
   have h1 : CR = (Subgroup.centralizer {(piM vM : Equiv.Perm (Fin 120))}).subgroupOf RM := by
     ext y
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
     rfl
   rw [h1, card_subgroupOf]
   have h2 := CFSG.Monster.Existence.Compat.card_conj_orbit_mul_card_inf_centralizer RM (piM vM)
@@ -622,7 +622,7 @@ theorem onc_inv_g_mem_M :
   rw [onM_eq_centralizer_z]
   refine Subgroup.mem_inf.2 ⟨mul_mem (inv_mem onc_mem_P) (mul_mem (evalS_mem _)
     (mul_mem (evalS_mem _) (mul_mem (evalS_mem _) (evalS_mem _)))), ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, mul_assoc, onpG_z, ont_eq]
+  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc, onpG_z, ont_eq]
   group
 
 theorem cP_mem_sup :

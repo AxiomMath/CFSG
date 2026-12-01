@@ -869,7 +869,7 @@ private lemma fePSp_dualPair_blockActionMap_mul {n : ℕ} {F : Type} [Field F]
   apply eW.injective
   apply Subtype.ext
   rw [fePSp_dualPair_blockActionMap_prop he K π hπ W eW hact (g * h) w]
-  conv_rhs => rw [LinearEquiv.mul_apply,
+  conv_rhs => rw [mul_apply_eq_comp,
     fePSp_dualPair_blockActionMap_prop he K π hπ W eW hact g _,
     fePSp_dualPair_blockActionMap_prop he K π hπ W eW hact h w]
   rw [Matrix.mulVec_mulVec (eW w : (Fin n ⊕ Fin n) → F) _ _]
@@ -2774,7 +2774,9 @@ private lemma fePSp_dualPair_case (n f : ℕ) (F : Type) [Field F]
       exact hcomm
     have hJbot : J' = ⊥ := le_bot_iff.mp (by rw [hbot] at hJε'; exact hJε'.1)
     have hsimple : IsSimpleGroup (J' ⧸ Subgroup.center J') := hJε'.2.2.2
-    have : Subsingleton (J' ⧸ Subgroup.center J') := by rw [hJbot]; infer_instance
+    have : Subsingleton (J' ⧸ Subgroup.center J') := by
+      rw [hJbot]
+      exact Quotient.instSubsingletonQuotient _
     exact (not_subsingleton_iff_nontrivial.mpr hsimple.toNontrivial) inferInstance
   have hgl := fePSp_dualPair_glModel hc hSU hS hodd hε he heε hne hnab
   have hcomm := fePSp_dualPair_commutatorModel hc hSU hS hε he heε hne hd hgl
@@ -3430,7 +3432,7 @@ private lemma fePSp_selfDual_blockActionMap_mul {n : ℕ} {F : Type} [Field F]
   apply eW.injective
   apply Subtype.ext
   rw [fePSp_selfDual_blockActionMap_prop he K π hπ W eW hact (g * h) w]
-  conv_rhs => rw [LinearEquiv.mul_apply,
+  conv_rhs => rw [mul_apply_eq_comp,
     fePSp_selfDual_blockActionMap_prop he K π hπ W eW hact g _,
     fePSp_selfDual_blockActionMap_prop he K π hπ W eW hact h w]
   rw [Matrix.mulVec_mulVec (eW w : (Fin n ⊕ Fin n) → F) _ _]
@@ -6161,7 +6163,7 @@ private lemma fePSp_eq_of_isComponentOf {G : Type} [Group G] {J M : Subgroup G}
       rw [h1, h2]
     have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hq.2
     have hn : Nontrivial (↥J ⧸ Subgroup.center ↥J) := inferInstance
-    have hs : Subsingleton (↥J ⧸ Subgroup.center ↥J) := inferInstance
+    have hs : Subsingleton (↥J ⧸ Subgroup.center ↥J) := Quotient.instSubsingletonQuotient _
     obtain ⟨a, b, hab⟩ := hn
     exact hab (Subsingleton.elim a b)
 

@@ -41,14 +41,14 @@ theorem bijective_restriction_to_maximalTorus_of_section
   let g := unipotentRadicalPointsHom H u
   let qconj := q.comp (HopfAlgebra.pointConjugationBialgEquiv g⁻¹).toBialgHom
   have hconj (t : WithConv (S →ₐ[k] k)) :
-      AlgHom.mapDomain qconj t = g⁻¹ * AlgHom.mapDomain q t * g := by
-    have h := HopfAlgebra.comp_pointConjugationAlgHom g⁻¹ (AlgHom.mapDomain q t)
+      BialgHom.mapDomain qconj t = g⁻¹ * BialgHom.mapDomain q t * g := by
+    have h := HopfAlgebra.comp_pointConjugationAlgHom g⁻¹ (BialgHom.mapDomain q t)
     have hid : AlgHom.mapValue (H := H) (Algebra.ofId k k) g⁻¹ = g⁻¹ := by
       apply WithConv.ext
       ext a
       simp
     rw [hid, inv_inv] at h
-    simpa only [qconj, AlgHom.mapDomain_apply, ofConv_toConv, BialgHom.comp_toAlgHom,
+    simpa only [qconj, BialgHom.mapDomain_apply, ofConv_toConv, BialgHom.comp_toAlgHom,
       AlgHom.comp_assoc, BialgEquiv.toBialgHom_eq_coe,
       HopfAlgebra.pointConjugationBialgEquiv_toAlgHom] using h
   have hjconj : j' = qconj := by
@@ -58,7 +58,7 @@ theorem bijective_restriction_to_maximalTorus_of_section
     intro t
     have h := congrArg (fun z : WithConv (H →ₐ[k] k) => z.ofConv x)
       ((hu (toConv t)).trans (hconj (toConv t)).symm)
-    simpa only [g, AlgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
+    simpa only [g, BialgHom.mapDomain_apply, ofConv_toConv, AlgHom.comp_apply,
       BialgHom.coe_toAlgHom] using h
   let J := HopfIdeal.kerOfSurjective j hjs
   let J' := HopfIdeal.kerOfSurjective j' hj's
@@ -77,7 +77,7 @@ theorem bijective_restriction_to_maximalTorus_of_section
     exact Iff.of_eq (congrArg (fun z : H => z ∈ I.val) hfun)
   have hJmax : HopfIdeal.IsMaximalTorus k H.obj J' := hJconj ▸ I.property.conjugate g⁻¹
   have hJtor : torusCommHopfAlgProperty k (FiniteTypeCommHopfAlgCat.quotient H J) := by
-    let e := CommHopfAlgCat.quotientKerOfSurjectiveIso (_root_.CommHopfAlgCat.ofHom j) hjs
+    let e := CommHopfAlgCat.Hom.quotientKerOfSurjectiveIso (_root_.CommHopfAlgCat.ofHom j) hjs
     exact (torusCommHopfAlgProperty k).prop_of_iso
       (ObjectProperty.isoMk (finiteTypeCommHopfAlgProperty k) e.symm) hT
   have hJJ : J ≤ J' := by
@@ -110,7 +110,7 @@ theorem exists_section_with_maximalTorus_image_of_section
     (hres : Function.Surjective
       ((CommHopfAlgCat.mkQuotient H.obj I.val).hom.comp p)) :
     ∃ jI : H →ₐc[k] T, jI.comp p = BialgHom.id k T ∧
-      (AlgHom.mapDomain (A := k) jI).range =
+      (BialgHom.mapDomain (A := k) jI).range =
         CommHopfAlgCat.quotientPointsSubgroup H.obj I.val (CommAlgCat.of k k) := by
   let S := FiniteTypeCommHopfAlgCat.quotient H I.val
   let q : H →ₐc[k] S := (CommHopfAlgCat.mkQuotient H.obj I.val).hom
@@ -126,21 +126,24 @@ theorem exists_section_with_maximalTorus_image_of_section
     change e.symm (e x) = x
     exact e.symm_apply_apply x
   refine ⟨jI, hsect, ?_⟩
-  let E := AlgHom.mapDomainMulEquiv (A := k) e
+  let E := BialgEquiv.mapDomainMulEquiv (A := k) e
+  have hpoint (t : WithConv (T →ₐ[k] k)) :
+      BialgHom.mapDomain jI t = BialgHom.mapDomain q (E.symm t) := by
+    ext x
+    simp only [jI, E, BialgHom.mapDomain_apply_apply, BialgEquiv.mapDomainMulEquiv_symm_apply,
+      BialgHom.comp_apply, BialgEquiv.toBialgHom_eq_coe]
   apply Subgroup.ext
   intro x
   constructor
   · rintro ⟨t, ht⟩
     have hmem := CommHopfAlgCat.quotientPointsHom_mem_quotientPointsSubgroup H.obj I.val
       (CommAlgCat.of k k) (E.symm t)
-    have hpoint : AlgHom.mapDomain jI t = AlgHom.mapDomain q (E.symm t) := rfl
-    rw [← ht, hpoint]
+    rw [← ht, hpoint t]
     exact hmem
   · intro hx
     obtain ⟨s, hs⟩ := hx
     refine ⟨E s, ?_⟩
-    change AlgHom.mapDomain q (E.symm (E s)) = x
-    rw [E.symm_apply_apply]
+    rw [hpoint (E s), E.symm_apply_apply]
     exact hs
 
 end CFSG.LieType.AlgebraicGroups

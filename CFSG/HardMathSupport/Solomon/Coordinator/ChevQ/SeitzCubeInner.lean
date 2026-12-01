@@ -390,7 +390,7 @@ theorem exists_singular_stable_of_oddOrder {G : Type} [Group G] {π : elementary
     have := congrArg (fun e : V ≃ₗ[K] V => e v) h2
     simpa [hxdef] using this
   have hga : g = a * (a⁻¹ * g) := by group
-  rw [hga, Subgroup.coe_mul, LinearEquiv.mul_apply, hcz w]
+  rw [hga, Subgroup.coe_mul, mul_apply_eq_comp, hcz w]
   exact hWst _ hcomm_a _ (W.smul_mem c hw)
 
 end Model
@@ -865,15 +865,15 @@ theorem eichler_mem {F₁ F₂ : Subgroup A} (h1 : F₁.index = p) (h2 : F₂.in
     have hYw : aRep A (Y ^ j) w = w := hblk_le_fixSub F₂ hw _ (F₂.zpow_mem hY2 j)
     have hYv : aRep A (Y ^ j) v = v := by
       have h1' := hfix v (hb1U hv)
-      rw [map_mul, Module.End.mul_apply] at h1'
+      rw [map_mul, mul_apply_eq_comp] at h1'
       have hc : aRep A (X ^ i) (aRep A (Y ^ j) v) = aRep A (Y ^ j) (aRep A (X ^ i) v) := by
-        rw [← Module.End.mul_apply, ← map_mul, S.comm' (X ^ i) (Y ^ j), map_mul,
-          Module.End.mul_apply]
+        rw [← mul_apply_eq_comp, ← map_mul, S.comm' (X ^ i) (Y ^ j), map_mul,
+          mul_apply_eq_comp]
       rw [hc, hXv] at h1'
       exact h1'
     have hXw : aRep A (X ^ i) w = w := by
       have h1' := hfix w (hb2U hw)
-      rw [map_mul, Module.End.mul_apply, hYw] at h1'
+      rw [map_mul, mul_apply_eq_comp, hYw] at h1'
       exact h1'
     constructor
     · by_contra hpi

@@ -60,7 +60,7 @@ theorem perfect_normalizes_component {Y : Type*} [Group Y] [Finite Y]
     have hx : x ∈ ((compPerm (Y := Y)).comp F.subtype).ker := by
       have htop : (⊤ : Subgroup F) ≤ ((compPerm (Y := Y)).comp F.subtype).ker := by
         rw [← Group.IsPerfect.commutator_eq_top (G := F)]
-        exact Abelianization.commutator_subset_ker _
+        exact Group.Abelianization.commutator_le_ker _
       exact htop (Subgroup.mem_top x)
     simpa using hx
   intro f hf

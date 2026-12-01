@@ -227,7 +227,7 @@ theorem sq_eq_nonsquare_of_fixed (hF : Fintype.card F % 4 = 3) {s : ℕ} (hs : s
     rw [hW, LinearMap.mem_ker] at hv
     have : (Matrix.toLinAlgEquiv' MA - r • 1) (G v) = G ((Matrix.toLinAlgEquiv' MA - r • 1) v) := by
       rw [LinearMap.sub_apply, LinearMap.sub_apply, map_sub, LinearMap.smul_apply,
-        LinearMap.smul_apply, Module.End.one_apply, Module.End.one_apply, map_smul]
+        LinearMap.smul_apply, one_apply_eq_self, one_apply_eq_self, map_smul]
       congr 1
       exact (LinearMap.congr_fun hAG v).symm
     rw [this, hv, map_zero]
@@ -252,15 +252,15 @@ theorem sq_eq_nonsquare_of_fixed (hF : Fintype.card F % 4 = 3) {s : ℕ} (hs : s
         exact this
       have h0 := hinj ((Matrix.toLinAlgEquiv' MA + r • 1) v) (by
         rw [LinearMap.sub_apply, LinearMap.add_apply, map_add, LinearMap.smul_apply,
-          Module.End.one_apply, map_smul, LinearMap.smul_apply, Module.End.one_apply]
+          one_apply_eq_self, map_smul, LinearMap.smul_apply, one_apply_eq_self]
         have hAA : Matrix.toLinAlgEquiv' MA (Matrix.toLinAlgEquiv' MA v) = (r * r) • v := by
-          rw [← Module.End.mul_apply, ← map_mul, hAsq, map_smul, map_one]
+          rw [← mul_apply_eq_comp, ← map_mul, hAsq, map_smul, map_one]
           rfl
         rw [hAA, smul_add, smul_smul]
         abel)
-      rw [LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply,
+      rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self,
         add_eq_zero_iff_eq_neg] at h0
-      rw [h0, map_smul, map_one, LinearMap.smul_apply, Module.End.one_apply, neg_smul]
+      rw [h0, map_smul, map_one, LinearMap.smul_apply, one_apply_eq_self, neg_smul]
     · refine ⟨r, ?_⟩
       apply Matrix.toLinAlgEquiv'.injective
       apply LinearMap.ext

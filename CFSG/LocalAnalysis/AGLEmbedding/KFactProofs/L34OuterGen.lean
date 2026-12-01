@@ -23,8 +23,8 @@ theorem exists_commuting_not_normalizing
   obtain ⟨T₀, hT₀S, hT₀c, hT₀⟩ := Certificates.certificate9460
   have hfac : (Nat.card S).factorization 3 = 2 := by
     rw [card_S, Nat.factorization_def _ Nat.prime_three,
-      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+      show (20160 : ℕ) = 3 ^ 2 * 2240 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
   have hsyl₀ : IsSylowOf 3 T₀ S := isSylowOf_of_card hT₀S (by rw [hfac, hT₀c]; norm_num)
   have hsyl' : IsSylowOf 3 T' S := isSylowOf_of_card hT'S (by rw [hfac, hT'c]; norm_num)
   obtain ⟨s, hsS, hs⟩ := hsyl₀.exists_mem_conj hsyl'

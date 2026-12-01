@@ -184,7 +184,7 @@ private theorem opc_Zpow_mulVec [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     rw [hz, h1, pow_one]
     exact opc_Z_mulVec ζ hK hζ c
   · have hz : zpow a c = zL K (zL K c) := by
-      rw [zpow, h2, _root_.sq, LinearEquiv.mul_apply]
+      rw [zpow, h2, _root_.sq, mul_apply_eq_comp]
     rw [hz, h2, _root_.sq]
     exact opc_Z_sq_mulVec ζ hK hζ c
 

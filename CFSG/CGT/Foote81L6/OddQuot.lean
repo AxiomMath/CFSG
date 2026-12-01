@@ -45,14 +45,13 @@ theorem map_B_inf_centralizer_of_injOn :
   apply le_antisymm
   · rintro _ ⟨⟨y, hy, rfl⟩, hc⟩
     refine ⟨y, mem_inf.2 ⟨hy, mem_centralizer_singleton_iff.2 ?_⟩, rfl⟩
-    have hc' := mem_centralizer_singleton_iff.1 hc
+    have hc' := (mem_centralizer_singleton_iff.1 hc).eq
     rw [← map_mul, ← map_mul] at hc'
     exact eq_of_map_eq_of_injOn f hf (mul_mem (D.B_le_T hy) D.t_mem_T)
       (mul_mem D.t_mem_T (D.B_le_T hy)) hc'
   · rintro _ ⟨y, hy, rfl⟩
     obtain ⟨hyB, hyc⟩ := mem_inf.1 hy
-    refine mem_inf.2 ⟨⟨y, hyB, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hyc]
+    exact mem_inf.2 ⟨⟨y, hyB, rfl⟩, mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 hyc).map f)⟩
 
 theorem map_At (D : FooteCore G T m n) (f : G →* H) :
     (D.A ⊔ zpowers D.t).map f = D.A.map f ⊔ zpowers (f D.t) := by
@@ -240,7 +239,7 @@ theorem mk_eq_one_of_odd : ∀ x ∈ T, QuotientGroup.mk' O x = 1 → x = 1 := b
     rw [D.card_T]
     exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hO)
   have : x ∈ T ⊓ O := mem_inf.2 ⟨hx, (QuotientGroup.eq_one_iff x).1 h⟩
-  rw [(Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop)), mem_bot] at this
+  rw [disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard hcop), mem_bot] at this
   exact this
 
 include D hO in

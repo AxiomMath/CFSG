@@ -260,7 +260,7 @@ theorem eq_bot_or_eq_top_of_stable_hom_to (M : AddSubgroup (X →ₗ[k] E))
           exact hφ0 (LinearMap.ext h)
         exact ⟨y, fun hy0 => hy (by rw [hy0, map_zero]), hy⟩
       have hspan : ∀ y : X, ∃ c : k, c • x₀ = y :=
-        (finrank_eq_one_iff_of_nonzero' x₀ hx₀).mp hX1
+        (finrank_eq_one_iff_of_ne_zero' x₀ hx₀).mp hX1
       let s : E := (φ x₀)⁻¹ * ψ x₀
       have hs : s * φ x₀ = ψ x₀ := by
         dsimp only [s]

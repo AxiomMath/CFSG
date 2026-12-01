@@ -39,7 +39,7 @@ theorem exists_isWeightVector [Fintype ι] [DecidableEq ι] (f : ι → End (ZMo
       intro N hN hNf
       obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hN
       have hjj : ∀ x, f j (f j x) = x := fun x => by
-        rw [← Module.End.mul_apply, hinv j, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, hinv j, one_apply_eq_self]
       have h1 : f j (v + f j v) = (1 : ZMod 3) • (v + f j v) := by
         rw [map_add, hjj, one_smul, add_comm]
       have h2 : f j (v - f j v) = (-1 : ZMod 3) • (v - f j v) := by
@@ -60,7 +60,7 @@ theorem exists_isWeightVector [Fintype ι] [DecidableEq ι] (f : ι → End (ZMo
         obtain ⟨hnN, hk⟩ := hn
         refine ⟨hNf i n hnN, ?_⟩
         have hcomm : f j (f i n) = f i (f j n) := by
-          rw [← Module.End.mul_apply, ← Module.End.mul_apply, (hc j i).eq]
+          rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, (hc j i).eq]
         rw [hcomm, hk, map_smul]
       rcases hne with hne | hne
       · have hmem : v + f j v ∈ eigIn (f j) 1 N := mem_eigIn.2 ⟨N.add_mem hv (hNf j v hv), h1⟩

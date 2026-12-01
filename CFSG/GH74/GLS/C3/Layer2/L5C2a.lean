@@ -107,8 +107,8 @@ namespace Fus
     (hxy : iso x = y) :
     ↥(Subgroup.centralizer ({x} : Set M)) ≃* ↥(Subgroup.centralizer ({y} : Set N)) where
   toFun a := ⟨iso a.1, by
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hxy, ← map_mul, ← map_mul,
-      Subgroup.mem_centralizer_singleton_iff.1 a.2]⟩
+    rw [Subgroup.mem_centralizer_singleton_iff, ← hxy]
+    exact (Subgroup.mem_centralizer_singleton_iff.1 a.2).map iso⟩
   invFun b := ⟨iso.symm b.1, by
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply iso.injective

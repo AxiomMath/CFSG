@@ -276,7 +276,7 @@ variable {F : Type} [Field F] [Finite F]
 theorem inf_eq_bot_of_card (hF : 4 ≤ Nat.card F) (N : Subgroup (GL (Fin 2) F)) [N.Normal]
     (hN : Nat.card N = 1 ∨ Nat.card N = 3) : N ⊓ StatedSL 2 F = ⊥ := by
   have hTn : ∀ s ∈ StatedSL 2 F, ∀ t ∈ N ⊓ StatedSL 2 F, s * t * s⁻¹ ∈ N ⊓ StatedSL 2 F :=
-    fun s hs t ht => ⟨Subgroup.Normal.conj_mem inferInstance t ht.1 s,
+    fun s hs t ht => ⟨Subgroup.Normal.conj_mem t ht.1 s,
       (StatedSL 2 F).mul_mem ((StatedSL 2 F).mul_mem hs ht.2) ((StatedSL 2 F).inv_mem hs)⟩
   rcases statedSL_hq hF (N ⊓ StatedSL 2 F) inf_le_right hTn with hcen | heq
   · rw [eq_bot_iff]

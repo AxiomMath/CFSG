@@ -392,10 +392,13 @@ public theorem CFSG.lemma_6_5_a
     have hxKUU : x ∈ K ⊔ ⁅U, U⁆ := hD_le_K_sup_UU hxD
     have hx_mod_comm : x ∈ ⁅U, U⁆ := by
       let UUsub : Subgroup U := derivedSubgroup U
+      have hUUsub_eq : UUsub = commutator U := Subgroup.derivedSeries_one U
+      have hUUsub_normal : UUsub.Normal := by
+        rw [hUUsub_eq]
+        infer_instance
+      have : UUsub.Normal := hUUsub_normal
       let xU : U := ⟨x, hxU⟩
       let xbar : U ⧸ UUsub := QuotientGroup.mk' UUsub xU
-      have hUUsub_eq : UUsub = commutator U := by
-        simp [UUsub]
       let qH : H →* U ⧸ UUsub :=
         (QuotientGroup.mk' UUsub).comp (Subgroup.inclusion hHU)
       have horderH : orderOf xbar ∣ Nat.card H := by
@@ -452,7 +455,7 @@ public theorem CFSG.lemma_6_5_a
     exact ⟨hxH, hx_mod_comm⟩
   · intro x hx
     have hUU_le_D : ⁅U, U⁆ ≤ derivedSubgroup G := by
-      simpa [derivedSeries_one] using
-        (Subgroup.commutator_mono (H₁ := U) (H₂ := U)
-          (K₁ := (⊤ : Subgroup G)) (K₂ := (⊤ : Subgroup G)) le_top le_top)
+      rw [show derivedSubgroup G = commutator G from Subgroup.derivedSeries_one G]
+      exact Subgroup.commutator_mono (H₁ := U) (H₂ := U)
+        (K₁ := (⊤ : Subgroup G)) (K₂ := (⊤ : Subgroup G)) le_top le_top
     exact ⟨hx.1, hUU_le_D hx.2⟩

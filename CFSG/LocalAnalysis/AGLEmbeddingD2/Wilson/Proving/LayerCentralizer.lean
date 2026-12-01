@@ -60,6 +60,7 @@ theorem centralizer_map_mulEquiv_wilson {G H : Type*} [Group G] [Group H] (e : G
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨x, hx, rfl⟩
+    show e x * e g = e g * e x
     rw [← map_mul, ← map_mul, hx]
   · intro hy
     refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩

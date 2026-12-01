@@ -29,7 +29,7 @@ theorem isometry_of_similitude_of_odd_prime_power {B : BilinForm (ZMod 3) W}
         intro u v
         have hstep : B ((f ^ (m + 1)) u) ((f ^ (m + 1)) v) =
             B ((f ^ m) (f u)) ((f ^ m) (f v)) := by
-          rw [pow_succ, Module.End.mul_apply, Module.End.mul_apply]
+          rw [pow_succ, mul_apply_eq_comp, mul_apply_eq_comp]
         rw [hstep, ih, hc, pow_succ]
         ring
   have hfix : f ^ (d ^ k) = 1 := by
@@ -40,7 +40,7 @@ theorem isometry_of_similitude_of_odd_prime_power {B : BilinForm (ZMod 3) W}
     apply hB
     refine BilinForm.ext fun u v => ?_
     have h := hpow (d ^ k) u v
-    rw [hfix, Module.End.one_apply] at h
+    rw [hfix, one_apply_eq_self] at h
     have hzero : (c ^ (d ^ k) - 1) * B u v = 0 := by
       rw [sub_mul, one_mul]
       exact sub_eq_zero.mpr h.symm

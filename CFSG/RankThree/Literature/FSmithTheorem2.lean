@@ -67,14 +67,14 @@ theorem fsmith_theorem_two {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     {Q : Subgroup (centralizer ({z} : Set G))}
     (hQF : Q = generalizedFitting (centralizer ({z} : Set G))) (hQ : IsExtraspecialPGroup 2 Q)
     {w : ℕ} (hcard : Nat.card Q = 2 ^ (1 + 2 * w)) (hw : 3 ≤ w)
-    [Module (ZMod 2) (Additive (Abelianization Q))] (hQn : Q.Normal)
+    [Module (ZMod 2) (Additive (Group.Abelianization Q))] (hQn : Q.Normal)
     (hΩ : _root_.commutator (TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ)) ≤
       (extraspecialConjOrth hQ hQn).range) :
-    (∀ (m : centralizer ({z} : Set G)) (v : Additive (Abelianization Q)),
+    (∀ (m : centralizer ({z} : Set G)) (v : Additive (Group.Abelianization Q)),
       extraspecialQuadForm hQ v = 1 →
       ¬ ∀ u, ((extraspecialConjOrth hQ hQn m :
           TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ)) :
-          Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) u =
+          Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) u =
         u + polar (extraspecialQuadForm hQ) u v • v) ∧
     (extraspecialConjOrth hQ hQn).range =
       _root_.commutator (TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ)) := by
@@ -92,27 +92,27 @@ theorem fsmith_theorem_two {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     Subtype.ext (mem_centralizer_singleton_iff.mp g.2)
   have hz₀1 : z₀ ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   have hz₀Q : z₀ ∈ Q := hCQ (mem_centralizer_iff.mpr fun g _ => hz₀ g)
-  have : Module.Finite (ZMod 2) (Additive (Abelianization Q)) := Module.Finite.of_finite
-  have hcardV : Nat.card (Additive (Abelianization Q)) = 2 ^ (2 * w) := by
+  have : Module.Finite (ZMod 2) (Additive (Group.Abelianization Q)) := Module.Finite.of_finite
+  have hcardV : Nat.card (Additive (Group.Abelianization Q)) = 2 ^ (2 * w) := by
     have h2 : Nat.card (commutator Q) = 2 := by
       rw [hQ.2.1]
       exact hQ.2.2.2
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (commutator Q)
     rw [h2, hcard, pow_add, pow_one] at h1
-    have h3 : Nat.card (Additive (Abelianization Q)) = Nat.card (Q ⧸ commutator Q) :=
+    have h3 : Nat.card (Additive (Group.Abelianization Q)) = Nat.card (Q ⧸ commutator Q) :=
       Nat.card_congr Additive.toMul
     rw [h3]
     omega
-  have hdim : Module.finrank (ZMod 2) (Additive (Abelianization Q)) = 2 * w := by
-    have h4 := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (Abelianization Q))
+  have hdim : Module.finrank (ZMod 2) (Additive (Group.Abelianization Q)) = 2 * w := by
+    have h4 := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (Group.Abelianization Q))
     rw [hcardV, Nat.card_zmod] at h4
     exact (Nat.pow_right_injective le_rfl h4).symm
   have hnd := extraspecialQuadForm_nondegenerate hQ
-  have hno : ∀ (m : centralizer ({z} : Set G)) (v : Additive (Abelianization Q)),
+  have hno : ∀ (m : centralizer ({z} : Set G)) (v : Additive (Group.Abelianization Q)),
       extraspecialQuadForm hQ v = 1 →
       ¬ ∀ u, ((extraspecialConjOrth hQ hQn m :
           TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ)) :
-          Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) u =
+          Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) u =
         u + polar (extraspecialQuadForm hQ) u v • v := by
     intro m v hv hm
     obtain ⟨a, F, ha, haa, haF, hz₀F, hF2, hCF, hFa, he, hc⟩ :=
@@ -135,7 +135,7 @@ theorem fsmith_theorem_two {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     have hϕa : ϕ a ≠ 1 := by
       have hρa : ((extraspecialConjOrth hQ hQn a :
           TauCeti.QuadraticMap.orthogonalGroup (extraspecialQuadForm hQ)) :
-          Additive (Abelianization Q) ≃ₗ[ZMod 2] Additive (Abelianization Q)) =
+          Additive (Group.Abelianization Q) ≃ₗ[ZMod 2] Additive (Group.Abelianization Q)) =
           reflect (extraspecialQuadForm hQ) v := eq_reflect_of_apply hv ha
       change dicksonHom (extraspecialQuadForm hQ) hnd (extraspecialConjOrth hQ hQn a) ≠ 1
       rw [dicksonHom_apply, hρa, finrank_commSpace_reflect hnd hv, Nat.cast_one, Ne,

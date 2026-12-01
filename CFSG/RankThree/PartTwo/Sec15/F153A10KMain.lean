@@ -304,7 +304,7 @@ theorem a10NoV4Offender_of (hP2 : P2Stmt) (hP4 : P4Stmt)
         = ((E.subgroupOf L) ⊔ (E.subgroupOf L).map (MulAut.conj g').toMonoidHom).map L.subtype := by
       rw [Subgroup.map_sup, a10k_map_conj_map L.subtype g' (E.subgroupOf L),
         a10k_subgroupOf_map_subtype hEL]
-      try rfl
+      rfl
     have h5dvd : 5 ∣ Nat.card ↥(E ⊔ E.map (MulAut.conj (g' : MulAut V)).toMonoidHom) := by
       rw [hXeq, Subgroup.card_map_of_injective L.subtype_injective]
       exact hXL
@@ -340,7 +340,7 @@ theorem a10NoV4Offender_of (hP2 : P2Stmt) (hP4 : P4Stmt)
           ⊔ (E.subgroupOf L).map (MulAut.conj k').toMonoidHom).map L.subtype := by
       rw [Subgroup.map_sup, Subgroup.map_sup, a10k_map_conj_map L.subtype g' (E.subgroupOf L),
         a10k_map_conj_map L.subtype k' (E.subgroupOf L), a10k_subgroupOf_map_subtype hEL]
-      try rfl
+      rfl
     have h25dvd : 25 ∣ Nat.card ↥((E ⊔ E.map (MulAut.conj (g' : MulAut V)).toMonoidHom)
           ⊔ E.map (MulAut.conj (k' : MulAut V)).toMonoidHom) := by
       rw [hXeq, Subgroup.card_map_of_injective L.subtype_injective]

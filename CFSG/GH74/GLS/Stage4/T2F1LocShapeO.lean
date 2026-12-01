@@ -32,10 +32,10 @@ theorem commute_of_normal_coprime_of_pPrimeCore_bot {Y : Type} [Group Y] {Q : Ty
   have hbot := pPrimeCore_eq_bot_iff.mp hQ _
     (Subgroup.Normal.map inferInstance e.toMonoidHom e.surjective) hMQ
   have hcK : n * a * n⁻¹ * a⁻¹ ∈ K :=
-    K.mul_mem (Subgroup.Normal.conj_mem ‹K.Normal› a ha n) (K.inv_mem ha)
+    K.mul_mem (Subgroup.Normal.conj_mem a ha n) (K.inv_mem ha)
   have hcN : n * a * n⁻¹ * a⁻¹ ∈ N := by
     rw [show n * a * n⁻¹ * a⁻¹ = n * (a * n⁻¹ * a⁻¹) by group]
-    exact N.mul_mem hn (Subgroup.Normal.conj_mem ‹N.Normal› n⁻¹ (N.inv_mem hn) a)
+    exact N.mul_mem hn (Subgroup.Normal.conj_mem n⁻¹ (N.inv_mem hn) a)
   have hmem : e ⟨n * a * n⁻¹ * a⁻¹, hcK⟩ ∈ (N.subgroupOf K).map e.toMonoidHom :=
     ⟨⟨n * a * n⁻¹ * a⁻¹, hcK⟩, hcN, rfl⟩
   rw [hbot, Subgroup.mem_bot] at hmem

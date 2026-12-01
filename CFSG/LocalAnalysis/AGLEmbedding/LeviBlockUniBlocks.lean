@@ -19,16 +19,16 @@ variable {K : Type} [Field K]
 theorem not_isQuasisimple_of_isSolvable {G : Type*} [Group G] (hG : Group.IsSolvable G) :
     ¬ CFSG.Open.IsQuasisimple G := by
   intro hq
-  have htop : ∀ n, derivedSeries G n = ⊤ := by
+  have htop : ∀ n, Subgroup.derivedSeries G n = ⊤ := by
     intro n
     induction n with
-    | zero => rfl
-    | succ n ih => rw [derivedSeries_succ, ih, ← commutator_def, hq.1]
+    | zero => exact Subgroup.derivedSeries_zero G
+    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hq.1]
   obtain ⟨n, hn⟩ := hG.solvable
   have hsub : Subsingleton G := by
     refine ⟨fun a b => ?_⟩
-    have ha : a ∈ derivedSeries G n := (htop n).symm ▸ Subgroup.mem_top a
-    have hb : b ∈ derivedSeries G n := (htop n).symm ▸ Subgroup.mem_top b
+    have ha : a ∈ Subgroup.derivedSeries G n := (htop n).symm ▸ Subgroup.mem_top a
+    have hb : b ∈ Subgroup.derivedSeries G n := (htop n).symm ▸ Subgroup.mem_top b
     rw [hn, Subgroup.mem_bot] at ha hb
     rw [ha, hb]
   have : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2

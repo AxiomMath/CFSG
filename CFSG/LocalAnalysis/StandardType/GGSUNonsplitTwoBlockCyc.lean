@@ -17,7 +17,7 @@ theorem aeval_mem_of_inv {U : Submodule K V} {X : Module.End K V} (hU : ∀ u �
   induction P using Polynomial.induction_on' with
   | add P Q hP hQ => rw [map_add, LinearMap.add_apply]; exact U.add_mem hP hQ
   | monomial k c =>
-    rw [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
     exact U.smul_mem c (invariant_pow hU k u hu)
 
 theorem eq_cyc_of_le {X : Module.End K V} {g : K[X]} (hg : Irreducible g) {w : V}
@@ -29,10 +29,10 @@ theorem eq_cyc_of_le {X : Module.End K V} {g : K[X]} (hg : Irreducible g) {w : V
   have hgt : ¬ g ∣ t := by
     rintro ⟨q, rfl⟩
     apply hs0
-    rw [mul_comm, map_mul, Module.End.mul_apply, hw, map_zero]
+    rw [mul_comm, map_mul, mul_apply_eq_comp, hw, map_zero]
   obtain ⟨a, b, hab⟩ := (hg.coprime_iff_not_dvd.mpr hgt).symm
-  have h1 : aeval X (a * t + b * g) w = w := by rw [hab, map_one, Module.End.one_apply]
-  rw [map_add, map_mul, map_mul, LinearMap.add_apply, Module.End.mul_apply, Module.End.mul_apply,
+  have h1 : aeval X (a * t + b * g) w = w := by rw [hab, map_one, one_apply_eq_self]
+  rw [map_add, map_mul, map_mul, LinearMap.add_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     hw, map_zero, add_zero] at h1
   rw [← h1]
   exact aeval_mem_of_inv hSX a hsS
@@ -49,7 +49,7 @@ theorem span_pow_eq_cyc {X : Module.End K V} {p : ℕ} (hp : 0 < p) (hXp : X ^ p
 
 theorem pow_succ_mod_apply {X : Module.End K V} {p : ℕ} (hXp : X ^ p = 1) (w : V) (k : ℕ) :
     X ((X ^ k) w) = (X ^ ((k + 1) % p)) w := by
-  rw [← Module.End.mul_apply, ← pow_succ']
+  rw [← mul_apply_eq_comp, ← pow_succ']
   conv_lhs => rw [← Nat.mod_add_div (k + 1) p, pow_add, pow_mul, hXp, one_pow, mul_one]
 
 variable {σ : K →+* K} {B : V →ₛₗ[σ] V →ₗ[K] K}
@@ -57,7 +57,7 @@ variable {σ : K →+* K} {B : V →ₛₗ[σ] V →ₗ[K] K}
 theorem apply_left_eq {X : Module.End K V} (hXB : ∀ v w, B (X v) (X w) = B v w) {p : ℕ}
     (hp : 1 ≤ p) (hXp : X ^ p = 1) (v w : V) : B (X v) w = B v ((X ^ (p - 1)) w) := by
   have h1 : X ((X ^ (p - 1)) w) = w := by
-    rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp, hXp, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp, hXp, one_apply_eq_self]
   rw [← hXB v ((X ^ (p - 1)) w), h1]
 
 theorem nondegOn_cyc_sup (hB : B.IsSymm) {X : Module.End K V}
@@ -100,7 +100,7 @@ theorem nondegOn_cyc_sup (hB : B.IsSymm) {X : Module.End K V}
       obtain ⟨hs1, hs2⟩ := (hmemR' s).mp hs
       refine (hmemR' _).mpr ⟨cyc_invariant X w' s hs1, fun v hv => ?_⟩
       have h2 : X ((X ^ (p - 1)) v) = v := by
-        rw [← Module.End.mul_apply, ← pow_succ', Nat.sub_add_cancel hp, hXp, Module.End.one_apply]
+        rw [← mul_apply_eq_comp, ← pow_succ', Nat.sub_add_cancel hp, hXp, one_apply_eq_self]
       calc B v (X s) = B (X ((X ^ (p - 1)) v)) (X s) := by rw [h2]
         _ = B ((X ^ (p - 1)) v) s := hXB _ _
         _ = 0 := hs2 _ (hinv w v hv)

@@ -331,7 +331,7 @@ theorem exists_lift_three_element148 {A Y : Subgroup G} (hA3 : IsPGroup 3 A) (hY
   set z := TauCeti.pPart 3 y' with hz
   have hy0 : orderOf y' ≠ 0 := (orderOf_pos y').ne'
   have hzo : orderOf z = 3 ^ (orderOf y').factorization 3 :=
-    TauCeti.orderOf_pPart Nat.prime_three hy0
+    TauCeti.orderOf_pPart 3 y'
   have hfree : QuotientGroup.mk' (ker148 A Y) (TauCeti.pFreePart 3 y') = 1 := by
     set u := QuotientGroup.mk' (ker148 A Y) (TauCeti.pFreePart 3 y') with hu
     have h1 : orderOf u ∣ orderOf (TauCeti.pFreePart 3 y') := orderOf_map_dvd _ _

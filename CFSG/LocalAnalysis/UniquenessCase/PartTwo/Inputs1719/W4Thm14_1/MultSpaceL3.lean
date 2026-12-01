@@ -398,19 +398,19 @@ private theorem card_inf_fixV_zpowers_eq_model {L : Subgroup (MulAut W)}
 
 private theorem padicValNat_two_three : padicValNat 2 8 = 3 := by
   have h : (8 : ℕ) = 2 ^ 3 := by norm_num
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem padicValNat_two_two : padicValNat 2 4 = 2 := by
   have h : (4 : ℕ) = 2 ^ 2 := by norm_num
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem padicValNat_two_eight : padicValNat 2 256 = 8 := by
   have h : (256 : ℕ) = 2 ^ 8 := by norm_num
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem padicValNat_two_four : padicValNat 2 16 = 4 := by
   have h : (16 : ℕ) = 2 ^ 4 := by norm_num
-  rw [h, padicValNat.prime_pow]
+  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem exists_mem_orderOf_eq_two {L : Subgroup (MulAut W)} (hL3 : IsL3 ↥L 1) :
     ∃ a ∈ L, orderOf a = 2 := by

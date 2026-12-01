@@ -46,7 +46,7 @@ theorem SG.exists_sl2_commuting (F V : Type) [Field F] [Finite F] [CharP F 2] [A
     | zero => intro X; simp
     | succ j ih =>
       intro X
-      rw [pow_succ', LinearEquiv.mul_apply, ih, hFrt, pow_succ, Matrix.mul_assoc]
+      rw [pow_succ', mul_apply_eq_comp, ih, hFrt, pow_succ, Matrix.mul_assoc]
   have hcomm : ∀ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q, ∀ k : ℕ,
       (∀ u ∈ U, g u = (t ^ k) u) → ∀ a ∈ Fr.La.range, a * g = g * a := by
     rintro g hg k hgk _ ⟨B, rfl⟩
@@ -63,7 +63,7 @@ theorem SG.exists_sl2_commuting (F V : Type) [Field F] [Finite F] [CharP F 2] [A
     obtain ⟨X, r, hr, rfl⟩ : ∃ X r, Fr.coords r = 0 ∧ x = Fr.incl X + r :=
       ⟨Fr.coords x, x - Fr.incl (Fr.coords x), by rw [map_sub, Fr.coords_incl, sub_self],
         (add_sub_cancel _ x).symm⟩
-    simp only [LinearEquiv.mul_apply, map_add, hg1, Fr.La_apply_incl,
+    simp only [mul_apply_eq_comp, map_add, hg1, Fr.La_apply_incl,
       Fr.La_apply_of_coords_eq_zero B hr, Fr.La_apply_of_coords_eq_zero B (hperp r hr),
       Matrix.mul_assoc]
   have := CFSG.LocalAnalysis.RankThreeUC.S15.K421SpSLProof.isSimpleGroup_sl2_charTwo hF

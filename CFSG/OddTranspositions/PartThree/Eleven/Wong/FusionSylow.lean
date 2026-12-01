@@ -37,8 +37,8 @@ private theorem wongS_orderOf_c1 : orderOf D.c1 = 4 := by
 private theorem wongS_two_pow_factorization_14400 : 2 ^ (14400 : ℕ).factorization 2 = 64 := by
   rw [Nat.factorization_def 14400 Nat.prime_two]
   have h1 : (14400 : ℕ) = 2 ^ 6 * 225 := by norm_num
-  rw [h1, padicValNat.mul (by norm_num) (by norm_num), padicValNat.prime_pow,
-    padicValNat.eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 225)]
+  rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 225)]
   norm_num
 
 theorem centralizer_t_inf_centralizer_v_le_S [Finite G] :

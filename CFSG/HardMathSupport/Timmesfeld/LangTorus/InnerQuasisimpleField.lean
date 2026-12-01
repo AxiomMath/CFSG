@@ -23,7 +23,7 @@ theorem ncard_pow_eq_self (r e : ℕ) [Fact r.Prime] [CharP L r] (he : 0 < e) :
   have hsep : (Polynomial.X ^ (r ^ e) - Polynomial.X : L[X]).Separable :=
     galois_poly_separable r (r ^ e) (dvd_pow_self r he.ne')
   have hcard := Polynomial.card_rootSet_eq_natDegree (K := L) hsep (IsAlgClosed.splits_domain _)
-  have hdeg : (Polynomial.X ^ (r ^ e) - Polynomial.X : L[X]).natDegree = r ^ e := FiniteField.X_pow_card_sub_X_natDegree_eq L hQ
+  have hdeg : (Polynomial.X ^ (r ^ e) - Polynomial.X : L[X]).natDegree = r ^ e := Polynomial.natDegree_X_pow_sub_X hQ
   have hne : (Polynomial.X ^ (r ^ e) - Polynomial.X : L[X]) ≠ 0 := fun h0 => by
     have := hdeg
     rw [h0, Polynomial.natDegree_zero] at this

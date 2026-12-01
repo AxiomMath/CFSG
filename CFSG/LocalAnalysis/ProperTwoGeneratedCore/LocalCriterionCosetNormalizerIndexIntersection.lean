@@ -67,7 +67,7 @@ theorem normalizer_inter_eq_centralizer_inter
       have hm : x * u * x⁻¹ ∈ ({u} : Set G) := hinter ▸ ⟨hconj, hconjD⟩
       exact Set.mem_singleton_iff.mp hm
     have hc : x ∈ Subgroup.centralizer ({u} : Set G) := by
-      apply Subgroup.mem_centralizer_singleton_iff.mpr
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
       have hh := congrArg (fun v : G => v * x) heq
       simpa only [mul_assoc, inv_mul_cancel, mul_one] using hh
     exact ⟨⟨hxN, hc⟩, hxD⟩

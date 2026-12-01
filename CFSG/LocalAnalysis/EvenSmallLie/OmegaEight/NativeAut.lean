@@ -39,7 +39,7 @@ theorem card_outer_le_six {T : Type} [Group T] (h : StatedClassicalModel T .POme
     rw [← hEA, hst]
     exact (horbit.2.2.2.2.2 rfl).2
   have ha := relIndex_inner_dvd (coordinateQuadPlus 4 K)
-  have hA : Nat.card (Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
+  have hA : Nat.card (Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K))) ≤ 2 := by
     rw [coordinateQuadPlus, card_abelianization_matrixIsometries_reindex]
     exact hab.2.2 rfl
   have hb := relIndex_isometryRange_dvd (coordinateQuadPlus 4 K) hQ
@@ -58,7 +58,7 @@ theorem card_outer_le_six {T : Type} [Group T] (h : StatedClassicalModel T .POme
   rw [hsq, Nat.dvd_one] at hb
   rw [hb, hc', mul_one, mul_one]
   have ha2 := (Nat.le_of_dvd (Nat.pos_of_ne_zero (by
-    have := Nat.card_pos (α := Abelianization (matrixIsometries (coordinateQuadPlus 4 K)))
+    have := Nat.card_pos (α := Group.Abelianization (matrixIsometries (coordinateQuadPlus 4 K)))
     omega)) ha).trans hA
   calc _ ≤ 2 * 3 := Nat.mul_le_mul ha2 hidx
     _ = 6 := by norm_num

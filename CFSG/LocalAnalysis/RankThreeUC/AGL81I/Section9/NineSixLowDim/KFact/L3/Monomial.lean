@@ -133,7 +133,7 @@ private theorem fourierMat_mul (hF3 : (3 : F) ≠ 0) {ω : F} (h : ω ^ 2 + ω +
   ext i j
   simp only [fourierMat, Matrix.mul_apply, Fin.sum_univ_three, fin_sub_val]
   fin_cases i <;> fin_cases j <;> simp <;> field_simp <;> ring_nf <;>
-    (try simp only [h4, h2]) <;> ring_nf
+    simp only [h4, h2] <;> ring_nf
 
 private theorem fourierMat_mul_self (hF3 : (3 : F) ≠ 0) {ω : F} (h : ω ^ 2 + ω + 1 = 0)
     (k : Fin 3) : fourierMat ω k * fourierMat ω k = 1 := by
@@ -141,7 +141,7 @@ private theorem fourierMat_mul_self (hF3 : (3 : F) ≠ 0) {ω : F} (h : ω ^ 2 +
   ext i j
   simp only [fourierMat, Matrix.mul_apply, Fin.sum_univ_three, fin_sub_val, Matrix.one_apply]
   fin_cases k <;> fin_cases i <;> fin_cases j <;> simp <;> field_simp <;> ring_nf <;>
-    (try simp only [h3, h4, h6, h8, h2]) <;> ring_nf
+    simp only [h3, h4, h6, h8, h2] <;> ring_nf
 
 private theorem diagSign_mul_self (i : Fin 3) :
     (diagSign i : GL (Fin 3) F) * diagSign i = 1 := by

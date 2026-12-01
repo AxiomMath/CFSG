@@ -61,6 +61,8 @@ theorem omegaGL_commutant_scalar {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
   · exfalso
     have : IsMulCommutative (omegaGL M) := hcyc.isMulCommutative
     have : Group.IsPerfect (omegaGL M) := KFBloom.omegaGL_isPerfect hp M hMt hdet
+    have : Subsingleton (omegaGL M) :=
+      Group.IsPerfect.subsingleton_of_isMulCommutative (G := omegaGL M)
     have hbot : omegaGL M = ⊥ := Subgroup.eq_bot_of_subsingleton _
     have h1 : Nat.card (omegaGL M) = 1 := Subgroup.card_eq_one.mpr hbot
     rw [h1] at hnd

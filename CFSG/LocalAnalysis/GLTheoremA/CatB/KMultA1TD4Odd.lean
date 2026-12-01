@@ -141,7 +141,7 @@ theorem SubnQuot.card_eq_centerQuot [IsSimpleGroup T] (hT : ¬ Group.IsSolvable 
 
 theorem isSolvable_quot_commutator : Group.IsSolvable (G ⧸ commutator G) :=
   Group.isSolvable_of_comm fun a b => by
-    have h := mul_comm (show Abelianization G from a) (show Abelianization G from b)
+    have h := mul_comm (show Group.Abelianization G from a) (show Group.Abelianization G from b)
     exact h
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB.KMultA1TD4Odd

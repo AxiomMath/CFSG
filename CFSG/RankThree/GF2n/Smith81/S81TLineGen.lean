@@ -258,7 +258,9 @@ theorem rootOp_Hop_rootOp_apply {δ : Rt} (hδ : IsRoot .E7 δ) (ε : Rt) (v : V
   have h := rootOp_Hop_add_apply hδ ε (e7Data.rootOp K δ v)
   have hEE : e7Data.rootOp K δ (e7Data.rootOp K δ v) = 0 := by
     have h0 := LinearMap.congr_fun (e7Data_valid.rootOp_mul_self (R := K) δ) v
-    rwa [Module.End.mul_apply, LinearMap.zero_apply] at h0
+    have h1 : (e7Data.rootOp K δ * e7Data.rootOp K δ) v = (0 : Module.End K (V K)) v := h0
+    rw [mul_apply_eq_comp, LinearMap.zero_apply] at h1
+    exact h1
   rw [hEE, map_zero, smul_zero, add_zero] at h
   exact h
 
@@ -307,7 +309,7 @@ theorem conj_rootOp_mem_algA {P : Set Rt} (hP : ∀ β ∈ P, IsRoot .E7 β)
         e7Data.rootOp K (-δ) * e7Data.rootOp K δ = Hop K δ := by
       apply LinearMap.ext
       intro v
-      simp only [LinearMap.add_apply, Module.End.mul_apply]
+      simp only [LinearMap.add_apply, mul_apply_eq_comp]
       exact rootOp_neg_add_apply hδ' v
     rw [hsum, rootOp_xyx hδ']
     exact add_mem (add_mem (rootOp_mem_algA hγ) (Submodule.smul_mem _ _ (Hop_mem_algA hδ)))
@@ -347,12 +349,12 @@ theorem conj_Hop_mem_algA {P : Set Rt} (hP : ∀ β ∈ P, IsRoot .E7 β)
       ((ipR δ ε : ℤ) : K) • e7Data.rootOp K δ := by
     apply LinearMap.ext
     intro v
-    simp only [LinearMap.add_apply, Module.End.mul_apply, LinearMap.smul_apply]
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.smul_apply]
     exact rootOp_Hop_add_apply hδ' ε v
   have hB : e7Data.rootOp K δ * Hop K ε * e7Data.rootOp K δ = 0 := by
     apply LinearMap.ext
     intro v
-    simp only [Module.End.mul_apply, LinearMap.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.zero_apply]
     exact rootOp_Hop_rootOp_apply hδ' ε v
   rw [hA, hB]
   simp only [smul_zero, add_zero, smul_smul]
@@ -426,15 +428,15 @@ theorem qf_grpP {P : Set Rt} (hP : ∀ β ∈ P, IsRoot .E7 β) {l : (Module.End
     exact qf_xu (hP β hβ) c v
   | one =>
     intro v
-    simp only [Units.val_one, Module.End.one_apply]
+    simp only [Units.val_one, one_apply_eq_self]
   | mul g h hg hh ihg ihh =>
     intro v
-    rw [Units.val_mul, Module.End.mul_apply, ihg, ihh]
+    rw [Units.val_mul, mul_apply_eq_comp, ihg, ihh]
   | inv g hg ih =>
     intro v
     have hinv : (g : Module.End K (V K)) (((g⁻¹ : (Module.End K (V K))ˣ) :
         Module.End K (V K)) v) = v := by
-      rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
     have h1 := ih (((g⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) v)
     rw [hinv] at h1
     exact h1.symm
@@ -491,13 +493,13 @@ theorem qf_algA_orbit {P : Set Rt} (hP : ∀ β ∈ P, IsRoot .E7 β)
   have hinv : ∀ z : V K,
       (l : Module.End K (V K)) (((l⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) z) = z := by
     intro z
-    rw [← Module.End.mul_apply, Units.mul_inv, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
   have hY' := (conj_grpP_mem_algA hP hPadd hl hY).2
   have hkey : Y ((l : Module.End K (V K)) (Finsupp.single a 1)) =
       (l : Module.End K (V K))
         ((((l⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) * Y *
           (l : Module.End K (V K))) (Finsupp.single a 1)) := by
-    rw [Module.End.mul_apply, Module.End.mul_apply, hinv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hinv]
   rw [hkey, qf_grpP hP hl]
   exact qf_algA_single hP hT hY'
 

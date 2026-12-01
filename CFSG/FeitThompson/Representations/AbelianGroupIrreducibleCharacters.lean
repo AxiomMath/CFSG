@@ -34,7 +34,7 @@ theorem existsUnique_smul_of_commGroup [IsAlgClosed k] (ρ : Representation k A 
     [ρ.IsIrreducible] [FiniteDimensional k V] (a : A) : ∃! c : k, ∀ v : V, ρ a v = c • v := by
   refine existsUnique_smul_of_isIrreducible (ρ := ρ) ⟨ρ a, fun g => ?_⟩
   ext v
-  simp only [LinearMap.comp_apply, ← Module.End.mul_apply, ← ρ.map_mul, mul_comm a g]
+  simp only [LinearMap.comp_apply, ← mul_apply_eq_comp, ← ρ.map_mul, mul_comm a g]
 
 noncomputable def ofLinearChar (χ : A →* kˣ) : Representation k A k :=
   Representation.twist (Representation.trivial k A k) χ

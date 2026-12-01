@@ -58,7 +58,7 @@ theorem centralizer_eq_of_mul_mem_center {m n : X} (hn : n * n = 1)
     (hc : m * n ∈ Subgroup.center X) :
     Subgroup.centralizer ({n} : Set X) = Subgroup.centralizer ({m} : Set X) := by
   ext y
-  simp only [Subgroup.mem_centralizer_singleton_iff]
+  simp only [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hcy : y * (m * n) = m * n * y := Subgroup.mem_center_iff.mp hc y
   have hm : m = m * n * n := by rw [mul_assoc, hn, mul_one]
   have e1 : y * m = m * n * (y * n) := by

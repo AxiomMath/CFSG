@@ -34,10 +34,10 @@ private theorem linTwo_Q_conj_mem {P : Submodule (ZMod 2) V} {g : V ≃ₗ[ZMod 
     have h2 : g (q (g⁻¹ x) - g⁻¹ x) ∈ P := hg _ h1
     rw [map_sub] at h2
     simp only [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply] at h2
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_inv] using h2
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_inv] using h2
   · have h1 : g⁻¹ y ∈ P := hg' y hy
     have h2 : q (g⁻¹ y) = g⁻¹ y := hq.2 _ h1
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     rw [h2]
     simp only [LinearEquiv.coe_inv, LinearEquiv.apply_symm_apply]
 

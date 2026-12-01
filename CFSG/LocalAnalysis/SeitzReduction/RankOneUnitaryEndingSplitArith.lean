@@ -210,7 +210,7 @@ theorem card_filter_pow_eq_self_le [DecidableEq K] {q : ℕ} (hq : 1 < q) :
     (Finset.univ.filter fun x : K => x ^ q = x).card ≤ q := by
   classical
   have hne : (Polynomial.X ^ q - Polynomial.X : Polynomial K) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero K hq
+    Polynomial.X_pow_sub_X_ne_zero hq
   calc (Finset.univ.filter fun x : K => x ^ q = x).card
       ≤ (Polynomial.X ^ q - Polynomial.X : Polynomial K).roots.toFinset.card := by
         apply Finset.card_le_card
@@ -221,7 +221,7 @@ theorem card_filter_pow_eq_self_le [DecidableEq K] {q : ℕ} (hq : 1 < q) :
     _ ≤ Multiset.card (Polynomial.X ^ q - Polynomial.X : Polynomial K).roots :=
         Multiset.toFinset_card_le _
     _ ≤ (Polynomial.X ^ q - Polynomial.X : Polynomial K).natDegree := Polynomial.card_roots' _
-    _ = q := FiniteField.X_pow_card_sub_X_natDegree_eq K hq
+    _ = q := Polynomial.natDegree_X_pow_sub_X hq
 
 end NormWeight
 

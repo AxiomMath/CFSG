@@ -18,22 +18,22 @@ theorem exists_abelian_le_of_isSolvable {Y : Subgroup X} (hY : Group.IsSolvable 
     ∃ M : Subgroup X, M ≤ Y ∧ M ≠ ⊥ ∧ M ≤ Subgroup.centralizer (M : Set X) ∧
       Subgroup.normalizer (Y : Set X) ≤ Subgroup.normalizer (M : Set X) := by
   classical
-  have hex : ∃ n, derivedSeries Y n = ⊥ := (Group.isSolvable_def Y).mp hY
+  have hex : ∃ n, Subgroup.derivedSeries Y n = ⊥ := (Group.isSolvable_def Y).mp hY
   set n := Nat.find hex with hn
   have hn0 : n ≠ 0 := by
     intro h0
     have := Nat.find_spec hex
-    rw [← hn, h0, derivedSeries_zero] at this
+    rw [← hn, h0, Subgroup.derivedSeries_zero] at this
     apply hY1
     rw [eq_bot_iff]
     intro x hx
     have : (⟨x, hx⟩ : Y) ∈ (⊤ : Subgroup Y) := Subgroup.mem_top _
     rw [‹(⊤ : Subgroup Y) = ⊥›, Subgroup.mem_bot] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  set M₀ := derivedSeries Y (n - 1)
+  set M₀ := Subgroup.derivedSeries Y (n - 1)
   have hM₀ : M₀ ≠ ⊥ := Nat.find_min hex (by omega)
   have hM₀ab : ⁅M₀, M₀⁆ = ⊥ := by
-    rw [← derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn0)]
+    rw [← Subgroup.derivedSeries_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn0)]
     exact Nat.find_spec hex
   refine ⟨M₀.map Y.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · intro h0
@@ -59,9 +59,9 @@ theorem exists_abelian_le_of_isSolvable {Y : Subgroup X} (hY : Group.IsSolvable 
         left_inv := fun y => Subtype.ext (by simp [mul_assoc])
         right_inv := fun y => Subtype.ext (by simp [mul_assoc])
         map_mul' := fun x y => Subtype.ext (by simp [mul_assoc]) }
-    have hmap := map_derivedSeries_eq (f := φ.toMonoidHom) φ.surjective (n - 1)
+    have hmap := Subgroup.map_derivedSeries_eq (f := φ.toMonoidHom) φ.surjective (n - 1)
     have : φ a ∈ M₀ := by
-      change φ a ∈ derivedSeries Y (n - 1)
+      change φ a ∈ Subgroup.derivedSeries Y (n - 1)
       rw [← hmap]
       exact ⟨a, ha, rfl⟩
     exact ⟨φ a, this, rfl⟩
@@ -331,7 +331,7 @@ theorem exists_conj_le_Q_of_le_normalizer
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp hx.2
     have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hXτ hx)
-    rw [← mul_assoc, h1, mul_assoc, h2, mul_assoc]
+    exact h1.mul_right h2
   have ht'τeq : K ⊓ Subgroup.centralizer ({t' * τ} : Set G) = X :=
     (Subgroup.eq_of_le_of_card_ge hXt'τ (hmax (t' * τ)
       ⟨(s.S : Subgroup G).mul_mem ht'S hτS, ht'τ1⟩)).symm

@@ -105,7 +105,7 @@ theorem prod_X_sub_C_univ (K : Type*) [Field K] [Fintype K] :
   have hroots := FiniteField.roots_X_pow_card_sub_X K
   have hcard : Multiset.card (X ^ Fintype.card K - X : K[X]).roots =
       (X ^ Fintype.card K - X : K[X]).natDegree := by
-    rw [hroots, FiniteField.X_pow_card_sub_X_natDegree_eq K h1]
+    rw [hroots, natDegree_X_pow_sub_X h1]
     rfl
   rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmon hcard, hroots]
   rfl
@@ -136,7 +136,7 @@ theorem exists_det_eq_zero {K : Type*} [Field K] [Fintype K] {n : ℕ}
   have hunit : IsUnit (aeval T (∏ β ∈ S, (X - C β))) :=
     (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdetS)
   have hS0 : aeval T (∏ β ∈ S', (X - C β)) = 0 := hunit.mul_right_eq_zero.1 hev
-  obtain ⟨R, hR⟩ := prod_X_sub_C_dvd S' (FiniteField.X_pow_card_sub_X_ne_zero K hN)
+  obtain ⟨R, hR⟩ := prod_X_sub_C_dvd S' (X_pow_sub_X_ne_zero hN)
     fun β hβ => by
       have hβ' : β ^ N = β := by simpa [hS'] using hβ
       simp [IsRoot, hβ']

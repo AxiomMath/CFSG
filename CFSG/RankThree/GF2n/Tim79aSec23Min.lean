@@ -130,7 +130,7 @@ theorem sup_eq_or_central_of_odd {S : Subgroup (Hbar V H)} [S.Normal]
     have hS : ⁅s, v⁆ ∈ S := by
       rw [commutatorElement_def, mul_assoc, mul_assoc]
       exact S.mul_mem hs (by simpa [mul_assoc] using
-        Subgroup.Normal.conj_mem ‹S.Normal› _ (S.inv_mem hs) v)
+        Subgroup.Normal.conj_mem _ (S.inv_mem hs) v)
     obtain ⟨k, hk⟩ := MinCex.exists_pow_eq_one_of_mem_oBar hcomm
     have hd1 : orderOf ⁅s, v⁆ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
     have hd2 : orderOf ⁅s, v⁆ ∣ Nat.card S := by
@@ -144,7 +144,7 @@ theorem sup_eq_or_central_of_odd {S : Subgroup (Hbar V H)} [S.Normal]
     intro y hy s hs
     obtain ⟨a, ha, v, hv, rfl⟩ := hc.exists_conj_of_mem_dbarOf hy
     have hs' : a⁻¹ * s * a ∈ S := by
-      simpa using Subgroup.Normal.conj_mem ‹S.Normal› s hs a⁻¹
+      simpa using Subgroup.Normal.conj_mem s hs a⁻¹
     have := h1 _ hs' v hv
     calc s * (a * v * a⁻¹) = a * ((a⁻¹ * s * a) * v) * a⁻¹ := by group
       _ = a * (v * (a⁻¹ * s * a)) * a⁻¹ := by rw [this]

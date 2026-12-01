@@ -41,14 +41,14 @@ theorem smul_add_mem_planeL (a b : K) :
       polar (quadOdd 3 K) x (oddVec 3 K 1 true) = 0 → g x - x ∈ planeL K}
   mul_mem' := by
     rintro g h ⟨hgO, hg0, hg1, hgL⟩ ⟨hhO, hh0, hh1, hhL⟩
-    refine ⟨fun v => by rw [LinearEquiv.mul_apply, hgO, hhO],
-      by rw [LinearEquiv.mul_apply, hh0, hg0], by rw [LinearEquiv.mul_apply, hh1, hg1],
+    refine ⟨fun v => by rw [mul_apply_eq_comp, hgO, hhO],
+      by rw [mul_apply_eq_comp, hh0, hg0], by rw [mul_apply_eq_comp, hh1, hg1],
       fun x hx0 hx1 => ?_⟩
     have h0 : polar (quadOdd 3 K) (h x) (oddVec 3 K 0 true) = 0 := by
       rw [← hh0, polar_apply_of_map hhO, hx0]
     have h1 : polar (quadOdd 3 K) (h x) (oddVec 3 K 1 true) = 0 := by
       rw [← hh1, polar_apply_of_map hhO, hx1]
-    rw [LinearEquiv.mul_apply, show g (h x) - x = (g (h x) - h x) + (h x - x) by abel]
+    rw [mul_apply_eq_comp, show g (h x) - x = (g (h x) - h x) + (h x - x) by abel]
     exact add_mem (hgL _ h0 h1) (hhL x hx0 hx1)
   one_mem' := ⟨fun _ => rfl, rfl, rfl, fun x _ _ => by
     show x - x ∈ planeL K
@@ -129,7 +129,7 @@ theorem eichlerPair_apply_fZero {y₀ y₁ : Fin 3 ⊕ Fin 3 ⊕ Unit → K}
   have hf0 : polar (quadOdd 3 K) (oddVec 3 K 0 false) (oddVec 3 K 0 true) = 1 := by
     rw [polar_quadOdd_oddVec]
     simp
-  rw [LinearEquiv.mul_apply, eichler_apply_of_polar_eq_zero hf1 (by rw [polar_comm]; exact h1f),
+  rw [mul_apply_eq_comp, eichler_apply_of_polar_eq_zero hf1 (by rw [polar_comm]; exact h1f),
     eichler_apply (quadOdd_oddVec 3 K 0 true) (by rw [polar_comm]; exact h00), hf0,
     polar_comm (quadOdd 3 K) (oddVec 3 K 0 false), h0f, one_smul, zero_add, mul_one]
 
@@ -163,7 +163,7 @@ theorem eichlerPair_apply_fOne {y₀ y₁ : Fin 3 ⊕ Fin 3 ⊕ Unit → K}
     refine eichler_apply_of_polar_eq_zero ?_ (by rw [polar_comm]; exact h01)
     rw [hp]
     simp
-  rw [LinearEquiv.mul_apply, hE1, map_sub, map_add, map_smul, hEf, hEy, hEe]
+  rw [mul_apply_eq_comp, hE1, map_sub, map_add, map_smul, hEf, hEy, hEe]
   module
 
 end CFSG.ComponentClassification.HarrisLit.T1.S74

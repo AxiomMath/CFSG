@@ -155,7 +155,7 @@ theorem natQ_of_eight [R.Normal] (h : EightCtx Y T R) {n : ℕ} (hn : 2 ≤ n)
         Matrix (Fin 2) (Fin 2) (GaloisField 2 n)).mulVec (Multiplicative.toAdd (ψ' u))) := by
     intro y u
     have hu' : y * ((e₁ u : ↥(shortU ↥Y)) : ↥Y) * y⁻¹ ∈ shortU ↥Y :=
-      Subgroup.Normal.conj_mem hshortN _ (e₁ u).2 y
+      hshortN.conj_mem _ (e₁ u).2 y
     have h1 := hψe y ((e₁ u : ↥(shortU ↥Y)) : ↥Y) (e₁ u).2 hu'
     have h2 : e₁ (act y u) = ⟨y * ((e₁ u : ↥(shortU ↥Y)) : ↥Y) * y⁻¹, hu'⟩ := by
       apply Subtype.ext

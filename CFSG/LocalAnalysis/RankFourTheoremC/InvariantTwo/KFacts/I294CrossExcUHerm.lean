@@ -135,7 +135,7 @@ variable {u : Module.End K V} {p s : ℕ}
 theorem HermOddData.adjoint_gen (hd : HermOddData B u p s) (hp : 0 < p) (x y : V) :
     B (u x) y = B x ((u ^ (p - 1)) y) := by
   have h1 : u (((u ^ (p - 1)) y)) = y := by
-    rw [← Module.End.mul_apply, ← pow_succ' u (p - 1), Nat.sub_add_cancel hp, hd.pow_eq]
+    rw [← mul_apply_eq_comp, ← pow_succ' u (p - 1), Nat.sub_add_cancel hp, hd.pow_eq]
     rfl
   conv_lhs => rw [← h1]
   exact hd.isom x _
@@ -145,7 +145,7 @@ theorem HermOddData.adjoint_pow (hd : HermOddData B u p s) (hp : 0 < p) (k : ℕ
   induction k generalizing x y with
   | zero => simp
   | succ k ih =>
-    rw [pow_succ', Module.End.mul_apply, hd.adjoint_gen hp, ih, pow_succ, Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, hd.adjoint_gen hp, ih, pow_succ, mul_apply_eq_comp]
 
 @[expose] noncomputable def hermAdjPoly (h : UnitaryFieldData ℓ f K) (p : ℕ) :
     Polynomial K →+* Polynomial K :=
@@ -160,7 +160,7 @@ theorem hermAdjPoly_monomial (h : UnitaryFieldData ℓ f K) (p k : ℕ) (a : K) 
 
 theorem aeval_monomial_apply (u : Module.End K V) (k : ℕ) (a : K) (x : V) :
     Polynomial.aeval u (Polynomial.monomial k a) x = a • (u ^ k) x := by
-  rw [Polynomial.aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply]
+  rw [Polynomial.aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
 
 theorem HermOddData.adjoint_poly (hd : HermOddData B u p s) (hp : 0 < p) (g : Polynomial K)
     (x y : V) : B (Polynomial.aeval u g x) y = B x (Polynomial.aeval u (hermAdjPoly h p g) y) := by
@@ -233,14 +233,14 @@ theorem HermOddData.orthogonal_ker (hB : B.IsSymm) (hd : HermOddData B u p s) (h
   obtain ⟨α, β, hαβ⟩ := hab
   have hy' : Polynomial.aeval u (α * a) y = y := by
     have h1 : Polynomial.aeval u (α * a + β * b) y = y := by rw [hαβ]; simp
-    simp only [map_add, map_mul, LinearMap.add_apply, Module.End.mul_apply, hy, map_zero,
+    simp only [map_add, map_mul, LinearMap.add_apply, mul_apply_eq_comp, hy, map_zero,
       add_zero] at h1
-    rwa [map_mul, Module.End.mul_apply]
+    rwa [map_mul, mul_apply_eq_comp]
   have hN1 : 1 ≤ ℓ ^ s := Nat.one_le_pow _ _ h.prime.pos
   have hxa : ((Polynomial.aeval u (α * a)) ^ (ℓ ^ s)) x = 0 := by
     have hpoly : (α * a) ^ (ℓ ^ s) = (α ^ (ℓ ^ s) * a ^ (ℓ ^ s - 1)) * a := by
       rw [mul_pow, mul_assoc, ← pow_succ, Nat.sub_add_cancel hN1]
-    rw [← map_pow, hpoly, map_mul, Module.End.mul_apply, hx, map_zero]
+    rw [← map_pow, hpoly, map_mul, mul_apply_eq_comp, hx, map_zero]
   calc B x y = B x (Polynomial.aeval u (α * a) y) := by rw [hy']
     _ = B (((Polynomial.aeval u (α * a)) ^ (ℓ ^ s)) x) y := hd.adjoint_aeval' hB hp _ x y
     _ = 0 := by rw [hxa, map_zero, LinearMap.zero_apply]
@@ -309,12 +309,12 @@ theorem HermOddData.exists_irreducible_anisotropic (hB : B.IsSymm) (hd : HermOdd
           rw [hy₁def, hy₂def, add_comm]
           exact h1.symm
         have hy₁a : Polynomial.aeval u a y₁ = 0 := by
-          rw [hy₁def, ← Module.End.mul_apply, ← map_mul,
-            show a * (β * b) = β * (a * b) by ring, ← hab, map_mul, Module.End.mul_apply, hμy,
+          rw [hy₁def, ← mul_apply_eq_comp, ← map_mul,
+            show a * (β * b) = β * (a * b) by ring, ← hab, map_mul, mul_apply_eq_comp, hμy,
             map_zero]
         have hy₂b : Polynomial.aeval u b y₂ = 0 := by
-          rw [hy₂def, ← Module.End.mul_apply, ← map_mul,
-            show b * (α * a) = α * (a * b) by ring, ← hab, map_mul, Module.End.mul_apply, hμy,
+          rw [hy₂def, ← mul_apply_eq_comp, ← map_mul,
+            show b * (α * a) = α * (a * b) by ring, ← hab, map_mul, mul_apply_eq_comp, hμy,
             map_zero]
         have hy₁Z : y₁ ∈ Z := aeval_apply_mem hZ _ hyZ
         have hy₂Z : y₂ ∈ Z := aeval_apply_mem hZ _ hyZ
@@ -368,7 +368,7 @@ theorem HermOddData.exists_small_nondeg [FiniteDimensional K V] (hB : B.IsSymm)
       obtain ⟨i, rfl⟩ := hz
       have hyi : u (gf i) = (u ^ ((i : ℕ) + 1)) x := by
         simp only [gf]
-        rw [pow_succ', Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp]
       rw [hyi]
       by_cases hi : (i : ℕ) + 1 < d
       · exact hgU ⟨(i : ℕ) + 1, hi⟩
@@ -393,7 +393,7 @@ theorem HermOddData.exists_small_nondeg [FiniteDimensional K V] (hB : B.IsSymm)
     | smul a z _ hz =>
       obtain ⟨c, hc⟩ := hz
       exact ⟨Polynomial.C a * c, by
-        rw [hc, map_mul, Polynomial.aeval_C, Module.End.mul_apply, Module.algebraMap_end_apply]⟩
+        rw [hc, map_mul, Polynomial.aeval_C, mul_apply_eq_comp, Module.algebraMap_end_apply]⟩
   refine ⟨U, hUinv, Submodule.span_le.2 (by
       rintro _ ⟨i, rfl⟩
       exact pow_apply_mem hZ i hxZ), ?_, ?_, ?_⟩
@@ -406,11 +406,11 @@ theorem HermOddData.exists_small_nondeg [FiniteDimensional K V] (hB : B.IsSymm)
     obtain ⟨c, rfl⟩ := hUpoly z hzU
     have hnd : ¬ g ∣ c := by
       rintro ⟨c', hc'⟩
-      exact hz0 (by rw [hc', mul_comm, map_mul, Module.End.mul_apply, hgx, map_zero])
+      exact hz0 (by rw [hc', mul_comm, map_mul, mul_apply_eq_comp, hgx, map_zero])
     obtain ⟨α, β, hαβ⟩ := (Irreducible.coprime_iff_not_dvd hg).2 hnd
     have hxβ : x = Polynomial.aeval u β (Polynomial.aeval u c x) := by
       have h1 : Polynomial.aeval u (α * g + β * c) x = x := by rw [hαβ]; simp
-      simp only [map_add, map_mul, LinearMap.add_apply, Module.End.mul_apply, hgx, map_zero,
+      simp only [map_add, map_mul, LinearMap.add_apply, mul_apply_eq_comp, hgx, map_zero,
         zero_add] at h1
       exact h1.symm
     have hxx : B x x = 0 := by

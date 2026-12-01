@@ -100,7 +100,7 @@ theorem commute_of_finrank_two (hU : finrank K U = 2) {y : Module.End K U}
       rw [← hc, Fin.sum_univ_two]
       rfl
     have hyh : h (y u) = y (h u) := by
-      rw [← Module.End.mul_apply, hh.eq, Module.End.mul_apply]
+      rw [← mul_apply_eq_comp, hh.eq, mul_apply_eq_comp]
     apply LinearMap.ext_on_range hspan
     intro i
     fin_cases i
@@ -174,7 +174,7 @@ theorem restrictOthersSelf_ne_smul (hx : OddOrderIsometry Q p x) (hp2 : p ≠ 2)
   have hxs : x s = c • s := by
     have := congrArg (fun f : Module.End K R => ((f ⟨s, hs⟩ : R) : V)) hc
     simp only [restrictOthersSelf, LinearMap.smul_apply,
-      Module.End.one_apply, Submodule.coe_smul] at this
+      one_apply_eq_self, Submodule.coe_smul] at this
     exact this
   have hc2 : c ^ 2 = 1 := by
     have hQ := (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem) s
@@ -188,7 +188,7 @@ theorem restrictOthersSelf_ne_smul (hx : OddOrderIsometry Q p x) (hp2 : p ≠ 2)
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, LinearEquiv.mul_apply, hxs, map_smul, ih, smul_smul, pow_succ, mul_comm]
+      rw [pow_succ, mul_apply_eq_comp, hxs, map_smul, ih, smul_smul, pow_succ, mul_comm]
   have hs0 : s ≠ 0 := fun h => hQs (by rw [h, QuadraticMap.map_zero])
   have hc2' : c * c = 1 := by rw [← sq]; exact hc2
   rcases mul_self_eq_one_iff.mp hc2' with h1 | h1
@@ -201,7 +201,7 @@ theorem restrictOthersSelf_ne_smul (hx : OddOrderIsometry Q p x) (hp2 : p ≠ 2)
     apply hs0
     have h := hpow p
     rw [hx.pow_eq_one, h1, (hp.eq_two_or_odd'.resolve_left hp2).neg_one_pow, neg_one_smul,
-      LinearEquiv.coe_one, id_eq] at h
+      FunLike.coe_one_eq_id, id_eq] at h
     have h2s : (2 : K) • s = 0 := by rw [two_smul]; nth_rewrite 1 [h]; exact neg_add_cancel s
     exact (smul_eq_zero.mp h2s).resolve_left h2
 
@@ -229,8 +229,8 @@ theorem commutatorElement_mem_supportedBlock (hx : OddOrderIsometry Q p x) (hp2 
     mem_othersSpace_of_apply (Subgroup.inv_mem _ (Subgroup.mul_mem _ (Subgroup.mem_inf.mp hh).2
       (Subgroup.mem_inf.mp hg).2)) hr
   have hc : ⁅g, h⁆ = (g * h) * (h * g)⁻¹ := by group
-  rw [hc, LinearEquiv.mul_apply, LinearEquiv.mul_apply, hgh _ hinv, ← LinearEquiv.mul_apply,
-    ← LinearEquiv.mul_apply, mul_inv_cancel]
+  rw [hc, mul_apply_eq_comp, mul_apply_eq_comp, hgh _ hinv, ← mul_apply_eq_comp,
+    ← mul_apply_eq_comp, mul_inv_cancel]
   rfl
 
 theorem commutator_isometryCentralizer_le (hx : OddOrderIsometry Q p x) (hp2 : p ≠ 2)

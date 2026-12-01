@@ -14,8 +14,11 @@ open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R
   CFSG.AGLEmbedding.R3.SuzThree
 
 
-theorem sporCaseThreePrimeData_Suz_three [Finite (NativeSporadic.Carrier .Suz)]
-    [Fact (Nat.Prime 3)] : SporCaseThreePrimeData (NativeSporadic.Carrier .Suz) 3 :=
+instance finite_carrier_Suz : Finite (NativeSporadic.Carrier .Suz) :=
+  inferInstanceAs (Finite NativeSporadic.Suz)
+
+theorem sporCaseThreePrimeData_Suz_three :
+    SporCaseThreePrimeData (NativeSporadic.Carrier .Suz) 3 :=
   sporCaseThreePrimeData_of_tc_cp (X := NativeSporadic.Suz) (by norm_num)
     (tcGenDatum_of_check (spec3 64) (D := tcSpec) Nat.prime_three
       Certificates.certificate9500.1)

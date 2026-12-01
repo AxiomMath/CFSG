@@ -52,7 +52,7 @@ theorem case1294Five_of_DI (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
       intro j
       induction j with
       | zero => simp
-      | succ j ih => rw [pow_succ, LinearEquiv.mul_apply, hγa, ih]
+      | succ j ih => rw [pow_succ, mul_apply_eq_comp, hγa, ih]
     have hmfix : D.ρ (hN ^ m) (D.π a) = D.π a := by
       rw [map_pow]
       exact key m

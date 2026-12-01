@@ -56,7 +56,7 @@ theorem rootSet_eq_of_cent {X C : Subgroup G} {t : G} (hC : C = X ⊓ centralize
   · rintro ⟨hx, hxx⟩
     refine ⟨?_, hxx⟩
     rw [hC]
-    exact ⟨hx, mem_centralizer_singleton_iff.2 (by rw [← hxx, mul_assoc])⟩
+    exact ⟨hx, mem_centralizer_singleton_iff.2 (by rw [← hxx, commute_iff_eq, mul_assoc])⟩
   · rintro ⟨hx, hxx⟩
     rw [hC] at hx
     exact ⟨hx.1, hxx⟩
@@ -168,7 +168,8 @@ theorem closure_eq_inf_centralizer (htX : t ∈ X) (hΩ : Function.Injective Ω)
     exact c.2
   have hct : (c : Perm (Fin n)) * t = t * c := mem_centralizer_singleton_iff.1 hcC.2
   have hct' : c * ⟨t, htC⟩ = ⟨t, htC⟩ * c := Subtype.ext hct
-  rw [mem_centralizer_singleton_iff, ← restrictHom_t hΩ hc htC htO, ← map_mul, ← map_mul, hct']
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← restrictHom_t hΩ hc htC htO,
+    ← map_mul, ← map_mul, hct']
 
 theorem eLabelling_of_restrict (htX : t ∈ X) (hΩ : Function.Injective Ω)
     (hc : ∀ l < N, ∀ j, gs l (Ω j) = Ω (rs l j))
@@ -193,7 +194,7 @@ theorem eLabelling_of_restrict (htX : t ∈ X) (hΩ : Function.Injective Ω)
   have hroot : ∀ x ∈ X, x * x = t → x ∈ closure (gs '' {l | l < N}) := by
     intro x hx hxx
     rw [hcg]
-    exact ⟨hx, mem_centralizer_singleton_iff.2 (by rw [← hxx, mul_assoc])⟩
+    exact ⟨hx, mem_centralizer_singleton_iff.2 (by rw [← hxx, commute_iff_eq, mul_assoc])⟩
   exact ⟨_, eLabelling_of_inclusion hCX htC hroot h1⟩
 
 theorem rootFactsFor_of_restrict (htX : t ∈ X) (hΩ : Function.Injective Ω)

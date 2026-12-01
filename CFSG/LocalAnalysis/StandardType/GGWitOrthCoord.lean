@@ -200,7 +200,7 @@ private theorem owCo_classRefl_iff_field {K : Type*} [Field K] (h2 : (2 : K) ≠
     have ht_inv : t * t = 1 := by
       apply LinearEquiv.ext
       intro v
-      rw [LinearEquiv.mul_apply]
+      rw [mul_apply_eq_comp]
       change t (t v) = v
       rw [ht' (t v), hlam_tv v, ht' v]
       module

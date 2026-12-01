@@ -103,7 +103,7 @@ private lemma neg_not_mem_of_invariant {V : Type} [AddCommGroup V] [Module (ZMod
         apply LinearEquiv.ext
         intro w
         apply Subtype.ext
-        simp only [LinearEquiv.ofSubmodules_apply, LinearEquiv.mul_apply,
+        simp only [LinearEquiv.ofSubmodules_apply, mul_apply_eq_comp,
           Subgroup.coe_mul])
   have hρ_apply : ∀ (g : J) (w : W), ((ρ g w : W) : V) = (g : V ≃ₗ[ZMod 3] V) w :=
     fun _ _ => rfl

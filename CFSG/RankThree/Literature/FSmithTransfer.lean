@@ -329,6 +329,7 @@ theorem exists_pairing [Finite G] (hz : z ≠ 1) (hz2 : z * z = 1)
     let A : Subgroup F := (centralizer ({a} : Set G)).subgroupOf F
     have hmemA : ∀ f : F, f ∈ A ↔ (f : G) * a = a * f := fun f => by
       rw [Subgroup.mem_subgroupOf, mem_centralizer_singleton_iff]
+      exact commute_iff_eq _ _
     have hAn : A.Normal := by
       refine ⟨fun n hn g => ?_⟩
       rw [hmemA] at hn ⊢

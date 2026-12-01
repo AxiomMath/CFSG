@@ -635,7 +635,7 @@ theorem exists_fixedA2Scalar_preimage_of_torus_normalizer
       diagSL3 (Units.map κ ζ) (Units.map κ ((ζ : Fˣ) ^ 2)) := by
     rw [fixedA2Scalar_eq_diagSL3 (F := F) ζ]
     ext i j
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe]
     fin_cases i <;> fin_cases j <;>
       simp [diagSL3, Matrix.map_apply, Units.coe_map]
   have hS : S ∈ CFSG.StandardType.TwE6E4bTorus.fixedA2Torus Ω := by

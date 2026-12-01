@@ -39,8 +39,8 @@ theorem inf_thompsonCenter_normal
       ∀ n : ℕ, ∀ (B : Subgroup G), B.Normal → IsPGroup p B → B ≠ ⊥ →
         Nat.card B = n → (B ⊓ Z).Normal := by
     intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
         intro B hBnormal hBp hBne hcardB
         let B0 : Subgroup G := B ⊓ Z
         let B1 : Subgroup G := Subgroup.normalClosure (B0 : Set G)
@@ -117,7 +117,7 @@ theorem inf_thompsonCenter_normal
             have : Nontrivial B :=
               (Subgroup.nontrivial_iff_ne_bot (H := B)).2 hBne
             have : Group.IsNilpotent B := hBp.isNilpotent
-            have : Group.IsSolvable B := IsNilpotent.to_isSolvable
+            have : Group.IsSolvable B := Group.IsNilpotent.to_isSolvable
             have hBcomm_lt_B : Bcomm < B := by
               dsimp [Bcomm]
               simpa using (commutator_lt_self_of_isSolvable (G := G) B)

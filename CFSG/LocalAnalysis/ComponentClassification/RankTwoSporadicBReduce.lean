@@ -35,31 +35,31 @@ theorem commutator_closure_pair {a b : G} {p q r : ℕ} (ha : a ^ p = 1) (hb : b
     ⁅closure ({a, b} : Set G), closure ({a, b} : Set G)⁆ = closure ({a, b} : Set G) := by
   set H := closure ({a, b} : Set G)
   refine le_antisymm (commutator_le_self H) ?_
-  have key : ∀ x : ↥H, Abelianization.of x = 1 → (x : G) ∈ ⁅H, H⁆ := by
+  have key : ∀ x : ↥H, Group.Abelianization.of x = 1 → (x : G) ∈ ⁅H, H⁆ := by
     intro x hx
-    rw [← map_subtype_commutator, ← Abelianization.ker_of]
+    rw [← map_subtype_commutator, ← Group.Abelianization.ker_of]
     exact ⟨x, hx, rfl⟩
   have haH : a ∈ H := subset_closure (Set.mem_insert a {b})
   have hbH : b ∈ H := subset_closure (Set.mem_insert_of_mem a rfl)
-  have hα : Abelianization.of (⟨a, haH⟩ : ↥H) ^ p = 1 := by
+  have hα : Group.Abelianization.of (⟨a, haH⟩ : ↥H) ^ p = 1 := by
     have h : (⟨a, haH⟩ : ↥H) ^ p = 1 := Subtype.ext (by simpa using ha)
     rw [← map_pow, h, map_one]
-  have hβ : Abelianization.of (⟨b, hbH⟩ : ↥H) ^ q = 1 := by
+  have hβ : Group.Abelianization.of (⟨b, hbH⟩ : ↥H) ^ q = 1 := by
     have h : (⟨b, hbH⟩ : ↥H) ^ q = 1 := Subtype.ext (by simpa using hb)
     rw [← map_pow, h, map_one]
   have hαβ :
-      Abelianization.of (⟨a, haH⟩ : ↥H) ^ r * Abelianization.of (⟨b, hbH⟩ : ↥H) ^ r = 1 := by
+      Group.Abelianization.of (⟨a, haH⟩ : ↥H) ^ r * Group.Abelianization.of (⟨b, hbH⟩ : ↥H) ^ r = 1 := by
     have h : ((⟨a, haH⟩ : ↥H) * ⟨b, hbH⟩) ^ r = 1 := Subtype.ext (by simpa using hab)
     rw [← mul_pow, ← map_mul, ← map_pow, h, map_one]
-  have h1 : Abelianization.of (⟨a, haH⟩ : ↥H) = 1 := by
-    have h : Abelianization.of (⟨a, haH⟩ : ↥H) ^ (r * q) = 1 := by
+  have h1 : Group.Abelianization.of (⟨a, haH⟩ : ↥H) = 1 := by
+    have h : Group.Abelianization.of (⟨a, haH⟩ : ↥H) ^ (r * q) = 1 := by
       rw [pow_mul, eq_inv_of_mul_eq_one_left hαβ, inv_pow, ← pow_mul, mul_comm, pow_mul, hβ,
         one_pow, inv_one]
     have hg : p.gcd (r * q) = 1 := Nat.Coprime.mul_right hpr hpq
     have := pow_gcd_eq_one.mpr ⟨hα, h⟩
     rwa [hg, pow_one] at this
-  have h2 : Abelianization.of (⟨b, hbH⟩ : ↥H) = 1 := by
-    have h : Abelianization.of (⟨b, hbH⟩ : ↥H) ^ (r * p) = 1 := by
+  have h2 : Group.Abelianization.of (⟨b, hbH⟩ : ↥H) = 1 := by
+    have h : Group.Abelianization.of (⟨b, hbH⟩ : ↥H) ^ (r * p) = 1 := by
       rw [pow_mul, eq_inv_of_mul_eq_one_right hαβ, inv_pow, ← pow_mul, mul_comm, pow_mul, hα,
         one_pow, inv_one]
     have hg : q.gcd (r * p) = 1 := Nat.Coprime.mul_right hqr hpq.symm

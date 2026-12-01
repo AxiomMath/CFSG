@@ -251,7 +251,7 @@ theorem close95_core2 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       group
     intro e
     have := congrArg (fun f : M₀.E ≃ₗ[K'] M₀.E => f e) h1
-    simpa [LinearEquiv.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hPV : ∀ v ∈ Vsub, P v ∈ Vsub := by
     intro v hv
     obtain ⟨a, haV, haQ, rfl⟩ := (hVsub_mem v).mp hv

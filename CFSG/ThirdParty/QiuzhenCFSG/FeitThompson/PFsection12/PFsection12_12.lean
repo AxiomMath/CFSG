@@ -716,7 +716,7 @@ public theorem theorem_12_12_source_leaf
           intro y z
           apply hscalarUnique
           intro m
-          rw [map_mul, Module.End.mul_apply, hscalarApply, hscalarApply]
+          rw [map_mul, mul_apply_eq_comp, hscalarApply, hscalarApply]
           exact (mul_smul _ _ _).symm }
     have hEndRepInj : Function.Injective (endFieldRep ρ) := by
       intro y z hyz

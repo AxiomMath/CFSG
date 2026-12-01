@@ -260,7 +260,7 @@ theorem exists_twoLocal_three_pow_five_six (hQ : (QuadraticMap.polarBilin Q).Non
     exact congrArg Subtype.val (hT.1.is_comm.comm ⟨gen i, hgenT i⟩ ⟨gen j, hgenT j⟩)
   have hg0u : ((gen 0 : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) u = v := by
     dsimp only [gen, u, v]
-    rw [dite_eq_left rfl, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [dite_eq_left rfl, Subgroup.coe_mul, mul_apply_eq_comp]
     have h0 : (rotOrthDerived Q (hp 0) : V ≃ₗ[ZMod 2] V) = rot Q (a 0) (b 0) := rfl
     have h1 : (rotOrthDerived Q (hp 1) : V ≃ₗ[ZMod 2] V) = rot Q (a 1) (b 1) := rfl
     rw [h0, h1]
@@ -273,7 +273,7 @@ theorem exists_twoLocal_three_pow_five_six (hQ : (QuadraticMap.polarBilin Q).Non
     rw [map_add, hfix0, hmov1, map_add, hmov0, hfix1]
   have hg0v : ((gen 0 : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) v = u + v := by
     dsimp only [gen, u, v]
-    rw [dite_eq_left rfl, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [dite_eq_left rfl, Subgroup.coe_mul, mul_apply_eq_comp]
     have h0 : (rotOrthDerived Q (hp 0) : V ≃ₗ[ZMod 2] V) = rot Q (a 0) (b 0) := rfl
     have h1 : (rotOrthDerived Q (hp 1) : V ≃ₗ[ZMod 2] V) = rot Q (a 1) (b 1) := rfl
     rw [h0, h1]
@@ -376,7 +376,7 @@ theorem exists_twoLocal_three_pow_five_six (hQ : (QuadraticMap.polarBilin Q).Non
   have hrot01_fix_a : ∀ i : Fin 5, i ≠ 0 →
       ((gen 0 : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) (a (Fin.succ i)) = a (Fin.succ i) := by
     intro i hi
-    rw [hgen0, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [hgen0, Subgroup.coe_mul, mul_apply_eq_comp]
     have h0 : (rotOrthDerived Q (hp 0) : V ≃ₗ[ZMod 2] V) = rot Q (a 0) (b 0) := rfl
     have h1 : (rotOrthDerived Q (hp 1) : V ≃ₗ[ZMod 2] V) = rot Q (a 1) (b 1) := rfl
     rw [h0, h1]

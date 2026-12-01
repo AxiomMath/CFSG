@@ -45,7 +45,7 @@ theorem testBit_ite (c : Bool) (n j : ℕ) :
 
 theorem toMat_bmul (A B : BM) : toMat (bmul A B) = toMat A * toMat B := by
   ext i j
-  simp only [toMat, bmul, rowMul, of_apply, mul_apply, Fin.sum_univ_six, Nat.testBit_xor,
+  simp only [toMat, bmul, rowMul, of_apply, Matrix.mul_apply, Fin.sum_univ_six, Nat.testBit_xor,
     testBit_ite, ite_xor_zmod, ite_and_zmod]
   rfl
 

@@ -168,7 +168,7 @@ theorem kf1513_shell (hcfg : Config1514 p I H T A₀) (hTI : ¬ T ≤ I)
   have hkey : ∀ i : I, ((i : G) ∈ Subgroup.centralizer ({g * h₁ * g⁻¹} : Set G)) ↔
       β (Ψ (conjOn I g⁻¹ hginvN i)) = Ψ (conjOn I g⁻¹ hginvN i) := by
     intro i
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hh₁, hρapp, Ψ.injective.eq_iff, Subtype.ext_iff,
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hh₁, hρapp, Ψ.injective.eq_iff, Subtype.ext_iff,
       actHom_apply, hconj]
     constructor
     · intro h

@@ -179,14 +179,14 @@ theorem exists_flagData {G : Type*} [Group G] (hG : IsPGroup 2 G) (n : ℕ) :
       { toFun := fun g => (T g).restrict (hT g)
         map_one' := by
           refine LinearMap.ext fun x => Subtype.ext ?_
-          rw [LinearMap.coe_restrict_apply, hTapp, map_one, Module.End.one_apply,
+          rw [LinearMap.coe_restrict_apply, hTapp, map_one, one_apply_eq_self,
             ((hmemU x).1 x.2).2, zero_smul, sub_zero]
           rfl
         map_mul' := fun g h => by
           refine LinearMap.ext fun x => Subtype.ext ?_
-          rw [Module.End.mul_apply, LinearMap.coe_restrict_apply, LinearMap.coe_restrict_apply,
+          rw [mul_apply_eq_comp, LinearMap.coe_restrict_apply, LinearMap.coe_restrict_apply,
             LinearMap.coe_restrict_apply, hTapp, hTapp, hTapp, map_sub, map_smul, hρv, map_mul,
-            Module.End.mul_apply, polar_sub_right, polar_smul_right, hcv, smul_eq_mul, mul_one,
+            mul_apply_eq_comp, polar_sub_right, polar_smul_right, hcv, smul_eq_mul, mul_one,
             sub_smul]
           abel }
     have hρU' : ∀ g (x : U), ρ g (x : V) = (ρU g x : V) + polar Q c (ρ g x) • v₀ :=
@@ -474,7 +474,7 @@ theorem exists_pairBasis_unitri {V : Type} [AddCommGroup V] [Module k V] [Finite
         obtain ⟨a, ha0, ha⟩ := hF.fixv g⁻¹ i'
         show polar Q (ρ g (w i) - w i) (v i') = 0
         have hgg : ρ g (ρ g⁻¹ (v i')) = v i' := by
-          rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+          rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
         have h1 : polar Q (ρ g (w i)) (v i') = polar Q (w i) (ρ g⁻¹ (v i')) := by
           rw [← hpiso g (w i) (ρ g⁻¹ (v i')), hgg]
         rw [polar_sub_left, h1, ha, polar_add_right, polar_sum_right, add_sub_cancel_left]

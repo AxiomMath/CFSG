@@ -50,7 +50,7 @@ theorem chiefModBot_commutator_eq {H U W : Subgroup G} {m : ℕ}
       Additive.ofMul (chiefModBotMulEquiv W cw) =
     ((l2ChiefSectionRep hstep hUH hE e) (e (QuotientGroup.mk h)) - 1)
       (Additive.ofMul (chiefModBotMulEquiv W w))
-  rw [LinearMap.sub_apply, Module.End.one_apply, l2ChiefSectionRep_apply_mk, hcw,
+  rw [LinearMap.sub_apply, one_apply_eq_self, l2ChiefSectionRep_apply_mk, hcw,
     sub_eq_add_neg, CFSG.QuasithinUnique.Setup.SL2Modules.neg_eq_self_of_charTwo (ZMod 2), add_comm]
 
 theorem commutator_z2_s_le_u3Y

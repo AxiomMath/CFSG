@@ -92,12 +92,12 @@ theorem expSkew_zpow (ψ : V →ₗ[K] V) (h2 : (2 : K) ≠ 0) (hψ : ∀ x, ψ 
   induction k using Int.induction_on generalizing x with
   | zero => simp
   | succ k ih =>
-    rw [zpow_add_one, LinearEquiv.mul_apply, ih, expSkew_apply]
+    rw [zpow_add_one, mul_apply_eq_comp, ih, expSkew_apply]
     simp only [map_add, map_smul, hψ x, smul_zero, add_zero]
     push_cast
     match_scalars <;> field_simp <;> ring
   | pred k ih =>
-    rw [zpow_sub_one, LinearEquiv.mul_apply, ih, expSkew_inv_apply]
+    rw [zpow_sub_one, mul_apply_eq_comp, ih, expSkew_inv_apply]
     simp only [map_add, map_sub, map_smul, hψ x, smul_zero, add_zero]
     push_cast
     match_scalars <;> field_simp <;> ring
@@ -137,7 +137,7 @@ theorem commute_expSkew_of_commute {ψ : V →ₗ[K] V} (h2 : (2 : K) ≠ 0)
     (hψ : ∀ x, ψ (ψ (ψ x)) = 0) {g : V ≃ₗ[K] V} (hg : ∀ x, ψ (g x) = g (ψ x)) :
     Commute (expSkew ψ h2 hψ) g := by
   refine LinearEquiv.ext fun x => ?_
-  simp only [LinearEquiv.mul_apply, expSkew_apply, map_add, map_smul, hg]
+  simp only [mul_apply_eq_comp, expSkew_apply, map_add, map_smul, hg]
 
 theorem commute_expSkew_expSkew {ψ ψ' : V →ₗ[K] V} (h2 : (2 : K) ≠ 0)
     (hψ : ∀ x, ψ (ψ (ψ x)) = 0) (hψ' : ∀ x, ψ' (ψ' (ψ' x)) = 0)

@@ -132,7 +132,7 @@ theorem ggRootPlaneInputOn_POmegaMinusLarge :
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadMinus n (GaloisField 2 f) _ _ hn hirr
   obtain ⟨γ, hγ, hmax⟩ := exists_maxHeight (D := minusDatum n hirr) (show 0 < n - 1 by omega)
   have hlong : GGLongRoot (minusDatum n hirr) γ :=
-    ⟨1, γ, hγ, hmax, by rw [map_one, Module.End.one_apply]⟩
+    ⟨1, γ, hγ, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨i, j, hij, s, t, hst⟩ := RootCentOmega.exists_long_of_ggLongRoot_minus hirr hn hlong
   have hX : (minusDatum n hirr).rootGroup γ =
       ((minusFrame n (minusCoeffs 2 f).1 (minusCoeffs 2 f).2).longRoot hij s t).range :=

@@ -63,8 +63,8 @@ theorem invariant_eq_bot_or_top {V : Type*} [AddCommGroup V] [Module F V] [Finit
       | zero => intro w; rfl
       | succ n ih =>
         intro w
-        rw [pow_succ', Module.End.mul_apply, LinearMap.coe_restrict_apply, ih, pow_succ',
-          Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, LinearMap.coe_restrict_apply, ih, pow_succ',
+          mul_apply_eq_comp]
     have hr : (g.restrict hW) ^ s = 1 := by
       refine LinearMap.ext fun w => Subtype.ext ?_
       rw [hpow, hgs]
@@ -84,14 +84,14 @@ theorem invariant_eq_bot_or_top {V : Type*} [AddCommGroup V] [Module F V] [Finit
     have := end_eq_one_of_pow_eq_one hs hs2 hsq hdq hq
     intro v
     have h := congrArg (fun u : Module.End F (V ⧸ W) => u (Submodule.Quotient.mk v)) this
-    simp only [Submodule.mapQ_apply, Module.End.one_apply] at h
+    simp only [Submodule.mapQ_apply, one_apply_eq_self] at h
     exact (Submodule.Quotient.eq W).1 h
   set N := g - 1 with hN
   have hNN : N * N = 0 := by
     refine LinearMap.ext fun v => ?_
     have h1 := hQg v
-    rw [Module.End.mul_apply, hN, LinearMap.sub_apply, Module.End.one_apply, LinearMap.sub_apply,
-      Module.End.one_apply, hWg _ h1, sub_self, LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, hN, LinearMap.sub_apply, one_apply_eq_self, LinearMap.sub_apply,
+      one_apply_eq_self, hWg _ h1, sub_self, LinearMap.zero_apply]
   have hgN : g = 1 + N := by rw [hN]; abel
   have h1 := one_add_pow_of_mul_self_eq_zero hNN s
   rw [← hgN, hgs] at h1
@@ -119,16 +119,16 @@ theorem exists_eq_aeval_of_commute {V : Type*} [AddCommGroup V] [Module F V] [No
   have hWg : W ≤ W.comap g := by
     rintro _ ⟨P, rfl⟩
     refine ⟨X * P, ?_⟩
-    rw [hφ, hφ, map_mul, aeval_X, Module.End.mul_apply]
-  have hvW : v ∈ W := ⟨1, by rw [hφ, map_one, Module.End.one_apply]⟩
+    rw [hφ, hφ, map_mul, aeval_X, mul_apply_eq_comp]
+  have hvW : v ∈ W := ⟨1, by rw [hφ, map_one, one_apply_eq_self]⟩
   have hW : W = ⊤ := (hirr W hWg).resolve_left fun h => hv (by
     rw [h] at hvW
     exact (Submodule.mem_bot F).1 hvW)
   obtain ⟨P, hP⟩ : k v ∈ W := hW ▸ Submodule.mem_top
   refine ⟨P, LinearMap.ext fun w => ?_⟩
   obtain ⟨Q, rfl⟩ : w ∈ W := hW ▸ Submodule.mem_top
-  rw [hφ, ← Module.End.mul_apply, (commute_aeval hk Q).eq, Module.End.mul_apply, ← hP, hφ,
-    ← Module.End.mul_apply, ← map_mul, mul_comm, map_mul, Module.End.mul_apply]
+  rw [hφ, ← mul_apply_eq_comp, (commute_aeval hk Q).eq, mul_apply_eq_comp, ← hP, hφ,
+    ← mul_apply_eq_comp, ← map_mul, mul_comm, map_mul, mul_apply_eq_comp]
 
 omit [Fintype F] in
 theorem bilin_aeval_left {V : Type*} [AddCommGroup V] [Module F V] (B : LinearMap.BilinForm F V)
@@ -140,13 +140,13 @@ theorem bilin_aeval_left {V : Type*} [AddCommGroup V] [Module F V] (B : LinearMa
     | zero => intro x y; rfl
     | succ n ih =>
       intro x y
-      rw [pow_succ', Module.End.mul_apply, hgg, ih, pow_succ, Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, hgg, ih, pow_succ, mul_apply_eq_comp]
   induction P using Polynomial.induction_on' with
   | add P Q hP hQ =>
     rw [map_add, map_add, LinearMap.add_apply, map_add, LinearMap.add_apply, hP, hQ,
       LinearMap.add_apply, map_add]
   | monomial n a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply, map_smul,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply, map_smul,
       LinearMap.smul_apply, hpow]
 
 theorem expand_card_pow (P : F[X]) (m : ℕ) :
@@ -174,8 +174,8 @@ theorem eq_one_or_eq_neg_one_of_isometry {V : Type*} [AddCommGroup V] [Module F 
   set g' := g ^ (s - 1) with hg'
   have hgg' : ∀ y, g (g' y) = y := by
     intro y
-    rw [← Module.End.mul_apply, hg', ← pow_succ', show s - 1 + 1 = s by have := hs.two_le; omega,
-      hgs, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hg', ← pow_succ', show s - 1 + 1 = s by have := hs.two_le; omega,
+      hgs, one_apply_eq_self]
   have hgg : ∀ x y, B (g x) y = B x (g' y) := by
     intro x y
     conv_lhs => rw [← hgg' y]
@@ -201,7 +201,7 @@ theorem eq_one_or_eq_neg_one_of_isometry {V : Type*} [AddCommGroup V] [Module F 
     apply hy
     apply hB
     intro x
-    have h1 : k (k x) = 0 := by rw [← Module.End.mul_apply, hk2, LinearMap.zero_apply]
+    have h1 : k (k x) = 0 := by rw [← mul_apply_eq_comp, hk2, LinearMap.zero_apply]
     rw [← hkB, ← hkB, h1, map_zero, LinearMap.zero_apply]
   have hkk : k ^ N = k := by
     set M := Fintype.card F ^ 2 ^ (e - 1) with hM
@@ -224,16 +224,16 @@ theorem eq_one_or_eq_neg_one_of_isometry {V : Type*} [AddCommGroup V] [Module F 
     rw [bilin_aeval_left B hgg, hkN, hkk]
   have hk1 : k * k = 1 := by
     refine LinearMap.ext fun y => ?_
-    rw [Module.End.one_apply, Module.End.mul_apply]
+    rw [one_apply_eq_self, mul_apply_eq_comp]
     apply sub_eq_zero.1
     apply hB
     intro x
     rw [map_sub, ← hadj, hkB, sub_self]
   have hinv : LinearMap.ker (k - 1) ≤ (LinearMap.ker (k - 1)).comap g := by
     intro v hv
-    rw [Submodule.mem_comap, LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply,
-      ← Module.End.mul_apply, ← hgk.eq, Module.End.mul_apply]
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
+    rw [Submodule.mem_comap, LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
+      ← mul_apply_eq_comp, ← hgk.eq, mul_apply_eq_comp]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     rw [hv, sub_self]
   rcases hirr _ hinv with hbot | htop
   · right
@@ -242,14 +242,14 @@ theorem eq_one_or_eq_neg_one_of_isometry {V : Type*} [AddCommGroup V] [Module F 
     refine LinearMap.ext fun v => ?_
     obtain ⟨w, rfl⟩ := hsurj v
     have h1 : (k + 1) ((k - 1) w) = 0 := by
-      rw [← Module.End.mul_apply, add_mul, mul_sub, mul_sub, hk1, one_mul, mul_one, one_mul,
+      rw [← mul_apply_eq_comp, add_mul, mul_sub, mul_sub, hk1, one_mul, mul_one, one_mul,
         sub_add_sub_cancel, sub_self, LinearMap.zero_apply]
-    rw [LinearMap.add_apply, Module.End.one_apply, add_eq_zero_iff_eq_neg] at h1
-    rw [h1, LinearMap.neg_apply, Module.End.one_apply]
+    rw [LinearMap.add_apply, one_apply_eq_self, add_eq_zero_iff_eq_neg] at h1
+    rw [h1, LinearMap.neg_apply, one_apply_eq_self]
   · left
     refine LinearMap.ext fun v => ?_
     have hv : v ∈ LinearMap.ker (k - 1) := htop ▸ Submodule.mem_top
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, sub_eq_zero] at hv
-    rw [hv, Module.End.one_apply]
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
+    rw [hv, one_apply_eq_self]
 
 end CFSG.ComponentClassification.CatFactsL4U4

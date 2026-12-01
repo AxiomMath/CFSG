@@ -284,7 +284,7 @@ theorem heRK_sound {g : Array (Array Nat)} {G GI PS PSI : Nat → Nat}
   ·
     unfold heRWitOKG
     simp only [hW, commutesA, compA_mul, eqA_beq, hC, canon_mul, h6, h7]
-    all_goals decide
+    decide
   ·
     unfold heRCentOKG
     have hl : heRCentWords.length = 4 := rfl
@@ -297,7 +297,7 @@ theorem heRK_sound {g : Array (Array Nat)} {G GI PS PSI : Nat → Nat}
     obtain ⟨hpk, hc1, hc2⟩ := h
     simp only [hW, commutesA, compA_mul, eqA_beq, hC, CFSG.KC.LQT.Cov.T.invCand_unpack hpk,
       CFSG.KS.Raw.Orb.isInvA_unpack hpk, canon_mul, hc1, hc2]
-    all_goals decide
+    decide
   ·
     unfold heRK4 at hK4
     rw [andB_eq_he, Bool.and_eq_true] at hK4

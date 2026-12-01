@@ -60,7 +60,7 @@ theorem mem_range_of_pow_four_eq (ι : GaloisField 2 (2 * 1) →+* GaloisField 2
     rw [Nat.card_eq_fintype_card] at this
     simpa using this
   have hne : (Polynomial.X ^ 4 - Polynomial.X : Polynomial (GaloisField 2 (2 * p))) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero _ (by norm_num)
+    Polynomial.X_pow_sub_X_ne_zero (by norm_num)
   have key := Polynomial.card_le_degree_of_subset_roots
     (p := (Polynomial.X ^ 4 - Polynomial.X : Polynomial (GaloisField 2 (2 * p))))
     (Z := insert y (Finset.univ.image ι)) (fun x hx => by
@@ -71,7 +71,7 @@ theorem mem_range_of_pow_four_eq (ι : GaloisField 2 (2 * 1) →+* GaloisField 2
       · simp [pow_four_map ι z])
   rw [Finset.card_insert_of_notMem (by simpa using hyr),
     Finset.card_image_of_injective _ ι.injective, Finset.card_univ, hcard,
-    FiniteField.X_pow_card_sub_X_natDegree_eq _ (by norm_num)] at key
+    Polynomial.natDegree_X_pow_sub_X (by norm_num)] at key
   omega
 
 theorem frob4_comp (ι : GaloisField 2 (2 * 1) →+* GaloisField 2 (2 * p)) :

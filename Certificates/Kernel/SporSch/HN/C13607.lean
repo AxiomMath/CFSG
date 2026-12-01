@@ -58,7 +58,8 @@ theorem card_centralizer_uP : Nat.card (centralizer ({uP} : Set HP)) ≤ 11 := b
   refine card_le_of_le ?_
   rintro _ ⟨c, hc, rfl⟩
   rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hc
-  rw [mem_centralizer_singleton_iff, ← phiP_u, ← map_mul, ← map_mul, hc]
+  rw [mem_centralizer_singleton_iff, ← phiP_u]
+  exact hc.map phiP
 
 theorem not_sq_dvd : ¬ 11 ^ 2 ∣ Nat.card HP := by
   rw [rhoH_injective_card.2]

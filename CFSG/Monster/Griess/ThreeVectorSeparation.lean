@@ -20,7 +20,7 @@ theorem shortEig_injective_iff (a : symMat) :
     Function.Injective (shortEig a) ↔ ∀ c d : ShortIdx,
       qf c (a : Matrix (Fin 24) (Fin 24) ℚ) = qf d (a : Matrix (Fin 24) (Fin 24) ℚ) → c = d := by
   refine forall_congr' fun c => forall_congr' fun d => ?_
-  rw [shortEig, shortEig, div_left_inj' (by norm_num : (8 : ℚ) ≠ 0)]
+  rw [shortEig, shortEig, div_left_inj₀ (by norm_num : (8 : ℚ) ≠ 0)]
 
 @[expose] noncomputable def inXₗ : SpaceX →ₗ[ℚ] SpaceB :=
   LinearMap.inr ℚ symMat (SpaceX × SpaceW) ∘ₗ LinearMap.inl ℚ SpaceX SpaceW
@@ -44,7 +44,7 @@ theorem pow_gmul_inA_inX (a : symMat) (n : ℕ) (x : SpaceX) :
   induction n generalizing x with
   | zero => simp [inX]
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, gmul_inA_inX_shortEig, ih]
+    rw [pow_succ, mul_apply_eq_comp, gmul_inA_inX_shortEig, ih]
     congr 1
     funext c
     ring
@@ -59,7 +59,7 @@ theorem aeval_gmul_inA_inX (a : symMat) (p : Polynomial ℚ) (x : SpaceX) :
     funext c
     simp [add_mul]
   | monomial n r =>
-    rw [Polynomial.aeval_monomial, Module.End.mul_apply, pow_gmul_inA_inX,
+    rw [Polynomial.aeval_monomial, mul_apply_eq_comp, pow_gmul_inA_inX,
       Module.algebraMap_end_apply]
     refine Prod.ext (smul_zero _) (Prod.ext ?_ (smul_zero _))
     funext c
@@ -105,7 +105,7 @@ theorem fix_inX_single {h : SpaceB ≃ₗ[ℚ] SpaceB} (hh : IsAlgAut h) {a : sy
   have h1 : h (Polynomial.aeval L p (inX β)) = Polynomial.aeval L p (inX β) := by
     have := LinearMap.congr_fun
       (commute_aeval (A := Module.End ℚ SpaceB) _ L hcomm p).eq (inX β)
-    rw [Module.End.mul_apply, Module.End.mul_apply] at this
+    rw [mul_apply_eq_comp, mul_apply_eq_comp] at this
     change h (Polynomial.aeval L p (inX β)) = Polynomial.aeval L p (h (inX β)) at this
     rw [this, hb]
   rw [key, map_smul] at h1

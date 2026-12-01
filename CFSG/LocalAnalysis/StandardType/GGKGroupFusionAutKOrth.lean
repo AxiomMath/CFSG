@@ -15,16 +15,16 @@ open Matrix Subgroup QuadraticMap CFSG.ComponentClassification.CatalogueBOrthogo
 theorem ggNot_three_dvd_card_abelianization {K : Type} [Field K] [Finite K] {ι : Type}
     [Fintype ι] [DecidableEq ι] {d ℓ : ℕ} (e : ι ≃ Fin d) (Q₀ : QuadraticForm K (ι → K))
     (hab : IsometryAbelianizationBound ℓ Q₀) :
-    ¬ 3 ∣ Nat.card (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) := by
-  have : Finite (Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) := inferInstance
-  have : Finite (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
+    ¬ 3 ∣ Nat.card (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) := by
+  have : Finite (Group.Abelianization (matrixIsometries (reindexQuadraticForm e Q₀))) := inferInstance
+  have : Finite (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
     Finite.of_equiv _ (MulEquiv.abelianizationCongr (matrixIsometriesReindexEquiv e Q₀)).toEquiv
   rw [card_abelianization_matrixIsometries_reindex]
-  have : CFSG.IsElementaryAbelian 2 (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
+  have : CFSG.IsElementaryAbelian 2 (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)) :=
     hab.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (CFSG.IsElementaryAbelian.isPGroup 2
-    (Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)))
+    (Group.Abelianization (TauCeti.QuadraticMap.orthogonalGroup Q₀)))
   rw [hk]
   intro h3
   have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
@@ -36,7 +36,7 @@ section Generic
 variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
 theorem ggOrthD_relIndex_inner_not_dvd_three [Finite K] (hQ : ∃ v, Q v ≠ 0)
-    (hab : ¬ 3 ∣ Nat.card (Abelianization (matrixIsometries Q))) :
+    (hab : ¬ 3 ∣ Nat.card (Group.Abelianization (matrixIsometries Q))) :
     ¬ 3 ∣ (CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q)).relIndex (orthD Q) := by
   have h1 : CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) ≤

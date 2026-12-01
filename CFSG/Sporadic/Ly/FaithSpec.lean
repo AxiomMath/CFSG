@@ -26,7 +26,7 @@ theorem fold7_eq (f : ℕ → ℕ) :
 
 theorem toMat_keyTensor (key : ByteArray) : toMat 5 111 (keyTensor key) = keyT key := by
   ext i j
-  simp only [toMat, of_apply, keyT, mul_apply, transpose_apply, keyU, keyC]
+  simp only [toMat, of_apply, keyT, Matrix.mul_apply, Matrix.transpose_apply, keyU, keyC]
   unfold keyTensor
   simp only
   rw [getElem!_ofFn _ i.isLt, getElem!_ofFn _ j.isLt, ZMod.natCast_mod, fold7_eq]
@@ -113,21 +113,24 @@ theorem toMat_faithN (Z : Array (Array (Array ℕ))) (ab : ℕ × ℕ) (mu : ℕ
       toMat 5 111 Z[ab.1]! * toMat 5 111 Z[ab.2]! - (mu : ZMod 5) • 1 := by
   ext i j
   rw [← toMat_mulM]
-  simp only [toMat, of_apply, Matrix.sub_apply, Matrix.smul_apply, one_apply, smul_eq_mul]
+  simp only [toMat, of_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
   unfold faithN
   simp only
   rw [getElem!_ofFn _ i.isLt, getElem!_ofFn _ j.isLt, ZMod.natCast_mod, Nat.cast_add]
   by_cases e : i = j
   · subst e
-    rw [ite_eq_left rfl, ite_eq_left rfl, mul_one, Nat.cast_sub (by omega), ZMod.natCast_self,
-      zero_sub, ← sub_eq_add_neg, ZMod.natCast_mod]
-  · rw [ite_eq_right (fun h => e (Fin.ext h)), ite_eq_right e, mul_zero, sub_zero, Nat.cast_zero,
-      add_zero]
+    have h : mu % 5 ≤ 5 := by omega
+    simp only [Matrix.one_apply, ite_true, mul_one, Nat.cast_sub h]
+    rw [ZMod.natCast_mod, ZMod.natCast_self, zero_sub]
+    ring
+  · have hne : ¬ (i.val = j.val) := fun h => e (Fin.ext h)
+    simp only [Matrix.one_apply, ite_eq_right hne, ite_eq_right e, Nat.cast_zero,
+      mul_zero, sub_zero, add_zero]
 
 theorem toMat_faithP (v w : Array ℕ) :
     toMat 5 111 (faithP v w) = 1 - Matrix.vecMulVec (toVec 5 111 v) (toVec 5 111 w) := by
   ext i j
-  simp only [toMat, of_apply, Matrix.sub_apply, one_apply, vecMulVec_apply, toVec]
+  simp only [toMat, of_apply, Matrix.sub_apply, vecMulVec_apply, toVec]
   unfold faithP
   rw [getElem!_ofFn _ i.isLt, getElem!_ofFn _ j.isLt, ZMod.natCast_mod, Nat.cast_add,
     Nat.cast_mul, Nat.cast_mul]
@@ -135,9 +138,10 @@ theorem toMat_faithP (v w : Array ℕ) :
   rw [h4]
   by_cases e : i = j
   · subst e
-    rw [ite_eq_left rfl, ite_eq_left rfl, Nat.cast_one]
+    simp only [Matrix.one_apply, ite_true, Nat.cast_one]
     ring
-  · rw [ite_eq_right (fun h => e (Fin.ext h)), ite_eq_right e, Nat.cast_zero]
+  · have hne : ¬ (i.val = j.val) := fun h => e (Fin.ext h)
+    simp only [Matrix.one_apply, ite_eq_right hne, ite_eq_right e, Nat.cast_zero]
     ring
 
 theorem scalar_of_commute {qkeys : Array ByteArray} {F Y Cinv : Array (Array ℕ)}

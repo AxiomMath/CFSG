@@ -69,9 +69,11 @@ theorem IsRankOneFixedRoot.sq_eq_one_of_mem_centralizer (h : IsRankOneFixedRoot 
   have ht' : orderOf (e ⟨t, htS⟩) = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, ht]
   have hx' : e ⟨x, hxS⟩ ∈ centralizer ({e ⟨t, htS⟩} : Set _) := by
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff]
+    show e ⟨x, hxS⟩ * e ⟨t, htS⟩ = e ⟨t, htS⟩ * e ⟨x, hxS⟩
+    rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (mem_centralizer_singleton_iff.1 hxt)
+    exact Subtype.ext (mem_centralizer_singleton_iff.1 hxt).eq
   have h2 := CFSG.Walter.psl2_sq_eq_one_of_mem_centralizer_of_charTwo ht' hx'
   rw [← map_pow, MulEquiv.map_eq_one_iff] at h2
   exact congrArg Subtype.val h2

@@ -162,9 +162,9 @@ theorem exists_mem_radGen_apply_eq_pair (hq : q.polarBilin.Nondegenerate)
   obtain ⟨t, ht, htp⟩ := exists_mem_radFix_apply_eq hq hp'0 hp' hp'F hgp₁F hp₁'F hgp₁ hp₁'
     hp'gp₁ hpp₁'
   refine ⟨t * g, mul_mem (radFix_le_radGen hp'F hp'0 hp' ht) hg, ?_, ?_⟩
-  · rw [LinearEquiv.mul_apply, hgp]
+  · rw [mul_apply_eq_comp, hgp]
     exact ht.1.2.1
-  · rw [LinearEquiv.mul_apply, htp]
+  · rw [mul_apply_eq_comp, htp]
 
 theorem exists_mem_radFix_inv_mul_mem (hq : q.polarBilin.Nondegenerate)
     {F : Submodule (ZMod 2) V} {p p₁ : V} (hpF : p ∈ perp q F) (hp₁F : p₁ ∈ perp q F)
@@ -179,10 +179,10 @@ theorem exists_mem_radFix_inv_mul_mem (hq : q.polarBilin.Nondegenerate)
   obtain ⟨t, ht, htp₁⟩ := exists_mem_radFix_apply_eq hq hp0 hp hpF hp₁F hgp₁F hp₁ hgp₁ hpp₁ hpgp₁
   have htΩ := radFix_le_omegaFix hq hp0 hp ht
   refine ⟨t, ht, mem_omegaFix_sup_span_pair.mpr ⟨mul_mem (inv_mem htΩ) hg, ?_, ?_⟩⟩
-  · rw [LinearEquiv.mul_apply, hgp]
+  · rw [mul_apply_eq_comp, hgp]
     conv_lhs => rw [← ht.1.2.1]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t p
-  · rw [LinearEquiv.mul_apply, ← htp₁]
+  · rw [mul_apply_eq_comp, ← htp₁]
     exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t p₁
 
 theorem radFix_inf_omegaFix_eq_bot (hq : q.polarBilin.Nondegenerate) {F : Submodule (ZMod 2) V}

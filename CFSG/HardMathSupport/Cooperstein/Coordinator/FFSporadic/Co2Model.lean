@@ -104,7 +104,7 @@ theorem centralizer_mk_eq' {x : Γ} (hx : x ∈ P) :
     Subgroup.centralizer {(⟨x, hx⟩ : P)} = (P ⊓ Subgroup.centralizer {x}).subgroupOf P := by
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, Subtype.ext_iff]
   exact ⟨fun h => ⟨g.2, h⟩, fun h => h.2⟩
 
 theorem sup_eq_top_subgroupOf {S1 S2 : Subgroup Γ} (h1 : S1 ≤ P) (h2 : S2 ≤ P)

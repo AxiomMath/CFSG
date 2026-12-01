@@ -78,7 +78,7 @@ theorem eq_zero_of_forall_mulVec_eq [Finite K] (hK : ringChar K ≠ 2) {n : ℕ}
     intro i j
     have e := congrFun (congrFun hc i) j
     rw [vecMulVec_apply] at e
-    rw [e, Matrix.smul_apply, one_apply]
+    rw [e, Matrix.smul_apply, Matrix.one_apply]
     split_ifs <;> simp
   by_contra hv0
   obtain ⟨a, ha⟩ : ∃ a, v a ≠ 0 := by
@@ -167,7 +167,7 @@ variable {d : ℕ} {I : Finset (Fin d)}
 theorem mul_blockOn_apply_mem (D : Matrix (Fin d) (Fin d) K)
     (X : Matrix (Fin I.card) (Fin I.card) K) (x : Fin d) {y : Fin d} (hy : y ∈ I) :
     (D * blockOn K I X) x y = ∑ k, D x (I.equivFin.symm k) * X k (I.equivFin ⟨y, hy⟩) := by
-  rw [mul_apply, sum_eq_sum_equivFin _ fun z hz => by
+  rw [Matrix.mul_apply, sum_eq_sum_equivFin _ fun z hz => by
     rw [blockOn_apply_not_mem _ _ (Or.inl hz), ite_eq_right (fun h : z = y => hz (h ▸ hy)),
       mul_zero]]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -177,7 +177,7 @@ theorem mul_blockOn_apply_mem (D : Matrix (Fin d) (Fin d) K)
 theorem blockOn_mul_apply_mem (D : Matrix (Fin d) (Fin d) K)
     (X : Matrix (Fin I.card) (Fin I.card) K) {x : Fin d} (hx : x ∈ I) (y : Fin d) :
     (blockOn K I X * D) x y = ∑ k, X (I.equivFin ⟨x, hx⟩) k * D (I.equivFin.symm k) y := by
-  rw [mul_apply, sum_eq_sum_equivFin _ fun z hz => by
+  rw [Matrix.mul_apply, sum_eq_sum_equivFin _ fun z hz => by
     rw [blockOn_apply_not_mem _ _ (Or.inr hz), ite_eq_right (fun h : x = z => hz (h ▸ hx)),
       zero_mul]]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -187,7 +187,7 @@ theorem blockOn_mul_apply_mem (D : Matrix (Fin d) (Fin d) K)
 theorem mul_blockOn_apply_not_mem (D : Matrix (Fin d) (Fin d) K)
     (X : Matrix (Fin I.card) (Fin I.card) K) (x : Fin d) {y : Fin d} (hy : y ∉ I) :
     (D * blockOn K I X) x y = D x y := by
-  rw [mul_apply, Finset.sum_eq_single y]
+  rw [Matrix.mul_apply, Finset.sum_eq_single y]
   · rw [blockOn_apply_not_mem _ _ (Or.inr hy), ite_eq_left rfl, mul_one]
   · intro z _ hzy
     rw [blockOn_apply_not_mem _ _ (Or.inr hy), ite_eq_right hzy, mul_zero]
@@ -196,7 +196,7 @@ theorem mul_blockOn_apply_not_mem (D : Matrix (Fin d) (Fin d) K)
 theorem blockOn_mul_apply_not_mem (D : Matrix (Fin d) (Fin d) K)
     (X : Matrix (Fin I.card) (Fin I.card) K) {x : Fin d} (hx : x ∉ I) (y : Fin d) :
     (blockOn K I X * D) x y = D x y := by
-  rw [mul_apply, Finset.sum_eq_single x]
+  rw [Matrix.mul_apply, Finset.sum_eq_single x]
   · rw [blockOn_apply_not_mem _ _ (Or.inl hx), ite_eq_left rfl, one_mul]
   · intro z _ hzx
     rw [blockOn_apply_not_mem _ _ (Or.inl hx), ite_eq_right (Ne.symm hzx), zero_mul]
@@ -225,7 +225,7 @@ theorem eq_of_commute_oBlock [Finite K] (hK : ringChar K ≠ 2) {w : Fin d → K
       rw [mul_blockOn_apply_mem _ _ _ (I.equivFin.symm b).2,
         blockOn_mul_apply_mem _ _ (I.equivFin.symm a).2] at h
       simp only [Subtype.coe_eta, Equiv.apply_symm_apply] at h
-      simpa only [mul_apply, of_apply] using h
+      simpa only [Matrix.mul_apply, of_apply] using h
   have hcol : ∀ y ∉ I, ∀ k, D (I.equivFin.symm k) y = 0 := by
     intro y hy
     have h0 := eq_zero_of_forall_mulVec_eq hK hI hR (v := fun k => D (I.equivFin.symm k) y)
@@ -256,7 +256,7 @@ theorem eq_of_commute_oBlock [Finite K] (hK : ringChar K ≠ 2) {w : Fin d → K
   · have hye : y = I.equivFin.symm (I.equivFin ⟨y, hy⟩) := by simp
     have h1 := congrFun (congrFun hc (I.equivFin ⟨x, hx⟩)) (I.equivFin ⟨y, hy⟩)
     have h2' := congrFun (congrFun hc (I.equivFin ⟨y, hy⟩)) (I.equivFin ⟨x, hx⟩)
-    simp only [of_apply, Equiv.symm_apply_apply, Matrix.smul_apply, one_apply,
+    simp only [of_apply, Equiv.symm_apply_apply, Matrix.smul_apply, Matrix.one_apply,
       EmbeddingLike.apply_eq_iff_eq, Subtype.mk.injEq, smul_eq_mul, mul_ite, mul_one,
       mul_zero] at h1 h2'
     exact ⟨h1, h2'⟩

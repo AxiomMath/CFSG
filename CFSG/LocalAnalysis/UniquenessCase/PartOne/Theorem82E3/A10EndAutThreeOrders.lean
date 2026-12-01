@@ -101,7 +101,7 @@ private lemma factorization_three_pow_sub_one_of_mod_three_eq_one {q k : ℕ} (h
   have h3 : ¬ 3 ∣ q := by omega
   have hd : 3 ∣ q - 1 := by omega
   have hlt : 1 < q := by omega
-  have h := padicValNat.pow_sub_pow (p := 3) (x := q) (y := 1) (by decide) hlt
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := q) (y := 1) (by decide) hlt
     (by simpa using hd) h3 (n := k) hk
   rw [one_pow] at h
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
@@ -113,7 +113,7 @@ private lemma factorization_three_pow_add_one_of_mod_three_eq_two {q k : ℕ} (h
     (q ^ k + 1).factorization 3 = (q + 1).factorization 3 + k.factorization 3 := by
   have h3 : ¬ 3 ∣ q := by omega
   have hd : 3 ∣ q + 1 := by omega
-  have h := padicValNat.pow_add_pow (p := 3) (x := q) (y := 1) (by decide) (by simpa using hd)
+  have h := Nat.multiplicity_pow_add_pow (p := 3) (x := q) (y := 1) (by decide) (by simpa using hd)
     h3 (n := k) hk
   rw [one_pow] at h
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,
@@ -126,7 +126,7 @@ private lemma factorization_three_pow_two_mul_sub_one {q m : ℕ} (h3 : ¬ 3 ∣
   have hq2gt : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have hd : 3 ∣ q ^ 2 - 1 := three_dvd_sq_sub_one h3
   have h3q2 : ¬ 3 ∣ q ^ 2 := fun h => h3 (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
-  have h := padicValNat.pow_sub_pow (p := 3) (x := q ^ 2) (y := 1) (by decide) hq2gt
+  have h := Nat.multiplicity_pow_sub_pow (p := 3) (x := q ^ 2) (y := 1) (by decide) hq2gt
     (by simpa using hd) h3q2 (n := m) hm
   rw [one_pow, ← pow_mul] at h
   rw [Nat.factorization_def _ Nat.prime_three, Nat.factorization_def _ Nat.prime_three,

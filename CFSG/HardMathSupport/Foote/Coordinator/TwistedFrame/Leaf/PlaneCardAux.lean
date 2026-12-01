@@ -10,16 +10,31 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
 
 section Valuations
 
+/-- `padicValNat` form of `Nat.multiplicity_mul` (the old `padicValNat.mul`). -/
+theorem padicValNat_mul {p a b : ℕ} [Fact p.Prime] (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValNat p (a * b) = padicValNat p a + padicValNat p b := by
+  simpa only [Nat.padicValNat_def] using Nat.multiplicity_mul (p := p) ha hb
+
+/-- `padicValNat` form of `Nat.multiplicity_div'` (the old `padicValNat.div'`). -/
+theorem padicValNat_div' {p m b : ℕ} [Fact p.Prime] (cpm : Nat.Coprime p m) (dvd : m ∣ b) :
+    padicValNat p (b / m) = padicValNat p b := by
+  simpa only [Nat.padicValNat_def] using Nat.multiplicity_div' (p := p) cpm dvd
+
+/-- `padicValNat` form of `multiplicity_eq_zero_of_not_dvd`
+(the old `padicValNat.eq_zero_of_not_dvd`). -/
+theorem padicValNat_eq_zero_of_not_dvd {p n : ℕ} (h : ¬ p ∣ n) : padicValNat p n = 0 := by
+  simpa only [Nat.padicValNat_def] using multiplicity_eq_zero_of_not_dvd (a := p) (b := n) h
+
 variable {p q e : ℕ}
 
 theorem padicValNat_pow_sub_one_eq_zero [Fact p.Prime] (hq : 1 ≤ q)
     (hord : orderOf (q : ZMod p) = e) {m : ℕ} (hm : ¬ e ∣ m) :
     padicValNat p (q ^ m - 1) = 0 :=
-  padicValNat.eq_zero_of_not_dvd fun h => hm ((dvd_pow_sub_one_iff hq hord).1 h)
+  padicValNat_eq_zero_of_not_dvd fun h => hm ((dvd_pow_sub_one_iff hq hord).1 h)
 
 theorem padicValNat_pow_eq_zero_of_orderOf [Fact p.Prime] (he : 0 < e)
     (hord : orderOf (q : ZMod p) = e) (m : ℕ) : padicValNat p (q ^ m) = 0 :=
-  padicValNat.eq_zero_of_not_dvd fun h =>
+  padicValNat_eq_zero_of_not_dvd fun h =>
     not_dvd_of_orderOf he.ne' hord ((Fact.out : p.Prime).dvd_of_dvd_pow h)
 
 theorem padicValNat_pow_sub_one_eq [Fact p.Prime] (hodd : Odd p) (hq : 2 ≤ q)
@@ -41,7 +56,7 @@ theorem padicValNat_pow_add_one [Fact p.Prime] (hq : 2 ≤ q) {m : ℕ} (hm : 0 
     rw [h2]
     zify [h1, Nat.one_le_pow 2 (q ^ m) (by omega)]
     ring
-  rw [hfac, padicValNat.mul (pow_sub_one_ne_zero hq hm) (by omega),
+  rw [hfac, padicValNat_mul (pow_sub_one_ne_zero hq hm) (by omega),
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := m)
       (fun h => by have := Nat.le_of_dvd hm h; omega), zero_add]
 
@@ -53,7 +68,7 @@ theorem padicValNat_pow_eight_add [Fact p.Prime] (hq : 2 ≤ q)
   have hfac : q ^ 12 - 1 = (q ^ 4 - 1) * (q ^ 8 + q ^ 4 + 1) := by
     zify [h1, h3]
     ring
-  rw [hfac, padicValNat.mul (pow_sub_one_ne_zero hq (by norm_num)) (by omega),
+  rw [hfac, padicValNat_mul (pow_sub_one_ne_zero hq (by norm_num)) (by omega),
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 4) (by norm_num), zero_add]
 
 
@@ -100,8 +115,8 @@ theorem padicValNat_ordF4_of_orderOf_eq_six (hp : p.Prime) (hp5 : 5 ≤ p) (hq :
   have m2 := mul_ne_zero m1 (hne 8 (by norm_num))
   have m3 := mul_ne_zero m2 (hne 6 (by norm_num))
   unfold CFSG.Open.ordF4
-  rw [padicValNat.mul m3 (hne 2 (by norm_num)), padicValNat.mul m2 (hne 6 (by norm_num)),
-    padicValNat.mul m1 (hne 8 (by norm_num)), padicValNat.mul n24 (hne 12 (by norm_num)),
+  rw [padicValNat_mul m3 (hne 2 (by norm_num)), padicValNat_mul m2 (hne 6 (by norm_num)),
+    padicValNat_mul m1 (hne 8 (by norm_num)), padicValNat_mul n24 (hne 12 (by norm_num)),
     v24, v8, v2, v12]
   omega
 
@@ -137,10 +152,10 @@ theorem padicValNat_ordE6_of_orderOf_eq_six (hp : p.Prime) (hp5 : 5 ≤ p) (hq :
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 3 (q - 1))
       ((Nat.Prime.coprime_iff_not_dvd hp).2 (Nat.not_dvd_of_pos_of_lt (by norm_num) (by omega)))
   unfold CFSG.Open.ordE6
-  rw [padicValNat.div' hcop hdvd, padicValNat.mul m5 (hne 2 (by norm_num)),
-    padicValNat.mul m4 (hne 5 (by norm_num)), padicValNat.mul m3 (hne 6 (by norm_num)),
-    padicValNat.mul m2 (hne 8 (by norm_num)), padicValNat.mul m1 (hne 9 (by norm_num)),
-    padicValNat.mul n36 (hne 12 (by norm_num)), v36, v9, v8, v5, v2, v12]
+  rw [padicValNat_div' hcop hdvd, padicValNat_mul m5 (hne 2 (by norm_num)),
+    padicValNat_mul m4 (hne 5 (by norm_num)), padicValNat_mul m3 (hne 6 (by norm_num)),
+    padicValNat_mul m2 (hne 8 (by norm_num)), padicValNat_mul m1 (hne 9 (by norm_num)),
+    padicValNat_mul n36 (hne 12 (by norm_num)), v36, v9, v8, v5, v2, v12]
   omega
 
 theorem padicValNat_ordE8_of_orderOf_eq_ten (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 2 ≤ q)
@@ -176,10 +191,10 @@ theorem padicValNat_ordE8_of_orderOf_eq_ten (hp : p.Prime) (hp5 : 5 ≤ p) (hq :
   have m6 := mul_ne_zero m5 (hne 12 (by norm_num))
   have m7 := mul_ne_zero m6 (hne 8 (by norm_num))
   unfold CFSG.Open.ordE8
-  rw [padicValNat.mul m7 (hne 2 (by norm_num)), padicValNat.mul m6 (hne 8 (by norm_num)),
-    padicValNat.mul m5 (hne 12 (by norm_num)), padicValNat.mul m4 (hne 14 (by norm_num)),
-    padicValNat.mul m3 (hne 18 (by norm_num)), padicValNat.mul m2 (hne 20 (by norm_num)),
-    padicValNat.mul m1 (hne 24 (by norm_num)), padicValNat.mul n120 (hne 30 (by norm_num)),
+  rw [padicValNat_mul m7 (hne 2 (by norm_num)), padicValNat_mul m6 (hne 8 (by norm_num)),
+    padicValNat_mul m5 (hne 12 (by norm_num)), padicValNat_mul m4 (hne 14 (by norm_num)),
+    padicValNat_mul m3 (hne 18 (by norm_num)), padicValNat_mul m2 (hne 20 (by norm_num)),
+    padicValNat_mul m1 (hne 24 (by norm_num)), padicValNat_mul n120 (hne 30 (by norm_num)),
     v120, v24, v18, v14, v12, v8, v2, v30, v20]
   omega
 
@@ -212,10 +227,10 @@ theorem padicValNat_ordE8_of_orderOf_eq_twelve (hp : p.Prime) (hp5 : 5 ≤ p) (h
   have m6 := mul_ne_zero m5 (hne 12 (by norm_num))
   have m7 := mul_ne_zero m6 (hne 8 (by norm_num))
   unfold CFSG.Open.ordE8
-  rw [padicValNat.mul m7 (hne 2 (by norm_num)), padicValNat.mul m6 (hne 8 (by norm_num)),
-    padicValNat.mul m5 (hne 12 (by norm_num)), padicValNat.mul m4 (hne 14 (by norm_num)),
-    padicValNat.mul m3 (hne 18 (by norm_num)), padicValNat.mul m2 (hne 20 (by norm_num)),
-    padicValNat.mul m1 (hne 24 (by norm_num)), padicValNat.mul n120 (hne 30 (by norm_num)),
+  rw [padicValNat_mul m7 (hne 2 (by norm_num)), padicValNat_mul m6 (hne 8 (by norm_num)),
+    padicValNat_mul m5 (hne 12 (by norm_num)), padicValNat_mul m4 (hne 14 (by norm_num)),
+    padicValNat_mul m3 (hne 18 (by norm_num)), padicValNat_mul m2 (hne 20 (by norm_num)),
+    padicValNat_mul m1 (hne 24 (by norm_num)), padicValNat_mul n120 (hne 30 (by norm_num)),
     v120, v30, v24, v20, v18, v14, v8, v2]
   omega
 
@@ -223,8 +238,8 @@ theorem padicValNat_suThree (hp : p.Prime) (hq : 2 ≤ q) (hord : orderOf (q : Z
     padicValNat p (q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1))) = padicValNat p (q ^ 6 - 1) := by
   have := Fact.mk hp
   have hne2 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero hq (by norm_num)
-  rw [padicValNat.mul (pow_ne_zero _ (by omega)) (mul_ne_zero hne2 (by omega)),
-    padicValNat.mul hne2 (by omega), padicValNat_pow_eq_zero_of_orderOf (by norm_num) hord,
+  rw [padicValNat_mul (pow_ne_zero _ (by omega)) (mul_ne_zero hne2 (by omega)),
+    padicValNat_mul hne2 (by omega), padicValNat_pow_eq_zero_of_orderOf (by norm_num) hord,
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 2) (by norm_num),
     padicValNat_pow_add_one hq (m := 3) (by norm_num) (by simpa using hord)]
   simp
@@ -234,8 +249,8 @@ theorem padicValNat_slThreeSq (hp : p.Prime) (hq : 2 ≤ q) (hord : orderOf (q :
   have := Fact.mk hp
   have hne4 : q ^ 4 - 1 ≠ 0 := pow_sub_one_ne_zero hq (by norm_num)
   have hne6 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero hq (by norm_num)
-  rw [padicValNat.mul (pow_ne_zero _ (by omega)) (mul_ne_zero hne4 hne6),
-    padicValNat.mul hne4 hne6, padicValNat_pow_eq_zero_of_orderOf (by norm_num) hord,
+  rw [padicValNat_mul (pow_ne_zero _ (by omega)) (mul_ne_zero hne4 hne6),
+    padicValNat_mul hne4 hne6, padicValNat_pow_eq_zero_of_orderOf (by norm_num) hord,
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 4) (by norm_num)]
   simp
 
@@ -246,17 +261,17 @@ theorem padicValNat_suFive (hp : p.Prime) (hq : 2 ≤ q) (hord : orderOf (q : ZM
   have hne2 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero hq (by norm_num)
   have hne4 : q ^ 4 - 1 ≠ 0 := pow_sub_one_ne_zero hq (by norm_num)
   have h3 : padicValNat p (q ^ 3 + 1) = 0 := by
-    refine padicValNat.eq_zero_of_not_dvd fun h => ?_
+    refine padicValNat_eq_zero_of_not_dvd fun h => ?_
     have h6 : p ∣ q ^ 6 - 1 := by
       have := pow_two_mul_sub_one (q := q) (by omega) 3
       rw [show 2 * 3 = 6 by norm_num] at this
       rw [this]
       exact Dvd.dvd.mul_left h _
     exact absurd ((dvd_pow_sub_one_iff (by omega) hord).1 h6) (by norm_num)
-  rw [padicValNat.mul (pow_ne_zero _ (by omega))
+  rw [padicValNat_mul (pow_ne_zero _ (by omega))
       (mul_ne_zero (mul_ne_zero hne2 (by omega)) (mul_ne_zero hne4 (by omega))),
-    padicValNat.mul (mul_ne_zero hne2 (by omega)) (mul_ne_zero hne4 (by omega)),
-    padicValNat.mul hne2 (by omega), padicValNat.mul hne4 (by omega),
+    padicValNat_mul (mul_ne_zero hne2 (by omega)) (mul_ne_zero hne4 (by omega)),
+    padicValNat_mul hne2 (by omega), padicValNat_mul hne4 (by omega),
     padicValNat_pow_eq_zero_of_orderOf (by norm_num) hord,
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 2) (by norm_num),
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 4) (by norm_num), h3,
@@ -271,8 +286,8 @@ theorem padicValNat_trialityD4 (hp : p.Prime) (hq : 2 ≤ q) (hord : orderOf (q 
   have n12 : q ^ 12 ≠ 0 := pow_ne_zero _ (by omega)
   have n8 : q ^ 8 + q ^ 4 + 1 ≠ 0 := by omega
   unfold CFSG.Open.ordTrialityD4
-  rw [padicValNat.mul (mul_ne_zero (mul_ne_zero n12 n8) hne6) hne2,
-    padicValNat.mul (mul_ne_zero n12 n8) hne6, padicValNat.mul n12 n8,
+  rw [padicValNat_mul (mul_ne_zero (mul_ne_zero n12 n8) hne6) hne2,
+    padicValNat_mul (mul_ne_zero n12 n8) hne6, padicValNat_mul n12 n8,
     padicValNat_pow_eq_zero_of_orderOf (by norm_num) hord,
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 6) (by norm_num),
     padicValNat_pow_sub_one_eq_zero (by omega) hord (m := 2) (by norm_num),

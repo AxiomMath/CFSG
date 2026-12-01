@@ -95,10 +95,10 @@ theorem two_mul_rk_commV_of_inv_fpf {W : Type} [CommGroup W] [Finite W]
   have h4 : (4 : ℕ) ^ k = 2 ^ (2 * k) := by rw [pow_mul]; norm_num
   have hrkW : rk W = 2 * k := by
     show padicValNat 2 (Nat.card W) = 2 * k
-    rw [hk', h4, padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, hk', h4, Nat.multiplicity_prime_pow]
   have hrkI : rkIdx (fixV (Subgroup.zpowers t)) = k := by
     show padicValNat 2 (fixV (Subgroup.zpowers t)).index = k
-    rw [hidx, padicValNat.prime_pow]
+    rw [Nat.padicValNat_def, hidx, Nat.multiplicity_prime_pow]
   rw [← rkIdx_fixV_zpowers, hrkI, hrkW]
 
 theorem inf_eq_bot_of_commute_isAlt_five {G : Type} [Group G] {L₁ L₂ : Subgroup G}

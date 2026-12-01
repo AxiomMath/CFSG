@@ -57,6 +57,6 @@ theorem certificate4033 :
       He4033.o2OK_of rfl He4033.om_eq.symm rfl He4033.ot_eq CFSG.KD.HeDc.heK_o2OK,
       fun _ hj _ hjj => CFSG.KD.HeDc.heK_Y_le_iff hj hjj, CFSG.KD.HeDc.dc_facts.1,
       CFSG.KD.HeDc.dc_facts.2⟩
-  exact ⟨hL.facts, CFSG.Quasithin.S151S9T.he_threeD_of_checks CFSG.KD.HeIdx.he_idx_ok⟩
+  exact ⟨hL.facts, CFSG.Quasithin.S151S9T.he_threeD_of_checks hL CFSG.KD.HeIdx.he_idx_ok⟩
 
 end Certificates

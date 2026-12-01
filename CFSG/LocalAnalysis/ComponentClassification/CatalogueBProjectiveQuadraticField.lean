@@ -55,7 +55,7 @@ theorem quadraticPolynomial_monic (lambda : K) : (quadraticPolynomial lambda).Mo
 
 theorem quadraticPolynomial_natDegree (lambda : K) :
     (quadraticPolynomial lambda).natDegree = 2 :=
-  natDegree_X_pow_sub_C
+  natDegree_X_pow_sub_C lambda
 
 theorem quadraticPolynomial_irreducible (lambda : K) (hns : ¬ IsSquare lambda) :
     Irreducible (quadraticPolynomial lambda) := by

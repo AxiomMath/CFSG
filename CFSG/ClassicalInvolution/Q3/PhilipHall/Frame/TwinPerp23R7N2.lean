@@ -68,7 +68,7 @@ theorem p23E7N2_proved : P23E7N2 n := by
   have hx'eZ : x⁻¹ * e * x⁻¹⁻¹ ∈ Z := hconjZ (Subgroup.inv_mem _ hx.2) hZd.he
   obtain ⟨C, hCdef⟩ : ∃ C : Subgroup Y, C = Subgroup.centralizer ({t} : Set Y) := ⟨_, rfl⟩
   have hmemC : ∀ c : Y, c ∈ C ↔ c * t = t * c := fun c => by
-    rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
+    rw [hCdef, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have htC : t ∈ C := (hmemC t).mpr rfl
   have heC : e ∈ C := (hmemC e).mpr hte.symm
   have hxC : x ∈ C := (hmemC x).mpr hxt

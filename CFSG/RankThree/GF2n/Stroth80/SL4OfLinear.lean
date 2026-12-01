@@ -91,7 +91,7 @@ theorem exists_sl4_of_linear [Finite K] (hV : Module.finrank K V = 4) (ψ : H �
     rw [det_matOf]
     have hc : ψ h ∈ commutator (V ≃ₗ[K] V) :=
       (Subgroup.commutator_mono le_top le_top) (hperf h)
-    have h1 := Abelianization.commutator_subset_ker (LinearEquiv.det (R := K) (M := V)) hc
+    have h1 := Group.Abelianization.commutator_le_ker (LinearEquiv.det (R := K) (M := V)) hc
     rw [MonoidHom.mem_ker] at h1
     rw [h1, Units.val_one]
   let η : H →* Matrix.SpecialLinearGroup (Fin 4) K :=

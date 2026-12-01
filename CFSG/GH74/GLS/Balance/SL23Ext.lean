@@ -383,7 +383,7 @@ theorem two_elt_mem_of_normal {M : Subgroup G} [M.Normal] {m : G} (hm : m ∈ M)
     obtain ⟨g₂, rfl⟩ := E.surj h₂
     have hc : ∀ g : G, ⁅g, m⁆ ∈ M := fun g => by
       rw [commutatorElement_def]
-      exact mul_mem (Subgroup.Normal.conj_mem inferInstance m hm g) (inv_mem hm)
+      exact mul_mem (Subgroup.Normal.conj_mem m hm g) (inv_mem hm)
     refine ⟨⁅g₁, m⁆ * ⁅g₂, m⁆, mul_mem (hc g₁) (hc g₂), ?_⟩
     rw [map_mul, map_commutatorElement, map_commutatorElement, ← hh]
   have hy4 : E.π y ∈ Q8 := E.pow_four_of_two_pow hy

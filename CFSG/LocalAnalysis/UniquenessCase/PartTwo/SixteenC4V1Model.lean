@@ -40,7 +40,7 @@ private theorem s16c4v1_mod_quadratic_roots (hK : Nat.card K = 4) {ω x : K}
 
 private theorem s16c4v1_mod_sigma_apply (hK : Nat.card K = 4)
     (hσ : IsUnitaryInvolution σ) (c : K) : σ c = c ^ 2 := by
-  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_card_eq_four hK
+  obtain ⟨ω, hω⟩ := TauCeti.exists_sq_add_self_add_one_eq_zero_of_natCard_eq_four hK
   have hω0 : ω ≠ 0 := by
     intro h0
     rw [h0] at hω
@@ -69,7 +69,7 @@ private theorem s16c4v1_mod_sigma_apply (hK : Nat.card K = 4)
     · by_cases hy1 : y = 1
       · rw [hy1, map_one]
       · have hy : y ^ 2 + y + 1 = 0 :=
-          TauCeti.sq_add_self_add_one_eq_zero hK hy0 hy1
+          (TauCeti.sq_add_self_add_one_eq_zero_iff_of_natCard_eq_four hK).mpr ⟨hy0, hy1⟩
         rcases s16c4v1_mod_quadratic_roots hK hω hy with h | h
         · rw [h, hsω]
         · rw [h, map_pow, hsω]
@@ -88,7 +88,7 @@ private theorem s16c4v1_mod_sigma_apply (hK : Nat.card K = 4)
     · by_cases hc1 : c = 1
       · rw [hc1, map_one, one_pow]
       · have hc : c ^ 2 + c + 1 = 0 :=
-          TauCeti.sq_add_self_add_one_eq_zero hK hc0 hc1
+          (TauCeti.sq_add_self_add_one_eq_zero_iff_of_natCard_eq_four hK).mpr ⟨hc0, hc1⟩
         rcases s16c4v1_mod_quadratic_roots hK hω hc with hcω | hcω
         · rw [hcω, h]
         · rw [hcω, hσw2]

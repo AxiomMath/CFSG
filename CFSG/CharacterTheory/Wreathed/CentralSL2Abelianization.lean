@@ -348,9 +348,9 @@ theorem matrixLayer_le_commutator (hb : b ≠ 1) :
     matrixLayer F b m hm heven Sigma hSigma ≤
       commutator (SemilinearExtension F b m hm heven Sigma hSigma) := by
   rintro h ⟨X, rfl⟩
-  rw [← Abelianization.ker_of]
+  rw [← Group.Abelianization.ker_of]
   exact matrixInclusion_trivial_in_abelian_image F b m hm heven Sigma hSigma hb
-    Abelianization.of X
+    Group.Abelianization.of X
 
 theorem fieldSubgroup_isCyclic [Finite F] : IsCyclic Sigma := by
   let : IsCyclic (F ≃+* F) :=
@@ -362,7 +362,7 @@ theorem commutator_le_matrixLayer [Finite F] :
       matrixLayer F b m hm heven Sigma hSigma := by
   let : IsCyclic Sigma := fieldSubgroup_isCyclic F Sigma
   rw [← psi_ker]
-  exact Abelianization.commutator_subset_ker (psi F b m hm heven Sigma hSigma)
+  exact Group.Abelianization.commutator_le_ker (psi F b m hm heven Sigma hSigma)
 
 theorem derived_eq_matrixLayer [Finite F] (hb : b ≠ 1) :
     commutator (SemilinearExtension F b m hm heven Sigma hSigma) =
@@ -382,7 +382,7 @@ theorem matrixQuotientEquiv_mk (h : SemilinearExtension F b m hm heven Sigma hSi
       psi F b m hm heven Sigma hSigma h := rfl
 
 @[expose] def abelianizationEquiv [Finite F] (hb : b ≠ 1) :
-    Abelianization (SemilinearExtension F b m hm heven Sigma hSigma) ≃*
+    Group.Abelianization (SemilinearExtension F b m hm heven Sigma hSigma) ≃*
       Multiplicative (ZMod m) × Sigma :=
   QuotientGroup.liftEquiv _ (psi_surjective F b m hm heven Sigma hSigma)
     ((derived_eq_matrixLayer F b m hm heven Sigma hSigma hb).trans
@@ -390,11 +390,11 @@ theorem matrixQuotientEquiv_mk (h : SemilinearExtension F b m hm heven Sigma hSi
 
 theorem abelianizationEquiv_of [Finite F] (hb : b ≠ 1)
     (h : SemilinearExtension F b m hm heven Sigma hSigma) :
-    abelianizationEquiv F b m hm heven Sigma hSigma hb (Abelianization.of h) =
+    abelianizationEquiv F b m hm heven Sigma hSigma hb (Group.Abelianization.of h) =
       psi F b m hm heven Sigma hSigma h := rfl
 
 theorem abelianization_card [Finite F] (hb : b ≠ 1) :
-    Nat.card (Abelianization (SemilinearExtension F b m hm heven Sigma hSigma)) =
+    Nat.card (Group.Abelianization (SemilinearExtension F b m hm heven Sigma hSigma)) =
       m * Nat.card Sigma := by
   let : NeZero m := ⟨by omega⟩
   rw [Nat.card_congr (abelianizationEquiv F b m hm heven Sigma hSigma hb).toEquiv,
@@ -403,7 +403,7 @@ theorem abelianization_card [Finite F] (hb : b ≠ 1) :
 
 theorem abelianization_isCyclic [Finite F] (hb : b ≠ 1)
     (hcop : Nat.Coprime m (Nat.card Sigma)) :
-    IsCyclic (Abelianization (SemilinearExtension F b m hm heven Sigma hSigma)) := by
+    IsCyclic (Group.Abelianization (SemilinearExtension F b m hm heven Sigma hSigma)) := by
   let : NeZero m := ⟨by omega⟩
   let : IsCyclic Sigma := fieldSubgroup_isCyclic F Sigma
   apply (abelianizationEquiv F b m hm heven Sigma hSigma hb).isCyclic.mpr
@@ -415,7 +415,7 @@ theorem abelianization_isCyclic [Finite F] (hb : b ≠ 1)
 
 theorem abelianization_isCyclic_of_two_power [Finite F] (hb : b ≠ 1)
     (a : ℕ) (hm2 : m = 2 ^ a) (hd : Odd (Nat.card Sigma)) :
-    IsCyclic (Abelianization (SemilinearExtension F b m hm heven Sigma hSigma)) := by
+    IsCyclic (Group.Abelianization (SemilinearExtension F b m hm heven Sigma hSigma)) := by
   apply abelianization_isCyclic F b m hm heven Sigma hSigma hb
   rw [hm2]
   exact hd.coprime_two_left.pow_left a
@@ -592,12 +592,12 @@ theorem linearHom_factors (hb : b ≠ 1)
     ∃ g : Multiplicative (ZMod m) × Sigma →* ℂˣ,
       g.comp (psi F b m hm heven Sigma hSigma) = f := by
   let e := abelianizationEquiv F b m hm heven Sigma hSigma hb
-  refine ⟨(Abelianization.lift f).comp e.symm.toMonoidHom, ?_⟩
+  refine ⟨(Group.Abelianization.lift f).comp e.symm.toMonoidHom, ?_⟩
   apply MonoidHom.ext
   intro h
-  change Abelianization.lift f (e.symm (psi F b m hm heven Sigma hSigma h)) = f h
+  change Group.Abelianization.lift f (e.symm (psi F b m hm heven Sigma hSigma h)) = f h
   rw [← abelianizationEquiv_of F b m hm heven Sigma hSigma hb,
-    MulEquiv.symm_apply_apply, Abelianization.lift_apply_of]
+    MulEquiv.symm_apply_apply, Group.Abelianization.lift_apply_of]
 
 theorem residue_generator (n : ℕ) :
     ∀ j : Multiplicative (ZMod n),
@@ -894,12 +894,12 @@ theorem central_SL2_model_derived_subgroup_and_linear_characters
     (∀ (X : SpecialLinearGroup (Fin 2) F) (j : ZMod (2 * m)) (sigma : Sigma),
       psi F b m hmpos heven Sigma hSigma ⟨quotientClass F b m hmpos heven X j, sigma⟩ =
         (Multiplicative.ofAdd (ZMod.castHom (dvd_mul_left m 2) (ZMod m) j), sigma)) ∧
-    (∃ e : Abelianization H ≃* Multiplicative (ZMod m) × Sigma,
-      ∀ h, e (Abelianization.of h) = psi F b m hmpos heven Sigma hSigma h) ∧
+    (∃ e : Group.Abelianization H ≃* Multiplicative (ZMod m) × Sigma,
+      ∀ h, e (Group.Abelianization.of h) = psi F b m hmpos heven Sigma hSigma h) ∧
     IsCyclic Sigma ∧
-    Nat.card (Abelianization H) = m * Nat.card Sigma ∧
-    (Nat.Coprime m (Nat.card Sigma) → IsCyclic (Abelianization H)) ∧
-    (∀ a : ℕ, m = 2 ^ a → Odd (Nat.card Sigma) → IsCyclic (Abelianization H)) ∧
+    Nat.card (Group.Abelianization H) = m * Nat.card Sigma ∧
+    (Nat.Coprime m (Nat.card Sigma) → IsCyclic (Group.Abelianization H)) ∧
+    (∀ a : ℕ, m = 2 ^ a → Odd (Nat.card Sigma) → IsCyclic (Group.Abelianization H)) ∧
     (∀ (sigma0 : Sigma), (∀ sigma : Sigma, sigma ∈ Subgroup.zpowers sigma0) →
       ∀ (zetaM zetaD : ℂ), IsPrimitiveRoot zetaM m →
       IsPrimitiveRoot zetaD (Nat.card Sigma) →

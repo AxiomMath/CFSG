@@ -310,7 +310,7 @@ theorem eq_zero_of_conj (hX : finrank (ZMod 2) X = 3) (ψ : X →ₗ[ZMod 2] X)
   have h1 : h.symm.conj ψ = ψ + c • (1 : X →ₗ[ZMod 2] X) := by
     ext x
     simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      LinearEquiv.symm_symm, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+      LinearEquiv.symm_symm, LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
     exact hc x
   have h2 := LinearMap.trace_conj' ψ h.symm
   rw [h1, map_add, map_smul, LinearMap.trace_one, hX] at h2
@@ -553,8 +553,8 @@ theorem one : IsF ω V (1 : W ≃ₗ[ZMod 2] W) := ⟨fun _ _ => rfl, fun _ _ =>
 omit [FiniteDimensional (ZMod 2) W] in
 theorem mul {x y : W ≃ₗ[ZMod 2] W} (hx : IsF ω V x) (hy : IsF ω V y) : IsF ω V (x * y) :=
   ⟨fun u v => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hx.isom, hy.isom], fun v hv => by
-    rw [LinearEquiv.mul_apply, hy.triv v hv, hx.triv v hv]⟩
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hx.isom, hy.isom], fun v hv => by
+    rw [mul_apply_eq_comp, hy.triv v hv, hx.triv v hv]⟩
 
 omit [FiniteDimensional (ZMod 2) W] in
 theorem inv {x : W ≃ₗ[ZMod 2] W} (hx : IsF ω V x) : IsF ω V x⁻¹ :=
@@ -570,12 +570,12 @@ theorem conj {x g : W ≃ₗ[ZMod 2] W} (hx : IsF ω V x) (hg : ∀ u v, ω (g u
     (_hgV : ∀ v ∈ V, g v ∈ V) (hgV' : ∀ v ∈ V, g.symm v ∈ V) : IsF ω V (g * x * g⁻¹) :=
   ⟨fun u v => by
     have := hg (x (g.symm u)) (x (g.symm v))
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     show ω (g (x (g.symm u))) (g (x (g.symm v))) = ω u v
     rw [hg, hx.isom]
     have := hg (g.symm u) (g.symm v)
     simpa using this.symm, fun v hv => by
-    simp only [LinearEquiv.mul_apply]
+    simp only [mul_apply_eq_comp]
     show g (x (g.symm v)) = v
     rw [hx.triv _ (hgV' v hv)]
     simp⟩
@@ -636,7 +636,7 @@ theorem mul_sub {y : W ≃ₗ[ZMod 2] W} (hy : IsF ω V y) (u : W) :
   have h2 : x (y u) = x u + (y u - u) := by
     conv_lhs => rw [h1]
     rw [map_add, hx.triv _ hb]
-  rw [LinearEquiv.mul_apply, h2]
+  rw [mul_apply_eq_comp, h2]
   abel
 
 theorem theta_mul {y : W ≃ₗ[ZMod 2] W} (hy : IsF ω V y) (u : W) :
@@ -645,7 +645,7 @@ theorem theta_mul {y : W ≃ₗ[ZMod 2] W} (hy : IsF ω V y) (u : W) :
 
 theorem theta_inv (u : W) : ω (x⁻¹ u - u) u = ω (x u - u) u := by
   have h := hx.theta_mul D (hx.inv) u
-  rw [mul_inv_cancel, LinearEquiv.coe_one, id_eq, sub_self, map_zero, LinearMap.zero_apply] at h
+  rw [mul_inv_cancel, FunLike.coe_one_eq_id, id_eq, sub_self, map_zero, LinearMap.zero_apply] at h
   exact (zmod2_add_eq_zero h.symm).symm
 
 omit [FiniteDimensional (ZMod 2) W] D hx in

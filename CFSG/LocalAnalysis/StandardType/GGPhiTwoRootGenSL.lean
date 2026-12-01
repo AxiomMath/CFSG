@@ -123,7 +123,7 @@ private theorem specialLinearMap_injective
   ext i j
   have h1 := congrArg (fun X : SL2 (AlgebraicClosure K) =>
     (X : Matrix (Fin 2) (Fin 2) (AlgebraicClosure K)) i j) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply,
+  simp only [Matrix.SpecialLinearGroup.map_apply_coe, 
     Matrix.map_apply] at h1
   exact (algebraMap K (AlgebraicClosure K)).injective h1
 

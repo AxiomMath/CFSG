@@ -34,7 +34,7 @@ theorem exists_spDer_apply_eq_of_eq_one (hβ : β.IsAlt) (hnd : β.Nondegenerate
     spTransvection_mul_mem_spDer hβ hxy0 hw0, ?_⟩
   have hw : spTransvection β hβ w x = x := by
     rw [spTransvection_apply, hxw, zero_smul, add_zero]
-  rw [LinearEquiv.mul_apply, hw, spTransvection_add_apply hβ hxy]
+  rw [mul_apply_eq_comp, hw, spTransvection_add_apply hβ hxy]
 
 theorem spDer_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h3 : 3 ≤ finrank (ZMod 2) V) {x y : V} (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -60,7 +60,7 @@ theorem spDer_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
   obtain ⟨g₁, hg₁, hg₁x⟩ := exists_spDer_apply_eq_of_eq_one hβ hnd h3 hxw
   obtain ⟨g₂, hg₂, hg₂w⟩ := exists_spDer_apply_eq_of_eq_one hβ hnd h3
     (show β w y = 1 by rw [isAlt_symm hβ, hyw])
-  exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [LinearEquiv.mul_apply, hg₁x, hg₂w]⟩
+  exact ⟨g₂ * g₁, mul_mem hg₂ hg₁, by rw [mul_apply_eq_comp, hg₁x, hg₂w]⟩
 
 end Abstract
 

@@ -33,13 +33,13 @@ theorem fixSubGen_sup (ρ : Representation K G V) (A B : Subgroup G) :
     { carrier := {g | ρ g w = w}
       mul_mem' := fun {g h} hg hh => by
         change ρ (g * h) w = w
-        rw [map_mul, Module.End.mul_apply, hh, hg]
-      one_mem' := by change ρ 1 w = w; rw [map_one, Module.End.one_apply]
+        rw [map_mul, mul_apply_eq_comp, hh, hg]
+      one_mem' := by change ρ 1 w = w; rw [map_one, one_apply_eq_self]
       inv_mem' := fun {g} hg => by
         change ρ g⁻¹ w = w
         conv_lhs => rw [← hg]
-        rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] }
   have : A ⊔ B ≤ S := sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
   exact this hx
 
@@ -96,25 +96,25 @@ theorem fixSubGen_map_conj (ρ : Representation K G V) (A : Subgroup G) (g : G) 
     · intro a ha
       have h1 : ρ (g * a * g⁻¹) w = w :=
         hw ((MulAut.conj g).toMonoidHom a) (Subgroup.mem_map.2 ⟨a, ha, rfl⟩)
-      calc ρ a (ρ (g⁻¹) w) = ρ (a * g⁻¹) w := by rw [map_mul, Module.End.mul_apply]
+      calc ρ a (ρ (g⁻¹) w) = ρ (a * g⁻¹) w := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ (g⁻¹ * (g * a * g⁻¹)) w := by
               rw [show a * g⁻¹ = g⁻¹ * (g * a * g⁻¹) by group]
-        _ = ρ (g⁻¹) (ρ (g * a * g⁻¹) w) := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ (g⁻¹) (ρ (g * a * g⁻¹) w) := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ (g⁻¹) w := by rw [h1]
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
   · rintro ⟨u, hu, hw⟩ x hx
     rw [← hw]
     obtain ⟨a, ha, hx'⟩ := Subgroup.mem_map.1 hx
     rw [← hx']
     calc ρ ((MulAut.conj g).toMonoidHom a) (ρ g u)
         = ρ ((MulAut.conj g).toMonoidHom a * g) u := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (g * a) u := by
           rw [show (MulAut.conj g).toMonoidHom a * g = g * a by
             simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
             group]
-      _ = ρ g (ρ a u) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ g (ρ a u) := by rw [map_mul, mul_apply_eq_comp]
       _ = ρ g u := by rw [hu a ha]
 
 theorem card_fixSubGen_map_conj (ρ : Representation K G V) (A : Subgroup G) (g : G) :
@@ -123,8 +123,8 @@ theorem card_fixSubGen_map_conj (ρ : Representation K G V) (A : Subgroup G) (g 
   have hinj : Function.Injective (ρ g) := by
     intro u v huv
     have h1 : ρ (g⁻¹) (ρ g u) = ρ (g⁻¹) (ρ g v) := congrArg (ρ (g⁻¹)) huv
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at h1
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at h1
     exact h1
   rw [fixSubGen_map_conj ρ A g]
   exact (Nat.card_congr

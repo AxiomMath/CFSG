@@ -46,7 +46,7 @@ rather than redeclared, in particular the pinned `TauCeti.derivationCompLieHom`,
 `TauCeti.HopfIdeal.quotientLieHom_apply`, `TauCeti.HopfIdeal.quotientLieEquiv_apply_coe`,
 `TauCeti.HopfIdeal.mem_lieSubalgebra_iff_of_toIdeal_eq_span`,
 `TauCeti.HopfIdeal.ker_eq_bot_of_smooth_of_connected_of_conormalSubspace_eq_bot` and
-`TauCeti.HopfIdeal.conormalSubspace_ker_eq_bot_of_surjective_of_derivationCompLieHom_surjective`.
+`TauCeti.HopfIdeal.conormalSubspace_ker_eq_bot_of_derivationCompLieHom_surjective`.
 
 ## References
 
@@ -150,8 +150,7 @@ theorem eq_bot_of_lieSubalgebra_eq_top [Algebra.Smooth k H]
     ((TauCeti.smoothCommHopfAlgProperty_iff _).mpr
       (TauCeti.FiniteTypeCommHopfAlgCat.smooth_identityComponent Q))
     (TauCeti.FiniteTypeCommHopfAlgCat.connectedSpace_identityComponent Q)
-    (TauCeti.HopfIdeal.conormalSubspace_ker_eq_bot_of_surjective_of_derivationCompLieHom_surjective
-      f hf hdf)
+    (TauCeti.HopfIdeal.conormalSubspace_ker_eq_bot_of_derivationCompLieHom_surjective f hdf)
   refine le_antisymm (fun x hx ↦ ?_) bot_le
   rw [← hker, TauCeti.HopfIdeal.mem_ker]
   have hx0 : Bialgebra.Quotient.mkBialgHom (R := k) I.toIdeal x = 0 := by

@@ -145,8 +145,7 @@ private lemma hdRo7SmRulesAux_permGL_conj {m : ℕ} (π : Equiv.Perm (Fin m)) {r
   · intro v
     have hg : (hdRo7SmRulesAux_permGL π * r * (hdRo7SmRulesAux_permGL π)⁻¹) v =
         v - (smDual w (v ∘ π.symm)) • (fun i => u (π i)) := by
-      rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
-      change (hdRo7SmRulesAux_permGL π) (r ((hdRo7SmRulesAux_permGL π)⁻¹ v)) = _
+      rw [mul_apply_eq_comp, mul_apply_eq_comp]
       rw [hr.2 ((hdRo7SmRulesAux_permGL π)⁻¹ v), map_sub, map_smul,
         show (hdRo7SmRulesAux_permGL π) ((hdRo7SmRulesAux_permGL π)⁻¹ v) = v from by simp]
       rfl
@@ -188,7 +187,7 @@ private lemma hdRo7SmRulesAux_conj {m : ℕ} {H : Subgroup (SMGL m)} :
     rw [hinv]
     rw [show (r * t * r) x =
         x - (smDual (z - smDot z u • w) x) • (v - smDot w v • u) by
-      simp only [LinearEquiv.mul_apply, hr.2, ht.2, map_sub, map_smul, hr.1, hdRo7SmRulesAux_smDual_sub, hdRo7SmRulesAux_smDual_smul,
+      simp only [mul_apply_eq_comp, hr.2, ht.2, map_sub, map_smul, hr.1, hdRo7SmRulesAux_smDual_sub, hdRo7SmRulesAux_smDual_smul,
         hdRo7SmRulesAux_smDual_apply, LinearMap.sub_apply, LinearMap.smul_apply,
         smul_eq_mul]
       module]
@@ -262,7 +261,7 @@ private lemma hdRo7SmRulesAux_transvection_of_same_functional {m : ℕ} {r t : S
     exact hdRo7SmRulesAux_two_ne_zero h1
   · rw [map_sub, hr.1, ht.1, sub_self]
   · intro x
-    simp only [LinearEquiv.mul_apply, hr.2, ht.2, map_sub, map_smul, ht.1,
+    simp only [mul_apply_eq_comp, hr.2, ht.2, map_sub, map_smul, ht.1,
       smul_eq_mul]
     module
 

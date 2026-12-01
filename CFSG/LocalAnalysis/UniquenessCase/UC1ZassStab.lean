@@ -15,7 +15,7 @@ variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K M] {G : Ty
   carrier := {g | ∀ x ∈ W, ρ g x ∈ W}
   mul_mem' := by
     intro g h hg hh x hx
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     exact hg _ (hh x hx)
   one_mem' := by
     intro x hx
@@ -28,7 +28,7 @@ variable {K : Type*} [Field K] {M : Type*} [AddCommGroup M] [Module K M] {G : Ty
       | zero => intro x hx; simpa using hx
       | succ k ih =>
         intro x hx
-        rw [pow_succ, map_mul, Module.End.mul_apply]
+        rw [pow_succ, map_mul, mul_apply_eq_comp]
         exact ih _ (hg x hx)
     have h1 : g⁻¹ = g ^ (orderOf g - 1) := by
       refine inv_eq_of_mul_eq_one_right ?_
@@ -54,7 +54,7 @@ theorem Fpf.eq_of_orderOf_eq_two [Nontrivial M] (hf : Fpf ρ) {g h : G} (hg : or
   have hgh : g * h⁻¹ ≠ 1 := fun h1 => hne (mul_inv_eq_one.mp h1)
   refine hv (hf (g * h⁻¹) hgh v ?_)
   have hinv : orderOf h⁻¹ = 2 := by rw [orderOf_inv, hh]
-  rw [map_mul, Module.End.mul_apply, hf.apply_eq_neg hinv, map_neg, hf.apply_eq_neg hg, neg_neg]
+  rw [map_mul, mul_apply_eq_comp, hf.apply_eq_neg hinv, map_neg, hf.apply_eq_neg hg, neg_neg]
 
 end Unique
 

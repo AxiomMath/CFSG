@@ -89,16 +89,16 @@ theorem fixedSub_suzukiZ0_inf_suzukiT_eq_bot {a : ℕ} {K : Type} [Field K] [Fin
     rw [mem_fixedSub]
     intro d hd
     obtain ⟨m, rfl⟩ := (mem_suzukiT_iff).1 hd
-    rw [← Module.End.mul_apply, ← map_mul, hwD]
+    rw [← mul_apply_eq_comp, ← map_mul, hwD]
     have hcinv : ρ (suzukiDElt a K m⁻¹) c = c := by
       have h := mem_fixedSub.mp hcD _ (suzukiDElt_mem_suzukiT a K m)
       calc ρ (suzukiDElt a K m⁻¹) c
           = ρ (suzukiDElt a K m⁻¹) (ρ (suzukiDElt a K m) c) := by rw [h]
         _ = ρ (suzukiDElt a K m⁻¹ * suzukiDElt a K m) c := by
-            rw [map_mul, Module.End.mul_apply]
+            rw [map_mul, mul_apply_eq_comp]
         _ = ρ 1 c := by rw [← suzukiDElt_inv, inv_mul_cancel]
-        _ = c := by rw [map_one, Module.End.one_apply]
-    rw [map_mul, Module.End.mul_apply, hcinv]
+        _ = c := by rw [map_one, one_apply_eq_self]
+    rw [map_mul, mul_apply_eq_comp, hcinv]
   have hNmem : ρ (suzukiWElt a K) c + c ∈ Nsub.toSubmodule := by
     have h := hQ (suzukiWElt a K) c
     simpa [sub_eq_add_neg, ZModModule.neg_eq_self, add_comm] using h
@@ -129,7 +129,7 @@ theorem fixedSub_suzukiZ0_inf_suzukiT_eq_bot {a : ℕ} {K : Type} [Field K] [Fin
     have hWinv : (suzukiWElt a K)⁻¹ = suzukiWElt a K := suzukiWElt_inv
     calc ρ (suzukiWElt a K * a₀ * (suzukiWElt a K)⁻¹) c
         = ρ (suzukiWElt a K) (ρ a₀ (ρ ((suzukiWElt a K)⁻¹) c)) := by
-          rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+          rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = ρ (suzukiWElt a K) (ρ a₀ (ρ (suzukiWElt a K) c)) := by rw [hWinv]
       _ = ρ (suzukiWElt a K) (ρ a₀ c) := by rw [hcw]
       _ = ρ (suzukiWElt a K) c := by rw [mem_fixedSub.mp hcA a₀ hza]
@@ -140,17 +140,17 @@ theorem fixedSub_suzukiZ0_inf_suzukiT_eq_bot {a : ℕ} {K : Type} [Field K] [Fin
         show ρ (g * h) c = c
         have hg' : ρ g c = c := hg
         have hh' : ρ h c = c := hh
-        rw [map_mul, Module.End.mul_apply, hh', hg']
+        rw [map_mul, mul_apply_eq_comp, hh', hg']
       one_mem' := by
         show ρ (1 : ↥(suzukiGroup a K)) c = c
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       inv_mem' := fun {g} hg => by
         show ρ g⁻¹ c = c
         have hg' : ρ g c = c := hg
         calc ρ g⁻¹ c = ρ g⁻¹ (ρ g c) := by rw [hg']
           _ = c := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply] }
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self] }
   have hA : suzukiZ0 a K ≤ S := by
     intro z hz
     exact mem_fixedSub.mp hcA z hz
@@ -202,7 +202,7 @@ theorem lemmaNat_sz {a : ℕ} {K : Type} [Field K] [Finite K]
     have hcongr : (∑ e : D, ρ d (ρ (e : ↥(suzukiGroup a K)) c)) =
         ∑ e : D, ρ (d * (e : ↥(suzukiGroup a K))) c := by
       exact Finset.sum_congr rfl fun e _ => by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
     rw [hcongr]
     exact Fintype.sum_equiv (Equiv.mulLeft (⟨d, hd⟩ : D))
       (fun e : D => ρ (d * (e : ↥(suzukiGroup a K))) c)
@@ -219,7 +219,7 @@ theorem lemmaNat_sz {a : ℕ} {K : Type} [Field K] [Finite K]
       simpa using (Subgroup.mem_normalizer_iff.mp (hDA (D.inv_mem d.2)) a₁).mp ha₁
     calc ρ a₁ (ρ (d : ↥(suzukiGroup a K)) c)
         = ρ (a₁ * (d : ↥(suzukiGroup a K))) c := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
       _ = ρ ((d : ↥(suzukiGroup a K)) *
             ((d : ↥(suzukiGroup a K))⁻¹ * a₁ * (d : ↥(suzukiGroup a K)))) c := by
           rw [show a₁ * (d : ↥(suzukiGroup a K)) =
@@ -227,7 +227,7 @@ theorem lemmaNat_sz {a : ℕ} {K : Type} [Field K] [Finite K]
               ((d : ↥(suzukiGroup a K))⁻¹ * a₁ * (d : ↥(suzukiGroup a K))) by group]
       _ = ρ (d : ↥(suzukiGroup a K))
             (ρ ((d : ↥(suzukiGroup a K))⁻¹ * a₁ * (d : ↥(suzukiGroup a K))) c) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (d : ↥(suzukiGroup a K)) c := by rw [mem_fixedSub.mp hc _ hdA]
   have hπzero : πc = 0 := by
     have hmem : πc ∈ fixedSub ρ (suzukiZ0 a K) ⊓ fixedSub ρ D :=
@@ -257,7 +257,7 @@ private theorem wElt_conj_torusElt {F : Type} [Field F] [CharP F 2] (a : Fˣ) :
   all_goals
     sl2_simp
     try rw [CharTwo.neg_eq]
-    try simp [inv_inv]
+    simp [inv_inv]
 
 private theorem wElt_mul_self {F : Type} [Field F] [CharP F 2] :
     (wElt : Matrix.SpecialLinearGroup (Fin 2) F) * wElt = 1 := by
@@ -265,7 +265,7 @@ private theorem wElt_mul_self {F : Type} [Field F] [CharP F 2] :
   all_goals
     sl2_simp
     try rw [CharTwo.neg_eq]
-    try simp
+    simp
 
 private theorem torusElt_mul_wElt {F : Type} [Field F] [CharP F 2] (m : Fˣ) :
     (torusElt m : Matrix.SpecialLinearGroup (Fin 2) F) * wElt = wElt * torusElt m⁻¹ := by
@@ -377,15 +377,15 @@ theorem fixedSub_utri_inf_torus_eq_bot {F : Type} [Field F] [Finite F] [CharP F 
     rw [mem_fixedSub]
     intro d hd
     obtain ⟨m, rfl⟩ := mem_torus_iff.1 hd
-    rw [← Module.End.mul_apply, ← map_mul, torusElt_mul_wElt]
+    rw [← mul_apply_eq_comp, ← map_mul, torusElt_mul_wElt]
     have hcinv : ρ (torusElt m⁻¹) c = c := by
       have h := mem_fixedSub.mp hcD _ (torusElt_mem_torus m)
       calc ρ (torusElt m⁻¹) c
           = ρ (torusElt m⁻¹) (ρ (torusElt m) c) := by rw [h]
-        _ = ρ (torusElt m⁻¹ * torusElt m) c := by rw [map_mul, Module.End.mul_apply]
+        _ = ρ (torusElt m⁻¹ * torusElt m) c := by rw [map_mul, mul_apply_eq_comp]
         _ = ρ 1 c := by rw [← torusElt_mul, inv_mul_cancel, torusElt_one]
-        _ = c := by rw [map_one, Module.End.one_apply]
-    rw [map_mul, Module.End.mul_apply, hcinv]
+        _ = c := by rw [map_one, one_apply_eq_self]
+    rw [map_mul, mul_apply_eq_comp, hcinv]
   have hNmem : ρ wElt c + c ∈ Nsub.toSubmodule := by
     have h := hQ wElt c
     simpa [sub_eq_add_neg, ZModModule.neg_eq_self] using h
@@ -417,7 +417,7 @@ theorem fixedSub_utri_inf_torus_eq_bot {F : Type} [Field F] [Finite F] [CharP F 
     rw [hz_eq]
     calc ρ (wElt * a₀ * (wElt : Matrix.SpecialLinearGroup (Fin 2) F)⁻¹) c
         = ρ wElt (ρ a₀ (ρ ((wElt : Matrix.SpecialLinearGroup (Fin 2) F)⁻¹) c)) := by
-          rw [map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply]
+          rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp]
       _ = ρ wElt (ρ a₀ (ρ wElt c)) := by rw [hcw_inv]
       _ = ρ wElt (ρ a₀ c) := by rw [hcw]
       _ = ρ wElt c := by rw [mem_fixedSub.mp hcA a₀ hza]
@@ -428,17 +428,17 @@ theorem fixedSub_utri_inf_torus_eq_bot {F : Type} [Field F] [Finite F] [CharP F 
         show ρ (g * h) c = c
         have hg' : ρ g c = c := hg
         have hh' : ρ h c = c := hh
-        rw [map_mul, Module.End.mul_apply, hh', hg']
+        rw [map_mul, mul_apply_eq_comp, hh', hg']
       one_mem' := by
         show ρ (1 : Matrix.SpecialLinearGroup (Fin 2) F) c = c
-        rw [map_one, Module.End.one_apply]
+        rw [map_one, one_apply_eq_self]
       inv_mem' := fun {g} hg => by
         show ρ g⁻¹ c = c
         have hg' : ρ g c = c := hg
         calc ρ g⁻¹ c = ρ g⁻¹ (ρ g c) := by rw [hg']
           _ = c := by
-            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-              Module.End.one_apply] }
+            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+              one_apply_eq_self] }
   have hA : utri F ≤ S := by
     intro z hz
     exact mem_fixedSub.mp hcA z hz
@@ -504,7 +504,7 @@ theorem lemmaNat_sl2 {F : Type} [Field F] [Finite F] [CharP F 2]
     have hcongr : (∑ e : D, ρ d (ρ (e : Matrix.SpecialLinearGroup (Fin 2) F) c)) =
         ∑ e : D, ρ (d * (e : Matrix.SpecialLinearGroup (Fin 2) F)) c := by
       exact Finset.sum_congr rfl fun e _ => by
-        rw [← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul]
     rw [hcongr]
     exact Fintype.sum_equiv (Equiv.mulLeft (⟨d, hd⟩ : D))
       (fun e : D => ρ (d * (e : Matrix.SpecialLinearGroup (Fin 2) F)) c)
@@ -521,7 +521,7 @@ theorem lemmaNat_sl2 {F : Type} [Field F] [Finite F] [CharP F 2]
       simpa using (Subgroup.mem_normalizer_iff.mp (hDA (D.inv_mem d.2)) a₁).mp ha₁
     calc ρ a₁ (ρ (d : Matrix.SpecialLinearGroup (Fin 2) F) c)
         = ρ (a₁ * (d : Matrix.SpecialLinearGroup (Fin 2) F)) c := by
-          rw [← Module.End.mul_apply, ← map_mul]
+          rw [← mul_apply_eq_comp, ← map_mul]
       _ = ρ ((d : Matrix.SpecialLinearGroup (Fin 2) F) *
             ((d : Matrix.SpecialLinearGroup (Fin 2) F)⁻¹ * a₁ *
               (d : Matrix.SpecialLinearGroup (Fin 2) F))) c := by
@@ -532,7 +532,7 @@ theorem lemmaNat_sl2 {F : Type} [Field F] [Finite F] [CharP F 2]
       _ = ρ (d : Matrix.SpecialLinearGroup (Fin 2) F)
             (ρ ((d : Matrix.SpecialLinearGroup (Fin 2) F)⁻¹ * a₁ *
               (d : Matrix.SpecialLinearGroup (Fin 2) F)) c) := by
-          rw [map_mul, Module.End.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
       _ = ρ (d : Matrix.SpecialLinearGroup (Fin 2) F) c := by rw [mem_fixedSub.mp hc _ hdA]
   have hπzero : πc = 0 := by
     have hmem : πc ∈ fixedSub ρ (utri F) ⊓ fixedSub ρ D :=

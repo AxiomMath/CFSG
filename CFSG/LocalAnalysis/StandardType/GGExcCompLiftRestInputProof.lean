@@ -433,7 +433,8 @@ theorem ggExcCompLiftRestInput_of_model
       · intro hx
         refine ⟨?_, ?_⟩
         · rw [← hιrange]; exact MonoidHom.mem_range.2 ⟨x, rfl⟩
-        · rw [← hb', ← map_mul, ← map_mul, hx]
+        · rw [← hb']
+          exact hx.map ι
     have hX'_comp : IsComponentOf X'
         (Subgroup.centralizer ({b} : Set ↥(adjointGroup τ K))) := by
       rw [← hcomap]

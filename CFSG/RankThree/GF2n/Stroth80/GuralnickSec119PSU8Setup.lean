@@ -38,7 +38,7 @@ theorem Ctx.mem_movedSpace_cmCommAct_of_a2 {K : Type} [Field K] [Finite K] {γ :
     (hc.mem_img_zpowers_sup_iff φ hφπ (s : ↥(H0 M Z)).2 ha2 b).mp hbimg'
   rw [hT] at hbrange
   obtain ⟨y, hy⟩ := LinearMap.mem_range.mp hbrange
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearEquiv.coe_coe] at hy
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] at hy
   have hsup : y ∈ cmComm M Q Z B K γ M₀ φ ⊔
       M₀.B.orthogonal (cmComm M Q Z B K γ M₀ φ) := by
     rw [(hc.isCompl_cmComm_orthogonal hD φ hφπ).sup_eq_top]

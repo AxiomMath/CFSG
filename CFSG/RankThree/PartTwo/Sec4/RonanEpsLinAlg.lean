@@ -48,7 +48,7 @@ theorem exists_eigenvector_of_commute_sq_zero {F : Type*} [Field F]
     apply hw0
     simpa using congrArg Subtype.val h
   obtain ⟨c, hc⟩ :=
-    (finrank_eq_one_iff_of_nonzero' _ hnz).mp hrank (⟨g.mulVec w, hgw⟩ : LinearMap.range L)
+    (finrank_eq_one_iff_of_ne_zero' _ hnz).mp hrank (⟨g.mulVec w, hgw⟩ : LinearMap.range L)
   refine ⟨w, c, hw0, ?_⟩
   simpa using (congrArg Subtype.val hc).symm
 

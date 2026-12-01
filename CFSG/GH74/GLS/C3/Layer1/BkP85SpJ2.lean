@@ -182,7 +182,7 @@ theorem p85_J2_top_false
   have hWbC : imgM M W ≤ centralizer ({barMk ↥M ⟨v, hvM⟩} : Set (Mb M)) := by
     intro r hr
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hr
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hvc _ hm).symm
   have hdvdv : 2 ^ 7 ∣ Nat.card ↥(centralizer ({barMk ↥M ⟨v, hvM⟩} : Set (Mb M)) ⊓ imgM M L) := by

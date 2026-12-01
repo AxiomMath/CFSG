@@ -49,12 +49,12 @@ theorem gz9_forall_sylow_of_exists {C : Type} [Group C] [Finite C] (Q : Subgroup
       rw [heq]
       exact (centerOf Q).mul_mem ((centerOf Q).inv_mem hconjc) hbad
     exact hx₀t htx₀
-  refine ⟨g * x₀ * g⁻¹, Subgroup.Normal.conj_mem inferInstance x₀ hx₀Q g, ?_, ?_⟩
+  refine ⟨g * x₀ * g⁻¹, Subgroup.Normal.conj_mem x₀ hx₀Q g, ?_, ?_⟩
   · intro s hs
     obtain ⟨hsT, hsC'⟩ := Subgroup.mem_inf.mp hs
     have hrT₀ : g⁻¹ * s * g ∈ (T₀ : Subgroup C) := (hmem s).mp hsT
     have hrC' : g⁻¹ * s * g ∈ commutator C := by
-      simpa using Subgroup.Normal.conj_mem inferInstance s hsC' g⁻¹
+      simpa using Subgroup.Normal.conj_mem s hsC' g⁻¹
     have hr := hx₀s (g⁻¹ * s * g) (Subgroup.mem_inf.mpr ⟨hrT₀, hrC'⟩)
     have hconj : ⁅g * x₀ * g⁻¹, s⁆ = g * ⁅x₀, g⁻¹ * s * g⁆ * g⁻¹ := by
       simp only [commutatorElement_def]; group

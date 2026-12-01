@@ -84,7 +84,7 @@ theorem uElem_comm (hT : ∀ u ∈ T, ∀ v ∈ T, spForm m K u v = 0) {x : Stat
   have hx3' : spEnd x ^ 3 = 1 := spEnd_pow hx3
   have h0 : spEnd x (spEnd x (spEnd x v)) = v := by
     have := congrArg (fun f : Module.End K (Fin m ⊕ Fin m → K) => f v) hx3'
-    simpa [pow_succ, Module.End.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   have hv1 : spEnd x v ∈ T := hTx v hv
   have hv2 : spEnd x (spEnd x v) ∈ T := hTx _ hv1
   have c01 : spTransvection v (1 : K) * spTransvection (spEnd x v) 1 =
@@ -123,7 +123,7 @@ theorem spEnd_three_transvections {a b c : Fin m ⊕ Fin m → K} (hab : spForm 
   have hba : spForm m K b a = 0 := (spForm_comm' b a).trans hab
   have hca : spForm m K c a = 0 := (spForm_comm' c a).trans hac
   have hcb : spForm m K c b = 0 := (spForm_comm' c b).trans hbc
-  simp only [spEnd_mul, Module.End.mul_apply, spEnd_spTransvection, map_add, map_smul,
+  simp only [spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul,
     one_mul, hba, hca, hcb, mul_zero,
     zero_smul, add_zero]
 
@@ -139,7 +139,7 @@ theorem uElem_ne_one (hK : Nat.card K = 2) (hT : ∀ u ∈ T, ∀ v ∈ T, spFor
   have hsum : v + spEnd x v + spEnd x (spEnd x v) = 0 := by
     have h2 := sum_apply_eq_zero hx3' (U := ⊤) (fun _ _ => trivial) (fun u _ hu => hfp u hu)
       (w := v) trivial
-    simpa [LinearMap.add_apply, sq, Module.End.mul_apply] using h2
+    simpa [LinearMap.add_apply, sq, mul_apply_eq_comp] using h2
   have h2 : (v + spEnd x v) + (v + spEnd x v) = 0 := SpFin.add_self_eq_zero_mod K _
   have hc : spEnd x (spEnd x v) = v + spEnd x v := by
     have h3 : spEnd x (spEnd x v) = -(v + spEnd x v) := eq_neg_of_add_eq_zero_right hsum
@@ -152,7 +152,7 @@ theorem uElem_ne_one (hK : Nat.card K = 2) (hT : ∀ u ∈ T, ∀ v ∈ T, spFor
   have hev := spEnd_three_transvections (a := v) (b := spEnd x v) (c := spEnd x (spEnd x v))
     (hT _ hv _ hv1) (hT _ hv _ hv2) (hT _ hv1 _ hv2) w₀
   change spEnd (uElem x v) w₀ = _ at hev
-  rw [h1, spEnd_one, Module.End.one_apply] at hev
+  rw [h1, spEnd_one, one_apply_eq_self] at hev
   set α := spForm m K w₀ v with hα
   set β := spForm m K w₀ (spEnd x v) with hβ
   have hγ : spForm m K w₀ (spEnd x (spEnd x v)) = α + β := by

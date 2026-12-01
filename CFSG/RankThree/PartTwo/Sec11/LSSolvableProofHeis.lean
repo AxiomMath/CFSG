@@ -297,7 +297,7 @@ theorem false_of_noncentral_normal (hρ : Function.Injective ρ) (hirr : IsIrred
       rw [e]
       exact ker_baseChange_eq_bot hk
     have hvk : v ∈ LinearMap.ker (σ z - 1) := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.one_apply, hv z (hZA hz), h1,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, hv z (hZA hz), h1,
         one_smul, sub_self]
     rw [hkL, Submodule.mem_bot] at hvk
     exact hv0 hvk

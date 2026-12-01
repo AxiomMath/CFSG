@@ -12,7 +12,7 @@ open CFSG.Assembly CFSG.Open
 
 theorem ggR4_datum_complement {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hCfg : GGConfig 3 B Bs x L D J) (hCard : Nat.card Bs = 3 ^ 5)
-    [Fact (Nat.Prime 3)] {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
+    {Γ : Type} [Fintype Γ] [DecidableEq Γ] {C : Matrix Γ Γ ℤ}
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {ι : Additive ↥Bs ≃+ V}
     {φ : Γ → MulAut ↥Bs} {h : Γ → V} {α : Γ → Module.Dual (ZMod 3) V}
     (hD : GGExtDatum ι C φ h α)

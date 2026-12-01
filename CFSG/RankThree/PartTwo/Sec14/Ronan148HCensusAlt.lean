@@ -74,7 +74,7 @@ theorem noncomm_alt_five : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a :
     ⟨swap 0 1 * swap 1 3, Perm.mem_alternatingGroup.mpr (by decide)⟩, by decide⟩
 
 theorem olRow_alt_five : OLRow (fun T _ => Nonempty (T ≃* alternatingGroup (Fin 5))) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   refine olRow_of_inner _ noncomm_alt_five
     (fun α hα => CFSG.ASVolI.burnsideA315x_alt_odd_inner (Or.inl rfl) hα)
     (fun B V => not_innerCfg_of_not_dvd (by rw [card_alt_five]; norm_num) B V)

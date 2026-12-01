@@ -49,7 +49,7 @@ theorem nOp_apply (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : 
 theorem nOp_nOp (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : b.IsAlt) (u : E)
     (y : W) : nOp σ hb u (nOp σ hb u y) = 0 := by
   have h : σ (tau hb u) (σ (tau hb u) y) = y := by
-    rw [← Module.End.mul_apply, ← map_mul, tau_mul_self, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, tau_mul_self, map_one, one_apply_eq_self]
   rw [nOp_apply, nOp_apply, map_add, h, add_comm (σ (tau hb u) y) y, add_self_eq_zero_zmod_two]
 
 theorem nOp_comm (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : b.IsAlt)
@@ -57,7 +57,7 @@ theorem nOp_comm (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : b
     nOp σ hb u (nOp σ hb w y) = nOp σ hb w (nOp σ hb u y) := by
   have hc : σ (tau hb u) (σ (tau hb w) y) = σ (tau hb w) (σ (tau hb u) y) := by
     have h := congrArg (fun g => σ g y) (tau_comm hb huw)
-    simpa only [map_mul, Module.End.mul_apply] using h
+    simpa only [map_mul, mul_apply_eq_comp] using h
   simp only [nOp_apply, map_add, hc]
   abel
 
@@ -216,7 +216,7 @@ theorem eps_add_of_hyp (hb : b.IsAlt) {σ : Representation (ZMod 2) (bilinIsomet
     fun x e => by
       rw [map_add, ← hισ, hξ, map_add, add_assoc]
   have hbr := congrArg (fun g => σ g ξ₀) (tau_braid hb huw)
-  simp only [map_mul, Module.End.mul_apply] at hbr
+  simp only [map_mul, mul_apply_eq_comp] at hbr
   rw [hξ u, hstep, hstep, hξ (u + w)] at hbr
   have hp := congrArg (fun x => b x u) (hι (add_right_cancel hbr))
   simp only [sE_tau, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
@@ -249,7 +249,7 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
     rw [rho_nOp hb hQ hρσ, hξ₀, map_zero, LinearMap.zero_apply, zero_smul])
   choose C hC using hC
   have hC0 : C 0 = 0 := hι (by
-    rw [hC, map_zero, nOp_apply, tau_zero, map_one, Module.End.one_apply,
+    rw [hC, map_zero, nOp_apply, tau_zero, map_one, one_apply_eq_self,
       add_self_eq_zero_zmod_two])
   have hNι := nOp_iota hb hισ
   have hCorth : ∀ u w, b u w = 0 → b (C u) w = 0 := by
@@ -325,20 +325,20 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
     rcases zmod_two_cases c with rfl | rfl
     · have h1 : (⟨_, hle (Subgroup.subset_closure ⟨a', 0, rfl⟩)⟩ : bilinIsometryGroup b) = 1 :=
         Subtype.ext (CFSG.ClassicalGroups.Alternating.symplecticTransvection_zero hb a')
-      rw [h1, map_one, Module.End.one_apply]
+      rw [h1, map_one, one_apply_eq_self]
     · have h1 : (⟨_, hle (Subgroup.subset_closure ⟨a', 1, rfl⟩)⟩ : bilinIsometryGroup b) =
           tau hb a' := Subtype.ext (gl_ext fun x => by
         rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply, one_mul]
         rfl)
       rw [h1, hfixτ]
   · change σ 1 (ξ₀ + ι a) = ξ₀ + ι a
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   · intro x y hx hy ihx ihy
     change σ (⟨x, hle hx⟩ * ⟨y, hle hy⟩) (ξ₀ + ι a) = ξ₀ + ι a
-    rw [map_mul, Module.End.mul_apply, ihy, ihx]
+    rw [map_mul, mul_apply_eq_comp, ihy, ihx]
   · intro x hx ihx
     change σ (⟨x, hle hx⟩ : bilinIsometryGroup b)⁻¹ (ξ₀ + ι a) = ξ₀ + ι a
     conv_lhs => rw [← ihx]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 end CFSG.LocalAnalysis.ComponentInitial.OddQuadraticFive

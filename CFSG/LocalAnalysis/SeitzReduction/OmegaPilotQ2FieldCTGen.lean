@@ -6,8 +6,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldMain
 
 public section
 
-set_option linter.unusedSectionVars false
-
 namespace CFSG.SeitzReduction.OmegaPilot
 
 open Subgroup
@@ -92,6 +90,7 @@ theorem planeSwap_apply {i j : Fin n} (hij : i ≠ j) (s : Fin n ⊕ Fin n) :
         refine pairSwap_apply_single_of_ne hi hj ?_ ?_ ?_ ?_ <;> intro h <;>
           have := (plusIndexEquiv n).injective h <;> simp_all
 
+omit [CharP K 2] in
 theorem planeSwapLin_mem_orthDerived [Finite K] (hn : 3 ≤ n) (i j : Fin n) :
     planeSwapLin K i j ∈ orthDerived (coordinateQuadPlus n K) := by
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n K hn
@@ -115,6 +114,7 @@ theorem mem_lowPlanes {x : Fin (m + 2)} : x ∈ lowPlanes m ↔ x.val < 2 := by 
 theorem mem_midPlanes {x : Fin (m + 2)} : x ∈ midPlanes m ↔ x.val = 3 ∨ x.val = 4 := by
   simp [midPlanes]
 
+omit [Finite K] [CharP K 2] in
 theorem single_mem_image_perpSub {b c : K} (hb : b ≠ 0) (s : Fin (m + 2) ⊕ Fin (m + 2))
     (hs : 2 ≤ (planeOf s).val) :
     (Pi.single (plusIndexEquiv (m + 2) s) 1 : Fin (2 * (m + 2)) → K) ∈
@@ -197,7 +197,7 @@ theorem map_conj_plusAnisoTorus_le_suppBar (hm : 3 ≤ m) {b c : K}
   have h14 : (⟨1, by omega⟩ : Fin (m + 2)) ≠ ⟨4, by omega⟩ := by simp [Fin.ext_iff]
   have hσ : plusSwapLin K m hm (Pi.single (plusIndexEquiv (m + 2) t) 1) =
       Pi.single (plusIndexEquiv (m + 2) s) 1 := by
-    rw [plusSwapLin, LinearEquiv.mul_apply, planeSwap_apply h14, planeSwap_apply h03]
+    rw [plusSwapLin, mul_apply_eq_comp, planeSwap_apply h14, planeSwap_apply h03]
     congr 2
     rw [ht, Sum.map_map, Sum.map_map]
     rcases s with i | i <;> simp [hτ₁, hτ₂, Equiv.swap_apply_self]

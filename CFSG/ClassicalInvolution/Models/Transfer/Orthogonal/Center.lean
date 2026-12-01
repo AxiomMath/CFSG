@@ -19,7 +19,7 @@ theorem eq_one_or_eq_neg_of_mem_scalars [Nontrivial V] {z : V ≃ₗ[K] V} (hz :
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   have hcc : c * c = 1 := by
     have h1 : (z * z) v = v := by rw [hz2]; rfl
-    rw [LinearEquiv.mul_apply, hc v, map_smul, hc v, smul_smul] at h1
+    rw [mul_apply_eq_comp, hc v, map_smul, hc v, smul_smul] at h1
     have : (c * c - 1) • v = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     rcases smul_eq_zero.mp this with h | h
     · exact sub_eq_zero.mp h

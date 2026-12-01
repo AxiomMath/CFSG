@@ -185,7 +185,7 @@ private theorem sbT_map_tor (σ : F ≃+* F) (u : Fˣ) :
     (Matrix.SpecialLinearGroup.map σ.toRingHom (sbT_tor u)).1.trace =
       σ (u : F) + (σ (u : F))⁻¹ := by
   rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.trace_fin_two]
-  simp [sbT_tor, RingHom.mapMatrix_apply, Matrix.map_apply, map_inv₀]
+  simp [sbT_tor, Matrix.map_apply, map_inv₀]
 
 open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField in
 private theorem sbT_semilinear {n : ℕ} (hn : 1 ≤ n) (hF : Nat.card F = 2 ^ n)

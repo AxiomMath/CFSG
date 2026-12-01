@@ -112,8 +112,7 @@ theorem IsAhatIntr.map_center {t : X} {L : Subgroup X} (ht : orderOf t = 2)
   have hDC : D.map π ≤ C := by
     rintro _ ⟨d, hd, rfl⟩
     rw [hCdef, Subgroup.mem_centralizer_singleton_iff]
-    have := Subgroup.mem_centralizer_singleton_iff.mp hd
-    rw [← hπt, ← map_mul, ← map_mul, this]
+    exact (Subgroup.mem_centralizer_singleton_iff.mp hd).map π
   have hLD : L ≤ D := hLC
   have hLC' : L.map π ≤ C := (Subgroup.map_mono hLD).trans hDC
   have hDn : ((D.map π).subgroupOf C).Normal := by

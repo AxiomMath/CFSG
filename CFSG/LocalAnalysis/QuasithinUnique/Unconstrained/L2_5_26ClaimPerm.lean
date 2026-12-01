@@ -108,7 +108,9 @@ theorem zeta8_apply_apply (k : Fin 8) : zeta8 (zeta8 k) = k := by
 
 theorem mem_B1_iff {σ : Equiv.Perm (Fin 8)} : σ ∈ B1 ↔ σ * zeta8 = zeta8 * σ := by
   unfold B1
+  -- `mem_centralizer_singleton_iff` now yields `Commute σ zeta8`, defeq to the stated equation
   rw [Subgroup.mem_centralizer_singleton_iff]
+  exact Iff.rfl
 
 theorem fin8_forall {P : Fin 8 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4)
     (h5 : P 5) (h6 : P 6) (h7 : P 7) : ∀ k, P k := by

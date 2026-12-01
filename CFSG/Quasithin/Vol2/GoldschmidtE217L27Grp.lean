@@ -33,8 +33,7 @@ theorem Setting.sq_mem (hS : Setting X K) (x : X) : x * x ∈ K := by
     simpa using hS.idx x⁻¹ x hxi hx
 
 theorem Setting.conj_mem (hS : Setting X K) {k : X} (hk : k ∈ K) (x : X) : x * k * x⁻¹ ∈ K :=
-  haveI := hS.normal
-  Subgroup.Normal.conj_mem inferInstance k hk x
+  (hS.normal).conj_mem k hk x
 
 theorem not_mem_conj {k : X} (hk : k ∈ K) {x : X} (hx : x ∉ K) : k * x * k⁻¹ ∉ K := by
   intro h

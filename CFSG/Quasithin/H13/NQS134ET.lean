@@ -161,7 +161,7 @@ theorem false_l32 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     intro w hw
     have h1 := C.fix_iff ⟨t₁, ht₁N⟩ ⟨w, hw⟩
     rw [hρt₁] at h1
-    simp only [hUdef, mem_inf, mem_centralizer_singleton_iff]
+    simp only [hUdef, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
     rw [show (w * t₁ = t₁ * w ↔ t₁ * w * t₁⁻¹ = w) by rw [mul_inv_eq_iff_eq_mul, eq_comm]]
     exact ⟨fun h => h1.1 h.2, fun h => ⟨hw, h1.2 h⟩⟩
   have hw₀U : w₀ ∈ U := (hmemU w₀ hw₀W).2 (by rw [hcw₀]; exact inEll_e1)

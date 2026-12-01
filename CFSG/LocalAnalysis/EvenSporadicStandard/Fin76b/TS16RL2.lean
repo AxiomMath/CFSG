@@ -19,7 +19,7 @@ theorem conjOrbit_dichotomy {N : Subgroup G} [N.Normal] (hN : ∀ n ∈ N, Odd (
     (η * t ∉ conjOrbit D η ∧ (conjOrbit D η).ncard = (conjOrbit N η).ncard) ∨
       (η * t ∈ conjOrbit D η ∧ (conjOrbit D η).ncard = 2 * (conjOrbit N η).ncard) := by
   have hcm : ∀ n ∈ N, ∀ g : G, g * n * g⁻¹ ∈ N :=
-    fun n hn g => Subgroup.Normal.conj_mem inferInstance n hn g
+    fun n hn g => (inferInstance : N.Normal).conj_mem n hn g
   have hconjD : ∀ y ∈ conjOrbit D η, ∀ a ∈ D, a * y * a⁻¹ ∈ conjOrbit D η := by
     rintro y ⟨d, hd, rfl⟩ a ha
     exact ⟨a * d, mul_mem ha hd, by group⟩

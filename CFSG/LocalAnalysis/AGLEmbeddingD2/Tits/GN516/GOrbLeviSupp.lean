@@ -57,7 +57,7 @@ private theorem weylAction_parabolic_sign {I : Type} [Fintype I] [DecidableEq I]
   induction ω with
   | nil =>
     left
-    rw [CoxeterSystem.wordProd_nil, map_one, Module.End.one_apply]
+    rw [CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self]
   | cons a ω ih =>
     rw [CoxeterSystem.wordProd_cons]
     exact weylAction_mul_sign hA (weylAction_simple_sign hA hm hJ (hωJ a (by simp)))

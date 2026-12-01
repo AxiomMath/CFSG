@@ -40,7 +40,7 @@ theorem eq_of_perfect_of_central {G : Type*} [Group G] (F : Subgroup G) (hF : �
           _ = (((f : G)⁻¹ * φ f) * (g : G)⁻¹) * φ g := by rw [hc]
           _ = ((f : G)⁻¹ * φ f) * ((g : G)⁻¹ * φ g) := by group }
   have : Group.IsPerfect ↥F := Subgroup.isPerfect_iff.mpr hF
-  have hle : commutator ↥F ≤ z.ker := Abelianization.commutator_subset_ker z
+  have hle : commutator ↥F ≤ z.ker := Group.Abelianization.commutator_le_ker z
   rw [(inferInstance : Group.IsPerfect ↥F).commutator_eq_top] at hle
   intro f hf
   have h1 : z ⟨f, hf⟩ = 1 := hle (Subgroup.mem_top _)
@@ -155,13 +155,11 @@ theorem map_centralizer_singleton_equiv (e : S ≃* P) (k : S) :
   constructor
   · rintro ⟨u, hu, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hu
-    have := congrArg e hu
-    simpa using this
+    exact hu.map e
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    simpa using hy
+    simpa using hy.map e.symm
 
 theorem glaPComponent_map_equiv (e : S ≃* P) {X L : Subgroup S} (h : GLAPComponent 3 X L) :
     GLAPComponent 3 (X.map e.toMonoidHom) (L.map e.toMonoidHom) := by

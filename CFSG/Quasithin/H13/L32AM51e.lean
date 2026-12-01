@@ -61,7 +61,7 @@ theorem wedge_fix_stab2 {g : SLn 4} (hg : g ∈ stabilizer (flagSpace 4 (ZMod 2)
   have hc0 : c ≠ 0 := by
     intro h0
     have h1 : B42Ln.wedgeRep4' g⁻¹ (B42Ln.wedgeRep4' g (Pi.single 0 1)) = Pi.single 0 1 := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hcol, h0, zero_smul, map_zero] at h1
     have := congrFun h1 0
     simp at this

@@ -144,11 +144,11 @@ theorem exists_triple_of_completion (hC : PhanA3Completion3) {A B C : Subgroup G
     rw [MonoidHom.mem_ker] at hx ⊢
     exact Subtype.ext hx
   · rw [← Subgroup.map_map, hmap 0, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (hUle 0)]
-    try rfl
+    rfl
   · rw [← Subgroup.map_map, hmap 1, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (hUle 1)]
-    try rfl
+    rfl
   · rw [← Subgroup.map_map, hmap 2, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (hUle 2)]
-    try rfl
+    rfl
 
 end Triple
 

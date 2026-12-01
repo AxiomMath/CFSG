@@ -71,14 +71,14 @@ theorem sq_dvd_two_pow_sub_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpf :
     rw [Nat.cast_sub hr1.le, Nat.cast_one, hdvd, sub_self]
   have hnr : ¬ p ∣ r := fun h =>
     hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-  have hv := padicValNat.pow_sub_pow (x := r) (y := 1) (hp.odd_of_ne_two hp2) hr1 hr hnr
+  have hv := Nat.multiplicity_pow_sub_pow (x := r) (y := 1) (hp.odd_of_ne_two hp2) hr1 hr hnr
     hp.ne_zero
   rw [one_pow] at hv
   have hne : r ^ p - 1 ≠ 0 := by
     have : 1 < r ^ p := Nat.one_lt_pow hp.ne_zero hr1
     omega
-  rw [padicValNat_dvd_iff_le hne, hv, padicValNat_self]
-  have : 1 ≤ padicValNat p (r - 1) := one_le_padicValNat_of_dvd (by omega) hr
+  rw [multiplicity_dvd_iff_le hne, hv, Nat.Prime.multiplicity_self]
+  have : 1 ≤ multiplicity p (r - 1) := one_le_multiplicity_of_dvd (by omega) hr
   omega
 
 variable {F : Type} [Field F]
@@ -112,7 +112,7 @@ theorem det_eq_of_pow_eq_scalar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ι : T
     [DecidableEq ι] (hι : Fintype.card ι = p) {M : Matrix ι ι F} {c : F}
     (hM : M ^ p = Matrix.scalar ι c) (hc : ∀ b : F, b ^ p ≠ c) : M.det = c := by
   have : Nonempty ι := Fintype.card_pos_iff.mp (hι ▸ hp.pos)
-  have hirr : Irreducible (X ^ p - C c) := X_pow_sub_C_irreducible_of_prime hp hc
+  have hirr : Irreducible (X ^ p - C c) := irreducible_X_pow_sub_C_of_prime hp hc
   have hmon : (X ^ p - C c : F[X]).Monic := monic_X_pow_sub_C c hp.ne_zero
   have hann : aeval M (X ^ p - C c) = 0 := by
     rw [map_sub, map_pow, aeval_X, aeval_C, hM, Matrix.algebraMap_eq_diagonal,

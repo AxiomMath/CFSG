@@ -222,7 +222,7 @@ theorem mem_normalizer_inf_centralizer {G : Type*} [Group G] {A : Subgroup G} {c
         _ = c * (t * y * t⁻¹) := h
         _ = t * c * t⁻¹ * (t * y * t⁻¹) := by rw [hc]
         _ = t * (c * y) * t⁻¹ := by group
-    simpa using h'
+    simpa [Commute, SemiconjBy] using h'
 
 theorem card_co3T_inf_centralizer_e :
     512 ≤ Nat.card ↥(co3T ⊓ centralizer {co3Ke}) := by

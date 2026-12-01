@@ -78,13 +78,13 @@ theorem crossEnd_mul (f : K ≃+* L) (g h : Module.End K (LargeEvenChevModule A 
     crossEnd A f (g * h) = crossEnd A f g * crossEnd A f h := by
   apply end_ext
   intro b
-  rw [Module.End.mul_apply, crossEnd_single, crossEnd_single, crossEnd_trf, Module.End.mul_apply]
+  rw [mul_apply_eq_comp, crossEnd_single, crossEnd_single, crossEnd_trf, mul_apply_eq_comp]
 
 theorem crossEnd_one (f : K ≃+* L) :
     crossEnd A f (1 : Module.End K (LargeEvenChevModule A K)) = 1 := by
   apply end_ext
   intro b
-  rw [crossEnd_single, Module.End.one_apply, Module.End.one_apply, trf_single, map_one]
+  rw [crossEnd_single, one_apply_eq_self, one_apply_eq_self, trf_single, map_one]
 
 theorem crossEnd_symm (f : K ≃+* L) (g : Module.End K (LargeEvenChevModule A K)) :
     crossEnd A f.symm (crossEnd A f g) = g := by

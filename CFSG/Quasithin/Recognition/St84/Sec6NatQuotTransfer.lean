@@ -137,7 +137,8 @@ private theorem isSylowTwoOf_inf_of_complement {L L' Q A : Subgroup G} [Finite �
     · rintro ⟨x, hx, rfl⟩
       have hx' : (x : G) ∈ A ⊓ (L' ⊔ Q) := by rw [← hL]; exact ⟨hx, x.2⟩
       have hmod : A ⊓ (L' ⊔ Q) = (A ⊓ L') ⊔ Q :=
-        (Subgroup.inf_sup_assoc_of_le hL'Qn hQA).symm
+        (Subgroup.inf_sup_assoc_of_le
+          (Subgroup.coe_mul_of_left_le_normalizer_right L' Q hL'Qn) hQA).symm
       have hx'' : (x : G) ∈ (A ⊓ L') ⊔ Q := by rwa [hmod] at hx'
       have hA'Qn : A ⊓ L' ≤ Subgroup.normalizer (Q : Set G) :=
         (inf_le_left.trans hA.1).trans hQn
@@ -206,7 +207,8 @@ private theorem sylow_eq_inf_sup {L L' Q A : Subgroup G} [Finite ↥L]
   have hQL : Q ≤ L := by rw [hL]; exact le_sup_right
   have hQA : Q ≤ A := le_sylow_of_normal hA hQL hQn hQ2
   have hL'Qn : L' ≤ Subgroup.normalizer (Q : Set G) := hL'L.trans hQn
-  have h := Subgroup.inf_sup_assoc_of_le (H := L') (K := A) (N := Q) hL'Qn hQA
+  have h := Subgroup.inf_sup_assoc_of_le (H := L') (K := A) (N := Q)
+    (Subgroup.coe_mul_of_left_le_normalizer_right L' Q hL'Qn) hQA
   rw [← hL, inf_eq_left.mpr hA.1] at h
   exact h.symm
 
@@ -743,7 +745,8 @@ private theorem irred_of_complement {L L' E Z W Q : Subgroup G} {n : ℕ} [Finit
   · right
     have hZA : Z ≤ Subgroup.normalizer (A : Set G) :=
       h.Z_le.trans (h.E_le.trans (hL'L.trans hAn))
-    have hded := Subgroup.inf_sup_assoc_of_le (H := Z) (K := W) (N := A) hZA hAW
+    have hded := Subgroup.inf_sup_assoc_of_le (H := Z) (K := W) (N := A)
+      (Subgroup.coe_mul_of_left_le_normalizer_right Z A hZA) hAW
     have hZAeq : Z ⊔ A = E := by rw [sup_comm]; exact hAZeq
     rw [hWZ, bot_sup_eq, hZAeq, inf_eq_left.mpr hWE] at hded
     exact hded

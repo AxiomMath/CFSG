@@ -48,19 +48,19 @@ theorem two_pow_mul_ne_G2_order {n r : ℕ} (hn : 1 ≤ n) (hr : Odd r) (hr3 : 3
   have hB : r ^ 4 + r ^ 2 + 1 ≠ 0 := by positivity
   have hC : r ^ 6 ≠ 0 := by positivity
   have hD : (2 ^ n) ^ 2 - 1 ≠ 0 := by omega
-  have vL : padicValNat 2 (2 ^ n * ((2 ^ n) ^ 2 - 1)) = n := by
-    rw [padicValNat.mul (by positivity) hD, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hq2.not_two_dvd_nat, add_zero]
-  have vR : padicValNat 2 (r ^ 6 * (r ^ 6 - 1) * (r ^ 2 - 1)) =
-      2 * padicValNat 2 (r ^ 2 - 1) := by
-    rw [hfac, padicValNat.mul (mul_ne_zero hC (mul_ne_zero hA hB)) hA,
-      padicValNat.mul hC (mul_ne_zero hA hB), padicValNat.mul hA hB,
-      padicValNat.eq_zero_of_not_dvd hr.pow.not_two_dvd_nat,
-      padicValNat.eq_zero_of_not_dvd hodd4.not_two_dvd_nat]
+  have vL : multiplicity 2 (2 ^ n * ((2 ^ n) ^ 2 - 1)) = n := by
+    rw [Nat.multiplicity_mul (by positivity) hD, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hq2.not_two_dvd_nat, add_zero]
+  have vR : multiplicity 2 (r ^ 6 * (r ^ 6 - 1) * (r ^ 2 - 1)) =
+      2 * multiplicity 2 (r ^ 2 - 1) := by
+    rw [hfac, Nat.multiplicity_mul (mul_ne_zero hC (mul_ne_zero hA hB)) hA,
+      Nat.multiplicity_mul hC (mul_ne_zero hA hB), Nat.multiplicity_mul hA hB,
+      multiplicity_eq_zero_of_not_dvd hr.pow.not_two_dvd_nat,
+      multiplicity_eq_zero_of_not_dvd hodd4.not_two_dvd_nat]
     ring
-  have hv : n = 2 * padicValNat 2 (r ^ 2 - 1) := by rw [← vL, h, vR]
-  have hle : 2 ^ padicValNat 2 (r ^ 2 - 1) ≤ r ^ 2 - 1 :=
-    Nat.le_of_dvd (by omega) pow_padicValNat_dvd
+  have hv : n = 2 * multiplicity 2 (r ^ 2 - 1) := by rw [← vL, h, vR]
+  have hle : 2 ^ multiplicity 2 (r ^ 2 - 1) ≤ r ^ 2 - 1 :=
+    Nat.le_of_dvd (by omega) (pow_multiplicity_dvd 2 (r ^ 2 - 1))
   have hq : 2 ^ n ≤ (r ^ 2 - 1) ^ 2 := by
     rw [hv, pow_mul']
     exact Nat.pow_le_pow_left hle 2
@@ -112,18 +112,20 @@ theorem two_pow_mul_ne_ree_order {n a : ℕ} (hn : 1 ≤ n) (ha : 1 ≤ a) :
   have hs0 : s ^ 3 ≠ 0 := by positivity
   have hu0 : (s - 1) / 2 ≠ 0 := huo.pos.ne'
   have hw0 : (s ^ 3 + 1) / 4 ≠ 0 := hwo.pos.ne'
-  have vL : padicValNat 2 (2 ^ n * ((2 ^ n) ^ 2 - 1)) = n := by
-    rw [padicValNat.mul (by positivity) hD, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hq2.not_two_dvd_nat, add_zero]
-  have vR : padicValNat 2 (s ^ 3 * (2 * ((s - 1) / 2)) * (4 * ((s ^ 3 + 1) / 4))) = 3 := by
-    rw [padicValNat.mul (mul_ne_zero hs0 (mul_ne_zero two_ne_zero hu0))
+  have vL : multiplicity 2 (2 ^ n * ((2 ^ n) ^ 2 - 1)) = n := by
+    rw [Nat.multiplicity_mul (by positivity) hD, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hq2.not_two_dvd_nat, add_zero]
+  have vR : multiplicity 2 (s ^ 3 * (2 * ((s - 1) / 2)) * (4 * ((s ^ 3 + 1) / 4))) = 3 := by
+    rw [Nat.multiplicity_mul (mul_ne_zero hs0 (mul_ne_zero two_ne_zero hu0))
         (mul_ne_zero four_ne_zero hw0),
-      padicValNat.mul hs0 (mul_ne_zero two_ne_zero hu0), padicValNat.mul two_ne_zero hu0,
-      padicValNat.mul four_ne_zero hw0, padicValNat.eq_zero_of_not_dvd hsodd.not_two_dvd_nat,
-      padicValNat.eq_zero_of_not_dvd huo.not_two_dvd_nat,
-      padicValNat.eq_zero_of_not_dvd hwo.not_two_dvd_nat, padicValNat.self (by norm_num),
-      show (4 : ℕ) = 2 ^ 2 by norm_num, padicValNat.prime_pow]
-  have vR' : padicValNat 2 (s ^ 3 * (s - 1) * (s ^ 3 + 1)) = 3 := by
+      Nat.multiplicity_mul hs0 (mul_ne_zero two_ne_zero hu0),
+      Nat.multiplicity_mul two_ne_zero hu0,
+      Nat.multiplicity_mul four_ne_zero hw0,
+      multiplicity_eq_zero_of_not_dvd hsodd.not_two_dvd_nat,
+      multiplicity_eq_zero_of_not_dvd huo.not_two_dvd_nat,
+      multiplicity_eq_zero_of_not_dvd hwo.not_two_dvd_nat, Nat.multiplicity_self (by norm_num),
+      show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.multiplicity_prime_pow]
+  have vR' : multiplicity 2 (s ^ 3 * (s - 1) * (s ^ 3 + 1)) = 3 := by
     rw [hu, hw]
     exact vR
   have hv : n = 3 := by

@@ -243,7 +243,7 @@ theorem exists_minimal_linear_constituent_image
     exact em.injective (by simpa using h2)
   have hdim_fin : Module.finrank k (Fin m → k) = m := by
     simp [Module.finrank_fintype_fun_eq_card]
-  have : Group.IsSolvable γ.ker := IsNilpotent.to_isSolvable
+  have : Group.IsSolvable γ.ker := Group.IsNilpotent.to_isSolvable
   obtain ⟨W₁, hW₁add, hW₁mod, hW₁fin, σ₁, hσ₁irr, hσ₁nt, hdim₁, hker,
     hperf, γi, hfin, hfac, hsurj, hsolv⟩ :=
     exists_nontrivial_irreducible_constituent_image

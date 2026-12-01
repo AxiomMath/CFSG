@@ -159,7 +159,7 @@ section Center
 theorem center_eq_bot_or_anisotropic_of_reflSix {X : Type} [Group X] [Finite X] {s : X}
     (hs : s * s = 1) (hncl : Subgroup.normalClosure ({s} : Set X) = ⊤)
     (hO2 : CFSG.pCore 2 X = ⊥)
-    (hder : derivedSeries (X ⧸ Subgroup.center X) 1 = derivedSeries (X ⧸ Subgroup.center X) 2)
+    (hder : Subgroup.derivedSeries (X ⧸ Subgroup.center X) 1 = Subgroup.derivedSeries (X ⧸ Subgroup.center X) 2)
     (hS : IsSimpleGroup ↥(commutator (X ⧸ Subgroup.center X)))
     {f : LinearMap.BilinForm (ZMod 3) (Fin 6 → ZMod 3)} (hf : IsF3Form f)
     (φ : X ⧸ Subgroup.center X ≃* F3.reflGroup f ⧸ Subgroup.center (F3.reflGroup f)) :
@@ -174,7 +174,7 @@ theorem center_eq_bot_or_anisotropic_of_reflSix {X : Type} [Group X] [Finite X] 
   have hZ : Odd (Nat.card (Subgroup.center X)) :=
     CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hO2
   have hperf : Group.IsPerfect ↥(commutator (X ⧸ Subgroup.center X)) := by
-    rw [Subgroup.isPerfect_iff, ← derivedSeries_one, ← derivedSeries_succ]
+    rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_one, ← Subgroup.derivedSeries_succ]
     exact hder.symm
   have := hS
   have hnc := exists_ne_comm_of_isPerfect hperf
@@ -192,13 +192,13 @@ theorem center_eq_bot_or_anisotropic_of_reflSix {X : Type} [Group X] [Finite X] 
     le_rfl hCq.1 (map_commutator_of_surjective (QuotientGroup.mk'_surjective _)) hSR hncR
   obtain ⟨hYq, ⟨eY⟩⟩ := isQuasisimple_of_map_eq_commutator (N := Subgroup.center X) le_rfl
     (isPerfect_derivedSeries_two hder)
-    (by rw [map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, ← hder, derivedSeries_one])
+    (by rw [Subgroup.map_derivedSeries_eq (QuotientGroup.mk'_surjective _) 2, ← hder, Subgroup.derivedSeries_one])
     hS hnc
   have hLieY : CFSG.Blueprint.LieModel
-      (↥(derivedSeries X 2) ⧸ Subgroup.center ↥(derivedSeries X 2)) .PSL 4 3 1 :=
+      (↥(Subgroup.derivedSeries X 2) ⧸ Subgroup.center ↥(Subgroup.derivedSeries X 2)) .PSL 4 3 1 :=
     CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eR.trans (κ.symm.trans eY.symm)) hLie
   have hP2 := CFSG.ComponentClassification.CatFactsL4U4.Cover82.multiplierL4U4
-    ↥(derivedSeries X 2) hYq 3 1 Nat.prime_three (by decide) le_rfl (Or.inl hLieY)
+    ↥(Subgroup.derivedSeries X 2) hYq 3 1 Nat.prime_three (by decide) le_rfl (Or.inl hLieY)
   exact center_eq_bot_of_inf_derivedSeries_two hs hncl hZ hder
     (inf_center_eq_bot_of_isPGroup_two hZ hP2)
 

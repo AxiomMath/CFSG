@@ -2430,7 +2430,7 @@ private theorem k335o8n_frob_sq {K : Type} [Field K]
     change (x ^ Fintype.card K) ^ Fintype.card K = x
     rw [← Nat.card_eq_fintype_card, pow_card_pow_card K E b]
   ext v <;>
-    simp only [k335o8n_frob, LinearEquiv.mul_apply, LinearEquiv.trans_apply,
+    simp only [k335o8n_frob, mul_apply_eq_comp, LinearEquiv.trans_apply,
       LinearEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply, AlgEquiv.coe_toLinearEquiv,
       hsq] <;> rfl
 
@@ -2442,7 +2442,7 @@ private theorem k335o8n_frob_mul_planeMul {K : Type} [Field K]
         (Units.map (FiniteField.frobeniusAlgEquivOfAlgebraic K E : E →* E) t) *
         k335o8n_frob b := by
   ext v <;>
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, k335o8n_frob_apply, k335o8n_frob_apply,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, k335o8n_frob_apply, k335o8n_frob_apply,
       k335o8n_planeMul_apply, k335o8n_planeMul_apply, LinearEquiv.symm_apply_apply,
       LinearEquiv.symm_apply_apply, Units.coe_map]
   all_goals
@@ -2505,7 +2505,7 @@ private theorem k335o8n_psiFun_mul {K : Type} [Field K] {C : Type} [Group C]
       k335o8n_psiFun (K := K) m x * k335o8n_psiFun (K := K) m y := by
   apply LinearEquiv.ext; intro v
   refine Prod.ext (funext fun i => ?_) rfl
-  simp [k335o8n_psiFun_apply, LinearEquiv.mul_apply, Pi.mul_apply, map_mul]
+  simp [k335o8n_psiFun_apply, Pi.mul_apply, map_mul]
 
 private noncomputable def k335o8n_psi {K : Type} [Field K] {C : Type} [Group C]
     (m : C →* (K × K) ≃ₗ[K] (K × K)) :
@@ -2525,9 +2525,9 @@ private theorem k335o8n_psi_pow_apply {K : Type} [Field K] {C : Type} [Group C]
   induction n generalizing v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, LinearEquiv.mul_apply, k335o8n_psi_apply, ih]
+    rw [pow_succ, mul_apply_eq_comp, k335o8n_psi_apply, ih]
     refine Prod.ext (funext fun i => ?_) rfl
-    simp [pow_succ, LinearEquiv.mul_apply]
+    simp [pow_succ]
 
 private theorem k335o8n_psi_mem_modelO {K : Type} [Field K] {C : Type} [Group C]
     (m : C →* (K × K) ≃ₗ[K] (K × K))
@@ -2598,7 +2598,7 @@ private theorem k335o8n_blockPerm_mul {K : Type} [Field K] (σ τ : Equiv.Perm (
       k335o8n_blockPerm (K := K) σ * k335o8n_blockPerm (K := K) τ := by
   apply LinearEquiv.ext; intro v
   refine Prod.ext (funext fun i => ?_) rfl
-  simp only [k335o8n_blockPerm_apply, LinearEquiv.mul_apply]
+  simp only [k335o8n_blockPerm_apply, mul_apply_eq_comp]
   congr 1
 
 private noncomputable def k335o8n_blockPermHom {K : Type} [Field K] :
@@ -2623,7 +2623,7 @@ private theorem k335o8n_blockPerm_conj_planeExtend {K : Type} [Field K]
       planeExtend K (σ i) g * k335o8n_blockPerm (K := K) σ := by
   apply LinearEquiv.ext; intro v
   refine Prod.ext (funext fun k => ?_) rfl
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, k335o8n_blockPerm_apply, planeExtend_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, k335o8n_blockPerm_apply, planeExtend_apply,
     k335o8n_blockPerm_apply, planeExtend_apply]
   by_cases hk : k = σ i
   · subst hk
@@ -2637,7 +2637,7 @@ private theorem k335o8n_blockPerm_conj_psi {K : Type} [Field K] {C : Type} [Grou
       k335o8n_psi (K := K) m (fun i => x (σ.symm i)) * k335o8n_blockPerm (K := K) σ := by
   apply LinearEquiv.ext; intro v
   refine Prod.ext (funext fun k => ?_) rfl
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, k335o8n_blockPerm_apply, k335o8n_psi_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, k335o8n_blockPerm_apply, k335o8n_psi_apply,
     k335o8n_blockPerm_apply, k335o8n_psi_apply]
 
 private theorem k335o8n_factorization_sq_sub_one {q : ℕ} (h2 : 2 ≤ q) (hq : q % 3 = 2) :
@@ -2679,12 +2679,12 @@ private theorem k335o8n_planeExtend_conj_psi {K : Type} [Field K] {C : Type} [Gr
       k335o8n_psi (K := K) m (fun i => if i = j then (x i)⁻¹ else x i) := by
   apply LinearEquiv.ext; intro v
   refine Prod.ext (funext fun k => ?_) rfl
-  simp only [LinearEquiv.mul_apply, ← map_inv, k335o8n_psi_apply, planeExtend_apply,
+  simp only [mul_apply_eq_comp, ← map_inv, k335o8n_psi_apply, planeExtend_apply,
     Function.update_apply]
   by_cases hk : k = j
   · subst hk
     simp only [ite_true]
-    rw [← LinearEquiv.mul_apply, ← LinearEquiv.mul_apply, hh]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hh]
   · simp only [ite_eq_right hk]
 
 end K335O8NAux
@@ -3180,9 +3180,9 @@ private lemma k335u67_B_unitary {K : Type} [Field K] [Finite K] {p f : ℕ} [Fac
       Fin.sum_univ_two, k335u67_B_coe, k335u67_Bmat, k335u67_J] <;>
     simp
   all_goals
-    (try rw [show (iterateFrobenius K p f) T.u = -T.u⁻¹ from by field_simp [hu0]; exact T.hu])
+    (rw [show (iterateFrobenius K p f) T.u = -T.u⁻¹ from by field_simp [hu0]; exact T.hu])
     (try rw [show (iterateFrobenius K p f) T.w = T.w⁻¹ from by field_simp [hw0]; exact T.hw])
-    (try field_simp [h1w, sub_ne_zero.mpr T.hw1])
+    (field_simp [h1w, sub_ne_zero.mpr T.hw1])
     ring
 
 private def k335u67_N {K : Type} [Field K] (c : Kˣ) : GL (Fin 2) K :=

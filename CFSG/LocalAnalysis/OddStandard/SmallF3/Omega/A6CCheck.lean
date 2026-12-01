@@ -84,7 +84,7 @@ private theorem derivOK_strong (_m : A6CModel n Γ) {step : ℕ → Mat → Mat}
   obtain ⟨_, _, _, h0, hstep⟩ := derivOK_spec hd
   have key : ∀ i, i < N → A6CSimArr n r.L[i]! ∧ P r.L[i]! := by
     intro i
-    refine Nat.strong_induction_on (p := fun i => i < N →
+    refine Nat.strong_induction_on (motive := fun i => i < N →
       A6CSimArr n r.L[i]! ∧ P r.L[i]!) i ?_
     intro i ih hi
     rcases hstep i hi with hi0 | ⟨hj, hl, heq⟩

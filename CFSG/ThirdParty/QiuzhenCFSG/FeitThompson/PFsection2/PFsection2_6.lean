@@ -1064,7 +1064,7 @@ private theorem conjBy_mem_H_of_mem_elementCentralizer'
   have : ((H a).subgroupOf C).Normal := by
     simpa [C] using internalSemidirectProduct_left_normal hprod
   have hmem :=
-    Subgroup.Normal.conj_mem (show ((H a).subgroupOf C).Normal from inferInstance)
+    Subgroup.Normal.conj_mem (H := (H a).subgroupOf C)
       (⟨u, hprod.left_le hu⟩ : C) hu (⟨g, hg⟩ : C)
   change (((⟨g, hg⟩ : C) * (⟨u, hprod.left_le hu⟩ : C) *
     (⟨g, hg⟩ : C)⁻¹ : C) : G) ∈ H a at hmem

@@ -85,8 +85,8 @@ theorem kind2_conj {y : WeylGroup Tag.E6} {γ₁ γ₂ : Fin Tag.E6.rank → ℤ
 theorem factorization_E6 : (51840 : ℕ).factorization 3 = 4 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have e3 : (51840 : ℕ) = 3 ^ 4 * 640 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_three, e3, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (by norm_num)]
+  rw [Nat.factorization_def _ Nat.prime_three, e3, Nat.multiplicity_mul (by norm_num) (by norm_num),
+    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem e6Order3Kinds_of_checks {gw W : List (List ℕ)} (hq : qCheckWith gw (qTups gw) = true)
     (hk : kindsCheck (qTups gw) W = true) : E6Order3Kinds := by

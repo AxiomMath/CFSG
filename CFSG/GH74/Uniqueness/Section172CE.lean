@@ -55,19 +55,18 @@ theorem map_inf_centralizer_of_odd (N : Subgroup G) [N.Normal] (hcen : N ≤ cen
   apply le_antisymm
   · refine le_inf (Subgroup.map_mono inf_le_left) ?_
     rintro _ ⟨a, ha, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
-    congr 1
-    exact Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp ha).2
+    exact Subgroup.mem_centralizer_singleton_iff.mpr
+      ((Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp ha).2).map
+        (QuotientGroup.mk' N))
   · rintro x ⟨⟨a, ha, rfl⟩, hx⟩
     refine ⟨a, Subgroup.mem_inf.mpr ⟨ha, ?_⟩, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hx' : ((QuotientGroup.mk' N) a) ∈
         centralizer ({(QuotientGroup.mk' N) s} : Set (G ⧸ N)) := hx
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul] at hx'
+    have hxx : (QuotientGroup.mk' N) (a * s) = (QuotientGroup.mk' N) (s * a) := by
+      simpa only [map_mul] using (Subgroup.mem_centralizer_singleton_iff.mp hx').eq
     have hz : a * s * a⁻¹ * s⁻¹ ∈ N := by
-      rw [← QuotientGroup.ker_mk' N]
-      rw [MonoidHom.mem_ker]
-      have hxx : (QuotientGroup.mk' N) (a * s) = (QuotientGroup.mk' N) (s * a) := hx'
+      rw [← QuotientGroup.ker_mk' N, MonoidHom.mem_ker]
       simp only [map_mul, map_inv] at hxx ⊢
       rw [hxx]
       group

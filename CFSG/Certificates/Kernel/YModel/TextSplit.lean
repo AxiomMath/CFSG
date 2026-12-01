@@ -126,8 +126,9 @@ meta def addDef (name : Name) (type value : Expr) : CoreM Unit :=
     { name, levelParams := [], type, value, hints := .regular 0, safety := .safe }
 
 meta def addTrueThm (name : Name) (b : Expr) : CoreM Unit :=
-  CFSG.KC.addThmDecl <| (mkTheoremValEx name []
-    (mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) b (mkConst ``Bool.true)) reflBoolTrue [])
+  CFSG.KC.addThmDecl <|
+    (⟨⟨name, [], mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) b (mkConst ``Bool.true)⟩,
+      reflBoolTrue, []⟩ : TheoremVal)
 
 meta def withSync (x : CoreM Unit) : CommandElabM Unit :=
   liftCoreM <| withOptions (Elab.async.set · false) x
@@ -203,6 +204,6 @@ elab "#ym_text_parts " pre:ident sId:ident path:str size:num hash:num wN:num sgn
     let tyEq := mkApp3 (mkConst ``Eq [1]) strE (mkConst sN) rhs
     let pfEq := mkApp2 (mkConst ``Eq.refl [1]) strE (mkConst sN)
     withOptions (maxRecDepth.set · 400000) do
-      CFSG.KC.addThmDecl <| (mkTheoremValEx nEq [] tyEq pfEq [])
+      CFSG.KC.addThmDecl <| (⟨⟨nEq, [], tyEq⟩, pfEq, []⟩ : TheoremVal)
 
 end CFSG.KC.YModel.GenP

@@ -46,7 +46,7 @@ theorem conj (hC : ConnCex D) (h : Step6 D a b c x z P) {g : G}
     have hc := Subgroup.mem_centralizer_singleton_iff.1 (h.hPz hp')
     rw [Subgroup.mem_centralizer_singleton_iff]
     have := (Commute.conj_iff g).2 (show Commute (g⁻¹ * p * g) z from hc)
-    simpa [mul_assoc] using this.eq
+    simpa [mul_assoc] using this
   · intro y hy hyL
     have hy' : g⁻¹ * y * g ∈ D := by simpa using hN g⁻¹ y hy
     have hmem := h.hcent _ hy' fun l hl hlP => by

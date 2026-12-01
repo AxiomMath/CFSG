@@ -53,7 +53,7 @@ theorem isInv_range_of_commute (ρ : G →* Module.End (ZMod 2) W) {z : G} (S : 
   rintro s hs _ ⟨v, rfl⟩
   refine ⟨ρ s v, ?_⟩
   have h := K57StepB.apply_comm ρ (hS s hs) v
-  simp only [LinearMap.sub_apply, Module.End.one_apply, map_sub]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
   rw [h]
 
 end Linear

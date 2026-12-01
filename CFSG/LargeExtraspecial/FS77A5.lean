@@ -20,7 +20,7 @@ variable (D : CaseA S)
 @[expose] def CQa : Subgroup G := S.QG ⊓ centralizer ({D.a} : Set G)
 
 theorem mem_CQa {c : G} : c ∈ D.CQa ↔ c ∈ S.QG ∧ c * D.a = D.a * c := by
-  rw [CQa, mem_inf, mem_centralizer_singleton_iff]
+  rw [CQa, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem CQa_le_X : D.CQa ≤ D.X := fun _ hc =>
   D.mem_X.mpr ⟨S.z_comm (S.QG_le_M (D.mem_CQa.mp hc).1), (D.mem_CQa.mp hc).2⟩
@@ -340,7 +340,7 @@ theorem IsCycle.phiE_pow_three {w : G} (hw : D.IsCycle w) :
       hw.isTwist.phiE ^ 3 * D.ρN m = D.ρN (w3 * m * w3⁻¹) * hw.isTwist.phiE ^ 3 := by
     intro m
     refine LinearEquiv.ext fun v => ?_
-    simp only [pow_three, LinearEquiv.mul_apply]
+    simp only [pow_three, mul_apply_eq_comp]
     rw [hphi, hphi, hphi, hw.σ_σ_σ]
   set θ : D.N ≃ₗ[ZMod 2] D.N := (D.ρN w3)⁻¹ * hw.isTwist.phiE ^ 3 with hθ
   have hcomm : ∀ m : D.X, θ * D.ρN m = D.ρN m * θ := by
@@ -350,7 +350,7 @@ theorem IsCycle.phiE_pow_three {w : G} (hw : D.IsCycle w) :
   have hcomm' : ∀ m : D.X, ∀ v, (θ : D.N →ₗ[ZMod 2] D.N) (D.ρN m v) =
       D.ρN m ((θ : D.N →ₗ[ZMod 2] D.N) v) := fun m v => by
     have := congrArg (fun f : D.N ≃ₗ[ZMod 2] D.N => f v) (hcomm m)
-    simpa only [LinearEquiv.mul_apply, LinearEquiv.coe_coe] using this
+    simpa only [mul_apply_eq_comp, LinearEquiv.coe_coe] using this
   rcases D.eq_zero_or_id θ hcomm' with h | h
   · exfalso
     have := D.nontrivial_N

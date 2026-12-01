@@ -31,7 +31,7 @@ theorem map_le_centralizer_of_le {G : Type*} [Group G] (θ : G →* X) {L : Subg
   rintro _ ⟨x, hx, rfl⟩
   have hx' := hL hx
   rw [Subgroup.mem_centralizer_singleton_iff] at hx' ⊢
-  rw [← map_mul, ← map_mul, hx']
+  exact hx'.map θ
 
 variable {K : Type} [Field K]
 

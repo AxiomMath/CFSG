@@ -108,7 +108,7 @@ theorem β_swap [CharP K 2] (u v : V) : D.F.β v u = D.F.β u v := by
   exact CharTwo.neg_eq _
 
 theorem rep_inv_apply (g : H) (v : V) : D.ρ g⁻¹ (D.ρ g v) = v := by
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem rep_apply_inv (g : H) (v : V) : D.ρ g (D.ρ g⁻¹ v) = v :=
   rep_apply_inv_apply D.ρ g v
@@ -136,7 +136,7 @@ theorem trans_mul_self [CharP K 2] {h : H} {x : V} (hh : ∀ w, D.ρ h w = w + D
     h * h = 1 :=
   D.inj (by
     refine LinearMap.ext fun w => ?_
-    rw [map_mul, Module.End.mul_apply, D.trans_sq hh, map_one, Module.End.one_apply])
+    rw [map_mul, mul_apply_eq_comp, D.trans_sq hh, map_one, one_apply_eq_self])
 
 theorem trans_inv [CharP K 2] {h : H} {x : V} (hh : ∀ w, D.ρ h w = w + D.F.β x w • x) :
     h⁻¹ = h :=
@@ -158,7 +158,7 @@ theorem siegel_mul_self [CharP K 2] {h : H} {x y : V} (hxy : D.F.β x y = 0)
     (hh : ∀ w, D.ρ h w = w + D.F.β x w • y + D.F.β y w • x) : h * h = 1 :=
   D.inj (by
     refine LinearMap.ext fun w => ?_
-    rw [map_mul, Module.End.mul_apply, D.siegel_sq hxy hh, map_one, Module.End.one_apply])
+    rw [map_mul, mul_apply_eq_comp, D.siegel_sq hxy hh, map_one, one_apply_eq_self])
 
 theorem siegel_inv [CharP K 2] {h : H} {x y : V} (hxy : D.F.β x y = 0)
     (hh : ∀ w, D.ρ h w = w + D.F.β x w • y + D.F.β y w • x) : h⁻¹ = h :=

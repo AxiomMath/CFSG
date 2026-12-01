@@ -16,7 +16,7 @@ theorem reflection_mul_comm {Q : QuadraticForm K V} {t : V ≃ₗ[K] V}
     (ha : t a = a) :
     t * TauCeti.QuadraticMap.reflection Q a = TauCeti.QuadraticMap.reflection Q a * t := by
   ext v
-  rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, TauCeti.QuadraticMap.reflection_apply,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, TauCeti.QuadraticMap.reflection_apply,
     TauCeti.QuadraticMap.reflection_apply, map_sub, map_smul, ha]
   congr 3
   rw [← TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup htO a v, ha]

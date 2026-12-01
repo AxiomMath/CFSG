@@ -137,7 +137,7 @@ theorem pc_propC (hK : ringChar K ≠ 2) {ℓ f : ℕ} (hℓ : ℓ.Prime) (hKc :
   have hNC : N ≤ centralizer ({projH _ A} : Set _) := by
     rintro _ ⟨g, hg, rfl⟩
     replace hg : (g : GL (Fin (2 * n)) K) ∈ ⁅Z, Z⁆ := hg
-    rw [mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
     have hgZ : (g : GL (Fin (2 * n)) K) ∈ Z :=

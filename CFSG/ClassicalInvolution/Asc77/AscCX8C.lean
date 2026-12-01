@@ -34,7 +34,7 @@ theorem goodFusion_of_placed (h6 : Layer6Twin p f) (hM6 : C25Y.Layer6Cen4 p f)
   classical
   by_cases he1 : e = 1
   · subst he1
-    exact ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (by group), rfl⟩
+    exact ⟨g, Subgroup.mem_centralizer_singleton_iff.mpr (Commute.one_right g), rfl⟩
   set t₀ := g * z * g⁻¹ with ht₀
   have hs : Hyp23Setting p f Ω K K' z := hyp.std.setting
   have hst := hs.stand

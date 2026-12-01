@@ -51,7 +51,8 @@ theorem listRow_statedProj_sp_three {K : Type} [Field K] [Finite K] (hK3 : ¬ 3 
   have hcard : (Nat.card (StatedProj (StatedSp 3 K))).factorization 3 = a * 3 + 1 := by
     rw [factorization_card_projSp (by norm_num),
       CFSG.GroupTheory.WeirSylow.factorization_card_statedSp hp1 K hpK 3, he, ha_def, hr,
-      ← Nat.factorization_def _ Nat.prime_three, Wreath.factorization_factorial_three]
+      Nat.padicValNat_def, ← Nat.factorization_def _ Nat.prime_three,
+      Wreath.factorization_factorial_three]
   have hinj : Function.Injective ((spProj 3 K).comp F.T) :=
     spProj_comp_injective (by norm_num) F.T F.T_injective fun c => ⟨a, pow_pPow_eq_one_pi c⟩
   refine Wreath.listRow_of_blockFrame ha (F.map (spProj 3 K) hinj) ?_

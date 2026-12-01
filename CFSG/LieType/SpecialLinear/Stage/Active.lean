@@ -27,7 +27,7 @@ theorem exists_ne_one_of_not_mem_isCoverType {F : Type} [Field F] [Finite F] {p 
   · intro u
     have hchar := ht.2.2.1 ((rankOne n F p).hh s u) ((rankOne n F p).hh_mem s u)
     have hfix : ρ ((rankOne n F p).hh s u) y = y := by
-      rw [hρ, Module.End.one_apply]
+      rw [hρ, one_apply_eq_self]
     rw [hfix] at hchar
     have hsub : (χ ((rankOne n F p).hh s u) - 1) • y = 0 := by
       rw [sub_smul, one_smul, ← hchar, sub_self]
@@ -37,7 +37,7 @@ theorem exists_ne_one_of_not_mem_isCoverType {F : Type} [Field F] [Finite F] {p 
   · have hterm : ∀ c : F,
         ρ ((rankOne n F p).x s c * (coverId n F p).nhat s) y = y := by
       intro c
-      rw [hρ, Module.End.one_apply]
+      rw [hρ, one_apply_eq_self]
     rw [(rankOne n F p).heckeT_datum (C := coverId n F p) ρ s y]
     rw [Finset.sum_congr rfl fun c _ => hterm c, Finset.sum_const, Finset.card_univ]
     rw [← Nat.cast_smul_eq_nsmul k]

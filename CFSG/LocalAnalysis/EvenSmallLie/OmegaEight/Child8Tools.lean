@@ -110,7 +110,7 @@ theorem inf_centralizer_mul_eq {E : Subgroup G} (hE : ∀ a ∈ E, ∀ b ∈ E, 
   simp only [mem_inf, mem_centralizer_singleton_iff]
   refine and_congr_right fun ha => ?_
   have h1 : c * e * a = c * a * e := by rw [mul_assoc, ← hE a ha e he, ← mul_assoc]
-  rw [h1, ← mul_assoc]
+  rw [commute_iff_eq, commute_iff_eq, h1, ← mul_assoc]
   exact mul_left_inj e
 
 theorem card_inf_centralizer_conj {E : Subgroup G} {d : G} (hd : d ∈ normalizer (E : Set G))

@@ -49,7 +49,7 @@ theorem comm_Z_one_or_swap (H : X.Sec4Hyp s r) :
     · exact (X.hasB_swap (i := (1 : ℤ)) (d := d₀)).mpr (by simpa using hd₀)
     ·
       have hneg : X.HasB (-(d₀ : ℤ)) d₀ := by
-        have hpar : Even ((d₀ : ℤ)) := (Int.even_coe_nat d₀).mpr hev
+        have hpar : Even ((d₀ : ℤ)) := (Int.even_natCast d₀).mpr hev
         exact (X.hasB_iff_of_even (i := 0) (j := -(d₀ : ℤ))
           (by simpa using hpar) d₀).mp hd₀
       have hZ0G : X.Z 0 ≤ X.Gi (-(d₀ : ℤ)) := hd₀.Z_le_Gi (by omega)

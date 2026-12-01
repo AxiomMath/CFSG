@@ -156,12 +156,13 @@ theorem two_le_mParam_F4
       rw [this]
       ring
     unfold rkIdx
-    exact (padicValNat_dvd_iff_le (Subgroup.index_ne_zero_of_finite)).1 h4
+    rw [Nat.padicValNat_def]
+    exact (multiplicity_dvd_iff_le (Subgroup.index_ne_zero_of_finite)).1 h4
   ·
     unfold rk
     rw [hcardI]
     have : padicValNat 2 64 = 6 := by
-      rw [show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+      rw [show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     omega
 
 theorem one_lt_sParam_F4
@@ -219,7 +220,7 @@ theorem oTwoFIn_le_line_F4
   have hVW : V ≤ E3.wClos V 0 Q := by
     refine E3.le_wClos_of_mQuot_le_self hV hVQ le_rfl (by rw [E3.mQuot_self]) ?_
     unfold rk
-    rw [hV64, show (64 : ℕ) = 2 ^ 6 by norm_num, padicValNat.prime_pow]
+    rw [hV64, show (64 : ℕ) = 2 ^ 6 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     norm_num
   have hV1 : V ≠ ⊥ := by
     intro h

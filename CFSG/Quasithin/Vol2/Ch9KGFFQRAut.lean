@@ -191,8 +191,11 @@ theorem autRankLe_alt7 : AutRankLe ↥(alternatingGroup (Fin 7)) 4 := by
         (by norm_num)), Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
   have h := padicValNat_two_le_of_dvd (by rw [hc]; norm_num) (Subgroup.card_subgroup_dvd_card E)
-  rw [hc, show (5040 : ℕ) = 2 ^ 4 * 315 by norm_num, padicValNat.mul (by norm_num) (by norm_num),
-    padicValNat.prime_pow, padicValNat.eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by norm_num)] at h
+  have h2 : padicValNat 2 (2 ^ 4 * 315) = 4 := by
+    rw [Nat.padicValNat_def, Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd (show ¬ 2 ∣ 315 by norm_num)]
+  rw [hc, show (5040 : ℕ) = 2 ^ 4 * 315 by norm_num, h2] at h
   exact h
 
 end CFSG.Quasithin.H13.Ch9.KGFF

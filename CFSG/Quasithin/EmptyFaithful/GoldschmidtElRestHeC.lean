@@ -40,8 +40,7 @@ theorem he_normalizer_sylow
   have hTK : T ≤ Subgroup.normalizer (T : Set X) := Subgroup.le_normalizer
   have hle : T ≤ pCoreOf 2 (Subgroup.normalizer (T : Set X)) :=
     le_pCoreOf_of_normalizes hTK le_rfl hTp
-  have hX' : Nonempty (X ≃* NativeSporadic.Carrier .He) := ⟨e⟩
-  rcases he_overgroups hX' hT hTK with htop | ⟨m, hm, hord, ho2, -⟩
+  rcases he_overgroups (hHe := inferInstance) ⟨e⟩ hT hTK with htop | ⟨m, hm, hord, ho2, -⟩
   · exfalso
     have hnorm : T.Normal := Subgroup.normalizer_eq_top_iff.1 htop
     have hsimple : IsSimpleGroup X := by

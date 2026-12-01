@@ -33,7 +33,7 @@ namespace UnitRaw
     intro v
     induction v using Submodule.Quotient.induction_on with
     | H w =>
-      rw [← Submodule.mkQ_apply (oneLine N), LinearEquiv.mul_apply]
+      rw [← Submodule.mkQ_apply (oneLine N), mul_apply_eq_comp]
       rw [permEquivQ_mk N (σ * τ) w, permEquivQ_mk N τ w,
         permEquivQ_mk N σ (fun i => w (τ.symm i))]
       congr 1
@@ -58,11 +58,11 @@ theorem coe_permEquivH (N : ℕ) (σ : Equiv.Perm (Fin N)) (v : ↥(heart N)) :
     apply LinearEquiv.ext
     intro v
     apply Subtype.ext
-    rw [LinearEquiv.mul_apply, coe_permEquivH N (σ * τ) v,
+    rw [mul_apply_eq_comp, coe_permEquivH N (σ * τ) v,
       coe_permEquivH N σ ((permEquivH N τ) v), coe_permEquivH N τ v]
     change (permHomQ N (σ * τ)) (v : Vfull N) =
       (permHomQ N σ) ((permHomQ N τ) (v : Vfull N))
-    rw [map_mul, LinearEquiv.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
 
 theorem permHomQ_apply (N : ℕ) (σ : Equiv.Perm (Fin N)) : permHomQ N σ = permEquivQ N σ := rfl
 

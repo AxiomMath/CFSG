@@ -94,19 +94,19 @@ theorem not_pow_four_dvd_card_mulAut_psl_three {e : ℕ} (he : 1 ≤ e) (h3 : ¬
     have : 8 ≤ q ^ 3 := by nlinarith [sq_nonneg q]
     omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hv := padicValNat.mul hA0 hB0 (p := 3)
-  have h5' : 4 ≤ padicValNat 3 ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
-    (padicValNat_dvd_iff_le (mul_ne_zero hA0 hB0)).1 h5
-  have hA' : padicValNat 3 (q ^ 2 - 1) < 2 := by
+  have hv := Nat.multiplicity_mul hA0 hB0 (p := 3)
+  have h5' : 4 ≤ multiplicity 3 ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
+    (multiplicity_dvd_iff_le (mul_ne_zero hA0 hB0)).1 h5
+  have hA' : multiplicity 3 (q ^ 2 - 1) < 2 := by
     by_contra hc
     apply hA
-    have := (padicValNat_dvd_iff_le (p := 3) hA0).2 (not_lt.1 hc)
+    have := (multiplicity_dvd_iff_le (p := 3) hA0).2 (not_lt.1 hc)
     norm_num at this
     exact this
-  have hB' : padicValNat 3 (q ^ 3 - 1) < 3 := by
+  have hB' : multiplicity 3 (q ^ 3 - 1) < 3 := by
     by_contra hc
     apply hB
-    have := (padicValNat_dvd_iff_le (p := 3) hB0).2 (not_lt.1 hc)
+    have := (multiplicity_dvd_iff_le (p := 3) hB0).2 (not_lt.1 hc)
     norm_num at this
     exact this
   omega

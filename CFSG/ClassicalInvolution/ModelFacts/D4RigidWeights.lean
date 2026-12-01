@@ -150,7 +150,7 @@ theorem coe_spinAction_Ta (c : Fˣ) :
     ⇑(spinAction (quadPlus 4 F) (Ta F c)) = dg (lamA (c : F)) := by
   funext v μ
   unfold Ta
-  rw [map_mul, LinearEquiv.mul_apply, spinAction_longTorus_apply, spinAction_longTorus_apply]
+  rw [map_mul, mul_apply_eq_comp, spinAction_longTorus_apply, spinAction_longTorus_apply]
   simp only [dg, lamA]
   rcases μ with i | i <;> fin_cases i <;> simp [lamT, idx] <;> field_simp
 
@@ -158,7 +158,7 @@ theorem coe_spinAction_Tb (c : Fˣ) :
     ⇑(spinAction (quadPlus 4 F) (Tb F c)) = dg (lamB (c : F)) := by
   funext v μ
   unfold Tb
-  rw [map_mul, LinearEquiv.mul_apply, spinAction_longTorus_apply, spinAction_longTorus_apply]
+  rw [map_mul, mul_apply_eq_comp, spinAction_longTorus_apply, spinAction_longTorus_apply]
   simp only [dg, lamB]
   rcases μ with i | i <;> fin_cases i <;> simp [lamT, idx] <;> field_simp
 
@@ -307,7 +307,7 @@ theorem FixesFrame.comm_u3 (h : FixesFrame β) (a c : F) : Commute (β (xr F a))
 theorem spinAction_comm {g u : spinGroup (quadPlus 4 F)} (h : Commute g u) (v : Idx → F) :
     spinAction (quadPlus 4 F) g (spinAction (quadPlus 4 F) u v) =
       spinAction (quadPlus 4 F) u (spinAction (quadPlus 4 F) g v) := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, h.eq, map_mul, LinearEquiv.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, h.eq, map_mul, mul_apply_eq_comp]
 
 theorem two_ne_zero_of_charP {p : ℕ} [Fact p.Prime] [CharP F p] (hp2 : p ≠ 2) : (2 : F) ≠ 0 := by
   intro h
@@ -357,7 +357,7 @@ theorem spinAction_W_e1 :
     spinAction (quadPlus 4 F) (W F) ((fr F).vec 1 true) = (-1 : F) • (fr F).vec 1 false := by
   unfold W
   rw [map_mul, map_mul, map_mul]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [(fr F).spinAction_longWeyl_vec_of_ne ne23 true true (k := 1) (by decide) (by decide) true,
     (fr F).spinAction_longWeyl_vec_of_ne ne23 true false (k := 1) (by decide) (by decide) true,
     (fr F).spinAction_longWeyl_vec_right ne01 true true,
@@ -372,7 +372,7 @@ theorem spinAction_W_f2 :
       (fr F).vec 2 true := (fr F).spinAction_longWeyl_vec_right_not ne23 true false
   unfold W
   rw [map_mul, map_mul, map_mul]
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [d, map_neg, c, map_neg,
     (fr F).spinAction_longWeyl_vec_of_ne ne01 true true (k := 2) (by decide) (by decide) true,
     map_neg,

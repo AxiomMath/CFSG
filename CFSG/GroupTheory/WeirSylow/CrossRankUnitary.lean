@@ -33,7 +33,7 @@ theorem pRank_top_statedGU_eq {p : ℕ} [Fact p.Prime] (hp : Odd p) {L : Type} [
     have hdvd : (p : ℤ) ∣ (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1 := by
       rw [dvd_pow_sub_one_iff, ordMod_neg_natCast]
     have hne := pow_sub_one_ne_zero hc2 hpos.ne'
-    exact one_le_padicValNat_of_dvd (by simpa using hne) (Int.natCast_dvd.1 hdvd)
+    exact one_le_multiplicity_of_dvd (by simpa using hne) (Int.natCast_dvd.1 hdvd)
   exact CFSG.LocalAnalysis.RankThreeUC.S15.RankChevProof.pRank_eq_of_sylow_sigmaModel (p := p)
     (e := orderOf (-(q : ZMod p)))
     (a := padicValInt p ((-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1)) (N := n) ha

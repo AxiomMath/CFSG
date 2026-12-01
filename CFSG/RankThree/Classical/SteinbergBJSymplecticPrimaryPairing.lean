@@ -23,7 +23,7 @@ variable {B : LinearMap.BilinForm K V} {X Y : Module.End K V}
 
 theorem bilin_apply_left_eq (hXY : X * Y = 1) (hB : ∀ u v, B (X u) (X v) = B u v) (u v : V) :
     B (X u) v = B u (Y v) := by
-  conv_lhs => rw [show v = X (Y v) by rw [← Module.End.mul_apply, hXY, Module.End.one_apply]]
+  conv_lhs => rw [show v = X (Y v) by rw [← mul_apply_eq_comp, hXY, one_apply_eq_self]]
   exact hB u (Y v)
 
 theorem bilin_pow_left (hXY : X * Y = 1) (hB : ∀ u v, B (X u) (X v) = B u v) (n : ℕ) (u v : V) :
@@ -31,8 +31,8 @@ theorem bilin_pow_left (hXY : X * Y = 1) (hB : ∀ u v, B (X u) (X v) = B u v) (
   induction n generalizing u v with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, bilin_apply_left_eq hXY hB, ih, pow_succ,
-      Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp, bilin_apply_left_eq hXY hB, ih, pow_succ,
+      mul_apply_eq_comp]
 
 theorem bilin_aeval_left (hXY : X * Y = 1) (hB : ∀ u v, B (X u) (X v) = B u v) (f : K[X])
     (u v : V) : B (aeval X f u) v = B u (aeval Y f v) := by
@@ -41,7 +41,7 @@ theorem bilin_aeval_left (hXY : X * Y = 1) (hB : ∀ u v, B (X u) (X v) = B u v)
     rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, map_add,
       LinearMap.add_apply, hf, hg, map_add]
   | monomial n c =>
-    rw [aeval_monomial, aeval_monomial, Module.End.mul_apply, Module.End.mul_apply,
+    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
       Module.algebraMap_end_apply, Module.algebraMap_end_apply, LinearMap.map_smul₂,
       LinearMap.map_smul, bilin_pow_left hXY hB]
 
@@ -52,10 +52,10 @@ theorem mem_primaryComponent_reciprocal_iff (x : LinearMap.GeneralLinearGroup K 
     v ∈ primaryComponent (x : Module.End K V) (reciprocalPolynomial h) ↔
       aeval ((x⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) h v = 0 := by
   rw [mem_primaryComponent, aeval_reciprocalPolynomial_of_unit x h]
-  simp only [LinearMap.smul_apply, Module.End.mul_apply, smul_eq_zero, inv_eq_zero, h0,
+  simp only [LinearMap.smul_apply, mul_apply_eq_comp, smul_eq_zero, inv_eq_zero, h0,
     false_or]
   have hinj : Function.Injective ((x : Module.End K V) ^ h.natDegree) := by
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact Function.Injective.iterate (injective_unit x) h.natDegree
   exact map_eq_zero_iff _ hinj
 
@@ -115,7 +115,7 @@ theorem adj_unique {r s : Module.End K V} (h : ∀ v w, B (r v) w = B v (s w)) :
 
 theorem adj_mul (r s : Module.End K V) : H.adj (r * s) = H.adj s * H.adj r :=
   H.adj_unique fun v w => by
-    rw [Module.End.mul_apply, H.adj_spec, H.adj_spec, Module.End.mul_apply]
+    rw [mul_apply_eq_comp, H.adj_spec, H.adj_spec, mul_apply_eq_comp]
 
 theorem adj_one : H.adj 1 = 1 :=
   H.adj_unique fun _ _ => rfl
@@ -153,7 +153,7 @@ theorem adj_mul_self_eq_one_iff (g : LinearMap.GeneralLinearGroup K V) :
   rw [mem_sesqUnitaryGroup]
   constructor
   · intro h u v
-    rw [H.adj_spec, ← Module.End.mul_apply, h, Module.End.one_apply]
+    rw [H.adj_spec, ← mul_apply_eq_comp, h, one_apply_eq_self]
   · intro h
     have hg : H.adj (g : Module.End K V) =
         ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : Module.End K V) :=

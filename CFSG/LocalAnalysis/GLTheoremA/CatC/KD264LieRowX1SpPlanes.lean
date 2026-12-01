@@ -37,7 +37,7 @@ theorem rho_pow_mem (i : Fin n) (s : ℕ) : ∀ x ∈ D.X i, (D.ρ i ^ s) x ∈ 
   | zero => intro x hx; simpa using hx
   | succ s ih =>
     intro x hx
-    rw [pow_succ', LinearEquiv.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     exact D.rho_mem i _ (ih x hx)
 
 theorem rho_pow_three (hE : IsElemAbelian 3 E) (i : Fin n) : D.ρ i ^ 3 = 1 :=
@@ -52,9 +52,9 @@ theorem sum_pow_eq_zero (i : Fin n) (x : W) (hx : x ∈ D.X i) :
 theorem sum_fin3_pow (i : Fin n) (x : W) (hx : x ∈ D.X i) :
     ∑ s : Fin 3, (D.ρ i ^ (s : ℕ)) x = 0 := by
   rw [Fin.sum_univ_three]
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, LinearEquiv.coe_one, id]
+  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, FunLike.coe_one_eq_id, id]
   have h2 : (D.ρ i ^ 2) x = D.ρ i (D.ρ i x) := by
-    rw [pow_two, LinearEquiv.mul_apply]
+    rw [pow_two, mul_apply_eq_comp]
   rw [h2]
   exact D.sum_pow_eq_zero i x hx
 
@@ -63,7 +63,7 @@ theorem ea_trivial (a b : Fin n) (hab : a ≠ b) (t : ℕ) : ∀ u ∈ D.X a, (D
   | zero => intro u _; simp
   | succ t ih =>
     intro u hu
-    rw [pow_succ, LinearEquiv.mul_apply, D.eact b a u hu, ite_eq_right hab]
+    rw [pow_succ, mul_apply_eq_comp, D.eact b a u hu, ite_eq_right hab]
     exact ih u hu
 
 theorem ea_pow_plane (a : Fin n) (s : ℕ) : ∀ u ∈ D.X a, (D.e a ^ s) u = (D.ρ a ^ s) u := by
@@ -71,8 +71,8 @@ theorem ea_pow_plane (a : Fin n) (s : ℕ) : ∀ u ∈ D.X a, (D.e a ^ s) u = (D
   | zero => intro u _; simp
   | succ s ih =>
     intro u hu
-    rw [pow_succ, LinearEquiv.mul_apply, D.eact a a u hu, ite_eq_left rfl, pow_succ,
-      LinearEquiv.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, D.eact a a u hu, ite_eq_left rfl, pow_succ,
+      mul_apply_eq_comp]
     exact ih _ (D.rho_mem a u hu)
 
 theorem orth_of_ne (f : LinearMap.BilinForm (ZMod 2) W)
@@ -84,9 +84,9 @@ theorem orth_of_ne (f : LinearMap.BilinForm (ZMod 2) W)
       E.mul_mem (E.pow_mem (D.emem p) s) (E.pow_mem (D.emem q) t)
     have h1 := hf _ hmem x y
     have hx' : (D.e p ^ s * D.e q ^ t) x = (D.ρ p ^ s) x := by
-      rw [LinearEquiv.mul_apply, D.ea_trivial p q hpq t x hx, D.ea_pow_plane p s x hx]
+      rw [mul_apply_eq_comp, D.ea_trivial p q hpq t x hx, D.ea_pow_plane p s x hx]
     have hy' : (D.e p ^ s * D.e q ^ t) y = (D.ρ q ^ t) y := by
-      rw [LinearEquiv.mul_apply, D.ea_pow_plane q t y hy]
+      rw [mul_apply_eq_comp, D.ea_pow_plane q t y hy]
       exact D.ea_trivial q p hpq.symm s _ (D.rho_pow_mem q t y hy)
     rw [hx', hy'] at h1
     exact h1.symm
@@ -132,8 +132,8 @@ theorem exists_pre (hE : IsElemAbelian 3 E) (i : Fin n) (x : W) (hx : x ∈ D.X 
   set ρ := D.ρ i with hρ
   have hcube : ρ (ρ (ρ x)) = x := by
     have h3 := D.rho_pow_three hE i
-    have : (ρ ^ 3) x = x := by rw [h3, LinearEquiv.coe_one, id]
-    rwa [show (ρ ^ 3) x = ρ (ρ (ρ x)) by simp [pow_succ, LinearEquiv.mul_apply]] at this
+    have : (ρ ^ 3) x = x := by rw [h3, FunLike.coe_one_eq_id, id]
+    rwa [show (ρ ^ 3) x = ρ (ρ (ρ x)) by simp [pow_succ]] at this
   have hρx : ρ x ∈ D.X i := D.rho_mem i x hx
   have hρρx : ρ (ρ x) ∈ D.X i := D.rho_mem i _ hρx
   refine ⟨x + ρ (ρ x), Submodule.add_mem _ hx hρρx, ?_⟩

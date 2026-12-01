@@ -57,7 +57,7 @@ theorem ker_eq_top_of_perfect (G A : Type*) [Group G] [CommGroup A] [Group.IsPer
   apply top_unique
   calc
     ⊤ = commutator G := Group.IsPerfect.commutator_eq_top.symm
-    _ ≤ homomorphism.ker := Abelianization.commutator_subset_ker homomorphism
+    _ ≤ homomorphism.ker := Group.Abelianization.commutator_le_ker homomorphism
 
 theorem sylow_two_not_isCyclic_of_perfect (G : Type*) [Group G] [Finite G]
     [Group.IsPerfect G] (heven : Even (Nat.card G)) (sylow : Sylow 2 G) :

@@ -131,7 +131,7 @@ theorem suRadCocycle_suRadConjVec (h : UnitaryFieldData 2 f K) {c : K} (hc : h.n
   simp only [bar_eq_inv_of_norm_eq_one h hc,
     bar_eq_inv_of_norm_eq_one h (hd 2), bar_eq_inv_of_norm_eq_one h (hd 3),
     bar_eq_inv_of_norm_eq_one h (hd 4), inv_inv]
-  try field_simp [hc0, hd0 2, hd0 3, hd0 4]
+  field_simp [hc0, hd0 2, hd0 3, hd0 4]
 
 theorem diagSU_conj_unitaryRadElem (h : UnitaryFieldData 2 f K) {d : Fin 6 → K}
     (hd : ∀ i, h.norm (d i) = 1) (hdet : ∏ i, d i = 1) (hd0 : d 0 = d 1)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeOCSetup
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.SEFive.SPEBasics
 import CFSG.GH74.GLS.SP.GenOrder
+import TauCeti.Algebra.Group.Subgroup.Pointwise
 import TauCeti.GroupTheory.SemidirectProduct
 
 public section
@@ -31,7 +32,8 @@ theorem good_m11Row {N K Q S : Subgroup X} (hQN : Q ≤ N)
     have hcΓ : c ∈ Q ⊔ S := by
       rw [hsup]
       exact ⟨Subgroup.mem_top c, Subgroup.centralizer_le_normalizer _ hc⟩
-    obtain ⟨x, hx, s, hs, rfl⟩ := (TauCeti.Subgroup.mem_sup_of_right_le_normalizer_left hSn).1 hcΓ
+    obtain ⟨x, hx, s, hs, hxs⟩ := (Subgroup.mem_sup_of_right_le_normalizer_left hSn).1 hcΓ
+    rw [← hxs] at hc ⊢
     have hsC : x⁻¹ * (x * s) ∈ Subgroup.centralizer (Q : Set X) :=
       Subgroup.mul_mem _ (Subgroup.inv_mem _ (hQC hx)) hc
     rw [inv_mul_cancel_left] at hsC

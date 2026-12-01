@@ -34,8 +34,8 @@ private lemma weightSpace_map_eq_twist {K V Γ : Type*} [Field K] [AddCommGroup 
     · have h := CFSG.Walter.JT.map_mem_weightSpace_twist (ρ := ρ) (g⁻¹) hv
       rwa [← CFSG.Walter.JT.twist_mul, inv_mul_cancel,
         CFSG.Walter.JT.twist_one] at h
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-        Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+        one_apply_eq_self]
 
 private lemma iSup_weightSpace_eq_iSup_weights {K V Γ : Type*} [Field K] [AddCommGroup V]
     [Module K V] [Group Γ] (ρ : Representation K Γ V) (N : Subgroup Γ) :
@@ -471,7 +471,7 @@ private lemma finrank_le_of_smul_eq {K V Γ Ω : Type*} [Field K] [AddCommGroup 
   apply Subtype.ext
   have h1 : ρ g (x : V) = ρ g (y : V) := congrArg Subtype.val hxy
   have h2 := congrArg (ρ g⁻¹) h1
-  simpa [← Module.End.mul_apply, ← map_mul] using h2
+  simpa [← mul_apply_eq_comp, ← map_mul] using h2
 
 private lemma finrank_weightSpace_eq_of_transitive {K V Γ Ω : Type*} [Field K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Group Γ]

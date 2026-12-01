@@ -52,7 +52,7 @@ theorem lift4_zero' : lift4 (0 : Mat6) = 0 := by
 
 theorem lift4_one' : lift4 (1 : Mat6) = 1 := by
   ext i j
-  simp only [lift4, map_apply, one_apply]
+  simp only [lift4, map_apply, Matrix.one_apply]
   split_ifs <;> rfl
 
 theorem sq_expand (τ X N : Mat6) (hsq : lift4 τ * lift4 τ = 1 + (2 : ZMod 4) • lift4 N) :

@@ -40,8 +40,7 @@ theorem le_normalizer_centGen (A : Subgroup K) :
         rw [Ne, conj_eq_one_iff]; exact ha1
       refine centralizer_le_centGen hna hna1 ?_
       rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      simp only [mul_assoc, inv_mul_cancel_left]
-      rw [← mul_assoc y, hy]; group
+      simpa only [mul_assoc] using hy.conj n
     exact hle hx
   rw [Subgroup.mem_normalizer_iff]
   intro x

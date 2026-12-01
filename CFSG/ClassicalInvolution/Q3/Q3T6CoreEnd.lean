@@ -33,10 +33,7 @@ end Goldschmidt
 theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
     ¬ Group.IsSolvable Q := by
   have : Nontrivial (Q ⧸ Subgroup.center Q) := hQ.2.toNontrivial
-  have : Nontrivial Q := by
-    by_contra h
-    rw [not_nontrivial_iff_subsingleton] at h
-    exact not_subsingleton (Q ⧸ Subgroup.center Q) inferInstance
+  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
   have : Group.IsPerfect Q := ⟨hQ.1⟩
   exact Group.IsPerfect.not_isSolvable Q
 

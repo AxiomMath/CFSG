@@ -55,8 +55,8 @@ theorem isIrreducibleMatrixRep_zpowers_of_orderOf_eq
         induction P using Polynomial.induction_on' with
         | add P Q hP hQ => simp [map_add, hP, hQ]
         | monomial m a =>
-            simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, Module.End.mul_apply,
-              LinearMap.smul_apply, Module.End.one_apply, Submodule.coe_smul]
+            simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, mul_apply_eq_comp,
+              LinearMap.smul_apply, one_apply_eq_self, Submodule.coe_smul]
             congr 1
             rw [show g = (Matrix.toLin' M).restrict hWE from rfl,
               Module.End.pow_restrict m hWE]

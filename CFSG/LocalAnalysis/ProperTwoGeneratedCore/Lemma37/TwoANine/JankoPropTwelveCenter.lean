@@ -68,7 +68,7 @@ theorem U_inf_centralizer_z (h : Hyp fr) : fr.U ⊓ centralizer ({z} : Set G) = 
       rw [fr.card_L, hb]; norm_num))
     have hcYL : Nat.card (fr.L ⊔ Y : Subgroup G) = 1296 := by
       rw [card_sup_of_inf_eq_bot h.L_le_normalizer_U_inf_z hYL, fr.card_L, hb]
-      all_goals norm_num
+      norm_num
     have hle : fr.L ⊔ Y ≤ fr.E ⊔ fr.K := by
       refine sup_le (fr.L_le_K.trans le_sup_right) ?_
       rw [← fr.normalizer_E]
@@ -89,7 +89,7 @@ theorem U_inf_centralizer_z (h : Hyp fr) : fr.U ⊓ centralizer ({z} : Set G) = 
       (fun k hk => inf_mem_normalizer (Subgroup.le_normalizer hk) (hKY hk)) h3
   rw [hb3'] at hb
   exact (Subgroup.eq_of_le_of_card_ge h.E_le_U_inf_z
-    (by rw [hb, fr.card_E]; all_goals norm_num)).symm
+    (by rw [hb, fr.card_E]; norm_num)).symm
 
 theorem card_U_inf_t (h : Hyp fr) :
     Nat.card (fr.U ⊓ centralizer ({fr.t} : Set G) : Subgroup G) = 3 ^ 4 := by

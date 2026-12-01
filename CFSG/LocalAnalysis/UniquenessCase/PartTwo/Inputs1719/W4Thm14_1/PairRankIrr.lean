@@ -86,7 +86,7 @@ theorem nine_le_rk_and_card_of_isIrrOn (hW : ∀ w : W, w ^ 2 = 1) {X X' : Subgr
   have : Nontrivial ↥U := (Subgroup.nontrivial_iff_ne_bot U).2 hirr.1.ne'
   obtain ⟨n, hn, h9, h16⟩ := B45L32.exists_card_eq_two_pow_of_pair
     (fun u => Subtype.ext (by simpa using hW u)) e₁ e₂ hcomm hirrU
-  have hrk : rk ↥U = n := by rw [rk, hn, padicValNat.prime_pow]
+  have hrk : rk ↥U = n := by rw [rk, hn, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   refine ⟨hrk ▸ h9, fun h => ?_⟩
   rw [hn, h16 (hrk ▸ h)]
 

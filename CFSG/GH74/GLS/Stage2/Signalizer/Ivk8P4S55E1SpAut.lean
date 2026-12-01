@@ -271,7 +271,7 @@ theorem nilp_of_comm_one (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)
     simp only [Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add]
     ext i j
     rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;> simp
-    all_goals ring
+    ring
 
 theorem pow_of_sq_zero {r : ℕ} [Fact r.Prime] [CharP F r]
     {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} (hM : M * M = 0) (l : F) :

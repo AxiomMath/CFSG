@@ -249,13 +249,15 @@ theorem two_mul_rk_autSub_le_sec {X B : Subgroup (MulAut W)} {V C' : Subgroup W}
   have e2 : rk (Sec (⊤ : Subgroup ↥V) C) + rk ↥C = rk ↥V := by
     have := card_sec_mul (V := ↥V) (W := ⊤) (U := C) le_top
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', this, Subgroup.card_top]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', this, Subgroup.card_top]
   have e3 : rk ↥(fixV (autSec (autSub B V) ⊤ C)) + rk ↥C =
       rk ↥(B5.fixSec (autSub B V) (⊤ : Subgroup ↥V) C) := by
     have := B5.card_fixV_autSec_mul (B := autSub B V) (W := ⊤) (U := C) le_top
       (fun x hx => (hstab hx).1) (fun x hx => (hstab hx).2)
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', this]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', this]
   have e4 : rk ↥(B5.fixSec (autSub B V) (⊤ : Subgroup ↥V) C) = rk ↥(B5.fixSec B V C') := by
     unfold rk
     rw [← map_fixSec_autSub hBV, Subgroup.card_map_of_injective V.subtype_injective]
@@ -333,7 +335,8 @@ theorem two_mul_rk_le_rkIdx_of_pair {V V' CV : Subgroup W} (hsum : V ⊔ V' = �
       rk ↥(autSub B Y) + rk ↥(B ⊓ centSub Y) = rk ↥B := by
     intro B Y hBY
     unfold rk
-    rw [← padicValNat.mul Nat.card_pos.ne' Nat.card_pos.ne', card_autSub_mul hBY]
+    simp only [Nat.padicValNat_def]
+    rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_autSub_mul hBY]
   by_cases hst : ∀ a ∈ A, a ∈ stabSub V
   ·
     have hst' : ∀ a ∈ A, a ∈ stabSub V' := by
@@ -412,7 +415,9 @@ theorem two_mul_rk_le_rkIdx_of_pair {V V' CV : Subgroup W} (hsum : V ⊔ V' = �
       omega
     have hrkA : rk ↥A = rk ↥A₀ + 1 := by
       unfold rk
-      rw [hcardA, padicValNat.mul (by norm_num) Nat.card_pos.ne', padicValNat_self, add_comm]
+      simp only [Nat.padicValNat_def]
+      rw [hcardA, Nat.multiplicity_mul (by norm_num) Nat.card_pos.ne', Nat.Prime.multiplicity_self,
+        add_comm]
     have hA₀f : A₀ ⊓ centSub V = ⊥ := by
       rw [eq_bot_iff]
       rintro g ⟨⟨hgA, hgs⟩, hgV⟩

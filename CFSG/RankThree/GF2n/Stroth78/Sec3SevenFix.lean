@@ -162,7 +162,7 @@ theorem Sec3Hyp.rhoLin_sub_mem_span_of_fix {S : Setting z E F} {a g : G} {w : �
     {x : Additive (QbarOf S)}
     (hx : QuadraticMap.polar (qS S) x (aVec S h.mem_Q) = 0) :
     rhoLin S (QuotientGroup.mk t) x - x ∈ (ZMod 2) ∙ aVec S h.mem_Q := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   obtain ⟨y, hyC, hyv⟩ := (mem_QaInterImage_iff S).mp
     (mem_QaInterImage_CQ_of_polar_aVec_eq_zero S h.mem_Q hx)
   have hyQ : (y : G) ∈ Q z := y.2
@@ -199,7 +199,7 @@ theorem Sec3Hyp.rhoLin_mem_pointRadical_of_fix {S : Setting z E F} {a g : G} {w 
     (QuotientGroup.mk t : Hbar z) ∈ Lbar S a ∧
       rhoLin S (QuotientGroup.mk t) ∈
         CFSG.LargeExtraspecial.pointRadical (qS S) (aVec S h.mem_Q) := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have hgz : g * z * g⁻¹ = a :=
     conj_z_eq_of_conj_a_eq S h.mem_Q h.isConj h.not_mem_ZQ hgQaz hga
   have htL0 : (t : G) ∈ L0 S a := by
@@ -263,7 +263,7 @@ theorem Sec3Hyp.exists_commutator_of_qS_ne_zero {S : Setting z E F} {a g : G} {w
     ∃ (c : G) (hcQ : c ∈ Q z) (_hcCa : c ∈ Subgroup.centralizer ({a} : Set G)),
       c ^ 2 = z ∧ u = Additive.ofMul (mkQbar S ⟨c, hcQ⟩) ∧
         c * (t : G) * c⁻¹ = (t : G) * z := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   rw [rhoLin_mk_eq_conjQbar S t] at hu
   obtain ⟨y, hyv⟩ := (mem_commSpace_conjQbar_iff S t.2).mp hu
   let c : G := ⁅(y : G), (t : G)⁆
@@ -345,7 +345,7 @@ theorem Sec3Hyp.qS_eq_zero_of_mem_commSpace_of_fix {S : Setting z E F} {a g : G}
     (hu : u ∈ commSpace (rhoLin S (QuotientGroup.mk t)))
     (hua : QuadraticMap.polar (qS S) u (aVec S h.mem_Q) = 0) :
     qS S u = 0 := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   by_contra hq0
   have hq1 : qS S u = 1 := by
     rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (qS S u) with h1 | h1
@@ -378,7 +378,7 @@ theorem Sec3Hyp.mem_Tset_of_fix {S : Setting z E F} {a g : G} {w : ℕ}
     (hq : qS S (Additive.ofMul (mkQbar S r)) = 0)
     (hspan : Additive.ofMul (mkQbar S r) ∉ (ZMod 2) ∙ aVec S h.mem_Q) :
     (QuotientGroup.mk t : Hbar z) ∈ Tset S a := by
-  let : Module (ZMod 2) (Additive (Abelianization F)) := modAbF S
+  let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   have : FiniteDimensional (ZMod 2) (Additive (QbarOf S)) := Module.Finite.of_finite
   have hB : QuadraticMap.polar (qS S) (Additive.ofMul (mkQbar S r))
       (aVec S h.mem_Q) = 0 :=

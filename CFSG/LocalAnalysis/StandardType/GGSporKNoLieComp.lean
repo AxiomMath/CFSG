@@ -96,7 +96,12 @@ private theorem gkn_card_He
   rw [← Nat.card_congr b.toEquiv]
   exact CFSG.Sporadic.He.card_He
 
-theorem ggSporK_bmNoLiePComp_B_three [Finite (TauCeti.CFSGIndex.sporadic .B).Group]
+instance GGSporKNoLieComp_finiteSporadicB : Finite (TauCeti.CFSGIndex.sporadic .B).Group := by
+  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
+  have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .B) := CFSG.Monster.B.Pinned.finite_B
+  exact Finite.of_equiv _ e.toEquiv
+
+theorem ggSporK_bmNoLiePComp_B_three
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .B).Group) :
     BMNoLiePComp 3 (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
@@ -110,7 +115,7 @@ theorem ggSporK_bmNoLiePComp_B_three [Finite (TauCeti.CFSGIndex.sporadic .B).Gro
       (fun i hi => by subst hi; rw [gkn_card_Fi22]; simp [bmCompOrders])
       (census_B_three hKB))
 
-theorem ggSporK_bmNoLiePComp_B_five [Finite (TauCeti.CFSGIndex.sporadic .B).Group]
+theorem ggSporK_bmNoLiePComp_B_five
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .B).Group) :
     BMNoLiePComp 5 (TauCeti.CFSGIndex.sporadic .B).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
@@ -124,7 +129,15 @@ theorem ggSporK_bmNoLiePComp_B_five [Finite (TauCeti.CFSGIndex.sporadic .B).Grou
       (fun i hi => by subst hi; rw [gkn_card_HS]; simp [bmCompOrders])
       (census_B_five hKB))
 
-theorem ggSporK_bmNoLiePComp_M_three [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+instance GGSporKNoLieComp_finiteSporadicM : Finite (TauCeti.CFSGIndex.sporadic .M).Group := by
+  obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
+  let e' : CFSG.Blueprint.NativeSporadic.Carrier .M ≃* (TauCeti.CFSGIndex.sporadic .M).Group :=
+    e.trans (MulEquiv.refl _)
+  have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .M) :=
+    CFSG.Sporadic.finite_carrier_M_of_card CFSG.Milestones.fam_m_finiteness
+  exact Finite.of_equiv _ e'.toEquiv
+
+theorem ggSporK_bmNoLiePComp_M_three
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMNoLiePComp 3 (TauCeti.CFSGIndex.sporadic .M).Group := by
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
@@ -141,7 +154,7 @@ theorem ggSporK_bmNoLiePComp_M_three [Finite (TauCeti.CFSGIndex.sporadic .M).Gro
         · rw [gkn_card_Th]; simp [bmCompOrders])
       (census_M_three hKM))
 
-theorem ggSporK_bmNoLiePComp_M_five [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+theorem ggSporK_bmNoLiePComp_M_five
     (hK : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group) :
     BMNoLiePComp 5 (TauCeti.CFSGIndex.sporadic .M).Group := by
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
@@ -155,7 +168,7 @@ theorem ggSporK_bmNoLiePComp_M_five [Finite (TauCeti.CFSGIndex.sporadic .M).Grou
       (fun i hi => by subst hi; rw [gkn_card_HN]; simp [bmCompOrders])
       (census_M_five hKM))
 
-theorem ggSporK_bmNoLiePComp_M_seven [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+theorem ggSporK_bmNoLiePComp_M_seven
     : BMNoLiePComp 7 (TauCeti.CFSGIndex.sporadic .M).Group := by
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
   let e' : CFSG.Blueprint.NativeSporadic.Carrier .M ≃* (TauCeti.CFSGIndex.sporadic .M).Group :=
@@ -183,7 +196,7 @@ private theorem gkn_card_pSimple_gmat_thirteen
     · rw [hu J hJ]
       exact M13L33.card_of_equiv_sl e
 
-theorem ggSporK_bmNoLiePComp_M_thirteen [Finite (TauCeti.CFSGIndex.sporadic .M).Group]
+theorem ggSporK_bmNoLiePComp_M_thirteen
     : BMNoLiePComp 13 (TauCeti.CFSGIndex.sporadic .M).Group := by
   obtain ⟨e⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_y443Derived_tauCeti
   obtain ⟨⟨φ, ψ⟩⟩ := exists_M_equivs

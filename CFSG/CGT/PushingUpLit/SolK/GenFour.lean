@@ -18,7 +18,7 @@ theorem exists_closure_two_of_cyclic_index_le_two (C : Subgroup S) [IsCyclic ↥
     ∃ s : Finset S, s.card ≤ 2 ∧ Subgroup.closure (s : Set S) = K := by
   classical
   have hD : IsCyclic ↥(K ⊓ C) := Subgroup.isCyclic_of_le (inf_le_right : K ⊓ C ≤ C)
-  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq_top (K ⊓ C)).1 hD
+  obtain ⟨d, hd⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (K ⊓ C)).1 hD
   have hdD : d ∈ K ⊓ C := hd ▸ Subgroup.mem_zpowers d
   by_cases hKC : K ≤ C
   · refine ⟨{d}, by simp, ?_⟩

@@ -436,7 +436,7 @@ theorem cz_words {g : G12} {S W C R : List (List ℕ)}
     intro t ht
     obtain ⟨w, hw, rfl⟩ := List.mem_map.mp ht
     refine ⟨wG w, ?_, tbl_wG w⟩
-    rw [mem_centralizer_singleton_iff, eq_iff_tbl, tblG_mul, tblG_mul, tbl_wG]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, eq_iff_tbl, tblG_mul, tblG_mul, tbl_wG]
     have := List.all_eq_true.1 hCc _ hw
     rw [beq_iff_eq] at this
     first

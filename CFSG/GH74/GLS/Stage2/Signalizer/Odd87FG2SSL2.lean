@@ -232,7 +232,7 @@ theorem sl2_normal_neg_one_mem {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.
           _ = n₁ * (g₂ * c) * c⁻¹ * n₁⁻¹ * g₂⁻¹ := by rw [hcg]
           _ = n₁ * (g₂ * n₁⁻¹ * g₂⁻¹) := by group
       rw [h1]
-      exact N.mul_mem hn₁ (Subgroup.Normal.conj_mem inferInstance _ (N.inv_mem hn₁) g₂)
+      exact N.mul_mem hn₁ (Subgroup.Normal.conj_mem _ (N.inv_mem hn₁) g₂)
     have hle : commutator SL(2, F) ≤ N := by
       rw [commutator_def]
       exact Subgroup.commutator_le.mpr fun g₁ _ g₂ _ => key g₁ g₂

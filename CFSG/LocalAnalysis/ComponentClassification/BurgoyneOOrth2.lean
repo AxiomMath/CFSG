@@ -19,11 +19,10 @@ theorem blkDiag_smul_one (n : ℕ) (a : K) :
   obtain ⟨⟨i, j⟩, rfl⟩ := (pairEquiv n).surjective p
   obtain ⟨⟨k, l⟩, rfl⟩ := (pairEquiv n).surjective q
   rw [blkDiag_apply]
-  simp only [Matrix.smul_apply, one_apply, smul_eq_mul, EmbeddingLike.apply_eq_iff_eq,
-    Prod.mk.injEq]
+  simp only [Matrix.smul_apply, smul_eq_mul]
   by_cases hik : i = k
   · subst hik
-    by_cases hjl : j = l <;> simp [hjl]
+    by_cases hjl : j = l <;> simp [hjl, Matrix.one_apply]
   · simp [hik]
 
 theorem resMat_algebraMap_smul {Λ : Type*} [CommRing Λ] [Algebra K Λ]

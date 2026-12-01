@@ -137,13 +137,13 @@ theorem exists_odd_semilinear (hdim : 0 < finrank K V) (σ : K ≃+* K) (hσ2 : 
         by_contra h
         push Not at h
         exact hψks 1 (LinearMap.ext fun w => by
-          rw [LinearMap.smul_apply, one_smul, Module.End.one_apply]
+          rw [LinearMap.smul_apply, one_smul, one_apply_eq_self]
           exact h w))
       (by
         by_contra h
         push Not at h
         exact hψks (-1) (LinearMap.ext fun w => by
-          rw [LinearMap.smul_apply, neg_one_smul, Module.End.one_apply]
+          rw [LinearMap.smul_apply, neg_one_smul, one_apply_eq_self]
           exact h w))
   have hθx : θ (slQuatI _) ≠ 1 := fun h =>
     map_not_mem_scalarSigns _ ψ hψinj hψn hns ((QuotientGroup.eq_one_iff _).1 h)

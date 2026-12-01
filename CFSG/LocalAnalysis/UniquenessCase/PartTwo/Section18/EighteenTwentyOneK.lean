@@ -123,7 +123,7 @@ theorem le_of_mem_aSet_of_natSUn {W : Type} [CommGroup W] [Finite W]
           exact hK
         exact (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 h2
       show padicValNat 2 (K'.relIndex A) < 2 * n
-      rw [hrel, hj, padicValNat.prime_pow]
+      rw [hrel, hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
       exact hjlt
     have hfixA : fixV K' = fixV A := hAfix K' hK'le hmq
     have hw : e (ψ.symm (Multiplicative.ofAdd x)) = x := by simp [e]
@@ -245,7 +245,7 @@ theorem exists_rk_fixV_eq_two_mul_mul_of_natSUn {W : Type} [CommGroup W] [Finite
   refine ⟨Module.finrank F S, ?_⟩
   unfold rk
   rw [hcard, Module.natCard_eq_pow_finrank (K := F) (V := S), hFcard, ← pow_mul, ← pow_mul,
-    padicValNat.prime_pow]
+    Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   ring
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18

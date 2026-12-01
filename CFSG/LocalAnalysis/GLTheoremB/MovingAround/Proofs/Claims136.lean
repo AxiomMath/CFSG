@@ -1506,7 +1506,7 @@ theorem iiHardReduction_of_inputs (hP95 : Prop95) (h111 : Prop111Statement)
         rw [hbarPxd]
         refine Subgroup.mem_inf.2
           ⟨hbarPx (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hsL)), ?_⟩
-        rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+        rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hsd)
       obtain ⟨j, hj, hjs⟩ := (mem_barX_iff 3 _).1 hsbar

@@ -155,7 +155,7 @@ theorem e6_foldedTorus_kernel {K : Type} [Field K] {p : ℕ}
   intro b
   have h' := torusCoordHom_apply_rootVec_single (R := K)
     (fun i => s (TwistTag.E6.orbitIndex i)) (TwistTag.E6.orbitMin b)
-  rw [h, OneMemClass.coe_one, Units.val_one, Module.End.one_apply,
+  rw [h, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
     rootVec_eq_single_of_isRoot (isRoot_single TwistTag.E6.tag (TwistTag.E6.orbitMin b))] at h'
   have h'' := congrArg (fun v : RootModule TwistTag.E6.tag K =>
     v (Sum.inr ⟨Pi.single (TwistTag.E6.orbitMin b) 1,

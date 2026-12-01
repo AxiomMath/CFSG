@@ -16,7 +16,7 @@ private def wMon_subgroup {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [
     obtain ⟨j, c', hc', hbj⟩ := hb i
     obtain ⟨k, c, hc, hak⟩ := ha j
     refine ⟨k, c' * c, mul_ne_zero hc' hc, ?_⟩
-    rw [LinearEquiv.mul_apply, hbj, map_smul, hak, smul_smul]
+    rw [mul_apply_eq_comp, hbj, map_smul, hak, smul_smul]
   one_mem' := by
     intro i
     refine ⟨i, 1, one_ne_zero, ?_⟩

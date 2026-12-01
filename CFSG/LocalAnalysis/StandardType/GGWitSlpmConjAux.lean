@@ -115,7 +115,7 @@ theorem wSlpmC_glue_conj_of {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
       s * wSlpmC_glue a α hα h2 b β hβ e := by
     ext z
     rcases (wSlpmC_Ea a α hα h2).surjective z with ⟨⟨x, y⟩, rfl⟩
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, wSlpmC_of_refl_Ea hα h2 r hr,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, wSlpmC_of_refl_Ea hα h2 r hr,
       wSlpmC_glue_apply, wSlpmC_glue_apply, wSlpmC_of_refl_Ea hβ h2 s hs, map_neg]
   rw [h, mul_assoc, mul_inv_cancel, mul_one]
 
@@ -146,7 +146,7 @@ theorem wSlpmC_glue_mul_block {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup 
       wSlpmC_glue a α hα h2 b β hβ e * wSlpmC_block a α hα h2 φ := by
   ext z
   rcases (wSlpmC_Ea a α hα h2).surjective z with ⟨⟨x, y⟩, rfl⟩
-  simp only [wSlpmC_glue_apply, wSlpmC_block_apply, LinearEquiv.mul_apply,
+  simp only [wSlpmC_glue_apply, wSlpmC_block_apply, mul_apply_eq_comp,
     LinearEquiv.trans_apply]
 
 theorem wSlpmC_det_prodCongr {R : Type} [CommRing R] {M M' : Type} [AddCommGroup M]
@@ -216,7 +216,7 @@ theorem wSlpmC_isRefl_form {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
     intro v
     have h1 : t.toLinearMap (t.toLinearMap v) = v := by
       have := congrArg (fun e : U ≃ₗ[ZMod p] U => e v) ht.1
-      simpa [LinearEquiv.mul_apply] using this
+      simpa [mul_apply_eq_comp] using this
     simp only [τ, LinearMap.sub_apply, LinearMap.id_apply, map_sub, h1]
     rw [two_smul]
     abel

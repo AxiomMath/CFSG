@@ -25,7 +25,7 @@ theorem index_centralizer_le_two_of_conj {X : Type*} [Group X] {t u : X}
     (Subgroup.centralizer ({t} : Set X)).index ≤ 2 := by
   have hmem : ∀ a : X, a ∈ Subgroup.centralizer ({t} : Set X) ↔ a * t * a⁻¹ = t := by
     intro a
-    rw [Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
   by_cases htop : ∀ a : X, a ∈ Subgroup.centralizer ({t} : Set X)
   · rw [show Subgroup.centralizer ({t} : Set X) = ⊤ from eq_top_iff.mpr fun a _ => htop a,
       Subgroup.index_top]

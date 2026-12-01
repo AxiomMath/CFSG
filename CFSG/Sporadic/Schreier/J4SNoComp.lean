@@ -17,12 +17,11 @@ theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B] (f : A ≃* 
   constructor
   · rintro ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hx]
+    simpa using hx.map f.toMonoidHom
   · intro hy
     refine ⟨f.symm y, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    apply f.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
+    exact Commute.of_map f.injective (by simpa using hy)
 
 theorem not_isComponent_of_mulEquiv {A Q : Type*} [Group A] [Group Q] (f : A ≃* Q) (t : A)
     (P : Q → Prop) (hP : P (f t))

@@ -221,7 +221,7 @@ theorem false_of_extremal_layer {Ω : Set (Subgroup G)}
     · have hc : ⁅X, X⁆ ≤ commutator G := by
         rw [commutator_def]
         exact Subgroup.commutator_mono le_top le_top
-      exact hc.trans (Abelianization.commutator_subset_ker ϕ.transfer)
+      exact hc.trans (Group.Abelianization.commutator_le_ker ϕ.transfer)
     · intro n hn
       rw [MonoidHom.mem_ker]
       have h1 : n ^ Nat.card N = 1 := by

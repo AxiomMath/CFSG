@@ -21,7 +21,7 @@ theorem σ_evalG {W : Type} [AddCommGroup W] [Module (ZMod 2) W] (σ : S6 →* (
       σ (evalG w) x = (wmap (fun b => ((σ (gen b) : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W)) w) x
   | [], x => by simp [evalG, wmap]
   | b :: w, x => by
-    rw [evalG, map_mul, LinearEquiv.mul_apply, σ_evalG σ w x, wmap_cons]
+    rw [evalG, map_mul, mul_apply_eq_comp, σ_evalG σ w x, wmap_cons]
     rfl
 
 theorem fixSub_R0_eq {W : Type} [AddCommGroup W] [Module (ZMod 2) W]

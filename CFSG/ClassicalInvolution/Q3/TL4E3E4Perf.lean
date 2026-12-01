@@ -85,6 +85,7 @@ theorem tightE4Perfect_of_acts3 (hA : ∀ (M : Type) [Group M] [Finite M],
     exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd1)
   have hxC : x ∈ Subgroup.centralizer ({t} : Set X) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
+    show x * t = t * x
     rw [hxt, hν1, one_mul]
   have hxK0 : conjSub x (tightCore R) = tightCore R :=
     mem_normalizer_iff_conjSub_eq.mp (hd.le_normalizer_core hxC)
@@ -122,12 +123,12 @@ theorem tightE4Perfect_of_acts3 (hA : ∀ (M : Type) [Group M] [Finite M],
       rwa [hcK] at this
     calc x * k = x * k * x⁻¹ * x := by group
       _ = k * x := by rw [h3]
-  let f : QuaternionGroup 2 →* Abelianization X :=
-    Abelianization.of.comp ((tightCore R).subtype.comp e.symm.toMonoidHom)
+  let f : QuaternionGroup 2 →* Group.Abelianization X :=
+    Group.Abelianization.of.comp ((tightCore R).subtype.comp e.symm.toMonoidHom)
   have hf : ∀ y, f (φ y) = f y := by
     intro y
     simp only [f, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rw [hφ, hcK, map_mul, map_mul, map_inv, mul_comm (Abelianization.of x), mul_assoc,
+    rw [hφ, hcK, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of x), mul_assoc,
       mul_inv_cancel, mul_one]
   have hall := E3.q8_hom_eq_one_of_aut3 f hφ3 hφ1 hf
   have hKle : tightCore R ≤ commutator X := by
@@ -135,7 +136,7 @@ theorem tightE4Perfect_of_acts3 (hA : ∀ (M : Type) [Group M] [Finite M],
     have h := hall (e ⟨y, hy⟩)
     simp only [f, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
       Subgroup.coe_subtype] at h
-    rwa [← MonoidHom.mem_ker, Abelianization.ker_of] at h
+    rwa [← MonoidHom.mem_ker, Group.Abelianization.ker_of] at h
   rw [eq_top_iff, ← hc.2.1]
   refine iSup_le fun g => ?_
   rintro _ ⟨y, hy, rfl⟩

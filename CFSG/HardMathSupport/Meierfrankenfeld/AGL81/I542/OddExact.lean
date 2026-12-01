@@ -19,7 +19,7 @@ theorem le_comap_aeval {T : Module.End K M} {P : Submodule K M} (hP : P ≤ P.co
     exact P.add_mem (hp hx) (hq hx)
   | monomial n a =>
     intro x hx
-    simp only [Submodule.mem_comap, aeval_monomial, Module.End.mul_apply,
+    simp only [Submodule.mem_comap, aeval_monomial, mul_apply_eq_comp,
       Module.algebraMap_end_apply]
     refine P.smul_mem a ?_
     have : ∀ k : ℕ, ∀ y ∈ P, (T ^ k) y ∈ P := by
@@ -28,7 +28,7 @@ theorem le_comap_aeval {T : Module.End K M} {P : Submodule K M} (hP : P ≤ P.co
       | zero => intro y hy; simpa using hy
       | succ k ih =>
         intro y hy
-        rw [pow_succ, Module.End.mul_apply]
+        rw [pow_succ, mul_apply_eq_comp]
         exact ih _ (hP hy)
     simpa using this n x hx
 
@@ -42,7 +42,7 @@ theorem aeval_mapQ {T : Module.End K M} {P : Submodule K M} (hP : P ≤ P.comap 
   | monomial n a =>
     ext x
     simp only [aeval_monomial, LinearMap.coe_comp, Function.comp_apply, Submodule.mkQ_apply,
-      Submodule.mapQ_apply, Module.End.mul_apply, Module.algebraMap_end_apply]
+      Submodule.mapQ_apply, mul_apply_eq_comp, Module.algebraMap_end_apply]
     rw [← Submodule.mapQ_pow P hP n, Submodule.mapQ_apply, Submodule.Quotient.mk_smul]
 
 theorem aeval_restrict_apply {T : Module.End K M} {Z : Submodule K M} (hZ : ∀ x ∈ Z, T x ∈ Z)
@@ -51,13 +51,13 @@ theorem aeval_restrict_apply {T : Module.End K M} {Z : Submodule K M} (hZ : ∀ 
   | add p q hp hq =>
     simp only [map_add, LinearMap.add_apply, Submodule.coe_add, hp, hq]
   | monomial n a =>
-    simp only [aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+    simp only [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply,
       Submodule.coe_smul]
     congr 1
     induction n generalizing z with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, ih, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, pow_succ, mul_apply_eq_comp]
       rfl
 
 variable [FiniteDimensional K M]
@@ -119,9 +119,9 @@ theorem finrank_inf_ker_aeval_eq {T : Module.End K M} {f h : K[X]} (hcop : IsCop
         Submodule.Quotient.mk_eq_zero] at hq
       exact hq
     have hz₁ : aeval T₁ (b * h) z ∈ K₁ := by
-      rw [hK₁, LinearMap.mem_ker, ← Module.End.mul_apply, ← map_mul]
+      rw [hK₁, LinearMap.mem_ker, ← mul_apply_eq_comp, ← map_mul]
       have : f * (b * h) = b * (f * h) := by ring
-      rw [this, map_mul, Module.End.mul_apply]
+      rw [this, map_mul, mul_apply_eq_comp]
       have h0 : aeval T₁ (f * h) = 0 := by
         ext w
         rw [aeval_restrict_apply h₁, hfh]
@@ -133,9 +133,9 @@ theorem finrank_inf_ker_aeval_eq {T : Module.End K M} {f h : K[X]} (hcop : IsCop
       Submodule.coe_subtype, Submodule.mkQ_apply]
     rw [Submodule.Quotient.eq]
     have hsplit : z = aeval T₁ (a * f) z + aeval T₁ (b * h) z := by
-      rw [← LinearMap.add_apply, ← map_add, hab, map_one, Module.End.one_apply]
+      rw [← LinearMap.add_apply, ← map_add, hab, map_one, one_apply_eq_self]
     have hmem : aeval T₁ (a * f) z ∈ P := by
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
       exact le_comap_aeval hP a hqz
     have : aeval T₁ (b * h) z - z = -aeval T₁ (a * f) z := by
       have h' : aeval T₁ (a * f) z + aeval T₁ (b * h) z - z = 0 := by rw [← hsplit, sub_self]

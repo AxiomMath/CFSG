@@ -28,7 +28,7 @@ private theorem inner_free (u β : Module.End (ZMod 2) V) (hu : u ^ 2 = 1) (hβ5
       _ = 0 := by rw [hsq, hself u]; simp only [add_zero]; exact hself 1
   have hrange_le_ker : LinearMap.range U ≤ LinearMap.ker U := by
     rintro _ ⟨v, rfl⟩
-    rw [LinearMap.mem_ker, ← Module.End.mul_apply, hUU]
+    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, hUU]
     simp
   have hcommU : β * U = U * β := by
     change β * (u + 1) = (u + 1) * β
@@ -36,9 +36,9 @@ private theorem inner_free (u β : Module.End (ZMod 2) V) (hu : u ^ 2 = 1) (hβ5
   have hstab : ∀ x ∈ LinearMap.range U, β x ∈ LinearMap.range U := by
     rintro x ⟨v, rfl⟩
     refine ⟨β v, ?_⟩
-    exact (calc β (U v) = (β * U) v := (Module.End.mul_apply β U v).symm
+    exact (calc β (U v) = (β * U) v := (mul_apply_eq_comp β U v).symm
       _ = (U * β) v := by rw [hcommU]
-      _ = U (β v) := Module.End.mul_apply U β v).symm
+      _ = U (β v) := mul_apply_eq_comp U β v).symm
   have hfix : ∀ x ∈ LinearMap.range U, β x = x → x = 0 := fun x _ hx => hβfree x hx
   have h4dvd : 4 ∣ finrank (ZMod 2) (LinearMap.range U) :=
     four_dvd_finrank_of_fixedFree β hβ5 (LinearMap.range U) hstab hfix

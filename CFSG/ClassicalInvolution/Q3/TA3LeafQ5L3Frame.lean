@@ -123,7 +123,7 @@ theorem exists_frame [Finite K] (hodd : Odd (Nat.card K)) {Y : Type} [Group Y]
     constructor
     · rintro ⟨A, rfl⟩
       refine Subgroup.mem_inf.mpr ⟨(e.symm _).2, ?_⟩
-      rw [Subgroup.mem_centralizer_singleton_iff, ← hπ1, ← map_mul, ← map_mul]
+      rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hπ1, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (by
         rw [Subgroup.coe_mul, Subgroup.coe_mul]

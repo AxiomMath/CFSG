@@ -187,7 +187,7 @@ private theorem map_centralizer_singleton {M M' : Type} [Group M] [Group M'] (e 
   simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, _root_.MonoidHom.coe_ofClass]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [← map_mul, ← map_mul, hx]
+    exact hx.map (e : M →* M')
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩
     apply e.injective
@@ -197,7 +197,7 @@ private theorem map_centralizer_singleton {M M' : Type} [Group M] [Group M'] (e 
 private theorem fixSubgroup_congr' {M M' : Type} [Group M] [Group M'] (e : M ≃* M') (α : MulAut M) :
     fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map (e : M →* M') := by
   ext y
-  simp only [Subgroup.mem_map, mem_fixSubgroup, MulAut.congr_apply, _root_.MonoidHom.coe_ofClass]
+  simp only [Subgroup.mem_map, mem_fixSubgroup, MulAut.congr_apply, MonoidHom.coe_ofClass]
   constructor
   · intro hy
     refine ⟨e.symm y, ?_, by simp⟩

@@ -33,7 +33,7 @@ private theorem sign_psi_eq_one_of_mem_K (hn : 5 ≤ n) {K : Subgroup C}
   let χ : alternatingGroup (Fin n) →* ℤˣ :=
     (sign.comp ψ).comp (K.subtype.comp eK.symm.toMonoidHom)
   have hle : commutator (alternatingGroup (Fin n)) ≤ χ.ker :=
-    Abelianization.commutator_subset_ker χ
+    Group.Abelianization.commutator_le_ker χ
   rw [commutator_alternatingGroup_eq_top (by simpa using hn)] at hle
   have h1 : χ (eK ⟨k, hk⟩) = 1 := MonoidHom.mem_ker.mp (hle (Subgroup.mem_top _))
   simpa [χ] using h1
@@ -175,7 +175,7 @@ private theorem exists_f [Finite C] {K Q : Subgroup C} [Q.Normal] {ψ : C →* P
   have hqq : q * q = 1 := by simpa [pow_two] using hQe q hqQ
   have hψq : ψ q = 1 := by rw [← MonoidHom.mem_ker, hker]; exact hqQ
   have h5 : g₀ * q = q * x * g₀ := by
-    have hmem : g₀ * q * g₀⁻¹ ∈ Q := Subgroup.Normal.conj_mem inferInstance q hqQ g₀
+    have hmem : g₀ * q * g₀⁻¹ ∈ Q := Subgroup.Normal.conj_mem q hqQ g₀
     rcases mem_Q_cases hQcard hxQ hqQ hx1 hq1 hqx hxx hmem with h | h | h | h
     · exfalso
       apply hq1
@@ -239,7 +239,7 @@ private theorem invol_mul_cancel {f : C} (hf : f * f = 1) (y : C) : f * (f * y) 
 
 private theorem invol_conj_mem {K : Subgroup C} [K.Normal] {f : C} (hf : f * f = 1) {k : C}
     (hk : k ∈ K) : f * k * f ∈ K := by
-  have := Subgroup.Normal.conj_mem inferInstance k hk f
+  have := Subgroup.Normal.conj_mem k hk f
   rwa [inv_eq_of_mul_eq_one_right hf] at this
 
 private def rSub (K : Subgroup C) [K.Normal] (f : C) (hf : f * f = 1) : Subgroup C where

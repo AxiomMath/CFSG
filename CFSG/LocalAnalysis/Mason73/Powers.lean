@@ -507,8 +507,8 @@ theorem commutator_centralizer_le_A02 (hn : 2 ≤ n) {m : Fin 4 → ZMod (2 ^ n)
   intro a ha b hb
   obtain ⟨d, σ, hd, rfl⟩ := exists_eq_el a
   obtain ⟨e, τ, he, rfl⟩ := exists_eq_el b
-  rw [mem_centralizer_singleton_iff, el_comm_tP_iff hn hm hd] at ha
-  rw [mem_centralizer_singleton_iff, el_comm_tP_iff hn hm he] at hb
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, el_comm_tP_iff hn hm hd] at ha
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, el_comm_tP_iff hn hm he] at hb
   have key : ∀ π π' : Fin81.R0, π * tP = tP * π → π' * tP = tP * π' → π * π' = π' * π := by
     decide
   have hστ := key σ τ ha.1 hb.1
@@ -651,6 +651,6 @@ theorem centralizer_mulEquiv_apply {G : Type*} [Group G] (θ : G ≃* G) (μ : G
     apply θ.injective
     rw [map_mul, map_mul, θ.apply_symm_apply, hx]
   · rintro ⟨y, hy, rfl⟩
-    rw [← map_mul, hy, map_mul]
+    exact Commute.map hy θ
 
 end CFSG.LocalAnalysis.Mason73

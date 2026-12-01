@@ -29,7 +29,7 @@ theorem perfect_subgroup_le_normal_indexTwo (L N : Subgroup X)
   let : Group.IsPerfect L := hL
   let : Group.IsPerfect f.range := Group.IsPerfect.range f
   let : IsMulCommutative f.range := inferInstance
-  let : Subsingleton f.range := inferInstance
+  let : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   intro x hx
   have hfx : f ⟨x, hx⟩ = 1 := by
     exact congrArg Subtype.val (Subsingleton.elim (f.rangeRestrict ⟨x, hx⟩) 1)

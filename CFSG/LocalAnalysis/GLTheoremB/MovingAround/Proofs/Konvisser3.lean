@@ -310,7 +310,7 @@ theorem k3_map_subtype_normalizer {P : Subgroup G} (A : Subgroup P) [A.Normal] :
   rw [Subgroup.mem_normalizer_iff]
   have key : ∀ g : P, ∀ n ∈ A, (g : G) * (n : G) * (g : G)⁻¹ ∈ A.map P.subtype := by
     intro g n hn
-    exact Subgroup.mem_map.mpr ⟨g * n * g⁻¹, Subgroup.Normal.conj_mem ‹A.Normal› n hn g, by simp⟩
+    exact Subgroup.mem_map.mpr ⟨g * n * g⁻¹, ‹A.Normal›.conj_mem n hn g, by simp⟩
   intro n
   constructor
   · rintro ⟨m, hm, rfl⟩
@@ -348,7 +348,7 @@ theorem k3_step {p : ℕ} [hp : Fact p.Prime] {P T W : Subgroup G}
   have hTbarn : ((T.subgroupOf P).map (QuotientGroup.mk' (W.subgroupOf P))).Normal :=
     Subgroup.Normal.map hTpn _ (QuotientGroup.mk'_surjective _)
   obtain ⟨t, htT, htW⟩ : ∃ t ∈ T, t ∉ W := by
-    obtain ⟨t, ht1, ht2⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨t, ht1, ht2⟩ := IsConcreteLE.exists_of_lt hlt
     exact ⟨t, ht1, ht2⟩
   have htP : t ∈ P := hTP htT
   have hmemT : QuotientGroup.mk' (W.subgroupOf P) (⟨t, htP⟩ : ↥P) ∈
@@ -489,10 +489,10 @@ theorem k3_comm_of_index {p : ℕ} [hp : Fact p.Prime] {S W : Subgroup G} (hWS :
     apply Nat.eq_of_mul_eq_mul_right hWpos
     rw [← h1, mul_comm]
   have : IsCyclic (S ⧸ W.subgroupOf S) := isCyclic_of_prime_card hcard
+  have hcomm := MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center
+    (QuotientGroup.mk' (W.subgroupOf S)) (by rw [QuotientGroup.ker_mk']; exact hcen)
   intro x hx y hy
-  have := (MonoidHom.isMulCommutative_of_isCyclic_of_ker_le_center (QuotientGroup.mk' (W.subgroupOf S))
-    (by rw [QuotientGroup.ker_mk']; exact hcen)).is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val this
+  exact congrArg Subtype.val (isMulCommutative_iff.mp hcomm ⟨x, hx⟩ ⟨y, hy⟩)
 
 end K3Rest
 

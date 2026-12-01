@@ -344,7 +344,7 @@ theorem intrinsicChecks_arr :
     intrinsicChecks (hnsData.orbit ()) = true := by
   obtain ⟨z1, z2, z3, z4, z5, z6⟩ := small_ok
   unfold intrinsicChecks
-  try dsimp only
+  dsimp only
   rw [hns_n, natTab_alpha, natTab_beta, regs_get (k := 1) (by omega), regs_get (k := 2) (by omega),
     hS_eq, pinvs2, pword_arrJ SJ_arrs _ fun l hl => letters_S l hl]
   simp only [Bool.and_eq_true, and_assoc, beq_iff_eq]

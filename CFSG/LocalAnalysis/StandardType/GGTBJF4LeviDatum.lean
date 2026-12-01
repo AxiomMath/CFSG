@@ -30,7 +30,7 @@ theorem ggWeyl_smul_sum_frame
   | one => intro x; simp
   | mul_simple_left w i ih =>
     intro x
-    rw [map_mul, LinearEquiv.mul_apply, ih x, hρ i, mul_smul, simple_smul]
+    rw [map_mul, mul_apply_eq_comp, ih x, hρ i, mul_smul, simple_smul]
     have hα : α i (∑ k, ((w • x) k : ZMod p) • h k) =
         ((∑ j, τ.cartan i j * (w • x) j : ℤ) : ZMod p) := by
       rw [map_sum]

@@ -405,8 +405,8 @@ theorem odd_F4_cyclotomic_three_six_nonregular_derived_centralizers {ℓ f : ℕ
     have hcomp : (algebraMap M Ω).comp (algebraMap K M) = algebraMap K Ω :=
       (IsScalarTower.algebraMap_eq K M Ω).symm
     apply Subtype.ext
-    simp only [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_map]
-    rw [← RingHom.coe_comp, hcomp]
+    simp only [Matrix.SpecialLinearGroup.map_apply_coe]
+    rw [Matrix.map_map, ← RingHom.coe_comp, hcomp]
   have hbcinj : Function.Injective (baseChangeGL (τ := .F4) (algebraMap M Ω)) :=
     baseChangeGL_injective _
   have hkeq : ((R₀.map ((baseChangeGL (algebraMap K M)).comp (adjointGroup .F4 K).subtype)).map

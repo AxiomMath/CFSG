@@ -32,7 +32,7 @@ theorem ggQ2s08d_full_split {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} 
     have h2 : ggLin (p := 3) M.model (M.simple i) * ggLin (p := 3) M.model (M.simple i) = 1 := by
       rw [hlin i]
       ext v
-      simp [LinearEquiv.mul_apply, involutive_reflection (hα i) v]
+      simp [involutive_reflection (hα i) v]
     rw [← mul_one (ggLin (p := 3) M.model (M.simple i))⁻¹, ← h2, ← mul_assoc, inv_mul_cancel,
       one_mul]
   have hP : ∀ φ ∈ ggAutomizer L Bs, ∀ h ∈ M.coSpan,
@@ -57,12 +57,12 @@ theorem ggQ2s08d_full_split {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} 
       refine ⟨?_, ?_⟩
       · have h1 : ggLin (p := 3) M.model (a * b) h =
             ggLin (p := 3) M.model a (ggLin (p := 3) M.model b h) := by
-          rw [map_mul, LinearEquiv.mul_apply]
+          rw [map_mul, mul_apply_eq_comp]
         rw [h1]
         exact (ha _ hbh).1
       · have h2 : ggLin (p := 3) M.model ((a * b)⁻¹) h =
             ggLin (p := 3) M.model (b⁻¹) (ggLin (p := 3) M.model (a⁻¹) h) := by
-          rw [mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+          rw [mul_inv_rev, map_mul, mul_apply_eq_comp]
         rw [h2]
         exact (hb _ hah').2
     · intro a _ ha h hh

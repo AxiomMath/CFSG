@@ -189,7 +189,7 @@ theorem tv_invol_code {k : Nat} (hk : k < 365211) {c : Nat} (hc : c < 2 ^ 32) :
     applyCols (tvCols k) (applyCols (tvCols k) c) = c := by
   have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode32 c)) (tvEquiv_mul_self hk)
   have h1 : (1 : V ≃ₗ[ZMod 2] V) (decode32 c) = decode32 c := rfl
-  simp only [LinearEquiv.mul_apply, tvEquiv_decode hk, h1] at h
+  simp only [mul_apply_eq_comp, tvEquiv_decode hk, h1] at h
   exact eq_of_decode32_eq (applyCols_tv_lt hk (applyCols (tvCols k) c)) hc h
 
 theorem decode_tv_comm {k l : Nat} (hk : k < 365211) (hl : l < 365211) (c : Nat) :
@@ -203,7 +203,7 @@ theorem comm_code_of_relC {k l : Nat} (hk : k < 365211) (hl : l < 365211)
         applyCols (tvCols l) (applyCols (tvCols k) c) := by
   intro c _
   have h' := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode32 c)) h
-  simp only [LinearEquiv.mul_apply, decode_tv_comm hk hl, decode_tv_comm hl hk] at h'
+  simp only [mul_apply_eq_comp, decode_tv_comm hk hl, decode_tv_comm hl hk] at h'
   exact eq_of_decode32_eq (applyCols_tv_lt hk (applyCols (tvCols l) c))
     (applyCols_tv_lt hl (applyCols (tvCols k) c)) h'
 
@@ -213,7 +213,7 @@ theorem braid_code_of_relB {k l : Nat} (hk : k < 365211) (hl : l < 365211)
         applyCols (tvCols l) (applyCols (tvCols k) (applyCols (tvCols l) c)) := by
   intro c _
   have h' := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode32 c)) h
-  simp only [LinearEquiv.mul_apply, tvEquiv_decode hk, tvEquiv_decode hl] at h'
+  simp only [mul_apply_eq_comp, tvEquiv_decode hk, tvEquiv_decode hl] at h'
   exact eq_of_decode32_eq
     (applyCols_tv_lt hk (applyCols (tvCols l) (applyCols (tvCols k) c)))
     (applyCols_tv_lt hl (applyCols (tvCols k) (applyCols (tvCols l) c))) h'
@@ -226,7 +226,7 @@ theorem dih_code_of_relD {k l : Nat} (hk : k < 365211) (hl : l < 365211)
         (applyCols (tvCols k) c))) := by
   intro c _
   have h' := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode32 c)) h
-  simp only [LinearEquiv.mul_apply, tvEquiv_decode hk, tvEquiv_decode hl] at h'
+  simp only [mul_apply_eq_comp, tvEquiv_decode hk, tvEquiv_decode hl] at h'
   exact eq_of_decode32_eq
     (applyCols_tv_lt hk (applyCols (tvCols l) (applyCols (tvCols k) (applyCols (tvCols l) c))))
     (applyCols_tv_lt hl (applyCols (tvCols k) (applyCols (tvCols l) (applyCols (tvCols k) c))))

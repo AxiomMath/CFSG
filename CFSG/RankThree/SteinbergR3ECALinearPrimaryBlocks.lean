@@ -407,7 +407,7 @@ theorem conj_mem_comap_linearSpecialBlock {h : k[X]}
     c * g * c⁻¹ ∈ (linearSpecialBlock (slGL n k a) h).comap (slGL n k) := by
   have hc' : slGL n k c ∈ gl_centralizer (slGL n k a) := by
     rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    rw [← map_mul, ← map_mul, hc]
+    exact hc.map (slGL n k)
   rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
   exact conj_mem_linearSpecialBlock hc' hg
 
@@ -558,7 +558,7 @@ theorem linearSpecialBlock_image_component {p : ℕ} (hp : p.Prime) (hn3 : 3 ≤
     refine ⟨proj n k g, ?_, rfl⟩
     have hga := Subgroup.mem_centralizer_singleton_iff.mp
       (comap_linearSpecialBlock_le_centralizer h hg)
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hga]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hga.map (proj n k))
   have hJn : ∀ c ∈ C, ∀ j ∈ F.map φ, c * j * c⁻¹ ∈ F.map φ := by
     rintro _ ⟨y', hy', rfl⟩ _ ⟨g, hg, rfl⟩
     obtain ⟨y, rfl⟩ := proj_surjective n k y'
@@ -618,11 +618,11 @@ theorem core_commute_elementaryAbelian {p ℓ : ℕ} (hp : p.Prime) (hp3 : 3 < p
     intro y hy
     refine ⟨proj n k y, ?_, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul, hy]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (by simpa [hx] using hy.map (proj n k))
   have hglC : ∀ y ∈ Subgroup.centralizer {a}, slGL n k y ∈ gl_centralizer (slGL n k a) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    rw [← map_mul, ← map_mul, hy]
+    exact hy.map (slGL n k)
   set good : k[X] → Prop := fun h => 3 ≤ primaryMultiplicity X h ∨
     (2 ≤ primaryMultiplicity X h ∧ 4 ≤ Nat.card (AdjoinRoot h)) with hgooddef
   have hcomp := fun (h : k[X]) (hh : h ∈ primaryFactors X) (hg : good h) =>

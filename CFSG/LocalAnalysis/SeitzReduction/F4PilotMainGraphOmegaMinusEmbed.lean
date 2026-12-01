@@ -140,7 +140,7 @@ theorem minusStab_submatrix_mul [CharP k 2] {b c : k} (hb : b ≠ 0)
   ext i j
   have hcol := minusStab_col hb hB j
   have hrow := minusStab_row hA i
-  simp only [submatrix_apply, Units.val_mul, mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
+  simp only [submatrix_apply, Units.val_mul, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
   rw [hrow, hcol, zero_mul, mul_zero, add_zero, add_zero]
   rfl
 

@@ -60,7 +60,7 @@ theorem map_mem_blockSpecialLinear {I : Finset (Fin n)} (σ : K →+* K)
     {A : SpecialLinearGroup (Fin n) K} (hA : A ∈ blockSpecialLinear I) :
     Matrix.SpecialLinearGroup.map σ A ∈ blockSpecialLinear I := by
   intro i j hij
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply,
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
     hA i j hij, Matrix.one_apply]
   split_ifs <;> simp
 

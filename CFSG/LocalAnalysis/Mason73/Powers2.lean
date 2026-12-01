@@ -22,7 +22,7 @@ theorem x1T_mem_commutator_centralizer (hn : 3 ≤ n) {m m' : Fin 4 → ZMod (2 
     (hcomm : el m' zP hm' * el m tP hm = el m tP hm * el m' zP hm') :
     x1T (by omega) ∈ ⁅centralizer {el m tP hm}, centralizer {el m tP hm}⁆ := by
   have ha : el ![-1, 1, -1, 1] 1 detSum_wx2 ∈ centralizer {el m tP hm} := by
-    rw [mem_centralizer_singleton_iff, el_comm_tP_iff (by omega) hm detSum_wx2]
+    rw [mem_centralizer_singleton_iff, commute_iff_eq, el_comm_tP_iff (by omega) hm detSum_wx2]
     refine ⟨by decide, ?_⟩
     rw [pv_tP, OneMemClass.coe_one, pv_one]
     refine isConst_of_eq_four 0 ?_ ?_ ?_ ?_ <;>
@@ -111,7 +111,7 @@ theorem map_piT_centralizer_uvT_eq_top (hn : 2 ≤ n) :
     ⟨tT (by omega), mem_centralizer_singleton_iff.2 (uvT_mul_tT_comm hn).symm, rfl⟩
   have htu : tP * s23 ∈ (centralizer {uvT (n := n) (by omega)}).map piT := by
     refine ⟨tT (by omega) * uT (by omega), ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, ← tT_mul_uT_mul_self hn]
+    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq, ← tT_mul_uT_mul_self hn]
     group
   have hs : s23 ∈ (centralizer {uvT (n := n) (by omega)}).map piT := by
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ ht) htu
@@ -454,13 +454,13 @@ theorem card_centA_uT_inf_le (hn : 2 ≤ n) :
     card_centA_le_of_fpf hn (by rw [piT_uvT]; decide)
   have hx : x1T (n := n) (by omega) ∈ centA (uvT (n := n) (by omega)) := by
     refine Subgroup.mem_inf.2 ⟨x1T_mem_A _, mem_centralizer_singleton_iff.2 ?_⟩
-    rw [x1T, uvT, el_hv_mul, el_hv_mul, el_hv_eq_el_hv_iff' hn]
+    rw [commute_iff_eq, x1T, uvT, el_hv_mul, el_hv_mul, el_hv_eq_el_hv_iff' hn]
     decide
   have hxS : x1T (n := n) (by omega) ∉
       centA (uT (n := n) (by omega)) ⊓ centA (uvT (n := n) (by omega)) := by
     intro hS
     have h := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hS).1).2
-    rw [x1T, uT, el_hv_mul, el_hv_mul, el_hv_eq_el_hv_iff' hn] at h
+    rw [commute_iff_eq, x1T, uT, el_hv_mul, el_hv_mul, el_hv_eq_el_hv_iff' hn] at h
     revert h
     decide
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hSK
@@ -581,7 +581,7 @@ theorem exists_mul_self_eq_uvxyT (hn : 2 ≤ n) :
   refine ⟨diagAut n (tT (by omega) * uT (by omega)), ?_, ?_⟩
   · rw [← diagAut_uvT, centralizer_mulEquiv_apply]
     refine ⟨tT (by omega) * uT (by omega), ?_, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, ← htu]
+    rw [SetLike.mem_coe, mem_centralizer_singleton_iff, commute_iff_eq, ← htu]
     group
   · rw [← map_mul, htu, diagAut_uvT]
 

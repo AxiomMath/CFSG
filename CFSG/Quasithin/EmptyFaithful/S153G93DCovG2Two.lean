@@ -68,7 +68,7 @@ theorem exists_moved_b :
     ∃ w : Ix3 → ZMod 2, g2Act g2b w ≠ w := by
   refine ⟨q6 0 1 0 0 0 0, fun h => ?_⟩
   rw [act_b] at h
-  have h1 := congrArg code h
+  have h1 := congrArg LRed7.code h
   rw [code_mulVec_B', code_e₁] at h1
   revert h1
   decide +kernel

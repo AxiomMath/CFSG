@@ -17,7 +17,8 @@ private def ggKGTo_A (q : ℕ) : ℕ :=
 
 private theorem ggKGTo_q_sub_one_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1 ≤ q)
     (hpq : p ∣ q + 1) : padicValNat p (q - 1) = 0 := by
-  apply padicValNat.eq_zero_of_not_dvd
+  rw [Nat.padicValNat_def]
+  apply multiplicity_eq_zero_of_not_dvd
   intro h
   have h2 : p ∣ 2 := by
     have := Nat.dvd_sub hpq h
@@ -33,7 +34,10 @@ private theorem ggKGTo_q2_sub_one_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have hqm : q - 1 ≠ 0 := by omega
   have hsq : q ^ 2 - 1 = (q + 1) * (q - 1) := by
     simpa using Nat.sq_sub_sq q 1
-  rw [hsq, padicValNat.mul hq1 hqm, ggKGTo_q_sub_one_val hp hp5 hq hpq, add_zero]
+  have h0 : multiplicity p (q - 1) = 0 := by
+    simpa only [Nat.padicValNat_def] using ggKGTo_q_sub_one_val hp hp5 hq hpq
+  rw [Nat.padicValNat_def, hsq, Nat.multiplicity_mul hq1 hqm, h0, add_zero]
+  simp only [Nat.padicValNat_def]
 
 private theorem ggKGTo_odd_pow_add_one_val {p q n : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ q + 1) (hn : Odd n) :
@@ -46,8 +50,8 @@ private theorem ggKGTo_odd_pow_add_one_val {p q n : ℕ} (hp : p.Prime) (hp5 : 5
       have := Nat.dvd_sub hpq h
       rwa [show q + 1 - q = 1 by omega] at this
     exact hp.not_dvd_one h1
-  have h := padicValNat.pow_add_pow (p := p) (x := q) (y := 1) hpodd hpq hp_not_dvd_q hn
-  simpa using h
+  have h := Nat.multiplicity_pow_add_pow (p := p) (x := q) (y := 1) hpodd hpq hp_not_dvd_q hn
+  simpa [Nat.padicValNat_def] using h
 
 private theorem ggKGTo_even_pow_sub_one_val {p q m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hq : 1 ≤ q) (hpq : p ∣ q + 1) (hm : m ≠ 0) :
@@ -69,9 +73,11 @@ private theorem ggKGTo_even_pow_sub_one_val {p q m : ℕ} (hp : p.Prime) (hp5 : 
     rw [hsq]
     exact dvd_mul_of_dvd_left hpq _
   have h2not : ¬ p ∣ q ^ 2 := fun h => hp_not_dvd_q (hp.dvd_of_dvd_pow h)
-  have h := padicValNat.pow_sub_pow (p := p) (x := q ^ 2) (y := 1) hpodd hq2gt h2dvd h2not hm
-  rw [ggKGTo_q2_sub_one_val hp hp5 hq hpq] at h
-  simpa using h
+  have h := Nat.multiplicity_pow_sub_pow (p := p) (x := q ^ 2) (y := 1) hpodd hq2gt h2dvd h2not hm
+  have h2' : multiplicity p (q ^ 2 - 1) = multiplicity p (q + 1) := by
+    simpa only [Nat.padicValNat_def] using ggKGTo_q2_sub_one_val hp hp5 hq hpq
+  rw [h2'] at h
+  simpa [Nat.padicValNat_def] using h
 
 private theorem ggKGTo_prod_val {p q : ℕ} (hp : p.Prime) (hq : 2 ≤ q) :
     padicValNat p (q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
@@ -104,8 +110,10 @@ private theorem ggKGTo_prod_val {p q : ℕ} (hp : p.Prime) (hq : 2 ≤ q) :
   have n4 : q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) ≠ 0 :=
     mul_ne_zero (mul_ne_zero h36 h12) h9
   have n5 : q ^ 36 * (q ^ 12 - 1) ≠ 0 := mul_ne_zero h36 h12
-  rw [padicValNat.mul n1 h2, padicValNat.mul n2 h5, padicValNat.mul n3 h6,
-      padicValNat.mul n4 h8, padicValNat.mul n5 h9, padicValNat.mul h36 h12]
+  rw [Nat.padicValNat_def]
+  rw [Nat.multiplicity_mul n1 h2, Nat.multiplicity_mul n2 h5, Nat.multiplicity_mul n3 h6,
+      Nat.multiplicity_mul n4 h8, Nat.multiplicity_mul n5 h9, Nat.multiplicity_mul h36 h12]
+  simp only [Nat.padicValNat_def]
 
 private theorem ggKGTo_A_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1 ≤ q)
     (hpq : p ∣ q + 1) :
@@ -128,7 +136,8 @@ private theorem ggKGTo_A_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1 
     have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h
     omega
   have h36 : padicValNat p (q ^ 36) = 0 := by
-    rw [padicValNat.pow, padicValNat.eq_zero_of_not_dvd hp_not_dvd_q]
+    rw [Nat.padicValNat_def, Nat.multiplicity_pow,
+      multiplicity_eq_zero_of_not_dvd hp_not_dvd_q]
   have h2 : padicValNat p (q ^ 2 - 1) = padicValNat p (q + 1) :=
     ggKGTo_q2_sub_one_val hp hp5 hq hpq
   have h12 : padicValNat p (q ^ 12 - 1) = padicValNat p (q + 1) + padicValNat p 6 := by
@@ -145,30 +154,37 @@ private theorem ggKGTo_A_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 1 
   have h5 : padicValNat p (q ^ 5 + 1) = padicValNat p (q + 1) + padicValNat p 5 :=
     ggKGTo_odd_pow_add_one_val hp hp5 hpq (by norm_num)
   have h6v : padicValNat p 6 = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h23 : p ∣ 2 * 3 := by simpa using h
     rcases (Nat.Prime.dvd_mul hp).mp h23 with h2' | h3'
     · exact hp_not_dvd_2 h2'
     · exact hp_not_dvd_3 h3'
   have h9v : padicValNat p 9 = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h32 : p ∣ 3 ^ 2 := by simpa using h
     exact hp_not_dvd_3 (hp.dvd_of_dvd_pow h32)
   have h4v : padicValNat p 4 = 0 := by
-    apply padicValNat.eq_zero_of_not_dvd
+    rw [Nat.padicValNat_def]
+    apply multiplicity_eq_zero_of_not_dvd
     intro h
     have h22 : p ∣ 2 ^ 2 := by simpa using h
     exact hp_not_dvd_2 (hp.dvd_of_dvd_pow h22)
-  have h3v : padicValNat p 3 = 0 := padicValNat.eq_zero_of_not_dvd hp_not_dvd_3
+  have h3v : padicValNat p 3 = 0 := by
+    rw [Nat.padicValNat_def]
+    exact multiplicity_eq_zero_of_not_dvd hp_not_dvd_3
   have h51840 : padicValNat p 51840 = padicValNat p 5 := by
+    rw [Nat.padicValNat_def]
     rw [show (51840 : ℕ) = 2 ^ 7 * 3 ^ 4 * 5 by norm_num,
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.mul (by norm_num) (by norm_num),
-      padicValNat.pow, padicValNat.pow,
-      padicValNat.eq_zero_of_not_dvd hp_not_dvd_2,
-      padicValNat.eq_zero_of_not_dvd hp_not_dvd_3]
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_mul (by norm_num) (by norm_num),
+      Nat.multiplicity_pow, Nat.multiplicity_pow,
+      multiplicity_eq_zero_of_not_dvd hp_not_dvd_2,
+      multiplicity_eq_zero_of_not_dvd hp_not_dvd_3]
+    simp only [Nat.padicValNat_def]
     ring
   rw [ggKGTo_A, ggKGTo_prod_val hp hq2, h36, h12, h9, h8, h6, h5, h2, h6v, h9v, h4v, h3v, h51840]
   ring
@@ -194,8 +210,8 @@ private theorem ggKGTo_ordTwistedE6_val {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
       exact dvd_mul_left (q ^ 2 - 1) _
     exact dvd_trans (dvd_trans h1 h2) h3
   have hord : ordTwistedE6 q = ggKGTo_A q / Nat.gcd 3 (q + 1) := rfl
-  rw [hord, padicValNat.div' hcop hgdvd]
-  exact ggKGTo_A_val hp hp5 hq hpq
+  rw [Nat.padicValNat_def, hord, Nat.multiplicity_div' hcop hgdvd]
+  simpa [Nat.padicValNat_def] using ggKGTo_A_val hp hp5 hq hpq
 
 theorem padicValNat_card_twE6_nonsplit
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {n p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)

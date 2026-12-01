@@ -544,7 +544,7 @@ private theorem k328dr_eigenspace_isCompl {E : Type*} [Field E] {V : Type*} [Add
     have hff : f (f x) = x := by
       have h : (f * f) x = (1 : Module.End E V) x :=
         congrArg (fun g : Module.End E V => g x) hf
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
     refine Submodule.mem_sup.mpr ⟨(2 : E)⁻¹ • (x + f x), ?_, (2 : E)⁻¹ • (x - f x), ?_, ?_⟩
     · rw [Module.End.mem_eigenspace_iff]
       rw [map_smul, map_add, hff, one_smul]
@@ -623,7 +623,7 @@ private theorem k328dr_mapsTo_eigenspace_of_comm {E : Type*} [Field E] {V : Type
   rw [Module.End.mem_eigenspace_iff] at hx ⊢
   have hc : f (g x) = g (f x) := by
     have hh := congrArg (fun k : Module.End E V => k x) h.eq
-    simpa [Module.End.mul_apply] using hh
+    simpa [mul_apply_eq_comp] using hh
   rw [hc, hx, map_smul]
 
 private theorem k328dr_finrank_add_finrank_eigenspaces {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
@@ -751,7 +751,7 @@ private theorem k328dr_eq_one_or_neg_one_of_involution_finrank_two {E : Type*} [
 private theorem k328dr_apply_apply_eq_of_mul_self {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
     (f : Module.End E V) (hf : f * f = 1) (x : V) : f (f x) = x := by
   have := congrArg (fun T : Module.End E V => T x) hf
-  simpa [Module.End.mul_apply] using this
+  simpa [mul_apply_eq_comp] using this
 
 private theorem k328dr_exists_generator_finrank_one {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
     {P : Submodule E V} (hP : Module.finrank E ↥P = 1) :
@@ -763,7 +763,7 @@ private theorem k328dr_eq_smul_one_of_generator {E : Type*} [Field E] {V : Type*
     (hv : ∀ w : ↥P, ∃ c : E, c • v = w) {c : E} (h : T v = c • v) : T = c • 1 := by
   ext w
   obtain ⟨d, rfl⟩ := hv w
-  simp only [map_smul, h, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [map_smul, h, LinearMap.smul_apply, one_apply_eq_self]
 
 private theorem k328dr_eq_of_commute_involution_same_eigenspace {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
     [FiniteDimensional E V] (h2 : (2 : E) ≠ 0) (f g : Module.End E V)
@@ -790,11 +790,11 @@ private theorem k328dr_eq_of_commute_involution_same_eigenspace {E : Type*} [Fie
     simpa using Module.End.mem_eigenspace_iff.mp hy'
   have hA : f * (f - g) = f - g := by
     ext x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hf1 _ (hmem x)
   have hB : g * (f - g) = f - g := by
     ext x
-    rw [Module.End.mul_apply]
+    rw [mul_apply_eq_comp]
     exact hg1 _ (hmem x)
   have hA' : f * (f - g) = 1 - f * g := by rw [mul_sub, hf]
   have hB' : g * (f - g) = f * g - 1 := by rw [mul_sub, hcomm, hg]
@@ -827,7 +827,7 @@ private theorem k328dr_involution_add_eq_neg_one {E : Type*} [Field E] (h2 : (2 
     intro x hx
     have hcomm' : f (g x) = g (f x) := by
       have hh := congrArg (fun T : Module.End E (Fin 3 → E) => T x) hcomm
-      simpa [Module.End.mul_apply] using hh
+      simpa [mul_apply_eq_comp] using hh
     have hx' : f x = x := by simpa using Module.End.mem_eigenspace_iff.mp hx
     rw [Module.End.mem_eigenspace_iff, hcomm', hx', one_smul]
   obtain ⟨c, hc⟩ : ∃ c : E, c • (v : Fin 3 → E) = g (v : Fin 3 → E) := by
@@ -868,7 +868,7 @@ private theorem k328dr_involution_add_eq_neg_one {E : Type*} [Field E] (h2 : (2 
     intro x hx
     have hcomm' : g (f x) = f (g x) := by
       have hh := congrArg (fun T : Module.End E (Fin 3 → E) => T x) hcomm
-      have hh' : f (g x) = g (f x) := by simpa [Module.End.mul_apply] using hh
+      have hh' : f (g x) = g (f x) := by simpa [mul_apply_eq_comp] using hh
       exact hh'.symm
     have hx' : g x = x := by simpa using Module.End.mem_eigenspace_iff.mp hx
     rw [Module.End.mem_eigenspace_iff, hcomm', hx', one_smul]
@@ -911,12 +911,12 @@ private theorem k328dr_involution_add_eq_neg_one {E : Type*} [Field E] (h2 : (2 
     apply LinearMap.ext
     intro x
     have hx : (g + 1) x ∈ g.eigenspace 1 := by
-      rw [Module.End.mem_eigenspace_iff, LinearMap.add_apply, Module.End.one_apply, map_add,
+      rw [Module.End.mem_eigenspace_iff, LinearMap.add_apply, one_apply_eq_self, map_add,
         k328dr_apply_apply_eq_of_mul_self g hg x, one_smul]
       abel
     have hf' := hfneg ((g + 1) x) hx
     change (f + 1) ((g + 1) x) = 0
-    rw [LinearMap.add_apply, Module.End.one_apply, hf', neg_add_cancel]
+    rw [LinearMap.add_apply, one_apply_eq_self, hf', neg_add_cancel]
   have hexp : (f + 1) * (g + 1) = f * g + f + g + 1 := by noncomm_ring
   rw [hexp] at hprod
   have hsum : f * g + f + g = -1 := by
@@ -1009,7 +1009,7 @@ private theorem k328dr_apply_eq_neg_of_involution {E : Type*} [Field E] (Y : Sub
   have hα_mul : ∀ y z : ↥Y, α (y * z) = α y * α z := by
     intro y z
     have h1 : α (y * z) • (v : Fin 3 → E) = k328dr_natRep Y y (k328dr_natRep Y z (v : Fin 3 → E)) := by
-      rw [hα (y * z), map_mul, Module.End.mul_apply]
+      rw [hα (y * z), map_mul, mul_apply_eq_comp]
     rw [← hα z, map_smul, ← hα y, smul_smul] at h1
     have h2 : (α (y * z) - α z * α y) • (v : Fin 3 → E) = 0 := by rw [sub_smul, h1, sub_self]
     have h3 : α (y * z) - α z * α y = 0 := by
@@ -1020,7 +1020,7 @@ private theorem k328dr_apply_eq_neg_of_involution {E : Type*} [Field E] (Y : Sub
     rw [h3, mul_comm]
   have hα_one : α 1 = 1 := by
     have h1 : α 1 • (v : Fin 3 → E) = (v : Fin 3 → E) := by
-      rw [hα 1, map_one, Module.End.one_apply]
+      rw [hα 1, map_one, one_apply_eq_self]
     have h2 : (α 1 - 1) • (v : Fin 3 → E) = 0 := by rw [sub_smul, h1, one_smul, sub_self]
     have h3 : α 1 - 1 = 0 := by
       rcases smul_eq_zero.mp h2 with h | h
@@ -1040,7 +1040,7 @@ private theorem k328dr_apply_eq_neg_of_involution {E : Type*} [Field E] (Y : Sub
   have : Group.IsPerfect ↥Y := Subgroup.isPerfect_iff.mpr hperf
   have hle : (⊤ : Subgroup ↥Y) ≤ Φ.ker := by
     rw [← Group.IsPerfect.commutator_eq_top]
-    exact Abelianization.commutator_subset_ker Φ
+    exact Group.Abelianization.commutator_le_ker Φ
   have hker : Φ.ker = ⊤ := top_le_iff.mp hle
   have hα_one' : ∀ y : ↥Y, α y = 1 := by
     intro y
@@ -1061,7 +1061,7 @@ private theorem k328dr_apply_eq_neg_of_involution {E : Type*} [Field E] (Y : Sub
     exact h.symm
   have hff : ∀ w, fx (fx w) = w := fun w => by
     have := congrArg (fun T : Module.End E (Fin 3 → E) => T w) hfx2
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hresq : (LinearMap.restrict fx (p := Wm) (q := Wm) hpresx_m) *
       (LinearMap.restrict fx (p := Wm) (q := Wm) hpresx_m) = 1 := by
     apply LinearMap.ext
@@ -1093,7 +1093,7 @@ private theorem k328dr_apply_eq_neg_of_involution {E : Type*} [Field E] (Y : Sub
           have : (LinearMap.restrict fx (p := Wm) (q := Wm) hpresx_m) ⟨q, hq⟩ = ⟨q, hq⟩ := by
             rw [h1]; rfl
           simpa using congrArg (fun z : ↥Wm => (z : Fin 3 → E)) this
-        rw [hp', hq', Module.End.one_apply]
+        rw [hp', hq', one_apply_eq_self]
       exact hx1 (k328dr_natRep_injective Y (by rw [← hfx, hfx1, map_one]))
     · exact h1
   intro w hw
@@ -1144,7 +1144,7 @@ private theorem k328dr_eq_of_commute_involutions {E : Type*} [Field E] (Y : Subg
     omega
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWmne
   have hxyw : k328dr_natRep Y (x * y) w = w := by
-    rw [map_mul, Module.End.mul_apply, hyneg w hw, map_neg, hxneg w hw, neg_neg]
+    rw [map_mul, mul_apply_eq_comp, hyneg w hw, map_neg, hxneg w hw, neg_neg]
   have hwneg : w = -w := by
     calc w = k328dr_natRep Y (x * y) w := hxyw.symm
       _ = -w := hxyneg w hw
@@ -2167,8 +2167,8 @@ private noncomputable def k328deig_rho {E : Type} [Field E] {n : ℕ}
     apply LinearEquiv.ext
     intro v
     apply Subtype.ext
-    simp only [LinearEquiv.ofSubmodules_apply, LinearEquiv.mul_apply]
-    rw [Subgroup.coe_mul, map_mul, LinearEquiv.mul_apply]
+    simp only [LinearEquiv.ofSubmodules_apply, mul_apply_eq_comp]
+    rw [Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
 
 private theorem k328deig_pow_apply {E : Type} [CommRing E] {V : Type} [AddCommGroup V]
     [Module E V] {f : V →ₗ[E] V} {μ : E} {v : V} (hv : f v = μ • v) (k : ℕ) :
@@ -2201,7 +2201,7 @@ private theorem k328deig_det_rho {E : Type} [Field E] {n : ℕ}
   let D : ↥Y →* Eˣ := (LinearEquiv.det).comp (k328deig_rho Y hz hzcomm μ)
   have hker : D.ker = ⊤ := by
     rw [eq_top_iff, ← Group.isPerfect_def.mp hperf]
-    exact Abelianization.commutator_subset_ker D
+    exact Group.Abelianization.commutator_le_ker D
   have hy : y ∈ D.ker := by rw [hker]; trivial
   have h := MonoidHom.mem_ker.mp hy
   simpa [D] using h
@@ -2500,7 +2500,7 @@ private noncomputable def k328dch3_actOn {E V : Type} [Field E] [AddCommGroup V]
     apply (LinearMap.GeneralLinearGroup.generalLinearEquiv E W).injective
     ext w
     simp only [LinearMap.GeneralLinearGroup.ofLinearEquiv, map_mul,
-      LinearMap.GeneralLinearGroup.toLinearEquiv_mul, LinearEquiv.mul_apply]
+      LinearMap.GeneralLinearGroup.toLinearEquiv_mul, mul_apply_eq_comp]
     rfl
 
 private theorem k328dch3_sl3_reduction
@@ -2528,7 +2528,7 @@ private theorem k328dch3_sl3_reduction
     let δ : Y →* Eˣ := (Matrix.GeneralLinearGroup.det).comp ρ₁
     have : Group.IsPerfect δ.range := Group.IsPerfect.range δ
     have : IsMulCommutative δ.range := inferInstance
-    have : Subsingleton δ.range := inferInstance
+    have : Subsingleton δ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
     have hδ : δ y = 1 := congrArg Subtype.val
       (Subsingleton.elim (⟨δ y, ⟨y, rfl⟩⟩ : δ.range) 1)
     exact congrArg (fun u : Eˣ => (u : E)) hδ
@@ -2711,7 +2711,7 @@ private theorem k328dch3_core
       have hx : f (f (f v)) = f 0 := by
         have h := congrFun (congrArg
           (fun g : Module.End E (Fin n → E) => (g : (Fin n → E) → (Fin n → E))) hf3) v
-        simpa [pow_succ, Module.End.mul_apply] using h
+        simpa [pow_succ, mul_apply_eq_comp] using h
       have h2 : f (f v) = 0 := hinj hx
       exact hinj (h2.trans (map_zero f).symm)
     exact hf_ne hf0

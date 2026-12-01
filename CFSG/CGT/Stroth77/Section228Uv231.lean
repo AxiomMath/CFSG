@@ -50,7 +50,8 @@ theorem t231_uv_b {s : ℕ} {i F H : ℤ} (h : Type231.Data s i F H) :
     ?_ ?_ ?_).trans ?_ <;>
     first
       | (simp [Type231.uvM, Type231.uvA, Type231.tM, Type231.ρM, ofCols_apply,
-          h.hi, h.hF]; try ring1)
+          h.hi, h.hF]; ring1)
+      | rfl
 
 theorem t231_u_a {s : ℕ} {i F H : ℤ} (h : Type231.Data s i F H) :
     (Type231.action h).φu Torus.a =
@@ -67,7 +68,8 @@ theorem t231_u_b {s : ℕ} {i F H : ℤ} (h : Type231.Data s i F H) :
   refine (matAct_gen_of (Type231.uM s i F H) (Type231.compat_u h) 2
     (-(-2 * F + 2 * (2 : ℤ) ^ s) * (-1 + 2 * (2 : ℤ) ^ s)) 1 0 ?_ ?_ ?_).trans ?_ <;>
     first
-      | (simp [Type231.uM, uMat, ofCols_apply]; try ring1)
+      | (simp [Type231.uM, uMat, ofCols_apply]; ring1)
+      | (simp [Type231.uM, uMat, ofCols_apply])
 
 theorem t231_u_a_half (s : ℕ) (hs : 1 ≤ s) :
     (StrothTypeIndex.t231 s hs).action.φu

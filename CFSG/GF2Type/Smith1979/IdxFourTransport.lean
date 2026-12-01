@@ -170,7 +170,7 @@ end Linear
 
 theorem thetaU_pow_three : thetaU ^ 3 = 1 :=
   LinearEquiv.ext fun x => by
-    simp [pow_succ, LinearEquiv.mul_apply, theta0_theta0_theta0]
+    simp [pow_succ, theta0_theta0_theta0]
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
@@ -350,7 +350,8 @@ theorem exists_idxFourFacts_of_base (hw : S.width = 6) {g : G} (H : Hyp4 S g)
         have hmap : (S.Mbar ⊓ Subgroup.centralizer ({xb} : Set S.O)).map (tau S ψ) =
             M ⊓ Subgroup.centralizer ({x0} : Set (V12 ≃ₗ[ZMod 2] V12)) := by
           ext y
-          simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
+          simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
+            Commute, SemiconjBy]
           constructor
           · rintro ⟨s, ⟨hsM, hs⟩, rfl⟩
             refine ⟨(mem_M_iff hM).mpr ⟨s, hsM, rfl⟩, ?_⟩

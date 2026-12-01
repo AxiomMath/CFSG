@@ -253,7 +253,7 @@ theorem dSp_mem_Kb_iff (_hF : Nat.card F = 2 ^ 2) (s t : Fˣ) :
         uElt 0 ((1 + (s : F)) * b) ((1 + (s : F) ^ 2) * c) 0 := by
       rw [dSp_conj_uElt, hxinv, uElt_mul]
       simp only [Units.val_one, inv_one, mul_one]
-      congr 1 <;> (ring_nf; try simp [CharTwo.two_eq_zero])
+      congr 1 <;> (ring_nf; first | done | simp [CharTwo.two_eq_zero])
     rw [hcomm]
     exact ⟨(1 + (s : F)) * b, (1 + (s : F) ^ 2) * c, rfl⟩
 
@@ -289,7 +289,7 @@ theorem dSp_mem_Ka_iff (_hF : Nat.card F = 2 ^ 2) (s t : Fˣ) :
       rw [dSp_conj_uElt, hxinv, uElt_mul]
       simp only [Units.val_inv_eq_inv_val]
       rw [mul_inv_cancel₀ (Units.ne_zero s), one_mul]
-      congr 1 <;> (ring_nf; try simp [CharTwo.two_eq_zero])
+      congr 1 <;> (ring_nf; first | done | simp [CharTwo.two_eq_zero])
     rw [hcomm]
     exact ⟨_, _, rfl⟩
 
@@ -413,7 +413,7 @@ theorem eq_rootU_of_dTor_normal (hF : Nat.card F = 2 ^ 2) {W : Subgroup (antiSp 
       have hprod_eq : uElt 0 b c 0 * uElt 0 ((t0 : F) * b) c 0 =
           uElt 0 ((1 + (t0 : F)) * b) 0 0 := by
         rw [uElt_mul]
-        congr 1 <;> (ring_nf; try simp [htwo])
+        congr 1 <;> (ring_nf; first | done | simp [htwo])
       have hne : (1 : F) + (t0 : F) ≠ 0 := hadd t0 ht0
       let l : Fˣ := (Units.mk0 ((1 : F) + (t0 : F)) hne)⁻¹
       have hl : (l : F) * ((1 : F) + (t0 : F)) = 1 := by
@@ -445,7 +445,7 @@ theorem eq_rootU_of_dTor_normal (hF : Nat.card F = 2 ^ 2) {W : Subgroup (antiSp 
       have hprod_eq : uElt 0 b c 0 * uElt 0 b ((s0 : F) ^ 2 * c) 0 =
           uElt 0 0 ((1 + (s0 : F) ^ 2) * c) 0 := by
         rw [uElt_mul]
-        congr 1 <;> (ring_nf; try simp [htwo])
+        congr 1 <;> (ring_nf; first | done | simp [htwo])
       have hne : (1 : F) + (s0 : F) ^ 2 ≠ 0 := by
         intro h
         have h1 : (s0 : F) ^ 2 = 1 := (CharTwo.add_eq_zero.mp h).symm
@@ -786,7 +786,7 @@ theorem B0_le_closure (hF : Nat.card F = 2 ^ 2) :
     have h2 : uElt a (a * d) 0 d * uElt 0 (b + a * d) (c + a * (b + a * d)) 0 =
         uElt a b c d := by
       rw [uElt_mul]
-      congr 1 <;> (ring_nf; try simp [htwo])
+      congr 1 <;> (ring_nf; first | done | simp [htwo])
     calc uElt a b c d
         = uElt a (a * d) 0 d * uElt 0 (b + a * d) (c + a * (b + a * d)) 0 := h2.symm
       _ = (uElt a 0 0 0 * uElt 0 0 0 d) *

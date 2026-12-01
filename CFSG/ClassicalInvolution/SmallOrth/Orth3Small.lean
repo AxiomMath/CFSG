@@ -59,7 +59,7 @@ theorem eq_one_of_pow_three_eq_one [FiniteDimensional K V] (hK : (3 : K) = 0) (h
     (hμ : μ ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (h3 : μ ^ 3 = 1) : μ = 1 := by
   have hμ3 : ∀ x, μ (μ (μ x)) = x := fun x => by
     have := congrArg (fun g : V ≃ₗ[K] V => g x) h3
-    simpa [pow_succ, LinearEquiv.mul_apply] using this
+    simpa [pow_succ, mul_apply_eq_comp] using this
   set N : V →ₗ[K] V := (μ : V →ₗ[K] V) - LinearMap.id with hN
   have hNx : ∀ x, N x = μ x - x := fun x => rfl
   have hN3 : ∀ x, N (N (N x)) = 0 := fun x => by

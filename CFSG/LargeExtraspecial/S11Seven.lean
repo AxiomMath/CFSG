@@ -84,10 +84,10 @@ theorem finrank_le_finrank_fixAll_add {N : Type*} [AddCommGroup N] [Module (ZMod
       | one =>
         rw [map_one]
         rfl
-      | mul g h _ _ hg hh => rw [map_mul, LinearEquiv.mul_apply, hh, hg]
+      | mul g h _ _ hg hh => rw [map_mul, mul_apply_eq_comp, hh, hg]
       | inv g _ hg =>
         have : ρ g⁻¹ (ρ g v) = ρ g⁻¹ v := by rw [hg]
-        rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one] at this
+        rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
         exact this.symm
     exact S2.mem_fixAll.mpr fun g => hcl g (by rw [S2.closure_cycT_eq_top]; exact mem_top g)
   have h3 := Submodule.finrank_mono h2

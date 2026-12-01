@@ -155,13 +155,13 @@ private theorem commutator_mem_centralizer_sup {G : Type} [Group G] {E W : Subgr
   have : (Subgroup.centralizer (W : Set G)).Normal := Subgroup.normal_centralizer
   have hE : ⁅h, j⁆ ∈ Subgroup.centralizer (E : Set G) := by
     have h1 : j * h⁻¹ * j⁻¹ ∈ Subgroup.centralizer (E : Set G) :=
-      Subgroup.Normal.conj_mem inferInstance h⁻¹ (inv_mem hh) j
+      Subgroup.Normal.conj_mem h⁻¹ (inv_mem hh) j
     have : ⁅h, j⁆ = h * (j * h⁻¹ * j⁻¹) := by rw [commutatorElement_def]; group
     rw [this]
     exact mul_mem hh h1
   have hW : ⁅h, j⁆ ∈ Subgroup.centralizer (W : Set G) := by
     have h1 : h * j * h⁻¹ ∈ Subgroup.centralizer (W : Set G) :=
-      Subgroup.Normal.conj_mem inferInstance j hj h
+      Subgroup.Normal.conj_mem j hj h
     have : ⁅h, j⁆ = (h * j * h⁻¹) * j⁻¹ := by rw [commutatorElement_def]
     rw [this]
     exact mul_mem h1 (inv_mem hj)

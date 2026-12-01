@@ -97,7 +97,7 @@ theorem lin_unique [NeZero m] {c : ZMod m → K} (h : ∀ x : K, ∑ i, c i * fr
             exact Nat.pow_le_pow_right (by norm_num) (by have := ZMod.val_lt i; omega)
         _ < 3 ^ m := Nat.pow_lt_pow_right (by norm_num) (by omega)
   funext i
-  have := congrArg (fun p => Polynomial.coeff p (3 ^ i.val)) hp
+  have := congrArg (fun p => p.coeff (3 ^ i.val)) hp
   have hinj : ∀ j : ZMod m, (3 ^ i.val = 3 ^ j.val ↔ j = i) := fun j =>
     ⟨fun h => (three_pow_val_injective m h).symm, fun h => by rw [h]⟩
   simpa [p, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, hinj] using this

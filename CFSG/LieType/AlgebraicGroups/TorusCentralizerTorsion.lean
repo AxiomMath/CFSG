@@ -32,8 +32,8 @@ private theorem splitTorus_centralizer_detector_of_comodule
             (H := MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) V (SplitTorus.pointsMulEquiv.symm s)).comp A)) :
     ∃ F : Subgroup (WithConv (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)) →ₐ[k] k)),
       Finite F ∧ (∀ t, t ∈ F ↔ t ^ m = 1) ∧
-      Subgroup.centralizer (Set.range (fun t : F => AlgHom.mapDomain (A := k) π t.val)) =
-        Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) π)) := by
+      Subgroup.centralizer (Set.range (fun t : F => BialgHom.mapDomain (A := k) π t.val)) =
+        Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) π)) := by
   classical
   let : Comodule k (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) V :=
     Comodule.Corestrict π.toCoalgHom
@@ -52,7 +52,7 @@ private theorem splitTorus_centralizer_detector_of_comodule
     exact E.injective.eq_iff
   have heq (s : Fin r → kˣ) : Comodule.basePointsRepresentation
       (R := k) (H := MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) V (E.symm s) =
-      Comodule.basePointsRepresentation (R := k) (H := H) V (AlgHom.mapDomain π (E.symm s)) := by
+      Comodule.basePointsRepresentation (R := k) (H := H) V (BialgHom.mapDomain π (E.symm s)) := by
     rw [Comodule.basePointsRepresentation_corestrict]
   refine ⟨F, inferInstance, hFm, ?_⟩
   ext x
@@ -73,7 +73,7 @@ private theorem splitTorus_centralizer_detector_of_comodule
         rw [MulEquiv.apply_symm_apply]
         exact hs
       have hh := congrArg (Comodule.basePointsRepresentation (R := k) (H := H) V)
-        (hx (AlgHom.mapDomain π (E.symm s)) ⟨⟨E.symm s, hsF⟩, rfl⟩)
+        (hx (BialgHom.mapDomain π (E.symm s)) ⟨⟨E.symm s, hsF⟩, rfl⟩)
       rw [map_mul, map_mul] at hh
       exact hh.symm
     have hh := (hcomm A).mp hA (E t)
@@ -92,8 +92,8 @@ theorem exists_primePower_splitTorus_centralizer_detector
     ∃ (e : ℕ) (F : Subgroup
         (WithConv (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)) →ₐ[k] k))),
       0 < e ∧ Finite F ∧ (∀ t, t ∈ F ↔ t ^ (p ^ e) = 1) ∧
-      Subgroup.centralizer (Set.range (fun t : F => AlgHom.mapDomain (A := k) π t.val)) =
-        Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) π)) := by
+      Subgroup.centralizer (Set.range (fun t : F => BialgHom.mapDomain (A := k) π t.val)) =
+        Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) π)) := by
   classical
   let : Comodule k (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))) V :=
     Comodule.Corestrict π.toCoalgHom
@@ -109,8 +109,8 @@ theorem exists_primePower_splitTorus_centralizer_detector_of_finiteType
     ∃ (e : ℕ) (F : Subgroup
         (WithConv (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)) →ₐ[k] k))),
       0 < e ∧ Finite F ∧ (∀ t, t ∈ F ↔ t ^ (p ^ e) = 1) ∧
-      Subgroup.centralizer (Set.range (fun t : F => AlgHom.mapDomain (A := k) π t.val)) =
-        Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) π)) := by
+      Subgroup.centralizer (Set.range (fun t : F => BialgHom.mapDomain (A := k) π t.val)) =
+        Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) π)) := by
   classical
   obtain ⟨s, hs⟩ := (inferInstance : Algebra.FiniteType k H).out
   obtain ⟨D, hD, hsD⟩ := Subcoalgebra.exists_finiteDimensional_subcoalgebra_of_setFinite
@@ -132,14 +132,14 @@ private theorem torus_centralizer_detector_of_coordinates
       (MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ)) →ₐ[k] k))) (hF0 : Finite F0)
     (hmem : ∀ t, t ∈ F0 ↔ t ^ m = 1)
     (hcent : let q := e.symm.toBialgHom.comp π.hom
-      Subgroup.centralizer (Set.range (fun t : F0 => AlgHom.mapDomain (A := k) q t.val)) =
-        Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) q))) :
+      Subgroup.centralizer (Set.range (fun t : F0 => BialgHom.mapDomain (A := k) q t.val)) =
+        Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) q))) :
     ∃ F : Subgroup (WithConv (T →ₐ[k] k)), Finite F ∧ (∀ t, t ∈ F ↔ t ^ m = 1) ∧
-      Subgroup.centralizer (Set.range (fun t : F => AlgHom.mapDomain (A := k) π.hom t.val)) =
-        Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) π.hom)) := by
+      Subgroup.centralizer (Set.range (fun t : F => BialgHom.mapDomain (A := k) π.hom t.val)) =
+        Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) π.hom)) := by
   classical
   let q := e.symm.toBialgHom.comp π.hom
-  let E := AlgHom.mapDomainMulEquiv (A := k) e
+  let E := BialgEquiv.mapDomainMulEquiv (A := k) e
   let F := F0.comap E.toMonoidHom
   let : Finite F0 := hF0
   let j : F → F0 := fun t => ⟨E t.val, t.property⟩
@@ -150,20 +150,23 @@ private theorem torus_centralizer_detector_of_coordinates
     change E t ∈ F0 ↔ _
     rw [hmem, ← map_pow, ← map_one E]
     exact E.injective.eq_iff
-  have heq (t) : AlgHom.mapDomain (A := k) q (E t) = AlgHom.mapDomain π.hom t := by
-    change AlgHom.mapDomain π.hom (AlgHom.mapDomain e.symm.toBialgHom (E t)) = _
-    change AlgHom.mapDomain π.hom (E.symm (E t)) = _
-    rw [MulEquiv.symm_apply_apply]
-  have hrange : Set.range (AlgHom.mapDomain (A := k) q) =
-      Set.range (AlgHom.mapDomain (A := k) π.hom) := by
+  have heq (t) : BialgHom.mapDomain (A := k) q (E t) = BialgHom.mapDomain π.hom t := by
+    change BialgHom.mapDomain (A := k)
+      ((e.symm : ↑T.obj →ₐc[k] MonoidAlgebra k (Multiplicative (Fin r →₀ ℤ))).comp
+        π.hom) (E t) = _
+    rw [BialgHom.mapDomain_comp, MonoidHom.comp_apply]
+    congr 1
+    rw [← BialgEquiv.mapDomainMulEquiv_symm_apply (A := k) e, MulEquiv.symm_apply_apply]
+  have hrange : Set.range (BialgHom.mapDomain (A := k) q) =
+      Set.range (BialgHom.mapDomain (A := k) π.hom) := by
     ext x
     constructor
     · rintro ⟨s, rfl⟩
       exact ⟨E.symm s, by rw [← heq, MulEquiv.apply_symm_apply]⟩
     · rintro ⟨t, rfl⟩
       exact ⟨E t, heq t⟩
-  have hFrange : Set.range (fun t : F => AlgHom.mapDomain (A := k) π.hom t.val) =
-      Set.range (fun s : F0 => AlgHom.mapDomain (A := k) q s.val) := by
+  have hFrange : Set.range (fun t : F => BialgHom.mapDomain (A := k) π.hom t.val) =
+      Set.range (fun s : F0 => BialgHom.mapDomain (A := k) q s.val) := by
     ext x
     constructor
     · rintro ⟨t, rfl⟩
@@ -174,7 +177,7 @@ private theorem torus_centralizer_detector_of_coordinates
         rw [MulEquiv.apply_symm_apply]
         exact s.property
       refine ⟨⟨E.symm s.val, hs⟩, ?_⟩
-      change AlgHom.mapDomain π.hom (E.symm s.val) = AlgHom.mapDomain q s.val
+      change BialgHom.mapDomain π.hom (E.symm s.val) = BialgHom.mapDomain q s.val
       rw [← heq, MulEquiv.apply_symm_apply]
   refine ⟨F, inferInstance, hFm, ?_⟩
   rw [hFrange, ← hrange]
@@ -186,8 +189,8 @@ theorem exists_primePower_torus_centralizer_detector
     (π : H.obj ⟶ T.obj) {p : ℕ} (hp : p.Prime) (hpk : (p : k) ≠ 0) :
     ∃ (e : ℕ) (F : Subgroup (WithConv (T →ₐ[k] k))),
       0 < e ∧ Finite F ∧ (∀ t, t ∈ F ↔ t ^ (p ^ e) = 1) ∧
-      Subgroup.centralizer (Set.range (fun t : F => AlgHom.mapDomain (A := k) π.hom t.val)) =
-        Subgroup.centralizer (Set.range (AlgHom.mapDomain (A := k) π.hom)) := by
+      Subgroup.centralizer (Set.range (fun t : F => BialgHom.mapDomain (A := k) π.hom t.val)) =
+        Subgroup.centralizer (Set.range (BialgHom.mapDomain (A := k) π.hom)) := by
   classical
   obtain ⟨r, ⟨e⟩⟩ := exists_coordinateEquiv_of_torus T hT
   let q := e.symm.toBialgHom.comp π.hom

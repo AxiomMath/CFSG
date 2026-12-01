@@ -178,14 +178,14 @@ theorem binary_symplectic_small_nonalternating_involution {V : Type*} [AddCommGr
     have hτ : ∀ x, ((symplecticTransvection b halt u 1 * symplecticTransvection b halt v 1 :
         LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) x =
           x + b x u • u + b x v • v := fun x => by
-      rw [Units.val_mul, Module.End.mul_apply, symplecticTransvection_one_apply,
+      rw [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_one_apply,
         symplecticTransvection_one_apply, map_add, map_smul, LinearMap.add_apply,
         LinearMap.smul_apply, hsym v u, huv, smul_zero, add_zero]
       abel
     have hτ' : ∀ x, ((symplecticTransvection b halt v 1 * symplecticTransvection b halt u 1 :
         LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) x =
           x + b x u • u + b x v • v := fun x => by
-      rw [Units.val_mul, Module.End.mul_apply, symplecticTransvection_one_apply,
+      rw [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_one_apply,
         symplecticTransvection_one_apply, map_add, map_smul, LinearMap.add_apply,
         LinearMap.smul_apply, huv, smul_zero, add_zero]
     have hT' : ∀ x, (T : V →ₗ[ZMod 2] V) x = x + b x u • u + b x v • v := fun x => by

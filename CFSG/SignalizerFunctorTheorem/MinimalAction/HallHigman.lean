@@ -47,16 +47,16 @@ private theorem zpowers_le_normalizer_cube (x : G) :
   rwa [← h3] at ha
 
 private def abelianizationEnd (P : Subgroup G) :
-    MulAut P →* AddMonoid.End (Additive (Abelianization P)) where
-  toFun α := MonoidHom.toAdditive (Abelianization.map α.toMonoidHom)
+    MulAut P →* AddMonoid.End (Additive (Group.Abelianization P)) where
+  toFun α := MonoidHom.toAdditive (Group.Abelianization.map α.toMonoidHom)
   map_one' := by
-    show MonoidHom.toAdditive (Abelianization.map (MonoidHom.id P)) =
-      (1 : AddMonoid.End (Additive (Abelianization P)))
-    rw [Abelianization.map_id]
+    show MonoidHom.toAdditive (Group.Abelianization.map (MonoidHom.id P)) =
+      (1 : AddMonoid.End (Additive (Group.Abelianization P)))
+    rw [Group.Abelianization.map_id]
     rfl
   map_mul' α β := by
-    show MonoidHom.toAdditive (Abelianization.map (α.toMonoidHom.comp β.toMonoidHom)) = _
-    rw [← Abelianization.map_comp]
+    show MonoidHom.toAdditive (Group.Abelianization.map (α.toMonoidHom.comp β.toMonoidHom)) = _
+    rw [← Group.Abelianization.map_comp]
     rfl
 
 end Aux
@@ -75,24 +75,24 @@ private theorem mem_commutator_of_centralizes {p : ℕ} [Fact p.Prime] {P A : Su
     (hP : IsPGroup p P) (hA : Nat.Coprime p (Nat.card A))
     (hAP : A ≤ Subgroup.normalizer (P : Set G)) (hPA : ⁅P, A⁆ = P) {r : G} (hr : r ∈ P)
     (hcent : ∀ b ∈ A, b * r = r * b) : r ∈ ⁅P, P⁆ := by
-  have hfin : Finite (Abelianization P) :=
+  have hfin : Finite (Group.Abelianization P) :=
     Quotient.finite _
   let ρ : A →* MulAut P := P.normalizerMonoidHom.comp (Subgroup.inclusion hAP)
-  let φ : A →* AddMonoid.End (Additive (Abelianization P)) := (abelianizationEnd P).comp ρ
-  have hφ : ∀ (b : A) (g : P), φ b (Additive.ofMul (Abelianization.of g)) =
-      Additive.ofMul (Abelianization.of (ρ b g)) := fun _ _ => rfl
+  let φ : A →* AddMonoid.End (Additive (Group.Abelianization P)) := (abelianizationEnd P).comp ρ
+  have hφ : ∀ (b : A) (g : P), φ b (Additive.ofMul (Group.Abelianization.of g)) =
+      Additive.ofMul (Group.Abelianization.of (ρ b g)) := fun _ _ => rfl
   have hρ : ∀ (b : A) (g : P), ((ρ b g : P) : G) = (b : G) * g * (b : G)⁻¹ := fun _ _ => rfl
-  have hV : ∃ k : ℕ, Nat.card (Additive (Abelianization P)) = p ^ k := by
-    have hab : IsPGroup p (Abelianization P) :=
-      hP.of_surjective Abelianization.of fun y => QuotientGroup.induction_on y fun g => ⟨g, rfl⟩
+  have hV : ∃ k : ℕ, Nat.card (Additive (Group.Abelianization P)) = p ^ k := by
+    have hab : IsPGroup p (Group.Abelianization P) :=
+      hP.of_surjective Group.Abelianization.of fun y => QuotientGroup.induction_on y fun g => ⟨g, rfl⟩
     obtain ⟨k, hk⟩ := hab.exists_card_eq
     exact ⟨k, (Nat.card_congr Additive.toMul).trans hk⟩
-  let W : AddSubgroup (Additive (Abelianization P)) :=
+  let W : AddSubgroup (Additive (Group.Abelianization P)) :=
     AddSubgroup.closure {u | ∃ b ∈ (⊤ : Subgroup A), ∃ v, u = φ b v - v}
-  have hgen : ∀ (b : A) (v : Additive (Abelianization P)), φ b v - v ∈ W := fun b v =>
+  have hgen : ∀ (b : A) (v : Additive (Group.Abelianization P)), φ b v - v ∈ W := fun b v =>
     AddSubgroup.subset_closure ⟨b, Subgroup.mem_top b, v, rfl⟩
-  let S₀ : Subgroup P := (AddSubgroup.toSubgroup' W).comap Abelianization.of
-  have hS₀ : ∀ g : P, g ∈ S₀ ↔ Additive.ofMul (Abelianization.of g) ∈ W := fun g => Iff.rfl
+  let S₀ : Subgroup P := (AddSubgroup.toSubgroup' W).comap Group.Abelianization.of
+  have hS₀ : ∀ g : P, g ∈ S₀ ↔ Additive.ofMul (Group.Abelianization.of g) ∈ W := fun g => Iff.rfl
   have hle : ⁅P, A⁆ ≤ S₀.map P.subtype := by
     rw [Subgroup.commutator_le]
     intro g hg b hb
@@ -103,14 +103,14 @@ private theorem mem_commutator_of_centralizes {p : ℕ} [Fact p.Prime] {P A : Su
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, hρ, commutatorElement_def]
       group
     rw [hdecomp, map_mul, map_inv, ofMul_mul, ofMul_inv, ← hφ]
-    have h1 := neg_mem (hgen ⟨b, hb⟩ (Additive.ofMul (Abelianization.of ⟨g, hg⟩)))
-    have h2 : Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P)) +
-        -(φ ⟨b, hb⟩ (Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P)))) =
-        -(φ ⟨b, hb⟩ (Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P))) -
-          Additive.ofMul (Abelianization.of (⟨g, hg⟩ : P))) := by abel
+    have h1 := neg_mem (hgen ⟨b, hb⟩ (Additive.ofMul (Group.Abelianization.of ⟨g, hg⟩)))
+    have h2 : Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P)) +
+        -(φ ⟨b, hb⟩ (Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P)))) =
+        -(φ ⟨b, hb⟩ (Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P))) -
+          Additive.ofMul (Group.Abelianization.of (⟨g, hg⟩ : P))) := by abel
     rw [h2]
     exact h1
-  have hw : Additive.ofMul (Abelianization.of (⟨r, hr⟩ : P)) ∈ W := by
+  have hw : Additive.ofMul (Group.Abelianization.of (⟨r, hr⟩ : P)) ∈ W := by
     obtain ⟨y, hy, hyr⟩ := Subgroup.mem_map.mp (hle (hPA.ge hr))
     have hy' : y = ⟨r, hr⟩ := Subtype.ext hyr
     rw [hy'] at hy
@@ -119,14 +119,14 @@ private theorem mem_commutator_of_centralizes {p : ℕ} [Fact p.Prime] {P A : Su
     apply Subtype.ext
     rw [hρ]
     exact mul_inv_eq_of_eq_mul (hcent b b.2)
-  have hfix : ∀ b ∈ (⊤ : Subgroup A), φ b (Additive.ofMul (Abelianization.of (⟨r, hr⟩ : P))) =
-      Additive.ofMul (Abelianization.of (⟨r, hr⟩ : P)) := fun b _ => by
+  have hfix : ∀ b ∈ (⊤ : Subgroup A), φ b (Additive.ofMul (Group.Abelianization.of (⟨r, hr⟩ : P))) =
+      Additive.ofMul (Group.Abelianization.of (⟨r, hr⟩ : P)) := fun b _ => by
     rw [hφ, hρr]
   have hQ : Nat.Coprime p (Nat.card (⊤ : Subgroup A)) := by rwa [Subgroup.card_top]
   have h0 := eq_zero_of_mem_commutator_of_fixed hV φ hQ hw hfix
-  have h1 : Abelianization.of (⟨r, hr⟩ : P) = 1 := by simpa using h0
+  have h1 : Group.Abelianization.of (⟨r, hr⟩ : P) = 1 := by simpa using h0
   have h2 : (⟨r, hr⟩ : P) ∈ commutator P := by
-    rw [← Abelianization.ker_of P]
+    rw [← Group.Abelianization.ker_of P]
     exact h1
   rw [← Subgroup.map_subtype_commutator]
   exact ⟨_, h2, rfl⟩

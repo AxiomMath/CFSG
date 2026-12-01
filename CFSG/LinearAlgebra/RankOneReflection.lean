@@ -25,10 +25,10 @@ theorem exists_reflection_of_finrank_range_one_sub_eq_one {K V : Type*} [Field K
     exact LinearEquiv.coord_apply_smul K V (x : V) hx ⟨(1 - f) v, hmem v⟩
   have hff (v : V) : f (f v) = v := by
     have h := congrArg (fun g : Module.End K V => g v) hf
-    simpa only [pow_two, Module.End.mul_apply, Module.End.one_apply] using h
+    simpa only [pow_two, mul_apply_eq_comp, one_apply_eq_self] using h
   have hxneg : f (x : V) = -(x : V) := by
     obtain ⟨v, hv⟩ := x.2
-    rw [← hv, LinearMap.sub_apply, Module.End.one_apply, map_sub, hff]
+    rw [← hv, LinearMap.sub_apply, one_apply_eq_self, map_sub, hff]
     module
   have hpair : φ (x : V) = 2 := by
     have h : (φ (x : V) - 2) • (x : V) = 0 := by

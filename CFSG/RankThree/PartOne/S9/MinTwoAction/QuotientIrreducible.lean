@@ -121,12 +121,12 @@ theorem rep_central_eq_neg_one [Nontrivial W] (hk : (2 : k) ≠ 0)
   have hinvU : ∀ c : k, (∀ w, Z w = c • w → ∀ r : R, Z (ρR r w) = c • ρR r w) := by
     intro c w hw r
     have := congrArg (fun f : Module.End k W => f w) (hZR r)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hw, map_smul]
   have hinvA : ∀ c : k, (∀ w, Z w = c • w → ∀ a : A, Z (ρA a w) = c • ρA a w) := by
     intro c w hw a
     have := congrArg (fun f : Module.End k W => f w) (hZA a)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     rw [this, hw, map_smul]
   have hdich : ∀ c : k, Module.End.eigenspace Z c = ⊥ ∨ Module.End.eigenspace Z c = ⊤ := by
     intro c

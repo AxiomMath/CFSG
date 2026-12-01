@@ -65,15 +65,24 @@ theorem f4WeylV_inv : f4WeylV⁻¹ = (coxeterSystem .F4).wordProd f4WordVRev := 
   rw [f4WeylV, ← CoxeterSystem.wordProd_reverse]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 theorem f4WeylV_smul_single_zero :
     f4WeylV • (Pi.single ⟨0, by decide⟩ 1 : Fin Tag.F4.rank → ℤ) = orbitCertRoot .F4 47 := by
-  decide
+  rw [f4WeylV, CoxeterSystem.wordProd, f4WordV]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_smul,
+    simple_smul]
+  decide +kernel
 
+set_option backward.isDefEq.respectTransparency false in
 theorem f4WeylV_inv_smul_single_zero :
     f4WeylV⁻¹ • (Pi.single ⟨0, by decide⟩ 1 : Fin Tag.F4.rank → ℤ) =
       Pi.single ⟨0, by decide⟩ 1 - orbitCertRoot .F4 47 := by
-  decide
+  rw [f4WeylV_inv, CoxeterSystem.wordProd, f4WordVRev]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_smul,
+    simple_smul]
+  decide +kernel
 
+set_option backward.isDefEq.respectTransparency false in
 theorem f4WeylR_smul :
     (∀ j : Fin Tag.F4.rank, j ≠ ⟨0, by decide⟩ →
       (f4WeylV * simple .F4 ⟨0, by decide⟩ * f4WeylV⁻¹) • (Pi.single j 1 : Fin Tag.F4.rank → ℤ) =
@@ -81,7 +90,10 @@ theorem f4WeylR_smul :
     (f4WeylV * simple .F4 ⟨0, by decide⟩ * f4WeylV⁻¹) •
         (Pi.single ⟨0, by decide⟩ 1 - orbitCertRoot .F4 47 : Fin Tag.F4.rank → ℤ) =
       Pi.single ⟨0, by decide⟩ 1 := by
-  decide
+  rw [f4WeylV_inv, f4WeylV, CoxeterSystem.wordProd, CoxeterSystem.wordProd, f4WordVRev, f4WordV]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, mul_smul,
+    simple_smul]
+  decide +kernel
 
 theorem exists_ne_zero_ne_one_of_four_le [Finite K] (hq : 4 ≤ Nat.card K) :
     ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by

@@ -13,16 +13,16 @@ open scoped MatrixGroups commutatorElement
 theorem isSolvable_of_three_levels {G : Type*} [Group G] (H₀ H₁ H₂ : Subgroup G)
     (h01 : ∀ x ∈ H₀, ∀ y ∈ H₀, ⁅x, y⁆ ∈ H₁) (h12 : ∀ x ∈ H₁, ∀ y ∈ H₁, ⁅x, y⁆ ∈ H₂)
     (h2 : ∀ x ∈ H₂, ∀ y ∈ H₂, x * y = y * x) : Group.IsSolvable ↥H₀ := by
-  have e1 : derivedSeries ↥H₀ 1 ≤ H₁.subgroupOf H₀ := by
-    rw [derivedSeries_succ, derivedSeries_zero]
+  have e1 : Subgroup.derivedSeries ↥H₀ 1 ≤ H₁.subgroupOf H₀ := by
+    rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]
     refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
     exact h01 a a.2 b b.2
-  have e2 : derivedSeries ↥H₀ 2 ≤ H₂.subgroupOf H₀ := by
-    rw [derivedSeries_succ]
+  have e2 : Subgroup.derivedSeries ↥H₀ 2 ≤ H₂.subgroupOf H₀ := by
+    rw [Subgroup.derivedSeries_succ]
     refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
     exact h12 a (e1 ha) b (e1 hb)
-  have e3 : derivedSeries ↥H₀ 3 = ⊥ := by
-    rw [derivedSeries_succ, eq_bot_iff]
+  have e3 : Subgroup.derivedSeries ↥H₀ 3 = ⊥ := by
+    rw [Subgroup.derivedSeries_succ, eq_bot_iff]
     refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_commute]
     exact Subtype.ext (h2 a (e2 ha) b (e2 hb))

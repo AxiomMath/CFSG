@@ -269,7 +269,7 @@ theorem exists_conj_of_image_le (hQ : Config D u w v z a K₁ S') {Y : Subgroup 
     have hzu : u * z = z * u := (mem_Delta_iff.mp huΔz).2
     have hYc : (⟨z, hKY hzz⟩ : Y) * ⟨u, huY⟩ = ⟨u, huY⟩ * ⟨z, hKY hzz⟩ :=
       Subtype.ext hzu.symm
-    rw [← map_mul, ← map_mul, hYc]
+    rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hYc]
   have hKL : thirdK D z ≤ L := by rw [hQ.K_eq]; exact sup_le hK₁L hzL
   obtain ⟨n, hn, -, hord, hz⟩ := hQ.third
   have T := thirdK_transitive hQ.setup hQ.local2 hQ.tri hn hord
@@ -338,7 +338,7 @@ theorem false_of_disconnected
   obtain ⟨eK⟩ := hQ.K₁_A5
   have hK₁z : K₁ ≤ thirdK D z := by rw [hQ.K_eq]; exact le_sup_left
   have hK₁Y : K₁ ≤ Y := hK₁z.trans hKY
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := (alternatingGroup.isSimpleGroup (Nat.card_fin 5).ge)
+  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup K₁ := eK.isSimpleGroup
   have hcardK₁ : Nat.card K₁ = 60 := by
     rw [Nat.card_congr eK.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,

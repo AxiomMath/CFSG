@@ -76,8 +76,8 @@ theorem sq_eq_one_of_comm (h2 : (2 : F) = 0) (hcube : ∀ c : Fˣ, c ^ 3 = 1)
   have hsq : G.val * G.val = (G.val 0 0 * G.val 0 0) • (1 : Matrix (Fin 3) (Fin 3) F) := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_three, e11, e21, e02, f02, f22, ← a01, ← a12]
-    all_goals linear_combination (G.val 0 0 * G.val 0 2) * h2
+      simp [Matrix.mul_apply, Fin.sum_univ_three, e11, e21, e02, f02, f22, ← a01, ← a12];
+      linear_combination (G.val 0 0 * G.val 0 2) * h2
   have hGG : ((G * G : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
       (G.val 0 0 * G.val 0 0) • (1 : Matrix (Fin 3) (Fin 3) F) := by
     rw [Units.val_mul]

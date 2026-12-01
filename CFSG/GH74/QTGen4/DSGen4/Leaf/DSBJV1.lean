@@ -473,9 +473,11 @@ theorem borel_index_five {G : Type} [Group G] [Finite4 G] {L1 L2 S : Subgroup G}
 
 
 
-theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex]
-    [DSLeaf LeafZiStructure] [DSLeaf LeafChiefOfA5] [DSLeaf LeafM3] [DSLeaf LeafM5]
-    [DSLeaf LeafBruhat] [DSLeaf LeafRankBounds] [DSLeaf LeafSylowS] [DSLeaf LeafFaithfulA5]
+theorem main_V (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hZiStructure : DSLeaf LeafZiStructure)
+    (_hChiefOfA5 : DSLeaf LeafChiefOfA5) (_hM3 : DSLeaf LeafM3) (_hM5 : DSLeaf LeafM5)
+    (hBruhat : DSLeaf LeafBruhat) (hRankBounds : DSLeaf LeafRankBounds)
+    (hSylowS : DSLeaf LeafSylowS) (hFaithfulA5 : DSLeaf LeafFaithfulA5)
     {G : Type} [Group G] [Finite4 G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S)
     (cJ : ⁅dsZi L1 S, L1⁆ = ⊥) :
     Nat.card (dsZ S) = 2 ∧ A5Chief (L1 ⊔ bigB L1 L2 S) L1 (dsV1 L1 L2 S) (dsZ S) ∧
@@ -487,12 +489,12 @@ theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Ver
   have hbnorm : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G) := DSBHyp.bnorm h
   have hZS : ZSetting L1 L2 S := ⟨h.hyp, hbnorm⟩
   have hZS' : ZSetting L2 L1 S := hZS.symm
-  obtain ⟨hZ0, -, -, -, -, hP1Z1, -⟩ := zi_structure hZS
-  obtain ⟨-, hZZ2, -, hZ2el0, -, hP2Z2o, -⟩ := zi_structure hZS'
-  obtain ⟨⟨-, -⟩, ⟨hJ2a, -, hJ2c, hJ2d, hJ2e⟩, hJ3⟩ := dsbjz2 h cJ
-  obtain ⟨hS1, hQi, hQL1⟩ := dsba5_vertex h
-  obtain ⟨hS2, hRi, -, -⟩ := dsbs3_vertex h
-  obtain ⟨-, -, hQS⟩ := sylow_s h.hyp
+  obtain ⟨hZ0, -, -, -, -, hP1Z1, -⟩ := zi_structure hZiStructure hZS
+  obtain ⟨-, hZZ2, -, hZ2el0, -, hP2Z2o, -⟩ := zi_structure hZiStructure hZS'
+  obtain ⟨⟨-, -⟩, ⟨hJ2a, -, hJ2c, hJ2d, hJ2e⟩, hJ3⟩ := dsbjz2 hDSBJZ2 h cJ
+  obtain ⟨hS1, hQi, hQL1⟩ := dsba5_vertex hDSBA5Vertex h
+  obtain ⟨hS2, hRi, -, -⟩ := dsbs3_vertex hDSBS3Vertex h
+  obtain ⟨-, -, hQS⟩ := sylow_s hSylowS h.hyp
   have hcJZ : dsZi L1 S = dsZ S := dsZi_eq_dsZ_of_commutator_eq_bot cJ
   have hPZ0 : L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (dsZ S : Set G) := by
     rw [← hcJZ]; exact hP1Z1
@@ -687,7 +689,7 @@ theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Ver
       | inv x _ ihx => rw [inv_pow, ihx, inv_one]
     have hVel : IsElemAbelian 2 V :=
       ⟨isMulCommutative_iff.mpr (fun a b => Subtype.ext (hVcomm a.1 a.2 b.1 b.2)), hV2⟩
-    have hVcard : Nat.card V ≤ 16 := (rank_bounds (G := G)).2 V hVel
+    have hVcard : Nat.card V ≤ 16 := (rank_bounds hRankBounds (G := G)).2 V hVel
     have hZV : Z ≤ V := hZZ2'.trans hZ2V
     have hcomm0 : ⁅V, V⁆ ≤ Z := by
       rw [Subgroup.commutator_le]
@@ -701,7 +703,8 @@ theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Ver
       have h2 : 0 < Nat.card ↥(Z.subgroupOf V) := Nat.card_pos
       nlinarith
     have hchief : A5Chief P L1 V Z :=
-      faithful_a5 le_sup_left hPL1 hVP hVnorm hPZ hsecV hcardZV hq1 (fun q hq e he => hcoreV q hq e he) hnt
+      faithful_a5 hFaithfulA5 le_sup_left hPL1 hVP hVnorm hPZ hsecV hcardZV hq1
+        (fun q hq e he => hcoreV q hq e he) hnt
     have hc1 : (Z.subgroupOf V).index = 16 := hchief.card
     have h1 := Subgroup.card_mul_index (Z.subgroupOf V)
     have h2 : Nat.card ↥(Z.subgroupOf V) = Nat.card Z :=
@@ -717,7 +720,7 @@ theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Ver
     rw [Subgroup.map_le_iff_le_comap]
     intro z hz
     exact hZ2R' (conj_mem_of_normalizer (hBN x hxB) hz)
-  have hbr := bruhat h.hyp (Or.inl hq1)
+  have hbr := bruhat hBruhat h.hyp (Or.inl hq1)
   have hnotR : ∀ y ∈ P, y ∉ B → ¬ (Z2.map (MulAut.conj y).toMonoidHom ≤ R) := by
     intro y hy hyB hCR
     rcases hbr x hxP hxB y hy with hyB' | ⟨b1, hb1, b2, hb2, rfl⟩
@@ -837,11 +840,11 @@ theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Ver
   have hfr : dsFrattini V ≤ Z := dsFrattini_le_of_comm_sq hVp2
     (Subgroup.commutator_le.mpr hcommVV) hsqV
   have hZrel : Z.relIndex V ≤ 16 := by
-    have h1 := (rank_bounds (G := G)).1 V hVp2
+    have h1 := (rank_bounds hRankBounds (G := G)).1 V hVp2
     have h2 : (dsFrattini V).relIndex V ≠ 0 := Subgroup.index_ne_zero_of_finite
     exact (Subgroup.relIndex_le_of_le_left hfr h2).trans h1
   have hchief : A5Chief P L1 V Z :=
-    faithful_a5 le_sup_left hPL1 hVP hVnorm hPZ hsecV hZrel hq1
+    faithful_a5 hFaithfulA5 le_sup_left hPL1 hVP hVnorm hPZ hsecV hZrel hq1
       (fun q hq e he => hcoreV q hq e he) hnt
   obtain ⟨w, hwC, hwR⟩ := exists_not_mem_of_not_le hxR
   have hwS : w ∈ S := hQS' (hCsub x hxP hwC)
@@ -1021,8 +1024,13 @@ theorem main_V [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Ver
 
 end DSBJV1
 
-theorem leafDSBJV1 [DSLeaf LeafDSBJZ2] [DSLeaf LeafDSBA5Vertex] [DSLeaf LeafDSBS3Vertex] [DSLeaf LeafZiStructure] [DSLeaf LeafChiefOfA5] [DSLeaf LeafM3] [DSLeaf LeafM5] [DSLeaf LeafBruhat] [DSLeaf LeafRankBounds] [DSLeaf LeafSylowS] [DSLeaf LeafFaithfulA5] : LeafDSBJV1 := by
+theorem leafDSBJV1 (hDSBJZ2 : DSLeaf LeafDSBJZ2) (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex)
+    (hDSBS3Vertex : DSLeaf LeafDSBS3Vertex) (hZiStructure : DSLeaf LeafZiStructure)
+    (hChiefOfA5 : DSLeaf LeafChiefOfA5) (hM3 : DSLeaf LeafM3) (hM5 : DSLeaf LeafM5)
+    (hBruhat : DSLeaf LeafBruhat) (hRankBounds : DSLeaf LeafRankBounds)
+    (hSylowS : DSLeaf LeafSylowS) (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafDSBJV1 := by
   intro G _ _ L1 L2 S h cJ
-  exact DSBJV1.main_V h cJ
+  exact DSBJV1.main_V hDSBJZ2 hDSBA5Vertex hDSBS3Vertex hZiStructure hChiefOfA5 hM3 hM5 hBruhat
+    hRankBounds hSylowS hFaithfulA5 h cJ
 
 end CFSG.GH74.QTGen4.DSGen4

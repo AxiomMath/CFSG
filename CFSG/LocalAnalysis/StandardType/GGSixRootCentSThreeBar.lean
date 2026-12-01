@@ -73,7 +73,6 @@ theorem ggRCS_centralizer_bar_le {M : Subgroup G} {r : G}
   rw [Subgroup.mem_subgroupOf]
   apply hM
   rw [Subgroup.mem_centralizer_singleton_iff] at hn ⊢
-  rw [← Subgroup.coe_mul, ← Subgroup.coe_mul]
   exact congrArg Subtype.val hn
 
 theorem ggRCS_bar_data_of_centralizer_le {M : Subgroup G} {r : G} {S₁ : Subgroup (GGRCSNbar r)}

@@ -19,12 +19,12 @@ theorem center_le_commutator_uc6 {x : G} {D Q : Subgroup G} (hD : D = Subgroup.z
   have hxN : x ∈ normalizer (Q : Set G) := hDQ hx0
   let α : MulAut ↥Q := Q.normalizerMonoidHom ⟨x, hxN⟩
   have hαe : ∀ e : ↥Q, ((α e : ↥Q) : G) = x * (e : G) * x⁻¹ := fun e => rfl
-  let ab : ↥Q →* Abelianization ↥Q := Abelianization.of
-  let g : ↥Q →* Abelianization ↥Q := (ab.comp α.toMonoidHom) * ab⁻¹
-  let gb : Abelianization ↥Q →* Abelianization ↥Q := Abelianization.lift g
+  let ab : ↥Q →* Group.Abelianization ↥Q := Group.Abelianization.of
+  let g : ↥Q →* Group.Abelianization ↥Q := (ab.comp α.toMonoidHom) * ab⁻¹
+  let gb : Group.Abelianization ↥Q →* Group.Abelianization ↥Q := Group.Abelianization.lift g
   have hgb : ∀ q : ↥Q, gb (ab q) = ab (α q) * (ab q)⁻¹ := fun q => by
-    show Abelianization.lift g (Abelianization.of q) = _
-    rw [Abelianization.lift_apply_of]
+    show Group.Abelianization.lift g (Group.Abelianization.of q) = _
+    rw [Group.Abelianization.lift_apply_of]
     rfl
   let Rg : Subgroup G := ((gb.range).comap ab).map Q.subtype
   have hRg : ∀ q : ↥Q, (q : G) ∈ Rg ↔ ab q ∈ gb.range := by
@@ -73,7 +73,7 @@ theorem center_le_commutator_uc6 {x : G} {D Q : Subgroup G} (hD : D = Subgroup.z
   have h1 : gb (ab z) = gb 1 := by
     rw [hgb, hαz, map_one, mul_inv_cancel]
   have h2 : ab z = 1 := hinj h1
-  rw [← Abelianization.ker_of]
+  rw [← Group.Abelianization.ker_of]
   exact h2
 
 omit [Finite G] in

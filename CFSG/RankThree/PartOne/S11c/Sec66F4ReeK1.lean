@@ -144,7 +144,7 @@ theorem reeF4_fixRes_model_zero
     exact inferInstance
   have hsolv : Group.IsSolvable (↥W₂ ⧸ N₂.subgroupOf W₂) := by
     have : (N₂.subgroupOf W₂).Normal := hNnormal
-    have : CommGroup (↥W₂ ⧸ commutator ↥W₂) := inferInstanceAs (CommGroup (Abelianization ↥W₂))
+    have : CommGroup (↥W₂ ⧸ commutator ↥W₂) := inferInstanceAs (CommGroup (Group.Abelianization ↥W₂))
     have : Group.IsSolvable (↥W₂ ⧸ commutator ↥W₂) := inferInstance
     exact Group.isSolvable_of_surjective
       (f := (QuotientGroup.quotientMulEquivOfEq hNsub.symm).toMonoidHom)

@@ -58,7 +58,7 @@ theorem IsSignedMap.mul {f g : Module.End R (Fin d →₀ R)} {P Q : Fin d → F
     (hf : IsSignedMap f P) (hg : IsSignedMap g Q) :
     IsSignedMap (f * g) fun a c => ∃ b, Q a b ∧ P b c := by
   intro a
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   rcases hg a with h0 | ⟨b, hb, hs⟩
   · exact Or.inl (by rw [h0, map_zero])
   rcases hf b with h0' | ⟨c, hc, hs'⟩
@@ -214,7 +214,7 @@ theorem nOp_mul_nInv (i : Fin τ.rank) : D.nOp R i * D.nInv R i = 1 :=
   (hV.isSPerm_weylOp i).toEnd_mul_inv hV.d_le
 
 theorem nInv_nOp_apply (i : Fin τ.rank) (v : Fin D.d →₀ R) : D.nInv R i (D.nOp R i v) = v := by
-  rw [← Module.End.mul_apply, hV.nInv_mul_nOp, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, hV.nInv_mul_nOp, one_apply_eq_self]
 
 theorem nInv_single (i : Fin τ.rank) (a : Fin D.d) :
     D.nInv R i (Finsupp.single a 1) =
@@ -329,7 +329,7 @@ theorem rootOp_mul_self (γ : Fin τ.rank → ℤ) : D.rootOp R γ * D.rootOp R 
   induction hγ with
   | basis j =>
     refine ext_single fun a => ?_
-    rw [Module.End.mul_apply, hV.rootOp_single_apply, LinearMap.zero_apply]
+    rw [mul_apply_eq_comp, hV.rootOp_single_apply, LinearMap.zero_apply]
     split_ifs with h
     · rw [hV.rootOp_single_apply, ite_eq_right]
       rw [hV.wt_sRefl_self, h]
@@ -385,7 +385,7 @@ theorem rootOp_single_ne_zero_iff [Nontrivial R] (hsymm : ∀ i j, τ.cartan i j
     have hinj : ∀ w : Fin D.d →₀ R, D.nOp R i w = 0 → w = 0 := fun w hw => by
       rw [← hV.nInv_nOp_apply i w, hw, map_zero]
     rw [← reflectWeight_dotProduct hsymm, ← hV.wt_sRefl, ← ih, h, LinearMap.smul_apply,
-      Module.End.mul_apply, Module.End.mul_apply, hV.nInv_single]
+      mul_apply_eq_comp, mul_apply_eq_comp, hV.nInv_single]
     constructor
     · intro hne h0
       apply hne

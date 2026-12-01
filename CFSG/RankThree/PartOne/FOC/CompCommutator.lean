@@ -60,18 +60,19 @@ theorem isComponentOf_subgroupOf_eq_of_solvable_quotient {T : Type} [Group T] [F
     have h2 : commutator ↥(E.subgroupOf C) = ⊤ := hC'.1.1.commutator_eq_top
     rw [h2, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
     exact h1.symm
-  have hds : ∀ n : ℕ, E.subgroupOf C ≤ derivedSeries ↥C n := by
+  have hds : ∀ n : ℕ, E.subgroupOf C ≤ Subgroup.derivedSeries ↥C n := by
     intro n
     induction n with
     | zero => exact le_top
     | succ n ih =>
-      rw [derivedSeries_succ]
+      rw [Subgroup.derivedSeries_succ]
       calc E.subgroupOf C = ⁅E.subgroupOf C, E.subgroupOf C⁆ := hperf.symm
-        _ ≤ ⁅derivedSeries ↥C n, derivedSeries ↥C n⁆ := Subgroup.commutator_mono ih ih
+        _ ≤ ⁅Subgroup.derivedSeries ↥C n, Subgroup.derivedSeries ↥C n⁆ :=
+          Subgroup.commutator_mono ih ih
   have hle : E.subgroupOf C ≤ D := by
     obtain ⟨n, hn⟩ := hsol.solvable
     refine (hds n).trans ?_
-    have h1 := map_derivedSeries_le_derivedSeries (QuotientGroup.mk' D) n
+    have h1 := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' D) n
     rw [hn] at h1
     intro g hg
     have : (QuotientGroup.mk' D) g = 1 := by

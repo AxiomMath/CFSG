@@ -63,7 +63,7 @@ theorem isRefl_diagMap_mul_permMap_swap (f : Module.Basis (Fin n) (ZMod p) U) {i
       = c * permMap p f (Equiv.swap i j) := by
     refine f.ext' fun k => ?_
     dsimp only [c, e]
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
     simp only [diagMap_apply_basis, permMap_apply_basis, map_smul, smul_smul]
     by_cases hki : k = i
     · rw [hki]
@@ -345,7 +345,7 @@ private theorem diagMap_pairUnit_mem_fixReflSubgroup (f : Module.Basis (Fin n) (
     refine mem_fixReflSubgroup ?_ (isRefl_diagMap_mul_permMap_swap f hkk₀ c) ?_
     · exact Subgroup.mul_mem _ (diagMap_pairUnit_mem_gmmn f hi hkk₀ hc)
         (Subgroup.subset_closure (Or.inl (Set.mem_range_self _)))
-    · rw [LinearEquiv.mul_apply, permMap_apply_basis,
+    · rw [mul_apply_eq_comp, permMap_apply_basis,
         Equiv.swap_apply_of_ne_of_ne (Ne.symm hkl) (Ne.symm hk₀l), diagMap_apply_basis,
         pairUnit_apply_of_ne (Ne.symm hkl) (Ne.symm hk₀l) c, Units.val_one, one_smul]
   have h2 : permMap p f (Equiv.swap k k₀) ∈ fixReflSubgroup p (gmmn p f i₀ i₁ ζ) (f l) :=
@@ -435,7 +435,7 @@ theorem gmmn_inf_stabilizer_le_fixReflSubgroup (f : Module.Basis (Fin n) (ZMod p
   have hrepr : (Finsupp.single (σ l) (↑(d (σ l))) : Fin n →₀ ZMod p) = Finsupp.single l 1 := by
     have h := congrArg f.repr hgfix
     rw [hgeq] at h
-    simpa [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis, map_smul,
+    simpa [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, map_smul,
       Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one] using h
   have hsl : σ l = l := by
     by_contra hne
@@ -588,7 +588,7 @@ private theorem diagMap_pairUnit_mem_fixReflSubgroup_g2mmn (f : Module.Basis (Fi
     refine mem_fixReflSubgroup ?_ (isRefl_diagMap_mul_permMap_swap f hkk₀ c) ?_
     · exact Subgroup.mul_mem _ (diagMap_pairUnit_mem_g2mmn f hi hkk₀ hc)
         (Subgroup.subset_closure (Or.inl (Set.mem_range_self _)))
-    · rw [LinearEquiv.mul_apply, permMap_apply_basis,
+    · rw [mul_apply_eq_comp, permMap_apply_basis,
         Equiv.swap_apply_of_ne_of_ne (Ne.symm hkl) (Ne.symm hk₀l), diagMap_apply_basis,
         pairUnit_apply_of_ne (Ne.symm hkl) (Ne.symm hk₀l) c, Units.val_one, one_smul]
   have h2 : permMap p f (Equiv.swap k k₀) ∈ fixReflSubgroup p (g2mmn p f i₀ i₁ ζ) (f l) :=
@@ -713,7 +713,7 @@ theorem g2mmn_inf_stabilizer_le_fixReflSubgroup (hp : p ≠ 2)
   have hrepr : (Finsupp.single (σ l) (↑(d (σ l))) : Fin n →₀ ZMod p) = Finsupp.single l 1 := by
     have h := congrArg f.repr hgfix
     rw [hgeq] at h
-    simpa [LinearEquiv.mul_apply, permMap_apply_basis, diagMap_apply_basis, map_smul,
+    simpa [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis, map_smul,
       Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one] using h
   have hsl : σ l = l := by
     by_contra hne

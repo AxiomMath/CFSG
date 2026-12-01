@@ -12,9 +12,9 @@ open CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSmallLie.CatalogOrder
 
 theorem eightyone_dvd_card_of_mulEquiv_M {T : Type} [Group T] [Finite T] [Nontrivial T]
     (e : T ≃* NativeSporadic.M) : 81 ∣ Nat.card T := by
-  have : Nontrivial NativeSporadic.M := e.injective.nontrivial
+  have hnt : Nontrivial NativeSporadic.M := e.injective.nontrivial
   have : Finite NativeSporadic.M := Finite.of_equiv _ e.toEquiv
-  obtain ⟨E, -, hcard⟩ := M_nontrivial_elementary_three_rank_four
+  obtain ⟨E, -, hcard⟩ := M_nontrivial_elementary_three_rank_four hnt
   have h := Subgroup.card_subgroup_dvd_card E
   rw [hcard, ← Nat.card_congr e.toEquiv] at h
   simpa using h

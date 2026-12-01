@@ -50,12 +50,12 @@ include hV h7 h2 hQt in
   toFun σ := Matrix.of fun j i => polar Q ((σ : V ≃ₗ[K] V) (F.e i)) (F.f j)
   map_one' := by
     ext j i
-    rw [Matrix.of_apply, Subgroup.coe_one, LinearEquiv.coe_one, id, F.polar_e_f, Matrix.one_apply]
+    rw [Matrix.of_apply, Subgroup.coe_one, FunLike.coe_one_eq_id, id, F.polar_e_f, Matrix.one_apply]
     simp only [eq_comm]
   map_mul' σ τ := by
     ext j i
     rw [Matrix.of_apply, Matrix.mul_apply]
-    simp only [Matrix.of_apply, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    simp only [Matrix.of_apply, Subgroup.coe_mul, mul_apply_eq_comp]
     conv_lhs => rw [eq_sum_of_mem_spU₁ hV h7 h2 hQt F (apply_e_mem F τ.2 i)]
     simp only [map_sum, map_smul]
     rw [CFSG.LocalAnalysis.ComponentInitial.polar_sum_smul_left]
@@ -99,7 +99,7 @@ theorem restrictGL_injective : Function.Injective (restrictGL hV h7 h2 hQt F) :=
   apply Subtype.ext
   rw [Subgroup.coe_one]
   refine bb.ext' fun z => ?_
-  rw [hbb, LinearEquiv.coe_one, id]
+  rw [hbb, FunLike.coe_one_eq_id, id]
   rcases z with i | i
   · induction i using Fin.lastCases with
     | last => exact h₁

@@ -28,7 +28,7 @@ theorem uc22p2214_eq_one_of_central {X : Type*} [Group X] (hX : commutator X = �
         calc σ x * σ y * (y⁻¹ * x⁻¹) = σ x * x⁻¹ * (x * (σ y * y⁻¹) * x⁻¹) := by group
           _ = σ x * x⁻¹ * (σ y * y⁻¹ * x * x⁻¹) := by rw [hy]
           _ = σ x * x⁻¹ * (σ y * y⁻¹) := by group }
-  have hker : commutator X ≤ f.ker := Abelianization.commutator_subset_ker f
+  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
   ext x
   have hx : f x = 1 := hker (hX ▸ Subgroup.mem_top x)
   have h1 : σ x * x⁻¹ = 1 := congrArg Subtype.val hx

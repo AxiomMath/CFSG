@@ -102,7 +102,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
     rintro x ⟨y, rfl⟩
     refine LinearMap.mem_ker.mpr ?_
     have h : (N * N) y = 0 := by rw [hNN, LinearMap.zero_apply]
-    rwa [Module.End.mul_apply] at h
+    rwa [mul_apply_eq_comp] at h
   have hUmap : LinearMap.range N = Submodule.map N W := by
     apply le_antisymm
     · rintro y ⟨x, rfl⟩
@@ -170,7 +170,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
   have hVN_apply : ∀ x : ι → F, V (N x) = N (V x) := by
     intro x
     have := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f x) hVN
-    simpa [Module.End.mul_apply] using this
+    simpa [mul_apply_eq_comp] using this
   have hVU_le : Submodule.map (V : (ι → F) →ₗ[F] (ι → F)) U ≤ U := by
     rintro x ⟨u, hu, rfl⟩
     change u ∈ LinearMap.range N at hu
@@ -281,7 +281,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
       have hS2 : S * S = 0 := by
         apply LinearMap.ext
         intro x
-        rw [Module.End.mul_apply, hS_apply, hS_apply, map_smul, hfu, smul_zero, zero_smul,
+        rw [mul_apply_eq_comp, hS_apply, hS_apply, map_smul, hfu, smul_zero, zero_smul,
           LinearMap.zero_apply]
       have hS_ker : ∀ x ∈ U, S x = 0 := by
         intro x hx
@@ -292,7 +292,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
         have hYY : Y * Y = 1 := by
           apply LinearEquiv.ext
           intro x
-          rw [LinearEquiv.mul_apply, hY_apply, hY_apply, map_add,
+          rw [mul_apply_eq_comp, hY_apply, hY_apply, map_add,
             map_smul, hfu, smul_zero, add_zero]
           change x + f x • u + f x • u = x
           rw [add_assoc, h2M, add_zero]
@@ -308,10 +308,10 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
       have hTS : T * S = 0 := by
         apply LinearMap.ext
         intro x
-        rw [Module.End.mul_apply, LinearMap.zero_apply]
+        rw [mul_apply_eq_comp, LinearMap.zero_apply]
         rw [show T = (V : (ι → F) →ₗ[F] (ι → F)) * S *
           (V.symm : (ι → F) →ₗ[F] (ι → F)) from rfl,
-          Module.End.mul_apply, Module.End.mul_apply]
+          mul_apply_eq_comp, mul_apply_eq_comp]
         have hSxU : S x ∈ U := by
           rw [hS_apply]
           exact Submodule.smul_mem U (f x) hu
@@ -382,7 +382,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
             have hT : T (V w₀) = V (S w₀) := by
               rw [show T = (V : (ι → F) →ₗ[F] (ι → F)) * S *
                 (V.symm : (ι → F) →ₗ[F] (ι → F)) from rfl,
-                Module.End.mul_apply, Module.End.mul_apply]
+                mul_apply_eq_comp, mul_apply_eq_comp]
               change V (S (V.symm (V w₀))) = V (S w₀)
               rw [LinearEquiv.symm_apply_apply]
             rw [hT] at h
@@ -402,7 +402,7 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
           have hTapp : T (V w) = 0 := by
             rw [show T = (V : (ι → F) →ₗ[F] (ι → F)) * S *
               (V.symm : (ι → F) →ₗ[F] (ι → F)) from rfl,
-              Module.End.mul_apply, Module.End.mul_apply]
+              mul_apply_eq_comp, mul_apply_eq_comp]
             change V (S (V.symm (V w))) = 0
             rw [LinearEquiv.symm_apply_apply, hS_apply, hfw_u, zero_smul, map_zero]
           have hNapp : N (V w) = V u := by
@@ -485,11 +485,11 @@ theorem range_ker_eq_of_finrank_range_eq_two (hF : ∀ a : F, a = 0 ∨ a = 1)
       rcases hx with ⟨z, rfl⟩
       refine Submodule.mem_map.mpr ⟨N z, ⟨z, rfl⟩, ?_⟩
       have h := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f z) hDJ
-      simpa [Module.End.mul_apply] using h.symm
+      simpa [mul_apply_eq_comp] using h.symm
     · rintro y ⟨z, ⟨x, rfl⟩, rfl⟩
       refine ⟨J x, ?_⟩
       have h := congrArg (fun f : (ι → F) →ₗ[F] (ι → F) => f x) hDJ
-      simpa [Module.End.mul_apply] using h
+      simpa [mul_apply_eq_comp] using h
   have hfinrangeD : Module.finrank F (LinearMap.range D) = 2 := by
     rw [hrangeD, LinearEquiv.finrank_map_eq, hrank]
   have hrangeD_eq : LinearMap.range D = U := by

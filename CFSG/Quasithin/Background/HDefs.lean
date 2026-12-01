@@ -85,7 +85,7 @@ theorem rk_le_pRank [Finite V] {A H : Subgroup (MulAut V)} (hAH : A ≤ H)
   obtain ⟨k, hk⟩ := exists_card_eq_two_pow_of_isElemAbelian hA'
   have : rk ↥A = k := by
     unfold rk
-    rw [hk, padicValNat.prime_pow]
+    rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [this]
   exact le_pRank Nat.prime_two hAH hA' hk
 
@@ -186,7 +186,7 @@ theorem alphaH_eq_one_of_not_isFOneModule [Finite V] {M : Subgroup (MulAut V)}
   apply hM
   have hrkA : rk ↥A = CFSG.Open.pRank 2 (M ⊓ centSub U) := by
     unfold rk
-    rw [hAcard, padicValNat.prime_pow]
+    rw [hAcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hA1 : A ≠ ⊥ := by
     rintro rfl
     have h1 : rk ↥(⊥ : Subgroup (MulAut V)) = 0 := rk_bot
@@ -283,7 +283,7 @@ theorem lemma_H_0_1 [Finite V] {F : Type*} [Field F] {n : ℕ} (hn : 1 ≤ n)
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h1
   have hrk : rkIdx (fixV (Subgroup.zpowers x)) = n * d - n * d / p := by
     unfold rkIdx
-    rw [hidx, padicValNat.prime_pow]
+    rw [hidx, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hp3 : 3 ≤ p := by
     rcases hp.eq_two_or_odd' with h | h
     · exact absurd h hp2

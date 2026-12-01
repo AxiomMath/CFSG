@@ -184,14 +184,14 @@ theorem sum_comp_sum (π : ι → Module.End K W) (π' : ι → Module.End K W')
       rw [ite_eq_left rfl, hGF]
     · have h2 : π' j (F i w) = 0 := by
         have h3 := congrArg (fun f : Module.End K W' => f (F i w)) (hπ0' j i (Ne.symm hij))
-        simp only [Module.End.mul_apply, LinearMap.zero_apply] at h3
+        simp only [mul_apply_eq_comp, LinearMap.zero_apply] at h3
         rw [hFb] at h3
         exact h3
       rw [ite_eq_right hij, ← hGa j (F i w), h2, map_zero]
   simp only [LinearMap.sum_apply, map_sum, h1]
   simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   have h4 := congrArg (fun f : Module.End K W => f w) hs
-  simpa only [LinearMap.sum_apply, Module.End.one_apply] using h4
+  simpa only [LinearMap.sum_apply, one_apply_eq_self] using h4
 
 end Assemble
 
@@ -295,7 +295,7 @@ theorem CubeRep.eps_eq_zero (h : ∀ v : W, (∀ t, ρ t v = v) → v = 0) : ρ.
   apply h
   intro t
   have h1 := congrArg (fun f : Module.End (ZMod 2) W => f v) (ρ.mul_eps t)
-  simpa only [Module.End.mul_apply] using h1
+  simpa only [mul_apply_eq_comp] using h1
 
 theorem CubeRep.pi_mul_pi (i j : Fin 13) :
     ρ.pi i * ρ.pi j = if i = j then ρ.pi i else ρ.eps := by
@@ -409,7 +409,7 @@ theorem CubeRep.mul_pi_pow (i : Fin 13) (t : C3) :
 
 theorem CubeRep.mul_pi_apply (t : C3) (i : Fin 13) (w : W) : ρ t (ρ.pi i w) = ρ.pi i (ρ t w) := by
   have h := congrArg (fun f : Module.End (ZMod 2) W => f w) (ρ.pi_comm t i)
-  simpa only [Module.End.mul_apply] using h
+  simpa only [mul_apply_eq_comp] using h
 
 @[expose] def CubeRep.restr (i : Fin 13) (t : C3) :
     Module.End (ZMod 2) ↥(LinearMap.range (ρ.pi i)) :=
@@ -424,13 +424,13 @@ theorem CubeRep.coe_restr (i : Fin 13) (t : C3) (v : ↥(LinearMap.range (ρ.pi 
 theorem CubeRep.mem_range_pi {i : Fin 13} {v : W} (hv : v ∈ LinearMap.range (ρ.pi i)) :
     ρ.pi i v = v := by
   obtain ⟨w, rfl⟩ := hv
-  rw [← Module.End.mul_apply, ρ.pi_idem]
+  rw [← mul_apply_eq_comp, ρ.pi_idem]
 
 theorem CubeRep.restr_quad (hε : ρ.eps = 0) (i : Fin 13) :
     ρ.restr i (gen i) * ρ.restr i (gen i) + ρ.restr i (gen i) + 1 = 0 := by
   ext v
   have h1 := congrArg (fun f : Module.End (ZMod 2) W => f (v : W)) (ρ.line_mul_pi i)
-  simp only [Module.End.mul_apply, hε, LinearMap.add_apply, Module.End.one_apply, pow_two,
+  simp only [mul_apply_eq_comp, hε, LinearMap.add_apply, one_apply_eq_self, pow_two,
     LinearMap.zero_apply] at h1
   rw [ρ.mem_range_pi v.2] at h1
   have h2 : ρ (gen i) (ρ (gen i) (v : W)) + ρ (gen i) (v : W) + (v : W) = 0 := by
@@ -447,12 +447,12 @@ theorem CubeRep.restr_pow (i : Fin 13) (t : C3) :
     | zero => intro v; rfl
     | succ n ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, pow_succ, Module.End.mul_apply, ih, ρ.coe_restr]
+      rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_apply_eq_comp, ih, ρ.coe_restr]
   ext v
   rw [h1, ρ.coe_restr]
   obtain ⟨w, hw⟩ := v.2
   have h2 := congrArg (fun f : Module.End (ZMod 2) W => f w) (ρ.mul_pi_pow i t)
-  simp only [Module.End.mul_apply] at h2
+  simp only [mul_apply_eq_comp] at h2
   rw [← hw]
   exact h2
 
@@ -483,7 +483,7 @@ theorem CubeRep.exists_piece [FiniteDimensional (ZMod 2) W] [FiniteDimensional (
     | zero => intro v; simp
     | succ n ih =>
       intro v
-      rw [pow_succ, Module.End.mul_apply, ih, he, pow_succ, Module.End.mul_apply]
+      rw [pow_succ, mul_apply_eq_comp, ih, he, pow_succ, mul_apply_eq_comp]
   have hrestr : ∀ (t : C3) (v : ↥(LinearMap.range (ρ.pi i))),
       e (ρ.restr i t v) = σ.restr i t (e v) := by
     intro t v
@@ -491,11 +491,11 @@ theorem CubeRep.exists_piece [FiniteDimensional (ZMod 2) W] [FiniteDimensional (
   have hidem : ∀ w, ρ.pi i (ρ.pi i w) = ρ.pi i w := by
     intro w
     have h := congrArg (fun f : Module.End (ZMod 2) W => f w) (ρ.pi_idem i)
-    simpa only [Module.End.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   have hidem' : ∀ w, σ.pi i (σ.pi i w) = σ.pi i w := by
     intro w
     have h := congrArg (fun f : Module.End (ZMod 2) W' => f w) (σ.pi_idem i)
-    simpa only [Module.End.mul_apply] using h
+    simpa only [mul_apply_eq_comp] using h
   obtain ⟨F, hF⟩ : ∃ F : W →ₗ[ZMod 2] W', ∀ w,
       F w = ((e ⟨ρ.pi i w, ⟨w, rfl⟩⟩ : ↥(LinearMap.range (σ.pi i))) : W') :=
     ⟨(LinearMap.range (σ.pi i)).subtype ∘ₗ (e : _ →ₗ[ZMod 2] _) ∘ₗ (ρ.pi i).rangeRestrict,

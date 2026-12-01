@@ -139,7 +139,7 @@ theorem Dop_mem_of_stable_tw (hf2 : 2 ≤ f) (S : Submodule K (RootModule TwistT
     have key := mem_of_forall_poly_inj S ex hinj hbd u (fun c => by
       have h1 := hw ⟨c, hmem c⟩
       rw [twAdj_xC_card_two σ a ha] at h1
-      simp only [Module.End.mul_apply, xkOp, pow_zero, pow_one, Equiv.Perm.coe_one, id_eq,
+      simp only [mul_apply_eq_comp, xkOp, pow_zero, pow_one, Equiv.Perm.coe_one, id_eq,
         RingHom.coe_one] at h1
       have h1' : xOp TwistTag.E6.tag K i₀ c (xOp TwistTag.E6.tag K j₀ (σ c) w) - w ∈ S := h1
       have e1 := xOp_eq_decomp adjHyp_E6 i₀ c (xOp TwistTag.E6.tag K j₀ (σ c) w)
@@ -362,7 +362,7 @@ theorem Dop_mem_of_stable_tw_B (S : Submodule K (RootModule TwistTag.E6.tag K))
       (fun c => by
         have h1 := hw ⟨c, hmem c⟩
         rw [twAdj_xC_card_two σ a ha] at h1
-        simp only [Module.End.mul_apply, xkOp, pow_zero, pow_one, Equiv.Perm.coe_one, id_eq,
+        simp only [mul_apply_eq_comp, xkOp, pow_zero, pow_one, Equiv.Perm.coe_one, id_eq,
           RingHom.coe_one] at h1
         have h1' : xOp TwistTag.E6.tag K (TwistTag.E6.orbitMin a) c
             (xOp TwistTag.E6.tag K (TwistTag.E6.perm (TwistTag.E6.orbitMin a)) (σ c) w) - w ∈ S :=
@@ -465,7 +465,7 @@ theorem Dop_eq_zero_of_fixed_tw1 (hf1 : f = 1) (v : RootModule TwistTag.E6.tag K
     have key := mem_of_forall_poly_inj ⊥ ex hinj hbd u (fun c => by
       have h1 := hv ⟨c, hmem c⟩
       rw [twAdj_xC_card_two σ a ha] at h1
-      simp only [Module.End.mul_apply, xkOp, pow_zero, pow_one, Equiv.Perm.coe_one, id_eq,
+      simp only [mul_apply_eq_comp, xkOp, pow_zero, pow_one, Equiv.Perm.coe_one, id_eq,
         RingHom.coe_one] at h1
       have h1' : xOp TwistTag.E6.tag K i₀ c (xOp TwistTag.E6.tag K j₀ (σ c) v) - v = 0 := by
         have : xOp TwistTag.E6.tag K i₀ c (xOp TwistTag.E6.tag K j₀ (σ c) v) = v := h1
@@ -519,7 +519,7 @@ theorem weylList_rootVec (l : List (Fin TwistTag.E6.tag.rank)) {β : Fin TwistTa
   | cons j l ih =>
     obtain ⟨h1, h2⟩ := ih
     refine ⟨IsRoot.reflect j h1, ?_⟩
-    simp only [List.map_cons, List.prod_cons, Module.End.mul_apply, List.foldr_cons]
+    simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, List.foldr_cons]
     rw [h2, weylElt_one_rootVec' j h1]
 
 include hf hK hσ in
@@ -648,7 +648,7 @@ theorem twAdj_xC_theta (c : orbitField TwistTag.E6 K σ a) :
     | nil => intro _; simp
     | cons x l ih =>
       intro h
-      rw [List.prod_cons, Module.End.mul_apply, ih (fun z hz => h z (List.mem_cons_of_mem _ hz)),
+      rw [List.prod_cons, mul_apply_eq_comp, ih (fun z hz => h z (List.mem_cons_of_mem _ hz)),
         h x List.mem_cons_self]
   refine this _ ?_
   intro x hx
@@ -700,7 +700,7 @@ theorem list_prod_fix_theta (l : List (Module.End K (RootModule TwistTag.E6.tag 
   induction l with
   | nil => simp
   | cons x l ih =>
-    rw [List.prod_cons, Module.End.mul_apply, ih (fun z hz => h z (List.mem_cons_of_mem _ hz)),
+    rw [List.prod_cons, mul_apply_eq_comp, ih (fun z hz => h z (List.mem_cons_of_mem _ hz)),
       h x List.mem_cons_self]
 
 theorem twAdj_hC_theta (ha : a ≠ twA1) (u : (orbitField TwistTag.E6 K σ a)ˣ) :
@@ -736,7 +736,7 @@ theorem twAdj_xnC_a1 (c : orbitField TwistTag.E6 K σ twA1) :
         (rootVec TwistTag.E6.tag K e6Theta) =
       rootVec TwistTag.E6.tag K (e6Theta - Pi.single e6node2 1) +
         (c : K) • rootVec TwistTag.E6.tag K e6Theta := by
-  rw [map_mul, Module.End.mul_apply, twAdj_nC, orbit_twA1_data.2.2]
+  rw [map_mul, mul_apply_eq_comp, twAdj_nC, orbit_twA1_data.2.2]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
   rw [weylElt_one_rootVec' _ adjTop_E6.root, adjTop_E6.reflect_node, twAdj_xC_card_one σ twA1
     orbit_twA1_data.2.1, xkOp]
@@ -769,7 +769,7 @@ theorem twAdj_heckeT_zero (ha : a ≠ twA1) :
       twAdj σ (xC TwistTag.E6 K σ a c * nC TwistTag.E6 K σ a)
         (rootVec TwistTag.E6.tag K e6Theta) = rootVec TwistTag.E6.tag K e6Theta := by
     intro c
-    rw [map_mul, Module.End.mul_apply, twAdj_nC_theta σ a ha, twAdj_xC_theta]
+    rw [map_mul, mul_apply_eq_comp, twAdj_nC_theta σ a ha, twAdj_xC_theta]
   rw [Finset.sum_congr rfl fun c _ => hterm c, Finset.sum_const, Finset.card_univ,
     ← Nat.card_eq_fintype_card, ← Nat.cast_smul_eq_nsmul K,
     (CharP.cast_eq_zero_iff K 2 _).2 (card_orbitField_even hf hK σ hσ a), zero_smul]

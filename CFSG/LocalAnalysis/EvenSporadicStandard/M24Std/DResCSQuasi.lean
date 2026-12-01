@@ -48,7 +48,7 @@ theorem central_of_card_three {Q : Type} [Group Q] (hP : commutator Q = ⊤) {Z 
     omega
   have hconj : ∀ g : Q, g * x * g⁻¹ = x ∨ g * x * g⁻¹ = x⁻¹ := by
     intro g
-    have hmem' : g * x * g⁻¹ ∈ Z := Normal.conj_mem inferInstance x hx g
+    have hmem' : g * x * g⁻¹ ∈ Z := (inferInstance : Z.Normal).conj_mem x hx g
     rcases hmem _ hmem' with h | h | h
     · have h' : g * x = g := mul_inv_eq_one.1 h
       exact absurd (mul_left_cancel (h'.trans (mul_one g).symm)) hx1
@@ -77,7 +77,7 @@ theorem central_of_card_three {Q : Type} [Group Q] (hP : commutator Q = ⊤) {Z 
             calc g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
               _ = x := by rw [hg, inv_inv]
           simp only [e, hg, hh, eq_false hx3.symm, ite_true, ite_false, mul_neg, neg_neg, mul_one] }
-  have hker : commutator Q ≤ ε.ker := Abelianization.commutator_subset_ker ε
+  have hker : commutator Q ≤ ε.ker := Group.Abelianization.commutator_le_ker ε
   rw [hP] at hker
   have h1 : ε g0 = 1 := hker (mem_top g0)
   have h2 : g0 * x * g0⁻¹ = x := by

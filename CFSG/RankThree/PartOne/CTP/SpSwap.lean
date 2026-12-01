@@ -34,7 +34,8 @@ theorem exceptionalSpAut_longBlock [Finite K] [CharP K 2] (A : SL(2, K)) :
   rcases p with p | p <;> rcases q with q | q <;> fin_cases p <;> fin_cases q <;>
     simp [blockMat, minorMap_apply, minorIdx_zero, minorIdx_one, minorIdx_two,
       minorIdx_three, antiIdx_inl_zero, antiIdx_inl_one, antiIdx_inr_zero, antiIdx_inr_one,
-      antiIdx_symm_zero, antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, CharTwo.neg_eq]
+      antiIdx_symm_zero, antiIdx_symm_one, antiIdx_symm_two, antiIdx_symm_three, CharTwo.neg_eq,
+      Function.swap_def]
 
 theorem exists_frobenius_equiv [Finite K] [CharP K 2] : ∃ Fr : K ≃+* K, ∀ x, Fr x = x ^ 2 := by
   have : ExpChar K 2 := ExpChar.prime Nat.prime_two

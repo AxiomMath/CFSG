@@ -17,32 +17,32 @@ open scoped MatrixGroups
 variable {G : Type} [Group G] [Finite G] {n : ℕ}
 
 theorem exists_two_le_derivedSeries_succ_eq (H : Type*) [Group H] [Finite H] :
-    ∃ m, 2 ≤ m ∧ derivedSeries H (m + 1) = derivedSeries H m := by
+    ∃ m, 2 ≤ m ∧ Subgroup.derivedSeries H (m + 1) = Subgroup.derivedSeries H m := by
   obtain ⟨k, -, hk⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := H)
-  have hstab : ∀ j, derivedSeries H (k + j) = derivedSeries H k := by
+  have hstab : ∀ j, Subgroup.derivedSeries H (k + j) = Subgroup.derivedSeries H k := by
     intro j
     induction j with
     | zero => rfl
-    | succ j ih => rw [← add_assoc, derivedSeries_succ, ih, ← derivedSeries_succ, ← hk]
+    | succ j ih => rw [← add_assoc, Subgroup.derivedSeries_succ, ih, ← Subgroup.derivedSeries_succ, ← hk]
   refine ⟨k + 2, by omega, ?_⟩
   rw [show k + 2 + 1 = k + 3 by omega, hstab 3, hstab 2]
 
 omit [Finite G] in
 theorem commutator_map_subtype_derivedSeries_eq_top {C : Subgroup G} {m : ℕ}
-    (hm : derivedSeries C (m + 1) = derivedSeries C m) :
-    commutator ((derivedSeries C m).map C.subtype) = ⊤ := by
-  have hY : ⁅(derivedSeries C m).map C.subtype, (derivedSeries C m).map C.subtype⁆ =
-      (derivedSeries C m).map C.subtype := by
+    (hm : Subgroup.derivedSeries C (m + 1) = Subgroup.derivedSeries C m) :
+    commutator ((Subgroup.derivedSeries C m).map C.subtype) = ⊤ := by
+  have hY : ⁅(Subgroup.derivedSeries C m).map C.subtype, (Subgroup.derivedSeries C m).map C.subtype⁆ =
+      (Subgroup.derivedSeries C m).map C.subtype := by
     rw [← map_subtype_derivedSeries_succ, hm]
   exact Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 hY)
 
 omit [Finite G] in
 theorem map_subtype_derivedSeries_subgroupOf_normal (C : Subgroup G) (m : ℕ) :
-    (((derivedSeries C m).map C.subtype).subgroupOf C).Normal := by
-  have h : ((derivedSeries C m).map C.subtype).subgroupOf C = derivedSeries C m :=
+    (((Subgroup.derivedSeries C m).map C.subtype).subgroupOf C).Normal := by
+  have h : ((Subgroup.derivedSeries C m).map C.subtype).subgroupOf C = Subgroup.derivedSeries C m :=
     comap_map_eq_self_of_injective C.subtype_injective _
   rw [h]
-  exact derivedSeries_normal C m
+  exact Subgroup.derivedSeries_normal C m
 
 theorem zT_mem_Q1 (hn : 2 ≤ n) : zT (n := n) (by omega) ∈ Q1 (n := n) (by omega) := by
   rw [zT_eq_pow hn]
@@ -73,7 +73,7 @@ theorem lemma44 [IsSimpleGroup G] (hn : 3 ≤ n)
     rw [hzdef, orderOf_injective ι' hι', orderOf_zT (by omega)]
   set C := centralizer ({z} : Set G) with hCdef
   obtain ⟨m, hm2, hmst⟩ := exists_two_le_derivedSeries_succ_eq C
-  set Y : Subgroup G := (derivedSeries C m).map C.subtype with hYdef
+  set Y : Subgroup G := (Subgroup.derivedSeries C m).map C.subtype with hYdef
   have hYC : Y ≤ C := map_subtype_le _
   have hYperf : commutator Y = ⊤ := commutator_map_subtype_derivedSeries_eq_top hmst
   have hT2Y : ∀ t ∈ T2T (n := n) (by omega), ι' t ∈ Y := fun t ht =>

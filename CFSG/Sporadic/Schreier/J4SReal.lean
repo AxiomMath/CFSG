@@ -134,7 +134,7 @@ theorem coe_smul_xOrb (g : J) (x : XOrb) : ((g • x : XOrb) : Fin 112 → ZMod 
 
 theorem rowAct_cancel {G' : Type*} [Group G'] {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (ρ : G' →* (M ≃ₗ[ZMod 2] M)) (g₁ g₂ : G') (v : M) : ρ (g₂ * g₁⁻¹) (ρ g₁ v) = ρ g₂ v := by
-  rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel_right]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right]
 
 instance : IsPretransitive J XOrb := by
   refine ⟨fun x y => ?_⟩
@@ -420,7 +420,7 @@ theorem linearEquiv_ext_X
   toFun := isoL
   map_one' := linearEquiv_ext_X fun x => by rw [isoL_apply, map_one]; rfl
   map_mul' α β := linearEquiv_ext_X fun x => by
-    rw [LinearEquiv.mul_apply, isoL_apply, isoL_apply, isoL_apply, map_mul]
+    rw [mul_apply_eq_comp, isoL_apply, isoL_apply, isoL_apply, map_mul]
     rfl
 
 theorem isoHom_apply
@@ -438,7 +438,7 @@ theorem rowLin_aut
     (α : MulAut J) (h : J) :
     rowLin (α h) = isoHom α * rowLin h * (isoHom α)⁻¹ :=
   linearEquiv_ext_X fun x => by
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, isoHom_inv_apply, ← coe_smul_xOrb h,
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, isoHom_inv_apply, ← coe_smul_xOrb h,
       isoHom_apply, sigmaX_equivariant, perm_apply_inv_self, coe_smul_xOrb]
 
 theorem isoHom_injective :

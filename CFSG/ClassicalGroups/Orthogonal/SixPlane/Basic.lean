@@ -270,19 +270,19 @@ private lemma rotation_crefl_inr_apply_of_ne {i : Fin n} {v : V n} {k : Fin n �
   simp [hk]
 
 theorem rot_apply_inl (i : Fin n) (v : V n) : rot n i v (Sum.inl i) = v (Sum.inr i) := by
-  rw [rot, LinearEquiv.mul_apply, rotation_crefl_inl_apply_inl, rotation_crefl_inr_apply_of_ne (by simp),
+  rw [rot, mul_apply_eq_comp, rotation_crefl_inl_apply_inl, rotation_crefl_inr_apply_of_ne (by simp),
     rotation_crefl_inr_apply_inr]
   rw [CharTwo.sub_eq_add, CharTwo.sub_eq_add,
     add_comm (v (Sum.inr i)) (v (Sum.inl i)), CharTwo.add_cancel_left]
 
 theorem rot_apply_inr (i : Fin n) (v : V n) :
     rot n i v (Sum.inr i) = v (Sum.inl i) + v (Sum.inr i) := by
-  rw [rot, LinearEquiv.mul_apply, rotation_crefl_inl_apply_of_ne (by simp), rotation_crefl_inr_apply_inr,
+  rw [rot, mul_apply_eq_comp, rotation_crefl_inl_apply_of_ne (by simp), rotation_crefl_inr_apply_inr,
     CharTwo.sub_eq_add, add_comm]
 
 theorem rot_apply_of_ne (i : Fin n) (v : V n) {k : Fin n ⊕ Fin n} (hk : planeOf k ≠ i) :
     rot n i v k = v k := by
-  rw [rot, LinearEquiv.mul_apply]
+  rw [rot, mul_apply_eq_comp]
   have h1 : k ≠ Sum.inr i := by
     intro h; exact hk (by rw [h]; rfl)
   have h2 : k ≠ Sum.inl i := by
@@ -339,14 +339,14 @@ private lemma rotation_rot_three_apply (i : Fin n) (v : V n) :
 
 theorem rot_pow_three (i : Fin n) : rot n i ^ 3 = 1 := by
   refine LinearEquiv.ext fun v => ?_
-  simpa [pow_three, LinearEquiv.mul_apply] using rotation_rot_three_apply i v
+  simpa [pow_three, mul_apply_eq_comp] using rotation_rot_three_apply i v
 
 theorem commute_rot (i j : Fin n) : Commute (rot n i) (rot n j) := by
   rcases eq_or_ne i j with rfl | hij
   · exact Commute.refl _
   · refine (commute_iff_eq _ _).mpr ?_
     ext v k
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp]
     rcases k with a | a <;> by_cases hai : a = i <;> by_cases haj : a = j
     · subst a; exact absurd haj hij
     · subst a
@@ -453,7 +453,7 @@ private theorem torusAux_pow_apply_eq_of_apply_eq (f : V n ≃ₗ[ZMod 2] V n) {
     (m : ℕ) : (f ^ m) w = w := by
   induction m with
   | zero => simp
-  | succ m ih => rw [pow_succ', LinearEquiv.mul_apply, ih, h]
+  | succ m ih => rw [pow_succ', mul_apply_eq_comp, ih, h]
 
 private theorem torusAux_rot_pow_apply_of_supported {i j : Fin n} (hij : i ≠ j) {w : V n}
     (hw : ∀ k, planeOf k ≠ j → w k = 0) (m : ℕ) : (rot n i ^ m) w = w :=
@@ -464,7 +464,7 @@ private theorem torusAux_rot_pow_single_inl_inr (j : Fin n) (m : ℕ) (hm : m = 
   rcases hm with rfl | rfl
   · rw [pow_one, rot_apply_inr]
     simp [Sum.inr_ne_inl]
-  · rw [pow_two, LinearEquiv.mul_apply, rot_apply_inr, rot_apply_inl, rot_apply_inr]
+  · rw [pow_two, mul_apply_eq_comp, rot_apply_inr, rot_apply_inl, rot_apply_inr]
     simp [Sum.inr_ne_inl]
 
 private theorem torusAux_coe_prod_apply_of_fixes {s : Finset (Fin n)} {f : Fin n → torusAux_CN n} {w : V n}
@@ -473,7 +473,7 @@ private theorem torusAux_coe_prod_apply_of_fixes {s : Finset (Fin n)} {f : Fin n
   induction s using Finset.induction with
   | empty => simp
   | insert i s hi ih =>
-      rw [Finset.prod_insert hi, Subgroup.coe_mul, LinearEquiv.mul_apply]
+      rw [Finset.prod_insert hi, Subgroup.coe_mul, mul_apply_eq_comp]
       have h1 : (↑(∏ j ∈ s, f j) : V n ≃ₗ[ZMod 2] V n) w = w :=
         ih (fun j hj => hfix j (Finset.mem_insert_of_mem hj))
       rw [h1]
@@ -503,7 +503,7 @@ private theorem torusAux_psi_ne_one {a : Fin n → ZMod 3} (ha : a ≠ 0) :
     rw [torusAux_psi_apply, Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_univ i0)]
   have hcoord :
       ((↑(torusAux_psi n (Multiplicative.ofAdd a)) : V n ≃ₗ[ZMod 2] V n) e) (Sum.inr i0) = 1 := by
-    rw [hsplit, Subgroup.coe_mul, LinearEquiv.mul_apply]
+    rw [hsplit, Subgroup.coe_mul, mul_apply_eq_comp]
     have hrest :
         (↑(∏ i ∈ (Finset.univ : Finset (Fin n)) \ {i0}, torusAux_v n i ^ (a i).val) :
           V n ≃ₗ[ZMod 2] V n) e = e := by
@@ -722,13 +722,13 @@ theorem conj_mem_supp_of_mem_torus {T : Finset (Fin n)} {t g : V n ≃ₗ[ZMod 2
         simpa [pow_succ'] using rot_pow_three i
       have hinv : (rot n i)⁻¹ = rot n i ^ 2 := inv_eq_of_mul_eq_one_right h3
       intro w hw
-      rw [hinv, pow_two, LinearEquiv.mul_apply]
+      rw [hinv, pow_two, mul_apply_eq_comp]
       exact torusAux_rot_preserves_planeSpan i (torusAux_rot_preserves_planeSpan i hw)
     · exact ⟨fun w hw => hw, fun w hw => hw⟩
     · rintro f g _ _ ⟨hpf, hpf'⟩ ⟨hpg, hpg'⟩
       refine ⟨fun w hw => hpf (g w) (hpg w hw), ?_⟩
       intro w hw
-      rw [mul_inv_rev, LinearEquiv.mul_apply]
+      rw [mul_inv_rev, mul_apply_eq_comp]
       exact hpg' (f⁻¹ w) (hpf' w hw)
     · rintro f _ ⟨hpf, hpf'⟩
       exact ⟨hpf', hpf⟩
@@ -741,7 +741,7 @@ theorem conj_mem_supp_of_mem_torus {T : Finset (Fin n)} {t g : V n ≃ₗ[ZMod 2
   · intro w hw
     have hw' : t⁻¹ w ∈ planeSpan n Tᶜ := hpt' w hw
     have hgw : g (t⁻¹ w) = t⁻¹ w := (mem_supp.1 hg).2 (t⁻¹ w) hw'
-    simp only [LinearEquiv.mul_apply, hgw]
+    simp only [mul_apply_eq_comp, hgw]
     exact t.apply_symm_apply w
 
 variable (n) in
@@ -755,7 +755,7 @@ theorem planePerm_apply (σ : Equiv.Perm (Fin n)) (v : V n) (k : Fin n ⊕ Fin n
 theorem planePerm_mul (σ τ : Equiv.Perm (Fin n)) :
     planePerm n (σ * τ) = planePerm n σ * planePerm n τ := by
   ext v k
-  simp only [LinearEquiv.mul_apply]
+  simp only [mul_apply_eq_comp]
   rw [planePerm_apply, planePerm_apply, planePerm_apply]
   rcases k with i | i <;> rfl
 
@@ -903,7 +903,7 @@ theorem planePerm_conj_mem_supp (σ : Equiv.Perm (Fin n)) {S : Finset (Fin n)}
       have hmul : planePerm n σ * planePerm n σ⁻¹ = 1 := by
         rw [← planePerm_mul, mul_inv_cancel, h1]
       exact inv_eq_of_mul_eq_one_right hmul
-    rw [LinearEquiv.mul_apply, LinearEquiv.mul_apply, hp_inv, hfix, ← hp_inv]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, hp_inv, hfix, ← hp_inv]
     simp
 
 end

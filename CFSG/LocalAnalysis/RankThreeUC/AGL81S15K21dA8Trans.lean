@@ -54,8 +54,8 @@ theorem card_triple_map (φ : S ≃* S') (U E : Subgroup S) (x : S) :
   refine (Nat.card_congr (Equiv.subtypeEquiv φ.toEquiv ?_)).symm
   intro g
   simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    EquivLike.coe_coe, map_mem_iff, map_mem_normalizer_iff, MulEquiv.coe_toMonoidHom, ← map_mul,
-    EmbeddingLike.apply_eq_iff_eq]
+    EquivLike.coe_coe, map_mem_iff, map_mem_normalizer_iff, MulEquiv.coe_toMonoidHom]
+  exact ⟨fun h => ⟨h.1, h.2.map φ⟩, fun h => ⟨h.1, h.2.of_map φ.injective⟩⟩
 
 theorem K21dConcl.of_map [Finite S] [Finite S'] (φ : S ≃* S') {U E : Subgroup S}
     (h : K21dConcl (U.map φ.toMonoidHom) (E.map φ.toMonoidHom)) : K21dConcl U E := by

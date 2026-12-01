@@ -38,7 +38,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 private noncomputable def l48sM_eiso {K : Type} [Field K] [Finite K] [CharP K 2] :
     LargeEvenProj (LargeEvenSpGroup K 4) ≃*
-      ↥(TauCeti.BilinForm.isometryGroup (SmallRule.spBilin K 4)) :=
+      ↥(LinearMap.BilinForm.isometryGroup (SmallRule.spBilin K 4)) :=
   ggB2der_spIso.trans (ggB2der_bridge (SmallRule.spBilin K 4))
 
 private lemma l48sM_eiso_coe {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -105,7 +105,7 @@ private noncomputable def l48sM_fixerEquiv {K : Type} [Field K] [Finite K] [Char
       let r : LargeEvenProj (LargeEvenSpGroup K 4) := l48sM_eiso.symm ⟨g.1, g.2.1⟩
       have hr : l48sM_eiso r = ⟨g.1, g.2.1⟩ := l48sM_eiso.apply_symm_apply _
       have hrg : (l48sM_eiso r : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = g.1 :=
-        congrArg (fun x : ↥(TauCeti.BilinForm.isometryGroup (SmallRule.spBilin K 4)) =>
+        congrArg (fun x : ↥(LinearMap.BilinForm.isometryGroup (SmallRule.spBilin K 4)) =>
           (x.1 : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 → K))) hr
       refine ⟨⟨r, ?_⟩, ?_⟩
       · rw [hmem r, hrg]

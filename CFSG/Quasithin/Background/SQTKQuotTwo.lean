@@ -71,7 +71,7 @@ theorem fixV_inf_commV_eq_bot {V : Type*} [CommGroup V] (h2 : ∀ v : V, v * v =
     intro y hy
     have h1 : f ⟨y, hy⟩ = 1 := by
       have htop : commutator ↥Y = ⊤ := Group.isPerfect_def.1 hY
-      have hle : commutator ↥Y ≤ f.ker := Abelianization.commutator_subset_ker f
+      have hle : commutator ↥Y ≤ f.ker := Group.Abelianization.commutator_le_ker f
       rw [htop] at hle
       exact hle (Subgroup.mem_top _)
     have h2' : y (P v) * (P v)⁻¹ = 1 := congrArg Subtype.val h1

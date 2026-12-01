@@ -23,6 +23,7 @@ theorem sig_mul_self (hK : Nat.card K = (2 ^ n) ^ 2) : sig n K * sig n K = 1 := 
   unfold sig
   rw [← fldAut_mul, h, fldAut_one]
 
+set_option linter.unusedVariables false in
 theorem mem_fixV_sig (_hK : Nat.card K = (2 ^ n) ^ 2) {X : HMod n K} :
     X ∈ fixV (Subgroup.zpowers (sig n K)) ↔ ∀ i j : Fin 3, bar n (mat X i j) = mat X i j := by
   have hfix : sig n K X = X ↔ (mat X).map (bar n) = mat X := by
@@ -188,13 +189,13 @@ theorem sigAltMat_mem (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
 theorem rk_fixV_sig (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
     rk ↥(fixV (Subgroup.zpowers (sig n K))) = 6 * n := by
   unfold rk
-  rw [card_fixV_sig hn hK, padicValNat.prime_pow]
+  rw [card_fixV_sig hn hK, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem rk_commV_sig (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
     rk ↥(commV (Subgroup.zpowers (sig n K))) = 3 * n := by
   unfold rk
   rw [← Nat.card_congr (commVEquiv hn hK), Nat.card_prod, Nat.card_prod, card_Fq hn hK,
-    ← pow_add, ← pow_add, padicValNat.prime_pow]
+    ← pow_add, ← pow_add, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
 theorem rkIdx_fixV_sig (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
@@ -202,7 +203,7 @@ theorem rkIdx_fixV_sig (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
   have h1 := rk_add_rkIdx (fixV (Subgroup.zpowers (sig n K)))
   have h2 : rk (HMod n K) = 9 * n := by
     unfold rk
-    rw [card_HMod hn hK, padicValNat.prime_pow]
+    rw [card_HMod hn hK, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   rw [rk_fixV_sig hn hK, h2] at h1
   omega
 

@@ -112,7 +112,7 @@ private lemma comm_mem_of_perfect {V Y : Subgroup R} {d : R}
   let : CommGroup ↥V :=
     { (inferInstance : Group ↥V) with mul_comm := fun a b => Subtype.ext (hcomm a a.2 b b.2) }
   set N' : Subgroup ↥V := (⁅V, Y⁆).subgroupOf V
-  have hnorm : N'.Normal := normal_of_isMulCommutative N'
+  have hnorm : N'.Normal := Subgroup.normal_of_isMulCommutative N'
   let f : ↥Y →* ↥V ⧸ N' :=
     { toFun := fun y => QuotientGroup.mk (⟨⁅(y : R), d⁆, hYd y y.2⟩ : ↥V)
       map_one' := by

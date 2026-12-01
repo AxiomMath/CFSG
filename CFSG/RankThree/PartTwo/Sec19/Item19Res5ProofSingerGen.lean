@@ -48,7 +48,7 @@ theorem diagSL_mul_xr10 (a b d : F) (h : a * b * d = 1) (c : F) :
   fin_cases i <;> fin_cases j <;>
     simp [diagSL, xr, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_three,
       Matrix.one_apply, Matrix.single_apply]
-  all_goals field_simp
+  field_simp
 
 theorem diagSL_mul_xr12 (a b d : F) (h : a * b * d = 1) (c : F) :
     diagSL a b d h * xr (by decide : (1 : Fin 3) ≠ 2) c =
@@ -60,7 +60,7 @@ theorem diagSL_mul_xr12 (a b d : F) (h : a * b * d = 1) (c : F) :
   fin_cases i <;> fin_cases j <;>
     simp [diagSL, xr, SpecialLinearGroup.transvection_coe, Matrix.mul_apply, Fin.sum_univ_three,
       Matrix.one_apply, Matrix.single_apply]
-  all_goals field_simp
+  field_simp
 
 theorem xr10_mem_of_mem {K : Subgroup (SpecialLinearGroup (Fin 3) F)}
     (hdiag : ∀ (a b d : F) (h : a * b * d = 1), diagSL a b d h ∈ K) {c₀ : F} (hc₀ : c₀ ≠ 0)
@@ -249,7 +249,7 @@ theorem diag_mul_X {b m : F} (hb : b ≠ 0) (hbt : b⁻¹ ^ 2 * b * b = 1) :
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three]
   fin_cases i <;> fin_cases j <;>
     simp [diagSL, xr, SpecialLinearGroup.transvection_coe]
-  all_goals field_simp
+  field_simp
   all_goals ring
 
 theorem eq_top_of_torus_singer [Finite F] {K : Subgroup (SpecialLinearGroup (Fin 3) F)}

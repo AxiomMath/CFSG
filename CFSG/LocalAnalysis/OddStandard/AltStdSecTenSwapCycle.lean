@@ -165,7 +165,7 @@ theorem card_cycleType_of_injective_endo {γ : Perm (Fin 8) →* Perm (Fin 8)}
     · rintro ⟨y, hy, rfl⟩
       rw [mem_centralizer_singleton_iff] at hy
       rw [mem_centralizer_singleton_iff]
-      rw [← map_mul, ← map_mul, hy]
+      exact hy.map γ
     · intro hx
       rw [mem_centralizer_singleton_iff] at hx
       obtain ⟨y, rfl⟩ := hγ.bijective_of_finite.2 x

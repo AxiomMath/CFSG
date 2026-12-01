@@ -332,7 +332,7 @@ theorem card_inf_centralizer_t0L (τ : P45) :
     id Function.injective_id _ (t0L_spec.2.filter _) ?_
   intro b
   simp only [List.mem_filter, decide_eq_true_eq, t0L_spec.1, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_singleton_iff, id_eq, exists_eq_right]
+    Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, id_eq, exists_eq_right]
 
 theorem centCard_QP45 {cd : P45 → ℕ} {r : P45} {ps : List (ℕ × ℕ)} {ts : List (List ℕ)} {k : ℕ}
     (h : Certificates.OmegaT0.orbTr cd [x45, y45] r ps ts k = true) :

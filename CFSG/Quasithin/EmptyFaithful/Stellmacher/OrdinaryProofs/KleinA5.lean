@@ -19,11 +19,11 @@ theorem natCard_alternatingGroup_fin5 : Nat.card (alternatingGroup (Fin 5)) = 60
 theorem four_eq_two_pow_factorization_alt5 :
     (4 : ℕ) = 2 ^ (Nat.card (alternatingGroup (Fin 5))).factorization 2 := by
   rw [natCard_alternatingGroup_fin5, Nat.factorization_def _ Nat.prime_two]
-  have h1 : padicValNat 2 (2 ^ 2 * 15) = padicValNat 2 (2 ^ 2) + padicValNat 2 15 :=
-    padicValNat.mul (by norm_num) (by norm_num)
-  have h2 : padicValNat 2 (2 ^ 2) = 2 := padicValNat.prime_pow 2
-  have h3 : padicValNat 2 15 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
-  have h60 : padicValNat 2 60 = 2 := by
+  have h1 : multiplicity 2 (2 ^ 2 * 15) = multiplicity 2 (2 ^ 2) + multiplicity 2 15 :=
+    Nat.multiplicity_mul (by norm_num) (by norm_num)
+  have h2 : multiplicity 2 (2 ^ 2) = 2 := Nat.multiplicity_prime_pow 2
+  have h3 : multiplicity 2 15 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
+  have h60 : multiplicity 2 60 = 2 := by
     rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, h1, h2, h3]
   rw [h60]
   norm_num

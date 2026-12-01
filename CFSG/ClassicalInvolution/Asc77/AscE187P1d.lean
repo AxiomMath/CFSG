@@ -61,7 +61,7 @@ theorem E187C.part1_of (hSH : (S : Subgroup G) ≤ H)
     rw [Subgroup.mem_centralizer_singleton_iff]
     have e1 : g₁⁻¹ * (t * x) * g₁ = a * (g₁⁻¹ * x * g₁) := by rw [hat₁]; group
     have e2 : g₁⁻¹ * (x * t) * g₁ = (g₁⁻¹ * x * g₁) * a := by rw [hat₁]; group
-    rw [← e2, ← e1, hxt]
+    rw [commute_iff_eq, ← e2, ← e1, hxt]
   have hS₁H : ((conjSylow g₁ S : Sylow 2 G) : Subgroup G) ≤ conjSub g₁ H := by
     rw [coe_conjSylow]
     exact conjSub_mono hSH

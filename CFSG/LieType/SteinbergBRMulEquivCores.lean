@@ -11,7 +11,7 @@ variable {G H : Type*} [Group G] [Group H]
 theorem perfectResidual_map_equiv (e : G ≃* H) :
     (CFSG.perfectResidual G).map e.toMonoidHom = CFSG.perfectResidual H := by
   rw [CFSG.perfectResidual, CFSG.perfectResidual, Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => map_derivedSeries_eq e.surjective n
+  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
 
 theorem map_sSup_of_equiv (e : G ≃* H) {SG : Set (Subgroup G)} {SH : Set (Subgroup H)}
     (h1 : ∀ K ∈ SG, K.map e.toMonoidHom ∈ SH) (h2 : ∀ K ∈ SH, K.comap e.toMonoidHom ∈ SG) :

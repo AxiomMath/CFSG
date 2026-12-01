@@ -106,7 +106,7 @@ theorem v3_isIrrPlus_commV {X D : Subgroup (MulAut W)} {k : ℕ} (hk : k = 1 ∨
     refine ⟨?_, fun J hJ hbot hJle => ?_⟩
     · refine bot_lt_iff_ne_bot.mpr fun h => ?_
       have : rk (commV D) = 2 * k := hD.2.2
-      have h0 : rk (commV D) = 0 := by rw [h]; unfold rk; simp
+      have h0 : rk (commV D) = 0 := by rw [h]; unfold rk; simp [padicValNat]
       rcases hk with rfl | rfl <;> omega
     · by_cases hJ0 : J = ⊥
       · exact Or.inl hJ0

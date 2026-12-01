@@ -21,7 +21,7 @@ variable {F : Type*} [Field F] {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem planeDiag_mul (X Y : ι → Matrix (Fin 2) (Fin 2) F) :
     planeDiag X * planeDiag Y = planeDiag (fun i => X i * Y i) := by
   rw [planeDiag, planeDiag, planeDiag, fromBlocks_multiply]
-  simp only [diagonal_mul_diagonal, ← diagonal_add, mul_apply, Fin.sum_univ_two]
+  simp only [diagonal_mul_diagonal, ← diagonal_add, Matrix.mul_apply, Fin.sum_univ_two]
 
 omit [Fintype ι] in
 theorem planeDiag_one : planeDiag (fun _ : ι => (1 : Matrix (Fin 2) (Fin 2) F)) = 1 := by

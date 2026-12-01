@@ -199,7 +199,7 @@ theorem isTypeA_t [FiniteDimensional (ZMod 2) V] : IsTypeA q F.t 2 := by
     F.t_mul_self, by rw [F.commSpace_t, F.finrank_ell], fun x hx => ?_⟩
   · intro h
     have := F.t_c
-    rw [h, LinearEquiv.coe_one, id] at this
+    rw [h, FunLike.coe_one_eq_id, id] at this
     apply F.a_ne_zero
     have h' := congrArg (· - F.c) this
     simpa using h'.symm

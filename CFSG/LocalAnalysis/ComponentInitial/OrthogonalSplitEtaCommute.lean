@@ -18,10 +18,10 @@ theorem IsSupp.mul {A B : Set ι} {M N : Matrix ι ι R} (hM : IsSupp A M) (hN :
     rw [hM.mul_apply_of_notMem hx.1, hN x y (Or.inl hx.2)]
   · rw [Set.mem_union, not_or] at hy
     have h : (M * N) x y = M x y := by
-      rw [mul_apply]
+      rw [Matrix.mul_apply]
       trans ∑ z, M x z * (1 : Matrix ι ι R) z y
       · exact Finset.sum_congr rfl fun z _ => by rw [hN z y (Or.inr hy.2)]
-      · rw [← mul_apply, Matrix.mul_one]
+      · rw [← Matrix.mul_apply, Matrix.mul_one]
     rw [h, hM x y (Or.inr hy.1)]
 
 end CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl

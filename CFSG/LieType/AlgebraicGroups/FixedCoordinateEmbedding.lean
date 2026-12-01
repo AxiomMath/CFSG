@@ -18,42 +18,42 @@ theorem fixedCoordinateMap_range_eq_comap_range
     (H K : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (σ : H →ₐc[k] H) (τ : K →ₐc[k] K) (f : H.obj ⟶ K.obj)
     (hf : f.hom.comp σ = τ.comp f.hom) (hfs : Function.Surjective f.hom) :
-    (TauCeti.AlgHom.mapDomain (A := k) (fixedCoordinateMap H K σ τ f hf).hom.hom).range =
-      (TauCeti.AlgHom.mapDomain (A := k) f.hom).range.comap
-        (TauCeti.AlgHom.mapDomain (A := k)
+    (BialgHom.mapDomain (A := k) (fixedCoordinateMap H K σ τ f hf).hom.hom).range =
+      (BialgHom.mapDomain (A := k) f.hom).range.comap
+        (BialgHom.mapDomain (A := k)
           (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom) := by
   let qH := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom
   let qK := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient K (fixedHopfIdeal K τ)).hom.hom
   let F := (fixedCoordinateMap H K σ τ f hf).hom.hom
   have hcomp : F.comp qH = qK.comp f.hom := fixedCoordinateMap_comp H K σ τ f hf
-  have hinj : Function.Injective (TauCeti.AlgHom.mapDomain (A := k) f.hom) :=
+  have hinj : Function.Injective (BialgHom.mapDomain (A := k) f.hom) :=
     _root_.CommHopfAlgCat.Hom.mapPointsFunctor_app_injective_of_surjective f hfs
       (CommAlgCat.of k k)
   ext x
-  change (∃ y, TauCeti.AlgHom.mapDomain F y = x) ↔
-    ∃ y, TauCeti.AlgHom.mapDomain f.hom y = TauCeti.AlgHom.mapDomain qH x
+  change (∃ y, BialgHom.mapDomain F y = x) ↔
+    ∃ y, BialgHom.mapDomain f.hom y = BialgHom.mapDomain qH x
   constructor
   · rintro ⟨y, rfl⟩
-    refine ⟨TauCeti.AlgHom.mapDomain qK y, ?_⟩
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp,
-      ← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, hcomp]
+    refine ⟨BialgHom.mapDomain qK y, ?_⟩
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp,
+      ← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, hcomp]
   · rintro ⟨y, hy⟩
-    have hfix : TauCeti.AlgHom.mapDomain τ y = y := by
+    have hfix : BialgHom.mapDomain τ y = y := by
       apply hinj
-      rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, ← hf,
-        TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply, hy]
+      rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, ← hf,
+        BialgHom.mapDomain_comp, MonoidHom.comp_apply, hy]
       exact fixedCoordinate_point_fixed H σ x
-    have hyq : y ∈ (TauCeti.AlgHom.mapDomain (A := k) qK).range := by
+    have hyq : y ∈ (BialgHom.mapDomain (A := k) qK).range := by
       rw [fixedCoordinate_points_range]
       exact hfix
     obtain ⟨z, rfl⟩ := hyq
     refine ⟨z, ?_⟩
     apply TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj (fixedHopfIdeal H σ)
       (CommAlgCat.of k k)
-    change TauCeti.AlgHom.mapDomain qH (TauCeti.AlgHom.mapDomain F z) =
-      TauCeti.AlgHom.mapDomain qH x
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, hcomp,
-      TauCeti.AlgHom.mapDomain_comp, MonoidHom.comp_apply]
+    change BialgHom.mapDomain qH (BialgHom.mapDomain F z) =
+      BialgHom.mapDomain qH x
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, hcomp,
+      BialgHom.mapDomain_comp, MonoidHom.comp_apply]
     exact hy
 
 omit [IsAlgClosed k] in
@@ -61,11 +61,11 @@ theorem fixedCoordinateMap_range_map_eq_inf
     (H K : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (σ : H →ₐc[k] H) (τ : K →ₐc[k] K) (f : H.obj ⟶ K.obj)
     (hf : f.hom.comp σ = τ.comp f.hom) (hfs : Function.Surjective f.hom) :
-    ((TauCeti.AlgHom.mapDomain (A := k) (fixedCoordinateMap H K σ τ f hf).hom.hom).range).map
-        (TauCeti.AlgHom.mapDomain (A := k)
+    ((BialgHom.mapDomain (A := k) (fixedCoordinateMap H K σ τ f hf).hom.hom).range).map
+        (BialgHom.mapDomain (A := k)
           (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom) =
-      (TauCeti.AlgHom.mapDomain (A := k) f.hom).range ⊓
-        TauCeti.fixedSubgroup (TauCeti.AlgHom.mapDomain (A := k) σ) := by
+      (BialgHom.mapDomain (A := k) f.hom).range ⊓
+        TauCeti.fixedSubgroup (BialgHom.mapDomain (A := k) σ) := by
   rw [fixedCoordinateMap_range_eq_comap_range H K σ τ f hf hfs,
     Subgroup.map_comap_eq, fixedCoordinate_points_range, inf_comm]
 
@@ -74,11 +74,11 @@ theorem fixed_image_le_component_kernel
     (σ : H →ₐc[k] H) (τ : K →ₐc[k] K) (f : H.obj ⟶ K.obj)
     (hf : f.hom.comp σ = τ.comp f.hom) (hfs : Function.Surjective f.hom)
     (hK : ConnectedSpace (PrimeSpectrum (fixedCoordinate K τ))) :
-    (TauCeti.AlgHom.mapDomain (A := k) f.hom).range ⊓
-        TauCeti.fixedSubgroup (TauCeti.AlgHom.mapDomain (A := k) σ) ≤
+    (BialgHom.mapDomain (A := k) f.hom).range ⊓
+        TauCeti.fixedSubgroup (BialgHom.mapDomain (A := k) σ) ≤
       ((TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom (fixedCoordinate H σ)
         (CommAlgCat.of k k)).ker).map
-          (TauCeti.AlgHom.mapDomain (A := k)
+          (BialgHom.mapDomain (A := k)
             (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H (fixedHopfIdeal H σ)).hom.hom) := by
   rw [← fixedCoordinateMap_range_map_eq_inf H K σ τ f hf hfs]
   apply Subgroup.map_mono
@@ -90,14 +90,14 @@ theorem componentPointsHom_of_image_le_closed_subgroup
     (H K : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k)
     (I : TauCeti.HopfIdeal k H) (f : H.obj ⟶ K.obj)
     (hK : ConnectedSpace (PrimeSpectrum K))
-    (hf : (TauCeti.AlgHom.mapDomain (A := k) f.hom).range ≤
+    (hf : (BialgHom.mapDomain (A := k) f.hom).range ≤
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k))
     [IsReduced K]
     (x : TauCeti.HopfAlgebra.points (R := k)
       (H := TauCeti.FiniteTypeCommHopfAlgCat.quotient H I) (CommAlgCat.of k k))
-    (hx : TauCeti.AlgHom.mapDomain
+    (hx : BialgHom.mapDomain
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom x ∈
-      (TauCeti.AlgHom.mapDomain (A := k) f.hom).range) :
+      (BialgHom.mapDomain (A := k) f.hom).range) :
     TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom
       (TauCeti.FiniteTypeCommHopfAlgCat.quotient H I) (CommAlgCat.of k k) x = 1 := by
   have hker : I.toIdeal ≤ RingHom.ker f.hom.toAlgHom.toRingHom := by
@@ -107,20 +107,20 @@ theorem componentPointsHom_of_image_le_closed_subgroup
     intro p
     have hp := hf ⟨toConv p, rfl⟩
     rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at hp
-    exact (hp a ha).trans (map_zero p).symm
-  let g := TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient I (ObjectProperty.homMk f) hker
+    simpa only [BialgHom.mapDomain_apply_apply] using (hp a ha).trans (map_zero p).symm
+  let g : TauCeti.FiniteTypeCommHopfAlgCat.quotient H I ⟶ K :=
+    ObjectProperty.homMk (P := TauCeti.finiteTypeCommHopfAlgProperty k) (TauCeti.CommHopfAlgCat.liftQuotient I f hker)
   obtain ⟨y, hy⟩ := hx
-  have hg : TauCeti.AlgHom.mapDomain g.hom.hom y = x := by
+  have hg : BialgHom.mapDomain g.hom.hom y = x := by
     apply TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj I (CommAlgCat.of k k)
-    change TauCeti.AlgHom.mapDomain
+    change BialgHom.mapDomain
       (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom
-        (TauCeti.AlgHom.mapDomain g.hom.hom y) =
-      TauCeti.AlgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom x
-    have hcomp := congrArg TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
-      (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient I
-        (ObjectProperty.homMk f) hker)
+        (BialgHom.mapDomain g.hom.hom y) =
+      BialgHom.mapDomain (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom x
+    have hcomp := congrArg CommHopfAlgCat.Hom.hom
+      (CommHopfAlgCat.mkQuotient_comp_liftQuotient I f hker)
     change g.hom.hom.comp (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom = f.hom at hcomp
-    rw [← MonoidHom.comp_apply, ← TauCeti.AlgHom.mapDomain_comp, hcomp]
+    rw [← MonoidHom.comp_apply, ← BialgHom.mapDomain_comp, hcomp]
     exact hy
   rw [← hg]
   exact componentPointsHom_map_eq_one _ _ g.hom hK y
@@ -131,28 +131,28 @@ theorem connectedSpace_closed_subgroup_of_sup_images
     [IsReduced K] [IsReduced L]
     (hK : ConnectedSpace (PrimeSpectrum K)) (hL : ConnectedSpace (PrimeSpectrum L))
     (hgen : TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) =
-      (TauCeti.AlgHom.mapDomain (A := k) f.hom).range ⊔
-        (TauCeti.AlgHom.mapDomain (A := k) g.hom).range) :
+      (BialgHom.mapDomain (A := k) f.hom).range ⊔
+        (BialgHom.mapDomain (A := k) g.hom).range) :
     ConnectedSpace (PrimeSpectrum (TauCeti.FiniteTypeCommHopfAlgCat.quotient H I)) := by
   let F := TauCeti.FiniteTypeCommHopfAlgCat.quotient H I
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom
   let c := TauCeti.FiniteTypeCommHopfAlgCat.componentPointsHom F (CommAlgCat.of k k)
-  let P := c.ker.map (TauCeti.AlgHom.mapDomain (A := k) q)
+  let P := c.ker.map (BialgHom.mapDomain (A := k) q)
   have hfactor (N : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced N]
       (hN : ConnectedSpace (PrimeSpectrum N)) (φ : H.obj ⟶ N.obj)
-      (hφ : (TauCeti.AlgHom.mapDomain (A := k) φ.hom).range ≤
+      (hφ : (BialgHom.mapDomain (A := k) φ.hom).range ≤
         TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k)) :
-      (TauCeti.AlgHom.mapDomain (A := k) φ.hom).range ≤ P := by
+      (BialgHom.mapDomain (A := k) φ.hom).range ≤ P := by
     intro y hy
     obtain ⟨x, hx⟩ := hφ hy
     refine ⟨x, ?_, hx⟩
     exact componentPointsHom_of_image_le_closed_subgroup H N I φ hN hφ x
       (hx.symm ▸ hy)
-  have hf : (TauCeti.AlgHom.mapDomain (A := k) f.hom).range ≤
+  have hf : (BialgHom.mapDomain (A := k) f.hom).range ≤
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) := by
     rw [hgen]
     exact le_sup_left
-  have hg : (TauCeti.AlgHom.mapDomain (A := k) g.hom).range ≤
+  have hg : (BialgHom.mapDomain (A := k) g.hom).range ≤
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) := by
     rw [hgen]
     exact le_sup_right
@@ -161,7 +161,7 @@ theorem connectedSpace_closed_subgroup_of_sup_images
     exact sup_le (hfactor K hK f hf) (hfactor L hL g hg)
   apply connectedSpace_of_componentPointsHom_eq_one F
   intro x
-  have hx : TauCeti.AlgHom.mapDomain q x ∈
+  have hx : BialgHom.mapDomain q x ∈
       TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k) := ⟨x, rfl⟩
   obtain ⟨y, hy, hxy⟩ := hle hx
   exact (TauCeti.CommHopfAlgCat.quotientPointsHom_injective H.obj I (CommAlgCat.of k k) hxy) ▸ hy
@@ -218,7 +218,7 @@ def fixedCoordinateQuotientAlgEquiv
   let Q := TauCeti.FiniteTypeCommHopfAlgCat.quotient H I
   have he := fixedHopfIdeal_map_of_equivariant H Q σ τ
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom hf
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj I)
+    (CommHopfAlgCat.mkQuotient_surjective H.obj I)
   have he' : (fixedHopfIdeal Q τ).toIdeal =
       Ideal.map (Ideal.Quotient.mkₐ k I.toIdeal).toRingHom (fixedHopfIdeal H σ).toIdeal := by
     rw [← he, TauCeti.HopfIdeal.map_toIdeal]
@@ -238,11 +238,15 @@ def quotientCoordinateEnd
     TauCeti.FiniteTypeCommHopfAlgCat.quotient H I →ₐc[k]
       TauCeti.FiniteTypeCommHopfAlgCat.quotient H I :=
   TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
-    (TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient I
-      (TauCeti.FiniteTypeCommHopfAlgCat.ofHom
-        ((TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom.comp σ)) (by
+    (ObjectProperty.homMk (P := TauCeti.finiteTypeCommHopfAlgProperty k)
+      (TauCeti.CommHopfAlgCat.liftQuotient I
+        (CommHopfAlgCat.ofHom
+          ((TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom.comp σ))
+        (by
           intro x hx
-          exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff H I (σ x)).2 (hI x hx)))
+          change (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
+            (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I)) (σ x) = 0
+          exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff H I (σ x)).2 (hI x hx))))
 
 omit [IsAlgClosed k] in
 theorem quotientCoordinateEnd_equivariant
@@ -251,19 +255,25 @@ theorem quotientCoordinateEnd_equivariant
     (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom.comp σ =
       (quotientCoordinateEnd H I σ hI).comp
         (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom := by
-  exact (congrArg TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
-    (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient I
-      (TauCeti.FiniteTypeCommHopfAlgCat.ofHom
+  have h := congrArg CommHopfAlgCat.Hom.hom
+    (CommHopfAlgCat.mkQuotient_comp_liftQuotient I
+      (CommHopfAlgCat.ofHom
         ((TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom.comp σ))
       (by
         intro x hx
-        exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff H I (σ x)).2 (hI x hx)))).symm
+        change (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom
+          (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I)) (σ x) = 0
+        exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff H I (σ x)).2 (hI x hx)))
+  unfold quotientCoordinateEnd
+  simpa only [CommHopfAlgCat.hom_comp, CommHopfAlgCat.hom_ofHom,
+    TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom, ObjectProperty.homMk_hom,
+    TauCeti.FiniteTypeCommHopfAlgCat.forget₂_commHopfAlgCat_map_mkQuotient] using h.symm
 
 theorem mem_ideal_map_of_points_stable
     (H : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) (I : TauCeti.HopfIdeal k H)
     [IsReduced (TauCeti.FiniteTypeCommHopfAlgCat.quotient H I)] (σ : H →ₐc[k] H)
     (hstable : ∀ x ∈ TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k),
-      TauCeti.AlgHom.mapDomain σ x ∈
+      BialgHom.mapDomain σ x ∈
         TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj I (CommAlgCat.of k k)) :
     ∀ x ∈ I, σ x ∈ I := by
   intro a ha
@@ -271,9 +281,9 @@ theorem mem_ideal_map_of_points_stable
   apply TauCeti.eq_of_forall_algHom_apply_eq (k := k) (K := k)
   intro p
   let q := (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H I).hom.hom
-  have h := hstable (TauCeti.AlgHom.mapDomain q (toConv p)) ⟨toConv p, rfl⟩
+  have h := hstable (BialgHom.mapDomain q (toConv p)) ⟨toConv p, rfl⟩
   rw [TauCeti.CommHopfAlgCat.mem_quotientPointsSubgroup_iff] at h
-  exact (h a ha).trans (map_zero p).symm
+  simpa only [BialgHom.mapDomain_apply_apply] using (h a ha).trans (map_zero p).symm
 
 omit [IsAlgClosed k] in
 theorem geometricallySolvable_intersection_quotient
@@ -295,16 +305,17 @@ theorem geometricallySolvable_intersection_quotient
     change qJ.hom.hom (qI.hom.hom a) = 0
     exact (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_eq_zero_iff Q _ _).2
       (TauCeti.HopfIdeal.mem_map_of_mem qI.hom.hom ha)
-  let g := TauCeti.FiniteTypeCommHopfAlgCat.liftQuotient J f hf
+  let g : TauCeti.FiniteTypeCommHopfAlgCat.quotient H J ⟶ K :=
+    ObjectProperty.homMk (P := TauCeti.finiteTypeCommHopfAlgProperty k) (TauCeti.CommHopfAlgCat.liftQuotient J f.hom hf)
   have hfs : Function.Surjective (TauCeti.FiniteTypeCommHopfAlgCat.toBialgHom f) :=
-    (TauCeti.CommHopfAlgCat.mkQuotient_surjective Q.obj _).comp
-      (TauCeti.CommHopfAlgCat.mkQuotient_surjective H.obj I)
+    (CommHopfAlgCat.mkQuotient_surjective Q.obj _).comp
+      (CommHopfAlgCat.mkQuotient_surjective H.obj I)
   have hgs : Function.Surjective g.hom.hom := by
     intro x
     obtain ⟨a, rfl⟩ := hfs x
     refine ⟨(TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient H J).hom.hom a, ?_⟩
-    exact congrArg (fun f : H ⟶ K => f.hom.hom a)
-      (TauCeti.FiniteTypeCommHopfAlgCat.mkQuotient_comp_liftQuotient J f hf)
+    exact congrArg (fun (φ : H.obj ⟶ K.obj) => φ.hom a)
+      (CommHopfAlgCat.mkQuotient_comp_liftQuotient J f.hom hf)
   exact TauCeti.geometricallySolvablePointsCommHopfAlgProperty_of_surjective k g.hom hgs hJ
 
 end CFSG.LieType.AlgebraicGroups

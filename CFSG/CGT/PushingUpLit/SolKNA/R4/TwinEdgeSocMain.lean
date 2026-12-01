@@ -134,8 +134,9 @@ theorem F2ConfigR.false_of_socleFacts (hr : 4 ≤ r) (hc : F2ConfigR r J L L₀)
       have h2 : R ≤ J ⊓ M := le_inf hR.1 (hRT ▸ hTM.1)
       rw [← hRcard]
       exact Subgroup.card_dvd_of_le h2
-    have h3 := (padicValNat_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
+    have h3 := (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
     have h4 := (hΩ.omega4 J hJΔ M hMΔ hMJ.symm).1
+    rw [Nat.padicValNat_def] at h4
     omega
   have hcomm : Commutes R T :=
     Q3CP.l67Gen G Δ hΩ S R (mem_RSet_of_isSylow2In hJΔ hR) T (mem_RSet_of_isSylow2In hMΔ hTM)
@@ -211,12 +212,12 @@ theorem F2ConfigR.false_of_socleFacts (hr : 4 ≤ r) (hc : F2ConfigR r J L L₀)
     exact hDmk hy.2
   have hc₁ : (⁅J, J⁆ ⊓ D).map mk ≤ Subgroup.centralizer {mk zJ} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
     congr 1
     exact (hzJ.commute_of_mem (hN₁J hy)).symm
   have hc₂ : (⁅M, M⁆ ⊓ D).map mk ≤ Subgroup.centralizer {mk zJ} := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, ← hmkt, ← map_mul, ← map_mul]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← hmkt, ← map_mul, ← map_mul]
     congr 1
     exact (hzM.commute_of_mem (hN₂M hy)).symm
   have hyz : ∀ {y : G}, y ∈ L₀ → mk y * mk zJ = mk zJ * mk y → y * zJ * y⁻¹ = zJ := by

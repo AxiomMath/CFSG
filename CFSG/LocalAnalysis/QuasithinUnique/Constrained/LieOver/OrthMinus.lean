@@ -412,7 +412,7 @@ theorem lk_model {ι : Type} [Fintype ι] [DecidableEq ι] {A : Type} [AddCommGr
     have hFψ : (fun i => (F i).map ψ.symm.toLinearMap) = stdFlag K A r :=
       funext fun i => by
         rw [hF i, map_symm_map_isometry]
-        try rfl
+        rw [stdFlag]
     rw [tailProjEquiv_flagStabilizer ψ hQ hE, hFψ]
     show stabFlagP r qA (stdFlag K A r) = ((tailBorel r qA).subgroupOf
       (orthElementaryGroup (quadTail r qA))).map (QuotientGroup.mk' (elemScalars (quadTail r qA)))

@@ -42,20 +42,20 @@ theorem qRes_eq_derived [Finite X] {b : X}
   set C := Subgroup.centralizer ({b} : Set X) with hC
   apply le_antisymm
   · unfold qRes inSubgroup
-    have h1 : perfectResidual ↥C ≤ derivedSeries ↥C 1 := iInf_le _ 1
-    calc (perfectResidual ↥C).map C.subtype ≤ (derivedSeries ↥C 1).map C.subtype :=
+    have h1 : perfectResidual ↥C ≤ Subgroup.derivedSeries ↥C 1 := iInf_le _ 1
+    calc (perfectResidual ↥C).map C.subtype ≤ (Subgroup.derivedSeries ↥C 1).map C.subtype :=
           Subgroup.map_mono h1
       _ = ⁅C, C⁆ := by
-          rw [derivedSeries_one]
+          rw [Subgroup.derivedSeries_one]
           exact Subgroup.map_subtype_commutator C
-  · have key : ∀ n : ℕ, ⁅C, C⁆ ≤ (derivedSeries ↥C n).map C.subtype := by
+  · have key : ∀ n : ℕ, ⁅C, C⁆ ≤ (Subgroup.derivedSeries ↥C n).map C.subtype := by
       intro n
       induction n with
       | zero =>
-        rw [derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+        rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
         exact derived_le C
       | succ n ih =>
-        rw [derivedSeries_succ, Subgroup.map_commutator, ← hP]
+        rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hP]
         exact Subgroup.commutator_mono ih ih
     unfold qRes inSubgroup
     rw [perfectResidual, Subgroup.map_iInf _ C.subtype_injective]

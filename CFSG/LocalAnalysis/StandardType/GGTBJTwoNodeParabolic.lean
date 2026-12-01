@@ -121,7 +121,7 @@ theorem ggTBJTwoNodeParabolic {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     intro x
     have hx : x ∈ Subgroup.closure (Set.range (MJ.simple)) := by
       rw [← CoxeterMatrix.toCoxeterSystem_simple,
-        (MJ.toCoxeterSystem).subgroup_closure_range_simple]
+        (MJ.toCoxeterSystem).subgroupClosure_range_simple]
       exact Subgroup.mem_top x
     exact hle hx
   let g' : MJ.Group →* ↥(ggAutomizer J Bs) :=

@@ -397,7 +397,7 @@ private theorem commV_le_commSub_commV {K : Subgroup (MulAut V)} (hK : ⁅K, K�
         simp only [mul_inv_rev, inv_inv]
         simp only [mul_comm, mul_left_comm, mul_assoc, mul_inv_cancel_left] }
   have h1 : (⟨k, hk⟩ : ↥K) ∈ f.ker :=
-    Abelianization.commutator_subset_ker f (by rw [hKc]; trivial)
+    Group.Abelianization.commutator_le_ker f (by rw [hKc]; trivial)
   rw [MonoidHom.mem_ker] at h1
   exact (QuotientGroup.eq_one_iff _).1 h1
 

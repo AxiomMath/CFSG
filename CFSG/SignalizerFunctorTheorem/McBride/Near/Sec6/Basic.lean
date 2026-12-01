@@ -19,6 +19,7 @@ theorem isSolvableSection_of_perfRes_le {X N : Subgroup G} (h : perfRes X ≤ N)
     IsSolvableSection X N := by
   obtain ⟨n, hn, -⟩ := CFSG.exists_perfectResidual_eq_derivedSeries (G := ↥X)
   refine ⟨n, ?_⟩
+  show Subgroup.derivedSeries (↑X) n ≤ N.subgroupOf X
   rw [← hn]
   exact Subgroup.map_le_iff_le_comap.mp h
 

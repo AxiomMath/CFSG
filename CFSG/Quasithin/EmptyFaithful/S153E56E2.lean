@@ -30,8 +30,8 @@ theorem card_eq_of_mIdx [Finite G] {A B : Subgroup G} (hBA : B ≤ A) (hA : IsPG
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   have hkm : mIdx A B = m := by
     unfold mIdx
-    rw [hm]
-    exact padicValNat.prime_pow m
+    rw [hm, Nat.padicValNat_def]
+    exact Nat.multiplicity_prime_pow m
   rw [hkm] at hk
   rw [← hmul]
   change Nat.card B * B.relIndex A = _
@@ -48,8 +48,8 @@ theorem mIdx_eq_of_card [Finite G] {A B : Subgroup G} (hBA : B ≤ A) {k : ℕ}
     change (B.subgroupOf A).index = 2 ^ k
     exact Nat.eq_of_mul_eq_mul_left hpos (hmul.trans hk)
   unfold mIdx
-  rw [hidx]
-  exact padicValNat.prime_pow k
+  rw [hidx, Nat.padicValNat_def]
+  exact Nat.multiplicity_prime_pow k
 
 end Index
 

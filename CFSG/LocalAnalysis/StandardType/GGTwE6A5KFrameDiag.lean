@@ -46,7 +46,7 @@ private theorem diagUnitOne_fix_HSL {Ω : Type} [Field Ω] (s ζ : Ωˣ) :
   have hs : (s : Ω) * (s : Ω)⁻¹ = 1 := mul_inv_cancel₀ s.ne_zero
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination (ζ : Ω) * hs
+  linear_combination (ζ : Ω) * hs
 
 
 private theorem frame_blockSL2_HSL_mem {τ : Tag} {Ω : Type} [Field Ω] {m : ℕ}

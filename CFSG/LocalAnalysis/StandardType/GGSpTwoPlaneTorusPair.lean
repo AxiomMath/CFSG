@@ -78,7 +78,7 @@ private theorem planeBlockProj_sum :
       ∑ k : Fin r, planeBlockProj k v := by
     simpa only using (LinearMap.sum_apply (t := Finset.univ)
       (f := fun k => planeBlockProj (K := K) k) v)
-  rw [hsum, Finset.sum_apply, Module.End.one_apply]
+  rw [hsum, Finset.sum_apply, one_apply_eq_self]
   rcases i with j | j
   · rw [Finset.sum_eq_single j]
     · rw [planeBlockProj_apply]
@@ -111,7 +111,7 @@ private theorem spAct_apply (g : CFSG.Open.StatedSp r K) (v : Fin r ⊕ Fin r �
 private theorem spAct_mul (a b : CFSG.Open.StatedSp r K) :
     spAct (a * b) = spAct a * spAct b := by
   refine LinearMap.ext fun v => ?_
-  rw [spAct_apply, Module.End.mul_apply, spAct_apply, spAct_apply, Subgroup.coe_mul,
+  rw [spAct_apply, mul_apply_eq_comp, spAct_apply, spAct_apply, Subgroup.coe_mul,
     Units.val_mul, Matrix.mulVec_mulVec]
 
 private theorem planeMat_mulVec_inl (h : Fin r → Matrix (Fin 2) (Fin 2) K)
@@ -200,7 +200,7 @@ private theorem finset_noncommProd_mapsTo {ι : Type*} (s : Finset ι)
   | insert a s ha ih =>
       rw [Finset.noncommProd_insert_of_notMem s a g comm ha]
       intro w hw
-      rw [Module.End.mul_apply]
+      rw [mul_apply_eq_comp]
       exact hg a (Finset.mem_insert_self _ _) _
         (ih (comm.mono fun x hx => Finset.mem_insert_of_mem hx)
           (fun i hi => hg i (Finset.mem_insert_of_mem hi)) w hw)
@@ -213,7 +213,7 @@ private theorem finset_noncommProd_fix {ι : Type*} (s : Finset ι)
   induction s using Finset.induction_on with
   | empty => rfl
   | insert a s ha ih =>
-      rw [Finset.noncommProd_insert_of_notMem s a g comm ha, Module.End.mul_apply,
+      rw [Finset.noncommProd_insert_of_notMem s a g comm ha, mul_apply_eq_comp,
         ih (comm.mono fun x hx => Finset.mem_insert_of_mem hx)
           (fun i hi => h i (Finset.mem_insert_of_mem hi)),
         h a (Finset.mem_insert_self _ _)]
@@ -324,7 +324,7 @@ private theorem noncommProd_eq_planeBlockProj (k : Fin r)
   have hsum : (∑ j : Fin r, planeBlockProj j v) = v := by
     have h := congrArg (fun f : Module.End K (Fin r ⊕ Fin r → K) => f v)
       (planeBlockProj_sum (K := K) (r := r))
-    simpa only [LinearMap.sum_apply, Module.End.one_apply, Finset.sum_apply] using h
+    simpa only [LinearMap.sum_apply, one_apply_eq_self, Finset.sum_apply] using h
   conv_lhs => rw [← hsum]
   rw [map_sum]
   rw [Finset.sum_eq_single k]
@@ -335,7 +335,7 @@ private theorem noncommProd_eq_planeBlockProj (k : Fin r)
     rw [planeBlockProj_apply]
     have hj : j ∈ Finset.univ.erase k := Finset.mem_erase.mpr ⟨hjk, Finset.mem_univ j⟩
     rw [← Finset.noncommProd_erase_mul (Finset.univ.erase k) hj Q comm]
-    rw [Module.End.mul_apply, hkill j hj, LinearMap.map_zero]
+    rw [mul_apply_eq_comp, hkill j hj, LinearMap.map_zero]
   · intro hk; simp at hk
 
 section
@@ -384,7 +384,7 @@ private theorem planeEOp_planeBlockIncl (f : Fin r → Multiplicative (ZMod 3))
     planeEOp f (planeBlockIncl k u) =
       planeBlockIncl k (planeBlockE (f k) *ᵥ u) := by
   simp only [planeEOp, planeBlockE, LinearMap.add_apply, pow_two,
-    Module.End.mul_apply, Module.End.one_apply, spPlaneTorus_planeBlockIncl, map_add,
+    mul_apply_eq_comp, one_apply_eq_self, spPlaneTorus_planeBlockIncl, map_add,
     Matrix.add_mulVec, Matrix.one_mulVec, Matrix.mulVec_mulVec]
 
 private theorem planeFOp_planeBlockIncl (f : Fin r → Multiplicative (ZMod 3))
@@ -392,7 +392,7 @@ private theorem planeFOp_planeBlockIncl (f : Fin r → Multiplicative (ZMod 3))
     planeFOp f (planeBlockIncl k u) =
       planeBlockIncl k (planeBlockF (f k) *ᵥ u) := by
   simp only [planeFOp, planeBlockF, LinearMap.add_apply, pow_two,
-    Module.End.mul_apply, spPlaneTorus_planeBlockIncl, map_add, Matrix.add_mulVec,
+    mul_apply_eq_comp, spPlaneTorus_planeBlockIncl, map_add, Matrix.add_mulVec,
     Matrix.mulVec_mulVec]
 
 private theorem tGL_matrix_sq :
@@ -564,7 +564,7 @@ private theorem planeEOp_mapsTo (f : Fin r → Multiplicative (ZMod 3))
   have hy : spAct (spPlaneTorus (K := K) (r := r) f) w ∈ W := hW w hw
   have hy2 : spAct (spPlaneTorus (K := K) (r := r) f)
       (spAct (spPlaneTorus (K := K) (r := r) f) w) ∈ W := hW _ hy
-  simp only [planeEOp, LinearMap.add_apply, Module.End.one_apply, pow_two, Module.End.mul_apply]
+  simp only [planeEOp, LinearMap.add_apply, one_apply_eq_self, pow_two, mul_apply_eq_comp]
   exact W.add_mem (W.add_mem hw hy) hy2
 
 private theorem planeFOp_mapsTo (f : Fin r → Multiplicative (ZMod 3))
@@ -575,7 +575,7 @@ private theorem planeFOp_mapsTo (f : Fin r → Multiplicative (ZMod 3))
   have hy : spAct (spPlaneTorus (K := K) (r := r) f) w ∈ W := hW w hw
   have hy2 : spAct (spPlaneTorus (K := K) (r := r) f)
       (spAct (spPlaneTorus (K := K) (r := r) f) w) ∈ W := hW _ hy
-  simp only [planeFOp, LinearMap.add_apply, pow_two, Module.End.mul_apply]
+  simp only [planeFOp, LinearMap.add_apply, pow_two, mul_apply_eq_comp]
   exact W.add_mem hy hy2
 
 private theorem planeQ_commute (f g : Fin r → Multiplicative (ZMod 3)) (k : Fin r) :
@@ -830,7 +830,7 @@ private theorem eq_bot_of_not_cases (hfin : Finite K) (hK : Nat.card K = 2)
   have hsum : (∑ k : Fin r, planeBlockProj (K := K) k w) = w := by
     have h := congrArg (fun f : Module.End K (Fin r ⊕ Fin r → K) => f w)
       (planeBlockProj_sum (K := K) (r := r))
-    simpa only [LinearMap.sum_apply, Module.End.one_apply, Finset.sum_apply] using h
+    simpa only [LinearMap.sum_apply, one_apply_eq_self, Finset.sum_apply] using h
   have hex : ∃ k, planeBlockProj (K := K) k w ≠ 0 := by
     by_contra h
     apply hw0

@@ -45,7 +45,7 @@ theorem closure_conj_le {H : Subgroup (LinearMap.GeneralLinearGroup F V)}
 theorem mul_apply' (g h : LinearMap.GeneralLinearGroup F V) (v : V) :
     ((g * h : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v =
       (g : V →ₗ[F] V) ((h : V →ₗ[F] V) v) := by
-  rw [Units.val_mul, Module.End.mul_apply]
+  rw [Units.val_mul, mul_apply_eq_comp]
 
 theorem injective_apply (g : LinearMap.GeneralLinearGroup F V) :
     Function.Injective (g : V →ₗ[F] V) := fun x y hxy => by
@@ -125,12 +125,12 @@ theorem trivialOnBoth_le_pCore {p : ℕ} [CharP F p] (H : Subgroup (LinearMap.Ge
     obtain ⟨ha1, ha2⟩ := a.2
     set f : V →ₗ[F] V := ((a : H) : LinearMap.GeneralLinearGroup F V) - 1 with hf
     have hfC : ∀ v, f v ∈ C := fun v => by
-      rw [hf, LinearMap.sub_apply, Module.End.one_apply]
+      rw [hf, LinearMap.sub_apply, one_apply_eq_self]
       exact ha2 v
     have hff : f * f = 0 := by
       ext v
-      rw [Module.End.mul_apply, LinearMap.zero_apply, hf, LinearMap.sub_apply,
-        Module.End.one_apply, ha1 _ (hfC v), sub_self]
+      rw [mul_apply_eq_comp, LinearMap.zero_apply, hf, LinearMap.sub_apply,
+        one_apply_eq_self, ha1 _ (hfC v), sub_self]
     have h1 : (((a : H) : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) = 1 + f := by
       rw [hf]
       abel
@@ -179,7 +179,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
   have hNH : N ≤ H := closure_conj_le ht
   have htN : t ∈ N := Subgroup.subset_closure ⟨1, H.one_mem, by group⟩
   have hTe : ∀ v, ((t : V →ₗ[F] V) - 1) v = (t : V →ₗ[F] V) v - v := fun v => by
-    rw [LinearMap.sub_apply, Module.End.one_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self]
   have hCH : ∀ h ∈ H, ∀ c ∈ C, (h : V →ₗ[F] V) c ∈ C := by
     intro h hh c hc
     rw [hC]
@@ -279,11 +279,11 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
     { toFun := fun h => C.mapQ C ((h : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) (hinv h)
       map_one' := by
         refine LinearMap.ext fun x => Submodule.Quotient.induction_on _ x fun v => ?_
-        rw [Submodule.mapQ_apply, Module.End.one_apply]
+        rw [Submodule.mapQ_apply, one_apply_eq_self]
         rfl
       map_mul' := fun g h => by
         refine LinearMap.ext fun x => Submodule.Quotient.induction_on _ x fun v => ?_
-        rw [Module.End.mul_apply, Submodule.mapQ_apply, Submodule.mapQ_apply,
+        rw [mul_apply_eq_comp, Submodule.mapQ_apply, Submodule.mapQ_apply,
           Submodule.mapQ_apply, Subgroup.coe_mul, mul_apply'] }
   let ρ : H →* LinearMap.GeneralLinearGroup F (V ⧸ C) := ρ₀.toHomUnits
   have hρ : ∀ (h : H) (v : V), ((ρ h : LinearMap.GeneralLinearGroup F (V ⧸ C)) :
@@ -298,7 +298,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
     have hhC : ∀ v, ((h : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) v - v ∈ C := by
       intro v
       have h1 := hρ h v
-      rw [hh1, Units.val_one, Module.End.one_apply] at h1
+      rw [hh1, Units.val_one, one_apply_eq_self] at h1
       exact (Submodule.Quotient.eq C).1 h1.symm
     have hcomm : ∀ n (hn : n ∈ N), h * ⟨n, hNH hn⟩ = ⟨n, hNH hn⟩ * h := by
       intro n hn
@@ -316,7 +316,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
             rw [map_mul, map_mul, map_mul, map_inv, map_inv, hh1, inv_one, one_mul, mul_one,
               mul_inv_cancel]
           have h3 := hρ (h * ⟨n, hNH hn⟩ * h⁻¹ * (⟨n, hNH hn⟩ : H)⁻¹) v
-          rw [h2, Units.val_one, Module.End.one_apply] at h3
+          rw [h2, Units.val_one, one_apply_eq_self] at h3
           exact (Submodule.Quotient.eq C).1 h3.symm
       rw [hOp, Subgroup.mem_bot] at h1
       exact mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h1)
@@ -377,7 +377,7 @@ theorem rank_one_conjugate_span_faithful_irreducible_head {p : ℕ} [Fact p.Prim
           ((h⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V)) := by
       ext v
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.sub_apply,
-        Module.End.one_apply]
+        one_apply_eq_self]
       rw [hρ, hx, mul_apply', mul_apply', map_sub (h : V →ₗ[F] V), apply_inv_apply, map_sub]
     have h2 : LinearMap.range (((ρ x : LinearMap.GeneralLinearGroup F (V ⧸ C)) :
         (V ⧸ C) →ₗ[F] (V ⧸ C)) - 1) =

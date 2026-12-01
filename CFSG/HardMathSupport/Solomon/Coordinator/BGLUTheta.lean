@@ -148,10 +148,9 @@ theorem thetaSL_mul (M N : Matrix.SpecialLinearGroup (Fin 2) (Efix σ)) :
   have hτ0 := P.τ_ne_zero
   have hτ' : P.τ' = P.τ⁻¹ := eq_inv_of_mul_eq_one_right P.hττ'
   match_scalars
-  all_goals
-    try rw [hτ']
-    try field_simp
-    try ring
+  · ring
+  · rw [hτ']; field_simp; ring
+  · rw [hτ']; field_simp; ring
 
 @[expose] noncomputable def thetaHom : Matrix.SpecialLinearGroup (Fin 2) (Efix σ) →* SUid σ 3 :=
   MonoidHom.mk' P.thetaSL P.thetaSL_mul

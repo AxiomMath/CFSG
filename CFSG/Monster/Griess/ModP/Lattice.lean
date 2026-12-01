@@ -38,7 +38,7 @@ theorem eq_zero_of_forall_div_pow_mem {x : ℚ} (h : ∀ k : ℕ, x / (p : ℚ) 
   by_contra hx
   have hv : ∀ y : ℚ, y ∈ ratLocal p → 0 ≤ padicValRat p y := by
     intro y hy
-    rw [padicValRat, padicValNat.eq_zero_of_not_dvd hy, Nat.cast_zero, sub_zero]
+    rw [padicValRat, multiplicity_eq_zero_of_not_dvd hy, Nat.cast_zero, sub_zero]
     exact Nat.cast_nonneg _
   have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast hp.out.ne_zero
   have h1 := hv _ (h ((padicValRat p x).toNat + 1))

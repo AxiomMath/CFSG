@@ -215,7 +215,7 @@ theorem commute_of_normal_zpowers {Γ : Type*} [Group Γ] (K : Subgroup Γ)
     (IsCyclic.mulAutMulEquiv (zpowers u)).toMonoidHom.comp
       ((MulAut.conjNormal (H := zpowers u)).comp K.subtype)
   have hker : ρ.ker = ⊤ := by
-    have h := Abelianization.commutator_subset_ker ρ
+    have h := Group.Abelianization.commutator_le_ker ρ
     rwa [Group.IsPerfect.commutator_eq_top, top_le_iff] at h
   have h1 : ρ ⟨k, hk⟩ = 1 := MonoidHom.mem_ker.1 (hker ▸ Subgroup.mem_top _)
   have h2 : (MulAut.conjNormal (H := zpowers u) k) = 1 :=

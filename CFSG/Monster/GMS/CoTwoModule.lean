@@ -18,13 +18,13 @@ namespace CoTwoModule
 
 theorem co1Act_mul_apply (c d : Co1) (x : Fin 24 → ZMod 2) :
     co1Act (c * d) x = co1Act c (co1Act d x) := by
-  rw [map_mul, Module.End.mul_apply]
+  rw [map_mul, mul_apply_eq_comp]
 
 theorem co1Act_inv_apply (c : Co1) (x : Fin 24 → ZMod 2) : co1Act c⁻¹ (co1Act c x) = x := by
-  rw [← co1Act_mul_apply, inv_mul_cancel, map_one, Module.End.one_apply]
+  rw [← co1Act_mul_apply, inv_mul_cancel, map_one, one_apply_eq_self]
 
 theorem co1Act_apply_inv (c : Co1) (x : Fin 24 → ZMod 2) : co1Act c (co1Act c⁻¹ x) = x := by
-  rw [← co1Act_mul_apply, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← co1Act_mul_apply, mul_inv_cancel, map_one, one_apply_eq_self]
 
 theorem co1Act_injective (c : Co1) : Function.Injective (co1Act c) := fun x y h => by
   have := congrArg (co1Act c⁻¹) h
@@ -71,7 +71,7 @@ theorem bil₀_eq_one_of_pair
   linear_combination -h
 
 theorem v₂_mem_co1Orbit : v₂ ∈ co1Orbit 0 :=
-  ⟨1, by simp only [map_one, Module.End.one_apply]; rfl⟩
+  ⟨1, by simp only [map_one, one_apply_eq_self]; rfl⟩
 
 theorem exists_co1Act_eq_v₂ {u : Fin 24 → ZMod 2} (hu : u ∈ co1Orbit 0) :
     ∃ c : Co1, co1Act c v₂ = u := hu

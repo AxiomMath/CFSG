@@ -798,7 +798,7 @@ theorem actualJoin_ggIsGOFourMinusThree_of_generators
         exact hgenfix i
     | one => simp
     | mul x y _ _ hx hy =>
-        rw [map_mul, LinearEquiv.mul_apply, hy, hx]
+        rw [map_mul, mul_apply_eq_comp, hy, hx]
     | inv x _ hx =>
         rw [map_inv]
         apply (ggLin (p := 3) ι x).injective

@@ -37,7 +37,7 @@ theorem exists_sylow_eq_of_center_le_zpowers
   have hNlt : T.subgroupOf (S : Subgroup G) <
       Subgroup.normalizer (T.subgroupOf (S : Subgroup G) : Set (S : Subgroup G)) :=
     Group.normalizerCondition_of_isNilpotent _ hT'lt
-  obtain ⟨n, hnN, hnT⟩ := _root_.IsConcreteLE.exists_of_lt hNlt
+  obtain ⟨n, hnN, hnT⟩ := IsConcreteLE.exists_of_lt hNlt
   have hnNorm : (n : G) ∈ Subgroup.normalizer (T : Set G) := by
     have hn : n ∈ (Subgroup.normalizer (T : Set G)).subgroupOf (S : Subgroup G) := by
       rw [Subgroup.subgroupOf_normalizer_eq hTS]
@@ -143,7 +143,7 @@ theorem index_ne_two_of_sylow_le_sup_zpowers {M : Subgroup G} {z h : G}
   obtain ⟨g, hg⟩ := hconj
   have hhN : h ∈ N := by
     rw [← hg]
-    exact Subgroup.Normal.conj_mem inferInstance z hzN g
+    exact (Subgroup.normal_of_index_eq_two hN).conj_mem z hzN g
   have hsupN : M ⊔ Subgroup.zpowers h ≤ N :=
     sup_le hMN (Subgroup.zpowers_le.mpr hhN)
   have hTN : (T : Subgroup G) ≤ N := hT.trans hsupN

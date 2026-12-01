@@ -34,8 +34,8 @@ theorem NPair.smul_y (g : spinGroup (quadPlus 4 F)) (z : NPair ε) :
 theorem NPair.mul_smul' (g h : spinGroup (quadPlus 4 F)) (z : NPair ε) :
     (g * h) • z = g • (h • z) := by
   ext1
-  · simp only [NPair.smul_x, map_mul, LinearEquiv.mul_apply]
-  · simp only [NPair.smul_y, map_mul, LinearEquiv.mul_apply]
+  · simp only [NPair.smul_x, map_mul, mul_apply_eq_comp]
+  · simp only [NPair.smul_y, map_mul, mul_apply_eq_comp]
 
 theorem NPair.one_smul' (z : NPair ε) : (1 : spinGroup (quadPlus 4 F)) • z = z := by
   ext1
@@ -156,7 +156,7 @@ theorem mem_stabJ_of_rot (h2 : (2 : F) ≠ 0) (hε : ε ≠ 0) {g : spinGroup (q
   refine ⟨fun x => ⟨fun hx => ?_, fun hx => act_mem_planeA_of_rot h2 h hx⟩, fun x hx => ?_⟩
   · have := act_mem_planeA_of_rot (h4 := h4) h2 hinv hx
     have key : spinAction (quadPlus 4 F) g⁻¹ (spinAction (quadPlus 4 F) g x) = x := by
-      rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rwa [key] at this
   · obtain ⟨α, β, rfl⟩ := exists_comb_of_mem_planeA h2 hx

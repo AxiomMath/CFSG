@@ -130,8 +130,11 @@ theorem natCard_reflGroup_seven_le {f : LinearMap.BilinForm (ZMod 3) (Fin 7 → 
       htop ▸ Subgroup.mem_top _
     rw [MonoidHom.mem_ker, orthogonalSpinorNorm_reflectionOrthogonal] at hmem
     have hu : unitOfInvertible (Q v) = (-1 : (ZMod 3)ˣ) := Units.ext (by simp [hvQ])
-    rw [hu, squareClassHom_apply] at hmem
-    exact aux_squareClass_neg_one_ne_zero (congrArg Multiplicative.toAdd hmem)
+    rw [hu] at hmem
+    have hsc : squareClass (-1 : (ZMod 3)ˣ) = 0 := by
+      have h := (squareClassHom_eq_iff (-1 : (ZMod 3)ˣ) 1).mp (by simpa using hmem)
+      simpa using h
+    exact aux_squareClass_neg_one_ne_zero hsc
   have hindex := Subgroup.one_lt_index_of_ne_top hproper
   have hcard := (orthogonalSpinorNorm Q hQ).ker.card_mul_index
   rw [natCard_oGroup_seven hQ hdim] at hcard

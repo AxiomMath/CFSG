@@ -44,7 +44,7 @@ theorem liftF_mem_range_sub_one_of_commute (hφ : ∀ g : ↥(H0 M Z), φ g = 1 
   rw [hct, e2] at e1
   refine ⟨liftF φ c v, ?_⟩
   have e3 := congrArg (fun f : M₀.E ≃ₗ[K] M₀.E => f v) e1
-  simp only [LinearEquiv.mul_apply] at e3
+  simp only [mul_apply_eq_comp] at e3
   simp [LinearMap.sub_apply, e3]
 
 private theorem Ctx.mem_normalizer_bar_LB_of_liftF_fix (hc : Ctx M Q Z B) [Finite K]

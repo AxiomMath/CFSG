@@ -91,7 +91,7 @@ theorem exists_hom_ne_one_of_properFixedComponent {F : Type} [Field F] [Finite F
   let A := MulAut P
   let I : Subgroup A := CFSG.StandardType.AutPSL.inndiag (n := 3) (K := F)
   let Inn : Subgroup A := (MulAut.conj : P →* A).range
-  refine ⟨Abelianization A, inferInstance, Abelianization.of, ?_⟩
+  refine ⟨Group.Abelianization A, inferInstance, Group.Abelianization.of, ?_⟩
   intro σ Q hσ _ hφ
   have : Finite P := inferInstance
   have : IsSimpleGroup P :=
@@ -101,7 +101,7 @@ theorem exists_hom_ne_one_of_properFixedComponent {F : Type} [Field F] [Finite F
     ext y
     simpa [pow_two, MulAut.mul_apply] using hσ.1 y
   have hσcomm : σ ∈ commutator A := by
-    rw [← Abelianization.ker_of, MonoidHom.mem_ker]
+    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
     exact hφ
   have : I.Normal :=
     CFSG.StandardType.AutPSL.inndiag_normal (n := 3) (K := F) le_rfl

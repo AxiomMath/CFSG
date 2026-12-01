@@ -30,10 +30,10 @@ private theorem exists_noncommutative_eight :
     rw [Equiv.Perm.nat_card_centralizer,ht]
     norm_num [Nat.factorial]
   have ha : a ∈ D := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     decide
   have hb : b ∈ D := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     decide
   have hab : a * b ≠ b * a := by decide
   refine ⟨D,hD,IsPGroup.of_card (n := 3) hD,?_⟩

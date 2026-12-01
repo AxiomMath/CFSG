@@ -43,7 +43,8 @@ theorem y6f4a_cData_of_gData {g t : G} {P M : Subgroup G} (hd : Y6GData g t P M)
       (Subgroup.centralizer ({t} : Set G)).subgroupOf (centralizer ({g} : Set G)) := by
     ext x
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, Subtype.ext_iff]
+      Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, Commute, SemiconjBy,
+      Subtype.ext_iff]
     rfl
   refine
     { g_central := ?_

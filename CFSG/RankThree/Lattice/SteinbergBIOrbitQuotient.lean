@@ -17,9 +17,9 @@ variable {n : ℕ}
 theorem castLin_pow_mulVec (w : Matrix (Fin n) (Fin n) ℤ) (v : Fin n → ℤ) (j : ℕ) :
     castLin n ((w ^ j) *ᵥ v) = (ratEnd w ^ j) (castLin n v) := by
   induction j with
-  | zero => rw [pow_zero, pow_zero, Matrix.one_mulVec, Module.End.one_apply]
+  | zero => rw [pow_zero, pow_zero, Matrix.one_mulVec, one_apply_eq_self]
   | succ j ih =>
-    rw [pow_succ', ← Matrix.mulVec_mulVec, castLin_mulVec, ih, pow_succ', Module.End.mul_apply]
+    rw [pow_succ', ← Matrix.mulVec_mulVec, castLin_mulVec, ih, pow_succ', mul_apply_eq_comp]
     rfl
 
 theorem ratSpan_orbitLattice (w : Matrix (Fin n) (Fin n) ℤ) (x : Fin n → ℤ) :
@@ -35,7 +35,7 @@ theorem aeval_ratEnd_map (w : Matrix (Fin n) (Fin n) ℤ) (p : ℤ[X]) (v : Fin 
     rw [Polynomial.map_add, map_add, LinearMap.add_apply, hp, hq, map_add, Matrix.add_mulVec,
       map_add]
   | monomial j a =>
-    rw [Polynomial.map_monomial, aeval_monomial, aeval_monomial, Module.End.mul_apply,
+    rw [Polynomial.map_monomial, aeval_monomial, aeval_monomial, mul_apply_eq_comp,
       Module.algebraMap_end_apply, ← castLin_pow_mulVec, Algebra.algebraMap_eq_smul_one,
       smul_mul_assoc, one_mul, Matrix.smul_mulVec, map_zsmul, eq_intCast,
       Int.cast_smul_eq_zsmul]

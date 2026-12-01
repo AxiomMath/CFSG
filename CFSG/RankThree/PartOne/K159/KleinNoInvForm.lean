@@ -23,8 +23,8 @@ theorem alt_single_eq [CharP K 2] (s : Fin 3 ⊕ Fin 3) :
 
 theorem mul_single_one_mul_transpose_apply (g : Matrix (Fin 4) (Fin 4) K) (a b i j : Fin 4) :
     (g * (single a b 1 : Matrix (Fin 4) (Fin 4) K) * gᵀ) i j = g i a * g j b := by
-  simp only [mul_apply, single_apply, transpose_apply, mul_ite, mul_one, mul_zero, ite_and,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul]
+  simp only [Matrix.mul_apply, Matrix.single_apply, Matrix.transpose_apply, mul_ite, mul_one,
+    mul_zero, ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul]
 
 theorem cong_single_apply [CharP K 2] (g : Matrix (Fin 4) (Fin 4) K) (s s' : Fin 3 ⊕ Fin 3) :
     cong g (Pi.single s 1) s' =
@@ -43,7 +43,8 @@ instance (p q u v : Fin 4) : Decidable (RootEntry p q u v) := by
 theorem coe_transvection_one_apply {p q : Fin 4} (hpq : p ≠ q) (u v : Fin 4) :
     (Matrix.SpecialLinearGroup.transvection hpq (1 : K) : Matrix (Fin 4) (Fin 4) K) u v =
       if RootEntry p q u v then 1 else 0 := by
-  rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, one_apply, single_apply]
+  rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply,
+    Matrix.single_apply]
   unfold RootEntry
   by_cases huv : u = v
   · subst huv
@@ -111,8 +112,7 @@ theorem noInvCoeff_root [CharP K 2] (σ : K →+* K)
   have hmap : Matrix.SpecialLinearGroup.map σ (Matrix.SpecialLinearGroup.transvection hpq (1 : K)) =
       Matrix.SpecialLinearGroup.transvection hpq 1 := by
     ext u v
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, map_apply,
-      coe_transvection_one_apply hpq]
+    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_transvection_one_apply hpq]
     split_ifs <;> simp
   have h := hβ (Matrix.SpecialLinearGroup.transvection hpq 1) (Pi.single τ.1 1)
     (Pi.single τ.2.2.1 1) (Pi.single τ.2.1 1) (Pi.single τ.2.2.2 1)

@@ -44,7 +44,7 @@ private lemma invDim_mul_le_two {s t : OGroup Q} (hss : s * s = 1) (htt : t * t 
     have hsv : (s : V ≃ₗ[ZMod 3] V) v = -v := (mem_commSp_iff hss).mp hv.1
     have htv : (t : V ≃ₗ[ZMod 3] V) v = -v := (mem_commSp_iff htt).mp hv.2
     change ((s : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V)) v = v
-    rw [LinearEquiv.mul_apply, htv, map_neg, hsv, neg_neg]
+    rw [mul_apply_eq_comp, htv, map_neg, hsv, neg_neg]
   have hmono := Submodule.finrank_mono hle
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq (commSp s) (commSp t)
   have hleV := Submodule.finrank_le (commSp s ⊔ commSp t)

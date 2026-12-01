@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.A8S.A8Enum
 public import CFSG.CGT.A8S.A8Native
+public import Certificates.Certificate21198
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
@@ -9,6 +10,9 @@ public section
 namespace CFSG.CGT.A8S
 
 open CFSG.CosetTable Equiv Equiv.Perm
+
+/-- The presentation `PG 5 relsN0A8` is finite, by the coset-table certificate 21198. -/
+instance a8Pres_finite_pg_relsN0A8 : Finite (PG 5 relsN0A8) := Certificates.certificate21198.1
 
 theorem closure_range_a8Alt : Subgroup.closure (Set.range a8Alt) = ⊤ := by
   apply Subgroup.map_injective (alternatingGroup (Fin 8)).subtype_injective
@@ -37,23 +41,23 @@ theorem a8Phi_surjective : Function.Surjective a8Phi := by
   rintro _ ⟨i, rfl⟩
   exact ⟨PresentedGroup.of i, a8Phi_of i⟩
 
-theorem a8Phi_bijective (hE : A8SubIndex) [Finite (PG 5 relsN0A8)]
+theorem a8Phi_bijective (hE : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) : Function.Bijective a8Phi := by
   obtain ⟨hfin, hcard⟩ := a8Presented_card_le hE hN0
   refine a8Phi_surjective.bijective_of_nat_card_le ?_
   rw [nat_card_alternatingGroup_fin8]
   exact hcard
 
-noncomputable def a8PresentedEquiv (hE : A8SubIndex) [Finite (PG 5 relsN0A8)]
+noncomputable def a8PresentedEquiv (hE : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) : a8Presented ≃* alternatingGroup (Fin 8) :=
   MulEquiv.ofBijective _ (a8Phi_bijective hE hN0)
 
-theorem a8PresentedEquiv_of (hE : A8SubIndex) [Finite (PG 5 relsN0A8)]
+theorem a8PresentedEquiv_of (hE : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) (i : Fin 6) :
     a8PresentedEquiv hE hN0 (PresentedGroup.of i) = a8Alt i :=
   a8Phi_of i
 
-theorem isSimpleGroup_a8Presented (hE : A8SubIndex) [Finite (PG 5 relsN0A8)]
+theorem isSimpleGroup_a8Presented (hE : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) : IsSimpleGroup a8Presented :=
   haveI : IsSimpleGroup (alternatingGroup (Fin 8)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; omega)
@@ -66,7 +70,7 @@ theorem lift_eq_one_of_a8Rels {H : Type*} [Group H] (e : Fin 6 → H)
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hr
   exact hp w hw
 
-theorem exists_mulEquiv_A8_of_relations (hE : A8SubIndex) [Finite (PG 5 relsN0A8)]
+theorem exists_mulEquiv_A8_of_relations (hE : A8SubIndex)
     (hN0 : Nat.card (PG 5 relsN0A8) ≤ 1344) {H : Type*} [Group H] (e : Fin 6 → H)
     (hp : ∀ r ∈ a8Rels, evalA8 e r = 1) (hK : Subgroup.closure (Set.range e) ≠ ⊥) :
     ∃ φ : ↥(Subgroup.closure (Set.range e)) ≃* alternatingGroup (Fin 8),

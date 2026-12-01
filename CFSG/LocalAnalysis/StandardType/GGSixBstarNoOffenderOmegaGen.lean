@@ -34,7 +34,7 @@ theorem glin_injective : Function.Injective (glin : GL (Fin d) K → _) :=
   fun _ _ h => Units.ext (Matrix.toLinAlgEquiv'.injective h)
 
 theorem glin_inv_apply (g : GL (Fin d) K) (v : Fin d → K) : glin g⁻¹ (glin g v) = v := by
-  rw [← Module.End.mul_apply, ← glin_mul, inv_mul_cancel, glin_one]
+  rw [← mul_apply_eq_comp, ← glin_mul, inv_mul_cancel, glin_one]
   rfl
 
 noncomputable abbrev grng (g : GL (Fin d) K) : Submodule K (Fin d → K) :=
@@ -86,7 +86,7 @@ theorem grng_inv (hA : GenMax B Γ p A) {y a : GL (Fin d) K} (hy : y ∈ A) (ha 
     ∀ u ∈ grng y, glin a u ∈ grng y := by
   rintro _ ⟨v, rfl⟩
   refine ⟨glin a v, ?_⟩
-  rw [← Module.End.mul_apply, ← Module.End.mul_apply, mul_sub, sub_mul, mul_one, one_mul,
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, mul_sub, sub_mul, mul_one, one_mul,
     (hA.lin_comm hy ha).eq]
 
 theorem eq_zero_of_mem_grng [CharP K 2] (hA : GenMax B Γ p A) {y : GL (Fin d) K} (hy : y ∈ A)
@@ -117,7 +117,7 @@ theorem GenMax.exists_mem_restrict (hA : GenMax B Γ p A) {W : Submodule K (Fin 
     apply glin_injective
     rw [glin_mul, glin_mul, hg]
     refine (restrictElt_comm hW _ (hWA a ha) (horth a ha) fun w _ => ?_).symm
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, ← glin_mul, ← glin_mul,
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← glin_mul, ← glin_mul,
       hA.comm a ha c hc]
   · intro w hw
     rw [hg]
@@ -223,7 +223,7 @@ theorem exists_genIsPiece (hA : GenMax B Γ p A) {X : Submodule K (Fin d → K)}
     | zero => intro u; simp
     | succ s ih =>
       intro u
-      rw [pow_succ', Module.End.mul_apply, ih, hk₁]
+      rw [pow_succ', mul_apply_eq_comp, ih, hk₁]
       congr 1
       funext i
       rw [← mul_assoc, ← pow_add]
@@ -268,7 +268,7 @@ theorem exists_genIsPiece (hA : GenMax B Γ p A) {X : Submodule K (Fin d → K)}
     have h2 := congrArg Subtype.val h1
     rw [Module.End.pow_restrict, LinearMap.coe_restrict_apply, hc₁,
       LinearMap.coe_restrict_apply] at h2
-    rw [hlinz, Module.End.mul_apply]
+    rw [hlinz, mul_apply_eq_comp]
     exact h2
   have hz1 : z ≠ 1 := by
     intro hz1
@@ -292,8 +292,8 @@ theorem exists_genIsPiece (hA : GenMax B Γ p A) {X : Submodule K (Fin d → K)}
       intro m
       induction m with
       | zero => rfl
-      | succ m ih => rw [pow_succ, Module.End.mul_apply, hyv, ih]
-    rw [hlinz, Module.End.mul_apply, hc'o v hv, hyv' s]
+      | succ m ih => rw [pow_succ, mul_apply_eq_comp, hyv, ih]
+    rw [hlinz, mul_apply_eq_comp, hc'o v hv, hyv' s]
   have hzX : ∀ v ∈ X, glin z v = v := fun v hv => hz1o v (hXo _ le_rfl v hv)
   have hlt := finrank_range_sub_one_lt hUnd hz1o (hWgU (Φ e).2)
     (fun h0 => hv0 (Subtype.ext h0)) hzv

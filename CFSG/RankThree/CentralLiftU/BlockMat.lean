@@ -23,7 +23,7 @@ omit [Fintype κ] [Fintype κ'] [DecidableEq κ'] in
 theorem transpose_embMat_mul_embMat {e : κ → ι} (he : Function.Injective e) :
     (embMat e : Matrix ι κ R)ᵀ * (embMat e : Matrix ι κ R) = 1 := by
   ext a b
-  rw [mul_apply, one_apply]
+  rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [transpose_apply, embMat_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   by_cases hab : a = b
@@ -35,7 +35,7 @@ theorem transpose_embMat_mul_embMat_of_disjoint {e : κ → ι} {e' : κ' → ι
     (hdisj : ∀ a b, e a ≠ e' b) :
     (embMat e : Matrix ι κ R)ᵀ * (embMat e' : Matrix ι κ' R) = 0 := by
   ext a b
-  rw [mul_apply, Matrix.zero_apply]
+  rw [Matrix.mul_apply, Matrix.zero_apply]
   simp only [transpose_apply, embMat_apply, mul_ite, mul_one, mul_zero]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _), ite_eq_right (hdisj a b)]
 
@@ -68,14 +68,14 @@ omit [Fintype ι] [Fintype κ'] [DecidableEq κ'] in
 theorem blockMat_apply_e {e : κ → ι} (he : Function.Injective e) (M : Matrix κ κ R) (a b : κ) :
     blockMat e M (e a) (e b) = M a b := by
   have h1 : (embMat e * (M - 1) * (embMat e)ᵀ : Matrix ι ι R) (e a) (e b) = (M - 1) a b := by
-    rw [mul_apply]
-    simp only [transpose_apply, embMat_apply, mul_apply]
+    rw [Matrix.mul_apply]
+    simp only [transpose_apply, embMat_apply, Matrix.mul_apply]
     simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, one_mul]
     rw [Finset.sum_eq_single b (fun c _ hc => by rw [ite_eq_right (fun h => hc (he h))])
       (fun h => absurd (Finset.mem_univ b) h), ite_eq_left rfl,
       Finset.sum_eq_single a (fun c _ hc => by rw [ite_eq_right (fun h => hc (he h))])
       (fun h => absurd (Finset.mem_univ a) h), ite_eq_left rfl]
-  rw [blockMat, Matrix.add_apply, h1, Matrix.sub_apply, one_apply, one_apply]
+  rw [blockMat, Matrix.add_apply, h1, Matrix.sub_apply, Matrix.one_apply, Matrix.one_apply]
   by_cases hab : a = b
   · subst hab; simp
   · rw [ite_eq_right (fun h => hab (he h)), ite_eq_right hab]
@@ -84,14 +84,14 @@ theorem blockMat_apply_e {e : κ → ι} (he : Function.Injective e) (M : Matrix
 omit [Fintype ι] [Fintype κ'] [DecidableEq κ'] in
 theorem blockMat_apply_of_notMem_left {e : κ → ι} (M : Matrix κ κ R) {x : ι}
     (hx : ∀ a, e a ≠ x) (y : ι) : blockMat e M x y = (1 : Matrix ι ι R) x y := by
-  rw [blockMat, Matrix.add_apply, mul_apply]
-  simp only [mul_apply, embMat_apply, ite_eq_right (hx _), zero_mul, Finset.sum_const_zero,
+  rw [blockMat, Matrix.add_apply, Matrix.mul_apply]
+  simp only [Matrix.mul_apply, embMat_apply, ite_eq_right (hx _), zero_mul, Finset.sum_const_zero,
     add_zero]
 
 omit [Fintype ι] [Fintype κ'] [DecidableEq κ'] in
 theorem blockMat_apply_of_notMem_right {e : κ → ι} (M : Matrix κ κ R) {y : ι}
     (hy : ∀ a, e a ≠ y) (x : ι) : blockMat e M x y = (1 : Matrix ι ι R) x y := by
-  rw [blockMat, Matrix.add_apply, mul_apply]
+  rw [blockMat, Matrix.add_apply, Matrix.mul_apply]
   simp only [transpose_apply, embMat_apply, ite_eq_right (hy _), mul_zero, Finset.sum_const_zero,
     add_zero]
 
@@ -125,7 +125,7 @@ omit [Fintype ι] [Fintype κ'] [DecidableEq κ'] in
 theorem embMat_comp (e : κ → ι) (e' : κ' → κ) :
     (embMat e : Matrix ι κ R) * (embMat e' : Matrix κ κ' R) = embMat (e ∘ e') := by
   ext x b
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   simp only [embMat_apply, mul_ite, mul_one, mul_zero, Function.comp_apply]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
 
@@ -177,7 +177,7 @@ theorem signedPerm_mul_embMat (e : κ → ι) (σ : Equiv.Perm ι) (s : ι → R
     CFSG.LieType.Universal.SpecialLinear.signedPerm σ s * (embMat e : Matrix ι κ R) =
       embMat (σ ∘ e) * diagonal (s ∘ e) := by
   ext x a
-  rw [mul_apply, mul_diagonal]
+  rw [Matrix.mul_apply, mul_diagonal]
   simp only [embMat_apply, mul_ite, mul_one, mul_zero, Function.comp_apply]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   simp only [CFSG.LieType.Universal.SpecialLinear.signedPerm, of_apply]
@@ -192,7 +192,7 @@ theorem transpose_embMat_mul_signedPerm_symm (e : κ → ι) (σ : Equiv.Perm ι
     (embMat e : Matrix ι κ R)ᵀ * CFSG.LieType.Universal.SpecialLinear.signedPerm σ.symm t =
       diagonal (fun a => t (σ (e a))) * (embMat (σ ∘ e) : Matrix ι κ R)ᵀ := by
   ext a x
-  rw [mul_apply, diagonal_mul]
+  rw [Matrix.mul_apply, diagonal_mul]
   simp only [transpose_apply, embMat_apply, ite_mul, one_mul, zero_mul, Function.comp_apply]
   rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   simp only [CFSG.LieType.Universal.SpecialLinear.signedPerm, of_apply]
@@ -243,6 +243,6 @@ theorem blockMat_signedPerm {e : κ → ι} (he : Function.Injective e) {σ' : E
       rw [blockMat_apply_of_notMem_left _ hx, one_apply_ne (fun h => hx b h.symm),
         ite_eq_right (fun h => hx _ h.symm)]
   · push Not at hy
-    rw [blockMat_apply_of_notMem_right _ hy, hσ' y hy, hs' y hy, one_apply]
+    rw [blockMat_apply_of_notMem_right _ hy, hσ' y hy, hs' y hy, Matrix.one_apply]
 
 end CFSG.RankThree.CentralLiftU

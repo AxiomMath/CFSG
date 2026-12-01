@@ -118,7 +118,7 @@ theorem map_kz (σ : F ≃+* F) {ζ : F} (h : ζ ≠ 0) (hσ : σ ζ = -ζ) :
   rw [Matrix.SpecialLinearGroup.coe_mul, d0_coe, kz_coe]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.mul_apply,
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.mul_apply,
       Fin.sum_univ_three, hσ]
 
 theorem outerCore_field [Finite F] (h2 : (2 : F) ≠ 0) {σ : F ≃+* F} (hσ : ∃ a, σ a ≠ a)

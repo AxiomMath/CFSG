@@ -124,7 +124,7 @@ theorem emb3_permMatrix (σ : Equiv.Perm (Fin 3)) :
       apply hc
       rw [← h', Equiv.Perm.extendDomain_apply_subtype σ e hr]
       exact Subtype.mem _
-    · rw [Equiv.Perm.extendDomain_apply_not_subtype σ e hr, one_apply]
+    · rw [Equiv.Perm.extendDomain_apply_not_subtype σ e hr, Matrix.one_apply]
 
 end Embed
 
@@ -434,7 +434,7 @@ theorem permSU_mem_unitaryBlock {c : Equiv.Perm (Fin n)} (hci : c i = i) (hcj : 
   intro r c' hrc
   change (c.permMatrix K) r c' = (1 : Matrix (Fin n) (Fin n) K) r c'
   simp only [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
-    Option.some.injEq, one_apply]
+    Option.some.injEq, Matrix.one_apply]
   have hfix : ∀ a, a ∉ ({i, j}ᶜ : Finset (Fin n)) → c a = a := fun a ha => by
     rcases eq_or_eq_or_mem_compl i j a with h | h | h
     · rw [h, hci]
@@ -538,7 +538,7 @@ theorem le_tvRadical_of_isPGroup (hJ : 3 ≤ ({i, j}ᶜ : Finset (Fin n)).card)
     have := congrFun (hall (Pi.single b 1)) a
     rw [mulVec_single_one, Matrix.col_apply] at this
     change blk g a b = _
-    rw [this, one_apply, Pi.single_apply]
+    rw [this, Matrix.one_apply, Pi.single_apply]
   obtain ⟨k, hk⟩ := hP2 ⟨g, hg⟩
   have hk' : g ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk

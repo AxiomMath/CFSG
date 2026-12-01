@@ -236,7 +236,7 @@ theorem map_diagHom (σ : K ≃+* K) (x : Kˣ × Kˣ) :
       diagHom (Units.map (σ : K →* K) x.1, Units.map (σ : K →* K) x.2) := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, RingHom.mapMatrix_apply, Matrix.map_apply]
+  rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
   change σ.toRingHom ((diagSL x : Matrix (Fin 3) (Fin 3) K) i j) =
     (diagSL (Units.map (σ : K →* K) x.1, Units.map (σ : K →* K) x.2) :
       Matrix (Fin 3) (Fin 3) K) i j

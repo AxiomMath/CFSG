@@ -209,8 +209,8 @@ theorem twin_of_lift (hker : σ.ker ≤ center Q) (hker2 : IsPGroup 2 σ.ker)
     mem_centralizer_singleton_iff.mpr (hTc u₁ hu₁T x hx).symm
   have hCC : centralizer ({u₁} : Set Q) ≤ (centralizer ({ū} : Set B)).comap σ := by
     intro x hx
-    rw [mem_comap, mem_centralizer_singleton_iff, ← hu₁σ, ← map_mul, ← map_mul,
-      mem_centralizer_singleton_iff.mp hx]
+    rw [mem_comap, mem_centralizer_singleton_iff, ← hu₁σ]
+    exact (mem_centralizer_singleton_iff.mp hx).map σ
   have hsub₁ := isSubnormal_subgroupOf_of_le hCC (isSubnormal_commutator_comap σ hs₁ hs₁s)
   have hsub₂ := isSubnormal_subgroupOf_of_le hCC (isSubnormal_commutator_comap σ hs₂ hs₂s)
   refine ⟨u₁, hu₁o, hu₁σ, hT₁C, isPComponent_of_mulEquiv_sl hT₁C hsub₁ hp2 h5 (f₁.trans e₁),

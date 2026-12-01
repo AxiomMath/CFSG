@@ -78,7 +78,7 @@ theorem exists_comm_eq {x : S.O} (hxE : x ∈ Ebar S g K)
     · intro d hd
       have hy2' : ∀ d ∈ D, ((y⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) d = d := fun d hd =>
         (inv_mem hy2 : y⁻¹ ∈ ptStab S D) d hd
-      simp only [Subgroup.coe_mul, LinearEquiv.mul_apply]
+      simp only [Subgroup.coe_mul, mul_apply_eq_comp]
       rw [hy2' d hd, hy2 _ (hxD.2.1 d hd)]
       exact apply_inv_apply_O x d
   have hcT : ∀ c ∈ T₀, ∀ a ∈ T₁, a * c = c * a := fun c hc a ha =>

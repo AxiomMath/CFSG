@@ -55,7 +55,7 @@ private theorem s16t3_map_pPart {G H : Type*} [Group G] [Finite G] [Group H]
     rw [h, zero_dvd_iff] at hd
     exact Nat.card_pos.ne' hd
   have hd : orderOf (f (TauCeti.pPart 3 x)) ∣ 3 ^ (orderOf x).factorization 3 := by
-    rw [← TauCeti.orderOf_pPart (p := 3) Nat.prime_three hx0]
+    rw [← TauCeti.orderOf_pPart 3 x]
     exact orderOf_map_dvd f _
   obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd
   exact TauCeti.eq_pPart (p := 3) Nat.prime_three
@@ -278,7 +278,7 @@ private theorem s16t3_pow_three_of_twoThreeCycles {E : Type*} [Group E] [Finite 
       exact Nat.card_pos.ne' hd
     have hfin : (TauCeti.pPart 3 a₀) ^ 3 ^ (orderOf a₀).factorization 3 = 1 := by
       rw [show (3 : ℕ) ^ (orderOf a₀).factorization 3 = orderOf (TauCeti.pPart 3 a₀) by
-        rw [TauCeti.orderOf_pPart (p := 3) Nat.prime_three ha0]]
+        rw [TauCeti.orderOf_pPart 3 a₀]]
       exact pow_orderOf_eq_one _
     have hpx : ((π (TauCeti.pPart 3 a₀) : alternatingGroup (Fin n)) :
         Equiv.Perm (Fin n)) = c₁ := by
@@ -297,7 +297,7 @@ private theorem s16t3_pow_three_of_twoThreeCycles {E : Type*} [Group E] [Finite 
       exact Nat.card_pos.ne' hd
     have hfin : (TauCeti.pPart 3 b₀) ^ 3 ^ (orderOf b₀).factorization 3 = 1 := by
       rw [show (3 : ℕ) ^ (orderOf b₀).factorization 3 = orderOf (TauCeti.pPart 3 b₀) by
-        rw [TauCeti.orderOf_pPart (p := 3) Nat.prime_three hb0]]
+        rw [TauCeti.orderOf_pPart 3 b₀]]
       exact pow_orderOf_eq_one _
     have hpx : ((π (TauCeti.pPart 3 b₀) : alternatingGroup (Fin n)) :
         Equiv.Perm (Fin n)) = c₂ := by
@@ -392,7 +392,7 @@ theorem s16t3_pow_three_of_alt_cover {Y : Type*} [Group Y] [Finite Y] {n : ℕ}
     have hcube : (TauCeti.pPart 3 x) ^ 3 = 1 := by
       refine hZ3 _ hpk ((orderOf x).factorization 3) ?_
       rw [show (3 : ℕ) ^ (orderOf x).factorization 3 =
-        orderOf (TauCeti.pPart 3 x) by rw [TauCeti.orderOf_pPart (p := 3) Nat.prime_three hx0]]
+        orderOf (TauCeti.pPart 3 x) by rw [TauCeti.orderOf_pPart 3 x]]
       exact pow_orderOf_eq_one _
     calc (QuotientGroup.mk' O x) ^ 3
         = (QuotientGroup.mk' O (TauCeti.pPart 3 x)) ^ 3 := by

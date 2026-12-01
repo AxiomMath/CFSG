@@ -80,7 +80,8 @@ theorem reduced_noncentral_involution_centralizer_has_exact_odd_torus_field_comp
     rw [OddFieldTorus.torus_card h2, hcard, hε]
   obtain ⟨k, h, hh, hTkh⟩ := Nat.exists_eq_two_pow_mul_odd (n := Nat.card T) Nat.card_pos.ne'
   have hmk : m = 2 ^ k := by
-    rw [hm2, ← hTcard, padicValInt.of_nat, hTkh, OddFieldTorus.padicValNat_two_pow_mul_odd hh]
+    rw [hm2, ← hTcard, padicValInt.of_nat, hTkh, ← Nat.padicValNat_def,
+      OddFieldTorus.padicValNat_two_pow_mul_odd hh]
   have hTmh : Nat.card T = m * h := by rw [hTkh, hmk]
   have h4 : 4 ∣ m := by
     rw [hmk]
@@ -113,7 +114,7 @@ theorem reduced_noncentral_involution_centralizer_has_exact_odd_torus_field_comp
     intro P
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     rw [Sylow.card_eq_multiplicity, hDcard, Nat.factorization_def _ Nat.prime_two, hmk,
-      ← pow_add, OddFieldTorus.padicValNat_two_pow_mul_odd hh]
+      ← pow_add, ← Nat.padicValNat_def, OddFieldTorus.padicValNat_two_pow_mul_odd hh]
     ring
   have hsylow_fix : ∀ P : Sylow 2 D, ∀ σ : Sigma, ∀ g ∈ P,
       fieldAction F b m hm heven Sigma hSigma σ (g : V) = g := by

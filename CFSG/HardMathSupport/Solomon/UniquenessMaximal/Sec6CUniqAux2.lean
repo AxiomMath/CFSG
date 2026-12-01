@@ -102,8 +102,7 @@ theorem card_le_nine_of_isPGroup {N S : Subgroup G} (hSN : S ≤ N) (hS : IsPGro
   have hTp : IsPGroup 3 (barX 3 N S) := IsPGroup.of_card (hTcard.trans hk)
   obtain ⟨P, hTP⟩ := hTp.exists_le_sylow
   have hP9 : Nat.card P = 9 := by
-    rw [Sylow.card_eq_multiplicity, card_eq_of_isLThreeFour hN,
-      Nat.factorization_def _ hp]
+    rw [Sylow.card_eq_multiplicity, card_eq_of_isLThreeFour hN]
     decide +kernel
   have hle : Nat.card S ≤ 9 := by
     rw [← hTcard, ← hP9]

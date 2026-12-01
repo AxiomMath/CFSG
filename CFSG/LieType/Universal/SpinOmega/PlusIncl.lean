@@ -208,14 +208,14 @@ private def fixSuppPerp (σ : Fin m ↪ Fin n) :
   carrier := {g | ∀ v ∈ suppPerp (quadPlus n K) (plusInclRange (K := K) σ), g v = v}
   mul_mem' := by
     intro a b ha hb v hv
-    rw [LinearEquiv.mul_apply, hb v hv, ha v hv]
+    rw [mul_apply_eq_comp, hb v hv, ha v hv]
   one_mem' := by
     intro v _
     rfl
   inv_mem' := by
     intro a ha v hv
     calc a⁻¹ v = a⁻¹ (a v) := by rw [ha v hv]
-      _ = v := by rw [← LinearEquiv.mul_apply, inv_mul_cancel]; rfl
+      _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
 
 private theorem spinAction_spinGroupMap_range_fix_suppPerp (hm : 3 ≤ m)
     (σ : Fin m ↪ Fin n) (x : spinGroup (quadPlus m K)) :
